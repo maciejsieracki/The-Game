@@ -52,7 +52,7 @@ export function buildPorzadekDetailCardK(i: PorzadekCardInputK): HTMLDivElement 
   const sz = p.szPct;
   const praw = p.prawPct;
   const bandName = i.bandLabel;
-  const daninaLbl = i.daninaLbl;
+  const daninaLbl = valueLabel(i.daninaLbl);
 
   const card = el('div', 'detail-card');
   card.appendChild(el('div', 'dc-h', /*q'*/`<span>${t('k04c-porzadek-porzadek-szczegoly')}</span>`));

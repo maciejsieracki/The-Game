@@ -229,7 +229,7 @@ export function appendTechDetailBlock(parent: HTMLElement, data: GameData, techN
   gridDetailRow(grid, tx('k05b-karty-odblokowuje-tech'), `${techIconHintSpan(techName)}${techName}`);
   if (!t) return;
 
-  if (t.Epoka) gridDetailRow(grid, tx('k05b-karty-epoka-tech'), t.Epoka);
+  if (t.Epoka) gridDetailRow(grid, tx('k05b-karty-epoka-tech'), valueLabel(t.Epoka));
   if (t.Poziom != null) gridDetailRow(grid, tx('k05b-karty-poziom-drzewka'), String(t.Poziom));
   if (t['Koszt nauki'] != null) gridDetailRow(grid, tx('k05b-karty-koszt-badania'), `${t['Koszt nauki']}${naukaCostSuffix()}`);
 

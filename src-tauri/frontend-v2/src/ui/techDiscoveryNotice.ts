@@ -54,6 +54,7 @@ import { buildEntityCardData, renderEntityCard, ENTITY_CARD_CSS, openEntityCard 
 import { technologyIdFromName } from './entityCards/registry';
 import type { EntityCardData, EntityCardAction } from './entityCards/types';
 import { t as tx } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 type TechRow = {
   Technologia: string;
@@ -547,7 +548,7 @@ function showTechDiscoveryNoticeViaEntityCard(tech: TechRow, opts: ShowTechDisco
   const milestoneEpoch = typeof tech.awansDoEpoki === 'number'
     ? (EPOCH_LABEL[tech.awansDoEpoki] ?? String(tech.awansDoEpoki)) : null;
   const metaParts = [
-    tech.Epoka ? `${tx('tdne-epoka')} ${tech.Epoka}` : null,
+    tech.Epoka ? `${tx('tdne-epoka')} ${valueLabel(tech.Epoka)}` : null,
     tech.Poziom != null ? `${tx('tdne-poziom')} ${tech.Poziom}` : null,
   ].filter((x): x is string => !!x);
   if (milestoneEpoch) metaParts.push(`${tx('tdne-kamien-milowy-awans-do')} ${milestoneEpoch}`);
@@ -893,7 +894,7 @@ function _legacyShowTechDiscoveryNotice(tech: TechRow, opts: ShowTechDiscoveryNo
     : tx('tdne-ukonczono-badania');
   const milestoneEpoch = typeof tech.awansDoEpoki === 'number' ? (EPOCH_LABEL[tech.awansDoEpoki] ?? String(tech.awansDoEpoki)) : null;
   const metaParts = [
-    tech.Epoka ? `${tx('tdne-epoka')} ${tech.Epoka}` : null,
+    tech.Epoka ? `${tx('tdne-epoka')} ${valueLabel(tech.Epoka)}` : null,
     tech.Poziom != null ? `${tx('tdne-poziom')} ${tech.Poziom}` : null,
   ].filter((x): x is string => !!x).map(x => `<span>${esc(x)}</span>`);
   if (milestoneEpoch) {

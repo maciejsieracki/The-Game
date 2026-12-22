@@ -12,6 +12,7 @@ import { CS_RES_STRIP_CORE, CS_RES_STRIP_ICON_PX, CS_RES_STRIP_ORDER, EPOCH_LABE
 import { el } from './k01b-dom';
 import type { StockCostMap } from './k04-stock';
 import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 /** Ikona surowca (pin: `mapResourceIconSvg(label, px)`); wstrzykiwana przez kontroler/harness. */
 export type MapResourceIconFn = (label: string, px: number) => string;
@@ -93,7 +94,7 @@ export function appendRecruitMilitaryResourceStripK04b(mount: HTMLElement, input
   const eraName = (EPOCH_LABEL[input.epoch] as string | undefined) ?? `${t('k04b-stock-epoka')} ${input.epoch}`;
   const strip = el('div', 'civ-cs-res-strip civ-cs-mil-strip');
   const eraTag = el('span', 'civ-cs-mil-era');
-  eraTag.textContent = `${t('k04b-stock-epoka')} ${eraName}`;
+  eraTag.textContent = `${t('k04b-stock-epoka')} ${valueLabel(eraName)}`;
   strip.appendChild(eraTag);
   for (const key of ordered) {
     const qty = Math.floor(input.pool[key] ?? 0);

@@ -164,7 +164,7 @@ export function buildOrderSectionHtml(
 
   let html = opts?.skipTitle
     ? ''
-    : '<div class="' + pfx + /*q'*/`t">${t('opl-porzadek')}` + (isPh ? '<span class="' + pfx + 'ph">szacunek</span>' : '') + '</div>';
+    : '<div class="' + pfx + /*q'*/`t">${t('opl-porzadek')}` + (isPh ? '<span class="' + pfx + /*q'*/`ph">${t('opl-szacunek')}</span>` : '') + '</div>';
 
   if (usePct) {
     html += '<div class="' + pfx + 'r"><span class="' + pfx + /*q'*/`l">${t('opl-szczescie')}</span><span><b>` + Math.round(s.szPct ?? 0) + '%</b></span></div>';

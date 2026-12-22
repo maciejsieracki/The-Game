@@ -1532,7 +1532,7 @@ export function renderBarD1B(s: HudState): string {
   const eraGateTitle = s.eraGateSummary ? ' title="' + escHtml(s.eraGateSummary) + '"' : '';
   const eraGateCls = s.eraGateSummary ? ' p-epoch-gated' : '';
   html += /*q'*/`<div class="power-center" data-act="power" title="${tx('hd-moc-imperium-sila-absolutna-2')}">`
-    + '<div class="p-epoch' + eraGateCls + '"' + eraGateTitle + '>' + escHtml(s.epoka) + '</div>'
+    + '<div class="p-epoch' + eraGateCls + '"' + eraGateTitle + '>' + escHtml(valueLabel(s.epoka)) + '</div>'
     + '<div class="p-row">'
     + `<span class="p-side p-side-left" data-act="rekruci" title="${escHtml(recruitTitle)}">`
     + '<span class="p-stack">'
@@ -1635,7 +1635,7 @@ function renderBarLegacy(s: HudState): string {
     + res('\u{1F3BC}', String(Math.floor(s.kultura)), tx('hd-kultura'), signed(s.kulturaRate ?? 0)) + '</div>';
   html += '<div class="grp">' + res('\u{1F3D8}\uFE0F', s.osiedla + '<span class="lim">/' + s.osiedlaMax + '</span>', tx('hd-osiedla')) + '</div>';
   const pct = Math.round(Math.max(0, Math.min(1, s.epokaPostep ?? 0)) * 100);
-  html += /*q'*/`<div class="epoch"><span class="e-l">${tx('hd-epoka')} <b style="color:var(--gold)">` + s.epoka + '</b>'
+  html += /*q'*/`<div class="epoch"><span class="e-l">${tx('hd-epoka')} <b style="color:var(--gold)">` + valueLabel(s.epoka) + '</b>'
     + (s.badana != null ? ' · ' + s.badana : '') + '</span><div class="e-b"><div class="e-f" style="width:' + pct + '%"></div></div></div>';
   html += /*q'*/`<div class="right"><span class="turn">${tx('hd-tura')} <b>` + s.tura + '</b></span>';
   html += /*q'*/`<button class="b" data-act="cities">\u{1F3D9} ${tx('hd-miasta')}</button>`

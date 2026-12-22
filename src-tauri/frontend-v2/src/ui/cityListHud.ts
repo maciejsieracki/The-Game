@@ -163,7 +163,7 @@ export function createCityListHud(config: CityListHudConfig): CityListHudApi {
         body.className = 'sl-body';
 
         const badges: Array<{ text: string; variant: SideListBadgeVariant }> = [];
-        if (c.isCapital) badges.push({ text: 'stolica', variant: 'gold' });
+        if (c.isCapital) badges.push({ text: t('clhd-stolica'), variant: 'gold' });
         if (c.productionQueueEmpty) badges.push({ text: t('clhd-kolejka-pusta'), variant: 'neutral' });
 
         const nameRow = document.createElement('div');
@@ -255,7 +255,7 @@ export function createCityListHud(config: CityListHudConfig): CityListHudApi {
       sum.innerHTML = `<div class="cl-sum-big">${formatMiastaCount(cities.length)}</div>`
         + `<div class="cl-sum-sub">${totalPop} ${t('clhd-mieszk-activequeues-w-toku', { activeQueues: String(formatKolejkiCount(activeQueues)) })}</div>`
         + `<div class="cl-sum-boxes">`
-        + `<div class="cl-sum-box"><div class="k">${t('clhd-w-budowie')}</div><div class="v"><b>${activeQueues}</b> z ${cities.length}</div></div>`
+        + `<div class="cl-sum-box"><div class="k">${t('clhd-w-budowie')}</div><div class="v"><b>${activeQueues}</b> ${t('clhd-word-z')} ${cities.length}</div></div>`
         + `<div class="cl-sum-box"><div class="k">${t('clhd-garnizony')}</div><div class="v"><b>${totalGarrison}</b> ${t('clhd-jedn')}</div></div>`
         + `</div>`;
       el.appendChild(sum);

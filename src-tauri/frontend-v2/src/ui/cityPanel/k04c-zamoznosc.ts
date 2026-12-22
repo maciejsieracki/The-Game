@@ -54,8 +54,8 @@ export function buildZamoznoscDetailCardK(i: ZamoznoscCardInputK): HTMLDivElemen
   const { poziom, pula, cap, prog, atCap, epoch, zamIn, etaW } = i;
   const mnoz = i.mnoznik;
   const szcz = i.zadowolenie;
-  const daninaLbl = i.daninaLbl;
-  const daninaLblGen = i.daninaLblGen;
+  const daninaLbl = valueLabel(i.daninaLbl);
+  const daninaLblGen = valueLabel(i.daninaLblGen);
   const rown = i.rownowaga;
   const pctSpol = i.procentLuksus;
   const miastoMoney = i.pieniadzMiasta;
@@ -122,7 +122,7 @@ export function buildZamoznoscDetailCardK(i: ZamoznoscCardInputK): HTMLDivElemen
     if (utrzymEst !== null) gridDetailRow(g2, /*q'*/`→ ${t('k04c-zamoznosc-koszt-utrzymania-w')}`, `~${signed(utrzymEst)}`);
     if (spolEst !== null && utrzymEst !== null) {
       const net = spolEst - utrzymEst;
-      gridDetailRow(g2, t('k04c-zamoznosc-saldo-puli'), `${signed(net)} (${net >= 0 ? t('k04c-zamoznosc-rosnie') : 'maleje'})`);
+      gridDetailRow(g2, t('k04c-zamoznosc-saldo-puli'), `${signed(net)} (${net >= 0 ? t('k04c-zamoznosc-rosnie') : t('k04c-zamoznosc-maleje')})`);
     }
   } else {
     gridDetailRow(g2, t('k04c-zamoznosc-pieniadz-miasta'), /*q'*/`— ${t('k04c-zamoznosc-brak-podgladu-tury')}`);

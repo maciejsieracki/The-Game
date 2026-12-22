@@ -996,7 +996,7 @@ function routeBonusSplitHtml(premiaBudynku: number, budynekOdblokowany: boolean)
  */
 function cityBonusSplitHtml(premia: number, brakBudynku: number): string {
   if (brakBudynku > 0) {
-    const word = brakBudynku === 1 ? 'trasa' : brakBudynku >= 2 && brakBudynku <= 4 ? 'trasy' : 'tras';
+    const word = brakBudynku === 1 ? i18nT('edpl-word-trasa') : brakBudynku >= 2 && brakBudynku <= 4 ? i18nT('edpl-word-trasy') : i18nT('edpl-word-tras');
     const tip = `${brakBudynku} ${word} ${i18nT('edpl-bez-budynku-handlowego-targowi')} `
       + i18nT('edpl-naliczasz-z-nich-normalnie');
     // Gdy ŻADNA trasa tego zakresu nie ma budynku, premia jest dokładnie 0 (najmniejsza możliwa
@@ -3029,7 +3029,7 @@ function renderSpichlerzHeroSub(
   const t = food.tick;
   if (t) {
     const r = Math.round(t.przyrostZapasow);
-    const word = r < 0 ? 'bilans' : 'przyrost';
+    const word = r < 0 ? i18nT('edpl-word-bilans') : i18nT('edpl-word-przyrost');
     const cls = r > 0 ? 'pos' : r < 0 ? 'neg' : '';
     parts.push(`${word} <b class="${cls}">${r > 0 ? '+' : ''}${foodMinus(r)}</b> ${i18nT('edpl-ture')}`);
   }
@@ -3524,7 +3524,7 @@ function renderSurowceSection(rows: EmpireResourceRow[], economy?: EconomyGrossN
   }
   sur += `<div class="civ-emp-hero-sub civ-emp-res-sub">${subParts.join(' · ')}</div>`;
   if (economy) {
-    sur += grossNetSub(economy.surowceBrutto, economy.surowceNetto, 'szt.', /*q'*/` ${i18nT('edpl-suma-po-surowcach-netto')}`);
+    sur += grossNetSub(economy.surowceBrutto, economy.surowceNetto, i18nT('edpl-word-szt'), /*q'*/` ${i18nT('edpl-suma-po-surowcach-netto')}`);
   }
 
   if (stored.length > 0) {
@@ -3636,7 +3636,7 @@ function renderHandelSection(t: EmpireDetailSnap['trade']): string {
     const dealGrid = '0.9fr 1.05fr 0.8fr 1.05fr';
     h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-partner'), i18nT('edpl-pozostalo'), i18nT('edpl-zaufanie'), i18nT('edpl-trasa')], dealGrid)}`;
     for (const d of t.activeDeals) {
-      const turnsCell = d.turnsLeft === null ? 'bezterminowa' : `${d.turnsLeft} ${i18nT('edpl-tur')}`;
+      const turnsCell = d.turnsLeft === null ? i18nT('edpl-word-bezterminowa') : `${d.turnsLeft} ${i18nT('edpl-tur')}`;
       const trustCell = `<span style="color:#78c95a">${i18nT('edpl-trustperturn-ture', { trustPerTurn: String(d.trustPerTurn) })}</span>`;
       const routeCell = d.hasActiveRoute
         ? i18nT('edpl-aktywny-szlak')
@@ -3773,11 +3773,11 @@ function renderHandelSection(t: EmpireDetailSnap['trade']): string {
 }
 
 function routeCountWord(n: number): string {
-  if (n === 1) return 'trasa';
+  if (n === 1) return i18nT('edpl-word-trasa');
   const lastDigit = n % 10;
   const lastTwo = n % 100;
-  if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return 'trasy';
-  return 'tras';
+  if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return i18nT('edpl-word-trasy');
+  return i18nT('edpl-word-tras');
 }
 
 /**
@@ -3795,13 +3795,13 @@ function isPlFewForm(n: number): boolean {
 }
 
 function dealCountWord(n: number): string {
-  if (n === 1) return 'umowa';
-  return isPlFewForm(n) ? 'umowy' : i18nT('edpl-umow');
+  if (n === 1) return i18nT('edpl-word-umowa');
+  return isPlFewForm(n) ? i18nT('edpl-word-umowy') : i18nT('edpl-umow');
 }
 
 function typCountWord(n: number): string {
-  if (n === 1) return 'typ';
-  return isPlFewForm(n) ? 'typy' : i18nT('edpl-typow');
+  if (n === 1) return i18nT('edpl-word-typ');
+  return isPlFewForm(n) ? i18nT('edpl-word-typy') : i18nT('edpl-typow');
 }
 
 /**
@@ -3898,7 +3898,7 @@ function render(): void {
   // — PARAMETRY GLOBALNE (zachowane, reskin) —
   const params = `<div class="civ-emp-sect" data-section="parametry">`
     + `<div class="civ-emp-eyebrow">${i18nT('edpl-parametry-globalne')}</div><div class="civ-emp-meta">`
-    + `<div class="civ-emp-chip"><div class="k">${i18nT('edpl-epoka')}</div><div class="v gold">${esc(e.epoka)}</div></div>`
+    + `<div class="civ-emp-chip"><div class="k">${i18nT('edpl-epoka')}</div><div class="v gold">${esc(valueLabel(e.epoka))}</div></div>`
     + `<div class="civ-emp-chip"><div class="k">${i18nT('edpl-tura')}</div><div class="v">${e.tura}</div></div>`
     + `<div class="civ-emp-chip"><div class="k">${i18nT('edpl-moc')} <span class="civ-emp-mini-h-ic" aria-hidden="true">${brandIconSvg('res-influence', 12)}</span></div><div class="v gold">${e.power}</div></div>`
     + `<div class="civ-emp-chip"><div class="k">${i18nT('edpl-osiedla')}</div><div class="v">${e.osiedla}/${e.osiedlaMax}</div></div>`
@@ -3959,7 +3959,7 @@ function render(): void {
     moc += `</div>`;
   }
   if (p.absoluteRank) {
-    moc += `<div class="civ-emp-foot">${i18nT('edpl-twoja-pozycja')} <b>${p.absoluteRank.rank}. z ${p.absoluteRank.total}</b> `
+    moc += `<div class="civ-emp-foot">${i18nT('edpl-twoja-pozycja')} <b>${p.absoluteRank.rank}. ${i18nT('edpl-word-z')} ${p.absoluteRank.total}</b> `
       + `${i18nT('edpl-cywilizacji-uwzglednia-nieodkr')}</div>`;
   }
   if (p.respektExample) {

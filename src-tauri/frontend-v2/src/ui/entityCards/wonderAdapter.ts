@@ -16,6 +16,7 @@ import { resolveTechnologyRow, technologyIdFromName } from './registry';
 import type { WonderRow, WonderTerrainBonus, WonderSpecialBonus } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
 import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 /** Placeholder medalionu — brak dziś dedykowanej ikonografii cudów w `brandAssets.ts`
  * (w odróżnieniu od budynków/ulepszeń), wzorem `PLACEHOLDER_ICON_SVG` w
@@ -45,7 +46,7 @@ const BONUS_LABEL: Record<string, string> = {
   get praca() { return tx('war-praca'); },
   get handel() { return tx('war-handel'); },
   get pieniadz() { return tx('war-pieniadz'); },
-  kamien: 'Kamień',
+  get kamien() { return tx('war-kamien'); },
   get drewno() { return tx('war-drewno'); },
   get kultura() { return tx('war-kultura'); },
   get nauka() { return tx('war-nauka'); },
@@ -66,7 +67,7 @@ export const wonderAdapter: EntityCardAdapter<WonderRow> = (wonder) => {
   const availabilityRows: EntityCardRow[] = [
     { label: tx('war-cywilizacje'), value: cywilizacje.length > 0 ? cywilizacje.join(', ') : '' },
     { label: tx('war-dostep'), value: wonder.dostep ? (DOSTEP_LABEL[wonder.dostep] ?? text(wonder.dostep)) : '' },
-    { label: tx('war-epoka-wejscia'), value: hasValue(wonder.epokaWejscia) ? text(wonder.epokaWejscia) : '' },
+    { label: tx('war-epoka-wejscia'), value: hasValue(wonder.epokaWejscia) ? valueLabel(text(wonder.epokaWejscia)) : '' },
     { label: tx('war-wymagany-teren'), value: wymagaTerenu.length > 0 ? wymagaTerenu.join(', ') : '' },
   ].filter((r) => hasValue(r.value));
   const availabilitySection: EntityCardSection = {
@@ -133,7 +134,7 @@ export const wonderAdapter: EntityCardAdapter<WonderRow> = (wonder) => {
   };
 
   const subtitleParts = [
-    hasValue(wonder.epokaWejscia) ? `${tx('war-epoka')} ${text(wonder.epokaWejscia)}` : null,
+    hasValue(wonder.epokaWejscia) ? `${tx('war-epoka')} ${valueLabel(text(wonder.epokaWejscia))}` : null,
     hasValue(wonder.nazwaAlt) ? text(wonder.nazwaAlt) : null,
   ].filter((x): x is string => !!x);
 

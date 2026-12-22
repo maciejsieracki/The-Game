@@ -146,8 +146,8 @@ export function buildHandelDetailCard(
 
   appendDetailSection(card, t('k08d-handel-aktualny-podzial'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, t('k08d-handel-skarb'), `${split.procentPieniadz}%${est.skarb ? ` · ~+${est.skarb} z ${daninaLblGen}` : ''}`);
-  gridDetailRow(g1, t('k08d-handel-nauka'), `${split.procentNauka}%${est.nauka ? ` · ~+${est.nauka} z ${daninaLblGen}` : ''}`);
+  gridDetailRow(g1, t('k08d-handel-skarb'), `${split.procentPieniadz}%${est.skarb ? ` · ~+${est.skarb} ${t('k08d-handel-word-z')} ${daninaLblGen}` : ''}`);
+  gridDetailRow(g1, t('k08d-handel-nauka'), `${split.procentNauka}%${est.nauka ? ` · ~+${est.nauka} ${t('k08d-handel-word-z')} ${daninaLblGen}` : ''}`);
   gridDetailRow(g1, valueLabel(HANDEL_ZAMOZNOSC_LABEL), `${split.procentLuksus}%${est.zam ? ` · ${t('k08d-handel-zam-pula', { zam: String(est.zam) })}` : /*q'*/` → ${t('k08d-handel-pula')}`}`);
   if (view) {
     gridDetailRow(g1, t('k08d-handel-uwaga'), `${t('k08d-handel-pieniadz-i-nauka-zawieraja', { daninaLblGen: String(daninaLblGen) })}`);

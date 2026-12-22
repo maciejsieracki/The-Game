@@ -9,6 +9,7 @@
 import { getK06aState, setK06aPinnedGarrisonCityId } from './k06a-fundament';
 import { constStr, dep, valueProxy } from './k06b-deps';
 import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── K06B-Z5: typy pinu (alias any; zgodność z viewmodel/types.ts NIE_ZMIERZONO) ─────────────────────────────
 type City = any;
@@ -224,7 +225,7 @@ export function buildOkolicaDetailCard(
   gridDetailRow(g3, t('k06b-garnizon-profil-auto'), focusLbl[focus] ?? focus);
   gridDetailRow(g3, t('k06b-garnizon-tryb'), tryb === 'reczny' ? t('k06b-garnizon-reczny-na-mapie') : t('k06b-garnizon-automatyczny'));
 
-  appendDetailFormula(card, `${t('k06b-garnizon-score-w-zywnosc-w')}${daninaLabelForCity(city).toLowerCase()}`);
+  appendDetailFormula(card, `${t('k06b-garnizon-score-w-zywnosc-w')}${valueLabel(daninaLabelForCity(city)).toLowerCase()}`);
   appendDetailFormula(card, t('k06b-garnizon-zasieg-r-min-max'));
 
   appendDetailAlgo(card, t('k06b-garnizon-auto-przydzial-pol-assignworke'), [

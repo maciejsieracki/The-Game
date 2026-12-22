@@ -36,6 +36,7 @@ import { unitInfographicLabel, unitInfographicMedallionHtml } from './unitInfogr
 import { defaultOwnerColor, mountUnitMiniPreview } from './unitMiniPreview';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { t } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 export const UNIT_3D_RENDER_HOOK = 'buildUnitModel';
 
@@ -256,13 +257,13 @@ function _legacyBuildUnitInfoCard(
   titleRow.appendChild(title);
   if (isSuperUnit) {
     const superBadge = node('span', 'unit-info-card-super-badge');
-    superBadge.textContent = 'Super-jednostka';
+    superBadge.textContent = t('uic-super-jednostka');
     titleRow.appendChild(superBadge);
   }
   titleWrap.appendChild(titleRow);
   const category = unitCategoryFromCatalog(unit.Jednostka, true);
   const subtitle = node('div', 'unit-info-card-subtitle');
-  subtitle.textContent = [text(unit.Epoka), text(unit.Typ), unitInfographicLabel(category)]
+  subtitle.textContent = [valueLabel(text(unit.Epoka)), text(unit.Typ), unitInfographicLabel(category)]
     .filter(Boolean).join(' · ');
   titleWrap.appendChild(subtitle);
   header.appendChild(titleWrap);

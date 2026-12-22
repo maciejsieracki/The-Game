@@ -18,6 +18,7 @@ import { techIconSvg } from './techIcons';
 import { SIDE_PANEL_LEFT, SIDE_PANEL_TOP } from './sidePanelLayout';
 import { showTechDiscoveryNotice } from './techDiscoveryNotice';
 import { t as tx } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 export interface ScienceHubProgress {
   targetName: string | null;
@@ -368,11 +369,11 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
     techRow.className = 'sh-gate-row' + (info.techsComplete ? ' ok' : ' bad');
     if (info.techsComplete) {
       techRow.innerHTML = /*q'*/`<span class="sh-gate-mark">✓</span> ${tx('shhd-technologie-epoki')} `
-        + esc(info.eraLabel) + tx('shhd-wszystkie-odkryte');
+        + esc(valueLabel(info.eraLabel)) + tx('shhd-wszystkie-odkryte');
     } else {
       const names = info.missingTechs.map(t => esc(t.name)).join(', ');
       techRow.innerHTML = /*q'*/`<span class="sh-gate-mark">✗</span> ${tx('shhd-technologie-epoki')} `
-        + esc(info.eraLabel) + /*q'*/`${tx('shhd-brakuje')} ` + info.missingTechs.length
+        + esc(valueLabel(info.eraLabel)) + /*q'*/`${tx('shhd-brakuje')} ` + info.missingTechs.length
         + ' — <span class="sh-gate-detail">' + names + '</span>';
     }
     box.appendChild(techRow);
@@ -388,7 +389,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
         const wonderRow = document.createElement('div');
         wonderRow.className = 'sh-gate-row' + (w.built ? ' ok' : ' bad');
         const status = w.built
-          ? 'zbudowany'
+          ? tx('shhd-zbudowany')
           : (w.inProgress ? tx('shhd-w-budowie') : tx('shhd-jeszcze-nie-zakolejkowany'));
         wonderRow.innerHTML = '<span class="sh-gate-mark">' + (w.built ? '✓' : '✗') + /*q'*/`</span> ${tx('shhd-cud-epoki')} `
           + '<span class="sh-gate-detail">' + esc(w.name) + '</span> — ' + status;
@@ -646,7 +647,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
       body.appendChild(name);
       const cost = document.createElement('div');
       cost.className = 'sh-cost';
-      cost.textContent = e.koszt + /*q'*/` ${tx('shhd-pn')} · ` + e.epoka;
+      cost.textContent = e.koszt + /*q'*/` ${tx('shhd-pn')} · ` + valueLabel(e.epoka);
       body.appendChild(cost);
       if (e.unlockItems && e.unlockItems.length > 0) {
         // Węzły DOM zamiast jednego `textContent` — inaczej ikona SVG per encja nie

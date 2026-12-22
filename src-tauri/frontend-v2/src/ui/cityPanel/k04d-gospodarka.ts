@@ -21,6 +21,7 @@ import { estimateHandelChips } from './k01b-f';
 import { PULA_LBL_PELNA, PULA_TIP } from './k01b-t';
 import { formatResourceUpkeepSummary } from './k04-stock';
 import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 /** Wejscia karty Praca (pin :5770). */
 export interface PracaCardInputK {
@@ -136,17 +137,17 @@ export function buildTopBarZlotoDetailCardK(i: ZlotoCardInputK): HTMLDivElement 
   appendDetailSection(card, t('k04d-gospodarka-skad-bierze-sie-pieniadz'));
   const g1 = appendDetailGrid(card);
   gridDetailRow(g1, t('k04d-gospodarka-plony-budynki'), t('k04d-gospodarka-targowisko-mennica-podatki-z'));
-  gridDetailRow(g1, `${t('k04d-gospodarka-podzial')} ${daninaLblGen}`, `${split.procentPieniadz}${t('k04d-gospodarka-skarb-procentnauka-nauka-proce', { procentNauka: String(split.procentNauka), procentLuksus: String(split.procentLuksus) })}`);
+  gridDetailRow(g1, `${t('k04d-gospodarka-podzial')} ${valueLabel(daninaLblGen)}`, `${split.procentPieniadz}${t('k04d-gospodarka-skarb-procentnauka-nauka-proce', { procentNauka: String(split.procentNauka), procentLuksus: String(split.procentLuksus) })}`);
   if (est.netto) {
-    gridDetailRow(g1, `${daninaLbl} ${t('k04d-gospodarka-netto-szac')}`, `${t('k04d-gospodarka-netto-split-suwakow', { netto: String(est.netto) })}`);
+    gridDetailRow(g1, `${valueLabel(daninaLbl)} ${t('k04d-gospodarka-netto-szac')}`, `${t('k04d-gospodarka-netto-split-suwakow', { netto: String(est.netto) })}`);
     gridDetailRow(g1, /*q'*/`→ ${t('k04d-gospodarka-do-skarbu')}`, est.skarb ? `~+${est.skarb}` : '—');
   }
-  gridDetailRow(g1, t('k04d-gospodarka-zamoznosc-w'), `${t('k04d-gospodarka-w-wealthpoziom-czesc-daninalbl', { wealthPoziom: String(i.wealthPoziom), daninaLblGen: String(daninaLblGen) })}`);
+  gridDetailRow(g1, t('k04d-gospodarka-zamoznosc-w'), `${t('k04d-gospodarka-w-wealthpoziom-czesc-daninalbl', { wealthPoziom: String(i.wealthPoziom), daninaLblGen: String(valueLabel(daninaLblGen)) })}`);
 
   appendDetailFormula(card, t('k04d-gospodarka-pieniadznetto-podatki-handel-n'));
   appendDetailFormula(card, t('k04d-gospodarka-skarbiec-pieniadznetto-miast-w'));
   appendDetailAlgo(card, t('k04d-gospodarka-gdzie-zarzadzac'), [
-    `${t('k04d-gospodarka-prawa-kolumna-podzial-daninalb', { daninaLblGen: String(daninaLblGen) })}`,
+    `${t('k04d-gospodarka-prawa-kolumna-podzial-daninalb', { daninaLblGen: String(valueLabel(daninaLblGen)) })}`,
     t('k04d-gospodarka-prawa-kolumna-zamoznosc-pasek'),
     t('k04d-gospodarka-lewa-kolumna-wykup-rekrutuj'),
   ]);

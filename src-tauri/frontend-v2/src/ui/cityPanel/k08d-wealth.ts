@@ -163,7 +163,7 @@ export function buildWealthDetailCard(
     if (utrzymEst !== null) gridDetailRow(g2, /*q'*/`→ ${t('k08d-wealth-koszt-utrzymania-w')}`, `~${signed(utrzymEst)}`);
     if (spolEst !== null && utrzymEst !== null) {
       const net = spolEst - utrzymEst;
-      gridDetailRow(g2, t('k08d-wealth-saldo-puli'), `${signed(net)} (${net >= 0 ? t('k08d-wealth-rosnie') : 'maleje'})`);
+      gridDetailRow(g2, t('k08d-wealth-saldo-puli'), `${signed(net)} (${net >= 0 ? t('k08d-wealth-rosnie') : t('k08d-wealth-maleje')})`);
     }
   } else {
     gridDetailRow(g2, t('k08d-wealth-pieniadz-miasta'), /*q'*/`— ${t('k08d-wealth-brak-podgladu-tury')}`);

@@ -30,6 +30,7 @@ import { resolveImprovementRow, resolveTechnologyRow, technologyIdFromName } fro
 import type { ImprovementRow } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
 import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 const PLACEHOLDER_ICON_SVG =
   '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">' +
@@ -113,7 +114,7 @@ const BONUS_LABEL: Record<string, string> = {
   get praca() { return tx('iar-praca'); },
   get handel() { return tx('iar-handel'); },
   get pieniadz() { return tx('iar-pieniadz'); },
-  kamien: 'Kamień',
+  get kamien() { return tx('iar-kamien'); },
   get drewno() { return tx('iar-drewno'); },
 };
 
@@ -247,7 +248,7 @@ export const improvementAdapter: EntityCardAdapter<ImprovementRow> = (improvemen
   };
 
   const subtitleParts = [
-    hasValue(improvement.epoka) ? `${tx('iar-epoka')} ${text(improvement.epoka)}` : null,
+    hasValue(improvement.epoka) ? `${tx('iar-epoka')} ${valueLabel(text(improvement.epoka))}` : null,
     hasValue(improvement.typ) ? text(improvement.typ) : null,
   ].filter((x): x is string => !!x);
 

@@ -46,6 +46,7 @@ import { unitInfographicLabel, unitInfographicSvg } from '../unitInfographic';
 import { resolveTechnologyRow, resolveUnitRow, technologyIdFromName, unitToSlug } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
 import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 const COUNTERS = staticCatalog().counters as unknown as CounterDef[];
 
@@ -261,7 +262,7 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
   sections.push(statusesSection);
 
   const iconSvg = unitInfographicSvg(unit, unit.Jednostka, 34) || PLACEHOLDER_ICON_SVG;
-  const subtitle = [text(unit.Epoka), text(unit.Typ), unitInfographicLabel(category)]
+  const subtitle = [valueLabel(text(unit.Epoka)), text(unit.Typ), unitInfographicLabel(category)]
     .filter(Boolean).join(' · ') || undefined;
 
   return {
@@ -277,7 +278,7 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
     // niż „klik nie działa". Folder = katalog `docs/encyklopedia/jednostki/`; `slug` i tak
     // zostaje znormalizowany do kanonicznego `id` zapytania przez `buildEntityCardData`.
     civpediaLink: { folder: 'jednostki', slug: unitToSlug(unit.Jednostka) },
-    statusBadges: isSuperUnit ? ['Super-jednostka'] : undefined,
+    statusBadges: isSuperUnit ? [tx('uar-super-jednostka')] : undefined,
     // `Historia` (capitalizowane, konwencja `units.json` — zgodna z `Jednostka`/
     // `Surowiec`) — pole NIE jest jeszcze zadeklarowane w `UnitDef` (dodadzą je
     // dopiero batche treści, T-KARTY-HISTORIA-INFRA-Q1 to wyłącznie infrastruktura);

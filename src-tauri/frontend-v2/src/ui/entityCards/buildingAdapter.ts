@@ -60,6 +60,7 @@ type GameDifficulty = string;
 import { resolveTechnologyRow, technologyIdFromName } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
 import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 const ALL_BUILDINGS = staticCatalog().buildings as unknown as BuildingDef[];
 
@@ -86,7 +87,7 @@ export interface BuildingCardCityState extends BuildingCardStateDto {
 const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3: 'Żelazo' };
 
 function epochLabelNum(n: number): string {
-  return EPOCH_LABEL[n] ?? `${tx('bar-epoka')} ${n}`;
+  return valueLabel(EPOCH_LABEL[n]) ?? `${tx('bar-epoka')} ${n}`;
 }
 
 function text(value: unknown): string {

@@ -389,7 +389,7 @@ export function buildHexContextTooltipHtml(input: HexContextTooltipInput): strin
   }
 
   if (built.length > 0) {
-    const builtDesc = built.map((imp) => formatImprovementDesc(imp, esc, 'postawione')).join('<br>');
+    const builtDesc = built.map((imp) => formatImprovementDesc(imp, esc, t('hctp-postawione'))).join('<br>');
     lines.push(subLine(t('hctp-ulepszenia-postawione'), builtDesc));
   }
 

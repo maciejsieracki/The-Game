@@ -935,7 +935,7 @@ function buildSVG(
     const labelRight = z.startX + z.numCols * COL_STEP - 8;
     const labelLeft = z.startX - 8;
 
-    lines.push(`<text x="${r(labelX)}" y="${r(PAD_T - 52)}" text-anchor="middle" fill="${st.label}" font-size="14" font-family="${glass ? 'Segoe UI,sans-serif' : 'Georgia,serif'}" font-weight="bold" letter-spacing="2"${textStroke}>${tx('spr-epoka')} ${esc(z.epoch.toUpperCase())}</text>`);
+    lines.push(`<text x="${r(labelX)}" y="${r(PAD_T - 52)}" text-anchor="middle" fill="${st.label}" font-size="14" font-family="${glass ? 'Segoe UI,sans-serif' : 'Georgia,serif'}" font-weight="bold" letter-spacing="2"${textStroke}>${tx('spr-epoka')} ${esc(valueLabel(z.epoch).toUpperCase())}</text>`);
     lines.push(`<line x1="${r(labelLeft)}" y1="${r(PAD_T - 43)}" x2="${r(labelRight)}" y2="${r(PAD_T - 43)}" stroke="${st.label}" stroke-width="1" stroke-opacity="${glass ? '0.55' : '0.35'}"/>`);
   }
 
@@ -1369,7 +1369,7 @@ function render(): void {
   for (const p of cfg.getPlan?.(activeOwner) ?? []) planPosById.set(p.id, p.pos);
   const svgStr = buildSVG(nodes, layout, routedEdges, targetId, researchedIds, availableIds, isDock, planPosById);
 
-  const ph = hasHooks ? '' : ' <span style="font-size:0.68em;color:#5a4820;font-weight:400">[podgl&#x0105;d]</span>';
+  const ph = hasHooks ? '' : /*q'*/` <span style="font-size:0.68em;color:#5a4820;font-weight:400">[${tx('spr-podglad')}]</span>`;
 
   let headerHtml = '';
   if (isDock) {

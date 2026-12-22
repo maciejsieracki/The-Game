@@ -137,7 +137,7 @@ export function renderSpoleczenstwo(mount: HTMLElement, city: CityK07, data: Gam
       title: tx('k07b-p1-brak-reakcji-ryzyko-rebelii'),
     });
   } else if (state.rebelState) {
-    orderChips.push({ icon: cityPanelChipIcon('chip-death', 14), label: tx('k07b-p1-rebelia'), value: 'aktywna', cls: 'red' });
+    orderChips.push({ icon: cityPanelChipIcon('chip-death', 14), label: tx('k07b-p1-rebelia'), value: tx('k07b-p1-aktywna'), cls: 'red' });
   } else if (state.postCaptureLawTurnsRemaining != null && state.postCaptureLawTurnsRemaining > 0) {
     orderChips.push({
       icon: cityPanelChipIcon('chip-garrison', 14),
@@ -339,7 +339,7 @@ export function renderKultura(mount: HTMLElement, city: CityK07, view: CityView 
       cultState.kulturaMix.map(m => ({
         label: m.label,
         pct: m.pct,
-        note: !m.isOwner ? 'konwersja' : (m.pct >= 100 ? tx('k07b-p1-pelna-zgodnosc') : undefined),
+        note: !m.isOwner ? tx('k07b-p1-konwersja') : (m.pct >= 100 ? tx('k07b-p1-pelna-zgodnosc') : undefined),
       })),
     );
   }

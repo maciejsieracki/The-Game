@@ -749,7 +749,7 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
         counterParts.push(blockingEvents.length + ' ' + pluralPl(blockingEvents.length, t('sphd-wymaga-decyzji'), t('sphd-wymagaja-decyzji')));
       }
       if (relevantInfo.length > 0) {
-        counterParts.push(relevantInfo.length + ' ' + pluralPl(relevantInfo.length, 'informacyjna', 'informacyjne'));
+        counterParts.push(relevantInfo.length + ' ' + pluralPl(relevantInfo.length, t('sphd-word-informacyjna'), t('sphd-word-informacyjne')));
       }
       html += '<div class="sp-header">' + (counterParts.length > 0 ? counterParts.join(' · ') : t('sphd-wydarzenia')) + '</div>';
     }
@@ -793,7 +793,7 @@ export function createSidePanelHud(config: SidePanelHudConfig): SidePanelHudApi 
               + '<span class="sp-ico">' + icoContent + '</span>'
               + '<div>'
               + /*q'*/`<div class="sp-blk-kicker-row"><span class="sp-badge-decision">${t('sphd-wymaga-decyzji-2')}</span>`
-              + (blockingEvents.length > 1 ? '<span class="sp-blk-hint">1 z ' + blockingEvents.length + '</span>' : '')
+              + (blockingEvents.length > 1 ? /*q'*/`<span class="sp-blk-hint">1 ${t('sphd-word-z')} ` + blockingEvents.length + '</span>' : '')
               + '</div>'
               + '<div class="sp-title">' + ev.title + '</div>'
               + (ev.subtitle !== undefined ? '<div class="sp-sub">' + ev.subtitle + '</div>' : '')

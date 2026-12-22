@@ -410,7 +410,7 @@ export function createWikiHubHud(config: WikiHubHudConfig): WikiHubHudApi {
   }
 
   function pickEncyContent(entry: EncyEntry, d: Depth): string {
-    const historiaBlock = entry.historia ? `\n\n## Rys historyczny\n\n${entry.historia}` : '';
+    const historiaBlock = entry.historia ? `\n\n## ${t('wkh-rys-historyczny')}\n\n${entry.historia}` : '';
     if (d === 's') return `## ${entry.title}\n\n${entry.wikiS}`;
     if (d === 'm') return `## ${entry.title}\n\n${entry.wikiM}${historiaBlock}`;
     const fullAlreadyHasHistoria = entry.full.includes('\n## Rys historyczny\n');

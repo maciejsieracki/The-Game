@@ -26,7 +26,7 @@ export type SidePanelTab = 'dyplomacja' | 'wazne' | 'inne';
 export const SIDE_PANEL_TABS: readonly SidePanelTab[] = ['dyplomacja', 'wazne', 'inne'];
 
 export const SIDE_PANEL_TAB_LABELS: Readonly<Record<SidePanelTab, string>> = {
-  dyplomacja: 'Dyplomacja',
+  get dyplomacja() { return t('spets-dyplomacja'); },
   get wazne() { return t('spets-wazne'); },
   get inne() { return t('spets-inne'); },
 };

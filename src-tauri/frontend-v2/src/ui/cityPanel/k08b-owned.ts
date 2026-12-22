@@ -18,6 +18,7 @@ import { appendOwnedBuildingRow } from './k06b-kolejki';
 import { groupBuiltBuildingIds, sumOwnedBuildingsUpkeep } from './k08b-deps';
 import { withW4TabCard } from './k08b-rail';
 import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── Jednostki K08B, partia k08b-owned.ts (kopie pinu wygenerowane; markery = bramka verify-k08b-copies.mjs) ─────────────
 
@@ -45,7 +46,7 @@ export function renderBuildingsOwned(
     const totalUpkeep = sumOwnedBuildingsUpkeep(built, data, city);
     const totalResUpkeep = sumOwnedBuildingsResourceUpkeep(built, data);
     if (totalUpkeep === 0 && Object.keys(totalResUpkeep).length === 0) {
-      titleHtml += `<span class="bld-owned-title-upkeep">· ${BUILDING_UPKEEP_ZERO_LABEL}</span>`;
+      titleHtml += `<span class="bld-owned-title-upkeep">· ${valueLabel(BUILDING_UPKEEP_ZERO_LABEL)}</span>`;
     } else {
       const parts: string[] = [];
       if (totalUpkeep > 0) parts.push(`−${totalUpkeep}${cityPanelChipIconWrap('res-treasury', 9)}`);

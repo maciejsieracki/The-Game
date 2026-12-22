@@ -169,7 +169,7 @@ export function renderReligia(mount: HTMLElement, city: City, view: CityView | n
       relState.sklad.map(s => ({
         label: s.name,
         pct: s.pct,
-        note: relState.stateReligion && s.name !== relState.stateReligion ? 'obca' : undefined,
+        note: relState.stateReligion && s.name !== relState.stateReligion ? t('k08d-religia-obca') : undefined,
       })),
     );
   }

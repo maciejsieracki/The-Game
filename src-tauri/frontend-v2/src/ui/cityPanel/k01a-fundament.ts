@@ -723,7 +723,7 @@ export const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:7247-7251
 export function epochLabelNum(n: number): string {
-  return EPOCH_LABEL[n] ?? `${tx('k01a-fundament-epoka')} ${n}`;
+  return valueLabel(EPOCH_LABEL[n]) ?? `${tx('k01a-fundament-epoka')} ${n}`;
 }
 
 /** Świątynia/kolumny — emblemat „Cuda świata” (KANON 1E, ten sam glif co dawny toolbar). */

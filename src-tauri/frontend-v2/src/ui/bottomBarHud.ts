@@ -150,8 +150,8 @@ html.civ-ui-zoom-active .civ-bottom-bar{bottom:${HUD_ZOOM_EDGE_PX}px;right:${HUD
 
 /** Klasyczny fallback bez konkretnych nazw: „{n} karta/karty/kart wymaga/wymagają decyzji." */
 function blockingCountPhrase(count: number): string {
-  const noun = count === 1 ? 'karta' : (count >= 2 && count <= 4 ? 'karty' : 'kart');
-  const verb = count === 1 ? 'wymaga' : t('bbhd-wymagaja');
+  const noun = count === 1 ? t('bbhd-karta') : (count >= 2 && count <= 4 ? t('bbhd-karty') : t('bbhd-kart'));
+  const verb = count === 1 ? t('bbhd-wymaga') : t('bbhd-wymagaja');
   return count + ' ' + noun + ' ' + verb + /*q'*/` ${t('bbhd-decyzji')}`;
 }
 
@@ -162,9 +162,9 @@ function blockingHintText(titles: string[] | undefined, count: number): string {
   if (!titles || titles.length === 0) return blockingCountPhrase(count);
   if (titles.length === 1) return /*q'*/`${t('bbhd-nie-mozesz-zakonczyc-tury')} ` + titles[0] + /*q'*/` ${t('bbhd-czeka-na-decyzje')}`;
   if (titles.length === 2) {
-    return /*q'*/`${t('bbhd-nie-mozesz-zakonczyc-tury')} ` + titles[0] + ' i ' + titles[1] + /*q'*/` ${t('bbhd-czekaja-na-decyzje')}`;
+    return /*q'*/`${t('bbhd-nie-mozesz-zakonczyc-tury')} ` + titles[0] + /*q'*/` ${t('bbhd-i')} ` + titles[1] + /*q'*/` ${t('bbhd-czekaja-na-decyzje')}`;
   }
-  return /*q'*/`${t('bbhd-nie-mozesz-zakonczyc-tury')} ` + titles[0] + ' i ' + (titles.length - 1) + /*q'*/` ${t('bbhd-inne-czekaja-na-decyzje')}`;
+  return /*q'*/`${t('bbhd-nie-mozesz-zakonczyc-tury')} ` + titles[0] + /*q'*/` ${t('bbhd-i')} ` + (titles.length - 1) + /*q'*/` ${t('bbhd-inne-czekaja-na-decyzje')}`;
 }
 
 function blockingTooltipRowsHtml(titles: string[] | undefined, count: number): string {

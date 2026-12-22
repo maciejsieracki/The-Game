@@ -438,8 +438,8 @@ export function buildHandelDetailCardK(view: CityView | null, input: HandelDetai
 
   appendDetailSection(card, tx('kcs-aktualny-podzial'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, tx('kcs-skarb'), `${split.procentPieniadz}%${est.skarb ? ` · ~+${est.skarb} z ${daninaLblGen}` : ''}`);
-  gridDetailRow(g1, tx('kcs-nauka'), `${split.procentNauka}%${est.nauka ? ` · ~+${est.nauka} z ${daninaLblGen}` : ''}`);
+  gridDetailRow(g1, tx('kcs-skarb'), `${split.procentPieniadz}%${est.skarb ? ` · ~+${est.skarb} ${tx('kcs-word-z')} ${daninaLblGen}` : ''}`);
+  gridDetailRow(g1, tx('kcs-nauka'), `${split.procentNauka}%${est.nauka ? ` · ~+${est.nauka} ${tx('kcs-word-z')} ${daninaLblGen}` : ''}`);
   gridDetailRow(g1, valueLabel(HANDEL_ZAMOZNOSC_LABEL), `${split.procentLuksus}%${est.zam ? ` · ${tx('kcs-zam-pula', { zam: String(est.zam) })}` : /*q'*/` → ${tx('kcs-pula-2')}`}`);
   if (view) {
     gridDetailRow(g1, tx('kcs-uwaga'), `${tx('kcs-pieniadz-i-nauka-zawieraja', { daninaLblGen: String(daninaLblGen) })}`);

@@ -39,6 +39,7 @@ import type { RawTech } from './registry';
 import { resolveBuildingRow, resolveUnitRow, technologyIdFromName, unitToSlug } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
 import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 const PLACEHOLDER_ICON_SVG =
   '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">' +
@@ -343,7 +344,7 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
   const resourceAccess = resourceAccessOf(tech);
   const charRows: EntityCardRow[] = [
     { label: tx('tar-koszt-nauki'), value: `${tech['Koszt nauki']}${naukaCostSuffix()}` },
-    tech['Epoka'] ? { label: tx('tar-epoka'), value: tech['Epoka'] } : null,
+    tech['Epoka'] ? { label: tx('tar-epoka'), value: valueLabel(tech['Epoka']) } : null,
     tech['Poziom'] != null ? { label: tx('tar-poziom'), value: String(tech['Poziom']) } : null,
     resourceAccess ? { label: tx('tar-surowiec-wymog-badania'), value: resourceAccess } : null,
   ].filter((r): r is EntityCardRow => r != null);
@@ -365,7 +366,7 @@ export const technologyAdapter: EntityCardAdapter<RawTech> = (tech) => {
     kind: 'technology',
     id: technologyIdFromName(tech['Technologia']),
     title: tech['Technologia'],
-    subtitle: tech['Epoka'] ? `${tx('tar-epoka')} ${tech['Epoka']}` : undefined,
+    subtitle: tech['Epoka'] ? `${tx('tar-epoka')} ${valueLabel(tech['Epoka'])}` : undefined,
     medallion: { kind: 'icon', svg: iconSvg },
     // P-KARTA-PRZEBUDOWA-UKLAD-TECH-Q1 (00-dispatch.md GOAL): sections[0]=Wymagania,
     // sections[1]=Charakterystyka — `renderer.ts::renderEntityCard` wstawia Rys historyczny

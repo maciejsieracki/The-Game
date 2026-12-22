@@ -30,6 +30,7 @@ import type { BuildingDef, City, GameData, UnitDef } from './k05b-host';
 // REPIN UI-3-E: web `formatManpowerCompact` (game/manpower.ts:912-914) — kopia w adapterze k-ui3e-web.
 import { formatManpowerCompact } from './k-ui3e-web';
 import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:9294-9345
 export function buildUpgradeBonusDetailCard(
   def: BuildingDef,
@@ -102,13 +103,13 @@ export function _legacyBuildUnitDetailCard(u: UnitDef, data: GameData): HTMLDivE
   appendDetailSection(card, t('k05b-jednostki-charakterystyka'));
   const gChar = appendDetailGrid(card);
   if (role) gridDetailRow(gChar, t('k05b-jednostki-linia'), role);
-  if (u.Epoka) gridDetailRow(gChar, t('k05b-jednostki-epoka'), u.Epoka);
+  if (u.Epoka) gridDetailRow(gChar, t('k05b-jednostki-epoka'), valueLabel(u.Epoka));
   if (u.Kultura && !isEmptyDataVal(u.Kultura)) gridDetailRow(gChar, t('k05b-jednostki-wymaga-kultura'), String(u.Kultura));
   const typ = unitExtraField(u, t('k05b-jednostki-typ'));
   if (typ) gridDetailRow(gChar, t('k05b-jednostki-typ'), String(typ));
   const klasa = unitExtraField(u, t('k05b-jednostki-klasa'));
   if (klasa) gridDetailRow(gChar, t('k05b-jednostki-klasa'), String(klasa));
-  if (u['Super-jednostka'] === 'TAK') gridDetailRow(gChar, 'Super-jednostka', t('k05b-jednostki-tak'));
+  if (u['Super-jednostka'] === 'TAK') gridDetailRow(gChar, t('k05b-jednostki-super-jednostka'), t('k05b-jednostki-tak'));
   const wZa = u['W zamian za'];
   if (wZa && !isEmptyDataVal(wZa)) gridDetailRow(gChar, t('k05b-jednostki-w-zamian-za'), String(wZa));
 

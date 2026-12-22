@@ -274,7 +274,7 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
           body.appendChild(mvLbl);
           const mvbar = document.createElement('div');
           mvbar.className = 'al-mvbar';
-          mvbar.title = /*q'*/`${t('alhd-ruch-2')} ` + ruchVal + ' z ' + a.ruchMax;
+          mvbar.title = /*q'*/`${t('alhd-ruch-2')} ` + ruchVal + /*q'*/` ${t('alhd-word-z')} ` + a.ruchMax;
           const fill = document.createElement('i');
           fill.style.width = pct + '%';
           mvbar.appendChild(fill);
