@@ -90,6 +90,13 @@ impl SessionScene {
         self.map_size
     }
 
+    /// The battle start of the last frame (`RenderLayersDto.battle`;
+    /// `None` = no battle open over the map).
+    #[must_use]
+    pub fn battle(&self) -> Option<&civ_view_model::BattleViewDto> {
+        self.client.last_frame().and_then(|f| f.battle.as_ref())
+    }
+
     fn scene(&self) -> Result<&MapScene, String> {
         self.client
             .scene()
