@@ -114,6 +114,7 @@ impl PlayableGame {
             &params.world_type_id,
             params.seed,
             &session_gen_opts(&params),
+            plan.map_generator,
         )?;
         let ctx = FoundContext {
             generated,

@@ -79,6 +79,8 @@ pub fn top_up_river_grid_coverage(
     rand: &mut dyn FnMut() -> f64,
     opts: &TopUpOpts,
 ) -> usize {
+    // Terrain is fixed for the whole pass (only river marks change): memoise land centroids.
+    let _centroid_memo = crate::domain::mapgen::rivers_a::walk::CentroidMemoScope::enter(hexes);
     let tier = opts.rivers_tier.unwrap_or(DensityTier::Medium);
     let max_len = opts.max_len.unwrap_or(TOP_UP_DEFAULT_MAX_LEN);
     let params = opts

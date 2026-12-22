@@ -6,6 +6,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use crate::domain::mapgen::landsea::key_qr;
 use crate::domain::mapgen::prims::{hex_key, HEX_DIRECTIONS};
 use crate::domain::mapgen::relief::ContinentCenterSquare;
 use crate::domain::mapgen::rivers_a::grow::{
@@ -16,7 +17,7 @@ use crate::domain::mapgen::rivers_a::walk::{
     estimate_land_centroid_from_seed, score_river_step_toward_land_center, CENTROID_VISIT_CAP,
 };
 use crate::domain::mapgen::rivers_a::{
-    can_river_flow_through, RiverCoord, RIVER_MIN_INLAND_FROM_SEA,
+    can_river_flow_through, hex_axial_distance, RiverCoord, RIVER_MIN_INLAND_FROM_SEA,
 };
 use crate::domain::mapgen::terrain_class::HexRecord;
 
@@ -44,6 +45,16 @@ pub fn collect_coast_inland_grow_candidates(
     o: &CoastInlandGrowOpts<'_>,
     rand: &mut dyn FnMut() -> f64,
 ) -> Vec<GrowCandidate> {
+    collect_candidates(o, rand, None)
+}
+
+/// `block_coords`: `o.block_river_keys` already parsed (same set; the grow loop parses it once instead
+/// of once per neighbour step - R-CLAUDE-SESJA-MAPA-A-20261222 round 2). `None` = parse on the fly.
+fn collect_candidates(
+    o: &CoastInlandGrowOpts<'_>,
+    rand: &mut dyn FnMut() -> f64,
+    block_coords: Option<&[(i64, i64)]>,
+) -> Vec<GrowCandidate> {
     let cur_key = hex_key(o.cur.q, o.cur.r);
     let cur_d = o.sea_dist.get(&cur_key).copied().unwrap_or(0);
     let mut out = Vec::new();
@@ -64,7 +75,15 @@ pub fn collect_coast_inland_grow_candidates(
         ) {
             continue;
         }
-        if !river_grow_step_passes_sep(nq, nr, o.block_river_keys, o.min_path_sep, o.sep_index) {
+        let passes_sep = match block_coords {
+            Some(coords) => {
+                river_grow_step_passes_sep_coords(nq, nr, o.block_river_keys, coords, o)
+            }
+            None => {
+                river_grow_step_passes_sep(nq, nr, o.block_river_keys, o.min_path_sep, o.sep_index)
+            }
+        };
+        if !passes_sep {
             continue;
         }
         let nd = o.sea_dist.get(&nk).copied().unwrap_or(0);
@@ -151,6 +170,10 @@ pub fn grow_river_from_coast_inland(
             )
         });
 
+    let block_coords: Option<Vec<(i64, i64)>> = p
+        .block_river_keys
+        .map(|keys| keys.iter().filter_map(|k| key_qr(k)).collect());
+
     while path.len() < p.step_cap {
         let cur = *path.last().expect("sciezka niepusta");
         let hard_meander = path.len() < p.hard_meander_len;
@@ -170,16 +193,17 @@ pub fn grow_river_from_coast_inland(
             relax_hard_meander: false,
         };
 
-        let mut candidates: Vec<GrowCandidate> = collect_coast_inland_grow_candidates(&base, rand)
-            .into_iter()
-            .filter(|c| !visited.contains(&hex_key(c.q, c.r)))
-            .collect();
+        let mut candidates: Vec<GrowCandidate> =
+            collect_candidates(&base, rand, block_coords.as_deref())
+                .into_iter()
+                .filter(|c| !visited.contains(&hex_key(c.q, c.r)))
+                .collect();
         if candidates.is_empty() {
             let relaxed = CoastInlandGrowOpts {
                 relax_hard_meander: true,
                 ..base
             };
-            candidates = collect_coast_inland_grow_candidates(&relaxed, rand)
+            candidates = collect_candidates(&relaxed, rand, block_coords.as_deref())
                 .into_iter()
                 .filter(|c| !visited.contains(&hex_key(c.q, c.r)))
                 .collect();
@@ -197,4 +221,26 @@ pub fn grow_river_from_coast_inland(
         visited.insert(hex_key(pick.q, pick.r));
     }
     path
+}
+
+/// [`river_grow_step_passes_sep`] on pre-parsed river hexes (`coords` = parsed `block`).
+fn river_grow_step_passes_sep_coords(
+    nq: i64,
+    nr: i64,
+    block: Option<&HashSet<String>>,
+    coords: &[(i64, i64)],
+    o: &CoastInlandGrowOpts<'_>,
+) -> bool {
+    let Some(block) = block else {
+        return true;
+    };
+    if block.is_empty() || o.min_path_sep <= 0 {
+        return true;
+    }
+    if o.sep_index.is_some_and(|idx| idx.size() > 0) {
+        return river_grow_step_passes_sep(nq, nr, Some(block), o.min_path_sep, o.sep_index);
+    }
+    coords
+        .iter()
+        .all(|&(q, r)| hex_axial_distance(nq, nr, q, r) >= o.min_path_sep)
 }

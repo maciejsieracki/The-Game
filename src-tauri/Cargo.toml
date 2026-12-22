@@ -31,3 +31,9 @@ tauri = { version = "=2.11.5", features = [] }
 # executor for wgpu's async adapter/device requests (same as the renderer).
 civ-renderer = { path = "../rust-port/renderer", features = ["gpu"], optional = true }
 pollster = { version = "0.4", optional = true }
+
+# R-CLAUDE-SESJA-MAPA-A-20261222: create_session runs the faithful map generator
+# (civ-engine mapgen::generate); unoptimised it takes minutes per new game in
+# `tauri dev` and in this crate's tests. Optimise only the engine crate in dev.
+[profile.dev.package.civ-engine]
+opt-level = 2

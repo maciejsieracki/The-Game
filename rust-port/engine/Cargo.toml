@@ -11,3 +11,12 @@ tracing = "0.1"
 civ-view-model = { path = "../view-model" }
 
 [dev-dependencies]
+
+# R-CLAUDE-SESJA-MAPA-A-20261222: the faithful map generator (mapgen::generate)
+# runs in every session test; unoptimised debug builds made the lib suite ~300x
+# slower. Optimise test/dev builds instead of shrinking test maps (parity).
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2

@@ -10,7 +10,10 @@ use crate::domain::mapgen::prims::hex_key;
 use crate::domain::mapgen::rivers_a::grow::{
     grow_river_inland_before_drainage, InlandGrowParams, TraceRiverOpts,
 };
-use crate::domain::mapgen::rivers_a::walk::{infer_map_dims_from_hexes, path_ends_at_sea};
+use crate::domain::mapgen::rivers_a::walk::{
+    estimate_land_centroid_from_seed, infer_map_dims_from_hexes, path_ends_at_sea,
+    CENTROID_VISIT_CAP,
+};
 use crate::domain::mapgen::rivers_a::{
     build_open_ocean_distance_field, build_sea_distance_field, repair_river_path_adjacency,
     river_path_respects_sea_buffer, RiverCoord, RIVER_HARD_MEANDER_LEN, RIVER_MIN_INLAND_FROM_SEA,
@@ -227,6 +230,44 @@ pub fn trace_river_for_grid_fill(
             3,
         ]
     };
+    // Every try re-grows from the same source on the same (immutable) `hexes`, so the land centroid
+    // `growRiverInlandBeforeDrainage` estimates when none is given is identical for all tries: compute it
+    // once and hand it over (restored before returning; R-CLAUDE-SESJA-MAPA-A-20261222 round 2).
+    let caller_centroid = opts.land_centroid;
+    if opts.land_centroid.is_none() && opts.land_center_square.is_none() {
+        opts.land_centroid = estimate_land_centroid_from_seed(
+            hexes,
+            sq,
+            sr,
+            opts.allow_relief_traversal.unwrap_or(false),
+            CENTROID_VISIT_CAP,
+        );
+    }
+    let path = trace_river_for_grid_fill_tries(
+        hexes,
+        sq,
+        sr,
+        max_len,
+        accept_len,
+        opts,
+        relax_sea_buffer,
+        tries,
+    );
+    opts.land_centroid = caller_centroid;
+    path
+}
+
+#[allow(clippy::too_many_arguments)]
+fn trace_river_for_grid_fill_tries(
+    hexes: &HexRecord,
+    sq: i64,
+    sr: i64,
+    max_len: usize,
+    accept_len: usize,
+    opts: &mut TraceRiverOpts<'_>,
+    relax_sea_buffer: bool,
+    tries: Vec<usize>,
+) -> Vec<RiverCoord> {
     let mut seen: HashSet<usize> = HashSet::new();
     for try_min in tries {
         if !seen.insert(try_min) {

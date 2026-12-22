@@ -232,7 +232,22 @@ pub fn river_grow_step_passes_sep(
     if block.is_empty() || min_path_sep <= 0 {
         return true;
     }
-    nearest_river_hex_distance(nq, nr, block, spatial_index) >= min_path_sep as f64
+    if let Some(idx) = spatial_index {
+        if idx.size() > 0 {
+            return idx.nearest_distance(nq, nr) >= min_path_sep as f64;
+        }
+    }
+    // Same answer as `nearest_river_hex_distance(..) >= min_path_sep` (integer distances, the minimum
+    // does not depend on order), but stops at the first river hex closer than `min_path_sep` instead of
+    // parsing every key (hot loop of map generation; R-CLAUDE-SESJA-MAPA-A-20261222 round 2).
+    for k in block {
+        if let Some((q, r)) = key_qr(k) {
+            if hex_axial_distance(nq, nr, q, r) < min_path_sep {
+                return false;
+            }
+        }
+    }
+    true
 }
 
 /// Web `TraceRiverOpts` (:5819): opcje sladu rzeki (interfejs; sama struktura bez logiki).

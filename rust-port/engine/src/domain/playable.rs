@@ -828,6 +828,11 @@ pub struct PlayableStartPlan {
     pub pending_same_type_rivals: u32,
     pub pending_same_type_rival_hexes: Vec<PositionDto>,
     pub pending_same_type_rival_owner_ids: Vec<PlayerId>,
+    /// R-CLAUDE-SESJA-MAPA-A-20261222: generator the session map came from
+    /// (`playable_map_gen::SESSION_MAP_GENERATOR_*`). Saves made before the switch lack the field and
+    /// load as `0` (legacy core), so founding the first city regenerates the map they were started on.
+    #[serde(default)]
+    pub map_generator: u8,
 }
 
 fn position_of_hex(hex: super::hex::HexCoord) -> PositionDto {
@@ -858,6 +863,7 @@ impl PlayableStartPlan {
                 pending_same_type_rivals: 0,
                 pending_same_type_rival_hexes: Vec::new(),
                 pending_same_type_rival_owner_ids: Vec::new(),
+                map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_FAITHFUL,
             };
         };
         let ai_owners = plan
@@ -913,6 +919,7 @@ impl PlayableStartPlan {
                 .map(position_of_hex)
                 .collect(),
             pending_same_type_rival_owner_ids: plan.pending_same_type_rival_owner_ids.clone(),
+            map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_FAITHFUL,
         }
     }
 }
