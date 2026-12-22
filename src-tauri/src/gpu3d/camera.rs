@@ -238,6 +238,19 @@ impl CameraRig {
             .map(|c| c.pick_camera(far_clip_roblox(w, h)))
     }
 
+    /// The CSS-pixel canvas rect of the window (`canvas.getBoundingClientRect()`).
+    #[must_use]
+    pub fn client_rect(&self) -> ClientRect {
+        client_rect(self.size.0, self.size.1, self.scale)
+    }
+
+    /// A physical-pixel window point in CSS pixels (`clientX`, `clientY`).
+    #[must_use]
+    pub fn css_point(&self, x: f64, y: f64) -> (f64, f64) {
+        let s = sanitize_scale(self.scale);
+        (x / s, y / s)
+    }
+
     /// View-projection (wgpu clip space) for the current window size.
     #[must_use]
     pub fn view_proj(&self) -> Option<[f32; 16]> {
