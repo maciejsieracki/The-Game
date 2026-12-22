@@ -356,3 +356,55 @@ pub fn projected_height_px(
     };
     h * p11 / depth * f64::from(height) * 0.5
 }
+
+/// The city badge sprites of `chips` (`statSprites`, `cities.ts:452`,
+/// `:944-960`) as [`SpriteDraw`]s: each live, visible badge under the
+/// `matrixWorld` of its city group in `cities` (the group root: position and
+/// scale 1.38), with its texture painted by
+/// [`crate::cities::overlay::stat_chip::render_city_map_badge`] (no image
+/// assets: the first paint, as before any `Image` loads). A badge whose
+/// group is gone or hidden (fog of war, `grp.visible`) is not drawn, as
+/// three skips a child of an invisible group.
+///
+/// `textures` caches the painted canvas per `cityMapBadgeKey`
+/// (`statTexCache`).
+///
+/// # Errors
+/// [`RasterError`] when a badge canvas cannot be painted.
+pub fn city_badge_sprites(
+    chips: &crate::cities::CityStatChips,
+    cities: &crate::models::cities::renderer::CityRenderer,
+    device_pixel_ratio: Option<f64>,
+    textures: &mut std::collections::HashMap<String, CanvasTexture>,
+) -> Result<Vec<SpriteDraw>, RasterError> {
+    let mut out = Vec::new();
+    for chip in chips.chips() {
+        if !chip.sprite.visible {
+            continue;
+        }
+        let Some(grp) = cities.city(&chip.city_id) else {
+            continue;
+        };
+        if !grp.visible() {
+            continue;
+        }
+        if !textures.contains_key(&chip.key) {
+            let t = crate::cities::overlay::stat_chip::render_city_map_badge(
+                &chip.input,
+                None,
+                device_pixel_ratio,
+            )?;
+            textures.insert(chip.key.clone(), t.texture);
+        }
+        let parent = Mat4 {
+            e: grp.model.local_matrix(crate::scene::ROOT).e,
+        };
+        out.push(SpriteDraw::from_overlay(
+            format!("badge:{}", chip.city_id),
+            &chip.sprite,
+            &parent,
+            &textures[&chip.key],
+        ));
+    }
+    Ok(out)
+}

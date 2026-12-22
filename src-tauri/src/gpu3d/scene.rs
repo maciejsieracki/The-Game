@@ -6,26 +6,33 @@
 //! state change), so the 3D window shows exactly what the engine state says:
 //! terrain prisms, river ribbons (under the fog of war and `riverRevealKeys`
 //! of the frame, gated by `zoomFlags.rivers`, R-CLAUDE-R3D-RZEKI-OKNO-LOD),
-//! unit tokens, city models and city outlines. Decor, labels and plates are
-//! follow-up topics.
+//! unit tokens, city models and city outlines, the unit stat plates
+//! (`unitStatPlate.ts`, R-CLAUDE-R3D-ETYKIETY-HUD) and the city badges
+//! (`cityMapStatChip.ts` sprites, billboarded for the frame camera, badge
+//! zoom LOD `setBadgeZoomLod`, hidden with the fog-hidden city group).
+//! Decor is a follow-up topic.
 
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use civ_client::{MapDetailQuality, MapScene, RenderClient};
 use civ_renderer::camera::CameraController;
+use civ_renderer::cities::overlay::CanvasTexture;
+use civ_renderer::cities::CityStatChips;
 use civ_renderer::core::zoom_lod::{
     normalized_zoom_t, resolve_zoom_lod_level, zoom_lod_flags, ZoomLodFlags,
 };
 use civ_renderer::gpu::draw::{render_batches, render_batches_with_target};
 use civ_renderer::gpu::{
-    city_batches, city_outline_batches, map_scene_background, map_scene_river_batches,
-    map_scene_terrain_batches, unit_batches, wgpu, FrameEffects, GpuContext, MeshBatch, RgbaImage,
-    SceneLights,
+    city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
+    map_scene_river_batches, map_scene_terrain_batches, unit_batches, unit_plate_batches, wgpu,
+    FrameEffects, GpuContext, MeshBatch, RgbaImage, SceneLights,
 };
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::{ClientRect, HexCoord};
 use civ_renderer::rivers::{RiverRibbons, DEFAULT_RIVER_RENDER_STAGE};
 use civ_renderer::session_map::rivers::river_ribbons_of_view;
+use civ_renderer::view::MapUiState;
 
 use crate::bridge::{CivEngineAdapter, EngineBridge};
 use crate::EngineBridgeRenderSource;
@@ -46,6 +53,10 @@ pub struct SessionScene {
     rivers: RiverRibbons,
     /// Every map hex (`lastAnyHidden` of the river fog).
     hexes: Vec<HexCoord>,
+    /// City badges (`statSprites`, `badgeLodLevel`).
+    chips: CityStatChips,
+    /// Painted badge canvases per `cityMapBadgeKey` (`statTexCache`).
+    badge_textures: HashMap<String, CanvasTexture>,
 }
 
 /// `zoomFlags` of the camera distance `dist` within `(min_dist, max_dist)`
@@ -97,13 +108,91 @@ impl SessionScene {
         if client.scene().is_none() {
             return Err("RenderClient built no scene".to_owned());
         }
-        Ok(Self {
+        let mut scene = Self {
             client,
             generation,
             map_size,
             rivers,
             hexes,
-        })
+            chips: CityStatChips::new(None),
+            badge_textures: HashMap::new(),
+        };
+        scene.sync_badges(false)?;
+        Ok(scene)
+    }
+
+    /// The badge part of `CityRenderer.sync` (`cities.ts:542-610`) after the
+    /// city models of the last frame, or `syncStatChips` (`:644-660`) after a
+    /// badge LOD change (`lod_only`). UI state = the web start
+    /// (`MapUiState::WEB_INITIAL`: no city panel, chips shown).
+    fn sync_badges(&mut self, lod_only: bool) -> Result<(), String> {
+        let cities = self
+            .client
+            .last_frame()
+            .map(|f| f.cities.clone())
+            .unwrap_or_default();
+        let models = self
+            .client
+            .scene()
+            .ok_or_else(|| "renderer scene is not built".to_owned())?
+            .cities();
+        let ui = MapUiState::WEB_INITIAL;
+        let r = if lod_only {
+            self.chips.sync_stat_chips(&cities, models, &ui)
+        } else {
+            self.chips.sync_after_city_models(&cities, models, &ui)
+        };
+        r.map_err(|e| format!("city badges: {e}"))?;
+        let live: Vec<&str> = self.chips.chips().iter().map(|c| c.key.as_str()).collect();
+        self.badge_textures
+            .retain(|k, _| live.contains(&k.as_str()));
+        Ok(())
+    }
+
+    /// `cityRenderer.setBadgeZoomLod(dist)` + `syncStatChips` on a level
+    /// change (`main.ts:44302-44303`); `true` when the level changed.
+    ///
+    /// # Errors
+    ///
+    /// When a badge cannot be laid out or the scene was not built.
+    pub fn set_badge_zoom_lod(&mut self, dist: f64) -> Result<bool, String> {
+        if !self.chips.set_badge_zoom_lod(dist) {
+            return Ok(false);
+        }
+        self.sync_badges(true)?;
+        Ok(true)
+    }
+
+    /// The city badges (`statSprites`) of the last frame (diagnostics /
+    /// tests).
+    #[must_use]
+    pub fn badges(&self) -> &CityStatChips {
+        &self.chips
+    }
+
+    /// The camera-facing badge quads of the visible cities for `camera` on a
+    /// `width` x `height` viewport (sprites: rebuilt per frame).
+    ///
+    /// # Errors
+    ///
+    /// When a badge cannot be painted or the scene was not built.
+    pub fn label_batches(
+        &mut self,
+        camera: &PickCamera,
+        width: u32,
+        height: u32,
+    ) -> Result<Vec<MeshBatch>, String> {
+        let models = self
+            .client
+            .scene()
+            .ok_or_else(|| "renderer scene is not built".to_owned())?
+            .cities();
+        let sprites = city_badge_sprites(&self.chips, models, None, &mut self.badge_textures)
+            .map_err(|e| format!("city badge paint: {e:?}"))?;
+        Ok(sprites
+            .iter()
+            .map(|s| s.batch(camera, width, height))
+            .collect())
     }
 
     /// Re-reads the frame of the same session after a state change.
@@ -114,7 +203,8 @@ impl SessionScene {
     pub fn refresh(&mut self) -> Result<(), String> {
         self.client
             .on_state_changed_for_generation(self.generation)
-            .map_err(|e| format!("render frame for session {}: {e}", self.generation))
+            .map_err(|e| format!("render frame for session {}: {e}", self.generation))?;
+        self.sync_badges(false)
     }
 
     /// Session generation this scene shows.
@@ -155,6 +245,7 @@ impl SessionScene {
         let scene = self.scene()?;
         let mut batches = map_scene_river_batches(&self.rivers, scene, &self.hexes, zoom.rivers);
         batches.extend(unit_batches(scene.units()));
+        batches.extend(unit_plate_batches(scene.units()));
         batches.extend(city_batches(scene.cities()));
         batches.extend(city_outline_batches(scene.cities()));
         Ok(batches)
@@ -449,6 +540,150 @@ mod tests {
         eprintln!("gpu3d window frame: sea-coloured px = {sea_n}, green land px = {green_n}");
         assert_eq!(sea_n, 0, "no ocean backdrop over unknown hexes");
         assert!(green_n > 1000, "the known land is drawn: {green_n}");
+    }
+
+    /// R-CLAUDE-R3D-ETYKIETY-HUD: after the first city of a 168x120 session
+    /// the window draws the unit stat plates (`unitStatPlate.ts`) and one
+    /// city badge per fog-visible city with a visible group
+    /// (`cities.ts:542-592`, `isVisible` = `fog_visible`), billboarded over
+    /// the city for the frame camera; a fog-hidden city gets none; the badge
+    /// LOD follows the camera distance (`setBadgeZoomLod`).
+    #[test]
+    fn window_labels_plates_and_city_badges_follow_fog_and_camera() {
+        use civ_renderer::pick::three::Vec3;
+        let (engine, generation) = engine_with_session();
+        engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-test",
+                EngineCommand::FoundFirstCity { position: None },
+            ))
+            .expect("FoundFirstCity");
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        assert_eq!(scene.map_size(), (168, 120), "default session map");
+        let frame = scene.client.last_frame().expect("frame").clone();
+        assert!(!frame.cities.is_empty(), "the session has cities");
+        let models = scene.scene().expect("scene").cities();
+        let shown: Vec<String> = frame
+            .cities
+            .iter()
+            .filter(|c| {
+                let id = civ_renderer::view::city_id_string(c.id);
+                c.fog_visible && models.city(&id).is_some_and(|g| g.visible())
+            })
+            .map(|c| civ_renderer::view::city_id_string(c.id))
+            .collect();
+        let hidden = frame.cities.iter().filter(|c| !c.fog_visible).count();
+        eprintln!(
+            "cities: {} total, {} badge-visible, {hidden} fog-hidden",
+            frame.cities.len(),
+            shown.len()
+        );
+        assert!(!shown.is_empty(), "the capital is visible");
+        let objects = scene
+            .object_batches(&super::initial_zoom_flags())
+            .expect("objects");
+        let plates = objects
+            .iter()
+            .filter(|b| b.label.starts_with("plate:"))
+            .count();
+        eprintln!("plate batches: {plate}", plate = plates);
+        assert!(plates > 0, "unit stat plates are drawn");
+
+        let (w, h) = (1280u32, 800u32);
+        let models = scene.scene().expect("scene").cities();
+        let capital = models.city(&shown[0]).expect("capital group");
+        let root = capital.model.local_matrix(civ_renderer::scene::ROOT);
+        let target = Vec3::new(root.e[12], root.e[13], root.e[14]);
+        let camera = PickCamera {
+            target_x: target.x,
+            target_z: target.z,
+            dist: 12.0,
+            ..world_camera(scene.map_size(), w, h)
+        };
+        let labels = scene.label_batches(&camera, w, h).expect("labels");
+        let mut ids: Vec<String> = labels
+            .iter()
+            .map(|b| b.label.trim_start_matches("badge:").to_owned())
+            .collect();
+        ids.sort();
+        let mut want = shown.clone();
+        want.sort();
+        assert_eq!(ids, want, "one badge per visible city, none in the fog");
+        for b in &labels {
+            assert!(!b.material.depth_test, "badges draw over the map");
+            assert!(b.texture.is_some(), "badge canvas painted");
+        }
+        // The capital badge projects above the capital on screen.
+        let badge = labels
+            .iter()
+            .find(|b| b.label == format!("badge:{}", shown[0]))
+            .expect("capital badge");
+        let m = badge.matrices[0];
+        let centre = Vec3::new(f64::from(m[12]), f64::from(m[13]), f64::from(m[14]));
+        let px = civ_renderer::gpu::project_to_pixel(centre, &camera, w, h);
+        let city_px = civ_renderer::gpu::project_to_pixel(target, &camera, w, h);
+        eprintln!("capital px {city_px:?}, badge px {px:?}");
+        let (px, city_px) = (
+            px.expect("badge on screen"),
+            city_px.expect("city on screen"),
+        );
+        assert!(px[1] < city_px[1], "badge above the city");
+        assert!(
+            (px[0] - city_px[0]).abs() < 2.0,
+            "badge centred over the city"
+        );
+
+        let lod0 = scene.badges().lod_level();
+        assert!(
+            !scene.set_badge_zoom_lod(200.0).expect("lod"),
+            "far = level 0"
+        );
+        assert!(scene.set_badge_zoom_lod(4.0).expect("lod"));
+        assert_ne!(scene.badges().lod_level(), lod0, "near camera = other LOD");
+        assert!(!scene.set_badge_zoom_lod(4.0).expect("lod"), "same level");
+        assert!(
+            scene
+                .badges()
+                .chips()
+                .iter()
+                .all(|c| c.key.ends_with("|l2")),
+            "badges rebuilt at the near LOD"
+        );
+        let far = scene.label_batches(&camera, w, h).expect("labels");
+        assert_eq!(far.len(), labels.len());
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d labels frame]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        assert!(scene.set_badge_zoom_lod(camera.dist).is_ok());
+        let labels = scene.label_batches(&camera, w, h).expect("labels");
+        let without = scene.render(&ctx, w, h, &objects, &camera).expect("render");
+        let mut with = objects.clone();
+        with.extend(labels);
+        let image = scene.render(&ctx, w, h, &with, &camera).expect("render");
+        for (var, img) in [
+            ("CIV_GPU3D_LABELS_BEFORE_PNG", &without),
+            ("CIV_GPU3D_LABELS_AFTER_PNG", &image),
+        ] {
+            if let Ok(path) = std::env::var(var) {
+                img.save_png(std::path::Path::new(&path)).expect("png");
+            }
+        }
+        let diff = image
+            .data
+            .chunks_exact(4)
+            .zip(without.data.chunks_exact(4))
+            .filter(|(a, b)| a != b)
+            .count();
+        eprintln!("pixels changed by the badges: {diff}");
+        assert!(diff > 200, "the badges are drawn: {diff}");
     }
 
     /// R-CLAUDE-R3D-RZEKI-OKNO-LOD: the window path of a fresh 168x120
