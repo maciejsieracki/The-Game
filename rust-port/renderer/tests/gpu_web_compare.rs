@@ -48,6 +48,7 @@ use std::io::Write as _;
 use std::path::PathBuf;
 
 use civ_renderer::camera::CameraController;
+use civ_renderer::cities::overlay::badge_assets::BundledBadgeAssets;
 use civ_renderer::cities::sync::CityStatChips;
 use civ_renderer::gpu::lighting::SceneLights;
 use civ_renderer::gpu::{
@@ -368,8 +369,14 @@ fn object_scene(
             .sync_after_city_models(&dtos, &objects.cities, &MapUiState::WEB_INITIAL)
             .expect("badges");
         let mut textures = std::collections::HashMap::new();
-        let sprites =
-            city_badge_sprites(&chips, &objects.cities, Some(1.0), &mut textures).expect("paint");
+        let sprites = city_badge_sprites(
+            &chips,
+            &objects.cities,
+            Some(&BundledBadgeAssets),
+            Some(1.0),
+            &mut textures,
+        )
+        .expect("paint");
         assert_eq!(sprites.len(), dtos.len(), "one badge per city");
         batches.extend(
             sprites

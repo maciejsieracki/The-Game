@@ -1,0 +1,14 @@
+City map badge medallion images of civ-renderer (R-CLAUDE-R3D-MEDALION-OBRAZY-20261222)
+=====================================================================================
+
+Byte-for-byte copies of the project's own web assets at pin 07d2fbd72
+(`git show 07d2fbd72:<path>`), same licence as the game (project assets):
+
+  civ-icon-map.json   <- gra/src/ui/icons/brand/civ-icon-map.json
+  civilizations/*.svg <- gra/src/ui/icons/brand/civilizations/*.svg (16 files)
+  portrety/*.jpg      <- gra/src/assets/portrety/*.jpg (45 files)
+
+Used by `cities::overlay::badge_assets::BundledBadgeAssets` (the web
+`civIconSvg(id, 40)` and `leaderPortraitUrl(civId, era)` injected in
+`main.ts:10361-10362`). Checksums: MANIFEST.sha256 (sha256sum format).
+Production icons (`prodIconSvgFn`) are not bundled.
