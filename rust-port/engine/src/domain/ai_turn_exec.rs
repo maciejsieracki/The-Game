@@ -36,6 +36,7 @@ use std::sync::OnceLock;
 use crate::data::buildings_tech::parse_buildings;
 use crate::data::economy_society::parse_miasto_params;
 use crate::data::units_combat::parse_units;
+use crate::domain::ai_march_guard::{AiMarchGuard, MarchGuardStats, PassageRequest};
 use crate::domain::ai_move_range::truncate_path_within_budget;
 use crate::domain::ai_turn::{
     AiCity, AiCommand, AiMap, AiTurnInput, AiTurnOptions, AiUnit, HexCoord, MapTile,
@@ -44,7 +45,8 @@ use crate::domain::ai_turn::{
 use crate::domain::ai_turn_attack::{
     exec_ai_attack, try_capture_empty_city, AttackOutcome, CaptureOutcome,
 };
-use crate::domain::ai_turn_core::{decide_ai_turn_core, decide_ai_turn_session};
+use crate::domain::ai_turn_core::{decide_ai_turn_core, decide_ai_turn_session_with, is_civilian};
+use crate::domain::ai_turn_profile::{AiPhaseInputs, AiTurnOpts};
 use crate::domain::ai_turn_purchase::{
     complete_ai_recruitment, exec_ai_unit_purchase, PurchaseOutcome,
 };
@@ -92,6 +94,11 @@ pub struct AiOwnerReport {
     pub purchased: u32,
     /// Jednostki, ktorych zakup AI odrzucila bramka `shouldAIPurchaseUnit`/kosztu (web: komenda pomijana).
     pub purchase_declined: u32,
+    /// March guard statistics of this owner (web `AiMarchGuard.stats`, R-CLAUDE-TURA-AI-D-B); `None` = no guard
+    /// (the owner is at peace with every civilization).
+    pub guard_stats: Option<MarchGuardStats>,
+    /// Passage requests the guard recorded (web `requestAiMarchPassage`; recorded, not executed - see `ai_march_guard`).
+    pub passage_requests: Vec<PassageRequest>,
 }
 
 /// Wynik calej fazy AI.
@@ -421,6 +428,7 @@ fn exec_move(
     unit_id: u64,
     to_q: i32,
     to_r: i32,
+    guard: Option<&AiMarchGuard>,
 ) -> bool {
     let uid = UnitId::new(unit_id);
     let Some(unit) = state
@@ -440,14 +448,29 @@ fn exec_move(
     let occ = occupied_for_move(state, owner_i64(owner), &[uid]);
     let cities = city_hex_refs(state);
     let owner_raw = owner_i64(owner);
-    let full = compute_path(
-        &mover,
-        &model.mapa,
-        f64::from(to_q),
-        f64::from(to_r),
-        &occ.blocked,
-        None,
-    );
+    // Web `aiMarchCostFn(u, guard)`: civilians keep the plain terrain cost; a war unit pays `Infinity` on the
+    // forbidden foreign territory (with the exit exception for the territory it stands on).
+    let full = match guard {
+        Some(guard) if !is_civilian(&mover) => {
+            let cost = guard.move_cost_for(&mover, &model.mapa);
+            compute_path(
+                &mover,
+                &model.mapa,
+                f64::from(to_q),
+                f64::from(to_r),
+                &occ.blocked,
+                Some(&cost),
+            )
+        }
+        _ => compute_path(
+            &mover,
+            &model.mapa,
+            f64::from(to_q),
+            f64::from(to_r),
+            &occ.blocked,
+            None,
+        ),
+    };
     let full64: Vec<(i64, i64)> = full
         .iter()
         .map(|&(q, r)| (i64::from(q), i64::from(r)))
@@ -582,6 +605,17 @@ pub fn execute_ai_commands(
     owner: PlayerId,
     commands: &[AiCommand],
 ) -> AiOwnerReport {
+    execute_ai_commands_with(state, owner, commands, None)
+}
+
+/// [`execute_ai_commands`] with the march guard of the owner (web `aiMarchCostFn(u, guard)`, `main.ts:42483`):
+/// a war unit's move route avoids the territory of third civilizations without a march treaty.
+pub fn execute_ai_commands_with(
+    state: &mut PlayableState,
+    owner: PlayerId,
+    commands: &[AiCommand],
+    guard: Option<&AiMarchGuard>,
+) -> AiOwnerReport {
     let mut report = AiOwnerReport {
         owner: owner.get(),
         planned: commands.to_vec(),
@@ -626,7 +660,7 @@ pub fn execute_ai_commands(
                     }
                     CaptureOutcome::NotApplicable => {}
                 }
-                if exec_move(state, owner, *unit_id, *to_q, *to_r) {
+                if exec_move(state, owner, *unit_id, *to_q, *to_r, guard) {
                     report.moved += 1;
                 } else {
                     report.rejected += 1;
@@ -656,30 +690,42 @@ pub fn execute_ai_commands(
 /// Faza `TurnPhase::Ai` w wersji harnessu bez `canAfford` (wektory czesci A, pokoj): dla kazdego wlasciciela
 /// z [`ai_owner_list`] adapter -> planista ([`decide_ai_turn_core`]) -> wykonawca.
 pub fn run_ai_phase(state: &mut PlayableState) -> AiPhaseReport {
-    run_phase_with(state, decide_ai_turn_core)
+    run_phase_with(state, false)
 }
 
 /// Faza `TurnPhase::Ai` jak w grze (`advance_turn`): planista z `canAfford`, epoka wlasciciela i wojna
 /// ([`decide_ai_turn_session`], R-CLAUDE-TURA-AI-B-20261221).
 pub fn run_ai_phase_session(state: &mut PlayableState) -> AiPhaseReport {
-    run_phase_with(state, decide_ai_turn_session)
+    run_phase_with(state, true)
 }
 
-fn run_phase_with(
-    state: &mut PlayableState,
-    decide: fn(&PlayableState, PlayerId) -> Vec<AiCommand>,
-) -> AiPhaseReport {
+/// `session = false`: the harness (no `canAfford`, no B1 options); `session = true`: the game phase with the
+/// per-owner profile, power rank / power map and march guard (R-CLAUDE-TURA-AI-D-B, web `main.ts:40941-41054`).
+fn run_phase_with(state: &mut PlayableState, session: bool) -> AiPhaseReport {
     let mut phase = AiPhaseReport::default();
     let owners = ai_owner_list(state);
     // Web `main.ts:38990`: badania AI (wybor techu) PRZED petla decyzji.
     phase.researched = crate::domain::ai_turn_research::run_ai_research_selection(state, &owners);
     // Web ECONOMY phase (`main.ts:39800`): units paid in earlier turns leave the recruitment queue.
     phase.recruited = complete_ai_recruitment(state, &owners);
+    // The power map is computed once per phase, after research and recruitment (deviation 1 of `ai_turn_profile`).
+    let inputs = session.then(|| AiPhaseInputs::new(state, &owners));
     for owner in owners {
-        let commands = decide(state, owner);
-        phase
-            .owners
-            .push(execute_ai_commands(state, owner, &commands));
+        let opts = inputs
+            .as_ref()
+            .map_or_else(AiTurnOpts::default, |inputs| inputs.opts_for(state, owner));
+        let commands = if session {
+            decide_ai_turn_session_with(state, owner, &opts)
+        } else {
+            decide_ai_turn_core(state, owner)
+        };
+        let mut report =
+            execute_ai_commands_with(state, owner, &commands, opts.march_guard.as_ref());
+        if let Some(guard) = opts.march_guard.as_ref() {
+            report.guard_stats = Some(guard.stats());
+            report.passage_requests = guard.requests();
+        }
+        phase.owners.push(report);
     }
     phase
 }
