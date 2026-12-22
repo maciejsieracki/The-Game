@@ -4,3 +4,7 @@ GOAL: (1) etykiety tur trasy jak web (pin 07d2fbd72, units.ts ok. :6524-6684 —
 DOWÓD: testy okna na sesji 168x120: etykiety tur (liczba = liczba tur trasy), hover zmienia trasę, odznaczenie czyści nakładki trwale po refresh; zrzuty w runs/<ID>/.
 ALLOWLISTA: rust-port/renderer/src/**, rust-port/renderer/tests/**, src-tauri/src/gpu3d/**, rust-port/engine/** (TYLKO komenda odznaczenia + test), runs/<ID>/.
 BRAMKI: renderer z gpu i bez, src-tauri --features gpu3d --lib, engine testy dotkniętych modułów + bridge_contract, clippy -D warnings (-A clippy::incompatible_msrv dla src-tauri), fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany. Natywnie nie uruchamiać.
+
+## RUNDA 2 (orkiestrator, 2026-12-22)
+BAZA: claude-wip/r3d-zaznb @ 664e9e08e (FC PWN r1; ref rust-port-wip/claude-r3d-zaznb-fc). Integracja na wip fc850ae97eb107ec801f61d81e42fa16887767e0: KONFLIKT w src-tauri/src/gpu3d/runtime.rs — w międzyczasie weszło R-CLAUDE-R3D-WYDAJNOSC-DUZA-MAPA (cbef8784f: WorldDrawList składana przy przeładowaniu/LOD, GpuFrameCache, render_batches_persistent_target) oraz AA-PRESETY (sync_antialias).
+GOAL r2: `git merge --no-ff fc850ae97eb107ec801f61d81e42fa16887767e0` w worktree tematu; rozwiąż konflikt tak, by etykiety tur (co klatkę), hover kursora i Escape/ClearSelection działały RAZEM z cache listy rysowania (nakładki/etykiety jako elementy na jedną klatkę, nie psujące cache świata) i sync_antialias. Testy obu tematów zielone (src-tauri gpu3d --lib ≥ 77, w tym large_map_draw_list_is_cached_and_frames_match i testy zaznaczenia). Bramki jak r1.
