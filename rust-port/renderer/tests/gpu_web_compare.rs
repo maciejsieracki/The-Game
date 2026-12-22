@@ -21,7 +21,10 @@ use std::io::Write as _;
 use std::path::PathBuf;
 
 use civ_renderer::camera::CameraController;
-use civ_renderer::gpu::{render_session_map, GpuContext, GpuError};
+use civ_renderer::gpu::lighting::SceneLights;
+use civ_renderer::gpu::{
+    render_batches, session_map_batches, session_sky_batches, GpuContext, GpuError,
+};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
 use civ_renderer::session_map::build_session_terrain;
@@ -138,10 +141,13 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let terrain =
         build_session_terrain(&compact.compact, MapDetailQuality::High).expect("compact map");
     let clear = BACKGROUND.map(|v| f64::from(v) / 255.0);
-    let (img, stats) =
-        render_session_map(&ctx, FRAME_W, FRAME_H, &terrain, &camera(), clear).expect("render");
-    let (again, _) =
-        render_session_map(&ctx, FRAME_W, FRAME_H, &terrain, &camera(), clear).expect("render 2");
+    // Terrain + the web sky clouds (`addRobloxSkyDecor`, R-CLAUDE-R3D-CHMURY).
+    let (mut batches, stats) = session_map_batches(&terrain);
+    batches.extend(session_sky_batches(&terrain));
+    let lights = SceneLights::web_roblox();
+    let draw = || render_batches(&ctx, FRAME_W, FRAME_H, &batches, &camera(), &lights, clear);
+    let img = draw().expect("render");
+    let again = draw().expect("render 2");
     assert_eq!(img.data, again.data, "deterministic frame");
     assert_eq!(stats.hexes, (MAP_W * MAP_H) as usize);
     let dir = out_dir();
