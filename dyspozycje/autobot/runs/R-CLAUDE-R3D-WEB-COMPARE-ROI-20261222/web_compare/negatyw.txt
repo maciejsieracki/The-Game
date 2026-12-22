@@ -1,0 +1,47 @@
+=== scene cities
+    Finished `test` profile [unoptimized] target(s) in 0.06s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-roi-wt/.target/debug/deps/gpu_web_compare-4b3aa2c67e00e7a2)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE: negative test, first object left out of the Rust frame
+WEB COMPARE: scene "cities" map 24x16 frame 640x400, river batches 4, object batches 94, background px 0, written /tmp/claude-0/s/652261097068/op-roi-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+web camera {"pos":[26.413774815425377,35.63999999999999,38.97],"fov":50,"near":0.5,"far":1600,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=1.04 RMSE=7.64 BAD%(>48)=0.91 SSIM=0.9495 (px=256000, windows=4000)
+MASKED MAE=0.92 RMSE=7.04 BAD%(>48)=0.81 SSIM=0.9554 (px=255297, windows=3678) cloud mask=0.27%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI city@10,8 [279,185 39x32] MAE=13.41 RMSE=36.06 BAD%(>48)=17.96 SSIM=0.5839 (px=1236, windows=13) → FAIL
+ROI city@12,5 [290,153 36x31] MAE=1.21 RMSE=8.55 BAD%(>48)=0.72 SSIM=0.9819 (px=1113, windows=11) → PASS
+ROI city@13,10 [352,209 34x27] MAE=2.05 RMSE=12.06 BAD%(>48)=1.64 SSIM=0.9236 (px=914, windows=10) → PASS
+ROI 3 rectangle(s) → FAIL
+RESULT frame=PASS roi=FAIL → FAIL
+=== scene units
+    Finished `test` profile [unoptimized] target(s) in 0.07s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-roi-wt/.target/debug/deps/gpu_web_compare-4b3aa2c67e00e7a2)
+
+running 1 test
+WEB COMPARE: adapter name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+WEB COMPARE: negative test, first object left out of the Rust frame
+WEB COMPARE: scene "units" map 24x16 frame 640x400, river batches 4, object batches 277, background px 0, written /tmp/claude-0/s/652261097068/op-roi-wt/.target/web_compare
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+web camera {"pos":[26.413774815425377,35.63999999999999,38.97],"fov":50,"near":0.5,"far":1600,"bg":"d4e0e8"}
+frame 640x400
+FULL   MAE=0.97 RMSE=7.19 BAD%(>48)=0.83 SSIM=0.9505 (px=256000, windows=4000)
+MASKED MAE=0.86 RMSE=6.63 BAD%(>48)=0.74 SSIM=0.9559 (px=255311, windows=3681) cloud mask=0.27%
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI unit@10,8 [285,190 28x26] MAE=2.87 RMSE=15.05 BAD%(>48)=5.91 SSIM=0.7160 (px=728, windows=9) → FAIL
+ROI unit@12,5 [294,158 28x25] MAE=0.28 RMSE=3.28 BAD%(>48)=0.29 SSIM=0.9915 (px=697, windows=7) → PASS
+ROI unit@13,10 [353,212 31x30] MAE=2.85 RMSE=16.34 BAD%(>48)=3.12 SSIM=0.9147 (px=930, windows=9) → PASS
+ROI unit@15,7 [358,178 30x28] MAE=1.22 RMSE=10.96 BAD%(>48)=1.07 SSIM=0.7280 (px=839, windows=8) → FAIL
+ROI 4 rectangle(s) → FAIL
+RESULT frame=PASS roi=FAIL → FAIL
+scenes over the thresholds: cities units
+rc=1

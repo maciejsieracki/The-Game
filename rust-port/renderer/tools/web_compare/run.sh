@@ -10,8 +10,11 @@
 #      RUN_DIR (optional: copy web/rust/diff png + metrics.json there, into
 #      <scene>/ subfolders),
 #      CHROMIUM_PATH (default /usr/bin/google-chrome).
-# Exit 1 when any scene breaks the thresholds of compare.mjs (every scene is
-# still run and reported).
+#      WEB_COMPARE_DROP_OBJECT=1 (negative test: the first city / unit is left
+#      out of the Rust frame only, so its ROI must fail).
+# Exit 1 when any scene breaks the thresholds of compare.mjs, for the whole
+# frame or any object ROI (every scene is still run and reported), or when a
+# scene's Rust output is missing (skipped GPU test).
 set -euo pipefail
 WORK=${1:?work dir}
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -29,12 +32,23 @@ for SCENE in $SCENES; do
     *) echo "unknown scene: $SCENE" >&2; exit 2 ;;
   esac
   echo "=== scene $SCENE"
-  (cd "$CRATE" && WEB_COMPARE_SCENE="$RUST_SCENE" cargo test --features gpu --test gpu_web_compare -- --nocapture)
+  # Never reuse the frame of a previous scene: a skipped GPU test (no
+  # adapter) writes nothing, which must fail here (R-CLAUDE-R3D-WEB-COMPARE-ROI).
   DEST="$OUT/$SCENE"
+  rm -f "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json"
+  rm -rf "$DEST"
+  (cd "$CRATE" && WEB_COMPARE_SCENE="$RUST_SCENE" cargo test --features gpu --test gpu_web_compare -- --nocapture)
+  for F in rust.png map.json scene.json; do
+    if [ ! -f "$OUT/$F" ]; then
+      echo "scene $SCENE: $OUT/$F not written (GPU test skipped?)" >&2
+      exit 1
+    fi
+  done
   mkdir -p "$DEST"
   cp "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json" "$DEST/"
   WEB_COMPARE_SCENE_JSON="$DEST/scene.json" node "$HERE/render-web.mjs" "$BUNDLE" "$DEST/map.json" "$DEST/web.png"
-  if ! node "$HERE/compare.mjs" "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" --json "$DEST/metrics.json"; then
+  # ROI gate: scene.json carries `roi` in the object scenes (cities, units).
+  if ! node "$HERE/compare.mjs" "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" --json "$DEST/metrics.json" --roi "$DEST/scene.json"; then
     FAILED+=("$SCENE")
   fi
   # Optional: copy the results into a run folder (e.g.

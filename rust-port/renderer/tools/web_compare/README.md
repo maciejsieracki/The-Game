@@ -180,3 +180,29 @@ installed by the pin's own `playwright-core` (`CHROMIUM_PATH` from
 (`WEB_COMPARE_SCENES: terrain rivers fog cities units large`). A `SKIPPED [web_compare]` line (no adapter) fails the job.
 `web.png`, `rust.png`, `diff.png`, `metrics.json`, `scene.json` of each scene (`<scene>/`) and the log are uploaded as
 the artifact `web-compare-<run id>` also when the step fails.
+
+## ROI gate (R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222)
+
+In `cities` / `units` the objects cover < 1% of the frame, so the frame
+metrics barely see them. `tests/gpu_web_compare.rs` therefore writes `roi`
+into `scene.json`: one rectangle per object, the screen bounding box of that
+object's batches (every vertex of every instance projected with the scene
+camera, `gpu::project_to_pixel`; instance boxes go to the nearest projected
+object hex), padded by 6 px, at least 16 px wide, clamped to the frame.
+`compare.mjs --roi scene.json` measures each ROI with the same masked
+metrics and the same thresholds; one ROI over them → exit 1 (also when the
+frame passes). `metrics.json` holds `framePass`, `roi[]` and `roiPass`.
+
+`run.sh` deletes `rust.png` / `map.json` / `scene.json` before each scene and
+exits 1 when the GPU test did not write them (skipped test: no adapter), so a
+scene never reuses the frame of the previous one.
+
+Negative test: `WEB_COMPARE_DROP_OBJECT=1` leaves the first city / unit out of
+the Rust frame only. Measured 2026-12-22: `cities` frame PASS (MAE 0.92, SSIM
+0.9554) but ROI `city@10,8` FAIL (MAE 13.41, BAD% 17.96, SSIM 0.5839).
+
+Measurement without the drop: all 3 city ROIs PASS (SSIM 0.92–0.98); unit
+ROIs `unit@10,8` (SSIM 0.8588) and `unit@15,7` (SSIM 0.7280) FAIL — the unit
+stat plates differ from the web (web: blue / yellow movement bar, Rust: dark
+plate), a real difference the frame metrics hid (frame SSIM 0.9563). Fix in
+the renderer (`src/gpu/plates.rs`), not by loosening the thresholds.

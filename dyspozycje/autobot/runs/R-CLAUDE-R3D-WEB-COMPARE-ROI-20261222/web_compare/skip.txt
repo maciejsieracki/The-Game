@@ -1,0 +1,12 @@
+=== scene cities
+    Finished `test` profile [unoptimized] target(s) in 0.09s
+     Running tests/gpu_web_compare.rs (/tmp/claude-0/s/652261097068/op-roi-wt/.target/debug/deps/gpu_web_compare-4b3aa2c67e00e7a2)
+
+running 1 test
+SKIPPED [web_compare]: no GPU adapter (no GPU adapter available: No suitable graphics adapter found; noop not requested, vulkan drivers/libraries could not be loaded, metal not requested, dx12 not requested, gl not requested, webgpu not requested)
+test web_compare_scene_exports_rust_frame_and_map ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+scene cities: /tmp/claude-0/s/652261097068/op-roi-wt/.target/web_compare/rust.png not written (GPU test skipped?)
+rc=1
