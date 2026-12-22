@@ -13571,43 +13571,61 @@ export function enforceRiverTreeParentRatio(
         tune.onAttempt?.({ massSize: mass.length, target, reason, len, avg: lastAvg });
       const skipTargets = new Set<string>();
       const coverGoal = riverInteriorCoverGoal(mass.length, dims.width * dims.height, riverCoverTier, riverCoverTyp);
+      // R9: reuse a deterministic index of this land mass. Neighbour order remains HEX_DIRECTIONS;
+      // occupied is deliberately consulted during each BFS because successful streams add to it.
+      const bfsKeys = [...massSet].sort();
+      const bfsIndex = new Map<string, number>(bfsKeys.map((key, index) => [key, index]));
+      const bfsNeighborIndex = new Int32Array(bfsKeys.length * HEX_DIRECTIONS.length);
+      bfsNeighborIndex.fill(-1);
+      const bfsOceanAdjacent = new Uint8Array(bfsKeys.length);
+      for (let i = 0; i < bfsKeys.length; i++) {
+        const { q, r } = parseHexKey(bfsKeys[i]!);
+        for (let d = 0; d < HEX_DIRECTIONS.length; d++) {
+          const [dq, dr] = HEX_DIRECTIONS[d]!;
+          const neighborKey = hexKey(q + dq, r + dr);
+          const neighborIndex = bfsIndex.get(neighborKey);
+          if (neighborIndex !== undefined) bfsNeighborIndex[i * HEX_DIRECTIONS.length + d] = neighborIndex;
+          if (oceanConnected.has(neighborKey)) bfsOceanAdjacent[i] = 1;
+        }
+      }
+      const bfsVisited = new Uint32Array(bfsKeys.length);
+      const bfsParent = new Int32Array(bfsKeys.length);
+      const bfsQueue = new Int32Array(bfsKeys.length);
+      let bfsVisitStamp = 0;
       // najkrótsza ścieżka po wolnym lądzie od pola docelowego do pola przy otwartym oceanie.
       const bfsStream = (targetKey: string): boolean => {
-        const prev = new Map<string, string | null>([[targetKey, null]]);
-        // Kolejka z równoległymi współrzędnymi (bez ponownego parseHexKey) i sąsiedzi liczeni raz na węzeł
-        // (ta sama kolejność HEX_DIRECTIONS → identyczne przejście BFS i identyczna ścieżka).
-        const queue: string[] = [targetKey];
-        const tgt = parseHexKey(targetKey);
-        const queueQ: number[] = [tgt.q];
-        const queueR: number[] = [tgt.r];
-        const nbKeys: string[] = new Array<string>(HEX_DIRECTIONS.length);
-        let endKey: string | null = null;
-        for (let i = 0; i < queue.length && endKey == null; i++) {
-          const k = queue[i]!;
-          const q = queueQ[i]!;
-          const r = queueR[i]!;
+        const startIndex = bfsIndex.get(targetKey);
+        if (startIndex === undefined) { note(targetKey, 'noSeaBfs', 0); return false; }
+        bfsVisitStamp = (bfsVisitStamp + 1) >>> 0;
+        if (bfsVisitStamp === 0) {
+          bfsVisited.fill(0);
+          bfsVisitStamp = 1;
+        }
+        let queueHead = 0;
+        let queueTail = 0;
+        bfsQueue[queueTail++] = startIndex;
+        bfsVisited[startIndex] = bfsVisitStamp;
+        bfsParent[startIndex] = -1;
+        let endIndex = -1;
+        while (queueHead < queueTail) {
+          const currentIndex = bfsQueue[queueHead++]!;
+          if (bfsOceanAdjacent[currentIndex]) { endIndex = currentIndex; break; }
+          const neighborBase = currentIndex * HEX_DIRECTIONS.length;
           for (let d = 0; d < HEX_DIRECTIONS.length; d++) {
-            const [dq, dr] = HEX_DIRECTIONS[d]!;
-            nbKeys[d] = hexKey(q + dq, r + dr);
-          }
-          for (let d = 0; d < HEX_DIRECTIONS.length; d++) {
-            if (oceanConnected.has(nbKeys[d]!)) { endKey = k; break; }
-          }
-          if (endKey != null) break;
-          for (let d = 0; d < HEX_DIRECTIONS.length; d++) {
-            const nk = nbKeys[d]!;
-            if (prev.has(nk) || !massSet.has(nk) || occupied.has(nk)) continue;
-            const h = hexes[nk];
+            const neighborIndex = bfsNeighborIndex[neighborBase + d]!;
+            if (neighborIndex < 0 || bfsVisited[neighborIndex] === bfsVisitStamp) continue;
+            const neighborKey = bfsKeys[neighborIndex]!;
+            if (occupied.has(neighborKey)) continue;
+            const h = hexes[neighborKey];
             if (!h || !isRiverLandTerrain(h.terenBazowy)) continue;
-            prev.set(nk, k);
-            queue.push(nk);
-            queueQ.push(q + HEX_DIRECTIONS[d]![0]);
-            queueR.push(r + HEX_DIRECTIONS[d]![1]);
+            bfsVisited[neighborIndex] = bfsVisitStamp;
+            bfsParent[neighborIndex] = currentIndex;
+            bfsQueue[queueTail++] = neighborIndex;
           }
         }
-        if (endKey == null) { note(targetKey, 'noSeaBfs', 0); return false; }
+        if (endIndex < 0) { note(targetKey, 'noSeaBfs', 0); return false; }
         const chain: string[] = [];
-        for (let k: string | null = endKey; k != null; k = prev.get(k) ?? null) chain.push(k);
+        for (let index = endIndex; index >= 0; index = bfsParent[index]!) chain.push(bfsKeys[index]!);
         chain.reverse(); // od celu do ujścia
         // Krótka rzeka (limit długości) sięga tylko pól bliskich wybrzeża: cel dalszy niż limit + 2 pola od morza nie zostaje
         // pokryty (rzeka urwałaby się daleko od niego), więc go pomijamy zamiast dokładać bezużytecznej rzeki przy brzegu.
@@ -13648,7 +13666,7 @@ export function enforceRiverTreeParentRatio(
         note(targetKey, 'ok', shortPath.length);
         return true;
       };
-      const field = { dist: riverDistanceField(resultPaths, dims.width, dims.height), keys: [...massSet].sort() };
+      const field = { dist: riverDistanceField(resultPaths, dims.width, dims.height), keys: bfsKeys };
       let fieldSynced = resultPaths.length;
       const avgAfterPlaced: number[] = [];
       // Budżet liczy tylko UDANE dołożenia rzek (coverRounds); nieudane cele (trimShort/noSeaBfs/tooShort) trafiają do
