@@ -1,0 +1,42 @@
+// Renders map.json with the web buildScene (bundle from build-web.sh) in
+// headless Chromium (SwiftShader WebGL) and writes web.png.
+// Usage: node render-web.mjs <bundle.js> <map.json> <out.png> [w h]
+// Needs `playwright-core` resolvable (NODE_PATH=<work>/gra/node_modules) and
+// CHROMIUM_PATH (defaults to /usr/bin/google-chrome).
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const [bundle, mapPath, out, w = '640', h = '400'] = process.argv.slice(2);
+if (!bundle || !mapPath || !out) {
+  console.error('usage: render-web.mjs <bundle.js> <map.json> <out.png> [w h]');
+  process.exit(2);
+}
+const exe = process.env.CHROMIUM_PATH ?? '/usr/bin/google-chrome';
+if (!existsSync(exe)) {
+  console.error(`CHROMIUM_PATH not found: ${exe}`);
+  process.exit(2);
+}
+const require = createRequire(process.env.NODE_PATH ? `${process.env.NODE_PATH}/` : import.meta.url);
+const { chromium } = require('playwright-core');
+const browser = await chromium.launch({
+  executablePath: exe,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
+try {
+  const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
+  page.on('console', (m) => { if (m.type() === 'error') console.error(`[page] ${m.text()}`); });
+  await page.setContent(
+    `<!doctype html><html><body style="margin:0;overflow:hidden">` +
+      `<canvas id="c" style="display:block;width:${w}px;height:${h}px"></canvas></body></html>`,
+  );
+  await page.evaluate((m) => { window.__MAP = m; window.__OPTS = undefined; }, JSON.parse(readFileSync(mapPath, 'utf8')));
+  await page.addScriptTag({ content: readFileSync(bundle, 'utf8') });
+  await page.waitForFunction(() => window.__DONE || window.__ERR, null, { timeout: 120000 });
+  const err = await page.evaluate(() => window.__ERR);
+  if (err) throw new Error(err);
+  const { png, cam } = await page.evaluate(() => ({ png: window.__PNG, cam: window.__CAM }));
+  writeFileSync(out, Buffer.from(png.split(',')[1], 'base64'));
+  console.log(`web camera ${JSON.stringify(cam)}`);
+} finally {
+  await browser.close();
+}
