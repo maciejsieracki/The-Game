@@ -543,8 +543,9 @@ fn thread_main(args: ThreadArgs) {
                         log_line(&format!("battle of session {generation} not shown: {e}"));
                         s.last_error = Some(e);
                     }
-                    if let Some((w, h)) = world.scene.as_ref().map(SessionScene::map_size) {
-                        rig.set_map(w, h, generation);
+                    if let Some(scene) = world.scene.as_ref() {
+                        let (w, h) = scene.map_size();
+                        rig.set_map_focus(w, h, generation, scene.start_focus());
                     }
                     s.reloads += 1;
                     s.generation = Some(generation);
