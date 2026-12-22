@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-R3D-FONTY-PARYTET-20261222 (3D: OPUS low wszystkie etapy)
+KONTEKST: plakietki miast i tabliczki jednostek (ETYKIETY-HUD, TABLICZKI, MEDALION) rysują tekst rasteryzatorem w Rust; web (pin 07d2fbd72) rysuje canvas 2D (fillText, font z CSS). web_compare pokazuje różnice pikselowe w obszarze tekstu (ROI przechodzą, ale tekst jest głównym źródłem MAE).
+GOAL: NAJPIERW web: font (rodzina, waga, rozmiar w px, letterSpacing, obrys/cień, baseline, textAlign) w makeCityMapBadgeSprite i tabliczkach jednostek; czy font jest dołączony do gry (assets) czy systemowy. Następnie w rendererze: ten sam font (dołączony plik z pinu lub z licencją OFL, jeśli web używa systemowego — opisz), te same metryki i obrys; zmierz MAE w ROI tekstu przed/po.
+DOWÓD: wycinki tekstu (web vs Rust) przed/po w runs/<ID>/, tabela MAE/SSIM ROI scen cities/units — po ≤ przed dla każdego ROI; progi bez zmian.
+ALLOWLISTA: rust-port/renderer/src/**, rust-port/renderer/assets/**, rust-port/renderer/tests/**, rust-port/renderer/tools/web_compare/** (bez zmiany progów), runs/<ID>/. NIE dotykać src-tauri ani .github.
+BRAMKI: renderer z gpu i bez, run.sh wszystkich scen rc=0, clippy -D warnings, fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany.
