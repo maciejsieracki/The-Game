@@ -23,6 +23,7 @@
 //! - [`raycast`]: `Mesh` / `InstancedMesh` raycast + stable distance sort;
 //! - [`terrain`]: the terrain pick scene (prisms + solids) and `topYAt`.
 
+pub mod accel;
 pub mod camera;
 pub mod hex;
 pub mod raycast;
@@ -95,52 +96,72 @@ pub fn ray_to_hex(
             .iter()
             .map(|&i| PickObject::Instanced(&meshes[i]))
             .collect();
-        let hits = intersect_objects(ray, &objects);
-        let mut side_resolved_fallback: Option<HexCoord> = None;
-        for h in &hits {
-            let mesh = &meshes[visible[h.object]];
-            let resolved = h
-                .instance
-                .and_then(|i| mesh.hexes.get(i).copied().flatten());
-            if let Some(resolved) = resolved {
-                if world_up_normal(h) > 0.5 {
-                    return Some(HexPick {
-                        hex: resolved,
-                        via: PickVia::TopFace,
-                    });
-                }
-                let from_point = world_to_axial_picker(h.point.x, h.point.z, HEX_R);
-                if from_point == resolved {
-                    return Some(HexPick {
-                        hex: resolved,
-                        via: PickVia::SideMatch,
-                    });
-                }
-                if side_resolved_fallback.is_none() {
-                    side_resolved_fallback = Some(resolved);
-                }
-                continue;
-            }
+        let mut hits = intersect_objects(ray, &objects);
+        for h in &mut hits {
+            h.object = visible[h.object];
+        }
+        if let Some(pick) = pick_from_terrain_hits(&hits, meshes) {
+            return Some(pick);
+        }
+    }
+    plane_fallback(ray, top_y_at)
+}
+
+/// The hit rules of `pixelToHex` (`picker.ts:196-230`) over hits already
+/// sorted by distance; `RawHit::object` indexes `meshes`.
+pub(crate) fn pick_from_terrain_hits(
+    hits: &[RawHit],
+    meshes: &[InstancedPickMesh],
+) -> Option<HexPick> {
+    let mut side_resolved_fallback: Option<HexCoord> = None;
+    for h in hits {
+        let mesh = &meshes[h.object];
+        let resolved = h
+            .instance
+            .and_then(|i| mesh.hexes.get(i).copied().flatten());
+        if let Some(resolved) = resolved {
             if world_up_normal(h) > 0.5 {
                 return Some(HexPick {
-                    hex: world_to_axial_picker(h.point.x, h.point.z, HEX_R),
-                    via: PickVia::UnresolvedTopFace,
+                    hex: resolved,
+                    via: PickVia::TopFace,
                 });
             }
+            let from_point = world_to_axial_picker(h.point.x, h.point.z, HEX_R);
+            if from_point == resolved {
+                return Some(HexPick {
+                    hex: resolved,
+                    via: PickVia::SideMatch,
+                });
+            }
+            if side_resolved_fallback.is_none() {
+                side_resolved_fallback = Some(resolved);
+            }
+            continue;
         }
-        if let Some(hex) = side_resolved_fallback {
+        if world_up_normal(h) > 0.5 {
             return Some(HexPick {
-                hex,
-                via: PickVia::SideFallback,
-            });
-        }
-        if let Some(first) = hits.first() {
-            return Some(HexPick {
-                hex: world_to_axial_picker(first.point.x, first.point.z, HEX_R),
-                via: PickVia::FirstVisibleHit,
+                hex: world_to_axial_picker(h.point.x, h.point.z, HEX_R),
+                via: PickVia::UnresolvedTopFace,
             });
         }
     }
+    if let Some(hex) = side_resolved_fallback {
+        return Some(HexPick {
+            hex,
+            via: PickVia::SideFallback,
+        });
+    }
+    if let Some(first) = hits.first() {
+        return Some(HexPick {
+            hex: world_to_axial_picker(first.point.x, first.point.z, HEX_R),
+            via: PickVia::FirstVisibleHit,
+        });
+    }
+    None
+}
+
+/// `picker.ts:239-249`: no terrain hit → plane `y = 0`, then `y = topYAt`.
+pub(crate) fn plane_fallback(ray: &Ray, top_y_at: &dyn Fn(HexCoord) -> f64) -> Option<HexPick> {
     let up = Vec3::new(0.0, 1.0, 0.0);
     let p0 = ray.intersect_plane(up, 0.0)?;
     let coarse = world_to_axial_picker(p0.x, p0.z, HEX_R);

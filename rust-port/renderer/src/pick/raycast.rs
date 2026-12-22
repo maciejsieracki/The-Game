@@ -158,7 +158,7 @@ pub struct RawHit {
 }
 
 /// `Mesh.raycast` for one world matrix; pushes hits in triangle order.
-fn raycast_mesh(
+pub(crate) fn raycast_mesh(
     ray: &Ray,
     world: &Mat4,
     geometry: &TriGeometry,

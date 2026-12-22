@@ -395,7 +395,7 @@ impl World {
         };
         let (cx, cy) = rig.css_point(x, y);
         let hex = if scene.selected_unit().is_some() {
-            scene.hex_at(&camera, &rig.client_rect(), cx, cy)?
+            scene.pick_hex(&camera, &rig.client_rect(), cx, cy)?
         } else {
             None
         };
