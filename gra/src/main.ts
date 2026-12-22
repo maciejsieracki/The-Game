@@ -4868,9 +4868,20 @@ async function boot(): Promise<void> {
       if (!hexHasRoomFor(units, city.ownerId, city.q, city.r, armyStackLimit())) {
         console.log(`[Produkcja] Tura ${turn} ${city.name}: stos pelny (limit armii) — odlozono ${completed.id}`);
         if (isMe(city.ownerId)) showHintMessage(stackLimitBlockMessage(armyStackLimit()), 3500);
+        // Preserve this already-completed legacy Work item until the city has a free stack slot.
+        // `insertAtFront` intentionally rejects new unit entries, so restore only this completion
+        // here; bank the next Work item's progress and leave paid recruitment untouched.
+        const deferredQueue = [...prodAfterAdvance.kolejka];
+        if (deferredQueue.length > 0 && Number.isFinite(prodAfterAdvance.postep) && prodAfterAdvance.postep > 0) {
+          deferredQueue[0] = { ...deferredQueue[0], postep: prodAfterAdvance.postep };
+        }
         return {
-          prod: insertAtFront(prodAfterAdvance, completed, completed.koszt),
-          requeueManpower: true,
+          prod: {
+            ...prodAfterAdvance,
+            kolejka: [{ ...completed, completedStackDeferred: true }, ...deferredQueue],
+            postep: completed.koszt,
+            rekrutacja: prodAfterAdvance.rekrutacja ? [...prodAfterAdvance.rekrutacja] : undefined,
+          },
         };
       }
       const ep = empireEpochForOwner(city.ownerId);
@@ -5596,7 +5607,7 @@ async function boot(): Promise<void> {
       prod: CityProduction,
       cityLabel: string = '',
     ): CityProduction {
-      if (!prod.kolejka.some(it => it.kind === 'jednostka')) return prod;
+      if (!prod.kolejka.some(it => it.kind === 'jednostka' && it.completedStackDeferred !== true)) return prod;
       const migrated = sanitizeBuildQueue(prod);
       if (migrated.refundedPraca > 0) {
         setOwnerPracaPool(ownerId, ownerPracaPool(ownerId) + migrated.refundedPraca);

@@ -134,6 +134,8 @@ export type ProductionItem = {
   nazwa: string;
   koszt: number;
   postep?: number;
+  /** Already-completed legacy Work unit deferred only because its city stack was full. */
+  completedStackDeferred?: boolean;
   /** Purchased unit is a General, while retaining the selected combat unit's type/stats. */
   isGeneral?: boolean;
   /**
@@ -1677,10 +1679,13 @@ export interface BuildQueueSanitizeResult {
  * Migracja starych save'ów: jednostki zapisane dawniej w `kolejka` nie mogą
  * pozostać martwymi wpisami ani zostać ukończone za Pracę. Ich aktywny postęp
  * (front) i zbankowany postęp (pozycje oczekujące) wraca do puli Pracy
- * właściciela; budynki i osobna `rekrutacja` pozostają nietknięte.
+ * właściciela. Jedyny wyjątek to `completedStackDeferred`: jednostka już
+ * ukończona przed pełnym stosem, odłożona z pełnym postępem do czasu miejsca.
+ * Budynki i osobna `rekrutacja` pozostają nietknięte.
  */
 export function sanitizeBuildQueue(prod: CityProduction): BuildQueueSanitizeResult {
-  const hasLegacyUnit = prod.kolejka.some(item => item.kind === 'jednostka');
+  const isLegacyWorkUnit = (item: ProductionItem) => item.kind === 'jednostka' && item.completedStackDeferred !== true;
+  const hasLegacyUnit = prod.kolejka.some(isLegacyWorkUnit);
   if (!hasLegacyUnit) {
     return {
       prod: {
@@ -1694,10 +1699,10 @@ export function sanitizeBuildQueue(prod: CityProduction): BuildQueueSanitizeResu
 
   const refundedWaiting = prod.kolejka
     .slice(1)
-    .filter(item => item.kind === 'jednostka')
+    .filter(isLegacyWorkUnit)
     .reduce((sum, item) => sum + (Number.isFinite(item.postep) && item.postep! > 0 ? item.postep! : 0), 0);
-  const frontIsLegacyUnit = prod.kolejka[0]?.kind === 'jednostka';
-  const filtered = filterQueue(prod, item => item.kind === 'budynek');
+  const frontIsLegacyUnit = isLegacyWorkUnit(prod.kolejka[0]!);
+  const filtered = filterQueue(prod, item => !isLegacyWorkUnit(item));
   return {
     prod: {
       ...filtered.prod,
