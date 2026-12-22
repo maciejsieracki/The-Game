@@ -27,7 +27,9 @@ import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
 import type { RivalsState } from './ui/rivalsPanel.ts';
 import { createMapViewClient, EVENT_MAP_VIEW_CHANGED, isMapView, effectiveMapView } from './controller/mapView.ts';
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
-import { t } from './i18n';
+import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';
+import { createLanguageSetting } from './controller/languageSetting.ts';
+import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
 
 type SessionState = FirstCityState & RivalsState & {
   sessionId?: unknown;
@@ -114,6 +116,16 @@ async function boot(): Promise<void> {
     eventName: EVENT_STATE_CHANGED,
   });
   const controller = createController(commandTransport);
+  // Language (R-CLAUDE-I18N-WYBOR-JEZYKA-A): stored choice before the first translated view,
+  // otherwise the system language (EN fallback).
+  const languageSetting = createLanguageSetting(tauriTransport, { availableLanguages, getLanguage, setLanguage });
+  await languageSetting.load();
+  const languageSwitchOptions = {
+    t,
+    current: getLanguage,
+    languages: availableLanguages(),
+    choose: languageSetting.choose,
+  };
   let initialCatalog: NewGameCatalogDto;
   try {
     initialCatalog = await createNewGameCatalogReader(tauriTransport).load();
@@ -132,6 +144,8 @@ async function boot(): Promise<void> {
   const newGame = node('button', 'Nowa gra');
   newGame.type = 'button';
   shell.append(newGame);
+  const startLanguageSwitch = createLanguageSwitch(document, languageSwitchOptions);
+  shell.append(startLanguageSwitch.element);
   app.replaceChildren(shell);
 
   // Map view switch 2D SVG <-> 3D window (R-CLAUDE-R3D-FRONT-PRZELACZNIK-A-20261221).
@@ -149,6 +163,17 @@ async function boot(): Promise<void> {
       mapViewToggle.update({ available, stored: payload, view: effectiveMapView(payload, available) });
     })
     .catch(() => {});
+
+  // Views built from `t()` are re-read in place on a language change; the session and its DOM stay.
+  let refreshSessionView: () => void = () => {};
+  const refreshTranslatedViews = () => {
+    document.documentElement.lang = getLanguage();
+    startLanguageSwitch.refresh();
+    mapViewToggle.update(mapViewToggle.status());
+    refreshSessionView();
+  };
+  refreshTranslatedViews();
+  onLanguageChange(refreshTranslatedViews);
 
   const catalogReads = new Map<string, Promise<NewGameCatalogDto>>();
   type CatalogReadOptions = {
@@ -240,7 +265,17 @@ async function boot(): Promise<void> {
       ? `Rust zwrócił mapę ${state.map.width} × ${state.map.height} (${typeof state.map.tileCount === 'number' ? state.map.tileCount : 'brak liczby'} kafli).`
       : 'Odpowiedź nie zawierała rozmiaru mapy.';
     const result = node('section');
+    // `#app` centres its child (index.html); auto margins keep a tall view scrollable from its top
+    // instead of pushing the title, settings and city action above the screen.
+    result.style.margin = 'auto 0';
     result.append(node('h1', 'Sesja utworzona przez Rust'));
+    const settingsPanel = createSettingsPanel(document, t, createLanguageSwitch(document, languageSwitchOptions));
+    let redrawHexInfo: () => void = () => {};
+    refreshSessionView = () => {
+      settingsPanel.refresh();
+      redrawHexInfo();
+    };
+    result.append(settingsPanel.element);
     result.append(node('p', `sessionId: ${state.sessionId}`));
     result.append(node('p', `Cywilizacja ID (odpowiedź Rust): ${typeof state.params?.civId === 'string' ? state.params.civId : 'brak pola civId w odpowiedzi Rust'}`));
     result.append(node('p', `Cywilizacja (odpowiedź Rust): ${typeof state.params?.civName === 'string' ? state.params.civName : 'brak pola civName w odpowiedzi Rust'}`));
@@ -313,6 +348,7 @@ async function boot(): Promise<void> {
           doc: document, container: hexInfo, hex, rendered, state, t, icon: tileIcon,
           send: (command) => controller.send(command),
           isCurrent: () => pickedHex === hex,
+          registerRedraw: (redraw) => { redrawHexInfo = redraw; },
         });
         if (cityPanel && foundAvailability.available) setFoundCityTarget(cityPanel, hex, foundAvailability.position);
       },

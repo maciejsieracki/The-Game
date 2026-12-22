@@ -64,3 +64,10 @@ tile-improvement-kopalnia_zelaza = Iron mine
 tile-improvement-kopalnia_cyny = Tin mine
 tile-improvement-kopalnia_zlota = Gold mine
 tile-improvement-posterunek = Outpost (Watchtower)
+
+# Language selection (R-CLAUDE-I18N-WYBOR-JEZYKA-A-20261222); port-only, no web counterpart.
+# Language names are endonyms (identical in every language).
+language-label = Language
+language-name-pl = Polski
+language-name-en = English
+language-save-error = Could not save the language choice: { $message }
