@@ -9,6 +9,11 @@
 //!   `07d2fbd72`), the input of `tools/web_compare/` which renders it with the
 //!   web `buildScene` in headless Chromium and compares both images.
 //!
+//! `WEB_COMPARE_SCENE=rivers` (R-CLAUDE-R3D-RZEKI-GPU-20261222) swaps the
+//! map for `fixture::river_map` (two main rivers into the sea); both scenes
+//! draw the river ribbons (`gpu::river_batches`, fog off);
+//! `WEB_COMPARE_NO_RIVERS=1` leaves them out (the "before" measurement).
+//!
 //! Skip policy as in `gpu_offscreen.rs`: no adapter → PASS with an explicit
 //! `SKIPPED` line on stderr; any other GPU error fails.
 #![cfg(feature = "gpu")]
@@ -23,12 +28,13 @@ use std::path::PathBuf;
 use civ_renderer::camera::CameraController;
 use civ_renderer::gpu::lighting::SceneLights;
 use civ_renderer::gpu::{
-    receives_fog, render_batches_with, session_map_batches, session_sky_batches, FrameEffects,
-    GpuContext, GpuError, QualityTier,
+    receives_fog, receives_shadow, render_batches_with, river_batches, session_map_batches,
+    session_sky_batches, FrameEffects, GpuContext, GpuError, QualityTier, RiverFog,
 };
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
 use civ_renderer::session_map::build_session_terrain;
+use civ_renderer::session_map::rivers::session_river_ribbons;
 use civ_renderer::terrain::MapDetailQuality;
 use civ_view_model as vm;
 
@@ -137,7 +143,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         Err(other) => panic!("WEB COMPARE: unexpected error (not a skip): {other}"),
     };
     report(&format!("WEB COMPARE: adapter {}", ctx.describe()));
-    let full = fixture::full_map(MAP_W, MAP_H);
+    let scene = std::env::var("WEB_COMPARE_SCENE").unwrap_or_default();
+    let full = if scene == "rivers" {
+        fixture::river_map(MAP_W, MAP_H)
+    } else {
+        fixture::full_map(MAP_W, MAP_H)
+    };
     let compact = fixture::compact(&full);
     let terrain =
         build_session_terrain(&compact.compact, MapDetailQuality::High).expect("compact map");
@@ -145,6 +156,22 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // Terrain + the web sky clouds (`addRobloxSkyDecor`, R-CLAUDE-R3D-CHMURY).
     let (mut batches, stats) = session_map_batches(&terrain);
     batches.extend(session_sky_batches(&terrain));
+    // River ribbons of `buildScene` (R-CLAUDE-R3D-RZEKI-GPU): fog of war off
+    // (every hex visible), `fog: false`, no shadows.
+    let ribbons = session_river_ribbons(&compact.compact).expect("river ribbons");
+    let rivers = river_batches(&ribbons, &RiverFog::off());
+    assert!(rivers
+        .iter()
+        .all(|b| !receives_fog(b) && !receives_shadow(b)));
+    let river_count = rivers.len();
+    if scene == "rivers" {
+        assert!(river_count >= 2, "river scene draws ribbons");
+    }
+    // `WEB_COMPARE_NO_RIVERS=1`: the frame without rivers (the measurement
+    // before R-CLAUDE-R3D-RZEKI-GPU).
+    if std::env::var_os("WEB_COMPARE_NO_RIVERS").is_none() {
+        batches.extend(rivers);
+    }
     let lights = SceneLights::web_roblox();
     // Scene fog + (no) shadows of the web world map at `renderQuality:
     // 'medium'` (`scene.ts:3072-3074`, R-CLAUDE-R3D-MGLA-SCENY).
@@ -187,8 +214,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .filter(|p| *p == BACKGROUND)
         .count();
     report(&format!(
-        "WEB COMPARE: map {MAP_W}x{MAP_H} frame {FRAME_W}x{FRAME_H}, background px {background}, \
-         written {}",
+        "WEB COMPARE: scene {scene:?} map {MAP_W}x{MAP_H} frame {FRAME_W}x{FRAME_H}, river batches \
+         {river_count}, background px {background}, written {}",
         dir.display()
     ));
     assert!(background < (FRAME_W * FRAME_H) as usize, "map visible");

@@ -48,6 +48,25 @@ fog of `scene.ts:3072-3074`, ocean plane and frame bars `fog: false`):
 | FULL | 0.96 | 7.10 | 0.81 | 0.9517 |
 | MASKED (cloud mask 0.27 %) | 0.85 | 6.54 | 0.72 | 0.9573 |
 
+After R-CLAUDE-R3D-RZEKI-GPU-20261222 (river ribbons, mouths and estuary
+funnels drawn by Rust, `gpu::river_batches`; the base fixture river gives 4
+river batches):
+
+| | MAE | RMSE | BAD% | SSIM |
+|---|---|---|---|---|
+| FULL | 0.96 | 7.10 | 0.81 | 0.9518 |
+| MASKED (cloud mask 0.27 %) | 0.85 | 6.53 | 0.72 | 0.9573 |
+
+River scene (`WEB_COMPARE_SCENE=rivers`: `fixture::river_map`, two main
+rivers into the sea), Rust without rivers (`WEB_COMPARE_NO_RIVERS=1`) → with:
+
+| | MAE | RMSE | BAD% | SSIM |
+|---|---|---|---|---|
+| FULL before | 0.98 | 7.24 | 0.95 | 0.9435 |
+| MASKED before (cloud mask 0.25 %) | 0.89 | 6.77 | 0.87 | 0.9475 |
+| FULL after | 0.96 | 7.11 | 0.92 | 0.9437 |
+| MASKED after (cloud mask 0.25 %) | 0.87 | 6.63 | 0.85 | 0.9477 |
+
 Thresholds (masked; from the measurement with a margin): MAE ≤ 8,
 BAD% ≤ 12, SSIM ≥ 0.90.
 

@@ -195,6 +195,7 @@ fn flag_table_matches_web_pin() {
             false,
             "battle/battleScene.ts (node flags)",
         ),
+        ("river:", false, false, "render/riverLod.ts:111-112"),
         ("outline:", false, false, "main.ts outline clones (unset)"),
     ];
     assert_eq!(WEB_SHADOW_FLAGS.len(), expected.len());

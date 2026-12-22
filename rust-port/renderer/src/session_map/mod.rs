@@ -30,6 +30,7 @@
 //!   the slicing so the progressive build of part B can follow it.
 
 pub mod objects;
+pub mod rivers;
 
 use std::ops::Range;
 
