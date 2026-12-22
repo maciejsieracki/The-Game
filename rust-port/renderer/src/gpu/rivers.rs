@@ -37,7 +37,7 @@ use crate::decor::river_lod::{
 };
 use crate::pick::hex::HexCoord;
 use crate::rivers::{river_material, RiverEntry, RiverMaterialKind, RiverRibbons};
-use crate::view::FogSets;
+use crate::view::{FogSets, MapScene};
 
 /// Label prefix of every river batch.
 pub const RIVER_LABEL: &str = "river:";
@@ -183,4 +183,32 @@ pub fn river_batches(ribbons: &RiverRibbons, fog: &RiverFog<'_>) -> Vec<MeshBatc
         });
     }
     out
+}
+
+/// River batches of a `RenderClient` [`MapScene`] (the 3D window path,
+/// R-CLAUDE-R3D-RZEKI-OKNO-LOD): `ribbons` of the static map under the fog
+/// of the last applied frame (`landReveal`, `riverRevealKeys`), over the map
+/// hexes `all_hexes` (`lastAnyHidden`). Empty while `zoom_rivers`
+/// (`zoomFlags.rivers`) is off; before the first frame the ribbons are drawn
+/// in full (`lastAnyHidden = false`).
+#[must_use]
+pub fn map_scene_river_batches(
+    ribbons: &RiverRibbons,
+    scene: &MapScene,
+    all_hexes: &[HexCoord],
+    zoom_rivers: bool,
+) -> Vec<MeshBatch> {
+    if !zoom_rivers {
+        return Vec::new();
+    }
+    let fog = match scene.last_fog() {
+        Some((sets, land_reveal)) => RiverFog::from_sets(
+            sets,
+            all_hexes.iter().copied(),
+            land_reveal,
+            scene.last_river_reveal_keys(),
+        ),
+        None => RiverFog::off(),
+    };
+    river_batches(ribbons, &fog)
 }

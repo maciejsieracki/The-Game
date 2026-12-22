@@ -439,6 +439,9 @@ pub struct MapScene {
     /// Fog of the last applied frame and its `landReveal` (the solids,
     /// coast and backdrop of the draw list follow it, `applyTerrainFog`).
     last_fog: Option<(FogSets, bool)>,
+    /// `lastRiverRevealKeys` of the last applied frame (`scene.ts:3531`,
+    /// R-CLAUDE-R3D-RZEKI-OKNO-LOD): read by the river ribbons only.
+    last_river_reveal_keys: Option<HashSet<String>>,
     cities: CityRenderer,
     revolt: RevoltRenderer,
     wonders: WonderRenderer,
@@ -458,6 +461,7 @@ impl MapScene {
             terrain: build_terrain(&first.terrain.input(detail)),
             show_ocean_backdrop: true,
             last_fog: None,
+            last_river_reveal_keys: None,
             cities: map.city_renderer(),
             revolt: RevoltRenderer::new(),
             wonders: map.wonder_renderer(),
@@ -495,6 +499,7 @@ impl MapScene {
         // 6. refreshFog (`:46152`, `:13475-13519`).
         self.show_ocean_backdrop = apply_terrain_fog(&mut self.terrain, &f.fog, f.land_reveal);
         self.last_fog = Some((f.fog.clone(), f.land_reveal));
+        self.last_river_reveal_keys.clone_from(&f.river_reveal_keys);
         apply_city_fog(&mut self.cities, &f.fog, &f.viewer)?;
         apply_wonder_fog(&mut self.wonders, &f.fog);
         // 4./6./7. trade routes, territory, worker fields, ranges,
@@ -517,6 +522,13 @@ impl MapScene {
     #[must_use]
     pub fn last_fog(&self) -> Option<(&FogSets, bool)> {
         self.last_fog.as_ref().map(|(f, r)| (f, *r))
+    }
+
+    /// `lastRiverRevealKeys` of the last [`Self::apply`] (`opts.riverRevealKeys`
+    /// of `setFog`, `scene.ts:3531`; `None` without options or before a frame).
+    #[must_use]
+    pub const fn last_river_reveal_keys(&self) -> Option<&HashSet<String>> {
+        self.last_river_reveal_keys.as_ref()
     }
 
     /// `showOceanBackdrop` returned by the last `setFog`.

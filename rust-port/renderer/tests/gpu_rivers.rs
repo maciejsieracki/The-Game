@@ -137,6 +137,71 @@ fn fog_of_war_drops_hidden_river_quads() {
     assert!(river_batches(&r, &rf).is_empty());
 }
 
+/// R-CLAUDE-R3D-RZEKI-OKNO-LOD: `session_object_batches_with` applies
+/// `zoomFlags.rivers` (`zoomLod.ts`: on at levels 0-3, off at level 4) and
+/// the `setFog` options `landReveal` / `riverRevealKeys` to the river pass.
+#[test]
+fn session_objects_apply_zoom_rivers_and_reveal_keys() {
+    use civ_renderer::core::zoom_lod::{zoom_lod_flags, ZoomLodLevel};
+    use civ_renderer::gpu::{session_object_batches, session_object_batches_with, SessionDraw};
+    use civ_renderer::session_map::objects::SessionObjects;
+    let full = fixture::river_map(W, H);
+    let compact = fixture::compact(&full).compact;
+    let objects = SessionObjects::new(&compact).expect("objects");
+    let rivers = |b: &[civ_renderer::gpu::MeshBatch]| {
+        let r: Vec<_> = b
+            .iter()
+            .filter(|x| x.label.starts_with(RIVER_LABEL))
+            .cloned()
+            .collect();
+        (r.len(), index_total(&r))
+    };
+    let north: HashSet<HexCoord> = all_hexes().into_iter().filter(|h| h.r < 8).collect();
+    let fog = fog_with_visible(&north);
+    let base = rivers(&session_object_batches(&objects, &fog, true));
+    assert!(base.0 > 0, "rivers of the visible north");
+    for (level, on) in [
+        (ZoomLodLevel::L0, true),
+        (ZoomLodLevel::L1, true),
+        (ZoomLodLevel::L2, true),
+        (ZoomLodLevel::L3, true),
+        (ZoomLodLevel::L4, false),
+    ] {
+        let flags = zoom_lod_flags(level, false);
+        let got = rivers(&session_object_batches_with(
+            &objects,
+            &fog,
+            &SessionDraw::from_zoom(&flags),
+        ));
+        assert_eq!(got, if on { base } else { (0, 0) }, "{level:?}");
+    }
+    let reveal: HashSet<String> = objects
+        .rivers
+        .river_hex_keys
+        .iter()
+        .map(str::to_owned)
+        .collect();
+    let draw = SessionDraw {
+        river_reveal_keys: Some(&reveal),
+        ..SessionDraw::styled(true)
+    };
+    let revealed = rivers(&session_object_batches_with(&objects, &fog, &draw));
+    assert!(revealed.1 > base.1, "reveal keys show rivers in the dark");
+    let draw = SessionDraw {
+        land_reveal: true,
+        ..SessionDraw::styled(true)
+    };
+    let full_idx = index_total(&river_batches(&objects.rivers, &RiverFog::off()));
+    assert_eq!(
+        rivers(&session_object_batches_with(&objects, &fog, &draw)).1,
+        full_idx,
+        "landReveal: lastAnyHidden = false"
+    );
+    report(&format!(
+        "zoom rivers: base {base:?}, revealed {revealed:?}, full idx {full_idx}"
+    ));
+}
+
 fn camera() -> PickCamera {
     let rect = ClientRect {
         left: 0.0,
