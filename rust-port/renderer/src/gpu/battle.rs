@@ -25,11 +25,13 @@
 //! the window wiring (`src-tauri`), outside this part.
 
 use super::context::GpuContext;
-use super::draw::{render_batches, MeshBatch};
+use super::draw::{render_batches, render_batches_with_target, MeshBatch};
+use super::effects::FrameEffects;
 use super::error::GpuError;
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
 use super::objects::scene_batches;
+use super::wgpu;
 use crate::battle::field::{cell_to_world, BattleField, FieldScene, PLAY_MID_COL, PLAY_MID_ROW};
 use crate::pick::camera::PickCamera;
 use crate::scene::{MeshData, Node, NodeKind, Scene, ROOT};
@@ -150,5 +152,32 @@ pub fn render_battle_field(
         camera,
         &SceneLights::web_roblox(),
         battle_clear_color(field),
+    )
+}
+
+/// [`render_battle_field`] without the readback (R-CLAUDE-R3D-BITWA-C): the
+/// same batches, lights and clear colour, left on the GPU as an
+/// `Rgba8Unorm` texture of sRGB-encoded bytes, for the window's GPU-copy
+/// present path (`src-tauri/src/gpu3d`).
+///
+/// # Errors
+///
+/// As [`render_batches_with_target`].
+pub fn render_battle_field_texture(
+    ctx: &GpuContext,
+    width: u32,
+    height: u32,
+    field: &BattleField,
+    camera: &PickCamera,
+) -> Result<wgpu::Texture, GpuError> {
+    render_batches_with_target(
+        ctx,
+        width,
+        height,
+        &battle_batches(&field.field),
+        camera,
+        &SceneLights::web_roblox(),
+        battle_clear_color(field),
+        &FrameEffects::NONE,
     )
 }

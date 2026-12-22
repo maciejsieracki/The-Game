@@ -16,6 +16,7 @@ use std::time::Instant;
 use civ_renderer::gpu::{wgpu, GpuContext, MeshBatch, RgbaImage};
 use serde::Serialize;
 
+use super::battle::{world_input_allowed, BattleOverlay};
 use super::camera::{CameraRig, WindowInput};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::present::{PresentOutcome, PresentPath, Presenter};
@@ -147,6 +148,7 @@ struct World {
     objects: Vec<MeshBatch>,
     image: Option<RgbaImage>,
     texture: Option<wgpu::Texture>,
+    battle: BattleOverlay,
 }
 
 impl World {
@@ -158,6 +160,7 @@ impl World {
         }
         let scene = self.scene.as_ref().ok_or("scene vanished")?;
         self.objects = scene.object_batches()?;
+        self.battle.sync(scene.battle())?;
         Ok(())
     }
 
@@ -171,6 +174,21 @@ impl World {
         presenter: &mut Presenter,
         rig: &CameraRig,
     ) -> Result<(), String> {
+        if presenter.path() == PresentPath::GpuCopy {
+            if let Some(texture) = self.battle.render_texture(ctx, size.0, size.1) {
+                let texture = texture?;
+                presenter.set_texture(texture.clone());
+                self.texture = Some(texture);
+                self.image = None;
+                return Ok(());
+            }
+        } else if let Some(image) = self.battle.render(ctx, size.0, size.1) {
+            let image = image?;
+            presenter.upload(ctx, &image);
+            self.image = Some(image);
+            self.texture = None;
+            return Ok(());
+        }
         let camera = self.scene.as_ref().map(|scene| {
             rig.pick_camera()
                 .unwrap_or_else(|| world_camera(scene.map_size(), size.0, size.1))
@@ -215,9 +233,12 @@ impl World {
 }
 
 /// Routes one command: window inputs (and resizes) go to the camera rig,
-/// everything goes to the loop state; a camera move marks a redraw.
-pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd) {
+/// everything goes to the loop state; a camera move marks a redraw. With a
+/// battle open (`battle_open`, web `main.ts:6742`) world-camera inputs are
+/// dropped ([`world_input_allowed`]).
+pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, battle_open: bool) {
     let moved = match &cmd {
+        LoopCmd::Input(input) if !world_input_allowed(input, battle_open) => false,
         LoopCmd::Input(input) => rig.apply(input),
         LoopCmd::Resize { width, height } => rig.apply(&WindowInput::Resize {
             width: *width,
@@ -232,9 +253,11 @@ pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd) {
 }
 
 /// One frame of continuous camera pan (held keys) lasting `dt` seconds;
-/// a move marks a redraw.
-pub fn tick_camera(state: &mut LoopState, rig: &mut CameraRig, dt: f64) {
-    if rig.tick(dt) {
+/// a move marks a redraw. Web `main.ts:44285`
+/// `if (!isBattleSceneOpen()) camCtrl.update();`: nothing while a battle is
+/// open (`update_allowed = false`).
+pub fn tick_camera(state: &mut LoopState, rig: &mut CameraRig, dt: f64, update_allowed: bool) {
+    if update_allowed && rig.tick(dt) {
         state.camera_changed();
     }
 }
@@ -287,6 +310,7 @@ fn thread_main(args: ThreadArgs) {
         objects: Vec::new(),
         image: None,
         texture: None,
+        battle: BattleOverlay::new(),
     };
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
@@ -295,7 +319,7 @@ fn thread_main(args: ThreadArgs) {
     'frames: loop {
         loop {
             match rx.try_recv() {
-                Ok(cmd) => route_cmd(&mut state, &mut rig, cmd),
+                Ok(cmd) => route_cmd(&mut state, &mut rig, cmd, world.battle.is_open()),
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {
                     state.apply(LoopCmd::Shutdown);
@@ -308,6 +332,7 @@ fn thread_main(args: ThreadArgs) {
             &mut state,
             &mut rig,
             now.duration_since(last_tick).as_secs_f64(),
+            world.battle.world_camera_update_allowed(),
         );
         last_tick = now;
         let plan = state.plan();
@@ -458,6 +483,7 @@ mod tests {
             &mut state,
             &mut rig,
             LoopCmd::Input(WindowInput::MouseMove { x: 10.0, y: 10.0 }),
+            false,
         );
         assert_eq!(state.plan(), FramePlan::Present);
         // Drag pans (web: the first move past 6 px only arms the drag, the
@@ -472,7 +498,7 @@ mod tests {
             WindowInput::MouseMove { x: 180.0, y: 140.0 },
             WindowInput::MouseUp,
         ] {
-            route_cmd(&mut state, &mut rig, LoopCmd::Input(input));
+            route_cmd(&mut state, &mut rig, LoopCmd::Input(input), false);
         }
         assert_eq!(state.plan(), FramePlan::Redraw);
         state.frame_ready();
@@ -484,9 +510,10 @@ mod tests {
             LoopCmd::Input(WindowInput::KeyDown {
                 key: "ArrowLeft".into(),
             }),
+            false,
         );
         let before = rig.view_proj();
-        tick_camera(&mut state, &mut rig, 1.0 / 60.0);
+        tick_camera(&mut state, &mut rig, 1.0 / 60.0, true);
         assert_eq!(state.plan(), FramePlan::Redraw);
         state.frame_ready();
         assert_ne!(rig.view_proj(), before);
@@ -498,8 +525,52 @@ mod tests {
                 width: 800,
                 height: 400,
             },
+            false,
         );
         assert_eq!(state.size(), (800, 400));
         assert_eq!(state.plan(), FramePlan::Redraw);
+    }
+
+    #[test]
+    fn open_battle_freezes_the_world_camera() {
+        // main.ts:44285 `if (!isBattleSceneOpen()) camCtrl.update();` and
+        // :6742 (map not interactive under the battle overlay).
+        let mut state = LoopState::new(640, 400);
+        let mut rig = CameraRig::new(640, 400);
+        rig.set_map(20, 14, 1);
+        state.frame_ready();
+        let start = rig.view_proj();
+        let key = |k: &str| WindowInput::KeyDown { key: k.into() };
+        route_cmd(&mut state, &mut rig, LoopCmd::Input(key("ArrowLeft")), true);
+        tick_camera(&mut state, &mut rig, 1.0 / 60.0, false);
+        route_cmd(
+            &mut state,
+            &mut rig,
+            LoopCmd::Input(WindowInput::Wheel {
+                x: 320.0,
+                y: 200.0,
+                delta_y: 120.0,
+            }),
+            true,
+        );
+        assert_eq!(rig.view_proj(), start, "world camera moved under a battle");
+        assert_eq!(state.plan(), FramePlan::Present);
+        // Held before the battle, released during it: no pan afterwards.
+        route_cmd(
+            &mut state,
+            &mut rig,
+            LoopCmd::Input(key("ArrowRight")),
+            false,
+        );
+        route_cmd(
+            &mut state,
+            &mut rig,
+            LoopCmd::Input(WindowInput::KeyUp {
+                key: "ArrowRight".into(),
+            }),
+            true,
+        );
+        tick_camera(&mut state, &mut rig, 1.0 / 60.0, true);
+        assert_eq!(rig.view_proj(), start, "released key still pans");
     }
 }

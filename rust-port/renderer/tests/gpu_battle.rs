@@ -31,7 +31,8 @@ use civ_renderer::battle::units::{
 };
 use civ_renderer::gpu::{
     battle_batches, battle_clear_color, battle_instanced_batches, battle_overview_camera,
-    project_to_pixel, render_battle_field, GpuContext, GpuError, RgbaImage,
+    project_to_pixel, read_texture_rgba8, render_battle_field, render_battle_field_texture,
+    GpuContext, GpuError, RgbaImage,
 };
 use civ_renderer::pick::three::Vec3;
 
@@ -226,5 +227,22 @@ fn field_and_deployment_render_where_projected() {
     assert_eq!(
         again.data, with_units.data,
         "renders must be byte-identical"
+    );
+}
+
+#[test]
+fn texture_path_matches_the_readback_frame() {
+    let Some(ctx) = context_or_skip("texture_path_matches_the_readback_frame") else {
+        return;
+    };
+    let cam = battle_overview_camera(DIST);
+    let scene = build_battle_scene_with_units(units_opts());
+    let image = render_battle_field(&ctx, WIDTH, HEIGHT, &scene.field, &cam).expect("render");
+    let texture = render_battle_field_texture(&ctx, WIDTH, HEIGHT, &scene.field, &cam)
+        .expect("render texture");
+    let read = read_texture_rgba8(&ctx, &texture, WIDTH, HEIGHT).expect("read texture");
+    assert_eq!(
+        read.data, image.data,
+        "GPU-copy frame differs from readback"
     );
 }
