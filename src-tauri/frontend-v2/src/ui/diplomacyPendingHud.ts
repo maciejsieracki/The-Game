@@ -3,6 +3,7 @@
  */
 
 import { dipBrandIconHtml, DIPLO_1E_SHARED_CSS, ensureDiploBrandScope } from './diploUiSkin';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface DiplomacyPendingItem {
   id: string;
@@ -57,14 +58,14 @@ export function showDiplomacyPendingModal(
   const dipIc = dipBrandIconHtml('tb-diplomacy', 24, 'dip-ic') ?? '';
   const hasNext = opts?.hasNext === true && opts.onNext != null;
   const nextBtn = hasNext
-    ? '<button type="button" class="dip-gold-btn civ-dip-next">Następne</button>'
+    ? /*q'*/`<button type="button" class="dip-gold-btn civ-dip-next">${t('dph-next')}</button>`
     : '';
   box.innerHTML = '<h2>' + dipIc + esc(item.title) + '</h2>'
     + '<p>' + esc(item.detail) + '</p>'
     + '<div class="civ-dip-btns">'
     + nextBtn
-    + '<button type="button" class="dip-gold-btn civ-dip-acc">Akceptuj</button>'
-    + '<button type="button" class="dip-muted-btn civ-dip-rej">Odrzuć</button>'
+    + /*q'*/`<button type="button" class="dip-gold-btn civ-dip-acc">${t('dph-accept')}</button>`
+    + /*q'*/`<button type="button" class="dip-muted-btn civ-dip-rej">${t('dph-reject')}</button>`
     + '</div>';
   root.appendChild(box);
   document.body.appendChild(root);

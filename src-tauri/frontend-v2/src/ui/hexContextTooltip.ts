@@ -45,12 +45,14 @@ import {
 import type { UnitPanelAction } from './unitPanelHud';
 import { buildUnitActionBarHtml, UNIT_ACTION_BAR_CSS } from './unitActionBarHtml';
 import { armyStackCardLabel, sortArmyStackGeneralsFirst } from './armyStackLabel';
+import { valueLabel } from './i18nValues'; // i18n-overlay
 import {
   brandIconSvg,
   mapResourceIconSvg,
   terrainIconSvg,
   unitIconSvg,
 } from './icons/brandAssets';
+import { t } from '../i18n'; // i18n-overlay
 
 /** Ikona plonu jako inline-SVG (reskin emoji 🍞🔨💰🪵🪨 → brand). */
 function yieldIconSvg(key: YieldKey): string {
@@ -85,14 +87,14 @@ const TerenBazowy = {
 type TerenBazowy = (typeof TerenBazowy)[keyof typeof TerenBazowy];
 
 const TEREN_LABEL: Record<TerenBazowy, string> = {
-  [TerenBazowy.Laka]: 'Łąka',
-  [TerenBazowy.Rownina]: 'Równina',
-  [TerenBazowy.Wzgorza]: 'Wzgórza',
-  [TerenBazowy.Gory]: 'Góry',
-  [TerenBazowy.PlytkieMorze]: 'Płytkie morze',
-  [TerenBazowy.Morze]: 'Morze',
-  [TerenBazowy.Pustynia]: 'Pustynia',
-  [TerenBazowy.Polarny]: 'Polarny',
+  get [TerenBazowy.Laka]() { return t('hctp-laka'); },
+  get [TerenBazowy.Rownina]() { return t('hctp-rownina'); },
+  get [TerenBazowy.Wzgorza]() { return t('hctp-wzgorza'); },
+  get [TerenBazowy.Gory]() { return t('hctp-gory'); },
+  get [TerenBazowy.PlytkieMorze]() { return t('hctp-plytkie-morze'); },
+  get [TerenBazowy.Morze]() { return t('hctp-morze'); },
+  get [TerenBazowy.Pustynia]() { return t('hctp-pustynia'); },
+  get [TerenBazowy.Polarny]() { return t('hctp-polarny'); },
 };
 
 type CityYieldKey = keyof Pick<TileYield, 'zywnosc' | 'praca' | 'handel'>;
@@ -109,22 +111,22 @@ type YieldKey = CityYieldKey | MagazynYieldKey;
  * glina z tileYield na heksach obrabianych (centrum + 👤) — R-HEX-PLONY-MAGAZYN B.
  */
 const CITY_YIELD_ROWS: ReadonlyArray<{ key: CityYieldKey; label: string }> = [
-  { key: 'zywnosc', label: 'Żywność' },
-  { key: 'praca', label: 'Praca' },
-  { key: 'handel', label: 'Podatek' },
+  { key: 'zywnosc', get label() { return t('hctp-zywnosc'); } },
+  { key: 'praca', get label() { return t('hctp-praca'); } },
+  { key: 'handel', get label() { return t('hctp-podatek'); } },
 ];
 
 /** Etykiety surowców magazynowych (SUROW-TERYT-01 — `surowiec_ilosc_tura`). */
 const TERRITORY_RESOURCE_LABEL: Record<TerritoryResourceKey, string> = {
-  drewno: 'Drewno',
-  kamien: 'Kamień',
-  glina: 'Glina',
-  ruda: 'Ruda',
-  ruda_zelaza: 'Ruda żelaza',
-  ruda_cyny: 'Ruda cyny',
-  sol: 'Sól',
-  zloto: 'Złoto',
-  kon: 'Koń',
+  get drewno() { return t('hctp-drewno'); },
+  get kamien() { return t('hctp-kamien'); },
+  get glina() { return t('hctp-glina'); },
+  get ruda() { return t('hctp-ruda'); },
+  get ruda_zelaza() { return t('hctp-ruda-zelaza'); },
+  get ruda_cyny() { return t('hctp-ruda-cyny'); },
+  get sol() { return t('hctp-sol'); },
+  get zloto() { return t('hctp-zloto'); },
+  get kon() { return t('hctp-kon'); },
 };
 
 function territoryResourceIconHtml(key: TerritoryResourceKey): string {
@@ -154,7 +156,7 @@ function formatTerrainMagazynWorkedPart(
   if (!(amount > 0)) return null;
   const label = TERRITORY_RESOURCE_LABEL[key];
   const icon = territoryResourceIconHtml(key);
-  return `${icon} +${amount} ${label}/t · przy 👤`;
+  return `${icon} ${t('hctp-amount-label-t-przy', { amount: String(amount), label: String(label) })} 👤`;
 }
 
 /** Drewno/kamień z terrain-yields — trafia do magazynu przy obrabianiu pola. */
@@ -200,9 +202,9 @@ function formatImprovementDesc(
   if (tag) s += ` (${esc(tag)})`;
   if (mag) {
     // Produkcja surowca NAJPIERW (pod nazwą), potem plony miasta.
-    s += `<br><span class="cp-magazyn-line cp-prod-line">${mag}</span><br>→ plony miasta: ${bonus}`;
+    s += `<br><span class="cp-magazyn-line cp-prod-line">${mag}</span><br>→ ${t('hctp-plony-miasta')} ${bonus}`;
   } else {
-    s += ` → plony miasta: ${bonus}`;
+    s += ` → ${t('hctp-plony-miasta')} ${bonus}`;
   }
   if (unlocks.length) s += ` · ${esc(unlocks.join(', '))}`;
   return s;
@@ -280,12 +282,12 @@ function formatCityYieldBreakdownHtml(view: HexTooltipViewDto): string {
     for (const m of mods) {
       text += ` ${m.v > 0 ? '+' : ''}${m.v} ${m.label}`;
     }
-    text += ' · przy 👤)</span>';
+    text += /*q'*/` · ${t('hctp-przy')}</span>`;
     lines.push(yieldDetailLine(`${icon} ${label}`, text));
   }
 
   if (lines.length === 0) {
-    return yieldDetailLine('Plony', '0 — nieużyteczne');
+    return yieldDetailLine(t('hctp-plony'), t('hctp-0-nieuzyteczne'));
   }
   return lines.join('');
 }
@@ -326,8 +328,8 @@ function formatPossibleImprovementLine(p: HexImprovementLineDto): string {
     const bonus = formatCityBonusParts(p.bonus);
     const mag = formatTerritoryMagazynPart(p.magazyn);
     const unlocks = unlockLabelsBeyondProduction(p);
-    let line = `<b>${p.name}</b> → ${mag ? `${mag} · ` : ''}plony miasta: ${bonus}`;
-    if (unlocks.length) line += ` · odblok. ${unlocks.join(', ')}`;
+    let line = `<b>${p.name}</b> → ${mag ? `${mag} · ` : ''}${t('hctp-plony-miasta')} ${bonus}`;
+    if (unlocks.length) line += ` · ${t('hctp-odblok')} ${unlocks.join(', ')}`;
     return line;
 }
 
@@ -374,33 +376,33 @@ export function buildHexContextTooltipHtml(input: HexContextTooltipInput): strin
 
   const terrainIc = `<span class="cp-terrain-ic">${terrainIconSvg(String(view.terrainBase), 18)}</span>`;
   lines.push(`<div class="cp-hero-names">${terrainIc}${esc(teren)}</div>`);
-  lines.push(`<div class="cp-hero-sub">heks (${q}, ${r})</div>`);
+  lines.push(`<div class="cp-hero-sub">${t('hctp-heks-q-r', { q: String(q), r: String(r) })}</div>`);
 
   if (resources.length > 0) {
     const withIcons = resources.map((r) => {
       const ic = `<span class="cp-res-ic">${mapResourceIconSvg(r, 16)}</span>`;
       return `${ic}${esc(r)}`;
     });
-    lines.push(subLine('Surowce / zasoby', withIcons.join(' · ')));
+    lines.push(subLine(t('hctp-surowce-zasoby'), withIcons.join(' · ')));
   } else {
-    lines.push(subLine('Surowce / zasoby', 'brak złoża'));
+    lines.push(subLine(t('hctp-surowce-zasoby'), t('hctp-brak-zloza')));
   }
 
   if (built.length > 0) {
-    const builtDesc = built.map((imp) => formatImprovementDesc(imp, esc, 'postawione')).join('<br>');
-    lines.push(subLine('Ulepszenia postawione', builtDesc));
+    const builtDesc = built.map((imp) => formatImprovementDesc(imp, esc, t('hctp-postawione'))).join('<br>');
+    lines.push(subLine(t('hctp-ulepszenia-postawione'), builtDesc));
   }
 
   if (implicitKeys.length > 0) {
     const impDesc = implicitKeys.map((imp) => {
       const bonus = formatCityBonusParts(imp.bonus);
-      return `<b>${esc(imp.name)}</b> (naturalne) → plony miasta: ${bonus}`;
+      return `<b>${esc(imp.name)}</b> ${t('hctp-naturalne-plony-miasta')} ${bonus}`;
     }).join('<br>');
-    lines.push(subLine('Hodowla / złoże aktywne', impDesc));
+    lines.push(subLine(t('hctp-hodowla-zloze-aktywne'), impDesc));
   }
 
   if (built.length === 0 && implicitKeys.length === 0) {
-    lines.push(subLine('Ulepszenie', 'brak — goły teren'));
+    lines.push(subLine(t('hctp-ulepszenie'), t('hctp-brak-goly-teren')));
   }
 
   const terrainMagazyn = input.hexWorkedForMagazyn
@@ -408,17 +410,17 @@ export function buildHexContextTooltipHtml(input: HexContextTooltipInput): strin
     : [];
   // Produkcja ulepszeń jest w ich własnych wierszach (wyżej); tu zostaje tylko teren (przy 👤).
   if (terrainMagazyn.length > 0) {
-    lines.push('<div class="cp-yield-head">Surowce z terenu (przy 👤)</div>');
+    lines.push(/*q'*/`<div class="cp-yield-head">${t('hctp-surowce-z-terenu-przy')}</div>`);
     lines.push(`<div class="cp-sub cp-magazyn-block">${terrainMagazyn.map(n => `<span class="cp-magazyn-line">${n}</span>`).join('<br>')}</div>`);
   }
 
-  lines.push('<div class="cp-yield-head">Plony miasta — rozbicie (przy 👤)</div>');
+  lines.push(/*q'*/`<div class="cp-yield-head">${t('hctp-plony-miasta-rozbicie-przy')}</div>`);
   lines.push(formatCityYieldBreakdownHtml(view));
-  lines.push(`<div class="cp-total">Razem (miasto): ${formatCityYieldLine(cityYieldOnly(view.yieldFull), '0')}</div>`);
-  lines.push('<div class="cp-sub cp-yield-foot">Żywność · Praca · Podatek → ekonomia miasta (przy 👤). Surowce z ulepszeń (Tartak, Kamieniołom…) — w wierszu produkcji przy ulepszeniu; drewno/kamień/glina z terenu — przy 👤 lub centrum.</div>');
+  lines.push(`<div class="cp-total">${t('hctp-razem-miasto')} ${formatCityYieldLine(cityYieldOnly(view.yieldFull), '0')}</div>`);
+  lines.push(/*q'*/`<div class="cp-sub cp-yield-foot">${t('hctp-zywnosc-praca-podatek-ekonomia')}</div>`);
 
   if (possible.length > 0) {
-    lines.push('<div class="cp-yield-head">Możliwe ulepszenia (teren)</div>');
+    lines.push(/*q'*/`<div class="cp-yield-head">${t('hctp-mozliwe-ulepszenia-teren')}</div>`);
     for (const p of possible) {
       lines.push(`<div class="cp-sub cp-possible">${p}</div>`);
     }
@@ -426,12 +428,12 @@ export function buildHexContextTooltipHtml(input: HexContextTooltipInput): strin
 
   if (cityName) {
     const label = input.cityDisplayLabel ?? cityName;
-    lines.push(subLine('Miasto', esc(label)));
+    lines.push(subLine(t('hctp-miasto'), esc(label)));
     if (input.cityOwnerLabel) {
-      lines.push(subLine('Właściciel', esc(input.cityOwnerLabel)));
+      lines.push(subLine(t('hctp-wlasciciel'), esc(input.cityOwnerLabel)));
     }
     if (input.cityPopulation != null) {
-      lines.push(subLine('Ludność', String(Math.round(input.cityPopulation))));
+      lines.push(subLine(t('hctp-ludnosc'), String(Math.round(input.cityPopulation))));
     }
   }
 
@@ -553,8 +555,8 @@ function unitCardStatusFromTooltip(u: UnitContextTooltipInput): UnitCardStatusIn
 
 function buildUnitHeadHtml(u: UnitContextTooltipInput): string {
   const subs: string[] = [];
-  if (u.ownerLabel) subs.push(`Właściciel: ${u.esc(u.ownerLabel)}`);
-  if (u.relationLabel) subs.push(`Relacja: ${u.esc(u.relationLabel)}`);
+  if (u.ownerLabel) subs.push(`${t('hctp-wlasciciel-2')} ${u.esc(u.ownerLabel)}`);
+  if (u.relationLabel) subs.push(`${t('hctp-relacja')} ${u.esc(u.relationLabel)}`);
   const subHtml = subs.length
     ? `<div class="uc-unit-head-sub">${subs.join(' · ')}</div>`
     : '';
@@ -569,7 +571,7 @@ function buildUnitHeadHtml(u: UnitContextTooltipInput): string {
 }
 
 function buildUnitExpandButtonHtml(expanded: boolean): string {
-  const label = expanded ? 'Mniej szczegółów' : 'Więcej szczegółów';
+  const label = expanded ? t('hctp-mniej-szczegolow') : t('hctp-wiecej-szczegolow');
   return `<button type="button" class="sp-ctx-expand" data-sp-expand>${label}</button>`;
 }
 
@@ -586,14 +588,14 @@ function buildUnitStackPickBarHtml(cards: NonNullable<UnitContextTooltipInput['s
   const total = cards.length;
   const picked = cards.filter(c => c.picked === true).length;
   const count = picked > 0
-    ? `Zaznaczono ${picked} z ${total}`
-    : `Zaznacz do rozwiązania (${total})`;
+    ? `${t('hctp-zaznaczono-picked-z', { picked: String(picked) })} ${total}`
+    : `${t('hctp-zaznacz-do-rozwiazania-total', { total: String(total) })}`;
   return '<div class="sp-unit-pick-bar">'
     + `<span class="sp-unit-pick-count" data-pick-count>${count}</span>`
     + '<span class="sp-unit-pick-btns">'
     + '<button type="button" class="sp-unit-pick-btn" data-act="pick-all"'
-    + ' title="Zaznacz wszystkie jednostki oprócz generała/wodza">Zaznacz wszystko</button>'
-    + `<button type="button" class="sp-unit-pick-btn" data-act="pick-none"${picked === 0 ? ' disabled' : ''}>Odznacz</button>`
+    + /*q'*/` title="${t('hctp-zaznacz-wszystkie-jednostki-op')}">${t('hctp-zaznacz-wszystko')}</button>`
+    + `<button type="button" class="sp-unit-pick-btn" data-act="pick-none"${picked === 0 ? ' disabled' : ''}>${t('hctp-odznacz')}</button>`
     + '</span></div>';
 }
 
@@ -610,16 +612,16 @@ function buildUnitStackCardsHtml(
     const movPct = c.ruchMax > 0 ? (c.ruchLeft / c.ruchMax) * 100 : 0;
     const isCommander = c.commanderTitle === 'Wódz' || c.commanderTitle === 'Generał';
     const cardLabel = armyStackCardLabel(c);
-    const pickLabel = `Zaznacz do rozwiązania: ${cardLabel}`;
+    const pickLabel = `${t('hctp-zaznacz-do-rozwiazania')} ${cardLabel}`;
     html += `<div class="sp-unit-stack-card${c.active ? ' on' : ''}${isCommander ? ' commander' : ''}${c.picked ? ' picked' : ''}" data-unit="${esc(c.id)}"`
       + (isCommander ? ` data-commander="true" aria-label="${esc(cardLabel)}" title="${esc(cardLabel)}"` : '')
       + ' role="button" tabindex="0">'
       + `<span class="sp-unit-pick${c.picked ? ' on' : ''}" data-pick="${esc(c.id)}" role="checkbox"`
       + ` tabindex="0" aria-checked="${c.picked ? 'true' : 'false'}" aria-label="${esc(pickLabel)}"`
-      + ` title="Zaznacz do rozwiązania"></span>`
+      + ` title="${t('hctp-zaznacz-do-rozwiazania-2')}"></span>`
       + `<div class="sp-unit-stack-ic">${c.icon || unitIconSvg(undefined)}</div>`
       + (isCommander
-        ? `<div class="sp-unit-stack-commander-role">★ ${esc(c.commanderTitle!)}</div><div class="sp-unit-stack-name sp-unit-stack-commander-type">${esc(c.name)}</div>`
+        ? `<div class="sp-unit-stack-commander-role">★ ${esc(valueLabel(c.commanderTitle!))}</div><div class="sp-unit-stack-name sp-unit-stack-commander-type">${esc(c.name)}</div>`
         : `<div class="sp-unit-stack-name">${esc(c.name)}</div>`)
       + '<div class="sp-unit-stack-bars">'
       + buildUnitStackBarHtml(hpPct, 'hp')
@@ -642,14 +644,14 @@ function buildUnitVitalsHtml(u: UnitContextTooltipInput): string {
   const hpPct = hpMax > 0 ? (hpCur / hpMax) * 100 : 0;
   let html = '<div class="sp-unit-vitals">';
   html += '<div class="sp-unit-vital-row">'
-    + '<div class="sp-unit-vital-lbl"><span class="sp-unit-vital-l">Zdrowie</span>'
+    + /*q'*/`<div class="sp-unit-vital-lbl"><span class="sp-unit-vital-l">${t('hctp-zdrowie')}</span>`
     + `<span class="sp-unit-vital-v">${Math.round(hpCur)}/${formatCardHp(hpMax)}</span></div>`
     + buildUnitStackBarHtml(hpPct, 'hp')
     + '</div>';
   if (!u.readOnly) {
     const movPct = u.ruchMax > 0 ? (u.ruchLeft / u.ruchMax) * 100 : 0;
     html += '<div class="sp-unit-vital-row">'
-      + '<div class="sp-unit-vital-lbl"><span class="sp-unit-vital-l">Ruch</span>'
+      + /*q'*/`<div class="sp-unit-vital-lbl"><span class="sp-unit-vital-l">${t('hctp-ruch')}</span>`
       + `<span class="sp-unit-vital-v">${u.ruchLeft}/${u.ruchMax}</span></div>`
       + buildUnitStackBarHtml(movPct, 'mov')
       + '</div>';
@@ -669,27 +671,27 @@ function buildUnitForcesHtml(u: UnitContextTooltipInput): string {
   // P5.6: `fieldPower({ meleeAttack: atakEffective, … missileAttack: missileAttackEffective })` → `u.fieldPower` (Rust).
   const power = u.fieldPower;
   return '<div class="sp-unit-forces">'
-    + '<div class="sp-unit-forces-head">Siły zastosowane</div>'
-    + `<div class="sp-unit-forces-line"><span class="sp-unit-forces-l">Atak / obrona</span>`
+    + /*q'*/`<div class="sp-unit-forces-head">${t('hctp-sily-zastosowane')}</div>`
+    + `<div class="sp-unit-forces-line"><span class="sp-unit-forces-l">${t('hctp-atak-obrona')}</span>`
     + `<span class="sp-unit-forces-v">${unitCardAtkDefLineHtml(combat)}</span></div>`
-    + `<div class="sp-unit-forces-line"><span class="sp-unit-forces-l">Pancerz</span>`
+    + `<div class="sp-unit-forces-line"><span class="sp-unit-forces-l">${t('hctp-pancerz')}</span>`
     + `<span class="sp-unit-forces-v">${unitCardStatValueHtml(combat.pancerzEffective, combat.pancerzBase)}</span></div>`
-    + `<div class="sp-unit-forces-line sp-unit-forces-power"><span class="sp-unit-forces-l">Moc pola</span>`
-    + `<span class="sp-unit-forces-v">Atak ${power.attack} · Obrona ${power.defense} · Razem ${power.total}</span></div>`
+    + `<div class="sp-unit-forces-line sp-unit-forces-power"><span class="sp-unit-forces-l">${t('hctp-moc-pola')}</span>`
+    + `<span class="sp-unit-forces-v">${t('hctp-atak-attack-obrona-defense', { attack: String(power.attack), defense: String(power.defense) })} ${power.total}</span></div>`
     + '</div>';
 }
 
 function buildUnitExpandedStatsHtml(u: UnitContextTooltipInput): string {
   const { combat } = u;
   const rows: Array<{ label: string; html: string }> = [
-    { label: 'Atak', html: unitCardStatValueHtml(combat.atakEffective, combat.atakBase) },
-    { label: 'Obrona', html: unitCardStatValueHtml(combat.obronaEffective, combat.obronaBase) },
-    { label: 'Pancerz', html: unitCardStatValueHtml(combat.pancerzEffective, combat.pancerzBase) },
-    { label: 'HP max', html: unitCardStatValueHtml(combat.hpMaxEffective, combat.hpMaxBase) },
-    { label: 'Zasięg', html: `<span class="uc-stat-eff">${u.zasieg ?? 0}</span>` },
-    { label: 'Ruch max', html: `<span class="uc-stat-eff">${u.ruchMax}</span>` },
+    { label: t('hctp-atak'), html: unitCardStatValueHtml(combat.atakEffective, combat.atakBase) },
+    { label: t('hctp-obrona'), html: unitCardStatValueHtml(combat.obronaEffective, combat.obronaBase) },
+    { label: t('hctp-pancerz'), html: unitCardStatValueHtml(combat.pancerzEffective, combat.pancerzBase) },
+    { label: t('hctp-hp-max'), html: unitCardStatValueHtml(combat.hpMaxEffective, combat.hpMaxBase) },
+    { label: t('hctp-zasieg'), html: `<span class="uc-stat-eff">${u.zasieg ?? 0}</span>` },
+    { label: t('hctp-ruch-max'), html: `<span class="uc-stat-eff">${u.ruchMax}</span>` },
   ];
-  let html = '<div class="sp-unit-expanded-stats-head">Statystyki jednostki</div>'
+  let html = /*q'*/`<div class="sp-unit-expanded-stats-head">${t('hctp-statystyki-jednostki')}</div>`
     + '<div class="sp-unit-expanded-stats">';
   for (const row of rows) {
     html += `<span class="sp-unit-stat"><span class="sp-unit-stat-l">${row.label}</span>`
@@ -774,9 +776,9 @@ function buildArmySelectedUnitLabelHtml(
   const active = cards.find(c => c.active);
   if (!active) return '';
   const activeName = active.commanderTitle
-    ? `${active.commanderTitle} — ${active.name}`
+    ? `${valueLabel(active.commanderTitle)} — ${active.name}`
     : active.name;
-  return `<div class="sp-army-sel-lbl">Wybrana jednostka: <b>${esc(activeName)}</b></div>`;
+  return `<div class="sp-army-sel-lbl">${t('hctp-wybrana-jednostka')} <b>${esc(activeName)}</b></div>`;
 }
 
 function buildUnitDetailExtrasHtml(u: UnitContextTooltipInput, statusInput: UnitCardStatusInput): string {
@@ -789,7 +791,7 @@ function buildUnitDetailExtrasHtml(u: UnitContextTooltipInput, statusInput: Unit
   if (vetEdu) parts.push(`<div class="cp-sub">${vetEdu}</div>`);
 
   if (u.buildingBonusLabel && !pathStatusRowHasChips(statusInput)) {
-    parts.push(subLine('Ulepszenia (budynki)', u.esc(u.buildingBonusLabel)));
+    parts.push(subLine(t('hctp-ulepszenia-budynki'), u.esc(u.buildingBonusLabel)));
   }
 
   return parts.join('');

@@ -8,6 +8,8 @@
 import type { VictoryResultDto as VictoryResult } from '../viewmodel/types';
 import { staticCatalog } from '../controller/staticCatalog';
 import { CIV_BRAND_SCOPE_VARS, ensureBrandRootTokens } from './brandTokenVars';
+import { t } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 export type VictoryRodzaj = VictoryResult['rodzaj'];
 
@@ -35,11 +37,11 @@ let styleInjected = false;
 export function formatVictoryTitle(rodzaj: VictoryRodzaj, turn: number): string {
   switch (rodzaj) {
     case 'dominacja':
-      return `ZWYCIĘSTWO — dominacja (tura ${turn})`;
+      return `${t('vsc-title-domination', { turn: String(turn) })}`;
     case 'nauka':
-      return `ZWYCIĘSTWO NAUKOWE (tura ${turn})`;
+      return `${t('vsc-title-science', { turn: String(turn) })}`;
     case 'przegrana':
-      return `PRZEGRANA (tura ${turn})`;
+      return `${t('vsc-title-defeat', { turn: String(turn) })}`;
   }
 }
 
@@ -52,14 +54,14 @@ export function formatVictorySubtitle(rodzaj: VictoryRodzaj, stats: VictoryScree
         ? Math.round(stats.powerShare * 100)
         : null;
       const shareLine = share != null
-        ? `Twój Power: ${share}% świata (próg ${progPct}%). `
+        ? `${t('vsc-share', { share: String(share), pct: String(progPct) })}`
         : '';
-      return `${shareLine}Dominacja w ostatniej epoce — nie musisz eliminować wszystkich nacji.`;
+      return `${shareLine}${t('vsc-sub-domination')}`;
     }
     case 'nauka':
-      return 'Wszystkie technologie w zakresie gry zbadane. Rakieta z robotami wyruszyła na najbliższą planetę.';
+      return t('vsc-sub-science');
     case 'przegrana':
-      return 'Twoje panowanie dobiegło końca. Utraciłeś wszystkie miasta.';
+      return t('vsc-sub-defeat');
   }
 }
 
@@ -67,11 +69,11 @@ export function formatVictorySubtitle(rodzaj: VictoryRodzaj, stats: VictoryScree
 export function formatVictoryConditionLabel(rodzaj: VictoryRodzaj): string {
   switch (rodzaj) {
     case 'dominacja':
-      return 'Warunek: dominacja (Power)';
+      return t('vsc-cond-domination');
     case 'nauka':
-      return 'Warunek: zwycięstwo naukowe';
+      return t('vsc-cond-science');
     case 'przegrana':
-      return 'Warunek: utrata imperium';
+      return t('vsc-cond-defeat');
   }
 }
 
@@ -181,26 +183,26 @@ function ensureStyles(): void {
 function displayKindBanner(rodzaj: VictoryRodzaj): string {
   switch (rodzaj) {
     case 'dominacja':
-      return 'Zwycięstwo przez Dominację';
+      return t('vsc-kind-domination');
     case 'nauka':
-      return 'Zwycięstwo naukowe';
+      return t('vsc-kind-science');
     case 'przegrana':
-      return 'Twoje imperium upadło';
+      return t('vsc-kind-defeat');
     default:
-      return 'Koniec gry';
+      return t('vsc-game-over');
   }
 }
 
 function displayHeadline(rodzaj: VictoryRodzaj): string {
   switch (rodzaj) {
     case 'dominacja':
-      return 'ZWYCIĘSTWO';
+      return t('vsc-head-victory');
     case 'nauka':
-      return 'ZWYCIĘSTWO NAUKOWE';
+      return t('vsc-head-science');
     case 'przegrana':
-      return 'KLĘSKA';
+      return t('vsc-head-defeat');
     default:
-      return 'KONIEC GRY';
+      return t('vsc-head-game-over');
   }
 }
 
@@ -209,15 +211,15 @@ function displayFlavorLine(data: VictoryScreenData): string {
   const civ = stats.civLabel?.trim();
   switch (rodzaj) {
     case 'dominacja':
-      return civ ? `${civ} panuje nad znanym światem` : 'Dominacja w ostatniej epoce osiągnięta.';
+      return civ ? `${t('vsc-flavor-civ-domination', { civ: String(civ) })}` : t('vsc-flavor-domination');
     case 'nauka':
       return civ
-        ? `${civ} wyrusza ku gwiazdom`
-        : 'Wszystkie technologie opanowane — rakieta w drodze.';
+        ? `${t('vsc-flavor-civ-science', { civ: String(civ) })}`
+        : t('vsc-flavor-science');
     case 'przegrana':
       return civ
-        ? `${civ} — koniec epoki`
-        : 'Twoje panowanie dobiegło końca.';
+        ? `${t('vsc-flavor-civ-defeat', { civ: String(civ) })}`
+        : t('vsc-flavor-defeat');
     default:
       return '';
   }
@@ -238,33 +240,33 @@ function buildStatCards(data: VictoryScreenData): StatCard[] {
   const cards: StatCard[] = [];
 
   if (rodzaj === 'przegrana') {
-    cards.push({ value: String(stats.turn), label: 'Tur przetrwanych' });
+    cards.push({ value: String(stats.turn), label: t('vsc-turns-survived') });
     if (stats.eraLabel) {
-      cards.push({ value: stats.eraLabel, label: 'Ostatnia epoka' });
+      cards.push({ value: valueLabel(stats.eraLabel), label: t('vsc-last-era') });
     }
     cards.push({
       value: stats.civLabel?.trim() || '—',
-      label: 'Cywilizacja',
+      label: t('vsc-civ'),
       accent: true,
     });
     return cards;
   }
 
-  cards.push({ value: String(stats.turn), label: 'Tur' });
+  cards.push({ value: String(stats.turn), label: t('vsc-turns') });
   if (stats.eraLabel) {
-    cards.push({ value: stats.eraLabel, label: 'Epoka' });
+    cards.push({ value: valueLabel(stats.eraLabel), label: t('vsc-era') });
   }
   if (rodzaj === 'dominacja' && stats.powerShare != null) {
     cards.push({
       value: `${Math.round(stats.powerShare * 100)}%`,
-      label: 'Power świata',
+      label: t('vsc-world-power'),
     });
   } else if (rodzaj === 'nauka') {
-    cards.push({ value: '100%', label: 'Technologie' });
+    cards.push({ value: '100%', label: t('vsc-technologies') });
   }
   cards.push({
     value: stats.civLabel?.trim() || '—',
-    label: 'Cywilizacja',
+    label: t('vsc-civ'),
     accent: true,
   });
   return cards;
@@ -283,7 +285,7 @@ function renderStatCards(data: VictoryScreenData): string {
 }
 
 function primaryButtonLabel(rodzaj: VictoryRodzaj): string {
-  return rodzaj === 'przegrana' ? 'Spróbuj ponownie' : 'Nowa gra';
+  return rodzaj === 'przegrana' ? t('vsc-retry') : t('vsc-new-game');
 }
 
 function buildOverlay(data: VictoryScreenData, onNewGame: () => void): HTMLDivElement {
@@ -297,8 +299,8 @@ function buildOverlay(data: VictoryScreenData, onNewGame: () => void): HTMLDivEl
   el.setAttribute('aria-label', formatVictoryTitle(data.rodzaj, data.stats.turn));
 
   const footer = win
-    ? 'The Game · Koniec gry · 1E'
-    : 'The Game · Koniec gry — porażka · 1E';
+    ? t('vsc-footer-win')
+    : t('vsc-footer-lose');
 
   el.innerHTML = [
     '<div class="vsc-vignette" aria-hidden="true"></div>',

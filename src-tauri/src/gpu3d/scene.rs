@@ -25,16 +25,19 @@ use std::sync::{Arc, Mutex};
 use civ_client::{MapScene, RenderClient};
 use civ_renderer::camera::CameraController;
 use civ_renderer::cities::overlay::CanvasTexture;
+use civ_renderer::cities::revolt::RevoltCityInput;
 use civ_renderer::cities::CityStatChips;
 use civ_renderer::core::map_style::{quality_from_web_id, QualityTier, DEFAULT_MAP_RENDER_OPTIONS};
 use civ_renderer::core::zoom_lod::{
     normalized_zoom_t, resolve_zoom_lod_level, zoom_lod_flags, ZoomLodFlags,
 };
 use civ_renderer::gpu::draw::{render_batches_with, render_batches_with_target};
+use civ_renderer::gpu::sprites::export_sprite_batches;
 use civ_renderer::gpu::{
     city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
-    map_scene_river_batches, map_scene_terrain_batches, unit_batches, unit_plate_batches, wgpu,
-    FrameEffects, GpuContext, MeshBatch, QualityEffects, RgbaImage, SceneLights,
+    map_scene_river_batches, map_scene_terrain_batches, scene_batches, unit_batches,
+    unit_plate_batches, wgpu, FrameEffects, GpuContext, MeshBatch, QualityEffects, RgbaImage,
+    SceneLights,
 };
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::{ClientRect, HexCoord};
@@ -251,6 +254,59 @@ impl SessionScene {
             .iter()
             .map(|s| s.batch(camera, width, height))
             .collect())
+    }
+
+    /// The revolt and siege icons over the cities for `camera` on a
+    /// `width` x `height` viewport (R-CLAUDE-R3D-MIASTO-OKNO): the revolt
+    /// sprite of a city group (`_syncRevolt`, `cities.ts:812-831`: `!` glyph
+    /// at local `(0, 1.35, 0)`, hidden with the fog-hidden group) and the
+    /// siege markers of `refreshSiegeMarkers` (`main.ts:17521-17527`: disc,
+    /// ring, camp models and the siege sprite). Sprites are billboards of
+    /// this frame's camera, so the batches are rebuilt per frame.
+    ///
+    /// # Errors
+    ///
+    /// When a glyph cannot be painted or the scene was not built.
+    pub fn city_alert_batches(
+        &self,
+        camera: &PickCamera,
+        width: u32,
+        height: u32,
+    ) -> Result<Vec<MeshBatch>, String> {
+        let scene = self.scene()?;
+        let paint = |e| format!("city alert glyph: {e:?}");
+        let mut out = Vec::new();
+        for s in scene.revolt().sprites() {
+            let Some(parent) = scene.cities().city(&s.city_id) else {
+                continue;
+            };
+            let input = RevoltCityInput {
+                city_id: s.city_id.clone(),
+                revolt: true,
+                unit_count_on_hex: 0,
+            };
+            let overlay = scene.revolt().city_overlay_scene(&input, parent);
+            let export = overlay.export_gpu(None);
+            out.extend(
+                export_sprite_batches(
+                    &export,
+                    &format!("revolt:{}", s.city_id),
+                    camera,
+                    width,
+                    height,
+                )
+                .map_err(paint)?,
+            );
+        }
+        for (city_id, marker) in &scene.sieges().markers {
+            let label = format!("siege:{city_id}");
+            out.extend(scene_batches(&marker.model, &label));
+            let export = marker.model.export_gpu(None);
+            out.extend(
+                export_sprite_batches(&export, &label, camera, width, height).map_err(paint)?,
+            );
+        }
+        Ok(out)
     }
 
     /// Re-reads the frame of the same session after a state change.
@@ -1103,5 +1159,234 @@ mod tests {
         // low vs medium: only robloxLite (terrain meshes, 14 vs 36 clouds)
         // and GPU options the offscreen frame does not use (pixel ratio).
         assert!(mid_high > 0, "high draws sun shadows");
+    }
+
+    /// R-CLAUDE-R3D-MIASTO-OKNO: after `FoundFirstCity` on a 168x120 session
+    /// every fog-visible city has its model batches (`city:<id>#...`) in the
+    /// window object list, placed on the city hex, and the model changes the
+    /// pixels around the city in the offscreen window frame (diagnosis: the
+    /// level-1 model `P1` is a campfire + tipi of r <= 0.42, partly behind
+    /// the garrison token at `CITY_UNIT_OFFSET`, as in the web).
+    #[test]
+    fn window_draws_city_models_of_the_live_session() {
+        use civ_renderer::pick::three::Vec3;
+        let (engine, generation) = engine_with_session();
+        engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-test",
+                EngineCommand::FoundFirstCity { position: None },
+            ))
+            .expect("FoundFirstCity");
+        let scene = SessionScene::load(engine, generation).expect("load");
+        let frame = scene.client.last_frame().expect("frame").clone();
+        let models = scene.scene().expect("scene").cities();
+        let visible: Vec<String> = frame
+            .cities
+            .iter()
+            .filter(|c| c.fog_visible)
+            .map(|c| civ_renderer::view::city_id_string(c.id))
+            .collect();
+        assert!(!visible.is_empty(), "the capital is fog-visible");
+        let objects = scene
+            .object_batches(&super::initial_zoom_flags())
+            .expect("objects");
+        let capital = models.city(&visible[0]).expect("capital group");
+        let root = capital.model.local_matrix(civ_renderer::scene::ROOT);
+        let target = Vec3::new(root.e[12], root.e[13], root.e[14]);
+        for id in &visible {
+            let pre = format!("city:{id}#");
+            let mine: Vec<&MeshBatch> = objects
+                .iter()
+                .filter(|b| b.label.starts_with(&pre))
+                .collect();
+            let tris: usize = mine.iter().map(|b| b.indices.len() / 3).sum();
+            let inst: usize = mine.iter().map(|b| b.matrices.len()).sum();
+            let (mut lo, mut hi) = ([f32::MAX; 3], [f32::MIN; 3]);
+            for b in &mine {
+                for m in &b.matrices {
+                    for v in b.positions.chunks_exact(3) {
+                        for k in 0..3 {
+                            let w = m[k] * v[0] + m[4 + k] * v[1] + m[8 + k] * v[2] + m[12 + k];
+                            lo[k] = lo[k].min(w);
+                            hi[k] = hi[k].max(w);
+                        }
+                    }
+                }
+            }
+            eprintln!(
+                "city {id}: batches {} tris {tris} instances {inst} visible {} world box {lo:?}..{hi:?}",
+                mine.len(),
+                models.city(id).is_some_and(|g| g.visible())
+            );
+            assert!(!mine.is_empty() && inst > 0, "model of {id} drawn");
+            // Level 1 of `miasto-kamien.ts` (P1 = 176 tri: campfire + tipi).
+            assert_eq!(tris, 176, "level-1 stone-age settlement of {id}");
+        }
+        eprintln!("capital root {target:?}");
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d city models]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        let (w, h) = (1280u32, 800u32);
+        let camera = PickCamera {
+            target_x: target.x,
+            target_z: target.z,
+            dist: 12.0,
+            ..world_camera(scene.map_size(), w, h)
+        };
+        let without: Vec<MeshBatch> = objects
+            .iter()
+            .filter(|b| !b.label.starts_with("city:"))
+            .cloned()
+            .collect();
+        let with = scene.render(&ctx, w, h, &objects, &camera).expect("render");
+        let bare = scene.render(&ctx, w, h, &without, &camera).expect("render");
+        if let Ok(dir) = std::env::var("CIV_GPU3D_CITY_DIR") {
+            let dir = std::path::Path::new(&dir);
+            with.save_png(&dir.join("okno-miasto.png")).expect("png");
+            bare.save_png(&dir.join("okno-bez-modelu.png"))
+                .expect("png");
+        }
+        let px = civ_renderer::gpu::project_to_pixel(target, &camera, w, h).expect("on screen");
+        let (cx, cy) = (px[0] as i64, px[1] as i64);
+        let mut near = 0;
+        let mut all = 0;
+        for (i, (a, b)) in with
+            .data
+            .chunks_exact(4)
+            .zip(bare.data.chunks_exact(4))
+            .enumerate()
+        {
+            if a != b {
+                all += 1;
+                let (x, y) = ((i as i64) % i64::from(w), (i as i64) / i64::from(w));
+                if (x - cx).abs() < 150 && (y - cy).abs() < 150 {
+                    near += 1;
+                }
+            }
+        }
+        eprintln!("city model px: {all} changed, {near} within 150 px of the capital {px:?}");
+        assert!(near > 100, "the city model is drawn at the capital: {near}");
+    }
+
+    /// R-CLAUDE-R3D-MIASTO-OKNO: the revolt `!` sprite (`cities.ts:812-831`)
+    /// and the siege marker (`refreshSiegeMarkers`, `main.ts:17521-17527`)
+    /// of the capital are drawn by the window path once the frame carries
+    /// `revolt` / a `SiegeViewDto`; without them nothing is added.
+    #[test]
+    fn window_draws_revolt_and_siege_icons_over_the_city() {
+        use civ_client::FrameInputs;
+        use civ_renderer::pick::three::Vec3;
+        let (engine, generation) = engine_with_session();
+        engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-test",
+                EngineCommand::FoundFirstCity { position: None },
+            ))
+            .expect("FoundFirstCity");
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let (w, h) = (1280u32, 800u32);
+        let mut dto = scene.client.last_frame().expect("frame").clone();
+        let capital = dto
+            .cities
+            .iter()
+            .position(|c| c.fog_visible)
+            .expect("visible capital");
+        let id = civ_renderer::view::city_id_string(dto.cities[capital].id);
+        let root = scene
+            .scene()
+            .expect("scene")
+            .cities()
+            .city(&id)
+            .expect("capital group")
+            .model
+            .local_matrix(civ_renderer::scene::ROOT);
+        let target = Vec3::new(root.e[12], root.e[13], root.e[14]);
+        let camera = PickCamera {
+            target_x: target.x,
+            target_z: target.z,
+            dist: 12.0,
+            ..world_camera(scene.map_size(), w, h)
+        };
+        let before = scene.city_alert_batches(&camera, w, h).expect("alerts");
+        assert!(before.is_empty(), "no revolt / siege at the start");
+
+        dto.cities[capital].revolt = true;
+        dto.sieges = vec![civ_view_model::SiegeViewDto {
+            city_id: dto.cities[capital].id,
+            city_hex: dto.cities[capital].hex,
+            camp_hexes: Vec::new(),
+            ready_machines: Vec::new(),
+        }];
+        let inputs = FrameInputs::from_dto(
+            scene.client.map().expect("map"),
+            &dto,
+            &MapUiState::WEB_INITIAL,
+            false,
+        )
+        .expect("frame inputs");
+        scene
+            .client
+            .scene_mut()
+            .expect("scene")
+            .apply(&inputs)
+            .expect("apply");
+        let alerts = scene.city_alert_batches(&camera, w, h).expect("alerts");
+        let labels: Vec<&str> = alerts.iter().map(|b| b.label.as_str()).collect();
+        eprintln!("alert batches: {labels:?}");
+        assert!(
+            labels
+                .iter()
+                .any(|l| l.starts_with(&format!("revolt:{id}/sprite#"))),
+            "revolt sprite of the capital"
+        );
+        assert!(
+            labels.iter().any(|l| l.starts_with(&format!("siege:{id}"))),
+            "siege marker of the capital"
+        );
+        let revolt = alerts
+            .iter()
+            .find(|b| b.label.starts_with("revolt:"))
+            .expect("revolt");
+        assert!(revolt.texture.is_some(), "revolt glyph painted");
+        assert!(!revolt.material.depth_test, "revolt icon over the map");
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d city alerts]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        let objects = scene
+            .object_batches(&super::initial_zoom_flags())
+            .expect("objects");
+        let bare = scene.render(&ctx, w, h, &objects, &camera).expect("render");
+        let mut with = objects.clone();
+        with.extend(alerts);
+        let image = scene.render(&ctx, w, h, &with, &camera).expect("render");
+        if let Ok(dir) = std::env::var("CIV_GPU3D_CITY_DIR") {
+            let dir = std::path::Path::new(&dir);
+            image
+                .save_png(&dir.join("okno-bunt-oblezenie.png"))
+                .expect("png");
+        }
+        let diff = image
+            .data
+            .chunks_exact(4)
+            .zip(bare.data.chunks_exact(4))
+            .filter(|(a, b)| a != b)
+            .count();
+        eprintln!("pixels changed by the revolt / siege icons: {diff}");
+        assert!(diff > 500, "the icons are drawn: {diff}");
     }
 }

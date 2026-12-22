@@ -6,6 +6,7 @@
 
 import { brandIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 const OVERLAY_ID = 'city-foreign-pick';
 
@@ -163,36 +164,36 @@ export function showCityForeignPick(opts: CityForeignPickOptions): void {
   panel.addEventListener('click', (e) => e.stopPropagation());
 
   const popStat = opts.cityPopulation != null
-    ? '<span class="civ-cfp-act-stat">Ludność ' + Math.round(opts.cityPopulation) + '</span>'
+    ? /*q'*/`<span class="civ-cfp-act-stat">${t('cfp-population')}` + Math.round(opts.cityPopulation) + '</span>'
     : '';
 
   panel.innerHTML = `
     <div class="civ-cfp-hdr">
-      <div class="civ-cfp-kick">Obce miasto</div>
+      <div class="civ-cfp-kick">${t('cfp-kicker')}</div>
       <div class="civ-cfp-title">${esc(opts.cityName)}</div>
       <div class="civ-cfp-sub">${esc(opts.civName)}</div>
     </div>
     <div class="civ-cfp-body">
-      <div class="civ-cfp-prompt">Co chcesz zrobić?</div>
+      <div class="civ-cfp-prompt">${t('cfp-prompt')}</div>
       <div class="civ-cfp-actions">
         <button type="button" class="civ-cfp-act info" data-act="info">
           <span class="civ-cfp-kb">1</span>
           <span class="civ-cfp-act-ic">${modalIcon('tb-cities', 26)}</span>
-          <span class="civ-cfp-act-lbl">Informacja</span>
-          <span class="civ-cfp-act-desc">Heks i miasto w panelu mapy</span>
+          <span class="civ-cfp-act-lbl">${t('cfp-info')}</span>
+          <span class="civ-cfp-act-desc">${t('cfp-info-desc')}</span>
           ${popStat}
         </button>
-        <button type="button" class="civ-cfp-act diplo" data-act="diplo" ${diplomacyOk ? '' : 'disabled title="Barbarzyńcy — brak dyplomacji"'}>
+        <button type="button" class="civ-cfp-act diplo" data-act="diplo" ${diplomacyOk ? '' : /*q'*/`disabled title="${t('cfp-no-diplomacy')}"`}>
           <span class="civ-cfp-kb">2</span>
           <span class="civ-cfp-act-ic">${modalIcon('tb-diplomacy', 26)}</span>
-          <span class="civ-cfp-act-lbl">Dyplomacja</span>
-          <span class="civ-cfp-act-desc">${diplomacyOk ? 'Audiencja z ' + esc(opts.civName) : 'Niedostępne'}</span>
+          <span class="civ-cfp-act-lbl">${t('cfp-diplomacy')}</span>
+          <span class="civ-cfp-act-desc">${diplomacyOk ? t('cfp-audience') + esc(opts.civName) : t('cfp-unavailable')}</span>
         </button>
       </div>
       <div class="civ-cfp-btns">
-        <button type="button" class="civ-cfp-cancel" data-act="cancel">${modalIcon('ui-close', 13)}Anuluj</button>
+        <button type="button" class="civ-cfp-cancel" data-act="cancel">${modalIcon('ui-close', 13)}${t('cfp-cancel')}</button>
       </div>
-      <div class="civ-cfp-keys"><b>1</b> = Informacja · <b>2</b> = Dyplomacja · <b>Esc</b> = Anuluj</div>
+      <div class="civ-cfp-keys"><b>1</b> = ${t('cfp-info')} · <b>2</b> = ${t('cfp-diplomacy')} · <b>Esc</b> = ${t('cfp-cancel')}</div>
     </div>
   `;
 

@@ -11,9 +11,12 @@
  */
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+// `locales/` of the repository: used when a copy of `src` in a temp dir (mutation harness) has none next to it.
+const REPO_LOCALES = fileURLToPath(new URL('../../../../locales', import.meta.url));
 
 const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 
@@ -46,11 +49,17 @@ export function expandGlobs(src, file) {
     const raw = /\?raw/.test(opts);
     const base = dirname(file);
     const fixed = pattern.split('*')[0];
-    const root = resolve(base, fixed.slice(0, fixed.lastIndexOf('/') + 1) || '.');
-    const rx = globToRegex(pattern);
+    let root = resolve(base, fixed.slice(0, fixed.lastIndexOf('/') + 1) || '.');
+    let from = base;
+    let rx = globToRegex(pattern);
+    if (!existsSync(root) && /(^|\/)locales\/\*\/\*\.ftl$/.test(pattern)) {
+      root = REPO_LOCALES;
+      from = dirname(REPO_LOCALES);
+      rx = globToRegex('./locales/*/*.ftl');
+    }
     const entries = [];
     for (const abs of walk(root).sort()) {
-      let rel = relative(base, abs).split('\\').join('/');
+      let rel = relative(from, abs).split('\\').join('/');
       if (!rel.startsWith('.')) rel = './' + rel;
       if (!rx.test(rel)) continue;
       const buf = readFileSync(abs);
@@ -63,11 +72,36 @@ export function expandGlobs(src, file) {
   });
 }
 
+/** Mutation harnesses bundle a copy of `src` in a temp dir: resolve the Fluent packages from the repository. */
+function resolveFluent(b) {
+  const here = dirname(fileURLToPath(import.meta.url));
+  b.onResolve({ filter: /^@fluent\// }, (args) =>
+    args.pluginData === 'i18n' ? undefined : b.resolve(args.path, { resolveDir: here, kind: args.kind, pluginData: 'i18n' }),
+  );
+}
+
+/**
+ * For harnesses that call esbuild directly: ported modules import `src/i18n`, which reads `locales/` through
+ * `import.meta.glob`. Put it FIRST in `plugins` (the first matching `onLoad` wins). Starts the bundle in PL.
+ */
+export const i18nPlugin = {
+  name: 'i18n-glob',
+  setup(b) {
+    resolveFluent(b);
+    b.onLoad({ filter: /[\\/]i18n[\\/]index\.ts$/ }, (args) => ({
+      contents: `${expandGlobs(readFileSync(args.path, 'utf8'), args.path)}\ni18n.setLanguage('pl');\n`,
+      loader: 'ts',
+      resolveDir: dirname(args.path),
+    }));
+  },
+};
+
 const THREE_STUB = new URL('./three-stub.cjs', import.meta.url).pathname;
 
 const vitePlugin = {
   name: 'vite-emul',
   setup(b) {
+    resolveFluent(b);
     // Tylko strona pin: `three` → atrapa (frontend-v2 nie importuje `three`, brama check).
     b.onResolve({ filter: /^three(\/.*)?$/ }, () => ({ path: THREE_STUB }));
     // P5.7 r3 (`bundle(..., { alias })`, harness `run-cityux.mjs`): import względny rozwiązany do `from` (ścieżka
@@ -102,7 +136,10 @@ const vitePlugin = {
     b.onLoad({ filter: /\.ts$/ }, (args) => {
       const src = readFileSync(args.path, 'utf8');
       if (!src.includes('import.meta.glob')) return undefined;
-      return { contents: expandGlobs(src, args.path), loader: 'ts', resolveDir: dirname(args.path) };
+      let contents = expandGlobs(src, args.path);
+      // UI texts come from locales/*.ftl and the web side of every comparison is Polish, so the bundle starts in PL.
+      if (startLanguage && /[\\/]i18n[\\/]index\.ts$/.test(args.path)) contents += `\ni18n.setLanguage(${JSON.stringify(startLanguage)});\n`;
+      return { contents, loader: 'ts', resolveDir: dirname(args.path) };
     });
   },
 };
@@ -110,9 +147,12 @@ const vitePlugin = {
 /** Pakuje `entries` (ścieżki .ts) do `outdir` jako ESM ze wspólnymi chunkami (jedna instancja stanu modułów). */
 let urlAsHash = false;
 let aliases = [];
-export async function bundle(entries, outdir, { external = [], urlAsHash: hashUrls = false, alias = [], extraPlugins = [] } = {}) {
+let startLanguage = 'pl';
+/** `language: null` keeps the start language of the application (system language, EN fallback). */
+export async function bundle(entries, outdir, { external = [], urlAsHash: hashUrls = false, alias = [], extraPlugins = [], language = 'pl' } = {}) {
   urlAsHash = hashUrls;
   aliases = alias;
+  startLanguage = language;
   await build({
     entryPoints: entries,
     outdir,

@@ -20,6 +20,7 @@ import {
   MINIMAP_W_PX,
   minimapWrapBottomCss,
 } from './minimapLayout';
+import { t } from '../i18n'; // i18n-overlay
 
 /** Dane pojedynczego heksa do rysowania minimapy. */
 export interface MinimapHexData {
@@ -419,7 +420,7 @@ export function createMinimapHud(config: MinimapHudConfig): MinimapHudApi {
       territoryBtn = document.createElement('button');
       territoryBtn.type = 'button';
       territoryBtn.className = 'mini-tool-btn';
-      territoryBtn.title = 'Zasięg państwa (klik)';
+      territoryBtn.title = t('mhd-zasieg-panstwa-klik');
       territoryBtn.innerHTML = TERRITORY_SVG;
       territoryBtn.onclick = () => L.onToggleTerritory?.();
       tools.appendChild(territoryBtn);
@@ -428,7 +429,7 @@ export function createMinimapHud(config: MinimapHudConfig): MinimapHudApi {
       tradeRoutesBtn = document.createElement('button');
       tradeRoutesBtn.type = 'button';
       tradeRoutesBtn.className = 'mini-tool-btn';
-      tradeRoutesBtn.title = 'Pokaż trasy handlowe (klik)';
+      tradeRoutesBtn.title = t('mhd-pokaz-trasy-handlowe-klik');
       tradeRoutesBtn.innerHTML = TRADE_ROUTES_SVG;
       tradeRoutesBtn.onclick = () => L.onToggleTradeRoutes?.();
       tools.appendChild(tradeRoutesBtn);
@@ -487,7 +488,7 @@ export function createMinimapHud(config: MinimapHudConfig): MinimapHudApi {
     ensureToolButtons();
     const data = config.getMinimapData();
     if (data === null) {
-      showPlaceholder('Minimapa — czeka na dane MAPY');
+      showPlaceholder(t('mhd-minimapa-czeka-na-dane'));
       return;
     }
     mountCanvas();

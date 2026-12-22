@@ -3,6 +3,7 @@
  */
 import { CIV_BRAND_SCOPE_VARS, ensureBrandRootTokens } from './brandTokenVars';
 import { staticCatalog } from '../controller/staticCatalog';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface MapLoadingOverlayHandle {
   setProgress: (faza: string, pct: number, phaseNum?: number, phaseTotal?: number) => void;
@@ -136,15 +137,15 @@ function escapeHtml(s: string): string {
 
 /** Tekst błędu do UI — nigdy goły „null” / „undefined”. */
 export function formatCaughtError(err: unknown): string {
-  if (err == null) return 'nieznany błąd (odrzucone null/undefined)';
+  if (err == null) return t('mlo-unknown-error');
   if (err instanceof Error) {
     const msg = err.message?.trim();
     if (msg && msg !== 'null' && msg !== 'undefined') return msg;
     if (err.stack) return err.stack.split('\n').slice(0, 4).join('\n');
-    return err.name || 'Error (brak message)';
+    return err.name || t('mlo-no-message');
   }
   const s = String(err);
-  if (s === 'null' || s === 'undefined') return `odrzucone: ${s}`;
+  if (s === 'null' || s === 'undefined') return `${t('mlo-rejected', { s: String(s) })}`;
   return s;
 }
 
@@ -173,17 +174,17 @@ function overlayCopy(opts: MapLoadingOverlayOptions): { title: string; meta: str
       ? `«${escapeHtml(opts.saveLabel.trim())}»`
       : `${escapeHtml(sizePart)} · ${escapeHtml(opts.typLabel)}`;
     return {
-      title: 'Wczytywanie zapisu',
+      title: t('mlo-load-title'),
       meta,
       hint: '',
-      phaseStart: 'Wczytywanie…',
+      phaseStart: t('mlo-loading'),
     };
   }
   return {
-    title: 'Tworzenie świata',
+    title: t('mlo-create-title'),
     meta: `${escapeHtml(sizePart)} · ${escapeHtml(opts.typLabel)}`,
     hint: '',
-    phaseStart: 'Przygotowanie…',
+    phaseStart: t('mlo-preparing'),
   };
 }
 
@@ -204,7 +205,7 @@ export function showMapLoadingOverlay(opts: MapLoadingOverlayOptions): MapLoadin
       <p class="civ-map-load-meta">${copy.meta}</p>
       ${hintHtml}
       <p class="civ-map-load-phase" id="civ-map-load-phase">${copy.phaseStart}</p>
-      <p class="civ-map-load-elapsed" id="civ-map-load-elapsed">Upłynęło: 0:00</p>
+      <p class="civ-map-load-elapsed" id="civ-map-load-elapsed">${t('mlo-elapsed-zero')}</p>
       <div class="civ-map-load-bar-wrap"><div class="civ-map-load-bar" id="civ-map-load-bar"></div></div>
       <div class="civ-map-load-spinner" id="civ-map-load-spin"></div>
       <div id="civ-map-load-err-wrap"></div>
@@ -220,7 +221,7 @@ export function showMapLoadingOverlay(opts: MapLoadingOverlayOptions): MapLoadin
 
   const startedAt = Date.now();
   const tickElapsed = () => {
-    elapsedEl.textContent = `Upłynęło: ${formatElapsed(Date.now() - startedAt)}`;
+    elapsedEl.textContent = `${t('mlo-elapsed', { time: String(formatElapsed(Date.now() - startedAt)) })}`;
   };
   tickElapsed();
   const elapsedTimer = window.setInterval(tickElapsed, 1000);
@@ -241,7 +242,7 @@ export function showMapLoadingOverlay(opts: MapLoadingOverlayOptions): MapLoadin
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'civ-map-load-retry';
-      btn.textContent = 'Spróbuj ponownie';
+      btn.textContent = t('mlo-retry');
       btn.addEventListener('click', () => {
         errWrap.innerHTML = '';
         spinEl.style.display = '';

@@ -36,6 +36,7 @@
  *   node tools/dom-harness/run-repin-ui3c.mjs --web-dir <WEB_DIR> [--src <src>] [--out <plik>] [--png-dir <dir>] [--kinds <lista>] [--tmp-dir <dir>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
  */
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { detectChromium } from './chromium-path.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -93,13 +94,13 @@ for (const m of rkl.matchAll(/^\s*([a-z_]+):\s*'([^']*)',/gm)) resourceKeyLabels
 // `labelPl` jednego źródła etykiet terenu weba (`map/terrain-names.ts` 9b019a7d8) — porównywane z tabelą portu (ZAŁOŻENIE U3C).
 const terrainNamesSrc = existsSync(join(WEB_SRC, 'map/terrain-names.ts')) ? readFileSync(join(WEB_SRC, 'map/terrain-names.ts'), 'utf8') : '';
 const webTerrainLabels = [...terrainNamesSrc.matchAll(/labelPl: '([^']*)'/g)].map((m) => m[1]);
-const portTooltipSrc = readFileSync(join(SRC, 'ui/hexContextTooltip.ts'), 'utf8');
+const portTooltipSrc = pinnedBytes(readFileSync(join(SRC, 'ui/hexContextTooltip.ts'))).toString('utf8');
 const tl = portTooltipSrc.slice(portTooltipSrc.indexOf('const TEREN_LABEL'), portTooltipSrc.indexOf('};', portTooltipSrc.indexOf('const TEREN_LABEL')));
 const portTerrainLabels = [...tl.matchAll(/\]: '([^']*)'/g)].map((m) => m[1]);
 // Stała tekstu bramki automatyzacji (port: kopia lokalna; web: `game/auto-build-gate.ts`).
 const gateSrc = readFileSync(join(WEB_SRC, 'game/auto-build-gate.ts'), 'utf8');
 const webHint = /AUTO_BUILD_DISABLED_HINT = '([^']*)'/.exec(gateSrc)?.[1];
-const portHint = /const AUTO_BUILD_DISABLED_HINT = '([^']*)'/.exec(readFileSync(join(SRC, 'ui/buildModeHud.ts'), 'utf8'))?.[1];
+const portHint = /const AUTO_BUILD_DISABLED_HINT = '([^']*)'/.exec(pinnedBytes(readFileSync(join(SRC, 'ui/buildModeHud.ts'))).toString('utf8'))?.[1];
 
 /* ── „Rust”: dane i funkcje webu (kopie wzorca `run-repin-ui2c.mjs` + widok heksa 9b019a7d8) ─────────────────── */
 const W = (m) => J(join(WEB_SRC, m));

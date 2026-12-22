@@ -6,6 +6,7 @@ import type { ArmyMergeUnitRow } from './armyMergePanel';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { unitIconSvg } from './icons/brandAssets';
 import { armyStackCardLabel, sortArmyStackGeneralsFirst } from './armyStackLabel';
+import { t as tx } from '../i18n'; // i18n-overlay
 
 export interface MergeTargetOption {
   q: number;
@@ -131,19 +132,19 @@ export function showArmyMergePickPanel(opts: ArmyMergePickPanelOpts): void {
     }
     box.innerHTML =
       '<div class="civ-ampk-hdr">'
-        + '<div class="civ-ampk-title">Po\u0142\u0105cz armie</div>'
-        + '<div class="civ-ampk-sub">Heks ' + esc(opts.hexLabel) + '</div>'
+        + /*q'*/`<div class="civ-ampk-title">${tx('amppl-polacz-armie'/*uU*/)}</div>`
+        + /*q'*/`<div class="civ-ampk-sub">${tx('amppl-heks')} ` + esc(opts.hexLabel) + '</div>'
       + '</div>'
       + '<div class="civ-ampk-body">'
-        + '<div class="civ-ampk-lbl">Jednostki do przeniesienia</div>'
+        + /*q'*/`<div class="civ-ampk-lbl">${tx('amppl-jednostki-do-przeniesienia')}</div>`
         + '<div class="civ-ampk-units">' + uHtml + '</div>'
-        + '<div class="civ-ampk-lbl">Docelowy stos (s\u0105siad)</div>'
+        + /*q'*/`<div class="civ-ampk-lbl">${tx('amppl-docelowy-stos-sasiad'/*uU*/)}</div>`
         + '<div class="civ-ampk-targets">' + tHtml + '</div>'
-        + '<div class="civ-ampk-hint">Wybrane jednostki wejd\u0105 na s\u0105siedni heks i zostan\u0105 po\u0142\u0105czone ze stosem.</div>'
+        + /*q'*/`<div class="civ-ampk-hint">${tx('amppl-wybrane-jednostki-wejda-na'/*uU*/)}</div>`
       + '</div>'
       + '<div class="civ-ampk-foot">'
-        + '<button type="button" class="civ-ampk-btn civ-ampk-btn-cancel" data-cancel>Anuluj</button>'
-        + '<button type="button" class="civ-ampk-btn civ-ampk-btn-go" data-go>Po\u0142\u0105cz</button>'
+        + /*q'*/`<button type="button" class="civ-ampk-btn civ-ampk-btn-cancel" data-cancel>${tx('amppl-anuluj')}</button>`
+        + /*q'*/`<button type="button" class="civ-ampk-btn civ-ampk-btn-go" data-go>${tx('amppl-polacz'/*uU*/)}</button>`
       + '</div>';
 
     box.querySelectorAll('[data-uid]').forEach(inp => {

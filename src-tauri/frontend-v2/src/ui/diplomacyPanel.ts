@@ -17,6 +17,8 @@ import {
   treatyChipsHtml,
 } from './diploUiSkin';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t as tx } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 // Typy publiczne
 // ---------------------------------------------------------------------------
 
@@ -131,7 +133,7 @@ const TIER_FG: readonly string[] = [
 
 /** Zwraca etykietę tieru (bezpiecznie dla t poza zakresem). */
 export function tierLabel(t: number): string {
-  return TIER_LABEL[Math.max(0, Math.min(4, Math.round(t)))] ?? 'Neutralny';
+  return valueLabel(TIER_LABEL[Math.max(0, Math.min(4, Math.round(t)))] ?? tx('dpl-neutralny'));
 }
 
 /** Zwraca kolor tła badge tieru. */
@@ -201,7 +203,7 @@ ${DIPLO_1E_SHARED_CSS}
 // ---------------------------------------------------------------------------
 
 const PLACEHOLDER_RELATIONS: DiploRelation[] = [
-  { civ: 'Sparta · miasto-państwo', isCityState: true, tier: 0, zaufanie: 3,  respekt: 70 },
+  { get civ() { return tx('dpl-sparta-miasto-panstwo'); }, isCityState: true, tier: 0, zaufanie: 3,  respekt: 70 },
   { civ: 'Hunowie',    tier: 1, zaufanie: 12, respekt: 50 },
   { civ: 'Chińczycy',  tier: 2, zaufanie: 50, respekt: 30 },
   { civ: 'Grecy',      tier: 3, zaufanie: 65, respekt: 40 },
@@ -225,15 +227,15 @@ export function agresorBadgeHtml(pozostaleTury: number | undefined): string {
   if (pozostaleTury === undefined || !Number.isFinite(pozostaleTury)) return '';
   const n = Math.trunc(pozostaleTury);
   if (n < 1) return '';
-  const title = 'Wypowiedział wojnę — konsekwencje dyplomatyczne przez ' + n + ' tur';
-  return '<span class="cd-agresor" role="note" aria-label="' + esc('Agresor, pozostało tur: ' + n) + '" title="' + esc(title)
+  const title = /*q'*/`${tx('dpl-wypowiedzial-wojne-konsekwencj')} ` + n + /*q'*/` ${tx('dpl-tur')}`;
+  return '<span class="cd-agresor" role="note" aria-label="' + esc(/*q'*/`${tx('dpl-agresor-pozostalo-tur')} ` + n) + '" title="' + esc(title)
     + '" style="display:inline-block;margin-left:.4em;'
     + 'padding:0 .45em;border-radius:3px;background:#7a1f1f;color:#fff;font-size:.72em;'
-    + 'font-weight:700;letter-spacing:.04em;vertical-align:middle;">Agresor (' + n + ')</span>';
+    + /*q'*/`font-weight:700;letter-spacing:.04em;vertical-align:middle;">${tx('dpl-agresor')}` + n + ')</span>';
 }
 
 function renderRow(rel: DiploRelation, isPlaceholder: boolean): string {
-  const btnLabel = 'Porozmawiaj';
+  const btnLabel = tx('dpl-porozmawiaj');
   let actionBtn = '';
   if (!isPlaceholder && rel.ownerId !== undefined && cfg?.onOpenAudience) {
     actionBtn = '<button type="button" class="dip-gold-btn cd-aud-btn" data-act="audience" data-oid="' + rel.ownerId + '">'
@@ -245,7 +247,7 @@ function renderRow(rel: DiploRelation, isPlaceholder: boolean): string {
   const tierBadge = '<div class="cd-tier-row">' + tierBadgeHtml(rel.tier, tierLabel(rel.tier)) + treatyChips + '</div>';
   const zauf = rel.zaufanie ?? 0;
   const relTotal = panelRelTotal(zauf, rel.respekt ?? 0);
-  let statsText = 'Relacja: ' + relTotal + ' · Zaufanie: ' + zauf;
+  let statsText = /*q'*/`${tx('dpl-relacja')} ` + relTotal + /*q'*/` · ${tx('dpl-zaufanie')} ` + zauf;
   if (rel.wiarygodnosc !== undefined) {
     const w = Math.round(rel.wiarygodnosc);
     statsText += ' · W ' + (w > 0 ? '+' + w : String(w));
@@ -285,12 +287,12 @@ function render(): void {
   const isPlaceholder = relations === null;
   const list = isPlaceholder ? PLACEHOLDER_RELATIONS : relations;
 
-  const phBadge = isPlaceholder ? '<span class="cd-ph">podgląd</span>' : '';
+  const phBadge = isPlaceholder ? /*q'*/`<span class="cd-ph">${tx('dpl-podglad')}</span>` : '';
   const titleIc = dipBrandIconHtml('tb-diplomacy', 24, 'dip-ic') ?? '';
-  let html = '<div class="cd-title"><span class="cd-title-ic">' + titleIc + '<span>Dyplomacja</span></span>' + phBadge + '</div>';
+  let html = '<div class="cd-title"><span class="cd-title-ic">' + titleIc + /*q'*/`<span>${tx('dpl-dyplomacja')}</span></span>` + phBadge + '</div>';
 
   if (list.length === 0) {
-    html += '<div class="cd-empty">Nie spotkałeś jeszcze żadnej obcej cywilizacji.</div>';
+    html += /*q'*/`<div class="cd-empty">${tx('dpl-nie-spotkales-jeszcze-zadnej')}</div>`;
   } else {
     for (const rel of list) {
       html += renderRow(rel, isPlaceholder);
@@ -299,7 +301,7 @@ function render(): void {
 
   const knownWars = cfg?.getKnownWarsBetweenOthers?.() ?? null;
   if (knownWars !== null && knownWars.length > 0) {
-    html += '<div class="cd-sub">Wojny znane (wywiad)</div>';
+    html += /*q'*/`<div class="cd-sub">${tx('dpl-wojny-znane-wywiad')}</div>`;
     for (const w of knownWars) {
       const warIc = dipBrandIconHtml('dip-war', 24, 'dip-ic') ?? '';
       html += '<div class="cd-war-row">' + warIc + '<span>'
@@ -455,11 +457,11 @@ let pairSummaryOpen = false;
 function renderPairSummarySection(title: string, partners: readonly DiploPairSummaryPartner[]): string {
   let html = '<div class="dps-section"><div class="dps-section-title">' + esc(title) + '</div>';
   if (partners.length === 0) {
-    html += '<div class="dps-empty">Brak.</div>';
+    html += /*q'*/`<div class="dps-empty">${tx('dpl-brak')}</div>`;
   } else {
     for (const p of partners) {
       const rowCls = p.isPlayer ? 'dps-row dps-you' : 'dps-row';
-      html += '<div class="' + rowCls + '">' + esc(p.isPlayer ? 'Ty' : p.name) + '</div>';
+      html += '<div class="' + rowCls + '">' + esc(p.isPlayer ? tx('dpl-ty') : p.name) + '</div>';
     }
   }
   html += '</div>';
@@ -479,13 +481,13 @@ function renderPairSummary(): void {
   let html = '<div class="civ-diplo-pair-summary">'
     + '<div class="dps-head">' + pennant
     + '<span class="dps-name">' + esc(data.civName) + '</span>'
-    + '<button type="button" class="dip-gold-btn dps-close" data-act="dps-close">Zamknij</button>'
+    + /*q'*/`<button type="button" class="dip-gold-btn dps-close" data-act="dps-close">${tx('dpl-zamknij')}</button>`
     + '</div>';
-  html += renderPairSummarySection('W stanie wojny z', data.wars);
-  html += renderPairSummarySection('W sojuszu z', data.alliances);
-  html += renderPairSummarySection('Handluje z', data.deals);
+  html += renderPairSummarySection(tx('dpl-w-stanie-wojny-z'), data.wars);
+  html += renderPairSummarySection(tx('dpl-w-sojuszu-z'), data.alliances);
+  html += renderPairSummarySection(tx('dpl-handluje-z'), data.deals);
   html += '<div class="dps-actions"><button type="button" class="dip-gold-btn" data-act="dps-audience">'
-    + 'Zaproponuj spotkanie i negocjacje</button></div>';
+    + /*q'*/`${tx('dpl-zaproponuj-spotkanie-i-negocja')}</button></div>`;
   html += '</div>';
   pairSummaryBackdropEl.innerHTML = html;
   pairSummaryBackdropEl.querySelector('[data-act="dps-close"]')?.addEventListener('click', (ev) => {

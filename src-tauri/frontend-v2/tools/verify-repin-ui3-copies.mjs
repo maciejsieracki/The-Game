@@ -25,6 +25,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from './i18n-overlay.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -80,7 +81,7 @@ for (const f of [...man.files, ...man.adapters]) {
     fail(`BRAK ${f.path}`);
     continue;
   }
-  const buf = readFileSync(abs);
+  const buf = pinnedBytes(readFileSync(abs));
   if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${f.path} oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
 }
 for (const f of man.files) {
@@ -88,7 +89,7 @@ for (const f of man.files) {
   const ref = webSrc(f.src);
   if (!ref) continue;
   gitChecked++;
-  if (!existsSync(join(ROOT, f.path)) || Buffer.compare(ref, readFileSync(join(ROOT, f.path))) !== 0) fail(`GIT ${f.path} różni się od ${man.pin}:${f.src}`);
+  if (!existsSync(join(ROOT, f.path)) || Buffer.compare(ref, pinnedBytes(readFileSync(join(ROOT, f.path)))) !== 0) fail(`GIT ${f.path} różni się od ${man.pin}:${f.src}`);
 }
 const MARK = /^\/\/ pin-adapter (\S+) (gra\/src\/\S+):(\d+)-(\d+)$/;
 for (const a of man.adapters) {
@@ -98,7 +99,7 @@ for (const a of man.adapters) {
   if (sha256(web) !== a.webSha256 || web.length !== a.webBytes) fail(`ADAPTER ${a.path}: źródło weba ${sha256(web)}/${web.length} ≠ manifest ${a.webSha256}/${a.webBytes}`);
   const webTxt = web.toString('utf8');
   if (webTxt.split(a.removedImport).length !== 2) fail(`ADAPTER ${a.path}: import „${a.removedImport}” nie występuje dokładnie raz w webie`);
-  const port = readFileSync(join(ROOT, a.path), 'utf8').split('\n');
+  const port = pinnedBytes(readFileSync(join(ROOT, a.path))).toString('utf8').split('\n');
   // Region adaptera: od pierwszej linii komentarza nagłówka (`a.headerLines`) do końca ostatniego bloku.
   const start = port.findIndex((l) => l.startsWith('// REPIN UI-3'));
   const marks = [];
@@ -140,7 +141,7 @@ for (const f of man.ui3d?.portDom ?? []) {
     fail(`BRAK ${f.path}`);
     continue;
   }
-  const buf = readFileSync(abs);
+  const buf = pinnedBytes(readFileSync(abs));
   if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${f.path} oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
   const portTxt = buf.toString('utf8');
   const lines = portTxt.split('\n');
@@ -201,7 +202,7 @@ if (ke) {
   const abs = join(ROOT, ke.path);
   if (!existsSync(abs)) fail(`KE BRAK ${ke.path}`);
   else {
-    const buf = readFileSync(abs);
+    const buf = pinnedBytes(readFileSync(abs));
     if (sha256(buf) !== ke.sha256 || buf.length !== ke.bytes) fail(`KE-SHA ${ke.path} oczekiwano ${ke.sha256}/${ke.bytes} jest ${sha256(buf)}/${buf.length}`);
     const port = buf.toString('utf8').split('\n');
     const marks = [];
@@ -248,7 +249,7 @@ for (const [key, sec] of Object.entries(man)) {
       fail(`BRAK ${key} ${f.path}`);
       continue;
     }
-    const buf = readFileSync(abs);
+    const buf = pinnedBytes(readFileSync(abs));
     if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${key} ${f.path} oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
     const ref = webSrc(f.src);
     if (!ref) continue;
@@ -303,7 +304,7 @@ for (const f of man.portDomUI3B ?? []) {
     fail(`BRAK ${f.path} (portDomUI3B)`);
     continue;
   }
-  const buf = readFileSync(abs);
+  const buf = pinnedBytes(readFileSync(abs));
   if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${f.path} (portDomUI3B) oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
   const web = webSrc(f.src);
   if (!web) continue;

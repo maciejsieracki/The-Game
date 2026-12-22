@@ -15,6 +15,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -89,14 +93,14 @@ let killed = 0;
 for (const [key, from, to, desc] of MUTATIONS) {
   const file = FILES[key];
   const orig = readFileSync(file, 'utf8');
-  const count = orig.split(from).length - 1;
+  const count = asPinned(orig, from).split(from).length - 1;
   if (count !== 1) {
     console.log(`SKIP ${desc}: literał wystąpił ${count} razy (oczekiwano 1)`);
     continue;
   }
   let rc;
   try {
-    writeFileSync(file, orig.split(from).join(to));
+    writeFileSync(file, asPinned(orig, from).split(from).join(to));
     const v = key === 'deps' ? 0 : verifyBatch(key === 'handel' ? 'handel' : 'slider');
     const h = harness();
     rc = { verify: v, harness: h };
@@ -115,14 +119,14 @@ let fieldKilled = 0;
 for (const [key, from, to, desc] of FIELD_MUTATIONS) {
   const file = FILES[key];
   const orig = readFileSync(file, 'utf8');
-  const count = orig.split(from).length - 1;
+  const count = asPinned(orig, from).split(from).length - 1;
   if (count !== 1) {
     console.log(`BLAD-MUTANTA ${desc}: literał wystąpił ${count} razy`);
     process.exit(2);
   }
   let h;
   try {
-    writeFileSync(file, orig.split(from).join(to));
+    writeFileSync(file, asPinned(orig, from).split(from).join(to));
     h = harness();
   } finally {
     writeFileSync(file, orig);

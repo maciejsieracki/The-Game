@@ -10,6 +10,7 @@ import { foundFirstCityAvailability, humanCityOf } from '../controller/foundFirs
 import type { FirstCityState, FoundFirstCityOutcome } from '../controller/foundFirstCity.ts';
 import type { PositionDto } from '../controller/bridgeTypes.ts';
 import type { MapCoord } from '../rendering/visibleMap.ts';
+import { errorMessage } from '../controller/localizedError.ts';
 import type { Translate } from './hexTileYieldSection.ts';
 
 export interface FoundFirstCityActionLike {
@@ -47,10 +48,6 @@ export function foundTargetText(selected: MapCoord | null, start: PositionDto, t
 export function setFoundCityTarget(panel: HTMLElement, selected: MapCoord | null, start: PositionDto, t: Translate): void {
   const target = panel.querySelector('[data-role="found-first-city-target"]');
   if (target) target.textContent = ` ${foundTargetText(selected, start, t)} `;
-}
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 /** Zwraca akapit z przyciskiem / informacją o mieście albo `null`, gdy nie ma czego pokazać. */
@@ -106,7 +103,7 @@ export function renderFoundFirstCityPanel<S extends FirstCityState>(
     }, (error: unknown) => {
       if (!isCurrent()) return;
       button.disabled = false;
-      setStatus(() => ` ${t('found-city-failed', { message: errorText(error) })}`);
+      setStatus(() => ` ${t('found-city-failed', { message: errorMessage(error, t) })}`);
     });
   });
   paragraph.append(button, status);

@@ -18,6 +18,7 @@ import { appendRecruitMilitaryResourceStrip, empireRekruciTotal, recruitPanelPur
 // REPIN-UI-2-G r2: web 86d510c66 (R-WEB-HUD-NUMBER-ABBREV-Q1) — kopia bajtowa UI-2-A (#1), czysta prezentacja (nie reguła gry).
 import { formatCompactNumber, formatFullNumber } from '../formatCompactNumber';
 import { appendSectionTitleWithDetails } from './k08b-title';
+import { t } from '../../i18n'; // i18n-overlay
 
 // ─── Jednostki K08B, partia k08b-purchase.ts (kopie pinu wygenerowane; markery = bramka verify-k08b-copies.mjs) ─────────────
 
@@ -33,11 +34,11 @@ export function renderPurchasableUnits(
   if (w4) {
     appendSectionTitleWithDetails(
       mount,
-      '<span>Rekrutacja</span>',
+      /*q'*/`<span>${t('k08b-purchase-rekrutacja')}</span>`,
       () => {
         if (!data) {
           const c = el('div', 'detail-card');
-          c.appendChild(el('div', 'dc-note', 'Brak danych gry'));
+          c.appendChild(el('div', 'dc-note', t('k08b-purchase-brak-danych-gry')));
           return c;
         }
         const units = recruitPanelPurchasableUnits(city, data);
@@ -45,11 +46,11 @@ export function renderPurchasableUnits(
       },
     );
   } else {
-    mount.appendChild(el('div', 'ptitle', '<span>Rekrutuj jednostkę (za Pieniądz)</span>'));
+    mount.appendChild(el('div', 'ptitle', /*q'*/`<span>${t('k08b-purchase-rekrutuj-jednostke-za-pieniadz')}</span>`));
   }
-  if (!data) { mount.appendChild(el('div', 'muted', 'Brak danych gry')); return; }
+  if (!data) { mount.appendChild(el('div', 'muted', t('k08b-purchase-brak-danych-gry'))); return; }
   if (!isMeCity(city.ownerId)) {
-    mount.appendChild(el('div', 'muted', 'Miasto rywala — zakup niedostępny (podgląd).'));
+    mount.appendChild(el('div', 'muted', t('k08b-purchase-miasto-rywala-zakup-niedostepn')));
     return;
   }
   // R-REKRUTACJA-PODGLAD-SUROWCOW-Q1: pasek surowców faktycznie uczestniczących
@@ -64,19 +65,19 @@ export function renderPurchasableUnits(
     appendTabIndicators(mount, [
       {
         icon: cityPanelChipIcon('res-treasury', 14),
-        label: 'Skarb',
+        label: t('k08b-purchase-skarb'),
         value: skarb != null ? String(skarb) : '—',
         cls: 'gold',
       },
       {
         icon: cityPanelChipIcon('cp-recruit', 14),
-        label: 'Dostępne',
+        label: t('k08b-purchase-dostepne'),
         value: String(units.length),
         cls: units.length > 0 ? 'green' : 'muted',
       },
       {
         icon: cityPanelChipIcon('tb-army', 14),
-        label: 'Kolejka',
+        label: t('k08b-purchase-kolejka'),
         value: String(rqLen),
         cls: rqLen > 0 ? 'blue' : 'muted',
       },
@@ -84,7 +85,7 @@ export function renderPurchasableUnits(
   }
 
   if (units.length === 0) {
-    mount.appendChild(el('div', 'muted', '(brak jednostek do kupienia — zbadaj technologie / Koszary)'));
+    mount.appendChild(el('div', 'muted', t('k08b-purchase-brak-jednostek-do-kupienia')));
     return;
   }
 
@@ -95,14 +96,14 @@ export function renderPurchasableUnits(
     const pool = el('div', 'unit-recruit-pool');
     const poolValue = Math.max(0, Math.floor(poolAvailable));
     pool.dataset.available = String(poolValue);
-    pool.title = 'Pula rekrutów imperium — wspólna dla wszystkich jednostek; '
-      + 'wiersz jednostki pokazuje, ile potrzebuje i ile brakuje'
-      + ` · Dostępne dokładnie: ${formatFullNumber(poolValue)}`;
-    pool.textContent = 'Rekruci: dostępne ';
+    pool.title = /*q'*/`${t('k08b-purchase-pula-rekrutow-imperium-wspolna')} `
+      + t('k08b-purchase-wiersz-jednostki-pokazuje-ile')
+      + ` · ${t('k08b-purchase-dostepne-dokladnie')} ${formatFullNumber(poolValue)}`;
+    pool.textContent = /*q'*/`${t('k08b-purchase-rekruci-dostepne')} `;
     const b = document.createElement('b');
     // R-WEB-HUD-NUMBER-ABBREV-Q1: pula rekrutów skrócona do „71,7k" (pełna wartość w title/aria-label).
     b.textContent = formatCompactNumber(poolValue);
-    pool.setAttribute('aria-label', `Rekruci: dostępne ${formatFullNumber(poolValue)}`);
+    pool.setAttribute('aria-label', `${t('k08b-purchase-rekruci-dostepne')} ${formatFullNumber(poolValue)}`);
     pool.appendChild(b);
     mount.appendChild(pool);
   }

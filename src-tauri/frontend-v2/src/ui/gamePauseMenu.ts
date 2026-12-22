@@ -5,6 +5,7 @@
 
 import { menuIconSvg, brandIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface GamePauseMenuConfig {
   hasSave?: () => boolean;
@@ -136,7 +137,7 @@ export function showGamePauseMenu(): void {
   root.className = 'civ-pause';
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
-  root.setAttribute('aria-label', 'Menu gry');
+  root.setAttribute('aria-label', t('gpm-title'));
 
   const hasSave = cfg.hasSave?.() ?? false;
   const musicEnabledNow = cfg.getMusicEnabled?.() ?? true;
@@ -156,50 +157,50 @@ export function showGamePauseMenu(): void {
   const icMain = brandIconSvg('ui-menu', 20);
   const icResume = menuIconSvg('menu-play', 20);
   box.innerHTML =
-    '<h2>Menu gry</h2>' +
-    '<p class="civ-pause-sub">Gra jest wstrzymana. Wybierz akcję lub wróć do rozgrywki.</p>' +
+    /*q'*/`<h2>${t('gpm-title')}</h2>` +
+    /*q'*/`<p class="civ-pause-sub">${t('gpm-sub')}</p>` +
     '<div class="civ-pause-music">' +
-    '<div class="civ-pause-music-row"><span class="civ-pause-music-lbl">Muzyka</span>' +
+    /*q'*/`<div class="civ-pause-music-row"><span class="civ-pause-music-lbl">${t('gpm-music')}</span>` +
     '<button type="button" class="civ-pause-music-toggle" data-act="music-toggle" role="switch" ' +
-    'aria-pressed="' + (musicEnabledNow ? 'true' : 'false') + '" aria-label="Muzyka WŁ/WYŁ"></button></div>' +
+    'aria-pressed="' + (musicEnabledNow ? 'true' : 'false') + /*q'*/`" aria-label="${t('gpm-music-toggle')}"></button></div>` +
     '<input type="range" class="civ-pause-music-vol" data-act="music-vol" min="0" max="100" step="5" ' +
-    'value="' + Math.round(musicVolumeNow * 100) + '"' + (musicEnabledNow ? '' : ' disabled') + ' aria-label="Głośność muzyki" />' +
+    'value="' + Math.round(musicVolumeNow * 100) + '"' + (musicEnabledNow ? '' : ' disabled') + /*q'*/` aria-label="${t('gpm-music-volume')}" />` +
     '</div>' +
     '<div class="civ-pause-ambience">' +
-    '<div class="civ-pause-ambience-row"><span class="civ-pause-ambience-lbl">Odgłosy natury</span>' +
+    /*q'*/`<div class="civ-pause-ambience-row"><span class="civ-pause-ambience-lbl">${t('gpm-nature')}</span>` +
     '<button type="button" class="civ-pause-ambience-toggle" data-act="ambience-toggle" role="switch" ' +
-    'aria-pressed="' + (ambienceEnabledNow ? 'true' : 'false') + '" aria-label="Odgłosy natury WŁ/WYŁ"></button></div>' +
+    'aria-pressed="' + (ambienceEnabledNow ? 'true' : 'false') + /*q'*/`" aria-label="${t('gpm-nature-toggle')}"></button></div>` +
     '<input type="range" class="civ-pause-ambience-vol" data-act="ambience-vol" min="0" max="100" step="5" ' +
-    'value="' + Math.round(ambienceVolumeNow * 100) + '"' + (ambienceEnabledNow ? '' : ' disabled') + ' aria-label="Głośność odgłosów natury" />' +
+    'value="' + Math.round(ambienceVolumeNow * 100) + '"' + (ambienceEnabledNow ? '' : ' disabled') + /*q'*/` aria-label="${t('gpm-nature-volume')}" />` +
     '</div>' +
     '<div class="civ-pause-sfx">' +
-    '<div class="civ-pause-sfx-row"><span class="civ-pause-sfx-lbl">Odgłosy jednostek</span>' +
+    /*q'*/`<div class="civ-pause-sfx-row"><span class="civ-pause-sfx-lbl">${t('gpm-units')}</span>` +
     '<button type="button" class="civ-pause-sfx-toggle" data-act="sfx-toggle" role="switch" ' +
-    'aria-pressed="' + (sfxEnabledNow ? 'true' : 'false') + '" aria-label="Odgłosy jednostek WŁ/WYŁ"></button></div>' +
+    'aria-pressed="' + (sfxEnabledNow ? 'true' : 'false') + /*q'*/`" aria-label="${t('gpm-units-toggle')}"></button></div>` +
     '<input type="range" class="civ-pause-sfx-vol" data-act="sfx-vol" min="0" max="100" step="5" ' +
-    'value="' + Math.round(sfxVolumeNow * 100) + '"' + (sfxEnabledNow ? '' : ' disabled') + ' aria-label="Głośność odgłosów jednostek" />' +
+    'value="' + Math.round(sfxVolumeNow * 100) + '"' + (sfxEnabledNow ? '' : ' disabled') + /*q'*/` aria-label="${t('gpm-units-volume')}" />` +
     '</div>' +
     (cfg.onAutoBuildToggle
       ? '<div class="civ-pause-ambience" data-pause-autobuild>' +
-        '<div class="civ-pause-ambience-row"><span class="civ-pause-ambience-lbl">Automatyzacja budowy</span>' +
+        /*q'*/`<div class="civ-pause-ambience-row"><span class="civ-pause-ambience-lbl">${t('gpm-autobuild')}</span>` +
         '<button type="button" class="civ-pause-ambience-toggle" data-act="autobuild-toggle" role="switch" ' +
-        'aria-pressed="' + (autoBuildNow ? 'true' : 'false') + '" aria-label="Automatyzacja budowy WŁ/WYŁ"></button></div>' +
-        '<div style="font-size:11px;color:#8b97a8;margin-top:4px">Auto-budowa budynków i auto-ulepszenia terenu gracza. Domyślnie wyłączona.</div>' +
+        'aria-pressed="' + (autoBuildNow ? 'true' : 'false') + /*q'*/`" aria-label="${t('gpm-autobuild-toggle')}"></button></div>` +
+        /*q'*/`<div style="font-size:11px;color:#8b97a8;margin-top:4px">${t('gpm-autobuild-hint')}</div>` +
         '</div>'
       : '') +
     '<div class="civ-pause-ambience">' +
-    '<div class="civ-pause-ambience-row"><span class="civ-pause-ambience-lbl">Autozapis co N tur</span>' +
+    /*q'*/`<div class="civ-pause-ambience-row"><span class="civ-pause-ambience-lbl">${t('gpm-autosave')}</span>` +
     '<input type="number" class="civ-pause-autosave-freq" data-act="autosave-freq" min="1" max="20" step="1" ' +
-    'value="' + autosaveFreqNow + '" aria-label="Autozapis co ile tur" ' +
+    'value="' + autosaveFreqNow + /*q'*/`" aria-label="${t('gpm-autosave-aria')}" ` +
     'style="width:56px;padding:3px 6px;border-radius:6px;border:1px solid rgba(224,178,74,0.4);background:rgba(0,0,0,0.3);color:#e8ebf0;font:13px inherit;text-align:center" /></div>' +
-    '<div style="font-size:11px;color:#8b97a8;margin-top:4px">Rotacja: 10 ostatnich autozapisów wstecz (autosave-1…10).</div>' +
+    /*q'*/`<div style="font-size:11px;color:#8b97a8;margin-top:4px">${t('gpm-autosave-hint')}</div>` +
     '</div>' +
     '<div class="civ-pause-btns">' +
-    '<button type="button" class="civ-pause-primary" data-act="resume"><span class="civ-pause-ic">' + icResume + '</span> Wróć do gry</button>' +
-    '<button type="button" data-act="save"><span class="civ-pause-ic">' + icSave + '</span> Zapisz grę</button>' +
-    '<button type="button" data-act="load"' + (hasSave ? '' : ' disabled title="Brak zapisu"') + '><span class="civ-pause-ic">' + icLoad + '</span> Wczytaj grę</button>' +
-    '<button type="button" data-act="new"><span class="civ-pause-ic">' + icNew + '</span> Rozpocznij nową grę</button>' +
-    '<button type="button" class="civ-pause-danger" data-act="main"><span class="civ-pause-ic">' + icMain + '</span> Przejdź do menu głównego</button>' +
+    '<button type="button" class="civ-pause-primary" data-act="resume"><span class="civ-pause-ic">' + icResume + /*q'*/`</span> ${t('gpm-resume')}</button>` +
+    '<button type="button" data-act="save"><span class="civ-pause-ic">' + icSave + /*q'*/`</span> ${t('gpm-save')}</button>` +
+    '<button type="button" data-act="load"' + (hasSave ? '' : /*q'*/` disabled title="${t('gpm-no-save')}"`) + '><span class="civ-pause-ic">' + icLoad + /*q'*/`</span> ${t('gpm-load')}</button>` +
+    '<button type="button" data-act="new"><span class="civ-pause-ic">' + icNew + /*q'*/`</span> ${t('gpm-new')}</button>` +
+    '<button type="button" class="civ-pause-danger" data-act="main"><span class="civ-pause-ic">' + icMain + /*q'*/`</span> ${t('gpm-main')}</button>` +
     '</div>';
 
   root.appendChild(box);
@@ -324,7 +325,7 @@ export function refreshGamePauseMenuLoadState(): void {
   if (!loadBtn) return;
   loadBtn.disabled = !has;
   if (has) loadBtn.removeAttribute('title');
-  else loadBtn.setAttribute('title', 'Brak zapisu');
+  else loadBtn.setAttribute('title', t('gpm-no-save'));
 }
 
 export function toggleGamePauseMenu(): void {

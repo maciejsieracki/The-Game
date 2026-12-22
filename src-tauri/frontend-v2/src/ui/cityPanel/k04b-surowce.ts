@@ -10,6 +10,7 @@
 import { el } from './k01b-dom';
 import { normalizeResourceAccess } from './k01b-t';
 import { appendSurowceGrid } from './k02-units';
+import { t } from '../../i18n'; // i18n-overlay
 
 /** Dostęp do surowców z DTO (`CityPanelInputsDto.surowce`). */
 export interface SurowceAccessDtoK04b {
@@ -55,11 +56,11 @@ export function renderSurowceK04b(
   const wrap = el('div', compact ? 'okolica-surowce-strip' : 'civ-w4-surowce-foot');
   const hd = el('div', 'civ-w4-surowce-hd');
   const surowceTitle = el('span', compact ? 'okolica-surowce-title' : 'civ-w4-surowce-title');
-  surowceTitle.textContent = compact ? 'Surowce w zasięgu' : 'Surowce w zasięgu';
+  surowceTitle.textContent = compact ? t('k04b-surowce-surowce-w-zasiegu') : t('k04b-surowce-surowce-w-zasiegu');
   const surowceDetail = el('button', compact ? 'okolica-info-link civ-w4-surowce-detail gold' : 'civ-w4-surowce-detail civ-w4-panel-detail gold');
   surowceDetail.type = 'button';
-  surowceDetail.textContent = 'i szczegóły';
-  surowceDetail.setAttribute('aria-label', 'Pokaż szczegóły surowców');
+  surowceDetail.textContent = t('k04b-surowce-i-szczegoly');
+  surowceDetail.setAttribute('aria-label', t('k04b-surowce-pokaz-szczegoly-surowcow'));
   hd.appendChild(surowceTitle);
   hd.appendChild(surowceDetail);
   wrap.appendChild(hd);
@@ -73,18 +74,18 @@ export function renderSurowceK04b(
   if (raw !== undefined && !hasAny) {
     const none = el('div', 'muted');
     none.style.fontSize = '0.72em';
-    none.textContent = '(brak surowców w zasięgu miasta)';
+    none.textContent = t('k04b-surowce-brak-surowcow-w-zasiegu');
     wrap.appendChild(none);
   } else if (hasSplit) {
     if (active.length > 0) {
       const subA = el('div', 'civ-w4-surowce-sub');
-      subA.textContent = 'Dostęp aktywny';
+      subA.textContent = t('k04b-surowce-dostep-aktywny');
       wrap.appendChild(subA);
       appendSurowceGrid(wrap, active, 'active', deps.brandIconHtml);
     }
     if (potential.length > 0) {
       const subP = el('div', 'civ-w4-surowce-sub');
-      subP.textContent = 'Potencjał (złoże — zbuduj ulepszenie)';
+      subP.textContent = t('k04b-surowce-potencjal-zloze-zbuduj-ulepsze');
       wrap.appendChild(subP);
       appendSurowceGrid(wrap, potential, 'potential', deps.brandIconHtml);
     }
@@ -96,7 +97,7 @@ export function renderSurowceK04b(
   if (raw === undefined) {
     const ph = el('div', 'muted');
     ph.style.cssText = 'font-size:0.68em;margin-top:0.32em;';
-    ph.textContent = 'PODGLĄD — czeka hak getResourceAccess';
+    ph.textContent = t('k04b-surowce-podglad-czeka-hak-getresourcea');
     wrap.appendChild(ph);
   }
 

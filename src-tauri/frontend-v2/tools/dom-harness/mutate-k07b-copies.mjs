@@ -1,5 +1,5 @@
 // Mutacje na kopiach K07B: jedna zmiana w linii kodu bloku pinu, weryfikator musi zwrócić EXIT 1 (zabity).
-import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, symlinkSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 const V2 = process.argv[2];   // src-tauri/frontend-v2 (worktree)
@@ -27,19 +27,33 @@ const stride = Math.max(1, Math.floor(mutants.length / 60));
 const chosen = mutants.filter((_, k) => k % stride === 0);
 let killed = 0;
 const survived = [];
-for (const m of chosen) {
-  const dir = join(SCR, 'm');
-  rmSync(dir, { recursive: true, force: true });
+/** Fresh copy laid out like the repository: the verifier reads ports through `tools/i18n-overlay.mjs` (locales, node_modules). */
+function freshCopy() {
+  rmSync(join(SCR, 'm'), { recursive: true, force: true });
+  const dir = join(SCR, 'm/src-tauri/frontend-v2');
   mkdirSync(join(dir, 'tools/dom-harness'), { recursive: true });
   mkdirSync(join(dir, 'src/ui/cityPanel'), { recursive: true });
   cpSync(join(V2, 'tools/dom-harness/verify-k07b-copies.mjs'), join(dir, 'tools/dom-harness/verify-k07b-copies.mjs'));
   cpSync(join(V2, 'tools/dom-harness/k07a-subs.mjs'), join(dir, 'tools/dom-harness/k07a-subs.mjs'));
+  cpSync(join(V2, 'tools/i18n-overlay.mjs'), join(dir, 'tools/i18n-overlay.mjs'));
+  cpSync(join(V2, '../../locales'), join(SCR, 'm/locales'), { recursive: true });
+  symlinkSync(realpathSync(join(V2, 'node_modules')), join(dir, 'node_modules'));
   for (const f of files) cpSync(join(V2, 'src/ui/cityPanel', f), join(dir, 'src/ui/cityPanel', f));
+  return dir;
+}
+const verify = (dir) => spawnSync(process.execPath, [join(dir, 'tools/dom-harness/verify-k07b-copies.mjs'), '--pin-dir', PIN], { encoding: 'utf8' });
+const baseline = verify(freshCopy());
+if (baseline.status !== 0) {
+  console.error(`baseline copy is not green (exit ${baseline.status}): ${(baseline.stderr || baseline.stdout).slice(-600)}`);
+  process.exit(2);
+}
+for (const m of chosen) {
+  const dir = freshCopy();
   const p = join(dir, 'src/ui/cityPanel', m.file);
   const ls = readFileSync(p, 'utf8').split('\n');
   ls[m.line] = m.text;
   writeFileSync(p, ls.join('\n'));
-  const r = spawnSync(process.execPath, [join(dir, 'tools/dom-harness/verify-k07b-copies.mjs'), '--pin-dir', PIN], { encoding: 'utf8' });
+  const r = verify(dir);
   if (r.status === 1) killed++;
   else survived.push({ id: m.id, status: r.status, text: m.text.trim().slice(0, 120) });
 }

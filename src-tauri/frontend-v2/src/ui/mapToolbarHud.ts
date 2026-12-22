@@ -11,6 +11,7 @@ import { scienceOwlIconSized } from './icons/scienceOwlIcon';
 import { scienceProgressRingHtml } from './icons/scienceProgressRing';
 import { ensureBrandRootTokens, CIV_BRAND_SCOPE_VARS } from './brandTokenVars';
 import { TOOLBAR_BTN_PX, TOOLBAR_LEFT_PX, TOOLBAR_TOP_PX } from './hudLayout';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface MapToolbarHudConfig {
   onOpenCities?: () => void;
@@ -134,18 +135,18 @@ export function createMapToolbarHud(config: MapToolbarHudConfig): MapToolbarHudA
     const interHumanBadge = config.getInterHumanProposalsBadge?.() ?? 0;
 
     let html = '';
-    html += `<button type="button" class="tb${cityListOn ? ' on' : ''}" data-act="cities" title="Miasto — lista i produkcja">${tbIcon('tb-cities')}</button>`;
-    html += `<button type="button" class="tb science${scienceOn ? ' on' : ''}" data-act="science" title="Badania">`
+    html += `<button type="button" class="tb${cityListOn ? ' on' : ''}" data-act="cities" title="${t('mtb-cities')}">${tbIcon('tb-cities')}</button>`;
+    html += `<button type="button" class="tb science${scienceOn ? ' on' : ''}" data-act="science" title="${t('mtb-science')}">`
       + `${scienceRing}<span class="tb-ring-wrap">${tbIcon('tb-science')}</span></button>`;
     const diploExtra = (wars > 0 ? ' at-war' : '') + (diploListOn ? ' on' : '');
-    html += `<button type="button" class="tb${diploExtra}" data-act="diplo" title="Dyplomacja">${tbIcon('tb-diplomacy')}`
+    html += `<button type="button" class="tb${diploExtra}" data-act="diplo" title="${t('mtb-diplomacy')}">${tbIcon('tb-diplomacy')}`
       + (wars > 0 ? `<span class="badge">${wars}</span>` : '') + '</button>';
-    html += `<button type="button" class="tb${armyListOn ? ' on' : ''}" data-act="army" title="Wojsko">${tbIcon('tb-army')}</button>`;
-    html += `<button type="button" class="tb${buildOn ? ' on' : ''}" data-act="build" title="Budowa ulepszeń">${tbIcon('tb-build')}</button>`;
+    html += `<button type="button" class="tb${armyListOn ? ' on' : ''}" data-act="army" title="${t('mtb-army')}">${tbIcon('tb-army')}</button>`;
+    html += `<button type="button" class="tb${buildOn ? ' on' : ''}" data-act="build" title="${t('mtb-build')}">${tbIcon('tb-build')}</button>`;
     if (interHumanVisible) {
       const interHumanExtra = (interHumanBadge > 0 ? ' at-war' : '') + (interHumanOn ? ' on' : '');
       html += `<button type="button" class="tb inter-human${interHumanExtra}" data-act="interhuman" `
-        + `title="Dyplomacja między fotelami">${interHumanDiploIconHtml()}`
+        + `title="${t('mtb-inter-human')}">${interHumanDiploIconHtml()}`
         + (interHumanBadge > 0 ? `<span class="badge">${interHumanBadge}</span>` : '') + '</button>';
     }
     el.innerHTML = html;

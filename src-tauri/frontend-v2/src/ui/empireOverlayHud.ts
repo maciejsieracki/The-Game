@@ -4,6 +4,7 @@
 
 import { brandIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface CultureOverlayData {
   kulturaTotal: number;
@@ -62,7 +63,7 @@ function mount(title: string, bodyHtml: string, onClose?: () => void): void {
   const box = document.createElement('div');
   box.className = 'civ-emp-box';
   box.innerHTML = '<h2>' + title + '</h2>' + bodyHtml
-    + '<button type="button" class="civ-emp-close">Zamknij</button>';
+    + /*q'*/`<button type="button" class="civ-emp-close">${t('eohd-zamknij')}</button>`;
   root.appendChild(box);
   document.body.appendChild(root);
   root.addEventListener('click', (e) => { if (e.target === root) { hideEmpireOverlay(); onClose?.(); } });
@@ -78,21 +79,21 @@ function mount(title: string, bodyHtml: string, onClose?: () => void): void {
 }
 
 export function showCultureOverlay(data: CultureOverlayData, onClose?: () => void): void {
-  let body = '<div class="sum">Imperium: <b>' + data.kulturaTotal + '</b> kultury · '
+  let body = /*q'*/`<div class="sum">${t('eohd-imperium')} <b>` + data.kulturaTotal + /*q'*/`</b> ${t('eohd-kultury')} · `
     + (data.kulturaRate >= 0 ? '+' : '') + data.kulturaRate + '/t · '
-    + data.cityCount + ' miast</div>';
+    + data.cityCount + /*q'*/` ${t('eohd-miast')}</div>`;
   if (data.thresholds && data.thresholds.length > 0) {
-    body += '<p style="font-size:11px;color:#9aa6b6;margin:0 0 8px">Progi zasięgu: '
+    body += /*q'*/`<p style="font-size:11px;color:#9aa6b6;margin:0 0 8px">${t('eohd-progi-zasiegu')} `
       + data.thresholds.join(' · ') + '</p>';
   }
   if (data.nextThreshold != null && data.pctToNext != null) {
-    body += '<p style="font-size:11px;color:#c080e0;margin:0 0 8px">Do progu '
+    body += /*q'*/`<p style="font-size:11px;color:#c080e0;margin:0 0 8px">${t('eohd-do-progu')} `
       + data.nextThreshold + ': <b>' + data.pctToNext + '%</b></p>';
   }
   if (data.happinessNote) {
     body += '<p style="font-size:11px;color:#9aa6b6;margin:0 0 8px">' + esc(data.happinessNote) + '</p>';
   }
-  body += '<table><tr><th>Miasto</th><th>Kultura</th><th>Zasięg</th></tr>';
+  body += /*q'*/`<table><tr><th>${t('eohd-miasto')}</th><th>${t('eohd-kultura')}</th><th>${t('eohd-zasieg')}</th></tr>`;
   for (const c of data.cities) {
     body += '<tr><td>' + esc(c.name) + '</td><td>' + c.kultura + '</td><td>' + c.borderRadius + ' hex</td></tr>';
   }
@@ -100,18 +101,18 @@ export function showCultureOverlay(data: CultureOverlayData, onClose?: () => voi
   if (data.sourcesNote) {
     body += '<p style="font-size:11px;color:#7a8494;margin-top:8px">' + esc(data.sourcesNote) + '</p>';
   }
-  body += '<p style="font-size:11px;color:#7a8494;margin-top:8px">Klik ' + brandIconSvg('res-culture', 14)
-    + ' przy minimapie = zasięg na mapie · dblclick = ten panel.</p>';
-  mount(brandIconSvg('res-culture', 18) + ' Kultura imperium', body, onClose);
+  body += /*q'*/`<p style="font-size:11px;color:#7a8494;margin-top:8px">${t('eohd-klik')} ` + brandIconSvg('res-culture', 14)
+    + /*q'*/` ${t('eohd-przy-minimapie-zasieg-na')}</p>`;
+  mount(brandIconSvg('res-culture', 18) + /*q'*/` ${t('eohd-kultura-imperium')}`, body, onClose);
 }
 
 export function showReligionOverlay(data: ReligionOverlayData, onClose?: () => void): void {
-  let body = '<div class="sum">Religia państwa: <b>' + esc(data.stateReligion) + '</b> · '
-    + data.cityCount + ' miast</div>';
+  let body = /*q'*/`<div class="sum">${t('eohd-religia-panstwa')} <b>` + esc(data.stateReligion) + '</b> · '
+    + data.cityCount + /*q'*/` ${t('eohd-miast')}</div>`;
   if (data.dominanceThresholdPct != null) {
-    body += '<p style="font-size:11px;color:#9aa6b6;margin:0 0 8px">Próg dominacji: '
-      + data.dominanceThresholdPct + '% · miasta z własną wiarą: '
-      + (data.dominantCityCount ?? '—') + ' · obca: ' + (data.foreignCityCount ?? '—') + '</p>';
+    body += /*q'*/`<p style="font-size:11px;color:#9aa6b6;margin:0 0 8px">${t('eohd-prog-dominacji')} `
+      + data.dominanceThresholdPct + /*q'*/`${t('eohd-miasta-z-wlasna-wiara')} `
+      + (data.dominantCityCount ?? '—') + /*q'*/` · ${t('eohd-obca')} ` + (data.foreignCityCount ?? '—') + '</p>';
   }
   if (data.spreadNote) {
     body += '<p style="font-size:11px;color:#d98a3a;margin:0 0 8px">' + esc(data.spreadNote) + '</p>';
@@ -119,13 +120,13 @@ export function showReligionOverlay(data: ReligionOverlayData, onClose?: () => v
   if (data.happinessNote) {
     body += '<p style="font-size:11px;color:#9aa6b6;margin:0 0 8px">' + esc(data.happinessNote) + '</p>';
   }
-  body += '<table><tr><th>Miasto</th><th>Dominująca</th><th>Udział</th></tr>';
+  body += /*q'*/`<table><tr><th>${t('eohd-miasto')}</th><th>${t('eohd-dominujaca')}</th><th>${t('eohd-udzial')}</th></tr>`;
   for (const c of data.cities) {
     body += '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.dominujaca) + '</td><td>' + c.udzialPct + '%</td></tr>';
   }
-  body += '</table><p style="font-size:11px;color:#7a8494;margin-top:8px">Klik ' + brandIconSvg('res-religion', 14)
-    + ' przy minimapie = zasięg na mapie · dblclick = ten panel.</p>';
-  mount(brandIconSvg('res-religion', 18) + ' Religia imperium', body, onClose);
+  body += /*q'*/`</table><p style="font-size:11px;color:#7a8494;margin-top:8px">${t('eohd-klik')} ` + brandIconSvg('res-religion', 14)
+    + /*q'*/` ${t('eohd-przy-minimapie-zasieg-na')}</p>`;
+  mount(brandIconSvg('res-religion', 18) + /*q'*/` ${t('eohd-religia-imperium')}`, body, onClose);
 }
 
 export function hideEmpireOverlay(): void {

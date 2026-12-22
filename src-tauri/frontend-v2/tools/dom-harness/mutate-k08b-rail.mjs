@@ -15,6 +15,10 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -64,13 +68,13 @@ const rows = [];
 let survivors = 0;
 try {
   for (const [id, desc, from, to, equiv] of MUTANTS) {
-    const n = original.split(from).length - 1;
+    const n = asPinned(original, from).split(from).length - 1;
     if (n !== 1) {
       rows.push({ id, desc, status: `BŁĄD-MUTACJI (wystąpień=${n})` });
       survivors++;
       continue;
     }
-    writeFileSync(MUT, original.replace(from, to));
+    writeFileSync(MUT, asPinned(original, from).replace(from, to));
     let status;
     try {
       execFileSync(process.execPath, [join(HERE, 'run-k08b-rail.mjs'), '--pin-dir', PIN_DIR, '--v2', MUT, '--tmp-dir', TMP], { stdio: 'pipe' });

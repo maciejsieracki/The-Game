@@ -20,6 +20,7 @@ import { fmtDecPl, pluralTur, signed } from './k01a-fundament';
 import { cityFoodSplit } from './k03-model';
 import { formatManpowerK } from './k03-cards';
 import { formatWyzwienieLabelK, WYZYWIENIE_SKALA } from './k04c-model';
+import { t } from '../../i18n'; // i18n-overlay
 
 /** Wejscia karty Wyzywienie i wzrost. */
 export interface WyzywienieCardInputK {
@@ -51,82 +52,82 @@ export function buildWyzywienieDetailCardK(i: WyzywienieCardInputK): HTMLDivElem
   const tick: EmpireFoodTickDetailDto | null = w.tick;
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>Wyżywienie i wzrost — szczegóły</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>${t('k04c-wyzywienie-wyzywienie-i-wzrost-szczegoly')}</span>`));
   const intro = el('div', 'dc-note');
   setNoteHtml(intro,
-    'Lokalnie: produkcja żywności minus koszt racji = bilans miasta. Nadwyżka trafia do magazynu centralnego, niedobór jest pokrywany stamtąd.',
+    t('k04c-wyzywienie-lokalnie-produkcja-zywnosci-mi'),
   );
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Ludność miasta');
+  appendDetailSection(card, t('k04c-wyzywienie-ludnosc-miasta'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Obywatele (sloty)', String(i.population));
-  gridDetailRow(g0, 'Ludność absolutna', `≈ ${formatManpowerK(w.ludnoscAbsolutna)} osób`);
-  gridDetailRow(g0, 'Skala epoki', `1 obywatel = ${formatManpowerK(w.ludnoscNaObywatela)}`);
+  gridDetailRow(g0, t('k04c-wyzywienie-obywatele-sloty'), String(i.population));
+  gridDetailRow(g0, t('k04c-wyzywienie-ludnosc-absolutna'), `${t('k04c-wyzywienie-ludnoscabsolutna-osob', { ludnoscAbsolutna: String(formatManpowerK(w.ludnoscAbsolutna)) })}`);
+  gridDetailRow(g0, t('k04c-wyzywienie-skala-epoki'), `${t('k04c-wyzywienie-1-obywatel')} ${formatManpowerK(w.ludnoscNaObywatela)}`);
 
-  appendDetailSection(card, 'Bilans lokalny (to miasto)');
+  appendDetailSection(card, t('k04c-wyzywienie-bilans-lokalny-to-miasto'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Produkcja brutto', `${signed(foodSplit.produkcja)} 🍞/t`);
-  gridDetailRow(g1, 'Koszt wyżywienia', `−${foodSplit.racje} 🍞/t (Wyżywienie ${fmtLvl(bilansDisplayLevel)})`);
-  gridDetailRow(g1, 'Bilans', `${signed(foodSplit.total)} 🍞/t`);
+  gridDetailRow(g1, t('k04c-wyzywienie-produkcja-brutto'), `${signed(foodSplit.produkcja)} 🍞/t`);
+  gridDetailRow(g1, t('k04c-wyzywienie-koszt-wyzywienia'), `${t('k04c-wyzywienie-racje-t-wyzywienie-bilansdispl', { racje: String(foodSplit.racje), bilansDisplayLev: String(fmtLvl(bilansDisplayLevel)) })}`);
+  gridDetailRow(g1, t('k04c-wyzywienie-bilans'), `${signed(foodSplit.total)} 🍞/t`);
   if (foodSplit.clamped) {
-    gridDetailRow(g1, 'Auto-korekta', `ustawione Wyżywienie ${fmtLvl(view.poziomRacji)} przekracza limit Spichlerza — Bilans liczony przy ${fmtLvl(bilansDisplayLevel)}, poziom zostanie obniżony na koniec tury`);
+    gridDetailRow(g1, t('wyz-auto-korekta'), `${t('k04c-wyzywienie-ustawione-wyzywienie-poziomrac', { poziomRacji: String(fmtLvl(view.poziomRacji)), bilansDisplayLev: String(fmtLvl(bilansDisplayLevel)) })}`);
   }
   if (w.wyzwienieSummary !== null) {
-    gridDetailRow(g1, 'Wyżywienie', w.wyzwienieSummary);
+    gridDetailRow(g1, t('k04c-wyzywienie-wyzywienie'), w.wyzwienieSummary);
   }
 
-  appendDetailSection(card, 'WZROST% — składniki');
+  appendDetailSection(card, t('k04c-wyzywienie-wzrost-skladniki'));
   const g2 = appendDetailGrid(card);
-  gridDetailRow(g2, 'Wyżywienie', `${signed(bd.racje)}%`);
-  gridDetailRow(g2, 'Małe miasto', `${signed(bd.maleMiasto)}%`);
-  gridDetailRow(g2, 'Spichlerz', `${signed(bd.spichlerz)}%`);
-  gridDetailRow(g2, 'Zdrowie', `${signed(bd.zdrowie)}%`);
-  gridDetailRow(g2, 'Szczęście', `${signed(bd.szczescie)}%`);
-  gridDetailRow(g2, 'Cywilizacja', `${signed(bd.cywilizacja)}%`);
+  gridDetailRow(g2, t('k04c-wyzywienie-wyzywienie'), `${signed(bd.racje)}%`);
+  gridDetailRow(g2, t('k04c-wyzywienie-male-miasto'), `${signed(bd.maleMiasto)}%`);
+  gridDetailRow(g2, t('k04c-wyzywienie-spichlerz'), `${signed(bd.spichlerz)}%`);
+  gridDetailRow(g2, t('k04c-wyzywienie-zdrowie'), `${signed(bd.zdrowie)}%`);
+  gridDetailRow(g2, t('k04c-wyzywienie-szczescie'), `${signed(bd.szczescie)}%`);
+  gridDetailRow(g2, t('k04c-wyzywienie-cywilizacja'), `${signed(bd.cywilizacja)}%`);
   // R-ZUZYCIE-SUROWCOW-OBYWATELE: 7. składnik WZROST% (pin :5527-5530).
-  gridDetailRow(g2, 'Zaopatrzenie obywateli', `${signed(bd.zaopatrzenie)}%`);
+  gridDetailRow(g2, t('k04c-wyzywienie-zaopatrzenie-obywateli'), `${signed(bd.zaopatrzenie)}%`);
   // P-ETYKIETA-KARTA-4750-MIESZANE-SEPARATORY (pin :5531-5535): suma tym samym formaterem co składniki.
-  gridDetailRow(g2, 'Łącznie', fed ? `${signed(bd.total)}%` : '— (głód)');
-  gridDetailRow(g2, 'Postęp do +1 obywatela', `${fmtDecPl(view.wzrostUlamkowy)} / 1`);
+  gridDetailRow(g2, t('k04c-wyzywienie-lacznie'), fed ? `${signed(bd.total)}%` : /*q'*/`— ${t('k04c-wyzywienie-glod')}`);
+  gridDetailRow(g2, t('k04c-wyzywienie-postep-do-1-obywatela'), `${fmtDecPl(view.wzrostUlamkowy)} / 1`);
   gridDetailRow(
     g2,
-    'Kolejny obywatel',
-    view.atPopCap ? 'limit ludności'
-      : !fed ? 'brak — głód'
-        : i.turnsDoNastepnego === 0 ? 'w tej turze'
-          : i.turnsDoNastepnego != null ? `za ≈ ${i.turnsDoNastepnego} ${pluralTur(i.turnsDoNastepnego)}`
+    t('k04c-wyzywienie-kolejny-obywatel'),
+    view.atPopCap ? t('k04c-wyzywienie-limit-ludnosci')
+      : !fed ? t('k04c-wyzywienie-brak-glod')
+        : i.turnsDoNastepnego === 0 ? t('k04c-wyzywienie-w-tej-turze')
+          : i.turnsDoNastepnego != null ? `${t('k04c-wyzywienie-za')} ${i.turnsDoNastepnego} ${pluralTur(i.turnsDoNastepnego)}`
             : '—',
   );
 
-  appendDetailFormula(card, 'bilans = produkcja_brutto − (ludność × koszt_racji)');
-  appendDetailFormula(card, 'wzrost = ludność × WZROST% / 100 — ułamek <1 zostaje w buforze na kolejną turę');
+  appendDetailFormula(card, t('k04c-wyzywienie-bilans-produkcja-brutto-ludnos'));
+  appendDetailFormula(card, /*q'*/`${t('k04c-wyzywienie-wzrost-ludnosc-wzrost-100')} <${t('k04c-wyzywienie-1-zostaje-w-buforze')}`);
 
   if (view.maSpichlerz || view.maAkwedukt) {
-    appendDetailSection(card, 'Budynki wpływające na wzrost');
+    appendDetailSection(card, t('k04c-wyzywienie-budynki-wplywajace-na-wzrost'));
     const gB = appendDetailGrid(card);
     if (view.maSpichlerz) {
-      gridDetailRow(gB, 'Spichlerz', `+${bd.spichlerz}% WZROST · limit ludności ${view.popCapSpichlerz} bez Akweduktu · niższy koszt racji (Ceramika −25%, pełny II −50%)`);
+      gridDetailRow(gB, t('k04c-wyzywienie-spichlerz'), `${t('k04c-wyzywienie-spichlerz-wzrost-limit-ludnosc', { spichlerz: String(bd.spichlerz), popCapSpichlerz: String(view.popCapSpichlerz) })}`);
     }
     if (view.maAkwedukt) {
-      gridDetailRow(gB, 'Akwedukt', `Limit ludności ${view.popCapZAkweduktem} (bez niego max ${view.popCapBezAkweduktu})`);
+      gridDetailRow(gB, t('k04c-wyzywienie-akwedukt'), `${t('k04c-wyzywienie-limit-ludnosci-popcapzakwedukt', { popCapZAkwedukte: String(view.popCapZAkweduktem), popCapBezAkweduk: String(view.popCapBezAkweduktu) })}`);
     }
   }
 
   if (tick) {
-    appendDetailSection(card, 'Magazyn centralny (ostatnia tura)');
+    appendDetailSection(card, t('k04c-wyzywienie-magazyn-centralny-ostatnia-tur'));
     const g3 = appendDetailGrid(card);
-    gridDetailRow(g3, 'Uprawa i hodowla', `+${Math.round(tick.uprawaHodowla)} 🍞`);
-    gridDetailRow(g3, 'Wyżywienie ludności', `−${Math.round(tick.wyzwienieLudnosci)} 🍞`);
-    gridDetailRow(g3, 'Pomoc miastom', `−${Math.round(tick.pomocMiastom)} 🍞`);
-    gridDetailRow(g3, 'Wojsko', `−${Math.round(tick.wojsko)} 🍞`);
-    gridDetailRow(g3, 'W magazynie', `${Math.round(w.zapasyPanstwa ?? tick.zapasyPo)} / ${Math.round(tick.maxCap)} 🍞`);
+    gridDetailRow(g3, t('k04c-wyzywienie-uprawa-i-hodowla'), `+${Math.round(tick.uprawaHodowla)} 🍞`);
+    gridDetailRow(g3, t('k04c-wyzywienie-wyzywienie-ludnosci'), `−${Math.round(tick.wyzwienieLudnosci)} 🍞`);
+    gridDetailRow(g3, t('k04c-wyzywienie-pomoc-miastom'), `−${Math.round(tick.pomocMiastom)} 🍞`);
+    gridDetailRow(g3, t('k04c-wyzywienie-wojsko'), `−${Math.round(tick.wojsko)} 🍞`);
+    gridDetailRow(g3, t('k04c-wyzywienie-w-magazynie'), `${Math.round(w.zapasyPanstwa ?? tick.zapasyPo)} / ${Math.round(tick.maxCap)} 🍞`);
   }
 
-  appendDetailAlgo(card, 'Gdzie zarządzać', [
-    'Suwak Wyżywienie (0–6) — koszt żywności i tempo wzrostu tego miasta.',
-    'Magazyn centralny — panel imperium (Spichlerz stolicy).',
-    'Pola 🌾 w okolicy — podnoszą produkcję brutto.',
+  appendDetailAlgo(card, t('k04c-wyzywienie-gdzie-zarzadzac'), [
+    t('k04c-wyzywienie-suwak-wyzywienie-0-6'),
+    t('k04c-wyzywienie-magazyn-centralny-panel-imperi'),
+    t('k04c-wyzywienie-pola-w-okolicy-podnosza'),
   ]);
   return card;
 }

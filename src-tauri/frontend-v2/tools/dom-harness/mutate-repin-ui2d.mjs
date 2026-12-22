@@ -11,6 +11,7 @@
  * EXIT 0 ⇔ każda mutacja z zakresu wykryta (EXIT harnessu = 1).
  */
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -65,7 +66,7 @@ const MUTS = [
 if (args.includes('--list')) {
   let bad = 0;
   MUTS.forEach(([name, rel, before], i) => {
-    const c = readFileSync(join(ROOT, 'src', rel), 'utf8').split(before).length - 1;
+    const c = pinnedBytes(readFileSync(join(ROOT, 'src', rel))).toString('utf8').split(before).length - 1;
     if (c !== 1) bad++;
     console.log(`${i} ${name}${c === 1 ? '' : ` — WZORZEC ${c}×`}`);
   });
@@ -87,7 +88,7 @@ try {
     const [name, rel, before, after] = MUTS[i];
     const file = join(SRC, rel);
     const orig = readFileSync(file);
-    const txt = orig.toString('utf8');
+    const txt = pinnedBytes(orig).toString('utf8'); // patterns quote the pinned text (i18n overlay reversed)
     const count = txt.split(before).length - 1;
     if (count !== 1) {
       console.error(`MUTACJA ${name}: wzorzec występuje ${count}× w ${rel} (wymagane 1)`);

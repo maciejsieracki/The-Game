@@ -6,6 +6,8 @@
 
 data-menu-stage-alfa = alpha
 
+data-power-label-moc = Power
+
 data-setting-difficulty-label = Difficulty level
 data-setting-difficulty-opt-latwy = Easy
 data-setting-difficulty-opt-normalny = Normal

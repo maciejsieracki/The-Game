@@ -15,6 +15,7 @@
 import type { MapSiegeContextDto as MapSiegeContext } from '../viewmodel/types';
 import { brandIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 const OVERLAY_ID = 'city-attack-choice';
 
@@ -177,10 +178,10 @@ export function showCityAttackChoice(ctx: MapSiegeContext, actions: CityAttackCh
   const unit = ctx.atakujacy;
   const hasGarrison = ctx.garnizonUnit !== null || (city.garnizon ?? 0) > 0;
   const garrisonTag = city.garnizon !== undefined && city.garnizon > 0
-    ? tagHtml('tb-army', 'Garnizon: ' + String(city.garnizon) + ' oddz.')
+    ? tagHtml('tb-army', t('cac-garrison-count') + String(city.garnizon) + t('cac-garrison-units'))
     : hasGarrison
-      ? tagHtml('tb-army', 'Garnizon')
-      : tagHtml('chip-garrison', 'Pusty garnizon');
+      ? tagHtml('tb-army', t('cac-garrison'))
+      : tagHtml('chip-garrison', t('cac-garrison-empty'));
 
   root = document.createElement('div');
   root.id = 'civ-city-attack-choice';
@@ -190,37 +191,37 @@ export function showCityAttackChoice(ctx: MapSiegeContext, actions: CityAttackCh
   box.className = 'civ-cac';
   box.innerHTML = `
     <div class="civ-cac-hdr">
-      <div class="civ-cac-kick">Atak na miasto</div>
-      <div class="civ-cac-title">Atakujesz: ${esc(city.name)}</div>
+      <div class="civ-cac-kick">${t('cac-kicker')}</div>
+      <div class="civ-cac-title">${t('cac-title', { name: String(esc(city.name)) })}</div>
     </div>
     <div class="civ-cac-body">
       <div class="civ-cac-tags">
-        ${city.maMur ? tagHtml('bld-mury', 'Mur miejski', 'wall') : ''}
+        ${city.maMur ? tagHtml('bld-mury', t('cac-city-wall'), 'wall') : ''}
         ${garrisonTag}
-        ${tagHtml('res-population', 'Ludność ' + String(city.population))}
+        ${tagHtml('res-population', t('cac-population') + String(city.population))}
       </div>
-      <div class="civ-cac-attacker">${modalIcon('tb-army', 20)}Atakujesz jednostką <b>${esc(unit.typeId)}</b></div>
+      <div class="civ-cac-attacker">${modalIcon('tb-army', 20)}${t('cac-attacker')} <b>${esc(unit.typeId)}</b></div>
       <!-- TODO (brak danych w kontrakcie MapSiegeContext): makieta KLATKA B pokazuje tu
            Region/Teren/Ture oraz pasek "Szanse szturmu" + pigulki modyfikatorow --
            MapSiegeContext niesie tylko city/atakujacy/garnizonUnit, bez sil/tereny/tury/
            szans walki. Pominieto zamiast wymyslac nowe pola/mechaniki silnika. -->
-      <div class="civ-cac-prompt">Wybierz sposób działania</div>
+      <div class="civ-cac-prompt">${t('cac-prompt')}</div>
       <div class="civ-cac-actions">
         <button type="button" class="civ-cac-act siege" data-act="siege">
           <span class="civ-cac-kb">1</span>
-          <span class="civ-cac-act-lbl">${modalIcon('imp-fort', 18)}OBLEGAJ</span>
-          <span class="civ-cac-act-desc">Obóz na mapie · głód garnizonu · czas na machiny oblężnicze</span>
+          <span class="civ-cac-act-lbl">${modalIcon('imp-fort', 18)}${t('cac-siege-label')}</span>
+          <span class="civ-cac-act-desc">${t('cac-siege-desc')}</span>
         </button>
         <button type="button" class="civ-cac-act storm" data-act="storm">
           <span class="civ-cac-kb">2</span>
-          <span class="civ-cac-act-lbl">${modalIcon('dip-war', 18)}SZTURM</span>
-          <span class="civ-cac-act-desc">Bitwa 3D od razu · mur jako przeszkoda</span>
+          <span class="civ-cac-act-lbl">${modalIcon('dip-war', 18)}${t('cac-storm-label')}</span>
+          <span class="civ-cac-act-desc">${t('cac-storm-desc')}</span>
         </button>
       </div>
       <div class="civ-cac-btns">
-        <button type="button" class="civ-cac-cancel" data-act="cancel">${modalIcon('ui-close', 14)}Wycofaj</button>
+        <button type="button" class="civ-cac-cancel" data-act="cancel">${modalIcon('ui-close', 14)}${t('cac-withdraw')}</button>
       </div>
-      <div class="civ-cac-keys"><b>1</b> = Oblegaj · <b>2</b> = Szturm · <b>Esc</b> = Wycofaj</div>
+      <div class="civ-cac-keys"><b>1</b> = ${t('cac-key-siege')} · <b>2</b> = ${t('cac-key-storm')} · <b>Esc</b> = ${t('cac-withdraw')}</div>
     </div>
   `;
 

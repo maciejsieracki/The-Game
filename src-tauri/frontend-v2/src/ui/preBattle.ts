@@ -19,6 +19,7 @@ import { leaderPortraitUrl, leaderName } from './leaderPortraits';
 import { startPreBattleMusic, stopPreBattleMusic } from '../controller/audio';
 import { setArmyStackHudSuppressed } from './armyStackHudSuppression';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t as tx } from '../i18n'; // i18n-overlay
 
 export interface PreBattleUnit {
   nazwa: string;
@@ -382,7 +383,7 @@ export function oldestPendingAutoPreBattleAgeMs(): number {
  */
 export function clearDeferredAutoPreBattleQueue(): void {
   if (deferredAutoRequests.length > 0) {
-    console.warn('[PreBattle] Clearing deferred auto preBattle queue (' + deferredAutoRequests.length + ' zaległych żądań)');
+    console.warn('[PreBattle] Clearing deferred auto preBattle queue (' + deferredAutoRequests.length + /*q'*/` ${tx('pbe-zaleglych-zadan')}`);
   }
   deferredAutoRequests.length = 0;
 }
@@ -587,10 +588,10 @@ function unitSvgHtml(kind: UnitKind): string {
 
 function unitSubtitle(unit: PreBattleUnit): string {
   const kind = unitKind(unit.kategoria);
-  if (kind === 'mounted') return 'Szarża +' + String(unit.moc ?? unit.atak);
-  if (kind === 'ranged') return 'Zasięg 2 · Atk ' + String(unit.atak);
-  if (kind === 'siege') return 'Obrona ' + String(unit.atak);
-  return 'Atak ' + String(unit.atak);
+  if (kind === 'mounted') return tx('pbe-szarza') + String(unit.moc ?? unit.atak);
+  if (kind === 'ranged') return /*q'*/`${tx('pbe-zasieg-2-atk')} ` + String(unit.atak);
+  if (kind === 'siege') return /*q'*/`${tx('pbe-obrona')} ` + String(unit.atak);
+  return /*q'*/`${tx('pbe-atak')} ` + String(unit.atak);
 }
 
 /** Czy dana strona (rola atk/def) to gracz -- isMe(ownerId) gdy znane (R-HOTSEAT-ETAP6B-UI-Q1,
@@ -603,17 +604,17 @@ function isPlayerSide(side: PreBattleSide, role: 'atk' | 'def', canRetreat: bool
 
 /** Etykieta roli w karcie dowodcy: "Atakujacy -- Ty" / "Atakujacy -- Wrog" / "Obronca" / "Obronca -- Ty". */
 function roleLabel(role: 'atk' | 'def', isPlayer: boolean): string {
-  const base = role === 'atk' ? 'Atakujący' : 'Obrońca';
-  if (isPlayer) return base + ' — Ty';
-  if (role === 'atk') return base + ' — Wróg';
+  const base = role === 'atk' ? tx('pbe-atakujacy') : tx('pbe-obronca');
+  if (isPlayer) return base + /*q'*/` — ${tx('pbe-ty')}`;
+  if (role === 'atk') return base + /*q'*/` — ${tx('pbe-wrog')}`;
   return base;
 }
 
 
 function defaultVerdict(atkPct: number): string {
-  if (atkPct >= 65) return 'Przewaga atakującego';
-  if (atkPct <= 35) return 'Przewaga obrońcy';
-  return 'Szanse umiarkowane';
+  if (atkPct >= 65) return tx('pbe-przewaga-atakujacego');
+  if (atkPct <= 35) return tx('pbe-przewaga-obroncy');
+  return tx('pbe-szanse-umiarkowane');
 }
 
 function retreatUiEnabled(info: PreBattleInfo): boolean {
@@ -686,11 +687,11 @@ const PB_ROSTER_MAX = 8;
 
 function rosterHtml(side: PreBattleSide, role: 'atk' | 'def', isYou: boolean): string {
   const total = unitCount(side.units);
-  const label = isYou ? 'Twoje wojska' : (side.nazwa || 'Wróg');
+  const label = isYou ? tx('pbe-twoje-wojska') : (side.nazwa || tx('pbe-wrog'));
   const shown = side.units.slice(0, PB_ROSTER_MAX);
   const hidden = side.units.length - shown.length;
   const rows = shown.map(u => unitRowHtml(u)).join('');
-  const more = hidden > 0 ? '<div class="pb-more">+' + String(hidden) + ' więcej…</div>' : '';
+  const more = hidden > 0 ? '<div class="pb-more">+' + String(hidden) + /*q'*/` ${tx('pbe-wiecej')}</div>` : '';
   const sideCls = isYou ? 'pb-you' : 'pb-foe';
   const posCls = isYou ? 'pb-l' : 'pb-r';
   return (
@@ -749,7 +750,7 @@ function commanderHtml(
     '<div class="pb-role">' + civ + ' · <b>' + roleLabel(role, isYou) + '</b></div>' +
     leaderHtml +
     '<div class="pb-who">' + who + '</div>' +
-    '<div class="pb-cnt">' + String(total) + ' oddziałów</div>' +
+    '<div class="pb-cnt">' + String(total) + /*q'*/` ${tx('pbe-oddzialow')}</div>` +
     chipsHtml +
     '</div>' +
     '</div>'
@@ -763,7 +764,7 @@ function oddsHtml(info: PreBattleInfo, canRetreat: boolean): string {
   const tyPct = isYouAttacker ? atkPct : defPct;
   const foePct = 100 - tyPct;
   const werdykt = (info.werdykt ?? defaultVerdict(atkPct)).toLowerCase();
-  const label = canRetreat ? 'Szansa zwycięstwa' : 'Szansa obrony';
+  const label = canRetreat ? tx('pbe-szansa-zwyciestwa') : tx('pbe-szansa-obrony');
   return (
     '<div class="pb-odds">' +
     '<div class="pb-bar">' +
@@ -771,8 +772,8 @@ function oddsHtml(info: PreBattleInfo, canRetreat: boolean): string {
     '<span class="pb-ff" style="width:' + String(foePct) + '%"></span>' +
     '<span class="pb-mk" style="left:' + String(tyPct) + '%"></span>' +
     '</div>' +
-    '<div class="pb-lbl"><span>' + label + ': <b>' + String(tyPct) + '%</b> Ty</span>' +
-    '<span>' + String(foePct) + '% wróg · ' + esc(werdykt) + '</span></div>' +
+    '<div class="pb-lbl"><span>' + label + ': <b>' + String(tyPct) + /*q'*/`%</b> ${tx('pbe-ty')}</span>` +
+    '<span>' + String(foePct) + /*q'*/`${tx('pbe-wrog-2')} · ` + esc(werdykt) + '</span></div>' +
     '</div>'
   );
 }
@@ -796,10 +797,10 @@ function metaHtml(info: PreBattleInfo): string {
   // segment "Region: X" z makiety pominiety (brak zrodla danych). Teren jest OBOWIAZKOWY.
   const parts: string[] = [];
   parts.push(
-    '<span class="pb-ter">' + terrainIconSvg(info.teren, 13) + 'Teren: ' + esc(info.teren) + '</span>',
+    '<span class="pb-ter">' + terrainIconSvg(info.teren, 13) + /*q'*/`${tx('pbe-teren')} ` + esc(info.teren) + '</span>',
   );
   if (info.tura !== undefined) {
-    parts.push('<span>Tura <b>' + String(info.tura) + '</b></span>');
+    parts.push(/*q'*/`<span>${tx('pbe-tura')} <b>` + String(info.tura) + '</b></span>');
   }
   return '<div class="pb-meta">' + parts.join('<span>·</span>') + '</div>';
 }
@@ -821,42 +822,42 @@ function buildDeployPanel(
   // Separate state from showRetreat (which drives the active button).
   const retreatExhausted = !showRetreat && info.retreatExhaustedThisTurn === true;
   const place = info.miejsce ?? info.lokacja ?? info.teren;
-  const kicker = canRetreat ? 'ROZSTAWIENIE BITWY' : 'WRÓG ATAKUJE';
-  const title = (canRetreat ? 'Atakujesz: ' : 'Broni się: ') + esc(place);
+  const kicker = canRetreat ? tx('pbe-rozstawienie-bitwy') : tx('pbe-wrog-atakuje');
+  const title = (canRetreat ? /*q'*/`${tx('pbe-atakujesz')} ` : /*q'*/`${tx('pbe-broni-sie')} `) + esc(place);
 
   const allMods: PreBattleModifier[] = [...(info.modyfikatory ?? []), ...(info.warunki ?? [])];
 
-  const deployLabel = 'BITWA';
+  const deployLabel = tx('pbe-bitwa');
   const deployIcon = canRetreat ? PB_ICON_DEPLOY : PB_ICON_SHIELD;
 
   const btns: string[] = [];
   if (showRetreat) {
-    btns.push('<button type="button" class="pb-btn pb-danger" data-act="cancel">' + PB_SVG.retreat + 'Wycofaj</button>');
+    btns.push('<button type="button" class="pb-btn pb-danger" data-act="cancel">' + PB_SVG.retreat + /*q'*/`${tx('pbe-wycofaj')}</button>`);
   } else if (retreatExhausted) {
-    btns.push('<button type="button" class="pb-btn pb-danger" data-act="cancel" disabled>' + PB_SVG.retreat + 'Wycofaj</button>');
+    btns.push('<button type="button" class="pb-btn pb-danger" data-act="cancel" disabled>' + PB_SVG.retreat + /*q'*/`${tx('pbe-wycofaj')}</button>`);
   }
   btns.push('<button type="button" class="pb-btn" data-act="auto">' + PB_SVG.auto + 'Auto</button>');
   // Wybór trybu bitwy należy do pre-battle prompt i zawsze pozostaje dostępny.
   // manualControlAllowed ogranicza dopiero sterowanie na polu bitwy (BattleScene).
   btns.push('<button type="button" class="pb-btn pb-primary" data-act="deploy">' + deployIcon + esc(deployLabel) + '</button>');
   if (hasSave) {
-    btns.push('<button type="button" class="pb-btn" data-act="save">Zapisz</button>');
+    btns.push(/*q'*/`<button type="button" class="pb-btn" data-act="save">${tx('pbe-zapisz')}</button>`);
   }
 
   const noRetreatBar = showRetreat
     ? (defenderCanRetreat && !canRetreat
-        ? '<div class="pb-note">Wycofaj — uniknij walki (jednostka cofa się na sąsiedni heks)</div>'
+        ? /*q'*/`<div class="pb-note">${tx('pbe-wycofaj-uniknij-walki-jednostk')}</div>`
         : '')
     : retreatExhausted
       ? '<div class="pb-noretreat">' + PB_ICON_NO_RETREAT +
-        'Wycofanie niedostępne — ta jednostka wycofała się już w tej turze, rozstrzygnij bitwę</div>'
+        /*q'*/`${tx('pbe-wycofanie-niedostepne-ta-jedno')}</div>`
       : '<div class="pb-noretreat">' + PB_ICON_NO_RETREAT +
-        'Wycofanie niedostępne — to wróg wybrał bitwę (obrońca nie może uciec)</div>';
+        /*q'*/`${tx('pbe-wycofanie-niedostepne-to-wrog')}</div>`;
 
   const enterLabel = defaultManual ? deployLabel : 'Auto';
   const keysParts: string[] = ['<b>Enter</b> = ' + esc(enterLabel)];
-  if (showRetreat) keysParts.push('<b>Esc</b> = Wycofaj');
-  if (hasSave) keysParts.push('<b>Zapisz</b> dostępny przed bitwą');
+  if (showRetreat) keysParts.push(/*q'*/`<b>Esc</b> ${tx('pbe-wycofaj-2')}`);
+  if (hasSave) keysParts.push(/*q'*/`<b>${tx('pbe-zapisz')}</b> ${tx('pbe-dostepny-przed-bitwa')}`);
   const keys = '<div class="pb-keys">' + keysParts.join(' · ') + '</div>';
 
   const prognoza = info.prognoza
@@ -864,7 +865,7 @@ function buildDeployPanel(
     : '';
   const commanderNote = manualControlAllowed
     ? ''
-    : '<div class="pb-note">Bez Wodza lub Generała możesz wejść na pole bitwy, ale walka rozegra się automatycznie bez indywidualnego sterowania.</div>';
+    : /*q'*/`<div class="pb-note">${tx('pbe-bez-wodza-lub-generala')}</div>`;
 
   const panel = document.createElement('div');
   panel.className = 'pb-deploy';
@@ -927,7 +928,7 @@ function buildOverlay(info: PreBattleInfo, cb: PreBattleCallbacks, opts?: PreBat
     void (async () => {
       const ok = await cb.onSave!();
       const tur = info.tura !== undefined ? String(info.tura) : '?';
-      showPreBattleSaveToast(overlay, ok ? 'Zapisano · tura ' + tur : 'Zapis nieudany (brak localStorage?)', ok);
+      showPreBattleSaveToast(overlay, ok ? /*q'*/`${tx('pbe-zapisano-tura')} ` + tur : tx('pbe-zapis-nieudany-brak-localstora'), ok);
     })();
   });
 

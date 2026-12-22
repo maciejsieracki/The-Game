@@ -20,10 +20,12 @@ import {
   mapUnitCloseBtnHtml,
   MAP_UNIT_1E_SHARED_CSS,
 } from './mapUnitHudSkin';
-import { formatJednostkiCount } from './formatPl';
+import { formatJednostkiCount } from './formatPlI18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 import { unitIconSvg } from './icons/brandAssets';
 
 import type { ArmyCommanderTitle } from './armyStackLabel';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface ArmyStackCard {
   id: string;
@@ -275,35 +277,35 @@ export function createArmyStackHud(config: ArmyStackHudConfig): ArmyStackHudApi 
 
     let html = '<div class="ash-hdr">'
       + '<button type="button" class="ash-nav-arr" data-cycle="-1"' + cycleDis
-      + ' title="Poprzednia jednostka (dowolna, niezależnie od ruchu) — Spacja: następna AKTYWNA jednostka">◀</button>'
+      + /*q'*/` title="${t('ahd-prev')}">◀</button>`
       + '<div class="ash-title-wrap">'
       + armyIc
-      + '<div><div class="ash-title">Armia · ' + esc(st.hexLabel) + '</div>'
-      + '<div class="ash-meta">' + formatJednostkiCount(st.unitCount) + ' na heksie</div></div></div>'
+      + /*q'*/`<div><div class="ash-title">${t('ahd-army')}` + esc(st.hexLabel) + '</div>'
+      + '<div class="ash-meta">' + formatJednostkiCount(st.unitCount) + /*q'*/`${t('ahd-on-hex')}</div></div></div>`
       + '<button type="button" class="ash-nav-arr" data-cycle="1"' + cycleDis
-      + ' title="Następna jednostka (dowolna, niezależnie od ruchu) — Spacja: następna AKTYWNA jednostka">▶</button>'
+      + /*q'*/` title="${t('ahd-next')}">▶</button>`
       + '<div class="ash-hdr-actions">';
 
     if (config.onOpenArmyList) {
-      html += `<button type="button" class="mu-outline-btn" data-list>${menuIc}<span>Lista</span></button>`;
+      html += `<button type="button" class="mu-outline-btn" data-list>${menuIc}<span>${t('ahd-list')}</span></button>`;
     }
     html += outlineBtn(
-      'Rozdziel',
+      t('ahd-split'),
       'data-split',
       'accent-violet',
       !splitOk,
-      splitOk ? 'Rozdziel stos na sąsiedni heks' : 'Potrzeba co najmniej 2 jednostek',
+      splitOk ? t('ahd-split-title') : t('ahd-split-need'),
       ASH_ACTION_ICONS.split,
     );
     html += outlineBtn(
-      'Połącz',
+      t('ahd-merge'),
       'data-merge',
       'accent-blue',
       !mergeOk,
-      mergeOk ? 'Połącz stosy armii' : 'Brak drugiego stosu do połączenia',
+      mergeOk ? t('ahd-merge-title') : t('ahd-merge-none'),
       ASH_ACTION_ICONS.merge,
     );
-    html += mapUnitCloseBtnHtml('Odznacz');
+    html += mapUnitCloseBtnHtml(t('ahd-deselect'));
     html += '</div></div>';
 
     html += '<div class="ash-cards">';
@@ -311,17 +313,17 @@ export function createArmyStackHud(config: ArmyStackHudConfig): ArmyStackHudApi 
       const hpPct = c.hpMax > 0 ? Math.round((c.hp / c.hpMax) * 100) : 0;
       const isCommander = c.commanderTitle === 'Wódz' || c.commanderTitle === 'Generał';
       const classes = 'ash-card' + (c.active ? ' on' : '') + (isCommander ? ' commander' : '');
-      const cardLabel = isCommander ? c.commanderTitle + ' — ' + c.name : c.name;
+      const cardLabel = isCommander ? valueLabel(c.commanderTitle) + ' — ' + c.name : c.name;
       html += '<div class="' + classes + '" data-unit="' + esc(c.id) + '"'
         + (isCommander ? ' data-commander="true" aria-label="' + esc(cardLabel) + '" title="' + esc(cardLabel) + '"' : '')
         + ' role="button" tabindex="0">'
         + (isCommander ? '<span class="ash-card-commander-mark" aria-hidden="true">★</span>' : '')
         + '<div class="ash-card-ic">' + (c.icon || unitIconSvg(undefined)) + '</div>'
         + (isCommander
-          ? '<div class="ash-card-role">' + esc(c.commanderTitle!) + '</div><div class="ash-card-commander-type">' + esc(c.name) + '</div>'
+          ? '<div class="ash-card-role">' + esc(valueLabel(c.commanderTitle!)) + '</div><div class="ash-card-commander-type">' + esc(c.name) + '</div>'
           : '<div class="ash-card-name">' + esc(c.name) + '</div>')
         + '<div class="ash-card-hp"><i style="width:' + hpPct + '%"></i></div>'
-        + '<div class="ash-card-mv">' + c.ruchLeft + '/' + c.ruchMax + ' ruch</div>'
+        + '<div class="ash-card-mv">' + c.ruchLeft + '/' + c.ruchMax + /*q'*/`${t('ahd-card-moves')}</div>`
         + '</div>';
     }
     html += '</div>';
@@ -348,15 +350,15 @@ export function createArmyStackHud(config: ArmyStackHudConfig): ArmyStackHudApi 
     const hpPct = hpMax > 0 ? Math.round((st.hp / hpMax) * 100) : 0;
 
     html += '<div class="ash-body"><div class="ash-stats-row"><div class="ash-stat-combat">'
-      + '<div class="l">Atak / obrona</div><div class="v">' + unitCardAtkDefLineHtml(st.combat) + '</div></div>'
-      + '<div class="ash-stat-combat"><div class="l">Pancerz</div><div class="v">'
+      + /*q'*/`<div class="l">${t('ahd-atk-def')}</div><div class="v">` + unitCardAtkDefLineHtml(st.combat) + '</div></div>'
+      + /*q'*/`<div class="ash-stat-combat"><div class="l">${t('ahd-armor')}</div><div class="v">`
       + unitCardStatValueHtml(st.combat.pancerzEffective, st.combat.pancerzBase) + '</div></div>'
       + '<div class="ash-stats">'
-      + '<div class="mu-stat"><div class="l">Ruch</div><div class="v">' + st.mov + '</div></div>'
-      + '<div class="mu-stat"><div class="l">Zasięg</div><div class="v">' + st.rng + '</div></div>'
+      + /*q'*/`<div class="mu-stat"><div class="l">${t('ahd-move')}</div><div class="v">` + st.mov + '</div></div>'
+      + /*q'*/`<div class="mu-stat"><div class="l">${t('ahd-range')}</div><div class="v">` + st.rng + '</div></div>'
       + '</div></div>';
-    html += '<div class="ash-hp-lbl"><span>Punkty życia</span><span>' + Math.round(st.hp) + ' / ' + hpMax
-      + (hpMax !== st.combat.hpMaxBase ? ' <span class="uc-stat-base">(baza ' + st.combat.hpMaxBase + ')</span>' : '')
+    html += /*q'*/`<div class="ash-hp-lbl"><span>${t('ahd-hp')}</span><span>` + Math.round(st.hp) + ' / ' + hpMax
+      + (hpMax !== st.combat.hpMaxBase ? /*q'*/` <span class="uc-stat-base">${t('ahd-base')}` + st.combat.hpMaxBase + ')</span>' : '')
       + '</span></div>';
     html += '<div class="ash-hp-bar"><i style="width:' + hpPct + '%"></i></div>';
     if (statusHtml) {

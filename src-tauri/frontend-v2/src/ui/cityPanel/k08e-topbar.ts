@@ -22,6 +22,7 @@ import { buildTopBarNaukaDetailCard, buildTopBarKulturaDetailCard, buildPorzadek
 import { buildTopBarPracaDetailCard } from './k08c-praca';
 import { buildTopBarZlotoDetailCard } from './k05b-podzial';
 import { buildTopBarReligiaDetailCard } from './k08d-religia';
+import { t } from '../../i18n'; // i18n-overlay
 
 // ─── Jednostki K08E, partia k08e-topbar.ts (kopie pinu wygenerowane; markery = bramka verify-k08d-copies.mjs) ─────────────
 
@@ -29,7 +30,7 @@ import { buildTopBarReligiaDetailCard } from './k08d-religia';
 export function capitalBadgeOrButtonHtml(city: City): string {
   const capitalId = cfg.getCapitalCityId?.(city.ownerId) ?? null;
   if (capitalId != null && capitalId === city.id) {
-    return `<span class="civ-v-w3-capital-badge" title="Stolica">★ Stolica</span>`;
+    return `<span class="civ-v-w3-capital-badge" title="${t('k08e-topbar-stolica')}">★ ${t('k08e-topbar-stolica')}</span>`;
   }
   if (!isMeCity(city.ownerId) || !cfg.onSetCapital) return '';
   const allCitiesForCapital = cfg.getCities?.() ?? [];
@@ -37,10 +38,10 @@ export function capitalBadgeOrButtonHtml(city: City): string {
   const besieged = !!capitalCity?.oblegane;
   if (besieged) {
     return `<button type="button" class="civ-v-w3-capital-btn" disabled ` +
-      `title="Obecna stolica (${capitalCity?.name ?? '?'}) jest oblegana — nie można przenieść">Ustaw jako stolicę</button>`;
+      `title="${t('k08e-topbar-obecna-stolica-name-jest', { name: String(capitalCity?.name ?? '?') })}">${t('k08e-topbar-ustaw-jako-stolice')}</button>`;
   }
   return `<button type="button" class="civ-v-w3-capital-btn" id="civ-v-set-capital" ` +
-    `title="Przenieś stolicę do tego miasta (za darmo)">Ustaw jako stolicę</button>`;
+    `title="${t('k08e-topbar-przenies-stolice-do-tego')}">${t('k08e-topbar-ustaw-jako-stolice')}</button>`;
 }
 // pin-end
 
@@ -62,9 +63,9 @@ export function renderCivResourceTopBar(
     `<div class="civ-v-w3-chips-flank civ-v-w3-chips-left">${flank.left}</div>` +
     `<div class="civ-v-w3-city-col">` +
     `<div class="civ-v-w3-city-badge">` +
-    `<button type="button" class="civ-v-w3-city-nav" id="civ-v-city-prev" ${navDis} title="Poprzednie miasto (←)" aria-label="Poprzednie miasto">‹</button>` +
+    `<button type="button" class="civ-v-w3-city-nav" id="civ-v-city-prev" ${navDis} title="${t('k08e-topbar-poprzednie-miasto')}" aria-label="${t('k08e-topbar-poprzednie-miasto-2')}">‹</button>` +
     `<span class="civ-v-w3-city-name">${cityPanelTitle(city)}</span>` +
-    `<button type="button" class="civ-v-w3-city-nav" id="civ-v-city-next" ${navDis} title="Następne miasto (→)" aria-label="Następne miasto">›</button>` +
+    `<button type="button" class="civ-v-w3-city-nav" id="civ-v-city-next" ${navDis} title="${t('k08e-topbar-nastepne-miasto')}" aria-label="${t('k08e-topbar-nastepne-miasto-2')}">›</button>` +
     `<span class="civ-v-w3-city-pop">${city.population}</span>` +
     capitalBadgeOrButtonHtml(city) +
     `</div>` +

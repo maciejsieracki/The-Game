@@ -29,6 +29,8 @@ import {
 import type { BuildingDef, City, GameData, UnitDef } from './k05b-host';
 // REPIN UI-3-E: web `formatManpowerCompact` (game/manpower.ts:912-914) — kopia w adapterze k-ui3e-web.
 import { formatManpowerCompact } from './k-ui3e-web';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:9294-9345
 export function buildUpgradeBonusDetailCard(
   def: BuildingDef,
@@ -36,12 +38,12 @@ export function buildUpgradeBonusDetailCard(
   city?: City,
 ): HTMLDivElement {
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', `<span>Skład bonusów — ${def.nazwa}</span>`));
+  card.appendChild(el('div', 'dc-h', `<span>${t('k05b-jednostki-sklad-bonusow')} ${def.nazwa}</span>`));
   const chain = upgradeChainSteps(def.id, data.buildings);
   if (chain.length > 1) {
-    appendDetailSection(card, 'Łańcuch upgrade');
+    appendDetailSection(card, t('k05b-jednostki-lancuch-upgrade'));
     const g0 = appendDetailGrid(card);
-    gridDetailRow(g0, 'Poziomy', chain.map(c => c.nazwa).join(' → '));
+    gridDetailRow(g0, t('k05b-jednostki-poziomy'), chain.map(c => c.nazwa).join(' → '));
     for (const line of upgradeCompositionLines(def.id, data.buildings)) {
       const note = el('div', 'dc-note');
       note.style.fontStyle = 'normal';
@@ -50,7 +52,7 @@ export function buildUpgradeBonusDetailCard(
     }
   }
   const displayLevel = buildingUiDisplayLevel(def, city);
-  appendDetailSection(card, 'Statystyki (silnik)');
+  appendDetailSection(card, t('k05b-jednostki-statystyki-silnik'));
   const g1 = appendDetailGrid(card);
   let anyStat = false;
   for (const y of YIELD_BRAND) {
@@ -64,20 +66,20 @@ export function buildUpgradeBonusDetailCard(
       formatBuildingYieldDetailValue(baza, przyrost, displayLevel),
     );
     const scale = formatBuildingYieldScaleRow(def, baza, przyrost);
-    if (scale) gridDetailRow(g1, `${y.label} — skala`, scale);
+    if (scale) gridDetailRow(g1, `${y.label} — ${t('k05b-jednostki-skala')}`, scale);
   }
   const role = mnoznikRoleForBuildingId(def.id);
   if (role) {
     const cumulative = cumulativeMnoznikForBuildingId(def.id, data.buildings);
     if (cumulative !== 0) {
       anyStat = true;
-      const label = role === 'pancerz' ? 'Pancerz (jednostki)' : 'Parametry poza Pancerzem (jednostki)';
+      const label = role === 'pancerz' ? t('k05b-jednostki-pancerz-jednostki') : t('k05b-jednostki-parametry-poza-pancerzem-jedno');
       gridDetailRow(g1, label, `+${cumulative}%`);
     }
   }
   if (!anyStat) {
     const note = el('div', 'dc-note');
-    note.textContent = 'Brak statów bazowych w definicji.';
+    note.textContent = t('k05b-jednostki-brak-statow-bazowych-w');
     card.appendChild(note);
   }
   return card;
@@ -98,48 +100,48 @@ export function _legacyBuildUnitDetailCard(u: UnitDef, data: GameData): HTMLDivE
   head.appendChild(ht);
   card.appendChild(head);
 
-  appendDetailSection(card, 'Charakterystyka');
+  appendDetailSection(card, t('k05b-jednostki-charakterystyka'));
   const gChar = appendDetailGrid(card);
-  if (role) gridDetailRow(gChar, 'Linia', role);
-  if (u.Epoka) gridDetailRow(gChar, 'Epoka', u.Epoka);
-  if (u.Kultura && !isEmptyDataVal(u.Kultura)) gridDetailRow(gChar, 'Wymaga kultura', String(u.Kultura));
+  if (role) gridDetailRow(gChar, t('k05b-jednostki-linia'), role);
+  if (u.Epoka) gridDetailRow(gChar, t('k05b-jednostki-epoka'), valueLabel(u.Epoka));
+  if (u.Kultura && !isEmptyDataVal(u.Kultura)) gridDetailRow(gChar, t('k05b-jednostki-wymaga-kultura'), String(u.Kultura));
   const typ = unitExtraField(u, 'Typ');
-  if (typ) gridDetailRow(gChar, 'Typ', String(typ));
+  if (typ) gridDetailRow(gChar, t('k05b-jednostki-typ'), String(typ));
   const klasa = unitExtraField(u, 'Klasa');
-  if (klasa) gridDetailRow(gChar, 'Klasa', String(klasa));
-  if (u['Super-jednostka'] === 'TAK') gridDetailRow(gChar, 'Super-jednostka', 'Tak');
+  if (klasa) gridDetailRow(gChar, t('k05b-jednostki-klasa'), String(klasa));
+  if (u['Super-jednostka'] === 'TAK') gridDetailRow(gChar, t('k05b-jednostki-super-jednostka'), t('k05b-jednostki-tak'));
   const wZa = u['W zamian za'];
-  if (wZa && !isEmptyDataVal(wZa)) gridDetailRow(gChar, 'W zamian za', String(wZa));
+  if (wZa && !isEmptyDataVal(wZa)) gridDetailRow(gChar, t('k05b-jednostki-w-zamian-za'), String(wZa));
 
-  appendDetailSection(card, 'Walka');
+  appendDetailSection(card, t('k05b-jednostki-walka'));
   const gFight = appendDetailGrid(card);
   const fight = (label: string, val: string | number | null | undefined, fmt?: (n: number) => string) => {
     if (val == null || isEmptyDataVal(val)) return;
     gridDetailRow(gFight, label, fmt && typeof val === 'number' ? fmt(val) : String(val));
   };
-  fight('Atak w zwarciu', u.Atak);
-  fight('Obrona', u.Obrona);
-  fight('Obrażenia broni', u.Uderzenie);
-  fight('Pancerz', u.Pancerz);
-  fight('Przebicie', u.Przebicie);
-  fight('Bonus szarży', unitExtraField(u, 'Bonus szarży'));
-  fight('Atak dystansowy', u['Atak dystansowy']);
+  fight(t('k05b-jednostki-atak-w-zwarciu'), u.Atak);
+  fight(t('k05b-jednostki-obrona'), u.Obrona);
+  fight(t('k05b-jednostki-obrazenia-broni'), u.Uderzenie);
+  fight(t('k05b-jednostki-pancerz'), u.Pancerz);
+  fight(t('k05b-jednostki-przebicie'), u.Przebicie);
+  fight(t('k05b-jednostki-bonus-szarzy'), unitExtraField(u, 'Bonus szarży'));
+  fight(t('k05b-jednostki-atak-dystansowy'), u['Atak dystansowy']);
   fight('HP', u.Health);
-  fight('Ruch (mapa)', u.Ruch, n => `${n} hex`);
-  fight('Ruch (bitwa)', u['Ruch w bitwie (heksy)'], n => `${n} hex`);
-  fight('Zasięg', u['Zasięg ataku (hex)']);
-  fight('Pociski', u['Ilość pocisków']);
-  fight('Widok pola', u['Widok pola'], n => `${n} hex`);
-  fight('Kara flanki', u['Kara obrony z flanki (%)'], n => `${n}%`);
-  fight('Kara od tyłu', u['Kara obrony z tyłu (%)'], n => `${n}%`);
-  fight('Próg dezercji', u['Próg dezercji (% health)'], n => `${Math.round(n * 100)}% HP`);
-  fight('Morale bazowe', unitExtraField(u, 'Morale bazowe'));
-  fight('Morale ucieczki', unitExtraField(u, 'Morale ucieczki'));
+  fight(t('k05b-jednostki-ruch-mapa'), u.Ruch, n => `${n} hex`);
+  fight(t('k05b-jednostki-ruch-bitwa'), u['Ruch w bitwie (heksy)'], n => `${n} hex`);
+  fight(t('k05b-jednostki-zasieg'), u['Zasięg ataku (hex)']);
+  fight(t('k05b-jednostki-pociski'), u['Ilość pocisków']);
+  fight(t('k05b-jednostki-widok-pola'), u['Widok pola'], n => `${n} hex`);
+  fight(t('k05b-jednostki-kara-flanki'), u['Kara obrony z flanki (%)'], n => `${n}%`);
+  fight(t('k05b-jednostki-kara-od-tylu'), u['Kara obrony z tyłu (%)'], n => `${n}%`);
+  fight(t('k05b-jednostki-prog-dezercji'), u['Próg dezercji (% health)'], n => `${Math.round(n * 100)}% HP`);
+  fight(t('k05b-jednostki-morale-bazowe'), unitExtraField(u, 'Morale bazowe'));
+  fight(t('k05b-jednostki-morale-ucieczki'), unitExtraField(u, 'Morale ucieczki'));
 
-  appendDetailSection(card, 'Ekonomia');
+  appendDetailSection(card, t('k05b-jednostki-ekonomia'));
   const gEco = appendDetailGrid(card);
-  gridDetailRow(gEco, 'Koszt rekrutacji', u['Pieniądz (koszt)'] != null ? `${u['Pieniądz (koszt)']} 💰` : null);
-  gridDetailRow(gEco, 'Utrzymanie', u['Utrzymanie (Pieniądz/turę)'] != null
+  gridDetailRow(gEco, t('k05b-jednostki-koszt-rekrutacji'), u['Pieniądz (koszt)'] != null ? `${u['Pieniądz (koszt)']} 💰` : null);
+  gridDetailRow(gEco, t('k05b-jednostki-utrzymanie'), u['Utrzymanie (Pieniądz/turę)'] != null
     ? `${u['Utrzymanie (Pieniądz/turę)']} ${cityPanelChipIconWrap('res-treasury', 14)}`
     : null);
   const resUpkeep = unitResourceUpkeep(u);
@@ -147,19 +149,19 @@ export function _legacyBuildUnitDetailCard(u: UnitDef, data: GameData): HTMLDivE
   if (resUpkeepKeys.length > 0) {
     gridDetailRow(
       gEco,
-      'Utrzymanie surowców',
+      t('k05b-jednostki-utrzymanie-surowcow'),
       formatResourceUpkeepSummary(resUpkeep) + '/t',
     );
   }
-  gridDetailRow(gEco, 'Żywność', u['żywność/turę'] != null ? `${u['żywność/turę']}` : null);
-  gridDetailRow(gEco, 'Ludność', u.Ludność != null ? String(u.Ludność) : null);
+  gridDetailRow(gEco, t('k05b-jednostki-zywnosc'), u['żywność/turę'] != null ? `${u['żywność/turę']}` : null);
+  gridDetailRow(gEco, t('k05b-jednostki-ludnosc'), u.Ludność != null ? String(u.Ludność) : null);
   const surow = u.Surowiec;
   const surowIl = u['Surowiec (ilość)'];
   if (surow && !isEmptyDataVal(surow)) {
-    gridDetailRow(gEco, 'Surowiec', surowIl != null ? `${surow} × ${surowIl}` : String(surow));
+    gridDetailRow(gEco, t('k05b-jednostki-surowiec'), surowIl != null ? `${surow} × ${surowIl}` : String(surow));
   }
 
-  appendDetailSection(card, 'Technologie');
+  appendDetailSection(card, t('k05b-jednostki-technologie'));
   appendTechDetailBlock(card, data, u.Tech);
 
   return card;
@@ -174,26 +176,26 @@ export function buildRecruitTabDetailCard(city: City, unitCount: number, skarb: 
   const mpCostStd = unitManpowerCost(epoch, multipliers?.costMult ?? maxMult);
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>Rekrutacja — szczegóły</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>${t('k05b-jednostki-rekrutacja-szczegoly')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Jednostki kupujesz za pieniądz ze skarbca imperium oraz rekrutów (Manpower) z puli całej cywilizacji. ' +
-    'Werb zużywa tylko rekrutów imperium — ludność miasta nie spada. Zwiadowca — 0 kosztu Manpower. ' +
-    'Opłacone pozycje trafiają do kolejki — max 1 gotowa na turę (v0.1).';
+    /*q'*/`${t('k05b-jednostki-jednostki-kupujesz-za-pieniadz')} ` +
+    /*q'*/`${t('k05b-jednostki-werb-zuzywa-tylko-rekrutow')} ` +
+    t('k05b-jednostki-oplacone-pozycje-trafiaja-do');
   card.appendChild(intro);
-  appendDetailSection(card, 'Stan');
+  appendDetailSection(card, t('k05b-jednostki-stan'));
   const g = appendDetailGrid(card);
-  gridDetailRow(g, 'Dostępne jednostki', String(unitCount));
-  gridDetailRow(g, 'Skarb imperium', skarb != null ? `${skarb} 💰` : '—');
+  gridDetailRow(g, t('k05b-jednostki-dostepne-jednostki'), String(unitCount));
+  gridDetailRow(g, t('k05b-jednostki-skarb-imperium'), skarb != null ? `${skarb} 💰` : '—');
   if (mpSnap) {
-    gridDetailRow(g, 'Rekruci (pula miasta)', `${formatManpowerCompact(mpSnap.manpowerBiezacy)} / ${formatManpowerCompact(mpSnap.manpowerMax)}`);
-    gridDetailRow(g, 'Odnowa rekrutów (miasto / turę)', `+${formatManpowerCompact(mpSnap.regenPerTurn)}`);
-    gridDetailRow(g, 'Koszt Manpower (typowy)', `${formatManpowerCompact(mpSnap.kosztJednostki)} · epoka ${mpSnap.epoka}`);
+    gridDetailRow(g, t('k05b-jednostki-rekruci-pula-miasta'), `${formatManpowerCompact(mpSnap.manpowerBiezacy)} / ${formatManpowerCompact(mpSnap.manpowerMax)}`);
+    gridDetailRow(g, t('k05b-jednostki-odnowa-rekrutow-miasto-ture'), `+${formatManpowerCompact(mpSnap.regenPerTurn)}`);
+    gridDetailRow(g, t('k05b-jednostki-koszt-manpower-typowy'), `${formatManpowerCompact(mpSnap.kosztJednostki)} · ${t('k05b-jednostki-epoka-2')} ${mpSnap.epoka}`);
   } else {
-    gridDetailRow(g, 'Koszt Manpower (typowy)', `${formatManpowerCompact(mpCostStd)} · epoka ${epoch}`);
+    gridDetailRow(g, t('k05b-jednostki-koszt-manpower-typowy'), `${formatManpowerCompact(mpCostStd)} · ${t('k05b-jednostki-epoka-2')} ${epoch}`);
   }
   const rq = getProd(city.id).rekrutacja?.length ?? 0;
-  gridDetailRow(g, 'W kolejce', String(rq));
+  gridDetailRow(g, t('k05b-jednostki-w-kolejce'), String(rq));
   return card;
 }

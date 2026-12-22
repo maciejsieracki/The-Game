@@ -29,6 +29,8 @@ import { improvementIconSvg } from '../icons/brandAssets';
 import { resolveImprovementRow, resolveTechnologyRow, technologyIdFromName } from './registry';
 import type { ImprovementRow } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
+import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 const PLACEHOLDER_ICON_SVG =
   '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">' +
@@ -108,17 +110,17 @@ function hasValue(value: unknown): boolean {
 }
 
 const BONUS_LABEL: Record<string, string> = {
-  zywnosc: 'Żywność',
-  praca: 'Praca',
-  handel: 'Handel',
-  pieniadz: 'Pieniądz',
-  kamien: 'Kamień',
-  drewno: 'Drewno',
+  get zywnosc() { return tx('iar-zywnosc'); },
+  get praca() { return tx('iar-praca'); },
+  get handel() { return tx('iar-handel'); },
+  get pieniadz() { return tx('iar-pieniadz'); },
+  get kamien() { return tx('iar-kamien'); },
+  get drewno() { return tx('iar-drewno'); },
 };
 
 export const improvementAdapter: EntityCardAdapter<ImprovementRow> = (improvementRaw) => {
   const improvement = improvementRaw as FullImprovementRow;
-  const nazwa = text(improvement.nazwa) || '(bez nazwy)';
+  const nazwa = text(improvement.nazwa) || tx('iar-bez-nazwy');
   const key = NAME_TO_KEY[nazwa];
 
   // --- Charakterystyka (P-KARTA-PRZEBUDOWA-UKLAD-TECH-ULEPSZENIE-Q1, sections[1]) -------------
@@ -135,23 +137,23 @@ export const improvementAdapter: EntityCardAdapter<ImprovementRow> = (improvemen
   const bonus = improvement.bonus ?? {};
   const charRows: EntityCardRow[] = [];
   if (hasValue(improvement.typ)) {
-    charRows.push({ label: 'Typ', value: text(improvement.typ) });
+    charRows.push({ label: tx('iar-typ'), value: text(improvement.typ) });
   }
   for (const [k, v] of Object.entries(bonus)) {
     if (typeof v !== 'number' || v === 0) continue;
     charRows.push({ label: BONUS_LABEL[k] ?? k, value: `${v > 0 ? '+' : ''}${v}`, emphasize: true });
   }
   if (hasValue(improvement.bonus_obrona_proc)) {
-    charRows.push({ label: 'Obrona', value: `+${text(improvement.bonus_obrona_proc)}%` });
+    charRows.push({ label: tx('iar-obrona'), value: `+${text(improvement.bonus_obrona_proc)}%` });
   }
   if (hasValue(improvement.bonus_ruch)) {
     charRows.push({
-      label: 'Ruch',
+      label: tx('iar-ruch'),
       value: `${text(improvement.bonus_ruch)}${improvement.bonus_ruch_uwaga ? ` (${text(improvement.bonus_ruch_uwaga)})` : ''}`,
     });
   }
   const characteristicsSection: EntityCardSection = {
-    key: 'characteristics', title: 'Charakterystyka', rows: charRows,
+    key: 'characteristics', title: tx('iar-charakterystyka'), rows: charRows,
   };
 
   // --- Wymagania (teren, warunek, technologia, koszt) ----------------------------------------
@@ -168,61 +170,61 @@ export const improvementAdapter: EntityCardAdapter<ImprovementRow> = (improvemen
   const upgradeFromLinkTo = upgradeFromKey && resolveImprovementRow(upgradeFromKey) != null
     ? ({ kind: 'improvement', id: upgradeFromKey } as const) : undefined;
   const requirementRows: EntityCardRow[] = [
-    { label: 'Teren', value: text(improvement.teren) },
+    { label: tx('iar-teren'), value: text(improvement.teren) },
     {
       // T-KARTY-HISTORIA-INFRA-Q1 (c): `improvement.tech_uwaga` NIE jest już doklejane
       // do wartości — czysta nazwa technologii, bez dev-adnotacji w nawiasie. Pole
       // `tech_uwaga` w danych zostaje nietknięte (inne narzędzia mogą go używać), tylko
       // przestaje być renderowane na karcie gracza.
-      label: 'Technologia',
+      label: tx('iar-technologia'),
       value: techName,
       linkTo: techLinkTo,
     },
     {
-      label: 'Koszt (Praca)',
+      label: tx('iar-koszt-praca'),
       value: hasValue(improvement.koszt_praca)
         ? `${text(improvementWorkCostValue(improvementRaw, nazwa, improvement.koszt_praca))} P`
         : '',
     },
-    { label: 'Warunek', value: text(improvement.warunek) },
+    { label: tx('iar-warunek'), value: text(improvement.warunek) },
     {
       // T-KARTY-HISTORIA-INFRA-Q1 (c): `improvement.cywilizacje_uwaga` NIE jest już
       // doklejane — czysta lista cywilizacji, bez dev-adnotacji w nawiasie. Pole
       // `cywilizacje_uwaga` w danych zostaje nietknięte, tylko przestaje być
       // renderowane na karcie gracza.
-      label: 'Cywilizacje',
+      label: tx('iar-cywilizacje'),
       value: Array.isArray(improvement.cywilizacje) && improvement.cywilizacje.length > 0
         ? improvement.cywilizacje.join(', ')
         : '',
     },
-    { label: 'Ulepszenie bazowe', value: upgradeFromKey, linkTo: upgradeFromLinkTo },
+    { label: tx('iar-ulepszenie-bazowe'), value: upgradeFromKey, linkTo: upgradeFromLinkTo },
   ].filter((r) => hasValue(r.value));
   const requirementsSection: EntityCardSection = {
-    key: 'requirements', title: 'Wymagania', rows: requirementRows,
+    key: 'requirements', title: tx('iar-wymagania'), rows: requirementRows,
   };
 
   // --- Surowce i terytorium --------------------------------------------------------------------
   const resourceRows: EntityCardRow[] = [];
   if (hasValue(improvement.surowiecOdblokowany)) {
     resourceRows.push({
-      label: 'Odblokowuje surowiec',
+      label: tx('iar-odblokowuje-surowiec'),
       value: text(improvement.surowiecOdblokowany),
     });
   }
   if (hasValue(improvement.surowiec_ilosc_tura)) {
-    resourceRows.push({ label: 'Produkcja surowca', value: `${text(improvement.surowiec_ilosc_tura)} / turę` });
+    resourceRows.push({ label: tx('iar-produkcja-surowca'), value: `${text(improvement.surowiec_ilosc_tura)} ${tx('iar-ture')}` });
   }
   if (hasValue(improvement.zasieg_terytorium)) {
-    resourceRows.push({ label: 'Zasięg terytorium', value: `${text(improvement.zasieg_terytorium)} pól` });
+    resourceRows.push({ label: tx('iar-zasieg-terytorium'), value: `${text(improvement.zasieg_terytorium)} ${tx('iar-pol')}` });
   }
   if (hasValue(improvement.zasieg_kontroli)) {
-    resourceRows.push({ label: 'Zasięg kontroli', value: `${text(improvement.zasieg_kontroli)} pól` });
+    resourceRows.push({ label: tx('iar-zasieg-kontroli'), value: `${text(improvement.zasieg_kontroli)} ${tx('iar-pol')}` });
   }
   if (hasValue(improvement.zasieg_pol)) {
-    resourceRows.push({ label: 'Zasięg wpływu na pola', value: `${text(improvement.zasieg_pol)} pól` });
+    resourceRows.push({ label: tx('iar-zasieg-wplywu-na-pola'), value: `${text(improvement.zasieg_pol)} ${tx('iar-pol')}` });
   }
   const resourceSection: EntityCardSection = {
-    key: 'resources', title: 'Surowce i terytorium', rows: resourceRows,
+    key: 'resources', title: tx('iar-surowce-i-terytorium'), rows: resourceRows,
   };
 
   // --- Odblokowuje / dodatkowe informacje ------------------------------------------------------
@@ -233,20 +235,20 @@ export const improvementAdapter: EntityCardAdapter<ImprovementRow> = (improvemen
   // WYŁĄCZNIE renderowane tutaj.
   const unlockRows: EntityCardRow[] = [];
   if (hasValue(improvement.odblokowuje)) {
-    unlockRows.push({ label: 'Odblokowuje', value: text(improvement.odblokowuje) });
+    unlockRows.push({ label: tx('iar-odblokowuje'), value: text(improvement.odblokowuje) });
   }
   if (improvement.wycinka === true) {
-    unlockRows.push({ label: 'Wycinka lasu', value: 'Tak — usuwa nakładkę Las' });
+    unlockRows.push({ label: tx('iar-wycinka-lasu'), value: tx('iar-tak-usuwa-nakladke-las') });
   }
   if (improvement.bonus_wymaga_obozowania === true) {
-    unlockRows.push({ label: 'Wymaga obozowania', value: 'Tak' });
+    unlockRows.push({ label: tx('iar-wymaga-obozowania'), value: tx('iar-tak') });
   }
   const unlockSection: EntityCardSection = {
-    key: 'unlocks', title: 'Dodatkowe informacje', rows: unlockRows,
+    key: 'unlocks', title: tx('iar-dodatkowe-informacje'), rows: unlockRows,
   };
 
   const subtitleParts = [
-    hasValue(improvement.epoka) ? `Epoka ${text(improvement.epoka)}` : null,
+    hasValue(improvement.epoka) ? `${tx('iar-epoka')} ${valueLabel(text(improvement.epoka))}` : null,
     hasValue(improvement.typ) ? text(improvement.typ) : null,
   ].filter((x): x is string => !!x);
 

@@ -9,6 +9,7 @@ import { cityPanelChipIconWrap } from './k01a-fundament';
 import type { GarrisonUnit } from './k01a-fundament';
 import { openEntityCard } from '../entityCards/renderer';
 import { cfg } from './k05b-host';
+import { t } from '../../i18n'; // i18n-overlay
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:9577-9592
 export function renderSplitPane(
@@ -40,7 +41,7 @@ export function appendGarrisonUnitChip(parent: HTMLElement, u: GarrisonUnit): vo
     `<span class="gi">${cityPanelChipIconWrap('tb-army', 14)}</span><span class="gn">${u.nazwa}</span>` +
     `<span class="hpb"><span class="hpf ${low ? 'hpl' : ''}" style="width:${pct}%"></span></span>`;
   chip.title = `${u.nazwa} · ${hp}/${max} HP`
-    + (isHidden ? ' · w koszarach (ufortyfikowana)' : '');
+    + (isHidden ? /*q'*/` · ${t('k05b-widgety-w-koszarach-ufortyfikowana')}` : '');
   if (cfg.onLeaveGarrison) {
     const leaveBtn = document.createElement('button');
     leaveBtn.type = 'button';
@@ -48,9 +49,9 @@ export function appendGarrisonUnitChip(parent: HTMLElement, u: GarrisonUnit): vo
     leaveBtn.textContent = '−';
     leaveBtn.disabled = !isHidden;
     leaveBtn.title = isHidden
-      ? `Odfortyfikuj — ${u.nazwa} zostaje na heksie miasta`
-      : `${u.nazwa} — już na heksie miasta (sterowanie z mapy)`;
-    leaveBtn.setAttribute('aria-label', isHidden ? `Odfortyfikuj — ${u.nazwa}` : u.nazwa);
+      ? `${t('k05b-widgety-odfortyfikuj-nazwa-zostaje-na', { nazwa: String(u.nazwa) })}`
+      : `${u.nazwa} — ${t('k05b-widgety-juz-na-heksie-miasta')}`;
+    leaveBtn.setAttribute('aria-label', isHidden ? `${t('k05b-widgety-odfortyfikuj')} ${u.nazwa}` : u.nazwa);
     if (isHidden) {
       leaveBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -70,7 +71,7 @@ export function improvementRangeRow(grid: HTMLElement, key: string, nazwa: strin
   grid.appendChild(lEl);
   const vBtn = el('button', 'dc-v dc-v-btn');
   vBtn.type = 'button';
-  vBtn.textContent = `${count}× — szczegóły →`;
+  vBtn.textContent = `${count}${t('k05b-widgety-szczegoly')} →`;
   vBtn.setAttribute('data-entity-kind', 'improvement');
   vBtn.setAttribute('data-entity-id', key);
   vBtn.addEventListener('click', () => openEntityCard('improvement', key, { mode: 'dialog' }));

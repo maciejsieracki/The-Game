@@ -45,6 +45,8 @@ type CounterDef = { 'Typ atakujący'?: unknown; 'Cel (typ)'?: unknown; Bonus?: u
 import { unitInfographicLabel, unitInfographicSvg } from '../unitInfographic';
 import { resolveTechnologyRow, resolveUnitRow, technologyIdFromName, unitToSlug } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
+import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 const COUNTERS = staticCatalog().counters as unknown as CounterDef[];
 
@@ -129,24 +131,24 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
   // tematu — inne testy (`entity-card-cross-links-nested-overlay-test.cjs`) i realne
   // karty w grze linkują po tej dokładnej etykiecie wiersza; zmiana samego słowa nie
   // była wymagana przez dispatch (konsoliduje TREŚĆ sekcji, nie nazwy wierszy).
-  const techRow: EntityCardRow = { label: 'Technologia', value: techName };
+  const techRow: EntityCardRow = { label: tx('uar-technologia'), value: techName };
   if (techSlug != null && resolveTechnologyRow(techSlug) != null) {
     techRow.linkTo = { kind: 'technology', id: techSlug };
   }
   const reqRows: EntityCardRow[] = [
     techRow,
-    { label: 'Kultura', value: text(unit.Kultura) },
-    { label: 'Budynek rekrutujący', value: extra(unit, 'Budynek') },
+    { label: tx('uar-kultura'), value: text(unit.Kultura) },
+    { label: tx('uar-budynek-rekrutujacy'), value: extra(unit, 'Budynek') },
   ].filter((r) => hasValue(r.value));
-  if (reqRows.length === 0) reqRows.push({ label: 'Wymagania', value: 'brak — dostępna od startu' });
-  const requirementsSection: EntityCardSection = { key: 'requirements', title: 'Wymagania', rows: reqRows };
+  if (reqRows.length === 0) reqRows.push({ label: tx('uar-wymagania'), value: tx('uar-brak-dostepna-od-startu') });
+  const requirementsSection: EntityCardSection = { key: 'requirements', title: tx('uar-wymagania'), rows: reqRows };
 
   // --- 3. OPIS — proza, slot ZAWSZE obecny na indeksie 1 (patrz komentarz nad adapterem) —
   // dopóki `Opis` nie istnieje w danych (dziś: 0/75), sekcja jest zawsze niewidoczna
   // (renderer pomija pustą sekcję), zero wymyślonej treści. -----------------------------------
   const opis = extra(unit, 'Opis');
   const descriptionSection: EntityCardSection = {
-    key: 'description', title: 'Opis',
+    key: 'description', title: tx('uar-opis'),
     rows: opis ? [{ label: '', value: opis }] : [],
     layout: 'prose',
   };
@@ -155,56 +157,56 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
 
   // --- 5. TOP 3 — jeśli dane istnieją (dziś: 0/75, batch przyszłej fali) ---------------------
   const top3 = top3Of(unit);
-  if (top3.length > 0) sections.push({ key: 'top3', title: 'Top 3', rows: top3, layout: 'top3' });
+  if (top3.length > 0) sections.push({ key: 'top3', title: tx('uar-top-3'), rows: top3, layout: 'top3' });
 
   // --- 6. CHARAKTERYSTYKA — Linia/Klasa/Typ/Zastępuje -----------------------------------------
   const replacesName = text(unit['W zamian za']);
   // "Zastępuje" — nazwa jednostki-poprzednika; link tylko gdy realnie istnieje w
   // `UNIT_MAP` (ten sam wzorzec zabezpieczenia co dla „Wymagana technologia" wyżej).
   const replacesSlug = replacesName ? unitToSlug(replacesName) : null;
-  const replacesRow: EntityCardRow = { label: 'Zastępuje', value: replacesName };
+  const replacesRow: EntityCardRow = { label: tx('uar-zastepuje'), value: replacesName };
   if (replacesSlug != null && resolveUnitRow(replacesSlug) != null) {
     replacesRow.linkTo = { kind: 'unit', id: replacesSlug };
   }
   const characteristicsRows: EntityCardRow[] = [
-    { label: 'Linia', value: text(unit['Rola (linia)']) },
-    { label: 'Klasa', value: extra(unit, 'Klasa') },
-    { label: 'Typ', value: text(unit.Typ) },
+    { label: tx('uar-linia'), value: text(unit['Rola (linia)']) },
+    { label: tx('uar-klasa'), value: extra(unit, 'Klasa') },
+    { label: tx('uar-typ'), value: text(unit.Typ) },
     replacesRow,
   ].filter((r) => hasValue(r.value));
-  sections.push({ key: 'characteristics', title: 'Charakterystyka', rows: characteristicsRows });
+  sections.push({ key: 'characteristics', title: tx('uar-charakterystyka'), rows: characteristicsRows });
 
   // --- 7a. STATYSTYKI BOJOWE — PODSTAWOWE, zawsze widoczne ------------------------------------
   const basicRows: EntityCardRow[] = [
-    { label: 'Atak', value: text(unit.Atak) },
-    { label: 'Obrona', value: text(unit.Obrona) },
-    { label: 'HP', value: text(unit.Health) },
-    { label: 'Pancerz', value: text(unit.Pancerz) },
-    { label: 'Przebicie', value: text(unit.Przebicie) },
-    { label: 'Ruch', value: hasValue(unit.Ruch) ? `${text(unit.Ruch)} hex` : '' },
-    { label: 'Zasięg', value: hasValue(unit['Zasięg ataku (hex)']) ? `${text(unit['Zasięg ataku (hex)'])} hex` : '' },
+    { label: tx('uar-atak'), value: text(unit.Atak) },
+    { label: tx('uar-obrona'), value: text(unit.Obrona) },
+    { label: tx('uar-hp'), value: text(unit.Health) },
+    { label: tx('uar-pancerz'), value: text(unit.Pancerz) },
+    { label: tx('uar-przebicie'), value: text(unit.Przebicie) },
+    { label: tx('uar-ruch'), value: hasValue(unit.Ruch) ? `${text(unit.Ruch)} hex` : '' },
+    { label: tx('uar-zasieg'), value: hasValue(unit['Zasięg ataku (hex)']) ? `${text(unit['Zasięg ataku (hex)'])} hex` : '' },
   ].filter((r) => hasValue(r.value));
-  sections.push({ key: 'combat', title: 'Statystyki bojowe', rows: basicRows });
+  sections.push({ key: 'combat', title: tx('uar-statystyki-bojowe'), rows: basicRows });
 
   // --- 7b. STATYSTYKI ZAAWANSOWANE — sekcja ROZWIJANA, domyślnie ZWINIĘTA ---------------------
   const progDezercji = unit['Próg dezercji (% health)'];
   const advancedRows: EntityCardRow[] = [
-    { label: 'Atak dystansowy', value: text(unit['Atak dystansowy']) },
-    { label: 'Obrażenia broni', value: text(unit.Uderzenie) },
-    { label: 'Bonus szarży', value: extra(unit, 'Bonus szarży') },
-    { label: 'Ruch (bitwa)', value: hasValue(unit['Ruch w bitwie (heksy)']) ? `${text(unit['Ruch w bitwie (heksy)'])} hex` : '' },
-    { label: 'Pociski', value: text(unit['Ilość pocisków']) },
-    { label: 'Widok pola', value: hasValue(unit['Widok pola']) ? `${text(unit['Widok pola'])} hex` : '' },
-    { label: 'Kara flanki', value: hasValue(unit['Kara obrony z flanki (%)']) ? `${text(unit['Kara obrony z flanki (%)'])}%` : '' },
-    { label: 'Kara od tyłu', value: hasValue(unit['Kara obrony z tyłu (%)']) ? `${text(unit['Kara obrony z tyłu (%)'])}%` : '' },
-    { label: 'Próg dezercji', value: progDezercji != null ? `${Math.round(Number(progDezercji) * 100)}% HP` : '' },
-    { label: 'Morale bazowe', value: extra(unit, 'Morale bazowe') },
-    { label: 'Morale ucieczki', value: extra(unit, 'Morale ucieczki') },
+    { label: tx('uar-atak-dystansowy'), value: text(unit['Atak dystansowy']) },
+    { label: tx('uar-obrazenia-broni'), value: text(unit.Uderzenie) },
+    { label: tx('uar-bonus-szarzy'), value: extra(unit, 'Bonus szarży') },
+    { label: tx('uar-ruch-bitwa'), value: hasValue(unit['Ruch w bitwie (heksy)']) ? `${text(unit['Ruch w bitwie (heksy)'])} hex` : '' },
+    { label: tx('uar-pociski'), value: text(unit['Ilość pocisków']) },
+    { label: tx('uar-widok-pola'), value: hasValue(unit['Widok pola']) ? `${text(unit['Widok pola'])} hex` : '' },
+    { label: tx('uar-kara-flanki'), value: hasValue(unit['Kara obrony z flanki (%)']) ? `${text(unit['Kara obrony z flanki (%)'])}%` : '' },
+    { label: tx('uar-kara-od-tylu'), value: hasValue(unit['Kara obrony z tyłu (%)']) ? `${text(unit['Kara obrony z tyłu (%)'])}%` : '' },
+    { label: tx('uar-prog-dezercji'), value: progDezercji != null ? `${Math.round(Number(progDezercji) * 100)}% HP` : '' },
+    { label: tx('uar-morale-bazowe'), value: extra(unit, 'Morale bazowe') },
+    { label: tx('uar-morale-ucieczki'), value: extra(unit, 'Morale ucieczki') },
   ].filter((r) => hasValue(r.value));
   if (advancedRows.length > 0) {
     sections.push({
       key: 'combat-advanced',
-      title: `Statystyki zaawansowane (${advancedRows.length})`,
+      title: `${tx('uar-statystyki-zaawansowane-advanc', { advancedRows: String(advancedRows.length) })}`,
       rows: advancedRows,
       collapsible: true,
       openDefault: false,
@@ -219,7 +221,7 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
   if (counters.length > 0) {
     sections.push({
       key: 'counters',
-      title: 'Kontry (bonusy przeciw typom)',
+      title: tx('uar-kontry-bonusy-przeciw-typom'),
       rows: counters.map((c) => ({ label: c, value: '' })),
       layout: 'pills',
     });
@@ -228,39 +230,39 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
   // --- 9. KOSZTY — DWIE osobne pod-sekcje: „Koszt rekrutacji" i „Utrzymanie" (dotąd jedna
   // sekcja „Koszty i utrzymanie" mieszała jednorazowy wydatek z co-turowym) -------------------
   const recruitRows: EntityCardRow[] = [
-    { label: 'Koszt Pieniądza', value: text(unit['Pieniądz (koszt)']) },
+    { label: tx('uar-koszt-pieniadza'), value: text(unit['Pieniądz (koszt)']) },
     {
-      label: 'Koszt surowca',
+      label: tx('uar-koszt-surowca'),
       value: hasValue(unit.Surowiec) ? `${text(unit.Surowiec)} × ${text(unit['Surowiec (ilość)'])}` : '',
     },
-    { label: 'Ludność', value: text(unit.Ludność) },
+    { label: tx('uar-ludnosc'), value: text(unit.Ludność) },
   ].filter((r) => hasValue(r.value));
-  sections.push({ key: 'cost-recruit', title: 'Koszt rekrutacji', rows: recruitRows });
+  sections.push({ key: 'cost-recruit', title: tx('uar-koszt-rekrutacji'), rows: recruitRows });
 
   const upkeepRows: EntityCardRow[] = [
-    { label: 'Utrzymanie Pieniądza/turę', value: text(unit['Utrzymanie (Pieniądz/turę)']) },
+    { label: tx('uar-utrzymanie-pieniadza-ture'), value: text(unit['Utrzymanie (Pieniądz/turę)']) },
     {
-      label: 'Utrzymanie surowca/turę',
+      label: tx('uar-utrzymanie-surowca-ture'),
       value: hasValue(unit['Utrzymanie surowiec'])
         ? `${text(unit['Utrzymanie surowiec'])} × ${text(unit['Utrzymanie surowiec (ilość)'])}` : '',
     },
-    { label: 'Żywność/turę', value: text(unit['żywność/turę']) },
+    { label: tx('uar-zywnosc-ture'), value: text(unit['żywność/turę']) },
   ].filter((r) => hasValue(r.value));
-  sections.push({ key: 'cost-upkeep', title: 'Utrzymanie', rows: upkeepRows });
+  sections.push({ key: 'cost-upkeep', title: tx('uar-utrzymanie'), rows: upkeepRows });
 
   // --- Statusy — część niezależna od `options.statusLines` (dopełniane w unitInfoCard.ts).
   // Sekcja MUSI zostać (klucz `statuses`) — `unitInfoCard.ts:86` mapuje po tym kluczu i
   // dopina `options.statusLines` do jej `badges`; usunięcie ucięłoby te linie po cichu. -------
   const statusesSection: EntityCardSection = {
     key: 'statuses',
-    title: 'Statusy',
+    title: tx('uar-statusy'),
     rows: [],
-    badges: [hasValue(unit.Tech) ? 'wymaga technologii z danych' : 'brak wymogu'],
+    badges: [hasValue(unit.Tech) ? tx('uar-wymaga-technologii-z-danych') : tx('uar-brak-wymogu')],
   };
   sections.push(statusesSection);
 
   const iconSvg = unitInfographicSvg(unit, unit.Jednostka, 34) || PLACEHOLDER_ICON_SVG;
-  const subtitle = [text(unit.Epoka), text(unit.Typ), unitInfographicLabel(category)]
+  const subtitle = [valueLabel(text(unit.Epoka)), text(unit.Typ), unitInfographicLabel(category)]
     .filter(Boolean).join(' · ') || undefined;
 
   return {
@@ -276,7 +278,7 @@ export const unitAdapter: EntityCardAdapter<UnitDef> = (unit) => {
     // niż „klik nie działa". Folder = katalog `docs/encyklopedia/jednostki/`; `slug` i tak
     // zostaje znormalizowany do kanonicznego `id` zapytania przez `buildEntityCardData`.
     civpediaLink: { folder: 'jednostki', slug: unitToSlug(unit.Jednostka) },
-    statusBadges: isSuperUnit ? ['Super-jednostka'] : undefined,
+    statusBadges: isSuperUnit ? [tx('uar-super-jednostka')] : undefined,
     // `Historia` (capitalizowane, konwencja `units.json` — zgodna z `Jednostka`/
     // `Surowiec`) — pole NIE jest jeszcze zadeklarowane w `UnitDef` (dodadzą je
     // dopiero batche treści, T-KARTY-HISTORIA-INFRA-Q1 to wyłącznie infrastruktura);

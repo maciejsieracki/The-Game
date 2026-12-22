@@ -12,6 +12,8 @@ import { appendOwnedBuildingRow } from './k06b-kolejki';
 // REPIN UI-3-E (U3E-Z1/Z3): web game/city-siege-state i game/manpower (`formatManpowerCompact`) — adapter k-ui3e-web.
 import { CITY_SIEGE_RECRUIT_BLOCK_PL, formatManpowerCompact } from './k-ui3e-web';
 import { isCityUnderSiegeK as isCityUnderSiege } from './k-ui3e-host';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── K06B-Z5: typy pinu (alias any; zgodność z viewmodel/types.ts NIE_ZMIERZONO) ─────────────────────────────
 type City = any;
@@ -101,16 +103,16 @@ export function appendPodzialPracyInfo(
 
   const chips = el('div', 'chip-row praca-split-chips');
   chips.innerHTML =
-    statChipBrand('res-work', 'Miasto', praca ? signed(praca.total) : '—', resourceTextClass('praca')) +
-    statChipBrand('cp-buildings', 'Budynki', praca ? `+${praca.doBudynkow}` : '—', 'gold') +
-    statChipBrand('chip-crate', PULA_LBL, praca ? `+${praca.doPuli}` : '—', 'blue');
+    statChipBrand('res-work', t('k06b-jednostki-miasto'), praca ? signed(praca.total) : '—', resourceTextClass('praca')) +
+    statChipBrand('cp-buildings', t('k06b-jednostki-budynki'), praca ? `+${praca.doBudynkow}` : '—', 'gold') +
+    statChipBrand('chip-crate', /*=PULA_LBL*/t('k06b-jednostki-ulepszenia-pula'), praca ? `+${praca.doPuli}` : '—', 'blue');
   mount.appendChild(chips);
 
   const info = el('div', 'praca-split-info');
 
   const rowTotal = el('div', 'psi-row');
   rowTotal.innerHTML =
-    `<span class="psi-lbl">${psiRowLabel('res-work', 'Praca w mieście')}</span>` +
+    `<span class="psi-lbl">${psiRowLabel('res-work', t('k06b-jednostki-praca-w-miescie'))}</span>` +
     `<span class="psi-val ${resourceTextClass('praca')}">${praca ? signed(praca.total) + cityPanelChipIconWrap('res-work', 16) : '—'}</span>`;
   info.appendChild(rowTotal);
 
@@ -128,12 +130,12 @@ export function appendPodzialPracyInfo(
     );
     budSub =
       `${front.nazwa}: ${prod.postep}/${front.koszt}${cityPanelChipIconWrap('res-work', 14)}` +
-      (paused ? ' · wstrzymana' : eta != null ? ` · ~${eta} ${tury(eta)}` : praca.doBudynkow > 0 ? '' : ' · brak pracy');
+      (paused ? /*q'*/` · ${t('k06b-jednostki-wstrzymana')}` : eta != null ? ` · ~${eta} ${tury(eta)}` : praca.doBudynkow > 0 ? '' : /*q'*/` · ${t('k06b-jednostki-brak-pracy')}`);
   }
   const budLbl = psiRowLabel(
     'cp-buildings',
-    'Kolejka budowy',
-    front ? undefined : 'Kolejka budowy pusta — wybierz Buduj w lewym railu',
+    t('k06b-jednostki-kolejka-budowy'),
+    front ? undefined : t('k06b-jednostki-kolejka-budowy-pusta-wybierz'),
   );
   rowBud.innerHTML =
     `<span class="psi-lbl">${budLbl}</span>` +
@@ -141,20 +143,20 @@ export function appendPodzialPracyInfo(
   info.appendChild(rowBud);
 
   const rowPool = el('div', 'psi-row');
-  const poolTip = `${constStr('PODZIAL_PRACY_PULA_TIP')} Zapas całej cywilizacji: ${pool} Pracy.`;
+  const poolTip = `${valueLabel(constStr('PODZIAL_PRACY_PULA_TIP'))} ${t('k06b-jednostki-zapas-calej-cywilizacji-pool', { pool: String(pool) })}`;
   rowPool.innerHTML =
-    `<span class="psi-lbl">${psiRowLabel('chip-crate', constStr('PODZIAL_PRACY_PULA_LBL_PELNA'), poolTip)}</span>` +
+    `<span class="psi-lbl">${psiRowLabel('chip-crate', valueLabel(constStr('PODZIAL_PRACY_PULA_LBL_PELNA')), poolTip)}</span>` +
     `<span class="psi-val blue">${praca ? `${signed(praca.doPuli)} (${praca.pctPuli}%)` : '—'}` +
-    `<div class="psi-sub">Zapas Pracy na ulepszenia pól: ${pool}${cityPanelChipIconWrap('res-work', 14)} · farma, kamieniołom, projekty mapy</div></span>`;
+    `<div class="psi-sub">${t('k06b-jednostki-zapas-pracy-na-ulepszenia', { pool: String(pool), cityPanelChipIco: String(cityPanelChipIconWrap('res-work', 14)) })}</div></span>`;
   info.appendChild(rowPool);
 
   const rowSkarb = el('div', 'psi-row');
-  const rqSub = rq.length > 0 ? `Kolejka rekrutacji: ${rq.length} · opłacone złotem` : '';
+  const rqSub = rq.length > 0 ? `${t('k06b-jednostki-kolejka-rekrutacji-rq-oplacone', { rq: String(rq.length) })}` : '';
   const skarbTip = rq.length > 0
     ? undefined
-    : 'Jednostki kupujesz za złoto ze skarbca (zakładka Rekrut.)';
+    : t('k06b-jednostki-jednostki-kupujesz-za-zloto');
   rowSkarb.innerHTML =
-    `<span class="psi-lbl">${psiRowLabel('res-treasury', 'Skarbiec', skarbTip)}</span>` +
+    `<span class="psi-lbl">${psiRowLabel('res-treasury', t('k06b-jednostki-skarbiec'), skarbTip)}</span>` +
     `<span class="psi-val ${resourceTextClass('skarbiec')}">${skarb}${skarbDelta !== 0 ? ` (${signed(skarbDelta)})` : ''}` +
     `${rqSub ? `<div class="psi-sub">${rqSub}</div>` : ''}</span>`;
   info.appendChild(rowSkarb);
@@ -167,13 +169,13 @@ export function buildOwnedBuildingsDetailCard(city: City, data: GameData | null)
   const card = el('div', 'detail-card');
   const built = cfg.getBuiltBuildingIds?.(city.id);
   card.appendChild(el('div', 'dc-h',
-    `<span>Budynki w mieście${built ? ' (' + built.length + ')' : ''}</span>`));
+    `<span>${t('k06b-jednostki-budynki-w-miescie')}${built ? ' (' + built.length + ')' : ''}</span>`));
   if (!data) {
-    card.appendChild(el('div', 'dc-note', 'Brak danych gry'));
+    card.appendChild(el('div', 'dc-note', t('k06b-jednostki-brak-danych-gry')));
     return card;
   }
   if (!built || built.length === 0) {
-    card.appendChild(el('div', 'dc-note', '(brak — zbuduj pierwszy)'));
+    card.appendChild(el('div', 'dc-note', t('k06b-jednostki-brak-zbuduj-pierwszy')));
     return card;
   }
   const totalUpkeep = sumOwnedBuildingsUpkeep(built, data, city);
@@ -181,7 +183,7 @@ export function buildOwnedBuildingsDetailCard(city: City, data: GameData | null)
   const summary = el('div', 'bld-owned-summary');
   summary.innerHTML =
     formatBuildingUpkeepTotalHtml(totalUpkeep, totalResUpkeep) +
-  ` · kliknij budynek — pełne szczegóły`;
+  ` · ${t('k06b-jednostki-kliknij-budynek-pelne-szczegol')}`;
   card.appendChild(summary);
   const groups = groupBuiltBuildingIds(built, data.buildings);
   for (const { grupa, ids } of groups) {
@@ -236,7 +238,7 @@ export function buildUnitDetailCardViaEntityCard(u: UnitDef, data: GameData): HT
   const card = renderEntityCard(cardData) as HTMLDivElement;
   card.classList.add('unit-detail-card', 'bld-detail-card');
 
-  const techBody = beginBuildingDetailTile(card, 'Technologie');
+  const techBody = beginBuildingDetailTile(card, t('k06b-jednostki-technologie'));
   appendTechDetailBlock(techBody, data, u.Tech);
 
   return card;
@@ -313,7 +315,7 @@ export function appendUnitRecruitCompactRow(
   const recruitOk = Object.keys(stockMissing).length === 0;
   // R-WEB-SIEGE-BLOCKADE-NO-RECRUIT-REINFORCE-Q1: oblężone miasto -- przycisk nieaktywny z powodem (PL).
   const siegeBlocked = isCityUnderSiege([city], city);
-  const effectiveDisabledReason = siegeBlocked ? CITY_SIEGE_RECRUIT_BLOCK_PL : opts?.disabledReason;
+  const effectiveDisabledReason = siegeBlocked ? valueLabel(CITY_SIEGE_RECRUIT_BLOCK_PL) : opts?.disabledReason;
   const row = buildUnitRecruitCard({
     udef,
     unitLabel: opts?.unitLabel,
@@ -330,13 +332,13 @@ export function appendUnitRecruitCompactRow(
     stockChipsHtml: unitStockCostChipsHtml(udef, city),
     resourceUpkeepChipsHtml: unitResourceUpkeepChipsHtml(udef),
     stockMissingLabel: !recruitOk
-      ? 'Brakuje w magazynie: ' + Object.entries(stockMissing)
+      ? /*q'*/`${t('k06b-jednostki-brakuje-w-magazynie')} ` + Object.entries(stockMissing)
         .map(([k, v]) => `${v} ${stockResourceLabel(k)}`)
         .join(', ')
       : undefined,
     disabledReason: effectiveDisabledReason,
     manpowerMissingLabel: mpMissing != null && mpMissing > 0
-      ? `Brakuje rekrutów: ${formatManpowerCompact(mpMissing)}`
+      ? `${t('k06b-jednostki-brakuje-rekrutow')} ${formatManpowerCompact(mpMissing)}`
       : undefined,
     initialQuantity: recruitQuantityDrafts.get(recruitDraftKey(city.id, item.id)),
     onQuantityChange: (q: any) => { recruitQuantityDrafts.set(recruitDraftKey(city.id, item.id), q); },
@@ -387,9 +389,9 @@ function appendRecruitmentQueue(
     : 'margin-top:0.5em;border-top:1px solid var(--border);padding-top:0.35em;';
   const qh = el('div', opts?.w4 ? 'civ-w4-section-hd' : 'gold');
   if (opts?.w4) {
-    qh.textContent = 'Kolejka rekrutacji';
+    qh.textContent = t('k06b-jednostki-kolejka-rekrutacji');
   } else {
-    qh.textContent = 'Kolejka rekrutacji:';
+    qh.textContent = t('k06b-jednostki-kolejka-rekrutacji-2');
     qh.style.cssText = 'font-size:0.78em;font-weight:700;margin-bottom:0.22em;';
   }
   wrap.appendChild(qh);
@@ -408,7 +410,7 @@ function appendRecruitmentQueue(
       if (player) qi.classList.add('qitem-draggable');
       if (player) {
         const grip = el('span', 'qitem-grip', '⋮⋮');
-        grip.title = 'Przeciągnij, aby zmienić kolejność';
+        grip.title = t('k06b-jednostki-przeciagnij-aby-zmienic-kolejn');
         qi.appendChild(grip);
       }
       const iconSpan = productionQueueIconSpan(data, it);
@@ -423,33 +425,33 @@ function appendRecruitmentQueue(
       qi.appendChild(qLabel);
       const costEl = el('span', 'qitem-cost');
       costEl.innerHTML = `${it.koszt} ${cityPanelChipIconWrap('res-treasury', 14)}`;
-      costEl.title = `Opłacone ze skarbca: ${it.koszt}`;
+      costEl.title = `${t('k06b-jednostki-oplacone-ze-skarbca')} ${it.koszt}`;
       qi.appendChild(costEl);
       const unitsPerTurn = unitRecruitmentCapacityForCity(city, 1);
       const recruitmentEtaTurns = unitsPerTurn > 0 ? Math.ceil((i + 1) / unitsPerTurn) : null;
       const etaEl = el('span', 'qitem-eta');
       etaEl.textContent = recruitmentEtaTurns === null
-        ? 'brak tempa'
-        : recruitmentEtaTurns === 1 ? 'nast. tura' : `~${recruitmentEtaTurns} ${tury(recruitmentEtaTurns)}`;
+        ? t('k06b-jednostki-brak-tempa')
+        : recruitmentEtaTurns === 1 ? t('k06b-jednostki-nast-tura') : `~${recruitmentEtaTurns} ${tury(recruitmentEtaTurns)}`;
       etaEl.title = recruitmentEtaTurns === null
-        ? 'Brak dostępnego limitu rekrutacji na turę'
-        : `Szacunek: ${recruitmentEtaTurns} ${tury(recruitmentEtaTurns)} (limit rekrutacji na turę: ${unitsPerTurn})`;
+        ? t('k06b-jednostki-brak-dostepnego-limitu-rekruta')
+        : `${t('k06b-jednostki-szacunek-recruitmentetatu-recr', { recruitmentEtaTu: String(recruitmentEtaTurns), recruitmentEtaTu2: String(tury(recruitmentEtaTurns)), unitsPerTurn: String(unitsPerTurn) })}`;
       qi.appendChild(etaEl);
       if (player) {
         const up = el('button', 'btn btn-sm', '↑');
         up.style.cssText = 'padding:0 0.35em;';
         (up as HTMLButtonElement).disabled = i <= 0;
-        up.setAttribute('aria-label', `Przesuń „${it.nazwa}” wyżej w kolejce rekrutacji`);
+        up.setAttribute('aria-label', `${t('k06b-jednostki-przesun-nazwa-wyzej-w', { nazwa: String(it.nazwa) })}`);
         up.addEventListener('click', () => moveRecruitmentQueueItemBy(city, i, -1, opts?.onMutated));
         const down = el('button', 'btn btn-sm', '↓');
         down.style.cssText = 'padding:0 0.35em;';
         (down as HTMLButtonElement).disabled = i >= rq.length - 1;
-        down.setAttribute('aria-label', `Przesuń „${it.nazwa}” niżej w kolejce rekrutacji`);
+        down.setAttribute('aria-label', `${t('k06b-jednostki-przesun-nazwa-nizej-w', { nazwa: String(it.nazwa) })}`);
         down.addEventListener('click', () => moveRecruitmentQueueItemBy(city, i, 1, opts?.onMutated));
         const x = el('button', 'btn btn-sm', '✕');
         x.style.cssText = 'padding:0 0.35em;';
-        x.title = 'Usuń z kolejki (zwrot opłaty do skarbca)';
-        x.setAttribute('aria-label', `Usuń „${it.nazwa}” z kolejki rekrutacji (zwrot opłaty)`);
+        x.title = t('k06b-jednostki-usun-z-kolejki-zwrot');
+        x.setAttribute('aria-label', `${t('k06b-jednostki-usun-nazwa-z-kolejki', { nazwa: String(it.nazwa) })}`);
         x.addEventListener('click', () => cancelRecruitmentQueueItem(city, i, opts?.onMutated));
         qi.appendChild(up);
         qi.appendChild(down);

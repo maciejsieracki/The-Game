@@ -9,6 +9,7 @@ import { iconHtml } from './icons/iconRegistry';
 import { scienceOwlIconSized } from './icons/scienceOwlIcon';
 import { scienceProgressRingHtml } from './icons/scienceProgressRing';
 import { signedPl } from './formatPl';
+import { t } from '../i18n'; // i18n-overlay
 
 function escHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -118,5 +119,5 @@ export function chip6cSep(): string {
  * liczby podaje wywołujący z tych samych pól HUD-state co wartości widoczne na chipie.
  */
 export function formatGrossNet(gross: number, net: number, unit?: string): string {
-  return `BRUTTO ${signedPl(gross)} \u2192 NETTO ${signedPl(net)}${unit ? ' ' + unit : ''}`;
+  return `${t('hcc-brutto-gross-netto', { gross: String(signedPl(gross)) }/*uU*/)} ${signedPl(net)}${unit ? ' ' + unit : ''}`;
 }

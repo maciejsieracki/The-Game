@@ -12,6 +12,7 @@
  *   → EXIT 0 ⇔ każda mutacja z zakresu [N, M) wykryta.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
@@ -93,7 +94,7 @@ for (const [idx, [name, rel, kind, before, after]] of MUTS.entries()) {
   const file = join(ROOT, rel);
   const orig = readFileSync(file);
   pending = { file, orig };
-  const txt = orig.toString('utf8');
+  const txt = pinnedBytes(orig).toString('utf8'); // patterns quote the pinned text (i18n overlay reversed)
   const count = txt.split(before).length - 1;
   if (count !== 1) {
     console.error(`MUTACJA ${name}: wzorzec występuje ${count}× w ${rel} (wymagane 1)`);

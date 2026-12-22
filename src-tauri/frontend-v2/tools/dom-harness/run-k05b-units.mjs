@@ -27,6 +27,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { bundle } from './build.mjs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -553,7 +554,9 @@ const mutantPlugin = {
     if (!MUT) return;
     b.onLoad({ filter: /k05b-(podzial|widgety|host|karty|jednostki|chipy)\.ts$/ }, (a) => {
       if (!a.path.endsWith(MUT.file)) return undefined;
-      const src = readFileSync(a.path, 'utf8');
+      const raw = readFileSync(a.path, 'utf8');
+      // The pattern quotes the pinned text; see `mutate-k05b-units.mjs`.
+      const src = raw.includes(MUT.from) ? raw : pinnedBytes(Buffer.from(raw)).toString('utf8');
       const n = src.split(MUT.from).length - 1;
       if (n !== 1) throw new Error(`mutant: oczekiwano 1 trafienia, jest ${n}: ${MUT.from}`);
       return { contents: src.replace(MUT.from, MUT.to), loader: 'ts' };

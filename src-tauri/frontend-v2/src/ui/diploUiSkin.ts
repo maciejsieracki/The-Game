@@ -6,6 +6,7 @@ import civMapJson from './icons/brand/civ-icon-map.json';
 import { CIV_BRAND_SCOPE_VARS, ensureBrandRootTokens } from './brandTokenVars';
 import { leaderPortraitUrl } from './leaderPortraits';
 import { safeKolorHex6 } from './kolorHex';
+import { t as tx } from '../i18n'; // i18n-overlay
 
 export function ensureDiploBrandScope(): void {
   ensureBrandRootTokens();
@@ -154,7 +155,7 @@ export function treatyChipsHtml(labels: readonly string[]): string {
   return `<div class="dip-treaty-row">${chips}</div>`;
 }
 
-export function dipCloseBtnHtml(title = 'Zamknij'): string {
+export function dipCloseBtnHtml(title = tx('dusn-zamknij')): string {
   const ic = dipBrandIconHtml('ui-close', 24, 'dip-close-ic');
   return ic
     ? `<button type="button" class="dip-close-btn" title="${title}" aria-label="${title}">${ic}</button>`
@@ -168,7 +169,7 @@ const DIP_CAPITAL_LOCATE_SVG =
   '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>';
 
 /** Przycisk celownika — wycentruj kamerę na stolicy państwa (callback w SILNIKU). */
-export function dipCapitalLocateBtnHtml(title = 'Pokaż stolicę na mapie'): string {
+export function dipCapitalLocateBtnHtml(title = tx('dusn-pokaz-stolice-na-mapie')): string {
   const safe = escTreatyLabel(title);
   return `<button type="button" class="dip-capital-locate" title="${safe}" aria-label="${safe}">${DIP_CAPITAL_LOCATE_SVG}</button>`;
 }

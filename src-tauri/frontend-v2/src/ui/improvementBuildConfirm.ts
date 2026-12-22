@@ -4,6 +4,7 @@
 
 import type { ImprovementBuildImpactDto as ImprovementBuildImpact } from '../viewmodel/types';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 let overlay: HTMLDivElement | null = null;
 
@@ -47,19 +48,19 @@ export function showImprovementBuildConfirmModal(
   const newLabel = impact.newLabel;
   const removedList = impact.lines.join(', ');
   const removedHtml = removedList
-    ? `<p>Zniknie: <strong>${esc(removedList)}</strong></p>`
+    ? `<p>${t('imp-removed')}<strong>${esc(removedList)}</strong></p>`
     : '';
 
   overlay = document.createElement('div');
   overlay.className = 'civ-imp-build-confirm-back';
   overlay.innerHTML =
     '<div class="civ-imp-build-confirm" role="dialog" aria-modal="true">' +
-      '<h3>Zastąpić ulepszenie?</h3>' +
-      `<p>Postawić <strong>${esc(newLabel)}</strong> na tym polu?</p>` +
+      /*q'*/`<h3>${t('imp-title')}</h3>` +
+      `<p>${t('imp-build-before')}<strong>${esc(newLabel)}</strong>${t('imp-build-after')}</p>` +
       removedHtml +
       '<div class="civ-imp-build-btns">' +
-        '<button type="button" class="civ-imp-build-cancel">Anuluj</button>' +
-        '<button type="button" class="civ-imp-build-ok">Zastąp</button>' +
+        /*q'*/`<button type="button" class="civ-imp-build-cancel">${t('imp-cancel')}</button>` +
+        /*q'*/`<button type="button" class="civ-imp-build-ok">${t('imp-replace')}</button>` +
       '</div>' +
     '</div>';
 

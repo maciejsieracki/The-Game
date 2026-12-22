@@ -13,6 +13,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -137,14 +141,14 @@ const killed = [];
 let exitCode = 0;
 try {
   for (const [id, from, to] of MUTANTS) {
-    const n = src.split(from).length - 1;
+    const n = asPinned(src, from).split(from).length - 1;
     if (n !== 1) {
       console.error(`mutant ${id}: wzorzec wystąpił ${n} razy (wymagane 1)`);
       exitCode = 2;
       break;
     }
     const mutPath = join(tmp, `${id}.ts`);
-    writeFileSync(mutPath, src.replace(from, to));
+    writeFileSync(mutPath, asPinned(src, from).replace(from, to));
     const r = spawnSync(process.execPath, [HARNESS, '--pin-dir', resolve(PIN_DIR), '--v2', mutPath], { encoding: 'utf8' });
     if (r.status === 1) killed.push(id);
     else if (EQUIVALENT[id]) {

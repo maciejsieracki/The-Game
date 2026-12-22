@@ -8,6 +8,8 @@
 
 import { getK06aState, setK06aPinnedGarrisonCityId } from './k06a-fundament';
 import { constStr, dep, valueProxy } from './k06b-deps';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── K06B-Z5: typy pinu (alias any; zgodność z viewmodel/types.ts NIE_ZMIERZONO) ─────────────────────────────
 type City = any;
@@ -70,17 +72,17 @@ export function renderTopBarGarrison(mount: HTMLElement, city: City): void {
   const label = el('button', 'civ-v-garrison-label');
   label.type = 'button';
   label.setAttribute('aria-label', count === 0
-    ? 'Garnizon pusty — kliknij, aby zobaczyć szczegóły'
-    : `Garnizon — ${count} jedn. w mieście — kliknij, aby zobaczyć listę`);
+    ? t('k06b-garnizon-garnizon-pusty-kliknij-aby')
+    : `${t('k06b-garnizon-garnizon-count-jedn-w', { count: String(count) })}`);
   setGarrisonLabelPinned(label, isPinned);
   label.title = count === 0
-    ? 'Garnizon pusty — kliknij, aby zobaczyć szczegóły'
-    : `Garnizon — ${count} jedn. w mieście · kliknij, aby zobaczyć listę`;
+    ? t('k06b-garnizon-garnizon-pusty-kliknij-aby')
+    : `${t('k06b-garnizon-garnizon-count-jedn-w-2', { count: String(count) })}`;
   const icon = el('span', 'civ-v-garrison-icon');
   icon.innerHTML = cityPanelChipIconWrap('chip-garrison', 18);
   label.appendChild(icon);
   const name = el('span');
-  name.textContent = 'Garnizon';
+  name.textContent = t('k06b-garnizon-garnizon');
   label.appendChild(name);
   const cnt = el('span', 'civ-v-garrison-count');
   cnt.textContent = units !== undefined ? String(count) : '—';
@@ -107,14 +109,14 @@ export function buildGarnizonDetailCard(
   const card = el('div', 'detail-card');
   const header = el('div', 'dc-h');
   const headerTitle = el('span');
-  headerTitle.textContent = 'Garnizon — szczegóły';
+  headerTitle.textContent = t('k06b-garnizon-garnizon-szczegoly');
   header.appendChild(headerTitle);
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'civ-v-garrison-detail-close';
   close.textContent = '×';
-  close.setAttribute('aria-label', 'Zamknij szczegóły garnizonu');
-  close.title = 'Zamknij szczegóły garnizonu';
+  close.setAttribute('aria-label', t('k06b-garnizon-zamknij-szczegoly-garnizonu'));
+  close.title = t('k06b-garnizon-zamknij-szczegoly-garnizonu');
   close.addEventListener('click', (ev: any) => {
     ev.stopPropagation();
     clearGarrisonPanel();
@@ -124,13 +126,13 @@ export function buildGarnizonDetailCard(
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Jednostki w mieście — wzmacniają prawo (porządek) i bronią przed atakiem.';
+    t('k06b-garnizon-jednostki-w-miescie-wzmacniaja');
   card.appendChild(intro);
-  appendDetailSection(card, 'Stan');
+  appendDetailSection(card, t('k06b-garnizon-stan'));
   const g = appendDetailGrid(card);
-  gridDetailRow(g, 'Jednostki', units === null ? '— (brak hooka silnika)' : count === 0 ? 'Brak garnizonu' : String(count));
+  gridDetailRow(g, t('k06b-garnizon-jednostki'), units === null ? /*q'*/`— ${t('k06b-garnizon-brak-hooka-silnika')}` : count === 0 ? t('k06b-garnizon-brak-garnizonu') : String(count));
   if (units && units.length > 0) {
-    appendDetailSection(card, 'Lista jednostek');
+    appendDetailSection(card, t('k06b-garnizon-lista-jednostek'));
     const list = el('div', 'civ-v-garrison-detail-list');
     for (const u of units) appendGarrisonUnitChip(list, u);
     card.appendChild(list);
@@ -139,24 +141,24 @@ export function buildGarnizonDetailCard(
       const allBtn = document.createElement('button');
       allBtn.type = 'button';
       allBtn.className = 'civ-v-garrison-leave-all-btn';
-      allBtn.textContent = hiddenCount > 1 ? 'Odfortyfikuj wszystkie' : 'Odfortyfikuj';
+      allBtn.textContent = hiddenCount > 1 ? t('k06b-garnizon-odfortyfikuj-wszystkie') : t('k06b-garnizon-odfortyfikuj');
       allBtn.title = hiddenCount > 1
-        ? `Odfortyfikuj wszystkie ${hiddenCount} jednostki — zostają na heksie miasta`
-        : 'Odfortyfikuj jednostkę — zostaje na heksie miasta';
+        ? `${t('k06b-garnizon-odfortyfikuj-wszystkie-hiddenc', { hiddenCount: String(hiddenCount) })}`
+        : t('k06b-garnizon-odfortyfikuj-jednostke-zostaje');
       allBtn.addEventListener('click', () => cfg.onLeaveAllGarrison?.(cityQ, cityR));
       card.appendChild(allBtn);
     }
   }
-  appendDetailSection(card, 'Wpływ na Prawo');
+  appendDetailSection(card, t('k06b-garnizon-wplyw-na-prawo'));
   const gp = appendDetailGrid(card);
-  gridDetailRow(gp, '1 jednostka', '+20 pkt Prawa (szac.)');
-  gridDetailRow(gp, '5+ jednostek', 'PrawPct do 100% (cap)');
-  gridDetailRow(gp, 'Duże miasto bez wojska', 'Kara Prawa (≥6 mieszk.)');
-  appendDetailAlgo(card, 'Mechanika', [
-    'Garnizon podnosi Prawo — tłumi bunt i niepokoje; nie podnosi znacząco Szczęścia.',
-    'Podczas oblężenia jednostki zużywają żywność z puli imperium / miasta.',
-    'Słaby garnizon = łatwiejsze zdobycie miasta przez wroga.',
-    'Utrzymanie wojska kosztuje — stacjonuj tam, gdzie naprawdę potrzebujesz porządku lub obrony.',
+  gridDetailRow(gp, t('k06b-garnizon-1-jednostka'), t('k06b-garnizon-20-pkt-prawa-szac'));
+  gridDetailRow(gp, t('k06b-garnizon-5-jednostek'), t('k06b-garnizon-prawpct-do-100-cap'));
+  gridDetailRow(gp, t('k06b-garnizon-duze-miasto-bez-wojska'), t('k06b-garnizon-kara-prawa-6-mieszk'));
+  appendDetailAlgo(card, t('k06b-garnizon-mechanika'), [
+    t('k06b-garnizon-garnizon-podnosi-prawo-tlumi'),
+    t('k06b-garnizon-podczas-oblezenia-jednostki-zu'),
+    t('k06b-garnizon-slaby-garnizon-latwiejsze-zdob'),
+    t('k06b-garnizon-utrzymanie-wojska-kosztuje-sta'),
   ]);
   return card;
 }
@@ -179,7 +181,7 @@ export function buildOkolicaDetailCard(
   const { Rwork, workedCount, tilesInRange, borderR, focus, tryb, clickHint, map } = opts;
   const card = el('div', 'detail-card okolica-detail-card');
   const head = el('div', 'dc-h');
-  head.innerHTML = '<span>Okolica — ściąga</span>';
+  head.innerHTML = /*q'*/`<span>${t('k06b-garnizon-okolica-sciaga')}</span>`;
   card.appendChild(head);
 
   const wN = workedCount !== undefined ? workedCount : '—';
@@ -194,63 +196,63 @@ export function buildOkolicaDetailCard(
   );
   card.appendChild(summary);
 
-  appendDetailSection(card, 'Zasięg i pola');
+  appendDetailSection(card, t('k06b-garnizon-zasieg-i-pola'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Zasięg roboczy', Rwork !== undefined ? `r${Rwork} (${rangeName(Rwork)})` : '—');
-  gridDetailRow(g1, 'Pól w zasięgu', tilesInRange !== undefined ? `${tilesInRange} heksów` : '—');
-  gridDetailRow(g1, 'Pól obrabianych', workedCount !== undefined
-    ? `${workedCount} 👤 (max ${city.population} obok miasta)`
+  gridDetailRow(g1, t('k06b-garnizon-zasieg-roboczy'), Rwork !== undefined ? `r${Rwork} (${rangeName(Rwork)})` : '—');
+  gridDetailRow(g1, t('k06b-garnizon-pol-w-zasiegu'), tilesInRange !== undefined ? `${tilesInRange} ${t('k06b-garnizon-heksow')}` : '—');
+  gridDetailRow(g1, t('k06b-garnizon-pol-obrabianych'), workedCount !== undefined
+    ? `${workedCount} 👤 ${t('k06b-garnizon-max-population-obok-miasta', { population: String(city.population) })}`
     : '—');
-  gridDetailRow(g1, 'Centrum miasta', 'Plony z terenu bez 👤 (jak Civ V)');
+  gridDetailRow(g1, t('k06b-garnizon-centrum-miasta'), t('k06b-garnizon-plony-z-terenu-bez'));
 
-  appendDetailSection(card, 'Kultura i terytorium');
+  appendDetailSection(card, t('k06b-garnizon-kultura-i-terytorium'));
   const g2 = appendDetailGrid(card);
-  gridDetailRow(g2, 'Granica kultury', borderR > 0 ? `+${borderR} pierścień(e) poza zasięgiem` : 'Brak dodatkowego pierścienia');
+  gridDetailRow(g2, t('k06b-garnizon-granica-kultury'), borderR > 0 ? `${t('k06b-garnizon-borderr-pierscien-e-poza', { borderR: String(borderR) })}` : t('k06b-garnizon-brak-dodatkowego-pierscienia'));
   if (Rwork !== undefined) {
     const total = 1 + 3 * Rwork * (Rwork + 1) + (borderR > 0 ? ringsTiles(Rwork, borderR) : 0);
-    gridDetailRow(g2, 'Pełny zasięg', `~${total} pól (roboczy + kultura)`);
+    gridDetailRow(g2, t('k06b-garnizon-pelny-zasieg'), `${t('k06b-garnizon-total-pol-roboczy-kultura', { total: String(total) })}`);
   }
-  gridDetailRow(g2, 'Mapa świata', 'Granice i pełny zasięg widoczne na mapie');
+  gridDetailRow(g2, t('k06b-garnizon-mapa-swiata'), t('k06b-garnizon-granice-i-pelny-zasieg'));
 
-  appendDetailSection(card, 'Profile i tryb');
+  appendDetailSection(card, t('k06b-garnizon-profile-i-tryb'));
   const g3 = appendDetailGrid(card);
   const focusLbl: Record<OkolicaFocus, string> = {
-    zywnosc: `${cityPanelChipIconWrap('chip-grain', 14)} Żywność`,
-    produkcja: `${cityPanelChipIconWrap('res-work', 14)} Produkcja`,
-    podatki: `${cityPanelChipIconWrap('res-treasury', 14)} Podatki`,
-    zrownowazone: `${cityPanelChipIconWrap('field-balanced', 14)} Zrównoważone`,
+    zywnosc: `${cityPanelChipIconWrap('chip-grain', 14)} ${t('k06b-garnizon-zywnosc')}`,
+    produkcja: `${cityPanelChipIconWrap('res-work', 14)} ${t('k06b-garnizon-produkcja')}`,
+    podatki: `${cityPanelChipIconWrap('res-treasury', 14)} ${t('k06b-garnizon-podatki')}`,
+    zrownowazone: `${cityPanelChipIconWrap('field-balanced', 14)} ${t('k06b-garnizon-zrownowazone')}`,
   };
-  gridDetailRow(g3, 'Profil auto', focusLbl[focus] ?? focus);
-  gridDetailRow(g3, 'Tryb', tryb === 'reczny' ? 'Ręczny 👤 na mapie' : 'Automatyczny');
+  gridDetailRow(g3, t('k06b-garnizon-profil-auto'), focusLbl[focus] ?? focus);
+  gridDetailRow(g3, t('k06b-garnizon-tryb'), tryb === 'reczny' ? t('k06b-garnizon-reczny-na-mapie') : t('k06b-garnizon-automatyczny'));
 
-  appendDetailFormula(card, `score = w🌾×żywność + w🔨×praca + w💰×${daninaLabelForCity(city).toLowerCase()}`);
-  appendDetailFormula(card, 'Zasięg: r = min(max(5, populacja), 15)');
+  appendDetailFormula(card, `${t('k06b-garnizon-score-w-zywnosc-w')}${valueLabel(daninaLabelForCity(city)).toLowerCase()}`);
+  appendDetailFormula(card, t('k06b-garnizon-zasieg-r-min-max'));
 
-  appendDetailAlgo(card, 'Auto-przydział pól (assignWorkedTiles)', [
-    'Zbierz wszystkie heksy w promieniu r od centrum (bez centrum miasta).',
-    'Dla każdego pola oblicz plony (teren + rzeka + las + ulepszenie).',
-    `Profil „${focusLbl[focus] ?? focus}”: wagi score — np. Żywność 3/0.5/0.5, Zrówn. 1/1/1.`,
-    'Posortuj malejąco po score; remis → bliżej centrum → klucz „q,r”.',
-    `Weź top N pól, gdzie N = populacja (${city.population} 👤).`,
-    'Centrum miasta daje plony bez pracownika (jak Civ V).',
+  appendDetailAlgo(card, t('k06b-garnizon-auto-przydzial-pol-assignworke'), [
+    t('k06b-garnizon-zbierz-wszystkie-heksy-w'),
+    t('k06b-garnizon-dla-kazdego-pola-oblicz'),
+    `${t('k06b-garnizon-profil-focus-wagi-score', { focus: String(focusLbl[focus] ?? focus) })}`,
+    t('k06b-garnizon-posortuj-malejaco-po-score'),
+    `${t('k06b-garnizon-wez-top-n-pol', { population: String(city.population) })}`,
+    t('k06b-garnizon-centrum-miasta-daje-plony'),
   ]);
 
-  appendDetailAlgo(card, 'Tryb ręczny', [
-    'Klik +👤 / PPM −👤 przypisuje pracownika na heksie.',
-    'Max 👤 = populacja; nadmiarowe kliknięcia ignorowane.',
-    '„↩ Przywróć auto” kopiuje bieżący auto-przydział i wraca do profilu.',
+  appendDetailAlgo(card, t('k06b-garnizon-tryb-reczny'), [
+    t('k06b-garnizon-klik-ppm-przypisuje-pracownika'),
+    t('k06b-garnizon-max-populacja-nadmiarowe-klikn'),
+    t('k06b-garnizon-przywroc-auto-kopiuje-biezacy'),
   ]);
 
-  appendDetailSection(card, 'Sterowanie');
+  appendDetailSection(card, t('k06b-garnizon-sterowanie'));
   const g4 = appendDetailGrid(card);
-  gridDetailRow(g4, 'Mapa', 'Klik heks = +👤 · PPM = −👤');
-  gridDetailRow(g4, 'Zoom', 'Kółko myszy na mapie okolicy');
-  gridDetailRow(g4, 'Pełna pula', 'Brak efektu gdy brak wolnego pola');
-  gridDetailRow(g4, 'Auto', 'Przycisk „↩ Przywróć auto” po ręcznych zmianach');
+  gridDetailRow(g4, t('k06b-garnizon-mapa'), /*q'*/`${t('k06b-garnizon-klik-heks-ppm')}👤`);
+  gridDetailRow(g4, t('k06b-garnizon-zoom'), t('k06b-garnizon-kolko-myszy-na-mapie'));
+  gridDetailRow(g4, t('k06b-garnizon-pelna-pula'), t('k06b-garnizon-brak-efektu-gdy-brak'));
+  gridDetailRow(g4, t('k06b-garnizon-auto'), t('k06b-garnizon-przycisk-przywroc-auto-po'));
   gridDetailRow(
     g4,
-    'Stan',
-    `${tryb === 'reczny' ? 'Ręczny' : 'Auto'} · ${focusLbl[focus] ?? focus} · ${wN}/${city.population} 👤`,
+    t('k06b-garnizon-stan'),
+    `${tryb === 'reczny' ? t('k06b-garnizon-reczny') : t('k06b-garnizon-auto')} · ${focusLbl[focus] ?? focus} · ${wN}/${city.population} 👤`,
   );
 
   // T7b (KARTA-ULEPSZENIA-TERENU), call-site 3/3 — recon T7a potwierdził brak dziś
@@ -259,7 +261,7 @@ export function buildOkolicaDetailCard(
   // wiersz klikalny → ta sama karta co pozostałe 2 miejsca wywołania.
   const improvementCounts = improvementsInCityRange(city, map, Rwork);
   if (improvementCounts.size > 0) {
-    appendDetailSection(card, 'Ulepszenia w zasięgu');
+    appendDetailSection(card, t('k06b-garnizon-ulepszenia-w-zasiegu'));
     const gImp = appendDetailGrid(card);
     const sortedImprovements = [...improvementCounts.entries()].sort((a: any, b: any) => b[1] - a[1]);
     for (const [key, count] of sortedImprovements) {
@@ -269,7 +271,7 @@ export function buildOkolicaDetailCard(
 
   const note = el('div', 'dc-note');
   setNoteHtml(note, clickHint.trim()
-    || `Profile ustawiają priorytet pól (${cityPanelChipIconWrap('chip-grain', 14)} ${cityPanelChipIconWrap('res-work', 14)} ${cityPanelChipIconWrap('res-treasury', 14)}). Pełne statystyki i algorytm powyżej.`);
+    || `${t('k06b-garnizon-profile-ustawiaja-priorytet-po', { cityPanelChipIco: String(cityPanelChipIconWrap('chip-grain', 14)), cityPanelChipIco2: String(cityPanelChipIconWrap('res-work', 14)), cityPanelChipIco3: String(cityPanelChipIconWrap('res-treasury', 14)) })}`);
   card.appendChild(note);
   return card;
 }

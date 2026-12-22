@@ -34,6 +34,8 @@ import { gameData } from './k05a-fundament';
 import type { CityDrawerTab } from './k01a-fundament';
 import { computeView } from './k08c-deps';
 import { getK09aHooks, requireK09aDeps } from './k09a-deps';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── K09A-1: zapis aktywnego miasta (lustra K06A i K07A, pin `activeCity = …`) ─────────────────────────────────────────
 
@@ -144,22 +146,22 @@ export function rerender(): void {
   const next = q('cs-next'); if (next) next.addEventListener('click', () => switchCity(1));
   const rename = q('cs-rename'); if (rename) rename.addEventListener('click', () => {
     // K09A-Z6: `City.name` w v2 jest opcjonalne; pin ma pole zawsze (`?? ''` tylko dla typu).
-    const nn = window.prompt('Nowa nazwa miasta:', city.name ?? '');
+    const nn = window.prompt(t('k09a-rerender-nowa-nazwa-miasta'), city.name ?? '');
     if (nn && nn.trim()) { getK09aHooks().onRename?.(city.id, nn.trim()); rerender(); }
   });
   const manager = q('cs-manager');
   if (manager) {
     if (getK09aHooks().isAutoManageEnabled?.(city.id)) {
       manager.classList.add('active');
-      manager.setAttribute('title', 'Zarządca automatyczny — WŁĄCZONY');
+      manager.setAttribute('title', t('k09a-rerender-zarzadca-automatyczny-wlaczony'));
     } else {
       manager.classList.remove('active');
-      manager.setAttribute('title', 'Zarządca automatyczny — wyłączony');
+      manager.setAttribute('title', t('k09a-rerender-zarzadca-automatyczny-wylaczon'));
     }
     if (getK09aHooks().isAutoBuildEnabled?.() === false) {
       // R-WEB-SETTINGS-AUTOBUILD-TOGGLE-Q1: Zarządca ⚙ nie kolejkuje budynków przy wyłączonej automatyzacji budowy.
       manager.classList.remove('active');
-      manager.setAttribute('title', 'Zarządca automatyczny — ' + AUTO_BUILD_DISABLED_HINT);
+      manager.setAttribute('title', /*q'*/`${t('k09a-rerender-zarzadca-automatyczny')} ` + valueLabel(AUTO_BUILD_DISABLED_HINT));
       (manager as HTMLButtonElement).style.opacity = '0.4';
       // Obrona zarzutu 2: kontrolka naprawdę nieaktywna (disabled), nie tylko przyciemniona.
       (manager as HTMLButtonElement).disabled = true;
@@ -192,9 +194,9 @@ export function renderCityIconRightRail(mount: HTMLElement, city: City): void {
   // Danina/Podatek tej cywilizacji -- CITY_PANEL_ICONS_RIGHT jest stalym
   // modulowym configiem, wiec podmieniamy title per-render zamiast trzymac
   // dynamiczny tekst w stalej.
-  const daninaLbl = daninaLabelForCity(city);
+  const daninaLbl = valueLabel(daninaLabelForCity(city));
   const items = CITY_PANEL_ICONS_RIGHT.map(item => item.id === 'handel'
-    ? { ...item, title: `Podział ${daninaLabelGenitive(daninaLbl)} i zamożność — suwaki Skarb / Nauka / Zamożność` }
+    ? { ...item, title: `${t('k09a-rerender-podzial-daninalbl-i-zamoznosc', { daninaLbl: String(valueLabel(daninaLabelGenitive(daninaLbl))) })}` }
     : item);
   renderCityIconRail(iconMount, items, true, true);
 }

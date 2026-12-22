@@ -20,6 +20,8 @@ import { appendDetailGrid, appendDetailFormula } from './k03-detail';
 import { estimateHandelChips } from './k01b-f';
 import { PULA_LBL_PELNA, PULA_TIP } from './k01b-t';
 import { formatResourceUpkeepSummary } from './k04-stock';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 /** Wejscia karty Praca (pin :5770). */
 export interface PracaCardInputK {
@@ -37,32 +39,32 @@ export function buildTopBarPracaDetailCardK(i: PracaCardInputK): HTMLDivElement 
   const empireSum = praca.sumaMiast ?? 0;
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>🔨 Praca — co to znaczy</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>🔨 ${t('k04d-gospodarka-praca-co-to-znaczy')}</span>`));
   const intro = el('div', 'dc-note');
   // P-PRACA-PANEL-EMOJI-ZAMIAST-IKON-Q1: innerHTML (zmapowany 👤 ma sie renderowac jako ikona).
   setNoteHtml(intro,
-    'Praca to surowiec z pól okolicy (👤). Duża liczba to pula imperium; złoty i niebieski dopisek to podział pracy tylko tego miasta.');
+    t('k04d-gospodarka-praca-to-surowiec-z'));
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Co widzisz na pasku');
+  appendDetailSection(card, t('k04d-gospodarka-co-widzisz-na-pasku'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Duża liczba 🔨', `${pool} — pula Pracy imperium (zapas / suma tur)`);
-  gridDetailRow(g0, 'Złoty dopisek', `${signed(praca.doBudynkow)} — ten gród → kolejka budowy (${pctB}%)`);
-  gridDetailRow(g0, 'Niebieski dopisek', `${signed(praca.doPuli)} — ten gród → pula imperium (${pctU}%)`);
-  gridDetailRow(g0, 'Suma miast', empireSum > 0 ? `${signed(empireSum)} łącznie z wszystkich grodów` : '—');
+  gridDetailRow(g0, /*q'*/`${t('k04d-gospodarka-duza-liczba')} 🔨`, `${pool} — ${t('k04d-gospodarka-pula-pracy-imperium-zapas')}`);
+  gridDetailRow(g0, t('k04d-gospodarka-zloty-dopisek'), `${signed(praca.doBudynkow)} — ${t('k04d-gospodarka-ten-grod-kolejka-budowy', { pctB: String(pctB) })}`);
+  gridDetailRow(g0, t('k04d-gospodarka-niebieski-dopisek'), `${signed(praca.doPuli)} — ${t('k04d-gospodarka-ten-grod-pula-imperium', { pctU: String(pctU) })}`);
+  gridDetailRow(g0, t('k04d-gospodarka-suma-miast'), empireSum > 0 ? `${signed(empireSum)} ${t('k04d-gospodarka-lacznie-z-wszystkich-grodow')}` : '—');
 
-  appendDetailSection(card, 'Skąd bierze się praca (to miasto)');
+  appendDetailSection(card, t('k04d-gospodarka-skad-bierze-sie-praca'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Praca brutto', `${signed(praca.total)} 🔨`);
-  gridDetailRow(g1, '→ Budynki', `${signed(praca.doBudynkow)} — postęp w kolejce produkcji`);
+  gridDetailRow(g1, t('k04d-gospodarka-praca-brutto'), `${signed(praca.total)} 🔨`);
+  gridDetailRow(g1, /*q'*/`→ ${t('k04d-gospodarka-budynki')}`, `${signed(praca.doBudynkow)} — ${t('k04d-gospodarka-postep-w-kolejce-produkcji')}`);
   gridDetailRow(g1, `→ ${PULA_LBL_PELNA}`, `${signed(praca.doPuli)} — ${PULA_TIP}`);
 
-  appendDetailFormula(card, 'doBudynkow = round(praca × %Budynki)');
-  appendDetailFormula(card, 'doPuli = praca − doBudynkow  (nigdy nie gubi reszty)');
-  appendDetailAlgo(card, 'Gdzie zarządzać', [
-    'Lewa kolumna → „Podział pracy”: suwak 🏛 vs 📦 pula (per miasto).',
-    'Mapa okolicy → przypisz 👤 na heksy z 🔨 (pola, lasy, kamieniołomy).',
-    'Kolejka produkcji po lewej zużywa strumień „budynki”.',
+  appendDetailFormula(card, t('k04d-gospodarka-dobudynkow-round-praca-budynki'));
+  appendDetailFormula(card, t('k04d-gospodarka-dopuli-praca-dobudynkow-nigdy'));
+  appendDetailAlgo(card, t('k04d-gospodarka-gdzie-zarzadzac'), [
+    t('k04d-gospodarka-lewa-kolumna-podzial-pracy'),
+    t('k04d-gospodarka-mapa-okolicy-przypisz-na'),
+    t('k04d-gospodarka-kolejka-produkcji-po-lewej'),
   ]);
   return card;
 }
@@ -89,14 +91,14 @@ export function buildTopBarZlotoDetailCardK(i: ZlotoCardInputK): HTMLDivElement 
   const split = i.podzialHandlu;
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>💰 Pieniądz — co to znaczy</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>💰 ${t('k04d-gospodarka-pieniadz-co-to-znaczy')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Skarbiec imperium to gotówka na wykupy, rekrutację za złoto i utrzymanie. Poniżej: bilans całego państwa oraz wpływ tego miasta.';
+    t('k04d-gospodarka-skarbiec-imperium-to-gotowka');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Skarbiec imperium (bilans / turę)');
+  appendDetailSection(card, t('k04d-gospodarka-skarbiec-imperium-bilans-ture'));
   const gImp = appendDetailGrid(card);
   const wplywy = empire.bogactwoWplywyBrutto ?? 0;
   const handel = empire.bogactwoHandel ?? 0;
@@ -104,50 +106,50 @@ export function buildTopBarZlotoDetailCardK(i: ZlotoCardInputK): HTMLDivElement 
   const utrzRes = empire.bogactwoUtrzymanieSurowcowBudynkow ?? {};
   const utrzJ = empire.bogactwoUtrzymanieJednostek ?? 0;
   const netto = empire.bogactwoRate ?? empire.zlotoRate ?? 0;
-  gridDetailRow(gImp, 'Stan skarbca', `${skarb}`);
-  gridDetailRow(gImp, 'Wpływy brutto', signed(wplywy - handel));
-  gridDetailRow(gImp, 'Handel ze szlaków', signed(handel));
-  gridDetailRow(gImp, 'Utrzymanie budynków', utrzB > 0 ? `−${utrzB}` : '—');
-  gridDetailRow(gImp, 'Utrzymanie surowców budynków', formatResourceUpkeepSummary(utrzRes, stockLabels));
-  gridDetailRow(gImp, 'Utrzymanie jednostek', utrzJ > 0 ? `−${utrzJ}` : '—');
-  gridDetailRow(gImp, 'Netto / turę', signed(netto));
+  gridDetailRow(gImp, t('k04d-gospodarka-stan-skarbca'), `${skarb}`);
+  gridDetailRow(gImp, t('k04d-gospodarka-wplywy-brutto'), signed(wplywy - handel));
+  gridDetailRow(gImp, t('k04d-gospodarka-handel-ze-szlakow'), signed(handel));
+  gridDetailRow(gImp, t('k04d-gospodarka-utrzymanie-budynkow'), utrzB > 0 ? `−${utrzB}` : '—');
+  gridDetailRow(gImp, t('k04d-gospodarka-utrzymanie-surowcow-budynkow'), formatResourceUpkeepSummary(utrzRes, stockLabels));
+  gridDetailRow(gImp, t('k04d-gospodarka-utrzymanie-jednostek'), utrzJ > 0 ? `−${utrzJ}` : '—');
+  gridDetailRow(gImp, t('k04d-gospodarka-netto-ture'), signed(netto));
 
-  appendDetailSection(card, 'Ten gród — przychody i koszty lokalne');
+  appendDetailSection(card, t('k04d-gospodarka-ten-grod-przychody-i'));
   const gCity = appendDetailGrid(card);
   if (moneySnap) {
-    gridDetailRow(gCity, 'Pieniądz brutto', signed(moneySnap.pieniadzBrutto));
-    gridDetailRow(gCity, 'Mnożnik zamożności W', `×${moneySnap.wealthMnoznik.toFixed(2)}`);
-    gridDetailRow(gCity, 'Handel ze szlaków', signed(moneySnap.handelZeSzlakow));
-    gridDetailRow(gCity, '→ Do skarbca imperium', signed(moneySnap.doSkarbca));
-    gridDetailRow(gCity, 'Utrzymanie budynków', moneySnap.utrzymanieBudynkow > 0 ? `−${moneySnap.utrzymanieBudynkow}` : '—');
-    gridDetailRow(gCity, 'Utrzymanie surowców budynków', formatResourceUpkeepSummary(moneySnap.utrzymanieSurowcowBudynkow ?? {}, stockLabels));
-    gridDetailRow(gCity, 'Utrzymanie garnizonu', moneySnap.utrzymanieGarnizonu > 0 ? `−${moneySnap.utrzymanieGarnizonu}` : '—');
-    gridDetailRow(gCity, 'Nauka (osobny bank)', signed(moneySnap.nauka));
+    gridDetailRow(gCity, t('k04d-gospodarka-pieniadz-brutto'), signed(moneySnap.pieniadzBrutto));
+    gridDetailRow(gCity, t('k04d-gospodarka-mnoznik-zamoznosci-w'), `×${moneySnap.wealthMnoznik.toFixed(2)}`);
+    gridDetailRow(gCity, t('k04d-gospodarka-handel-ze-szlakow'), signed(moneySnap.handelZeSzlakow));
+    gridDetailRow(gCity, /*q'*/`→ ${t('k04d-gospodarka-do-skarbca-imperium')}`, signed(moneySnap.doSkarbca));
+    gridDetailRow(gCity, t('k04d-gospodarka-utrzymanie-budynkow'), moneySnap.utrzymanieBudynkow > 0 ? `−${moneySnap.utrzymanieBudynkow}` : '—');
+    gridDetailRow(gCity, t('k04d-gospodarka-utrzymanie-surowcow-budynkow'), formatResourceUpkeepSummary(moneySnap.utrzymanieSurowcowBudynkow ?? {}, stockLabels));
+    gridDetailRow(gCity, t('k04d-gospodarka-utrzymanie-garnizonu'), moneySnap.utrzymanieGarnizonu > 0 ? `−${moneySnap.utrzymanieGarnizonu}` : '—');
+    gridDetailRow(gCity, t('k04d-gospodarka-nauka-osobny-bank'), signed(moneySnap.nauka));
   } else {
-    gridDetailRow(gCity, 'Wpływ do skarbca', signed(cityMoney));
+    gridDetailRow(gCity, t('k04d-gospodarka-wplyw-do-skarbca'), signed(cityMoney));
   }
 
-  appendDetailSection(card, 'Co widzisz na pasku');
+  appendDetailSection(card, t('k04d-gospodarka-co-widzisz-na-pasku'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Duża liczba 💰', `${skarb} — skarbiec całego państwa`);
-  gridDetailRow(g0, 'Dopisek +X', `${signed(cityMoney)} — netto z tego grodu do skarbca`);
+  gridDetailRow(g0, /*q'*/`${t('k04d-gospodarka-duza-liczba')} 💰`, `${skarb} — ${t('k04d-gospodarka-skarbiec-calego-panstwa')}`);
+  gridDetailRow(g0, t('k04d-gospodarka-dopisek-x'), `${signed(cityMoney)} — ${t('k04d-gospodarka-netto-z-tego-grodu')}`);
 
-  appendDetailSection(card, 'Skąd bierze się pieniądz (to miasto)');
+  appendDetailSection(card, t('k04d-gospodarka-skad-bierze-sie-pieniadz'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Plony + budynki', 'Targowisko, Mennica, podatki z pól — patrz okolica.');
-  gridDetailRow(g1, `Podział ${daninaLblGen}`, `${split.procentPieniadz}% Skarb · ${split.procentNauka}% Nauka · ${split.procentLuksus}% Zamożność`);
+  gridDetailRow(g1, t('k04d-gospodarka-plony-budynki'), t('k04d-gospodarka-targowisko-mennica-podatki-z'));
+  gridDetailRow(g1, `${t('k04d-gospodarka-podzial')} ${valueLabel(daninaLblGen)}`, `${split.procentPieniadz}${t('k04d-gospodarka-skarb-procentnauka-nauka-proce', { procentNauka: String(split.procentNauka), procentLuksus: String(split.procentLuksus) })}`);
   if (est.netto) {
-    gridDetailRow(g1, `${daninaLbl} netto (szac.)`, `~${est.netto} → split suwaków`);
-    gridDetailRow(g1, '→ do Skarbu', est.skarb ? `~+${est.skarb}` : '—');
+    gridDetailRow(g1, `${valueLabel(daninaLbl)} ${t('k04d-gospodarka-netto-szac')}`, `${t('k04d-gospodarka-netto-split-suwakow', { netto: String(est.netto) })}`);
+    gridDetailRow(g1, /*q'*/`→ ${t('k04d-gospodarka-do-skarbu')}`, est.skarb ? `~+${est.skarb}` : '—');
   }
-  gridDetailRow(g1, 'Zamożność W', `W${i.wealthPoziom} — część ${daninaLblGen} karmi pulę W (mnożnik podatków)`);
+  gridDetailRow(g1, t('k04d-gospodarka-zamoznosc-w'), `${t('k04d-gospodarka-w-wealthpoziom-czesc-daninalbl', { wealthPoziom: String(i.wealthPoziom), daninaLblGen: String(valueLabel(daninaLblGen)) })}`);
 
-  appendDetailFormula(card, 'pieniadzNetto = podatki + handel_netto + budynki − utrzymanie');
-  appendDetailFormula(card, 'Skarbiec += Σ pieniadzNetto_miast − wydatki');
-  appendDetailAlgo(card, 'Gdzie zarządzać', [
-    `Prawa kolumna → „Podział ${daninaLblGen}”: Skarb vs Nauka vs Zamożność.`,
-    'Prawa kolumna → „Zamożność”: pasek puli W.',
-    'Lewa kolumna → Wykup / Rekrutuj za złoto ze skarbca.',
+  appendDetailFormula(card, t('k04d-gospodarka-pieniadznetto-podatki-handel-n'));
+  appendDetailFormula(card, t('k04d-gospodarka-skarbiec-pieniadznetto-miast-w'));
+  appendDetailAlgo(card, t('k04d-gospodarka-gdzie-zarzadzac'), [
+    `${t('k04d-gospodarka-prawa-kolumna-podzial-daninalb', { daninaLblGen: String(valueLabel(daninaLblGen)) })}`,
+    t('k04d-gospodarka-prawa-kolumna-zamoznosc-pasek'),
+    t('k04d-gospodarka-lewa-kolumna-wykup-rekrutuj'),
   ]);
   return card;
 }
@@ -170,32 +172,32 @@ export function buildTopBarNaukaDetailCardK(i: NaukaCardInputK): HTMLDivElement 
   const est = estimateHandelChips(view, split);
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>Nauka — co to znaczy</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>${t('k04d-gospodarka-nauka-co-to-znaczy')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent = isBank
-    ? 'Bank nauki to zebrane punkty na odblokowanie technologii. Dopisek +X to wkład tego miasta co turę.'
-    : 'Duża liczba to suma nauki imperium. Dopisek +X to wkład tego grodu.';
+    ? t('k04d-gospodarka-bank-nauki-to-zebrane')
+    : t('k04d-gospodarka-duza-liczba-to-suma');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Co widzisz na pasku');
+  appendDetailSection(card, t('k04d-gospodarka-co-widzisz-na-pasku'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Duża liczba (bank nauki)', isBank
-    ? `${mainVal} — bank nauki (zebrane punkty)`
-    : `${mainVal} — produkcja nauki imperium`);
-  gridDetailRow(g0, 'Dopisek +X', `${signed(cityNauka)} — ten gród`);
+  gridDetailRow(g0, t('k04d-gospodarka-duza-liczba-bank-nauki'), isBank
+    ? `${mainVal} — ${t('k04d-gospodarka-bank-nauki-zebrane-punkty')}`
+    : `${mainVal} — ${t('k04d-gospodarka-produkcja-nauki-imperium')}`);
+  gridDetailRow(g0, t('k04d-gospodarka-dopisek-x'), `${signed(cityNauka)} — ${t('k04d-gospodarka-ten-grod')}`);
 
-  appendDetailSection(card, 'Skąd bierze się nauka');
+  appendDetailSection(card, t('k04d-gospodarka-skad-bierze-sie-nauka'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Pola i budynki', i.maBiblioteka ? 'Biblioteka + pola z nauką' : 'Głównie pola z nauką + budynki');
-  gridDetailRow(g1, 'Udział handlu', `${split.procentNauka}% handlu netto → nauka`);
-  if (est.nauka) gridDetailRow(g1, '→ z handlu (szac.)', `~+${est.nauka}`);
+  gridDetailRow(g1, t('k04d-gospodarka-pola-i-budynki'), i.maBiblioteka ? t('k04d-gospodarka-biblioteka-pola-z-nauka') : t('k04d-gospodarka-glownie-pola-z-nauka'));
+  gridDetailRow(g1, t('k04d-gospodarka-udzial-handlu'), `${split.procentNauka}${t('k04d-gospodarka-handlu-netto-nauka')}`);
+  if (est.nauka) gridDetailRow(g1, /*q'*/`→ ${t('k04d-gospodarka-z-handlu-szac')}`, `~+${est.nauka}`);
 
-  appendDetailFormula(card, 'nauka += plony + budynki + % handlu');
-  appendDetailAlgo(card, 'Gdzie zarządzać', [
-    'Panel badań (mapa) — wydajesz bank na tech.',
-    'Podział handlu → więcej % na Naukę = szybsze tech, mniej złota.',
-    'Buduj Bibliotekę, przypisuj 👤 na pola z nauką.',
+  appendDetailFormula(card, t('k04d-gospodarka-nauka-plony-budynki-handlu'));
+  appendDetailAlgo(card, t('k04d-gospodarka-gdzie-zarzadzac'), [
+    t('k04d-gospodarka-panel-badan-mapa-wydajesz'),
+    t('k04d-gospodarka-podzial-handlu-wiecej-na'),
+    t('k04d-gospodarka-buduj-biblioteke-przypisuj-na'),
   ]);
   return card;
 }

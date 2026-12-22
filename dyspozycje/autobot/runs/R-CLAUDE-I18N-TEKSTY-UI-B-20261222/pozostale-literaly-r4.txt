@@ -1,0 +1,397 @@
+# Pozostałe literały po rundzie 4 (zastępuje pozostale-literaly-r3.txt).
+# Metoda: visiblePolish z tools/i18n-visible-text.test.mjs (słownik: słowa z locales/pl/*.ftl bez locales/en/*.ftl,
+# polskie znaki, spójniki z/i) po wszystkich src/**/*.ts. Teksty z pkt 1-8 ustaleń Evaluatora r3 są przetłumaczone.
+#
+# Część 1: pliki przekonwertowane (210; to samo co i18n-visible-text.allow.json). Kategorie:
+#  - identyfikatory wewnętrzne, klucze i wzorce porównywane z tekstem zdarzeń (np. sidePanelEventTabs),
+#  - wartości trzymane po polsku i tłumaczone przy rysowaniu (valueLabel albo marker /*=NAZWA*/t()),
+#  - nazwy z danych (surowce w podglądzie 'Koń','Sól','Złoto', nacje w danych zastępczych diplomacyPanel),
+#  - komunikaty deweloperskie (console, K03_RETIRED).
+src/ui/armyStackLabel.ts: Osadnik
+src/ui/armyStackLabel.ts: Robotnik
+src/ui/armyStackLabel.ts: Zwiadowca
+src/ui/buildModeHud.ts: Włącz automatyzację budowy w Ustawieniach
+src/ui/buildModeHud.ts: infrastruktura
+src/ui/cityPanel/k01a-fundament.ts: Brąz
+src/ui/cityPanel/k01a-fundament.ts: Kamień
+src/ui/cityPanel/k01a-fundament.ts: Zamożność
+src/ui/cityPanel/k01a-fundament.ts: braz
+src/ui/cityPanel/k01a-fundament.ts: drewno
+src/ui/cityPanel/k01a-fundament.ts: glina
+src/ui/cityPanel/k01a-fundament.ts: kamien
+src/ui/cityPanel/k01a-fundament.ts: miasto
+src/ui/cityPanel/k01a-fundament.ts: okolica
+src/ui/cityPanel/k01a-fundament.ts: plony
+src/ui/cityPanel/k01a-fundament.ts: produkcja
+src/ui/cityPanel/k01a-fundament.ts: ruda
+src/ui/cityPanel/k01a-fundament.ts: utrzymanie zero
+src/ui/cityPanel/k01a-fundament.ts: Żelazo
+src/ui/cityPanel/k01b-f.ts: kultura
+src/ui/cityPanel/k01b-f.ts: nauka
+src/ui/cityPanel/k01b-f.ts: skarbiec
+src/ui/cityPanel/k01b-t.ts: Podatek
+src/ui/cityPanel/k01b-t.ts: kultura
+src/ui/cityPanel/k01b-t.ts: nauka
+src/ui/cityPanel/k01b-t.ts: obrona
+src/ui/cityPanel/k01b-t.ts: zadowolenie
+src/ui/cityPanel/k03-cards.ts: K03-Z4: brak lokalnego ladowania danych gry w panelu (pin edb8fb56 :626)
+src/ui/cityPanel/k03-cards.ts: K03-Z4: hook cfg znika, wejscia z CityPanelDto (pin edb8fb56 :612)
+src/ui/cityPanel/k04b-surowce.ts: Koń
+src/ui/cityPanel/k04b-surowce.ts: Sól
+src/ui/cityPanel/k04b-surowce.ts: Złoto
+src/ui/cityPanel/k05a-fundament.ts: morze
+src/ui/cityPanel/k05a-fundament.ts: niski
+src/ui/cityPanel/k05a-fundament.ts: polarny
+src/ui/cityPanel/k05a-fundament.ts: pustynia
+src/ui/cityPanel/k05a-fundament.ts: Ł
+src/ui/cityPanel/k05b-chipy.ts: braz
+src/ui/cityPanel/k05b-chipy.ts: ceramika
+src/ui/cityPanel/k05b-chipy.ts: drewno
+src/ui/cityPanel/k05b-chipy.ts: glina
+src/ui/cityPanel/k05b-chipy.ts: kamien
+src/ui/cityPanel/k05b-chipy.ts: ruda
+src/ui/cityPanel/k05b-karty.ts: Buduj
+src/ui/cityPanel/k05b-karty.ts: budynek
+src/ui/cityPanel/k05b-karty.ts: niski
+src/ui/cityPanel/k05b-podzial.ts: nauka
+src/ui/cityPanel/k05b-podzial.ts: skarbiec
+src/ui/cityPanel/k06a-fundament.ts: brak
+src/ui/cityPanel/k06b-jednostki.ts: PODZIAL_PRACY_PULA_LBL_PELNA
+src/ui/cityPanel/k06b-jednostki.ts: PODZIAL_PRACY_PULA_TIP
+src/ui/cityPanel/k06b-jednostki.ts: Ulepszenia (pula)
+src/ui/cityPanel/k06b-jednostki.ts: skarbiec
+src/ui/cityPanel/k06b-kolejki.ts: Buduj
+src/ui/cityPanel/k06b-kolejki.ts: Ulepsz
+src/ui/cityPanel/k06b-kolejki.ts: niski
+src/ui/cityPanel/k07a-fundament.ts: <div class="okolica"> <div id="cs-okhead" class="ptitle"></div> <div id="cs-oktoolbar" class="okolic
+src/ui/cityPanel/k07a-fundament.ts: kultura
+src/ui/cityPanel/k07a-fundament.ts: miasto
+src/ui/cityPanel/k07a-fundament.ts: nauka
+src/ui/cityPanel/k07a-fundament.ts: okolica
+src/ui/cityPanel/k07a-fundament.ts: plony
+src/ui/cityPanel/k07a-fundament.ts: produkcja
+src/ui/cityPanel/k07a-fundament.ts: rekruci
+src/ui/cityPanel/k07a-fundament.ts: religia
+src/ui/cityPanel/k07a-fundament.ts: skarbiec
+src/ui/cityPanel/k07b-p1.ts: kultura
+src/ui/cityPanel/k07b-p2.ts: kultura
+src/ui/cityPanel/k07b-p2.ts: lista
+src/ui/cityPanel/k07b-p2.ts: nauka
+src/ui/cityPanel/k07b-p2.ts: podatki
+src/ui/cityPanel/k07b-p2.ts: prawo
+src/ui/cityPanel/k07b-p2.ts: priorytet
+src/ui/cityPanel/k07b-p2.ts: produkcja
+src/ui/cityPanel/k07b-p2.ts: skarbiec
+src/ui/cityPanel/k07b-p2.ts: wojsko
+src/ui/cityPanel/k07b-p2.ts: wzrost
+src/ui/cityPanel/k08a-fundament.ts: budowa
+src/ui/cityPanel/k08a-fundament.ts: kultura
+src/ui/cityPanel/k08a-fundament.ts: rekrutacja
+src/ui/cityPanel/k08a-fundament.ts: religia
+src/ui/cityPanel/k08a-fundament.ts: spichlerz
+src/ui/cityPanel/k08a-fundament.ts: zdrowie
+src/ui/cityPanel/k08d-slider.ts: kultura
+src/ui/cityPanel/k08d-slider.ts: nauka
+src/ui/cityPanel/k08d-slider.ts: skarbiec
+src/ui/cityPanel/k08e-topbar.ts: kultura
+src/ui/cityPanel/k08e-topbar.ts: nauka
+src/ui/cityPanel/k08e-topbar.ts: rekruci
+src/ui/cityPanel/k08e-topbar.ts: religia
+src/ui/civElimNotice.ts: dyplomacja
+src/ui/diploUiSkin.ts: grecy
+src/ui/diplomacyAcceptanceBalance.ts: Niska Relacja = niższe PW Twojej strony — trzeba dopłacić do bilansu.
+src/ui/diplomacyAcceptanceBalance.ts: Partner zawsze na bazie traktatu.
+src/ui/diplomacyAcceptanceBalance.ts: Punkty wymiany (PW) mierzą bilans oferty na stole negocjacji.
+src/ui/diplomacyAcceptanceBalance.ts: Relacja = Zaufanie + Respekt. Modyfikuje siłę PW tylko po Twojej stronie (max ±90%).
+src/ui/diplomacyAcceptanceBalance.ts: To nie jest waluta ¤ ani złoto-surowiec w magazynie.
+src/ui/diplomacyAcceptanceBalance.ts: ujemny bilans — trzeba dopłacić (surowce, ¤, ustępstwa).
+src/ui/diplomacyAcceptanceBalance.ts: „My oddajemy” vs „Oni oddają” — dodatni bilans oznacza, że możesz coś wyciągnąć lub przyjąć ofertę;
+src/ui/diplomacyAudience.ts: Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy.
+src/ui/diplomacyAudience.ts: grecy
+src/ui/diplomacyAudience.ts: inne
+src/ui/diplomacyAudience.ts: technologie
+src/ui/diplomacyDealDisplay.ts: Złoto
+src/ui/diplomacyNegotiationModal.ts: <option value="defensywny">{}</option></select>
+src/ui/diplomacyNegotiationModal.ts: defensywny
+src/ui/diplomacyNegotiationModal.ts: granice
+src/ui/diplomacyNegotiationModal.ts: rozejm
+src/ui/diplomacyNegotiationModal.ts: wasal
+src/ui/diplomacyPanel.ts: Chińczycy
+src/ui/diplomacyPanel.ts: Grecy
+src/ui/diplomacyPanel.ts: Neutralny
+src/ui/diplomacyPanel.ts: Przyjazny
+src/ui/diplomacyPanel.ts: Sojusz
+src/ui/diplomacyPanel.ts: Sparta · miasto-państwo
+src/ui/diplomacyPanel.ts: Wojna
+src/ui/diplomacyPanel.ts: Wrogi
+src/ui/diplomacyTradeBasket.ts: <option value="defensywny"
+src/ui/diplomacyTradeBasket.ts: Złoto
+src/ui/diplomacyTradeBasket.ts: defensywny
+src/ui/diplomacyTradeBasket.ts: granice
+src/ui/diplomacyTradeBasket.ts: miasto
+src/ui/diplomacyTradeBasket.ts: rozejm
+src/ui/diplomacyTradeBasket.ts: wasal
+src/ui/empireDetailPanel.ts: <span data-racje-lbl><b>{}</b></span></div>
+src/ui/empireDetailPanel.ts: kultura
+src/ui/empireDetailPanel.ts: miasta
+src/ui/empireDetailPanel.ts: nauka
+src/ui/empireDetailPanel.ts: rekruci
+src/ui/empireDetailPanel.ts: religia
+src/ui/empireDetailPanel.ts: skarbiec
+src/ui/empireMiastaTable.ts: miasto
+src/ui/empireMiastaTable.ts: obyw
+src/ui/empireMiastaTable.ts: wzrost
+src/ui/entityCards/buildingAdapter.ts: Brąz
+src/ui/entityCards/buildingAdapter.ts: Kamień
+src/ui/entityCards/buildingAdapter.ts: budynki
+src/ui/entityCards/buildingAdapter.ts: kultura
+src/ui/entityCards/buildingAdapter.ts: nauka
+src/ui/entityCards/buildingAdapter.ts: niski
+src/ui/entityCards/buildingAdapter.ts: obrona
+src/ui/entityCards/buildingAdapter.ts: zadowolenie
+src/ui/entityCards/buildingAdapter.ts: Żelazo
+src/ui/entityCards/technologyAdapter.ts: technologie
+src/ui/entityCards/unitAdapter.ts: jednostki
+src/ui/entityCards/wonderAdapter.ts: cuda
+src/ui/hexContextTooltip.ts: drewno
+src/ui/hexContextTooltip.ts: glina
+src/ui/hexContextTooltip.ts: kamien
+src/ui/hexContextTooltip.ts: kamień
+src/ui/hexContextTooltip.ts: morze
+src/ui/hexContextTooltip.ts: polarny
+src/ui/hexContextTooltip.ts: pustynia
+src/ui/hud.ts: armia
+src/ui/hud.ts: grecy
+src/ui/hud.ts: kultura
+src/ui/hud.ts: miasta
+src/ui/hud.ts: moc
+src/ui/hud.ts: nauka
+src/ui/hud.ts: religia
+src/ui/hud.ts: skarbiec
+src/ui/hud.ts: spichlerz
+src/ui/interHumanDiplomacyHud.ts: <option value="defensywny"{}>{}</option>
+src/ui/interHumanDiplomacyHud.ts: defensywny
+src/ui/naukaLabel.ts: Nauka
+src/ui/resourceColors.ts: kultura
+src/ui/resourceColors.ts: nauka
+src/ui/resourceColors.ts: religia
+src/ui/resourceColors.ts: skarbiec
+src/ui/sciencePicker.ts: Brąz
+src/ui/sciencePicker.ts: Kamień
+src/ui/sciencePicker.ts: budynek
+src/ui/sciencePicker.ts: surowiec
+src/ui/sciencePicker.ts: ulepszenie
+src/ui/sciencePicker.ts: Żelazo
+src/ui/sidePanelEventTabs.ts: [a-z-]+ handluje z
+src/ui/sidePanelEventTabs.ts: atak (?:na|wrog)
+src/ui/sidePanelEventTabs.ts: atakuj
+src/ui/sidePanelEventTabs.ts: brak (?:srodk|pokryci|zasob|wystarcz|surow|zywn|drewn|zlota|zloz|kamien|zelaz|zboz|rekrut|mocy)
+src/ui/sidePanelEventTabs.ts: bunt
+src/ui/sidePanelEventTabs.ts: deficyt
+src/ui/sidePanelEventTabs.ts: do wojny
+src/ui/sidePanelEventTabs.ts: dyplomacja
+src/ui/sidePanelEventTabs.ts: inne
+src/ui/sidePanelEventTabs.ts: kontrofert
+src/ui/sidePanelEventTabs.ts: magazyn (?:centraln|ujemn|pust|wyczerp)
+src/ui/sidePanelEventTabs.ts: nie stac
+src/ui/sidePanelEventTabs.ts: pokoj nie zawarty
+src/ui/sidePanelEventTabs.ts: rozejm
+src/ui/sidePanelEventTabs.ts: ryzyko wojny
+src/ui/sidePanelEventTabs.ts: strat[ayi]
+src/ui/sidePanelEventTabs.ts: szturm
+src/ui/sidePanelEventTabs.ts: traktat
+src/ui/sidePanelEventTabs.ts: trybut
+src/ui/sidePanelEventTabs.ts: wojna z
+src/ui/sidePanelEventTabs.ts: wojny z
+src/ui/sidePanelEventTabs.ts: wojsk
+src/ui/sidePanelEventTabs.ts: za malo
+src/ui/sidePanelEventTabs.ts: zdobyt\w* przez wrog
+src/ui/sidePanelEventTabs.ts: zerwano traktat
+src/ui/siegeMapPanel.ts: taran
+src/ui/techDiscoveryNotice.ts: [techDiscoveryNotice] Ścieżka entityCards (technologyAdapter+renderEntityCard) rzuciła wyjątek —
+src/ui/techDiscoveryNotice.ts: fallback na starą implementację DOM-buildera:
+src/ui/techTreeView.ts: Brąz
+src/ui/techTreeView.ts: Kamień
+src/ui/techTreeView.ts: braz
+src/ui/techTreeView.ts: kamien
+src/ui/techTreeView.ts: Żelazo
+src/ui/wikiHubHud.ts: encyklopedia
+src/ui/wikiHubHud.ts: poradnik
+#
+# Część 2: pliki bez nakładki (174): newGameFlow (część A), formatPl (tłumaczone przez formatPlI18n),
+# panele diagnostyczne perfReport/sceneTimingReport (nieprzekonwertowane, do decyzji), atrapy mock*, testy typów,
+# kontrolery z reasonKey/LocalizedError, identyfikatory sekcji i ikon.
+src/controller/bridgeTypes.typetest.ts: farma
+src/controller/bridgeTypes.typetest.ts: grecy
+src/controller/bridgeTypes.typetest.ts: kamien
+src/controller/bridgeTypes.typetest.ts: taran
+src/controller/bridgeTypes.typetest.ts: tartak
+src/controller/bridgeTypes.typetest.ts: Łucznik
+src/controller/cityPanelGuards.ts: podziałPracy
+src/controller/cityPanelK05a.ts: Drewno
+src/controller/foundFirstCity.ts: Brak stanu sesji.
+src/controller/foundFirstCity.ts: Gracz ma już miasto.
+src/controller/foundFirstCity.ts: Sesja nie ma planu startu pierwszego miasta.
+src/controller/mock.ts: Atrapa kontrolera P5.1 — brak połączenia z silnikiem Rust.
+src/controller/mock.ts: MOCK-Stolica
+src/controller/mock.ts: MOCK: zła wersja kontraktu
+src/controller/mockCatalog.ts: MOCK jednostka
+src/controller/mockCatalog.ts: MOCK styl
+src/controller/mockCatalog.ts: MOCK zapis
+src/controller/mockCatalog.ts: MOCK-Brąz
+src/controller/mockCatalog.ts: MOCK-Cywilizacja
+src/controller/mockCatalog.ts: MOCK-Moc
+src/controller/mockCatalog.ts: MOCK-Surowiec
+src/controller/mockCatalog.ts: MOCK-Wódz
+src/controller/mockCatalog.ts: MOCK-Wódz A
+src/controller/mockCatalog.ts: MOCK-Wódz B
+src/controller/mockCatalog.ts: MOCK-Łucznik
+src/controller/mockCatalog.ts: kamien
+src/controller/mockCatalog.ts: kontynenty
+src/controller/mockCatalog.ts: maczuga
+src/controller/newGameQueries.ts: MOCK-Stolica
+src/controller/newGameQueries.ts: kontynenty
+src/controller/saveLoad.ts: Brak zapisu do wczytania.
+src/rendering/renderPayload.ts: brak
+src/rendering/visibleMapSvg.ts: Mapa {} × {}, sessionGeneration {}
+src/ui/cityPanel/k-ui3e-web.ts: Miasto jest oblężone — rekrutacja zablokowana
+src/ui/cityPanel/k-ui3e-web.ts: Włącz automatyzację budowy w Ustawieniach
+src/ui/cityPanel/k01b-dto.ts: Koń
+src/ui/cityPanel/k01b-dto.ts: Pula Pracy imperium — budżet ulepszeń terenu; z tej samej puli
+src/ui/cityPanel/k01b-dto.ts: Sól
+src/ui/cityPanel/k01b-dto.ts: Ulepszenia (pula imperium)
+src/ui/cityPanel/k01b-dto.ts: Ulepszenia (pula)
+src/ui/cityPanel/k01b-dto.ts: Złoto
+src/ui/cityPanel/k01b-dto.ts: finansowane są też cuda na mapie, zakładanie miast, wycinka lasu i utrzymanie
+src/ui/cityPanel/k01b-dto.ts: ulepszeń surowcowych.
+src/ui/cityPanel/k05b-host.ts: podatku
+src/ui/cityPanel/k06b-deps.ts: tury
+src/ui/cityPanel/k07b-deps.ts: tury
+src/ui/cityPanel/k08d-deps.ts: podatek
+src/ui/empirePanelSectionMap.ts: armia
+src/ui/empirePanelSectionMap.ts: ekonomia
+src/ui/empirePanelSectionMap.ts: kultura
+src/ui/empirePanelSectionMap.ts: miasto
+src/ui/empirePanelSectionMap.ts: moc
+src/ui/empirePanelSectionMap.ts: nauka
+src/ui/empirePanelSectionMap.ts: obywatele
+src/ui/empirePanelSectionMap.ts: parametry
+src/ui/empirePanelSectionMap.ts: religia
+src/ui/empirePanelSectionMap.ts: skarbiec
+src/ui/empirePanelSectionMap.ts: spichlerz
+src/ui/formatPl.ts: Armia — {}
+src/ui/formatPl.ts: Zaznacz armię — {}
+src/ui/formatPl.ts: jednostek
+src/ui/formatPl.ts: jednostka
+src/ui/formatPl.ts: jednostki
+src/ui/formatPl.ts: kolejek
+src/ui/formatPl.ts: kolejka
+src/ui/formatPl.ts: kolejki
+src/ui/formatPl.ts: miast
+src/ui/formatPl.ts: miasta
+src/ui/formatPl.ts: miasto
+src/ui/hexTileYieldIcons.ts: kamień
+src/ui/hexTileYieldSection.ts: drewno
+src/ui/hexTileYieldSection.ts: glina
+src/ui/hexTileYieldSection.ts: kamien
+src/ui/icons/brandAssets.ts: gór
+src/ui/icons/brandAssets.ts: równin
+src/ui/icons/brandAssets.ts: wzgór
+src/ui/icons/brandAssets.ts: łąk
+src/ui/leaderPortraits.ts: antyk
+src/ui/leaderPortraits.ts: braz
+src/ui/leaderPortraits.ts: kamien
+src/ui/newGameFlow.ts: Epoka Brazu
+src/ui/newGameFlow.ts: Epoka Kamienia
+src/ui/newGameFlow.ts: Epoka Zelaza
+src/ui/newGameFlow.ts: Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.
+src/ui/newGameFlow.ts: Kontynenty
+src/ui/newGameFlow.ts: Metalurgia i pierwsze armie. Rydwany, mury, wczesna dyplomacja.
+src/ui/newGameFlow.ts: Niska
+src/ui/newGameFlow.ts: Normalnie
+src/ui/newGameFlow.ts: Pierwsze osady, kamienne narzedzia. Fundamenty imperium.
+src/ui/newGameFlow.ts: Wysoka
+src/ui/newGameFlow.ts: brak
+src/ui/newGameFlow.ts: braz
+src/ui/newGameFlow.ts: dominacja
+src/ui/newGameFlow.ts: kamien
+src/ui/newGameFlow.ts: latwy
+src/ui/newGameFlow.ts: losowo
+src/ui/newGameFlow.ts: moc
+src/ui/newGameFlow.ts: niski
+src/ui/newGameFlow.ts: normalny
+src/ui/newGameFlow.ts: trudny
+src/ui/newGameFlow.ts: wolny
+src/ui/newGameFlow.ts: wysoki
+src/ui/newGameFlow.ts: Średnia
+src/ui/newGameFlow.ts: ✓ Finalizowanie parametrów…
+src/ui/newGameFlow.ts: 🌫 Ustawianie mgły wojennej…
+src/ui/newGameFlow.ts: 🌳 Rozmieszczanie terenu i lasów…
+src/ui/newGameFlow.ts: 🏛 Rozmieszczanie cywilizacji…
+src/ui/newGameFlow.ts: 🗺 Generowanie heksów mapy…
+src/ui/newGameFlow.ts: 🤖 Inicjalizacja frakcji AI…
+src/ui/perfReport.ts: (brak danych)
+src/ui/perfReport.ts: <div class="civ-perf-modal" role="dialog" aria-label="Czasy ostatniej mapy"> <div class="civ-perf-modal-head">
+src/ui/perfReport.ts: === Civ — raport czasów ładowania mapy ===
+src/ui/perfReport.ts: BŁĄD buildScene: {}
+src/ui/perfReport.ts: Czasy ostatniej mapy
+src/ui/perfReport.ts: Finał: {} ms
+src/ui/perfReport.ts: Heksy — podetapy (ms):
+src/ui/perfReport.ts: Heksy: {} ms
+src/ui/perfReport.ts: Nakładki — podetapy (ms):
+src/ui/perfReport.ts: Nakładki: {} ms
+src/ui/perfReport.ts: Niemierzone (wall − suma faz): {} ms
+src/ui/perfReport.ts: PO SCENIE / CAŁOŚĆ (ms):
+src/ui/perfReport.ts: POST-SCENE — podkroki (ms):
+src/ui/perfReport.ts: Pokaż raport czasów ładowania mapy
+src/ui/perfReport.ts: Przekazanie z workera (ponad fazy gen): {} ms
+src/ui/perfReport.ts: RAZEM (generator + scena): {} ms
+src/ui/perfReport.ts: RAZEM podkroki: {} ms
+src/ui/perfReport.ts: RAZEM: {} ms
+src/ui/perfReport.ts: Rzeki (gen): GŁÓWNE + ŚREDNIE (riverGenPhase=main+medium)
+src/ui/perfReport.ts: Rzeki (gen): TYLKO GŁÓWNE (riverGenPhase=main)
+src/ui/perfReport.ts: Rzeki (gen): WYŁĄCZONE
+src/ui/perfReport.ts: Rzeki: {} ms
+src/ui/perfReport.ts: Stempel builda: {}
+src/ui/perfReport.ts: WALL-CLOCK (Nowa gra → hide overlay): {} ms
+src/ui/perfReport.ts: kształt: {}
+src/ui/perfReport.ts: mapa
+src/ui/perfReport.ts: nieznany
+src/ui/perfReport.ts: rozmiar: {}
+src/ui/perfReport.ts: styled={} brzeg={} pustynia={} fin={}
+src/ui/perfReport.ts: {} heksów · nakładek {}
+src/ui/power-labels.ts: Moc
+src/ui/sceneTimingReport.ts: <button type="button" title="Zamknij" aria-label="Zamknij" style="{}">×</button>
+src/ui/sceneTimingReport.ts: <div style="color:#888;font-style:italic;">brak danych</div>
+src/ui/sceneTimingReport.ts: <div style="color:#888;font-style:italic;margin-bottom:4px;">Rzeki (gen): WYŁĄCZONE</div>
+src/ui/sceneTimingReport.ts: <div style="color:#888;margin-top:4px;">Kod raportu działa — sprawdź F12 [civ-perf]</div>
+src/ui/sceneTimingReport.ts: <div style="color:#aaa;margin-bottom:6px;">{} · {} heks · nakł. {}</div>
+src/ui/sceneTimingReport.ts: <div style="color:#ccc;">ścieżka: {}</div>
+src/ui/sceneTimingReport.ts: <div style="color:#f5c542;font-weight:bold;font-size:13px;margin-bottom:4px;">Czasy ładowania</div>
+src/ui/sceneTimingReport.ts: <div style="color:#f5c542;font-weight:bold;margin-bottom:6px;">BRAK DANYCH TIMING</div>
+src/ui/sceneTimingReport.ts: <div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">Heksy — podetapy</div>
+src/ui/sceneTimingReport.ts: <div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">Nakładki — podetapy</div>
+src/ui/sceneTimingReport.ts: <div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">PO SCENIE / CAŁOŚĆ (ms)</div>
+src/ui/sceneTimingReport.ts: <div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">POST-SCENE — podkroki</div>
+src/ui/sceneTimingReport.ts: Brzeg w pętli
+src/ui/sceneTimingReport.ts: BŁĄD buildScene:<br>{}</div>
+src/ui/sceneTimingReport.ts: Finalizacja buforów
+src/ui/sceneTimingReport.ts: Finał
+src/ui/sceneTimingReport.ts: Heksy (razem)
+src/ui/sceneTimingReport.ts: Nakładki (razem)
+src/ui/sceneTimingReport.ts: Plaże/wydmy/oazy inst.
+src/ui/sceneTimingReport.ts: Przekazanie z workera
+src/ui/sceneTimingReport.ts: Pustynia/oazy
+src/ui/sceneTimingReport.ts: RAZEM (generator + scena)
+src/ui/sceneTimingReport.ts: RAZEM generator
+src/ui/sceneTimingReport.ts: RAZEM podkroki
+src/ui/sceneTimingReport.ts: RAZEM scena
+src/ui/sceneTimingReport.ts: Rzeki
+src/ui/sceneTimingReport.ts: Scal — skip (już)
+src/ui/sceneTimingReport.ts: Styled w pętli
+src/ui/scienceHubSnapshotLogic.ts: Brąz
+src/ui/scienceHubSnapshotLogic.ts: Kamień
+src/ui/scienceHubSnapshotLogic.ts: Żelazo
+src/ui/sideListHud.css.ts: ufortyfikowana w polu
+src/ui/sideListHud.css.ts: uśpiona
+src/ui/sideListHud.css.ts: w garnizonie

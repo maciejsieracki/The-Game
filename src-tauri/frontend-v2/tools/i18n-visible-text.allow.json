@@ -1,0 +1,300 @@
+{
+ "src/ui/armyStackLabel.ts": [
+  "Osadnik",
+  "Robotnik",
+  "Zwiadowca"
+ ],
+ "src/ui/buildModeHud.ts": [
+  "Włącz automatyzację budowy w Ustawieniach",
+  "infrastruktura"
+ ],
+ "src/ui/cityPanel/k01a-fundament.ts": [
+  "Brąz",
+  "Kamień",
+  "Zamożność",
+  "braz",
+  "drewno",
+  "glina",
+  "kamien",
+  "miasto",
+  "okolica",
+  "plony",
+  "produkcja",
+  "ruda",
+  "utrzymanie zero",
+  "Żelazo"
+ ],
+ "src/ui/cityPanel/k01b-f.ts": [
+  "kultura",
+  "nauka",
+  "skarbiec"
+ ],
+ "src/ui/cityPanel/k01b-t.ts": [
+  "Podatek",
+  "kultura",
+  "nauka",
+  "obrona",
+  "zadowolenie"
+ ],
+ "src/ui/cityPanel/k03-cards.ts": [
+  "K03-Z4: brak lokalnego ladowania danych gry w panelu (pin edb8fb56 :626)",
+  "K03-Z4: hook cfg znika, wejscia z CityPanelDto (pin edb8fb56 :612)"
+ ],
+ "src/ui/cityPanel/k04b-surowce.ts": [
+  "Koń",
+  "Sól",
+  "Złoto"
+ ],
+ "src/ui/cityPanel/k05a-fundament.ts": [
+  "morze",
+  "niski",
+  "polarny",
+  "pustynia",
+  "Ł"
+ ],
+ "src/ui/cityPanel/k05b-chipy.ts": [
+  "braz",
+  "ceramika",
+  "drewno",
+  "glina",
+  "kamien",
+  "ruda"
+ ],
+ "src/ui/cityPanel/k05b-karty.ts": [
+  "Buduj",
+  "budynek",
+  "niski"
+ ],
+ "src/ui/cityPanel/k05b-podzial.ts": [
+  "nauka",
+  "skarbiec"
+ ],
+ "src/ui/cityPanel/k06a-fundament.ts": [
+  "brak"
+ ],
+ "src/ui/cityPanel/k06b-jednostki.ts": [
+  "PODZIAL_PRACY_PULA_LBL_PELNA",
+  "PODZIAL_PRACY_PULA_TIP",
+  "Ulepszenia (pula)",
+  "skarbiec"
+ ],
+ "src/ui/cityPanel/k06b-kolejki.ts": [
+  "Buduj",
+  "Ulepsz",
+  "niski"
+ ],
+ "src/ui/cityPanel/k07a-fundament.ts": [
+  "kultura",
+  "miasto",
+  "nauka",
+  "okolica",
+  "plony",
+  "produkcja",
+  "rekruci",
+  "religia",
+  "skarbiec"
+ ],
+ "src/ui/cityPanel/k07b-p1.ts": [
+  "kultura"
+ ],
+ "src/ui/cityPanel/k07b-p2.ts": [
+  "kultura",
+  "lista",
+  "nauka",
+  "podatki",
+  "prawo",
+  "priorytet",
+  "produkcja",
+  "skarbiec",
+  "wojsko",
+  "wzrost"
+ ],
+ "src/ui/cityPanel/k08a-fundament.ts": [
+  "budowa",
+  "kultura",
+  "rekrutacja",
+  "religia",
+  "spichlerz",
+  "zdrowie"
+ ],
+ "src/ui/cityPanel/k08d-slider.ts": [
+  "kultura",
+  "nauka",
+  "skarbiec"
+ ],
+ "src/ui/cityPanel/k08e-topbar.ts": [
+  "kultura",
+  "nauka",
+  "rekruci",
+  "religia"
+ ],
+ "src/ui/civElimNotice.ts": [
+  "dyplomacja"
+ ],
+ "src/ui/diploUiSkin.ts": [
+  "grecy"
+ ],
+ "src/ui/diplomacyAcceptanceBalance.ts": [
+  "Niska Relacja = niższe PW Twojej strony — trzeba dopłacić do bilansu.",
+  "Partner zawsze na bazie traktatu.",
+  "Punkty wymiany (PW) mierzą bilans oferty na stole negocjacji.",
+  "Relacja = Zaufanie + Respekt. Modyfikuje siłę PW tylko po Twojej stronie (max ±90%).",
+  "To nie jest waluta ¤ ani złoto-surowiec w magazynie.",
+  "ujemny bilans — trzeba dopłacić (surowce, ¤, ustępstwa).",
+  "„My oddajemy” vs „Oni oddają” — dodatni bilans oznacza, że możesz coś wyciągnąć lub przyjąć ofertę;"
+ ],
+ "src/ui/diplomacyAudience.ts": [
+  "Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy.",
+  "grecy",
+  "inne",
+  "technologie"
+ ],
+ "src/ui/diplomacyDealDisplay.ts": [
+  "Złoto"
+ ],
+ "src/ui/diplomacyNegotiationModal.ts": [
+  "<option value=\"defensywny\">{}</option></select>",
+  "defensywny",
+  "granice",
+  "rozejm",
+  "wasal"
+ ],
+ "src/ui/diplomacyPanel.ts": [
+  "Chińczycy",
+  "Grecy",
+  "Neutralny",
+  "Przyjazny",
+  "Sojusz",
+  "Wojna",
+  "Wrogi"
+ ],
+ "src/ui/diplomacyTradeBasket.ts": [
+  "<option value=\"defensywny\"",
+  "Złoto",
+  "defensywny",
+  "granice",
+  "miasto",
+  "rozejm",
+  "wasal"
+ ],
+ "src/ui/empireDetailPanel.ts": [
+  "<span data-racje-lbl><b>{}</b></span></div>",
+  "kultura",
+  "miasta",
+  "nauka",
+  "rekruci",
+  "religia",
+  "skarbiec"
+ ],
+ "src/ui/empireMiastaTable.ts": [
+  "miasto",
+  "obyw",
+  "wzrost"
+ ],
+ "src/ui/entityCards/buildingAdapter.ts": [
+  "Brąz",
+  "Kamień",
+  "budynki",
+  "kultura",
+  "nauka",
+  "niski",
+  "obrona",
+  "zadowolenie",
+  "Żelazo"
+ ],
+ "src/ui/entityCards/technologyAdapter.ts": [
+  "technologie"
+ ],
+ "src/ui/entityCards/unitAdapter.ts": [
+  "jednostki"
+ ],
+ "src/ui/entityCards/wonderAdapter.ts": [
+  "cuda"
+ ],
+ "src/ui/hexContextTooltip.ts": [
+  "drewno",
+  "glina",
+  "kamien",
+  "kamień",
+  "morze",
+  "polarny",
+  "pustynia"
+ ],
+ "src/ui/hud.ts": [
+  "armia",
+  "grecy",
+  "kultura",
+  "miasta",
+  "moc",
+  "nauka",
+  "religia",
+  "skarbiec",
+  "spichlerz"
+ ],
+ "src/ui/interHumanDiplomacyHud.ts": [
+  "<option value=\"defensywny\"{}>{}</option>",
+  "defensywny"
+ ],
+ "src/ui/naukaLabel.ts": [
+  "Nauka"
+ ],
+ "src/ui/resourceColors.ts": [
+  "kultura",
+  "nauka",
+  "religia",
+  "skarbiec"
+ ],
+ "src/ui/sciencePicker.ts": [
+  "Brąz",
+  "Kamień",
+  "budynek",
+  "surowiec",
+  "ulepszenie",
+  "Żelazo"
+ ],
+ "src/ui/sidePanelEventTabs.ts": [
+  "[a-z-]+ handluje z",
+  "atak (?:na|wrog)",
+  "atakuj",
+  "brak (?:srodk|pokryci|zasob|wystarcz|surow|zywn|drewn|zlota|zloz|kamien|zelaz|zboz|rekrut|mocy)",
+  "bunt",
+  "deficyt",
+  "do wojny",
+  "dyplomacja",
+  "inne",
+  "kontrofert",
+  "magazyn (?:centraln|ujemn|pust|wyczerp)",
+  "nie stac",
+  "pokoj nie zawarty",
+  "rozejm",
+  "ryzyko wojny",
+  "strat[ayi]",
+  "szturm",
+  "traktat",
+  "trybut",
+  "wojna z",
+  "wojny z",
+  "wojsk",
+  "za malo",
+  "zdobyt\\w* przez wrog",
+  "zerwano traktat"
+ ],
+ "src/ui/siegeMapPanel.ts": [
+  "taran"
+ ],
+ "src/ui/techDiscoveryNotice.ts": [
+  "[techDiscoveryNotice] Ścieżka entityCards (technologyAdapter+renderEntityCard) rzuciła wyjątek —",
+  "fallback na starą implementację DOM-buildera:"
+ ],
+ "src/ui/techTreeView.ts": [
+  "Brąz",
+  "Kamień",
+  "braz",
+  "kamien",
+  "Żelazo"
+ ],
+ "src/ui/wikiHubHud.ts": [
+  "encyklopedia",
+  "poradnik"
+ ]
+}

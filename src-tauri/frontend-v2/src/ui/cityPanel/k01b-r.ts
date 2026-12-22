@@ -21,6 +21,7 @@ import { YIELD_BRAND, frontItemK } from './k01b-t';
 import type { CityView } from './k01b-t';
 // REPIN UI-3-E: web game/citizen-consumption-era (mnożnik epoki zużycia obywateli) — kopia w adapterze k-ui3e-web.
 import { citizenConsumptionEraMultiplier, formatCitizenConsumptionMult, formatCitizenConsumptionNumber } from './k-ui3e-web';
+import { t } from '../../i18n'; // i18n-overlay
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:980-982 (import logiki etaTurns -> port)
 export function queueItemOwnEta(koszt: number, pracaPerTurn: number): number | null {
@@ -77,8 +78,8 @@ export function wyzwienieSummaryLabel(level: number, params: RationParamsK, owne
   const cost = reguly().rationFoodCostPerPop(level, params) * mult;
   const grow = reguly().rationGrowthPercent(level, params);
   const growTxt = grow > 0 ? `+${grow}` : String(grow);
-  const multTxt = mult === 1 ? '' : ` (epoka ${formatCitizenConsumptionMult(ownerEra)})`;
-  return `${formatCitizenConsumptionNumber(cost)} 🍞/miesz./turę${multTxt} · ${growTxt}%`;
+  const multTxt = mult === 1 ? '' : ` ${t('k01b-r-epoka-ownerera', { ownerEra: String(formatCitizenConsumptionMult(ownerEra)) })}`;
+  return `${formatCitizenConsumptionNumber(cost)} 🍞${t('k01b-r-miesz-ture-multtxt-growtxt', { multTxt: String(multTxt), growTxt: String(growTxt) })}`;
 }
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:1646-1678
@@ -96,21 +97,21 @@ export function buildGrowthProgressUi(
   const gainSlots = reguly().growthGainPerTurnSlots(population, growthPct, fed, atPopCap);
 
   const progressHtml =
-    `<div class="growth-progress-main">Wzrost ludności: <strong>${fmtDecPl(frac)}</strong> / 1 obywatela</div>`;
+    `<div class="growth-progress-main">${t('k01b-r-wzrost-ludnosci')} <strong>${fmtDecPl(frac)}</strong> ${t('k01b-r-1-obywatela')}</div>`;
 
   let etaHtml = '';
   if (atPopCap) {
-    etaHtml = '<div class="growth-eta warn">Limit ludności — brak kolejnego obywatela.</div>';
+    etaHtml = /*q'*/`<div class="growth-eta warn">${t('k01b-r-limit-ludnosci-brak-kolejnego')}</div>`;
   } else if (!fed) {
-    etaHtml = '<div class="growth-eta warn">Brak wzrostu — miasto nie jest w pełni nakarmione ze Spichlerza.</div>';
+    etaHtml = /*q'*/`<div class="growth-eta warn">${t('k01b-r-brak-wzrostu-miasto-nie')}</div>`;
   } else if (growthPct <= 0) {
-    etaHtml = '<div class="growth-eta muted">WZROST% = 0 — brak kolejnego obywatela.</div>';
+    etaHtml = /*q'*/`<div class="growth-eta muted">${t('k01b-r-wzrost-0-brak-kolejnego')}</div>`;
   } else {
     const turns = reguly().turnsUntilNextCitizen(frac, gainSlots);
     if (turns === 0) {
-      etaHtml = '<div class="growth-eta ok">Kolejny obywatel w tej turze (bufor ≥ 1).</div>';
+      etaHtml = /*q'*/`<div class="growth-eta ok">${t('k01b-r-kolejny-obywatel-w-tej')}</div>`;
     } else if (turns != null) {
-      etaHtml = `<div class="growth-eta ok">Kolejny obywatel za <strong>≈ ${turns}</strong> ${pluralTur(turns)}.</div>`;
+      etaHtml = `<div class="growth-eta ok">${t('k01b-r-kolejny-obywatel-za')} <strong>≈ ${turns}</strong> ${pluralTur(turns)}.</div>`;
     }
   }
 
@@ -120,12 +121,12 @@ export function buildGrowthProgressUi(
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:4450-4460 (band = wartość DTO, bez porPctBand)
 export function orderBandEffectShort(band: OrderBandK | string): string {
   switch (band) {
-    case 'lad': return 'Bonus ×1,10';
-    case 'spokoj': return 'Brak kar';
-    case 'napiecie': return 'Praca ×0,95';
-    case 'niepokoj': return 'Kary plony/wzrost';
-    case 'bunt': return 'Migracja, bunt';
-    case 'bunt_skrajny': return 'Grace → rebelia';
+    case 'lad': return t('k01b-r-bonus-1-10');
+    case 'spokoj': return t('k01b-r-brak-kar');
+    case 'napiecie': return t('k01b-r-praca-0-95');
+    case 'niepokoj': return t('k01b-r-kary-plony-wzrost');
+    case 'bunt': return t('k01b-r-migracja-bunt');
+    case 'bunt_skrajny': return t('k01b-r-grace-rebelia');
     default: return '';
   }
 }
@@ -136,9 +137,9 @@ export function formatBuildingYieldDetailValue(baza: number, przyrost: number, l
   const effect = reguly().buildingEffectAtLevel(baza, przyrost, level);
   if (effect === 0 && baza === 0 && przyrost === 0) return '—';
   const sign = effect >= 0 ? '+' : '';
-  const main = `${sign}${effect} pkt/turę`;
+  const main = `${sign}${effect} ${t('k01b-r-pkt-ture')}`;
   if (przyrost !== 0 && level > 1) {
-    return `${main} (poziom ${level}: baza ${baza} + przyrost ${przyrost} × ${level - 1})`;
+    return `${main} ${t('k01b-r-poziom-level-baza-baza', { level: String(level), baza: String(baza), przyrost: String(przyrost), level2: String(level - 1) })}`;
   }
   return main;
 }
@@ -148,7 +149,7 @@ export function formatBuildingYieldDetailValue(baza: number, przyrost: number, l
 export function formatBuildingYieldChipText(baza: number, przyrost: number, label: string, level: number): string {
   const effect = reguly().buildingEffectAtLevel(baza, przyrost, level);
   const sign = effect >= 0 ? '+' : '';
-  const base = `${sign}${effect} ${label}/turę`;
+  const base = `${sign}${effect} ${label}${t('k01b-r-ture')}`;
   if (level > 1) return `${base} (L${level})`;
   return base;
 }
@@ -193,14 +194,14 @@ export function buildingBonusChipsHtml(
   if (role) {
     const cumulative = reguly().cumulativeMnoznikForBuildingId(def.id, buildings);
     if (cumulative !== 0 && chips.length < max) {
-      const label = role === 'pancerz' ? 'Pancerz' : 'Parametry';
+      const label = role === 'pancerz' ? t('k01b-r-pancerz') : t('k01b-r-parametry');
       chips.push(`<span class="bld-infocard-chip">+${cumulative}% ${label}</span>`);
     }
   }
   const defenseProc = reguly().buildingStructuralDefenseBonusPercent(def.id);
   if (defenseProc != null && chips.length < max) {
     chips.push(
-      `<span class="bld-infocard-chip">${yieldBrandIconHtml('chip-garrison', 13)}+${defenseProc}% Obrona</span>`,
+      `<span class="bld-infocard-chip">${yieldBrandIconHtml('chip-garrison', 13)}${t('k01b-r-defenseproc-obrona', { defenseProc: String(defenseProc) })}</span>`,
     );
   }
   return chips.join('');
@@ -297,5 +298,5 @@ export function formatConverterProductionRowHtml(
     parts.push(`<span class="bld-owned-conv-out">${txt}</span>`);
   }
   if (parts.length === 0) return '';
-  return `<span class="bld-owned-conv-label">Prod.:</span>` + parts.join(compact ? ' ' : ' · ');
+  return `<span class="bld-owned-conv-label">${t('k01b-r-prod')}</span>` + parts.join(compact ? ' ' : ' · ');
 }

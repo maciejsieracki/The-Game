@@ -16,6 +16,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -51,14 +55,14 @@ try {
     cpSync(join(V2_ROOT, 'src'), join(dir, 'src'), { recursive: true });
     const path = join(dir, 'src/ui/cityPanel', m.file);
     const src = readFileSync(path, 'utf8');
-    const count = src.split(m.from).length - 1;
+    const count = asPinned(src, m.from).split(m.from).length - 1;
     if (count < 1) {
       console.error(`MUTACJA ${m.id}: tekst nie występuje w ${m.file}`);
       exitCode = 2;
       continue;
     }
     // wszystkie wystąpienia (split/join), nie tylko pierwsze
-    writeFileSync(path, src.split(m.from).join(m.to));
+    writeFileSync(path, asPinned(src, m.from).split(m.from).join(m.to));
     const r = spawnSync(process.execPath, [RUNNER, '--pin-dir', resolve(PIN_DIR), '--v2-dir', join(dir, 'src/ui/cityPanel')], { encoding: 'utf8', timeout: 300000 });
     const killed = r.status === 1;
     results.push({ id: m.id, file: m.file, status: r.status, killed });

@@ -18,6 +18,7 @@
  * Użycie (z katalogu `src-tauri/frontend-v2/`): node tools/dom-harness/verify-k01b-copies.mjs --pin-dir <PIN_DIR> [--json <plik>]
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { K_REV_RX, revProblem, partitionRev } from './repin-ui2g-rev.mjs';
@@ -128,7 +129,7 @@ const files = readdirSync(V2_DIR).filter((f) => /^k01b-.*\.ts$/.test(f));
 const blocks = [];
 const unknown = [];
 for (const f of files) {
-  const lines = readFileSync(join(V2_DIR, f), 'utf8').split(/\r?\n/);
+  const lines = pinnedBytes(readFileSync(join(V2_DIR, f))).toString('utf8').split(/\r?\n/);
   lines.forEach((l, idx) => {
     const m = MARK.exec(l);
     if (!m) {
@@ -176,7 +177,7 @@ const allowedSet = new Set(ALLOWED.map((a) => `${a.file}|gra/src/ui/cityPanel.ts
 const disallowed = report.residual.filter((r) => !allowedSet.has(allowedKey(r)));
 const gateCover = notCovered.length === 0 && odr.length === 57;
 const gateText = disallowed.length === 0;
-const revErr = revProblem(files.map((f) => readFileSync(join(V2_DIR, f), 'utf8')));
+const revErr = revProblem(files.map((f) => pinnedBytes(readFileSync(join(V2_DIR, f))).toString('utf8')));
 if (revErr) unknown.push(revErr);
 const gateMark = unknown.length === 0;
 const ok = gateCover && gateText && gateMark;

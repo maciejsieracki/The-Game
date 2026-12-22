@@ -56,6 +56,8 @@ import {
   upgradeChainSteps,
 } from './k05b-host';
 import type { AvailabilityContext, BuildingDef, BuildingReqChip, City, GameData, ProductionItem } from './k05b-host';
+import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 /**
  * K05B-Z10 (adaptery typu, bez kopii pól): pin `appendBuildingRequirementChipSections(parent, chips)` (cityPanel.ts:6980)
@@ -133,7 +135,7 @@ export function buildBuildingInfocard(
   const displayLevel = buildingUiDisplayLevel(def, opts?.city);
   const chipsHtml = buildingBonusChipsHtml(def, data.buildings, 3, displayLevel);
   if (chipsHtml) {
-    bd.appendChild(el('div', 'bld-infocard-eyebrow', 'Daje'));
+    bd.appendChild(el('div', 'bld-infocard-eyebrow', tx('k05b-karty-daje')));
     const chips = el('div', 'bld-infocard-chips');
     chips.innerHTML = chipsHtml;
     bd.appendChild(chips);
@@ -165,27 +167,27 @@ export function buildBuildingInfocard(
   if (parentName) {
     const upg = el('div', 'bld-infocard-upg');
     upg.innerHTML = `<span style="color:var(--gold);font-size:1.1em;line-height:1;">↗</span>` +
-      `<span>Rozbudowa z <span style="color:var(--gold);">${parentName}</span></span>`;
+      `<span>${tx('k05b-karty-rozbudowa-z')} <span style="color:var(--gold);">${parentName}</span></span>`;
     bd.appendChild(upg);
   }
 
   const ft = el('div', 'bld-infocard-ft');
   const era = el('span', 'bld-infocard-era');
-  era.innerHTML = `<span class="bld-infocard-era-dot"></span>Epoka ${epochLabelNum(def.epokaWejscia).toLowerCase()}`;
+  era.innerHTML = `<span class="bld-infocard-era-dot"></span>${tx('k05b-karty-epoka')} ${epochLabelNum(def.epokaWejscia).toLowerCase()}`;
   ft.appendChild(era);
   const upkeepLine = formatBuildingUpkeepRowHtml(buildingUpkeepDisplay(def, 1), true);
-  if (upkeepLine !== BUILDING_UPKEEP_ZERO_LABEL) {
+  if (upkeepLine !== valueLabel(BUILDING_UPKEEP_ZERO_LABEL)) {
     const up = el('span', 'bld-infocard-upkeep');
     up.innerHTML = upkeepLine;
-    up.title = 'Utrzymanie co turę';
+    up.title = tx('k05b-karty-utrzymanie-co-ture');
     ft.appendChild(up);
   }
   const ftR = el('span');
-  ftR.textContent = def.maksPoziom > 1 ? `max ${def.maksPoziom} poz.` : 'bez upgrade';
+  ftR.textContent = def.maksPoziom > 1 ? `${tx('k05b-karty-max-makspoziom-poz', { maksPoziom: String(def.maksPoziom) })}` : tx('k05b-karty-bez-upgrade');
   if (parentName) {
     ftR.innerHTML = def.techUnlock && !isEmptyDataVal(def.techUnlock)
       ? `${techIconHintSpan(def.techUnlock, 12)}${String(def.techUnlock)}`
-      : '↗ upgrade';
+      : /*q'*/`↗ ${tx('k05b-karty-upgrade')}`;
   }
   ft.appendChild(ftR);
   bd.appendChild(ft);
@@ -219,46 +221,46 @@ export function buildBuildingInfocard(
 export function appendTechDetailBlock(parent: HTMLElement, data: GameData, techName: string | null | undefined): void {
   if (!techName || isEmptyDataVal(techName)) {
     const g = appendDetailGridIn(parent);
-    gridDetailRow(g, 'Technologia', 'Brak wymogu (startowa)');
+    gridDetailRow(g, tx('k05b-karty-technologia'), tx('k05b-karty-brak-wymogu-startowa'));
     return;
   }
   const t = getTechDef(data, techName);
   const grid = appendDetailGridIn(parent);
-  gridDetailRow(grid, 'Odblokowuje tech', `${techIconHintSpan(techName)}${techName}`);
+  gridDetailRow(grid, tx('k05b-karty-odblokowuje-tech'), `${techIconHintSpan(techName)}${techName}`);
   if (!t) return;
 
-  if (t.Epoka) gridDetailRow(grid, 'Epoka tech', t.Epoka);
-  if (t.Poziom != null) gridDetailRow(grid, 'Poziom drzewka', String(t.Poziom));
-  if (t['Koszt nauki'] != null) gridDetailRow(grid, 'Koszt badania', `${t['Koszt nauki']}${naukaCostSuffix()}`);
+  if (t.Epoka) gridDetailRow(grid, tx('k05b-karty-epoka-tech'), valueLabel(t.Epoka));
+  if (t.Poziom != null) gridDetailRow(grid, tx('k05b-karty-poziom-drzewka'), String(t.Poziom));
+  if (t['Koszt nauki'] != null) gridDetailRow(grid, tx('k05b-karty-koszt-badania'), `${t['Koszt nauki']}${naukaCostSuffix()}`);
 
   const chain = techPrereqChain(data, techName);
   if (chain.length > 1) {
-    gridDetailRow(grid, 'Łańcuch wymagań', chain.map(n => `${techIconHintSpan(n, 12)}${n}`).join(' → '));
+    gridDetailRow(grid, tx('k05b-karty-lancuch-wymagan'), chain.map(n => `${techIconHintSpan(n, 12)}${n}`).join(' → '));
   } else {
     const prereq = t['Wymaga (prereq)'];
     if (prereq && !isEmptyDataVal(prereq)) {
-      gridDetailRow(grid, 'Bezpośredni prereq', `${techIconHintSpan(String(prereq))}${String(prereq)}`);
+      gridDetailRow(grid, tx('k05b-karty-bezposredni-prereq'), `${techIconHintSpan(String(prereq))}${String(prereq)}`);
     }
   }
 
   if (t['wymagany budynek'] && !isEmptyDataVal(t['wymagany budynek'])) {
-    gridDetailRow(grid, 'Wymaga budynek', String(t['wymagany budynek']));
+    gridDetailRow(grid, tx('k05b-karty-wymaga-budynek'), String(t['wymagany budynek']));
   }
   if (t['Dostęp do surowca.'] && !isEmptyDataVal(t['Dostęp do surowca.'])) {
-    gridDetailRow(grid, 'Surowiec (tech)', String(t['Dostęp do surowca.']));
+    gridDetailRow(grid, tx('k05b-karty-surowiec-tech'), String(t['Dostęp do surowca.']));
   }
   if (t['Odblokowuje budynek'] && !isEmptyDataVal(t['Odblokowuje budynek'])) {
-    gridDetailRow(grid, 'Odblokowuje budynek', String(t['Odblokowuje budynek']));
+    gridDetailRow(grid, tx('k05b-karty-odblokowuje-budynek'), String(t['Odblokowuje budynek']));
   }
   if (t['Odblokowuje surowiec.'] && !isEmptyDataVal(t['Odblokowuje surowiec.'])) {
-    gridDetailRow(grid, 'Odblokowuje surowiec', String(t['Odblokowuje surowiec.']));
+    gridDetailRow(grid, tx('k05b-karty-odblokowuje-surowiec'), String(t['Odblokowuje surowiec.']));
   }
   const terrainUnlock = (t as unknown as Record<string, unknown>)['Odblokowuje ulepszenie terenu'];
   if (terrainUnlock && !isEmptyDataVal(terrainUnlock)) {
-    gridDetailRow(grid, 'Odblokowuje pole', String(terrainUnlock));
+    gridDetailRow(grid, tx('k05b-karty-odblokowuje-pole'), String(terrainUnlock));
   }
   const techNote = playerFacingNote(t.Uwagi);
-  if (techNote) gridDetailRow(grid, 'Uwagi tech', techNote);
+  if (techNote) gridDetailRow(grid, tx('k05b-karty-uwagi-tech'), techNote);
 
   // T10 LINKOWANIE-KRZYZOWE: JEDEN nowy link wyjścia z tego wbudowanego bloku (celowo
   // NIE migrowanego do entityCards, patrz nagłówek funkcji) do PEŁNEJ karty technologii
@@ -272,11 +274,11 @@ export function appendTechDetailBlock(parent: HTMLElement, data: GameData, techN
   const techSlug = technologyIdFromName(techName);
   if (resolveTechnologyRow(techSlug) != null) {
     const lEl = el('span', 'dc-l');
-    lEl.textContent = 'Pełna karta';
+    lEl.textContent = tx('k05b-karty-pelna-karta');
     grid.appendChild(lEl);
     const vBtn = el('button', 'dc-v dc-v-btn');
     vBtn.type = 'button';
-    vBtn.textContent = 'Zobacz pełną kartę technologii →';
+    vBtn.textContent = /*q'*/`${tx('k05b-karty-zobacz-pelna-karte-technologii')} →`;
     vBtn.setAttribute('data-entity-kind', 'technology');
     vBtn.setAttribute('data-entity-id', techSlug);
     vBtn.addEventListener('click', () => openEntityCard('technology', techSlug, { mode: 'dialog' }));
@@ -373,7 +375,7 @@ export function buildBuildingDetailCardViaEntityCard(def: BuildingDef, data: Gam
   card.classList.add('bld-detail-card');
 
   // --- Technologie / Uwagi — dopełnione TU (host), NIE w adapterze; patrz komentarz wyżej ---
-  const techBody = beginBuildingDetailTile(card, 'Technologie');
+  const techBody = beginBuildingDetailTile(card, tx('k05b-karty-technologie'));
   appendTechDetailBlock(techBody, data, def.techUnlock);
 
   return card;
@@ -407,22 +409,22 @@ export function _legacyBuildBuildingDetailCard(def: BuildingDef, data: GameData,
 
   const displayLevel = buildingUiDisplayLevel(def, city);
 
-  const charBody = beginBuildingDetailTile(card, 'Charakterystyka');
+  const charBody = beginBuildingDetailTile(card, tx('k05b-karty-charakterystyka'));
   const gChar = appendDetailGridIn(charBody);
-  gridDetailRow(gChar, 'Kategoria', def.kategoria);
-  gridDetailRow(gChar, 'Epoka wejścia', epochLabelNum(def.epokaWejscia));
-  gridDetailRow(gChar, 'Typ', def.wielokrotny ? 'Wielokrotny' : 'Unikalny w mieście');
+  gridDetailRow(gChar, tx('k05b-karty-kategoria'), def.kategoria);
+  gridDetailRow(gChar, tx('k05b-karty-epoka-wejscia'), epochLabelNum(def.epokaWejscia));
+  gridDetailRow(gChar, tx('k05b-karty-typ'), def.wielokrotny ? tx('k05b-karty-wielokrotny') : tx('k05b-karty-unikalny-w-miescie'));
   if (displayLevel > 1 || def.maksPoziom > 1) {
     gridDetailRow(
       gChar,
-      'Poziom w tym mieście',
+      tx('k05b-karty-poziom-w-tym-miescie'),
       city
-        ? `L${displayLevel} (epoka miasta — jak liczy silnik)`
-        : `L1 (podgląd; w mieście rośnie z epoką, max ${def.maksPoziom})`,
+        ? `${tx('k05b-karty-l-displaylevel-epoka-miasta', { displayLevel: String(displayLevel) })}`
+        : `${tx('k05b-karty-l1-podglad-w-miescie', { maksPoziom: String(def.maksPoziom) })}`,
     );
   }
 
-  const yieldBody = beginBuildingDetailTile(card, 'Plony i efekty (przychód na turę)');
+  const yieldBody = beginBuildingDetailTile(card, tx('k05b-karty-plony-i-efekty-przychod'));
   const gYield = appendDetailGridIn(yieldBody);
   let anyYield = false;
   for (const y of YIELD_BRAND) {
@@ -437,7 +439,7 @@ export function _legacyBuildBuildingDetailCard(def: BuildingDef, data: GameData,
       );
       const scale = formatBuildingYieldScaleRow(def, base, inc);
       if (scale) {
-        gridDetailRow(gYield, `${y.label} — skala poziomów`, scale);
+        gridDetailRow(gYield, `${y.label} — ${tx('k05b-karty-skala-poziomow')}`, scale);
       }
     }
   }
@@ -451,7 +453,7 @@ export function _legacyBuildBuildingDetailCard(def: BuildingDef, data: GameData,
       const cumulative = cumulativeMnoznikForBuildingId(def.id, data.buildings);
       if (cumulative !== 0) {
         anyYield = true;
-        const label = role === 'pancerz' ? 'Pancerz (jednostki, trwale)' : 'Parametry poza Pancerzem (jednostki, trwale)';
+        const label = role === 'pancerz' ? tx('k05b-karty-pancerz-jednostki-trwale') : tx('k05b-karty-parametry-poza-pancerzem-jedno');
         gridDetailRow(gYield, label, `+${cumulative}%`);
       }
     }
@@ -459,64 +461,64 @@ export function _legacyBuildBuildingDetailCard(def: BuildingDef, data: GameData,
   const defenseLine = buildingStructuralDefenseBonusLine(def.id);
   if (defenseLine) {
     anyYield = true;
-    gridDetailRow(gYield, 'Obrona strukturalna', defenseLine);
+    gridDetailRow(gYield, tx('k05b-karty-obrona-strukturalna'), defenseLine);
   }
-  if (!anyYield) gridDetailRow(gYield, 'Efekty', '—');
+  if (!anyYield) gridDetailRow(gYield, tx('k05b-karty-efekty'), '—');
 
-  const costBody = beginBuildingDetailTile(card, 'Koszty budowy i utrzymania');
+  const costBody = beginBuildingDetailTile(card, tx('k05b-karty-koszty-budowy-i-utrzymania'));
   const gCost = appendDetailGridIn(costBody);
   const pace = cfg.getBuildingCostPace?.() ?? 'niski';
   const difficulty = cfg.getDifficulty?.() ?? 'normal';
   const ownerId = city?.ownerId ?? 0;
   const baseWork = itemCost('budynek', def.id, { buildings: data.buildings, units: data.units }, 1);
   const workCost = buildingWorkCost(baseWork, cfg.getCivBonusy?.(ownerId), pace, ownerId, difficulty);
-  gridDetailRow(gCost, 'Koszt budowy (jednorazowy)', `${workCost} pkt Pracy ${cityPanelChipIconWrap('res-work', 14)}`);
+  gridDetailRow(gCost, tx('k05b-karty-koszt-budowy-jednorazowy'), `${workCost} ${tx('k05b-karty-pkt-pracy')} ${cityPanelChipIconWrap('res-work', 14)}`);
   if (def.przyrostKosztu) {
     gridDetailRow(
       gCost,
-      'Przyrost kosztu budowy',
-      `+${def.przyrostKosztu} pkt Pracy ${cityPanelChipIconWrap('res-work', 14)} / poziom`,
+      tx('k05b-karty-przyrost-kosztu-budowy'),
+      `${tx('k05b-karty-przyrostkosztu-pkt-pracy-cityp', { przyrostKosztu: String(def.przyrostKosztu), cityPanelChipIco: String(cityPanelChipIconWrap('res-work', 14)) })}`,
     );
   }
   gridDetailRow(
     gCost,
-    'Utrzymanie (co turę)',
+    tx('k05b-karty-utrzymanie-co-ture-2'),
     formatBuildingUpkeepGridValue(buildingUpkeepDisplay(def, 1)),
   );
   if (def.przyrostUtrzymania) {
     gridDetailRow(
       gCost,
-      'Przyrost utrzymania',
-      `+${def.przyrostUtrzymania} pkt Pieniądza ${cityPanelChipIconWrap('res-treasury', 14)} / poziom`,
+      tx('k05b-karty-przyrost-utrzymania'),
+      `${tx('k05b-karty-przyrostutrzyman-pkt-pieniadza', { przyrostUtrzyman: String(def.przyrostUtrzymania), cityPanelChipIco: String(cityPanelChipIconWrap('res-treasury', 14)) })}`,
     );
   }
   const stockCostDetail = buildingStockCost(def);
   if (Object.keys(stockCostDetail).length > 0) {
     gridDetailRow(
       gCost,
-      'Koszt surowcowy (jednorazowy)',
+      tx('k05b-karty-koszt-surowcowy-jednorazowy'),
       Object.entries(stockCostDetail).map(([k, v]) => `${v} ${stockResourceLabel(k)}`).join(' + ')
-        + ' — z magazynu państwa',
+        + /*q'*/` — ${tx('k05b-karty-z-magazynu-panstwa')}`,
     );
   }
 
   if (def.maksPoziom > 1) {
-    const lvlBody = beginBuildingDetailTile(card, 'Poziomy');
+    const lvlBody = beginBuildingDetailTile(card, tx('k05b-karty-poziomy'));
     const gLvl = appendDetailGridIn(lvlBody);
-    gridDetailRow(gLvl, 'Maks. poziom', String(def.maksPoziom));
+    gridDetailRow(gLvl, tx('k05b-karty-maks-poziom'), String(def.maksPoziom));
     // Przytnij WYŚWIETLANIE do maksPoziom -- nazwyPoziomow bywa dłuższe w danych
     // (zarezerwowane pod przyszłe epoki), ale pokazujemy tylko realnie osiągalne.
     const names = def.nazwyPoziomow.slice(0, def.maksPoziom).filter(Boolean);
-    if (names.length) gridDetailRow(gLvl, 'Nazwy', names.join(' → '));
+    if (names.length) gridDetailRow(gLvl, tx('k05b-karty-nazwy'), names.join(' → '));
   }
 
   if (def.wymagania && !isEmptyDataVal(def.wymagania)) {
-    const reqBody = beginBuildingDetailTile(card, 'Wymagania budynku');
+    const reqBody = beginBuildingDetailTile(card, tx('k05b-karty-wymagania-budynku'));
     const gReq = appendDetailGridIn(reqBody);
-    gridDetailRow(gReq, 'Wymagania', def.wymagania);
+    gridDetailRow(gReq, tx('k05b-karty-wymagania'), def.wymagania);
   }
 
-  const techBody = beginBuildingDetailTile(card, 'Technologie');
+  const techBody = beginBuildingDetailTile(card, tx('k05b-karty-technologie'));
   appendTechDetailBlock(techBody, data, def.techUnlock);
 
   return card;
@@ -550,7 +552,7 @@ export function buildBuildingBuildTabDetailCard(
   const ctx = opts?.ctx ?? (city ? productionCtxForCity(city) : undefined);
   let hasReqBlock = false;
   if (ctx) {
-    const reqBody = beginBuildingDetailTile(card, 'Wymagane');
+    const reqBody = beginBuildingDetailTile(card, tx('k05b-karty-wymagane'));
     const reqTile = reqBody.parentElement as HTMLElement;
     hasReqBlock = appendBuildingRequirementsBlock(reqBody, def, city, data, ctx, techs);
     if (hasReqBlock) {
@@ -561,7 +563,7 @@ export function buildBuildingBuildTabDetailCard(
   }
 
   if (opts?.lockHint && !hasReqBlock) {
-    const lockBody = beginBuildingDetailTile(card, 'Niedostępne');
+    const lockBody = beginBuildingDetailTile(card, tx('k05b-karty-niedostepne'));
     const lockTile = lockBody.parentElement as HTMLElement;
     const lock = el('div', 'dc-note');
     lock.style.cssText = 'color:#d36b5e;font-style:normal;';
@@ -591,7 +593,7 @@ export function buildBuildingBuildTabDetailCard(
   const displayLevel = city ? buildingUiDisplayLevel(def, city) : 1;
   const chipsHtml = buildingBonusChipsHtml(def, data.buildings, 3, displayLevel);
   if (chipsHtml) {
-    const givesBody = beginBuildingDetailTile(card, 'Daje');
+    const givesBody = beginBuildingDetailTile(card, tx('k05b-karty-daje'));
     const chips = el('div', 'bld-infocard-chips');
     chips.innerHTML = chipsHtml;
     givesBody.appendChild(chips);
@@ -599,10 +601,10 @@ export function buildBuildingBuildTabDetailCard(
 
   const parentName = parentBuildingName(data, def.upgradeFrom);
   if (parentName) {
-    const chainBody = beginBuildingDetailTile(card, 'Łańcuch');
+    const chainBody = beginBuildingDetailTile(card, tx('k05b-karty-lancuch'));
     const note = el('div', 'dc-note');
     note.style.fontStyle = 'normal';
-    note.textContent = `Rozbudowa z: ${parentName}`;
+    note.textContent = `${tx('k05b-karty-rozbudowa-z-2')} ${parentName}`;
     chainBody.appendChild(note);
   }
 
@@ -612,7 +614,7 @@ export function buildBuildingBuildTabDetailCard(
     const workIc = cityPanelChipIconWrap('res-work', 12);
     const cost = el('div', 'bld-infocard-cost');
     cost.style.cssText = 'flex:1 1 100%;margin-bottom:0.2em;';
-    cost.innerHTML = `Koszt kolejki: ${opts.item.koszt}${workIc}${e !== null ? ' · ~' + e + ' ' + tury(e) : ''}`;
+    cost.innerHTML = `${tx('k05b-karty-koszt-kolejki')} ${opts.item.koszt}${workIc}${e !== null ? ' · ~' + e + ' ' + tury(e) : ''}`;
     act.appendChild(cost);
     const btnWrap = el('div', 'civ-v-bld-btns');
     appendBuildActionButtons(btnWrap, city, opts.item, opts.skarb, opts.buildLabel ?? 'Buduj', opts.upgrade);
@@ -625,7 +627,7 @@ export function buildBuildingBuildTabDetailCard(
     const workIc = cityPanelChipIconWrap('res-work', 12);
     const note = el('div', 'dc-note');
     note.style.fontStyle = 'normal';
-    note.textContent = `Koszt: ${opts.item.koszt} pracy${e !== null ? ' · ~' + e + ' ' + tury(e) : ''}`;
+    note.textContent = `${tx('k05b-karty-koszt-koszt-pracy', { koszt: String(opts.item.koszt) })}${e !== null ? ' · ~' + e + ' ' + tury(e) : ''}`;
     card.appendChild(note);
   }
 

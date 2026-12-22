@@ -65,8 +65,8 @@ const daninaLabelGenitive = (_label?: string): string => staticCatalog().labels.
 /** Kopia 1:1 `formatObywateleLabel` (pin `game/manpower.ts:495-499`). */
 function formatObywateleLabel(count: number): string {
   const n = Math.max(0, Math.floor(count));
-  if (n === 1) return '1 obywatel';
-  return `${n} obywateli`;
+  if (n === 1) return i18nT('edpl-1-obywatel');
+  return `${n} ${i18nT('edpl-obywateli')}`;
 }
 /**
  * REPIN UI-3-C (web `9b019a7d8` `:13`, R-WEB-MANPOWER-ABBREV-PANELS-Q1): web zamienił w tym pliku `formatManpower`
@@ -99,6 +99,8 @@ import {
   type EmpirePanelBlock,
 } from './empirePanelSectionMap';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t as i18nT } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 export type { EmpireDetailSnap } from './empireDetailTypes';
 export { empireSectionFromHudAct, empirePanelBlockForSection } from './empirePanelSectionMap';
 
@@ -143,16 +145,16 @@ function renderDefaultHandelSplitSection(): string {
   // literał czytał/pisał WYŁĄCZNIE default fotela 0 niezależnie od tego, kto jest aktywny.
   const ownerId = handelSplitUi.getActiveOwnerId?.() ?? 0;
   const split = normalizePodzialHandlu(getDef(ownerId) ?? { procentPieniadz: 60, procentNauka: 20, procentLuksus: 20 });
-  const daninaLbl = handelSplitUi.getDaninaLabel?.() ?? 'Podatek';
+  const daninaLbl = handelSplitUi.getDaninaLabel?.() ?? i18nT('edpl-podatek');
   const id = 'emp-handel-split';
   let h = `<div class="civ-emp-sect" data-section="ekonomia-handel-split" id="${id}">`
-    + `<div class="civ-emp-eyebrow" style="margin-bottom:6px">DOMYŚLNY PODZIAŁ ${esc(daninaLbl.toUpperCase())}</div>`
-    + `<div class="civ-emp-note">Nowe miasta dziedziczą ten podział. W panelu miasta możesz włączyć własny override.</div>`;
+    + `<div class="civ-emp-eyebrow" style="margin-bottom:6px">${i18nT('edpl-domyslny-podzial')} ${esc(valueLabel(daninaLbl).toUpperCase())}</div>`
+    + `<div class="civ-emp-note">${i18nT('edpl-nowe-miasta-dziedzicza-ten')}</div>`;
   h += `<div class="civ-emp-mini" style="margin-top:8px">`;
   for (const row of [
-    { key: 'procentPieniadz' as const, label: 'Skarb', cls: 'gold' },
-    { key: 'procentNauka' as const, label: 'Nauka', cls: 'blue' },
-    { key: 'procentLuksus' as const, label: 'Zamożność', cls: '' },
+    { key: 'procentPieniadz' as const, label: i18nT('edpl-skarb'), cls: 'gold' },
+    { key: 'procentNauka' as const, label: i18nT('edpl-nauka'), cls: 'blue' },
+    { key: 'procentLuksus' as const, label: i18nT('edpl-zamoznosc'), cls: '' },
   ]) {
     const maxVal = row.key === 'procentNauka' ? MAX_PROCENT_NAUKA : 100;
     h += `<div class="civ-emp-zrow" style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:4px 0">`
@@ -161,7 +163,7 @@ function renderDefaultHandelSplitSection(): string {
       + `<input type="range" min="0" max="${maxVal}" step="${HANDEL_PCT_STEP}" value="${split[row.key]}" `
       + `data-handel-key="${row.key}" style="width:100%;margin:0 0 6px" />`;
   }
-  h += `</div><div class="civ-emp-foot">Suma = 100% · kroki ${HANDEL_PCT_STEP}% · dotyczy wszystkich miast bez własnego override.</div></div>`;
+  h += `</div><div class="civ-emp-foot">${i18nT('edpl-suma-100-kroki-handel', { HANDEL_PCT_STEP: String(HANDEL_PCT_STEP) })}</div></div>`;
   queueMicrotask(() => wireDefaultHandelSplitInputs(split, ownerId, onChange));
   return h;
 }
@@ -243,16 +245,16 @@ function renderDefaultPoziomRacjiSection(): string {
   // (green, the food color) instead of the system-blue range input; track fill from MIN..MAX.
   const fillPct = maxSteps > minSteps ? ((steps - minSteps) / (maxSteps - minSteps)) * 100 : 0;
   let h = `<div class="civ-emp-sect" data-section="ekonomia-zywnosc-racje" id="${id}">`
-    + `<div class="civ-emp-eyebrow" style="margin-bottom:6px">DOMYŚLNE WYŻYWIENIE</div>`
-    + `<div class="civ-emp-note">Nowe miasta (i te bez własnego „Indywidualne") dziedziczą ten poziom Racji.</div>`;
+    + `<div class="civ-emp-eyebrow" style="margin-bottom:6px">${i18nT('edpl-domyslne-wyzywienie')}</div>`
+    + `<div class="civ-emp-note">${i18nT('edpl-nowe-miasta-i-te')}</div>`;
   h += `<div class="civ-emp-mini civ-emp-sp-slider-card">`
     + `<div class="civ-emp-sp-slider-hd">`
-    + `<span class="civ-emp-slider-label">Wyżywienie</span>`
+    + `<span class="civ-emp-slider-label">${i18nT('edpl-wyzywienie')}</span>`
     + `<span data-racje-lbl><b>${esc(formatWyzwienieLabel(poziom))}</b></span></div>`
     + `<input type="range" class="civ-emp-slider green" min="${minSteps}" max="${maxSteps}" step="1" `
     + `value="${steps}" style="${sliderFillStyle(fillPct, '#4e9a3f', '#78c95a')}" `
     + `data-racje-key="poziom" /></div>`
-    + `<div class="civ-emp-foot">Miasta z lokalnym limitem Spichlerza poniżej tego poziomu i tak obniżą go automatycznie na koniec tury (bez zmiany globalnego ustawienia).</div>`;
+    + `<div class="civ-emp-foot">${i18nT('edpl-miasta-z-lokalnym-limitem')}</div>`;
   const onSetAutoWyzywienieForAll = empireGlobalDefaultsUi.onOwnerSetAutoWyzywienieForAll;
   if (onSetAutoWyzywienieForAll) {
     // P-SPICHLERZ-AUTO-ZYWIENIE-PRZYCISK-TEKST-Q1 (Maciej): na przycisku ma stać SAMA nazwa
@@ -262,12 +264,12 @@ function renderDefaultPoziomRacjiSection(): string {
     // jak sąsiednie przyciski tej sekcji (`civ-emp-praca-split-end` MIN/MAX) — bez budowania
     // osobnego komponentu dla jednego elementu.
     // EN: label = feature name only; scope + caveats moved into the native `title` tooltip.
-    const autofeedTip = 'Włącza Auto-Żywienie we wszystkich miastach bez indywidualnego '
-      + 'ustawienia poziomu Racji. Miasta z własnym ustawieniem („Indywidualne") pozostają '
-      + 'bez zmian. Akcja jednorazowa — ustawia stan teraz, nie jest trwałym przełącznikiem.';
+    const autofeedTip = /*q'*/`${i18nT('edpl-wlacza-auto-zywienie-we')} `
+      + /*q'*/`${i18nT('edpl-ustawienia-poziomu-racji-miast')} `
+      + i18nT('edpl-bez-zmian-akcja-jednorazowa');
     h += `<button type="button" class="civ-emp-autofeed-btn" data-autofeed-all-btn `
       + `title="${esc(autofeedTip).replace(/"/g, '&quot;')}">`
-      + `Włącz Auto-Żywienie</button>`;
+      + `${i18nT('edpl-wlacz-auto-zywienie')}</button>`;
   }
   h += `</div>`;
   queueMicrotask(() => wireDefaultPoziomRacjiInputs(ownerId, onChange, onSetAutoWyzywienieForAll));
@@ -970,16 +972,16 @@ function splitAmountTxt(n: number): string {
  */
 function routeBonusSplitHtml(premiaBudynku: number, budynekOdblokowany: boolean): string {
   if (!budynekOdblokowany) {
-    const tip = 'Premia 5% z tej trasy czeka na budynek handlowy (Targowisko / Port / Port wielki) '
-      + 'po obu stronach trasy (Twoje miasto i miasto partnera). Dochód dystansowy obok naliczasz już '
-      + 'teraz — od zawarcia Umowy Handlowej, bez żadnego budynku. Po wybudowaniu po obu stronach '
-      + 'doliczy się dodatkowo 5% dochodu dystansowego TEJ trasy do Podatku tego miasta.';
-    return `<span class="civ-emp-route-split off"${tipAttr(tip)}>5% — brak: Targowisko</span>`;
+    const tip = /*q'*/`${i18nT('edpl-premia-5-z-tej')} `
+      + /*q'*/`${i18nT('edpl-po-obu-stronach-trasy')} `
+      + /*q'*/`${i18nT('edpl-teraz-od-zawarcia-umowy')} `
+      + i18nT('edpl-doliczy-sie-dodatkowo-5');
+    return `<span class="civ-emp-route-split off"${tipAttr(tip)}>${i18nT('edpl-5-brak-targowisko')}</span>`;
   }
-  const tip = 'Premia 5% za budynek handlowy po obu stronach trasy: 5% dochodu dystansowego TEJ trasy, '
-    + 'doliczone addytywnie do Podatku tego miasta (nie wprost do skarbca — przechodzi jeszcze '
-    + 'przez korupcję i podział suwakami Nauka/Skarb/Zamożność).';
-  return `<span class="civ-emp-route-split on"${tipAttr(tip)}>${splitAmountTxt(premiaBudynku)} · 5% budynek</span>`;
+  const tip = /*q'*/`${i18nT('edpl-premia-5-za-budynek')} `
+    + /*q'*/`${i18nT('edpl-doliczone-addytywnie-do-podatk')} `
+    + i18nT('edpl-przez-korupcje-i-podzial');
+  return `<span class="civ-emp-route-split on"${tipAttr(tip)}>${splitAmountTxt(premiaBudynku)} · ${i18nT('edpl-5-budynek')}</span>`;
 }
 
 /**
@@ -994,23 +996,23 @@ function routeBonusSplitHtml(premiaBudynku: number, budynekOdblokowany: boolean)
  */
 function cityBonusSplitHtml(premia: number, brakBudynku: number): string {
   if (brakBudynku > 0) {
-    const word = brakBudynku === 1 ? 'trasa' : brakBudynku >= 2 && brakBudynku <= 4 ? 'trasy' : 'tras';
-    const tip = `${brakBudynku} ${word} bez budynku handlowego (Targowisko/Port) — dochód dystansowy `
-      + 'naliczasz z nich normalnie, ale premia 5% czeka na budynek.';
+    const word = brakBudynku === 1 ? i18nT('edpl-word-trasa') : brakBudynku >= 2 && brakBudynku <= 4 ? i18nT('edpl-word-trasy') : i18nT('edpl-word-tras');
+    const tip = `${brakBudynku} ${word} ${i18nT('edpl-bez-budynku-handlowego-targowi')} `
+      + i18nT('edpl-naliczasz-z-nich-normalnie');
     // Gdy ŻADNA trasa tego zakresu nie ma budynku, premia jest dokładnie 0 (najmniejsza możliwa
     // niezerowa to 0,05×5 = 0,25, więc zero nie może tu wyjść z zaokrąglenia) — wtedy zamiast
     // „0 · 5%" mówimy to samo, co wiersz pojedynczej trasy: „5% — brak budynku". Jedno brzmienie
     // w obu tabelach, zero milczącego zera. / EN: with no building-backed route the bonus is
     // exactly 0, so both tables say the same thing instead of printing a bare "0".
     if (premia === 0) {
-      return `<span class="civ-emp-route-split off"${tipAttr(tip)}>5% — brak: Targowisko</span>`;
+      return `<span class="civ-emp-route-split off"${tipAttr(tip)}>${i18nT('edpl-5-brak-targowisko')}</span>`;
     }
     return `<span class="civ-emp-route-split off"${tipAttr(tip)}>`
-      + `${splitAmountTxt(premia)} · 5% (${brakBudynku} bez budynku)</span>`;
+      + `${splitAmountTxt(premia)} · ${i18nT('edpl-5-brakbudynku-bez-budynku', { brakBudynku: String(brakBudynku) })}</span>`;
   }
-  const tip = 'Premia 5% za budynek handlowy: 5% dochodu dystansowego każdej trasy tego zakresu, '
-    + 'doliczone do Podatku miasta (nie wprost do skarbca).';
-  return `<span class="civ-emp-route-split on"${tipAttr(tip)}>${splitAmountTxt(premia)} · 5% budynek</span>`;
+  const tip = /*q'*/`${i18nT('edpl-premia-5-za-budynek-2')} `
+    + i18nT('edpl-doliczone-do-podatku-miasta');
+  return `<span class="civ-emp-route-split on"${tipAttr(tip)}>${splitAmountTxt(premia)} · ${i18nT('edpl-5-budynek')}</span>`;
 }
 
 /** Delta netto skarbca — 0 jako „0", nie „—". */
@@ -1034,7 +1036,7 @@ function cityEconMiniSkarbiec(
   rows: EmpireDetailSnap['cityEcon'],
   economy: EmpireDetailSnap['economy'],
 ): string {
-  if (rows.length === 0) return '<div class="civ-emp-empty">Brak miast — dochód pojawi się po założeniu osiedli.</div>';
+  if (rows.length === 0) return /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-miast-dochod-pojawi')}</div>`;
 
   const wplywy = economy.bogactwoWplywyBrutto ?? 0;
   const handel = economy.bogactwoHandel ?? 0;
@@ -1046,17 +1048,17 @@ function cityEconMiniSkarbiec(
 
   const sumGrid = '1fr auto';
   let h = '<div class="civ-emp-mini">';
-  h += miniHeader(['SKARBIEC IMPERIUM — bilans / turę', ''], sumGrid);
-  h += miniRow(['Wpływy brutto (podatek + budynki)', treasuryBalanceSignedTxt(daninaBud)], sumGrid);
-  h += miniRow(['Handel ze szlaków', treasuryBalanceSignedTxt(handel)], sumGrid);
-  h += miniRow(['Utrzymanie budynków', treasuryBalanceSignedTxt(-utrzB)], sumGrid);
-  h += miniRow(['Utrzymanie surowców budynków', formatResourceUpkeepEmpireLine(utrzRes)], sumGrid);
-  h += miniRow(['Utrzymanie jednostek', treasuryBalanceSignedTxt(-utrzJ)], sumGrid);
-  h += miniRow(['<b>Netto skarbiec</b>', `<b>${treasuryBalanceSignedTxt(netto)}</b>`], sumGrid);
+  h += miniHeader([i18nT('edpl-skarbiec-imperium-bilans-ture'), ''], sumGrid);
+  h += miniRow([i18nT('edpl-wplywy-brutto-podatek-budynki'), treasuryBalanceSignedTxt(daninaBud)], sumGrid);
+  h += miniRow([i18nT('edpl-handel-ze-szlakow'), treasuryBalanceSignedTxt(handel)], sumGrid);
+  h += miniRow([i18nT('edpl-utrzymanie-budynkow'), treasuryBalanceSignedTxt(-utrzB)], sumGrid);
+  h += miniRow([i18nT('edpl-utrzymanie-surowcow-budynkow'), formatResourceUpkeepEmpireLine(utrzRes)], sumGrid);
+  h += miniRow([i18nT('edpl-utrzymanie-jednostek'), treasuryBalanceSignedTxt(-utrzJ)], sumGrid);
+  h += miniRow([/*q'*/`<b>${i18nT('edpl-netto-skarbiec')}</b>`, `<b>${treasuryBalanceSignedTxt(netto)}</b>`], sumGrid);
   h += '</div>';
 
   const grid = '1fr 0.7fr 0.9fr';
-  h += `<div class="civ-emp-mini" style="margin-top:8px">${miniHeader(['MIASTO', 'DO SKARBCA', 'UTRZYMANIE'], grid)}`;
+  h += `<div class="civ-emp-mini" style="margin-top:8px">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-do-skarbca'), i18nT('edpl-utrzymanie')], grid)}`;
   for (const c of rows) {
     h += miniRow([
       esc(c.name),
@@ -1065,7 +1067,7 @@ function cityEconMiniSkarbiec(
     ], grid);
   }
   h += '</div>';
-  h += '<div class="civ-emp-foot">„Do skarbca" = wpływ miasta po suwakach (Skarb %). Utrzymanie budynków (złoto) i wojska schodzi ze skarbca imperium. Utrzymanie surowców budynków schodzi z magazynu państwa (1/turę na typ z kosztu budowy). Jednostki na mapie = koszt imperium, nie per miasto w tabeli.</div>';
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-skarbca-2')}" ${i18nT('edpl-wplyw-miasta-po-suwakach')}</div>`;
   return h;
 }
 
@@ -1074,11 +1076,11 @@ function cityEconMiniSkarbiec(
  *  EN: "miasto/miasta/miast" (city, cities, of cities) grammatical form by count — same
  *  pattern as `miastoNiedokarmioneWord` below, different use site. */
 function miastoCountWord(n: number): string {
-  if (n === 1) return 'miasto';
+  if (n === 1) return valueLabel('miasto');
   const lastDigit = n % 10;
   const lastTwo = n % 100;
-  if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return 'miasta';
-  return 'miast';
+  if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return valueLabel('miasta');
+  return valueLabel('miast');
 }
 
 /** Kolorowana wartość w tabeli bilansu Skarbca (zielony/czerwony/szary wg znaku). */
@@ -1165,31 +1167,31 @@ function renderSkarbiecSection(
   // niżej ("Netto skarbiec"). Kolor (`nettoCls`) zostaje kluczowany NETTEM — to on realnie
   // ostrzega, że skarbiec się kurczy, niezależnie od tego, że hero pokazuje teraz brutto.
   let h = '<div class="civ-emp-sect" data-section="skarbiec">'
-    + '<div class="civ-emp-eyebrow">SKARBIEC IMPERIUM</div>'
-    + `<div class="civ-emp-hero ${nettoCls}">Wpływy brutto ${treasuryBalanceSignedTxt(wplywy)} / turę</div>`;
+    + /*q'*/`<div class="civ-emp-eyebrow">${i18nT('edpl-skarbiec-imperium')}</div>`
+    + `<div class="civ-emp-hero ${nettoCls}">${i18nT('edpl-wplywy-brutto-wplywy-ture', { wplywy: String(treasuryBalanceSignedTxt(wplywy)) })}</div>`;
 
   if (rows.length === 0) {
-    h += `<div class="civ-emp-hero-sub">Stan skarbca <b>${stan}</b></div>`
-      + '<div class="civ-emp-empty">Brak miast — dochód pojawi się po założeniu osiedli.</div></div>';
+    h += `<div class="civ-emp-hero-sub">${i18nT('edpl-stan-skarbca')} <b>${stan}</b></div>`
+      + /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-miast-dochod-pojawi')}</div></div>`;
     return h;
   }
 
-  h += `<div class="civ-emp-hero-sub">Stan skarbca <b>${stan}</b> · wpływy <b>${wplywy}</b> − koszty `
+  h += `<div class="civ-emp-hero-sub">${i18nT('edpl-stan-skarbca')} <b>${stan}</b> · ${i18nT('edpl-wplywy')} <b>${wplywy}</b> ${i18nT('edpl-koszty')} `
     + `<b>${koszty}</b> · ${rows.length} ${miastoCountWord(rows.length)}</div>`;
 
   if (netto < 0) {
-    h += '<div class="civ-emp-alert"><b>Skarbiec się wyczerpuje</b> — koszty przewyższają wpływy. '
-      + 'Przy zerze utrzymanie budynków przestaje być pokrywane.</div>';
+    h += /*q'*/`<div class="civ-emp-alert"><b>${i18nT('edpl-skarbiec-sie-wyczerpuje')}</b> — ${i18nT('edpl-koszty-przewyzszaja-wplywy')} `
+      + /*q'*/`${i18nT('edpl-przy-zerze-utrzymanie-budynkow')}</div>`;
   }
 
   const wplywySub = handel > 0
-    ? `<span style="font-size:11px;color:#78c95a;font-weight:600">+${handel} handel</span>`
-    : '<span style="font-size:11px;color:#7d8798;font-weight:600">bez handlu</span>';
+    ? `<span style="font-size:11px;color:#78c95a;font-weight:600">${i18nT('edpl-handel-handel', { handel: String(handel) })}</span>`
+    : /*q'*/`<span style="font-size:11px;color:#7d8798;font-weight:600">${i18nT('edpl-bez-handlu')}</span>`;
   const kosztySub = utrzB > 0
-    ? `<span style="font-size:11px;color:#e07a7a;font-weight:600">${utrzB} budynki</span>` : '';
+    ? `<span style="font-size:11px;color:#e07a7a;font-weight:600">${utrzB} ${i18nT('edpl-budynki')}</span>` : '';
   h += '<div class="civ-emp-two">'
-    + `<div class="civ-emp-box"><div class="k">WPŁYWY / TURĘ</div><div class="v">${wplywy} ${wplywySub}</div></div>`
-    + `<div class="civ-emp-box"${netto < 0 ? ' style="border-color:#4a2a2a"' : ''}><div class="k">KOSZTY / TURĘ</div>`
+    + `<div class="civ-emp-box"><div class="k">${i18nT('edpl-wplywy-ture')}</div><div class="v">${wplywy} ${wplywySub}</div></div>`
+    + `<div class="civ-emp-box"${netto < 0 ? ' style="border-color:#4a2a2a"' : ''}><div class="k">${i18nT('edpl-koszty-ture')}</div>`
     + `<div class="v"${netto < 0 ? ' style="color:#e07a7a"' : ''}>${koszty} ${kosztySub}</div></div>`
     + '</div>';
 
@@ -1198,17 +1200,17 @@ function renderSkarbiecSection(
   // zaszyty w CSS dla tabeli Mocy — inline style nadpisuje go z wyższym priorytetem kaskady).
   const bg = '1fr 0.62fr';
   h += `<div class="civ-emp-tbl"><div class="civ-emp-tbl-h" style="grid-template-columns:${bg}">`
-    + '<div>SKARBIEC IMPERIUM — BILANS / TURĘ</div><div>ZŁOTO</div></div>';
+    + /*q'*/`<div>${i18nT('edpl-skarbiec-imperium-bilans-ture-2')}</div><div>${i18nT('edpl-zloto')}</div></div>`;
   const balRow = (label: string, sub: string | null, valueHtml: string): string =>
     `<div class="civ-emp-tbl-r" style="grid-template-columns:${bg}"><div><div class="nm">${label}</div>`
     + `${sub ? `<div class="src">${sub}</div>` : ''}</div><div style="text-align:right">${valueHtml}</div></div>`;
-  h += balRow('Wpływy brutto (podatek + budynki)', null, tblValTxt(daninaBud));
-  h += balRow('Handel ze szlaków', null, tblValTxt(handel));
-  h += balRow('Utrzymanie budynków', null, tblValTxt(-utrzB));
-  h += balRow('Utrzymanie surowców budynków', 'z magazynu państwa, nie ze złota',
+  h += balRow(i18nT('edpl-wplywy-brutto-podatek-budynki'), null, tblValTxt(daninaBud));
+  h += balRow(i18nT('edpl-handel-ze-szlakow'), null, tblValTxt(handel));
+  h += balRow(i18nT('edpl-utrzymanie-budynkow'), null, tblValTxt(-utrzB));
+  h += balRow(i18nT('edpl-utrzymanie-surowcow-budynkow'), i18nT('edpl-z-magazynu-panstwa-nie'),
     formatResourceUpkeepEmpireLineColored(utrzRes));
-  h += balRow('Utrzymanie jednostek', null, tblValTxt(-utrzJ));
-  h += `<div class="civ-emp-tbl-sum" style="grid-template-columns:${bg}"><div>Netto skarbiec</div>`
+  h += balRow(i18nT('edpl-utrzymanie-jednostek'), null, tblValTxt(-utrzJ));
+  h += `<div class="civ-emp-tbl-sum" style="grid-template-columns:${bg}"><div>${i18nT('edpl-netto-skarbiec')}</div>`
     + `<div class="${nettoCls}">${treasuryBalanceSignedTxt(netto)}</div></div>`;
   h += '</div>';
 
@@ -1217,7 +1219,7 @@ function renderSkarbiecSection(
   const grid = '1fr 0.7fr 0.9fr';
   let sumSkarbiec = 0;
   let sumUtrz = 0;
-  h += `<div class="civ-emp-mini civ-emp-skarbiec-city-tbl" style="margin-top:10px">${miniHeader(['MIASTO', 'DO SKARBCA', 'UTRZYMANIE'], grid)}`;
+  h += `<div class="civ-emp-mini civ-emp-skarbiec-city-tbl" style="margin-top:10px">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-do-skarbca'), i18nT('edpl-utrzymanie')], grid)}`;
   for (const c of rows) {
     const doSkarbca = c.pieniadz;
     const utrzymanie = -(c.utrzymanieBudynkow ?? 0);
@@ -1226,14 +1228,14 @@ function renderSkarbiecSection(
     h += miniRow([esc(c.name), tblValTxt(doSkarbca), tblValTxt(utrzymanie)], grid);
   }
   h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-    + `<div>SUMA</div><div style="text-align:right">${treasuryBalanceSignedTxt(sumSkarbiec)}</div>`
+    + `<div>${i18nT('edpl-suma')}</div><div style="text-align:right">${treasuryBalanceSignedTxt(sumSkarbiec)}</div>`
     + `<div style="text-align:right">${treasuryBalanceSignedTxt(sumUtrz)}</div></div>`;
   h += '</div>';
 
-  h += '<div class="civ-emp-foot">„Do skarbca" = wpływ miasta po suwakach (Skarb %). Utrzymanie '
-    + 'budynków (złoto) i wojska schodzi ze skarbca imperium. Utrzymanie surowców budynków schodzi '
-    + 'z magazynu państwa (1/turę na typ z kosztu budowy). Jednostki na mapie = koszt imperium, nie '
-    + 'per miasto w tabeli.</div>';
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-skarbca-2')}" ${i18nT('edpl-wplyw-miasta-po-suwakach-2')} `
+    + /*q'*/`${i18nT('edpl-budynkow-zloto-i-wojska')} `
+    + /*q'*/`${i18nT('edpl-z-magazynu-panstwa-1')} `
+    + /*q'*/`${i18nT('edpl-per-miasto-w-tabeli')}</div>`;
 
   h += renderSkarbiecTaxSplitSection(daninaBud);
   h += '</div>';
@@ -1258,16 +1260,16 @@ function renderSkarbiecTaxSplitSection(baseAmount: number): string {
   // R-HOTSEAT-USTAWIENIA-KOPIOWANE-Q1: patrz komentarz w renderDefaultHandelSplitSection.
   const ownerId = handelSplitUi.getActiveOwnerId?.() ?? 0;
   const split = normalizePodzialHandlu(getDef(ownerId) ?? { procentPieniadz: 60, procentNauka: 20, procentLuksus: 20 });
-  const daninaLbl = handelSplitUi.getDaninaLabel?.() ?? 'Podatek';
+  const daninaLbl = handelSplitUi.getDaninaLabel?.() ?? i18nT('edpl-podatek');
   const id = 'emp-skarbiec-tax-split';
   const rows: { key: keyof CityPodzialHandlu; label: string; cls: string; from: string; to: string }[] = [
-    { key: 'procentPieniadz', label: 'Skarb', cls: 'gold', from: '#6a4010', to: '#d9a441' },
-    { key: 'procentNauka', label: 'Nauka', cls: 'blue', from: '#2c4a6b', to: '#8ec5ff' },
-    { key: 'procentLuksus', label: 'Zamożność', cls: 'neutral', from: '#3a4657', to: '#9aa4b2' },
+    { key: 'procentPieniadz', label: i18nT('edpl-skarb'), cls: 'gold', from: '#6a4010', to: '#d9a441' },
+    { key: 'procentNauka', label: i18nT('edpl-nauka'), cls: 'blue', from: '#2c4a6b', to: '#8ec5ff' },
+    { key: 'procentLuksus', label: i18nT('edpl-zamoznosc'), cls: 'neutral', from: '#3a4657', to: '#9aa4b2' },
   ];
   let h = `<div class="civ-emp-sect" style="margin-top:2px;border-top:1px solid #242c3a;padding-top:16px" id="${id}">`
-    + `<div class="civ-emp-eyebrow" style="margin-bottom:6px">DOMYŚLNY PODZIAŁ ${esc(daninaLbl.toUpperCase())}</div>`
-    + '<div class="civ-emp-note">Nowe miasta dziedziczą ten podział. W panelu miasta możesz włączyć własny override.</div>';
+    + `<div class="civ-emp-eyebrow" style="margin-bottom:6px">${i18nT('edpl-domyslny-podzial')} ${esc(valueLabel(daninaLbl).toUpperCase())}</div>`
+    + /*q'*/`<div class="civ-emp-note">${i18nT('edpl-nowe-miasta-dziedzicza-ten')}</div>`;
   h += '<div class="civ-emp-mini" style="margin-top:8px;padding:11px 12px 12px;display:flex;flex-direction:column;gap:12px">';
   for (const row of rows) {
     const pct = split[row.key];
@@ -1277,16 +1279,16 @@ function renderSkarbiecTaxSplitSection(baseAmount: number): string {
       + '<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:7px">'
       + `<span style="flex:1;font-size:12px;font-weight:600" class="civ-emp-slider-label ${row.cls}">${row.label}</span>`
       + `<span style="font-size:13px;font-weight:700;color:#e8ebf0" data-pct="${row.key}"><b>${pct}%</b></span>`
-      + `<span style="font-size:11px;color:#7d8798" data-amt="${row.key}">≈ ${amount >= 0 ? '+' : ''}${amount}/turę</span></div>`
+      + `<span style="font-size:11px;color:#7d8798" data-amt="${row.key}">${i18nT('edpl-amount-amount2-ture', { amount: String(amount >= 0 ? '+' : ''), amount2: String(amount) })}</span></div>`
       + `<input type="range" class="civ-emp-slider ${row.cls}" min="0" max="${maxVal}" step="${HANDEL_PCT_STEP}" `
       + `value="${pct}" style="${sliderFillStyle(sliderRangePct(pct, 0, maxVal), row.from, row.to)}" data-handel-key="${row.key}" `
       + `data-grad-from="${row.from}" data-grad-to="${row.to}" /></div>`;
   }
   h += '<div style="display:flex;align-items:center;gap:8px;padding-top:9px;border-top:1px solid #232b38">'
-    + '<span style="flex:1;font-size:10.5px;color:#7d8798">Suma <b style="color:#cfd5de">100%</b> · kroki '
+    + /*q'*/`<span style="flex:1;font-size:10.5px;color:#7d8798">${i18nT('edpl-suma-2')} <b style="color:#cfd5de">100%</b> · ${i18nT('edpl-kroki')} `
     + `${HANDEL_PCT_STEP}%</span><span data-sum-ok style="font-size:9.5px;font-weight:700;letter-spacing:.04em;`
-    + 'color:#78c95a;background:rgba(120,201,90,.14);border-radius:999px;padding:2px 8px">SUMA OK</span></div>';
-  h += `</div><div class="civ-emp-foot">Suma = 100% · kroki ${HANDEL_PCT_STEP}% · dotyczy wszystkich miast bez własnego override.</div></div>`;
+    + /*q'*/`color:#78c95a;background:rgba(120,201,90,.14);border-radius:999px;padding:2px 8px">${i18nT('edpl-suma-ok')}</span></div>`;
+  h += `</div><div class="civ-emp-foot">${i18nT('edpl-suma-100-kroki-handel', { HANDEL_PCT_STEP: String(HANDEL_PCT_STEP) })}</div></div>`;
   queueMicrotask(() => wireSkarbiecTaxSplitInputs(split, baseAmount, ownerId, onChange));
   return h;
 }
@@ -1315,7 +1317,7 @@ function wireSkarbiecTaxSplitInputs(
         const amtEl = host.querySelector(`[data-amt="${k}"]`);
         if (amtEl) {
           const amount = Math.round((baseAmount * pct) / 100);
-          amtEl.textContent = `≈ ${amount >= 0 ? '+' : ''}${amount}/turę`;
+          amtEl.textContent = `${i18nT('edpl-amount-amount2-ture', { amount: String(amount >= 0 ? '+' : ''), amount2: String(amount) })}`;
         }
       }
     });
@@ -1323,23 +1325,23 @@ function wireSkarbiecTaxSplitInputs(
 }
 
 function cityEconMiniPraca(rows: EmpireDetailSnap['cityEcon'], upkeep?: number): string {
-  if (rows.length === 0) return '<div class="civ-emp-empty">Brak miast.</div>';
+  if (rows.length === 0) return /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-miast')}</div>`;
   const grid = '1fr 1fr 1fr';
-  let h = `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'DO PULI', 'DO BUDYNKÓW'], grid)}`;
+  let h = `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-do-puli'), i18nT('edpl-do-budynkow')], grid)}`;
   for (const c of rows) h += miniRow([esc(c.name), signedTxt(c.pracaPula), signedTxt(c.pracaBudynki)], grid);
-  h += '</div><div class="civ-emp-foot">„Do puli" trafia do globalnej puli Pracy (górny pasek). „Do budynków" zasila kolejkę w mieście.</div>';
+  h += /*q'*/`</div><div class="civ-emp-foot">${i18nT('edpl-do-puli-2')}" ${i18nT('edpl-trafia-do-globalnej-puli')}" ${i18nT('edpl-zasila-kolejke-w-miescie')}</div>`;
   if (upkeep && upkeep > 0) {
-    h += `<div class="civ-emp-foot">Ulepszenia (utrzymanie): −${Math.round(upkeep)} Praca/turę z puli — imperium płaci za każde zbudowane ulepszenie surowcowe.</div>`;
+    h += `<div class="civ-emp-foot">${i18nT('edpl-ulepszenia-utrzymanie-upkeep-p', { upkeep: String(Math.round(upkeep)) })}</div>`;
   }
   return h;
 }
 
 function cityEconMiniNauka(rows: EmpireDetailSnap['cityEcon']): string {
-  if (rows.length === 0) return '<div class="civ-emp-empty">Brak miast.</div>';
+  if (rows.length === 0) return /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-miast')}</div>`;
   const grid = '1fr 1fr';
-  let h = `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'NAUKA'], grid)}`;
+  let h = `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-nauka-2')], grid)}`;
   for (const c of rows) h += miniRow([esc(c.name), signedTxt(c.nauka)], grid);
-  h += '</div><div class="civ-emp-foot">Nauka z miast trafia do banku badań. Hub badań — przycisk Nauka na lewym pasku.</div>';
+  h += /*q'*/`</div><div class="civ-emp-foot">${i18nT('edpl-nauka-z-miast-trafia')}</div>`;
   return h;
 }
 
@@ -1394,11 +1396,11 @@ function renderPracaSection(
   economy: EmpireDetailSnap['economy'],
 ): string {
   let h = '<div class="civ-emp-sect" data-section="praca">'
-    + '<div class="civ-emp-eyebrow">PRACA IMPERIUM</div>';
+    + /*q'*/`<div class="civ-emp-eyebrow">${i18nT('edpl-praca-imperium')}</div>`;
 
   if (rows.length === 0) {
-    h += '<div class="civ-emp-hero pos">0 Pracy / turę</div>'
-      + '<div class="civ-emp-empty">Brak miast — produkcja Pracy pojawi się po założeniu osiedli.</div></div>';
+    h += /*q'*/`<div class="civ-emp-hero pos">${i18nT('edpl-0-pracy-ture')}</div>`
+      + /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-miast-produkcja-pracy')}</div></div>`;
     return h;
   }
 
@@ -1424,8 +1426,8 @@ function renderPracaSection(
   // wyłącznie w rozpisce boxów UTRZYMANIE/AUTO-ULEPSZENIA/CUDA NA MAPIE niżej.
   const wplywBrutto = rate + upkeep + autoUlepszeniaKoszt + cudaKoszt;
 
-  h += `<div class="civ-emp-hero pos">${total} Pracy / turę</div>`
-    + `<div class="civ-emp-hero-sub"><b>${sumBudynki}</b> do budynków · <b>${sumPula}</b> do puli imperium · `
+  h += `<div class="civ-emp-hero pos">${total} ${i18nT('edpl-pracy-ture')}</div>`
+    + `<div class="civ-emp-hero-sub"><b>${sumBudynki}</b> ${i18nT('edpl-do-budynkow-2')} · <b>${sumPula}</b> ${i18nT('edpl-do-puli-imperium')} · `
     + `${rows.length} ${miastoCountWord(rows.length)}</div>`;
 
   // R-PRACA-SUWAKI-DUPLIKAT-I-CAP-MIASTO-Q1 (Wątek A): tu wcześniej stał drugi,
@@ -1443,51 +1445,51 @@ function renderPracaSection(
   // liczby). Regres po R-PRACA-JEDEN-SUWAK-UI-Q1 (który usuwał DRUGI <input>, nie
   // ten nieinteraktywny banner) — ten temat usuwa właśnie ten banner.
   h += '<div class="civ-emp-two">'
-    + `<div class="civ-emp-box"><div class="k">PULA IMPERIUM</div><div class="v">${stock} ${deltaHtml(wplywBrutto)}</div></div>`
-    + `<div class="civ-emp-box"><div class="k">UTRZYMANIE ULEPSZEŃ</div>`
+    + `<div class="civ-emp-box"><div class="k">${i18nT('edpl-pula-imperium')}</div><div class="v">${stock} ${deltaHtml(wplywBrutto)}</div></div>`
+    + `<div class="civ-emp-box"><div class="k">${i18nT('edpl-utrzymanie-ulepszen')}</div>`
     + `<div class="v"${upkeep > 0 ? ' style="color:#e07a7a"' : ''}>−${upkeep} `
-    + '<span style="font-size:11px;color:#7d8798;font-weight:600">z puli</span></div></div>'
+    + /*q'*/`<span style="font-size:11px;color:#7d8798;font-weight:600">${i18nT('edpl-z-puli')}</span></div></div>`
     + '</div>';
   if (autoUlepszeniaKoszt > 0) {
     // OBRONA runda 2 (zarzut #1): pojedynczy box jako JEDYNE dziecko `.civ-emp-two`
     // (grid 1fr 1fr) renderował się na połowie szerokości z pustą drugą kolumną —
     // ten box nie ma pary, więc renderuje się jako pełnoszerokościowy `.civ-emp-box`
     // bez kontenera grid (margin-top:12px zachowany 1:1 z `.civ-emp-two`).
-    h += `<div class="civ-emp-box" style="margin-top:12px"><div class="k">AUTO-ULEPSZENIA (AI)</div>`
+    h += `<div class="civ-emp-box" style="margin-top:12px"><div class="k">${i18nT('edpl-auto-ulepszenia-ai')}</div>`
       + `<div class="v" style="color:#e07a7a">−${autoUlepszeniaKoszt} `
-      + '<span style="font-size:11px;color:#7d8798;font-weight:600">z puli</span></div></div>';
+      + /*q'*/`<span style="font-size:11px;color:#7d8798;font-weight:600">${i18nT('edpl-z-puli')}</span></div></div>`;
   }
   if (cudaKoszt > 0) {
     // R-HUD-ZETONY-EKONOMIA-BRUTTO-Q1: ten sam wzorzec co AUTO-ULEPSZENIA wyżej —
     // pojedynczy box, pełnoszerokościowy poza gridem `.civ-emp-two`.
-    h += `<div class="civ-emp-box" style="margin-top:12px"><div class="k">CUDA NA MAPIE</div>`
+    h += `<div class="civ-emp-box" style="margin-top:12px"><div class="k">${i18nT('edpl-cuda-na-mapie')}</div>`
       + `<div class="v" style="color:#e07a7a">−${cudaKoszt} `
-      + '<span style="font-size:11px;color:#7d8798;font-weight:600">z puli</span></div></div>';
+      + /*q'*/`<span style="font-size:11px;color:#7d8798;font-weight:600">${i18nT('edpl-z-puli')}</span></div></div>`;
   }
 
   const grid = '1fr 1fr 1fr';
   let tblSumPula = 0;
   let tblSumBud = 0;
-  h += `<div class="civ-emp-mini civ-emp-praca-city-tbl" style="margin-top:10px">${miniHeader(['MIASTO', 'DO PULI', 'DO BUDYNKÓW'], grid)}`;
+  h += `<div class="civ-emp-mini civ-emp-praca-city-tbl" style="margin-top:10px">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-do-puli'), i18nT('edpl-do-budynkow')], grid)}`;
   for (const c of rows) {
     tblSumPula += c.pracaPula;
     tblSumBud += c.pracaBudynki;
     h += miniRow([esc(c.name), miniColColor(c.pracaPula, '#8ec5ff'), miniColColor(c.pracaBudynki, '#d9a441')], grid);
   }
   h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-    + `<div>SUMA</div><div style="text-align:right">${signedTxt(tblSumPula)}</div>`
+    + `<div>${i18nT('edpl-suma')}</div><div style="text-align:right">${signedTxt(tblSumPula)}</div>`
     + `<div style="text-align:right">${signedTxt(tblSumBud)}</div></div>`;
   h += '</div>';
 
-  h += '<div class="civ-emp-foot">„Do puli" trafia do globalnej puli Pracy (górny pasek). „Do budynków" zasila kolejkę w mieście.</div>';
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-puli-2')}" ${i18nT('edpl-trafia-do-globalnej-puli')}" ${i18nT('edpl-zasila-kolejke-w-miescie')}</div>`;
   if (upkeep > 0) {
-    h += `<div class="civ-emp-foot">Ulepszenia (utrzymanie): −${upkeep} Praca/turę z puli — imperium płaci za każde zbudowane ulepszenie surowcowe.</div>`;
+    h += `<div class="civ-emp-foot">${i18nT('edpl-ulepszenia-utrzymanie-upkeep-p', { upkeep: String(upkeep) })}</div>`;
   }
   if (autoUlepszeniaKoszt > 0) {
-    h += `<div class="civ-emp-foot">Auto-ulepszenia AI (gracz): −${autoUlepszeniaKoszt} Praca z puli w tej turze — koszt terenu postawionego automatycznie (tryb: auto).</div>`;
+    h += `<div class="civ-emp-foot">${i18nT('edpl-auto-ulepszenia-ai-gracz', { autoUlepszeniaKo: String(autoUlepszeniaKoszt) })}</div>`;
   }
   if (cudaKoszt > 0) {
-    h += `<div class="civ-emp-foot">Cuda na mapie: −${cudaKoszt} Praca z puli w tej turze — postęp budowy Cudów z globalnej puli Pracy imperium.</div>`;
+    h += `<div class="civ-emp-foot">${i18nT('edpl-cuda-na-mapie-cudakoszt', { cudaKoszt: String(cudaKoszt) })}</div>`;
   }
 
   h += renderEmpirePracaBudgetSplitSection();
@@ -1497,21 +1499,21 @@ function renderPracaSection(
     const taxRate = empireGlobalDefaultsUi.getOwnerWorkTaxRate?.(ownerId) ?? 1;
     const previewText = (work: number, withEffect: boolean): string => {
       const tax = taxForWorkAmount(work, taxRate);
-      const base = `${work} Pracy → ${tax} Podatku`;
+      const base = `${work} ${i18nT('edpl-pracy-tax-podatku', { tax: String(tax) })}`;
       if (!withEffect || tax < 1) return base;
       const eff = empireGlobalDefaultsUi.previewOwnerWorkTaxEffect?.(ownerId, tax);
       return eff
-        ? `${base} · na koniec tury: +${Math.max(0, Math.round(eff.skarb))} do Skarbca, +${Math.max(0, Math.round(eff.nauka))} do Nauki (wg silnika: suwak, korupcja, Mennica)`
+        ? `${base} · ${i18nT('edpl-na-koniec-tury-skarb', { skarb: String(Math.max(0, Math.round(eff.skarb))), nauka: String(Math.max(0, Math.round(eff.nauka))) })}`
         : base;
     };
     h += `<div class="civ-emp-box civ-emp-work-tax" data-work-tax-convert>`
-      + '<div class="k">ZAMIANA PRACY NA PODATEK</div>'
-      + `<div class="v">Pozostała pula: ${max} Pracy · 1 Praca → ${taxRate} Podatku</div>`
+      + /*q'*/`<div class="k">${i18nT('edpl-zamiana-pracy-na-podatek')}</div>`
+      + `<div class="v">${i18nT('edpl-pozostala-pula-n-pracy', { n: String(max), taxRate: String(taxRate) })}</div>`
       + `<div class="civ-emp-work-tax-controls">`
-      + `<input type="number" min="0" max="${max}" step="1" value="0" data-work-tax-amount aria-label="Praca do zamiany na podatek" />`
-      + `<button type="button" data-work-tax-submit${max < 1 ? ' disabled' : ''}>Zamień na podatek</button></div>`
+      + `<input type="number" min="0" max="${max}" step="1" value="0" data-work-tax-amount aria-label="${i18nT('edpl-praca-do-zamiany-na')}" />`
+      + `<button type="button" data-work-tax-submit${max < 1 ? ' disabled' : ''}>${i18nT('edpl-zamien-na-podatek')}</button></div>`
       + `<div class="civ-emp-foot" data-work-tax-preview>${previewText(0, false)}</div>`
-      + '<div class="civ-emp-foot">Zamiana trafia do zwykłego strumienia podatku stolicy na koniec tury: po korupcji i Mennicy dzieli się wg suwaka Podatek/Nauka/Zamożność — do Skarbca idzie udział „Podatek” (Zamożność dodatkowo go mnoży). Dokładny wpływ pokazuje podgląd (po wpisaniu ilości), komunikat po zamianie i „+N/turę” przy Skarbcu. Niewykorzystana Praca zostaje w puli.</div></div>';
+      + /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-zamiana-trafia-do-zwyklego')}</div></div>`;
     queueMicrotask(() => {
       const host = document.querySelector<HTMLElement>('[data-work-tax-convert]');
       const input = host?.querySelector<HTMLInputElement>('[data-work-tax-amount]');
@@ -1531,7 +1533,7 @@ function renderPracaSection(
         const amount = Math.max(0, Math.min(max, Math.floor(Number(input.value) || 0)));
         const tax = taxForWorkAmount(amount, taxRate);
         // Odmowa (0 Pracy / 0 Podatku) idzie do hooka, ktory pokazuje powod - nie cichy brak reakcji.
-        if (amount >= 1 && tax >= 1 && !window.confirm(`Zamienić ${amount} Pracy na ${tax} Podatku?`)) return;
+        if (amount >= 1 && tax >= 1 && !window.confirm(`${i18nT('edpl-zamienic-amount-pracy-na', { amount: String(amount), tax: String(tax) })}`)) return;
         empireGlobalDefaultsUi.onConvertOwnerWorkToTax?.(ownerId, amount);
       });
     });
@@ -1593,21 +1595,21 @@ function renderEmpirePracaBudgetSplitSection(): string {
   // dokladnie raz, tak samo globalnie i w miescie. Nazwa strumienia jest jedna dla calego
   // UI (`PODZIAL_PRACY_PULA_LBL*` z `game/cities.ts`) — wczesniej ten panel byl trzecia,
   // rozjechana nazwa tej samej liczby („Ulepszenia" bez kwalifikatora).
-  const tip = `Jeden podział Pracy miasta: ${PODZIAL_PRACY_PULA_LBL_PELNA} `
-    + `0–${MAX_PROCENT_PULI_IMPERIUM}%, Budynki = reszta do 100%. `
-    + 'Ten sam suwak działa globalnie i w mieście. '
-    + PODZIAL_PRACY_PULA_TIP
-    + ' To nie jest budżet automatu ulepszeń (osobne pole, 0–100%).';
-  const tipMin = `Kliknij, aby ustawić minimum: ${PODZIAL_PRACY_PULA_LBL} 0% — cała Praca do Budynków.`;
-  const tipMax = `Kliknij, aby ustawić maksimum: ${PODZIAL_PRACY_PULA_LBL} ${MAX_PROCENT_PULI_IMPERIUM}%`
-    + ' — połowa Pracy miasta do puli imperium.';
+  const tip = `${i18nT('edpl-jeden-podzial-pracy-miasta')} ${valueLabel(PODZIAL_PRACY_PULA_LBL_PELNA)} `
+    + `${i18nT('edpl-0-max-procent-puli', { MAX_PROCENT_PULI: String(MAX_PROCENT_PULI_IMPERIUM) })} `
+    + /*q'*/`${i18nT('edpl-ten-sam-suwak-dziala')} `
+    + valueLabel(PODZIAL_PRACY_PULA_TIP)
+    + /*q'*/` ${i18nT('edpl-to-nie-jest-budzet')}`;
+  const tipMin = `${i18nT('edpl-kliknij-aby-ustawic-minimum', { PODZIAL_PRACY_PU: String(valueLabel(PODZIAL_PRACY_PULA_LBL)) })}`;
+  const tipMax = `${i18nT('edpl-kliknij-aby-ustawic-maksimum', { PODZIAL_PRACY_PU: String(valueLabel(PODZIAL_PRACY_PULA_LBL)), MAX_PROCENT_PULI: String(MAX_PROCENT_PULI_IMPERIUM) })}`
+    + /*q'*/` — ${i18nT('edpl-polowa-pracy-miasta-do')}`;
   let h = `<div class="civ-emp-sect" style="margin-top:2px;border-top:1px solid #242c3a;padding-top:16px" id="${id}">`
-    + `<div class="civ-emp-eyebrow" title="${esc(tip)}">PODZIAŁ PRACY</div>`
-    + `<div class="civ-emp-hero" style="margin:2px 0 10px;font-size:20px" data-praca-empire-split-hero>${PODZIAL_PRACY_PULA_LBL} ${pctU}%</div>`
+    + `<div class="civ-emp-eyebrow" title="${esc(tip)}">${i18nT('edpl-podzial-pracy')}</div>`
+    + `<div class="civ-emp-hero" style="margin:2px 0 10px;font-size:20px" data-praca-empire-split-hero>${valueLabel(PODZIAL_PRACY_PULA_LBL)} ${pctU}%</div>`
     + '<div class="civ-emp-praca-split-head">'
-    + `<span class="civ-emp-slider-label blue">${PODZIAL_PRACY_PULA_LBL} `
+    + `<span class="civ-emp-slider-label blue">${valueLabel(PODZIAL_PRACY_PULA_LBL)} `
     + `<b data-praca-empire-split-upgrades>${pctU}%</b></span>`
-    + '<span class="civ-emp-slider-label gold">Budynki '
+    + /*q'*/`<span class="civ-emp-slider-label gold">${i18nT('edpl-budynki-2')} `
     + `<b data-praca-empire-split-buildings>${pctB}%</b></span>`
     + '</div>'
     + `<input type="range" class="civ-emp-slider neutral" min="0" max="${MAX_PROCENT_PULI_IMPERIUM}" step="1" value="${pctU}" `
@@ -1630,7 +1632,7 @@ function renderEmpirePracaBudgetSplitSection(): string {
       onChange(ownerId, podzialPracyZProcentuPuli(pctU));
       input.style.background = laborSliderFillStyle(pctU * 2);
       const hero = host?.querySelector('[data-praca-empire-split-hero]');
-      if (hero) hero.textContent = `${PODZIAL_PRACY_PULA_LBL} ${pctU}%`;
+      if (hero) hero.textContent = `${valueLabel(PODZIAL_PRACY_PULA_LBL)} ${pctU}%`;
       const upgrades = host?.querySelector('[data-praca-empire-split-upgrades]');
       if (upgrades) upgrades.textContent = `${pctU}%`;
       const buildings = host?.querySelector('[data-praca-empire-split-buildings]');
@@ -1670,7 +1672,7 @@ function grossNetSub(brutto: number | undefined, netto: number | undefined, unit
   const b = Math.round(brutto);
   const n = Math.round(netto);
   const cls = n < 0 ? 'neg' : 'pos';
-  return `<div class="civ-emp-hero-sub civ-emp-grossnet">Brutto <b>${signedPl(b)}</b> → netto <b class="${cls}">${signedPl(n)}</b> ${unit} / turę${note}</div>`;
+  return `<div class="civ-emp-hero-sub civ-emp-grossnet">${i18nT('edpl-brutto')} <b>${signedPl(b)}</b> → ${i18nT('edpl-netto')} <b class="${cls}">${signedPl(n)}</b> ${unit} ${i18nT('edpl-ture')}${note}</div>`;
 }
 
 function renderNaukaSection(
@@ -1688,17 +1690,17 @@ function renderNaukaSection(
   const heroCls = rate < 0 ? 'neg' : 'pos';
 
   let h = '<div class="civ-emp-sect" data-section="nauka">'
-    + '<div class="civ-emp-eyebrow">NAUKA IMPERIUM</div>'
-    + `<div class="civ-emp-hero ${heroCls}">${signedPl(rate)} PN / turę</div>`
-    + grossNetSub(rate, rate, 'PN', ' (Nauka nie ma dziś kosztów — brutto = netto)');
+    + /*q'*/`<div class="civ-emp-eyebrow">${i18nT('edpl-nauka-imperium')}</div>`
+    + `<div class="civ-emp-hero ${heroCls}">${signedPl(rate)} ${i18nT('edpl-pn-ture')}</div>`
+    + grossNetSub(rate, rate, i18nT('edpl-pn'), /*q'*/` ${i18nT('edpl-nauka-nie-ma-dzis')}`);
 
   if (rows.length === 0) {
-    h += `<div class="civ-emp-hero-sub">Bank badań <b>${bank}</b> PN</div>`
-      + '<div class="civ-emp-empty">Brak miast — produkcja Nauki pojawi się po założeniu osiedli.</div></div>';
+    h += `<div class="civ-emp-hero-sub">${i18nT('edpl-bank-badan')} <b>${bank}</b> ${i18nT('edpl-pn-2')}</div>`
+      + /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-miast-produkcja-nauki')}</div></div>`;
     return h;
   }
 
-  h += `<div class="civ-emp-hero-sub">Bank badań <b>${bank}</b> PN · finansowana <b>${procentNauka}%</b> podatku · `
+  h += `<div class="civ-emp-hero-sub">${i18nT('edpl-bank-badan')} <b>${bank}</b> ${i18nT('edpl-pn-finansowana')} <b>${procentNauka}%</b> ${i18nT('edpl-podatku')} · `
     + `${rows.length} ${miastoCountWord(rows.length)}</div>`;
 
   h += '<div class="civ-emp-two">';
@@ -1727,37 +1729,37 @@ function renderNaukaSection(
     const pctBar = Math.max(0, Math.min(100, Math.round(research.postepFraction * 100)));
     const etaTxt = research.turnsLeft == null
       ? '—'
-      : (research.turnsLeft > 0 ? `${research.turnsLeft} tur` : '<1 tury');
-    h += '<div class="civ-emp-box"><div class="k">BADANE TERAZ</div>'
+      : (research.turnsLeft > 0 ? `${research.turnsLeft} ${i18nT('edpl-tur')}` : /*q'*/`<${i18nT('edpl-1-tury')}`);
+    h += /*q'*/`<div class="civ-emp-box"><div class="k">${i18nT('edpl-badane-teraz')}</div>`
       + `<div class="v">${esc(research.targetLabel)}</div>`
       + `<div class="civ-emp-bar" style="margin-top:7px;height:6px;margin-bottom:0">`
       + `<span class="fill" style="width:${pctBar}%;background:linear-gradient(90deg,#2c4a6b,#8ec5ff)"></span></div>`
       + `<div style="font-size:10.5px;color:#7d8798;margin-top:5px">${Math.round(research.pula)} / `
-      + `${Math.round(research.kosztCelu)} PN · ETA ${etaTxt}</div></div>`;
+      + `${Math.round(research.kosztCelu)} ${i18nT('edpl-pn-eta')} ${etaTxt}</div></div>`;
   } else if (research) {
-    h += '<div class="civ-emp-box"><div class="k">BADANE TERAZ</div>'
+    h += /*q'*/`<div class="civ-emp-box"><div class="k">${i18nT('edpl-badane-teraz')}</div>`
       + `<div class="v">${esc(research.targetLabel)}</div>`
-      + '<div style="font-size:10.5px;color:#7d8798;margin-top:7px">Koszt celu nieznany (dane techu '
-      + 'niedopasowane) · bank <b style="color:#e8ebf0">' + Math.round(research.pula) + '</b> PN</div></div>';
+      + /*q'*/`<div style="font-size:10.5px;color:#7d8798;margin-top:7px">${i18nT('edpl-koszt-celu-nieznany-dane')} `
+      + /*q'*/`${i18nT('edpl-niedopasowane-bank')} <b style="color:#e8ebf0">` + Math.round(research.pula) + /*q'*/`</b> ${i18nT('edpl-pn-2')}</div></div>`;
   } else {
-    h += '<div class="civ-emp-box"><div class="k">BADANE TERAZ</div>'
-      + '<div class="v" style="color:#7d8798;font-size:12px;font-weight:600">Brak wybranego celu</div></div>';
+    h += /*q'*/`<div class="civ-emp-box"><div class="k">${i18nT('edpl-badane-teraz')}</div>`
+      + /*q'*/`<div class="v" style="color:#7d8798;font-size:12px;font-weight:600">${i18nT('edpl-brak-wybranego-celu')}</div></div>`;
   }
-  h += '<div class="civ-emp-box"><div class="k">ŹRÓDŁO FINANSOWANIA</div>'
-    + `<div class="v" style="color:#8ec5ff">${procentNauka}% podatku</div>`
-    + '<div style="font-size:10.5px;color:#7d8798;margin-top:7px;line-height:1.4">Suwak Skarb / Nauka / '
-    + 'Zamożność — sekcja Skarbiec</div></div>';
+  h += /*q'*/`<div class="civ-emp-box"><div class="k">${i18nT('edpl-zrodlo-finansowania')}</div>`
+    + `<div class="v" style="color:#8ec5ff">${procentNauka}${i18nT('edpl-podatku-2')}</div>`
+    + /*q'*/`<div style="font-size:10.5px;color:#7d8798;margin-top:7px;line-height:1.4">${i18nT('edpl-suwak-skarb-nauka')} `
+    + /*q'*/`${i18nT('edpl-zamoznosc-sekcja-skarbiec')}</div></div>`;
   h += '</div>';
 
   const grid = '1fr 1fr';
   let tblSum = 0;
-  h += `<div class="civ-emp-mini civ-emp-nauka-city-tbl" style="margin-top:10px">${miniHeader(['MIASTO', 'NAUKA'], grid)}`;
+  h += `<div class="civ-emp-mini civ-emp-nauka-city-tbl" style="margin-top:10px">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-nauka-2')], grid)}`;
   for (const c of rows) { tblSum += c.nauka; h += miniRow([esc(c.name), miniColColor(c.nauka, '#8ec5ff')], grid); }
   h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-    + `<div>SUMA</div><div style="text-align:right">${signedTxt(tblSum)}</div></div>`;
+    + `<div>${i18nT('edpl-suma')}</div><div style="text-align:right">${signedTxt(tblSum)}</div></div>`;
   h += '</div>';
 
-  h += '<div class="civ-emp-foot">Nauka z miast trafia do banku badań. Hub badań — przycisk Nauka na lewym pasku.</div>';
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-nauka-z-miast-trafia')}</div>`;
   h += '</div>';
   return h;
 }
@@ -1780,11 +1782,11 @@ function renderNaukaSection(
  */
 function renderReligiaSection(religion: EmpireDetailSnap['religion']): string {
   let h = '<div class="civ-emp-sect" data-section="religia">'
-    + '<div class="civ-emp-eyebrow">RELIGIA IMPERIUM</div>';
+    + /*q'*/`<div class="civ-emp-eyebrow">${i18nT('edpl-religia-imperium')}</div>`;
 
   if (religion.cities.length === 0) {
     h += `<div class="civ-emp-hero pos">${esc(religion.stateReligionLabel)}</div>`
-      + '<div class="civ-emp-empty">Brak miast — wyznawcy pojawią się po założeniu osiedli.</div></div>';
+      + /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-miast-wyznawcy-pojawia')}</div></div>`;
     return h;
   }
 
@@ -1792,32 +1794,32 @@ function renderReligiaSection(religion: EmpireDetailSnap['religion']): string {
     + `<span class="civ-emp-relig-medallion">${brandIconSvg('cp-religion', 24)}</span>`
     + '<span style="flex:1;min-width:0">'
     + `<span class="civ-emp-relig-name">${esc(religion.stateReligionLabel)}</span>`
-    + '<span class="civ-emp-relig-sub">religia państwowa · własna</span></span></div>';
+    + /*q'*/`<span class="civ-emp-relig-sub">${i18nT('edpl-religia-panstwowa-wlasna')}</span></span></div>`;
 
   h += '<div class="civ-emp-two">'
-    + `<div class="civ-emp-box"><div class="k">WYZNAWCY</div><div class="v">${formatManpowerCompact(religion.totalAdherents)} `
+    + `<div class="civ-emp-box"><div class="k">${i18nT('edpl-wyznawcy')}</div><div class="v">${formatManpowerCompact(religion.totalAdherents)} `
     + `<span style="font-size:11px;color:#78c95a;font-weight:600">${religion.ownSharePct}%</span></div></div>`
-    + `<div class="civ-emp-box"><div class="k">WIARA / TURĘ</div><div class="v">${signedTxt(religion.faithRatePerTurn)}</div></div>`
+    + `<div class="civ-emp-box"><div class="k">${i18nT('edpl-wiara-ture')}</div><div class="v">${signedTxt(religion.faithRatePerTurn)}</div></div>`
     + '</div>';
 
   h += split2BarHtml(religion.ownSharePct, '#6a4010', '#d9a441', religion.foreignSharePct, '#3a4657', '#9aa4b2');
   h += '<div style="display:flex;gap:8px;margin-top:6px;font-size:11px">'
     + `<span style="flex:1" class="civ-emp-slider-label gold">${esc(religion.stateReligionLabel)} ${religion.ownSharePct}%</span>`;
   if (religion.foreignSharePct > 0) {
-    h += `<span class="civ-emp-slider-label neutral">${esc(religion.foreignLabel ?? 'Inne religie')} ${religion.foreignSharePct}%</span>`;
+    h += `<span class="civ-emp-slider-label neutral">${esc(religion.foreignLabel ?? i18nT('edpl-inne-religie'))} ${religion.foreignSharePct}%</span>`;
   }
   h += '</div>';
 
-  h += '<div class="civ-emp-relig-fx-hdr">Efekty</div>'
+  h += /*q'*/`<div class="civ-emp-relig-fx-hdr">${i18nT('edpl-efekty')}</div>`
     + '<div class="civ-emp-relig-fx">'
-    + '<div class="civ-emp-relig-fx-row"><span>Zadowolenie (miasta z dominującą religią państwa)</span>'
+    + /*q'*/`<div class="civ-emp-relig-fx-row"><span>${i18nT('edpl-zadowolenie-miasta-z-dominujac')}</span>`
     + `<span class="v">+${religion.zadowolenieBonus}</span></div>`
-    + `<div class="civ-emp-relig-fx-row"><span>Świątynie</span><span class="v neutral">${religion.templeCount}</span></div>`
+    + `<div class="civ-emp-relig-fx-row"><span>${i18nT('edpl-swiatynie')}</span><span class="v neutral">${religion.templeCount}</span></div>`
     + '</div>';
 
   const grid = '1fr 1.1fr 0.8fr';
-  h += '<div class="civ-emp-relig-fx-hdr">Miasta</div>'
-    + `<div class="civ-emp-mini civ-emp-religia-city-tbl">${miniHeader(['MIASTO', 'RELIGIA', 'WYZNAWCY'], grid)}`;
+  h += /*q'*/`<div class="civ-emp-relig-fx-hdr">${i18nT('edpl-miasta')}</div>`
+    + `<div class="civ-emp-mini civ-emp-religia-city-tbl">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-religia'), i18nT('edpl-wyznawcy')], grid)}`;
   for (const c of religion.cities) {
     const relCell = c.religionLabel === '—'
       ? '<span style="color:#6f7889">—</span>'
@@ -1826,8 +1828,8 @@ function renderReligiaSection(religion: EmpireDetailSnap['religion']): string {
   }
   h += '</div>';
 
-  h += '<div class="civ-emp-foot">Pełne rozbicie per miasto — panel miasta, zakładka Religia. '
-    + '„Efekty" — bonusy religii państwa aktywne w mieście, gdzie ona dominuje.</div>';
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-pelne-rozbicie-per-miasto')} `
+    + /*q'*/`${i18nT('edpl-efekty-2')}" — ${i18nT('edpl-bonusy-religii-panstwa-aktywne')}</div>`;
   h += '</div>';
   return h;
 }
@@ -1903,7 +1905,7 @@ export function cityMiastaMiniDetail(
   summary: EmpireDetailSnap['miastaSummary'],
 ): string {
   if (cp.length === 0) {
-    return '<div class="civ-emp-empty">Brak miast — załóż osiedle na mapie.</div>';
+    return /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-miast-zaloz-osiedle')}</div>`;
   }
   const foodById = new Map(food.perCityRows.map(r => [r.cityId, r]));
   // Dane per miasto liczone RAZ — użyte zarówno do wierszy, jak i do wiersza podsumowania
@@ -1948,8 +1950,8 @@ export function cityMiastaMiniDetail(
   const cols: MiastaColDef[] = visibleMiastaColumns(miastaHiddenCols);
   const grid = miastaColumnGridTemplate(cols);
 
-  let h = `<div class="civ-emp-note">Miasta imperium: <b>${e.osiedla}</b>`
-    + ` · przyrost ludności łącznie: <b>${signedPl(e.ludnoscRate ?? 0)}</b> obyw./turę</div>`;
+  let h = `<div class="civ-emp-note">${i18nT('edpl-miasta-imperium')} <b>${e.osiedla}</b>`
+    + ` · ${i18nT('edpl-przyrost-ludnosci-lacznie')} <b>${signedPl(e.ludnoscRate ?? 0)}</b> ${i18nT('edpl-obyw-ture')}</div>`;
   // Punkt (a): checkboxy widoczności kolumn nad tabelą.
   h += cityMiastaColFilterHtml();
   h += `<div class="civ-emp-mini-scroll"><div class="civ-emp-mini">`;
@@ -1968,7 +1970,7 @@ export function cityMiastaMiniDetail(
   // AVG would diverge from the Spichlerz tab's SUM for the same data.
   const summaryCellFor = (colId: string): string => {
     switch (colId) {
-      case 'miasto': return 'SUMA / ŚREDNIA';
+      case 'miasto': return i18nT('edpl-suma-srednia');
       case 'obyw': return String(summary.obywTotal);
       case 'ludnosc': return esc(formatManpowerCompact(summary.ludnoscAbsolutnaTotal));
       case 'wzrost': return summary.wzrostProcentAvg != null ? `${summary.wzrostProcentAvg}%` : '—';
@@ -1983,18 +1985,18 @@ export function cityMiastaMiniDetail(
     + cols.map(c => `<div>${summaryCellFor(c.id)}</div>`).join('') + `</div>`;
   h += '</div></div>';
   h += '<div class="civ-emp-foot">'
-    + 'PRACA = suma do puli imperium i do budynków w mieście / turę · '
-    + 'PIENIĄDZ = wpływ netto do skarbca po suwakach · '
-    + 'ŻYWNOŚĆ = bilans lokalny miasta (produkcja − racje) · '
-    + 'WZROST = szacowany % wzrostu ludności (szczegóły w panelu miasta) · '
-    + 'SUROWCE = zapotrzebowanie surowcowe budynków wybudowanych W TYM mieście / turę (pełne, '
-    + 'bez klamrowania do zapasu magazynu — patrz „Zobacz szczegóły zużycia" niżej) — obywatele '
-    + '(magazyn centralny) i wojsko (porusza się po mapie) są civ-wide, bez podziału na miasta; '
-    + 'to POPYT przypisany do miasta — faktyczny drenaż magazynu idzie z puli CAŁEGO imperium '
-    + '(surowiec może zejść z zapasu innego miasta); pełne rozbicie budynki/obywatele/wojsko per '
-    + 'surowiec: sekcja SUROWCE → karta surowca → „Zobacz szczegóły zużycia".</div>'
-    + '<div class="civ-emp-foot">Wiersz „SUMA / ŚREDNIA" na dole — suma dla każdej kolumny, poza '
-    + 'WZROST (tam średnia z miast, dla których wzrost jest znany).</div>';
+    + /*q'*/`${i18nT('edpl-praca-suma-do-puli')} · `
+    + /*q'*/`${i18nT('edpl-pieniadz-wplyw-netto-do')} · `
+    + /*q'*/`${i18nT('edpl-zywnosc-bilans-lokalny-miasta')} · `
+    + /*q'*/`${i18nT('edpl-wzrost-szacowany-wzrostu-ludno')} · `
+    + /*q'*/`${i18nT('edpl-surowce-zapotrzebowanie-surowc')} `
+    + /*q'*/`${i18nT('edpl-bez-klamrowania-do-zapasu')}" ${i18nT('edpl-nizej-obywatele')} `
+    + /*q'*/`${i18nT('edpl-magazyn-centralny-i-wojsko')} `
+    + /*q'*/`${i18nT('edpl-to-popyt-przypisany-do')} `
+    + /*q'*/`${i18nT('edpl-surowiec-moze-zejsc-z')} `
+    + /*q'*/`${i18nT('edpl-surowiec-sekcja-surowce-karta')}</div>`
+    + /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-wiersz-suma-srednia')}" ${i18nT('edpl-na-dole-suma-dla')} `
+    + /*q'*/`${i18nT('edpl-wzrost-tam-srednia-z')}</div>`;
   // N1 (Evaluator, notatka na 89c16ec1): queueMicrotask(wireMiastaColFilter) NIE jest tu wołane —
   // ta funkcja bywa wołana 2x na render() (patrz detailFor w render()), co podpinałoby listenery
   // podwójnie. Wiring przeniesiony do JEDNEGO wywołania w render(), po bodyEl.innerHTML=.
@@ -2057,7 +2059,7 @@ function miastoScopeSwitchHtml(cp: EmpireDetailSnap['cityPobor']): string {
     `<button type="button" class="civ-emp-mocview-btn${active ? ' active' : ''}" `
     + `data-miasto-scope="${esc(id)}">${esc(label)}</button>`;
   let h = '<div class="civ-emp-mocview" style="flex-wrap:wrap">';
-  h += btn(miastoScopeCityId === null, '', 'Całe imperium');
+  h += btn(miastoScopeCityId === null, '', i18nT('edpl-cale-imperium'));
   for (const c of cp) h += btn(miastoScopeCityId === c.cityId, c.cityId, c.name);
   return h + '</div>';
 }
@@ -2132,11 +2134,11 @@ export function renderMiastoSection(
   let h = '<div class="civ-emp-sect" data-section="miasto">'
     + '<div style="display:flex;align-items:center;gap:6px">'
     + `<span class="civ-emp-mini-h-ic" aria-hidden="true">${brandIconSvg('tb-cities', 12)}</span>`
-    + '<span class="civ-emp-eyebrow">MIASTA — PRODUKCJA</span></div>';
+    + /*q'*/`<span class="civ-emp-eyebrow">${i18nT('edpl-miasta-produkcja')}</span></div>`;
 
   if (cp.length === 0) {
-    h += '<div class="civ-emp-hero pos">0 miast</div>'
-      + '<div class="civ-emp-empty">Brak miast — załóż osiedle na mapie.</div></div>';
+    h += /*q'*/`<div class="civ-emp-hero pos">${i18nT('edpl-0-miast')}</div>`
+      + /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-miast-zaloz-osiedle')}</div></div>`;
     return h;
   }
 
@@ -2170,10 +2172,10 @@ export function renderMiastoSection(
     && Math.round(r.rateProductionPerTurn ?? r.ratePerTurn) !== 0);
 
   h += `<div class="civ-emp-hero">${esc(scopeLabel)}</div>`
-    + `<div class="civ-emp-hero-sub">Praca <b>${Math.round(sumPraca)}</b> pkt/turę · `
-    + `skarbiec <b>${treasuryBalanceSignedTxt(Math.round(sumPieniadz))}</b>/turę · `
-    + `nauka <b>${signedIntTxt(sumNauka)}</b> PN/turę · <b>${prodRows.length}</b> `
-    + 'produkowanych surowców (imperium)</div>';
+    + `<div class="civ-emp-hero-sub">${i18nT('edpl-praca')} <b>${Math.round(sumPraca)}</b> ${i18nT('edpl-pkt-ture')} · `
+    + `${i18nT('edpl-skarbiec')} <b>${treasuryBalanceSignedTxt(Math.round(sumPieniadz))}</b>${i18nT('edpl-ture-2')} · `
+    + `${i18nT('edpl-nauka-3')} <b>${signedIntTxt(sumNauka)}</b> ${i18nT('edpl-pn-ture-2')} · <b>${prodRows.length}</b> `
+    + /*q'*/`${i18nT('edpl-produkowanych-surowcow-imperiu')}</div>`;
 
   h += miastoScopeSwitchHtml(cp);
 
@@ -2184,10 +2186,10 @@ export function renderMiastoSection(
   // (`pieniadzBrutto` − `handelZeSzlakow`). Gdy `pieniadzBrutto` jest `undefined` (brak ticku)
   // kolumna pokazuje „—" zamiast zgadywanej liczby.
   // EN: the three columns use the SAME decomposition as the empire-level treasury balance above.
-  h += subHdr('Wpływy do skarbca');
+  h += subHdr(i18nT('edpl-wplywy-do-skarbca'));
   {
     const grid = '1fr 0.8fr 0.8fr 0.95fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'PODATEK', 'SZLAKI', 'UTRZ. BUD.'], grid)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-podatek-2'), i18nT('edpl-szlaki'), i18nT('edpl-utrz-bud')], grid)}`;
     let sPod = 0;
     let sSzl = 0;
     let sUtr = 0;
@@ -2208,19 +2210,19 @@ export function renderMiastoSection(
       ], grid);
     }
     h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-      + '<div>CAŁA CYWILIZACJA</div>'
+      + /*q'*/`<div>${i18nT('edpl-cala-cywilizacja')}</div>`
       + `<div>${anyPodatek ? treasuryBalanceSignedTxt(Math.round(sPod)) : '—'}</div>`
       + `<div>${treasuryBalanceSignedTxt(Math.round(sSzl))}</div>`
       + `<div>${treasuryBalanceSignedTxt(-Math.round(sUtr))}</div></div>`;
     h += '</div>';
-    h += '<div class="civ-emp-foot">PODATEK = wpływ brutto miasta bez dochodu ze szlaków (pkt Pieniądza/turę) · '
-      + 'SZLAKI = dochód z tras handlowych · UTRZ. BUD. = utrzymanie budynków tego miasta. '
-      + 'Bez utrzymania jednostek — to koszt całej cywilizacji, nie miasta. '
-      + 'Pełny bilans imperium: zakładka Skarbiec.</div>';
+    h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-podatek-wplyw-brutto-miasta')} · `
+      + /*q'*/`${i18nT('edpl-szlaki-dochod-z-tras')} `
+      + /*q'*/`${i18nT('edpl-bez-utrzymania-jednostek-to')} `
+      + /*q'*/`${i18nT('edpl-pelny-bilans-imperium-zakladka')}</div>`;
   }
 
   // — PRODUKCJA NAUKI —
-  h += subHdr('Produkcja nauki');
+  h += subHdr(i18nT('edpl-produkcja-nauki'));
   {
     const maxN = paired.reduce((m, x) => Math.max(m, x.econ?.nauka ?? 0), 0);
     h += '<div style="display:flex;flex-direction:column;gap:5px">';
@@ -2235,18 +2237,18 @@ export function renderMiastoSection(
         + `<span style="flex:1;min-width:0">${esc(pob.name)}</span>`
         + empireBarHtml(pct, 'flex:2;', 'civ-emp-nauka-bar')
         + '<span style="width:62px;text-align:right;color:#8ec5ff;font-weight:600">'
-        + `${signedIntTxt(n)} PN</span></div>`;
+        + `${signedIntTxt(n)} ${i18nT('edpl-pn-2')}</span></div>`;
     }
     h += '</div>';
-    h += `<div class="civ-emp-foot">Suma zakresu: <b>${signedIntTxt(sumNauka)}</b> PN/turę · `
-      + `bank nauki imperium: <b>${Math.floor(e.nauka)}</b> PN. Pasek = udział miasta względem `
-      + 'najsilniejszego w zakresie.</div>';
+    h += `<div class="civ-emp-foot">${i18nT('edpl-suma-zakresu')} <b>${signedIntTxt(sumNauka)}</b> ${i18nT('edpl-pn-ture-2')} · `
+      + `${i18nT('edpl-bank-nauki-imperium')} <b>${Math.floor(e.nauka)}</b> ${i18nT('edpl-pn-pasek-udzial-miasta')} `
+      + /*q'*/`${i18nT('edpl-najsilniejszego-w-zakresie')}</div>`;
   }
 
   // — PRODUKOWANE SUROWCE (priorytet 2) — mechanizm „zaznacz i zobacz sumę cywilizacyjną" —
-  h += subHdr('Produkowane surowce');
+  h += subHdr(i18nT('edpl-produkowane-surowce'));
   if (prodRows.length === 0) {
-    h += '<div class="civ-emp-empty">Brak surowców z dodatnią produkcją własną.</div>';
+    h += /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-surowcow-z-dodatnia')}</div>`;
   } else {
     h += '<div class="civ-emp-grp-list">';
     let sumChecked = 0;
@@ -2259,17 +2261,17 @@ export function renderMiastoSection(
         + `<input type="checkbox" data-miasto-res="${esc(r.id)}"${off ? '' : ' checked'}>`
         + `<span class="civ-emp-res-ic" aria-hidden="true">${mapResourceIconSvg(r.id, 16)}</span>`
         + `<span class="nm">${esc(r.label)}</span>`
-        + `<span class="qty">${Math.round(r.stock)} w mag.</span>`
+        + `<span class="qty">${Math.round(r.stock)} ${i18nT('edpl-w-mag')}</span>`
         + `<span class="val">${signedIntTxt(prod)}</span></label>`;
     }
     h += '<div class="civ-emp-grp-sum">'
-      + `<span class="nm">CAŁA CYWILIZACJA · ${nChecked} z ${prodRows.length}</span>`
-      + `<span class="val">${signedIntTxt(sumChecked)} szt./turę</span></div>`;
+      + `<span class="nm">${i18nT('edpl-cala-cywilizacja-nchecked-z', { nChecked: String(nChecked) })} ${prodRows.length}</span>`
+      + `<span class="val">${signedIntTxt(sumChecked)} ${i18nT('edpl-szt-ture')}</span></div>`;
     h += '</div>';
-    h += '<div class="civ-emp-foot">Produkcja WŁASNA / turę (teren + konwertery, bez umów '
-      + 'dyplomatycznych) — liczba całego imperium: silnik nie rozbija produkcji surowców na '
-      + 'miasta, więc ta sekcja nie zmienia się z przełącznikiem zakresu. Odznaczenie gasi pozycję '
-      + 'i wyjmuje ją z sumy. Stany magazynu i zużycie: zakładka Surowce.</div>';
+    h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-produkcja-wlasna-ture-teren')} `
+      + /*q'*/`${i18nT('edpl-dyplomatycznych-liczba-calego')} `
+      + /*q'*/`${i18nT('edpl-miasta-wiec-ta-sekcja')} `
+      + /*q'*/`${i18nT('edpl-i-wyjmuje-ja-z')}</div>`;
   }
 
   // — BUDYNKI wg BUILDING_GROUP_ORDER (dociągnięcie P-PANEL-MIASTO-OBYWATELE-TRESC-NIEPELNA,
@@ -2278,7 +2280,7 @@ export function renderMiastoSection(
   // sekcji). Kolejność grup przychodzi już posortowana z `groupBuiltBuildingIds()` (main.ts) —
   // ta funkcja tylko sumuje, nie zmienia kolejności. / EN: building count per domain group,
   // summed across the current scope — order already comes sorted from the engine.
-  h += subHdr('Budynki');
+  h += subHdr(i18nT('edpl-budynki-2'));
   {
     const groupTotals = new Map<string, number>();
     let totalBuildings = 0;
@@ -2289,7 +2291,7 @@ export function renderMiastoSection(
       }
     }
     if (totalBuildings === 0) {
-      h += '<div class="civ-emp-empty">Brak wybudowanych budynków w zakresie.</div>';
+      h += /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-wybudowanych-budynkow-w')}</div>`;
     } else {
       h += '<div class="civ-emp-grp-list">';
       for (const [grupa, count] of groupTotals) {
@@ -2299,26 +2301,26 @@ export function renderMiastoSection(
           + `<span class="val">${count}</span></div>`;
       }
       h += '<div class="civ-emp-grp-sum">'
-        + '<span class="nm">RAZEM W ZAKRESIE</span>'
-        + `<span class="val">${totalBuildings} budynków</span></div>`;
+        + /*q'*/`<span class="nm">${i18nT('edpl-razem-w-zakresie')}</span>`
+        + `<span class="val">${totalBuildings} ${i18nT('edpl-budynkow')}</span></div>`;
       h += '</div>';
     }
-    h += '<div class="civ-emp-foot">Grupy wg `BUILDING_GROUP_ORDER` (building-upgrades.ts): '
-      + 'Prawo i administracja · Wojsko i obrona · Handel i pieniądz · Nauka i kultura · Wiara · '
-      + 'Zdrowie · Produkcja surowców · Żywność. Szczegóły efektów pojedynczego budynku: panel miasta.</div>';
+    h += i18nT('edpl-grupy-wg-building-group')
+      + /*q'*/`${i18nT('edpl-prawo-i-administracja-wojsko')} · `
+      + /*q'*/`${i18nT('edpl-zdrowie-produkcja-surowcow-zyw')}</div>`;
   }
 
   // — KOLEJKA PRODUKCJI (dociągnięcie P-PANEL-MIASTO-OBYWATELE-TRESC-NIEPELNA) —
-  h += subHdr('Kolejka produkcji');
+  h += subHdr(i18nT('edpl-kolejka-produkcji'));
   {
     const grid = '1fr 1.3fr 0.7fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'BUDUJE TERAZ', 'W KOLEJCE'], grid)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-buduje-teraz'), i18nT('edpl-w-kolejce')], grid)}`;
     let anyQueue = false;
     for (const { pob, econ } of paired) {
       const q = econ?.queue ?? [];
       const front = q[0];
       if (q.length > 0) anyQueue = true;
-      let frontTxt = '<span style="color:#6f7889">pusta</span>';
+      let frontTxt = /*q'*/`<span style="color:#6f7889">${i18nT('edpl-pusta')}</span>`;
       if (front) {
         // FORMUŁA PASKA — BEZWZGLĘDNA: `postep / koszt`, czyli UKOŃCZENIE tej pozycji 0-100%.
         // Świadomie INNA niż w sekcji „Produkcja nauki", gdzie pasek jest WZGLĘDNY
@@ -2330,7 +2332,7 @@ export function renderMiastoSection(
           : null;
         const wstrz = econ?.queueWstrzymana === true;
         frontTxt = esc(front.nazwa) + (pct != null ? ` (${pct}%)` : '')
-          + (wstrz ? ' · wstrzymana' : '');
+          + (wstrz ? /*q'*/` · ${i18nT('edpl-wstrzymana')}` : '');
         // Pasek TYLKO gdy jest co pokazać. Brak `postep` (undefined) to „nie wiadomo", a nie
         // „0%" — narysowanie pustego toru zrównałoby dwa różne stany danych (GOAL 3 pkt 2).
         // Kolejka wstrzymana: ten sam tor, ale wygaszony gradient — pasek nie ma sugerować
@@ -2356,38 +2358,38 @@ export function renderMiastoSection(
     // inaczej gracz odczyta go przez analogię do sąsiada i zrozumie odwrotnie. Zastrzeżenie
     // o froncie kolejki i zbankowanym postępie (naprawa N5) zostaje NIENARUSZONE poniżej.
     h += anyQueue
-      ? '<div class="civ-emp-foot">Pasek = UKOŃCZENIE pozycji na froncie (zgromadzony postęp ÷ jej '
-        + 'koszt, 0-100%) — <b>nie</b> udział względem innych miast, inaczej niż pasek w sekcji '
-        + '„Produkcja nauki". Wygaszony pasek = kolejka wstrzymana, postęp nie rośnie. '
-        + 'Procent dotyczy WYŁĄCZNIE pozycji na froncie kolejki (postęp Pracy '
-        + 'zgromadzony na tym budynku/jednostce). „W kolejce" = liczba pozycji ZA frontem — ich '
-        + 'ewentualny wcześniejszy postęp ten widok nie pokazuje.</div>'
-      : '<div class="civ-emp-empty">Brak aktywnej produkcji w zakresie.</div>';
+      ? /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-pasek-ukonczenie-pozycji-na')} `
+        + /*q'*/`${i18nT('edpl-koszt-0-100')} <b>${i18nT('edpl-nie')}</b> ${i18nT('edpl-udzial-wzgledem-innych-miast')} `
+        + /*q'*/`${i18nT('edpl-produkcja-nauki-wygaszony-pase')} `
+        + /*q'*/`${i18nT('edpl-procent-dotyczy-wylacznie-pozy')} `
+        + /*q'*/`${i18nT('edpl-zgromadzony-na-tym-budynku')}" ${i18nT('edpl-liczba-pozycji-za-frontem')} `
+        + /*q'*/`${i18nT('edpl-ewentualny-wczesniejszy-postep')}</div>`
+      : /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-aktywnej-produkcji-w')}</div>`;
   }
 
   // — OBRONA MIASTA (dociągnięcie P-PANEL-MIASTO-OBYWATELE-TRESC-NIEPELNA) —
-  h += subHdr('Obrona miasta');
+  h += subHdr(i18nT('edpl-obrona-miasta'));
   {
     const grid = '1fr 0.9fr 0.7fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'MURY', 'GARNIZON'], grid)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-mury'), i18nT('edpl-garnizon')], grid)}`;
     for (const { pob, econ } of paired) {
       const d = econ?.defense;
       const murTxt = d?.hasWalls
         ? `<span style="color:#78c95a;font-weight:700">+${d.structBonusPct}%</span>`
-        : '<span style="color:#6f7889">brak murów</span>';
+        : /*q'*/`<span style="color:#6f7889">${i18nT('edpl-brak-murow')}</span>`;
       h += miniRow([esc(pob.name), murTxt, String(d?.garnizonCount ?? 0)], grid);
     }
     h += '</div>';
-    h += '<div class="civ-emp-foot">MURY = bonus obrony strukturalnej (Mury/Cytadela/Baszta/Palisada), '
-      + 'ta sama liczba co w bitwie/oblężeniu tego miasta. GARNIZON = jednostki gracza na heksie '
-      + 'miasta teraz (na żywo, nie tylko koniec tury).</div>';
+    h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-mury-bonus-obrony-strukturalne')} `
+      + /*q'*/`${i18nT('edpl-ta-sama-liczba-co')} `
+      + /*q'*/`${i18nT('edpl-miasta-teraz-na-zywo')}</div>`;
   }
 
   // — POPULACJA —
-  h += subHdr('Populacja');
+  h += subHdr(i18nT('edpl-populacja'));
   {
     const grid = '1fr 0.6fr 0.95fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'OBYW.', 'LUDNOŚĆ'], grid)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-obyw'), i18nT('edpl-ludnosc')], grid)}`;
     let sObyw = 0;
     let sAbs = 0;
     for (const { pob } of paired) {
@@ -2396,23 +2398,23 @@ export function renderMiastoSection(
       h += miniRow([esc(pob.name), String(pob.ludki), esc(pob.ludnoscAbsLabel)], grid);
     }
     h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-      + `<div>CAŁA CYWILIZACJA</div><div>${sObyw}</div>`
+      + `<div>${i18nT('edpl-cala-cywilizacja')}</div><div>${sObyw}</div>`
       + `<div>${esc(formatManpowerCompact(sAbs))}</div></div>`;
     h += '</div>';
-    h += '<div class="civ-emp-foot">Tempo wzrostu i obrabiane pola — panel miasta.</div>';
+    h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-tempo-wzrostu-i-obrabiane')}</div>`;
   }
 
   // — HANDEL PER MIASTO (dociągnięcie P-PANEL-MIASTO-OBYWATELE-TRESC-NIEPELNA — dawniej zbiorczo,
   // bo `EmpireTradeRouteRow` niosło tylko `cityName` niejednoznaczny po podboju; teraz join po
   // `cityId`, patrz JSDoc pola w empireDetailTypes.ts) —
-  h += subHdr('Handel — szlaki per miasto');
+  h += subHdr(i18nT('edpl-handel-szlaki-per-miasto'));
   {
     // T6: kolumna DOCHÓD dostaje drugą linię ze składnikiem 5% (albo z informacją, ile tras
     // tego miasta czeka na budynek handlowy) — ten sam rozkład i te same dane co tabela tras
     // w zakładce Handel, tylko zagregowane per miasto. Kolumna SZLAKI (tylko licznik) zostaje
     // wąska, szerokość idzie do DOCHODU, który niesie teraz dwa składniki.
     const grid = '1fr 0.55fr 1.15fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'SZLAKI', 'DOCHÓD'], grid)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-szlaki'), i18nT('edpl-dochod')], grid)}`;
     let anyRoutes = false;
     let sRoutes = 0;
     let sIncome = 0;
@@ -2444,17 +2446,17 @@ export function renderMiastoSection(
     // scope as DOCHÓD next to it), NOT from `trade.routes.length` (always civ-wide regardless of
     // the scope switch) — matches the pattern used by the sections above.
     h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-      + `<div>CAŁA CYWILIZACJA</div><div>${sRoutes}</div>`
+      + `<div>${i18nT('edpl-cala-cywilizacja')}</div><div>${sRoutes}</div>`
       + `<div>${treasuryBalanceSignedTxt(Math.round(sIncome))}`
       + `${sRoutes > 0 ? cityBonusSplitHtml(sPremia, sBrakBudynku) : ''}</div></div>`;
     h += '</div>';
     h += anyRoutes
-      ? '<div class="civ-emp-foot">SZLAKI = liczba aktywnych tras handlowych tego miasta · DOCHÓD = dochód '
-        + 'DYSTANSOWY tych tras (pkt Pieniądza/turę, wprost do skarbca), a pod nim osobno składnik <b>5% za '
-        + 'budynek handlowy</b> — naliczany tylko z tras, które mają Targowisko/Port po obu stronach, i wchodzący do '
-        + 'Podatku miasta, nie wprost do skarbca. Rozpiska tras (partner, medium, dystans, rozkład per trasa) '
-        + '— zakładka Handel.</div>'
-      : '<div class="civ-emp-empty">Brak aktywnych tras handlowych w zakresie.</div>';
+      ? /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-szlaki-liczba-aktywnych-tras')} `
+        + /*q'*/`${i18nT('edpl-dystansowy-tych-tras-pkt')} <b>${i18nT('edpl-5-za')} `
+        + /*q'*/`${i18nT('edpl-budynek-handlowy')}</b> — ${i18nT('edpl-naliczany-tylko-z-tras')} `
+        + /*q'*/`${i18nT('edpl-podatku-miasta-nie-wprost')} `
+        + /*q'*/`— ${i18nT('edpl-zakladka-handel')}</div>`
+      : /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-aktywnych-tras-handlowych')}</div>`;
   }
 
   h += '</div>';
@@ -2497,11 +2499,11 @@ export function renderObywateleSection(
   let h = '<div class="civ-emp-sect" data-section="obywatele">'
     + '<div style="display:flex;align-items:center;gap:6px">'
     + `<span class="civ-emp-mini-h-ic" aria-hidden="true">${brandIconSvg('res-population', 12)}</span>`
-    + '<span class="civ-emp-eyebrow">OBYWATELE IMPERIUM</span></div>';
+    + /*q'*/`<span class="civ-emp-eyebrow">${i18nT('edpl-obywatele-imperium')}</span></div>`;
 
   if (cp.length === 0) {
-    h += '<div class="civ-emp-hero pos">0 obywateli</div>'
-      + '<div class="civ-emp-empty">Brak miast — obywatele pojawią się po założeniu osiedli.</div></div>';
+    h += /*q'*/`<div class="civ-emp-hero pos">${i18nT('edpl-0-obywateli')}</div>`
+      + /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-miast-obywatele-pojawia')}</div></div>`;
     return h;
   }
 
@@ -2540,80 +2542,80 @@ export function renderObywateleSection(
   const zadow = e.zadowolenie ?? (happiness.hasData ? happiness.totalNetto : null);
   const przyrost = Math.round(e.ludnoscRate ?? 0);
 
-  h += `<div class="civ-emp-hero">${esc(formatObywateleLabel(sumObyw))} · ${esc(formatManpowerCompact(sumAbs))} ludzi</div>`;
+  h += `<div class="civ-emp-hero">${esc(formatObywateleLabel(sumObyw))} · ${esc(formatManpowerCompact(sumAbs))} ${i18nT('edpl-ludzi')}</div>`;
   h += '<div class="civ-emp-hero-sub">'
-    + (zadow != null ? `Zadowolenie <b>${signedIntTxt(zadow)} Sz</b> · ` : '')
-    + `przyrost <b>${signedIntTxt(przyrost)}</b> obyw./turę · `
-    + `zużycie surowców <b>${zuzyciePerTyp}</b> szt./turę na każdy z <b>${citizenResCount}</b> `
-    + 'surowców epoki</div>';
+    + (zadow != null ? `${i18nT('edpl-zadowolenie')} <b>${signedIntTxt(zadow)} ${i18nT('sz-skrot')}</b> · ` : '')
+    + `${i18nT('edpl-przyrost')} <b>${signedIntTxt(przyrost)}</b> ${i18nT('edpl-obyw-ture')} · `
+    + `${i18nT('edpl-zuzycie-surowcow')} <b>${zuzyciePerTyp}</b> ${i18nT('edpl-szt-ture-na-kazdy')} <b>${citizenResCount}</b> `
+    + /*q'*/`${i18nT('edpl-surowcow-epoki')}</div>`;
 
   // — PODZIAŁ PRACY OBYWATELI —
   {
     const total = sumPula + sumBud;
     const pctB = total > 0 ? Math.round((sumBud / total) * 100) : 0;
     h += '<div class="civ-emp-two">'
-      + '<div class="civ-emp-box"><div class="k">PRACA DO PULI</div>'
+      + /*q'*/`<div class="civ-emp-box"><div class="k">${i18nT('edpl-praca-do-puli')}</div>`
       + `<div class="v">${Math.round(sumPula)} <span style="font-size:11px;color:#7d8798;`
-      + `font-weight:600">pkt/turę · ${100 - pctB}%</span></div></div>`
-      + '<div class="civ-emp-box"><div class="k">PRACA W BUDYNKACH</div>'
+      + `font-weight:600">${i18nT('edpl-pkt-ture-pctb', { pctB: String(100 - pctB) })}</span></div></div>`
+      + /*q'*/`<div class="civ-emp-box"><div class="k">${i18nT('edpl-praca-w-budynkach')}</div>`
       + `<div class="v">${Math.round(sumBud)} <span style="font-size:11px;color:#7d8798;`
-      + `font-weight:600">pkt/turę · ${pctB}%</span></div></div>`
+      + `font-weight:600">${i18nT('edpl-pkt-ture-pctb', { pctB: String(pctB) })}</span></div></div>`
       + '</div>';
   }
 
   // — KULTURA —
-  h += subHdr('Kultura');
+  h += subHdr(i18nT('edpl-kultura'));
   h += '<div style="display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:#cfd5de">'
-    + `<span style="flex:1">Zgromadzono <b style="color:#e8ebf0">${k.total}</b> pkt</span>`
-    + `<span style="color:#78c95a;font-weight:600">${signedTxt(k.rate)} / turę</span></div>`;
+    + `<span style="flex:1">${i18nT('edpl-zgromadzono')} <b style="color:#e8ebf0">${k.total}</b> ${i18nT('edpl-pkt')}</span>`
+    + `<span style="color:#78c95a;font-weight:600">${signedTxt(k.rate)} ${i18nT('edpl-ture')}</span></div>`;
   if (k.nextThreshold != null && k.pctToNext != null) {
     const pct = Math.max(0, Math.min(100, Math.round(k.pctToNext)));
     h += `<div class="civ-emp-bar" style="margin:7px 0 5px"><div class="fill warn" style="width:${pct}%"></div></div>`
-      + `<div style="font-size:11px;color:#9aa4b2">${pct}% do progu <b style="color:#e8ebf0">`
-      + `${k.nextThreshold}</b> pkt — rozszerzenie granic najsilniejszego miasta</div>`;
+      + `<div style="font-size:11px;color:#9aa4b2">${pct}${i18nT('edpl-do-progu')} <b style="color:#e8ebf0">`
+      + `${k.nextThreshold}</b> ${i18nT('edpl-pkt-rozszerzenie-granic-najsil')}</div>`;
   } else {
-    h += '<div style="font-size:11px;color:#9aa4b2">Brak kolejnego progu rozszerzenia granic.</div>';
+    h += /*q'*/`<div style="font-size:11px;color:#9aa4b2">${i18nT('edpl-brak-kolejnego-progu-rozszerze')}</div>`;
   }
 
   // — RELIGIA —
-  h += subHdr('Religia');
+  h += subHdr(i18nT('edpl-religia-2'));
   h += '<div style="display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid #2b3543;'
     + 'border-radius:8px;background:#171e2a">'
     + `<span class="civ-emp-relig-medallion">${brandIconSvg('cp-religion', 19)}</span>`
     + '<span style="flex:1;min-width:0">'
     + `<span style="display:block;font-size:13px;font-weight:700;color:#d9a441">${esc(religion.stateReligionLabel)}</span>`
-    + '<span style="display:block;font-size:11px;color:#7d8798;margin-top:2px">religia państwowa · własna</span></span>'
+    + /*q'*/`<span style="display:block;font-size:11px;color:#7d8798;margin-top:2px">${i18nT('edpl-religia-panstwowa-wlasna')}</span></span>`
     + '<span style="flex:none;text-align:right">'
     + `<span style="display:block;font-size:13px;font-weight:700;color:#e8ebf0">${esc(formatManpowerCompact(religion.totalAdherents))}</span>`
-    + `<span style="display:block;font-size:10.5px;color:#7d8798">wyznawców · ${religion.ownSharePct}%</span></span></div>`;
+    + `<span style="display:block;font-size:10.5px;color:#7d8798">${i18nT('edpl-wyznawcow-ownsharepct', { ownSharePct: String(religion.ownSharePct) })}</span></span></div>`;
   if (religion.foreignSharePct > 0) {
-    h += `<div style="font-size:11px;color:#9aa4b2;margin-top:6px">Obca religia: `
-      + `<b style="color:#cfd5de">${esc(religion.foreignLabel ?? 'Inne religie')}</b> `
-      + `${religion.foreignSharePct}% wyznawców imperium</div>`;
+    h += `<div style="font-size:11px;color:#9aa4b2;margin-top:6px">${i18nT('edpl-obca-religia')} `
+      + `<b style="color:#cfd5de">${esc(religion.foreignLabel ?? i18nT('edpl-inne-religie'))}</b> `
+      + `${religion.foreignSharePct}${i18nT('edpl-wyznawcow-imperium')}</div>`;
   }
 
   // — ZDROWIE (dociągnięcie P-PANEL-MIASTO-OBYWATELE-TRESC-NIEPELNA, Maciej 2026-08-16, ECHO A) —
   // liczba budynków grupy „Zdrowie" (Studnia/Akwedukt/Łaźnia publiczna) per miasto — TA SAMA
   // liczba co grupa „Zdrowie" w zakładce Miasto, tylko z kąta społecznego tej zakładki.
-  h += subHdr('Zdrowie');
+  h += subHdr(i18nT('edpl-zdrowie'));
   {
     const grid = '1fr 0.8fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'BUDYNKI ZDROWIA'], grid)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-budynki-zdrowia')], grid)}`;
     let sZdrowie = 0;
     for (const c of cp) {
       sZdrowie += c.zdrowieBuildingCount;
       h += miniRow([esc(c.name), String(c.zdrowieBuildingCount)], grid);
     }
     h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-      + `<div>CYWILIZACJA</div><div>${sZdrowie}</div></div>`;
+      + `<div>${i18nT('edpl-cywilizacja')}</div><div>${sZdrowie}</div></div>`;
     h += '</div>';
-    h += '<div class="civ-emp-foot">Studnia · Akwedukt · Łaźnia publiczna. Podnoszą Zadowolenie '
-      + '(patrz „Budynki" w rozbiciu źródeł niżej) i cap populacji miasta.</div>';
+    h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-studnia-akwedukt-laznia-public')} `
+      + /*q'*/`${i18nT('edpl-patrz-budynki')}" ${i18nT('edpl-w-rozbiciu-zrodel-nizej')}</div>`;
   }
 
   // — SZCZĘŚCIE / ZADOWOLENIE — rozbicie na źródła (dociągnięcie
   // P-PANEL-MIASTO-OBYWATELE-TRESC-NIEPELNA, Maciej 2026-08-16, ECHO A) —
-  h += subHdr('Szczęście · zadowolenie');
+  h += subHdr(i18nT('edpl-szczescie-zadowolenie'));
   if (zadow != null) {
     const cls = zadow > 0 ? '#78c95a' : zadow < 0 ? '#e07a7a' : '#6f7889';
     h += '<div style="display:flex;align-items:baseline;gap:8px">'
@@ -2622,16 +2624,16 @@ export function renderObywateleSection(
       // wraz z liczbą miast). Nowa etykieta nazywa to wprost, spójnie ze stopką „Źródła zsumowane
       // ze wszystkich miast gracza" niżej. / EN: "Poziom imperium" ("empire level") was misleading
       // — this is the NET SUM of Happiness points (Sz) across all player cities, not a tier.
-      + '<span style="flex:1;font-size:13px;color:#e2e6ec">Suma netto (wszystkie miasta)</span>'
-      + `<span style="font-size:15px;font-weight:800;color:${cls}">${signedIntTxt(zadow)} Sz</span></div>`;
+      + /*q'*/`<span style="flex:1;font-size:13px;color:#e2e6ec">${i18nT('edpl-suma-netto-wszystkie-miasta')}</span>`
+      + `<span style="font-size:15px;font-weight:800;color:${cls}">${signedIntTxt(zadow)} ${i18nT('sz-skrot')}</span></div>`;
   } else {
-    h += '<div class="civ-emp-empty">Poziom zadowolenia pojawi się po pierwszej turze.</div>';
+    h += /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-poziom-zadowolenia-pojawi-sie')}</div>`;
   }
   h += `<div class="civ-emp-resp" style="margin-top:8px">${esc(k.happinessNote)}</div>`;
   if (!happiness.hasData) {
-    h += '<div class="civ-emp-empty" style="margin-top:6px">Rozbicie na źródła pojawi się po pierwszej turze.</div>';
+    h += /*q'*/`<div class="civ-emp-empty" style="margin-top:6px">${i18nT('edpl-rozbicie-na-zrodla-pojawi')}</div>`;
   } else if (happiness.sources.length === 0) {
-    h += '<div class="civ-emp-empty" style="margin-top:6px">Brak aktywnych źródeł Zadowolenia (netto 0) w tej turze.</div>';
+    h += /*q'*/`<div class="civ-emp-empty" style="margin-top:6px">${i18nT('edpl-brak-aktywnych-zrodel-zadowole')}</div>`;
   } else {
     h += '<div class="civ-emp-grp-list" style="margin-top:8px">';
     for (const src of happiness.sources) {
@@ -2640,21 +2642,21 @@ export function renderObywateleSection(
         + `<span class="nm">${esc(src.label)}</span>`
         // Naprawa N4.2 (runda 2): jednostka `Sz` (Zadowolenie/Szczęście) przy każdym źródle —
         // konwencja repo, patrz cityPanel.ts (np. „+X Sz" przy zadowolenieDominujaca) — CLAUDE.md §3.
-        + `<span class="val" style="color:${posSrc ? '#78c95a' : '#e07a7a'}">${signedTxt(src.value)} Sz</span></div>`;
+        + `<span class="val" style="color:${posSrc ? '#78c95a' : '#e07a7a'}">${signedTxt(src.value)} ${i18nT('sz-skrot')}</span></div>`;
     }
     h += '</div>';
   }
-  h += '<div class="civ-emp-foot">Źródła zsumowane ze wszystkich miast gracza, WPROST z tego samego '
-    + 'rozbicia co panel miasta (Porządek → Szczęście). Liczba aktywnych źródeł zmienia się z turą '
-    + 'na turę (silnik pomija źródła o wartości 0) — nie jest sztywno „5", to realny stan gry.</div>';
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-zrodla-zsumowane-ze-wszystkich')} `
+    + /*q'*/`${i18nT('edpl-rozbicia-co-panel-miasta')} `
+    + /*q'*/`${i18nT('edpl-na-ture-silnik-pomija')}</div>`;
 
   // — PRAWO I ADMINISTRACJA (dociągnięcie P-PANEL-MIASTO-OBYWATELE-TRESC-NIEPELNA) — % Prawa per
   // miasto czytany WPROST z `cityOrderState.prawPct` (main.ts, ta sama liczba co panel miasta,
   // Porządek → Prawo) + liczba budynków grupy „Prawo i administracja" tego miasta.
-  h += subHdr('Prawo i administracja');
+  h += subHdr(i18nT('edpl-prawo-i-administracja'));
   {
     const grid = '1fr 0.7fr 0.8fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'PRAWO', 'BUDYNKI'], grid)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-prawo'), i18nT('edpl-budynki-3')], grid)}`;
     let sBud = 0;
     let anyPrawo = false;
     for (const c of cp) {
@@ -2666,22 +2668,22 @@ export function renderObywateleSection(
       h += miniRow([esc(c.name), prawoTxt, String(c.prawoAdminBuildingCount)], grid);
     }
     h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-      + `<div>CYWILIZACJA</div><div>—</div><div>${sBud}</div></div>`;
+      + `<div>${i18nT('edpl-cywilizacja')}</div><div>—</div><div>${sBud}</div></div>`;
     h += '</div>';
     h += anyPrawo
-      ? '<div class="civ-emp-foot">PRAWO = udział Prawa w Porządku tego miasta (garnizon, Pałac, '
-        + 'Dom Starszyzny/Dwór Zarządcy/Pretorium/Trybunał/Sąd — ta sama liczba co panel miasta). '
-        + 'BUDYNKI = liczba budynków tej grupy.</div>'
-      : '<div class="civ-emp-empty">Wartości Prawa pojawią się po pierwszej turze.</div>';
+      ? /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-prawo-udzial-prawa-w')} `
+        + /*q'*/`${i18nT('edpl-dom-starszyzny-dwor-zarzadcy')} `
+        + /*q'*/`${i18nT('edpl-budynki-liczba-budynkow-tej')}</div>`
+      : /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-wartosci-prawa-pojawia-sie')}</div>`;
   }
 
   // — WYŻYWIENIE (dociągnięcie P-PANEL-MIASTO-OBYWATELE-TRESC-NIEPELNA) — poziom Racji per
   // miasto (`getCityRationLevel()`) i jego wpływ na wzrost (`rationGrowthPercent()`) — te same
   // czyste funkcje, którymi silnik liczy realny przyrost ludności każdej tury.
-  h += subHdr('Wyżywienie');
+  h += subHdr(i18nT('edpl-wyzywienie'));
   {
     const grid = '1fr 0.7fr 0.9fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'RACJE', 'WZROST Z RACJI'], grid)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-racje'), i18nT('edpl-wzrost-z-racji')], grid)}`;
     for (const c of cp) {
       h += miniRow([
         esc(c.name),
@@ -2690,29 +2692,29 @@ export function renderObywateleSection(
       ], grid);
     }
     h += '</div>';
-    h += '<div class="civ-emp-foot">RACJE = bieżący poziom Wyżywienia (0–6) — im wyżej, tym więcej '
-      + 'Żywności na mieszkańca, ale mniej trafia do puli imperium. WZROST Z RACJI = wpływ tego '
-      + 'poziomu na przyrost ludności, %/turę. Ustawienie globalne i per miasto — zakładka Spichlerz.</div>';
+    h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-racje-biezacy-poziom-wyzywieni')} `
+      + /*q'*/`${i18nT('edpl-zywnosci-na-mieszkanca-ale')} `
+      + /*q'*/`${i18nT('edpl-poziomu-na-przyrost-ludnosci')}</div>`;
   }
 
   // — REKRUCI —
-  h += subHdr('Rekruci');
+  h += subHdr(i18nT('edpl-rekruci'));
   {
     const pct = p.rekruciMax > 0 ? Math.round((p.rekruci / p.rekruciMax) * 100) : 0;
     const fillCls = pct >= 60 ? 'fill' : (pct >= 25 ? 'fill warn' : 'fill low');
     h += '<div style="display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:#cfd5de">'
-      + '<span style="flex:1">Pula do powołania</span>'
+      + /*q'*/`<span style="flex:1">${i18nT('edpl-pula-do-powolania')}</span>`
       + `<span><b style="color:#d9a441">${esc(p.rekruciLabel)}</b> / `
       + `<b style="color:#d9a441">${esc(p.rekruciMaxLabel)}</b></span></div>`
       + `<div class="civ-emp-bar" style="margin-top:7px"><div class="${fillCls}" style="width:${pct}%"></div></div>`
-      + '<div class="civ-emp-foot">Rozbicie per miasto i odnowa — zakładka Armia.</div>';
+      + /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-rozbicie-per-miasto-i')}</div>`;
   }
 
   // — ZUŻYCIE SUROWCÓW PRZEZ OBYWATELI —
-  h += subHdr('Zużycie surowców przez obywateli');
+  h += subHdr(i18nT('edpl-zuzycie-surowcow-przez-obywate'));
   {
     const grid = '1fr 0.6fr 1fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'OBYW.', 'ZUŻYCIE / TURĘ'], grid)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-obyw'), i18nT('edpl-zuzycie-ture')], grid)}`;
     for (const c of cp) {
       const z = c.zuzycieObywateliPerTurn;
       h += miniRow([
@@ -2722,16 +2724,16 @@ export function renderObywateleSection(
       ], grid);
     }
     h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-      + `<div>CYWILIZACJA</div><div>${sumObyw}</div><div>−${zuzyciePerTyp}</div></div>`;
+      + `<div>${i18nT('edpl-cywilizacja')}</div><div>${sumObyw}</div><div>−${zuzyciePerTyp}</div></div>`;
     h += '</div>';
     // R-WEB-CITIZEN-CONSUMPTION-ERA-MULT-Q1: mnożnik epoki wyprowadzony ze stawki silnika
     // (stawka = baza × m(epoka)) — brak zaszytych liczb.
     const eraMultTxt = formatLiczbaPl(citizenRate / CITIZEN_UPKEEP_RATE_PER_CITIZEN, 1);
-    h += `<div class="civ-emp-foot">${formatLiczbaPl(citizenRate, 1)} szt. surowca `
-      + `na obywatela na turę (mnożnik epoki ×${eraMultTxt}), z magazynu CENTRALNEGO imperium — liczba w kolumnie dotyczy KAŻDEGO `
-      + `z ${citizenResCount} surowców wymaganych w tej epoce osobno, nie ich sumy. Wiersz `
-      + 'CYWILIZACJA to zużycie całego imperium (silnik liczy je od sumy obywateli, nie miasto po '
-      + 'mieście). Rozbicie per surowiec: zakładka Surowce → karta → „Zobacz szczegóły zużycia".</div>';
+    h += `<div class="civ-emp-foot">${formatLiczbaPl(citizenRate, 1)} ${i18nT('edpl-szt-surowca')} `
+      + `${i18nT('edpl-na-obywatela-na-ture', { eraMultTxt: String(eraMultTxt) })} `
+      + `${i18nT('edpl-z-citizenrescount-surowcow-wym', { citizenResCount: String(citizenResCount) })} `
+      + /*q'*/`${i18nT('edpl-cywilizacja-to-zuzycie-calego')} `
+      + /*q'*/`${i18nT('edpl-miescie-rozbicie-per-surowiec')}</div>`;
   }
 
   h += '</div>';
@@ -2764,13 +2766,13 @@ function cityPoborMiniRekruci(
   // right-aligns the numeric columns (header + rows) and the RAZEM row gets the bold
   // `.civ-emp-mini-summary` style — including in the default call (EMPIRE RESOURCES block).
   if (!opts?.skipHero) {
-    h += `<div class="civ-emp-note">Pula rekrutów imperium: <b style="color:#d9a441">${esc(p.rekruciLabel)}</b> / `
-      + `<b style="color:#d9a441">${esc(p.rekruciMaxLabel)}</b> · można werbować: <b>${p.rekrutEkw}</b> jedn. `
-      + `(koszt ${p.kosztJednostki} rekr./szt.) · wojsko na mapie: <b>${p.unitsOnMap}</b></div>`;
+    h += `<div class="civ-emp-note">${i18nT('edpl-pula-rekrutow-imperium')} <b style="color:#d9a441">${esc(p.rekruciLabel)}</b> / `
+      + `<b style="color:#d9a441">${esc(p.rekruciMaxLabel)}</b> · ${i18nT('edpl-mozna-werbowac')} <b>${p.rekrutEkw}</b> ${i18nT('edpl-jedn')} `
+      + `${i18nT('edpl-koszt-kosztjednostki-rekr-szt', { kosztJednostki: String(p.kosztJednostki) })} <b>${p.unitsOnMap}</b></div>`;
     h += `<div class="civ-emp-bar"><div class="${fillCls}" style="width:${pct}%"></div></div>`;
   }
   if (rows.length === 0) {
-    h += '<div class="civ-emp-empty">Brak miast.</div>';
+    h += /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-miast')}</div>`;
     return h;
   }
   // P-ARMIA-CHIP-PELNE-JEDNOSTKI (Maciej 2026-08-12): kolumna JEDN. = potencjalne pełne
@@ -2786,7 +2788,7 @@ function cityPoborMiniRekruci(
   // p.rekrutEkw (identical to the HUD and the note above, not recomputed separately) in the
   // JEDN. column.
   const grid = '1fr 0.9fr 0.75fr 0.85fr 0.85fr';
-  h += `<div class="civ-emp-mini civ-emp-armia-rekr-tbl">${miniHeader(['MIASTO', 'REKRUCI', 'MAX', 'ODNOWA', 'JEDN.'], grid)}`;
+  h += `<div class="civ-emp-mini civ-emp-armia-rekr-tbl">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-rekruci-2'), i18nT('edpl-max'), i18nT('edpl-odnowa'), i18nT('edpl-jedn-2')], grid)}`;
   let sumRekruci = 0;
   let sumMax = 0;
   let sumRegen = 0;
@@ -2800,11 +2802,11 @@ function cityPoborMiniRekruci(
       formatLiczbaPl(ekwMiasto, 1)], grid);
   }
   h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-    + `<div>RAZEM (imperium)</div><div>${sumRekruci}</div><div>${sumMax}</div>`
+    + `<div>${i18nT('edpl-razem-imperium')}</div><div>${sumRekruci}</div><div>${sumMax}</div>`
     + `<div>+${sumRegen}</div><div>${p.rekrutEkw}</div></div>`;
-  h += '</div><div class="civ-emp-foot">Werb jednostki zużywa rekrutów z puli całej cywilizacji (suma miast). '
-    + 'Pasek = wypełnienie puli względem maksimum imperium. '
-    + 'JEDN. = rekruci miasta ÷ koszt jednostki w bieżącej epoce (informacyjnie, bez zaokrąglania w dół).</div>';
+  h += /*q'*/`</div><div class="civ-emp-foot">${i18nT('edpl-werb-jednostki-zuzywa-rekrutow')} `
+    + /*q'*/`${i18nT('edpl-pasek-wypelnienie-puli-wzglede')} `
+    + /*q'*/`${i18nT('edpl-jedn-rekruci-miasta-koszt')}</div>`;
   return h;
 }
 
@@ -2819,13 +2821,13 @@ function cityPoborMiniRekruci(
  * empty table.
  */
 export function renderArmiaProdukcjaMini(rows: EmpireDetailSnap['armiaProdukcja']): string {
-  let h = `<div class="civ-emp-res-lbl" style="margin-top:12px">Produkcja jednostek</div>`;
+  let h = `<div class="civ-emp-res-lbl" style="margin-top:12px">${i18nT('edpl-produkcja-jednostek')}</div>`;
   if (rows.length === 0) {
-    h += '<div class="civ-emp-empty">Żadne miasto nie buduje teraz jednostki.</div>';
+    h += /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-zadne-miasto-nie-buduje')}</div>`;
     return h;
   }
   const grid = '1.1fr 1.1fr 0.7fr';
-  h += `<div class="civ-emp-mini">${miniHeader(['MIASTO', 'JEDNOSTKA', 'TURY'], grid)}`;
+  h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-jednostka'), i18nT('edpl-tury')], grid)}`;
   for (const r of rows) {
     // N1 (RUNDA 2, Evaluator FAIL 2026-08-16): kolejka wstrzymana ma osobny, czytelny tekst --
     // NIE zwykłe "—" (brak danych o Pracy), żeby panel Armii nie przeczył panelowi miasta,
@@ -2834,7 +2836,7 @@ export function renderArmiaProdukcjaMini(rows: EmpireDetailSnap['armiaProdukcja'
     // data", so the Armia tab does not contradict the city panel's "wstrzymana" wording for the
     // same engine state.
     const turyTxt = r.wstrzymana
-      ? '<span style="color:#6f7889">wstrzymana</span>'
+      ? /*q'*/`<span style="color:#6f7889">${i18nT('edpl-wstrzymana')}</span>`
       : r.etaTurns == null ? '—' : `~${r.etaTurns} ${turaCountWord(r.etaTurns)}`;
     h += miniRow([esc(r.name), esc(r.unitName), turyTxt], grid);
   }
@@ -2855,33 +2857,33 @@ export function renderMassRecruitmentSection(
     .map(([key, amount]) => `${formatRawCount(amount)} ${stockResourceLabel(key)}`)
     .join(' · ');
   let h = `<div class="civ-emp-mass" data-mass-recruitment>`
-    + `<div class="civ-emp-mass-hd"><span class="civ-emp-mass-title">Rekrutacja</span>`
-    + `<span class="civ-emp-mass-sub">jednostki pogrupowane według miasta</span></div>`
+    + `<div class="civ-emp-mass-hd"><span class="civ-emp-mass-title">${i18nT('edpl-rekrutacja')}</span>`
+    + `<span class="civ-emp-mass-sub">${i18nT('edpl-jednostki-pogrupowane-wedlug-m')}</span></div>`
     + `<div class="civ-emp-mass-counters">`
-    + `<div class="civ-emp-mass-counter"><div class="k">W KOLEJCE</div>`
+    + `<div class="civ-emp-mass-counter"><div class="k">${i18nT('edpl-w-kolejce')}</div>`
     + `<div class="v" data-mass-recruitment-queued>${state.queuedCount}</div></div>`
-    + `<div class="civ-emp-mass-counter"><div class="k">UKOŃCZONE</div>`
+    + `<div class="civ-emp-mass-counter"><div class="k">${i18nT('edpl-ukonczone')}</div>`
     + `<div class="v" data-mass-recruitment-completed>${state.completedCount}</div></div></div>`
     + `<label class="civ-emp-rally-default" style="display:flex;align-items:center;gap:8px;margin:10px 0;padding:9px 11px;border:1px solid #927c4f;border-radius:6px;background:rgba(139,107,46,.18);font-weight:700">`
     + `<input type="checkbox" data-recruit-follow-general ${massRecruitmentUi.getRecruitFollowGeneralDefault?.() !== false ? 'checked' : ''} />`
-    + `<span>Idź do wodza</span><small style="font-weight:400;opacity:.8"> · nowe jednostki będą maszerować i śledzić jego pozycję</small></label>`
-    + `<div class="civ-emp-mass-pool">Skarbiec: <b>${formatRawCount(state.treasury)} złota</b>`
-    + ` · Manpower: <b>${formatRawCount(state.manpower)}</b>`
-    + `${stock ? ` · Magazyn: <b>${esc(stock)}</b>` : ''}</div>`
-    + `<div class="civ-emp-mass-leader"><div class="civ-emp-mass-leader-title">Wódz / Generał — rekrutacja w stolicy</div>`
+    + `<span>${i18nT('edpl-idz-do-wodza')}</span><small style="font-weight:400;opacity:.8"> · ${i18nT('edpl-nowe-jednostki-beda-maszerowac')}</small></label>`
+    + `<div class="civ-emp-mass-pool">${i18nT('edpl-skarbiec-2')} <b>${formatRawCount(state.treasury)} ${i18nT('edpl-zlota')}</b>`
+    + ` · ${i18nT('edpl-manpower')} <b>${formatRawCount(state.manpower)}</b>`
+    + `${stock ? ` · ${i18nT('edpl-magazyn')} <b>${esc(stock)}</b>` : ''}</div>`
+    + `<div class="civ-emp-mass-leader"><div class="civ-emp-mass-leader-title">${i18nT('edpl-wodz-general-rekrutacja-w')}</div>`
     + `<div data-general-recruitment-card></div></div>`;
 
   if (rows.length === 0) {
-    return h + '<div class="civ-emp-mass-empty">Brak miast gracza do rekrutacji.</div></div>';
+    return h + /*q'*/`<div class="civ-emp-mass-empty">${i18nT('edpl-brak-miast-gracza-do')}</div></div>`;
   }
 
   for (const row of rows) {
     h += `<div class="civ-emp-mass-city" data-mass-recruitment-city="${escAttr(row.cityId)}">`
       + `<div class="civ-emp-mass-city-hd"><span class="civ-emp-mass-city-name">${esc(row.name)}</span>`
-      + `<span class="civ-emp-mass-queue">kolejka: <b>${row.massRecruitment.queueCount}</b></span></div>`;
+      + `<span class="civ-emp-mass-queue">${i18nT('edpl-kolejka')} <b>${row.massRecruitment.queueCount}</b></span></div>`;
     h += `<div data-mass-recruitment-cards="${escAttr(row.cityId)}"></div></div>`;
   }
-  return h + `<div class="civ-emp-foot">Każde miasto ma tę samą listę kart rekrutacji co jego panel. Kolejka i koszty są przypisane do wskazanego miasta.</div></div>`;
+  return h + `<div class="civ-emp-foot">${i18nT('edpl-kazde-miasto-ma-te')}</div></div>`;
 }
 
 function mountMassRecruitmentCitiesInto(
@@ -2891,12 +2893,12 @@ function mountMassRecruitmentCitiesInto(
 ): void {
   const generalTarget = host.querySelector<HTMLElement>('[data-general-recruitment-card]');
   if (generalTarget && !mountGeneralRecruitment?.(generalTarget)) {
-    generalTarget.textContent = 'Brak stolicy do rekrutacji dowódcy.';
+    generalTarget.textContent = i18nT('edpl-brak-stolicy-do-rekrutacji');
   }
   for (const target of Array.from(host.querySelectorAll<HTMLElement>('[data-mass-recruitment-cards]'))) {
     const cityId = target.dataset.massRecruitmentCards;
     if (!cityId || !mountCityRecruitment?.(cityId, target)) {
-      target.innerHTML = '<div class="civ-emp-mass-empty">Nie udało się załadować rekrutacji tego miasta.</div>';
+      target.innerHTML = /*q'*/`<div class="civ-emp-mass-empty">${i18nT('edpl-nie-udalo-sie-zaladowac')}</div>`;
     }
   }
 }
@@ -3022,17 +3024,17 @@ function renderSpichlerzHeroSub(
 ): string {
   const parts: string[] = [];
   if (food.maxCap > 0) {
-    parts.push(`Zapełnienie <b class="${alarm ? 'neg' : ''}">${pct}%</b>`);
+    parts.push(`${i18nT('edpl-zapelnienie')} <b class="${alarm ? 'neg' : ''}">${pct}%</b>`);
   }
   const t = food.tick;
   if (t) {
     const r = Math.round(t.przyrostZapasow);
-    const word = r < 0 ? 'bilans' : 'przyrost';
+    const word = r < 0 ? i18nT('edpl-word-bilans') : i18nT('edpl-word-przyrost');
     const cls = r > 0 ? 'pos' : r < 0 ? 'neg' : '';
-    parts.push(`${word} <b class="${cls}">${r > 0 ? '+' : ''}${foodMinus(r)}</b> / turę`);
+    parts.push(`${word} <b class="${cls}">${r > 0 ? '+' : ''}${foodMinus(r)}</b> ${i18nT('edpl-ture')}`);
   }
   if (!hasDeficit && food.perCityRows.length > 0) {
-    parts.push('wszystkie miasta nakarmione');
+    parts.push(i18nT('edpl-wszystkie-miasta-nakarmione'));
   }
   if (parts.length === 0) return '';
   return `<div class="civ-emp-hero-sub">${parts.join(' · ')}</div>`;
@@ -3068,12 +3070,12 @@ function renderSpichlerzCentralnySection(food: EmpireFoodSnap, economy?: EmpireD
   let h = `<div class="civ-emp-sect" data-section="spichlerz-centralny">`
     + `<div class="civ-emp-eyebrow civ-emp-sp-eyebrow">`
     + `<span class="civ-emp-sp-eyebrow-ic" aria-hidden="true">${brandIconSvg('res-food', 14)}</span>`
-    + `<span>SPICHLERZ CENTRALNY</span></div>`
+    + `<span>${i18nT('edpl-spichlerz-centralny')}</span></div>`
     + `<div class="civ-emp-hero ${heroCls} civ-emp-sp-hero"><span>${food.zapasy}</span>`
     + (food.maxCap > 0 ? `<span class="cap">/ ${food.maxCap}</span>` : '')
     + `<span class="ic" aria-hidden="true">${brandIconSvg('res-food', 16)}</span></div>`
     + renderSpichlerzHeroSub(food, pct, alarm, hasDeficit)
-    + (economy ? grossNetSub(economy.zywnoscWplywMiast ?? economy.zywnoscRate, economy.zywnoscRate, '🍞', ' (brutto = nadwyżka miast → centrala; netto = po deficytach miast i armii)') : '');
+    + (economy ? grossNetSub(economy.zywnoscWplywMiast ?? economy.zywnoscRate, economy.zywnoscRate, '🍞', /*q'*/` ${i18nT('edpl-brutto-nadwyzka-miast-centrala')}`) : '');
   if (food.maxCap > 0) {
     h += `<div class="civ-emp-bar civ-emp-sp-bar"><div class="${barCls}" style="width:${pct}%"></div></div>`;
   }
@@ -3092,29 +3094,29 @@ function renderSpichlerzCentralnySection(food: EmpireFoodSnap, economy?: EmpireD
       deficitParts.push(`<b class="n">${unfedRows.length}</b> ${miastoWord} (${names})`);
     }
     if (food.glodWojska) {
-      deficitParts.push('głód wojska — magazyn centralny na minusie po koszcie armii');
+      deficitParts.push(i18nT('edpl-glod-wojska-magazyn-centralny'));
     }
     h += `<div class="civ-emp-alert civ-emp-sp-alert">`
       + `<span class="civ-emp-sp-alert-ic" aria-hidden="true">${brandIconSvg('chip-warning', 16)}</span>`
-      + `<span><b>Realny niepokryty deficyt żywności</b> — ${deficitParts.join(' · ')}.</span></div>`;
+      + `<span><b>${i18nT('edpl-realny-niepokryty-deficyt-zywn')}</b> — ${deficitParts.join(' · ')}.</span></div>`;
   }
 
   const t = food.tick;
   if (t) {
-    h += `<div class="civ-emp-res-lbl" style="margin-top:10px">Podsumowanie ostatniej tury</div>`;
-    h += foodSummaryRow('Uprawa i hodowla', t.uprawaHodowla);
-    h += foodSummaryRow('Wyżywienie ludności', t.wyzwienieLudnosci, { expense: true });
-    h += foodSummaryRow('Nadwyżka', t.nadwyzka);
-    h += foodSummaryRow('Pomoc miastom', t.pomocMiastom, { expense: true });
-    h += foodSummaryRow('Spichlerz stolicy', t.spichlerzStolicy, { pool: true });
-    h += foodSummaryRow('Wojsko', t.wojsko, { expense: true });
+    h += `<div class="civ-emp-res-lbl" style="margin-top:10px">${i18nT('edpl-podsumowanie-ostatniej-tury')}</div>`;
+    h += foodSummaryRow(i18nT('edpl-uprawa-i-hodowla'), t.uprawaHodowla);
+    h += foodSummaryRow(i18nT('edpl-wyzywienie-ludnosci'), t.wyzwienieLudnosci, { expense: true });
+    h += foodSummaryRow(i18nT('edpl-nadwyzka'), t.nadwyzka);
+    h += foodSummaryRow(i18nT('edpl-pomoc-miastom'), t.pomocMiastom, { expense: true });
+    h += foodSummaryRow(i18nT('edpl-spichlerz-stolicy'), t.spichlerzStolicy, { pool: true });
+    h += foodSummaryRow(i18nT('edpl-wojsko'), t.wojsko, { expense: true });
     // `last` = wiersz wyróżniony jak „Netto skarbiec" w Skarbcu (.civ-emp-tbl-sum) — ta sama
     // rola: jedna liczba, po której gracz wie, czy jest dobrze (§ makieta klatka 4, „Zmiany").
     // EN: `last` = row highlighted like "Net treasury" — one number telling the player if it's OK.
-    h += foodSummaryRow('Przyrost zapasów', t.przyrostZapasow, { last: true });
+    h += foodSummaryRow(i18nT('edpl-przyrost-zapasow'), t.przyrostZapasow, { last: true });
   } else {
     h += `<div class="civ-emp-note" style="margin-top:10px;font-style:italic">`
-      + `Podsumowanie tury pojawi się po zakończeniu pierwszej tury.</div>`;
+      + `${i18nT('edpl-podsumowanie-tury-pojawi-sie')}</div>`;
   }
 
   if (food.perCityRows.length > 0) {
@@ -3123,9 +3125,9 @@ function renderSpichlerzCentralnySection(food: EmpireFoodSnap, economy?: EmpireD
     let sumKoszt = 0;
     let sumBilans = 0;
     let sumWzrost = 0;
-    h += `<div class="civ-emp-res-lbl" style="margin-top:14px">Miasta</div>`;
+    h += `<div class="civ-emp-res-lbl" style="margin-top:14px">${i18nT('edpl-miasta')}</div>`;
     h += `<div class="civ-emp-mini civ-emp-sp-city-tbl">`
-      + `${miniHeader(['MIASTO', 'PRODUKCJA', 'KOSZT RACJI', 'BILANS', 'WZROST%'], grid)}`;
+      + `${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-produkcja'), i18nT('edpl-koszt-racji'), i18nT('edpl-bilans'), i18nT('edpl-wzrost')], grid)}`;
     for (const row of food.perCityRows) {
       const bilansCls = row.bilans > 0 ? 'pos' : row.bilans < 0 ? 'neg' : 'z';
       const bilansTxt = row.bilans === 0 ? '0' : `${row.bilans > 0 ? '+' : ''}${foodMinus(Math.round(row.bilans))}`;
@@ -3133,7 +3135,7 @@ function renderSpichlerzCentralnySection(food: EmpireFoodSnap, economy?: EmpireD
       // wcześniej znak ⚠ po nazwie. / EN: unfed-city marker — chip-warning icon BEFORE the name.
       const unfed = row.nakarmione === false;
       const fedMark = unfed
-        ? `<span class="civ-emp-sp-unfed-ic" title="Miasto nie nakarmione z centrali">${brandIconSvg('chip-warning', 11)}</span>`
+        ? `<span class="civ-emp-sp-unfed-ic" title="${i18nT('edpl-miasto-nie-nakarmione-z')}">${brandIconSvg('chip-warning', 11)}</span>`
         : '';
       // P-SPICHLERZ-SUMA-WZROST-NOMINALNY-VS-EFEKTYWNY (ECHO B, Maciej 2026-08-16): WZROST%
       // liczony jako wartość EFEKTYWNA (miasto głodujące → 0), ta sama jednolinijkowa konwencja
@@ -3186,14 +3188,14 @@ function renderSpichlerzCentralnySection(food: EmpireFoodSnap, economy?: EmpireD
     const sumBilansCls = sumBilansR > 0 ? 'pos' : sumBilansR < 0 ? 'neg' : 'z';
     const wzrostAvgTxt = `${Math.round(sumWzrost / food.perCityRows.length)}%`;
     h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-      + `<div>SUMA</div><div>${Math.round(sumProdukcja)}</div><div>${Math.round(sumKoszt)}</div>`
+      + `<div>${i18nT('edpl-suma')}</div><div>${Math.round(sumProdukcja)}</div><div>${Math.round(sumKoszt)}</div>`
       + `<div><span class="d ${sumBilansCls}">${sumBilansR === 0 ? '0' : `${sumBilansR > 0 ? '+' : ''}${foodMinus(sumBilansR)}`}</span></div>`
       + `<div>${wzrostAvgTxt}</div></div>`;
     h += `</div>`;
   }
 
-  h += `<div class="civ-emp-foot">Magazyn centralny: nadwyżki miast trafiają do puli, niedobory są pokrywane stamtąd. `
-    + `Kolejność: dopłaty do miast → wojsko → zmiana zapasów. Wzrost ludności zależy od racji i bonusów lokalnych — nie z nadwyżki centralnej.</div>`;
+  h += `<div class="civ-emp-foot">${i18nT('edpl-magazyn-centralny-nadwyzki-mia')} `
+    + `${i18nT('edpl-kolejnosc-doplaty-do-miast')}</div>`;
   // R-USTAWIENIA-GLOBALNE-LOKALNE (grupa "Żywność", Maciej 2026-08-10): globalny
   // poziom Wyżywienia imperium — w tej samej sekcji co reszta „Żywności" (Spichlerz).
   h += renderDefaultPoziomRacjiSection();
@@ -3226,24 +3228,24 @@ function resStateOf(r: EmpireResourceRow): 'bad' | 'warn' | 'good' {
  * surowiec (to wymagałoby nowego mapowania budynek→surowiec, poza zakresem tego zadania).
  */
 function resTooltipHtml(r: EmpireResourceRow): string {
-  const parts = [`Typ: ${r.typ}`];
+  const parts = [`${i18nT('edpl-typ')} ${r.typ}`];
   if (r.cap != null) {
-    parts.push(`Magazyn: wspólna pula państwa, limit ${r.cap}/typ — nadmiar przepada`);
-    if (r.zrodlo) parts.push(`Źródło dostępu: ${r.zrodlo}`);
+    parts.push(`${i18nT('edpl-magazyn-wspolna-pula-panstwa', { cap: String(r.cap) })}`);
+    if (r.zrodlo) parts.push(`${i18nT('edpl-zrodlo-dostepu')} ${r.zrodlo}`);
   }
   if (r.cap == null) {
-    parts.push(r.zrodlo ? `Źródło dostępu: ${r.zrodlo}` : 'Dostęp: brak — nie odblokowano jeszcze tego surowca');
+    parts.push(r.zrodlo ? `${i18nT('edpl-zrodlo-dostepu')} ${r.zrodlo}` : i18nT('edpl-dostep-brak-nie-odblokowano'));
   }
   const prod = r.rateProductionPerTurn ?? r.ratePerTurn;
   const diploOut = r.rateDiploOutPerTurn ?? 0;
   const diploIn = r.rateDiploInPerTurn ?? 0;
   if (diploOut > 0 || diploIn > 0) {
-    parts.push(prod === 0 ? 'Produkcja własna: brak' : `Produkcja własna: ${signedTxt(prod)} / turę`);
-    if (diploOut > 0) parts.push(`Dyplomacja (oddajesz): −${diploOut} / turę`);
-    if (diploIn > 0) parts.push(`Dyplomacja (otrzymujesz): +${diploIn} / turę`);
-    parts.push(`Netto magazyn: ${signedTxt(r.ratePerTurn)} / turę`);
+    parts.push(prod === 0 ? i18nT('edpl-produkcja-wlasna-brak') : `${i18nT('edpl-produkcja-wlasna-prod-ture', { prod: String(signedTxt(prod)) })}`);
+    if (diploOut > 0) parts.push(`${i18nT('edpl-dyplomacja-oddajesz-diploout-t', { diploOut: String(diploOut) })}`);
+    if (diploIn > 0) parts.push(`${i18nT('edpl-dyplomacja-otrzymujesz-diploin', { diploIn: String(diploIn) })}`);
+    parts.push(`${i18nT('edpl-netto-magazyn-rateperturn-ture', { ratePerTurn: String(signedTxt(r.ratePerTurn)) })}`);
   } else {
-    parts.push(prod === 0 ? 'Produkcja: brak zmiany w tej turze' : `Produkcja: ${signedTxt(prod)} / turę`);
+    parts.push(prod === 0 ? i18nT('edpl-produkcja-brak-zmiany-w') : `${i18nT('edpl-produkcja-prod-ture', { prod: String(signedTxt(prod)) })}`);
   }
   // R-ZUZYCIE-SUROWCOW-OBYWATELE N2 (Maciej 2026-08-11): reguła pokrycia = magazyn centralny
   // ZASPOKAJA CAŁĄ populację imperium tego ownera (stawka per epoka citizenUpkeepRateForEra szt.
@@ -3252,8 +3254,8 @@ function resTooltipHtml(r: EmpireResourceRow): string {
   // (citizenUpkeepDrainForOwner / computeCitizenResourceDrain).
   if (r.citizenRequired) {
     parts.push(r.citizenCovered
-      ? 'Obywatele: zapotrzebowanie POKRYTE (magazyn ≥ zapotrzebowanie całego imperium; +1 Szczęście każde miasto)'
-      : 'Obywatele: NIEDOBÓR w magazynie (poniżej zapotrzebowania całego imperium) — kara −1 Szczęście, −1% Rozwój w KAŻDYM mieście');
+      ? i18nT('edpl-obywatele-zapotrzebowanie-pokr')
+      : i18nT('edpl-obywatele-niedobor-w-magazynie'));
   }
   return esc(parts.join(' · '));
 }
@@ -3272,8 +3274,8 @@ function resRateHtml(r: EmpireResourceRow, state: 'bad' | 'warn' | 'good'): stri
   const netState = net < 0 ? 'bad' : (net === 0 ? 'warn' : 'good');
   let html = `<div class="civ-emp-res-rate-stack">`;
   html += `<span class="civ-emp-res-rate-line prod">${esc(signedTxt(prod))}</span>`;
-  if (diploOut > 0) html += `<span class="civ-emp-res-rate-line diplo-out">−${diploOut} dypl.</span>`;
-  if (diploIn > 0) html += `<span class="civ-emp-res-rate-line diplo-in">+${diploIn} dypl.</span>`;
+  if (diploOut > 0) html += `<span class="civ-emp-res-rate-line diplo-out">${i18nT('edpl-diploout-dypl', { diploOut: String(diploOut) })}</span>`;
+  if (diploIn > 0) html += `<span class="civ-emp-res-rate-line diplo-in">${i18nT('edpl-diploin-dypl', { diploIn: String(diploIn) })}</span>`;
   html += `<span class="civ-emp-res-rate-line net ${netState}">=${esc(signedTxt(net))}</span>`;
   html += `</div>`;
   return html;
@@ -3292,7 +3294,7 @@ function resCitizenBadgeHtml(r: EmpireResourceRow): string {
   const covered = r.citizenCovered === true;
   const bg = covered ? 'rgba(122,208,160,0.18)' : 'rgba(224,90,90,0.18)';
   const fg = covered ? '#7ad0a0' : '#e05a5a';
-  const txt = covered ? 'Obywatele: POKRYTE' : 'Obywatele: NIEDOBÓR';
+  const txt = covered ? i18nT('edpl-obywatele-pokryte') : i18nT('edpl-obywatele-niedobor');
   return `<span class="civ-emp-res-citizen-badge" `
     + `style="display:inline-block;margin-top:4px;padding:1px 6px;border-radius:4px;`
     + `font-size:11px;background:${bg};color:${fg}">${esc(txt)}</span>`;
@@ -3330,18 +3332,18 @@ export function resUsageDetailsHtml(r: EmpireResourceRow): string {
     : '';
   const prod = r.rateProductionPerTurn ?? r.ratePerTurn;
   return `<details class="civ-emp-res-usage">`
-    + `<summary>Zobacz szczegóły zużycia</summary>`
+    + `<summary>${i18nT('edpl-zobacz-szczegoly-zuzycia')}</summary>`
     + `<div class="civ-emp-res-usage-body">`
-    + row('Budynki (zapotrzebowanie)', u.buildings)
-    + row('Obywatele (drenaż realny)', u.citizens)
-    + row('Wojsko (zapotrzebowanie)', u.units)
-    + `<div class="civ-emp-res-usage-row total"><span class="k">Suma rozbicia tej tury</span><span class="v">−${total}</span></div>`
-    + `<div class="civ-emp-res-usage-note">Budynki i Wojsko pokazują <b>zapotrzebowanie</b> (pełne, bez klamrowania do `
-    + `zapasu) — przy niedoborze magazynu suma może przewyższać to, co realnie zeszło z magazynu. Obywatele pokazują `
-    + `<b>drenaż realny</b> (klamrowany do dostępnego zapasu).</div>`
-    + `<div class="civ-emp-res-usage-note">Produkcja: <b>${esc(signedTxt(prod))}</b> / turę — liczona OSOBNO od `
-    + `rozbicia powyżej („${esc(signedTxt(r.ratePerTurn))}/turę” widoczne na karcie to produkcja ± dyplomacja, `
-    + `BEZ zużycia).</div>`
+    + row(i18nT('edpl-budynki-zapotrzebowanie'), u.buildings)
+    + row(i18nT('edpl-obywatele-drenaz-realny'), u.citizens)
+    + row(i18nT('edpl-wojsko-zapotrzebowanie'), u.units)
+    + `<div class="civ-emp-res-usage-row total"><span class="k">${i18nT('edpl-suma-rozbicia-tej-tury')}</span><span class="v">−${total}</span></div>`
+    + `<div class="civ-emp-res-usage-note">${i18nT('edpl-budynki-i-wojsko-pokazuja')} <b>${i18nT('edpl-zapotrzebowanie')}</b> ${i18nT('edpl-pelne-bez-klamrowania-do')} `
+    + `${i18nT('edpl-zapasu-przy-niedoborze-magazyn')} `
+    + `<b>${i18nT('edpl-drenaz-realny')}</b> ${i18nT('edpl-klamrowany-do-dostepnego-zapas')}</div>`
+    + `<div class="civ-emp-res-usage-note">${i18nT('edpl-produkcja-2')} <b>${esc(signedTxt(prod))}</b> ${i18nT('edpl-ture-liczona-osobno-od')} `
+    + `${i18nT('edpl-rozbicia-powyzej-rateperturn-t', { ratePerTurn: String(esc(signedTxt(r.ratePerTurn))) })} `
+    + `${i18nT('edpl-bez-zuzycia')}</div>`
     + `</div></details>`;
 }
 
@@ -3354,7 +3356,7 @@ export function resUsageDetailsHtml(r: EmpireResourceRow): string {
  */
 function resPlaceholderCardHtml(r: EmpireResourceRow): string {
   return `<div class="civ-emp-res-card placeholder" style="opacity:0.45" `
-    + `data-section="econ-surowiec-${esc(r.id)}" title="${esc(r.label)} — surowiec jeszcze nie wdrożony do gry">`
+    + `data-section="econ-surowiec-${esc(r.id)}" title="${esc(r.label)} — ${i18nT('edpl-surowiec-jeszcze-nie-wdrozony')}">`
     + `<div class="civ-emp-res-top"><span class="civ-emp-res-ic">${esc(r.icon)}</span>`
     + `<div class="civ-emp-res-nm"><div class="nm">${esc(r.label)}</div></div></div>`
     + `<div class="civ-emp-res-amt"><span class="cur">0</span><span class="cap">/ 0</span></div>`
@@ -3371,12 +3373,12 @@ function resCardHtml(r: EmpireResourceRow): string {
   // „PEŁNY" plus skutek „marnuje się", niedobór — słowo „spada". Sam kolor ramki nie wystarcza.
   // / EN: state badge = colour + WORD; full storage gets a "PEŁNY" pill plus the consequence
   // ("marnuje się" — it is being wasted), a shortage gets "spada". Colour alone is not enough.
-  const flagPill = state === 'bad' ? 'SPADA' : (state === 'warn' ? 'PEŁNY' : '');
+  const flagPill = state === 'bad' ? i18nT('edpl-spada') : (state === 'warn' ? i18nT('edpl-pelny') : '');
   // Skutek pod paskiem, nie obok liczby: kolumna siatki ma 148px, plakietka + skutek w jednym
   // wierszu z „stock / cap" nie mieszczą się i wychodzą poza obrys karty (sprawdzone zrzutem).
   // / EN: consequence goes below the bar, not next to the number — at a 148px grid column the
   // badge plus the wording overflow the card when placed on the amount row.
-  const flagNote = state === 'bad' ? 'zapas maleje' : (state === 'warn' ? 'nadmiar się marnuje' : '');
+  const flagNote = state === 'bad' ? i18nT('edpl-zapas-maleje') : (state === 'warn' ? i18nT('edpl-nadmiar-sie-marnuje') : '');
   return `<div class="civ-emp-res-card ${state}" data-section="econ-surowiec-${esc(r.id)}" title="${resTooltipHtml(r)}">`
     + `<div class="civ-emp-res-top"><span class="civ-emp-res-ic">${resIconHtml(r.label)}</span>`
     + `<div class="civ-emp-res-nm"><div class="nm">${esc(r.label)}</div></div>`
@@ -3399,29 +3401,29 @@ function magazynPanstwaTooltip(
   magazyny: number,
   magSlowo: string,
 ): string {
-  const parts: string[] = ['Wspólna pula całego imperium — każdy typ surowca ma ten sam limit.'];
+  const parts: string[] = [i18nT('edpl-wspolna-pula-calego-imperium')];
   if (cap > 0) {
-    parts.push(`Pojemność: ${cap} / typ surowca`);
+    parts.push(`${i18nT('edpl-pojemnosc-cap-typ-surowca', { cap: String(cap) })}`);
     if (capBase != null && capBonus != null) {
-      parts.push(`Formuła: ${capBase} baza + ${capBonus} × ${magazyny} ${magSlowo}`);
+      parts.push(`${i18nT('edpl-formula-capbase-baza-capbonus', { capBase: String(capBase), capBonus: String(capBonus) })} ${magazyny} ${magSlowo}`);
     }
-    parts.push('Nadmiar ponad limit przepada co turę');
+    parts.push(i18nT('edpl-nadmiar-ponad-limit-przepada'));
   }
-  parts.push('Legenda: nadwyżka/rośnie · na cap — nadmiar przepada · niedobór/spada');
+  parts.push(i18nT('edpl-legenda-nadwyzka-rosnie-na'));
   return esc(parts.join(' · '));
 }
 
 function magazynInfoTipHtml(title: string): string {
-  return `<span class="civ-emp-info-tip" title="${title}" aria-label="Szczegóły magazynu">i</span>`;
+  return `<span class="civ-emp-info-tip" title="${title}" aria-label="${i18nT('edpl-szczegoly-magazynu')}">i</span>`;
 }
 
 /** Odmiana rzeczownika „surowiec" po liczebniku (podpis hero Surowców). */
 function surowiecCountWord(n: number): string {
-  if (n === 1) return 'surowiec';
+  if (n === 1) return valueLabel('surowiec');
   const lastDigit = n % 10;
   const lastTwo = n % 100;
-  if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return 'surowce';
-  return 'surowców';
+  if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return valueLabel('surowce');
+  return i18nT('edpl-surowcow');
 }
 
 /**
@@ -3434,8 +3436,8 @@ function surowiecCountWord(n: number): string {
  * as the noun helpers; previously the caption always used the nominative singular.
  */
 function pelnyCountWord(n: number): string {
-  if (n === 1) return 'pełny';
-  return isPlFewForm(n) ? 'pełne' : 'pełnych';
+  if (n === 1) return i18nT('edpl-pelny-2');
+  return isPlFewForm(n) ? i18nT('edpl-pelne') : i18nT('edpl-pelnych');
 }
 
 /**
@@ -3457,9 +3459,9 @@ type EconomyGrossNetUi3c = EmpireDetailSnap['economy'] & { surowceBrutto?: numbe
 function renderSurowceSection(rows: EmpireResourceRow[], economy?: EconomyGrossNetUi3c): string {
   let sur = `<div class="civ-emp-sect sep" data-section="surowce">`;
   if (rows.length === 0) {
-    sur += `<div class="civ-emp-eyebrow" style="margin-bottom:10px">MAGAZYN PAŃSTWA</div>`
-      + `<div class="civ-emp-note" style="font-style:italic">Surowce w zasięgu miasta — zakładka Okolica w panelu miasta. `
-      + `Tu pojawi się zbiorczy widok po podpięciu magazynów imperium.</div></div>`;
+    sur += `<div class="civ-emp-eyebrow" style="margin-bottom:10px">${i18nT('edpl-magazyn-panstwa')}</div>`
+      + `<div class="civ-emp-note" style="font-style:italic">${i18nT('edpl-surowce-w-zasiegu-miasta')} `
+      + `${i18nT('edpl-tu-pojawi-sie-zbiorczy')}</div></div>`;
     return sur;
   }
 
@@ -3473,13 +3475,13 @@ function renderSurowceSection(rows: EmpireResourceRow[], economy?: EconomyGrossN
   // P5.7 r2: liczba Magazynów = pole DTO `magazynyCount` (pin `:3434-3436` odwracał formułę capu silnika
   // `(cap − capBase) / capBonus`; reguła → silnik, P5.13). Brak pola = 0, jak na pinie bez bazy/bonusu.
   const magazyny = stored[0]?.magazynyCount ?? 0;
-  const magSlowo = magazyny === 1 ? 'Magazyn' : (magazyny >= 2 && magazyny <= 4 ? 'Magazyny' : 'Magazynów');
+  const magSlowo = magazyny === 1 ? i18nT('edpl-magazyn-2') : (magazyny >= 2 && magazyny <= 4 ? i18nT('edpl-magazyny') : i18nT('edpl-magazynow'));
   const magTip = magazynPanstwaTooltip(cap, capBase, capBonus, magazyny, magSlowo);
 
   sur += `<div class="civ-emp-res-hdr-row" title="${magTip}">`
     + `<span class="civ-emp-res-hdr-ic" aria-hidden="true">${brandIconSvg('chip-crate', 14)}</span>`
-    + `<span class="civ-emp-eyebrow">MAGAZYN PAŃSTWA</span>`
-    + `<span class="civ-emp-res-hdr-sub">(wspólny)</span>`
+    + `<span class="civ-emp-eyebrow">${i18nT('edpl-magazyn-panstwa')}</span>`
+    + `<span class="civ-emp-res-hdr-sub">${i18nT('edpl-wspolny')}</span>`
     + magazynInfoTipHtml(magTip)
     + `</div>`;
 
@@ -3508,35 +3510,35 @@ function renderSurowceSection(rows: EmpireResourceRow[], economy?: EconomyGrossN
   const nFlat = nGood - nGrow;
   const citizenRows = real.filter(r => r.citizenRequired);
   const citizenShort = citizenRows.some(r => r.citizenCovered !== true);
-  sur += `<div class="civ-emp-hero">${real.length} ${surowiecCountWord(real.length)} w obiegu</div>`;
+  sur += `<div class="civ-emp-hero">${real.length} ${surowiecCountWord(real.length)} ${i18nT('edpl-w-obiegu')}</div>`;
   const subParts = [
-    `<b class="good">${nGrow}</b> rośnie`,
-    `<b class="neutral">${nFlat}</b> bez zmian`,
+    `<b class="good">${nGrow}</b> ${i18nT('edpl-rosnie')}`,
+    `<b class="neutral">${nFlat}</b> ${i18nT('edpl-bez-zmian')}`,
     `<b class="warn">${nWarn}</b> ${pelnyCountWord(nWarn)}`,
-    `<b class="bad">${nBad}</b> spada`,
+    `<b class="bad">${nBad}</b> ${i18nT('edpl-spada-2')}`,
   ];
   if (citizenRows.length > 0) {
     subParts.push(citizenShort
-      ? `obywatele: <b class="bad">niedobór</b>`
-      : `obywatele: <b class="good">pokryte</b>`);
+      ? `${i18nT('edpl-obywatele')} <b class="bad">${i18nT('edpl-niedobor')}</b>`
+      : `${i18nT('edpl-obywatele')} <b class="good">${i18nT('edpl-pokryte')}</b>`);
   }
   sur += `<div class="civ-emp-hero-sub civ-emp-res-sub">${subParts.join(' · ')}</div>`;
   if (economy) {
-    sur += grossNetSub(economy.surowceBrutto, economy.surowceNetto, 'szt.', ' (suma po surowcach; netto po zużyciu obywateli, budynków i wojska)');
+    sur += grossNetSub(economy.surowceBrutto, economy.surowceNetto, i18nT('edpl-word-szt'), /*q'*/` ${i18nT('edpl-suma-po-surowcach-netto')}`);
   }
 
   if (stored.length > 0) {
     sur += `<div class="civ-emp-res-grid" style="margin-top:14px">${stored.map(resCardHtml).join('')}</div>`;
   }
 
-  sur += `<div class="civ-emp-res-foodnote"><span class="k">Żywność</span>`
-    + `<span>ma osobny <b>magazyn centralny</b> — chip HUD „Spichlerz" · panel Spichlerz centralny. `
-    + `Nie wchodzi do wspólnej puli surowców powyżej.</span></div>`;
+  sur += `<div class="civ-emp-res-foodnote"><span class="k">${i18nT('edpl-zywnosc')}</span>`
+    + `<span>${i18nT('edpl-ma-osobny')} <b>${i18nT('edpl-magazyn-centralny')}</b> — ${i18nT('edpl-chip-hud-spichlerz')}" · ${i18nT('edpl-panel-spichlerz-centralny')} `
+    + `${i18nT('edpl-nie-wchodzi-do-wspolnej')}</span></div>`;
 
   sur += `<div class="civ-emp-res-legend">`
-    + `<span><i class="good"></i>rośnie</span>`
-    + `<span><i class="warn"></i>pełny</span>`
-    + `<span><i class="bad"></i>spada</span>`
+    + `<span><i class="good"></i>${i18nT('edpl-rosnie')}</span>`
+    + `<span><i class="warn"></i>${i18nT('edpl-pelny-2')}</span>`
+    + `<span><i class="bad"></i>${i18nT('edpl-spada-2')}</span>`
     + `</div>`;
 
   sur += `</div>`;
@@ -3584,9 +3586,9 @@ function renderHandelSection(t: EmpireDetailSnap['trade']): string {
   // same brand icon already used by the HUD "Handel" chip (iconRegistry.ts `res-trade`).
   let h = `<div class="civ-emp-sect sep" data-section="handel">`
     + `<div class="civ-emp-res-hdr-row"><span class="civ-emp-res-hdr-ic" aria-hidden="true">${brandIconSvg('cp-trade', 14)}</span>`
-    + `<span class="civ-emp-eyebrow">HANDEL — SZLAKI HANDLOWE</span></div>`
-    + `<div class="civ-emp-hero ${heroCls}">${signedPl(t.totalIncome)} złota / turę</div>`
-    + grossNetSub(t.totalIncome, t.totalIncome, 'złota', ' (trasy nie mają kosztów; dochód jest już wliczony we wpływy Skarbca)')
+    + `<span class="civ-emp-eyebrow">${i18nT('edpl-handel-szlaki-handlowe')}</span></div>`
+    + `<div class="civ-emp-hero ${heroCls}">${signedPl(t.totalIncome)} ${i18nT('edpl-zlota-ture')}</div>`
+    + grossNetSub(t.totalIncome, t.totalIncome, i18nT('edpl-zlota'), /*q'*/` ${i18nT('edpl-trasy-nie-maja-kosztow')}`)
     + `<div class="civ-emp-hero-sub"><b>${t.routes.length}</b> ${routeCountWord(t.routes.length)} · `
     + `<b>${t.activeDeals.length}</b> ${dealCountWord(t.activeDeals.length)}</div>`;
 
@@ -3595,7 +3597,7 @@ function renderHandelSection(t: EmpireDetailSnap['trade']): string {
   // EN: the wonder bonus is ALREADY inside each route's income, so it is a caption next to the
   // income, not a separate addend.
   const cudaSub = wonderPct > 0
-    ? `<span style="font-size:11px;color:#78c95a;font-weight:600">+${wonderPct}% cuda</span>`
+    ? `<span style="font-size:11px;color:#78c95a;font-weight:600">${i18nT('edpl-wonderpct-cuda', { wonderPct: String(wonderPct) })}</span>`
     : '';
   // Naprawa N5 (Evaluator, runda 2): box pokazywał `t.totalIncome` — DOKŁADNIE tę samą liczbę
   // co hero powyżej — mimo że bonus cudów już stoi obok jako `cudaSub` (%). Makieta oczekiwała
@@ -3616,29 +3618,29 @@ function renderHandelSection(t: EmpireDetailSnap['trade']): string {
   // a regression, just nothing to differ.
   const tradeBase = t.tradeBaseIncome;
   h += `<div class="civ-emp-two">`
-    + `<div class="civ-emp-box"><div class="k">DOCHÓD SZLAKÓW (BAZA)</div>`
+    + `<div class="civ-emp-box"><div class="k">${i18nT('edpl-dochod-szlakow-baza')}</div>`
     + `<div class="v">${signedPl(tradeBase)} ${cudaSub}</div></div>`
-    + `<div class="civ-emp-box"><div class="k">SUROWCE Z WYMIANY</div>`
+    + `<div class="civ-emp-box"><div class="k">${i18nT('edpl-surowce-z-wymiany')}</div>`
     + `<div class="v">${t.resourceGrants.length} ${typCountWord(t.resourceGrants.length)}</div></div>`
     + `</div>`;
 
   // Aktywne umowy handlowe (traktaty) — przed tabelą tras.
-  h += `<div class="civ-emp-res-lbl">Umowy handlowe</div>`;
+  h += `<div class="civ-emp-res-lbl">${i18nT('edpl-umowy-handlowe')}</div>`;
   if (t.activeDeals.length === 0) {
-    h += `<div class="civ-emp-empty">Brak aktywnych umów handlowych.</div>`;
+    h += `<div class="civ-emp-empty">${i18nT('edpl-brak-aktywnych-umow-handlowych')}</div>`;
   } else {
     // Kolumna POZOSTAŁO musi zmieścić najdłuższą realną wartość „bezterminowa" (jedno słowo,
     // nie ma gdzie się złamać) — stąd szersza niż w makiecie, gdzie były tylko „8 tur"/„3 tury".
     // EN: the POZOSTAŁO column must fit the longest real value "bezterminowa" (a single unbreakable
     // word), hence wider than in the mockup, which only showed short "N tur" values.
     const dealGrid = '0.9fr 1.05fr 0.8fr 1.05fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['PARTNER', 'POZOSTAŁO', 'ZAUFANIE', 'TRASA'], dealGrid)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-partner'), i18nT('edpl-pozostalo'), i18nT('edpl-zaufanie'), i18nT('edpl-trasa')], dealGrid)}`;
     for (const d of t.activeDeals) {
-      const turnsCell = d.turnsLeft === null ? 'bezterminowa' : `${d.turnsLeft} tur`;
-      const trustCell = `<span style="color:#78c95a">+${d.trustPerTurn}/turę</span>`;
+      const turnsCell = d.turnsLeft === null ? i18nT('edpl-word-bezterminowa') : `${d.turnsLeft} ${i18nT('edpl-tur')}`;
+      const trustCell = `<span style="color:#78c95a">${i18nT('edpl-trustperturn-ture', { trustPerTurn: String(d.trustPerTurn) })}</span>`;
       const routeCell = d.hasActiveRoute
-        ? 'aktywny szlak'
-        : `<span style="font-style:italic;color:#9aa4b2">${esc(d.blockReason ?? 'brak trasy')}</span>`;
+        ? i18nT('edpl-aktywny-szlak')
+        : `<span style="font-style:italic;color:#9aa4b2">${esc(d.blockReason ?? i18nT('edpl-brak-trasy'))}</span>`;
       h += miniRow([
         esc(d.partnerLabel),
         turnsCell,
@@ -3649,7 +3651,7 @@ function renderHandelSection(t: EmpireDetailSnap['trade']): string {
     h += `</div>`;
   }
 
-  h += `<div class="civ-emp-res-lbl">Trasy</div>`;
+  h += `<div class="civ-emp-res-lbl">${i18nT('edpl-trasy')}</div>`;
   if (t.routes.length > 0) {
     // Szerokości zmierzone na realnym renderze przy 404px panelu: „DOCHÓD/TURĘ" (9px) potrzebuje
     // ~74px, inaczej łamie się w środku wyrazu; „Morze · 14 heks." (11px) ~88px.
@@ -3668,7 +3670,7 @@ function renderHandelSection(t: EmpireDetailSnap['trade']): string {
     // / EN: column widths measured on the real 404px render (per-cell overflow), not guessed;
     // PARTNER actually gets WIDER than before, fixing a pre-existing 4px overflow.
     const grid = '0.8fr 0.9fr 0.9fr 1.25fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['TWOJE MIASTO', 'PARTNER', 'MEDIUM · DYSTANS', 'DOCHÓD/TURĘ'], grid)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-twoje-miasto'), i18nT('edpl-partner'), i18nT('edpl-medium-dystans'), i18nT('edpl-dochod-ture')], grid)}`;
     for (const r of t.routes) {
       h += miniRow([
         esc(r.cityName),
@@ -3676,13 +3678,13 @@ function renderHandelSection(t: EmpireDetailSnap['trade']): string {
         // Twarda spacja między liczbą a jednostką: po zwężeniu kolumny (T6) „12 heks." potrafiło
         // się złamać na „12" / „heks.", co czytało się jak osobna wartość. Wolno się złamać po
         // „Morze ·", nigdy w środku pomiaru. / EN: nbsp keeps the number and its unit together.
-        `<span style="font-size:11px;color:#9aa4b2">${r.medium === 'morze' ? 'Morze' : 'Ląd'} · ${r.dystans}&nbsp;heks.</span>`,
+        `<span style="font-size:11px;color:#9aa4b2">${r.medium === 'morze' ? i18nT('edpl-morze') : i18nT('edpl-lad')} · ${r.dystans}&nbsp;${i18nT('edpl-heks')}</span>`,
         // Linia 1 = dochód DYSTANSOWY (wprost do skarbca), linia 2 = składnik 5% albo
         // wprost powiedziane, że czeka na budynek. Nie sumujemy ich w jedną liczbę:
         // trafiają do DWÓCH różnych strumieni (skarbiec vs Podatek miasta, economy.ts
         // Step 4) — jedna liczba byłaby czwartą, nieprawdziwą wersją tego dochodu.
-        `<span style="color:#78c95a"${tipAttr('Dochód dystansowy tej trasy — wpływa do skarbca wprost, '
-          + 'co turę, niezależnie od budynków (od T3 handel działa od zawarcia umowy).')}>+${r.income}</span>`
+        `<span style="color:#78c95a"${tipAttr(/*q'*/`${i18nT('edpl-dochod-dystansowy-tej-trasy')} `
+          + i18nT('edpl-co-ture-niezaleznie-od'))}>+${r.income}</span>`
         + routeBonusSplitHtml(r.premiaBudynku, r.budynekOdblokowany),
       ], grid);
     }
@@ -3703,41 +3705,41 @@ function renderHandelSection(t: EmpireDetailSnap['trade']): string {
     const sumaPremii = t.routes.reduce((s, r) => s + r.premiaBudynku, 0);
     const brakBudynku = t.routes.filter(r => !r.budynekOdblokowany).length;
     const sumaSplit = brakBudynku > 0
-      ? `<span class="civ-emp-route-split off"${tipAttr('Tyle tras nie ma jeszcze budynku handlowego '
-        + '(Targowisko/Port) po obu stronach trasy — ich premia 5% nie jest naliczana.')}>`
-        + `${splitAmountTxt(sumaPremii)} · 5% (${brakBudynku} bez budynku)</span>`
+      ? `<span class="civ-emp-route-split off"${tipAttr(/*q'*/`${i18nT('edpl-tyle-tras-nie-ma')} `
+        + i18nT('edpl-targowisko-port-po-obu'))}>`
+        + `${splitAmountTxt(sumaPremii)} · ${i18nT('edpl-5-brakbudynku-bez-budynku', { brakBudynku: String(brakBudynku) })}</span>`
       : `<span class="civ-emp-route-split on">${splitAmountTxt(sumaPremii)} · 5%</span>`;
     h += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-      + `<div>SUMA</div><div></div><div></div><div>${signedPl(t.totalIncome)}${sumaSplit}</div></div>`;
+      + `<div>${i18nT('edpl-suma')}</div><div></div><div></div><div>${signedPl(t.totalIncome)}${sumaSplit}</div></div>`;
     h += `</div>`;
   } else {
     // T3 (zintegrowane): budynek handlowy PRZESTAŁ warunkować istnienie trasy — stary
     // tekst „Wymagany: budynek handlowy (Targowisko/Port)" wysyłał gracza budować coś,
     // co nie odblokuje mu ani jednej trasy. Warunki niżej to faktyczne warunki
     // `refreshTradeRoutes` po T2b/T3.
-    h += `<div class="civ-emp-empty">Brak aktywnych tras handlowych. Wymagane: Umowa Handlowa `
-      + `(szlaków) z obcą cywilizacją, brak wojny z nią i łączność między miastami — lądowa, `
-      + `albo morska, jeśli lądowej nie ma (morska wymaga Portu po OBU stronach). Budynek `
-      + `handlowy nie jest już potrzebny do powstania trasy — odblokowuje wyłącznie premię 5%.</div>`;
+    h += `<div class="civ-emp-empty">${i18nT('edpl-brak-aktywnych-tras-handlowych-2')} `
+      + `${i18nT('edpl-szlakow-z-obca-cywilizacja')} `
+      + `${i18nT('edpl-albo-morska-jesli-ladowej')} `
+      + `${i18nT('edpl-handlowy-nie-jest-juz')}</div>`;
   }
 
   // DYSPOZYCJA 85 (Maciej 2026-07-26): bonus cudów świata "handel_procent" (Petra,
   // Kamień Ha'amonga, Kolos Rodyjski, Brama wszystkich narodów, Pałac Weiyang) —
   // już wliczony w dochód powyżej (CUDA-HANDEL-01), tu tylko pokazany jako czynnik.
   if (t.wonderBonusLadPct > 0 || t.wonderBonusMorzePct > 0) {
-    h += `<div class="civ-emp-resp">Bonus cudów świata: `
-      + `<b>+${t.wonderBonusLadPct}%</b> ląd`
-      + (t.wonderBonusMorzePct !== t.wonderBonusLadPct ? ` · <b>+${t.wonderBonusMorzePct}%</b> morze` : '')
-      + ` (już wliczone w dochód tras powyżej)</div>`;
+    h += `<div class="civ-emp-resp">${i18nT('edpl-bonus-cudow-swiata')} `
+      + `<b>+${t.wonderBonusLadPct}%</b> ${i18nT('edpl-lad-2')}`
+      + (t.wonderBonusMorzePct !== t.wonderBonusLadPct ? ` · <b>+${t.wonderBonusMorzePct}%</b> ${i18nT('edpl-morze-2')}` : '')
+      + ` ${i18nT('edpl-juz-wliczone-w-dochod')}</div>`;
   }
 
   // DYSPOZYCJA 85: surowce, do których gracz ma dostęp DZIĘKI aktywnej trasie
   // handlowej — zebrane tu (panel Handel = handel międzynarodowy i tylko on),
   // USUNIĘTE z panelu miasta (tam było 🔗/tradeSources per surowiec).
   if (t.resourceGrants.length > 0) {
-    h += `<div class="civ-emp-res-lbl">Surowce z wymiany handlowej</div>`;
+    h += `<div class="civ-emp-res-lbl">${i18nT('edpl-surowce-z-wymiany-handlowej')}</div>`;
     const grid2 = '1fr 1fr';
-    h += `<div class="civ-emp-mini">${miniHeader(['SUROWIEC', 'PARTNER'], grid2)}`;
+    h += `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-surowiec'), i18nT('edpl-partner')], grid2)}`;
     for (const g of t.resourceGrants) {
       const ic = resIconHtml(g.label, 16);
       const nameCell = ic
@@ -3758,24 +3760,24 @@ function renderHandelSection(t: EmpireDetailSnap['trade']): string {
   // patrz P-HANDEL-SZLAKI-WZOR-DUPLIKAT-Q1.
   // / EN: this caption still described the pre-T1/T2/T4 mechanics; left alone it would be a
   // fourth, untrue description of a number the other three places already agree on.
-  h += `<div class="civ-emp-foot">Dochód trasy ma DWA składniki, pokazane osobno w kolumnie DOCHÓD/TURĘ. `
-    + `(1) <b>Dystans</b> — im dalej, tym więcej (ląd i morze mają osobne zasięgi, trasa morska ×2); `
-    + `kredytowany w pełnej kwocie OBU miastom trasy i wpływa do skarbca wprost, od zawarcia umowy, `
-    + `bez żadnego budynku. (2) <b>5% za budynek</b> — 5% dochodu dystansowego TEJ trasy, naliczane `
-    + `wyłącznie gdy miasto ma budynek handlowy (Targowisko/Port); dolicza się do ${daninaLabelGenitive(t.daninaLabel)} `
-    + `tego miasta (a więc jeszcze przez korupcję i suwaki), nie wprost do skarbca — dlatego nie sumujemy `
-    + `obu składników w jedną liczbę. Trasa bez budynku ma to jawnie napisane w swoim wierszu. `
-    + `Szczegóły i warunki per miasto — panel miasta → Plony i ${t.daninaLabel.toLowerCase()} → Podział ${daninaLabelGenitive(t.daninaLabel)}.</div>`;
+  h += `<div class="civ-emp-foot">${i18nT('edpl-dochod-trasy-ma-dwa')} `
+    + `(1) <b>${i18nT('edpl-dystans')}</b> — ${i18nT('edpl-im-dalej-tym-wiecej')} `
+    + `${i18nT('edpl-kredytowany-w-pelnej-kwocie')} `
+    + `${i18nT('edpl-bez-zadnego-budynku-2')} <b>${i18nT('edpl-5-za-budynek')}</b> — ${i18nT('edpl-5-dochodu-dystansowego-tej')} `
+    + `${i18nT('edpl-wylacznie-gdy-miasto-ma')} ${valueLabel(daninaLabelGenitive(t.daninaLabel))} `
+    + `${i18nT('edpl-tego-miasta-a-wiec')} `
+    + `${i18nT('edpl-obu-skladnikow-w-jedna')} `
+    + `${i18nT('edpl-szczegoly-i-warunki-per', { toLowerCase: String(valueLabel(t.daninaLabel).toLowerCase()), daninaLabel: String(valueLabel(daninaLabelGenitive(t.daninaLabel))) })}</div>`;
   h += `</div>`;
   return h;
 }
 
 function routeCountWord(n: number): string {
-  if (n === 1) return 'trasa';
+  if (n === 1) return i18nT('edpl-word-trasa');
   const lastDigit = n % 10;
   const lastTwo = n % 100;
-  if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return 'trasy';
-  return 'tras';
+  if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return i18nT('edpl-word-trasy');
+  return i18nT('edpl-word-tras');
 }
 
 /**
@@ -3793,13 +3795,13 @@ function isPlFewForm(n: number): boolean {
 }
 
 function dealCountWord(n: number): string {
-  if (n === 1) return 'umowa';
-  return isPlFewForm(n) ? 'umowy' : 'umów';
+  if (n === 1) return i18nT('edpl-word-umowa');
+  return isPlFewForm(n) ? i18nT('edpl-word-umowy') : i18nT('edpl-umow');
 }
 
 function typCountWord(n: number): string {
-  if (n === 1) return 'typ';
-  return isPlFewForm(n) ? 'typy' : 'typów';
+  if (n === 1) return i18nT('edpl-word-typ');
+  return isPlFewForm(n) ? i18nT('edpl-word-typy') : i18nT('edpl-typow');
 }
 
 /**
@@ -3815,8 +3817,8 @@ function typCountWord(n: number): string {
  * module boundary for a single label, this follows this file's own existing idiom instead.
  */
 function turaCountWord(n: number): string {
-  if (n === 1) return 'tura';
-  return isPlFewForm(n) ? 'tury' : 'tur';
+  if (n === 1) return valueLabel('tura');
+  return isPlFewForm(n) ? valueLabel('tury') : valueLabel('tur');
 }
 
 /**
@@ -3825,11 +3827,11 @@ function turaCountWord(n: number): string {
  * 1 / 2-4 (except 12-14) / 5+ and 12-14.
  */
 function miastoNiedokarmioneWord(n: number): string {
-  if (n === 1) return 'miasto niedokarmione';
+  if (n === 1) return i18nT('edpl-miasto-niedokarmione');
   const lastDigit = n % 10;
   const lastTwo = n % 100;
-  if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return 'miasta niedokarmione';
-  return 'miast niedokarmionych';
+  if (lastDigit >= 2 && lastDigit <= 4 && !(lastTwo >= 12 && lastTwo <= 14)) return i18nT('edpl-miasta-niedokarmione');
+  return i18nT('edpl-miast-niedokarmionych');
 }
 
 function scrollToSection(section: string | null | undefined): void {
@@ -3851,7 +3853,7 @@ function resolveActiveUchwaly(snap: EmpireDetailSnap): EmpireUchwalaRow[] {
 function renderUchwalyHtml(uchwaly: EmpireUchwalaRow[]): string {
   if (uchwaly.length === 0) return '';
   let h = `<div class="civ-emp-uchwaly" data-section="uchwaly">`
-    + `<div class="civ-emp-uchwaly-title">UCHWAŁY CYWILIZACYJNE</div>`;
+    + `<div class="civ-emp-uchwaly-title">${i18nT('edpl-uchwaly-cywilizacyjne')}</div>`;
   for (const u of uchwaly) {
     h += `<div class="civ-emp-uchwala">`
       + `<span class="nm">${esc(u.nazwa)}</span><span class="tag">${esc(u.zrodlo)}</span>`
@@ -3895,28 +3897,28 @@ function render(): void {
 
   // — PARAMETRY GLOBALNE (zachowane, reskin) —
   const params = `<div class="civ-emp-sect" data-section="parametry">`
-    + `<div class="civ-emp-eyebrow">PARAMETRY GLOBALNE</div><div class="civ-emp-meta">`
-    + `<div class="civ-emp-chip"><div class="k">Epoka</div><div class="v gold">${esc(e.epoka)}</div></div>`
-    + `<div class="civ-emp-chip"><div class="k">Tura</div><div class="v">${e.tura}</div></div>`
-    + `<div class="civ-emp-chip"><div class="k">Moc <span class="civ-emp-mini-h-ic" aria-hidden="true">${brandIconSvg('res-influence', 12)}</span></div><div class="v gold">${e.power}</div></div>`
-    + `<div class="civ-emp-chip"><div class="k">Osiedla</div><div class="v">${e.osiedla}/${e.osiedlaMax}</div></div>`
-    + `<div class="civ-emp-chip wide"><div class="k">Religia państwowa</div><div class="v">${esc(g.religiaPanstwowa)}</div></div>`
-    + `<div class="civ-emp-chip wide"><div class="k">Badania</div><div class="v">${esc(e.badana ?? '—')}</div></div>`
+    + `<div class="civ-emp-eyebrow">${i18nT('edpl-parametry-globalne')}</div><div class="civ-emp-meta">`
+    + `<div class="civ-emp-chip"><div class="k">${i18nT('edpl-epoka')}</div><div class="v gold">${esc(valueLabel(e.epoka))}</div></div>`
+    + `<div class="civ-emp-chip"><div class="k">${i18nT('edpl-tura')}</div><div class="v">${e.tura}</div></div>`
+    + `<div class="civ-emp-chip"><div class="k">${i18nT('edpl-moc')} <span class="civ-emp-mini-h-ic" aria-hidden="true">${brandIconSvg('res-influence', 12)}</span></div><div class="v gold">${e.power}</div></div>`
+    + `<div class="civ-emp-chip"><div class="k">${i18nT('edpl-osiedla')}</div><div class="v">${e.osiedla}/${e.osiedlaMax}</div></div>`
+    + `<div class="civ-emp-chip wide"><div class="k">${i18nT('edpl-religia-panstwowa')}</div><div class="v">${esc(g.religiaPanstwowa)}</div></div>`
+    + `<div class="civ-emp-chip wide"><div class="k">${i18nT('edpl-badania')}</div><div class="v">${esc(e.badana ?? '—')}</div></div>`
     + `</div>${uchwalyHtml}</div>`;
 
   // — MOC IMPERIUM —
   let moc = `<div class="civ-emp-sect sep" data-section="moc">`
-    + `<div class="civ-emp-eyebrow">${esc(mocLabel().toUpperCase())} IMPERIUM</div>`
+    + `<div class="civ-emp-eyebrow">${esc(mocLabel().toUpperCase())} ${i18nT('edpl-imperium')}</div>`
     + `<div class="civ-emp-moc-big">${esc(mocWithValue(p.power))}</div>`
-    + `<div class="civ-emp-moc-sub">Suma składników: <b>${Math.round(p.powerBase)}</b> pkt (kanon P‑A · bez mnożnika epoki)</div>`
+    + `<div class="civ-emp-moc-sub">${i18nT('edpl-suma-skladnikow')} <b>${Math.round(p.powerBase)}</b> ${i18nT('edpl-pkt-kanon-p-a')}</div>`
     + `<div class="civ-emp-two">`
-    + `<div class="civ-emp-box" data-section="econ-miasta"><div class="k">MIASTA</div>`
-    + `<div class="v">${e.osiedla} · ${formatObywateleLabel(e.ludnosc)} · ${esc(p.ludnoscAbsLabel)} abs.</div></div>`
-    + `<div class="civ-emp-box" data-section="econ-rekruci"><div class="k">REKRUCI</div>`
-    + `<div class="v">${esc(p.rekruciLabel)} / ${esc(p.rekruciMaxLabel)} · ${p.rekrutEkw} werb.</div></div>`
+    + `<div class="civ-emp-box" data-section="econ-miasta"><div class="k">${i18nT('edpl-miasta-2')}</div>`
+    + `<div class="v">${e.osiedla} · ${formatObywateleLabel(e.ludnosc)} · ${esc(p.ludnoscAbsLabel)} ${i18nT('edpl-abs')}</div></div>`
+    + `<div class="civ-emp-box" data-section="econ-rekruci"><div class="k">${i18nT('edpl-rekruci-2')}</div>`
+    + `<div class="v">${esc(p.rekruciLabel)} ${i18nT('edpl-rekrucimaxlabel-rekrutekw-werb', { rekruciMaxLabel: String(esc(p.rekruciMaxLabel)), rekrutEkw: String(p.rekrutEkw) })}</div></div>`
     + `</div>`;
   moc += `<div class="civ-emp-tbl"><div class="civ-emp-tbl-h">`
-    + `<div>SKŁADNIK</div><div>ILOŚĆ</div><div>×<br>WSP.</div><div>=<br>PKT</div><div>%</div></div>`;
+    + `<div>${i18nT('edpl-skladnik')}</div><div>${i18nT('edpl-ilosc')}</div><div>×<br>${i18nT('edpl-wsp')}</div><div>=<br>${i18nT('edpl-pkt-2')}</div><div>%</div></div>`;
   for (const c of p.components) {
     moc += `<div class="civ-emp-tbl-r">`
       + `<div><div class="nm">${esc(c.label)}</div><div class="src">${esc(c.formulaNote ?? '—')}</div></div>`
@@ -3926,7 +3928,7 @@ function render(): void {
       + `<div class="pct">${c.sharePct}%</div></div>`;
   }
   moc += `</div>`;
-  moc += `<div class="civ-emp-foot">Respekt w dyplomacji = stosunek Twojej Mocy do Mocy rozmówcy (nie to samo co % udziału w tabeli).</div>`;
+  moc += `<div class="civ-emp-foot">${i18nT('edpl-respekt-w-dyplomacji-stosunek')}</div>`;
   if (p.ranking.length > 0) {
     // P-MOC-PODZIAL-WIDOK (Maciej 2026-08-12): przełącznik widoku Rankingu — Całkowita
     // (dzisiejsza suma, domyślna) / Gospodarcza (wszystko OPRÓCZ Armii+Rekrutów) / Militarna
@@ -3935,9 +3937,9 @@ function render(): void {
     // Economic (everything EXCEPT Army+Recruits) / Military (ONLY Army+Recruits). The WHOLE
     // ranking is re-sorted for the chosen mode (sortPowerRankingForMode), not just the player's row.
     const mocViewLabel: Record<PowerRankingViewMode, string> = {
-      total: 'Całkowita', economic: 'Gospodarcza', military: 'Militarna',
+      total: i18nT('edpl-calkowita'), economic: i18nT('edpl-gospodarcza'), military: i18nT('edpl-militarna'),
     };
-    moc += `<div class="civ-emp-title" style="margin-top:12px">Ranking ${esc(mocLabel())}</div>`;
+    moc += `<div class="civ-emp-title" style="margin-top:12px">${i18nT('edpl-ranking')} ${esc(mocLabel())}</div>`;
     moc += `<div class="civ-emp-mocview">`;
     for (const m of ['total', 'economic', 'military'] as PowerRankingViewMode[]) {
       const cls = m === mocViewMode ? 'civ-emp-mocview-btn active' : 'civ-emp-mocview-btn';
@@ -3957,26 +3959,26 @@ function render(): void {
     moc += `</div>`;
   }
   if (p.absoluteRank) {
-    moc += `<div class="civ-emp-foot">Twoja pozycja: <b>${p.absoluteRank.rank}. z ${p.absoluteRank.total}</b> `
-      + `cywilizacji (uwzględnia nieodkryte)</div>`;
+    moc += `<div class="civ-emp-foot">${i18nT('edpl-twoja-pozycja')} <b>${p.absoluteRank.rank}. ${i18nT('edpl-word-z')} ${p.absoluteRank.total}</b> `
+      + `${i18nT('edpl-cywilizacji-uwzglednia-nieodkr')}</div>`;
   }
   if (p.respektExample) {
     const ex = p.respektExample;
-    moc += `<div class="civ-emp-resp">Respekt wobec <b>${esc(ex.civ)}</b>: `
-      + `${ex.respekt}% (Twoja moc ${ex.playerPower} vs ${ex.theirPower})</div>`;
+    moc += `<div class="civ-emp-resp">${i18nT('edpl-respekt-wobec')} <b>${esc(ex.civ)}</b>: `
+      + `${ex.respekt}${i18nT('edpl-twoja-moc-playerpower-vs', { playerPower: String(ex.playerPower), theirPower: String(ex.theirPower) })}</div>`;
   }
   moc += `</div>`;
 
   // — ZASOBY IMPERIUM —
   type EconRow = { id: string; lbl: string; stock: string; rate: number; gold?: boolean; noRate?: boolean };
   const econRows: EconRow[] = [
-    { id: 'praca', lbl: 'Praca (pula)', stock: String(e.praca), rate: e.pracaRate },
-    { id: 'skarbiec', lbl: 'Skarbiec', stock: String(e.bogactwo), rate: e.bogactwoRate ?? 0 },
-    { id: 'nauka', lbl: 'Bank nauki', stock: String(Math.floor(e.nauka)), rate: e.naukaRate ?? 0 },
-    { id: 'kultura', lbl: 'Kultura (suma miast)', stock: String(e.kultura), rate: e.kulturaRate ?? 0 },
-    { id: 'religia', lbl: 'Wierni religii', stock: String(e.religionStock ?? '—'), rate: e.religionRate ?? 0 },
-    { id: 'miasta', lbl: 'Miasta (osiedla imperium)', stock: String(e.osiedla), rate: e.ludnoscRate ?? 0, noRate: true },
-    { id: 'rekruci', lbl: 'Rekruci (pula werbu)', stock: e.rekruciLabel ?? String(p.rekruci), rate: 0, gold: true, noRate: true },
+    { id: 'praca', lbl: i18nT('edpl-praca-pula'), stock: String(e.praca), rate: e.pracaRate },
+    { id: 'skarbiec', lbl: i18nT('edpl-skarbiec-3'), stock: String(e.bogactwo), rate: e.bogactwoRate ?? 0 },
+    { id: 'nauka', lbl: i18nT('edpl-bank-nauki'), stock: String(Math.floor(e.nauka)), rate: e.naukaRate ?? 0 },
+    { id: 'kultura', lbl: i18nT('edpl-kultura-suma-miast'), stock: String(e.kultura), rate: e.kulturaRate ?? 0 },
+    { id: 'religia', lbl: i18nT('edpl-wierni-religii'), stock: String(e.religionStock ?? '—'), rate: e.religionRate ?? 0 },
+    { id: 'miasta', lbl: i18nT('edpl-miasta-osiedla-imperium'), stock: String(e.osiedla), rate: e.ludnoscRate ?? 0, noRate: true },
+    { id: 'rekruci', lbl: i18nT('edpl-rekruci-pula-werbu'), stock: e.rekruciLabel ?? String(p.rekruci), rate: 0, gold: true, noRate: true },
   ];
   const detailFor: Record<string, string> = {
     skarbiec: cityEconMiniSkarbiec(ce, e),
@@ -3992,7 +3994,7 @@ function render(): void {
     rekruci: cityPoborMiniRekruci(cp, p),
   };
   let zasoby = `<div class="civ-emp-sect sep" data-section="ekonomia">`
-    + `<div class="civ-emp-eyebrow" style="margin-bottom:8px">ZASOBY IMPERIUM (STAN + PRZYROST)</div>`;
+    + `<div class="civ-emp-eyebrow" style="margin-bottom:8px">${i18nT('edpl-zasoby-imperium-stan-przyrost')}</div>`;
   // C-PANEL=B (Maciej 2026-07-24): klik konkretnego żetonu dochodu (np. Nauka) pokazuje TYLKO
   // jego wiersz, nie cały blok „ZASOBY IMPERIUM" (żeby Nauka nie ciągnęła praca/żywność/skarbiec).
   // activeSection 'econ-nauka' -> tylko wiersz id 'nauka'. 'ekonomia' (ogólny) -> wszystkie.
@@ -4019,7 +4021,7 @@ function render(): void {
   // intact — only these two slider calls, outside the loop, are affected.
   const sliderVis = econSliderVisibilityForOnlyEconId(onlyEconId);
   if (sliderVis.showTaxSplit) zasoby += renderDefaultHandelSplitSection();
-  zasoby += `<div class="civ-emp-foot">Klik w górnym pasku zasobów przewija do tabeli per miasto. Duża liczba = stan · zielone = netto.</div></div>`;
+  zasoby += `<div class="civ-emp-foot">${i18nT('edpl-klik-w-gornym-pasku')}</div></div>`;
 
   // — SKARBIEC (R-DESIGN-11-ZAKLADEK faza 1, Maciej 2026-08-13) — hero „Netto ±N / turę",
   // własny blok top-level (patrz empirePanelSectionMap.ts). Miasta zostają na dawnym torze
@@ -4072,10 +4074,10 @@ function render(): void {
   // `.civ-emp-res-hdr-row` pattern as Surowce/Handel.
   let armia = `<div class="civ-emp-sect sep" data-section="armia">`
     + `<div class="civ-emp-res-hdr-row"><span class="civ-emp-res-hdr-ic" aria-hidden="true">${brandIconSvg('tb-army', 14)}</span>`
-    + `<span class="civ-emp-eyebrow">ARMIA</span></div>`
-    + `<div class="civ-emp-hero">${p.unitsOnMap} jednostek na mapie</div>`
-    + `<div class="civ-emp-hero-sub">Rekruci <b>${esc(p.rekruciLabel)}</b> / <b>${esc(p.rekruciMaxLabel)}</b>`
-    + ` · można werbować <b>${p.rekrutEkw}</b> jedn. (${p.kosztJednostki} rekr./szt.)</div>`
+    + `<span class="civ-emp-eyebrow">${i18nT('edpl-armia')}</span></div>`
+    + `<div class="civ-emp-hero">${p.unitsOnMap} ${i18nT('edpl-jednostek-na-mapie')}</div>`
+    + `<div class="civ-emp-hero-sub">${i18nT('edpl-rekruci')} <b>${esc(p.rekruciLabel)}</b> / <b>${esc(p.rekruciMaxLabel)}</b>`
+    + ` · ${i18nT('edpl-mozna-werbowac-2')} <b>${p.rekrutEkw}</b> ${i18nT('edpl-jedn-kosztjednostki-rekr-szt', { kosztJednostki: String(p.kosztJednostki) })}</div>`
     + `<div class="civ-emp-bar"><div class="${rekrFill}" style="width:${rekrPct}%"></div></div>`;
   // Para boxów z klatki 7 makiety (naprawa N2 Evaluatora na a6ed0553) — reskin przeszedł
   // z paska rekrutów wprost do nagłówka „Rekruci — pula werbu", pomijając `.civ-emp-two`,
@@ -4099,16 +4101,16 @@ function render(): void {
   const jednostkaSub = (txt: string): string =>
     `<span style="font-size:11px;color:#7d8798;font-weight:600">${txt}</span>`;
   armia += `<div class="civ-emp-two">`
-    + `<div class="civ-emp-box"><div class="k">KOSZT ZŁOTA</div>`
+    + `<div class="civ-emp-box"><div class="k">${i18nT('edpl-koszt-zlota')}</div>`
     + `<div class="v"${utrzZloto > 0 ? ' style="color:#e07a7a"' : ''}>${zlotoTxt} `
-    + `${jednostkaSub('złota / turę')}</div></div>`
-    + `<div class="civ-emp-box"><div class="k">ZAOPATRZENIE</div>`
-    + `<div class="v">${zywTxt} ${jednostkaSub('żywności / turę')}</div></div>`
+    + `${jednostkaSub(i18nT('edpl-zlota-ture'))}</div></div>`
+    + `<div class="civ-emp-box"><div class="k">${i18nT('edpl-zaopatrzenie')}</div>`
+    + `<div class="v">${zywTxt} ${jednostkaSub(i18nT('edpl-zywnosci-ture'))}</div></div>`
     + `</div>`;
   const rekrRow = econRows.find(r => r.id === 'rekruci');
   if (rekrRow) {
     armia += `<div data-section="econ-rekruci">`
-      + `<div class="civ-emp-res-lbl">Rekruci — pula werbu</div>`
+      + `<div class="civ-emp-res-lbl">${i18nT('edpl-rekruci-pula-werbu-2')}</div>`
       + `${cityPoborMiniRekruci(cp, p, { skipHero: true })}</div>`;
   }
   armia += renderArmiaProdukcjaMini(snap.armiaProdukcja);
@@ -4124,26 +4126,26 @@ function render(): void {
   // already exists in this file: the ZAOPATRZENIE box right above (`zywTxt`) and
   // `treasuryDeltaHtml()` show 0 NEUTRALLY (no color, no minus) and red/minus ONLY for values > 0
   // — this row now matches, reusing `zywTxt`/`kosztWojska` computed above instead of re-deriving.
-  armia += `<div class="civ-emp-res-lbl civ-emp-lbl-ic">Zaopatrzenie wojska`
+  armia += `<div class="civ-emp-res-lbl civ-emp-lbl-ic">${i18nT('edpl-zaopatrzenie-wojska')}`
     + `<span class="civ-emp-mini-h-ic" aria-hidden="true">${brandIconSvg('res-food', 12)}</span></div>`
-    + `<div class="civ-emp-zrow brd"><span class="lbl">Koszt żywności armii</span>`
-    + `<span class="val"><span class="d ${kosztWojska > 0 ? 'neg' : 'z'}">${zywTxt} / turę</span></span></div>`
-    + `<div class="civ-emp-zrow"><span class="lbl">Magazyn państwa</span>`
+    + `<div class="civ-emp-zrow brd"><span class="lbl">${i18nT('edpl-koszt-zywnosci-armii')}</span>`
+    + `<span class="val"><span class="d ${kosztWojska > 0 ? 'neg' : 'z'}">${zywTxt} ${i18nT('edpl-ture')}</span></span></div>`
+    + `<div class="civ-emp-zrow"><span class="lbl">${i18nT('edpl-magazyn-panstwa-2')}</span>`
     + `<span class="val"><span class="d ${magazynCls}">${esc(e.zywnoscLabel)}${maxZywnPart}</span></span></div>`;
   if (glodTeraz) {
-    armia += `<div class="civ-emp-alert"><b>Głód wojska</b> — uzupełnij Spichlerz centralny.</div>`;
+    armia += `<div class="civ-emp-alert"><b>${i18nT('edpl-glod-wojska')}</b> — ${i18nT('edpl-uzupelnij-spichlerz-centralny')}</div>`;
   } else if (glodZaTur) {
     // Wariant ŻÓŁTY (naprawa N10 Evaluatora na a6ed0553): to zdarzenie NADCHODZĄCE, nie trwające
     // — przed reskinem miało własny, mniej pilny kolor, a reskin spłaszczył oba komunikaty do
     // jednego czerwonego `.civ-emp-alert`. Dwa poziomy pilności wracają przez modyfikator `.warn`.
     // / EN: AMBER variant — this is an UPCOMING event, not one already happening; the reskin had
     // flattened both urgency levels into the single red alert.
-    armia += `<div class="civ-emp-alert warn"><b>Głód wojska za ${e.zywnoscKarencjaZaTur} tur</b> — magazyn ujemny.</div>`;
+    armia += `<div class="civ-emp-alert warn"><b>${i18nT('edpl-glod-wojska-za-zywnosckarencja', { zywnoscKarencjaZ: String(e.zywnoscKarencjaZaTur) })}</b> — ${i18nT('edpl-magazyn-ujemny')}</div>`;
   }
   if (uchwaly.length > 0) {
     armia += renderUchwalyHtml(uchwaly);
   }
-  armia += `<div class="civ-emp-foot">Pełna bilans żywności imperium — przycisk Spichlerz na lewym pasku. Ludność miast — zakładka Ludność.</div></div>`;
+  armia += `<div class="civ-emp-foot">${i18nT('edpl-pelna-bilans-zywnosci-imperium')}</div></div>`;
 
   // — KULTURA IMPERIUM (R-DESIGN-11-ZAKLADEK faza 3 — klatka 10, RESKIN, nic nie usunięte) —
   // Nagłówek przeszedł z `.civ-emp-title` na eyebrow (rejestr decyzji designera 2026-08-14,
@@ -4176,14 +4178,14 @@ function render(): void {
   // same `.civ-emp-res-hdr-row` pattern as Surowce/Handel/Armia.
   let kult = `<div class="civ-emp-sect sep" data-section="kultura">`
     + `<div class="civ-emp-res-hdr-row"><span class="civ-emp-res-hdr-ic" aria-hidden="true">${brandIconSvg('cp-culture', 14)}</span>`
-    + `<span class="civ-emp-eyebrow">KULTURA IMPERIUM</span></div>`
-    + `<div class="civ-emp-hero ${k.rate < 0 ? 'neg' : 'pos'}">${k.total} kultury</div>`
-    + `<div class="civ-emp-hero-sub">Przyrost <b style="color:${kultRateColor}">${signedTxt(k.rate)}</b>`
-    + ` / turę · ${k.cities.length} ${miastoCountWord(k.cities.length)}</div>`;
+    + `<span class="civ-emp-eyebrow">${i18nT('edpl-kultura-imperium')}</span></div>`
+    + `<div class="civ-emp-hero ${k.rate < 0 ? 'neg' : 'pos'}">${k.total} ${i18nT('edpl-kultury')}</div>`
+    + `<div class="civ-emp-hero-sub">${i18nT('edpl-przyrost-2')} <b style="color:${kultRateColor}">${signedTxt(k.rate)}</b>`
+    + ` ${i18nT('edpl-ture')} · ${k.cities.length} ${miastoCountWord(k.cities.length)}</div>`;
   kult += `<div class="civ-emp-two">`
-    + `<div class="civ-emp-box"><div class="k">NAJSILNIEJSZE MIASTO</div>`
+    + `<div class="civ-emp-box"><div class="k">${i18nT('edpl-najsilniejsze-miasto')}</div>`
     + `<div class="v">${kultTop ? esc(kultTop.name) : '—'}</div></div>`
-    + `<div class="civ-emp-box"><div class="k">DO PROGU</div>`
+    + `<div class="civ-emp-box"><div class="k">${i18nT('edpl-do-progu-2')}</div>`
     + `<div class="v" style="color:#d9a441">${k.pctToNext != null ? `${k.pctToNext}%` : '—'}</div></div>`
     + `</div>`;
   if (kultTop !== null && k.nextThreshold != null && k.pctToNext != null) {
@@ -4191,7 +4193,7 @@ function render(): void {
     const brakuje = Math.max(0, k.nextThreshold - kultTop.kultura);
     kult += `<div style="margin-top:14px">`
       + `<div style="display:flex;align-items:baseline;gap:8px;font-size:12px;color:#9aa4b2;margin-bottom:6px">`
-      + `<span style="flex:1;min-width:0">${esc(kultTop.name)} — zasięg granic</span>`
+      + `<span style="flex:1;min-width:0">${esc(kultTop.name)} — ${i18nT('edpl-zasieg-granic')}</span>`
       + `<span><b style="color:#e8ebf0">${kultTop.kultura}</b> / ${k.nextThreshold}</span></div>`
       // Wypełnienie paska jako `<div>`, NIE `<span>`: `.civ-emp-bar .fill` ustawia height:100%
       // bez `display:block`, więc na elemencie inline wysokość jest ignorowana i pasek renderuje
@@ -4200,7 +4202,7 @@ function render(): void {
       // `display:block`, so on an inline element the height is ignored and the bar renders empty.
       // The block-level `<div>` is the pattern that works elsewhere in this file.
       + `<div class="civ-emp-bar" style="margin:0"><div class="fill warn" style="width:${pctBar}%"></div></div>`
-      + `<div style="font-size:11px;color:#9aa4b2;margin-top:6px">${brakuje} kultury do rozszerzenia granic</div>`
+      + `<div style="font-size:11px;color:#9aa4b2;margin-top:6px">${brakuje} ${i18nT('edpl-kultury-do-rozszerzenia-granic')}</div>`
       + `</div>`;
   }
   if (k.thresholds.length > 0) {
@@ -4210,10 +4212,10 @@ function render(): void {
     // EN: threshold state derived SOLELY from `k.nextThreshold` (below = reached, equal =
     // current, above = future) — no separate comparison against city Culture, so the engine's
     // threshold rule is not duplicated here.
-    kult += `<div class="civ-emp-res-lbl">Progi zasięgu</div><div class="civ-emp-thr-list">`;
+    kult += `<div class="civ-emp-res-lbl">${i18nT('edpl-progi-zasiegu')}</div><div class="civ-emp-thr-list">`;
     k.thresholds.forEach((t, i) => {
       let cls = 'civ-emp-thr done';
-      let st = 'osiągnięty';
+      let st = i18nT('edpl-osiagniety');
       if (k.nextThreshold != null) {
         if (t === k.nextThreshold) {
           cls = 'civ-emp-thr now';
@@ -4223,7 +4225,7 @@ function render(): void {
           st = '—';
         }
       }
-      kult += `<div class="${cls}"><span class="lbl">Próg ${i + 1} · ${t} kultury</span>`
+      kult += `<div class="${cls}"><span class="lbl">${i18nT('edpl-prog-i-t-kultury', { i: String(i + 1), t: String(t) })}</span>`
         + `<span class="st">${st}</span></div>`;
     });
     kult += `</div>`;
@@ -4231,8 +4233,8 @@ function render(): void {
   if (k.cities.length > 0) {
     const grid = '1fr 0.8fr 0.8fr';
     let kultSum = 0;
-    kult += `<div class="civ-emp-res-lbl">Miasta</div>`
-      + `<div class="civ-emp-mini civ-emp-kult-city-tbl">${miniHeader(['MIASTO', 'KULTURA', 'ZASIĘG'], grid)}`;
+    kult += `<div class="civ-emp-res-lbl">${i18nT('edpl-miasta')}</div>`
+      + `<div class="civ-emp-mini civ-emp-kult-city-tbl">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-kultura-2'), i18nT('edpl-zasieg')], grid)}`;
     for (const c of k.cities) {
       kultSum += c.kultura;
       const zasieg = `+${c.borderRadius} hex`;
@@ -4248,11 +4250,11 @@ function render(): void {
     // game quantity (neither territory area nor an empire radius), so putting a number there
     // would break the "every number needs a named parameter" rule.
     kult += `<div class="civ-emp-mini-r civ-emp-mini-summary" style="grid-template-columns:${grid}">`
-      + `<div>SUMA</div><div>${kultSum}</div><div>—</div></div>`;
+      + `<div>${i18nT('edpl-suma')}</div><div>${kultSum}</div><div>—</div></div>`;
     kult += `</div>`;
   }
   kult += `<div class="civ-emp-resp">${esc(k.happinessNote)}</div>`;
-  kult += `<div class="civ-emp-foot">Szczegóły per miasto (źródła, progi) — panel miasta → zakładka Kultura. Przycisk Kultura na toolbarze = zasięg na mapie.</div></div>`;
+  kult += `<div class="civ-emp-foot">${i18nT('edpl-szczegoly-per-miasto-zrodla')}</div></div>`;
 
   // — MAGAZYN PAŃSTWA (surowce, mockup „Magazyn surowców" — Maciej 2026-07-24) —
   const sur = renderSurowceSection(snap.resources, e);
@@ -4346,7 +4348,7 @@ function ensureDom(): void {
       + '<div class="civ-emp-hdr-ic" data-civ-em></div>'
       + '<div class="civ-emp-hdr-tx"><div class="civ-emp-civ-name" data-civ-name></div>'
       + '<div class="civ-emp-civ-sub" data-civ-sub></div></div>'
-      + `<button type="button" class="civ-emp-close" data-close aria-label="Zamknij">${brandIconSvg('ui-close', 16)}</button>`
+      + `<button type="button" class="civ-emp-close" data-close aria-label="${i18nT('edpl-zamknij')}">${brandIconSvg('ui-close', 16)}</button>`
       + '</div><div class="civ-emp-body"></div>';
     bodyEl = root.querySelector('.civ-emp-body') as HTMLDivElement;
     root.querySelector('[data-close]')?.addEventListener('click', () => hideEmpireDetailPanel());

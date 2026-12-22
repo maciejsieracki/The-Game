@@ -20,6 +20,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -104,7 +105,7 @@ for (const [idx, [name, rel, before, after, mode]] of MUTS.entries()) {
   if (idx + 1 < from || idx + 1 > to) continue;
   const file = join(ROOT, rel);
   const orig = readFileSync(file);
-  const txt = orig.toString('utf8');
+  const txt = pinnedBytes(orig).toString('utf8'); // patterns quote the pinned text (i18n overlay reversed)
   const count = txt.split(before).length - 1;
   if (mode === 'wycofana') {
     if (count !== 0) {

@@ -14,6 +14,7 @@ import { decodeRenderSession } from '../rendering/renderPayload.ts';
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import type { EngineCommand, PositionDto } from './bridgeTypes.ts';
 import { foundFirstCityCommand } from './bridgeTypes.ts';
+import { LocalizedError } from './localizedError.ts';
 
 /** `HUMAN_PLAYER_ID` w `playable.rs:46` — człowiek ma id 1, AI od 2. */
 export const HUMAN_OWNER_ID = 1;
@@ -26,7 +27,7 @@ export interface FirstCityState {
 
 export type FoundFirstCityAvailability =
   | { available: true; position: PositionDto; cityName: string }
-  | { available: false; reason: string };
+  | { available: false; reason: string; reasonKey: string };
 
 function isPosition(value: unknown): value is PositionDto {
   if (typeof value !== 'object' || value === null) return false;
@@ -49,20 +50,20 @@ export function humanCityOf(state: FirstCityState): { name: string; position: Po
  * (web `isAwaitingFirstPlayerCity`, `main.ts:12882-12884`).
  */
 export function foundFirstCityAvailability(state: FirstCityState | null | undefined): FoundFirstCityAvailability {
-  if (!state) return { available: false, reason: 'Brak stanu sesji.' };
-  if (humanCityOf(state)) return { available: false, reason: 'Gracz ma już miasto.' };
+  if (!state) return { available: false, reason: 'Brak stanu sesji.', reasonKey: 'err-found-city-no-state' };
+  if (humanCityOf(state)) return { available: false, reason: 'Gracz ma już miasto.', reasonKey: 'err-found-city-has-city' };
   const plan = state.startPlan;
   if (!plan || !isPosition(plan.playerStartHex)) {
-    return { available: false, reason: 'Sesja nie ma planu startu pierwszego miasta.' };
+    return { available: false, reason: 'Sesja nie ma planu startu pierwszego miasta.', reasonKey: 'err-found-city-no-plan' };
   }
   const name = typeof plan.playerStartCityName === 'string' ? plan.playerStartCityName : '';
   return { available: true, position: plan.playerStartHex, cityName: name };
 }
 
-export class FoundFirstCityUnavailableError extends Error {
+export class FoundFirstCityUnavailableError extends LocalizedError {
   readonly code = 'FOUND_FIRST_CITY_UNAVAILABLE';
-  constructor(reason: string) {
-    super(reason);
+  constructor(reason: string, reasonKey: string) {
+    super(reason, reasonKey);
     this.name = 'FoundFirstCityUnavailableError';
   }
 }
@@ -97,20 +98,23 @@ export function createFoundFirstCityAction(deps: FoundFirstCityDeps) {
       if (inFlight) return inFlight as Promise<FoundFirstCityOutcome<S>>;
       const availability = foundFirstCityAvailability(state);
       if (!availability.available) {
-        return Promise.reject(new FoundFirstCityUnavailableError(availability.reason));
+        return Promise.reject(new FoundFirstCityUnavailableError(availability.reason, availability.reasonKey));
       }
       const promise = (async (): Promise<FoundFirstCityOutcome<S>> => {
         const response = await deps.send(foundFirstCityCommand(position));
         const nextState = response.result?.state;
         if (nextState === null || typeof nextState !== 'object') {
-          throw new Error('Rust zwrócił odpowiedź bez stanu po found_first_city; nie ponawiamy komendy.');
+          throw new LocalizedError('Rust zwrócił odpowiedź bez stanu po found_first_city; nie ponawiamy komendy.',
+            'err-found-city-no-response-state');
         }
         if (response.sessionGeneration !== sessionGeneration) {
-          throw new Error('Odpowiedź found_first_city należy do innej generacji sesji; nie ponawiamy komendy.');
+          throw new LocalizedError('Odpowiedź found_first_city należy do innej generacji sesji; nie ponawiamy komendy.',
+            'err-found-city-generation');
         }
         const rendered = decodeRenderSession(await deps.renderSession(sessionGeneration));
         if (rendered === null || typeof rendered !== 'object' || rendered.sessionGeneration !== sessionGeneration) {
-          throw new Error('render_session po found_first_city zwrócił ramkę z innej generacji sesji.');
+          throw new LocalizedError('render_session po found_first_city zwrócił ramkę z innej generacji sesji.',
+            'err-found-city-frame');
         }
         return { state: nextState as S, rendered, sessionGeneration };
       })();

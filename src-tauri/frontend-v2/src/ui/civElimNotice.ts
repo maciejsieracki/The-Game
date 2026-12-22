@@ -29,6 +29,7 @@
  */
 
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface CivElimNoticeOpts {
   /** Etykieta wyeliminowanej cywilizacji/miasta-państwa. */
@@ -85,7 +86,7 @@ export function showCivElimNotice(opts: CivElimNoticeOpts): void {
   ensureStyles();
   document.getElementById(HOST_ID)?.remove();
 
-  const civ = (opts.civLabel ?? '').trim() || 'Cywilizacja';
+  const civ = (opts.civLabel ?? '').trim() || t('cen-civ-fallback');
   const details = (opts.details ?? '').trim();
   const cause = opts.cause ?? 'dyplomacja';
 
@@ -102,8 +103,8 @@ export function showCivElimNotice(opts: CivElimNoticeOpts): void {
   const card = document.createElement('div');
   card.className = 'cen-card';
   card.innerHTML = `<div class="cen-hd">
-      <div class="cen-kick">${cause === 'podboj' ? 'Podbój' : 'Dyplomacja'}</div>
-      <div class="cen-ttl">ELIMINACJA!</div>
+      <div class="cen-kick">${cause === 'podboj' ? t('cen-conquest') : t('cen-diplomacy')}</div>
+      <div class="cen-ttl">${t('cen-title')}</div>
       <div class="cen-sub">${esc(civ)}</div></div>
     <div class="cen-bd">
       ${details ? `<div class="cen-details">${esc(details)}</div>` : ''}

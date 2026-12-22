@@ -1,4 +1,5 @@
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 /**
  * armyStackPrompt.ts
@@ -103,9 +104,9 @@ function ensureStyles(): void {
 
 function buildText(opts: ArmyStackPromptOpts): string {
   const celPart = opts.cel ? ' — ' + opts.cel : '';
-  const atakPart = opts.atakujacy ? opts.atakujacy : 'twoją armię';
+  const atakPart = opts.atakujacy ? opts.atakujacy : t('ast-your-army');
   return (
-    'Na tym polu stoi już armia' + celPart + '. Co zrobić z <strong>' + esc(atakPart) + '</strong>?'
+    t('ast-army-here') + celPart + /*q'*/`${t('ast-what-to-do')}<strong>` + esc(atakPart) + '</strong>?'
   );
 }
 
@@ -120,11 +121,11 @@ function esc(s: string): string {
 function render(opts: ArmyStackPromptOpts): void {
   if (modalEl === null) return;
   modalEl.innerHTML =
-    '<div class="cs-title">Zajęty heks</div>' +
+    /*q'*/`<div class="cs-title">${t('ast-title')}</div>` +
     '<div class="cs-body">' + buildText(opts) + '</div>' +
     '<div class="cs-btns">' +
-      '<button class="cs-btn cs-btn-keep" id="civ-stack-keep">Nie łącz</button>' +
-      '<button class="cs-btn cs-btn-merge" id="civ-stack-merge">Połącz armie</button>' +
+      /*q'*/`<button class="cs-btn cs-btn-keep" id="civ-stack-keep">${t('ast-keep')}</button>` +
+      /*q'*/`<button class="cs-btn cs-btn-merge" id="civ-stack-merge">${t('ast-merge')}</button>` +
     '</div>';
 
   const btnMerge = document.getElementById('civ-stack-merge');

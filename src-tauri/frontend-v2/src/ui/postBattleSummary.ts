@@ -23,6 +23,7 @@ import {
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { civIconSvg, brandIconSvg } from './icons/brandAssets';
 import { leaderPortraitUrl } from './leaderPortraits';
+import { t } from '../i18n'; // i18n-overlay
 
 let overlayEl: HTMLDivElement | null = null;
 let keyHandler: ((e: KeyboardEvent) => void) | null = null;
@@ -181,15 +182,15 @@ function buildCommanderCorner(
   // ktorych bold to nadal nazwa jednostki (auto-rozstrzygniecie z mapy \u2014
   // applyMapBattleOutcomeWithSummary; fallback `_sideDisplayLabel`), nadal potrzebuja
   // civLabel w podtytule i dostaja go bez zmiany.
-  const civ = side.civLabel ?? (isPlayer ? 'Gracz' : 'Wr\u00F3g');
+  const civ = side.civLabel ?? (isPlayer ? t('pbsy-gracz') : t('pbsy-wrog'/*uU*/));
   const norm = (s: string): string => s.trim().toLowerCase();
   const n = side.units.length;
   const composition = n === 1
     ? String(side.units[0]!.typeId)
-    : n > 1 ? 'Sk\u0142ad (' + n + ')' : '';
+    : n > 1 ? t('pbsy-sklad'/*uU*/) + n + ')' : '';
   const duplicate = norm(civ) === norm(side.label) && composition !== '';
   sub.textContent = (duplicate ? composition : civ)
-    + ' \u00B7 ' + (isAtk ? 'Atakuj\u0105cy' : 'Obro\u0144ca');
+    + ' \u00B7 ' + (isAtk ? t('pbsy-atakujacy'/*uU*/) : t('pbsy-obronca'/*uU*/));
   txt.appendChild(sub);
   wrap.appendChild(txt);
   return wrap;
@@ -248,7 +249,7 @@ function buildUnitRow(
     overflow: 'hidden',
     textOverflow: 'ellipsis',
   });
-  nm.textContent = u.typeId + (u.dead ? ' \u00B7 zniszczona' : '');
+  nm.textContent = u.typeId + (u.dead ? /*q'*/` \u00B7 ${t('pbsy-zniszczona')}` : '');
   meta.appendChild(nm);
   const cat = el('div');
   css(cat, { fontSize: '10px', color: '#8a8070' });
@@ -341,7 +342,7 @@ function buildRosterColumn(
     flexShrink: '0',
     textAlign: isPlayer ? 'left' : 'right',
   });
-  head.textContent = (isPlayer ? 'Twoje wojska' : 'Wojska AI') + ' \u00B7 ' + side.totalBefore;
+  head.textContent = (isPlayer ? t('pbsy-twoje-wojska') : t('pbsy-wojska-ai')) + ' \u00B7 ' + side.totalBefore;
   col.appendChild(head);
 
   const tot = el('div');
@@ -351,12 +352,12 @@ function buildRosterColumn(
     marginBottom: '6px',
     textAlign: isPlayer ? 'left' : 'right',
   });
-  tot.textContent = 'Po walce: ' + side.totalAfter
-    + (side.totalDead > 0 ? ' \u00B7 poleg\u0142o: ' + side.totalDead : '');
+  tot.textContent = /*q'*/`${t('pbsy-po-walce')} ` + side.totalAfter
+    + (side.totalDead > 0 ? /*q'*/` \u00B7 ${t('pbsy-poleglo'/*uU*/)} ` + side.totalDead : '');
   col.appendChild(tot);
 
   if (side.units.length === 0) {
-    col.appendChild(el('div', 'Brak jednostek'));
+    col.appendChild(el('div', t('pbsy-brak-jednostek')));
   } else {
     for (const u of side.units) col.appendChild(buildUnitRow(u, role, playerSide));
   }
@@ -404,7 +405,7 @@ function buildCenterPanel(data: PostBattleSummaryData, statusHeading?: string): 
   const body = el('div');
   css(body, { padding: '24px', textAlign: 'center' });
 
-  const subParts = [data.subtitle, data.teren ? 'Teren: ' + data.teren : ''].filter(Boolean);
+  const subParts = [data.subtitle, data.teren ? /*q'*/`${t('pbsy-teren')} ` + data.teren : ''].filter(Boolean);
   if (subParts.length) {
     const sub = el('div');
     css(sub, { fontSize: '11px', color: BATTLE_TEXT_DIM, marginBottom: '12px' });
@@ -421,7 +422,7 @@ function buildCenterPanel(data: PostBattleSummaryData, statusHeading?: string): 
     marginBottom: '6px',
   });
   lbl.textContent = statusHeading
-    ?? (data.mode === 'auto' ? 'Wynik auto-walki' : 'Werdykt');
+    ?? (data.mode === 'auto' ? t('pbsy-wynik-auto-walki') : t('pbsy-werdykt'));
   body.appendChild(lbl);
 
   const big = el('div');
@@ -443,8 +444,8 @@ function buildCenterPanel(data: PostBattleSummaryData, statusHeading?: string): 
     lineHeight: '1.55',
   });
   summary.textContent = losses > 0
-    ? 'Straty \u0142\u0105cznie: ' + losses + ' jednostek zniszczonych.'
-    : 'Brak zniszczonych jednostek \u2014 tylko obra\u017Cenia.';
+    ? /*q'*/`${t('pbsy-straty-lacznie'/*uU*/)} ` + losses + /*q'*/` ${t('pbsy-jednostek-zniszczonych')}`
+    : t('pbsy-brak-zniszczonych-jednostek-ty'/*uU*/);
   body.appendChild(summary);
 
   if (data.lootNote) {
@@ -455,7 +456,7 @@ function buildCenterPanel(data: PostBattleSummaryData, statusHeading?: string): 
       color: BATTLE_GOLD,
       lineHeight: '1.5',
     });
-    lootLine.textContent = '\u0141upy: ' + data.lootNote;
+    lootLine.textContent = /*q'*/`${t('pbsy-lupy'/*uU*/)} ` + data.lootNote;
     body.appendChild(lootLine);
   }
 
@@ -463,7 +464,7 @@ function buildCenterPanel(data: PostBattleSummaryData, statusHeading?: string): 
   return panel;
 }
 
-function buildContinueButton(onContinue: () => void, continueLabel = 'Kontynuuj'): HTMLElement {
+function buildContinueButton(onContinue: () => void, continueLabel = t('pbsy-kontynuuj')): HTMLElement {
   const wrap = el('footer');
   css(wrap, {
     position: 'absolute',

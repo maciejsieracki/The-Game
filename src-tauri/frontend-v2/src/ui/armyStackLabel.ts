@@ -17,6 +17,7 @@ function isNonCombatTypeName(typeName: string): boolean {
 }
 
 // pin-adapter 9b019a7d8 gra/src/game/stack-leader.ts:43-46
+import { valueLabel } from './i18nValues'; // i18n-overlay
 /** Stabilnie: jednostki niebojowe (zwiadowca) na koniec listy. */
 function sortNonCombatLast<T>(items: readonly T[], isNonCombat: (x: T) => boolean): T[] {
   return [...items.filter(x => !isNonCombat(x)), ...items.filter(isNonCombat)];
@@ -29,7 +30,7 @@ export type ArmyCommanderTitle = 'Wódz' | 'Generał';
  * dla zwykłej jednostki sama nazwa typu.
  */
 export function armyStackCardLabel(card: { name: string; commanderTitle?: ArmyCommanderTitle }): string {
-  return card.commanderTitle ? `${card.commanderTitle} — ${card.name}` : card.name;
+  return card.commanderTitle ? `${valueLabel(card.commanderTitle)} — ${card.name}` : card.name;
 }
 
 /**

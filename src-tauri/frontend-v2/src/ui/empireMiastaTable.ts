@@ -27,6 +27,7 @@
 
 /** Definicja jednej kolumny tabeli „Miasta". Kolejność w `MIASTA_TABLE_COLUMNS` = kolejność
  *  wyświetlania, NIEZALEŻNA od widoczności (filtr checkboxów tylko ukrywa/pokazuje). */
+import { t } from '../i18n'; // i18n-overlay
 export interface MiastaColDef {
   id: string;
   /** Tekst nagłówka (bez ikony). */
@@ -43,14 +44,14 @@ export interface MiastaColDef {
  *  kolumna SUROWCE (punkt b) po prawej stronie — układ pionowych linii jak dziś, bez zmiany
  *  kolejności (Maciej 2026-08-12, zadanie punkt (a)). */
 export const MIASTA_TABLE_COLUMNS: readonly MiastaColDef[] = [
-  { id: 'miasto', label: 'MIASTO', width: '1.05fr', toggle: false },
-  { id: 'obyw', label: 'OBYW.', iconId: 'res-population', width: '0.45fr', toggle: true },
-  { id: 'ludnosc', label: 'LUDNOŚĆ', width: '0.75fr', toggle: true },
-  { id: 'wzrost', label: 'WZROST', width: '0.55fr', toggle: true },
-  { id: 'praca', label: 'PRACA', iconId: 'res-work', width: '0.55fr', toggle: true },
-  { id: 'pieniadz', label: 'PIENIĄDZ', iconId: 'res-treasury', width: '0.6fr', toggle: true },
-  { id: 'zywnosc', label: 'ŻYWNOŚĆ', iconId: 'res-food', width: '0.6fr', toggle: true },
-  { id: 'surowce', label: 'SUROWCE', width: '0.95fr', toggle: true },
+  { id: 'miasto', get label() { return t('emte-miasto'); }, width: '1.05fr', toggle: false },
+  { id: 'obyw', get label() { return t('emte-obyw'); }, iconId: 'res-population', width: '0.45fr', toggle: true },
+  { id: 'ludnosc', get label() { return t('emte-ludnosc'); }, width: '0.75fr', toggle: true },
+  { id: 'wzrost', get label() { return t('emte-wzrost'); }, width: '0.55fr', toggle: true },
+  { id: 'praca', get label() { return t('emte-praca'); }, iconId: 'res-work', width: '0.55fr', toggle: true },
+  { id: 'pieniadz', get label() { return t('emte-pieniadz'); }, iconId: 'res-treasury', width: '0.6fr', toggle: true },
+  { id: 'zywnosc', get label() { return t('emte-zywnosc'); }, iconId: 'res-food', width: '0.6fr', toggle: true },
+  { id: 'surowce', get label() { return t('emte-surowce'); }, width: '0.95fr', toggle: true },
 ];
 
 /** Kolumny widoczne wg zbioru ukrytych id — kolejność z `MIASTA_TABLE_COLUMNS` zachowana.

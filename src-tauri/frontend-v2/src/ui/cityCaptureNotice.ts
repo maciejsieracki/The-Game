@@ -5,6 +5,7 @@
 
 import { brandIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 const OVERLAY_ID = 'city-capture-notice';
 
@@ -192,13 +193,13 @@ function reportRowsHtml(rows: readonly CaptureReportRow[] | undefined, title?: s
   const moreHtml = moreRows.length === 0 ? '' :
     '<details class="civ-ccn-more">'
       + '<summary class="civ-ccn-more-sum">'
-        + '<span>Pokaż wszystkie surowce (' + moreRows.length + ')</span>'
+        + /*q'*/`<span>${t('ccn-show-all-resources')}` + moreRows.length + ')</span>'
         + '<span class="civ-ccn-more-chevron">▸</span>'
       + '</summary>'
       + '<div class="civ-ccn-more-body">' + moreRows.map(rowHtml).join('') + '</div>'
     + '</details>';
   return '<div class="civ-ccn-rows">'
-    + '<div class="civ-ccn-rows-hdr">' + esc(title ?? 'Bilans zdobycia') + '</div>'
+    + '<div class="civ-ccn-rows-hdr">' + esc(title ?? t('ccn-balance-title')) + '</div>'
     + mainRows.map(rowHtml).join('')
     + moreHtml
     + '</div>';
@@ -254,10 +255,10 @@ export function showCityCaptureNotice(
   box.innerHTML =
     '<div class="civ-ccn-hdr">' +
       '<div class="civ-ccn-ic">' + modalIcon('cp-buildings', 24) + '</div>' +
-      '<div class="civ-ccn-title">' + (eliminated ? 'ELIMINACJA!' : 'Miasto zdobyte') + '</div>' +
+      '<div class="civ-ccn-title">' + (eliminated ? t('ccn-elimination') : t('ccn-city-captured')) + '</div>' +
       '<div class="civ-ccn-name">' + esc(cityName) + '</div>' +
       (eliminated
-        ? '<div class="civ-ccn-elim-sub">' + esc(eliminated) + ' — ostatnie miasto przejęte, cywilizacja wyeliminowana</div>'
+        ? '<div class="civ-ccn-elim-sub">' + esc(eliminated) + /*q'*/` ${t('ccn-last-city')}</div>`
           // Ścieżka zapasowa: jeden sklejony string pokazujemy WYŁĄCZNIE gdy wołający nie dał
           // wierszy (GOAL 2 — inaczej ta sama treść byłaby na ekranie dwa razy).
           + (eliminatedDetails && !hasRows
@@ -268,8 +269,8 @@ export function showCityCaptureNotice(
     '</div>' +
     '<div class="civ-ccn-foot">' +
       '<div class="civ-ccn-actions">' +
-        '<button type="button" class="civ-ccn-btn civ-ccn-btn-primary" data-enter>Wejdź do miasta</button>' +
-        '<button type="button" class="civ-ccn-btn civ-ccn-btn-secondary" data-stay>Wróć na mapę</button>' +
+        /*q'*/`<button type="button" class="civ-ccn-btn civ-ccn-btn-primary" data-enter>${t('ccn-enter-city')}</button>` +
+        /*q'*/`<button type="button" class="civ-ccn-btn civ-ccn-btn-secondary" data-stay>${t('ccn-back-to-map')}</button>` +
       '</div>' +
     '</div>';
 
@@ -328,7 +329,7 @@ export function showCaptureReportNotice(opts: {
     '</div>' +
     '<div class="civ-ccn-foot">' +
       '<div class="civ-ccn-actions">' +
-        '<button type="button" class="civ-ccn-btn civ-ccn-btn-primary" data-close>Zamknij</button>' +
+        /*q'*/`<button type="button" class="civ-ccn-btn civ-ccn-btn-primary" data-close>${t('ccn-close')}</button>` +
       '</div>' +
     '</div>';
 

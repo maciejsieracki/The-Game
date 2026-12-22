@@ -41,6 +41,8 @@ import { renderNegotiationTableDealSideHtml, negotiationTableDealSideHasContent 
 import {
   renderPnBalancePanelHtml,
 } from './diplomacyAcceptanceBalance';
+import { t as tx } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 /** P5.6: web `TRAKTAT_HANDLOWY_LABEL` (`game/diplomacy-display.ts:279`) → `StaticCatalogDto.labels`. */
 const TRAKTAT_HANDLOWY_LABEL = staticCatalog().labels.traktatHandlowyLabel;
@@ -63,10 +65,10 @@ function audienceActionStatusNote(
   action: Pick<AudienceAction, 'locked' | 'enabled' | 'lockNote' | 'tooltip' | 'active'>,
   onTable = false,
 ): string {
-  if (onTable) return 'na stole — Przyjmij w PN';
-  if (action.active) return 'już zawarta';
+  if (onTable) return tx('dae-na-stole-przyjmij-w');
+  if (action.active) return tx('dae-juz-zawarta');
   if (action.locked || !action.enabled) {
-    return action.lockNote || action.tooltip || 'Niedostępne';
+    return action.lockNote || action.tooltip || tx('dae-niedostepne');
   }
   return '';
 }
@@ -76,7 +78,7 @@ function audienceActionBarLockNote(
   action: Pick<AudienceAction, 'enabled' | 'lockNote' | 'tooltip' | 'locked'> | undefined,
 ): string {
   if (!action || action.enabled) return '';
-  return action.lockNote || action.tooltip || 'Niedostępne';
+  return action.lockNote || action.tooltip || tx('dae-niedostepne');
 }
 
 function escWiarygodnoscHtml(s: string): string {
@@ -577,7 +579,7 @@ function openCounterNegotiationModal(
   if (!negCtx) return;
   const syntheticAction: AudienceAction = {
     id: row.uiActionId,
-    label: row.actionLabel ?? 'Kontroferta',
+    label: row.actionLabel ?? tx('dae-kontroferta'),
     enabled: true,
   };
   if (usesTreatyOrTradeBasket(row.uiActionId)) {
@@ -595,8 +597,8 @@ function openCounterNegotiationModal(
       () => { /* anulowano */ },
       row.counterInitial,
       {
-        dialogTitle: isOwnEdit ? 'Edytuj swoją propozycję' : 'Edytuj propozycję na stole',
-        submitLabel: isOwnEdit ? 'Zapisz zmiany' : 'Wyślij kontrofertę',
+        dialogTitle: isOwnEdit ? tx('dae-edytuj-swoja-propozycje') : tx('dae-edytuj-propozycje-na-stole'),
+        submitLabel: isOwnEdit ? tx('dae-zapisz-zmiany') : tx('dae-wyslij-kontroferte'),
       },
     );
     return;
@@ -1103,8 +1105,8 @@ function signedDelta(n: number): string {
 }
 
 function penaltyKindLabel(kind: DiploPenaltyPreviewLine['kind']): string {
-  if (kind === 'wiarygodnosc') return 'Wiarygodność';
-  if (kind === 'zaufanie') return 'Zaufanie';
+  if (kind === 'wiarygodnosc') return tx('dae-wiarygodnosc');
+  if (kind === 'zaufanie') return tx('dae-zaufanie');
   return '';
 }
 
@@ -1118,7 +1120,7 @@ function penaltyBlockHtml(preview: DiploPenaltyPreview | undefined): string {
       + esc(l.reason) + '</li>';
   }).join('');
   return '<div class="cd-penalty-wrap">' +
-    '<p class="cd-penalty-title">Czy na pewno? Skutki tej decyzji:</p>' +
+    /*q'*/`<p class="cd-penalty-title">${tx('dae-czy-na-pewno-skutki')}</p>` +
     '<ul class="cd-penalty-list">' + items + '</ul></div>';
 }
 
@@ -1144,25 +1146,25 @@ export function showWarConsentModal(opts: WarConsentModalOptions): void {
   modalOverlay.className = 'civ-diplo-modal-overlay';
   const attackBlock = showAttack
     ? '<div class="cd-war-opt">' +
-        '<p class="cd-war-opt-title"><strong>Atakuj bez wypowiedzenia</strong> — wojna od razu i atak w tej turze</p>' +
+        /*q'*/`<p class="cd-war-opt-title"><strong>${tx('dae-atakuj-bez-wypowiedzenia')}</strong> — ${tx('dae-wojna-od-razu-i')}</p>` +
         penaltyBlockHtml(opts.previewDeclareAndAttack ?? opts.previewDeclareOnly) +
       '</div>'
     : '';
   modalOverlay.innerHTML =
     '<div class="civ-diplo-modal cd-war-consent-modal" role="dialog" aria-modal="true">' +
-      '<h3>Konflikt z ' + esc(opts.civName) + '</h3>' +
-      '<p class="cd-war-lead">Nie jesteście w stanie wojny. Wybierz, jak chcesz postąpić:</p>' +
+      /*q'*/`<h3>${tx('dae-konflikt-z')} ` + esc(opts.civName) + '</h3>' +
+      /*q'*/`<p class="cd-war-lead">${tx('dae-nie-jestescie-w-stanie')}</p>` +
       '<div class="cd-war-opt">' +
-        '<p class="cd-war-opt-title"><strong>Wypowiedz wojnę</strong> — bez ataku w tej turze (karencja N1)</p>' +
+        /*q'*/`<p class="cd-war-opt-title"><strong>${tx('dae-wypowiedz-wojne')}</strong> — ${tx('dae-bez-ataku-w-tej')}</p>` +
         penaltyBlockHtml(opts.previewDeclareOnly) +
       '</div>' +
       attackBlock +
       '<div class="cd-modal-btns cd-war-consent-btns">' +
-        '<button type="button" class="dip-gold-btn cd-war-declare-only">Wypowiedz wojnę</button>' +
+        /*q'*/`<button type="button" class="dip-gold-btn cd-war-declare-only">${tx('dae-wypowiedz-wojne')}</button>` +
         (showAttack
-          ? '<button type="button" class="dip-gold-btn cd-war-attack-now" style="border-color:rgba(200,64,64,.5);color:#e08a8a;">Atakuj bez wypowiedzenia</button>'
+          ? /*q'*/`<button type="button" class="dip-gold-btn cd-war-attack-now" style="border-color:rgba(200,64,64,.5);color:#e08a8a;">${tx('dae-atakuj-bez-wypowiedzenia')}</button>`
           : '') +
-        '<button type="button" class="dip-muted-btn cd-modal-cancel">Anuluj</button>' +
+        /*q'*/`<button type="button" class="dip-muted-btn cd-modal-cancel">${tx('dae-anuluj')}</button>` +
       '</div></div>';
   document.body.appendChild(modalOverlay);
   const close = (): void => {
@@ -1200,16 +1202,16 @@ export function showAllianceObligationModal(opts: AllianceObligationModalOptions
   modalOverlay.className = 'civ-diplo-modal-overlay';
   modalOverlay.innerHTML =
     '<div class="civ-diplo-modal cd-war-consent-modal" role="dialog" aria-modal="true">' +
-      '<h3>Obowiązek sojuszu</h3>' +
-      '<p class="cd-war-lead">Sojusznik <strong>' + esc(opts.allyName) + '</strong> wymaga, '
-      + 'żebyś wypowiedział wojnę: <strong>' + esc(opts.targetName) + '</strong>.</p>' +
+      /*q'*/`<h3>${tx('dae-obowiazek-sojuszu')}</h3>` +
+      /*q'*/`<p class="cd-war-lead">${tx('dae-sojusznik')} <strong>` + esc(opts.allyName) + /*q'*/`</strong> ${tx('dae-wymaga')} `
+      + /*q'*/`${tx('dae-zebys-wypowiedzial-wojne')} <strong>` + esc(opts.targetName) + '</strong>.</p>' +
       '<div class="cd-war-opt">' +
-        '<p class="cd-war-opt-title"><strong>Odmowa</strong> — kara Wiarygodności i zerwanie sojuszu</p>' +
+        /*q'*/`<p class="cd-war-opt-title"><strong>${tx('dae-odmowa')}</strong> — ${tx('dae-kara-wiarygodnosci-i-zerwanie')}</p>` +
         penaltyBlockHtml(opts.previewRefuse) +
       '</div>' +
       '<div class="cd-modal-btns cd-war-consent-btns">' +
-        '<button type="button" class="dip-gold-btn cd-alliance-fulfill">Wypełnij sojusz</button>' +
-        '<button type="button" class="dip-muted-btn cd-alliance-refuse" style="border-color:rgba(200,64,64,.5);color:#e08a8a;">Odmów (kara)</button>' +
+        /*q'*/`<button type="button" class="dip-gold-btn cd-alliance-fulfill">${tx('dae-wypelnij-sojusz')}</button>` +
+        /*q'*/`<button type="button" class="dip-muted-btn cd-alliance-refuse" style="border-color:rgba(200,64,64,.5);color:#e08a8a;">${tx('dae-odmow-kara')}</button>` +
       '</div></div>';
   document.body.appendChild(modalOverlay);
   const close = (): void => {
@@ -1238,12 +1240,12 @@ export function showWarConfirmModal(
   modalOverlay.className = 'civ-diplo-modal-overlay';
   modalOverlay.innerHTML =
     '<div class="civ-diplo-modal" role="dialog" aria-modal="true">' +
-      '<h3>Wypowiedzieć wojnę?</h3>' +
-      '<p>Na pewno wypowiadasz wojnę <strong>' + esc(civName) + '</strong>?</p>' +
+      /*q'*/`<h3>${tx('dae-wypowiedziec-wojne')}</h3>` +
+      /*q'*/`<p>${tx('dae-na-pewno-wypowiadasz-wojne')} <strong>` + esc(civName) + '</strong>?</p>' +
       penaltyBlockHtml(penaltyPreview) +
       '<div class="cd-modal-btns">' +
-        '<button type="button" class="dip-muted-btn cd-modal-cancel">Anuluj</button>' +
-        '<button type="button" class="dip-gold-btn cd-modal-ok" style="border-color:rgba(200,64,64,.5);color:#e08a8a;">Tak</button>' +
+        /*q'*/`<button type="button" class="dip-muted-btn cd-modal-cancel">${tx('dae-anuluj')}</button>` +
+        /*q'*/`<button type="button" class="dip-gold-btn cd-modal-ok" style="border-color:rgba(200,64,64,.5);color:#e08a8a;">${tx('dae-tak')}</button>` +
       '</div></div>';
   document.body.appendChild(modalOverlay);
   const close = (): void => {
@@ -1270,12 +1272,12 @@ export function showBreakTreatyConfirmModal(
   modalOverlay.className = 'civ-diplo-modal-overlay';
   modalOverlay.innerHTML =
     '<div class="civ-diplo-modal" role="dialog" aria-modal="true">' +
-      '<h3>Zerwać traktat?</h3>' +
-      '<p>Na pewno zrywasz: <strong>' + esc(treatyLabel) + '</strong>?</p>' +
+      /*q'*/`<h3>${tx('dae-zerwac-traktat')}</h3>` +
+      /*q'*/`<p>${tx('dae-na-pewno-zrywasz')} <strong>` + esc(treatyLabel) + '</strong>?</p>' +
       penaltyBlockHtml(penaltyPreview) +
       '<div class="cd-modal-btns">' +
-        '<button type="button" class="dip-muted-btn cd-modal-cancel">Anuluj</button>' +
-        '<button type="button" class="dip-gold-btn cd-modal-ok" style="border-color:rgba(200,64,64,.5);color:#e08a8a;">Zerwij</button>' +
+        /*q'*/`<button type="button" class="dip-muted-btn cd-modal-cancel">${tx('dae-anuluj')}</button>` +
+        /*q'*/`<button type="button" class="dip-gold-btn cd-modal-ok" style="border-color:rgba(200,64,64,.5);color:#e08a8a;">${tx('dae-zerwij')}</button>` +
       '</div></div>';
   document.body.appendChild(modalOverlay);
   const close = (): void => {
@@ -1295,14 +1297,14 @@ function formalBannerHtml(st: DiplomacyAudienceState): string {
   const icon = dipBrandIconHtml(iconByKind[st.formalStatus.kind] ?? 'dip-peace', 19, 'da-b-ic');
   const detail = st.formalStatusDetail;
   const subParts: string[] = [];
-  if (detail?.sinceTurns !== undefined) subParts.push('obowiązuje od ' + detail.sinceTurns + ' tur');
-  if (detail?.breakPenaltyLabel) subParts.push('zerwanie: ' + detail.breakPenaltyLabel);
+  if (detail?.sinceTurns !== undefined) subParts.push(/*q'*/`${tx('dae-obowiazuje-od')} ` + detail.sinceTurns + /*q'*/` ${tx('dae-tur')}`);
+  if (detail?.breakPenaltyLabel) subParts.push(/*q'*/`${tx('dae-zerwanie')} ` + detail.breakPenaltyLabel);
   const sub = subParts.length > 0
     ? '<span class="da-b-sub">' + esc(subParts.join(' · ')) + '</span>'
     : '';
   return (
     '<div class="da-banner da-tone-' + st.formalStatus.kind + '"' +
-    ' title="Formalny stan umów — odrębny od nastawienia (Zaufanie/Respekt)">' +
+    /*q'*/` title="${tx('dae-formalny-stan-umow-odrebny')}">` +
     icon + '<span class="da-b-lbl">' + esc(st.formalStatus.label.toUpperCase()) + '</span>' + sub +
     '</div>'
   );
@@ -1332,11 +1334,11 @@ function personalityTagsHtml(tags: readonly string[] | undefined): string {
 
 function cultureLineHtml(st: DiplomacyAudienceState): string {
   if (!st.otherCultureLabel?.trim()) return '';
-  let html = '<div class="da-culture">Kultura: <b>' + esc(st.otherCultureLabel.trim()) + '</b>';
+  let html = /*q'*/`<div class="da-culture">${tx('dae-kultura')} <b>` + esc(st.otherCultureLabel.trim()) + '</b>';
   if (st.cultureCircleSame === true) {
-    html += ' · <span style="color:#7ad0a0">ten sam okręg</span>';
+    html += /*q'*/` · <span style="color:#7ad0a0">${tx('dae-ten-sam-okreg')}</span>`;
   } else if (st.cultureCircleSame === false) {
-    html += ' · <span style="color:#d4a870">obca kultura</span>';
+    html += /*q'*/` · <span style="color:#d4a870">${tx('dae-obca-kultura')}</span>`;
   }
   html += '</div>';
   return html;
@@ -1362,9 +1364,9 @@ function civNameHtml(civName: string, ikonaId: string | undefined, displayIkonaI
 type GoodsAccordionSide = 'player' | 'other';
 
 const GOODS_CAT_LABELS: Readonly<Record<keyof TradeGoodsCategories, string>> = {
-  surowce: 'Surowce',
-  technologie: 'Technologie',
-  inne: 'Inne',
+  get surowce() { return tx('dae-surowce'); },
+  get technologie() { return tx('dae-technologie'); },
+  get inne() { return tx('dae-inne'); },
 };
 
 const GOODS_CAT_ORDER: readonly (keyof TradeGoodsCategories)[] = ['surowce', 'technologie', 'inne'];
@@ -1377,7 +1379,7 @@ const goodsCatExpanded: Record<GoodsAccordionSide, Set<string>> = {
 
 function goodsCategoriesHtml(cats: TradeGoodsCategories | undefined, side: GoodsAccordionSide): string {
   if (!cats) {
-    return '<div class="da-goods-empty">Brak danych o dobrach</div>';
+    return /*q'*/`<div class="da-goods-empty">${tx('dae-brak-danych-o-dobrach')}</div>`;
   }
   let html = '<div class="da-goods-acc" data-goods-side="' + side + '">';
   for (const key of GOODS_CAT_ORDER) {
@@ -1436,26 +1438,26 @@ function playerCardHtml(st: DiplomacyAudienceState): string {
         '</div>' +
       '</div>' +
       '<div>' +
-        '<div class="da-sec-title">Atrybuty</div>' +
-        attrBarHtml('Moc militarna', String(st.playerPower ?? 0), powerPct, 'you') +
-        (potencjal ? attrBarHtml('Potencjał sojuszniczy', potencjal.label, potencjal.pct, 'gold') : '') +
+        /*q'*/`<div class="da-sec-title">${tx('dae-atrybuty')}</div>` +
+        attrBarHtml(tx('dae-moc-militarna'), String(st.playerPower ?? 0), powerPct, 'you') +
+        (potencjal ? attrBarHtml(tx('dae-potencjal-sojuszniczy'), potencjal.label, potencjal.pct, 'gold') : '') +
       '</div>' +
       (st.playerWiarygodnosc !== undefined
         ? '<div>' +
-            '<div class="da-sec-title">Reputacja</div>' +
+            /*q'*/`<div class="da-sec-title">${tx('dae-reputacja')}</div>` +
             credibilityBarHtml(st.playerWiarygodnosc, st.playerWiarygodnoscRozbicie, st.playerWiarygodnoscView) +
             credibilityBreakdownHtml(st.playerWiarygodnoscBreakdown, st.playerWiarygodnoscRozbicie) +
           '</div>'
         : '') +
       '<div>' +
-        '<div class="da-sec-title">Skarbiec</div>' +
-        '<div class="da-attr-row"><span>Pieniądz (¤)</span><span class="v">' + skarbiec + '</span></div>' +
+        /*q'*/`<div class="da-sec-title">${tx('dae-skarbiec')}</div>` +
+        /*q'*/`<div class="da-attr-row"><span>${tx('dae-pieniadz')}</span><span class="v">` + skarbiec + '</span></div>' +
         (dochod !== undefined
-          ? '<div class="da-attr-row"><span>Dochód</span><span class="v">' + (dochod >= 0 ? '+' : '') + dochod + ' / turę</span></div>'
+          ? /*q'*/`<div class="da-attr-row"><span>${tx('dae-dochod')}</span><span class="v">` + (dochod >= 0 ? '+' : '') + dochod + /*q'*/` ${tx('dae-ture')}</span></div>`
           : '') +
       '</div>' +
       '<div>' +
-        '<div class="da-sec-title">Dobra handlowe</div>' +
+        /*q'*/`<div class="da-sec-title">${tx('dae-dobra-handlowe')}</div>` +
         goodsCategoriesHtml(st.playerGoodsCats, 'player') +
       '</div>' +
     '</div>'
@@ -1482,7 +1484,7 @@ export function otherCardHtml(st: DiplomacyAudienceState): string {
         civNameHtml(st.otherCivName, st.otherIkonaId, st.otherIkonaId) +
         otherLeaderHtml(st) +
         '<div class="da-civtitle-row">' +
-          '<div class="da-civtitle">' + esc(st.otherTitle) + (st.otherEpochLabel ? ' · ' + esc(st.otherEpochLabel) : '') + '</div>' +
+          '<div class="da-civtitle">' + esc(st.otherTitle) + (st.otherEpochLabel ? ' · ' + esc(valueLabel(st.otherEpochLabel)) : '') + '</div>' +
           (st.otherWiarygodnosc !== undefined
             ? wiarygodnoscBadgeHtml(st.otherWiarygodnosc, st.otherWiarygodnoscView)
             : '') +
@@ -1490,18 +1492,18 @@ export function otherCardHtml(st: DiplomacyAudienceState): string {
         stanceBadgeHtml(st) +
       '</div>' +
       '<div>' +
-        '<div class="da-sec-title">Atrybuty</div>' +
-        attrBarHtml('Moc militarna', String(st.otherPower ?? 0), powerPct, 'them') +
-        (potencjal ? attrBarHtml('Potencjał sojuszniczy', potencjal.label, potencjal.pct, 'gold') : '') +
+        /*q'*/`<div class="da-sec-title">${tx('dae-atrybuty')}</div>` +
+        attrBarHtml(tx('dae-moc-militarna'), String(st.otherPower ?? 0), powerPct, 'them') +
+        (potencjal ? attrBarHtml(tx('dae-potencjal-sojuszniczy'), potencjal.label, potencjal.pct, 'gold') : '') +
       '</div>' +
       '<div>' +
-        '<div class="da-sec-title">Relacje z Tobą</div>' +
-        progressBarHtml('Zaufanie', relScores.zaufanie, 100, undefined, 'trust', st.zaufanieDeltaPerTurn) +
-        progressBarHtml('Respekt', relScores.respekt, 100, RESPEKT_TOOLTIP_PL, 'respect') +
+        /*q'*/`<div class="da-sec-title">${tx('dae-relacje-z-toba')}</div>` +
+        progressBarHtml(tx('dae-zaufanie'), relScores.zaufanie, 100, undefined, 'trust', st.zaufanieDeltaPerTurn) +
+        progressBarHtml(tx('dae-respekt'), relScores.respekt, 100, /*=RESPEKT_TOOLTIP_PL*/tx('dae-respekt-jak-duza-jest'), 'respect') +
         relacjaTotalHtml(st) +
       '</div>' +
       '<div>' +
-        '<div class="da-sec-title">Dobra handlowe</div>' +
+        /*q'*/`<div class="da-sec-title">${tx('dae-dobra-handlowe')}</div>` +
         goodsCategoriesHtml(st.otherGoodsCats, 'other') +
       '</div>' +
       otherRelationsSectionHtml(st.otherRelations) +
@@ -1522,11 +1524,11 @@ function otherRelationsSectionHtml(rel: AudienceOtherRelations | undefined): str
   if (!rel) return '';
   return (
     '<div>' +
-      '<div class="da-sec-title">Relacje z innymi</div>' +
-      relationPartnerListHtml('W stanie wojny z', rel.wars) +
-      relationPartnerListHtml('W sojuszu z', rel.alliances) +
-      relationPartnerListHtml('Pakt o nieagresji z', rel.naps) +
-      relationPartnerListHtml('Handluje z', rel.deals) +
+      /*q'*/`<div class="da-sec-title">${tx('dae-relacje-z-innymi')}</div>` +
+      relationPartnerListHtml(tx('dae-w-stanie-wojny-z'), rel.wars) +
+      relationPartnerListHtml(tx('dae-w-sojuszu-z'), rel.alliances) +
+      relationPartnerListHtml(tx('dae-pakt-o-nieagresji-z'), rel.naps) +
+      relationPartnerListHtml(tx('dae-handluje-z'), rel.deals) +
     '</div>'
   );
 }
@@ -1535,10 +1537,10 @@ function relationPartnerListHtml(title: string, partners: readonly AudienceRelat
   let html = '<div class="da-rel-partner-group">' +
     '<div class="da-rel-partner-title">' + esc(title) + '</div>';
   if (partners.length === 0) {
-    html += '<div class="da-rel-partner-empty">Brak.</div>';
+    html += /*q'*/`<div class="da-rel-partner-empty">${tx('dae-brak')}</div>`;
   } else {
     for (const p of partners) {
-      html += '<div class="da-rel-partner-row">' + esc(p.isPlayer ? 'Ty' : p.name) + '</div>';
+      html += '<div class="da-rel-partner-row">' + esc(p.isPlayer ? tx('dae-ty') : p.name) + '</div>';
     }
   }
   html += '</div>';
@@ -1550,14 +1552,14 @@ function relacjaTotalHtml(st: DiplomacyAudienceState): string {
   const relTotal = st.relacjaTotal ?? (st.zaufanie + st.respekt);
   const pct = Math.max(0, Math.min(100, Math.round((relTotal / 200) * 100)));
   const tip = ' title="' + esc(
-    'Relacja = Zaufanie + Respekt (0–200). Punkt balansu: 100. '
-    + 'Wpływa na wymagane PW traktatów (±90%) i fair-min wymiany.',
+    /*q'*/`${tx('dae-relacja-zaufanie-respekt-0')} `
+    + tx('dae-wplywa-na-wymagane-pw'),
   ) + '"';
   return (
     '<div class="da-rel-row relacja-total"' + tip + '>'
-    + '<span>Relacja</span>'
+    + /*q'*/`<span>${tx('dae-relacja')}</span>`
     + '<span class="v">' + relTotal + ' / 200' + formatPerTurnDelta(st.relacjaDeltaPerTurn) + '</span>'
-    + '<span class="da-rel-sum-hint">(Zaufanie + Respekt)</span>'
+    + /*q'*/`<span class="da-rel-sum-hint">${tx('dae-zaufanie-respekt')}</span>`
     + '</div>'
     + '<div class="da-rbar relacja-total"><i style="width:' + pct + '%"></i></div>'
   );
@@ -1567,7 +1569,7 @@ function formatPerTurnDelta(delta: number | undefined): string {
   if (delta === undefined || !Number.isFinite(delta) || delta === 0) return '';
   const sign = delta > 0 ? '+' : '';
   const val = Number.isInteger(delta) ? String(delta) : delta.toFixed(1);
-  return ' <span class="da-per-turn">' + sign + val + ' / turę</span>';
+  return ' <span class="da-per-turn">' + sign + val + /*q'*/` ${tx('dae-ture')}</span>`;
 }
 
 function progressBarHtml(
@@ -1598,14 +1600,14 @@ function credibilityBarHtml(value: number, rozbicie?: WiarygodnoscRozbicie, view
   const tipBody = view?.tooltip ?? '';
   const tip = ' title="' + esc(tipBody) + '"';
   const hint = rozbicie && (rozbicie.trwalyZyciorys !== 0 || rozbicie.biezaceUczynki !== 0)
-    ? '<div class="da-credibility-hint">życiorys '
+    ? /*q'*/`<div class="da-credibility-hint">${tx('dae-zyciorys')} `
       + formatCredibilityHintPkt(rozbicie.trwalyZyciorys)
-      + ' · bieżące '
+      + /*q'*/` · ${tx('dae-biezace')} `
       + formatCredibilityHintPkt(rozbicie.biezaceUczynki)
       + '</div>'
     : '';
   return (
-    '<div class="da-rel-row credibility"' + tip + '><span>Wiarygodność</span><span class="v">' + signed + ' · ' + esc(band) + '</span></div>' +
+    '<div class="da-rel-row credibility"' + tip + /*q'*/`><span>${tx('dae-wiarygodnosc')}</span><span class="v">` + signed + ' · ' + esc(band) + '</span></div>' +
     '<div class="da-rbar credibility"><i style="width:' + pct + '%"></i></div>' +
     hint
   );
@@ -1629,7 +1631,7 @@ function credibilityBreakdownHtml(
     const rounded = Math.round(v * 10) / 10;
     const sign = rounded > 0 ? '+' : '';
     const body = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace('.', ',');
-    return sign + body + (perTurn ? ' / turę' : '');
+    return sign + body + (perTurn ? /*q'*/` ${tx('dae-ture')}` : '');
   };
   const rows: string[] = [];
   for (const f of breakdown.pozytywne) {
@@ -1645,16 +1647,16 @@ function credibilityBreakdownHtml(
     );
   }
   if (rows.length === 0) {
-    rows.push('<div class="da-empty" style="padding:4px 8px">Brak zdarzeń — tylko start.</div>');
+    rows.push(/*q'*/`<div class="da-empty" style="padding:4px 8px">${tx('dae-brak-zdarzen-tylko-start')}</div>`);
   }
   const foot = rozbicie
-    ? 'Suma składowych (przed klamrą): <b>'
+    ? /*q'*/`${tx('dae-suma-skladowych-przed-klamra')} <b>`
       + formatCredibilityHintPkt(rozbicie.startowa + rozbicie.trwalyZyciorys + rozbicie.biezaceUczynki)
-      + '</b> · klamra: <b>' + formatCredibilityHintPkt(rozbicie.razem) + '</b>'
+      + /*q'*/`</b> · ${tx('dae-klamra')} <b>` + formatCredibilityHintPkt(rozbicie.razem) + '</b>'
     : '';
   return (
     '<div class="da-credbreak">' +
-      '<div class="da-credbreak-h">Rejestr Wiarygodności</div>' +
+      /*q'*/`<div class="da-credbreak-h">${tx('dae-rejestr-wiarygodnosci')}</div>` +
       rows.join('') +
       (foot ? '<div class="da-credbreak-foot">' + foot + '</div>' : '') +
     '</div>'
@@ -1712,15 +1714,15 @@ const ACTION_BAR_SVG: Record<string, string> = {
 
 /** Mapowanie przycisk paska → id akcji z siatki (data/diplomacy.json akcje_dyplomatyczne). */
 const ACTION_BAR_SPECS: ReadonlyArray<{ svg: keyof typeof ACTION_BAR_SVG; aid: string; label: string; extraCls?: string }> = [
-  { svg: 'war', aid: '11', label: 'Wypowiedz wojnę', extraCls: 'warbtn' },
-  { svg: 'peace', aid: '10', label: 'Zaproponuj pokój', extraCls: 'peacebtn' },
-  { svg: 'alliance', aid: '3', label: 'Sojusz' },
-  { svg: 'pact', aid: '2', label: 'Pakt o nieagresji' },
+  { svg: 'war', aid: '11', get label() { return tx('dae-wypowiedz-wojne'); }, extraCls: 'warbtn' },
+  { svg: 'peace', aid: '10', get label() { return tx('dae-zaproponuj-pokoj'); }, extraCls: 'peacebtn' },
+  { svg: 'alliance', aid: '3', get label() { return tx('dae-sojusz'); } },
+  { svg: 'pact', aid: '2', get label() { return tx('dae-pakt-o-nieagresji'); } },
   { svg: 'trade', aid: '5', label: TRAKTAT_HANDLOWY_LABEL },
-  { svg: 'trade', aid: '14', label: 'Umowa wymiany' },
-  { svg: 'gift', aid: '13', label: 'Przekaż dar' },
-  { svg: 'vassal', aid: '12', label: 'Wasalizacja' },
-  { svg: 'vassal', aid: '15', label: 'Wchłonięcie' },
+  { svg: 'trade', aid: '14', get label() { return tx('dae-umowa-wymiany'); } },
+  { svg: 'gift', aid: '13', get label() { return tx('dae-przekaz-dar'); } },
+  { svg: 'vassal', aid: '12', get label() { return tx('dae-wasalizacja'); } },
+  { svg: 'vassal', aid: '15', get label() { return tx('dae-wchloniecie'); } },
 ];
 
 /**
@@ -1757,12 +1759,12 @@ export function actionBarHtml(st: DiplomacyAudienceState): string {
 
   const handel = byId.get('14');
   const handelEnabled = handel ? handel.enabled : false;
-  const qdTitle = handelEnabled ? 'auto-uczciwa wymiana' : (handel?.lockNote || handel?.tooltip || 'Wymiana niedostępna');
+  const qdTitle = handelEnabled ? tx('dae-auto-uczciwa-wymiana') : (handel?.lockNote || handel?.tooltip || tx('dae-wymiana-niedostepna'));
   const qdLockNote = handelEnabled ? '' : audienceActionBarLockNote(handel);
   const quickdealBtn =
     '<button type="button" class="da-quickdeal"' + (handelEnabled ? '' : ' disabled') +
     ' title="' + esc(qdTitle) + '" aria-label="' + esc(qdTitle) + '">' + ACTION_BAR_SVG.quickdeal +
-    '<span>SZYBKA WYMIANA<small>auto-uczciwa oferta</small></span></button>';
+    /*q'*/`<span>${tx('dae-szybka-wymiana')}<small>${tx('dae-auto-uczciwa-oferta')}</small></span></button>`;
   const quickdeal =
     '<span class="da-abtn-cell">' + quickdealBtn +
     (qdLockNote ? '<span class="da-abtn-note" title="' + esc(qdLockNote) + '">' + esc(qdLockNote) + '</span>' : '') +
@@ -1800,7 +1802,7 @@ function baseRelationWarning(actionId: string): { reason: string } | null {
   if (!cfg?.previewNegotiation) return null;
   const preview = cfg.previewNegotiation(cfg.ownerId, { actionId });
   if (preview.accepted) return null;
-  return { reason: preview.reason ?? 'Warunki relacji niespełnione' };
+  return { reason: preview.reason ?? tx('dae-warunki-relacji-niespelnione') };
 }
 
 /**
@@ -1864,17 +1866,17 @@ export function dealsColumnHtml(st: DiplomacyAudienceState): string {
     if (onTableAllowsMore) cls += ' on-table-ok';
     if (relWarn) cls += ' rel-warn';
     const statusNote = onTableAllowsMore
-      ? 'na stole: ' + onTableCountForType + ' — dodaj kolejną'
+      ? /*q'*/`${tx('dae-na-stole')} ` + onTableCountForType + /*q'*/` — ${tx('dae-dodaj-kolejna')}`
       : relWarn
-        ? 'wymaga wyższej Relacji'
+        ? tx('dae-wymaga-wyzszej-relacji')
         : audienceActionStatusNote(a, onTableBlocks);
     const lockReason = a.lockNote || (isLocked && a.tooltip ? a.tooltip : '');
     const hoverTip = onTableBlocks
-      ? 'Ta umowa już leży na stole negocjacji — użyj Przyjmij przy panelu PW lub Odrzuć, aby wycofać'
+      ? tx('dae-ta-umowa-juz-lezy')
       : onTableAllowsMore
-        ? 'Na stole jest już ' + onTableCountForType + ' tego typu — możesz dodać kolejną umowę'
+        ? /*q'*/`${tx('dae-na-stole-jest-juz')} ` + onTableCountForType + /*q'*/` ${tx('dae-tego-typu-mozesz-dodac')}`
         : a.active
-          ? 'Umowa już zawarta'
+          ? tx('dae-umowa-juz-zawarta')
           : relWarn
             ? relWarn.reason
             : (a.opis || lockReason || a.tooltip || a.label);
@@ -1905,13 +1907,13 @@ export function dealsColumnHtml(st: DiplomacyAudienceState): string {
     .map(r => r.html)
     .join('');
   const multiHint = ownPendingCount > 0
-    ? '<div class="da-multi-deal-hint">Na stole: <b>' + ownPendingCount
-      + '</b> · dodaj kolejną umowę z listy · jeden bilans PW — jedno Przyjmij/Odrzuć; niechcianą pozycję najpierw Usuń</div>'
+    ? /*q'*/`<div class="da-multi-deal-hint">${tx('dae-na-stole-2')} <b>` + ownPendingCount
+      + /*q'*/`</b> · ${tx('dae-dodaj-kolejna-umowe-z')}</div>`
     : '';
   return (
     '<div class="da-col da-col-deals">' +
-      '<h3>Możliwe umowy<span class="cnt">' + visible.length + '</span></h3>' +
-      (items || '<div class="da-empty">Brak dostępnych akcji.</div>') +
+      /*q'*/`<h3>${tx('dae-mozliwe-umowy')}<span class="cnt">` + visible.length + '</span></h3>' +
+      (items || /*q'*/`<div class="da-empty">${tx('dae-brak-dostepnych-akcji')}</div>`) +
       multiHint +
     '</div>'
   );
@@ -1927,20 +1929,20 @@ export function treatiesColumnHtml(
   const items = treaties.map(t => {
     const icon = dipBrandIconHtml(treatyIconId(t.label), 14, 'da-ti');
     const metaParts: string[] = [];
-    if (t.sinceTurns !== undefined) metaParts.push('od ' + t.sinceTurns + ' tur');
+    if (t.sinceTurns !== undefined) metaParts.push(/*q'*/`${tx('dae-od')} ` + t.sinceTurns + /*q'*/` ${tx('dae-tur')}`);
     else if (t.detail) metaParts.push(t.detail);
     const meta = metaParts.length > 0 ? '<div class="da-meta">' + esc(metaParts.join(' · ')) + '</div>' : '';
-    const pen = t.breakPenaltyLabel ? '<div class="da-pen">kara zerwania: ' + esc(t.breakPenaltyLabel) + '</div>' : '';
+    const pen = t.breakPenaltyLabel ? /*q'*/`<div class="da-pen">${tx('dae-kara-zerwania')} ` + esc(t.breakPenaltyLabel) + '</div>' : '';
     const dealId = t.id;
     const enabled = canBreak && !!dealId;
     const brkTitle = enabled
-      ? 'Zerwij traktat' + (t.breakPenaltyLabel ? ' — kara: ' + t.breakPenaltyLabel : '')
-      : 'Zerwij traktat — niedostępne';
+      ? tx('dae-zerwij-traktat') + (t.breakPenaltyLabel ? /*q'*/` — ${tx('dae-kara')} ` + t.breakPenaltyLabel : '')
+      : tx('dae-zerwij-traktat-niedostepne');
     return (
       '<div class="da-treaty">' + icon +
         '<div><div class="da-nm">' + esc(t.label) + '</div>' + meta + pen + '</div>' +
         /* Zaległość #2 — ikona rozerwanego ogniwa + podpis „Zerwij traktat" TYLKO na hover. */
-        '<span class="da-ttip"><span class="da-ttip-lbl" style="bottom:34px">Zerwij traktat</span>' +
+        /*q'*/`<span class="da-ttip"><span class="da-ttip-lbl" style="bottom:34px">${tx('dae-zerwij-traktat')}</span>` +
         '<button type="button" class="da-brk" data-deal-id="' + esc(dealId ?? '') + '"' +
         (enabled ? '' : ' disabled') + ' title="' + esc(brkTitle) + '" aria-label="' + esc(brkTitle) + '">' + ACTION_BAR_SVG.brk + '</button></span>' +
       '</div>'
@@ -1948,8 +1950,8 @@ export function treatiesColumnHtml(
   }).join('');
   return (
     '<div class="da-col da-col-treaties">' +
-      '<h3>Aktywne traktaty<span class="cnt">' + treaties.length + '</span></h3>' +
-      (items || '<div class="da-empty">Brak aktywnych traktatów.</div>') +
+      /*q'*/`<h3>${tx('dae-aktywne-traktaty')}<span class="cnt">` + treaties.length + '</span></h3>' +
+      (items || /*q'*/`<div class="da-empty">${tx('dae-brak-aktywnych-traktatow')}</div>`) +
     '</div>'
   );
 }
@@ -1957,14 +1959,14 @@ export function treatiesColumnHtml(
 /** Meta wspólna dla karty oczekującej negocjacji (ważność; runda tylko po kontrofercie). */
 function pendingNegotiationMetaHtml(r: PendingNegotiationRow): string {
   const expLabel = r.expiresInTurns <= 0
-    ? 'wygasa w tej turze'
-    : `wygasa za ${r.expiresInTurns} ${r.expiresInTurns === 1 ? 'turę' : 'tur'}`;
+    ? tx('dae-wygasa-w-tej-turze')
+    : `${tx('dae-wygasa-za')} ${r.expiresInTurns} ${r.expiresInTurns === 1 ? tx('dae-ture-2') : tx('dae-tur')}`;
   const tooltip =
-    'Brak odpowiedzi — propozycja wygasa. Do '
+    /*q'*/`${tx('dae-brak-odpowiedzi-propozycja-wyg')} `
     + r.maxRounds
-    + ' rund negocjacji (kontrofert); potem tylko Przyjmij lub Odrzuć.';
+    + /*q'*/` ${tx('dae-rund-negocjacji-kontrofert-pot')}`;
   const visible = r.round > 1
-    ? `Kontroferta ${r.round}/${r.maxRounds} · ${expLabel}`
+    ? `${tx('dae-kontroferta-r', { r: String(r.round) })}${r.maxRounds} · ${expLabel}`
     : expLabel;
   return '<div class="da-meta" title="' + esc(tooltip) + '">' + esc(visible) + '</div>';
 }
@@ -2039,11 +2041,11 @@ function negotiationCardActionsHtml(r: PendingNegotiationRow, showRemove: boolea
   let html = '<div class="da-card-actions">';
   if (showEdit) {
     html += '<button type="button" data-negot-id="' + esc(r.id) + '" data-negot-act="edit" data-negot-aid="'
-      + esc(r.uiActionId) + '">Edytuj</button>';
+      + esc(r.uiActionId) + /*q'*/`">${tx('dae-edytuj')}</button>`;
   }
   if (showRemove) {
     html += '<button type="button" class="da-rm-negot" data-negot-id="' + esc(r.id)
-      + '" data-negot-act="remove">Usuń</button>';
+      + /*q'*/`" data-negot-act="remove">${tx('dae-usun')}</button>`;
   }
   html += '</div>';
   return html;
@@ -2057,7 +2059,7 @@ function renderOwnPendingCard(r: PendingNegotiationRow): string {
     : pendingDealFallbackHtml(r);
   return (
     '<div class="da-negot">' +
-      '<div class="da-nm"><span class="dir">' + esc('Twoja propozycja') + '</span>' + esc(r.actionLabel) + '</div>' +
+      '<div class="da-nm"><span class="dir">' + esc(tx('dae-twoja-propozycja')) + '</span>' + esc(r.actionLabel) + '</div>' +
       dealBlock +
       pendingNegotiationMetaHtml(r) +
       negotiationCardActionsHtml(r, negotiationCardHasContent(r, 'we', false)) +
@@ -2073,12 +2075,12 @@ function renderIncomingPendingWeLinked(r: PendingNegotiationRow): string {
     : '<div class="da-deal-detail"><span class="da-deal-empty">—</span></div>';
   const editCls = r.canCounter ? ' can-edit' : '';
   const editHint = r.canCounter
-    ? '<div class="da-negot-edit-hint" title="Edytuj kwoty w koszyku">Użyj Edytuj, aby zmienić ilości w koszyku</div>'
+    ? /*q'*/`<div class="da-negot-edit-hint" title="${tx('dae-edytuj-kwoty-w-koszyku')}">${tx('dae-uzyj-edytuj-aby-zmienic')}</div>`
     : '';
   return (
     '<div class="da-negot da-negot-linked da-negot-linked-we' + editCls + '" data-negot-id="' + esc(r.id) + '" data-negot-linked="we"'
     + (r.canCounter ? ' data-negot-editable="1"' : '') + '>' +
-      '<div class="da-nm"><span class="dir">' + esc('W ofercie oddajemy') + '</span>' + esc(r.actionLabel) + '</div>' +
+      '<div class="da-nm"><span class="dir">' + esc(tx('dae-w-ofercie-oddajemy')) + '</span>' + esc(r.actionLabel) + '</div>' +
       dealBlock +
       editHint +
       pendingNegotiationMetaHtml(r) +
@@ -2099,11 +2101,11 @@ function renderIncomingPendingTheyCard(r: PendingNegotiationRow): string {
     ? '<div class="da-meta da-legacy-access">' + esc(RESOURCE_ACCESS_TRADE_WITHDRAWN_REASON) + '</div>'
     : '';
   const giftCls = r.isGift ? ' da-negot-gift' : '';
-  const dirLabel = r.isGift ? 'Prezent od nich' : 'Ich propozycja';
-  const titleLabel = r.isGift ? 'Dar / prezent' : r.actionLabel;
+  const dirLabel = r.isGift ? tx('dae-prezent-od-nich') : tx('dae-ich-propozycja');
+  const titleLabel = r.isGift ? tx('dae-dar-prezent') : r.actionLabel;
   const editCls = r.canCounter && !r.isGift ? ' can-edit' : '';
   const editHint = r.canCounter && !r.isGift
-    ? '<div class="da-negot-edit-hint" title="Edytuj kwoty w koszyku">Użyj Edytuj, aby zmienić ilości w koszyku</div>'
+    ? /*q'*/`<div class="da-negot-edit-hint" title="${tx('dae-edytuj-kwoty-w-koszyku')}">${tx('dae-uzyj-edytuj-aby-zmienic')}</div>`
     : '';
   return (
     '<div class="da-negot incoming da-negot-linked da-negot-linked-they' + giftCls + editCls + '" data-negot-id="' + esc(r.id) + '" data-negot-linked="they"'
@@ -2126,7 +2128,7 @@ function renderOwnPendingTheyCard(r: PendingNegotiationRow): string {
     : pendingDealFallbackHtml(r);
   return (
     '<div class="da-negot da-negot-linked da-negot-linked-they own-outgoing" data-negot-id="' + esc(r.id) + '">' +
-      '<div class="da-nm"><span class="dir">' + esc('Oni oferują') + '</span>' + esc(r.actionLabel) + '</div>' +
+      '<div class="da-nm"><span class="dir">' + esc(tx('dae-oni-oferuja')) + '</span>' + esc(r.actionLabel) + '</div>' +
       dealBlock +
       pendingNegotiationMetaHtml(r) +
       negotiationCardActionsHtml(r, negotiationCardHasContent(r, 'they', false)) +
@@ -2144,11 +2146,11 @@ function offersColumnHtml(st: DiplomacyAudienceState): string {
   const pendingCards = ownPending.map(r => renderOwnPendingCard(r)).join('')
     + incomingWeLinked.map(r => renderIncomingPendingWeLinked(r)).join('');
   const emptyPending = ownPending.length === 0 && incomingWeLinked.length === 0
-    ? '<div class="da-empty">Brak naszych ofert.</div>'
+    ? /*q'*/`<div class="da-empty">${tx('dae-brak-naszych-ofert')}</div>`
     : '';
   return (
     '<div class="da-col da-col-offers">' +
-      '<h3>My oferujemy<span class="cnt">' + (ownPending.length + incomingWeLinked.length) + '</span></h3>' +
+      /*q'*/`<h3>${tx('dae-my-oferujemy')}<span class="cnt">` + (ownPending.length + incomingWeLinked.length) + '</span></h3>' +
       pendingCards +
       emptyPending +
     '</div>'
@@ -2171,18 +2173,18 @@ function negotiationActionBarHtml(st: DiplomacyAudienceState): string {
   const panel = st.negotiationTablePanel;
   const canAccept = panel?.canAccept !== false;
   const acceptTitle = !canAccept
-    ? esc(panel?.responderPreview?.reason ?? 'Warunki pakietu niespełnione')
+    ? esc(panel?.responderPreview?.reason ?? tx('dae-warunki-pakietu-niespelnione'))
     : '';
 
   return (
     '<div class="da-negot-actionbar da-negot-actionbar--package">'
-    + '<div class="da-neg-act-label">Decyzja dla całego pakietu (' + actionableCount + ')</div>'
+    + /*q'*/`<div class="da-neg-act-label">${tx('dae-decyzja-dla-calego-pakietu')}` + actionableCount + ')</div>'
     + '<div class="da-btnrow">'
     + '<button type="button" class="acc"' + (!canAccept ? ' disabled title="' + acceptTitle + '"' : '')
-    + ' data-negot-act="accept-package">Przyjmij</button>'
-    + '<button type="button" class="rej" data-negot-act="reject-package">Odrzuć</button>'
+    + /*q'*/` data-negot-act="accept-package">${tx('dae-przyjmij')}</button>`
+    + /*q'*/`<button type="button" class="rej" data-negot-act="reject-package">${tx('dae-odrzuc')}</button>`
     + '</div>'
-    + '<div class="da-package-hint">Jeden bilans PW — jedno Przyjmij/Odrzuć; niechcianą pozycję najpierw Usuń</div>'
+    + /*q'*/`<div class="da-package-hint">${tx('dae-jeden-bilans-pw-jedno')}</div>`
     + '</div>'
   );
 }
@@ -2201,8 +2203,8 @@ function incomingOffersColumnHtml(st: DiplomacyAudienceState): string {
   const count = incoming.length + ownAwaitingAi.length;
   return (
     '<div class="da-col da-col-negot">' +
-      '<h3>Oni oferują<span class="cnt">' + count + '</span></h3>' +
-      (rows.join('') || '<div class="da-empty">Brak ofert od nich.</div>') +
+      /*q'*/`<h3>${tx('dae-oni-oferuja')}<span class="cnt">` + count + '</span></h3>' +
+      (rows.join('') || /*q'*/`<div class="da-empty">${tx('dae-brak-ofert-od-nich')}</div>`) +
     '</div>'
   );
 }
@@ -2213,24 +2215,24 @@ function relBreakdownHtml(st: DiplomacyAudienceState): string {
   if (!rb) return '';
   const fmtVal = (v: number, perTurn?: boolean): string => {
     const sign = v > 0 ? '+' : '';
-    return sign + (Number.isInteger(v) ? String(v) : v.toFixed(1)) + (perTurn ? ' / turę' : '');
+    return sign + (Number.isInteger(v) ? String(v) : v.toFixed(1)) + (perTurn ? /*q'*/` ${tx('dae-ture')}` : '');
   };
   const posRows = rb.pozytywne.map(f =>
     '<div class="da-rfact"><span class="lbl">' + esc(f.label) + '</span><span class="val">' + fmtVal(f.value, f.perTurn) + '</span></div>',
-  ).join('') || '<div class="da-empty">Brak czynników.</div>';
+  ).join('') || /*q'*/`<div class="da-empty">${tx('dae-brak-czynnikow')}</div>`;
   const negRows = rb.negatywne.map(f =>
     '<div class="da-rfact"><span class="lbl">' + esc(f.label) + '</span><span class="val">' + fmtVal(f.value, f.perTurn) + '</span></div>',
-  ).join('') || '<div class="da-empty">Brak czynników.</div>';
+  ).join('') || /*q'*/`<div class="da-empty">${tx('dae-brak-czynnikow')}</div>`;
   const relScores = st.nastawienie.scores;
   const label = st.nastawienie.label;
   return (
     '<div class="da-relbreak">' +
-      '<div class="da-relcol pos"><h4>Za co Cię lubią</h4>' + posRows + '</div>' +
-      '<div class="da-relcol neg"><h4>Za co Cię nie lubią</h4>' + negRows + '</div>' +
-      '<div class="da-relbreak-foot">Stan bieżący: <b>Relacja '
+      /*q'*/`<div class="da-relcol pos"><h4>${tx('dae-za-co-cie-lubia')}</h4>` + posRows + '</div>' +
+      /*q'*/`<div class="da-relcol neg"><h4>${tx('dae-za-co-cie-nie')}</h4>` + negRows + '</div>' +
+      /*q'*/`<div class="da-relbreak-foot">${tx('dae-stan-biezacy')} <b>${tx('dae-relacja')} `
         + (st.relacjaTotal ?? (st.zaufanie + st.respekt)) + ' / 200</b> · '
-        + '<b>Zaufanie ' + relScores.zaufanie + ' / 100</b> · '
-        + '<b>Respekt ' + relScores.respekt + ' / 100</b> · nastawienie: <b>' + esc(label) + '</b></div>' +
+        + /*q'*/`<b>${tx('dae-zaufanie')} ` + relScores.zaufanie + ' / 100</b> · '
+        + /*q'*/`<b>${tx('dae-respekt')} ` + relScores.respekt + /*q'*/` / 100</b> · ${tx('dae-nastawienie')} <b>` + esc(label) + '</b></div>' +
     '</div>'
   );
 }
@@ -2239,28 +2241,28 @@ function render(): void {
   if (rootEl === null || cfg === null) return;
   const st = cfg.getState();
   if (st === null) {
-    rootEl.innerHTML = '<div class="civ-diplo-aud-box"><p>Brak danych audiencji.</p></div>';
+    rootEl.innerHTML = /*q'*/`<div class="civ-diplo-aud-box"><p>${tx('dae-brak-danych-audiencji')}</p></div>`;
     return;
   }
 
   const headIc = dipBrandIconHtml('tb-diplomacy', 24, 'dip-ic') ?? '';
   const knownFactionsTab = cfg.onOpenKnownFactions
     ? '<button type="button" class="da-tab da-tab-known">' +
-      dipBrandIconHtml('tb-cities', 12) + 'Znane frakcje</button>'
+      dipBrandIconHtml('tb-cities', 12) + /*q'*/`${tx('dae-znane-frakcje')}</button>`
     : '';
   const hasNext = cfg.hasNextOpenProposal?.() === true;
   const nextBtn = cfg.onNextOpenProposal
     ? '<button type="button" class="dip-gold-btn civ-diplo-aud-next"' + (hasNext ? '' : ' disabled')
-      + ' title="Następna otwarta propozycja w kolejce">Następne</button>'
+      + /*q'*/` title="${tx('dae-nastepna-otwarta-propozycja-w')}">${tx('dae-nastepne')}</button>`
     : '';
 
   rootEl.innerHTML =
     '<div class="civ-diplo-aud-box">' +
       '<div class="civ-diplo-aud-head">' +
-        '<h2>' + headIc + 'Audiencja dyplomatyczna</h2>' +
+        '<h2>' + headIc + /*q'*/`${tx('dae-audiencja-dyplomatyczna')}</h2>` +
         '<div class="civ-diplo-aud-head-btns">' +
           nextBtn +
-          '<button type="button" class="dip-muted-btn civ-diplo-aud-back">' + esc(cfg!.backLabel ?? 'Wyjście') + '</button>' +
+          '<button type="button" class="dip-muted-btn civ-diplo-aud-back">' + esc(cfg!.backLabel ?? tx('dae-wyjscie')) + '</button>' +
         '</div>' +
       '</div>' +
       formalBannerHtml(st) +
@@ -2268,7 +2270,7 @@ function render(): void {
         playerCardHtml(st) +
         '<div class="da-center">' +
           '<div class="da-tabs">' + knownFactionsTab +
-            '<span class="da-tab on">' + dipBrandIconHtml('tb-diplomacy', 12) + 'Stół negocjacji</span>' +
+            '<span class="da-tab on">' + dipBrandIconHtml('tb-diplomacy', 12) + /*q'*/`${tx('dae-stol-negocjacji')}</span>` +
           '</div>' +
           '<div class="da-table-area">' +
             dealsColumnHtml(st) + offersColumnHtml(st) + incomingOffersColumnHtml(st) + treatiesColumnHtml(st) +
@@ -2400,7 +2402,7 @@ function render(): void {
       if (!dealId) return;
       const treaty = (st.activeTreaties ?? []).find(t => t.id === dealId);
       showBreakTreatyConfirmModal(
-        treaty?.label ?? 'Traktat',
+        treaty?.label ?? tx('dae-traktat'),
         cfg.previewBreakTreatyPenalties?.(dealId),
         () => { cfg!.onBreakTreaty?.(dealId); },
       );

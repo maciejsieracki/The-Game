@@ -15,14 +15,16 @@ import { daninaLabelForCity, daninaLabelGenitive, readPodzialHandlu, type City, 
 import { appendSectionTitleWithDetails } from './k08b-title';
 import { resourceTextClass } from '../resourceColors';
 import { buildHandelDetailCard } from './k08d-handel';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── Jednostki K08D, partia k08d-slider.ts (kopie pinu wygenerowane; markery = bramka verify-k08d-copies.mjs) ─────────────
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:11343-11369
 export function renderHandelSlidersPanel(mount: HTMLElement, city: City, view: CityView | null, data: GameData | null): void {
   mount.innerHTML = '';
-  const daninaLbl = daninaLabelForCity(city);
-  appendSectionTitleWithDetails(mount, `<span>Podział ${daninaLabelGenitive(daninaLbl)}</span>`, () => buildHandelDetailCard(city, view, data));
+  const daninaLbl = valueLabel(daninaLabelForCity(city));
+  appendSectionTitleWithDetails(mount, `<span>${t('k08d-slider-podzial')} ${valueLabel(daninaLabelGenitive(daninaLbl))}</span>`, () => buildHandelDetailCard(city, view, data));
   const split = readPodzialHandlu(city, data);
   const est = estimateHandelChips(view, split);
   if (view) {
@@ -32,13 +34,13 @@ export function renderHandelSlidersPanel(mount: HTMLElement, city: City, view: C
         label: daninaLbl,
         value: `${est.netto}`,
         cls: 'gold',
-        title: `Brutto ~${est.brutto} · korupcja −${est.korupcja}`,
+        title: `${t('k08d-slider-brutto-brutto-korupcja', { brutto: String(est.brutto) })}${est.korupcja}`,
       },
-      { icon: cityPanelChipIcon('res-treasury', 14), label: 'Pieniądz', value: `${signed(view.pieniadz)}`, cls: resourceTextClass('skarbiec') },
-      { icon: cityPanelChipIcon('res-science', 14), label: 'Nauka', value: `${signed(view.nauka)}`, cls: resourceTextClass('nauka') },
+      { icon: cityPanelChipIcon('res-treasury', 14), label: t('k08d-slider-pieniadz'), value: `${signed(view.pieniadz)}`, cls: resourceTextClass('skarbiec') },
+      { icon: cityPanelChipIcon('res-science', 14), label: t('k08d-slider-nauka'), value: `${signed(view.nauka)}`, cls: resourceTextClass('nauka') },
       {
         icon: cityPanelChipIcon('res-culture', 14),
-        label: 'Kultura',
+        label: t('k08d-slider-kultura'),
         value: `${signed(view.kultura)}`,
         cls: resourceTextClass('kultura'),
       },

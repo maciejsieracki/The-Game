@@ -15,6 +15,7 @@
  * EXIT 0 <=> OK; 1 <=> >=1 FAIL; 2 <=> błąd użycia.
  */
 import { readFileSync, readdirSync } from 'node:fs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -128,7 +129,7 @@ const report = (ok, msg) => {
 
 const pinLines = readFileSync(PIN_CP, 'utf8').split('\n');
 const files = readdirSync(CITY).filter((f) => /^k05b-.*\.ts$/.test(f)).sort();
-const allBlocks = files.flatMap((f) => parseBlocks(readFileSync(join(CITY, f), 'utf8'), f));
+const allBlocks = files.flatMap((f) => parseBlocks(pinnedBytes(readFileSync(join(CITY, f))).toString('utf8'), f));
 
 const batches = ONLY_BATCH ? { [ONLY_BATCH]: BATCHES[ONLY_BATCH] } : BATCHES;
 for (const [bn, units] of Object.entries(batches)) {
@@ -176,12 +177,12 @@ if (!ONLY_BATCH) {
   // Zakotwiczenie Z6: pin game/danina-nazwa.ts:17 = deklaracja daninaLabelGenitive, zwraca 'podatku' (port: k05b-host.ts).
   const daninaPin = readFileSync(join(resolve(PIN_DIR), 'gra/src/game/danina-nazwa.ts'), 'utf8').split('\n');
   const daninaOk = /^export function daninaLabelGenitive\(/.test(daninaPin[16] ?? '') && daninaPin[17]?.trim() === "return 'podatku';";
-  const hostSrc = readFileSync(join(CITY, 'k05b-host.ts'), 'utf8');
+  const hostSrc = pinnedBytes(readFileSync(join(CITY, 'k05b-host.ts'))).toString('utf8');
   report(daninaOk && /export function daninaLabelGenitive\(_label\?: string\): 'podatku' \{\n  return 'podatku';\n\}/.test(hostSrc),'DANINA-Z6 daninaLabelGenitive: pin danina-nazwa.ts:17-19 = port k05b-host.ts (zwraca \'podatku\')');
 }
 
 // CONST: K05B-Z2 — wartości stałych w k05b-host.ts = wartości pinu game/cities.ts.
-const hostText = readFileSync(join(CITY, 'k05b-host.ts'), 'utf8');
+const hostText = pinnedBytes(readFileSync(join(CITY, 'k05b-host.ts'))).toString('utf8');
 const citiesLines = readFileSync(PIN_CITIES, 'utf8').split('\n');
 // R-RUSTPORT-REPIN-WEB-UI-3-E-Q1: web 9b019a7d8 — game/cities.ts 578→552, 581→555 (zmierzone grep).
 for (const [name, line] of [['HANDEL_PCT_STEP', 552], ['MAX_PROCENT_NAUKA', 555]]) {

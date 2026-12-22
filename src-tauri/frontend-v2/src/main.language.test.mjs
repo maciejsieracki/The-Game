@@ -78,7 +78,9 @@ async function until(what, predicate) {
 }
 
 // Two entries so the output keeps the `src/` layout (`main.js` at its root).
+// `language: null`: the application's own start language, not the Polish default of the DOM harnesses.
 await bundle([join(root, 'src/main.ts'), join(root, 'src/i18n/index.ts')], out, {
+  language: null,
   alias: [{ from: join(root, 'src/ui/newGameFlow'), to: stub }],
 });
 await import(pathToFileURL(join(out, 'main.js')).href);
@@ -110,6 +112,8 @@ test('stored language is applied before the first view; the switch retranslates 
   assert.ok(texts('p').includes('Turn: 1'), texts('p').join('|'));
   assert.ok(texts('h2').some((h) => h.startsWith('AI rivals (1)')), texts('h2').join('|'));
   assert.equal($('[data-action="found-first-city"]').textContent, 'Found city');
+  const mapLabel = () => $('figure svg').getAttribute('aria-label');
+  assert.match(mapLabel(), /^Map \d+ × \d+, sessionGeneration 1$/);
 
   const view = $('#app > section');
   const settings = $('[data-role="settings"]');
@@ -122,6 +126,7 @@ test('stored language is applied before the first view; the switch retranslates 
   assert.ok(texts('p').includes('Tura: 1'));
   assert.ok(texts('h2').some((h) => h.startsWith('Rywale AI (1)')), texts('h2').join('|'));
   assert.equal($('[data-action="found-first-city"]').textContent, 'Załóż miasto');
+  assert.match(mapLabel(), /^Mapa \d+ × \d+, sessionGeneration 1$/, 'the map aria-label follows the language');
 });
 
 test('Settings stays open after the session view is rebuilt (save, then load)', async () => {

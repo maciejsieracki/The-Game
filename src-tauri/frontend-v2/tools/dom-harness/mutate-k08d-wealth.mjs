@@ -14,6 +14,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from '../i18n-overlay.mjs';
+
+// The patterns quote the pinned text; when a module now reads it through `t()`, mutate its overlay-reversed source.
+const asPinned = (text, pattern) => (text.includes(pattern) ? text : pinnedBytes(Buffer.from(text)).toString('utf8'));
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -79,11 +83,11 @@ console.log('baseline: verify wealth-pasek=0, verify wealth=0, harness=0');
 
 const mutateOnce = (file, from, to, runVerify, key) => {
   const orig = readFileSync(file, 'utf8');
-  const count = orig.split(from).length - 1;
+  const count = asPinned(orig, from).split(from).length - 1;
   if (count !== 1) return { error: `literał wystąpił ${count} razy` };
   let rc;
   try {
-    writeFileSync(file, orig.split(from).join(to));
+    writeFileSync(file, asPinned(orig, from).split(from).join(to));
     rc = { verify: runVerify ? verifyFor(key) : 0, harness: harness() };
   } finally {
     writeFileSync(file, orig);
