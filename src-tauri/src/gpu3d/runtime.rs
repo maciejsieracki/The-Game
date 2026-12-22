@@ -242,12 +242,14 @@ impl World {
             rig.pick_camera()
                 .unwrap_or_else(|| world_camera(scene.map_size(), size.0, size.1))
         });
-        // City badges are billboards of this frame's camera: appended for
+        // City badges and the revolt / siege icons are billboards of this frame's camera: appended for
         // the frame only, then dropped (the cached objects stay as built).
         let base = self.objects.len();
         if let (Some(scene), Some(camera)) = (self.scene.as_mut(), camera.as_ref()) {
             let labels = scene.label_batches(camera, size.0, size.1)?;
             self.objects.extend(labels);
+            let alerts = scene.city_alert_batches(camera, size.0, size.1)?;
+            self.objects.extend(alerts);
         }
         let drawn = match (&self.scene, camera) {
             (Some(scene), Some(camera)) if presenter.path() == PresentPath::GpuCopy => scene

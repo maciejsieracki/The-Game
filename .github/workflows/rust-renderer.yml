@@ -41,8 +41,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      # Pinned instead of @stable: stable 1.100.1 (Unicode tables newer than
+      # the V8/ICU of the pin) uppercases U+0277 and U+027C, which broke
+      # tests/text_upper.rs (whole_unicode_table_agrees_on_european_scripts,
+      # CI run 51124271187).  1.97.0 is the toolchain the port is verified on.
+      - name: Install Rust 1.97.0 with quality tools
+        uses: dtolnay/rust-toolchain@1.97.0
         with:
           components: rustfmt, clippy
 
@@ -81,3 +85,73 @@ jobs:
 
       - name: Tests on MSRV with the committed lock
         run: cargo test --locked --all-targets --features gpu
+
+  web-compare:
+    name: Web vs Rust screenshot comparison (lavapipe + Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: rust-port/renderer
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_JOBS: 2
+      CARGO_TARGET_DIR: ${{ github.workspace }}/rust-port/renderer/target
+      WEB_COMPARE_WORK: ${{ runner.temp }}/web-compare
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+    steps:
+      - name: "Checkout (full history, build-web.sh archives pin 07d2fbd72)"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Rust 1.97.0
+        uses: dtolnay/rust-toolchain@1.97.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Mesa lavapipe (Vulkan CPU adapter for wgpu)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1
+
+      - name: Build the web bundle of the pin (outside the repo)
+        run: tools/web_compare/build-web.sh "$WEB_COMPARE_WORK"
+
+      - name: Install Chromium matching the pin playwright-core
+        run: |
+          node "$WEB_COMPARE_WORK/gra/node_modules/playwright-core/cli.js" install --with-deps chromium
+          CHROMIUM_PATH=$(NODE_PATH="$WEB_COMPARE_WORK/gra/node_modules" node -e "console.log(require('playwright-core').chromium.executablePath())")
+          test -x "$CHROMIUM_PATH"
+          echo "CHROMIUM_PATH=$CHROMIUM_PATH" >> "$GITHUB_ENV"
+
+      # Same command and thresholds as tools/web_compare (compare.mjs exits 1
+      # when masked MAE > 8, BAD% > 12 or SSIM < 0.90).  A skipped GPU test
+      # (no adapter) must fail here, not pass silently.  Scenes: every scene
+      # measured within the thresholds (R-CLAUDE-R3D-WEB-COMPARE-SCENY-20261222).
+      - name: Web compare (run.sh, thresholds of compare.mjs)
+        env:
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large
+        run: |
+          set -o pipefail
+          tools/web_compare/run.sh "$WEB_COMPARE_WORK" 2>&1 | tee "$RUNNER_TEMP/web-compare.log"
+          if grep -q 'SKIPPED \[web_compare\]' "$RUNNER_TEMP/web-compare.log"; then
+            echo "::error::gpu_web_compare skipped: no wgpu adapter (lavapipe missing)"
+            exit 1
+          fi
+
+      - name: Upload screenshots, diff and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-compare-${{ github.run_id }}
+          path: |
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/*.png
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/metrics.json
+            ${{ github.workspace }}/rust-port/renderer/target/web_compare/*/scene.json
+            ${{ runner.temp }}/web-compare.log
+          if-no-files-found: warn
+          retention-days: 14

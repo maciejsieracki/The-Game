@@ -1,0 +1,5 @@
+# DISPATCH R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222 (3D: OPUS low wszystkie etapy)
+KONTEKST: WEB-COMPARE-SCENY (8f8be6819) — w scenach cities/units obiekty < 0,3% kadru, więc metryki całej klatki prawie nie wykrywają regresji obiektów (uwaga Evaluatora i FC). Operator liczył ROI ręcznie (cities MAE 1.00/SSIM 0.969, units MAE 1.09/SSIM 0.948).
+GOAL: (1) bramka ROI w web_compare: scena deklaruje prostokąty wokół obiektów (z rzutu pozycji z fikstury, nie ręcznie), run.sh/compare liczy MAE/BAD%/SSIM także dla ROI z tymi samymi progami, CI pada przy przekroczeniu ROI. (2) run.sh: przy SKIP sceny nie kopiuje rust.png z poprzedniej sceny (czyści katalog / jawny błąd). (3) Test negatywny: celowo usunięte miasto/jednostka po stronie Rust → ROI FAIL, a pełna klatka PASS (dowód, że ROI coś daje).
+ALLOWLISTA: rust-port/renderer/tools/web_compare/**, rust-port/renderer/tests/gpu_web_compare.rs, .github/workflows/rust-renderer.yml, runs/<ID>/.
+BRAMKI: run.sh wszystkich scen rc=0, negatyw rc=1, fmt/clippy testu, diff --check, YAML. Progi bez luzowania. CARGO_TARGET_DIR prywatny, usuwany. Natywnie nie uruchamiać.

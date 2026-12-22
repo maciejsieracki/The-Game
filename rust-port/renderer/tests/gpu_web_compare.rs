@@ -14,6 +14,19 @@
 //! draw the river ribbons (`gpu::river_batches`, fog off);
 //! `WEB_COMPARE_NO_RIVERS=1` leaves them out (the "before" measurement).
 //!
+//! Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-20261222 (`WEB_COMPARE_SCENE`):
+//! - `fog`: the base map under the fixture fog of war (`q < w/3` visible,
+//!   else `r < h/2` explored, else unexplored; web `setFog`, Rust
+//!   `apply_fog_of_war` + `fog_of_war_batches`, river fog, hidden backdrop);
+//! - `cities`: the base map plus 3 cities (own / enemy at war / neutral)
+//!   with their stat badges (`syncStatChip`) and hex outlines;
+//! - `units`: the base map plus 4 unit tokens with their stat plates (bars);
+//! - `large`: the 168 × 120 fixture, start frame of the world-map camera.
+//!
+//! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
+//! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
+//! scenes).
+//!
 //! Skip policy as in `gpu_offscreen.rs`: no adapter → PASS with an explicit
 //! `SKIPPED` line on stderr; any other GPU error fails.
 #![cfg(feature = "gpu")]
@@ -26,21 +39,34 @@ use std::io::Write as _;
 use std::path::PathBuf;
 
 use civ_renderer::camera::CameraController;
+use civ_renderer::cities::sync::CityStatChips;
 use civ_renderer::gpu::lighting::SceneLights;
 use civ_renderer::gpu::{
-    receives_fog, receives_shadow, render_batches_with, river_batches, session_map_batches,
-    session_sky_batches, FrameEffects, GpuContext, GpuError, QualityTier, RiverFog,
+    apply_fog_of_war, backdrop_scene_fog, city_badge_sprites, city_batches, city_outline_batches,
+    fog_hidden_clear_color, fog_of_war_batches, fog_of_war_from_sets, receives_fog,
+    receives_shadow, render_batches_with, river_batches, session_map_batches, session_sky_batches,
+    unit_batches, unit_plate_batches, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
+    RiverFog,
 };
+use civ_renderer::models::cities::outline::CityMapOutlineKind;
+use civ_renderer::models::cities::renderer::{owner_color, City};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
+use civ_renderer::pick::hex::HexCoord;
 use civ_renderer::session_map::build_session_terrain;
+use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
+use civ_renderer::session_map::session_fog_sets;
 use civ_renderer::terrain::MapDetailQuality;
+use civ_renderer::view::MapUiState;
 use civ_view_model as vm;
 
-/// Map size of the compared scene (small, so the web build stays fast).
+/// Map size of the compared scenes (small, so the web build stays fast);
+/// the `large` scene uses the 168 × 120 session fixture.
 const MAP_W: u32 = 24;
 const MAP_H: u32 = 16;
+const LARGE_W: u32 = fixture::WIDTH;
+const LARGE_H: u32 = fixture::HEIGHT;
 /// Frame size (both renderers).
 const FRAME_W: u32 = 640;
 const FRAME_H: u32 = 400;
@@ -62,14 +88,190 @@ fn out_dir() -> PathBuf {
     dir
 }
 
-fn camera() -> PickCamera {
+fn camera(w: u32, h: u32) -> PickCamera {
     let rect = ClientRect {
         left: 0.0,
         top: 0.0,
         width: f64::from(FRAME_W),
         height: f64::from(FRAME_H),
     };
-    CameraController::for_world_map(MAP_W, MAP_H, rect).pick_camera(far_clip_roblox(MAP_W, MAP_H))
+    CameraController::for_world_map(w, h, rect).pick_camera(far_clip_roblox(w, h))
+}
+
+/// Flat land hexes (meadow / plains) of `full`, at least 2 hexes from the
+/// map edge, scanned row by row from the map centre outwards; `n` of them, 3
+/// hexes apart (deterministic).
+fn flat_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
+    let (w, h) = (
+        i32::try_from(full.view.width).unwrap(),
+        i32::try_from(full.view.height).unwrap(),
+    );
+    let mut cand: Vec<(i32, i32)> = Vec::new();
+    for r in 2..h - 2 {
+        for q in 2..w - 2 {
+            let t = full.terrain[usize::try_from(r * w + q).unwrap()];
+            if matches!(t, vm::Terrain::Laka | vm::Terrain::Rownina) && q != 11 {
+                cand.push((q, r));
+            }
+        }
+    }
+    let (cq, cr) = (w / 2, h / 2);
+    cand.sort_by_key(|(q, r)| ((q - cq).abs() + (r - cr).abs(), *r, *q));
+    let mut out: Vec<(i32, i32)> = Vec::new();
+    for c in cand {
+        if out
+            .iter()
+            .all(|o| (o.0 - c.0).abs().max((o.1 - c.1).abs()) >= 3)
+        {
+            out.push(c);
+            if out.len() == n {
+                break;
+            }
+        }
+    }
+    assert_eq!(out.len(), n, "fixture: room for {n} objects");
+    out
+}
+
+/// City of the `cities` scene: `(id, owner, name, population)`.
+const CITIES: [(u64, u64, &str, f64); 3] = [
+    (7, 0, "Roma", 4.0),
+    (12, 1, "Teby", 6.0),
+    (15, 2, "Ur", 2.0),
+];
+
+/// Unit of the `units` scene: `(id, owner, ruchLeft, ruchMax)`.
+const UNITS: [(u64, u64, f64, f64); 4] = [
+    (101, 0, 2.0, 2.0),
+    (102, 0, 1.0, 2.0),
+    (103, 1, 2.0, 2.0),
+    (104, 2, 0.0, 2.0),
+];
+
+/// `getMapOutlineKind` of both sides: viewer 0 → player, owner 1 → war,
+/// others none.
+fn outline_kinds() -> std::collections::HashMap<i64, CityMapOutlineKind> {
+    std::iter::once((1, CityMapOutlineKind::War)).collect()
+}
+
+/// The city DTO of the badge: the web `_buildBadgeInput` with the default
+/// `CityRenderOptions` (no production, no growth callback, `civIconId`
+/// `'grecy'`, `ownerColor(ownerId)`, era 1, not a capital).
+fn city_dto(id: u64, owner: u64, name: &str, pop: f64, q: i32, r: i32) -> vm::CityViewDto {
+    let color = owner_color(i32::try_from(owner).unwrap()).expect("owner colour");
+    serde_json::from_value(serde_json::json!({
+        "id": id, "ownerId": owner, "hex": { "q": q, "r": r }, "name": name,
+        "population": pop, "level": pop, "wallKind": "none", "revolt": false,
+        "besieged": false, "fogVisible": true, "unitCountOnHex": 0,
+        "badge": {
+            "cityName": name, "population": pop, "defenseTier": 0, "civIconId": "grecy",
+            "ownerColor": color, "prodActive": false, "prodKind": null, "prodId": null,
+            "prodItemName": null, "prodCategoryLabel": null, "prodPaused": false,
+            "growthPercent": null, "growthStarving": false, "resourceWarning": false,
+            "isCityState": false, "era": 1, "isCapital": false
+        }
+    }))
+    .expect("city dto")
+}
+
+fn unit_dto(id: u64, owner: u64, q: i32, r: i32, ruch_left: f64, ruch_max: f64) -> vm::UnitViewDto {
+    vm::UnitViewDto {
+        id: vm::UnitId::try_new(id).unwrap(),
+        owner_id: vm::OwnerRef::Player(vm::PlayerId::try_new(owner).unwrap()),
+        type_id: "Wojownik".to_owned(),
+        category: "maczuga".to_owned(),
+        hex: vm::HexCoord::new(q, r),
+        ruch_max,
+        ruch_left,
+        hp: 10.0,
+        hp_max: Some(10.0),
+        embarked: false,
+        in_garnizon: false,
+        is_general: false,
+        veteran_stars: 0,
+        armor_badge_level: 0,
+        soft_badge_level: 0,
+        dimmed: false,
+    }
+}
+
+/// Objects of the `cities` / `units` scenes: draw batches (Rust) and the
+/// `scene.json` entries (web).
+fn object_scene(
+    full: &fixture::FullMap,
+    compact: &civ_renderer::session_map::CompactSessionMap,
+    scene: &str,
+    cam: &PickCamera,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let fog = session_fog_sets(compact, false).expect("fog off");
+    let mut objects = SessionObjects::new(compact).expect("objects");
+    let mut frame = SessionObjectsFrame {
+        hex_state: full.hex_state.clone(),
+        units: Vec::new(),
+        cities: Vec::new(),
+        wonders: Vec::new(),
+        me: 0,
+        outline_kinds: outline_kinds(),
+    };
+    let mut dtos = Vec::new();
+    let mut json = serde_json::Map::new();
+    if scene == "cities" {
+        let at = flat_hexes(full, CITIES.len());
+        let mut web = Vec::new();
+        for ((id, owner, name, pop), (q, r)) in CITIES.iter().zip(at) {
+            frame.cities.push(City {
+                id: id.to_string(),
+                owner_id: i32::try_from(*owner).unwrap(),
+                q,
+                r,
+                population: *pop,
+            });
+            dtos.push(city_dto(*id, *owner, name, *pop, q, r));
+            web.push(serde_json::json!({
+                "id": id.to_string(), "ownerId": owner, "q": q, "r": r,
+                "name": name, "population": pop
+            }));
+        }
+        json.insert("cities".into(), web.into());
+    } else {
+        let at = flat_hexes(full, UNITS.len());
+        let mut web = Vec::new();
+        for ((id, owner, left, max), (q, r)) in UNITS.iter().zip(at) {
+            frame.units.push(unit_dto(*id, *owner, q, r, *left, *max));
+            web.push(serde_json::json!({
+                "id": id.to_string(), "ownerId": owner, "typeId": "Wojownik",
+                "category": "maczuga", "q": q, "r": r, "ruch": max, "ruchLeft": left,
+                "hp": 10
+            }));
+        }
+        json.insert("units".into(), web.into());
+    }
+    let ext = civ_renderer::improvements::sync::ExternalInputs {
+        show_resource_deposit_overlay: true,
+        lama_deposit_visible: true,
+        zloze_hidden: std::collections::HashSet::new(),
+        deposit_overlay_suppressed: std::collections::HashSet::new(),
+        preserves_hill_relief: std::collections::HashSet::new(),
+    };
+    objects.sync(&frame, &ext, &fog).expect("sync");
+    // Only the objects of the scene: the web scene has no forest, village
+    // or improvement either (`map.json` overlays are `brak`).
+    let mut batches = city_batches(&objects.cities);
+    batches.extend(city_outline_batches(&objects.cities));
+    batches.extend(unit_batches(&objects.units));
+    batches.extend(unit_plate_batches(&objects.units));
+    if !dtos.is_empty() {
+        let mut chips = CityStatChips::new(Some(1.0));
+        chips
+            .sync_after_city_models(&dtos, &objects.cities, &MapUiState::WEB_INITIAL)
+            .expect("badges");
+        let mut textures = std::collections::HashMap::new();
+        let sprites =
+            city_badge_sprites(&chips, &objects.cities, Some(1.0), &mut textures).expect("paint");
+        assert_eq!(sprites.len(), dtos.len(), "one badge per city");
+        batches.extend(sprites.iter().map(|s| s.batch(cam, FRAME_W, FRAME_H)));
+    }
+    (batches, serde_json::Value::Object(json))
 }
 
 fn terrain_str(t: vm::Terrain) -> String {
@@ -144,34 +346,25 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     };
     report(&format!("WEB COMPARE: adapter {}", ctx.describe()));
     let scene = std::env::var("WEB_COMPARE_SCENE").unwrap_or_default();
-    let full = if scene == "rivers" {
-        fixture::river_map(MAP_W, MAP_H)
+    assert!(
+        ["", "rivers", "fog", "cities", "units", "large"].contains(&scene.as_str()),
+        "unknown WEB_COMPARE_SCENE {scene:?}"
+    );
+    let (map_w, map_h) = if scene == "large" {
+        (LARGE_W, LARGE_H)
     } else {
-        fixture::full_map(MAP_W, MAP_H)
+        (MAP_W, MAP_H)
+    };
+    let full = if scene == "rivers" {
+        fixture::river_map(map_w, map_h)
+    } else {
+        fixture::full_map(map_w, map_h)
     };
     let compact = fixture::compact(&full);
-    let terrain =
+    let mut terrain =
         build_session_terrain(&compact.compact, MapDetailQuality::High).expect("compact map");
-    let clear = BACKGROUND.map(|v| f64::from(v) / 255.0);
-    // Terrain + the web sky clouds (`addRobloxSkyDecor`, R-CLAUDE-R3D-CHMURY).
-    let (mut batches, stats) = session_map_batches(&terrain);
-    batches.extend(session_sky_batches(&terrain));
-    // River ribbons of `buildScene` (R-CLAUDE-R3D-RZEKI-GPU): fog of war off
-    // (every hex visible), `fog: false`, no shadows.
-    let ribbons = session_river_ribbons(&compact.compact).expect("river ribbons");
-    let rivers = river_batches(&ribbons, &RiverFog::off());
-    assert!(rivers
-        .iter()
-        .all(|b| !receives_fog(b) && !receives_shadow(b)));
-    let river_count = rivers.len();
-    if scene == "rivers" {
-        assert!(river_count >= 2, "river scene draws ribbons");
-    }
-    // `WEB_COMPARE_NO_RIVERS=1`: the frame without rivers (the measurement
-    // before R-CLAUDE-R3D-RZEKI-GPU).
-    if std::env::var_os("WEB_COMPARE_NO_RIVERS").is_none() {
-        batches.extend(rivers);
-    }
+    let cam = camera(map_w, map_h);
+    let mut clear = BACKGROUND.map(|v| f64::from(v) / 255.0);
     let lights = SceneLights::web_roblox();
     // Scene fog + (no) shadows of the web world map at `renderQuality:
     // 'medium'` (`scene.ts:3072-3074`, R-CLAUDE-R3D-MGLA-SCENY).
@@ -186,51 +379,111 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     } else {
         QualityTier::Medium
     };
-    let effects = FrameEffects::web_roblox(tier, MAP_W, MAP_H);
+    let mut effects = FrameEffects::web_roblox(tier, map_w, map_h);
     assert_eq!(effects.shadow.is_some(), high);
     assert!(effects.fog.is_some());
     let msaa_off = std::env::var("WEB_COMPARE_MSAA").is_ok_and(|v| v == "0");
     let samples = ctx.set_antialias(high && !msaa_off);
-    eprintln!("WEB COMPARE quality={tier:?} msaa samples={samples}");
+    report(&format!(
+        "WEB COMPARE quality={tier:?} msaa samples={samples}"
+    ));
+    let mut scene_json = serde_json::json!({});
+    // Terrain (fog of war only in the `fog` scene).
+    let fog_sets = session_fog_sets(&compact.compact, scene == "fog").expect("fog sets");
+    let (mut batches, stats) = if scene == "fog" {
+        let fow = fog_of_war_from_sets(&fog_sets, false);
+        let show = apply_fog_of_war(&mut terrain.scene, &fow);
+        assert!(!show, "fog scene hides the ocean backdrop");
+        // `scene.background = FOG_HIDDEN_COLOR`, `scene.fog = null`
+        // (`scene.ts:3642-3652`).
+        clear = fog_hidden_clear_color();
+        effects = backdrop_scene_fog(&effects, show);
+        let key = |h: &HexCoord| format!("{},{}", h.q, h.r);
+        let mut visible: Vec<String> = fog_sets.visible.iter().map(key).collect();
+        let mut explored: Vec<String> = fog_sets.explored.iter().map(key).collect();
+        visible.sort();
+        explored.sort();
+        scene_json = serde_json::json!({ "fog": { "visible": visible, "explored": explored } });
+        let b = fog_of_war_batches(&terrain.scene, &fow, show);
+        let (_, stats) = session_map_batches(&terrain);
+        (b, stats)
+    } else {
+        session_map_batches(&terrain)
+    };
+    // The web sky clouds (`addRobloxSkyDecor`, R-CLAUDE-R3D-CHMURY).
+    batches.extend(session_sky_batches(&terrain));
+    // River ribbons of `buildScene` (R-CLAUDE-R3D-RZEKI-GPU): `fog: false`,
+    // no shadows; under the fog of war hidden on unknown hexes
+    // (`isHidden`, `scene.ts:3256`).
+    let ribbons = session_river_ribbons(&compact.compact).expect("river ribbons");
+    let river_fog = if scene == "fog" {
+        RiverFog::from_sets(
+            &fog_sets,
+            full.view
+                .hexes
+                .iter()
+                .map(|h| HexCoord::new(h.coord.q, h.coord.r)),
+            false,
+            None,
+        )
+    } else {
+        RiverFog::off()
+    };
+    let rivers = river_batches(&ribbons, &river_fog);
+    assert!(rivers
+        .iter()
+        .all(|b| !receives_fog(b) && !receives_shadow(b)));
+    let river_count = rivers.len();
+    if scene == "rivers" {
+        assert!(river_count >= 2, "river scene draws ribbons");
+    }
+    // `WEB_COMPARE_NO_RIVERS=1`: the frame without rivers (the measurement
+    // before R-CLAUDE-R3D-RZEKI-GPU).
+    if std::env::var_os("WEB_COMPARE_NO_RIVERS").is_none() {
+        batches.extend(rivers);
+    }
     // Ocean plane + frame bars are `fog: false` in the web (`scene.ts:3029`, `:3043`).
     let backdrop: Vec<_> = batches
         .iter()
         .filter(|b| b.label.starts_with("backdrop:"))
         .collect();
-    assert_eq!(backdrop.len(), 5, "ocean + 4 frame bars");
+    let want_backdrop = if scene == "fog" { 0 } else { 5 };
+    assert_eq!(backdrop.len(), want_backdrop, "ocean + 4 frame bars");
     assert!(backdrop.iter().all(|b| !receives_fog(b)));
     assert!(batches
         .iter()
         .filter(|b| b.label.starts_with("prism:"))
         .all(receives_fog));
+    let mut object_batches = 0;
+    if scene == "cities" || scene == "units" {
+        let (objs, json) = object_scene(&full, &compact.compact, &scene, &cam);
+        object_batches = objs.len();
+        assert!(object_batches > 0, "objects drawn");
+        batches.extend(objs);
+        scene_json = json;
+    }
     let draw = || {
         render_batches_with(
-            &ctx,
-            FRAME_W,
-            FRAME_H,
-            &batches,
-            &camera(),
-            &lights,
-            clear,
-            &effects,
+            &ctx, FRAME_W, FRAME_H, &batches, &cam, &lights, clear, &effects,
         )
     };
     let img = draw().expect("render");
     let again = draw().expect("render 2");
     assert_eq!(img.data, again.data, "deterministic frame");
-    assert_eq!(stats.hexes, (MAP_W * MAP_H) as usize);
+    assert_eq!(stats.hexes, (map_w * map_h) as usize);
     let dir = out_dir();
     img.save_png(&dir.join("rust.png")).expect("png");
     let json = game_map_json(&full);
     std::fs::write(dir.join("map.json"), &json).expect("map.json");
+    std::fs::write(dir.join("scene.json"), scene_json.to_string()).expect("scene.json");
     let background = img
         .data
         .chunks_exact(4)
         .filter(|p| *p == BACKGROUND)
         .count();
     report(&format!(
-        "WEB COMPARE: scene {scene:?} map {MAP_W}x{MAP_H} frame {FRAME_W}x{FRAME_H}, river batches \
-         {river_count}, background px {background}, written {}",
+        "WEB COMPARE: scene {scene:?} map {map_w}x{map_h} frame {FRAME_W}x{FRAME_H}, river batches \
+         {river_count}, object batches {object_batches}, background px {background}, written {}",
         dir.display()
     ));
     assert!(background < (FRAME_W * FRAME_H) as usize, "map visible");
