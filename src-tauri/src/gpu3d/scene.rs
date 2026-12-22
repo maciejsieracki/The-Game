@@ -37,12 +37,14 @@ use civ_renderer::gpu::draw::{render_batches_with, render_batches_with_target};
 use civ_renderer::gpu::sprites::export_sprite_batches;
 use civ_renderer::gpu::{
     city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
-    map_scene_river_batches, map_scene_terrain_batches, scene_batches, unit_batches,
-    unit_overlay_batches, unit_plate_batches, wgpu, FrameEffects, GpuContext, MeshBatch,
-    QualityEffects, RgbaImage, SceneLights,
+    map_scene_river_batches, map_scene_terrain_batches, unit_batches, unit_overlay_batches,
+    unit_plate_batches, wgpu, FrameEffects, GpuContext, MeshBatch, QualityEffects, RgbaImage,
+    SceneLights, SiegeBatchCache,
 };
+use civ_renderer::pick::accel::{ray_to_hex_indexed, TerrainPickIndex};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::{ClientRect, HexCoord};
+use civ_renderer::pick::terrain::TerrainPickScene;
 use civ_renderer::rivers::{RiverRibbons, DEFAULT_RIVER_RENDER_STAGE};
 use civ_renderer::session_map::rivers::river_ribbons_of_view;
 use civ_renderer::view::MapUiState;
@@ -82,6 +84,11 @@ pub struct SessionScene {
     /// (`beginOnboardingFoundCity`, `main.ts:16419-16422`), `None` once the
     /// seat owns a city.
     start_focus: Option<(i32, i32)>,
+    /// Terrain pick list of the drawn terrain and its grid, keyed by
+    /// `MapScene::applied_frames` (R-CLAUDE-R3D-PICK-TEREN).
+    pick: Mutex<Option<(u64, TerrainPickScene, TerrainPickIndex)>>,
+    /// Siege marker batches, rebuilt only when the sieges change.
+    siege_cache: Mutex<SiegeBatchCache>,
 }
 
 /// `zoomFlags` of the camera distance `dist` within `(min_dist, max_dist)`
@@ -211,6 +218,8 @@ impl SessionScene {
             chips: CityStatChips::new(None),
             badge_textures: HashMap::new(),
             start_focus,
+            pick: Mutex::new(None),
+            siege_cache: Mutex::new(SiegeBatchCache::new()),
         };
         scene.sync_selection()?;
         scene.sync_badges(false)?;
@@ -342,15 +351,63 @@ impl SessionScene {
                 .map_err(paint)?,
             );
         }
-        for (city_id, marker) in &scene.sieges().markers {
-            let label = format!("siege:{city_id}");
-            out.extend(scene_batches(&marker.model, &label));
-            let export = marker.model.export_gpu(None);
-            out.extend(
-                export_sprite_batches(&export, &label, camera, width, height).map_err(paint)?,
-            );
-        }
+        let mut sieges = self
+            .siege_cache
+            .lock()
+            .map_err(|_| "siege cache lock poisoned".to_owned())?;
+        out.extend(
+            sieges
+                .batches(scene.sieges(), camera, width, height)
+                .map_err(paint)?,
+        );
         Ok(out)
+    }
+
+    /// How many times the siege marker data was rebuilt (cache diagnostics).
+    #[must_use]
+    pub fn siege_rebuilds(&self) -> u64 {
+        self.siege_cache.lock().map_or(0, |c| c.rebuilds())
+    }
+
+    /// The map hex under the window point `(client_x, client_y)` (CSS
+    /// pixels of `rect`) for `camera`: `pixelToHex` with
+    /// `terrainPickMeshes` (`input/picker.ts:195-249`, pin `07d2fbd72`)
+    /// over the drawn terrain (prisms + mountain / hill solids under the
+    /// fog of the last frame), so a cursor on the slope of a hill picks
+    /// that hill and not the hex behind it. The pick list and its grid are
+    /// rebuilt only after a new frame. `None` when the ray misses the map.
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn pick_hex(
+        &self,
+        camera: &PickCamera,
+        rect: &ClientRect,
+        client_x: f64,
+        client_y: f64,
+    ) -> Result<Option<HexCoord>, String> {
+        let scene = self.scene()?;
+        let matrices = camera.matrices(rect.width, rect.height);
+        let Some(ray) = matrices.ray_from_client(client_x, client_y, rect) else {
+            return Ok(None);
+        };
+        let mut cache = self
+            .pick
+            .lock()
+            .map_err(|_| "pick cache lock poisoned".to_owned())?;
+        let frame = scene.applied_frames();
+        if cache.as_ref().map(|c| c.0) != Some(frame) {
+            // The window draws the solids at every zoom (no styledDecor gate).
+            let pick_scene = scene.terrain_pick_scene(true);
+            let index = TerrainPickIndex::build(&pick_scene);
+            *cache = Some((frame, pick_scene, index));
+        }
+        let Some((_, pick_scene, index)) = cache.as_ref() else {
+            return Ok(None);
+        };
+        let pick = ray_to_hex_indexed(&ray, pick_scene, index);
+        Ok(pick.map(|p| p.hex).filter(|h| self.hexes.contains(h)))
     }
 
     /// Re-reads the frame of the same session after a state change.
@@ -1445,6 +1502,22 @@ mod tests {
             .apply(&inputs)
             .expect("apply");
         let alerts = scene.city_alert_batches(&camera, w, h).expect("alerts");
+        // R-CLAUDE-R3D-PICK-TEREN: the siege marker data is built once per
+        // siege state; further frames (also with another camera) reuse it.
+        let rebuilds = scene.siege_rebuilds();
+        let moved = PickCamera {
+            dist: 14.0,
+            ..camera
+        };
+        for cam in [&camera, &moved, &camera] {
+            let again = scene.city_alert_batches(cam, w, h).expect("alerts");
+            assert_eq!(again.len(), alerts.len());
+        }
+        assert_eq!(
+            scene.siege_rebuilds(),
+            rebuilds,
+            "0 rebuilds of the siege markers without a state change"
+        );
         let labels: Vec<&str> = alerts.iter().map(|b| b.label.as_str()).collect();
         eprintln!("alert batches: {labels:?}");
         assert!(
@@ -1770,5 +1843,70 @@ mod tests {
             "the start circle fills the frame: {g_new} vs {g_old}"
         );
         assert!(g_out > 1000, "start circle visible after zoom out: {g_out}");
+    }
+
+    /// R-CLAUDE-R3D-PICK-TEREN-20261222: the window picks the hex under the
+    /// cursor over the drawn terrain meshes (`terrainPickMeshes`,
+    /// `picker.ts:195-249`): on a 168x120 session after the first city,
+    /// the grid pick equals the brute-force web pick for a grid of window
+    /// points, and a cursor aimed at a visible hill / mountain picks it.
+    #[test]
+    fn window_pick_hex_uses_terrain_meshes() {
+        use civ_renderer::pick::hex::axial_to_world;
+        let (engine, generation) = engine_with_session();
+        engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-test",
+                EngineCommand::FoundFirstCity { position: None },
+            ))
+            .expect("FoundFirstCity");
+        let scene = SessionScene::load(engine, generation).expect("load");
+        let (w, h) = (1280u32, 800u32);
+        let rect = ClientRect {
+            left: 0.0,
+            top: 0.0,
+            width: f64::from(w),
+            height: f64::from(h),
+        };
+        let map_scene = scene.scene().expect("scene");
+        let pick_scene = map_scene.terrain_pick_scene(true);
+        let visible = &map_scene.last_fog().expect("fog").0.visible;
+        let hill = pick_scene
+            .kinds
+            .iter()
+            .zip(&pick_scene.meshes)
+            .filter(|(k, _)| !matches!(k, civ_renderer::pick::terrain::TerrainMeshKind::Prism(_)))
+            .flat_map(|(_, m)| m.hexes.iter().flatten().copied())
+            .find(|h| visible.contains(h))
+            .expect("a visible hill or mountain");
+        let (x, z) = axial_to_world(hill, 1.0);
+        let camera = PickCamera {
+            target_x: x,
+            target_z: z,
+            dist: 12.0,
+            ..world_camera(scene.map_size(), w, h)
+        };
+        let picked = scene
+            .pick_hex(&camera, &rect, rect.width / 2.0, rect.height / 2.0)
+            .expect("pick");
+        assert_eq!(picked, Some(hill), "cursor on the hill solid");
+        let matrices = camera.matrices(rect.width, rect.height);
+        let mut n = 0;
+        for py in (0..h).step_by(40) {
+            for px in (0..w).step_by(40) {
+                let (cx, cy) = (f64::from(px) + 0.5, f64::from(py) + 0.5);
+                let ray = matrices.ray_from_client(cx, cy, &rect).expect("ray");
+                let web = civ_renderer::pick::ray_to_hex(&ray, &pick_scene.meshes, &|h| {
+                    pick_scene.top_y_at(h)
+                })
+                .map(|p| p.hex)
+                .filter(|h| scene.hexes.contains(h));
+                assert_eq!(scene.pick_hex(&camera, &rect, cx, cy).expect("pick"), web);
+                n += 1;
+            }
+        }
+        eprintln!("window pick == web pick for {n} points, hill {hill:?}");
     }
 }
