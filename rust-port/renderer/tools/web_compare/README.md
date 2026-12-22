@@ -209,3 +209,23 @@ ROIs `unit@10,8` (SSIM 0.8588) and `unit@15,7` (SSIM 0.7280) FAIL — the unit
 stat plates differ from the web (web: blue / yellow movement bar, Rust: dark
 plate), a real difference the frame metrics hid (frame SSIM 0.9563). Fix in
 the renderer (`src/gpu/plates.rs`), not by loosening the thresholds.
+
+## Badge medallion images (R-CLAUDE-R3D-MEDALION-OBRAZY-20261222)
+
+Both sides now paint the city badges with the medallion images of the pin
+(`main.ts:10361-10362`): civ sigil `civIconSvg(id, 40)` and leader portrait
+`leaderPortraitUrl(civId, era)`. Rust: `BundledBadgeAssets`
+(`src/cities/overlay/badge_assets.rs`, files in `assets/badge/`) passed to
+`city_badge_sprites`. Web: `entry.ts` injects the same two functions
+(re-implemented 1:1, because esbuild does not bundle `import.meta.glob`)
+over the pin files of the scene civ (`grecy`) and waits 1.5 s for the
+asynchronous `Image.onload` repaints before the frame.
+
+`cities` scene (2026-12-22, llvmpipe vs SwiftShader), before → after:
+
+| | MAE | RMSE | BAD% | SSIM |
+|---|---|---|---|---|
+| FULL | 0.42 → 0.39 | 5.10 → 4.78 | 0.63 → 0.61 | 0.9799 → 0.9804 |
+| ROI city@10,8 | 0.88 → 0.67 | 5.98 → 4.44 | 0.46 → 0.25 | 0.9882 → 0.9916 |
+| ROI city@12,5 | 0.95 → 0.66 | 7.40 → 4.43 | 0.53 → 0.27 | 0.9849 → 0.9910 |
+| ROI city@13,10 | 1.43 → 0.80 | 9.26 → 3.16 | 0.63 → 0.06 | 0.9849 → 0.9937 |

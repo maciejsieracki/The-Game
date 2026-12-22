@@ -25,6 +25,7 @@ use std::sync::{Arc, Mutex};
 use civ_client::{MapScene, RenderClient};
 use civ_engine::domain::types::PositionDto;
 use civ_renderer::camera::CameraController;
+use civ_renderer::cities::overlay::badge_assets::BundledBadgeAssets;
 use civ_renderer::cities::overlay::CanvasTexture;
 use civ_renderer::cities::revolt::RevoltCityInput;
 use civ_renderer::cities::CityStatChips;
@@ -260,8 +261,17 @@ impl SessionScene {
             .scene()
             .ok_or_else(|| "renderer scene is not built".to_owned())?
             .cities();
-        let sprites = city_badge_sprites(&self.chips, models, None, &mut self.badge_textures)
-            .map_err(|e| format!("city badge paint: {e:?}"))?;
+        // Medallion images of the pin (civ sigil, leader portrait), painted
+        // once per badge key and cached in `badge_textures`
+        // (R-CLAUDE-R3D-MEDALION-OBRAZY-20261222).
+        let sprites = city_badge_sprites(
+            &self.chips,
+            models,
+            Some(&BundledBadgeAssets),
+            None,
+            &mut self.badge_textures,
+        )
+        .map_err(|e| format!("city badge paint: {e:?}"))?;
         Ok(sprites
             .iter()
             .map(|s| s.batch(camera, width, height))
