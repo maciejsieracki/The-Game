@@ -45,6 +45,9 @@ use crate::domain::ai_turn_attack::{
     exec_ai_attack, try_capture_empty_city, AttackOutcome, CaptureOutcome,
 };
 use crate::domain::ai_turn_core::{decide_ai_turn_core, decide_ai_turn_session};
+use crate::domain::ai_turn_purchase::{
+    complete_ai_recruitment, exec_ai_unit_purchase, PurchaseOutcome,
+};
 use crate::domain::army_follow_auto_merge::{trim_path_to_stack_room, FollowAutoMergeUnit};
 use crate::domain::city_capture_apply::PlayableCityProduction;
 use crate::domain::city_names::pick_next_city_name;
@@ -85,12 +88,20 @@ pub struct AiOwnerReport {
     pub deferred: u32,
     /// Komendy odrzucone przez bramki wykonawcy (jak web `continue`).
     pub rejected: u32,
+    /// Zakupy jednostek za zloto (web `purchaseRecruitmentUnit`, R-CLAUDE-TURA-AI-D-A-20261221).
+    pub purchased: u32,
+    /// Jednostki, ktorych zakup AI odrzucila bramka `shouldAIPurchaseUnit`/kosztu (web: komenda pomijana).
+    pub purchase_declined: u32,
 }
 
 /// Wynik calej fazy AI.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AiPhaseReport {
     pub owners: Vec<AiOwnerReport>,
+    /// Technologie ukonczone przez AI w tej fazie (R-CLAUDE-TURA-AI-D-A-20261221).
+    pub researched: usize,
+    /// Jednostki zrekrutowane z kolejek AI (zakupione wczesniej), zrodlo: `ai_turn_purchase`.
+    pub recruited: usize,
 }
 
 /// Web `aiOwnerList` (`main.ts:40378`): wlasciciele jednostek, potem miast (kolejnosc wystapienia),
@@ -588,7 +599,11 @@ pub fn execute_ai_commands(
                     .iter()
                     .any(|u| &u.jednostka == building_id);
                 if is_unit {
-                    report.deferred += 1;
+                    // R-CLAUDE-TURA-AI-D-A-20261221: AI buys the unit for gold (web `purchaseRecruitmentUnit`).
+                    match exec_ai_unit_purchase(state, owner, *city_id, building_id) {
+                        PurchaseOutcome::Purchased => report.purchased += 1,
+                        PurchaseOutcome::Declined(_) => report.purchase_declined += 1,
+                    }
                 } else if exec_build(state, owner, *city_id, building_id) {
                     report.built += 1;
                 } else {
@@ -657,7 +672,9 @@ fn run_phase_with(
     let mut phase = AiPhaseReport::default();
     let owners = ai_owner_list(state);
     // Web `main.ts:38990`: badania AI (wybor techu) PRZED petla decyzji.
-    crate::domain::ai_turn_research::run_ai_research_selection(state, &owners);
+    phase.researched = crate::domain::ai_turn_research::run_ai_research_selection(state, &owners);
+    // Web ECONOMY phase (`main.ts:39800`): units paid in earlier turns leave the recruitment queue.
+    phase.recruited = complete_ai_recruitment(state, &owners);
     for owner in owners {
         let commands = decide(state, owner);
         phase

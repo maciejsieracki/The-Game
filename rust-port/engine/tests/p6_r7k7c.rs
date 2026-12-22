@@ -204,6 +204,7 @@ mod wiring {
     //!   tura 1: gracz 10 -> 50, AI 100 -> 60 (zaplacone);
     //!   tura 2: gracz 50 -> 90, AI 60 -> 20 (zaplacone);
     //!   tura 3: AI 20 < 40 -> trybut zerwany, umowa usunieta, salda bez zmian.
+    //!   Od R-CLAUDE-TURA-AI-D-A-20261221 AI dodatkowo kupuje zwiadowce za zloto (-4 w turach 1-2), patrz asercja.
     //! Przyrosty z raportu wojny (D6) musza dotrzec do `PlayableState` przez `advance_turn`.
 
     use civ_engine::domain::diplomacy::{ActiveDeal, TreatyEconomy, TreatyKind};
@@ -270,7 +271,11 @@ mod wiring {
         }
         assert_eq!(
             seen,
-            vec![(50.0, Some(60.0)), (90.0, Some(20.0)), (90.0, Some(20.0)),],
+            // R-CLAUDE-TURA-AI-D-A-20261221: the AI also buys a Scout for gold each turn it can (web
+            // `purchaseRecruitmentUnit`; price 4, no Manpower cost for a scout), so beside the tribute the AI
+            // treasury drops by 4 in turns 1-2: 100-40-4 = 56, 56-40-4 = 12; turn 3: 12 < 40 breaks the tribute.
+            // The human treasury (tribute only) is unchanged: 10 -> 50 -> 90 -> 90.
+            vec![(50.0, Some(56.0)), (90.0, Some(12.0)), (90.0, Some(12.0)),],
             "wiring D6 -> PlayableState"
         );
         assert!(

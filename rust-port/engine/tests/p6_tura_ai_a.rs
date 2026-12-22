@@ -395,7 +395,7 @@ fn wykonawca_buduje_budynek_w_kolejce_pracy_i_nie_dubluje() {
     let again = execute_ai_commands(&mut state, owner, &commands);
     assert_eq!(again.built, 0);
     assert_eq!(again.rejected, 1);
-    // Cudze miasto i jednostka (zakup - czesc B) nie zmieniaja kolejki.
+    // Cudze miasto i jednostka (zakup bez skarbca) nie zmieniaja kolejki.
     let foreign = execute_ai_commands(
         &mut state,
         owner,
@@ -411,7 +411,10 @@ fn wykonawca_buduje_budynek_w_kolejce_pracy_i_nie_dubluje() {
         ],
     );
     assert_eq!(foreign.rejected, 1);
-    assert_eq!(foreign.deferred, 1);
+    // R-CLAUDE-TURA-AI-D-A-20261221: the unit is now bought for gold; without a treasury the purchase is
+    // declined (state untouched) instead of being deferred.
+    assert_eq!(foreign.deferred, 0);
+    assert_eq!(foreign.purchase_declined, 1);
     assert!(!state.city_prod_by_city.contains_key(&CityId::new(11)));
     assert!(!state.city_prod_by_city.contains_key(&CityId::new(12)));
 }

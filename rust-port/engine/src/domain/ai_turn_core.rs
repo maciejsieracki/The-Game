@@ -92,7 +92,7 @@ fn ai_params_json() -> &'static Value {
 }
 
 /// Web `getAiParam(data, key, fallback)`.
-fn ai_param(key: &str, fallback: f64) -> f64 {
+pub(crate) fn ai_param(key: &str, fallback: f64) -> f64 {
     ai_params_json()
         .get(key)
         .and_then(|entry| entry.get("wartosc"))
@@ -336,7 +336,16 @@ struct Ctx<'a> {
     war_owners: Vec<i64>,
 }
 
-fn difficulty_level(label: &str) -> u8 {
+/// Web `empireEpochForOwner(owner)` jak w [`Ctx::new`]: epoka wlasciciela dla bramek zakupu/rekrutacji
+/// (R-CLAUDE-TURA-AI-D-A-20261221). Przy bledzie faktow = epoka startu gry.
+pub(crate) fn owner_epoch(state: &PlayableState, owner: PlayerId) -> f64 {
+    let raw = i64::try_from(owner.get()).expect("PlayerId miesci sie w i64");
+    let facts = owner_era_facts(state);
+    empire_epoch_for_owner(raw, &facts, game_start_era(&state.params.epoch_id))
+        .map_or_else(|_| game_start_era(&state.params.epoch_id), |(era, _)| era)
+}
+
+pub(crate) fn difficulty_level(label: &str) -> u8 {
     match label {
         "Łatwy" | "easy" => 1,
         "Trudny" | "hard" => 3,
