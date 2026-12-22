@@ -14,6 +14,7 @@ use super::fog_of_war::{apply_fog_of_war, fog_hidden_clear_color, fog_of_war_bat
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
 use super::objects::{city_batches, city_outline_batches, unit_batches};
+use super::sky::sky_decor_batches;
 use super::terrain::{terrain_batches, TerrainBatch};
 use super::wonders::wonder_batches;
 use crate::pick::camera::PickCamera;
@@ -170,6 +171,7 @@ pub fn session_world_batches(
         batches.retain(|b| !b.label.starts_with("solid:") && !b.label.starts_with("coast:"));
     }
     batches.extend(session_object_batches(objects, fog, styled_decor));
+    batches.extend(session_sky_batches(terrain));
     let stats = SessionMapStats {
         hexes: terrain.data.hexes.len(),
         chunks: terrain.chunks.len(),
@@ -177,6 +179,18 @@ pub fn session_world_batches(
         instances: batches.iter().map(|b| b.matrices.len()).sum(),
     };
     (batches, stats, show)
+}
+
+/// Sky clouds of the session map (`addRobloxSkyDecor`, `scene.ts:3075`,
+/// see [`super::sky`]): placed over the map centre, `robloxLite` of the
+/// terrain build; independent of the fog of war and of the zoom LOD.
+#[must_use]
+pub fn session_sky_batches(terrain: &SessionTerrain) -> Vec<MeshBatch> {
+    sky_decor_batches(
+        terrain.data.width,
+        terrain.data.height,
+        terrain.scene.roblox_lite,
+    )
 }
 
 /// [`render_session_map_fogged`] plus the session map objects: the fogged

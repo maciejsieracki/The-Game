@@ -6,7 +6,11 @@ Same deterministic scene in both renderers:
 - frame 640 × 400, default world-map camera (`CameraController::for_world_map`
   in Rust, the camera created by the web `buildScene`).
 
-Pipeline (`run.sh <work-dir>`):
+Since R-CLAUDE-R3D-CHMURY-20261222 the Rust frame includes the web sky
+clouds (`addRobloxSkyDecor`, `gpu::sky`, `gpu::session_sky_batches`).
+
+Pipeline (`run.sh <work-dir>`; with `RUN_DIR=<dir>` the PNGs and
+`metrics.json` are also copied into `<dir>`, e.g. `dyspozycje/autobot/runs/<ID>/web_compare`):
 1. `cargo test --features gpu --test gpu_web_compare` → `rust.png` (llvmpipe)
    and `map.json` (the same map as a web `GameMap`) in
    `$CARGO_TARGET_DIR/web_compare/`;
@@ -29,15 +33,23 @@ Rust pixel not).
 | MASKED (cloud mask 26.70 %) | 5.71 | 20.03 | 9.16 | 0.9243 |
 | web → web (two runs) | 0.00 | 0.00 | 0.00 | 1.0000 |
 
+After R-CLAUDE-R3D-CHMURY-20261222 (sky clouds drawn by Rust too):
+
+| | MAE | RMSE | BAD% | SSIM |
+|---|---|---|---|---|
+| FULL | 0.98 | 7.11 | 0.81 | 0.9517 |
+| MASKED (cloud mask 0.27 %) | 0.87 | 6.54 | 0.72 | 0.9572 |
+
 Thresholds (masked; from the measurement with a margin): MAE ≤ 8,
 BAD% ≤ 12, SSIM ≥ 0.90.
 
-## Known causes of the differences (not fixed here)
+## Known causes of the differences
 
-1. Sky clouds (`addRobloxSkyDecor`, `render/robloxCity.ts`) are drawn by the
-   web and not by the Rust session map — the whole FULL-frame gap; their
-   shaded sides are darker than the mask catches (red rims in `diff.png`).
-2. Cloud shadows on the map (web shadow map includes clouds).
+1. Fixed by R-CLAUDE-R3D-CHMURY-20261222: sky clouds were drawn by the web
+   only (the whole FULL-frame gap before that topic).
+2. Cloud shadows: none in the pin (puffs keep `castShadow = false`, the
+   material is transparent; the compared scene has shadows off anyway —
+   `renderQuality: 'medium'`).
 3. Edge anti-aliasing and rasterisation (SwiftShader MSAA vs llvmpipe) —
    one-pixel speckles along every hex edge.
 4. A small offset of the frame/bar line at the bottom edge (camera aspect /

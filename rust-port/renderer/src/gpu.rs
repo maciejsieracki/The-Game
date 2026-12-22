@@ -58,6 +58,7 @@ pub mod offscreen;
 pub mod pick;
 pub mod plates;
 pub mod session_map;
+pub mod sky;
 pub mod sprites;
 pub mod terrain;
 pub mod wonders;
@@ -95,8 +96,9 @@ pub use plates::{
 pub use session_map::{
     fog_of_war_from_sets, render_session_map, render_session_map_fogged,
     render_session_world_cached, render_session_world_fogged, session_map_batches,
-    session_object_batches, session_world_batches, SessionMapStats,
+    session_object_batches, session_sky_batches, session_world_batches, SessionMapStats,
 };
+pub use sky::{sky_decor_batches, sky_map_span, SKY_LABEL};
 pub use sprites::{canvas_texture, export_sprite_batches, glyph_texture, SpriteDraw};
 pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};
 pub use wgpu;
