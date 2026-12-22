@@ -14,6 +14,7 @@ use super::fog_of_war::{apply_fog_of_war, fog_hidden_clear_color, fog_of_war_bat
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
 use super::objects::{city_batches, city_outline_batches, unit_batches};
+use super::rivers::{river_batches, RiverFog};
 use super::sky::sky_decor_batches;
 use super::terrain::{terrain_batches, TerrainBatch};
 use super::wonders::wonder_batches;
@@ -120,7 +121,9 @@ pub fn render_session_map_fogged(
 }
 
 /// Draw batches of the session map objects (R-CLAUDE-R3D-MGLA-WOJNY-B), in
-/// the web scene insertion order: forest / jungle clumps (`applyLasFog` with
+/// the web scene insertion order: river ribbons (`buildScene`,
+/// `scene.ts:2860-2995`, fogged like `applyZoomLodDecor`, R-CLAUDE-R3D-RZEKI-GPU),
+/// forest / jungle clumps (`applyLasFog` with
 /// `fog`, only with `styled_decor`), improvements / deposits / villages,
 /// wonders, cities, city outlines, unit tokens. Objects hidden by the fog
 /// (`visible = false`) produce no batch; forest clumps keep their instance
@@ -131,7 +134,8 @@ pub fn session_object_batches(
     fog: &FogSets,
     styled_decor: bool,
 ) -> Vec<MeshBatch> {
-    let mut out = Vec::new();
+    let river_fog = RiverFog::from_sets(fog, objects.hexes(), false, None);
+    let mut out = river_batches(&objects.rivers, &river_fog);
     if styled_decor {
         out.extend(forest_batches(&objects.forests, Some(fog)));
     }

@@ -34,6 +34,11 @@
 //! improvements, deposits, villages and wonders are not LOD-gated in the pin.
 //! The flag is applied by the GPU draw list (`gpu::session_object_batches`).
 //!
+//! River ribbons (R-CLAUDE-R3D-RZEKI-GPU-20261222): built once from the
+//! static map in [`SessionObjects::new`] ([`super::rivers`]), fogged at draw
+//! time (`gpu::session_object_batches`, `applyZoomLodDecor` river loop of
+//! `scene.ts:3431-3508`).
+//!
 //! Not done here (no input in the session payload yet, debt for the window
 //! topic): `syncForestForUnits(unitForestHexKeys)` (`main.ts:14554-14562`,
 //! forest thinned under visible units) and the unit selection / highlight
@@ -43,6 +48,7 @@ use std::collections::{HashMap, HashSet};
 
 use civ_view_model as vm;
 
+use super::rivers::river_ribbons_of_view;
 use super::{map_view, CompactSessionMap, SessionMapError};
 use crate::decor::placement::{place_forests, ForestHexInput, ForestPlacement};
 use crate::improvements::sync::{ExternalInputs, MapObjectsInput, MapObjectsLayer};
@@ -53,6 +59,7 @@ use crate::models::unit_core::registry::NotYetPorted;
 use crate::models::wonders::{PlacedWonder, WonderRenderOptions, WonderRenderer};
 use crate::pick::hex::HexCoord;
 use crate::pick::terrain::Terrain;
+use crate::rivers::{RiverRibbonError, RiverRibbons, DEFAULT_RIVER_RENDER_STAGE};
 use crate::view::{pick_hex, seed_i32, terrain, FogSets, ViewAdapterError};
 
 /// One frame of session map objects (what the caller reads from the
@@ -112,6 +119,8 @@ pub struct SessionObjects {
     pub forests: ForestPlacement,
     /// Improvements, deposits, villages.
     pub map_objects: MapObjectsLayer,
+    /// River ribbons of the static map (default river stage).
+    pub rivers: RiverRibbons,
     view: vm::MapViewDto,
     grid: Vec<(HexCoord, Terrain)>,
     map_height: u32,
@@ -123,9 +132,13 @@ impl SessionObjects {
     ///
     /// # Errors
     ///
-    /// [`SessionObjectsError::Map`] for a defective compact map.
+    /// [`SessionObjectsError::Map`] for a defective compact map,
+    /// [`SessionObjectsError::Rivers`] when the river render paths are not
+    /// 1:1 with the rivers.
     pub fn new(map: &CompactSessionMap) -> Result<Self, SessionObjectsError> {
         let view = map_view(map).map_err(SessionObjectsError::Map)?;
+        let rivers = river_ribbons_of_view(&view, DEFAULT_RIVER_RENDER_STAGE)
+            .map_err(SessionObjectsError::Rivers)?;
         let grid: Vec<(HexCoord, Terrain)> = view
             .hexes
             .iter()
@@ -139,10 +152,16 @@ impl SessionObjects {
             wonders: WonderRenderer::new(grid.clone()),
             forests: place_forests(seed, view.height, &[]),
             map_objects: MapObjectsLayer::new(),
+            rivers,
             map_height: view.height,
             view,
             grid,
         })
+    }
+
+    /// Coordinates of every hex of the map (`hexes` order).
+    pub fn hexes(&self) -> impl Iterator<Item = HexCoord> + '_ {
+        self.grid.iter().map(|(h, _)| *h)
     }
 
     /// Synchronises every renderer with `frame` and applies the fog `fog`
@@ -242,6 +261,8 @@ pub enum SessionObjectsError {
     Units(NotYetPorted),
     /// `ME()` does not fit the city renderer's `i32`.
     Owner(i64),
+    /// River render paths not 1:1 with the rivers.
+    Rivers(RiverRibbonError),
 }
 
 impl std::fmt::Display for SessionObjectsError {
@@ -251,6 +272,7 @@ impl std::fmt::Display for SessionObjectsError {
             Self::Adapter(e) => write!(f, "view adapter: {e}"),
             Self::Units(e) => write!(f, "units: {e:?}"),
             Self::Owner(o) => write!(f, "viewer owner {o} does not fit i32"),
+            Self::Rivers(e) => write!(f, "rivers: {e}"),
         }
     }
 }

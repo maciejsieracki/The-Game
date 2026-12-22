@@ -97,6 +97,7 @@ pub fn full_map(width: u32, height: u32) -> FullMap {
         hexes: (2..h - 2).map(|r| vm::HexCoord { q: 11, r }).collect(),
         kind: Some(vm::RiverKind::Main),
     }];
+    let river_render_paths = render_paths(&hexes, &rivers);
     FullMap {
         view: vm::MapViewDto {
             width,
@@ -104,11 +105,100 @@ pub fn full_map(width: u32, height: u32) -> FullMap {
             seed: SEED,
             hexes,
             rivers,
-            river_render_paths: Vec::new(),
+            river_render_paths,
         },
         hex_state,
         terrain,
         fog,
+    }
+}
+
+const fn is_water(t: vm::Terrain) -> bool {
+    matches!(t, vm::Terrain::Morze | vm::Terrain::PlytkieMorze)
+}
+
+/// The engine `riverRenderPaths` of straight fixture rivers: web
+/// `landRiverRenderPath` (`mapgen/gen-helpers.ts:5261`, engine
+/// `land_river_render_path`) — the path up to its first water hex; the
+/// fixture paths are already sanitised and adjacent, so the repair step of
+/// the web is the identity. Only `main` rivers are used by the fixtures.
+#[must_use]
+pub fn render_paths(
+    hexes: &[vm::HexStaticDto],
+    rivers: &[vm::RiverPathDto],
+) -> Vec<Vec<vm::HexCoord>> {
+    let at = |c: vm::HexCoord| hexes.iter().find(|h| h.coord == c).map(|h| h.teren_bazowy);
+    rivers
+        .iter()
+        .map(|r| {
+            r.hexes
+                .iter()
+                .copied()
+                .take_while(|&c| at(c).is_some_and(|t| !is_water(t)))
+                .collect()
+        })
+        .collect()
+}
+
+/// A small map with rivers for the web ↔ Rust river comparison
+/// (R-CLAUDE-R3D-RZEKI-GPU-20261222): deep sea border, shallow ring, dry
+/// land (meadow / plains / desert, no relief so the ribbons stay visible)
+/// and two main rivers running south into the sea (land ribbon + mouth +
+/// delta in the web).
+#[must_use]
+pub fn river_map(width: u32, height: u32) -> FullMap {
+    const DRY: [vm::Terrain; 3] = [
+        vm::Terrain::Laka,
+        vm::Terrain::Rownina,
+        vm::Terrain::Pustynia,
+    ];
+    let (w, h) = (
+        i32::try_from(width).unwrap(),
+        i32::try_from(height).unwrap(),
+    );
+    let mut hexes = Vec::new();
+    let mut hex_state = Vec::new();
+    let mut terrain = Vec::new();
+    for r in 0..h {
+        for q in 0..w {
+            let edge = q.min(r).min(w - 1 - q).min(h - 1 - r);
+            let t = match edge {
+                0 => vm::Terrain::Morze,
+                1 => vm::Terrain::PlytkieMorze,
+                _ => {
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let i = ((hash2d(q / 4, r / 3, 7, 5) * 3.0) as usize).min(2);
+                    DRY[i]
+                }
+            };
+            terrain.push(t);
+            hexes.push(vm::HexStaticDto {
+                coord: vm::HexCoord { q, r },
+                teren_bazowy: t,
+                rzeka_krawedzie: Vec::new(),
+            });
+            hex_state.push(default_hex_state());
+        }
+    }
+    let column = |q: i32, r0: i32| vm::RiverPathDto {
+        hexes: (r0..h).map(|r| vm::HexCoord { q, r }).collect(),
+        kind: Some(vm::RiverKind::Main),
+    };
+    let rivers = vec![column(w / 3, 2), column(2 * w / 3, 4)];
+    let river_render_paths = render_paths(&hexes, &rivers);
+    let n = hexes.len();
+    FullMap {
+        view: vm::MapViewDto {
+            width,
+            height,
+            seed: SEED,
+            hexes,
+            rivers,
+            river_render_paths,
+        },
+        hex_state,
+        terrain,
+        fog: vec![vm::FogState::Visible; n],
     }
 }
 

@@ -548,6 +548,8 @@ pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
         false,
         "battle/battleScene.ts (node flags)",
     ),
+    // River ribbons, mouths, estuary funnels (flushRiverBucket).
+    row("river:", false, false, "render/riverLod.ts:111-112"),
     // Selection outlines: never set (three default).
     row("outline:", false, false, "main.ts outline clones (unset)"),
 ];
@@ -587,9 +589,9 @@ pub fn receives_shadow(b: &MeshBatch) -> bool {
 
 /// Label prefixes of the web materials created with `fog: false` on the
 /// world map: the deep-ocean plane (`scene.ts:3026-3030`) and the frame bars
-/// (`scene.ts:3043`). River water and deltas (`scene.ts:2016`, `:2028`) are
-/// not drawn by the GPU renderer yet.
-pub const NO_FOG_LABELS: [&str; 1] = ["backdrop:"];
+/// (`scene.ts:3043`); river water and deltas (`riverWaterMat` /
+/// `coastDeltaMat`, `scene.ts:2016`, `:2028`, [`super::rivers`]).
+pub const NO_FOG_LABELS: [&str; 2] = ["backdrop:", "river:"];
 
 /// Whether `b` is mixed with the scene fog (three `material.fog`, default
 /// `true`).

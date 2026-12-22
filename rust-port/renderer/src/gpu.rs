@@ -38,6 +38,9 @@
 //!   `WonderRenderer` drawn through [`draw`];
 //! - [`fog_of_war`] (R-CLAUDE-R3D-MGLA-WOJNY-A): the three fog-of-war states
 //!   of the web on prisms, relief solids, coast and backdrop;
+//! - [`rivers`] (R-CLAUDE-R3D-RZEKI-GPU-20261222): river ribbons, mouths
+//!   and estuary funnels of [`crate::rivers`] with the web river materials
+//!   (`fog: false`, no shadows) and the fog-of-war index rebuild;
 //! - [`pick`] (R-CLAUDE-R3D-ETYKIETY-B): pixel → unit / city / hex /
 //!   background on the GPU frame, through the CPU raycast of [`crate::pick`].
 //!
@@ -57,6 +60,7 @@ pub mod objects;
 pub mod offscreen;
 pub mod pick;
 pub mod plates;
+pub mod rivers;
 pub mod session_map;
 pub mod sky;
 pub mod sprites;
@@ -93,6 +97,7 @@ pub use plates::{
     cached_plate_textures, overlay_batches, overlay_world_matrices, plate_texture,
     unit_plate_batches,
 };
+pub use rivers::{river_batches, river_label, RiverFog, RIVER_LABEL};
 pub use session_map::{
     fog_of_war_from_sets, render_session_map, render_session_map_fogged,
     render_session_world_cached, render_session_world_fogged, session_map_batches,
