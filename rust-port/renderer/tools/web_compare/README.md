@@ -102,6 +102,13 @@ BAD% ≤ 12, SSIM ≥ 0.90.
 | `units` | base map + 4 `Wojownik` (`maczuga`) tokens with stat plates: owner 0 ruch 2/2, owner 0 ruch 1/2, owner 1 ruch 2/2, owner 2 ruch 0/2, HP full |
 | `large` | 168 × 120 session fixture, start frame of the world-map camera, fog off |
 
+`cities` and `units` use a close-up camera (R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK
+r2): the initial `buildScene` pose with `camDist × 0.3`, aimed at the
+centroid of the object hexes; `scene.json` carries it as
+`camera: { target: [x, z], dist }` and `entry.ts` applies it before the
+objects are synced. At the start zoom the unit plate bars are ~0.55 px tall
+and their ROI measured the rasteriser, not the plates.
+
 Measurement 2026-12-22 (llvmpipe Mesa 25.2.8 vs Chromium SwiftShader,
 640 × 400, masked metrics):
 

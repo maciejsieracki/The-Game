@@ -227,7 +227,15 @@ impl SpriteDraw {
     #[must_use]
     #[allow(clippy::cast_possible_truncation)]
     pub fn batch(&self, camera: &PickCamera, width: u32, height: u32) -> MeshBatch {
-        let cam_world = camera.matrices(f64::from(width), f64::from(height)).world;
+        self.batch_for_camera_world(&camera.matrices(f64::from(width), f64::from(height)).world)
+    }
+
+    /// [`Self::batch`] for a camera given by its `matrixWorld` (any camera
+    /// pose, e.g. the initial `buildScene` camera of the web comparison).
+    #[must_use]
+    #[allow(clippy::cast_possible_truncation)]
+    pub fn batch_for_camera_world(&self, cam_world: &Mat4) -> MeshBatch {
+        let cam_world = *cam_world;
         let view = cam_world.invert();
         let mv = self.world.position().apply_matrix4(&view);
         let e = &cam_world.e;

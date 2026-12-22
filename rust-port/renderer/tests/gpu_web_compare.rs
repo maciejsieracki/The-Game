@@ -45,14 +45,15 @@ use civ_renderer::gpu::{
     apply_fog_of_war, backdrop_scene_fog, city_badge_sprites, city_batches, city_outline_batches,
     fog_hidden_clear_color, fog_of_war_batches, fog_of_war_from_sets, receives_fog,
     receives_shadow, render_batches_with, river_batches, session_map_batches, session_sky_batches,
-    unit_batches, unit_plate_batches, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
-    RiverFog,
+    unit_batches, unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch,
+    QualityTier, RiverFog,
 };
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
 use civ_renderer::models::cities::renderer::{owner_color, City};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
-use civ_renderer::pick::hex::ClientRect;
 use civ_renderer::pick::hex::HexCoord;
+use civ_renderer::pick::hex::{axial_to_world, ClientRect, HEX_R};
+use civ_renderer::pick::three::{Mat4, Quat, Vec3};
 use civ_renderer::session_map::build_session_terrain;
 use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
@@ -88,14 +89,97 @@ fn out_dir() -> PathBuf {
     dir
 }
 
-fn camera(w: u32, h: u32) -> PickCamera {
+/// The camera of the compared frame: the INITIAL camera of the web
+/// `buildScene` (pin `07d2fbd72`, `scene.ts:3088-3090`), which is what
+/// `tools/web_compare/entry.ts` renders with (no `CameraController` sync
+/// before `renderer.render`):
+/// `camDist = max(szerokoscQ, wysokoscR) · R · 1.65` (roblox),
+/// `position = (center.x, camDist · 0.9, center.z + camDist · 0.7)`,
+/// `lookAt(center.x, 0, center.z)` — elevation `atan(0.9 / 0.7)` ≈ 52.125°,
+/// not the 52° of the game camera. Projection (fov 50, near 0.5, far
+/// `farClip`) and the map centre are those of [`PickCamera`].
+///
+/// R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK-20261222: with the 52° game camera the
+/// unit stat plates (bars ~0.55 px tall at this zoom) landed up to 0.07 px
+/// off the web ones, enough to miss the pixel centres the web bars hit.
+#[derive(Clone, Copy)]
+struct WebInitialCamera {
+    pick: PickCamera,
+    cam_dist: f64,
+    /// `lookAt` target `(x, z)` (the map centre unless [`OBJECT_ZOOM`]).
+    target: (f64, f64),
+}
+
+/// Close-up of the `cities` / `units` scenes (R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK
+/// r2): `camDist` scaled by this factor and the camera aimed at the centroid
+/// of the object hexes, on both sides (`scene.json` `camera`, applied by
+/// `tools/web_compare/entry.ts` before the objects are synced). At the
+/// start zoom the unit plate bars are ~0.55 px tall, so the ROI measured the
+/// rasteriser (SwiftShader 1/16 px snapping) rather than the plates; at
+/// 0.3 they are ~1.8 px.
+const OBJECT_ZOOM: f64 = 0.3;
+
+impl WebInitialCamera {
+    fn world(&self) -> Mat4 {
+        let (tx, tz) = self.target;
+        let target = Vec3::new(tx, 0.0, tz);
+        let position = Vec3::new(tx, self.cam_dist * 0.9, tz + self.cam_dist * 0.7);
+        let rot = Mat4::look_at(position, target, Vec3::new(0.0, 1.0, 0.0));
+        Mat4::compose(
+            position,
+            Quat::from_rotation_matrix(&rot),
+            Vec3::new(1.0, 1.0, 1.0),
+        )
+    }
+}
+
+impl DrawCamera for WebInitialCamera {
+    fn view_matrices(&self, width: u32, height: u32) -> (Mat4, Mat4) {
+        let m = self.pick.matrices(f64::from(width), f64::from(height));
+        (self.world(), m.projection)
+    }
+}
+
+fn camera(w: u32, h: u32) -> WebInitialCamera {
     let rect = ClientRect {
         left: 0.0,
         top: 0.0,
         width: f64::from(FRAME_W),
         height: f64::from(FRAME_H),
     };
-    CameraController::for_world_map(w, h, rect).pick_camera(far_clip_roblox(w, h))
+    let pick = CameraController::for_world_map(w, h, rect).pick_camera(far_clip_roblox(w, h));
+    WebInitialCamera {
+        pick,
+        cam_dist: f64::from(w.max(h)) * HEX_R * 1.65,
+        target: (pick.target_x, pick.target_z),
+    }
+}
+
+/// [`camera`] zoomed onto `hexes` ([`OBJECT_ZOOM`], centroid target) and the
+/// matching `scene.json` `camera` entry for the web side.
+fn object_camera(w: u32, h: u32, hexes: &[(i32, i32)]) -> (WebInitialCamera, serde_json::Value) {
+    let mut cam = camera(w, h);
+    let n = f64::from(u32::try_from(hexes.len()).unwrap());
+    let (sx, sz) = hexes.iter().fold((0.0, 0.0), |(ax, az), (q, r)| {
+        let (x, z) = axial_to_world(HexCoord::new(*q, *r), HEX_R);
+        (ax + x, az + z)
+    });
+    cam.target = (sx / n, sz / n);
+    cam.cam_dist *= OBJECT_ZOOM;
+    let json = serde_json::json!({ "target": [cam.target.0, cam.target.1], "dist": cam.cam_dist });
+    (cam, json)
+}
+
+/// Hexes of the objects of the `cities` / `units` scene.
+fn object_hexes(full: &fixture::FullMap, scene: &str) -> Vec<(i32, i32)> {
+    flat_hexes(
+        full,
+        if scene == "cities" {
+            CITIES.len()
+        } else {
+            UNITS.len()
+        },
+    )
 }
 
 /// Flat land hexes (meadow / plains) of `full`, at least 2 hexes from the
@@ -201,7 +285,7 @@ fn object_scene(
     full: &fixture::FullMap,
     compact: &civ_renderer::session_map::CompactSessionMap,
     scene: &str,
-    cam: &PickCamera,
+    cam: &WebInitialCamera,
 ) -> (Vec<MeshBatch>, serde_json::Value) {
     let fog = session_fog_sets(compact, false).expect("fog off");
     let mut objects = SessionObjects::new(compact).expect("objects");
@@ -216,7 +300,7 @@ fn object_scene(
     let mut dtos = Vec::new();
     let mut json = serde_json::Map::new();
     if scene == "cities" {
-        let at = flat_hexes(full, CITIES.len());
+        let at = object_hexes(full, scene);
         let mut web = Vec::new();
         for ((id, owner, name, pop), (q, r)) in CITIES.iter().zip(at) {
             frame.cities.push(City {
@@ -234,7 +318,7 @@ fn object_scene(
         }
         json.insert("cities".into(), web.into());
     } else {
-        let at = flat_hexes(full, UNITS.len());
+        let at = object_hexes(full, scene);
         let mut web = Vec::new();
         for ((id, owner, left, max), (q, r)) in UNITS.iter().zip(at) {
             frame.units.push(unit_dto(*id, *owner, q, r, *left, *max));
@@ -269,7 +353,11 @@ fn object_scene(
         let sprites =
             city_badge_sprites(&chips, &objects.cities, Some(1.0), &mut textures).expect("paint");
         assert_eq!(sprites.len(), dtos.len(), "one badge per city");
-        batches.extend(sprites.iter().map(|s| s.batch(cam, FRAME_W, FRAME_H)));
+        batches.extend(
+            sprites
+                .iter()
+                .map(|s| s.batch_for_camera_world(&cam.world())),
+        );
     }
     (batches, serde_json::Value::Object(json))
 }
@@ -363,7 +451,13 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let compact = fixture::compact(&full);
     let mut terrain =
         build_session_terrain(&compact.compact, MapDetailQuality::High).expect("compact map");
-    let cam = camera(map_w, map_h);
+    let objects = scene == "cities" || scene == "units";
+    let (cam, cam_json) = if objects {
+        let (c, j) = object_camera(map_w, map_h, &object_hexes(&full, &scene));
+        (c, Some(j))
+    } else {
+        (camera(map_w, map_h), None)
+    };
     let mut clear = BACKGROUND.map(|v| f64::from(v) / 255.0);
     let lights = SceneLights::web_roblox();
     // Scene fog + (no) shadows of the web world map at `renderQuality:
@@ -438,11 +532,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .filter(|b| b.label.starts_with("prism:"))
         .all(receives_fog));
     let mut object_batches = 0;
-    if scene == "cities" || scene == "units" {
-        let (objs, json) = object_scene(&full, &compact.compact, &scene, &cam);
+    if objects {
+        let (objs, mut json) = object_scene(&full, &compact.compact, &scene, &cam);
         object_batches = objs.len();
         assert!(object_batches > 0, "objects drawn");
         batches.extend(objs);
+        json["camera"] = cam_json.expect("object camera");
         scene_json = json;
     }
     let draw = || {

@@ -11,6 +11,16 @@ import { UnitRenderer } from './render/units';
   const sc = w.__SCENE ?? {};
   const canvas = document.getElementById('c') as HTMLCanvasElement;
   const res = await buildScene(map, canvas, w.__OPTS);
+  if (sc.camera) {
+    // Close-up of the cities / units scenes (R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK
+    // r2): the initial buildScene pose (scene.ts:3088-3090) with camDist
+    // and target from the Rust test, set before the objects are synced.
+    const [tx, tz] = sc.camera.target;
+    const d = sc.camera.dist;
+    res.camera.position.set(tx, d * 0.9, tz + d * 0.7);
+    res.camera.lookAt(tx, 0, tz);
+    res.camera.updateMatrixWorld();
+  }
   if (sc.fog) {
     // main.ts: addExplored(explored, vis) before setFog → explored ⊇ visible.
     res.setFog(new Set<string>(sc.fog.visible), new Set<string>(sc.fog.explored));
