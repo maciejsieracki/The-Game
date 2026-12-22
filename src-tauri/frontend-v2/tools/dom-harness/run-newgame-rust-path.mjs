@@ -99,7 +99,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const report = { cases: [], failures: [] };
 try {
   await bundle(PIN_REF.map((m) => join(PIN_SRC, m)), pinOut, { urlAsHash: true });
-  await bundle([...V2_CTRL.map((m) => join(V2_ROOT, 'src', m)), ...MODS.map((m) => join(V2_ROOT, 'src/ui', m))], v2Out, { urlAsHash: true });
+  await bundle([...V2_CTRL.map((m) => join(V2_ROOT, 'src', m)), ...MODS.map((m) => join(V2_ROOT, 'src/ui', m)), join(V2_ROOT, 'src/i18n/index.ts')], v2Out, { urlAsHash: true });
   const imp = (base, rel) => import(pathToFileURL(join(base, rel.replace(/\.ts$/, '.js'))).href);
   const pin = {};
   for (const m of PIN_REF) pin[m] = await imp(pinOut, m);
@@ -166,6 +166,8 @@ try {
   const v2 = {};
   for (const m of V2_CTRL) v2[m] = await imp(v2Out, m);
   v2['controller/staticCatalog.ts'].installStaticCatalog(catalog);
+  // Port texts come from locales/*.ftl; the pin is Polish, so the harness runs the port in PL.
+  (await imp(v2Out, 'i18n/index.ts')).setLanguage('pl');
   const S = await imp(v2Out, 'ui/newGameFlow.ts');
   Math.random = () => 0.4242;
 

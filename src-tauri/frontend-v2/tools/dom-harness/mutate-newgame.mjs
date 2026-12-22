@@ -64,8 +64,8 @@ const MUTS = [
   ['N30 kopia: pakiet jakości — szczegóły = render niski', `return { renderQuality: tier, mapDetailQuality: tier };`, `return { renderQuality: tier, mapDetailQuality: 'low' };`],
   ['N31 kopia: domyślny tier jakości', `  if (n === 'wysoka' || n === 'high') return 'high';\n  return 'medium';`, `  if (n === 'wysoka' || n === 'high') return 'high';\n  return 'low';`],
   // Markup kopii.
-  ['N32 kopia: kreator — nagłówek intro', `intro.appendChild(el('div', 'big', 'NOWA GRA'));`, `intro.appendChild(el('div', 'big', 'NOWA'));`],
-  ['N33 kopia: kreator — klasa przycisku zaawansowanych', `const advBtn = el('button', 'btn-adv', '&#9881;&nbsp; Zaawansowane opcje');`, `const advBtn = el('button', 'btn-adv2', '&#9881;&nbsp; Zaawansowane opcje');`],
+  ['N32 kopia: kreator — nagłówek intro', `intro.appendChild(el('div', 'big', t('ng-heading-new-game')));`, `intro.appendChild(el('div', 'big', 'NOWA'));`],
+  ['N33 kopia: kreator — klasa przycisku zaawansowanych', `const advBtn = el('button', 'btn-adv', '&#9881;&nbsp; ' + t('ng-adv-title'));`, `const advBtn = el('button', 'btn-adv2', '&#9881;&nbsp; ' + t('ng-adv-title'));`],
 ];
 
 let missed = 0;

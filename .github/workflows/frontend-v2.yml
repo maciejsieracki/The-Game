@@ -4,10 +4,14 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
   pull_request:
     paths:
       - "src-tauri/frontend-v2/**"
+      - "locales/**"
+      - "rust-port/engine/data/ui-params.json"
       - ".github/workflows/frontend-v2.yml"
   push:
     paths:
       - "src-tauri/frontend-v2/**"
+      - "locales/**"
+      - "rust-port/engine/data/ui-params.json"
       - ".github/workflows/frontend-v2.yml"
   workflow_dispatch:
 
@@ -49,6 +53,13 @@ jobs:
       # przegladarki, wiec leca przed ciezka instalacja Playwright.
       - name: Testy i18n (npm run test:i18n)
         run: npm run test:i18n
+
+      - name: Language choice, main.ts wiring and data translation coverage
+        run: >-
+          node --test
+          src/controller/languageSetting.test.mjs
+          src/main.language.test.mjs
+          tools/i18n-data-coverage.test.mjs
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}

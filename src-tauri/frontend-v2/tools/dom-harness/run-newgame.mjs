@@ -116,7 +116,7 @@ const v2Out = join(tmp, 'v2');
 let exitCode = 0;
 try {
   await bundle([...MODS.map((m) => join(PIN_SRC, 'ui', m)), ...PIN_REF.map((m) => join(PIN_SRC, m))], pinOut, { urlAsHash: true });
-  await bundle([...V2_CTRL.map((m) => join(V2_ROOT, 'src', m)), ...MODS.map((m) => join(V2_ROOT, 'src/ui', m))], v2Out, { urlAsHash: true });
+  await bundle([...V2_CTRL.map((m) => join(V2_ROOT, 'src', m)), ...MODS.map((m) => join(V2_ROOT, 'src/ui', m)), join(V2_ROOT, 'src/i18n/index.ts')], v2Out, { urlAsHash: true });
   const imp = (base, rel) => import(pathToFileURL(join(base, rel.replace(/\.ts$/, '.js'))).href);
 
   const pin = {};
@@ -188,6 +188,8 @@ try {
   v2['controller/staticCatalog.ts'].installStaticCatalog(catalog);
   v2['controller/newGameQueries.ts'].installNewGameQueries(provider);
   if (process.env.HARNESS_DEBUG) process.stderr.write('DBG: zainstalowano dostawcę\n');
+  // Port texts come from locales/*.ftl; the pin is Polish, so the harness runs the port in PL.
+  (await imp(v2Out, 'i18n/index.ts')).setLanguage('pl');
   for (const m of MODS) v2['ui/' + m] = await imp(v2Out, 'ui/' + m);
   // Ziarno mapy (`buildParams`: `Math.floor(Math.random() * 1e6)`) — deterministyczne, identyczne po obu stronach.
   Math.random = () => 0.4242;

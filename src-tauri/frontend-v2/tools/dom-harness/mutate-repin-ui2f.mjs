@@ -5,6 +5,7 @@
  * Każda mutacja = jedna gałąź/hunk weba `edb8fb56 → 86d510c66` przeniesiony do `src/ui/newGameFlow.ts` portu
  * (P5-REPIN-UI-2 §1 #23). Mutacja podmienia DOKŁADNIE JEDNO wystąpienie wzorca (inaczej błąd harnessu) w kopii `src`
  * (mktemp), po czym uruchamia `run-repin-ui2f.mjs --src <kopia>`; mutacja WYKRYTA ⇔ EXIT 1. EXIT 2 (błąd budowy/harnessu)
+ * The copy lives at `<tmp>/a/b/src` with `locales/` in `<tmp>`, so `src/i18n` resolves `../../../../locales`.
  * liczony osobno jako NIE wykryta przez porównanie (raportowany jawnie).
  * Dodatkowo mutacja M0 = cały plik portu sprzed repinu (`--old-port <plik>`, opcjonalnie): harness musi go odrzucić.
  *
@@ -44,35 +45,35 @@ const MUT = [
   ['M06', 'CSS @media max-width 900px→300px', '@media (max-width: 900px){', '@media (max-width: 300px){'],
   // M07: mutacja wartości początkowej `let civProfileCollapsed = true` jest RÓWNOWAŻNA (r1: NIE wykryta — `showNewGameFlow`
   // zawsze ją nadpisuje przed pierwszym renderem; to samo na webie) → zastąpiona klasą układu przełącznika gracza.
-  ['M07', 'przełącznik profilu gracza nie zwija układu', "      : 'Ukryj parametry cywilizacji') + '</span><span class=\"chevron\" aria-hidden=\"true\">&#8964;</span>';\n    layout.classList.toggle('civ-profile-collapsed', civProfileCollapsed);", "      : 'Ukryj parametry cywilizacji') + '</span><span class=\"chevron\" aria-hidden=\"true\">&#8964;</span>';\n    layout.classList.toggle('civ-profile-collapsed', false);"],
+  ['M07', 'przełącznik profilu gracza nie zwija układu', "      : t('ng-civ-hide-params')) + '</span><span class=\"chevron\" aria-hidden=\"true\">&#8964;</span>';\n    layout.classList.toggle('civ-profile-collapsed', civProfileCollapsed);", "      : t('ng-civ-hide-params')) + '</span><span class=\"chevron\" aria-hidden=\"true\">&#8964;</span>';\n    layout.classList.toggle('civ-profile-collapsed', false);"],
   ['M08', 'showNewGameFlow bez resetu civProfileCollapsed', 'selCiv = DEFAULT_PLAYER_CIV_ID;\n  civProfileCollapsed = true;', 'selCiv = DEFAULT_PLAYER_CIV_ID;'],
   ['M09', 'komórka macierzy <details>→<article>', "const row = document.createElement('details');", "const row = document.createElement('article') as unknown as HTMLDetailsElement;"],
   ['M10', 'komórka macierzy bez szewronu', "  head.appendChild(chevron);\n  row.appendChild(summary);", '  row.appendChild(summary);'],
-  ['M11', 'liczba wskaźników stała 113', '`${profile.parameterCount} wskaźników ·', '`113 wskaźników ·'],
+  ['M11', 'liczba wskaźników stała 113', "t('ng-matrix-note', { count: String(profile.parameterCount),", "t('ng-matrix-note', { count: '113',"],
   ['M12', 'Ziemia nie ukrywa udziału lądu', "=== 'ziemia') continue;", "=== 'ziemia-x') continue;"],
   ['M13', 'zmiana typu świata bez przerysowania', "s.key === 'map_size' || s.key === 'world_type' || s.key === 'city_states_count'", "s.key === 'map_size' || s.key === 'city_states_count'"],
   ['M14', 'dealsEndTurnGate odwrócone', "dealsEndTurnGate: settingValue('deals_end_turn_gate') !== 'Wyłączona',", "dealsEndTurnGate: settingValue('deals_end_turn_gate') === 'Wyłączona',"],
   ['M15', 'playerEpochWarEnabled pominięte', "    playerEpochWarEnabled: settingValue('player_epoch_war') !== 'Wyłączona',\n", ''],
-  ['M16', 'podsumowanie Ziemia: tekst szablonu', "? 'szablon kontynentów (bez suwaka)'", "? 'szablon'"],
-  ['M17', 'podsumowanie: etykieta bitwy (stara)', "p.advanced.battleAlwaysManual ? 'Bitwa ręczna i automatyczna' : 'Bitwa automatyczna'", "p.advanced.battleAlwaysManual ? 'Ręczna' : 'Automatyczne'"],
+  ['M16', 'podsumowanie Ziemia: tekst szablonu', "? t('ng-sum-earth')", "? 'szablon'"],
+  ['M17', 'podsumowanie: etykieta bitwy (stara)', "p.advanced.battleAlwaysManual ? t('ng-battle-manual') : t('ng-battle-auto')", "p.advanced.battleAlwaysManual ? 'Ręczna' : 'Automatyczne'"],
   ['M18', 'przycisk startu fotela 2 zawsze aktywny', 'action.disabled = !seatReady;', 'action.disabled = false;'],
   ['M19', 'brak data-seat-ready', 'action.dataset.seatReady = String(seatReady);', ''],
-  ['M20', 'okno zaawansowane: Zamknij zamiast Zastosuj', "el('button', 'adv-close', 'Zastosuj');", "el('button', 'adv-close', 'Zamknij');"],
+  ['M20', 'okno zaawansowane: Zamknij zamiast Zastosuj', "el('button', 'adv-close', t('ng-adv-apply'));", "el('button', 'adv-close', 'Zamknij');"],
   ['M21', 'kolejność siatki kroku 4 (pierwsza para)', "'map_size', 'civ_types_count',\n", "'civ_types_count', 'map_size',\n"],
   ['M22', 'fotel 2 bez profilu macierzy', '    appendCivMatrixProfile(detail, c2.id);\n', ''],
   ['M23', 'fotel 2 bez jednostki specjalnej', "if (c2.superJednostka) {", 'if (false && c2.superJednostka) {'],
-  ['M24', 'profil gracza: „Styl:” bez dwukropka', "styl.textContent = 'Styl: ' + c.styl;", "styl.textContent = 'Styl ' + c.styl;"],
-  ['M25', 'etykieta akcji kroku 4 (hot-seat) zamieniona', "showSeat2Screen || !hotSeatEnabled ? 'Rozpocznij grę' : 'Dalej &#8594;'", "showSeat2Screen || !hotSeatEnabled ? 'Dalej &#8594;' : 'Rozpocznij grę'"],
-  ['M26', 'przełącznik profilu: aria-label odwrócony (gracz)', "? 'Pokaż parametry cywilizacji'\n      : 'Ukryj parametry cywilizacji');", "? 'Ukryj parametry cywilizacji'\n      : 'Pokaż parametry cywilizacji');"],
+  ['M24', 'profil gracza: „Styl:” bez dwukropka', "styl.textContent = t('ng-civ-style', { value: c.styl });", "styl.textContent = 'Styl ' + c.styl;"],
+  ['M25', 'etykieta akcji kroku 4 (hot-seat) zamieniona', "showSeat2Screen || !hotSeatEnabled ? t('ng-start-game') : t('ng-next') + ' &#8594;'", "showSeat2Screen || !hotSeatEnabled ? t('ng-next') + ' &#8594;' : t('ng-start-game')"],
+  ['M26', 'przełącznik profilu: aria-label odwrócony (gracz)', "? t('ng-civ-show-params')\n      : t('ng-civ-hide-params'));", "? t('ng-civ-hide-params')\n      : t('ng-civ-show-params'));"],
   ['M27', 'przełącznik profilu fotela 2 nie zmienia stanu', 'detailToggle.addEventListener(\'click\', () => { civProfileCollapsed = !civProfileCollapsed; updateDetailToggle(); });', "detailToggle.addEventListener('click', () => { updateDetailToggle(); });"],
-  ['M28', 'Trudność miast-państw: podpowiedź stara', 'Domyślnie: Normalny. Wyłączone', 'Domyślnie = główna trudność. Wyłączone'],
+  ['M28', 'Trudność miast-państw: podpowiedź stara', "hint: t('ng-cs-difficulty-hint'),", "hint: t('ng-cs-difficulty-hint').replace('Domyślnie: Normalny.', 'Domyślnie = główna trudność.'),"],
   // M29 r1 (zmiana `key: 'ruchSwiataPace'`) była RÓWNOWAŻNA (klucz wiersza okna nie trafia do DOM) → kolejność wierszy.
-  ['M29', 'okno zaawansowane: stara kolejność (Jakość mapy na początku)', "function advancedSettingRows(): AdvSettingRow[] {\n  return [\n", "function advancedSettingRows(): AdvSettingRow[] {\n  return [\n    advRowFromSett('map_quality', 'Jakość renderu mapy 3D — niska / średnia / wysoka (GPU).'),\n"],
-  ['M30', 'etykieta opcji bitew (stara)', "opts: ['Bitwa automatyczna', 'Bitwa ręczna i automatyczna'],", "opts: ['Automatyczne', 'Ręczna'],"],
+  ['M29', 'okno zaawansowane: stara kolejność (Jakość mapy na początku)', "function advancedSettingRows(): AdvSettingRow[] {\n  return [\n", "function advancedSettingRows(): AdvSettingRow[] {\n  return [\n    advRowFromSett('map_quality', t('ng-map-quality-hint')),\n"],
+  ['M30', 'etykieta opcji bitew (stara)', "opts: [t('ng-battle-auto'), t('ng-battle-manual')],", "opts: ['Automatyczne', 'Ręczna'],"],
   ['M31', 'CSS .nav bez tła paska', 'background:rgba(18,18,26,.94);backdrop-filter:blur(8px);max-width:1000px', 'background:transparent;max-width:1000px'],
   ['M32', 'CSS @media max-height 760px usunięte', '@media (max-height: 760px){', '@media (max-height: 1px){'],
-  ['M33', 'pusty profil gracza: stary tekst „bonusy”', 'aby zobaczyć jej parametry i jednostkę specjalną.', 'aby zobaczyć bonusy i jednostkę specjalną.'],
-  ['M34', 'nagłówek profilu macierzy (stary)', "'Parametry cywilizacji — Normal'", "'Profil macierzy — Normal'"],
+  ['M33', 'pusty profil gracza: stary tekst „bonusy”', "t('ng-civ-pick-hint')", "t('ng-civ-pick-hint').replace('jej parametry i jednostkę specjalną', 'bonusy i jednostkę specjalną')"],
+  ['M34', 'nagłówek profilu macierzy (stary)', "t('ng-matrix-title')", "'Profil macierzy — Normal'"],
 ];
 
 const from = Number(argOf('--from') ?? 1);
@@ -81,8 +82,9 @@ const OLD = argOf('--old-port');
 const EXPECTED = argOf('--expected'); // z bazą: mutacja WYKRYTA ⇔ EXIT 1 i nieoczekiwane > 0 (a nie sama różnica względem weba)
 const src0 = readFileSync(join(V2_ROOT, 'src', FILE), 'utf8');
 const TMP = mkdtempSync(join(argOf('--tmp-dir') ?? tmpdir(), 'mutate-ui2f-'));
+cpSync(join(V2_ROOT, '../../locales'), join(TMP, 'locales'), { recursive: true });
 const runOne = (label, text) => {
-  const srcDir = join(TMP, 'src');
+  const srcDir = join(TMP, 'a', 'b', 'src');
   rmSync(srcDir, { recursive: true, force: true });
   cpSync(join(V2_ROOT, 'src'), srcDir, { recursive: true });
   writeFileSync(join(srcDir, FILE), text);

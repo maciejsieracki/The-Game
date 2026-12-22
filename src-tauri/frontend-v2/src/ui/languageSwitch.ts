@@ -64,7 +64,11 @@ export function createLanguageSwitch(doc: Document, options: LanguageSwitchOptio
 }
 
 /** Collapsible "Settings" section; today the language is its only entry. */
-export function createSettingsPanel(doc: Document, t: Translate, entry: TranslatedView): TranslatedView {
+export function createSettingsPanel(
+  doc: Document,
+  t: Translate,
+  entry: TranslatedView,
+): TranslatedView & { readonly element: HTMLDetailsElement } {
   const root = doc.createElement('details');
   root.dataset.role = 'settings';
   const summary = doc.createElement('summary');

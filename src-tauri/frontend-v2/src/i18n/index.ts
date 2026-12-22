@@ -19,6 +19,7 @@ function systemLanguages(): readonly string[] {
 const i18n = createI18n(sourcesFromGlob(glob), systemLanguages());
 
 export const t = (key: string, args?: MessageArgs): string => i18n.t(key, args);
+export const tryT = (key: string, args?: MessageArgs): string | undefined => i18n.tryT(key, args);
 export const getLanguage = (): string => i18n.language;
 export const availableLanguages = (): string[] => i18n.available();
 export const onLanguageChange = i18n.onLanguageChange;

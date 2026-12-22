@@ -19,6 +19,8 @@ export interface I18n {
   setLanguage(requested: string | readonly string[]): string;
   /** Translates `key`; missing key returns `[key]` and logs console.warn once per key+language. */
   t(key: string, args?: MessageArgs): string;
+  /** Text of `key` in the ACTIVE language only (no EN fallback, no warning); `undefined` when absent. */
+  tryT(key: string, args?: MessageArgs): string | undefined;
   /** Subscribes to language changes; returns an unsubscribe function. */
   onLanguageChange(listener: (language: string) => void): () => void;
 }
@@ -81,6 +83,7 @@ export function createI18n(sources: LocaleSources, initial: string | readonly st
       }
       return `[${key}]`;
     },
+    tryT: (key, args) => lookup(current, key, args),
     onLanguageChange(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
