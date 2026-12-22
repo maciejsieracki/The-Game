@@ -231,6 +231,7 @@ impl PlayableGame {
         is_capital: bool,
     ) -> CityId {
         let id = self.next_city_id();
+        self.state.record_city_founder(id, owner);
         self.state.cities.push(PlayableCity {
             id,
             owner_id: owner,

@@ -21,7 +21,8 @@
 //! 1. Odstepstwa planisty (wojna, `canAfford`, `territoryNodes`, profil cywilizacji, wioski, epoka): naglowek
 //!    `ai_turn_core.rs`. Stary uproszczony planista v0.1 (`ai_turn.rs`) nie jest juz uzywany w fazie AI.
 //! 2. `Attack` i zdobycie pustego miasta ruchem: wykonuje `ai_turn_attack` (R-CLAUDE-TURA-AI-C-20261221);
-//!    miasto ufortyfikowane (mury/szturm) nadal `deferred`.
+//!    ruch na miasto ufortyfikowane jest odrzucany (jak web), a oblezenie/szturm zaklada skan po petli AI
+//!    `ai_auto_siege` (R-CLAUDE-TURA-AI-D-B3-20261222; odstepstwa w jego naglowku).
 //! 3. Produkcja jednostek (zakup za skarbiec) i badania: czesc B. Stan sesji nie symuluje ekonomii miast,
 //!    wiec ludnosc nie rosnie, a kolejki Pracy sie nie koncza (znana luka calego portu, nie tej czesci):
 //!    AI nie zalozy drugiego miasta, dopoki ludnosc miasta-zrodla < 3.
@@ -37,6 +38,7 @@ use std::sync::OnceLock;
 use crate::data::buildings_tech::parse_buildings;
 use crate::data::economy_society::parse_miasto_params;
 use crate::data::units_combat::parse_units;
+use crate::domain::ai_auto_siege::{scan_auto_sieges_after_ai_turn, AutoSiegeEntry};
 use crate::domain::ai_home_war::HomeWarMemory;
 use crate::domain::ai_march_guard::{AiMarchGuard, MarchGuardStats, PassageRequest};
 use crate::domain::ai_move_range::truncate_path_within_budget;
@@ -111,6 +113,8 @@ pub struct AiPhaseReport {
     pub researched: usize,
     /// Jednostki zrekrutowane z kolejek AI (zakupione wczesniej), zrodlo: `ai_turn_purchase`.
     pub recruited: usize,
+    /// Sieges and storms started by the post-loop scan (`ai_auto_siege`, R-CLAUDE-TURA-AI-D-B3-20261222).
+    pub auto_sieges: Vec<AutoSiegeEntry>,
 }
 
 /// Web `aiOwnerList` (`main.ts:40378`): wlasciciele jednostek, potem miast (kolejnosc wystapienia),
@@ -598,6 +602,7 @@ fn exec_found_city(state: &mut PlayableState, owner: PlayerId, q: i32, r: i32) -
         culture: 0,
     });
     state.record_ever_owned_city(owner);
+    state.record_city_founder(id, owner);
     true
 }
 
@@ -737,6 +742,10 @@ fn run_phase_with(state: &mut PlayableState, session: bool) -> AiPhaseReport {
             report.passage_requests = guard.requests();
         }
         phase.owners.push(report);
+    }
+    // Web `main.ts:43046`: sieges and storms of the AI armies after the whole loop.
+    if session {
+        phase.auto_sieges = scan_auto_sieges_after_ai_turn(state);
     }
     phase
 }

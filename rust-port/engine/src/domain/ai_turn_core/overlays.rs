@@ -13,9 +13,41 @@ use crate::domain::ai_home_war::{
 use crate::domain::ai_turn::AiCommand;
 use crate::domain::ai_war_rules::{is_home_defense_threat, unit_combat_strength};
 use crate::domain::pathfinding::ruch_jednostek::RuchJednostka;
+use crate::domain::playable::PlayableState;
 use crate::domain::terrain::{city_territory_radius, CityNode};
 use crate::domain::territory::territory_owner_at;
-use crate::domain::CityId;
+use crate::domain::{CityId, PlayerId};
+use serde_json::Value;
+
+/// Web save meta key of the human diplomatic contacts (`main.ts:37307`).
+const CONTACT_META_KEY: &str = "diplomaticContactEstablished";
+
+/// Web `tradeContactBetween(owner, target)` for an AI `owner` (`main.ts:10049`): every AI target is known;
+/// the human target only when the human has contact with `owner`. The session port has no discovery producer
+/// yet, so without the meta key (a session that never imported contacts) contact is assumed, as web does when
+/// `hasContactWith` is not provided. Accepted meta shapes: `[id, ..]` (primary human) or
+/// `[[humanId, [id, ..]], ..]`.
+fn human_contact_allows(state: &PlayableState, owner: i64, target: PlayerId) -> bool {
+    if !state.players.iter().any(|p| p.id == target && p.is_human) {
+        return true;
+    }
+    let Some(Value::Array(rows)) = state.war.opaque.get(CONTACT_META_KEY) else {
+        return true;
+    };
+    let listed = |ids: &[Value]| ids.iter().any(|id| id.as_i64() == Some(owner));
+    if rows.iter().all(|row| !row.is_array()) {
+        return listed(rows);
+    }
+    let human = i64::try_from(target.get()).unwrap_or(i64::MAX);
+    rows.iter().any(|row| {
+        let seat = row.get(0).and_then(Value::as_i64);
+        (seat == Some(human) || seat == Some(0))
+            && row
+                .get(1)
+                .and_then(Value::as_array)
+                .is_some_and(|ids| listed(ids))
+    })
+}
 
 /// Web `isField` of the home-war overlay: combat units (no civilians, no scouts).
 fn is_field(unit: &RuchJednostka) -> bool {
@@ -103,6 +135,14 @@ impl Ctx<'_> {
         self.war_owners.contains(&owner)
     }
 
+    /// Web `aiHasContactWith` (`main.ts:41009` `tradeContactBetween`): AI civilizations always know each
+    /// other; the human only after contact.
+    fn has_contact(&self, target: i64) -> bool {
+        u64::try_from(target).map_or(true, |target| {
+            human_contact_allows(self.state, self.owner, PlayerId::new(target))
+        })
+    }
+
     /// Web `aiUnitCombatStrength`.
     fn strength(&self, unit: &RuchJednostka) -> f64 {
         let hp = self
@@ -123,6 +163,11 @@ impl Ctx<'_> {
             captured_from: self
                 .state
                 .captured_from_owner_by_city
+                .get(&CityId::new(city.id))
+                .and_then(|p| i64::try_from(p.get()).ok()),
+            founded_by: self
+                .state
+                .founded_by_city
                 .get(&CityId::new(city.id))
                 .and_then(|p| i64::try_from(p.get()).ok()),
         }
@@ -150,7 +195,9 @@ impl Ctx<'_> {
             .filter(|u| u.owner_id != self.owner && self.can_engage(u.owner_id) && is_field(u))
             .collect();
         let all_cities: Vec<HomeWarCity> = self.cities.iter().map(|c| self.home_city(c)).collect();
-        let is_lost = |c: &HomeWarCity| c.is_lost_of(self.owner) && self.can_engage(c.owner_id);
+        let is_lost = |c: &HomeWarCity| {
+            c.is_lost_of(self.owner) && self.can_engage(c.owner_id) && self.has_contact(c.owner_id)
+        };
         if enemy_units.is_empty() && !all_cities.iter().any(is_lost) {
             return;
         }
@@ -164,6 +211,7 @@ impl Ctx<'_> {
         let ends_threat = |c: &HomeWarCity| {
             c.owner_id != self.owner
                 && self.can_engage(c.owner_id)
+                && self.has_contact(c.owner_id)
                 && (c.is_lost_of(self.owner) || threat_owners.contains(&c.owner_id))
         };
         let mut locked = attacking_units(commands);
@@ -189,6 +237,7 @@ impl Ctx<'_> {
         let my_units = self.my_units();
         let my_cities: Vec<HomeWarCity> = my.iter().map(|c| self.home_city(c)).collect();
         let can_engage = |owner: i64| self.can_engage(owner);
+        let has_contact = |owner: i64| self.has_contact(owner);
         let own_territory = |q: i32, r: i32| self.own_territory(my, q, r);
         let relevant_siege = |city_id: &str| {
             all_cities
@@ -205,6 +254,7 @@ impl Ctx<'_> {
             all_cities: &all_cities,
             enemy_units: &enemy_units,
             can_engage: &can_engage,
+            has_contact: &has_contact,
             locked_unit_ids: &locked,
             is_own_territory: &own_territory,
             is_relevant_siege: &relevant_siege,
@@ -273,10 +323,11 @@ impl Ctx<'_> {
             my.iter()
                 .any(|c| is_home_defense_threat(e.q, e.r, c.q, c.r, c.pop))
         });
-        let lost_city = self
-            .cities
-            .iter()
-            .any(|c| self.can_engage(c.owner) && self.home_city(c).is_lost_of(self.owner));
+        let lost_city = self.cities.iter().any(|c| {
+            self.can_engage(c.owner)
+                && self.has_contact(c.owner)
+                && self.home_city(c).is_lost_of(self.owner)
+        });
         if home_threatened || lost_city {
             return;
         }

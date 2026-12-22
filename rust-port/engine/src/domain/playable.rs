@@ -710,6 +710,12 @@ pub struct PlayableState {
     /// literalow tej struktury. Brak id = web `undefined`. Pusty => pole pomijane w DTO i zapisie.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub captured_from_owner_by_city: BTreeMap<CityId, PlayerId>,
+    /// Web `City.foundedBy` (`game/cities.ts`): the civilization that founded the city, kept across captures.
+    /// Written when a city is founded and stamped on capture (web `stampCityFounderOnCapture`). A missing entry
+    /// with a capture record means "founder unknown" (web `foundedByOwner === false`); a missing entry without
+    /// one means the current owner founded it. Side map like `captured_from_owner_by_city`; old saves load empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub founded_by_city: BTreeMap<CityId, PlayerId>,
     /// #354 część B: pola miasta pisane przez web `applyPostCaptureLawOnCapture` (`post-capture-law.ts:62-82`,
     /// wołane z P9 `post-battle-map.ts:573`): `postCaptureLawTurnsRemaining`, `wasRebellionReconquest`. Brak wpisu =
     /// pola nieobecne (web `undefined`). Pusty => pole pomijane w DTO i zapisie.
@@ -1055,6 +1061,22 @@ impl PlayableState {
         }
     }
 
+    /// Web `foundCity` (`cities.ts`): a new city records its founder (`foundedBy`).
+    pub fn record_city_founder(&mut self, city: CityId, owner: PlayerId) {
+        self.founded_by_city.insert(city, owner);
+    }
+
+    /// Web `city.foundedBy` / `city.foundedByOwner` of a session city, in the form the capture and
+    /// home-war rules read: `(founded_by, founded_by_owner)`. A capture record without a founder is web
+    /// `foundedByOwner === false` (founder unknown).
+    #[must_use]
+    pub fn city_founder_fields(&self, city: CityId) -> (Option<PlayerId>, Option<bool>) {
+        let founder = self.founded_by_city.get(&city).copied();
+        let by_owner = (founder.is_none() && self.captured_from_owner_by_city.contains_key(&city))
+            .then_some(false);
+        (founder, by_owner)
+    }
+
     /// R-RUSTPORT-P4-364-AWAITING-SEAT-R1: caly zbior pinu `playerEverOwnedCityByOwner` (fotel glowny z
     /// flagi + pozostali), np. jako argument `dto_bridge::*` (D-BR-1).
     #[must_use]
@@ -1223,6 +1245,7 @@ impl PlayableState {
             moved_by_player_this_turn: BTreeSet::new(),
             oblegane: BTreeSet::new(),
             captured_from_owner_by_city: BTreeMap::new(),
+            founded_by_city: BTreeMap::new(),
             post_capture_law_by_city: BTreeMap::new(),
             civ_chronicle_by_owner: BTreeMap::new(),
             city_prod_by_city: BTreeMap::new(),
@@ -1498,6 +1521,8 @@ impl PlayableGame {
         let unit_position =
             super::playable_map_gen::first_passable_neighbor(&self.state.map, start)
                 .unwrap_or(start);
+        self.state
+            .record_city_founder(CityId::new(CAPITAL_ID), HUMAN_PLAYER_ID);
         self.state.cities.push(PlayableCity {
             id: CityId::new(CAPITAL_ID),
             owner_id: HUMAN_PLAYER_ID,
@@ -1638,6 +1663,7 @@ impl PlayableGame {
             moved_by_player_this_turn: BTreeSet::new(),
             oblegane: BTreeSet::new(),
             captured_from_owner_by_city: BTreeMap::new(),
+            founded_by_city: BTreeMap::new(),
             post_capture_law_by_city: BTreeMap::new(),
             civ_chronicle_by_owner: BTreeMap::new(),
             city_prod_by_city: BTreeMap::new(),
@@ -2257,6 +2283,17 @@ impl PlayableGame {
         for unit in &mut self.state.units {
             unit.selected = false;
             unit.movement = unit.movement_max;
+        }
+        // Web `main.ts:38147`: units locked on a siege keep zero movement; a lock without a siege is stale
+        // (web `healInconsistentUnits` drops it before the reset).
+        let (locked, besieged) = (&self.state.oblega_city_by_unit, &self.state.oblegane);
+        for unit in &mut self.state.units {
+            if locked
+                .get(&unit.id)
+                .is_some_and(|city| besieged.contains(city))
+            {
+                unit.movement = MovementPoints::new(0.0);
+            }
         }
         for replace_state in self.state.economy.units.values_mut() {
             replace_state.replace_used_this_turn = false;

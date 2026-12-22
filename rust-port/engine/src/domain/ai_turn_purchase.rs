@@ -120,7 +120,7 @@ fn unit_record(id: &str) -> Option<&'static UnitRecord> {
 }
 
 /// Web `unitStockCost(def)` source fields (same mapping as the replace-unit table).
-fn stock_source_of(record: &UnitRecord) -> UnitStockCostSource {
+pub(crate) fn stock_source_of(record: &UnitRecord) -> UnitStockCostSource {
     UnitStockCostSource {
         jednostka: Some(record.jednostka.clone()),
         typ: Some(record.typ.clone()),
@@ -224,7 +224,7 @@ pub fn unit_gold_cost(state: &PlayableState, owner: PlayerId, unit_id: &str) -> 
 }
 
 /// Gold of the owner (web `ownerTreasury`): AI treasuries live in `economy.ai_treasury_by_owner`.
-fn owner_treasury(state: &PlayableState, owner: PlayerId) -> f64 {
+pub(crate) fn owner_treasury(state: &PlayableState, owner: PlayerId) -> f64 {
     state
         .economy
         .ai_treasury_by_owner
@@ -293,6 +293,27 @@ fn owner_stock_pool(cities: &[StockCity], owner: i64) -> StockRecord {
         }
     }
     pool
+}
+
+/// State stock of the owner, summed over its cities.
+pub(crate) fn owner_stock(state: &PlayableState, owner: PlayerId) -> StockRecord {
+    let owner_raw = i64::try_from(owner.get()).unwrap_or(i64::MAX);
+    owner_stock_pool(&stock_cities(state), owner_raw)
+}
+
+/// Deduct `cost` from the owner's city stocks (web `deductBuildingStockCostAcrossCities`).
+pub(crate) fn deduct_owner_stock(state: &mut PlayableState, owner: PlayerId, cost: &StockRecord) {
+    if cost.is_empty() {
+        return;
+    }
+    let owner_raw = i64::try_from(owner.get()).unwrap_or(i64::MAX);
+    let mut cities = stock_cities(state);
+    deduct_building_stock_cost_across_cities(&mut cities, owner_raw, cost);
+    for city in cities.into_iter().filter(|c| c.owner == owner_raw) {
+        if let (Some(stock), Ok(id)) = (city.stock, city.id.parse::<u64>()) {
+            state.economy.city_stock.insert(id, stock);
+        }
+    }
 }
 
 /// Unit type of a session unit (`economy.units[id].type_id`, default = starting type).
@@ -418,7 +439,7 @@ pub fn exec_ai_unit_purchase(
         return PurchaseOutcome::Declined(D::Manpower);
     }
     let stock_cost = unit_stock_cost(Some(&stock_source_of(record)));
-    let mut stock_cities = stock_cities(state);
+    let stock_cities = stock_cities(state);
     if !can_afford_building_stock(
         Some(&owner_stock_pool(&stock_cities, owner_raw)),
         &stock_cost,
@@ -448,14 +469,7 @@ pub fn exec_ai_unit_purchase(
         .economy
         .ai_treasury_by_owner
         .insert(owner.get(), treasury - gold);
-    if !stock_cost.is_empty() {
-        deduct_building_stock_cost_across_cities(&mut stock_cities, owner_raw, &stock_cost);
-        for city in stock_cities.into_iter().filter(|c| c.owner == owner_raw) {
-            if let (Some(stock), Ok(id)) = (city.stock, city.id.parse::<u64>()) {
-                state.economy.city_stock.insert(id, stock);
-            }
-        }
-    }
+    deduct_owner_stock(state, owner, &stock_cost);
     let item = ProductionItem {
         kind: ProductionKind::Jednostka,
         id: unit_id.to_owned(),
@@ -477,7 +491,7 @@ pub fn exec_ai_unit_purchase(
 }
 
 /// World movement of a freshly recruited unit: base `Ruch` of the type (default 2) scaled by the world pace.
-fn recruited_unit_movement(unit_id: &str, pace: &str) -> f64 {
+pub(crate) fn recruited_unit_movement(unit_id: &str, pace: &str) -> f64 {
     let base = unit_record(unit_id).map_or(2.0, |u| u.ruch as f64);
     apply_ruch_swiata_pace(base, pace)
 }
