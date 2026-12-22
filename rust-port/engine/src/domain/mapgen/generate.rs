@@ -1,5 +1,5 @@
 //! P6.M18-A - orchestration of the web map generator, part A.
-//! Owner topic: R-CLAUDE-MAPGEN-M18-A-20261221 (R-RUSTPORT-P6-M18-GENERATE-MAP-ORKIESTRACJA-Q1).
+//! Temat wlasciciel: R-RUSTPORT-P6-M18-GENERATE-MAP-ORKIESTRACJA-Q1 (realisation R-CLAUDE-MAPGEN-M18-A-20261221).
 //!
 //! Port 1:1 of `gra/src/map/generator.ts` @07d2fbd72 lines 150-477: preparation (seed, shape,
 //! zone centres), pass 1 (land mask + terrain classification), passes 1a-1e (land/sea, land

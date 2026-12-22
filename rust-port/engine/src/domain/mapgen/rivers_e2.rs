@@ -1,5 +1,5 @@
 //! P6.M07E2-A: dry lowland patches and forced river connections (gen-helpers.ts, pin `07d2fbd72`).
-//! Owner topic: R-RUSTPORT-P6-M07E2-RZEKI-E2-GENERATE-RIVERS-Q1 (realisation R-CLAUDE-MAPGEN-M07E2-A-20261221).
+//! Temat wlasciciel: R-RUSTPORT-P6-M07E2-RZEKI-E2-GENERATE-RIVERS-Q1 (realisation R-CLAUDE-MAPGEN-M07E2-A-20261221).
 //!
 //! Ported 1:1 (pin line in each doc comment): `bfsLowlandRiverPath` (:10532), `tryForceCellRiverConnection`
 //! (:10581), `isDryLandWithoutRiver` (:10674), `isDryLowlandPatchHex` (:10679), `maxDryLowlandPatchSize`
@@ -17,6 +17,7 @@
 //! - profiler counters (`RIVER_PROFILE_ON`, `forceFillCalls`) are not ported (no effect on results).
 
 pub mod generate;
+pub mod topup;
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};

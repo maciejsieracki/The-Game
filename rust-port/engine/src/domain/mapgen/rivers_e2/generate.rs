@@ -1,5 +1,5 @@
 //! P6.M07E2-B: river generation driver (gen-helpers.ts, pin `07d2fbd72`, :10981-:11928).
-//! Owner topic: R-RUSTPORT-P6-M07E2-RZEKI-E2-GENERATE-RIVERS-Q1 (realisation R-CLAUDE-MAPGEN-M07E2-B-20261221).
+//! Temat wlasciciel: R-RUSTPORT-P6-M07E2-RZEKI-E2-GENERATE-RIVERS-Q1 (realisation R-CLAUDE-MAPGEN-M07E2-B-20261221).
 //!
 //! Ported 1:1 (pin line in each doc comment): `enforceHardRiverGridStarts` (:10981), `listUnfilledRiverGridCells`
 //! (:11148), `ensureRiverGridAndProximity` (:11172), `bootstrapMainRiversFromCoast` (:11271),
