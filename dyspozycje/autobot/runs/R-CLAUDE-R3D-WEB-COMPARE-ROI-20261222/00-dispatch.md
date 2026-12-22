@@ -3,3 +3,6 @@ KONTEKST: WEB-COMPARE-SCENY (8f8be6819) — w scenach cities/units obiekty < 0,3
 GOAL: (1) bramka ROI w web_compare: scena deklaruje prostokąty wokół obiektów (z rzutu pozycji z fikstury, nie ręcznie), run.sh/compare liczy MAE/BAD%/SSIM także dla ROI z tymi samymi progami, CI pada przy przekroczeniu ROI. (2) run.sh: przy SKIP sceny nie kopiuje rust.png z poprzedniej sceny (czyści katalog / jawny błąd). (3) Test negatywny: celowo usunięte miasto/jednostka po stronie Rust → ROI FAIL, a pełna klatka PASS (dowód, że ROI coś daje).
 ALLOWLISTA: rust-port/renderer/tools/web_compare/**, rust-port/renderer/tests/gpu_web_compare.rs, .github/workflows/rust-renderer.yml, runs/<ID>/.
 BRAMKI: run.sh wszystkich scen rc=0, negatyw rc=1, fmt/clippy testu, diff --check, YAML. Progi bez luzowania. CARGO_TARGET_DIR prywatny, usuwany. Natywnie nie uruchamiać.
+
+## DECYZJA ORKIESTRATORA po r1 (DECISION_REQUIRED, techniczna)
+Wybrano A: najpierw osobny temat R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK-20261222 (naprawa pasków w src/gpu/plates.rs, parytet z webem), potem runda 2 tego ID na bazie po integracji tabliczek. Kod r1: 35411fd5e (ref rust-port-wip/claude-r3d-roi-r1). Progów nie luzujemy, sceny nie wyłączamy.
