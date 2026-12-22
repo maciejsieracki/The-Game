@@ -1751,7 +1751,13 @@ import {
   type AllianceConflictOffer,
   type AllianceConflictSnapshot,
 } from './game/alliance-conflict-adapter';
-import type { AllianceConflictChoice } from './game/alliance-conflict-core';
+import { iterateForcedWarChoices, type AllianceConflictChoice } from './game/alliance-conflict-core';
+import { chooseAiForcedWarChoice } from './game/alliance-conflict-ai';
+import {
+  commitAiForcedWarChoice,
+  runAiAllianceConflictCascade,
+  type AiAllianceConflictCascadeContext,
+} from './game/alliance-conflict-ai-runtime';
 import { showAllianceConflictChooser } from './ui/allianceConflictChooser';
 import {
   currentWarDirectionsFromPairMeta,
@@ -12661,6 +12667,25 @@ async function boot(): Promise<void> {
         currentWarDirectionsFromPairMeta(diplomacyPairMeta as Map<string, AllianceConflictWarMeta>),
         offer,
       );
+    }
+
+    function allianceConflictSnapshotForPendingWar(
+      ownerId: number,
+      attackerId: number,
+      victimId: number,
+    ): ReturnType<typeof readAllianceConflictSnapshot> {
+      const key = diploPairKey(attackerId, victimId);
+      const pendingRelations = new Map(diplomacyRelations);
+      pendingRelations.set(key, { ...getDiploRelation(attackerId, victimId), status: 'wojna' });
+      const directions = currentWarDirectionsFromPairMeta(
+        diplomacyPairMeta as Map<string, AllianceConflictWarMeta>,
+      ).filter(direction => diploPairKey(direction.attackerId, direction.victimId) !== key);
+      directions.push({
+        attackerId,
+        victimId,
+        episodeId: `pending:${allianceConflictGameScope}:${turn}:${key}`,
+      });
+      return readAllianceConflictSnapshot(ownerId, activeDeals, pendingRelations, directions);
     }
 
     /**
@@ -27831,6 +27856,7 @@ async function boot(): Promise<void> {
       mustDeclareWarOn: number,
       attackerId: number,
       sojuszPelny = false,
+      forcedConflictChoice = false,
     ): void {
       const skipN2AllianceDefense = isDefensiveAllianceWarObligation(
         mustDeclareWarOn,
@@ -27839,9 +27865,9 @@ async function boot(): Promise<void> {
       // ALLY1B (FC zarzut 6): sojusz pełny wchodzi automatycznie BEZ kary Wiarygodności.
       chargeWarDeclarationCredibility(allyId, mustDeclareWarOn, {
         skipN2AllianceDefense,
-        bezKary: sojuszPelny && isAutoAllianceJoinEnabled(),
+        bezKary: forcedConflictChoice || (sojuszPelny && isAutoAllianceJoinEnabled()),
       });
-      breakTreatiesOnWar(allyId, mustDeclareWarOn, isMe(allyId));
+      breakTreatiesOnWar(allyId, mustDeclareWarOn, isMe(allyId), { bezKary: forcedConflictChoice });
       setDiploRelation(
         allyId,
         mustDeclareWarOn,
@@ -27902,14 +27928,14 @@ async function boot(): Promise<void> {
       }
     }
 
-    function applyAllianceObligationsOnWar(attackerId: number, victimId: number, typWojny: TypWojny = 'naturalna'): void {
+    function applyAllianceObligationsOnWar(
+      attackerId: number,
+      victimId: number,
+      typWojny: TypWojny = 'naturalna',
+      cascadeContext: AiAllianceConflictCascadeContext = { visitedOwnerWarKeys: new Set<string>() },
+    ): void {
       // R-WEB-WAR-LIMIT-AI-NATURAL-VIOLATION-Q1: wszystkie wywołania są PRZED setDiploRelation wojny głównej.
       const pendingPrincipal: PendingPrincipalWar = { a: attackerId, b: victimId, typ: typWojny };
-      const obligationsRaw = allianceObligationsForWarDeclaration(activeDeals, attackerId, victimId);
-      const obligations = filterAllianceObligationsRespectingPeaceLock(
-        obligationsRaw,
-        (allyId, targetId) => isPeaceLockedBetween(allyId, targetId),
-      );
       const pendingPlayer: Array<{ allyId: number; ob: AllianceObligation; attackerId: number; victimId: number }> = [];
 
       // ALLY1B (FC zarzuty 1/4): pętla wydzielona do alliance-war-join-loop.ts (testowana wykonawczo).
@@ -27919,7 +27945,70 @@ async function boot(): Promise<void> {
         && allianceFormalKindBetween(activeDeals, ownerId, victimId) !== null,
       );
       const conflictRecipientSet = new Set(conflictRecipients);
-      const joinedWarOwnerIds: number[] = runAllianceWarJoinLoop<AllianceObligation>(obligations, [attackerId, victimId], {
+      const aiConflictOwners = allAiOwnerIdsOnMap().filter(ownerId =>
+        !isHuman(ownerId)
+        && allianceFormalKindBetween(activeDeals, ownerId, attackerId) !== null
+        && allianceFormalKindBetween(activeDeals, ownerId, victimId) !== null,
+      );
+      const aiConflictOwnerSet = new Set(aiConflictOwners);
+
+      // AI owners with both principal belligerents as formal partners resolve the same
+      // maximal-set problem as a human chooser. Keep this isolated to the forced conflict
+      // path; ordinary offers and the global HOLD thresholds are untouched.
+      runAiAllianceConflictCascade(aiConflictOwners, attackerId, victimId, cascadeContext, {
+        resolve: ownerId => {
+          if (allianceFormalKindBetween(activeDeals, ownerId, attackerId) === null
+              || allianceFormalKindBetween(activeDeals, ownerId, victimId) === null) return null;
+          const snapshot = allianceConflictSnapshotForPendingWar(ownerId, attackerId, victimId);
+          return chooseAiForcedWarChoice(
+            iterateForcedWarChoices(snapshot.activePartners, snapshot.wars),
+            (targetId, choice) => {
+              const fullAlliance = choice.obligations.some(ob => ob.required && ob.enemyOwnerId === targetId
+                && allianceFormalKindBetween(activeDeals, ownerId, ob.alliedOwnerId) === 'wojskowy');
+              return aiHonorsAllianceWarObligation(ownerId, targetId, attackerId, victimId, {
+                ...buildAllianceWarObligationCtx(ownerId, targetId, attackerId, victimId),
+                sojuszPelny: fullAlliance,
+              });
+            },
+            targetId => isHuman(targetId),
+            effectiveGameDifficultyForOwner(ownerId),
+          );
+        },
+        commit: (ownerId, selected, sharedContext) => {
+          commitAiForcedWarChoice(ownerId, selected, sharedContext, {
+            isAtWar: (allyId, targetId) => getDiploRelation(allyId, targetId).status === 'wojna',
+            dropPartners: (allyId, dropped) => {
+              const droppedTreatyIds = activeDeals
+                .filter(deal => isAllianceDealKind(deal.rodzaj)
+                  && dropped.some(partnerId => dealInvolvesOwners(deal, allyId, partnerId)))
+                .map(deal => deal.id);
+              if (!droppedTreatyIds.length) return;
+              activeDeals = removeTreatiesById(activeDeals, droppedTreatyIds);
+              reconcileAllianceStatusAfterDeals();
+              for (const partnerId of dropped) syncRelationFromDeals(allyId, partnerId);
+            },
+            fullAllianceForTarget: (allyId, targetId, choice) => choice.obligations.some(ob =>
+              ob.required && ob.enemyOwnerId === targetId
+              && allianceFormalKindBetween(activeDeals, allyId, ob.alliedOwnerId) === 'wojskowy'),
+            applySecondaryObligations: (allyId, targetId, context) =>
+              applyAllianceObligationsOnWar(allyId, targetId, typWojny, context),
+            declareForcedWar: (allyId, targetId, fullAlliance) => {
+              // P2/P5: declarations implied by this forced choice carry no declaration penalty.
+              joinAllyToWar(allyId, targetId, attackerId, fullAlliance, true);
+              setDiploPairMeta(allyId, targetId, withWarTyp(getDiploPairMeta(allyId, targetId), typWojny));
+            },
+          });
+        },
+      });
+
+      const standardObligations = filterAllianceObligationsRespectingPeaceLock(
+        allianceObligationsForWarDeclaration(activeDeals, attackerId, victimId),
+        (allyId, targetId) => isPeaceLockedBetween(allyId, targetId),
+      ).map(ob => ({
+        ...ob,
+        obligatedAllies: ob.obligatedAllies.filter(ownerId => !aiConflictOwnerSet.has(ownerId)),
+      }));
+      const joinedWarOwnerIds: number[] = runAllianceWarJoinLoop<AllianceObligation>(standardObligations, [attackerId, victimId], {
         isPlayer: ownerId => isHuman(ownerId),
         isAtWar: (a, b) => getDiploRelation(a, b).status === 'wojna',
         blockedByWarRules: (allyId, targetId) => !isHuman(allyId) && interCivWarBlockedForAi(allyId, targetId),
@@ -27966,13 +28055,13 @@ async function boot(): Promise<void> {
       }
 
       if (pendingPlayer.length === 0) {
-        finalizeAllianceObligationRefusals(obligations, joinedWarOwnerIds, attackerId, victimId);
+        finalizeAllianceObligationRefusals(standardObligations, joinedWarOwnerIds, attackerId, victimId);
         return;
       }
 
       const processPlayerQueue = (idx: number): void => {
         if (idx >= pendingPlayer.length) {
-          finalizeAllianceObligationRefusals(obligations, joinedWarOwnerIds, attackerId, victimId);
+          finalizeAllianceObligationRefusals(standardObligations, joinedWarOwnerIds, attackerId, victimId);
           updateDiplomacyAudience();
           updateDiplomacyPanel();
           updateHud();
