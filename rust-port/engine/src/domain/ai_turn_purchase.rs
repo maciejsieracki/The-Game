@@ -143,7 +143,7 @@ fn civ_key_of(state: &PlayableState, owner: PlayerId) -> &str {
 /// city-state difficulty (`_menuCityStateDifficulty`); every other owner, a simplified-diplomacy owner
 /// included, uses the game difficulty. Type copies are excluded from `ai_owner_list`, so in practice every
 /// buying owner pays by the game difficulty; the branch is kept for parity (and the override).
-fn owner_difficulty(state: &PlayableState, owner: PlayerId) -> Difficulty {
+pub(crate) fn owner_difficulty(state: &PlayableState, owner: PlayerId) -> Difficulty {
     let game = replace_difficulty_of(&state.params.difficulty).unwrap_or(Difficulty::Normal);
     let is_city_state = state
         .start_plan

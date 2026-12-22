@@ -22,8 +22,10 @@
 //!    marszu na miasta, obrony domu, kampanii wodza, zakupu jednostek (`build` jednostki jest tylko planowany),
 //!    badan i dyplomacji. `underThreat` (promien `ekspansja_zagroz_zasieg`) JEST liczony.
 //! 2. `canAfford`/`itemCost`/zapasy surowcow, `territoryNodes` (miasta przygraniczne, ulepszenia, forty),
-//!    `powerRank`, kompozycja armii (`civType`), profil cywilizacji (`civAiProfile`: premie panelu = 0,
-//!    `ekspansywnosc` = 0, `sklonnoscDoPodboju` = 2) - brak w stanie sesji; web testowany z tymi polami niezdefiniowanymi.
+//!    kompozycja armii (`civType`) - brak w stanie sesji. `civAiProfile`, `powerRank`, `powerOfOwner` i
+//!    `marchGuard` niesie [`AiTurnOpts`] (R-CLAUDE-TURA-AI-D-B, `ai_turn_profile.rs`/`ai_march_guard.rs`):
+//!    `decide_ai_turn_core`/`decide_ai_turn_session` = opcje nieobecne (premie panelu = 0, `ekspansywnosc` = 0,
+//!    `sklonnoscDoPodboju` = 2, brak straznika); faza AI sesji przekazuje je przez `*_with`.
 //! 3. Wioski, rzeki i zloza: stan sesji ich nie ma (`findNearestVillage` = brak, `rzeka` = false).
 //! 4. Epoka wlasciciela = 1 dla `availableProduction` i `civEra` (stan sesji nie sledzi epoki per wlasciciel).
 //! 5. Generalowie (`isGeneral`) nie istnieja w stanie: zbiorka zawsze do stolicy.
@@ -39,6 +41,9 @@ use crate::data::terrain_map::parse_terrain_yields;
 use crate::data::units_combat::parse_units;
 use crate::domain::ai_move_range::farthest_step_within_budget;
 use crate::domain::ai_turn::AiCommand;
+use crate::domain::ai_turn_profile::{
+    power_goal_founding_interval, production_score_boosts, treasury_praca_for_founding, AiTurnOpts,
+};
 use crate::domain::building_costs::p6_7b::{
     can_afford_building_stock, scale_cost_by_epoch, unit_stock_cost, BuildingStockSource,
     EpochInput, StockRecord, UnitStockCostSource,
@@ -294,7 +299,7 @@ fn unit_rows_flat() -> &'static Vec<(String, String, String)> {
 }
 
 /// Web `isCivilianUnit` (`units/setup.ts:203`).
-fn is_civilian(unit: &RuchJednostka) -> bool {
+pub(crate) fn is_civilian(unit: &RuchJednostka) -> bool {
     matches!(unit.category.as_str(), "osadnik" | "robotnik" | "zwiadowca")
         || matches!(
             unit.type_id.as_deref(),
@@ -334,6 +339,8 @@ struct Ctx<'a> {
     epoch: f64,
     /// Wlasciciele, z ktorymi ten AI jest w stanie `wojna` (web `canEngageOwner`).
     war_owners: Vec<i64>,
+    /// R-CLAUDE-TURA-AI-D-B (B1): web `civAiProfile` / `powerRank` / `powerOfOwner` / `marchGuard`; `Default` = absent.
+    opts: &'a AiTurnOpts,
 }
 
 /// Web `empireEpochForOwner(owner)` jak w [`Ctx::new`]: epoka wlasciciela dla bramek zakupu/rekrutacji
@@ -367,7 +374,12 @@ fn dist(aq: i32, ar: i32, bq: i32, br: i32) -> i64 {
 }
 
 impl<'a> Ctx<'a> {
-    fn new(state: &'a PlayableState, owner: PlayerId, can_afford_gate: bool) -> Self {
+    fn new(
+        state: &'a PlayableState,
+        owner: PlayerId,
+        can_afford_gate: bool,
+        opts: &'a AiTurnOpts,
+    ) -> Self {
         let raw = i64::try_from(owner.get()).expect("PlayerId miesci sie w i64");
         let facts = owner_era_facts(state);
         let epoch = empire_epoch_for_owner(raw, &facts, game_start_era(&state.params.epoch_id))
@@ -390,6 +402,7 @@ impl<'a> Ctx<'a> {
             can_afford_gate,
             epoch,
             war_owners,
+            opts,
             state,
             owner: raw,
             owner_id: owner,
@@ -415,6 +428,23 @@ impl<'a> Ctx<'a> {
                 .copied()
                 .unwrap_or(0.0),
         }
+    }
+
+    /// Web `opts.civAiProfile?.ekspansywnosc ?? 0`.
+    fn expansiveness(&self) -> f64 {
+        self.opts.civ_profile.map_or(0.0, |p| p.expansiveness)
+    }
+
+    /// Web `opts.civAiProfile?.sklonnoscDoPodboju ?? 2`.
+    fn conquest_inclination(&self) -> f64 {
+        self.opts
+            .civ_profile
+            .map_or(2.0, |p| p.conquest_inclination)
+    }
+
+    /// Web `currentTurn % interval === 0 && (opts.powerRank ?? 1) > 1` (the Rust turn is always defined).
+    fn power_goal_turn(&self, interval: u32) -> bool {
+        interval > 0 && self.turn.is_multiple_of(interval) && self.opts.power_rank.unwrap_or(1) > 1
     }
 
     fn my_cities(&self) -> Vec<&CCity> {
@@ -728,9 +758,12 @@ impl<'a> Ctx<'a> {
             _ => 0.25,
         };
         let diff_prod_bonus = (ai_param(&prod_key, fallback_bonus) * 200.0).round();
-        let economy = 100.0 + diff_prod_bonus;
-        let military = 100.0;
-        let science = 100.0;
+        // Web `ai.ts:1973-1980`: panel boosts (civAiProfile) and +40 economy every third turn while `powerRank > 1`.
+        let panel = production_score_boosts(self.opts.civ_profile.as_ref());
+        let power_goal = self.power_goal_turn(3) && !major_early;
+        let economy = 100.0 + diff_prod_bonus + panel.economy + if power_goal { 40.0 } else { 0.0 };
+        let military = 100.0 + panel.military;
+        let science = 100.0 + panel.science;
 
         // (id, score)
         let mut candidates: Vec<(String, f64)> = Vec::new();
@@ -972,8 +1005,8 @@ impl<'a> Ctx<'a> {
             .expect("embedded miasto-params.json must parse");
         let work_cost = params.zaloz_miasto_koszt_praca.wartosc as f64;
         let pop_cost = params.zaloz_miasto_koszt_ludnosci.wartosc as u32;
-        // Web `aiTreasuryPracaForFounding`: Praca - max(0, 10 - ekspansywnosc * 2), ekspansywnosc = 0.
-        let treasury = self.praca - 10.0;
+        // Web `aiTreasuryPracaForFounding`: Praca - max(0, 10 - ekspansywnosc * 2) (B1: profil civAiProfile).
+        let treasury = treasury_praca_for_founding(self.praca, self.expansiveness());
         let cost = if my.is_empty() { 0.0 } else { work_cost };
         if treasury < cost {
             return false;
@@ -1035,6 +1068,8 @@ impl<'a> Ctx<'a> {
             .iter()
             .map(|c| CityNode::city(c.q, c.r, f64::from(c.pop)))
             .collect();
+        let expansion_scale = 1.0 + self.expansiveness() * 0.1;
+        let power_goal = self.power_goal_turn(power_goal_founding_interval(self.expansiveness()));
         let mut best_score = f64::NEG_INFINITY;
         let mut best: Option<(i32, i32)> = None;
         for tile in &self.state.map.tiles {
@@ -1056,7 +1091,11 @@ impl<'a> Ctx<'a> {
             if !my.is_empty() && !is_in_territory(q, r, &nodes) {
                 continue;
             }
-            let score = self.hex_city_score(tile.terrain, q, r, enemy);
+            // Web `ai.ts:5832-5874`: `hexCityScore * (1 + 0.1 * ekspansywnosc)` and `+25` on the power-goal turns.
+            let mut score = self.hex_city_score(tile.terrain, q, r, enemy) * expansion_scale;
+            if power_goal {
+                score += 25.0;
+            }
             if score < min_score {
                 continue;
             }
@@ -1122,14 +1161,21 @@ impl<'a> Ctx<'a> {
             blocked.remove(&(dq, dr));
             end_blocked.remove(&(dq, dr));
         }
-        let path: Vec<Klucz> = compute_path(
-            unit,
-            &self.mapa,
-            f64::from(dq),
-            f64::from(dr),
-            &blocked,
-            None,
-        );
+        // Web `marchPathFor` (`ai.ts:989`): a war unit marches through `guardedMarchPath` while the guard is
+        // active (at war with a civilization); civilians keep the plain route.
+        let path: Vec<Klucz> = match self.opts.march_guard.as_ref() {
+            Some(guard) if !is_civilian(unit) => {
+                guard.guarded_march_path(unit, &self.mapa, (dq, dr), &blocked)
+            }
+            _ => compute_path(
+                unit,
+                &self.mapa,
+                f64::from(dq),
+                f64::from(dr),
+                &blocked,
+                None,
+            ),
+        };
         if path.is_empty() {
             return None;
         }
@@ -1255,8 +1301,17 @@ impl<'a> Ctx<'a> {
         let mut best: Option<(&'c CCity, f64)> = None;
         for ec in pool {
             let distance = dist(unit.q, unit.r, ec.q, ec.r) as f64;
-            let power = f64::from(ec.pop);
-            let weakness = cel_obranie * (100.0 / power.max(1.0));
+            // Web `ai.ts:4515`: `powerOfOwner ? powerOfOwner(ec.ownerId) : population`.
+            let power = self
+                .opts
+                .power_of(ec.owner)
+                .unwrap_or_else(|| f64::from(ec.pop));
+            let conquest_bonus = if self.conquest_inclination() >= 4.0 {
+                0.3
+            } else {
+                0.0
+            };
+            let weakness = (cel_obranie + conquest_bonus) * (100.0 / power.max(1.0));
             let score = -distance + weakness;
             if best.is_none_or(|(_, b)| score > b) {
                 best = Some((ec, score));
@@ -1452,7 +1507,9 @@ impl<'a> Ctx<'a> {
                 }
             }
             // Patrol przy wlasnym miescie (pomijany w wyscigu o wioski), potem idle fallback.
-            if !village_race && !my.is_empty() {
+            // Web 4e: `!skipPatrol` (`sklonnoscDoPodboju >= 4` skips the patrol).
+            let skip_patrol = self.conquest_inclination() >= 4.0;
+            if !skip_patrol && !village_race && !my.is_empty() {
                 if let Some(home) = self.nearest_city(my, unit) {
                     if dist(unit.q, unit.r, home.q, home.r) > 2 {
                         if let Some((q, r)) = self.first_step(unit, home.q, home.r, false) {
@@ -1493,17 +1550,40 @@ fn js_str_cmp(a: &str, b: &str) -> std::cmp::Ordering {
 
 /// Web `decideAITurnCore` dla wlasciciela `owner` (czesc A): lista komend, ostatnia = `EndTurn`.
 pub fn decide_ai_turn_core(state: &PlayableState, owner: PlayerId) -> Vec<AiCommand> {
-    decide_with(state, owner, false)
+    decide_with(state, owner, false, &AiTurnOpts::default())
 }
 
 /// Decyzja AI jak w grze: web przekazuje `canAfford` (`main.ts:41124`), wiec bramka budzetowa surowcow jest
 /// wlaczona (zrodlo faktow: `economy.city_stock`). [`decide_ai_turn_core`] = harness bez `canAfford` (wektory A).
 pub fn decide_ai_turn_session(state: &PlayableState, owner: PlayerId) -> Vec<AiCommand> {
-    decide_with(state, owner, true)
+    decide_with(state, owner, true, &AiTurnOpts::default())
 }
 
-fn decide_with(state: &PlayableState, owner: PlayerId, can_afford_gate: bool) -> Vec<AiCommand> {
-    let ctx = Ctx::new(state, owner, can_afford_gate);
+/// Session decision with the B1 options (profile, power rank, power map, march guard) - web `main.ts:40941-41054`.
+pub fn decide_ai_turn_session_with(
+    state: &PlayableState,
+    owner: PlayerId,
+    opts: &AiTurnOpts,
+) -> Vec<AiCommand> {
+    decide_with(state, owner, true, opts)
+}
+
+/// Harness variant with the B1 options and without `canAfford` (web vectors of D-B).
+pub fn decide_ai_turn_core_with(
+    state: &PlayableState,
+    owner: PlayerId,
+    opts: &AiTurnOpts,
+) -> Vec<AiCommand> {
+    decide_with(state, owner, false, opts)
+}
+
+fn decide_with(
+    state: &PlayableState,
+    owner: PlayerId,
+    can_afford_gate: bool,
+    opts: &AiTurnOpts,
+) -> Vec<AiCommand> {
+    let ctx = Ctx::new(state, owner, can_afford_gate, opts);
     let my: Vec<&CCity> = ctx.my_cities();
     let mut commands: Vec<AiCommand> = Vec::new();
     ctx.plan_founding(&my, &mut commands);
