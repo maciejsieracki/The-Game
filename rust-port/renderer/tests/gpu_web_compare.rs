@@ -32,8 +32,10 @@
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
 //! scenes).
 //!
-//! ROI gate (R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222): in the `cities` /
-//! `units` scenes `scene.json` also carries `roi` — one pixel rectangle per
+//! ROI gate (R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222): in the `borders` scene
+//! `scene.json` carries one `roi` per boundary hex edge (`border_rois`;
+//! `WEB_COMPARE_DROP_OBJECT=1` drops the bands from the Rust frame); in the
+//! `cities` / `units` scenes `scene.json` also carries `roi` — one pixel rectangle per
 //! object, the screen bounding box of that object's batches (every vertex of
 //! every instance projected with the scene camera, `project_to_pixel`), padded
 //! and clamped to the frame. `tools/web_compare/compare.mjs` measures every
@@ -302,8 +304,6 @@ fn unit_dto(id: u64, owner: u64, q: i32, r: i32, ruch_left: f64, ruch_max: f64) 
     }
 }
 
-/// Objects of the `cities` / `units` scenes: draw batches (Rust) and the
-/// `scene.json` entries (web).
 /// Civ colour of the own owner of the `borders` scene (`owners[].color`).
 const BORDER_OWN_COLOR: u32 = 0x2f_6fd0;
 /// Civ colour of the neighbour (at war) of the `borders` scene.
@@ -313,7 +313,10 @@ const BORDER_ENEMY_COLOR: u32 = 0xc8_8a2a;
 /// owner 1 (at war) the second one and its ring minus owner 0's hexes; the
 /// territory border batches and the `scene.json` `territory` entry (the
 /// `hexKeysByOwner` map plus both colour tables for the web side).
-fn border_scene(full: &fixture::FullMap) -> (Vec<MeshBatch>, serde_json::Value) {
+fn border_scene(
+    full: &fixture::FullMap,
+    cam: &WebInitialCamera,
+) -> (Vec<MeshBatch>, serde_json::Value) {
     const RING: [(i32, i32); 6] = [(1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1)];
     let map = OverlayMap {
         hexes: full
@@ -328,6 +331,7 @@ fn border_scene(full: &fixture::FullMap) -> (Vec<MeshBatch>, serde_json::Value) 
     let mut taken: Vec<(i32, i32)> = Vec::new();
     let mut by_owner: Vec<(i64, HexKeySet)> = Vec::new();
     let mut json_owners = Vec::new();
+    let mut keys_by_owner: Vec<Vec<(i32, i32)>> = Vec::new();
     for (owner, &(q, r)) in (0_i64..).zip(&centres) {
         let mut keys = vec![(q, r)];
         keys.extend(RING.iter().map(|(dq, dr)| (q + dq, r + dr)));
@@ -336,6 +340,7 @@ fn border_scene(full: &fixture::FullMap) -> (Vec<MeshBatch>, serde_json::Value) 
         let strs: Vec<String> = keys.iter().map(|(q, r)| format!("{q},{r}")).collect();
         json_owners.push(serde_json::json!({ "ownerId": owner, "hexes": strs }));
         by_owner.push((owner, HexKeySet::new(&keys)));
+        keys_by_owner.push(keys);
     }
     let civ = |o: i64| {
         if o == 0 {
@@ -364,16 +369,19 @@ fn border_scene(full: &fixture::FullMap) -> (Vec<MeshBatch>, serde_json::Value) 
         Some(&relation),
     );
     let batches = overlay_group_batches(&group, TERRITORY_LABEL);
-    let json = serde_json::json!({
+    let mut json = serde_json::json!({
         "territory": {
             "byOwner": json_owners,
             "civColor": [BORDER_OWN_COLOR, BORDER_ENEMY_COLOR],
             "relationColor": [BORDER_OWN_COLOR, RELATION_BORDER_COLOR_WOJNA],
         }
     });
+    json["roi"] = border_rois(&batches, &keys_by_owner, cam);
     (batches, json)
 }
 
+/// Objects of the `cities` / `units` scenes: draw batches (Rust) and the
+/// `scene.json` entries (web).
 fn object_scene(
     full: &fixture::FullMap,
     compact: &civ_renderer::session_map::CompactSessionMap,
@@ -569,6 +577,61 @@ fn object_rois(
             })
         })
         .collect();
+    serde_json::Value::Array(rois)
+}
+
+/// ROIs of the `borders` scene: one rectangle per boundary hex edge of each
+/// owner (the projected edge segment, padded to at least `ROI_MIN`), so a
+/// missing band fails locally instead of vanishing in the full-frame mean.
+fn border_rois(
+    batches: &[MeshBatch],
+    keys_by_owner: &[Vec<(i32, i32)>],
+    cam: &WebInitialCamera,
+) -> serde_json::Value {
+    const DIRS: [(i32, i32); 6] = [(1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1)];
+    assert!(!batches.is_empty(), "border bands drawn");
+    let (fw, fh) = (f64::from(FRAME_W), f64::from(FRAME_H));
+    let mut rois = Vec::new();
+    for (owner, keys) in keys_by_owner.iter().enumerate() {
+        for &(q, r) in keys {
+            let (cx, cz) = axial_to_world(HexCoord::new(q, r), HEX_R);
+            for (dq, dr) in DIRS {
+                if keys.contains(&(q + dq, r + dr)) {
+                    continue;
+                }
+                let (nx, nz) = axial_to_world(HexCoord::new(q + dq, r + dr), HEX_R);
+                // Edge midpoint between the two hex centres, on the band side.
+                let (mx, mz) = ((cx + nx) / 2.0, (cz + nz) / 2.0);
+                let p = |x: f64, z: f64| {
+                    project_to_pixel(Vec3::new(x, ANCHOR_Y, z), cam, FRAME_W, FRAME_H)
+                };
+                let (Some(a), Some(m)) = (p(cx, cz), p(mx, mz)) else {
+                    continue;
+                };
+                // Box from the hex centre side (3/4 of the way) to the edge.
+                let inner = [a[0] + (m[0] - a[0]) * 0.75, a[1] + (m[1] - a[1]) * 0.75];
+                let grow = |lo: f64, hi: f64, max: f64| {
+                    let (mut lo, mut hi) = ((lo - ROI_PAD).floor(), (hi + ROI_PAD).ceil());
+                    if hi - lo < ROI_MIN {
+                        let c = (lo + hi) / 2.0;
+                        lo = (c - ROI_MIN / 2.0).floor();
+                        hi = lo + ROI_MIN;
+                    }
+                    (lo.max(0.0), hi.min(max))
+                };
+                let (x0, x1) = grow(inner[0].min(m[0]), inner[0].max(m[0]), fw);
+                let (y0, y1) = grow(inner[1].min(m[1]), inner[1].max(m[1]), fh);
+                if x1 <= x0 || y1 <= y0 {
+                    continue;
+                }
+                rois.push(serde_json::json!({
+                    "label": format!("border{owner}@{q},{r}>{},{}", q + dq, r + dr),
+                    "x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0
+                }));
+            }
+        }
+    }
+    assert!(!rois.is_empty(), "border ROIs");
     serde_json::Value::Array(rois)
 }
 
@@ -781,9 +844,21 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         scene_json = json;
     }
     if scene == "borders" {
-        let (borders, mut json) = border_scene(&full);
+        let (borders, mut json) = border_scene(&full, &cam);
+        // `WEB_COMPARE_DROP_OBJECT=1` (negative test): the border bands are
+        // left out of the Rust frame only (web scene and ROI keep them).
+        let borders = if std::env::var_os("WEB_COMPARE_DROP_OBJECT").is_some() {
+            report("WEB COMPARE: negative test, border bands left out of the Rust frame");
+            assert_eq!(borders.len(), 4, "identity + relation band of 2 owners");
+            Vec::new()
+        } else {
+            borders
+        };
         object_batches = borders.len();
-        assert_eq!(object_batches, 4, "identity + relation band of 2 owners");
+        assert!(
+            object_batches == 4 || std::env::var_os("WEB_COMPARE_DROP_OBJECT").is_some(),
+            "identity + relation band of 2 owners"
+        );
         batches.extend(borders);
         json["camera"] = cam_json.expect("borders camera");
         scene_json = json;

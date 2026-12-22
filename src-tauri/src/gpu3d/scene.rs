@@ -1864,36 +1864,13 @@ mod tests {
                 o.hexes.len()
             );
         }
+        // Fog: every foreign border hex is explored (checked per hex above),
+        // so a hidden foreign city never gets a border band around it.
         let owners_with_border: HashSet<_> = by_owner.iter().map(|o| o.owner_id).collect();
-        let hidden_foreign = frame
-            .cities
-            .iter()
-            .filter(|c| {
-                c.owner_id != viewer
-                    && !explored.contains(&civ_renderer::pick::hex::HexCoord::new(c.hex.q, c.hex.r))
-            })
-            .count();
-        let hidden_without_border = frame
-            .cities
-            .iter()
-            .filter(|c| {
-                c.owner_id != viewer
-                    && !explored.contains(&civ_renderer::pick::hex::HexCoord::new(c.hex.q, c.hex.r))
-                    && !by_owner
-                        .iter()
-                        .any(|o| o.owner_id == c.owner_id && o.hexes.contains(&c.hex))
-            })
-            .count();
         eprintln!(
-            "territory: {} owners, {total_edges} boundary edges, {} foreign cities in fog ({} without a border there), owners with border {}",
+            "territory: {} owners, {total_edges} boundary edges, owners with border {}",
             by_owner.len(),
-            hidden_foreign,
-            hidden_without_border,
             owners_with_border.len()
-        );
-        assert_eq!(
-            hidden_foreign, hidden_without_border,
-            "fog hides foreign borders"
         );
 
         let ctx = match GpuContext::new_headless() {
