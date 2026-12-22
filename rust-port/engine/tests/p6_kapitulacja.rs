@@ -191,6 +191,7 @@ fn build_state(sc: &Value) -> PlayableState {
             siege_capitulation_pending: c["siegeCapitulationPending"].as_bool() == Some(true),
             siege_starve_start_max_hp: opt_f64(c, "siegeStarveStartMaxHp"),
             magazyn_zywnosci: opt_f64(c, "magazynZywnosci"),
+            ..PlayableCitySiege::default()
         };
         if !f.is_default() {
             st.siege_city.insert(cid, f);

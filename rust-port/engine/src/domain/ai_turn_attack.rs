@@ -437,7 +437,7 @@ fn apply_losses(state: &mut PlayableState, roster: &[Fighter], loss_pct: f64) ->
     }
     for id in &dead {
         state.units.retain(|u| u.id.get() != *id);
-        state.economy.units.remove(id);
+        state.drop_unit_records(*id);
     }
     dead
 }

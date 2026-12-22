@@ -32,7 +32,7 @@ use civ_engine::domain::playable::{
     PlayableSiegeMachineKind, PlayableState, PlayableTerrain, PlayableUnit, PlayableUnitKind,
 };
 use civ_engine::domain::save_load::{EventQueue, SaveSnapshot};
-use civ_engine::domain::siege_surrender::PlayableCitySiege;
+use civ_engine::domain::siege_surrender::{PlayableCitySiege, SiegeEngineBuilds};
 use civ_engine::{CityId, PlayerId, PositionDto, Rng, UnitId};
 use serde_json::{json, Value};
 
@@ -635,6 +635,8 @@ fn pola_zdobycia_i_kapitulacji_przezywaja_zapis_a_dziennik_nie() {
             siege_capitulation_pending: true,
             siege_starve_start_max_hp: Some(40.0),
             magazyn_zywnosci: Some(7.5),
+            siege_turn: 3,
+            siege_engine_builds_this_turn: Some(SiegeEngineBuilds { turn: 4, count: 1 }),
         },
     );
     st.oblega_city_by_unit

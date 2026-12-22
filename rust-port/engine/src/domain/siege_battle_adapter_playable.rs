@@ -25,7 +25,7 @@ use crate::domain::siege_battle_adapter::{
 };
 
 /// Budynki, przy ktorych pin ustawia `city.maMur = true` (`main.ts:46333`).
-const WALL_BUILDINGS: [&str; 4] = ["mury", "mury_kamienne", "fort", "palisada"];
+pub(crate) const WALL_BUILDINGS: [&str; 4] = ["mury", "mury_kamienne", "fort", "palisada"];
 /// `GARRISON_BUILDING_ID` (`siegeDefenders.ts:22`).
 const GARRISON_BUILDING: &str = "garnizon";
 

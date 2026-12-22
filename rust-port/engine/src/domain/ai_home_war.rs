@@ -67,7 +67,7 @@ pub struct HomeWarMemory {
     pub lost_seen: BTreeMap<u64, u32>,
 }
 
-/// City as seen by the planner (web `HomeWarCity`; the port has no `foundedBy`).
+/// City as seen by the planner (web `HomeWarCity`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HomeWarCity {
     pub id: u64,
@@ -75,6 +75,8 @@ pub struct HomeWarCity {
     pub r: i32,
     pub owner_id: i64,
     pub captured_from: Option<i64>,
+    /// Web `City.foundedBy` (`PlayableState::founded_by_city`).
+    pub founded_by: Option<i64>,
 }
 
 impl HomeWarCity {
@@ -82,15 +84,19 @@ impl HomeWarCity {
         self.id.to_string()
     }
 
-    /// Web `cityFounderId`. A city with a capture record counts as `foundedByOwner === false` (unknown
-    /// founder): the usual case is a conquered foreign city.
+    /// Web `cityFounderId`. A captured city without a recorded founder counts as `foundedByOwner === false`
+    /// (unknown founder): the usual case of a save made before founders were stored.
     fn founder(&self) -> Option<i64> {
-        city_founder_id(self.owner_id, None, self.captured_from.map(|_| false))
+        city_founder_id(
+            self.owner_id,
+            self.founded_by,
+            self.captured_from.map(|_| false),
+        )
     }
 
-    /// Web `isCityLostOf` (old-save definition: the previous owner).
+    /// Web `isCityLostOf`: the founder, or the previous owner when the founder is unknown.
     pub fn is_lost_of(&self, owner: i64) -> bool {
-        is_city_lost_of(self.owner_id, None, self.captured_from, owner)
+        is_city_lost_of(self.owner_id, self.founded_by, self.captured_from, owner)
     }
 }
 
@@ -125,6 +131,8 @@ pub struct HomeWarInput<'a> {
     /// Field units of civilizations at war with the owner (no barbarians).
     pub enemy_units: &'a [&'a RuchJednostka],
     pub can_engage: &'a dyn Fn(i64) -> bool,
+    /// Web `hasContactWith`: recapture only targets civilizations the owner has diplomatic contact with.
+    pub has_contact: &'a dyn Fn(i64) -> bool,
     /// Units that already attack or enter a threatening city this turn.
     pub locked_unit_ids: &'a HashSet<String>,
     pub is_own_territory: &'a dyn Fn(i32, i32) -> bool,
@@ -389,7 +397,11 @@ impl<'a> Planner<'_, 'a> {
         let lost_all: Vec<&HomeWarCity> = input
             .all_cities
             .iter()
-            .filter(|c| c.is_lost_of(input.owner) && (input.can_engage)(c.owner_id))
+            .filter(|c| {
+                c.is_lost_of(input.owner)
+                    && (input.can_engage)(c.owner_id)
+                    && (input.has_contact)(c.owner_id)
+            })
             .collect();
         let lost_ids: BTreeSet<u64> = lost_all.iter().map(|c| c.id).collect();
         for city in &lost_all {
@@ -601,6 +613,7 @@ mod tests {
             r: 0,
             owner_id: 2,
             captured_from: None,
+            founded_by: None,
         }];
         let all: Vec<&RuchJednostka> = mine.iter().chain(enemies).copied().collect();
         let input = HomeWarInput {
@@ -612,6 +625,7 @@ mod tests {
             all_cities: &cities,
             enemy_units: enemies,
             can_engage: &|_| true,
+            has_contact: &|_| true,
             locked_unit_ids: &HashSet::new(),
             is_own_territory: &|_, _| true,
             is_relevant_siege: &|_| true,

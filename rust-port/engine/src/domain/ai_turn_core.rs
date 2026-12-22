@@ -22,12 +22,17 @@
 //! (4b2), flank units, wartime concentration and front merge ([`crate::domain::ai_war_rules`]), then the two
 //! `decideAITurn` overlays (`overlays`): `applyHomeWarPriorities` ([`crate::domain::ai_home_war`]) and
 //! `applyArmySeeksEnemyArmy` ([`crate::domain::ai_army_seeks_army`]).
+//! R-CLAUDE-TURA-AI-D-B3-20261222: `atWarWithCiv` = some other city owner is at war; recapture and lost-city
+//! rules require diplomatic contact (`hasContactWith`; the session has no contact discovery yet, so without
+//! imported contacts every civilization is known) and read the city founder (`founded_by_city`). Sieges of
+//! walled cities run after the AI loop ([`crate::domain::ai_auto_siege`]).
 //!
 //! ## Jawne odstepstwa (NIE parytet; brak danych w stanie sesji albo czesc B2b)
 //! 1. Brak mgly AI (`visibleHexes`), wiosek, `rememberedTargets`, barbarzyncow, miast-panstw AI
 //!    (`decideDefensiveCopyTurn`), wojen wymuszonych epoki (`forcedWar`) i celow klastra.
 //! 2. B2b (nieprzeportowane): all-in na stolice (`warAllInCapital.ts`, wlaczony w grze przez `main.ts`),
-//!    kampania wodza, forty, ulepszenia, dyplomacja AI, oblezenie/szturm, wykonanie prosb o przemarsz.
+//!    kampania wodza, forty, ulepszenia, dyplomacja AI (`decideAIDiplomacy`), szturm obronionego miasta po
+//!    oblezeniu (bitwa bez udzialu gracza), wykonanie prosb o przemarsz.
 //! 3. `canAfford`/`itemCost`/zapasy surowcow, kompozycja armii (`civType`) - czesciowo brak w stanie sesji.
 //!    `civAiProfile`, `powerRank`, `powerOfOwner`, `marchGuard`, `territoryNodes` i pamiec obrony domu niesie
 //!    [`AiTurnOpts`] (`ai_turn_profile.rs`/`ai_march_guard.rs`): `decide_ai_turn_core`/`decide_ai_turn_session` =
@@ -367,6 +372,9 @@ struct Ctx<'a> {
     epoch: f64,
     /// Wlasciciele, z ktorymi ten AI jest w stanie `wojna` (web `canEngageOwner`).
     war_owners: Vec<i64>,
+    /// Web `opts.atWarWithCiv` (`atWarWithCivFor`, `main.ts:35014`): at war with a civilization that still has
+    /// a city (barbarians and eliminated owners have none).
+    at_war_with_civ: bool,
     /// R-CLAUDE-TURA-AI-D-B (B1): web `civAiProfile` / `powerRank` / `powerOfOwner` / `marchGuard`; `Default` = absent.
     opts: &'a AiTurnOpts,
 }
@@ -426,10 +434,19 @@ impl<'a> Ctx<'a> {
                 war_owners.push(i64::try_from(player.id.get()).expect("PlayerId miesci sie w i64"));
             }
         }
+        let at_war_with_civ = state.cities.iter().any(|city| {
+            city.owner_id != owner
+                && state
+                    .war
+                    .diplomacy
+                    .relation(owner, city.owner_id)
+                    .is_some_and(is_relation_at_war)
+        });
         Self {
             can_afford_gate,
             epoch,
             war_owners,
+            at_war_with_civ,
             opts,
             state,
             owner: raw,
@@ -1451,7 +1468,7 @@ impl<'a> Ctx<'a> {
         let village_race = local || my.len() < 3;
         let mut deferred: HashSet<String> = HashSet::new();
         // Web `engageableEnemyUnits/Cities` (`aiCanEngageOwner`: relacja `wojna`) i `atWarWithCiv` (`main.ts:41042`).
-        let at_war = !self.war_owners.is_empty();
+        let at_war = self.at_war_with_civ;
         let enemy_units: Vec<&RuchJednostka> = self
             .units
             .iter()

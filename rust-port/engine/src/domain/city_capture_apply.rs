@@ -94,7 +94,7 @@ use crate::domain::turn_war_inputs::{
 };
 use crate::domain::types::porzadek::society_params;
 use crate::domain::war_turn_declare::pair_key;
-use crate::domain::{CityId, PlayerId, PositionDto, UnitId};
+use crate::domain::{CityId, PlayerId, PositionDto};
 
 /// Mapowanie wywołań pinu na port (tabela kryterium; test sprawdza kompletność wobec generatora).
 pub const PIN_STEPS: &[(&str, &str)] = &[
@@ -523,6 +523,13 @@ fn record_war_city_loss_for_pair(
         .opaque
         .insert(KEY_PAIR_META.to_owned(), Value::Array(rows));
     Ok(())
+}
+
+/// Web `stampCityFounderOnCapture` (inside `applyCapturePopulationLoss`): keep the founder of a captured city.
+fn stamp_city_founder(state: &mut PlayableState, cid: CityId, founded_by: Option<i64>) {
+    if let Some(founder) = founded_by.and_then(|f| u64::try_from(f).ok()) {
+        state.record_city_founder(cid, PlayerId::new(founder));
+    }
 }
 
 /// Liczba JSON jak `JSON.stringify` (całkowite bez części ułamkowej), spójnie z `war_turn_state`.
@@ -1538,6 +1545,7 @@ pub fn apply_storm_capture(
     apply_note_city_capture(state, old_owner, atk_owner);
     let wonder_before = wonder_snapshot(state);
     // P9 `applyCityCaptureAfterBattle` (`post-battle-map.ts:493-596`).
+    let (founded_by, found_by_owner) = state.city_founder_fields(cid);
     let loss = apply_capture_population_loss(
         f64::from(city.population),
         &CapturePopLossInput {
@@ -1548,14 +1556,15 @@ pub fn apply_storm_capture(
                 .captured_from_owner_by_city
                 .get(&cid)
                 .map(|p| owner_i64(*p)),
-            founded_by: None,
-            found_by_owner: None,
+            founded_by: founded_by.map(owner_i64),
+            found_by_owner,
             capture_pop_loss: CAPTURE_POP_LOSS_PIN,
         },
     );
     // `population` stanu jest całkowite; strata = całkowity parametr pinu, wynik >= 1.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let pop_after = loss.population.max(0.0) as u32;
+    stamp_city_founder(state, cid, loss.founded_by);
     state.captured_from_owner_by_city.insert(cid, city.owner_id);
     // `units.splice`: jednostki starego właściciela na heksie miasta.
     let mut i = state.units.len();
@@ -1568,7 +1577,7 @@ pub fn apply_storm_capture(
         {
             let uid = u.id.get();
             state.units.remove(i);
-            state.economy.units.remove(&uid);
+            state.drop_unit_records(uid);
             out.removed_unit_ids.push(uid);
         }
     }
@@ -1878,6 +1887,7 @@ pub fn apply_siege_capitulation(
     steps.push("beginWonderTransferWatch");
     let wonder_before = wonder_snapshot(state);
     steps.push("applyCapturePopulationLoss");
+    let (founded_by, found_by_owner) = state.city_founder_fields(cid);
     let loss = apply_capture_population_loss(
         f64::from(city.population),
         &CapturePopLossInput {
@@ -1888,14 +1898,15 @@ pub fn apply_siege_capitulation(
                 .captured_from_owner_by_city
                 .get(&cid)
                 .map(|p| owner_i64(*p)),
-            founded_by: None,
-            found_by_owner: None,
+            founded_by: founded_by.map(owner_i64),
+            found_by_owner,
             capture_pop_loss: CAPTURE_POP_LOSS_PIN,
         },
     );
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let pop_after_loss = loss.population.max(0.0) as u32;
     // W5: `city.capturedFromOwnerId = prevOwner` (`cities.ts`, zapis w `applyCapturePopulationLoss`).
+    stamp_city_founder(state, cid, loss.founded_by);
     state.captured_from_owner_by_city.insert(cid, city.owner_id);
     let pop_loss = city.population.saturating_sub(pop_after_loss);
     steps.push("applyPostCaptureLawOnCapture");
@@ -1943,8 +1954,7 @@ pub fn apply_siege_capitulation(
         {
             let uid = u.id.get();
             state.units.remove(i);
-            state.economy.units.remove(&uid);
-            state.oblega_city_by_unit.remove(&UnitId::new(uid));
+            state.drop_unit_records(uid);
             removed.push(uid);
         }
     }
