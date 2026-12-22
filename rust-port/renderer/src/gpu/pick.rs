@@ -133,12 +133,12 @@ pub fn pick(
 #[must_use]
 pub fn project_to_pixel(
     world: Vec3,
-    camera: &PickCamera,
+    camera: &(impl super::draw::DrawCamera + ?Sized),
     width: u32,
     height: u32,
 ) -> Option<[f64; 2]> {
-    let m = camera.matrices(f64::from(width), f64::from(height));
-    let view_proj = Mat4::multiply(&m.projection, &m.world.invert());
+    let (cam_world, projection) = camera.view_matrices(width, height);
+    let view_proj = Mat4::multiply(&projection, &cam_world.invert());
     let e = &view_proj.e;
     let (x, y, z) = (world.x, world.y, world.z);
     let cw = e[3] * x + e[7] * y + e[11] * z + e[15];

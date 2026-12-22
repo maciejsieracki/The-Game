@@ -29,7 +29,8 @@
 //!   `DEKOR_ENABLED = false` (`scene.ts:1903-1909`), so the web draws none;
 //! - hill / mountain solids are part of the terrain build
 //!   ([`super::terrain::terrain_batches`]);
-//! - wonders, rivers, fog of war overlays, battle: separate topics.
+//! - wonders, rivers, fog of war overlays: separate topics;
+//! - the battle scene: [`super::battle`].
 
 use super::draw::MeshBatch;
 use super::objects::scene_batches;

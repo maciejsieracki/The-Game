@@ -17,23 +17,36 @@
 //!   not attached under the root (the web adds it after filling) or hidden
 //!   (`visible = false` on it or an ancestor) draws nothing.
 //!
-//! Camera: the mesh pipeline takes a [`PickCamera`] (target + distance at
-//! the map camera's fixed elevation). [`battle_overview_camera`] aims it at
-//! the middle of the playable box. Mapping the battle's own
-//! [`crate::battle::field::BattleCamera`] (free position + quaternion) into
-//! the pipeline needs a view-projection input in `draw.rs` and belongs to
-//! the window wiring (`src-tauri`), outside this part.
+//! Camera (R-CLAUDE-R3D-BITWA-D): the mesh pipeline takes any
+//! [`DrawCamera`]. The battle is drawn through its own
+//! [`BattleCamera`] (`PerspectiveCamera(48, aspect, 0.1, 4000)` with the free
+//! position + quaternion of `_applyCamera`, `battleScene.ts:3436-3437`);
+//! like `_syncRendererSize` (`:8554-8564`) the aspect follows the target
+//! size. [`battle_overview_camera`] (a map-style [`PickCamera`]) is kept
+//! for tests only.
+//!
+//! Shadows and fog (R-CLAUDE-R3D-BITWA-D, [`battle_effects`]): the battle
+//! renderer always has `shadowMap.enabled = true` / `PCFSoftShadowMap`
+//! (`:3415-3416`) — the web battle does not read the map quality setting —
+//! with the sun shadow camera of `:3454-3462` (2048², near 1, far 220,
+//! ±0.6 × field width, ±0.7 × field height), and the final
+//! `FogExp2(0x05070b, 0.005)` (`:3468`). Each batch label carries the
+//! `castShadow` / `receiveShadow` of its node (`battle/cr`, `battle/c-`,
+//! `battle/-r`, `battle/--`, see [`super::effects::WEB_SHADOW_FLAGS`]).
 
 use super::context::GpuContext;
-use super::draw::{render_batches, render_batches_with_target, MeshBatch};
-use super::effects::FrameEffects;
+use super::draw::{render_batches_with, render_batches_with_target, DrawCamera, MeshBatch};
+use super::effects::{FrameEffects, SceneFog, ShadowSettings};
 use super::error::GpuError;
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
 use super::objects::scene_batches;
 use super::wgpu;
-use crate::battle::field::{cell_to_world, BattleField, FieldScene, PLAY_MID_COL, PLAY_MID_ROW};
+use crate::battle::field::{
+    cell_to_world, BattleCamera, BattleField, FieldScene, LightKind, PLAY_MID_COL, PLAY_MID_ROW,
+};
 use crate::pick::camera::PickCamera;
+use crate::pick::three::Mat4;
 use crate::scene::{MeshData, Node, NodeKind, Scene, ROOT};
 use crate::terrain::color::linear_to_srgb;
 
@@ -71,7 +84,11 @@ pub fn battle_instanced_batches(field: &FieldScene) -> Vec<MeshBatch> {
         let mut md = MeshData::new(im.geo.clone(), slot);
         md.materials = vec![slot];
         template.nodes[ROOT] = Node::new(NodeKind::Mesh(md));
-        let label = format!("battle:inst{idx}#{}", im.node);
+        let label = format!(
+            "battle/{}:inst{idx}#{}",
+            shadow_tag(&field.scene, im.node),
+            im.node
+        );
         for mut batch in scene_batches(&template, &label) {
             let base = batch.colors.first().copied().unwrap_or([1.0; 3]);
             batch.label.clone_from(&label);
@@ -103,8 +120,101 @@ pub fn battle_instanced_batches(field: &FieldScene) -> Vec<MeshBatch> {
 #[must_use]
 pub fn battle_batches(field: &FieldScene) -> Vec<MeshBatch> {
     let mut out = battle_instanced_batches(field);
-    out.extend(scene_batches(&field.scene, "battle"));
+    for mut b in scene_batches(&field.scene, "battle") {
+        // `scene_batches` labels are `battle#<node>[/g<slot>]`.
+        let node = b
+            .label
+            .strip_prefix("battle#")
+            .and_then(|r| r.split('/').next())
+            .and_then(|n| n.parse::<usize>().ok());
+        if let Some(node) = node {
+            b.label = format!(
+                "battle/{}:{}",
+                shadow_tag(&field.scene, node),
+                &b.label["battle".len()..]
+            );
+        }
+        out.push(b);
+    }
     out
+}
+
+/// `cr` / `c-` / `-r` / `--`: `castShadow` / `receiveShadow` of `node`.
+fn shadow_tag(scene: &Scene, node: usize) -> &'static str {
+    scene
+        .nodes
+        .get(node)
+        .map_or("--", |n| match (n.cast_shadow, n.receive_shadow) {
+            (true, true) => "cr",
+            (true, false) => "c-",
+            (false, true) => "-r",
+            (false, false) => "--",
+        })
+}
+
+impl DrawCamera for BattleCamera {
+    /// `camera.aspect = w / h; updateProjectionMatrix()`
+    /// (`_syncRendererSize`), then `matrixWorld` from position + quaternion.
+    fn view_matrices(&self, width: u32, height: u32) -> (Mat4, Mat4) {
+        let mut cam = *self;
+        cam.aspect = f64::from(width) / f64::from(height);
+        (cam.world_matrix(), cam.projection_matrix())
+    }
+}
+
+/// The sun shadow of the battle: the first `DirectionalLight` with
+/// `castShadow` and its `light.shadow` camera (`:3448-3462`), `None` when
+/// the scene has none.
+#[must_use]
+pub fn battle_shadow(field: &FieldScene) -> Option<ShadowSettings> {
+    field.lights.iter().find_map(|l| {
+        let LightKind::Directional {
+            target_position,
+            shadow,
+            ..
+        } = &l.kind
+        else {
+            return None;
+        };
+        let node = field.scene.nodes.get(l.node)?;
+        if !node.cast_shadow {
+            return None;
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let map_size = shadow.map_size.0.max(shadow.map_size.1) as u32;
+        Some(ShadowSettings {
+            light_position: [node.position.x, node.position.y, node.position.z],
+            target: [target_position.x, target_position.y, target_position.z],
+            extent: (shadow.right - shadow.left) * 0.5,
+            extent_y: (shadow.top - shadow.bottom) * 0.5,
+            near: shadow.near,
+            far: shadow.far,
+            map_size,
+            bias: shadow.bias,
+            normal_bias: shadow.normal_bias,
+        })
+    })
+}
+
+/// Shadows and fog of the battle frame (see the module docs).
+#[must_use]
+pub fn battle_effects(field: &BattleField) -> FrameEffects {
+    let fog = field.env.fog_color;
+    FrameEffects {
+        shadow: if field.renderer.shadow_map_enabled {
+            battle_shadow(&field.field)
+        } else {
+            None
+        },
+        fog: Some(SceneFog::Exp2 {
+            color: [
+                linear_to_srgb(fog.r),
+                linear_to_srgb(fog.g),
+                linear_to_srgb(fog.b),
+            ],
+            density: field.env.fog_density,
+        }),
+    }
 }
 
 /// A [`PickCamera`] aimed at the middle of the playable box from `dist`.
@@ -132,19 +242,21 @@ pub fn battle_clear_color(field: &BattleField) -> [f64; 4] {
 }
 
 /// Renders the static battle scene (`field.field`) offscreen with the web
-/// world lights ([`SceneLights::web_roblox`]) on the scene background.
+/// world lights ([`SceneLights::web_roblox`]) on the scene background, with
+/// the battle shadows and fog ([`battle_effects`]); `camera` is normally
+/// `field.camera` ([`BattleCamera`]).
 ///
 /// # Errors
 ///
-/// As [`render_batches`].
+/// As [`render_batches_with`].
 pub fn render_battle_field(
     ctx: &GpuContext,
     width: u32,
     height: u32,
     field: &BattleField,
-    camera: &PickCamera,
+    camera: &(impl DrawCamera + ?Sized),
 ) -> Result<RgbaImage, GpuError> {
-    render_batches(
+    render_batches_with(
         ctx,
         width,
         height,
@@ -152,6 +264,7 @@ pub fn render_battle_field(
         camera,
         &SceneLights::web_roblox(),
         battle_clear_color(field),
+        &battle_effects(field),
     )
 }
 
@@ -168,7 +281,7 @@ pub fn render_battle_field_texture(
     width: u32,
     height: u32,
     field: &BattleField,
-    camera: &PickCamera,
+    camera: &(impl DrawCamera + ?Sized),
 ) -> Result<wgpu::Texture, GpuError> {
     render_batches_with_target(
         ctx,
@@ -178,6 +291,6 @@ pub fn render_battle_field_texture(
         camera,
         &SceneLights::web_roblox(),
         battle_clear_color(field),
-        &FrameEffects::NONE,
+        &battle_effects(field),
     )
 }

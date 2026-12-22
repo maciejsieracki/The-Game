@@ -19,24 +19,34 @@
 //! battle (static field + deployment, [`civ_renderer::gpu::battle`]) instead
 //! of the world, and [`world_input_allowed`] keeps world-camera moves out.
 //!
-//! Camera: [`battle_overview_camera`] (the mesh pipeline takes a
-//! [`PickCamera`]); the web's free `BattleCamera` and the battle animation
-//! playback are not drawn here (see the topic report).
+//! Camera (R-CLAUDE-R3D-BITWA-D): the battle's own `BattleCamera`
+//! (`field.camera`, `_applyCamera` of the constructor) with the aspect of the
+//! target, plus the battle shadows / fog of `civ_renderer::gpu::battle`.
+//!
+//! Playback (R-CLAUDE-R3D-BITWA-D): every shown battle owns a
+//! [`BattlePlayback`] and the web virtual clock [`BattleClock`]
+//! (`_advanceVClock`, `battleScene.ts:9500-9515`). [`BattleOverlay::tick`]
+//! runs once per window frame: it advances the clock with the wall time and
+//! plays the queued actions / frames up to `vNow`, which moves, turns and
+//! hides the unit nodes of the drawn `FieldScene` and updates the bars (the
+//! scene calls of the pin, `civ_renderer::battle::playback`). The actions
+//! enter through [`BattleOverlay::push_actions`] / [`BattleOverlay::push_frame`];
+//! the engine frame does not carry them yet (`BattleViewDto` holds only the
+//! setup, see the topic report).
 
+use civ_renderer::battle::clock::BattleClock;
+use civ_renderer::battle::field::BattleCamera;
 use civ_renderer::battle::open::{BattleSceneId, OpenBattleScenes};
+use civ_renderer::battle::playback::{BattlePlayback, PlaybackError, PlaybackOpts};
 use civ_renderer::battle::units::{build_battle_scene_with_units_fort, BattleScene3};
 use civ_renderer::gpu::{
-    battle_overview_camera, render_battle_field, render_battle_field_texture, wgpu, GpuContext,
-    RgbaImage,
+    render_battle_field, render_battle_field_texture, wgpu, GpuContext, RgbaImage,
 };
-use civ_renderer::pick::camera::PickCamera;
 use civ_renderer::view::battle_view_inputs;
+use civ_view_model::battle::{BattleActionDto, BattleFrameDto};
 use civ_view_model::{BattleSetupDto, BattleViewDto};
 
 use super::camera::WindowInput;
-
-/// Overview distance of the battle camera (world units).
-pub const BATTLE_CAMERA_DIST: f64 = 30.0;
 
 /// The battle currently drawn.
 pub struct ActiveBattle {
@@ -46,6 +56,10 @@ pub struct ActiveBattle {
     pub setup: BattleSetupDto,
     /// The renderer scene.
     pub scene: BattleScene3,
+    /// The animation playback of the battle.
+    pub playback: BattlePlayback,
+    /// `vNow` / `vLastWall` / `speedMul` of the battle.
+    pub clock: BattleClock,
 }
 
 /// Open-battle registry plus the scene of the shown battle.
@@ -81,6 +95,7 @@ impl BattleOverlay {
                 let inputs =
                     battle_view_inputs(view).map_err(|e| format!("battle setup: {e:?}"))?;
                 let scene = build_battle_scene_with_units_fort(inputs.opts, &inputs.fort);
+                let playback = BattlePlayback::new(&scene, PlaybackOpts::default());
                 self.next_id += 1;
                 let id = self.next_id;
                 self.open.mark_open(id);
@@ -88,6 +103,8 @@ impl BattleOverlay {
                     id,
                     setup: view.setup.clone(),
                     scene,
+                    playback,
+                    clock: BattleClock::new(),
                 });
                 Ok(true)
             }
@@ -111,6 +128,66 @@ impl BattleOverlay {
         }
     }
 
+    /// One window frame of the shown battle (`animate`: `_advanceVClock(wall)`
+    /// then the items due at `vNow`, `battleScene.ts:9500-9509`). `wall_ms` is
+    /// the wall clock of the frame in ms. Returns `Ok(true)` when the scene
+    /// may have changed (an item played or an animation in flight), i.e. the
+    /// window must draw a new frame.
+    ///
+    /// # Errors
+    ///
+    /// The playback error text; the failing item is dropped and the
+    /// animations already in flight keep running.
+    pub fn tick(&mut self, wall_ms: f64) -> Result<bool, String> {
+        let Some(a) = self.active.as_mut() else {
+            return Ok(false);
+        };
+        a.clock.advance(wall_ms);
+        let before = (a.playback.calls().len(), a.playback.queued());
+        let was_animating = a.playback.animating();
+        let res = a
+            .playback
+            .play_until(&mut a.scene, a.clock.v_now(), a.clock.v_last_wall());
+        let changed = was_animating
+            || a.playback.animating()
+            || before != (a.playback.calls().len(), a.playback.queued());
+        res.map(|()| changed)
+            .map_err(|e: PlaybackError| format!("battle playback: {e:?}"))
+    }
+
+    /// Queues the actions of one engine step on the shown battle.
+    ///
+    /// # Errors
+    ///
+    /// No battle shown, or an out-of-order `t0`.
+    pub fn push_actions(&mut self, actions: &[BattleActionDto]) -> Result<(), String> {
+        let a = self.active.as_mut().ok_or("no battle shown")?;
+        a.playback
+            .push_actions(actions)
+            .map_err(|e| format!("battle playback: {e:?}"))
+    }
+
+    /// Queues an engine frame on the shown battle.
+    ///
+    /// # Errors
+    ///
+    /// No battle shown, or an out-of-order `vNow`.
+    pub fn push_frame(&mut self, frame: &BattleFrameDto) -> Result<(), String> {
+        let a = self.active.as_mut().ok_or("no battle shown")?;
+        a.playback
+            .push_frame(frame)
+            .map_err(|e| format!("battle playback: {e:?}"))
+    }
+
+    /// `_setSpeedIdx` of the shown battle; the playback frame follows
+    /// (`FF_STEP_MS = 16 * speedMul`, `:9419`).
+    pub fn set_speed_idx(&mut self, idx: i64, clamp: bool) {
+        if let Some(a) = self.active.as_mut() {
+            a.clock.set_speed_idx(idx, clamp);
+            a.playback.set_frame_ms(a.clock.frame_ms());
+        }
+    }
+
     /// `isBattleSceneOpen()`.
     #[must_use]
     pub fn is_open(&self) -> bool {
@@ -129,10 +206,10 @@ impl BattleOverlay {
         self.active.as_ref()
     }
 
-    /// The camera the battle is drawn with.
+    /// The camera the shown battle is drawn with (`None` = no battle).
     #[must_use]
-    pub fn camera() -> PickCamera {
-        battle_overview_camera(BATTLE_CAMERA_DIST)
+    pub fn camera(&self) -> Option<&BattleCamera> {
+        self.active.as_ref().map(|a| &a.scene.field.camera)
     }
 
     /// Renders the shown battle as RGBA bytes (`None` = no battle).
@@ -148,7 +225,7 @@ impl BattleOverlay {
     ) -> Option<Result<RgbaImage, String>> {
         let a = self.active.as_ref()?;
         Some(
-            render_battle_field(ctx, width, height, &a.scene.field, &Self::camera())
+            render_battle_field(ctx, width, height, &a.scene.field, &a.scene.field.camera)
                 .map_err(|e| format!("render_battle_field {width}x{height}: {e}")),
         )
     }
@@ -166,7 +243,7 @@ impl BattleOverlay {
     ) -> Option<Result<wgpu::Texture, String>> {
         let a = self.active.as_ref()?;
         Some(
-            render_battle_field_texture(ctx, width, height, &a.scene.field, &Self::camera())
+            render_battle_field_texture(ctx, width, height, &a.scene.field, &a.scene.field.camera)
                 .map_err(|e| format!("render_battle_field_texture {width}x{height}: {e}")),
         )
     }
@@ -247,6 +324,42 @@ mod tests {
         assert!(!o.is_open());
         assert!(o.active().is_none());
         assert!(o.world_camera_update_allowed());
+    }
+
+    #[test]
+    fn frames_advance_the_playback_clock() {
+        let mut o = BattleOverlay::new();
+        assert_eq!(o.tick(1000.0), Ok(false));
+        o.sync(Some(&setup(vm::BattleSide::Atk))).expect("open");
+        // First frame: only the wall reference.
+        assert_eq!(o.tick(1000.0), Ok(false));
+        assert_eq!(o.active().expect("a").clock.v_now(), 0.0);
+        o.tick(1016.0).expect("tick");
+        assert_eq!(o.active().expect("a").clock.v_now(), 16.0);
+        o.tick(1032.0).expect("tick");
+        assert_eq!(o.active().expect("a").clock.v_now(), 32.0);
+        // A long gap is clamped to 100 ms (`_scaledWallDelta`).
+        o.tick(9000.0).expect("tick");
+        assert_eq!(o.active().expect("a").clock.v_now(), 132.0);
+        // Speed 4x: 16 ms of wall = 64 ms of battle; the playback frame follows.
+        o.set_speed_idx(2, true);
+        o.tick(9016.0).expect("tick");
+        let a = o.active().expect("a");
+        assert_eq!(a.clock.v_now(), 196.0);
+        assert_eq!(a.playback.opts().frame_ms, 64.0);
+        // A queued UI action is played when vNow reaches it: the frame redraws.
+        o.push_actions(&[vm::battle::BattleActionDto {
+            t0: 250.0,
+            action: vm::battle::BattleActionKindDto::Turn { round_no: 1 },
+        }])
+        .expect("push");
+        assert_eq!(o.tick(9017.0), Ok(false));
+        assert_eq!(o.active().expect("a").playback.queued(), 1);
+        assert_eq!(o.tick(9033.0), Ok(true));
+        assert_eq!(o.active().expect("a").playback.queued(), 0);
+        // A closed battle has no clock.
+        o.sync(None).expect("close");
+        assert!(o.push_actions(&[]).is_err());
     }
 
     #[test]

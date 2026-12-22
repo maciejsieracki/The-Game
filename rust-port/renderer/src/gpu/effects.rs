@@ -111,9 +111,13 @@ pub struct ShadowSettings {
     pub light_position: [f64; 3],
     /// Light target (`sun.target.position`).
     pub target: [f64; 3],
-    /// Orthographic half extent: `left = −extent`, `right = top = extent`,
-    /// `bottom = −extent`.
+    /// Orthographic horizontal half extent: `left = −extent`,
+    /// `right = extent`.
     pub extent: f64,
+    /// Orthographic vertical half extent: `top = extent_y`,
+    /// `bottom = −extent_y` (equal to `extent` on the world map; the battle
+    /// sun has its own, R-CLAUDE-R3D-BITWA-D).
+    pub extent_y: f64,
     /// `shadow.camera.near`.
     pub near: f64,
     /// `shadow.camera.far`.
@@ -166,6 +170,7 @@ impl ShadowSettings {
             light_position: [60.0, 100.0, 40.0],
             target: [0.0; 3],
             extent,
+            extent_y: extent,
             near: 0.5,
             far: 500.0,
             map_size,
@@ -211,7 +216,7 @@ impl ShadowSettings {
     /// three's `0.5 · ndc.z + 0.5` for an orthographic camera).
     #[must_use]
     pub fn view_proj(&self) -> [f64; 16] {
-        let e = self.extent;
+        let (e, ey) = (self.extent, self.extent_y);
         let (n, f) = (self.near, self.far);
         let proj = [
             1.0 / e,
@@ -219,7 +224,7 @@ impl ShadowSettings {
             0.0,
             0.0,
             0.0,
-            1.0 / e,
+            1.0 / ey,
             0.0,
             0.0,
             0.0,
@@ -464,6 +469,32 @@ pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
         false,
         "render/units.ts (unset, three default false)",
     ),
+    // Battle scene (battle/battleScene.ts): flags copied from each node into
+    // the label by `gpu::battle` (cast / receive).
+    row(
+        "battle/cr",
+        true,
+        true,
+        "battle/battleScene.ts (node flags)",
+    ),
+    row(
+        "battle/c-",
+        true,
+        false,
+        "battle/battleScene.ts (node flags)",
+    ),
+    row(
+        "battle/-r",
+        false,
+        true,
+        "battle/battleScene.ts (node flags)",
+    ),
+    row(
+        "battle/--",
+        false,
+        false,
+        "battle/battleScene.ts (node flags)",
+    ),
     // Selection outlines: never set (three default).
     row("outline:", false, false, "main.ts outline clones (unset)"),
 ];
@@ -507,7 +538,7 @@ pub fn shadow_scene_key(shadow: Option<&ShadowSettings>, batches: &[MeshBatch]) 
             for v in s.light_position.iter().chain(&s.target) {
                 v.to_bits().hash(&mut h);
             }
-            for v in [s.extent, s.near, s.far, s.bias, s.normal_bias] {
+            for v in [s.extent, s.extent_y, s.near, s.far, s.bias, s.normal_bias] {
                 v.to_bits().hash(&mut h);
             }
             s.map_size.hash(&mut h);

@@ -253,6 +253,27 @@ pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, battl
     state.apply(cmd);
 }
 
+/// One window frame of the battle playback: advances the battle clock with
+/// the wall time (`_advanceVClock`, `battleScene.ts:9500`) and asks for a
+/// redraw while the battle scene changes. A playback error is reported, the
+/// loop goes on. The wall clock starts at 1 ms so the first frame stores the
+/// reference (`vLastWall === 0` is the "not started" mark of the web).
+pub fn tick_battle(
+    state: &mut LoopState,
+    battle: &mut BattleOverlay,
+    wall_ms: f64,
+    report: impl FnOnce(String),
+) {
+    match battle.tick(wall_ms + 1.0) {
+        Ok(true) => state.camera_changed(),
+        Ok(false) => {}
+        Err(e) => {
+            state.camera_changed();
+            report(e);
+        }
+    }
+}
+
 /// One frame of continuous camera pan (held keys) lasting `dt` seconds;
 /// a move marks a redraw. Web `main.ts:44285`
 /// `if (!isBattleSceneOpen()) camCtrl.update();`: nothing while a battle is
@@ -336,6 +357,15 @@ fn thread_main(args: ThreadArgs) {
             world.battle.world_camera_update_allowed(),
         );
         last_tick = now;
+        tick_battle(
+            &mut state,
+            &mut world.battle,
+            now.duration_since(started).as_secs_f64() * 1000.0,
+            |e| {
+                log_line(&e);
+                with_stats(&stats, |s| s.last_error = Some(e.clone()));
+            },
+        );
         let plan = state.plan();
         match plan {
             FramePlan::Exit => break 'frames,
