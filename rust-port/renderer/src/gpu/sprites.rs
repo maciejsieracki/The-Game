@@ -369,8 +369,11 @@ pub fn projected_height_px(
 /// `:944-960`) as [`SpriteDraw`]s: each live, visible badge under the
 /// `matrixWorld` of its city group in `cities` (the group root: position and
 /// scale 1.38), with its texture painted by
-/// [`crate::cities::overlay::stat_chip::render_city_map_badge`] (no image
-/// assets: the first paint, as before any `Image` loads). A badge whose
+/// [`crate::cities::overlay::stat_chip::render_city_map_badge`] with the
+/// medallion images of `assets` (the web texture after every `Image` has
+/// loaded and repainted it; `None` = the first paint, no image, e.g.
+/// [`crate::cities::overlay::badge_assets::BundledBadgeAssets`] for the
+/// civ sigil and leader portrait of the pin). A badge whose
 /// group is gone or hidden (fog of war, `grp.visible`) is not drawn, as
 /// three skips a child of an invisible group.
 ///
@@ -382,6 +385,7 @@ pub fn projected_height_px(
 pub fn city_badge_sprites(
     chips: &crate::cities::CityStatChips,
     cities: &crate::models::cities::renderer::CityRenderer,
+    assets: Option<&dyn crate::cities::overlay::stat_chip::CityMapBadgeAssets>,
     device_pixel_ratio: Option<f64>,
     textures: &mut std::collections::HashMap<String, CanvasTexture>,
 ) -> Result<Vec<SpriteDraw>, RasterError> {
@@ -399,7 +403,7 @@ pub fn city_badge_sprites(
         if !textures.contains_key(&chip.key) {
             let t = crate::cities::overlay::stat_chip::render_city_map_badge(
                 &chip.input,
-                None,
+                assets,
                 device_pixel_ratio,
             )?;
             textures.insert(chip.key.clone(), t.texture);

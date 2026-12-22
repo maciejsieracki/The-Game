@@ -135,6 +135,10 @@ const PAN_KEYS: [&str; 8] = [
     "arrowright",
 ];
 
+/// Camera distance of the new-game focus on the start hex
+/// (`main.ts:16422`, `camCtrl.focusAt(focusPos.x, focusPos.z, 22)`).
+pub const START_FOCUS_DIST: f64 = 22.0;
+
 /// The camera of the render thread: the web controller of the current map
 /// plus the window geometry it needs.
 #[derive(Clone, Debug)]
@@ -165,6 +169,21 @@ impl CameraRig {
     /// map size (KAMERA-C); a state refresh of the same session keeps the
     /// user's camera.
     pub fn set_map(&mut self, map_w: u32, map_h: u32, generation: u64) {
+        self.set_map_focus(map_w, map_h, generation, None);
+    }
+
+    /// [`Self::set_map`] plus the web new-game focus: when the start camera
+    /// is built and `start_focus` is the start hex of a seat awaiting its
+    /// first city, the camera focuses it at distance
+    /// [`START_FOCUS_DIST`] (`beginOnboardingFoundCity`,
+    /// `main.ts:16419-16422`: `camCtrl.focusAt(axialToWorld(start), 22)`).
+    pub fn set_map_focus(
+        &mut self,
+        map_w: u32,
+        map_h: u32,
+        generation: u64,
+        start_focus: Option<(i32, i32)>,
+    ) {
         if self.map_size == Some((map_w, map_h))
             && self.session == Some(generation)
             && self.controller.is_some()
@@ -173,11 +192,15 @@ impl CameraRig {
         }
         self.map_size = Some((map_w, map_h));
         self.session = Some(generation);
-        self.controller = Some(CameraController::for_world_map(
+        let mut controller = CameraController::for_world_map(
             map_w,
             map_h,
             client_rect(self.size.0, self.size.1, self.scale),
-        ));
+        );
+        if let Some((q, r)) = start_focus {
+            controller.focus_on_hex(q, r, Some(START_FOCUS_DIST));
+        }
+        self.controller = Some(controller);
     }
 
     /// Applies one window event. Returns `true` when the camera moved

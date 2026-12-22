@@ -31,6 +31,7 @@
 //! the texture referenced by [`TextureRef`]) and, for the range tints, the
 //! MOD-13 [`crate::models::misc::OverlayGroup`] buffers.
 
+pub mod badge_assets;
 pub mod okolica;
 pub mod stat_chip;
 pub mod trace;
