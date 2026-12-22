@@ -42,6 +42,8 @@ struct Scene {
     fog_color: vec4<f32>,
     // x: near, y: far, z: density.
     fog_params: vec4<f32>,
+    // x: ACESFilmicToneMapping on (1/0), y: toneMappingExposure.
+    tone: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> scene: Scene;
@@ -112,6 +114,31 @@ fn linear_to_srgb(c: vec3<f32>) -> vec3<f32> {
     let lo = c * 12.92;
     let hi = pow(c, vec3<f32>(0.41666)) * 1.055 - vec3<f32>(0.055);
     return select(hi, lo, c <= vec3<f32>(0.0031308));
+}
+
+// three r169 `RRTAndODTFit` + `ACESFilmicToneMapping` (tonemapping_pars).
+fn rrt_and_odt_fit(v: vec3<f32>) -> vec3<f32> {
+    let a = v * (v + 0.0245786) - 0.000090537;
+    let b = v * (0.983729 * v + 0.4329510) + 0.238081;
+    return a / b;
+}
+
+fn aces_filmic(color: vec3<f32>, exposure: f32) -> vec3<f32> {
+    let input_mat = mat3x3<f32>(
+        vec3<f32>(0.59719, 0.07600, 0.02840),
+        vec3<f32>(0.35458, 0.90834, 0.13383),
+        vec3<f32>(0.04823, 0.01566, 0.83777),
+    );
+    let output_mat = mat3x3<f32>(
+        vec3<f32>(1.60475, -0.10208, -0.00327),
+        vec3<f32>(-0.53108, 1.10813, -0.07276),
+        vec3<f32>(-0.07367, -0.00605, 1.07602),
+    );
+    var c = color * (exposure / 0.6);
+    c = input_mat * c;
+    c = rrt_and_odt_fit(c);
+    c = output_mat * c;
+    return saturate(c);
 }
 
 // three r169 `F_Schlick` (spherical-gaussian approximation).
@@ -267,6 +294,10 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
     var alpha = diffuse.a;
     if ((flags & FLAG_OPAQUE) != 0u) {
         alpha = 1.0;
+    }
+    // tonemapping_fragment, then colorspace_fragment, then fog_fragment.
+    if (scene.tone.x > 0.5) {
+        rgb = aces_filmic(rgb, scene.tone.y);
     }
     return vec4<f32>(apply_fog(linear_to_srgb(saturate(rgb)), v.world), alpha);
 }

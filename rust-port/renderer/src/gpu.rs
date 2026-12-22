@@ -63,8 +63,9 @@ pub mod terrain;
 pub mod wonders;
 
 pub use battle::{
-    battle_batches, battle_clear_color, battle_effects, battle_instanced_batches,
+    battle_batches, battle_clear_color, battle_effects, battle_instanced_batches, battle_lights,
     battle_overview_camera, battle_shadow, render_battle_field, render_battle_field_texture,
+    ACES_FILMIC_TONE_MAPPING,
 };
 pub use context::GpuContext;
 pub use decor::{decor_batches, forest_batches, forest_layer_label, map_object_batches};
