@@ -1,0 +1,5 @@
+# DISPATCH R-CLAUDE-R3D-JAKOSC-PRESETY-20261222 (3D: OPUS low wszystkie etapy)
+GOAL: 3 ustawienia jakości grafiki (zapisywane w sesji/sejwie przez USTAW-JAKOSC-A; znaczenie ustalone ABC-1, patrz REJESTR-RUST/runs USTAW-JAKOSC) są STOSOWANE w oknie 3D jak web (pin 07d2fbd72: NAJPIERW git grep w gra/src ustawień jakości — np. robloxLite, cienie/shadow quality, chmury, pixelRatio, antialias — i ich skutków w scene.ts). Ścieżka: sesja → DTO/komenda → src-tauri gpu3d → renderer (cienie, chmury, inne efekty). Zmiana ustawienia w trakcie gry przełącza efekt bez restartu, jak w webie.
+DOWÓD: testy: dla każdego presetu właściwe flagi efektów w rendererze; zrzuty offscreen dla 3 presetów w runs/<ID>/.
+ALLOWLISTA: rust-port/renderer/**, src-tauri/src/** (gpu3d + przekazanie ustawień), rust-port/engine/src/** tylko odczyt/eksport ustawień do DTO jeśli brak, runs/<ID>/.
+BRAMKI: renderer z gpu i bez, src-tauri --features gpu3d --lib, engine testy dotkniętych modułów, clippy -D warnings (-A clippy::incompatible_msrv dla src-tauri), fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany. Natywnie nie uruchamiać.
