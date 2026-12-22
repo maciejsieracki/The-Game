@@ -787,6 +787,23 @@ fn unexplored_hex_hides_the_ocean_backdrop() {
     assert!(applied(false).show_ocean_backdrop());
 }
 
+/// R-CLAUDE-R3D-TLO-OCEAN: `scene.background` of the window frame follows
+/// `showOceanBackdrop` like the web (`scene.ts:3649-3651`): `palette.deepOcean`
+/// (`0x487892`) while the backdrop is shown, `FOG_HIDDEN_COLOR` otherwise.
+#[cfg(feature = "gpu")]
+#[test]
+fn window_background_is_deep_ocean_only_with_the_backdrop() {
+    use civ_renderer::gpu::{deep_ocean_clear_color, fog_hidden_clear_color, map_scene_background};
+    let shown = applied(false);
+    assert!(shown.show_ocean_backdrop());
+    assert_eq!(map_scene_background(&shown), deep_ocean_clear_color());
+    let mut l = layers();
+    l.fog.state[5] = vm::FogState::from_code(0).unwrap();
+    let hidden = applied_with(&l, &UI, false);
+    assert!(!hidden.show_ocean_backdrop());
+    assert_eq!(map_scene_background(&hidden), fog_hidden_clear_color());
+}
+
 /// A UI state other than the start one reaches both readers of
 /// [`MapUiState`] in [`MapScene`]: `overlay_layers` (borders, trade routes,
 /// worker icons off) and `sync_units` (`setForceVisibleUnitId`,

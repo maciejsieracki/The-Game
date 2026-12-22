@@ -157,7 +157,8 @@ fn session_shadow_pass_cached_across_frames() {
             } else {
                 civ_renderer::gpu::fog_hidden_clear_color()
             },
-            &fx,
+            // `scene.fog = showOceanBackdrop ? sceneFog : null` (`scene.ts:3652`).
+            &civ_renderer::gpu::backdrop_scene_fog(&fx, show),
         )
         .expect("uncached");
         przed.push(ms(t));
