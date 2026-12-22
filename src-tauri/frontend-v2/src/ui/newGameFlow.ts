@@ -51,6 +51,8 @@ import { civIconSvg, epochIconSvg, newGameIntroEmblemSvg, settingIconSvg } from 
 import heroIntroUrl from './assets/hero/hero-intro.png?url';
 import { installHudTitleTooltips } from './hudTitleTooltip';
 import { safeKolorHex } from './kolorHex';
+import { t, tryT } from '../i18n';
+import { dataSlug, dataText, settingDescId, settingLabelId, settingOptionId } from './dataText';
 
 /** Pin `map/newGameMapDefaults.ts:131,134,141,460,540` — stałe z katalogu (odczyt przy ewaluacji modułu, P5.2-Z1). */
 const DEFAULT_PLAYER_CIV_ID = staticCatalog().constants.newGameDefaultPlayerCivId;
@@ -523,7 +525,7 @@ function resetAdvLandOnWorldTypeChange(): void {
 }
 
 function landFractionOptLabels(): string[] {
-  return LAND_FRACTION_PERCENT_OPTS.map((p) => `${p}% lądu / ${100 - p}% morze`);
+  return LAND_FRACTION_PERCENT_OPTS.map((p) => t('ng-land-share-opt', { land: String(p), sea: String(100 - p) }));
 }
 
 interface AdvSettingRow {
@@ -696,6 +698,23 @@ const EPOCHS: EpochOption[] = [
   { id: 'zelazo', name: 'Epoka Zelaza', icon: 'Z', flavor: 'Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.', avail: true, badge: 'Dostepna' },
 ];
 
+/** Message keys of the epoch texts; `EPOCHS[].name` stays the Polish value sent to Rust (`params.epoch`). */
+const EPOCH_TEXT_KEYS: Record<string, { name: string; flavor: string }> = {
+  kamien: { name: 'ng-epoch-kamien', flavor: 'ng-epoch-kamien-flavor' },
+  braz: { name: 'ng-epoch-braz', flavor: 'ng-epoch-braz-flavor' },
+  zelazo: { name: 'ng-epoch-zelazo', flavor: 'ng-epoch-zelazo-flavor' },
+};
+
+function epochName(id: string): string {
+  const keys = EPOCH_TEXT_KEYS[id];
+  return keys ? t(keys.name) : id;
+}
+
+function epochFlavor(id: string): string {
+  const keys = EPOCH_TEXT_KEYS[id];
+  return keys ? t(keys.flavor) : '';
+}
+
 /**
  * Deklaracja `border-color` medalionu cywilizacji. `kolorHex` pochodzi z katalogu Rust (nie jest zaufany):
  * do atrybutu `style` trafia wyłącznie ścisły `#rrggbb` / `#rgb`. Web (pin 07d2fbd72) nie waliduje wartości —
@@ -765,6 +784,21 @@ function settingIcon(key: string): string {
 }
 
 interface Setting { key: string; lbl: string; opts: string[]; descs: string[]; idx: number; }
+
+/* Display text of `uiParams` data (Polish = data itself); values in SETT, prefs and params stay Polish. */
+function settingLabelText(key: string, label: string): string {
+  return dataText(tryT, settingLabelId(key), label);
+}
+
+function settingOptionText(key: string, value: string): string {
+  return dataText(tryT, settingOptionId(key, value), value);
+}
+
+/** Difficulty descriptions are already translated texts (`applyDifficultyTooltipContent`). */
+function settingDescText(s: Setting): string {
+  const desc = s.descs[s.idx] ?? '';
+  return s.key === 'difficulty' ? desc : dataText(tryT, settingDescId(s.key, s.opts[s.idx] ?? ''), desc);
+}
 const SETT: Setting[] = UI_PARAMS.nowa_gra.ustawienia.map(s => ({
   key: s.key,
   lbl: s.label,
@@ -789,19 +823,9 @@ function applyDifficultyTooltipContent(): void {
   const idxNormal = row.opts.indexOf('Normalny');
   const idxHard = row.opts.indexOf('Trudny');
   if (idxEasy < 0 || idxNormal < 0 || idxHard < 0) return; // struktura się zmieniła — nie zgaduj, zostaw oryginał
-  row.descs[idxEasy] =
-    'Gracz płaci ×1 (AI/miasta-państwa ×2 za budynki/jednostki/badania), rośnie normalnie ' +
-    '(AI ×2 wolniej). AI bez bonusu produkcji/nauki/walki, mniej agresywna. Barbarzyńcy nie ' +
-    'przejmują miast. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';
-  row.descs[idxNormal] =
-    'Symetryczne koszty i tempo wzrostu — gracz i AI na tych samych mnożnikach (×1). ' +
-    'AI: +10% produkcji, +1 nauki/turę, bez bonusu walki. Umiarkowana agresja i częstość ' +
-    'barbarzyńców. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';
-  row.descs[idxHard] =
-    'Gracz płaci ×2 za budynki/jednostki/badania i rośnie ×2 wolniej (AI rośnie ×2 szybciej). ' +
-    'AI: +25% produkcji, +2 nauki/turę, +5% do walki. Dodatkowo: AI agresywniejsza dyplomatycznie ' +
-    'i militarnie, ostrzejsze progi dyplomacji, więcej barbarzyńców (mogą przejąć puste miasto) i ' +
-    'częstsze najazdy morskie. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';
+  row.descs[idxEasy] = t('ng-difficulty-desc-easy');
+  row.descs[idxNormal] = t('ng-difficulty-desc-normal');
+  row.descs[idxHard] = t('ng-difficulty-desc-hard');
 }
 applyDifficultyTooltipContent();
 
@@ -1245,11 +1269,11 @@ function makeInfoIcon(text: string): HTMLSpanElement {
   icon.title = text;
   icon.tabIndex = 0;
   icon.setAttribute('role', 'img');
-  icon.setAttribute('aria-label', 'Informacja: ' + text);
+  icon.setAttribute('aria-label', t('ng-info-aria', { text }));
   return icon;
 }
 
-const STEP_LABELS = ['Intro', 'Epoka', 'Cywilizacja', 'Ustawienia', 'Start'];
+const STEP_LABELS = ['ng-step-intro', 'ng-step-epoch', 'ng-step-civ', 'ng-step-settings', 'ng-step-start'];
 
 function selectedCiv(): CivOption | null {
   return civs().find(c => c.id === selCiv) ?? null;
@@ -1273,22 +1297,22 @@ function currentStartPreview(): StartPreview | null {
 
 function appendKlasterBlock(parent: HTMLElement, preview: StartPreview): void {
   const block = el('div', 'klaster');
-  block.appendChild(el('div', 'kh', '&#9670; Start w klastrze typu'));
-  block.appendChild(elText('div', 'kv', 'Stolica: ' + preview.playerCapitalName));
+  block.appendChild(el('div', 'kh', '&#9670; ' + t('ng-cluster-title')));
+  block.appendChild(elText('div', 'kv', t('ng-cluster-capital', { name: preview.playerCapitalName })));
   const rivals = preview.sameTypeRivalNames.slice(0, 5).join(', ')
     + (preview.sameTypeRivalNames.length > 5 ? '…' : '');
-  block.appendChild(elText('div', 'kv', 'Rywale (' + preview.sameTypeRivalCount + '): ' + rivals));
+  block.appendChild(elText('div', 'kv', t('ng-cluster-rivals', { count: String(preview.sameTypeRivalCount), names: rivals })));
   if (preview.foreignTypesCount > 0) {
-    block.appendChild(el('div', 'kv', 'Obce typy na mapie: ' + preview.foreignTypesCount));
+    block.appendChild(el('div', 'kv', t('ng-cluster-foreign', { count: String(preview.foreignTypesCount) })));
   }
   // Maciej 2026-07-24: podgląd startu = TYLKO parametry, bez prozy (modelDetail usunięty z UI).
   parent.appendChild(block);
 }
 
 function polarityLabelPl(polarity: CivMatrixSemanticCell['polarity']): string {
-  if (polarity === 'beneficial') return 'wyższa wartość = korzystniej';
-  if (polarity === 'harmful') return 'niższa wartość = korzystniej';
-  return 'profil/opis — bez badge przewagi';
+  if (polarity === 'beneficial') return t('ng-polarity-beneficial');
+  if (polarity === 'harmful') return t('ng-polarity-harmful');
+  return t('ng-polarity-neutral');
 }
 
 function statusFilterMatches(cell: CivMatrixSemanticCell, filter: string): boolean {
@@ -1324,7 +1348,7 @@ function appendCivMatrixCell(parent: HTMLElement, cell: CivMatrixSemanticCell): 
   row.dataset.search = civMatrixCellSearchText(cell);
   row.setAttribute(
     'aria-label',
-    `${cell.paramLabel}: ${cell.label}, ${cell.statusLabelPl}, siła ${cell.intensityLabel}`,
+    t('ng-matrix-cell-aria', { param: cell.paramLabel, label: cell.label, status: cell.statusLabelPl, intensity: cell.intensityLabel }),
   );
 
   const summary = document.createElement('summary');
@@ -1333,7 +1357,7 @@ function appendCivMatrixCell(parent: HTMLElement, cell: CivMatrixSemanticCell): 
   head.appendChild(elText('div', 'civ-matrix-cell-name', cell.paramLabel));
   const badge = elText('span', 'civ-matrix-cell-badge', cell.label);
   badge.dataset.label = cell.label;
-  badge.setAttribute('aria-label', `Etykieta: ${cell.label}`);
+  badge.setAttribute('aria-label', t('ng-matrix-label-aria', { label: cell.label }));
   head.appendChild(badge);
   const chevron = el('span', 'civ-matrix-cell-chevron', '⌄');
   chevron.setAttribute('aria-hidden', 'true');
@@ -1343,19 +1367,19 @@ function appendCivMatrixCell(parent: HTMLElement, cell: CivMatrixSemanticCell): 
   const body = el('div', 'civ-matrix-cell-body');
 
   const meta = el('div', 'civ-matrix-cell-meta');
-  meta.appendChild(elText('span', '', `Wartość: ${cell.formatted}`));
-  meta.appendChild(elText('span', '', `Mediana Normal: ${cell.baselineFormatted}`));
-  meta.appendChild(elText('span', '', `Siła: ${cell.intensityLabel} / 10`));
+  meta.appendChild(elText('span', '', t('ng-matrix-value', { value: cell.formatted })));
+  meta.appendChild(elText('span', '', t('ng-matrix-baseline', { value: cell.baselineFormatted })));
+  meta.appendChild(elText('span', '', t('ng-matrix-intensity', { value: cell.intensityLabel })));
   meta.appendChild(elText('span', '', polarityLabelPl(cell.polarity)));
   body.appendChild(meta);
 
   const status = elText('div', 'civ-matrix-cell-status', cell.statusLabelPl);
   status.dataset.status = cell.consumerStatus;
-  status.setAttribute('aria-label', `Status konsumenta: ${cell.statusLabelPl}`);
+  status.setAttribute('aria-label', t('ng-matrix-status-aria', { status: cell.statusLabelPl }));
   body.appendChild(status);
 
   const explanation = el('div', 'civ-matrix-cell-explanation');
-  explanation.textContent = `${cell.statusReasonPl} W panelu pokazano wyłącznie tożsamość Normal.`;
+  explanation.textContent = t('ng-matrix-explanation', { reason: cell.statusReasonPl });
   body.appendChild(explanation);
   row.appendChild(body);
   parent.appendChild(row);
@@ -1374,14 +1398,14 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
   const profile = buildCivMatrixSemanticProfile(civKey);
   const box = el('section', 'civ-matrix-profile');
   box.dataset.civMatrixProfile = profile.civilizationId;
-  box.setAttribute('aria-label', `Parametry cywilizacji Normal: ${profile.civilizationName}`);
+  box.setAttribute('aria-label', t('ng-matrix-profile-aria', { name: profile.civilizationName }));
 
   const head = el('div', 'civ-matrix-profile-head');
-  head.appendChild(el('div', 'civ-matrix-profile-title', 'Parametry cywilizacji — Normal'));
+  head.appendChild(el('div', 'civ-matrix-profile-title', t('ng-matrix-title')));
   head.appendChild(el(
     'div',
     'civ-matrix-profile-note',
-    `${profile.parameterCount} wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: ${profile.activeCount}`,
+    t('ng-matrix-note', { count: String(profile.parameterCount), active: String(profile.activeCount) }),
   ));
   box.appendChild(head);
 
@@ -1398,25 +1422,25 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
   search.type = 'search';
   search.dataset.civMatrixSearch = 'true';
   search.className = 'civ-matrix-profile-search';
-  search.placeholder = 'Szukaj parametru, domeny lub statusu…';
-  search.setAttribute('aria-label', 'Szukaj w parametrach cywilizacji');
+  search.placeholder = t('ng-matrix-search');
+  search.setAttribute('aria-label', t('ng-matrix-search-aria'));
   const filter = document.createElement('select');
   filter.dataset.civMatrixFilter = 'true';
   filter.className = 'civ-matrix-profile-filter';
-  filter.setAttribute('aria-label', 'Filtruj parametry cywilizacji');
+  filter.setAttribute('aria-label', t('ng-matrix-filter-aria'));
   const filterOptions: Array<[string, string]> = [
-    ['all', 'Wszystkie'],
-    ['active', 'Aktywne'],
-    ['display', 'Tylko UI'],
-    ['inactive', 'Nieaktywne'],
-    ['positive', 'Pozytywne'],
-    ['negative', 'Negatywne'],
-    ['neutral', 'Neutralne'],
+    ['all', 'ng-matrix-filter-all'],
+    ['active', 'ng-matrix-filter-active'],
+    ['display', 'ng-matrix-filter-display'],
+    ['inactive', 'ng-matrix-filter-inactive'],
+    ['positive', 'ng-matrix-filter-positive'],
+    ['negative', 'ng-matrix-filter-negative'],
+    ['neutral', 'ng-matrix-filter-neutral'],
   ];
   for (const [value, label] of filterOptions) {
     const option = document.createElement('option');
     option.value = value;
-    option.textContent = label;
+    option.textContent = t(label);
     filter.appendChild(option);
   }
   controls.appendChild(search);
@@ -1429,7 +1453,7 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
   more.dataset.civMatrixInactive = 'true';
   more.className = 'civ-matrix-profile-more';
   const summary = document.createElement('summary');
-  summary.textContent = `Pozostałe informacje (${profile.inactiveCount})`;
+  summary.textContent = t('ng-matrix-more', { count: String(profile.inactiveCount) });
   more.appendChild(summary);
   const inactiveList = el('div', 'civ-matrix-profile-list');
   inactiveList.dataset.list = 'inactive';
@@ -1448,7 +1472,7 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
   const legend = el(
     'div',
     'civ-matrix-profile-legend',
-    'Badge opisuje kierunek względem mediany Normal. Status informuje, czy istnieje konsument; etykieta nie zapisuje się w sejwie i nie tworzy premii.',
+    t('ng-matrix-legend'),
   );
   box.appendChild(legend);
 
@@ -1469,8 +1493,8 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
     }
     more.open = (query.length > 0 || selectedFilter !== 'all') && visibleInactive > 0;
     legend.textContent = query.length > 0 || selectedFilter !== 'all'
-      ? `Widoczne: ${visible} / ${profile.parameterCount}. Badge opisuje kierunek względem mediany Normal; status oddziela opis od aktywnego efektu.`
-      : 'Badge opisuje kierunek względem mediany Normal. Status informuje, czy istnieje konsument; etykieta nie zapisuje się w sejwie i nie tworzy premii.';
+      ? t('ng-matrix-visible', { visible: String(visible), total: String(profile.parameterCount) })
+      : t('ng-matrix-legend');
   };
   search.addEventListener('input', refresh);
   filter.addEventListener('change', refresh);
@@ -1479,9 +1503,8 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
 
 function renderCivStep(host: HTMLElement): void {
   const available = civsForEpoch(selEpoch);
-  const ep = EPOCHS.find(e => e.id === selEpoch);
-  const epName = ep?.name ?? selEpoch;
-  host.appendChild(elText('div', 'epoch-navhint', epName + ' — dostępnych cywilizacji: ' + available.length));
+  const epName = epochName(selEpoch);
+  host.appendChild(elText('div', 'epoch-navhint', t('ng-civ-available-count', { epoch: epName, count: String(available.length) })));
 
   const layout = el('div', 'civ-layout');
   const grid = el('div', 'civ-grid');
@@ -1492,39 +1515,39 @@ function renderCivStep(host: HTMLElement): void {
     grid.appendChild(card);
   }
   if (available.length === 0) {
-    grid.appendChild(el('div', 'cn', 'Brak cywilizacji dostępnych w tej epoce (epokaWejscia + kaskada).'));
+    grid.appendChild(el('div', 'cn', t('ng-civ-none')));
   }
   const detail = el('div', 'detail');
   detail.id = 'civ-profile-detail-panel';
   const c = selectedCiv();
   if (!c) {
     const empty = el('div', 'empty');
-    empty.innerHTML = '<div class="arr">&#8592;</div><div>Wybierz cywilizację z siatki,<br>aby zobaczyć jej parametry i jednostkę specjalną.</div>';
+    empty.innerHTML = '<div class="arr">&#8592;</div><div>' + t('ng-civ-pick-hint') + '</div>';
     detail.appendChild(empty);
   } else {
     const head = el('div', 'civ-dh');
-    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class="dn">' + escHtml(c.name) + '</div><div class="civ-dmeta">Cywilizacja</div></div>';
+    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class="dn">' + escHtml(c.name) + '</div><div class="civ-dmeta">' + t('ng-civ-label') + '</div></div>';
     detail.appendChild(head);
     const ds = el('div', 'civ-ds');
-    ds.appendChild(el('div', 'dlbl', 'Parametry cywilizacji'));
+    ds.appendChild(el('div', 'dlbl', t('ng-civ-params')));
     if (c.styl) {
       const styl = el('div', 'meta-row');
-      styl.textContent = 'Styl: ' + c.styl;
+      styl.textContent = t('ng-civ-style', { value: c.styl });
       ds.appendChild(styl);
     }
     if (c.religia) {
       const rel = el('div', 'meta-row');
-      rel.textContent = 'Religia: ' + c.religia;
+      rel.textContent = t('ng-civ-religion', { value: c.religia });
       ds.appendChild(rel);
     }
     if (c.typGlowny) {
       const typ = el('div', 'meta-row');
-      typ.textContent = 'Typ: ' + c.typGlowny;
+      typ.textContent = t('ng-civ-type', { value: c.typGlowny });
       ds.appendChild(typ);
     }
     detail.appendChild(ds);
     if (c.superJednostka) {
-      detail.appendChild(el('div', 'su', '<div class="l">\u2694 Jednostka specjalna</div><div class="v">' + escHtml(c.superJednostka) + '</div>'));
+      detail.appendChild(el('div', 'su', '<div class="l">\u2694 ' + t('ng-civ-special-unit') + '</div><div class="v">' + escHtml(c.superJednostka) + '</div>'));
     }
     const preview = currentStartPreview();
     if (preview) appendKlasterBlock(detail, preview);
@@ -1538,11 +1561,11 @@ function renderCivStep(host: HTMLElement): void {
   const updateDetailToggle = (): void => {
     detailToggle.setAttribute('aria-expanded', String(!civProfileCollapsed));
     detailToggle.setAttribute('aria-label', civProfileCollapsed
-      ? 'Pokaż parametry cywilizacji'
-      : 'Ukryj parametry cywilizacji');
+      ? t('ng-civ-show-params')
+      : t('ng-civ-hide-params'));
     detailToggle.innerHTML = '<span>' + (civProfileCollapsed
-      ? 'Pokaż parametry cywilizacji'
-      : 'Ukryj parametry cywilizacji') + '</span><span class="chevron" aria-hidden="true">&#8964;</span>';
+      ? t('ng-civ-show-params')
+      : t('ng-civ-hide-params')) + '</span><span class="chevron" aria-hidden="true">&#8964;</span>';
     layout.classList.toggle('civ-profile-collapsed', civProfileCollapsed);
   };
   updateDetailToggle();
@@ -1577,9 +1600,9 @@ function selectedCiv2(): CivOption | null {
 }
 
 const DISTANCE_MODE_LABELS: Record<HumanDistanceMode, string> = {
-  blisko: 'Blisko',
-  daleko: 'Daleko',
-  losowo: 'Losowo',
+  blisko: 'ng-distance-blisko',
+  daleko: 'ng-distance-daleko',
+  losowo: 'ng-distance-losowo',
 };
 
 /**
@@ -1595,7 +1618,7 @@ function renderSeat2Step(host: HTMLElement): void {
   host.appendChild(el(
     'div',
     'epoch-navhint',
-    'Fotel 2 (hot-seat) — wybierz cywilizację drugiego gracza. Cywilizacja fotela 1 jest niedostępna.',
+    t('ng-seat2-hint'),
   ));
 
   const layout = el('div', 'civ-layout');
@@ -1606,36 +1629,36 @@ function renderSeat2Step(host: HTMLElement): void {
     const card = el('div', 'card' + (isSel ? ' sel' : '') + (isPlayer1Civ ? ' disabled' : ''));
     card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(c.name) + '</div>';
     if (isPlayer1Civ) {
-      (card as HTMLElement).title = 'Cywilizacja fotela 1 — niedostępna dla fotela 2.';
+      (card as HTMLElement).title = t('ng-seat1-civ-blocked');
     } else {
       card.addEventListener('click', () => { selCiv2 = c.id; render(); });
     }
     grid.appendChild(card);
   }
   if (available.length <= 1) {
-    grid.appendChild(el('div', 'cn', 'Brak innej cywilizacji dostępnej w tej epoce dla fotela 2.'));
+    grid.appendChild(el('div', 'cn', t('ng-seat2-no-other')));
   }
 
   const detail = el('div', 'detail');
   const c2 = selectedCiv2();
   if (!c2) {
     const empty = el('div', 'empty');
-    empty.innerHTML = '<div class="arr">&#8592;</div><div>Wybierz cywilizację fotela 2 z siatki.</div>';
+    empty.innerHTML = '<div class="arr">&#8592;</div><div>' + t('ng-seat2-pick') + '</div>';
     detail.appendChild(empty);
   } else {
     const head = el('div', 'civ-dh');
-    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class="dn">' + escHtml(c2.name) + '</div><div class="civ-dmeta">Cywilizacja fotela 2</div></div>';
+    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class="dn">' + escHtml(c2.name) + '</div><div class="civ-dmeta">' + t('ng-seat2-civ') + '</div></div>';
     detail.appendChild(head);
     const ds = el('div', 'civ-ds');
-    ds.appendChild(el('div', 'dlbl', 'Parametry cywilizacji'));
+    ds.appendChild(el('div', 'dlbl', t('ng-civ-params')));
     if (c2.styl) {
       const styl = el('div', 'meta-row');
-      styl.textContent = 'Styl: ' + c2.styl;
+      styl.textContent = t('ng-civ-style', { value: c2.styl });
       ds.appendChild(styl);
     }
     detail.appendChild(ds);
     if (c2.superJednostka) {
-      detail.appendChild(el('div', 'su', '<div class="l">\u2694 Jednostka specjalna</div><div class="v">' + escHtml(c2.superJednostka) + '</div>'));
+      detail.appendChild(el('div', 'su', '<div class="l">\u2694 ' + t('ng-civ-special-unit') + '</div><div class="v">' + escHtml(c2.superJednostka) + '</div>'));
     }
     appendCivMatrixProfile(detail, c2.id);
   }
@@ -1646,8 +1669,8 @@ function renderSeat2Step(host: HTMLElement): void {
   detailToggle.setAttribute('aria-controls', detail.id);
   const updateDetailToggle = (): void => {
     detailToggle.setAttribute('aria-expanded', String(!civProfileCollapsed));
-    detailToggle.setAttribute('aria-label', civProfileCollapsed ? 'Pokaż parametry cywilizacji' : 'Ukryj parametry cywilizacji');
-    detailToggle.innerHTML = '<span>' + (civProfileCollapsed ? 'Pokaż parametry cywilizacji' : 'Ukryj parametry cywilizacji') + '</span><span class="chevron" aria-hidden="true">&#8964;</span>';
+    detailToggle.setAttribute('aria-label', civProfileCollapsed ? t('ng-civ-show-params') : t('ng-civ-hide-params'));
+    detailToggle.innerHTML = '<span>' + (civProfileCollapsed ? t('ng-civ-show-params') : t('ng-civ-hide-params')) + '</span><span class="chevron" aria-hidden="true">&#8964;</span>';
     layout.classList.toggle('civ-profile-collapsed', civProfileCollapsed);
   };
   updateDetailToggle();
@@ -1658,13 +1681,13 @@ function renderSeat2Step(host: HTMLElement): void {
   host.appendChild(layout);
 
   const distBox = el('div', 'start-preview seat2-dist');
-  distBox.appendChild(el('div', 'kh', 'Odległość heksu startowego fotela 2 (ABC-Q4)'));
+  distBox.appendChild(el('div', 'kh', t('ng-seat2-distance')));
   const distRow = el('div', 'seat2-dist-row');
   (Object.keys(DISTANCE_MODE_LABELS) as HumanDistanceMode[]).forEach(mode => {
     const btn = el(
       'button',
       'seat2-dist-opt' + (humanDistanceMode === mode ? ' sel' : ''),
-      DISTANCE_MODE_LABELS[mode],
+      t(DISTANCE_MODE_LABELS[mode]),
     );
     btn.addEventListener('click', () => { humanDistanceMode = mode; render(); });
     distRow.appendChild(btn);
@@ -1676,9 +1699,9 @@ function renderSeat2Step(host: HTMLElement): void {
 }
 
 function epochTechSummary(epochId: string): string {
-  if (epochId === 'kamien') return 'Brak wczesniejszych epok — badasz technologie Kamienia od zera.';
-  if (epochId === 'braz') return 'Masz juz <strong>wszystkie technologie epoki Kamienia</strong>. Epoke Braz badasz od zera.';
-  if (epochId === 'zelazo') return 'Masz juz <strong>wszystkie technologie Kamienia i Brazu</strong>. Epoke Zelaza badasz od zera.';
+  if (epochId === 'kamien') return t('ng-epoch-tech-kamien');
+  if (epochId === 'braz') return t('ng-epoch-tech-braz');
+  if (epochId === 'zelazo') return t('ng-epoch-tech-zelazo');
   return '';
 }
 
@@ -1689,8 +1712,8 @@ function renderEpochStep(host: HTMLElement): void {
     const hasCivs = epochHasCivs(e.id);
     const count = civsForEpoch(e.id).length;
     const ec = el('div', 'ec' + (hasCivs ? (selEpoch === e.id ? ' sel' : '') : ' lock'));
-    const badge = hasCivs ? (count + ' cyw.') : 'Brak cywilizacji';
-    ec.innerHTML = '<div class="ec-icon">' + epochMedallionHtml(e.id, selEpoch === e.id) + '</div><div class="en">' + escHtml(e.name) + '</div><div class="bdg">' + escHtml(badge) + '</div><div class="fl">' + escHtml(e.flavor) + '</div>';
+    const badge = hasCivs ? t('ng-epoch-civ-count', { count: String(count) }) : t('ng-epoch-no-civs');
+    ec.innerHTML = '<div class="ec-icon">' + epochMedallionHtml(e.id, selEpoch === e.id) + '</div><div class="en">' + escHtml(epochName(e.id)) + '</div><div class="bdg">' + escHtml(badge) + '</div><div class="fl">' + escHtml(epochFlavor(e.id)) + '</div>';
     if (hasCivs) {
       ec.addEventListener('click', () => {
         selEpoch = e.id;
@@ -1704,7 +1727,7 @@ function renderEpochStep(host: HTMLElement): void {
   const info = el('div', 'epoch-info');
   info.innerHTML = epochTechSummary(selEpoch);
   wrap.appendChild(info);
-  wrap.appendChild(el('div', 'epoch-navhint', 'Wybrana epoka — kliknij „Dalej", aby wybrać cywilizację dostępną w tej epoce.'));
+  wrap.appendChild(el('div', 'epoch-navhint', t('ng-epoch-navhint')));
   host.appendChild(wrap);
 }
 
@@ -1746,22 +1769,22 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
       continue;
     }
     const row = el('div', 'srow');
-    row.innerHTML = '<div class="srow-hdr"><div class="srow-ic">' + settingIcon(s.key) + '</div><div class="sl">' + escHtml(s.lbl) + '</div></div><div class="sctl"></div>';
+    row.innerHTML = '<div class="srow-hdr"><div class="srow-ic">' + settingIcon(s.key) + '</div><div class="sl">' + escHtml(settingLabelText(s.key, s.lbl)) + '</div></div><div class="sctl"></div>';
     const hdr = row.querySelector('.srow-hdr') as HTMLElement;
-    const infoIcon = makeInfoIcon(s.descs[s.idx] ?? '');
+    const infoIcon = makeInfoIcon(settingDescText(s));
     hdr.appendChild(infoIcon);
     const ctl = row.querySelector('.sctl') as HTMLElement;
     const left = el('button', 'arr', '&#8249;') as HTMLButtonElement;
     const sv = el('div', 'sv');
-    sv.textContent = s.opts[s.idx] ?? '';
+    sv.textContent = settingOptionText(s.key, s.opts[s.idx] ?? '');
     const right = el('button', 'arr', '&#8250;') as HTMLButtonElement;
     const unsupportedStart = unsupportedStartSetting(s.key);
     left.disabled = right.disabled = !!unsupportedStart;
     const refreshSv = () => {
-      sv.textContent = s.opts[s.idx] ?? '';
-      const desc = s.descs[s.idx] ?? '';
+      sv.textContent = settingOptionText(s.key, s.opts[s.idx] ?? '');
+      const desc = settingDescText(s);
       infoIcon.title = desc;
-      infoIcon.setAttribute('aria-label', 'Informacja: ' + desc);
+      infoIcon.setAttribute('aria-label', t('ng-info-aria', { text: desc }));
     };
     const ch = (d: number) => {
       s.idx = (s.idx + d + s.opts.length) % s.opts.length;
@@ -1786,16 +1809,17 @@ function renderSettingRows(host: HTMLElement, keys: string[]): void {
  * editable choices for a Rust-backed new session. */
 function unsupportedStartSetting(key: string): string | null {
   const labels: Record<string, string> = {
-    deals_end_turn_gate: 'Wymagaj rozpatrzenia ofert przed końcem tury',
-    player_epoch_war: 'Wojna epoki z udziałem gracza',
-    auto_build_enabled: 'Automatyzacja budowy',
+    deals_end_turn_gate: 'ng-unsupported-deals',
+    player_epoch_war: 'ng-unsupported-epoch-war',
+    auto_build_enabled: 'ng-unsupported-auto-build',
   };
-  return labels[key] ?? null;
+  const id = labels[key];
+  return id ? t(id) : null;
 }
 
 function unsupportedStartNote(label: string): HTMLElement {
   const note = el('p', 'v2-query-warning');
-  note.textContent = `Niedostępne przy Starcie Rust: ${label}. To ustawienie nie należy do CreateSession i nie zostanie zastosowane do tej sesji. Zapisana wartość pozostaje bez zmian.`;
+  note.textContent = t('ng-unsupported-note', { label });
   note.setAttribute('role', 'note');
   return note;
 }
@@ -1804,7 +1828,7 @@ function advRowFromSett(key: string, hint: string): AdvSettingRow {
   const s = SETT.find(x => x.key === key);
   return {
     key,
-    lbl: s?.lbl ?? key,
+    lbl: settingLabelText(key, s?.lbl ?? key),
     hint,
     opts: s?.opts ?? [],
     getIdx: () => s?.idx ?? 0,
@@ -1818,8 +1842,8 @@ function mainGridExtraRows(): AdvSettingRow[] {
   return [
     {
       key: 'landFraction',
-      lbl: 'Udział lądu na mapie',
-      hint: 'Reszta to morze. Domyślnie: Pangea 60%, Kontynenty 30%, Wyspy 50%. Typ Ziemia = szablon kontynentów (~21%, bez suwaka).',
+      lbl: t('ng-land-share'),
+      hint: t('ng-land-share-hint'),
       opts: landFractionOptLabels(),
       getIdx: () => {
         const i = LAND_FRACTION_PERCENT_OPTS.indexOf(advOpts.landFractionPercent);
@@ -1832,9 +1856,9 @@ function mainGridExtraRows(): AdvSettingRow[] {
     },
     {
       key: 'victory_mode',
-      lbl: 'Warunki zwycięstwa',
-      hint: 'Moc = tech + rakieta · Dominacja = >50% Power w ostatniej epoce.',
-      opts: ['Tylko moc', 'Tylko dominacja', 'Moc + dominacja'],
+      lbl: t('ng-victory'),
+      hint: t('ng-victory-hint'),
+      opts: [t('ng-victory-power'), t('ng-victory-domination'), t('ng-victory-both')],
       getIdx: () => {
         if (advOpts.victoryMode === 'moc') return 0;
         if (advOpts.victoryMode === 'dominacja') return 1;
@@ -1846,9 +1870,9 @@ function mainGridExtraRows(): AdvSettingRow[] {
     },
     {
       key: 'cityStateDifficulty',
-      lbl: 'Trudność miast-państw',
-      hint: 'Zaufanie startowe, próg sojuszu sióstr i posiłki obronne miast-państw — niezależnie od głównej trudności gry. Domyślnie: Normalny. Wyłączone = pełne wyłączenie generacji miast-państw, mapa ma tylko cywilizacje.',
-      opts: ['Łatwy', 'Normalny', 'Trudny', 'Wyłączone'],
+      lbl: t('ng-cs-difficulty'),
+      hint: t('ng-cs-difficulty-hint'),
+      opts: [t('ng-level-easy'), t('ng-level-normal'), t('ng-level-hard'), t('ng-level-off')],
       getIdx: () => {
         if (advOpts.cityStateDifficultyOverride === 'easy') return 0;
         if (advOpts.cityStateDifficultyOverride === 'hard') return 2;
@@ -1864,9 +1888,9 @@ function mainGridExtraRows(): AdvSettingRow[] {
     },
     {
       key: 'barbariansLevel',
-      lbl: 'Barbarzyńcy',
-      hint: 'Gęstość frakcji barbarzyńskich na mapie — niezależnie od głównej trudności gry. Łatwy = zawsze jacyś, nigdy zero. Brak = pełne wyłączenie.',
-      opts: ['Łatwy', 'Normalny', 'Trudny', 'Brak'],
+      lbl: t('ng-barbarians'),
+      hint: t('ng-barbarians-hint'),
+      opts: [t('ng-level-easy'), t('ng-level-normal'), t('ng-level-hard'), t('ng-level-none')],
       getIdx: () => {
         if (advOpts.barbariansLevel === 'latwy') return 0;
         if (advOpts.barbariansLevel === 'trudny') return 2;
@@ -1884,9 +1908,9 @@ function advancedSettingRows(): AdvSettingRow[] {
   return [
     {
       key: 'ruchSwiataPace',
-      lbl: 'Zasięg ruchu',
-      hint: 'Mnożnik punktów ruchu WSZYSTKICH jednostek na mapie świata — bitwa bez zmian. Bazowy = Krótki (×1).',
-      opts: ['Krótki', 'Normalny', 'Długi'],
+      lbl: t('ng-movement'),
+      hint: t('ng-movement-hint'),
+      opts: [t('ng-movement-short'), t('ng-level-normal'), t('ng-movement-long')],
       getIdx: () => {
         if (advOpts.ruchSwiataPace === 'normalny') return 1;
         if (advOpts.ruchSwiataPace === 'dlugi') return 2;
@@ -1898,9 +1922,9 @@ function advancedSettingRows(): AdvSettingRow[] {
     },
     {
       key: 'cityLimitBase',
-      lbl: 'Limit miast zakładanych (baza)',
-      hint: 'Bazowa liczba samodzielnie zakładanych miast — rzeczywisty limit per epoka = baza + (epoka−1)×5. Miasta zdobyte nie zużywają limitu. Domyślnie = 10. / EN: base limit for founded cities — actual limit per era = base + (era−1)×5. Captured cities do not use the limit.',
-      opts: ['10 miast', '15 miast', '20 miast'],
+      lbl: t('ng-city-limit'),
+      hint: t('ng-city-limit-hint'),
+      opts: ['10', '15', '20'].map((count) => t('ng-city-limit-opt', { count })),
       getIdx: () => {
         const limits = [10, 15, 20];
         const i = limits.indexOf(advOpts.cityLimitBase);
@@ -1913,21 +1937,21 @@ function advancedSettingRows(): AdvSettingRow[] {
     },
     {
       key: 'battleAlwaysManual',
-      lbl: 'Bitwy',
-      hint: 'Bitwa automatyczna — wynik bez wchodzenia na pole bitwy. Bitwa ręczna i automatyczna — przed każdą bitwą wybierasz, czy wejść na pole bitwy, czy rozstrzygnąć ją automatycznie.',
-      opts: ['Bitwa automatyczna', 'Bitwa ręczna i automatyczna'],
+      lbl: t('ng-battles'),
+      hint: t('ng-battles-hint'),
+      opts: [t('ng-battle-auto'), t('ng-battle-manual')],
       getIdx: () => (advOpts.battleAlwaysManual ? 1 : 0),
       setIdx: (i) => { advOpts.battleAlwaysManual = i === 1; },
     },
     advRowFromSett(
       'deals_end_turn_gate',
-      'Dopóki wisi oferta handlowa od AI, nie zakończysz tury — przyjmij, zmodyfikuj lub odrzuć. Wyłączone: oferty AI nie blokują końca tury.',
+      t('ng-deals-hint'),
     ),
     {
       key: 'wzrostLudnosciPace',
-      lbl: 'Wzrost ludności',
-      hint: 'Mnożnik progu 🍞 na +1 mieszkańca — bazowy = Wysoki (×1).',
-      opts: ['Wysoki', 'Normalny', 'Wolny'],
+      lbl: t('ng-growth'),
+      hint: t('ng-growth-hint'),
+      opts: [t('ng-growth-high'), t('ng-level-normal'), t('ng-growth-slow')],
       getIdx: () => {
         if (advOpts.wzrostLudnosciPace === 'normalny') return 1;
         if (advOpts.wzrostLudnosciPace === 'wolny') return 2;
@@ -1939,9 +1963,9 @@ function advancedSettingRows(): AdvSettingRow[] {
     },
     {
       key: 'buildingCostPace',
-      lbl: 'Koszty budynków',
-      hint: 'Mnożnik Pracy przy budowie — bazowe koszty z panelu = Niski (×1).',
-      opts: ['Niski', 'Normalny', 'Wysoki'],
+      lbl: t('ng-building-cost'),
+      hint: t('ng-building-cost-hint'),
+      opts: [t('ng-cost-low'), t('ng-level-normal'), t('ng-cost-high')],
       getIdx: () => {
         if (advOpts.buildingCostPace === 'normalny') return 1;
         if (advOpts.buildingCostPace === 'wysoki') return 2;
@@ -1953,9 +1977,9 @@ function advancedSettingRows(): AdvSettingRow[] {
     },
     {
       key: 'kosztJednostekPace',
-      lbl: 'Koszty jednostek',
-      hint: 'Mnożnik złota rekrutacji — bazowe koszty z panelu = Niski (×1).',
-      opts: ['Niski', 'Normalny', 'Wysoki'],
+      lbl: t('ng-unit-cost'),
+      hint: t('ng-unit-cost-hint'),
+      opts: [t('ng-cost-low'), t('ng-level-normal'), t('ng-cost-high')],
       getIdx: () => {
         if (advOpts.kosztJednostekPace === 'normalny') return 1;
         if (advOpts.kosztJednostekPace === 'wysoki') return 2;
@@ -1965,20 +1989,20 @@ function advancedSettingRows(): AdvSettingRow[] {
         advOpts.kosztJednostekPace = i === 1 ? 'normalny' : i === 2 ? 'wysoki' : 'niski';
       },
     },
-    advRowFromSett('map_quality', 'Jakość renderu mapy 3D — niska / średnia / wysoka (GPU).'),
-    advRowFromSett('resources_density', 'Gęstość wszystkich złóż (ruda, bydło, glina…). Reguły terenu bez zmian.'),
+    advRowFromSett('map_quality', t('ng-map-quality-hint')),
+    advRowFromSett('resources_density', t('ng-resources-hint')),
     advRowFromSett(
       'rivers_density',
-      'Fair play: min. 1 rzeka / komórkę siatki (Mało 10×10 · Normalnie 5×5 · Dużo 5×5). Wyższy tier = gęstsza siatka + ewentualnie dłuższe trasy.',
+      t('ng-rivers-hint'),
     ),
-    advRowFromSett('desert_density', 'Udział pustynnych hexów.'),
+    advRowFromSett('desert_density', t('ng-desert-hint')),
     advRowFromSett(
       'forest_density',
-      'Fair play: min. 1 las / komórkę siatki (Mało 15 · Normalnie 10 · Dużo 5). Wyższy tier = gęstsza siatka + bonus lasu z szumu (więcej, równomiernie).',
+      t('ng-forest-hint'),
     ),
     advRowFromSett(
       'relief_density',
-      'Fair play: min. 2 góry / komórkę żelaza + 2 wzgórza / komórkę miedzi (Mało 35/21 · Normalnie 25/15 · Dużo 20/12). Wyższy tier = gęstsza siatka + bonus ukształtowania.',
+      t('ng-relief-hint'),
     ),
   ];
 }
@@ -2005,8 +2029,8 @@ function showAdvancedModal(): void {
   overlay.innerHTML = '';
   const modal = el('div', 'adv-modal');
   const head = el('div', 'adv-modal-head');
-  head.appendChild(el('h3', '', 'Zaawansowane opcje'));
-  head.appendChild(el('div', 'adv-sub', 'Parametry rzadko zmieniane — poza główną siatką kroku 4.'));
+  head.appendChild(el('h3', '', t('ng-adv-title')));
+  head.appendChild(el('div', 'adv-sub', t('ng-adv-sub')));
   modal.appendChild(head);
   const body = el('div', 'adv-modal-body');
   // Pozycje przeniesione do głównej siatki kroku 4 nie są już w tej liście
@@ -2023,7 +2047,7 @@ function showAdvancedModal(): void {
     const sv = el('div', 'sv');
     const refresh = () => {
       const i = row.getIdx();
-      sv.textContent = row.opts[i] ?? '';
+      sv.textContent = settingOptionText(row.key, row.opts[i] ?? '');
     };
     refresh();
     const right = el('button', 'arr', '&#8250;') as HTMLButtonElement;
@@ -2048,7 +2072,7 @@ function showAdvancedModal(): void {
   modal.appendChild(body);
   const foot = el('div', 'adv-modal-foot adv-btns');
   // „Zastosuj” = zapis wartości (saveNewGamePrefs w hideAdvancedModal) + zamknięcie okna.
-  const close = el('button', 'adv-close', 'Zastosuj');
+  const close = el('button', 'adv-close', t('ng-adv-apply'));
   close.setAttribute('type', 'button');
   close.addEventListener('click', hideAdvancedModal);
   foot.appendChild(close);
@@ -2077,12 +2101,12 @@ function renderAiCivPicker(host: HTMLElement): void {
   // / EN: panel moves to the right column next to the 2×3 grid — dedicated
   // `ai-civ-panel` class instead of the old full-width `start-preview`.
   const box = el('div', 'ai-civ-panel');
-  box.appendChild(el('div', 'kh', 'Cywilizacje przeciwnika (opcjonalnie)'));
+  box.appendChild(el('div', 'kh', t('ng-ai-title')));
   const hint = candidates.length === 0
-    ? 'Brak dostępnych cywilizacji przeciwnika w tej epoce.'
+    ? t('ng-ai-empty')
     : selAiCivIds.length === 0
-      ? 'Nic nie zaznaczono — silnik dobierze przeciwników losowo (jak dotychczas).'
-      : `Wybrano ${selAiCivIds.length} z ${cap} możliwych przy obecnym ustawieniu „Liczba cywilizacji”.`;
+      ? t('ng-ai-random')
+      : t('ng-ai-count', { selected: String(selAiCivIds.length), cap: String(cap) });
   box.appendChild(el('div', 'sett-note ai-civ-hint', hint));
   if (candidates.length > 0) {
     // "Rozbijemy to na dwie części" (Maciej) — siatka ikon ZAWSZE 2 kolumny (nie
@@ -2098,7 +2122,7 @@ function renderAiCivPicker(host: HTMLElement): void {
       const card = el('div', 'card' + (isSel ? ' sel' : '') + (atCap ? ' disabled' : ''));
       card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(c.name) + '</div>';
       if (atCap) {
-        (card as HTMLElement).title = 'Limit „Liczba cywilizacji” (' + cap + ') osiągnięty — zwiększ suwak albo odznacz inną cywilizację.';
+        (card as HTMLElement).title = t('ng-ai-cap', { cap: String(cap) });
       } else {
         card.addEventListener('click', () => {
           if (isSel) {
@@ -2153,7 +2177,7 @@ function renderSettStep(host: HTMLElement): void {
   const preview = currentStartPreview();
   if (preview) {
     const box = el('div', 'start-preview');
-    box.appendChild(el('div', 'kh', 'Twój start (podgląd)'));
+    box.appendChild(el('div', 'kh', t('ng-preview-title')));
     box.appendChild(elText('div', 'kv', preview.modelLine));
     // Maciej 2026-07-24: bez prozy (modelDetail) — tylko zwięzła linia parametrów.
     host.appendChild(box);
@@ -2167,8 +2191,8 @@ function renderSettStep(host: HTMLElement): void {
     'button',
     'seat2-toggle-btn' + (hotSeatEnabled ? ' on' : ''),
     cfg?.hotSeatSupported === false
-      ? 'Hot-seat niedostępny w bieżącym kontrakcie Rust'
-      : (hotSeatEnabled ? '&#9745;' : '&#9744;') + ' Dodaj drugiego gracza (hot-seat)',
+      ? t('ng-hotseat-unavailable')
+      : (hotSeatEnabled ? '&#9745;' : '&#9744;') + ' ' + t('ng-hotseat-add'),
   ) as HTMLButtonElement;
   seat2Btn.disabled = cfg?.hotSeatSupported === false;
   seat2Btn.addEventListener('click', () => {
@@ -2186,14 +2210,14 @@ function renderSettStep(host: HTMLElement): void {
   host.appendChild(seat2Row);
 
   const actions = el('div', 'sett-actions');
-  const advBtn = el('button', 'btn-adv', '&#9881;&nbsp; Zaawansowane opcje');
+  const advBtn = el('button', 'btn-adv', '&#9881;&nbsp; ' + t('ng-adv-title'));
   advBtn.addEventListener('click', showAdvancedModal);
   actions.appendChild(advBtn);
   host.appendChild(actions);
   host.appendChild(el(
     'div',
     'sett-note',
-    'Miasta-państwa = miasta w Twoim klastrze (Sparta, Kapua…). Liczba cywilizacji = ile frakcji / obcych klastrów na mapie. Gęstość świata — w zaawansowanych.',
+    t('ng-settings-note'),
   ));
 }
 
@@ -2318,82 +2342,82 @@ const GEN_STATUS = [
 function renderGenStep(host: HTMLElement): void {
   const p = buildParams();
   const wrap = el('div', 'gen');
-  wrap.appendChild(el('div', 'gt', 'Podsumowanie nowej sesji Rust'));
+  wrap.appendChild(el('div', 'gt', t('ng-summary-title')));
   const rows: [string, string][] = [
-    ['Cywilizacja', p.civName || '(nie wybrano)'],
-    ['Epoka startowa', p.epoch],
-    ['Trudnosc', p.difficulty],
-    ['Rozmiar mapy', p.mapSize],
-    ['Typ swiata', p.worldType],
-    ['Miasta-panstwa', String(p.cityStatesCount) + ' w klastrze'],
-    ['Liczba cywilizacji', String(p.civTypesCount) + ' na mapie'],
-    ['Predkosc', p.speed],
-    ['Surowce', p.worldDensityLabels.resources],
+    [t('ng-sum-civ'), p.civName || t('ng-sum-not-selected')],
+    [t('ng-sum-epoch'), p.epoch ? epochName(p.epochId) : ''],
+    [t('ng-sum-difficulty'), settingOptionText('difficulty', p.difficulty)],
+    [t('ng-sum-map-size'), settingOptionText('map_size', p.mapSize)],
+    [t('ng-sum-world'), settingOptionText('world_type', p.worldType)],
+    [t('ng-sum-city-states'), t('ng-sum-city-states-value', { count: String(p.cityStatesCount) })],
+    [t('ng-sum-civ-count'), t('ng-sum-civ-count-value', { count: String(p.civTypesCount) })],
+    [t('ng-sum-speed'), settingOptionText('game_speed', p.speed)],
+    [t('ng-sum-resources'), settingOptionText('resources_density', p.worldDensityLabels.resources)],
     // R-WEB-FOLLOWUPS-LAND-AI-Q1 (1): Ziemia = stały szablon kontynentów (bez suwaka) — nie pokazuj sztucznego 20% / 80%.
-    ['Ląd / morze', p.typSwiata === 'ziemia'
-      ? 'szablon kontynentów (bez suwaka)'
+    [t('ng-sum-land-sea'), p.typSwiata === 'ziemia'
+      ? t('ng-sum-earth')
       : p.landFractionPercent + '% / ' + (100 - p.landFractionPercent) + '%'],
-    ['Rzeki / pustynie / las / góry', p.worldDensityLabels.rivers + ' · ' + p.worldDensityLabels.desert + ' · ' + p.worldDensityLabels.forest + ' · ' + p.worldDensityLabels.relief],
-    ['Jakosc grafiki', p.mapQualityLabel],
+    [t('ng-sum-densities'), settingOptionText('rivers_density', p.worldDensityLabels.rivers) + ' · ' + settingOptionText('desert_density', p.worldDensityLabels.desert) + ' · ' + settingOptionText('forest_density', p.worldDensityLabels.forest) + ' · ' + settingOptionText('relief_density', p.worldDensityLabels.relief)],
+    [t('ng-sum-quality'), settingOptionText('map_quality', p.mapQualityLabel)],
   ];
   if (p.advanced) {
     const vLabel = p.advanced.victoryMode === 'moc'
-      ? 'Tylko moc'
+      ? t('ng-victory-power')
       : p.advanced.victoryMode === 'dominacja'
-        ? 'Tylko dominacja'
-        : 'Moc + dominacja';
+        ? t('ng-victory-domination')
+        : t('ng-victory-both');
     const bLabel = p.advanced.barbariansLevel === 'latwy'
-      ? 'Latwy'
+      ? t('ng-sum-easy')
       : p.advanced.barbariansLevel === 'trudny'
-        ? 'Trudny'
+        ? t('ng-level-hard')
         : p.advanced.barbariansLevel === 'brak'
-          ? 'Brak'
-          : 'Normalny';
+          ? t('ng-level-none')
+          : t('ng-level-normal');
     const costLabel = p.advanced.buildingCostPace === 'normalny'
-      ? 'Normalny (x2)'
+      ? t('ng-sum-cost-normal')
       : p.advanced.buildingCostPace === 'wysoki'
-        ? 'Wysoki (x4)'
-        : 'Niski (x1)';
+        ? t('ng-sum-cost-high')
+        : t('ng-sum-cost-low');
     const unitCostLabel = p.advanced.kosztJednostekPace === 'normalny'
-      ? 'Normalny (x2)'
+      ? t('ng-sum-cost-normal')
       : p.advanced.kosztJednostekPace === 'wysoki'
-        ? 'Wysoki (x4)'
-        : 'Niski (x1)';
+        ? t('ng-sum-cost-high')
+        : t('ng-sum-cost-low');
     const growthPaceLabel = p.advanced.wzrostLudnosciPace === 'normalny'
-      ? 'Normalny (x2 prog)'
+      ? t('ng-sum-growth-normal')
       : p.advanced.wzrostLudnosciPace === 'wolny'
-        ? 'Wolny (x4 prog)'
-        : 'Wysoki (x1 prog)';
+        ? t('ng-sum-growth-slow')
+        : t('ng-sum-growth-high');
     const ruchSwiataLabel = p.advanced.ruchSwiataPace === 'normalny'
-      ? 'Normalny (x3)'
+      ? t('ng-sum-movement-normal')
       : p.advanced.ruchSwiataPace === 'dlugi'
-        ? 'Długi (x6)'
-        : 'Krótki (x1)';
+        ? t('ng-sum-movement-long')
+        : t('ng-sum-movement-short');
     const csOverride = p.advanced.cityStateDifficultyOverride;
     const csLabel = csOverride === 'easy'
-      ? 'Łatwy'
+      ? t('ng-level-easy')
       : csOverride === 'hard'
-        ? 'Trudny'
+        ? t('ng-level-hard')
         : csOverride === 'off'
-          ? 'Wyłączone'
+          ? t('ng-level-off')
           : csOverride === 'normal'
-            ? 'Normalny'
-            : p.difficulty + ' (jak glowna)';
+            ? t('ng-level-normal')
+            : t('ng-sum-as-main', { difficulty: settingOptionText('difficulty', p.difficulty) });
     const cityLimitLabel = p.advanced.cityLimitBase === 15
-      ? '15 miast'
+      ? t('ng-city-limit-opt', { count: '15' })
       : p.advanced.cityLimitBase === 20
-        ? '20 miast'
-        : '10 miast';
+        ? t('ng-city-limit-opt', { count: '20' })
+        : t('ng-city-limit-opt', { count: '10' });
     rows.push(
-      ['Barbarzyncy', bLabel],
-      ['Bitwy', p.advanced.battleAlwaysManual ? 'Bitwa ręczna i automatyczna' : 'Bitwa automatyczna'],
-      ['Zwyciestwo', vLabel],
-      ['Koszty budynkow', costLabel],
-      ['Koszty jednostek', unitCostLabel],
-      ['Wzrost ludnosci', growthPaceLabel],
-      ['Zasieg ruchu', ruchSwiataLabel],
-      ['Trudnosc miast-panstw', csLabel],
-      ['Limit miast zakładanych (baza)', cityLimitLabel],
+      [t('ng-sum-barbarians'), bLabel],
+      [t('ng-battles'), p.advanced.battleAlwaysManual ? t('ng-battle-manual') : t('ng-battle-auto')],
+      [t('ng-sum-victory'), vLabel],
+      [t('ng-sum-building-cost'), costLabel],
+      [t('ng-unit-cost'), unitCostLabel],
+      [t('ng-sum-growth'), growthPaceLabel],
+      [t('ng-sum-movement'), ruchSwiataLabel],
+      [t('ng-sum-cs-difficulty'), csLabel],
+      [t('ng-city-limit'), cityLimitLabel],
     );
   }
   if (p.startPreview) {
@@ -2406,7 +2430,7 @@ function renderGenStep(host: HTMLElement): void {
   wrap.appendChild(gp);
   host.appendChild(wrap);
   if (cfg?.previewAvailable === false) {
-    host.appendChild(el('p', 'v2-query-warning', 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.'));
+    host.appendChild(el('p', 'v2-query-warning', t('ng-sum-no-preview')));
   }
   if (cfg?.startNotice) {
     const notice = el('p', 'v2-query-warning');
@@ -2419,7 +2443,7 @@ function renderGenStep(host: HTMLElement): void {
     blocked.setAttribute('role', 'alert');
     host.appendChild(blocked);
   }
-  const start = el('button', 'nb next', cfg?.startBlockedReason ? 'Start zablokowany' : 'Utwórz sesję w Rust') as HTMLButtonElement;
+  const start = el('button', 'nb next', cfg?.startBlockedReason ? t('ng-start-blocked') : t('ng-create-session')) as HTMLButtonElement;
   start.type = 'button';
   start.disabled = startSubmitted || !!cfg?.startBlockedReason;
   start.addEventListener('click', () => {
@@ -2447,7 +2471,7 @@ function cancelNewGameFlow(): void {
 
 function appendMenuBackButton(parent: HTMLElement, className = 'hdr-menu-back'): void {
   if (!cfg?.onCancel) return;
-  const btn = el('button', className, '&#8592; Menu g&#322;&#243;wne') as HTMLButtonElement;
+  const btn = el('button', className, '&#8592; ' + t('ng-menu-back')) as HTMLButtonElement;
   btn.type = 'button';
   btn.addEventListener('click', cancelNewGameFlow);
   parent.appendChild(btn);
@@ -2498,7 +2522,7 @@ function render(): void {
   rootEl.innerHTML = '';
   const loading = el('section', 'v2-new-game-loading');
   loading.setAttribute('role', 'status');
-  loading.textContent = 'Wczytywanie katalogu Rust…';
+  loading.textContent = t('ng-loading');
   rootEl.appendChild(loading);
   const load = async () => {
     try {
@@ -2523,13 +2547,13 @@ function render(): void {
       failure.setAttribute('role', 'alert');
       const message = error instanceof Error ? error.message : String(error);
       const errorText = el('p');
-      errorText.textContent = `Nie udało się odczytać danych startowych z Rust: ${message}`;
+      errorText.textContent = t('ng-load-error', { message });
       failure.append(errorText);
-      const retry = el('button', 'nb next', 'Ponów odczyt danych') as HTMLButtonElement;
+      const retry = el('button', 'nb next', t('ng-retry')) as HTMLButtonElement;
       retry.type = 'button';
       retry.addEventListener('click', () => render());
       failure.append(retry);
-      const cancel = el('button', 'nb back', 'Wróć') as HTMLButtonElement;
+      const cancel = el('button', 'nb back', t('ng-return')) as HTMLButtonElement;
       cancel.type = 'button';
       cancel.addEventListener('click', () => cancelNewGameFlow());
       failure.append(cancel);
@@ -2550,7 +2574,7 @@ function renderReady(): void {
   const hdr = el('div', 'hdr');
   if (curStep >= 1 && curStep <= 4) appendMenuBackButton(hdr);
   const hdrInner = el('div');
-  hdrInner.innerHTML = '<div class="lab">Kreator Nowej Gry</div><h1>THE GAME</h1>';
+  hdrInner.innerHTML = '<div class="lab">' + t('ng-title') + '</div><h1>THE GAME</h1>';
   hdr.appendChild(hdrInner);
   rootEl.appendChild(hdr);
 
@@ -2558,7 +2582,7 @@ function renderReady(): void {
   STEP_LABELS.forEach((lbl, i) => {
     const n = i + 1;
     const si = el('div', 'si' + (n < curStep ? ' done' : n === curStep ? ' active' : ''));
-    si.innerHTML = '<div class="si-b"><div class="si-n">' + n + '</div><span class="si-l">' + lbl + '</span></div>';
+    si.innerHTML = '<div class="si-b"><div class="si-n">' + n + '</div><span class="si-l">' + t(lbl) + '</span></div>';
     if (n < curStep) si.addEventListener('click', () => { curStep = n; showSeat2Screen = false; render(); });
     bar.appendChild(si);
     if (n < STEP_LABELS.length) bar.appendChild(el('div', 'si-c'));
@@ -2571,14 +2595,15 @@ function renderReady(): void {
     const em = el('div', 'em');
     em.innerHTML = newGameIntroEmblemSvg(44);
     intro.appendChild(em);
-    intro.appendChild(el('div', 'big', 'NOWA GRA'));
+    intro.appendChild(el('div', 'big', t('ng-heading-new-game')));
     // Wersja NIE jest już zahardkodowana (Maciej 2026-07-26: „to już nie jest prototyp 0.1”).
     // To samo źródło co mainMenu.ts (UI_PARAMS.menu.wersja/etap z data/ui-params.json) —
     // drugie miejsce, pominięte przy poprzedniej poprawce stopki menu głównego.
     const introEtap = (UI_PARAMS.menu.etap ?? '').trim();
     const introVer = UI_PARAMS.menu.wersja;
-    intro.appendChild(el('div', 'sub', `Gra cywilizacyjna 4X \u2022 ${introEtap} v${introVer} \u2022 Kamień, Brąz &amp; Żelazo`));
-    const cta = el('button', 'cta-hero', 'Rozpocznij konfigurację \u2192');
+    const stage = dataText(tryT, `data-menu-stage-${dataSlug(introEtap)}`, introEtap);
+    intro.appendChild(el('div', 'sub', t('ng-intro-sub', { stage, version: String(introVer) })));
+    const cta = el('button', 'cta-hero', t('ng-intro-start'));
     cta.addEventListener('click', () => { curStep = 2; render(); });
     intro.appendChild(cta);
     if (cfg?.onCancel) {
@@ -2586,17 +2611,17 @@ function renderReady(): void {
     }
     content.appendChild(intro);
   } else if (curStep === 2) {
-    content.appendChild(el('div', 'sh', '<h2>Epoka Startowa</h2>'));
+    content.appendChild(el('div', 'sh', '<h2>' + t('ng-head-epoch') + '</h2>'));
     renderEpochStep(content);
   } else if (curStep === 3) {
-    content.appendChild(el('div', 'sh', '<h2>Wybór Cywilizacji</h2>'));
+    content.appendChild(el('div', 'sh', '<h2>' + t('ng-head-civ') + '</h2>'));
     renderCivStep(content);
   } else if (curStep === 4) {
     if (showSeat2Screen) {
-      content.appendChild(el('div', 'sh', '<h2>Fotel 2 &mdash; Drugi Gracz</h2>'));
+      content.appendChild(el('div', 'sh', '<h2>' + t('ng-head-seat2') + '</h2>'));
       renderSeat2Step(content);
     } else {
-      content.appendChild(el('div', 'sh', '<h2>Ustawienia Rozgrywki</h2>'));
+      content.appendChild(el('div', 'sh', '<h2>' + t('ng-head-settings') + '</h2>'));
       renderSettStep(content);
     }
   } else {
@@ -2609,7 +2634,7 @@ function renderReady(): void {
   // nav (kroki 2–4; krok 1 = CTA w treści; krok 5 = generowanie)
   if (curStep >= 2 && curStep <= 4) {
     const nav = el('div', 'nav');
-    const back = el('button', 'nb back', '&#8592; Wstecz');
+    const back = el('button', 'nb back', '&#8592; ' + t('ng-back'));
     back.addEventListener('click', () => {
       // R-HOTSEAT-ETAP6F-PART2-UI-Q1: na kroku 4 z otwartym ekranem fotela 2,
       // "Wstecz" wraca do ustawień (podekran), nie do kroku 3.
@@ -2617,11 +2642,11 @@ function renderReady(): void {
       else { curStep -= 1; }
       render();
     });
-    const info = el('div', 'ni', 'Krok ' + curStep + ' z 5');
+    const info = el('div', 'ni', t('ng-step-counter', { step: String(curStep) }));
     nav.appendChild(back);
     nav.appendChild(info);
     if (curStep >= 2 && curStep <= 3) {
-      const next = el('button', 'nb next', 'Dalej &#8594;') as HTMLButtonElement;
+      const next = el('button', 'nb next', t('ng-next') + ' &#8594;') as HTMLButtonElement;
       const canNext = curStep === 2
         ? epochHasCivs(selEpoch)
         : !!selCiv && civsForEpoch(selEpoch).some(c => c.id === selCiv);
@@ -2634,7 +2659,7 @@ function renderReady(): void {
       });
       nav.appendChild(next);
     } else if (curStep === 4) {
-      const action = el('button', 'nb next', showSeat2Screen || !hotSeatEnabled ? 'Rozpocznij grę' : 'Dalej &#8594;') as HTMLButtonElement;
+      const action = el('button', 'nb next', showSeat2Screen || !hotSeatEnabled ? t('ng-start-game') : t('ng-next') + ' &#8594;') as HTMLButtonElement;
       const seatReady = !showSeat2Screen || (!!selCiv2 && selCiv2 !== selCiv && civsForEpoch(selEpoch).some(c => c.id === selCiv2));
       action.dataset.seatReady = String(seatReady);
       action.disabled = !seatReady;

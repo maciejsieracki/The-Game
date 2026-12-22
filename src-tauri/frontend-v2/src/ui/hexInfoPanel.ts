@@ -7,6 +7,7 @@
  * sesji (`cities[].name`). Pól, których DTO nie niesie (nazwy właścicieli bez `displayName`),
  * NIE zgadujemy — są wypisane jako braki engine w raporcie tematu. Bez logiki gry: tylko odczyt i etykiety.
  * Tile yields (R-CLAUDE-TILE-YIELD-B) and field power come from the engine (`controller/hexInfoPresenter.ts`).
+ * Texts are `hex-*`/`terrain-*` keys of `locales/<lang>/session.ftl` through the injected `t()`.
  */
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import type { MapCoord } from '../rendering/visibleMap.ts';
@@ -20,22 +21,23 @@ export type HexFieldPowerState =
   | { status: 'error'; message: string };
 
 /** Prezentacja jak web (`hexContextTooltip.ts:857`): „Atak A · Obrona D · Razem T”. */
-export function formatFieldPower(power: FieldPowerDto): string {
-  return `Atak ${power.attack} · Obrona ${power.defense} · Razem ${power.total}`;
+export function formatFieldPower(power: FieldPowerDto, t: Translate): string {
+  return t('hex-field-power-value', { attack: String(power.attack), defense: String(power.defense), total: String(power.total) });
 }
 
-const TERRAIN_LABELS: Record<string, string> = {
-  laka: 'Łąka',
-  rownina: 'Równina',
-  wzgorza: 'Wzgórza',
-  gory: 'Góry',
-  plytkie_morze: 'Płytkie morze',
-  morze: 'Morze',
-  pustynia: 'Pustynia',
-  polarny: 'Polarny',
+/** Terrain id (`terenBazowy`) → message key; names copy web `map/terrain-names.ts`. */
+const TERRAIN_KEYS: Record<string, string> = {
+  laka: 'terrain-laka',
+  rownina: 'terrain-rownina',
+  wzgorza: 'terrain-wzgorza',
+  gory: 'terrain-gory',
+  plytkie_morze: 'terrain-plytkie_morze',
+  morze: 'terrain-morze',
+  pustynia: 'terrain-pustynia',
+  polarny: 'terrain-polarny',
 };
 
-const FOG_LABELS = ['Nieodkryty', 'Odkryty (poza zasięgiem wzroku)', 'Widoczny'];
+const FOG_KEYS = ['hex-fog-unseen', 'hex-fog-explored', 'hex-fog-visible'];
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -52,9 +54,9 @@ export interface HexInfoOptions {
   state?: HexInfoState | null;
   /** Moc pola jednostek z silnika; brak = jeszcze nie pobrana (panel nie zgaduje wartości). */
   fieldPower?: HexFieldPowerState | null;
-  /** Yields of the hex from `get_tile_yield`; drawn only together with `t`. */
+  /** Yields of the hex from `get_tile_yield`. */
   tileYield?: HexTileYieldState | null;
-  t?: Translate;
+  t: Translate;
   icon?: TileIcon;
 }
 
@@ -82,10 +84,10 @@ function row(doc: Document, list: HTMLElement, role: string, label: string, valu
   list.append(dt, dd);
 }
 
-function ownerText(owners: unknown, ownerId: unknown): string {
+function ownerText(t: Translate, owners: unknown, ownerId: unknown): string {
   const found = Array.isArray(owners) ? owners.find((o) => isObj(o) && o.ownerId === ownerId) : undefined;
   const name = isObj(found) && typeof found.displayName === 'string' && found.displayName ? found.displayName : null;
-  return name ? `${name} (id ${String(ownerId)})` : `gracz o id ${String(ownerId)}`;
+  return name ? t('hex-owner', { name, id: String(ownerId) }) : t('hex-owner-unnamed', { id: String(ownerId) });
 }
 
 /** Zwraca sekcję z danymi kafla albo komunikat, gdy heks jest poza mapą. */
@@ -94,13 +96,13 @@ export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTML
   const section = doc.createElement('section');
   section.dataset.role = 'hex-info';
   const title = doc.createElement('h3');
-  title.textContent = `Kafel q=${hex.q}, r=${hex.r}`;
+  title.textContent = t('hex-title', { q: String(hex.q), r: String(hex.r) });
   section.append(title);
 
   const { width, height } = rendered.map;
   if (!(hex.q >= 0 && hex.q < width && hex.r >= 0 && hex.r < height)) {
     const p = doc.createElement('p');
-    p.textContent = 'Heks poza mapą.';
+    p.textContent = t('hex-off-map');
     section.append(p);
     return section;
   }
@@ -109,63 +111,64 @@ export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTML
   const list = doc.createElement('dl');
   const fogCode = frame.fog?.state?.[index];
   const fogKnown = typeof fogCode === 'number' && fogCode >= 0 && fogCode <= 2;
-  row(doc, list, 'hex-visibility', 'Widoczność', fogKnown ? FOG_LABELS[fogCode as number] as string : 'brak danych mgły w DTO');
+  row(doc, list, 'hex-visibility', t('hex-visibility'), t(fogKnown ? FOG_KEYS[fogCode as number] as string : 'hex-fog-missing'));
   section.append(list);
   // Nieodkryty kafel nie zdradza zawartości (web też nie pokazuje szczegółów pod pełną mgłą).
   if (fogCode === 0) return section;
 
   const tile = rendered.map.hexes[index];
   const terrain = tile?.terenBazowy;
-  row(doc, list, 'hex-terrain', 'Teren', typeof terrain === 'string' ? (TERRAIN_LABELS[terrain] ?? terrain) : 'brak danych');
+  const terrainKey = typeof terrain === 'string' ? TERRAIN_KEYS[terrain] : undefined;
+  row(doc, list, 'hex-terrain', t('hex-terrain'), terrainKey ? t(terrainKey) : typeof terrain === 'string' ? terrain : t('hex-data-missing'));
   const edges = Array.isArray(tile?.rzekaKrawedzie) ? tile.rzekaKrawedzie : [];
-  row(doc, list, 'hex-river', 'Rzeka', edges.length > 0 ? `tak (krawędzie: ${edges.join(', ')})` : 'brak');
+  row(doc, list, 'hex-river', t('hex-river'), edges.length > 0 ? t('hex-river-edges', { edges: edges.join(', ') }) : t('hex-none'));
 
   const dyn = frame.hexState?.[index];
   if (isObj(dyn)) {
-    if (typeof dyn.nakladka === 'string' && dyn.nakladka !== 'brak') row(doc, list, 'hex-overlay', 'Nakładka', dyn.nakladka);
-    if (typeof dyn.zloze === 'string' && dyn.zloze) row(doc, list, 'hex-deposit', 'Złoże', dyn.zloze);
+    if (typeof dyn.nakladka === 'string' && dyn.nakladka !== 'brak') row(doc, list, 'hex-overlay', t('hex-overlay'), dyn.nakladka);
+    if (typeof dyn.zloze === 'string' && dyn.zloze) row(doc, list, 'hex-deposit', t('hex-deposit'), dyn.zloze);
     // With engine yields the improvements get their own web-style block below.
-    if (!(tileYield?.status === 'ok' && t) && typeof dyn.ulepszenie === 'string' && dyn.ulepszenie !== 'brak') {
-      row(doc, list, 'hex-improvement', 'Ulepszenie', dyn.ulepszenie);
+    if (tileYield?.status !== 'ok' && typeof dyn.ulepszenie === 'string' && dyn.ulepszenie !== 'brak') {
+      row(doc, list, 'hex-improvement', t('hex-improvement'), dyn.ulepszenie);
     }
-    if (dyn.villagePresent === true) row(doc, list, 'hex-village', 'Wioska', 'tak');
-    if (typeof dyn.roadMask === 'number' && dyn.roadMask > 0) row(doc, list, 'hex-road', 'Droga', 'tak');
+    if (dyn.villagePresent === true) row(doc, list, 'hex-village', t('hex-village'), t('hex-yes'));
+    if (typeof dyn.roadMask === 'number' && dyn.roadMask > 0) row(doc, list, 'hex-road', t('hex-road'), t('hex-yes'));
   }
 
   const territory = isObj(frame.territory) && Array.isArray(frame.territory.byOwner) ? frame.territory.byOwner : [];
-  const holder = territory.find((t) => isObj(t) && Array.isArray(t.hexes) && t.hexes.some((h) => sameHex(h, hex)));
-  row(doc, list, 'hex-territory', 'Terytorium', isObj(holder) ? ownerText(frame.owners, holder.ownerId) : 'niczyje');
+  const holder = territory.find((own) => isObj(own) && Array.isArray(own.hexes) && own.hexes.some((h) => sameHex(h, hex)));
+  row(doc, list, 'hex-territory', t('hex-territory'), isObj(holder) ? ownerText(t, frame.owners, holder.ownerId) : t('hex-nobody'));
 
   const city = (Array.isArray(frame.cities) ? frame.cities : []).find((c) => isObj(c) && sameHex(c.hex, hex));
   if (isObj(city)) {
     const named = (state?.cities ?? []).find((c) => isObj(c.position) && c.position.x === hex.q && c.position.y === hex.r);
-    const name = typeof named?.name === 'string' && named.name ? named.name : `miasto #${String(city.id)}`;
-    const pop = typeof city.population === 'number' ? `, ludność ${city.population}` : '';
-    row(doc, list, 'hex-city', 'Miasto', `${name} — ${ownerText(frame.owners, city.ownerId)}${pop}`);
+    const name = typeof named?.name === 'string' && named.name ? named.name : t('hex-city-fallback', { id: String(city.id) });
+    const pop = typeof city.population === 'number' ? t('hex-city-population', { population: String(city.population) }) : '';
+    row(doc, list, 'hex-city', t('hex-city'), `${name} — ${ownerText(t, frame.owners, city.ownerId)}${pop}`);
   }
   const units = (Array.isArray(frame.units) ? frame.units : []).filter((u) => isObj(u) && sameHex(u.hex, hex));
   if (units.length > 0) {
     const text = units.map((u) => {
       const o = u as Obj;
       const hp = typeof o.hp === 'number' ? ` HP ${o.hp}${typeof o.hpMax === 'number' ? `/${o.hpMax}` : ''}` : '';
-      return `${String(o.typeId)} (${ownerText(frame.owners, o.ownerId)})${hp}`;
+      return `${String(o.typeId)} (${ownerText(t, frame.owners, o.ownerId)})${hp}`;
     }).join('; ');
-    row(doc, list, 'hex-units', 'Jednostki', text);
+    row(doc, list, 'hex-units', t('hex-units'), text);
     if (fieldPower?.status === 'error') {
-      row(doc, list, 'hex-field-power-error', 'Moc pola', `nie udało się pobrać: ${fieldPower.message}`);
+      row(doc, list, 'hex-field-power-error', t('hex-field-power'), t('hex-field-power-failed', { message: fieldPower.message }));
     } else if (fieldPower?.status === 'ok') {
       for (const u of units) {
         const o = u as Obj;
         const power = typeof o.id === 'number' ? fieldPower.byUnit.get(o.id) : undefined;
-        if (power) row(doc, list, 'hex-field-power', `Moc pola: ${String(o.typeId)}`, formatFieldPower(power));
+        if (power) row(doc, list, 'hex-field-power', t('hex-field-power-unit', { unit: String(o.typeId) }), formatFieldPower(power, t));
       }
     }
   }
-  if (t && tileYield?.status === 'ok') {
+  if (tileYield?.status === 'ok') {
     section.append(renderTileYieldSection(doc, {
       data: tileYield.data, t, icon, improvementKeys: improvementLayers(dyn), cityCenter: isObj(city),
     }));
-  } else if (t && tileYield?.status === 'error') {
+  } else if (tileYield?.status === 'error') {
     const failed = doc.createElement('p');
     failed.dataset.role = 'hex-yield-error';
     failed.textContent = t('tile-yield-error', { message: tileYield.message });

@@ -13,6 +13,7 @@ import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 
@@ -123,6 +124,8 @@ export async function bundle(entries, outdir, { external = [], urlAsHash: hashUr
     write: true,
     logLevel: 'error',
     external,
+    // Bare imports (`@fluent/*`) also resolve from a `src` copy in a temp dir (mutation harness).
+    nodePaths: [fileURLToPath(new URL('../../node_modules', import.meta.url))],
     define: { 'import.meta.env': '{"DEV":false,"PROD":true,"MODE":"production","BASE_URL":"./"}' },
     plugins: [vitePlugin, ...extraPlugins],
     entryNames: '[dir]/[name]',

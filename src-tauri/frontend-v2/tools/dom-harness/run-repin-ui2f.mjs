@@ -136,6 +136,9 @@ function writeEntries() {
     `      statusReasonPl: c.statusReasonPl, explanationPl: c.explanationPl, label: c.label, polarity: c.polarity })) }; }),`,
     `  civAvailableAtEpoch: q('civAvailableAtEpoch', (ep: readonly string[], e: string) => minIdx(ep) <= idx(e)),`,
     `} as any);`,
+    // Port texts come from locales/*.ftl; the web side is Polish, so the comparison runs in PL.
+    `const { setLanguage } = await import(${J(join(SRC, 'i18n/index'))});`,
+    `setLanguage('pl');`,
     `const flow = await import(${J(join(SRC, 'ui/newGameFlow'))});`,
     `(globalThis as any).__ng = { side: 'port', flow, data, used, summaryRows: null };`,
     '',

@@ -295,15 +295,15 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "8878ed48e31db214d08acf49c6975658eeea18b3bcea6415a68a01e91faa3b0a",
-      "bytes": 135332,
+      "sha256": "4e72c2d8da081bf5cf1073c4983251cef7ef231cce441b0aabb936267450cf8d",
+      "bytes": 134240,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
       "web86Sha256": "dd158388a047fd573919bfe17c08feee06e762008c1320da40fd039c7cf7c4ae",
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "98441768e3fc000c6951078596288e157682b8931b2464665246667da28db74c",
-      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex)",
+      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba",
       "onlyPort": [
         [
           "+",
@@ -371,19 +371,11 @@
         ],
         [
           "+",
-          "      : (hotSeatEnabled ? '&#9745;' : '&#9744;') + ' Dodaj drugiego gracza (hot-seat)',"
-        ],
-        [
-          "+",
           "      : typeof record['Cywilizacja'] === 'string' ? record['Cywilizacja'] : '';"
         ],
         [
           "+",
           "      : typeof record['epokaWejscia'] === 'string' ? [record['epokaWejscia']] : [];"
-        ],
-        [
-          "+",
-          "      ? 'Hot-seat niedostępny w bieżącym kontrakcie Rust'"
         ],
         [
           "+",
@@ -407,10 +399,6 @@
         ],
         [
           "+",
-          "      const cancel = el('button', 'nb back', 'Wróć') as HTMLButtonElement;"
-        ],
-        [
-          "+",
           "      const errorText = el('p');"
         ],
         [
@@ -431,10 +419,6 @@
         ],
         [
           "+",
-          "      const retry = el('button', 'nb next', 'Ponów odczyt danych') as HTMLButtonElement;"
-        ],
-        [
-          "+",
           "      const synchronized = currentQueryInput();"
         ],
         [
@@ -443,19 +427,7 @@
         ],
         [
           "+",
-          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 Jednostka specjalna</div><div class=\"v\">' + escHtml(c.superJednostka) + '</div>'));"
-        ],
-        [
-          "+",
-          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 Jednostka specjalna</div><div class=\"v\">' + escHtml(c2.superJednostka) + '</div>'));"
-        ],
-        [
-          "+",
           "      ensureSelCivForEpoch();"
-        ],
-        [
-          "+",
-          "      errorText.textContent = `Nie udało się odczytać danych startowych z Rust: ${message}`;"
         ],
         [
           "+",
@@ -555,10 +527,6 @@
         ],
         [
           "+",
-          "    auto_build_enabled: 'Automatyzacja budowy',"
-        ],
-        [
-          "+",
           "    blocked.setAttribute('role', 'alert');"
         ],
         [
@@ -639,31 +607,11 @@
         ],
         [
           "+",
-          "    deals_end_turn_gate: 'Wymagaj rozpatrzenia ofert przed końcem tury',"
-        ],
-        [
-          "+",
-          "    ec.innerHTML = '<div class=\"ec-icon\">' + epochMedallionHtml(e.id, selEpoch === e.id) + '</div><div class=\"en\">' + escHtml(e.name) + '</div><div class=\"bdg\">' + escHtml(badge) + '</div><div class=\"fl\">' + escHtml(e.flavor) + '</div>';"
-        ],
-        [
-          "+",
           "    epochIds: EPOCHS.map((epoch) => epoch.id),"
         ],
         [
           "+",
-          "    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class=\"dn\">' + escHtml(c.name) + '</div><div class=\"civ-dmeta\">Cywilizacja</div></div>';"
-        ],
-        [
-          "+",
-          "    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class=\"dn\">' + escHtml(c2.name) + '</div><div class=\"civ-dmeta\">Cywilizacja fotela 2</div></div>';"
-        ],
-        [
-          "+",
           "    host.appendChild(blocked);"
-        ],
-        [
-          "+",
-          "    host.appendChild(el('p', 'v2-query-warning', 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.'));"
         ],
         [
           "+",
@@ -703,10 +651,6 @@
         ],
         [
           "+",
-          "    player_epoch_war: 'Wojna epoki z udziałem gracza',"
-        ],
-        [
-          "+",
           "    renderReady();"
         ],
         [
@@ -720,10 +664,6 @@
         [
           "+",
           "    return;"
-        ],
-        [
-          "+",
-          "    row.innerHTML = '<div class=\"srow-hdr\"><div class=\"srow-ic\">' + settingIcon(s.key) + '</div><div class=\"sl\">' + escHtml(s.lbl) + '</div></div><div class=\"sctl\"></div>';"
         ],
         [
           "+",
@@ -788,14 +728,6 @@
         [
           "+",
           "  // The exact Rust default is applied after the next asynchronous query snapshot arrives."
-        ],
-        [
-          "+",
-          "  block.appendChild(elText('div', 'kv', 'Rywale (' + preview.sameTypeRivalCount + '): ' + rivals));"
-        ],
-        [
-          "+",
-          "  block.appendChild(elText('div', 'kv', 'Stolica: ' + preview.playerCapitalName));"
         ],
         [
           "+",
@@ -903,10 +835,6 @@
         ],
         [
           "+",
-          "  const start = el('button', 'nb next', cfg?.startBlockedReason ? 'Start zablokowany' : 'Utwórz sesję w Rust') as HTMLButtonElement;"
-        ],
-        [
-          "+",
           "  const startPreview = data && cfg?.previewAvailable !== false"
         ],
         [
@@ -924,10 +852,6 @@
         [
           "+",
           "  head.appendChild(elText('div', 'civ-matrix-cell-name', cell.paramLabel));"
-        ],
-        [
-          "+",
-          "  host.appendChild(elText('div', 'epoch-navhint', epName + ' — dostępnych cywilizacji: ' + available.length));"
         ],
         [
           "+",
@@ -971,23 +895,7 @@
         ],
         [
           "+",
-          "  loading.textContent = 'Wczytywanie katalogu Rust…';"
-        ],
-        [
-          "+",
           "  mapSizeLabel: string;"
-        ],
-        [
-          "+",
-          "  meta.appendChild(elText('span', '', `Mediana Normal: ${cell.baselineFormatted}`));"
-        ],
-        [
-          "+",
-          "  meta.appendChild(elText('span', '', `Siła: ${cell.intensityLabel} / 10`));"
-        ],
-        [
-          "+",
-          "  meta.appendChild(elText('span', '', `Wartość: ${cell.formatted}`));"
         ],
         [
           "+",
@@ -1000,10 +908,6 @@
         [
           "+",
           "  note.setAttribute('role', 'note');"
-        ],
-        [
-          "+",
-          "  note.textContent = `Niedostępne przy Starcie Rust: ${label}. To ustawienie nie należy do CreateSession i nie zostanie zastosowane do tej sesji. Zapisana wartość pozostaje bez zmian.`;"
         ],
         [
           "+",
@@ -1024,10 +928,6 @@
         [
           "+",
           "  return epokiStartowe[0] ?? '';"
-        ],
-        [
-          "+",
-          "  return labels[key] ?? null;"
         ],
         [
           "+",
@@ -1096,10 +996,6 @@
         [
           "+",
           "  worldTypeLabel: string;"
-        ],
-        [
-          "+",
-          "  wrap.appendChild(el('div', 'gt', 'Podsumowanie nowej sesji Rust'));"
         ],
         [
           "+",
@@ -1472,6 +1368,1730 @@
         [
           "+",
           "import { safeKolorHex } from './kolorHex';"
+        ],
+        [
+          "−",
+          "  return LAND_FRACTION_PERCENT_OPTS.map((p) => `${p}% lądu / ${100 - p}% morze`);"
+        ],
+        [
+          "−",
+          "  row.descs[idxEasy] ="
+        ],
+        [
+          "−",
+          "    'Gracz płaci ×1 (AI/miasta-państwa ×2 za budynki/jednostki/badania), rośnie normalnie ' +"
+        ],
+        [
+          "−",
+          "    '(AI ×2 wolniej). AI bez bonusu produkcji/nauki/walki, mniej agresywna. Barbarzyńcy nie ' +"
+        ],
+        [
+          "−",
+          "    'przejmują miast. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';"
+        ],
+        [
+          "−",
+          "  row.descs[idxNormal] ="
+        ],
+        [
+          "−",
+          "    'Symetryczne koszty i tempo wzrostu — gracz i AI na tych samych mnożnikach (×1). ' +"
+        ],
+        [
+          "−",
+          "    'AI: +10% produkcji, +1 nauki/turę, bez bonusu walki. Umiarkowana agresja i częstość ' +"
+        ],
+        [
+          "−",
+          "    'barbarzyńców. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';"
+        ],
+        [
+          "−",
+          "  row.descs[idxHard] ="
+        ],
+        [
+          "−",
+          "    'Gracz płaci ×2 za budynki/jednostki/badania i rośnie ×2 wolniej (AI rośnie ×2 szybciej). ' +"
+        ],
+        [
+          "−",
+          "    'AI: +25% produkcji, +2 nauki/turę, +5% do walki. Dodatkowo: AI agresywniejsza dyplomatycznie ' +"
+        ],
+        [
+          "−",
+          "    'i militarnie, ostrzejsze progi dyplomacji, więcej barbarzyńców (mogą przejąć puste miasto) i ' +"
+        ],
+        [
+          "−",
+          "    'częstsze najazdy morskie. Trudność miast-państw ma osobne ustawienie w Zaawansowane.';"
+        ],
+        [
+          "−",
+          "  icon.setAttribute('aria-label', 'Informacja: ' + text);"
+        ],
+        [
+          "−",
+          "const STEP_LABELS = ['Intro', 'Epoka', 'Cywilizacja', 'Ustawienia', 'Start'];"
+        ],
+        [
+          "−",
+          "  block.appendChild(el('div', 'kh', '&#9670; Start w klastrze typu'));"
+        ],
+        [
+          "−",
+          "    block.appendChild(el('div', 'kv', 'Obce typy na mapie: ' + preview.foreignTypesCount));"
+        ],
+        [
+          "−",
+          "  if (polarity === 'beneficial') return 'wyższa wartość = korzystniej';"
+        ],
+        [
+          "−",
+          "  if (polarity === 'harmful') return 'niższa wartość = korzystniej';"
+        ],
+        [
+          "−",
+          "  return 'profil/opis — bez badge przewagi';"
+        ],
+        [
+          "−",
+          "    `${cell.paramLabel}: ${cell.label}, ${cell.statusLabelPl}, siła ${cell.intensityLabel}`,"
+        ],
+        [
+          "−",
+          "  badge.setAttribute('aria-label', `Etykieta: ${cell.label}`);"
+        ],
+        [
+          "−",
+          "  status.setAttribute('aria-label', `Status konsumenta: ${cell.statusLabelPl}`);"
+        ],
+        [
+          "−",
+          "  explanation.textContent = `${cell.statusReasonPl} W panelu pokazano wyłącznie tożsamość Normal.`;"
+        ],
+        [
+          "−",
+          "  box.setAttribute('aria-label', `Parametry cywilizacji Normal: ${profile.civilizationName}`);"
+        ],
+        [
+          "−",
+          "  head.appendChild(el('div', 'civ-matrix-profile-title', 'Parametry cywilizacji — Normal'));"
+        ],
+        [
+          "−",
+          "    `${profile.parameterCount} wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: ${profile.activeCount}`,"
+        ],
+        [
+          "−",
+          "  search.placeholder = 'Szukaj parametru, domeny lub statusu…';"
+        ],
+        [
+          "−",
+          "  search.setAttribute('aria-label', 'Szukaj w parametrach cywilizacji');"
+        ],
+        [
+          "−",
+          "  filter.setAttribute('aria-label', 'Filtruj parametry cywilizacji');"
+        ],
+        [
+          "−",
+          "    ['all', 'Wszystkie'],"
+        ],
+        [
+          "−",
+          "    ['active', 'Aktywne'],"
+        ],
+        [
+          "−",
+          "    ['display', 'Tylko UI'],"
+        ],
+        [
+          "−",
+          "    ['inactive', 'Nieaktywne'],"
+        ],
+        [
+          "−",
+          "    ['positive', 'Pozytywne'],"
+        ],
+        [
+          "−",
+          "    ['negative', 'Negatywne'],"
+        ],
+        [
+          "−",
+          "    ['neutral', 'Neutralne'],"
+        ],
+        [
+          "−",
+          "    option.textContent = label;"
+        ],
+        [
+          "−",
+          "  summary.textContent = `Pozostałe informacje (${profile.inactiveCount})`;"
+        ],
+        [
+          "−",
+          "    'Badge opisuje kierunek względem mediany Normal. Status informuje, czy istnieje konsument; etykieta nie zapisuje się w sejwie i nie tworzy premii.',"
+        ],
+        [
+          "−",
+          "      ? `Widoczne: ${visible} / ${profile.parameterCount}. Badge opisuje kierunek względem mediany Normal; status oddziela opis od aktywnego efektu.`"
+        ],
+        [
+          "−",
+          "      : 'Badge opisuje kierunek względem mediany Normal. Status informuje, czy istnieje konsument; etykieta nie zapisuje się w sejwie i nie tworzy premii.';"
+        ],
+        [
+          "−",
+          "  const ep = EPOCHS.find(e => e.id === selEpoch);"
+        ],
+        [
+          "−",
+          "  const epName = ep?.name ?? selEpoch;"
+        ],
+        [
+          "−",
+          "    grid.appendChild(el('div', 'cn', 'Brak cywilizacji dostępnych w tej epoce (epokaWejscia + kaskada).'));"
+        ],
+        [
+          "−",
+          "    empty.innerHTML = '<div class=\"arr\">&#8592;</div><div>Wybierz cywilizację z siatki,<br>aby zobaczyć jej parametry i jednostkę specjalną.</div>';"
+        ],
+        [
+          "−",
+          "    ds.appendChild(el('div', 'dlbl', 'Parametry cywilizacji'));"
+        ],
+        [
+          "−",
+          "    ds.appendChild(el('div', 'dlbl', 'Parametry cywilizacji'));"
+        ],
+        [
+          "−",
+          "      styl.textContent = 'Styl: ' + c.styl;"
+        ],
+        [
+          "−",
+          "      rel.textContent = 'Religia: ' + c.religia;"
+        ],
+        [
+          "−",
+          "      typ.textContent = 'Typ: ' + c.typGlowny;"
+        ],
+        [
+          "−",
+          "      ? 'Pokaż parametry cywilizacji'"
+        ],
+        [
+          "−",
+          "      ? 'Pokaż parametry cywilizacji'"
+        ],
+        [
+          "−",
+          "      : 'Ukryj parametry cywilizacji');"
+        ],
+        [
+          "−",
+          "      : 'Ukryj parametry cywilizacji') + '</span><span class=\"chevron\" aria-hidden=\"true\">&#8964;</span>';"
+        ],
+        [
+          "−",
+          "  blisko: 'Blisko',"
+        ],
+        [
+          "−",
+          "  daleko: 'Daleko',"
+        ],
+        [
+          "−",
+          "  losowo: 'Losowo',"
+        ],
+        [
+          "−",
+          "    'Fotel 2 (hot-seat) — wybierz cywilizację drugiego gracza. Cywilizacja fotela 1 jest niedostępna.',"
+        ],
+        [
+          "−",
+          "      (card as HTMLElement).title = 'Cywilizacja fotela 1 — niedostępna dla fotela 2.';"
+        ],
+        [
+          "−",
+          "    grid.appendChild(el('div', 'cn', 'Brak innej cywilizacji dostępnej w tej epoce dla fotela 2.'));"
+        ],
+        [
+          "−",
+          "    empty.innerHTML = '<div class=\"arr\">&#8592;</div><div>Wybierz cywilizację fotela 2 z siatki.</div>';"
+        ],
+        [
+          "−",
+          "      styl.textContent = 'Styl: ' + c2.styl;"
+        ],
+        [
+          "−",
+          "    detailToggle.setAttribute('aria-label', civProfileCollapsed ? 'Pokaż parametry cywilizacji' : 'Ukryj parametry cywilizacji');"
+        ],
+        [
+          "−",
+          "    detailToggle.innerHTML = '<span>' + (civProfileCollapsed ? 'Pokaż parametry cywilizacji' : 'Ukryj parametry cywilizacji') + '</span><span class=\"chevron\" aria-hidden=\"true\">&#8964;</span>';"
+        ],
+        [
+          "−",
+          "  distBox.appendChild(el('div', 'kh', 'Odległość heksu startowego fotela 2 (ABC-Q4)'));"
+        ],
+        [
+          "−",
+          "      DISTANCE_MODE_LABELS[mode],"
+        ],
+        [
+          "−",
+          "  if (epochId === 'kamien') return 'Brak wczesniejszych epok — badasz technologie Kamienia od zera.';"
+        ],
+        [
+          "−",
+          "  if (epochId === 'braz') return 'Masz juz <strong>wszystkie technologie epoki Kamienia</strong>. Epoke Braz badasz od zera.';"
+        ],
+        [
+          "−",
+          "  if (epochId === 'zelazo') return 'Masz juz <strong>wszystkie technologie Kamienia i Brazu</strong>. Epoke Zelaza badasz od zera.';"
+        ],
+        [
+          "−",
+          "    const badge = hasCivs ? (count + ' cyw.') : 'Brak cywilizacji';"
+        ],
+        [
+          "−",
+          "  wrap.appendChild(el('div', 'epoch-navhint', 'Wybrana epoka — kliknij „Dalej\", aby wybrać cywilizację dostępną w tej epoce.'));"
+        ],
+        [
+          "−",
+          "    const infoIcon = makeInfoIcon(s.descs[s.idx] ?? '');"
+        ],
+        [
+          "−",
+          "    sv.textContent = s.opts[s.idx] ?? '';"
+        ],
+        [
+          "−",
+          "      sv.textContent = s.opts[s.idx] ?? '';"
+        ],
+        [
+          "−",
+          "      const desc = s.descs[s.idx] ?? '';"
+        ],
+        [
+          "−",
+          "      infoIcon.setAttribute('aria-label', 'Informacja: ' + desc);"
+        ],
+        [
+          "−",
+          "    lbl: s?.lbl ?? key,"
+        ],
+        [
+          "−",
+          "      lbl: 'Udział lądu na mapie',"
+        ],
+        [
+          "−",
+          "      hint: 'Reszta to morze. Domyślnie: Pangea 60%, Kontynenty 30%, Wyspy 50%. Typ Ziemia = szablon kontynentów (~21%, bez suwaka).',"
+        ],
+        [
+          "−",
+          "      lbl: 'Warunki zwycięstwa',"
+        ],
+        [
+          "−",
+          "      hint: 'Moc = tech + rakieta · Dominacja = >50% Power w ostatniej epoce.',"
+        ],
+        [
+          "−",
+          "      opts: ['Tylko moc', 'Tylko dominacja', 'Moc + dominacja'],"
+        ],
+        [
+          "−",
+          "      lbl: 'Trudność miast-państw',"
+        ],
+        [
+          "−",
+          "      hint: 'Zaufanie startowe, próg sojuszu sióstr i posiłki obronne miast-państw — niezależnie od głównej trudności gry. Domyślnie: Normalny. Wyłączone = pełne wyłączenie generacji miast-państw, mapa ma tylko cywilizacje.',"
+        ],
+        [
+          "−",
+          "      opts: ['Łatwy', 'Normalny', 'Trudny', 'Wyłączone'],"
+        ],
+        [
+          "−",
+          "      lbl: 'Barbarzyńcy',"
+        ],
+        [
+          "−",
+          "      hint: 'Gęstość frakcji barbarzyńskich na mapie — niezależnie od głównej trudności gry. Łatwy = zawsze jacyś, nigdy zero. Brak = pełne wyłączenie.',"
+        ],
+        [
+          "−",
+          "      opts: ['Łatwy', 'Normalny', 'Trudny', 'Brak'],"
+        ],
+        [
+          "−",
+          "      lbl: 'Zasięg ruchu',"
+        ],
+        [
+          "−",
+          "      hint: 'Mnożnik punktów ruchu WSZYSTKICH jednostek na mapie świata — bitwa bez zmian. Bazowy = Krótki (×1).',"
+        ],
+        [
+          "−",
+          "      opts: ['Krótki', 'Normalny', 'Długi'],"
+        ],
+        [
+          "−",
+          "      lbl: 'Limit miast zakładanych (baza)',"
+        ],
+        [
+          "−",
+          "      hint: 'Bazowa liczba samodzielnie zakładanych miast — rzeczywisty limit per epoka = baza + (epoka−1)×5. Miasta zdobyte nie zużywają limitu. Domyślnie = 10. / EN: base limit for founded cities — actual limit per era = base + (era−1)×5. Captured cities do not use the limit.',"
+        ],
+        [
+          "−",
+          "      opts: ['10 miast', '15 miast', '20 miast'],"
+        ],
+        [
+          "−",
+          "      lbl: 'Bitwy',"
+        ],
+        [
+          "−",
+          "      hint: 'Bitwa automatyczna — wynik bez wchodzenia na pole bitwy. Bitwa ręczna i automatyczna — przed każdą bitwą wybierasz, czy wejść na pole bitwy, czy rozstrzygnąć ją automatycznie.',"
+        ],
+        [
+          "−",
+          "      opts: ['Bitwa automatyczna', 'Bitwa ręczna i automatyczna'],"
+        ],
+        [
+          "−",
+          "      'Dopóki wisi oferta handlowa od AI, nie zakończysz tury — przyjmij, zmodyfikuj lub odrzuć. Wyłączone: oferty AI nie blokują końca tury.',"
+        ],
+        [
+          "−",
+          "      lbl: 'Wzrost ludności',"
+        ],
+        [
+          "−",
+          "      hint: 'Mnożnik progu 🍞 na +1 mieszkańca — bazowy = Wysoki (×1).',"
+        ],
+        [
+          "−",
+          "      opts: ['Wysoki', 'Normalny', 'Wolny'],"
+        ],
+        [
+          "−",
+          "      lbl: 'Koszty budynków',"
+        ],
+        [
+          "−",
+          "      hint: 'Mnożnik Pracy przy budowie — bazowe koszty z panelu = Niski (×1).',"
+        ],
+        [
+          "−",
+          "      opts: ['Niski', 'Normalny', 'Wysoki'],"
+        ],
+        [
+          "−",
+          "      opts: ['Niski', 'Normalny', 'Wysoki'],"
+        ],
+        [
+          "−",
+          "      lbl: 'Koszty jednostek',"
+        ],
+        [
+          "−",
+          "      hint: 'Mnożnik złota rekrutacji — bazowe koszty z panelu = Niski (×1).',"
+        ],
+        [
+          "−",
+          "    advRowFromSett('map_quality', 'Jakość renderu mapy 3D — niska / średnia / wysoka (GPU).'),"
+        ],
+        [
+          "−",
+          "    advRowFromSett('resources_density', 'Gęstość wszystkich złóż (ruda, bydło, glina…). Reguły terenu bez zmian.'),"
+        ],
+        [
+          "−",
+          "      'Fair play: min. 1 rzeka / komórkę siatki (Mało 10×10 · Normalnie 5×5 · Dużo 5×5). Wyższy tier = gęstsza siatka + ewentualnie dłuższe trasy.',"
+        ],
+        [
+          "−",
+          "    advRowFromSett('desert_density', 'Udział pustynnych hexów.'),"
+        ],
+        [
+          "−",
+          "      'Fair play: min. 1 las / komórkę siatki (Mało 15 · Normalnie 10 · Dużo 5). Wyższy tier = gęstsza siatka + bonus lasu z szumu (więcej, równomiernie).',"
+        ],
+        [
+          "−",
+          "      'Fair play: min. 2 góry / komórkę żelaza + 2 wzgórza / komórkę miedzi (Mało 35/21 · Normalnie 25/15 · Dużo 20/12). Wyższy tier = gęstsza siatka + bonus ukształtowania.',"
+        ],
+        [
+          "−",
+          "  head.appendChild(el('h3', '', 'Zaawansowane opcje'));"
+        ],
+        [
+          "−",
+          "  head.appendChild(el('div', 'adv-sub', 'Parametry rzadko zmieniane — poza główną siatką kroku 4.'));"
+        ],
+        [
+          "−",
+          "      sv.textContent = row.opts[i] ?? '';"
+        ],
+        [
+          "−",
+          "  const close = el('button', 'adv-close', 'Zastosuj');"
+        ],
+        [
+          "−",
+          "  box.appendChild(el('div', 'kh', 'Cywilizacje przeciwnika (opcjonalnie)'));"
+        ],
+        [
+          "−",
+          "    ? 'Brak dostępnych cywilizacji przeciwnika w tej epoce.'"
+        ],
+        [
+          "−",
+          "      ? 'Nic nie zaznaczono — silnik dobierze przeciwników losowo (jak dotychczas).'"
+        ],
+        [
+          "−",
+          "      : `Wybrano ${selAiCivIds.length} z ${cap} możliwych przy obecnym ustawieniu „Liczba cywilizacji”.`;"
+        ],
+        [
+          "−",
+          "        (card as HTMLElement).title = 'Limit „Liczba cywilizacji” (' + cap + ') osiągnięty — zwiększ suwak albo odznacz inną cywilizację.';"
+        ],
+        [
+          "−",
+          "    box.appendChild(el('div', 'kh', 'Twój start (podgląd)'));"
+        ],
+        [
+          "−",
+          "  const advBtn = el('button', 'btn-adv', '&#9881;&nbsp; Zaawansowane opcje');"
+        ],
+        [
+          "−",
+          "    'Miasta-państwa = miasta w Twoim klastrze (Sparta, Kapua…). Liczba cywilizacji = ile frakcji / obcych klastrów na mapie. Gęstość świata — w zaawansowanych.',"
+        ],
+        [
+          "−",
+          "    ['Cywilizacja', p.civName || '(nie wybrano)'],"
+        ],
+        [
+          "−",
+          "    ['Epoka startowa', p.epoch],"
+        ],
+        [
+          "−",
+          "    ['Trudnosc', p.difficulty],"
+        ],
+        [
+          "−",
+          "    ['Rozmiar mapy', p.mapSize],"
+        ],
+        [
+          "−",
+          "    ['Typ swiata', p.worldType],"
+        ],
+        [
+          "−",
+          "    ['Miasta-panstwa', String(p.cityStatesCount) + ' w klastrze'],"
+        ],
+        [
+          "−",
+          "    ['Liczba cywilizacji', String(p.civTypesCount) + ' na mapie'],"
+        ],
+        [
+          "−",
+          "    ['Predkosc', p.speed],"
+        ],
+        [
+          "−",
+          "    ['Surowce', p.worldDensityLabels.resources],"
+        ],
+        [
+          "−",
+          "    ['Ląd / morze', p.typSwiata === 'ziemia'"
+        ],
+        [
+          "−",
+          "      ? 'szablon kontynentów (bez suwaka)'"
+        ],
+        [
+          "−",
+          "    ['Rzeki / pustynie / las / góry', p.worldDensityLabels.rivers + ' · ' + p.worldDensityLabels.desert + ' · ' + p.worldDensityLabels.forest + ' · ' + p.worldDensityLabels.relief],"
+        ],
+        [
+          "−",
+          "    ['Jakosc grafiki', p.mapQualityLabel],"
+        ],
+        [
+          "−",
+          "      ? 'Tylko moc'"
+        ],
+        [
+          "−",
+          "        ? 'Tylko dominacja'"
+        ],
+        [
+          "−",
+          "        : 'Moc + dominacja';"
+        ],
+        [
+          "−",
+          "      ? 'Latwy'"
+        ],
+        [
+          "−",
+          "        ? 'Trudny'"
+        ],
+        [
+          "−",
+          "        ? 'Trudny'"
+        ],
+        [
+          "−",
+          "          ? 'Brak'"
+        ],
+        [
+          "−",
+          "          : 'Normalny';"
+        ],
+        [
+          "−",
+          "      ? 'Normalny (x2)'"
+        ],
+        [
+          "−",
+          "      ? 'Normalny (x2)'"
+        ],
+        [
+          "−",
+          "        ? 'Wysoki (x4)'"
+        ],
+        [
+          "−",
+          "        ? 'Wysoki (x4)'"
+        ],
+        [
+          "−",
+          "        : 'Niski (x1)';"
+        ],
+        [
+          "−",
+          "        : 'Niski (x1)';"
+        ],
+        [
+          "−",
+          "      ? 'Normalny (x2 prog)'"
+        ],
+        [
+          "−",
+          "        ? 'Wolny (x4 prog)'"
+        ],
+        [
+          "−",
+          "        : 'Wysoki (x1 prog)';"
+        ],
+        [
+          "−",
+          "      ? 'Normalny (x3)'"
+        ],
+        [
+          "−",
+          "        ? 'Długi (x6)'"
+        ],
+        [
+          "−",
+          "        : 'Krótki (x1)';"
+        ],
+        [
+          "−",
+          "      ? 'Łatwy'"
+        ],
+        [
+          "−",
+          "          ? 'Wyłączone'"
+        ],
+        [
+          "−",
+          "            ? 'Normalny'"
+        ],
+        [
+          "−",
+          "            : p.difficulty + ' (jak glowna)';"
+        ],
+        [
+          "−",
+          "      ? '15 miast'"
+        ],
+        [
+          "−",
+          "        ? '20 miast'"
+        ],
+        [
+          "−",
+          "        : '10 miast';"
+        ],
+        [
+          "−",
+          "      ['Barbarzyncy', bLabel],"
+        ],
+        [
+          "−",
+          "      ['Bitwy', p.advanced.battleAlwaysManual ? 'Bitwa ręczna i automatyczna' : 'Bitwa automatyczna'],"
+        ],
+        [
+          "−",
+          "      ['Zwyciestwo', vLabel],"
+        ],
+        [
+          "−",
+          "      ['Koszty budynkow', costLabel],"
+        ],
+        [
+          "−",
+          "      ['Koszty jednostek', unitCostLabel],"
+        ],
+        [
+          "−",
+          "      ['Wzrost ludnosci', growthPaceLabel],"
+        ],
+        [
+          "−",
+          "      ['Zasieg ruchu', ruchSwiataLabel],"
+        ],
+        [
+          "−",
+          "      ['Trudnosc miast-panstw', csLabel],"
+        ],
+        [
+          "−",
+          "      ['Limit miast zakładanych (baza)', cityLimitLabel],"
+        ],
+        [
+          "−",
+          "  const btn = el('button', className, '&#8592; Menu g&#322;&#243;wne') as HTMLButtonElement;"
+        ],
+        [
+          "−",
+          "  hdrInner.innerHTML = '<div class=\"lab\">Kreator Nowej Gry</div><h1>THE GAME</h1>';"
+        ],
+        [
+          "−",
+          "    si.innerHTML = '<div class=\"si-b\"><div class=\"si-n\">' + n + '</div><span class=\"si-l\">' + lbl + '</span></div>';"
+        ],
+        [
+          "−",
+          "    intro.appendChild(el('div', 'big', 'NOWA GRA'));"
+        ],
+        [
+          "−",
+          "    intro.appendChild(el('div', 'sub', `Gra cywilizacyjna 4X \\u2022 ${introEtap} v${introVer} \\u2022 Kamień, Brąz &amp; Żelazo`));"
+        ],
+        [
+          "−",
+          "    const cta = el('button', 'cta-hero', 'Rozpocznij konfigurację \\u2192');"
+        ],
+        [
+          "−",
+          "    content.appendChild(el('div', 'sh', '<h2>Epoka Startowa</h2>'));"
+        ],
+        [
+          "−",
+          "    content.appendChild(el('div', 'sh', '<h2>Wybór Cywilizacji</h2>'));"
+        ],
+        [
+          "−",
+          "      content.appendChild(el('div', 'sh', '<h2>Fotel 2 &mdash; Drugi Gracz</h2>'));"
+        ],
+        [
+          "−",
+          "      content.appendChild(el('div', 'sh', '<h2>Ustawienia Rozgrywki</h2>'));"
+        ],
+        [
+          "−",
+          "    const back = el('button', 'nb back', '&#8592; Wstecz');"
+        ],
+        [
+          "−",
+          "    const info = el('div', 'ni', 'Krok ' + curStep + ' z 5');"
+        ],
+        [
+          "−",
+          "      const next = el('button', 'nb next', 'Dalej &#8594;') as HTMLButtonElement;"
+        ],
+        [
+          "−",
+          "      const action = el('button', 'nb next', showSeat2Screen || !hotSeatEnabled ? 'Rozpocznij grę' : 'Dalej &#8594;') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          "import { t, tryT } from '../i18n';"
+        ],
+        [
+          "+",
+          "import { dataSlug, dataText, settingDescId, settingLabelId, settingOptionId } from './dataText';"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "}"
+        ],
+        [
+          "+",
+          "};"
+        ],
+        [
+          "+",
+          "  return LAND_FRACTION_PERCENT_OPTS.map((p) => t('ng-land-share-opt', { land: String(p), sea: String(100 - p) }));"
+        ],
+        [
+          "+",
+          "/** Message keys of the epoch texts; `EPOCHS[].name` stays the Polish value sent to Rust (`params.epoch`). */"
+        ],
+        [
+          "+",
+          "const EPOCH_TEXT_KEYS: Record<string, { name: string; flavor: string }> = {"
+        ],
+        [
+          "+",
+          "  kamien: { name: 'ng-epoch-kamien', flavor: 'ng-epoch-kamien-flavor' },"
+        ],
+        [
+          "+",
+          "  braz: { name: 'ng-epoch-braz', flavor: 'ng-epoch-braz-flavor' },"
+        ],
+        [
+          "+",
+          "  zelazo: { name: 'ng-epoch-zelazo', flavor: 'ng-epoch-zelazo-flavor' },"
+        ],
+        [
+          "+",
+          "function epochName(id: string): string {"
+        ],
+        [
+          "+",
+          "  const keys = EPOCH_TEXT_KEYS[id];"
+        ],
+        [
+          "+",
+          "  const keys = EPOCH_TEXT_KEYS[id];"
+        ],
+        [
+          "+",
+          "  return keys ? t(keys.name) : id;"
+        ],
+        [
+          "+",
+          "function epochFlavor(id: string): string {"
+        ],
+        [
+          "+",
+          "  return keys ? t(keys.flavor) : '';"
+        ],
+        [
+          "+",
+          "/* Display text of `uiParams` data (Polish = data itself); values in SETT, prefs and params stay Polish. */"
+        ],
+        [
+          "+",
+          "function settingLabelText(key: string, label: string): string {"
+        ],
+        [
+          "+",
+          "  return dataText(tryT, settingLabelId(key), label);"
+        ],
+        [
+          "+",
+          "function settingOptionText(key: string, value: string): string {"
+        ],
+        [
+          "+",
+          "  return dataText(tryT, settingOptionId(key, value), value);"
+        ],
+        [
+          "+",
+          "/** Difficulty descriptions are already translated texts (`applyDifficultyTooltipContent`). */"
+        ],
+        [
+          "+",
+          "function settingDescText(s: Setting): string {"
+        ],
+        [
+          "+",
+          "  const desc = s.descs[s.idx] ?? '';"
+        ],
+        [
+          "+",
+          "  return s.key === 'difficulty' ? desc : dataText(tryT, settingDescId(s.key, s.opts[s.idx] ?? ''), desc);"
+        ],
+        [
+          "+",
+          "  row.descs[idxEasy] = t('ng-difficulty-desc-easy');"
+        ],
+        [
+          "+",
+          "  row.descs[idxNormal] = t('ng-difficulty-desc-normal');"
+        ],
+        [
+          "+",
+          "  row.descs[idxHard] = t('ng-difficulty-desc-hard');"
+        ],
+        [
+          "+",
+          "  icon.setAttribute('aria-label', t('ng-info-aria', { text }));"
+        ],
+        [
+          "+",
+          "const STEP_LABELS = ['ng-step-intro', 'ng-step-epoch', 'ng-step-civ', 'ng-step-settings', 'ng-step-start'];"
+        ],
+        [
+          "+",
+          "  block.appendChild(el('div', 'kh', '&#9670; ' + t('ng-cluster-title')));"
+        ],
+        [
+          "+",
+          "  block.appendChild(elText('div', 'kv', t('ng-cluster-capital', { name: preview.playerCapitalName })));"
+        ],
+        [
+          "+",
+          "  block.appendChild(elText('div', 'kv', t('ng-cluster-rivals', { count: String(preview.sameTypeRivalCount), names: rivals })));"
+        ],
+        [
+          "+",
+          "    block.appendChild(el('div', 'kv', t('ng-cluster-foreign', { count: String(preview.foreignTypesCount) })));"
+        ],
+        [
+          "+",
+          "  if (polarity === 'beneficial') return t('ng-polarity-beneficial');"
+        ],
+        [
+          "+",
+          "  if (polarity === 'harmful') return t('ng-polarity-harmful');"
+        ],
+        [
+          "+",
+          "  return t('ng-polarity-neutral');"
+        ],
+        [
+          "+",
+          "    t('ng-matrix-cell-aria', { param: cell.paramLabel, label: cell.label, status: cell.statusLabelPl, intensity: cell.intensityLabel }),"
+        ],
+        [
+          "+",
+          "  badge.setAttribute('aria-label', t('ng-matrix-label-aria', { label: cell.label }));"
+        ],
+        [
+          "+",
+          "  meta.appendChild(elText('span', '', t('ng-matrix-value', { value: cell.formatted })));"
+        ],
+        [
+          "+",
+          "  meta.appendChild(elText('span', '', t('ng-matrix-baseline', { value: cell.baselineFormatted })));"
+        ],
+        [
+          "+",
+          "  meta.appendChild(elText('span', '', t('ng-matrix-intensity', { value: cell.intensityLabel })));"
+        ],
+        [
+          "+",
+          "  status.setAttribute('aria-label', t('ng-matrix-status-aria', { status: cell.statusLabelPl }));"
+        ],
+        [
+          "+",
+          "  explanation.textContent = t('ng-matrix-explanation', { reason: cell.statusReasonPl });"
+        ],
+        [
+          "+",
+          "  box.setAttribute('aria-label', t('ng-matrix-profile-aria', { name: profile.civilizationName }));"
+        ],
+        [
+          "+",
+          "  head.appendChild(el('div', 'civ-matrix-profile-title', t('ng-matrix-title')));"
+        ],
+        [
+          "+",
+          "    t('ng-matrix-note', { count: String(profile.parameterCount), active: String(profile.activeCount) }),"
+        ],
+        [
+          "+",
+          "  search.placeholder = t('ng-matrix-search');"
+        ],
+        [
+          "+",
+          "  search.setAttribute('aria-label', t('ng-matrix-search-aria'));"
+        ],
+        [
+          "+",
+          "  filter.setAttribute('aria-label', t('ng-matrix-filter-aria'));"
+        ],
+        [
+          "+",
+          "    ['all', 'ng-matrix-filter-all'],"
+        ],
+        [
+          "+",
+          "    ['active', 'ng-matrix-filter-active'],"
+        ],
+        [
+          "+",
+          "    ['display', 'ng-matrix-filter-display'],"
+        ],
+        [
+          "+",
+          "    ['inactive', 'ng-matrix-filter-inactive'],"
+        ],
+        [
+          "+",
+          "    ['positive', 'ng-matrix-filter-positive'],"
+        ],
+        [
+          "+",
+          "    ['negative', 'ng-matrix-filter-negative'],"
+        ],
+        [
+          "+",
+          "    ['neutral', 'ng-matrix-filter-neutral'],"
+        ],
+        [
+          "+",
+          "    option.textContent = t(label);"
+        ],
+        [
+          "+",
+          "  summary.textContent = t('ng-matrix-more', { count: String(profile.inactiveCount) });"
+        ],
+        [
+          "+",
+          "    t('ng-matrix-legend'),"
+        ],
+        [
+          "+",
+          "      ? t('ng-matrix-visible', { visible: String(visible), total: String(profile.parameterCount) })"
+        ],
+        [
+          "+",
+          "      : t('ng-matrix-legend');"
+        ],
+        [
+          "+",
+          "  const epName = epochName(selEpoch);"
+        ],
+        [
+          "+",
+          "  host.appendChild(elText('div', 'epoch-navhint', t('ng-civ-available-count', { epoch: epName, count: String(available.length) })));"
+        ],
+        [
+          "+",
+          "    grid.appendChild(el('div', 'cn', t('ng-civ-none')));"
+        ],
+        [
+          "+",
+          "    empty.innerHTML = '<div class=\"arr\">&#8592;</div><div>' + t('ng-civ-pick-hint') + '</div>';"
+        ],
+        [
+          "+",
+          "    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class=\"dn\">' + escHtml(c.name) + '</div><div class=\"civ-dmeta\">' + t('ng-civ-label') + '</div></div>';"
+        ],
+        [
+          "+",
+          "    ds.appendChild(el('div', 'dlbl', t('ng-civ-params')));"
+        ],
+        [
+          "+",
+          "    ds.appendChild(el('div', 'dlbl', t('ng-civ-params')));"
+        ],
+        [
+          "+",
+          "      styl.textContent = t('ng-civ-style', { value: c.styl });"
+        ],
+        [
+          "+",
+          "      rel.textContent = t('ng-civ-religion', { value: c.religia });"
+        ],
+        [
+          "+",
+          "      typ.textContent = t('ng-civ-type', { value: c.typGlowny });"
+        ],
+        [
+          "+",
+          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 ' + t('ng-civ-special-unit') + '</div><div class=\"v\">' + escHtml(c.superJednostka) + '</div>'));"
+        ],
+        [
+          "+",
+          "      ? t('ng-civ-show-params')"
+        ],
+        [
+          "+",
+          "      ? t('ng-civ-show-params')"
+        ],
+        [
+          "+",
+          "      : t('ng-civ-hide-params'));"
+        ],
+        [
+          "+",
+          "      : t('ng-civ-hide-params')) + '</span><span class=\"chevron\" aria-hidden=\"true\">&#8964;</span>';"
+        ],
+        [
+          "+",
+          "  blisko: 'ng-distance-blisko',"
+        ],
+        [
+          "+",
+          "  daleko: 'ng-distance-daleko',"
+        ],
+        [
+          "+",
+          "  losowo: 'ng-distance-losowo',"
+        ],
+        [
+          "+",
+          "    t('ng-seat2-hint'),"
+        ],
+        [
+          "+",
+          "      (card as HTMLElement).title = t('ng-seat1-civ-blocked');"
+        ],
+        [
+          "+",
+          "    grid.appendChild(el('div', 'cn', t('ng-seat2-no-other')));"
+        ],
+        [
+          "+",
+          "    empty.innerHTML = '<div class=\"arr\">&#8592;</div><div>' + t('ng-seat2-pick') + '</div>';"
+        ],
+        [
+          "+",
+          "    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class=\"dn\">' + escHtml(c2.name) + '</div><div class=\"civ-dmeta\">' + t('ng-seat2-civ') + '</div></div>';"
+        ],
+        [
+          "+",
+          "      styl.textContent = t('ng-civ-style', { value: c2.styl });"
+        ],
+        [
+          "+",
+          "      detail.appendChild(el('div', 'su', '<div class=\"l\">\\u2694 ' + t('ng-civ-special-unit') + '</div><div class=\"v\">' + escHtml(c2.superJednostka) + '</div>'));"
+        ],
+        [
+          "+",
+          "    detailToggle.setAttribute('aria-label', civProfileCollapsed ? t('ng-civ-show-params') : t('ng-civ-hide-params'));"
+        ],
+        [
+          "+",
+          "    detailToggle.innerHTML = '<span>' + (civProfileCollapsed ? t('ng-civ-show-params') : t('ng-civ-hide-params')) + '</span><span class=\"chevron\" aria-hidden=\"true\">&#8964;</span>';"
+        ],
+        [
+          "+",
+          "  distBox.appendChild(el('div', 'kh', t('ng-seat2-distance')));"
+        ],
+        [
+          "+",
+          "      t(DISTANCE_MODE_LABELS[mode]),"
+        ],
+        [
+          "+",
+          "  if (epochId === 'kamien') return t('ng-epoch-tech-kamien');"
+        ],
+        [
+          "+",
+          "  if (epochId === 'braz') return t('ng-epoch-tech-braz');"
+        ],
+        [
+          "+",
+          "  if (epochId === 'zelazo') return t('ng-epoch-tech-zelazo');"
+        ],
+        [
+          "+",
+          "    const badge = hasCivs ? t('ng-epoch-civ-count', { count: String(count) }) : t('ng-epoch-no-civs');"
+        ],
+        [
+          "+",
+          "    ec.innerHTML = '<div class=\"ec-icon\">' + epochMedallionHtml(e.id, selEpoch === e.id) + '</div><div class=\"en\">' + escHtml(epochName(e.id)) + '</div><div class=\"bdg\">' + escHtml(badge) + '</div><div class=\"fl\">' + escHtml(epochFlavor(e.id)) + '</div>';"
+        ],
+        [
+          "+",
+          "  wrap.appendChild(el('div', 'epoch-navhint', t('ng-epoch-navhint')));"
+        ],
+        [
+          "+",
+          "    row.innerHTML = '<div class=\"srow-hdr\"><div class=\"srow-ic\">' + settingIcon(s.key) + '</div><div class=\"sl\">' + escHtml(settingLabelText(s.key, s.lbl)) + '</div></div><div class=\"sctl\"></div>';"
+        ],
+        [
+          "+",
+          "    const infoIcon = makeInfoIcon(settingDescText(s));"
+        ],
+        [
+          "+",
+          "    sv.textContent = settingOptionText(s.key, s.opts[s.idx] ?? '');"
+        ],
+        [
+          "+",
+          "      sv.textContent = settingOptionText(s.key, s.opts[s.idx] ?? '');"
+        ],
+        [
+          "+",
+          "      const desc = settingDescText(s);"
+        ],
+        [
+          "+",
+          "      infoIcon.setAttribute('aria-label', t('ng-info-aria', { text: desc }));"
+        ],
+        [
+          "+",
+          "    deals_end_turn_gate: 'ng-unsupported-deals',"
+        ],
+        [
+          "+",
+          "    player_epoch_war: 'ng-unsupported-epoch-war',"
+        ],
+        [
+          "+",
+          "    auto_build_enabled: 'ng-unsupported-auto-build',"
+        ],
+        [
+          "+",
+          "  const id = labels[key];"
+        ],
+        [
+          "+",
+          "  return id ? t(id) : null;"
+        ],
+        [
+          "+",
+          "  note.textContent = t('ng-unsupported-note', { label });"
+        ],
+        [
+          "+",
+          "    lbl: settingLabelText(key, s?.lbl ?? key),"
+        ],
+        [
+          "+",
+          "      lbl: t('ng-land-share'),"
+        ],
+        [
+          "+",
+          "      hint: t('ng-land-share-hint'),"
+        ],
+        [
+          "+",
+          "      lbl: t('ng-victory'),"
+        ],
+        [
+          "+",
+          "      hint: t('ng-victory-hint'),"
+        ],
+        [
+          "+",
+          "      opts: [t('ng-victory-power'), t('ng-victory-domination'), t('ng-victory-both')],"
+        ],
+        [
+          "+",
+          "      lbl: t('ng-cs-difficulty'),"
+        ],
+        [
+          "+",
+          "      hint: t('ng-cs-difficulty-hint'),"
+        ],
+        [
+          "+",
+          "      opts: [t('ng-level-easy'), t('ng-level-normal'), t('ng-level-hard'), t('ng-level-off')],"
+        ],
+        [
+          "+",
+          "      lbl: t('ng-barbarians'),"
+        ],
+        [
+          "+",
+          "      hint: t('ng-barbarians-hint'),"
+        ],
+        [
+          "+",
+          "      opts: [t('ng-level-easy'), t('ng-level-normal'), t('ng-level-hard'), t('ng-level-none')],"
+        ],
+        [
+          "+",
+          "      lbl: t('ng-movement'),"
+        ],
+        [
+          "+",
+          "      hint: t('ng-movement-hint'),"
+        ],
+        [
+          "+",
+          "      opts: [t('ng-movement-short'), t('ng-level-normal'), t('ng-movement-long')],"
+        ],
+        [
+          "+",
+          "      lbl: t('ng-city-limit'),"
+        ],
+        [
+          "+",
+          "      hint: t('ng-city-limit-hint'),"
+        ],
+        [
+          "+",
+          "      opts: ['10', '15', '20'].map((count) => t('ng-city-limit-opt', { count })),"
+        ],
+        [
+          "+",
+          "      lbl: t('ng-battles'),"
+        ],
+        [
+          "+",
+          "      hint: t('ng-battles-hint'),"
+        ],
+        [
+          "+",
+          "      opts: [t('ng-battle-auto'), t('ng-battle-manual')],"
+        ],
+        [
+          "+",
+          "      t('ng-deals-hint'),"
+        ],
+        [
+          "+",
+          "      lbl: t('ng-growth'),"
+        ],
+        [
+          "+",
+          "      hint: t('ng-growth-hint'),"
+        ],
+        [
+          "+",
+          "      opts: [t('ng-growth-high'), t('ng-level-normal'), t('ng-growth-slow')],"
+        ],
+        [
+          "+",
+          "      lbl: t('ng-building-cost'),"
+        ],
+        [
+          "+",
+          "      hint: t('ng-building-cost-hint'),"
+        ],
+        [
+          "+",
+          "      opts: [t('ng-cost-low'), t('ng-level-normal'), t('ng-cost-high')],"
+        ],
+        [
+          "+",
+          "      opts: [t('ng-cost-low'), t('ng-level-normal'), t('ng-cost-high')],"
+        ],
+        [
+          "+",
+          "      lbl: t('ng-unit-cost'),"
+        ],
+        [
+          "+",
+          "      hint: t('ng-unit-cost-hint'),"
+        ],
+        [
+          "+",
+          "    advRowFromSett('map_quality', t('ng-map-quality-hint')),"
+        ],
+        [
+          "+",
+          "    advRowFromSett('resources_density', t('ng-resources-hint')),"
+        ],
+        [
+          "+",
+          "      t('ng-rivers-hint'),"
+        ],
+        [
+          "+",
+          "    advRowFromSett('desert_density', t('ng-desert-hint')),"
+        ],
+        [
+          "+",
+          "      t('ng-forest-hint'),"
+        ],
+        [
+          "+",
+          "      t('ng-relief-hint'),"
+        ],
+        [
+          "+",
+          "  head.appendChild(el('h3', '', t('ng-adv-title')));"
+        ],
+        [
+          "+",
+          "  head.appendChild(el('div', 'adv-sub', t('ng-adv-sub')));"
+        ],
+        [
+          "+",
+          "      sv.textContent = settingOptionText(row.key, row.opts[i] ?? '');"
+        ],
+        [
+          "+",
+          "  const close = el('button', 'adv-close', t('ng-adv-apply'));"
+        ],
+        [
+          "+",
+          "  box.appendChild(el('div', 'kh', t('ng-ai-title')));"
+        ],
+        [
+          "+",
+          "    ? t('ng-ai-empty')"
+        ],
+        [
+          "+",
+          "      ? t('ng-ai-random')"
+        ],
+        [
+          "+",
+          "      : t('ng-ai-count', { selected: String(selAiCivIds.length), cap: String(cap) });"
+        ],
+        [
+          "+",
+          "        (card as HTMLElement).title = t('ng-ai-cap', { cap: String(cap) });"
+        ],
+        [
+          "+",
+          "    box.appendChild(el('div', 'kh', t('ng-preview-title')));"
+        ],
+        [
+          "+",
+          "      ? t('ng-hotseat-unavailable')"
+        ],
+        [
+          "+",
+          "      : (hotSeatEnabled ? '&#9745;' : '&#9744;') + ' ' + t('ng-hotseat-add'),"
+        ],
+        [
+          "+",
+          "  const advBtn = el('button', 'btn-adv', '&#9881;&nbsp; ' + t('ng-adv-title'));"
+        ],
+        [
+          "+",
+          "    t('ng-settings-note'),"
+        ],
+        [
+          "+",
+          "  wrap.appendChild(el('div', 'gt', t('ng-summary-title')));"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-civ'), p.civName || t('ng-sum-not-selected')],"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-epoch'), p.epoch ? epochName(p.epochId) : ''],"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-difficulty'), settingOptionText('difficulty', p.difficulty)],"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-map-size'), settingOptionText('map_size', p.mapSize)],"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-world'), settingOptionText('world_type', p.worldType)],"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-city-states'), t('ng-sum-city-states-value', { count: String(p.cityStatesCount) })],"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-civ-count'), t('ng-sum-civ-count-value', { count: String(p.civTypesCount) })],"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-speed'), settingOptionText('game_speed', p.speed)],"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-resources'), settingOptionText('resources_density', p.worldDensityLabels.resources)],"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-land-sea'), p.typSwiata === 'ziemia'"
+        ],
+        [
+          "+",
+          "      ? t('ng-sum-earth')"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-densities'), settingOptionText('rivers_density', p.worldDensityLabels.rivers) + ' · ' + settingOptionText('desert_density', p.worldDensityLabels.desert) + ' · ' + settingOptionText('forest_density', p.worldDensityLabels.forest) + ' · ' + settingOptionText('relief_density', p.worldDensityLabels.relief)],"
+        ],
+        [
+          "+",
+          "    [t('ng-sum-quality'), settingOptionText('map_quality', p.mapQualityLabel)],"
+        ],
+        [
+          "+",
+          "      ? t('ng-victory-power')"
+        ],
+        [
+          "+",
+          "        ? t('ng-victory-domination')"
+        ],
+        [
+          "+",
+          "        : t('ng-victory-both');"
+        ],
+        [
+          "+",
+          "      ? t('ng-sum-easy')"
+        ],
+        [
+          "+",
+          "        ? t('ng-level-hard')"
+        ],
+        [
+          "+",
+          "        ? t('ng-level-hard')"
+        ],
+        [
+          "+",
+          "          ? t('ng-level-none')"
+        ],
+        [
+          "+",
+          "          : t('ng-level-normal');"
+        ],
+        [
+          "+",
+          "      ? t('ng-sum-cost-normal')"
+        ],
+        [
+          "+",
+          "      ? t('ng-sum-cost-normal')"
+        ],
+        [
+          "+",
+          "        ? t('ng-sum-cost-high')"
+        ],
+        [
+          "+",
+          "        ? t('ng-sum-cost-high')"
+        ],
+        [
+          "+",
+          "        : t('ng-sum-cost-low');"
+        ],
+        [
+          "+",
+          "        : t('ng-sum-cost-low');"
+        ],
+        [
+          "+",
+          "      ? t('ng-sum-growth-normal')"
+        ],
+        [
+          "+",
+          "        ? t('ng-sum-growth-slow')"
+        ],
+        [
+          "+",
+          "        : t('ng-sum-growth-high');"
+        ],
+        [
+          "+",
+          "      ? t('ng-sum-movement-normal')"
+        ],
+        [
+          "+",
+          "        ? t('ng-sum-movement-long')"
+        ],
+        [
+          "+",
+          "        : t('ng-sum-movement-short');"
+        ],
+        [
+          "+",
+          "      ? t('ng-level-easy')"
+        ],
+        [
+          "+",
+          "          ? t('ng-level-off')"
+        ],
+        [
+          "+",
+          "            ? t('ng-level-normal')"
+        ],
+        [
+          "+",
+          "            : t('ng-sum-as-main', { difficulty: settingOptionText('difficulty', p.difficulty) });"
+        ],
+        [
+          "+",
+          "      ? t('ng-city-limit-opt', { count: '15' })"
+        ],
+        [
+          "+",
+          "        ? t('ng-city-limit-opt', { count: '20' })"
+        ],
+        [
+          "+",
+          "        : t('ng-city-limit-opt', { count: '10' });"
+        ],
+        [
+          "+",
+          "      [t('ng-sum-barbarians'), bLabel],"
+        ],
+        [
+          "+",
+          "      [t('ng-battles'), p.advanced.battleAlwaysManual ? t('ng-battle-manual') : t('ng-battle-auto')],"
+        ],
+        [
+          "+",
+          "      [t('ng-sum-victory'), vLabel],"
+        ],
+        [
+          "+",
+          "      [t('ng-sum-building-cost'), costLabel],"
+        ],
+        [
+          "+",
+          "      [t('ng-unit-cost'), unitCostLabel],"
+        ],
+        [
+          "+",
+          "      [t('ng-sum-growth'), growthPaceLabel],"
+        ],
+        [
+          "+",
+          "      [t('ng-sum-movement'), ruchSwiataLabel],"
+        ],
+        [
+          "+",
+          "      [t('ng-sum-cs-difficulty'), csLabel],"
+        ],
+        [
+          "+",
+          "      [t('ng-city-limit'), cityLimitLabel],"
+        ],
+        [
+          "+",
+          "    host.appendChild(el('p', 'v2-query-warning', t('ng-sum-no-preview')));"
+        ],
+        [
+          "+",
+          "  const start = el('button', 'nb next', cfg?.startBlockedReason ? t('ng-start-blocked') : t('ng-create-session')) as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "  const btn = el('button', className, '&#8592; ' + t('ng-menu-back')) as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "  loading.textContent = t('ng-loading');"
+        ],
+        [
+          "+",
+          "      errorText.textContent = t('ng-load-error', { message });"
+        ],
+        [
+          "+",
+          "      const retry = el('button', 'nb next', t('ng-retry')) as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "      const cancel = el('button', 'nb back', t('ng-return')) as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "  hdrInner.innerHTML = '<div class=\"lab\">' + t('ng-title') + '</div><h1>THE GAME</h1>';"
+        ],
+        [
+          "+",
+          "    si.innerHTML = '<div class=\"si-b\"><div class=\"si-n\">' + n + '</div><span class=\"si-l\">' + t(lbl) + '</span></div>';"
+        ],
+        [
+          "+",
+          "    intro.appendChild(el('div', 'big', t('ng-heading-new-game')));"
+        ],
+        [
+          "+",
+          "    const stage = dataText(tryT, `data-menu-stage-${dataSlug(introEtap)}`, introEtap);"
+        ],
+        [
+          "+",
+          "    intro.appendChild(el('div', 'sub', t('ng-intro-sub', { stage, version: String(introVer) })));"
+        ],
+        [
+          "+",
+          "    const cta = el('button', 'cta-hero', t('ng-intro-start'));"
+        ],
+        [
+          "+",
+          "    content.appendChild(el('div', 'sh', '<h2>' + t('ng-head-epoch') + '</h2>'));"
+        ],
+        [
+          "+",
+          "    content.appendChild(el('div', 'sh', '<h2>' + t('ng-head-civ') + '</h2>'));"
+        ],
+        [
+          "+",
+          "      content.appendChild(el('div', 'sh', '<h2>' + t('ng-head-seat2') + '</h2>'));"
+        ],
+        [
+          "+",
+          "      content.appendChild(el('div', 'sh', '<h2>' + t('ng-head-settings') + '</h2>'));"
+        ],
+        [
+          "+",
+          "    const back = el('button', 'nb back', '&#8592; ' + t('ng-back'));"
+        ],
+        [
+          "+",
+          "    const info = el('div', 'ni', t('ng-step-counter', { step: String(curStep) }));"
+        ],
+        [
+          "+",
+          "      const next = el('button', 'nb next', t('ng-next') + ' &#8594;') as HTMLButtonElement;"
+        ],
+        [
+          "+",
+          "      const action = el('button', 'nb next', showSeat2Screen || !hotSeatEnabled ? t('ng-start-game') : t('ng-next') + ' &#8594;') as HTMLButtonElement;"
         ]
       ]
     },

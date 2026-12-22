@@ -22,9 +22,15 @@ for (const lang of readdirSync(localesDir)) {
 }
 const sources = sourcesFromGlob(glob);
 
+/** Translations of Rust catalog data: the Polish text is the data itself, so there is no `pl/data.ftl`. */
+const DATA_FILE = 'data.ftl';
+
 function keysOf(lang) {
   const keys = new Set();
-  for (const text of Object.values(sources[lang])) for (const e of new FluentResource(text).body) if (e.id) keys.add(e.id);
+  for (const [file, text] of Object.entries(sources[lang])) {
+    if (file.endsWith(DATA_FILE)) continue;
+    for (const e of new FluentResource(text).body) if (e.id) keys.add(e.id);
+  }
   return keys;
 }
 
@@ -89,4 +95,23 @@ test('key parity pl <-> en', () => {
   assert.ok(sources.pl && sources.en);
   assert.deepEqual([...keysOf('pl')].sort(), [...keysOf('en')].sort());
   assert.ok(keysOf('pl').size > 0);
+});
+
+test('every key used by the front sources exists in pl and en', () => {
+  const srcDir = new URL('../', import.meta.url);
+  const used = new Set();
+  const literal = /(?<![\w.])t\(\s*'([a-z0-9][a-z0-9_-]*)'/g;
+  // Keys passed to t() through tables and variables.
+  const table = /'((?:ng-(?:step|epoch|distance|matrix-filter|unsupported)-[a-z_-]+|terrain-(?:laka|rownina|wzgorza|gory|plytkie_morze|morze|pustynia|polarny)|hex-fog-[a-z]+|session-notice-[a-z]+))'/g;
+  for (const name of readdirSync(srcDir, { recursive: true })) {
+    if (!name.endsWith('.ts') || name.includes('.test.')) continue;
+    const text = readFileSync(new URL(name.replaceAll('\\', '/'), srcDir), 'utf8');
+    for (const m of text.matchAll(literal)) used.add(m[1]);
+    for (const m of text.matchAll(table)) used.add(m[1]);
+  }
+  const pl = keysOf('pl');
+  const en = keysOf('en');
+  const missing = [...used].filter((key) => !(pl.has(key) && en.has(key)));
+  assert.deepEqual(missing, []);
+  assert.ok(used.size > 200, `only ${used.size} keys found`);
 });

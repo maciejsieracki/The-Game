@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
+import { translator } from '../i18n/testTranslator.mjs';
 import {
   createFoundFirstCityAction,
   FoundFirstCityUnavailableError,
@@ -131,6 +132,7 @@ test('panel DOM: przycisk dla gracza bez miasta, klik = jedno wywołanie, potem 
   const action = createFoundFirstCityAction(backend);
   const founded = [];
   const panel = renderFoundFirstCityPanel(document, {
+    t: translator('pl'),
     state: noCityState,
     sessionGeneration: GEN,
     action,
@@ -158,6 +160,7 @@ test('panel DOM: błąd silnika odblokowuje przycisk i pokazuje komunikat', asyn
   const { document } = dom.window;
   const backend = fakeBackend({ reject: 'pole zablokowane' });
   const panel = renderFoundFirstCityPanel(document, {
+    t: translator('pl'),
     state: noCityState, sessionGeneration: GEN, action: createFoundFirstCityAction(backend),
     isCurrent: () => true, onFounded: () => assert.fail('nie powinno dojść do onFounded'),
   });
@@ -173,6 +176,7 @@ test('panel DOM: gracz z miastem nie ma przycisku, widzi nazwę miasta', () => {
   const { document } = new JSDOM('<!doctype html><body></body>').window;
   const backend = fakeBackend();
   const panel = renderFoundFirstCityPanel(document, {
+    t: translator('pl'),
     state: withCityState, sessionGeneration: GEN, action: createFoundFirstCityAction(backend),
     isCurrent: () => true, onFounded: () => {},
   });
@@ -186,5 +190,5 @@ test('main.ts: panel podpięty do prezentacji sesji, render po założeniu przez
   const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
   assert.match(source, /renderFoundFirstCityPanel\(document, \{/);
   assert.match(source, /renderSession: \(sessionGeneration\) => tauriTransport\.invoke<unknown>\('render_session', \{ sessionGeneration, format: 2 \}\)/);
-  assert.match(source, /presentSession\(outcome\.state, outcome\.rendered, 'Miasto założone\.'\)/);
+  assert.match(source, /presentSession\(outcome\.state, outcome\.rendered, 'session-notice-founded'\)/);
 });

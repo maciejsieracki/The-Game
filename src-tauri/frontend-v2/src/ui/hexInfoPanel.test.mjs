@@ -6,6 +6,9 @@ import { renderHexInfoPanel } from './hexInfoPanel.ts';
 import { renderFoundFirstCityPanel, setFoundCityTarget } from './foundFirstCityPanel.ts';
 import { createFoundFirstCityAction } from '../controller/foundFirstCity.ts';
 import { attachHexSelection } from '../controller/hexSelection.ts';
+import { translator } from '../i18n/testTranslator.mjs';
+
+const t = translator('pl');
 
 const GEN = 3;
 const fixture = JSON.parse(readFileSync(new URL('../rendering/fixtures/render-session-full.json', import.meta.url), 'utf8'));
@@ -35,7 +38,7 @@ const { document } = new JSDOM('<!doctype html><body></body>').window;
 const text = (root, role) => root.querySelector(`[data-role="${role}"]`)?.textContent ?? null;
 
 test('panel kafla: teren, rzeka, widoczność, złoże, terytorium, miasto i jednostki z atrapy DTO', () => {
-  const panel = renderHexInfoPanel(document, { hex: { q: 2, r: 1 }, rendered: rendered(), state });
+  const panel = renderHexInfoPanel(document, { t, hex: { q: 2, r: 1 }, rendered: rendered(), state });
   assert.match(panel.querySelector('h3').textContent, /q=2, r=1/);
   assert.equal(text(panel, 'hex-terrain'), 'Wzgórza');
   assert.equal(text(panel, 'hex-river'), 'tak (krawędzie: 1, 4)');
@@ -50,22 +53,22 @@ test('panel kafla: teren, rzeka, widoczność, złoże, terytorium, miasto i jed
 
 test('panel kafla: pusty kafel bez rzeki i miasta; odkryty-poza-zasięgiem; nieodkryty bez szczegółów', () => {
   const r = rendered();
-  const empty = renderHexInfoPanel(document, { hex: { q: 3, r: 0 }, rendered: r, state });
+  const empty = renderHexInfoPanel(document, { t, hex: { q: 3, r: 0 }, rendered: r, state });
   assert.equal(text(empty, 'hex-river'), 'brak');
   assert.equal(text(empty, 'hex-territory'), 'niczyje');
   assert.equal(text(empty, 'hex-city'), null);
   assert.equal(text(empty, 'hex-units'), null);
-  assert.equal(text(renderHexInfoPanel(document, { hex: { q: 3, r: 1 }, rendered: r, state }), 'hex-visibility'), 'Odkryty (poza zasięgiem wzroku)');
-  const hidden = renderHexInfoPanel(document, { hex: { q: 0, r: 0 }, rendered: r, state });
+  assert.equal(text(renderHexInfoPanel(document, { t, hex: { q: 3, r: 1 }, rendered: r, state }), 'hex-visibility'), 'Odkryty (poza zasięgiem wzroku)');
+  const hidden = renderHexInfoPanel(document, { t, hex: { q: 0, r: 0 }, rendered: r, state });
   assert.equal(text(hidden, 'hex-visibility'), 'Nieodkryty');
   assert.equal(text(hidden, 'hex-terrain'), null);
-  assert.match(renderHexInfoPanel(document, { hex: { q: 99, r: 0 }, rendered: r, state }).textContent, /poza mapą/);
+  assert.match(renderHexInfoPanel(document, { t, hex: { q: 99, r: 0 }, rendered: r, state }).textContent, /poza mapą/);
 });
 
 test('panel kafla: miasto bez nazwy w stanie dostaje „miasto #id”, brak displayName właściciela = id', () => {
   const r = rendered();
   r.frame.owners = [];
-  const panel = renderHexInfoPanel(document, { hex: { q: 2, r: 1 }, rendered: r, state: null });
+  const panel = renderHexInfoPanel(document, { t, hex: { q: 2, r: 1 }, rendered: r, state: null });
   assert.equal(text(panel, 'hex-city'), 'miasto #7 — gracz o id 1, ludność 3');
 });
 
@@ -89,13 +92,13 @@ test('„Załóż miasto” z zaznaczonym heksem: jedno found_first_city z posit
   const backend = backendOf();
   let picked = { q: 5, r: 2 };
   const panel = renderFoundFirstCityPanel(document, {
-    state: noCityState, sessionGeneration: GEN, action: createFoundFirstCityAction(backend),
+    t, state: noCityState, sessionGeneration: GEN, action: createFoundFirstCityAction(backend),
     isCurrent: () => true, onFounded: () => {}, getSelectedHex: () => picked,
   });
   document.body.replaceChildren(panel);
   assert.match(text(panel, 'found-first-city-target'), /zaznaczony heks \(5, 2\)/);
   picked = { q: 6, r: 3 };
-  setFoundCityTarget(panel, picked, { x: 4, y: 3 });
+  setFoundCityTarget(panel, picked, { x: 4, y: 3 }, t);
   assert.match(text(panel, 'found-first-city-target'), /zaznaczony heks \(6, 3\)/);
   const button = panel.querySelector('button');
   button.click(); button.click();
@@ -109,7 +112,7 @@ test('„Załóż miasto” z zaznaczonym heksem: jedno found_first_city z posit
 test('„Załóż miasto” bez zaznaczenia: komenda bez position (pole startowe z planu)', async () => {
   const backend = backendOf();
   const panel = renderFoundFirstCityPanel(document, {
-    state: noCityState, sessionGeneration: GEN, action: createFoundFirstCityAction(backend),
+    t, state: noCityState, sessionGeneration: GEN, action: createFoundFirstCityAction(backend),
     isCurrent: () => true, onFounded: () => {}, getSelectedHex: () => null,
   });
   document.body.replaceChildren(panel);
@@ -122,7 +125,7 @@ test('„Załóż miasto” bez zaznaczenia: komenda bez position (pole startowe
 test('błąd silnika przy zaznaczonym heksie: komunikat użytkownikowi, bez render_session, przycisk odblokowany', async () => {
   const backend = backendOf({ reject: 'pole poza kręgiem startu' });
   const panel = renderFoundFirstCityPanel(document, {
-    state: noCityState, sessionGeneration: GEN, action: createFoundFirstCityAction(backend),
+    t, state: noCityState, sessionGeneration: GEN, action: createFoundFirstCityAction(backend),
     isCurrent: () => true, onFounded: () => assert.fail('bez onFounded'), getSelectedHex: () => ({ q: 0, r: 0 }),
   });
   document.body.replaceChildren(panel);
@@ -144,7 +147,7 @@ test('zdarzenie zaznaczenia na SVG zasila panel kafla i cel założenia (integra
   const info = doc.createElement('div');
   const handle = attachHexSelection(svg, {
     width: r.map.width, height: r.map.height,
-    onHexSelected: (hex) => { picked = hex; info.replaceChildren(renderHexInfoPanel(doc, { hex, rendered: r, state })); },
+    onHexSelected: (hex) => { picked = hex; info.replaceChildren(renderHexInfoPanel(doc, { t, hex, rendered: r, state })); },
   });
   const [cx, cy] = [Math.sqrt(3) * 18 * (2 + 0.5), 1.5 * 18];
   svg.dispatchEvent(new dom.window.MouseEvent('click', { clientX: cx, clientY: cy, bubbles: true }));
@@ -157,7 +160,7 @@ test('main.ts: zaznaczenie zasila panel kafla i cel założenia stolicy (jedno �
   const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
   assert.match(source, /getSelectedHex: \(\) => pickedHex/);
   assert.match(source, /presentHexInfo\(\{/);
-  assert.match(source, /setFoundCityTarget\(cityPanel, hex, foundAvailability\.position\)/);
+  assert.match(source, /setFoundCityTarget\(cityPanel, hex, foundAvailability\.position, t\)/);
 });
 
 import { loadHexFieldPower, unitIdsOnHex } from '../controller/hexFieldPower.ts';
@@ -182,7 +185,7 @@ test('Moc pola: heks z 2 jednostkami → 1 wywołanie get_field_power z obu id, 
   const log = [];
   const fieldPower = await loadHexFieldPower(powerEngine(new Map([[1, { attack: 3, defense: 4, total: 7 }], [5, { attack: 6, defense: 1, total: 7.5 }]]), log), ids);
   assert.deepEqual(log, [{ kind: 'get_field_power', unit_ids: [1, 5] }]);
-  const panel = renderHexInfoPanel(document, { hex, rendered: r, state, fieldPower });
+  const panel = renderHexInfoPanel(document, { t, hex, rendered: r, state, fieldPower });
   const rows = [...panel.querySelectorAll('[data-role="hex-field-power"]')].map((n) => n.textContent);
   assert.deepEqual(rows, ['Atak 3 · Obrona 4 · Razem 7', 'Atak 6 · Obrona 1 · Razem 7.5']);
 });
@@ -193,14 +196,14 @@ test('Moc pola: pusty heks → brak wywołania; panel bez fieldPower nie zgaduje
   assert.deepEqual(unitIdsOnHex(r.frame, { q: 3, r: 0 }), []);
   assert.equal(await loadHexFieldPower(powerEngine(new Map(), log), []), null);
   assert.equal(log.length, 0);
-  assert.equal(text(renderHexInfoPanel(document, { hex: { q: 2, r: 1 }, rendered: r, state }), 'hex-field-power'), null);
+  assert.equal(text(renderHexInfoPanel(document, { t, hex: { q: 2, r: 1 }, rendered: r, state }), 'hex-field-power'), null);
 });
 
 test('Moc pola: błąd silnika → komunikat w panelu, bez wyjątku i bez zera', async () => {
   const r = rendered();
   const fieldPower = await loadHexFieldPower(powerEngine(new Map(), []), [1]);
   assert.equal(fieldPower.status, 'error');
-  const panel = renderHexInfoPanel(document, { hex: { q: 2, r: 1 }, rendered: r, state, fieldPower });
+  const panel = renderHexInfoPanel(document, { t, hex: { q: 2, r: 1 }, rendered: r, state, fieldPower });
   assert.match(text(panel, 'hex-field-power-error'), /nie udało się pobrać: .*unit 1 does not exist/);
   assert.equal(text(panel, 'hex-field-power'), null);
 });

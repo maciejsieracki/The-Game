@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
+import { translator } from '../i18n/testTranslator.mjs';
+
+const t = translator('pl');
 import { createSaveLoadActions, createSaveStore, LAST_SAVE_STORAGE_KEY, NoSaveError } from './saveLoad.ts';
 import { renderSaveLoadPanel } from '../ui/saveLoadPanel.ts';
 import { buildRivalRows, ownerLabelsFromState, civColorsFromCatalog, renderRivalsPanel } from '../ui/rivalsPanel.ts';
@@ -98,7 +101,7 @@ test('panel DOM: Wczytaj wyszarzone bez zapisu; zapis → klik Wczytaj → onLoa
   const backend = fakeBackend({ loadGeneration: 12 });
   const actions = make(backend);
   const loaded = [];
-  document.body.append(renderSaveLoadPanel(document, { actions, isCurrent: () => true, onLoaded: (o) => loaded.push(o) }));
+  document.body.append(renderSaveLoadPanel(document, { t, actions, isCurrent: () => true, onLoaded: (o) => loaded.push(o) }));
   const save = document.querySelector('button[data-action="save-game"]');
   const load = document.querySelector('button[data-action="load-game"]');
   assert.equal(save.textContent, 'Zapisz grę');
@@ -122,7 +125,7 @@ test('panel DOM: błąd wczytania odblokowuje przyciski i pokazuje komunikat', a
   const store = createSaveStore(null);
   store.set('{}');
   const actions = createSaveLoadActions({ ...fakeBackend({ reject: 'zły zapis' }), store });
-  document.body.append(renderSaveLoadPanel(document, { actions, isCurrent: () => true, onLoaded: () => assert.fail('nie powinno') }));
+  document.body.append(renderSaveLoadPanel(document, { t, actions, isCurrent: () => true, onLoaded: () => assert.fail('nie powinno') }));
   document.querySelector('button[data-action="load-game"]').click();
   await flush();
   assert.match(document.querySelector('[data-role="save-load-status"]').textContent, /zły zapis/);
@@ -163,21 +166,21 @@ test('rywale: wiersze z DTO (AI vs miasto-państwo, miasta po właścicielu, kol
   const colors = civColorsFromCatalog(civs);
   assert.equal(colors.get('rzym'), '#aa2222');
   assert.equal(colors.has('grecja'), false, 'niepoprawny kolorHex odrzucony');
-  const rows = buildRivalRows(stateDto, colors);
+  const rows = buildRivalRows(stateDto, colors, t);
   assert.deepEqual(rows.map((r) => [r.ownerId, r.kind, r.cityNames, r.color]), [
     [2, 'ai', ['Rzym', 'Kapua'], '#aa2222'],
     [3, 'city-state', ['Sparta'], undefined],
     [4, 'city-state', [], undefined],
   ]);
-  assert.deepEqual(buildRivalRows({ cities: [], startPlan: null }, colors), []);
+  assert.deepEqual(buildRivalRows({ cities: [], startPlan: null }, colors, t), []);
 });
 
 test('rywale: stan bez ownerLabels (stary sejw) zachowuje zapasową nazwę', () => {
   const legacy = { ...stateDto, ownerLabels: undefined };
-  const rows = buildRivalRows(legacy, new Map());
+  const rows = buildRivalRows(legacy, new Map(), t);
   assert.equal(rows.find((r) => r.ownerId === 4).name, 'Miasto-państwo 4');
   const { document } = new JSDOM('<!doctype html><body></body>').window;
-  const items = [...renderRivalsPanel(document, legacy, new Map()).querySelectorAll('li')];
+  const items = [...renderRivalsPanel(document, legacy, new Map(), t).querySelectorAll('li')];
   assert.match(items[2].textContent, /Miasto-państwo 4 — miasto-państwo, jeszcze bez miast/);
 });
 
@@ -192,7 +195,7 @@ test('rywale: ownerLabels walidowane w runtime (zły typ, duplikat, zbyt długa 
 
 test('rywale: panel DOM renderuje listę z atrapy DTO; brak rywali = brak sekcji', () => {
   const { document } = new JSDOM('<!doctype html><body></body>').window;
-  const panel = renderRivalsPanel(document, stateDto, civColorsFromCatalog(civs));
+  const panel = renderRivalsPanel(document, stateDto, civColorsFromCatalog(civs), t);
   document.body.append(panel);
   assert.match(panel.querySelector('h2').textContent, /Rywale AI \(1\) i miasta-państwa \(2\)/);
   const items = [...document.querySelectorAll('li')];
@@ -203,13 +206,13 @@ test('rywale: panel DOM renderuje listę z atrapy DTO; brak rywali = brak sekcji
   assert.match(items[2].textContent, /Ondini · Zulusi · miasto-państwo, jeszcze bez miast/);
   assert.doesNotMatch(items[2].textContent, /Miasto-państwo 4/);
   assert.equal(items[0].querySelector('[data-role="rival-color"]').style.color, 'rgb(170, 34, 34)');
-  assert.equal(renderRivalsPanel(document, { cities: [], startPlan: { aiOwners: [] } }, new Map()), null);
+  assert.equal(renderRivalsPanel(document, { cities: [], startPlan: { aiOwners: [] } }, new Map(), t), null);
 });
 
 test('main.ts: zapis/wczytanie i rywale podpięte do prezentacji sesji', () => {
   const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
-  assert.match(source, /renderRivalsPanel\(document, state, civColors\)/);
+  assert.match(source, /renderRivalsPanel\(document, state, civColors, t\)/);
   assert.match(source, /renderSaveLoadPanel<SessionState>\(document, \{/);
-  assert.match(source, /presentSession\(outcome\.state, outcome\.rendered, 'Gra wczytana\.'\)/);
+  assert.match(source, /presentSession\(outcome\.state, outcome\.rendered, 'session-notice-loaded'\)/);
   assert.match(source, /activeGeneration = outcome\.sessionGeneration;/);
 });

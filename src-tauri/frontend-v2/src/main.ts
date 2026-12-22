@@ -70,6 +70,14 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** Sets the element text from `text()` now and again on every redraw of the view (language change). */
+function bindText<E extends Element>(redraws: Array<() => void>, element: E, text: () => string): E {
+  const draw = () => { element.textContent = text(); };
+  draw();
+  redraws.push(draw);
+  return element;
+}
+
 function createParams(params: NewGameParams): StartGameParams {
   // `rivals` is deliberately omitted. Serde's documented StartGameParams default is 6,
   // and Rust marks that feature NOT_IMPLEMENTED; it is not mapped from cityStatesCount.
@@ -104,9 +112,9 @@ function createParams(params: NewGameParams): StartGameParams {
 async function boot(): Promise<void> {
   const app = document.getElementById('app');
   if (!app) throw new Error('frontend-v2: brak #app');
-  app.replaceChildren(node('h1', 'Civ The Game'), node('p', 'Łączenie z silnikiem Rust…'));
+  app.replaceChildren(node('h1', 'Civ The Game'), node('p', t('boot-connecting')));
   if (!isTauriAvailable()) {
-    app.replaceChildren(node('h1', 'Silnik Rust niedostępny'), node('p', 'Uruchom aplikację Tauri. Tryb MOCK nie zastępuje zwykłego startu.'));
+    app.replaceChildren(node('h1', t('boot-rust-unavailable-title')), node('p', t('boot-rust-unavailable-text')));
     return;
   }
 
@@ -130,7 +138,7 @@ async function boot(): Promise<void> {
   try {
     initialCatalog = await createNewGameCatalogReader(tauriTransport).load();
   } catch (error) {
-    app.replaceChildren(node('h1', 'Nie udało się połączyć z Rust'), node('p', errorText(error)));
+    app.replaceChildren(node('h1', t('boot-rust-connect-failed')), node('p', errorText(error)));
     return;
   }
 
@@ -138,10 +146,17 @@ async function boot(): Promise<void> {
   installStaticCatalog(initialCatalog as unknown as StaticCatalogDto);
   const shell = node('section');
   shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:24px;min-width:320px;';
-  shell.append(node('h1', 'Civ The Game — sesja Rust'));
-  const status = node('p', 'Katalog startowy odczytany z Rust.');
+  // Start screen texts; re-read on a language change.
+  const startRedraws: Array<() => void> = [];
+  shell.append(bindText(startRedraws, node('h1'), () => t('start-title')));
+  let statusText = () => t('start-catalog-read');
+  const status = bindText(startRedraws, node('p'), () => statusText());
+  const setStatus = (text: () => string) => {
+    statusText = text;
+    status.textContent = text();
+  };
   shell.append(status);
-  const newGame = node('button', 'Nowa gra');
+  const newGame = bindText(startRedraws, node('button'), () => t('start-new-game'));
   newGame.type = 'button';
   shell.append(newGame);
   const startLanguageSwitch = createLanguageSwitch(document, languageSwitchOptions);
@@ -168,6 +183,7 @@ async function boot(): Promise<void> {
   let refreshSessionView: () => void = () => {};
   const refreshTranslatedViews = () => {
     document.documentElement.lang = getLanguage();
+    for (const draw of startRedraws) draw();
     startLanguageSwitch.refresh();
     mapViewToggle.update(mapViewToggle.status());
     refreshSessionView();
@@ -208,9 +224,9 @@ async function boot(): Promise<void> {
 
   const prepareQueries = async (input: NewGameFlowQueryInput) => {
     const missingEpochs = input.civilizations.find((civ) => civ.startEpochs.length === 0);
-    if (missingEpochs) throw new Error(`Katalog Rust nie zawiera epok startu cywilizacji: ${missingEpochs.id}`);
+    if (missingEpochs) throw new Error(t('error-missing-epochs', { civId: missingEpochs.id }));
     const selected = input.civilizations.find((civ) => civ.id === input.civKey);
-    if (!selected) throw new Error(`Brak wpisu cywilizacji w katalogu Rust: ${input.civKey}`);
+    if (!selected) throw new Error(t('error-missing-civ', { civKey: input.civKey }));
     // K2: cała macierz cywilizacja×epoka w JEDNYM żądaniu (`civ_availability_batch`), razem z resztą katalogu kreatora.
     const plan = planCivAvailabilityBatch(input.civilizations, input.epochIds);
     const baseKey = JSON.stringify(['base', input.mapSizeLabel, input.startEpochId, input.worldTypeLabel,
@@ -252,35 +268,56 @@ async function boot(): Promise<void> {
   let latestStartAttempt = 0;
   let activeGeneration = 0;
   let activeAttempt = 0;
+  // Settings section of the current session view; its open state survives a rebuild of the view.
+  let sessionSettings: HTMLDetailsElement | null = null;
 
   // Prezentacja stanu sesji; wołana po CreateSession i po `found_first_city` (ta sama generacja, nowy stan).
-  const presentSession = (state: SessionState, rendered: RenderSessionSnapshot, notice?: string): void => {
+  const presentSession = (
+    state: SessionState,
+    rendered: RenderSessionSnapshot,
+    notice?: 'session-notice-founded' | 'session-notice-loaded',
+  ): void => {
     // Generacja i próba bieżącej sesji (ustawiane przy CreateSession i LoadGame); zamknięte na czas tej prezentacji.
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')
-      : 'Brak listy unsupportedFeatures w odpowiedzi Rust.';
-    const mapSummary = typeof state.map?.width === 'number' && typeof state.map?.height === 'number'
-      ? `Rust zwrócił mapę ${state.map.width} × ${state.map.height} (${typeof state.map.tileCount === 'number' ? state.map.tileCount : 'brak liczby'} kafli).`
-      : 'Odpowiedź nie zawierała rozmiaru mapy.';
+      : null;
     const result = node('section');
     // `#app` centres its child (index.html); auto margins keep a tall view scrollable from its top
     // instead of pushing the title, settings and city action above the screen.
     result.style.margin = 'auto 0';
-    result.append(node('h1', 'Sesja utworzona przez Rust'));
+    // Every text of this view is re-read on a language change (`refreshSessionView`); state stays.
+    const redraws: Array<() => void> = [];
+    const append = (tag: 'h1' | 'h2' | 'p' | 'pre', text: () => string) => {
+      result.append(bindText(redraws, node(tag), text));
+    };
+    append('h1', () => t('session-title'));
     const settingsPanel = createSettingsPanel(document, t, createLanguageSwitch(document, languageSwitchOptions));
+    settingsPanel.element.open = sessionSettings?.open ?? false;
+    sessionSettings = settingsPanel.element;
     let redrawHexInfo: () => void = () => {};
     refreshSessionView = () => {
       settingsPanel.refresh();
+      for (const draw of redraws) draw();
       redrawHexInfo();
     };
     result.append(settingsPanel.element);
-    result.append(node('p', `sessionId: ${state.sessionId}`));
-    result.append(node('p', `Cywilizacja ID (odpowiedź Rust): ${typeof state.params?.civId === 'string' ? state.params.civId : 'brak pola civId w odpowiedzi Rust'}`));
-    result.append(node('p', `Cywilizacja (odpowiedź Rust): ${typeof state.params?.civName === 'string' ? state.params.civName : 'brak pola civName w odpowiedzi Rust'}`));
-    result.append(node('p', `Tura: ${typeof state.turn === 'number' ? state.turn : '—'}`));
-    result.append(node('p', mapSummary));
+    append('p', () => t('session-id', { id: String(state.sessionId) }));
+    append('p', () => t('session-civ-id', {
+      value: typeof state.params?.civId === 'string' ? state.params.civId : t('session-civ-id-missing'),
+    }));
+    append('p', () => t('session-civ-name', {
+      value: typeof state.params?.civName === 'string' ? state.params.civName : t('session-civ-name-missing'),
+    }));
+    append('p', () => t('session-turn', { turn: typeof state.turn === 'number' ? String(state.turn) : '—' }));
+    append('p', () => typeof state.map?.width === 'number' && typeof state.map?.height === 'number'
+      ? t('session-map-summary', {
+        width: String(state.map.width),
+        height: String(state.map.height),
+        count: typeof state.map.tileCount === 'number' ? String(state.map.tileCount) : t('session-map-count-missing'),
+      })
+      : t('session-map-missing'));
     // Gracz bez miasta (web `isAwaitingFirstPlayerCity`): akcja zakłada stolicę na heksie zaznaczonym kliknięciem
     // (R-CLAUDE-MAPA-KLIK-B; web `handleFoundCityMapClick`), a bez zaznaczenia — na heksie startowym z planu Rust.
     let pickedHex: MapCoord | null = null;
@@ -289,19 +326,31 @@ async function boot(): Promise<void> {
       sessionGeneration,
       action: foundFirstCity,
       getSelectedHex: () => pickedHex,
+      t,
+      registerRedraw: (draw) => { redraws.push(draw); },
       // Nowy start gry w trakcie zakładania unieważnia wynik (jak render po CreateSession).
       isCurrent: () => attempt === latestStartAttempt,
       onFounded: (outcome) => {
         if (!shouldPresentRenderResult(attempt, latestStartAttempt, sessionGeneration, outcome.rendered)) return;
-        presentSession(outcome.state, outcome.rendered, 'Miasto założone.');
+        presentSession(outcome.state, outcome.rendered, 'session-notice-founded');
       },
     });
     if (cityPanel) result.append(cityPanel);
     // Rywale AI i miasta-państwa z DTO (`startPlan.aiOwners`, `cities`); kolor z katalogu.
-    const rivalsPanel = renderRivalsPanel(document, state, civColors);
-    if (rivalsPanel) result.append(rivalsPanel);
+    let rivalsPanel = renderRivalsPanel(document, state, civColors, t);
+    if (rivalsPanel) {
+      result.append(rivalsPanel);
+      redraws.push(() => {
+        const next = renderRivalsPanel(document, state, civColors, t);
+        if (!rivalsPanel || !next) return;
+        rivalsPanel.replaceWith(next);
+        rivalsPanel = next;
+      });
+    }
     result.append(renderSaveLoadPanel<SessionState>(document, {
       actions: saveLoad,
+      t,
+      registerRedraw: (draw) => { redraws.push(draw); },
       isCurrent: () => attempt === latestStartAttempt,
       onLoaded: (outcome) => {
         // Wczytanie zastępuje sesję: nowa generacja, nowa „próba” (unieważnia wyniki starej sesji).
@@ -310,18 +359,23 @@ async function boot(): Promise<void> {
         if (!shouldPresentRenderResult(loadAttempt, latestStartAttempt, outcome.sessionGeneration, outcome.rendered)) return;
         activeGeneration = outcome.sessionGeneration;
         activeAttempt = loadAttempt;
-        presentSession(outcome.state, outcome.rendered, 'Gra wczytana.');
+        presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
       },
     }));
-    if (notice) result.append(node('p', notice));
-    result.append(node('p', `RenderClient odebrał mapę ${rendered.map.width} × ${rendered.map.height} i pierwszą ramkę tury ${rendered.frame.turn} dla sessionGeneration ${rendered.sessionGeneration}.`));
-    result.append(node('p', 'Mapa poniżej jest zbudowana z DTO tej odpowiedzi RenderClient. To podgląd SVG, nie obraz natywnej sceny 3D.'));
+    if (notice) append('p', () => t(notice));
+    append('p', () => t('session-render-info', {
+      width: String(rendered.map.width),
+      height: String(rendered.map.height),
+      turn: String(rendered.frame.turn),
+      generation: String(rendered.sessionGeneration),
+    }));
+    append('p', () => t('session-map-preview'));
     let projection: ReturnType<typeof projectVisibleMap>;
     try {
       projection = projectVisibleMap(rendered.map);
     } catch (error) {
       // Sesja już istnieje w Rust (CreateSession potwierdzony, ta sama generacja) — nie udawaj błędu mutacji.
-      result.append(node('p', `Nie można narysować mapy: ${errorText(error)}`));
+      append('p', () => t('session-map-error', { message: errorText(error) }));
       app.replaceChildren(result);
       return;
     }
@@ -332,11 +386,18 @@ async function boot(): Promise<void> {
       height: rendered.map.height,
       sessionGeneration: rendered.sessionGeneration,
     });
+    const drawMapLabel = () => svg.setAttribute('aria-label', t('session-map-aria', {
+      width: String(rendered.map.width),
+      height: String(rendered.map.height),
+      generation: String(rendered.sessionGeneration),
+    }));
+    drawMapLabel();
+    redraws.push(drawMapLabel);
     mapFigure.append(svg);
     // Wybór heksa kliknięciem (odwrotna projekcja, R-CLAUDE-MAPA-KLIK-A): obrys + zdarzenie `hexSelected`; część B użyje go do stolicy/panelu kafla.
     const hexInfo = node('div');
     hexInfo.setAttribute('data-hex-selection', '');
-    hexInfo.append(node('p', 'Kliknij mapę, aby wybrać heks.'));
+    hexInfo.append(bindText(redraws, node('p'), () => t('session-click-hex')));
     const foundAvailability = foundFirstCityAvailability(state);
     attachHexSelection(svg, {
       width: rendered.map.width,
@@ -350,13 +411,13 @@ async function boot(): Promise<void> {
           isCurrent: () => pickedHex === hex,
           registerRedraw: (redraw) => { redrawHexInfo = redraw; },
         });
-        if (cityPanel && foundAvailability.available) setFoundCityTarget(cityPanel, hex, foundAvailability.position);
+        if (cityPanel && foundAvailability.available) setFoundCityTarget(cityPanel, hex, foundAvailability.position, t);
       },
     });
     mapFigure.append(hexInfo);
     result.append(mapFigure);
     const renderData = node('details');
-    renderData.append(node('summary', 'Dane mapy i pierwszej ramki RenderClient'));
+    renderData.append(bindText(redraws, node('summary'), () => t('session-render-data')));
     const renderJson = node('pre');
     // Surowe DTO (MB przy dużych mapach) serializujemy dopiero po rozwinięciu — nie blokuje pierwszego rysunku.
     renderData.addEventListener('toggle', () => {
@@ -369,28 +430,28 @@ async function boot(): Promise<void> {
     });
     renderData.append(renderJson);
     result.append(renderData);
-    result.append(node('h2', 'Ustawienia oznaczone przez Rust jako niewykonywane'));
-    result.append(node('pre', unsupported));
+    append('h2', () => t('session-unsupported-title'));
+    append('pre', () => unsupported ?? t('session-unsupported-missing'));
     app.replaceChildren(result);
   };
 
   const startButton = async () => {
     if (flow) return;
     newGame.disabled = true;
-    status.textContent = 'Otwieranie kreatora z katalogiem Rust…';
+    setStatus(() => t('start-opening-wizard'));
     try {
       flow = await import('./ui/newGameFlow');
       flow.showNewGameFlow({
         previewAvailable: false,
         hotSeatSupported: false,
-        startNotice: 'Pole rivals jest nieedytowalne: serde użyje wartości domyślnej Rust 6 i oznacza je NOT_IMPLEMENTED. Liczba miast-państw pozostaje osobnym parametrem. Ustawienia „Wymagaj rozpatrzenia ofert przed końcem tury”, „Wojna epoki z udziałem gracza” i „Automatyzacja budowy” nie należą do CreateSession; w tym kreatorze są nieaktywne i nie zostaną zastosowane do sesji. Podgląd i hot-seat nie są dostępne.',
+        startNotice: t('start-notice'),
         prepareQueries,
         onCancel: () => {
           latestStartAttempt = ++nextStartAttempt;
           flow?.hideNewGameFlow();
           flow = null;
           newGame.disabled = false;
-          status.textContent = 'Kreator zamknięty. Brak nowej sesji.';
+          setStatus(() => t('start-wizard-closed'));
         },
         onStart: async (newGameParams) => {
           const attempt = ++nextStartAttempt;
@@ -398,15 +459,15 @@ async function boot(): Promise<void> {
           // before the new CreateSession response can be delayed or rejected.
           latestStartAttempt = attempt;
           const params = createParams(newGameParams);
-          status.textContent = 'Wysyłanie jednego CreateSession do Rust…';
+          setStatus(() => t('start-sending'));
           try {
             const response = await controller.send<SessionState>({ kind: 'create_session', params });
             const state = response.result.state;
             if (!state || typeof state.sessionId !== 'string') {
-              throw new Error('Rust zwrócił odpowiedź bez sessionId; wynik mutacji jest niejednoznaczny. Nie ponawiamy CreateSession.');
+              throw new Error(t('error-no-session-id'));
             }
             if (!isSessionGeneration(response.sessionGeneration)) {
-              throw new Error('Rust nie zwrócił tokenu sessionGeneration z tej mutacji. Nie ponawiamy CreateSession.');
+              throw new Error(t('error-no-generation'));
             }
             const sessionGeneration = response.sessionGeneration;
             // format 2 = kompaktowe DTO (R-CLAUDE-RENDER-PAYLOAD); dekoder przywraca pełne typy, a odpowiedź bez formatu 2 przechodzi bez zmian.
@@ -416,7 +477,7 @@ async function boot(): Promise<void> {
             }));
             if (attempt !== latestStartAttempt) return;
             if (!shouldPresentRenderResult(attempt, latestStartAttempt, sessionGeneration, rendered)) {
-              throw new Error('RenderClient zwrócił mapę/ramkę z innej lub nieoznaczonej generacji sesji.');
+              throw new Error(t('error-stale-render'));
             }
             activeGeneration = sessionGeneration;
             activeAttempt = attempt;
@@ -426,15 +487,15 @@ async function boot(): Promise<void> {
             if (attempt !== latestStartAttempt) return;
             flow?.hideNewGameFlow();
             app.replaceChildren(
-              node('h1', 'CreateSession nie potwierdził wyniku'),
-              node('p', `Wynik może być niejednoznaczny. Nie ponowiono mutacji. ${errorText(error)}`),
+              node('h1', t('create-unconfirmed-title')),
+              node('p', t('create-unconfirmed-text', { message: errorText(error) })),
             );
           }
         },
       });
     } catch (error) {
       newGame.disabled = false;
-      status.textContent = `Nie udało się otworzyć kreatora: ${errorText(error)}`;
+      setStatus(() => t('start-wizard-open-failed', { message: errorText(error) }));
     }
   };
   newGame.addEventListener('click', () => { void startButton(); });

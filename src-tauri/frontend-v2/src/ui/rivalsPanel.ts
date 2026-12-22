@@ -9,7 +9,9 @@
  * Etykiety właścicieli (`state.ownerLabels`, = web `ownerDiploLabel` `main.ts:10500`, np.
  * „Sparta · Grecy · miasto-państwo”) liczy silnik; front używa `label` 1:1, bez doklejania sufiksu.
  * Moduł jest wyłącznie widokiem: nic nie liczy poza grupowaniem miast po właścicielu.
+ * Texts are `rivals-*` keys of `locales/<lang>/session.ftl` through the injected `t()`; names and labels come from Rust.
  */
+import type { Translate } from './hexTileYieldSection.ts';
 import { safeKolorHex } from './kolorHex.ts';
 
 export interface RivalsState {
@@ -80,7 +82,7 @@ function ownerIds(values: ReadonlyArray<unknown> | null | undefined): number[] {
 }
 
 /** Wiersze rywali: rejestr AI + miasta-państwa, bez duplikatów, w kolejności rejestru. */
-export function buildRivalRows(state: RivalsState | null | undefined, colors: ReadonlyMap<string, string>): RivalRow[] {
+export function buildRivalRows(state: RivalsState | null | undefined, colors: ReadonlyMap<string, string>, t: Translate): RivalRow[] {
   const plan = state?.startPlan;
   if (!plan) return [];
   const labels = ownerLabelsFromState(state?.ownerLabels);
@@ -106,10 +108,10 @@ export function buildRivalRows(state: RivalsState | null | undefined, colors: Re
   for (const entry of plan.aiOwners ?? []) {
     if (typeof entry.ownerId !== 'number' || !Number.isInteger(entry.ownerId)) continue;
     const civId = typeof entry.civId === 'string' && entry.civId ? entry.civId : null;
-    const name = typeof entry.displayName === 'string' && entry.displayName ? entry.displayName : (civId ?? `Gracz ${entry.ownerId}`);
+    const name = typeof entry.displayName === 'string' && entry.displayName ? entry.displayName : (civId ?? t('rivals-player-fallback', { id: String(entry.ownerId) }));
     ensure(entry.ownerId, name, civId);
   }
-  for (const ownerId of cityStates) ensure(ownerId, `Miasto-państwo ${ownerId}`, null);
+  for (const ownerId of cityStates) ensure(ownerId, t('rivals-city-state-fallback', { id: String(ownerId) }), null);
   for (const city of state?.cities ?? []) {
     if (typeof city.ownerId !== 'number') continue;
     const row = rows.get(city.ownerId);
@@ -123,14 +125,15 @@ export function renderRivalsPanel(
   doc: Document,
   state: RivalsState | null | undefined,
   colors: ReadonlyMap<string, string>,
+  t: Translate,
 ): HTMLElement | null {
-  const rows = buildRivalRows(state, colors);
+  const rows = buildRivalRows(state, colors, t);
   if (rows.length === 0) return null;
   const section = doc.createElement('section');
   section.dataset.role = 'rivals';
   const heading = doc.createElement('h2');
   const aiCount = rows.filter((r) => r.kind === 'ai').length;
-  heading.textContent = `Rywale AI (${aiCount}) i miasta-państwa (${rows.length - aiCount})`;
+  heading.textContent = t('rivals-title', { ai: String(aiCount), cityStates: String(rows.length - aiCount) });
   section.append(heading);
   const list = doc.createElement('ul');
   for (const row of rows) {
@@ -141,10 +144,10 @@ export function renderRivalsPanel(
     swatch.dataset.role = 'rival-color';
     swatch.textContent = '■';
     if (row.color) swatch.style.color = row.color;
-    const cities = row.cityNames.length > 0 ? `miasta: ${row.cityNames.join(', ')}` : 'jeszcze bez miast';
+    const cities = row.cityNames.length > 0 ? t('rivals-cities', { names: row.cityNames.join(', ') }) : t('rivals-no-cities');
     // Engine label already carries the city-state suffix; the kind word is added only for AI rows
     // and for the unlabelled fallback, never twice.
-    const kind = row.kind === 'ai' ? ' — rywal AI' : (row.fromLabel ? '' : ' — miasto-państwo');
+    const kind = row.kind === 'ai' ? ` — ${t('rivals-kind-ai')}` : (row.fromLabel ? '' : ` — ${t('rivals-kind-city-state')}`);
     item.append(swatch, doc.createTextNode(` ${row.name}${kind}, ${cities}`));
     list.append(item);
   }
