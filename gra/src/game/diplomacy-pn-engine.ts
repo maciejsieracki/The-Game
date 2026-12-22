@@ -139,6 +139,14 @@ export interface DiploPairMeta {
    * Brak pola = brak okna (stare zapisy i pary poza oknem).
    */
   truceEndTurn?: number;
+  /** C22 #43: explicit direction/current episode for the alliance-conflict chooser; old saves may omit it. */
+  allianceConflictWarEpisodeSeq?: number;
+  allianceConflictWarDirection?: {
+    attackerId: number;
+    victimId: number;
+    episodeId: string;
+    state: 'active' | 'truce-suspended';
+  };
   /**
    * Odwet (C-WIAR-ODWET=A) — ostatnie przewinienie w TEJ parze otwierające prawo
    * do bezkarnej (bez N1/N2) wojny odwetowej w oknie `wiarygodnoscOdwetOknoTur`

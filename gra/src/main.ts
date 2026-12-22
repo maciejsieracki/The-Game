@@ -1745,6 +1745,22 @@ import {
   type BarbarianCooperationGraceState,
   recordBarbarianCooperationGrace,
 } from './game/diplomacy-treaties';
+import {
+  readAllianceConflictSnapshot,
+  validateSnapshotChoice,
+  type AllianceConflictOffer,
+  type AllianceConflictSnapshot,
+} from './game/alliance-conflict-adapter';
+import type { AllianceConflictChoice } from './game/alliance-conflict-core';
+import { showAllianceConflictChooser } from './ui/allianceConflictChooser';
+import {
+  currentWarDirectionsFromPairMeta,
+  endWarEpisode,
+  recordNewWarEpisode,
+  resumeWarEpisode,
+  suspendWarEpisode,
+  type AllianceConflictWarMeta,
+} from './game/alliance-conflict-war-ledger';
 // R-WEB-WAR-AGGRESSOR-FLAG-Q1: flaga agresora + casus belli (stan modułu, zapis w meta).
 import {
   type WarCause,
@@ -10931,6 +10947,18 @@ async function boot(): Promise<void> {
     const diplomacyRelations = new Map<string, Relation>();
     /** D4-WYMIANA-PN: meta per para (limit PN/turę, dobra wola). */
     const diplomacyPairMeta = new Map<string, DiploPairMeta>();
+    /** C22 #43: game-scoped identity for directed war episodes; saved and restored with pair metadata. */
+    let allianceConflictGameScope = 'uninitialized';
+    let allianceConflictGameScopeSeq = 0;
+    function resetAllianceConflictGameScope(): string {
+      allianceConflictGameScopeSeq++;
+      allianceConflictGameScope = `${Date.now().toString(36)}-${allianceConflictGameScopeSeq.toString(36)}`;
+      return allianceConflictGameScope;
+    }
+    function resetAllianceConflictWarStateForNewGame(): void {
+      resetAllianceConflictGameScope();
+      diplomacyPairMeta.clear();
+    }
     /** R-WEB-DIPLO-TICK-WAR-BRAKE-Q1 r2 (P6): licznik kryzysu Zaufania per para (klucz diploPairKey). Save/load. */
     const diplomacyCrisisCounters = new Map<string, number>();
     /** R-WEB-DIPLO-WAR-DECLARE-ZERO-TRUST-Q1 (obrona r1): pary, którym pokazano ostrzeżenie w BIEŻĄCYM epizodzie zera. Czyszczone, gdy wpis licznika znika. */
@@ -12055,7 +12083,7 @@ async function boot(): Promise<void> {
       aiPracaPoolByOwner.clear();
       aiNaukaPoolByOwner.clear();
       aiBadanaByOwner.clear();
-      diplomacyPairMeta.clear();
+      resetAllianceConflictWarStateForNewGame();
       diplomacyCrisisCounters.clear();
       diplomacyTradeStreak.clear();
       diplomacyFactorLog.clear();
@@ -12508,9 +12536,18 @@ async function boot(): Promise<void> {
     const diploWarEndLogOn = (): boolean =>
       typeof location !== 'undefined' && /[?&]civTest=1/.test(location.search);
 
-    function setDiploRelation(a: number, b: number, rel: Relation, newsOpts?: { truce?: boolean }): void {
+    function setDiploRelation(
+      a: number,
+      b: number,
+      rel: Relation,
+      newsOpts?: { truce?: boolean; warDirection?: { attackerId: number; victimId: number } },
+    ): void {
       const key = a < b ? `${a}_${b}` : `${b}_${a}`;
       const prevStatus = diplomacyRelations.get(key)?.status;
+      if (rel.status === 'wojna' && prevStatus !== 'wojna' && newsOpts?.warDirection
+          && diploPairKey(newsOpts.warDirection.attackerId, newsOpts.warDirection.victimId) !== key) {
+        throw new TypeError(`war direction does not match relation pair ${key}`);
+      }
       // R-WEB-WAR-END-REASON-LOG-Q1: start bieżącej wojny sprzed zmiany (czyszczony niżej) — do turyWojny.
       const prevWojnaStartTura = (diplomacyPairMeta.get(diploPairKey(a, b)) as (DiploPairMeta & { wojnaStartTura?: number }) | undefined)?.wojnaStartTura;
       diplomacyRelations.set(key, rel);
@@ -12518,13 +12555,26 @@ async function boot(): Promise<void> {
       // forced wars, and truce expiry on the exact turn, and preserves the start through save/load.
       if (rel.status === 'wojna' && prevStatus !== 'wojna') {
         const meta = getDiploPairMeta(a, b) as DiploPairMeta & { wojnaStartTura?: number };
+        let nextMeta = meta as DiploPairMeta & { wojnaStartTura?: number };
+        if (newsOpts?.warDirection) {
+          const direction = newsOpts.warDirection;
+          nextMeta = recordNewWarEpisode(
+            meta, allianceConflictGameScope, turn, direction.attackerId, direction.victimId,
+          ) as DiploPairMeta & { wojnaStartTura?: number };
+        } else if (meta.allianceConflictWarDirection?.state === 'truce-suspended') {
+          nextMeta = resumeWarEpisode(meta) as DiploPairMeta & { wojnaStartTura?: number };
+        }
         // R-WEB-DIPLO-WAR-BATTLE-COUNTER-Q1: nowa wojna = licznik punktów bitew od zera.
-        const base = resetWarBattlePoints(meta);
+        const base = resetWarBattlePoints(nextMeta);
         if (meta.wojnaStartTura === undefined) setDiploPairMeta(a, b, { ...base, wojnaStartTura: turn } as DiploPairMeta);
         else setDiploPairMeta(a, b, base as DiploPairMeta);
       } else if (prevStatus === 'wojna' && rel.status !== 'wojna') {
         const meta = getDiploPairMeta(a, b) as DiploPairMeta & { wojnaStartTura?: number };
-        if (meta.wojnaStartTura !== undefined) setDiploPairMeta(a, b, { ...meta, wojnaStartTura: undefined } as DiploPairMeta);
+        const transitioned = newsOpts?.truce ? suspendWarEpisode(meta) : endWarEpisode(meta);
+        const withWarStartCleared = meta.wojnaStartTura === undefined
+          ? transitioned
+          : { ...transitioned, wojnaStartTura: undefined };
+        setDiploPairMeta(a, b, resetWarBattlePoints(withWarStartCleared) as DiploPairMeta);
         // R-WEB-DIPLO-WAR-BATTLE-COUNTER-Q1: koniec wojny — licznik nieczytelny (zerowany).
         if (meta.wojnaBitwyPkt !== undefined) setDiploPairMeta(a, b, resetWarBattlePoints(getDiploPairMeta(a, b)) as DiploPairMeta);
       }
@@ -12559,6 +12609,29 @@ async function boot(): Promise<void> {
       // „OBLĘŻENIE” i blokada rekrutacji wisiały po zawarciu pokoju przez resztę tury gracza (okno widoczne w UI).
       // Wspólny punkt dla gracza, AI i państw-miast (setDiploRelation = jedyny punkt zmiany statusu pary).
       if (prevStatus === 'wojna' && rel.status !== 'wojna') validateActiveSieges();
+      if (prevStatus !== rel.status) pruneStaleAllianceConflictPending();
+    }
+
+    /** Remove required-choice rows as soon as their principal war or either alliance ends. */
+    function pruneStaleAllianceConflictPending(): void {
+      let changed = false;
+      for (let i = pendingDiplomacyInbox.length - 1; i >= 0; i--) {
+        const row = pendingDiplomacyInbox[i]!;
+        const conflict = row.allianceConflict;
+        if (!conflict || allianceConflictChoiceInProgress.has(row.id)) continue;
+        const live = getDiploRelation(conflict.attackerId, conflict.victimId).status === 'wojna'
+          && allianceFormalKindBetween(activeDeals, conflict.recipientOwnerId, conflict.attackerId) !== null
+          && allianceFormalKindBetween(activeDeals, conflict.recipientOwnerId, conflict.victimId) !== null;
+        if (live) continue;
+        pendingDiplomacyInbox.splice(i, 1);
+        allianceConflictChoiceInProgress.delete(row.id);
+        allianceConflictChooserOpen.delete(row.id);
+        const close = allianceConflictChooserCloseById.get(row.id);
+        allianceConflictChooserCloseById.delete(row.id);
+        close?.();
+        changed = true;
+      }
+      if (changed) refreshD1bHud();
     }
 
     function refreshCityMapOutlines(): void {
@@ -12575,6 +12648,19 @@ async function boot(): Promise<void> {
 
     function setDiploPairMeta(a: number, b: number, meta: DiploPairMeta): void {
       diplomacyPairMeta.set(diploPairKey(a, b), meta);
+    }
+
+    function allianceConflictSnapshotFor(
+      ownerId: number,
+      offer?: AllianceConflictOffer,
+    ): ReturnType<typeof readAllianceConflictSnapshot> {
+      return readAllianceConflictSnapshot(
+        ownerId,
+        activeDeals,
+        diplomacyRelations,
+        currentWarDirectionsFromPairMeta(diplomacyPairMeta as Map<string, AllianceConflictWarMeta>),
+        offer,
+      );
     }
 
     /**
@@ -13008,7 +13094,7 @@ async function boot(): Promise<void> {
           setDiploPairMeta(declarer, me, withWarTyp({ ...metaD, wojnaOdTury: turn, n1Zastosowany: false }, 'naturalna'));
           breakTreatiesOnWar(declarer, me, false, { bezKary: true });
           applyAllianceObligationsOnWar(declarer, me);
-          setDiploRelation(declarer, me, applyDiploEventTracked(declarer, me, getDiploRelation(declarer, me), 'wojna_wypowiedziana'));
+          setDiploRelation(declarer, me, applyDiploEventTracked(declarer, me, getDiploRelation(declarer, me), 'wojna_wypowiedziana'), { warDirection: { attackerId: declarer, victimId: me } });
           // Wojna koalicyjna = casus belli (zerowe Zaufanie + izolacja gracza): bez flagi agresora.
           zarejestrujWypowiedzenie(declarer, turn, 'hamulec');
           pruneTributeNegotiationsBetween(declarer, me);
@@ -13101,6 +13187,7 @@ async function boot(): Promise<void> {
           declarer,
           victim,
           applyDiploEventTracked(declarer, victim, getDiploRelation(declarer, victim), 'wojna_wypowiedziana'),
+          { warDirection: { attackerId: declarer, victimId: victim } },
         );
         // R-WEB-WAR-AGGRESSOR-FLAG-Q1: wojna z progu (hamulec) NIE nadaje flagi agresora.
         zarejestrujWypowiedzenie(declarer, turn, 'hamulec');
@@ -14852,6 +14939,7 @@ async function boot(): Promise<void> {
         ME(),
         ownerId,
         applyDiploEventTracked(ME(), ownerId, getDiploRelation(ME(), ownerId), 'wojna_wypowiedziana'),
+        { warDirection: { attackerId: ME(), victimId: ownerId } },
       );
       // R-WEB-WAR-AGGRESSOR-FLAG-Q1: wypowiedzenie gracza — flaga tylko bez casus belli.
       zarejestrujWypowiedzenie(ME(), turn, przyczynaWypowiedzenia({ zlamanieRozejmu: truceBreachPlayer, casusBelliAktywny: maCasusBelliAktywne(ME(), ownerId, turn) }));
@@ -14915,7 +15003,7 @@ async function boot(): Promise<void> {
       }
       breakTreatiesOnWar(b, x, false, { bezKary: true });
       applyAllianceObligationsOnWar(b, x);
-      setDiploRelation(b, x, applyDiploEventTracked(b, x, getDiploRelation(b, x), 'wojna_wypowiedziana'));
+      setDiploRelation(b, x, applyDiploEventTracked(b, x, getDiploRelation(b, x), 'wojna_wypowiedziana'), { warDirection: { attackerId: b, victimId: x } });
       setDiploPairMeta(b, x, withWarTyp(getDiploPairMeta(b, x), 'wspolna'));
       zarejestrujWypowiedzenie(b, turn, 'wymuszona_inna');
       return true;
@@ -15247,7 +15335,7 @@ async function boot(): Promise<void> {
       }
       breakTreatiesOnWar(player, x, true, { bezKary: true });
       applyAllianceObligationsOnWar(player, x);
-      setDiploRelation(player, x, applyDiploEventTracked(player, x, getDiploRelation(player, x), 'wojna_wypowiedziana'));
+      setDiploRelation(player, x, applyDiploEventTracked(player, x, getDiploRelation(player, x), 'wojna_wypowiedziana'), { warDirection: { attackerId: player, victimId: x } });
       zarejestrujWypowiedzenie(player, turn, 'wymuszona_inna');
       pruneTributeNegotiationsBetween(player, x);
       pruneInvalidNegotiations();
@@ -15306,6 +15394,7 @@ async function boot(): Promise<void> {
           getDiploRelation(attackerId, defenderId),
           'wojna_wypowiedziana',
         ),
+        { warDirection: { attackerId, victimId: defenderId } },
       );
       // R-WEB-DIPLO-WAR-LIMIT-1-ERA-1-NATURAL-Q1: wojna z tej ścieżki = naturalna (nadpisuje stary tag pary).
       setDiploPairMeta(attackerId, defenderId, withWarTyp(getDiploPairMeta(attackerId, defenderId), 'naturalna'));
@@ -16550,6 +16639,8 @@ async function boot(): Promise<void> {
       id: string; ownerId: number; civName: string; cmdType: string; reason: string;
       /** R-WEB-DIPLO-ALLIANCE-JOIN-WAR-CALL-TO-ARMS-Q1: durable obligation snapshot. */
       allianceWar?: { warId: string; attackerId: number; victimId: number; targetId: number; recipientOwnerId?: number };
+      /** C22 #43: one durable mandatory choice when this human has both principal war owners as allies. */
+      allianceConflict?: { warId: string; attackerId: number; victimId: number; recipientOwnerId: number };
       goldOnce?: number;
       /** HANDEL-SUROWCE-CYKL (2026-07-24): dane 'zaproponuj_handel_surowiec', do odtworzenia cmd przy akceptacji. */
       surowiecKey?: string;
@@ -16560,6 +16651,14 @@ async function boot(): Promise<void> {
       resTurns?: number;
     }> = [];
     const allianceWarCallHistory: Array<{ id: string; warId: string; allyId: number; targetId: number; outcome: 'joined' | 'refused' | 'expired' }> = [];
+    const allianceConflictChoiceInProgress = new Set<string>();
+    const allianceConflictChooserOpen = new Set<string>();
+    const allianceConflictChooserCloseById = new Map<string, () => void>();
+    function closeAllAllianceConflictChoosers(): void {
+      for (const close of allianceConflictChooserCloseById.values()) close();
+      allianceConflictChooserCloseById.clear();
+      allianceConflictChooserOpen.clear();
+    }
 
     /**
      * R-HOTSEAT-ETAP8-DYPLOMACJA-DANE-Q1: kolejka propozycji dyplomatycznych MIĘDZY
@@ -21313,6 +21412,7 @@ async function boot(): Promise<void> {
       }
       for (const p of pendingDiplomacyInbox) {
         if (p.allianceWar && !isMe(p.allianceWar.recipientOwnerId ?? ME())) continue;
+        if (p.allianceConflict && !isMe(p.allianceConflict.recipientOwnerId)) continue;
         events.push({
           id: p.id,
           icon: '\u{1F91D}',
@@ -21469,6 +21569,7 @@ async function boot(): Promise<void> {
       const out: Array<{ id: string; ownerId: number }> = [];
       for (const p of pendingDiplomacyInbox) {
         if (p.allianceWar && !isMe(p.allianceWar.recipientOwnerId ?? ME())) continue;
+        if (p.allianceConflict && !isMe(p.allianceConflict.recipientOwnerId)) continue;
         if (dismissedSidePanelEventIds.has(p.id)) continue;
         out.push({ id: p.id, ownerId: p.ownerId });
       }
@@ -22559,6 +22660,7 @@ async function boot(): Promise<void> {
     function diploPendingTitle(cmdType: string): string {
       switch (cmdType) {
         case 'alliance_war_call': return 'Wezwanie sojusznicze do wojny';
+        case 'alliance_conflict_choice': return 'Wybór sojuszników w konflikcie';
         case 'zaproponuj_pokoj': return 'Propozycja pokoju';
         case 'zaproponuj_sojusz': return 'Propozycja sojuszu';
         case 'zaproponuj_handel': return 'Umowa wymiany';
@@ -23876,11 +23978,11 @@ async function boot(): Promise<void> {
     }
 
     function enqueueAllianceWarCall(allyId: number, attackerId: number, victimId: number, targetId: number): void {
-      if (!isMe(allyId) || targetId === ME()) return;
+      if (!isHuman(allyId) || targetId === allyId) return;
       // applyAllianceObligationsOnWar runs immediately before the principal relation changes
       // to war. Store the candidate here; response/load validation runs after that commit.
       const warId = `alliance-war-${turn}-${attackerId}-${victimId}`;
-      const id = `${warId}-call-${targetId}`;
+      const id = `${warId}-call-${targetId}-seat-${allyId}`;
       if (pendingDiplomacyInbox.some(p => p.id === id) || allianceWarCallHistory.some(entry => entry.id === id)) return;
       const requesterId = targetId === attackerId ? victimId : attackerId;
       pendingDiplomacyInbox.push({
@@ -23888,6 +23990,31 @@ async function boot(): Promise<void> {
         cmdType: 'alliance_war_call',
         reason: `Wypowiedz wojnę: ${ownerDiploLabel(targetId)}`,
         allianceWar: { warId, attackerId, victimId, targetId, recipientOwnerId: allyId },
+      });
+      refreshD1bHud();
+    }
+
+    function enqueueAllianceConflictChoice(recipientOwnerId: number, attackerId: number, victimId: number): void {
+      if (!isHuman(recipientOwnerId) || attackerId === victimId) return;
+      const warId = `alliance-war-${turn}-${attackerId}-${victimId}`;
+      const id = `${warId}-conflict-owner-${recipientOwnerId}`;
+      if (pendingDiplomacyInbox.some(p => p.id === id)) return;
+      // Replace any already queued individual call for this same principal war and seat.
+      // The chooser is the single durable decision row, so no duplicate refusal/join can fire.
+      for (let i = pendingDiplomacyInbox.length - 1; i >= 0; i--) {
+        const existing = pendingDiplomacyInbox[i]!;
+        if (existing.allianceWar?.warId === warId
+            && (existing.allianceWar.recipientOwnerId ?? ME()) === recipientOwnerId) {
+          pendingDiplomacyInbox.splice(i, 1);
+        }
+      }
+      pendingDiplomacyInbox.push({
+        id,
+        ownerId: recipientOwnerId,
+        civName: ownerDiploLabel(recipientOwnerId),
+        cmdType: 'alliance_conflict_choice',
+        reason: 'Wybierz zgodny zestaw sojuszników po wybuchu wojny między sojusznikami',
+        allianceConflict: { warId, attackerId, victimId, recipientOwnerId },
       });
       refreshD1bHud();
     }
@@ -23971,6 +24098,118 @@ async function boot(): Promise<void> {
       updateHud();
     }
 
+    function commitAllianceConflictChoice(
+      id: string,
+      reviewed: AllianceConflictSnapshot,
+      choice: AllianceConflictChoice,
+    ): void {
+      if (allianceConflictChoiceInProgress.has(id)) return;
+      const idx = pendingDiplomacyInbox.findIndex(p => p.id === id);
+      if (idx < 0) return;
+      const pending = pendingDiplomacyInbox[idx]!;
+      const conflict = pending.allianceConflict;
+      if (!conflict) throw new Error('To wezwanie konfliktowe nie jest już dostępne.');
+      const recipientOwnerId = conflict.recipientOwnerId;
+      if (!isMe(recipientOwnerId)) throw new Error('Przełącz na fotel przypisany do tego wyboru.');
+      if (getDiploRelation(conflict.attackerId, conflict.victimId).status !== 'wojna'
+          || !allianceFormalKindBetween(activeDeals, recipientOwnerId, conflict.attackerId)
+          || !allianceFormalKindBetween(activeDeals, recipientOwnerId, conflict.victimId)) {
+        throw new Error('Wojna lub sojusze zmieniły się. Otwórz ponownie aktualny wybór.');
+      }
+      const fresh = allianceConflictSnapshotFor(recipientOwnerId);
+      const validation = validateSnapshotChoice(choice, reviewed, fresh, ME());
+      if (!validation.valid || choice.mode !== 'forced-war' || choice.breakConsequence !== 'none') {
+        throw new Error('Wybór jest nieaktualny albo niezgodny z obecnym stanem. Sprawdź warianty ponownie.');
+      }
+      const retained = new Set(choice.retainedOwnerIds);
+      const dropped = choice.droppedOwnerIds.filter(ownerId => !retained.has(ownerId));
+      const requiredTargets = [...new Set(choice.obligations
+        .filter(ob => ob.required && retained.has(ob.alliedOwnerId))
+        .map(ob => ob.enemyOwnerId))].sort((a, b) => a - b);
+      for (const targetId of requiredTargets) {
+        if (allianceFormalKindBetween(activeDeals, recipientOwnerId, targetId) !== null && !dropped.includes(targetId)) {
+          throw new Error('Wybór pozostawiłby sojusz z wymaganym przeciwnikiem.');
+        }
+      }
+
+      allianceConflictChoiceInProgress.add(id);
+      try {
+        const droppedTreatyIds = activeDeals
+          .filter(deal => isAllianceDealKind(deal.rodzaj)
+            && dropped.some(ownerId => dealInvolvesOwners(deal, recipientOwnerId, ownerId)))
+          .map(deal => deal.id);
+        if (droppedTreatyIds.length) {
+          activeDeals = removeTreatiesById(activeDeals, droppedTreatyIds);
+          reconcileAllianceStatusAfterDeals();
+          for (const ownerId of dropped) syncRelationFromDeals(recipientOwnerId, ownerId);
+        }
+
+        const principalWarType = getWarTypFromMeta(getDiploPairMeta(conflict.attackerId, conflict.victimId));
+        for (const targetId of requiredTargets) {
+          if (getDiploRelation(recipientOwnerId, targetId).status === 'wojna') continue;
+          // This is the conflict-choice exception only: no general war-limit change, and no N2/N3 penalty.
+          chargeWarDeclarationCredibility(recipientOwnerId, targetId, { skipN2AllianceDefense: true, bezKary: true });
+          breakTreatiesOnWar(recipientOwnerId, targetId, true, { bezKary: true });
+          // A forced secondary declaration still carries ordinary ally obligations for the
+          // newly opened pair. The call is one-level: joinAllyToWar does not recurse into this
+          // function, so the declared war cannot replay this conflict-choice cascade.
+          applyAllianceObligationsOnWar(recipientOwnerId, targetId, principalWarType);
+          setDiploRelation(
+            recipientOwnerId,
+            targetId,
+            applyDiploEventTracked(recipientOwnerId, targetId, getDiploRelation(recipientOwnerId, targetId), 'wojna_wypowiedziana'),
+            { warDirection: { attackerId: recipientOwnerId, victimId: targetId } },
+          );
+          setDiploPairMeta(recipientOwnerId, targetId, withWarTyp(getDiploPairMeta(recipientOwnerId, targetId), principalWarType));
+          zarejestrujWypowiedzenie(recipientOwnerId, turn, 'wymuszona_inna');
+          pruneTributeNegotiationsBetween(recipientOwnerId, targetId);
+          pruneInvalidNegotiations();
+          recordWarDeclarationEvent(recipientOwnerId, targetId);
+          appendWiarygodnoscEvent(recipientOwnerId, 'pomoc_sojusznikowi_realna', _diplomacyParams().wiarygodnoscP5PomocSojusznikowi);
+        }
+        const committedIndex = pendingDiplomacyInbox.findIndex(row => row.id === id);
+        if (committedIndex >= 0) pendingDiplomacyInbox.splice(committedIndex, 1);
+        allianceConflictChooserOpen.delete(id);
+        allianceConflictChooserCloseById.delete(id);
+        refreshD1bHud();
+        updateDiplomacyAudience();
+        updateDiplomacyPanel();
+        updateHud();
+      } finally {
+        allianceConflictChoiceInProgress.delete(id);
+      }
+    }
+
+    function openAllianceConflictChooserForPending(id: string): void {
+      const pending = pendingDiplomacyInbox.find(p => p.id === id);
+      const conflict = pending?.allianceConflict;
+      if (!pending || !conflict || !isMe(conflict.recipientOwnerId) || allianceConflictChooserOpen.has(id)) return;
+      if (getDiploRelation(conflict.attackerId, conflict.victimId).status !== 'wojna'
+          || !allianceFormalKindBetween(activeDeals, conflict.recipientOwnerId, conflict.attackerId)
+          || !allianceFormalKindBetween(activeDeals, conflict.recipientOwnerId, conflict.victimId)) {
+        const staleIndex = pendingDiplomacyInbox.findIndex(p => p.id === id);
+        if (staleIndex >= 0) pendingDiplomacyInbox.splice(staleIndex, 1);
+        refreshD1bHud();
+        return;
+      }
+      allianceConflictChooserOpen.add(id);
+      try {
+        const handle = showAllianceConflictChooser({
+          root: document.body,
+          getSnapshot: () => allianceConflictSnapshotFor(conflict.recipientOwnerId),
+          getActiveHumanOwnerId: () => ME(),
+          describeOwner: ownerId => ownerDiploLabel(ownerId),
+          onCommit: (choice, freshSnapshot) => commitAllianceConflictChoice(id, freshSnapshot, choice),
+        });
+        allianceConflictChooserCloseById.set(id, handle.close);
+      } catch (error) {
+        allianceConflictChooserOpen.delete(id);
+        allianceConflictChooserCloseById.delete(id);
+        showHintMessage(error instanceof Error ? error.message : 'Nie można sprawdzić bieżących wojen.', 5000);
+        throw error;
+      }
+    }
+
     // R-HOTSEAT-ETAP6D-PODETAP-C-Q1: literały `0` -> isMe()/ME() (decyzja orkiestratora
     // dispatchu, po pełnym Read: pętla operuje WYŁĄCZNIE na pendingDiplomacyInbox, oferty
     // DO aktywnego fotela — targetId:'0' string niżej to pole ProposalPayload/AIDiplomacyCommand,
@@ -23979,6 +24218,10 @@ async function boot(): Promise<void> {
       const idx = pendingDiplomacyInbox.findIndex(p => p.id === id);
       if (idx < 0) return;
       const p = pendingDiplomacyInbox[idx]!;
+      if (p.allianceConflict) {
+        openAllianceConflictChooserForPending(id);
+        return;
+      }
       if (p.allianceWar || p.cmdType === 'alliance_war_call') {
         resolveAllianceWarCall(id, accept);
         return;
@@ -24063,6 +24306,10 @@ async function boot(): Promise<void> {
       if (!p) return;
       if (p.allianceWar && !isMe(p.allianceWar.recipientOwnerId ?? ME())) return;
       diplomacyAudienceSourceEventId = id;
+      if (p.allianceConflict) {
+        openAllianceConflictChooserForPending(id);
+        return;
+      }
       if (p.allianceWar) {
         const call = p.allianceWar;
         showAllianceObligationModal({
@@ -24096,7 +24343,10 @@ async function boot(): Promise<void> {
     function getPendingDiplomacyDecisions(): ReadonlyArray<{
       id: string; ownerId: number; civName: string; cmdType: string; reason: string;
     }> {
-      return pendingDiplomacyInbox.filter(p => !p.allianceWar || isMe(p.allianceWar.recipientOwnerId ?? ME()));
+      return pendingDiplomacyInbox.filter(p =>
+        (!p.allianceWar || isMe(p.allianceWar.recipientOwnerId ?? ME()))
+        && (!p.allianceConflict || isMe(p.allianceConflict.recipientOwnerId)),
+      );
     }
 
     /**
@@ -27513,7 +27763,7 @@ async function boot(): Promise<void> {
      */
     function interCivWarBlockedForAi(attackerId: number, targetId: number): boolean {
       if (!isWarRulesMultiwarEnabled()) return false;
-      if (isMe(attackerId)) return false;
+      if (isHuman(attackerId)) return false;
       return evaluateInterCivWarGate({
         turn,
         attackerEra: empireEpochForOwner(attackerId),
@@ -27596,6 +27846,7 @@ async function boot(): Promise<void> {
         allyId,
         mustDeclareWarOn,
         applyDiploEventTracked(allyId, mustDeclareWarOn, getDiploRelation(allyId, mustDeclareWarOn), 'wojna_wypowiedziana'),
+        { warDirection: { attackerId: allyId, victimId: mustDeclareWarOn } },
       );
       // R-WEB-WAR-AGGRESSOR-FLAG-Q1: obowiązek sojuszniczy — wejście w wojnę NIE nadaje flagi agresora.
       zarejestrujWypowiedzenie(allyId, turn, 'wymuszona_inna');
@@ -27614,7 +27865,7 @@ async function boot(): Promise<void> {
           if (joinedWarOwnerIds.includes(allyId)) continue;
           // Human calls now live in the durable inbox and are resolved later. Do not
           // misclassify a still-pending decision as a refusal at principal-war commit.
-          if (isMe(allyId)) continue;
+          if (isHuman(allyId)) continue;
           appendWiarygodnoscEvent(allyId, 'odmowa_obowiazku_sojuszu', _diplomacyParams().wiarygodnoscN4OdmowaObowiazkuSojuszu);
           const betrayedId = ob.mustDeclareWarOn === attackerId ? victimId : attackerId;
           setDiploPairMeta(allyId, betrayedId, {
@@ -27626,7 +27877,8 @@ async function boot(): Promise<void> {
         }
       }
 
-      const brokenTreatyIds = treatiesBrokenByRefusal(obligations, joinedWarOwnerIds);
+      const pendingHumanOwnerIds = obligations.flatMap(ob => ob.obligatedAllies.filter(isHuman));
+      const brokenTreatyIds = treatiesBrokenByRefusal(obligations, [...joinedWarOwnerIds, ...pendingHumanOwnerIds]);
       if (brokenTreatyIds.length) {
         const brokenSet = new Set(brokenTreatyIds);
         // R-HOTSEAT-ETAP6D-PODETAP-C-Q1: literał `0` -> isMe()/ME() (decyzja orkiestratora
@@ -27658,22 +27910,28 @@ async function boot(): Promise<void> {
         obligationsRaw,
         (allyId, targetId) => isPeaceLockedBetween(allyId, targetId),
       );
-      const pendingPlayer: Array<{ ob: AllianceObligation; attackerId: number; victimId: number }> = [];
+      const pendingPlayer: Array<{ allyId: number; ob: AllianceObligation; attackerId: number; victimId: number }> = [];
 
       // ALLY1B (FC zarzuty 1/4): pętla wydzielona do alliance-war-join-loop.ts (testowana wykonawczo).
       // Kolejność i efekty 1:1 z dawną pętlą; main.ts dostarcza tylko domknięcia na stan silnika.
+      const conflictRecipients = humanSeats.humanOwnerIds.filter(ownerId =>
+        allianceFormalKindBetween(activeDeals, ownerId, attackerId) !== null
+        && allianceFormalKindBetween(activeDeals, ownerId, victimId) !== null,
+      );
+      const conflictRecipientSet = new Set(conflictRecipients);
       const joinedWarOwnerIds: number[] = runAllianceWarJoinLoop<AllianceObligation>(obligations, [attackerId, victimId], {
-        isPlayer: ownerId => isMe(ownerId),
+        isPlayer: ownerId => isHuman(ownerId),
         isAtWar: (a, b) => getDiploRelation(a, b).status === 'wojna',
-        blockedByWarRules: (allyId, targetId) => !isMe(allyId) && interCivWarBlockedForAi(allyId, targetId),
-        warLimitRefuses: (allyId, targetId) => !isMe(allyId) && !warLimitAllowsDeclaration(allyId, targetId, typWojny, pendingPrincipal),
-        honors: (allyId, targetId, ob) => aiHonorsAllianceWarObligation(allyId, targetId, attackerId, victimId, {
+        blockedByWarRules: (allyId, targetId) => !isHuman(allyId) && interCivWarBlockedForAi(allyId, targetId),
+        warLimitRefuses: (allyId, targetId) => !isHuman(allyId) && !warLimitAllowsDeclaration(allyId, targetId, typWojny, pendingPrincipal),
+        // Humans always receive a durable decision; AI honor heuristics never pre-refuse a human seat.
+        honors: (allyId, targetId, ob) => isHuman(allyId) || aiHonorsAllianceWarObligation(allyId, targetId, attackerId, victimId, {
           ...buildAllianceWarObligationCtx(allyId, targetId, attackerId, victimId),
           sojuszPelny: ob.sojuszPelny === true,
         }),
         onRefused: (allyId, targetId) => {
           if (
-            !isMe(allyId)
+            !isHuman(allyId)
             && (isMe(attackerId) || isMe(victimId) || isMe(targetId))
           ) {
             showHintMessage(
@@ -27683,7 +27941,7 @@ async function boot(): Promise<void> {
           }
         },
         onPlayerPending: (allyId, ob) => {
-          pendingPlayer.push({ ob, attackerId, victimId });
+          pendingPlayer.push({ allyId, ob, attackerId, victimId });
         },
         onJoin: (allyId, targetId, ob) => {
           if (isMe(targetId)) {
@@ -27702,6 +27960,10 @@ async function boot(): Promise<void> {
           setDiploPairMeta(allyId, targetId, withWarTyp(getDiploPairMeta(allyId, targetId), typWojny));
         },
       });
+
+      for (const recipientOwnerId of conflictRecipients) {
+        enqueueAllianceConflictChoice(recipientOwnerId, attackerId, victimId);
+      }
 
       if (pendingPlayer.length === 0) {
         finalizeAllianceObligationRefusals(obligations, joinedWarOwnerIds, attackerId, victimId);
@@ -27722,11 +27984,13 @@ async function boot(): Promise<void> {
           processPlayerQueue(idx + 1);
           return;
         }
-        const { ob, attackerId: aId, victimId: vId } = pending;
-        const requestingAllyId = ob.mustDeclareWarOn === aId ? vId : aId;
-        // The stable ID makes repeated hooks idempotent; full war-state validation runs only
-        // when the human responds, after this declaration's synchronous commit completes.
-        enqueueAllianceWarCall(requestingAllyId, aId, vId, ob.mustDeclareWarOn);
+        const { allyId, ob, attackerId: aId, victimId: vId } = pending;
+        if (conflictRecipientSet.has(allyId)) {
+          processPlayerQueue(idx + 1);
+          return;
+        }
+        // One durable choice replaces every individual call for this seat and principal war.
+        enqueueAllianceWarCall(allyId, aId, vId, ob.mustDeclareWarOn);
         processPlayerQueue(idx + 1);
       };
       processPlayerQueue(0);
@@ -32331,7 +32595,7 @@ async function boot(): Promise<void> {
         // REALNA, aktywna para AI-vs-AI Brązu: attacker już wojuje z target -- to jest
         // dokładnie stan, który main.ts czyta z `bronzeForceWarActiveByPairKey` przed
         // `ownerLoop` (GOAL 1: "cywilizacja ma już parę i z kimś walczy").
-        setDiploRelation(attackerId, targetId, { zaufanie: 0, respekt: 0, status: 'wojna' });
+        setDiploRelation(attackerId, targetId, { zaufanie: 0, respekt: 0, status: 'wojna' }, { warDirection: { attackerId, victimId: targetId } });
         bronzeForceWarActiveByPairKey.set(diploPairKey(attackerId, targetId), {
           attackerId, targetId, capturedByAttacker: 0, capturedByDefender: 0, startTurn: turn,
         });
@@ -32893,7 +33157,7 @@ async function boot(): Promise<void> {
         aiOwnerCivMap.set(3, 'inkowie');
         aiOwnerCivMap.set(4, 'zulusi');
         aiOwnerCivMap.set(5, 'egipt');
-        setDiploRelation(1, 2, { zaufanie: 0, respekt: 0, status: 'wojna' });
+        setDiploRelation(1, 2, { zaufanie: 0, respekt: 0, status: 'wojna' }, { warDirection: { attackerId: 1, victimId: 2 } });
         activeDeals.push({
           id: 'test-alliance-1-3', rodzaj: RodzajTraktatu.SojuszWojskowy,
           strony: [1, 3], wygasaTura: null,
@@ -33242,7 +33506,7 @@ async function boot(): Promise<void> {
     // jak `stageRebelCity` wyżej.
     (window as any).__aiWojnyZwykleCapTestDebug = {
       declareRegularWarBetween: (a: number, b: number): void => {
-        setDiploRelation(a, b, applyDiploEventTracked(a, b, getDiploRelation(a, b), 'wojna_wypowiedziana'));
+        setDiploRelation(a, b, applyDiploEventTracked(a, b, getDiploRelation(a, b), 'wojna_wypowiedziana'), { warDirection: { attackerId: a, victimId: b } });
       },
       getRegularWarCaptured: (
         a: number,
@@ -33334,7 +33598,7 @@ async function boot(): Promise<void> {
         refreshObjectivePowerCache();
       },
       setPlayerWarWithAi: (aiId: number, turnsAtWar: number): void => {
-        setDiploRelation(ME(), aiId, applyDiploEventTracked(ME(), aiId, getDiploRelation(ME(), aiId), 'wojna_wypowiedziana'));
+        setDiploRelation(ME(), aiId, applyDiploEventTracked(ME(), aiId, getDiploRelation(ME(), aiId), 'wojna_wypowiedziana'), { warDirection: { attackerId: ME(), victimId: aiId } });
         const key = diploPairKey(ME(), aiId);
         const meta = (diplomacyPairMeta.get(key) ?? {}) as Record<string, unknown>;
         diplomacyPairMeta.set(key, { ...meta, wojnaStartTura: turn - turnsAtWar } as any);
@@ -33402,7 +33666,7 @@ async function boot(): Promise<void> {
       // wykonują REALNE ścieżki: applyCityCaptureToMap, endTurn, finalizePeaceTreatyBetween.
       startForcedWarForTest: (era: 'bronze' | 'stone' | 'iron', attackerId: number, targetId: number, startTurn: number): void => {
         const cur = getDiploRelation(attackerId, targetId);
-        setDiploRelation(attackerId, targetId, applyDiploEventTracked(attackerId, targetId, cur, 'wojna_wypowiedziana'));
+        setDiploRelation(attackerId, targetId, applyDiploEventTracked(attackerId, targetId, cur, 'wojna_wypowiedziana'), { warDirection: { attackerId, victimId: targetId } });
         forcedWarRegForTestEra(era).set(diploPairKey(attackerId, targetId), {
           attackerId, targetId, capturedByAttacker: 0, capturedByDefender: 0, startTurn,
         });
@@ -33633,7 +33897,7 @@ async function boot(): Promise<void> {
       },
       /** Ustawia wiek wojny (warunek czasu wojny dla pokoju/rozejmu) — SETUP, nie temat testu. */
       setWarAge: (aiId: number, turnsAtWar: number): void => {
-        setDiploRelation(ME(), aiId, applyDiploEventTracked(ME(), aiId, getDiploRelation(ME(), aiId), 'wojna_wypowiedziana'));
+        setDiploRelation(ME(), aiId, applyDiploEventTracked(ME(), aiId, getDiploRelation(ME(), aiId), 'wojna_wypowiedziana'), { warDirection: { attackerId: ME(), victimId: aiId } });
         const key = diploPairKey(ME(), aiId);
         const meta = (diplomacyPairMeta.get(key) ?? {}) as Record<string, unknown>;
         diplomacyPairMeta.set(key, { ...meta, wojnaStartTura: turn - turnsAtWar } as any);
@@ -34067,6 +34331,8 @@ async function boot(): Promise<void> {
         establishDiplomaticContact(aiOwnerId); // setup: kontakt (stół wczytuje wpisy tylko ze znanych stron)
         negotiationTable.length = 0;
         pendingDiplomacyInbox.length = 0;
+        allianceConflictChoiceInProgress.clear();
+        closeAllAllianceConflictChoosers();
         negotiationSeq += 1;
         const proposal = {
           actionId: 'handel' as const, proposerOwnerId: aiOwnerId, responderOwnerId: ME(),
@@ -35268,7 +35534,7 @@ async function boot(): Promise<void> {
             strony: [ME(), attackerId],
             wygasaTura: null,
           });
-          setDiploRelation(attackerId, victimId, { zaufanie: 0, respekt: 0, status: 'wojna' });
+          setDiploRelation(attackerId, victimId, { zaufanie: 0, respekt: 0, status: 'wojna' }, { warDirection: { attackerId, victimId } });
           enqueueAllianceWarCall(ME(), attackerId, victimId, victimId);
           return (await persistSaveToSlot(slot, 'alliance-war-call-reload-test')).ok;
         },
@@ -44268,6 +44534,7 @@ async function boot(): Promise<void> {
         meta: {
           label: label ?? currentSaveLabel('manual'),
           savedAt,
+          allianceConflictGameScope,
           saveOrigin: _saveOrigin,
           battleModeSettingVersion: _battleModeSettingVersion,
           // R-WEB-DETERMINISM-SAVE-LOAD-RESUME-Q1: liczniki sufiksow ID i strumieni walk automatycznych
@@ -47923,7 +48190,7 @@ async function boot(): Promise<void> {
                   const newRel = applyDiploEventTracked(
                     csOwnerId, ME(), getDiploRelation(csOwnerId, ME()), 'wojna_wypowiedziana',
                   );
-                  setDiploRelation(csOwnerId, ME(), newRel);
+                  setDiploRelation(csOwnerId, ME(), newRel, { warDirection: { attackerId: csOwnerId, victimId: ME() } });
                   // R-WEB-WAR-AGGRESSOR-FLAG-Q1: klaster państw-miast wypowiada wojnę bez powodu (lub z casus belli).
                   zarejestrujWypowiedzenie(csOwnerId, turn, przyczynaWypowiedzenia({ zlamanieRozejmu: truceBreachCluster, casusBelliAktywny: maCasusBelliAktywne(csOwnerId, ME(), turn) }));
                   pruneTributeNegotiationsBetween(csOwnerId, ME());
@@ -49673,7 +49940,7 @@ async function boot(): Promise<void> {
                       );
                       // R-WEB-WAR-END-REASON-LOG-Q1: powód wybuchu — wojna epoki (wymuszona) albo zwykłe wypowiedzenie AI.
                       withDiploWarReason(ownerId, targetId, { kod: gateForcedTagAny !== null ? 'wojna_epoki' : 'wypowiedzenie_ai' }, () => {
-                        setDiploRelation(ownerId, targetId, newRel);
+                        setDiploRelation(ownerId, targetId, newRel, { warDirection: { attackerId: ownerId, victimId: targetId } });
                       });
                       // R-WEB-WAR-AGGRESSOR-FLAG-Q1: wojna wymuszona epoki NIE nadaje flagi agresora;
                       // zwykłe wypowiedzenie AI — flaga tylko bez aktywnego casus belli wobec celu.
@@ -53040,6 +53307,8 @@ async function boot(): Promise<void> {
       _dipUnitSeq = 0;
       pendingDiplomacyInbox.length = 0;
       allianceWarCallHistory.length = 0;
+      allianceConflictChoiceInProgress.clear();
+      closeAllAllianceConflictChoosers();
       interHumanDiplomacyInbox.length = 0;
       negotiationTable.length = 0;
       negotiationSeq = 0;
@@ -53398,7 +53667,7 @@ async function boot(): Promise<void> {
       diplomaticContactEstablishedByHuman.clear();
       diplomaticallyDiscoveredOwnersByHuman.clear();
       resetDiplomaticDiscoveryUiState();
-      setDiploRelation(0, preset.aiOwnerId, { zaufanie: 0, respekt: 30, status: 'wojna' });
+      setDiploRelation(0, preset.aiOwnerId, { zaufanie: 0, respekt: 30, status: 'wojna' }, { warDirection: { attackerId: 0, victimId: preset.aiOwnerId } });
       // R-HOTSEAT-DRUGI-FOTEL-NIE-DOSTAJE-TURY-Q1 (Przyczyna 2, miejsce zapisu 5/6):
       // reset scenariusza playtest -- czyści WSZYSTKICH właścicieli.
       playerEverOwnedCityByOwner.clear();
@@ -53896,7 +54165,7 @@ async function boot(): Promise<void> {
       // nie ME() (bez znaczenia dziś, bo ME()===HUMAN_OWNER_PRIMARY w tym trybie zawsze).
       diplomaticContactEstablishedSet(HUMAN_OWNER_PRIMARY).add(preset.aiOwnerId);
       diplomaticallyDiscoveredOwnersSet(HUMAN_OWNER_PRIMARY).add(preset.aiOwnerId);
-      setDiploRelation(0, preset.aiOwnerId, { zaufanie: 0, respekt: 30, status: 'wojna' });
+      setDiploRelation(0, preset.aiOwnerId, { zaufanie: 0, respekt: 30, status: 'wojna' }, { warDirection: { attackerId: 0, victimId: preset.aiOwnerId } });
 
       // R-HOTSEAT-DRUGI-FOTEL-NIE-DOSTAJE-TURY-Q1: scenariusz playtest mapy -- zawsze
       // zakłada fotel 1 (HUMAN_OWNER_PRIMARY), ten preset nie zna drugiego fotela.
@@ -55302,6 +55571,8 @@ async function boot(): Promise<void> {
       siegeAiStateByKey.clear();
       pendingDiplomacyInbox.length = 0;
       allianceWarCallHistory.length = 0;
+      allianceConflictChoiceInProgress.clear();
+      closeAllAllianceConflictChoosers();
       const savedPending = saved.meta?.pendingDiplomacyInbox as typeof pendingDiplomacyInbox | undefined;
       if (savedPending?.length) {
         // R-WEB-DIPLO-TRADE-PRICE-ERA-MULT-Q1 r3: stare oferty AI w skrzynce — ilość surowca do pełnego bloku
@@ -55393,6 +55664,15 @@ async function boot(): Promise<void> {
       // principal war and treaties have been hydrated. Stale calls expire without a penalty.
       for (let pi = pendingDiplomacyInbox.length - 1; pi >= 0; pi--) {
         const p = pendingDiplomacyInbox[pi]!;
+        if (p.allianceConflict) {
+          const conflict = p.allianceConflict;
+          const liveConflict = isHuman(conflict.recipientOwnerId)
+            && getDiploRelation(conflict.attackerId, conflict.victimId).status === 'wojna'
+            && allianceFormalKindBetween(activeDeals, conflict.recipientOwnerId, conflict.attackerId) !== null
+            && allianceFormalKindBetween(activeDeals, conflict.recipientOwnerId, conflict.victimId) !== null;
+          if (!liveConflict) pendingDiplomacyInbox.splice(pi, 1);
+          continue;
+        }
         if (!p.allianceWar) continue;
         const call = p.allianceWar;
         const recipientOwnerId = call.recipientOwnerId ?? ME();
@@ -55534,6 +55814,10 @@ async function boot(): Promise<void> {
       if (savedPairMeta?.length) {
         for (const [key, meta] of savedPairMeta) diplomacyPairMeta.set(key, meta);
       }
+      const savedConflictGameScope = saved.meta?.allianceConflictGameScope;
+      allianceConflictGameScope = typeof savedConflictGameScope === 'string' && savedConflictGameScope.trim()
+        ? savedConflictGameScope
+        : resetAllianceConflictGameScope();
       // R-WEB-DIPLO-TICK-WAR-BRAKE-Q1 r2 (P6/P7): liczniki kryzysu i serie dostaw — stary save
       // bez pól wczytuje się jako licznik 0 (parseCrisisCounters odrzuca nieliczbowe wartości).
       diplomacyCrisisCounters.clear();
