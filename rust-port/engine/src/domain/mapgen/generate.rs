@@ -7,6 +7,13 @@
 //! climate) and pass 3h-coast (thick coast, Earth mask, dry land fraction, Pangea bridges).
 //! Rivers and everything from `generator.ts:478` onward belong to M18-B.
 //!
+//! P6.M18-B (realisation R-CLAUDE-MAPGEN-M18-B-20261222): [`generate`] continues the same state with
+//! generator.ts:482-742 - rivers (generateRivers, prune gates, topUp, outlets), coast flattening and
+//! mouth-gap refill, final relief floor, forest, deposits, start positions, villages, the Earth
+//! last-chance pass, the final fair-play gates and `relocateForestHorses`. The result is
+//! [`GeneratedWorld`] (web `GameMap` fields `hexes`, `riverPaths`, `riverPathKinds`,
+//! `startPositions` plus the deposit meta and village sites).
+//!
 //! One shared Mulberry32 stream ([`GenRng`]) is threaded through every call that consumes
 //! `rand()` in the web (`buildPermTable`, `defaultShapeParams`, zone centres,
 //! `ensureReliefGridCoverage`, `growMountainRanges`), in the web order. The state is returned in
@@ -21,12 +28,18 @@ use crate::data::derived::{mapgen_landmass, mapgen_landsea_fill};
 use crate::domain::map_generator::{
     GeneratedMap, HexCoord, HexTile, Mulberry32, Terrain, WorldType,
 };
+use crate::domain::mapgen::coverage::{
+    ensure_deposit_grid_coverage, ensure_forest_grid_coverage, relocate_forest_horses,
+    strip_deposits_from_water,
+};
+use crate::domain::mapgen::deposits::{deposit_rules, place_deposits, DepositMeta};
 use crate::domain::mapgen::landsea::{
     apply_climate_bands_to_hexes, apply_coast_ring, apply_jagged_coast_noise,
     apply_land_fraction_by_continent, assign_continent_indices, enforce_earth_template_on_hexes,
     enforce_latitudinal_ocean_buffer, enforce_target_dry_land_fraction,
     ensure_pangea_single_continent, fill_pangea_annular_sea_corridors,
-    finalize_coast_and_inland_water, finalize_land_mass_after_coast, purge_desert_enclave_water,
+    finalize_coast_and_inland_water, finalize_land_mass_after_coast,
+    flatten_false_coastal_river_notches, purge_desert_enclave_water,
     purge_inland_water_for_multi_land_typ, purge_relief_valley_water,
     rebalance_land_fraction_pangea, rebalance_land_fraction_with_margins, remove_inland_sea_pools,
     remove_inland_water_pools, remove_small_inland_water_pools, remove_tiny_land_islands,
@@ -40,19 +53,41 @@ use crate::domain::mapgen::masks::{
     land_mask_ziemia, pangea_land_layout_params, ContinentCenterOpts, PermTable,
 };
 use crate::domain::mapgen::params::{
-    resolve_land_fraction, resolve_world_gen_numbers, DensityTier, WorldGenOptions,
+    clamp_miasta_panstwa_count, default_civ_types_from_map_label,
+    default_miasta_panstwa_from_map_label, resolve_land_fraction, resolve_river_map_params,
+    resolve_world_gen_numbers, DensityTier, RiverGenPhase, WorldGenOptions,
 };
 use crate::domain::mapgen::prims::{build_perm_table, climate_band_at, fbm, hex_key};
 use crate::domain::mapgen::relief::{
-    apply_relief_by_noise_rank, ensure_relief_grid_coverage, grow_mountain_ranges,
+    apply_relief_by_noise_rank, cap_relief_cluster_size_safety_net, ensure_relief_grid_coverage,
+    forest_coverage_cell_size, forest_overlay_cap_frac, forest_share_of_dry_land,
+    grow_mountain_ranges, is_forest_eligible_terrain, land_hexes_by_coverage_cell,
+    land_partition_keys_for_distribution, min_land_hexes_for_fair_play_cell,
 };
+use crate::domain::mapgen::rivers_a::fields::build_sea_distance_field;
 use crate::domain::mapgen::rivers_a::{
-    purge_ocean_inside_earth_land_mask, purge_stray_land_outside_earth_mask,
+    purge_ocean_inside_earth_land_mask, purge_stray_land_outside_earth_mask, RiverCoord,
 };
+use crate::domain::mapgen::rivers_c::trib_trace::{
+    clear_river_marks, strip_river_marks_from_open_sea,
+};
+use crate::domain::mapgen::rivers_d::prune::{
+    ensure_river_outlets, prune_orphan_river_paths, prune_rivers_not_reaching_real_sea,
+};
+use crate::domain::mapgen::rivers_d::RiverPathKind;
+use crate::domain::mapgen::rivers_e1::place::refill_main_river_coast_mouth_gaps_on_map;
+use crate::domain::mapgen::rivers_e2::generate::{generate_rivers, GenerateRiversOpts};
+use crate::domain::mapgen::rivers_e2::topup::{top_up_river_grid_coverage, TopUpOpts};
+use crate::domain::mapgen::starts::{compute_start_positions, StartOpts, StartPosition};
 use crate::domain::mapgen::terrain_class::{
     apply_marginal_land_zone_caps, classify_terrain, enforce_map_border_ocean,
-    is_in_latitudinal_ocean_buffer, is_in_map_border, reapply_land_terrain, terrain_cell_bias,
-    HexRecord, MarginZoneHooks, Nakladka, TerrainClassifyThresholds, TerrainHex, TerrainScratch,
+    is_in_latitudinal_ocean_buffer, is_in_map_border, reapply_forest_overlay, reapply_land_terrain,
+    terrain_cell_bias, ForestOverlayHooks, HexRecord, MarginZoneHooks, Nakladka,
+    TerrainClassifyThresholds, TerrainHex, TerrainScratch,
+};
+use crate::domain::mapgen::villages::{
+    expected_start_city_count, place_villages, target_village_hut_count, VillageHex, VillageOpts,
+    VillageSite,
 };
 
 /// generator.ts:126 `DEFAULT_WIDTH`.
@@ -639,6 +674,406 @@ fn pass_coast(st: &mut MapGenState) {
         fill_pangea_annular_sea_corridors(&mut st.hexes, w, h, None);
         ensure_single(&mut st.hexes, w, h);
     }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Part B: generator.ts:482-742 (rivers onward)
+// ---------------------------------------------------------------------------------------------
+
+/// riverGenSwitch.ts inputs (`getRiverGenEnabled`, `getRiverGenPhase`). Default = web without
+/// URL/localStorage overrides: enabled, phase `main+medium`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RiverGenSwitch {
+    pub enabled: bool,
+    pub phase: RiverGenPhase,
+}
+
+impl Default for RiverGenSwitch {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            phase: RiverGenPhase::MainMedium,
+        }
+    }
+}
+
+/// Web `generateMap` result (generator.ts:731-740) plus the per-hex fields the core model does not
+/// carry: deposit meta (`zloze`/`zlozeMinEra`) and village sites (`hex.wioska`).
+#[derive(Debug, Clone)]
+pub struct GeneratedWorld {
+    pub width: u32,
+    pub height: u32,
+    /// Web `seed: effectiveSeed`.
+    pub seed: u32,
+    pub typ: WorldType,
+    pub hexes: HexRecord,
+    pub deposits: DepositMeta,
+    pub river_paths: Vec<Vec<RiverCoord>>,
+    pub river_path_kinds: Vec<RiverPathKind>,
+    pub start_positions: Vec<StartPosition>,
+    /// Hexes that received `wioska = { istnieje: true, ludnosc: 1 }` (generator.ts:681-684).
+    pub villages: Vec<VillageSite>,
+    /// Total web `rand()` calls of the shared stream.
+    pub rand_calls: u64,
+}
+
+/// `reapplyForestOverlay` dependencies wired to the real gen-helpers ports.
+struct ForestHooks;
+
+impl ForestOverlayHooks for ForestHooks {
+    fn forest_share_of_dry_land(&self, tier: DensityTier) -> f64 {
+        forest_share_of_dry_land(tier)
+    }
+    fn forest_overlay_cap_frac(&self) -> f64 {
+        forest_overlay_cap_frac()
+    }
+    fn forest_coverage_cell_size(&self, tier: DensityTier) -> f64 {
+        forest_coverage_cell_size(tier)
+    }
+    fn min_land_hexes_for_fair_play_cell(&self, cell_size: f64) -> f64 {
+        min_land_hexes_for_fair_play_cell(cell_size)
+    }
+    fn is_forest_eligible_terrain(&self, terrain: Terrain) -> bool {
+        is_forest_eligible_terrain(terrain)
+    }
+    fn build_sea_distance_field(&self, hexes: &HexRecord) -> HashMap<String, f64> {
+        build_sea_distance_field(hexes)
+            .into_iter()
+            .map(|(k, v)| (k, v as f64))
+            .collect()
+    }
+    fn land_partition_keys_for_distribution(
+        &self,
+        hexes: &HexRecord,
+        typ: WorldType,
+        continent_of: Option<&HashMap<String, f64>>,
+        n_continents: f64,
+    ) -> Vec<Vec<String>> {
+        land_partition_keys_for_distribution(hexes, typ, continent_of, n_continents)
+    }
+    fn land_hexes_by_coverage_cell(
+        &self,
+        mass_set: &[String],
+        cell_size: f64,
+    ) -> Vec<(String, Vec<(i64, i64)>)> {
+        land_hexes_by_coverage_cell(mass_set, cell_size)
+    }
+}
+
+/// Web `generateMap(width, height, seed, typ, genOpts)` (generator.ts:142-742) with the default
+/// river switch.
+pub fn generate(
+    width: u32,
+    height: u32,
+    seed: u32,
+    typ: WorldType,
+    gen_opts: Option<&WorldGenOptions>,
+) -> GeneratedWorld {
+    generate_with_switch(
+        width,
+        height,
+        seed,
+        typ,
+        gen_opts,
+        RiverGenSwitch::default(),
+    )
+}
+
+/// [`generate`] with explicit riverGenSwitch.ts inputs.
+pub fn generate_with_switch(
+    width: u32,
+    height: u32,
+    seed: u32,
+    typ: WorldType,
+    gen_opts: Option<&WorldGenOptions>,
+    switch: RiverGenSwitch,
+) -> GeneratedWorld {
+    let mut st = generate_until_coast(width, height, seed, typ, gen_opts);
+    let mut b = PartB {
+        deposits: DepositMeta::new(),
+        river_paths: Vec::new(),
+        river_kinds: Vec::new(),
+    };
+    pass_rivers(&mut st, &mut b, gen_opts, switch);
+    pass_relief_forest_deposits(&mut st, &mut b, gen_opts);
+    let start_positions = compute_start_positions(
+        &st.hexes,
+        f64::from(st.effective_seed),
+        StartOpts {
+            min_count: Some(5),
+            min_dist: Some(5),
+            abs_min_dist: Some(2),
+        },
+    );
+    let villages = pass_villages(&st, &start_positions, gen_opts);
+    pass_final_gates(&mut st, &mut b);
+    GeneratedWorld {
+        width,
+        height,
+        seed: st.effective_seed,
+        typ,
+        rand_calls: st.rng.calls(),
+        hexes: st.hexes,
+        deposits: b.deposits,
+        river_paths: b.river_paths,
+        river_path_kinds: b.river_kinds,
+        start_positions,
+        villages,
+    }
+}
+
+/// Part-B values that live outside [`MapGenState`].
+struct PartB {
+    deposits: DepositMeta,
+    river_paths: Vec<Vec<RiverCoord>>,
+    river_kinds: Vec<RiverPathKind>,
+}
+
+impl PartB {
+    fn set_rivers(&mut self, (paths, kinds): (Vec<Vec<RiverCoord>>, Vec<RiverPathKind>)) {
+        self.river_paths = paths;
+        self.river_kinds = kinds;
+    }
+
+    /// Web `({ paths, kinds } = ensureRiverOutlets(hexes, riverPaths, riverPathKinds, w, h))`.
+    fn outlets(&mut self, hexes: &mut HexRecord, w: i64, h: i64) {
+        let r = ensure_river_outlets(hexes, &self.river_paths, &self.river_kinds, w, h);
+        self.set_rivers(r);
+    }
+}
+
+/// generator.ts:494-573: rivers (pass 3h) and the coastal notch flattening + mouth-gap refill.
+fn pass_rivers(
+    st: &mut MapGenState,
+    b: &mut PartB,
+    gen_opts: Option<&WorldGenOptions>,
+    switch: RiverGenSwitch,
+) {
+    let (w, h) = (i64::from(st.width), i64::from(st.height));
+    let on = switch.enabled;
+    let main_only = on && switch.phase == RiverGenPhase::Main;
+    // generator.ts:494-496
+    let rivers_tier = gen_opts
+        .and_then(|o| o.world_density)
+        .map_or(DensityTier::Medium, |wd| wd.rivers);
+    let river_params = resolve_river_map_params(rivers_tier, w, h);
+    clear_river_marks(&mut st.hexes);
+    // generator.ts:499-511 (`margin: wgn.riverTrace.margin` is not read by generateRivers)
+    if on {
+        let rng = &mut st.rng;
+        let mut rand = || rng.next_f64();
+        let res = generate_rivers(
+            &mut st.hexes,
+            w,
+            h,
+            &mut rand,
+            &GenerateRiversOpts {
+                min_len: Some(river_params.min_len),
+                max_len: Some(river_params.max_len),
+                rivers_tier: Some(rivers_tier),
+                river_params: Some(river_params),
+                phase: Some(switch.phase),
+            },
+        );
+        b.river_paths = res.paths;
+        b.river_kinds = res.kinds;
+    }
+    // generator.ts:515-559
+    if on && !main_only {
+        strip_river_marks_from_open_sea(&mut st.hexes);
+        let r = prune_orphan_river_paths(&mut st.hexes, &b.river_paths, &b.river_kinds, w, h);
+        b.set_rivers(r);
+        let r =
+            prune_rivers_not_reaching_real_sea(&mut st.hexes, &b.river_paths, &b.river_kinds, w, h);
+        b.set_rivers(r);
+        let r = prune_orphan_river_paths(&mut st.hexes, &b.river_paths, &b.river_kinds, w, h);
+        b.set_rivers(r);
+        let r =
+            prune_rivers_not_reaching_real_sea(&mut st.hexes, &b.river_paths, &b.river_kinds, w, h);
+        b.set_rivers(r);
+        let rng = &mut st.rng;
+        let mut rand = || rng.next_f64();
+        top_up_river_grid_coverage(
+            &mut st.hexes,
+            w,
+            h,
+            &mut b.river_paths,
+            &mut b.river_kinds,
+            &mut rand,
+            &TopUpOpts {
+                rivers_tier: Some(rivers_tier),
+                max_len: Some(river_params.max_len),
+                river_params: Some(river_params),
+            },
+        );
+        b.outlets(&mut st.hexes, w, h);
+    } else if main_only {
+        strip_river_marks_from_open_sea(&mut st.hexes);
+        let r = prune_orphan_river_paths(&mut st.hexes, &b.river_paths, &b.river_kinds, w, h);
+        b.set_rivers(r);
+    }
+    // generator.ts:565
+    flatten_false_coastal_river_notches(&mut st.hexes, w, h);
+    // generator.ts:568-579
+    if on {
+        let rng = &mut st.rng;
+        let mut rand = || rng.next_f64();
+        refill_main_river_coast_mouth_gaps_on_map(
+            &mut st.hexes,
+            w,
+            h,
+            &mut b.river_paths,
+            &mut b.river_kinds,
+            &mut rand,
+            &river_params,
+            Some(river_params.min_len),
+        );
+    }
+}
+
+/// Web `capReliefClusterSizeSafetyNet` + `ensureReliefGridCoverage` (repeated pair).
+fn relief_cap_and_floor(st: &mut MapGenState) {
+    cap_relief_cluster_size_safety_net(&mut st.hexes, &st.terrain_scratch);
+    let (wf, hf) = (f64::from(st.width), f64::from(st.height));
+    let rng = &mut st.rng;
+    let mut rand = || rng.next_f64();
+    ensure_relief_grid_coverage(
+        &mut st.hexes,
+        &st.terrain_scratch,
+        st.relief_tier,
+        wf,
+        hf,
+        &mut rand,
+    );
+}
+
+fn forest_coverage(st: &mut MapGenState) {
+    let rng = &mut st.rng;
+    let mut rand = || rng.next_f64();
+    ensure_forest_grid_coverage(
+        &mut st.hexes,
+        &st.terrain_scratch,
+        st.forest_tier,
+        &mut rand,
+    );
+}
+
+/// Web `ensureDepositGridCoverage` + `stripDepositsFromWater` (repeated pair).
+fn deposit_coverage_and_strip(st: &mut MapGenState, b: &mut PartB) {
+    let rng = &mut st.rng;
+    let mut rand = || rng.next_f64();
+    ensure_deposit_grid_coverage(&mut st.hexes, &mut b.deposits, st.relief_tier, &mut rand)
+        .expect("deposit rules table is complete (web throws otherwise)");
+    strip_deposits_from_water(&mut st.hexes, &mut b.deposits);
+}
+
+/// generator.ts:613-656: relief-final, forest (3h-las) and deposits (3i).
+fn pass_relief_forest_deposits(
+    st: &mut MapGenState,
+    b: &mut PartB,
+    gen_opts: Option<&WorldGenOptions>,
+) {
+    relief_cap_and_floor(st);
+    // generator.ts:635-636
+    let zone_f = st.zone_of_f64();
+    let th = st.terrain_th;
+    reapply_forest_overlay(
+        &mut st.hexes,
+        &st.terrain_scratch,
+        Some(&th),
+        st.typ,
+        st.forest_tier,
+        zone_f.as_ref(),
+        st.n_zones as f64,
+        Some(st.height),
+        &ForestHooks,
+    );
+    forest_coverage(st);
+    // generator.ts:651-653
+    let wgn = resolve_world_gen_numbers(gen_opts);
+    place_deposits(
+        &mut st.hexes,
+        &mut b.deposits,
+        f64::from(st.effective_seed),
+        deposit_rules(),
+        wgn.resource_mult,
+        wgn.resource_baseline,
+    );
+    deposit_coverage_and_strip(st, b);
+}
+
+/// generator.ts:667-684: neutral villages (own LCG stream, `seed ^ 0x5eed`).
+fn pass_villages(
+    st: &MapGenState,
+    starts: &[StartPosition],
+    gen_opts: Option<&WorldGenOptions>,
+) -> Vec<VillageSite> {
+    let label = gen_opts
+        .and_then(|o| o.map_size_menu_label.as_deref())
+        .unwrap_or("Standardowy");
+    let civ_types = gen_opts
+        .and_then(|o| o.civ_types_count)
+        .unwrap_or_else(|| default_civ_types_from_map_label(label, Some("kamien"), None));
+    let city_states = gen_opts
+        .and_then(|o| o.city_states_count)
+        .unwrap_or_else(|| default_miasta_panstwa_from_map_label(label));
+    let start_city_count = expected_start_city_count(
+        civ_types as f64,
+        clamp_miasta_panstwa_count(city_states as f64, true) as f64,
+    );
+    let base_target =
+        target_village_hut_count(start_city_count, gen_opts.and_then(|o| o.difficulty));
+    let target = if gen_opts.and_then(|o| o.village_rewards_enabled) == Some(false) {
+        0.0
+    } else {
+        base_target
+    };
+    let vhexes: Vec<VillageHex> = st
+        .hexes
+        .iter()
+        .map(|(_, x)| VillageHex {
+            q: x.q,
+            r: x.r,
+            terrain: x.terrain,
+            owned: false,
+        })
+        .collect();
+    let cities: Vec<VillageSite> = starts
+        .iter()
+        .map(|p| VillageSite { q: p.q, r: p.r })
+        .collect();
+    let seed = st.effective_seed ^ 0x5eed;
+    place_villages(
+        &vhexes,
+        &cities,
+        &[],
+        f64::from(seed),
+        VillageOpts {
+            target_count: Some(target),
+            ..VillageOpts::default()
+        },
+    )
+    .into_iter()
+    .filter(|s| st.hexes.get(&hex_key(s.q, s.r)).is_some())
+    .collect()
+}
+
+/// generator.ts:688-728: Earth last chance, outlet gates, last coast ring, fair-play-final, horses.
+fn pass_final_gates(st: &mut MapGenState, b: &mut PartB) {
+    let (w, h) = (i64::from(st.width), i64::from(st.height));
+    if st.typ == WorldType::Earth {
+        earth_template(st);
+        relief_cap_and_floor(st);
+        deposit_coverage_and_strip(st, b);
+    }
+    b.outlets(&mut st.hexes, w, h);
+    finalize_coast_and_inland_water(&mut st.hexes, w, h, 2, st.coast_max_inland_pool);
+    b.outlets(&mut st.hexes, w, h);
+    relief_cap_and_floor(st);
+    forest_coverage(st);
+    deposit_coverage_and_strip(st, b);
+    relief_cap_and_floor(st);
+    relocate_forest_horses(&mut st.hexes, &mut b.deposits);
 }
 
 // ---------------------------------------------------------------------------------------------
