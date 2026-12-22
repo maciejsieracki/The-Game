@@ -20,6 +20,8 @@ import {
 import { applyBuildButtonVisualState, el } from './k01b-dom';
 import { appendBreakdownLines } from './k02-breakdown';
 import { techIconSvg } from '../techIcons';
+import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 export function fillIconElement(el: HTMLElement, iconHtml: string): void {
   if (iconHtml.startsWith('<svg')) el.innerHTML = iconHtml;
@@ -72,8 +74,8 @@ export function appendSurowceGrid(
   for (const nazwa of labels) {
     const row = el('span', `civ-w4-surowce-item ${mode}`);
     row.title = mode === 'active'
-      ? `${nazwa} — dostęp aktywny (ulepszenie / bramka spełniona)`
-      : `${nazwa} — złoże w zasięgu (potencjał — zbuduj ulepszenie)`;
+      ? `${nazwa} — ${tx('kus-dostep-aktywny-ulepszenie-bram')}`
+      : `${nazwa} — ${tx('kus-zloze-w-zasiegu-potencjal')}`;
     row.innerHTML = `${brandIconHtml(nazwa)}<span>${nazwa}</span>`;
     grid.appendChild(row);
   }
@@ -91,13 +93,13 @@ export function appendIndywidualneToggle(
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'hbtn indywidualne-btn';
-  btn.textContent = 'Indywidualne';
+  btn.textContent = tx('kus-indywidualne');
   btn.classList.add(overrideOn ? 'active' : 'off');
   btn.dataset.stan = overrideOn ? 'wl' : 'wyl';
   btn.setAttribute('aria-pressed', String(overrideOn));
   btn.title = overrideOn
-    ? 'WŁ: to miasto ma własne ustawienie — ignoruje zmiany globalne z panelu cywilizacji (mapa świata).'
-    : 'WYŁ: to miasto dziedziczy globalne ustawienie imperium (panel cywilizacji na mapie świata, np. „Grecy").';
+    ? tx('kus-wl-to-miasto-ma')
+    : tx('kus-wyl-to-miasto-dziedziczy');
   row.appendChild(btn);
   btn.addEventListener('click', () => {
     onToggle();
@@ -165,7 +167,7 @@ export function appendCitizenUpkeepBlock(
     undefined,
     'linear-gradient(90deg,#3a8a5a,#7ad0a0)',
     lines,
-    'Brak surowców wymaganych przez obywateli w tej epoce.',
+    tx('kus-brak-surowcow-wymaganych-przez'),
   );
 }
 
@@ -205,11 +207,11 @@ export function productionQueueIconSpan(iconHtml: string): HTMLElement {
 export function renderBilans(mount: HTMLElement, chipRowHtml: string | null): void {
   mount.innerHTML = '';
   const title = el('div', 'ptitle');
-  title.innerHTML = '<span>Bilans plonów</span>';
+  title.innerHTML = /*q'*/`<span>${tx('kus-bilans-plonow')}</span>`;
   mount.appendChild(title);
   if (chipRowHtml == null) {
     const none = el('div', 'muted');
-    none.innerHTML = 'Brak danych gry';
+    none.innerHTML = tx('kus-brak-danych-gry');
     mount.appendChild(none);
     return;
   }
@@ -227,12 +229,12 @@ export function appendDisabledBuildActionButtons(
 ): void {
   if (opts?.showPurchase !== false) {
     const bBuy = el('button', 'btn btn-sm btn-g');
-    bBuy.innerHTML = 'Kup';
+    bBuy.innerHTML = tx('kus-kup');
     applyBuildButtonVisualState(bBuy, false, lockHint);
     btnWrap.appendChild(bBuy);
   }
   const bBuild = el('button', 'btn btn-sm btn-b');
-  bBuild.innerHTML = buildLabel;
+  bBuild.innerHTML = valueLabel(buildLabel);
   applyBuildButtonVisualState(bBuild, false, lockHint);
   btnWrap.appendChild(bBuild);
 }
@@ -270,7 +272,7 @@ export function techIconHintSpan(
   const icCls = 'cp-tech-hint-link' + (opts?.inheritColor ? ' bld-req-tech-ic' : '');
   const color = opts?.inheritColor ? 'currentColor' : 'var(--gold)';
   return `<span class="${icCls}" data-tech-hint-name="${techName}" role="button" tabindex="0" `
-    + `title="Podgląd karty technologii" aria-label="Podgląd karty: ${techName}" `
+    + `title="${tx('kus-podglad-karty-technologii')}" aria-label="${tx('kus-podglad-karty')} ${techName}" `
     + `style="display:inline-flex;width:${sizePx}px;height:${sizePx}px;vertical-align:-3px;margin-right:4px;color:${color};cursor:pointer;">${svg}</span>`;
 }
 

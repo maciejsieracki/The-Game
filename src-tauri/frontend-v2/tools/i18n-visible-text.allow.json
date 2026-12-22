@@ -1,0 +1,140 @@
+{
+ "src/ui/buildModeHud.ts": [
+  "Włącz automatyzację budowy w Ustawieniach"
+ ],
+ "src/ui/cityPanel/k01a-fundament.ts": [
+  "Brąz",
+  "Kamień",
+  "Zamożność",
+  "miasto",
+  "Żelazo"
+ ],
+ "src/ui/cityPanel/k01b-f.ts": [
+  "nauka"
+ ],
+ "src/ui/cityPanel/k01b-t.ts": [
+  "nauka"
+ ],
+ "src/ui/cityPanel/k03-cards.ts": [
+  "K03-Z4: brak lokalnego ladowania danych gry w panelu (pin edb8fb56 :626)"
+ ],
+ "src/ui/cityPanel/k04b-surowce.ts": [
+  "Koń",
+  "Sól",
+  "Złoto"
+ ],
+ "src/ui/cityPanel/k05a-fundament.ts": [
+  "Ł"
+ ],
+ "src/ui/cityPanel/k05b-karty.ts": [
+  "budynek"
+ ],
+ "src/ui/cityPanel/k05b-podzial.ts": [
+  "nauka"
+ ],
+ "src/ui/cityPanel/k06a-fundament.ts": [
+  "brak"
+ ],
+ "src/ui/cityPanel/k06b-jednostki.ts": [
+  "tury"
+ ],
+ "src/ui/cityPanel/k06b-kolejki.ts": [
+  "tury"
+ ],
+ "src/ui/cityPanel/k07a-fundament.ts": [
+  "miasto",
+  "nauka"
+ ],
+ "src/ui/cityPanel/k07b-p1.ts": [
+  "tury"
+ ],
+ "src/ui/cityPanel/k07b-p2.ts": [
+  "nauka",
+  "tury"
+ ],
+ "src/ui/cityPanel/k08d-slider.ts": [
+  "nauka"
+ ],
+ "src/ui/cityPanel/k08e-topbar.ts": [
+  "nauka"
+ ],
+ "src/ui/diplomacyAcceptanceBalance.ts": [
+  "Niska Relacja = niższe PW Twojej strony — trzeba dopłacić do bilansu.",
+  "Punkty wymiany (PW) mierzą bilans oferty na stole negocjacji.",
+  "Relacja = Zaufanie + Respekt. Modyfikuje siłę PW tylko po Twojej stronie (max ±90%).",
+  "To nie jest waluta ¤ ani złoto-surowiec w magazynie.",
+  "ujemny bilans — trzeba dopłacić (surowce, ¤, ustępstwa).",
+  "„My oddajemy” vs „Oni oddają” — dodatni bilans oznacza, że możesz coś wyciągnąć lub przyjąć ofertę;"
+ ],
+ "src/ui/diplomacyAudience.ts": [
+  "Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy."
+ ],
+ "src/ui/diplomacyDealDisplay.ts": [
+  "Złoto"
+ ],
+ "src/ui/diplomacyPanel.ts": [
+  "Chińczycy",
+  "Sparta · miasto-państwo",
+  "Wojna"
+ ],
+ "src/ui/diplomacyTradeBasket.ts": [
+  "Złoto",
+  "miasto"
+ ],
+ "src/ui/empireDetailPanel.ts": [
+  "bilans",
+  "nauka"
+ ],
+ "src/ui/empireMiastaTable.ts": [
+  "miasto"
+ ],
+ "src/ui/entityCards/buildingAdapter.ts": [
+  "Brąz",
+  "Kamień",
+  "nauka",
+  "Żelazo"
+ ],
+ "src/ui/entityCards/improvementAdapter.ts": [
+  "Kamień"
+ ],
+ "src/ui/entityCards/unitAdapter.ts": [
+  "jednostki"
+ ],
+ "src/ui/entityCards/wonderAdapter.ts": [
+  "Kamień"
+ ],
+ "src/ui/hexContextTooltip.ts": [
+  "kamień"
+ ],
+ "src/ui/hud.ts": [
+  "armia",
+  "nauka"
+ ],
+ "src/ui/naukaLabel.ts": [
+  "Nauka"
+ ],
+ "src/ui/resourceColors.ts": [
+  "nauka"
+ ],
+ "src/ui/sciencePicker.ts": [
+  "Brąz",
+  "Kamień",
+  "budynek",
+  "surowiec",
+  "ulepszenie",
+  "Żelazo"
+ ],
+ "src/ui/sidePanelEventTabs.ts": [
+  "brak (?:srodk|pokryci|zasob|wystarcz|surow|zywn|drewn|zlota|zloz|kamien|zelaz|zboz|rekrut|mocy)",
+  "wojna z"
+ ],
+ "src/ui/techDiscoveryNotice.ts": [
+  "[techDiscoveryNotice] Ścieżka entityCards (technologyAdapter+renderEntityCard) rzuciła wyjątek —",
+  "fallback na starą implementację DOM-buildera:"
+ ],
+ "src/ui/techTreeView.ts": [
+  "Brąz",
+  "Kamień",
+  "Żelazo"
+ ]
+}

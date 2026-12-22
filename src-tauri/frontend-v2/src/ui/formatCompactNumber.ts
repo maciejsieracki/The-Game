@@ -13,6 +13,7 @@
  * Pełną wartość pokazuj w `title`/`aria-label` przez `formatFullNumber`.
  */
 import { formatLiczbaPl, signedPl } from './formatPl';
+import { t } from '../i18n'; // i18n-overlay
 
 const COMPACT_UNITS: ReadonlyArray<readonly [number, string]> = [
   [1_000, 'k'],
@@ -73,5 +74,5 @@ export function exactCompactNote(value?: number, rate?: number): string {
     const full = formatFullNumber(rate);
     parts.push(`(${rate > 0 ? '+' : ''}${full})`);
   }
-  return 'Dokładnie: ' + parts.join(' ');
+  return /*q'*/`${t('fcnr-dokladnie')} ` + parts.join(' ');
 }

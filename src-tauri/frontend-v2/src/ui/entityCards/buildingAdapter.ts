@@ -59,6 +59,7 @@ type BuildingCostPace = string;
 type GameDifficulty = string;
 import { resolveTechnologyRow, technologyIdFromName } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
+import { t as tx } from '../../i18n'; // i18n-overlay
 
 const ALL_BUILDINGS = staticCatalog().buildings as unknown as BuildingDef[];
 
@@ -85,7 +86,7 @@ export interface BuildingCardCityState extends BuildingCardStateDto {
 const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3: 'Żelazo' };
 
 function epochLabelNum(n: number): string {
-  return EPOCH_LABEL[n] ?? `Epoka ${n}`;
+  return EPOCH_LABEL[n] ?? `${tx('bar-epoka')} ${n}`;
 }
 
 function text(value: unknown): string {
@@ -133,13 +134,13 @@ function top3Of(building: BuildingDef): EntityCardRow[] {
 }
 
 const YIELD_BRAND: { key: keyof BuildingDef['baza']; label: string }[] = [
-  { key: 'praca', label: 'Praca' },
-  { key: 'pieniadz', label: 'Pieniądz' },
-  { key: 'zywnosc', label: 'Żywność' },
-  { key: 'nauka', label: 'Nauka' },
-  { key: 'kultura', label: 'Kultura' },
-  { key: 'zadowolenie', label: 'Zadowolenie' },
-  { key: 'obrona', label: 'Obrona' },
+  { key: 'praca', get label() { return tx('bar-praca'); } },
+  { key: 'pieniadz', get label() { return tx('bar-pieniadz'); } },
+  { key: 'zywnosc', get label() { return tx('bar-zywnosc'); } },
+  { key: 'nauka', get label() { return tx('bar-nauka'); } },
+  { key: 'kultura', get label() { return tx('bar-kultura'); } },
+  { key: 'zadowolenie', get label() { return tx('bar-zadowolenie'); } },
+  { key: 'obrona', get label() { return tx('bar-obrona'); } },
 ];
 
 /** 1:1 z `cityPanel.ts::formatBuildingYieldDetailValue` — bez wtrąconej ikony HTML
@@ -148,9 +149,9 @@ const YIELD_BRAND: { key: keyof BuildingDef['baza']; label: string }[] = [
 function formatYieldDetailValue(baza: number, przyrost: number, level: number, effect: number): string {
   if (effect === 0 && baza === 0 && przyrost === 0) return '—';
   const sign = effect >= 0 ? '+' : '';
-  const main = `${sign}${effect} pkt/turę`;
+  const main = `${sign}${effect} ${tx('bar-pkt-ture')}`;
   if (przyrost !== 0 && level > 1) {
-    return `${main} (poziom ${level}: baza ${baza} + przyrost ${przyrost} × ${level - 1})`;
+    return `${main} ${tx('bar-poziom-level-baza-baza', { level: String(level), baza: String(baza), przyrost: String(przyrost), level2: String(level - 1) })}`;
   }
   return main;
 }
@@ -168,9 +169,9 @@ function formatYieldScaleRow(def: BuildingDef, baza: number, przyrost: number, s
 
 /** 1:1 z `cityPanel.ts::formatBuildingUpkeepGridValue`, bez ikon inline (patrz wyżej). */
 function formatUpkeepValue(gold: number, resources: Readonly<Record<string, number>>, stockResourceLabel: (k: string) => string): string {
-  if (gold === 0 && Object.keys(resources).length === 0) return 'utrzymanie zero';
+  if (gold === 0 && Object.keys(resources).length === 0) return tx('bar-utrzymanie-zero');
   const parts: string[] = [];
-  if (gold > 0) parts.push(`${gold} Pieniądza`);
+  if (gold > 0) parts.push(`${gold} ${tx('bar-pieniadza')}`);
   const resKeys = Object.keys(resources);
   if (resKeys.length > 0) {
     parts.push(resKeys.map((k) => `−${resources[k]} ${stockResourceLabel(k)}/t`).join(' · '));
@@ -213,7 +214,7 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
   const techName = text(building.techUnlock);
   if (techName !== '' && !isEmptyDataVal(techName)) {
     const techSlug = technologyIdFromName(techName);
-    const row: EntityCardRow = { label: 'Wymagana technologia', value: techName };
+    const row: EntityCardRow = { label: tx('bar-wymagana-technologia'), value: techName };
     if (techSlug != null && resolveTechnologyRow(techSlug) != null) {
       row.linkTo = { kind: 'technology', id: techSlug };
     }
@@ -222,15 +223,15 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
   const upgradeFromId = text((building as unknown as Record<string, unknown>).upgradeFrom);
   if (upgradeFromId !== '' && !isEmptyDataVal(upgradeFromId)) {
     const prev = ALL_BUILDINGS.find((b) => b.id === upgradeFromId);
-    const upgradeRow: EntityCardRow = { label: 'Wymagany budynek', value: prev ? prev.nazwa : upgradeFromId };
+    const upgradeRow: EntityCardRow = { label: tx('bar-wymagany-budynek'), value: prev ? prev.nazwa : upgradeFromId };
     if (prev) upgradeRow.linkTo = { kind: 'building', id: prev.id };
     reqRows.push(upgradeRow);
   }
   if (building.wymagania && !isEmptyDataVal(building.wymagania)) {
-    reqRows.push({ label: 'Dodatkowe warunki', value: text(building.wymagania) });
+    reqRows.push({ label: tx('bar-dodatkowe-warunki'), value: text(building.wymagania) });
   }
-  if (reqRows.length === 0) reqRows.push({ label: 'Wymagania', value: 'brak — dostępny od startu' });
-  const requirementsSection: EntityCardSection = { key: 'requirements', title: 'Wymagania', rows: reqRows };
+  if (reqRows.length === 0) reqRows.push({ label: tx('bar-wymagania'), value: tx('bar-brak-dostepny-od-startu') });
+  const requirementsSection: EntityCardSection = { key: 'requirements', title: tx('bar-wymagania'), rows: reqRows };
 
   // --- 3. OPIS — proza (1-2 zdania), slot ZAWSZE obecny na indeksie 1 (patrz komentarz nad
   // adapterem) nawet gdy dane jeszcze nie istnieją (`rows:[]` — renderer pomija pustą sekcję
@@ -239,7 +240,7 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
   // `opis` nie istnieje w danych, ta sekcja jest zawsze niewidoczna. -------------------------
   const opis = descriptionOf(building);
   const descriptionSection: EntityCardSection = {
-    key: 'description', title: 'Opis',
+    key: 'description', title: tx('bar-opis'),
     rows: opis ? [{ label: '', value: opis }] : [],
     layout: 'prose',
   };
@@ -248,16 +249,16 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
 
   // --- 5. TOP 3 — jeśli dane istnieją (dziś: 0/42, batch przyszłej fali) ---------------------
   const top3 = top3Of(building);
-  if (top3.length > 0) sections.push({ key: 'top3', title: 'Top 3', rows: top3, layout: 'top3' });
+  if (top3.length > 0) sections.push({ key: 'top3', title: tx('bar-top-3'), rows: top3, layout: 'top3' });
 
   // --- 6. CHARAKTERYSTYKA — BEZ poziomu (poziom przeniesiony do nagłówka, patrz `headerChips`
   // w `return` niżej) -------------------------------------------------------------------------
   const charRows: EntityCardRow[] = [
-    { label: 'Kategoria', value: text(building.kategoria) },
-    { label: 'Epoka wejścia', value: epochLabelNum(building.epokaWejscia) },
-    { label: 'Typ', value: building.wielokrotny ? 'Wielokrotny' : 'Unikalny w mieście' },
+    { label: tx('bar-kategoria'), value: text(building.kategoria) },
+    { label: tx('bar-epoka-wejscia'), value: epochLabelNum(building.epokaWejscia) },
+    { label: tx('bar-typ'), value: building.wielokrotny ? tx('bar-wielokrotny') : tx('bar-unikalny-w-miescie') },
   ].filter((r) => hasVal(r.value));
-  sections.push({ key: 'characteristics', title: 'Charakterystyka', rows: charRows });
+  sections.push({ key: 'characteristics', title: tx('bar-charakterystyka'), rows: charRows });
 
   // --- 7. EFEKTY/PLONY — 1:1 z dawną sekcją „Plony i efekty" ---------------------------------
   const yieldRows: EntityCardRow[] = [];
@@ -267,23 +268,23 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
     if (baza === 0 && inc === 0) continue;
     yieldRows.push({ label: y.label, value: formatYieldDetailValue(baza, inc, displayLevel, rules.yieldAtDisplayLevel[y.key] ?? 0) });
     const scale = formatYieldScaleRow(building, baza, inc, rules.yieldScale[y.key] ?? []);
-    if (scale) yieldRows.push({ label: `${y.label} — skala poziomów`, value: scale });
+    if (scale) yieldRows.push({ label: `${y.label} — ${tx('bar-skala-poziomow')}`, value: scale });
   }
   const mnoznikRole = rules.mnoznikRole;
   if (mnoznikRole) {
     const cumulative = rules.cumulativeMnoznik;
     if (cumulative !== 0) {
       const label = mnoznikRole === 'pancerz'
-        ? 'Pancerz (jednostki, trwale)'
-        : 'Parametry poza Pancerzem (jednostki, trwale)';
+        ? tx('bar-pancerz-jednostki-trwale')
+        : tx('bar-parametry-poza-pancerzem-jedno');
       yieldRows.push({ label, value: `+${cumulative}%` });
     }
   }
   const defenseLine = rules.structuralDefenseLine;
-  if (defenseLine) yieldRows.push({ label: 'Obrona strukturalna', value: defenseLine });
-  if (yieldRows.length === 0) yieldRows.push({ label: 'Efekty', value: '—' });
+  if (defenseLine) yieldRows.push({ label: tx('bar-obrona-strukturalna'), value: defenseLine });
+  if (yieldRows.length === 0) yieldRows.push({ label: tx('bar-efekty'), value: '—' });
   const yieldSection: EntityCardSection = {
-    key: 'yield', title: 'Plony i efekty (przychód na turę)', rows: yieldRows,
+    key: 'yield', title: tx('bar-plony-i-efekty-przychod'), rows: yieldRows,
   };
 
   sections.push(yieldSection);
@@ -293,47 +294,47 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
   const workCost = rules.workCost;
   const stockCostDetail = rules.stockCost;
   const buildCostRows: EntityCardRow[] = [
-    { label: 'Praca (jednorazowo)', value: `${workCost} pkt Pracy` },
+    { label: tx('bar-praca-jednorazowo'), value: `${workCost} ${tx('bar-pkt-pracy')}` },
   ];
   if (building.przyrostKosztu) {
-    buildCostRows.push({ label: 'Przyrost za poziom', value: `+${building.przyrostKosztu} pkt Pracy / poziom` });
+    buildCostRows.push({ label: tx('bar-przyrost-za-poziom'), value: `${tx('bar-przyrostkosztu-pkt-pracy-pozio', { przyrostKosztu: String(building.przyrostKosztu) })}` });
   }
   const stockKeys = Object.keys(stockCostDetail);
   if (stockKeys.length > 0) {
     buildCostRows.push({
-      label: 'Surowce (jednorazowo)',
-      value: `${stockKeys.map((k) => `${stockCostDetail[k]} ${stockResourceLabel(k)}`).join(' + ')} — z magazynu państwa`,
+      label: tx('bar-surowce-jednorazowo'),
+      value: `${stockKeys.map((k) => `${stockCostDetail[k]} ${stockResourceLabel(k)}`).join(' + ')} — ${tx('bar-z-magazynu-panstwa')}`,
     });
   }
-  sections.push({ key: 'cost-build', title: 'Koszt budowy', rows: buildCostRows });
+  sections.push({ key: 'cost-build', title: tx('bar-koszt-budowy'), rows: buildCostRows });
 
   const upkeepGold = rules.upkeepGold;
   const upkeepResources = rules.upkeepResources;
   const upkeepCostRows: EntityCardRow[] = [
-    { label: 'Co turę', value: formatUpkeepValue(upkeepGold, upkeepResources, stockResourceLabel) },
+    { label: tx('bar-co-ture'), value: formatUpkeepValue(upkeepGold, upkeepResources, stockResourceLabel) },
   ];
   if (building.przyrostUtrzymania) {
     upkeepCostRows.push({
-      label: 'Przyrost za poziom', value: `+${building.przyrostUtrzymania} pkt Pieniądza / poziom`,
+      label: tx('bar-przyrost-za-poziom'), value: `${tx('bar-przyrostutrzyman-pkt-pieniadza', { przyrostUtrzyman: String(building.przyrostUtrzymania) })}`,
     });
   }
-  sections.push({ key: 'cost-upkeep', title: 'Koszt utrzymania', rows: upkeepCostRows });
+  sections.push({ key: 'cost-upkeep', title: tx('bar-koszt-utrzymania'), rows: upkeepCostRows });
 
   // --- 9. POZIOMY — conditional (maksPoziom > 1), 1:1 wobec dawnej sekcji -------------------
   if (building.maksPoziom > 1) {
-    const lvlRows: EntityCardRow[] = [{ label: 'Maks. poziom', value: String(building.maksPoziom) }];
+    const lvlRows: EntityCardRow[] = [{ label: tx('bar-maks-poziom'), value: String(building.maksPoziom) }];
     const names = building.nazwyPoziomow.slice(0, building.maksPoziom).filter(Boolean);
-    if (names.length) lvlRows.push({ label: 'Nazwy', value: names.join(' → ') });
-    sections.push({ key: 'levels', title: 'Poziomy', rows: lvlRows });
+    if (names.length) lvlRows.push({ label: tx('bar-nazwy'), value: names.join(' → ') });
+    sections.push({ key: 'levels', title: tx('bar-poziomy'), rows: lvlRows });
   }
 
   // --- 1. NAGŁÓWEK — POZIOM/EPOKA jako pigułki na górze (pkt 6: poziom opuszcza
   // Charakterystykę, bo już jest tutaj) ------------------------------------------------------
   const headerChips = [
-    `Epoka ${epochLabelNum(building.epokaWejscia)}`,
+    `${tx('bar-epoka')} ${epochLabelNum(building.epokaWejscia)}`,
     building.maksPoziom > 1
-      ? `Poziom L${cityState.hasCity ? displayLevel : 1}/${building.maksPoziom}`
-      : 'Jeden poziom',
+      ? `${tx('bar-poziom-l-displaylevel', { displayLevel: String(cityState.hasCity ? displayLevel : 1) })}${building.maksPoziom}`
+      : tx('bar-jeden-poziom'),
   ];
 
   return {

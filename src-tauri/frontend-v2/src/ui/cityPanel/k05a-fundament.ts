@@ -13,6 +13,7 @@ import { UI_PARAMS } from '../uiParams';
 import type { CityPanelK05ADto } from '../../viewmodel/types';
 // REPIN UI-3-E (U3E-Z3): web `isCityUnderSiege` (game/city-siege-state) — kopia w k-ui3e-web, adapter id miasta.
 import { isCityUnderSiegeK as isCityUnderSiege } from './k-ui3e-host';
+import { t as tx } from '../../i18n'; // i18n-overlay
 
 /** ZAŁOŻENIE K05A-Z2: pozycja miasta z DTO (jedyne pola `City` używane przez okolicaPreviewRadius). */
 export type CityHexRef = { readonly q: number; readonly r: number };
@@ -440,9 +441,9 @@ export function okolicaPreviewRadius(
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:9861-9865
 export function rangeName(R: number): string {
-  if (R <= 5) return 'małe miasto';
-  if (R <= 10) return 'średnie miasto';
-  return 'duże miasto';
+  if (R <= 5) return tx('k05a-fundament-male-miasto');
+  if (R <= 10) return tx('k05a-fundament-srednie-miasto');
+  return tx('k05a-fundament-duze-miasto');
 }
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:9866-9871
@@ -546,7 +547,7 @@ export function unitStockCostChipsHtml(u: UnitDef, city: City): string {
     const missing = isUnitRecruitStockChipMissing(pool, u, k);
     const cls = missing ? 'bld-infocard-chip stock-missing' : 'bld-infocard-chip';
     // R-WEB-RECRUIT-LIST-REGRESSION-Q1: brak surowca widoczny tekstem w chipie („13 Drewno (brak)").
-    const text = missing ? `${need} ${stockResourceLabel(k)} (brak)` : `${need} ${stockResourceLabel(k)}`;
+    const text = missing ? `${need} ${stockResourceLabel(k)} ${tx('k05a-fundament-brak')}` : `${need} ${stockResourceLabel(k)}`;
     return `<span class="${cls}">${text}</span>`;
   });
   return chips.join('');
@@ -702,37 +703,37 @@ export function formatBuildingCatalogLockHint(
   unlockedTechs: readonly string[],
   brakZasobow: readonly string[] = [],
 ): string {
-  if (entry.status === 'built') return 'Już wybudowany w tym mieście';
-  if (entry.status === 'queued') return '⏳ W kolejce produkcji';
+  if (entry.status === 'built') return tx('k05a-fundament-juz-wybudowany-w-tym');
+  if (entry.status === 'queued') return /*q'*/`⏳ ${tx('k05a-fundament-w-kolejce-produkcji')}`;
   if (entry.status === 'ready') return '';
-  if (entry.locationBlocked === 'stolica') return '🔒 Tylko w stolicy';
-  if (entry.locationBlocked === 'region') return '🔒 Tylko poza stolicą';
+  if (entry.locationBlocked === 'stolica') return /*q'*/`🔒 ${tx('k05a-fundament-tylko-w-stolicy')}`;
+  if (entry.locationBlocked === 'region') return /*q'*/`🔒 ${tx('k05a-fundament-tylko-poza-stolica')}`;
 
   const parts: string[] = [];
   // R-WEB-RECRUIT-LIST-REGRESSION-Q1 r3: brak surowca wprost (czego brakuje), nie tylko „Niedostępny”.
-  if (brakZasobow.length > 0) parts.push(`Brakuje: ${brakZasobow.join(' · ')}`);
+  if (brakZasobow.length > 0) parts.push(`${tx('k05a-fundament-brakuje')} ${brakZasobow.join(' · ')}`);
   let techIc = '';
   if (entry.missingTech) {
     techIc = techIconHintSpan(entry.missingTech);
     const unlocked = new Set(unlockedTechs);
     const steps = missingTechSteps(data, entry.missingTech, unlocked);
     if (steps.length > 0) {
-      parts.push(`Zbadaj: ${steps.join(' → ')}`);
+      parts.push(`${tx('k05a-fundament-zbadaj')} ${steps.join(' → ')}`);
     } else {
-      parts.push(`Zbadaj: ${entry.missingTech}`);
+      parts.push(`${tx('k05a-fundament-zbadaj')} ${entry.missingTech}`);
     }
     const tdef = getTechDef(data, entry.missingTech);
     if (tdef?.['wymagany budynek'] && !isEmptyDataVal(tdef['wymagany budynek'])) {
-      parts.push(`wymaga budynku: ${tdef['wymagany budynek']}`);
+      parts.push(`${tx('k05a-fundament-wymaga-budynku')} ${tdef['wymagany budynek']}`);
     }
     if (tdef?.['Koszt nauki'] != null) {
-      parts.push(`koszt badania ${tdef['Koszt nauki']}${naukaCostSuffix()}`);
+      parts.push(`${tx('k05a-fundament-koszt-badania')} ${tdef['Koszt nauki']}${naukaCostSuffix()}`);
     }
   }
   if (entry.wymagania && !isEmptyDataVal(entry.wymagania)) {
     parts.push(entry.wymagania);
   }
-  return parts.length > 0 ? `🔒 ${techIc}${parts.join(' · ')}` : '🔒 Niedostępny';
+  return parts.length > 0 ? `🔒 ${techIc}${parts.join(' · ')}` : /*q'*/`🔒 ${tx('k05a-fundament-niedostepny')}`;
 }
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:8863-8894
@@ -748,19 +749,19 @@ export function formatBuildingPreviewHint(
   if (tech) {
     const steps = missingTechSteps(data, tech, unlocked);
     if (steps.length > 0) {
-      parts.push(`🔒 ${techIconHintSpan(tech)}Zbadaj: ${steps.join(' → ')}`);
+      parts.push(`🔒 ${techIconHintSpan(tech)}${tx('k05a-fundament-zbadaj')} ${steps.join(' → ')}`);
     } else {
-      parts.push('Badania OK — można budować (lista powyżej)');
+      parts.push(tx('k05a-fundament-badania-ok-mozna-budowac'));
     }
     const tdef = getTechDef(data, tech);
     if (tdef?.['wymagany budynek'] && !isEmptyDataVal(tdef['wymagany budynek'])) {
-      parts.push(`wymaga budynku: ${tdef['wymagany budynek']}`);
+      parts.push(`${tx('k05a-fundament-wymaga-budynku')} ${tdef['wymagany budynek']}`);
     }
     if (tdef?.['Koszt nauki'] != null) {
-      parts.push(`koszt badania ${tdef['Koszt nauki']}${naukaCostSuffix()}`);
+      parts.push(`${tx('k05a-fundament-koszt-badania')} ${tdef['Koszt nauki']}${naukaCostSuffix()}`);
     }
   } else {
-    parts.push('Brak wymogu badań');
+    parts.push(tx('k05a-fundament-brak-wymogu-badan'));
   }
   const wym = (def as unknown as Record<string, unknown>).wymagania;
   if (typeof wym === 'string' && !isEmptyDataVal(wym)) {

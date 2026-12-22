@@ -15,6 +15,7 @@
 import { resolveTechnologyRow, technologyIdFromName } from './registry';
 import type { WonderRow, WonderTerrainBonus, WonderSpecialBonus } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
+import { t as tx } from '../../i18n'; // i18n-overlay
 
 /** Placeholder medalionu — brak dziś dedykowanej ikonografii cudów w `brandAssets.ts`
  * (w odróżnieniu od budynków/ulepszeń), wzorem `PLACEHOLDER_ICON_SVG` w
@@ -40,20 +41,20 @@ function hasValue(value: unknown): boolean {
 }
 
 const BONUS_LABEL: Record<string, string> = {
-  zywnosc: 'Żywność',
-  praca: 'Praca',
-  handel: 'Handel',
-  pieniadz: 'Pieniądz',
+  get zywnosc() { return tx('war-zywnosc'); },
+  get praca() { return tx('war-praca'); },
+  get handel() { return tx('war-handel'); },
+  get pieniadz() { return tx('war-pieniadz'); },
   kamien: 'Kamień',
-  drewno: 'Drewno',
-  kultura: 'Kultura',
-  nauka: 'Nauka',
-  wiara: 'Wiara',
+  get drewno() { return tx('war-drewno'); },
+  get kultura() { return tx('war-kultura'); },
+  get nauka() { return tx('war-nauka'); },
+  get wiara() { return tx('war-wiara'); },
 };
 
 const DOSTEP_LABEL: Record<string, string> = {
-  E: 'Wyłączny (tylko wskazane cywilizacje)',
-  R: 'Wyścig (dowolna z cywilizacji listy — kto pierwszy)',
+  get E() { return tx('war-wylaczny-tylko-wskazane-cywili'); },
+  get R() { return tx('war-wyscig-dowolna-z-cywilizacji'); },
 };
 
 export const wonderAdapter: EntityCardAdapter<WonderRow> = (wonder) => {
@@ -63,23 +64,23 @@ export const wonderAdapter: EntityCardAdapter<WonderRow> = (wonder) => {
   const cywilizacje = Array.isArray(wonder.cywilizacje) ? wonder.cywilizacje : [];
   const wymagaTerenu = Array.isArray(wonder.wymagaTerenu) ? wonder.wymagaTerenu : [];
   const availabilityRows: EntityCardRow[] = [
-    { label: 'Cywilizacje', value: cywilizacje.length > 0 ? cywilizacje.join(', ') : '' },
-    { label: 'Dostęp', value: wonder.dostep ? (DOSTEP_LABEL[wonder.dostep] ?? text(wonder.dostep)) : '' },
-    { label: 'Epoka wejścia', value: hasValue(wonder.epokaWejscia) ? text(wonder.epokaWejscia) : '' },
-    { label: 'Wymagany teren', value: wymagaTerenu.length > 0 ? wymagaTerenu.join(', ') : '' },
+    { label: tx('war-cywilizacje'), value: cywilizacje.length > 0 ? cywilizacje.join(', ') : '' },
+    { label: tx('war-dostep'), value: wonder.dostep ? (DOSTEP_LABEL[wonder.dostep] ?? text(wonder.dostep)) : '' },
+    { label: tx('war-epoka-wejscia'), value: hasValue(wonder.epokaWejscia) ? text(wonder.epokaWejscia) : '' },
+    { label: tx('war-wymagany-teren'), value: wymagaTerenu.length > 0 ? wymagaTerenu.join(', ') : '' },
   ].filter((r) => hasValue(r.value));
   const availabilitySection: EntityCardSection = {
-    key: 'availability', title: 'Dostępność', rows: availabilityRows,
+    key: 'availability', title: tx('war-dostepnosc'), rows: availabilityRows,
   };
 
   // --- Koszt i utrzymanie ---------------------------------------------------------------------
   const costRows: EntityCardRow[] = [
-    { label: 'Koszt budowy', value: hasValue(wonder.kosztBudowy) ? `${text(wonder.kosztBudowy)} P` : '' },
-    { label: 'Utrzymanie', value: hasValue(wonder.utrzymanie) ? `${text(wonder.utrzymanie)} / turę` : '' },
-    { label: 'Maks. na świecie', value: hasValue(wonder.maxNaSwiecie) ? text(wonder.maxNaSwiecie) : '' },
+    { label: tx('war-koszt-budowy'), value: hasValue(wonder.kosztBudowy) ? `${text(wonder.kosztBudowy)} P` : '' },
+    { label: tx('war-utrzymanie'), value: hasValue(wonder.utrzymanie) ? `${text(wonder.utrzymanie)} ${tx('war-ture')}` : '' },
+    { label: tx('war-maks-na-swiecie'), value: hasValue(wonder.maxNaSwiecie) ? text(wonder.maxNaSwiecie) : '' },
   ].filter((r) => hasValue(r.value));
   const costSection: EntityCardSection = {
-    key: 'cost', title: 'Koszt i utrzymanie', rows: costRows,
+    key: 'cost', title: tx('war-koszt-i-utrzymanie'), rows: costRows,
   };
 
   // --- Technologie (odblokowanie) -------------------------------------------------------------
@@ -93,10 +94,10 @@ export const wonderAdapter: EntityCardAdapter<WonderRow> = (wonder) => {
       const techSlug = technologyIdFromName(techName);
       const linkTo = resolveTechnologyRow(techSlug) != null
         ? ({ kind: 'technology', id: techSlug } as const) : undefined;
-      return { label: 'Technologia', value: techName, linkTo };
+      return { label: tx('war-technologia'), value: techName, linkTo };
     });
   const technologySection: EntityCardSection = {
-    key: 'technology', title: 'Technologia', rows: techRows,
+    key: 'technology', title: tx('war-technologia'), rows: techRows,
   };
 
   // --- Bonusy ---------------------------------------------------------------------------------
@@ -105,7 +106,7 @@ export const wonderAdapter: EntityCardAdapter<WonderRow> = (wonder) => {
   const miasto = bonusy.miasto ?? {};
   for (const [k, v] of Object.entries(miasto)) {
     if (typeof v === 'number' && v !== 0) {
-      bonusRows.push({ label: `Miasto — ${BONUS_LABEL[k] ?? k}`, value: `${v > 0 ? '+' : ''}${v}`, emphasize: true });
+      bonusRows.push({ label: `${tx('war-miasto')} ${BONUS_LABEL[k] ?? k}`, value: `${v > 0 ? '+' : ''}${v}`, emphasize: true });
     }
   }
   const teren = Array.isArray(bonusy.teren) ? bonusy.teren : [];
@@ -118,21 +119,21 @@ export const wonderAdapter: EntityCardAdapter<WonderRow> = (wonder) => {
     }
     if (parts.length > 0) {
       bonusRows.push({
-        label: `Teren${typTerenu ? ` (${typTerenu})` : ''}`,
+        label: `${tx('war-teren')}${typTerenu ? ` (${typTerenu})` : ''}`,
         value: parts.join(', ') + (hasValue(t.warunek) ? ` — ${text(t.warunek)}` : ''),
       });
     }
   }
   const specjalne = Array.isArray(bonusy.specjalne) ? bonusy.specjalne : [];
   for (const s of specjalne as WonderSpecialBonus[]) {
-    if (hasValue(s.opis)) bonusRows.push({ label: 'Specjalny', value: text(s.opis) });
+    if (hasValue(s.opis)) bonusRows.push({ label: tx('war-specjalny'), value: text(s.opis) });
   }
   const bonusSection: EntityCardSection = {
-    key: 'bonus', title: 'Bonusy', rows: bonusRows,
+    key: 'bonus', title: tx('war-bonusy'), rows: bonusRows,
   };
 
   const subtitleParts = [
-    hasValue(wonder.epokaWejscia) ? `Epoka ${text(wonder.epokaWejscia)}` : null,
+    hasValue(wonder.epokaWejscia) ? `${tx('war-epoka')} ${text(wonder.epokaWejscia)}` : null,
     hasValue(wonder.nazwaAlt) ? text(wonder.nazwaAlt) : null,
   ].filter((x): x is string => !!x);
 

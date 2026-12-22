@@ -227,7 +227,7 @@ function sweetenerSectionHtml(ctx: NegotiationModalContext): string {
     /*q'*/`<option value="">— ${tx('dnml-brak')}</option>`
     + qtyOpts.map(o =>
       '<option value="qty:' + esc(o.id) + '" data-max="' + o.maxQty + '">'
-      + esc(o.label) + /*q'*/` ${tx('dnml-ilosc-max')} ` + o.maxQty + ' szt.)</option>',
+      + esc(o.label) + /*q'*/` ${tx('dnml-ilosc-max')} ` + o.maxQty + /*q'*/` ${tx('dnml-szt')}</option>`,
     ).join('');
   return (
     '<div class="cdn-sweetener" style="margin-top:12px;border-top:1px dashed rgba(232,216,138,.18);padding-top:8px">'
@@ -288,7 +288,7 @@ function buildForm(action: AudienceAction, ctx: NegotiationModalContext): string
 function buildFormBody(action: AudienceAction, ctx: NegotiationModalContext): string {
   const sub = ctx.aiCounterOffer
     ? '<div class="cdn-sub">' + esc(ctx.aiCounterOffer) + '</div>'
-    : '<div class="cdn-sub">Partner: <strong>' + esc(ctx.civName) + '</strong></div>';
+    : /*q'*/`<div class="cdn-sub">${tx('dnml-partner')} <strong>` + esc(ctx.civName) + '</strong></div>';
 
   switch (action.id) {
     case '2': {
@@ -322,9 +322,9 @@ function buildFormBody(action: AudienceAction, ctx: NegotiationModalContext): st
     case '5':
       return sub + '<p class="cdn-sub">' + TRAKTAT_HANDLOWY_LABEL + /*q'*/` — ${tx('dnml-zamknij-to-okno-i')}` + TRAKTAT_HANDLOWY_LABEL + /*q'*/`" ${tx('dnml-na-stole-bez-koszyka')}</p>`;
     case '14':
-      return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-umowa-wymiany-pw-zamknij')}" (koszyk).</p>`;
+      return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-umowa-wymiany-pw-zamknij')}" ${tx('dnml-koszyk')}</p>`;
     case '13':
-      return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-dar-pw-otwiera-sie')}" ponownie.</p>`;
+      return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-dar-pw-otwiera-sie')}" ${tx('dnml-ponownie')}</p>`;
 
     case '6': {
       const techs = ctx.techOptions ?? [];

@@ -22,6 +22,7 @@ import {
   CITY_PANEL_ICONS_LEFT, type CityPanelIconTab, cityRailIconHtml, closeCityView, getK08aActiveCityPanelTab,
   requireK08aDeps, setK08aActiveCityPanelTab,
 } from './k08a-fundament';
+import { t } from '../../i18n'; // i18n-overlay
 
 // ─── Jednostki K08B, partia rail (kopie pinu wygenerowane; markery = bramka verify-k08b-copies.mjs) ─────────────
 
@@ -32,13 +33,13 @@ export function renderOwnedBuildingsBar(mount: HTMLElement, city: City, data: Ga
   const count = built?.length ?? 0;
   const bar = el('button', 'bld-owned-bar');
   bar.type = 'button';
-  bar.setAttribute('aria-label', `Budynki w mieście (${count}) — pokaż szczegóły`);
+  bar.setAttribute('aria-label', `${t('k08b-rail-budynki-w-miescie-count', { count: String(count) })}`);
   const left = el('span');
-  left.innerHTML = `${cityPanelChipIconWrap('cp-buildings', 16)}<span>Budynki w mieście (${count})</span>`;
+  left.innerHTML = `${cityPanelChipIconWrap('cp-buildings', 16)}<span>${t('k08b-rail-budynki-w-miescie-count-2', { count: String(count) })}</span>`;
   left.style.cssText = 'display:inline-flex;align-items:center;gap:0.4em;';
   bar.appendChild(left);
   const chev = el('span', 'bld-owned-chevron');
-  chev.textContent = 'ℹ szczegóły';
+  chev.textContent = /*q'*/`ℹ ${t('k08b-rail-szczegoly')}`;
   bar.appendChild(chev);
   bar.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -53,11 +54,11 @@ export function renderOwnedBuildingsBar(mount: HTMLElement, city: City, data: Ga
 export function renderCityExitFooter(mount: HTMLElement, onClose?: () => void): void {
   const wrap = el('div', 'civ-v-exit-foot');
   wrap.innerHTML =
-    `<button type="button" class="civ-v-exit-map-btn civ-v-exit-foot-btn" data-city-exit title="Wróć na mapę świata (Esc)">` +
+    `<button type="button" class="civ-v-exit-map-btn civ-v-exit-foot-btn" data-city-exit title="${t('k08b-rail-wroc-na-mape-swiata')}">` +
     `<span class="civ-v-exit-ic">${cityPanelBrandIcon('menu-exit', 24)}</span>` +
-    `<span>Wróć na mapę</span>` +
+    `<span>${t('k08b-rail-wroc-na-mape')}</span>` +
     `</button>` +
-    `<span class="civ-v-exit-foot-hint">Esc — szybkie zamknięcie</span>`;
+    `<span class="civ-v-exit-foot-hint">${t('k08b-rail-esc-szybkie-zamkniecie')}</span>`;
   wrap.querySelector('[data-city-exit]')?.addEventListener('click', () => closeCityView(onClose));
   mount.appendChild(wrap);
 }
@@ -80,11 +81,11 @@ export function renderCivMapChrome(mount: HTMLElement, city: City, onClose?: () 
   mount.innerHTML =
     `<div class="civ-v-map-bottom-stack">` +
     `<div class="civ-v-exit-bottom-row">` +
-    `<button type="button" class="civ-v-exit-map-btn" id="civ-v-map-close" title="Wróć na mapę świata (Esc)">` +
+    `<button type="button" class="civ-v-exit-map-btn" id="civ-v-map-close" title="${t('k08b-rail-wroc-na-mape-swiata')}">` +
     `<span class="civ-v-exit-ic">${cityPanelBrandIcon('menu-exit', 24)}</span>` +
-    `<span>Wróć na mapę</span>` +
+    `<span>${t('k08b-rail-wroc-na-mape')}</span>` +
     `</button>` +
-    `<span class="civ-v-exit-foot-hint">Esc — szybkie wyjście</span>` +
+    `<span class="civ-v-exit-foot-hint">${t('k08b-rail-esc-szybkie-wyjscie')}</span>` +
     `</div>` +
     `<div id="cs-okolica-center" class="civ-v-okolica-center">` +
     `<div id="cs-okhead-ux" class="ptitle civ-v-okolica-head"></div>` +

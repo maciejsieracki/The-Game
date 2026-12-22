@@ -180,7 +180,7 @@ export function showCityUnitPick(opts: CityUnitPickOptions): void {
     : '';
   const unitStatParts: string[] = [];
   if (opts.unitHealthPercent != null) {
-    unitStatParts.push('HP ' + Math.round(opts.unitHealthPercent) + '%');
+    unitStatParts.push(/*q'*/`${t('cupk-hp')} ` + Math.round(opts.unitHealthPercent) + '%');
   }
   if (opts.unitRuchMax != null && opts.unitRuchMax > 0) {
     const left = Math.max(0, Math.round(opts.unitRuchLeft ?? 0));

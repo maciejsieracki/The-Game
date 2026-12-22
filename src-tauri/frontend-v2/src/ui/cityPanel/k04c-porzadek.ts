@@ -10,6 +10,8 @@ import { el, appendDetailSection, appendDetailAlgo, gridDetailRow } from './k01b
 import { appendDetailGrid, appendDetailFormula } from './k03-detail';
 import { cpInlineIcons, HANDEL_ZAMOZNOSC_LABEL } from './k01a-fundament';
 import { szLinesDoWyswietlenia } from './k01b-t';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 /** Wejscia karty Porzadek: stan z `dto.order` + pola `CityPanelK04CDto.porzadek` + podzial handlu + garnizon. */
 export interface PorzadekCardInputK {
@@ -35,12 +37,12 @@ export interface PorzadekCardInputK {
 
 /** Pin :3427 — opisy pasm (kopia tekstu 1:1). */
 const BAND_EXPLAIN: Record<OrderBandKeyDto, string> = {
-  lad: '≥90% Porządku — bonus do pracy i handlu. Miasto w pełni stabilne.',
-  spokoj: '70–89% — normalna gra, bez kar i bez bonusów.',
-  napiecie: '50–69% — lekkie napięcie: praca spada o ~5%. Czas reagować, zanim spadnie dalej.',
-  niepokoj: '30–49% — wyraźne kary na plony, wolniejszy wzrost. Możliwy chip niepokojów.',
-  bunt: '10–29% — migracja ludności, ryzyko buntu. Pilna interwencja.',
-  bunt_skrajny: '<10% — alert krytyczny, 2 tury grace → potem rebelia AI (odbicie wojskiem).',
+  get lad() { return t('k04c-porzadek-90-porzadku-bonus-do'); },
+  get spokoj() { return t('k04c-porzadek-70-89-normalna-gra'); },
+  get napiecie() { return t('k04c-porzadek-50-69-lekkie-napiecie'); },
+  get niepokoj() { return t('k04c-porzadek-30-49-wyrazne-kary'); },
+  get bunt() { return t('k04c-porzadek-10-29-migracja-ludnosci'); },
+  get bunt_skrajny() { return t('k04c-porzadek-bunt-skrajny'); },
 };
 
 /** Pin :3427-3549 `buildPorzadekDetailCard`. */
@@ -53,46 +55,46 @@ export function buildPorzadekDetailCardK(i: PorzadekCardInputK): HTMLDivElement 
   const daninaLbl = i.daninaLbl;
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>Porządek — szczegóły</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>${t('k04c-porzadek-porzadek-szczegoly')}</span>`));
 
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Miasto ma trzy warstwy stabilności: Szczęście (czy ludzie są zadowoleni), Prawo (czy władza trzyma kontrolę) ' +
-    'i Porządek łącznie (jedna liczba decydująca o karach i ryzyku buntu).';
+    /*q'*/`${t('k04c-porzadek-miasto-ma-trzy-warstwy')} ` +
+    t('k04c-porzadek-i-porzadek-lacznie-jedna');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Stan tego miasta');
+  appendDetailSection(card, t('k04c-porzadek-stan-tego-miasta'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Porządek łącznie', `${Math.round(por)}% — ${bandName}`);
+  gridDetailRow(g0, t('k04c-porzadek-porzadek-lacznie'), `${Math.round(por)}% — ${bandName}`);
   gridDetailRow(
-    g0, 'Szczęście',
+    g0, t('k04c-porzadek-szczescie'),
     p.szMax != null
-      ? `${Math.round(sz)}% (${Math.round(i.szczescie)}/${Math.round(p.szMax)} pkt)`
+      ? `${Math.round(sz)}${t('k04c-porzadek-szczescie-szmax-pkt', { szczescie: String(Math.round(i.szczescie)), szMax: String(Math.round(p.szMax)) })}`
       : `${Math.round(sz)}%`,
   );
   // Pin :3455-3457 (evaluator R1 zarzut 1): `porzadek` to LEGACY pole = netto pkt PRAWA, nie „Porządek łącznie”.
   gridDetailRow(
-    g0, 'Prawo',
+    g0, t('k04c-porzadek-prawo'),
     p.prawMax != null
-      ? `${Math.round(praw)}% (${Math.round(p.prawPkt)}/${Math.round(p.prawMax)} pkt)`
+      ? `${Math.round(praw)}${t('k04c-porzadek-prawpkt-prawmax-pkt', { prawPkt: String(Math.round(p.prawPkt)), prawMax: String(Math.round(p.prawMax)) })}`
       : `${Math.round(praw)}%`,
   );
   if (i.revoltWarning && i.revoltGraceRemaining != null) {
-    gridDetailRow(g0, 'Alert buntu', `${i.revoltGraceRemaining} tur(y) na reakcję`);
+    gridDetailRow(g0, t('k04c-porzadek-alert-buntu'), `${i.revoltGraceRemaining} ${t('k04c-porzadek-tur-y-na-reakcje')}`);
   }
   if (i.rebelActive) {
-    gridDetailRow(g0, 'Rebelia', 'Miasto pod kontrolą rebeliantów');
+    gridDetailRow(g0, t('k04c-porzadek-rebelia'), t('k04c-porzadek-miasto-pod-kontrola-rebelianto'));
   }
 
-  appendDetailSection(card, `Co znaczy „${bandName}”?`);
+  appendDetailSection(card, `${t('k04c-porzadek-co-znaczy-bandname', { bandName: String(bandName) })}`);
   const bandNote = el('div', 'dc-note');
   bandNote.style.fontStyle = 'normal';
-  bandNote.textContent = BAND_EXPLAIN[p.bandKey] ?? 'Patrz tabela progów poniżej.';
+  bandNote.textContent = BAND_EXPLAIN[p.bandKey] ?? t('k04c-porzadek-patrz-tabela-progow-ponizej');
   card.appendChild(bandNote);
 
   if (i.szLines && i.szLines.length > 0) {
-    appendDetailSection(card, 'Składniki Szczęścia (+/−)');
+    appendDetailSection(card, t('k04c-porzadek-skladniki-szczescia'));
     const gs = appendDetailGrid(card);
     // Pin :3489: to samo zaokrąglenie prezentacyjne co w karcie Religii i w bloku Szczęścia.
     for (const l of szLinesDoWyswietlenia([...i.szLines]) ?? []) {
@@ -101,56 +103,56 @@ export function buildPorzadekDetailCardK(i: PorzadekCardInputK): HTMLDivElement 
   }
 
   if (p.prawLines.length > 0) {
-    appendDetailSection(card, 'Składniki Prawa (+/−)');
+    appendDetailSection(card, t('k04c-porzadek-skladniki-prawa'));
     const gp = appendDetailGrid(card);
     for (const l of p.prawLines) {
       gridDetailRow(gp, l.label, `${l.value >= 0 ? '+' : ''}${l.value}`);
     }
   }
 
-  appendDetailSection(card, 'Zależności — jak to się łączy');
-  appendDetailFormula(card, 'PorPct ≈ waga_Sz × SzPct + waga_Prawo × PrawPct');
-  appendDetailAlgo(card, 'Łańcuch przyczynowy', [
-    `Suwak Zamożność (${daninaLbl.toLowerCase()}) → wyższy udział zamożności → wyższe Szczęście (niskie podatki).`,
-    'Budynki (Teatr, Łaźnia, Świątynia…) i kultura/religia → stały plus do Szczęścia.',
-    'Zamożność W (poziom) → bonus zadowolenia z bogactwa obywateli.',
-    'Garnizon w mieście → głównie Prawo (do 100% przy 5+ jednostkach), nie Szczęście.',
-    'Dom Starszyzny / Dwór Zarządcy / Pretorium (region) lub Pałac (stolica), Trybunał, Sąd → trwały plus do Prawa.',
-    'Duże miasto bez garnizonu → kara Prawa.',
-    'PorPct spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.',
-    'Sz i Prawo są niezależne — możesz podnieść jedno bez drugiego (np. wojsko bez obniżki podatków).',
+  appendDetailSection(card, t('k04c-porzadek-zaleznosci-jak-to-sie'));
+  appendDetailFormula(card, t('k04c-porzadek-porpct-waga-sz-szpct'));
+  appendDetailAlgo(card, t('k04c-porzadek-lancuch-przyczynowy'), [
+    `${t('k04c-porzadek-suwak-zamoznosc-tolowercase-wy', { toLowerCase: String(daninaLbl.toLowerCase()) })}`,
+    t('k04c-porzadek-budynki-teatr-laznia-swiatynia'),
+    t('k04c-porzadek-zamoznosc-w-poziom-bonus'),
+    t('k04c-porzadek-garnizon-w-miescie-glownie'),
+    t('k04c-porzadek-dom-starszyzny-dwor-zarzadcy'),
+    t('k04c-porzadek-duze-miasto-bez-garnizonu'),
+    t('k04c-porzadek-porpct-spada-kary-na'),
+    t('k04c-porzadek-sz-i-prawo-sa'),
   ]);
 
-  appendDetailSection(card, 'Progi PorPct (efekty gameplay)');
+  appendDetailSection(card, t('k04c-porzadek-progi-porpct-efekty-gameplay'));
   const gt = appendDetailGrid(card);
-  gridDetailRow(gt, '≥90% Ład', `Bonus praca ×1,10, ${daninaLbl.toLowerCase()} ×1,10`);
-  gridDetailRow(gt, '70–89% Spokój', 'Brak kar');
-  gridDetailRow(gt, '50–69% Napięcie', 'Praca ×0,95');
-  gridDetailRow(gt, '30–49% Niepokój', 'Kary ~×0,85 plony, wzrost ×0,75');
-  gridDetailRow(gt, '10–29% Bunt', 'Kary + migracja ~5%');
-  gridDetailRow(gt, '<10% Bunt skrajny', 'Kary max + grace 2 tury → rebelia');
+  gridDetailRow(gt, t('k04c-porzadek-90-lad'), `${t('k04c-porzadek-bonus-praca-1-10', { toLowerCase: String(daninaLbl.toLowerCase()) })}`);
+  gridDetailRow(gt, t('k04c-porzadek-70-89-spokoj'), t('k04c-porzadek-brak-kar'));
+  gridDetailRow(gt, t('k04c-porzadek-50-69-napiecie'), t('k04c-porzadek-praca-0-95'));
+  gridDetailRow(gt, t('k04c-porzadek-30-49-niepokoj'), t('k04c-porzadek-kary-0-85-plony'));
+  gridDetailRow(gt, t('k04c-porzadek-10-29-bunt'), t('k04c-porzadek-kary-migracja-5'));
+  gridDetailRow(gt, /*q'*/`<${t('k04c-porzadek-10-bunt-skrajny')}`, t('k04c-porzadek-kary-max-grace-2'));
 
-  appendDetailSection(card, 'Szybkie działania (gdy spada Porządek)');
+  appendDetailSection(card, t('k04c-porzadek-szybkie-dzialania-gdy-spada'));
   const actions = el('div', 'dc-note');
   actions.style.fontStyle = 'normal';
   actions.innerHTML = cpInlineIcons(
-    `<b>Podnieś Szczęście:</b> przesuń suwak handlu na <b>${HANDEL_ZAMOZNOSC_LABEL}</b> ` +
-    `(obecnie ${i.procentLuksus}% — im wyżej, tym więcej zamożności z handlu zamiast skarbca/nauki). ` +
-    'Długoterminowo: Teatr, Łaźnia, wyższe W.<br><br>' +
-    `<b>Podnieś Prawo:</b> stacjonuj wojsko w mieście (obecnie ${i.gCount} jedn. w garnizonie) ` +
-    'lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium; ' +
-    'Pałac w stolicy), Trybunał albo Sąd.<br><br>' +
-    '<span class="muted">Kompromis: więcej zamożności = mniej 💰 i nauki teraz, ale spokojniejsze miasto. ' +
-    'Wojsko w mieście = wyższe Prawo, ale koszt utrzymania armii.</span>',
+    `<b>${t('k04c-porzadek-podnies-szczescie')}</b> ${t('k04c-porzadek-przesun-suwak-handlu-na')} <b>${valueLabel(HANDEL_ZAMOZNOSC_LABEL)}</b> ` +
+    `${t('k04c-porzadek-obecnie-procentluksus-im-wyzej', { procentLuksus: String(i.procentLuksus) })} ` +
+    /*q'*/`${t('k04c-porzadek-dlugoterminowo-teatr-laznia-wy')}<br><br>` +
+    `<b>${t('k04c-porzadek-podnies-prawo')}</b> ${t('k04c-porzadek-stacjonuj-wojsko-w-miescie', { gCount: String(i.gCount) })} ` +
+    /*q'*/`${t('k04c-porzadek-lub-rozwijaj-administracje-lok')} ` +
+    /*q'*/`${t('k04c-porzadek-palac-w-stolicy-trybunal')}<br><br>` +
+    /*q'*/`<span class="muted">${t('k04c-porzadek-kompromis-wiecej-zamoznosci-mn')} ` +
+    /*q'*/`${t('k04c-porzadek-wojsko-w-miescie-wyzsze')}</span>`,
   );
   card.appendChild(actions);
 
-  appendDetailAlgo(card, 'Co robi silnik co turę', [
-    'Liczy netto Sz i Prawo z rozpiski (budynki, garnizon, podatki, wojna…).',
-    'Przelicza na SzPct i PrawPct (skala zależy od epoki).',
-    'Liczy PorPct — od tego zależą mnożniki plonów i ryzyko buntu.',
-    'Efekty zdejmują się od razu po poprawie PorPct (bez opóźnienia).',
-    'PorPct <10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów (B2-Q12).',
+  appendDetailAlgo(card, t('k04c-porzadek-co-robi-silnik-co'), [
+    t('k04c-porzadek-liczy-netto-sz-i'),
+    t('k04c-porzadek-przelicza-na-szpct-i'),
+    t('k04c-porzadek-liczy-porpct-od-tego'),
+    t('k04c-porzadek-efekty-zdejmuja-sie-od'),
+    /*q'*/`${t('k04c-porzadek-porpct')} <${t('k04c-porzadek-10-licznik-grace-brak')}`,
   ]);
 
   return card;

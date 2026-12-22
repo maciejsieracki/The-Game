@@ -22,6 +22,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
+import { i18nPlugin } from './build.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -56,6 +57,7 @@ try {
   ].join('\n'));
   const out = join(TMP, 'bundle.mjs');
   await esbuild.build({
+    plugins: [i18nPlugin],
     entryPoints: [entry],
     bundle: true,
     format: 'esm',

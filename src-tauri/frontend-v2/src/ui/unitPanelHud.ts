@@ -154,7 +154,7 @@ export function createUnitPanelHud(config: UnitPanelHudConfig): UnitPanelHudApi 
       + /*q'*/`<div class="mu-stat"><div class="l">${t('uph-move')}</div><div class="v">` + u.mov + '</div></div>'
       + /*q'*/`<div class="mu-stat"><div class="l">${t('uph-range')}</div><div class="v">` + u.rng + '</div></div>'
       + '</div>'
-      + '<div class="mu-hp-lbl"><span>HP</span><span>' + u.hp + ' / ' + u.hpMax + '</span></div>'
+      + /*q'*/`<div class="mu-hp-lbl"><span>${t('uphd-hp')}</span><span>` + u.hp + ' / ' + u.hpMax + '</span></div>'
       + '<div class="mu-hp-bar"><i style="width:' + hpPct + '%"></i></div>'
       + (statusHtml ? '<div class="unit-status">' + statusHtml + '</div>' : '')
       + (showBuildingLabel

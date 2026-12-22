@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
+import { i18nPlugin } from './build.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -256,8 +257,8 @@ const uiParamsStub = {
 try {
   const pinProbe = join(tmp, 'pin-probe.ts');
   writeFileSync(pinProbe, probeSrc);
-  await esbuild.build({ entryPoints: [pinProbe], outfile: join(tmp, 'pin.mjs'), bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
-  await esbuild.build({ entryPoints: [V2_FILE], outfile: join(tmp, 'v2.mjs'), bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [uiParamsStub] });
+  await esbuild.build({ plugins: [i18nPlugin], entryPoints: [pinProbe], outfile: join(tmp, 'pin.mjs'), bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
+  await esbuild.build({ entryPoints: [V2_FILE], outfile: join(tmp, 'v2.mjs'), bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error', plugins: [i18nPlugin, uiParamsStub] });
   const P = await import(pathToFileURL(join(tmp, 'pin.mjs')).href);
   const V = await import(pathToFileURL(join(tmp, 'v2.mjs')).href);
 

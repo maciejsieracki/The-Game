@@ -1297,7 +1297,7 @@ function formalBannerHtml(st: DiplomacyAudienceState): string {
   const detail = st.formalStatusDetail;
   const subParts: string[] = [];
   if (detail?.sinceTurns !== undefined) subParts.push(/*q'*/`${tx('dae-obowiazuje-od')} ` + detail.sinceTurns + /*q'*/` ${tx('dae-tur')}`);
-  if (detail?.breakPenaltyLabel) subParts.push('zerwanie: ' + detail.breakPenaltyLabel);
+  if (detail?.breakPenaltyLabel) subParts.push(/*q'*/`${tx('dae-zerwanie')} ` + detail.breakPenaltyLabel);
   const sub = subParts.length > 0
     ? '<span class="da-b-sub">' + esc(subParts.join(' · ')) + '</span>'
     : '';
@@ -1651,7 +1651,7 @@ function credibilityBreakdownHtml(
   const foot = rozbicie
     ? /*q'*/`${tx('dae-suma-skladowych-przed-klamra')} <b>`
       + formatCredibilityHintPkt(rozbicie.startowa + rozbicie.trwalyZyciorys + rozbicie.biezaceUczynki)
-      + '</b> · klamra: <b>' + formatCredibilityHintPkt(rozbicie.razem) + '</b>'
+      + /*q'*/`</b> · ${tx('dae-klamra')} <b>` + formatCredibilityHintPkt(rozbicie.razem) + '</b>'
     : '';
   return (
     '<div class="da-credbreak">' +
@@ -1935,7 +1935,7 @@ export function treatiesColumnHtml(
     const dealId = t.id;
     const enabled = canBreak && !!dealId;
     const brkTitle = enabled
-      ? tx('dae-zerwij-traktat') + (t.breakPenaltyLabel ? ' — kara: ' + t.breakPenaltyLabel : '')
+      ? tx('dae-zerwij-traktat') + (t.breakPenaltyLabel ? /*q'*/` — ${tx('dae-kara')} ` + t.breakPenaltyLabel : '')
       : tx('dae-zerwij-traktat-niedostepne');
     return (
       '<div class="da-treaty">' + icon +
@@ -2231,7 +2231,7 @@ function relBreakdownHtml(st: DiplomacyAudienceState): string {
       /*q'*/`<div class="da-relbreak-foot">${tx('dae-stan-biezacy')} <b>${tx('dae-relacja')} `
         + (st.relacjaTotal ?? (st.zaufanie + st.respekt)) + ' / 200</b> · '
         + /*q'*/`<b>${tx('dae-zaufanie')} ` + relScores.zaufanie + ' / 100</b> · '
-        + /*q'*/`<b>${tx('dae-respekt')} ` + relScores.respekt + ' / 100</b> · nastawienie: <b>' + esc(label) + '</b></div>' +
+        + /*q'*/`<b>${tx('dae-respekt')} ` + relScores.respekt + /*q'*/` / 100</b> · ${tx('dae-nastawienie')} <b>` + esc(label) + '</b></div>' +
     '</div>'
   );
 }

@@ -17,6 +17,7 @@ import { cfg, type City, type GameData } from './k05b-host';
 import { appendOwnedBuildingRow } from './k06b-kolejki';
 import { groupBuiltBuildingIds, sumOwnedBuildingsUpkeep } from './k08b-deps';
 import { withW4TabCard } from './k08b-rail';
+import { t } from '../../i18n'; // i18n-overlay
 
 // ─── Jednostki K08B, partia k08b-owned.ts (kopie pinu wygenerowane; markery = bramka verify-k08b-copies.mjs) ─────────────
 
@@ -38,8 +39,8 @@ export function renderBuildingsOwned(
   const built = cfg.getBuiltBuildingIds?.(city.id);
   const builtCount = built?.length ?? 0;
   let titleHtml = compact
-    ? `<span>Budynki (${builtCount})</span>`
-    : `<span>Budynki w mieście${built ? ' (' + built.length + ')' : ''}</span>${built ? '' : PH()}`;
+    ? `<span>${t('k08b-owned-budynki-builtcount', { builtCount: String(builtCount) })}</span>`
+    : `<span>${t('k08b-owned-budynki-w-miescie')}${built ? ' (' + built.length + ')' : ''}</span>${built ? '' : PH()}`;
   if (built && data && built.length > 0 && compact) {
     const totalUpkeep = sumOwnedBuildingsUpkeep(built, data, city);
     const totalResUpkeep = sumOwnedBuildingsResourceUpkeep(built, data);
@@ -55,7 +56,7 @@ export function renderBuildingsOwned(
   }
   mount.appendChild(el('div', 'ptitle', titleHtml));
   if (built && data) {
-    if (built.length === 0) { mount.appendChild(el('div', 'muted', '(brak)')); return; }
+    if (built.length === 0) { mount.appendChild(el('div', 'muted', t('k08b-owned-brak'))); return; }
     if (!compact) {
       const totalUpkeep = sumOwnedBuildingsUpkeep(built, data, city);
       const totalResUpkeep = sumOwnedBuildingsResourceUpkeep(built, data);
@@ -80,7 +81,7 @@ export function renderBuildingsOwned(
       details.appendChild(summary);
       if (isEmpty) {
         if (!compact) {
-          details.appendChild(el('div', 'muted bld-group-empty-note', '(brak)'));
+          details.appendChild(el('div', 'muted bld-group-empty-note', t('k08b-owned-brak')));
         }
       } else {
         for (const id of ids) appendOwnedBuildingRow(details, id, data, city, { compact, detailSide });
@@ -89,7 +90,7 @@ export function renderBuildingsOwned(
     }
     if (scroll) mount.appendChild(scroll);
   } else if (!compact) {
-    ['Spichlerz', 'Cegielnia', 'Targowisko', 'Świątynia'].forEach(n =>
+    [t('k08b-owned-spichlerz'), t('k08b-owned-cegielnia'), t('k08b-owned-targowisko'), t('k08b-owned-swiatynia')].forEach(n =>
       mount.appendChild(el('div', 'bld', `${cityPanelChipIconWrap('cp-buildings', 14)}<span class="bn">${n}</span>`)));
   }
 }

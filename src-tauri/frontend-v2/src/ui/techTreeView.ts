@@ -285,7 +285,7 @@ function lockReasons(node: TreeNode, s: TtvState): string[] {
   const missing = node.prereqIds
     .filter(pid => !s.researched.has(pid))
     .map(pid => NODES.get(pid)?.nazwa ?? pid);
-  if (missing.length > 0) out.push('brak: ' + missing.join(' · '));
+  if (missing.length > 0) out.push(/*q'*/`${i18nT('ttvw-brak')} ` + missing.join(' · '));
   if (node.wymaganyBudynek !== '' && cfg.isBuildingGateMet
     && !cfg.isBuildingGateMet(activeOwner, node.nazwa)) {
     out.push(/*q'*/`${i18nT('ttvw-wymaga-budynku')} ` + node.wymaganyBudynek);
@@ -704,8 +704,8 @@ function depChip(ok: boolean, label: string, iconHtml?: string | null): string {
 function unlockChips(node: TreeNode): string {
   const chips: string[] = [];
   for (const b of node.odblokujeBudynki) chips.push(`<span class="ch">${esc(b)}</span>`);
-  for (const u of node.odblokujeUlepszenia) chips.push(`<span class="ch">teren: ${esc(u)}</span>`);
-  for (const su of node.odblokujeSurowce) chips.push(`<span class="ch s">surowiec: ${esc(su)}</span>`);
+  for (const u of node.odblokujeUlepszenia) chips.push(`<span class="ch">${i18nT('ttvw-teren')} ${esc(u)}</span>`);
+  for (const su of node.odblokujeSurowce) chips.push(`<span class="ch s">${i18nT('ttvw-surowiec')} ${esc(su)}</span>`);
   for (const j of node.odblokujeJednostki) chips.push(`<span class="ch u">${esc(j)}</span>`);
   return chips.join('');
 }
@@ -752,11 +752,11 @@ function buildCardHTML(node: TreeNode, st: TtvStatus, s: TtvState): string {
   }
   if (node.wymaganyBudynek !== '') {
     const ok = cfg.isBuildingGateMet ? cfg.isBuildingGateMet(activeOwner, node.nazwa) : true;
-    reqChips.push(depChip(ok, 'budynek: ' + node.wymaganyBudynek));
+    reqChips.push(depChip(ok, /*q'*/`${i18nT('ttvw-budynek')} ` + node.wymaganyBudynek));
   }
   if (node.wymaganeUlepszenie !== '') {
     const ok = cfg.isImprovementGateMet ? cfg.isImprovementGateMet(activeOwner, node.nazwa) : true;
-    reqChips.push(depChip(ok, 'ulepszenie: ' + node.wymaganeUlepszenie));
+    reqChips.push(depChip(ok, /*q'*/`${i18nT('ttvw-ulepszenie')} ` + node.wymaganeUlepszenie));
   }
   if (reqChips.length > 0) {
     h += `<div class="row"><span class="k">${i18nT('ttvw-wymaga')}</span><span class="v chips">${reqChips.join('')}</span></div>`;
@@ -1027,7 +1027,7 @@ function buildDom(): void {
     + /*q'*/`<span class="li"><span class="sw" style="background:rgba(232,216,138,.25);border:1.5px solid rgba(232,216,138,.6)"></span>${i18nT('ttvw-odkryta-2')}</span>`
     + /*q'*/`<span class="li"><span class="sw" style="background:#161c28;border:1.5px solid #f4e6a8;box-shadow:0 0 6px rgba(232,216,138,.5)"></span>${i18nT('ttvw-dostepna')}</span>`
     + /*q'*/`<span class="li"><span class="sw" style="background:#0c1626;border:1.5px solid #8fb6e0"></span>${i18nT('ttvw-w-trakcie-2')}</span>`
-    + '<span class="li"><span class="sw" style="background:#20242e;border:1.5px solid rgba(200,138,122,.5);opacity:.6"></span>zablokowana</span>'
+    + /*q'*/`<span class="li"><span class="sw" style="background:#20242e;border:1.5px solid rgba(200,138,122,.5);opacity:.6"></span>${i18nT('ttvw-zablokowana-2')}</span>`
     + '</div>';
   overlayEl.appendChild(hd);
   hd.querySelector('.civ-ttv-back')?.addEventListener('click', () => hideTechTreeView());

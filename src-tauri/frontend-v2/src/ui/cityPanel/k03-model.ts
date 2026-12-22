@@ -21,6 +21,7 @@ import type { CityProductionK, GrowthPercentBreakdownK } from './k01b-dto';
 import { localProd } from './k01b-t';
 import type { CityView } from './k01b-t';
 import { DEFAULT_PODZIAL_HANDLU, DEFAULT_PODZIAL_PRACY, isDevOnlyPlayerText, isEmptyDataVal, stripInlineDevAnnotations, type PodzialHandluSplit, type PodzialPracySplit } from './k01a-fundament';
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 /** Pin: `CityGrowthLive` (cityGrowthLive, pin :1527) — wynik dla plakietki wzrostu. */
 export interface CityGrowthLiveK {
@@ -205,9 +206,9 @@ export function handelDetailInputFromDto(dto: CityPanelDto, split: PodzialHandlu
   const h = p?.handel;
   const forms = dto.labels.danina;
   return {
-    daninaLbl: forms.mianownik,
-    daninaLblGen: forms.dopelniacz,
-    daninaLblAcc: forms.biernik,
+    daninaLbl: valueLabel(forms.mianownik),
+    daninaLblGen: valueLabel(forms.dopelniacz),
+    daninaLblAcc: valueLabel(forms.biernik),
     split,
     korupcja: h?.korupcja ?? null,
     maTargowisko: h?.maTargowisko ?? false,

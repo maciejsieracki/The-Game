@@ -16,7 +16,7 @@ import {
   unitInfographicLabel,
   unitInfographicSvg,
 } from './unitInfographic';
-import { t } from '../i18n'; // i18n-overlay
+import { t as tx } from '../i18n'; // i18n-overlay
 
 /**
  * CSS wstrzykiwany w cityPanel (scope .civ-cs).
@@ -95,11 +95,11 @@ function unitCategory(u: UnitDef): string {
 function formatManpower(n: number): string {
   if (n >= 1_000_000) {
     const m = n / 1_000_000;
-    return (m >= 10 ? Math.round(m) : Math.round(m * 10) / 10) + ' mln';
+    return (m >= 10 ? Math.round(m) : Math.round(m * 10) / 10) + /*q'*/` ${tx('urcd-mln')}`;
   }
   if (n >= 1_000) {
     const t = n / 1_000;
-    return (t >= 100 ? Math.round(t) : Math.round(t * 10) / 10) + ' tys.';
+    return (t >= 100 ? Math.round(t) : Math.round(t * 10) / 10) + /*q'*/` ${tx('urcd-tys')}`;
   }
   return String(n);
 }
@@ -206,8 +206,8 @@ export function manpowerStatusTitle(available: number, required: number): string
   const a = normalizedManpower(available);
   const r = normalizedManpower(required);
   const missing = Math.max(0, r - a);
-  const base = `${t('urc-manpower', { a: String(formatManpower(a)), r: String(formatManpower(r)) })}`;
-  return missing > 0 ? `${base}${t('urc-short', { n: String(formatManpower(missing)) })}` : base;
+  const base = `${tx('urc-manpower', { a: String(formatManpower(a)), r: String(formatManpower(r)) })}`;
+  return missing > 0 ? `${base}${tx('urc-short', { n: String(formatManpower(missing)) })}` : base;
 }
 
 /**
@@ -238,7 +238,7 @@ function buildManpowerStatus(opts: {
   status.appendChild(summary);
   if (missing > 0) {
     const shortfall = el('span', 'unit-recruit-manpower-missing');
-    shortfall.textContent = `${t('urc-missing', { n: String(formatCompactNumber(missing)) })}`;
+    shortfall.textContent = `${tx('urc-missing', { n: String(formatCompactNumber(missing)) })}`;
     status.appendChild(shortfall);
   }
   return status;
@@ -302,13 +302,13 @@ export function buildUnitRecruitCard(opts: UnitRecruitCardOpts): HTMLDivElement 
   } else if (mpCostLabel != null && mpCostLabel !== '0') {
     // Pula państwa nieznana: sam koszt rekrutów (ikona SVG zamiast dawnego emoji).
     const mpOnly = el('span', 'unit-recruit-mp-cost');
-    mpOnly.title = t('urc-recruit-cost');
+    mpOnly.title = tx('urc-recruit-cost');
     mpOnly.innerHTML = `${MANPOWER_ICON_SVG}${mpCostLabel}`;
     head.appendChild(mpOnly);
   }
   if (resourceUpkeepChipsHtml) {
     const upkeep = el('span', 'bld-infocard-chips unit-recruit-upkeep');
-    upkeep.title = t('urc-upkeep');
+    upkeep.title = tx('urc-upkeep');
     upkeep.innerHTML = resourceUpkeepChipsHtml;
     cost.appendChild(upkeep);
   }
@@ -317,17 +317,17 @@ export function buildUnitRecruitCard(opts: UnitRecruitCardOpts): HTMLDivElement 
 
   const actions = el('div', 'bld-compact-actions');
   const quantityWrap = el('div', 'unit-recruit-quantity');
-  quantityWrap.title = t('urc-quantity-hint');
+  quantityWrap.title = tx('urc-quantity-hint');
   const quantityLabel = el('span', 'unit-recruit-quantity-label');
-  quantityLabel.textContent = t('urc-quantity');
+  quantityLabel.textContent = tx('urc-quantity');
   quantityWrap.appendChild(quantityLabel);
   const quantityControl = el('div', 'unit-recruit-quantity-control');
   const minus = el('button', 'btn btn-sm unit-recruit-quantity-button') as HTMLButtonElement;
   minus.type = 'button';
   minus.dataset.recruitQuantityAction = 'decrease';
   minus.textContent = '−';
-  minus.setAttribute('aria-label', t('urc-less-aria'));
-  minus.title = t('urc-less');
+  minus.setAttribute('aria-label', tx('urc-less-aria'));
+  minus.title = tx('urc-less');
   quantityControl.appendChild(minus);
   const quantityInput = el('input', 'unit-recruit-quantity-input') as HTMLInputElement;
   quantityInput.type = 'number';
@@ -336,21 +336,21 @@ export function buildUnitRecruitCard(opts: UnitRecruitCardOpts): HTMLDivElement 
   quantityInput.step = '1';
   quantityInput.value = '1';
   quantityInput.inputMode = 'numeric';
-  quantityInput.setAttribute('aria-label', t('urc-count-aria'));
+  quantityInput.setAttribute('aria-label', tx('urc-count-aria'));
   quantityControl.appendChild(quantityInput);
   const plus = el('button', 'btn btn-sm unit-recruit-quantity-button') as HTMLButtonElement;
   plus.type = 'button';
   plus.dataset.recruitQuantityAction = 'increase';
   plus.textContent = '+';
-  plus.setAttribute('aria-label', t('urc-more-aria'));
-  plus.title = t('urc-more');
+  plus.setAttribute('aria-label', tx('urc-more-aria'));
+  plus.title = tx('urc-more');
   quantityControl.appendChild(plus);
   quantityWrap.appendChild(quantityControl);
 
   const btn = el('button', 'btn btn-sm btn-g unit-recruit-submit') as HTMLButtonElement;
   btn.type = 'button';
-  btn.setAttribute('aria-label', t('urc-recruit'));
-  btn.innerHTML = `${SUBMIT_ICON_SVG}<span class="unit-recruit-submit-label">${t('urc-recruit')}</span>`;
+  btn.setAttribute('aria-label', tx('urc-recruit'));
+  btn.innerHTML = `${SUBMIT_ICON_SVG}<span class="unit-recruit-submit-label">${tx('urc-recruit')}</span>`;
   actions.appendChild(btn);
   // Submit pozostaje pierwszym przyciskiem w akcji; licznik jest jego sąsiednią kontrolką.
   actions.appendChild(quantityWrap);
@@ -370,10 +370,10 @@ export function buildUnitRecruitCard(opts: UnitRecruitCardOpts): HTMLDivElement 
       (reason): reason is string => !!reason,
     );
     if (!canPurchase && blockedReasons.length > 0) btn.title = blockedReasons.join('; ');
-    else if (!canPurchase) btn.title = t('urc-needs-engine');
-    else if (!canBuy && skarb !== undefined) btn.title = `${t('urc-no-gold')}${skarb}/${item.koszt})`;
-    else if (quantity > 1) btn.title = `${t('urc-buy-many', { q: String(quantity), cost: String(quantity * item.koszt) })}`;
-    else btn.title = `${t('urc-buy', { cost: String(item.koszt) })}`;
+    else if (!canPurchase) btn.title = tx('urc-needs-engine');
+    else if (!canBuy && skarb !== undefined) btn.title = `${tx('urc-no-gold')}${skarb}/${item.koszt})`;
+    else if (quantity > 1) btn.title = `${tx('urc-buy-many', { q: String(quantity), cost: String(quantity * item.koszt) })}`;
+    else btn.title = `${tx('urc-buy', { cost: String(item.koszt) })}`;
   };
   const setQuantity = (next: number): void => {
     quantity = Number.isFinite(next)

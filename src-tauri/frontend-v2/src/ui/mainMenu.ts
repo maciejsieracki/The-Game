@@ -314,7 +314,7 @@ function showFarewellScreen(): void {
     'text-align:center;padding:24px;';
   box.innerHTML =
     '<div style="max-width:520px">' +
-      '<div style="font-size:30px;letter-spacing:.08em;margin-bottom:14px">THE GAME</div>' +
+      /*q'*/`<div style="font-size:30px;letter-spacing:.08em;margin-bottom:14px">${t('mmu-the-game')}</div>` +
       '<div style="font-size:17px;color:#c8b898;line-height:1.6;margin-bottom:10px">' +
         /*q'*/`${t('mm-thanks')}</div>` +
       '<div style="font-family:\'Segoe UI\',Tahoma,sans-serif;font-size:13.5px;color:#8a8070;line-height:1.6">' +
@@ -397,7 +397,7 @@ function build(): void {
     '<div class="menu-screen active" id="cm-menu">' +
       '<div class="emblem-row"><div class="emblem">' + MENU_EMBLEM_HTML() + '</div>' +
       /*q'*/`<div class="emblem-tag">${t('mm-emblem-tag')}<br>The Game</div></div>` +
-      '<div class="title">THE GAME</div>' +
+      /*q'*/`<div class="title">${t('mmu-the-game')}</div>` +
       '<div class="orn"><span class="orn-line"></span><span class="orn-d">◆</span></div>' +
       /*q'*/`<div class="sub">${t('mm-version')}` + ver + '</div>' +
       '<div class="menu" id="cm-buttons"></div>' +

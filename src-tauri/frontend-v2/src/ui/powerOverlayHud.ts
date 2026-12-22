@@ -174,7 +174,7 @@ export function showPowerOverlay(
       + '<span class="pts">' + Math.round(c.points) + ' pt</span></div>';
   }
   if (data.ranking.length > 0) {
-    html += '<div class="civ-pow-rank"><b>Ranking ' + esc(mocLabel()) + '</b><br>';
+    html += /*q'*/`<div class="civ-pow-rank"><b>${t('pohd-ranking')} ` + esc(mocLabel()) + '</b><br>';
     for (const r of data.ranking) {
       const wPart = r.wiarygodnosc !== undefined
         ? ' · W ' + (r.wiarygodnosc > 0 ? '+' + Math.round(r.wiarygodnosc) : String(Math.round(r.wiarygodnosc)))

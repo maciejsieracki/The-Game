@@ -1,0 +1,274 @@
+# Pozostałe literały z widocznym tekstem po rundzie 3 (zastępuje pozostale-literaly-r2.txt).
+# Metoda: skan AST po tekście widocznym (treść między znacznikami, title/aria-label/placeholder, textContent),
+# nie po liście słów; pominięte: porównania, klucze, console/Error, pliki i18n i CSS. Kandydaci bez polskich znaków
+# są oznaczeni "(bez znaków PL)". Lista zawiera też wartości wewnętrzne, dane mock/demo, testy typów i szum
+# (nazwy typów w komunikatach deweloperskich) - przed użyciem jako zakresu B2 trzeba ją przejrzeć.
+src/controller/bridgeTypes.typetest.ts:130 (bez znaków PL) [MODULE] Ada
+src/controller/bridgeTypes.typetest.ts:181 (bez znaków PL) [MODULE] Ada
+src/controller/bridgeTypes.typetest.ts:257 (bez znaków PL) [MODULE] Distance
+src/controller/bridgeTypes.typetest.ts:257 [MODULE] Łucznik
+src/controller/bridgeTypes.typetest.ts:304 (bez znaków PL) [MODULE] AlreadyFinished
+src/controller/bridgeTypes.typetest.ts:339 (bez znaków PL) [MODULE] "version":2
+src/controller/bridgeTypes.typetest.ts:644 (bez znaków PL) [MODULE] "version":2
+src/controller/cityPanelGuards.ts:44 (bez znaków PL) [call:fail] City
+src/controller/cityPanelGuards.ts:62 (bez znaków PL) [call:fail] CityK06
+src/controller/cityPanelGuards.ts:79 (bez znaków PL) [call:fail] CityK07[]
+src/controller/cityPanelGuards.ts:89 (bez znaków PL) [call:fail] GameData
+src/controller/cityPanelGuards.ts:99 podziałPracy
+src/controller/cityPanelK05a.ts:51 (bez znaków PL) [MODULE] Pismo
+src/controller/cityPanelK05a.ts:51 (bez znaków PL) [MODULE] Rolnictwo
+src/controller/cityPanelK05a.ts:53 (bez znaków PL) [MODULE] Drewno
+src/controller/cityPanelWiring.ts:175 (bez znaków PL) [call:niePodpiete] K07A cityPracaSplit
+src/controller/fieldPower.ts:21 (bez znaków PL) FieldPowerError
+src/controller/fieldPower.ts:75 (bez znaków PL) units[{i}]
+src/controller/foundFirstCity.ts:53 (bez znaków PL) Brak stanu sesji.
+src/controller/foundFirstCity.ts:54 Gracz ma już miasto.
+src/controller/foundFirstCity.ts:57 (bez znaków PL) Sesja nie ma planu startu pierwszego miasta.
+src/controller/foundFirstCity.ts:67 (bez znaków PL) FoundFirstCityUnavailableError
+src/controller/hexTileYield.ts:27 (bez znaków PL) TileYieldError
+src/controller/hexTileYield.ts:91 (bez znaków PL) parts[{index}]
+src/controller/hexTileYield.ts:101 (bez znaków PL) production[{index}]
+src/controller/languageSetting.ts:61 (bez znaków PL) unsupported language "
+src/controller/localizedError.ts:16 (bez znaków PL) LocalizedError
+src/controller/mock.ts:64 Atrapa kontrolera P5.1 — brak połączenia z silnikiem Rust.
+src/controller/mock.ts:75 MOCK: zła wersja kontraktu
+src/controller/mockCatalog.ts:18 [MODULE] MOCK-Brąz
+src/controller/mockCatalog.ts:19 [MODULE] MOCK-Łucznik
+src/controller/mockCatalog.ts:19 [MODULE] MOCK-Brąz
+src/controller/mockCatalog.ts:33 (bez znaków PL) [MODULE] MOCK styl
+src/controller/mockCatalog.ts:34 (bez znaków PL) [MODULE] MOCK jednostka
+src/controller/mockCatalog.ts:35 [MODULE] MOCK-Wódz
+src/controller/mockCatalog.ts:36 [MODULE] MOCK-Wódz A
+src/controller/mockCatalog.ts:36 [MODULE] MOCK-Wódz B
+src/controller/mockCatalog.ts:72 (bez znaków PL) [MODULE] MOCK faza 1
+src/controller/mockCatalog.ts:72 (bez znaków PL) [MODULE] MOCK faza 2
+src/controller/mockCatalog.ts:72 (bez znaków PL) [MODULE] MOCK faza 3
+src/controller/mockCatalog.ts:120 (bez znaków PL) [MODULE] MOCK zapis
+src/controller/mockCatalog.ts:152 (bez znaków PL) MOCK-slot-{seq}-
+src/controller/newGameCatalog.ts:149 (bez znaków PL) new-game-catalog-{toString}-
+src/controller/saveLoad.ts:19 (bez znaków PL) [MODULE] civ.frontend-v2.lastSave
+src/controller/saveLoad.ts:63 (bez znaków PL) [call:super] Brak zapisu do wczytania.
+src/controller/saveLoad.ts:64 (bez znaków PL) NoSaveError
+src/controller/sessionEvents.ts:15 (bez znaków PL) CreateSessionBusyError
+src/controller/sessionEvents.ts:23 (bez znaków PL) [call:super] requires the sessionGeneration from a successful Rust session response
+src/controller/sessionEvents.ts:24 (bez znaków PL) SessionGenerationRequiredError
+src/controller/sessionEvents.ts:32 (bez znaków PL) [call:super] response belongs to a missing, stale, or different sessionGeneration
+src/controller/sessionEvents.ts:33 (bez znaków PL) StaleSessionResponseError
+src/main.ts:115 (bez znaków PL) [call:node] Civ The Game
+src/rendering/renderPayload.ts:103 (bez znaków PL) [call:fail] map.riverEdges is not an array
+src/rendering/renderPayload.ts:124 (bez znaków PL) [call:fail] frame.hexState is not an array
+src/rendering/visibleMapSvg.ts:23 (bez znaków PL) [call:svg.setAttribute] Mapa {width} × {height}, sessionGeneration
+src/ui/armyListHud.ts:328 (bez znaków PL) [call:bindHudPanelOutsideDismiss] army"]
+src/ui/armySplitPanel.ts:96 (bez znaków PL) true"]
+src/ui/armySplitPanel.ts:99 (bez znaków PL) true"]):hover
+src/ui/armyStackLabel.ts:11 (bez znaków PL) [MODULE] Zwiadowca
+src/ui/armyStackLabel.ts:11 (bez znaków PL) [MODULE] Osadnik
+src/ui/armyStackLabel.ts:11 (bez znaków PL) [MODULE] Robotnik
+src/ui/battleHudTheme.ts:14 (bez znaków PL) [MODULE] 'Segoe UI', Tahoma, sans-serif
+src/ui/battleHudTheme.ts:15 (bez znaków PL) [MODULE] Georgia, 'Times New Roman', serif
+src/ui/battleHudTheme.ts:1405 (bez znaków PL) [MODULE] url("data:image/svg+xml,
+src/ui/battleHudTheme.ts:1546 (bez znaków PL) url("data:image/svg+xml,
+src/ui/buildModeHud.ts:30 [MODULE] Włącz automatyzację budowy w Ustawieniach
+src/ui/cityAttackChoice.ts:224 (bez znaków PL) Esc
+src/ui/cityForeignPick.ts:196 (bez znaków PL) Esc
+src/ui/cityListHud.ts:277 (bez znaków PL) [call:bindHudPanelOutsideDismiss] cities"]
+src/ui/cityPanel/k-ui3e-web.ts:37 [MODULE] Włącz automatyzację budowy w Ustawieniach
+src/ui/cityPanel/k-ui3e-web.ts:50 [MODULE] Miasto jest oblężone — rekrutacja zablokowana
+src/ui/cityPanel/k01a-fundament.ts:142 [MODULE] Zamożność
+src/ui/cityPanel/k01a-fundament.ts:250 (bez znaków PL) civ-v-res-item{railCls} civ-v-res-interactive
+src/ui/cityPanel/k01a-fundament.ts:721 [MODULE] Kamień
+src/ui/cityPanel/k01a-fundament.ts:721 [MODULE] Brąz
+src/ui/cityPanel/k01a-fundament.ts:721 [MODULE] Żelazo
+src/ui/cityPanel/k01b-dto.ts:109 (bez znaków PL) [MODULE] Ulepszenia (pula)
+src/ui/cityPanel/k01b-dto.ts:111 (bez znaków PL) [MODULE] Ulepszenia (pula imperium)
+src/ui/cityPanel/k01b-dto.ts:114 [MODULE] Pula Pracy imperium — budżet ulepszeń terenu; z tej samej puli
+src/ui/cityPanel/k01b-dto.ts:115 [MODULE] finansowane są też cuda na mapie, zakładanie miast, wycinka lasu i utrzymanie
+src/ui/cityPanel/k01b-dto.ts:116 [MODULE] ulepszeń surowcowych.
+src/ui/cityPanel/k01b-dto.ts:119 [MODULE] Koń
+src/ui/cityPanel/k01b-dto.ts:119 [MODULE] Sól
+src/ui/cityPanel/k01b-dto.ts:119 [MODULE] Złoto
+src/ui/cityPanel/k01b-t.ts:197 (bez znaków PL) Podatek
+src/ui/cityPanel/k02-units.ts:46 (bez znaków PL) calc({visible} * {rowH}em)
+src/ui/cityPanel/k03-cards.ts:509 (bez znaków PL) [MODULE] K03-Z4: hook cfg znika, wejscia z CityPanelDto (pin edb8fb56 :612)
+src/ui/cityPanel/k03-cards.ts:510 (bez znaków PL) [MODULE] K03-Z4: brak lokalnego ladowania danych gry w panelu (pin edb8fb56 :626)
+src/ui/cityPanel/k04b-surowce.ts:35 [MODULE] Koń
+src/ui/cityPanel/k04b-surowce.ts:35 [MODULE] Sól
+src/ui/cityPanel/k04b-surowce.ts:35 [MODULE] Złoto
+src/ui/cityPanel/k05a-fundament.ts:401 [MODULE] Ł
+src/ui/cityPanel/k05b-jednostki.ts:136 (bez znaków PL) % HP
+src/ui/cityPanel/k05b-karty.ts:203 (bez znaków PL) Buduj
+src/ui/cityPanel/k05b-karty.ts:620 (bez znaków PL) Buduj
+src/ui/cityPanel/k05b-widgety.ts:43 (bez znaków PL) /{n} HP
+src/ui/cityPanel/k06b-deps.ts:57 (bez znaków PL) [MODULE] Nakladka
+src/ui/cityPanel/k06b-garnizon.ts:47 (bez znaków PL) [call:valueProxy MODULE] Nakladka
+src/ui/cityPanel/k06b-jednostki.ts:27 (bez znaków PL) [MODULE] Ulepszenia (pula)
+src/ui/cityPanel/k06b-kolejki.ts:438 (bez znaków PL) Buduj
+src/ui/cityPanel/k06b-kolejki.ts:446 (bez znaków PL) Ulepsz
+src/ui/cityPanel/k07a-fundament.ts:363 (bez znaków PL) civ-v-w3-chip{resScope} civ-v-res-interactive
+src/ui/cityUnitPick.ts:219 (bez znaków PL) Esc
+src/ui/diploListHud.ts:439 (bez znaków PL) [call:bindHudPanelOutsideDismiss] diplo"]
+src/ui/diplomacyAcceptanceBalance.ts:27 [MODULE] Punkty wymiany (PW) mierzą bilans oferty na stole negocjacji.
+src/ui/diplomacyAcceptanceBalance.ts:28 [MODULE] „My oddajemy” vs „Oni oddają” — dodatni bilans oznacza, że możesz coś wyciągnąć lub przyjąć ofertę;
+src/ui/diplomacyAcceptanceBalance.ts:29 [MODULE] ujemny bilans — trzeba dopłacić (surowce, ¤, ustępstwa).
+src/ui/diplomacyAcceptanceBalance.ts:30 [MODULE] To nie jest waluta ¤ ani złoto-surowiec w magazynie.
+src/ui/diplomacyAcceptanceBalance.ts:34 [MODULE] Relacja = Zaufanie + Respekt. Modyfikuje siłę PW tylko po Twojej stronie (max ±90%).
+src/ui/diplomacyAcceptanceBalance.ts:35 [MODULE] Niska Relacja = niższe PW Twojej strony — trzeba dopłacić do bilansu.
+src/ui/diplomacyAcceptanceBalance.ts:36 (bez znaków PL) [MODULE] Partner zawsze na bazie traktatu.
+src/ui/diplomacyAudience.ts:632 [MODULE] Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy.
+src/ui/diplomacyDealDisplay.ts:32 [call:mapResourceIconSvg] Złoto
+src/ui/diplomacyPanel.ts:109 (bez znaków PL) [MODULE] Wojna
+src/ui/diplomacyPanel.ts:110 (bez znaków PL) [MODULE] Wrogi
+src/ui/diplomacyPanel.ts:111 (bez znaków PL) [MODULE] Neutralny
+src/ui/diplomacyPanel.ts:112 (bez znaków PL) [MODULE] Przyjazny
+src/ui/diplomacyPanel.ts:113 (bez znaków PL) [MODULE] Sojusz
+src/ui/diplomacyPanel.ts:206 [MODULE] Sparta · miasto-państwo
+src/ui/diplomacyPanel.ts:207 (bez znaków PL) [MODULE] Hunowie
+src/ui/diplomacyPanel.ts:208 [MODULE] Chińczycy
+src/ui/diplomacyPanel.ts:209 (bez znaków PL) [MODULE] Grecy
+src/ui/diplomacyPanel.ts:210 (bez znaków PL) [MODULE] Egipcjanie
+src/ui/diplomacyTradeBasket.ts:117 [call:mapResourceIconSvg] Złoto
+src/ui/empireDetailPanel.ts:773 (bez znaków PL) div:nth-child(2),\n.civ-emp-skarbiec-city-tbl .civ-emp-mini-r
+src/ui/empireDetailPanel.ts:789 (bez znaków PL) div:nth-child(2),\n.civ-emp-praca-city-tbl .civ-emp-mini-r
+src/ui/empireDetailPanel.ts:854 (bez znaków PL) div:nth-child(2),\n.civ-emp-kult-city-tbl .civ-emp-mini-r
+src/ui/empireDetailPanel.ts:1620 (bez znaków PL) MIN 0%
+src/ui/empireDetailPanel.ts:1622 (bez znaków PL) MAX {MAX_PROCENT_PULI}%
+src/ui/empireDetailPanel.ts:4240 (bez znaków PL) +{borderRadius} hex
+src/ui/entityCards/buildingAdapter.ts:86 [MODULE] Kamień
+src/ui/entityCards/buildingAdapter.ts:86 [MODULE] Brąz
+src/ui/entityCards/buildingAdapter.ts:86 [MODULE] Żelazo
+src/ui/entityCards/improvementAdapter.ts:116 [MODULE] Kamień
+src/ui/entityCards/renderer.ts:836 (bez znaków PL) [MODULE] 0"]) .entity-card-dialog
+src/ui/entityCards/renderer.ts:910 (bez znaków PL) [MODULE] button.entity-card-row-key,\nbutton.entity-card-row-value,\nbutton.entity-card-row-action-text,\nbutton.entity-card-pill-text,\nbutton.entity-card-civpedia-link
+src/ui/entityCards/renderer.ts:924 (bez znaków PL) [MODULE] button.entity-card-row-key,\nbutton.entity-card-row-value,\nbutton.entity-card-row-action-text,\nbutton.entity-card-pill-text,\nbutton.entity-card-civpedia-link
+src/ui/entityCards/renderer.ts:932 (bez znaków PL) [MODULE] button.entity-card-row-key:hover,\nbutton.entity-card-row-value:hover,\nbutton.entity-card-row-action-text:hover,\nbutton.entity-card-pill-text:hover,\nbutton.entity-card-civpedia-link:hover
+src/ui/entityCards/renderer.ts:969 (bez znaków PL) [MODULE] button.entity-card-row-key:focus-visible,\nbutton.entity-card-row-value:focus-visible,\nbutton.entity-card-row-action-text:focus-visible,\nbutton.entity-card-pill-text:focus-visible,\nbutton.entity-card-civpedia-link:focus-visible
+src/ui/entityCards/renderer.ts:1137 (bez znaków PL) [MODULE] svg,\n.entity-card-diorama .entity-card-medallion .unit-mini-canvas
+src/ui/entityCards/unitAdapter.ts:201 (bez znaków PL) % HP
+src/ui/entityCards/wonderAdapter.ts:48 [MODULE] Kamień
+src/ui/formatPl.ts:9 (bez znaków PL) Armia —
+src/ui/formatPl.ts:27 Zaznacz armię —
+src/ui/gamePauseMenu.ts:90 (bez znaków PL) true"]
+src/ui/gamePauseMenu.ts:91 (bez znaków PL) true"]::after
+src/ui/gamePauseMenu.ts:102 (bez znaków PL) true"]
+src/ui/gamePauseMenu.ts:103 (bez znaków PL) true"]::after
+src/ui/gamePauseMenu.ts:114 (bez znaków PL) true"]
+src/ui/gamePauseMenu.ts:115 (bez znaków PL) true"]::after
+src/ui/hexContextTooltip.ts:64 [call:mapResourceIconSvg] kamień
+src/ui/hexTileYieldIcons.ts:13 kamień
+src/ui/hotSeatHandoff.ts:75 (bez znaków PL) &amp;
+src/ui/hotSeatHandoff.ts:75 (bez znaków PL) &lt;
+src/ui/hotSeatHandoff.ts:75 (bez znaków PL) &gt;
+src/ui/hotSeatHandoff.ts:75 (bez znaków PL) &quot;
+src/ui/hud.ts:632 (bez znaków PL) html.civ-ui-zoom-active .civ-hud .b-menu,\nhtml.civ-ui-zoom-active .civ-hud .b-wiki
+src/ui/hud.ts:1556 (bez znaków PL) Civpedia
+src/ui/icons/brandAssets.ts:24 (bez znaków PL) [MODULE] ?raw
+src/ui/icons/brandAssets.ts:134 [MODULE] gór
+src/ui/icons/brandAssets.ts:137 [MODULE] wzgór
+src/ui/icons/brandAssets.ts:147 [MODULE] łąk
+src/ui/icons/brandAssets.ts:149 [MODULE] równin
+src/ui/mainMenu.ts:322 (bez znaków PL) Ctrl + W
+src/ui/mainMenu.ts:399 (bez znaków PL) The Game
+src/ui/mainMenu.ts:409 (bez znaków PL) The Game
+src/ui/mainMenu.ts:436 (bez znaków PL) [call:soonBtn] Multiplayer
+src/ui/mapUnitCursor.ts:8 (bez znaków PL) [MODULE] url("data:image/svg+xml,
+src/ui/mapUnitCursor.ts:19 (bez znaków PL) [MODULE] url("data:image/svg+xml,
+src/ui/mapUnitCursor.ts:30 (bez znaków PL) [MODULE] url("data:image/svg+xml,
+src/ui/mapUnitCursor.ts:41 (bez znaków PL) [MODULE] url("data:image/svg+xml,
+src/ui/naukaLabel.ts:4 (bez znaków PL) [MODULE] Nauka
+src/ui/newGameFlow.ts:105 (bez znaków PL) Niska
+src/ui/newGameFlow.ts:106 (bez znaków PL) Wysoka
+src/ui/newGameFlow.ts:107 Średnia
+src/ui/newGameFlow.ts:517 (bez znaków PL) Kontynenty
+src/ui/newGameFlow.ts:696 (bez znaków PL) [MODULE] Epoka Kamienia
+src/ui/newGameFlow.ts:696 (bez znaków PL) [MODULE] Pierwsze osady, kamienne narzedzia. Fundamenty imperium.
+src/ui/newGameFlow.ts:696 (bez znaków PL) [MODULE] Dostepna
+src/ui/newGameFlow.ts:697 (bez znaków PL) [MODULE] Epoka Brazu
+src/ui/newGameFlow.ts:697 (bez znaków PL) [MODULE] Metalurgia i pierwsze armie. Rydwany, mury, wczesna dyplomacja.
+src/ui/newGameFlow.ts:697 (bez znaków PL) [MODULE] Dostepna
+src/ui/newGameFlow.ts:698 (bez znaków PL) [MODULE] Epoka Zelaza
+src/ui/newGameFlow.ts:698 (bez znaków PL) [MODULE] Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.
+src/ui/newGameFlow.ts:698 (bez znaków PL) [MODULE] Dostepna
+src/ui/newGameFlow.ts:750 (bez znaków PL) [MODULE] Tr
+src/ui/newGameFlow.ts:751 (bez znaków PL) [MODULE] Mx
+src/ui/newGameFlow.ts:752 (bez znaków PL) [MODULE] Sw
+src/ui/newGameFlow.ts:756 (bez znaków PL) [MODULE] Wo
+src/ui/newGameFlow.ts:757 (bez znaków PL) [MODULE] Au
+src/ui/newGameFlow.ts:758 (bez znaków PL) [MODULE] Ba
+src/ui/newGameFlow.ts:759 (bez znaków PL) [MODULE] Zw
+src/ui/newGameFlow.ts:760 (bez znaków PL) [MODULE] Ld
+src/ui/newGameFlow.ts:762 (bez znaków PL) [MODULE] Cy
+src/ui/newGameFlow.ts:763 (bez znaków PL) [MODULE] Tp
+src/ui/newGameFlow.ts:764 (bez znaków PL) [MODULE] Gf
+src/ui/newGameFlow.ts:765 (bez znaków PL) [MODULE] Su
+src/ui/newGameFlow.ts:766 (bez znaków PL) [MODULE] Rz
+src/ui/newGameFlow.ts:767 (bez znaków PL) [MODULE] Ps
+src/ui/newGameFlow.ts:769 (bez znaków PL) [MODULE] Gw
+src/ui/newGameFlow.ts:782 (bez znaków PL) Op
+src/ui/newGameFlow.ts:837 (bez znaków PL) Standardowy
+src/ui/newGameFlow.ts:855 (bez znaków PL) Standardowy
+src/ui/newGameFlow.ts:1057 (bez znaków PL) REAL_GAMEPLAY"]
+src/ui/newGameFlow.ts:1058 (bez znaków PL) UI_ONLY"]
+src/ui/newGameFlow.ts:1059 (bez znaków PL) UNWIRED"],.civ-newgame .civ-matrix-cell[
+src/ui/newGameFlow.ts:1059 (bez znaków PL) BLOCKED"]
+src/ui/newGameFlow.ts:1063 (bez znaków PL) POZYTYWNY"]
+src/ui/newGameFlow.ts:1064 (bez znaków PL) NEGATYWNY"]
+src/ui/newGameFlow.ts:1065 (bez znaków PL) NEUTRALNY"]
+src/ui/newGameFlow.ts:1068 (bez znaków PL) UNWIRED"],.civ-newgame .civ-matrix-cell-status[
+src/ui/newGameFlow.ts:1068 (bez znaków PL) BLOCKED"]
+src/ui/newGameFlow.ts:1285 (bez znaków PL) Standardowy
+src/ui/newGameFlow.ts:1738 (bez znaków PL) Kontynenty
+src/ui/newGameFlow.ts:2238 (bez znaków PL) Normalnie
+src/ui/newGameFlow.ts:2239 (bez znaków PL) Normalnie
+src/ui/newGameFlow.ts:2240 (bez znaków PL) Normalnie
+src/ui/newGameFlow.ts:2241 (bez znaków PL) Normalnie
+src/ui/newGameFlow.ts:2242 (bez znaków PL) Normalnie
+src/ui/newGameFlow.ts:2248 (bez znaków PL) Standardowy
+src/ui/newGameFlow.ts:2250 (bez znaków PL) Standardowy
+src/ui/newGameFlow.ts:2334 [MODULE] Generowanie heksów mapy…
+src/ui/newGameFlow.ts:2335 [MODULE] Rozmieszczanie terenu i lasów…
+src/ui/newGameFlow.ts:2336 (bez znaków PL) [MODULE] Inicjalizacja frakcji AI…
+src/ui/newGameFlow.ts:2337 (bez znaków PL) [MODULE] Rozmieszczanie cywilizacji…
+src/ui/newGameFlow.ts:2338 [MODULE] Ustawianie mgły wojennej…
+src/ui/newGameFlow.ts:2339 [MODULE] Finalizowanie parametrów…
+src/ui/newGameFlow.ts:2577 (bez znaków PL) THE GAME
+src/ui/postBattleSummary.ts:511 (bez znaków PL) pbs-fadeIn 0.22s ease-out
+src/ui/power-labels.ts:9 (bez znaków PL) [MODULE] Moc
+src/ui/power-labels.ts:12 (bez znaków PL) [MODULE] Power
+src/ui/powerOverlayHud.ts:198 (bez znaków PL) Diag major AI
+src/ui/preBattle.ts:386 (bez znaków PL) [PreBattle] Clearing deferred auto preBattle queue (
+src/ui/preBattle.ts:839 (bez znaków PL) Auto
+src/ui/preBattle.ts:857 (bez znaków PL) Auto
+src/ui/preBattle.ts:859 (bez znaków PL) [call:keysParts.push] Esc
+src/ui/scienceHubHud.ts:767 (bez znaków PL) [call:bindHudPanelOutsideDismiss] science"], .civ-ttv-overlay, .civ-ttv-confirm-back
+src/ui/scienceHubSnapshotLogic.ts:53 [MODULE] Kamień
+src/ui/scienceHubSnapshotLogic.ts:53 [MODULE] Brąz
+src/ui/scienceHubSnapshotLogic.ts:53 [MODULE] Żelazo
+src/ui/scienceHubSnapshotLogic.ts:69 Kamień
+src/ui/sciencePicker.ts:506 [MODULE] Kamień
+src/ui/sciencePicker.ts:506 [MODULE] Brąz
+src/ui/sciencePicker.ts:506 [MODULE] Żelazo
+src/ui/sciencePicker.ts:938 (bez znaków PL) Segoe UI,sans-serif
+src/ui/sciencePicker.ts:938 (bez znaków PL) Georgia,serif
+src/ui/sciencePicker.ts:1034 (bez znaków PL) Segoe UI,sans-serif
+src/ui/sciencePicker.ts:1034 (bez znaków PL) Georgia,serif
+src/ui/sidePanelEventTabs.ts:29 (bez znaków PL) [MODULE] Dyplomacja
+src/ui/sidePanelEventTabs.ts:55 (bez znaków PL) [MODULE] brak (?:srodk|pokryci|zasob|wystarcz|surow|zywn|drewn|zlota|zloz|kamien|zelaz|zboz|rekrut|mocy)
+src/ui/sidePanelEventTabs.ts:61 (bez znaków PL) [MODULE] wypowiedzia\w* wojn
+src/ui/sidePanelEventTabs.ts:62 (bez znaków PL) [MODULE] pokoj z[: ]
+src/ui/sidePanelEventTabs.ts:68 (bez znaków PL) [MODULE] magazyn (?:centraln|ujemn|pust|wyczerp)
+src/ui/sidePanelEventTabs.ts:69 (bez znaków PL) [MODULE] atak (?:na|wrog)
+src/ui/sidePanelEventTabs.ts:69 (bez znaków PL) [MODULE] strat[ayi]
+src/ui/sidePanelEventTabs.ts:70 (bez znaków PL) [MODULE] armi[aeiy]
+src/ui/sidePanelEventTabs.ts:70 (bez znaków PL) [MODULE] wrog(?![a-z])
+src/ui/sidePanelEventTabs.ts:71 (bez znaków PL) [MODULE] zdobyt\w* przez wrog
+src/ui/sidePanelEventTabs.ts:71 (bez znaków PL) [MODULE] wojn[aey]
+src/ui/techDiscoveryNotice.ts:515 [techDiscoveryNotice] Ścieżka entityCards (technologyAdapter+renderEntityCard) rzuciła wyjątek —
+src/ui/techDiscoveryNotice.ts:516 fallback na starą implementację DOM-buildera:
+src/ui/techTreeView.ts:115 [MODULE] Kamień
+src/ui/techTreeView.ts:115 [MODULE] Brąz
+src/ui/techTreeView.ts:115 [MODULE] Żelazo
+src/ui/techTreeView.ts:143 [MODULE] Kamień
+src/ui/techTreeView.ts:144 [MODULE] Brąz
+src/ui/techTreeView.ts:145 [MODULE] Żelazo
+src/ui/unitForeignPick.ts:197 (bez znaków PL) Esc
+src/ui/wikiHubHud.ts:617 (bez znaków PL) [call:bindHudPanelOutsideDismiss] wiki"]

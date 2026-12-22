@@ -10,6 +10,8 @@ import type {
 } from '../viewmodel/types';
 import { brandIconSvg } from './icons/brandAssets';
 import { formatLiczbaPl } from './formatPl';
+import { t } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 export const PATH_BADGE_COLOR: Readonly<Record<1 | 2 | 3, string>> = {
   1: '#c9762c',
@@ -105,7 +107,7 @@ export function unitCardStatValueHtml(effective: number, base: number): string {
     return `<span class="uc-stat-eff">${eff}</span>`;
   }
   return `<span class="uc-stat-eff">${eff}</span>`
-    + `<span class="uc-stat-base">baza ${formatCardStatNum(base)}</span>`;
+    + `<span class="uc-stat-base">${t('ucss-baza')} ${formatCardStatNum(base)}</span>`;
 }
 
 export function unitCardAtkDefLineHtml(combat: UnitCardCombatDisplay): string {
@@ -152,18 +154,18 @@ export function buildPathLevelIconsRowHtml(input: UnitCardStatusInput): string {
   const vetIc = '<span class="uc-vet-ic">★</span>';
   const vetTip = input.veteranStarsTooltip
     ? esc(input.veteranStarsTooltip)
-    : 'Doświadczenie bojowe';
+    : t('ucss-doswiadczenie-bojowe');
 
   const cells = [
     pathIconCell(
       `<span class="uc-path-ic">${koszaryIc}</span>`,
       pathLevelDotsHtml(softLvl, pathBadgeColor(softLvl)),
-      'Wyszkolenie (koszary)',
+      t('ucss-wyszkolenie-koszary'),
     ),
     pathIconCell(
       `<span class="uc-path-ic">${kuzniaIc}</span>`,
       pathLevelDotsHtml(armorLvl, pathBadgeColor(armorLvl)),
-      'Pancerz ścieżka (kuźnia)',
+      t('ucss-pancerz-sciezka-kuznia'),
     ),
     pathIconCell(vetIc, pathLevelDotsHtml(vetStars, '#f4d35e'), vetTip),
   ];
@@ -179,7 +181,7 @@ export function buildPathStatusRowHtml(input: UnitCardStatusInput): string {
 
   const koszary = pathBadgeChipHtml(
     '🛡',
-    'Koszary',
+    t('ucss-koszary'),
     input.badges.softPath,
     softPct,
     esc,
@@ -188,7 +190,7 @@ export function buildPathStatusRowHtml(input: UnitCardStatusInput): string {
 
   const kuznia = pathBadgeChipHtml(
     '⚒',
-    'Kuźnia',
+    t('ucss-kuznia'),
     input.badges.armorPath,
     armorPct,
     esc,
@@ -217,11 +219,11 @@ export function pathStatusRowHasChips(input: UnitCardStatusInput): boolean {
 
 /** Odmiana „tura” po liczebniku: 1 turę / 2–4 tury / 5+ tur. */
 function turyPl(n: number): string {
-  if (n === 1) return '1 turę';
+  if (n === 1) return t('ucss-1-ture');
   const dziesiatki = n % 100;
   const jednosci = n % 10;
   const maloMnogie = jednosci >= 2 && jednosci <= 4 && !(dziesiatki >= 12 && dziesiatki <= 14);
-  return `${n} ${maloMnogie ? 'tury' : 'tur'}`;
+  return `${n} ${maloMnogie ? valueLabel('tury') : valueLabel('tur')}`;
 }
 
 /**
@@ -251,22 +253,22 @@ function sufferingStatusLineHtml(opts: {
   if (typeof opts.statMult === 'number' && opts.statMult > 0 && opts.statMult < 1) {
     const ubytekProc = formatLiczbaPl((1 - opts.statMult) * 100, 1);
     czlony.push(
-      `Atak / Obrona / HP bojowe × ${formatLiczbaPl(opts.statMult, 2)}`
-        + ` = −${ubytekProc}% wartości bojowej (bez Pancerza; parametr `
-        + `<code>${esc(opts.statMultParam)}</code>, mnożnik)`,
+      `${t('ucss-atak-obrona-hp-bojowe')} ${formatLiczbaPl(opts.statMult, 2)}`
+        + ` ${t('ucss-ubytekproc-wartosci-bojowej-be', { ubytekProc: String(ubytekProc) })} `
+        + `<code>${esc(opts.statMultParam)}</code>${t('ucss-mnoznik')}`,
     );
   }
 
   if (typeof opts.hpFrac === 'number' && opts.hpFrac > 0) {
     const procMaxHp = formatLiczbaPl(opts.hpFrac * 100, 1);
-    const atrycja = `−${procMaxHp}% maxHP na turę`
-      + ` (parametr <code>${esc(opts.hpFracParam)}</code>, ułamek maxHP)`;
+    const atrycja = `${t('ucss-procmaxhp-maxhp-na-ture', { procMaxHp: String(procMaxHp) })}`
+      + ` ${t('ucss-parametr')} <code>${esc(opts.hpFracParam)}</code>${t('ucss-ulamek-maxhp')}`;
     if (opts.atrycjaAktywna) {
-      czlony.push(`atrycja HP TRWA: ${atrycja}`);
+      czlony.push(`${t('ucss-atrycja-hp-trwa')} ${atrycja}`);
     } else if (typeof opts.turDoAtrycji === 'number' && opts.turDoAtrycji > 0) {
-      czlony.push(`atrycja HP za ${turyPl(opts.turDoAtrycji)}: ${atrycja}`);
+      czlony.push(`${t('ucss-atrycja-hp-za-turdoatrycji', { turDoAtrycji: String(turyPl(opts.turDoAtrycji)) })} ${atrycja}`);
     } else {
-      czlony.push(`po karencji atrycja HP: ${atrycja}`);
+      czlony.push(`${t('ucss-po-karencji-atrycja-hp')} ${atrycja}`);
     }
   }
 
@@ -274,11 +276,11 @@ function sufferingStatusLineHtml(opts: {
   // rozpisane per poziom trudności, więc bez tego nie wiadomo, których wartości
   // dotyczy wiersz (zasada „każda liczba ma parametr, jednostkę i kontekst”).
   const kontekst = opts.poziomTrudnosciLabel
-    ? ` <span class="uc-suffer-ctx">wartości dla poziomu trudności: `
+    ? ` <span class="uc-suffer-ctx">${t('ucss-wartosci-dla-poziomu-trudnosci')} `
       + `${esc(opts.poziomTrudnosciLabel)}</span>`
     : '';
 
-  return `<div class="uc-extra-status ${opts.klasa}">Status: ${czlony.join('; ')}.${kontekst}</div>`;
+  return `<div class="uc-extra-status ${opts.klasa}">${t('ucss-status-czlony', { czlony: String(czlony.join('; ')) })}${kontekst}</div>`;
 }
 
 /** Garnizon, czuwaj, fortyfikacja w polu, oblężenie, głód wojska, deficyt Złota. */
@@ -286,24 +288,24 @@ export function buildUnitExtraStatusLinesHtml(input: UnitCardStatusInput): strin
   const esc = input.esc;
   const lines: string[] = [];
   if (input.inGarnizon) {
-    lines.push(`<div class="uc-extra-status">Status: w garnizonie miasta</div>`);
+    lines.push(`<div class="uc-extra-status">${t('ucss-status-w-garnizonie-miasta')}</div>`);
   }
   if (input.sentry) {
-    lines.push(`<div class="uc-extra-status">Status: czuwa (nie budzi się na ruch wroga)</div>`);
+    lines.push(`<div class="uc-extra-status">${t('ucss-status-czuwa-nie-budzi')}</div>`);
   }
   if (input.ufortyfikowanyWPolu) {
-    lines.push(`<div class="uc-extra-status">Status: ufortyfikowana w polu (+50% Obrony)</div>`);
+    lines.push(`<div class="uc-extra-status">${t('ucss-status-ufortyfikowana-w-polu')}</div>`);
   }
   if (input.oblegaCityName) {
-    lines.push(`<div class="uc-extra-status">Status: oblega ${esc(input.oblegaCityName)}</div>`);
+    lines.push(`<div class="uc-extra-status">${t('ucss-status-oblega')} ${esc(input.oblegaCityName)}</div>`);
   }
   // R-STATUS-PRZYCZYNA-CIERPIENIA-Q1=C: przyczyny cierpienia — osobny wiersz na
   // każdą, dokładnie jak mapa daje osobną ikonę. Gdy obie aktywne — dwa wiersze.
   if (input.glodWojska) {
     lines.push(sufferingStatusLineHtml({
       esc,
-      naglowek: 'głód wojska',
-      przyczyna: 'zapasy Żywności państwa < 0 po koszcie armii',
+      naglowek: t('ucss-glod-wojska'),
+      przyczyna: /*q'*/`${t('ucss-zapasy-zywnosci-panstwa')} < ${t('ucss-0-po-koszcie-armii')}`,
       statMult: input.glodWojskaStatMult,
       statMultParam: 'glod_wojska_stat_mult',
       hpFrac: input.glodWojskaHpFrac,
@@ -317,8 +319,8 @@ export function buildUnitExtraStatusLinesHtml(input: UnitCardStatusInput): strin
   if (input.zlotoDeficyt) {
     lines.push(sufferingStatusLineHtml({
       esc,
-      naglowek: 'deficyt Złota',
-      przyczyna: 'Skarbiec państwa < 0 po zbankowaniu tury',
+      naglowek: t('ucss-deficyt-zlota'),
+      przyczyna: /*q'*/`${t('ucss-skarbiec-panstwa')} < ${t('ucss-0-po-zbankowaniu-tury')}`,
       statMult: input.zlotoDeficytStatMult,
       statMultParam: 'zloto_deficyt_stat_mult',
       hpFrac: input.zlotoDeficytHpFrac,

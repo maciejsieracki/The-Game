@@ -23,6 +23,7 @@
  *   node tools/dom-harness/verify-k06b-copies.mjs --pin-dir <PIN_DIR> [--wybrane <wybrane.json>] [--json <plik>]
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -153,7 +154,7 @@ const tailStart = (rel, a, b) => {
 /** K06B-Z8 (HEAD): ogon poprzedniego bloku w pinie, jeśli kończy się dokładnie przed tym blokiem (ogon = dokumentacja tego bloku). */
 const ALL_MARKS = [];
 for (const file of files) {
-  for (const t of readFileSync(join(PORT_DIR, file), 'utf8').split('\n')) {
+  for (const t of pinnedBytes(readFileSync(join(PORT_DIR, file))).toString('utf8').split('\n')) {
     const m = MARK.exec(t);
     if (m) ALL_MARKS.push({ rel: m[1], a: Number(m[2]), b: Number(m[3]) });
   }
@@ -167,7 +168,7 @@ const headLinesFor = (blk) => {
 };
 
 for (const file of files) {
-  const port = readFileSync(join(PORT_DIR, file), 'utf8').split('\n');
+  const port = pinnedBytes(readFileSync(join(PORT_DIR, file))).toString('utf8').split('\n');
   // 1. Podział na bloki (marker -> treść do następnego markera / `// pin-end`). Marker liczy się jako deklaracja.
   const blocks = [];
   const outside = [];
@@ -300,7 +301,7 @@ for (const file of files) {
 const wybrane = JSON.parse(readFileSync(WYBRANE, 'utf8')).map((u) => u.name);
 const delegatorNames = new Set();
 for (const file of files) {
-  for (const t of readFileSync(join(PORT_DIR, file), 'utf8').split('\n')) {
+  for (const t of pinnedBytes(readFileSync(join(PORT_DIR, file))).toString('utf8').split('\n')) {
     const d = DELEGATOR.exec(t);
     if (d) delegatorNames.add(d[1]);
   }
@@ -312,7 +313,7 @@ for (const n of LOCAL_NAMES) if (!declared.has(n)) findings.local.push(`brak lok
 
 // 6. COVER: każda jednostka z wybrane.json ma blok z markerem zawierający jej deklarację.
 const allBlocks = files.flatMap((file) => {
-  const port = readFileSync(join(PORT_DIR, file), 'utf8').split('\n');
+  const port = pinnedBytes(readFileSync(join(PORT_DIR, file))).toString('utf8').split('\n');
   const out = [];
   let cur = null;
   for (const t of port) {
@@ -334,7 +335,7 @@ for (const n of wybrane) {
 // 7. LINE_SUBS: każda pozycja musi należeć do istniejącego bloku.
 for (const s of LINE_SUBS) {
   if (!files.some((f) => {
-    const port = readFileSync(join(PORT_DIR, f), 'utf8');
+    const port = pinnedBytes(readFileSync(join(PORT_DIR, f))).toString('utf8');
     return /^\/\/ pin (?:edb8fb56|86d510c66|9b019a7d8) /m.test(port) && (port.includes(`// pin edb8fb56 ${'gra/src/ui/cityPanel.ts'}:${s.a}-${s.b}`) || port.includes(`// pin 86d510c66 ${'gra/src/ui/cityPanel.ts'}:${s.a}-${s.b}`) || port.includes(`// pin 9b019a7d8 ${'gra/src/ui/cityPanel.ts'}:${s.a}-${s.b}`));
   })) findings.text.push(`LINE_SUB bez bloku ${s.a}-${s.b}: ${s.why}`);
 }

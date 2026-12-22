@@ -13,6 +13,29 @@ const KEYS: Readonly<Record<string, string>> = {
   'Kamień': 'val-stone',
   'Brąz': 'val-bronze',
   'Żelazo': 'val-iron',
+  // Text constants shared between modules (the pinned export stays Polish; translated when drawn).
+  // Polish plural forms of count words (turn / city / resource).
+  'tura': 'val-turn-one',
+  'tury': 'val-turn-few',
+  'tur': 'val-turn-many',
+  'miasto': 'val-city-one',
+  'miasta': 'val-city-few',
+  'miast': 'val-city-many',
+  'surowiec': 'val-resource-one',
+  'surowce': 'val-resource-few',
+  'surowców': 'val-resource-many',
+  'Podatek': 'val-tax',
+  'podatek': 'val-tax-acc',
+  'podatku': 'val-tax-gen',
+  'Buduj': 'val-build',
+  'Ulepsz': 'val-upgrade',
+  'Zamożność': 'val-wealth',
+  'utrzymanie zero': 'val-upkeep-zero',
+  'Ulepszenia (pula)': 'val-improvements-pool',
+  'Ulepszenia (pula imperium)': 'val-improvements-pool-full',
+  'Pula Pracy imperium — budżet ulepszeń terenu; z tej samej puli finansowane są też cuda na mapie, zakładanie miast, wycinka lasu i utrzymanie ulepszeń surowcowych.': 'val-improvements-pool-tip',
+  'Włącz automatyzację budowy w Ustawieniach': 'val-auto-build-off',
+  'Miasto jest oblężone — rekrutacja zablokowana': 'val-siege-recruit-block',
 };
 
 /** Translated label of a known internal value; anything else is returned unchanged. */

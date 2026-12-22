@@ -329,7 +329,7 @@ function formatPossibleImprovementLine(p: HexImprovementLineDto): string {
     const mag = formatTerritoryMagazynPart(p.magazyn);
     const unlocks = unlockLabelsBeyondProduction(p);
     let line = `<b>${p.name}</b> → ${mag ? `${mag} · ` : ''}${t('hctp-plony-miasta')} ${bonus}`;
-    if (unlocks.length) line += ` · odblok. ${unlocks.join(', ')}`;
+    if (unlocks.length) line += ` · ${t('hctp-odblok')} ${unlocks.join(', ')}`;
     return line;
 }
 

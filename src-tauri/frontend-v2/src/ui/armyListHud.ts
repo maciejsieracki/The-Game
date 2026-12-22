@@ -20,15 +20,16 @@ import {
   type SideListBadgeVariant,
 } from './sideListHud.css';
 import type { ArmyUnitStatusDto } from '../viewmodel/types';
+import { t } from '../i18n'; // i18n-overlay
 
 /**
  * P5.3 (ZAŁOŻENIE P5.3-Z5): plakietka stanu z pola `status` (wybór stanu = Rust, `ArmyUnitStatusDto`).
  * Słownik tekstu/koloru = 1:1 gałęzie web `armyStatusBadge` (`sideListHud.css.ts:120-123`).
  */
 const ARMY_STATUS_BADGE: Readonly<Record<ArmyUnitStatusDto, { text: string; variant: SideListBadgeVariant }>> = {
-  garrison: { text: 'w garnizonie', variant: 'gold' },
-  fieldFortified: { text: 'ufortyfikowana w polu', variant: 'gold' },
-  sentry: { text: 'uśpiona', variant: 'neutral' },
+  garrison: { get text() { return t('alhd-w-garnizonie'); }, variant: 'gold' },
+  fieldFortified: { get text() { return t('alhd-ufortyfikowana-w-polu'); }, variant: 'gold' },
+  sentry: { get text() { return t('alhd-uspiona'); }, variant: 'neutral' },
   autoExplore: { text: 'auto-eksploracja', variant: 'blue' },
 };
 
@@ -145,19 +146,19 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
     const header = document.createElement('div');
     header.className = 'sl-header';
     header.innerHTML = `<span class="sl-header-ic">${brandIconSvg('tb-army', 18)}</span>`
-      + `<span class="sl-title">Armie</span>`;
+      + `<span class="sl-title">${t('alhd-armie')}</span>`;
     if (armies.length > 0) {
       const totalUnits = armies.reduce((s, a) => s + a.unitCount, 0);
       const count = document.createElement('span');
       count.className = 'sl-count';
-      count.textContent = `${armies.length} · ${totalUnits} jedn.`;
+      count.textContent = `${armies.length} · ${totalUnits} ${t('alhd-jedn')}`;
       header.appendChild(count);
     }
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'sl-close';
-    closeBtn.title = 'Zamknij listę (Esc)';
-    closeBtn.setAttribute('aria-label', 'Zamknij listę armii');
+    closeBtn.title = t('alhd-zamknij-liste-esc');
+    closeBtn.setAttribute('aria-label', t('alhd-zamknij-liste-armii'));
     closeBtn.textContent = '✕';
     closeBtn.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -171,7 +172,7 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
     if (armies.length === 0) {
       scroll.innerHTML = sideListEmptyStateHtml(
         brandIconSvg('tb-army', 32),
-        'Brak jednostek na mapie — zrekrutuj wojsko w mieście.',
+        t('alhd-brak-jednostek-na-mapie'),
       );
     } else {
       for (const a of armies) {
@@ -181,18 +182,18 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
         row.setAttribute('role', 'button');
         row.tabIndex = 0;
         row.title = a.inGarnizon
-          ? 'Zaznacz ' + a.name + ' — w garnizonie; rozkaz ruchu ją odfortyfikuje i obudzi'
+          ? /*q'*/`${t('alhd-zaznacz')} ` + a.name + /*q'*/` — ${t('alhd-w-garnizonie-rozkaz-ruchu')}`
           : a.sentry
-            ? 'Zaznacz ' + a.name + ' — uśpiona; rozkaz ruchu ją obudzi'
+            ? /*q'*/`${t('alhd-zaznacz')} ` + a.name + /*q'*/` — ${t('alhd-uspiona-rozkaz-ruchu-ja')}`
             : a.ufortyfikowanyWPolu
-              ? 'Zaznacz ' + a.name + ' — ufortyfikowana w polu; rozkaz ruchu zdejmie fortyfikację'
+              ? /*q'*/`${t('alhd-zaznacz')} ` + a.name + /*q'*/` — ${t('alhd-ufortyfikowana-w-polu-rozkaz')}`
               : a.autoExplore
-                ? 'Zaznacz ' + a.name + ' — w auto-eksploracji; pomijana przez Spację, rusza się sama na koniec tury'
+                ? /*q'*/`${t('alhd-zaznacz')} ` + a.name + /*q'*/` — ${t('alhd-w-auto-eksploracji-pomijana')}`
                 : a.unitCount > 1
             ? formatZaznaczArmieLabel(a.unitCount)
-                : 'Zaznacz ' + a.name;
+                : /*q'*/`${t('alhd-zaznacz')} ` + a.name;
         if (a.unitTypeId && config.onOpenUnitCard) {
-          row.title += ' — przycisk ⓘ otwiera kartę jednostki';
+          row.title += /*q'*/` — ${t('alhd-przycisk-otwiera-karte-jednost')}`;
         }
 
         const ico = document.createElement('span');
@@ -205,7 +206,7 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
         const badges: Array<{ text: string; variant: SideListBadgeVariant }> = [];
         const statusBadge = a.status ? ARMY_STATUS_BADGE[a.status] : null;
         if (statusBadge) badges.push(statusBadge);
-        if (selected) badges.push({ text: 'ZAZNACZONA', variant: 'green' });
+        if (selected) badges.push({ text: t('alhd-zaznaczona'), variant: 'green' });
 
         const nameRow = document.createElement('div');
         nameRow.className = 'sl-name-row';
@@ -225,8 +226,8 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
           const cardBtn = document.createElement('button');
           cardBtn.type = 'button';
           cardBtn.className = 'sl-unit-card-btn';
-          cardBtn.title = 'Otwórz kartę jednostki';
-          cardBtn.setAttribute('aria-label', 'Otwórz kartę jednostki ' + a.unitTypeId);
+          cardBtn.title = t('alhd-otworz-karte-jednostki');
+          cardBtn.setAttribute('aria-label', /*q'*/`${t('alhd-otworz-karte-jednostki')} ` + a.unitTypeId);
           cardBtn.textContent = 'ⓘ';
           cardBtn.addEventListener('click', (ev) => {
             ev.stopPropagation();
@@ -237,7 +238,7 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
 
         const hex = document.createElement('div');
         hex.className = 'al-hex';
-        hex.textContent = 'Heks ' + a.hexLabel
+        hex.textContent = /*q'*/`${t('alhd-heks')} ` + a.hexLabel
           + (a.unitCount > 1 ? ' · ' + formatJednostkiCount(a.unitCount) : '');
         body.appendChild(hex);
 
@@ -251,13 +252,13 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
           const hpColor = hpValueColor(pct);
           const hpLbl = document.createElement('div');
           hpLbl.className = 'al-bar-lbl';
-          hpLbl.innerHTML = '<span>Zdrowie</span><span class="al-bar-val"'
+          hpLbl.innerHTML = /*q'*/`<span>${t('alhd-zdrowie')}</span><span class="al-bar-val"`
             + (hpColor ? ` style="color:${hpColor}"` : '')
             + '>' + hpVal + '/' + hpMax + '</span>';
           body.appendChild(hpLbl);
           const hpbar = document.createElement('div');
           hpbar.className = 'al-hpbar';
-          hpbar.title = 'Zdrowie: ' + pct + '%';
+          hpbar.title = /*q'*/`${t('alhd-zdrowie-2')} ` + pct + '%';
           const fill = document.createElement('i');
           fill.style.width = pct + '%';
           fill.style.backgroundColor = `hsl(${hue},65%,45%)`;
@@ -269,11 +270,11 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
           const pct = pctClamped(ruchVal, a.ruchMax);
           const mvLbl = document.createElement('div');
           mvLbl.className = 'al-bar-lbl';
-          mvLbl.innerHTML = '<span>Ruch</span><span class="al-bar-val">' + ruchVal + '/' + a.ruchMax + '</span>';
+          mvLbl.innerHTML = /*q'*/`<span>${t('alhd-ruch')}</span><span class="al-bar-val">` + ruchVal + '/' + a.ruchMax + '</span>';
           body.appendChild(mvLbl);
           const mvbar = document.createElement('div');
           mvbar.className = 'al-mvbar';
-          mvbar.title = 'Ruch: ' + ruchVal + ' z ' + a.ruchMax;
+          mvbar.title = /*q'*/`${t('alhd-ruch-2')} ` + ruchVal + ' z ' + a.ruchMax;
           const fill = document.createElement('i');
           fill.style.width = pct + '%';
           mvbar.appendChild(fill);
@@ -305,7 +306,7 @@ export function createArmyListHud(config: ArmyListHudConfig): ArmyListHudApi {
       }
       const hint = document.createElement('div');
       hint.className = 'sl-hint';
-      hint.textContent = 'Kliknij armię, aby ją zaznaczyć na mapie. ✕ lub Esc — powrót. Ponowne ⚔ — zamknij listę.';
+      hint.textContent = t('alhd-kliknij-armie-aby-ja');
       scroll.appendChild(hint);
     }
 

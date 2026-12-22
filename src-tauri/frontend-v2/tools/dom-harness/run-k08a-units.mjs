@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
+import { i18nPlugin } from './build.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -98,7 +99,7 @@ try {
     outfile: outFile,
     logLevel: 'silent',
     loader: { '.ts': 'ts', '.svg': 'text' },
-    plugins: [rawPlugin, globPlugin],
+    plugins: [i18nPlugin, rawPlugin, globPlugin],
   });
   const m = await import(pathToFileURL(outFile).href);
 

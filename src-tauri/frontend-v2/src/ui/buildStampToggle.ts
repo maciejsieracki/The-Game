@@ -3,6 +3,7 @@
  * mały przycisk ℹ w lewym dolnym rogu pokazuje/ukrywa na żądanie.
  */
 
+import { t } from '../i18n'; // i18n-overlay
 const STORAGE_KEY = 'civ-build-stamp-visible';
 const TOGGLE_ID = 'civ-build-stamp-toggle';
 const STAMP_ID = 'civ-build-stamp';
@@ -46,7 +47,7 @@ export function initBuildStampToggle(): void {
     toggle = document.createElement('button');
     toggle.id = TOGGLE_ID;
     toggle.type = 'button';
-    toggle.setAttribute('aria-label', 'Informacja o wersji builda');
+    toggle.setAttribute('aria-label', t('bste-informacja-o-wersji-builda'));
     toggle.textContent = '\u2139';
     Object.assign(toggle.style, {
       position: 'fixed',
@@ -79,7 +80,7 @@ export function initBuildStampToggle(): void {
     stamp.style.bottom = visible ? '32px' : '6px';
     stamp.style.pointerEvents = visible ? 'auto' : 'none';
     toggle!.setAttribute('aria-pressed', visible ? 'true' : 'false');
-    toggle!.title = visible ? 'Ukryj informację o wersji' : 'Pokaż informację o wersji';
+    toggle!.title = visible ? t('bste-ukryj-informacje-o-wersji') : t('bste-pokaz-informacje-o-wersji');
   };
 
   applyVisible(readVisiblePreference());

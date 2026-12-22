@@ -72,6 +72,21 @@ export function expandGlobs(src, file) {
   });
 }
 
+/**
+ * For harnesses that call esbuild directly: ported modules import `src/i18n`, which reads `locales/` through
+ * `import.meta.glob`. Put it FIRST in `plugins` (the first matching `onLoad` wins). Starts the bundle in PL.
+ */
+export const i18nPlugin = {
+  name: 'i18n-glob',
+  setup(b) {
+    b.onLoad({ filter: /[\\/]i18n[\\/]index\.ts$/ }, (args) => ({
+      contents: `${expandGlobs(readFileSync(args.path, 'utf8'), args.path)}\ni18n.setLanguage('pl');\n`,
+      loader: 'ts',
+      resolveDir: dirname(args.path),
+    }));
+  },
+};
+
 const THREE_STUB = new URL('./three-stub.cjs', import.meta.url).pathname;
 
 const vitePlugin = {

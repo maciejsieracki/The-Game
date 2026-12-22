@@ -11,6 +11,7 @@
 
 import { attachInteractiveDetail } from '../hoverDetailDock';
 import { el } from './k01b-dom';
+import { t } from '../../i18n'; // i18n-overlay
 
 // ─── Jednostki K08B, partia k08b-title.ts (kopie pinu wygenerowane; markery = bramka verify-k08b-copies.mjs) ─────────────
 
@@ -34,8 +35,8 @@ export function appendSectionTitleWithDetails(
   head.appendChild(left);
   const infoLink = el('button', 'okolica-info-link civ-w4-panel-detail gold');
   infoLink.type = 'button';
-  infoLink.textContent = 'i szczegóły';
-  infoLink.setAttribute('aria-label', 'Pokaż szczegóły sekcji');
+  infoLink.textContent = t('k08b-title-i-szczegoly');
+  infoLink.setAttribute('aria-label', t('k08b-title-pokaz-szczegoly-sekcji'));
   head.appendChild(infoLink);
   mount.appendChild(head);
   attachInteractiveDetail(infoLink, buildDetail, {

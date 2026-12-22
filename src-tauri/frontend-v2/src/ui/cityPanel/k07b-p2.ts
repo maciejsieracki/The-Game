@@ -24,6 +24,7 @@ import { cityFoodSplit } from './k03-model';
 import { okStat, ringsTiles, findBuildingDef } from './k05a-fundament';
 import { dep, valueProxy } from './k07b-deps';
 import type { BrandIconSize } from '../icons/brandAssets';
+import { t } from '../../i18n'; // i18n-overlay
 
 // ─── K07B-Z5: typy pinu (alias any; zgodność z viewmodel/types.ts — NIE_ZMIERZONO) ───────────────────────────────
 type CityK07 = any;
@@ -111,10 +112,10 @@ export const OKOLICA_FOCUS_BRAND: Record<OkolicaFocus, string> = {
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:1979-1984
 export const OKOLICA_FOCUS_SHORT: Record<OkolicaFocus, string> = {
-  zywnosc: 'Żyw.',
-  produkcja: 'Prod.',
-  podatki: 'Podat.',
-  zrownowazone: 'Zrówn.',
+  get zywnosc() { return t('k07b-p2-zyw'); },
+  get produkcja() { return t('k07b-p2-prod'); },
+  get podatki() { return t('k07b-p2-podat'); },
+  get zrownowazone() { return t('k07b-p2-zrown'); },
 };
 // pin-end
 
@@ -131,23 +132,23 @@ export const BUDOWA_FOCUS_BRAND: Record<BudowaFocus, string> = {
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:1995-2002
 export const BUDOWA_FOCUS_SHORT: Record<BudowaFocus, string> = {
-  wzrost: 'Wzrost',
-  wojsko: 'Wojsko',
-  kultura: 'Kultura',
-  prawo: 'Prawo',
-  produkcja: 'Prod.',
-  zrownowazone: 'Zrówn.',
+  get wzrost() { return t('k07b-p2-wzrost'); },
+  get wojsko() { return t('k07b-p2-wojsko'); },
+  get kultura() { return t('k07b-p2-kultura'); },
+  get prawo() { return t('k07b-p2-prawo'); },
+  get produkcja() { return t('k07b-p2-prod'); },
+  get zrownowazone() { return t('k07b-p2-zrown'); },
 };
 // pin-end
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:2004-2011
 export const BUDOWA_FOCUS_TITLE: Record<BudowaFocus, string> = {
-  wzrost: 'Wzrost — żywność i zdrowie',
-  wojsko: 'Wojsko — koszary, obrona',
-  kultura: 'Kultura — pomniki i kultura',
-  prawo: 'Prawo — administracja i porządek',
-  produkcja: 'Produkcja — Praca i warsztaty',
-  zrownowazone: 'Zrównoważony rozwój',
+  get wzrost() { return t('k07b-p2-wzrost-zywnosc-i-zdrowie'); },
+  get wojsko() { return t('k07b-p2-wojsko-koszary-obrona'); },
+  get kultura() { return t('k07b-p2-kultura-pomniki-i-kultura'); },
+  get prawo() { return t('k07b-p2-prawo-administracja-i-porzadek'); },
+  get produkcja() { return t('k07b-p2-produkcja-praca-i-warsztaty'); },
+  get zrownowazone() { return t('k07b-p2-zrownowazony-rozwoj'); },
 };
 // pin-end
 
@@ -183,10 +184,10 @@ export function appendOkolicaToolbarProfiles(
   tryb: OkolicaTryb,
 ): void {
   const profiles: { id: OkolicaFocus; title: string }[] = [
-    { id: 'zywnosc', title: 'Żywność' },
-    { id: 'produkcja', title: 'Produkcja' },
-    { id: 'podatki', title: 'Podatki' },
-    { id: 'zrownowazone', title: 'Zrównoważone' },
+    { id: 'zywnosc', title: t('k07b-p2-zywnosc') },
+    { id: 'produkcja', title: t('k07b-p2-produkcja') },
+    { id: 'podatki', title: t('k07b-p2-podatki') },
+    { id: 'zrownowazone', title: t('k07b-p2-zrownowazone') },
   ];
   for (const p of profiles) {
     const b = document.createElement('button');
@@ -202,8 +203,8 @@ export function appendOkolicaToolbarProfiles(
     const recBtn = document.createElement('button');
     recBtn.type = 'button';
     recBtn.className = 'reczny' + (tryb === 'reczny' ? ' on' : '');
-    setOkolicaProfileButtonContent(recBtn, 'chip-manpower', 'Ręczny');
-    recBtn.title = 'Ręczne przypisywanie pól na mapie';
+    setOkolicaProfileButtonContent(recBtn, 'chip-manpower', t('k07b-p2-reczny'));
+    recBtn.title = t('k07b-p2-reczne-przypisywanie-pol-na');
     recBtn.addEventListener('click', () => { cfg.onOkolicaEnterManual?.(city.id); rerender(); });
     wrap.appendChild(recBtn);
   }
@@ -212,7 +213,7 @@ export function appendOkolicaToolbarProfiles(
     reset.type = 'button';
     reset.className = 'okolica-restore-btn';
     reset.textContent = '↩';
-    reset.title = 'Przywróć auto';
+    reset.title = t('k07b-p2-przywroc-auto');
     reset.addEventListener('click', () => { cfg.onOkolicaRestoreAuto?.(city.id); rerender(); });
     wrap.appendChild(reset);
   }
@@ -237,7 +238,7 @@ export function appendBudowaToolbarProfiles(
     b.className = tryb === 'priorytet' && inList ? 'on' : '';
     setOkolicaProfileButtonIconOnly(b, BUDOWA_FOCUS_BRAND[id]);
     const prioLabel = inList ? `${idx + 1}. ` : '';
-    b.title = `${prioLabel}${BUDOWA_FOCUS_TITLE[id]}${inList ? ` (priorytet ${idx + 1})` : ''}`;
+    b.title = `${prioLabel}${BUDOWA_FOCUS_TITLE[id]}${inList ? ` ${t('k07b-p2-priorytet-idx', { idx: String(idx + 1) })}` : ''}`;
     b.disabled = !cfg.onBudowaPriorytetChange;
     if (inList && tryb === 'priorytet') {
       const badge = document.createElement('span');
@@ -251,7 +252,7 @@ export function appendBudowaToolbarProfiles(
       b.appendChild(badge);
     }
     if (tryb === 'lista') {
-      b.title = `Wyjdź z Listy → Priorytet: ${BUDOWA_FOCUS_TITLE[id]}`;
+      b.title = `${t('k07b-p2-wyjdz-z-listy-priorytet')} ${BUDOWA_FOCUS_TITLE[id]}`;
     }
     b.addEventListener('click', () => {
       if (!cfg.onBudowaPriorytetChange) return;
@@ -289,7 +290,7 @@ export function appendBudowaToolbarProfiles(
     zrownBtn.className = tryb === 'zrownowazone' ? 'on' : '';
     setOkolicaProfileButtonIconOnly(zrownBtn, BUDOWA_FOCUS_BRAND.zrownowazone);
     zrownBtn.title = tryb === 'zrownowazone'
-      ? 'Auto zrównoważone (wszystkie kategorie)'
+      ? t('k07b-p2-auto-zrownowazone-wszystkie-ka')
       : BUDOWA_FOCUS_TITLE.zrownowazone;
     zrownBtn.addEventListener('click', () => {
       cfg.onBudowaPriorytetChange?.(
@@ -305,10 +306,10 @@ export function appendBudowaToolbarProfiles(
     const listaBtn = document.createElement('button');
     listaBtn.type = 'button';
     listaBtn.className = tryb === 'lista' ? 'on' : '';
-    listaBtn.textContent = 'Lista';
+    listaBtn.textContent = t('k07b-p2-lista');
     listaBtn.title = tryb === 'lista'
-      ? 'Wyjdź z Listy (wróć do Priorytetu) — albo kliknij Ręczny / ikonę typu'
-      : 'Lista nazwana — buduj wg kolejności';
+      ? t('k07b-p2-wyjdz-z-listy-wroc')
+      : t('k07b-p2-lista-nazwana-buduj-wg');
     listaBtn.style.cssText = 'font-size:0.68em;padding:0.15em 0.45em;min-width:auto;';
     listaBtn.addEventListener('click', () => {
       if (tryb === 'lista') {
@@ -328,8 +329,8 @@ export function appendBudowaToolbarProfiles(
     recBtn.className = 'reczny' + (tryb === 'reczny' ? ' on' : '');
     setOkolicaProfileButtonIconOnly(recBtn, 'chip-manpower');
     recBtn.title = tryb === 'lista'
-      ? 'Wyjdź z Listy → Ręczny (własna kolejka budynków)'
-      : 'Ręczny — własny wybór budynków w kolejce';
+      ? t('k07b-p2-wyjdz-z-listy-reczny')
+      : t('k07b-p2-reczny-wlasny-wybor-budynkow');
     recBtn.addEventListener('click', () => { cfg.onBudowaEnterManual?.(city.id); rerender(); });
     wrap.appendChild(recBtn);
   }
@@ -356,13 +357,13 @@ export function appendBudowaListaBar(
   head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:0.4em;margin-bottom:0.12em;';
   const headLbl = el('span', 'muted');
   headLbl.style.fontSize = '0.72em';
-  headLbl.textContent = 'Edycja listy budowy';
+  headLbl.textContent = t('k07b-p2-edycja-listy-budowy');
   head.appendChild(headLbl);
   if (cfg.onBudowaPriorytetChange || cfg.onBudowaEnterManual) {
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.textContent = 'Zamknij listę';
-    closeBtn.title = 'Wyjdź z Listy — wróć do Priorytetu typów (albo Ręczny obok)';
+    closeBtn.textContent = t('k07b-p2-zamknij-liste');
+    closeBtn.title = t('k07b-p2-wyjdz-z-listy-wroc-2');
     closeBtn.style.cssText = 'font-size:0.68em;padding:0.12em 0.4em;cursor:pointer;';
     closeBtn.addEventListener('click', () => {
       if (cfg.onBudowaPriorytetChange) {
@@ -382,7 +383,7 @@ export function appendBudowaListaBar(
   bar.appendChild(head);
 
   if (lista.length === 0) {
-    bar.appendChild(el('div', 'muted', 'Lista pusta — dodaj budynki (+)'));
+    bar.appendChild(el('div', 'muted', t('k07b-p2-lista-pusta-dodaj-budynki')));
   } else {
     for (let i = 0; i < lista.length; i++) {
       const id = lista[i];
@@ -399,7 +400,7 @@ export function appendBudowaListaBar(
         const up = document.createElement('button');
         up.type = 'button';
         up.textContent = '↑';
-        up.title = 'Wyżej';
+        up.title = t('k07b-p2-wyzej');
         up.disabled = i === 0;
         up.addEventListener('click', () => {
           const next = [...lista];
@@ -415,7 +416,7 @@ export function appendBudowaListaBar(
         const down = document.createElement('button');
         down.type = 'button';
         down.textContent = '↓';
-        down.title = 'Niżej';
+        down.title = t('k07b-p2-nizej');
         down.disabled = i === lista.length - 1;
         down.addEventListener('click', () => {
           const next = [...lista];
@@ -431,7 +432,7 @@ export function appendBudowaListaBar(
         const rm = document.createElement('button');
         rm.type = 'button';
         rm.textContent = '✕';
-        rm.title = 'Usuń z listy';
+        rm.title = t('k07b-p2-usun-z-listy');
         rm.addEventListener('click', () => {
           const next = lista.filter((_, j) => j !== i);
           cfg.onBudowaListaChange?.(city.id, next, 'lista');
@@ -450,7 +451,7 @@ export function appendBudowaListaBar(
     sel.style.cssText = 'font-size:0.68em;max-width:9em;';
     const ph = document.createElement('option');
     ph.value = '';
-    ph.textContent = '+ dodaj…';
+    ph.textContent = t('k07b-p2-dodaj');
     sel.appendChild(ph);
     const techs = cfg.getUnlockedTechs?.(city.ownerId) ?? [];
     const prodCtx = productionCtxForCity(city);
@@ -469,7 +470,7 @@ export function appendBudowaListaBar(
         opt.textContent += ' 🔒';
       } else if (!buildableIds.has(b.id)) {
         opt.style.color = '#888';
-        opt.textContent += ' (zabl.)';
+        opt.textContent += /*q'*/` ${t('k07b-p2-zabl')}`;
       }
       sel.appendChild(opt);
     }
@@ -497,11 +498,11 @@ export function appendBudowaListaBar(
     if (cfg.onBudowaListaCreateTemplate && lista.length > 0) {
       const createBtn = document.createElement('button');
       createBtn.type = 'button';
-      createBtn.textContent = 'Stwórz listę';
-      createBtn.title = 'Zapisz bieżącą listę budynków jako nowy szablon';
+      createBtn.textContent = t('k07b-p2-stworz-liste');
+      createBtn.title = t('k07b-p2-zapisz-biezaca-liste-budynkow');
       createBtn.addEventListener('click', () => {
         const defaultName = defaultBudowaListaNazwa(biblioteka ?? []);
-        const nazwa = window.prompt('Nazwa listy:', defaultName)?.trim();
+        const nazwa = window.prompt(t('k07b-p2-nazwa-listy'), defaultName)?.trim();
         if (!nazwa) return;
         cfg.onBudowaListaCreateTemplate?.(city.id, nazwa);
         rerender();
@@ -519,8 +520,8 @@ export function appendBudowaListaBar(
       if (cfg.onBudowaListaLoadTemplate) {
         const loadBtn = document.createElement('button');
         loadBtn.type = 'button';
-        loadBtn.textContent = 'Wgraj';
-        loadBtn.title = `Wgraj „${tpl.nazwa}” (${tpl.budynki.length} pozycji)`;
+        loadBtn.textContent = t('k07b-p2-wgraj');
+        loadBtn.title = `${t('k07b-p2-wgraj-nazwa-budynki-pozycji', { nazwa: String(tpl.nazwa), budynki: String(tpl.budynki.length) })}`;
         loadBtn.addEventListener('click', () => {
           cfg.onBudowaListaLoadTemplate?.(city.id, tpl.id);
           rerender();
@@ -530,10 +531,10 @@ export function appendBudowaListaBar(
       if (cfg.onBudowaListaRenameTemplate) {
         const renameBtn = document.createElement('button');
         renameBtn.type = 'button';
-        renameBtn.textContent = 'Zmień nazwę';
-        renameBtn.title = `Zmień nazwę „${tpl.nazwa}”`;
+        renameBtn.textContent = t('k07b-p2-zmien-nazwe');
+        renameBtn.title = `${t('k07b-p2-zmien-nazwe-nazwa', { nazwa: String(tpl.nazwa) })}`;
         renameBtn.addEventListener('click', () => {
-          const nazwa = window.prompt('Nowa nazwa listy:', tpl.nazwa)?.trim();
+          const nazwa = window.prompt(t('k07b-p2-nowa-nazwa-listy'), tpl.nazwa)?.trim();
           if (!nazwa || nazwa === tpl.nazwa) return;
           cfg.onBudowaListaRenameTemplate?.(tpl.id, nazwa);
           rerender();
@@ -543,10 +544,10 @@ export function appendBudowaListaBar(
       if (cfg.onBudowaListaDeleteTemplate) {
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.textContent = 'Usuń';
-        delBtn.title = `Usuń szablon „${tpl.nazwa}”`;
+        delBtn.textContent = t('k07b-p2-usun');
+        delBtn.title = `${t('k07b-p2-usun-szablon-nazwa', { nazwa: String(tpl.nazwa) })}`;
         delBtn.addEventListener('click', () => {
-          if (!window.confirm(`Usunąć listę „${tpl.nazwa}”?`)) return;
+          if (!window.confirm(`${t('k07b-p2-usunac-liste-nazwa', { nazwa: String(tpl.nazwa) })}`)) return;
           cfg.onBudowaListaDeleteTemplate?.(tpl.id);
           rerender();
         });
@@ -558,8 +559,8 @@ export function appendBudowaListaBar(
     if (cfg.onBudowaListaLoadAllCities && lista.length > 0) {
       const allBtn = document.createElement('button');
       allBtn.type = 'button';
-      allBtn.textContent = 'Wgraj do wszystkich miast';
-      allBtn.title = 'Nadpisze Listę i tryb Lista we wszystkich twoich miastach';
+      allBtn.textContent = t('k07b-p2-wgraj-do-wszystkich-miast');
+      allBtn.title = t('k07b-p2-nadpisze-liste-i-tryb');
       allBtn.addEventListener('click', () => {
         cfg.onBudowaListaLoadAllCities?.(city.id, [...lista]);
         rerender();
@@ -586,23 +587,23 @@ export function renderTopStatsBar(mount: HTMLElement, city: CityK07, view: CityV
 
   const rows = view
     ? [
-        cell('res-population', 'Ludność', String(city.population)),
-        cell('cp-order', 'Epoka', String(epoch)),
-        cell('field-food', 'Żywność', signed(view.zywnoscNetto), view.zywnoscNetto >= 0 ? 'green' : 'red'),
-        cell('res-work', 'Praca', signed(view.praca), resourceTextClass('praca')),
-        cell('res-treasury', 'Pieniądz', signed(view.pieniadz), resourceTextClass('skarbiec')),
-        cell('res-science', 'Nauka', signed(view.nauka), resourceTextClass('nauka')),
-        cell('res-culture', 'Kultura', signed(view.kultura), resourceTextClass('kultura')),
-        por != null ? cell('cp-order', 'Porządek', `${por.toFixed(0)}%`, por >= 60 ? 'green' : por >= 30 ? 'gold' : 'red') : '',
-        skarb != null ? cell('res-treasury', 'Skarb', String(skarb), resourceTextClass('skarbiec')) : '',
+        cell('res-population', t('k07b-p2-ludnosc'), String(city.population)),
+        cell('cp-order', t('k07b-p2-epoka'), String(epoch)),
+        cell('field-food', t('k07b-p2-zywnosc'), signed(view.zywnoscNetto), view.zywnoscNetto >= 0 ? 'green' : 'red'),
+        cell('res-work', t('k07b-p2-praca'), signed(view.praca), resourceTextClass('praca')),
+        cell('res-treasury', t('k07b-p2-pieniadz'), signed(view.pieniadz), resourceTextClass('skarbiec')),
+        cell('res-science', t('k07b-p2-nauka'), signed(view.nauka), resourceTextClass('nauka')),
+        cell('res-culture', t('k07b-p2-kultura'), signed(view.kultura), resourceTextClass('kultura')),
+        por != null ? cell('cp-order', t('k07b-p2-porzadek'), `${por.toFixed(0)}%`, por >= 60 ? 'green' : por >= 30 ? 'gold' : 'red') : '',
+        skarb != null ? cell('res-treasury', t('k07b-p2-skarb'), String(skarb), resourceTextClass('skarbiec')) : '',
       ].join('')
-    : cell('cp-order', '—', 'Brak danych', 'muted');
+    : cell('cp-order', '—', t('k07b-p2-brak-danych'), 'muted');
 
   mount.innerHTML =
     `<div class="civ-ux-top-bar">` +
     `<span class="civ-ux-top-city">${cityPanelChipIconWrap('chip-star', 14)} ${cityPanelTitle(city)}</span>` +
     `<table class="civ-ux-top-table"><tr>${rows}</tr></table>` +
-    `<button type="button" class="civ-ux-top-close" id="civ-ux-close" title="Zamknij (Esc)">✕</button>` +
+    `<button type="button" class="civ-ux-top-close" id="civ-ux-close" title="${t('k07b-p2-zamknij-esc')}">✕</button>` +
     `</div>`;
 }
 // pin-end
@@ -636,8 +637,8 @@ export function appendSectionTitleWithDetails(
   head.appendChild(left);
   const infoLink = el('button', 'okolica-info-link civ-w4-panel-detail gold');
   infoLink.type = 'button';
-  infoLink.textContent = 'i szczegóły';
-  infoLink.setAttribute('aria-label', 'Pokaż szczegóły sekcji');
+  infoLink.textContent = t('k07b-p2-i-szczegoly');
+  infoLink.setAttribute('aria-label', t('k07b-p2-pokaz-szczegoly-sekcji'));
   head.appendChild(infoLink);
   mount.appendChild(head);
   attachInteractiveDetail(infoLink, buildDetail, {

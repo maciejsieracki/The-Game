@@ -51,7 +51,7 @@ export function renderBasketItemValueHtml(item: BasketItem, ctx: BasketItemForma
         }
         return main;
       }
-      return `${ic}<span class="da-deal-amt">${amt} ¤</span><span class="da-deal-once">jednorazowo</span>`;
+      return `${ic}<span class="da-deal-amt">${amt} ¤</span><span class="da-deal-once">${t('dddy-jednorazowo')}</span>`;
     }
     case 'surowiec_ilosc': {
       // R-DYP-PAKIET-USUN (2026-08-08): item.ilosc to sztuki wprost.
@@ -68,7 +68,7 @@ export function renderBasketItemValueHtml(item: BasketItem, ctx: BasketItemForma
         }
         return main;
       }
-      return `${ic}<span class="da-deal-amt">${szt} ${esc(label)}</span><span class="da-deal-once">jednorazowo</span>`;
+      return `${ic}<span class="da-deal-amt">${szt} ${esc(label)}</span><span class="da-deal-once">${t('dddy-jednorazowo')}</span>`;
     }
     case 'surowiec_boolean': {
       const label = item.label;
@@ -77,9 +77,9 @@ export function renderBasketItemValueHtml(item: BasketItem, ctx: BasketItemForma
     case 'zloze':
       return `<span class="da-deal-amt">${t('dddy-dostep-do-zloza')} ${esc(item.id)}</span><span class="da-deal-once">${t('dddy-nieaktualne')}</span>`;
     case 'praca':
-      return `<span class="da-deal-amt">${item.ilosc ?? 0} ${t('dddy-pracy')}${perTurn ? /*q'*/` ${t('dddy-na-ture')}` : ' (jednorazowo)'}</span>`;
+      return `<span class="da-deal-amt">${item.ilosc ?? 0} ${t('dddy-pracy')}${perTurn ? /*q'*/` ${t('dddy-na-ture')}` : /*q'*/` ${t('dddy-jednorazowo-2')}`}</span>`;
     case 'zywnosc':
-      return `<span class="da-deal-amt">${item.ilosc ?? 0} ${t('dddy-zywnosci')}${perTurn ? /*q'*/` ${t('dddy-na-ture')}` : ' (jednorazowo)'}</span>`;
+      return `<span class="da-deal-amt">${item.ilosc ?? 0} ${t('dddy-zywnosci')}${perTurn ? /*q'*/` ${t('dddy-na-ture')}` : /*q'*/` ${t('dddy-jednorazowo-2')}`}</span>`;
     default:
       return `<span class="da-deal-amt">${esc(item.id ?? item.typ)}</span>`;
   }
@@ -127,7 +127,7 @@ export function renderTreatyDealItemHtml(label: string, pw?: number, basePw?: nu
     const modHint = basePw != null && basePw > 0 && basePw !== pw
       ? ` <span class="da-deal-pw-base" title="${t('dddy-baza-traktatu-przed-korekta')}">${t('dddy-baza-basepw', { basePw: String(basePw) })}</span>`
       : '';
-    pwSuffix = `<span class="da-deal-pw" title="${t('dddy-punkty-wymiany-po-korekcie')}"> · ${pw} PW${modHint}</span>`;
+    pwSuffix = `<span class="da-deal-pw" title="${t('dddy-punkty-wymiany-po-korekcie')}"> · ${pw} ${t('dddy-pw')}${modHint}</span>`;
   }
   return `<div class="da-deal-item da-deal-treaty"><span class="da-deal-amt">${esc(label)}${pwSuffix}</span></div>`;
 }

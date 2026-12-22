@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
+import { i18nPlugin } from './build.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -65,7 +66,7 @@ writeFileSync(
 const out = join(TMP, 'bundle.mjs');
 let mod;
 try {
-  await esbuild.build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'neutral', outfile: out, logLevel: 'silent' });
+  await esbuild.build({ plugins: [i18nPlugin], entryPoints: [entry], bundle: true, format: 'esm', platform: 'neutral', outfile: out, logLevel: 'silent' });
   mod = await import(pathToFileURL(out).href);
 
   // (1) Przed instalacją: każdy delegat rzuca jawny wyjątek.

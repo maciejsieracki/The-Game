@@ -25,6 +25,7 @@ import {
   getK07aActiveCity, getK07aUxSectionRefresh, resolveK07aActiveCity, setK07aActiveCity, setK07aUxSectionRefresh,
   type CityK07,
 } from './k07a-fundament';
+import { t } from '../../i18n'; // i18n-overlay
 
 // ─── K08A-Z2: wstrzykiwane zależności (DOM i rerender kontrolera) ────────────────────────────────────────────────────
 
@@ -147,24 +148,24 @@ export type CityPanelCityParamTab = Exclude<CityPanelIconTab, CityPanelProductio
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:11890-11893
 export const CITY_PANEL_ICONS_LEFT: { id: CityPanelProductionTab; iconId: string; title: string }[] = [
-  { id: 'budowa', iconId: 'cp-buildings', title: 'Budowa — dostępne i w mieście' },
-  { id: 'rekrutacja', iconId: 'cp-recruit', title: 'Jednostki do rekrutacji' },
+  { id: 'budowa', iconId: 'cp-buildings', get title() { return t('k08a-fundament-budowa-dostepne-i-w'); } },
+  { id: 'rekrutacja', iconId: 'cp-recruit', get title() { return t('k08a-fundament-jednostki-do-rekrutacji'); } },
 ];
 // pin-end
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:11895-11907
 export const CITY_PANEL_ICONS_RIGHT: { id: CityPanelCityParamTab; iconId: string; title: string }[] = [
-  { id: 'spichlerz', iconId: 'cp-granary', title: 'Wyżywienie i wzrost — suwak 0–6' },
+  { id: 'spichlerz', iconId: 'cp-granary', get title() { return t('k08a-fundament-wyzywienie-i-wzrost-suwak'); } },
   // Tytuł poniżej to fallback modułowej stałej — DYSPOZYCJA 85 (Maciej 2026-07-26):
   // realny tooltip gracza podmienia renderCityIconRightRail() na "Podział daniny/podatku"
   // (daninaLabelGenitive), więc ten string nigdy nie trafia na ekran. Celowo bez słowa
   // "handel" mimo to — Handel jest WYŁĄCZNIE zakładką imperium, nie miasta.
-  { id: 'handel', iconId: 'cp-trade', title: 'Podział daniny/podatku i zamożność — suwaki Skarb / Nauka / Zamożność' },
-  { id: 'praca', iconId: 'cp-labor', title: 'Podział pracy — budynki i pula imperium' },
-  { id: 'porzadek', iconId: 'cp-order', title: 'Społeczeństwo i porządek' },
-  { id: 'zdrowie', iconId: 'cp-health', title: 'Zdrowie miasta' },
-  { id: 'kultura', iconId: 'cp-culture', title: 'Kultura — granice i progi' },
-  { id: 'religia', iconId: 'cp-religion', title: 'Religia — wiara i szerzenie' },
+  { id: 'handel', iconId: 'cp-trade', get title() { return t('k08a-fundament-podzial-daniny-podatku-i'); } },
+  { id: 'praca', iconId: 'cp-labor', get title() { return t('k08a-fundament-podzial-pracy-budynki-i'); } },
+  { id: 'porzadek', iconId: 'cp-order', get title() { return t('k08a-fundament-spoleczenstwo-i-porzadek'); } },
+  { id: 'zdrowie', iconId: 'cp-health', get title() { return t('k08a-fundament-zdrowie-miasta'); } },
+  { id: 'kultura', iconId: 'cp-culture', get title() { return t('k08a-fundament-kultura-granice-i-progi'); } },
+  { id: 'religia', iconId: 'cp-religion', get title() { return t('k08a-fundament-religia-wiara-i-szerzenie'); } },
 ];
 // pin-end
 

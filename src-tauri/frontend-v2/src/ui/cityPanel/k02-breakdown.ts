@@ -8,6 +8,7 @@
 // P5.8 SCAL: typ BreakdownLine i `el` z kawalkow K01 (./k01a-fundament, ./k01b-dom) zamiast lokalnych kopii.
 import type { BreakdownLine } from './k01a-fundament';
 import { el } from './k01b-dom';
+import { t } from '../../i18n'; // i18n-overlay
 
 export function appendBreakdownLines(
   mount: HTMLElement,
@@ -57,7 +58,7 @@ export function appendPctBreakdownBlock(
   block.appendChild(sub);
   if (pct != null) {
     const row = el('div', 'or-r');
-    row.innerHTML = `<span class="or-l">Stan</span><span><b>${Math.round(pct)}%</b></span>`;
+    row.innerHTML = `<span class="or-l">${t('kbn-stan')}</span><span><b>${Math.round(pct)}%</b></span>`;
     block.appendChild(row);
     const barWrap = el('div', 'or-bar');
     const fill = el('div', 'or-fill');
@@ -90,14 +91,14 @@ export function appendSignedBreakdownSections(
     if (pos.length > 0) {
       const plusHd = el('div', 'muted');
       plusHd.style.cssText = 'font-size:0.68em;margin:0.08em 0 0.1em;text-transform:uppercase;letter-spacing:0.04em;';
-      plusHd.textContent = 'Na plus';
+      plusHd.textContent = t('kbn-na-plus');
       block.appendChild(plusHd);
       appendBreakdownLines(block, pos, '');
     }
     if (neg.length > 0) {
       const minusHd = el('div', 'muted');
       minusHd.style.cssText = 'font-size:0.68em;margin:0.22em 0 0.1em;text-transform:uppercase;letter-spacing:0.04em;';
-      minusHd.textContent = 'Na minus';
+      minusHd.textContent = t('kbn-na-minus');
       block.appendChild(minusHd);
       appendBreakdownLines(block, neg, '');
     }
@@ -131,14 +132,14 @@ export function appendW4SignedBreakdownSections(
     if (pos.length > 0) {
       const plusHd = el('div', 'muted');
       plusHd.style.cssText = 'font-size:0.68em;margin:0.08em 0 0.1em;text-transform:uppercase;letter-spacing:0.1em;';
-      plusHd.textContent = 'Na plus';
+      plusHd.textContent = t('kbn-na-plus');
       block.appendChild(plusHd);
       appendBreakdownLines(block, pos, '');
     }
     if (neg.length > 0) {
       const minusHd = el('div', 'muted');
       minusHd.style.cssText = 'font-size:0.68em;margin:0.22em 0 0.1em;text-transform:uppercase;letter-spacing:0.1em;';
-      minusHd.textContent = 'Na minus';
+      minusHd.textContent = t('kbn-na-minus');
       block.appendChild(minusHd);
       appendBreakdownLines(block, neg, '');
     }

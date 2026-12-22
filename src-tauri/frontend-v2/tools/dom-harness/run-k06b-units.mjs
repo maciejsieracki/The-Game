@@ -21,6 +21,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pinFileLabel, rangeForPinDir } from './repin-ui2g-rev.mjs'; // REPIN-UI-2-G r2 (Z6): etykieta = rewizja faktycznego --pin-dir
 import * as esbuild from 'esbuild';
+import { i18nPlugin } from './build.mjs';
 import { JSDOM } from 'jsdom';
 
 const args = process.argv.slice(2);
@@ -315,7 +316,7 @@ try {
   const pinProbe = join(tmp, 'pin.ts');
   writeFileSync(pinProbe, pinSrc);
   const pinBundle = join(tmp, 'pin.mjs');
-  await esbuild.build({ entryPoints: [pinProbe], outfile: pinBundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
+  await esbuild.build({ plugins: [i18nPlugin], entryPoints: [pinProbe], outfile: pinBundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
 
   // Preinstalacja katalogu statycznego (łańcuch importów k05a/k04 woła staticCatalog() przy ewaluacji).
   const v2Pre = join(tmp, 'v2-pre.ts');
@@ -337,7 +338,7 @@ try {
     ].join('\n'),
   );
   const v2Bundle = join(tmp, 'v2.mjs');
-  await esbuild.build({ entryPoints: [v2Entry], outfile: v2Bundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
+  await esbuild.build({ plugins: [i18nPlugin], entryPoints: [v2Entry], outfile: v2Bundle, bundle: true, format: 'esm', platform: 'node', target: 'es2022', logLevel: 'error' });
 
   globalThis.__K06B_FIX = makeFixture({});
   const P = await import(pathToFileURL(pinBundle).href);

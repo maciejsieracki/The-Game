@@ -13,6 +13,7 @@
 import type { CityId, PlayerId, ProductionItemDto } from '../../viewmodel/types';
 import { buildingRequirementChipsHtml } from './k01a-fundament';
 import type { BuildingReqChip } from './k01a-fundament';
+import { t } from '../../i18n'; // i18n-overlay
 
 /** Zapis kosztu surowcowego: klucz surowca -> ilość (kolejność kluczy = DTO). */
 export type StockCostMap = Readonly<Record<string, number>>;
@@ -92,7 +93,7 @@ export function buildingStockCostChipsHtml(
     const met = pool !== undefined && have >= need;
     const label = stockLabels[k] ?? k;
     return {
-      label: pool !== undefined ? `${need} ${label} (masz ${have})` : `${need} ${label}`,
+      label: pool !== undefined ? `${need} ${label} ${t('ksk-masz-have', { have: String(have) })}` : `${need} ${label}`,
       met,
       kind: 'stock' as const,
     };

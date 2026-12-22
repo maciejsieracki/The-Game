@@ -19,6 +19,7 @@
  * EN: single classification point for informational panel entries; first matching rule wins.
  */
 import type { SidePanelEvent } from './sidePanelHud';
+import { t } from '../i18n'; // i18n-overlay
 
 export type SidePanelTab = 'dyplomacja' | 'wazne' | 'inne';
 
@@ -26,8 +27,8 @@ export const SIDE_PANEL_TABS: readonly SidePanelTab[] = ['dyplomacja', 'wazne', 
 
 export const SIDE_PANEL_TAB_LABELS: Readonly<Record<SidePanelTab, string>> = {
   dyplomacja: 'Dyplomacja',
-  wazne: 'Ważne',
-  inne: 'Inne',
+  get wazne() { return t('spets-wazne'); },
+  get inne() { return t('spets-inne'); },
 };
 
 /** Małe litery, bez znaków diakrytycznych (ó→o, ł→l, ę→e…), pojedyncze spacje. */

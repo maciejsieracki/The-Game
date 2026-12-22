@@ -20,6 +20,7 @@
  * Domyślny pin: `git show edb8fb56:gra/src/ui/cityPanel.ts` (uruchamiany w katalogu repo).
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -89,7 +90,7 @@ const problems = [];
 const markerRe = /^\/\/ pin (?:edb8fb56|86d510c66|9b019a7d8) gra\/src\/ui\/cityPanel\.ts:(\d+)-(\d+)\s*$/;
 
 for (const file of portFiles) {
-  const lines = readFileSync(join(portDir, file), 'utf8').split('\n');
+  const lines = pinnedBytes(readFileSync(join(portDir, file))).toString('utf8').split('\n');
   let open = null;
   lines.forEach((line, idx) => {
     const m = markerRe.exec(line.trimEnd());
@@ -147,7 +148,7 @@ for (const x of blocks) for (const y of blocks) {
 const exportRe = /^export (?:function|const|let|type|interface|class) ([A-Za-z0-9_]+)/;
 const localExports = [];
 for (const file of portFiles) {
-  const lines = readFileSync(join(portDir, file), 'utf8').split('\n');
+  const lines = pinnedBytes(readFileSync(join(portDir, file))).toString('utf8').split('\n');
   let inBlock = false;
   lines.forEach((line) => {
     if (markerRe.test(line.trimEnd())) inBlock = true;

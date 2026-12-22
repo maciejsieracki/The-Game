@@ -330,11 +330,11 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
     }
     const pct = Math.max(0, Math.min(100, Math.round(prog.postepFraction * 100)));
     const eta = prog.turnsLeft > 0 ? prog.turnsLeft + /*q'*/` ${tx('shhd-tur')}` : /*q'*/`<${tx('shhd-1-tury')}`;
-    const rate = prog.naukaRate !== undefined ? ' · +' + prog.naukaRate + ' PN/t' : '';
+    const rate = prog.naukaRate !== undefined ? ' · +' + prog.naukaRate + /*q'*/` ${tx('shhd-pn-t')}` : '';
     const targetIcon = techIconSvg(prog.targetName, 16) ?? scienceOwlIconHtml();
     box.innerHTML = '<div class="sh-prog-target"><span class="sh-owl">' + targetIcon
       + '</span> ' + esc(prog.targetName) + '</div>'
-      + /*q'*/`<div class="sh-prog-meta">${tx('shhd-pula')} ` + Math.round(prog.pula) + ' / ' + Math.round(prog.kosztCelu) + ' PN'
+      + /*q'*/`<div class="sh-prog-meta">${tx('shhd-pula')} ` + Math.round(prog.pula) + ' / ' + Math.round(prog.kosztCelu) + /*q'*/` ${tx('shhd-pn')}`
       + ' · <b>' + pct + /*q'*/`%</b> · ${tx('shhd-eta')} ` + esc(eta) + rate + '</div>'
       + '<div class="sh-bar"><div class="sh-bar-fill" style="width:' + pct + '%"></div></div>';
     box.querySelector('.sh-prog-target')?.addEventListener('click', () => showTechDiscoveryNotice({
@@ -360,7 +360,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
 
     const title = document.createElement('div');
     title.className = 'ptitle sh-era-gate-title';
-    title.textContent = /*q'*/`${tx('shhd-awans-do-epoki')} ` + info.nextEraLabel + ' — zablokowany';
+    title.textContent = /*q'*/`${tx('shhd-awans-do-epoki')} ` + info.nextEraLabel + /*q'*/` — ${tx('shhd-zablokowany')}`;
     box.appendChild(title);
 
     // (a) technologie epoki bieżącej
@@ -646,7 +646,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
       body.appendChild(name);
       const cost = document.createElement('div');
       cost.className = 'sh-cost';
-      cost.textContent = e.koszt + ' PN · ' + e.epoka;
+      cost.textContent = e.koszt + /*q'*/` ${tx('shhd-pn')} · ` + e.epoka;
       body.appendChild(cost);
       if (e.unlockItems && e.unlockItems.length > 0) {
         // Węzły DOM zamiast jednego `textContent` — inaczej ikona SVG per encja nie

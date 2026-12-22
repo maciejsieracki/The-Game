@@ -20,6 +20,7 @@ import type { CityK07 } from './k07a-fundament';
 import type { CityView } from './k01b-t';
 import type { GameMap } from './k05a-fundament';
 import { cfg, type City, type GameData } from './k05b-host';
+import { t } from '../../i18n'; // i18n-overlay
 
 // ─── Jednostki K09A-2 (kopie pinu wygenerowane ręcznie; markery = bramka verify-k09a-copies.mjs) ─────────────────────
 
@@ -97,19 +98,19 @@ export function renderRightPanelTab(
         if (cfg.onPodzialPracyChange) {
           renderPodzialPracy(body, city, view, data);
         } else {
-          body.appendChild(el('div', 'muted', 'Podział pracy niedostępny (brak hooka silnika).'));
+          body.appendChild(el('div', 'muted', t('k09a-tabs-podzial-pracy-niedostepny-brak')));
         }
       });
       break;
     case 'porzadek':
       if (data) {
         withW4TabCard(mount, 'cs-spoleczenstwo', city, body => renderSpoleczenstwo(body, city as unknown as CityK07, data));
-      } else mount.appendChild(el('div', 'muted', 'Brak danych społeczeństwa'));
+      } else mount.appendChild(el('div', 'muted', t('k09a-tabs-brak-danych-spoleczenstwa')));
       break;
     case 'zdrowie':
       if (data) {
         withW4TabCard(mount, 'cs-zdrowie', city, body => renderZdrowie(body, city as unknown as CityK07, map, data));
-      } else mount.appendChild(el('div', 'muted', 'Brak danych zdrowia'));
+      } else mount.appendChild(el('div', 'muted', t('k09a-tabs-brak-danych-zdrowia')));
       break;
     case 'kultura':
       withW4TabCard(mount, 'cs-kultura', city, body => renderKultura(body, city as unknown as CityK07, view));

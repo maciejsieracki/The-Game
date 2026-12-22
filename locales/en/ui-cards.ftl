@@ -172,3 +172,4 @@ ttvw-scroll-zoom-przeciagnij-pan = Scroll = zoom · drag = pan · age click = ju
 ttvw-minimapa-drzewa = Tree minimap
 ttvw-szybkie = fast
 ttvw-standardowe = standard
+spr-postep-prog-hint = <div class="cs-prog-hint">Progress:{" "}

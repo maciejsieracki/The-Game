@@ -4,6 +4,7 @@
  */
 import type { UnitDefDto as UnitDef } from '../viewmodel/types';
 import { unitCategoryFromCatalog } from '../controller/staticCatalog';
+import { t } from '../i18n'; // i18n-overlay
 
 /** Inner SVG markup per category (viewBox 0 0 24 24). */
 const SVG_INNER: Record<string, string> = {
@@ -60,38 +61,38 @@ const SVG_INNER: Record<string, string> = {
 };
 
 const COMBAT_CLASS: Record<string, { id: string; label: string }> = {
-  konnica: { id: 'class-mounted', label: 'Konnica' },
-  rydwan: { id: 'class-mounted', label: 'Konnica' },
-  lucznik: { id: 'class-ranged', label: 'Dystansowe' },
-  procarz: { id: 'class-ranged', label: 'Dystansowe' },
-  oszczepnik: { id: 'class-ranged', label: 'Dystansowe' },
-  obleznicza: { id: 'class-siege', label: 'Oblężenie' },
-  super: { id: 'class-elite', label: 'Elita' },
-  zwiadowca: { id: 'class-civil', label: 'Zwiad' },
-  osadnik: { id: 'class-civil', label: 'Cywilna' },
-  robotnik: { id: 'class-civil', label: 'Cywilna' },
-  galera: { id: 'class-naval', label: 'Morska' },
+  konnica: { id: 'class-mounted', get label() { return t('uic-konnica'); } },
+  rydwan: { id: 'class-mounted', get label() { return t('uic-konnica'); } },
+  lucznik: { id: 'class-ranged', get label() { return t('uic-dystansowe'); } },
+  procarz: { id: 'class-ranged', get label() { return t('uic-dystansowe'); } },
+  oszczepnik: { id: 'class-ranged', get label() { return t('uic-dystansowe'); } },
+  obleznicza: { id: 'class-siege', get label() { return t('uic-oblezenie'); } },
+  super: { id: 'class-elite', get label() { return t('uic-elita'); } },
+  zwiadowca: { id: 'class-civil', get label() { return t('uic-zwiad'); } },
+  osadnik: { id: 'class-civil', get label() { return t('uic-cywilna'); } },
+  robotnik: { id: 'class-civil', get label() { return t('uic-cywilna'); } },
+  galera: { id: 'class-naval', get label() { return t('uic-morska'); } },
 };
 
 const CATEGORY_LABEL: Record<string, string> = {
-  lucznik: 'Łucznik',
-  procarz: 'Procarz',
-  oszczepnik: 'Oszczepnik',
-  wlocznik: 'Włócznik',
-  falanga: 'Falanga',
-  legionista: 'Legionista',
-  miecznik: 'Miecznik',
-  maczuga: 'Maczuga',
-  topor: 'Topór',
-  konnica: 'Konnica',
-  rydwan: 'Rydwan',
-  obleznicza: 'Oblężnicza',
-  zwiadowca: 'Zwiadowca',
-  osadnik: 'Osadnik',
-  robotnik: 'Robotnik',
-  galera: 'Galera',
-  super: 'Super',
-  domyslny: 'Piechota',
+  get lucznik() { return t('uic-lucznik'); },
+  get procarz() { return t('uic-procarz'); },
+  get oszczepnik() { return t('uic-oszczepnik'); },
+  get wlocznik() { return t('uic-wlocznik'); },
+  get falanga() { return t('uic-falanga'); },
+  get legionista() { return t('uic-legionista'); },
+  get miecznik() { return t('uic-miecznik'); },
+  get maczuga() { return t('uic-maczuga'); },
+  get topor() { return t('uic-topor'); },
+  get konnica() { return t('uic-konnica'); },
+  get rydwan() { return t('uic-rydwan'); },
+  get obleznicza() { return t('uic-obleznicza'); },
+  get zwiadowca() { return t('uic-zwiadowca'); },
+  get osadnik() { return t('uic-osadnik'); },
+  get robotnik() { return t('uic-robotnik'); },
+  get galera() { return t('uic-galera'); },
+  get super() { return t('uic-super'); },
+  get domyslny() { return t('uic-piechota'); },
 };
 
 export function unitInfographicCategory(u: UnitDef | undefined, id?: string): string {
@@ -104,7 +105,7 @@ export function unitInfographicLabel(cat: string): string {
 
 export function unitCombatClassTag(u: UnitDef | undefined, id?: string): { id: string; label: string } {
   const cat = unitInfographicCategory(u, id);
-  return COMBAT_CLASS[cat] ?? { id: 'class-melee', label: 'Piechota' };
+  return COMBAT_CLASS[cat] ?? { id: 'class-melee', label: t('uic-piechota') };
 }
 
 /** SVG ikony jednostki @size (stroke currentColor). */

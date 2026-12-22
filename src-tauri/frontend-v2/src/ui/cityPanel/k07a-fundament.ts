@@ -33,6 +33,8 @@ import { scienceOwlIconHtml } from '../icons/scienceOwlIcon';
 // REPIN UI-3-E: web `formatGrossNet` (ui/hudChip6c — kopia bajtowa UI-3-A) i `formatManpowerCompact` (adapter k-ui3e-web).
 import { formatGrossNet } from '../hudChip6c';
 import { formatManpowerCompact } from './k-ui3e-web';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── K07A-Z1: lokalne typy (pola pinu używane przez jednostki K07A) ──────────────────────────────────────────────
 
@@ -233,7 +235,7 @@ const WYZYWIENIE_MAX = 6;
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:10570-10650
 export function skeleton(city: CityK07, view: CityView | null): string {
   const epoch = cfg.getEpoch?.(city.ownerId) ?? 1;
-  const owner = isMeCity(city.ownerId) ? 'Gracz' : 'AI';
+  const owner = isMeCity(city.ownerId) ? t('k07a-fundament-gracz') : t('k07a-fundament-ai');
   const multi = ownerCities(city).length > 1;
   const navDis = multi ? '' : 'disabled';
   const fsbtns = SCALES.map(s =>
@@ -242,21 +244,21 @@ export function skeleton(city: CityK07, view: CityView | null): string {
     `<div class="civ-cs-tab-panel" data-tab="${id}" role="tabpanel"${activeDrawerTab === id ? '' : ' hidden'}>${inner}</div>`;
   return `
   <div class="civ-cs-backdrop" aria-hidden="true"></div>
-  <div class="civ-cs-drawer" role="dialog" aria-label="Panel miasta">
+  <div class="civ-cs-drawer" role="dialog" aria-label="${t('k07a-fundament-panel-miasta')}">
     <div id="hdr">
-      <button class="nav-arr" id="cs-prev" ${navDis} title="Poprzednie miasto">◀</button>
+      <button class="nav-arr" id="cs-prev" ${navDis} title="${t('k07a-fundament-poprzednie-miasto')}">◀</button>
       <span class="hdr-ic">${cityPanelBrandIcon('chip-star', 18)}</span>
       <span id="cname">${cityPanelTitle(city)}</span>
-      <button class="nav-arr" id="cs-next" ${navDis} title="Następne miasto">▶</button>
+      <button class="nav-arr" id="cs-next" ${navDis} title="${t('k07a-fundament-nastepne-miasto')}">▶</button>
       <div class="mbadge"><span class="hdr-ic">${cityPanelBrandIcon('res-population', 18)}</span> <b>${city.population}</b></div>
-      <div class="era-b">Epoka ${epoch}</div>
+      <div class="era-b">${t('k07a-fundament-epoka')} ${epoch}</div>
       ${headerOrderBadge(city)}
       <div id="hdr-r">
-        <button class="hbtn" id="cs-rename" title="Zmień nazwę miasta">✏</button>
-        <button class="hbtn" id="cs-manager" title="Zarządca automatyczny"><span class="hdr-ic">${cityPanelBrandIcon('menu-settings', 18)}</span></button>
-        <button class="hbtn" id="cs-artview" title="Widok artystyczny"><span class="hdr-ic">${cityPanelBrandIcon('cp-buildings', 18)}</span></button>
+        <button class="hbtn" id="cs-rename" title="${t('k07a-fundament-zmien-nazwe-miasta')}">✏</button>
+        <button class="hbtn" id="cs-manager" title="${t('k07a-fundament-zarzadca-automatyczny')}"><span class="hdr-ic">${cityPanelBrandIcon('menu-settings', 18)}</span></button>
+        <button class="hbtn" id="cs-artview" title="${t('k07a-fundament-widok-artystyczny')}"><span class="hdr-ic">${cityPanelBrandIcon('cp-buildings', 18)}</span></button>
         <span class="muted" style="font-size:0.68em;">Aa</span> ${fsbtns}
-        <button class="closeb" id="cs-close" title="Zamknij (Esc)"><span class="hdr-ic">${cityPanelBrandIcon('ui-close', 20)}</span></button>
+        <button class="closeb" id="cs-close" title="${t('k07a-fundament-zamknij-esc')}"><span class="hdr-ic">${cityPanelBrandIcon('ui-close', 20)}</span></button>
       </div>
     </div>
     <div class="civ-cs-tabs" role="tablist">${drawerTabButtons()}</div>
@@ -279,7 +281,7 @@ export function skeleton(city: CityK07, view: CityView | null): string {
         <div class="panel" id="cs-owned"></div>
         <div class="panel" id="cs-kultura"></div>
         <div class="panel" id="cs-religia"></div>
-        <div class="mbadge muted" style="align-self:flex-start;">Właściciel: <b class="gold">${owner}</b></div>
+        <div class="mbadge muted" style="align-self:flex-start;">${t('k07a-fundament-wlasciciel')} <b class="gold">${owner}</b></div>
       `)}
       ${tabPanel('okolica', `
         <div class="okolica">
@@ -290,16 +292,16 @@ export function skeleton(city: CityK07, view: CityView | null): string {
           <div class="okwrap">
             <div id="cs-okolica" style="background:var(--panel2);border:1px solid var(--border);border-radius:4px;padding:6px;"></div>
             <div class="oklegend">
-              <div class="gold" style="font-weight:700;">Podgląd — pola obrabiane</div>
-              <div><span class="sw" style="background:#243a24;"></span>Łąka</div>
-              <div><span class="sw" style="background:#3f3815;"></span>Równina</div>
-              <div><span class="sw" style="background:#3a2f18;"></span>Wzgórza</div>
+              <div class="gold" style="font-weight:700;">${t('k07a-fundament-podglad-pola-obrabiane')}</div>
+              <div><span class="sw" style="background:#243a24;"></span>${t('k07a-fundament-laka')}</div>
+              <div><span class="sw" style="background:#3f3815;"></span>${t('k07a-fundament-rownina')}</div>
+              <div><span class="sw" style="background:#3a2f18;"></span>${t('k07a-fundament-wzgorza')}</div>
               <div><span class="sw" style="background:#142714;"></span>Las</div>
-              <div><span class="sw" style="background:#2e2e2e;"></span>Góry</div>
-              <div><span class="sw" style="background:#0d2236;"></span>Woda</div>
-              <div><span class="sw" style="outline:2px solid #66aaff;"></span>Centrum miasta</div>
-              <div style="margin-top:0.3em;"><span class="sw" style="outline:2px solid rgba(107,191,89,.9);"></span>Obrabiane (W = ludność N)</div>
-              <div><span class="sw" style="outline:2px solid #e0b24a;"></span>Centrum — plony z terenu (bez W)</div>
+              <div><span class="sw" style="background:#2e2e2e;"></span>${t('k07a-fundament-gory')}</div>
+              <div><span class="sw" style="background:#0d2236;"></span>${t('k07a-fundament-woda')}</div>
+              <div><span class="sw" style="outline:2px solid #66aaff;"></span>${t('k07a-fundament-centrum-miasta')}</div>
+              <div style="margin-top:0.3em;"><span class="sw" style="outline:2px solid rgba(107,191,89,.9);"></span>${t('k07a-fundament-obrabiane-w-ludnosc-n')}</div>
+              <div><span class="sw" style="outline:2px solid #e0b24a;"></span>${t('k07a-fundament-centrum-plony-z-terenu')}</div>
             </div>
             <div id="cs-okhint" class="okhint"></div>
           </div>
@@ -307,8 +309,8 @@ export function skeleton(city: CityK07, view: CityView | null): string {
       `)}
     </div>
     <div id="ftr">
-      <button class="btn" title="Wróć do mapy" id="cs-mapbtn"><span class="hdr-ic">${cityPanelBrandIcon('chip-map', 18)}</span> Mapa</button>
-      <div id="ftr-r"><span class="muted">Esc — zamknij</span><span>Skarb: <span class="gold">${PH()}</span></span></div>
+      <button class="btn" title="${t('k07a-fundament-wroc-do-mapy')}" id="cs-mapbtn"><span class="hdr-ic">${cityPanelBrandIcon('chip-map', 18)}</span> ${t('k07a-fundament-mapa')}</button>
+      <div id="ftr-r"><span class="muted">${t('k07a-fundament-esc-zamknij')}</span><span>${t('k07a-fundament-skarb')} <span class="gold">${PH()}</span></span></div>
     </div>
   </div>`;
 }
@@ -381,7 +383,7 @@ export function buildCityOnlyW3FlankChips(
   const est = estimateHandelChips(view, splitHandel);
   const skarbHandel = est.skarb;
   const wealthHandel = est.zam;
-  const daninaLblChip = daninaLabelForCity(city);
+  const daninaLblChip = valueLabel(daninaLabelForCity(city));
 
   const maxSafe = cfg.getMaxSafePoziomRacji?.(city.id) ?? WYZYWIENIE_MAX;
   const foodSplit = cityFoodSplit(view, maxSafe);
@@ -442,50 +444,50 @@ export function buildCityOnlyW3FlankChips(
   const economyRow = [
     w3CityChipK07(
       cityPanelChipIcon('res-work', 20),
-      'Praca',
+      t('k07a-fundament-praca'),
       signed(chip.praca.big),
       pracaCls,
       'praca',
-      `Praca TEGO miasta ${signed(chip.praca.big)} ` +
-        `(budynki ${signed(pracaSplit.doBudynkow)} · pula ${signed(pracaSplit.doPuli)}) · ` +
-        `cała cywilizacja ${signed(chip.praca.small)} / turę netto` +
+      `${t('k07a-fundament-praca-tego-miasta')} ${signed(chip.praca.big)} ` +
+        `${t('k07a-fundament-budynki-dobudynkow-pula-dopuli', { doBudynkow: String(signed(pracaSplit.doBudynkow)), doPuli: String(signed(pracaSplit.doPuli)) })} · ` +
+        `${t('k07a-fundament-cala-cywilizacja-small-ture', { small: String(signed(chip.praca.small)) })}` +
         (empire.pracaUpkeep != null
-          ? ` (wpływ do puli ${signed((chip.praca.small ?? 0) + empire.pracaUpkeep)} ` +
-            `− utrzymanie ulepszeń surowcowych ${empire.pracaUpkeep} pkt Pracy/turę)`
+          ? ` ${t('k07a-fundament-wplyw-do-puli')} ${signed((chip.praca.small ?? 0) + empire.pracaUpkeep)} ` +
+            `${t('k07a-fundament-utrzymanie-ulepszen-surowcowyc', { pracaUpkeep: String(empire.pracaUpkeep) })}`
           : '') +
-        ` · to miasto: ${formatGrossNet(chip.praca.big, chip.praca.big, 'pkt Pracy/turę')} (miasto nie ma własnych drenaży)` +
-        ` · cywilizacja: ${formatGrossNet(pracaCivBrutto, chip.praca.small, 'pkt Pracy/turę')}` +
-        ` · zapas cywilizacji ${chip.praca.stock}`,
+        ` · ${t('k07a-fundament-to-miasto-big-miasto', { big: String(formatGrossNet(chip.praca.big, chip.praca.big, t('k07a-fundament-pkt-pracy-ture'))) })}` +
+        ` · ${t('k07a-fundament-cywilizacja')} ${formatGrossNet(pracaCivBrutto, chip.praca.small, t('k07a-fundament-pkt-pracy-ture'))}` +
+        ` · ${t('k07a-fundament-zapas-cywilizacji')} ${chip.praca.stock}`,
       chip.praca.small,
       chip.praca.stock,
     ),
     w3CityChipK07(
       cityPanelChipIcon('res-food', 20),
-      'Żywność',
+      t('k07a-fundament-zywnosc'),
       signed(chip.zywnosc.big),
       foodCls,
       'zywnosc',
-      `Żywność TEGO miasta: produkcja ${signed(foodSplit.produkcja)} − racje ${foodSplit.racje} = ` +
-        `${signed(chip.zywnosc.big)} · WZROST ${wzrostProcentUi}% · cała cywilizacja ` +
-        `${signed(chip.zywnosc.small)} / turę · zapas cywilizacji ${chip.zywnosc.stock}` +
-        ` · to miasto: ${formatGrossNet(foodSplit.produkcja, chip.zywnosc.big, '🍞/turę')} (produkcja − racje)` +
+      `${t('k07a-fundament-zywnosc-tego-miasta-produkcja', { produkcja: String(signed(foodSplit.produkcja)), racje: String(foodSplit.racje) })} ` +
+        `${signed(chip.zywnosc.big)} · ${t('k07a-fundament-wzrost-wzrostprocentui-cala-cy', { wzrostProcentUi: String(wzrostProcentUi) })} ` +
+        `${signed(chip.zywnosc.small)} ${t('k07a-fundament-ture-zapas-cywilizacji')} ${chip.zywnosc.stock}` +
+        ` · ${t('k07a-fundament-to-miasto-big-produkcja', { big: String(formatGrossNet(foodSplit.produkcja, chip.zywnosc.big, /*q'*/`🍞${t('k07a-fundament-ture')}`)) })}` +
         (empire.zywnoscWplywMiast != null
-          ? ` · cywilizacja: ${formatGrossNet(empire.zywnoscWplywMiast, chip.zywnosc.small, '🍞/turę')} (nadwyżka miast → centrala; netto po deficytach i armii)`
+          ? ` · ${t('k07a-fundament-cywilizacja-small-nadwyzka-mia', { small: String(formatGrossNet(empire.zywnoscWplywMiast, chip.zywnosc.small, /*q'*/`🍞${t('k07a-fundament-ture')}`)) })}`
           : ''),
       chip.zywnosc.small,
       chip.zywnosc.stock,
     ),
     w3CityChipK07(
       cityPanelChipIcon('res-treasury', 20),
-      'Skarbiec',
+      t('k07a-fundament-skarbiec'),
       signed(chip.zloto.big),
       goldCls,
       'zloto',
-      `Netto pieniędzy TEGO miasta ${signed(chip.zloto.big)} → skarbiec · ` +
-        `${daninaLblChip.toLowerCase()} → skarb ${signed(skarbHandel)} · zamożność ${signed(wealthHandel)} · ` +
-        `cała cywilizacja ${signed(chip.zloto.small)} / turę · zapas skarbca ${chip.zloto.stock}` +
+      `${t('k07a-fundament-netto-pieniedzy-tego-miasta', { big: String(signed(chip.zloto.big)) })} · ` +
+        `${daninaLblChip.toLowerCase()} → ${t('k07a-fundament-skarb-skarbhandel-zamoznosc', { skarbHandel: String(signed(skarbHandel)) })} ${signed(wealthHandel)} · ` +
+        `${t('k07a-fundament-cala-cywilizacja-small-ture-2', { small: String(signed(chip.zloto.small)) })} ${chip.zloto.stock}` +
         (empire.bogactwoWplywyBrutto != null
-          ? ` · cywilizacja: ${formatGrossNet(empire.bogactwoWplywyBrutto, empire.bogactwoRate ?? chip.zloto.small, 'pkt Pieniądza/turę')} (netto po utrzymaniu)`
+          ? ` · ${t('k07a-fundament-cywilizacja-small-netto-po', { small: String(formatGrossNet(empire.bogactwoWplywyBrutto, empire.bogactwoRate ?? chip.zloto.small, t('k07a-fundament-pkt-pieniadza-ture'))) })}`
           : ''),
       chip.zloto.small,
       chip.zloto.stock,
@@ -495,40 +497,40 @@ export function buildCityOnlyW3FlankChips(
   const cultureRow = [
     w3CityChipK07(
       cityPanelChipIcon('res-science', 20),
-      'Nauka',
+      t('k07a-fundament-nauka'),
       signed(chip.nauka.big),
       naukaCls,
       'nauka',
-      `Nauka TEGO miasta ${signed(chip.nauka.big)} / turę · cała cywilizacja ` +
-        `${signed(chip.nauka.small)} / turę · nauka nagromadzona cywilizacji ${chip.nauka.stock}` +
-        ` · to miasto: ${formatGrossNet(chip.nauka.big, chip.nauka.big, 'pkt Nauki/turę')} · cywilizacja: ` +
-        `${formatGrossNet(chip.nauka.small, chip.nauka.small, 'pkt Nauki/turę')} (brak dziś drenaży Nauki)`,
+      `${t('k07a-fundament-nauka-tego-miasta-big', { big: String(signed(chip.nauka.big)) })} ` +
+        `${signed(chip.nauka.small)} ${t('k07a-fundament-ture-nauka-nagromadzona-cywili')} ${chip.nauka.stock}` +
+        ` · ${t('k07a-fundament-to-miasto-big-cywilizacja', { big: String(formatGrossNet(chip.nauka.big, chip.nauka.big, t('k07a-fundament-pkt-nauki-ture'))) })} ` +
+        `${formatGrossNet(chip.nauka.small, chip.nauka.small, t('k07a-fundament-pkt-nauki-ture'))} ${t('k07a-fundament-brak-dzis-drenazy-nauki')}`,
       chip.nauka.small,
       chip.nauka.stock,
     ),
     w3CityChipK07(
       cityPanelChipIcon('res-culture', 20),
-      'Kultura',
+      t('k07a-fundament-kultura'),
       signed(chip.kultura.big),
       kultCls,
       'kultura',
-      `Kultura TEGO miasta ${signed(chip.kultura.big)} / turę · cała cywilizacja ` +
-        `${signed(chip.kultura.small)} / turę · kultura nagromadzona cywilizacji ${chip.kultura.stock}` +
-        ` · to miasto: ${formatGrossNet(chip.kultura.big, chip.kultura.big, 'pkt Kultury/turę')} · cywilizacja: ` +
-        `${formatGrossNet(chip.kultura.small, chip.kultura.small, 'pkt Kultury/turę')} (brak dziś drenaży Kultury)`,
+      `${t('k07a-fundament-kultura-tego-miasta-big', { big: String(signed(chip.kultura.big)) })} ` +
+        `${signed(chip.kultura.small)} ${t('k07a-fundament-ture-kultura-nagromadzona-cywi')} ${chip.kultura.stock}` +
+        ` · ${t('k07a-fundament-to-miasto-big-cywilizacja', { big: String(formatGrossNet(chip.kultura.big, chip.kultura.big, t('k07a-fundament-pkt-kultury-ture'))) })} ` +
+        `${formatGrossNet(chip.kultura.small, chip.kultura.small, t('k07a-fundament-pkt-kultury-ture'))} ${t('k07a-fundament-brak-dzis-drenazy-kultury')}`,
       chip.kultura.small,
       chip.kultura.stock,
     ),
     w3CityChipK07(
       cityPanelChipIcon('res-religion', 20),
-      'Religia',
+      t('k07a-fundament-religia'),
       signed(chip.religia.big),
       relCls,
       'religia',
-      `Przyrost wiernych TEGO miasta ${signed(chip.religia.big)} / turę · cała cywilizacja ` +
-        `${signed(chip.religia.small)} / turę · wierni religii państwa ${chip.religia.stock}` +
-        ` · to miasto: ${formatGrossNet(chip.religia.big, chip.religia.big, 'wiernych/turę')} · cywilizacja: ` +
-        `${formatGrossNet(chip.religia.small, chip.religia.small, 'wiernych/turę')} (brak dziś drenaży wiernych)`,
+      `${t('k07a-fundament-przyrost-wiernych-tego-miasta', { big: String(signed(chip.religia.big)) })} ` +
+        `${signed(chip.religia.small)} ${t('k07a-fundament-ture-wierni-religii-panstwa')} ${chip.religia.stock}` +
+        ` · ${t('k07a-fundament-to-miasto-big-cywilizacja', { big: String(formatGrossNet(chip.religia.big, chip.religia.big, t('k07a-fundament-wiernych-ture'))) })} ` +
+        `${formatGrossNet(chip.religia.small, chip.religia.small, t('k07a-fundament-wiernych-ture'))} ${t('k07a-fundament-brak-dzis-drenazy-wiernych')}`,
       chip.religia.small,
       chip.religia.stock,
     ),
@@ -555,7 +557,7 @@ export function buildCityResourceStatItems(
     cityPanelChipIcon('res-population', 20),
     String(city.population),
     'muted',
-    'Ludność tego miasta — kliknij po szczegóły',
+    t('k07a-fundament-ludnosc-tego-miasta-kliknij'),
     'ludnosc',
   );
 
@@ -566,7 +568,7 @@ export function buildCityResourceStatItems(
       cityPanelChipIcon('tb-army', 20),
       `${formatManpowerCompact(mpSnap.manpowerBiezacy)}/${formatManpowerCompact(mpSnap.manpowerMax)}`,
       'gold',
-      `Rekruci (Manpower) · +${formatManpowerCompact(mpSnap.regenPerTurn)} · kliknij po szczegóły`,
+      `${t('k07a-fundament-rekruci-manpower-regenperturn', { regenPerTurn: String(formatManpowerCompact(mpSnap.regenPerTurn)) })}`,
       'rekruci',
     );
   }
@@ -580,14 +582,14 @@ export function buildCityResourceStatItems(
       loafIconHtml(),
       signed(view.zywnoscNetto),
       foodCls,
-      `Netto żywności tego miasta · zapasy armii na HUD mapy · kliknij po szczegóły`,
+      `${t('k07a-fundament-netto-zywnosci-tego-miasta')}`,
       'zywnosc',
     );
     items += resPracaSplitBar(
       String(Math.round(pracaPool)),
       pracaSplit.doBudynkow,
       pracaSplit.doPuli,
-      `Pula Pracy imperium · to miasto ${signed(pracaSplit.total)} · kliknij po szczegóły`,
+      `${t('k07a-fundament-pula-pracy-imperium-to', { total: String(signed(pracaSplit.total)) })}`,
       'praca',
     );
     items += resGlobalLocal(
@@ -595,7 +597,7 @@ export function buildCityResourceStatItems(
       String(Math.round(empire.zloto ?? cfg.getTreasury?.(city.ownerId) ?? 0)),
       view.pieniadz,
       'gold',
-      `Skarbiec imperium · ten gród: ${signed(view.pieniadz)} · kliknij po szczegóły`,
+      `${t('k07a-fundament-skarbiec-imperium-ten-grod', { pieniadz: String(signed(view.pieniadz)) })}`,
       'zloto',
     );
     if (empire.nauka != null) {
@@ -604,7 +606,7 @@ export function buildCityResourceStatItems(
         String(Math.round(empire.nauka)),
         view.nauka,
         'blue',
-        `Bank nauki imperium · ten gród: ${signed(view.nauka)} · kliknij po szczegóły`,
+        `${t('k07a-fundament-bank-nauki-imperium-ten', { nauka: String(signed(view.nauka)) })}`,
         'nauka',
       );
     } else {
@@ -613,7 +615,7 @@ export function buildCityResourceStatItems(
         String(Math.round(empire.naukaRate ?? view.nauka)),
         view.nauka,
         'blue',
-        `Nauka imperium · ten gród: ${signed(view.nauka)} · kliknij po szczegóły`,
+        `${t('k07a-fundament-nauka-imperium-ten-grod', { nauka: String(signed(view.nauka)) })}`,
         'nauka',
       );
     }
@@ -622,7 +624,7 @@ export function buildCityResourceStatItems(
       String(Math.round(empire.kulturaRate ?? view.kultura)),
       view.kultura,
       'gold',
-      `Kultura imperium · ten gród: ${signed(view.kultura)} · kliknij po szczegóły`,
+      `${t('k07a-fundament-kultura-imperium-ten-grod', { kultura: String(signed(view.kultura)) })}`,
       'kultura',
     );
     const relSt = cfg.getReligionState?.(city.id);
@@ -634,7 +636,7 @@ export function buildCityResourceStatItems(
       String(Math.round(relStock)),
       cityRelDelta,
       'gold',
-      `Wierni „${relName}” (${empire.religionSharePct ?? relSt?.udzialPct ?? 0}%) · kliknij po szczegóły`,
+      `${t('k07a-fundament-wierni-relname-udzialpct-klikn', { relName: String(relName), udzialPct: String(empire.religionSharePct ?? relSt?.udzialPct ?? 0) })}`,
       'religia',
     );
   }
@@ -645,7 +647,7 @@ export function buildCityResourceStatItems(
       cityPanelChipIcon('cp-order', 20),
       `${porPct.toFixed(0)}%`,
       porPct >= 60 ? 'green' : 'gold',
-      'Porządek w tym mieście — kliknij po szczegóły',
+      t('k07a-fundament-porzadek-w-tym-miescie'),
       'porzadek',
     );
   }
@@ -657,7 +659,7 @@ export function buildCityResourceStatItems(
 export function capitalBadgeOrButtonHtmlK07(city: CityK07): string {
   const capitalId = deps?.getCapitalCityId(city.ownerId) ?? null;
   if (capitalId != null && capitalId === city.id) {
-    return `<span class="civ-v-w3-capital-badge" title="Stolica">★ Stolica</span>`;
+    return `<span class="civ-v-w3-capital-badge" title="${t('k07a-fundament-stolica')}">★ ${t('k07a-fundament-stolica')}</span>`;
   }
   if (!deps || !deps.isMe(city.ownerId) || !deps.canSetCapital) return '';
   const allCitiesForCapital = deps?.getCities() ?? [];
@@ -665,9 +667,9 @@ export function capitalBadgeOrButtonHtmlK07(city: CityK07): string {
   const besieged = !!capitalCity?.oblegane;
   if (besieged) {
     return `<button type="button" class="civ-v-w3-capital-btn" disabled ` +
-      `title="Obecna stolica (${capitalCity?.name ?? '?'}) jest oblegana — nie można przenieść">Ustaw jako stolicę</button>`;
+      `title="${t('k07a-fundament-obecna-stolica-name-jest', { name: String(capitalCity?.name ?? '?') })}">${t('k07a-fundament-ustaw-jako-stolice')}</button>`;
   }
   return `<button type="button" class="civ-v-w3-capital-btn" id="civ-v-set-capital" ` +
-    `title="Przenieś stolicę do tego miasta (za darmo)">Ustaw jako stolicę</button>`;
+    `title="${t('k07a-fundament-przenies-stolice-do-tego')}">${t('k07a-fundament-ustaw-jako-stolice')}</button>`;
 }
 // pin-end

@@ -18,6 +18,7 @@ import {
   pctClamped,
   type SideListBadgeVariant,
 } from './sideListHud.css';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface CityListEntry {
   id: string;
@@ -125,12 +126,12 @@ export function createCityListHud(config: CityListHudConfig): CityListHudApi {
     const header = document.createElement('div');
     header.className = 'sl-header';
     header.innerHTML = `<span class="sl-header-ic">${brandIconSvg('tb-cities', 18)}</span>`
-      + `<span class="sl-title">Miasta</span>`;
+      + `<span class="sl-title">${t('clhd-miasta')}</span>`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'sl-close';
-    closeBtn.title = 'Zamknij listę (Esc)';
-    closeBtn.setAttribute('aria-label', 'Zamknij listę miast');
+    closeBtn.title = t('clhd-zamknij-liste-esc');
+    closeBtn.setAttribute('aria-label', t('clhd-zamknij-liste-miast'));
     closeBtn.textContent = '✕';
     closeBtn.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -144,7 +145,7 @@ export function createCityListHud(config: CityListHudConfig): CityListHudApi {
     if (cities.length === 0) {
       scroll.innerHTML = sideListEmptyStateHtml(
         brandIconSvg('tb-cities', 32),
-        'Brak miast w imperium — załóż pierwsze miasto na mapie.',
+        t('clhd-brak-miast-w-imperium'),
       );
     } else {
       for (const c of cities) {
@@ -152,7 +153,7 @@ export function createCityListHud(config: CityListHudConfig): CityListHudApi {
         row.className = 'sl-item';
         row.setAttribute('role', 'button');
         row.tabIndex = 0;
-        row.title = 'Wejdź do miasta ' + c.name;
+        row.title = /*q'*/`${t('clhd-wejdz-do-miasta')} ` + c.name;
 
         const ico = document.createElement('span');
         ico.className = 'sl-ico';
@@ -163,7 +164,7 @@ export function createCityListHud(config: CityListHudConfig): CityListHudApi {
 
         const badges: Array<{ text: string; variant: SideListBadgeVariant }> = [];
         if (c.isCapital) badges.push({ text: 'stolica', variant: 'gold' });
-        if (c.productionQueueEmpty) badges.push({ text: 'kolejka pusta', variant: 'neutral' });
+        if (c.productionQueueEmpty) badges.push({ text: t('clhd-kolejka-pusta'), variant: 'neutral' });
 
         const nameRow = document.createElement('div');
         nameRow.className = 'sl-name-row';
@@ -182,7 +183,7 @@ export function createCityListHud(config: CityListHudConfig): CityListHudApi {
 
         const pop = document.createElement('div');
         pop.className = 'sl-meta';
-        pop.innerHTML = `<span>${brandIconSvg('res-population', 12)}</span><span>${String(c.population)} mieszk.</span>`;
+        pop.innerHTML = `<span>${brandIconSvg('res-population', 12)}</span><span>${String(c.population)} ${t('clhd-mieszk')}</span>`;
         body.appendChild(pop);
 
         if (c.productionName !== undefined
@@ -209,7 +210,7 @@ export function createCityListHud(config: CityListHudConfig): CityListHudApi {
         } else if (c.productionQueueEmpty) {
           const prodEmpty = document.createElement('div');
           prodEmpty.className = 'cl-prod-empty';
-          prodEmpty.textContent = 'Kolejka pusta';
+          prodEmpty.textContent = t('clhd-kolejka-pusta-2');
           body.appendChild(prodEmpty);
         }
 
@@ -236,7 +237,7 @@ export function createCityListHud(config: CityListHudConfig): CityListHudApi {
       }
       const hint = document.createElement('div');
       hint.className = 'sl-hint';
-      hint.textContent = 'Kliknij miasto, aby wejść. ✕ lub Esc — powrót na mapę. Ponowne 🏛 — zamknij listę.';
+      hint.textContent = t('clhd-kliknij-miasto-aby-wejsc');
       scroll.appendChild(hint);
     }
 
@@ -252,10 +253,10 @@ export function createCityListHud(config: CityListHudConfig): CityListHudApi {
       const sum = document.createElement('div');
       sum.className = 'cl-sum';
       sum.innerHTML = `<div class="cl-sum-big">${formatMiastaCount(cities.length)}</div>`
-        + `<div class="cl-sum-sub">${totalPop} mieszk. · ${formatKolejkiCount(activeQueues)} w toku</div>`
+        + `<div class="cl-sum-sub">${totalPop} ${t('clhd-mieszk-activequeues-w-toku', { activeQueues: String(formatKolejkiCount(activeQueues)) })}</div>`
         + `<div class="cl-sum-boxes">`
-        + `<div class="cl-sum-box"><div class="k">W budowie</div><div class="v"><b>${activeQueues}</b> z ${cities.length}</div></div>`
-        + `<div class="cl-sum-box"><div class="k">Garnizony</div><div class="v"><b>${totalGarrison}</b> jedn.</div></div>`
+        + `<div class="cl-sum-box"><div class="k">${t('clhd-w-budowie')}</div><div class="v"><b>${activeQueues}</b> z ${cities.length}</div></div>`
+        + `<div class="cl-sum-box"><div class="k">${t('clhd-garnizony')}</div><div class="v"><b>${totalGarrison}</b> ${t('clhd-jedn')}</div></div>`
         + `</div>`;
       el.appendChild(sum);
     }

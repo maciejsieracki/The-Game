@@ -440,14 +440,14 @@ export function techRequirementItems(slug: string): TechRequirementItem[] {
     // dla niego ikonę kategorii: ten sam budynek, dwie różne ikony w grze.
     const ref = buildingIconRefForName(bud);
     out.push({
-      prefix: 'budynek:',
+      prefix: tx('spr-budynek'),
       item: { kind: 'budynek', label: bud, iconKey: ref.id, iconCategory: ref.kategoria },
     });
   }
   for (const key of splitLabels(node.wymaganeUlepszenie)) {
     if (isPlaceholderLabel(key)) continue;
     out.push({
-      prefix: 'ulepszenie:',
+      prefix: tx('spr-ulepszenie'),
       item: { kind: 'ulepszenie', label: key, iconKey: IMPROVEMENT_NAME_TO_KEY[key] ?? key },
     });
   }
@@ -1327,7 +1327,7 @@ function renderProgress(state: {
     + '<span class="cs-val">' + Math.round(state.pula) + ' / ' + Math.round(state.kosztCelu) + /*q'*/` ${tx('spr-pn')}</span>`
     + '</div>';
   html += '<div class="cs-bar"><div class="cs-bar-fill" style="width:' + pct + '%"></div></div>';
-  html += '<div class="cs-prog-hint">Post&#x0119;p: ' + pct + /*q'*/`${tx('spr-middot-eta')} ` + esc(eta) + '</div>';
+  html += tx('spr-postep-prog-hint') + pct + /*q'*/`${tx('spr-middot-eta')} ` + esc(eta) + '</div>';
   html += '</div>';
   return html;
 }
@@ -1402,8 +1402,8 @@ function render(): void {
       + /*q'*/`<div class="cs-legend-item"><div class="cs-legend-swatch" style="background:#3e2008;border:1px solid #d08030"></div> ${tx('spr-epoka-br-x0105-zu')}</div>`
       + /*q'*/`<div class="cs-legend-item"><div class="cs-legend-swatch" style="background:#0e1e38;border:1px solid #4080c0"></div> ${tx('spr-epoka-x17b-elaza')}</div>`
       + /*q'*/`<div class="cs-legend-item" style="color:#f0c840">${tx('spr-x25cf-z-x0142-ota')}</div>`
-      + '<div class="cs-legend-item" style="color:#5ad05a">&#x2713; zbadana</div>'
-      + '<div class="cs-legend-item" style="color:#6a7585">&#x1F512; zablokowana</div>'
+      + /*q'*/`<div class="cs-legend-item" style="color:#5ad05a">${tx('spr-x2713-zbadana')}</div>`
+      + /*q'*/`<div class="cs-legend-item" style="color:#6a7585">${tx('spr-x1f512-zablokowana')}</div>`
       + '</div>';
   }
 

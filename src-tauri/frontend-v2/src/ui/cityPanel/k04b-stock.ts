@@ -11,6 +11,7 @@
 import { CS_RES_STRIP_CORE, CS_RES_STRIP_ICON_PX, CS_RES_STRIP_ORDER, EPOCH_LABEL } from './k01a-fundament';
 import { el } from './k01b-dom';
 import type { StockCostMap } from './k04-stock';
+import { t } from '../../i18n'; // i18n-overlay
 
 /** Ikona surowca (pin: `mapResourceIconSvg(label, px)`); wstrzykiwana przez kontroler/harness. */
 export type MapResourceIconFn = (label: string, px: number) => string;
@@ -89,16 +90,16 @@ export function appendRecruitMilitaryResourceStripK04b(mount: HTMLElement, input
     ...CS_RES_STRIP_ORDER.filter(k => seen.has(k)),
     ...keysInOrder.filter(k => !(CS_RES_STRIP_ORDER as readonly string[]).includes(k)),
   ];
-  const eraName = (EPOCH_LABEL[input.epoch] as string | undefined) ?? `Epoka ${input.epoch}`;
+  const eraName = (EPOCH_LABEL[input.epoch] as string | undefined) ?? `${t('k04b-stock-epoka')} ${input.epoch}`;
   const strip = el('div', 'civ-cs-res-strip civ-cs-mil-strip');
   const eraTag = el('span', 'civ-cs-mil-era');
-  eraTag.textContent = `Epoka ${eraName}`;
+  eraTag.textContent = `${t('k04b-stock-epoka')} ${eraName}`;
   strip.appendChild(eraTag);
   for (const key of ordered) {
     const qty = Math.floor(input.pool[key] ?? 0);
     const label = input.stockLabels[key] ?? key;
     const chip = el('span', 'civ-cs-res-chip');
-    chip.title = `${label} — pula państwa`;
+    chip.title = `${label} — ${t('k04b-stock-pula-panstwa')}`;
     const ic = el('span', 'civ-cs-res-chip-ic');
     ic.innerHTML = input.mapIcon(label, CS_RES_STRIP_ICON_PX);
     chip.appendChild(ic);

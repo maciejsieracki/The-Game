@@ -141,7 +141,7 @@ function pwAmountWithBaseHtml(pw: number, basePw?: number, modPct?: number, extr
       : '';
     return '<span class="' + cls + '">'
       + pwLine
-      + /*q'*/`<span class="da-pn-bal-base" title="${tx('dabe-baza-traktatu')}">(baza ` + basePw + modHint + ')</span>'
+      + /*q'*/`<span class="da-pn-bal-base" title="${tx('dabe-baza-traktatu')}">${tx('dabe-baza')} ` + basePw + modHint + ')</span>'
       + '</span>';
   }
   return '<span class="' + cls + '"' + pwTipAttr() + '>' + pw + /*q'*/` ${tx('dabe-pw')}</span>`;
@@ -357,7 +357,7 @@ export function renderPnBalancePanelHtml(data: PnBalancePanelData | null): strin
 
   const relNote = their.relRequired != null && their.relBalance != null && their.relBalance < 0
     ? /*q'*/`<div class="da-pn-bal-meta warn">${tx('dabe-relacja')} ` + formatLiczbaPl(their.relCurrent ?? 0)
-      + ' — wym. ' + formatLiczbaPl(their.relRequired) + '</div>'
+      + /*q'*/` — ${tx('dabe-wym')} ` + formatLiczbaPl(their.relRequired) + '</div>'
     : '';
 
   return (
@@ -451,7 +451,7 @@ export function renderPnBalancePanelFromBasket(
     // (bez Relacji) ... bilans +N" — pokazywała DRUGĄ, sprzeczną liczbę "bilans" tuż obok
     // powyższego, prawdziwego Bilansu (Oni) @ Relacji, dokładnie ten wzorzec zamieszania,
     // który zgłosił Maciej. Jedna liczba "Bilans" na panelu — ta @ Relacji, poniżej.
-    + /*q'*/`<div class="da-pn-bal-meta">${tx('dabe-pw-rel')} ` + formatLiczbaPl(relTotal) + /*q'*/`${tx('dabe-fair-min')} ` + previewFairMin + ' · bilans '
+    + /*q'*/`<div class="da-pn-bal-meta">${tx('dabe-pw-rel')} ` + formatLiczbaPl(relTotal) + /*q'*/`${tx('dabe-fair-min')} ` + previewFairMin + /*q'*/` · ${tx('dabe-bilans')} `
     + (balancePn >= 0 ? '+' : '') + balancePn + '</div>'
     + '<div class="da-pn-bal-verdict ' + (accepted ? 'ok' : 'no') + '">' + esc(verdict) + '</div>'
     + '</div>'
@@ -531,7 +531,7 @@ export function renderPnBalancePanelForTreaty(
 
   const relNote = !relOk
     ? /*q'*/`<div class="da-pn-bal-meta warn">${tx('dabe-relacja')} ` + formatLiczbaPl(relTotal)
-      + ' — wym. ' + formatLiczbaPl(relRequired!) + '</div>'
+      + /*q'*/` — ${tx('dabe-wym')} ` + formatLiczbaPl(relRequired!) + '</div>'
     : '';
 
   return (

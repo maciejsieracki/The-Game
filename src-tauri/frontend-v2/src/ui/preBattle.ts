@@ -383,7 +383,7 @@ export function oldestPendingAutoPreBattleAgeMs(): number {
  */
 export function clearDeferredAutoPreBattleQueue(): void {
   if (deferredAutoRequests.length > 0) {
-    console.warn('[PreBattle] Clearing deferred auto preBattle queue (' + deferredAutoRequests.length + ' zaległych żądań)');
+    console.warn('[PreBattle] Clearing deferred auto preBattle queue (' + deferredAutoRequests.length + /*q'*/` ${tx('pbe-zaleglych-zadan')}`);
   }
   deferredAutoRequests.length = 0;
 }
@@ -856,7 +856,7 @@ function buildDeployPanel(
 
   const enterLabel = defaultManual ? deployLabel : 'Auto';
   const keysParts: string[] = ['<b>Enter</b> = ' + esc(enterLabel)];
-  if (showRetreat) keysParts.push('<b>Esc</b> = Wycofaj');
+  if (showRetreat) keysParts.push(/*q'*/`<b>Esc</b> ${tx('pbe-wycofaj-2')}`);
   if (hasSave) keysParts.push(/*q'*/`<b>${tx('pbe-zapisz')}</b> ${tx('pbe-dostepny-przed-bitwa')}`);
   const keys = '<div class="pb-keys">' + keysParts.join(' · ') + '</div>';
 

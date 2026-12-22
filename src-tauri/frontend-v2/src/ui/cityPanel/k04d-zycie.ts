@@ -20,6 +20,7 @@ import { cityFoodSplit } from './k03-model';
 import { clampedGrowthBreakdown } from './k01b-r';
 import { formatManpowerK } from './k03-cards';
 import { formatWyzwienieLabelK, WYZYWIENIE_SKALA, resolveCityHealthK } from './k04c-model';
+import { t } from '../../i18n'; // i18n-overlay
 
 /** Wejscia karty Żywność (pin :5582). */
 export interface ZywnoscCardInputK {
@@ -42,53 +43,53 @@ export function buildTopBarZywnoscDetailCardK(i: ZywnoscCardInputK): HTMLDivElem
 
   const card = el('div', 'detail-card');
   const head = el('div', 'dc-h');
-  head.innerHTML = `<span>${loafIconHtml('civ-v-loaf-chip')} Żywność — co to znaczy</span>`;
+  head.innerHTML = `<span>${loafIconHtml('civ-v-loaf-chip')} ${t('k04d-zycie-zywnosc-co-to-znaczy')}</span>`;
   card.appendChild(head);
 
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Bilans lokalny tego miasta: produkcja żywności minus koszt racji. Nadwyżka idzie do magazynu centralnego.';
+    t('k04d-zycie-bilans-lokalny-tego-miasta');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Co widzisz na pasku miasta');
+  appendDetailSection(card, t('k04d-zycie-co-widzisz-na-pasku'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Zielony dopisek', `${signed(foodSplit.total)} — bilans lokalny (produkcja − racje)`);
-  gridDetailRow(g0, 'WZROST%', `${bd.total}% — tempo wzrostu ludności`);
+  gridDetailRow(g0, t('k04d-zycie-zielony-dopisek'), `${signed(foodSplit.total)} — ${t('k04d-zycie-bilans-lokalny-produkcja-racje')}`);
+  gridDetailRow(g0, t('k04d-zycie-wzrost'), `${bd.total}${t('k04d-zycie-tempo-wzrostu-ludnosci')}`);
 
-  appendDetailSection(card, 'Skąd bierze się żywność (to miasto)');
+  appendDetailSection(card, t('k04d-zycie-skad-bierze-sie-zywnosc'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Produkcja brutto', `${signed(foodSplit.produkcja)} 🍞/t`);
-  gridDetailRow(g1, 'Koszt wyżywienia', `−${foodSplit.racje} 🍞/t (Wyżywienie ${fmtLvl(bilansDisplayLevel)})`);
-  gridDetailRow(g1, 'Bilans lokalny', `${signed(foodSplit.total)} 🍞/t`);
+  gridDetailRow(g1, t('k04d-zycie-produkcja-brutto'), `${signed(foodSplit.produkcja)} 🍞/t`);
+  gridDetailRow(g1, t('k04d-zycie-koszt-wyzywienia'), `${t('k04d-zycie-racje-t-wyzywienie-bilansdispl', { racje: String(foodSplit.racje), bilansDisplayLev: String(fmtLvl(bilansDisplayLevel)) })}`);
+  gridDetailRow(g1, t('k04d-zycie-bilans-lokalny'), `${signed(foodSplit.total)} 🍞/t`);
   if (foodSplit.clamped) {
-    gridDetailRow(g1, 'Auto-korekta', `ustawione Wyżywienie ${fmtLvl(view.poziomRacji)} przekracza limit Spichlerza — Bilans liczony przy ${fmtLvl(bilansDisplayLevel)}, poziom zostanie obniżony na koniec tury`);
+    gridDetailRow(g1, 'Auto-korekta', `${t('k04d-zycie-ustawione-wyzywienie-poziomrac', { poziomRacji: String(fmtLvl(view.poziomRacji)), bilansDisplayLev: String(fmtLvl(bilansDisplayLevel)) })}`);
   }
   if (wyzywienie.wyzwienieSummary != null) {
-    gridDetailRow(g1, 'Wyżywienie aktywne', wyzywienie.wyzwienieSummary);
+    gridDetailRow(g1, t('k04d-zycie-wyzywienie-aktywne'), wyzywienie.wyzwienieSummary);
   }
 
-  appendDetailSection(card, 'WZROST ludności');
+  appendDetailSection(card, t('k04d-zycie-wzrost-ludnosci'));
   const g2 = appendDetailGrid(card);
-  gridDetailRow(g2, 'Łącznie', `${signed(bd.total)}%`);
-  gridDetailRow(g2, 'Ułamek', view.wzrostUlamkowy.toFixed(2));
-  gridDetailRow(g2, 'Składniki', `racje ${signed(bd.racje)}% · małe miasto ${signed(bd.maleMiasto)}% · Spichlerz ${signed(bd.spichlerz)}%`);
+  gridDetailRow(g2, t('k04d-zycie-lacznie'), `${signed(bd.total)}%`);
+  gridDetailRow(g2, t('k04d-zycie-ulamek'), view.wzrostUlamkowy.toFixed(2));
+  gridDetailRow(g2, t('k04d-zycie-skladniki'), `${t('k04d-zycie-racje-racje-male-miasto', { racje: String(signed(bd.racje)), maleMiasto: String(signed(bd.maleMiasto)), spichlerz: String(signed(bd.spichlerz)) })}`);
 
   if (tick) {
-    appendDetailSection(card, 'Magazyn centralny (ostatnia tura)');
+    appendDetailSection(card, t('k04d-zycie-magazyn-centralny-ostatnia-tur'));
     const g3 = appendDetailGrid(card);
-    gridDetailRow(g3, 'W magazynie', `${Math.round(wyzywienie.zapasyPanstwa ?? tick.zapasyPo)} / ${Math.round(tick.maxCap)} 🍞`);
-    gridDetailRow(g3, 'Pomoc miastom', `−${Math.round(tick.pomocMiastom)} 🍞`);
-    gridDetailRow(g3, 'Wojsko', `−${Math.round(tick.wojsko)} 🍞`);
+    gridDetailRow(g3, t('k04d-zycie-w-magazynie'), `${Math.round(wyzywienie.zapasyPanstwa ?? tick.zapasyPo)} / ${Math.round(tick.maxCap)} 🍞`);
+    gridDetailRow(g3, t('k04d-zycie-pomoc-miastom'), `−${Math.round(tick.pomocMiastom)} 🍞`);
+    gridDetailRow(g3, t('k04d-zycie-wojsko'), `−${Math.round(tick.wojsko)} 🍞`);
   }
 
-  appendDetailFormula(card, 'bilans = produkcja_brutto − koszt_racji');
-  appendDetailFormula(card, 'wzrost = ludność × WZROST% / 100');
+  appendDetailFormula(card, t('k04d-zycie-bilans-produkcja-brutto-koszt'));
+  appendDetailFormula(card, t('k04d-zycie-wzrost-ludnosc-wzrost-100'));
 
-  appendDetailAlgo(card, 'Gdzie zarządzać', [
-    'Prawa kolumna → Wyżywienie i wzrost: suwak Wyżywienie 0–6.',
-    'Mapa okolicy → przypisz 👤 na pola żywnościowe (🌾).',
-    'Magazyn centralny → panel imperium (Spichlerz stolicy).',
+  appendDetailAlgo(card, t('k04d-zycie-gdzie-zarzadzac'), [
+    t('k04d-zycie-prawa-kolumna-wyzywienie-i'),
+    t('k04d-zycie-mapa-okolicy-przypisz-na'),
+    t('k04d-zycie-magazyn-centralny-panel-imperi'),
   ]);
 
   return card;
@@ -124,59 +125,59 @@ export function buildTopBarLudnoscDetailCardK(i: LudnoscCardInputK): HTMLDivElem
   const osobRazem = i.ludnoscAbsolutna;
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>👥 Ludność — co to znaczy</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>👥 ${t('k04d-zycie-ludnosc-co-to-znaczy')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Liczba przy nazwie miasta to wyłącznie mieszkańcy tego grodu — nie całego państwa. ' +
-    'Wpływa na koszt racji, limit pól do pracy (👤) i koszty utrzymania.';
+    /*q'*/`${t('k04d-zycie-liczba-przy-nazwie-miasta')} ` +
+    t('k04d-zycie-wplywa-na-koszt-racji');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Co widzisz na pasku');
+  appendDetailSection(card, t('k04d-zycie-co-widzisz-na-pasku-2'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Duża liczba 👥', `${i.population} — obywatele (sloty) tego miasta`);
-  gridDetailRow(g0, 'Ludność absolutna', `≈ ${formatManpowerK(osobRazem)} osób`);
-  gridDetailRow(g0, 'Epoka', String(i.epoka));
-  gridDetailRow(g0, 'WZROST%', bd ? `${bd.total}%` : '—');
+  gridDetailRow(g0, /*q'*/`${t('k04d-zycie-duza-liczba')} 👥`, `${i.population} — ${t('k04d-zycie-obywatele-sloty-tego-miasta')}`);
+  gridDetailRow(g0, t('k04d-zycie-ludnosc-absolutna'), `${t('k04d-zycie-osobrazem-osob', { osobRazem: String(formatManpowerK(osobRazem)) })}`);
+  gridDetailRow(g0, t('k04d-zycie-epoka'), String(i.epoka));
+  gridDetailRow(g0, t('k04d-zycie-wzrost'), bd ? `${bd.total}%` : '—');
 
   if (view && bd) {
     const foodSplit = cityFoodSplit(view, maxSafe);
     const fed = i.fed;
     const turns = i.turnsDoNastepnego;
-    appendDetailSection(card, 'Wzrost ludności');
+    appendDetailSection(card, t('k04d-zycie-wzrost-ludnosci-2'));
     const g1 = appendDetailGrid(card);
-    gridDetailRow(g1, 'Wyżywienie', fmtLvl(view.poziomRacji));
-    gridDetailRow(g1, 'WZROST%', fed ? `${bd.total}%` : '— (głód)');
-    gridDetailRow(g1, 'Postęp do +1', `${fmtDecPl(view.wzrostUlamkowy)} / 1 obywatela`);
+    gridDetailRow(g1, t('k04d-zycie-wyzywienie'), fmtLvl(view.poziomRacji));
+    gridDetailRow(g1, t('k04d-zycie-wzrost'), fed ? `${bd.total}%` : /*q'*/`— ${t('k04d-zycie-glod')}`);
+    gridDetailRow(g1, t('k04d-zycie-postep-do-1'), `${fmtDecPl(view.wzrostUlamkowy)} ${t('k04d-zycie-1-obywatela')}`);
     gridDetailRow(
       g1,
-      'Kolejny obywatel',
-      view.atPopCap ? 'limit ludności'
-        : !fed ? 'brak — głód'
-          : turns === 0 ? 'w tej turze'
-            : turns != null ? `za ≈ ${turns} ${pluralTur(turns)}`
+      t('k04d-zycie-kolejny-obywatel'),
+      view.atPopCap ? t('k04d-zycie-limit-ludnosci')
+        : !fed ? t('k04d-zycie-brak-glod')
+          : turns === 0 ? t('k04d-zycie-w-tej-turze')
+            : turns != null ? `${t('k04d-zycie-za')} ${turns} ${pluralTur(turns)}`
               : '—',
     );
     // C-039 / P-WZROSTPROCENT-SUROWY-POZIOM: przycięty bilans (foodSplit.total), nie surowy bilansLokalny.
-    gridDetailRow(g1, 'Bilans żywności', `${signed(foodSplit.total)} 🍞/t`);
+    gridDetailRow(g1, t('k04d-zycie-bilans-zywnosci'), `${signed(foodSplit.total)} 🍞/t`);
     if (view.atPopCap) {
-      gridDetailRow(g1, 'Limit', `max ${view.popCapAktualny} mieszkańców`);
+      gridDetailRow(g1, t('k04d-zycie-limit'), `${t('k04d-zycie-max-popcapaktualny-mieszkancow', { popCapAktualny: String(view.popCapAktualny) })}`);
     }
   }
 
   if (health) {
-    appendDetailSection(card, 'Zdrowie (wpływ na wzrost)');
+    appendDetailSection(card, t('k04d-zycie-zdrowie-wplyw-na-wzrost'));
     const gh = appendDetailGrid(card);
-    gridDetailRow(gh, 'Zdrowie łącznie', `${health.total >= 0 ? '+' : ''}${health.total}`);
+    gridDetailRow(gh, t('k04d-zycie-zdrowie-lacznie'), `${health.total >= 0 ? '+' : ''}${health.total}`);
     for (const l of health.lines.slice(0, 6)) {
       gridDetailRow(gh, l.label, `${l.value >= 0 ? '+' : ''}${l.value}`);
     }
   }
 
-  appendDetailFormula(card, 'wzrost = ludność × WZROST% / 100 — ułamek <1 zostaje w buforze');
-  appendDetailAlgo(card, 'Gdzie zarządzać', [
-    'Prawa kolumna → Wyżywienie i wzrost: suwak Wyżywienie 0–6.',
-    'Mapa okolicy → max 👤 obok centrum = populacja (kto pracuje pola).',
+  appendDetailFormula(card, /*q'*/`${t('k04d-zycie-wzrost-ludnosc-wzrost-100-2')} <${t('k04d-zycie-1-zostaje-w-buforze')}`);
+  appendDetailAlgo(card, t('k04d-zycie-gdzie-zarzadzac'), [
+    t('k04d-zycie-prawa-kolumna-wyzywienie-i'),
+    t('k04d-zycie-mapa-okolicy-max-obok'),
   ]);
   return card;
 }

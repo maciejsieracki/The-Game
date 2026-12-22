@@ -12,6 +12,7 @@
 
 // Liczby do wyswietlenia bez smieci zmiennoprzecinkowych (Maciej 2026-07-26).
 import { signedPl } from './formatPl';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface EmpireBalance {
   praca: number;
@@ -75,18 +76,18 @@ function render(): void {
   const p = cfg.getPlayer ? cfg.getPlayer() : null;
   const turn = cfg.getTurn ? cfg.getTurn() : null;
   const foodCls = b.zywnosc > 0 ? 'green' : b.zywnosc < 0 ? 'red' : '';
-  let html = '<div class="t"><span>Bilans / turę</span>' + (turn !== null ? '<span class="muted">T' + turn + '</span>' : '') + '</div>';
-  html += row('\u{1F528}', 'Praca', b.praca, 'gold');
-  html += row('\u{1F4B1}', 'Pieniądz', b.pieniadz, 'blue');
-  html += row('', 'Nauka', b.nauka, 'blue');
-  html += row('\u{1F3AD}', 'Kultura', b.kultura, 'gold');
-  html += row('\u{1F35E}', 'Żywność', b.zywnosc, foodCls);
+  let html = /*q'*/`<div class="t"><span>${t('ebe-bilans-ture')}</span>` + (turn !== null ? '<span class="muted">T' + turn + '</span>' : '') + '</div>';
+  html += row('\u{1F528}', t('ebe-praca'), b.praca, 'gold');
+  html += row('\u{1F4B1}', t('ebe-pieniadz'), b.pieniadz, 'blue');
+  html += row('', t('ebe-nauka'), b.nauka, 'blue');
+  html += row('\u{1F3AD}', t('ebe-kultura'), b.kultura, 'gold');
+  html += row('\u{1F35E}', t('ebe-zywnosc'), b.zywnosc, foodCls);
   if (p) {
     html += '<div class="tot">';
-    html += '<div class="r"><span class="l">Skarbiec</span><span class="v gold">' + p.skarbiec + '</span></div>';
-    html += '<div class="r"><span class="l">Nauka (zapas)</span><span class="v blue">' + p.nauka + '</span></div>';
-    html += '<div class="r"><span class="l">Epoka</span><span class="v">' + p.era + '</span></div>';
-    if (p.badana) html += '<div class="r"><span class="l">Badana</span><span class="v">' + p.badana + '</span></div>';
+    html += /*q'*/`<div class="r"><span class="l">${t('ebe-skarbiec')}</span><span class="v gold">` + p.skarbiec + '</span></div>';
+    html += /*q'*/`<div class="r"><span class="l">${t('ebe-nauka-zapas')}</span><span class="v blue">` + p.nauka + '</span></div>';
+    html += /*q'*/`<div class="r"><span class="l">${t('ebe-epoka')}</span><span class="v">` + p.era + '</span></div>';
+    if (p.badana) html += /*q'*/`<div class="r"><span class="l">${t('ebe-badana')}</span><span class="v">` + p.badana + '</span></div>';
     html += '</div>';
   }
   rootEl.innerHTML = html;

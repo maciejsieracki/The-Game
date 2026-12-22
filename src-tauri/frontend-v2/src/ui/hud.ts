@@ -113,6 +113,8 @@ import { empireSectionFromHudAct } from './empireDetailPanel';
 import './buildStampToggle';
 // P5.7 (ZAŁOŻENIE P5.6-Z3): most `preBattle.ts` → `hud.ts` — rejestracja implementacji niżej (`setArmyStackHudSuppressed`).
 import { registerArmyStackHudSuppression } from './armyStackHudSuppression';
+import { t as tx } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 export type { PowerOverlayData, CultureOverlayData, ReligionOverlayData };
 
@@ -449,7 +451,7 @@ function ensureFsHintEl(): HTMLDivElement {
   if (fsHintEl !== null) return fsHintEl;
   const el = document.createElement('div');
   el.className = 'civ-fs-hint';
-  el.textContent = 'Esc — wyjście z pełnego ekranu';
+  el.textContent = tx('hd-esc-wyjscie-z-pelnego');
   el.setAttribute('aria-hidden', 'true');
   document.body.appendChild(el);
   fsHintEl = el;
@@ -582,10 +584,10 @@ function renderZoomControls(): string {
   const pct = Math.round(uiZoomLevel * 100);
   const atMin = uiZoomLevel <= UI_ZOOM_MIN + 1e-6;
   const atMax = uiZoomLevel >= UI_ZOOM_MAX - 1e-6;
-  return '<div class="civ-hud-zoom" title="Powiększenie całej gry (85%–150%) — menu pozostaje w kadrze">'
-    + `<button type="button" class="b-zoom" data-act="zoom-out" aria-label="Pomniejsz"${atMin ? ' disabled' : ''}>−</button>`
+  return /*q'*/`<div class="civ-hud-zoom" title="${tx('hd-powiekszenie-calej-gry-85')}">`
+    + `<button type="button" class="b-zoom" data-act="zoom-out" aria-label="${tx('hd-pomniejsz')}"${atMin ? ' disabled' : ''}>−</button>`
     + `<span class="civ-hud-zoom-pct" aria-live="polite">${pct}%</span>`
-    + `<button type="button" class="b-zoom" data-act="zoom-in" aria-label="Powiększ"${atMax ? ' disabled' : ''}>+</button>`
+    + `<button type="button" class="b-zoom" data-act="zoom-in" aria-label="${tx('hd-powieksz')}"${atMax ? ' disabled' : ''}>+</button>`
     + '</div>';
 }
 
@@ -929,7 +931,7 @@ html.civ-ui-zoom-active .civ-hud-util-dock{
 
 function res(icon: string, val: string, lbl: string, rate?: string, rateO?: boolean, act?: string): string {
   const clickCls = act ? ' res-click' : '';
-  const actAttr = act ? ` data-act="${act}" role="button" tabindex="0" title="Klik — ${lbl}"` : '';
+  const actAttr = act ? ` data-act="${act}" role="button" tabindex="0" title="${tx('hd-klik')} ${lbl}"` : '';
   let r = '<div class="res' + clickCls + '"' + actAttr + '><div class="top"><span class="ic">' + icon + '</span><span class="val">' + val + '</span>';
   if (rate !== undefined) r += '<span class="rate' + (rateO === true ? ' o' : '') + '">' + rate + '</span>';
   r += '</div><span class="lbl">' + lbl + '</span></div>';
@@ -977,11 +979,11 @@ function foodHudValue(s: HudState): number | undefined {
 /** Odmiana „tura" w bierniku ("za 1 turę" / "za 2 tury" / "za 5 tur"). */
 function slowoTuraHud(n: number): string {
   const a = Math.abs(n);
-  if (a === 1) return 'turę';
+  if (a === 1) return tx('hd-ture');
   const m10 = a % 10;
   const m100 = a % 100;
-  if (m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14)) return 'tury';
-  return 'tur';
+  if (m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14)) return valueLabel('tury');
+  return valueLabel('tur');
 }
 
 /**
@@ -991,11 +993,11 @@ function slowoTuraHud(n: number): string {
  */
 function miastoNiedokarmioneWordHud(n: number): string {
   const a = Math.abs(n);
-  if (a === 1) return 'miasto niedokarmione';
+  if (a === 1) return tx('hd-miasto-niedokarmione');
   const m10 = a % 10;
   const m100 = a % 100;
-  if (m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14)) return 'miasta niedokarmione';
-  return 'miast niedokarmionych';
+  if (m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14)) return tx('hd-miasta-niedokarmione');
+  return tx('hd-miast-niedokarmionych');
 }
 
 /**
@@ -1007,20 +1009,20 @@ function miastoNiedokarmioneWordHud(n: number): string {
  * pól HudState, patrz main.ts buildHudState()).
  */
 function skarbiecChipTitle(s: HudState): string {
-  const base = 'Skarbiec — bilans na turę';
+  const base = tx('hd-skarbiec-bilans-na-ture');
   const wplywyBrutto = s.bogactwoWplywyBrutto ?? 0;
   const handel = s.bogactwoHandel ?? 0;
   const daninaIBudynki = wplywyBrutto - handel;
   const utrzymanieBudynkow = s.bogactwoUtrzymanieBudynkow ?? 0;
   const utrzymanieJednostek = s.bogactwoUtrzymanieJednostek ?? 0;
   const netto = s.bogactwoRate ?? 0;
-  const short = hudGoldShortage(s) ? ' · ⚠ Zaczyna brakować pieniędzy (czerwony)' : '';
-  return `${base}${short}: BRUTTO (wpływy przed kosztami) ${signed(wplywyBrutto)} → NETTO (po utrzymaniu, zmiana stanu na turę) ${signed(netto)} pkt Pieniądza`
-    + ` · Podatek i budynki: ${signed(daninaIBudynki)} pkt Pieniądza`
-    + ` · Handel ze szlaków: ${signed(handel)} pkt Pieniądza`
-    + ` · Utrzymanie budynków: ${signed(-utrzymanieBudynkow)} pkt Pieniądza`
-    + ` · Utrzymanie jednostek: ${signed(-utrzymanieJednostek)} pkt Pieniądza`
-    + ` · Razem netto: ${signed(netto)} pkt Pieniądza. Kliknij po szczegóły.`;
+  const short = hudGoldShortage(s) ? /*q'*/` · ⚠ ${tx('hd-zaczyna-brakowac-pieniedzy-cze')}` : '';
+  return `${base}${short}${tx('hd-brutto-wplywy-przed-kosztami', { wplywyBrutto: String(signed(wplywyBrutto)), netto: String(signed(netto)) })}`
+    + ` · ${tx('hd-podatek-i-budynki-daninaibudyn', { daninaIBudynki: String(signed(daninaIBudynki)) })}`
+    + ` · ${tx('hd-handel-ze-szlakow-handel', { handel: String(signed(handel)) })}`
+    + ` · ${tx('hd-utrzymanie-budynkow-utrzymanie', { utrzymanieBudynk: String(signed(-utrzymanieBudynkow)) })}`
+    + ` · ${tx('hd-utrzymanie-jednostek-utrzymani', { utrzymanieJednos: String(signed(-utrzymanieJednostek)) })}`
+    + ` · ${tx('hd-razem-netto-netto-pkt', { netto: String(signed(netto)) })}`;
 }
 
 /**
@@ -1058,22 +1060,22 @@ function pracaWplywBrutto(s: HudState): number {
 }
 
 function pracaChipTitle(s: HudState): string {
-  const base = 'Praca — bilans na turę';
+  const base = tx('hd-praca-bilans-na-ture');
   const netto = s.pracaRate ?? 0;
   const utrzymanie = s.pracaUpkeep ?? 0;
   const autoUlepszenia = s.pracaAutoUlepszeniaKoszt ?? 0;
   const cudaNaMapie = s.pracaCudaKoszt ?? 0;
   const wplywBrutto = netto + utrzymanie + autoUlepszenia + cudaNaMapie;
   const lead = s.pracaPrognoza !== undefined
-    ? `BRUTTO ${signed(s.pracaPrognoza + utrzymanie)} → NETTO ${signed(s.pracaPrognoza)} pkt Pracy/turę (PROGNOZA następnej tury: wpływ z miast + nadwyżka z ukończonego budynku − utrzymanie ulepszeń; bez auto-ulepszeń i Cudów na mapie, których koszt wychodzi dopiero w ticku)`
-      + ` · Ostatnia tura (zrealizowane): BRUTTO ${signed(wplywBrutto)} → NETTO ${signed(netto)}`
-    : `BRUTTO ${signed(wplywBrutto)} → NETTO ${signed(netto)} pkt Pracy/turę`;
+    ? `${tx('hd-brutto-utrzymanie-netto-pracap', { utrzymanie: String(signed(s.pracaPrognoza + utrzymanie)), pracaPrognoza: String(signed(s.pracaPrognoza)) })}`
+      + ` · ${tx('hd-ostatnia-tura-zrealizowane-bru', { wplywBrutto: String(signed(wplywBrutto)) })} ${signed(netto)}`
+    : `${tx('hd-brutto-wplywbrutto-netto-netto', { wplywBrutto: String(signed(wplywBrutto)), netto: String(signed(netto)) })}`;
   return `${base}: ${lead}`
-    + ` · Wpływ do puli imperium: ${signed(wplywBrutto)} pkt Pracy`
-    + ` · Utrzymanie ulepszeń surowcowych: ${signed(-utrzymanie)} pkt Pracy`
-    + ` · Auto-ulepszenia AI (gracz): ${signed(-autoUlepszenia)} pkt Pracy`
-    + ` · Cuda na mapie: ${signed(-cudaNaMapie)} pkt Pracy`
-    + ` · Razem netto: ${signed(netto)} pkt Pracy. Kliknij po szczegóły.`;
+    + ` · ${tx('hd-wplyw-do-puli-imperium', { wplywBrutto: String(signed(wplywBrutto)) })}`
+    + ` · ${tx('hd-utrzymanie-ulepszen-surowcowyc', { utrzymanie: String(signed(-utrzymanie)) })}`
+    + ` · ${tx('hd-auto-ulepszenia-ai-gracz', { autoUlepszenia: String(signed(-autoUlepszenia)) })}`
+    + ` · ${tx('hd-cuda-na-mapie-cudanamapie', { cudaNaMapie: String(signed(-cudaNaMapie)) })}`
+    + ` · ${tx('hd-razem-netto-netto-pkt-2', { netto: String(signed(netto)) })}`;
 }
 
 /**
@@ -1087,10 +1089,10 @@ function pracaChipTitle(s: HudState): string {
 function naukaChipTitle(s: HudState): string {
   const stock = Math.floor(s.nauka);
   const rate = s.naukaRate ?? 0;
-  return `Nauka — badania technologiczne`
-    + ` · Duża liczba: ${stock} pkt Nauki (skumulowane do bieżącej technologii)`
-    + ` · BRUTTO ${signed(rate)} → NETTO ${signed(rate)} pkt Nauki/turę (brak dziś drenaży Nauki)`
-    + ` · Kliknij po szczegóły.`;
+  return `${tx('hd-nauka-badania-technologiczne')}`
+    + ` · ${tx('hd-duza-liczba-stock-pkt', { stock: String(stock) })}`
+    + ` · ${tx('hd-brutto-rate-netto-rate2', { rate: String(signed(rate)), rate2: String(signed(rate)) })}`
+    + ` · ${tx('hd-kliknij-po-szczegoly')}`;
 }
 
 /** Tooltip chipu „Spichlerz" — magazyn centralny żywności imperium. */
@@ -1099,31 +1101,31 @@ function spichlerzChipTitle(s: HudState): string {
   const netto = s.zywnoscRate ?? 0;
   const wplyw = s.zywnoscWplywMiast ?? 0;
   const koszt = s.zywnoscKosztWojska ?? 0;
-  let title = `Spichlerz — magazyn centralny żywności`
-    + ` · W magazynie: ${s.zywnoscLabel}${maxPart} 🍞`
-    + ` · BRUTTO (nadwyżka miast → centrala): ${signed(wplyw)} 🍞/turę → NETTO (po deficytach miast i armii, zmiana magazynu): ${signed(netto)} 🍞/turę`
-    + ` · Deficyty miast pokryte z magazynu: ${signed(-Math.max(0, wplyw - koszt - netto))} 🍞/turę`
-    + ` · Nadwyżka miast → centrala: ${signed(wplyw)} 🍞/turę`
-    + ` · Koszt armii: ${signed(-koszt)} 🍞/turę`;
+  let title = `${tx('hd-spichlerz-magazyn-centralny-zy')}`
+    + ` · ${tx('hd-w-magazynie')} ${s.zywnoscLabel}${maxPart} 🍞`
+    + ` · ${tx('hd-brutto-nadwyzka-miast-centrala', { wplyw: String(signed(wplyw)), netto: String(signed(netto)) })}`
+    + ` · ${tx('hd-deficyty-miast-pokryte-z', { netto: String(signed(-Math.max(0, wplyw - koszt - netto))) })}`
+    + ` · ${tx('hd-nadwyzka-miast-centrala-wplyw', { wplyw: String(signed(wplyw)) })}`
+    + ` · ${tx('hd-koszt-armii-koszt-ture', { koszt: String(signed(-koszt)) })}`;
   // P-SPICHLERZ-ZERO-MYLACE: liczba magazynu sama w sobie nie mówi, czy zero jest zdrowe
   // czy oznacza realny niepokryty deficyt miast — dopisujemy TU, przy tej samej liczbie.
   // / EN: the stock number alone doesn't say whether zero is healthy or a real uncovered
   // city deficit — appended HERE, next to that same number.
   if ((s.zywnoscMiastNiedokarmionych ?? 0) > 0) {
     const n = s.zywnoscMiastNiedokarmionych!;
-    title += ` · ⚠ Realny niepokryty deficyt: ${n} ${miastoNiedokarmioneWordHud(n)}`;
+    title += ` · ⚠ ${tx('hd-realny-niepokryty-deficyt')} ${n} ${miastoNiedokarmioneWordHud(n)}`;
   }
-  if (hudFoodShortage(s)) title += ` · ⚠ Zaczyna brakować żywności (czerwony)`;
-  if (s.glodWojska) title += ` · Głód wojska: atrycja HP trwa!`;
+  if (hudFoodShortage(s)) title += ` · ⚠ ${tx('hd-zaczyna-brakowac-zywnosci-czer')}`;
+  if (s.glodWojska) title += ` · ${tx('hd-glod-wojska-atrycja-hp')}`;
   else if (s.zywnoscKarencjaZaTur != null && s.zywnoscKarencjaZaTur > 0) {
-    title += ` · Głód wojska za ${s.zywnoscKarencjaZaTur} ${slowoTuraHud(s.zywnoscKarencjaZaTur)} — magazyn ujemny!`;
+    title += ` · ${tx('hd-glod-wojska-za-zywnosckarencja', { zywnoscKarencjaZ: String(s.zywnoscKarencjaZaTur), zywnoscKarencjaZ2: String(slowoTuraHud(s.zywnoscKarencjaZaTur)) })}`;
   }
   if (s.uchwalaSolAktywna) {
     const n = s.uchwalaSolSpichlerzIICount ?? 1;
-    title += ` · Uchwała „Solanka zapasowa" (Spichlerz Królewski · Sól): armia poza terytorium 2→1 🍞/turę`
-      + (n > 1 ? ` · ${n}× Spichlerz Królewski` : '');
+    title += ` · ${tx('hd-uchwala-solanka-zapasowa')}" ${tx('hd-spichlerz-krolewski-sol-armia')}`
+      + (n > 1 ? ` · ${n}${tx('hd-spichlerz-krolewski')}` : '');
   }
-  return `${title} · Kliknij po szczegóły.`;
+  return `${title} · ${tx('hd-kliknij-po-szczegoly')}`;
 }
 
 /** Tooltip chipu „Armia" — wojsko na mapie i pula rekrutów. */
@@ -1139,53 +1141,53 @@ function armiaChipTitle(s: HudState): string {
   // / EN: the chip's „+” now shows rekrutEkw (full units from the whole pool), not the raw
   // pool — the tooltip names it explicitly and separately states cost/unit and pool
   // regen/turn (the latter stays in the tooltip, it moved off the chip itself).
-  let title = `Armia — wojsko i rekruci`
-    + ` · Jednostki na mapie: ${units}`
-    + ` · Pula rekrutów: ${typeof s.rekruci === 'number' && Number.isFinite(s.rekruci) ? formatCompactNumber(s.rekruci) : (s.rekruciLabel ?? '—')}`
-    + ` · Można zwerbować: ${rekrutEkw} pełnych jednostek z całej puli`
-    + (s.kosztJednostki != null ? ` (koszt ${s.kosztJednostki} rekr./szt.)` : '')
-    + ` · Odnowa puli: ${signed(regen)} rekr./turę`;
-  if (koszt > 0) title += ` · Koszt żywności armii: ${signed(-koszt)} 🍞/turę`;
-  title += ` · W magazynie państwa: ${s.zywnoscLabel}${maxPart} 🍞`;
-  if (s.glodWojska) title += ` · Głód wojska: atrycja HP trwa!`;
-  return `${title} · Kliknij po szczegóły.`;
+  let title = `${tx('hd-armia-wojsko-i-rekruci')}`
+    + ` · ${tx('hd-jednostki-na-mapie')} ${units}`
+    + ` · ${tx('hd-pula-rekrutow')} ${typeof s.rekruci === 'number' && Number.isFinite(s.rekruci) ? formatCompactNumber(s.rekruci) : (s.rekruciLabel ?? '—')}`
+    + ` · ${tx('hd-mozna-zwerbowac-rekrutekw-peln', { rekrutEkw: String(rekrutEkw) })}`
+    + (s.kosztJednostki != null ? ` ${tx('hd-koszt-kosztjednostki-rekr-szt', { kosztJednostki: String(s.kosztJednostki) })}` : '')
+    + ` · ${tx('hd-odnowa-puli-regen-rekr', { regen: String(signed(regen)) })}`;
+  if (koszt > 0) title += ` · ${tx('hd-koszt-zywnosci-armii-koszt', { koszt: String(signed(-koszt)) })}`;
+  title += ` · ${tx('hd-w-magazynie-panstwa')} ${s.zywnoscLabel}${maxPart} 🍞`;
+  if (s.glodWojska) title += ` · ${tx('hd-glod-wojska-atrycja-hp')}`;
+  return `${title} · ${tx('hd-kliknij-po-szczegoly')}`;
 }
 
 function miastaChipTitle(s: HudState): string {
   const rate = s.ludnoscRate ?? 0;
-  return `Miasta — osiedla imperium`
-    + ` · Duża liczba: ${s.osiedla} miast`
-    + ` · ${formatGrossNet(rate, rate, 'obyw./turę')} (przyrost ludności łącznie)`
-    + ` · Kliknij po tabelę per miasto (obywatele, produkcja, skarbiec, żywność).`;
+  return `${tx('hd-miasta-osiedla-imperium')}`
+    + ` · ${tx('hd-duza-liczba-osiedla-miast', { osiedla: String(s.osiedla) })}`
+    + ` · ${formatGrossNet(rate, rate, tx('hd-obyw-ture'))} ${tx('hd-przyrost-ludnosci-lacznie')}`
+    + ` · ${tx('hd-kliknij-po-tabele-per')}`;
 }
 
 /** Tooltip chipu „Obywatele" (P-BRAK-LACZNEJ-LICZBY-OBYWATELI-W-HUD) — łączna liczba
  *  obywateli imperium (suma populacji wszystkich miast gracza), osobno od liczby miast. */
 function obywateleChipTitle(s: HudState): string {
   const rate = s.ludnoscRate ?? 0;
-  return `Obywatele — łączna populacja imperium`
-    + ` · Duża liczba: ${s.ludnosc} obywateli (suma populacji wszystkich miast gracza)`
-    + ` · ${formatGrossNet(rate, rate, 'obyw./turę')} (HUD nie rozdziela przyrostu i strat ludności — pokazuje saldo)`
-    + ` · Kliknij po tabelę per miasto (obywatele, produkcja, skarbiec, żywność).`;
+  return `${tx('hd-obywatele-laczna-populacja-imp')}`
+    + ` · ${tx('hd-duza-liczba-ludnosc-obywateli', { ludnosc: String(s.ludnosc) })}`
+    + ` · ${formatGrossNet(rate, rate, tx('hd-obyw-ture'))} ${tx('hd-hud-nie-rozdziela-przyrostu')}`
+    + ` · ${tx('hd-kliknij-po-tabele-per')}`;
 }
 
 function kulturaChipTitle(s: HudState): string {
   const stock = Math.floor(s.kultura);
   const rate = s.kulturaRate ?? 0;
-  return `Kultura — wpływ kulturowy imperium`
-    + ` · Duża liczba: ${stock} pkt Kultury (zapas imperium)`
-    + ` · ${formatGrossNet(rate, rate, 'pkt Kultury/turę')} (brak dziś drenaży Kultury)`
-    + ` · Kliknij po szczegóły.`;
+  return `${tx('hd-kultura-wplyw-kulturowy-imperi')}`
+    + ` · ${tx('hd-duza-liczba-stock-pkt-2', { stock: String(stock) })}`
+    + ` · ${formatGrossNet(rate, rate, tx('hd-pkt-kultury-ture'))} ${tx('hd-brak-dzis-drenazy-kultury')}`
+    + ` · ${tx('hd-kliknij-po-szczegoly')}`;
 }
 
 function religiaChipTitle(s: HudState): string {
   const stock = Math.round(s.religionStock ?? 0);
   const rate = s.religionRate ?? 0;
   const rel = s.stateReligion ? ` (${s.stateReligion})` : '';
-  return `Religia — wierni religii państwa${rel}`
-    + ` · Duża liczba: ${stock} wiernych (łącznie w imperium)`
-    + ` · ${formatGrossNet(rate, rate, 'wiernych/turę')} (brak dziś drenaży wiernych; szerzenie łącznie)`
-    + ` · Kliknij po szczegóły.`;
+  return `${tx('hd-religia-wierni-religii-panstwa')}${rel}`
+    + ` · ${tx('hd-duza-liczba-stock-wiernych', { stock: String(stock) })}`
+    + ` · ${formatGrossNet(rate, rate, tx('hd-wiernych-ture'))} ${tx('hd-brak-dzis-drenazy-wiernych')}`
+    + ` · ${tx('hd-kliknij-po-szczegoly')}`;
 }
 
 /**
@@ -1224,35 +1226,35 @@ export function hudResourceShortage(s: HudState): boolean {
 
 function surowceChipTitle(s: HudState): string {
   const summary = s.surowceSummary ?? '—';
-  let title = `Surowce — magazyn państwa`
-    + ` · Podsumowanie: ${summary} surowców magazynowanych bez alertu (OK / wszystkie)`;
+  let title = `${tx('hd-surowce-magazyn-panstwa')}`
+    + ` · ${tx('hd-podsumowanie-summary-surowcow', { summary: String(summary) })}`;
   if (s.surowceAlert) {
-    title += ` · ⚠ Alert: co najmniej jeden surowiec na limicie magazynu lub w niedoborze`;
+    title += ` · ⚠ ${tx('hd-alert-co-najmniej-jeden')}`;
   }
   if (hudResourceShortage(s)) {
-    title += ` · Niedobór (czerwony): ${s.surowceNiedoborLabels!.join(', ')}`;
+    title += ` · ${tx('hd-niedobor-czerwony')} ${s.surowceNiedoborLabels!.join(', ')}`;
   }
   // R-WEB-HUD-TOPBAR-GRID-GROSS-NET-Q1: BRUTTO = suma produkcji (+ przychód z umów) / turę,
   // NETTO = po odjęciu zużycia (obywatele, budynki, wojsko) i umów wychodzących; przy deficycie
   // komórka pokazuje NAJGORSZY surowiec (linia „najgorszy"), nie sumę, która maskuje brak.
   if (s.surowceBrutto !== undefined || s.surowceNetto !== undefined) {
-    title += ` · BRUTTO ${signed(s.surowceBrutto ?? 0)} → NETTO ${signed(s.surowceNetto ?? 0)} szt./turę (suma surowców)`;
+    title += ` · ${tx('hd-brutto-surowcebrutto-netto-sur', { surowceBrutto: String(signed(s.surowceBrutto ?? 0)), surowceNetto: String(signed(s.surowceNetto ?? 0)) })}`;
     const worst = surowceNajgorszy(s);
-    if (worst) title += ` · Najgorszy bilans: ${worst.label} ${signed(worst.netto)}/turę`;
+    if (worst) title += ` · ${tx('hd-najgorszy-bilans-label-netto', { label: String(worst.label), netto: String(signed(worst.netto)) })}`;
     const lines = (s.surowceBilans ?? [])
       .filter(r => r.brutto !== 0 || r.netto !== 0)
-      .map(r => `${r.label}: brutto ${signed(r.brutto)}, netto ${signed(r.netto)}`);
+      .map(r => `${r.label}${tx('hd-brutto-brutto-netto', { brutto: String(signed(r.brutto)) })} ${signed(r.netto)}`);
     if (lines.length > 0) title += ` · ${lines.join('; ')}`;
   }
-  return `${title} · Kliknij po szczegóły.`;
+  return `${title} · ${tx('hd-kliknij-po-szczegoly')}`;
 }
 
 function handelChipTitle(s: HudState): string {
   const income = s.handelIncome ?? 0;
   const routes = s.handelRouteCount ?? 0;
-  return `Handel — wymiana z obcymi cywilizacjami`
-    + ` · BRUTTO: ${signed(income)} pkt Pieniądza/turę (dochód z ${routes} aktywnych tras handlowych) → NETTO: ${signed(income)} (trasy nie mają kosztów; ten dochód jest już wliczony we wpływy Skarbca)`
-    + ` · Kliknij po szczegóły.`;
+  return `${tx('hd-handel-wymiana-z-obcymi')}`
+    + ` · ${tx('hd-brutto-income-pkt-pieniadza', { income: String(signed(income)), routes: String(routes), income2: String(signed(income)) })}`
+    + ` · ${tx('hd-kliknij-po-szczegoly')}`;
 }
 
 function hudIc(id: IconId): string {
@@ -1304,9 +1306,9 @@ function recruitSideIconHtml(): string {
 function powerSymbolHtml(): string {
   const svg = brandIconSvg('res-influence', 22);
   if (svg) {
-    return `<span class="p-power-ic" aria-hidden="true" title="Moc imperium — siła absolutna państwa">${svg}</span>`;
+    return `<span class="p-power-ic" aria-hidden="true" title="${tx('hd-moc-imperium-sila-absolutna')}">${svg}</span>`;
   }
-  return '<span class="p-power-ic p-power-fleur" aria-hidden="true" title="Moc imperium — siła absolutna państwa">⚜</span>';
+  return /*q'*/`<span class="p-power-ic p-power-fleur" aria-hidden="true" title="${tx('hd-moc-imperium-sila-absolutna')}">⚜</span>`;
 }
 
 /**
@@ -1351,11 +1353,11 @@ export function renderBarD1B(s: HudState): string {
   // pojedynczego surowca sygnalizuje czerwony chip + ⚠ + tooltip („Najgorszy bilans" i lista per surowiec).
   const surNetto = s.surowceNetto ?? 0;
   // R-WEB-HUD-TOPBAR-NO-LABELS-Q1: w banerze tylko liczby (bez słów); wyjaśnienie w tooltipie komórki.
-  const NET_HINT = 'Przyrost: pierwsza liczba = BRUTTO (przychód przed kosztami), druga = NETTO (po wszystkich opłatach = zmiana stanu na turę)';
+  const NET_HINT = tx('hd-przyrost-pierwsza-liczba-brutt');
   const row1: string[] = [
     chip6cHtml({
       iconId: 'res-treasury',
-      label: 'Skarbiec',
+      label: tx('hd-skarbiec'),
       value: formatCompactNumber(s.bogactwo),
       rate: formatCompactSigned(skarbiecBrutto),
       net: formatCompactSigned(skarbiecNetto),
@@ -1370,7 +1372,7 @@ export function renderBarD1B(s: HudState): string {
     }),
     chip6cHtml({
       iconId: 'res-work',
-      label: 'Praca',
+      label: tx('hd-praca'),
       value: formatCompactNumber(s.praca),
       rate: formatCompactSigned(pracaBrutto),
       net: formatCompactSigned(pracaNetto),
@@ -1384,7 +1386,7 @@ export function renderBarD1B(s: HudState): string {
     }),
     chip6cHtml({
       iconId: 'res-food',
-      label: 'Spichlerz',
+      label: tx('hd-spichlerz'),
       value: formatCompactNumber(foodHudValue(s)),
       rate: formatCompactSigned(foodBrutto),
       net: formatCompactSigned(foodNetto),
@@ -1405,7 +1407,7 @@ export function renderBarD1B(s: HudState): string {
   const row2: string[] = [
     chip6cHtml({
       iconId: 'res-trade',
-      label: 'Handel',
+      label: tx('hd-handel'),
       value: '',   // dochód z tras to brutto=netto (brak kosztów tras) — w liniach brutto/netto
       rate: formatCompactSigned(handelBrutto),
       net: formatCompactSigned(handelBrutto),
@@ -1418,7 +1420,7 @@ export function renderBarD1B(s: HudState): string {
     }),
     chip6cHtml({
       iconId: 'res-science',
-      label: 'Nauka',
+      label: tx('hd-nauka'),
       value: formatCompactNumber(Math.floor(s.nauka)),
       rate: formatCompactSigned(naukaStawka),
       net: formatCompactSigned(naukaStawka),
@@ -1434,7 +1436,7 @@ export function renderBarD1B(s: HudState): string {
     }),
     chip6cHtml({
       iconId: 'res-resources',
-      label: 'Surowce',
+      label: tx('hd-surowce'),
       value: s.surowceAlert ? '⚠' : '',   // bez liczby (Maciej 2026-07-24); ⚠ = alert magazynu/niedoboru
       rate: formatCompactSigned(surBrutto),
       net: formatCompactSigned(surNetto),
@@ -1450,7 +1452,7 @@ export function renderBarD1B(s: HudState): string {
   const rightChips: string[] = [
     chip6cHtml({
       iconId: 'tb-army',
-      label: 'Armia',
+      label: tx('hd-armia'),
       ...cn(s.armyUnitsOnMap ?? 0, s.rekrutEkw ?? 0),
       // P-ARMIA-CHIP-PELNE-JEDNOSTKI (Maciej 2026-08-12): "+" pokazywał surową odnowę puli
       // rekrutów/turę (mylące dla dużej puli — czytało się jak liczba rekrutów, nie jak
@@ -1475,7 +1477,7 @@ export function renderBarD1B(s: HudState): string {
       // Miasta gets the correct settlement icon so two adjacent chips don't share the
       // same icon for two different numbers.
       iconId: 'res-settlements',
-      label: 'Miasta',
+      label: tx('hd-miasta'),
       ...cn(s.osiedla, s.ludnoscRate ?? 0),
       act: 'miasta',
       title: miastaChipTitle(s),
@@ -1483,7 +1485,7 @@ export function renderBarD1B(s: HudState): string {
     chip6cSep(),
     chip6cHtml({
       iconId: 'res-population',
-      label: 'Obywatele',
+      label: tx('hd-obywatele'),
       ...cn(s.ludnosc, s.ludnoscRate ?? 0),
       act: 'ludnosc',
       title: obywateleChipTitle(s),
@@ -1496,7 +1498,7 @@ export function renderBarD1B(s: HudState): string {
     // (prosty postprocessing wygenerowanego znacznika, kontrakt chip6cHtml nietknięty).
     withChipRangeActive(chip6cHtml({
       iconId: 'res-culture',
-      label: 'Kultura',
+      label: tx('hd-kultura'),
       ...cn(Math.floor(s.kultura), s.kulturaRate ?? 0),
       valClass: ` ${resourceTextClass('kultura')}`,
       act: 'kultura',
@@ -1505,7 +1507,7 @@ export function renderBarD1B(s: HudState): string {
     chip6cSep(),
     withChipRangeActive(chip6cHtml({
       iconId: 'res-religion',
-      label: 'Religia',
+      label: tx('hd-religia'),
       ...cn(Math.round(s.religionStock ?? 0), s.religionRate ?? 0),
       valClass: ` ${resourceTextClass('religia')}`,
       act: 'religia',
@@ -1520,16 +1522,16 @@ export function renderBarD1B(s: HudState): string {
   const rekrFull = recruitNum !== undefined ? formatFullNumber(recruitNum) : rekrLabel;
   const recruitCount = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? s.rekrutEkw : 0;
   const recruitCostTitle = s.kosztJednostki != null
-    ? ` · Koszt jednej jednostki: ${s.kosztJednostki} rekrutów`
+    ? ` · ${tx('hd-koszt-jednej-jednostki-kosztje', { kosztJednostki: String(s.kosztJednostki) })}`
     : '';
-  const recruitTitle = `Manpower: ${rekrFull} · Możesz zwerbować ${recruitCount} pełnych jednostek${recruitCostTitle} · Kliknij po szczegóły.`;
+  const recruitTitle = `${tx('hd-manpower-rekrfull-mozesz-zwerb', { rekrFull: String(rekrFull), recruitCount: String(recruitCount), recruitCostTitle: String(recruitCostTitle) })}`;
 
   let html = '<div class="civ-hud-banner-left"><div class="civ-hud-banner-shell">'
     + leftChipsHtml + '</div></div>';
 
   const eraGateTitle = s.eraGateSummary ? ' title="' + escHtml(s.eraGateSummary) + '"' : '';
   const eraGateCls = s.eraGateSummary ? ' p-epoch-gated' : '';
-  html += '<div class="power-center" data-act="power" title="Moc imperium — siła absolutna państwa · Duża liczba: punkty Mocy (łączna siła imperium) · Kliknij po szczegóły.">'
+  html += /*q'*/`<div class="power-center" data-act="power" title="${tx('hd-moc-imperium-sila-absolutna-2')}">`
     + '<div class="p-epoch' + eraGateCls + '"' + eraGateTitle + '>' + escHtml(s.epoka) + '</div>'
     + '<div class="p-row">'
     + `<span class="p-side p-side-left" data-act="rekruci" title="${escHtml(recruitTitle)}">`
@@ -1549,23 +1551,23 @@ export function renderBarD1B(s: HudState): string {
   const menuIc = brandIconSvg('ui-menu', 24);
   const wikiOn = cfg?.isWikiActive?.() ?? false;
   const wikiBtn = (!mapChromeSuppressed && cfg?.onOpenWiki)
-    ? '<button type="button" class="b-wiki' + (wikiOn ? ' on' : '') + '" data-act="wiki" aria-label="Civpedia — poradnik i encyklopedia" title="Civpedia — poradnik i encyklopedia">'
+    ? '<button type="button" class="b-wiki' + (wikiOn ? ' on' : '') + /*q'*/`" data-act="wiki" aria-label="${tx('hd-civpedia-poradnik-i-encykloped')}" title="${tx('hd-civpedia-poradnik-i-encykloped')}">`
       + wikiBookIcon(16)
       + '<span>Civpedia</span></button>'
     : '';
   // Pełny ekran ⛶ — przy minimapie na mapie świata; w mieście obok Menu.
   const fsBtn = (fullscreenSupported() && !isDocFullscreen())
-    ? '<button type="button" class="b-menu" data-act="fullscreen" title="Pełny ekran" aria-label="Pełny ekran">'
+    ? /*q'*/`<button type="button" class="b-menu" data-act="fullscreen" title="${tx('hd-pelny-ekran')}" aria-label="${tx('hd-pelny-ekran')}">`
       + '<span aria-hidden="true">⛶</span></button>'
     : '';
   const showMapZoomDock = !mapChromeSuppressed;
   const recruitBtn = (!mapChromeSuppressed && cfg?.onOpenEmpireRecruit)
-    ? '<button type="button" class="b-wiki" data-act="empire-recruit" aria-label="Rekrutacja — cała cywilizacja" '
-      + 'title="Rekrutacja wojsk dla całej cywilizacji — zamówienie rozkładane po miastach"><span>Rekrutacja</span></button>'
+    ? /*q'*/`<button type="button" class="b-wiki" data-act="empire-recruit" aria-label="${tx('hd-rekrutacja-cala-cywilizacja')}" `
+      + /*q'*/`title="${tx('hd-rekrutacja-wojsk-dla-calej')}"><span>${tx('hd-rekrutacja')}</span></button>`
     : '';
   const menuBtn = (!mapChromeSuppressed && cfg?.onOpenMenu)
-    ? '<button type="button" class="b-menu" data-act="menu" title="Menu główne">'
-      + (menuIc || '') + '<span>Menu</span></button>'
+    ? /*q'*/`<button type="button" class="b-menu" data-act="menu" title="${tx('hd-menu-glowne')}">`
+      + (menuIc || '') + /*q'*/`<span>${tx('hd-menu')}</span></button>`
     : '';
   html += '<div class="hud-right-cluster">'
     + '<div class="civ-hud-banner-shell civ-hud-banner-right"><div class="hud-chip-row">'
@@ -1600,7 +1602,7 @@ function renderUtilDock(show: boolean, fsBtn: string): void {
     return;
   }
   utilDockEl.style.display = 'flex';
-  utilDockEl.title = 'Powiększenie UI i pełny ekran';
+  utilDockEl.title = tx('hd-powiekszenie-ui-i-pelny');
   // GOAL 1: worker + deposit — u góry minimapy, obok kontrolki zoom (właściciel: "postawiłbym
   // obok tego plus minus 150"). Ten sam dock jest już wizualnie tuż nad canvasem minimapy
   // (minimapLayout.ts utilDockBottomCss) — nic więcej nie trzeba przesuwać.
@@ -1610,7 +1612,7 @@ function renderUtilDock(show: boolean, fsBtn: string): void {
     ? utilToggleBtnHtml({
       act: 'worker-toggle',
       icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="7.2" r="3.4"/><path d="M5.4 20v-1.1c0-3.2 2.9-5.4 6.6-5.4s6.6 2.2 6.6 5.4V20"/></svg>',
-      title: 'Pokaż robotników w terenie',
+      title: tx('hd-pokaz-robotnikow-w-terenie'),
       active: W.isWorkersActive?.() ?? false,
     })
     : '';
@@ -1618,7 +1620,7 @@ function renderUtilDock(show: boolean, fsBtn: string): void {
     ? utilToggleBtnHtml({
       act: 'deposit-toggle',
       icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.4 17C4.2 9.4 12.7 3.4 19.8 6.3"/><path d="M7.1 4.4 18.3 20.5"/></svg>',
-      title: 'Pokaż złoża i surowce na mapie',
+      title: tx('hd-pokaz-zloza-i-surowce'),
       active: D.isDepositsActive?.() ?? false,
     })
     : '';
@@ -1627,20 +1629,20 @@ function renderUtilDock(show: boolean, fsBtn: string): void {
 
 function renderBarLegacy(s: HudState): string {
   let html = '';
-  html += '<div class="grp">' + res('\u{1FA99}', String(s.zloto), 'Złoto', signed(s.zlotoRate))
-    + res('\u{1F528}', String(s.praca), 'Praca', signed(s.pracaRate), true) + '</div>';
-  html += '<div class="grp">' + res(naukaHudWordHtml(), String(Math.floor(s.nauka)), 'Badania', signed(s.naukaRate ?? 0), false, 'science')
-    + res('\u{1F3BC}', String(Math.floor(s.kultura)), 'Kultura', signed(s.kulturaRate ?? 0)) + '</div>';
-  html += '<div class="grp">' + res('\u{1F3D8}\uFE0F', s.osiedla + '<span class="lim">/' + s.osiedlaMax + '</span>', 'Osiedla') + '</div>';
+  html += '<div class="grp">' + res('\u{1FA99}', String(s.zloto), tx('hd-zloto'), signed(s.zlotoRate))
+    + res('\u{1F528}', String(s.praca), tx('hd-praca-2'), signed(s.pracaRate), true) + '</div>';
+  html += '<div class="grp">' + res(naukaHudWordHtml(), String(Math.floor(s.nauka)), tx('hd-badania'), signed(s.naukaRate ?? 0), false, 'science')
+    + res('\u{1F3BC}', String(Math.floor(s.kultura)), tx('hd-kultura'), signed(s.kulturaRate ?? 0)) + '</div>';
+  html += '<div class="grp">' + res('\u{1F3D8}\uFE0F', s.osiedla + '<span class="lim">/' + s.osiedlaMax + '</span>', tx('hd-osiedla')) + '</div>';
   const pct = Math.round(Math.max(0, Math.min(1, s.epokaPostep ?? 0)) * 100);
-  html += '<div class="epoch"><span class="e-l">Epoka: <b style="color:var(--gold)">' + s.epoka + '</b>'
+  html += /*q'*/`<div class="epoch"><span class="e-l">${tx('hd-epoka')} <b style="color:var(--gold)">` + s.epoka + '</b>'
     + (s.badana != null ? ' · ' + s.badana : '') + '</span><div class="e-b"><div class="e-f" style="width:' + pct + '%"></div></div></div>';
-  html += '<div class="right"><span class="turn">Tura <b>' + s.tura + '</b></span>';
-  html += '<button class="b" data-act="cities">\u{1F3D9} Miasta</button>'
-    + '<button class="b" data-act="science">Nauka</button>'
-    + '<button class="b" data-act="diplo">\u{1F91D} Dyplomacja</button>'
+  html += /*q'*/`<div class="right"><span class="turn">${tx('hd-tura')} <b>` + s.tura + '</b></span>';
+  html += /*q'*/`<button class="b" data-act="cities">\u{1F3D9} ${tx('hd-miasta')}</button>`
+    + /*q'*/`<button class="b" data-act="science">${tx('hd-nauka')}</button>`
+    + /*q'*/`<button class="b" data-act="diplo">\u{1F91D} ${tx('hd-dyplomacja')}</button>`
     + '<button class="b" data-act="menu">\u2630</button>'
-    + '<button class="end" data-act="end">Zakończ turę \u25B6</button></div>';
+    + /*q'*/`<button class="end" data-act="end">${tx('hd-zakoncz-ture')} \u25B6</button></div>`;
   return html;
 }
 
@@ -1879,7 +1881,7 @@ function mountMinimap(): void {
     });
   } else {
     // Placeholder
-    miniEl.innerHTML = '<div class="civ-mini-placeholder">Minimapa\n— render: dział MAPA</div>';
+    miniEl.innerHTML = /*q'*/`<div class="civ-mini-placeholder">${tx('hd-minimapa')}\n— ${tx('hd-render-dzial-mapa')}</div>`;
     miniMounted = true;
   }
 

@@ -165,7 +165,7 @@ export function showUnitForeignPick(opts: UnitForeignPickOptions): void {
   panel.addEventListener('click', (e) => e.stopPropagation());
 
   const hpStat = opts.unitHp != null && opts.unitHpMax != null
-    ? '<span class="civ-ufp-act-stat">HP ' + Math.round(opts.unitHp) + '/' + Math.round(opts.unitHpMax) + '</span>'
+    ? /*q'*/`<span class="civ-ufp-act-stat">${t('ufpk-hp')} ` + Math.round(opts.unitHp) + '/' + Math.round(opts.unitHpMax) + '</span>'
     : '';
 
   panel.innerHTML = `

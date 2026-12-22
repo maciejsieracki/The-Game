@@ -35,6 +35,7 @@ import type { EntityCardData } from './entityCards/types';
 import { unitInfographicLabel, unitInfographicMedallionHtml } from './unitInfographic';
 import { defaultOwnerColor, mountUnitMiniPreview } from './unitMiniPreview';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
 
 export const UNIT_3D_RENDER_HOOK = 'buildUnitModel';
 
@@ -79,7 +80,7 @@ function buildUnitInfoCardViaEntityCard(
 ): HTMLDivElement {
   const built = unitAdapter(unit, {});
   const ownerColor = options.ownerColor ?? defaultOwnerColor();
-  const fallbackMsg = 'Render 3D niedostępny w tym środowisku';
+  const fallbackMsg = t('uicd-render-3d-niedostepny-w');
 
   // Medalion 3D i sekcja „Statusy" (dopełniona o `options.statusLines`) zależą od
   // KONKRETNEGO wywołania, nie samych danych jednostki — nadpisywane tu, wzorem
@@ -108,8 +109,8 @@ function buildUnitInfoCardViaEntityCard(
       const close = node('button', 'unit-info-card-close');
       close.type = 'button';
       close.textContent = '✕';
-      close.title = 'Zamknij (Esc)';
-      close.setAttribute('aria-label', 'Zamknij kartę jednostki');
+      close.title = t('uicd-zamknij-esc');
+      close.setAttribute('aria-label', t('uicd-zamknij-karte-jednostki'));
       close.addEventListener('click', () => options.onClose?.());
       header.appendChild(close);
     }
@@ -145,7 +146,7 @@ export function showUnitInfoCardDialog(
   const backdrop = node('div', 'unit-info-card-backdrop');
   const dialog = node('div', 'unit-info-card-dialog');
   dialog.setAttribute('role', 'dialog');
-  dialog.setAttribute('aria-label', `Informacje: ${text(unit.Jednostka)}`);
+  dialog.setAttribute('aria-label', `${t('uicd-informacje')} ${text(unit.Jednostka)}`);
   let closed = false;
   const dismiss = (): void => {
     if (closed) return;
@@ -269,59 +270,59 @@ function _legacyBuildUnitInfoCard(
     const close = node('button', 'unit-info-card-close');
     close.type = 'button';
     close.textContent = '✕';
-    close.title = 'Zamknij (Esc)';
-    close.setAttribute('aria-label', 'Zamknij kartę jednostki');
+    close.title = t('uicd-zamknij-esc');
+    close.setAttribute('aria-label', t('uicd-zamknij-karte-jednostki'));
     close.addEventListener('click', () => options.onClose?.());
     header.appendChild(close);
   }
   card.appendChild(header);
 
-  const previewSection = appendSection('Model 3D');
+  const previewSection = appendSection(t('uicd-model-3d'));
   const preview = node('div', 'unit-info-card-3d-slot');
   preview.dataset.renderHook = UNIT_3D_RENDER_HOOK;
-  preview.setAttribute('aria-label', `Prawdziwy render 3D: ${text(unit.Jednostka)}`);
-  preview.textContent = 'Render 3D ładowany…';
+  preview.setAttribute('aria-label', `${t('uicd-prawdziwy-render-3d')} ${text(unit.Jednostka)}`);
+  preview.textContent = t('uicd-render-3d-ladowany');
   previewSection.appendChild(preview);
   commitSection(card, previewSection);
   mountUnitMiniPreview(
     preview,
     unit,
     options.ownerColor ?? defaultOwnerColor(),
-    'Render 3D niedostępny w tym środowisku',
+    t('uicd-render-3d-niedostepny-w'),
   );
 
-  const combat = appendSection('Statystyki bojowe');
-  appendRow(combat, 'Atak', unit.Atak);
-  appendRow(combat, 'Obrona', unit.Obrona);
+  const combat = appendSection(t('uicd-statystyki-bojowe'));
+  appendRow(combat, t('uicd-atak'), unit.Atak);
+  appendRow(combat, t('uicd-obrona'), unit.Obrona);
   appendRow(combat, 'HP', unit.Health);
-  appendRow(combat, 'Ruch', unit.Ruch != null ? `${unit.Ruch} hex` : null);
-  appendRow(combat, 'Zasięg', unit['Zasięg ataku (hex)'], true);
-  appendRow(combat, 'Atak dystansowy', unit['Atak dystansowy'], true);
-  appendRow(combat, 'Pancerz', unit.Pancerz);
-  appendRow(combat, 'Przebicie', unit.Przebicie);
+  appendRow(combat, t('uicd-ruch'), unit.Ruch != null ? `${unit.Ruch} hex` : null);
+  appendRow(combat, t('uicd-zasieg'), unit['Zasięg ataku (hex)'], true);
+  appendRow(combat, t('uicd-atak-dystansowy'), unit['Atak dystansowy'], true);
+  appendRow(combat, t('uicd-pancerz'), unit.Pancerz);
+  appendRow(combat, t('uicd-przebicie'), unit.Przebicie);
   commitSection(card, combat);
 
-  const economy = appendSection('Koszty i utrzymanie');
-  appendRow(economy, 'Koszt Pieniądza', unit['Pieniądz (koszt)']);
-  appendRow(economy, 'Koszt surowca', hasValue(unit.Surowiec)
+  const economy = appendSection(t('uicd-koszty-i-utrzymanie'));
+  appendRow(economy, t('uicd-koszt-pieniadza'), unit['Pieniądz (koszt)']);
+  appendRow(economy, t('uicd-koszt-surowca'), hasValue(unit.Surowiec)
     ? `${text(unit.Surowiec)} × ${text(unit['Surowiec (ilość)'])}` : null);
-  appendRow(economy, 'Utrzymanie Pieniądza/turę', unit['Utrzymanie (Pieniądz/turę)']);
-  appendRow(economy, 'Utrzymanie surowca/turę', hasValue(unit['Utrzymanie surowiec'])
+  appendRow(economy, t('uicd-utrzymanie-pieniadza-ture'), unit['Utrzymanie (Pieniądz/turę)']);
+  appendRow(economy, t('uicd-utrzymanie-surowca-ture'), hasValue(unit['Utrzymanie surowiec'])
     ? `${text(unit['Utrzymanie surowiec'])} × ${text(unit['Utrzymanie surowiec (ilość)'])}` : null);
-  appendRow(economy, 'Ludność', unit.Ludność);
-  appendRow(economy, 'Żywność/turę', unit['żywność/turę']);
+  appendRow(economy, t('uicd-ludnosc'), unit.Ludność);
+  appendRow(economy, t('uicd-zywnosc-ture'), unit['żywność/turę']);
   commitSection(card, economy);
 
-  const requirements = appendSection('Wymagania i kontry');
-  appendRow(requirements, 'Technologia', unit.Tech);
-  appendRow(requirements, 'Kultura', unit.Kultura);
-  appendRow(requirements, 'Zastępuje', unit['W zamian za']);
-  appendBadgeRow(requirements, 'Kontry', collectCounters(unit, data));
+  const requirements = appendSection(t('uicd-wymagania-i-kontry'));
+  appendRow(requirements, t('uicd-technologia'), unit.Tech);
+  appendRow(requirements, t('uicd-kultura'), unit.Kultura);
+  appendRow(requirements, t('uicd-zastepuje'), unit['W zamian za']);
+  appendBadgeRow(requirements, t('uicd-kontry'), collectCounters(unit, data));
   commitSection(card, requirements);
 
-  const statuses = appendSection('Statusy');
+  const statuses = appendSection(t('uicd-statusy'));
   const statusTexts = [
-    hasValue(unit.Tech) ? 'wymaga technologii z danych' : 'brak wymogu',
+    hasValue(unit.Tech) ? t('uicd-wymaga-technologii-z-danych') : t('uicd-brak-wymogu'),
     ...(options.statusLines ?? []),
   ];
   appendStatusBadges(statuses, statusTexts);

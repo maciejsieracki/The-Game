@@ -27,6 +27,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import * as esbuild from 'esbuild';
+import { i18nPlugin } from './build.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -125,7 +126,7 @@ try {
     platform: 'neutral',
     outfile: out,
     logLevel: 'silent',
-    plugins: [
+    plugins: [i18nPlugin,
       {
         name: 'hover-dock-recorder',
         setup(b) {

@@ -14,6 +14,8 @@ import { brandIconSvg, mapResourceIconSvg } from '../icons/brandAssets';
 import type { BrandIconSize } from '../icons/brandAssets';
 import { scienceOwlIconHtml } from '../icons/scienceOwlIcon';
 import { UI_PARAMS } from '../uiParams';
+import { t as tx } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // kopia typu (ZAŁOŻENIE K01A-Z5) pin 9b019a7d8 gra/src/game/cities.ts:45-45
 export type OkolicaFocus = 'zrownowazone' | 'zywnosc' | 'produkcja' | 'podatki';
@@ -73,15 +75,15 @@ export function signed(n: number): string { return signedPl(n); }
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:931-937
 export function tury(n: number): string {
   const a = Math.abs(n), m10 = a % 10, m100 = a % 100;
-  if (a === 1) return 'tura';
-  if (m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14)) return 'tury';
-  return 'tur';
+  if (a === 1) return valueLabel('tura');
+  if (m10 >= 2 && m10 <= 4 && !(m100 >= 12 && m100 <= 14)) return valueLabel('tury');
+  return valueLabel('tur');
 }
 /** Etykieta ETA budowy — null → „brak Pracy”. */
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:938-948
 export function formatBuildEtaLabel(turns: number | null, prefix = '~'): string {
-  if (turns === null) return 'brak Pracy';
+  if (turns === null) return tx('k01a-fundament-brak-pracy');
   return `${prefix}${turns} ${tury(turns)}`;
 }
 
@@ -216,11 +218,11 @@ export function fmtDecPl(n: number, digits = 2): string {
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:1544-1552
 export function pluralTur(n: number): string {
-  if (n === 1) return 'turę';
+  if (n === 1) return tx('k01a-fundament-ture');
   const mod10 = n % 10;
   const mod100 = n % 100;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'tury';
-  return 'tur';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return valueLabel('tury');
+  return valueLabel('tur');
 }
 
 /** SPICH-AUTO-Q1: fed z ticku imperium — bez fałszywego „nakarmione” przy deficycie Spichlerza. */
@@ -346,10 +348,10 @@ export type CityDrawerTab = 'plony' | 'produkcja' | 'miasto' | 'okolica';
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:1860-1866
 export const CITY_TABS: { id: CityDrawerTab; short: string }[] = [
-  { id: 'plony', short: 'Plony' },
-  { id: 'produkcja', short: 'Produkcja' },
-  { id: 'miasto', short: 'Miasto' },
-  { id: 'okolica', short: 'Okolica' },
+  { id: 'plony', get short() { return tx('k01a-fundament-plony'); } },
+  { id: 'produkcja', get short() { return tx('k01a-fundament-produkcja'); } },
+  { id: 'miasto', get short() { return tx('k01a-fundament-miasto'); } },
+  { id: 'okolica', get short() { return tx('k01a-fundament-okolica'); } },
 ];
 
 
@@ -468,10 +470,10 @@ export const OKOLICA_FOCUS_BRAND: Record<OkolicaFocus, string> = {
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:1979-1985
 export const OKOLICA_FOCUS_SHORT: Record<OkolicaFocus, string> = {
-  zywnosc: 'Żyw.',
-  produkcja: 'Prod.',
-  podatki: 'Podat.',
-  zrownowazone: 'Zrówn.',
+  get zywnosc() { return tx('k01a-fundament-zyw'); },
+  get produkcja() { return tx('k01a-fundament-prod'); },
+  get podatki() { return tx('k01a-fundament-podat'); },
+  get zrownowazone() { return tx('k01a-fundament-zrown'); },
 };
 
 
@@ -488,23 +490,23 @@ export const BUDOWA_FOCUS_BRAND: Record<BudowaFocus, string> = {
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:1995-2003
 export const BUDOWA_FOCUS_SHORT: Record<BudowaFocus, string> = {
-  wzrost: 'Wzrost',
-  wojsko: 'Wojsko',
-  kultura: 'Kultura',
-  prawo: 'Prawo',
-  produkcja: 'Prod.',
-  zrownowazone: 'Zrówn.',
+  get wzrost() { return tx('k01a-fundament-wzrost'); },
+  get wojsko() { return tx('k01a-fundament-wojsko'); },
+  get kultura() { return tx('k01a-fundament-kultura'); },
+  get prawo() { return tx('k01a-fundament-prawo'); },
+  get produkcja() { return tx('k01a-fundament-prod'); },
+  get zrownowazone() { return tx('k01a-fundament-zrown'); },
 };
 
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:2004-2012
 export const BUDOWA_FOCUS_TITLE: Record<BudowaFocus, string> = {
-  wzrost: 'Wzrost — żywność i zdrowie',
-  wojsko: 'Wojsko — koszary, obrona',
-  kultura: 'Kultura — pomniki i kultura',
-  prawo: 'Prawo — administracja i porządek',
-  produkcja: 'Produkcja — Praca i warsztaty',
-  zrownowazone: 'Zrównoważony rozwój',
+  get wzrost() { return tx('k01a-fundament-wzrost-zywnosc-i-zdrowie'); },
+  get wojsko() { return tx('k01a-fundament-wojsko-koszary-obrona'); },
+  get kultura() { return tx('k01a-fundament-kultura-pomniki-i-kultura'); },
+  get prawo() { return tx('k01a-fundament-prawo-administracja-i-porzadek'); },
+  get produkcja() { return tx('k01a-fundament-produkcja-praca-i-warsztaty'); },
+  get zrownowazone() { return tx('k01a-fundament-zrownowazony-rozwoj'); },
 };
 
 
@@ -516,7 +518,7 @@ export function okolicaProfileIconHtml(iconId: string, size: BrandIconSize = 24)
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:3098-3116
 export function PH(): string {
-  return '<span class="muted" style="font-size:0.66em;border:1px solid var(--border);border-radius:3px;padding:0 0.3em;">podgląd</span>';
+  return /*q'*/`<span class="muted" style="font-size:0.66em;border:1px solid var(--border);border-radius:3px;padding:0 0.3em;">${tx('k01a-fundament-podglad')}</span>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -709,9 +711,9 @@ export function buildingRequirementChipsHtml(chips: BuildingReqChip[]): string {
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:7083-7088
 export const BUILDING_REQ_SECTION_LABELS: Record<BuildingReqChipKind, string> = {
-  tech: 'Wymagane badania',
-  stock: 'Wymagane surowce',
-  other: 'Wymagane warunki',
+  get tech() { return tx('k01a-fundament-wymagane-badania'); },
+  get stock() { return tx('k01a-fundament-wymagane-surowce'); },
+  get other() { return tx('k01a-fundament-wymagane-warunki'); },
 };
 
 
@@ -721,7 +723,7 @@ export const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:7247-7251
 export function epochLabelNum(n: number): string {
-  return EPOCH_LABEL[n] ?? `Epoka ${n}`;
+  return EPOCH_LABEL[n] ?? `${tx('k01a-fundament-epoka')} ${n}`;
 }
 
 /** Świątynia/kolumny — emblemat „Cuda świata” (KANON 1E, ten sam glif co dawny toolbar). */

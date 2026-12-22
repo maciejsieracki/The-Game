@@ -45,6 +45,7 @@
  * cywilizacji na zielono/czerwono. Ta warstwa zostaje nietknięta.
  */
 
+import { t } from '../i18n'; // i18n-overlay
 export type ResourceColorKey =
   | 'praca'
   | 'zywnosc'
@@ -64,12 +65,12 @@ export const RESOURCE_COLOR_KEYS: readonly ResourceColorKey[] = [
 
 /** Etykieta PL surowca — wyłącznie do opisów/diagnostyki bramki. */
 export const RESOURCE_COLOR_LABEL: Record<ResourceColorKey, string> = {
-  praca: 'Praca',
-  zywnosc: 'Żywność',
-  skarbiec: 'Skarbiec',
-  nauka: 'Nauka',
-  kultura: 'Kultura',
-  religia: 'Religia',
+  get praca() { return t('rcs-praca'); },
+  get zywnosc() { return t('rcs-zywnosc'); },
+  get skarbiec() { return t('rcs-skarbiec'); },
+  get nauka() { return t('rcs-nauka'); },
+  get kultura() { return t('rcs-kultura'); },
+  get religia() { return t('rcs-religia'); },
 };
 
 /**

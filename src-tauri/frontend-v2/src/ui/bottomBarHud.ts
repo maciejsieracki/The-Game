@@ -18,6 +18,7 @@ import {
   HUD_GAP_PX,
   HUD_ZOOM_EDGE_PX,
 } from './hudLayout';
+import { t } from '../i18n'; // i18n-overlay
 
 export interface BottomBarHudConfig {
   getTurn: () => number;
@@ -150,8 +151,8 @@ html.civ-ui-zoom-active .civ-bottom-bar{bottom:${HUD_ZOOM_EDGE_PX}px;right:${HUD
 /** Klasyczny fallback bez konkretnych nazw: „{n} karta/karty/kart wymaga/wymagają decyzji." */
 function blockingCountPhrase(count: number): string {
   const noun = count === 1 ? 'karta' : (count >= 2 && count <= 4 ? 'karty' : 'kart');
-  const verb = count === 1 ? 'wymaga' : 'wymagają';
-  return count + ' ' + noun + ' ' + verb + ' decyzji.';
+  const verb = count === 1 ? 'wymaga' : t('bbhd-wymagaja');
+  return count + ' ' + noun + ' ' + verb + /*q'*/` ${t('bbhd-decyzji')}`;
 }
 
 /** Copy paska nad HUD (DYSPOZYCJA-WDROZENIE.md §4: „Nie możesz zakończyć tury: {nazwa}
@@ -159,23 +160,23 @@ function blockingCountPhrase(count: number): string {
  * tytułów (getBlockingTitles niepodane) — degraduje do liczby, patrz blockingCountPhrase. */
 function blockingHintText(titles: string[] | undefined, count: number): string {
   if (!titles || titles.length === 0) return blockingCountPhrase(count);
-  if (titles.length === 1) return 'Nie możesz zakończyć tury: ' + titles[0] + ' czeka na decyzję.';
+  if (titles.length === 1) return /*q'*/`${t('bbhd-nie-mozesz-zakonczyc-tury')} ` + titles[0] + /*q'*/` ${t('bbhd-czeka-na-decyzje')}`;
   if (titles.length === 2) {
-    return 'Nie możesz zakończyć tury: ' + titles[0] + ' i ' + titles[1] + ' czekają na decyzję.';
+    return /*q'*/`${t('bbhd-nie-mozesz-zakonczyc-tury')} ` + titles[0] + ' i ' + titles[1] + /*q'*/` ${t('bbhd-czekaja-na-decyzje')}`;
   }
-  return 'Nie możesz zakończyć tury: ' + titles[0] + ' i ' + (titles.length - 1) + ' inne czekają na decyzję.';
+  return /*q'*/`${t('bbhd-nie-mozesz-zakonczyc-tury')} ` + titles[0] + ' i ' + (titles.length - 1) + /*q'*/` ${t('bbhd-inne-czekaja-na-decyzje')}`;
 }
 
 function blockingTooltipRowsHtml(titles: string[] | undefined, count: number): string {
   if (!titles || titles.length === 0) {
-    return '<div class="et-tooltip-foot">' + blockingCountPhrase(count) + ' Kliknij Wykonaj, aby przejść do pierwszej.</div>';
+    return '<div class="et-tooltip-foot">' + blockingCountPhrase(count) + /*q'*/` ${t('bbhd-kliknij-wykonaj-aby-przejsc')}</div>`;
   }
   let rows = '';
   titles.forEach((title, i) => {
     rows += '<div class="et-tooltip-row"><span class="et-tooltip-num">' + (i + 1) + '.</span>'
       + '<span class="et-tooltip-label">' + title + '</span></div>';
   });
-  return rows + '<div class="et-tooltip-foot">Kliknij, aby przejść do pierwszej.</div>';
+  return rows + /*q'*/`<div class="et-tooltip-foot">${t('bbhd-kliknij-aby-przejsc-do')}</div>`;
 }
 
 /** Dolny pasek akcji tury (D1B strefa I). */
@@ -223,12 +224,12 @@ export function createBottomBarHud(config: BottomBarHudConfig): BottomBarHudApi 
       ? '<div class="et-hint" data-et-hint>'
         + '<span class="et-hint-ic">' + warnIcon + '</span>'
         + '<span class="et-hint-text">' + blockingHintText(titles, blocking)
-        + ' <button type="button" class="et-hint-show" data-et-show>Pokaż →</button></span>'
+        + /*q'*/` <button type="button" class="et-hint-show" data-et-show>${t('bbhd-pokaz')} →</button></span>`
         + '</div>'
       : '';
     const tooltipHtml = showBlockSignal
       ? '<div class="et-tooltip" data-et-tooltip>'
-        + '<div class="et-tooltip-head">Blokują zakończenie tury</div>'
+        + /*q'*/`<div class="et-tooltip-head">${t('bbhd-blokuja-zakonczenie-tury')}</div>`
         + blockingTooltipRowsHtml(titles, blocking)
         + '</div>'
       : '';
@@ -239,8 +240,8 @@ export function createBottomBarHud(config: BottomBarHudConfig): BottomBarHudApi 
     // stosem WYKONAJ + Zakończ turę i nigdy go nie zasłaniają/nie nachodzą na niego.
     el.innerHTML = hintHtml
       + tooltipHtml
-      + '<button type="button" class="wykonaj' + (wykOn ? ' on' : '') + '" data-wykonaj'
-      + (wykOn ? '' : ' disabled') + '>Wykonaj'
+      + /*q'*/`<button type="button" class="${t('bbhd-wykonaj')}` + (wykOn ? ' on' : '') + '" data-wykonaj'
+      + (wykOn ? '' : ' disabled') + /*q'*/`>${t('bbhd-wykonaj-2')}`
       + (wykOn ? '<span class="wyk-badge">' + blocking + '</span>' : '')
       + '</button>'
       + (hideEnd ? '' : (
@@ -249,10 +250,10 @@ export function createBottomBarHud(config: BottomBarHudConfig): BottomBarHudApi 
         + (endVisuallyDisabled ? ' is-disabled' : '')
         + (showBlockSignal ? ' et-signal' : '')
         + '" data-end aria-disabled="' + (endVisuallyDisabled ? 'true' : 'false') + '">'
-        + '<span class="et-action">' + (showBlockSignal ? warnArrowHtml : arrowHtml) + '<span>Zakończ turę</span></span></button>'
+        + '<span class="et-action">' + (showBlockSignal ? warnArrowHtml : arrowHtml) + /*q'*/`<span>${t('bbhd-zakoncz-ture')}</span></span></button>`
         + '</div>'
       ))
-      + '<div class="et-turn-lbl">Tura ' + turn + (year ? ' · ' + year : '') + '</div>';
+      + /*q'*/`<div class="et-turn-lbl">${t('bbhd-tura')} ` + turn + (year ? ' · ' + year : '') + '</div>';
 
     const nextEndButton = el.querySelector<HTMLButtonElement>('[data-end]');
     const preserveEndButton = previousEndButton !== null && nextEndButton !== null;

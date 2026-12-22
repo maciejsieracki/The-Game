@@ -235,8 +235,8 @@ function sumBasketPn(
 function renderBasketItemValueHtml(item: DealBasketItemViewDto, fmtCtx: BasketItemFormatCtx): string {
   if (item.typ !== 'miasto') return renderBasketItemValueBaseHtml(item, fmtCtx);
   const name = item.cityLabel ?? item.id;
-  const pn = item.cityPn != null ? ' · ' + Math.round(item.cityPn) + ' PW' : '';
-  return '<span class="da-deal-amt">miasto: ' + esc(name) + pn + /*q'*/`</span><span class="da-deal-once">${tx('dtbt-pokoj')}</span>`;
+  const pn = item.cityPn != null ? ' · ' + Math.round(item.cityPn) + /*q'*/` ${tx('dtbt-pw')}` : '';
+  return /*q'*/`<span class="da-deal-amt">${tx('dtbt-miasto')} ` + esc(name) + pn + /*q'*/`</span><span class="da-deal-once">${tx('dtbt-pokoj')}</span>`;
 }
 
 function ensureStyles(): void {
@@ -1140,11 +1140,11 @@ function treatySummaryHtml(
   const receivePn = basketReceivePn;
   const net = Math.max(0, givePn - receivePn);
   html += /*q'*/`<div class="cdb-summary"><div class="cdb-basket-opt-title">${tx('dtbt-doloz-do-umowy-koszyk')}</div>`;
-  html += /*q'*/`<div>${tx('dtbt-oddajesz')} <b>` + givePn + ' PW</b>';
-  if (receiveItems.length > 0) html += /*q'*/` · ${tx('dtbt-dostajesz')} <b>` + receivePn + ' PW</b>';
+  html += /*q'*/`<div>${tx('dtbt-oddajesz')} <b>` + givePn + /*q'*/` ${tx('dtbt-pw')}</b>`;
+  if (receiveItems.length > 0) html += /*q'*/` · ${tx('dtbt-dostajesz')} <b>` + receivePn + /*q'*/` ${tx('dtbt-pw')}</b>`;
   html += '</div>';
   if (net > 0) {
-    html += /*q'*/`<div>${tx('dtbt-slodzik-netto')} <b>` + net + /*q'*/` PW</b> — ${tx('dtbt-zwieksza-szanse-akceptacji')}</div>`;
+    html += /*q'*/`<div>${tx('dtbt-slodzik-netto')} <b>` + net + /*q'*/` ${tx('dtbt-pw')}</b> — ${tx('dtbt-zwieksza-szanse-akceptacji')}</div>`;
   }
   if (editable) {
     html += treatySweetenerEditableRowsHtml(giveItems, receiveItems, ctx, resourceTradeMode, dealTurns);
@@ -1645,8 +1645,8 @@ export function buildAddForm(
         prefix,
         m.id === defaultMiasto,
         typChipIconHtml('miasto'),
-        m.label + ' · ' + m.pn + ' PW',
-        ' title="' + esc(m.label + ' — wycena ' + m.pn + ' PW') + '"',
+        m.label + ' · ' + m.pn + /*q'*/` ${tx('dtbt-pw')}`,
+        ' title="' + esc(m.label + /*q'*/` — ${tx('dtbt-wycena')} ` + m.pn + /*q'*/` ${tx('dtbt-pw')}`) + '"',
       ),
     ).join('')
     : /*q'*/`<span class="cdb-sub">— ${tx('dtbt-brak-miast-do-oddania')}</span>`;
@@ -1676,7 +1676,7 @@ export function buildAddForm(
       r.id === defaultResId,
       typChipIconHtml('surowiec_ilosc', r.id),
       short,
-      ' data-max="' + r.maxQty + '" title="' + esc(label) + ' (dost. ' + r.maxQty + ' szt.)"',
+      ' data-max="' + r.maxQty + '" title="' + esc(label) + /*q'*/` ${tx('dtbt-dost')} ` + r.maxQty + /*q'*/` ${tx('dtbt-szt')}"`,
       stockBadge,
     );
   }).join('');
@@ -1719,7 +1719,7 @@ export function buildAddForm(
     // `data-extra="prefix-city"` (nazwa atrybutu zostaje, patrz updateTypFields) dalej
     // pokazuje/chowa tę sekcję przy wyborze typu "zywnosc", zostaje tylko pole ilości.
     + '<div class="cdb-fields-extra" data-extra="' + prefix + '-city">'
-    + /*q'*/`<label>${tx('dtbt-ilosc-zywnosci')} <span style="color:#7a8494">(1 PW = ` + zywnHint + ')</span></label>'
+    + /*q'*/`<label>${tx('dtbt-ilosc-zywnosci')} <span style="color:#7a8494">${tx('dtbt-1-pw')} ` + zywnHint + ')</span></label>'
     + qtyStepperHtml('cdb-food-qty', prefix, initialFoodQty)
     + '</div>'
     + '<div class="cdb-fields-extra" data-extra="' + prefix + '-tech">'
@@ -1737,7 +1737,7 @@ export function buildAddForm(
     + '<div class="cdb-chip-grid cdb-resqty-chips">' + qtyResChips + '</div>'
     + '<input type="hidden" class="cdb-res-qty-sel" data-side="' + prefix + '" value="' + esc(defaultResId) + '" data-max="' + qtyResFirstMax + '" />'
     + /*q'*/`<label>${tx('dtbt-ilosc-sztuki')} <span class="cdb-res-qty-krok-hint" data-side="` + prefix + '" style="color:#7a8494">'
-    + (defaultResKrok > 1 ? '(krok ' + defaultResKrok + ' szt.)' : '') + '</span></label>'
+    + (defaultResKrok > 1 ? /*q'*/`${tx('dtbt-krok')} ` + defaultResKrok + /*q'*/` ${tx('dtbt-szt')}` : '') + '</span></label>'
     + qtyStepperHtml('cdb-res-qty-num', prefix, initialResQty, defaultResKrok, qtyResFirstMax, defaultResKrok)
     + '</div>'
     + '<div class="cdb-add-btn-row">'
@@ -1769,8 +1769,8 @@ function miastoPickerHtml(ctx: NegotiationModalContext, actionId: string, giveIt
         'give',
         false,
         typChipIconHtml('miasto'),
-        m.label + ' · ' + m.pn + ' PW',
-        ' title="' + esc(m.label + ' — wycena ' + m.pn + ' PW') + '"',
+        m.label + ' · ' + m.pn + /*q'*/` ${tx('dtbt-pw')}`,
+        ' title="' + esc(m.label + /*q'*/` — ${tx('dtbt-wycena')} ` + m.pn + /*q'*/` ${tx('dtbt-pw')}`) + '"',
       ),
     ).join('')
     : /*q'*/`<span class="cdb-sub">— ${tx('dtbt-wszystkie-miasta-do-oddania')}</span>`;
@@ -2068,12 +2068,12 @@ function summaryHtml(
   }
 
   if (mode === 'trade') {
-    html += /*q'*/`<div>${tx('dtbt-suma-oddaje')} <b>` + (givePn ?? '—') + /*q'*/` PW</b> · ${tx('dtbt-suma-dostaje')} <b>` + (receivePn ?? '—') + ' PW</b></div>';
+    html += /*q'*/`<div>${tx('dtbt-suma-oddaje')} <b>` + (givePn ?? '—') + /*q'*/` ${tx('dtbt-pw')}</b> · ${tx('dtbt-suma-dostaje')} <b>` + (receivePn ?? '—') + /*q'*/` ${tx('dtbt-pw')}</b></div>`;
     if (givePn != null && receivePn != null) {
       const fairMin = s.summaryFairMinPn;
-      html += /*q'*/`<div>${tx('dtbt-fair-min-rel')} ` + rel + '): <b>' + fairMin + ' PW</b></div>';
+      html += /*q'*/`<div>${tx('dtbt-fair-min-rel')} ` + rel + '): <b>' + fairMin + /*q'*/` ${tx('dtbt-pw')}</b></div>`;
       const preview = { surplusPn: s.trust.surplusPn, deltaZaufanie: s.trust.delta, deltaZaufanieRaw: s.trust.deltaRaw };
-      html += /*q'*/`<div>${tx('dtbt-nadmiar')} <b>` + preview.surplusPn + ' PW</b>';
+      html += /*q'*/`<div>${tx('dtbt-nadmiar')} <b>` + preview.surplusPn + /*q'*/` ${tx('dtbt-pw')}</b>`;
       if (preview.deltaZaufanie > 0) {
         html += ' → <b>+' + preview.deltaZaufanie + /*q'*/` ${tx('dtbt-zauf')}</b>`;
         if (preview.deltaZaufanieRaw > preview.deltaZaufanie) {
@@ -2132,7 +2132,7 @@ function summaryHtml(
       html += '<div class="cdb-warn">' + brandIconSvg('chip-warning', 14) + /*q'*/` ${tx('dtbt-nieznana-wartosc-pw-sprawdz')}</div>`;
     }
   } else {
-    html += /*q'*/`<div>${tx('dtbt-suma-daru')} <b>` + (givePn ?? '—') + ' PW</b></div>';
+    html += /*q'*/`<div>${tx('dtbt-suma-daru')} <b>` + (givePn ?? '—') + /*q'*/` ${tx('dtbt-pw')}</b></div>`;
     if (givePn != null) {
       const gift = { deltaZaufanie: s.giftTrust?.delta ?? 0, deltaZaufanieRaw: s.giftTrust?.deltaRaw ?? 0 };
       html += /*q'*/`<div>${tx('dtbt-przewidywane')} <b>+` + gift.deltaZaufanie + /*q'*/` ${tx('dtbt-zauf')}</b>`;
@@ -2306,9 +2306,9 @@ function renderBasket(
   if (ctx.atWar && mode !== 'treaty' && !uiActionAllowsWarCurrency(action.id, mode, treatyState.tributeMode)) {
     blocked = /*q'*/`<div class="cdb-blocked">${tx('dtbt-w-wojnie-zwykly-handel')}</div>`;
   } else if (mode === 'trade' && rel < progHandel) {
-    blocked = /*q'*/`<div class="cdb-blocked">${tx('dtbt-handel-wymaga-relacji')} ` + progHandel + ' (obecnie: ' + rel + ')</div>';
+    blocked = /*q'*/`<div class="cdb-blocked">${tx('dtbt-handel-wymaga-relacji')} ` + progHandel + /*q'*/` ${tx('dtbt-obecnie')} ` + rel + ')</div>';
   } else if (mode === 'gift' && rel < progDar) {
-    blocked = /*q'*/`<div class="cdb-blocked">${tx('dtbt-dar-wymaga-relacji')} ` + progDar + ' (obecnie: ' + rel + ')</div>';
+    blocked = /*q'*/`<div class="cdb-blocked">${tx('dtbt-dar-wymaga-relacji')} ` + progDar + /*q'*/` ${tx('dtbt-obecnie')} ` + rel + ')</div>';
   }
 
   const title = modalOpts?.dialogTitle
@@ -2319,7 +2319,7 @@ function renderBasket(
       ? /*q'*/`${tx('dtbt-ustal-warunki-traktatu-wymiana')} <strong>` + esc(ctx.civName) + '</strong>'
       : mode === 'gift'
         ? /*q'*/`${tx('dtbt-oddajesz-bez-towaru-w')} ` + progDar
-        : /*q'*/`${tx('dtbt-wymiana-dwustronna-rel')} ` + progHandel + ' · partner: <strong>' + esc(ctx.civName) + '</strong>';
+        : /*q'*/`${tx('dtbt-wymiana-dwustronna-rel')} ` + progHandel + /*q'*/` · ${tx('dtbt-partner')} <strong>` + esc(ctx.civName) + '</strong>';
 
   const validation = validateBasketForm(
     mode, action.id, giveItems, receiveItems, ctx, dealTurns, resourceTradeMode, !!blocked, treatyState,
@@ -2693,7 +2693,7 @@ export function showTradeBasketModal(
             }
           }
           const hint = box.querySelector('.cdb-res-qty-krok-hint[data-side="' + side + '"]');
-          if (hint) hint.textContent = krok > 1 ? '(krok ' + krok + ' szt.)' : '';
+          if (hint) hint.textContent = krok > 1 ? /*q'*/`${tx('dtbt-krok')} ` + krok + /*q'*/` ${tx('dtbt-szt')}` : '';
         });
       });
     });

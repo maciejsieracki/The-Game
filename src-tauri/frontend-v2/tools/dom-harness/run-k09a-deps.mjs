@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
+import { i18nPlugin } from './build.mjs';
 
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const SRC_ARG = process.argv.indexOf('--src') >= 0 ? process.argv[process.argv.indexOf('--src') + 1] : null;
@@ -36,7 +37,7 @@ writeFileSync(
 );
 const out = join(TMP, 'bundle.mjs');
 try {
-  await esbuild.build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'neutral', outfile: out, logLevel: 'silent' });
+  await esbuild.build({ plugins: [i18nPlugin], entryPoints: [entry], bundle: true, format: 'esm', platform: 'neutral', outfile: out, logLevel: 'silent' });
   const mod = (await import(pathToFileURL(out).href)).mod;
 
   // (1) Przed instalacją: wyjątek z kodem K09A.

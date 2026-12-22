@@ -29,6 +29,7 @@ import {
   PODZIAL_PRACY_PULA_LBL_PELNA,
   PODZIAL_PRACY_PULA_TIP,
 } from './k01b-dto';
+import { t } from '../../i18n'; // i18n-overlay
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:683-683 (stan modulu; K01B-Z4: pozostaje `let` modulu)
 export let cachedData: GameDataK | null = null;
@@ -309,13 +310,13 @@ export function productionItemIconHtml(data: GameDataK | null, item: ProductionI
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:6561-6569
 export const YIELD_BRAND: { key: YieldKeyK; brandId: string; label: string }[] = [
-  { key: 'praca', brandId: 'res-work', label: 'Praca' },
-  { key: 'pieniadz', brandId: 'res-treasury', label: 'Pieniądz' },
-  { key: 'zywnosc', brandId: 'loaf', label: 'Żywność' },
-  { key: 'nauka', brandId: 'science-owl', label: 'Nauka' },
-  { key: 'kultura', brandId: 'res-culture', label: 'Kultura' },
-  { key: 'zadowolenie', brandId: 'chip-happiness', label: 'Zadowolenie' },
-  { key: 'obrona', brandId: 'chip-garrison', label: 'Obrona' },
+  { key: 'praca', brandId: 'res-work', get label() { return t('k01b-t-praca'); } },
+  { key: 'pieniadz', brandId: 'res-treasury', get label() { return t('k01b-t-pieniadz'); } },
+  { key: 'zywnosc', brandId: 'loaf', get label() { return t('k01b-t-zywnosc'); } },
+  { key: 'nauka', brandId: 'science-owl', get label() { return t('k01b-t-nauka'); } },
+  { key: 'kultura', brandId: 'res-culture', get label() { return t('k01b-t-kultura'); } },
+  { key: 'zadowolenie', brandId: 'chip-happiness', get label() { return t('k01b-t-zadowolenie'); } },
+  { key: 'obrona', brandId: 'chip-garrison', get label() { return t('k01b-t-obrona'); } },
 ];
 
 // pin 9b019a7d8 gra/src/ui/cityPanel.ts:7115-7119

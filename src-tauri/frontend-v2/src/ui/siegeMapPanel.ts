@@ -11,6 +11,8 @@ import type {
 } from '../viewmodel/types';
 import { brandIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
+import { t } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 export interface SiegeMapPanelActions {
   /** Zatwierdź oblężenie — wojsko zostaje, panel się zamyka. */
@@ -179,7 +181,7 @@ function tagHtml(iconId: string, text: string, extraClass = ''): string {
 
 function ownerLabel(ownerId: number): string {
   const isMe = actions?.isMe?.(ownerId) ?? (ownerId === 0);
-  return isMe ? 'Gracz' : ('AI ' + ownerId);
+  return isMe ? t('smpl-gracz') : ('AI ' + ownerId);
 }
 
 function handleSiegeMapEscape(): void {
@@ -225,17 +227,17 @@ function render(): void {
   const hungerStage = food <= 0;
   const starveFrac = hungerStage && garnizon > 0 ? (activePanel.starveFrac ?? 0) : 0;
   const atrycjaLabel = hungerStage
-    ? (garnizon > 0 && starveFrac > 0 ? '−' + Math.round(starveFrac * 100) + '% HP/turę (głód)' : 'brak garnizonu')
-    : 'brak (zapasy)';
+    ? (garnizon > 0 && starveFrac > 0 ? '−' + Math.round(starveFrac * 100) + t('smpl-hp-ture-glod') : t('smpl-brak-garnizonu'))
+    : t('smpl-brak-zapasy');
   // REPIN UI-2-B (web `86d510c66` `:221+4`, `4c8f4a2e7`): okres odnowy po zniszczeniu Milicji — liczba tur z DTO
   // (`SiegePanelDto.milicjaRegen`, producent Rust = P6; brak pola = 0 jak web bez podpiętego `militiaRegenLeft`).
   const milicjaRegen = Math.max(0, activePanel.milicjaRegen ?? 0);
   const sm: SiegeMachinesState | undefined = activePanel.machines;
   const qLabel = sm?.queue?.length
-    ? sm.queue.map(k => (k === 'taran' ? 'Taran' : 'Wieża')).join(', ')
+    ? sm.queue.map(k => (k === 'taran' ? t('smpl-taran') : t('smpl-wieza'))).join(', ')
     : '—';
   const rLabel = sm?.ready?.length
-    ? sm.ready.map(k => (k === 'taran' ? 'Taran' : 'Wieża')).join(', ')
+    ? sm.ready.map(k => (k === 'taran' ? t('smpl-taran') : t('smpl-wieza'))).join(', ')
     : '—';
   const prog = sm?.buildProgress ?? 0;
 
@@ -248,8 +250,8 @@ function render(): void {
   box.innerHTML =
     '<div class="civ-smp-hdr">' +
       '<div class="civ-smp-orn"><i></i><span>' + modalIcon('imp-fort', 20) + '</span><i class="r"></i></div>' +
-      '<div class="civ-smp-title">Oblężenie</div>' +
-      '<div class="civ-smp-sub">Tura oblężenia: <b>' + siegeTurn + '</b></div>' +
+      /*q'*/`<div class="civ-smp-title">${t('smpl-oblezenie')}</div>` +
+      /*q'*/`<div class="civ-smp-sub">${t('smpl-tura-oblezenia')} <b>` + siegeTurn + '</b></div>' +
     '</div>' +
     '<div class="civ-smp-body">' +
       '<div class="civ-smp-target">' +
@@ -257,62 +259,62 @@ function render(): void {
         '<div class="civ-smp-target-meta">' +
           '<div class="civ-smp-target-name">' + esc(city.name) + '</div>' +
           '<div class="civ-smp-target-tags">' +
-            (city.maMur ? tagHtml('bld-mury', 'Mur miejski', 'wall') : '') +
+            (city.maMur ? tagHtml('bld-mury', t('smpl-mur-miejski'), 'wall') : '') +
             (garnizon > 0
-              ? tagHtml('tb-army', 'Garnizon ' + garnizon)
-              : tagHtml('chip-garrison', 'Pusty garnizon')) +
+              ? tagHtml('tb-army', /*q'*/`${t('smpl-garnizon')} ` + garnizon)
+              : tagHtml('chip-garrison', t('smpl-pusty-garnizon'))) +
             tagHtml('res-population', String(city.population)) +
             tagHtml('chip-map', ownerLabel(city.ownerId)) +
           '</div>' +
         '</div>' +
       '</div>' +
       '<div class="civ-smp-attacker">' +
-        '<span>' + modalIcon('tb-army', 20) + '</span> Atakujący: <b>' + esc(atakujacy.typeId) + '</b> (' + esc(ownerLabel(atakujacy.ownerId)) + ')' +
+        '<span>' + modalIcon('tb-army', 20) + /*q'*/`</span> ${t('smpl-atakujacy')} <b>` + esc(atakujacy.typeId) + '</b> (' + esc(ownerLabel(atakujacy.ownerId)) + ')' +
       '</div>' +
       '<div class="civ-smp-stats">' +
-        '<div>Zapasy: <b>' + food + '</b></div>' +
-        '<div>Zużycie/turę: <b>' + zuzycie + '</b></div>' +
-        '<div>Oblegających: <b>' + besiegerUnitCount + '</b></div>' +
-        '<div>Atrycja: <b>' + atrycjaLabel + '</b></div>' +
+        /*q'*/`<div>${t('smpl-zapasy')} <b>` + food + '</b></div>' +
+        /*q'*/`<div>${t('smpl-zuzycie-ture')} <b>` + zuzycie + '</b></div>' +
+        /*q'*/`<div>${t('smpl-oblegajacych')} <b>` + besiegerUnitCount + '</b></div>' +
+        /*q'*/`<div>${t('smpl-atrycja')} <b>` + atrycjaLabel + '</b></div>' +
         (milicjaEst > 0
-          ? '<div class="full">Milicja przy szturmie: <b>' + milicjaEst + '</b></div>'
+          ? /*q'*/`<div class="full">${t('smpl-milicja-przy-szturmie')} <b>` + milicjaEst + '</b></div>'
           : milicjaRegen > 0
-            ? '<div class="full">Milicja odnawia się: za <b>' + milicjaRegen + '</b> '
-              + (milicjaRegen === 1 ? 'turę' : (milicjaRegen % 10 >= 2 && milicjaRegen % 10 <= 4 && (milicjaRegen % 100 < 12 || milicjaRegen % 100 > 14)) ? 'tury' : 'tur') + '</div>'
+            ? /*q'*/`<div class="full">${t('smpl-milicja-odnawia-sie-za')} <b>` + milicjaRegen + '</b> '
+              + (milicjaRegen === 1 ? t('smpl-ture') : (milicjaRegen % 10 >= 2 && milicjaRegen % 10 <= 4 && (milicjaRegen % 100 < 12 || milicjaRegen % 100 > 14)) ? valueLabel('tury') : valueLabel('tur')) + '</div>'
           : '') +
       '</div>' +
       (city.siegeCapitulationPending
-        ? '<div class="civ-smp-warn">' + modalIcon('chip-warning', 20) + 'Kapitulacja za 1 turę — magazyn wyczerpany!</div>'
+        ? '<div class="civ-smp-warn">' + modalIcon('chip-warning', 20) + /*q'*/`${t('smpl-kapitulacja-za-1-ture')}</div>`
         : '') +
       '<div class="civ-smp-mach">' +
-        '<div class="civ-smp-mach-h">Machiny oblężnicze</div>' +
-        '<div class="civ-smp-mach-meta">Kolejka: ' + esc(qLabel) + ' · Gotowe: ' + esc(rLabel) +
-        (prog > 0 ? ' · postęp ' + Math.round(prog * 10) / 10 : '') + '</div>' +
+        /*q'*/`<div class="civ-smp-mach-h">${t('smpl-machiny-obleznicze')}</div>` +
+        /*q'*/`<div class="civ-smp-mach-meta">${t('smpl-kolejka')} ` + esc(qLabel) + /*q'*/` · ${t('smpl-gotowe')} ` + esc(rLabel) +
+        (prog > 0 ? /*q'*/` · ${t('smpl-postep')} ` + Math.round(prog * 10) / 10 : '') + '</div>' +
         (playerCanStorm && actions.onQueueMachine
           ? '<div class="civ-smp-mach-row" data-mach-row></div>'
           : '') +
       '</div>' +
-      '<div class="civ-smp-prompt">Potwierdź działanie</div>' +
+      /*q'*/`<div class="civ-smp-prompt">${t('smpl-potwierdz-dzialanie')}</div>` +
       '<div class="civ-smp-actions">' +
         '<button type="button" class="civ-smp-act besiege" data-act="besiege">' +
           '<span class="civ-smp-act-ic">' + modalIcon('imp-fort', 20) + '</span>' +
-          '<span class="civ-smp-act-label">Oblegaj</span>' +
-          '<span class="civ-smp-act-desc">Zostaw wojsko · postęp co turę N</span>' +
+          /*q'*/`<span class="civ-smp-act-label">${t('smpl-oblegaj')}</span>` +
+          /*q'*/`<span class="civ-smp-act-desc">${t('smpl-zostaw-wojsko-postep-co')}</span>` +
         '</button>' +
         '<button type="button" class="civ-smp-act storm" data-act="storm"' +
           (playerCanStorm ? '' : ' disabled') + '>' +
           '<span class="civ-smp-act-ic">' + modalIcon('dip-war', 20) + '</span>' +
-          '<span class="civ-smp-act-label">Szturm</span>' +
-          '<span class="civ-smp-act-desc">preBattle · bitwa z murem</span>' +
+          /*q'*/`<span class="civ-smp-act-label">${t('smpl-szturm')}</span>` +
+          /*q'*/`<span class="civ-smp-act-desc">${t('smpl-prebattle-bitwa-z-murem')}</span>` +
         '</button>' +
         '<button type="button" class="civ-smp-act retreat" data-act="retreat">' +
           '<span class="civ-smp-act-ic">' + modalIcon('cp-order', 20) + '</span>' +
-          '<span class="civ-smp-act-label">Odwrót</span>' +
-          '<span class="civ-smp-act-desc">Koniec oblężenia · Esc</span>' +
+          /*q'*/`<span class="civ-smp-act-label">${t('smpl-odwrot')}</span>` +
+          /*q'*/`<span class="civ-smp-act-desc">${t('smpl-koniec-oblezenia-esc')}</span>` +
         '</button>' +
       '</div>' +
     '</div>' +
-    '<div class="civ-smp-foot">Ruch zablokowany do decyzji · Enter = Oblegaj · 1/2/3 skróty</div>';
+    /*q'*/`<div class="civ-smp-foot">${t('smpl-ruch-zablokowany-do-decyzji')}</div>`;
 
   const machRow = box.querySelector('[data-mach-row]');
   if (machRow && actions.onQueueMachine) {
@@ -324,8 +326,8 @@ function render(): void {
       b.addEventListener('click', () => actions!.onQueueMachine!(city.id, kind));
       return b;
     };
-    machRow.appendChild(mkQ('Taran', 'taran'));
-    machRow.appendChild(mkQ('Wieża', 'wieza'));
+    machRow.appendChild(mkQ(t('smpl-taran'), 'taran'));
+    machRow.appendChild(mkQ(t('smpl-wieza'), 'wieza'));
   }
 
   box.querySelector('[data-act="besiege"]')?.addEventListener('click', () => actions!.onBesiege(city.id));

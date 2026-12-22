@@ -3,6 +3,7 @@
  * v4 port 2026-07-04 · Ty = niebieski · wróg = czerwony · złoto = akcent UI.
  */
 
+import { t } from '../i18n'; // i18n-overlay
 export const BATTLE_GOLD = '#e8d88a';
 export const BATTLE_GOLD_DIM = 'rgba(232,216,138,0.30)';
 export const BATTLE_PANEL_BG = 'linear-gradient(180deg,rgba(18,24,32,0.97),rgba(8,10,16,0.97))';
@@ -508,7 +509,7 @@ export const DIAMOND_SVG =
   '<path d="M12 3 21 12 12 21 3 12Z"/></svg>';
 
 /** Etykieta przycisku Grupuj z diamentem SVG. */
-export function groupBtnLabelHtml(text = 'Grupuj'): string {
+export function groupBtnLabelHtml(text = t('bhte-grupuj')): string {
   return DIAMOND_SVG + '<span>' + text + '</span>';
 }
 
@@ -987,9 +988,9 @@ export function topBarRosterCountsHtml(
 
 /** Etykiety typów w deploy / strategii (sync z jednostki-infografiki 1E). */
 export const DEPLOY_KIND_LABEL = {
-  mounted: 'Konnica',
-  melee: 'Piechota',
-  ranged: 'Dystansowe',
+  get mounted() { return t('bhte-konnica'); },
+  get melee() { return t('bhte-piechota'); },
+  get ranged() { return t('bhte-dystansowe'); },
 } as const;
 
 export const DEPLOY_POPUP_INACTIVE_BORDER = 'rgba(232,216,138,0.2)';
@@ -1390,9 +1391,9 @@ export function applyBattleRosterScrollbar(el: HTMLElement): void {
 export type BattleClassKind = 'mounted' | 'ranged' | 'melee';
 
 export function battleClassLabelPl(cls: BattleClassKind): string {
-  if (cls === 'mounted') return 'Konnica';
-  if (cls === 'ranged') return '\u0141ucznicy';
-  return 'Piechota';
+  if (cls === 'mounted') return t('bhte-konnica');
+  if (cls === 'ranged') return t('bhte-lucznicy'/*uU*/);
+  return t('bhte-piechota');
 }
 
 /** Ikona nagłówka popup Strategia (C06 v4.1). */

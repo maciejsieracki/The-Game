@@ -20,6 +20,8 @@ import { gameData } from './k05a-fundament';
 import type { OrderStateK08e as OrderState } from './k05b-host';
 import { cityHasBibliotekaLine } from './k08d-deps';
 import { porBandLabel, porPctBand } from './k08e-deps';
+import { t } from '../../i18n'; // i18n-overlay
+import { valueLabel } from '../i18nValues'; // i18n-overlay
 
 // ─── Jednostki K08E, partia k08e-karty-b.ts (kopie pinu wygenerowane; markery = bramka verify-k08d-copies.mjs) ─────────────
 
@@ -39,32 +41,32 @@ export function buildTopBarNaukaDetailCard(
   const maBiblioteka = cityHasBibliotekaLine(built);
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>Nauka — co to znaczy</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>${t('k08e-karty-b-nauka-co-to-znaczy')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent = isBank
-    ? 'Bank nauki to zebrane punkty na odblokowanie technologii. Dopisek +X to wkład tego miasta co turę.'
-    : 'Duża liczba to suma nauki imperium. Dopisek +X to wkład tego grodu.';
+    ? t('k08e-karty-b-bank-nauki-to-zebrane')
+    : t('k08e-karty-b-duza-liczba-to-suma');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Co widzisz na pasku');
+  appendDetailSection(card, t('k08e-karty-b-co-widzisz-na-pasku'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Duża liczba (bank nauki)', isBank
-    ? `${mainVal} — bank nauki (zebrane punkty)`
-    : `${mainVal} — produkcja nauki imperium`);
-  gridDetailRow(g0, 'Dopisek +X', `${signed(cityNauka)} — ten gród`);
+  gridDetailRow(g0, t('k08e-karty-b-duza-liczba-bank-nauki'), isBank
+    ? `${mainVal} — ${t('k08e-karty-b-bank-nauki-zebrane-punkty')}`
+    : `${mainVal} — ${t('k08e-karty-b-produkcja-nauki-imperium')}`);
+  gridDetailRow(g0, t('k08e-karty-b-dopisek-x'), `${signed(cityNauka)} — ${t('k08e-karty-b-ten-grod')}`);
 
-  appendDetailSection(card, 'Skąd bierze się nauka');
+  appendDetailSection(card, t('k08e-karty-b-skad-bierze-sie-nauka'));
   const g1 = appendDetailGrid(card);
-  gridDetailRow(g1, 'Pola i budynki', maBiblioteka ? 'Biblioteka + pola z nauką' : 'Głównie pola z nauką + budynki');
-  gridDetailRow(g1, 'Udział handlu', `${split.procentNauka}% handlu netto → nauka`);
-  if (est.nauka) gridDetailRow(g1, '→ z handlu (szac.)', `~+${est.nauka}`);
+  gridDetailRow(g1, t('k08e-karty-b-pola-i-budynki'), maBiblioteka ? t('k08e-karty-b-biblioteka-pola-z-nauka') : t('k08e-karty-b-glownie-pola-z-nauka'));
+  gridDetailRow(g1, t('k08e-karty-b-udzial-handlu'), `${split.procentNauka}${t('k08e-karty-b-handlu-netto-nauka')}`);
+  if (est.nauka) gridDetailRow(g1, /*q'*/`→ ${t('k08e-karty-b-z-handlu-szac')}`, `~+${est.nauka}`);
 
-  appendDetailFormula(card, 'nauka += plony + budynki + % handlu');
-  appendDetailAlgo(card, 'Gdzie zarządzać', [
-    'Panel badań (mapa) — wydajesz bank na tech.',
-    'Podział handlu → więcej % na Naukę = szybsze tech, mniej złota.',
-    'Buduj Bibliotekę, przypisuj 👤 na pola z nauką.',
+  appendDetailFormula(card, t('k08e-karty-b-nauka-plony-budynki-handlu'));
+  appendDetailAlgo(card, t('k08e-karty-b-gdzie-zarzadzac'), [
+    t('k08e-karty-b-panel-badan-mapa-wydajesz'),
+    t('k08e-karty-b-podzial-handlu-wiecej-na'),
+    t('k08e-karty-b-buduj-biblioteke-przypisuj-na'),
   ]);
   return card;
 }
@@ -81,35 +83,35 @@ export function buildTopBarKulturaDetailCard(
   const cultState = cfg.getCultureState?.(city.id);
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>🎭 Kultura — co to znaczy</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>🎭 ${t('k08e-karty-b-kultura-co-to-znaczy')}</span>`));
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Kultura poszerza granice miasta (więcej pól 👤) i wpływa na szczęście. Duża liczba to suma imperium; dopisek to ten gród.';
+    t('k08e-karty-b-kultura-poszerza-granice-miast');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Co widzisz na pasku');
+  appendDetailSection(card, t('k08e-karty-b-co-widzisz-na-pasku'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Duża liczba 🎭', `${empRate} — suma kultury imperium`);
-  gridDetailRow(g0, 'Dopisek +X', `${signed(cityKult)} — ten gród`);
+  gridDetailRow(g0, /*q'*/`${t('k08e-karty-b-duza-liczba')} 🎭`, `${empRate} — ${t('k08e-karty-b-suma-kultury-imperium')}`);
+  gridDetailRow(g0, t('k08e-karty-b-dopisek-x'), `${signed(cityKult)} — ${t('k08e-karty-b-ten-grod')}`);
 
   if (cultState) {
-    appendDetailSection(card, 'Stan miasta (silnik)');
+    appendDetailSection(card, t('k08e-karty-b-stan-miasta-silnik'));
     const g1 = appendDetailGrid(card);
-    gridDetailRow(g1, 'Suma kultury', String(cultState.kulturaSuma));
-    gridDetailRow(g1, 'Przyrost', `+${cultState.przyrost}`);
-    gridDetailRow(g1, 'Granice', `+${cultState.borderRadius} pierścieni wokół miasta`);
+    gridDetailRow(g1, t('k08e-karty-b-suma-kultury'), String(cultState.kulturaSuma));
+    gridDetailRow(g1, t('k08e-karty-b-przyrost'), `+${cultState.przyrost}`);
+    gridDetailRow(g1, t('k08e-karty-b-granice'), `${t('k08e-karty-b-borderradius-pierscieni-wokol', { borderRadius: String(cultState.borderRadius) })}`);
   } else {
-    appendDetailSection(card, 'Skąd bierze się kultura');
+    appendDetailSection(card, t('k08e-karty-b-skad-bierze-sie-kultura'));
     const g1 = appendDetailGrid(card);
-    gridDetailRow(g1, 'Plony + budynki', 'Teatr, Świątynia, cuda — patrz karta miasta.');
-    gridDetailRow(g1, 'Efekt', 'Więcej kultury → dalsze granice terytorium na mapie okolicy.');
+    gridDetailRow(g1, t('k08e-karty-b-plony-budynki'), t('k08e-karty-b-teatr-swiatynia-cuda-patrz'));
+    gridDetailRow(g1, t('k08e-karty-b-efekt'), t('k08e-karty-b-wiecej-kultury-dalsze-granice'));
   }
 
-  appendDetailAlgo(card, 'Gdzie zarządzać', [
-    'Prawa kolumna → „Kultura i Religia”: pasek postępu granic.',
-    'Mapa okolicy — fioletowe pierścienie = zasięg kultury.',
-    'Budynki kulturalne w lewej kolumnie produkcji.',
+  appendDetailAlgo(card, t('k08e-karty-b-gdzie-zarzadzac'), [
+    t('k08e-karty-b-prawa-kolumna-kultura-i'),
+    t('k08e-karty-b-mapa-okolicy-fioletowe-piersci'),
+    t('k08e-karty-b-budynki-kulturalne-w-lewej'),
   ]);
   return card;
 }
@@ -126,56 +128,56 @@ export function buildPorzadekDetailCard(city: City, state: OrderState): HTMLDivE
   const gCount = cfg.getUnitsAt?.(city.q, city.r)?.length ?? 0;
 
   const card = el('div', 'detail-card');
-  card.appendChild(el('div', 'dc-h', '<span>Porządek — szczegóły</span>'));
+  card.appendChild(el('div', 'dc-h', /*q'*/`<span>${t('k08e-karty-b-porzadek-szczegoly')}</span>`));
 
   const intro = el('div', 'dc-note');
   intro.style.fontStyle = 'normal';
   intro.textContent =
-    'Miasto ma trzy warstwy stabilności: Szczęście (czy ludzie są zadowoleni), Prawo (czy władza trzyma kontrolę) ' +
-    'i Porządek łącznie (jedna liczba decydująca o karach i ryzyku buntu).';
+    /*q'*/`${t('k08e-karty-b-miasto-ma-trzy-warstwy')} ` +
+    t('k08e-karty-b-i-porzadek-lacznie-jedna');
   card.appendChild(intro);
 
-  appendDetailSection(card, 'Stan tego miasta');
+  appendDetailSection(card, t('k08e-karty-b-stan-tego-miasta'));
   const g0 = appendDetailGrid(card);
-  gridDetailRow(g0, 'Porządek łącznie', `${Math.round(por)}% — ${bandName}`);
+  gridDetailRow(g0, t('k08e-karty-b-porzadek-lacznie'), `${Math.round(por)}% — ${bandName}`);
   gridDetailRow(
-    g0, 'Szczęście',
+    g0, t('k08e-karty-b-szczescie'),
     state.szMax != null
-      ? `${Math.round(sz)}% (${Math.round(state.szczescie)}/${Math.round(state.szMax)} pkt)`
+      ? `${Math.round(sz)}${t('k08e-karty-b-szczescie-szmax-pkt', { szczescie: String(Math.round(state.szczescie)), szMax: String(Math.round(state.szMax)) })}`
       : `${Math.round(sz)}%`,
   );
   // UWAGA nazewnicza (evaluator R1, zarzut 1): `state.porzadek` to LEGACY pole niosące netto
   // pkt PRAWA (`orderPanel.ts:18`), NIE to samo co `por`/`state.porPct` ("Porządek łącznie")
   // użyty wyżej w tej samej funkcji — nie mylić przy przyszłej edycji.
   gridDetailRow(
-    g0, 'Prawo',
+    g0, t('k08e-karty-b-prawo'),
     state.prawMax != null
-      ? `${Math.round(praw)}% (${Math.round(state.porzadek)}/${Math.round(state.prawMax)} pkt)`
+      ? `${Math.round(praw)}${t('k08e-karty-b-porzadek-prawmax-pkt', { porzadek: String(Math.round(state.porzadek)), prawMax: String(Math.round(state.prawMax)) })}`
       : `${Math.round(praw)}%`,
   );
   if (state.revoltWarning && state.revoltGraceRemaining != null) {
-    gridDetailRow(g0, 'Alert buntu', `${state.revoltGraceRemaining} tur(y) na reakcję`);
+    gridDetailRow(g0, t('k08e-karty-b-alert-buntu'), `${state.revoltGraceRemaining} ${t('k08e-karty-b-tur-y-na-reakcje')}`);
   }
   if (state.rebelState) {
-    gridDetailRow(g0, 'Rebelia', 'Miasto pod kontrolą rebeliantów');
+    gridDetailRow(g0, t('k08e-karty-b-rebelia'), t('k08e-karty-b-miasto-pod-kontrola-rebelianto'));
   }
 
-  appendDetailSection(card, `Co znaczy „${bandName}”?`);
+  appendDetailSection(card, `${t('k08e-karty-b-co-znaczy-bandname', { bandName: String(bandName) })}`);
   const bandNote = el('div', 'dc-note');
   bandNote.style.fontStyle = 'normal';
   const bandExplain: Record<string, string> = {
-    lad: '≥90% Porządku — bonus do pracy i handlu. Miasto w pełni stabilne.',
-    spokoj: '70–89% — normalna gra, bez kar i bez bonusów.',
-    napiecie: '50–69% — lekkie napięcie: praca spada o ~5%. Czas reagować, zanim spadnie dalej.',
-    niepokoj: '30–49% — wyraźne kary na plony, wolniejszy wzrost. Możliwy chip niepokojów.',
-    bunt: '10–29% — migracja ludności, ryzyko buntu. Pilna interwencja.',
-    bunt_skrajny: '<10% — alert krytyczny, 2 tury grace → potem rebelia AI (odbicie wojskiem).',
+    lad: t('k08e-karty-b-90-porzadku-bonus-do'),
+    spokoj: t('k08e-karty-b-70-89-normalna-gra'),
+    napiecie: t('k08e-karty-b-50-69-lekkie-napiecie'),
+    niepokoj: t('k08e-karty-b-30-49-wyrazne-kary'),
+    bunt: t('k08e-karty-b-10-29-migracja-ludnosci'),
+    bunt_skrajny: /*q'*/`<${t('k08e-karty-b-10-alert-krytyczny-2')}`,
   };
-  bandNote.textContent = bandExplain[band] ?? 'Patrz tabela progów poniżej.';
+  bandNote.textContent = bandExplain[band] ?? t('k08e-karty-b-patrz-tabela-progow-ponizej');
   card.appendChild(bandNote);
 
   if (state.szLines && state.szLines.length > 0) {
-    appendDetailSection(card, 'Składniki Szczęścia (+/−)');
+    appendDetailSection(card, t('k08e-karty-b-skladniki-szczescia'));
     const gs = appendDetailGrid(card);
     // zarzut 6: to samo zaokrąglenie prezentacyjne co w karcie Religii i w bloku Szczęścia
     for (const l of szLinesDoWyswietlenia(state.szLines) ?? []) {
@@ -184,57 +186,57 @@ export function buildPorzadekDetailCard(city: City, state: OrderState): HTMLDivE
   }
 
   if (state.prawLines && state.prawLines.length > 0) {
-    appendDetailSection(card, 'Składniki Prawa (+/−)');
+    appendDetailSection(card, t('k08e-karty-b-skladniki-prawa'));
     const gp = appendDetailGrid(card);
     for (const l of state.prawLines) {
       gridDetailRow(gp, l.label, `${l.value >= 0 ? '+' : ''}${l.value}`);
     }
   }
 
-  appendDetailSection(card, 'Zależności — jak to się łączy');
-  appendDetailFormula(card, 'PorPct ≈ waga_Sz × SzPct + waga_Prawo × PrawPct');
-  const daninaLbl = daninaLabelForCity(city);
-  appendDetailAlgo(card, 'Łańcuch przyczynowy', [
-    `Suwak Zamożność (${daninaLbl.toLowerCase()}) → wyższy udział zamożności → wyższe Szczęście (niskie podatki).`,
-    'Budynki (Teatr, Łaźnia, Świątynia…) i kultura/religia → stały plus do Szczęścia.',
-    'Zamożność W (poziom) → bonus zadowolenia z bogactwa obywateli.',
-    'Garnizon w mieście → głównie Prawo (do 100% przy 5+ jednostkach), nie Szczęście.',
-    'Dom Starszyzny / Dwór Zarządcy / Pretorium (region) lub Pałac (stolica), Trybunał, Sąd → trwały plus do Prawa.',
-    'Duże miasto bez garnizonu → kara Prawa.',
-    'PorPct spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.',
-    'Sz i Prawo są niezależne — możesz podnieść jedno bez drugiego (np. wojsko bez obniżki podatków).',
+  appendDetailSection(card, t('k08e-karty-b-zaleznosci-jak-to-sie'));
+  appendDetailFormula(card, t('k08e-karty-b-porpct-waga-sz-szpct'));
+  const daninaLbl = valueLabel(daninaLabelForCity(city));
+  appendDetailAlgo(card, t('k08e-karty-b-lancuch-przyczynowy'), [
+    `${t('k08e-karty-b-suwak-zamoznosc-tolowercase-wy', { toLowerCase: String(daninaLbl.toLowerCase()) })}`,
+    t('k08e-karty-b-budynki-teatr-laznia-swiatynia'),
+    t('k08e-karty-b-zamoznosc-w-poziom-bonus'),
+    t('k08e-karty-b-garnizon-w-miescie-glownie'),
+    t('k08e-karty-b-dom-starszyzny-dwor-zarzadcy'),
+    t('k08e-karty-b-duze-miasto-bez-garnizonu'),
+    t('k08e-karty-b-porpct-spada-kary-na'),
+    t('k08e-karty-b-sz-i-prawo-sa'),
   ]);
 
-  appendDetailSection(card, 'Progi PorPct (efekty gameplay)');
+  appendDetailSection(card, t('k08e-karty-b-progi-porpct-efekty-gameplay'));
   const gt = appendDetailGrid(card);
-  gridDetailRow(gt, '≥90% Ład', `Bonus praca ×1,10, ${daninaLbl.toLowerCase()} ×1,10`);
-  gridDetailRow(gt, '70–89% Spokój', 'Brak kar');
-  gridDetailRow(gt, '50–69% Napięcie', 'Praca ×0,95');
-  gridDetailRow(gt, '30–49% Niepokój', 'Kary ~×0,85 plony, wzrost ×0,75');
-  gridDetailRow(gt, '10–29% Bunt', 'Kary + migracja ~5%');
-  gridDetailRow(gt, '<10% Bunt skrajny', 'Kary max + grace 2 tury → rebelia');
+  gridDetailRow(gt, t('k08e-karty-b-90-lad'), `${t('k08e-karty-b-bonus-praca-1-10', { toLowerCase: String(daninaLbl.toLowerCase()) })}`);
+  gridDetailRow(gt, t('k08e-karty-b-70-89-spokoj'), t('k08e-karty-b-brak-kar'));
+  gridDetailRow(gt, t('k08e-karty-b-50-69-napiecie'), t('k08e-karty-b-praca-0-95'));
+  gridDetailRow(gt, t('k08e-karty-b-30-49-niepokoj'), t('k08e-karty-b-kary-0-85-plony'));
+  gridDetailRow(gt, t('k08e-karty-b-10-29-bunt'), t('k08e-karty-b-kary-migracja-5'));
+  gridDetailRow(gt, /*q'*/`<${t('k08e-karty-b-10-bunt-skrajny')}`, t('k08e-karty-b-kary-max-grace-2'));
 
-  appendDetailSection(card, 'Szybkie działania (gdy spada Porządek)');
+  appendDetailSection(card, t('k08e-karty-b-szybkie-dzialania-gdy-spada'));
   const actions = el('div', 'dc-note');
   actions.style.fontStyle = 'normal';
   actions.innerHTML = cpInlineIcons(
-    `<b>Podnieś Szczęście:</b> przesuń suwak handlu na <b>${HANDEL_ZAMOZNOSC_LABEL}</b> ` +
-    `(obecnie ${podzial.procentLuksus}% — im wyżej, tym więcej zamożności z handlu zamiast skarbca/nauki). ` +
-    'Długoterminowo: Teatr, Łaźnia, wyższe W.<br><br>' +
-    `<b>Podnieś Prawo:</b> stacjonuj wojsko w mieście (obecnie ${gCount} jedn. w garnizonie) ` +
-    'lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium; ' +
-    'Pałac w stolicy), Trybunał albo Sąd.<br><br>' +
-    '<span class="muted">Kompromis: więcej zamożności = mniej 💰 i nauki teraz, ale spokojniejsze miasto. ' +
-    'Wojsko w mieście = wyższe Prawo, ale koszt utrzymania armii.</span>',
+    `<b>${t('k08e-karty-b-podnies-szczescie')}</b> ${t('k08e-karty-b-przesun-suwak-handlu-na')} <b>${valueLabel(HANDEL_ZAMOZNOSC_LABEL)}</b> ` +
+    `${t('k08e-karty-b-obecnie-procentluksus-im-wyzej', { procentLuksus: String(podzial.procentLuksus) })} ` +
+    /*q'*/`${t('k08e-karty-b-dlugoterminowo-teatr-laznia-wy')}<br><br>` +
+    `<b>${t('k08e-karty-b-podnies-prawo')}</b> ${t('k08e-karty-b-stacjonuj-wojsko-w-miescie', { gCount: String(gCount) })} ` +
+    /*q'*/`${t('k08e-karty-b-lub-rozwijaj-administracje-lok')} ` +
+    /*q'*/`${t('k08e-karty-b-palac-w-stolicy-trybunal')}<br><br>` +
+    /*q'*/`<span class="muted">${t('k08e-karty-b-kompromis-wiecej-zamoznosci-mn')} ` +
+    /*q'*/`${t('k08e-karty-b-wojsko-w-miescie-wyzsze')}</span>`,
   );
   card.appendChild(actions);
 
-  appendDetailAlgo(card, 'Co robi silnik co turę', [
-    'Liczy netto Sz i Prawo z rozpiski (budynki, garnizon, podatki, wojna…).',
-    'Przelicza na SzPct i PrawPct (skala zależy od epoki).',
-    'Liczy PorPct — od tego zależą mnożniki plonów i ryzyko buntu.',
-    'Efekty zdejmują się od razu po poprawie PorPct (bez opóźnienia).',
-    'PorPct <10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów (B2-Q12).',
+  appendDetailAlgo(card, t('k08e-karty-b-co-robi-silnik-co'), [
+    t('k08e-karty-b-liczy-netto-sz-i'),
+    t('k08e-karty-b-przelicza-na-szpct-i'),
+    t('k08e-karty-b-liczy-porpct-od-tego'),
+    t('k08e-karty-b-efekty-zdejmuja-sie-od'),
+    /*q'*/`${t('k08e-karty-b-porpct')} <${t('k08e-karty-b-10-licznik-grace-brak')}`,
   ]);
 
   return card;

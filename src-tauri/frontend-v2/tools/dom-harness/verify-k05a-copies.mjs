@@ -18,6 +18,7 @@
  *   node tools/dom-harness/verify-k05a-copies.mjs --pin-dir <PIN_DIR> [--wybrane <wybrane.json>] [--json <plik>]
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { K_REV_RX, revProblem, partitionRev } from './repin-ui2g-rev.mjs';
@@ -74,7 +75,7 @@ const trimTrailingBlank = (arr) => {
   return a;
 };
 
-const port = readFileSync(PORT, 'utf8').split('\n');
+const port = pinnedBytes(readFileSync(PORT)).toString('utf8').split('\n');
 const pinCache = {};
 const pinLines = (rel) => (pinCache[rel] ??= readFileSync(join(PIN_DIR, rel), 'utf8').split(/\r?\n/));
 

@@ -172,3 +172,4 @@ ttvw-scroll-zoom-przeciagnij-pan = Scroll = zoom · przeciągnij = pan · klik e
 ttvw-minimapa-drzewa = Minimapa drzewa
 ttvw-szybkie = szybkie
 ttvw-standardowe = standardowe
+spr-postep-prog-hint = <div class="cs-prog-hint">Post&#x0119;p:{" "}
