@@ -1562,7 +1562,7 @@ fn remove_unit(state: &mut PlayableState, id: &str, removed: &mut Vec<u64>) {
     if let Some(i) = unit_index(state, id) {
         let uid = state.units[i].id.get();
         state.units.remove(i);
-        state.economy.units.remove(&uid);
+        state.drop_unit_records(uid);
         removed.push(uid);
     }
 }

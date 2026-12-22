@@ -71,7 +71,7 @@ use crate::domain::siege_starvation::{SiegeGarrisonUnit, SiegeStarvationCity};
 use crate::domain::siege_turn::{siege_city_turn, SiegeTurnDecision};
 use crate::domain::turn_economy_attrition::{apply_army_starvation_hp_loss, AttritionUnit};
 use crate::domain::unit_health::unit_health;
-use crate::domain::{CityId, PlayerId, PositionDto, UnitId};
+use crate::domain::{CityId, PlayerId, PositionDto};
 
 /// Miasto widziane przez `besiegerOwnerForCity`: wlasciciel, heks i (opcjonalnie) `oblegajacyOwnerId`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -471,8 +471,7 @@ fn apply_attrition(
     if !destroyed.is_empty() {
         state.units.retain(|u| !destroyed.contains(&u.id.get()));
         for d in &destroyed {
-            state.economy.units.remove(d);
-            state.oblega_city_by_unit.remove(&UnitId::new(*d));
+            state.drop_unit_records(*d);
         }
     }
     destroyed

@@ -61,7 +61,8 @@ pub fn eliminate_owner(
     let pid = owner_pid(owner_id);
     let jednostki_przed = state.units.len();
     // ZMA-DL-7 (#354 B): pin `disbandOwnerUnits` usuwa obiekt jednostki w całości, więc wpis tablicy bocznej
-    // `economy.units` (pola `RuntimeUnit` poza `PlayableUnit`) znika razem z jednostką.
+    // `economy.units` (pola `RuntimeUnit` poza `PlayableUnit`) znika razem z jednostką; tak samo blokada
+    // oblężenia (`oblegaCityId`), patrz `drop_unit_records`.
     let rozwiazane: Vec<u64> = state
         .units
         .iter()
@@ -69,7 +70,7 @@ pub fn eliminate_owner(
         .map(|u| u.id.get())
         .collect();
     for uid in &rozwiazane {
-        state.economy.units.remove(uid);
+        state.drop_unit_records(*uid);
     }
     state.units.retain(|u| Some(u.owner_id) != pid);
     let usuniete_jednostki = jednostki_przed - state.units.len();

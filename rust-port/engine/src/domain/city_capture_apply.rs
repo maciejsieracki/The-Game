@@ -94,7 +94,7 @@ use crate::domain::turn_war_inputs::{
 };
 use crate::domain::types::porzadek::society_params;
 use crate::domain::war_turn_declare::pair_key;
-use crate::domain::{CityId, PlayerId, PositionDto, UnitId};
+use crate::domain::{CityId, PlayerId, PositionDto};
 
 /// Mapowanie wywołań pinu na port (tabela kryterium; test sprawdza kompletność wobec generatora).
 pub const PIN_STEPS: &[(&str, &str)] = &[
@@ -1577,7 +1577,7 @@ pub fn apply_storm_capture(
         {
             let uid = u.id.get();
             state.units.remove(i);
-            state.economy.units.remove(&uid);
+            state.drop_unit_records(uid);
             out.removed_unit_ids.push(uid);
         }
     }
@@ -1954,8 +1954,7 @@ pub fn apply_siege_capitulation(
         {
             let uid = u.id.get();
             state.units.remove(i);
-            state.economy.units.remove(&uid);
-            state.oblega_city_by_unit.remove(&UnitId::new(uid));
+            state.drop_unit_records(uid);
             removed.push(uid);
         }
     }

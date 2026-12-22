@@ -15,11 +15,13 @@ use civ_engine::domain::ai_siege::{
     decide_ai_siege_stance, AiSiegeStance, AiSiegeTier, SiegeDefenceCity, SiegeStrengthUnit,
 };
 use civ_engine::domain::ai_turn::AiCommand;
+use civ_engine::domain::ai_turn_attack::{exec_ai_attack, AttackOutcome};
 use civ_engine::domain::ai_turn_core::decide_ai_turn_session_with;
 use civ_engine::domain::ai_turn_exec::{execute_ai_commands, run_ai_phase_session};
 use civ_engine::domain::ai_turn_profile::AiTurnOpts;
 use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
 use civ_engine::domain::dto_bridge::engine_territory_nodes;
+use civ_engine::domain::eliminacja::eliminate_owner;
 use civ_engine::domain::playable::{
     MovementPoints, PlayableCity, PlayableGame, PlayablePlayer, PlayableReplaceUnit, PlayableState,
     PlayableTerrain, PlayableTile, PlayableUnit, PlayableUnitKind, StartGameParams,
@@ -931,4 +933,47 @@ fn stale_siege_lock_is_dropped_at_the_turn_start() {
     let state = game.state();
     assert!(state.oblega_city_by_unit.is_empty());
     assert_eq!(state.units[0].movement, state.units[0].movement_max);
+}
+
+/// A locked besieger with the highest id dies: the next unit gets the same id (highest + 1) and must not
+/// inherit the siege lock.
+#[test]
+fn dead_besieger_leaves_no_lock_for_the_unit_that_reuses_its_id() {
+    let mut state = siege_state(1);
+    add_besiegers(&mut state, 3, "Włócznik", None);
+    scan_auto_sieges_after_ai_turn(&mut state);
+    assert_eq!(locked(&state), 3);
+    state.economy.units.get_mut(&102).unwrap().hp = Some(1.0);
+    set_relation(&mut state, 2, 3, RelationStatus::War);
+    add_players(&mut state, &BTreeSet::from([3]));
+    for (id, q, r) in [(50, 8, 11), (51, 8, 12), (52, 9, 12)] {
+        add_unit(&mut state, id, 3, "Włócznik", q, r, None, None);
+    }
+    let outcome = exec_ai_attack(&mut state, PlayerId::new(3), 50, 102);
+    let AttackOutcome::Resolved(report) = outcome else {
+        panic!("{outcome:?}");
+    };
+    assert!(report.dead_defenders.contains(&102));
+    assert!(!state.oblega_city_by_unit.contains_key(&UnitId::new(102)));
+
+    let new_id = state.units.iter().map(|u| u.id.get()).max().unwrap() + 1;
+    assert_eq!(new_id, 102);
+    add_unit(&mut state, new_id, 1, "Wojownik", 20, 19, None, Some(0.0));
+    let mut game = PlayableGame::from_state(state);
+    game.advance_turn().expect("advance_turn");
+    let after = game.state();
+    assert!(after.oblegane.contains(&WALLED));
+    let recruit = after.units.iter().find(|u| u.id.get() == new_id).unwrap();
+    assert_eq!(recruit.movement, recruit.movement_max);
+}
+
+#[test]
+fn eliminating_the_besieger_drops_its_siege_locks() {
+    let mut state = siege_state(1);
+    add_besiegers(&mut state, 3, "Włócznik", None);
+    scan_auto_sieges_after_ai_turn(&mut state);
+    assert_eq!(locked(&state), 3);
+    let result = eliminate_owner(&mut state, &mut Vec::new(), 2);
+    assert_eq!(result.usuniete_jednostki, 3);
+    assert!(state.oblega_city_by_unit.is_empty());
 }

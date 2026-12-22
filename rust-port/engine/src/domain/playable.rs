@@ -1061,6 +1061,14 @@ impl PlayableState {
         }
     }
 
+    /// Drops the side records of a unit that leaves `units`. On the web `hp` and `oblegaCityId` are fields of the
+    /// unit object and die with it; here they are side maps keyed by id, and ids are reused (highest + 1), so a
+    /// later unit would inherit them. Call it wherever a unit dies or is removed.
+    pub(crate) fn drop_unit_records(&mut self, unit_id: u64) {
+        self.economy.units.remove(&unit_id);
+        self.oblega_city_by_unit.remove(&UnitId::new(unit_id));
+    }
+
     /// Web `foundCity` (`cities.ts`): a new city records its founder (`foundedBy`).
     pub fn record_city_founder(&mut self, city: CityId, owner: PlayerId) {
         self.founded_by_city.insert(city, owner);
