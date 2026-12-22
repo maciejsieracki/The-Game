@@ -448,6 +448,7 @@ import {
   type CivAllocationDifficulty,
 } from './game/civ-ai-allocation';
 import { buildClusterStartPlan, buildSameTypeRivalCandidateHexes } from './game/cluster-start';
+import { resolveNewGameStartSettings } from './game/new-game-start-settings';
 import {
   cityStateDifficultyFromGameDifficulty,
   isClusterConquestDeadlineActive,
@@ -1678,7 +1679,7 @@ import {
   showSaveGameDialog, showLoadGameDialog, hideSaveLoadDialog,
   isSaveLoadDialogOpen, saveContextLine, continueSaveSlotId,
 } from './ui/saveLoadDialog';
-import { showNewGameFlow, hideNewGameFlow, isNewGameFlowOpen, type NewGameParams, type NewGameAdvancedOptions } from './ui/newGameFlow';
+import { showNewGameFlow, hideNewGameFlow, isNewGameFlowOpen, returnToSeat2AfterStartRefusal, type NewGameParams, type NewGameAdvancedOptions } from './ui/newGameFlow';
 import type { TempoGry } from './game/tech-tempo';
 import type { GameDifficulty } from './game/difficulty-cost';
 import { scaledResearchCost } from './game/difficulty-cost';
@@ -11918,9 +11919,11 @@ async function boot(): Promise<void> {
         secondHumanCivId?: string;
         /** ABC-Q4: tryb dystansu między dwoma heksami-ludźmi. Bez efektu bez `secondHumanCivId`. */
         humanDistanceMode?: 'blisko' | 'daleko' | 'losowo';
+        /** Reuse the read-only plan staged before new-game state is committed. */
+        prebuiltPlan?: ReturnType<typeof buildClusterStartPlan>;
       },
     ): void {
-      const plan = buildClusterStartPlan({
+      const plan = opts?.prebuiltPlan ?? buildClusterStartPlan({
         map,
         civs: data.civs,
         seed,
@@ -52029,7 +52032,17 @@ async function boot(): Promise<void> {
     // Menu is a fixed overlay (z-index:500); game renders underneath.
     // -----------------------------------------------------------------------
 
+    function resolveEffectiveNewGameStartSettings(params: NewGameParams) {
+      return resolveNewGameStartSettings(params, {
+        clampMiastaPanstwaCount,
+        defaultCivTypesFromMapLabel,
+        defaultMiastaPanstwaFromMapLabel,
+        typSwiataFromMenuLabel,
+      });
+    }
+
     function applyMenuParams(params: NewGameParams): void {
+      const startSettings = resolveEffectiveNewGameStartSettings(params);
       // R-WEB-BATTLE-HIT-MODE-SETTING-Q1: tryb trafień z parametrów gry (brak pola = losowe).
       setActiveHitMode(normalizeHitMode(params.advanced?.hitMode));
       // R-WEB-ECONOMY-IMPROVEMENT-GROWTH-WITH-ERA-NEWGAME-TOGGLE-Q1: brak pola = WYL. (stałe ulepszenia).
@@ -52039,24 +52052,11 @@ async function boot(): Promise<void> {
       setAllianceDifficulty(params.advanced?.allianceDifficulty);
       // R-WEB-CULT-REL-IMPL-Q1: brak pola = tryb zgodności (dzisiejsze Szczęście, bez linii Prawa).
       setCulturaReligiaLevel(params.advanced?.kulturaReligiaLevel, params.advanced?.kulturaReligiaLevelAI);
-      const VALID_TYP: TypSwiata[] = ['kontynenty', 'pangea', 'wyspy', 'ziemia'];
-      const resolveTypSwiata = (): TypSwiata => {
-        const raw = params.typSwiata || typSwiataFromMenuLabel(params.worldType || 'Kontynenty');
-        return VALID_TYP.includes(raw as TypSwiata) ? (raw as TypSwiata) : 'kontynenty';
-      };
-      _menuTypSwiata = resolveTypSwiata();
+      _menuTypSwiata = startSettings.worldType;
       _menuEpochId = params.epochId || 'kamien';
 
       // Map UI difficulty string to engine difficulty key
-      const diffMap: Record<string, 'easy' | 'normal' | 'hard'> = {
-        'Łatwy': 'easy',
-        'Normalny': 'normal',
-        'Trudny': 'hard',
-        'easy': 'easy',
-        'normal': 'normal',
-        'hard': 'hard',
-      };
-      const diff = diffMap[params.difficulty] ?? 'normal';
+      const diff = startSettings.difficulty;
       _menuDifficulty = diff;
       startRevealRadius = startRevealRadiusForDifficulty(diff);
 
@@ -52105,21 +52105,15 @@ async function boot(): Promise<void> {
           `[NewGame] civId2 '${params.civId2}' identyczne z civId gracza 1 — zignorowane (ABC-Q3)`,
         );
       }
-      _menuMapSize = params.mapSize || 'Standardowy';
-      _menuCivTypesCount = params.civTypesCount || defaultCivTypesFromMapLabel(_menuMapSize);
+      _menuMapSize = startSettings.mapSize;
+      _menuCivTypesCount = startSettings.civTypesCount;
       _menuSelectedAiCivIds = Array.isArray(params.selectedAiCivIds) ? [...params.selectedAiCivIds] : [];
       // P-USTAWIENIA-MIASTA-PANSTWA-WYLACZONE-Q1 (Maciej 2026-09-03): "Wyłączone" w
       // "Trudność miast-państw" zeruje efektywną liczbę miast-państw NIEZALEŻNIE od
       // suwaka/presetu cityStatesCount|rivals — dlatego jest to gałąź PRZED łańcuchem
       // `||` poniżej (0 jest falsy w JS, więc zwykły OR i tak przepuściłby do
       // wartości domyślnej, gdyby ktoś po prostu przekazał cityStatesCount:0).
-      _menuCityStates = csOverrideRaw === 'off'
-        ? clampMiastaPanstwaCount(0, true)
-        : clampMiastaPanstwaCount(
-          params.cityStatesCount
-          || parseInt(String(params.rivals), 10)
-          || defaultMiastaPanstwaFromMapLabel(_menuMapSize),
-        );
+      _menuCityStates = startSettings.cityStatesCount;
       _menuRivals = _menuCityStates;
       _menuWorldDensity = params.worldDensity ?? { ...DEFAULT_WORLD_DENSITY };
       _menuWorldDetail = params.worldDetail ?? 'medium';
@@ -52602,6 +52596,78 @@ async function boot(): Promise<void> {
     }
 
     async function doStartGame(params: NewGameParams): Promise<void> {
+      // Stage the candidate world and cluster start before touching the current
+      // campaign. The second-seat planner can legally return no reservation on
+      // a constrained map; in that case keep the old map/state and return to
+      // the seat picker so the player can change distance or retry.
+      const newSeed = params.seed > 0 ? params.seed : Math.floor(Math.random() * 1e9);
+      const startSettings = resolveEffectiveNewGameStartSettings(params);
+      const stagedMapSize = startSettings.mapSize;
+      const stagedWorldType = startSettings.worldType;
+      const stagedWorldLabel = params.worldType || stagedWorldType;
+      const stagedMapStartedAt = performance.now();
+      const stagedLoading = showMapLoadingOverlay({
+        seed: newSeed,
+        rozmiarLabel: stagedMapSize,
+        typLabel: stagedWorldLabel,
+      });
+      let stagedMap;
+      try {
+        stagedMap = await generujSwiatAsync(
+          newSeed,
+          rozmiarFromMenuLabel(stagedMapSize),
+          stagedWorldType,
+          {
+            worldDensity: params.worldDensity,
+            worldDetail: params.worldDetail ?? 'medium',
+            mapSizeMenuLabel: stagedMapSize,
+            landFraction: (params.landFractionPercent ?? defaultLandFractionPercentForTyp(stagedWorldType)) / 100,
+            difficulty: startSettings.difficulty,
+            civTypesCount: startSettings.civTypesCount,
+            cityStatesCount: startSettings.cityStatesCount,
+            villageRewardsEnabled: params.villageRewardsEnabled ?? true,
+          },
+          (faza, pct, phaseNum, phaseTotal) => {
+            stagedLoading.setProgress(faza, pct, phaseNum, phaseTotal);
+          },
+        );
+      } catch (err) {
+        stagedLoading.showError(formatCaughtError(err) || 'Błąd generacji mapy', () => {
+          stagedLoading.hide();
+          void doStartGame(params);
+        });
+        return;
+      }
+
+      let stagedStartPlan: ReturnType<typeof buildClusterStartPlan>;
+      try {
+        stagedStartPlan = buildClusterStartPlan({
+          map: stagedMap,
+          civs: data.civs,
+          seed: newSeed,
+          playerCivId: params.civId,
+          rywaleNaKlaster: startSettings.cityStatesCount,
+          aktywneTypy: startSettings.civTypesCount,
+          startEpochId: params.epochId || 'kamien',
+          cityNamesPools: data.cityNamesPools,
+          preferredCivIds: params.selectedAiCivIds,
+          secondHumanCivId: params.civId2,
+          humanDistanceMode: params.humanDistanceMode,
+        });
+      } catch (err) {
+        stagedLoading.hide();
+        if (params.civId2) {
+          returnToSeat2AfterStartRefusal(formatCaughtError(err) || 'Nie można przygotować startu drugiego gracza. Zmień wybór i spróbuj ponownie.');
+          return;
+        }
+        throw err;
+      }
+      if (params.civId2 && (!stagedStartPlan.secondPlayerStartHex || stagedStartPlan.secondPlayerOwnerId === null)) {
+        stagedLoading.hide();
+        returnToSeat2AfterStartRefusal('Nie znaleziono legalnego miejsca dla drugiego gracza. Zmień odległość startową i spróbuj ponownie.');
+        return;
+      }
+
       // R-WEB-DIPLO-DEALS-SENSIBLE-Q1 (B1): opcja z ekranu nowej gry (domyślnie ON).
       dealsEndTurnGateEnabled = params.dealsEndTurnGate ?? true;
       // R-WEB-SETTINGS-ADMINISTRATORS-WIZARD-Q1: opcja „Administratorzy” z kreatora nowej gry (domyślnie WYŁĄCZONE).
@@ -52640,40 +52706,11 @@ async function boot(): Promise<void> {
       player.pieniadzMnoznik = 1;
       console.log('[NewGame] Tech wcześniejszych epok:', player.zbadane.size, '· epoka start=', params.epochId || 'kamien');
 
-      // Regenerate map with size + typ + seed from menu params
-      const rozmiar = rozmiarFromMenuLabel(_menuMapSize);
-      const newSeed = params.seed > 0 ? params.seed : Math.floor(Math.random() * 1e9);
       _gameSeed = newSeed;
-      // C1/C2: generacja mapy asynchronicznie w Web Workerze + panel postępu „Tworzenie świata".
-      const loadWallT0 = performance.now();
-      const loading = showMapLoadingOverlay({
-        seed: newSeed,
-        rozmiarLabel: _menuMapSize,
-        typLabel: params.worldType || _menuTypSwiata,
-      });
-      const typLabel = params.worldType || _menuTypSwiata;
-      let newMap;
-      let mapGenHandoffMs = 0;
-      const mapGenWallT0 = performance.now();
-      try {
-        newMap = await generujSwiatAsync(newSeed, rozmiar, _menuTypSwiata, {
-          worldDensity: _menuWorldDensity,
-          worldDetail: _menuWorldDetail,
-          mapSizeMenuLabel: _menuMapSize,
-          landFraction: (params.landFractionPercent ?? 30) / 100,
-          difficulty: _menuDifficulty,
-          civTypesCount: _menuCivTypesCount,
-          cityStatesCount: _menuCityStates,
-          villageRewardsEnabled: params.villageRewardsEnabled ?? true,
-        }, (faza, pct, phaseNum, phaseTotal) => {
-          loading.setProgress(faza, pct, phaseNum, phaseTotal);
-        });
-      } catch (err) {
-        loading.showError(formatCaughtError(err) || 'Błąd generacji mapy', () => { loading.hide(); void doStartGame(params); });
-        return;
-      }
-      mapGenHandoffMs = Math.max(0, Math.round(performance.now() - mapGenWallT0) - (newMap.mapGenTimings?.total ?? 0));
-      map = newMap;
+      const loading = stagedLoading;
+      const typLabel = stagedWorldLabel;
+      const mapGenHandoffMs = Math.max(0, Math.round(performance.now() - stagedMapStartedAt) - (stagedMap.mapGenTimings?.total ?? 0));
+      map = stagedMap;
       ensureDepositEraMeta(map.hexes);
 
       // Rebuild scene with new map (dispose old scene first)
@@ -52896,6 +52933,7 @@ async function boot(): Promise<void> {
         // włączył hot-seatu (zero regresji, dokładnie jak dziś).
         secondHumanCivId: params.civId2,
         humanDistanceMode: params.humanDistanceMode,
+        prebuiltPlan: stagedStartPlan,
       });
       initAllAiOwnersForNewGame(params.epochId || 'kamien');
       reconcileAllOwnerErasFromResearch();
