@@ -2,11 +2,27 @@
 // zamknięcie -> 2D + map-view://changed), wejście przez przezroczysty webview (XTest -> input.js ->
 // gpu3d_input), format powierzchni (stderr), gpu3d_input bez uprawnień event. Nie zmienia produktu.
 // Użycie: NATIVE_DRIVER_URL=... node run-gpu3d-proba.mjs <binarka> <katalog-wyjścia>  (DISPLAY ustawiony)
+//         node run-gpu3d-proba.mjs --dry-run  (bez aplikacji: wypisuje plan i konfigurację, rc=0)
+// Env: APP_STDERR = plik stderr aplikacji (ślad LoopStats), CIV_HARNESS_WM = nazwa uruchomionego WM albo puste.
+// R-CLAUDE-R3D-HARNESS-PROBA4-20261222: licznik wejścia z civMap3dInput.stats() + LoopStats (nie podmiana invoke).
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import path from 'node:path';
-const [APP, OUT] = process.argv.slice(2);
+import { READ_INPUT_STATS, parseLoopStatsTrace, deltaStats, p2Verdict, p1Verdict } from './gpu3d-proba-lib.mjs';
+const DRY = process.argv.includes('--dry-run');
+const [APP, OUT] = process.argv.slice(2).filter(a => a !== '--dry-run');
+const WM = process.env.CIV_HARNESS_WM || '';
+const APP_STDERR = process.env.APP_STDERR || '';
+if (DRY) {
+  console.log(JSON.stringify({ dryRun: true, driver: process.env.NATIVE_DRIVER_URL || 'http://127.0.0.1:4444', app: APP || null,
+    wm: WM || null, focus: WM ? 'mierzony' : 'NIE_ZMIERZONO (brak WM)', appStderr: APP_STDERR || null,
+    licznikJs: READ_INPUT_STATS, licznikRust: 'gpu3d: trace: input #n ... accepted|rejected (CIV_GPU3D_TRACE)',
+    punkty: ['p1 okno map3d pokaż/ukryj/fokus/zamknięcie', 'p2 wejście XTest -> input.js -> LoopStats + zmiana obrazu', 'p4 nadawca/capability'] }, null, 2));
+  process.exit(0);
+}
+if (!APP || !OUT) { console.error('użycie: node run-gpu3d-proba.mjs <binarka> <katalog-wyjścia> | --dry-run'); process.exit(2); }
+const rustStats = () => { try { return APP_STDERR ? parseLoopStatsTrace(fs.readFileSync(APP_STDERR, 'utf8')) : null; } catch { return null; } };
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const base = process.env.NATIVE_DRIVER_URL || 'http://127.0.0.1:4444';
 const M3D = 'Civ The Game - 3D map', MAIN = 'Civ The Game';
@@ -55,9 +71,9 @@ try {
   note(x11('close', M3D)); await sleep(1500);
   const afterClose = { map3d: xstate().map3d, toggle: await toggle(), events: await exec('return window.__mv'), mapView: await inv('get_map_view', {}) };
   note('po zamknięciu: ' + JSON.stringify(afterClose));
-  res.points.p1 = { steps, afterClose,
-    pass: a2d.x && !a2d.x.mapped && a2d.t.view === '2d' && a3d.x && a3d.x.mapped && a3d.x.focused && a3d.t.view === '3d'
-      && afterClose.map3d && !afterClose.map3d.mapped && afterClose.toggle.view === '2d' && afterClose.events.includes('2d') };
+  const v1 = p1Verdict({ a2d, a3d, afterClose, wm: WM });
+  note(`p1: wm=${WM || 'brak'} focus=${v1.focus} pass=${v1.pass}`);
+  res.points.p1 = { steps, afterClose, wm: WM || null, focus: v1.focus, pass: v1.pass };
   // przywróć 3D do punktów 2 i 4
   await clickToggle('klik -> 3D (do wejścia)');
   // Punkt 2/4: okno map3d - licznik wywołań gpu3d_input i wynik
@@ -65,18 +81,23 @@ try {
   await j('POST', `/session/${sid}/window`, { handle: m3dH });
   const href = await exec('return location.href');
   note('webview map3d: ' + href + ' __TAURI__=' + await exec('return !!window.__TAURI__'));
-  await exec(`window.__gi={ok:0,err:[]};const c=window.__TAURI__.core,o=c.invoke.bind(c);c.invoke=function(cmd,a){const p=o(cmd,a);if(cmd==='gpu3d_input'){p.then(()=>window.__gi.ok++,e=>window.__gi.err.push(String(e)))}return p};return true`);
+  // licznik: civMap3dInput.stats() (core zamrożony - podmiana invoke liczy 0) + LoopStats ze śladu stderr
+  const js0 = await exec(READ_INPUT_STATS); const rs0 = rustStats();
+  note('licznik PRZED: js=' + JSON.stringify(js0) + ' rust=' + JSON.stringify(rs0));
   await sleep(500);
   const f0 = shotRoot('02-przed-wejsciem'); const s0 = cropStats(f0, '02');
   note(x11('drag', M3D)); await sleep(1500);
   const f1 = shotRoot('03-po-przeciagnieciu'); const s1 = cropStats(f1, '03');
   note(x11('wheel', M3D, '-5')); await sleep(1500);
   const f2 = shotRoot('04-po-kolku'); const s2 = cropStats(f2, '04');
-  const gi = await exec('return window.__gi');
+  await sleep(500);
+  const js1 = await exec(READ_INPUT_STATS); const rs1 = rustStats();
+  const jsDelta = js1 ? deltaStats(js0, js1) : null; const rustDelta = rs1 ? deltaStats(rs0, rs1) : null;
   const dDrag = diff(path.join(OUT, '02-map3d.png'), path.join(OUT, '03-map3d.png'));
   const dWheel = diff(path.join(OUT, '03-map3d.png'), path.join(OUT, '04-map3d.png'));
-  note(`gpu3d_input z input.js: ok=${gi.ok} err=${JSON.stringify(gi.err.slice(0, 3))}; piksele zmienione: przeciągnięcie=${dDrag} kółko=${dWheel}; stat ${JSON.stringify([s0, s1, s2])}`);
-  res.points.p2 = { gi, dDrag, dWheel, crops: [s0, s1, s2], pass: gi.ok > 0 && gi.err.length === 0 && dDrag > 0 && dWheel > 0 };
+  const v2 = p2Verdict({ jsDelta, rustDelta, dDrag, dWheel });
+  note(`gpu3d_input: js=${JSON.stringify(jsDelta)} (lastError=${JSON.stringify(js1 && js1.lastError)}) rust=${JSON.stringify(rustDelta)}; piksele zmienione: przeciągnięcie=${dDrag} kółko=${dWheel}; powody=${JSON.stringify(v2.reasons)}; stat ${JSON.stringify([s0, s1, s2])}`);
+  res.points.p2 = { js: { before: js0, after: js1, delta: jsDelta }, rust: { before: rs0, after: rs1, delta: rustDelta }, dDrag, dWheel, crops: [s0, s1, s2], reasons: v2.reasons, pass: v2.pass };
   // Punkt 4: bezpośrednie wywołanie z map3d (capability bez uprawnień) i z main (odrzucenie po nadawcy)
   const direct = await inv('gpu3d_input', { input: { kind: 'keyDown', key: 'w' } });
   const directUp = await inv('gpu3d_input', { input: { kind: 'keyUp', key: 'w' } });
@@ -84,7 +105,8 @@ try {
   await j('POST', `/session/${sid}/window`, { handle: mainH });
   const fromMain = await inv('gpu3d_input', { input: { kind: 'keyDown', key: 'w' } });
   note(`p4: map3d keyDown=${JSON.stringify(direct)} keyUp=${JSON.stringify(directUp)} map3d event.listen=${JSON.stringify(evPerm)} main=${JSON.stringify(fromMain)}`);
-  res.points.p4 = { direct, directUp, evPerm, fromMain, pass: 'ok' in direct && 'ok' in directUp && 'err' in evPerm && 'err' in fromMain && /rejected/.test(fromMain.err) };
+  const rs4 = rustStats(); note('p4: LoopStats po odrzuceniu z main: ' + JSON.stringify(rs4));
+  res.points.p4 = { direct, directUp, evPerm, fromMain, rust: rs4, pass: 'ok' in direct && 'ok' in directUp && 'err' in evPerm && 'err' in fromMain && /rejected/.test(fromMain.err) };
 } catch (e) { note('BŁĄD: ' + (e && e.stack || e)); res.error = String(e); }
 finally {
   if (sid) { try { await j('DELETE', `/session/${sid}`); } catch {} }

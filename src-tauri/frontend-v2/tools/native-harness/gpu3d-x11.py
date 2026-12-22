@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pomocnik X11 próby gpu3d (R-CLAUDE-R3D-NATYWNA-PROBA-20261221), python-xlib.
+"""Pomocnik X11 próby gpu3d (R-CLAUDE-R3D-NATYWNA-PROBA-20261221; WM: R-CLAUDE-R3D-HARNESS-PROBA4-20261222), python-xlib.
 Komendy: state | close <tytuł> | drag <tytuł> | wheel <tytuł> <n> (n<0 = w górę).
 state: JSON z oknami top-level (tytuł, map_state, geometria) i fokusem wejścia."""
 import json, sys, time
@@ -16,12 +16,24 @@ def name(w):
         return w.get_wm_name() or ''
     except Exception: return ''
 
+def info(w):
+    a = w.get_attributes(); g = w.get_geometry()
+    t = w.translate_coords(root, 0, 0)  # pozycja bezwzględna (pod WM okno klienta siedzi w ramce)
+    return {'id': w.id, 'name': name(w), 'mapped': a.map_state == X.IsViewable,
+            'x': -t.x, 'y': -t.y, 'w': g.width, 'h': g.height}
+
 def tops():
+    """Okna top-level; pod menedżerem okien (ramki bez nazwy) schodzi do nazwanego klienta w ramce."""
     out = []
     for w in root.query_tree().children:
-        a = w.get_attributes(); g = w.get_geometry()
-        out.append({'id': w.id, 'name': name(w), 'mapped': a.map_state == X.IsViewable,
-                    'x': g.x, 'y': g.y, 'w': g.width, 'h': g.height})
+        if name(w): out.append(info(w)); continue
+        stack = [(c, 1) for c in w.query_tree().children]
+        while stack:
+            c, depth = stack.pop()
+            if name(c): out.append(info(c)); break
+            if depth < 3: stack.extend((cc, depth + 1) for cc in c.query_tree().children)
+        else:
+            out.append(info(w))
     return out
 
 def find(title):
@@ -30,14 +42,15 @@ def find(title):
     return c[0]
 
 def focus_top():
+    """Id okna z tops() zawierającego fokus wejścia (z WM fokus dostaje klient, bez WM okno top-level)."""
+    ids = {w['id'] for w in tops()}
     f = d.get_input_focus().focus
     try:
-        while f and f.id != root.id:
-            p = f.query_tree().parent
-            if p.id == root.id: return f.id
-            f = p
+        while f and getattr(f, 'id', None) not in ids and f.id != root.id:
+            f = f.query_tree().parent
     except Exception: pass
-    return getattr(f, 'id', None)
+    fid = getattr(f, 'id', None)
+    return fid if fid in ids else None
 
 cmd = sys.argv[1]
 if cmd == 'state':
