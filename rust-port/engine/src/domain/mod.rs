@@ -1,8 +1,10 @@
 //! Domain building blocks shared by future engine systems.
 
+pub mod ai_army_seeks_army;
 pub mod ai_diplomacy_turn;
 pub mod ai_era_unit_promotion;
 pub mod ai_general_war_campaign;
+pub mod ai_home_war;
 pub mod ai_march_guard;
 pub mod ai_move_range;
 pub mod ai_peace_city_offer;
@@ -15,6 +17,7 @@ pub mod ai_turn_profile;
 pub mod ai_turn_purchase;
 pub mod ai_turn_research;
 pub mod ai_war_march_plan;
+pub mod ai_war_rules;
 pub mod ai_zakup_jednostki;
 pub mod alliance_war_obligation;
 pub mod army_consolidation;

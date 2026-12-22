@@ -17,21 +17,28 @@
 //! - `firstStep` = trasa (`computePath`) + `farthestStepWithinBudget`: cel `Move` to najdalszy heks trasy w budzecie
 //!   ruchu (wykonawca przechodzi trase do wyczerpania budzetu w jednej komendzie).
 //!
-//! ## Jawne odstepstwa (NIE parytet; czesc B albo brak danych w stanie sesji)
-//! 1. Wojna i walka: brak `engageableEnemyUnits/Cities` - `canEngageOwner` = false (pokoj), wiec brak `attack`,
-//!    marszu na miasta, obrony domu, kampanii wodza, zakupu jednostek (`build` jednostki jest tylko planowany),
-//!    badan i dyplomacji. `underThreat` (promien `ekspansja_zagroz_zasieg`) JEST liczony.
-//! 2. `canAfford`/`itemCost`/zapasy surowcow, `territoryNodes` (miasta przygraniczne, ulepszenia, forty),
-//!    kompozycja armii (`civType`) - brak w stanie sesji. `civAiProfile`, `powerRank`, `powerOfOwner` i
-//!    `marchGuard` niesie [`AiTurnOpts`] (R-CLAUDE-TURA-AI-D-B, `ai_turn_profile.rs`/`ai_march_guard.rs`):
-//!    `decide_ai_turn_core`/`decide_ai_turn_session` = opcje nieobecne (premie panelu = 0, `ekspansywnosc` = 0,
-//!    `sklonnoscDoPodboju` = 2, brak straznika); faza AI sesji przekazuje je przez `*_with`.
-//! 3. Wioski, rzeki i zloza: stan sesji ich nie ma (`findNearestVillage` = brak, `rzeka` = false).
-//! 4. Epoka wlasciciela = 1 dla `availableProduction` i `civEra` (stan sesji nie sledzi epoki per wlasciciel).
-//! 5. Generalowie (`isGeneral`) nie istnieja w stanie: zbiorka zawsze do stolicy.
-//! 6. Liczba wolnych miast-panstw (`countFreeIndependentCityStates`): wlasciciele miast spoza `state.players`.
+//! ## War (R-CLAUDE-TURA-AI-D-B2-20261222, B2a)
+//! `engageableEnemyUnits/Cities` = owners in relation `wojna`: adjacent attack, march on cities, home defense
+//! (4b2), flank units, wartime concentration and front merge ([`crate::domain::ai_war_rules`]), then the two
+//! `decideAITurn` overlays (`overlays`): `applyHomeWarPriorities` ([`crate::domain::ai_home_war`]) and
+//! `applyArmySeeksEnemyArmy` ([`crate::domain::ai_army_seeks_army`]).
+//!
+//! ## Jawne odstepstwa (NIE parytet; brak danych w stanie sesji albo czesc B2b)
+//! 1. Brak mgly AI (`visibleHexes`), wiosek, `rememberedTargets`, barbarzyncow, miast-panstw AI
+//!    (`decideDefensiveCopyTurn`), wojen wymuszonych epoki (`forcedWar`) i celow klastra.
+//! 2. B2b (nieprzeportowane): all-in na stolice (`warAllInCapital.ts`, wlaczony w grze przez `main.ts`),
+//!    kampania wodza, forty, ulepszenia, dyplomacja AI, oblezenie/szturm, wykonanie prosb o przemarsz.
+//! 3. `canAfford`/`itemCost`/zapasy surowcow, kompozycja armii (`civType`) - czesciowo brak w stanie sesji.
+//!    `civAiProfile`, `powerRank`, `powerOfOwner`, `marchGuard`, `territoryNodes` i pamiec obrony domu niesie
+//!    [`AiTurnOpts`] (`ai_turn_profile.rs`/`ai_march_guard.rs`): `decide_ai_turn_core`/`decide_ai_turn_session` =
+//!    opcje nieobecne (premie panelu = 0, `ekspansywnosc` = 0, `sklonnoscDoPodboju` = 2, brak straznika,
+//!    terytorium = promien miast, brak histerezy); faza AI sesji przekazuje je przez `*_with`.
+//! 4. Wioski, rzeki i zloza: stan sesji ich nie ma (`findNearestVillage` = brak, `rzeka` = false).
+//! 5. Epoka wlasciciela = 1 dla `availableProduction` i `civEra` (stan sesji nie sledzi epoki per wlasciciel).
+//! 6. Generalowie (`isGeneral`), transport morski (`seaRaider`, `embarked`) nie istnieja w stanie.
+//! 7. Liczba wolnych miast-panstw (`countFreeIndependentCityStates`): wlasciciele miast spoza `state.players`.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::OnceLock;
 
 use serde_json::Value;
@@ -43,6 +50,14 @@ use crate::domain::ai_move_range::farthest_step_within_budget;
 use crate::domain::ai_turn::AiCommand;
 use crate::domain::ai_turn_profile::{
     power_goal_founding_interval, production_score_boosts, treasury_praca_for_founding, AiTurnOpts,
+};
+use crate::domain::ai_war_rules::{
+    assign_home_defenders, cluster_units_by_proximity, eligible_for_concentration,
+    home_defender_pool, is_flanking_unit, is_home_defense_threat, nearest_unit,
+    plan_army_concentration, plan_army_front_merge, CONCENTRATION_RADIUS,
+};
+use crate::domain::army_consolidation::{
+    army_consolidation_home_group_size, ARMY_CONSOLIDATION_ENABLED,
 };
 use crate::domain::building_costs::p6_7b::{
     can_afford_building_stock, scale_cost_by_epoch, unit_stock_cost, BuildingStockSource,
@@ -64,7 +79,11 @@ use crate::domain::territory::{is_in_territory, CityNode};
 use crate::domain::turn_war_epoch::{empire_epoch_for_owner, game_start_era, owner_era_facts};
 use crate::domain::{CityId, PlayerId};
 
+mod overlays;
+
 const SCOUT_TYPE_ID: &str = "Zwiadowca";
+/// Web `AI_FRONT_DETECTION_VICINITY_HEX` (also the default radius of `isEnemyNearOwnTerritory`).
+const FRONT_DETECTION_VICINITY_HEX: i64 = 8;
 const AI_EARLY_SCOUT_TARGET: usize = 2;
 const AI_EARLY_SCOUT_REPEAT_PENALTY: f64 = 80.0;
 const AI_LOCAL_PHASE_MAX_TURN: u32 = 20;
@@ -308,8 +327,17 @@ pub(crate) fn is_civilian(unit: &RuchJednostka) -> bool {
 }
 
 /// Web `isScoutUnit` (`ai.ts:1304`).
-fn is_scout(unit: &RuchJednostka) -> bool {
+pub(crate) fn is_scout(unit: &RuchJednostka) -> bool {
     unit.type_id.as_deref() == Some(SCOUT_TYPE_ID) || unit.category == "zwiadowca"
+}
+
+/// Inputs of the wartime army muster (concentration and front merge).
+struct WarMuster<'a> {
+    my: &'a [&'a CCity],
+    my_units: &'a [&'a RuchJednostka],
+    enemy_units: &'a [&'a RuchJednostka],
+    defenders: &'a BTreeMap<String, &'a RuchJednostka>,
+    excluded: &'a HashSet<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -1149,12 +1177,22 @@ impl<'a> Ctx<'a> {
         dr: i32,
         allow_friendly: bool,
     ) -> Option<(i32, i32)> {
-        let occ = build_move_occupancy(&self.units, unit.owner_id, &[unit.id.as_str()]);
+        self.first_step_among(&self.units, unit, (dq, dr), allow_friendly)
+    }
+
+    /// [`Ctx::first_step`] against a given roster (the army-seeks-army overlay simulates earlier moves).
+    fn first_step_among(
+        &self,
+        units: &[RuchJednostka],
+        unit: &RuchJednostka,
+        (dq, dr): (i32, i32),
+        allow_friendly: bool,
+    ) -> Option<(i32, i32)> {
+        let occ = build_move_occupancy(units, unit.owner_id, &[unit.id.as_str()]);
         let mut blocked = occ.blocked.clone();
         let mut end_blocked = end_blocked_keys(&occ);
         if allow_friendly
-            && self
-                .units
+            && units
                 .iter()
                 .any(|u| u.owner_id == unit.owner_id && u.id != unit.id && (u.q, u.r) == (dq, dr))
         {
@@ -1255,7 +1293,7 @@ impl<'a> Ctx<'a> {
     /// Web `isEnemyNearOwnTerritory(q, r, myCities, map, 8)` (`ai.ts:3283`): wrog (miasto) w promieniu 8 heksow od
     /// obszaru terytorium wlasnych miast (heksy mapy w promieniu `radius + 8` od miasta, lub samo miasto w 8).
     fn enemy_near_own_territory(&self, q: i32, r: i32, my: &[&CCity]) -> bool {
-        const MAX_DIST: i64 = 8;
+        const MAX_DIST: i64 = FRONT_DETECTION_VICINITY_HEX;
         for city in my {
             let node = CityNode::city(city.q, city.r, f64::from(city.pop));
             let radius = crate::domain::terrain::city_territory_radius(&node) as i64;
@@ -1320,6 +1358,92 @@ impl<'a> Ctx<'a> {
         best.map(|(c, _)| c)
     }
 
+    /// Web wartime concentration (`planArmyConcentration`, then `planArmyFrontMerge` over the rest):
+    /// emits the muster moves and marks the units that must not receive any other order this turn.
+    fn concentrate_for_war(
+        &self,
+        muster: &WarMuster<'_>,
+        deferred: &mut HashSet<String>,
+        out: &mut Vec<AiCommand>,
+    ) {
+        let concentration = plan_army_concentration(self.owner, muster.my_units, muster.excluded);
+        if let Some(plan) = &concentration {
+            deferred.extend(plan.deferred_unit_ids.iter().cloned());
+            for unit_id in &plan.move_unit_ids {
+                self.push_muster_move(muster.my_units, unit_id, plan.rally, out);
+            }
+        }
+        let mut excluded = muster.excluded.clone();
+        if let Some(plan) = &concentration {
+            excluded.extend(plan.unit_ids.iter().cloned());
+        }
+        excluded.extend(
+            muster
+                .my_units
+                .iter()
+                .filter(|u| is_engaged(u, muster.enemy_units))
+                .map(|u| u.id.clone()),
+        );
+        // Only barbarian threats (web `ownerId === 0`) already covered by a home defender are not a front.
+        let covered: HashSet<&str> = muster
+            .defenders
+            .values()
+            .filter(|t| t.owner_id == 0)
+            .map(|t| t.id.as_str())
+            .collect();
+        let fronts = self.count_threat_fronts(muster, &covered);
+        let preferred = concentration
+            .as_ref()
+            .map(|plan| (plan.rally.0, plan.rally.1, plan.unit_ids.len()));
+        for order in plan_army_front_merge(
+            self.owner,
+            muster.my_units,
+            &excluded,
+            fronts.max(1),
+            preferred,
+        ) {
+            self.push_muster_move(muster.my_units, &order.unit_id, order.toward, out);
+            deferred.insert(order.unit_id);
+        }
+    }
+
+    fn push_muster_move(
+        &self,
+        my_units: &[&RuchJednostka],
+        unit_id: &str,
+        toward: (i32, i32),
+        out: &mut Vec<AiCommand>,
+    ) {
+        let Some(unit) = my_units.iter().find(|u| u.id == unit_id) else {
+            return;
+        };
+        if let Some((q, r)) = self.first_step(unit, toward.0, toward.1, true) {
+            out.push(AiCommand::Move {
+                unit_id: unit.id.parse().unwrap_or_default(),
+                to_q: q,
+                to_r: r,
+            });
+        }
+    }
+
+    /// Web `countThreatFronts`: clusters of enemy units near own territory or an own unit.
+    fn count_threat_fronts(&self, muster: &WarMuster<'_>, covered: &HashSet<&str>) -> usize {
+        let nearby: Vec<&RuchJednostka> = muster
+            .enemy_units
+            .iter()
+            .copied()
+            .filter(|eu| !covered.contains(eu.id.as_str()))
+            .filter(|eu| {
+                self.enemy_near_own_territory(eu.q, eu.r, muster.my)
+                    || muster
+                        .my_units
+                        .iter()
+                        .any(|u| dist(eu.q, eu.r, u.q, u.r) <= FRONT_DETECTION_VICINITY_HEX)
+            })
+            .collect();
+        cluster_units_by_proximity(&nearby, CONCENTRATION_RADIUS).len()
+    }
+
     fn plan_units(&self, my: &[&CCity], out: &mut Vec<AiCommand>) {
         let my_units = self.my_units();
         let local = self.local_expansion_phase(my);
@@ -1339,6 +1463,51 @@ impl<'a> Ctx<'a> {
             .filter(|c| c.owner != self.owner && self.war_owners.contains(&c.owner))
             .collect();
 
+        // Web `ai.ts` 4b2 (home defense), flank units and the wartime concentration / front merge.
+        let city_hexes: Vec<(i32, i32)> = my.iter().map(|c| (c.q, c.r)).collect();
+        let home_threats: Vec<&RuchJednostka> = enemy_units
+            .iter()
+            .copied()
+            .filter(|eu| {
+                my.iter()
+                    .any(|c| is_home_defense_threat(eu.q, eu.r, c.q, c.r, c.pop))
+            })
+            .collect();
+        let group_size = if ARMY_CONSOLIDATION_ENABLED {
+            usize::try_from(army_consolidation_home_group_size()).unwrap_or(1)
+        } else {
+            1
+        };
+        let defenders = assign_home_defenders(
+            &home_threats,
+            &home_defender_pool(&my_units),
+            &city_hexes,
+            group_size,
+        );
+        let mut excluded: HashSet<String> = defenders.keys().cloned().collect();
+        if !enemy_units.is_empty() || !enemy_cities.is_empty() {
+            excluded.extend(
+                my_units
+                    .iter()
+                    .filter(|u| is_flanking_unit(u))
+                    .map(|u| u.id.clone()),
+            );
+        }
+        // Web `consolidationPeace`: with the consolidation flag on, peace uses only the capital muster.
+        if at_war || !ARMY_CONSOLIDATION_ENABLED {
+            self.concentrate_for_war(
+                &WarMuster {
+                    my,
+                    my_units: &my_units,
+                    enemy_units: &enemy_units,
+                    defenders: &defenders,
+                    excluded: &excluded,
+                },
+                &mut deferred,
+                out,
+            );
+        }
+
         // Zbiorka armii w pokoju (ARMY_CONSOLIDATION_ENABLED = true); w wojnie `consolidationPeace` = false.
         let capital = my
             .iter()
@@ -1355,12 +1524,10 @@ impl<'a> Ctx<'a> {
                 .iter()
                 .copied()
                 .filter(|u| {
-                    u.ruch_left > 0.0
-                        && !is_civilian(u)
-                        && !u.in_garnizon
-                        && u.oblega_city_id.as_deref().is_none_or(str::is_empty)
-                        && u.embarked != Some(true)
-                        && u.category != "galera"
+                    !excluded.contains(&u.id)
+                        && !deferred.contains(&u.id)
+                        && !is_engaged(u, &enemy_units)
+                        && eligible_for_concentration(u, self.owner)
                 })
                 .collect();
             if !candidates.is_empty() {
@@ -1406,6 +1573,8 @@ impl<'a> Ctx<'a> {
             // (stabilne sortowanie, brak innych kryteriow).
             (scout_rank, super_rank)
         });
+        // Web `handledThreatIds`: threats already attacked this turn.
+        let mut handled_threats: HashSet<&str> = HashSet::new();
         for unit in sorted {
             if unit.ruch_left <= 0.0 || deferred.contains(&unit.id) {
                 continue;
@@ -1431,6 +1600,7 @@ impl<'a> Ctx<'a> {
                         unit_id: id,
                         target_unit_id: enemy.id.parse().unwrap_or_default(),
                     });
+                    handled_threats.insert(enemy.id.as_str());
                     continue;
                 }
             }
@@ -1447,7 +1617,35 @@ impl<'a> Ctx<'a> {
                     continue;
                 }
             }
-            // 4c: marsz na miasto wroga (`ai.ts:4478-4575`); bez obrony domu, wodzow i `rememberedTargets`.
+            // 4b2: the assigned home defender closes on its threat unless another unit already attacked it.
+            if let Some(threat) = defenders.get(&unit.id) {
+                if !handled_threats.contains(threat.id.as_str()) {
+                    if let Some((q, r)) = self.first_step(unit, threat.q, threat.r, false) {
+                        out.push(AiCommand::Move {
+                            unit_id: id,
+                            to_q: q,
+                            to_r: r,
+                        });
+                        continue;
+                    }
+                }
+            }
+            // Flank units close on the nearest enemy unit within their remaining movement.
+            if is_flanking_unit(unit) {
+                if let Some(enemy) = nearest_unit(unit.q, unit.r, &enemy_units) {
+                    if dist(unit.q, unit.r, enemy.q, enemy.r) as f64 <= unit.ruch_left {
+                        if let Some((q, r)) = self.first_step(unit, enemy.q, enemy.r, false) {
+                            out.push(AiCommand::Move {
+                                unit_id: id,
+                                to_q: q,
+                                to_r: r,
+                            });
+                            continue;
+                        }
+                    }
+                }
+            }
+            // 4c: marsz na miasto wroga (`ai.ts:4478-4575`); bez wodzow i `rememberedTargets`.
             if let Some(target) = self.march_target(unit, my, &enemy_cities) {
                 let nearest_enemy = enemy_units
                     .iter()
@@ -1534,6 +1732,14 @@ impl<'a> Ctx<'a> {
     }
 }
 
+/// Web `isWithinAttackRange` against any engageable unit: adjacent, attacker not embarked.
+fn is_engaged(unit: &RuchJednostka, enemies: &[&RuchJednostka]) -> bool {
+    unit.embarked != Some(true)
+        && enemies
+            .iter()
+            .any(|eu| dist(unit.q, unit.r, eu.q, eu.r) == 1)
+}
+
 fn is_civilian_name(name: &str) -> bool {
     matches!(name, "Zwiadowca" | "Osadnik" | "Robotnik")
 }
@@ -1597,5 +1803,8 @@ fn decide_with(
     }
     ctx.plan_units(&my, &mut commands);
     commands.push(AiCommand::EndTurn);
+    // Web `decideAITurn` (`ai.ts:3479`): the two war overlays have the last word over unit orders.
+    ctx.apply_home_war_priorities(&my, &mut commands);
+    ctx.apply_army_seeks_army(&my, &mut commands);
     commands
 }

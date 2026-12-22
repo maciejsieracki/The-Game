@@ -48,6 +48,7 @@ writeFileSync(
     `export { trimPathToStackRoom } from '${src}/game/army-stack-limit';`,
     `export { buildingStockCost, canAffordBuildingStock, ownerResourceStockAll } from '${src}/game/building-stock-cost';`,
     `export { createAiMarchGuard } from '${src}/game/ai-march-guard';`,
+    `export { resetHomeWarMemory } from '${src}/game/ai-war-home-defense';`,
     `export { civAiProfileForTyp } from '${src}/game/civ-ai-data';`,
     `export { loadCivMatrix } from '${src}/game/civ-matrix';`,
     `export { canAffordUnitRecruitFull } from '${src}/game/economy-upkeep';`,
@@ -173,6 +174,8 @@ function decide(sc, units, cities, map, built) {
     });
     opts.marchGuard = guard;
   }
+  // The module-level home-war hysteresis must not leak between scenarios.
+  B.resetHomeWarMemory();
   const raw = B.decideAITurn(sc.ai, units, cities, map, data, opts);
   return { raw, stats: guard ? { ...guard.stats } : null };
 }

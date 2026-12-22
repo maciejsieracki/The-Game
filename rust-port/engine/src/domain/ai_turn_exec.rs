@@ -30,12 +30,14 @@
 //! RNG: planista jest deterministyczny, wykonawca nie losuje (web: `Math.random` w fazie AI tylko poza
 //! decyzjami: id rekrutow, rzut klastra PM `hard`, barbarzyncy).
 
+use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::OnceLock;
 
 use crate::data::buildings_tech::parse_buildings;
 use crate::data::economy_society::parse_miasto_params;
 use crate::data::units_combat::parse_units;
+use crate::domain::ai_home_war::HomeWarMemory;
 use crate::domain::ai_march_guard::{AiMarchGuard, MarchGuardStats, PassageRequest};
 use crate::domain::ai_move_range::truncate_path_within_budget;
 use crate::domain::ai_turn::{
@@ -719,6 +721,15 @@ fn run_phase_with(state: &mut PlayableState, session: bool) -> AiPhaseReport {
         } else {
             decide_ai_turn_core(state, owner)
         };
+        // Home-war hysteresis the planner updated for this owner (untouched memory is not stored).
+        if let Some(memory) = opts.home_war_memory.as_ref().map(RefCell::borrow) {
+            if *memory != HomeWarMemory::default() {
+                state
+                    .stores
+                    .ai_home_war_memory_by_owner
+                    .insert(owner.get(), memory.clone());
+            }
+        }
         let mut report =
             execute_ai_commands_with(state, owner, &commands, opts.march_guard.as_ref());
         if let Some(guard) = opts.march_guard.as_ref() {

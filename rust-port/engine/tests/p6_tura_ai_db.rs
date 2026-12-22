@@ -231,6 +231,7 @@ fn opts_of(sc: &Value, state: &PlayableState, owner: PlayerId) -> AiTurnOpts {
         power_rank,
         power_of_owner,
         march_guard,
+        ..AiTurnOpts::default()
     }
 }
 

@@ -117,7 +117,7 @@ fn coeffs() -> &'static UnitPowerCoeffs {
 }
 
 /// Web `data.units.find(u => u.Jednostka === typeId)`: pierwszy wiersz o nazwie.
-fn unit_record(type_id: &str) -> Option<&'static UnitRecord> {
+pub(crate) fn unit_record(type_id: &str) -> Option<&'static UnitRecord> {
     units_table().iter().find(|rec| rec.jednostka == type_id)
 }
 
