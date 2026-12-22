@@ -365,6 +365,7 @@ fn check_fog(ctx: &GpuContext, fog: SceneFog, name: &str) {
     let fx = FrameEffects {
         shadow: None,
         fog: Some(fog),
+        aces_exposure: None,
     };
     let img = render(ctx, &batches, &fx);
     img.save_png(&out_dir().join(format!("fog_{name}.png")))

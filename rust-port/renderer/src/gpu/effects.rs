@@ -356,6 +356,10 @@ pub struct FrameEffects {
     pub shadow: Option<ShadowSettings>,
     /// Scene fog; `None` = `scene.fog = null`.
     pub fog: Option<SceneFog>,
+    /// `renderer.toneMapping = ACESFilmicToneMapping` with this
+    /// `toneMappingExposure`; `None` = three's default `NoToneMapping`
+    /// (the world map, roblox style).
+    pub aces_exposure: Option<f64>,
 }
 
 impl FrameEffects {
@@ -363,6 +367,7 @@ impl FrameEffects {
     pub const NONE: Self = Self {
         shadow: None,
         fog: None,
+        aces_exposure: None,
     };
 
     /// Shadows and fog of the web world map (roblox style) for render
@@ -375,12 +380,14 @@ impl FrameEffects {
                 .shadows_enabled
                 .then(|| ShadowSettings::web_roblox(preset.shadow_map_size, cols, rows)),
             fog: Some(SceneFog::web_roblox(preset)),
+            aces_exposure: None,
         }
     }
 
     /// Uniform floats appended to the scene block of `terrain.wgsl`: shadow
     /// matrix (16), shadow params (enabled, map size, bias, normal bias), fog
-    /// colour + mode, fog near / far / density.
+    /// colour + mode, fog near / far / density, tone mapping (enabled,
+    /// exposure).
     #[must_use]
     #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
     pub fn uniform_floats(&self) -> Vec<f32> {
@@ -398,6 +405,10 @@ impl FrameEffects {
         match &self.fog {
             Some(f) => v.extend_from_slice(&f.uniform_floats()),
             None => v.extend_from_slice(&[0.0; 8]),
+        }
+        match self.aces_exposure {
+            Some(e) => v.extend_from_slice(&[1.0, e as f32, 0.0, 0.0]),
+            None => v.extend_from_slice(&[0.0, 1.0, 0.0, 0.0]),
         }
         v
     }

@@ -39,7 +39,7 @@ use super::draw::{render_batches_with, render_batches_with_target, DrawCamera, M
 use super::effects::{FrameEffects, SceneFog, ShadowSettings};
 use super::error::GpuError;
 use super::image::RgbaImage;
-use super::lighting::SceneLights;
+use super::lighting::{DirLight, SceneLights};
 use super::objects::scene_batches;
 use super::wgpu;
 use crate::battle::field::{
@@ -214,7 +214,82 @@ pub fn battle_effects(field: &BattleField) -> FrameEffects {
             ],
             density: field.env.fog_density,
         }),
+        aces_exposure: (field.renderer.tone_mapping == ACES_FILMIC_TONE_MAPPING)
+            .then_some(field.renderer.tone_mapping_exposure),
     }
+}
+
+/// `THREE.ACESFilmicToneMapping`.
+pub const ACES_FILMIC_TONE_MAPPING: u32 = 4;
+
+/// The battle lights (`:3439-3466`: ambient, hemisphere, sun, fill) read
+/// from `field.lights` in the form the mesh shader uploads them: ambient
+/// lights summed, the first hemisphere light (direction = its normalised
+/// position), the first two directional lights (direction = position −
+/// `target.position`, normalised). Colours are linear × intensity.
+#[must_use]
+pub fn battle_lights(field: &FieldScene) -> SceneLights {
+    let scaled = |c: crate::terrain::color::Color, i: f64| [c.r * i, c.g * i, c.b * i];
+    let unit = |v: [f64; 3]| {
+        let l = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
+        if l > 0.0 {
+            v.map(|c| c / l)
+        } else {
+            [0.0, 1.0, 0.0]
+        }
+    };
+    let pos = |id: usize| {
+        field
+            .scene
+            .nodes
+            .get(id)
+            .map_or([0.0; 3], |n| [n.position.x, n.position.y, n.position.z])
+    };
+    let none = DirLight {
+        color: [0.0; 3],
+        direction: [0.0, 1.0, 0.0],
+    };
+    let mut out = SceneLights {
+        ambient: [0.0; 3],
+        hemi_sky: [0.0; 3],
+        hemi_ground: [0.0; 3],
+        hemi_direction: [0.0, 1.0, 0.0],
+        directional: [none, none],
+    };
+    let mut hemi_seen = false;
+    let mut dir_count = 0;
+    for l in &field.lights {
+        match &l.kind {
+            LightKind::Ambient => {
+                let c = scaled(l.color, l.intensity);
+                for (a, v) in out.ambient.iter_mut().zip(c) {
+                    *a += v;
+                }
+            }
+            LightKind::Hemisphere { ground } if !hemi_seen => {
+                hemi_seen = true;
+                out.hemi_sky = scaled(l.color, l.intensity);
+                out.hemi_ground = scaled(*ground, l.intensity);
+                out.hemi_direction = unit(pos(l.node));
+            }
+            LightKind::Directional {
+                target_position, ..
+            } if dir_count < 2 => {
+                let p = pos(l.node);
+                out.directional[dir_count] = DirLight {
+                    color: scaled(l.color, l.intensity),
+                    direction: unit([
+                        p[0] - target_position.x,
+                        p[1] - target_position.y,
+                        p[2] - target_position.z,
+                    ]),
+                };
+                dir_count += 1;
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 /// A [`PickCamera`] aimed at the middle of the playable box from `dist`.
@@ -242,8 +317,8 @@ pub fn battle_clear_color(field: &BattleField) -> [f64; 4] {
 }
 
 /// Renders the static battle scene (`field.field`) offscreen with the web
-/// world lights ([`SceneLights::web_roblox`]) on the scene background, with
-/// the battle shadows and fog ([`battle_effects`]); `camera` is normally
+/// battle lights ([`battle_lights`]) and ACES tone mapping on the scene
+/// background, with the battle shadows and fog ([`battle_effects`]); `camera` is normally
 /// `field.camera` ([`BattleCamera`]).
 ///
 /// # Errors
@@ -262,7 +337,7 @@ pub fn render_battle_field(
         height,
         &battle_batches(&field.field),
         camera,
-        &SceneLights::web_roblox(),
+        &battle_lights(&field.field),
         battle_clear_color(field),
         &battle_effects(field),
     )
@@ -289,7 +364,7 @@ pub fn render_battle_field_texture(
         height,
         &battle_batches(&field.field),
         camera,
-        &SceneLights::web_roblox(),
+        &battle_lights(&field.field),
         battle_clear_color(field),
         &battle_effects(field),
     )
