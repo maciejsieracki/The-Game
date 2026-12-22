@@ -98,11 +98,12 @@ pub use plates::{
     cached_plate_textures, overlay_batches, overlay_world_matrices, plate_texture,
     unit_plate_batches,
 };
-pub use rivers::{river_batches, river_label, RiverFog, RIVER_LABEL};
+pub use rivers::{map_scene_river_batches, river_batches, river_label, RiverFog, RIVER_LABEL};
 pub use session_map::{
     fog_of_war_from_sets, render_session_map, render_session_map_fogged,
     render_session_world_cached, render_session_world_fogged, session_map_batches,
-    session_object_batches, session_sky_batches, session_world_batches, SessionMapStats,
+    session_object_batches, session_object_batches_with, session_sky_batches,
+    session_world_batches, SessionDraw, SessionMapStats,
 };
 pub use sky::{sky_decor_batches, sky_map_span, SKY_LABEL};
 pub use sprites::{canvas_texture, export_sprite_batches, glyph_texture, SpriteDraw};

@@ -18,6 +18,9 @@ use super::rivers::{river_batches, RiverFog};
 use super::sky::sky_decor_batches;
 use super::terrain::{terrain_batches, TerrainBatch};
 use super::wonders::wonder_batches;
+use std::collections::HashSet;
+
+use crate::core::zoom_lod::ZoomLodFlags;
 use crate::pick::camera::PickCamera;
 use crate::session_map::objects::SessionObjects;
 use crate::session_map::SessionTerrain;
@@ -120,6 +123,49 @@ pub fn render_session_map_fogged(
     Ok((image, stats, show))
 }
 
+/// Zoom LOD and `setFog` options of the session object pass
+/// (R-CLAUDE-R3D-RZEKI-OKNO-LOD): `zoomFlags.styledDecor`,
+/// `zoomFlags.rivers` (`zoomLod.ts:50-115`, `applyZoomLodDecor`,
+/// `scene.ts:3431-3508`), `landReveal` and `riverRevealKeys` of `setFog`
+/// (`scene.ts:3531-3532`, `main.ts:13491-13494`).
+#[derive(Clone, Copy, Debug)]
+pub struct SessionDraw<'a> {
+    /// `zoomFlags.styledDecor` (forest / jungle clumps, solids, coast).
+    pub styled_decor: bool,
+    /// `zoomFlags.rivers` (river ribbons; `false` only at LOD level 4).
+    pub rivers: bool,
+    /// `opts.landReveal` of `setFog`.
+    pub land_reveal: bool,
+    /// `opts.riverRevealKeys` of `setFog` (`lastRiverRevealKeys`).
+    pub river_reveal_keys: Option<&'a HashSet<String>>,
+}
+
+impl SessionDraw<'_> {
+    /// Options with only `styledDecor` set: rivers on (LOD 0-3), `setFog`
+    /// without options.
+    #[must_use]
+    pub const fn styled(styled_decor: bool) -> Self {
+        Self {
+            styled_decor,
+            rivers: true,
+            land_reveal: false,
+            river_reveal_keys: None,
+        }
+    }
+
+    /// Options of the zoom LOD `flags` (`setZoomLod`), `setFog` without
+    /// options.
+    #[must_use]
+    pub const fn from_zoom(flags: &ZoomLodFlags) -> Self {
+        Self {
+            styled_decor: flags.styled_decor,
+            rivers: flags.rivers,
+            land_reveal: false,
+            river_reveal_keys: None,
+        }
+    }
+}
+
 /// Draw batches of the session map objects (R-CLAUDE-R3D-MGLA-WOJNY-B), in
 /// the web scene insertion order: river ribbons (`buildScene`,
 /// `scene.ts:2860-2995`, fogged like `applyZoomLodDecor`, R-CLAUDE-R3D-RZEKI-GPU),
@@ -127,16 +173,40 @@ pub fn render_session_map_fogged(
 /// `fog`, only with `styled_decor`), improvements / deposits / villages,
 /// wonders, cities, city outlines, unit tokens. Objects hidden by the fog
 /// (`visible = false`) produce no batch; forest clumps keep their instance
-/// slot with `ZERO_MATRIX`.
+/// slot with `ZERO_MATRIX`. Rivers on, `setFog` without options: see
+/// [`session_object_batches_with`].
 #[must_use]
 pub fn session_object_batches(
     objects: &SessionObjects,
     fog: &FogSets,
     styled_decor: bool,
 ) -> Vec<MeshBatch> {
-    let river_fog = RiverFog::from_sets(fog, objects.hexes(), false, None);
-    let mut out = river_batches(&objects.rivers, &river_fog);
-    if styled_decor {
+    session_object_batches_with(objects, fog, &SessionDraw::styled(styled_decor))
+}
+
+/// [`session_object_batches`] under the zoom LOD / `setFog` options `draw`
+/// (R-CLAUDE-R3D-RZEKI-OKNO-LOD): no river batch while `zoomFlags.rivers` is
+/// off (`waterMesh.visible = bankMesh.visible = zoomFlags.rivers && …`,
+/// `scene.ts:3464-3506`); the river fog follows `landReveal` and
+/// `riverRevealKeys`.
+#[must_use]
+pub fn session_object_batches_with(
+    objects: &SessionObjects,
+    fog: &FogSets,
+    draw: &SessionDraw<'_>,
+) -> Vec<MeshBatch> {
+    let mut out = if draw.rivers {
+        let river_fog = RiverFog::from_sets(
+            fog,
+            objects.hexes(),
+            draw.land_reveal,
+            draw.river_reveal_keys,
+        );
+        river_batches(&objects.rivers, &river_fog)
+    } else {
+        Vec::new()
+    };
+    if draw.styled_decor {
         out.extend(forest_batches(&objects.forests, Some(fog)));
     }
     out.extend(map_object_batches(&objects.map_objects));

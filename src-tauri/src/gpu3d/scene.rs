@@ -4,22 +4,28 @@
 //! The scene comes from the production `RenderClient` (the same adapter the
 //! 2D/IPC path uses: `GetRenderMap` once per session, `GetRenderFrame` per
 //! state change), so the 3D window shows exactly what the engine state says:
-//! terrain prisms, unit tokens, city models and city outlines. Rivers, fog
-//! tint, decor, labels and plates are follow-up topics (R3D-RZEKI-MGLA,
-//! R3D-CUDA, ...): the batches of those exist in the renderer, wiring them in
-//! is not part of this topic.
+//! terrain prisms, river ribbons (under the fog of war and `riverRevealKeys`
+//! of the frame, gated by `zoomFlags.rivers`, R-CLAUDE-R3D-RZEKI-OKNO-LOD),
+//! unit tokens, city models and city outlines. Decor, labels and plates are
+//! follow-up topics.
 
 use std::sync::{Arc, Mutex};
 
 use civ_client::{MapDetailQuality, MapScene, RenderClient};
 use civ_renderer::camera::CameraController;
+use civ_renderer::core::zoom_lod::{
+    normalized_zoom_t, resolve_zoom_lod_level, zoom_lod_flags, ZoomLodFlags,
+};
 use civ_renderer::gpu::draw::{render_batches, render_batches_with_target};
 use civ_renderer::gpu::{
-    city_batches, city_outline_batches, map_scene_clear_color, map_scene_terrain_batches,
-    unit_batches, wgpu, FrameEffects, GpuContext, MeshBatch, RgbaImage, SceneLights,
+    city_batches, city_outline_batches, map_scene_clear_color, map_scene_river_batches,
+    map_scene_terrain_batches, unit_batches, wgpu, FrameEffects, GpuContext, MeshBatch, RgbaImage,
+    SceneLights,
 };
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
-use civ_renderer::pick::hex::ClientRect;
+use civ_renderer::pick::hex::{ClientRect, HexCoord};
+use civ_renderer::rivers::{RiverRibbons, DEFAULT_RIVER_RENDER_STAGE};
+use civ_renderer::session_map::rivers::river_ribbons_of_view;
 
 use crate::bridge::{CivEngineAdapter, EngineBridge};
 use crate::EngineBridgeRenderSource;
@@ -34,6 +40,28 @@ pub struct SessionScene {
     client: RenderClient<EngineBridgeRenderSource>,
     generation: u64,
     map_size: (u32, u32),
+    /// River ribbons of the static map (built once, `buildScene`).
+    rivers: RiverRibbons,
+    /// Every map hex (`lastAnyHidden` of the river fog).
+    hexes: Vec<HexCoord>,
+}
+
+/// `zoomFlags` of the camera distance `dist` within `(min_dist, max_dist)`
+/// (`setZoomLod`, `scene.ts:3516-3523`, `main.ts:44289`). Shadows are not
+/// read by the window path (the base preset flag is passed as `false`).
+#[must_use]
+pub fn zoom_flags_at(dist: f64, min_dist: f64, max_dist: f64) -> ZoomLodFlags {
+    zoom_lod_flags(
+        resolve_zoom_lod_level(normalized_zoom_t(dist, min_dist, max_dist)),
+        false,
+    )
+}
+
+/// `zoomFlags` before the first `setZoomLod` (`currentZoomLod = 0`,
+/// `scene.ts:3223-3224`).
+#[must_use]
+pub fn initial_zoom_flags() -> ZoomLodFlags {
+    zoom_lod_flags(resolve_zoom_lod_level(0.0), false)
 }
 
 impl SessionScene {
@@ -57,6 +85,13 @@ impl SessionScene {
             .ok_or_else(|| "RenderClient accepted no map".to_owned())?
             .map();
         let map_size = (map.width, map.height);
+        let rivers = river_ribbons_of_view(map, DEFAULT_RIVER_RENDER_STAGE)
+            .map_err(|e| format!("river ribbons of session {generation}: {e}"))?;
+        let hexes = map
+            .hexes
+            .iter()
+            .map(|h| HexCoord::new(h.coord.q, h.coord.r))
+            .collect();
         if client.scene().is_none() {
             return Err("RenderClient built no scene".to_owned());
         }
@@ -64,6 +99,8 @@ impl SessionScene {
             client,
             generation,
             map_size,
+            rivers,
+            hexes,
         })
     }
 
@@ -103,15 +140,19 @@ impl SessionScene {
             .ok_or_else(|| "renderer scene is not built".to_owned())
     }
 
-    /// Draw batches of the objects on the terrain (units, cities, outlines),
-    /// in the draw order of the web scene: units, cities, outlines.
+    /// Draw batches of the objects on the terrain (river ribbons, units,
+    /// cities, outlines), in the draw order of the web scene: rivers
+    /// (`buildScene`), units, cities, outlines. The rivers follow the fog of
+    /// the last frame and its `riverRevealKeys`, and are left out while
+    /// `zoom.rivers` is off (`applyZoomLodDecor`, `scene.ts:3431-3508`).
     ///
     /// # Errors
     ///
     /// When the scene was not built.
-    pub fn object_batches(&self) -> Result<Vec<MeshBatch>, String> {
+    pub fn object_batches(&self, zoom: &ZoomLodFlags) -> Result<Vec<MeshBatch>, String> {
         let scene = self.scene()?;
-        let mut batches = unit_batches(scene.units());
+        let mut batches = map_scene_river_batches(&self.rivers, scene, &self.hexes, zoom.rivers);
+        batches.extend(unit_batches(scene.units()));
         batches.extend(city_batches(scene.cities()));
         batches.extend(city_outline_batches(scene.cities()));
         Ok(batches)
@@ -257,7 +298,9 @@ mod tests {
             scene.terrain_layers().expect("terrain") > 0,
             "terrain prisms"
         );
-        let objects = scene.object_batches().expect("objects");
+        let objects = scene
+            .object_batches(&super::initial_zoom_flags())
+            .expect("objects");
         // A fresh session may have no city/unit yet; the draw order contract is
         // checked by the renderer tests, here only that the mapping runs.
         assert!(objects.iter().all(|b| !b.label.is_empty()));
@@ -292,7 +335,9 @@ mod tests {
         };
         let (engine, generation) = engine_with_session();
         let scene = SessionScene::load(engine, generation).expect("load");
-        let objects = scene.object_batches().expect("objects");
+        let objects = scene
+            .object_batches(&super::initial_zoom_flags())
+            .expect("objects");
         let camera = world_camera(scene.map_size(), 320, 200);
         let image = scene
             .render(&ctx, 320, 200, &objects, &camera)
@@ -379,7 +424,9 @@ mod tests {
             }
             Err(other) => panic!("unexpected GPU error: {other}"),
         };
-        let objects = scene.object_batches().expect("objects");
+        let objects = scene
+            .object_batches(&super::initial_zoom_flags())
+            .expect("objects");
         let camera = world_camera(scene.map_size(), 1280, 800);
         let image = scene
             .render(&ctx, 1280, 800, &objects, &camera)
@@ -400,5 +447,131 @@ mod tests {
         eprintln!("gpu3d window frame: sea-coloured px = {sea_n}, green land px = {green_n}");
         assert_eq!(sea_n, 0, "no ocean backdrop over unknown hexes");
         assert!(green_n > 1000, "the known land is drawn: {green_n}");
+    }
+
+    /// R-CLAUDE-R3D-RZEKI-OKNO-LOD: the window path of a fresh 168x120
+    /// session draws the river ribbons like the web: under the fog of war of
+    /// the frame (`riverHidden = isHidden && !riverRevealKeys.has`), with the
+    /// start reveal keys of the engine (`startRevealKeysForRiverFog`), and
+    /// only while `zoomFlags.rivers` (LOD 0-3; off at level 4).
+    #[test]
+    fn window_rivers_follow_fog_reveal_keys_and_zoom_lod() {
+        use civ_renderer::gpu::{river_batches, RiverFog, RIVER_LABEL};
+        let (engine, generation) = engine_with_session();
+        let scene = SessionScene::load(engine, generation).expect("load");
+        assert_eq!(scene.map_size(), (168, 120), "default session map");
+        let map = scene.scene().expect("scene");
+        let (fog, land_reveal) = map.last_fog().expect("frame fog");
+        let reveal = map.last_river_reveal_keys();
+        assert!(fog.fog_on);
+        assert!(
+            !scene.rivers.entries.is_empty(),
+            "the session map has rivers"
+        );
+        let count = |b: &[MeshBatch]| -> (usize, usize) {
+            let r: Vec<_> = b
+                .iter()
+                .filter(|b| b.label.starts_with(RIVER_LABEL))
+                .collect();
+            (r.len(), r.iter().map(|b| b.indices.len()).sum())
+        };
+        let full = count(&river_batches(&scene.rivers, &RiverFog::off()));
+        let no_keys = count(&river_batches(
+            &scene.rivers,
+            &RiverFog::from_sets(fog, scene.hexes.iter().copied(), land_reveal, None),
+        ));
+        let lod0 = initial_zoom_flags();
+        let objects = scene.object_batches(&lod0).expect("objects");
+        let window = count(&objects);
+        eprintln!(
+            "rivers: entries = {}, full (no fog) = {full:?}, fog without keys = {no_keys:?}, \
+             window (fog + reveal keys {}) = {window:?}",
+            scene.rivers.entries.len(),
+            reveal.map_or(0, std::collections::HashSet::len),
+        );
+        assert!(
+            window.1 < full.1,
+            "rivers under the unknown area are hidden"
+        );
+        assert!(window.1 >= no_keys.1, "reveal keys only add river quads");
+        if let Some(keys) = reveal {
+            assert!(!keys.is_empty(), "start reveal circle");
+        }
+
+        // Zoom LOD: rivers on at levels 0-3, off at level 4 (`zoomLod.ts`).
+        let (min_d, max_d) = (10.0, 110.0);
+        for (dist, on) in [(10.0, true), (60.0, true), (85.0, true), (110.0, false)] {
+            let z = zoom_flags_at(dist, min_d, max_d);
+            assert_eq!(z.rivers, on, "zoomFlags.rivers at dist {dist}");
+            let n = count(&scene.object_batches(&z).expect("objects")).0;
+            assert_eq!(n > 0, on && window.0 > 0, "river batches at dist {dist}");
+        }
+        let far = scene
+            .object_batches(&zoom_flags_at(max_d, min_d, max_d))
+            .expect("objects");
+        assert_eq!(count(&far), (0, 0), "no river at LOD 4");
+        assert_eq!(
+            far.len(),
+            objects.len() - window.0,
+            "only rivers are LOD-gated"
+        );
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d window rivers]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        // Close-up over the visible rivers (the whole-map start camera is at
+        // the far LOD and the start-area rivers are sub-pixel there).
+        let (mut sx, mut sz, mut n) = (0.0_f64, 0.0_f64, 0.0_f64);
+        for b in objects.iter().filter(|b| b.label.starts_with(RIVER_LABEL)) {
+            for &i in &b.indices {
+                let i = i as usize * 3;
+                sx += f64::from(b.positions[i]);
+                sz += f64::from(b.positions[i + 2]);
+                n += 1.0;
+            }
+        }
+        let rect = ClientRect {
+            left: 0.0,
+            top: 0.0,
+            width: 1280.0,
+            height: 800.0,
+        };
+        let mut controller = CameraController::for_world_map(168, 120, rect);
+        controller.focus_at(sx / n.max(1.0), sz / n.max(1.0), Some(18.0));
+        let (dmin, dmax) = controller.dist_limits();
+        assert!(
+            zoom_flags_at(controller.focus_state().dist, dmin, dmax).rivers,
+            "rivers on at the close-up distance"
+        );
+        let camera = controller.pick_camera(far_clip_roblox(168, 120));
+        let with = scene
+            .render(&ctx, 1280, 800, &objects, &camera)
+            .expect("render");
+        let without = scene
+            .render(&ctx, 1280, 800, &far, &camera)
+            .expect("render");
+        if let Ok(dir) = std::env::var("CIV_GPU3D_RIVERS_DIR") {
+            let dir = std::path::Path::new(&dir);
+            with.save_png(&dir.join("okno-rzeki-lod0.png"))
+                .expect("png");
+            without
+                .save_png(&dir.join("okno-rzeki-lod4.png"))
+                .expect("png");
+        }
+        let diff = with
+            .data
+            .chunks_exact(4)
+            .zip(without.data.chunks_exact(4))
+            .filter(|(a, b)| a != b)
+            .count();
+        eprintln!("gpu3d window rivers: px differing LOD0 vs LOD4 = {diff}");
+        if window.1 > 0 {
+            assert!(diff > 0, "visible rivers change the frame");
+        }
     }
 }

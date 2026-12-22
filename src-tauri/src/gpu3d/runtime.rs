@@ -20,8 +20,9 @@ use super::battle::{world_input_allowed, BattleOverlay};
 use super::camera::{CameraRig, WindowInput};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::present::{PresentOutcome, PresentPath, Presenter};
-use super::scene::{world_camera, SessionScene, CLEAR_COLOR};
+use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use crate::bridge::{CivEngineAdapter, EngineBridge};
+use civ_renderer::core::zoom_lod::ZoomLodFlags;
 
 type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
 
@@ -146,6 +147,8 @@ pub fn solid_frame(width: u32, height: u32) -> RgbaImage {
 struct World {
     scene: Option<SessionScene>,
     objects: Vec<MeshBatch>,
+    /// `zoomFlags` the `objects` were built with (`setZoomLod`).
+    zoom: ZoomLodFlags,
     image: Option<RgbaImage>,
     texture: Option<wgpu::Texture>,
     battle: BattleOverlay,
@@ -161,8 +164,27 @@ impl World {
             _ => self.scene = Some(SessionScene::load(Arc::clone(engine), generation)?),
         }
         let scene = self.scene.as_ref().ok_or("scene vanished")?;
-        self.objects = scene.object_batches()?;
+        self.objects = scene.object_batches(&self.zoom)?;
         Ok(self.battle.sync_or_report(scene.battle()))
+    }
+
+    /// `setZoomLod(dist, minDist, maxDist)` after a camera change
+    /// (`main.ts:44289`, `scene.ts:3516-3523`): rebuilds the objects only
+    /// when the LOD flags changed (`level === currentZoomLod` returns early).
+    fn set_zoom_lod(&mut self, rig: &CameraRig) -> Result<(), String> {
+        let (Some(focus), Some(controller)) = (rig.focus_state(), rig.controller()) else {
+            return Ok(());
+        };
+        let (min_dist, max_dist) = controller.dist_limits();
+        let zoom = zoom_flags_at(focus.dist, min_dist, max_dist);
+        if zoom == self.zoom {
+            return Ok(());
+        }
+        self.zoom = zoom;
+        if let Some(scene) = self.scene.as_ref() {
+            self.objects = scene.object_batches(&self.zoom)?;
+        }
+        Ok(())
     }
 
     /// Renders the next frame and hands it to `presenter`: on the GPU-copy
@@ -190,6 +212,7 @@ impl World {
             self.texture = None;
             return Ok(());
         }
+        self.set_zoom_lod(rig)?;
         let camera = self.scene.as_ref().map(|scene| {
             rig.pick_camera()
                 .unwrap_or_else(|| world_camera(scene.map_size(), size.0, size.1))
@@ -330,6 +353,7 @@ fn thread_main(args: ThreadArgs) {
     let mut world = World {
         scene: None,
         objects: Vec::new(),
+        zoom: initial_zoom_flags(),
         image: None,
         texture: None,
         battle: BattleOverlay::new(),
