@@ -76,8 +76,9 @@ pub use battle::{
 pub use context::{msaa_support, GpuContext, MSAA_SAMPLES};
 pub use decor::{decor_batches, forest_batches, forest_layer_label, map_object_batches};
 pub use draw::{
-    render_batches, render_batches_cached, render_batches_with, BatchMaterial, BatchTexture,
-    BatchTopology, DrawCamera, FaceSide, MeshBatch, Shading,
+    render_batches, render_batches_cached, render_batches_persistent_target, render_batches_with,
+    BatchMaterial, BatchTexture, BatchTopology, DrawCamera, FaceSide, FrameCacheStats,
+    GpuFrameCache, MeshBatch, Shading,
 };
 pub use effects::{
     casts_shadow, pcf_soft, receives_fog, receives_shadow, shadow_scene_key, FrameEffects,
