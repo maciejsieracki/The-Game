@@ -21,7 +21,12 @@
 //! - `cities`: the base map plus 3 cities (own / enemy at war / neutral)
 //!   with their stat badges (`syncStatChip`) and hex outlines;
 //! - `units`: the base map plus 4 unit tokens with their stat plates (bars);
-//! - `large`: the 168 × 120 fixture, start frame of the world-map camera.
+//! - `large`: the 168 × 120 fixture, start frame of the world-map camera;
+//! - `borders` (R-CLAUDE-R3D-GRANICE-STREF-20261222): the base map plus the
+//!   territory border bands of two owners (own: civ colour + own relation
+//!   colour, neighbour at war: civ colour + `RELATION_BORDER_COLOR_WOJNA`),
+//!   web `buildTerritoryBorderGroup` (`rangeOverlay.ts:810-857`), Rust
+//!   `build_territory_border_group` → `overlay_group_batches`.
 //!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
@@ -58,8 +63,14 @@ use civ_renderer::gpu::{
     session_sky_batches, unit_batches, unit_plate_batches, DrawCamera, FrameEffects, GpuContext,
     GpuError, MeshBatch, QualityTier, RiverFog,
 };
+use civ_renderer::gpu::{overlay_group_batches, TERRITORY_LABEL};
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
 use civ_renderer::models::cities::renderer::{owner_color, City};
+use civ_renderer::models::misc::range::{
+    build_territory_border_group, TerritoryBorderParams, TERRITORY_BORDER_BAND_WIDTH,
+    TERRITORY_BORDER_OPACITY,
+};
+use civ_renderer::models::misc::{HexKeySet, OverlayMap};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::HexCoord;
 use civ_renderer::pick::hex::{axial_to_world, ClientRect, HEX_R};
@@ -69,6 +80,8 @@ use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
 use civ_renderer::session_map::session_fog_sets;
 use civ_renderer::terrain::MapDetailQuality;
+use civ_renderer::view::overlays::RELATION_BORDER_COLOR_WOJNA;
+use civ_renderer::view::terrain as view_terrain;
 use civ_renderer::view::MapUiState;
 use civ_view_model as vm;
 
@@ -291,6 +304,76 @@ fn unit_dto(id: u64, owner: u64, q: i32, r: i32, ruch_left: f64, ruch_max: f64) 
 
 /// Objects of the `cities` / `units` scenes: draw batches (Rust) and the
 /// `scene.json` entries (web).
+/// Civ colour of the own owner of the `borders` scene (`owners[].color`).
+const BORDER_OWN_COLOR: u32 = 0x2f_6fd0;
+/// Civ colour of the neighbour (at war) of the `borders` scene.
+const BORDER_ENEMY_COLOR: u32 = 0xc8_8a2a;
+
+/// The `borders` scene: owner 0 holds the first flat hex and its ring,
+/// owner 1 (at war) the second one and its ring minus owner 0's hexes; the
+/// territory border batches and the `scene.json` `territory` entry (the
+/// `hexKeysByOwner` map plus both colour tables for the web side).
+fn border_scene(full: &fixture::FullMap) -> (Vec<MeshBatch>, serde_json::Value) {
+    const RING: [(i32, i32); 6] = [(1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1)];
+    let map = OverlayMap {
+        hexes: full
+            .view
+            .hexes
+            .iter()
+            .map(|h| ((h.coord.q, h.coord.r), view_terrain(h.teren_bazowy)))
+            .collect(),
+        seed: Some(full.view.seed),
+    };
+    let centres = flat_hexes(full, 2);
+    let mut taken: Vec<(i32, i32)> = Vec::new();
+    let mut by_owner: Vec<(i64, HexKeySet)> = Vec::new();
+    let mut json_owners = Vec::new();
+    for (owner, &(q, r)) in (0_i64..).zip(&centres) {
+        let mut keys = vec![(q, r)];
+        keys.extend(RING.iter().map(|(dq, dr)| (q + dq, r + dr)));
+        keys.retain(|k| map.hexes.contains_key(k) && !taken.contains(k));
+        taken.extend(&keys);
+        let strs: Vec<String> = keys.iter().map(|(q, r)| format!("{q},{r}")).collect();
+        json_owners.push(serde_json::json!({ "ownerId": owner, "hexes": strs }));
+        by_owner.push((owner, HexKeySet::new(&keys)));
+    }
+    let civ = |o: i64| {
+        if o == 0 {
+            BORDER_OWN_COLOR
+        } else {
+            BORDER_ENEMY_COLOR
+        }
+    };
+    // `relationColorFn` (`main.ts:4065-4068`): own → civColorFn(ME()), at war → red.
+    let relation = |o: i64| {
+        if o == 0 {
+            BORDER_OWN_COLOR
+        } else {
+            RELATION_BORDER_COLOR_WOJNA
+        }
+    };
+    let group = build_territory_border_group(
+        &map,
+        &by_owner,
+        &civ,
+        TerritoryBorderParams {
+            band_width: Some(TERRITORY_BORDER_BAND_WIDTH),
+            opacity: Some(TERRITORY_BORDER_OPACITY),
+            relation_band_width: None,
+        },
+        Some(&relation),
+    );
+    let batches = overlay_group_batches(&group, TERRITORY_LABEL);
+    let json = serde_json::json!({
+        "territory": {
+            "byOwner": json_owners,
+            "civColor": [BORDER_OWN_COLOR, BORDER_ENEMY_COLOR],
+            "relationColor": [BORDER_OWN_COLOR, RELATION_BORDER_COLOR_WOJNA],
+        }
+    });
+    (batches, json)
+}
+
 fn object_scene(
     full: &fixture::FullMap,
     compact: &civ_renderer::session_map::CompactSessionMap,
@@ -562,7 +645,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     report(&format!("WEB COMPARE: adapter {}", ctx.describe()));
     let scene = std::env::var("WEB_COMPARE_SCENE").unwrap_or_default();
     assert!(
-        ["", "rivers", "fog", "cities", "units", "large"].contains(&scene.as_str()),
+        ["", "rivers", "fog", "cities", "units", "large", "borders"].contains(&scene.as_str()),
         "unknown WEB_COMPARE_SCENE {scene:?}"
     );
     let (map_w, map_h) = if scene == "large" {
@@ -581,6 +664,9 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let objects = scene == "cities" || scene == "units";
     let (cam, cam_json) = if objects {
         let (c, j) = object_camera(map_w, map_h, &object_hexes(&full, &scene));
+        (c, Some(j))
+    } else if scene == "borders" {
+        let (c, j) = object_camera(map_w, map_h, &flat_hexes(&full, 2));
         (c, Some(j))
     } else {
         (camera(map_w, map_h), None)
@@ -691,7 +777,15 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         object_batches = objs.len();
         assert!(object_batches > 0, "objects drawn");
         batches.extend(objs);
-        json["camera"] = cam_json.expect("object camera");
+        json["camera"] = cam_json.clone().expect("object camera");
+        scene_json = json;
+    }
+    if scene == "borders" {
+        let (borders, mut json) = border_scene(&full);
+        object_batches = borders.len();
+        assert_eq!(object_batches, 4, "identity + relation band of 2 owners");
+        batches.extend(borders);
+        json["camera"] = cam_json.expect("borders camera");
         scene_json = json;
     }
     let draw = || {

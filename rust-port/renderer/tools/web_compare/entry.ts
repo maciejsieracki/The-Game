@@ -1,6 +1,11 @@
 import { buildScene } from './render/scene';
 import { CityRenderer } from './render/cities';
 import { UnitRenderer } from './render/units';
+import {
+  buildTerritoryBorderGroup,
+  TERRITORY_BORDER_BAND_WIDTH,
+  TERRITORY_BORDER_OPACITY,
+} from './render/rangeOverlay';
 // Badge medallion images (R-CLAUDE-R3D-MEDALION-OBRAZY-20261222): the web
 // injects them in main.ts:10361-10362 (civIconSvg(id, 40),
 // leaderPortraitUrl(civId, era)). brandAssets.ts / leaderPortraits.ts load
@@ -101,6 +106,21 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
     const units = new UnitRenderer(res.scene, map);
     units.setCityHexKeys(new Set<string>());
     units.sync(sc.units);
+  }
+  if (sc.territory) {
+    // refreshTerritoryBorderOverlay (main.ts:15582-15616) with the scene's
+    // hexKeysByOwner and colour tables (R-CLAUDE-R3D-GRANICE-STREF-20261222).
+    const t = sc.territory;
+    const byOwner = new Map<number, Set<string>>();
+    for (const o of t.byOwner) byOwner.set(o.ownerId, new Set<string>(o.hexes));
+    res.scene.add(buildTerritoryBorderGroup(
+      map,
+      byOwner,
+      (o: number) => t.civColor[o],
+      TERRITORY_BORDER_BAND_WIDTH,
+      TERRITORY_BORDER_OPACITY,
+      (o: number) => t.relationColor[o],
+    ));
   }
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');

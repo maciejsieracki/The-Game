@@ -6,7 +6,7 @@
 #      $CARGO_TARGET_DIR/web_compare, each scene's results in
 #      $CARGO_TARGET_DIR/web_compare/<scene>),
 #      WEB_COMPARE_SCENES (space separated, default "terrain"; known:
-#      terrain rivers fog cities units large),
+#      terrain rivers fog cities units large borders),
 #      RUN_DIR (optional: copy web/rust/diff png + metrics.json there, into
 #      <scene>/ subfolders),
 #      CHROMIUM_PATH (default /usr/bin/google-chrome).
@@ -30,7 +30,7 @@ FAILED=()
 for SCENE in $SCENES; do
   case "$SCENE" in
     terrain) RUST_SCENE="" ;;
-    rivers|fog|cities|units|large) RUST_SCENE="$SCENE" ;;
+    rivers|fog|cities|units|large|borders) RUST_SCENE="$SCENE" ;;
     *) echo "unknown scene: $SCENE" >&2; exit 2 ;;
   esac
   echo "=== scene $SCENE"
