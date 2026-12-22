@@ -180,6 +180,9 @@ impl World {
             return Ok(());
         };
         let (min_dist, max_dist) = controller.dist_limits();
+        if let Some(scene) = self.scene.as_mut() {
+            scene.set_badge_zoom_lod(focus.dist)?;
+        }
         let zoom = zoom_flags_at(focus.dist, min_dist, max_dist);
         if zoom == self.zoom {
             return Ok(());
@@ -221,27 +224,38 @@ impl World {
             rig.pick_camera()
                 .unwrap_or_else(|| world_camera(scene.map_size(), size.0, size.1))
         });
-        match (&self.scene, camera) {
-            (Some(scene), Some(camera)) if presenter.path() == PresentPath::GpuCopy => {
-                let texture = scene.render_texture(ctx, size.0, size.1, &self.objects, &camera)?;
-                presenter.set_texture(texture.clone());
-                self.texture = Some(texture);
-                self.image = None;
-            }
-            (Some(scene), Some(camera)) => {
-                let image = scene.render(ctx, size.0, size.1, &self.objects, &camera)?;
-                presenter.upload(ctx, &image);
-                self.image = Some(image);
-                self.texture = None;
-            }
+        // City badges are billboards of this frame's camera: appended for
+        // the frame only, then dropped (the cached objects stay as built).
+        let base = self.objects.len();
+        if let (Some(scene), Some(camera)) = (self.scene.as_mut(), camera.as_ref()) {
+            let labels = scene.label_batches(camera, size.0, size.1)?;
+            self.objects.extend(labels);
+        }
+        let drawn = match (&self.scene, camera) {
+            (Some(scene), Some(camera)) if presenter.path() == PresentPath::GpuCopy => scene
+                .render_texture(ctx, size.0, size.1, &self.objects, &camera)
+                .map(|texture| {
+                    presenter.set_texture(texture.clone());
+                    self.texture = Some(texture);
+                    self.image = None;
+                }),
+            (Some(scene), Some(camera)) => scene
+                .render(ctx, size.0, size.1, &self.objects, &camera)
+                .map(|image| {
+                    presenter.upload(ctx, &image);
+                    self.image = Some(image);
+                    self.texture = None;
+                }),
             _ => {
                 let image = solid_frame(size.0, size.1);
                 presenter.upload(ctx, &image);
                 self.image = Some(image);
                 self.texture = None;
+                Ok(())
             }
-        }
-        Ok(())
+        };
+        self.objects.truncate(base);
+        drawn
     }
 
     /// The last frame as RGBA bytes (reads the GPU texture back when the

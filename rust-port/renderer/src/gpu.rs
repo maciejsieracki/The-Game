@@ -107,7 +107,9 @@ pub use session_map::{
     session_world_batches, SessionDraw, SessionMapStats,
 };
 pub use sky::{sky_decor_batches, sky_map_span, SKY_LABEL};
-pub use sprites::{canvas_texture, export_sprite_batches, glyph_texture, SpriteDraw};
+pub use sprites::{
+    canvas_texture, city_badge_sprites, export_sprite_batches, glyph_texture, SpriteDraw,
+};
 pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};
 pub use wgpu;
 pub use wonders::{placed_wonder_scene, wonder_batches};
