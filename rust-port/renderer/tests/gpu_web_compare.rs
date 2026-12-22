@@ -45,14 +45,15 @@ use civ_renderer::gpu::{
     apply_fog_of_war, backdrop_scene_fog, city_badge_sprites, city_batches, city_outline_batches,
     fog_hidden_clear_color, fog_of_war_batches, fog_of_war_from_sets, receives_fog,
     receives_shadow, render_batches_with, river_batches, session_map_batches, session_sky_batches,
-    unit_batches, unit_plate_batches, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
-    RiverFog,
+    unit_batches, unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch,
+    QualityTier, RiverFog,
 };
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
 use civ_renderer::models::cities::renderer::{owner_color, City};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
-use civ_renderer::pick::hex::ClientRect;
 use civ_renderer::pick::hex::HexCoord;
+use civ_renderer::pick::hex::{ClientRect, HEX_R};
+use civ_renderer::pick::three::{Mat4, Quat, Vec3};
 use civ_renderer::session_map::build_session_terrain;
 use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
@@ -88,14 +89,60 @@ fn out_dir() -> PathBuf {
     dir
 }
 
-fn camera(w: u32, h: u32) -> PickCamera {
+/// The camera of the compared frame: the INITIAL camera of the web
+/// `buildScene` (pin `07d2fbd72`, `scene.ts:3088-3090`), which is what
+/// `tools/web_compare/entry.ts` renders with (no `CameraController` sync
+/// before `renderer.render`):
+/// `camDist = max(szerokoscQ, wysokoscR) · R · 1.65` (roblox),
+/// `position = (center.x, camDist · 0.9, center.z + camDist · 0.7)`,
+/// `lookAt(center.x, 0, center.z)` — elevation `atan(0.9 / 0.7)` ≈ 52.125°,
+/// not the 52° of the game camera. Projection (fov 50, near 0.5, far
+/// `farClip`) and the map centre are those of [`PickCamera`].
+///
+/// R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK-20261222: with the 52° game camera the
+/// unit stat plates (bars ~0.55 px tall at this zoom) landed up to 0.07 px
+/// off the web ones, enough to miss the pixel centres the web bars hit.
+#[derive(Clone, Copy)]
+struct WebInitialCamera {
+    pick: PickCamera,
+    cam_dist: f64,
+}
+
+impl WebInitialCamera {
+    fn world(&self) -> Mat4 {
+        let target = Vec3::new(self.pick.target_x, 0.0, self.pick.target_z);
+        let position = Vec3::new(
+            self.pick.target_x,
+            self.cam_dist * 0.9,
+            self.pick.target_z + self.cam_dist * 0.7,
+        );
+        let rot = Mat4::look_at(position, target, Vec3::new(0.0, 1.0, 0.0));
+        Mat4::compose(
+            position,
+            Quat::from_rotation_matrix(&rot),
+            Vec3::new(1.0, 1.0, 1.0),
+        )
+    }
+}
+
+impl DrawCamera for WebInitialCamera {
+    fn view_matrices(&self, width: u32, height: u32) -> (Mat4, Mat4) {
+        let m = self.pick.matrices(f64::from(width), f64::from(height));
+        (self.world(), m.projection)
+    }
+}
+
+fn camera(w: u32, h: u32) -> WebInitialCamera {
     let rect = ClientRect {
         left: 0.0,
         top: 0.0,
         width: f64::from(FRAME_W),
         height: f64::from(FRAME_H),
     };
-    CameraController::for_world_map(w, h, rect).pick_camera(far_clip_roblox(w, h))
+    WebInitialCamera {
+        pick: CameraController::for_world_map(w, h, rect).pick_camera(far_clip_roblox(w, h)),
+        cam_dist: f64::from(w.max(h)) * HEX_R * 1.65,
+    }
 }
 
 /// Flat land hexes (meadow / plains) of `full`, at least 2 hexes from the
@@ -201,7 +248,7 @@ fn object_scene(
     full: &fixture::FullMap,
     compact: &civ_renderer::session_map::CompactSessionMap,
     scene: &str,
-    cam: &PickCamera,
+    cam: &WebInitialCamera,
 ) -> (Vec<MeshBatch>, serde_json::Value) {
     let fog = session_fog_sets(compact, false).expect("fog off");
     let mut objects = SessionObjects::new(compact).expect("objects");
@@ -269,7 +316,11 @@ fn object_scene(
         let sprites =
             city_badge_sprites(&chips, &objects.cities, Some(1.0), &mut textures).expect("paint");
         assert_eq!(sprites.len(), dtos.len(), "one badge per city");
-        batches.extend(sprites.iter().map(|s| s.batch(cam, FRAME_W, FRAME_H)));
+        batches.extend(
+            sprites
+                .iter()
+                .map(|s| s.batch_for_camera_world(&cam.world())),
+        );
     }
     (batches, serde_json::Value::Object(json))
 }

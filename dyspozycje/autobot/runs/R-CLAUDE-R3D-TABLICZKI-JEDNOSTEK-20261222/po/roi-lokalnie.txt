@@ -1,0 +1,15 @@
+=== scene cities
+FULL   MAE=0.34 RMSE=3.75 BAD%(>48)=0.29 SSIM=0.9901 (px=256000, windows=4000)
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI city@10,8 [279,185 39x32] MAE=0.96 RMSE=7.70 BAD%(>48)=0.72 SSIM=0.9771 (px=1247, windows=15) → PASS
+ROI city@12,5 [290,153 36x31] MAE=1.17 RMSE=8.42 BAD%(>48)=0.72 SSIM=0.9840 (px=1114, windows=11) → PASS
+ROI city@13,10 [352,209 34x27] MAE=0.97 RMSE=8.47 BAD%(>48)=0.44 SSIM=0.9595 (px=918, windows=12) → PASS
+ROI 3 rectangle(s) → PASS
+=== scene units
+FULL   MAE=0.34 RMSE=3.73 BAD%(>48)=0.29 SSIM=0.9897 (px=256000, windows=4000)
+THRESHOLDS {"maeMax":8,"badPctMax":12,"ssimMin":0.9} → FRAME PASS
+ROI unit@10,8 [285,190 28x26] MAE=0.74 RMSE=8.39 BAD%(>48)=0.69 SSIM=0.8990 (px=727, windows=8) → FAIL
+ROI unit@12,5 [294,158 28x25] MAE=0.40 RMSE=5.00 BAD%(>48)=0.43 SSIM=0.9505 (px=699, windows=8) → PASS
+ROI unit@13,10 [353,212 31x30] MAE=0.61 RMSE=6.67 BAD%(>48)=0.65 SSIM=0.9806 (px=929, windows=9) → PASS
+ROI unit@15,7 [358,178 30x28] MAE=1.07 RMSE=10.77 BAD%(>48)=1.07 SSIM=0.7810 (px=840, windows=9) → FAIL
+ROI 4 rectangle(s) → FAIL
