@@ -80,3 +80,13 @@ Domyślny katalog wyjścia `out-<znacznik czasu>` jest w `.gitignore` (frontend-
 `node --test tools/native-harness/detect-devurl.test.mjs` (rozpoznawanie strony „Could not connect”),
 `node --check tools/native-harness/run-newgame.mjs`, `bash -n tools/native-harness/run.sh`;
 bez `NATIVE_APP` skrypt kończy się rc=2.
+
+## Próba gpu3d (`run-gpu3d-proba.sh`) — licznik wejścia i WM (R-CLAUDE-R3D-HARNESS-PROBA4-20261222)
+
+- Licznik `gpu3d_input`: `window.civMap3dInput.stats()` (public/map3d/input.js) i LoopStats z śladu stderr
+  `gpu3d: trace: input #n ... accepted|rejected` (`CIV_GPU3D_TRACE=1`). Podmiana `__TAURI__.core.invoke` nie działa
+  (tauri 2.11.5 zamraża `core`).
+- Menedżer okien pod Xvfb: pierwszy dostępny z `openbox matchbox-window-manager fluxbox icewm twm`
+  (`CIV_HARNESS_WM=<nazwa>|none`); bez WM fokus = `NIE_ZMIERZONO` w `wynik.json`, reszta próby biegnie.
+- Suche uruchomienie: `tools/native-harness/run-gpu3d-proba.sh --dry-run`; testy:
+  `node --test tools/native-harness/*.test.mjs`. Plan próby #4: `dyspozycje/autobot/runs/R-CLAUDE-R3D-HARNESS-PROBA4-20261222/PLAN-PROBY-4.md`.
