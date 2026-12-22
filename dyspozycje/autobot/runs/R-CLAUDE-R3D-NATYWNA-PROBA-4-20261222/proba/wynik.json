@@ -1,0 +1,252 @@
+{
+  "points": {
+    "p1": {
+      "steps": [
+        {
+          "label": "klik -> 2D",
+          "toggle": {
+            "disabled": false,
+            "view": "2d",
+            "text": "3D view"
+          },
+          "map3d": {
+            "mapped": false,
+            "focused": false,
+            "w": 1280,
+            "h": 800
+          }
+        },
+        {
+          "label": "klik -> 3D",
+          "toggle": {
+            "disabled": false,
+            "view": "3d",
+            "text": "2D view"
+          },
+          "map3d": {
+            "mapped": true,
+            "focused": true,
+            "w": 1280,
+            "h": 800
+          }
+        },
+        {
+          "label": "klik -> 3D (do wejścia)",
+          "toggle": {
+            "disabled": false,
+            "view": "3d",
+            "text": "2D view"
+          },
+          "map3d": {
+            "mapped": true,
+            "focused": false,
+            "w": 1280,
+            "h": 800
+          }
+        }
+      ],
+      "afterClose": {
+        "map3d": {
+          "mapped": false,
+          "focused": false,
+          "w": 1280,
+          "h": 800
+        },
+        "toggle": {
+          "disabled": false,
+          "view": "2d",
+          "text": "3D view"
+        },
+        "events": [
+          "2d"
+        ],
+        "mapView": {
+          "ok": {
+            "available": true,
+            "view": "2d",
+            "stored": "2d"
+          }
+        }
+      },
+      "wm": "openbox",
+      "focus": true,
+      "pass": true
+    },
+    "p2": {
+      "js": {
+        "before": {
+          "sent": 6,
+          "lastError": null,
+          "ok": 6,
+          "err": 0
+        },
+        "after": {
+          "sent": 35,
+          "lastError": null,
+          "ok": 35,
+          "err": 0
+        },
+        "delta": {
+          "sent": 29,
+          "ok": 29,
+          "err": 0
+        }
+      },
+      "rust": {
+        "before": {
+          "inputs_accepted": 6,
+          "inputs_rejected": 0,
+          "lines": 6,
+          "senders": {
+            "map3d": 6
+          }
+        },
+        "after": {
+          "inputs_accepted": 20,
+          "inputs_rejected": 0,
+          "lines": 20,
+          "senders": {
+            "map3d": 20
+          }
+        },
+        "delta": {
+          "inputs_accepted": 14,
+          "inputs_rejected": 0,
+          "lines": 14
+        }
+      },
+      "dDrag": 14472,
+      "dWheel": 13783,
+      "crops": [
+        {
+          "md5": "bbce587fa0d42fa0e122e89349b179aa",
+          "mean": [
+            11.91,
+            14.07,
+            18.71
+          ],
+          "stddev": [
+            11.79,
+            13.35,
+            10.31
+          ]
+        },
+        {
+          "md5": "e3aa9746f1bae64a58b7a441e13ac3b2",
+          "mean": [
+            11.96,
+            14.17,
+            18.7
+          ],
+          "stddev": [
+            11.79,
+            13.76,
+            9.96
+          ]
+        },
+        {
+          "md5": "91e1eecd084ae18690212572491f8dd4",
+          "mean": [
+            12.11,
+            14.13,
+            19.06
+          ],
+          "stddev": [
+            14.42,
+            14.61,
+            13.75
+          ]
+        }
+      ],
+      "reasons": [],
+      "pass": true
+    },
+    "p4": {
+      "direct": {
+        "ok": null
+      },
+      "directUp": {
+        "ok": null
+      },
+      "evPerm": {
+        "err": "Command plugin:event|listen not allowed by ACL"
+      },
+      "fromMain": {
+        "err": "gpu3d: input from window \"main\" rejected"
+      },
+      "rust": {
+        "inputs_accepted": 20,
+        "inputs_rejected": 1,
+        "lines": 21,
+        "senders": {
+          "map3d": 20,
+          "main": 1
+        }
+      },
+      "pass": true
+    }
+  },
+  "before": {
+    "toggle": {
+      "disabled": false,
+      "view": "3d",
+      "text": "2D view"
+    },
+    "mapView": {
+      "ok": {
+        "available": true,
+        "view": "3d",
+        "stored": "3d"
+      }
+    },
+    "x": {
+      "map3d": {
+        "mapped": true,
+        "focused": true,
+        "w": 1280,
+        "h": 800
+      },
+      "raw": {
+        "windows": [
+          {
+            "id": 4194307,
+            "name": "Civ The Game",
+            "mapped": true,
+            "x": 160,
+            "y": 107,
+            "w": 1280,
+            "h": 800
+          },
+          {
+            "id": 4194338,
+            "name": "Civ The Game - 3D map",
+            "mapped": true,
+            "x": 1,
+            "y": 195,
+            "w": 1280,
+            "h": 800
+          },
+          {
+            "id": 2097439,
+            "name": "Openbox",
+            "mapped": true,
+            "x": -100,
+            "y": -100,
+            "w": 1,
+            "h": 1
+          },
+          {
+            "id": 4194305,
+            "name": "civ-desktop",
+            "mapped": false,
+            "x": 10,
+            "y": 10,
+            "w": 10,
+            "h": 10
+          }
+        ],
+        "focus": 4194338
+      }
+    }
+  }
+}
