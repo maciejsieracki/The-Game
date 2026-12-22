@@ -4200,3 +4200,8 @@ Konsekwencje dla kolejki:
 - Zgoda właściciela: jeden przebieg spike-gpu-embed natywnie pod Xvfb w kontenerze (Linux) + przebieg u właściciela na Windows wg recepty z tematu.
 
 - ECHO H2 (2026-12-21): zgoda na 1 drugi przebieg natywny spike RR-T1 pod Xvfb po R3D-SPIKE-FIX (autopilot).
+
+## 2026-12-22 — TURA-AI-D-B2 (498d6473a): odstępstwa i luki
+- ODSTĘPSTWO (świadome, techniczne): `PlayableStores.ai_home_war_memory_by_owner` zapisywane w sejwie; web trzyma pamięć obrony domu tylko w RAM.
+- LUKA: brak `foundedBy` w stanie sesji → odbite własne miasto klasyfikowane S3 zamiast S1 (ai_home_war.rs:84-94, overlays.rs:117-130). Naprawa: TURA-AI-D-B3.
+- LUKA: brak bramki `hasContactWith`; `at_war` liczy też graczy bez miast (ai_turn_core.rs:1454 vs main.ts:35014). Naprawa: TURA-AI-D-B3.
