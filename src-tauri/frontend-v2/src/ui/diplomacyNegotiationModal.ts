@@ -8,6 +8,7 @@ import type { AudienceAction } from './diplomacyAudience';
 import type { BasketItemDto as BasketItem } from '../viewmodel/types';
 import { staticCatalog } from '../controller/staticCatalog';
 import { DIPLO_1E_SHARED_CSS, ensureDiploBrandScope } from './diploUiSkin';
+import { t as tx } from '../i18n'; // i18n-overlay
 
 /** Web `TempoGry` (`game/tech-tempo.ts`) — klucz `StaticCatalogDto.constants.tempoGry` (jak P5.5 `techTreeView.ts`). */
 type TempoGry = string;
@@ -223,20 +224,20 @@ function sweetenerSectionHtml(ctx: NegotiationModalContext): string {
   const goldMax = Math.max(0, Math.floor(ctx.playerSkarbiec ?? 0));
   const qtyOpts = (ctx.giveQuantityResourceOptions ?? []).filter(o => o.maxQty > 0);
   const resOptions =
-    '<option value="">— brak —</option>'
+    /*q'*/`<option value="">— ${tx('dnml-brak')}</option>`
     + qtyOpts.map(o =>
       '<option value="qty:' + esc(o.id) + '" data-max="' + o.maxQty + '">'
-      + esc(o.label) + ' (ilość, max ' + o.maxQty + ' szt.)</option>',
+      + esc(o.label) + /*q'*/` ${tx('dnml-ilosc-max')} ` + o.maxQty + ' szt.)</option>',
     ).join('');
   return (
     '<div class="cdn-sweetener" style="margin-top:12px;border-top:1px dashed rgba(232,216,138,.18);padding-top:8px">'
-    + '<label style="margin-top:0">Dołóż do umowy (opcjonalnie — słodzik)</label>'
-    + '<p class="cdn-sub">Zwiększa szansę akceptacji — wliczane RAZEM z traktatem.</p>'
-    + numInput('cdn-sw-gold', 'Pieniądze (¤)', 0, 0, goldMax)
-    + '<label>Surowiec</label>'
+    + /*q'*/`<label style="margin-top:0">${tx('dnml-doloz-do-umowy-opcjonalnie')}</label>`
+    + /*q'*/`<p class="cdn-sub">${tx('dnml-zwieksza-szanse-akceptacji-wli')}</p>`
+    + numInput('cdn-sw-gold', tx('dnml-pieniadze'), 0, 0, goldMax)
+    + /*q'*/`<label>${tx('dnml-surowiec')}</label>`
     + '<select id="cdn-sw-res">' + resOptions + '</select>'
     + '<div id="cdn-sw-qty-wrap" style="display:none">'
-    + numInput('cdn-sw-qty', 'Ilość (sztuki)', 1, 1)
+    + numInput('cdn-sw-qty', tx('dnml-ilosc-sztuki'), 1, 1)
     + '</div>'
     + '</div>'
   );
@@ -296,82 +297,82 @@ function buildFormBody(action: AudienceAction, ctx: NegotiationModalContext): st
         + '" data-turns="' + t + '">' + t + '</button>',
       ).join('');
       return sub
-        + '<label>Czas paktu</label>'
+        + /*q'*/`<label>${tx('dnml-czas-paktu')}</label>`
         + '<div class="cdn-chip-row">' + turnChips
-        + '<button type="button" class="cdn-chip-turn" data-turns="0">Bezterminowy</button></div>'
-        + numInput('cdn-turns', 'Ręcznie (10–20 lub 0 = bezterminowy)', 15, 0, 20)
-        + '<p class="cdn-sub">Złamanie: −30 Relacja, −20 Zaufanie</p>';
+        + /*q'*/`<button type="button" class="cdn-chip-turn" data-turns="0">${tx('dnml-bezterminowy')}</button></div>`
+        + numInput('cdn-turns', tx('dnml-recznie-10-20-lub'), 15, 0, 20)
+        + /*q'*/`<p class="cdn-sub">${tx('dnml-zlamanie-30-relacja-20')}</p>`;
     }
 
     case '3':
       return sub
-        + '<label>Typ sojuszu</label>'
-        + '<select id="cdn-alliance"><option value="pelny">Sojusz wojskowy (wojna sojusznika = twoja)</option>'
-        + '<option value="defensywny">Sojusz obronny (atak na sojusznika)</option></select>';
+        + /*q'*/`<label>${tx('dnml-typ-sojuszu')}</label>`
+        + /*q'*/`<select id="cdn-alliance"><option value="pelny">${tx('dnml-sojusz-wojskowy-wojna-sojuszni')}</option>`
+        + /*q'*/`<option value="defensywny">${tx('dnml-sojusz-obronny-atak-na')}</option></select>`;
 
     case '4': {
       const feeC = ctx.borderFeeCivil ?? 20;
       const feeM = ctx.borderFeeMilitary ?? 40;
       return sub
         + '<div class="cdn-row"><input type="checkbox" id="cdn-mil" />'
-        + '<label for="cdn-mil" style="margin:0">Prawo wojskowe (+ opłata)</label></div>'
-        + '<p class="cdn-sub">Opłata cywilne: ' + feeC + ' ¤ · wojskowe: ' + feeM + ' ¤ (jednorazowo)</p>';
+        + /*q'*/`<label for="cdn-mil" style="margin:0">${tx('dnml-prawo-wojskowe-oplata')}</label></div>`
+        + /*q'*/`<p class="cdn-sub">${tx('dnml-oplata-cywilne')} ` + feeC + /*q'*/` ${tx('dnml-wojskowe')} ` + feeM + /*q'*/` ${tx('dnml-jednorazowo')}</p>`;
     }
 
     case '5':
-      return sub + '<p class="cdn-sub">' + TRAKTAT_HANDLOWY_LABEL + ' — zamknij to okno i użyj przycisku „' + TRAKTAT_HANDLOWY_LABEL + '" na stole (bez koszyka).</p>';
+      return sub + '<p class="cdn-sub">' + TRAKTAT_HANDLOWY_LABEL + /*q'*/` — ${tx('dnml-zamknij-to-okno-i')}` + TRAKTAT_HANDLOWY_LABEL + /*q'*/`" ${tx('dnml-na-stole-bez-koszyka')}</p>`;
     case '14':
-      return sub + '<p class="cdn-sub">Umowa wymiany PW — zamknij to okno i wybierz „Umowa wymiany" (koszyk).</p>';
+      return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-umowa-wymiany-pw-zamknij')}" (koszyk).</p>`;
     case '13':
-      return sub + '<p class="cdn-sub">Dar PW otwiera się w koszyku — zamknij to okno i wybierz „Przekaż dar" ponownie.</p>';
+      return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-dar-pw-otwiera-sie')}" ponownie.</p>`;
 
     case '6': {
       const techs = ctx.techOptions ?? [];
       if (techs.length === 0) {
-        return sub + '<p class="cdn-sub">Brak technologii do sprzedaży (SILNIK dostarcza listę).</p>';
+        return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-brak-technologii-do-sprzedazy')}</p>`;
       }
       const sel = techs.map(t =>
         '<option value="' + esc(t.id) + '" data-price="' + t.suggestedPrice + '">'
         + esc(t.label) + ' (~' + t.suggestedPrice + ' ¤)</option>',
       ).join('');
       return sub
-        + '<label>Technologia</label><select id="cdn-tech">' + sel + '</select>'
-        + numInput('cdn-tech-price', 'Cena ¤', techs[0]?.suggestedPrice ?? 50, 1);
+        + /*q'*/`<label>${tx('dnml-technologia')}</label><select id="cdn-tech">` + sel + '</select>'
+        + numInput('cdn-tech-price', tx('dnml-cena'), techs[0]?.suggestedPrice ?? 50, 1);
     }
 
     case '7': {
       const rivals = ctx.rivalOptions ?? [];
       if (rivals.length === 0) {
-        return sub + '<p class="cdn-sub">Brak znanych wrogów tej cywilizacji.</p>';
+        return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-brak-znanych-wrogow-tej')}</p>`;
       }
       const sel = rivals.map(r =>
         '<option value="' + r.ownerId + '">' + esc(r.label) + '</option>',
       ).join('');
       return sub
-        + '<label>Cel wojny</label><select id="cdn-rival">' + sel + '</select>'
-        + numInput('cdn-bribe', 'Łapówka ¤', 30, 0);
+        + /*q'*/`<label>${tx('dnml-cel-wojny')}</label><select id="cdn-rival">` + sel + '</select>'
+        + numInput('cdn-bribe', tx('dnml-lapowka'), 30, 0);
     }
 
     case '8':
       return sub
-        + '<label>Tryb</label><select id="cdn-trib-mode">'
-        + '<option value="demand">Żądaj trybutu</option>'
-        + '<option value="offer">Zaproponuj trybut (uniknij wojny)</option></select>'
-        + numInput('cdn-gpt', 'Kwota ¤/turę', 15, 10)
-        + numInput('cdn-turns-trib', 'Czas (tur, 0 = bezterminowy)', 0, 0);
+        + /*q'*/`<label>${tx('dnml-tryb')}</label><select id="cdn-trib-mode">`
+        + /*q'*/`<option value="demand">${tx('dnml-zadaj-trybutu')}</option>`
+        + /*q'*/`<option value="offer">${tx('dnml-zaproponuj-trybut-uniknij-wojn')}</option></select>`
+        + numInput('cdn-gpt', tx('dnml-kwota-ture'), 15, 10)
+        + numInput('cdn-turns-trib', tx('dnml-czas-tur-0-bezterminowy'), 0, 0);
 
     case '9':
       return sub
-        + numInput('cdn-ult-gold', 'Reparacje ¤ (preset v1.1)', 50, 0)
-        + '<p class="cdn-sub">Odmowa = casus belli</p>';
+        + numInput('cdn-ult-gold', tx('dnml-reparacje-preset-v1-1'), 50, 0)
+        + /*q'*/`<p class="cdn-sub">${tx('dnml-odmowa-casus-belli')}</p>`;
 
     case '12':
       return sub
-        + numInput('cdn-wasal-gpt', 'Trybut wasala ¤/turę', 10, 10)
-        + '<p class="cdn-sub">Wasal zachowuje terytorium · płaci trybut co turę</p>';
+        + numInput('cdn-wasal-gpt', tx('dnml-trybut-wasala-ture'), 10, 10)
+        + /*q'*/`<p class="cdn-sub">${tx('dnml-wasal-zachowuje-terytorium-pla')}</p>`;
 
     default:
-      return sub + '<p class="cdn-sub">Brak formularza dla tej akcji.</p>';
+      return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-brak-formularza-dla-tej')}</p>`;
   }
 }
 
@@ -465,8 +466,8 @@ export function showNegotiationModal(
     + '</div>'
     + '<div class="cdn-footer">'
     + '<div class="cdn-btns">'
-    + '<button type="button" class="dip-muted-btn cdn-cancel">Anuluj</button>'
-    + '<button type="button" class="dip-gold-btn cdn-submit">Zaproponuj</button>'
+    + /*q'*/`<button type="button" class="dip-muted-btn cdn-cancel">${tx('dnml-anuluj')}</button>`
+    + /*q'*/`<button type="button" class="dip-gold-btn cdn-submit">${tx('dnml-zaproponuj')}</button>`
     + '</div></div>'
     + '</div>';
   document.body.appendChild(overlay);
@@ -497,10 +498,10 @@ export function showNegotiationModal(
     if (payload == null) {
       if (action.id === '5' || action.id === '14' || action.id === '13') {
         showInvalid(action.id === '5'
-          ? TRAKTAT_HANDLOWY_LABEL + ' — zamknij okno i użyj przycisku na stole negocjacji.'
-          : 'Ta akcja wymaga koszyka wymiany — zamknij okno i wybierz ją ponownie z listy umów.');
+          ? TRAKTAT_HANDLOWY_LABEL + /*q'*/` — ${tx('dnml-zamknij-okno-i-uzyj')}`
+          : tx('dnml-ta-akcja-wymaga-koszyka'));
       } else {
-        showInvalid('Uzupełnij wymagane pola formularza.');
+        showInvalid(tx('dnml-uzupelnij-wymagane-pola-formul'));
       }
       return;
     }
@@ -513,7 +514,7 @@ export function showNegotiationModal(
 
   if (action.id === '5' || action.id === '14' || action.id === '13') {
     submitBtn?.setAttribute('disabled', 'disabled');
-    submitBtn?.setAttribute('title', 'Użyj koszyka wymiany zamiast tego formularza');
+    submitBtn?.setAttribute('title', tx('dnml-uzyj-koszyka-wymiany-zamiast'));
   }
 
   const techSel = box.querySelector('#cdn-tech') as HTMLSelectElement | null;

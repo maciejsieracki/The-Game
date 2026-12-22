@@ -43,6 +43,8 @@ import { refreshScienceHubIfOpen, unlockIconSvg } from './scienceHubHud';
 import { IMPROVEMENT_NAME_TO_KEY } from './techDiscoveryNotice';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { SIDE_PANEL_LEFT, SIDE_PANEL_TOP } from './sidePanelLayout';
+import { t as tx } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 // ---------------------------------------------------------------------------
 // Typy wewnętrzne (dane z tech.json)
@@ -453,9 +455,9 @@ export function techRequirementItems(slug: string): TechRequirementItem[] {
 }
 
 function prereqHint(node: TechNode): string {
-  if (node.prereqIds.length === 0) return 'Wymaga wcześniejszych badań';
+  if (node.prereqIds.length === 0) return tx('spr-wymaga-wczesniejszych-badan');
   const names = node.prereqIds.map(pid => TECH_MAP.get(pid)?.nazwa ?? pid);
-  return 'Wymaga: ' + names.join(' + ');
+  return /*q'*/`${tx('spr-wymaga')} ` + names.join(' + ');
 }
 
 /** Snapshot danych dla scienceHubHud (postęp + lista tech). */
@@ -933,7 +935,7 @@ function buildSVG(
     const labelRight = z.startX + z.numCols * COL_STEP - 8;
     const labelLeft = z.startX - 8;
 
-    lines.push(`<text x="${r(labelX)}" y="${r(PAD_T - 52)}" text-anchor="middle" fill="${st.label}" font-size="14" font-family="${glass ? 'Segoe UI,sans-serif' : 'Georgia,serif'}" font-weight="bold" letter-spacing="2"${textStroke}>EPOKA ${esc(z.epoch.toUpperCase())}</text>`);
+    lines.push(`<text x="${r(labelX)}" y="${r(PAD_T - 52)}" text-anchor="middle" fill="${st.label}" font-size="14" font-family="${glass ? 'Segoe UI,sans-serif' : 'Georgia,serif'}" font-weight="bold" letter-spacing="2"${textStroke}>${tx('spr-epoka')} ${esc(z.epoch.toUpperCase())}</text>`);
     lines.push(`<line x1="${r(labelLeft)}" y1="${r(PAD_T - 43)}" x2="${r(labelRight)}" y2="${r(PAD_T - 43)}" stroke="${st.label}" stroke-width="1" stroke-opacity="${glass ? '0.55' : '0.35'}"/>`);
   }
 
@@ -943,7 +945,7 @@ function buildSVG(
     const prefix = z.epoch === 'Kamień' ? 'K' : z.epoch === 'Brąz' ? 'B' : 'Z';
     for (let c = 0; c < z.numCols; c++) {
       const colX2 = z.startX + c * COL_STEP + NW / 2;
-      const lbl = c === 0 && z.epoch === 'Brąz' ? `${prefix}0 (Bramkowy)` : `${prefix}${c}`;
+      const lbl = c === 0 && z.epoch === 'Brąz' ? `${prefix}${tx('spr-0-bramkowy')}` : `${prefix}${c}`;
       lines.push(`<text x="${r(colX2)}" y="${r(PAD_T - 26)}" text-anchor="middle" fill="${st.label}" font-size="9" font-family="monospace" opacity="0.55">${esc(lbl)}</text>`);
     }
   }
@@ -1045,7 +1047,7 @@ function buildSVG(
     // Epoch badge bottom
     const bw = 56, bh = 13;
     lines.push(`<rect x="${r((NW - bw) / 2)}" y="${r(NH - bh - 2)}" width="${bw}" height="${bh}" rx="3" fill="${st.nodeFill}" stroke="${st.nodeStroke}" stroke-width="0.6" fill-opacity="0.8"/>`);
-    lines.push(`<text x="${r(NW / 2)}" y="${r(NH - 4)}" text-anchor="middle" fill="${st.nodeStroke}" font-size="8.5" font-family="Georgia,serif" pointer-events="none">${esc(node.epoka)}</text>`);
+    lines.push(`<text x="${r(NW / 2)}" y="${r(NH - 4)}" text-anchor="middle" fill="${st.nodeStroke}" font-size="8.5" font-family="Georgia,serif" pointer-events="none">${esc(valueLabel(node.epoka))}</text>`);
 
     // Zone-column micro-label top-left
     const prefix2 = node.epoka === 'Kamień' ? 'K' : node.epoka === 'Brąz' ? 'B' : 'Z';
@@ -1058,7 +1060,7 @@ function buildSVG(
     }
 
     // Cost top-right (po mnozniku tempa gry)
-    lines.push(`<text x="${r(NW - 4)}" y="11" text-anchor="end" fill="rgba(120,180,90,0.45)" font-size="7.5" font-family="monospace" pointer-events="none">${effectiveTechCost(node, activeOwner)}PN</text>`);
+    lines.push(`<text x="${r(NW - 4)}" y="11" text-anchor="end" fill="rgba(120,180,90,0.45)" font-size="7.5" font-family="monospace" pointer-events="none">${effectiveTechCost(node, activeOwner)}${tx('spr-pn')}</text>`);
 
     if (isClickable) {
       lines.push(`<rect class="civ-sci-hit" x="0" y="0" width="${NW}" height="${NH}" rx="8" fill="rgba(0,0,0,0.001)" stroke="none" pointer-events="all"/>`);
@@ -1085,10 +1087,10 @@ function buildSVG(
 function buildTooltipHTML(node: TechNode, status: NodeStatus): string {
   const st = epochStyle(node.epoka);
   const statusLabel: Record<NodeStatus, string> = {
-    researched: '✓ Zbadana',
-    target: '◉ Aktualny cel',
-    available: '▶ Dostępna',
-    locked: '🔒 Zablokowana',
+    researched: /*q'*/`✓ ${tx('spr-zbadana')}`,
+    target: tx('spr-aktualny-cel'),
+    available: /*q'*/`▶ ${tx('spr-dostepna')}`,
+    locked: /*q'*/`🔒 ${tx('spr-zablokowana')}`,
   };
 
   const ttIcon = techIconSvg(node.nazwa, 15);
@@ -1096,13 +1098,13 @@ function buildTooltipHTML(node: TechNode, status: NodeStatus): string {
     ? `<span style="display:inline-flex;width:15px;height:15px;vertical-align:-3px;margin-right:5px;color:${st.label}">${ttIcon}</span>`
     : '';
   let h = `<div class="tt-name" style="color:${st.label}">${ttIconHtml}${esc(node.nazwa)}</div>`;
-  h += `<div class="tt-meta" style="color:#7a6028">Epoka: <strong>${esc(node.epoka)}</strong> | Kolumna: ${node.epoka === 'Kamień' ? 'K' : node.epoka === 'Brąz' ? 'B' : 'Z'}${node.zoneCol}</div>`;
-  h += `<div class="tt-cost" style="color:#78b058">⚗ Koszt nauki: ${effectiveTechCost(node, activeOwner)} PN</div>`;
+  h += `<div class="tt-meta" style="color:#7a6028">${tx('spr-epoka-2')} <strong>${esc(valueLabel(node.epoka))}</strong> | ${tx('spr-kolumna')} ${node.epoka === 'Kamień' ? 'K' : node.epoka === 'Brąz' ? 'B' : 'Z'}${node.zoneCol}</div>`;
+  h += `<div class="tt-cost" style="color:#78b058">⚗ ${tx('spr-koszt-nauki-activeowner-pn', { activeOwner: String(effectiveTechCost(node, activeOwner)) })}</div>`;
   h += `<div class="tt-status" style="margin-top:4px;font-size:0.73em;font-weight:700">${statusLabel[status]}</div>`;
 
   if (node.prereqIds.length > 0) {
     const prereqNames = node.prereqIds.map(pid => TECH_MAP.get(pid)?.nazwa ?? pid);
-    h += `<div class="tt-section" style="margin-top:6px;color:#907030;font-size:0.68em;text-transform:uppercase">Wymaga:</div>`;
+    h += `<div class="tt-section" style="margin-top:6px;color:#907030;font-size:0.68em;text-transform:uppercase">${tx('spr-wymaga')}</div>`;
     h += `<ul class="tt-items">${prereqNames.map(n => {
       const pic = techIconSvg(n, 12);
       const picHtml = pic !== null
@@ -1120,26 +1122,26 @@ function buildTooltipHTML(node: TechNode, status: NodeStatus): string {
   // `.tt-req-ic svg{width:100%;height:100%}`.
   const reqItems = techRequirementItems(node.id);
   if (reqItems.length > 0) {
-    h += `<div class="tt-section" style="margin-top:6px;color:#c08830;font-size:0.68em;text-transform:uppercase">Warunek badania:</div>`;
+    h += `<div class="tt-section" style="margin-top:6px;color:#c08830;font-size:0.68em;text-transform:uppercase">${tx('spr-warunek-badania')}</div>`;
     h += `<ul class="tt-items">${reqItems.map(rq =>
       `<li><span class="tt-req-ic" data-req-kind="${esc(rq.item.kind)}" data-req-icon-key="${esc(rq.item.iconKey)}">${unlockIconSvg(rq.item)}</span>`
       + `<span class="tt-req-label">${esc(rq.prefix)} ${esc(rq.item.label)}</span></li>`,
     ).join('')}</ul>`;
   }
   if (node.odblokujeBudynek) {
-    h += `<div class="tt-section" style="margin-top:6px;color:#907030;font-size:0.68em;text-transform:uppercase">Odblokowuje budynki:</div>`;
+    h += `<div class="tt-section" style="margin-top:6px;color:#907030;font-size:0.68em;text-transform:uppercase">${tx('spr-odblokowuje-budynki')}</div>`;
     h += `<ul class="tt-items">${node.odblokujeBudynek.split(',').map(b => `<li>${esc(b.trim())}</li>`).join('')}</ul>`;
   }
   if (node.odblokujeJednostki.length > 0) {
-    h += `<div class="tt-section" style="margin-top:6px;color:#907030;font-size:0.68em;text-transform:uppercase">Odblokowuje jednostki:</div>`;
+    h += `<div class="tt-section" style="margin-top:6px;color:#907030;font-size:0.68em;text-transform:uppercase">${tx('spr-odblokowuje-jednostki')}</div>`;
     h += `<ul class="tt-items">${node.odblokujeJednostki.map(j => `<li>${esc(j)}</li>`).join('')}</ul>`;
   }
   if (node.odblokujeSurowiec) {
-    h += `<div class="tt-section" style="margin-top:6px;color:#907030;font-size:0.68em;text-transform:uppercase">Odblokowuje surowce:</div>`;
+    h += `<div class="tt-section" style="margin-top:6px;color:#907030;font-size:0.68em;text-transform:uppercase">${tx('spr-odblokowuje-surowce')}</div>`;
     h += `<ul class="tt-items">${node.odblokujeSurowiec.split(',').map(s => `<li>${esc(s.trim())}</li>`).join('')}</ul>`;
   }
   if (node.odblokujeUlepszenie) {
-    h += `<div class="tt-section" style="margin-top:6px;color:#907030;font-size:0.68em;text-transform:uppercase">Odblokowuje na mapie:</div>`;
+    h += `<div class="tt-section" style="margin-top:6px;color:#907030;font-size:0.68em;text-transform:uppercase">${tx('spr-odblokowuje-na-mapie')}</div>`;
     h += `<ul class="tt-items">${node.odblokujeUlepszenie.split(',').map(s => `<li>${esc(s.trim())}</li>`).join('')}</ul>`;
   }
   if (node.uwagi) {
@@ -1305,7 +1307,7 @@ function renderProgress(state: {
   let html = '<div class="cs-progress">';
 
   if (state === null || state.targetId === null || state.kosztCelu <= 0) {
-    html += '<div class="cs-prog-row"><span>' + owl + ' Wybierz technologi&#x0119;, klikaj&#x0105;c w&#x0119;ze&#x0142; na drzewku</span></div>';
+    html += '<div class="cs-prog-row"><span>' + owl + /*q'*/` ${tx('spr-wybierz-technologi-x0119-klika')}</span></div>`;
     html += '<div class="cs-bar"><div class="cs-bar-fill" style="width:0%"></div></div>';
     html += '</div>';
     return html;
@@ -1314,18 +1316,18 @@ function renderProgress(state: {
   const targetNode = TECH_MAP.get(state.targetId);
   const targetName = targetNode ? targetNode.nazwa : state.targetId;
   const pct = Math.max(0, Math.min(100, Math.round(state.postepFraction * 100)));
-  const eta = state.turnsLeft > 0 ? state.turnsLeft + ' tur' : '<1 tury';
+  const eta = state.turnsLeft > 0 ? state.turnsLeft + /*q'*/` ${tx('spr-tur')}` : /*q'*/`<${tx('spr-1-tury')}`;
 
   html += '<div class="cs-prog-row">'
-    + '<span>' + owl + ' Cel: <strong class="cs-val">' + esc(targetName) + '</strong></span>'
-    + '<span class="cs-eta">ETA: ' + esc(eta) + '</span>'
+    + '<span>' + owl + /*q'*/` ${tx('spr-cel')} <strong class="cs-val">` + esc(targetName) + '</strong></span>'
+    + /*q'*/`<span class="cs-eta">${tx('spr-eta')} ` + esc(eta) + '</span>'
     + '</div>';
   html += '<div class="cs-prog-row">'
-    + '<span>Pula:</span>'
-    + '<span class="cs-val">' + Math.round(state.pula) + ' / ' + Math.round(state.kosztCelu) + ' PN</span>'
+    + /*q'*/`<span>${tx('spr-pula')}</span>`
+    + '<span class="cs-val">' + Math.round(state.pula) + ' / ' + Math.round(state.kosztCelu) + /*q'*/` ${tx('spr-pn')}</span>`
     + '</div>';
   html += '<div class="cs-bar"><div class="cs-bar-fill" style="width:' + pct + '%"></div></div>';
-  html += '<div class="cs-prog-hint">Post&#x0119;p: ' + pct + '% &middot; ETA: ' + esc(eta) + '</div>';
+  html += '<div class="cs-prog-hint">Post&#x0119;p: ' + pct + /*q'*/`${tx('spr-middot-eta')} ` + esc(eta) + '</div>';
   html += '</div>';
   return html;
 }
@@ -1373,10 +1375,10 @@ function render(): void {
   if (isDock) {
     headerHtml = '<div class="cs-header">'
       + '<div class="cs-header-left">'
-      + '<button type="button" class="cs-back" aria-label="Wróć do listy">\u2190 Lista</button>'
-      + '<span class="cs-title">Drzewko technologii</span>'
+      + /*q'*/`<button type="button" class="cs-back" aria-label="${tx('spr-wroc-do-listy')}">\u2190 ${tx('spr-lista')}</button>`
+      + /*q'*/`<span class="cs-title">${tx('spr-drzewko-technologii')}</span>`
       + '</div>'
-      + '<button type="button" class="cs-close" aria-label="Zamknij drzewko">\u2715</button>'
+      + /*q'*/`<button type="button" class="cs-close" aria-label="${tx('spr-zamknij-drzewko')}">\u2715</button>`
       + '</div>';
     const visibleEpochs = [...new Set(nodes.map(n => n.epoka))];
     headerHtml += '<div class="cs-epoch-tabs">';
@@ -1385,21 +1387,21 @@ function render(): void {
       headerHtml += '<button type="button" class="cs-epoch-tab" data-epoch="' + esc(ep) + '">' + esc(ep) + '</button>';
     }
     if (targetId) {
-      headerHtml += '<button type="button" class="cs-jump-target" data-jump-target="1">Skocz do celu</button>';
+      headerHtml += /*q'*/`<button type="button" class="cs-jump-target" data-jump-target="1">${tx('spr-skocz-do-celu')}</button>`;
     }
     headerHtml += '</div>';
   } else {
     headerHtml = '<div class="cs-header">'
-      + '<span class="cs-title">Drzewko technologii &#x2014; wybierz cel bada&#x0144;' + ph + '</span>'
-      + '<button class="cs-close" aria-label="Zamknij">&#x2715;</button>'
+      + /*q'*/`<span class="cs-title">${tx('spr-drzewko-technologii-x2014-wybi')}` + ph + '</span>'
+      + /*q'*/`<button class="cs-close" aria-label="${tx('spr-zamknij')}">&#x2715;</button>`
       + '</div>'
       + renderProgress(state)
       + '<div class="cs-legend">'
-      + '<strong style="color:#f0c840">Legenda:</strong>'
-      + '<div class="cs-legend-item"><div class="cs-legend-swatch" style="background:#243a14;border:1px solid #6aaa38"></div> Epoka Kamienia</div>'
-      + '<div class="cs-legend-item"><div class="cs-legend-swatch" style="background:#3e2008;border:1px solid #d08030"></div> Epoka Br&#x0105;zu</div>'
-      + '<div class="cs-legend-item"><div class="cs-legend-swatch" style="background:#0e1e38;border:1px solid #4080c0"></div> Epoka &#x17B;elaza</div>'
-      + '<div class="cs-legend-item" style="color:#f0c840">&#x25CF; z&#x0142;ota po&#x015B;wiata = aktualny cel</div>'
+      + /*q'*/`<strong style="color:#f0c840">${tx('spr-legenda')}</strong>`
+      + /*q'*/`<div class="cs-legend-item"><div class="cs-legend-swatch" style="background:#243a14;border:1px solid #6aaa38"></div> ${tx('spr-epoka-kamienia')}</div>`
+      + /*q'*/`<div class="cs-legend-item"><div class="cs-legend-swatch" style="background:#3e2008;border:1px solid #d08030"></div> ${tx('spr-epoka-br-x0105-zu')}</div>`
+      + /*q'*/`<div class="cs-legend-item"><div class="cs-legend-swatch" style="background:#0e1e38;border:1px solid #4080c0"></div> ${tx('spr-epoka-x17b-elaza')}</div>`
+      + /*q'*/`<div class="cs-legend-item" style="color:#f0c840">${tx('spr-x25cf-z-x0142-ota')}</div>`
       + '<div class="cs-legend-item" style="color:#5ad05a">&#x2713; zbadana</div>'
       + '<div class="cs-legend-item" style="color:#6a7585">&#x1F512; zablokowana</div>'
       + '</div>';
@@ -1417,10 +1419,10 @@ function render(): void {
     console.warn('[Nauka] Blad renderu drzewka:', err);
     panelEl.innerHTML =
       '<div class="cs-header">'
-      + '<span class="cs-title">Drzewko technologii</span>'
-      + '<button class="cs-close" aria-label="Zamknij">&#x2715;</button>'
+      + /*q'*/`<span class="cs-title">${tx('spr-drzewko-technologii')}</span>`
+      + /*q'*/`<button class="cs-close" aria-label="${tx('spr-zamknij')}">&#x2715;</button>`
       + '</div>'
-      + '<p style="padding:24px;color:#c88">Nie udalo sie odswiezyc drzewka. Zamknij i otworz ponownie.</p>';
+      + /*q'*/`<p style="padding:24px;color:#c88">${tx('spr-nie-udalo-sie-odswiezyc')}</p>`;
     bindClose();
   }
 }

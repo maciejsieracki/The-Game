@@ -9,7 +9,7 @@
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { bindHudPanelOutsideDismiss } from './hudPanelDismiss';
 import { brandIconSvg } from './icons/brandAssets';
-import { formatMiastaCount, formatKolejkiCount } from './formatPl';
+import { formatMiastaCount, formatKolejkiCount } from './formatPlI18n'; // i18n-overlay
 import {
   SIDE_LIST_ROOT_CLASS,
   ensureSideListHudStyles,

@@ -6,6 +6,7 @@
  * Użycie: node tools/dom-harness/mutate.mjs --pin-dir <PIN_DIR>   → EXIT 0 ⇔ każda mutacja wykryta.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { pinnedBytes } from '../i18n-overlay.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -39,14 +40,15 @@ let missed = 0;
 for (const [name, rel, a, b] of MUTS) {
   const p = resolve(ROOT, rel);
   const orig = readFileSync(p, 'utf8');
-  const count = orig.split(a).length - 1;
+  const source = pinnedBytes(readFileSync(p)).toString('utf8'); // patterns quote the pinned text (i18n overlay reversed)
+  const count = source.split(a).length - 1;
   if (count !== 1) {
     console.log(`${name}: BŁĄD wzorzec występuje ${count}×`);
     missed++;
     continue;
   }
   try {
-    writeFileSync(p, orig.replace(a, b));
+    writeFileSync(p, source.replace(a, b));
     const r = spawnSync('node', ['tools/dom-harness/run.mjs', '--pin-dir', pinDir], { cwd: ROOT, encoding: 'utf8' });
     const summary = r.stdout.split('\n').find((l) => l.startsWith('dom-harness:')) ?? r.stderr.slice(-300);
     const mods = r.stdout.split('\n').filter((l) => /różnice=[1-9]/.test(l)).map((l) => l.trim().split(/\s+/)[0]);

@@ -7,13 +7,19 @@
  * with the SAME sha256 as before: a match proves that the Polish text is byte for byte the web text and that
  * nothing else changed. There is no list of accepted differences.
  *
- * Forms produced by `i18n-codemod.mjs` (and the only ones reversed here):
- *   import { t } from '../i18n'; // i18n-overlay      -> line removed
- *   t('key')  /  t("key")                              -> '<text>'  /  "<text>"
- *   `…${t('key')}…`                                    -> `…<text>…`
- *   t('key', { name: String(expr) }) in a template     -> <text> with `{ $name }` as `${expr}`
- *   q'`…`  /  q"`…`  (marker: block comment)           -> the template was a quoted string '…' / "…"
- *   `…${<comment =NAME>t('key')}…`                      -> `…${NAME}…`; `NAME = '<PL text of key>'` must be in the file
+ * Only these exact forms are reversed; anything else stays and makes the byte gate fail:
+ *   import { t } from '../i18n'; // i18n-overlay       -> line removed (at most one, also `{ t as tx }`)
+ *   import { valueLabel } from './i18nValues'; // i18n-overlay
+ *                                                       -> line removed, `valueLabel(expr)` -> `expr`
+ *   import { … } from './formatPlI18n'; // i18n-overlay -> `import { … } from './formatPl';`
+ *   t('key')  /  t("key")                               -> '<text>'  /  "<text>"
+ *   `…${t('key')}…`                                     -> `…<text>…`
+ *   t('key', { name: String(expr) }) in a template      -> <text> with `{ $name }` as `${expr}`
+ *   q'`…`  /  q"`…`  (marker: block comment)            -> the template was a quoted string '…' / "…"
+ *   t('key'<comment uU or ul>)                          -> non-ASCII text written as `\uXXXX` (upper/lower hex)
+ *   get name() { return t('key'); }                     -> name: '<text>' (module-level objects: read when drawn)
+ *   <comment =NAME>t('key')                             -> NAME; `const NAME = '<PL text of key>';` in the file
+ * In a file that aliases the import (`t as tx`) the calls are `tx(…)`.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { FluentResource } from '@fluent/bundle';
@@ -21,7 +27,10 @@ import ts from 'typescript';
 
 export const OVERLAY_MARK = '// i18n-overlay';
 const QUOTED_MARK = /\/\*q(['"])\*\/`/g;
-const CONSTANT_CALL = /\$\{\/\*=([A-Za-z_$][\w$]*)\*\/t\('([a-z0-9][a-z0-9_-]*)'\)\}/g;
+// The only lines the overlay may remove or rewrite (a looser rule would let any code hide behind the mark).
+const T_IMPORT = /^import \{ t(?: as (tx|i18nT))? \} from '(?:\.\.\/)+i18n'; \/\/ i18n-overlay$/;
+const VALUES_IMPORT = /^import \{ (valueLabel) \} from '(?:\.\/|(?:\.\.\/)+(?:ui\/)?)i18nValues'; \/\/ i18n-overlay$/;
+const COUNT_IMPORT = /^(import \{ [\w, ]+ \} from '(?:\.\/|(?:\.\.\/)+(?:ui\/)?)formatPl)I18n'; \/\/ i18n-overlay$/;
 
 /** key -> Fluent pattern of `locales/<lang>/*.ftl`. */
 export function loadMessages(lang = 'pl', localesDir = new URL('../../../locales/', import.meta.url)) {
@@ -50,7 +59,13 @@ function argumentSource(node, sf) {
   return node.getText(sf);
 }
 
+const hexEscape = (text, upper) => text.replace(/[^\x00-\x7f]/g, (c) => {
+  const hex = c.charCodeAt(0).toString(16).padStart(4, '0');
+  return `\\u${upper ? hex.toUpperCase() : hex}`;
+});
+
 function expand(call, sf, messages, quote) {
+  if (call.arguments.length > 2) throw new Error(`i18n-overlay: ${call.getText(sf)}: too many arguments`);
   const [keyNode, argsNode] = call.arguments;
   const key = keyNode.text;
   const pattern = messages.get(key);
@@ -59,9 +74,13 @@ function expand(call, sf, messages, quote) {
   if (argsNode) {
     if (!ts.isObjectLiteralExpression(argsNode)) throw new Error(`i18n-overlay: ${key}: arguments must be an object literal`);
     for (const p of argsNode.properties) {
-      if (ts.isShorthandPropertyAssignment(p)) args.set(p.name.text, p.name.text);
-      else if (ts.isPropertyAssignment(p)) args.set(p.name.getText(sf), argumentSource(p.initializer, sf));
+      let value;
+      if (ts.isShorthandPropertyAssignment(p) && !p.objectAssignmentInitializer) value = p.name.text;
+      else if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name)) value = argumentSource(p.initializer, sf);
       else throw new Error(`i18n-overlay: ${key}: unsupported argument`);
+      // A repeated name would silently drop the first expression.
+      if (args.has(p.name.text)) throw new Error(`i18n-overlay: ${key}: repeated argument`);
+      args.set(p.name.text, value);
     }
   }
   const used = new Set();
@@ -70,17 +89,13 @@ function expand(call, sf, messages, quote) {
     if (el.type === 'str') return escapeFor(quote, el.value);
     if (el.type === 'var' && quote === '`' && args.has(el.name)) {
       used.add(el.name);
-      return `\${${args.get(el.name)}}`;
+      return { raw: `\${${args.get(el.name)}}` };
     }
     throw new Error(`i18n-overlay: ${key}: element ${el.type} cannot be expanded here`);
   });
   if (used.size !== args.size) throw new Error(`i18n-overlay: ${key}: unused arguments`);
-  return parts.join('');
-}
-
-function isOverlayCall(node) {
-  return ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 't'
-    && node.arguments.length >= 1 && ts.isStringLiteralLike(node.arguments[0]);
+  const style = /\/\*u([Ul])\*\/\)$/.exec(call.getText(sf));
+  return parts.map((p) => (typeof p === 'object' ? p.raw : style ? hexEscape(p, style[1] === 'U') : p)).join('');
 }
 
 let polish = null;
@@ -92,44 +107,92 @@ export function pinnedBytes(buf) {
   return Buffer.from(reverseI18n(buf.toString('utf8'), polish), 'utf8');
 }
 
-/** Returns the source as it was before the conversion; unchanged when the file has no overlay import. */
-export function reverseI18n(source, messages) {
-  if (!source.includes(OVERLAY_MARK)) return source;
-  let text = source.split('\n').filter((line) => !(line.startsWith('import ') && line.endsWith(OVERLAY_MARK))).join('\n');
-  // A text held by a module constant (which must not be translated at import time): the call names the constant.
-  text = text.replace(CONSTANT_CALL, (all, name, key) => {
-    const value = messages.get(key);
-    if (typeof value !== 'string' || !text.includes(`const ${name} = '${escapeFor("'", value)}';`)) {
-      throw new Error(`i18n-overlay: ${key}: constant ${name} does not hold the PL text of this message`);
+/** Removes or rewrites the import lines of the overlay; returns the text and the names of the calls to expand. */
+function reverseImports(source) {
+  let translator = null;
+  let valueCall = null;
+  const lines = source.split('\n').flatMap((line) => {
+    const tr = T_IMPORT.exec(line);
+    if (tr && !translator) {
+      translator = tr[1] ?? 't';
+      return [];
     }
-    return `\${${name}}`;
+    const value = VALUES_IMPORT.exec(line);
+    if (value && !valueCall) {
+      valueCall = value[1];
+      return [];
+    }
+    return [line.replace(COUNT_IMPORT, "$1';")];
   });
-  // One call per pass (innermost first is not needed: arguments never contain `t()` in the produced forms).
+  return { text: lines.join('\n'), translator, valueCall };
+}
+
+/** Replaces the outermost calls of `names` (nested ones are handled in the next pass). */
+function reverseCalls(source, translator, valueCall, messages) {
+  let text = source;
   for (;;) {
     const sf = ts.createSourceFile('overlay.ts', text, ts.ScriptTarget.Latest, true);
-    let found = null;
+    const edits = [];
     const visit = (node) => {
-      if (found) return;
-      if (isOverlayCall(node)) found = node;
-      else ts.forEachChild(node, visit);
+      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+        const name = node.expression.text;
+        if (name === translator && node.arguments.length >= 1 && ts.isStringLiteralLike(node.arguments[0])) {
+          const keyQuote = node.arguments[0].getText(sf)[0];
+          const parent = node.parent;
+          let start = node.getStart(sf);
+          let end = node.end;
+          if (ts.isTemplateSpan(parent) && parent.expression === node) {
+            start = text.lastIndexOf('${', start);
+            end = text.indexOf('}', end) + 1;
+            edits.push([start, end, expand(node, sf, messages, '`')]);
+          } else {
+            const quote = node.arguments.length > 1 ? '`' : keyQuote;
+            edits.push([start, end, `${quote}${expand(node, sf, messages, quote)}${quote}`]);
+          }
+          return;
+        }
+        if (name === valueCall && node.arguments.length === 1) {
+          edits.push([node.getStart(sf), node.end, node.arguments[0].getText(sf)]);
+          return;
+        }
+      }
+      ts.forEachChild(node, visit);
     };
     visit(sf);
-    if (!found) break;
-    const keyQuote = found.arguments[0].getText(sf)[0];
-    const parent = found.parent;
-    let start = found.getStart(sf);
-    let end = found.end;
-    let replacement;
-    if (ts.isTemplateSpan(parent) && parent.expression === found) {
-      start = text.lastIndexOf('${', start);
-      end = text.indexOf('}', end) + 1;
-      replacement = expand(found, sf, messages, '`');
-    } else {
-      const quote = found.arguments.length > 1 ? '`' : keyQuote;
-      replacement = `${quote}${expand(found, sf, messages, quote)}${quote}`;
-    }
-    text = text.slice(0, start) + replacement + text.slice(end);
+    if (!edits.length) return text;
+    for (const [start, end, replacement] of edits.reverse()) text = text.slice(0, start) + replacement + text.slice(end);
   }
+}
+
+/** Returns the source as it was before the conversion; unchanged when the file has no overlay mark. */
+export function reverseI18n(source, messages) {
+  if (!source.includes(OVERLAY_MARK)) return source;
+  let { text, translator, valueCall } = reverseImports(source);
+  if (translator) {
+    const fn = translator;
+    // Module-level objects: the text is read when it is drawn, so it follows the language.
+    const getter = new RegExp(`get (\\[[A-Za-z_$][\\w$.]*\\]|[A-Za-z_$][\\w$]*|\\d+|'[^'\\\\\\n]*')\\(\\) \\{ return ${fn}\\('([a-z0-9][a-z0-9_-]*)'\\); \\}`, 'g');
+    text = text.replace(getter, (all, name, key) => {
+      const value = messages.get(key);
+      if (typeof value !== 'string') throw new Error(`i18n-overlay: no plain message "${key}"`);
+      return `${name}: '${escapeFor("'", value)}'`;
+    });
+    // A text held by a module constant (which must not be translated at import time): the call names the constant.
+    const constant = new RegExp(`\\/\\*=([A-Za-z_$][\\w$]*)\\*\\/${fn}\\('([a-z0-9][a-z0-9_-]*)'\\)`, 'g');
+    text = text.replace(constant, (all, name, key) => {
+      const value = messages.get(key);
+      // The constant may be written as several literals joined with `+`.
+      const holds = (rest) => {
+        const m = /^\s*('(?:[^'\\\n]|\\.)*'(?:\s*\+\s*'(?:[^'\\\n]|\\.)*')*)\s*;/.exec(rest);
+        return !!m && [...m[1].matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((x) => x[1]).join('') === escapeFor("'", value);
+      };
+      if (typeof value !== 'string' || !text.split(`const ${name} =`).slice(1).some(holds)) {
+        throw new Error(`i18n-overlay: ${key}: constant ${name} does not hold the PL text of this message`);
+      }
+      return name;
+    });
+  }
+  text = reverseCalls(text, translator, valueCall, messages);
   // Templates that were quoted strings before the conversion.
   for (;;) {
     QUOTED_MARK.lastIndex = 0;

@@ -9,7 +9,7 @@
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { bindHudPanelOutsideDismiss } from './hudPanelDismiss';
 import { brandIconSvg } from './icons/brandAssets';
-import { formatJednostkiCount, formatZaznaczArmieLabel } from './formatPl';
+import { formatJednostkiCount, formatZaznaczArmieLabel } from './formatPlI18n'; // i18n-overlay
 import {
   SIDE_LIST_ROOT_CLASS,
   ensureSideListHudStyles,

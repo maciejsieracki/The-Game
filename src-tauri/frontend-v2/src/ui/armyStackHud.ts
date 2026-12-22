@@ -20,7 +20,8 @@ import {
   mapUnitCloseBtnHtml,
   MAP_UNIT_1E_SHARED_CSS,
 } from './mapUnitHudSkin';
-import { formatJednostkiCount } from './formatPl';
+import { formatJednostkiCount } from './formatPlI18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 import { unitIconSvg } from './icons/brandAssets';
 
 import type { ArmyCommanderTitle } from './armyStackLabel';
@@ -312,14 +313,14 @@ export function createArmyStackHud(config: ArmyStackHudConfig): ArmyStackHudApi 
       const hpPct = c.hpMax > 0 ? Math.round((c.hp / c.hpMax) * 100) : 0;
       const isCommander = c.commanderTitle === 'Wódz' || c.commanderTitle === 'Generał';
       const classes = 'ash-card' + (c.active ? ' on' : '') + (isCommander ? ' commander' : '');
-      const cardLabel = isCommander ? c.commanderTitle + ' — ' + c.name : c.name;
+      const cardLabel = isCommander ? valueLabel(c.commanderTitle) + ' — ' + c.name : c.name;
       html += '<div class="' + classes + '" data-unit="' + esc(c.id) + '"'
         + (isCommander ? ' data-commander="true" aria-label="' + esc(cardLabel) + '" title="' + esc(cardLabel) + '"' : '')
         + ' role="button" tabindex="0">'
         + (isCommander ? '<span class="ash-card-commander-mark" aria-hidden="true">★</span>' : '')
         + '<div class="ash-card-ic">' + (c.icon || unitIconSvg(undefined)) + '</div>'
         + (isCommander
-          ? '<div class="ash-card-role">' + esc(c.commanderTitle!) + '</div><div class="ash-card-commander-type">' + esc(c.name) + '</div>'
+          ? '<div class="ash-card-role">' + esc(valueLabel(c.commanderTitle!)) + '</div><div class="ash-card-commander-type">' + esc(c.name) + '</div>'
           : '<div class="ash-card-name">' + esc(c.name) + '</div>')
         + '<div class="ash-card-hp"><i style="width:' + hpPct + '%"></i></div>'
         + '<div class="ash-card-mv">' + c.ruchLeft + '/' + c.ruchMax + /*q'*/`${t('ahd-card-moves')}</div>`

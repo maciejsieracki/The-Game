@@ -62,6 +62,8 @@ jobs:
           src/controller/localizedError.test.mjs
           tools/i18n-data-coverage.test.mjs
           tools/i18n-overlay.test.mjs
+          src/ui/viewErrors.test.mjs
+          src/ui/i18nValues.test.mjs
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}

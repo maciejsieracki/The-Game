@@ -31,10 +31,10 @@ export interface SaveSlotSummary {
 }
 
 const TYP_SWIATA_LABEL: Record<string, string> = {
-  kontynenty: 'Kontynenty',
-  pangea: 'Pangea',
-  wyspy: 'Wyspy',
-  ziemia: 'Ziemia',
+  get kontynenty() { return t('sldg-world-kontynenty'); },
+  get pangea() { return t('sldg-world-pangea'); },
+  get wyspy() { return t('sldg-world-wyspy'); },
+  get ziemia() { return t('sldg-world-ziemia'); },
 };
 
 /**

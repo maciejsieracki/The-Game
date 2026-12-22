@@ -17,6 +17,7 @@ import type {
   RelationDealDto,
 } from '../viewmodel/types';
 import { formatLiczbaPl } from './formatPl';
+import { t as tx } from '../i18n'; // i18n-overlay
 
 /** P5.2: = `PnBalancePanelDto` (Rust); dawny interfejs web `PnBalancePanelData` (pin `:36-55`). */
 export type PnBalancePanelData = PnBalancePanelDto;
@@ -51,13 +52,13 @@ function relationModTone(modPct: number): 'better' | 'worse' | 'neutral' {
 function relationDealText(relation: RelationDealDto, context: RelationDealContext): string {
   const modPct = relation.modPct;
   if (context === 'trade') {
-    if (relation.tradeParity) return 'parytet 1:1 przy uczciwej wymianie';
+    if (relation.tradeParity) return tx('dabe-parytet-1-1-przy');
     const mult = formatLiczbaPl(relation.tradeFairMult);
-    return `musisz dać więcej (×${mult} PW), by oferta była uczciwa`;
+    return `${tx('dabe-musisz-dac-wiecej-mult', { mult: String(mult) })}`;
   }
-  if (modPct === 0) return 'balans (0% — Ty i oni na bazie)';
-  if (modPct > 0) return `Twoja strona silniejsza (${formatModPctSigned(modPct)} PW); oni: baza`;
-  return `Twoja strona słabsza (${formatModPctSigned(modPct)} PW); oni: baza`;
+  if (modPct === 0) return tx('dabe-balans-0-ty-i');
+  if (modPct > 0) return `${tx('dabe-twoja-strona-silniejsza-modpct', { modPct: String(formatModPctSigned(modPct)) })}; ${tx('dabe-oni-baza')}`;
+  return `${tx('dabe-twoja-strona-slabsza-modpct', { modPct: String(formatModPctSigned(modPct)) })}; ${tx('dabe-oni-baza')}`;
 }
 
 function resolveRelationPanelContext(side: AcceptanceSideBalance): RelationDealContext {
@@ -78,19 +79,19 @@ export function renderRelationDealModRowHtml(
     : relationModTone(modPct);
   const dealText = relationDealText(relation, context);
   const relDisplay = context === 'trade' && relation.tradeParity
-    ? 'Relacja ≥100'
-    : `Relacja ${formatLiczbaPl(relTotal)}`;
+    ? tx('dabe-relacja-100')
+    : `${tx('dabe-relacja')} ${formatLiczbaPl(relTotal)}`;
   const pctBadge = modPct !== 0
     ? '<span class="da-pn-rel-mod-pct">' + esc(formatModPctSigned(modPct)) + '</span>'
     : '';
   const balanceNote = context === 'treaty' && modPct !== 0
-    ? ' <span class="da-pn-rel-mod-balance">(punkt balansu: 100)</span>'
+    ? /*q'*/` <span class="da-pn-rel-mod-balance">${tx('dabe-punkt-balansu-100')}</span>`
     : '';
-  const tip = ' title="' + esc(RELATION_DEAL_TOOLTIP + ' ' + relation.modLabel) + '"';
+  const tip = ' title="' + esc(/*=RELATION_DEAL_TOOLTIP*/tx('dabe-relation-tooltip') + ' ' + relation.modLabel) + '"';
 
   return (
     '<div class="da-pn-rel-mod ' + tone + '"' + tip + '>'
-    + '<span class="da-pn-rel-mod-label">Wpływ Relacji na deal</span>'
+    + /*q'*/`<span class="da-pn-rel-mod-label">${tx('dabe-wplyw-relacji-na-deal')}</span>`
     + pctBadge
     + '<span class="da-pn-rel-mod-text">'
     + '<strong>' + esc(relDisplay) + '</strong>'
@@ -113,37 +114,37 @@ function esc(s: string): string {
 }
 
 function pwTipAttr(): string {
-  return ' title="' + esc(PW_EXCHANGE_TOOLTIP) + '"';
+  return ' title="' + esc(/*=PW_EXCHANGE_TOOLTIP*/tx('dabe-exchange-tooltip')) + '"';
 }
 
 function pwTitleHeadHtml(): string {
   const t = pwTipAttr();
   return (
     '<span class="da-pn-bal-head-titles">'
-    + '<span class="da-pn-bal-title"' + t + '>Punkty wymiany</span>'
-    + '<abbr class="da-pn-bal-abbr"' + t + '>PW</abbr>'
+    + '<span class="da-pn-bal-title"' + t + /*q'*/`>${tx('dabe-punkty-wymiany')}</span>`
+    + '<abbr class="da-pn-bal-abbr"' + t + /*q'*/`>${tx('dabe-pw')}</abbr>`
     + '</span>'
   );
 }
 
 function pwAmountHtml(n: number, extraCls = ''): string {
   const cls = 'da-pn-bal-num' + (extraCls ? ' ' + extraCls : '');
-  return '<span class="' + cls + '"' + pwTipAttr() + '>' + n + ' PW</span>';
+  return '<span class="' + cls + '"' + pwTipAttr() + '>' + n + /*q'*/` ${tx('dabe-pw')}</span>`;
 }
 
 function pwAmountWithBaseHtml(pw: number, basePw?: number, modPct?: number, extraCls = ''): string {
   const cls = 'da-pn-bal-num' + (extraCls ? ' ' + extraCls : '');
-  const pwLine = '<span class="da-pn-bal-pw"' + pwTipAttr() + '>' + pw + ' PW</span>';
+  const pwLine = '<span class="da-pn-bal-pw"' + pwTipAttr() + '>' + pw + /*q'*/` ${tx('dabe-pw')}</span>`;
   if (basePw != null && basePw > 0 && basePw !== pw) {
     const modHint = modPct != null && modPct !== 0
-      ? `, Relacja ${formatModPctSigned(modPct)} siła`
+      ? `${tx('dabe-relacja-modpct-sila', { modPct: String(formatModPctSigned(modPct)) })}`
       : '';
     return '<span class="' + cls + '">'
       + pwLine
-      + '<span class="da-pn-bal-base" title="Baza traktatu">(baza ' + basePw + modHint + ')</span>'
+      + /*q'*/`<span class="da-pn-bal-base" title="${tx('dabe-baza-traktatu')}">(baza ` + basePw + modHint + ')</span>'
       + '</span>';
   }
-  return '<span class="' + cls + '"' + pwTipAttr() + '>' + pw + ' PW</span>';
+  return '<span class="' + cls + '"' + pwTipAttr() + '>' + pw + /*q'*/` ${tx('dabe-pw')}</span>`;
 }
 
 function formatBalanceDelta(balancePn: number, accepted: boolean): string {
@@ -155,13 +156,13 @@ function formatBalanceDelta(balancePn: number, accepted: boolean): string {
 
 function balanceHint(balance: AcceptanceSideBalance): string {
   if (balance.accepted && balance.balancePn > 0) {
-    return `Nadwyżka ${balance.balancePn} PW`;
+    return `${tx('dabe-nadwyzka-balancepn-pw', { balancePn: String(balance.balancePn) })}`;
   }
   if (balance.accepted && balance.balancePn === 0) {
-    return 'Równo — spełnia';
+    return tx('dabe-rowno-spelnia');
   }
   if (balance.balancePn < 0) {
-    return `Brakuje ${Math.abs(balance.balancePn)} PW`;
+    return `${tx('dabe-brakuje-balancepn-pw', { balancePn: String(Math.abs(balance.balancePn)) })}`;
   }
   return balance.statusLabel;
 }
@@ -192,9 +193,9 @@ export function incomingTradeNetBalancePw(data: PnBalancePanelData): number {
 }
 
 function incomingTradeBalanceHint(netPw: number): string {
-  if (netPw > 0) return `Przewaga u nich: +${netPw} PW`;
-  if (netPw < 0) return `Przewaga u Ciebie: +${Math.abs(netPw)} PW`;
-  return 'Równo — symetryczna wymiana';
+  if (netPw > 0) return `${tx('dabe-przewaga-u-nich-netpw', { netPw: String(netPw) })}`;
+  if (netPw < 0) return `${tx('dabe-przewaga-u-ciebie-netpw', { netPw: String(Math.abs(netPw)) })}`;
+  return tx('dabe-rowno-symetryczna-wymiana');
 }
 
 function verdictHtml(data: PnBalancePanelData): { html: string; tone: 'ok' | 'no' | 'wait' } {
@@ -205,52 +206,52 @@ function verdictHtml(data: PnBalancePanelData): { html: string; tone: 'ok' | 'no
       return {
         tone: 'no',
         html: net < 0
-          ? `Przewaga u Ciebie — oferta nieuczciwa dla partnera (${Math.abs(net)} PW)`
-          : 'Nie można przyjąć — warunki niespełnione',
+          ? `${tx('dabe-przewaga-u-ciebie-oferta', { net: String(Math.abs(net)) })}`
+          : tx('dabe-nie-mozna-przyjac-warunki'),
       };
     }
     if (data.canAccept !== false) {
       if (isIncomingBasketTradePanel(data)) {
         const net = incomingTradeNetBalancePw(data);
         const html = net > 0
-          ? `Możesz przyjąć — oddajesz więcej o ${net} PW (korzyść partnera)`
+          ? `${tx('dabe-mozesz-przyjac-oddajesz-wiecej', { net: String(net) })}`
           : net < 0
-            ? `Możesz przyjąć — przewaga u Ciebie o ${Math.abs(net)} PW`
-            : 'Możesz przyjąć — wymiana symetryczna';
+            ? `${tx('dabe-mozesz-przyjac-przewaga-u', { net: String(Math.abs(net)) })}`
+            : tx('dabe-mozesz-przyjac-wymiana-symetry');
         return { tone: 'ok', html };
       }
       return {
         tone: 'ok',
-        html: 'Spełnia warunki — możesz przyjąć (Przyjmij aktywne)',
+        html: tx('dabe-spelnia-warunki-mozesz-przyjac'),
       };
     }
     if (data.myBalance && !data.myBalance.accepted) {
-      return { tone: 'no', html: 'Twoje warunki: ' + data.myBalance.statusLabel };
+      return { tone: 'no', html: /*q'*/`${tx('dabe-twoje-warunki')} ` + data.myBalance.statusLabel };
     }
-    return { tone: 'wait', html: 'Oceń ofertę lub kontruj, aby osiągnąć bilans' };
+    return { tone: 'wait', html: tx('dabe-ocen-oferte-lub-kontruj') };
   }
   if (data.awaitingAiResponse) {
     const prev = data.responderPreview;
     if (prev?.accepted) {
       return {
         tone: 'ok',
-        html: 'Spełnia warunki — użyj Przyjmij, aby wysłać propozycję do partnera',
+        html: tx('dabe-spelnia-warunki-uzyj-przyjmij'),
       };
     }
     if (prev && !prev.accepted) {
-      return { tone: 'no', html: 'Nie spełnia warunków: ' + (prev.reason ?? 'warunki niespełnione') };
+      return { tone: 'no', html: /*q'*/`${tx('dabe-nie-spelnia-warunkow')} ` + (prev.reason ?? tx('dabe-warunki-niespelnione')) };
     }
-    return { tone: 'wait', html: 'Propozycja na stole — użyj Przyjmij, aby poprosić o odpowiedź' };
+    return { tone: 'wait', html: tx('dabe-propozycja-na-stole-uzyj') };
   }
   if (their.accepted) {
     return {
       tone: 'ok',
       html: data.theirBalance.balancePn > 0
-        ? 'Drugą stronę można przyjąć — nadwyżka ' + data.theirBalance.balancePn + ' PW'
-        : 'Równo — druga strona spełnia oczekiwania',
+        ? /*q'*/`${tx('dabe-druga-strone-mozna-przyjac')} ` + data.theirBalance.balancePn + /*q'*/` ${tx('dabe-pw')}`
+        : tx('dabe-rowno-druga-strona-spelnia'),
     };
   }
-  return { tone: 'no', html: 'Brakuje u nich: ' + their.statusLabel };
+  return { tone: 'no', html: /*q'*/`${tx('dabe-brakuje-u-nich')} ` + their.statusLabel };
 }
 
 function treatyMetaHtml(
@@ -263,11 +264,11 @@ function treatyMetaHtml(
 ): string {
   const base = treatyBasePw ?? partnerTreatyPw;
   const playerPart = base > 0 && playerTreatyPw !== base
-    ? 'Ty: baza ' + base + ' → ' + playerTreatyPw + ' PW'
-    : 'Ty: ' + playerTreatyPw + ' PW';
-  const partnerPart = ' · Oni: ' + partnerTreatyPw + ' PW (baza)';
+    ? /*q'*/`${tx('dabe-ty-baza')} ` + base + ' → ' + playerTreatyPw + /*q'*/` ${tx('dabe-pw')}`
+    : /*q'*/`${tx('dabe-ty')} ` + playerTreatyPw + /*q'*/` ${tx('dabe-pw')}`;
+  const partnerPart = /*q'*/` · ${tx('dabe-oni')} ` + partnerTreatyPw + /*q'*/` ${tx('dabe-pw-baza')}`;
   const basketPart = basketNet != null && (basketNet > 0 || (basketNet === 0 && base > 0))
-    ? ' · koszyk netto ' + (basketNet > 0 ? '+' + basketNet : '0') + ' PW'
+    ? /*q'*/` · ${tx('dabe-koszyk-netto')} ` + (basketNet > 0 ? '+' + basketNet : '0') + /*q'*/` ${tx('dabe-pw')}`
     : '';
   return '<div class="da-pn-bal-meta">' + esc(treatyMetaLabel) + ': ' + playerPart + partnerPart
     + ' @ Rel ' + formatLiczbaPl(relTotal) + basketPart + '</div>';
@@ -279,7 +280,7 @@ export function renderPnBalancePanelHtml(data: PnBalancePanelData | null): strin
     return (
       '<div class="da-pn-balance-bar idle">'
       + '<div class="da-pn-bal-head">' + pwTitleHeadHtml() + '</div>'
-      + '<div class="da-pn-bal-empty">Brak aktywnej propozycji na stole — wyślij ofertę lub poczekaj na odpowiedź.</div>'
+      + /*q'*/`<div class="da-pn-bal-empty">${tx('dabe-brak-aktywnej-propozycji-na')}</div>`
       + '</div>'
     );
   }
@@ -326,21 +327,21 @@ export function renderPnBalancePanelHtml(data: PnBalancePanelData | null): strin
     ? (netPw > 0 ? `+${netPw}` : String(netPw))
     : formatBalanceDelta(their.balancePn, their.accepted);
   const deltaCls = netPw >= 0 ? 'pos' : 'neg';
-  const centerLabel = incomingTrade || isTreatyMode ? 'Bilans (netto)' : 'Bilans (Oni)';
+  const centerLabel = incomingTrade || isTreatyMode ? tx('dabe-bilans-netto') : tx('dabe-bilans-oni');
   const hint = incomingTrade
     ? incomingTradeBalanceHint(netPw)
     : isTreatyMode
       ? (!treatyModeAccepted
-        ? (data.responderPreview?.reason ?? their.statusLabel ?? 'Nie spełnia warunków')
+        ? (data.responderPreview?.reason ?? their.statusLabel ?? tx('dabe-nie-spelnia-warunkow-2'))
         : netPw < 0
-          ? `Spełnia warunki (bilans ${netPw} PW)`
+          ? `${tx('dabe-spelnia-warunki-bilans-netpw', { netPw: String(netPw) })}`
           : netPw > 0
-            ? `Nadwyżka +${netPw} PW`
-            : 'Równo — spełnia')
+            ? `${tx('dabe-nadwyzka-netpw-pw', { netPw: String(netPw) })}`
+            : tx('dabe-rowno-spelnia'))
       : balanceHint(their);
   const verdict = verdictHtml(data);
   const extraNote = (data.extraOnTable ?? 0) > 0
-    ? '<span class="da-pn-bal-more">+' + data.extraOnTable + ' inna na stole</span>'
+    ? '<span class="da-pn-bal-more">+' + data.extraOnTable + /*q'*/` ${tx('dabe-inna-na-stole')}</span>`
     : '';
 
   const playerTreatyPw = myBal?.treatyEffectivePn ?? 0;
@@ -349,13 +350,13 @@ export function renderPnBalancePanelHtml(data: PnBalancePanelData | null): strin
   const relTotal = data.relation.total;
   const modPct = myBal?.relationModPct;
   const treatyNote = playerTreatyPw > 0 || partnerTreatyPw > 0
-    ? treatyMetaHtml(playerTreatyPw, partnerTreatyPw, relTotal, 'Traktat', treatyBase)
+    ? treatyMetaHtml(playerTreatyPw, partnerTreatyPw, relTotal, tx('dabe-traktat'), treatyBase)
     : '';
 
   const relModRow = relationRowFromBalance(their, data.relation);
 
   const relNote = their.relRequired != null && their.relBalance != null && their.relBalance < 0
-    ? '<div class="da-pn-bal-meta warn">Relacja ' + formatLiczbaPl(their.relCurrent ?? 0)
+    ? /*q'*/`<div class="da-pn-bal-meta warn">${tx('dabe-relacja')} ` + formatLiczbaPl(their.relCurrent ?? 0)
       + ' — wym. ' + formatLiczbaPl(their.relRequired) + '</div>'
     : '';
 
@@ -369,7 +370,7 @@ export function renderPnBalancePanelHtml(data: PnBalancePanelData | null): strin
     + '</div>'
     + '<div class="da-pn-bal-cols">'
     + '<div class="da-pn-bal-cell my">'
-    + '<span class="da-pn-bal-lbl">My oddajemy</span>'
+    + /*q'*/`<span class="da-pn-bal-lbl">${tx('dabe-my-oddajemy')}</span>`
     + (playerTreatyPw > 0
       ? pwAmountWithBaseHtml(data.myOfferPn, treatyBase, modPct)
       : pwAmountHtml(data.myOfferPn))
@@ -380,7 +381,7 @@ export function renderPnBalancePanelHtml(data: PnBalancePanelData | null): strin
     + '<span class="da-pn-bal-hint">' + esc(hint) + '</span>'
     + '</div>'
     + '<div class="da-pn-bal-cell they">'
-    + '<span class="da-pn-bal-lbl">Oni oddają</span>'
+    + /*q'*/`<span class="da-pn-bal-lbl">${tx('dabe-oni-oddaja')}</span>`
     + pwAmountHtml(data.theirOfferPn)
     + '</div>'
     + '</div>'
@@ -394,7 +395,7 @@ export function renderPnBalancePanelHtml(data: PnBalancePanelData | null): strin
 /** Koszyk handlu — ten sam układ 3 kolumn, live podgląd podczas budowania oferty. */
 export function renderPnBalancePanelFromBasket(
   preview: Pick<DiplomacyBasketPreviewDto, 'givePn' | 'receivePn' | 'fairMinPn' | 'balancePn' | 'accepted' | 'relation'>,
-  actionLabel = 'Wymiana',
+  actionLabel = tx('dabe-wymiana'),
 ): string {
   const givePn = preview.givePn;
   const receivePn = preview.receivePn;
@@ -403,7 +404,7 @@ export function renderPnBalancePanelFromBasket(
     return (
       '<div class="da-pn-balance-bar idle da-pn-balance-bar--basket">'
       + '<div class="da-pn-bal-head">' + pwTitleHeadHtml() + '</div>'
-      + '<div class="da-pn-bal-empty">Uzupełnij koszyk — wartości PW pojawią się tutaj.</div>'
+      + /*q'*/`<div class="da-pn-bal-empty">${tx('dabe-uzupelnij-koszyk-wartosci-pw')}</div>`
       + '</div>'
     );
   }
@@ -416,13 +417,13 @@ export function renderPnBalancePanelFromBasket(
   const delta = formatBalanceDelta(balancePn, accepted);
   const deltaCls = balancePn >= 0 ? 'pos' : 'neg';
   const hint = accepted
-    ? (balancePn > 0 ? `Nadwyżka ${balancePn} PW` : 'Równo — spełnia')
-    : `Brakuje ${Math.abs(balancePn)} PW`;
+    ? (balancePn > 0 ? `${tx('dabe-nadwyzka-balancepn-pw', { balancePn: String(balancePn) })}` : tx('dabe-rowno-spelnia'))
+    : `${tx('dabe-brakuje-balancepn-pw', { balancePn: String(Math.abs(balancePn)) })}`;
   const verdict = accepted
     ? (balancePn > 0
-      ? 'Partner prawdopodobnie przyjmie — nadwyżka ' + balancePn + ' PW'
-      : 'Równo — partner spełnia oczekiwania przy tej Relacji')
-    : 'Poniżej progu fair min (' + previewFairMin + ' PW) — ryzyko odrzucenia';
+      ? /*q'*/`${tx('dabe-partner-prawdopodobnie-przyjmi')} ` + balancePn + /*q'*/` ${tx('dabe-pw')}`
+      : tx('dabe-rowno-partner-spelnia-oczekiwa'))
+    : tx('dabe-ponizej-progu-fair-min') + previewFairMin + /*q'*/` ${tx('dabe-pw-ryzyko-odrzucenia')}`;
 
   return (
     '<div class="da-pn-balance-bar ' + balCls + ' da-pn-balance-bar--basket">'
@@ -432,16 +433,16 @@ export function renderPnBalancePanelFromBasket(
     + '</div>'
     + '<div class="da-pn-bal-cols">'
     + '<div class="da-pn-bal-cell my">'
-    + '<span class="da-pn-bal-lbl">My oddajemy</span>'
+    + /*q'*/`<span class="da-pn-bal-lbl">${tx('dabe-my-oddajemy')}</span>`
     + pwAmountHtml(givePn)
     + '</div>'
     + '<div class="da-pn-bal-cell center ' + balCls + '">'
-    + '<span class="da-pn-bal-lbl">Bilans (Oni)</span>'
+    + /*q'*/`<span class="da-pn-bal-lbl">${tx('dabe-bilans-oni')}</span>`
     + '<span class="da-pn-bal-num ' + deltaCls + '"' + pwTipAttr() + '>' + esc(delta) + '</span>'
     + '<span class="da-pn-bal-hint">' + esc(hint) + '</span>'
     + '</div>'
     + '<div class="da-pn-bal-cell they">'
-    + '<span class="da-pn-bal-lbl">Oni oddają</span>'
+    + /*q'*/`<span class="da-pn-bal-lbl">${tx('dabe-oni-oddaja')}</span>`
     + pwAmountHtml(receivePn)
     + '</div>'
     + '</div>'
@@ -450,7 +451,7 @@ export function renderPnBalancePanelFromBasket(
     // (bez Relacji) ... bilans +N" — pokazywała DRUGĄ, sprzeczną liczbę "bilans" tuż obok
     // powyższego, prawdziwego Bilansu (Oni) @ Relacji, dokładnie ten wzorzec zamieszania,
     // który zgłosił Maciej. Jedna liczba "Bilans" na panelu — ta @ Relacji, poniżej.
-    + '<div class="da-pn-bal-meta">PW @ Rel ' + formatLiczbaPl(relTotal) + ': fair min ' + previewFairMin + ' · bilans '
+    + /*q'*/`<div class="da-pn-bal-meta">${tx('dabe-pw-rel')} ` + formatLiczbaPl(relTotal) + /*q'*/`${tx('dabe-fair-min')} ` + previewFairMin + ' · bilans '
     + (balancePn >= 0 ? '+' : '') + balancePn + '</div>'
     + '<div class="da-pn-bal-verdict ' + (accepted ? 'ok' : 'no') + '">' + esc(verdict) + '</div>'
     + '</div>'
@@ -463,7 +464,7 @@ export function renderPnBalancePanelFromBasket(
 export function renderPnBalancePanelForTreaty(
   preview: DiplomacyTreatyBasketPreviewDto,
   actionLabel: string,
-  treatyMetaLabel = 'Traktat',
+  treatyMetaLabel = tx('dabe-traktat'),
 ): string {
   // P5.2: PW gracza/partnera @ Relacji, koszyk netto, bilans asymetryczny, bramka koszyka
   // (`treatyPnGate`) i akceptacja — wszystko z `DiplomacyBasketPreviewDto` dla `mode: 'treaty'`
@@ -510,26 +511,26 @@ export function renderPnBalancePanelForTreaty(
   // C is effectively done for these types; the only real gap is war, outside this
   // proposal system entirely.
   const hint = !relOk
-    ? `Relacja ${formatLiczbaPl(relTotal)} — wym. ${formatLiczbaPl(relRequired!)}`
+    ? `${tx('dabe-relacja-reltotal-wym', { relTotal: String(formatLiczbaPl(relTotal)) })} ${formatLiczbaPl(relRequired!)}`
     : !basketFair
-      ? `Brakuje ${Math.abs(balancePn)} PW w koszyku @ Relacji`
+      ? `${tx('dabe-brakuje-balancepn-pw-w', { balancePn: String(Math.abs(balancePn)) })}`
       : (balancePn < 0
-        ? `Brakuje ${Math.abs(balancePn)} PW — zawrzyj osobną umowę`
+        ? `${tx('dabe-brakuje-balancepn-pw-zawrzyj', { balancePn: String(Math.abs(balancePn)) })}`
         : balancePn > 0
-          ? `Nadwyżka ${balancePn} PW`
-          : 'Równo — spełnia');
+          ? `${tx('dabe-nadwyzka-balancepn-pw', { balancePn: String(balancePn) })}`
+          : tx('dabe-rowno-spelnia'));
   const verdict = !relOk
-    ? `Relacja ${formatLiczbaPl(relTotal)} — wymagane ≥ ${formatLiczbaPl(relRequired!)}`
+    ? `${tx('dabe-relacja-reltotal-wymagane', { relTotal: String(formatLiczbaPl(relTotal)) })} ${formatLiczbaPl(relRequired!)}`
     : !basketFair
-      ? `Oferta nieuczciwa dla partnera — poniżej wartości PW @ Relacji (masz ${basketGivePn} PW, potrzeba więcej wobec ${basketReceivePn} PW od partnera)`
+      ? `${tx('dabe-oferta-nieuczciwa-dla-partnera', { basketGivePn: String(basketGivePn), basketReceivePn: String(basketReceivePn) })}`
       : (balancePn < 0
-        ? `Zawrzyj osobną umowę na ${Math.abs(balancePn)} PW (Twoja strona słabsza przy tej Relacji)`
+        ? `${tx('dabe-zawrzyj-osobna-umowe-na', { balancePn: String(Math.abs(balancePn)) })}`
         : balancePn > 0
-          ? 'Partner prawdopodobnie przyjmie — nadwyżka ' + balancePn + ' PW'
-          : treatyMetaLabel + ': Ty ' + playerPw + ' PW · Oni ' + partnerPw + ' PW — spełnione');
+          ? /*q'*/`${tx('dabe-partner-prawdopodobnie-przyjmi')} ` + balancePn + /*q'*/` ${tx('dabe-pw')}`
+          : treatyMetaLabel + /*q'*/`${tx('dabe-ty-2')} ` + playerPw + /*q'*/` ${tx('dabe-pw-oni')} ` + partnerPw + /*q'*/` ${tx('dabe-pw-spelnione')}`);
 
   const relNote = !relOk
-    ? '<div class="da-pn-bal-meta warn">Relacja ' + formatLiczbaPl(relTotal)
+    ? /*q'*/`<div class="da-pn-bal-meta warn">${tx('dabe-relacja')} ` + formatLiczbaPl(relTotal)
       + ' — wym. ' + formatLiczbaPl(relRequired!) + '</div>'
     : '';
 
@@ -541,16 +542,16 @@ export function renderPnBalancePanelForTreaty(
     + '</div>'
     + '<div class="da-pn-bal-cols">'
     + '<div class="da-pn-bal-cell my">'
-    + '<span class="da-pn-bal-lbl">My oddajemy</span>'
+    + /*q'*/`<span class="da-pn-bal-lbl">${tx('dabe-my-oddajemy')}</span>`
     + pwAmountWithBaseHtml(myDisplay, base, modPct)
     + '</div>'
     + '<div class="da-pn-bal-cell center ' + balCls + '">'
-    + '<span class="da-pn-bal-lbl">Bilans (netto)</span>'
+    + /*q'*/`<span class="da-pn-bal-lbl">${tx('dabe-bilans-netto')}</span>`
     + '<span class="da-pn-bal-num ' + deltaCls + '"' + pwTipAttr() + '>' + esc(delta) + '</span>'
     + '<span class="da-pn-bal-hint">' + esc(hint) + '</span>'
     + '</div>'
     + '<div class="da-pn-bal-cell they">'
-    + '<span class="da-pn-bal-lbl">Oni oddają</span>'
+    + /*q'*/`<span class="da-pn-bal-lbl">${tx('dabe-oni-oddaja')}</span>`
     + pwAmountHtml(theirDisplay)
     + '</div>'
     + '</div>'
@@ -565,10 +566,10 @@ export function renderPnBalancePanelForTreaty(
 /** @deprecated alias — użyj renderPnBalancePanelForTreaty */
 export function renderPnBalancePanelForPeace(
   preview: DiplomacyTreatyBasketPreviewDto,
-  actionLabel = 'Propozycja pokoju',
+  actionLabel = tx('dabe-propozycja-pokoju'),
 ): string {
   // P5.2: web przekazywał `partnerTreatyPw = treatyBasePw` — teraz ta wartość jest w `preview.treatyPw.their` (Rust).
-  return renderPnBalancePanelForTreaty(preview, actionLabel, 'Traktat pokoju');
+  return renderPnBalancePanelForTreaty(preview, actionLabel, tx('dabe-traktat-pokoju'));
 }
 
 /** Jednolinijkowy podgląd na karcie (gdy jest wiele propozycji na stole). */
@@ -583,7 +584,7 @@ export function renderAcceptanceCompactHtml(
   const displayPw = displayOfferPw;
   return (
     '<div class="da-accept-compact ' + cls + '">'
-    + esc(prefix) + ': ' + displayPw + ' PW · saldo '
+    + esc(prefix) + ': ' + displayPw + /*q'*/` ${tx('dabe-pw-saldo')} `
     + (side.balancePn >= 0 ? '+' + side.balancePn : String(side.balancePn))
     + ' · ' + esc(side.statusLabel)
     + '</div>'

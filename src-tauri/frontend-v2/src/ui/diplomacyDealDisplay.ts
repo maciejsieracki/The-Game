@@ -4,6 +4,7 @@
  */
 import type { DealBasketItemViewDto as BasketItem, NegotiationDealSidesDto } from '../viewmodel/types';
 import { brandIconSvg, mapResourceIconSvg } from './icons/brandAssets';
+import { t } from '../i18n'; // i18n-overlay
 
 function esc(s: string): string {
   return s
@@ -41,11 +42,11 @@ export function renderBasketItemValueHtml(item: BasketItem, ctx: BasketItemForma
       const amt = item.ilosc ?? 0;
       const ic = goldIconHtml(16);
       if (perTurn) {
-        const main = `${ic}<span class="da-deal-amt">${amt} ¤</span><span class="da-deal-per">na turę</span>`;
+        const main = `${ic}<span class="da-deal-amt">${amt} ¤</span><span class="da-deal-per">${t('dddy-na-ture')}</span>`;
         if (turns != null && turns > 0) {
           return (
             main
-            + `<span class="da-deal-total">łącznie ${amt * turns} ¤ przez ${turns} tur</span>`
+            + `<span class="da-deal-total">${t('dddy-lacznie-turns-przez-turns2', { turns: String(amt * turns), turns2: String(turns) })}</span>`
           );
         }
         return main;
@@ -58,11 +59,11 @@ export function renderBasketItemValueHtml(item: BasketItem, ctx: BasketItemForma
       const label = item.label;
       const ic = resourceIconHtml(label, 16);
       if (perTurn) {
-        const main = `${ic}<span class="da-deal-amt">${szt} ${esc(label)}</span><span class="da-deal-per">na turę</span>`;
+        const main = `${ic}<span class="da-deal-amt">${szt} ${esc(label)}</span><span class="da-deal-per">${t('dddy-na-ture')}</span>`;
         if (turns != null && turns > 0) {
           return (
             main
-            + `<span class="da-deal-total">łącznie ${szt * turns} ${esc(label)} przez ${turns} tur</span>`
+            + `<span class="da-deal-total">${t('dddy-lacznie-turns-label-przez', { turns: String(szt * turns), label: String(esc(label)), turns2: String(turns) })}</span>`
           );
         }
         return main;
@@ -71,14 +72,14 @@ export function renderBasketItemValueHtml(item: BasketItem, ctx: BasketItemForma
     }
     case 'surowiec_boolean': {
       const label = item.label;
-      return `${resourceIconHtml(label, 16)}<span class="da-deal-amt">dostęp: ${esc(label)}</span><span class="da-deal-once">(nieaktualne)</span>`;
+      return `${resourceIconHtml(label, 16)}<span class="da-deal-amt">${t('dddy-dostep')} ${esc(label)}</span><span class="da-deal-once">${t('dddy-nieaktualne')}</span>`;
     }
     case 'zloze':
-      return `<span class="da-deal-amt">dostęp do złoża: ${esc(item.id)}</span><span class="da-deal-once">(nieaktualne)</span>`;
+      return `<span class="da-deal-amt">${t('dddy-dostep-do-zloza')} ${esc(item.id)}</span><span class="da-deal-once">${t('dddy-nieaktualne')}</span>`;
     case 'praca':
-      return `<span class="da-deal-amt">${item.ilosc ?? 0} Pracy${perTurn ? ' na turę' : ' (jednorazowo)'}</span>`;
+      return `<span class="da-deal-amt">${item.ilosc ?? 0} ${t('dddy-pracy')}${perTurn ? /*q'*/` ${t('dddy-na-ture')}` : ' (jednorazowo)'}</span>`;
     case 'zywnosc':
-      return `<span class="da-deal-amt">${item.ilosc ?? 0} Żywności${perTurn ? ' na turę' : ' (jednorazowo)'}</span>`;
+      return `<span class="da-deal-amt">${item.ilosc ?? 0} ${t('dddy-zywnosci')}${perTurn ? /*q'*/` ${t('dddy-na-ture')}` : ' (jednorazowo)'}</span>`;
     default:
       return `<span class="da-deal-amt">${esc(item.id ?? item.typ)}</span>`;
   }
@@ -105,11 +106,11 @@ export function renderNegotiationDealHtml(
 
   let html = '<div class="da-deal-table">';
   html += '<div class="da-deal-col da-deal-col-we">';
-  html += '<div class="da-deal-col-head">Oferujemy</div>';
+  html += /*q'*/`<div class="da-deal-col-head">${t('dddy-oferujemy')}</div>`;
   html += `<div class="da-deal-col-body">${renderBasketListHtml(split.weOffer, ctx)}</div>`;
   html += '</div>';
   html += '<div class="da-deal-col da-deal-col-they">';
-  html += '<div class="da-deal-col-head">Oferują</div>';
+  html += /*q'*/`<div class="da-deal-col-head">${t('dddy-oferuja')}</div>`;
   html += `<div class="da-deal-col-body">${renderBasketListHtml(split.theyOffer, ctx)}</div>`;
   html += '</div>';
   html += '</div>';
@@ -124,9 +125,9 @@ export function renderTreatyDealItemHtml(label: string, pw?: number, basePw?: nu
   let pwSuffix = '';
   if (pw != null && pw > 0) {
     const modHint = basePw != null && basePw > 0 && basePw !== pw
-      ? ` <span class="da-deal-pw-base" title="Baza traktatu przed korektą Relacji">(baza ${basePw})</span>`
+      ? ` <span class="da-deal-pw-base" title="${t('dddy-baza-traktatu-przed-korekta')}">${t('dddy-baza-basepw', { basePw: String(basePw) })}</span>`
       : '';
-    pwSuffix = `<span class="da-deal-pw" title="Punkty wymiany po korekcie Relacji"> · ${pw} PW${modHint}</span>`;
+    pwSuffix = `<span class="da-deal-pw" title="${t('dddy-punkty-wymiany-po-korekcie')}"> · ${pw} PW${modHint}</span>`;
   }
   return `<div class="da-deal-item da-deal-treaty"><span class="da-deal-amt">${esc(label)}${pwSuffix}</span></div>`;
 }
@@ -155,7 +156,7 @@ export function renderNegotiationTableDealSideHtml(
 
   if (treatyFallbackLabel) {
     const colCls = focus === 'we' ? 'da-deal-col-we' : 'da-deal-col-they';
-    const headLabel = focus === 'we' ? 'Oferujemy' : 'Oferują';
+    const headLabel = focus === 'we' ? t('dddy-oferujemy') : t('dddy-oferuja');
     return (
       '<div class="da-deal-single da-deal-side-only">'
       + `<div class="da-deal-col ${colCls}">`
@@ -209,7 +210,7 @@ export function renderNegotiationDealSideOnlyHtml(
   };
 
   const items = focus === 'we' ? split.weOffer : split.theyOffer;
-  const label = focus === 'we' ? 'Oferujemy' : 'Oferują';
+  const label = focus === 'we' ? t('dddy-oferujemy') : t('dddy-oferuja');
   const colCls = focus === 'we' ? 'da-deal-col-we' : 'da-deal-col-they';
 
   let html = '<div class="da-deal-single da-deal-side-only">';
@@ -249,8 +250,8 @@ export function renderNegotiationDealOneSideHtml(
 
   const primary = focus === 'we' ? split.weOffer : split.theyOffer;
   const secondary = focus === 'we' ? split.theyOffer : split.weOffer;
-  const primaryLabel = focus === 'we' ? 'Oferujemy' : 'Oferują';
-  const contextLabel = focus === 'we' ? 'Chcemy w zamian' : 'W zamian proszą';
+  const primaryLabel = focus === 'we' ? t('dddy-oferujemy') : t('dddy-oferuja');
+  const contextLabel = focus === 'we' ? t('dddy-chcemy-w-zamian') : t('dddy-w-zamian-prosza');
   const colCls = focus === 'we' ? 'da-deal-col-we' : 'da-deal-col-they';
 
   let html = '<div class="da-deal-single">';
@@ -283,20 +284,20 @@ export function renderTradeBasketDealPreviewHtml(
   };
   let html = '<div class="da-deal-table">';
   html += '<div class="da-deal-col da-deal-col-we">';
-  html += '<div class="da-deal-col-head">Oferujemy</div>';
+  html += /*q'*/`<div class="da-deal-col-head">${t('dddy-oferujemy')}</div>`;
   html += `<div class="da-deal-col-body">${renderBasketListHtml(weOffer, ctx)}</div>`;
   html += '</div>';
   html += '<div class="da-deal-col da-deal-col-they">';
-  html += '<div class="da-deal-col-head">Oferują</div>';
+  html += /*q'*/`<div class="da-deal-col-head">${t('dddy-oferuja')}</div>`;
   html += `<div class="da-deal-col-body">${renderBasketListHtml(theyOffer, ctx)}</div>`;
   html += '</div>';
   html += '</div>';
   const turns = opts.turns;
   if (opts.resourceTradeMode === 'per_turn') {
     if (turns != null && turns > 0) {
-      html += `<div class="da-deal-sched-foot">Wymiana co turę przez ${turns} tur</div>`;
+      html += `<div class="da-deal-sched-foot">${t('dddy-wymiana-co-ture-przez', { turns: String(turns) })}</div>`;
     } else {
-      html += '<div class="da-deal-sched-foot">Wymiana co turę</div>';
+      html += /*q'*/`<div class="da-deal-sched-foot">${t('dddy-wymiana-co-ture')}</div>`;
     }
   }
   return html;

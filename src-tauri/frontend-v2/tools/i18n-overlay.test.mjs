@@ -30,6 +30,55 @@ test('refuses what it cannot prove', () => {
   assert.equal(reverseI18n(untouched, messages), untouched, 'a file without the overlay mark is left alone');
 });
 
+test('reverses the value, count, getter, constant and escape forms', () => {
+  assert.equal(
+    reverseI18n([
+      `import { valueLabel } from './i18nValues'; ${OVERLAY_MARK}`,
+      `import { formatArmiaLabel } from './formatPlI18n'; ${OVERLAY_MARK}`,
+      'const a = () => `${valueLabel(u.title)} — ${formatArmiaLabel(2)}`;',
+    ].join('\n'), messages),
+    "import { formatArmiaLabel } from './formatPl';\nconst a = () => `${u.title} — ${formatArmiaLabel(2)}`;",
+  );
+  assert.equal(back("const o = { get a() { return t('ccn-close'); } };"), "const o = { a: 'Zamknij' };");
+  const two = new Map(messages).set('x-two', 'Zażółć gęślą');
+  assert.equal(
+    reverseI18n(`${mark}\nexport const W =\n  'Zażółć '\n  + 'gęślą';\nconst a = () => /*=W*/t('x-two');`, two),
+    "export const W =\n  'Zażółć '\n  + 'gęślą';\nconst a = () => W;",
+  );
+  assert.equal(
+    reverseI18n(`${mark}\nconst a = () => t('x-two'/*uU*/);`, new Map([['x-two', 'ż']])),
+    "const a = () => '\\u017C';",
+  );
+});
+
+test('only the exact overlay import lines are removed: nothing can hide behind the mark', () => {
+  for (const line of [
+    `import './evil'; globalThis.x = 1; ${OVERLAY_MARK}`,
+    `import './evil'; ${OVERLAY_MARK}`,
+    `import { t } from './evil'; ${OVERLAY_MARK}`,
+    `import { t, evil } from '../i18n'; ${OVERLAY_MARK}`,
+    `import { t } from '../i18n'; evil(); ${OVERLAY_MARK}`,
+    `import { valueLabel } from './evil'; ${OVERLAY_MARK}`,
+    `import { evil } from './i18nValues'; ${OVERLAY_MARK}`,
+    `import { formatArmiaLabel } from './formatPlI18n'; evil(); ${OVERLAY_MARK}`,
+  ]) {
+    assert.ok(back(line).split('\n').includes(line), line);
+  }
+  // At most one import of each kind is removed.
+  assert.equal(back(mark), mark);
+  const values = `import { valueLabel } from './i18nValues'; ${OVERLAY_MARK}`;
+  assert.equal(back(`${values}\n${values}`), values);
+});
+
+test('refuses calls whose extra code would be dropped', () => {
+  const turn = (args) => back(`const a = () => \`\${t('ttr-turn', ${args})}\`;`);
+  assert.throws(() => turn('{ n: String(1) }, evil()'), /too many arguments/);
+  assert.throws(() => turn('{ n: String(evil()), n: String(1) }'), /repeated argument/);
+  assert.throws(() => turn('{ n: String(1), m: String(evil()) }'), /unused arguments/);
+  assert.throws(() => turn('{ n: String(1), ...evil() }'), /unsupported argument/);
+  assert.throws(() => turn('evil()'), /object literal/);
+});
+
 const walk = (dir) => readdirSync(dir, { withFileTypes: true })
   .flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
 
@@ -38,7 +87,7 @@ test('every converted source reverses to text without t() calls', () => {
   assert.ok(converted.length > 0);
   for (const file of converted) {
     const source = pinnedBytes(readFileSync(file)).toString('utf8');
-    assert.ok(!source.includes(OVERLAY_MARK) && !/(?<![\w.$])t\('[a-z0-9]/.test(source), file);
+    assert.ok(!source.includes(OVERLAY_MARK) && !/(?<![\w.$])(t|tx|i18nT)\('[a-z0-9]/.test(source), file);
   }
 });
 

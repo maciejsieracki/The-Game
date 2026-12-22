@@ -27,6 +27,8 @@ import { scienceProgressRingHtml } from './icons/scienceProgressRing';
 import { techIconSvg } from './techIcons';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { showTechDiscoveryNotice } from './techDiscoveryNotice';
+import { t as i18nT } from '../i18n'; // i18n-overlay
+import { valueLabel } from './i18nValues'; // i18n-overlay
 
 // ---------------------------------------------------------------------------
 // Konfiguracja (haki wstrzykiwane przez silnik — main.ts)
@@ -138,21 +140,21 @@ const MOCK_ROWS: Readonly<Record<string, number>> = {
 
 /** Pasma epok 1:1 z makiety. */
 const ZONES: readonly { epoka: string; iconId: string; x: number; w: number; bg: string; border: string; color: string; poziomy: string }[] = [
-  { epoka: 'Kamień', iconId: 'kamien', x: 24, w: 720, bg: 'rgba(122,208,160,.04)', border: 'rgba(122,208,160,.16)', color: '#8fc9a0', poziomy: 'Poziomy 1–3' },
-  { epoka: 'Brąz', iconId: 'braz', x: 840, w: 720, bg: 'rgba(216,160,90,.05)', border: 'rgba(216,160,90,.18)', color: '#d8a05a', poziomy: 'Poziomy 4–6' },
-  { epoka: 'Żelazo', iconId: 'zelazo', x: 1656, w: 720, bg: 'rgba(159,184,216,.04)', border: 'rgba(159,184,216,.16)', color: '#9fb8d8', poziomy: 'Poziomy 7–9' },
+  { epoka: 'Kamień', iconId: 'kamien', x: 24, w: 720, bg: 'rgba(122,208,160,.04)', border: 'rgba(122,208,160,.16)', color: '#8fc9a0', get poziomy() { return i18nT('ttvw-poziomy-1-3'); } },
+  { epoka: 'Brąz', iconId: 'braz', x: 840, w: 720, bg: 'rgba(216,160,90,.05)', border: 'rgba(216,160,90,.18)', color: '#d8a05a', get poziomy() { return i18nT('ttvw-poziomy-4-6'); } },
+  { epoka: 'Żelazo', iconId: 'zelazo', x: 1656, w: 720, bg: 'rgba(159,184,216,.04)', border: 'rgba(159,184,216,.16)', color: '#9fb8d8', get poziomy() { return i18nT('ttvw-poziomy-7-9'); } },
 ];
 
 function starLabel(r: RawTech): string | null {
   if (typeof r.awansDoEpoki === 'number') {
-    if (r.awansDoEpoki === 2) return '★ awans do Brązu';
-    if (r.awansDoEpoki === 3) return '★ awans do Żelaza';
-    return '★ awans epoki';
+    if (r.awansDoEpoki === 2) return /*q'*/`★ ${i18nT('ttvw-awans-do-brazu')}`;
+    if (r.awansDoEpoki === 3) return /*q'*/`★ ${i18nT('ttvw-awans-do-zelaza')}`;
+    return /*q'*/`★ ${i18nT('ttvw-awans-epoki')}`;
   }
   const m = /ko[nń]czy Epok[eę]\s*(\d)/i.exec(r.Uwagi ?? '');
   if (m) {
     const n = m[1];
-    return '★ kończy ' + (n === '1' ? 'Kamień' : n === '2' ? 'Brąz' : 'Antyk');
+    return /*q'*/`★ ${i18nT('ttvw-konczy')} ` + (n === '1' ? i18nT('ttvw-kamien') : n === '2' ? i18nT('ttvw-braz') : i18nT('ttvw-antyk'));
   }
   return null;
 }
@@ -286,13 +288,13 @@ function lockReasons(node: TreeNode, s: TtvState): string[] {
   if (missing.length > 0) out.push('brak: ' + missing.join(' · '));
   if (node.wymaganyBudynek !== '' && cfg.isBuildingGateMet
     && !cfg.isBuildingGateMet(activeOwner, node.nazwa)) {
-    out.push('wymaga budynku: ' + node.wymaganyBudynek);
+    out.push(/*q'*/`${i18nT('ttvw-wymaga-budynku')} ` + node.wymaganyBudynek);
   }
   if (node.wymaganeUlepszenie !== '' && cfg.isImprovementGateMet
     && !cfg.isImprovementGateMet(activeOwner, node.nazwa)) {
-    out.push('wymaga ulepszenia: ' + node.wymaganeUlepszenie);
+    out.push(/*q'*/`${i18nT('ttvw-wymaga-ulepszenia')} ` + node.wymaganeUlepszenie);
   }
-  if (out.length === 0) out.push('wymaga wcześniejszych badań epoki');
+  if (out.length === 0) out.push(i18nT('ttvw-wymaga-wczesniejszych-badan-ep'));
   return out;
 }
 
@@ -505,7 +507,7 @@ type TempoGry = string;
 const TEMPO_GRY: Readonly<Record<string, number>> = staticCatalog().constants.tempoGry;
 
 const TEMPO_LABEL: Readonly<Record<TempoGry, string>> = {
-  szybka: 'szybkie', standardowa: 'standardowe', dluga: 'długie',
+  get szybka() { return i18nT('ttvw-szybkie'); }, get standardowa() { return i18nT('ttvw-standardowe'); }, get dluga() { return i18nT('ttvw-dlugie'); },
 };
 
 // ---------------------------------------------------------------------------
@@ -595,9 +597,9 @@ function updateMiniViewport(): void {
 // ---------------------------------------------------------------------------
 
 function nodeInfoLine(node: TreeNode, st: TtvStatus, s: TtvState): string {
-  const parts: string[] = [effectiveCost(node, s) + ' PN', 'Poziom ' + node.poziom];
+  const parts: string[] = [effectiveCost(node, s) + /*q'*/` ${i18nT('ttvw-pn')}`, /*q'*/`${i18nT('ttvw-poziom')} ` + node.poziom];
   if (node.star !== null) parts.push(node.star);
-  if (st === 'av') parts.push('kliknij, by podejrzeć kartę');
+  if (st === 'av') parts.push(i18nT('ttvw-kliknij-by-podejrzec-karte'));
   return parts.join(' · ');
 }
 
@@ -610,20 +612,20 @@ function renderWorldHTML(s: TtvState): string {
       `<div class="civ-ttv-zone" style="left:${z.x}px;top:14px;width:${z.w}px;bottom:110px;background:${z.bg};border-color:${z.border}">`
       + `<div class="civ-ttv-zlab" style="color:${z.color}">`
       + `<span class="zic">${epochIconSvg(z.iconId, 20)}</span>`
-      + `Epoka ${esc(z.epoka === 'Kamień' ? 'Kamienia' : z.epoka === 'Brąz' ? 'Brązu' : 'Żelaza')} `
-      + `<span class="tur">${z.poziomy} · ${count} technologii</span>`
+      + `${i18nT('ttvw-epoka')} ${esc(z.epoka === 'Kamień' ? i18nT('ttvw-kamienia') : z.epoka === 'Brąz' ? i18nT('ttvw-brazu') : i18nT('ttvw-zelaza'))} `
+      + `<span class="tur">${z.poziomy} · ${count} ${i18nT('ttvw-technologii')}</span>`
       + `</div></div>`,
     );
   }
   // Węzły
   for (const node of NODES.values()) {
     const st = statusOf(node, s);
-    let inner = `<span class="ti">${techIconSvg(node.nazwa, 19) ?? ''}<span class="ttv-info-ic" role="button" tabindex="0" title="Podgląd karty technologii" aria-label="Podgląd karty: ${esc(node.nazwa)}">ⓘ</span></span>`;
+    let inner = `<span class="ti">${techIconSvg(node.nazwa, 19) ?? ''}<span class="ttv-info-ic" role="button" tabindex="0" title="${i18nT('ttvw-podglad-karty-technologii')}" aria-label="${i18nT('ttvw-podglad-karty')} ${esc(node.nazwa)}">ⓘ</span></span>`;
     inner += `<span class="tx"><b>${esc(node.nazwa)}</b>`;
     if (st === 'ip') {
       const pct = Math.max(0, Math.min(100, Math.round(s.postepFraction * 100)));
-      const eta = s.turnsLeft > 0 ? s.turnsLeft + ' tur' : '<1 tury';
-      const parts: string[] = [effectiveCost(node, s) + ' PN', 'Poziom ' + node.poziom];
+      const eta = s.turnsLeft > 0 ? s.turnsLeft + /*q'*/` ${i18nT('ttvw-tur')}` : /*q'*/`<${i18nT('ttvw-1-tury')}`;
+      const parts: string[] = [effectiveCost(node, s) + /*q'*/` ${i18nT('ttvw-pn')}`, /*q'*/`${i18nT('ttvw-poziom')} ` + node.poziom];
       if (node.star !== null) parts.push(node.star);
       inner += `<i>${esc(parts.join(' · '))} · <b class="ipct">${pct}% · ${esc(eta)}</b></i>`
         + `<span class="prg"><i style="width:${pct}%"></i></span>`;
@@ -636,7 +638,7 @@ function renderWorldHTML(s: TtvState): string {
     inner += '</span>';
     const planPos = s.planPosById.get(node.id);
     if (planPos !== undefined) {
-      inner += `<span class="pl" title="Pozycja ${planPos} w planie badań">${planPos}</span>`;
+      inner += `<span class="pl" title="${i18nT('ttvw-pozycja-planpos-w-planie', { planPos: String(planPos) })}">${planPos}</span>`;
     }
     const badge = st === 'od' ? SVG_CHECK
       : st === 'av' ? SVG_CHEV
@@ -711,14 +713,14 @@ function unlockChips(node: TreeNode): string {
 function buildCardHTML(node: TreeNode, st: TtvStatus, s: TtvState): string {
   const eff = effectiveCost(node, s);
   const mult = TEMPO_GRY[s.tempo];
-  const tempoTxt = `tempo ${TEMPO_LABEL[s.tempo]} ×${mult}`;
+  const tempoTxt = `${i18nT('ttvw-tempo-tempo', { tempo: String(TEMPO_LABEL[s.tempo]) })}${mult}`;
   const rate = s.naukaRate;
   const deps = node.dependents.map(d => NODES.get(d)?.nazwa ?? d);
 
   const tIcon = techIconSvg(node.nazwa, 15);
   let h = `<div class="h"><div class="r1"><span class="tic">${tIcon ?? ''}</span><b>${esc(node.nazwa)}</b>`
     + `<span class="ep"><span class="eic">${epochIconSvg(epochIconIdFor(node.epoka), 12)}</span>`
-    + `${esc(node.epoka)} · Poziom ${node.poziom}</span></div>`;
+    + `${esc(valueLabel(node.epoka))} · ${i18nT('ttvw-poziom')} ${node.poziom}</span></div>`;
   if (node.star !== null) h += `<div class="sub">${esc(node.star)}</div>`;
   h += '</div><div class="b">';
 
@@ -726,19 +728,19 @@ function buildCardHTML(node: TreeNode, st: TtvStatus, s: TtvState): string {
   if (st === 'ip') {
     const pct = Math.max(0, Math.min(100, Math.round(s.postepFraction * 100)));
     const etaTxt = s.turnsLeft > 0
-      ? `<b style="color:#8fb6e0">${s.turnsLeft} tur do końca</b>` + (rate > 0 ? ` przy ${rate} PN/turę` : '')
-      : '<b style="color:#8fb6e0">&lt;1 tury do końca</b>';
-    h += `<div class="row"><span class="k">Postęp</span><span class="v">`
-      + `<b style="color:#8fb6e0">${pct}%</b> · ${Math.round(s.pula)} / ${Math.round(s.kosztCelu)} PN · ${etaTxt}</span></div>`;
+      ? `<b style="color:#8fb6e0">${s.turnsLeft} ${i18nT('ttvw-tur-do-konca')}</b>` + (rate > 0 ? ` ${i18nT('ttvw-przy-rate-pn-ture', { rate: String(rate) })}` : '')
+      : /*q'*/`<b style="color:#8fb6e0">${i18nT('ttvw-lt-1-tury-do')}</b>`;
+    h += `<div class="row"><span class="k">${i18nT('ttvw-postep')}</span><span class="v">`
+      + `<b style="color:#8fb6e0">${pct}%</b> · ${Math.round(s.pula)} ${i18nT('ttvw-kosztcelu-pn', { kosztCelu: String(Math.round(s.kosztCelu)) })} · ${etaTxt}</span></div>`;
   } else {
-    h += `<div class="row"><span class="k">Koszt nauki</span><span class="v">`
-      + `<b style="color:#e8d88a">${eff} PN</b> · baza ${node.koszt} PN · ${esc(tempoTxt)}</span></div>`;
+    h += `<div class="row"><span class="k">${i18nT('ttvw-koszt-nauki')}</span><span class="v">`
+      + `<b style="color:#e8d88a">${eff} ${i18nT('ttvw-pn')}</b> · ${i18nT('ttvw-baza-koszt-pn', { koszt: String(node.koszt) })} · ${esc(tempoTxt)}</span></div>`;
       if (st === 'av') {
       const remaining = Math.max(0, eff - s.pula);
       const czas = rate > 0
-        ? `≈ ${Math.max(1, Math.ceil(remaining / rate))} tur przy ${rate} PN/turę`
-        : '— (brak przychodu Nauki)';
-      h += `<div class="row"><span class="k">Czas</span><span class="v">${esc(czas)}</span></div>`;
+        ? `${i18nT('ttvw-rate-tur-przy-rate2', { rate: String(Math.max(1, Math.ceil(remaining / rate))), rate2: String(rate) })}`
+        : /*q'*/`— ${i18nT('ttvw-brak-przychodu-nauki')}`;
+      h += `<div class="row"><span class="k">${i18nT('ttvw-czas')}</span><span class="v">${esc(czas)}</span></div>`;
     }
   }
 
@@ -757,15 +759,15 @@ function buildCardHTML(node: TreeNode, st: TtvStatus, s: TtvState): string {
     reqChips.push(depChip(ok, 'ulepszenie: ' + node.wymaganeUlepszenie));
   }
   if (reqChips.length > 0) {
-    h += `<div class="row"><span class="k">Wymaga</span><span class="v chips">${reqChips.join('')}</span></div>`;
+    h += `<div class="row"><span class="k">${i18nT('ttvw-wymaga')}</span><span class="v chips">${reqChips.join('')}</span></div>`;
   }
 
   // Odblokowania
   const chips = unlockChips(node);
   if (chips !== '') {
-    h += `<div class="row"><span class="k">Odblokowuje</span><span class="v chips">${chips}</span></div>`;
+    h += `<div class="row"><span class="k">${i18nT('ttvw-odblokowuje')}</span><span class="v chips">${chips}</span></div>`;
   } else if (deps.length > 0) {
-    h += `<div class="row"><span class="k">Odblokowuje</span><span class="v">— (prereq dla: ${esc(deps.join(' · '))})</span></div>`;
+    h += `<div class="row"><span class="k">${i18nT('ttvw-odblokowuje')}</span><span class="v">— ${i18nT('ttvw-prereq-dla-deps', { deps: String(esc(deps.join(' · '))) })}</span></div>`;
   }
 
   h += '</div>';
@@ -773,13 +775,13 @@ function buildCardHTML(node: TreeNode, st: TtvStatus, s: TtvState): string {
   // Stopka wg stanu
   let ft: string;
   if (st === 'av') {
-    ft = 'Kliknij = podgląd karty · osobno: rozpocznij badanie' + (deps.length > 0 ? ' · prereq dla: ' + esc(deps.join(' · ')) : '');
+    ft = i18nT('ttvw-kliknij-podglad-karty-osobno') + (deps.length > 0 ? /*q'*/` · ${i18nT('ttvw-prereq-dla')} ` + esc(deps.join(' · ')) : '');
   } else if (st === 'ip') {
-    ft = 'W trakcie — pierścień postępu jak chip Nauki w HUD';
+    ft = i18nT('ttvw-w-trakcie-pierscien-postepu');
   } else if (st === 'od') {
-    ft = '✓ Odkryta' + (deps.length > 0 ? ' · prereq dla: ' + esc(deps.join(' · ')) : '');
+    ft = /*q'*/`✓ ${i18nT('ttvw-odkryta')}` + (deps.length > 0 ? /*q'*/` · ${i18nT('ttvw-prereq-dla')} ` + esc(deps.join(' · ')) : '');
   } else {
-    ft = 'Zablokowana — ' + esc(lockReasons(node, s).join(' · '));
+    ft = /*q'*/`${i18nT('ttvw-zablokowana')} ` + esc(lockReasons(node, s).join(' · '));
   }
   h += `<div class="ft">${ft}</div>`;
   return h;
@@ -825,12 +827,12 @@ function openConfirm(node: TreeNode, s: TtvState): void {
   confirmBackEl.className = 'civ-ttv-confirm-back';
   confirmBackEl.innerHTML =
     '<div class="civ-ttv-confirm">'
-    + '<h3>Zmiana celu badań</h3>'
-    + `<p>W trakcie: <b>${esc(curNode?.nazwa ?? s.targetId ?? '?')}</b> (${pct}%). `
-    + `Pula PN zostaje w banku — rozpocząć badanie: <b>${esc(node.nazwa)}</b>?</p>`
+    + /*q'*/`<h3>${i18nT('ttvw-zmiana-celu-badan')}</h3>`
+    + `<p>${i18nT('ttvw-w-trakcie')} <b>${esc(curNode?.nazwa ?? s.targetId ?? '?')}</b> (${pct}%). `
+    + `${i18nT('ttvw-pula-pn-zostaje-w')} <b>${esc(node.nazwa)}</b>?</p>`
     + '<div class="btns">'
-    + '<button type="button" class="no">Anuluj</button>'
-    + '<button type="button" class="ok">Rozpocznij badanie</button>'
+    + /*q'*/`<button type="button" class="no">${i18nT('ttvw-anuluj')}</button>`
+    + /*q'*/`<button type="button" class="ok">${i18nT('ttvw-rozpocznij-badanie')}</button>`
     + '</div></div>';
   confirmBackEl.addEventListener('click', (e) => {
     if (e.target === confirmBackEl) closeConfirm();
@@ -1016,15 +1018,15 @@ function buildDom(): void {
   hd.className = 'civ-ttv-hd';
   hd.innerHTML =
     '<div class="civ-ttv-hd-left">'
-    + '<button type="button" class="civ-ttv-back" aria-label="Wróć na mapę (Esc)" title="Wróć na mapę (Esc)">'
-    + '<span class="ar" aria-hidden="true">←</span><span>Wróć</span><span class="k">ESC</span></button>'
-    + '<h2>Badania — drzewo technologii</h2>'
+    + /*q'*/`<button type="button" class="civ-ttv-back" aria-label="${i18nT('ttvw-wroc-na-mape-esc')}" title="${i18nT('ttvw-wroc-na-mape-esc')}">`
+    + /*q'*/`<span class="ar" aria-hidden="true">←</span><span>${i18nT('ttvw-wroc')}</span><span class="k">ESC</span></button>`
+    + /*q'*/`<h2>${i18nT('ttvw-badania-drzewo-technologii')}</h2>`
     + '</div>'
     + '<span class="sp"></span>'
     + '<div class="civ-ttv-lgd">'
-    + '<span class="li"><span class="sw" style="background:rgba(232,216,138,.25);border:1.5px solid rgba(232,216,138,.6)"></span>odkryta</span>'
-    + '<span class="li"><span class="sw" style="background:#161c28;border:1.5px solid #f4e6a8;box-shadow:0 0 6px rgba(232,216,138,.5)"></span>dostępna</span>'
-    + '<span class="li"><span class="sw" style="background:#0c1626;border:1.5px solid #8fb6e0"></span>w trakcie</span>'
+    + /*q'*/`<span class="li"><span class="sw" style="background:rgba(232,216,138,.25);border:1.5px solid rgba(232,216,138,.6)"></span>${i18nT('ttvw-odkryta-2')}</span>`
+    + /*q'*/`<span class="li"><span class="sw" style="background:#161c28;border:1.5px solid #f4e6a8;box-shadow:0 0 6px rgba(232,216,138,.5)"></span>${i18nT('ttvw-dostepna')}</span>`
+    + /*q'*/`<span class="li"><span class="sw" style="background:#0c1626;border:1.5px solid #8fb6e0"></span>${i18nT('ttvw-w-trakcie-2')}</span>`
     + '<span class="li"><span class="sw" style="background:#20242e;border:1.5px solid rgba(200,138,122,.5);opacity:.6"></span>zablokowana</span>'
     + '</div>';
   overlayEl.appendChild(hd);
@@ -1044,10 +1046,10 @@ function buildDom(): void {
   zc.style.left = '18px';
   zc.innerHTML =
     '<span class="civ-ttv-zpill">'
-    + '<button type="button" data-z="out" title="Oddal">−</button>'
+    + /*q'*/`<button type="button" data-z="out" title="${i18nT('ttvw-oddal')}">−</button>`
     + '<span class="pc">100%</span>'
-    + '<button type="button" data-z="in" title="Przybliż">+</button>'
-    + `<button type="button" data-z="fit" title="Dopasuj do okna" style="border-left:1px solid rgba(232,216,138,.2)">${SVG_FIT}</button>`
+    + /*q'*/`<button type="button" data-z="in" title="${i18nT('ttvw-przybliz')}">+</button>`
+    + `<button type="button" data-z="fit" title="${i18nT('ttvw-dopasuj-do-okna')}" style="border-left:1px solid rgba(232,216,138,.2)">${SVG_FIT}</button>`
     + '</span>';
   vpEl.appendChild(zc);
   zoomPctEl = zc.querySelector('.pc');
@@ -1070,7 +1072,7 @@ function buildDom(): void {
   for (const z of ZONES) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = `<span class="eic">${epochIconSvg(z.iconId, 15)}</span>${esc(z.epoka)}`;
+    b.innerHTML = `<span class="eic">${epochIconSvg(z.iconId, 15)}</span>${esc(valueLabel(z.epoka))}`;
     b.addEventListener('click', () => jumpToZone(z.x));
     ej.appendChild(b);
   }
@@ -1080,13 +1082,13 @@ function buildDom(): void {
   // Podpowiedź (dół-środek)
   const hint = document.createElement('div');
   hint.className = 'civ-ttv-hint';
-  hint.textContent = 'Scroll = zoom · przeciągnij = pan · klik epoki = skok · Esc = zamknij';
+  hint.textContent = i18nT('ttvw-scroll-zoom-przeciagnij-pan');
   vpEl.appendChild(hint);
 
   // Minimapa (prawo-dół)
   const mini = document.createElement('div');
   mini.className = 'civ-ttv-mini';
-  mini.innerHTML = '<div class="mh">Minimapa drzewa</div>'
+  mini.innerHTML = /*q'*/`<div class="mh">${i18nT('ttvw-minimapa-drzewa')}</div>`
     + '<svg width="232" height="104" viewBox="0 0 232 104"></svg>';
   vpEl.appendChild(mini);
   miniSvgEl = mini.querySelector('svg');

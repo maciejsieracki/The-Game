@@ -9,7 +9,7 @@
 
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { unitIconSvg } from './icons/brandAssets';
-import { formatArmiaLabel, formatJednostkiCount, formatLiczbaPl } from './formatPl';
+import { formatArmiaLabel, formatJednostkiCount, formatLiczbaPl } from './formatPlI18n'; // i18n-overlay
 import { armyStackCardLabel, sortArmyStackGeneralsFirst } from './armyStackLabel';
 import { t } from '../i18n'; // i18n-overlay
 
@@ -198,7 +198,7 @@ export function showArmyMergePanel(opts: ArmyMergePanelOpts): void {
 
   const arriveN = opts.arrivingCount ?? 1;
   const total = opts.existing.length + arriveN;
-  const resultLabel = formatArmiaLabel(total) + ' na ' + opts.hexLabel;
+  const resultLabel = formatArmiaLabel(total) + /*q'*/` ${t('amp-on')} ` + opts.hexLabel;
 
   root = document.createElement('div');
   root.className = 'civ-amp-overlay';

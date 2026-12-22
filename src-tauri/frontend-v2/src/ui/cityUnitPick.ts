@@ -8,7 +8,7 @@
  * bez zmian logiki wywołującej (main.ts).
  */
 
-import { formatArmiaLabel } from './formatPl';
+import { formatArmiaLabel } from './formatPlI18n'; // i18n-overlay
 import { brandIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { t } from '../i18n'; // i18n-overlay
