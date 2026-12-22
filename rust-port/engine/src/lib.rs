@@ -32,9 +32,9 @@ pub use domain::hex::{
     HexDirection,
 };
 pub use domain::playable::{
-    PlayableAdvancedParams, PlayableCity, PlayableError, PlayableGame, PlayableMap, PlayablePlayer,
-    PlayableState, PlayableTerrain, PlayableTile, PlayableUnit, PlayableUnitKind,
-    PlayableWorldDensity, StartGameParams, PLAYABLE_STATE_VERSION,
+    PlayableAdvancedParams, PlayableCity, PlayableError, PlayableGame, PlayableHexFeatures,
+    PlayableMap, PlayableMapFeatures, PlayablePlayer, PlayableState, PlayableTerrain, PlayableTile,
+    PlayableUnit, PlayableUnitKind, PlayableWorldDensity, StartGameParams, PLAYABLE_STATE_VERSION,
 };
 pub use domain::recruitment::{
     can_afford_recruitment, can_afford_unit_recruitment, canonical_recruitment_costs,

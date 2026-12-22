@@ -63,6 +63,7 @@ fn state_of(case: &serde_json::Value) -> PlayableState {
         height: h,
         tiles,
         improvements: Vec::new(),
+        features: Default::default(),
     };
     state.cities = case["cities"]
         .as_array()

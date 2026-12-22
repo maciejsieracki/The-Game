@@ -41,6 +41,7 @@ fn plains_map() -> PlayableMap {
         height: H,
         tiles,
         improvements: Vec::new(),
+        features: Default::default(),
     }
 }
 
@@ -332,6 +333,7 @@ fn dense_map(w: u16, h: u16) -> PlayableMap {
         height: h,
         tiles,
         improvements: Vec::new(),
+        features: Default::default(),
     }
 }
 

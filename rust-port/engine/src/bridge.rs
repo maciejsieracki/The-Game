@@ -282,6 +282,9 @@ fn serialize_state_wire<S: serde::Serializer>(
             _ => u64::from(state.map.width) * u64::from(state.map.height),
         };
         map.insert("tileCount".to_owned(), Value::from(tile_count));
+        // R-CLAUDE-MAPGEN-D2-A-20261222: rivers, villages and deposits reach the frontend through
+        // `render_session` (like the tiles); the save keeps them.
+        map.remove("features");
     }
     value.serialize(serializer)
 }

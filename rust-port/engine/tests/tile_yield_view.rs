@@ -46,6 +46,7 @@ fn state_with(epoch: &str, cells: &[(u16, PlayableTerrain, Option<&str>)]) -> Pl
         height: 1,
         tiles,
         improvements,
+        features: Default::default(),
     };
     state
 }

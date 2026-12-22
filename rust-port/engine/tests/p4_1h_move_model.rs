@@ -98,6 +98,7 @@ fn test_map_state() -> PlayableState {
             road(1, 1, "droga"),
             road(2, 1, "droga_brukowana"),
         ],
+        features: Default::default(),
     };
     state
 }
@@ -286,6 +287,7 @@ fn pass_through_z_adaptera_przycina_segment_na_wlasnej_jednostce() {
             .map(|x| tile(x, 0, PlayableTerrain::Plains))
             .collect(),
         improvements: Vec::new(),
+        features: Default::default(),
     };
     state.cities.clear();
     state.units = vec![unit(1, HUMAN, 0, 0, 2, 2), unit(2, HUMAN, 2, 0, 1, 1)];

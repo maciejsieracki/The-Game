@@ -16,8 +16,8 @@
 //! Luki wzgledem webu (NIE zgadywane, opisane w raporcie):
 //! - `PlayableTerrain` ma 4 warianty (Plains/Hills/Forest/Water); generator ma 8 terenow + las. Rzutowanie
 //!   jest stratne (patrz [`playable_terrain_of`]), kontrakt DTO bez zmian;
-//! - rzeki (`HexTile.river` jest w `GeneratedMap`, ale nie w `PlayableTile`), wioski, zloza i
-//!   `startPositions` generatora nie sa w stanie sesji (luka D2; `GeneratedWorld` je liczy);
+//! - (D2-A) rzeki, wioski i zloza generatora sa w [`PlayableMap::features`]; `startPositions`
+//!   generatora nadal nie sa w stanie sesji;
 //! - (MAPGEN-C) stolica = `find_best_player_start_hex` (port `startScoring.ts:102`, uzywany przez web
 //!   `computeStartPlacements`, `units/setup.ts:522`); [`pick_start`] zostaje tylko jako awaryjny fallback
 //!   (web: `bestStart ?? candidates[0]`), gdy algorytm nie znajdzie pola; jednostka = sasiad stolicy
@@ -25,6 +25,7 @@
 //! - (MAPGEN-C) seed 0 = web `params.seed > 0 ? seed : Math.floor(Math.random() * 1e9)` (`main.ts:44944`):
 //!   losowanie z jawnego zrodla ([`random_session_seed`]), wynik zapisany w parametrach sesji.
 
+use std::collections::HashSet;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use crate::data::civilizations::{
@@ -32,16 +33,20 @@ use crate::data::civilizations::{
 };
 use crate::domain::hex::HexCoord;
 use crate::domain::map_generator::{generate_map_opts, GenOpts, GeneratedMap, Terrain, WorldType};
+use crate::domain::map_snapshot::RiverPoint;
 use crate::domain::mapgen::cluster_compute::{build_cluster_spawn_plan, BuildClusterSpawnInput};
 use crate::domain::mapgen::cluster_mass::find_best_player_start_hex;
-use crate::domain::mapgen::generate::{generate, hex_record_to_generated_map};
+use crate::domain::mapgen::generate::{generate, hex_record_to_generated_map, GeneratedWorld};
 use crate::domain::mapgen::params::{
     default_land_fraction_percent_for_typ, default_world_density, menu_label_to_dims, DensityTier,
     WorldGenOptions, WorldGenerationPreset,
 };
+use crate::domain::mapgen::prims::hex_key as mapgen_hex_key;
 use crate::domain::mapgen::prims::HEX_DIRECTIONS;
+use crate::domain::mapgen::rivers_d::RiverPathKind;
 use crate::domain::playable::{
-    PlayableError, PlayableMap, PlayableTerrain, PlayableTile, StartGameParams,
+    PlayableError, PlayableHexFeatures, PlayableMap, PlayableMapFeatures, PlayableTerrain,
+    PlayableTile, StartGameParams,
 };
 use crate::domain::start_city_names::StartCityNamePicker;
 use crate::domain::start_position::{
@@ -167,11 +172,26 @@ pub fn session_generated_map(
     gen_opts: &GenOpts,
     map_generator: u8,
 ) -> Result<GeneratedMap, PlayableError> {
+    session_generated_map_with_features(map_size, world_type_id, seed, gen_opts, map_generator)
+        .map(|(map, _)| map)
+}
+
+/// [`session_generated_map`] plus the generator rivers, villages and deposits that the session state
+/// keeps in [`PlayableMap::features`] (R-CLAUDE-MAPGEN-D2-A-20261222). The legacy generator has no
+/// such output: its features are empty.
+pub fn session_generated_map_with_features(
+    map_size: &str,
+    world_type_id: &str,
+    seed: u32,
+    gen_opts: &GenOpts,
+    map_generator: u8,
+) -> Result<(GeneratedMap, PlayableMapFeatures), PlayableError> {
     let (width, height) = session_map_dimensions(map_size);
     let (width, height) = (u32::from(width), u32::from(height));
     let world_type = world_type_of(world_type_id);
     if map_generator == SESSION_MAP_GENERATOR_LEGACY {
         return generate_map_opts(width, height, seed, world_type, gen_opts)
+            .map(|map| (map, PlayableMapFeatures::default()))
             .map_err(|e| PlayableError::InvalidStartParams(format!("generate_map: {e:?}")));
     }
     if width == 0 || height == 0 {
@@ -199,18 +219,100 @@ pub fn session_generated_map(
     };
     // Generation runs outside the list lock: different keys generate in parallel, while callers
     // of the same key wait on one shared run.
-    let map = slot.get_or_init(|| {
+    let entry = slot.get_or_init(|| {
         let options = session_world_gen_options(map_size, gen_opts);
         let world = generate(width, height, seed, world_type, Some(&options));
-        hex_record_to_generated_map(
+        let map = hex_record_to_generated_map(
             &world.hexes,
             world.width,
             world.height,
             world.seed,
             world.typ,
-        )
+        );
+        (map, map_features_of_world(&world))
     });
-    Ok(map.clone())
+    Ok(entry.clone())
+}
+
+/// Web `RiverPathKind` key (`'main' | 'medium' | 'short' | 'tributary'`).
+const fn river_path_kind_key(kind: RiverPathKind) -> &'static str {
+    match kind {
+        RiverPathKind::Main => "main",
+        RiverPathKind::Medium => "medium",
+        RiverPathKind::Short => "short",
+        RiverPathKind::Tributary => "tributary",
+    }
+}
+
+fn session_position(q: i64, r: i64) -> Option<PositionDto> {
+    Some(PositionDto::new(
+        u16::try_from(q).ok()?,
+        u16::try_from(r).ok()?,
+    ))
+}
+
+/// Generator output -> [`PlayableMapFeatures`]: `riverPaths`/`riverPathKinds` as produced
+/// (`generator.ts:731-740`), and per hex `rzeka`, `wioska` (`generator.ts:681-684`, `ludnosc: 1`),
+/// `zloze`/`zlozeMinEra`. Hexes are listed in row-major order (`r`, then `q`).
+pub fn map_features_of_world(world: &GeneratedWorld) -> PlayableMapFeatures {
+    let river_paths = world
+        .river_paths
+        .iter()
+        .map(|path| {
+            path.iter()
+                .map(|c| RiverPoint {
+                    q: i32::try_from(c.q).unwrap_or(i32::MAX),
+                    r: i32::try_from(c.r).unwrap_or(i32::MAX),
+                })
+                .collect()
+        })
+        .collect();
+    let river_path_kinds = Some(
+        world
+            .river_path_kinds
+            .iter()
+            .map(|&k| river_path_kind_key(k).to_owned())
+            .collect(),
+    );
+    let villages: HashSet<(i64, i64)> = world.villages.iter().map(|v| (v.q, v.r)).collect();
+    let mut hexes = Vec::new();
+    for r in 0..i64::from(world.height) {
+        for q in 0..i64::from(world.width) {
+            let key = mapgen_hex_key(q, r);
+            let (river, river_edges) = world.hexes.get(&key).map_or((false, Vec::new()), |h| {
+                (h.river_present, h.river_edges.clone())
+            });
+            let village = villages.contains(&(q, r));
+            let deposit = world.deposits.get(&key);
+            let zloze = deposit.and_then(|d| d.zloze.clone());
+            let zloze_min_era = deposit.and_then(|d| d.zloze_min_era).map(|era| era as i32);
+            if !river
+                && river_edges.is_empty()
+                && !village
+                && zloze.is_none()
+                && zloze_min_era.is_none()
+            {
+                continue;
+            }
+            let Some(position) = session_position(q, r) else {
+                continue;
+            };
+            hexes.push(PlayableHexFeatures {
+                position,
+                river,
+                river_edges,
+                village,
+                village_population: u32::from(village),
+                deposit: zloze,
+                deposit_min_era: zloze_min_era,
+            });
+        }
+    }
+    PlayableMapFeatures {
+        river_paths,
+        river_path_kinds,
+        hexes,
+    }
 }
 
 /// Bounded memo of faithful-generator results keyed by (map size, world type, seed, genOpts).
@@ -218,7 +320,7 @@ pub fn session_generated_map(
 /// would produce; it only avoids re-running the full pipeline (seconds per Standard map) when a
 /// session is created and its first city is founded, or when tests build many sessions.
 const FAITHFUL_MAP_CACHE_CAPACITY: usize = 8;
-type FaithfulMapSlot = Arc<OnceLock<GeneratedMap>>;
+type FaithfulMapSlot = Arc<OnceLock<(GeneratedMap, PlayableMapFeatures)>>;
 static FAITHFUL_MAP_CACHE: OnceLock<Mutex<Vec<(String, FaithfulMapSlot)>>> = OnceLock::new();
 
 /// Odtwarza `GeneratedMap` sesji (ten sam deterministyczny generator co przy `PlayableGame::new`, wskazany
@@ -380,6 +482,7 @@ pub fn playable_map_from_generated(generated: &GeneratedMap) -> Result<PlayableM
         height,
         tiles,
         improvements: Vec::new(),
+        features: PlayableMapFeatures::default(),
     })
 }
 
@@ -419,14 +522,15 @@ fn generate_session_map_inner(
     gen_opts: &GenOpts,
     spec: Option<&SessionClusterSpec<'_>>,
 ) -> Result<SessionMapPlan, PlayableError> {
-    let generated = session_generated_map(
+    let (generated, features) = session_generated_map_with_features(
         map_size,
         world_type_id,
         seed,
         gen_opts,
         SESSION_MAP_GENERATOR_FAITHFUL,
     )?;
-    let map = playable_map_from_generated(&generated)?;
+    let mut map = playable_map_from_generated(&generated)?;
+    map.features = features;
     let Some(spec) = spec else {
         let (capital, unit) = match best_start_with_neighbor(&generated, &map) {
             Some(start) => start,
@@ -654,6 +758,7 @@ pub fn fixture_session_map(map_size: &str, seed: u32) -> SessionMapPlan {
             height,
             tiles,
             improvements: Vec::new(),
+            features: PlayableMapFeatures::default(),
         },
         capital: PositionDto::new(1, 1),
         unit: PositionDto::new(2, 1),

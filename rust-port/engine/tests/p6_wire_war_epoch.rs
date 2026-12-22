@@ -117,6 +117,7 @@ fn plains_map() -> civ_engine::domain::playable::PlayableMap {
         height: 30,
         tiles,
         improvements: Vec::new(),
+        features: Default::default(),
     }
 }
 

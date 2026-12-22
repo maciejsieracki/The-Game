@@ -155,6 +155,7 @@ fn corridor_for(seat: u64, other: u64) -> PlayableState {
             })
             .collect(),
         improvements: Vec::new(),
+        features: Default::default(),
     };
     state.players = vec![player(seat, true), player(other, true)];
     state.cities.clear();

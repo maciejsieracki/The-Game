@@ -101,6 +101,7 @@ fn scenario(sc: &Value) -> Scenario {
         height: u16_of(&sc["height"]),
         tiles,
         improvements: Vec::new(),
+        features: Default::default(),
     };
     state.players = sc["players"]
         .as_array()

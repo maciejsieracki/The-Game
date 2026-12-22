@@ -60,6 +60,7 @@ fn corridor(terrains: &[PlayableTerrain], movement: u8, movement_max: u8) -> Pla
             .map(|(x, t)| tile(u16::try_from(x).expect("x"), *t))
             .collect(),
         improvements: Vec::new(),
+        features: Default::default(),
     };
     state.cities.clear();
     state.units = vec![unit(MOVER, HUMAN, 0, movement, movement_max)];

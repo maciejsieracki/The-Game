@@ -52,6 +52,7 @@ fn corridor(n: u16) -> PlayableState {
             })
             .collect(),
         improvements: Vec::new(),
+        features: Default::default(),
     };
     state.cities.clear();
     state.units = vec![PlayableUnit {

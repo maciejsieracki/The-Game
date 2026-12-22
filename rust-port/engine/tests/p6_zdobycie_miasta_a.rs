@@ -102,6 +102,7 @@ fn state_for(inp: &Value) -> PlayableState {
         height: h,
         tiles,
         improvements: Vec::new(),
+        features: Default::default(),
     };
     st.turn = u32::try_from(u(&inp["turn"])).unwrap();
     st.players.push(PlayablePlayer {

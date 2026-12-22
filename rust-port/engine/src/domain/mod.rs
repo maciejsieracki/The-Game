@@ -272,9 +272,10 @@ pub use map_generator::{
     Mulberry32, Terrain, WorldType,
 };
 pub use playable::{
-    PlayableAdvancedParams, PlayableCity, PlayableError, PlayableGame, PlayableMap, PlayablePlayer,
-    PlayableState, PlayableStores, PlayableTerrain, PlayableTile, PlayableUnit, PlayableUnitKind,
-    PlayableWorldDensity, StartGameParams, PLAYABLE_STATE_VERSION,
+    PlayableAdvancedParams, PlayableCity, PlayableError, PlayableGame, PlayableHexFeatures,
+    PlayableMap, PlayableMapFeatures, PlayablePlayer, PlayableState, PlayableStores,
+    PlayableTerrain, PlayableTile, PlayableUnit, PlayableUnitKind, PlayableWorldDensity,
+    StartGameParams, PLAYABLE_STATE_VERSION,
 };
 pub use player::Player;
 pub use rng::{Rng, RngError};

@@ -1037,6 +1037,7 @@ mod q6_unit_overlays_tests {
                 })
                 .collect(),
             improvements: Vec::new(),
+            features: Default::default(),
         };
         state.cities.clear();
         state.units = vec![unit(MOVER, HUMAN, 0, movement)];
