@@ -4,12 +4,15 @@
  * Web (pin `07d2fbd72`, `gra/src/main.ts:6788-6835`, `buildHexContextPanelMessage`) po kliknięciu pokazuje: pole mapy
  * (teren, plon, złoże, ulepszenia), miasto na heksie (nazwa, ludność, właściciel) i jednostkę. Ten panel składa wyłącznie to,
  * co front ma już w DTO `render_session` (mapa statyczna, `frame.hexState/fog/cities/units/owners/territory`) oraz w stanie
- * sesji (`cities[].name`). Pól, których DTO nie niesie (plony kafla, Moc pola, nazwy właścicieli bez `displayName`),
+ * sesji (`cities[].name`). Pól, których DTO nie niesie (nazwy właścicieli bez `displayName`),
  * NIE zgadujemy — są wypisane jako braki engine w raporcie tematu. Bez logiki gry: tylko odczyt i etykiety.
+ * Tile yields (R-CLAUDE-TILE-YIELD-B) and field power come from the engine (`controller/hexInfoPresenter.ts`).
  */
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import type { MapCoord } from '../rendering/visibleMap.ts';
 import type { FieldPowerDto } from '../viewmodel/types.ts';
+import type { HexTileYieldState } from '../controller/hexTileYield.ts';
+import { renderTileYieldSection, type TileIcon, type Translate } from './hexTileYieldSection.ts';
 
 /** Stan Mocy pola jednostek heksa: pobrana z silnika (`GetFieldPower`) albo komunikat błędu (bez crasha). */
 export type HexFieldPowerState =
@@ -49,6 +52,24 @@ export interface HexInfoOptions {
   state?: HexInfoState | null;
   /** Moc pola jednostek z silnika; brak = jeszcze nie pobrana (panel nie zgaduje wartości). */
   fieldPower?: HexFieldPowerState | null;
+  /** Yields of the hex from `get_tile_yield`; drawn only together with `t`. */
+  tileYield?: HexTileYieldState | null;
+  t?: Translate;
+  icon?: TileIcon;
+}
+
+/** On the map and not under full fog (fog code 0). */
+export function isHexExplored(rendered: RenderSessionSnapshot, hex: MapCoord): boolean {
+  const { width, height } = rendered.map;
+  if (!(hex.q >= 0 && hex.q < width && hex.r >= 0 && hex.r < height)) return false;
+  return rendered.frame.fog?.state?.[hex.r * width + hex.q] !== 0;
+}
+
+/** Improvement layers of a dynamic hex: `ulepszenia` when present, else the single `ulepszenie`. */
+function improvementLayers(dyn: unknown): string[] {
+  if (!isObj(dyn)) return [];
+  const layers: unknown[] = Array.isArray(dyn.ulepszenia) && dyn.ulepszenia.length > 0 ? dyn.ulepszenia : [dyn.ulepszenie];
+  return layers.filter((k): k is string => typeof k === 'string' && k !== '' && k !== 'brak');
 }
 
 /** Wiersz etykieta/wartość (dt/dd w jednej liście). */
@@ -69,7 +90,7 @@ function ownerText(owners: unknown, ownerId: unknown): string {
 
 /** Zwraca sekcję z danymi kafla albo komunikat, gdy heks jest poza mapą. */
 export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTMLElement {
-  const { hex, rendered, state, fieldPower } = options;
+  const { hex, rendered, state, fieldPower, tileYield, t, icon } = options;
   const section = doc.createElement('section');
   section.dataset.role = 'hex-info';
   const title = doc.createElement('h3');
@@ -103,7 +124,10 @@ export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTML
   if (isObj(dyn)) {
     if (typeof dyn.nakladka === 'string' && dyn.nakladka !== 'brak') row(doc, list, 'hex-overlay', 'Nakładka', dyn.nakladka);
     if (typeof dyn.zloze === 'string' && dyn.zloze) row(doc, list, 'hex-deposit', 'Złoże', dyn.zloze);
-    if (typeof dyn.ulepszenie === 'string' && dyn.ulepszenie !== 'brak') row(doc, list, 'hex-improvement', 'Ulepszenie', dyn.ulepszenie);
+    // With engine yields the improvements get their own web-style block below.
+    if (!(tileYield?.status === 'ok' && t) && typeof dyn.ulepszenie === 'string' && dyn.ulepszenie !== 'brak') {
+      row(doc, list, 'hex-improvement', 'Ulepszenie', dyn.ulepszenie);
+    }
     if (dyn.villagePresent === true) row(doc, list, 'hex-village', 'Wioska', 'tak');
     if (typeof dyn.roadMask === 'number' && dyn.roadMask > 0) row(doc, list, 'hex-road', 'Droga', 'tak');
   }
@@ -136,6 +160,16 @@ export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTML
         if (power) row(doc, list, 'hex-field-power', `Moc pola: ${String(o.typeId)}`, formatFieldPower(power));
       }
     }
+  }
+  if (t && tileYield?.status === 'ok') {
+    section.append(renderTileYieldSection(doc, {
+      data: tileYield.data, t, icon, improvementKeys: improvementLayers(dyn), cityCenter: isObj(city),
+    }));
+  } else if (t && tileYield?.status === 'error') {
+    const failed = doc.createElement('p');
+    failed.dataset.role = 'hex-yield-error';
+    failed.textContent = t('tile-yield-error', { message: tileYield.message });
+    section.append(failed);
   }
   return section;
 }
