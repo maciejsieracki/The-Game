@@ -1,0 +1,28 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=15 terrain=127 landSea=1642 relief=1962 coast=315 riversMain=47037 riversFill=56868 forest=74 deposits=140 starts=39432 total=147611
+PASS: Standard kontynenty: ≥40 startów rzek (527, main=211 med=134 short=6 trib=176)
+PASS: Standard kontynenty: 0 tras bez ujścia (0)
+FAIL: Standard kontynenty: hierarchia 3 etapów OK (6 naruszeń)
+PASS: Standard kontynenty: heks rzeki w siatce 5×5 ≥85% (280/287 = 98%)
+PASS: Standard kontynenty: siatka hex ≥75% (7/7 mas)
+FAIL: Standard kontynenty: max suchy płat nizin ≤30 hex (145)
+PASS: Standard kontynenty: max dystans ląd→rzeka ≤10 (5)
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=97 landSea=1486 relief=2565 coast=219 riversMain=4467 riversFill=33504 forest=66 deposits=119 starts=6010 total=48535
+PASS: Standard Ziemia: ≥40 startów rzek (118, main=99 med=11 short=2 trib=6)
+PASS: Standard Ziemia: 0 tras bez ujścia (0)
+FAIL: Standard Ziemia: hierarchia 3 etapów OK (2 naruszeń)
+PASS: Standard Ziemia: heks rzeki w siatce 5×5 ≥55% (130/144 = 90%)
+PASS: Standard Ziemia: siatka hex ≥50% (2/2 mas)
+  Standard Ziemia: max suchy płat nizin (info) = 687
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=0 terrain=400 landSea=6965 relief=12808 coast=816 riversMain=641113 riversFill=1560834 forest=307 deposits=534 starts=443056 total=2666834
+PASS: Ogromny Ziemia: ≥40 startów rzek (1055, main=278 med=278 short=5 trib=494)
+PASS: Ogromny Ziemia: 0 tras bez ujścia (0)
+FAIL: Ogromny Ziemia: hierarchia 3 etapów OK (5 naruszeń)
+PASS: Ogromny Ziemia: heks rzeki w siatce 5×5 ≥55% (735/864 = 85%)
+PASS: Ogromny Ziemia: siatka hex ≥50% (4/4 mas)
+  Ogromny Ziemia: max suchy płat nizin (info) = 1762
+
+river-grid-coverage-test: 13 pass, 4 fail
+EXIT=1

@@ -1,0 +1,3 @@
+[civ] riverGenPhase: main+medium (główne+średnie; pełny tor: ?riverGenPhase=all)
+[civ] mapGen ms | prep=1 terrain=123 landSea=2416 relief=2610 coast=1303 riversMain=40440 riversFill=861 forest=69 deposits=137 starts=4501 total=52462
+{"typ":"pangea","w":"168","h":"120","seed":"7","tier":"medium","riverHexes":2146,"ms":52465}

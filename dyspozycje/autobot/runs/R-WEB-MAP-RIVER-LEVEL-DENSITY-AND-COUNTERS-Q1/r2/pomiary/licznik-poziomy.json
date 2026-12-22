@@ -1,0 +1,2064 @@
+[
+ {
+  "typ": "kontynenty",
+  "w": 84,
+  "h": 60,
+  "seed": 42,
+  "tier": "low",
+  "riverHexes": 787,
+  "paths": 209,
+  "kinds": {
+   "main": 167,
+   "medium": 18,
+   "tributary": 8,
+   "short": 16
+  },
+  "main": {
+   "candidates": 8,
+   "created": 7,
+   "notCreated": 1,
+   "notCreatedNoRoom": 1,
+   "notCreatedOther": 0,
+   "rawTooShort": 21,
+   "finalizeRejected": 0,
+   "relaxedUsed": 4,
+   "trimmedForBuffer": 3
+  },
+  "branch": {
+   "medium": {
+    "candidates": 1373,
+    "created": 645,
+    "notCreated": 728,
+    "notCreatedNoParent": 4,
+    "notCreatedNoRoom": 724,
+    "noRoomJunction": 563,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 1070,
+    "created": 377,
+    "notCreated": 693,
+    "notCreatedNoParent": 16,
+    "notCreatedNoRoom": 677,
+    "noRoomJunction": 274,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 84,
+  "h": 60,
+  "seed": 42,
+  "tier": "medium",
+  "riverHexes": 813,
+  "paths": 224,
+  "kinds": {
+   "main": 131,
+   "medium": 35,
+   "tributary": 35,
+   "short": 23
+  },
+  "main": {
+   "candidates": 18,
+   "created": 17,
+   "notCreated": 1,
+   "notCreatedNoRoom": 1,
+   "notCreatedOther": 0,
+   "rawTooShort": 41,
+   "finalizeRejected": 0,
+   "relaxedUsed": 9,
+   "trimmedForBuffer": 5
+  },
+  "branch": {
+   "medium": {
+    "candidates": 2952,
+    "created": 1233,
+    "notCreated": 1719,
+    "notCreatedNoParent": 24,
+    "notCreatedNoRoom": 1695,
+    "noRoomJunction": 1399,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 4470,
+    "created": 1396,
+    "notCreated": 3074,
+    "notCreatedNoParent": 48,
+    "notCreatedNoRoom": 3026,
+    "noRoomJunction": 1361,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 84,
+  "h": 60,
+  "seed": 42,
+  "tier": "high",
+  "riverHexes": 882,
+  "paths": 259,
+  "kinds": {
+   "main": 130,
+   "medium": 43,
+   "tributary": 59,
+   "short": 27
+  },
+  "main": {
+   "candidates": 33,
+   "created": 30,
+   "notCreated": 3,
+   "notCreatedNoRoom": 3,
+   "notCreatedOther": 0,
+   "rawTooShort": 75,
+   "finalizeRejected": 0,
+   "relaxedUsed": 15,
+   "trimmedForBuffer": 13
+  },
+  "branch": {
+   "medium": {
+    "candidates": 5034,
+    "created": 1901,
+    "notCreated": 3133,
+    "notCreatedNoParent": 52,
+    "notCreatedNoRoom": 3081,
+    "noRoomJunction": 2476,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 11878,
+    "created": 2836,
+    "notCreated": 9042,
+    "notCreatedNoParent": 116,
+    "notCreatedNoRoom": 8926,
+    "noRoomJunction": 4030,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 84,
+  "h": 60,
+  "seed": 7,
+  "tier": "low",
+  "riverHexes": 741,
+  "paths": 212,
+  "kinds": {
+   "main": 174,
+   "medium": 17,
+   "tributary": 14,
+   "short": 7
+  },
+  "main": {
+   "candidates": 6,
+   "created": 6,
+   "notCreated": 0,
+   "notCreatedNoRoom": 0,
+   "notCreatedOther": 0,
+   "rawTooShort": 12,
+   "finalizeRejected": 0,
+   "relaxedUsed": 3,
+   "trimmedForBuffer": 2
+  },
+  "branch": {
+   "medium": {
+    "candidates": 1096,
+    "created": 541,
+    "notCreated": 555,
+    "notCreatedNoParent": 20,
+    "notCreatedNoRoom": 535,
+    "noRoomJunction": 487,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 1506,
+    "created": 508,
+    "notCreated": 998,
+    "notCreatedNoParent": 24,
+    "notCreatedNoRoom": 974,
+    "noRoomJunction": 441,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 84,
+  "h": 60,
+  "seed": 7,
+  "tier": "medium",
+  "riverHexes": 780,
+  "paths": 206,
+  "kinds": {
+   "main": 130,
+   "medium": 35,
+   "tributary": 25,
+   "short": 16
+  },
+  "main": {
+   "candidates": 16,
+   "created": 16,
+   "notCreated": 0,
+   "notCreatedNoRoom": 0,
+   "notCreatedOther": 0,
+   "rawTooShort": 32,
+   "finalizeRejected": 0,
+   "relaxedUsed": 8,
+   "trimmedForBuffer": 7
+  },
+  "branch": {
+   "medium": {
+    "candidates": 4842,
+    "created": 1662,
+    "notCreated": 3180,
+    "notCreatedNoParent": 0,
+    "notCreatedNoRoom": 3180,
+    "noRoomJunction": 2478,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 4744,
+    "created": 1221,
+    "notCreated": 3523,
+    "notCreatedNoParent": 44,
+    "notCreatedNoRoom": 3479,
+    "noRoomJunction": 1306,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 84,
+  "h": 60,
+  "seed": 7,
+  "tier": "high",
+  "riverHexes": 930,
+  "paths": 261,
+  "kinds": {
+   "main": 154,
+   "medium": 44,
+   "tributary": 27,
+   "short": 36
+  },
+  "main": {
+   "candidates": 30,
+   "created": 30,
+   "notCreated": 0,
+   "notCreatedNoRoom": 0,
+   "notCreatedOther": 0,
+   "rawTooShort": 48,
+   "finalizeRejected": 0,
+   "relaxedUsed": 12,
+   "trimmedForBuffer": 7
+  },
+  "branch": {
+   "medium": {
+    "candidates": 5800,
+    "created": 1815,
+    "notCreated": 3985,
+    "notCreatedNoParent": 40,
+    "notCreatedNoRoom": 3945,
+    "noRoomJunction": 3154,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 8372,
+    "created": 1804,
+    "notCreated": 6568,
+    "notCreatedNoParent": 76,
+    "notCreatedNoRoom": 6492,
+    "noRoomJunction": 2534,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 84,
+  "h": 60,
+  "seed": 777,
+  "tier": "low",
+  "riverHexes": 682,
+  "paths": 184,
+  "kinds": {
+   "main": 117,
+   "medium": 29,
+   "tributary": 33,
+   "short": 5
+  },
+  "main": {
+   "candidates": 7,
+   "created": 7,
+   "notCreated": 0,
+   "notCreatedNoRoom": 0,
+   "notCreatedOther": 0,
+   "rawTooShort": 4,
+   "finalizeRejected": 0,
+   "relaxedUsed": 1,
+   "trimmedForBuffer": 1
+  },
+  "branch": {
+   "medium": {
+    "candidates": 561,
+    "created": 351,
+    "notCreated": 210,
+    "notCreatedNoParent": 0,
+    "notCreatedNoRoom": 210,
+    "noRoomJunction": 151,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 4947,
+    "created": 1639,
+    "notCreated": 3308,
+    "notCreatedNoParent": 96,
+    "notCreatedNoRoom": 3212,
+    "noRoomJunction": 1599,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 84,
+  "h": 60,
+  "seed": 777,
+  "tier": "medium",
+  "riverHexes": 792,
+  "paths": 229,
+  "kinds": {
+   "main": 140,
+   "medium": 33,
+   "tributary": 38,
+   "short": 18
+  },
+  "main": {
+   "candidates": 16,
+   "created": 16,
+   "notCreated": 0,
+   "notCreatedNoRoom": 0,
+   "notCreatedOther": 0,
+   "rawTooShort": 20,
+   "finalizeRejected": 0,
+   "relaxedUsed": 5,
+   "trimmedForBuffer": 2
+  },
+  "branch": {
+   "medium": {
+    "candidates": 3949,
+    "created": 1476,
+    "notCreated": 2473,
+    "notCreatedNoParent": 20,
+    "notCreatedNoRoom": 2453,
+    "noRoomJunction": 1981,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 7883,
+    "created": 2192,
+    "notCreated": 5691,
+    "notCreatedNoParent": 40,
+    "notCreatedNoRoom": 5651,
+    "noRoomJunction": 2193,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 84,
+  "h": 60,
+  "seed": 777,
+  "tier": "high",
+  "riverHexes": 856,
+  "paths": 245,
+  "kinds": {
+   "main": 142,
+   "medium": 37,
+   "tributary": 27,
+   "short": 39
+  },
+  "main": {
+   "candidates": 34,
+   "created": 30,
+   "notCreated": 4,
+   "notCreatedNoRoom": 4,
+   "notCreatedOther": 0,
+   "rawTooShort": 72,
+   "finalizeRejected": 0,
+   "relaxedUsed": 13,
+   "trimmedForBuffer": 9
+  },
+  "branch": {
+   "medium": {
+    "candidates": 4972,
+    "created": 1292,
+    "notCreated": 3680,
+    "notCreatedNoParent": 56,
+    "notCreatedNoRoom": 3624,
+    "noRoomJunction": 3202,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 4455,
+    "created": 1130,
+    "notCreated": 3325,
+    "notCreatedNoParent": 108,
+    "notCreatedNoRoom": 3217,
+    "noRoomJunction": 1572,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "low",
+  "riverHexes": 2141,
+  "paths": 442,
+  "kinds": {
+   "main": 190,
+   "medium": 97,
+   "tributary": 152,
+   "short": 3
+  },
+  "main": {
+   "candidates": 27,
+   "created": 27,
+   "notCreated": 0,
+   "notCreatedNoRoom": 0,
+   "notCreatedOther": 0,
+   "rawTooShort": 32,
+   "finalizeRejected": 0,
+   "relaxedUsed": 8,
+   "trimmedForBuffer": 5
+  },
+  "branch": {
+   "medium": {
+    "candidates": 4194,
+    "created": 1674,
+    "notCreated": 2520,
+    "notCreatedNoParent": 20,
+    "notCreatedNoRoom": 2500,
+    "noRoomJunction": 2219,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 18214,
+    "created": 6696,
+    "notCreated": 11518,
+    "notCreatedNoParent": 92,
+    "notCreatedNoRoom": 11426,
+    "noRoomJunction": 4475,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "medium",
+  "riverHexes": 2485,
+  "paths": 492,
+  "kinds": {
+   "main": 187,
+   "medium": 143,
+   "tributary": 156,
+   "short": 6
+  },
+  "main": {
+   "candidates": 70,
+   "created": 68,
+   "notCreated": 2,
+   "notCreatedNoRoom": 2,
+   "notCreatedOther": 0,
+   "rawTooShort": 90,
+   "finalizeRejected": 0,
+   "relaxedUsed": 20,
+   "trimmedForBuffer": 11
+  },
+  "branch": {
+   "medium": {
+    "candidates": 13922,
+    "created": 4327,
+    "notCreated": 9595,
+    "notCreatedNoParent": 68,
+    "notCreatedNoRoom": 9527,
+    "noRoomJunction": 6995,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 22299,
+    "created": 7197,
+    "notCreated": 15102,
+    "notCreatedNoParent": 304,
+    "notCreatedNoRoom": 14798,
+    "noRoomJunction": 6806,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "high",
+  "riverHexes": 2735,
+  "paths": 624,
+  "kinds": {
+   "main": 244,
+   "medium": 155,
+   "tributary": 206,
+   "short": 19
+  },
+  "main": {
+   "candidates": 131,
+   "created": 127,
+   "notCreated": 4,
+   "notCreatedNoRoom": 4,
+   "notCreatedOther": 0,
+   "rawTooShort": 244,
+   "finalizeRejected": 0,
+   "relaxedUsed": 56,
+   "trimmedForBuffer": 37
+  },
+  "branch": {
+   "medium": {
+    "candidates": 20991,
+    "created": 6080,
+    "notCreated": 14911,
+    "notCreatedNoParent": 116,
+    "notCreatedNoRoom": 14795,
+    "noRoomJunction": 10611,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 22500,
+    "created": 6591,
+    "notCreated": 15909,
+    "notCreatedNoParent": 268,
+    "notCreatedNoRoom": 15641,
+    "noRoomJunction": 6059,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "low",
+  "riverHexes": 2285,
+  "paths": 466,
+  "kinds": {
+   "main": 226,
+   "medium": 91,
+   "tributary": 148,
+   "short": 1
+  },
+  "main": {
+   "candidates": 35,
+   "created": 29,
+   "notCreated": 6,
+   "notCreatedNoRoom": 6,
+   "notCreatedOther": 0,
+   "rawTooShort": 74,
+   "finalizeRejected": 0,
+   "relaxedUsed": 11,
+   "trimmedForBuffer": 8
+  },
+  "branch": {
+   "medium": {
+    "candidates": 5504,
+    "created": 1760,
+    "notCreated": 3744,
+    "notCreatedNoParent": 24,
+    "notCreatedNoRoom": 3720,
+    "noRoomJunction": 2691,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 14028,
+    "created": 5782,
+    "notCreated": 8246,
+    "notCreatedNoParent": 268,
+    "notCreatedNoRoom": 7978,
+    "noRoomJunction": 3351,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "medium",
+  "riverHexes": 2545,
+  "paths": 572,
+  "kinds": {
+   "main": 250,
+   "medium": 139,
+   "tributary": 177,
+   "short": 6
+  },
+  "main": {
+   "candidates": 69,
+   "created": 67,
+   "notCreated": 2,
+   "notCreatedNoRoom": 2,
+   "notCreatedOther": 0,
+   "rawTooShort": 98,
+   "finalizeRejected": 0,
+   "relaxedUsed": 22,
+   "trimmedForBuffer": 14
+  },
+  "branch": {
+   "medium": {
+    "candidates": 13475,
+    "created": 4140,
+    "notCreated": 9335,
+    "notCreatedNoParent": 68,
+    "notCreatedNoRoom": 9267,
+    "noRoomJunction": 6260,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 20367,
+    "created": 6900,
+    "notCreated": 13467,
+    "notCreatedNoParent": 284,
+    "notCreatedNoRoom": 13183,
+    "noRoomJunction": 5986,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "high",
+  "riverHexes": 2806,
+  "paths": 683,
+  "kinds": {
+   "main": 332,
+   "medium": 150,
+   "tributary": 193,
+   "short": 8
+  },
+  "main": {
+   "candidates": 128,
+   "created": 124,
+   "notCreated": 4,
+   "notCreatedNoRoom": 4,
+   "notCreatedOther": 0,
+   "rawTooShort": 212,
+   "finalizeRejected": 0,
+   "relaxedUsed": 48,
+   "trimmedForBuffer": 31
+  },
+  "branch": {
+   "medium": {
+    "candidates": 19899,
+    "created": 6707,
+    "notCreated": 13192,
+    "notCreatedNoParent": 216,
+    "notCreatedNoRoom": 12976,
+    "noRoomJunction": 8544,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 26335,
+    "created": 7864,
+    "notCreated": 18471,
+    "notCreatedNoParent": 412,
+    "notCreatedNoRoom": 18059,
+    "noRoomJunction": 7427,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "low",
+  "riverHexes": 2241,
+  "paths": 459,
+  "kinds": {
+   "main": 221,
+   "medium": 86,
+   "tributary": 152
+  },
+  "main": {
+   "candidates": 26,
+   "created": 26,
+   "notCreated": 0,
+   "notCreatedNoRoom": 0,
+   "notCreatedOther": 0,
+   "rawTooShort": 32,
+   "finalizeRejected": 0,
+   "relaxedUsed": 8,
+   "trimmedForBuffer": 7
+  },
+  "branch": {
+   "medium": {
+    "candidates": 4131,
+    "created": 1556,
+    "notCreated": 2575,
+    "notCreatedNoParent": 0,
+    "notCreatedNoRoom": 2575,
+    "noRoomJunction": 2101,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 18525,
+    "created": 6614,
+    "notCreated": 11911,
+    "notCreatedNoParent": 112,
+    "notCreatedNoRoom": 11799,
+    "noRoomJunction": 5986,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "medium",
+  "riverHexes": 2506,
+  "paths": 532,
+  "kinds": {
+   "main": 230,
+   "medium": 129,
+   "tributary": 170,
+   "short": 3
+  },
+  "main": {
+   "candidates": 68,
+   "created": 65,
+   "notCreated": 3,
+   "notCreatedNoRoom": 3,
+   "notCreatedOther": 0,
+   "rawTooShort": 119,
+   "finalizeRejected": 0,
+   "relaxedUsed": 26,
+   "trimmedForBuffer": 20
+  },
+  "branch": {
+   "medium": {
+    "candidates": 15970,
+    "created": 4523,
+    "notCreated": 11447,
+    "notCreatedNoParent": 72,
+    "notCreatedNoRoom": 11375,
+    "noRoomJunction": 8685,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 24295,
+    "created": 7818,
+    "notCreated": 16477,
+    "notCreatedNoParent": 308,
+    "notCreatedNoRoom": 16169,
+    "noRoomJunction": 7767,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "kontynenty",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "high",
+  "riverHexes": 2751,
+  "paths": 657,
+  "kinds": {
+   "main": 293,
+   "medium": 151,
+   "tributary": 204,
+   "short": 9
+  },
+  "main": {
+   "candidates": 128,
+   "created": 123,
+   "notCreated": 5,
+   "notCreatedNoRoom": 5,
+   "notCreatedOther": 0,
+   "rawTooShort": 241,
+   "finalizeRejected": 0,
+   "relaxedUsed": 54,
+   "trimmedForBuffer": 33
+  },
+  "branch": {
+   "medium": {
+    "candidates": 19261,
+    "created": 5579,
+    "notCreated": 13682,
+    "notCreatedNoParent": 200,
+    "notCreatedNoRoom": 13482,
+    "noRoomJunction": 8747,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 31912,
+    "created": 9191,
+    "notCreated": 22721,
+    "notCreatedNoParent": 364,
+    "notCreatedNoRoom": 22357,
+    "noRoomJunction": 9305,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "ziemia",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "low",
+  "riverHexes": 575,
+  "paths": 99,
+  "kinds": {
+   "main": 81,
+   "medium": 11,
+   "tributary": 5,
+   "short": 2
+  },
+  "main": {
+   "candidates": 93,
+   "created": 5,
+   "notCreated": 88,
+   "notCreatedNoRoom": 88,
+   "notCreatedOther": 0,
+   "rawTooShort": 452,
+   "finalizeRejected": 0,
+   "relaxedUsed": 3,
+   "trimmedForBuffer": 2
+  },
+  "branch": {
+   "medium": {
+    "candidates": 1201,
+    "created": 427,
+    "notCreated": 774,
+    "notCreatedNoParent": 352,
+    "notCreatedNoRoom": 422,
+    "noRoomJunction": 329,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 2302,
+    "created": 266,
+    "notCreated": 2036,
+    "notCreatedNoParent": 1424,
+    "notCreatedNoRoom": 612,
+    "noRoomJunction": 337,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "ziemia",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "medium",
+  "riverHexes": 691,
+  "paths": 127,
+  "kinds": {
+   "main": 100,
+   "medium": 12,
+   "tributary": 13,
+   "short": 2
+  },
+  "main": {
+   "candidates": 127,
+   "created": 9,
+   "notCreated": 118,
+   "notCreatedNoRoom": 118,
+   "notCreatedOther": 0,
+   "rawTooShort": 606,
+   "finalizeRejected": 0,
+   "relaxedUsed": 4,
+   "trimmedForBuffer": 4
+  },
+  "branch": {
+   "medium": {
+    "candidates": 2643,
+    "created": 656,
+    "notCreated": 1987,
+    "notCreatedNoParent": 472,
+    "notCreatedNoRoom": 1515,
+    "noRoomJunction": 1224,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 4480,
+    "created": 799,
+    "notCreated": 3681,
+    "notCreatedNoParent": 1916,
+    "notCreatedNoRoom": 1765,
+    "noRoomJunction": 585,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "ziemia",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "high",
+  "riverHexes": 1014,
+  "paths": 223,
+  "kinds": {
+   "main": 67,
+   "medium": 67,
+   "tributary": 87,
+   "short": 2
+  },
+  "main": {
+   "candidates": 306,
+   "created": 55,
+   "notCreated": 251,
+   "notCreatedNoRoom": 251,
+   "notCreatedOther": 0,
+   "rawTooShort": 1363,
+   "finalizeRejected": 0,
+   "relaxedUsed": 27,
+   "trimmedForBuffer": 20
+  },
+  "branch": {
+   "medium": {
+    "candidates": 9972,
+    "created": 2884,
+    "notCreated": 7088,
+    "notCreatedNoParent": 1064,
+    "notCreatedNoRoom": 6024,
+    "noRoomJunction": 3990,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 15768,
+    "created": 3446,
+    "notCreated": 12322,
+    "notCreatedNoParent": 4132,
+    "notCreatedNoRoom": 8190,
+    "noRoomJunction": 3078,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "ziemia",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "low",
+  "riverHexes": 582,
+  "paths": 107,
+  "kinds": {
+   "main": 83,
+   "medium": 9,
+   "tributary": 12,
+   "short": 3
+  },
+  "main": {
+   "candidates": 93,
+   "created": 5,
+   "notCreated": 88,
+   "notCreatedNoRoom": 88,
+   "notCreatedOther": 0,
+   "rawTooShort": 452,
+   "finalizeRejected": 0,
+   "relaxedUsed": 3,
+   "trimmedForBuffer": 1
+  },
+  "branch": {
+   "medium": {
+    "candidates": 1197,
+    "created": 197,
+    "notCreated": 1000,
+    "notCreatedNoParent": 352,
+    "notCreatedNoRoom": 648,
+    "noRoomJunction": 563,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 2903,
+    "created": 524,
+    "notCreated": 2379,
+    "notCreatedNoParent": 1412,
+    "notCreatedNoRoom": 967,
+    "noRoomJunction": 366,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "ziemia",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "medium",
+  "riverHexes": 675,
+  "paths": 118,
+  "kinds": {
+   "main": 99,
+   "medium": 11,
+   "tributary": 6,
+   "short": 2
+  },
+  "main": {
+   "candidates": 129,
+   "created": 9,
+   "notCreated": 120,
+   "notCreatedNoRoom": 120,
+   "notCreatedOther": 0,
+   "rawTooShort": 616,
+   "finalizeRejected": 0,
+   "relaxedUsed": 4,
+   "trimmedForBuffer": 2
+  },
+  "branch": {
+   "medium": {
+    "candidates": 2780,
+    "created": 403,
+    "notCreated": 2377,
+    "notCreatedNoParent": 480,
+    "notCreatedNoRoom": 1897,
+    "noRoomJunction": 1617,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 3172,
+    "created": 303,
+    "notCreated": 2869,
+    "notCreatedNoParent": 1920,
+    "notCreatedNoRoom": 949,
+    "noRoomJunction": 560,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "ziemia",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "high",
+  "riverHexes": 998,
+  "paths": 221,
+  "kinds": {
+   "main": 61,
+   "medium": 59,
+   "tributary": 97,
+   "short": 4
+  },
+  "main": {
+   "candidates": 302,
+   "created": 54,
+   "notCreated": 248,
+   "notCreatedNoRoom": 248,
+   "notCreatedOther": 0,
+   "rawTooShort": 1360,
+   "finalizeRejected": 0,
+   "relaxedUsed": 30,
+   "trimmedForBuffer": 19
+  },
+  "branch": {
+   "medium": {
+    "candidates": 8885,
+    "created": 3038,
+    "notCreated": 5847,
+    "notCreatedNoParent": 1052,
+    "notCreatedNoRoom": 4795,
+    "noRoomJunction": 4063,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 18105,
+    "created": 4979,
+    "notCreated": 13126,
+    "notCreatedNoParent": 4048,
+    "notCreatedNoRoom": 9078,
+    "noRoomJunction": 3489,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "ziemia",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "low",
+  "riverHexes": 582,
+  "paths": 103,
+  "kinds": {
+   "main": 76,
+   "medium": 15,
+   "tributary": 9,
+   "short": 3
+  },
+  "main": {
+   "candidates": 90,
+   "created": 6,
+   "notCreated": 84,
+   "notCreatedNoRoom": 84,
+   "notCreatedOther": 0,
+   "rawTooShort": 428,
+   "finalizeRejected": 0,
+   "relaxedUsed": 2,
+   "trimmedForBuffer": 2
+  },
+  "branch": {
+   "medium": {
+    "candidates": 1118,
+    "created": 358,
+    "notCreated": 760,
+    "notCreatedNoParent": 336,
+    "notCreatedNoRoom": 424,
+    "noRoomJunction": 343,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 3146,
+    "created": 532,
+    "notCreated": 2614,
+    "notCreatedNoParent": 1368,
+    "notCreatedNoRoom": 1246,
+    "noRoomJunction": 700,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "ziemia",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "medium",
+  "riverHexes": 793,
+  "paths": 161,
+  "kinds": {
+   "main": 94,
+   "medium": 21,
+   "tributary": 43,
+   "short": 3
+  },
+  "main": {
+   "candidates": 125,
+   "created": 9,
+   "notCreated": 116,
+   "notCreatedNoRoom": 116,
+   "notCreatedOther": 0,
+   "rawTooShort": 596,
+   "finalizeRejected": 0,
+   "relaxedUsed": 4,
+   "trimmedForBuffer": 4
+  },
+  "branch": {
+   "medium": {
+    "candidates": 1945,
+    "created": 650,
+    "notCreated": 1295,
+    "notCreatedNoParent": 464,
+    "notCreatedNoRoom": 831,
+    "noRoomJunction": 698,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 7073,
+    "created": 1932,
+    "notCreated": 5141,
+    "notCreatedNoParent": 1864,
+    "notCreatedNoRoom": 3277,
+    "noRoomJunction": 1330,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "ziemia",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "high",
+  "riverHexes": 1086,
+  "paths": 238,
+  "kinds": {
+   "main": 59,
+   "medium": 71,
+   "tributary": 106,
+   "short": 2
+  },
+  "main": {
+   "candidates": 305,
+   "created": 54,
+   "notCreated": 251,
+   "notCreatedNoRoom": 251,
+   "notCreatedOther": 0,
+   "rawTooShort": 1375,
+   "finalizeRejected": 0,
+   "relaxedUsed": 30,
+   "trimmedForBuffer": 19
+  },
+  "branch": {
+   "medium": {
+    "candidates": 12661,
+    "created": 3820,
+    "notCreated": 8841,
+    "notCreatedNoParent": 1024,
+    "notCreatedNoRoom": 7817,
+    "noRoomJunction": 6094,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 23093,
+    "created": 5639,
+    "notCreated": 17454,
+    "notCreatedNoParent": 4176,
+    "notCreatedNoRoom": 13278,
+    "noRoomJunction": 5449,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "wyspy",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "low",
+  "riverHexes": 2296,
+  "paths": 503,
+  "kinds": {
+   "main": 304,
+   "medium": 95,
+   "tributary": 101,
+   "short": 3
+  },
+  "main": {
+   "candidates": 29,
+   "created": 28,
+   "notCreated": 1,
+   "notCreatedNoRoom": 1,
+   "notCreatedOther": 0,
+   "rawTooShort": 29,
+   "finalizeRejected": 0,
+   "relaxedUsed": 6,
+   "trimmedForBuffer": 3
+  },
+  "branch": {
+   "medium": {
+    "candidates": 5925,
+    "created": 2391,
+    "notCreated": 3534,
+    "notCreatedNoParent": 4,
+    "notCreatedNoRoom": 3530,
+    "noRoomJunction": 2924,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 15244,
+    "created": 5315,
+    "notCreated": 9929,
+    "notCreatedNoParent": 132,
+    "notCreatedNoRoom": 9797,
+    "noRoomJunction": 4301,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "wyspy",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "medium",
+  "riverHexes": 2511,
+  "paths": 601,
+  "kinds": {
+   "main": 345,
+   "medium": 131,
+   "tributary": 118,
+   "short": 7
+  },
+  "main": {
+   "candidates": 68,
+   "created": 64,
+   "notCreated": 4,
+   "notCreatedNoRoom": 4,
+   "notCreatedOther": 0,
+   "rawTooShort": 108,
+   "finalizeRejected": 0,
+   "relaxedUsed": 22,
+   "trimmedForBuffer": 13
+  },
+  "branch": {
+   "medium": {
+    "candidates": 12778,
+    "created": 4344,
+    "notCreated": 8434,
+    "notCreatedNoParent": 176,
+    "notCreatedNoRoom": 8258,
+    "noRoomJunction": 6956,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 21131,
+    "created": 6645,
+    "notCreated": 14486,
+    "notCreatedNoParent": 268,
+    "notCreatedNoRoom": 14218,
+    "noRoomJunction": 6110,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "wyspy",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "high",
+  "riverHexes": 2977,
+  "paths": 788,
+  "kinds": {
+   "main": 421,
+   "medium": 163,
+   "tributary": 147,
+   "short": 57
+  },
+  "main": {
+   "candidates": 125,
+   "created": 120,
+   "notCreated": 5,
+   "notCreatedNoRoom": 5,
+   "notCreatedOther": 0,
+   "rawTooShort": 225,
+   "finalizeRejected": 0,
+   "relaxedUsed": 50,
+   "trimmedForBuffer": 35
+  },
+  "branch": {
+   "medium": {
+    "candidates": 21187,
+    "created": 7090,
+    "notCreated": 14097,
+    "notCreatedNoParent": 260,
+    "notCreatedNoRoom": 13837,
+    "noRoomJunction": 11015,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 34748,
+    "created": 9340,
+    "notCreated": 25408,
+    "notCreatedNoParent": 368,
+    "notCreatedNoRoom": 25040,
+    "noRoomJunction": 10616,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "wyspy",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "low",
+  "riverHexes": 2197,
+  "paths": 501,
+  "kinds": {
+   "main": 386,
+   "medium": 79,
+   "tributary": 33,
+   "short": 3
+  },
+  "main": {
+   "candidates": 31,
+   "created": 28,
+   "notCreated": 3,
+   "notCreatedNoRoom": 3,
+   "notCreatedOther": 0,
+   "rawTooShort": 39,
+   "finalizeRejected": 0,
+   "relaxedUsed": 6,
+   "trimmedForBuffer": 5
+  },
+  "branch": {
+   "medium": {
+    "candidates": 6791,
+    "created": 2240,
+    "notCreated": 4551,
+    "notCreatedNoParent": 12,
+    "notCreatedNoRoom": 4539,
+    "noRoomJunction": 4069,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 5105,
+    "created": 1882,
+    "notCreated": 3223,
+    "notCreatedNoParent": 72,
+    "notCreatedNoRoom": 3151,
+    "noRoomJunction": 1100,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "wyspy",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "medium",
+  "riverHexes": 2449,
+  "paths": 579,
+  "kinds": {
+   "main": 360,
+   "medium": 121,
+   "tributary": 88,
+   "short": 10
+  },
+  "main": {
+   "candidates": 63,
+   "created": 60,
+   "notCreated": 3,
+   "notCreatedNoRoom": 3,
+   "notCreatedOther": 0,
+   "rawTooShort": 91,
+   "finalizeRejected": 0,
+   "relaxedUsed": 19,
+   "trimmedForBuffer": 17
+  },
+  "branch": {
+   "medium": {
+    "candidates": 13517,
+    "created": 4770,
+    "notCreated": 8747,
+    "notCreatedNoParent": 52,
+    "notCreatedNoRoom": 8695,
+    "noRoomJunction": 7019,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 18940,
+    "created": 5544,
+    "notCreated": 13396,
+    "notCreatedNoParent": 248,
+    "notCreatedNoRoom": 13148,
+    "noRoomJunction": 5674,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "wyspy",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "high",
+  "riverHexes": 3034,
+  "paths": 849,
+  "kinds": {
+   "main": 528,
+   "medium": 157,
+   "tributary": 124,
+   "short": 40
+  },
+  "main": {
+   "candidates": 118,
+   "created": 116,
+   "notCreated": 2,
+   "notCreatedNoRoom": 2,
+   "notCreatedOther": 0,
+   "rawTooShort": 206,
+   "finalizeRejected": 0,
+   "relaxedUsed": 49,
+   "trimmedForBuffer": 34
+  },
+  "branch": {
+   "medium": {
+    "candidates": 17838,
+    "created": 7136,
+    "notCreated": 10702,
+    "notCreatedNoParent": 168,
+    "notCreatedNoRoom": 10534,
+    "noRoomJunction": 8114,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 27283,
+    "created": 7470,
+    "notCreated": 19813,
+    "notCreatedNoParent": 324,
+    "notCreatedNoRoom": 19489,
+    "noRoomJunction": 7609,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "wyspy",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "low",
+  "riverHexes": 2229,
+  "paths": 486,
+  "kinds": {
+   "main": 320,
+   "medium": 96,
+   "tributary": 59,
+   "short": 11
+  },
+  "main": {
+   "candidates": 28,
+   "created": 26,
+   "notCreated": 2,
+   "notCreatedNoRoom": 2,
+   "notCreatedOther": 0,
+   "rawTooShort": 26,
+   "finalizeRejected": 0,
+   "relaxedUsed": 4,
+   "trimmedForBuffer": 3
+  },
+  "branch": {
+   "medium": {
+    "candidates": 5842,
+    "created": 2230,
+    "notCreated": 3612,
+    "notCreatedNoParent": 8,
+    "notCreatedNoRoom": 3604,
+    "noRoomJunction": 3145,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 9392,
+    "created": 3103,
+    "notCreated": 6289,
+    "notCreatedNoParent": 76,
+    "notCreatedNoRoom": 6213,
+    "noRoomJunction": 2447,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "wyspy",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "medium",
+  "riverHexes": 2424,
+  "paths": 548,
+  "kinds": {
+   "main": 338,
+   "medium": 117,
+   "tributary": 82,
+   "short": 11
+  },
+  "main": {
+   "candidates": 61,
+   "created": 58,
+   "notCreated": 3,
+   "notCreatedNoRoom": 3,
+   "notCreatedOther": 0,
+   "rawTooShort": 87,
+   "finalizeRejected": 0,
+   "relaxedUsed": 18,
+   "trimmedForBuffer": 13
+  },
+  "branch": {
+   "medium": {
+    "candidates": 13200,
+    "created": 4594,
+    "notCreated": 8606,
+    "notCreatedNoParent": 92,
+    "notCreatedNoRoom": 8514,
+    "noRoomJunction": 6897,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 16608,
+    "created": 5003,
+    "notCreated": 11605,
+    "notCreatedNoParent": 184,
+    "notCreatedNoRoom": 11421,
+    "noRoomJunction": 5581,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "wyspy",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "high",
+  "riverHexes": 2943,
+  "paths": 776,
+  "kinds": {
+   "main": 439,
+   "medium": 154,
+   "tributary": 137,
+   "short": 46
+  },
+  "main": {
+   "candidates": 117,
+   "created": 111,
+   "notCreated": 6,
+   "notCreatedNoRoom": 6,
+   "notCreatedOther": 0,
+   "rawTooShort": 210,
+   "finalizeRejected": 0,
+   "relaxedUsed": 45,
+   "trimmedForBuffer": 38
+  },
+  "branch": {
+   "medium": {
+    "candidates": 20186,
+    "created": 7336,
+    "notCreated": 12850,
+    "notCreatedNoParent": 144,
+    "notCreatedNoRoom": 12706,
+    "noRoomJunction": 9739,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 28618,
+    "created": 7884,
+    "notCreated": 20734,
+    "notCreatedNoParent": 280,
+    "notCreatedNoRoom": 20454,
+    "noRoomJunction": 9031,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "pangea",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "low",
+  "riverHexes": 1992,
+  "paths": 368,
+  "kinds": {
+   "main": 31,
+   "medium": 99,
+   "tributary": 238
+  },
+  "main": {
+   "candidates": 27,
+   "created": 26,
+   "notCreated": 1,
+   "notCreatedNoRoom": 1,
+   "notCreatedOther": 0,
+   "rawTooShort": 9,
+   "finalizeRejected": 0,
+   "relaxedUsed": 1,
+   "trimmedForBuffer": 1
+  },
+  "branch": {
+   "medium": {
+    "candidates": 2793,
+    "created": 1129,
+    "notCreated": 1664,
+    "notCreatedNoParent": 44,
+    "notCreatedNoRoom": 1620,
+    "noRoomJunction": 1096,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 14081,
+    "created": 5677,
+    "notCreated": 8404,
+    "notCreatedNoParent": 168,
+    "notCreatedNoRoom": 8236,
+    "noRoomJunction": 3206,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "pangea",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "medium",
+  "riverHexes": 2123,
+  "paths": 413,
+  "kinds": {
+   "main": 69,
+   "medium": 96,
+   "tributary": 248
+  },
+  "main": {
+   "candidates": 70,
+   "created": 69,
+   "notCreated": 1,
+   "notCreatedNoRoom": 1,
+   "notCreatedOther": 0,
+   "rawTooShort": 109,
+   "finalizeRejected": 0,
+   "relaxedUsed": 26,
+   "trimmedForBuffer": 14
+  },
+  "branch": {
+   "medium": {
+    "candidates": 5416,
+    "created": 1737,
+    "notCreated": 3679,
+    "notCreatedNoParent": 164,
+    "notCreatedNoRoom": 3515,
+    "noRoomJunction": 2209,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 16957,
+    "created": 6435,
+    "notCreated": 10522,
+    "notCreatedNoParent": 120,
+    "notCreatedNoRoom": 10402,
+    "noRoomJunction": 4140,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "pangea",
+  "w": 168,
+  "h": 120,
+  "seed": 42,
+  "tier": "high",
+  "riverHexes": 2581,
+  "paths": 536,
+  "kinds": {
+   "main": 130,
+   "medium": 118,
+   "tributary": 288
+  },
+  "main": {
+   "candidates": 134,
+   "created": 130,
+   "notCreated": 4,
+   "notCreatedNoRoom": 4,
+   "notCreatedOther": 0,
+   "rawTooShort": 284,
+   "finalizeRejected": 0,
+   "relaxedUsed": 66,
+   "trimmedForBuffer": 18
+  },
+  "branch": {
+   "medium": {
+    "candidates": 10322,
+    "created": 2291,
+    "notCreated": 8031,
+    "notCreatedNoParent": 616,
+    "notCreatedNoRoom": 7415,
+    "noRoomJunction": 4201,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 17929,
+    "created": 5910,
+    "notCreated": 12019,
+    "notCreatedNoParent": 224,
+    "notCreatedNoRoom": 11795,
+    "noRoomJunction": 4077,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "pangea",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "low",
+  "riverHexes": 2041,
+  "paths": 370,
+  "kinds": {
+   "main": 30,
+   "medium": 96,
+   "tributary": 244
+  },
+  "main": {
+   "candidates": 28,
+   "created": 26,
+   "notCreated": 2,
+   "notCreatedNoRoom": 2,
+   "notCreatedOther": 0,
+   "rawTooShort": 26,
+   "finalizeRejected": 0,
+   "relaxedUsed": 4,
+   "trimmedForBuffer": 3
+  },
+  "branch": {
+   "medium": {
+    "candidates": 4524,
+    "created": 1482,
+    "notCreated": 3042,
+    "notCreatedNoParent": 8,
+    "notCreatedNoRoom": 3034,
+    "noRoomJunction": 1934,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 11825,
+    "created": 5721,
+    "notCreated": 6104,
+    "notCreatedNoParent": 88,
+    "notCreatedNoRoom": 6016,
+    "noRoomJunction": 2471,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "pangea",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "medium",
+  "riverHexes": 2175,
+  "paths": 422,
+  "kinds": {
+   "main": 69,
+   "medium": 105,
+   "tributary": 248
+  },
+  "main": {
+   "candidates": 71,
+   "created": 69,
+   "notCreated": 2,
+   "notCreatedNoRoom": 2,
+   "notCreatedOther": 0,
+   "rawTooShort": 90,
+   "finalizeRejected": 0,
+   "relaxedUsed": 20,
+   "trimmedForBuffer": 7
+  },
+  "branch": {
+   "medium": {
+    "candidates": 9049,
+    "created": 2248,
+    "notCreated": 6801,
+    "notCreatedNoParent": 128,
+    "notCreatedNoRoom": 6673,
+    "noRoomJunction": 3908,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 13832,
+    "created": 5370,
+    "notCreated": 8462,
+    "notCreatedNoParent": 124,
+    "notCreatedNoRoom": 8338,
+    "noRoomJunction": 2695,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "pangea",
+  "w": 168,
+  "h": 120,
+  "seed": 7,
+  "tier": "high",
+  "riverHexes": 2597,
+  "paths": 561,
+  "kinds": {
+   "main": 137,
+   "medium": 118,
+   "tributary": 303,
+   "short": 3
+  },
+  "main": {
+   "candidates": 137,
+   "created": 130,
+   "notCreated": 7,
+   "notCreatedNoRoom": 7,
+   "notCreatedOther": 0,
+   "rawTooShort": 339,
+   "finalizeRejected": 0,
+   "relaxedUsed": 76,
+   "trimmedForBuffer": 18
+  },
+  "branch": {
+   "medium": {
+    "candidates": 9973,
+    "created": 2457,
+    "notCreated": 7516,
+    "notCreatedNoParent": 768,
+    "notCreatedNoRoom": 6748,
+    "noRoomJunction": 4925,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 19965,
+    "created": 6110,
+    "notCreated": 13855,
+    "notCreatedNoParent": 236,
+    "notCreatedNoRoom": 13619,
+    "noRoomJunction": 5465,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "pangea",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "low",
+  "riverHexes": 1987,
+  "paths": 384,
+  "kinds": {
+   "main": 33,
+   "medium": 95,
+   "tributary": 256
+  },
+  "main": {
+   "candidates": 27,
+   "created": 26,
+   "notCreated": 1,
+   "notCreatedNoRoom": 1,
+   "notCreatedOther": 0,
+   "rawTooShort": 17,
+   "finalizeRejected": 0,
+   "relaxedUsed": 3,
+   "trimmedForBuffer": 3
+  },
+  "branch": {
+   "medium": {
+    "candidates": 3942,
+    "created": 1180,
+    "notCreated": 2762,
+    "notCreatedNoParent": 24,
+    "notCreatedNoRoom": 2738,
+    "noRoomJunction": 1722,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 13209,
+    "created": 5513,
+    "notCreated": 7696,
+    "notCreatedNoParent": 220,
+    "notCreatedNoRoom": 7476,
+    "noRoomJunction": 2982,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "pangea",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "medium",
+  "riverHexes": 2341,
+  "paths": 479,
+  "kinds": {
+   "main": 69,
+   "medium": 111,
+   "tributary": 299
+  },
+  "main": {
+   "candidates": 70,
+   "created": 69,
+   "notCreated": 1,
+   "notCreatedNoRoom": 1,
+   "notCreatedOther": 0,
+   "rawTooShort": 101,
+   "finalizeRejected": 0,
+   "relaxedUsed": 24,
+   "trimmedForBuffer": 10
+  },
+  "branch": {
+   "medium": {
+    "candidates": 5068,
+    "created": 1298,
+    "notCreated": 3770,
+    "notCreatedNoParent": 284,
+    "notCreatedNoRoom": 3486,
+    "noRoomJunction": 2181,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 20677,
+    "created": 8260,
+    "notCreated": 12417,
+    "notCreatedNoParent": 104,
+    "notCreatedNoRoom": 12313,
+    "noRoomJunction": 5266,
+    "notCreatedOther": 0
+   }
+  }
+ },
+ {
+  "typ": "pangea",
+  "w": 168,
+  "h": 120,
+  "seed": 777,
+  "tier": "high",
+  "riverHexes": 2506,
+  "paths": 550,
+  "kinds": {
+   "main": 137,
+   "medium": 121,
+   "tributary": 289,
+   "short": 3
+  },
+  "main": {
+   "candidates": 136,
+   "created": 130,
+   "notCreated": 6,
+   "notCreatedNoRoom": 6,
+   "notCreatedOther": 0,
+   "rawTooShort": 294,
+   "finalizeRejected": 0,
+   "relaxedUsed": 66,
+   "trimmedForBuffer": 25
+  },
+  "branch": {
+   "medium": {
+    "candidates": 11463,
+    "created": 2552,
+    "notCreated": 8911,
+    "notCreatedNoParent": 624,
+    "notCreatedNoRoom": 8287,
+    "noRoomJunction": 4595,
+    "notCreatedOther": 0
+   },
+   "tributary": {
+    "candidates": 24201,
+    "created": 7689,
+    "notCreated": 16512,
+    "notCreatedNoParent": 256,
+    "notCreatedNoRoom": 16256,
+    "noRoomJunction": 5903,
+    "notCreatedOther": 0
+   }
+  }
+ }
+]

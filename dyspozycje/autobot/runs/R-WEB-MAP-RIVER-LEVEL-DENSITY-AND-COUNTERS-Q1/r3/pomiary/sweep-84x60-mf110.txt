@@ -1,0 +1,3 @@
+{"typ":"kontynenty","w":"84","h":"60","seed":"42","tier":"medium","riverHexes":863,"ms":4179}
+{"typ":"kontynenty","w":"84","h":"60","seed":"7","tier":"medium","riverHexes":861,"ms":3536}
+{"typ":"kontynenty","w":"84","h":"60","seed":"777","tier":"medium","riverHexes":828,"ms":4572}
