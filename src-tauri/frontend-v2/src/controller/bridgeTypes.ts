@@ -3,7 +3,7 @@
  *
  * Lustro JSON `rust-port/engine/src/bridge.rs` @ baza `3f98dd284`:
  *  - `EngineCommand` (`#[serde(tag = "kind", rename_all = "snake_case")]`, pola wariantów snake_case,
- *    bo `rename_all` na enumie zmienia tylko nazwy wariantów): 21 wariantów (20 + `get_field_power`), lista = `COMMAND_KINDS`
+ *    bo `rename_all` na enumie zmienia tylko nazwy wariantów): 23 warianty (21 + `get_field_power`, `get_tile_yield`), lista = `COMMAND_KINDS`
  *    w `rust-port/engine/tests/bridge_contract.rs:34-54`;
  *  - `BridgeResult` (`tag = "kind"`, 4 warianty) i `BridgeResponse` (camelCase) z polami
  *    rodzeństwa `siegeBattle?`, `saveGame?` i `newGameCatalog?` (`skip_serializing_if = Option::is_none`);
@@ -22,7 +22,7 @@
  * Zagnieżdżone DTO bitwy (akcje, ramka, scena startu, wynik zdobycia) są nieprzezroczyste —
  * konsument to renderer Rust (`renderer/src/battle/playback.rs`), nie panele TS.
  */
-import type { FieldPowerDto, MapViewDto, RenderLayersDto, RenderLayersPayloadDto } from '../viewmodel/types';
+import type { FieldPowerDto, HexCoord, MapViewDto, RenderLayersDto, RenderLayersPayloadDto } from '../viewmodel/types';
 // Tylko typ (znika po kompilacji); `newGameCatalog.ts` NIE importuje `bridgeTypes.ts`, więc brak cyklu.
 import type { NewGameCatalogDto } from './newGameCatalog';
 
@@ -75,6 +75,12 @@ export type EngineCommand =
    * (web `fieldPower`, `game/unit-power.ts:113`). Odpowiedź: `State` (stan bez zmian) + `fieldPower`.
    */
   | { kind: 'get_field_power'; unit_ids: number[] }
+  /**
+   * `GetTileYield { q: i32, r: i32 }` (R-CLAUDE-TILE-YIELD-A2-20261222): plony heksa `(q, r)` do panelu kafla
+   * (web `fullTileYield` / `yieldParts`, `hexContextTooltip.ts:262-279`). Odpowiedź: `State` (stan bez zmian) +
+   * `tileYield`. Heks poza mapą = błąd `engine_rejected`.
+   */
+  | { kind: 'get_tile_yield'; q: number; r: number }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -134,6 +140,62 @@ export interface UnitFieldPowerDto {
 /** `FieldPowerQueryDto` (camelCase): jeden wpis na każde żądane id, w kolejności żądania. */
 export interface FieldPowerQueryDto {
   units: UnitFieldPowerDto[];
+}
+
+// ─── Odpowiedź GetTileYield (view-model/src/tile_yield.rs) ───────────────────
+
+/** `HexYieldValuesDto` (camelCase): pełny plon heksa (web `TileYield`, `economy.ts:427`), każde pole `>= 0`. */
+export interface HexYieldValuesDto {
+  food: number;
+  labor: number;
+  /** web `handel` (etykieta UI „Podatek”). */
+  tax: number;
+  wood: number;
+  stone: number;
+  clay: number;
+  ore: number;
+  ironOre: number;
+}
+
+/** `HexYieldDeltaDto` (camelCase): ze znakiem wkład jednej linii rozbicia w żywność / pracę / podatek. */
+export interface HexYieldDeltaDto {
+  food: number;
+  labor: number;
+  tax: number;
+}
+
+/** `HexYieldPartKind` (snake_case): źródło linii rozbicia. */
+export type HexYieldPartKind = 'terrain' | 'forest' | 'river' | 'improvement';
+
+/**
+ * Rust `HexYieldPartDto` (camelCase): jedna linia rozbicia (teren, las, rzeka, ulepszenie). Nazwa TS inna niż
+ * `HexYieldPartDto` w `viewmodel/types.ts` (tamten niesie `label`; ten jest surowym DTO silnika).
+ */
+export interface HexYieldLineDto {
+  kind: HexYieldPartKind;
+  /** Klucz ulepszenia dla `improvement`, inaczej `null` (Rust `Option` bez `skip_serializing_if`). */
+  key: string | null;
+  delta: HexYieldDeltaDto;
+}
+
+/** `HexResourceProductionDto` (camelCase): zasób terytorium produkowany przez ulepszenie heksa (`> 0`). */
+export interface HexResourceProductionDto {
+  improvementKey: string;
+  resourceKey: string;
+  amount: number;
+}
+
+/**
+ * `HexYieldDto` (camelCase, `deny_unknown_fields`): plony jednego heksa. `era` = epoka widza skalująca ulepszenia;
+ * `parts` w kolejności weba: teren, las, rzeka, ulepszenia. „Moc pola” NIE należy do tego DTO (per jednostka:
+ * `get_field_power`).
+ */
+export interface HexYieldDto {
+  hex: HexCoord;
+  era: number;
+  total: HexYieldValuesDto;
+  parts: HexYieldLineDto[];
+  production: HexResourceProductionDto[];
 }
 
 // ─── Odpowiedzi bitwy oblężniczej (siege_battle_apply.rs) ────────────────────
@@ -269,6 +331,11 @@ export interface EngineBridgeResponse<S = unknown> {
    * `skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Tylko odpowiedź `get_field_power`.
    */
   fieldPower?: FieldPowerQueryDto;
+  /**
+   * Rust `BridgeResponse.tile_yield: Option<HexYieldDto>` (`bridge.rs`, `skip_serializing_if = "Option::is_none"`,
+   * camelCase) → `?:`. Tylko odpowiedź `get_tile_yield`.
+   */
+  tileYield?: HexYieldDto;
 }
 
 // ─── Budowniczowie komend (D-411-1, D-411-2) ─────────────────────────────────
@@ -333,6 +400,19 @@ export function getFieldPower(unitIds: readonly number[]): Extract<EngineCommand
     }
   }
   return { kind: 'get_field_power', unit_ids: [...unitIds] };
+}
+
+/**
+ * `GetTileYield { q, r }`. Współrzędne muszą być całkowitymi `i32` (serde odrzuca ułamki i liczby spoza zakresu);
+ * heks spoza mapy odrzuca silnik (`engine_rejected`).
+ */
+export function getTileYield(q: number, r: number): Extract<EngineCommand, { kind: 'get_tile_yield' }> {
+  for (const [name, value] of [['q', q], ['r', r]] as const) {
+    if (!Number.isInteger(value) || value < -2147483648 || value > 2147483647) {
+      throw new RangeError(`get_tile_yield: ${name} musi być liczbą całkowitą (i32), dostałem ${String(value)}`);
+    }
+  }
+  return { kind: 'get_tile_yield', q, r };
 }
 
 /** `LoadGame { save }` — `save` to tekst JSON zapisu (odpowiedź `saveGame` komendy `SaveGame`). */

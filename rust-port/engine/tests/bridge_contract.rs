@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 22] = [
+const COMMAND_KINDS: [&str; 23] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -54,6 +54,7 @@ const COMMAND_KINDS: [&str; 22] = [
     "get_new_game_catalog",
     "found_first_city",
     "get_field_power",
+    "get_tile_yield",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -82,6 +83,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetNewGameCatalog { .. } => 19,
         EngineCommand::FoundFirstCity { .. } => 20,
         EngineCommand::GetFieldPower { .. } => 21,
+        EngineCommand::GetTileYield { .. } => 22,
     }
 }
 
@@ -167,6 +169,7 @@ fn every_command() -> Vec<EngineCommand> {
             position: Some(civ_engine::PositionDto::new(3, 4)),
         },
         EngineCommand::GetFieldPower { unit_ids: vec![1] },
+        EngineCommand::GetTileYield { q: 1, r: 1 },
     ]
 }
 
@@ -1804,6 +1807,118 @@ fn get_field_power_command_wire_shape_and_response() {
         mock.handle(BridgeRequest::new(
             "fp-mock",
             EngineCommand::GetFieldPower { unit_ids: vec![1] },
+        ))
+        .is_err(),
+        "mock without a session rejects"
+    );
+}
+
+/// R-CLAUDE-TILE-YIELD-A2-20261222: `get_tile_yield` - wire shape of the command, the response carries the
+/// `tileYield` sibling field (unchanged `State`, no event, no session generation needed), the yields are the
+/// ones of `domain::tile_yield_view` (the city-economy function; forest and river rows from
+/// `terrain-yields.json`, not the wrong web constants), a hex off the map is rejected and every other
+/// response has no `tileYield` key.
+#[test]
+fn get_tile_yield_command_wire_shape_and_response() {
+    use civ_engine::domain::tile_yield_view::tile_yield_view;
+
+    let command: EngineCommand = serde_json::from_str(r#"{"kind":"get_tile_yield","q":2,"r":3}"#)
+        .expect("command from JSON");
+    assert_eq!(command, EngineCommand::GetTileYield { q: 2, r: 3 });
+    assert_eq!(
+        serde_json::to_string(&command).expect("serializes"),
+        r#"{"kind":"get_tile_yield","q":2,"r":3}"#
+    );
+    assert!(
+        serde_json::from_str::<EngineCommand>(r#"{"kind":"get_tile_yield","q":2}"#).is_err(),
+        "r is required"
+    );
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
+    let created = bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("create_session");
+    let created_state = state_from(&created.response.result).clone();
+    let created_json = serde_json::to_value(&created.response).expect("json");
+    assert!(
+        created_json.get("tileYield").is_none(),
+        "old responses unchanged"
+    );
+
+    // One hex per distinct terrain of the fixture map: the bridge answer equals the engine builder.
+    let mut seen = Vec::new();
+    let mut forest_checked = false;
+    for tile in &created_state.map.tiles {
+        if seen.contains(&tile.terrain) {
+            continue;
+        }
+        seen.push(tile.terrain);
+        let (q, r) = (i32::from(tile.position.x()), i32::from(tile.position.y()));
+        let dispatch = bridge
+            .handle(BridgeRequest::new(
+                format!("ty-{q}-{r}"),
+                EngineCommand::GetTileYield { q, r },
+            ))
+            .expect("get_tile_yield");
+        assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
+        assert_eq!(
+            state_from(&dispatch.response.result),
+            &created_state,
+            "state unchanged"
+        );
+        let json = serde_json::to_value(&dispatch.response).expect("json");
+        let expected = tile_yield_view(&created_state, tile.position, None).expect("engine yield");
+        assert_eq!(
+            json["tileYield"],
+            serde_json::to_value(&expected).expect("expected json"),
+            "terrain {:?}",
+            tile.terrain
+        );
+        let tile_yield = json["tileYield"].as_object().expect("tileYield object");
+        let mut keys: Vec<_> = tile_yield.keys().map(String::as_str).collect();
+        keys.sort_unstable();
+        assert_eq!(keys, ["era", "hex", "parts", "production", "total"]);
+        assert_eq!(json["tileYield"]["hex"], json!({"q": q, "r": r}));
+        assert_eq!(json["tileYield"]["parts"][0]["kind"], json!("terrain"));
+        if tile.terrain == civ_engine::domain::playable::PlayableTerrain::Forest {
+            // The forest row is the `Las (nakładka)` modifier of `terrain-yields.json` (food -1, labor +3,
+            // tax +2), not the wrong web constants of `hexContextTooltip.ts:110-111` (R-WEB).
+            assert_eq!(json["tileYield"]["parts"][1]["kind"], json!("forest"));
+            assert_eq!(
+                json["tileYield"]["parts"][1]["delta"],
+                json!({"food": -1.0, "labor": 3.0, "tax": 2.0})
+            );
+            forest_checked = true;
+        }
+    }
+    assert!(seen.len() >= 2, "fixture map has several terrains");
+    assert!(forest_checked, "fixture map has a forest hex");
+
+    // Off-map and out-of-range hexes are rejected (never a silent zero yield).
+    for (q, r) in [(-1, 0), (0, -1), (70_000, 0), (0, 70_000), (i32::MAX, 0)] {
+        let error = bridge
+            .handle(BridgeRequest::new(
+                "ty-off",
+                EngineCommand::GetTileYield { q, r },
+            ))
+            .expect_err("hex off the map");
+        assert_eq!(error.code, BridgeErrorCode::EngineRejected, "({q},{r})");
+        assert!(
+            error.message.contains("not on the map"),
+            "{}",
+            error.message
+        );
+    }
+    let mut mock = EngineBridge::new(MockEngineAdapter::default());
+    assert!(
+        mock.handle(BridgeRequest::new(
+            "ty-mock",
+            EngineCommand::GetTileYield { q: 0, r: 0 },
         ))
         .is_err(),
         "mock without a session rejects"

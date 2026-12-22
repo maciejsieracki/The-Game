@@ -34,6 +34,12 @@ import type {
   EngineCommand,
   EngineCommandKind,
   FieldPowerQueryDto,
+  HexResourceProductionDto,
+  HexYieldDeltaDto,
+  HexYieldDto,
+  HexYieldLineDto,
+  HexYieldPartKind,
+  HexYieldValuesDto,
   UnitFieldPowerDto,
   PositionDto,
   RenderUiParams,
@@ -72,7 +78,7 @@ type Expect<T extends true> = T;
 
 // ─── 1. Komplet wariantów EngineCommand ──────────────────────────────────────
 
-/** `COMMAND_KINDS` z `rust-port/engine/tests/bridge_contract.rs:34-54` (21 wariantów po `get_field_power`), kolejność jak w tablicy poniżej. */
+/** `COMMAND_KINDS` z `rust-port/engine/tests/bridge_contract.rs:34-54` (22 warianty po `get_tile_yield`; Rust ma dodatkowo `get_new_game_catalog` poza tą listą), kolejność jak w tablicy poniżej. */
 const RUST_COMMAND_KINDS = [
   'create_session',
   'add_player',
@@ -95,9 +101,10 @@ const RUST_COMMAND_KINDS = [
   'load_game',
   'set_siege_battle_speed',
   'get_field_power',
+  'get_tile_yield',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentyOneKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 21>>;
+export type _TwentyTwoKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 22>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -132,6 +139,8 @@ export const COMMAND_FIXTURES = {
   found_first_city: [{ kind: 'found_first_city' }, { kind: 'found_first_city', position: { x: 3, y: 1 } }],
   // bridge.rs `GetFieldPower { unit_ids }` (A1): lista id w kolejności żądania; pusta dozwolona
   get_field_power: [{ kind: 'get_field_power', unit_ids: [1, 2] }, { kind: 'get_field_power', unit_ids: [] }],
+  // bridge_contract.rs `get_tile_yield_command_wire_shape_and_response`: `{"kind":"get_tile_yield","q":2,"r":3}`
+  get_tile_yield: [{ kind: 'get_tile_yield', q: 2, r: 3 }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -441,6 +450,7 @@ export type _CmdFoundFirstCity = Expect<
   Equal<Cmd<'found_first_city'>, { kind: 'found_first_city'; position?: PositionDto }>
 >;
 export type _CmdFieldPower = Expect<Equal<Cmd<'get_field_power'>, { kind: 'get_field_power'; unit_ids: number[] }>>;
+export type _CmdTileYield = Expect<Equal<Cmd<'get_tile_yield'>, { kind: 'get_tile_yield'; q: number; r: number }>>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -579,6 +589,7 @@ export type _EngineResponse = Expect<
       saveGame?: string;
       newGameCatalog?: NewGameCatalogDto;
       fieldPower?: FieldPowerQueryDto;
+      tileYield?: HexYieldDto;
     }
   >
 >;
@@ -594,6 +605,7 @@ export type _NarrowResponse = Expect<
       saveGame?: string;
       newGameCatalog?: NewGameCatalogDto;
       fieldPower?: FieldPowerQueryDto;
+      tileYield?: HexYieldDto;
     }
   >
 >;
@@ -715,4 +727,39 @@ export const FIELD_POWER_RESPONSE_LITERAL = {
   requestId: 'fp',
   result: { kind: 'state', state: {} },
   fieldPower: { units: [{ unitId: 7, power: { attack: 12.5, defense: 8, total: 20.5 } }] },
+} satisfies EngineBridgeResponse;
+
+// ─── 9. GetTileYield (R-CLAUDE-TILE-YIELD-A2-20261222) ───────────────────────
+
+/** `tileYield` odpowiedzi = `Option<HexYieldDto>` + `skip_serializing_if` → opcjonalne, nie `| null`. */
+export type _EngineTileYield = Expect<Equal<EngineBridgeResponse['tileYield'], HexYieldDto | undefined>>;
+export type _NarrowTileYield = Expect<Equal<BridgeResponse['tileYield'], HexYieldDto | undefined>>;
+/** Rodzaje linii rozbicia = Rust `HexYieldPartKind` (snake_case). */
+export type _PartKinds = Expect<Equal<HexYieldPartKind, 'terrain' | 'forest' | 'river' | 'improvement'>>;
+/** Linia rozbicia: `key` zawsze obecny (`null` poza ulepszeniem), delta = 3 pola miasta. */
+export type _LineShape = Expect<
+  Equal<HexYieldLineDto, { kind: HexYieldPartKind; key: string | null; delta: HexYieldDeltaDto }>
+>;
+export type _ValuesKeys = Expect<
+  Equal<keyof HexYieldValuesDto, 'food' | 'labor' | 'tax' | 'wood' | 'stone' | 'clay' | 'ore' | 'ironOre'>
+>;
+export type _ProductionKeys = Expect<
+  Equal<keyof HexResourceProductionDto, 'improvementKey' | 'resourceKey' | 'amount'>
+>;
+// bridge_contract.rs: las = wiersz `Las (nakładka)` z terrain-yields.json (żywność −1, praca +3, podatek +2)
+export const TILE_YIELD_RESPONSE_LITERAL = {
+  contractVersion: 1,
+  requestId: 'ty',
+  result: { kind: 'state', state: {} },
+  tileYield: {
+    hex: { q: 2, r: 3 },
+    era: 1,
+    total: { food: 1, labor: 5, tax: 3, wood: 20, stone: 2, clay: 0, ore: 0, ironOre: 0 },
+    parts: [
+      { kind: 'terrain', key: null, delta: { food: 2, labor: 2, tax: 1 } },
+      { kind: 'forest', key: null, delta: { food: -1, labor: 3, tax: 2 } },
+      { kind: 'improvement', key: 'tartak', delta: { food: 0, labor: 3, tax: 3 } },
+    ],
+    production: [{ improvementKey: 'kamieniolom', resourceKey: 'kamien', amount: 50 }],
+  },
 } satisfies EngineBridgeResponse;
