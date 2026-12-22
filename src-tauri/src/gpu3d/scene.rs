@@ -18,7 +18,7 @@ use civ_renderer::core::zoom_lod::{
 };
 use civ_renderer::gpu::draw::{render_batches, render_batches_with_target};
 use civ_renderer::gpu::{
-    city_batches, city_outline_batches, map_scene_clear_color, map_scene_river_batches,
+    city_batches, city_outline_batches, map_scene_background, map_scene_river_batches,
     map_scene_terrain_batches, unit_batches, wgpu, FrameEffects, GpuContext, MeshBatch, RgbaImage,
     SceneLights,
 };
@@ -30,7 +30,9 @@ use civ_renderer::session_map::rivers::river_ribbons_of_view;
 use crate::bridge::{CivEngineAdapter, EngineBridge};
 use crate::EngineBridgeRenderSource;
 
-/// Background colour behind the map (linear RGBA, opaque dark blue).
+/// Background of the window before the session scene exists (solid frame);
+/// a built scene clears to `map_scene_background` (web `palette.deepOcean` /
+/// `FOG_HIDDEN_COLOR`, `scene.ts:3649-3651`).
 pub const CLEAR_COLOR: [f64; 4] = [0.035, 0.06, 0.11, 1.0];
 
 type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
@@ -184,7 +186,7 @@ impl SessionScene {
         let scene = self.scene()?;
         let mut batches = map_scene_terrain_batches(scene);
         batches.extend_from_slice(objects);
-        Ok((batches, map_scene_clear_color(scene, CLEAR_COLOR)))
+        Ok((batches, map_scene_background(scene)))
     }
 
     /// Renders the world offscreen at `width` x `height` with `camera` (the

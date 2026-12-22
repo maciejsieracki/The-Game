@@ -84,8 +84,9 @@ pub use effects::{
 };
 pub use error::GpuError;
 pub use fog_of_war::{
-    apply_fog_of_war, drawn_instances, fog_hidden_clear_color, fog_of_war_batches,
-    map_scene_clear_color, map_scene_terrain_batches, FogOfWar,
+    apply_fog_of_war, backdrop_scene_fog, deep_ocean_clear_color, drawn_instances,
+    fog_hidden_clear_color, fog_of_war_batches, map_scene_background, map_scene_clear_color,
+    map_scene_terrain_batches, FogOfWar,
 };
 pub use image::RgbaImage;
 pub use lighting::{DirLight, SceneLights};

@@ -10,7 +10,9 @@ use super::draw::MeshBatch;
 use super::draw::{render_batches, render_batches_cached};
 use super::effects::{FrameEffects, ShadowMapCache};
 use super::error::GpuError;
-use super::fog_of_war::{apply_fog_of_war, fog_hidden_clear_color, fog_of_war_batches, FogOfWar};
+use super::fog_of_war::{
+    apply_fog_of_war, backdrop_scene_fog, fog_hidden_clear_color, fog_of_war_batches, FogOfWar,
+};
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
 use super::objects::{city_batches, city_outline_batches, unit_batches};
@@ -301,7 +303,9 @@ pub fn render_session_world_fogged(
     Ok((image, stats, show))
 }
 
-/// [`render_session_world_fogged`] with frame effects (sun shadow, scene fog)
+/// [`render_session_world_fogged`] with frame effects (sun shadow, scene fog;
+/// the scene fog is dropped while the ocean backdrop is hidden, web
+/// `scene.fog = showOceanBackdrop ? sceneFog : null`, `scene.ts:3652`)
 /// and a [`ShadowMapCache`] kept across frames by the caller
 /// (R-CLAUDE-R3D-CIENIE-MGLA-C, web `shadowMap.autoUpdate = false`): the
 /// shadow pass runs only when the casters / light changed (fog band, objects)
@@ -333,7 +337,7 @@ pub fn render_session_world_cached(
         camera,
         &SceneLights::web_roblox(),
         world_clear(show, backdrop_clear),
-        effects,
+        &backdrop_scene_fog(effects, show),
         cache,
     )?;
     Ok((image, stats, show))

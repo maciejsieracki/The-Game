@@ -26,9 +26,12 @@
 
 use std::collections::HashSet;
 
+use super::effects::FrameEffects;
 use super::terrain::{terrain_batches, TerrainBatch};
 use crate::pick::hex::HexCoord;
-use crate::terrain::{zero_matrix, TerrainScene, FOG_EXPLORED_BRIGHTNESS, FOG_HIDDEN_HEX};
+use crate::terrain::{
+    zero_matrix, TerrainScene, FOG_EXPLORED_BRIGHTNESS, FOG_HIDDEN_HEX, PALETTE_DEEP_OCEAN,
+};
 use crate::view::MapScene;
 
 /// The fog of war of one frame (`setFog(visible, explored, { landReveal })`).
@@ -63,13 +66,34 @@ impl FogOfWar {
 /// (`scene.background` while the ocean backdrop is hidden).
 #[must_use]
 pub fn fog_hidden_clear_color() -> [f64; 4] {
-    let c = FOG_HIDDEN_HEX;
+    hex_clear(FOG_HIDDEN_HEX)
+}
+
+/// `palette.deepOcean` (`0x487892`) as an sRGB clear colour in `0..=1`
+/// (`scene.background` while the ocean backdrop is shown, `scene.ts:3649-3651`).
+#[must_use]
+pub fn deep_ocean_clear_color() -> [f64; 4] {
+    hex_clear(PALETTE_DEEP_OCEAN)
+}
+
+fn hex_clear(c: u32) -> [f64; 4] {
     [
         f64::from((c >> 16) & 0xff) / 255.0,
         f64::from((c >> 8) & 0xff) / 255.0,
         f64::from(c & 0xff) / 255.0,
         1.0,
     ]
+}
+
+/// `scene.fog = showOceanBackdrop ? sceneFog : null` (`scene.ts:3652`): the
+/// frame effects with the scene fog dropped while the backdrop is hidden.
+#[must_use]
+pub fn backdrop_scene_fog(effects: &FrameEffects, show_ocean_backdrop: bool) -> FrameEffects {
+    let mut out = *effects;
+    if !show_ocean_backdrop {
+        out.fog = None;
+    }
+    out
 }
 
 /// Applies the prism fog ([`TerrainScene::set_fog`]) and returns
@@ -175,6 +199,14 @@ pub fn map_scene_clear_color(scene: &MapScene, backdrop_clear: [f64; 4]) -> [f64
     }
 }
 
+/// `scene.background` of a [`MapScene`] frame as in the web:
+/// `palette.deepOcean` while the ocean backdrop is shown, else
+/// `FOG_HIDDEN_COLOR` (`scene.ts:3649-3651`).
+#[must_use]
+pub fn map_scene_background(scene: &MapScene) -> [f64; 4] {
+    map_scene_clear_color(scene, deep_ocean_clear_color())
+}
+
 /// Number of instances drawn (non-zero matrices) over `batches`.
 #[must_use]
 pub fn drawn_instances(batches: &[TerrainBatch]) -> usize {
@@ -183,4 +215,29 @@ pub fn drawn_instances(batches: &[TerrainBatch]) -> usize {
         .iter()
         .map(|b| b.matrices.iter().filter(|m| **m != zero).count())
         .sum()
+}
+
+#[cfg(test)]
+mod background_tests {
+    use super::*;
+    use crate::gpu::effects::{QualityTier, SceneFog};
+
+    #[test]
+    fn deep_ocean_clear_is_palette_deep_ocean() {
+        let c = deep_ocean_clear_color();
+        let px = c.map(|v| (v * 255.0).round() as u32);
+        assert_eq!(px, [0x48, 0x78, 0x92, 0xff]);
+        assert_ne!(c, fog_hidden_clear_color());
+    }
+
+    #[test]
+    fn scene_fog_follows_the_ocean_backdrop() {
+        let fx = FrameEffects::web_roblox(QualityTier::Medium, 24, 16);
+        assert_eq!(fx.fog, Some(SceneFog::web_roblox(24, 16)));
+        assert_eq!(backdrop_scene_fog(&fx, true), fx);
+        let hidden = backdrop_scene_fog(&fx, false);
+        assert_eq!(hidden.fog, None, "scene.fog = null (scene.ts:3652)");
+        assert_eq!(hidden.shadow, fx.shadow);
+        assert_eq!(hidden.aces_exposure, fx.aces_exposure);
+    }
 }
