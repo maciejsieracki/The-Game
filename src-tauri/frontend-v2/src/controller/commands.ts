@@ -26,7 +26,12 @@ export const TAURI_SET_LANGUAGE_SETTING = 'set_language_setting' as const;
 // odpowiedzi `siegeBattle`/`saveGame` i budowniczowie komend żyją w `bridgeTypes.ts`.
 // Mapowanie HexCoord ↔ PositionDto: NIE_ZMIERZONO (P5-0 §10 pkt 5).
 import type { EngineCommand } from './bridgeTypes';
-import type { FieldPowerQueryDto as FieldPowerQueryDtoT, SiegeBattleErrorDto, SiegeBattlePayload } from './bridgeTypes';
+import type {
+  FieldPowerQueryDto as FieldPowerQueryDtoT,
+  HexYieldDto as HexYieldDtoT,
+  SiegeBattleErrorDto,
+  SiegeBattlePayload,
+} from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
 export type {
   EngineBridgeResponse,
@@ -34,6 +39,12 @@ export type {
   EngineCommand,
   EngineCommandKind,
   FieldPowerQueryDto,
+  HexResourceProductionDto,
+  HexYieldDeltaDto,
+  HexYieldDto,
+  HexYieldLineDto,
+  HexYieldPartKind,
+  HexYieldValuesDto,
   PositionDto,
   RenderUiParams,
   SiegeBattleCommand,
@@ -52,7 +63,15 @@ export type {
   SettingsError,
   SettingsErrorCode,
 } from './bridgeTypes';
-export { getFieldPower, getRenderFrame, loadGame, setSiegeBattleSpeed, startSiegeStorm, stepSiegeBattle } from './bridgeTypes';
+export {
+  getFieldPower,
+  getRenderFrame,
+  getTileYield,
+  loadGame,
+  setSiegeBattleSpeed,
+  startSiegeStorm,
+  stepSiegeBattle,
+} from './bridgeTypes';
 
 // ─── 2. Komendy proponowane (P5-0 §7, P2-5 §2.x, §9 pkt 14) — brak w silniku ──
 
@@ -113,6 +132,8 @@ export interface BridgeResponse<S = unknown> {
   newGameCatalog?: NewGameCatalogDto;
   /** `GetFieldPower` → `field_power: Option<FieldPowerQueryDto>` (`skip_serializing_if`, więc opcjonalne). */
   fieldPower?: FieldPowerQueryDtoT;
+  /** `GetTileYield` → `tile_yield: Option<HexYieldDto>` (`skip_serializing_if`, więc opcjonalne). */
+  tileYield?: HexYieldDtoT;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */

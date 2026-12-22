@@ -10,7 +10,9 @@ use civ_engine::domain::siege_battle_apply::SiegeBattleError;
 pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattlePayload, WallMs};
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
-use civ_view_model::{FieldPowerDto, FieldPowerQueryDto, UnitFieldPowerDto, UnitId as VmUnitId};
+use civ_view_model::{
+    FieldPowerDto, FieldPowerQueryDto, HexYieldDto, UnitFieldPowerDto, UnitId as VmUnitId,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::fmt;
@@ -99,6 +101,16 @@ pub enum EngineCommand {
     /// (one entry per requested id, request order); no `StateChanged`, no session generation required.
     /// An unknown id is rejected. Additive: `CONTRACT_VERSION` stays 1.
     GetFieldPower { unit_ids: Vec<u64> },
+    /// R-CLAUDE-TILE-YIELD-A2-20261222: yields of the hex `(q, r)` for the tile panel (web `fullTileYield` /
+    /// `yieldParts` / `formatTerritoryMagazynPart`, `ui/hexContextTooltip.ts:262-279,135` @ `07d2fbd72`):
+    /// the full yield, the breakdown lines (terrain, forest, river, improvements) and the resource
+    /// production of the improvements, scaled by the era of the primary human seat. Unlike the web tooltip
+    /// the forest and river rows come from `terrain-yields.json` (the web constants `RIVER_BONUS` /
+    /// `FOREST_BONUS` disagree with the data file; reported as an R-WEB item). "Moc pola" is a per-unit value
+    /// and stays on [`EngineCommand::GetFieldPower`]. Answered with `State` (unchanged state) plus `tileYield`;
+    /// no `StateChanged`, no session generation required. A hex off the map is rejected. Additive:
+    /// `CONTRACT_VERSION` stays 1.
+    GetTileYield { q: i32, r: i32 },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -748,6 +760,10 @@ pub struct BridgeResponse {
     /// exhaustive matches of the `client` tests). Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub field_power: Option<FieldPowerQueryDto>,
+    /// R-CLAUDE-TILE-YIELD-A2-20261222: answer of [`EngineCommand::GetTileYield`] next to `result` (`State`);
+    /// a sibling field like `fieldPower`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tile_yield: Option<HexYieldDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -915,6 +931,15 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-TILE-YIELD-A2-20261222: [`EngineCommand::GetTileYield`]: the unchanged state and the yields of the
+    /// hex `(q, r)`. Adapters without a game session reject it.
+    fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
+        let _ = (q, r);
+        Err(BridgeError::engine_rejected(
+            "get_tile_yield: this adapter does not provide a game session",
+        ))
+    }
+
     /// Read the authoritative wizard catalog/settings. Test and mock adapters reject this rather than
     /// silently substituting fixture data.
     fn new_game_catalog(&mut self) -> Result<NewGameCatalogDto, BridgeError> {
@@ -1064,6 +1089,30 @@ fn field_power_for_units(
     Ok(query)
 }
 
+/// R-CLAUDE-TILE-YIELD-A2-20261222: builder of the [`HexYieldDto`] answer of [`EngineCommand::GetTileYield`]
+/// (`domain::tile_yield_view::tile_yield_view`, web `hexContextTooltip.ts` `fullTileYield`/`yieldParts`).
+/// The hex `(q, r)` is the engine `PositionDto(x = q, y = r)` (contract 1.4); coordinates that do not fit
+/// the map position type are off the map.
+fn tile_yield_for_hex(state: &EngineState, q: i32, r: i32) -> Result<HexYieldDto, BridgeError> {
+    use civ_engine::domain::tile_yield_view::{tile_yield_view, TileYieldError};
+
+    let position = match (u16::try_from(q), u16::try_from(r)) {
+        (Ok(x), Ok(y)) => PositionDto::new(x, y),
+        _ => {
+            return Err(BridgeError::engine_rejected(format!(
+                "get_tile_yield: hex ({q},{r}) is not on the map"
+            )))
+        }
+    };
+    tile_yield_view(state, position, None).map_err(|error| match error {
+        TileYieldError::UnknownHex(..) => BridgeError::engine_rejected(error.to_string()),
+        TileYieldError::SeatOutOfRange(_) => BridgeError::invalid_request(error.to_string()),
+        TileYieldError::Data(_) | TileYieldError::Era(_) => {
+            BridgeError::internal(error.to_string())
+        }
+    })
+}
+
 /// R-RUSTPORT-P4-SAVE-LOAD-BRIDGE-Q1: save of a game session (shared by the real and the mock adapter).
 fn save_game_text(game: &PlayableGame) -> Result<String, BridgeError> {
     game.save_json()
@@ -1173,6 +1222,7 @@ where
                     save_game: None,
                     new_game_catalog: None,
                     field_power: None,
+                    tile_yield: None,
                 },
                 events: Vec::new(),
             });
@@ -1195,6 +1245,7 @@ where
                     save_game: None,
                     new_game_catalog: None,
                     field_power: None,
+                    tile_yield: None,
                 },
                 events: Vec::new(),
             });
@@ -1217,6 +1268,7 @@ where
                     save_game: None,
                     new_game_catalog: None,
                     field_power: None,
+                    tile_yield: None,
                 },
                 events: Vec::new(),
             });
@@ -1234,6 +1286,25 @@ where
                     save_game: None,
                     new_game_catalog: None,
                     field_power: Some(field_power),
+                    tile_yield: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if let EngineCommand::GetTileYield { q, r } = &command {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, tile_yield) = self.adapter.tile_yield(*q, *r)?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: Some(tile_yield),
                 },
                 events: Vec::new(),
             });
@@ -1349,6 +1420,7 @@ where
                     save_game: None,
                     new_game_catalog: Some(catalog),
                     field_power: None,
+                    tile_yield: None,
                 },
                 events: Vec::new(),
             });
@@ -1366,6 +1438,7 @@ where
                     save_game: Some(save),
                     new_game_catalog: None,
                     field_power: None,
+                    tile_yield: None,
                 },
                 events: Vec::new(),
             });
@@ -1394,6 +1467,7 @@ where
                     save_game: None,
                     new_game_catalog: None,
                     field_power: None,
+                    tile_yield: None,
                 },
                 events,
             });
@@ -1425,6 +1499,7 @@ where
             save_game: None,
             new_game_catalog: None,
             field_power: None,
+            tile_yield: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -1566,6 +1641,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetFieldPower { unit_ids } => {
                 self.field_power(&unit_ids)?;
             }
+            EngineCommand::GetTileYield { q, r } => {
+                self.tile_yield(q, r)?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -1618,6 +1696,11 @@ impl EnginePort for CivEngineAdapter {
     ) -> Result<(EngineState, FieldPowerQueryDto), BridgeError> {
         let power = field_power_for_units(self.game.state(), unit_ids)?;
         Ok((self.game.state().clone(), power))
+    }
+
+    fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
+        let dto = tile_yield_for_hex(self.game.state(), q, r)?;
+        Ok((self.game.state().clone(), dto))
     }
 
     fn render_layers(&mut self, seat: Option<u64>) -> Result<RenderLayersPayload, BridgeError> {
@@ -1779,6 +1862,9 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetFieldPower { unit_ids } => {
                 return self.field_power(&unit_ids).map(|(state, _)| state);
             }
+            EngineCommand::GetTileYield { q, r } => {
+                return self.tile_yield(q, r).map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -1818,6 +1904,15 @@ impl EnginePort for MockEngineAdapter {
         })?;
         let power = field_power_for_units(game.state(), unit_ids)?;
         Ok((self.state.clone(), power))
+    }
+
+    fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
+        self.calls.push(EngineCommand::GetTileYield { q, r });
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_tile_yield: mock adapter has no game session")
+        })?;
+        let dto = tile_yield_for_hex(game.state(), q, r)?;
+        Ok((self.state.clone(), dto))
     }
 
     fn siege_battle(
