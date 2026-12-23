@@ -700,6 +700,51 @@ mod tests {
         }
     }
 
+    /// One window shows two different frames of the same size one after the
+    /// other: the second draw shows the second frame, not the cached bind
+    /// group of the first (frame of the window size and a smaller one).
+    #[test]
+    fn next_frame_replaces_the_shown_one() {
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d next frame]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        let size = (64, 40);
+        for frame_size in [size, (32, 20)] {
+            let first = gradient(frame_size.0, frame_size.1);
+            let mut second = first.clone();
+            for p in second.data.chunks_exact_mut(4) {
+                p[..3].iter_mut().for_each(|c| *c = 255 - *c);
+            }
+            for format in FORMATS {
+                let target = test_window(&ctx, format, size);
+                let mut frame = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+                for (name, source) in [("first", &first), ("second", &second)] {
+                    frame.upload(&ctx, source);
+                    let want = if frame_size == size {
+                        source.clone()
+                    } else {
+                        bilinear(source, size.0, size.1)
+                    };
+                    // Presented twice: the second time from the cache.
+                    for _ in 0..2 {
+                        frame.draw(&ctx, &target);
+                        let diff = worst(&test_displayed(&ctx, &target), &want);
+                        let limit = if frame_size == size { 0 } else { 2 };
+                        assert!(
+                            diff <= limit,
+                            "{format:?} {frame_size:?} {name} frame: max difference {diff}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
     /// Bilinear stretch of the stored bytes (texel centres, clamped edges).
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     fn bilinear(src: &RgbaImage, width: u32, height: u32) -> RgbaImage {
