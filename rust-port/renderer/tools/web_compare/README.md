@@ -30,7 +30,7 @@ run are `WEB_COMPARE_SCENES`, default `terrain`, see "Scenes" below):
 
 Metrics: MAE, RMSE, BAD% (max-channel |Δ| > 48), mean 8×8 luminance SSIM —
 for the full frame and with the web sky clouds masked (web pixel light grey,
-Rust pixel not).
+Rust pixel not, inside a light web blob — see "Cloud mask and SSIM windows").
 
 ## Measurement (2026-12-22, llvmpipe Mesa 25.2.8 vs Chromium SwiftShader)
 
@@ -338,3 +338,37 @@ Emulating SwiftShader (1/16 px vertex snapping with the flipped tie rule) was
 tried and rejected: it moves other edges the other way (unit@12,5 medium MAE
 0.19 → 0.82) and would put a reference-specific rasteriser quirk into the
 game renderer. Thresholds are unchanged.
+
+## Cloud mask and SSIM windows (R-CLAUDE-R3D-ROI-SSIM-OKNA-20261223)
+
+The mask exists for the web sky puffs (`addRobloxSkyDecor`) the Rust frame
+did not draw before R-CLAUDE-R3D-CHMURY-20261222 — large light-grey blobs.
+The old per-pixel rule (web min channel ≥ 170, max−min ≤ 30, Rust not) also
+caught one-pixel light lines on object edges where the Rust value sits just
+under 170 (e.g. web 188,187,170 vs Rust 188,187,169 on the sand rim of a
+border band). In `borders` / high the ROI `border1@12,6>11,7` (16×17) had
+such a pixel in each of its four 8×8 windows, every window was skipped and
+SSIM was `NaN` with `windows=0` (MAE 2.45, BAD% 0) — a FAIL of the method,
+not of the port. Method now (no threshold changed):
+
+- a pixel is masked only when, in addition, at least 6 of its 8 neighbours
+  are light grey in the web frame (`CLOUD_MIN_NEIGHBOURS`): blobs stay
+  masked, one-pixel edge / anti-aliasing lines stay measured;
+- an 8×8 SSIM window with at most 16 masked pixels (`SSIM_MAX_MASKED`,
+  25 %) is measured on its unmasked pixels; with more it is skipped
+  (`partial=` counts the partly masked windows);
+- a frame or ROI with 0 SSIM windows prints `no SSIM window` and is a FAIL
+  (as before, `windows > 0` is part of the pass rule) — never a silent
+  PASS; the fix is in the method or the ROI size, not in the thresholds.
+
+Measured on the same frames (llvmpipe vs Chromium SwiftShader, 13 scenes ×
+medium/high, plus the `WEB_COMPARE_DROP_OBJECT=1` negatives): every verdict
+unchanged except `borders` / high FAIL → PASS (that ROI: MAE 2.66, BAD% 0,
+SSIM 0.9723, 4 windows; medium 0.21 / 0.37 / 0.9942). Cloud mask share
+0.01–0.22 % → 0.00–0.03 %; frame metrics move by ≤ 0.06 MAE / ≤ 0.007 SSIM
+(`large` high SSIM 0.9653 → 0.9587). Negatives still fail on the dropped
+object in every ROI scene; the dropped cloud of `clouds` stays masked
+(0.26 %), its ROI still fails. One collateral ROI of a negative changed:
+`selection` / high negative, ROI `route` (not the dropped ring) 0.8837 →
+0.9018 (54 → 69 windows), i.e. the old FAIL there came from skipped windows
+on the light route edge, not from the drop.

@@ -6,7 +6,14 @@
 // - SSIM: mean SSIM of the luminance over 8×8 windows (C1/C2 of Wang 2004);
 // each reported for the whole frame and with the web sky decor (clouds)
 // masked out: a pixel is "cloud" when the web pixel is a light, unsaturated
-// grey (min channel ≥ 170, max−min ≤ 30) and the Rust pixel is not.
+// grey (min channel ≥ 170, max−min ≤ 30) and the Rust pixel is not, and the
+// web pixel lies inside a light blob: at least CLOUD_MIN_NEIGHBOURS of its 8
+// neighbours are light grey in the web frame too (R-CLAUDE-R3D-ROI-SSIM-OKNA:
+// sky puffs are blobs; one-pixel light edge / anti-aliasing lines of objects,
+// e.g. the sand rim of a border band, are not clouds and stay measured).
+// SSIM windows: a window with at most SSIM_MAX_MASKED masked pixels is
+// measured on its unmasked pixels; a window with more is skipped. A measured
+// rectangle with 0 SSIM windows is an explicit FAIL ("no SSIM window").
 // Exit 1 when the masked metrics break the thresholds (see README).
 // ROI gate (R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222): `--roi scene.json` reads
 // its `roi` list ({label, x, y, w, h} pixel rectangles around the scene
@@ -25,6 +32,10 @@ const BAD_DELTA = 48;
 // Set from the measurement of R-CLAUDE-R3D-OFFSCREEN-B (masked: MAE 5.71,
 // BAD% 9.16, SSIM 0.9243 on 24×16 / 640×400) with a margin; web→web is 0.
 const THRESHOLDS = { maeMax: 8, badPctMax: 12, ssimMin: 0.9 };
+// Method constants (not thresholds): cloud blob neighbourhood and the share of
+// an 8×8 SSIM window that may be masked (16 of 64 = 25 %).
+const CLOUD_MIN_NEIGHBOURS = 6;
+const SSIM_MAX_MASKED = 16;
 
 const args = process.argv.slice(2);
 const [webPath, rustPath, diffPath] = args;
@@ -53,8 +64,22 @@ const isCloud = (d, i) => {
   const mx = Math.max(d[i], d[i + 1], d[i + 2]);
   return mn >= 170 && mx - mn <= 30;
 };
+const webLight = new Uint8Array(N);
+for (let p = 0; p < N; p++) webLight[p] = isCloud(a.data, p * 4) ? 1 : 0;
+const lightNeighbours = (p) => {
+  const x = p % W, y = (p - x) / W;
+  let n = 0;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if ((dx || dy) && x + dx >= 0 && x + dx < W && y + dy >= 0 && y + dy < H) n += webLight[p + dy * W + dx];
+    }
+  }
+  return n;
+};
 const mask = new Uint8Array(N);
-for (let p = 0; p < N; p++) mask[p] = isCloud(a.data, p * 4) && !isCloud(b.data, p * 4) ? 1 : 0;
+for (let p = 0; p < N; p++) {
+  mask[p] = webLight[p] && !isCloud(b.data, p * 4) && lightNeighbours(p) >= CLOUD_MIN_NEIGHBOURS ? 1 : 0;
+}
 
 const luma = (d, p) => 0.299 * d[p * 4] + 0.587 * d[p * 4 + 1] + 0.114 * d[p * 4 + 2];
 
@@ -75,27 +100,29 @@ function metrics(useMask, rect = { x: 0, y: 0, w: W, h: H }) {
     if (m > BAD_DELTA) bad++;
   }
   const C1 = (0.01 * 255) ** 2, C2 = (0.03 * 255) ** 2;
-  let ssimSum = 0, windows = 0;
+  let ssimSum = 0, windows = 0, partialWindows = 0;
   for (let y = Y0; y + 8 <= Y1; y += 8) {
     for (let x = X0; x + 8 <= X1; x += 8) {
-      let skip = false, ma = 0, mb = 0;
+      let ma = 0, mb = 0, masked = 0;
       const la = [], lb = [];
-      for (let j = 0; j < 8 && !skip; j++) {
+      for (let j = 0; j < 8; j++) {
         for (let i = 0; i < 8; i++) {
           const p = (y + j) * W + x + i;
-          if (useMask && mask[p]) { skip = true; break; }
+          if (useMask && mask[p]) { masked++; continue; }
           la.push(luma(a.data, p)); lb.push(luma(b.data, p));
         }
       }
-      if (skip) continue;
-      for (let k = 0; k < 64; k++) { ma += la[k]; mb += lb[k]; }
-      ma /= 64; mb /= 64;
+      if (masked > SSIM_MAX_MASKED) continue;
+      const k0 = la.length;
+      for (let k = 0; k < k0; k++) { ma += la[k]; mb += lb[k]; }
+      ma /= k0; mb /= k0;
       let va = 0, vb = 0, cov = 0;
-      for (let k = 0; k < 64; k++) {
+      for (let k = 0; k < k0; k++) {
         va += (la[k] - ma) ** 2; vb += (lb[k] - mb) ** 2; cov += (la[k] - ma) * (lb[k] - mb);
       }
-      va /= 63; vb /= 63; cov /= 63;
+      va /= k0 - 1; vb /= k0 - 1; cov /= k0 - 1;
       ssimSum += ((2 * ma * mb + C1) * (2 * cov + C2)) / ((ma * ma + mb * mb + C1) * (va + vb + C2));
+      if (masked) partialWindows++;
       windows++;
     }
   }
@@ -106,6 +133,7 @@ function metrics(useMask, rect = { x: 0, y: 0, w: W, h: H }) {
     badPct: (100 * bad) / n,
     ssim: windows ? ssimSum / windows : NaN,
     windows,
+    partialWindows,
   };
 }
 
@@ -123,7 +151,7 @@ for (let p = 0; p < N; p++) {
 writeFileSync(diffPath, PNG.sync.write(diff));
 
 const fmt = (m) =>
-  `MAE=${m.mae.toFixed(2)} RMSE=${m.rmse.toFixed(2)} BAD%(>${BAD_DELTA})=${m.badPct.toFixed(2)} SSIM=${m.ssim.toFixed(4)} (px=${m.pixels}, windows=${m.windows})`;
+  `MAE=${m.mae.toFixed(2)} RMSE=${m.rmse.toFixed(2)} BAD%(>${BAD_DELTA})=${m.badPct.toFixed(2)} SSIM=${m.ssim.toFixed(4)} (px=${m.pixels}, windows=${m.windows}, partial=${m.partialWindows})${m.windows ? '' : ' no SSIM window'}`;
 console.log(`frame ${W}x${H}`);
 console.log(`FULL   ${fmt(full)}`);
 console.log(`MASKED ${fmt(masked)} cloud mask=${maskedPct.toFixed(2)}%`);
