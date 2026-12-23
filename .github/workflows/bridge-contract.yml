@@ -1,0 +1,101 @@
+name: Bridge contract (engine test, Tauri shell probe, frontend contract)
+
+# R-CLAUDE-D5-BRIDGE-CONTRACT-CJS-20261223 (K4). tests/bridge_contract.cjs byl czerwony
+# (linia 86 wymagala starego `generate_handler![engine_command]`) i nikt go nie uruchamial:
+# zaden workflow ani package.json go nie wolal. Ten workflow uruchamia go na zmianach
+# kontraktu mostu i powloki Tauri oraz na plikach, ktore test czyta.
+#
+# Zakres: test engine rust-port/engine/tests/bridge_contract.rs (cargo test), kontrakt
+# frontendu (tests/frontend_contract.cjs), probe powloki Tauri (mutacje rejestracji
+# i zdarzenia w prywatnym crate; kompiluje tauri z cecha test, bez uruchamiania aplikacji).
+#
+# Przed testem: `cargo fetch --locked` dla engine i src-tauri, bo harness wola cargo
+# z --offline (probe nie ma wlasnego trybu sieciowego).
+#
+# Czas (pomiar lokalny, zimny build, 4 rdzenie, -j 1 w probe, kilka przebiegow przy obciazeniu
+# 6-14 od innych tematow): real 18-26 min (18 min 57 s, 20 min 34 s, 25 min 42 s), user 17-20 min;
+# z tego kompilacja probe powloki (tauri, -j 1) ok. 9-12 min, test engine ok. 2-3 min.
+# Timeout 45 min.
+# Podzial na szybka czesc kontraktowa i probe nie jest wdrozony (wymaga decyzji orkiestratora).
+#
+# Probe kompiluje crate src-tauri wraz z zaleznosciami path: rust-port/client, engine,
+# renderer (assets/ wbudowane przez include_str!), i18n (locales/ z korzenia repo wbudowane
+# przez include_str! w rust-port/i18n/src/lib.rs), view-model. Wyzwalacze obejmuja
+# wszystkie z nich, bo zmiana w ktorejkolwiek moze zepsuc probe.
+
+"on":
+  pull_request:
+    paths:
+      - "tests/bridge_contract.cjs"
+      - "tests/frontend_contract.cjs"
+      - "src-tauri/**"
+      - "rust-port/engine/**"
+      - "rust-port/view-model/**"
+      - "rust-port/client/**"
+      - "rust-port/renderer/**"
+      - "rust-port/i18n/**"
+      - "locales/**"
+      - ".github/workflows/bridge-contract.yml"
+  push:
+    paths:
+      - "tests/bridge_contract.cjs"
+      - "tests/frontend_contract.cjs"
+      - "src-tauri/**"
+      - "rust-port/engine/**"
+      - "rust-port/view-model/**"
+      - "rust-port/client/**"
+      - "rust-port/renderer/**"
+      - "rust-port/i18n/**"
+      - "locales/**"
+      - ".github/workflows/bridge-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bridge-contract-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bridge-contract:
+    name: bridge contract (handler list, engine test, Tauri shell probe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Tauri system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Fetch locked crates (engine, desktop shell)
+        run: |
+          cargo fetch --locked --manifest-path rust-port/engine/Cargo.toml
+          cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Bridge contract (node tests/bridge_contract.cjs)
+        run: node tests/bridge_contract.cjs
+
+      - name: Test leaves the repository unchanged
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            echo "::error::bridge contract test changed the repository"
+            exit 1
+          fi

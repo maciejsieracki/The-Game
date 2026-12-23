@@ -21,6 +21,17 @@
 #      WEB_COMPARE_DROP_LABEL=<prefix> (negative test of the labels_* scenes:
 #      the labels starting with <prefix>, e.g. `stack:`, left out of the Rust
 #      frame only, so their ROI must fail).
+#      WEB_COMPARE_DROP_COAST=<layer> (negative test of `coast` / `shore`: the
+#      coast layer waterPool / waterEdge / waterLagoon / waterTongue /
+#      landSand left out of the Rust frame only, so its ROI must fail).
+#      WEB_COMPARE_NO_RIVERS=1 (negative test of `rivers`: no river in the
+#      Rust frame, so the ribbon ROIs must fail).
+#      These negative tests (and WEB_COMPARE_WRONG_CLOUDS=1) set
+#      `webOnlyAllowed` in scene.json: a web object missing in Rust is then
+#      left to the ROIs; in any other run it fails the scene (`checkDrawOrder`).
+#      WEB_COMPARE_RIVER_OVERLAY=1 (diagnostic of `rivers`: units, selection,
+#      highlight and borders over the river on both sides; the draw
+#      order is compared where they overlap, `checkDrawOrder` of entry.ts).
 # ROI scenes (`run.sh --list-roi-scenes`: ROI_SCENES below, plus any scene
 # whose scene.json carries a `roi` key) run compare.mjs with --require-roi: a
 # scene.json without `roi` rectangles fails the scene.
@@ -28,7 +39,8 @@
 # work dir needed; used by the CI job).
 # Reference rasteriser of the web frame (reference.mjs,
 # R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223): SwiftShader in medium,
-# Mesa llvmpipe with MSAA 4x at WEB_COMPARE_QUALITY=high. The renderer string
+# Mesa llvmpipe with MSAA 4x at WEB_COMPARE_QUALITY=high (without MSAA for the
+# scenes with their own lower quality, listed in reference.mjs). The renderer string
 # and sample count are read back from WebGL (web-gl.json, metrics.json
 # `reference`); another rasteriser or a missing driver is an error, never a
 # fallback. WEB_COMPARE_ANGLE (render-web.mjs) is a diagnostic override: the
@@ -41,7 +53,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {
@@ -95,7 +107,7 @@ for SCENE in $SCENES; do
   read -r -a FRAME <<<"$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).frame?.join(" ") ?? ""' "$DEST/scene.json")"
   # A label scene fails here when a distance, LOD level or label box differs
   # (`checkLabels` of entry.ts); the other scenes still run.
-  if ! WEB_COMPARE_SCENE_JSON="$DEST/scene.json" node "$HERE/render-web.mjs" "$BUNDLE" "$DEST/map.json" "$DEST/web.png" "${FRAME[@]}"; then
+  if ! WEB_COMPARE_SCENE_NAME="$SCENE" WEB_COMPARE_SCENE_JSON="$DEST/scene.json" node "$HERE/render-web.mjs" "$BUNDLE" "$DEST/map.json" "$DEST/web.png" "${FRAME[@]}"; then
     echo "scene $SCENE: web render failed" >&2
     FAILED+=("$SCENE")
     continue
@@ -106,7 +118,7 @@ for SCENE in $SCENES; do
   case " $ROI_SCENES " in *" $SCENE "*) REQUIRE_ROI=(--require-roi) ;; esac
   if grep -q '"roi"' "$DEST/scene.json"; then REQUIRE_ROI=(--require-roi); fi
   if ! node "$HERE/compare.mjs" "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" --json "$DEST/metrics.json" --roi "$DEST/scene.json" "${REQUIRE_ROI[@]}" \
-    --web-gl "$DEST/web-gl.json" --quality "${WEB_COMPARE_QUALITY:-medium}"; then
+    --web-gl "$DEST/web-gl.json" --quality "${WEB_COMPARE_QUALITY:-medium}" --scene "$SCENE"; then
     FAILED+=("$SCENE")
   fi
   # Optional: copy the results into a run folder (e.g.

@@ -399,7 +399,7 @@ k04c-porzadek-przelicza-na-szpct-i = Przelicza na SzPct i PrawPct (skala zależy
 k04c-porzadek-liczy-porpct-od-tego = Liczy PorPct — od tego zależą mnożniki plonów i ryzyko buntu.
 k04c-porzadek-efekty-zdejmuja-sie-od = Efekty zdejmują się od razu po poprawie PorPct (bez opóźnienia).
 k04c-porzadek-porpct = PorPct
-k04c-porzadek-10-licznik-grace-brak = 10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów (B2-Q12).
+k04c-porzadek-10-licznik-grace-brak = 10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów.
 
 # src/ui/cityPanel/k04c-wyzywienie.ts
 k04c-wyzywienie-wyzywienie-i-wzrost-szczegoly = Wyżywienie i wzrost — szczegóły
