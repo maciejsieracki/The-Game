@@ -35,6 +35,17 @@
 //! - `clouds`: start camera, one ROI per sky cloud puff in the frame;
 //! - `selection`: ring, highlight discs and route of `units.ts`.
 //!
+//! Scenes of R-CLAUDE-R3D-SCENY-3-20261223 (all with ROI):
+//! - `metals`: `HexExt.zloze` metal deposits at `overlayDepositEra` 2
+//!   (`scene.json` `depositEra`; iron hidden, its ROI is the hex box);
+//! - `animals`: cattle / sheep / llama deposits (`foodLayerFromAnimalDeposit`
+//!   meshes, suppressed overlays, the llama overlay);
+//! - `camps`: barbarian camps of `syncCampMeshes` (`scene.json` `camps`;
+//!   the Rust groups come from the ported `buildObozBarbarzyncow`, the
+//!   renderer has no DTO path for camps);
+//! - `hills`: improvements on `Wzgorza` hexes without terraces
+//!   (`keepsReliefUnderImprovement`, `preservesHillRelief`).
+//!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
 //! scenes).
@@ -219,6 +230,80 @@ fn object_hexes(full: &fixture::FullMap, scene: &str) -> Vec<(i32, i32)> {
 /// Flat land hexes (meadow / plains) of `full`, at least 2 hexes from the
 /// map edge, scanned row by row from the map centre outwards; `n` of them, 3
 /// hexes apart (deterministic).
+/// `n` hill hexes (`Wzgorza`, no terraces, so no `tarasy` layer path) at
+/// least 2 hexes apart, clustered around the hill nearest the map centre
+/// (the `hills` scene).
+fn hill_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
+    let (w, h) = (
+        i32::try_from(full.view.width).unwrap(),
+        i32::try_from(full.view.height).unwrap(),
+    );
+    let mut cand: Vec<(i32, i32)> = Vec::new();
+    for r in 2..h - 2 {
+        for q in 2..w - 2 {
+            let i = usize::try_from(r * w + q).unwrap();
+            if full.terrain[i] == vm::Terrain::Wzgorza && !full.hex_state[i].terraces {
+                cand.push((q, r));
+            }
+        }
+    }
+    // The hill nearest the map centre, then the hills nearest to it (at
+    // least 2 apart), so the close-up camera keeps all of them in frame.
+    let (cq, cr) = (w / 2, h / 2);
+    cand.sort_by_key(|(q, r)| ((q - cq).abs() + (r - cr).abs(), *r, *q));
+    let (fq, fr) = *cand.first().expect("fixture: a hill hex");
+    cand.sort_by_key(|(q, r)| ((q - fq).abs() + (r - fr).abs(), *r, *q));
+    let mut out: Vec<(i32, i32)> = Vec::new();
+    for c in cand {
+        if out
+            .iter()
+            .all(|o| (o.0 - c.0).abs().max((o.1 - c.1).abs()) >= 2)
+        {
+            out.push(c);
+            if out.len() == n {
+                break;
+            }
+        }
+    }
+    assert_eq!(out.len(), n, "fixture: {n} hill hexes");
+    out
+}
+
+/// The barbarian camp groups of `syncCampMeshes` (`main.ts:3401-3427`):
+/// `buildObozBarbarzyncow()` (default `BARB_FACTION_COLOR`),
+/// `collapseToMergedMesh`, centre of the hex at `topYAt(q, r)`, `rotation.y
+/// = WIOSKA_OBOZ_LAYOUT.obozBarbarzyncow.budynek.rotY`. The renderer has no
+/// DTO path for camps (`improvements::sync` module docs: NIE_ZMIERZONO), so
+/// the scene builds the pin groups from the ported model directly.
+fn camp_batches(full: &fixture::FullMap, hexes: &[(i32, i32)]) -> Vec<MeshBatch> {
+    use civ_renderer::core::merge_decor::collapse_to_merged_mesh;
+    use civ_renderer::models::misc::wioska::OBOZ_LAYOUT;
+    use civ_renderer::models::misc::{build_oboz_barbarzyncow, BARB_FACTION_COLOR};
+    let w = i32::try_from(full.view.width).unwrap();
+    let mut out = Vec::new();
+    for &(q, r) in hexes {
+        let t = full.terrain[usize::try_from(r * w + q).unwrap()];
+        let mut g = build_oboz_barbarzyncow(BARB_FACTION_COLOR);
+        collapse_to_merged_mesh(&mut g);
+        let (x, z) = axial_to_world(HexCoord::new(q, r), HEX_R);
+        let root = g.root_mut();
+        root.set_pos(
+            x,
+            civ_renderer::models::cities::renderer::terrain_top_y(
+                civ_renderer::view::convert::terrain(t),
+            ),
+            z,
+        );
+        root.rot_y(OBOZ_LAYOUT.rot_y);
+        root.matrix_auto_update = false;
+        out.extend(civ_renderer::gpu::scene_batches(
+            &g,
+            &format!("camp:{q},{r}"),
+        ));
+    }
+    out
+}
+
 fn flat_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
     let (w, h) = (
         i32::try_from(full.view.width).unwrap(),
@@ -647,12 +732,88 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
 /// neutral villages, set in `hexState` (Rust) and in `map.json` (web).
-const MAP_OBJECT_SCENES: [&str; 3] = ["improvements", "resources", "villages"];
+///
+/// Scenes of R-CLAUDE-R3D-SCENY-3-20261223 on the same path: `metals`
+/// (`HexExt.zloze` metal deposits behind `visibleZloze(hex, era)`),
+/// `animals` (livestock / llama deposits: `foodLayerFromAnimalDeposit`
+/// meshes and the suppressed overlays) and `hills` (improvements on
+/// `Wzgorza` with `keepsReliefUnderImprovement`).
+const MAP_OBJECT_SCENES: [&str; 6] = [
+    "improvements",
+    "resources",
+    "villages",
+    "metals",
+    "animals",
+    "hills",
+];
+
+/// Metal deposits of the `metals` scene (`HexExt.zloze`, no `nakladka`).
+/// With [`DEPOSIT_ERA`] 2 tin, copper and gold are shown and iron (min era
+/// 3) is hidden (`map/deposit-era.ts:18-28`). Tin comes first: the negative
+/// test drops the first object, and leaving out the copper deposit alone
+/// stays inside the frame thresholds (ROI SSIM 0.924, measured in
+/// R-CLAUDE-R3D-SCENY-3-20261223).
+const METALS: [&str; 4] = ["cyna", "miedz", "zloto", "zelazo"];
+
+/// `overlayDepositEra` of the `metals` scene (`scene.json` `depositEra`).
+const DEPOSIT_ERA: u32 = 2;
+
+/// `metal_deposit_min_era` of pin `gra/data/map-gen-params.json:116-121`
+/// over `FALLBACK_METAL_ERA` (`data/map-gen-params-loader.ts:73`, `:238-242`);
+/// any other deposit: era 1 (`zlozeMinEraFor`, `deposit-era.ts:11-16`).
+fn zloze_min_era(z: &str) -> u32 {
+    match z.trim().to_lowercase().as_str() {
+        "miedz" | "cyna" => 2,
+        "zelazo" => 3,
+        "wegiel" => 8,
+        _ => 1,
+    }
+}
+
+/// `isDepositVisible(hex, era)` (`deposit-era.ts:18-23`): the producer side
+/// of `ExternalInputs::zloze_hidden` (gap G1).
+fn zloze_visible(z: &str, era: u32) -> bool {
+    if z.trim().eq_ignore_ascii_case("wegiel") {
+        return false;
+    }
+    era >= zloze_min_era(z)
+}
+
+/// Livestock / llama deposits of the `animals` scene (`Hex.nakladka`):
+/// cattle and sheep draw the `bydlo` / `owce` improvement mesh with the
+/// overlay suppressed (`main.ts:3100-3110`, `:3126-3137`), the llama draws
+/// its overlay (`isLamaDepositVisibleForCiv` = true).
+const ANIMALS: [vm::Nakladka; 3] = [
+    vm::Nakladka::ZlozeBydla,
+    vm::Nakladka::ZlozeOwiec,
+    vm::Nakladka::ZlozeLamy,
+];
+
+/// Improvement layers of the `hills` scene on `Wzgorza` hexes without
+/// terraces: three that keep the hill relief (`preservesHillRelief`,
+/// `game/relief-preserving-improvements.ts`) and the farm, which does not.
+const HILL_IMPROVEMENTS: [&str; 4] = ["kopalnia_miedzi", "kamieniolom", "owce", "farma"];
+
+/// `preservesHillReliefKey(key)` / `preservesHillRelief(layers)`
+/// (`relief-preserving-improvements.ts`): the producer side of
+/// `ExternalInputs::preserves_hill_relief` (gap G6).
+fn preserves_hill_relief(layers: &[String]) -> bool {
+    !layers.is_empty()
+        && layers.iter().all(|k| {
+            matches!(
+                k.as_str(),
+                "bydlo" | "owce" | "lama" | "kamieniolom" | "tartak" | "oboz_lowiecki" | "kopalnia"
+            ) || k.starts_with("kopalnia_")
+        })
+}
+
+/// Barbarian camps of the `camps` scene (`barbCamps`, `syncCampMeshes`).
+const CAMP_COUNT: usize = 2;
 
 /// Improvement layers of the `improvements` scene (`HexExt.ulepszenia`,
 /// flat land, so no hill relief / decor hide path is involved; the road is
@@ -675,6 +836,9 @@ fn map_object_count(scene: &str) -> usize {
     match scene {
         "improvements" => IMPROVEMENTS.len(),
         "resources" => DEPOSITS.len(),
+        "metals" => METALS.len(),
+        "animals" => ANIMALS.len(),
+        "hills" => HILL_IMPROVEMENTS.len(),
         _ => 3,
     }
 }
@@ -697,6 +861,16 @@ fn place_map_objects(full: &mut fixture::FullMap, scene: &str, hexes: &[(i32, i3
                 }
             }
             "resources" => d.nakladka = DEPOSITS[k],
+            "metals" => d.zloze = Some(METALS[k].to_owned()),
+            "animals" => d.nakladka = ANIMALS[k],
+            "hills" => {
+                let key = HILL_IMPROVEMENTS[k];
+                d.ulepszenia = Some(vec![key.to_owned()]);
+                d.improvement_key = Some(key.to_owned());
+                if key == "farma" {
+                    d.ulepszenie = vm::Ulepszenie::Farma;
+                }
+            }
             _ => d.village_present = true,
         }
     }
@@ -719,12 +893,41 @@ fn map_object_scene_batches(
         me: 0,
         outline_kinds: outline_kinds(),
     };
+    // Producer-side inputs (the test plays the producer, D-DTO-1 = A):
+    // `visibleZloze(hex, DEPOSIT_ERA)` and `preservesHillRelief(layers)` of
+    // the merged layers (`ulepszenia` + `foodLayerFromAnimalDeposit`).
+    let w = i32::try_from(full.view.width).unwrap();
+    let mut zloze_hidden = std::collections::HashSet::new();
+    let mut preserves = std::collections::HashSet::new();
+    for (i, d) in full.hex_state.iter().enumerate() {
+        let i = i32::try_from(i).unwrap();
+        let key = (i % w, i / w);
+        if let Some(z) = d.zloze.as_deref() {
+            if !z.is_empty() && !zloze_visible(z, DEPOSIT_ERA) {
+                zloze_hidden.insert(key);
+            }
+        }
+        let mut layers: Vec<String> = d.ulepszenia.clone().unwrap_or_default();
+        let food = match d.nakladka {
+            vm::Nakladka::ZlozeBydla => Some("bydlo"),
+            vm::Nakladka::ZlozeOwiec => Some("owce"),
+            _ => None,
+        };
+        if let Some(f) = food {
+            if !layers.iter().any(|k| k == f) {
+                layers.push(f.to_owned());
+            }
+        }
+        if preserves_hill_relief(&layers) {
+            preserves.insert(key);
+        }
+    }
     let ext = civ_renderer::improvements::sync::ExternalInputs {
         show_resource_deposit_overlay: true,
         lama_deposit_visible: true,
-        zloze_hidden: std::collections::HashSet::new(),
+        zloze_hidden,
         deposit_overlay_suppressed: std::collections::HashSet::new(),
-        preserves_hill_relief: std::collections::HashSet::new(),
+        preserves_hill_relief: preserves,
     };
     objects.sync(&frame, &ext, &fog).expect("sync");
     map_object_batches(&objects.map_objects)
@@ -927,7 +1130,7 @@ fn game_map_json(full: &fixture::FullMap) -> String {
         write!(
             hexes,
             "\"{q},{r}\":{{\"coords\":{{\"q\":{q},\"r\":{r}}},\"terenBazowy\":\"{}\",\
-             \"nakladka\":{},\"ulepszenie\":{},{}\"wlasciciel\":null,\
+             \"nakladka\":{},\"ulepszenie\":{},{}{}\"wlasciciel\":null,\
              \"wioska\":{{\"istnieje\":{},\"ludnosc\":{}}},\"widocznosc\":{{}},\
              \"rzeka\":{{\"obecna\":{},\"krawedzie\":[{}]}},\"terasy\":{}}}",
             terrain_str(h.teren_bazowy),
@@ -936,6 +1139,10 @@ fn game_map_json(full: &fixture::FullMap) -> String {
             d.ulepszenia.as_ref().map_or_else(String::new, |u| format!(
                 "\"ulepszenia\":{},",
                 serde_json::to_string(u).expect("ulepszenia json")
+            )),
+            d.zloze.as_ref().map_or_else(String::new, |z| format!(
+                "\"zloze\":{},",
+                serde_json::to_string(z).expect("zloze json")
             )),
             d.village_present,
             u8::from(d.village_present),
@@ -1011,8 +1218,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // selection; the clouds are measured from the start camera).
     let focus: Vec<(i32, i32)> = if objects {
         object_hexes(&full, &scene)
+    } else if scene == "hills" {
+        hill_hexes(&full, map_object_count(&scene))
     } else if map_objects {
         flat_hexes(&full, map_object_count(&scene))
+    } else if scene == "camps" {
+        flat_hexes(&full, CAMP_COUNT)
     } else if scene == "coast" {
         coast_hexes(&full, 3)
     } else if scene == "selection" {
@@ -1197,15 +1408,48 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     if map_objects {
         let all = map_object_scene_batches(&full, &compact.compact);
         let kind = scene.trim_end_matches('s');
+        // `metals`: ROI per shown deposit; a hidden one (iron at era 2)
+        // draws nothing in both renderers, its ROI is the hex prism box.
+        type Indexed = Vec<(usize, (i32, i32))>;
+        let (shown, hidden): (Indexed, Indexed) = focus
+            .iter()
+            .copied()
+            .enumerate()
+            .partition(|(k, _)| scene != "metals" || zloze_visible(METALS[*k], DEPOSIT_ERA));
+        let shown: Vec<(i32, i32)> = shown.into_iter().map(|(_, h)| h).collect();
+        let mut rois = object_rois(&all, &shown, &cam, kind);
+        for (_, (q, r)) in &hidden {
+            rois.as_array_mut().expect("roi array").push(roi_json(
+                &format!("hidden_metal@{q},{r}"),
+                hex_box((*q, *r), &cam),
+            ));
+        }
         scene_json = serde_json::json!({
             "mapObjects": true,
-            "roi": object_rois(&all, &focus, &cam, kind),
+            "depositEra": DEPOSIT_ERA,
+            "roi": rois,
             "camera": cam_json.clone().expect("object camera"),
         });
         let rust = rust_full.as_ref().expect("rust objects");
         let objs = map_object_scene_batches(rust, &fixture::compact(rust).compact);
         object_batches = objs.len();
         assert!(object_batches > 0, "map objects drawn");
+        batches.extend(objs);
+    }
+    if scene == "camps" {
+        let all = camp_batches(&full, &focus);
+        scene_json = serde_json::json!({
+            "camps": focus.iter().map(|&(q, r)| serde_json::json!({ "q": q, "r": r })).collect::<Vec<_>>(),
+            "roi": object_rois(&all, &focus, &cam, "camp"),
+            "camera": cam_json.clone().expect("camps camera"),
+        });
+        let objs = if drop_object {
+            camp_batches(&full, &focus[1..])
+        } else {
+            all
+        };
+        object_batches = objs.len();
+        assert!(object_batches > 0 || drop_object, "camps drawn");
         batches.extend(objs);
     }
     if scene == "coast" {

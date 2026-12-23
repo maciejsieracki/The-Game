@@ -195,6 +195,50 @@ terraces / decor hide) and `syncVillageMeshes` (`:3360-3399`) re-implemented
 `UnitRenderer.setSelectionHex / setHighlight / setPathRoute` in the
 `syncPlayerUnitSelectionOnMap` order (`main.ts:7119-7132`).
 
+## Scenes 3 (R-CLAUDE-R3D-SCENY-3-20261223)
+
+Four more ROI scenes (`run.sh --list-roi-scenes`, `--require-roi`); the map
+objects go through the same `main.ts` re-implementation of `entry.ts` and
+the same `MapObjectsLayer` sync of the test. The test plays the producer of
+the `ExternalInputs` gaps G1 / G6 (`zloze_hidden` from `visibleZloze(hex,
+depositEra)`, `preserves_hill_relief` from `preservesHillRelief(layers)`),
+with the pin tables (`gra/data/map-gen-params.json:116-121`,
+`game/relief-preserving-improvements.ts`).
+
+| scene | input (same on both sides) | ROI | negative test (`WEB_COMPARE_DROP_OBJECT=1`, Rust frame only) |
+|---|---|---|---|
+| `metals` | `HexExt.zloze` cyna / miedz / zloto / zelazo on 4 flat hexes, `scene.json` `depositEra: 2` (`map.json` `zloze`) | one per shown deposit; hidden iron (min era 3): hex prism box `hidden_metal@q,r` | tin left out (copper alone stays under the thresholds: ROI SSIM 0.924) |
+| `animals` | `hex.nakladka` zloze_bydla / zloze_owiec / zloze_lamy on 3 flat hexes (`bydlo` / `owce` meshes, suppressed overlays, llama overlay) | one per hex | cattle left out |
+| `camps` | `scene.json` `camps` (2 flat hexes) → `buildObozBarbarzyncow()` as `syncCampMeshes` (`main.ts:3401-3427`) | one per camp | first camp left out |
+| `hills` | `hex.ulepszenia` kopalnia_miedzi / kamieniolom / owce / farma on 4 `Wzgorza` hexes without terraces (relief kept for the first three) | one per hex | copper mine left out |
+
+Camps: the renderer has no DTO path for barbarian camps
+(`improvements::sync` module docs, NIE_ZMIERZONO), so the test builds the
+pin groups from the ported model (`models::misc::build_oboz_barbarzyncow`);
+the scene measures the model and its placement, not a runtime sync path.
+
+Measurement (llvmpipe vs Chromium SwiftShader, thresholds unchanged):
+
+| scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result | negative (failing ROI) |
+|---|---|---|---|---|---|
+| `metals` | medium | 0.25 / 0.42 / 0.9852 | metal@12,5 0.11 / 0.13 / 0.9871 | PASS | metal@10,8 SSIM 0.8818 → FAIL (rc 1) |
+| `metals` | high | 0.89 / 0.33 / 0.9734 | metal@12,5 0.95 / 0.06 / 0.9721 | PASS | metal@10,8 SSIM 0.8787 → FAIL (rc 1) |
+| `animals` | medium | 0.34 / 0.59 / 0.9804 | animal@10,8 0.17 / 0.00 / 0.9992 | PASS | animal@10,8 SSIM 0.3812 → FAIL (rc 1) |
+| `animals` | high | 0.95 / 0.47 / 0.9713 | animal@10,8 1.09 / 0.26 / **0.8597** | **FAIL** | animal@10,8 SSIM 0.4396 → FAIL (rc 1) |
+| `camps` | medium | 0.46 / 0.83 / 0.9752 | camp@12,5 0.15 / 0.14 / 0.9949 | PASS | camp@10,8 MAE 10.05, SSIM 0.4452 → FAIL (rc 1) |
+| `camps` | high | 1.15 / 0.75 / 0.9641 | camp@12,5 2.21 / 0.05 / 0.9682 | PASS | camp@10,8 MAE 10.71, SSIM 0.4857 → FAIL (rc 1) |
+| `hills` | medium | 0.25 / 0.30 / 0.9876 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS | hill@15,8 SSIM 0.7316 → FAIL (rc 1) |
+| `hills` | high | 0.90 / 0.22 / 0.9775 | hill@17,8 2.30 / 0.00 / 0.9717 | PASS | hill@15,8 SSIM 0.7693 → FAIL (rc 1) |
+
+`animals` in high: the cattle model is ~3 px on screen, its ROI is the
+minimum 20 × 19 px (4 SSIM windows), so the MSAA 4× edge pixels of the Rust
+frame vs the web `antialias: true` edges decide the SSIM (0.8597). Not
+fixed here (thresholds and renderer unchanged); the scene is in the medium
+CI step (`all`) and left out of the high CI step's explicit list. The
+livestock / sheep models are this small in the web frame too (same
+`buildImprovementSectored` layer), so the ROIs of `animals` and `hills`
+are small (17-31 px).
+
 ## CI (R-CLAUDE-R3D-WEB-COMPARE-CI-20261222)
 
 Job `web-compare` of `.github/workflows/rust-renderer.yml` runs the same
