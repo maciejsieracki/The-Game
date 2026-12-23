@@ -80,11 +80,11 @@ jobs:
 
       - name: Clippy
         if: success() || failure()
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
-        run: cargo bench --bench engine_modules --no-run
+        run: cargo bench --locked --bench engine_modules --no-run
 
       # The stable libtest bench mode ignores #[test] functions.  The same
       # target is therefore executed in the optimized release test profile so
@@ -190,11 +190,11 @@ jobs:
 
       - name: Clippy
         if: success() || failure()
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Benchmark profile compile
         if: success() || failure()
-        run: cargo bench --bench engine_modules --no-run
+        run: cargo bench --locked --bench engine_modules --no-run
 
       - name: Deterministic module benchmark smoke
         if: success() || failure()
