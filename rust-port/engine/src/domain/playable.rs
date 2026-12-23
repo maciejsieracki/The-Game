@@ -927,7 +927,7 @@ impl PlayableStartPlan {
                 pending_same_type_rivals: 0,
                 pending_same_type_rival_hexes: Vec::new(),
                 pending_same_type_rival_owner_ids: Vec::new(),
-                map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_FAITHFUL,
+                map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_CURRENT,
             };
         };
         let ai_owners = plan
@@ -983,7 +983,7 @@ impl PlayableStartPlan {
                 .map(position_of_hex)
                 .collect(),
             pending_same_type_rival_owner_ids: plan.pending_same_type_rival_owner_ids.clone(),
-            map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_FAITHFUL,
+            map_generator: super::playable_map_gen::SESSION_MAP_GENERATOR_CURRENT,
         }
     }
 }
@@ -1582,7 +1582,7 @@ impl PlayableGame {
                 civ_types_count: params.civ_types_count,
                 city_states_count: params.city_states_count,
                 selected_ai_civ_ids: &params.selected_ai_civ_ids,
-                gen_opts: super::playable_map_gen::session_gen_opts(&params),
+                gen_opts: &super::playable_map_gen::session_web_gen_options(&params),
             },
         )?;
         Self::from_params_and_plan(params, plan)

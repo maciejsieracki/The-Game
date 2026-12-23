@@ -788,11 +788,38 @@ pub fn generate_with_switch(
     gen_opts: Option<&WorldGenOptions>,
     switch: RiverGenSwitch,
 ) -> GeneratedWorld {
+    generate_inner(width, height, seed, typ, gen_opts, switch, true)
+}
+
+/// [`generate`] as it was before R-CLAUDE-D4-GENOPTS-GENERATE-20261223: a deposit deleted by a relief or
+/// coast pass keeps its name, which differs from the web and can move later deposits and relief. Only for
+/// regenerating sessions saved with `SESSION_MAP_GENERATOR_FAITHFUL` (marker 1).
+pub fn generate_keeping_deleted_deposits(
+    width: u32,
+    height: u32,
+    seed: u32,
+    typ: WorldType,
+    gen_opts: Option<&WorldGenOptions>,
+) -> GeneratedWorld {
+    let switch = RiverGenSwitch::default();
+    generate_inner(width, height, seed, typ, gen_opts, switch, false)
+}
+
+fn generate_inner(
+    width: u32,
+    height: u32,
+    seed: u32,
+    typ: WorldType,
+    gen_opts: Option<&WorldGenOptions>,
+    switch: RiverGenSwitch,
+    sync_deleted_deposits: bool,
+) -> GeneratedWorld {
     let mut st = generate_until_coast(width, height, seed, typ, gen_opts);
     let mut b = PartB {
         deposits: DepositMeta::new(),
         river_paths: Vec::new(),
         river_kinds: Vec::new(),
+        sync_deleted_deposits,
     };
     pass_rivers(&mut st, &mut b, gen_opts, switch);
     pass_relief_forest_deposits(&mut st, &mut b, gen_opts);
@@ -827,6 +854,8 @@ struct PartB {
     deposits: DepositMeta,
     river_paths: Vec<Vec<RiverCoord>>,
     river_kinds: Vec<RiverPathKind>,
+    /// `true` = web; `false` only in [`generate_keeping_deleted_deposits`].
+    sync_deleted_deposits: bool,
 }
 
 impl PartB {
@@ -960,6 +989,10 @@ fn forest_coverage(st: &mut MapGenState) {
 
 /// Web `ensureDepositGridCoverage` + `stripDepositsFromWater` (repeated pair).
 fn deposit_coverage_and_strip(st: &mut MapGenState, b: &mut PartB) {
+    if b.sync_deleted_deposits {
+        // Relief/coast passes before this one may have deleted `hex.zloze`.
+        b.deposits.sync_deleted(&st.hexes);
+    }
     let rng = &mut st.rng;
     let mut rand = || rng.next_f64();
     ensure_deposit_grid_coverage(&mut st.hexes, &mut b.deposits, st.relief_tier, &mut rand)
@@ -1073,6 +1106,9 @@ fn pass_final_gates(st: &mut MapGenState, b: &mut PartB) {
     forest_coverage(st);
     deposit_coverage_and_strip(st, b);
     relief_cap_and_floor(st);
+    if b.sync_deleted_deposits {
+        b.deposits.sync_deleted(&st.hexes);
+    }
     relocate_forest_horses(&mut st.hexes, &mut b.deposits);
 }
 

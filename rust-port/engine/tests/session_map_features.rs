@@ -13,7 +13,7 @@ use civ_engine::domain::mapgen::generate::{generate, GeneratedWorld};
 use civ_engine::domain::mapgen::prims::hex_key;
 use civ_engine::domain::playable_map_gen::map_features_of_world;
 use civ_engine::domain::playable_map_gen::{
-    session_gen_opts, session_map_dimensions, session_world_gen_options, world_type_of,
+    session_map_dimensions, session_web_gen_options, world_type_of,
 };
 use civ_engine::domain::render_frame::render_map;
 use civ_engine::{PlayableGame, StartGameParams};
@@ -28,7 +28,7 @@ fn params() -> StartGameParams {
 
 fn expected_world(p: &StartGameParams) -> GeneratedWorld {
     let (w, h) = session_map_dimensions(&p.map_size);
-    let opts = session_world_gen_options(&p.map_size, &session_gen_opts(p));
+    let opts = session_web_gen_options(p);
     generate(
         u32::from(w),
         u32::from(h),
