@@ -12,7 +12,7 @@
 //! engine `render_frame::territory_view`); the renderer only draws the group
 //! the frame built ([`crate::view::territory_border_group`]).
 
-use super::draw::{BatchTopology, MeshBatch};
+use super::draw::{geometry_bounds_center, BatchTopology, MeshBatch};
 use super::objects::batch_material;
 use crate::models::misc::{OverlayGroup, OverlayKind, OverlayObject};
 use crate::view::MapScene;
@@ -65,6 +65,7 @@ fn object_batch(label: String, o: &OverlayObject) -> Option<MeshBatch> {
         colors,
         material,
         render_order: o.render_order,
+        sort_center: geometry_bounds_center(&g.positions),
     })
 }
 
