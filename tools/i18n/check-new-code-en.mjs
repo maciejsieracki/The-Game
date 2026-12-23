@@ -28,6 +28,10 @@
 // branch already contains head (a push to it, as in CI, where origin/<default>
 // is head itself), that anchor would make the diff empty; the diff then starts
 // at base instead, so direct commits to the default branch are still checked.
+// The cost of that fallback: lines that a merged-in feature branch brought in
+// are reported again on the push, although the pull request already reported
+// them. That is a duplicate annotation, never a missed line, and the result
+// notes it.
 // Without --default-branch, a push whose range contains a merge reports the
 // merged-in lines too. The workflow always passes it. A PR base is already the
 // default branch tip, so a PR never reports a line that is already on the
@@ -69,7 +73,7 @@ export const EXCLUSIONS = Object.freeze({
     },
     {
       id: 'pinned-web-copies',
-      pattern: /(^|\/)pin-[^/]*$|(^|\/)pinned\//,
+      pattern: /(^|\/)pin-manifest[^/]*$|(^|\/)pinned\//,
       reason: 'pinned copies of web sources and their manifests',
     },
   ]),
@@ -116,18 +120,29 @@ export function outOfScopeReason(filePath) {
 }
 
 // Parses `git diff --unified=0` output into added and removed lines.
-// Header lines (+++/---) are recognized only before the first hunk of a file,
-// so a content line such as `-- comment` is still read as a removed line.
+// Added lines carry the new path and removed lines the old path, so a removed
+// line is attributed to the file it was removed from (a rename or a deletion
+// included). Header lines (---/+++) are recognized only before the first hunk
+// of a file, so a content line such as `-- comment` is still read as a removed
+// line.
 export function parseUnifiedDiff(text) {
   const added = [];
   const removed = [];
   let file = null;
+  let oldFile = null;
   let newLine = 0;
   let inHeader = false;
+  // git appends a TAB after a path that contains a space; it is not part of
+  // the name, and keeping it would drop the file from the scope.
+  const headerPath = (raw, prefix) => {
+    const target = raw.replace(/\t$/, '');
+    return target === '/dev/null' ? null : target.replace(prefix, '');
+  };
   for (const line of text.split('\n')) {
     if (line.startsWith('diff --git ')) {
       inHeader = true;
       file = null;
+      oldFile = null;
       continue;
     }
     if (line.startsWith('@@')) {
@@ -137,11 +152,10 @@ export function parseUnifiedDiff(text) {
       continue;
     }
     if (inHeader) {
-      if (line.startsWith('+++ ')) {
-        // git appends a TAB after a path that contains a space; it is not part
-        // of the name, and keeping it would drop the file from the scope.
-        const target = line.slice(4).replace(/\t$/, '');
-        file = target === '/dev/null' ? null : target.replace(/^b\//, '');
+      if (line.startsWith('--- ')) {
+        oldFile = headerPath(line.slice(4), /^a\//);
+      } else if (line.startsWith('+++ ')) {
+        file = headerPath(line.slice(4), /^b\//);
       }
       continue;
     }
@@ -149,7 +163,7 @@ export function parseUnifiedDiff(text) {
       added.push({ file, line: newLine, text: line.slice(1) });
       newLine += 1;
     } else if (line.startsWith('-')) {
-      removed.push({ file, text: line.slice(1) });
+      removed.push({ file: oldFile, text: line.slice(1) });
     }
   }
   return { added, removed };
@@ -236,7 +250,8 @@ export function lintRange({
         notes.push(
           `range ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)} contains a merge and ` +
             `${defaultBranch} already contains head; linting against base, so direct commits ` +
-            `to ${defaultBranch} are checked`,
+            `to ${defaultBranch} are checked. Lines merged in from other branches are reported ` +
+            'again here (duplicates of the pull request run)',
         );
       } else {
         notes.push(
@@ -265,8 +280,14 @@ export function lintRange({
   }
 
   const { added, removed } = parseUnifiedDiff(diff.stdout);
+  // Only lines removed from in-scope files can make an added line a move. A
+  // line removed from an excluded file (locales/, for example) is a different
+  // text in code, so the copy in code is still a hit.
   const removedCounts = new Map();
   for (const entry of removed) {
+    if (!entry.file || outOfScopeReason(entry.file)) {
+      continue;
+    }
     const key = entry.text.trim();
     if (key) {
       removedCounts.set(key, (removedCounts.get(key) ?? 0) + 1);

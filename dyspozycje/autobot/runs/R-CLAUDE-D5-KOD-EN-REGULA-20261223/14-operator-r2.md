@@ -60,7 +60,7 @@ Pomiar uruchomiono dwukrotnie (jednorazowy skrypt, potem `k7-pomiar.mjs`): wynik
 | Commity z trafieniem | 738 |
 | Trafienia | 23 440 (komentarze 15 886; kod/literały 7 554) |
 | Dodane linie w zakresie | 856 789 |
-| Linie przeniesione (pominięte) / web / allowed | 6 371 / 4 / 0 |
+| Linie przeniesione (pominięte) / web / allowed | 6 177 / 4 / 0 (przeliczone po poprawce 4 z R2: usunięte linie liczone tylko z plików w zakresie; poprzednio 6 371) |
 | Trafienia na katalog | src-tauri/frontend-v2 15 541; rust-port/engine 7 638; rust-port/renderer 136; src-tauri/frontend 67; rust-port/view-model 33; rust-port/spike-gpu-embed 12; rust-port/client 9; rust-port/i18n 2; .github/workflows 2 |
 | Trafienia w plikach testowych | 3 912 (17%) |
 | Odsetek trafień w dodanych liniach zakresu | 2,7% |
@@ -75,11 +75,11 @@ Pomiar uruchomiono dwukrotnie (jednorazowy skrypt, potem `k7-pomiar.mjs`): wynik
 | 2 | fb64cd745 | rust-port/engine/tests/p6_k5loop_wiring_a_pin.rs:1731 | L-TEST | prawdziwe |
 | 3 | 39d39ae0a | rust-port/engine/tests/p6_zdobycie_miasta_a_bridge.rs:273 | K | prawdziwe |
 | 4 | 478836ba2 | rust-port/engine/src/domain/siege_tactics_loop.rs:5246 | K (komentarz dokumentacyjny, bez znacznika `web:`) | prawdziwe |
-| 5 | facb6f3d5 | rust-port/engine/tests/p4_1i3_actions.rs:468 (`"tył"` w liście danych testu) | F-DANE | fałszywy alarm (kandydat) |
+| 5 | facb6f3d5 | rust-port/engine/tests/p4_1i3_actions.rs:468 (`"tył"` w liście danych testu) | F-DANE | trafienie wg reguły; fałszywy alarm wg F-DANE (kandydat) |
 | 6 | 73ad43f25 | rust-port/engine/tests/p6_siege_tactics_loop.rs:8 | K | prawdziwe |
 | 7 | 4306ccbc9 | src-tauri/frontend-v2/tools/dom-harness/run-repin-ui3c.mjs:495 | K | prawdziwe |
 | 8 | aaf1d4966 | src-tauri/frontend-v2/tools/dom-harness/run-repin-ui2c.mjs:17 | K | prawdziwe |
-| 9 | 598da6429 | rust-port/engine/tests/p6_8h2_capital_labels.rs:102 (`("zelazo", "Żelazo")`) | F-DANE | fałszywy alarm (kandydat) |
+| 9 | 598da6429 | rust-port/engine/tests/p6_8h2_capital_labels.rs:102 (`("zelazo", "Żelazo")`) | F-DANE | trafienie wg reguły; fałszywy alarm wg F-DANE (kandydat) |
 | 10 | b6366b92c | src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:182 | L-UI (tekst widoczny dla gracza poza Fluent) | prawdziwe |
 | 11 | e7f873ec0 | src-tauri/frontend-v2/tools/dom-harness/run-k08a-units.mjs:5 | K | prawdziwe |
 | 12 | 90a3125b7 | src-tauri/frontend-v2/tools/dom-harness/mutate-k06a-units.mjs:50 | L-TOOL | prawdziwe (w zakresie `tools/`) |
@@ -92,13 +92,18 @@ Pomiar uruchomiono dwukrotnie (jednorazowy skrypt, potem `k7-pomiar.mjs`): wynik
 | 19 | cd69a8fbf | src-tauri/frontend-v2/src/ui/leaderPortraits.ts:10 | K | prawdziwe |
 | 20 | e3dcf5bee | rust-port/engine/tests/derived_values.rs:348 | K | prawdziwe |
 
-Wynik próby: 18 prawdziwych, 2 fałszywe alarmy (F-DANE, pozycje 5 i 9), czyli 10% (2/20). Przedział 95% (Wilson) ok. 3%–30%, więc próba jest mała. Okno 20: 3/3 prawdziwe (za mała próba do oszacowania odsetka).
+Wynik próby, dwa odczyty (poprawka R2 wg ustaleń Evaluatora, pkt 5):
+- **Wg reguły jak napisano** (K2 wyklucza tylko wymienione ścieżki i wiersze `web:`; polskie słowo w literale testu nie jest wyjątkiem): 20 z 20 trafień jest trafieniami zgodnymi z regułą, fałszywe alarmy 0/20.
+- **Wg klasyfikacji F-DANE** (polska wartość danych gry w literale testu, nie tekst kodu ani UI): 2 z 20 (pozycje 5 i 9: `"tył"`, `"Żelazo"`), czyli 10%. Przedział 95% (Wilson) ok. 3%–30%, więc próba jest mała.
+- Który odczyt jest właściwą miarą, zależy od tego, czy literały z danymi gry w testach mają być wyjątkiem. To decyzja właściciela (patrz odpowiedź 3), nie wytwór tematu.
+
+Okno 20: 3/3 prawdziwe (za mała próba do oszacowania odsetka).
 
 Uwaga o klasyfikatorze: linie komentarza blokowego bez prefiksu `//`/`*` (pozycje 14 i 17) dostają etykietę `code-or-literal` zamiast `comment`. To tylko etykieta; wykrywanie i liczba trafień są bez zmian. Nie poprawiano (poza zakresem rundy).
 
 **Wnioski dla K8 (kandydaci, bez wdrażania).**
 - Tryb `error` nadal nie jest gotowy. Na pełnej historii 738 z 1 478 kod-commitów ma trafienie; sam fakt istnienia szumu w historii nie blokuje trybu `warn`, ale tryb `error` wymaga wyjątków (sekcja 3 odpowiedzi) i decyzji co do kluczy danych gry (F-DANE).
-- Słownik polskich rdzeni (identyfikatory bez ogonków): nadal NIE zmierzony. Wymaga osobnego pomiaru na tym samym `k7-pomiar.mjs`-podobnym przebiegu.
+- **Słownik polskich rdzeni (identyfikatory bez ogonków): kryterium K8 dla słownika NIESPEŁNIONE w tej rundzie.** Powód: K8 wymaga liczb z K7 (ile trafień dałby słownik, ile z próby jest prawdziwych), a pomiar wymaga listy rdzeni. Ta lista nie istnieje w repo i jej zawartość to decyzja produktowa, nie wytwór tematu, więc nie została zmierzona ani zdefiniowana. Pomiar możliwy po zatwierdzeniu listy przez właściciela (przebieg po pełnej historii jak w K7). Decyzja właściciela: czy taka lista ma powstać i czy będzie podstawą trybu `error`.
 - Liczba 23 440 dotyczy historii, nie pojedynczego pusha. W CI liczy się tylko zakres pusha/PR.
 
 ## TESTY

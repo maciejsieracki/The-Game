@@ -17,9 +17,15 @@ name: Code language (new lines in English, warn mode)
 permissions:
   contents: read
 
+# A push run covers the range previous-tip..new-tip (github.event.before). If it
+# were cancelled, or replaced while pending by a newer push, its lines would
+# never be linted: the next run starts at the newer push's own before. So each
+# push gets its own group and is never cancelled. A pull request run covers
+# base..head, which a newer run for the same pull request covers again, so
+# those runs may be cancelled.
 concurrency:
-  group: code-language-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('code-language-pr-{0}', github.ref) || format('code-language-push-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   new-code-en:

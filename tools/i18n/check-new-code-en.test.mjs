@@ -278,6 +278,31 @@ test('K4 moved line between files is not new and is not a hit', () => {
   assert.equal(json.movedSkipped, 1);
 });
 
+test('K4 line removed from an excluded file is not a move: the same text added to code is a hit', () => {
+  const repo = makeRepo();
+  const base = commit(repo, {
+    'rust-port/i18n/locales/pl.mjs': PL_COMMENT,
+    'tools/a.mjs': CLEAN_JS,
+  }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'copy from locales into code', ['rust-port/i18n/locales/pl.mjs']);
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.movedSkipped, 0);
+  assert.deepEqual(json.hits.map((hit) => [hit.file, hit.line]), [['tools/a.mjs', 2]]);
+});
+
+test('K4 line removed from a deleted in-scope file is a move: not a hit', () => {
+  const repo = makeRepo();
+  const base = commit(repo, {
+    'tools/old.mjs': PL_COMMENT + CLEAN_JS,
+  }, 'base');
+  commit(repo, { 'tools/new.mjs': CLEAN_JS + PL_COMMENT }, 'moved to a new file', ['tools/old.mjs']);
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.movedSkipped, 1);
+});
+
 test('K4 merge, PR base (base = main tip): a Polish line already on main is not re-reported', () => {
   const repo = makeRepo();
   commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
@@ -350,6 +375,23 @@ test('K4 merge, push to the default branch (default = head): a direct main commi
   assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/a.mjs']);
   assert.equal(json.hits[0].line, 2);
   assert.match(json.notes[0], /already contains head; linting against base/);
+});
+
+test('K4 merge, push to the default branch: a feature hit merged into main is reported again (duplicate, by design)', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
+  git(repo, ['checkout', '-q', 'main']);
+  commit(repo, { 'tools/main.mjs': CLEAN_JS }, 'direct main commit');
+  git(repo, ['merge', '-q', '--no-edit', 'feature']);
+
+  // The pull request already reported tools/feature.mjs:2. The push run starts
+  // at base, so the same line is reported again: a duplicate, never a miss.
+  const json = lintJson(repo, ['--base', root, '--default-branch', 'main']);
+  assert.equal(json.exitCode, 0);
+  assert.deepEqual(json.hits.map((hit) => [hit.file, hit.line]), [['tools/feature.mjs', 2]]);
+  assert.match(json.notes[0], /Lines merged in from other branches are reported again/);
 });
 
 test('K4 shallow clone: base missing from the clone fails loudly', () => {
@@ -437,6 +479,37 @@ test('parseUnifiedDiff: a path with a space loses the TAB git appends to the +++
   ].join('\n');
   assert.deepEqual(parseUnifiedDiff(diff).added, [{ file: 'tools/sub dir/a.mjs', line: 1, text: 'x' }]);
   assert.equal(outOfScopeReason('tools/sub dir/a.mjs'), null);
+});
+
+test('exclusion pinned-web-copies is narrowed: other pin-* names are in scope', () => {
+  assert.equal(outOfScopeReason('tools/pin-manifest.mjs'), 'excluded: pinned-web-copies');
+  assert.equal(outOfScopeReason('tools/pin-helper.mjs'), null);
+  assert.equal(outOfScopeReason('rust-port/engine/src/pin-exec.rs'), null);
+});
+
+test('parseUnifiedDiff: removed lines carry the old path, added lines the new path', () => {
+  const diff = [
+    'diff --git a/rust-port/i18n/locales/pl.mjs b/tools/new.mjs',
+    'similarity index 60%',
+    'rename from rust-port/i18n/locales/pl.mjs',
+    'rename to tools/new.mjs',
+    '--- a/rust-port/i18n/locales/pl.mjs',
+    '+++ b/tools/new.mjs',
+    '@@ -1 +1 @@',
+    '-old text',
+    '+new text',
+    'diff --git a/tools/gone.mjs b/tools/gone.mjs',
+    '--- a/tools/gone.mjs',
+    '+++ /dev/null',
+    '@@ -1 +0,0 @@',
+    '-removed',
+  ].join('\n');
+  const parsed = parseUnifiedDiff(diff);
+  assert.deepEqual(parsed.removed, [
+    { file: 'rust-port/i18n/locales/pl.mjs', text: 'old text' },
+    { file: 'tools/gone.mjs', text: 'removed' },
+  ]);
+  assert.deepEqual(parsed.added, [{ file: 'tools/new.mjs', line: 1, text: 'new text' }]);
 });
 
 test('scope: a path with a space is still scanned (git TAB after the name)', () => {
