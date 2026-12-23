@@ -37,6 +37,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 28. ZETON-ZNACZKI — [OPUS/low] znaki żetonu jednostki, których port nie rysuje: gwiazdki weterana i dowódcy, odznaki Koszar i Kuźni, ikona właściciela na plakietce, obwódka generała; jak web, pin 07d2fbd72 (z D1-11); po poz. 11.
 29. SCENA-OBLEZENIE — [OPUS/low] scena web_compare oblężenia (luka 1, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223); po poz. 11 i 5.
 30. SCENA-SZLAKI — [OPUS/low] scena web_compare szlaków (luka 5, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).
+31. SCENA-GENERAL-PIERSCIEN — [OPUS/low] scena web_compare pierścienia generała (luka 7, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223); obwódka generała powstaje w poz. 28.
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
