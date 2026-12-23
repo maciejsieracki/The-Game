@@ -1,35 +1,37 @@
 # 13 — Plan zbiorczy dla działu D6 (po Obronie r1)
 
-TEMAT: R-CLAUDE-D6-STAN-ROZGRYWKA-20261223 · kod: baza `5aa0efdb9`, HEAD worktree `63c0eff2` · pin web: `07d2fbd72`
+TEMAT: R-CLAUDE-D6-STAN-ROZGRYWKA-20261223 · kod: baza `5aa0efdb9`, HEAD worktree przed korektą r3 `79ce4b10` · pin web: `07d2fbd72`
 Źródła: 10a, 10b, 10c (po korekcie Obrony r1), 11 (Evaluator r1), 12 (Obrona r1).
 Ten plik jest jedynym źródłem kolejności i listy decyzji. W sprzeczności z 10a–10c wygrywa ten plik.
 Plik nie zmienia kodu. Pozycje „ZROBIONE” nie są potwierdzone uruchomieniem; testów nie uruchamiano (temat tylko do odczytu).
 Korekta r2 (zarzuty Evaluatora 2, 6, 10 i 11): zastrzeżenie G3 z pełną listą tematów (§3, §5); wiersz 4 §2a rozdzielony, limit miast AI jako 13a (§2b); VIS-1 zdefiniowane w §3 bez DEC; kryterium K2 jedno dla czterech ROZPOZNANIE (10b §8, 12 pkt 1).
+Korekta r3 (zarzuty Evaluatora 12–14): (a) każdy wiersz §1 ma plik:linia po obu stronach; (b) VIS-1 cytuje `currentVisible()` i `current_visible` (§3, wiersz 9); (c) zakres G3 to pytanie DEC-10, a tematy 16a, 16b, 17a, 17b i 19g są zablokowane do odpowiedzi właściciela (§2b, §2c, §3, §5).
 Oznaczenia (zarzut 10): `DEC-n` = decyzja właściciela z §3; „dział Dn” = dział z `dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md` (D1 renderer, D2 okno, D3 silnik-DTO, D4 mapgen, D5 CI-narzędzia-i18n, D6 rozgrywka). W tym pliku goły zapis „Dn” nie oznacza działu ani decyzji. Oznaczenia „D1–D9” w 10a–10c i 12 są historyczne (odpowiadają DEC-n z §3) i nie są tu przepisywane.
+Ścieżki w tabelach: Rust bez prefiksu są względne do `rust-port/engine/src/domain/`; `data/…` to `src/data/…`, `tests/…` to `rust-port/engine/tests/…`, `bridge.rs` to `src/bridge.rs` (wszystkie względem `rust-port/engine/`). Web bez prefiksu jest względny do `gra/src/` na pinie `07d2fbd72`.
 
 ## 1. Stan pozycji 2–20
 
 | Nr | Temat | Stan | Luka (skrót) | Dowód Rust | Dowód web (pin) |
 |---|---|---|---|---|---|
-| 2 | TURA-AI-D-B3 | ZROBIONE (w swoim zakresie) | reszta przeszła do B4 (poz. 3) | scalenie `4540a9b8`: przodek bazy TAK | 10a §2 |
+| 2 | TURA-AI-D-B3 | ZROBIONE (w swoim zakresie) | reszta przeszła do B4 (poz. 3) | `ai_auto_siege.rs:603` (`scan_auto_sieges_after_ai_turn`), wołane z `ai_turn_exec.rs:748`; scalenie `4540a9b8`: przodek bazy TAK | `main.ts:36730` (`executeSilentSiegeStorm`), `main.ts:35986` (`maybeResolveRegularWarOnCityCapture`) |
 | 3 | TURA-AI-D-RESZTA | CZĘŚCIOWO | hamulec wojny nie ustawia relacji `War` (C5); złoto i Nauka z miast = 0 (EKON-A); brak `decideAIDiplomacy` | `ai_diplomacy_turn.rs:254`; `ai_turn_research.rs:414` | `main.ts:11650`, `:11705`, `:11713` |
 | 4 | USTAW-ADV-A | OTWARTE | `victoryMode` ignorowany; `off` nie działa; pace nie trafia do gracza | `playable.rs:2734` (stała) | `main.ts:43479` |
-| 5 | USTAW-ADV-B | CZĘŚCIOWO | ruch i koszt jednostek działają; koszt budynków AI bez tempa (bez skutku do 17e); `battleAlwaysManual` nie wpięte | `ai_turn_exec.rs:406-408` | 10b §2 |
+| 5 | USTAW-ADV-B | CZĘŚCIOWO | ruch i koszt jednostek działają; koszt budynków AI bez tempa (bez skutku do 17e); `battleAlwaysManual` nie wpięte | `ai_turn_exec.rs:406-408` | `main.ts:42772-42781` |
 | 6 | USTAW-SZYBKOSC-TRUDNOSC-B | CZĘŚCIOWO | start i AI gotowe; badania człowieka i ekonomia miast brak | `playable.rs:2314` (faza Economy = tylko oblężenie) | `main.ts:38356` |
-| 7 | USTAW-JAKOSC-B | CZĘŚCIOWO | brak kluczy top-level zapisu; nit komentarza | 10b §2 | 10b §2 |
-| 8 | OBOZY-BARBARZYNCOW | OTWARTE | czyste funkcje bez wywołań; brak stanu obozów, sejwu i fazy | `playable.rs:2269` (`advance_turn`, brak gałęzi Barbarians) | 10a §4 |
-| 9 | BARBARZYNCY-JEDNOSTKI | OTWARTE | `owner_id: PlayerId`, barbarzyńca się nie mieści | 10a §4 | 10a §4 |
+| 7 | USTAW-JAKOSC-B | CZĘŚCIOWO | brak kluczy top-level zapisu; nit komentarza | `playable.rs:148-151` (nit w opisie jakości); `save_load.rs:140-198` (`SaveSnapshot`, bez kluczy web) | `main.ts:37473-37475` (klucze zapisu), `game/save.ts:450-454` (typy) |
+| 8 | OBOZY-BARBARZYNCOW | OTWARTE | czyste funkcje bez wywołań; brak stanu obozów, sejwu i fazy | `playable.rs:2269` (`advance_turn`, brak gałęzi Barbarians); `barbarians.rs:424`, `:523`, `:601` (`spawn_camps_with_cleared`, `tick_camps`, `destroy_camp_at`), bez wywołań z sesji | `main.ts:43066-43427` (kolejność fazy barbarzyńców), `main.ts:32013` (zniszczenie obozu), `game/barbarians.ts:677` (`barbariansActive`) |
+| 9 | BARBARZYNCY-JEDNOSTKI | OTWARTE | `owner_id: PlayerId`, barbarzyńca się nie mieści | `playable.rs:476` (`owner_id: PlayerId`); `ids.rs:60` (`OwnerRef::Barbarian`, nieużywany w stanie jednostek) | `game/barbarians.ts:51` (`BARBARIAN_OWNER_ID = -1`) |
 | 10 | SAVE-MIGRACJA-ID-A | CZEKA | brak celu migracji: format Rust v2, web v3; profil zakazuje importu zapisów WEB | `save_load.rs:86` | `save.ts:116`, `:119-128` |
 | 11 | SAVE-MIGRACJA-ID-B | CZEKA | jak 10 | jak 10 | jak 10 |
-| 12 | DATA-ID-B | OTWARTE | tabela id istnieje, silnik jej nie używa; nazwy PL w stanie | `entity_ids.rs:27`; `playable.rs:581` | 10b §2 |
-| 13 | TILE-YIELD-DTO | CZĘŚCIOWO | DTO, most i panel gotowe; rzeka i złoże nie wchodzą do plonów | `tile_yield_view.rs:151`, `:154` (`ma_rzeke: false`, `zloze: None`), `:170` (`river_present` tylko czytany) | 10b §2 |
-| 14 | ASYNC-QUERY-DEFAULT | CZĘŚCIOWO | kod zgodny z lekturą; brak testu łańcucha kreator → parametry → mapa | 10b §2 | 10b §2 |
-| 15 | I18N-TEKSTY-SILNIK | OTWARTE | błędy silnika jako gotowy tekst, PL i EN mieszane | 10b §2 | 10b §2 |
+| 12 | DATA-ID-B | OTWARTE | tabela id istnieje, silnik jej nie używa; nazwy PL w stanie | `data/entity_ids.rs:27`; `playable.rs:581` (`type_id`) | `types/unit.ts:52-57` (typ jednostki, `typNazwa`) |
+| 13 | TILE-YIELD-DTO | CZĘŚCIOWO | DTO, most i panel gotowe; rzeka i złoże nie wchodzą do plonów | `tile_yield_view.rs:131-140`; `:151`, `:154` (`ma_rzeke: false`, `zloze: None`), `:170` (`river_present` tylko czytany) | `ui/hexContextTooltip.ts:262-271` (`fullTileYield`, rzeka i złoże) |
+| 14 | ASYNC-QUERY-DEFAULT | CZĘŚCIOWO | kod zgodny z lekturą; brak testu łańcucha kreator → parametry → mapa | `playable_map_gen.rs:113-138` (`session_gen_opts`); `tests/playable_mapgen_d1b.rs:171,229` (testy istniejące) | `ui/newGameFlow.ts:474-478` (`resetAdvLandOnWorldTypeChange`), `main.ts:44959` (`landFraction`), `map/generator.ts:186-187` (progi od udziału lądu) |
+| 15 | I18N-TEKSTY-SILNIK | OTWARTE | błędy silnika jako gotowy tekst, PL i EN mieszane | `bridge.rs:821-835` (`BridgeError`, bez klucza i argumentów); `playable.rs:1386-1443` (`Display` dla `PlayableError`, EN i PL) | `main.ts:16480` (PL na stałe w tekście) |
 | 16 | WALKA | CZĘŚCIOWO | formuły z pinu; dane jednostek i kontr starsze; atak AI na człowieka odłożony; D-ZMA-7 | `ai_turn_attack.rs:492`; `city_capture_apply.rs:1528`; `ai_auto_siege.rs:17` | `main.ts:35986` |
 | 17 | PRODUKCJA/WZROST | CZĘŚCIOWO (w grze praktycznie OTWARTE) | ekonomia, produkcja i wzrost nie są wołane z tury | `production_queue.rs:394`; `turn_economy_wire.rs:234` (bez wołających w `src`) | `main.ts:38356`, `:39765` |
-| 18 | NAUKA | CZĘŚCIOWO | koszty zgodne z pinem (10c §5); AI bada z premii trudności; gracz nie bada w turze | `ai_turn_research.rs:414` | 10c §5 |
+| 18 | NAUKA | CZĘŚCIOWO | koszty zgodne z pinem (10c §5); AI bada z premii trudności; gracz nie bada w turze | `ai_turn_research.rs:414` (dochód miast = 0.0), `:523` (`run_ai_research_selection`); `bridge.rs:49-183` (enum komend mostu, zero trafień na badania) | `main.ts:38975-38990` (pula Nauki AI z miast), `main.ts:34917-34970` (`runAiResearchForOwner`), `main.ts:39013` (badania gracza) |
 | 19 | DYPLOMACJA AI | CZĘŚCIOWO | hamulec działa, relacja nie zmienia się na War; brak `decideAIDiplomacy`; `DeclareWar` odrzucany | `ai_diplomacy_turn.rs:254`; `bridge.rs:1661`; `war_turn_forced.rs:231`; `war_turn_declare.rs:110` | `main.ts:11705-11713`; `game/ai.ts:6818` |
-| 20 | SYMULACJA 100 TUR | OTWARTE | brak testu 100 tur i statystyk; bez 17 i 19 świat stoi | 10c §5 | 10c §5 |
+| 20 | SYMULACJA 100 TUR | OTWARTE | brak testu 100 tur i statystyk; bez 17 i 19 świat stoi | `tests/p6_wire_war_pipeline.rs:291` (3 tury), `tests/p6_tura_ai_db3.rs:808` (6 ticków oblężenia), `tests/p6_tura_ai_d.rs:115` (70 kroków nauki), `playable.rs:1652` (sesja zawsze z człowiekiem), `turn_war_inputs.rs:830` (`human_ids.is_empty()`), `ai_turn_attack.rs:243` (los bitwy), `playable_map_gen.rs:590` (ziarno 0 → czas) | `main.ts:39827` (`Math.random` w id jednostek), `game/auto-battle-power.ts:155` (`Math.random`) |
 
 ## 2. Jedna kolejność (bez duplikatów)
 
@@ -68,7 +70,7 @@ Odsyłacze: „10a B4-x” = `10a §3`; „10b kol.” = `10b §4`; „10c x” 
 | 21 | B4-G (=19d–19f) | `decideAIDiplomacy`: pokój i wojna; trybut, sojusz, handel; oferty dla gracza (10a kol. 7) | L (800+), w 2–3 częściach | 16, 9, 17, DEC-3 | 19 |
 | 22 | B4-I | all-in na stolicę i kampania wodza (10a kol. 9) | M | 16 | 19, 16 |
 | 23 | B4-H | `decideDefensiveCopyTurn` (10a kol. 8) | L (400–600) | 12, 13 | 19 |
-| 24 | 19g | test oceny propozycji na pinie (10c 19g) | M | regeneracja wektorów (bez DEC, chyba że wejdzie zastrzeżenie G3 z §3) | 19 |
+| 24 | 19g | test oceny propozycji na pinie (10c 19g) | M | CZEKA na DEC-10 (zakres G3: regeneracja wektorów) | 19 |
 | 25 | DATA-ID-B1–B4 | `UnitTypeId`, `TechId`, `CivId`; technologie, jednostki, cywilizacje (10b kol. 7–8) | M; L (3 części) | ECHO G3: warstwa tłumacząca w harnessie (bez DEC) | 12 |
 | 26 | DATA-ID-B5 | id w DTO i rendererze (10b kol. 9) | M | 25; dział D3 (osobna zgoda) | 12 |
 | 27 | SAVE-ID | migracja id w sejwach (10 i 11) | — | DEC-8; 25 | 10, 11 |
@@ -92,22 +94,21 @@ Odsyłacze: „10a B4-x” = `10a §3`; „10b kol.” = `10b §4`; „10c x” 
 | 45 | 20c | tryb bez człowieka (10c 20c) | M | DEC-4 | 20 |
 | 46 | 20d | progi sensowności po 17, 18, 19 (10c 20d) | S | 12, 16, 21 | 20 |
 
-### 2c. Dane (repin do pinu i regeneracja wektorów; bez DEC, chyba że wejdzie zastrzeżenie G3 z §3)
+### 2c. Dane (repin do pinu i regeneracja wektorów; CZEKA na DEC-10, zakres G3)
 
 | ID | Temat | Rozmiar | Zależności |
 |---|---|---|---|
-| 16a | Repin `units.json`, `counters.json`, `combat-params.json` (10c 16a); test `tests/p6_1d_civ_bonuses.rs:161` (hash `dataFnv.units`) odnawiany w tym temacie | M | — |
-| 16b | Test tabelaryczny jednostka × jednostka (10c 16b) | M | 16a |
-| 17a | Repin `econ-params.json` i `terrain-improvements.json` oraz parser `ai_rush_*` (10c 17a) | S/M | — |
-| 17b | Ponowne wygenerowanie wektorów ekonomii, wzrostu i produkcji (10c 17b) | L | 17a |
+| 16a | Repin `units.json`, `counters.json`, `combat-params.json` (10c 16a); test `tests/p6_1d_civ_bonuses.rs:161` (hash `dataFnv.units`) odnawiany w tym temacie | M | DEC-10 (G3) |
+| 16b | Test tabelaryczny jednostka × jednostka (10c 16b) | M | 16a; DEC-10 (G3) |
+| 17a | Repin `econ-params.json` i `terrain-improvements.json` oraz parser `ai_rush_*` (10c 17a) | S/M | DEC-10 (G3) |
+| 17b | Ponowne wygenerowanie wektorów ekonomii, wzrostu i produkcji (10c 17b) | L | 17a; DEC-10 (G3) |
 
 ## 3. Decyzje produktowe (DECISION_REQUIRED)
 
-Numeracja DEC-n. DEC-6 usunięta w rundzie 1 (zarzut 2): ECHO G3 dotyczy tłumaczenia nazw DATA-ID, nie repinu danych (§5, wiersz G3).
+Numeracja DEC-n. DEC-6 pozostaje usunięta (numer się nie powtarza). Pytanie o zakres G3 wraca jako DEC-10 (korekta r3, zarzut 14); do jego rozstrzygnięcia tematy z §2c i 19g są zablokowane.
 
-Zastrzeżenie do G3 (korekta r2, zarzut 2): jeśli właściciel czyta „bez regeneracji” jako zasadę ogólną, zastrzeżenie obejmuje wszystkie tematy, które odnawiają wektory webowe: 16a (repin i hash `dataFnv.units` w `tests/p6_1d_civ_bonuses.rs:161`), 16b (nowy generator), 17a (repin `econ-params.json`, 10c §6 pkt 1), 17b (wektory ekonomii) i 19g (test na pinie, jeśli odnawia wektory). Wtedy wracają jako DEC. Do tego czasu tematy są bez DEC (§2b, §2c).
 
-VIS-1 (pytanie zdefiniowane w korekcie r2, zarzut 10; bez DEC): czy producent klucza `diplomaticallyDiscoveredOwners` ma być zasilany zasięgiem widzenia gracza. Rozstrzygnięcie: tak, bo web jest źródłem prawdy. Web: `updateDiplomaticDiscovery(vis)` (`gra/src/main.ts:13479`, definicja :22528) liczy kontakt przez `computeDiplomaticContacts(visible, cities, units)` (`gra/src/game/diplomacy-layers.ts:253`). Rust ma już funkcję zasięgu gracza `own_player_visible_hexes` (`rust-port/engine/src/domain/state.rs:1353`, wołaną w `state.rs:1372` i `:1384`). Brak jest wpięcia producenta w turze (10a §3 pkt 6). To wierne przeniesienie, a nie decyzja produktowa (`docs/decyzje/R-PROC-AUTOBOT-RUST-TAURI.md:69`), więc wpięcie jest w zakresie B4-E (§2a, wiersz 9). Odsyłacz w 10a (tabela „Zalecany podział pozycji 3”, wiersz 5, „D7 w 13”) był błędny: D7 to DEC-7, zakres EKON-A.
+VIS-1 (korekta r3, zarzut 13; bez DEC): producent klucza `diplomaticallyDiscoveredOwners` ma być zasilany zasięgiem widzenia gracza, z sojuszami, jak web. Web: `refreshFog()` liczy `const vis = currentVisible();` (`gra/src/main.ts:13479`) i zaraz potem `updateDiplomaticDiscovery(vis)` (`:13479`; definicja `:22528`), które wywołuje `computeDiplomaticContacts(visible, cities, units)` (`:22529`; `gra/src/game/diplomacy-layers.ts:253`). `currentVisible()`: definicja `main.ts:13007-13039` (doc od `:12995`), czyli zasięg własny `ownPlayerVisibleHexes()` (`:12968-12985`) plus unia z `currentVisibleForOwner()` dla sojuszników (`:13008-13011`, `:13059`). Rust: odpowiednik to `current_visible` (`rust-port/engine/src/domain/state.rs:1378`), z gałęzią sojuszy w `state.rs:1384-1391` (zasięg własny `own_player_visible_hexes`, `state.rs:1353`). W `rust-port/engine/src` jedynym wołającym `current_visible` jest `refresh_fog` (`state.rs:1441`, wywołanie `:1451`), odpowiednik `refreshFog`, który nie ma kroku odkrywania kontaktów. Producenta brak: `ai_turn_core/overlays.rs:27` („The session port has no discovery producer”), `brake_inputs.rs:173`. Zakres B4-E: wpiąć producenta po `refresh_fog` na `current_visible`, z zasięgiem sojuszniczym (§2a, wiersz 9).
 
 | Nr | Pytanie (źródło) | Skutek dla gry bez decyzji |
 |---|---|---|
@@ -119,6 +120,7 @@ VIS-1 (pytanie zdefiniowane w korekcie r2, zarzut 10; bez DEC): czy producent kl
 | DEC-7 | Zakres ekonomii miast: EKON-A jako podtemat 17 czy osobny temat (Z4 w 11-evaluator-r1). Rekomendacja: podtemat 17 | Bez EKON-A: ludność nie rośnie, kolejki stoją, AI nie zakłada miast, nauka AI = 0 |
 | DEC-8 | Migracja id w sejwach: ECHO F2 („NOWE id slug + migracja”) czy profil (`docs/decyzje/R-PROC-AUTOBOT-RUST-TAURI.md:69`: bez migracji starych zapisów, bez importu WEB). Rekomendacja 10b: wstrzymać do wydania | Poz. 10 i 11 zostają CZEKA |
 | DEC-9 | Poz. 7: klucze top-level zapisu jak web (Q46) czy NIE DOTYCZY (10b §5 pkt 2). Rekomendacja: NIE DOTYCZY | Bez zmiany gra się nie zmienia; tylko zgodność formatu |
+| DEC-10 | Zakres ECHO G3 (`runs/R-CLAUDE-DATA-ID-ROZPOZNANIE-20261221/raport-10-operator-r1.md:61`, punkt 5: „Wektory: BEZ regeneracji”). Czy dotyczy tylko tłumaczenia nazw PL→id w harnessie (odczyt Operatora), czy także repinu i regeneracji wektorów danych. Za wąskim odczytem: bullet opisuje warstwę tłumaczącą. Za szerokim: tekst nie zawęża „bez regeneracji”; precedens `bac05bbd` (DATA-REPIN-BUDYNKI-B, przodek bazy TAK) zrobił repin do `07d2fbd72` z generatorem wektorów `gen-budynki-b-vectors.mjs` | Bez odpowiedzi blokuje 16a, 16b, 17a, 17b i 19g. Dla 16a dodatkowo hash `dataFnv.units` w `tests/p6_1d_civ_bonuses.rs:161` |
 
 ## 4. Kandydaci spoza przydziału (dla orkiestratora)
 
@@ -137,7 +139,7 @@ VIS-1 (pytanie zdefiniowane w korekcie r2, zarzut 10; bez DEC): czy producent kl
 | Numer | Ustalenie |
 |---|---|
 | Q64 | ZNALEZIONE: TILE-YIELD-DTO (`runs/R-CLAUDE-DTO-NAZWY-PLONY-ROZPOZNANIE-20261221`, 10b §7) |
-| G3 | ZNALEZIONE: ECHO G3 w `git show 31fb0ac5:dyspozycje/rust-port/REJESTR-RUST.md:4196` (sekcja „ECHO G — DATA-ID”, ta sama co G1, G2, G4): „wektory webowe bez regeneracji — warstwa tłumacząca nazwa PL→id w harnessie testów”. Zakres: tłumaczenie nazw przy DATA-ID; tekst nie mówi o repinie danych. Repin do pinu `07d2fbd72` jest wiernym przeniesieniem webu (web = źródło prawdy; precedens: commit `bac05bbd` DATA-REPIN-BUDYNKI-B, pin `07d2fbd72`, razem z generatorem wektorów `gen-budynki-b-vectors.mjs`), więc nie jest decyzją właściciela. Zastrzeżenie: jeśli właściciel czyta „bez regeneracji” jako zasadę ogólną, obejmuje też 16a, 16b, 17a, 17b i 19g (pełna lista w §3) i wtedy wraca jako DEC. Wpis „CZĘŚCIOWO” z `runs/R-CLAUDE-DATA-ID-ROZPOZNANIE-20261221/raport-10-operator-r1.md:61` zastąpiony tym wierszem. |
+| G3 | ZNALEZIONE: ECHO G3 w `git show 31fb0ac5:dyspozycje/rust-port/REJESTR-RUST.md:4196` (sekcja „ECHO G — DATA-ID”): „wektory webowe bez regeneracji — warstwa tłumacząca nazwa PL→id w harnessie testów”. Źródło rozumowania Operatora: `runs/R-CLAUDE-DATA-ID-ROZPOZNANIE-20261221/raport-10-operator-r1.md:61`, punkt 5 „Wektory: BEZ regeneracji”. Tekst ECHO nie zawęża „bez regeneracji” do nazw; odczyt „tylko nazwy” jest interpretacją Operatora, nie zapisem właściciela. Web jest źródłem prawdy, więc repin do `07d2fbd72` jest wiernym przeniesieniem: to argument dla DEC-10, nie jego rozstrzygnięcie. Rozstrzygnięcie: DEC-10 (§3). Wpis „CZĘŚCIOWO” z `runs/R-CLAUDE-DATA-ID-ROZPOZNANIE-20261221/raport-10-operator-r1.md:61` zastąpiony tym wierszem. |
 | Q46 | CZĘŚCIOWO: jedna wzmianka (`runs/R-CLAUDE-I18N-ROZPOZNANIE-20261221/raport-10-operator-r1.md:106`); treść brak; DEC-9 |
 | Q76 | CZĘŚCIOWO: wzmianka (`runs/R-CLAUDE-DATA-ID-ROZPOZNANIE-20261221/raport-10-operator-r1.md:73`) |
 | Q9, Q9-B, Q18, Q41 | NIEZNALEZIONE w `runs/`. Występują jako etykiety w `dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md:120-122,130` (poz. 4, 5, 6, 14). Inne „Q9”/„Q18” w repo dotyczą innych tematów |
@@ -147,3 +149,4 @@ VIS-1 (pytanie zdefiniowane w korekcie r2, zarzut 10; bez DEC): czy producent kl
 Sprawdzone w kodzie w Obronie r1 (linia odczytana): `ai_diplomacy_turn.rs:254`; `ai_turn_research.rs:414`; `turn_war_pipeline.rs:234`; `playable.rs:461, 581, 1652, 2269, 2314, 2734`; `ai_turn_core/overlays.rs:24, 35-37, 141`; `ai_turn_exec.rs:263, 406-408`; `start_found.rs:62`; `tile_yield_view.rs:151, 154, 170`; `ai_turn_attack.rs:243, 492`; `ai_auto_siege.rs:17`; `city_capture_apply.rs:608, 1528`; `production_queue.rs:394`; `turn_economy_wire.rs:234`; `war_turn_forced.rs:231`; `war_turn_declare.rs:110`; `bridge.rs:1661`; `diplomacy_player_war.rs:311`; `ai_peace_city_offer.rs:5`; `data/entity_ids.rs:27`; `save_load.rs:86, 89`; `tests/p6_1d_civ_bonuses.rs:161`; `tests/data_compliance.rs:1`; `data/units.json:743`; `data/econ-params.json:655, 662`; `data/economy_society.rs:310-313`; `docs/decyzje/R-PROC-AUTOBOT-RUST-TAURI.md:69`; web (pin): `main.ts:11650, 11705, 11713, 13300, 13301, 13324, 13325, 22531, 22559, 23497, 35986, 36730, 37307, 37311, 38356, 39765, 42039, 42040, 43479`; `game/ai.ts:6818`; `game/auto-battle-power.ts:155`; `game/save.ts:116, 119-128`.
 Odwołania niewymienione tutaj są cytowane wyłącznie przez sekcję raportu 10a–10c, którą wskazano, i nie były powtórzone w tej rundzie.
 Przodkostwo scaleń (K2): 10b §8.
+Korekta r3 (zarzuty 12–14), odczyt w tej rundzie. Rust (`rust-port/engine/src/…`, drzewo = baza): `domain/ai_auto_siege.rs:603`, `domain/ai_turn_exec.rs:406-408,748`, `domain/playable.rs:148-151,476,581,1386-1443,1652`, `domain/save_load.rs:140-198`, `domain/barbarians.rs:424,523,601`, `domain/ids.rs:60`, `data/entity_ids.rs:27`, `domain/tile_yield_view.rs:131-140,151,154,170`, `domain/playable_map_gen.rs:113-138,590`, `tests/playable_mapgen_d1b.rs:171,229`, `bridge.rs:49-183,821-835`, `domain/ai_turn_research.rs:414,523`, `domain/turn_war_inputs.rs:830`, `domain/ai_turn_attack.rs:243`, `domain/state.rs:1353,1378,1384-1391,1441,1451`, `domain/ai_turn_core/overlays.rs:27`, `domain/brake_inputs.rs:173`, `tests/p6_wire_war_pipeline.rs:291`, `tests/p6_tura_ai_db3.rs:808`, `tests/p6_tura_ai_d.rs:115`. Web (`git show 07d2fbd72:gra/src/…`): `main.ts:12968-12985,12995,13007-13039,13008-13011,13059,13479,22528-22529,16480,34917-34970,35986,36730,32013,38975-38990,39013,39827,42772-42781,37473-37475,43066-43427,44959`, `game/diplomacy-layers.ts:253`, `game/save.ts:450-454`, `game/barbarians.ts:51,677`, `types/unit.ts:52-57`, `ui/hexContextTooltip.ts:262-271`, `ui/newGameFlow.ts:474-478`, `map/generator.ts:186-187`, `game/auto-battle-power.ts:155`. Bez wykonania cargo (temat tylko do odczytu).
