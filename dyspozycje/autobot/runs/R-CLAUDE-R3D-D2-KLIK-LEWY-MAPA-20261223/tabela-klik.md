@@ -29,7 +29,7 @@ Podpowiedzi tekstowe (`showHintMessage`): okno 3D nie ma ich gdzie pokazać, wi�
 | 17 | 32410-32416 | panel oblężenia otwarty, inny klik: podpowiedź | jw. | BRAK ŹRÓDŁA |
 | 18 | 32420-32421 | zapamiętaj heks dla klawisza B, schowaj szczegóły heksu | stan okienek web; nie ma go w porcie | BRAK ŹRÓDŁA |
 | 19 | 32424-32435 | panel miasta, heks w okolicy: przypisz lub zabierz pracownika | silnik nie ma takiej komendy; klik nic nie robi | BRAK ŹRÓDŁA (silnik, bez pozycji) |
-| 20 | 32438-32442 | panel miasta, inny heks: zamknij panel i odznacz | panel jest w main i okno 3D nie umie go zamknąć; zaznaczenie web kasuje już przy otwarciu panelu (7208). Klik nic nie robi | BRAK ŹRÓDŁA (main, bez pozycji) |
+| 20 | 32438-32442 | panel miasta, inny heks: zamknij panel i odznacz | panel jest w main i okno 3D nie umie go zamknąć; zaznaczenie web kasuje już przy otwarciu panelu (7211). Klik nic nie robi | BRAK ŹRÓDŁA (main, bez pozycji) |
 | 21 | 32446-32448, 16442-16449 | zakładanie miasta, heks dozwolony | MC `found_city` -> `FoundFirstCity` (BR:81). `foundCityMode` trwa od startu do pierwszego miasta i nie da się z niego wyjść (16526-16532), więc = `is_awaiting_first_city` | ZROBIONE |
 | 22 | 16447, 12923-12942 | zakładanie, heks niedozwolony (poza kręgiem startu, morze, góry, za blisko): podpowiedź | krąg sprawdza MC (silnik go nie sprawdza), resztę odrzuca silnik | ZROBIONE (bez tekstu) |
 | 23 | 32450-32452 | tryb budowy, cud | brak trybu (D2-9) i komendy | BRAK ŹRÓDŁA |
