@@ -101,6 +101,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 26. PANEL-MIASTA-DTO — [HAIKU/high] CityPanelDto (plony, żywność, kolejka, budynki) i zasięg miasta (cityRangeForPopulation). Najpierw web (pin 07d2fbd72), potem DTO; czego silnik nie liczy → zgłosić jako D6. Z tabeli montażu D2-21.
 27. WYDARZENIA-TURY-DTO — [HAIKU/high] lista wydarzeń tury z heksem (SidePanelEvent.action, centerCamera). Najpierw web (pin 07d2fbd72), potem DTO; zdarzenia nieobecne w silniku → zgłosić jako D6. Z tabeli montażu D2-21.
 28. DYPLOMACJA-LISTA-DTO — [HAIKU/high] DiploCivListLinesDto z progiem relacji (tier), zaufaniem i respektem oraz lista poznanych państw. Najpierw web (pin 07d2fbd72), potem DTO. Z tabeli montażu D2-21.
+29. NAKLADKI-ZLOZ-DTO — [HAIKU/high] nakładki gliny, koni, bydła, owiec i lam w DTO sesji jak web (pin 07d2fbd72). Po D4-21 (stan). Z ustaleń D1-22.
+30. EPOKA-GRACZA-DTO — [HAIKU/high] epoka gracza po awansie dociera do DTO i odsłania złoża późniejszych epok; dziś silnik podaje stale epokę startu (turn_war_epoch.rs:118 owner_era_facts), web liczy ją z badań i cudów (main.ts:2521-2540). Najpierw web, potem zakres; awans epoki w stanie silnika = D6. Po D3-8.
 
 ## D4 MAPGEN (rust-port/engine/src/mapgen/**, start sesji z generatorem; decyzja właściciela 2026-12-23)
 
