@@ -7,7 +7,7 @@ GOAL: stan pozycji 2–20 D6 z dowodem plik:linia po obu stronach; zarzuty Evalu
 
 ## Odpowiedzi na zarzuty (9 PRZYJMUJĘ, 0 ODRZUCAM)
 
-1. PRZYJMUJĘ. `git merge-base --is-ancestor` względem 5aa0efdb i HEAD 63c0eff2: TAK dla wszystkich SESJA-AI (A, B, B2-A, B2-B, C-A, ROZPOZNANIE), TURA-AI (A, B, ROZPOZNANIE) i D-A/B/B2/B3 (10b §8). DATA-ID-ROZPOZNANIE i I18N-ROZPOZNANIE mają tylko raporty, bez scalenia.
+1. PRZYJMUJĘ. `git merge-base --is-ancestor` względem 5aa0efdb i HEAD 63c0eff2: TAK dla wszystkich SESJA-AI (A, B, B2-A, B2-B, C-A, ROZPOZNANIE), TURA-AI (A, B, ROZPOZNANIE) i D-A/B/B2/B3 (10b §8). Kryterium dla czterech ROZPOZNANIE jest jedno (10b §8, korekta r2): commit jest przodkiem bazy i leży w historii gałęzi wip. Wszystkie cztery są TAK: DATA-ID-ROZPOZNANIE `c638e4f9` i I18N-ROZPOZNANIE `925e0f12` to zwykłe commity na tej linii, a SESJA-AI-ROZPOZNANIE `65d73863` i TURA-AI-ROZPOZNANIE `fd760eb4` to merge. Dla wszystkich czterech zakres to sam raport rozpoznania.
 2. PRZYJMUJĘ, z decyzją. `tests/p6_1d_civ_bonuses.rs:161` porównuje `dataFnv.units` (`5049afb95122976d`, bieżący plik) z pinem `642eb20f6bd9e320` (FNV-1a 64). Repin nie jest mały. Tekst ECHO G3 nie istnieje w tej kopii (`claude/rust-sivvrn` nie jest lokalny), więc zakres nieznany: D6.
 3. PRZYJMUJĘ. Planista czyta `diplomaticContactEstablished` (`ai_turn_core/overlays.rs:24`, odczyt :35-37); faza wojny `diplomaticallyDiscoveredOwners` (`turn_war_pipeline.rs:234`). B4-E obejmuje oba (10a §3 pkt 6, Z5).
 4. PRZYJMUJĘ. Ekonomia miast = EKON-A, podtemat 17 (17c–17d). Pytanie zakresu: D7 w 13.

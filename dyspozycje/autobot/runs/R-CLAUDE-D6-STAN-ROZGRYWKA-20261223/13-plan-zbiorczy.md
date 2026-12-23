@@ -4,6 +4,7 @@ TEMAT: R-CLAUDE-D6-STAN-ROZGRYWKA-20261223 · kod: baza `5aa0efdb9`, HEAD worktr
 Źródła: 10a, 10b, 10c (po korekcie Obrony r1), 11 (Evaluator r1), 12 (Obrona r1).
 Ten plik jest jedynym źródłem kolejności i listy decyzji. W sprzeczności z 10a–10c wygrywa ten plik.
 Plik nie zmienia kodu. Pozycje „ZROBIONE” nie są potwierdzone uruchomieniem; testów nie uruchamiano (temat tylko do odczytu).
+Korekta r2 (zarzuty Evaluatora 2, 6, 10 i 11): zastrzeżenie G3 z pełną listą tematów (§3, §5); wiersz 4 §2a rozdzielony, limit miast AI jako 13a (§2b); VIS-1 zdefiniowane w §3 bez DEC; kryterium K2 jedno dla czterech ROZPOZNANIE (10b §8, 12 pkt 1).
 Oznaczenia (zarzut 10): `DEC-n` = decyzja właściciela z §3; „dział Dn” = dział z `dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md` (D1 renderer, D2 okno, D3 silnik-DTO, D4 mapgen, D5 CI-narzędzia-i18n, D6 rozgrywka). W tym pliku goły zapis „Dn” nie oznacza działu ani decyzji. Oznaczenia „D1–D9” w 10a–10c i 12 są historyczne (odpowiadają DEC-n z §3) i nie są tu przepisywane.
 
 ## 1. Stan pozycji 2–20
@@ -41,12 +42,12 @@ Odsyłacze: „10a B4-x” = `10a §3`; „10b kol.” = `10b §4`; „10c x” 
 | 1 | ADV-A1 | `victoryMode` do `VictoryTurnInput` (10b kol. 1) | S | — | 4 |
 | 2 | 20a | Sym. 100 tur, kilka ziaren, bez paniki, dwa przebiegi (10c 20a) | S | — | 20 |
 | 3 | 18a | Test tabelaryczny kosztów i drzewa nauki na pinie (10c 18a) | S | — | 18 |
-| 4 | B4-B-SIEGE | `end_map_siege` czyści blokady jak web (10a B4-B); limit miast AI dopiero po 13 | S | — | 3, 16 |
+| 4 | B4-B-SIEGE | `end_map_siege` czyści blokady jak web (10a B4-B, §3 wiersz 2) | S | — | 3, 16 |
 | 5 | ADV-A2 | `off` → 0 miast-państw; alias `rivals` (10b kol. 2) | S | dział D4 (liczniki generatora) | 4 |
 | 6 | TILE-YIELD-C | rzeka i złoże w plonach (10b kol. 4) | S | dział D4 (poz. 8) | 13 |
 | 7 | JAKOSC-B1 | klucze zapisu i porządek listy `unsupported` (10b kol. 5) | S | 1, 5 | 7 |
 | 8 | ASYNC-TEST | 4 typy świata przez kreator i silnik (10b kol. 6) | S | dział D5 (harness) | 14 |
-| 9 | B4-E | producent OBU kluczy kontaktu (10a §3 pkt 6, Z5) | S/M | widoczność gracza (bez DEC, uwaga w §3) | 19 |
+| 9 | B4-E | producent OBU kluczy kontaktu (10a §3 pkt 6, Z5), z wpięciem zasięgu widzenia gracza | S/M | VIS-1 (w zakresie tego tematu; bez DEC, §3) | 19 |
 | 10 | 16e | premie struktur, łupy, odwrót, weteran (10c 16e) | M | — | 16 |
 | 11 | 20b | statystyki na turę (10c 20b) | S | — | 20 |
 
@@ -56,6 +57,7 @@ Odsyłacze: „10a B4-x” = `10a §3`; „10b kol.” = `10b §4`; „10c x” 
 |---|---|---|---|---|---|
 | 12 | EKON-A | ekonomia miast w fazie Economy i sejw (10c 17c–17d; 10a Z1) | L | DEC-7 | 17, 3, 6, 18, 20 |
 | 13 | 17e | kolejki i wzrost w fazie Production (10c 17e) | M | 12 | 17 |
+| 13a | B4-B-LIMIT | limit miast AI (10a B4-B, §3 wiersz 2): bez skutku w grze przed wzrostem ludności (17d) i kolejkami (17e) | S | 12, 13 | 3 |
 | 14 | 18b | nauka z miast do puli AI (10c 18b) | S | 12 | 18 |
 | 15 | ADV-B1 | koszt budynków AI z tempem i markerami (10b kol. 3) | S | 13 (efekt); nie równolegle z TURA-AI-D i B4-H (ten sam plik `ai_turn_exec.rs`) | 5 |
 | 16 | B4-A (=19a) | skutki wojny z hamulca: relacja `War`, zerwanie umów, sojusze (10a kol. 1) | M (200–350) | — | 19, 3 |
@@ -66,7 +68,7 @@ Odsyłacze: „10a B4-x” = `10a §3`; „10b kol.” = `10b §4`; „10c x” 
 | 21 | B4-G (=19d–19f) | `decideAIDiplomacy`: pokój i wojna; trybut, sojusz, handel; oferty dla gracza (10a kol. 7) | L (800+), w 2–3 częściach | 16, 9, 17, DEC-3 | 19 |
 | 22 | B4-I | all-in na stolicę i kampania wodza (10a kol. 9) | M | 16 | 19, 16 |
 | 23 | B4-H | `decideDefensiveCopyTurn` (10a kol. 8) | L (400–600) | 12, 13 | 19 |
-| 24 | 19g | test oceny propozycji na pinie (10c 19g) | M | regeneracja wektorów (bez DEC) | 19 |
+| 24 | 19g | test oceny propozycji na pinie (10c 19g) | M | regeneracja wektorów (bez DEC, chyba że wejdzie zastrzeżenie G3 z §3) | 19 |
 | 25 | DATA-ID-B1–B4 | `UnitTypeId`, `TechId`, `CivId`; technologie, jednostki, cywilizacje (10b kol. 7–8) | M; L (3 części) | ECHO G3: warstwa tłumacząca w harnessie (bez DEC) | 12 |
 | 26 | DATA-ID-B5 | id w DTO i rendererze (10b kol. 9) | M | 25; dział D3 (osobna zgoda) | 12 |
 | 27 | SAVE-ID | migracja id w sejwach (10 i 11) | — | DEC-8; 25 | 10, 11 |
@@ -90,7 +92,7 @@ Odsyłacze: „10a B4-x” = `10a §3`; „10b kol.” = `10b §4`; „10c x” 
 | 45 | 20c | tryb bez człowieka (10c 20c) | M | DEC-4 | 20 |
 | 46 | 20d | progi sensowności po 17, 18, 19 (10c 20d) | S | 12, 16, 21 | 20 |
 
-### 2c. Dane (repin do pinu i regeneracja wektorów; bez decyzji DEC)
+### 2c. Dane (repin do pinu i regeneracja wektorów; bez DEC, chyba że wejdzie zastrzeżenie G3 z §3)
 
 | ID | Temat | Rozmiar | Zależności |
 |---|---|---|---|
@@ -101,7 +103,11 @@ Odsyłacze: „10a B4-x” = `10a §3`; „10b kol.” = `10b §4`; „10c x” 
 
 ## 3. Decyzje produktowe (DECISION_REQUIRED)
 
-Numeracja DEC-n. DEC-6 usunięta w rundzie 1 (zarzut 2): ECHO G3 dotyczy tłumaczenia nazw DATA-ID, nie repinu (§5, wiersz G3). Uwaga: widoczność gracza (B4-E, 10a §3 pkt 5) nie ma tu pozycji; 10a odsyła do „D7”, a DEC-7 dotyczy zakresu EKON-A, więc odsyłacz jest błędny. Pytanie czeka na decyzję orkiestratora (bez numeru DEC).
+Numeracja DEC-n. DEC-6 usunięta w rundzie 1 (zarzut 2): ECHO G3 dotyczy tłumaczenia nazw DATA-ID, nie repinu danych (§5, wiersz G3).
+
+Zastrzeżenie do G3 (korekta r2, zarzut 2): jeśli właściciel czyta „bez regeneracji” jako zasadę ogólną, zastrzeżenie obejmuje wszystkie tematy, które odnawiają wektory webowe: 16a (repin i hash `dataFnv.units` w `tests/p6_1d_civ_bonuses.rs:161`), 16b (nowy generator), 17a (repin `econ-params.json`, 10c §6 pkt 1), 17b (wektory ekonomii) i 19g (test na pinie, jeśli odnawia wektory). Wtedy wracają jako DEC. Do tego czasu tematy są bez DEC (§2b, §2c).
+
+VIS-1 (pytanie zdefiniowane w korekcie r2, zarzut 10; bez DEC): czy producent klucza `diplomaticallyDiscoveredOwners` ma być zasilany zasięgiem widzenia gracza. Rozstrzygnięcie: tak, bo web jest źródłem prawdy. Web: `updateDiplomaticDiscovery(vis)` (`gra/src/main.ts:13479`, definicja :22528) liczy kontakt przez `computeDiplomaticContacts(visible, cities, units)` (`gra/src/game/diplomacy-layers.ts:253`). Rust ma już funkcję zasięgu gracza `own_player_visible_hexes` (`rust-port/engine/src/domain/state.rs:1353`, wołaną w `state.rs:1372` i `:1384`). Brak jest wpięcia producenta w turze (10a §3 pkt 6). To wierne przeniesienie, a nie decyzja produktowa (`docs/decyzje/R-PROC-AUTOBOT-RUST-TAURI.md:69`), więc wpięcie jest w zakresie B4-E (§2a, wiersz 9). Odsyłacz w 10a (tabela „Zalecany podział pozycji 3”, wiersz 5, „D7 w 13”) był błędny: D7 to DEC-7, zakres EKON-A.
 
 | Nr | Pytanie (źródło) | Skutek dla gry bez decyzji |
 |---|---|---|
@@ -131,7 +137,7 @@ Numeracja DEC-n. DEC-6 usunięta w rundzie 1 (zarzut 2): ECHO G3 dotyczy tłumac
 | Numer | Ustalenie |
 |---|---|
 | Q64 | ZNALEZIONE: TILE-YIELD-DTO (`runs/R-CLAUDE-DTO-NAZWY-PLONY-ROZPOZNANIE-20261221`, 10b §7) |
-| G3 | ZNALEZIONE: ECHO G3 w `git show 31fb0ac5:dyspozycje/rust-port/REJESTR-RUST.md:4196` (sekcja „ECHO G — DATA-ID”, ta sama co G1, G2, G4): „wektory webowe bez regeneracji — warstwa tłumacząca nazwa PL→id w harnessie testów”. Zakres: tłumaczenie nazw przy DATA-ID; tekst nie mówi o repinie danych. Repin do pinu `07d2fbd72` jest wiernym przeniesieniem webu (web = źródło prawdy; precedens: commit `bac05bbd` DATA-REPIN-BUDYNKI-B, pin `07d2fbd72`, razem z generatorem wektorów `gen-budynki-b-vectors.mjs`), więc nie jest decyzją właściciela. Zastrzeżenie: jeśli właściciel czyta „bez regeneracji” jako zasadę ogólną, obejmuje też 17b (wektory ekonomii) i wtedy wraca jako DEC. Wpis „CZĘŚCIOWO” z `runs/R-CLAUDE-DATA-ID-ROZPOZNANIE-20261221/raport-10-operator-r1.md:61` zastąpiony tym wierszem. |
+| G3 | ZNALEZIONE: ECHO G3 w `git show 31fb0ac5:dyspozycje/rust-port/REJESTR-RUST.md:4196` (sekcja „ECHO G — DATA-ID”, ta sama co G1, G2, G4): „wektory webowe bez regeneracji — warstwa tłumacząca nazwa PL→id w harnessie testów”. Zakres: tłumaczenie nazw przy DATA-ID; tekst nie mówi o repinie danych. Repin do pinu `07d2fbd72` jest wiernym przeniesieniem webu (web = źródło prawdy; precedens: commit `bac05bbd` DATA-REPIN-BUDYNKI-B, pin `07d2fbd72`, razem z generatorem wektorów `gen-budynki-b-vectors.mjs`), więc nie jest decyzją właściciela. Zastrzeżenie: jeśli właściciel czyta „bez regeneracji” jako zasadę ogólną, obejmuje też 16a, 16b, 17a, 17b i 19g (pełna lista w §3) i wtedy wraca jako DEC. Wpis „CZĘŚCIOWO” z `runs/R-CLAUDE-DATA-ID-ROZPOZNANIE-20261221/raport-10-operator-r1.md:61` zastąpiony tym wierszem. |
 | Q46 | CZĘŚCIOWO: jedna wzmianka (`runs/R-CLAUDE-I18N-ROZPOZNANIE-20261221/raport-10-operator-r1.md:106`); treść brak; DEC-9 |
 | Q76 | CZĘŚCIOWO: wzmianka (`runs/R-CLAUDE-DATA-ID-ROZPOZNANIE-20261221/raport-10-operator-r1.md:73`) |
 | Q9, Q9-B, Q18, Q41 | NIEZNALEZIONE w `runs/`. Występują jako etykiety w `dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md:120-122,130` (poz. 4, 5, 6, 14). Inne „Q9”/„Q18” w repo dotyczą innych tematów |
