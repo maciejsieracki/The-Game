@@ -37,6 +37,8 @@
       case 'pointermove':
         return { kind: 'mouseMove', x: px(e.clientX, dpr), y: px(e.clientY, dpr) };
       case 'pointerup':
+        // Web canvas `mouseup` (main.ts:32352 @07d2fbd72): a click needs the button and the point.
+        return { kind: 'mouseRelease', button: e.button, x: px(e.clientX, dpr), y: px(e.clientY, dpr) };
       case 'pointercancel':
         return { kind: 'mouseUp' };
       case 'wheel':

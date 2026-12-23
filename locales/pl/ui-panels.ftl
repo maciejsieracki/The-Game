@@ -24,7 +24,7 @@ mtb-army = Wojsko
 mtb-build = Budowa ulepszeń
 
 # src/ui/powerOverlayHud.ts
-pow-subtitle = Siła imperium — punkty obiektywne (P-A) · ranking · Respekt %
+pow-subtitle = Siła imperium — punkty obiektywne · ranking · Respekt %
 pow-your-position = Twoja pozycja: {""}
 pow-of = {"."} z {""}
 pow-civs = {""} cywilizacji (uwzględnia nieodkryte)
