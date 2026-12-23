@@ -164,13 +164,29 @@ impl Window {
         image.unwrap_or_else(|| panic!("{what}: no image"))
     }
 
-    /// The world part of `World::render` into an offscreen texture. Fails on
-    /// a wgpu validation error, a stale draw list and an empty picture.
+    /// The picture of the current state. Fails on a wgpu validation error, a
+    /// stale draw list and an empty picture.
     fn render(&mut self) -> RgbaImage {
         assert!(
             test_draw_is_fresh(&self.world),
             "the cached draw list differs from the scene"
         );
+        let mut cache = std::mem::take(&mut self.cache);
+        let image = self.draw(&mut cache, None);
+        self.cache = cache;
+        // Pictures of the run for a look by eye (not checked).
+        if let Some(dir) = std::env::var_os("CIV_GPU3D_E2E_DIR") {
+            let name = format!("e2e-{:05.2}.png", self.now);
+            let path = std::path::Path::new(&dir).join(name);
+            image.save_png(&path).expect("png");
+        }
+        assert_picture(&image);
+        image
+    }
+
+    /// The world part of `World::render` into an offscreen texture, without
+    /// the objects whose label starts with `skip`.
+    fn draw(&self, cache: &mut GpuFrameCache, skip: Option<&str>) -> RgbaImage {
         let (w, h) = self.state.size();
         let scene = test_scene(&self.world);
         let camera = self.rig.pick_camera().expect("camera bound to the map");
@@ -180,6 +196,9 @@ impl Window {
         let mut objects = scene.object_batches(&zoom).expect("objects");
         objects.extend(scene.city_alert_batches(&camera, w, h).expect("alerts"));
         objects.extend(scene.route_label_batches(&camera, w, h).expect("route"));
+        if let Some(skip) = skip {
+            objects.retain(|b| !b.label.starts_with(skip));
+        }
         let (batches, clear) = scene.world_batches(&objects).expect("world");
         let effects = scene.frame_effects().expect("effects");
         let scope = self
@@ -195,20 +214,58 @@ impl Window {
             &SceneLights::web_roblox(),
             clear,
             &effects,
-            &mut self.cache,
+            cache,
         )
         .expect("render");
         let image = read_texture_rgba8(&self.ctx, &texture, w, h).expect("readback");
         let error = pollster::block_on(scope.pop());
         assert!(error.is_none(), "wgpu validation error: {error:?}");
-        // Pictures of the run for a look by eye (not checked).
-        if let Some(dir) = std::env::var_os("CIV_GPU3D_E2E_DIR") {
-            let name = format!("e2e-{:05.2}.png", self.now);
-            let path = std::path::Path::new(&dir).join(name);
-            image.save_png(&path).expect("png");
-        }
-        assert_picture(&image);
         image
+    }
+
+    /// `image`, the picture of the current state, shows the objects labelled
+    /// `label…` at the world point `at`: the same frame seen by the same
+    /// camera without them looks different there. Without such objects in the
+    /// draw list both pictures are the same, so one clearly different pixel
+    /// is enough (a city model partly covered by units is a few pixels).
+    fn assert_drawn(&self, image: &RgbaImage, label: &str, at: Waypoint) {
+        let without = self.draw(&mut GpuFrameCache::new(), Some(label));
+        let at = self.pixel_of(at);
+        let changed = changed_pixels(image, &without);
+        let count = changed.iter().filter(|p| near(**p, at)).count();
+        eprintln!("e2e: {label} covers {count} px of {}", changed.len());
+        assert!(count > 0, "{label} is not drawn at its place");
+    }
+
+    /// The model standing for the unit (not only its plate) is in `image`:
+    /// one model is shown per stack, so it can be of a companion of `id`.
+    fn assert_unit_drawn(&self, image: &RgbaImage, id: u64) {
+        let units = test_scene(&self.world).units().expect("units");
+        let at = self.token(id);
+        let on_hex = self.unit_hex(id);
+        let shown = self
+            .dto()
+            .units
+            .iter()
+            .filter(|u| hex(u.hex) == on_hex)
+            .map(|u| u.id.to_string())
+            .find(|u| units.token(u).is_some_and(|t| t.visible()))
+            .expect("a visible model of the stack");
+        let token = units.token(&shown).expect("token");
+        assert_eq!(token.position(), at, "the shown model is with the unit");
+        self.assert_drawn(image, &format!("unit:{shown}#"), at);
+    }
+
+    /// The model and the hex outline of the player's city are in `image`.
+    fn assert_city_drawn(&self, image: &RgbaImage) {
+        let dto = self.dto();
+        let me = dto.viewer.owner_id;
+        let city = dto.cities.iter().find(|c| c.owner_id == me);
+        let city = city.expect("a player city in the window frame");
+        let id = civ_renderer::view::city_id_string(city.id);
+        let at = self.placement(hex(city.hex));
+        self.assert_drawn(image, &format!("city:{id}#"), at);
+        self.assert_drawn(image, &format!("outline:{id}#"), at);
     }
 
     fn dto(&self) -> &RenderLayersDto {
@@ -317,6 +374,11 @@ fn assert_picture(image: &RgbaImage) {
     );
 }
 
+/// Pixels closer than a quarter of the window height.
+fn near(p: (f64, f64), q: (f64, f64)) -> bool {
+    (p.0 - q.0).hypot(p.1 - q.1) < f64::from(SIZE.1) * 0.25
+}
+
 /// Pixels that differ clearly between two frames.
 fn changed_pixels(a: &RgbaImage, b: &RgbaImage) -> Vec<(f64, f64)> {
     assert_eq!((a.width, a.height), (b.width, b.height));
@@ -379,8 +441,11 @@ fn new_game_move_end_turn_frames() {
         EngineCommand::FoundFirstCity { position: None },
     );
     let city_image = win.reload_frame("first city");
-    assert!(city_image != new_image, "the first city is not drawn");
-    assert!(win.dto().cities.iter().any(|c| c.owner_id == me));
+    assert!(
+        city_image != new_image,
+        "the picture did not change after the first city"
+    );
+    win.assert_city_drawn(&city_image);
     let turn = engine_turn(&engine);
     assert_eq!(win.dto().turn, turn);
 
@@ -389,9 +454,8 @@ fn new_game_move_end_turn_frames() {
     let (start, dest) = (win.placement(from), win.placement(to));
     assert_eq!(win.unit_hex(id), from);
     assert_eq!(win.token(id), start, "before the move");
+    win.assert_unit_drawn(&selected, id);
     let (a, b) = (win.pixel_of(start), win.pixel_of(dest));
-    let reach = f64::from(SIZE.1) * 0.25;
-    let near = |p: (f64, f64), q: (f64, f64)| (p.0 - q.0).hypot(p.1 - q.1) < reach;
     let marked = changed_pixels(&city_image, &selected);
     let marked = marked.iter().filter(|p| near(**p, a)).count();
     assert!(marked > 20, "the selection is not drawn ({marked} px)");
@@ -417,6 +481,7 @@ fn new_game_move_end_turn_frames() {
         assert!(now_left <= left, "the unit moves away from the destination");
         left = now_left;
         if ground_distance(token, start) > 1e-6 && now_left > 1e-6 {
+            win.assert_unit_drawn(&image, id);
             between.push(image);
         }
         assert!(win.now < 5.0, "the glide never ends");
@@ -424,6 +489,7 @@ fn new_game_move_end_turn_frames() {
     assert_eq!(win.token(id), dest, "the glide ends on the destination");
     assert_eq!(win.token(id), win.placement(engine_hex(&engine, id)));
     assert!(!between.is_empty(), "no frame between the hexes");
+    win.assert_unit_drawn(&last, id);
     // Only the unit moved: the picture changes around both ends of the way
     // and nowhere far from it.
     let changed = changed_pixels(&first, &last);
@@ -447,11 +513,13 @@ fn new_game_move_end_turn_frames() {
 
     // 4. End of turn after the glide.
     command(&engine, &handle, EngineCommand::AdvanceTurn);
-    win.reload_frame("end of turn");
+    let next = win.reload_frame("end of turn");
     assert_eq!(engine_turn(&engine), turn + 1);
     assert_eq!(win.dto().turn, turn + 1, "the window shows the new turn");
     assert!(!win.gliding());
     assert_eq!(win.unit_hex(id), engine_hex(&engine, id));
+    win.assert_unit_drawn(&next, id);
+    win.assert_city_drawn(&next);
 
     // 5. End of turn while the unit still glides: nothing hangs.
     let (id, _, to, _) = win.select_unit(&handle);
@@ -461,9 +529,11 @@ fn new_game_move_end_turn_frames() {
     assert!(win.gliding(), "in the middle of the second move");
     assert_ne!(win.token(id), win.placement(to));
     command(&engine, &handle, EngineCommand::AdvanceTurn);
-    win.reload_frame("end of turn during the glide");
+    let next = win.reload_frame("end of turn during the glide");
     assert_eq!(engine_turn(&engine), turn + 2);
     assert_eq!(win.dto().turn, turn + 2, "the window shows the new turn");
+    win.assert_unit_drawn(&next, id);
+    win.assert_city_drawn(&next);
     for _ in 0..5 {
         assert!(!win.gliding(), "a glide survived the end of the turn");
         assert_eq!(win.unit_hex(id), engine_hex(&engine, id));
