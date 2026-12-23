@@ -41,3 +41,12 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK 2026-12-23 16:35 UTC — rozstrzygnięcia działu po Obronie r1 (R-PROC §10)
+
+DECYZJA-1 (zarzut 1): rozszerzenie allowlisty o tools/i18n-overlay.mjs (pinnedBytes/expandDivergence) i tools/dom-harness/run-repin-ui2e.mjs zaakceptowane. K4 wymaga odstępstwa w bramkach, a bez tych zmian bramki bajtowe nie mają gdzie go odczytać.
+DECYZJA-2 (zarzut 2): 23 wpisy w i18n-visible-text.allow.json zaakceptowane. Luka „ten sam tekst w tym samym pliku” istniała wcześniej; detektor rozbudowuje poz. 12. Nie jest podstawą do FAIL.
+DECYZJA-3 (zarzut 3): test K3 nie jest tu wpinany w CI. Poz. 28 zmienia frontend-v2.yml tak, że uruchamia wszystkie *.test.mjs przez wyszukanie plików, więc test wejdzie sam. Dział sprawdzi to po integracji obu tematów.
+DECYZJA-4 (zakres K4): 6 kluczy (2 z K1 i 4 z K2) zgodnie z decyzją właściciela „usunąć numer zgłoszenia”.
+DECYZJA-5 (zarzut 5): „(P-A)” to nazwa metryki, nie numer zgłoszenia; zostaje bez zmian. Ewentualna zmiana brzmienia to osobna decyzja właściciela, poza tym tematem.
+Final Control uruchamia harness:newgame na stanie końcowym.
