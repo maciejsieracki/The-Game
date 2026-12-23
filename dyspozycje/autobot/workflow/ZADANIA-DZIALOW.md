@@ -23,7 +23,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 14. SIATKA-HEKSOW — linie siatki heksów (jeśli web je rysuje w 3D) — parytet lub nie dotyczy.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (nie dotyczy, bez kodu) -fc rust-port-wip/claude-d1-siatka-heksow-fc@37dea5d01
 15. PODSWIETLENIE-ZASIEGU-HIGH — dyski zasięgu/ataku w high vs web. + sprawdzić, czy zasięg kultury i religii jest rysowany w renderer/src/gpu (uwaga D1-14).
 16. JEDNOSTKI-WARIANTY-ERA — modele jednostek zależne od ery/cywilizacji vs web (scena units-era).
-17. MIASTA-ROZMIAR — modele miast wg populacji/ery vs web (scena cities-size).
+17. MIASTA-ROZMIAR — modele miast wg populacji/ery vs web (scena cities-size).  ↪ PRZEJĘTE przez orkiestratora 2026-12-23 R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223
 18. CUDA-MODELE-ROI — wszystkie modele cudów na mapie vs web (scena wonders).  ↪ PRZEJĘTE PRZEZ ORKIESTRATORA: R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223
 19. WYDAJNOSC-KLATKI-PROFIL — profil czasu klatki 168x120 (medium/high) po ostatnich zmianach, regresje > 10% → przyczyna.
 20. WEB-COMPARE-RAPORT-ZBIORCZY — raport wszystkich scen × presetów (tabela MAE/SSIM frame+ROI) jako artefakt CI.
@@ -166,3 +166,4 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 20. SYMULACJA-100-TUR — test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki.
 21. ULEPSZENIA-BUDOWA-SILNIK — [HAIKU/high] PILNE (blokuje D3-2): komendy budowy/cofnięcia ulepszenia i wieloturowa wycinka lasu jak web (main.ts:16172-16173, 16199-16200: start, 3 tury, koniec, cofnięcie, wcześniejszy koniec przez założenie miasta), zapis map.improvements, stan w sejwie.  ▶ W TOKU 2026-12-23 08:40 UTC R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223
 22. PROFIL-SILNIKA-K5LOOP — [HAIKU/high] profilowanie obliczeń silnika w p6_k5loop_wiring_a_pin (165–178 s CPU) i przyspieszenie bez zmiany wyników (z D5-2).
+23. MARSZE-KONIEC-TURY — [HAIKU/high] silnik kontynuuje zaplanowane marsze w advance_turn jak web runPlannedMarchesAtPlayerEndTurn/applyMarchSegmentInstant (main.ts:31684-31700); dziś execute_march_segment_for_unit tylko z plan_march_to (playable_movement.rs:902).
