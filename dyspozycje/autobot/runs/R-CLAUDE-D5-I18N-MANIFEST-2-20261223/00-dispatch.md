@@ -40,3 +40,9 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK — ROZSTRZYGNIĘCIE PO OPERATORZE r1 (2026-12-23, runda 1/5 trwa)
+DECYZJA-1 (29 literałów newGameFlow.ts w i18n-visible-text.allow.json): wariant A z warunkiem. Literały istniały przed tematem, a bramka zobaczyła je dopiero po dodaniu znacznika, więc wpis nie ukrywa nowego długu. Zakaz podnoszenia wyłączeń nadal obowiązuje dla wszystkiego innego.
+K7 (nowe). Każdy z 29 literałów sklasyfikowany w raporcie, z miejscem użycia (plik:linia): (a) identyfikator lub wartość wewnętrzna, (b) tłumaczony przy rysowaniu (wskazać wywołanie), (c) widoczny po polsku także w EN = dług. Dla grupy (c) dowód z harnessu lub kodu, że gracz to widzi, i lista do poz. 12 (I18N-TEKSTY-UI-B). Tłumaczenia w tym temacie nie dodawać.
+DECYZJA-2: zmiana definicji sha newGameFlow.ts (postać po odwróceniu nakładką, jak w pozostałych plikach) jest dopuszczalna, jeśli Evaluator potwierdzi, że bajty pliku różnią się tylko importem. Uzasadnienie wyłączeń na poziomie pliku i klasy wystarcza, gdy każda klasa ma podaną liczbę linii.
+K4 wymaga testu: „mutacje ręczne” nie wystarczą, bramka wzrostu ma mieć test uruchamiany z node --test.
