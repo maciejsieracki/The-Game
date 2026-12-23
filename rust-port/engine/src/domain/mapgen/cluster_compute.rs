@@ -605,7 +605,7 @@ pub fn compute_clusters(
         },
         Some(&sea_dist),
         min_sea_dist,
-        &ladowe,
+        &ladowe_player,
         &HOOKS,
     );
 
