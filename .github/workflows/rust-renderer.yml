@@ -214,8 +214,10 @@ jobs:
       # 0.63 / 0.9871 (medium: 0.17 / 0.9913 and 0.14 / 0.9927);
       # worst ROI SSIM 0.9692 unit@12,5 (medium 0.9673 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today 31 of the 34 scenes of `run.sh --list-scenes` (the other
-      # three: fog_edge, clouds_low, clouds_medium). `animals` joined
+      # high, today 33 of the 35 scenes of `run.sh --list-scenes` (the other
+      # two: fog_edge, shore). clouds_low and clouds_medium set their own lower
+      # quality, so web and Rust draw them without MSAA: their reference is
+      # llvmpipe with 0 samples (reference.mjs). `animals` joined
       # with the llvmpipe reference: its cattle ROI animal@10,8 (20x19 px, 4
       # SSIM windows) had SSIM 0.8597 < 0.90 against SwiftShader and has
       # 0.9522 now (tools/web_compare/README.md). The four wonders* scenes
@@ -226,10 +228,10 @@ jobs:
       # stack:101; labels_max, 4K window: 0.9401 plate:101, was 0.8953
       # against SwiftShader). cities-size (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223)
       # joined the list as well.
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 31 scenes)
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 33 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max clouds_low clouds_medium
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |

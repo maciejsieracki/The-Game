@@ -500,6 +500,8 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
     version: gl.getParameter(gl.VERSION),
     samples: gl.getParameter(gl.SAMPLES),
     antialias: gl.getContextAttributes()?.antialias ?? null,
+    // The option `buildScene` got (absent = its default, medium).
+    renderQuality: opts?.renderQuality ?? 'medium',
   };
   w.__CAM = { ...zoomInfo, pos: res.camera.position.toArray(), fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
