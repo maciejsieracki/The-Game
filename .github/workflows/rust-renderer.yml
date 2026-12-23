@@ -33,7 +33,9 @@ jobs:
   linux:
     name: Format, clippy and tests (no GPU)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 30 (was 20): CI baseline ~13 min + apt ~1 min + full gpu tests on
+    # lavapipe 312-331 s = ~20 min, i.e. at the old limit (R2-1, K5).
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: rust-port/renderer
