@@ -14,6 +14,7 @@ import vm from 'node:vm';
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const SCRIPT = readFileSync(here('../../public/map3d/input.js'), 'utf8');
 const CLICKS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map-click.json'), 'utf8'));
+const BATTLE_KEYS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/battle-keys.json'), 'utf8'));
 const FIXTURE = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map3d-input.json'), 'utf8'));
 
 function target() {
@@ -117,6 +118,15 @@ test('mouse gestures of the map click send the fixture payloads', () => {
     const { doc, calls } = load({ dpr });
     for (const [type, e] of events) doc.fire(type, e);
     assert.deepEqual(plain(calls.map((c) => c.args.input)), sent, `${name} @${dpr}`);
+  }
+});
+
+// The Rust test `gpu3d::siege_tests::battle_keys_do_what_the_fixture_says` replays the payloads.
+test('battle keys V, H and P send the fixture payloads, the keys without a port send what they did', () => {
+  for (const { dom, sent } of BATTLE_KEYS) {
+    const { win, calls } = load();
+    win.fire('keydown', dom);
+    assert.deepEqual(plain(calls.map((c) => c.args.input)), [sent], JSON.stringify(dom));
   }
 });
 
