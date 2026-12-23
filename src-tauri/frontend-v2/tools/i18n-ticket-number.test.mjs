@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { FluentResource } from '@fluent/bundle';
+import { expandDivergence } from './i18n-overlay.mjs';
 
 export const LOCALES = new URL('../../../locales/', import.meta.url);
 export const DIVERGENCE = JSON.parse(readFileSync(new URL('./i18n-web-divergence.json', import.meta.url), 'utf8'));
@@ -157,4 +158,16 @@ test('mutacja: numer zgłoszenia dopisany do kopii locales jest wykryty (K3)', (
 test('K4: odstępstwo od webu jest jawne, zadeklarowane i zgodne z locales', () => {
   const v = divergenceViolations();
   assert.deepEqual(v, [], v.join('\n'));
+});
+
+test('K4 w DOM: value zamieniane na webValue, także dla klucza ze zmienną Fluent (nit Evaluatora, run-repin-ui2e)', () => {
+  const pl = DIVERGENCE.entries.filter((e) => e.lang === 'pl');
+  const zakres = pl.find((e) => e.key === 'bmhd-zakres-0-max-ulepszenia');
+  const praca = pl.find((e) => e.key === 'bmhd-p-praca-ulepszenia-reczny');
+  const dom = '<span>Zakres 0–50% (własny, niezależny</span><i>(własny, niezależny zakres tego pola, także w trybie</i>';
+  const got = expandDivergence(dom, [zakres, praca]);
+  assert.equal(got.n, 2);
+  assert.equal(got.out, '<span>Zakres 0–50% (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny</span>'
+    + '<i>(P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny zakres tego pola, także w trybie</i>');
+  assert.equal(expandDivergence('<b>Zakres 0–7% (inny tekst)</b>', [zakres]).n, 0);
 });

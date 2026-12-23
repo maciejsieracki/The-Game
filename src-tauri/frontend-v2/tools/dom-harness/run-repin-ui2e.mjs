@@ -34,6 +34,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
+import { expandDivergence } from '../i18n-overlay.mjs';
 
 // K4 (R-CLAUDE-D5-I18N-NUMER-ZGLOSZENIA-20261223): świadome odstępstwa tekstu od webu z `i18n-web-divergence.json`.
 // Port w DOM ma `value` (bez numeru zgłoszenia), web ma `webValue`; przed porównaniem `value` jest zamieniane na
@@ -41,16 +42,8 @@ import { bundle } from './build.mjs';
 // zamian jest raportowana.
 const K4_DIVERGENCE = JSON.parse(readFileSync(new URL('../i18n-web-divergence.json', import.meta.url), 'utf8'))
   .entries.filter((e) => e.lang === 'pl');
-const k4Expand = (html) => {
-  let out = html;
-  let n = 0;
-  for (const d of K4_DIVERGENCE) {
-    const parts = out.split(d.value);
-    n += parts.length - 1;
-    out = parts.join(d.webValue);
-  }
-  return { out, n };
-};
+// Zmienne Fluent w `value` (np. `{ $MAX_ULEPSZENIA_P }`) są dopasowywane do dowolnego tekstu w DOM i przepisywane do `webValue`.
+const k4Expand = (html) => expandDivergence(html, K4_DIVERGENCE);
 
 // Z1 (r2): KAŻDY błąd poza ścieżką porównania (wyjątek/odrzucenie spoza `try`, np. `mkdtempSync` ENOENT) = EXIT 2,
 // nigdy domyślne EXIT 1 Node — EXIT 1 jest zarezerwowane dla „≥ 1 różnica” (czytane przez `mutate-repin-ui2e.mjs`).

@@ -63,6 +63,29 @@ function webPolishMessages(localesDir) {
   return messages;
 }
 
+/**
+ * K4 on rendered text: replaces each declared `value` in `text` by its `webValue`. A Fluent variable (`{ $X }`) in `value`
+ * matches any text and its rendered value is copied into `webValue`, so keys with variables expand as well.
+ * Returns the text and the number of replacements.
+ */
+export function expandDivergence(text, entries) {
+  let out = text;
+  let n = 0;
+  for (const d of entries) {
+    const names = [...d.value.matchAll(/\{ \$(\w+) \}/g)].map((m) => m[1]);
+    const pattern = d.value.split(/\{ \$\w+ \}/)
+      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('(.+?)');
+    out = out.replace(new RegExp(pattern, 'g'), (...m) => {
+      n += 1;
+      let web = d.webValue;
+      names.forEach((name, i) => { web = web.replaceAll(`{ $${name} }`, () => m[1 + i]); });
+      return web;
+    });
+  }
+  return { out, n };
+}
+
 /** Source escaping of a message text for a literal delimited by `quote`. */
 export function escapeFor(quote, text) {
   const out = text.replace(/\\/g, '\\\\').replace(/\n/g, '\\n');
