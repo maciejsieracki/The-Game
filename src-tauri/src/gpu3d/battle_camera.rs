@@ -517,6 +517,31 @@ mod tests {
             w.up(key);
         }
         assert_eq!((w.rig.focus_state(), w.rig.view_proj()), world);
+        // Wheel and drag must not reach the map under the battle either.
+        for input in [
+            WindowInput::Wheel {
+                x: 640.0,
+                y: 360.0,
+                delta_y: 100.0,
+            },
+            WindowInput::MouseDown {
+                button: 0,
+                x: 640.0,
+                y: 360.0,
+            },
+            // The first move only arms the drag, the second one pans.
+            WindowInput::MouseMove { x: 500.0, y: 300.0 },
+            WindowInput::MouseMove { x: 400.0, y: 250.0 },
+            WindowInput::MouseUp,
+        ] {
+            w.cmd(LoopCmd::Input(input.clone()));
+            w.frame();
+            assert_eq!(
+                (w.rig.focus_state(), w.rig.view_proj()),
+                world,
+                "{input:?} moved the world camera"
+            );
+        }
         // Still held when the battle ends.
         w.down("s");
         w.frame();
