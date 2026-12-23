@@ -42,6 +42,8 @@ pub mod move_anim;
 pub mod pacing;
 pub mod plate_pick;
 pub mod present;
+#[cfg(test)]
+mod resize_leak_tests;
 pub mod runtime;
 pub mod scene;
 pub mod state_event;
