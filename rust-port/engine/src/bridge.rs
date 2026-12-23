@@ -1192,8 +1192,9 @@ fn city_panel_for_seat(
 /// get the same rejection, so the answer does not reveal that a hidden unit exists. A foreign unit without a map entry
 /// is in no visible hex: with fog on it is hidden the same way, with fog off it is answered (web `units`).
 ///
-/// DELIBERATE DEVIATION FROM WEB, NOT PARITY (decision D2 of dispatch round 2): on the web click path a foreign unit is
-/// not gated by fog. `main.ts:32384` takes the clicked hex from `pickMapTarget` (`main.ts:2184-2190`, no fog check),
+/// DELIBERATE DEVIATION FROM WEB, NOT PARITY (owner decision of 2026-12-23, karta jednostki w mgle: the card of a foreign
+/// unit is shown only when the unit is visible; the web shows it after a click, which reveals the fog of war): on the web
+/// click path a foreign unit is not gated by fog. `main.ts:32384` takes the clicked hex from `pickMapTarget` (`main.ts:2184-2190`, no fog check),
 /// `main.ts:32671` takes `unitAtRepresentative(hit.q, hit.r, units, ...)` on the full unit list, and with no unit selected
 /// `main.ts:32713` calls `offerForeignUnitInteraction` (`main.ts:13308`) -> `onInfo` `inspectForeignUnit` (`main.ts:13322`,
 /// `main.ts:7073`) -> `buildUnitContextPanelMessage` (`main.ts:6993`) without a visibility check. So the web shows the card
@@ -2622,6 +2623,8 @@ mod unit_card_bridge_tests {
 
     /// A foreign unit on a hex the active seat does not see is rejected with the SAME answer as an unknown id, so the
     /// rejection does not reveal that the hidden unit exists (web: a hidden unit has no token, `unitsVisibleOnMap`).
+    /// This is the owner decision of 2026-12-23 (karta obcej jednostki tylko wtedy, gdy jest widoczna): a conscious
+    /// deviation from the web click path (see the doc of `unit_card_for_unit`), not a parity claim.
     #[test]
     fn hidden_foreign_and_unknown_units_get_the_same_rejection() {
         let adapter = CivEngineAdapter::with_fixture_map();
@@ -2769,8 +2772,8 @@ mod city_panel_bridge_tests {
     use civ_engine::domain::playable::PlayableFogSession;
     use civ_engine::domain::terrain::city_range_for_population;
     use civ_view_model::{
-        GAP_GARNIZON, GAP_KOLEJKA_PRODUKCJI, GAP_KULTURA, GAP_PLONY_BILANS, GAP_POPULACJA_W_TURZE,
-        GAP_RELIGIA, GAP_ZYWNOSC_WZROST,
+        GAP_BUDYNKI_BUDOWA, GAP_KOLEJKA_PRODUKCJI, GAP_KULTURA, GAP_PLONY_BILANS,
+        GAP_POPULACJA_W_TURZE, GAP_RELIGIA, GAP_ZYWNOSC_WZROST,
     };
 
     /// The panel of `state` as the adapter's session sees it (its fog session, read-only).
@@ -2826,6 +2829,116 @@ mod city_panel_bridge_tests {
         assert!(panel.built_building_ids.is_empty());
     }
 
+    /// Web vectors of the garrison count (`city_panel_gen_web_vectors.mjs`, field `garrison`): `unitsOnCityHexForLaw`
+    /// (`armyMerge.ts:1207`, the web `gCount`, `cityPanel.ts:3495`) run on these units. Row: (case, city q, city r,
+    /// city owner, units (owner, q, r, oblegaCityId), web count). Generated from the web code, not typed by hand.
+    /// One unit of a garrison vector: (owner id, q, r, `oblegaCityId`; `Some("")` is falsy as on the web).
+    type GarrisonUnit = (u64, u16, u16, Option<&'static str>);
+    /// One garrison vector: (case, city q, city r, city owner, units, web count).
+    type GarrisonCase = (&'static str, u16, u16, u64, &'static [GarrisonUnit], u32);
+    const WEB_GARRISON: &[GarrisonCase] = &[
+        (
+            "wlasne-miasto-z-oblegajacym",
+            3,
+            4,
+            1,
+            &[
+                (1, 3, 4, None),
+                (1, 3, 4, None),
+                (1, 3, 4, Some("c9")),
+                (2, 3, 4, None),
+                (1, 3, 5, None),
+            ],
+            2,
+        ),
+        (
+            "miasto-drugiego-wlasciciela",
+            10,
+            2,
+            2,
+            &[
+                (2, 10, 2, None),
+                (2, 10, 2, None),
+                (2, 10, 2, None),
+                (2, 10, 2, Some("c4")),
+                (1, 10, 2, None),
+            ],
+            3,
+        ),
+        (
+            "pusty-heks",
+            0,
+            0,
+            1,
+            &[(1, 1, 0, None), (2, 0, 0, None)],
+            0,
+        ),
+        (
+            "pusty-napis-i-brak-oblegania",
+            7,
+            9,
+            1,
+            &[(1, 7, 9, Some("")), (1, 7, 9, None)],
+            2,
+        ),
+    ];
+
+    /// The garrison count equals the web count on every vector. The state is rebuilt from the vector: the city on its
+    /// hex with its owner, the units with their owners and positions, and the besieging ones (non-empty
+    /// `oblegaCityId`, web `!u.oblegaCityId`) in `oblega_city_by_unit`.
+    #[test]
+    fn garrison_count_matches_the_web_vectors() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        for &(name, city_q, city_r, owner, units, web) in WEB_GARRISON {
+            let mut state = adapter.state().clone();
+            let template = state.units[0].clone();
+            state.cities[0].position = PositionDto::new(city_q, city_r);
+            state.cities[0].owner_id = civ_engine::domain::PlayerId::new(owner);
+            let city_id = state.cities[0].id;
+            state.units.clear();
+            state.oblega_city_by_unit.clear();
+            for (index, &(unit_owner, q, r, oblega)) in units.iter().enumerate() {
+                let mut unit = template.clone();
+                unit.id = civ_engine::domain::UnitId::new(
+                    1000 + u64::try_from(index).expect("small index"),
+                );
+                unit.owner_id = civ_engine::domain::PlayerId::new(unit_owner);
+                unit.position = PositionDto::new(q, r);
+                if oblega.is_some_and(|city| !city.is_empty()) {
+                    state.oblega_city_by_unit.insert(unit.id, city_id);
+                }
+                state.units.push(unit);
+            }
+            let panel = civ_engine::domain::city_panel::city_panel_dto(&state, city_id.get())
+                .expect("the vector city is in the state");
+            assert_eq!(panel.garrison_count, f64::from(web), "case {name}");
+        }
+    }
+
+    /// Through the bridge: an own unit on the city hex is counted; a foreign unit on that hex and an own unit on
+    /// another hex are not.
+    #[test]
+    fn panel_garrison_counts_only_own_units_on_the_city_hex() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        let mut state = adapter.state().clone();
+        let id = own_city(&mut state, &fog);
+        let city_position = state.cities[0].position;
+        let other_hex = PositionDto::new(city_position.x() + 1, city_position.y());
+        let mut own_on_city = state.units[0].clone();
+        own_on_city.owner_id = fog.active_seat;
+        own_on_city.position = city_position;
+        let mut foreign_on_city = own_on_city.clone();
+        foreign_on_city.id = civ_engine::domain::UnitId::new(own_on_city.id.get() + 1);
+        foreign_on_city.owner_id = civ_engine::domain::PlayerId::new(2);
+        let mut own_elsewhere = own_on_city.clone();
+        own_elsewhere.id = civ_engine::domain::UnitId::new(own_on_city.id.get() + 2);
+        own_elsewhere.position = other_hex;
+        state.units = vec![own_on_city, foreign_on_city, own_elsewhere];
+        let panel = panel_of(&state, &adapter, id).expect("own city");
+        assert_eq!(panel.garrison_count, 1.0);
+    }
+
     /// The gaps are exactly the seven named fields the state does not carry; none of them is a value.
     #[test]
     fn panel_names_every_field_the_state_does_not_carry() {
@@ -2843,7 +2956,7 @@ mod city_panel_bridge_tests {
                 GAP_POPULACJA_W_TURZE,
                 GAP_KULTURA,
                 GAP_RELIGIA,
-                GAP_GARNIZON,
+                GAP_BUDYNKI_BUDOWA,
             ]
         );
         civ_view_model::validate_city_panel(&panel).expect("answer is valid");
@@ -3009,6 +3122,7 @@ mod city_panel_bridge_tests {
         assert!(v["population"].is_number());
         assert!(v["rangeRadius"].is_number());
         assert!(v["builtBuildingIds"].is_array());
+        assert!(v["garrisonCount"].is_number());
         assert_eq!(v["gaps"].as_array().map(Vec::len), Some(7));
     }
 }

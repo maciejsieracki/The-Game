@@ -3,8 +3,12 @@
 //
 // Uruchomienie (z dowolnego katalogu; pin domyslnie 07d2fbd72):
 //   node rust-port/engine/tests/city_panel_gen_web_vectors.mjs [--pin <sha>] > /dev/null
-// Wynik (JSON na stdout): `cityRangeForPopulation(pop)` dla kazdego przypadku z `POPULATIONS` oraz stale
-// `CITY_RANGE_MIN` / `CITY_RANGE_CAP` z `gra/data/miasto-params.json`.
+// Wynik (JSON na stdout):
+// * `cases`: `cityRangeForPopulation(pop)` dla kazdego przypadku z `POPULATIONS` oraz stale `CITY_RANGE_MIN` /
+//   `CITY_RANGE_CAP` z `gra/data/miasto-params.json`;
+// * `garrison`: liczba `unitsOnCityHexForLaw(units, q, r, owner).length` (web `gCount`, `cityPanel.ts:3495`, hak
+//   `getUnitsAt`, `main.ts:9335`) dla kazdego przypadku z `GARRISON_CASES`; funkcja wyciagnieta z
+//   `gra/src/game/armyMerge.ts:1207` (AST, transpilacja, wykonanie w Node).
 //
 // Zrodla weba: WYLACZNIE `git show <pin>:<sciezka>` (nic z dysku roboczego). Parser i transpilacja TS pakietem
 // `typescript` z src-tauri/frontend-v2/node_modules (albo katalog z TYPESCRIPT_MODULE).
@@ -56,6 +60,40 @@ const okolica = new Function('miastoParams', `${jsCode}\nreturn { cityRangeForPo
 const POPULATIONS = [0, 1, 2, 4, 5, 6, 9, 10, 11, 14, 15, 16, 20, 40, 3.7, 4.999, -1, -0.5];
 
 const cases = POPULATIONS.map(pop => ({ population: pop, web: okolica.cityRangeForPopulation(pop) }));
+
+// Funkcja `unitsOnCityHexForLaw` (`armyMerge.ts:1207`): czysta, bez importow poza typem `RuntimeUnit`.
+const armySrc = show('gra/src/game/armyMerge.ts');
+const armySf = ts.createSourceFile('armyMerge.ts', armySrc, ts.ScriptTarget.ES2020, true);
+const lawFn = armySf.statements.find(st => ts.isFunctionDeclaration(st) && st.name?.text === 'unitsOnCityHexForLaw');
+if (!lawFn) throw new Error('armyMerge.ts: unitsOnCityHexForLaw not found');
+const lawJs = ts.transpileModule(lawFn.getText(armySf).replace(/^export /, ''), {
+  compilerOptions: { module: ts.ModuleKind.None, target: ts.ScriptTarget.ES2020 },
+}).outputText;
+const unitsOnCityHexForLaw = new Function(`${lawJs}\nreturn unitsOnCityHexForLaw;`)();
+
+// Przypadki garnizonu: miasta na heksach o wspolrzednych nieujemnych (port trzyma pozycje jako u16). Jednostka:
+// [ownerId, q, r, oblegaCityId] - `oblegaCityId` `undefined` albo napis (`''` = falsy, jak w webie).
+const u = (ownerId, q, r, oblegaCityId) => (oblegaCityId === undefined ? { ownerId, q, r } : { ownerId, q, r, oblegaCityId });
+const GARRISON_CASES = [
+  { name: 'wlasne-miasto-z-oblegajacym', cityQ: 3, cityR: 4, ownerId: 1, units: [
+    u(1, 3, 4), u(1, 3, 4), u(1, 3, 4, 'c9'), u(2, 3, 4), u(1, 3, 5),
+  ] },
+  { name: 'miasto-drugiego-wlasciciela', cityQ: 10, cityR: 2, ownerId: 2, units: [
+    u(2, 10, 2), u(2, 10, 2), u(2, 10, 2), u(2, 10, 2, 'c4'), u(1, 10, 2),
+  ] },
+  { name: 'pusty-heks', cityQ: 0, cityR: 0, ownerId: 1, units: [u(1, 1, 0), u(2, 0, 0)] },
+  { name: 'pusty-napis-i-brak-oblegania', cityQ: 7, cityR: 9, ownerId: 1, units: [
+    u(1, 7, 9, ''), u(1, 7, 9),
+  ] },
+];
+const garrison = GARRISON_CASES.map(c => ({
+  name: c.name,
+  cityQ: c.cityQ,
+  cityR: c.cityR,
+  ownerId: c.ownerId,
+  units: c.units,
+  web: unitsOnCityHexForLaw(c.units, c.cityQ, c.cityR, c.ownerId).length,
+}));
 process.stdout.write(
   `${JSON.stringify(
     {
@@ -65,6 +103,7 @@ process.stdout.write(
       paramsBaza: params.zasieg_okolicy_baza?.wartosc,
       paramsMax: params.zasieg_okolicy_max?.wartosc,
       cases,
+      garrison,
     },
     null,
     1,

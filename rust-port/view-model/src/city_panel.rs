@@ -11,27 +11,37 @@ use serde::{Deserialize, Serialize};
 /// Luka: kolejka produkcji gracza (web `getProduction`, `cityPanel.ts:340`). Stan silnika nie ma kolejki
 /// produkcji miasta gracza; kolejka powstaje w D6-29 (porządek miast w D6-34).
 pub const GAP_KOLEJKA_PRODUKCJI: &str = "kolejkaProdukcji";
-/// Luka: bilans plonów miasta (Praca, Pieniądz, Nauka, Kultura, Żywność; web `computeView`,
-/// `cityPanel.ts:1283`). Funkcje portu liczące plony nie są sprawdzone z wejściami panelu (pracujące kafelki,
-/// racje, mnożniki Porządku), więc żadna wartość plonów nie jest podawana.
+/// Luka: bilans plonów miasta (Praca, Pieniądz, Nauka, Kultura, Żywność; web `computeView`, `cityPanel.ts:1283`,
+/// które woła `cityYieldPerTurn`, `economy.ts:832`). Stan silnika nie niesie wejść tego rachunku: pracujących
+/// kafelków (web `cityWorkedTilesForEconomy`, `turn-economy.ts:633`; port liczy je prywatnie w `turn_economy_loop.rs`
+/// z wejść tury, nie z `PlayableState`), podziału handlu i pracy miasta (`toEconomyCity`, `turn-economy.ts:1009`;
+/// `PlayableCity` nie ma tych pól), mnożników Porządku (`cfg.getOrderYieldMults`, `cityPanel.ts:1362`), premii tras
+/// i ręcznej pracy (`ctx.premiaHandluTrasHandlowych`, `ctx.additionalTax`), badań właściciela (`researched_techs_by_owner`,
+/// pusty w produkcyjnym stanie, `turn_war_inputs.rs:103`), dostępu do złota (`cityPanel.ts:1327`) i administratora
+/// miasta (`cityPanel.ts:1333`). Żadna wartość plonów nie jest podawana.
 pub const GAP_PLONY_BILANS: &str = "plonyBilans";
-/// Luka: bilans żywności netto (`bilansLokalny`, `cityPanel.ts:1400`) i wzrost ludności (`cityPanel.ts:1736`).
-/// Zależą od tej samej nieprzeniesionej części co [`GAP_PLONY_BILANS`] oraz od postępu wzrostu, którego
-/// stan miasta nie niesie.
+/// Luka: bilans żywności netto (`bilansLokalny = zywnoscBrutto - kosztRacji`, `cityPanel.ts:1400`) i wzrost ludności
+/// (`computeGrowthPercentV85`, `cityPanel.ts:1736`). Oprócz wejść z [`GAP_PLONY_BILANS`] brakuje poziomu racji
+/// (`getCityRationLevel`, `cityPanel.ts:1382`), stanu Porządku (szczęście i `citizenUpkeep` z `resolveOrderState`),
+/// stanu bogactwa miasta (`City.wealthState`) i postępu wzrostu (`City.wzrostUlamkowy`, `cityPanel.ts:1448`).
 pub const GAP_ZYWNOSC_WZROST: &str = "zywnoscIWzrost";
 /// Luka: populacja w stanie jest wartością z ostatniej zapisanej chwili. `PlayableState` nie symuluje fazy
 /// Economy, więc populacja nie rośnie między turami (`PlayableCity::population`, znana luka). Wartość
 /// [`CityPanelDto::population`] jest więc wartością stanu, nie wzrostem na żywo.
 pub const GAP_POPULACJA_W_TURZE: &str = "populacjaWTurze";
 /// Luka: skumulowana kultura miasta (web `kultura_skumulowana`, sekcja Kultura, `cityPanel.ts:4018`).
-/// `PlayableCity::culture` istnieje w stanie, ale nie rośnie między turami (znana luka), więc nie jest podawana.
+/// `PlayableCity::culture` istnieje w stanie, ale nie rośnie między turami (`playable.rs:457`, brak fazy Economy),
+/// więc jego wartość nie jest kulturą z gry i nie jest podawana.
 pub const GAP_KULTURA: &str = "kultura";
-/// Luka: stan religii miasta (web `getReligionState`, `cityPanel.ts:410`, `computeOrderStateLocal`,
-/// `cityPanel.ts:3286`). Silnik nie niesie tego stanu w formie, z której wynik byłby zgodny z webem.
+/// Luka: religia miasta (web `getReligionState`, `main.ts:8924`, pola panelu `cityPanel.ts:4145-4150`). Składy
+/// wyznań są w `stores.religion_by_city` (`playable.rs:1062`), który w produkcyjnym stanie jest pusty
+/// (`turn_war_inputs.rs:103`), a przyrost wiernych (web `przyrostWiernych` z `getReligionState`, `main.ts:8924`, `cityPanel.ts:1822`) nie jest
+/// w stanie. Bez tego nie ma zgodnego stanu religii miasta.
 pub const GAP_RELIGIA: &str = "religia";
-/// Luka: garnizon (web `getUnitsAt` i liczba `gCount`, `cityPanel.ts:350` i `:3495`). Parytet liczby jednostek
-/// w garnizonie nie jest sprawdzony, więc nie jest podawany.
-pub const GAP_GARNIZON: &str = "garnizon";
+/// Luka: budynki miasta (lista [`CityPanelDto::built_building_ids`]). Lista czyta `stores.buildings_by_city`, który
+/// w produkcyjnym stanie jest pusty, bo silnik nie ma jeszcze budowy budynków (`turn_war_inputs.rs:103`, D3-2).
+/// Pusta lista znaczy wtedy "stan bez budowy", a nie "brak budynków w grze", więc luka jest jawna.
+pub const GAP_BUDYNKI_BUDOWA: &str = "budynkiBudowa";
 
 /// Wszystkie znane nazwy luk (kolejność jak w tabeli raportu). [`validate_city_panel`] odrzuca inne.
 pub const KNOWN_CITY_PANEL_GAPS: [&str; 7] = [
@@ -41,7 +51,7 @@ pub const KNOWN_CITY_PANEL_GAPS: [&str; 7] = [
     GAP_POPULACJA_W_TURZE,
     GAP_KULTURA,
     GAP_RELIGIA,
-    GAP_GARNIZON,
+    GAP_BUDYNKI_BUDOWA,
 ];
 
 /// Treść panelu miasta (odpowiedź `GetCityPanel`, klucz `cityPanel`).
@@ -63,9 +73,14 @@ pub struct CityPanelDto {
     /// Liczy go `terrain::city_range_for_population` z parametrów `miasto-params.json`.
     pub range_radius: f64,
     /// Id zbudowanych budynków w kolejności stanu (web `getBuiltBuildingIds`, `main.ts:30814`:
-    /// `cityBuilt.get(cityId) ?? []`). Pusta lista = brak budynków (nie luka).
+    /// `cityBuilt.get(cityId) ?? []`). Brak wpisu w stanie = pusta lista. Patrz [`GAP_BUDYNKI_BUDOWA`]: sama lista
+    /// jest stanem, nie pełnym stanem gry.
     pub built_building_ids: Vec<String>,
-    /// Nazwy luk ([`GAP_KOLEJKA_PRODUKCJI`] … [`GAP_GARNIZON`]): dane panelu, których ta odpowiedź NIE podaje.
+    /// Liczba jednostek w garnizonie miasta (web `gCount`, `cityPanel.ts:3495`: `getUnitsAt(q, r).length`, czyli
+    /// `unitsOnCityHexForLaw`, `armyMerge.ts:1207`): jednostki właściciela miasta na jego heksie, bez oblegających.
+    /// Liczy ją `order_effects_lane::count_law_garrison_on_city_hex`.
+    pub garrison_count: f64,
+    /// Nazwy luk ([`GAP_KOLEJKA_PRODUKCJI`] … [`GAP_BUDYNKI_BUDOWA`]): dane panelu, których ta odpowiedź NIE podaje.
     /// Pusta = brak luk (wszystkie pola powyżej są policzone i sprawdzone).
     pub gaps: Vec<String>,
 }
@@ -113,6 +128,12 @@ pub fn validate_city_panel(panel: &CityPanelDto) -> Result<(), CityPanelInvalid>
     }
     if panel.range_radius < 0.0 {
         return Err(invalid("rangeRadius", "negative range"));
+    }
+    if !panel.garrison_count.is_finite() {
+        return Err(invalid("garrisonCount", "not a finite number"));
+    }
+    if panel.garrison_count < 0.0 {
+        return Err(invalid("garrisonCount", "negative garrison count"));
     }
     for (index, id) in panel.built_building_ids.iter().enumerate() {
         if id.is_empty() {

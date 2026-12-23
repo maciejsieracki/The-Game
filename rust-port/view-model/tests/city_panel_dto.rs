@@ -1,7 +1,7 @@
 //! R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: kształt JSON i walidacja `CityPanelDto` (`view-model/src/city_panel.rs`).
 
 use civ_view_model::{
-    validate_city_panel, CityId, CityPanelDto, HexCoord, PlayerId, GAP_GARNIZON,
+    validate_city_panel, CityId, CityPanelDto, HexCoord, PlayerId, GAP_BUDYNKI_BUDOWA,
     GAP_KOLEJKA_PRODUKCJI, GAP_KULTURA, GAP_PLONY_BILANS, GAP_POPULACJA_W_TURZE, GAP_RELIGIA,
     GAP_ZYWNOSC_WZROST, KNOWN_CITY_PANEL_GAPS,
 };
@@ -15,7 +15,7 @@ fn all_gaps() -> Vec<String> {
         GAP_POPULACJA_W_TURZE,
         GAP_KULTURA,
         GAP_RELIGIA,
-        GAP_GARNIZON,
+        GAP_BUDYNKI_BUDOWA,
     ]
     .iter()
     .map(|g| (*g).to_owned())
@@ -31,6 +31,7 @@ fn panel() -> CityPanelDto {
         population: 4.0,
         range_radius: 5.0,
         built_building_ids: vec!["koszary".to_owned(), "mur".to_owned()],
+        garrison_count: 2.0,
         gaps: all_gaps(),
     }
 }
@@ -48,9 +49,10 @@ fn json_keys_are_camel_case_and_exactly_the_contract_fields() {
             "population": 4.0,
             "rangeRadius": 5.0,
             "builtBuildingIds": ["koszary", "mur"],
+            "garrisonCount": 2.0,
             "gaps": [
                 "kolejkaProdukcji", "plonyBilans", "zywnoscIWzrost", "populacjaWTurze",
-                "kultura", "religia", "garnizon"
+                "kultura", "religia", "budynkiBudowa"
             ],
         })
     );
@@ -98,6 +100,16 @@ fn non_finite_and_negative_numbers_are_rejected_by_field() {
     p.range_radius = -0.5;
     let err = validate_city_panel(&p).expect_err("negative range");
     assert_eq!(err.reason, "negative range");
+
+    let mut p = panel();
+    p.garrison_count = f64::NAN;
+    let err = validate_city_panel(&p).expect_err("nan garrison");
+    assert_eq!(err.field, "garrisonCount");
+
+    let mut p = panel();
+    p.garrison_count = -1.0;
+    let err = validate_city_panel(&p).expect_err("negative garrison");
+    assert_eq!(err.reason, "negative garrison count");
 }
 
 #[test]

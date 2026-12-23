@@ -403,8 +403,9 @@ export interface EngineBridgeResponse<S = unknown> {
 
 /**
  * `CityPanelDto` z mostu (camelCase, `deny_unknown_fields`): tożsamość miasta, populacja ze stanu, zasięg
- * (`cityRangeForPopulation`), id zbudowanych budynków i nazwy luk. Pól plonów, żywności, kolejki, kultury, religii
- * i garnizonu NIE ma: każde z nich jest w `gaps` (R3D-D3-PANEL-MIASTA), nie jest zerem.
+ * (`cityRangeForPopulation`), id zbudowanych budynków, liczba garnizonu (`unitsOnCityHexForLaw`) i nazwy luk.
+ * Pól plonów, żywności, kolejki, kultury i religii NIE ma; budynki są w `gaps` jako niepełna lista (R3D-D3-PANEL-MIASTA).
+ * Pole z luką nie ma wartości i nie wolno go czytać jak zera.
  */
 export interface CityPanelBridgeDto {
   cityId: number;
@@ -414,6 +415,7 @@ export interface CityPanelBridgeDto {
   population: number;
   rangeRadius: number;
   builtBuildingIds: string[];
+  garrisonCount: number;
   gaps: string[];
 }
 

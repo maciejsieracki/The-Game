@@ -23,8 +23,8 @@ export const GAP_POPULACJA_W_TURZE = 'populacjaWTurze';
 export const GAP_KULTURA = 'kultura';
 /** Luka: stan religii miasta. */
 export const GAP_RELIGIA = 'religia';
-/** Luka: garnizon (liczba jednostek na heksie miasta). */
-export const GAP_GARNIZON = 'garnizon';
+/** Luka: budynki miasta (lista `builtBuildingIds`): stan silnika nie ma jeszcze budowy budynków, więc lista jest niepełna. */
+export const GAP_BUDYNKI_BUDOWA = 'budynkiBudowa';
 
 /** Wszystkie znane luki; nieznana nazwa w odpowiedzi jest błędem dekodowania. */
 export const KNOWN_CITY_PANEL_GAPS: readonly string[] = [
@@ -34,7 +34,7 @@ export const KNOWN_CITY_PANEL_GAPS: readonly string[] = [
   GAP_POPULACJA_W_TURZE,
   GAP_KULTURA,
   GAP_RELIGIA,
-  GAP_GARNIZON,
+  GAP_BUDYNKI_BUDOWA,
 ];
 
 /** Błąd dekodowania `cityPanel` (kształt, obce id, nieskończone liczby, nieznane luki). */
@@ -45,7 +45,17 @@ export class CityPanelDecodeError extends Error {
   }
 }
 
-const CITY_PANEL_KEYS = ['cityId', 'ownerId', 'name', 'hex', 'population', 'rangeRadius', 'builtBuildingIds', 'gaps'] as const;
+const CITY_PANEL_KEYS = [
+  'cityId',
+  'ownerId',
+  'name',
+  'hex',
+  'population',
+  'rangeRadius',
+  'builtBuildingIds',
+  'garrisonCount',
+  'gaps',
+] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -119,6 +129,7 @@ export function decodeCityPanelResponse(response: unknown, requestedCityId: numb
     population: nonNegativeFinite(raw.population, 'population'),
     rangeRadius: nonNegativeFinite(raw.rangeRadius, 'rangeRadius'),
     builtBuildingIds: [...built],
+    garrisonCount: nonNegativeFinite(raw.garrisonCount, 'garrisonCount'),
     gaps: [...gaps],
   };
 }
