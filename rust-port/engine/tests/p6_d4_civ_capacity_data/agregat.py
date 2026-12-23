@@ -2,10 +2,12 @@
 """Agregaty pomiaru D4 (macierz cywilizacji), przeliczane z surowych wierszy CSV.
 
 Uzycie (z katalogu tests/p6_d4_civ_capacity_data):
-    python3 agregat.py <plik_agregatu.csv> [<plik_tabeli.md>]
+    python3 agregat.py <plik_agregatu.csv> [<plik_tabeli.md>] [<plik_czasow_map.csv>]
 
 Wejscie: wszystkie pliki `<rozmiar>-<typ>.csv` z tego katalogu (wiersz na seed x udzial lądu x
-kombinacje zadan, zapisane przez `d4_capacity_measure`).
+kombinacje zadan, zapisane przez `d4_capacity_measure`). Kolumna `gen` = marker generatora sesji
+(1 = FAITHFUL, runda 1; 2 = CURRENT, runda 2). Wiersz `LIMIT_CZASU` = mapa przerwana limitem czasu
+generacji; nie wchodzi do rozkladow, liczona osobno jako `n_limit`.
 
 Zasady liczenia (jawne, zeby Evaluator mogl odtworzyc tabele bez zalozen):
 - Wiersz bez planu sesji (status inny niz OK: BRAK_KLASTRA_GRACZA, START_NIEPRZEJEZDNY, BLAD_*,
@@ -15,6 +17,8 @@ Zasady liczenia (jawne, zeby Evaluator mogl odtworzyc tabele bez zalozen):
 - Mediana = mediana dolna dla parzystego n (liczby calkowite).
 - `share_fits` = odsetek seedow, w ktorych zmiescilo sie wszystko, co zadano (cywilizacje i
   co najmniej `c_req` miast-panstw na kazda postawiona cywilizacje).
+- Mapa `LIMIT_CZASU` nie wchodzi do rozkladow (ani do odsetka seedow). Komorka z przerwanymi mapami
+  ma `n_limit > 0` i jest oznaczona w tabeli jako obciazona.
 - Poziomy kreatora (epoka kamien) sa wpisane tu z tych samych wartosci, co asercje testu
   `d4_capacity_wizard_levels_match_table` w p6_d4_civ_capacity.rs.
 """
@@ -39,6 +43,7 @@ POOL = 8  # epoch_civ_type_pool(kamien)
 SUFIT = 9  # max_miast_panstwa()
 
 OK = "OK"
+LIMIT = "LIMIT_CZASU"
 RAW_FILES = {f"{size}-{typ}.csv" for size in ("malenki", "maly", "standardowy") for typ in ("kontynenty", "wyspy")}
 THRESHOLDS = [("zapas", 0.90), ("ostrzejszy", 1.00), ("lagodniejszy", 0.50)]
 
@@ -105,7 +110,13 @@ def level_of_c(size, c):
     return "/".join(names)
 
 
+def limit_seeds_of(rows):
+    """Klucze (rozmiar, typ, land, seed) mapy przerwanej limitem czasu."""
+    return {(r["size"], r["typ"], r["land"], r["seed"]) for r in rows if r["status"] == LIMIT}
+
+
 def aggregate(rows):
+    limits = limit_seeds_of(rows)
     groups = defaultdict(list)
     for r in rows:
         key = (r["size"], r["typ"], int(r["land"]), r["k_label"], int(r["k_req"]), r["c_label"], int(r["c_req"]))
@@ -114,9 +125,23 @@ def aggregate(rows):
     out = []
     for key in sorted(groups, key=lambda k: (k[0], k[1], -k[2], k[4], k[6])):
         size, typ, land, k_label, k_req, c_label, c_req = key
-        rs = groups[key]
+        all_rs = groups[key]
+        n_limit = len({r["seed"] for r in all_rs if (r["size"], r["typ"], r["land"], r["seed"]) in limits})
+        gens = sorted({r["gen"] for r in all_rs})
+        # Mapy przerwane nie wchodza do rozkladow.
+        rs = [r for r in all_rs if r["status"] != LIMIT]
         seeds = {r["seed"] for r in rs}
         n = len(rs)
+        if n == 0:
+            out.append(
+                {
+                    "size": size, "typ": typ, "land": land, "k_label": k_label, "k_req": k_req,
+                    "c_label": c_label, "c_req": c_req, "poziom_k": level_of_k(size, k_req),
+                    "poziom_c": level_of_c(size, c_req), "n_seedow": 0, "n_wierszy": 0,
+                    "n_limit": n_limit, "gen": "/".join(gens), "share_fits": 0,
+                }
+            )
+            continue
         ok = [r for r in rs if r["status"] == OK]
         civs = [int(r["civs_placed"]) if r["status"] == OK else 0 for r in rs]
         cs = [int(r["cs_placed"]) if r["status"] == OK else 0 for r in rs]
@@ -136,6 +161,8 @@ def aggregate(rows):
                 "poziom_c": level_of_c(size, c_req),
                 "n_seedow": len(seeds),
                 "n_wierszy": n,
+                "n_limit": n_limit,
+                "gen": "/".join(gens),
                 "n_ok": len(ok),
                 "n_brak_gracza": sum(1 for r in rs if r["status"] == "BRAK_KLASTRA_GRACZA"),
                 "n_start_nieprzej": sum(1 for r in rs if r["status"] == "START_NIEPRZEJEZDNY"),
@@ -155,6 +182,7 @@ def aggregate(rows):
                 "share_fits": round(fits / n, 4),
                 "pend_kolizje_suma": sum(int(r["pend_kolizje"]) for r in rs),
                 "gen_ms_med": median_low([int(r["gen_ms"]) for r in rs]),
+                "gen_ms_max": max(int(r["gen_ms"]) for r in rs),
                 "plan_ms_med": median_low([int(r["plan_ms"]) for r in rs]),
             }
         )
@@ -163,12 +191,12 @@ def aggregate(rows):
 
 AGG_FIELDS = [
     "size", "typ", "land", "k_label", "k_req", "poziom_k", "c_label", "c_req", "poziom_c",
-    "n_seedow", "n_wierszy", "n_ok", "n_brak_gracza", "n_start_nieprzej", "n_blad",
+    "n_seedow", "n_wierszy", "n_limit", "gen", "n_ok", "n_brak_gracza", "n_start_nieprzej", "n_blad",
     "req_med", "ogr_pula",
     "civs_min", "civs_p10", "civs_med",
     "cs_min", "cs_p10", "cs_med",
     "cs_civ_min", "cs_civ_p10", "cs_civ_med",
-    "n_fits", "share_fits", "pend_kolizje_suma", "gen_ms_med", "plan_ms_med",
+    "n_fits", "share_fits", "pend_kolizje_suma", "gen_ms_med", "gen_ms_max", "plan_ms_med",
 ]
 
 
@@ -240,7 +268,7 @@ def build_table(agg):
         "(100%), zapas = co najmniej 90% seedow, łagodniejszy = co najmniej 50% seedow. Liczba to "
         "najwieksza wartosc, przy ktorej odpowiedni odsetek seedow zmiescil wszystko, co zadano. "
         "`(pula)` = limit daje pula cywilizacji epoki (8), `(sufit)` = sufit kreatora (9 miast-panstw), "
-        "`brak` = zaden poziom nie spelnil progu. Wyjasnienia i wnioski: 10-operator-r1.md."
+        "`brak` = zaden poziom nie spelnil progu. Wyjasnienia i wnioski: 14-operator-r2.md (runda 2); kolumna gen: 1 = generator FAITHFUL (runda 1), 2 = generator CURRENT (runda 2)."
     )
     lines.append("")
     for size in ["Malenki", "Mały", "Standardowy"]:
@@ -265,6 +293,12 @@ def build_table(agg):
                     lines.append(f"| {land}% | NIE_ZMIERZONO | NIE_ZMIERZONO | NIE_ZMIERZONO | NIE_ZMIERZONO | NIE_ZMIERZONO | NIE_ZMIERZONO | 0 |")
                     continue
                 n_seeds = max(a["n_seedow"] for a in cells)
+                n_limit = max(a["n_limit"] for a in cells)
+                gens = "/".join(sorted({g for a in cells for g in a["gen"].split("/")}))
+                seeds_txt = f"{n_seeds} (gen {gens})" + (f"; przerwane LIMIT_CZASU: {n_limit}" if n_limit else "")
+                if n_seeds == 0:
+                    lines.append(f"| {land}% | przerwane (LIMIT_CZASU) | przerwane | przerwane | przerwane | przerwane | przerwane | {seeds_txt} |")
+                    continue
                 civ0 = [annotate_civs(limit_civs_at_c(agg, size, typ, land, 0, t)) for _, t in variants]
                 civ_cmin = [annotate_civs(limit_civs_at_c(agg, size, typ, land, w["cs_min"], t)) for _, t in variants]
                 civ_cdef = [annotate_civs(limit_civs_at_c(agg, size, typ, land, w["cs_def"], t)) for _, t in variants]
@@ -273,10 +307,40 @@ def build_table(agg):
                 bez = max((a["n_brak_gracza"] for a in cells if a["c_req"] == 0), default=0)
                 lines.append(
                     f"| {land}% | {triple(civ0)} | {triple(civ_cmin)} | {triple(civ_cdef)} | "
-                    f"{triple(cs_kmin)} | {triple(cs_kdef)} | {bez} | {n_seeds} |"
+                    f"{triple(cs_kmin)} | {triple(cs_kdef)} | {bez} | {seeds_txt} |"
                 )
             lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"
+
+
+def check_unique(rows):
+    """Ten sam (rozmiar, typ, land, seed, kombinacja) nie moze wystapic dwa razy (np. dwa markery)."""
+    seen = set()
+    for r in rows:
+        key = (r["size"], r["typ"], r["land"], r["seed"], r["k_label"], r["c_label"])
+        if key in seen:
+            sys.exit(f"duplikat wiersza: {key} (sprawdz kolumne gen i pliki)")
+        seen.add(key)
+
+
+def slow_maps(rows):
+    """Jedna linia na mape: rozmiar, typ, land, seed, marker, czas generacji, status (do pozycji 15)."""
+    maps = {}
+    for r in rows:
+        key = (r["size"], r["typ"], int(r["land"]), int(r["seed"]), r["gen"])
+        maps.setdefault(key, (int(r["gen_ms"]), r["status"]))
+    return sorted(
+        ((k, ms, st) for k, (ms, st) in maps.items()),
+        key=lambda t: (t[0][0], t[0][1], t[0][2], t[0][3]),
+    )
+
+
+def write_slow_maps(path, maps):
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["size", "typ", "land", "seed", "gen", "gen_ms", "status"])
+        for (size, typ, land, seed, gen), ms, st in maps:
+            w.writerow([size, typ, land, seed, gen, ms, st])
 
 
 def main():
@@ -286,6 +350,11 @@ def main():
     rows = load_rows()
     if not rows:
         sys.exit("brak wierszy CSV w " + HERE)
+    check_unique(rows)
+    maps = slow_maps(rows)
+    if len(sys.argv) > 3:
+        write_slow_maps(sys.argv[3], maps)
+        print(f"czasy map: {len(maps)} map -> {sys.argv[3]}")
     rows, dropped = keep_complete_seeds(rows)
     if dropped:
         print(f"uwaga: odrzucono {dropped} niepelnych seedow (przerwany przebieg)")

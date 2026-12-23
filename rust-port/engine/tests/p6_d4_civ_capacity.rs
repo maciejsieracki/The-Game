@@ -23,23 +23,24 @@
 use std::io::Write as _;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::PathBuf;
-use std::time::Instant;
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
 
 use civ_engine::data::civilizations::{parse_civs, CivsFile};
 use civ_engine::domain::hex::HexCoord;
-use civ_engine::domain::map_generator::{GenOpts, GeneratedMap};
+use civ_engine::domain::map_generator::GeneratedMap;
 use civ_engine::domain::mapgen::cluster_compute::{
     build_cluster_spawn_plan, BuildClusterSpawnInput,
 };
 use civ_engine::domain::mapgen::params::{
-    civ_types_menu_for_map_label, default_land_fraction_percent_for_typ, default_player_civ_id,
-    default_start_epoch_id, epoch_civ_type_pool, max_miast_panstwa,
-    miasta_panstwa_menu_for_map_label, MenuBundle, StartEpochId,
+    civ_types_menu_for_map_label, default_player_civ_id, default_start_epoch_id,
+    epoch_civ_type_pool, max_miast_panstwa, miasta_panstwa_menu_for_map_label, MenuBundle,
+    StartEpochId,
 };
-use civ_engine::domain::playable::PlayableMap;
+use civ_engine::domain::playable::{PlayableMap, StartGameParams};
 use civ_engine::domain::playable_map_gen::{
-    playable_map_from_generated, session_city_name_pools, session_generated_map_with_features,
-    world_type_of, OWNER_ID_SHIFT, SESSION_MAP_GENERATOR_FAITHFUL,
+    playable_map_from_generated, session_city_name_pools, session_generated_map, OWNER_ID_SHIFT,
+    SESSION_MAP_GENERATOR_CURRENT, SESSION_MAP_GENERATOR_FAITHFUL,
 };
 use civ_engine::domain::start_position::{
     build_cluster_start_plan, land_hexes_from_terrain, min_city_distance_start_city_state,
@@ -52,7 +53,7 @@ const LAND_PERCENTS: [u32; 7] = [80, 70, 60, 50, 40, 30, 20];
 
 const CSV_HEADER: &str = "size,typ,land,seed,k_label,k_req,c_label,c_req,requested_typy,civs_raw,\
 cs_slots_raw,civ_slots_raw,pend_raw,pend_kolizje,status,civs_placed,cs_placed,cs_min_per_civ,fits,\
-gen_ms,plan_ms,blad";
+gen_ms,plan_ms,blad,gen";
 
 /// Jeden wiersz pomiaru: jeden seed, jeden udzial lądu, jedna kombinacja zadan.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -90,12 +91,14 @@ struct Row {
     gen_ms: u128,
     plan_ms: u128,
     blad: String,
+    /// Marker generatora sesji (`SESSION_MAP_GENERATOR_*`), ktorym powstala mapa tego wiersza.
+    gen: u8,
 }
 
 impl Row {
     fn csv_line(&self) -> String {
         format!(
-            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
             self.size,
             self.typ,
             self.land,
@@ -118,6 +121,7 @@ impl Row {
             self.gen_ms,
             self.plan_ms,
             self.blad,
+            self.gen,
         )
     }
 }
@@ -460,25 +464,67 @@ fn sanitize(text: &str) -> String {
         .collect()
 }
 
-/// Wszystkie wiersze dla jednego rozmiaru, typu swiata, udzialu lądu i seeda.
-fn rows_for_seed(size: &str, typ: &str, land: u32, seed: u32, combos: &[Combo]) -> Vec<Row> {
-    let civs = parse_civs().expect("civs.json musi sie parsowac");
-    let default_percent = default_land_fraction_percent_for_typ(world_type_of(typ));
-    let gen_opts = GenOpts {
-        world_density: None,
-        land_fraction_percent: (i64::from(land) != default_percent).then_some(land),
-    };
-    let t_gen = Instant::now();
-    let generated = session_generated_map_with_features(
-        size,
-        typ,
+/// Parametry sesji dla jednej mapy: rozmiar, typ swiata, seed i udzial lądu jawny (`custom`), tak jak
+/// kreator po zmianie suwaka. Liczniki cywilizacji i miast-panstw = domyslne z kreatora dla rozmiaru:
+/// generator uzywa ich tylko do wiosek (`pass_villages`), a mapa z `GeneratedMap` od nich nie zalezy
+/// (dowod w raporcie rundy 2). Kombinacje zadan ida osobno do rozmieszczenia klastrow.
+fn measure_params(size: &str, typ: &str, land: u32, seed: u32) -> StartGameParams {
+    let w = wizard_levels(size);
+    let mut params = StartGameParams {
+        map_size: size.to_owned(),
+        world_type_id: typ.to_owned(),
         seed,
-        &gen_opts,
-        SESSION_MAP_GENERATOR_FAITHFUL,
-    );
+        civ_types_count: u16::try_from(w.civ_def).expect("civ_def >= 0"),
+        city_states_count: u16::try_from(w.cs_def).expect("cs_def >= 0"),
+        land_fraction_percent: u8::try_from(land).expect("land <= 100"),
+        ..StartGameParams::default()
+    };
+    params.advanced.land_fraction_custom = true;
+    params
+}
+
+/// Generacja mapy sesji z markerem `marker` (`SESSION_MAP_GENERATOR_*`). Z `limit` generacja idzie
+/// w osobnym watku; po przekroczeniu limitu zwraca `Err(None)` (watek zostaje, proces konczy
+/// test i zamyka go razem z procesem; pomiar jest jednym seedem na proces).
+fn generate_for(
+    params: StartGameParams,
+    marker: u8,
+    limit: Option<Duration>,
+) -> Result<GeneratedMap, Option<String>> {
+    let Some(limit) = limit else {
+        return session_generated_map(&params, marker)
+            .map_err(|err| Some(format!("BLAD_GENERATORA:{err:?}")));
+    };
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        // Wynik nieistotny po zamknieciu kanalu (limit minal); blad wysylki ignorujemy.
+        let _ = tx.send(session_generated_map(&params, marker));
+    });
+    match rx.recv_timeout(limit) {
+        Ok(Ok(generated)) => Ok(generated),
+        Ok(Err(err)) => Err(Some(format!("BLAD_GENERATORA:{err:?}"))),
+        Err(_) => Err(None),
+    }
+}
+
+/// Wszystkie wiersze dla jednego rozmiaru, typu swiata, udzialu lądu i seeda.
+/// `limit`: limit czasu generacji mapy (`None` = bez limitu). Po przekroczeniu wiersze dostaja
+/// status `LIMIT_CZASU` (bez wynikow rozmieszczenia), a `gen_ms` = limit.
+fn rows_for_seed(
+    size: &str,
+    typ: &str,
+    land: u32,
+    seed: u32,
+    combos: &[Combo],
+    marker: u8,
+    limit: Option<Duration>,
+) -> Vec<Row> {
+    let civs = parse_civs().expect("civs.json musi sie parsowac");
+    let t_gen = Instant::now();
+    let generated = generate_for(measure_params(size, typ, land, seed), marker, limit);
     let gen_ms = t_gen.elapsed().as_millis();
     let (generated, map) = match generated {
-        Ok((generated, _)) => match playable_map_from_generated(&generated) {
+        Ok(generated) => match playable_map_from_generated(&generated) {
             Ok(map) => (generated, map),
             Err(err) => {
                 return error_rows(
@@ -488,20 +534,16 @@ fn rows_for_seed(size: &str, typ: &str, land: u32, seed: u32, combos: &[Combo]) 
                     seed,
                     combos,
                     gen_ms,
+                    marker,
                     &format!("BLAD_MAPY:{err:?}"),
                 )
             }
         },
-        Err(err) => {
-            return error_rows(
-                size,
-                typ,
-                land,
-                seed,
-                combos,
-                gen_ms,
-                &format!("BLAD_GENERATORA:{err:?}"),
-            )
+        Err(Some(blad)) => return error_rows(size, typ, land, seed, combos, gen_ms, marker, &blad),
+        Err(None) => {
+            let blad = "LIMIT_CZASU:generacja przekroczyla limit";
+            let limit_ms = limit.map_or(0, |l| l.as_millis());
+            return error_rows(size, typ, land, seed, combos, limit_ms, marker, blad);
         }
     };
     combos
@@ -517,11 +559,16 @@ fn rows_for_seed(size: &str, typ: &str, land: u32, seed: u32, combos: &[Combo]) 
                 blad: "panika w rozmieszczeniu klastrow (patrz stderr)".to_owned(),
                 ..Outcome::default()
             });
-            make_row(size, typ, land, seed, *combo, outcome, gen_ms, plan_ms)
+            make_row(
+                size, typ, land, seed, *combo, outcome, gen_ms, plan_ms, marker,
+            )
         })
         .collect()
 }
 
+/// Wiersze bez wynikow rozmieszczenia (blad generatora, limit czasu). `blad` zaczyna sie od statusu
+/// (przed dwukropkiem); status `LIMIT_CZASU` jest wykluczany z rozkladow w agregacie.
+#[allow(clippy::too_many_arguments)]
 fn error_rows(
     size: &str,
     typ: &str,
@@ -529,6 +576,7 @@ fn error_rows(
     seed: u32,
     combos: &[Combo],
     gen_ms: u128,
+    marker: u8,
     blad: &str,
 ) -> Vec<Row> {
     combos
@@ -539,7 +587,7 @@ fn error_rows(
                 blad: sanitize(blad),
                 ..Outcome::default()
             };
-            make_row(size, typ, land, seed, *combo, outcome, gen_ms, 0)
+            make_row(size, typ, land, seed, *combo, outcome, gen_ms, 0, marker)
         })
         .collect()
 }
@@ -554,6 +602,7 @@ fn make_row(
     o: Outcome,
     gen_ms: u128,
     plan_ms: u128,
+    marker: u8,
 ) -> Row {
     let fits = o.status == "OK" && o.civs_placed == o.requested_typy && o.cs_min_per_civ >= combo.c;
     Row {
@@ -579,6 +628,7 @@ fn make_row(
         gen_ms,
         plan_ms,
         blad: o.blad,
+        gen: marker,
     }
 }
 
@@ -594,6 +644,26 @@ fn d4_capacity_measure() {
     let size = size_label_of(&size_key).expect("D4_SIZE: nieznany rozmiar");
     let typ = env_or("D4_TYP", "kontynenty");
     let seeds: u32 = env_or("D4_SEEDS", "20").parse().expect("D4_SEEDS: liczba");
+    let seed_from: u32 = env_or("D4_SEED_FROM", "1")
+        .parse()
+        .expect("D4_SEED_FROM: liczba");
+    let marker: u8 = env_or("D4_MARKER", &SESSION_MAP_GENERATOR_CURRENT.to_string())
+        .parse()
+        .expect("D4_MARKER: 1 (FAITHFUL) albo 2 (CURRENT)");
+    assert!(
+        marker == SESSION_MAP_GENERATOR_FAITHFUL || marker == SESSION_MAP_GENERATOR_CURRENT,
+        "D4_MARKER: dozwolone 1 albo 2"
+    );
+    let limit_s: u64 = env_or("D4_LIMIT_S", "0")
+        .parse()
+        .expect("D4_LIMIT_S: liczba sekund");
+    let limit = (limit_s > 0).then(|| Duration::from_secs(limit_s));
+    if limit.is_some() {
+        assert_eq!(
+            seeds, 1,
+            "z D4_LIMIT_S jeden seed na proces (watek generacji)"
+        );
+    }
     let out_path = PathBuf::from(std::env::var("D4_OUT").expect("D4_OUT: sciezka pliku CSV"));
     let combos = combos_for(size);
     let lands: Vec<u32> = match std::env::var("D4_LANDS") {
@@ -611,14 +681,14 @@ fn d4_capacity_measure() {
     let mut out = std::fs::File::create(&out_path).expect("plik wyjscia");
     writeln!(out, "{CSV_HEADER}").expect("zapis naglowka");
     for land in lands {
-        for seed in 1..=seeds {
+        for seed in seed_from..seed_from + seeds {
             let t = Instant::now();
-            for row in rows_for_seed(size, &typ, land, seed, &combos) {
+            for row in rows_for_seed(size, &typ, land, seed, &combos, marker, limit) {
                 writeln!(out, "{}", row.csv_line()).expect("zapis wiersza");
             }
             out.flush().expect("flush");
             eprintln!(
-                "d4: {size_key}/{typ} land={land} seed={seed} czas_seeda_s={:.1}",
+                "d4: {size_key}/{typ} land={land} seed={seed} gen={marker} czas_seeda_s={:.1}",
                 t.elapsed().as_secs_f64()
             );
         }
@@ -631,18 +701,54 @@ fn d4_capacity_measure() {
 fn d4_capacity_map_time() {
     let size_key = env_or("D4_SIZE", "malenki");
     let size = size_label_of(&size_key).expect("D4_SIZE: nieznany rozmiar");
+    let typ = env_or("D4_TYP", "kontynenty");
+    let land: u32 = env_or("D4_LAND", "30").parse().expect("D4_LAND: procent");
+    let seed: u32 = env_or("D4_SEED", "1").parse().expect("D4_SEED: liczba");
+    let marker: u8 = env_or("D4_MARKER", &SESSION_MAP_GENERATOR_CURRENT.to_string())
+        .parse()
+        .expect("D4_MARKER: 1 albo 2");
     let t = Instant::now();
-    let gen_opts = GenOpts::default();
-    let result = session_generated_map_with_features(
-        size,
-        "kontynenty",
-        1,
-        &gen_opts,
-        SESSION_MAP_GENERATOR_FAITHFUL,
-    );
+    let result = session_generated_map(&measure_params(size, &typ, land, seed), marker);
     let ms = t.elapsed().as_millis();
     assert!(result.is_ok(), "generator zwrocil blad");
-    eprintln!("d4-czas: {size_key} kontynenty seed=1 generacja_ms={ms}");
+    eprintln!("d4-czas: {size_key} {typ} land={land} seed={seed} gen={marker} generacja_ms={ms}");
+}
+
+/// Dowod dla pomiaru: liczniki cywilizacji i miast-panstw (`civ_types_count`, `city_states_count`)
+/// nie zmieniaja mapy generatora (sa tylko wejsciem wiosek), wiec mapa liczona raz na seed jest
+/// ta sama dla kazdej kombinacji zadan. Zwykly przebieg: Malenki, 30%, seedy 1-3, oba typy.
+#[test]
+#[ignore = "dowod D4: uruchamiac w --release"]
+fn d4_capacity_counts_do_not_change_map() {
+    for typ in ["kontynenty", "wyspy"] {
+        for seed in 1..=3_u32 {
+            let base = measure_params("Malenki", typ, 30, seed);
+            let mut low = base.clone();
+            low.civ_types_count = 2;
+            low.city_states_count = 0;
+            let mut high = base.clone();
+            high.civ_types_count = 8;
+            high.city_states_count = 9;
+            let maps: Vec<GeneratedMap> = [base, low, high]
+                .into_iter()
+                .map(|p| {
+                    session_generated_map(&p, SESSION_MAP_GENERATOR_CURRENT)
+                        .expect("generator CURRENT")
+                })
+                .collect();
+            for other in &maps[1..] {
+                assert_eq!(maps[0].tiles.len(), other.tiles.len(), "rozmiar mapy");
+                for (a, b) in maps[0].tiles.iter().zip(other.tiles.iter()) {
+                    assert_eq!(
+                        (a.coord.q, a.coord.r, a.terrain, a.forest),
+                        (b.coord.q, b.coord.r, b.terrain, b.forest),
+                        "kafelek rozni sie przy innych licznikach: {typ} seed={seed}"
+                    );
+                }
+            }
+            eprintln!("d4-dowod: {typ} seed={seed} mapa niezalezna od licznikow");
+        }
+    }
 }
 
 /// Poziomy kreatora zapisane w kodzie pomiaru musza zgadzac sie z menu portu (ochrona przed
@@ -706,9 +812,18 @@ fn d4_capacity_control_cells() {
         .collect();
         let value_cols: Vec<usize> = COMPARED.iter().map(|n| col(n)).collect();
         let body: Vec<Vec<&str>> = lines.map(|l| l.split(',').collect()).collect();
+        // Marker generatora zapisany w danych (kolumna `gen`) dla tej komorki.
+        let gen_col = col("gen");
+        let land_col = col("land");
+        let cell_marker: u8 = body
+            .iter()
+            .find(|f| f.len() == header.len() && f[land_col] == land.to_string())
+            .unwrap_or_else(|| panic!("brak wierszy komorki {size}/{typ}/{land}"))[gen_col]
+            .parse()
+            .expect("kolumna gen: 1 albo 2");
         let combos = combos_for(size);
         for seed in 1..=2_u32 {
-            for row in rows_for_seed(size, typ, land, seed, &combos) {
+            for row in rows_for_seed(size, typ, land, seed, &combos, cell_marker, None) {
                 let key_vals = [
                     row.size.clone(),
                     row.typ.clone(),
