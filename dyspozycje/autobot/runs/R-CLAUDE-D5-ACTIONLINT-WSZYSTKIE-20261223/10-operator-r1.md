@@ -4,7 +4,7 @@ STATUS: PASS-WITH-NOTES
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-ACTIONLINT-WSZYSTKIE-20261223
 GOAL: Każda zmiana w .github/ jest w CI sprawdzana actionlintem, więc niepoprawny workflow jest czerwony od razu.
-ZMIANY/COMMIT: nowy plik `.github/workflows/actionlint.yml` (allowlista: tak). Pozostałe pliki z allowlisty bez zmian: `.github/actionlint.yaml` nie był potrzebny, `rust-engine.yml` i `tauri-windows.yml` nie wymagały korekty (K3 bez wyjątków). Commit: SHA w polu `commit` wyniku operatora (worktree claude-wip/d5-actionlint). Nic nie pushowano.
+ZMIANY/COMMIT: nowy plik `.github/workflows/actionlint.yml` (allowlista: tak). Pozostałe pliki z allowlisty bez zmian: `.github/actionlint.yaml` nie był potrzebny, `rust-engine.yml` i `tauri-windows.yml` nie wymagały korekty (K3 bez wyjątków). Commit: 2888c4e176741d59f2189a58d16cea86de8c35ee (worktree claude-wip/d5-actionlint). Nic nie pushowano.
 
 ## Wykonanie kryteriów
 
