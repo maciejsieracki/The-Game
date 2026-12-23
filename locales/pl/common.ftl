@@ -39,6 +39,7 @@ tile-resource-ruda_cyny = Ruda cyny
 tile-resource-sol = Sól
 tile-resource-zloto = Złoto
 tile-resource-kon = Koń
+stock-resource-zloto = Złoto (surowiec)
 tile-improvements-built = Ulepszenia postawione
 tile-improvement-built-tag = postawione
 tile-improvement-none-label = Ulepszenie

@@ -37,6 +37,7 @@ tile-resource-ruda_cyny = Tin ore
 tile-resource-sol = Salt
 tile-resource-zloto = Gold
 tile-resource-kon = Horse
+stock-resource-zloto = Gold (resource)
 tile-improvements-built = Built improvements
 tile-improvement-built-tag = built
 tile-improvement-none-label = Improvement

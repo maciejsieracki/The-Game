@@ -102,8 +102,22 @@ const MUTATIONS = [
     id: 'M10',
     title: 'cofnięte tłumaczenie etykiety surowca z DTO (tile-resource, k04-stock) — brak klucza',
     file: 'src/ui/cityPanel/k04-stock.ts',
-    from: 'return dataText(tryT, `tile-resource-${dataSlug(key)}`, stockLabels[key] ?? key);',
-    to: 'return stockLabels[key] ?? key;',
+    from: 'const fromDto = dataText(tryT, `tile-resource-${slug}`, stockLabels[key] ?? key);',
+    to: 'const fromDto = stockLabels[key] ?? key;',
+  },
+  {
+    id: 'M12',
+    title: 'cofnięte tłumaczenie plakietki „auto-eksploracja” w armyListHud (literał PL, r3)',
+    file: 'src/ui/armyListHud.ts',
+    from: "autoExplore: { get text() { return t('alhd-auto-eksploracja'); }, variant: 'blue' },",
+    to: "autoExplore: { text: 'auto-eksploracja', variant: 'blue' },",
+  },
+  {
+    id: 'M11',
+    title: 'cofnięte tłumaczenie surowca zloto (klucz stock-resource-zloto, k04-stock) — etykieta DTO po polsku w EN',
+    file: 'src/ui/cityPanel/k04-stock.ts',
+    from: 'return dataText(tryT, `stock-resource-${slug}`, fromDto);',
+    to: 'return fromDto;',
   },
 ];
 

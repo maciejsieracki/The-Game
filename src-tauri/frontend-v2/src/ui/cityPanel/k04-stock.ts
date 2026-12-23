@@ -66,12 +66,18 @@ export function ownerSurowcePoolFor(stockPool: StockCostMap | undefined): StockC
 }
 
 /**
- * Etykieta surowca z DTO (`StaticCatalogDto.stockResourceLabels`) w bieżącym języku: klucz `tile-resource-<slug>`
- * (locales/<lang>/common.ftl; bez fallbacku EN), a bez klucza etykieta DTO, a bez niej id (jak dotąd).
+ * Etykieta surowca z DTO (`StaticCatalogDto.stockResourceLabels`) w bieżącym języku (bez fallbacku EN):
+ * 1) klucz `stock-resource-<slug>` (tylko surowiec, którego etykieta magazynu różni się od etykiety kafelka: `zloto`,
+ *    PL „Złoto (surowiec)”, bo `tile-resource-zloto` = „Złoto” jest używany w linii plonów kafelka, hexTileYieldSection.ts);
+ * 2) klucz `tile-resource-<slug>` (locales/<lang>/common.ftl);
+ * 3) etykieta DTO, a bez niej id (jak dotąd).
  * Zarzut 2 rundy 2 (R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223): „Drewno” z DTO przechodziło bez tłumaczenia mimo klucza.
+ * Zarzut 1 rundy 3: PL etykiety magazynu „Złoto (surowiec)” bez zmiany PL linii plonów kafelka.
  */
 export function stockResourceText(key: string, stockLabels: Readonly<Record<string, string>>): string {
-  return dataText(tryT, `tile-resource-${dataSlug(key)}`, stockLabels[key] ?? key);
+  const slug = dataSlug(key);
+  const fromDto = dataText(tryT, `tile-resource-${slug}`, stockLabels[key] ?? key);
+  return dataText(tryT, `stock-resource-${slug}`, fromDto);
 }
 
 /**

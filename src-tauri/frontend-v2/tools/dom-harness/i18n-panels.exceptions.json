@@ -318,8 +318,43 @@
     },
     {
       "scene": "stock-resource-labels",
-      "text": "−3 Drewno · −2 Kamień",
-      "reason": "Etykiety surowców kosztu (formatResourceUpkeepSummary → stockResourceText, k04-stock.ts) są rysowane przy render() panelu miasta; main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), więc po przełączeniu zostaje polski tekst do ponownego rysowania. Dodane w r2 (zarzut 2/K6), pozycja 23 (odświeżanie widoków)."
+      "text": "−3 Drewno · −2 Kamień · −1 Złoto (surowiec)",
+      "reason": "Etykiety surowców kosztu (formatResourceUpkeepSummary → stockResourceText, k04-stock.ts) są rysowane przy render() panelu miasta; main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), więc po przełączeniu zostaje polski tekst do ponownego rysowania. Dodane w r2 (zarzut 2/K6), pozycja 23 (odświeżanie widoków); r3: dodano surowiec zloto (zarzut 1)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "Armie",
+      "reason": "alhd-armie w tytule panelu. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "1 · 1 jedn.",
+      "reason": "licznik stosu w karcie (formatJednostkiCount). Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "Heks Hex 3,4",
+      "reason": "etykieta heksu (alhd-hex) w karcie. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "Kliknij armię, aby ją zaznaczyć na mapie. ✕ lub Esc — powrót. Ponowne ⚔ — zamknij listę.",
+      "reason": "podpowiedź nagłówka listy. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "title: Zamknij listę (Esc)",
+      "reason": "tytuł przycisku zamknięcia. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "aria-label: Zamknij listę armii",
+      "reason": "aria-label przycisku zamknięcia. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "title: Zaznacz Alpha — w auto-eksploracji; pomijana przez Spację, rusza się sama na koniec tury",
+      "reason": "tytuł wiersza armii w auto-eksploracji. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
     }
   ],
   "untranslated": []

@@ -25,6 +25,7 @@ import type { NewGameFlowConfig } from '../../src/ui/newGameFlow.ts';
 import { createMockNewGameQueries, installNewGameQueries } from '../../src/controller/newGameQueries.ts';
 import { showDiplomacyPanel, updateDiplomacyPanel, hideDiplomacyPanel } from '../../src/ui/diplomacyPanel.ts';
 import { armyStatusBadge, sideListBadgeHtml } from '../../src/ui/sideListHud.css.ts';
+import { createArmyListHud } from '../../src/ui/armyListHud.ts';
 import { formatResourceUpkeepSummary } from '../../src/ui/cityPanel/k04-stock.ts';
 
 /** Odpowiednik odczytu tekstów w module: `redraw` czyta teksty ponownie (w bieżącym języku). */
@@ -39,6 +40,13 @@ export interface Scene {
   group: string;
   module: string;
   appWiring: string[];
+  /**
+   * Asercja PL-bajt (runda 3): każdy fragment musi wystąpić dosłownie w tekście PL przed przełączeniem języka
+   * i po powrocie na PL (K6). Wartości = literały sprzed zmiany (base 5c99618) albo etykiety DTO w PL.
+   */
+  plExpect?: string[];
+  /** Asercja EN (po odczycie modułu w EN): każdy wpis musi być dokładnym węzłem tekstu. Dla tokenów z myślnikiem detektor PL nie działa. */
+  enExpect?: string[];
   mount: (doc: Document) => SceneMount;
 }
 
@@ -301,6 +309,7 @@ export const scenes: Scene[] = [
     group: 'dyplomacja (podgląd bez haka)',
     module: 'ui/diplomacyPanel.ts (showDiplomacyPanel, placeholder)',
     appWiring: [],
+    plExpect: ['Hunowie', 'Chińczycy', 'Grecy', 'Egipcjanie'],
     mount(doc) {
       showDiplomacyPanel({});
       const root = doc.querySelector<HTMLElement>('.civ-diplo');
@@ -313,6 +322,7 @@ export const scenes: Scene[] = [
     group: 'lista armii (HUD)',
     module: 'ui/sideListHud.css.ts (armyStatusBadge + sideListBadgeHtml)',
     appWiring: [],
+    plExpect: ['w garnizonie', 'ufortyfikowana w polu', 'uśpiona', 'auto-eksploracja'],
     mount(doc) {
       const root = doc.createElement('div');
       const draw = () => {
@@ -332,13 +342,34 @@ export const scenes: Scene[] = [
     group: 'surowce kosztu (etykiety z DTO)',
     module: 'ui/cityPanel/k04-stock.ts (stockResourceText przez formatResourceUpkeepSummary)',
     appWiring: [],
+    // Etykiety DTO w PL (engine: building-cost-params.json, magazyn.etykiety); zloto = „Złoto (surowiec)” (klucz stock-resource-zloto).
+    plExpect: ['−3 Drewno · −2 Kamień · −1 Złoto (surowiec)'],
     mount(doc) {
       const root = doc.createElement('div');
       const draw = () => {
-        root.textContent = formatResourceUpkeepSummary({ drewno: 3, kamien: 2 }, { drewno: 'Drewno', kamien: 'Kamień' });
+        root.textContent = formatResourceUpkeepSummary(
+          { drewno: 3, kamien: 2, zloto: 1 },
+          { drewno: 'Drewno', kamien: 'Kamień', zloto: 'Złoto (surowiec)' },
+        );
       };
       draw();
       return { root, redraw: draw, destroy: noop };
+    },
+  },
+  {
+    // Runda 3 (zarzut 4/K6): plakietka „auto-eksploracja” w prawdziwym module armyListHud (createArmyListHud), nie sideListHud.
+    id: 'army-list-autoexplore',
+    group: 'lista armii (panel HUD)',
+    module: 'ui/armyListHud.ts (createArmyListHud, plakietka autoExplore)',
+    appWiring: [],
+    plExpect: ['auto-eksploracja'],
+    enExpect: ['auto-exploring'],
+    mount(doc) {
+      void doc;
+      const entry = { id: 'u1', name: 'Alpha', unitCount: 1, hexLabel: 'Hex 3,4', status: 'autoExplore' as const, autoExplore: true };
+      const api = createArmyListHud({ getArmies: () => [entry], onSelectArmy: noop });
+      api.show();
+      return { root: api.el, redraw: () => api.update(), destroy: () => api.destroy() };
     },
   },
 ];
