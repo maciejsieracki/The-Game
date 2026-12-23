@@ -23,10 +23,16 @@
 // `--require-roi` (object scenes cities/units, R-CLAUDE-R3D-AA-PRESETY-20261222):
 // a scene.json without a non-empty `roi` list is an explicit FAIL, not a
 // silent frame-only PASS.
-// Usage: node compare.mjs <web.png> <rust.png> <diff.png> [--json out.json] [--roi scene.json] [--require-roi]
+// Reference check (R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223):
+// `--web-gl web-gl.json --quality <q>` compares the WebGL renderer and sample
+// count read back from the page that drew web.png with reference.mjs
+// (medium: SwiftShader, high: llvmpipe + MSAA 4x); anything else, also a
+// missing file, → FAIL. The read-back is stored in metrics.json `reference`.
+// Usage: node compare.mjs <web.png> <rust.png> <diff.png> [--json out.json] [--roi scene.json] [--require-roi] [--web-gl web-gl.json --quality q]
 // Needs `pngjs` resolvable (NODE_PATH=<work>/gra/node_modules).
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { expectedReference, referenceProblems } from './reference.mjs';
 
 const BAD_DELTA = 48;
 // Set from the measurement of R-CLAUDE-R3D-OFFSCREEN-B (masked: MAE 5.71,
@@ -187,9 +193,19 @@ if (roiPath) {
   console.log(`ROI ${rects.length} rectangle(s) → ${roi.every((r) => r.pass) ? 'PASS' : 'FAIL'}`);
 }
 const roiPass = !roiMissing && roi.every((r) => r.pass);
-const pass = framePass && roiPass;
-console.log(`RESULT frame=${framePass ? 'PASS' : 'FAIL'} roi=${roiPath || requireRoi ? (roiPass ? 'PASS' : 'FAIL') : 'n/a'} → ${pass ? 'PASS' : 'FAIL'}`);
+let reference = null;
+if (args.includes('--web-gl')) {
+  const quality = opt('--quality');
+  const glPath = opt('--web-gl');
+  const gl = glPath && existsSync(glPath) ? JSON.parse(readFileSync(glPath, 'utf8')) : null;
+  const problems = referenceProblems(gl, quality);
+  reference = { expected: expectedReference(quality).name, ...gl, problems, pass: problems.length === 0 };
+  console.log(`REFERENCE ${gl ? `${gl.renderer}, samples=${gl.samples}` : 'unknown'} (expected ${reference.expected}) → ${reference.pass ? 'PASS' : `FAIL: ${problems.join('; ')}`}`);
+}
+const referencePass = !reference || reference.pass;
+const pass = framePass && roiPass && referencePass;
+console.log(`RESULT frame=${framePass ? 'PASS' : 'FAIL'} roi=${roiPath || requireRoi ? (roiPass ? 'PASS' : 'FAIL') : 'n/a'} reference=${reference ? (referencePass ? 'PASS' : 'FAIL') : 'n/a'} → ${pass ? 'PASS' : 'FAIL'}`);
 if (jsonOut) {
-  writeFileSync(jsonOut, JSON.stringify({ full, masked, maskedPct, thresholds: THRESHOLDS, framePass, roi, roiMissing, roiPass, pass }, null, 2));
+  writeFileSync(jsonOut, JSON.stringify({ full, masked, maskedPct, thresholds: THRESHOLDS, framePass, roi, roiMissing, roiPass, reference, pass }, null, 2));
 }
 process.exit(pass ? 0 : 1);

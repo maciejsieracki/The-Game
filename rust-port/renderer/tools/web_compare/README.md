@@ -22,57 +22,136 @@ run are `WEB_COMPARE_SCENES`, default `terrain`, see "Scenes" below):
    into the work dir OUTSIDE the repo, `npm install`, esbuild of `entry.ts`
    (calls the web `buildScene(map, canvas)` and renders one frame);
 3. `render-web.mjs` (`WEB_COMPARE_SCENE_JSON=<scene.json>`) → headless
-   Chromium (SwiftShader WebGL) → `web.png`; `entry.ts` applies `setFog`,
+   Chromium (SwiftShader in medium, Mesa llvmpipe in high, see "Reference
+   rasteriser") → `web.png` and `web-gl.json`; `entry.ts` applies `setFog`,
    `CityRenderer.sync` and `UnitRenderer.sync` from `scene.json`;
 4. `compare.mjs` → metrics, `diff.png` (grey = |Δ|, red = |Δ| > 96, blue =
    masked cloud), `metrics.json`; `run.sh` runs every scene and exits 1 when
-   any scene breaks a threshold.
+   any scene breaks a threshold or was drawn by another reference rasteriser.
 
 Metrics: MAE, RMSE, BAD% (max-channel |Δ| > 48), mean 8×8 luminance SSIM —
 for the full frame and with the web sky clouds masked (web pixel light grey,
 Rust pixel not, inside a light web blob — see "Cloud mask and SSIM windows").
 
-## Measurement (2026-12-22, llvmpipe Mesa 25.2.8 vs Chromium SwiftShader)
+## Reference rasteriser (R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223)
 
-| | MAE | RMSE | BAD% | SSIM |
+| quality | web frame | samples |
+|---|---|---|
+| medium | Chromium on SwiftShader (ANGLE `swiftshader`) | 0 |
+| high | Chromium on Mesa llvmpipe (ANGLE `gl-egl`) | 4 |
+
+One definition: `reference.mjs`. After the frame, `entry.ts` reads the WebGL
+renderer string and `SAMPLES` of the very context that drew it;
+`render-web.mjs` writes them to `web-gl.json` and `compare.mjs` stores them in
+`metrics.json` (`reference`). Another rasteriser, another sample count or a
+missing read-back is a FAIL. Without Mesa's EGL driver (package `libegl1`,
+which brings `libegl-mesa0` and `mesa-libgallium`) the high frame is an error;
+there is no fallback to SwiftShader. `check-reference.sh <work> <scene dir>`
+tests this by hiding the driver, `node --test reference.test.mjs` the rule.
+`WEB_COMPARE_ANGLE=swiftshader` still draws a high frame on SwiftShader for
+diagnosis: the metrics are printed, the scene FAILs.
+
+Why: SwiftShader breaks 0.90 against llvmpipe on a small object without any
+Rust (see "Small objects in high"). In high every frame metric of the 17
+scenes is better on llvmpipe; a few ROIs are slightly worse, all within the
+thresholds (largest: SSIM 0.9409 → 0.9309 in `borders`
+border1@13,5>13,6, MAE +0.22 in `borders` border0@11,8>12,7, BAD% +0.20 in
+`hills` hill@17,8). Most of what is left is the orientation of the sample pattern: the WebGL framebuffer is
+bottom-up, so the pattern is mirrored vertically in the image. An experiment
+(the web page drawn upside down on llvmpipe, then flipped back; Rust
+unchanged) lowers the masked MAE from 0.57–0.78 to 0.05–0.13 in the ten scenes
+tried.
+
+**What this does not prove.** Rust renders on lavapipe, the Vulkan front end of
+the same Mesa rasteriser, so a defect of that rasteriser is common to both
+frames and invisible here. Agreement in high is not evidence of agreement on a
+physical GPU. A missing object is still seen (negatives below), with the
+exceptions listed there.
+
+## Measurement (2026-12-23, Mesa 25.2.8, Chromium 153, 640 × 400)
+
+Every value is MAE / BAD% / SSIM, from one run on the same base (after
+DEKOR-PARYTET); the worst ROI is the one with the lowest SSIM. Older tables
+of this file (2026-12-22) described earlier renderer states and were removed;
+they are in the git history. Two web runs of the same page give identical
+PNGs in both qualities.
+
+Medium (Rust lavapipe vs Chromium SwiftShader):
+
+| scene | FULL | MASKED | worst ROI | result |
 |---|---|---|---|---|
-| FULL | 32.32 | 60.08 | 33.38 | 0.7153 |
-| MASKED (cloud mask 26.70 %) | 5.71 | 20.03 | 9.16 | 0.9243 |
-| web → web (two runs) | 0.00 | 0.00 | 0.00 | 1.0000 |
+| terrain | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | — | PASS |
+| rivers | 0.20 / 0.08 / 0.9951 | 0.20 / 0.08 / 0.9952 | — | PASS |
+| fog | 0.26 / 0.14 / 0.9954 | 0.26 / 0.14 / 0.9954 | — | PASS |
+| cities | 0.17 / 0.17 / 0.9913 | 0.17 / 0.17 / 0.9913 | city@12,5 0.67 / 0.27 / 0.9910 | PASS |
+| units | 0.14 / 0.15 / 0.9927 | 0.14 / 0.15 / 0.9927 | unit@15,7 0.78 / 0.53 / 0.9673 | PASS |
+| large | 0.80 / 0.98 / 0.9815 | 0.80 / 0.97 / 0.9815 | — | PASS |
+| improvements | 0.10 / 0.12 / 0.9937 | 0.10 / 0.12 / 0.9937 | improvement@10,8 0.31 / 0.41 / 0.9829 | PASS |
+| resources | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | resource@10,8 0.09 / 0.13 / 0.9928 | PASS |
+| villages | 0.13 / 0.16 / 0.9912 | 0.13 / 0.16 / 0.9912 | village@12,5 0.24 / 0.37 / 0.9870 | PASS |
+| coast | 0.11 / 0.13 / 0.9933 | 0.11 / 0.13 / 0.9933 | coast@8,8 0.12 / 0.13 / 0.9922 | PASS |
+| clouds | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | cloud@2#0 0.43 / 0.14 / 0.9786 | PASS |
+| selection | 0.12 / 0.12 / 0.9928 | 0.12 / 0.12 / 0.9928 | route 0.31 / 0.18 / 0.9908 | PASS |
+| borders | 0.11 / 0.10 / 0.9937 | 0.11 / 0.10 / 0.9937 | border0@11,8>11,9 0.97 / 0.31 / 0.9028 | PASS |
+| metals | 0.10 / 0.12 / 0.9937 | 0.10 / 0.12 / 0.9937 | metal@12,5 0.11 / 0.13 / 0.9871 | PASS |
+| animals | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | animal@10,8 0.17 / 0.00 / 0.9992 | PASS |
+| camps | 0.09 / 0.10 / 0.9934 | 0.09 / 0.10 / 0.9934 | camp@12,5 0.15 / 0.14 / 0.9949 | PASS |
+| hills | 0.16 / 0.12 / 0.9929 | 0.16 / 0.12 / 0.9929 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS |
 
-After R-CLAUDE-R3D-CHMURY-20261222 (sky clouds drawn by Rust too):
+High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 
-| | MAE | RMSE | BAD% | SSIM |
+| scene | FULL | MASKED | worst ROI | result |
 |---|---|---|---|---|
-| FULL | 0.98 | 7.11 | 0.81 | 0.9517 |
-| MASKED (cloud mask 0.27 %) | 0.87 | 6.54 | 0.72 | 0.9572 |
+| terrain | 0.78 / 0.11 / 0.9862 | 0.78 / 0.11 / 0.9862 | — | PASS |
+| rivers | 0.63 / 0.01 / 0.9879 | 0.63 / 0.01 / 0.9879 | — | PASS |
+| fog | 0.64 / 0.11 / 0.9898 | 0.64 / 0.11 / 0.9898 | — | PASS |
+| cities | 0.65 / 0.03 / 0.9880 | 0.65 / 0.03 / 0.9880 | city@10,8 1.41 / 0.02 / 0.9821 | PASS |
+| units | 0.63 / 0.02 / 0.9871 | 0.63 / 0.02 / 0.9871 | unit@12,5 1.60 / 0.00 / 0.9692 | PASS |
+| large | 2.25 / 0.62 / 0.9634 | 2.24 / 0.62 / 0.9634 | — | PASS |
+| improvements | 0.58 / 0.02 / 0.9878 | 0.58 / 0.02 / 0.9878 | improvement@10,8 1.68 / 0.00 / 0.9513 | PASS |
+| resources | 0.57 / 0.02 / 0.9881 | 0.57 / 0.02 / 0.9881 | resource@12,5 0.39 / 0.00 / 0.9677 | PASS |
+| villages | 0.60 / 0.02 / 0.9877 | 0.60 / 0.02 / 0.9877 | village@13,10 1.48 / 0.00 / 0.9714 | PASS |
+| coast | 0.65 / 0.02 / 0.9884 | 0.65 / 0.02 / 0.9884 | coast@15,8 1.18 / 0.00 / 0.9803 | PASS |
+| clouds | 0.78 / 0.11 / 0.9862 | 0.78 / 0.11 / 0.9862 | cloud@174#0 0.81 / 0.00 / 0.9800 | PASS |
+| selection | 0.62 / 0.03 / 0.9881 | 0.62 / 0.03 / 0.9881 | route 1.07 / 0.02 / 0.9821 | PASS |
+| borders | 0.59 / 0.03 / 0.9880 | 0.59 / 0.03 / 0.9880 | border1@13,5>13,6 2.28 / 0.35 / 0.9309 | PASS |
+| metals | 0.58 / 0.02 / 0.9878 | 0.58 / 0.02 / 0.9878 | metal@12,5 0.71 / 0.00 / 0.9796 | PASS |
+| animals | 0.57 / 0.02 / 0.9882 | 0.57 / 0.02 / 0.9882 | animal@10,8 0.66 / 0.00 / 0.9522 | PASS |
+| camps | 0.59 / 0.02 / 0.9880 | 0.59 / 0.02 / 0.9880 | camp@10,8 1.99 / 0.03 / 0.9729 | PASS |
+| hills | 0.69 / 0.02 / 0.9880 | 0.69 / 0.02 / 0.9880 | hill@17,8 1.84 / 0.20 / 0.9664 | PASS |
 
-After R-CLAUDE-R3D-MGLA-SCENY-20261222 (Rust frame with the web roblox scene
-fog of `scene.ts:3072-3074`, ocean plane and frame bars `fog: false`):
+Negatives (`WEB_COMPARE_DROP_OBJECT=1`, first object missing in Rust only);
+every one is a FAIL (rc 1) by the ROI, while the whole frame still passes.
+Margin = 0.90 − SSIM of the failing ROI:
 
-| | MAE | RMSE | BAD% | SSIM |
-|---|---|---|---|---|
-| FULL | 0.96 | 7.10 | 0.81 | 0.9517 |
-| MASKED (cloud mask 0.27 %) | 0.85 | 6.54 | 0.72 | 0.9573 |
+| scene | failing ROI | high | high without the drop (SSIM) | margin | medium | margin |
+|---|---|---|---|---|---|---|
+| cities | city@10,8 | 22.80 / 30.14 / 0.4756 | 0.9821 | 0.4244 | 22.59 / 29.68 / 0.4767 | 0.4233 |
+| units | unit@10,8 | 4.45 / 7.41 / 0.7011 | 0.9752 | 0.1989 | 4.91 / 9.52 / 0.6785 | 0.2215 |
+| improvements | improvement@10,8 | 6.32 / 10.62 / 0.7366 | 0.9513 | 0.1634 | 5.88 / 10.48 / 0.7141 | 0.1859 |
+| resources | resource@10,8 | 4.16 / 8.30 / 0.7551 | 0.9760 | 0.1449 | 3.14 / 8.83 / 0.7651 | 0.1349 |
+| villages | village@10,8 | 12.45 / 21.00 / 0.5102 | 0.9738 | 0.3898 | 11.23 / 21.53 / 0.4971 | 0.4029 |
+| coast | coast@15,8 | 10.05 / 15.67 / 0.8071 | 0.9803 | 0.0929 | 9.28 / 16.64 / 0.8091 | 0.0909 |
+| clouds | cloud@0#0 | 11.18 / 10.42 / 0.7554 | 0.9877 | 0.1446 | 10.96 / 9.97 / 0.7489 | 0.1511 |
+| selection | selection | 9.06 / 10.88 / 0.6477 | 0.9852 | 0.2523 | 9.00 / 9.79 / 0.6496 | 0.2504 |
+| borders | border0@11,8>12,8 | 26.43 / 53.12 / 0.7721 | 0.9946 | 0.1279 | 25.21 / 51.88 / 0.7941 | 0.1059 |
+| metals | metal@10,8 | 2.96 / 3.90 / 0.8291 | 0.9815 | 0.0709 | 2.38 / 4.24 / 0.8234 | 0.0766 |
+| animals | animal@10,8 | 2.18 / 2.11 / 0.3407 | 0.9522 | 0.5593 | 2.18 / 1.84 / 0.3812 | 0.5188 |
+| camps | camp@10,8 | 10.99 / 20.90 / 0.4828 | 0.9729 | 0.4172 | 10.05 / 23.31 / 0.4452 | 0.4548 |
+| hills | hill@15,8 | 6.02 / 6.35 / 0.7700 | 0.9890 | 0.1300 | 4.89 / 7.26 / 0.7316 | 0.1684 |
 
-After R-CLAUDE-R3D-RZEKI-GPU-20261222 (river ribbons, mouths and estuary
-funnels drawn by Rust, `gpu::river_batches`; the base fixture river gives 4
-river batches):
+(`clouds` fails in 2 ROIs, `borders` in 24; the first is shown.) `terrain`,
+`rivers`, `fog` and `large` have no object to drop. Leaving out the rivers
+(`WEB_COMPARE_NO_RIVERS=1`) in `rivers` is NOT caught by the frame thresholds:
+masked 0.65 / 0.04 / 0.9877 in high, 0.22 / 0.11 / 0.9949 in medium.
 
-| | MAE | RMSE | BAD% | SSIM |
-|---|---|---|---|---|
-| FULL | 0.96 | 7.10 | 0.81 | 0.9518 |
-| MASKED (cloud mask 0.27 %) | 0.85 | 6.53 | 0.72 | 0.9573 |
-
-River scene (`WEB_COMPARE_SCENE=rivers`: `fixture::river_map`, two main
-rivers into the sea), Rust without rivers (`WEB_COMPARE_NO_RIVERS=1`) → with:
-
-| | MAE | RMSE | BAD% | SSIM |
-|---|---|---|---|---|
-| FULL before | 0.98 | 7.24 | 0.95 | 0.9435 |
-| MASKED before (cloud mask 0.25 %) | 0.89 | 6.77 | 0.87 | 0.9475 |
-| FULL after | 0.96 | 7.11 | 0.92 | 0.9437 |
-| MASKED after (cloud mask 0.25 %) | 0.87 | 6.63 | 0.85 | 0.9477 |
+Not every single object is caught either (each map object left out alone,
+experiment 2026-12-23). In high these pass: `resources` ore (SSIM 0.9386) and
+clay (0.9195), `metals` copper (0.9006), `animals` sheep (0.9881, the same
+value as with the sheep), `hills` sheep (0.9656) and farm (0.9400). The same
+six pass against SwiftShader in high (0.9214, 0.9206, 0.9014, 0.9848, 0.9615,
+0.9342), so the reference did not change the sensitivity. In medium ore
+(0.7513) and copper (0.8611) are caught, the other four are not.
 
 Thresholds (masked; from the measurement with a margin): MAE ≤ 8,
 BAD% ≤ 12, SSIM ≥ 0.90.
@@ -84,8 +163,8 @@ BAD% ≤ 12, SSIM ≥ 0.90.
 2. Cloud shadows: none in the pin (puffs keep `castShadow = false`, the
    material is transparent; the compared scene has shadows off anyway —
    `renderQuality: 'medium'`).
-3. Edge anti-aliasing and rasterisation (SwiftShader MSAA vs llvmpipe) —
-   one-pixel speckles along every hex edge.
+3. Edge rasterisation — one-pixel speckles along hex edges: SwiftShader vs
+   llvmpipe in medium, the mirrored MSAA sample pattern in high.
 4. A small offset of the frame/bar line at the bottom edge (camera aspect /
    backdrop bar placement), a few pixel rows.
 
@@ -99,21 +178,19 @@ target). `WEB_COMPARE_QUALITY=high` renders both sides at `high` (shadows +
 antialias; Rust `QualityTier::High` + MSAA 4×), `WEB_COMPARE_MSAA=0` keeps the
 Rust frame single-sampled.
 
-| | MAE | RMSE | BAD% | SSIM |
-|---|---|---|---|---|
-| medium (no AA on both sides, unchanged) FULL | 0.96 | 7.10 | 0.81 | 0.9518 |
-| high, Rust without MSAA, FULL | 1.84 | 7.31 | 0.91 | 0.9477 |
-| high, Rust MSAA 4×, FULL | 1.31 | 5.33 | 0.38 | 0.9709 |
-| high, Rust without MSAA, MASKED | 1.78 | 7.16 | 0.89 | 0.9507 |
-| high, Rust MSAA 4×, MASKED | 1.27 | 5.23 | 0.37 | 0.9722 |
+High, MAE / BAD% / SSIM (2026-12-23, llvmpipe reference):
+
+| | FULL | MASKED |
+|---|---|---|
+| `terrain`, Rust without MSAA | 1.52 / 0.68 / 0.9611 | 1.51 / 0.68 / 0.9614 |
+| `terrain`, Rust MSAA 4× | 0.78 / 0.11 / 0.9862 | 0.78 / 0.11 / 0.9862 |
+| `units`, Rust without MSAA | 1.22 / 0.42 / 0.9676 | 1.22 / 0.42 / 0.9676 |
+| `units`, Rust MSAA 4× | 0.63 / 0.02 / 0.9871 | 0.63 / 0.02 / 0.9871 |
 
 Scenes are combined with the quality mode: `WEB_COMPARE_QUALITY` /
-`WEB_COMPARE_MSAA` apply to every scene of `WEB_COMPARE_SCENES`. Scene `units`
-at `high` (masked): Rust without MSAA MAE 1.81, BAD% 0.93, SSIM 0.9493; Rust
-MSAA 4× MAE 1.28, BAD% 0.37, SSIM 0.9718. The sub-pixel unit plate bars
-(finding 1 below) are covered by some of the 4 samples with MSAA and show as
-faint blended strips instead of all-or-nothing rows; they are still not as
-solid as in the web frame (not closed here).
+`WEB_COMPARE_MSAA` apply to every scene of `WEB_COMPARE_SCENES`. The sub-pixel
+unit plate bars (finding 1 below) are covered by some of the 4 samples with
+MSAA and show as blended strips instead of all-or-nothing rows.
 
 ## Scenes (R-CLAUDE-R3D-WEB-COMPARE-SCENY-20261222)
 
@@ -135,37 +212,17 @@ centroid of the object hexes; `scene.json` carries it as
 objects are synced. At the start zoom the unit plate bars are ~0.55 px tall
 and their ROI measured the rasteriser, not the plates.
 
-Measurement 2026-12-22 (llvmpipe Mesa 25.2.8 vs Chromium SwiftShader,
-640 × 400, masked metrics):
-
-| scene | MAE | BAD% | SSIM | result |
-|---|---|---|---|---|
-| terrain | 0.85 | 0.72 | 0.9573 | PASS |
-| rivers | 0.87 | 0.85 | 0.9477 | PASS |
-| fog | 0.85 | 0.52 | 0.9698 | PASS |
-| cities | 0.87 | 0.73 | 0.9571 | PASS |
-| units | 0.86 | 0.73 | 0.9563 | PASS |
-| large | 1.94 | 2.50 | 0.9640 | PASS |
-
-The objects cover < 0.3 % of the frame, so the whole-frame metrics of
-`cities` / `units` are close to `terrain`; on the crop around the objects
-(bounding box of every pixel that changed against `terrain`, + 8 px) the
-same `compare.mjs` gives cities 110 × 86 px: MAE 1.00, BAD% 1.15,
-SSIM 0.9691; units 107 × 87 px: MAE 1.09, BAD% 1.28, SSIM 0.9476 (PASS).
+Results: see "Measurement" above. The objects cover < 0.3 % of the frame, so
+the whole-frame metrics barely see them; the ROI gate below measures them.
 
 Findings (within the thresholds, not fixed here):
 1. Unit plate fills: the movement / HP bars are `PLATE_BAR_H = 0.056·HEX_R`
    tall (`unitStatPlate.ts:94`, pin `07d2fbd72`), under one pixel at the
-   start zoom. The web renders with MSAA (`antialias: preset.antialias`,
-   `render/scene.ts:1625`) and always covers a pixel row; the Rust offscreen
-   target has `sample_count: 1` (`src/gpu/draw.rs:552`), so a fill quad that
-   misses every pixel centre is not rasterised (3 of the 4 tokens: only the
-   dark plate background is visible). Same cause as known difference 3; to be
-   closed by the anti-aliasing topic (R3D-ANTYALIASING).
-2. City badge civ icon: the web badge shows the civ icon image, the Rust
-   badge texture is the first paint without image assets
-   (`city_badge_sprites`, `src/gpu/sprites.rs:360-367`: "no image assets: the
-   first paint, as before any `Image` loads"); a few pixels per badge.
+   start zoom; without MSAA (medium) a fill quad that misses every pixel
+   centre is not rasterised. Same cause as known difference 3; the scene
+   therefore uses the close-up camera above.
+2. City badge civ icon: closed by R-CLAUDE-R3D-MEDALION-OBRAZY-20261222, see
+   "Badge medallion images".
 3. Badge / plate text: Chromium font rasterisation vs the Rust canvas port —
    sub-pixel differences of the glyphs.
 
@@ -179,7 +236,7 @@ The scene list is now the one-line `const SCENES` of
 | scene | input (same on both sides) | ROI | negative test (`WEB_COMPARE_DROP_OBJECT=1`, Rust frame only) |
 |---|---|---|---|
 | `improvements` | `hex.ulepszenia` farma / kamieniolom / droga / kopalnia_miedzi on 4 flat hexes (`map.json` + `hexState`) | one per hex | first improvement left out |
-| `resources` | `hex.nakladka` zloze_konia / zloze_rudy / zloze_gliny on 3 flat hexes | one per hex | horse deposit left out (the clay pit alone stays under the thresholds: ROI SSIM 0.905) |
+| `resources` | `hex.nakladka` zloze_konia / zloze_rudy / zloze_gliny on 3 flat hexes | one per hex | horse deposit left out (the clay pit alone is not caught: ROI SSIM 0.9018 medium / 0.9195 high) |
 | `villages` | `wioska.istnieje` / `village_present` on 3 flat hexes | one per hex | first village left out |
 | `coast` | the base map, close-up on 3 land hexes next to water | hex prism box × 1.25 | first coast hex flooded (deep sea) |
 | `clouds` | the base map, start camera (`addRobloxSkyDecor`, medium) | one per cloud puff in the frame | first puff left out |
@@ -207,7 +264,7 @@ with the pin tables (`gra/data/map-gen-params.json:116-121`,
 
 | scene | input (same on both sides) | ROI | negative test (`WEB_COMPARE_DROP_OBJECT=1`, Rust frame only) |
 |---|---|---|---|
-| `metals` | `HexExt.zloze` zloto / miedz / cyna / zelazo on 4 flat hexes, `scene.json` `depositEra: 2` (`map.json` `zloze`) | one per shown deposit; hidden iron (min era 3): hex prism box `hidden_metal@q,r` | gold left out (widest margin; copper alone is not caught: ROI SSIM 0.924 / 0.936) |
+| `metals` | `HexExt.zloze` zloto / miedz / cyna / zelazo on 4 flat hexes, `scene.json` `depositEra: 2` (`map.json` `zloze`) | one per shown deposit; hidden iron (min era 3): hex prism box `hidden_metal@q,r` | gold left out (copper alone is caught in medium, ROI SSIM 0.8611, not in high, 0.9006) |
 | `animals` | `hex.nakladka` zloze_bydla / zloze_owiec / zloze_lamy on 3 flat hexes (`bydlo` / `owce` meshes, suppressed overlays, llama overlay) | one per hex | cattle left out |
 | `camps` | `scene.json` `camps` (2 flat hexes) → `buildObozBarbarzyncow()` as `syncCampMeshes` (`main.ts:3401-3427`) | one per camp | first camp left out |
 | `hills` | `hex.ulepszenia` kopalnia_miedzi / kamieniolom / owce / farma on 4 `Wzgorza` hexes without terraces (relief kept for the first three) | one per hex | copper mine left out |
@@ -217,31 +274,20 @@ Camps: the renderer has no DTO path for barbarian camps
 pin groups from the ported model (`models::misc::build_oboz_barbarzyncow`);
 the scene measures the model and its placement, not a runtime sync path.
 
-Measurement (llvmpipe vs Chromium SwiftShader, thresholds unchanged):
-
-| scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result | negative (failing ROI) |
-|---|---|---|---|---|---|
-| `metals` | medium | 0.10 / 0.12 / 0.9937 | metal@12,5 0.11 / 0.13 / 0.9871 | PASS | metal@10,8 SSIM 0.8234 → FAIL (rc 1) |
-| `metals` | high | 0.72 / 0.03 / 0.9810 | metal@12,5 0.95 / 0.06 / 0.9721 | PASS | metal@10,8 SSIM 0.8293 → FAIL (rc 1) |
-| `animals` | medium | 0.12 / 0.16 / 0.9913 | animal@10,8 0.17 / 0.00 / 0.9992 | PASS | animal@10,8 SSIM 0.3812 → FAIL (rc 1) |
-| `animals` | high | 0.71 / 0.04 / 0.9810 | animal@10,8 1.09 / 0.26 / **0.8597** | **FAIL** | animal@10,8 SSIM 0.4396 → FAIL (rc 1) |
-| `camps` | medium | 0.09 / 0.10 / 0.9934 | camp@12,5 0.15 / 0.14 / 0.9949 | PASS | camp@10,8 MAE 10.05, SSIM 0.4452 → FAIL (rc 1) |
-| `camps` | high | 0.75 / 0.03 / 0.9808 | camp@12,5 2.21 / 0.05 / 0.9682 | PASS | camp@10,8 MAE 10.71, SSIM 0.4857 → FAIL (rc 1) |
-| `hills` | medium | 0.16 / 0.12 / 0.9929 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS | hill@15,8 SSIM 0.7316 → FAIL (rc 1) |
-| `hills` | high | 0.80 / 0.04 / 0.9823 | hill@17,8 2.30 / 0.00 / 0.9717 | PASS | hill@15,8 SSIM 0.7693 → FAIL (rc 1) |
+Results and negatives: see "Measurement" above (thresholds unchanged).
 
 `animals` in high: the cattle pair is 7 × 6 px on screen in a ROI of
-20 × 19 px (4 SSIM windows), so single MSAA samples decide the SSIM (0.8597).
-The cause is the reference rasteriser, see "Small objects in high" below; the
-scene is in the medium CI step (`all`) and left out of the high CI step's
-explicit list. The
-livestock / sheep models are this small in the web frame too (same
-`buildImprovementSectored` layer), so the ROIs of `animals` and `hills`
-are small (17-31 px).
+20 × 19 px (4 SSIM windows), so single MSAA samples decide the SSIM: 0.8597
+against SwiftShader (FAIL), 0.9522 against llvmpipe (PASS, in the high CI step
+since R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223). See "Small objects
+in high" below. The livestock / sheep models are this small in the web frame
+too (same `buildImprovementSectored` layer), so the ROIs of `animals` and
+`hills` are small (17-31 px).
 
 ### Small objects in high (R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223)
 
-`animals` / high, ROI animal@10,8 (cattle), checked against pin `07d2fbd72`:
+`animals` / high, ROI animal@10,8 (cattle), checked against pin `07d2fbd72`
+while the high reference was still SwiftShader:
 
 - geometry and colours: all vertices of the 444 + 384 + 144 triangles of the
   three objects, web merged mesh vs Rust batch, same order: max |Δ| 6.8e-7 world
@@ -262,32 +308,31 @@ are small (17-31 px).
   llvmpipe below, without Rust. With both, one sample in a few pixels still
   differs; the rest of SwiftShader is not modelled.
 
-The same web page rendered by Mesa llvmpipe (`WEB_COMPARE_ANGLE=gl-egl` of
-`render-web.mjs`) separates the rasteriser from the port (ROI SSIM; MAE):
+The same web page rendered by Mesa llvmpipe (now the high reference) separates the rasteriser from the port (ROI SSIM; MAE):
 
 | pair (high) | animal@10,8 | animal@12,5 | animal@13,10 |
 |---|---|---|---|
-| web SwiftShader vs Rust (the gate) | **0.8597**; 1.09 | 0.9848; 1.33 | 0.9682; 0.96 |
+| web SwiftShader vs Rust (the gate until 2026-12-23) | **0.8597**; 1.09 | 0.9848; 1.33 | 0.9682; 0.96 |
 | web SwiftShader vs web llvmpipe (no Rust at all) | **0.8980**; 0.84 | 0.9956; 0.43 | 0.9883; 0.57 |
-| web llvmpipe vs Rust | 0.9522; 0.66 | 0.9881; 1.10 | 0.9652; 1.15 |
+| web llvmpipe vs Rust (the gate now) | 0.9522; 0.66 | 0.9881; 1.10 | 0.9652; 1.15 |
 | web llvmpipe vs Rust drawn bottom-up (experiment) | 0.9998; 0.15 | 1.0000; 0.00 | 0.9966; 0.07 |
 
 The reference breaks 0.90 against itself on another rasteriser, and with the
 same rasteriser and sample orientation the port matches it. So this is not a
 port defect; nothing was changed in the renderer (drawing bottom-up or
 snapping to 1/16 px would copy a reference quirk into the game, as rejected
-in R-CLAUDE-R3D-PASKI-HIGH), the thresholds are unchanged and `animals`
-stays out of the high list.
+in R-CLAUDE-R3D-PASKI-HIGH) and the thresholds are unchanged. The high
+reference moved to llvmpipe instead, and `animals` is in the high list.
 
 ## CI (R-CLAUDE-R3D-WEB-COMPARE-CI-20261222)
 
 Job `web-compare` of `.github/workflows/rust-renderer.yml` runs the same
-pipeline on `ubuntu-latest`: Rust 1.97.0, Mesa lavapipe
-(`mesa-vulkan-drivers`) as the wgpu adapter, `build-web.sh`, Chromium
+pipeline on `ubuntu-latest`: stable Rust, Mesa lavapipe
+(`mesa-vulkan-drivers`) as the wgpu adapter, Mesa EGL (`libegl1`) for the
+llvmpipe reference of the high step, `build-web.sh`, Chromium
 installed by the pin's own `playwright-core` (`CHROMIUM_PATH` from
 `chromium.executablePath()`), then `run.sh` with the unchanged thresholds of
-`compare.mjs` for every scene within the thresholds
-(`WEB_COMPARE_SCENES: terrain rivers fog cities units large`). A `SKIPPED [web_compare]` line (no adapter) fails the job.
+`compare.mjs`. A `SKIPPED [web_compare]` line (no adapter) fails the job.
 `web.png`, `rust.png`, `diff.png`, `metrics.json`, `scene.json` of each scene (`<scene>/`) and the log are uploaded as
 the artifact `web-compare-<run id>` also when the step fails.
 
@@ -297,10 +342,16 @@ reject the whole workflow file, 0 jobs, from 2c84eb604 on). The medium step
 runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
-scene whose `scene.json` has `roi`. A second step runs `cities units` at
-`WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+scene whose `scene.json` has `roi`. A second step runs an explicit list (today
+all 17 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
-keeps the two result sets apart (`web_compare/<out>/<scene>/`).
+keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
+runs `check-reference.sh`.
+
+The llvmpipe part was checked locally only, with Chromium 153 in a clean Ubuntu
+24.04 root holding the packages of the job (with `libegl1`: llvmpipe, samples 4;
+without: error). The job itself installs Chromium 149 of the pin's
+playwright-core and has not run on GitHub with this change yet.
 
 ## ROI gate (R-CLAUDE-R3D-WEB-COMPARE-ROI-20261222)
 
@@ -322,14 +373,7 @@ exits 1 when the GPU test did not write them (skipped test: no adapter), so a
 scene never reuses the frame of the previous one.
 
 Negative test: `WEB_COMPARE_DROP_OBJECT=1` leaves the first city / unit out of
-the Rust frame only. Measured 2026-12-22: `cities` frame PASS (MAE 0.92, SSIM
-0.9554) but ROI `city@10,8` FAIL (MAE 13.41, BAD% 17.96, SSIM 0.5839).
-
-Measurement without the drop: all 3 city ROIs PASS (SSIM 0.92–0.98); unit
-ROIs `unit@10,8` (SSIM 0.8588) and `unit@15,7` (SSIM 0.7280) FAIL — the unit
-stat plates differ from the web (web: blue / yellow movement bar, Rust: dark
-plate), a real difference the frame metrics hid (frame SSIM 0.9563). Fix in
-the renderer (`src/gpu/plates.rs`), not by loosening the thresholds.
+the Rust frame only; results in "Measurement" above.
 
 ## Badge medallion images (R-CLAUDE-R3D-MEDALION-OBRAZY-20261222)
 
@@ -342,14 +386,17 @@ Both sides now paint the city badges with the medallion images of the pin
 over the pin files of the scene civ (`grecy`) and waits 1.5 s for the
 asynchronous `Image.onload` repaints before the frame.
 
-`cities` scene (2026-12-22, llvmpipe vs SwiftShader), before → after:
+Object ROIs, 2026-12-23 (MAE / BAD% / SSIM):
 
-| | MAE | RMSE | BAD% | SSIM |
-|---|---|---|---|---|
-| FULL | 0.42 → 0.39 | 5.10 → 4.78 | 0.63 → 0.61 | 0.9799 → 0.9804 |
-| ROI city@10,8 | 0.88 → 0.67 | 5.98 → 4.44 | 0.46 → 0.25 | 0.9882 → 0.9916 |
-| ROI city@12,5 | 0.95 → 0.66 | 7.40 → 4.43 | 0.53 → 0.27 | 0.9849 → 0.9910 |
-| ROI city@13,10 | 1.43 → 0.80 | 9.26 → 3.16 | 0.63 → 0.06 | 0.9849 → 0.9937 |
+| ROI | medium | high |
+|---|---|---|
+| city@10,8 | 0.67 / 0.25 / 0.9917 | 1.41 / 0.02 / 0.9821 |
+| city@12,5 | 0.67 / 0.27 / 0.9910 | 1.80 / 0.20 / 0.9858 |
+| city@13,10 | 0.81 / 0.06 / 0.9936 | 1.20 / 0.02 / 0.9925 |
+| unit@10,8 | 0.30 / 0.22 / 0.9872 | 1.12 / 0.00 / 0.9752 |
+| unit@12,5 | 0.21 / 0.23 / 0.9945 | 1.60 / 0.00 / 0.9692 |
+| unit@13,10 | 0.81 / 0.81 / 0.9713 | 1.02 / 0.28 / 0.9858 |
+| unit@15,7 | 0.78 / 0.53 / 0.9673 | 1.26 / 0.02 / 0.9751 |
 
 ## Fonts (R-CLAUDE-R3D-FONTY-PARYTET-20261222)
 
@@ -383,18 +430,9 @@ cities / units ROI metric bit-identical (no `Segoe UI` glyph in those scenes)
 and broke 20+ Chromium fixture tests, so it was not kept; changing it needs a
 new owner decision (and re-recorded fixtures).
 
-ROI before = after (no renderer change; crops web | Rust | |Δ|×4 in
-`dyspozycje/autobot/runs/R-CLAUDE-R3D-FONTY-PARYTET-20261222/wycinki/`):
-
-| ROI | MAE | BAD% | SSIM |
-|---|---|---|---|
-| city@10,8 | 0.67 | 0.25 | 0.9916 |
-| city@12,5 | 0.66 | 0.27 | 0.9910 |
-| city@13,10 | 0.80 | 0.06 | 0.9937 |
-| unit@10,8 | 0.30 | 0.22 | 0.9872 |
-| unit@12,5 | 0.19 | 0.20 | 0.9951 |
-| unit@13,10 | 0.81 | 0.81 | 0.9713 |
-| unit@15,7 | 0.78 | 0.53 | 0.9673 |
+The ROI values are in the table of "Badge medallion images" above (crops
+web | Rust | |Δ|×4 in
+`dyspozycje/autobot/runs/R-CLAUDE-R3D-FONTY-PARYTET-20261222/wycinki/`).
 
 The text residual in the crops is anti-aliasing only (|Δ| ≤ ~20 on glyph edges);
 the largest unit ROI residual is the health bar (R3D-PASKI-HIGH), not text.
@@ -420,7 +458,7 @@ HP bars, not a parity error of the port. Checked against pin `07d2fbd72`
 
 Emulating SwiftShader (1/16 px vertex snapping with the flipped tie rule) was
 tried and rejected: it moves other edges the other way (unit@12,5 medium MAE
-0.19 → 0.82) and would put a reference-specific rasteriser quirk into the
+0.19 → 0.82 at that time) and would put a reference-specific rasteriser quirk into the
 game renderer. Thresholds are unchanged.
 
 ## Cloud mask and SSIM windows (R-CLAUDE-R3D-ROI-SSIM-OKNA-20261223)
@@ -445,8 +483,8 @@ not of the port. Method now (no threshold changed):
   (as before, `windows > 0` is part of the pass rule) — never a silent
   PASS; the fix is in the method or the ROI size, not in the thresholds.
 
-Measured on the same frames (llvmpipe vs Chromium SwiftShader, 13 scenes ×
-medium/high, plus the `WEB_COMPARE_DROP_OBJECT=1` negatives): every verdict
+Measured then on the same frames (llvmpipe vs Chromium SwiftShader, in high
+too; 13 scenes × medium/high, plus the `WEB_COMPARE_DROP_OBJECT=1` negatives): every verdict
 unchanged except `borders` / high FAIL → PASS (that ROI: MAE 2.66, BAD% 0,
 SSIM 0.9723, 4 windows; medium 0.21 / 0.37 / 0.9942). Cloud mask share
 0.01–0.22 % → 0.00–0.03 %; frame metrics move by ≤ 0.06 MAE / ≤ 0.007 SSIM
