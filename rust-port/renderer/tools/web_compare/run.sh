@@ -29,7 +29,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {

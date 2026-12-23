@@ -37,9 +37,9 @@ use civ_renderer::gpu::draw::{render_batches_with, render_batches_with_target};
 use civ_renderer::gpu::sprites::export_sprite_batches;
 use civ_renderer::gpu::{
     city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
-    map_scene_river_batches, map_scene_terrain_batches, unit_batches, unit_overlay_batches,
-    unit_plate_batches, wgpu, FrameEffects, GpuContext, MeshBatch, QualityEffects, RgbaImage,
-    SceneLights, SiegeBatchCache,
+    map_scene_river_batches, map_scene_terrain_batches, map_scene_territory_batches, unit_batches,
+    unit_overlay_batches, unit_plate_batches, wgpu, FrameEffects, GpuContext, MeshBatch,
+    QualityEffects, RgbaImage, SceneLights, SiegeBatchCache,
 };
 use civ_renderer::pick::accel::{ray_to_hex_indexed, TerrainPickIndex};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
@@ -639,7 +639,7 @@ impl SessionScene {
 
     /// Draw batches of the objects on the terrain (river ribbons, units,
     /// cities, outlines), in the draw order of the web scene: rivers
-    /// (`buildScene`), units, cities, outlines. The rivers follow the fog of
+    /// (`buildScene`), territory borders, units, cities, outlines. The rivers follow the fog of
     /// the last frame and its `riverRevealKeys`, and are left out while
     /// `zoom.rivers` is off (`applyZoomLodDecor`, `scene.ts:3431-3508`).
     ///
@@ -649,6 +649,10 @@ impl SessionScene {
     pub fn object_batches(&self, zoom: &ZoomLodFlags) -> Result<Vec<MeshBatch>, String> {
         let scene = self.scene()?;
         let mut batches = map_scene_river_batches(&self.rivers, scene, &self.hexes, zoom.rivers);
+        // R-CLAUDE-R3D-GRANICE-STREF: territory border bands of the frame
+        // (`refreshTerritoryBorderOverlay`, `main.ts:15582-15616`; fog filter
+        // of the engine, `renderOrder` 6, transparent, no depth write).
+        batches.extend(map_scene_territory_batches(scene));
         batches.extend(unit_batches(scene.units()));
         // R-CLAUDE-R3D-ZAZNACZENIE-3D: selection ring, reachable / build
         // highlight discs and the movement route of the frame
@@ -2163,6 +2167,146 @@ mod tests {
             "the start circle fills the frame: {g_new} vs {g_old}"
         );
         assert!(g_out > 1000, "start circle visible after zoom out: {g_out}");
+    }
+
+    /// R-CLAUDE-R3D-GRANICE-STREF: after `FoundFirstCity` on a 168x120
+    /// session the window object list carries the territory border bands of
+    /// the frame (`buildTerritoryBorderGroup`, `rangeOverlay.ts:810-857`): per
+    /// owner one identity band (`civColorFn`) and one relation band, each with
+    /// exactly one quad per boundary edge of the owner's hex set (edges counted
+    /// here independently: a hex side whose neighbour is not in the set).
+    /// The fog filter of the web (`isMe || !fogOn || vis || explored`,
+    /// `main.ts:15592-15598`) leaves no foreign territory hex the viewer has
+    /// not explored, and a foreign city hidden in the fog has no border.
+    #[test]
+    fn window_draws_territory_borders_of_the_live_session() {
+        use std::collections::HashSet;
+        let (engine, generation) = engine_with_session();
+        engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-test",
+                EngineCommand::FoundFirstCity { position: None },
+            ))
+            .expect("FoundFirstCity");
+        let scene = SessionScene::load(engine, generation).expect("load");
+        assert_eq!(scene.map_size(), (168, 120), "default session map");
+        let frame = scene.client.last_frame().expect("frame").clone();
+        let viewer = frame.viewer.owner_id;
+        assert!(frame.viewer.fog_active, "fog of war on");
+        let objects = scene
+            .object_batches(&super::initial_zoom_flags())
+            .expect("objects");
+        let borders: Vec<&MeshBatch> = objects
+            .iter()
+            .filter(|b| b.label.starts_with("territory:"))
+            .collect();
+        let by_owner = &frame.territory.by_owner;
+        assert!(
+            by_owner
+                .iter()
+                .any(|o| o.owner_id == viewer && !o.hexes.is_empty()),
+            "the capital has a territory"
+        );
+        assert_eq!(
+            borders.len(),
+            2 * by_owner.len(),
+            "identity + relation per owner"
+        );
+        let (_, explored) = {
+            let (fog, _) = scene.scene().expect("scene").last_fog().expect("fog");
+            (fog.visible.clone(), fog.explored.clone())
+        };
+        let dirs = [(1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1)];
+        let mut total_edges = 0usize;
+        for o in by_owner {
+            let set: HashSet<(i32, i32)> = o.hexes.iter().map(|h| (h.q, h.r)).collect();
+            let edges: usize = set
+                .iter()
+                .map(|&(q, r)| {
+                    dirs.iter()
+                        .filter(|(dq, dr)| !set.contains(&(q + dq, r + dr)))
+                        .count()
+                })
+                .sum();
+            total_edges += edges;
+            let id = civ_renderer::view::owner_i64(o.owner_id);
+            for kind in ["border", "relation"] {
+                let label = format!("territory:territory-{kind}-{id}");
+                let b = borders
+                    .iter()
+                    .find(|b| b.label == label)
+                    .unwrap_or_else(|| panic!("{label} drawn"));
+                assert_eq!(
+                    b.indices.len() / 6,
+                    edges,
+                    "{label}: one quad per boundary edge"
+                );
+                assert!(b.material.transparent && !b.material.depth_write);
+                assert_eq!(b.render_order, 6, "{label}: renderOrder 6");
+            }
+            if o.owner_id != viewer {
+                for h in &o.hexes {
+                    let c = civ_renderer::pick::hex::HexCoord::new(h.q, h.r);
+                    assert!(explored.contains(&c), "foreign border hex {h:?} explored");
+                }
+            }
+            eprintln!(
+                "territory owner {id}: {} hexes, {edges} boundary edges",
+                o.hexes.len()
+            );
+        }
+        // Fog: every foreign border hex is explored (checked per hex above),
+        // so a hidden foreign city never gets a border band around it.
+        let owners_with_border: HashSet<_> = by_owner.iter().map(|o| o.owner_id).collect();
+        eprintln!(
+            "territory: {} owners, {total_edges} boundary edges, owners with border {}",
+            by_owner.len(),
+            owners_with_border.len()
+        );
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d territory]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        let mine = by_owner.iter().find(|o| o.owner_id == viewer).expect("own");
+        let c = civ_renderer::pick::hex::axial_to_world(
+            civ_renderer::pick::hex::HexCoord::new(mine.hexes[0].q, mine.hexes[0].r),
+            civ_renderer::pick::hex::HEX_R,
+        );
+        let (w, h) = (1280u32, 800u32);
+        let camera = PickCamera {
+            target_x: c.0,
+            target_z: c.1,
+            dist: 18.0,
+            ..world_camera(scene.map_size(), w, h)
+        };
+        let without: Vec<MeshBatch> = objects
+            .iter()
+            .filter(|b| !b.label.starts_with("territory:"))
+            .cloned()
+            .collect();
+        let with = scene.render(&ctx, w, h, &objects, &camera).expect("render");
+        let bare = scene.render(&ctx, w, h, &without, &camera).expect("render");
+        if let Ok(dir) = std::env::var("CIV_GPU3D_TERRITORY_DIR") {
+            let dir = std::path::Path::new(&dir);
+            with.save_png(&dir.join("okno-granice.png")).expect("png");
+            bare.save_png(&dir.join("okno-bez-granic.png"))
+                .expect("png");
+        }
+        let changed = with
+            .data
+            .chunks_exact(4)
+            .zip(bare.data.chunks_exact(4))
+            .filter(|(a, b)| a != b)
+            .count();
+        eprintln!("territory px changed: {changed}");
+        assert!(changed > 1000, "the border bands are drawn: {changed}");
     }
 
     /// R-CLAUDE-R3D-PICK-TEREN-20261222: the window picks the hex under the

@@ -67,6 +67,7 @@ pub mod siege_cache;
 pub mod sky;
 pub mod sprites;
 pub mod terrain;
+pub mod territory;
 pub mod wonders;
 
 pub use battle::{
@@ -119,5 +120,6 @@ pub use sprites::{
     canvas_texture, city_badge_sprites, export_sprite_batches, glyph_texture, SpriteDraw,
 };
 pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};
+pub use territory::{map_scene_territory_batches, overlay_group_batches, TERRITORY_LABEL};
 pub use wgpu;
 pub use wonders::{placed_wonder_scene, wonder_batches};
