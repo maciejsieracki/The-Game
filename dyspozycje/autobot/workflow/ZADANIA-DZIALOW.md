@@ -70,9 +70,9 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 3. BITWA-DTO — akcje/klatki walki w odpowiedzi silnika dla okna bitwy (dane jak web battle). ▶ W TOKU 2026-12-23 08:28 UTC R-CLAUDE-R3D-D3-BITWA-DTO-20261223
 4. RUCH-SCIEZKA-SPRAWDZENIE — po integracji RUCH-SCIEZKA z sesji głównej: kontrakt movePath w bridge_contract i dekoderze frontu.
 5. BUNT-OBLEZENIE-SILNIK — bunt/oblężenie wywołane przez silnik (nie wstrzyknięte w DTO) w teście render. ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-R3D-D3-BUNT-OBLEZENIE-SILNIK-20261223
-6. MGLA-DTO-ROZMIAR — rozmiar DTO mgły przy 168x120 po wszystkich dodatkach; limit testu. ▶ W TOKU 2026-12-23 08:37 UTC R-CLAUDE-R3D-D3-MGLA-DTO-ROZMIAR-20261223
+6. MGLA-DTO-ROZMIAR — rozmiar DTO mgły przy 168x120 po wszystkich dodatkach; limit testu. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-mgla-rozmiar-fc@97ecb861a
 7. DTO-DELTA — przyrostowe aktualizacje render_session (tylko zmienione heksy) jeśli web odświeża częściowo.
-8. ZLOZA-ERA-DTO — złoża zależne od ery (widoczność wg technologii gracza) w DTO jak web.
+8. ZLOZA-ERA-DTO — złoża zależne od ery (widoczność wg technologii gracza) w DTO jak web. ▶ W TOKU 2026-12-23 09:38 UTC R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223
 9. GRANICE-DTO-PODPIS — podpis zmian granic w DTO (dla cache GRANICE-CACHE), zgodnie z webem.
 10. WIOSKI-ZNIKANIE — zdjęcie wioski po wejściu jednostki → DTO (jak web).
 11. CUDA-PLAC-BUDOWY-DTO  [KOREKTA 2026-12-23: web NIE chowa dekoru na placu budowy (main.ts:5358); cel = tylko DTO placu budowy] — plac budowy cudu i postęp w DTO.
@@ -120,13 +120,13 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 1. CI-ODCZYT-STAN — odczyt wszystkich workflow CI na tipie wip (gh api check-runs), lista czerwonych z przyczyną.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES merge 3ff2efc16
 1a. WF-SCIEZKI — skrypt Workflow bez stałych ścieżek i trailerów, modele z args, kolejność i liczenie rund wg R-PROC §3c, README (dodatkowy przydział orkiestratora). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r3) -fc rust-port-wip/claude-d5-wf-sciezki-fc@598793b7d
 2. CI-TESTY-WOLNE — skrócenie p6_8i_pick (>3,5 min) i p6_k5loop_wiring_a_pin bez #[ignore] (Q67). ▶ W TOKU 2026-12-23 08:05 UTC (decyzja A: k5loop bez zmian → D6-22) R-CLAUDE-D5-CI-TESTY-WOLNE-20261223
-3. ENV-VULKAN — mesa-vulkan-drivers w CI dla testów gpu renderera (zamiast pomijania). ▶ FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-env-vulkan-fc@76f437d48, czeka na wynik CI (przebieg 51294381557)
+3. ENV-VULKAN — mesa-vulkan-drivers w CI dla testów gpu renderera (zamiast pomijania). ▶ W TOKU r3/5: CI linux czerwony (SIGSEGV gpu_units na llvmpipe) R-CLAUDE-D5-ENV-VULKAN-20261223
 4. CI-BRIDGE-CONTRACT-B — odczyt CI po naprawie bridge_contract.rs:1520. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-ci-bridge-contract-b-fc@5e6950b63350c1cfcaaa947bf501063ce3c1e817
 5. CI-CACHE-CARGO — cache cargo/target w workflow (czas i dysk runnera).
 6. CI-DYSK-STRAZNIK — kontrola dysku runnera i czyszczenie target między krokami.
 7. ENV-SKRYPT-WERYFIKACJA — skrypt startowy środowiska (webkit2gtk-driver, tauri-driver) zweryfikowany na świeżym kontenerze (Q6). ▶ W TOKU 2026-12-23 09:05 UTC R-CLAUDE-D5-ENV-SKRYPT-WERYFIKACJA-20261223
 8. HARNESS-DYSK — automatyczne czyszczenie starych binarek testowych (Q42) jako skrypt tools/. ▶ W TOKU 2026-12-23 08:47 UTC R-CLAUDE-D5-HARNESS-DYSK-20261223
-9. I18N-TEST-PL-EN — test przełączenia języka w harnessie, brak brakujących kluczy (Q79). ▶ W TOKU 2026-12-23 08:52 UTC R-CLAUDE-D5-I18N-TEST-PL-EN-20261223
+9. I18N-TEST-PL-EN — test przełączenia języka w harnessie, brak brakujących kluczy (Q79). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-i18n-test-pl-en-fc@419b5ced3
 10. I18N-MANIFEST-2 — codemod + drugi manifest (ECHO F1).
 11. KOD-EN-REGULA — lint/CI polskich znaków w nowych liniach kodu (Q77). ▶ W TOKU 2026-12-23 09:12 UTC R-CLAUDE-D5-KOD-EN-REGULA-20261223
 12. I18N-TEKSTY-UI-B — dokończenie (jeśli otwarte) wyciągania tekstów UI.
