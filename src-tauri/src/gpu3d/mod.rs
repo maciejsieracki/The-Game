@@ -36,6 +36,7 @@ pub mod battle_camera;
 pub mod camera;
 #[cfg(test)]
 mod e2e_tests;
+pub mod map_click;
 pub mod move_anim;
 pub mod pacing;
 pub mod plate_pick;
@@ -188,8 +189,15 @@ impl Gpu3dHandle {
         if let Some(key) = game_key {
             return key.route(&self.stats(), emit);
         }
-        self.send(LoopCmd::Input(input));
+        self.send_input(input);
         Ok(())
+    }
+
+    /// Sends one input of the page ([`WindowInput::expand`]).
+    fn send_input(&self, input: WindowInput) {
+        for input in input.expand() {
+            self.send(LoopCmd::Input(input));
+        }
     }
 
     /// Snapshot of the loop counters.

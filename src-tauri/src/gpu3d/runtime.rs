@@ -22,6 +22,7 @@ use serde::Serialize;
 use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::tick_battle_camera;
 use super::camera::{CameraRig, MarchPoint, WindowInput};
+use super::map_click::{run_click, ClickEffect, ClickTracker, MapClick};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
@@ -280,6 +281,10 @@ pub(crate) struct World {
     object_builds: u64,
     /// Glide frames that rebuilt only the unit part (diagnostics / tests).
     unit_builds: u64,
+    /// The mouse press on the map (`mouseDownX` / `mouseDownY`).
+    press: ClickTracker,
+    /// A click moved a unit, its glide starts with the next reload.
+    march_sent: bool,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -349,6 +354,7 @@ impl World {
     ) -> Result<Option<String>, String> {
         self.move_anim = None;
         self.move_units = None;
+        self.march_sent = false;
         let mut origin = None;
         match self.scene.as_mut() {
             Some(scene) if scene.generation() == generation => {
@@ -569,8 +575,26 @@ impl World {
         Ok(changed)
     }
 
-    /// Escape / click off the map (`dismissPlayerUnitSelectionIfAny`,
-    /// `main.ts:43910-43927`; `clearPlayerUnitSelection`, `:32392`): the
+    /// A left click on the map (canvas `mouseup`, [`run_click`]), ignored
+    /// while a unit moves (`if (isAnimating) return;`, `main.ts:32373`).
+    fn click(
+        &mut self,
+        engine: &SharedEngine,
+        rig: &CameraRig,
+        click: MapClick,
+    ) -> Result<ClickEffect, String> {
+        let Some(scene) = self.scene.as_ref() else {
+            return Ok(ClickEffect::None);
+        };
+        if self.move_anim.is_some() || self.march_sent {
+            return Ok(ClickEffect::None);
+        }
+        let effect = run_click(scene, engine, rig, click)?;
+        self.march_sent = effect == ClickEffect::Changed { moved: true };
+        Ok(effect)
+    }
+
+    /// Escape (`dismissPlayerUnitSelectionIfAny`, `main.ts:43910-43927`): the
     /// engine drops `selectedId` (`EngineCommand::ClearSelection`), so the
     /// next refresh keeps the overlays cleared. Returns `true` when a
     /// selection was cleared.
@@ -647,9 +671,11 @@ fn set_hover(
 /// move updates the hovered city badge and the route preview, the cursor
 /// leaving the window drops the badge hover, Escape (web `keydown`,
 /// `main.ts:43910`; sent by `main`, [`super::window_keys`]) clears the
-/// selection. While a battle covers the map (`main.ts:6742`) the cursor only
-/// drops the badge hover and the input goes to the battle camera instead.
-/// Errors are reported, the loop goes on.
+/// selection, a left click selects or orders a unit ([`World::click`]; its
+/// state change comes back as a reload, like a command of the UI). While a
+/// battle covers the map (`main.ts:6742`) the cursor only drops the badge
+/// hover, a click does nothing and the input goes to the battle camera
+/// instead. Errors are reported, the loop goes on.
 fn map_input(
     world: &mut World,
     engine: &SharedEngine,
@@ -658,6 +684,19 @@ fn map_input(
     input: &WindowInput,
     report: impl FnOnce(String),
 ) {
+    let click = world.press.on_input(input, rig, world.battle.is_open());
+    if let Some(click) = click {
+        match world.click(engine, rig, click) {
+            Ok(ClickEffect::None) => {}
+            Ok(ClickEffect::Changed { .. }) => {
+                if let Some(generation) = world.scene.as_ref().map(SessionScene::generation) {
+                    state.apply(LoopCmd::SessionChanged { generation });
+                }
+            }
+            Err(e) => report(e),
+        }
+        return;
+    }
     let badge = match input {
         // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle.
         WindowInput::MouseMove { .. } | WindowInput::CursorLeft if world.battle.is_open() => {
@@ -710,6 +749,8 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         seen_move_seq,
         object_builds: 0,
         unit_builds: 0,
+        press: ClickTracker::default(),
+        march_sent: false,
     }
 }
 
@@ -848,6 +889,18 @@ pub(crate) fn test_reload(
     world.reload(engine, generation, now).map(|_| ())
 }
 
+/// [`reload_world`] of a test world.
+#[cfg(test)]
+pub(crate) fn test_reload_world(
+    world: &mut World,
+    rig: &mut CameraRig,
+    engine: &SharedEngine,
+    generation: u64,
+    now: f64,
+) {
+    assert_eq!(reload_world(world, rig, engine, generation, now), Ok(None));
+}
+
 /// `(full object rebuilds, unit-only rebuilds)` of the glide frames of a
 /// test world.
 #[cfg(test)]
@@ -982,6 +1035,8 @@ fn thread_main(args: ThreadArgs) {
         seen_move_seq: None,
         object_builds: 0,
         unit_builds: 0,
+        press: ClickTracker::default(),
+        march_sent: false,
     };
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;

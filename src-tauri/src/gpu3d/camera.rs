@@ -38,8 +38,12 @@ pub enum WindowInput {
     MouseDown { button: i32, x: f64, y: f64 },
     /// Cursor moved.
     MouseMove { x: f64, y: f64 },
-    /// Any button released.
+    /// Any button released, or the press cancelled (`pointercancel`).
     MouseUp,
+    /// Button released at a point of the map (web canvas `mouseup`,
+    /// [`super::map_click`]). The camera gets the [`Self::MouseUp`] that
+    /// follows it ([`Self::expand`]).
+    MouseRelease { button: i32, x: f64, y: f64 },
     /// Wheel turned (only the sign of `delta_y` is used, as in the web).
     #[serde(rename_all = "camelCase")]
     Wheel { x: f64, y: f64, delta_y: f64 },
@@ -76,6 +80,14 @@ pub enum WindowInput {
 }
 
 impl WindowInput {
+    /// The inputs the loop gets for one input of the page: a release goes
+    /// first to the map (canvas `mouseup`), then to the camera (window
+    /// `mouseup`), like the event bubbles in the web.
+    pub fn expand(self) -> impl Iterator<Item = Self> {
+        let up = matches!(self, Self::MouseRelease { .. }).then_some(Self::MouseUp);
+        std::iter::once(self).chain(up)
+    }
+
     /// Whether this is a camera focus request of the HTML UI. The panels
     /// live in the `main` window, so [`super::parse_input`] takes these from
     /// it (and the pan keys, [`Self::is_pan_key`]).
@@ -161,8 +173,10 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
         // keys stay held until their `keyup`. The focus going from one of our
         // windows to the other is a different case, see [`release_pan_keys`].
         WindowInput::Focus { focused: false } => vec![CameraInput::Blur],
-        // Focus requests are applied by [`CameraRig`] directly.
+        // Focus requests are applied by [`CameraRig`] directly; a release
+        // is followed by its `MouseUp`.
         WindowInput::Focus { focused: true }
+        | WindowInput::MouseRelease { .. }
         | WindowInput::ScaleFactor { .. }
         | WindowInput::FocusHex { .. }
         | WindowInput::SaveFocus
@@ -331,13 +345,19 @@ impl CameraRig {
         controller.focus_state() != before
     }
 
+    /// Whether the city panel is open: its camera is remembered
+    /// ([`WindowInput::SaveFocus`]).
+    #[must_use]
+    pub const fn city_panel_open(&self) -> bool {
+        self.saved_focus.is_some()
+    }
+
     /// Whether the open city panel keeps this `keydown` from the camera: the
     /// web panel switches cities with the left/right arrows and stops the
     /// event before the camera listener (`cityUxFrame.ts:131-146`, capture +
-    /// `stopImmediatePropagation`). The panel is open while its camera is
-    /// remembered ([`WindowInput::SaveFocus`]). WASD and up/down still pan.
+    /// `stopImmediatePropagation`). WASD and up/down still pan.
     fn city_panel_takes(&self, key: &str) -> bool {
-        self.saved_focus.is_some() && matches!(key, "ArrowLeft" | "ArrowRight")
+        self.city_panel_open() && matches!(key, "ArrowLeft" | "ArrowRight")
     }
 
     /// Web `focusAt(axialToWorld(q, r), dist)`: instant jump of the target to
@@ -719,7 +739,11 @@ mod tests {
                     y: 60.0
                 },
                 WindowInput::MouseMove { x: 165.75, y: 63.0 },
-                WindowInput::MouseUp,
+                WindowInput::MouseRelease {
+                    button: 0,
+                    x: 165.75,
+                    y: 63.0
+                },
                 WindowInput::MouseUp,
                 WindowInput::Wheel {
                     x: 30.0,
