@@ -33,5 +33,5 @@ improvement-build.ts:isHexNearRiver	{improvement_build.rs#is_river_adjacent}	-
 improvement-build.ts:roadAdjacencyOk	{improvement_build.rs#is_road_qualified}	-
 improvement-build.ts:isHexInPlayerTerritoryForState	{improvement_build.rs#in_player_territory}	-
 improvement-build.ts:buildCandidateHexKeys	{improvement_build.rs#create_improvement_build_api}	wchłonięte; margines stały 1 (4 używa tylko brakujący komunikat stadniny)
-improvement-build.ts:createImprovementBuildApi	{improvement_build.rs#create_improvement_build_api}	bez `listTypes` (1654-1684), sekcja 4
+improvement-build.ts:createImprovementBuildApi	{improvement_build.rs#create_improvement_build_api}	bez `listTypes` (1655-1685), sekcja 4
 gen-helpers.ts:climateZoneAt	nie dotyczy	funkcja renderu, nie generatora: w webie woła ją tylko `render/mapRenderStyle.ts:isWarmJungleForestHex`; port: `climate_zone_at` w `rust-port/renderer/src/decor/style.rs`

@@ -637,7 +637,7 @@ M16	improvement-build.ts	getForestBuildBlockReason	1473	1511	improvement_build.r
 M16	improvement-build.ts	buildCandidateHexKeys	1523	1548	improvement_build.rs:1654 `create_improvement_build_api`	wchłonięte; margines stały 1 (4 używa tylko brakujący komunikat stadniny)
 M16	improvement-build.ts	isHexInPlayerTerritoryForState	1551	1556	improvement_build.rs:1084 `in_player_territory`	-
 M16	improvement-build.ts	getStadninaBuildBlockReason	1563	1603	BRAK	-
-M16	improvement-build.ts	createImprovementBuildApi	1613	1742	improvement_build.rs:1654 `create_improvement_build_api`	bez `listTypes` (1654-1684), sekcja 4
+M16	improvement-build.ts	createImprovementBuildApi	1613	1742	improvement_build.rs:1654 `create_improvement_build_api`	bez `listTypes` (1655-1685), sekcja 4
 M15	improvement-build.ts	collectRoadKeys	1745	1751	roads.rs:97 `collect_road_keys`	-
 -	map-attack-city.ts	armyLeaderForSelection	50	64	BRAK	-
 -	map-attack-city.ts	adjacentPlayerAttackers	66	80	BRAK	-
