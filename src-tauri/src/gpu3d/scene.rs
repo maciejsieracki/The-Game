@@ -80,6 +80,11 @@ pub struct SessionScene {
     chips: CityStatChips,
     /// Painted badge canvases per `cityMapBadgeKey` (`statTexCache`).
     badge_textures: HashMap<String, CanvasTexture>,
+    /// The badge under the cursor (`statChipHoverCityId`, `main.ts:2938`).
+    hover_badge: Option<civ_view_model::CityId>,
+    /// Test edit of the badge DTOs (the engine reports no production yet).
+    #[cfg(test)]
+    pub(crate) test_badge: Option<fn(&mut civ_view_model::CityBadgeDto)>,
     /// The start hex the web camera focuses on a new game
     /// (`beginOnboardingFoundCity`, `main.ts:16419-16422`), `None` once the
     /// seat owns a city.
@@ -271,6 +276,9 @@ impl SessionScene {
             hexes,
             chips: CityStatChips::new(None),
             badge_textures: HashMap::new(),
+            hover_badge: None,
+            #[cfg(test)]
+            test_badge: None,
             start_focus,
             pick: Mutex::new(PickCache::default()),
             siege_cache: Mutex::new(SiegeBatchCache::new()),
@@ -285,30 +293,87 @@ impl SessionScene {
 
     /// The badge part of `CityRenderer.sync` (`cities.ts:542-610`) after the
     /// city models of the last frame, or `syncStatChips` (`:644-660`) after a
-    /// badge LOD change (`lod_only`). UI state = the web start
-    /// (`MapUiState::WEB_INITIAL`: no city panel, chips shown).
+    /// badge LOD or hover change (`lod_only`). UI state = the web start
+    /// (`MapUiState::WEB_INITIAL`: no city panel, chips shown) plus the
+    /// hovered badge.
     fn sync_badges(&mut self, lod_only: bool) -> Result<(), String> {
         let cities = self
             .client
             .last_frame()
             .map(|f| f.cities.clone())
             .unwrap_or_default();
+        #[cfg(test)]
+        let cities = {
+            let mut cities = cities;
+            if let Some(edit) = self.test_badge {
+                cities.iter_mut().for_each(|c| edit(&mut c.badge));
+            }
+            cities
+        };
         let models = self
             .client
             .scene()
             .ok_or_else(|| "renderer scene is not built".to_owned())?
             .cities();
-        let ui = MapUiState::WEB_INITIAL;
+        let ui = MapUiState {
+            hover_stat_chip_city_id: self.hover_badge,
+            ..MapUiState::WEB_INITIAL
+        };
         let r = if lod_only {
             self.chips.sync_stat_chips(&cities, models, &ui)
         } else {
             self.chips.sync_after_city_models(&cities, models, &ui)
         };
         r.map_err(|e| format!("city badges: {e}"))?;
-        let live: Vec<&str> = self.chips.chips().iter().map(|c| c.key.as_str()).collect();
+        // `statTexCache`: a hover keeps the texture of the other state.
+        let cached: Vec<&str> = self
+            .chips
+            .textures()
+            .iter()
+            .map(|t| t.key.as_str())
+            .collect();
         self.badge_textures
-            .retain(|k, _| live.contains(&k.as_str()));
+            .retain(|k, _| cached.contains(&k.as_str()));
         Ok(())
+    }
+
+    /// The city whose drawn badge is under the CSS-pixel point `client`
+    /// (`pickStatChipCityIdAt`, see [`super::plate_pick`]).
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn badge_city_at(
+        &self,
+        camera: &PickCamera,
+        rect: &ClientRect,
+        client: (f64, f64),
+    ) -> Result<Option<civ_view_model::CityId>, String> {
+        let models = self.scene()?.cities();
+        let hit = super::plate_pick::badge_city_at(&self.chips, models, camera, rect, client);
+        let cities = self.client.last_frame().map(|f| f.cities.as_slice());
+        Ok(hit.and_then(|id| {
+            let mut ids = cities.unwrap_or_default().iter().map(|c| c.id);
+            ids.find(|c| civ_renderer::view::city_id_string(*c) == id)
+        }))
+    }
+
+    /// `statChipHoverCityId = city` + `syncStatChips` when it changed
+    /// (`main.ts:32263-32266`); returns `true` on a change.
+    ///
+    /// # Errors
+    ///
+    /// When a badge cannot be laid out or the scene was not built.
+    pub fn set_hover_badge(
+        &mut self,
+        city: Option<civ_view_model::CityId>,
+    ) -> Result<bool, String> {
+        if self.hover_badge == city {
+            return Ok(false);
+        }
+        self.hover_badge = city;
+        self.sync_badges(true)?;
+        Ok(true)
     }
 
     /// `cityRenderer.setBadgeZoomLod(dist)` + `syncStatChips` on a level
@@ -690,6 +755,7 @@ impl SessionScene {
             // (`badgeLodLevel`, `statTexCache` survive the web `buildScene`).
             std::mem::swap(&mut rebuilt.chips, &mut self.chips);
             std::mem::swap(&mut rebuilt.badge_textures, &mut self.badge_textures);
+            rebuilt.hover_badge = self.hover_badge;
             rebuilt.sync_badges(false)?;
             *self = rebuilt;
             return Ok(true);

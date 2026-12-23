@@ -35,6 +35,7 @@ pub mod battle;
 pub mod camera;
 pub mod move_anim;
 pub mod pacing;
+pub mod plate_pick;
 pub mod present;
 pub mod runtime;
 pub mod scene;
