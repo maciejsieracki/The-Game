@@ -24,10 +24,15 @@ import { UnitRenderer } from './render/units';
 import { syncWorkerFieldOverlay } from './render/workerFieldOverlay';
 import { buildCityOkolicaOverlayGroup } from './render/cityOkolicaOverlay';
 import {
+  buildRangeOverlayGroup,
   buildTerritoryBorderGroup,
+  CULTURE_RANGE_STYLE,
+  RELIGION_RANGE_STYLE,
   TERRITORY_BORDER_BAND_WIDTH,
   TERRITORY_BORDER_OPACITY,
 } from './render/rangeOverlay';
+import { buildCityOkolicaOverlayGroup } from './render/cityOkolicaOverlay';
+import { buildWorkerFieldOverlayGroup } from './render/workerFieldOverlay';
 // Badge medallion images (R-CLAUDE-R3D-MEDALION-OBRAZY-20261222): the web
 // injects them in main.ts:10361-10362 (civIconSvg(id, 40),
 // leaderPortraitUrl(civId, era)). brandAssets.ts / leaderPortraits.ts load
@@ -486,6 +491,35 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
     units.setSelectionHex(s.hex[0], s.hex[1], s.owner);
     units.setHighlight(new Set<string>(s.highlight));
     units.setPathRoute(s.route);
+  }
+  if (sc.ranges) {
+    // refreshRangeOverlays (main.ts:15625-15647): culture, then religion
+    // (R-CLAUDE-R3D-SCENA-STREFY-20261223).
+    res.scene.add(buildRangeOverlayGroup(map, new Set<string>(sc.ranges.culture), CULTURE_RANGE_STYLE));
+    res.scene.add(buildRangeOverlayGroup(map, new Set<string>(sc.ranges.religion), RELIGION_RANGE_STYLE));
+  }
+  if (sc.okolica) {
+    // syncOkolicaOverlay (cityOkolicaOverlay.ts:252-307) with the scene's
+    // yields (R-CLAUDE-R3D-SCENA-STREFY-20261223).
+    const o = sc.okolica;
+    res.scene.add(buildCityOkolicaOverlayGroup(map, {
+      cityQ: o.city[0],
+      cityR: o.city[1],
+      range: o.range,
+      workedKeys: new Set<string>(o.worked),
+      yieldOf: (q: number, r: number) => {
+        const y = o.yields[`${q},${r}`] ?? [0, 0, 0];
+        return { zywnosc: y[0], praca: y[1], handel: y[2] } as any;
+      },
+      ownerId: o.ownerId,
+    }));
+  }
+  if (sc.workers) {
+    // syncWorkerFieldOverlay (workerFieldOverlay.ts:130-173), playerOwnerId 0
+    // (R-CLAUDE-R3D-SCENA-STREFY-20261223).
+    const worked = new Map<string, number>();
+    for (const w of sc.workers) worked.set(w.hex, w.ownerId);
+    res.scene.add(buildWorkerFieldOverlayGroup(map, worked, 0));
   }
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');

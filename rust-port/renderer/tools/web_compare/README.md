@@ -793,3 +793,34 @@ pool / edge strips in the deep-sea colour, Rust frame only.
 |---|---|---|---|
 | medium | 0.12–0.21 | 0.9890 | 0.8638 (FAIL, MAE 25.5–26.2) |
 | high | 1.07–1.13 | 0.9826 | 0.8550 (FAIL, MAE 25.8–26.7) |
+
+## Overlay scenes (R-CLAUDE-R3D-SCENA-STREFY-20261223)
+
+Web first (pin `07d2fbd72`): `CULTURE_RANGE_STYLE` / `RELIGION_RANGE_STYLE`
+(`render/rangeOverlay.ts:439`, `:447`), `CITY_RANGE_OVERLAY_STYLE` /
+`CITY_CENTER_OVERLAY_STYLE` / `CITY_WORKED_OVERLAY_STYLE`
+(`render/cityOkolicaOverlay.ts:19`, `:29`, `:38`, group `:252`) and
+`WORKER_OWNER_COLORS`, icon scale / offset / opacity
+(`render/workerFieldOverlay.ts:12-31`, group `:130`). Every colour, alpha,
+`yOffset` and `borderBandWidth` of the Rust port already matched; they are
+now pinned by `tests/overlay_styles_web.rs`.
+
+| scene | content | ROI |
+|---|---|---|
+| `culture_religion_range` | culture range (hex + ring) and religion range (hex + ring), `buildRangeOverlayGroup` | one per hex (prism box), 14 |
+| `city_okolica` | player city, range 2, 2 worked hexes, yield labels (`scene.json` `yields`) | one per range hex, 19 |
+| `worker_fields` | 4 worker icons (owners 0, 0, 1, 2; player 0 with ring) | one per icon sprite, 4 |
+
+Negative (`WEB_COMPARE_DROP_OBJECT=1`, Rust frame only): culture group left
+out / whole okolica overlay left out / first worker icon left out.
+
+Measured 2026-12-23 (masked frame MAE / SSIM, worst ROI SSIM):
+
+| scene | medium | high (llvmpipe, MSAA 4×) | negative medium / high |
+|---|---|---|---|
+| `culture_religion_range` | 0.16 / 0.9928, 0.9792 | 0.65 / 0.9861, 0.9708 | FAIL 7/14 ROI (culture) both |
+| `city_okolica` | 0.29 / 0.9899, 0.9740 | 0.76 / 0.9846, 0.9645 | FAIL 15/19 ROI medium, 14/19 high |
+| `worker_fields` | 0.14 / 0.9908, 0.9873 | 0.58 / 0.9874, 0.9918 | FAIL 1/4 ROI (worker@10,8, SSIM 0.764 / 0.762) |
+
+The 4 (medium) / 5 (high) okolica ROIs that pass in the negative are outer range hexes
+(tint alpha 0.12, no label); the missing overlay is caught by the other 15 / 14.
