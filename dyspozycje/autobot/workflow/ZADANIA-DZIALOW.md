@@ -11,7 +11,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 2. SFERA-INSTANCJI-CACHE — sfera InstancedMesh liczona raz jak three (computeBoundingSphere), nie co klatkę; obraz bez zmian.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 1) -fc rust-port-wip/claude-d1-sfera-instancji-cache-fc@39f220a8c
 3. HIDE-DECOR-ZRODLO — jeden zbiór ukrytych heksów (frame.rs, session_map/objects.rs, view::solid_hidden_hexes) — po D3-HIDE-DECOR-ULEPSZENIA.
 4. SCENA-MIASTO-WZGORZE — scena web_compare z miastem i cudem na wzgórzu/górze (dowód obrazowy HIDE-DECOR).
-5. SCENY-4 — mgła odkryta (dim), granice kilku państw, jednostka po ruchu (klatka końcowa).  ✅ FC PASS (r2) 2026-12-23 ac505033; ostatnie sprawdzenie po dołączeniu wip, potem -fc
+5. SCENY-4 — mgła odkryta (dim), granice kilku państw, jednostka po ruchu (klatka końcowa).  ✅ ZROBIONE 2026-12-23 FC PASS (r2) -fc rust-port-wip/claude-d1-sceny-4-fc@c4d1b09d5
 6. ZNISZCZENIE-MIASTA-DEKOR — web nie przywraca bryły po zniszczeniu miasta; parytet w rendererze.
 7. CLAY-ROI — złoże gliny niewykrywane samo (SSIM 0.905): przyczyna, analiza jak PASKI-HIGH; decyzja o progu per obiekt → DECISION_REQUIRED.  ▶ RUNDA 2 (kontrolna) 2026-12-23 po scaleniu z poz. 5; r1 FC PASS-WITH-NOTES c9f13dd0
 8. RZEKI-SORT-HIGH — rzeki/tabliczki w high: porównanie ROI po SORT-PRZEZROCZYSTE, różnice > progu → przyczyna.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1), scalone z wip, -fc rust-port-wip/claude-d1-rzeki-sort-high-fc@937e009c0
