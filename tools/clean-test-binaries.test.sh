@@ -2,8 +2,10 @@
 # clean-test-binaries.test.sh - testy skryptu tools/clean-test-binaries.sh.
 #
 # Testy uruchamiaja prawdziwy skrypt na sztucznych katalogach target (mktemp -d),
-# z prawdziwym procesem trzymajacym binarke (/proc/*/exe) i prawdziwa blokada
-# flock na .cargo-lock. Nie kopiuja logiki skryptu.
+# z prawdziwymi procesami trzymajacymi binarki (/proc/*/exe), prawdziwymi blokadami
+# flock na plikach blokad cargo oraz (gdy jest cargo) prawdziwym cargo build.
+# Nie kopiuja logiki skryptu. Testy wymagajace roota i uzytkownika nobody sa
+# pomijane (SKIP z podanym powodem), a nie zaliczane jako zielone.
 #
 #   tools/clean-test-binaries.test.sh               testy
 #   tools/clean-test-binaries.test.sh --mutations   kazda mutacja skryptu musi czerwienic testy
@@ -27,6 +29,10 @@ MUTS=(
   'ignoruje blokade .cargo-lock|s/^check_locks() {/check_locks() { return 0;/'
   'nie usuwa pliku .d|s/rm -f -- "\$comp"/true/'
   'keep o jeden za malo (usuwa najnowsza)|s/-le "\$keep"/-lt "$keep"/'
+  'probe blokady wspoldzielony (jak cargo, -s)|s/flock -x -n "\$lock"/flock -s -n "$lock"/'
+  'pomija .cargo-build-lock|s/-o -name .cargo-build-lock //'
+  'porownuje sciezke zamiast inode|s/id=\$(stat -c .%d:%i. -- "\$1") || return 0/id="$1"/'
+  'nieczytelne exe traktowane jak brak procesu|s/unreadable=\$(( unreadable + 1 ))/true/'
 )
 
 if [ "${1:-}" = "--mutations" ]; then
@@ -60,8 +66,10 @@ fi
 
 PASS=0
 FAIL=0
+SKIP=0
 ok() { PASS=$(( PASS + 1 )); echo "  ok    $1"; }
 bad() { FAIL=$(( FAIL + 1 )); echo "  FAIL  $1"; }
+skip() { SKIP=$(( SKIP + 1 )); echo "  SKIP  $1"; }
 check() {
   local desc=$1
   shift
@@ -71,8 +79,12 @@ ex() { [ -e "$1" ] || [ -L "$1" ]; }
 gone() { [ ! -e "$1" ] && [ ! -L "$1" ]; }
 
 WORK=$(mktemp -d)
+# Uzytkownik nobody (T12) musi moc wejsc do katalogu testu.
+chmod 755 -- "$WORK"
 HELD_PID=""
 LOCK_PID=""
+CARGO_PID=""
+CARGO_MARK=""
 stop_held() {
   if [ -n "$HELD_PID" ]; then kill "$HELD_PID" 2>/dev/null; wait "$HELD_PID" 2>/dev/null; fi
   HELD_PID=""
@@ -85,9 +97,19 @@ stop_lock() {
   fi
   LOCK_PID=""
 }
+stop_cargo() {
+  if [ -n "$CARGO_PID" ]; then
+    [ -n "$CARGO_MARK" ] && pkill -f -- "$CARGO_MARK" 2>/dev/null
+    kill "$CARGO_PID" 2>/dev/null
+    wait "$CARGO_PID" 2>/dev/null
+  fi
+  CARGO_PID=""
+  CARGO_MARK=""
+}
 cleanup() {
   stop_held
   stop_lock
+  stop_cargo
   rm -rf -- "$WORK"
 }
 trap cleanup EXIT
@@ -97,6 +119,12 @@ setage() { touch -d "@$(( NOW - $2 * 60 ))" -- "$1"; }
 mkbin() { printf 'bin\n' >"$1"; chmod 755 "$1"; setage "$1" "$2"; }
 mkaux() { printf 'dep\n' >"$1"; setage "$1" "$2"; }
 
+# Uruchomienie jako nobody (T12): wymaga roota i setpriv; inaczej T12 jest pominiety.
+NOBODY=(setpriv --reuid=65534 --regid=65534 --clear-groups)
+can_nobody() {
+  [ "$(id -u)" -eq 0 ] && command -v setpriv >/dev/null 2>&1 && "${NOBODY[@]}" true 2>/dev/null
+}
+
 FX=0
 ROOT=""
 OUT=""
@@ -104,6 +132,7 @@ new_fixture() {
   FX=$(( FX + 1 ))
   stop_held
   stop_lock
+  stop_cargo
   ROOT="$WORK/fx$FX/ma rt arget"
   OUT="$WORK/fx$FX/poza targetem"
   mkdir -p -- "$ROOT" "$OUT"
@@ -154,13 +183,17 @@ build_fixture() {
   sleep 0.2
 }
 
-# Zajmuje blokade .cargo-lock w tle (jak trwajacy build). Zwraca 0, gdy blokada jest zajeta.
+# Zajmuje blokade na pliku $1 w tle. Tryb: domyslnie wylaczny; "-s" = wspoldzielony
+# (tak cargo trzyma .cargo-lock). Probe testowy jest zawsze wylaczny, wiec wykrywa oba tryby.
+# Zwraca 0, gdy blokada jest zajeta.
 start_lock() {
-  ( flock -x 9; sleep 300 ) 9>"$1" </dev/null >/dev/null 2>&1 &
+  local mode=-x
+  [ "${2:-}" = "-s" ] && mode=-s
+  ( flock "$mode" 9; sleep 300 ) 9>"$1" </dev/null >/dev/null 2>&1 &
   LOCK_PID=$!
   local _
   for _ in $(seq 50); do
-    if ! flock -s -n "$1" -c true 2>/dev/null; then return 0; fi
+    if ! flock -x -n "$1" -c true 2>/dev/null; then return 0; fi
     sleep 0.1
   done
   return 1
@@ -180,6 +213,7 @@ echo "== testy clean-test-binaries.sh (skrypt: $SCRIPT)"
 run bash "$SCRIPT" --help
 check "--help: kod 0" [ "$RC" -eq 0 ]
 check "--help: opisuje --delete i przyklady" bash -c "grep -q -- '--delete' '$OUTF' && grep -q 'Przyklady' '$OUTF'"
+check "--help: opisuje kod 3 i nieczytelne exe" bash -c "grep -q '^3 nieczytelne' '$OUTF' && grep -q 'nieczytelne /proc' '$OUTF'"
 
 # T2 brak argumentu: brak wartosci domyslnej
 run bash "$SCRIPT"
@@ -269,18 +303,133 @@ check "--keep 2: kod 0" [ "$RC" -eq 0 ]
 check "--keep 2: druga najnowsza foo-1111 zostaje" ex "$ROOT/debug/deps/foo-1111111111111111"
 check "--keep 2: trzecia (najstarsza) foo-0123 usunieta" gone "$ROOT/debug/deps/foo-0123456789abcdef"
 
-# T10 zajety .cargo-lock: kod 2, nic nie usuniete
+# T10a zajety .cargo-lock (wylaczny): kod 2, nic nie usuniete
 new_fixture
 build_fixture
 if start_lock "$ROOT/debug/.cargo-lock"; then
   run bash "$SCRIPT" --delete "$ROOT"
-  check "zajety .cargo-lock: kod 2" [ "$RC" -eq 2 ]
-  check "zajety .cargo-lock: komunikat KOMPILACJA W TOKU" grep -q 'KOMPILACJA W TOKU' "$OUTF"
-  check "zajety .cargo-lock: stara foo-0123 nietknieta" ex "$ROOT/debug/deps/foo-0123456789abcdef"
+  check "zajety .cargo-lock (wylaczny): kod 2" [ "$RC" -eq 2 ]
+  check "zajety .cargo-lock (wylaczny): komunikat KOMPILACJA W TOKU" grep -q 'KOMPILACJA W TOKU' "$OUTF"
+  check "zajety .cargo-lock (wylaczny): stara foo-0123 nietknieta" ex "$ROOT/debug/deps/foo-0123456789abcdef"
   stop_lock
 else
-  bad "zajety .cargo-lock: nie udalo sie zajac blokady w tescie"
+  bad "zajety .cargo-lock (wylaczny): nie udalo sie zajac blokady w tescie"
 fi
 
-echo "== wynik: $PASS ok, $FAIL FAIL"
+# T10b .cargo-lock trzymany wspoldzielony, jak robi cargo podczas builda: kod 2, nic nie usuniete
+new_fixture
+build_fixture
+if start_lock "$ROOT/debug/.cargo-lock" -s; then
+  run bash "$SCRIPT" --delete "$ROOT"
+  check "zajety .cargo-lock (wspoldzielony, jak cargo): kod 2" [ "$RC" -eq 2 ]
+  check "zajety .cargo-lock (wspoldzielony): stara foo-0123 nietknieta" ex "$ROOT/debug/deps/foo-0123456789abcdef"
+  stop_lock
+else
+  bad "zajety .cargo-lock (wspoldzielony): nie udalo sie zajac blokady w tescie"
+fi
+
+# T10c .cargo-build-lock trzymany wylacznie w profilu: kod 2, nic nie usuniete
+new_fixture
+build_fixture
+: >"$ROOT/debug/.cargo-build-lock"
+if start_lock "$ROOT/debug/.cargo-build-lock"; then
+  run bash "$SCRIPT" --delete "$ROOT"
+  check "zajety .cargo-build-lock: kod 2" [ "$RC" -eq 2 ]
+  check "zajety .cargo-build-lock: stara foo-0123 nietknieta" ex "$ROOT/debug/deps/foo-0123456789abcdef"
+  stop_lock
+else
+  bad "zajety .cargo-build-lock: nie udalo sie zajac blokady w tescie"
+fi
+
+# T10d prawdziwy cargo build: build.rs usypia proces, a cargo trzyma blokady w katalogu target.
+# --delete musi zakonczyc sie kodem 2 i nie ruszyc starej binarki.
+if command -v cargo >/dev/null 2>&1; then
+  new_fixture
+  build_fixture
+  LIVE="$WORK/live$FX"
+  mkdir -p -- "$LIVE/src"
+  printf '[package]\nname = "livecrate"\nversion = "0.1.0"\nedition = "2021"\nbuild = "build.rs"\n' >"$LIVE/Cargo.toml"
+  printf 'fn main() { std::thread::sleep(std::time::Duration::from_secs(300)); }\n' >"$LIVE/build.rs"
+  printf 'fn main() {}\n' >"$LIVE/src/main.rs"
+  ( cd -- "$LIVE" && CARGO_TARGET_DIR="$ROOT" CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 exec cargo build --offline -q ) >/dev/null 2>&1 </dev/null &
+  CARGO_PID=$!
+  CARGO_MARK=$ROOT
+  busy=0
+  for _ in $(seq 300); do
+    if ! flock -x -n "$ROOT/debug/.cargo-lock" -c true 2>/dev/null; then busy=1; break; fi
+    sleep 0.1
+  done
+  if [ "$busy" -eq 1 ]; then
+    run bash "$SCRIPT" --delete "$ROOT"
+    check "prawdziwy cargo build w toku: --delete kod 2" [ "$RC" -eq 2 ]
+    check "prawdziwy cargo build w toku: komunikat KOMPILACJA W TOKU" grep -q 'KOMPILACJA W TOKU' "$OUTF"
+    check "prawdziwy cargo build w toku: stara foo-0123 nietknieta" ex "$ROOT/debug/deps/foo-0123456789abcdef"
+  else
+    bad "prawdziwy cargo build nie zablokowal .cargo-lock w 30 s"
+  fi
+  stop_cargo
+else
+  skip "T10d prawdziwy cargo build: brak cargo w PATH"
+fi
+
+# T11 dowiazanie twarde do binarki w uzyciu (ten sam inode, inna nazwa): zostaje
+new_fixture
+build_fixture
+d=$ROOT/debug/deps
+ln -- "$d/held-cccccccccccccccc" "$d/hl-1212121212121212"
+setage "$d/hl-1212121212121212" 5000
+mkbin "$d/hl-3434343434343434" 10
+run bash "$SCRIPT" --delete "$ROOT"
+check "--delete: kod 0 (dowiazanie twarde)" [ "$RC" -eq 0 ]
+check "dowiazanie twarde do binarki w uzyciu (ten sam inode) zostaje" ex "$d/hl-1212121212121212"
+check "raport: pominiety [w uzyciu] dowiazanie twarde" grep -q '\[w uzyciu\].*hl-1212121212121212' "$OUTF"
+
+# T12 nieczytelne exe innego uzytkownika (root-owned held-cccc, czytany jako nobody):
+# podglad ostrzega i nic nie zmienia; --delete konczy sie kodem 3 i nic nie usuwa.
+if can_nobody; then
+  new_fixture
+  build_fixture
+  # Lock w fixture musi byc zapisywalny dla nobody, zeby flock -x sie otworzyl.
+  chmod 666 -- "$ROOT/debug/.cargo-lock"
+  cp -- "$SCRIPT" "$WORK/clean-copy.sh"
+  chmod 755 -- "$WORK/clean-copy.sh"
+  before=$(tree)
+  run "${NOBODY[@]}" bash "$WORK/clean-copy.sh" "$ROOT"
+  check "nieczytelne exe: podglad kod 0" [ "$RC" -eq 0 ]
+  check "nieczytelne exe: podglad ostrzega (UWAGA)" grep -q 'UWAGA' "$OUTF"
+  check "nieczytelne exe: podglad nic nie zmienia" [ "$before" = "$(tree)" ]
+  run "${NOBODY[@]}" bash "$WORK/clean-copy.sh" --delete "$ROOT"
+  check "nieczytelne exe: --delete kod 3" [ "$RC" -eq 3 ]
+  check "nieczytelne exe: --delete zglasza NIE USUNIETO" grep -q 'NIE USUNIETO' "$OUTF"
+  check "nieczytelne exe: --delete nic nie usuwa (stara foo-0123 zostaje)" ex "$ROOT/debug/deps/foo-0123456789abcdef"
+  check "nieczytelne exe: drzewo bez zmian" [ "$before" = "$(tree)" ]
+else
+  skip "T12 nieczytelne exe: wymaga roota, setpriv i uzytkownika nobody (65534)"
+fi
+
+# T12b nieczytelny proces root, ktorego cmdline NIE wskazuje na target (np. PID 1 w kontenerze):
+# nie blokuje --delete, a zwykly kandydat zostaje usuniety.
+if can_nobody; then
+  new_fixture
+  build_fixture
+  stop_held
+  chmod 666 -- "$ROOT/debug/.cargo-lock"
+  cp -L /bin/sleep "$OUT/outsider"
+  chmod 755 -- "$OUT/outsider"
+  "$OUT/outsider" 600 </dev/null >/dev/null 2>&1 &
+  HELD_PID=$!
+  sleep 0.2
+  chown -R 65534:65534 -- "$ROOT"
+  cp -- "$SCRIPT" "$WORK/clean-copy.sh"
+  chmod 755 -- "$WORK/clean-copy.sh"
+  run "${NOBODY[@]}" bash "$WORK/clean-copy.sh" --delete "$ROOT"
+  check "nieczytelny proces spoza targetu: --delete kod 0" [ "$RC" -eq 0 ]
+  check "nieczytelny proces spoza targetu: nie blokuje (brak NIE USUNIETO)" bash -c "! grep -q 'NIE USUNIETO' '$OUTF'"
+  check "nieczytelny proces spoza targetu: stara foo-0123 usunieta" gone "$ROOT/debug/deps/foo-0123456789abcdef"
+  stop_held
+else
+  skip "T12b nieczytelny proces spoza targetu: wymaga roota, setpriv i uzytkownika nobody (65534)"
+fi
+
+echo "== wynik: $PASS ok, $FAIL FAIL, $SKIP SKIP"
 [ "$FAIL" -eq 0 ]

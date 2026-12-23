@@ -11,12 +11,18 @@
 #     byc CACHEDIR.TAG i .rustc_info.json, inaczej kod 1,
 #   - dla kazdej nazwy crate w danym deps zostaje --keep najnowszych (domyslnie 1),
 #   - pliki mlodsze niz --min-age-minutes (domyslnie 1440) sa pomijane,
-#   - binarki uruchomione w tej chwili (/proc/*/exe) sa pomijane,
-#   - gdy ktorys .cargo-lock jest zajety (trwa kompilacja), kod 2 i nic nie usuwa,
+#   - binarki uruchomione w tej chwili (/proc/*/exe) sa pomijane; porownanie po
+#     (urzadzenie, inode), wiec takze dowiazania twarde do binarki w uzyciu,
+#   - gdy ktorys plik blokady cargo (.cargo-lock, .cargo-build-lock,
+#     .cargo-artifact-lock) jest zajety (trwa kompilacja), kod 2 i nic nie usuwa,
+#   - proces z nieczytelnym exe, ktorego cmdline wskazuje na ten katalog target,
+#     moze trzymac binarke: podglad ostrzega, --delete konczy sie kodem 3 i nic
+#     nie usuwa. Inne nieczytelne procesy (np. PID 1) sa ignorowane,
 #   - find -P: dowiazania symboliczne nie sa sledzone, usuwane sa tylko zwykle pliki,
 #   - domyslnie tryb podgladu; usuwanie wymaga --delete.
 #
-# Kody wyjscia: 0 ok, 1 blad uzycia lub walidacji, 2 kompilacja w toku.
+# Kody wyjscia: 0 ok, 1 blad uzycia lub walidacji, 2 kompilacja w toku (blokada),
+# 3 nieczytelne exe innych procesow (--delete odmowione).
 set -euo pipefail
 
 die() {
@@ -42,11 +48,23 @@ Opcje:
 KATALOG_TARGET jest wymagany (brak wartosci domyslnej) i musi byc katalogiem
 target Cargo: zawiera CACHEDIR.TAG i .rustc_info.json.
 
-Zawsze pomijane: binarki uruchomione w tej chwili, pliki mlodsze niz prog,
-rlib/rmeta/so, fingerprinty, dowiazania symboliczne. Gdy trwa kompilacja
-(zablokowany .cargo-lock), skrypt konczy sie kodem 2 bez zmian.
+Zawsze pomijane: binarki uruchomione w tej chwili (takze przez dowiazanie
+twarde do tego samego pliku), pliki mlodsze niz prog, rlib/rmeta/so,
+fingerprinty, dowiazania symboliczne.
 
-Kody wyjscia: 0 ok, 1 blad uzycia lub walidacji, 2 kompilacja w toku.
+Ograniczenia i granice bezpieczenstwa:
+  - Trwa kompilacja (zajety .cargo-lock, .cargo-build-lock lub
+    .cargo-artifact-lock): kod 2, nic nie zmienione.
+  - Procesy innych uzytkownikow (np. root) maja czesto nieczytelne /proc/PID/exe.
+    Jesli cmdline takiego procesu wskazuje na KATALOG_TARGET, podglad pokazuje
+    UWAGA, a --delete konczy sie kodem 3 i nic nie usuwa. Uruchom skrypt jako
+    wlasciciel tych procesow albo jako root.
+  - Nieczytelne procesy, ktorych cmdline nie wskazuje na KATALOG_TARGET, sa
+    ignorowane. Ograniczenie: proces uruchomiony z wzglednej sciezki albo ze
+    zmienionym argv nie zostanie wykryty jako trzymajacy binarke.
+
+Kody wyjscia: 0 ok, 1 blad uzycia lub walidacji, 2 kompilacja w toku,
+3 nieczytelne exe procesu wskazujacego na target (--delete odmowione).
 
 Przyklady:
   clean-test-binaries.sh /home/me/proj/target
@@ -109,26 +127,60 @@ is_cargo_target() {
 }
 is_cargo_target "$root" || die "to nie wyglada na target Cargo (brak CACHEDIR.TAG lub .rustc_info.json): $root"
 
-# Zajety .cargo-lock = trwa kompilacja; wtedy nic nie ruszamy.
+# Zajety plik blokady = trwa kompilacja. Cargo trzyma .cargo-lock we wspoldzielonym
+# trybie (LOCK_SH), wiec probe wspoldzielony przechodzi przy trwajacym buildzie;
+# dlatego probe jest wylaczny (-x). Cargo trzyma .cargo-build-lock i
+# .cargo-artifact-lock wylacznie. Plik blokady, ktorego nie da sie otworzyc,
+# tez daje kod 2 (fail-closed).
 check_locks() {
   local lock
   while IFS= read -r -d '' lock; do
-    if ! flock -s -n "$lock" -c true 2>/dev/null; then
-      echo "KOMPILACJA W TOKU: zablokowany $lock - nic nie usunieto." >&2
+    if ! flock -x -n "$lock" -c true 2>/dev/null; then
+      echo "KOMPILACJA W TOKU (lub blokada nieosiagalna): zablokowany $lock - nic nie usunieto." >&2
       exit 2
     fi
-  done < <(find -P "$root" -maxdepth 3 -type f -name .cargo-lock -print0)
+  done < <(find -P "$root" -maxdepth 3 -type f \( -name .cargo-lock -o -name .cargo-build-lock -o -name .cargo-artifact-lock \) -print0)
 }
 
-# Realne sciezki binarek uruchomionych w tej chwili.
+# Uruchomione binarki jako wiersze "urzadzenie:inode" z /proc/PID/exe (stat -L).
+# Proces, ktorego exe jest nieczytelne (EACCES), a cmdline zawiera ten katalog
+# target, zwieksza unreadable. Pozostale nieczytelne procesy (watki jadra, PID 1
+# i procesy innych uzytkownikow spoza targetu) sa pomijane, a proces, ktory juz
+# zniknal, nie ma cmdline.
+inuse=""
+unreadable=0
 snapshot_inuse() {
-  local p
+  local p id args
+  inuse=""
+  unreadable=0
   for p in /proc/[0-9]*; do
-    readlink "$p/exe" 2>/dev/null || true
-  done | sed 's/ (deleted)$//' | sort -u
+    if id=$(stat -L -c '%d:%i' -- "$p/exe" 2>/dev/null); then
+      inuse+="$id"$'\n'
+    elif args=$(tr '\0' ' ' <"$p/cmdline" 2>/dev/null) && [ -n "$args" ]; then
+      case $args in
+        *"$root"*) unreadable=$(( unreadable + 1 )) ;;
+      esac
+    fi
+  done
 }
+
+# Kandydat jest w uzyciu, gdy ma ten sam inode co dzialajaca binarka. Gdy inode
+# nie da sie odczytac, traktujemy go jak w uzyciu (fail-closed).
 in_use() {
-  grep -Fxq -- "$1" <<<"$inuse"
+  local id
+  id=$(stat -c '%d:%i' -- "$1") || return 0
+  grep -Fxq -- "$id" <<<"$inuse"
+}
+
+refresh_inuse() {
+  snapshot_inuse
+  if [ "$unreadable" -gt 0 ]; then
+    if [ "$do_delete" -eq 1 ]; then
+      echo "NIE USUNIETO: $unreadable proces(ow) z nieczytelnym exe wskazujacy na target - nie da sie ustalic binarek w uzyciu (kod 3)." >&2
+      exit 3
+    fi
+    echo "UWAGA: $unreadable proces(ow) z nieczytelnym exe wskazujacy na target: nie wiadomo, czy nie trzymaja binarek; --delete odmowi usuwania." >&2
+  fi
 }
 
 now=$(date +%s)
@@ -138,7 +190,7 @@ is_young() {
 }
 
 check_locks
-inuse=$(snapshot_inuse)
+refresh_inuse
 
 # Grupowanie: klucz = katalog deps + nazwa crate; wartosc = "mtime<TAB>sciezka" na linie.
 declare -A groups=()
@@ -210,7 +262,7 @@ echo "kandydaci: $cand_n plikow, $cand_b B (binarki + .d)"
 if [ "$do_delete" -eq 1 ] && [ "${#del_list[@]}" -gt 0 ]; then
   # Ponowna kontrola tuz przed usunieciem: build mogl wystartowac, proces mogl ruszyc binarke.
   check_locks
-  inuse=$(snapshot_inuse)
+  refresh_inuse
   removed=0
   freed=0
   for f in "${del_list[@]}"; do
