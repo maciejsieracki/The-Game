@@ -42,3 +42,12 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU D5 (2026-12-23) — rozstrzygnięcia techniczne, R-PROC §10
+Rozstrzyga dział D5 (sprawy techniczne, nie produktowe); orkiestrator dostaje informację w meldunku.
+- D1, decyzja z 2026-12-23 20:41 UTC (przed rundą 2, przekazana w operatorBrief): WARIANT B. Kreator nowej gry zostaje w klasie R, bez repinu i bez zmiany newGameFlow.ts. Blokada ekranu startowego (inert) przy otwartym kreatorze to usunięcie błędu dostępu klawiaturą do zakrytego przełącznika, a nie zmiana produktowa: dla myszy przełącznik i tak był zasłonięty.
+- D2 (zakres): dwa pliki dowodu Chromium (run-i18n-wizard.mjs, i18n-wizard-entry.ts) zostają usunięte z gałęzi, jak w 2ba8c0597. Dowód jest w historii 0222a4928 i w raportach; stałą ochroną są testy main.viewRefresh i mutacje M23, M24.
+- D3 (rejestr): poz. 23 w ZADANIA-DZIALOW.md aktualizuje dział, poza gałęzią tematu: 79 wpisów w 17 scenach (N 71, R 8), 7 usuniętych. Nie jest zarzutem wobec gałęzi.
+- D4: linie Co-Authored-By z nazwą modelu w istniejących commitach nie są zarzutem; historii nie przepisujemy, nowe commity bez nazwy modelu.
+- D5 (K4): pomiar pośredni (stała liczba zmian DOM + mutacja M26) przyjęty. K7: przyjęte zrzuty fc-k7/vis. K8 robi dział po pushu.
+- D6: flow niezerowane po błędzie w main.ts (sprzed tematu) idzie do osobnej pozycji 48.
