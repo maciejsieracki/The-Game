@@ -167,7 +167,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 1. STAN-ROZGRYWKA — rozpoznanie otwartych tematów gameplay (TURA-AI-D, USTAW-*, SESJA, sejw) z rejestrów i runs/, lista luk vs web (tylko odczyt).  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-stan-rozgrywka-fc@edaac3529
 2. TURA-AI-D-B4 — reszta tury AI po B3 (B3 scalone na wip: 4540a9b8).  ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (część B4-A)
 3. TURA-AI-D-RESZTA — pula Nauki AI, zakup, marchGuard, powerRank, civAiProfile, flanking, decideAIDiplomacy, oblężenie/szturm AI (wg rozpoznania, po kawałku).
-4. USTAW-ADV-A — victoryMode, rivals/off, pace w sesji (Q9).
+4. USTAW-ADV-A — victoryMode, rivals/off, pace w sesji (Q9).  ▶ W TOKU 2026-12-23 08:15 UTC R-CLAUDE-D6-USTAW-ADV-A-20261223 (runda 1/5)
 5. USTAW-ADV-B — koszty, ruch, battleAlwaysManual (Q9-B).
 6. USTAW-SZYBKOSC-TRUDNOSC-B — (Q18).
 7. USTAW-JAKOSC-B — nit playable.rs:144-145 + klucze top-level sejwu jak web (Q46).
@@ -190,3 +190,10 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 24. MAX0-AUDYT — [HAIKU/high] ~110 linii .max(0.0) w 34 plikach silnika (najwięcej diplomacy.rs) — czy -0 dociera do wyników/JSON; gdzie tak, js_max0 jak web Math.max. Lista: runs/R-CLAUDE-D6-WORK-TAX-ZERO-20261223/logs/k5-candidates.txt.
 25. SZTURM-ODZNACZENIE — [HAIKU/high] po szturmie zakończonym zdobyciem/remisem web odznacza jednostkę; silnik nie (siege_battle_apply::finish). (uwaga D2-3)
 26. MARSZ-STOP-MGLA — [HAIKU/high] zatrzymanie marszu na granicy mgły jak web + powód zatrzymania w PlayerMoveRecord (po D6-23). (uwaga D2-3)
+27. AUDYT-MECHANIKI-GRACZA — [HAIKU/high] co z listy D2-21 już jest w porcie, szkice dispatchów.  ▶ W TOKU 2026-12-23 10:55 UTC R-CLAUDE-D6-AUDYT-MECHANIKI-GRACZA-20261223 (runda 1/5)
+28. AUTO-EKSPLORACJA — [HAIKU/high] auto-eksploracja jednostek jak web (z D2-21).
+29. PRODUKCJA-REKRUTACJA-GRACZA — [HAIKU/high] produkcja i rekrutacja gracza (po poz. 17).
+30. BUNT-MIASTA — [HAIKU/high] bunt miasta jak web.
+31. NAGRODY-Z-WIOSEK — [HAIKU/high] nagrody z wiosek jak web.
+32. UKONCZENIE-CUDU — [HAIKU/high] zdarzenie ukończenia cudu.
+33. HOT-SEAT — [HAIKU/high] drugi fotel gracza (hot seat) jak web.
