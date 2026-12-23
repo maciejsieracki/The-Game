@@ -2,6 +2,8 @@
 
 Uwaga (Obrona r1): raport poprawiony po zarzutach Evaluatora (`11-evaluator-r1.md`), zgodnie z `12-obrona-r1.md`. Zmienione sekcje: STATUS, ZMIANY/COMMIT, TESTY (PRZED, PO, K2, K4), BLOKADY, RUNDY, NASTĘPNY KROK. Kod testów nie zmienił się w tej rundzie.
 
+Uwaga (odpowiedzi na zarzuty Evaluatora rundy 2, Obrona r2): zmienione sekcje: K1 (tabela 19 testów k5 i odstępstwa zapisane wprost), TESTY (Statystyki: n = 7, P1–P7), K2 (punkt (b): liczba 0.012 s wycofana), K2 p6_8i_pick (nowy punkt 7: wniosek pośredni dla 2 rdzeni), BLOKADY bez zmian merytorycznych. Wpis „47.48 s” poprawiony na 47.46 s.
+
 Uwaga (korekta rundy 2/5, dopisek „RUNDA 2/5” i ustalenia Final Control r1 pkt 1–3): zmienione sekcje: GOAL, TESTY (tabele p6_8i_pick przeniesione do K2), K2 (przepisana wg K2''), K3 (doprecyzowanie co wypisuje DUMP), BLOKADY, ZMIANY/COMMIT (dopisek o źródłach). Sekcje K1, K4, K5 bez zmian merytorycznych. Liczby z tej rundy pochodzą z logów w scratchpad (ścieżki przy każdym wierszu); tam, gdzie pliku logu nie ma, jest to napisane wprost.
 
 STATUS: PASS-WITH-NOTES
@@ -31,7 +33,38 @@ Wąskie gardło (pomiar, nie domysł): instrumentacja czasu w pętli `check` da�
 
 PO — p6_k5loop_wiring_a_pin (kod nietknięty, 19 passed): wall 90.55 s / CPU 164.29 s (Operator, `d5/k5_po.time`, load ok. 5); wall 59.21 s (libtest, `eval-r1-out-k5-commit-1.txt`) / CPU 143.3 s (raport Ewaluatora); wall 68.40 s (libtest, `eval-r1-out-k5-commit-2.txt`) / CPU 140.4 s (raport Ewaluatora).
 
-K1 (PRZED): spełnione. Czasy wall i CPU, co najmniej 2 przebiegi na każdy target. Wąskie gardło p6_8i_pick zmierzone instrumentacją (patrz wyżej). Dla k5 czasy per test w sekcji K2.
+K1 (PRZED): spełnione dla p6_8i_pick i dla całych binarek: co najmniej 2 przebiegi na każdy target, wall i CPU. Wąskie gardło p6_8i_pick zmierzone instrumentacją (patrz wyżej).
+
+Odstępstwa dla p6_k5loop_wiring_a_pin (zapisane wprost, NIE jako spełnione):
+- Wąskie gardło k5 NIE jest zmierzone (profil ani pomiar odcinków). Wskazanie czasu silnika jest WNIOSKIEM POŚREDNIM z treści testu i sumy CPU (sekcja K2, punkty (a)–(c)). Odstępstwo wynika z K2'' (dopisek „RUNDA 2/5”), który dopuszcza wniosek pośredni dla k5.
+- Czasy per test: JEDEN przebieg na test (tryb ONE: `--exact`, `--test-threads=1`, skrypt `d5/measure.sh`; plik k5 w tych przebiegach identyczny z bazą d2d838efc, `git diff` pusty). Wymóg „min. 2 przebiegi” dla czasów per test NIE jest spełniony. Dla całych binarek 2 przebiegi są (PRZED k5 FULL: 71.071 s i 88.442 s wall, zob. `d5/pre.txt`; przebiegi libtest 67.28 s i 71.51 s, zob. `eval-r1-out-k5-base-1.txt`, `eval-r1-out-k5-base-2.txt`).
+- Obciążenie (load) dla przebiegów ONE k5 nie zostało zapisane.
+
+Czasy per test k5 PRZED (19 testów; `d5/pre.txt`, linie 34–90; kod bazy, jeden przebieg na test):
+
+| Nr | Test (`p6_k5loop_wiring_a_pin`) | Wall s | CPU user s | pre.txt: linia ONE / WALL |
+|---|---|---|---|---|
+| K01 | `kandydaci_z_pliku_na_zadanie` | 0.002 | 0.002 | 34 / 35 |
+| K02 | `kontrakt_czasu_akcji_z_rendererem_klatka_16ms` | 4.897 | 4.870 | 37 / 38 |
+| K03 | `kwantyzacja_odcinkow_klatka_pinu` | 0.003 | 0.000 | 40 / 41 |
+| K04 | `kwantyzacja_odcinkow_zlozonych_klatka_pinu` | 0.006 | 0.000 | 43 / 44 |
+| K05 | `pokrycie_scenariuszy` | 0.027 | 0.016 | 46 / 47 |
+| K06 | `kontrakt_land_at_wiezy_i_kamienia_rowny_chwili_trafienia` | 6.759 | 6.709 | 49 / 50 |
+| K07 | `kontrakt_czasu_ciosu_po_krokach_advance_step` | 9.005 | 8.966 | 52 / 53 |
+| K08 | `predkosc_sesji_jak_set_speed_idx_pinu` | 0.089 | 0.055 | 55 / 56 |
+| K09 | `slad_diagnostyczny_na_zadanie` | 0.003 | 0.002 | 58 / 59 |
+| K10 | `kolejnosc_trafienia_wiezy_w_klatce_wektory_pinu_bajt_w_bajt` | 12.610 | 12.496 | 61 / 62 |
+| K11 | `zagrozenia_strzelcow_przeliczaja_zasieg_terenu` | 1.003 | 0.939 | 64 / 65 |
+| K12 | `wektory_pinu_pelnej_bitwy_bajt_w_bajt` | 6.759 | 6.671 | 67 / 68 |
+| K13 | `zejscie_z_korony_od_razu_przelicza_zasieg` | 6.797 | 6.725 | 70 / 71 |
+| K14 | `rozkaz_ruchu_doktryny_bitwy_wektory_pinu_bajt_w_bajt` | 9.476 | 9.429 | 73 / 74 |
+| K15 | `zmiana_predkosci_w_trakcie_klasy_raf_wektory_pinu_bajt_w_bajt` | 2.215 | 2.203 | 76 / 77 |
+| K16 | `zmiana_predkosci_w_trakcie_bitwy_wektory_pinu_bajt_w_bajt` | 7.636 | 7.631 | 79 / 80 |
+| K17 | `zmiana_predkosci_w_trakcie_klasy_raf_mutanty_sterownika_daja_fail` | 16.087 | 15.999 | 82 / 83 |
+| K18 | `predkosc_bitwy_wektory_pinu_bajt_w_bajt` | 47.026 | 46.785 | 85 / 86 |
+| K19 | `zmiana_predkosci_w_trakcie_mutanty_sterownika_daja_fail` | 35.046 | 34.891 | 88 / 89 |
+
+Suma 19 testów: wall 165.446 s, CPU user 164.389 s (zgodna z FULL run1 CPU 166.137 s). Najdłuższy test: `predkosc_bitwy_wektory_pinu_bajt_w_bajt` (K18, 47.026 s wall). Drugi co do długości: `zmiana_predkosci_w_trakcie_mutanty_sterownika_daja_fail` (K19, 35.046 s wall / 34.891 s CPU; `d5/pre.txt` linie 88–89). Trzeci: `zmiana_predkosci_w_trakcie_klasy_raf_mutanty_sterownika_daja_fail` (K17, 16.087 s wall).
 
 K2 (PO) — korekta rundy 2. Kryterium K2'' (zastępuje K2' z dc0badfc4 i K2' z rundy 1): p6_8i_pick krócej niż PRZED w każdej zmierzonej parze w tych samych warunkach, przy tym samym pokryciu; raport podaje wszystkie przebiegi z obciążeniem i zmiennymi, bez twierdzenia o stałym 2×. p6_k5loop_wiring_a_pin bez zmiany kodu, z opisem przyczyny (wniosek pośredni oznaczony jako taki).
 
@@ -84,7 +117,7 @@ Dwa rdzenie (`taskset -c 0,1`). PRZED na 2 rdzeniach nie mierzono.
 Wykluczone z porównania (zmieniony kod silnika, nie ten sam kod): przebiegi z mutacją `src/**` z `d5/k4.sh` (M1: PRZED 106.03 s / CPU 105.22, PO 33.93 s / CPU 93.67; M2: PRZED 87.02 s / CPU 86.42, PO 45.20 s / CPU 103.46; pliki `d5/pre_M1.time`, `d5/po_M1.time`, `d5/pre_M2.time`, `d5/po_M2.time`) oraz przebiegi M3/M4 z `obrona-r1-*.txt`. Ich pary też są krótsze w PO, ale nie wchodzą do porównania.
 
 Statystyki (z przebiegów całej binarki z plikiem logu):
-- PRZED, n = 7 (P1–P5, P7 z logiem libtest/time, P3 z `d5/pre_base.time`): mediana 83.68 s, zakres 80.88–93.10 s.
+- PRZED, n = 7 (P1–P7): P1, P2 z `d5/pre.txt`; P3 z `d5/pre_base.time`; P4–P6 z `eval-r1-out-p8-base-1.txt`, `eval-r1-out-p8-base-2.txt`, `eval-r1-out2-p8-base-3.txt` (libtest „finished in”); P7 z `eval-r1-dump-base.txt`. Mediana 83.68 s, zakres 80.88–93.10 s.
 - PO, n = 6 (O3, E1–E5): mediana 33.15 s, zakres 24.01–48.84 s.
 - Informacyjnie, z O1 i O2 (tylko raport r1, bez logu), PO n = 8: mediana 36.22 s.
 - Pojedynczy test (P8–P10, FC; load 7.4–9.2): PRZED 97.82–122.49 s.
@@ -108,6 +141,7 @@ Wnioski K2'':
 4. CPU: user PRZED 82.5–102.4 s, PO 83.4–99.1 s. Praca się nie zmniejsza, zysk pochodzi z równoległości, nie z mniejszej pracy.
 5. Sprostowanie rundy 1: stwierdzenie „PRZED jest jednowątkowy: CPU ≈ wall we wszystkich przebiegach z podanym CPU” jest prawdziwe tylko dla przebiegów bez obciążenia (P1, P2, P3, P11: CPU/wall 0.99–1.00). Przy load 7–9 (P8–P10) user wynosi 88–102 s przy wall 98–122 s, więc procesowi brakowało CPU. Szacunek 1.43× dla 2 rdzeni z rundy 1 usuwam; PRZED na 2 rdzeniach nie mierzono.
 6. Dwa rdzenie (PO): 58.68 s (D1, Ew., load nie zapisano), 58.69 s (D2, Op., bez logu, load 5.8), 87.02 s (D3, FC, load 11.09). Brak pary PRZED, więc na 2 rdzeniach nie ma stwierdzenia „krócej”. Próg 60 s z K2' nie jest częścią K2'' i nie jest tu twierdzeniem.
+7. WNIOSEK POŚREDNI (oznaczony; NIE pomiar; zarzut Evaluatora r2 pkt 6). PRZED na 2 rdzeniach nie zmierzono. Szacunek opiera się na: (i) wersja PRZED pick jest sekwencyjna: `git show d2d838efc:rust-port/engine/tests/p6_8i_pick.rs | grep -ci thread` daje 0; (ii) bez obciążenia CPU ≈ wall (P1: CPU 83.588 / wall 83.683 s; P2: CPU 89.160 / wall 89.407 s; zob. `d5/pre.txt`), więc wall PRZED nie zależy od liczby rdzeni, o ile inne tematy nie obciążają maszyny. Stąd PRZED na 2 rdzeniach ≈ 83–89 s (szacunek). PO na 2 rdzeniach: 58.68 s (`eval-r1-out2-p8-commit-2cores.txt`), 58.69 s (D2), 87.02 s przy load 11.09 (D3). Szacowany stosunek PRZED/PO na 2 rdzeniach ≈ 1.4–1.5× (wniosek pośredni, nie pomiar). User CPU PO na 2 rdzeniach (D3: 99.18 s) mieści się w zakresie CPU PRZED (82.5–102.4 s), więc zysk nie pochodzi z mniejszej pracy. Pozostałe cztery testy binarki p6_8i_pick (`helper_*`, `wyrab_*`, `vectors_pin_*`) trwają łącznie 0.331 s wall (`d5/pre.txt`, linie 3–24), więc równoległy libtest nie zmienia tego szacunku w sposób istotny.
 
 Które przebiegi użyły zmiennych `P6_8I_*` (sprawdzone w kodzie i w logach):
 - Zmienne w kodzie: `P6_8I_DUMP` (`tests/p6_8i_pick.rs` l. 291–299) wypisuje na stderr `DUMP <nazwa> got=<liczba> want=<liczba>` dla scenariuszy o nazwie zaczynającej się od wartości zmiennej; nie zmienia asercji ani zbioru. Wypisuje długości list pików, nie ich treść. `P6_8I_ONLY` (l. 340), `P6_8I_SHARD` (l. 349) i `P6_8I_NAMES` (l. 354) zawężają zbiór scenariuszy; `P6_8I_LIST` (l. 416) wypisuje tylko linie BAD.
@@ -119,7 +153,7 @@ Które przebiegi użyły zmiennych `P6_8I_*` (sprawdzone w kodzie i w logach):
 K2 dla p6_k5loop_wiring_a_pin (bez zmiany kodu; WNIOSEK POŚREDNI, nie pomiar czasu silnika):
 - Przebiegi (wall / CPU, z tabeli wyżej): PRZED 71.07 / 166.14 s, 88.44 / 178.28 s, 67.28 / 155.0 s, 71.51 / 142.2 s; PO 90.55 / 164.29 s, 59.21 / 143.3 s, 68.40 / 140.4 s. Rozrzut między przebiegami (59–91 s) jest większy niż różnica PRZED/PO, więc nie ma wiarygodnej pary.
 - Dolna granica wall: max(najdłuższy pojedynczy test; suma CPU / liczba rdzeni). Najdłuższy test to 37.86–47.03 s zależnie od obciążenia; suma CPU / 4 dla CPU 140–178 s to 35–45 s. Dolna granica wynosi więc około 38–47 s.
-- Przyczyna wskazana pośrednio: (a) treść testu `predkosc_bitwy_wektory_pinu_bajt_w_bajt` (`rust-port/engine/tests/p6_k5loop_wiring_a_pin.rs`, funkcja od l. 1317 do l. 1422) wywołuje `SiegeBattleSession::prepare_scene` (l. 1347), `frame_raf` (l. 1355–1367), `s.finish()` (l. 1381, 1390) oraz pętlę `while s.phase() != SessionPhase::Finished { check(&s.step(FRAME_MS).unwrap().actions); }` (l. 1385–1387). To kod silnika z `src/**`. (b) Zmierzono tylko `vectors()` (parsowanie JSON i asercje pinu): 0.012 s. Domknięcie `check`, `pin_session_data()` i parsowanie `SPEED_VECTORS` nie były mierzone osobno. (c) Suma CPU 140–178 s przy wall 59–91 s oznacza, że testy biegną równolegle, a większość CPU to praca w tym zakresie.
+- Przyczyna wskazana pośrednio: (a) treść testu `predkosc_bitwy_wektory_pinu_bajt_w_bajt` (`rust-port/engine/tests/p6_k5loop_wiring_a_pin.rs`, funkcja od l. 1317 do l. 1422) wywołuje `SiegeBattleSession::prepare_scene` (l. 1347), `frame_raf` (l. 1355–1367), `s.finish()` (l. 1381, 1390) oraz pętlę `while s.phase() != SessionPhase::Finished { check(&s.step(FRAME_MS).unwrap().actions); }` (l. 1385–1387). To kod silnika z `src/**`. (b) Nie zmierzono osobno żadnego odcinka wewnątrz testu: ani `vectors()` (parsowanie JSON i asercje pinu), ani domknięcia `check`, `pin_session_data()` i parsowania `SPEED_VECTORS`. Wcześniejsza liczba 0.012 s dla `vectors()` jest WYCOFANA: nie ma jej w żadnym zapisanym logu (w `d5/pre.txt` nie ma wiersza `vectors()`; wartość 0.012 występuje tam tylko jako CPU_SYS innych testów). Zarzut Evaluatora r2 pkt 2. (c) Suma CPU 140–178 s przy wall 59–91 s oznacza, że testy biegną równolegle, a większość CPU to praca w tym zakresie.
 - Wniosek: czas k5 jest w większości czasem silnika. To wniosek z (a) i (c), nie pomiar per test. Skrócenie wymagałoby zmiany `src/**` albo podziału testu, czyli poza allowlistą tematu (pozycja D6-22). Pomiaru per test nie powtarzano zgodnie z dispatchem.
 
 K3 (pokrycie):
@@ -132,7 +166,7 @@ K4 (nietautologiczność). Mutacje cofane kopią pliku; po każdej `git diff --n
 - M2: `rust-port/engine/src/domain/auto_improvements.rs:119` `AUTO_ULEPSZENIA_PRACA_RESERVE` 30.0 → 31.0. Czerwony PRZED i PO wyłącznie `helper_constants_match_web`. Zmieniony test zielony (`eval-r1-mutrun-M2-commit.txt`).
 - M3 (logika): `rust-port/engine/src/domain/auto_improvements/fort_claim.rs:228` `if gain < FORT_CLAIM_MIN_NEW_HEXES` → `<=`. Zmieniony test `pick_auto_improvements_matches_pinned_web_vectors` CZERWONY:
   - PRZED (test z `d2d838efc`): panic `tests/p6_8i_pick.rs:384:5`, 3 niezgodne scenariusze: `fort-146`, `r4b-fort-gain-one`, `r4b-fort-gain-one-staged`; rc 101, 78.53 s. Log Obrony: `obrona-r1-M3-PRZED.txt`.
-  - PO (test z `dc0badfc4`): panic `tests/p6_8i_pick.rs:425:5`, te same 3 scenariusze; rc 101, 47.48 s. Log: `obrona-r1-M3-PO.txt`.
+  - PO (test z `dc0badfc4`): panic `tests/p6_8i_pick.rs:425:5`, te same 3 scenariusze; rc 101, 47.46 s. Log: `obrona-r1-M3-PO.txt` („finished in 47.46s”).
 - M4 (stała używana w ścieżce pick): `rust-port/engine/src/domain/auto_improvements.rs:155` `FORT_CLAIM_MIN_NEW_HEXES: f64 = 1.0` → `2.0`. Zmieniony test CZERWONY:
   - PRZED: panic `:384:5`, te same 3 niezgodne scenariusze; 79.32 s. `helper_constants_match_web` też czerwony (`:439`). Log: `obrona-r1-M4-PRZED.txt`.
   - PO: panic `:425:5`, te same 3 scenariusze; 31.34 s. `helper_constants_match_web` też czerwony (`:480`). Log: `obrona-r1-M4-PO.txt`.
