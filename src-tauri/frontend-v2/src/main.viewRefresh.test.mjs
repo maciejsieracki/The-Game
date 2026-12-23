@@ -95,6 +95,9 @@ test('K3: the army list keeps its scroll position and the keyboard focus across 
   assert.notEqual(focused.title, titleBefore, 'wiersz pokazuje już nowy język');
 });
 
+// OGRANICZENIE K4 (pośrednie): liczba nasłuchów NIE jest mierzona bezpośrednio — i18n nie eksponuje licznika
+// subskrybentów. Test mierzy stałą liczbę zmian DOM na przełączenie; narastanie nasłuchów objawia się wtedy jako
+// rosnąca liczba zmian (mutacja M26 w mutate-i18n-panels.mjs daje czerwień).
 test('K4: ten switches invoke only the language save and change the DOM the same way each time', async () => {
   // Zmiany DOM liczone w callbacku (rekordy są dostarczane przy każdym `await`, więc takeRecords() byłby pusty).
   let records = 0;

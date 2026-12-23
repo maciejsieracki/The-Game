@@ -409,7 +409,7 @@ try {
   }
 
   // ─── K2 (ODSWIEZANIE-WIDOKOW, wariant B): kreator otwarty PO zmianie języka ─────────────
-  // Ścieżka jak w aplikacji: startButton → showNewGameFlow (main.ts), a nie odczyt sceny. Dowodzi, że kreator pokazuje
+  // Wywołanie showNewGameFlow jak w main.ts (startButton), a nie odczyt sceny. Dowodzi, że kreator pokazuje
   // nowy język przy każdym otwarciu; 8 wpisów „stale” kreatora (klasa R) dotyczy wyłącznie odczytu BEZ ponownego otwarcia.
   {
     const wizard = scenes.find((s) => s.id === 'new-game-flow');

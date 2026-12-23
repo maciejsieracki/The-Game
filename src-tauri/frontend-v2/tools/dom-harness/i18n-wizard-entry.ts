@@ -3,6 +3,9 @@
 // nowej gry (showNewGameFlow, prawdziwy moduł) dołączany do <body> PO #app. Blokada z src/viewRefresh.ts zakłada się
 // przy otwarciu kreatora i zdejmuje przy anulowaniu/starcie, tak jak w main.ts (wiring w main.ts sprawdza harness
 // jsdom: main.viewRefresh.test.mjs). Query `?nolock=1` = strona bez blokady (kontrola: pokazuje dostęp klawiatury).
+// OGRANICZENIA DOWODU: (a) wiring blokady jest ODTWORZONY na tej stronie testowej, nie jest uruchamiany z prawdziwego
+// startu main.ts — ten wiring sprawdza tylko jsdom (atrybut inert, main.viewRefresh.test.mjs); (b) przeglądarka
+// to Chromium (Playwright). Zachowanie inert w silnikach WebKit (Tauri na Linux/macOS) NIE zostało sprawdzone.
 import './i18n-panels-catalog.ts';
 import { t, setLanguage, getLanguage, availableLanguages } from '../../src/i18n/index.ts';
 import { createLanguageSwitch } from '../../src/ui/languageSwitch.ts';
@@ -42,6 +45,7 @@ const config: NewGameFlowConfig = {
   onStart: () => { hideNewGameFlow(); lock.unlock(); },
   onCancel: () => { hideNewGameFlow(); lock.unlock(); newGame.focus(); },
 };
+// Wiring odtworzony z main.ts (startButton: blokada przed showNewGameFlow); patrz ograniczenie (a) na górze pliku.
 newGame.addEventListener('click', () => {
   if (useLock) lock.lock();
   showNewGameFlow(config);

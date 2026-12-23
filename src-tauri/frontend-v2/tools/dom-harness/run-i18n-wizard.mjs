@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /**
- * run-i18n-wizard.mjs — `npm run harness:i18n-wizard` (R-CLAUDE-D5-I18N-ODSWIEZANIE-WIDOKOW-20261223, wariant B).
+ * run-i18n-wizard.mjs — `node tools/dom-harness/run-i18n-wizard.mjs` (R-CLAUDE-D5-I18N-ODSWIEZANIE-WIDOKOW-20261223, wariant B).
+ * Brak skryptu npm i kroku CI (decyzja orkiestratora, patrz raport obrony r2).
+ * Pakiet playwright: zwykłe rozwiązanie modułów Node (node_modules projektu, NODE_PATH); jawną lokalizację podaje PLAYWRIGHT_DIR.
+ * Brak pakietu → błąd harnessu (EXIT 2) z tą wskazówką.
  * Założenie wariantu B sprawdzone w PRAWDZIWYM Chromium (Playwright), na prawdziwym module kreatora:
  *   1. mysz: środek przełącznika języka pod otwartym kreatorem trafia w nakładkę kreatora (elementFromPoint), a klik
  *      nie zmienia języka;
@@ -30,7 +33,8 @@ const NOLOCK = args.includes('--nolock');
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const ENTRY = join(V2_ROOT, 'tools/dom-harness/i18n-wizard-entry.ts');
 const CHROMIUM = detectChromium(argOf('--chromium'));
-const PW_DIR = process.env.PLAYWRIGHT_DIR ?? '/opt/node-tools/node_modules/playwright';
+// Bez zmiennej PLAYWRIGHT_DIR pakiet jest szukany standardowo od tego pliku (bez sztywnej ścieżki w kodzie).
+const PW_SPEC = process.env.PLAYWRIGHT_DIR ?? 'playwright';
 const TAB_LIMIT = 300;
 
 const outdir = mkdtempSync(join(tmpdir(), 'i18n-wizard-'));
@@ -60,8 +64,12 @@ try {
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   const { port } = server.address();
 
-  const require = createRequire(join(PW_DIR, 'package.json'));
-  const { chromium } = require(PW_DIR);
+  let chromium;
+  try {
+    ({ chromium } = createRequire(import.meta.url)(PW_SPEC));
+  } catch (error) {
+    throw new Error(`brak pakietu playwright („${PW_SPEC}”): zainstaluj go w node_modules projektu albo ustaw PLAYWRIGHT_DIR (${error?.message ?? error})`);
+  }
   browser = await chromium.launch({ executablePath: CHROMIUM, args: ['--no-sandbox', '--disable-gpu'] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const pageErrors = [];

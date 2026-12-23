@@ -398,7 +398,7 @@ export const scenes: Scene[] = [
     enExpect: ['auto-exploring'],
     mount(doc) {
       void doc;
-      const entry = { id: 'u1', name: 'Alpha', unitCount: 1, hexLabel: 'Hex 3,4', status: 'autoExplore' as const, autoExplore: true };
+      const entry = { id: 'u1', name: 'Alpha', unitCount: 1, hexLabel: '(3, 4)', status: 'autoExplore' as const, autoExplore: true };
       const api = createArmyListHud({ getArmies: () => [entry], onSelectArmy: noop });
       api.show();
       // Ta sama ścieżka co refreshSessionView w main.ts: przerysowanie przez keepViewState (przewinięcie i fokus).
