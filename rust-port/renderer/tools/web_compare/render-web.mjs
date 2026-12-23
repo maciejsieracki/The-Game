@@ -3,11 +3,14 @@
 // renderer and sample count that really drew the frame).
 // Usage: node render-web.mjs <bundle.js> <map.json> <out.png> [w h]
 // Reference rasteriser (reference.mjs): SwiftShader in medium, Mesa llvmpipe
-// with MSAA 4x at WEB_COMPARE_QUALITY=high (needs the package libegl1, which
+// with MSAA 4x (none in a scene with its own lower quality) at
+// WEB_COMPARE_QUALITY=high (needs the package libegl1, which
 // brings libegl-mesa0 and mesa-libgallium). Anything else exits non-zero; there
 // is no fallback.
 // Env: WEB_COMPARE_SCENE_JSON = scene.json (fog / cities / units) of the
 // Rust test; absent = map only.
+// WEB_COMPARE_SCENE_NAME = scene name, for the scenes with their own quality in
+// reference.mjs (absent = the rule of every other scene).
 // WEB_COMPARE_ANGLE = another ANGLE backend (`swiftshader` / `gl-egl`), a
 // diagnostic to tell a rasteriser artefact from a port defect
 // (R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223): the frame is written, but
@@ -34,8 +37,9 @@ const require = createRequire(process.env.NODE_PATH ? `${process.env.NODE_PATH}/
 const { chromium } = require('playwright-core');
 // WEB_COMPARE_QUALITY=high → buildScene({ renderQuality: 'high' }) (antialias, shadows).
 const quality = process.env.WEB_COMPARE_QUALITY;
+const sceneName = process.env.WEB_COMPARE_SCENE_NAME;
 const diagnostic = process.env.WEB_COMPARE_ANGLE;
-const angle = diagnostic || expectedReference(quality).angle;
+const angle = diagnostic || expectedReference(quality, sceneName).angle;
 const browser = await chromium.launch({
   executablePath: exe,
   // --enable-unsafe-swiftshader (also a Playwright default argument) only for
@@ -72,10 +76,10 @@ try {
   console.log(`web camera ${JSON.stringify(cam)}`);
   const readBack = { quality: quality || 'medium', angle, ...gl };
   writeFileSync(join(dirname(out), 'web-gl.json'), JSON.stringify(readBack, null, 2));
-  console.log(`web reference quality=${readBack.quality} samples=${gl.samples} renderer=${gl.renderer}`);
-  const problems = referenceProblems(readBack, quality);
+  console.log(`web reference quality=${readBack.quality} drawn=${gl.renderQuality} samples=${gl.samples} renderer=${gl.renderer}`);
+  const problems = referenceProblems(readBack, quality, sceneName);
   if (problems.length) {
-    console.error(`web reference is not ${expectedReference(quality).name}: ${problems.join('; ')}`);
+    console.error(`web reference is not ${expectedReference(quality, sceneName).name}: ${problems.join('; ')}`);
     if (!diagnostic) process.exitCode = 3;
   }
 } finally {

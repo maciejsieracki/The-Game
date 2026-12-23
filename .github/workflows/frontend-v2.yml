@@ -5,15 +5,21 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
     paths:
       - "src-tauri/frontend-v2/**"
       - "src-tauri/src/gpu3d/testdata/ui-focus.json"
+      - "src-tauri/src/gpu3d/testdata/main-keys.json"
+      - "src-tauri/src/gpu3d/testdata/map3d-input.json"
       - "locales/**"
       - "rust-port/engine/data/ui-params.json"
+      - "rust-port/engine/data/terrain-improvements.json"
       - ".github/workflows/frontend-v2.yml"
   push:
     paths:
       - "src-tauri/frontend-v2/**"
       - "src-tauri/src/gpu3d/testdata/ui-focus.json"
+      - "src-tauri/src/gpu3d/testdata/main-keys.json"
+      - "src-tauri/src/gpu3d/testdata/map3d-input.json"
       - "locales/**"
       - "rust-port/engine/data/ui-params.json"
+      - "rust-port/engine/data/terrain-improvements.json"
       - ".github/workflows/frontend-v2.yml"
   workflow_dispatch:
 
@@ -51,26 +57,41 @@ jobs:
       - name: Instalacja zaleznosci frontendu
         run: npm ci
 
-      # Testy i18n (node --test; @fluent/bundle z package-lock) nie wymagaja
-      # przegladarki, wiec leca przed ciezka instalacja Playwright.
-      - name: Testy i18n (npm run test:i18n)
-        run: npm run test:i18n
+      # Obiekty pinow weba (checkout plytki, depth 1). Testy i `npm run check` czytaja zrodla weba przez `git show <pin>:...`:
+      # 86d510c (newgame, web86 repin-ui2/ui3), 9b019a7d (pin repin-ui3), dde5e903 (portBase repin-ui3, bramka DELTA
+      # portDomUI3B wymaga obiektu pinu dde5e903 (depth 1 wystarcza); bez niego check pada), edb8fb56 (pin-manifest). Pin musi byc zgodny z NEWGAME_PIN
+      # domyslnym w tools/dom-harness/run-newgame-current.mjs (86d510c).
+      - name: Fetch web pin objects (testy i check)
+        working-directory: .
+        shell: bash
+        run: |
+          for pin in 86d510c667268880414d693532ca012c9310589e \
+                     9b019a7d89090c7491a4c2ad75278a7a60d42a90 \
+                     dde5e90348c6d85d5530888bac4f68c939689c6c \
+                     edb8fb56115e9dec0a58614dfb23ca6173d60c9a; do
+            git fetch --no-tags --depth=1 origin "$pin"
+            git cat-file -e "$pin^{commit}"
+          done
+          git cat-file -e 86d510c667268880414d693532ca012c9310589e:gra/src/ui/newGameFlow.ts
 
-      - name: Language choice, main.ts wiring and data translation coverage
-        run: >-
-          node --test
-          src/controller/languageSetting.test.mjs
-          src/main.language.test.mjs
-          src/controller/localizedError.test.mjs
-          tools/i18n-data-coverage.test.mjs
-          tools/i18n-overlay.test.mjs
-          tools/i18n-visible-text.test.mjs
-          src/ui/viewErrors.test.mjs
-          src/ui/i18nValues.test.mjs
+      # Wszystkie testy frontend-v2 (*.test.mjs w src/ i tools/) przez wyszukanie plikow, nie reczna liste.
+      # Pusty wynik wyszukiwania = blad. Nowy plik testu wchodzi do CI sam. Bez przegladarki (jsdom), wiec przed Playwright.
+      - name: Testy frontend-v2 (node --test, wszystkie *.test.mjs)
+        shell: bash
+        run: |
+          # shell: bash = bash --noprofile --norc -eo pipefail {0}: blad find (brak src/ lub tools/) przerywa krok; pusty wynik tez.
+          files_list=$(find src tools -name '*.test.mjs' | sort)
+          if [ -z "$files_list" ]; then
+            echo "::error::Brak plikow *.test.mjs w src/ i tools/ (katalog zmieniony albo wyszukiwanie puste)"
+            exit 1
+          fi
+          mapfile -t files <<< "$files_list"
+          echo "Testy: ${#files[@]} plikow"
+          node --test "${files[@]}"
 
-      # Fokus kamery (jsdom, bez przegladarki): czyta fixture ze src-tauri/src/gpu3d/testdata/ui-focus.json.
-      - name: Fokus kamery (cameraFocus.test.mjs)
-        run: node --test src/controller/cameraFocus.test.mjs
+      # Bramki statyczne: import-guard, kopie pinow, manifesty repin i wyjatki r4 (wymagaja pinow z kroku wyzej).
+      - name: Bramki statyczne (npm run check)
+        run: npm run check
 
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
@@ -106,15 +127,8 @@ jobs:
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
 
       # Harness nowej gry (kreator newGameFlow vs pin weba 86d510c66, Chromium). Checkout jest plytki (depth 1),
-      # a harness czyta gra/src i gra/data z pinu przez `git archive`, wiec obiekt pinu trzeba dociagnac jak w
-      # rust-engine.yml. Pin musi byc zgodny z NEWGAME_PIN domyslnym w tools/dom-harness/run-newgame-current.mjs.
-      - name: Fetch web pin object (newgame)
-        working-directory: .
-        shell: bash
-        run: |
-          git fetch --no-tags --depth=1 origin 86d510c667268880414d693532ca012c9310589e
-          git cat-file -e 86d510c667268880414d693532ca012c9310589e:gra/src/ui/newGameFlow.ts
-
+      # a harness czyta gra/src i gra/data z pinu przez `git archive`; obiekt pinu 86d510c dociaga krok
+      # "Fetch web pin objects (testy i check)" wyzej.
       # Exit 0 = tylko roznice oczekiwane (expected-newgame-diffs.json) i known_bug; nieoczekiwana roznica = exit 1.
       # Bez continue-on-error i bez ponawiania.
       - name: Harness nowej gry (newgame, Chromium)
