@@ -34,6 +34,7 @@ import type {
   EngineCommand,
   EngineCommandKind,
   FieldPowerQueryDto,
+  UnitCardBridgeDto,
   HexResourceProductionDto,
   HexYieldDeltaDto,
   HexYieldDto,
@@ -102,9 +103,10 @@ const RUST_COMMAND_KINDS = [
   'set_siege_battle_speed',
   'get_field_power',
   'get_tile_yield',
+  'get_unit_card',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentyTwoKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 22>>;
+export type _TwentyThreeKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 23>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -141,6 +143,8 @@ export const COMMAND_FIXTURES = {
   get_field_power: [{ kind: 'get_field_power', unit_ids: [1, 2] }, { kind: 'get_field_power', unit_ids: [] }],
   // bridge_contract.rs `get_tile_yield_command_wire_shape_and_response`: `{"kind":"get_tile_yield","q":2,"r":3}`
   get_tile_yield: [{ kind: 'get_tile_yield', q: 2, r: 3 }],
+  // bridge_contract.rs `get_unit_card_dispatch_is_read_only_and_answers_the_card`: `{"kind":"get_unit_card","unit_id":5}`
+  get_unit_card: [{ kind: 'get_unit_card', unit_id: 5 }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -451,6 +455,7 @@ export type _CmdFoundFirstCity = Expect<
 >;
 export type _CmdFieldPower = Expect<Equal<Cmd<'get_field_power'>, { kind: 'get_field_power'; unit_ids: number[] }>>;
 export type _CmdTileYield = Expect<Equal<Cmd<'get_tile_yield'>, { kind: 'get_tile_yield'; q: number; r: number }>>;
+export type _CmdUnitCard = Expect<Equal<Cmd<'get_unit_card'>, { kind: 'get_unit_card'; unit_id: number }>>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -590,6 +595,7 @@ export type _EngineResponse = Expect<
       newGameCatalog?: NewGameCatalogDto;
       fieldPower?: FieldPowerQueryDto;
       tileYield?: HexYieldDto;
+      unitCard?: UnitCardBridgeDto;
     }
   >
 >;
@@ -606,6 +612,7 @@ export type _NarrowResponse = Expect<
       newGameCatalog?: NewGameCatalogDto;
       fieldPower?: FieldPowerQueryDto;
       tileYield?: HexYieldDto;
+      unitCard?: UnitCardBridgeDto;
     }
   >
 >;

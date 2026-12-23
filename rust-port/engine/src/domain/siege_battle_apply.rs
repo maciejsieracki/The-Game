@@ -2142,15 +2142,7 @@ pub fn finish(
         atk_roster: &battle.atk_roster,
         def_roster: &battle.def_roster,
     };
-    let mut result = apply_outcome(state, &rosters, &outcome, &ids)?;
-    // #354 (D-ZMA-2): konsument haka T8 w tej samej komendzie — w pinie zdobycie jest częścią
-    // `finishSiegeStormBattle` → `applyMapBattleOutcome` (`main.ts:34646-34744`).
-    if let Some(req) = result.capture_requested.clone() {
-        let capture =
-            crate::domain::city_capture_apply::apply_storm_capture(state, &rosters, &req)?;
-        result.siege_ended = result.siege_ended || capture.siege_ended;
-        result.capture = Some(capture);
-    }
+    let result = apply_finished_outcome(state, &rosters, &outcome, &ids)?;
     // D-WIRB-6: akcje wstrzymane z `t0` za ostatnią ramką (koniec bitwy przed końcem animacji marszu), po `t0`.
     let mut rest = battle.pending.clone();
     sort_by_t0(&mut rest);
@@ -2166,6 +2158,48 @@ pub fn finish(
         speed_idx: None,
         speed_mul: None,
     })
+}
+
+/// Część `FinishSiegeBattle` po stronie stanu: zastosowanie wyniku (`apply_outcome`), konsument haka zdobycia
+/// (`apply_storm_capture`) w tej samej komendzie. Wołane przez [`finish`] po zamknięciu sesji; zaznaczenie po
+/// szturmie gracza zamyka tu (`clearBattleUiState`, patrz komentarz przy bloku zaznaczenia).
+///
+/// # Errors
+/// [`SiegeBattleError`] z `apply_outcome` albo `apply_storm_capture`.
+pub fn apply_finished_outcome(
+    state: &mut PlayableState,
+    rosters: &ApplyRosters<'_>,
+    outcome: &SessionOutcome,
+    ids: &[Vec<String>; 2],
+) -> Result<SiegeBattleResultDto, SiegeBattleError> {
+    let mut result = apply_outcome(state, rosters, outcome, ids)?;
+    // #354 (D-ZMA-2): konsument haka T8 w tej samej komendzie — w pinie zdobycie jest częścią
+    // `finishSiegeStormBattle` → `applyMapBattleOutcome` (`main.ts:34646-34744`).
+    if let Some(req) = result.capture_requested.clone() {
+        let capture = crate::domain::city_capture_apply::apply_storm_capture(state, rosters, &req)?;
+        result.siege_ended = result.siege_ended || capture.siege_ended;
+        result.capture = Some(capture);
+    }
+    // Szturm gracza ma podsumowanie (`showSummary = atkOwner === 0 && opts.summary`, `main.ts:36626`), a jego
+    // `afterSummary` to `clearBattleUiState` (`main.ts:36959`, `:37027`) → `clearPlayerUnitSelection`
+    // (`main.ts:36904-36908`, `:7090-7097`): po każdym wyniku, także po zdobyciu i remisie, zaznaczenie znika,
+    // niezależnie od udziału jednostki w bitwie. Szturm AI (bez podsumowania) tego nie robi.
+    if rosters
+        .atk_roster
+        .first()
+        .is_some_and(|u| u.owner_id == HUMAN_OWNER_ID)
+    {
+        // `clearPlayerUnitSelection(force = false)` (`main.ts:7090-7097`): `clearPlannedMarch(selectedId, false)`
+        // przed `selectedId = null`; zwykły plan marszu odznaczanej jednostki znika, plan z atakiem zostaje.
+        if let Some(selected) = state.selected_unit_id {
+            state.clear_planned_march_for_unit(UnitId::new(selected), false);
+        }
+        state.selected_unit_id = None;
+        for u in &mut state.units {
+            u.selected = false;
+        }
+    }
+    Ok(result)
 }
 
 /// Id jednostki stanu z dziesiętnego id rosteru (`None` = jednostka wirtualna: milicja, machina).
