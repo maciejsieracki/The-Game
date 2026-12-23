@@ -553,6 +553,7 @@ impl World {
         } else {
             None
         };
+        let hex = scene.hover_after_cancel(hex);
         let changed = set_hover(scene, &mut self.objects, &mut self.draw, &self.zoom, hex)?;
         if changed {
             self.move_units = None;
@@ -1624,6 +1625,76 @@ mod tests {
             ..only_ring(stop)
         };
         assert_eq!(lp.drawn(), cancelled, "route of the old cursor");
+    }
+
+    /// After a cancelled march the route comes back only on another hex: the
+    /// web clears it but keeps `hoverKey` (`main.ts:31071-31073`, `:32318`).
+    /// A new order or selection sets `hoverKey = null` (`:31290`, `:7248`),
+    /// so there the same hex draws at once.
+    #[test]
+    fn cancelled_march_draws_no_route_until_the_cursor_enters_another_hex() {
+        use civ_renderer::core::map_style::QualityTier;
+        let mut lp = SelectionLoop::new();
+        let (id, from, far) = lp.select_with_far_route();
+        let wiggle = |lp: &mut SelectionLoop, x: f64| {
+            lp.input(&WindowInput::MouseMove { x, y: 400.0 });
+        };
+        let cancel = EngineCommand::CancelPlannedMarch {
+            unit_id: id,
+            force: true,
+        };
+        lp.march(id, far);
+        lp.finish_glide();
+        let stop = lp.unit_hex(id);
+        lp.cursor_on(far);
+        assert_eq!(test_scene(&lp.world).hover_hex(), Some(far));
+        lp.command(cancel.clone());
+        let cleared = Drawn {
+            range: lp.frame().overlays.reachable.len(),
+            ..only_ring(stop)
+        };
+        assert_eq!(lp.drawn(), cleared, "cancelled");
+        wiggle(&mut lp, 641.0);
+        assert_eq!(lp.drawn(), cleared, "1 px on the same hex");
+
+        // A terrain rebuild (new `mapDetailQuality`) does not touch `hoverKey`.
+        let scene = lp.world.scene.as_mut().expect("scene");
+        let (render, detail) = (
+            scene.quality().render_quality,
+            scene.quality().map_detail_quality,
+        );
+        let other = if detail == QualityTier::Low {
+            QualityTier::High
+        } else {
+            QualityTier::Low
+        };
+        assert!(scene.set_quality(render, other).expect("quality"));
+        lp.reload();
+        wiggle(&mut lp, 640.0);
+        assert_eq!(lp.drawn(), cleared, "same hex after a terrain rebuild");
+
+        lp.cursor_on(from);
+        assert!(lp.drawn().route, "another hex");
+        lp.cursor_on(far);
+        assert!(lp.drawn().route, "back on the first hex");
+
+        // Cancelled again, then selected anew: the same hex draws at once.
+        lp.march(id, far);
+        if lp.world.move_anim.is_some() {
+            lp.finish_glide();
+        }
+        lp.cursor_on(far);
+        lp.command(cancel);
+        wiggle(&mut lp, 641.0);
+        assert!(!lp.drawn().route, "cancelled again");
+        // Twice: from the cancelled state and with the hover route drawn.
+        for x in [640.0, 641.0] {
+            lp.command(EngineCommand::ClearSelection);
+            lp.command(EngineCommand::SelectUnit { unit_id: id });
+            assert!(!lp.drawn().route);
+            wiggle(&mut lp, x);
+            assert!(lp.drawn().route, "new selection, same hex");
+        }
     }
 
     /// Deselecting during the glide leaves nothing, also at its end

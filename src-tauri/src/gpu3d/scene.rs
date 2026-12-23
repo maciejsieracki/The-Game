@@ -95,6 +95,10 @@ pub struct SessionScene {
     /// Order state of the last frame ([`session_order`]); a change clears
     /// the hover.
     order: SessionOrder,
+    /// `hoverKey` left behind by a cancelled march: the web clears the route
+    /// but keeps the key (`main.ts:31071-31073`), so this hex draws no route
+    /// until the cursor leaves it (`k === hoverKey`, `:32318`).
+    spent_hover: Option<HexCoord>,
 }
 
 /// Selection, its hex and its planned march (destination, attack target).
@@ -272,6 +276,7 @@ impl SessionScene {
             siege_cache: Mutex::new(SiegeBatchCache::new()),
             gliding: false,
             order,
+            spent_hover: None,
         };
         scene.sync_selection()?;
         scene.sync_badges(false)?;
@@ -573,6 +578,10 @@ impl SessionScene {
         self.sync_selection()?;
         let order = session_order(&self.engine)?;
         if order != self.order {
+            // Only the plan is gone (`clearPlannedMarch`): `hoverKey` stays;
+            // every other change sets `hoverKey = null`.
+            let cancelled = (order.0, order.1) == (self.order.0, self.order.1) && order.2.is_none();
+            self.spent_hover = self.hover_hex().filter(|_| cancelled);
             self.order = order;
             if self.hover_hex().is_some() {
                 self.set_hover_hex(None)?;
@@ -643,6 +652,17 @@ impl SessionScene {
             .map_err(|e| format!("hover {hex:?}: {e}"))
     }
 
+    /// The hover for the hex under the cursor (`k === hoverKey`,
+    /// `main.ts:32318`): `None` while the cursor stays on the hex it had when
+    /// the march was cancelled; any other hex (or none) ends that.
+    pub fn hover_after_cancel(&mut self, hex: Option<HexCoord>) -> Option<HexCoord> {
+        if hex.is_some() && hex == self.spent_hover {
+            return None;
+        }
+        self.spent_hover = None;
+        hex
+    }
+
     /// Applies new quality settings without restarting the session: the
     /// render preset (shadows) and the clouds switch at once; a new
     /// `mapDetailQuality` also rebuilds the terrain meshes (`robloxLite`),
@@ -665,6 +685,7 @@ impl SessionScene {
             let mut rebuilt =
                 Self::load_with(Arc::clone(&self.engine), self.generation, render, detail)?;
             rebuilt.zoom_shadows = zoom_shadows;
+            rebuilt.spent_hover = self.spent_hover;
             // Keep the badge LOD of the camera and the painted badge cache
             // (`badgeLodLevel`, `statTexCache` survive the web `buildScene`).
             std::mem::swap(&mut rebuilt.chips, &mut self.chips);
