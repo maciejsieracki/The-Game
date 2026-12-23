@@ -1,0 +1,47 @@
+name: DIAG newgame k2-epoka (nie scalac)
+"on":
+  push:
+    branches: ["rust-port-wip/claude-d5-newgame-stab-diag2"]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [final]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    defaults:
+      run:
+        working-directory: src-tauri/frontend-v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - name: Playwright
+        working-directory: ${{ runner.temp }}
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+        run: |
+          mkdir -p pw-tool && cd pw-tool && npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pin
+        working-directory: .
+        run: git fetch --no-tags --depth=1 origin 86d510c667268880414d693532ca012c9310589e
+      - name: Runs
+        env:
+          DIAG_ARM: ${{ matrix.arm }}
+          SHARD: ${{ matrix.shard }}
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
+        run: |
+          cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)
+          for i in 1 2 3 4 5; do
+            npm run -s harness:newgame > run.log 2>&1 && rc=0 || rc=$?
+            echo "DIAG arm=${DIAG_ARM} shard=${SHARD} run=$i rc=$rc cpu=$cpu $(grep -oE 'oczekiwane=.*nieaktualne=[0-9]+' run.log | tail -1) $(grep -oE '[a-z0-9-]+ \[PIX:png [0-9x]+\]' run.log | sort -u | tr '\n' ' ')"
+          done
