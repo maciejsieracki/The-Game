@@ -1,0 +1,121 @@
+// Zachowanie odświeżania widoków przy zmianie języka (R-CLAUDE-D5-I18N-ODSWIEZANIE-WIDOKOW), na prawdziwym main.ts:
+//  - blokada ekranu startowego, gdy kreator jest otwarty; zdjęcie przy anulowaniu i przy starcie sesji (K3, wariant B);
+//  - K3: fokus klawiatury na przełączniku, fokus przycisku „Załóż miasto”, przewinięcie i fokus listy armii;
+//  - K4: dziesięć przełączeń = tylko zapis ustawienia języka (zero innych invoke) i stała liczba zmian DOM na przełączenie.
+// Ścieżka błędu startu (blokada zdjęta po nieudanym renderze) jest w main.viewRefresh.error.test.mjs.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { bootMain, openWizard, waitStartScreen } from './viewRefresh.fixture.mjs';
+
+const app = await bootMain();
+test.after(() => app.cleanup());
+
+const otherLanguage = (current) => (current === 'pl' ? 'en' : 'pl');
+
+test('K3: on the start screen the keyboard focus stays on the language switch after a switch', async () => {
+  await waitStartScreen(app);
+  const startSelect = app.$('[data-testid="language-select"]');
+  startSelect.focus();
+  const before = app.calls.length;
+  app.chooseLanguage('en');
+  await app.until('save', () => app.calls.length > before);
+  await app.until('language applied', () => app.W.document.documentElement.lang === 'en');
+  await app.tick();
+  assert.equal(app.$('[data-testid="language-select"]'), startSelect, 'przełącznik nie został wymieniony');
+  assert.equal(app.W.document.activeElement, startSelect, 'fokus zostaje na przełączniku ekranu startowego');
+});
+
+test('the start screen is inert while the wizard is open; cancelling releases it', async () => {
+  const shell = app.$('#app > section');
+  assert.equal(shell.hasAttribute('inert'), false, 'bez kreatora ekran startowy jest aktywny');
+
+  await openWizard(app);
+  const trigger = app.W.document.activeElement;
+  assert.equal(shell.hasAttribute('inert'), true, 'przy otwartym kreatorze ekran startowy jest zablokowany');
+  assert.ok(app.$('[data-testid="language-select"]').closest('[inert]'), 'przełącznik języka jest pod blokadą');
+
+  // Fokus poza przyciskiem „Nowa gra” (jsdom nie odbiera fokusu elementom inert; w przeglądarce robi to Chromium,
+  // patrz run-i18n-wizard.mjs): anulowanie ma go przenieść z powrotem na przycisk, który otworzył kreator.
+  app.$('[data-testid="language-select"]').focus();
+  const config = app.flow();
+  config.onCancel();
+  assert.equal(shell.hasAttribute('inert'), false, 'anulowanie zdejmuje blokadę');
+  assert.equal(app.W.document.querySelectorAll('[inert]').length, 0);
+  assert.equal(app.W.document.activeElement, trigger, 'po anulowaniu fokus wraca na przycisk „Nowa gra”');
+});
+
+test('the lock is released when the wizard starts a session', async () => {
+  const shell = app.$('#app > section');
+  await openWizard(app);
+  assert.equal(shell.hasAttribute('inert'), true);
+  await app.flow().onStart({ civId: 'grecja' });
+  await app.until('session view', () => app.$('[data-role="settings"]'));
+  assert.equal(app.W.document.querySelectorAll('[inert]').length, 0, 'po starcie sesji nic nie zostaje zablokowane');
+});
+
+test('K3: the keyboard focus stays on the language switch after a switch (session view)', async () => {
+  app.$('[data-role="settings"]').open = true;
+  const select = app.$('[data-testid="language-select"]');
+  select.focus();
+  assert.equal(app.W.document.activeElement, select, 'przełącznik ma fokus przed zmianą');
+  const before = app.calls.length;
+  app.chooseLanguage(otherLanguage(select.value));
+  await app.until('save', () => app.calls.length > before);
+  await app.tick();
+  assert.equal(app.W.document.activeElement, select, 'fokus zostaje na przełączniku');
+  assert.equal(app.$('[data-role="settings"]').open, true, 'ustawienia zostają otwarte');
+});
+
+test('K3: the focused “Found city” button keeps focus after a switch', async () => {
+  const found = app.$('[data-action="found-first-city"]');
+  assert.ok(found, 'panel „Załóż miasto” jest w widoku');
+  found.focus();
+  assert.equal(app.W.document.activeElement, found, 'przycisk ma fokus przed zmianą');
+  app.chooseLanguage(otherLanguage(app.$('[data-testid="language-select"]').value));
+  assert.equal(app.W.document.activeElement, found, 'fokus zostaje na tym samym przycisku');
+  assert.ok(app.$('[data-action="found-first-city"]') === found, 'przycisk nie został wymieniony');
+});
+
+test('K3: the army list keeps its scroll position and the keyboard focus across a switch', async () => {
+  app.$('.civ-map-toolbar [data-act="army"]').click();
+  await app.until('army rows', () => app.$$('.civ-army-list-hud.open .sl-item').length > 0);
+  const rowsBefore = app.$$('.civ-army-list-hud.open .sl-item');
+  const index = rowsBefore.length > 1 ? 1 : 0;
+  const titleBefore = rowsBefore[index].title;
+  app.$('.civ-army-list-hud.open .sl-scroll').scrollTop = 40;
+  rowsBefore[index].focus();
+
+  app.chooseLanguage(otherLanguage(app.$('[data-testid="language-select"]').value));
+
+  const list = app.$('.civ-army-list-hud.open');
+  assert.ok(list, 'lista armii zostaje otwarta');
+  assert.equal(list.querySelector('.sl-scroll').scrollTop, 40, 'przewinięcie listy armii zachowane');
+  const focused = app.W.document.activeElement;
+  assert.equal(focused, list.querySelectorAll('.sl-item')[index], 'fokus wraca na ten sam wiersz armii');
+  assert.notEqual(focused.title, titleBefore, 'wiersz pokazuje już nowy język');
+});
+
+test('K4: ten switches invoke only the language save and change the DOM the same way each time', async () => {
+  // Zmiany DOM liczone w callbacku (rekordy są dostarczane przy każdym `await`, więc takeRecords() byłby pusty).
+  let records = 0;
+  const observer = new app.W.MutationObserver((list) => { records += list.length; });
+  observer.observe(app.$('#app'), { subtree: true, childList: true, characterData: true, attributes: true });
+  const changesPerSwitch = [];
+  let language = app.$('[data-testid="language-select"]').value;
+  for (let i = 0; i < 10; i += 1) {
+    language = otherLanguage(language);
+    const before = app.calls.length;
+    const recordsBefore = records;
+    app.chooseLanguage(language);
+    await app.until(`save ${i}`, () => app.calls.length > before);
+    await app.until(`language ${i} applied`, () => app.W.document.documentElement.lang === language);
+    await app.tick();
+    assert.deepEqual(app.calls.slice(before), ['set_language_setting'], `przełączenie ${i}: tylko zapis języka`);
+    changesPerSwitch.push(records - recordsBefore);
+  }
+  await app.tick();
+  observer.disconnect();
+  assert.ok(changesPerSwitch.every((n) => n > 0), `każde przełączenie zmienia DOM: ${changesPerSwitch.join(',')}`);
+  assert.ok(changesPerSwitch.every((n) => n === changesPerSwitch[0]),
+    `liczba zmian DOM na przełączenie stała (brak narastających nasłuchów): ${changesPerSwitch.join(',')}`);
+});

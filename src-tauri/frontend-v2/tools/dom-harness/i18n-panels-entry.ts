@@ -26,6 +26,7 @@ import { createMockNewGameQueries, installNewGameQueries } from '../../src/contr
 import { showDiplomacyPanel, updateDiplomacyPanel, hideDiplomacyPanel } from '../../src/ui/diplomacyPanel.ts';
 import { armyStatusBadge, sideListBadgeHtml } from '../../src/ui/sideListHud.css.ts';
 import { createArmyListHud } from '../../src/ui/armyListHud.ts';
+import { keepViewState } from '../../src/viewRefresh.ts';
 import { formatResourceUpkeepSummary, buildingStockCostChipsHtml } from '../../src/ui/cityPanel/k04-stock.ts';
 import { appendCityResourceStockStripK04b, appendRecruitMilitaryResourceStripK04b } from '../../src/ui/cityPanel/k04b-stock.ts';
 import { appendBuildActionButtonsK04b } from '../../src/ui/cityPanel/k04b-queue.ts';
@@ -400,7 +401,8 @@ export const scenes: Scene[] = [
       const entry = { id: 'u1', name: 'Alpha', unitCount: 1, hexLabel: 'Hex 3,4', status: 'autoExplore' as const, autoExplore: true };
       const api = createArmyListHud({ getArmies: () => [entry], onSelectArmy: noop });
       api.show();
-      return { root: api.el, redraw: () => api.update(), destroy: () => api.destroy() };
+      // Ta sama ścieżka co refreshSessionView w main.ts: przerysowanie przez keepViewState (przewinięcie i fokus).
+      return { root: api.el, redraw: () => keepViewState(api.el, () => api.update()), destroy: () => api.destroy() };
     },
   },
   {

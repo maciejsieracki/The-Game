@@ -20,9 +20,14 @@
  *                                    STALE_REFRESH_PROBES dla city-build-list); wyjątki „stale” tej sceny nadal istnieją → czerwień (K3, zarzut 2).
  *   M21 wpięcie odświeżania listy armii usunięte — src/main.ts: refreshSessionView bez focusPanels.redraw() (WIRING „focus-panels-redraw”, scena army-list-autoexplore).
  *   M22 widok klasy N zamontowany w main.ts — src/main.ts: import createBottomBarHud (guard K2: SCENE_MOUNT w i18n-panels.mjs, scena hud-bottom-bar).
- * Kopia zawiera: src/, wejście i katalog statyczny harnessu, rust-port/engine/data/ui-params.json, locales/.
+ * Mutacje ZACHOWANIA (check: 'behaviour', ODSWIEZANIE-WIDOKOW, wariant B) — sprawdzane `node --test` na kopii, nie harnessem:
+ *   M23 blokada ekranu startowego nie zakładana (startLock.lock); M24 blokada nie zdejmowana przy anulowaniu;
+ *   M25 keepViewState nie przywraca przewinięcia i fokusu (K3); M26 nasłuch języka narasta przy każdym odświeżeniu (K4);
+ *   M27 dodatkowe invoke przy zmianie języka (K4).
+ * Kopia zawiera: src/, wejście i katalog statyczny harnessu, build.mjs (node_modules przez symlink),
+ * rust-port/engine/data/ui-params.json, locales/.
  */
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -34,6 +39,8 @@ const RUNNER = fileURLToPath(new URL('./i18n-panels.mjs', import.meta.url));
 const ENTRY_REL = 'tools/dom-harness/i18n-panels-entry.ts';
 const CATALOG_REL = 'tools/dom-harness/i18n-panels-catalog.ts';
 const UI_PARAMS_SRC = resolve(FRONT, '../../rust-port/engine/data/ui-params.json');
+// Testy zachowania odświeżania (R-CLAUDE-D5-I18N-ODSWIEZANIE-WIDOKOW, K3/K4/blokada): uruchamiane w kopii drzewa.
+const BEHAVIOUR_TESTS = ['viewRefresh.test.mjs', 'main.viewRefresh.test.mjs', 'main.viewRefresh.error.test.mjs'];
 
 const MUTATIONS = [
   {
@@ -179,10 +186,53 @@ const MUTATIONS = [
   },
   {
     id: 'M21',
-    title: 'wpięcie odświeżenia listy armii usunięte (main.ts: refreshSessionView bez focusPanels.redraw(); scena army-list-autoexplore)',
+    title: 'wpięcie odświeżenia listy armii usunięte (main.ts: refreshSessionView bez keepViewState(…, focusPanels.redraw()); scena army-list-autoexplore)',
     file: 'src/main.ts',
-    from: '      focusPanels.redraw();\n',
+    from: "      keepViewState(document.querySelector<HTMLElement>('.civ-army-list-hud'), () => focusPanels.redraw());\n",
     to: '',
+  },
+  // Mutacje ZACHOWANIA (K3, K4, blokada): sprawdzane testami node --test na kopii drzewa (check: 'behaviour'),
+  // nie harnessem jsdom. Oczekiwane: co najmniej jeden test czerwony (kod ≠ 0).
+  {
+    id: 'M23',
+    title: 'blokada ekranu startowego nie zakładana przy otwarciu kreatora (main.ts: startLock.lock())',
+    check: 'behaviour',
+    file: 'src/main.ts',
+    from: '      startLock.lock();\n',
+    to: '',
+  },
+  {
+    id: 'M24',
+    title: 'blokada nie zdejmowana przy anulowaniu kreatora (main.ts: onCancel bez startLock.unlock())',
+    check: 'behaviour',
+    file: 'src/main.ts',
+    from: '          startLock.unlock();\n          newGame.disabled = false;\n',
+    to: '          newGame.disabled = false;\n',
+  },
+  {
+    id: 'M25',
+    title: 'przywracanie przewinięcia i fokusu wyłączone (viewRefresh.ts: keepViewState nie przywraca stanu po przerysowaniu)',
+    check: 'behaviour',
+    file: 'src/viewRefresh.ts',
+    from: '  redraw();\n\n  for (const { path, top } of scrolled) {\n',
+    to: '  redraw();\n  if (scrolled.length >= 0) return;\n\n  for (const { path, top } of scrolled) {\n',
+  },
+  {
+    id: 'M26',
+    title: 'nasłuch języka dokładany przy każdym odświeżeniu sesji (K4: narastanie nasłuchów; main.ts: refreshSessionView)',
+    check: 'behaviour',
+    file: 'src/main.ts',
+    from: "      keepViewState(document.querySelector<HTMLElement>('.civ-army-list-hud'), () => focusPanels.redraw());\n",
+    to: "      keepViewState(document.querySelector<HTMLElement>('.civ-army-list-hud'), () => focusPanels.redraw());\n"
+      + "      onLanguageChange(() => { app.dataset.refreshes = String(Number(app.dataset.refreshes ?? 0) + 1); });\n",
+  },
+  {
+    id: 'M27',
+    title: 'dodatkowe invoke przy zmianie języka (K4: zero invoke poza zapisem; main.ts: refreshTranslatedViews)',
+    check: 'behaviour',
+    file: 'src/main.ts',
+    from: '    document.documentElement.lang = getLanguage();\n',
+    to: "    document.documentElement.lang = getLanguage();\n    void tauriTransport.invoke<unknown>('get_map_view');\n",
   },
   {
     id: 'M22',
@@ -206,6 +256,9 @@ for (const m of selected) {
     cpSync(join(FRONT, CATALOG_REL), join(copyFront, CATALOG_REL)); // instalacja katalogu (pierwszy import wejścia)
     cpSync(UI_PARAMS_SRC, join(tmp, 'rust-port/engine/data/ui-params.json')); // ../../../../rust-port/... z tools/dom-harness
     cpSync(REPO_LOCALES, join(tmp, 'locales'), { recursive: true });
+    // Testy zachowania importują build.mjs i jsdom/esbuild z node_modules: kopia dostaje oba (symlink, bez kopiowania).
+    cpSync(join(FRONT, 'tools/dom-harness/build.mjs'), join(copyFront, 'tools/dom-harness/build.mjs'));
+    symlinkSync(join(FRONT, 'node_modules'), join(copyFront, 'node_modules'), 'dir');
 
     const target = m.file.startsWith('locales/') ? join(tmp, m.file) : join(copyFront, m.file);
     const original = readFileSync(target, 'utf8');
@@ -216,6 +269,19 @@ for (const m of selected) {
       continue;
     }
     writeFileSync(target, original.replace(m.from, m.to));
+
+    if (m.check === 'behaviour') {
+      // Testy zachowania (node --test) na kopii: któryś test MUSI być czerwony.
+      const tests = BEHAVIOUR_TESTS.map((f) => join('src', f));
+      const run = spawnSync(process.execPath, ['--test', ...tests], { encoding: 'utf8', cwd: copyFront });
+      const red = run.status !== 0;
+      const verdict = red ? 'CZERWONY (oczekiwane)' : 'ZIELONY — testy zachowania NIE wykryły mutacji';
+      const firstFail = (`${run.stdout}\n${run.stderr}`.split('\n').find((l) => /^\s*not ok /.test(l)) ?? '').trim();
+      console.log(`${m.id} ${m.title}: ${verdict}`);
+      if (firstFail) console.log(`   ${firstFail.slice(0, 220)}`);
+      if (!red) worst = Math.max(worst, 1);
+      continue;
+    }
 
     const run = spawnSync(process.execPath, [RUNNER, '--root', copyFront], { encoding: 'utf8', cwd: FRONT });
     const verdict = run.status === 1 ? 'CZERWONY (oczekiwane)' : run.status === 0 ? 'ZIELONY — harness NIE wykrył mutacji' : `błąd harnessu (kod ${run.status})`;

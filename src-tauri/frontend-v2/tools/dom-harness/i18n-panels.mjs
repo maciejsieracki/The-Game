@@ -190,7 +190,7 @@ const WIRING = new Map([
   ['session-settings-refresh', { what: 'refreshSessionView -> settingsPanel.refresh()', ok: /refreshSessionView = \(\) => \{\s*settingsPanel\.refresh\(\);/.test(MAIN_SRC) }],
   ['session-redraws', { what: 'refreshSessionView -> for (const draw of redraws) draw()', ok: /refreshSessionView = \(\) => \{[\s\S]*?for \(const draw of redraws\) draw\(\);/.test(MAIN_SRC) }],
   ['found-redraw', { what: 'renderFoundFirstCityPanel(..., registerRedraw) -> redraws', ok: /renderFoundFirstCityPanel\(document,[\s\S]*?registerRedraw: \(draw\) => \{ redraws\.push\(draw\); \},/.test(MAIN_SRC) }],
-  ['focus-panels-redraw', { what: 'refreshSessionView -> focusPanels.redraw() (lista armii, minimapa, pasek narzędzi)', ok: /\bfocusPanels\.redraw\(\);/.test(SESSION_REFRESH) }],
+  ['focus-panels-redraw', { what: 'refreshSessionView -> keepViewState(lista armii, () => focusPanels.redraw()) (przewinięcie i fokus, ODSWIEZANIE-WIDOKOW K3)', ok: /keepViewState\(document\.querySelector<HTMLElement>\('\.civ-army-list-hud'\), \(\) => focusPanels\.redraw\(\)\);/.test(SESSION_REFRESH) }],
   ['rivals-redraw', { what: 'redraws.push(() => rivalsPanel.replaceWith(renderRivalsPanel(...)))', ok: /redraws\.push\(\(\) => \{\s*const next = renderRivalsPanel\(document, state, civColors, t\);/.test(MAIN_SRC) }],
 ]);
 
@@ -406,6 +406,36 @@ try {
     for (const e of exceptions[kind] ?? []) {
       if (!usedExceptions.has(`${kind}|${e.scene}|${e.text}`)) fail(`wyjątek ${kind}/${e.scene} „${e.text}” nie pasuje do żadnego tekstu — usuń go`);
     }
+  }
+
+  // ─── K2 (ODSWIEZANIE-WIDOKOW, wariant B): kreator otwarty PO zmianie języka ─────────────
+  // Ścieżka jak w aplikacji: startButton → showNewGameFlow (main.ts), a nie odczyt sceny. Dowodzi, że kreator pokazuje
+  // nowy język przy każdym otwarciu; 8 wpisów „stale” kreatora (klasa R) dotyczy wyłącznie odczytu BEZ ponownego otwarcia.
+  {
+    const wizard = scenes.find((s) => s.id === 'new-game-flow');
+    const warnStart = i18nWarnings.length;
+    const before = failures.length;
+    setLanguage('pl');
+    const plFirst = wizard.mount(document);
+    const plBefore = snapshot(plFirst.root);
+    plFirst.destroy();
+    setLanguage('en');
+    const reopenEn = wizard.mount(document);
+    const enAfterReopen = snapshot(reopenEn.root);
+    reopenEn.destroy();
+    setLanguage('pl');
+    const reopenPl = wizard.mount(document);
+    const plAfterReopen = snapshot(reopenPl.root);
+    reopenPl.destroy();
+    for (const text of enAfterReopen.filter((x) => isPolish(x))) {
+      fail(`kreator ponownie otwarty w EN: polski tekst „${text}” (K2, wariant B)`);
+    }
+    const changed = enAfterReopen.filter((x, i) => plBefore[i] !== x).length;
+    if (changed === 0) fail('kreator ponownie otwarty w EN: żaden tekst nie zmienił się względem PL (K2, wariant B)');
+    if (!sameList(plBefore, plAfterReopen)) fail('kreator: PL → EN → PL (ponowne otwarcie) nie wraca do tych samych tekstów (K2, wariant B)');
+    if (i18nWarnings.length > warnStart) fail(`kreator (ponowne otwarcie): ostrzeżenia translatora: ${i18nWarnings.slice(warnStart).join(' | ')}`);
+    const reopenOk = failures.length === before;
+    console.log(`kreator — ponowne otwarcie po zmianie języka: tekstów ${enAfterReopen.length}, zmienionych EN ${changed}, polskich po EN ${enAfterReopen.filter((x) => isPolish(x)).length}, PL wraca ${sameList(plBefore, plAfterReopen) ? 'TAK' : 'NIE'} (${reopenOk ? 'OK' : 'FAIL'})`);
   }
 
   // ─── K4: klucze pl/en i użycie w src/ ─────────────────────────────────────
