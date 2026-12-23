@@ -13,6 +13,9 @@
 //! `generate_map_opts`; marker generatora w planie startu ([`SESSION_MAP_GENERATOR_FAITHFUL`]) pozwala
 //! sejwom sprzed zmiany odtworzyc dawna mape ([`SESSION_MAP_GENERATOR_LEGACY`]).
 //!
+//! R-CLAUDE-D4-GENOPTS-GENERATE-20261223: new sessions pass the full web `genOpts` of `doStartGame`
+//! ([`session_web_gen_options`], marker [`SESSION_MAP_GENERATOR_WEB_OPTIONS`]).
+//!
 //! Luki wzgledem webu (NIE zgadywane, opisane w raporcie):
 //! - `PlayableTerrain` ma 4 warianty (Plains/Hills/Forest/Water); generator ma 8 terenow + las. Rzutowanie
 //!   jest stratne (patrz [`playable_terrain_of`]), kontrakt DTO bez zmian;
@@ -39,7 +42,7 @@ use crate::domain::mapgen::cluster_mass::find_best_player_start_hex;
 use crate::domain::mapgen::generate::{generate, hex_record_to_generated_map, GeneratedWorld};
 use crate::domain::mapgen::params::{
     default_land_fraction_percent_for_typ, default_world_density, menu_label_to_dims, DensityTier,
-    WorldGenOptions, WorldGenerationPreset,
+    Difficulty as GenDifficulty, WorldGenOptions, WorldGenerationPreset,
 };
 use crate::domain::mapgen::prims::hex_key as mapgen_hex_key;
 use crate::domain::mapgen::prims::HEX_DIRECTIONS;
@@ -49,10 +52,12 @@ use crate::domain::playable::{
     PlayableTile, StartGameParams,
 };
 use crate::domain::start_city_names::StartCityNamePicker;
+use crate::domain::start_found::difficulty_of_label;
 use crate::domain::start_position::{
     build_cluster_start_plan, land_hexes_from_terrain, BuildClusterStartInput, ClusterSpawnPlan,
     ClusterStartPlan,
 };
+use crate::domain::types::Difficulty;
 use crate::domain::{PlayerId, PositionDto};
 
 /// Wynik generacji mapy sesji: mapa + pozycje startowe (stolica gracza i pierwsza jednostka).
@@ -86,8 +91,8 @@ pub struct SessionClusterSpec<'a> {
     pub city_states_count: u16,
     /// Web `preferredCivIds` (`_menuSelectedAiCivIds`); puste = brak preferencji.
     pub selected_ai_civ_ids: &'a [String],
-    /// Opcje generatora mapy z parametrow kreatora ([`session_gen_opts`]); `GenOpts::default()` = mapa bazowa.
-    pub gen_opts: GenOpts,
+    /// Web `genOpts` of the map generator ([`session_web_gen_options`]).
+    pub gen_opts: &'a WorldGenOptions,
 }
 
 fn civs_data() -> &'static CivsFile {
@@ -105,24 +110,17 @@ pub fn session_city_name_pools() -> &'static CityNamesPoolsFile {
     city_name_pools()
 }
 
+/// Generator options of the saves with marker 0 and 1 ([`SESSION_MAP_GENERATOR_LEGACY`],
+/// [`SESSION_MAP_GENERATOR_FAITHFUL`]); frozen, because those sessions must regenerate the same map.
+/// New sessions use [`session_web_gen_options`].
+///
 /// Opcje generatora z parametrow kreatora (web `doStartGame`: `worldDensity` + `landFraction`,
 /// `main.ts:44839`, `generator.ts:345-346,494`). Poziomy gestosci: `desert`/`forest` osobno, relief =
 /// `relief ?? rivers ?? medium`. Udzial ladu = `land_fraction_percent`; gdy rowny domyslnemu dla typu swiata
 /// (kreator ustawia go tak, gdy gracz nie ruszyl suwaka; patrz `explicit` nizej) generator dostaje `None`, wiec mapa jest
 /// identyczna z bazowa (brak zaokraglen typu 0.21 -> 20%).
 pub fn session_gen_opts(params: &StartGameParams) -> GenOpts {
-    let density = &params.world_density;
-    let tier = |key: &str| DensityTier::from_key(key);
-    let medium = DensityTier::Medium;
-    let rivers = tier(&density.rivers).unwrap_or(medium);
-    let preset = WorldGenerationPreset {
-        resources: tier(&density.resources).unwrap_or(medium),
-        rivers,
-        desert: tier(&density.desert).unwrap_or(medium),
-        forest: tier(&density.forest).unwrap_or(medium),
-        // Web: `relief ?? rivers ?? medium`.
-        relief: tier(&density.relief).unwrap_or(rivers),
-    };
+    let preset = session_world_density(params);
     let world_density = (preset != default_world_density()).then_some(preset);
     let typ = world_type_of(&params.world_type_id);
     let percent = u32::from(params.land_fraction_percent);
@@ -131,7 +129,7 @@ pub fn session_gen_opts(params: &StartGameParams) -> GenOpts {
     // `advanced.landFractionCustom` traktujemy ja jako "nie ustawiono" i bierzemy domyslny udzial typu swiata
     // (kreator webu robi to samo: suwak sledzi typ swiata, dopoki gracz go nie ruszy,
     // `newGameFlow.ts:514-522`).
-    let explicit = params.advanced.land_fraction_custom || percent != DEFAULT_DTO_LAND_PERCENT;
+    let explicit = land_fraction_is_explicit(params);
     GenOpts {
         world_density,
         land_fraction_percent: (explicit && Some(percent) != default_percent).then_some(percent),
@@ -139,24 +137,78 @@ pub fn session_gen_opts(params: &StartGameParams) -> GenOpts {
 }
 
 /// Domyslny `landFractionPercent` DTO sesji (`StartGameParams::default`).
-const DEFAULT_DTO_LAND_PERCENT: u32 = 30;
+const DEFAULT_DTO_LAND_PERCENT: u8 = 30;
+
+fn land_fraction_is_explicit(params: &StartGameParams) -> bool {
+    params.advanced.land_fraction_custom || params.land_fraction_percent != DEFAULT_DTO_LAND_PERCENT
+}
+
+/// Web `worldDensity` of the wizard DTO.
+fn session_world_density(params: &StartGameParams) -> WorldGenerationPreset {
+    let density = &params.world_density;
+    let tier = |key: &str| DensityTier::from_key(key);
+    let medium = DensityTier::Medium;
+    let rivers = tier(&density.rivers).unwrap_or(medium);
+    WorldGenerationPreset {
+        resources: tier(&density.resources).unwrap_or(medium),
+        rivers,
+        desert: tier(&density.desert).unwrap_or(medium),
+        forest: tier(&density.forest).unwrap_or(medium),
+        // Web: `relief ?? rivers ?? medium`.
+        relief: tier(&density.relief).unwrap_or(rivers),
+    }
+}
+
+/// Web `genOpts` of `doStartGame` (`main.ts:44956-44964`) for the session parameters: all seven
+/// fields are always set, also for untouched wizard settings (the mere presence of `worldDensity`
+/// changes the deposit baseline, `newGameMapDefaults.ts:512`).
+///
+/// `landFraction`: the web wizard always sends the slider value, and an untouched slider follows the
+/// world type (`newGameFlow.ts` `syncAdvLandFromWorldType`). The session DTO defaults to 30 for every
+/// world type, so 30 without `advanced.landFractionCustom` means "untouched" and resolves to
+/// `defaultLandFractionPercentForTyp` (Earth 20, not the 0.21 of the generator's own fallback).
+///
+/// `cityStatesCount` is the session value; the web 0 for "city-states off" is not handled here.
+pub fn session_web_gen_options(params: &StartGameParams) -> WorldGenOptions {
+    let land_percent = if land_fraction_is_explicit(params) {
+        i64::from(params.land_fraction_percent)
+    } else {
+        default_land_fraction_percent_for_typ(world_type_of(&params.world_type_id))
+    };
+    WorldGenOptions {
+        world_density: Some(session_world_density(params)),
+        map_size_menu_label: Some(params.map_size.clone()),
+        land_fraction: Some(land_percent as f64 / 100.0),
+        difficulty: Some(match difficulty_of_label(&params.difficulty) {
+            Difficulty::Easy => GenDifficulty::Easy,
+            Difficulty::Normal => GenDifficulty::Normal,
+            Difficulty::Hard => GenDifficulty::Hard,
+        }),
+        civ_types_count: Some(i64::from(params.civ_types_count)),
+        city_states_count: Some(i64::from(params.city_states_count)),
+        village_rewards_enabled: Some(params.village_rewards_enabled),
+    }
+}
 
 /// Session map generator marker stored in the save (`PlayableStartPlan::map_generator`).
 /// `0` = legacy simplified core (`generate_map_opts`), kept only so saves made before
 /// R-CLAUDE-SESJA-MAPA-A-20261222 regenerate the very map they were started on.
 pub const SESSION_MAP_GENERATOR_LEGACY: u8 = 0;
-/// `1` = faithful web generator (`mapgen::generate::generate`, port of `generator.ts:142-742`).
+/// `1` = faithful web generator (`mapgen::generate::generate`, port of `generator.ts:142-742`) with the
+/// partial options of [`session_gen_opts`]; kept so saves made before
+/// R-CLAUDE-D4-GENOPTS-GENERATE-20261223 regenerate their map.
 pub const SESSION_MAP_GENERATOR_FAITHFUL: u8 = 1;
+/// `2` = faithful web generator with the full web `genOpts` ([`session_web_gen_options`]).
+pub const SESSION_MAP_GENERATOR_WEB_OPTIONS: u8 = 2;
+/// Marker written to new sessions.
+pub const SESSION_MAP_GENERATOR_CURRENT: u8 = SESSION_MAP_GENERATOR_WEB_OPTIONS;
 
-/// Web `genOpts` of `doStartGame` (`main.ts:44955-44963`) built from the session options. Only the
-/// fields the session state carries are filled: `worldDensity`, `landFraction` (None = default share
-/// of the world type, see [`session_gen_opts`]) and `mapSizeMenuLabel`. `difficulty`,
-/// `civTypesCount`, `cityStatesCount` and `villageRewardsEnabled` only steer village placement
-/// (`generator.ts:671-684`), which the session state does not hold yet (gap D2).
-pub fn session_world_gen_options(map_size: &str, gen_opts: &GenOpts) -> WorldGenOptions {
+/// Options of a marker 1 session: only the fields of [`GenOpts`] and `mapSizeMenuLabel` (frozen).
+fn marker_1_gen_options(params: &StartGameParams) -> WorldGenOptions {
+    let gen_opts = session_gen_opts(params);
     WorldGenOptions {
         world_density: gen_opts.world_density,
-        map_size_menu_label: Some(map_size.to_owned()),
+        map_size_menu_label: Some(params.map_size.clone()),
         land_fraction: gen_opts
             .land_fraction_percent
             .map(|percent| f64::from(percent) / 100.0),
@@ -164,42 +216,70 @@ pub fn session_world_gen_options(map_size: &str, gen_opts: &GenOpts) -> WorldGen
     }
 }
 
-/// Session `GeneratedMap` from the given generator (see [`SESSION_MAP_GENERATOR_FAITHFUL`]).
+/// Session `GeneratedMap` for the wizard parameters, from the generator that `map_generator` names
+/// (`SESSION_MAP_GENERATOR_*`). Deterministic: a saved session regenerates with its own marker the map
+/// it was started on. The session map (`PlayableMap`) loses mountains, polar and grassland, while the
+/// first-city command needs the full terrain (`canFoundCity`, `landHexesFromMap`).
 pub fn session_generated_map(
-    map_size: &str,
-    world_type_id: &str,
-    seed: u32,
-    gen_opts: &GenOpts,
+    params: &StartGameParams,
     map_generator: u8,
 ) -> Result<GeneratedMap, PlayableError> {
-    session_generated_map_with_features(map_size, world_type_id, seed, gen_opts, map_generator)
-        .map(|(map, _)| map)
+    let options = match map_generator {
+        SESSION_MAP_GENERATOR_LEGACY => {
+            let (width, height) = session_map_dimensions(&params.map_size);
+            return generate_map_opts(
+                u32::from(width),
+                u32::from(height),
+                params.seed,
+                world_type_of(&params.world_type_id),
+                &session_gen_opts(params),
+            )
+            .map_err(|e| PlayableError::InvalidStartParams(format!("generate_map: {e:?}")));
+        }
+        SESSION_MAP_GENERATOR_FAITHFUL => marker_1_gen_options(params),
+        _ => session_web_gen_options(params),
+    };
+    faithful_map_with_features(
+        &params.map_size,
+        &params.world_type_id,
+        params.seed,
+        &options,
+    )
+    .map(|(map, _)| map)
 }
 
-/// [`session_generated_map`] plus the generator rivers, villages and deposits that the session state
-/// keeps in [`PlayableMap::features`] (R-CLAUDE-MAPGEN-D2-A-20261222). The legacy generator has no
-/// such output: its features are empty.
-pub fn session_generated_map_with_features(
+/// Faithful generator run for a session (web `generujSwiat(seed, rozmiar, typ, genOpts)`), before the
+/// projection to the session map.
+pub fn session_generated_world(
     map_size: &str,
     world_type_id: &str,
     seed: u32,
-    gen_opts: &GenOpts,
-    map_generator: u8,
-) -> Result<(GeneratedMap, PlayableMapFeatures), PlayableError> {
+    options: &WorldGenOptions,
+) -> Result<GeneratedWorld, PlayableError> {
     let (width, height) = session_map_dimensions(map_size);
-    let (width, height) = (u32::from(width), u32::from(height));
-    let world_type = world_type_of(world_type_id);
-    if map_generator == SESSION_MAP_GENERATOR_LEGACY {
-        return generate_map_opts(width, height, seed, world_type, gen_opts)
-            .map(|map| (map, PlayableMapFeatures::default()))
-            .map_err(|e| PlayableError::InvalidStartParams(format!("generate_map: {e:?}")));
-    }
     if width == 0 || height == 0 {
         return Err(PlayableError::InvalidStartParams(format!(
             "generate: empty map {width}x{height}"
         )));
     }
-    let key = format!("{map_size}|{world_type_id}|{seed}|{gen_opts:?}");
+    Ok(generate(
+        u32::from(width),
+        u32::from(height),
+        seed,
+        world_type_of(world_type_id),
+        Some(options),
+    ))
+}
+
+/// [`session_generated_world`] as `GeneratedMap` plus the generator rivers, villages and deposits that
+/// the session state keeps in [`PlayableMap::features`] (R-CLAUDE-MAPGEN-D2-A-20261222); memoised.
+fn faithful_map_with_features(
+    map_size: &str,
+    world_type_id: &str,
+    seed: u32,
+    options: &WorldGenOptions,
+) -> Result<(GeneratedMap, PlayableMapFeatures), PlayableError> {
+    let key = format!("{map_size}|{world_type_id}|{seed}|{options:?}");
     let slot = {
         let cache = FAITHFUL_MAP_CACHE.get_or_init(|| Mutex::new(Vec::new()));
         let mut entries = cache
@@ -219,9 +299,8 @@ pub fn session_generated_map_with_features(
     };
     // Generation runs outside the list lock: different keys generate in parallel, while callers
     // of the same key wait on one shared run.
-    let entry = slot.get_or_init(|| {
-        let options = session_world_gen_options(map_size, gen_opts);
-        let world = generate(width, height, seed, world_type, Some(&options));
+    slot.get_or_init(|| {
+        let world = session_generated_world(map_size, world_type_id, seed, options)?;
         let map = hex_record_to_generated_map(
             &world.hexes,
             world.width,
@@ -229,9 +308,9 @@ pub fn session_generated_map_with_features(
             world.seed,
             world.typ,
         );
-        (map, map_features_of_world(&world))
-    });
-    Ok(entry.clone())
+        Ok((map, map_features_of_world(&world)))
+    })
+    .clone()
 }
 
 /// Web `RiverPathKind` key (`'main' | 'medium' | 'short' | 'tributary'`).
@@ -320,22 +399,8 @@ pub fn map_features_of_world(world: &GeneratedWorld) -> PlayableMapFeatures {
 /// would produce; it only avoids re-running the full pipeline (seconds per Standard map) when a
 /// session is created and its first city is founded, or when tests build many sessions.
 const FAITHFUL_MAP_CACHE_CAPACITY: usize = 8;
-type FaithfulMapSlot = Arc<OnceLock<(GeneratedMap, PlayableMapFeatures)>>;
+type FaithfulMapSlot = Arc<OnceLock<Result<(GeneratedMap, PlayableMapFeatures), PlayableError>>>;
 static FAITHFUL_MAP_CACHE: OnceLock<Mutex<Vec<(String, FaithfulMapSlot)>>> = OnceLock::new();
-
-/// Odtwarza `GeneratedMap` sesji (ten sam deterministyczny generator co przy `PlayableGame::new`, wskazany
-/// markerem `map_generator` z planu startu). Mapa sesji (`PlayableMap`) gubi gory/polar/trawe, a komenda
-/// zalozenia pierwszego miasta potrzebuje pelnego terenu (`canFoundCity`: gory, `landHexesFromMap`: bez gor
-/// i polarnych).
-pub fn regenerate_session_generated_map(
-    map_size: &str,
-    world_type_id: &str,
-    seed: u32,
-    gen_opts: &GenOpts,
-    map_generator: u8,
-) -> Result<GeneratedMap, PlayableError> {
-    session_generated_map(map_size, world_type_id, seed, gen_opts, map_generator)
-}
 
 /// Przesuniecie przestrzeni id web -> port (`rust = web + 1`, `turn_war_inputs.rs:150-157`): czlowiek ma
 /// w porcie id 1, a plan klastra numeruje AI od 1 (kolizja z graczem bez przesuniecia).
@@ -494,13 +559,20 @@ fn too_big(generated: &GeneratedMap) -> PlayableError {
 }
 
 /// Generuje mape sesji jak web: wymiary z rozmiaru menu, typ swiata, seed. Bez planu klastra: stolica =
-/// `findBestPlayerStartHex`, jednostka = sasiad (dawna sciezka, zachowana dla testow generatora).
+/// `findBestPlayerStartHex`, jednostka = sasiad (dawna sciezka, zachowana dla testow generatora). Opcje
+/// generatora = nietkniete ustawienia kreatora.
 pub fn generate_session_map(
     map_size: &str,
     world_type_id: &str,
     seed: u32,
 ) -> Result<SessionMapPlan, PlayableError> {
-    generate_session_map_inner(map_size, world_type_id, seed, &GenOpts::default(), None)
+    let options = session_web_gen_options(&StartGameParams {
+        map_size: map_size.to_owned(),
+        world_type_id: world_type_id.to_owned(),
+        seed,
+        ..StartGameParams::default()
+    });
+    generate_session_map_inner(map_size, world_type_id, seed, &options, None)
 }
 
 /// Jak [`generate_session_map`], ale z planem klastra (web `doStartGame` -> `applyClusterStartPlan`,
@@ -512,23 +584,18 @@ pub fn generate_session_map_with_clusters(
     seed: u32,
     spec: &SessionClusterSpec<'_>,
 ) -> Result<SessionMapPlan, PlayableError> {
-    generate_session_map_inner(map_size, world_type_id, seed, &spec.gen_opts, Some(spec))
+    generate_session_map_inner(map_size, world_type_id, seed, spec.gen_opts, Some(spec))
 }
 
 fn generate_session_map_inner(
     map_size: &str,
     world_type_id: &str,
     seed: u32,
-    gen_opts: &GenOpts,
+    gen_opts: &WorldGenOptions,
     spec: Option<&SessionClusterSpec<'_>>,
 ) -> Result<SessionMapPlan, PlayableError> {
-    let (generated, features) = session_generated_map_with_features(
-        map_size,
-        world_type_id,
-        seed,
-        gen_opts,
-        SESSION_MAP_GENERATOR_FAITHFUL,
-    )?;
+    let (generated, features) =
+        faithful_map_with_features(map_size, world_type_id, seed, gen_opts)?;
     let mut map = playable_map_from_generated(&generated)?;
     map.features = features;
     let Some(spec) = spec else {
