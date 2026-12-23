@@ -386,7 +386,12 @@ try {
       for (const [w, h] of VIEWPORTS) {
         await page.setViewportSize({ width: w, height: h });
         // Stan przed zrzutem: fonty + dekodowanie KAŻDEGO obrazu + dwie klatki (bez stałych opóźnień; patrz capture-settle.mjs).
-        settles.push(await page.evaluate(settleForCapture));
+        settles.push(await page.evaluate(process.env.DIAG_OLD === '1' ? (async () => {
+          await document.fonts.ready;
+          await Promise.all([...document.images].map((im) => (im.complete ? 0 : new Promise((ok) => { im.onload = im.onerror = ok; }))));
+          await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+          return { old: true };
+        }) : settleForCapture));
         doms.push(await page.evaluate(SER));
         if (sc.png && !NO_PNG) {
           // Animacje nieskończone (`cng-pulse`/`cng-spin`, kroki 5) zatrzymane arkuszem tylko na czas zrzutu, po obu stronach
