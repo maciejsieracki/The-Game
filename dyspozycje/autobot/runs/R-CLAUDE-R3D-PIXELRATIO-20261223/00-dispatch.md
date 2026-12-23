@@ -20,3 +20,8 @@ Koordynacja: domena okna należy do D2; temat prowadzony lokalnie przez orkiestr
 BAZA: rust-port-wip/civ3-claude-20261220@acda76db35e29aaa0cc3b736d085964ec5168797. FC r1 = PASS-WITH-NOTES na 6218c5819 (-fc: rust-port-wip/claude-r3d-pixelratio-fc).
 Problem: merge na wip daje konflikt w src-tauri/src/gpu3d/runtime.rs (na wip weszły w międzyczasie D2-7 FRONT-PRZELACZNIK-B, D2-2 KAMERA-PODAZANIE i inne).
 Zadanie: w worktree tematu Already up to date. (nie rebase), rozwiąż konflikt, zachowując OBIE strony (frame_pixel_ratio/zoom_pixel_ratio + zmiany wip), commit merge. Bramki jak w r1 (renderer z/bez gpu, src-tauri gpu3d --lib bez filtra, fmt, diff --check). Kryteria K bez zmian.
+
+## RUNDA 3 (orkiestrator, 2026-12-23)
+BAZA: kod tematu 6d8cd6d4b (FC r2 PASS-WITH-NOTES, -fc: rust-port-wip/claude-r3d-pixelratio-fc). Wip f4e4568f0571c98c31e436061a2d9c23086a6b67.
+Przy integracji wystąpił konflikt w src-tauri/src/gpu3d/scene.rs z D2-3 ZAZNACZENIE-CEL-RUCH (pierścień celu w trakcie ruchu, czyszczenie trasy).
+Zadanie: git merge f4e4568f0571c98c31e436061a2d9c23086a6b67 do claude-wip/r3d-pixelratio (bez rebase). Rozwiąż konflikt tak, żeby zostały obie strony: zoom flags i pixel ratio z tematu oraz logika celu ruchu z D2-3. Potem bramki: src-tauri gpu3d --lib, testy D2-3 i pixel ratio, renderer, fmt, diff --check.

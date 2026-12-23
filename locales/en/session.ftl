@@ -112,3 +112,5 @@ hex-field-power = Field power
 hex-field-power-unit = Field power: { $unit }
 hex-field-power-value = Attack { $attack } · Defense { $defense } · Total { $total }
 hex-field-power-failed = could not load: { $message }
+army-list-stack = army
+army-list-moves-used = No moves left this turn

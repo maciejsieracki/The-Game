@@ -6,7 +6,8 @@
 //!
 //! ZALOZENIA (adaptacja typow, logika bez zmian):
 //! - Liczby JS (`number`) = `f64`; `Number.isFinite` = `f64::is_finite`. `Math.floor` = `f64::floor`,
-//!   `Math.max(0, x)` = `x.max(0.0)` dla skonczonego `x` (wywolania sa za bramka `is_finite`).
+//!   `Math.max(0, x)` = `js_max0(x)`, not `x.max(0.0)`: `f64::max` does not guarantee the zero sign
+//!   for `(-0.0, 0.0)` (rustc 1.100.1 returned `-0.0` here), while JS always returns `+0`.
 //! - Identyfikator wlasciciela (`ownerId`) = `f64`, zeby zachowac semantyke `Number.isFinite`
 //!   (NaN / Infinity odrzucane) bez zakladania typu identyfikatora w silniku.
 //! - `restorePendingWorkTax` przyjmuje `serde_json::Value` (web: `unknown`). Liczba = `Value::Number`;
@@ -20,6 +21,8 @@
 use std::collections::HashMap;
 
 use serde_json::Value;
+
+use super::js_math::js_max0;
 
 /// Nazwa budynku dajacego prawo do zamiany Pracy na Podatek (web: `includes('targowisko')`).
 const TARGOWISKO: &str = "targowisko";
@@ -54,11 +57,11 @@ pub trait WorkTaxDeps {
 /// Nieskończona/NaN ilosc -> 0; nieskończony/NaN kurs -> 1; ujemne -> 0; wynik `floor`.
 pub fn tax_for_work_amount(work: f64, rate: f64) -> f64 {
     let safe_work = if work.is_finite() {
-        work.floor().max(0.0)
+        js_max0(work.floor())
     } else {
         0.0
     };
-    let safe_rate = if rate.is_finite() { rate.max(0.0) } else { 1.0 };
+    let safe_rate = if rate.is_finite() { js_max0(rate) } else { 1.0 };
     (safe_work * safe_rate).floor()
 }
 
@@ -137,12 +140,12 @@ pub fn convert_work_pool_to_tax(
     enabled: bool,
 ) -> WorkTaxConversion {
     let pool = if work_pool.is_finite() {
-        work_pool.floor().max(0.0)
+        js_max0(work_pool.floor())
     } else {
         0.0
     };
     let request = if requested_work.is_finite() {
-        requested_work.floor().max(0.0)
+        js_max0(requested_work.floor())
     } else {
         0.0
     };

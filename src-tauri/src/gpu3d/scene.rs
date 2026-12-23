@@ -39,7 +39,7 @@ use civ_renderer::gpu::{
     city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
     map_scene_river_batches, map_scene_terrain_batches, map_scene_territory_batches, unit_batches,
     unit_overlay_batches, unit_plate_batches, wgpu, FrameEffects, GpuContext, MeshBatch,
-    QualityEffects, RgbaImage, SceneLights, SiegeBatchCache,
+    QualityEffects, RgbaImage, SceneLights, SiegeBatchCache, HIGHLIGHT_LABEL, ROUTE_LABEL,
 };
 use civ_renderer::pick::accel::{ray_to_hex_indexed, TerrainPickIndex};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
@@ -89,7 +89,24 @@ pub struct SessionScene {
     pick: Mutex<PickCache>,
     /// Siege marker batches, rebuilt only when the sieges change.
     siege_cache: Mutex<SiegeBatchCache>,
+    /// `isAnimating` of the player move glide: the range and the route are
+    /// not drawn (`startAnimatedMove`, `main.ts:31425-31428`).
+    gliding: bool,
+    /// Order state of the last frame ([`session_order`]); a change clears
+    /// the hover.
+    order: SessionOrder,
+    /// `hoverKey` left behind by a cancelled march: the web clears the route
+    /// but keeps the key (`main.ts:31071-31073`), so this hex draws no route
+    /// until the cursor leaves it (`k === hoverKey`, `:32318`).
+    spent_hover: Option<HexCoord>,
 }
+
+/// Selection, its hex and its planned march (destination, attack target).
+type SessionOrder = (
+    Option<u64>,
+    Option<PositionDto>,
+    Option<(i32, i32, Option<u64>)>,
+);
 
 /// The pick list of the drawn terrain and its grid. The terrain meshes of a
 /// [`SessionScene`] are built once (a new `mapDetailQuality` builds a new
@@ -138,6 +155,29 @@ fn session_selected_unit(engine: &SharedEngine) -> Result<Option<u64>, String> {
         .lock()
         .map_err(|_| "engine lock poisoned".to_owned())?;
     Ok(engine.adapter().state().selected_unit_id)
+}
+
+/// What the web sets `hoverKey = null` / clears the hover route for when it
+/// changes: the selection (`main.ts:7096-7106`, `:7247-7248`), a march order
+/// (`:31290`), its executed segment (`:31425-31426`) or the cancelled march
+/// (`clearPlannedMarch`, `:31071-31073`).
+fn session_order(engine: &SharedEngine) -> Result<SessionOrder, String> {
+    let engine = engine
+        .lock()
+        .map_err(|_| "engine lock poisoned".to_owned())?;
+    let state = engine.adapter().state();
+    let selected = state.selected_unit_id;
+    let hex = state
+        .units
+        .iter()
+        .find(|u| Some(u.id.get()) == selected)
+        .map(|u| u.position);
+    let march = state
+        .planned_marches
+        .iter()
+        .find(|m| Some(m.unit_id.get()) == selected)
+        .map(|m| (m.dest_q, m.dest_r, m.attack_unit_id.map(|id| id.get())));
+    Ok((selected, hex, march))
 }
 
 /// Web `beginOnboardingFoundCity` (`main.ts:16405-16423`): while the
@@ -218,6 +258,7 @@ impl SessionScene {
         }
         let quality = QualityEffects::new(render, detail, map_size.0, map_size.1);
         let start_focus = session_start_focus(&engine)?;
+        let order = session_order(&engine)?;
         let mut scene = Self {
             engine,
             client,
@@ -233,6 +274,9 @@ impl SessionScene {
             start_focus,
             pick: Mutex::new(PickCache::default()),
             siege_cache: Mutex::new(SiegeBatchCache::new()),
+            gliding: false,
+            order,
+            spent_hover: None,
         };
         scene.sync_selection()?;
         scene.sync_badges(false)?;
@@ -392,6 +436,9 @@ impl SessionScene {
         width: u32,
         height: u32,
     ) -> Result<Vec<MeshBatch>, String> {
+        if self.gliding {
+            return Ok(Vec::new());
+        }
         let Some(route) = self.scene()?.units().path_route() else {
             return Ok(Vec::new());
         };
@@ -529,6 +576,17 @@ impl SessionScene {
             .on_state_changed_for_generation(self.generation)
             .map_err(|e| format!("render frame for session {}: {e}", self.generation))?;
         self.sync_selection()?;
+        let order = session_order(&self.engine)?;
+        if order != self.order {
+            // Only the plan is gone (`clearPlannedMarch`): `hoverKey` stays;
+            // every other change sets `hoverKey = null`.
+            let cancelled = (order.0, order.1) == (self.order.0, self.order.1) && order.2.is_none();
+            self.spent_hover = self.hover_hex().filter(|_| cancelled);
+            self.order = order;
+            if self.hover_hex().is_some() {
+                self.set_hover_hex(None)?;
+            }
+        }
         let (render_id, detail_id) = session_quality_ids(&self.engine)?;
         let render = tier_or(&render_id, self.quality.render_quality);
         let detail = tier_or(&detail_id, self.quality.map_detail_quality);
@@ -564,6 +622,14 @@ impl SessionScene {
         self.select_unit(selected)
     }
 
+    /// Start / end of a player move glide: while it runs the range and the
+    /// route of the frame are not drawn, the ring stays (on the destination,
+    /// `main.ts:31423-31428`); its end shows the overlays of the frame again
+    /// (`main.ts:44165-44196`).
+    pub fn set_gliding(&mut self, gliding: bool) {
+        self.gliding = gliding;
+    }
+
     /// The hex under the cursor (`hoverKey`, `refreshHoverPathPreview`,
     /// `main.ts:31181-31211`): the route preview of the selected unit goes
     /// to that hex. `None` clears the hover.
@@ -584,6 +650,17 @@ impl SessionScene {
         self.client
             .set_frame_ui(ui)
             .map_err(|e| format!("hover {hex:?}: {e}"))
+    }
+
+    /// The hover for the hex under the cursor (`k === hoverKey`,
+    /// `main.ts:32318`): `None` while the cursor stays on the hex it had when
+    /// the march was cancelled; any other hex (or none) ends that.
+    pub fn hover_after_cancel(&mut self, hex: Option<HexCoord>) -> Option<HexCoord> {
+        if hex.is_some() && hex == self.spent_hover {
+            return None;
+        }
+        self.spent_hover = None;
+        hex
     }
 
     /// Applies new quality settings without restarting the session: the
@@ -608,6 +685,7 @@ impl SessionScene {
             let mut rebuilt =
                 Self::load_with(Arc::clone(&self.engine), self.generation, render, detail)?;
             rebuilt.zoom_shadows = zoom_shadows;
+            rebuilt.spent_hover = self.spent_hover;
             // Keep the badge LOD of the camera and the painted badge cache
             // (`badgeLodLevel`, `statTexCache` survive the web `buildScene`).
             std::mem::swap(&mut rebuilt.chips, &mut self.chips);
@@ -729,7 +807,10 @@ impl SessionScene {
     pub fn unit_object_batches(&self) -> Result<Vec<MeshBatch>, String> {
         let units = self.scene()?.units();
         let mut batches = unit_batches(units);
-        batches.extend(unit_overlay_batches(units));
+        batches.extend(unit_overlay_batches(units).into_iter().filter(|b| {
+            !self.gliding
+                || !(b.label.starts_with(HIGHLIGHT_LABEL) || b.label.starts_with(ROUTE_LABEL))
+        }));
         batches.extend(unit_plate_batches(units));
         Ok(batches)
     }

@@ -352,6 +352,7 @@ impl World {
             _ => self.scene = Some(SessionScene::load(Arc::clone(engine), generation)?),
         }
         let scene = self.scene.as_mut().ok_or("scene vanished")?;
+        scene.set_gliding(false);
         let record = scene.last_player_move()?;
         self.seen_move_seq = record.as_ref().map(|m| m.seq);
         let moved = match (&origin, scene.last_frame()) {
@@ -360,6 +361,7 @@ impl World {
         };
         if let (Some(mv), Some(units)) = (moved, scene.units_mut()) {
             self.move_anim = Some(ActiveMove::start(units, &mv, now));
+            scene.set_gliding(true);
         }
         scene.set_zoom_shadows(self.zoom.shadows);
         let (objects, units) = scene.object_batches_with_units(&self.zoom)?;
@@ -391,6 +393,7 @@ impl World {
         };
         if !mv.tick(units, now) {
             self.move_anim = None;
+            scene.set_gliding(false);
         }
         match self.move_units.clone() {
             Some(range) if range.end <= self.objects.len() => {
@@ -534,7 +537,8 @@ impl World {
     /// Hover route preview (`canvas` `mousemove`, `main.ts:32239-32340` @
     /// `07d2fbd72`): the hex under the cursor (`pickMapTarget`) becomes the
     /// frame hover when it changed (`hoverKey` guard); with nothing selected
-    /// or the cursor off the map the hover is cleared. Returns `true` when
+    /// or a move glide in flight (`isAnimating || !selectedId`, `:32296`) or
+    /// the cursor off the map the hover is cleared. Returns `true` when
     /// the frame changed and must be redrawn.
     fn hover_at(&mut self, rig: &CameraRig, x: f64, y: f64) -> Result<bool, String> {
         let Some(scene) = self.scene.as_mut() else {
@@ -544,11 +548,12 @@ impl World {
             return Ok(false);
         };
         let (cx, cy) = rig.css_point(x, y);
-        let hex = if scene.selected_unit().is_some() {
+        let hex = if scene.selected_unit().is_some() && self.move_anim.is_none() {
             scene.pick_hex(&camera, &rig.client_rect(), cx, cy)?
         } else {
             None
         };
+        let hex = scene.hover_after_cancel(hex);
         let changed = set_hover(scene, &mut self.objects, &mut self.draw, &self.zoom, hex)?;
         if changed {
             self.move_units = None;
@@ -1276,6 +1281,464 @@ mod tests {
         send(EngineCommand::AdvanceTurn);
         reload(&mut world, &mut rig, 21.0);
         assert_eq!(rig.focus_state(), Some(looked), "end of turn moved it");
+    }
+
+    /// Overlays drawn in a frame of the window at its camera.
+    #[derive(Debug, PartialEq, Eq, Clone, Copy)]
+    struct Drawn {
+        ring: Option<HexCoord>,
+        range: usize,
+        route: bool,
+        turn_labels: usize,
+    }
+
+    /// The window loop over a real engine session whose player units have 4
+    /// movement points (save round trip).
+    struct SelectionLoop {
+        engine: SharedEngine,
+        generation: u64,
+        world: World,
+        rig: CameraRig,
+        state: LoopState,
+        now: f64,
+    }
+
+    impl SelectionLoop {
+        fn send(engine: &SharedEngine, cmd: EngineCommand) -> crate::bridge::BridgeResponse {
+            engine
+                .lock()
+                .expect("engine lock")
+                .handle(BridgeRequest::new("gpu3d-selection-move", cmd))
+                .expect("command")
+                .response
+        }
+
+        fn new() -> Self {
+            fn boost(v: &mut serde_json::Value, me: u64) {
+                match v {
+                    serde_json::Value::Object(m) => {
+                        if m.contains_key("movementMax")
+                            && m.get("ownerId").and_then(serde_json::Value::as_u64) == Some(me)
+                        {
+                            m.insert("movement".into(), 4.into());
+                            m.insert("movementMax".into(), 4.into());
+                        }
+                        m.values_mut().for_each(|x| boost(x, me));
+                    }
+                    serde_json::Value::Array(a) => a.iter_mut().for_each(|x| boost(x, me)),
+                    _ => {}
+                }
+            }
+            let engine: SharedEngine =
+                Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+            Self::send(
+                &engine,
+                EngineCommand::CreateSession {
+                    params: Default::default(),
+                },
+            );
+            Self::send(&engine, EngineCommand::FoundFirstCity { position: None });
+            let save = Self::send(&engine, EngineCommand::SaveGame)
+                .save_game
+                .expect("save text");
+            let me = engine
+                .lock()
+                .expect("engine lock")
+                .adapter()
+                .fog_session()
+                .active_seat
+                .get();
+            let mut json: serde_json::Value = serde_json::from_str(&save).expect("save json");
+            boost(&mut json, me);
+            let generation = Self::send(
+                &engine,
+                EngineCommand::LoadGame {
+                    save: json.to_string(),
+                },
+            )
+            .session_generation
+            .expect("generation");
+            let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+            let mut lp = Self {
+                engine,
+                generation,
+                world: test_world(scene),
+                rig: CameraRig::new(1280, 800),
+                state: LoopState::new(1280, 800),
+                now: 0.0,
+            };
+            lp.reload();
+            lp
+        }
+
+        /// The state change event of a command: one loop reload.
+        fn reload(&mut self) {
+            self.now += 1.0;
+            reload_world(
+                &mut self.world,
+                &mut self.rig,
+                &self.engine,
+                self.generation,
+                self.now,
+            )
+            .expect("reload");
+        }
+
+        fn command(&mut self, cmd: EngineCommand) {
+            Self::send(&self.engine, cmd);
+            self.reload();
+        }
+
+        fn input(&mut self, input: &WindowInput) {
+            self.rig.apply(input);
+            test_map_input(
+                &mut self.world,
+                &self.engine,
+                &self.rig,
+                &mut self.state,
+                input,
+            );
+        }
+
+        /// The player looks at `h` and puts the cursor on it.
+        fn cursor_on(&mut self, h: HexCoord) {
+            self.rig.apply(&WindowInput::FocusHex {
+                q: h.q,
+                r: h.r,
+                dist: Some(14.0),
+            });
+            self.input(&WindowInput::MouseMove { x: 640.0, y: 400.0 });
+        }
+
+        fn frame_step(&mut self) {
+            self.now += 0.05;
+            tick_move(&mut self.state, &mut self.world, self.now, |e| {
+                panic!("{e}")
+            });
+        }
+
+        fn finish_glide(&mut self) {
+            for _ in 0..100 {
+                if self.world.move_anim.is_none() {
+                    return;
+                }
+                self.frame_step();
+            }
+            panic!("glide never ends");
+        }
+
+        fn frame(&self) -> &civ_view_model::RenderLayersDto {
+            test_scene(&self.world).last_frame().expect("frame")
+        }
+
+        fn unit_hex(&self, id: u64) -> HexCoord {
+            let u = self.frame().units.iter().find(|u| u.id.get() == id);
+            let h = u.expect("unit").hex;
+            HexCoord::new(h.q, h.r)
+        }
+
+        fn march(&mut self, unit_id: u64, to: HexCoord) {
+            self.command(EngineCommand::MoveUnit {
+                unit_id,
+                destination: civ_engine::domain::types::PositionDto::new(
+                    u16::try_from(to.q).expect("q"),
+                    u16::try_from(to.r).expect("r"),
+                ),
+                attack_unit_id: None,
+            });
+        }
+
+        /// What the draw list of the frame (and its billboards) holds.
+        fn drawn(&self) -> Drawn {
+            use civ_renderer::gpu::{HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL};
+            assert!(test_draw_is_fresh(&self.world), "stale draw list");
+            let of = |p: &str| -> Vec<&MeshBatch> {
+                self.world
+                    .draw
+                    .batches
+                    .iter()
+                    .filter(|b| b.label.starts_with(p))
+                    .collect()
+            };
+            let rings = of(SELECTION_LABEL);
+            assert!(rings.len() <= 1, "more than one ring");
+            let ring = rings.first().map(|b| {
+                let m = b.matrices.first().expect("ring matrix");
+                civ_renderer::pick::hex::world_to_axial_hexutil(
+                    f64::from(m[12]),
+                    f64::from(m[14]),
+                    civ_renderer::pick::hex::HEX_R,
+                )
+            });
+            let camera = self.rig.pick_camera().expect("camera");
+            Drawn {
+                ring,
+                range: of(HIGHLIGHT_LABEL).iter().map(|b| b.matrices.len()).sum(),
+                route: !of(ROUTE_LABEL).is_empty(),
+                turn_labels: test_scene(&self.world)
+                    .route_label_batches(&camera, 1280, 800)
+                    .expect("labels")
+                    .len(),
+            }
+        }
+
+        /// Selects a player unit and puts the cursor on a hex two or more
+        /// turns away: `(unit, its hex, that hex)`.
+        fn select_with_far_route(&mut self) -> (u64, HexCoord, HexCoord) {
+            let me = self.frame().viewer.owner_id;
+            let ids: Vec<u64> = self
+                .frame()
+                .units
+                .iter()
+                .filter(|u| u.owner_id == me && u.ruch_left > 0.0)
+                .map(|u| u.id.get())
+                .collect();
+            for id in ids {
+                self.command(EngineCommand::SelectUnit { unit_id: id });
+                let from = self.unit_hex(id);
+                for d in 5..=9 {
+                    for (dq, dr) in [(d, 0), (-d, 0), (0, d), (0, -d), (d, -d), (-d, d)] {
+                        let far = HexCoord::new(from.q + dq, from.r + dr);
+                        self.cursor_on(far);
+                        if test_scene(&self.world).hover_hex() == Some(far)
+                            && self.drawn().turn_labels >= 2
+                        {
+                            return (id, from, far);
+                        }
+                    }
+                }
+            }
+            panic!("no player unit with a route of two turns");
+        }
+
+        /// A reachable hex next to the selected unit.
+        fn near(&self, from: HexCoord) -> HexCoord {
+            let reach = &self.frame().overlays.reachable;
+            reach
+                .iter()
+                .map(|h| HexCoord::new(h.q, h.r))
+                .find(|h| {
+                    let (dq, dr) = (h.q - from.q, h.r - from.r);
+                    dq.abs().max(dr.abs()).max((dq + dr).abs()) == 1
+                })
+                .expect("reachable neighbour")
+        }
+    }
+
+    const fn only_ring(at: HexCoord) -> Drawn {
+        Drawn {
+            ring: Some(at),
+            range: 0,
+            route: false,
+            turn_labels: 0,
+        }
+    }
+
+    const NOTHING: Drawn = Drawn {
+        ring: None,
+        range: 0,
+        route: false,
+        turn_labels: 0,
+    };
+
+    /// A move that leaves movement points: while the unit glides only the
+    /// ring is drawn, on the destination (`main.ts:31423-31428`), whatever
+    /// the cursor (`:32296-32300`) and the zoom do; at the end the range is
+    /// back (`:44165-44174`) and the old hover route is not (`hoverKey =
+    /// null`, `:31426`) until the cursor moves.
+    #[test]
+    fn move_with_movement_left_hides_range_and_route_until_the_glide_ends() {
+        let mut lp = SelectionLoop::new();
+        let (id, from, far) = lp.select_with_far_route();
+        let selected = lp.drawn();
+        assert_eq!(selected.ring, Some(from));
+        assert!(selected.range > 0 && selected.route, "{selected:?}");
+
+        let dest = lp.near(from);
+        lp.march(id, dest);
+        assert!(lp.world.move_anim.is_some(), "the move glides");
+        assert_eq!(lp.unit_hex(id), dest);
+        assert!(!lp.frame().overlays.reachable.is_empty(), "MP left");
+        assert_eq!(lp.drawn(), only_ring(dest), "first glide frame");
+
+        lp.frame_step();
+        lp.cursor_on(far);
+        assert_eq!(lp.drawn(), only_ring(dest), "cursor move in the glide");
+        lp.rig.apply(&WindowInput::FocusHex {
+            q: far.q,
+            r: far.r,
+            dist: Some(1.0e6),
+        });
+        let zoom = lp.world.zoom;
+        lp.world.set_zoom_lod(&lp.rig).expect("zoom");
+        assert_ne!(lp.world.zoom, zoom, "LOD rebuild of all objects");
+        assert_eq!(lp.drawn(), only_ring(dest), "zoom in the glide");
+        assert!(lp.world.move_anim.is_some(), "still gliding");
+
+        lp.finish_glide();
+        let range = lp.frame().overlays.reachable.len();
+        let after = Drawn {
+            range,
+            ..only_ring(dest)
+        };
+        assert_eq!(lp.drawn(), after, "range back, no route");
+        lp.cursor_on(far);
+        let hovered = lp.drawn();
+        assert!(hovered.route && hovered.range == range, "{hovered:?}");
+    }
+
+    /// A march of several turns: nothing but the ring in the glide, then the
+    /// ring and the rest of the planned route with its turn numbers, without
+    /// a range when the movement is spent (`main.ts:44175-44196`, `:31473`).
+    /// Cancelling the march clears the route and the hover does not bring it
+    /// back (`clearPlannedMarch`, `:31071-31073`).
+    #[test]
+    fn march_of_several_turns_shows_the_rest_of_the_route_after_the_glide() {
+        let mut lp = SelectionLoop::new();
+        let (id, from, far) = lp.select_with_far_route();
+        lp.march(id, far);
+        let stop = lp.unit_hex(id);
+        assert!(stop != from && stop != far, "one segment of the march");
+        assert_eq!(lp.drawn(), only_ring(stop), "first glide frame");
+        lp.frame_step();
+        assert_eq!(lp.drawn(), only_ring(stop), "glide frame");
+        lp.finish_glide();
+        let overlays = lp.frame().overlays.clone();
+        let plan = overlays.path_route.expect("rest of the march");
+        assert_eq!((plan.hexes[0].q, plan.hexes[0].r), (stop.q, stop.r));
+        let after = Drawn {
+            ring: Some(stop),
+            range: overlays.reachable.len(),
+            route: true,
+            turn_labels: plan.turn_stops.len(),
+        };
+        assert_eq!(lp.drawn(), after);
+
+        lp.cursor_on(from);
+        assert_eq!(lp.drawn(), after, "the plan wins over the cursor");
+        lp.command(EngineCommand::CancelPlannedMarch {
+            unit_id: id,
+            force: true,
+        });
+        let cancelled = Drawn {
+            range: after.range,
+            ..only_ring(stop)
+        };
+        assert_eq!(lp.drawn(), cancelled, "route of the old cursor");
+    }
+
+    /// After a cancelled march the route comes back only on another hex: the
+    /// web clears it but keeps `hoverKey` (`main.ts:31071-31073`, `:32318`).
+    /// A new order or selection sets `hoverKey = null` (`:31290`, `:7248`),
+    /// so there the same hex draws at once.
+    #[test]
+    fn cancelled_march_draws_no_route_until_the_cursor_enters_another_hex() {
+        use civ_renderer::core::map_style::QualityTier;
+        let mut lp = SelectionLoop::new();
+        let (id, from, far) = lp.select_with_far_route();
+        let wiggle = |lp: &mut SelectionLoop, x: f64| {
+            lp.input(&WindowInput::MouseMove { x, y: 400.0 });
+        };
+        let cancel = EngineCommand::CancelPlannedMarch {
+            unit_id: id,
+            force: true,
+        };
+        lp.march(id, far);
+        lp.finish_glide();
+        let stop = lp.unit_hex(id);
+        lp.cursor_on(far);
+        assert_eq!(test_scene(&lp.world).hover_hex(), Some(far));
+        lp.command(cancel.clone());
+        let cleared = Drawn {
+            range: lp.frame().overlays.reachable.len(),
+            ..only_ring(stop)
+        };
+        assert_eq!(lp.drawn(), cleared, "cancelled");
+        wiggle(&mut lp, 641.0);
+        assert_eq!(lp.drawn(), cleared, "1 px on the same hex");
+
+        // A terrain rebuild (new `mapDetailQuality`) does not touch `hoverKey`.
+        let scene = lp.world.scene.as_mut().expect("scene");
+        let (render, detail) = (
+            scene.quality().render_quality,
+            scene.quality().map_detail_quality,
+        );
+        let other = if detail == QualityTier::Low {
+            QualityTier::High
+        } else {
+            QualityTier::Low
+        };
+        assert!(scene.set_quality(render, other).expect("quality"));
+        lp.reload();
+        wiggle(&mut lp, 640.0);
+        assert_eq!(lp.drawn(), cleared, "same hex after a terrain rebuild");
+
+        lp.cursor_on(from);
+        assert!(lp.drawn().route, "another hex");
+        lp.cursor_on(far);
+        assert!(lp.drawn().route, "back on the first hex");
+
+        // Cancelled again, then selected anew: the same hex draws at once.
+        lp.march(id, far);
+        if lp.world.move_anim.is_some() {
+            lp.finish_glide();
+        }
+        lp.cursor_on(far);
+        lp.command(cancel);
+        wiggle(&mut lp, 641.0);
+        assert!(!lp.drawn().route, "cancelled again");
+        // Twice: from the cancelled state and with the hover route drawn.
+        for x in [640.0, 641.0] {
+            lp.command(EngineCommand::ClearSelection);
+            lp.command(EngineCommand::SelectUnit { unit_id: id });
+            assert!(!lp.drawn().route);
+            wiggle(&mut lp, x);
+            assert!(lp.drawn().route, "new selection, same hex");
+        }
+    }
+
+    /// Deselecting during the glide leaves nothing, also at its end
+    /// (`main.ts:7096-7106`, `selectedId === finishedId` `:44165`); after an
+    /// end of turn and with another unit selected the hover route of the old
+    /// selection does not come back (`hoverKey = null`, `:7103`, `:7248`).
+    #[test]
+    fn deselect_end_of_turn_and_new_selection_leave_no_old_overlays() {
+        let mut lp = SelectionLoop::new();
+        let (id, from, far) = lp.select_with_far_route();
+        let me = lp.frame().viewer.owner_id;
+        let other = lp
+            .frame()
+            .units
+            .iter()
+            .find(|u| u.owner_id == me && u.id.get() != id)
+            .expect("second unit")
+            .id
+            .get();
+        lp.command(EngineCommand::SelectUnit { unit_id: other });
+        let switched = lp.drawn();
+        assert_eq!(switched.ring, Some(lp.unit_hex(other)));
+        assert!(!switched.route && switched.turn_labels == 0, "{switched:?}");
+
+        lp.command(EngineCommand::SelectUnit { unit_id: id });
+        lp.cursor_on(far);
+        assert!(lp.drawn().route);
+        lp.command(EngineCommand::AdvanceTurn);
+        assert_eq!(lp.drawn(), NOTHING, "end of turn");
+        lp.command(EngineCommand::SelectUnit { unit_id: id });
+        let again = lp.drawn();
+        assert_eq!(again.ring, Some(from));
+        assert!(again.range > 0 && !again.route, "{again:?}");
+
+        let dest = lp.near(from);
+        lp.march(id, dest);
+        lp.frame_step();
+        lp.input(&WindowInput::KeyDown {
+            key: "Escape".into(),
+        });
+        assert_eq!(lp.drawn(), NOTHING, "Escape in the glide");
+        assert!(lp.world.move_anim.is_some(), "the glide goes on");
+        lp.finish_glide();
+        assert_eq!(lp.drawn(), NOTHING, "end of the glide");
     }
 
     #[test]
