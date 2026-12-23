@@ -1,0 +1,12 @@
+diff --git a/rust-port/renderer/src/gpu/territory.rs b/rust-port/renderer/src/gpu/territory.rs
+index 2c39c2791..56bd20121 100644
+--- a/rust-port/renderer/src/gpu/territory.rs
++++ b/rust-port/renderer/src/gpu/territory.rs
+@@ -49,6 +49,7 @@ fn object_batch(label: String, o: &OverlayObject) -> Option<MeshBatch> {
+     };
+     let colors = vec![o.material.linear_color().to_f32(); matrices.len()];
+     Some(MeshBatch {
++        sort_center: super::draw::geometry_bounds_center(&g.positions),
+         label,
+         positions: g.positions.clone(),
+         vertex_colors: vec![1.0; g.positions.len()],
