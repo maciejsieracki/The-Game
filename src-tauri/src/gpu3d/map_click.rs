@@ -481,10 +481,11 @@ mod tests {
     use crate::bridge::BridgeResponse;
     use crate::gpu3d::pacing::{FramePlan, LoopCmd, LoopState};
     use crate::gpu3d::runtime::{
-        route_cmd, test_draw_is_fresh, test_map_input, test_move_anim, test_open_battle,
-        test_reload_world, test_scene, test_world, tick_move, LoopStats, World,
+        handle_cmd, test_battle, test_draw_is_fresh, test_move_anim, test_open_battle,
+        test_reload_world, test_scene, test_world, tick_frame, LoopStats, World,
     };
     use crate::gpu3d::surface::SurfacePhase;
+    use crate::gpu3d::window_keys::MapKey;
     use crate::gpu3d::{parse_input, Gpu3dHandle, SurfaceSlot, WINDOW_LABEL};
 
     type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
@@ -573,7 +574,8 @@ mod tests {
     }
 
     /// The 3D window without its surface: page payloads go through the
-    /// command (`parse_input`, `Gpu3dHandle`) into one iteration of the loop.
+    /// command (`parse_input`, [`Gpu3dHandle::take`]) into the functions of
+    /// one iteration of the loop.
     struct Window {
         engine: SharedEngine,
         handle: Gpu3dHandle,
@@ -583,8 +585,6 @@ mod tests {
         world: World,
         dpr: f64,
         now: f64,
-        /// A battle is open over the map.
-        battle: bool,
     }
 
     impl Window {
@@ -617,7 +617,6 @@ mod tests {
                 world: test_world(scene),
                 dpr,
                 now: 0.0,
-                battle: false,
             }
         }
 
@@ -703,39 +702,46 @@ mod tests {
             hit.expect("pick").map(|h| (h.q, h.r))
         }
 
+        /// The page sends `payload`; it is for the 3D window only.
+        fn page(&self, payload: &Value) {
+            let key = MapKey::from_payload(WINDOW_LABEL, payload);
+            let input = parse_input(WINDOW_LABEL, payload.clone()).expect("payload");
+            let to_main = |_: &str, key| Err(format!("{key:?} went to main"));
+            self.handle.take(key, input, to_main).expect("taken");
+        }
+
         /// The page sends the payloads of `name`.
         fn gesture(&mut self, name: &str) {
             let all: Vec<Gesture> =
                 serde_json::from_str(include_str!("testdata/map-click.json")).expect("fixture");
             let gesture = all.iter().find(|g| g.name == name && g.dpr == self.dpr);
             for payload in &gesture.expect("gesture").sent {
-                let input = parse_input(WINDOW_LABEL, payload.clone()).expect("payload");
-                self.handle.send_input(input);
+                self.page(payload);
             }
         }
 
         /// The commands of one iteration of the loop.
         fn drain(&mut self) {
             while let Ok(cmd) = self.rx.try_recv() {
-                let input = match &cmd {
-                    LoopCmd::Input(input) => Some(input.clone()),
-                    _ => None,
-                };
-                route_cmd(&mut self.state, &mut self.rig, cmd, self.battle);
-                if let Some(input) = input {
-                    let (world, state) = (&mut self.world, &mut self.state);
-                    test_map_input(world, &self.engine, &self.rig, state, &input);
-                }
+                let (world, rig, state) = (&mut self.world, &mut self.rig, &mut self.state);
+                handle_cmd(state, world, rig, &self.engine, cmd, |e| panic!("{e}"));
             }
+        }
+
+        /// One iteration of the loop up to the plan of the frame.
+        fn tick(&mut self) {
+            let dt = 0.05;
+            self.now += dt;
+            self.drain();
+            let (world, rig, state) = (&mut self.world, &mut self.rig, &mut self.state);
+            tick_frame(state, world, rig, (dt, self.now), true, &mut |e| {
+                panic!("{e}")
+            });
         }
 
         /// One iteration of the loop.
         fn frame(&mut self) -> FramePlan {
-            self.now += 0.05;
-            self.drain();
-            tick_move(&mut self.state, &mut self.world, self.now, |e| {
-                panic!("{e}")
-            });
+            self.tick();
             let plan = self.state.plan();
             if let FramePlan::Reload { generation } = plan {
                 let (world, rig) = (&mut self.world, &mut self.rig);
@@ -805,7 +811,7 @@ mod tests {
                 // The release also ends the drag of the camera.
                 let camera = w.rig.focus_state();
                 for x in [10.0, 90.0, 300.0] {
-                    w.handle.send_input(WindowInput::MouseMove { x, y: 20.0 });
+                    w.page(&json!({ "kind": "mouseMove", "x": x, "y": 20.0 }));
                 }
                 w.frame();
                 assert_eq!(w.rig.focus_state(), camera, "{gesture} @{dpr}");
@@ -1079,15 +1085,12 @@ mod tests {
             let mut w = new_game(dpr);
             w.aim(ROME);
             let camera = w.rig.focus_state();
-            let wheel = json!({ "kind": "wheel", "x": 400, "y": 250, "deltaY": 100 });
-            let wheel = parse_input(WINDOW_LABEL, wheel).expect("payload");
-            w.handle.send_input(wheel);
+            w.page(&json!({ "kind": "wheel", "x": 400, "y": 250, "deltaY": 100 }));
             w.frame();
             assert_ne!(w.rig.focus_state(), camera, "the wheel zooms @{dpr}");
             let camera = w.rig.focus_state();
             for key in ["keyDown", "keyUp"] {
-                let key = parse_input(WINDOW_LABEL, json!({ "kind": key, "key": "d" }));
-                w.handle.send_input(key.expect("payload"));
+                w.page(&json!({ "kind": key, "key": "d" }));
                 w.drain();
                 w.rig.tick(0.05);
             }
@@ -1170,7 +1173,8 @@ mod tests {
         w.refuses(b, "the unit besieges a city");
     }
 
-    /// A battle over the map takes the press, the release or both.
+    /// A battle over the map takes the press, the release or both; its camera
+    /// still follows the keys, not the click.
     #[test]
     fn click_under_a_battle_never_reaches_the_map() {
         let a = (128, 60);
@@ -1190,12 +1194,20 @@ mod tests {
             };
             step(&mut w, before);
             test_open_battle(&mut w.world, &battle());
-            w.battle = true;
+            w.tick();
+            let camera = |w: &mut Window| *test_battle(&mut w.world).camera().expect("battle");
+            let start = camera(&mut w);
             step(&mut w, during);
+            w.tick();
+            assert!(camera(&mut w) == start, "{during}: the click moves nothing");
+            for key in ["keyDown", "keyUp"] {
+                w.page(&json!({ "kind": key, "key": "w" }));
+                w.tick();
+            }
+            assert!(camera(&mut w).target != start.target, "W pans the battle");
             // The reload finds no battle in the engine and closes it.
             w.handle.send(LoopCmd::SessionChanged { generation });
             assert!(reloaded(w.frame()));
-            w.battle = false;
             step(&mut w, after);
             assert_eq!(w.selected(), None, "{before}/{during}/{after}");
         }
