@@ -58,10 +58,12 @@ pub mod effects;
 pub mod error;
 pub mod fog_of_war;
 pub mod image;
+pub mod label_sprites;
 pub mod lighting;
 pub mod object_cache;
 pub mod objects;
 pub mod offscreen;
+pub mod part_lod;
 pub mod pick;
 pub mod plates;
 pub mod quality;
@@ -86,7 +88,8 @@ pub use decor::{
 pub use draw::{
     geometry_bounds_center, render_batches, render_batches_cached,
     render_batches_persistent_target, render_batches_with, BatchMaterial, BatchTexture,
-    BatchTopology, DrawCamera, FaceSide, FrameCacheStats, GpuFrameCache, MeshBatch, Shading,
+    BatchTopology, DrawCamera, FaceSide, FrameCacheStats, FrameCpuTimes, GpuFrameCache, MeshBatch,
+    Shading,
 };
 pub use effects::{
     casts_shadow, pcf_soft, receives_fog, receives_shadow, shadow_scene_key, FrameEffects,
@@ -99,6 +102,9 @@ pub use fog_of_war::{
     map_scene_terrain_batches, FogOfWar,
 };
 pub use image::RgbaImage;
+pub use label_sprites::{
+    unit_label_sprites, worker_icon_sprites, yield_label_sprites, UnitLabelTextures,
+};
 pub use lighting::{DirLight, SceneLights};
 pub use object_cache::{DecorBatchCache, MapObjectBatchCache, WonderBatchCache};
 pub use objects::{
@@ -108,6 +114,7 @@ pub use objects::{
 pub use offscreen::{
     camera_view_proj_wgpu, read_texture_rgba8, render_ground_quad, GroundQuadScene,
 };
+pub use part_lod::{city_batches_lod, small_part_cutoff, unit_batches_lod};
 pub use pick::{pick, project_to_pixel, GpuPick, PickTargets};
 pub use plates::{
     cached_plate_textures, overlay_batches, overlay_world_matrices, plate_texture,
@@ -117,8 +124,8 @@ pub use quality::QualityEffects;
 pub use rivers::{map_scene_river_batches, river_batches, river_label, RiverFog, RIVER_LABEL};
 pub use session_map::{
     fog_of_war_from_sets, render_session_map, render_session_map_fogged,
-    render_session_world_cached, render_session_world_fogged, session_map_batches,
-    session_object_batches, session_object_batches_with, session_sky_batches,
+    render_session_world_cached, render_session_world_fogged, retain_terrain_at_zoom,
+    session_map_batches, session_object_batches, session_object_batches_with, session_sky_batches,
     session_world_batches, SessionDraw, SessionMapStats,
 };
 pub use siege_cache::SiegeBatchCache;

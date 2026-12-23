@@ -32,6 +32,7 @@
 //! `gpu3d-report.json` to `CIV_GPU3D_OUT` (default `./gpu3d-out`) and exits.
 
 pub mod battle;
+pub mod battle_camera;
 pub mod camera;
 #[cfg(test)]
 mod e2e_tests;
@@ -42,6 +43,7 @@ pub mod present;
 pub mod runtime;
 pub mod scene;
 pub mod surface;
+pub mod window_keys;
 
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Sender};
@@ -173,6 +175,21 @@ impl Gpu3dHandle {
         if let Ok(tx) = self.tx.lock() {
             let _ = tx.send(cmd);
         }
+    }
+
+    /// One accepted input: a game key goes to `main` through
+    /// `emit(event, key)` and only there, anything else to the render thread.
+    fn take<E>(
+        &self,
+        game_key: Option<window_keys::MapKey>,
+        input: WindowInput,
+        emit: impl FnOnce(&str, window_keys::MapKey) -> Result<(), E>,
+    ) -> Result<(), E> {
+        if let Some(key) = game_key {
+            return key.route(&self.stats(), emit);
+        }
+        self.send(LoopCmd::Input(input));
+        Ok(())
     }
 
     /// Snapshot of the loop counters.
@@ -375,6 +392,7 @@ pub fn accept_input<R: Runtime>(
     input: serde_json::Value,
 ) -> Result<(), String> {
     let handle = app.try_state::<Gpu3dHandle>();
+    let game_key = window_keys::MapKey::from_payload(sender, &input);
     let parsed = parse_input(sender, input);
     let count = handle
         .as_ref()
@@ -384,8 +402,11 @@ pub fn accept_input<R: Runtime>(
     }
     let input = parsed?;
     let handle = handle.ok_or_else(|| "gpu3d: 3D loop is not running".to_owned())?;
-    handle.send(LoopCmd::Input(input));
-    Ok(())
+    handle
+        .take(game_key, input, |event, key| {
+            app.emit_to(UI_WINDOW_LABEL, event, key)
+        })
+        .map_err(|e| format!("gpu3d: key for {UI_WINDOW_LABEL}: {e}"))
 }
 
 /// Counts one `gpu3d_input` call in the loop stats; returns the running
@@ -423,7 +444,8 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 /// window, where the HTML panels are, may only ask for a camera focus
 /// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223)
 /// and send the pan keys ([`WindowInput::is_pan_key`],
-/// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223).
+/// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223) and the Escape that none of
+/// its panels took ([`WindowInput::is_escape`]).
 ///
 /// # Errors
 ///
@@ -436,7 +458,7 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
     }
     let input: WindowInput = serde_json::from_value(input)
         .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
-    if from_ui && !input.is_focus_request() && !input.is_pan_key() {
+    if from_ui && !input.is_focus_request() && !input.is_pan_key() && !input.is_escape() {
         return Err(rejected());
     }
     Ok(input)
@@ -1031,9 +1053,11 @@ mod tests {
                 assert!(from_main(payload.clone()).is_ok(), "{payload}");
                 assert!(parse_input("other", payload).is_err());
             }
+            let escape = from_main(serde_json::json!({ "kind": kind, "key": "Escape" }));
+            assert_eq!(escape.is_ok(), kind == "keyDown", "Escape {kind}");
             for key in [
-                "Escape", " ", "n", "N", "q", "e", "+", "-", "Home", "PageUp", "Enter", "Tab",
-                "Shift", "Control", "F9", "KeyW", "ww", "",
+                " ", "n", "N", "q", "e", "+", "-", "Home", "PageUp", "Enter", "Tab", "Shift",
+                "Control", "F9", "KeyW", "ww", "",
             ] {
                 let payload = serde_json::json!({ "kind": kind, "key": key });
                 assert!(from_main(payload.clone()).is_err(), "{payload}");

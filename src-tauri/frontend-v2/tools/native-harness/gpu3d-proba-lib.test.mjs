@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   READ_INPUT_STATS, readInputStats, parseLoopStatsTrace, deltaStats, p2Verdict, p1Verdict,
-  pickWindowManager, WM_CANDIDATES,
+  pickWindowManager, WM_CANDIDATES, p4Verdict, P4_MAIN_EVENT,
 } from './gpu3d-proba-lib.mjs';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
@@ -108,6 +108,38 @@ test('pickWindowManager: kolejność, wymuszenie, brak WM z komunikatem', () => 
   assert.match(pickWindowManager(['openbox'], 'fluxbox').message, /niedostępny/);
   assert.equal(pickWindowManager(['openbox'], 'none').wm, null);
   assert.equal(WM_CANDIDATES[0], 'openbox');
+});
+
+/** Odpowiedzi harnessu jak `inv()` w run-gpu3d-proba.mjs: `{ok}` albo `{err}`. */
+const P4_OK = { direct: { ok: null }, directUp: { ok: null }, evPerm: { err: 'not allowed' } };
+const P4_REJECT = { err: 'gpu3d: input from window "main" rejected' };
+
+test('p4Verdict: zdarzenie z main odrzucone -> zielony, przyjęte -> czerwony', () => {
+  // Rust odrzuca mouseUp z main (mod.rs: main_window_input_is_a_closed_list) -> zielony
+  const green = p4Verdict({ ...P4_OK, fromMain: P4_REJECT });
+  assert.deepEqual(green, { pass: true, reasons: [] });
+  // main przyjęło to zdarzenie -> izolacja wejścia naruszona -> czerwony z powodem
+  const red = p4Verdict({ ...P4_OK, fromMain: { ok: null } });
+  assert.equal(red.pass, false);
+  assert.deepEqual(red.reasons, ['zdarzenie z main przyjęte (izolacja wejścia naruszona)']);
+  // odrzucenie bez słowa "rejected" nie jest dowodem izolacji
+  assert.equal(p4Verdict({ ...P4_OK, fromMain: { err: 'no loop' } }).pass, false);
+});
+
+test('p4Verdict: brak przyjęcia z map3d albo capability event.listen przyjęty -> czerwony', () => {
+  const fromMain = P4_REJECT;
+  assert.equal(p4Verdict({ ...P4_OK, direct: { err: 'loop not running' }, fromMain }).pass, false);
+  assert.equal(p4Verdict({ ...P4_OK, directUp: null, fromMain }).pass, false);
+  assert.equal(p4Verdict({ ...P4_OK, evPerm: { ok: null }, fromMain }).pass, false);
+  assert.equal(p4Verdict({ ...P4_OK, fromMain: null }).pass, false);
+});
+
+test('P4_MAIN_EVENT: zdarzenie spoza listy pan keys (main ich nie przyjmuje)', () => {
+  // Z main przyjmowane są tylko klawisze PAN_KEYS (camera.rs), więc zdarzenie do odrzucenia nie może być keyDown/keyUp
+  assert.equal(P4_MAIN_EVENT.kind, 'mouseUp');
+  assert.equal('key' in P4_MAIN_EVENT, false);
+  assert.ok(!['keyDown', 'keyUp'].includes(P4_MAIN_EVENT.kind));
+  assert.throws(() => { P4_MAIN_EVENT.kind = 'x'; }, TypeError);
 });
 
 test('suche uruchomienie: node run-gpu3d-proba.mjs --dry-run i run-gpu3d-proba.sh --dry-run', () => {

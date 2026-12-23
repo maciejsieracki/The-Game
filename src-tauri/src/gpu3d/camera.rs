@@ -96,6 +96,13 @@ impl WindowInput {
         matches!(self, Self::KeyDown { key } | Self::KeyUp { key }
             if PAN_KEYS.iter().any(|k| k.eq_ignore_ascii_case(key)))
     }
+
+    /// Whether this is a press of Escape. `main` sends it when none of its
+    /// panels took the key; the loop then drops the unit selection.
+    #[must_use]
+    pub fn is_escape(&self) -> bool {
+        matches!(self, Self::KeyDown { key } if key == "Escape")
+    }
 }
 
 /// DOM `KeyboardEvent.code` -> the `key` the web camera reads

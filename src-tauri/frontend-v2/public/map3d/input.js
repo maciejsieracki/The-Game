@@ -20,6 +20,15 @@
     return v * s;
   }
 
+  /**
+   * Keys that act in the `main` window too (web main.ts:43908-44040 @07d2fbd72): Space, Escape, N.
+   * They carry the other fields its handlers read; Rust passes them on (gpu3d/window_keys.rs).
+   */
+  function isGameKey(e) {
+    return e.key === 'Escape' || e.key === ' ' || e.code === 'Space'
+      || e.code === 'KeyN' || String(e.key).toLowerCase() === 'n';
+  }
+
   /** Maps one DOM event onto a WindowInput object, or null (ignored). */
   function toWindowInput(type, e, dpr) {
     switch (type) {
@@ -36,6 +45,9 @@
         // Repeats are sent too: the web `_onKeyDown` (camera.ts:222 @07d2fbd72)
         // does not check `e.repeat`, so a key still held after a new game or a
         // battle pans again.
+        if (isGameKey(e)) {
+          return { kind: 'keyDown', key: String(e.key), code: String(e.code || ''), repeat: !!e.repeat };
+        }
         return { kind: 'keyDown', key: String(e.key) };
       case 'keyup':
         return { kind: 'keyUp', key: String(e.key) };
