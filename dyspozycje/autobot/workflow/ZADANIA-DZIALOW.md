@@ -145,7 +145,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 13. PRZELACZENIE-SESJI — sesja używa wyłącznie wiernego generatora (usunięcie starej ścieżki), sejw round-trip.
 14. MAPA-ZLOTA-SEEDY — test złotych map: 5 seedów × 3 rozmiary — hash mapy = web.  ▶ W TOKU 2026-12-23 15:38 UTC runda 2 (połączenie z poz. 6) R-CLAUDE-D4-MAPA-ZLOTA-SEEDY-20261223
 15. WYDAJNOSC-GEN — czas generacji 168x120 vs web, regresje → przyczyna.
-16. PLAN-P6-25 — aktualizacja numerów linii tabeli mapgen w planie (dokument).
+16. PLAN-P6-25 — aktualizacja numerów linii tabeli mapgen w planie (dokument).  ▶ W TOKU 2026-12-23 16:13 UTC R-CLAUDE-D4-PLAN-P6-25-20261223
 17. KONTYNENTY-WYSPY — tryby lądu (landFraction/worldDensity) — porównanie z webem dla skrajnych wartości.
 18. BIOMY-KLIMAT — rozkład biomów/klimatu vs web (statystyka na seedach).
 19. ZLOZA-ROZKLAD — rozkład złóż vs web (statystyka na seedach).
