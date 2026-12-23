@@ -23,6 +23,7 @@ use super::battle::{world_input_allowed, BattleOverlay};
 use super::camera::{CameraRig, MarchPoint, WindowInput};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
+use super::plate_pick::{hover_badge, map_target};
 use super::present::{PresentOutcome, PresentPath, Presenter};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
@@ -551,7 +552,7 @@ impl World {
         };
         let (cx, cy) = rig.css_point(x, y);
         let hex = if scene.selected_unit().is_some() && self.move_anim.is_none() {
-            scene.pick_hex(&camera, &rig.client_rect(), cx, cy)?
+            map_target(scene, &camera, &rig.client_rect(), cx, cy)?
         } else {
             None
         };
@@ -627,9 +628,11 @@ fn set_hover(
 }
 
 /// The map actions of a window input (R-CLAUDE-R3D-ZAZNACZENIE-B): a cursor
-/// move updates the route preview, Escape (web `keydown`, `main.ts:43910`)
-/// clears the selection. Nothing while a battle covers the map
-/// (`main.ts:6742`). Errors are reported, the loop goes on.
+/// move updates the hovered city badge and the route preview, the cursor
+/// leaving the window drops the badge hover, Escape (web `keydown`,
+/// `main.ts:43910`) clears the selection. While a battle covers the map
+/// (`main.ts:6742`) the cursor only drops the badge hover. Errors are
+/// reported, the loop goes on.
 fn map_input(
     world: &mut World,
     engine: &SharedEngine,
@@ -638,11 +641,26 @@ fn map_input(
     input: &WindowInput,
     report: impl FnOnce(String),
 ) {
+    let badge = match input {
+        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle.
+        WindowInput::MouseMove { .. } | WindowInput::CursorLeft if world.battle.is_open() => {
+            hover_badge(world.scene.as_mut(), rig, None)
+        }
+        WindowInput::MouseMove { x, y } => hover_badge(world.scene.as_mut(), rig, Some((*x, *y))),
+        WindowInput::CursorLeft => hover_badge(world.scene.as_mut(), rig, None),
+        _ => Ok(false),
+    };
     if world.battle.is_open() {
+        if let Err(e) = badge {
+            report(e);
+        }
         return;
     }
     let changed = match input {
-        WindowInput::MouseMove { x, y } => world.hover_at(rig, *x, *y),
+        WindowInput::MouseMove { x, y } => {
+            badge.and_then(|b| world.hover_at(rig, *x, *y).map(|h| h || b))
+        }
+        WindowInput::CursorLeft => badge,
         WindowInput::KeyDown { key } if key == "Escape" => world.clear_selection(engine),
         _ => Ok(false),
     };
@@ -693,6 +711,18 @@ pub(crate) fn test_map_input(
 #[cfg(test)]
 pub(crate) fn test_scene(world: &World) -> &SessionScene {
     world.scene.as_ref().expect("scene")
+}
+
+/// The mutable scene of a test world.
+#[cfg(test)]
+pub(crate) fn test_scene_mut(world: &mut World) -> &mut SessionScene {
+    world.scene.as_mut().expect("scene")
+}
+
+/// Opens `battle` over the map of a test world.
+#[cfg(test)]
+pub(crate) fn test_open_battle(world: &mut World, battle: &civ_view_model::BattleViewDto) {
+    assert_eq!(world.battle.sync(Some(battle)), Ok(true));
 }
 
 /// Routes one command: window inputs (and resizes) go to the camera rig,
