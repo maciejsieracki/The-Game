@@ -3231,7 +3231,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
                 "unit_figure",
                 batches_box(&figure_batches(&own), &cam).expect("figure drawn"),
             ),
-            roi_json("unit_token", batches_box(&token, &cam).expect("token drawn")),
+            roi_json(
+                "unit_token",
+                batches_box(&token, &cam).expect("token drawn"),
+            ),
             roi_json(&format!("left_hex@{sq},{sr}"), hex_box((sq, sr), &cam)),
             roi_json(SELECTION_LABEL, label_box(&overlays, SELECTION_LABEL, &cam)),
         ];
