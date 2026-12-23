@@ -170,7 +170,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 12. I18N-TEKSTY-UI-B — dokończenie (jeśli otwarte) wyciągania tekstów UI. ▶ W TOKU 2026-12-23 14:40 UTC R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223
 13. I18N-EN-PRZEGLAD — kompletność en.ftl vs pl.ftl (klucze, placeholdery). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-i18n-en-przeglad-fc@a43552883 (lista decyzji właściciela w raporcie)
 14. CI-WINDOWS-ODCZYT — odczyt tauri-windows.yml i rust-engine Windows, czerwone → przyczyna. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r4) -fc rust-port-wip/claude-d5-ci-windows-odczyt-fc@32bfa4500 (RAPORT.md); ustalenie: src-tauri z cechą gpu3d nie kompiluje się na Windows → poz. 32
-15. CI-RENDERER-CZAS — czas joba renderera po 17 scenach × 2 presety; podział na równoległe joby jeśli > limitu.
+15. CI-RENDERER-CZAS — czas joba renderera po 17 scenach × 2 presety; podział na równoległe joby jeśli > limitu. ✅ BEZ ZMIAN 2026-12-23: warunek podziału nie zachodzi. Max z 8 przebiegów po ENV-VULKAN: linux 17,5 min (limit 30), msrv 16,8 (25), web-compare 7,1 (45); joby już są równoległe.
 16. ACTIONLINT-WSZYSTKIE — actionlint dla wszystkich workflow w CI. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-actionlint-fc@c0d09d49c
 17. FMT-CLIPPY-WSZYSTKIE — jeden krok fmt+clippy dla wszystkich crate'ów (engine, renderer, src-tauri, view-model). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-fmt-clippy-fc@34b0eb79f, CI 51351663340 zielone
 18. CARGO-LOCK-SPOJNOSC — --locked we wszystkich krokach, spójność lockfile'ów. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-cargo-lock-fc@3e55584ee
