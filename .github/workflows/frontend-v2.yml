@@ -4,12 +4,14 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
   pull_request:
     paths:
       - "src-tauri/frontend-v2/**"
+      - "src-tauri/src/gpu3d/testdata/ui-focus.json"
       - "locales/**"
       - "rust-port/engine/data/ui-params.json"
       - ".github/workflows/frontend-v2.yml"
   push:
     paths:
       - "src-tauri/frontend-v2/**"
+      - "src-tauri/src/gpu3d/testdata/ui-focus.json"
       - "locales/**"
       - "rust-port/engine/data/ui-params.json"
       - ".github/workflows/frontend-v2.yml"
@@ -65,6 +67,10 @@ jobs:
           tools/i18n-visible-text.test.mjs
           src/ui/viewErrors.test.mjs
           src/ui/i18nValues.test.mjs
+
+      # Fokus kamery (jsdom, bez przegladarki): czyta fixture ze src-tauri/src/gpu3d/testdata/ui-focus.json.
+      - name: Fokus kamery (cameraFocus.test.mjs)
+        run: node --test src/controller/cameraFocus.test.mjs
 
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}
