@@ -69,13 +69,13 @@ Numery linii webu w komentarzach `generate.rs` (np. `generator.ts:142-742`) są 
 | `cluster-spawn.ts:71-516` | 9 / 0 | `cluster_compute.rs:1343` (plan), `cluster_rivals.rs`, `D/start_position.rs` | T j.w. (`pickSecondHumanStartHex` N: hot-seat, `D/playable_map_gen.rs:415`) | `p6_m12_spawn`; 23dd158e9 | `buildClusterSpawnPlan` zmienił się po tym pinie: K3 |
 | `wonder-placement.ts:28-119` | 6 / 0 | `D/wonder_placement.rs` | N w generacji; T w ramce renderu (`D/render_frame.rs:1406`) | `p6_m14_wonder`; edb8fb56, treść bez zmian | góry sesji to `Hills`, więc cud może stanąć w górach (L4) |
 | `mapGenAsync.ts`, `genWorker.ts` | 4 + procedura / 0 | brak | nie dotyczy: Web Worker, w Rust wywołanie bezpośrednie | - | asynchroniczność okna ładowania poza zakresem |
-| zależności ścieżki G: `earth-land-mask.ts`, `mapGenProgress.ts`, `map-gen-params-loader.ts`, `e-start-params-loader.ts`, `norm-pl-label.ts`, `civ-entry-epoch.ts` | 34 / 34 | `prims.rs:434-605`, `params.rs`, `relief.rs`, `D/unit_epoch.rs` | T (postęp i pomiar czasu: nie dotyczy) | `p6_m01_*`, `p6_m02_*`, `p6_1_civ_entry_epoch` + E2E | brak |
+| zależności ścieżki G: `earth-land-mask.ts`, `mapGenProgress.ts`, `map-gen-params-loader.ts`, `e-start-params-loader.ts`, `norm-pl-label.ts`, `civ-entry-epoch.ts` | 38 / 38 | `prims.rs:434-605`, `params.rs`, `relief.rs`, `deposits.rs:263`, `D/unit_epoch.rs` | T (postęp i pomiar czasu: nie dotyczy) | `p6_m01_*`, `p6_m02_*`, `p6_1_civ_entry_epoch` + E2E | brak |
 
 Pełna lista funkcji: Dodatek A.
 
 ### Kompletność
 
-Niezależny licznik `^(export )?(async )?function` w pinie daje dla 11 plików 646 funkcji. Tabela w Dodatku A ma dla nich 646 wierszy, a ponadto strzałkową `yieldMain` i procedurę `self.onmessage`, które ten licznik pomija. Dochodzą 34 funkcje z sześciu innych plików, do których sięga `generateMap`. Razem 682 wiersze. Funkcje na ścieżce wyznaczyło drzewo składni TypeScript z rozwiązywaniem symboli.
+Niezależny licznik `^(export )?(async )?function` w pinie daje dla 11 plików 646 funkcji. Tabela w Dodatku A ma dla nich 646 wierszy, a ponadto strzałkową `yieldMain` i procedurę `self.onmessage`, które ten licznik pomija. Dochodzi 38 funkcji z sześciu innych plików, do których sięga `generateMap`, w tym cztery funkcje loadera wołane tylko w inicjalizatorach stałych, które generator czyta (`mapGenResourceBaselineRarity`, `mapGenRiverScale`, `mapGenRozmiarDims`, `mapGenAllDepositRarities`). Razem 686 wierszy. Funkcje na ścieżce wyznaczyło drzewo składni TypeScript z rozwiązywaniem symboli po wszystkich 541 plikach `gra/src`; graf obejmuje inicjalizatory stałych i kod poziomu modułu. Osobne wiersze mają zależności `generateMap`; zależności samych klastrów spoza 11 plików (nazwy miast i cywilizacji, `mapGenCapitalSepShortSideCoef`, trzy funkcje z `units/setup.ts`) nie leżą na tej ścieżce i wierszy nie mają.
 
 Na ścieżce generacji i klastrów bez bezpośredniego dowodu z webu pozostają trzy funkcje: `eStartTypyCywilizacji` (gałąź zapasowa), `oceanConnectedMorseKeys` (tylko audyt) i `polarProximityTier`. Funkcje oznaczone „pośr." mają wektory tylko przez funkcję wołającą. 15 funkcji ścieżki rzek, m.in. `trySubdivideDryPatch`, `generatePhase3ShortRivers` i `addTributariesForMainRiver`, nie wykonało się w żadnym przypadku E2E; mają własne wektory.
 
@@ -104,9 +104,15 @@ Pomiar L1-L3: uruchomiony kod webu z pinu, trzy zestawy `genOpts` na tę samą m
 | L3 | Ziemia: web przekazuje udział lądu 0,20, port pomija równy domyślnemu i bierze 0,21 | `main.ts:44959`, `newGameMapDefaults.ts:471-483` | `D/playable_map_gen.rs:129-137` | 6 (bez skutku na 2 zmierzonych seedach) |
 | L4 | 8 terenów + las → 4 warianty; góry i polarny stają się przejezdne, bo `Hills`/`Plains` | `types/hex.ts`; koszty `units/setup.ts:619-657` | `playable_terrain_of` `D/playable_map_gen.rs:451-460`, `PlayableTerrain` `D/playable.rs:279-290` | 7 |
 | L5 | złoża zapisane tylko w nakładce (glina, koń) nie trafiają do stanu | `hex.nakladka`, `map/mapSnapshot.ts` | `map_features_of_world` czyta tylko `zloze` (`D/playable_map_gen.rs:286-287`); `hex_record_to_generated_map` zostawia z nakładki samą flagę lasu | 7 lub 8 |
-| L6 | rzeki i złoża nie wpływają na ruch, plony, bitwę i budowę | `terrainMoveCost` `units/setup.ts:638-644`; `game/economy.ts:446`; `ui/hexContextTooltip.ts:266` | lista w pozycji 8 | 8 |
-| L7 | wioski nigdy nie znikają i nie dają nagród | `checkVillageRewardAt` `main.ts:31794-31802`; sejw `:46704-46717` | brak kodu; stan `D/playable.rs:352-356` | 9 |
-| L8 | brak `ensureDepositEraMeta` po generacji: 11-80 złóż na mapę bez `zlozeMinEra` | `main.ts:44973`, `map/deposit-era.ts:30` | funkcja istnieje (`D/mapgen/params.rs:1372`), bez wołającego poza testami; `D/render_frame.rs:440` oddaje pole puste | 8 |
+| L6 | rzeki i złoża nie wpływają na ruch, plony, bitwę, budowę i wybór miejsca na miasto przez AI | `terrainMoveCost` `units/setup.ts:638-644`; `game/economy.ts:446`; `ui/hexContextTooltip.ts:266`; `game/ai.ts:1445-1491` | `D/ai_turn_core.rs:1066-1097`; pełna lista w pozycji 8 | 8 |
+| L7 | wioski nigdy nie znikają i nie dają nagród, a AI ich nie szuka | `checkVillageRewardAt` `main.ts:31794-31802`; sejw `:46704-46717`; AI `game/ai.ts:1371,4373,4427,4601,5754` | brak kodu; stan `D/playable.rs:352-356`; zwiad AI `D/ai_turn_core.rs:1270-1291` | 9 |
+| L8 | brak `ensureDepositEraMeta` po generacji: na 9 mapach z tabeli wyżej 10-86 złóż cyny bez `zlozeMinEra` (pomiar niżej) | `main.ts:44973`, `map/deposit-era.ts:30` | funkcja istnieje (`D/mapgen/params.rs:1372`), bez wołającego poza testami; `D/render_frame.rs:440` oddaje pole puste | 8 |
+
+Miara L8 (web z pinu, heksy, którym `ensureDepositEraMeta` dopisuje `zlozeMinEra` zaraz po `generateMap`; wszystkie to cyna): opcje portu / opcje webu.
+
+| Mapa | Kontynenty 1234 | Kontynenty 42 | Pangea 1234 | Pangea 42 | Wyspy 1234 | Wyspy 42 | Ziemia 1234 | Ziemia 42 | Standardowy Kontynenty 42 |
+|---|---|---|---|---|---|---|---|---|---|
+| Malenki, a w ostatniej kolumnie Standardowy | 23 / 24 | 21 / 21 | 30 / 30 | 25 / 33 | 56 / 55 | 49 / 51 | 10 / 11 | 15 / 11 | 86 / 80 |
 
 Miara L5 z wektorów M18-B (bez `genOpts`): nakładki gliny i koni to 97 z 384 złóż (Kontynenty 1234, 76×52) i 450 z 1617 (168×120). Żadna z nich nie ma pola `zloze`.
 
@@ -121,9 +127,9 @@ Wszystkie podane SHA integracji sprawdzono: `git merge-base --is-ancestor <SHA> 
 | 4 M07E1 | DOMKNIĘTA | `0f7e9f60da267cc38541769fb1f98fa33075a96f` (A), `b812be34e7e21ff6727875b7288dff14dd308490` (B). Reszta: brak |
 | 5 M18 | DOMKNIĘTA | `7404302d143085433d9be3f4bf8cf9819248a68c` (A), `09d087b3e6e87de93900363202dcd57b9a640171` (B); zależności M07E2 `473d90bc308c32a6eee0ff1e6f06151344647d01`, `d3a9285fd5215a246787c7b34d00c9ee6a5e3cc5`, M08 `24cf537977270b543bb813f17a1cfa92942f094b`, `20b323b97cb84aa83a0db267ae0ff3cd78e34a21`, `3eec27aa6cc789cefa22b0cc571087b099398c77`, M13 `fa1b07aef99d7b68b444b4675fcb0a29afb3c2fc`, `5f0376fcc2e7a4619bc745da70068466c2dc4f0d`. Testy z niedomyślnymi `genOpts` należą do pozycji 6 i 14 |
 | 6 GENOPTS-GENERATE | CZĘŚCIOWA | Jest: gęstości inne niż domyślne, udział lądu, etykieta rozmiaru (`5d05e63890fcdfd491e3a756cd6fbacea8fe04ac`, `f211501a523aee7f7361d0266911d7328aacb418`). Reszta: L1, L3 oraz trudność i chatki z L2 (`D/playable_map_gen.rs:77-91,113-165`; `GenOpts` nie ma tych pól: `D/map_generator.rs:340`); `NOT_IMPLEMENTED` w `D/playable.rs:214-221`; brak wektorów całej mapy z `genOpts` kreatora |
-| 7 TERENY-8 | OTWARTA | L4. Rzutowanie `D/playable_map_gen.rs:451-460`; typ `D/playable.rs:279-290`. Odwzorowania u konsumentów: `D/playable_movement.rs:64-71`, `D/render_frame.rs:380-385,1350-1356,1419-1426`, `D/siege_battle_apply.rs:826-829`, `D/turn_war_inputs.rs:592-597`, `D/ai_turn_exec.rs:150-157`, `D/ai_auto_siege.rs:264-266`. Sejw z „Forest" wymaga migracji |
-| 8 RZEKI-ZLOZA-PLONY | OTWARTA | Dane w stanie są od `ee78b826481b7f9ee2cc9ef4f41ef15da601298a` (D2-A), czyta je tylko `snapshot_map_of` (`D/render_frame.rs:394-455`). Reszta: ruch `ruch_hex_of` `D/playable_movement.rs:77-91` (`rzeka` zawsze false, choć koszt rzeki jest gotowy w `D/pathfinding.rs:993-1000`); panel plonów `D/tile_yield_view.rs:132-142` (`river_present`, `zloze` puste); budowa ulepszeń `D/render_frame.rs:1450-1475`; teren bitwy `rzeka: false` `D/siege_battle_apply.rs:1068`; mapa AI `D/ai_turn_exec.rs:193-200`; L5 i L8. Moduły ekonomii tury czytają `river_present` i `zloze` (`D/turn_economy_loop.rs:589-592`), ale sesja nie symuluje fazy Economy, więc plony tury zależą też od działu D6 |
-| 9 WIOSKI-ZDEJMOWANIE | OTWARTA | L7. Brak w porcie: zdjęcie po wejściu jednostki, nagrody, zbiór zebranych wiosek w sejwie. Sesja nie ma czego zdejmować „przy generacji": web też stawia wioski w generatorze i usuwa dopiero po wejściu jednostki. `RuchHex.wioska` `D/pathfinding.rs:774-781` zawsze false |
+| 7 TERENY-8 | OTWARTA | L4. Rzutowanie `D/playable_map_gen.rs:451-460`; typ `D/playable.rs:279-290`. Odwzorowania u konsumentów: `D/playable_movement.rs:64-71`, `D/render_frame.rs:380-385,1350-1356,1419-1426`, `D/siege_battle_apply.rs:826-829`, `D/turn_war_inputs.rs:592-597`, `D/ai_turn_core.rs:1067-1071` (ocena heksu pod miasto: wszystko poza `Hills` liczone jak Równina, także las) i `:1121` (pomija tylko wodę), `D/ai_turn_attack.rs:285-290` (teren bitwy AI), `D/ai_auto_siege.rs:264-268`, `D/playable.rs:2530-2535` (rzut na `TerrainDto`, zapis gry), `D/save_migrations.rs:239-250` (`TerrainDto` też nie ma gór: przejezdne wszystko poza wodą), `D/siege_battle_apply.rs:1585-1588` (odwrót po bitwie: góry przejezdne). Przejezdność z samego `Water`: `is_passable` `D/playable.rs:286-290`, czytane w `D/ai_turn_exec.rs:558`, `D/playable_map_gen.rs:399,476`. Bez wołającego w sesji, ale z tym samym typem: `D/barbarians.rs:151-174` (tylko testy; las i woda dają błąd) i `D/ai_turn_exec.rs:150-157` (przez `build_ai_turn_input` `:326`, której nic nie woła). Lista: `grep PlayableTerrain::` po `rust-port/engine/src`, bez `fixture_session_map` i kodu testów. Sejw z „Forest" wymaga migracji |
+| 8 RZEKI-ZLOZA-PLONY | OTWARTA | Dane w stanie są od `ee78b826481b7f9ee2cc9ef4f41ef15da601298a` (D2-A), czyta je tylko `snapshot_map_of` (`D/render_frame.rs:394-455`). Reszta: ruch `ruch_hex_of` `D/playable_movement.rs:77-91` (`rzeka` zawsze false, choć koszt rzeki jest gotowy w `D/pathfinding.rs:993-1000`); panel plonów `D/tile_yield_view.rs:132-142` (`river_present`, `zloze` puste); budowa ulepszeń `D/render_frame.rs:1450-1475`; teren bitwy `rzeka: false` `D/siege_battle_apply.rs:1068`; AI przy wyborze miejsca na miasto: `hex_city_score` `D/ai_turn_core.rs:1066-1097` (wołane `:1140`) nie ma premii za rzekę ani za złoża i deficyty, które daje web `game/ai.ts:1481-1491` (premie za glinę i rudę czytają nakładkę, więc zależą też od L5); ruch AI korzysta z tego samego `ruch_hex_of`; L5 i L8. Struktura `AiMap` (`D/ai_turn_exec.rs:193-200`) też nie ma tych pól, ale sesja jej nie używa. Moduły ekonomii tury czytają `river_present` i `zloze` (`D/turn_economy_loop.rs:589-592`), ale sesja nie symuluje fazy Economy, więc plony tury zależą też od działu D6 |
+| 9 WIOSKI-ZDEJMOWANIE | OTWARTA | L7. Brak w porcie: zdjęcie po wejściu jednostki, nagrody, zbiór zebranych wiosek w sejwie. Sesja nie ma czego zdejmować „przy generacji": web też stawia wioski w generatorze i usuwa dopiero po wejściu jednostki. `RuchHex.wioska` `D/pathfinding.rs:774-781` zawsze false. AI nie idzie po wioski: `scout_step` `D/ai_turn_core.rs:1270-1291` tylko oddala się od miasta, a web `planScoutExploreStep` `game/ai.ts:1371-1382` (wołane `:4373`) najpierw kieruje zwiadowcę do najbliższej wioski; brak też marszu jednostek bojowych (web `:4427-4437` w fazie wyścigu, `:4601-4610` później) i miast-państw do wiosek na własnym terytorium (web `:5517-5530,5754`). Port zna fazę wyścigu (`D/ai_turn_core.rs:1468`), lecz używa jej tylko do kolejności zwiadowców i pominięcia patrolu (`:1587,1727`) |
 | 10 CIV-PM-COUNT | CZĘŚCIOWA | Plan klastrów dostaje obie liczby: `D/playable.rs:1563-1564` → `D/playable_map_gen.rs:384-385`. Reszta: generator (wioski) ich nie dostaje, L2. „Trudność miast-państw: Wyłączone" nie zeruje liczby: web `main.ts:44436-44438`, port przekazuje `cityStatesCount` bez sprawdzenia `off` (`D/start_found.rs:62-69` traktuje `off` jak brak wyboru), a kreator wysyła wartość ≥ 1 (`src-tauri/frontend-v2/src/ui/newGameFlow.ts:2305-2307`) |
 | 11 START-HEX | CZĘŚCIOWA | `find_best_player_start_hex` jest wierne (`p6_m10_start_scoring`), wpięte w `e1a488996aea69e10c35b5b73be584abb4c939ee`. W nowej grze web i port biorą start z planu klastra; `findBestPlayerStartHex` web woła tylko w `computeStartPlacements` (`units/setup.ts:522`) przy mapie startowej strony (`main.ts:2229`), a port tylko awaryjnie (`D/playable_map_gen.rs:560`). Gdy planu brak, web daje heks (0,0), port heks z punktacji. Reszta: test seedów na mapach pinu dla ścieżki `compute_clusters` → `player_start_hex` |
 | 12 SEED-0 | DOMKNIĘTA | `e1a488996aea69e10c35b5b73be584abb4c939ee`. `D/playable.rs:1549-1551`, `D/playable_map_gen.rs:580-594`; testy `seed_zero_losuje_seed_jak_web_math_random_i_zapisuje_go_w_stanie` i `seed_niezerowy_jest_deterministyczny_i_zachowany_w_stanie` w `T/playable_map_generation.rs`. Świadoma różnica: wylosowane 0 staje się 1. `generate(0)` daje 42 jak web |
@@ -168,6 +174,7 @@ Nowe sesje dostają zawsze znacznik FAITHFUL (`D/playable.rs:930,986`; generacja
 
 - Web wypakowany z pinu przez `git archive`; funkcje, linie i graf wywołań z kompilatora TypeScript 5.4. Generator uruchomiony w node 22 przez esbuild, pokrycie funkcji z profilera V8.
 - Osiągalność w Rust wyznaczył skrypt po nazwach z rozstrzyganiem `use` i pliku. To przybliżenie: wszystkie pary „web na ścieżce, port nieosiągalny" przejrzano ręcznie (uwagi w Dodatku A). Kolumna „sesja" nie mówi, że funkcja wykona się przy każdych parametrach.
+- Uwagi „bez wołających w gra/src" i lista „web: plik:linie" pochodzą z tego samego grafu: odwołania w całym `gra/src` (także `main.ts`, `ui`, `render`, `game`), bez importów, typów i odwołań funkcji do samej siebie.
 - „W" oznacza, że plik testu z wektorami wymienia funkcję; nie oceniano pokrycia gałęzi. Porównanie pinów dotyczy treści danej funkcji bez jej zależności.
 - Testów Rust nie uruchamiano (temat bez cargo); ich zielony stan pochodzi z raportów Final Control i nie był tu potwierdzany.
 
@@ -389,9 +396,9 @@ Legenda: **ścieżka** G = osiągalna z `generateMap`, K = z `buildClusterSpawnP
 | 5344-5348 | `hexAxialDistance` | G | mapgen/relief.rs:147<br>mapgen/rivers_a.rs:134 | T | E2E |  |
 | 5354-5379 | `purgeOceanInsideEarthLandMask`* | G | mapgen/rivers_a.rs:152 | T | E2E; W p6_m07a_rivers_a@edb8fb56 |  |
 | 5394-5408 | `purgeStrayLandOutsideEarthMask`* | G | mapgen/rivers_a.rs:196 | T | E2E; W p6_m07a_rivers_a@edb8fb56 |  |
-| 5411-5426 | `landRiverRenderPath`* | - | mapgen/rivers_a.rs:398 | N | W p6_m07a_rivers_a@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 5411-5426 | `landRiverRenderPath`* | - | mapgen/rivers_a.rs:398 | N | W p6_m07a_rivers_a@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: render/scene.ts:1318 |
 | 5429-5439 | `countMediumInlandLandHexes`* | G | mapgen/rivers_a.rs:426 | T | E2E; W p6_m07a_rivers_a@edb8fb56 |  |
-| 5445-5459 | `mediumRiverRenderPath`* | - | mapgen/rivers_a.rs:437 | N | W p6_m07a_rivers_a@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 5445-5459 | `mediumRiverRenderPath`* | - | mapgen/rivers_a.rs:437 | N | W p6_m07a_rivers_a@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: render/scene.ts:1317 |
 | 5462-5531 | `coastalRiverRenderPath`* | - | mapgen/rivers_a.rs:451 | N | W p6_m07a_rivers_a@edb8fb56, p6_m07a_rivers_a_caps@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
 | 5533-5539 | `hasLandNeighborTouchingSea` | - | mapgen/rivers_a.rs:378 | N | niezmierzona | poza ścieżką `generateMap`/klastrów; web: gen-helpers.ts:coastalRiverRenderPath |
 | 5542-5547 | `hasMorzeNeighborForRiverRender` | - | mapgen/rivers_a.rs:388 | N | niezmierzona | poza ścieżką `generateMap`/klastrów; web: gen-helpers.ts:coastalRiverRenderPath |
@@ -498,7 +505,7 @@ Legenda: **ścieżka** G = osiągalna z `generateMap`, K = z `buildClusterSpawnP
 | 8076-8093 | `buildMediumRouteTargetKeys` | G | mapgen/rivers_c/medium.rs:233 | T | E2E; W p6_m07c_b@07d2fbd72 |  |
 | 8096-8117 | `traceMediumRiver` | G | mapgen/rivers_c/medium.rs:262 | T | E2E; W p6_m07c_b@07d2fbd72 |  |
 | 8123-8191 | `finalizeMediumPath` | G | mapgen/rivers_c/medium.rs:296 | T | E2E; W p6_m07c_b@07d2fbd72 |  |
-| 8194-8203 | `trimMediumRenderPathAtMain`* | - | mapgen/rivers_a/render_trim.rs:41 | N | niezmierzona | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 8194-8203 | `trimMediumRenderPathAtMain`* | - | mapgen/rivers_a/render_trim.rs:41 | N | niezmierzona | poza ścieżką `generateMap`/klastrów; web: render/scene.ts:1314 |
 | 8208-8247 | `finalizeShortPath` | G | mapgen/rivers_c/medium.rs:411 | T | W p6_m07c_b@07d2fbd72 |  |
 | 8249-8293 | `networkDownstreamNeighbor` | G | mapgen/rivers_c/tributary.rs:45 | T | E2E; W p6_m07c_b@07d2fbd72 |  |
 | 8296-8304 | `stripRiverMarksFromOpenSea`* | G | mapgen/rivers_c/trib_trace.rs:29 | T | E2E; W p6_m07c_b@07d2fbd72 |  |
@@ -643,7 +650,7 @@ Legenda: **ścieżka** G = osiągalna z `generateMap`, K = z `buildClusterSpawnP
 
 | linia | funkcja | ścieżka | port | sesja | dowód | uwaga |
 |---|---|---|---|---|---|---|
-| 17-23 | `startRevealRadiusForDifficulty`* | - | mapgen/cluster_mass.rs:2734 | T | W p6_m10_start_scoring@23dd158e9 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 17-23 | `startRevealRadiusForDifficulty`* | - | mapgen/cluster_mass.rs:2734 | T | W p6_m10_start_scoring@23dd158e9 | poza ścieżką `generateMap`/klastrów; web: main.ts:3033,44381 |
 | 29-31 | `hexAt` | S | (wchłonięte) | T | pośr. | wchłonięte: `GeneratedMap::tile` w cluster_mass.rs |
 | 33-35 | `hasRiver` | S | mapgen/cluster_mass.rs:2743 | T | pośr. |  |
 | 37-39 | `isArable` | S | mapgen/cluster_mass.rs:2747 | T | pośr. |  |
@@ -697,7 +704,7 @@ Legenda: **ścieżka** G = osiągalna z `generateMap`, K = z `buildClusterSpawnP
 | 1134-1186 | `enforceQuarterSpreadOnCenters` | K | mapgen/cluster_mass.rs:2242 | T | W p6_m10_placement@23dd158e9 |  |
 | 1193-1392 | `placeClusterCentersAcrossLandmasses` | K | mapgen/cluster_mass.rs:2401 | T | W p6_m10_placement@23dd158e9, p6_m11_integration@23dd158e9 |  |
 | 1395-1398 | `clusterPackRadius`* | K | mapgen/cluster_rivals.rs:157 | T | W p6_m09_rivals@23dd158e9 |  |
-| 1401-1403 | `clusterCityStateRadius`* | - | mapgen/cluster_layout.rs:140 | N | W p6_m11_gates@23dd158e9 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 1401-1403 | `clusterCityStateRadius`* | - | mapgen/cluster_layout.rs:140 | N | W p6_m11_gates@23dd158e9 | poza ścieżką `generateMap`/klastrów; web: main.ts:41219,41242,41255 |
 | 1409-1412 | `clusterHubChainReachHex`* | - | mapgen/cluster_layout.rs:145 | N | W p6_m11_gates@23dd158e9 | poza ścieżką `generateMap`/klastrów; web: clusters.ts:clusterCohesionMaxHex |
 | 1418-1427 | `capitalMinSeaDist`* | K | mapgen/cluster_layout.rs:151 | T | W p6_m11_gates@23dd158e9 |  |
 | 1433-1435 | `capitalMaxSeaDist`* | K | mapgen/cluster_layout.rs:164 | N | W p6_m11_gates@23dd158e9 | w webie wynik nieużywany: `maxSeaDist` w `computeClusters` (`clusters.ts:3578`) bez odczytu |
@@ -765,12 +772,12 @@ Legenda: **ścieżka** G = osiągalna z `generateMap`, K = z `buildClusterSpawnP
 | 71-79 | `landHexesFromMap` | K | mapgen/cluster_compute.rs (land_hexes_from_game_map) | T | pośr. |  |
 | 81-86 | `mapCenterFromGameMap` | - | mapgen/cluster_rivals.rs:634 | T | W p6_m09_rivals@23dd158e9 | poza ścieżką `generateMap`/klastrów; web: cluster-spawn.ts:buildSameTypeRivalSlots, cluster-spawn.ts:buildSameTypeRivalCandidateHexes |
 | 91-134 | `buildSameTypeRivalSlots`* | - | mapgen/cluster_rivals.rs:643 | N | W p6_m09_rivals@23dd158e9 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
-| 140-165 | `buildSameTypeRivalCandidateHexes`* | - | mapgen/cluster_rivals.rs:687 | T | W p6_m09_rivals@23dd158e9 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 140-165 | `buildSameTypeRivalCandidateHexes`* | - | mapgen/cluster_rivals.rs:687 | T | W p6_m09_rivals@23dd158e9 | poza ścieżką `generateMap`/klastrów; web: main.ts:11080 |
 | 189-192 | `capitalOf` | K | mapgen/cluster_compute.rs (cluster_capital_hex) | T | pośr. |  |
 | 195-208 | `groupForeignTypeClusters`* | K | mapgen/cluster_rivals.rs:720 | T | W p6_m09_rivals@23dd158e9 |  |
 | 216-439 | `buildClusterSpawnPlan`* | K | mapgen/cluster_compute.rs:1343 | T | W-STARY p6_m12_spawn@23dd158e9 |  |
 | 478-509 | `pickSecondHumanStartHex`* | - | start_position.rs:237 | T | W p6_1c_start_cluster@23dd158e9 | hot-seat: sesja podaje `second_human_civ_id: None` (playable_map_gen.rs:415) |
-| 512-517 | `displayLabelForSlot`* | - | start_position.rs:276 | T | W p6_1c_start_cluster@23dd158e9 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 512-517 | `displayLabelForSlot`* | - | start_position.rs:276 | T | W p6_1c_start_cluster@23dd158e9 | poza ścieżką `generateMap`/klastrów; web: game/cluster-start.ts:233 |
 
 ### villages.ts (7)
 
@@ -805,16 +812,16 @@ Legenda: **ścieżka** G = osiągalna z `generateMap`, K = z `buildClusterSpawnP
 | 77-80 | `aktywneTypyFromMapLabel`* | - | mapgen/params.rs:432 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: newGameMapDefaults.ts:rywaleMenuForMapLabel |
 | 85-96 | `defaultRywaleFromMapLabel`* | - | mapgen/params.rs:438 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: newGameMapDefaults.ts:rywaleMenuForMapLabel |
 | 109-122 | `rywaleMenuForMapLabel`* | - | mapgen/params.rs:448 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
-| 125-128 | `typSwiataFromMenuLabel`* | - | mapgen/params.rs:479 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 125-128 | `typSwiataFromMenuLabel`* | - | mapgen/params.rs:479 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: main.ts:9809,44364, ui/newGameFlow.ts:470,476,1645,2169 |
 | 144-151 | `normQualityLabel` | - | mapgen/params.rs:65 | N | W p6_m02_generator@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: newGameMapDefaults.ts:qualityTierFromLabel, newGameMapDefaults.ts:isLargeMapMenuLabel |
 | 154-159 | `qualityTierFromLabel`* | - | mapgen/params.rs:551 | N | W p6_m02_quality@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: newGameMapDefaults.ts:bundledMapQualityFromLabel |
-| 161-165 | `qualityTierToLabel`* | - | mapgen/params.rs:565 | N | W p6_m02_quality@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 161-165 | `qualityTierToLabel`* | - | mapgen/params.rs:565 | N | W p6_m02_quality@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: main.ts:29297,29299,29300,30302 i dalsze, ui/newGameFlow.ts:2110,2112 |
 | 177-179 | `bundledMapQualityPreset`* | - | mapgen/params.rs:582 | N | W p6_m02_quality@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: newGameMapDefaults.ts:bundledMapQualityFromLabel |
-| 182-184 | `bundledMapQualityFromLabel`* | - | mapgen/params.rs:590 | N | W p6_m02_quality@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 182-184 | `bundledMapQualityFromLabel`* | - | mapgen/params.rs:590 | N | W p6_m02_quality@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: ui/newGameFlow.ts:2111 |
 | 187-190 | `isLargeMapMenuLabel`* | - | mapgen/params.rs:595 | N | W p6_m02_quality@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
 | 197-202 | `densityTierFromLabel`* | - | mapgen/params.rs:606 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: newGameMapDefaults.ts:worldGenerationPresetFromLabels |
-| 204-208 | `densityTierToLabel`* | - | mapgen/params.rs:620 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
-| 227-242 | `worldGenerationPresetFromLabels`* | - | mapgen/params.rs:657 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 204-208 | `densityTierToLabel`* | - | mapgen/params.rs:620 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: game/playtestMapaSwiata.ts:70,71,72,73 i dalsze |
+| 227-242 | `worldGenerationPresetFromLabels`* | - | mapgen/params.rs:657 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: ui/newGameFlow.ts:2120 |
 | 245-247 | `densityMultiplier`* | G | mapgen/params.rs:680 | T | E2E; W p6_m02_new_game@edb8fb56 |  |
 | 250-252 | `maxRiversFromDensity`* | G | mapgen/params.rs:685 | T | E2E; W p6_m02_new_game@edb8fb56 |  |
 | 264-271 | `maxRiversForMapAndDensity`* | G | mapgen/params.rs:695 | T | E2E; W p6_m02_new_game@edb8fb56 |  |
@@ -830,7 +837,7 @@ Legenda: **ścieżka** G = osiągalna z `generateMap`, K = z `buildClusterSpawnP
 | 427-429 | `forestNoiseThresholdFromTier`* | G | mapgen/params.rs:921 | T | E2E; W p6_m02_new_game@edb8fb56 |  |
 | 432-434 | `mountainNoiseThresholdFromTier`* | G | mapgen/params.rs:928 | T | E2E; W p6_m02_new_game@edb8fb56 |  |
 | 437-439 | `highlandNoiseThresholdFromTier`* | G | mapgen/params.rs:933 | T | E2E; W p6_m02_new_game@edb8fb56 |  |
-| 471-477 | `defaultLandFractionPercentForTyp`* | - | mapgen/params.rs:979 | T | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 471-477 | `defaultLandFractionPercentForTyp`* | - | mapgen/params.rs:979 | T | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: main.ts:44756,44839, ui/newGameFlow.ts:470,476 |
 | 479-484 | `resolveLandFraction`* | G | mapgen/params.rs:996 | T | E2E; W p6_m02_new_game@edb8fb56 |  |
 | 486-495 | `scaleMaxRiversForLand`* | - | mapgen/params.rs:1007 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
 | 497-525 | `resolveWorldGenNumbers`* | G | mapgen/params.rs:1029 | T | E2E; W p6_m02_new_game@edb8fb56 |  |
@@ -846,9 +853,9 @@ Legenda: **ścieżka** G = osiągalna z `generateMap`, K = z `buildClusterSpawnP
 | 677-679 | `typyCywilizacjiTriple` | G | - | T | E2E | alias `civTypesTripleForMapLabel` |
 | 681-693 | `menuBundleFromTriple` | - | mapgen/params.rs:1220 | N | niezmierzona | poza ścieżką `generateMap`/klastrów; web: newGameMapDefaults.ts:miastaPanstwaMenuForMapLabel, newGameMapDefaults.ts:civTypesMenuForMapLabel |
 | 696-700 | `defaultMiastaPanstwaFromMapLabel`* | G | mapgen/params.rs:1260 | T | E2E; W p6_m02_new_game@edb8fb56 |  |
-| 702-710 | `miastaPanstwaMenuForMapLabel`* | - | mapgen/params.rs:1270 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 702-710 | `miastaPanstwaMenuForMapLabel`* | - | mapgen/params.rs:1270 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: ui/newGameFlow.ts:759 |
 | 719-729 | `defaultCivTypesFromMapLabel`* | G | mapgen/params.rs:1281 | T | E2E; W p6_m02_new_game@edb8fb56 |  |
-| 731-747 | `civTypesMenuForMapLabel`* | - | mapgen/params.rs:1297 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; bez wołających w gra/src |
+| 731-747 | `civTypesMenuForMapLabel`* | - | mapgen/params.rs:1297 | N | W p6_m02_new_game@edb8fb56 | poza ścieżką `generateMap`/klastrów; web: ui/newGameFlow.ts:777 |
 
 ### riverGenSwitch.ts (8)
 
@@ -878,19 +885,23 @@ Legenda: **ścieżka** G = osiągalna z `generateMap`, K = z `buildClusterSpawnP
 |---|---|---|---|---|---|---|
 | 28-45 | `self.onmessage (procedura, nie funkcja nazwana)` | - | - | nd | — | Web Worker; w Rust wywołanie bezpośrednie |
 
-### data/map-gen-params-loader.ts (9)
+### data/map-gen-params-loader.ts (13)
 
 | linia | funkcja | ścieżka | port | sesja | dowód | uwaga |
 |---|---|---|---|---|---|---|
 | 85-87 | `tierKey` | G | mapgen/relief.rs:1542 | T | E2E |  |
 | 96-99 | `mapGenResourceMult`* | G | mapgen/params.rs:680 | T | E2E | wchłonięte w `density_multiplier` |
+| 101-104 | `mapGenResourceBaselineRarity`* | G | mapgen/params.rs:911 | T | W p6_m02_new_game@edb8fb56 | `resource_baseline_rarity_mult`; web przez stałą `RESOURCE_BASELINE_RARITY_MULT` (newGameMapDefaults.ts:419), użyta :513; sesja jej nie stosuje przy domyślnych opcjach (L1) |
 | 106-111 | `mapGenMaxRiversBase`* | G | mapgen/params.rs:685 | T | E2E | wchłonięte w `max_rivers_from_density` |
+| 113-120 | `mapGenRiverScale`* | G | mapgen/params.rs:689 | T | W p6_m02_new_game@edb8fb56 | `river_scale_by_size`; web przez stałą `RIVER_SCALE_BY_SIZE` (newGameMapDefaults.ts:255-261); wektory przez `max_rivers_for_map_and_density` |
 | 122-127 | `mapGenDesertThreshold`* | G | mapgen/params.rs:916 | T | E2E | wchłonięte |
 | 129-134 | `mapGenForestThreshold`* | G | mapgen/params.rs:921 | T | E2E | wchłonięte |
 | 136-141 | `mapGenMountainThreshold`* | G | mapgen/params.rs:928 | T | E2E | wchłonięte |
 | 143-148 | `mapGenHighlandThreshold`* | G | mapgen/params.rs:933 | T | E2E | wchłonięte |
 | 154-164 | `mapGenReliefOverflowCapFrac`* | G | mapgen/relief.rs:495 | T | E2E |  |
 | 167-190 | `mapGenMountainRangeParams`* | G | mapgen/relief.rs:1612 | T | E2E |  |
+| 211-222 | `mapGenRozmiarDims`* | G | mapgen/params.rs:240 | T | W p6_m02_generator@edb8fb56 | `rozmiar_dims`; web przez stałą `ROZMIAR_DIMS` (generator.ts:786) |
+| 245-254 | `mapGenAllDepositRarities`* | G | mapgen/deposits.rs:263 | T | E2E; W p6_m08_a@07d2fbd72 | `data_rarity`; web przez stałą `DEPOSIT_RULES` (gen-helpers.ts:12203-12207) |
 
 ### util/norm-pl-label.ts (1)
 
