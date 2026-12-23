@@ -138,13 +138,10 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
         }],
         WindowInput::KeyDown { key } => vec![CameraInput::KeyDown(normalize_key(key))],
         WindowInput::KeyUp { key } => vec![CameraInput::KeyUp(normalize_key(key))],
-        // Web `blur` also ends a drag (camera.ts); keys are dropped by the
-        // browser on focus loss, so release the pan keys too.
-        WindowInput::Focus { focused: false } => {
-            let mut v = vec![CameraInput::Blur];
-            v.extend(PAN_KEYS.iter().map(|k| CameraInput::KeyUp((*k).to_owned())));
-            v
-        }
+        // Web `_onWindowBlur` (camera.ts:212) forgets only the cursor: held
+        // keys stay held until their `keyup`. The focus going to the `main`
+        // window is a different case, see [`release_pan_keys`].
+        WindowInput::Focus { focused: false } => vec![CameraInput::Blur],
         // Focus requests are applied by [`CameraRig`] directly.
         WindowInput::Focus { focused: true }
         | WindowInput::ScaleFactor { .. }
@@ -169,6 +166,16 @@ const PAN_KEYS: [&str; 8] = [
     "arrowleft",
     "arrowright",
 ];
+
+/// Releases of every pan key, sent when the `main` window takes the focus.
+/// In the web the map and the panels are one page, so a key released over a
+/// panel still ends the pan (`window` `keyup`, `camera.ts:231`); here that
+/// `keyup` goes to the `main` webview and never reaches the camera.
+pub fn release_pan_keys() -> impl Iterator<Item = WindowInput> {
+    PAN_KEYS.iter().map(|k| WindowInput::KeyUp {
+        key: (*k).to_owned(),
+    })
+}
 
 /// Camera distance of the new-game focus on the start hex
 /// (`main.ts:16422`, `camCtrl.focusAt(focusPos.x, focusPos.z, 22)`).
@@ -264,6 +271,7 @@ impl CameraRig {
                 return false;
             }
             WindowInput::RestoreFocus => return self.restore_focus(),
+            WindowInput::KeyDown { key } if self.city_panel_takes(key) => return false,
             _ => {}
         }
         let Some(controller) = self.controller.as_mut() else {
@@ -274,6 +282,15 @@ impl CameraRig {
             controller.apply(&camera_input, &NoGate);
         }
         controller.focus_state() != before
+    }
+
+    /// Whether the open city panel keeps this `keydown` from the camera: the
+    /// web panel switches cities with the left/right arrows and stops the
+    /// event before the camera listener (`cityUxFrame.ts:131-146`, capture +
+    /// `stopImmediatePropagation`). The panel is open while its camera is
+    /// remembered ([`WindowInput::SaveFocus`]). WASD and up/down still pan.
+    fn city_panel_takes(&self, key: &str) -> bool {
+        self.saved_focus.is_some() && matches!(key, "ArrowLeft" | "ArrowRight")
     }
 
     /// Web `focusAt(axialToWorld(q, r), dist)`: instant jump of the target to
@@ -422,10 +439,9 @@ mod tests {
     }
 
     #[test]
-    fn blur_ends_drag_and_releases_pan_keys() {
+    fn blur_forgets_the_cursor_and_keeps_the_keys() {
         let got = to_camera_inputs(&WindowInput::Focus { focused: false }, 1.0);
-        assert_eq!(got[0], CameraInput::Blur);
-        assert!(got.contains(&CameraInput::KeyUp("arrowleft".into())));
+        assert_eq!(got, vec![CameraInput::Blur]);
         assert!(to_camera_inputs(&WindowInput::Focus { focused: true }, 1.0).is_empty());
         assert_eq!(
             to_camera_inputs(&WindowInput::CursorLeft, 1.0),
@@ -545,7 +561,11 @@ mod tests {
         });
         assert!(rig.tick(1.0 / 60.0), "held key pans each frame");
         rig.apply(&WindowInput::Focus { focused: false });
-        assert!(!rig.tick(1.0 / 60.0), "focus loss released the key");
+        assert!(rig.tick(1.0 / 60.0), "web blur keeps the key held");
+        for release in release_pan_keys() {
+            rig.apply(&release);
+        }
+        assert!(!rig.tick(1.0 / 60.0), "the UI window took the focus");
     }
 
     #[test]
@@ -588,9 +608,11 @@ mod tests {
     fn page_script_events_parse_as_window_input() {
         let json = include_str!("testdata/map3d-input.json");
         let inputs: Vec<WindowInput> = serde_json::from_str(json).expect("fixture parses");
+        // The key session after these events is checked in `mod.rs`
+        // (`page_keys_pan_the_camera_like_the_web`).
         assert_eq!(
-            inputs,
-            vec![
+            inputs[..10],
+            [
                 WindowInput::MouseDown {
                     button: 0,
                     x: 150.0,
@@ -605,6 +627,9 @@ mod tests {
                     delta_y: -120.0
                 },
                 WindowInput::KeyDown { key: "w".into() },
+                WindowInput::KeyDown {
+                    key: "ArrowUp".into()
+                },
                 WindowInput::KeyUp {
                     key: "ArrowUp".into()
                 },

@@ -47,6 +47,43 @@ function load({ fail = false } = {}) {
   return { win, doc, calls };
 }
 
+// Every camera key of the web (camera.ts:278-281) with modifiers, chords and
+// keys that are not camera keys; the Rust test
+// `gpu3d::tests::page_keys_pan_the_camera_like_the_web` replays the payloads.
+const KEY_SESSION = [
+  ['keyup', { key: 'W', shiftKey: true }],
+  ['keydown', { key: 'ArrowUp' }],
+  ['keyup', { key: 'ArrowUp' }],
+  ['keydown', { key: 'ArrowDown' }],
+  ['keyup', { key: 'ArrowDown' }],
+  ['keydown', { key: 'ArrowLeft' }],
+  ['keyup', { key: 'ArrowLeft' }],
+  ['keydown', { key: 'ArrowRight' }],
+  ['keyup', { key: 'ArrowRight' }],
+  ['keydown', { key: 'a' }],
+  ['keyup', { key: 'a' }],
+  ['keydown', { key: 's', ctrlKey: true }],
+  ['keyup', { key: 's', ctrlKey: true }],
+  ['keydown', { key: 'D', shiftKey: true }],
+  ['keyup', { key: 'd' }],
+  ['keydown', { key: 'w' }],
+  ['keydown', { key: 'd' }],
+  ['keydown', { key: 's' }],
+  ['keyup', { key: 'w' }],
+  ['keyup', { key: 's' }],
+  ['keyup', { key: 'd' }],
+  ['keydown', { key: '+' }],
+  ['keydown', { key: '-' }],
+  ['keydown', { key: '=' }],
+  ['keydown', { key: '_' }],
+  ['keydown', { key: 'q' }],
+  ['keydown', { key: 'e' }],
+  ['keydown', { key: ' ' }],
+  ['keydown', { key: 'Home' }],
+  ['keydown', { key: 'PageUp' }],
+  ['keydown', { key: 'Shift' }],
+];
+
 // Objects from the vm context have foreign prototypes: compare plain copies.
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -63,6 +100,7 @@ test('DOM events reach invoke(gpu3d_input) with the fixture payloads and are cou
   win.fire('keyup', { key: 'ArrowUp' });
   win.fire('blur', {});
   doc.documentElement.fire('pointerleave', {});
+  for (const [type, e] of KEY_SESSION) win.fire(type, e);
   await tick();
   assert.ok(calls.every((c) => c.cmd === 'gpu3d_input'));
   assert.deepEqual(
@@ -70,6 +108,14 @@ test('DOM events reach invoke(gpu3d_input) with the fixture payloads and are cou
     FIXTURE
   );
   assert.deepEqual(plain(win.civMap3dInput.stats()), { sent: FIXTURE.length, ok: FIXTURE.length, err: 0, lastError: null });
+});
+
+test('held key: every repeat is sent, as the web camera listener takes them', () => {
+  const { win, calls } = load();
+  win.fire('keydown', { key: 'd', repeat: false });
+  win.fire('keydown', { key: 'd', repeat: true });
+  win.fire('keydown', { key: 'd', repeat: true });
+  assert.deepEqual(plain(calls.map((c) => c.args.input)), Array(3).fill({ kind: 'keyDown', key: 'd' }));
 });
 
 test('rejected invokes are counted as err with the message', async () => {

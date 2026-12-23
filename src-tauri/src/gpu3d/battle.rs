@@ -412,6 +412,34 @@ mod tests {
         ));
     }
 
+    /// Web `main.ts:44285`: a key pressed during a battle and still held when
+    /// it closes pans the world map; here from its next `keydown` repeat.
+    #[test]
+    fn key_held_through_the_end_of_a_battle_pans_again() {
+        use super::super::camera::CameraRig;
+        use super::super::pacing::{LoopCmd, LoopState};
+        use super::super::runtime::{route_cmd, tick_camera};
+        use super::super::{parse_input, WINDOW_LABEL};
+
+        let mut state = LoopState::new(800, 600);
+        let mut rig = CameraRig::new(800, 600);
+        rig.set_map(168, 120, 1);
+        rig.focus_hex(40, 33, Some(30.0));
+        let start = rig.focus_state().expect("camera");
+        let mut key_frame = |rig: &mut CameraRig, battle_open: bool| {
+            let payload = serde_json::json!({ "kind": "keyDown", "key": "d" });
+            let input = parse_input(WINDOW_LABEL, payload).expect("accepted");
+            route_cmd(&mut state, rig, LoopCmd::Input(input), battle_open);
+            tick_camera(&mut state, rig, 1.0 / 60.0, !battle_open);
+            rig.focus_state().expect("camera")
+        };
+        assert_eq!(key_frame(&mut rig, true), start);
+        let after = key_frame(&mut rig, false);
+        // `keyPanSpeed * (dist / 30)` = 0.3 at distance 30.
+        assert!((after.x - start.x - 0.3).abs() < 1e-9, "{after:?}");
+        assert!((after.z - start.z).abs() < 1e-12);
+    }
+
     /// Web `main.ts:43908-43929` -> `:6600-6603`: the city panel closed during
     /// a battle restores its camera, and the next panel remembers a new one.
     #[test]
