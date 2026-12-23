@@ -35,6 +35,23 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
 
+// K4 (R-CLAUDE-D5-I18N-NUMER-ZGLOSZENIA-20261223): świadome odstępstwa tekstu od webu z `i18n-web-divergence.json`.
+// Port w DOM ma `value` (bez numeru zgłoszenia), web ma `webValue`; przed porównaniem `value` jest zamieniane na
+// `webValue` (tak jak w bramkach bajtowych, i18n-overlay.mjs). Zamienia się tylko zadeklarowane pary, a liczba
+// zamian jest raportowana.
+const K4_DIVERGENCE = JSON.parse(readFileSync(new URL('../i18n-web-divergence.json', import.meta.url), 'utf8'))
+  .entries.filter((e) => e.lang === 'pl');
+const k4Expand = (html) => {
+  let out = html;
+  let n = 0;
+  for (const d of K4_DIVERGENCE) {
+    const parts = out.split(d.value);
+    n += parts.length - 1;
+    out = parts.join(d.webValue);
+  }
+  return { out, n };
+};
+
 // Z1 (r2): KAŻDY błąd poza ścieżką porównania (wyjątek/odrzucenie spoza `try`, np. `mkdtempSync` ENOENT) = EXIT 2,
 // nigdy domyślne EXIT 1 Node — EXIT 1 jest zarezerwowane dla „≥ 1 różnica” (czytane przez `mutate-repin-ui2e.mjs`).
 for (const ev of ['uncaughtException', 'unhandledRejection']) {
@@ -253,6 +270,7 @@ try {
     await page.close();
   }
   let diffs = 0;
+  let k4Applied = 0;
   const rows = [];
   for (const key of Object.keys(res.web.vec)) {
     const w = res.web.vec[key];
@@ -273,14 +291,16 @@ try {
   for (const key of Object.keys(res.web.scenes)) {
     const w = res.web.scenes[key];
     const p = res.port.scenes[key];
-    const domEq = w.dom === p.dom && w.log === p.log;
+    const pdom = k4Expand(p.dom);
+    k4Applied += pdom.n;
+    const domEq = w.dom === pdom.out && w.log === p.log;
     const pixEq = Buffer.compare(w.png, p.png) === 0;
     const missing = (w.log.match(/BRAK/g) ?? []).length;
     const empty = !/<div/.test(w.dom.replace(/<script[\s\S]*?<\/script>/g, ''));
     let at = '';
     if (!domEq) {
       const a = w.dom + w.log;
-      const b = p.dom + p.log;
+      const b = pdom.out + p.log;
       let i = 0;
       while (i < a.length && a[i] === b[i]) i++;
       at = ` @${i} web=…${a.slice(Math.max(0, i - 60), i + 120)} port=…${b.slice(Math.max(0, i - 60), i + 120)}`;
@@ -289,6 +309,7 @@ try {
     rows.push(`SCENA ${key.padEnd(26)} DOM=${domEq ? 'równy' : 'RÓŻNY'} PNG=${pixEq ? 'równy' : 'RÓŻNY'} (${w.png.length} B, sha256 ${createHash('sha256').update(w.png).digest('hex').slice(0, 12)}) brakujące_selektory=${missing}${empty ? ' PUSTY-DOM' : ''}${at}`);
   }
   if (errors.length) diffs += errors.length;
+  console.log(`K4 odstępstwa tekstu zastosowane przed porównaniem DOM (value→webValue): ${k4Applied}`);
   for (const r of rows) console.log(r);
   if (errors.length) console.log('ERR: ' + errors.join(' | '));
   const webFixture = { vectors: res.web.vec, scenes: Object.fromEntries(Object.entries(res.web.scenes).map(([k, v]) => [k, { dom: v.dom, log: v.log }])) };
