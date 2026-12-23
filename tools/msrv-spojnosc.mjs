@@ -8,8 +8,10 @@
 //     equals COMMON_MSRV, and msrv.yml has at least one such pin, so the MSRV
 //     job cannot silently drift away from the declared version.
 //
-// Scope: spike-gpu-embed is deliberately outside CRATE_DIRS (spike, not measured
-// by the topic). Its declared rust-version is not checked here.
+// Scope: spike-gpu-embed is a standalone crate (own [workspace]), but its declared
+// rust-version is checked like the others. A wrong declaration there was a real
+// defect (1.87 declared, build fails on 1.87 because of darling/time needing 1.88).
+// It is NOT built in CI by the MSRV job; only its declaration is guarded.
 //
 // Usage:  node tools/msrv-spojnosc.mjs [repo-root]   (0 = consistent, 1 = violations, 2 = input/IO error)
 // Tests:  node --test tools/msrv-spojnosc.test.mjs
@@ -30,6 +32,7 @@ export const CRATE_DIRS = [
   'rust-port/view-model',
   'rust-port/i18n',
   'rust-port/renderer',
+  'rust-port/spike-gpu-embed',
 ];
 
 // Workflows whose numeric toolchain pins must equal COMMON_MSRV.
