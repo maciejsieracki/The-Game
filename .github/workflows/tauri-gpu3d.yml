@@ -22,12 +22,14 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 # czytają jego pliki (camera.rs, render_payload.rs). rust-port/client i
 # rust-port/i18n są path-deps src-tauri (Cargo.toml), więc też wyzwalają.
 #
-# Czas (pomiar lokalny, 4 rdzenie, inne tematy w tle, -j 2):
-# cold build `cargo test --features gpu3d` 12 min 52 s (real), testy
-# `cargo test --features gpu3d -- --test-threads=1`: 4 min 35 s (przed
-# zmianą) i 5 min 48 s (po zmianie, pod większym obciążeniem; user 4 min
-# 20 s; 121 passed, 1 ignored). Razem ok. 19-20 min + apt ~1-2 min.
-# timeout 30 min daje zapas ok. 10 min (ten sam rząd co rust-renderer.yml).
+# Czas (pomiar lokalny, 4 rdzenie, inne tematy w tle, -j 2; brak cache cargo,
+# więc każdy przebieg to cold build):
+# cold build `cargo test --locked --features gpu3d --no-run`: 12 min 52 s
+# (real, pomiar operatora) i 14 min 43 s (real, pomiar ewaluatora pod
+# większym obciążeniem); testy `cargo test --features gpu3d --
+# --test-threads=1`: 4 min 35 s (przed zmianą) i 5 min 16 s - 5 min 48 s
+# (po zmianie; 121 passed, 1 ignored); apt ok. 1-2 min.
+# Najgorszy pomiar razem: ok. 23 min. Timeout 30 min daje zapas ok. 7 min.
 
 "on":
   pull_request:
@@ -95,8 +97,15 @@ jobs:
             echo "::error::gpu3d tests skipped: no wgpu adapter (lavapipe missing)"
             exit 1
           fi
-          if ! grep -qE 'new_game_move_end_turn_frames \.\.\. ' "$LOG"; then
-            echo "::error::e2e test new_game_move_end_turn_frames did not run"
+          # Nazwa testu i wynik ok muszą być blisko siebie: linia adaptera
+          # (report na stderr) wstawia się między nazwę a ok, więc ok szukamy
+          # w dwóch kolejnych liniach po nazwie (albo w tej samej linii).
+          if ! awk '
+            /new_game_move_end_turn_frames \.\.\. / { window = 2; if (/\.\.\. ok$/) found = 1; next }
+            window > 0 { window--; if ($0 == "ok") found = 1 }
+            END { exit !found }
+          ' "$LOG"; then
+            echo "::error::e2e test new_game_move_end_turn_frames did not finish with ok"
             exit 1
           fi
           if ! grep -qE 'e2e: name=' "$LOG"; then
