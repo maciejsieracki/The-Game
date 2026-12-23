@@ -183,6 +183,8 @@ The scene list is now the one-line `const SCENES` of
 | `villages` | `wioska.istnieje` / `village_present` on 3 flat hexes | one per hex | first village left out |
 | `coast` | the base map, close-up on 3 land hexes next to water | hex prism box × 1.25 | first coast hex flooded (deep sea) |
 | `clouds` | the base map, start camera (`addRobloxSkyDecor`, medium) | one per cloud puff in the frame | first puff left out |
+| `clouds_low` | as `clouds`, `renderQuality`/`mapDetailQuality` low (`scene.json` `opts`; `robloxLite` → 14 clouds) | one per cloud puff in the frame | first puff left out; `WEB_COMPARE_WRONG_CLOUDS=1`: clouds of the other `robloxLite` (ROIs over both sets) |
+| `clouds_medium` | as `clouds`, both qualities medium (small map: not lite, 36 clouds) | one per cloud puff in the frame | as `clouds_low` |
 | `selection` | `setSelectionHex` + `setHighlight` (hex + 6 neighbours) + `setPathRoute` (3 steps, no turn labels) | ring / highlight / route | ring left out |
 
 Web side (`entry.ts`, `scene.json` `mapObjects: true`): the `main.ts`
