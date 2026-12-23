@@ -1,0 +1,53 @@
+# DISPATCH R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223
+TEMAT: R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (pozycja 21 D6, PILNE)
+RUNDA: 1/5
+DATA: 2026-12-23
+DOMAIN: GAME
+ŚCIEŻKA: A (Workflow, zgoda właściciela w sesji D6)
+MODEL + EFFORT: wszystkie role haiku/high
+
+## WYZWALACZ
+Pilny przydział orkiestratora 2026-12-23: brak tej mechaniki blokuje D3 poz. 2 i dalej okno 3D.
+
+## GOAL
+Gracz buduje i cofa ulepszenia terenu oraz prowadzi wieloturową wycinkę lasu komendami silnika dostępnymi w moście, a skutki w mapie, puli Pracy, turze i sejwie są takie jak w webie (pin 07d2fbd72).
+
+## KONTEKST (sprawdź, zanim zaczniesz)
+Ustalenia działu D3: dyspozycje/autobot/runs/R-CLAUDE-R3D-D3-ULEPSZENIA-BUDOWA-DTO-20261223/10-operator-r1.md, 11 i 12.
+Web, gra/src/main.ts na pinie:
+- 16548-16593 cofnięcie w tej samej turze; 16637-16825 applyBuildRequest / commitBuildRequest (zwykłe ulepszenie powstaje od razu; gałąź wycinki od 16651);
+- 15957 hexClearingStates {turnsLeft, pracaPerTurn, ownerId}; 38710-38755 tick w turze (drewno); 17008-17017 finalizeHexClearing (las znika);
+- 16172-16173 i 16199-16200 wcześniejszy koniec przez założenie miasta i usunięcie lasu pod miastem;
+- 38207 koniec tury zatwierdza pendingImprovementsTurn; 37447-37448 zapis, 47314-47318 odczyt.
+Reguły kwalifikacji: gra/src/map/improvement-build.ts, gra/src/game/improvement-tech.ts, terrain-improvements.ts, city-hex-clear.ts.
+Rust, gotowe klocki do podłączenia, nie do pisania od nowa: domain/improvement_build.rs (kwalifikacja, zastępowanie warstw, koszt), domain/improvements.rs (PendingImprovementsTurn 1203-1290, migracja kluczy), dane wyrab.wycinka w data/terrain_map.rs:87, pula Pracy w playable.rs:627, wejścia clearing_hex_keys i pending_undo_keys w render_frame.rs:1083-1084, 1534-1535. EngineCommand: engine/src/bridge.rs:47 i dalej.
+
+## KRYTERIA KOŃCA (PRAWDA/FAŁSZ)
+K1. Komendy budowy i cofnięcia w EngineCommand, z walidacją jak web (właściciel, terytorium, technologia, teren, warstwy zastępowane, koszt Pracy); odmowa nie zmienia stanu. Test na każdą przyczynę odmowy.
+K2. Budowa zapisuje warstwy w map.improvements i pobiera Pracę jak web; cofnięcie w tej samej turze przywraca warstwy i Pracę, po końcu tury jest niemożliwe.
+K3. Wycinka: start pobiera koszt, drewno wpływa co turę przez 3 tury przez advance_turn, na końcu las znika z mapy razem z ulepszeniami zależnymi od lasu; cofnięcie jak web; założenie miasta na heksie i usunięcie lasu pod miastem kończą ją wcześniej. Las stoi do końca wycinki.
+K4. Oba stany (budowa z bieżącej tury i wycinka) są w sejwie; zapis i odczyt w środku wycinki daje ten sam dalszy przebieg; sejw bez tych pól wczytuje się jako pusty.
+K5. Kontrakt mostu: komendy i pola odpowiedzi w bridge_contract oraz w typach komend frontu wymaganych przez ten test; istniejące komendy bez zmian.
+K6. Wejścia clearing_hex_keys i pending_undo_keys w silniku dostają prawdziwe dane ze stanu. Nowego pola w DTO render_session nie dodawaj: to D3 poz. 2.
+K7. Test przebiegu porównany z webem: wektor wygenerowany generatorem .mjs z kodu pinu tam, gdzie reguła jest w osobnym module; dla logiki wyłącznie z main.ts tabela asercji z numerami linii web.
+K8. AI: web usuwa las AI od razu i nie używa stanu wycinki (ok. 42925). Jeśli Rust nie ma jeszcze budowy ulepszeń przez AI, zapisz to jako kandydata, nie dodawaj.
+
+## ALLOWLISTA
+rust-port/engine/src/bridge.rs, rust-port/engine/src/domain/** poza mapgen/** (z render_frame.rs tylko wejścia z K6), rust-port/engine/tests/**: nowe testy p6_ulepszenia_budowa*.rs z wektorami i generatorem, bridge_contract tylko dla nowych komend; rust-port/client/src/** i src-tauri (rejestracja komend) oraz typy komend w src-tauri/frontend-v2 wyłącznie w zakresie K5; dyspozycje/autobot/runs/R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223/**.
+Zakaz: src-tauri/src/gpu3d/** (D2), rust-port/renderer/** (D1), nowe pola DTO render_session (D3), mapgen (D4), UI i przyciski we froncie, gra/.
+Równolegle trwają R-CLAUDE-D6-WOJNA-HAMULEC (dyplomacja, wojna), R-CLAUDE-D6-USTAW-ADV-A (ustawienia i zwycięstwo w playable.rs) i WORK-TAX-ZERO (work_tax.rs): w playable.rs zmieniaj tylko własne fragmenty.
+
+## IZOLACJA
+Worktree /tmp/claude-0/s/681008379446/scratchpad/d6-ulep, gałąź claude-wip/d6-ulepszenia, baza 6d6d7485743d16701cb88b53fea37b710ec0b33d.
+
+## REGUŁA PRZECIW SAMOOSZUKIWANIU
+Test ma wydawać komendy silnika i przechodzić przez advance_turn; wpisanie wycinki albo warstwy wprost do stanu niczego nie dowodzi. Nie opieraj się na komentarzu lasy-modele.ts:72-74 (instrukcja, nie działający kod).
+
+## PROCEDURA NAPRAWCZA PRZY FAIL
+Zarzut wskazuje miejsce, linię web i oczekiwaną poprawkę; kolejna runda na tym samym ID i gałęzi. Po 5 rundach LIMIT-5-EXCEEDED. Numer linii przesunięty o kilka wierszy albo styl to uwaga, nie zarzut.
+
+## GRANICE
+R-PROC-AUTOBOT §9; bez merge do wip, PR, parity-v2, deployu.
+
+## BRAMKI
+Pełny cargo test engine (--no-fail-fast) porównany z bazą, bridge_contract, view-model i client jeśli dotknięte, clippy --all-targets -D warnings, fmt --check, git diff --check; front jeśli dotknięty: w src-tauri/frontend-v2 `node --test $(find src tools -name '*.test.mjs')`. Toolchainy: 1.97.0 (domyślny) i 1.100.1 (z CI). Maszyna ma 4 rdzenie i kilka tematów naraz: CARGO_BUILD_JOBS=2, pełny zestaw raz na etap. Znany stan zastany bazy na 1.100.1: edge_tax_for_work_amount_bitexact.
