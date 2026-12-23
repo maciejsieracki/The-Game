@@ -130,9 +130,9 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 5. CI-CACHE-CARGO — cache cargo/target w workflow (czas i dysk runnera).
 6. CI-DYSK-STRAZNIK — kontrola dysku runnera i czyszczenie target między krokami.
 7. ENV-SKRYPT-WERYFIKACJA — skrypt startowy środowiska (webkit2gtk-driver, tauri-driver) zweryfikowany na świeżym kontenerze (Q6). ▶ W TOKU 2026-12-23 09:05 UTC R-CLAUDE-D5-ENV-SKRYPT-WERYFIKACJA-20261223
-8. HARNESS-DYSK — automatyczne czyszczenie starych binarek testowych (Q42) jako skrypt tools/. ▶ W TOKU 2026-12-23 08:47 UTC R-CLAUDE-D5-HARNESS-DYSK-20261223
+8. HARNESS-DYSK — automatyczne czyszczenie starych binarek testowych (Q42) jako skrypt tools/. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-harness-dysk-fc@579913bec2a1df2
 9. I18N-TEST-PL-EN — test przełączenia języka w harnessie, brak brakujących kluczy (Q79). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-i18n-test-pl-en-fc@419b5ced3
-10. I18N-MANIFEST-2 — codemod + drugi manifest (ECHO F1).
+10. I18N-MANIFEST-2 — codemod + drugi manifest (ECHO F1). ▶ W TOKU 2026-12-23 09:55 UTC R-CLAUDE-D5-I18N-MANIFEST-2-20261223
 11. KOD-EN-REGULA — lint/CI polskich znaków w nowych liniach kodu (Q77). ▶ W TOKU 2026-12-23 09:12 UTC R-CLAUDE-D5-KOD-EN-REGULA-20261223
 12. I18N-TEKSTY-UI-B — dokończenie (jeśli otwarte) wyciągania tekstów UI.
 13. I18N-EN-PRZEGLAD — kompletność en.ftl vs pl.ftl (klucze, placeholdery).
