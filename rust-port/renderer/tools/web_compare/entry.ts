@@ -368,7 +368,10 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
   const map = w.__MAP;
   const sc = w.__SCENE ?? {};
   const canvas = document.getElementById('c') as HTMLCanvasElement;
-  const res = await buildScene(map, canvas, w.__OPTS);
+  // `opts` of the cloud scenes per preset (R-CLAUDE-R3D-CHMURY-PRESET):
+  // renderQuality + mapDetailQuality (robloxLite → 14 / 36 clouds).
+  const opts = sc.opts ? { ...(w.__OPTS ?? {}), ...sc.opts } : w.__OPTS;
+  const res = await buildScene(map, canvas, opts);
   if (sc.camera) {
     // Close-up of the cities / units scenes (R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK
     // r2): the initial buildScene pose (scene.ts:3088-3090) with camDist

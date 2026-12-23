@@ -183,6 +183,8 @@ The scene list is now the one-line `const SCENES` of
 | `villages` | `wioska.istnieje` / `village_present` on 3 flat hexes | one per hex | first village left out |
 | `coast` | the base map, close-up on 3 land hexes next to water | hex prism box × 1.25 | first coast hex flooded (deep sea) |
 | `clouds` | the base map, start camera (`addRobloxSkyDecor`, medium) | one per cloud puff in the frame | first puff left out |
+| `clouds_low` | as `clouds`, `renderQuality`/`mapDetailQuality` low (`scene.json` `opts`; `robloxLite` → 14 clouds) | one per cloud puff in the frame | first puff left out; `WEB_COMPARE_WRONG_CLOUDS=1`: clouds of the other `robloxLite` (ROIs over both sets) |
+| `clouds_medium` | as `clouds`, both qualities medium (small map: not lite, 36 clouds) | one per cloud puff in the frame | as `clouds_low` |
 | `selection` | `setSelectionHex` + `setHighlight` (hex + 6 neighbours) + `setPathRoute` (3 steps, no turn labels) | ring / highlight / route | ring left out |
 
 Web side (`entry.ts`, `scene.json` `mapObjects: true`): the `main.ts`
@@ -523,6 +525,37 @@ Katapulta / Evocati. One ROI per unit; negative test
 The units are small at this zoom (~15 px): the ROI catches a missing unit,
 not reliably a swapped variant of similar size; the variant itself is
 pinned by the K1 table test.
+
+## Fog edge scene (R-CLAUDE-R3D-MGLA-KRAWEDZ-20261223)
+
+Web (pin `07d2fbd72`): the fog-of-war edge is a hard per-hex step, no
+feathering, no transparency, no edge mesh. `setFog` (`render/scene.ts:3576-3601`)
+colours every prism by its own state only: visible → `baseColor`, explored →
+`baseColor × FOG_EXPLORED_BRIGHTNESS` (0.175, `game/visibility.ts:31`),
+unknown → `FOG_HIDDEN_COLOR` (`0x0b0d12`, `scene.ts:165`) + `ZERO_MATRIX`;
+solids / coast / forests by `fogBrightnessForHex` (`render/fogDim.ts:16-26`,
+`scene.ts:3283-3305`); the unknown side is `scene.background = FOG_HIDDEN_COLOR`
+(`scene.ts:3647-3651`). The Rust port (`TerrainScene::set_fog`,
+`gpu::fog_of_war`) already matched this; the topic adds the measurement and
+the K1 test `tests/fog_edge_params.rs` (no code change of the fog itself).
+
+`fog_edge`: the `fog` sets under the close-up camera (`OBJECT_ZOOM`) on the
+corner `(8, 8)` where visible (`q < 8`), explored (`r < 8`) and unknown meet;
+three ROI, each the union of the prism boxes of two hexes across one edge
+(`edge_visible_explored` 7,6 | 8,6; `edge_explored_unknown` 9,7 | 9,8;
+`edge_visible_unknown` 7,9 | 8,9). Negative test (`WEB_COMPARE_DROP_OBJECT=1`):
+the Rust frame draws the explored hexes undimmed (visible = explored).
+
+| quality | MASKED MAE / BAD% / SSIM | ROI vis\|expl | ROI expl\|unk | ROI vis\|unk | result |
+|---|---|---|---|---|---|
+| medium | 0.30 / 0.44 / 0.9917 | 0.35 / 0.39 / 0.9753 | 0.02 / 0.01 / 0.9985 | 0.02 / 0.01 / 0.9994 | PASS |
+| high | 0.62 / 0.42 / 0.9843 | 0.73 / 0.39 / 0.9742 | 0.27 / 0.00 / 0.9918 | 0.09 / 0.00 / 0.9972 | PASS |
+| medium, negative | 20.97 / 30.05 / 0.8560 | 44.09 / 46.35 / 0.7771 FAIL | 32.87 / 42.33 / 0.7749 FAIL | 0.02 / 0.01 / 0.9994 | FAIL (rc 1) |
+| high, negative | 21.03 / 29.99 / 0.8516 | 43.83 / 46.63 / 0.7712 FAIL | 32.52 / 42.54 / 0.7742 FAIL | 0.09 / 0.00 / 0.9972 | FAIL (rc 1) |
+
+The visible | unknown band does not involve the dim, so it stays green in
+the negative test by design (it guards the hidden side: clear colour and
+zero matrix).
 
 ## Labels at the zoom limits (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223)
 

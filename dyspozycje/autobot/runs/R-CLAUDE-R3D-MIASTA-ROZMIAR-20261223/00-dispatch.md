@@ -28,3 +28,15 @@ BAZA: rust-port-wip/civ3-claude-20261220@544e2203c656cbd798121590657ab9c52c24db8
 2. Uwaga FC 1: build_settlement_model_for_style ma korzystać z city_variant (jedno źródło reguły), żeby test K1 pilnował kodu, który rysuje.
 3. Uwaga FC 3: dopisz cities-size do kroku high w .github/workflows/rust-renderer.yml (allowlista rozszerzona o ten plik; tylko lista scen).
 Bramki jak w r1 + run.sh all medium i high po scaleniu (oczekiwane: wszystko PASS poza znanym animals/high).
+
+## RUNDA 3 (orkiestrator, 2026-12-23)
+BAZA: kod tematu 56115cfed (FC r2 PASS; -fc: rust-port-wip/claude-r3d-miasta-fc). Wip 3d7702958987ef831aa3a0db8b83b7f2f103acd5.
+Przy integracji wystąpiły konflikty w rust-port/renderer/tests/gpu_web_compare.rs (SCENES) i tools/web_compare/run.sh (ROI_SCENES), bo na wip doszły sceny units_era (JEDNOSTKI-ERA).
+Zadanie: git merge 3d7702958987ef831aa3a0db8b83b7f2f103acd5 do claude-wip/r3d-miasta (bez rebase). Zachowaj wszystkie sceny obu stron (units_era_* oraz cities-size), city_variant bez zmian. Bramki: cargo test renderera z gpu i bez, web_compare medium i high dla cities-size i units_era, fmt, clippy, diff --check.
+
+## RUNDA 4 (2026-12-23, orkiestrator)
+
+BAZA: FC r3 `db2d7f45f366fed4838beb57bf042d1a386bef27` (gałąź claude-wip/r3d-miasta, -fc rust-port-wip/claude-r3d-miasta-fc). Wip: `9f332393ed15477d50c5b99f6a61f72a0f6fce1a`.
+Powód: merge FC do wip ponownie konfliktuje w `rust-port/renderer/tests/gpu_web_compare.rs` i `rust-port/renderer/tools/web_compare/run.sh` (na wip doszły sceny fog_edge z MGLA-KRAWEDZ i zmiany PIXELRATIO).
+Zadanie: `git merge 9f332393ed15477d50c5b99f6a61f72a0f6fce1a` do gałęzi tematu (nie rebase), zachować WSZYSTKIE sceny obu stron (cities-size, units_era*, wonders*, fog_edge* i wszystkie inne z wip), bramki jak w K1–K4, web_compare dla cities-size + fog_edge + units_era medium/high.
+Allowlista bez zmian.

@@ -654,6 +654,10 @@ pub struct ShadowMapCache {
     needs_update: bool,
     passes: u64,
     redrawn: bool,
+    /// Bounding spheres of the transparent instanced batches, the other
+    /// state three keeps per mesh between frames
+    /// (R-CLAUDE-R3D-D1-SFERA-INSTANCJI-CACHE-20261223).
+    pub(super) spheres: super::draw::InstanceSphereCache,
 }
 
 impl ShadowMapCache {
@@ -672,6 +676,14 @@ impl ShadowMapCache {
     #[must_use]
     pub fn passes(&self) -> u64 {
         self.passes
+    }
+
+    /// Instance bounding spheres computed by the last frame for the
+    /// transparent sort (diagnostics; three computes one per
+    /// `InstancedMesh`, not one per frame).
+    #[must_use]
+    pub fn instance_spheres(&self) -> usize {
+        self.spheres.computed()
     }
 
     /// Whether the last frame drew the shadow pass (diagnostics).

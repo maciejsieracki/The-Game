@@ -39,7 +39,7 @@ use civ_renderer::gpu::{
     city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
     map_scene_river_batches, map_scene_terrain_batches, map_scene_territory_batches, unit_batches,
     unit_overlay_batches, unit_plate_batches, wgpu, FrameEffects, GpuContext, MeshBatch,
-    QualityEffects, RgbaImage, SceneLights, SiegeBatchCache,
+    QualityEffects, RgbaImage, SceneLights, SiegeBatchCache, HIGHLIGHT_LABEL, ROUTE_LABEL,
 };
 use civ_renderer::pick::accel::{ray_to_hex_indexed, TerrainPickIndex};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
@@ -71,6 +71,9 @@ pub struct SessionScene {
     /// `zoomLodFlags(level, true).shadows` of the current camera: the zoom
     /// level allows shadows (level 0); the preset decides the rest.
     zoom_shadows: bool,
+    /// `zoomFlags.pixelRatioMul` of the current camera (`zoomLod.ts`),
+    /// used by [`Self::pixel_ratio`] (`applyZoomGpuSettings`).
+    zoom_pixel_ratio_mul: f64,
     map_size: (u32, u32),
     /// River ribbons of the static map (built once, `buildScene`).
     rivers: RiverRibbons,
@@ -80,6 +83,11 @@ pub struct SessionScene {
     chips: CityStatChips,
     /// Painted badge canvases per `cityMapBadgeKey` (`statTexCache`).
     badge_textures: HashMap<String, CanvasTexture>,
+    /// The badge under the cursor (`statChipHoverCityId`, `main.ts:2938`).
+    hover_badge: Option<civ_view_model::CityId>,
+    /// Test edit of the badge DTOs (the engine reports no production yet).
+    #[cfg(test)]
+    pub(crate) test_badge: Option<fn(&mut civ_view_model::CityBadgeDto)>,
     /// The start hex the web camera focuses on a new game
     /// (`beginOnboardingFoundCity`, `main.ts:16419-16422`), `None` once the
     /// seat owns a city.
@@ -89,7 +97,24 @@ pub struct SessionScene {
     pick: Mutex<PickCache>,
     /// Siege marker batches, rebuilt only when the sieges change.
     siege_cache: Mutex<SiegeBatchCache>,
+    /// `isAnimating` of the player move glide: the range and the route are
+    /// not drawn (`startAnimatedMove`, `main.ts:31425-31428`).
+    gliding: bool,
+    /// Order state of the last frame ([`session_order`]); a change clears
+    /// the hover.
+    order: SessionOrder,
+    /// `hoverKey` left behind by a cancelled march: the web clears the route
+    /// but keeps the key (`main.ts:31071-31073`), so this hex draws no route
+    /// until the cursor leaves it (`k === hoverKey`, `:32318`).
+    spent_hover: Option<HexCoord>,
 }
+
+/// Selection, its hex and its planned march (destination, attack target).
+type SessionOrder = (
+    Option<u64>,
+    Option<PositionDto>,
+    Option<(i32, i32, Option<u64>)>,
+);
 
 /// The pick list of the drawn terrain and its grid. The terrain meshes of a
 /// [`SessionScene`] are built once (a new `mapDetailQuality` builds a new
@@ -138,6 +163,29 @@ fn session_selected_unit(engine: &SharedEngine) -> Result<Option<u64>, String> {
         .lock()
         .map_err(|_| "engine lock poisoned".to_owned())?;
     Ok(engine.adapter().state().selected_unit_id)
+}
+
+/// What the web sets `hoverKey = null` / clears the hover route for when it
+/// changes: the selection (`main.ts:7096-7106`, `:7247-7248`), a march order
+/// (`:31290`), its executed segment (`:31425-31426`) or the cancelled march
+/// (`clearPlannedMarch`, `:31071-31073`).
+fn session_order(engine: &SharedEngine) -> Result<SessionOrder, String> {
+    let engine = engine
+        .lock()
+        .map_err(|_| "engine lock poisoned".to_owned())?;
+    let state = engine.adapter().state();
+    let selected = state.selected_unit_id;
+    let hex = state
+        .units
+        .iter()
+        .find(|u| Some(u.id.get()) == selected)
+        .map(|u| u.position);
+    let march = state
+        .planned_marches
+        .iter()
+        .find(|m| Some(m.unit_id.get()) == selected)
+        .map(|m| (m.dest_q, m.dest_r, m.attack_unit_id.map(|id| id.get())));
+    Ok((selected, hex, march))
 }
 
 /// Web `beginOnboardingFoundCity` (`main.ts:16405-16423`): while the
@@ -218,6 +266,7 @@ impl SessionScene {
         }
         let quality = QualityEffects::new(render, detail, map_size.0, map_size.1);
         let start_focus = session_start_focus(&engine)?;
+        let order = session_order(&engine)?;
         let mut scene = Self {
             engine,
             client,
@@ -225,14 +274,21 @@ impl SessionScene {
             sky: quality.sky_batches(),
             quality,
             zoom_shadows: true,
+            zoom_pixel_ratio_mul: initial_zoom_flags().pixel_ratio_mul,
             map_size,
             rivers,
             hexes,
             chips: CityStatChips::new(None),
             badge_textures: HashMap::new(),
+            hover_badge: None,
+            #[cfg(test)]
+            test_badge: None,
             start_focus,
             pick: Mutex::new(PickCache::default()),
             siege_cache: Mutex::new(SiegeBatchCache::new()),
+            gliding: false,
+            order,
+            spent_hover: None,
         };
         scene.sync_selection()?;
         scene.sync_badges(false)?;
@@ -241,30 +297,95 @@ impl SessionScene {
 
     /// The badge part of `CityRenderer.sync` (`cities.ts:542-610`) after the
     /// city models of the last frame, or `syncStatChips` (`:644-660`) after a
-    /// badge LOD change (`lod_only`). UI state = the web start
-    /// (`MapUiState::WEB_INITIAL`: no city panel, chips shown).
+    /// badge LOD or hover change (`lod_only`). UI state = the web start
+    /// (`MapUiState::WEB_INITIAL`: no city panel, chips shown) plus the
+    /// hovered badge.
     fn sync_badges(&mut self, lod_only: bool) -> Result<(), String> {
         let cities = self
             .client
             .last_frame()
             .map(|f| f.cities.clone())
             .unwrap_or_default();
+        #[cfg(test)]
+        let cities = {
+            let mut cities = cities;
+            if let Some(edit) = self.test_badge {
+                cities.iter_mut().for_each(|c| edit(&mut c.badge));
+            }
+            cities
+        };
         let models = self
             .client
             .scene()
             .ok_or_else(|| "renderer scene is not built".to_owned())?
             .cities();
-        let ui = MapUiState::WEB_INITIAL;
+        let ui = MapUiState {
+            hover_stat_chip_city_id: self.hover_badge,
+            ..MapUiState::WEB_INITIAL
+        };
         let r = if lod_only {
             self.chips.sync_stat_chips(&cities, models, &ui)
         } else {
             self.chips.sync_after_city_models(&cities, models, &ui)
         };
         r.map_err(|e| format!("city badges: {e}"))?;
-        let live: Vec<&str> = self.chips.chips().iter().map(|c| c.key.as_str()).collect();
+        // `statTexCache`: a hover keeps the texture of the other state.
+        let cached: Vec<&str> = self
+            .chips
+            .textures()
+            .iter()
+            .map(|t| t.key.as_str())
+            .collect();
         self.badge_textures
-            .retain(|k, _| live.contains(&k.as_str()));
+            .retain(|k, _| cached.contains(&k.as_str()));
         Ok(())
+    }
+
+    /// Keys of the painted badge textures in memory, sorted.
+    #[cfg(test)]
+    pub(super) fn badge_texture_keys(&self) -> Vec<String> {
+        let mut keys: Vec<String> = self.badge_textures.keys().cloned().collect();
+        keys.sort();
+        keys
+    }
+
+    /// The city whose drawn badge is under the CSS-pixel point `client`
+    /// (`pickStatChipCityIdAt`, see [`super::plate_pick`]).
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn badge_city_at(
+        &self,
+        camera: &PickCamera,
+        rect: &ClientRect,
+        client: (f64, f64),
+    ) -> Result<Option<civ_view_model::CityId>, String> {
+        let models = self.scene()?.cities();
+        let hit = super::plate_pick::badge_city_at(&self.chips, models, camera, rect, client);
+        let cities = self.client.last_frame().map(|f| f.cities.as_slice());
+        Ok(hit.and_then(|id| {
+            let mut ids = cities.unwrap_or_default().iter().map(|c| c.id);
+            ids.find(|c| civ_renderer::view::city_id_string(*c) == id)
+        }))
+    }
+
+    /// `statChipHoverCityId = city` + `syncStatChips` when it changed
+    /// (`main.ts:32263-32266`); returns `true` on a change.
+    ///
+    /// # Errors
+    ///
+    /// When a badge cannot be laid out or the scene was not built.
+    pub fn set_hover_badge(
+        &mut self,
+        city: Option<civ_view_model::CityId>,
+    ) -> Result<bool, String> {
+        if self.hover_badge == city {
+            return Ok(false);
+        }
+        self.hover_badge = city;
+        self.sync_badges(true)?;
+        Ok(true)
     }
 
     /// `cityRenderer.setBadgeZoomLod(dist)` + `syncStatChips` on a level
@@ -392,6 +513,9 @@ impl SessionScene {
         width: u32,
         height: u32,
     ) -> Result<Vec<MeshBatch>, String> {
+        if self.gliding {
+            return Ok(Vec::new());
+        }
         let Some(route) = self.scene()?.units().path_route() else {
             return Ok(Vec::new());
         };
@@ -529,6 +653,17 @@ impl SessionScene {
             .on_state_changed_for_generation(self.generation)
             .map_err(|e| format!("render frame for session {}: {e}", self.generation))?;
         self.sync_selection()?;
+        let order = session_order(&self.engine)?;
+        if order != self.order {
+            // Only the plan is gone (`clearPlannedMarch`): `hoverKey` stays;
+            // every other change sets `hoverKey = null`.
+            let cancelled = (order.0, order.1) == (self.order.0, self.order.1) && order.2.is_none();
+            self.spent_hover = self.hover_hex().filter(|_| cancelled);
+            self.order = order;
+            if self.hover_hex().is_some() {
+                self.set_hover_hex(None)?;
+            }
+        }
         let (render_id, detail_id) = session_quality_ids(&self.engine)?;
         let render = tier_or(&render_id, self.quality.render_quality);
         let detail = tier_or(&detail_id, self.quality.map_detail_quality);
@@ -564,6 +699,14 @@ impl SessionScene {
         self.select_unit(selected)
     }
 
+    /// Start / end of a player move glide: while it runs the range and the
+    /// route of the frame are not drawn, the ring stays (on the destination,
+    /// `main.ts:31423-31428`); its end shows the overlays of the frame again
+    /// (`main.ts:44165-44196`).
+    pub fn set_gliding(&mut self, gliding: bool) {
+        self.gliding = gliding;
+    }
+
     /// The hex under the cursor (`hoverKey`, `refreshHoverPathPreview`,
     /// `main.ts:31181-31211`): the route preview of the selected unit goes
     /// to that hex. `None` clears the hover.
@@ -586,6 +729,17 @@ impl SessionScene {
             .map_err(|e| format!("hover {hex:?}: {e}"))
     }
 
+    /// The hover for the hex under the cursor (`k === hoverKey`,
+    /// `main.ts:32318`): `None` while the cursor stays on the hex it had when
+    /// the march was cancelled; any other hex (or none) ends that.
+    pub fn hover_after_cancel(&mut self, hex: Option<HexCoord>) -> Option<HexCoord> {
+        if hex.is_some() && hex == self.spent_hover {
+            return None;
+        }
+        self.spent_hover = None;
+        hex
+    }
+
     /// Applies new quality settings without restarting the session: the
     /// render preset (shadows) and the clouds switch at once; a new
     /// `mapDetailQuality` also rebuilds the terrain meshes (`robloxLite`),
@@ -605,13 +759,17 @@ impl SessionScene {
         }
         if detail != self.quality.map_detail_quality {
             let zoom_shadows = self.zoom_shadows;
+            let zoom_pixel_ratio_mul = self.zoom_pixel_ratio_mul;
             let mut rebuilt =
                 Self::load_with(Arc::clone(&self.engine), self.generation, render, detail)?;
             rebuilt.zoom_shadows = zoom_shadows;
+            rebuilt.zoom_pixel_ratio_mul = zoom_pixel_ratio_mul;
+            rebuilt.spent_hover = self.spent_hover;
             // Keep the badge LOD of the camera and the painted badge cache
             // (`badgeLodLevel`, `statTexCache` survive the web `buildScene`).
             std::mem::swap(&mut rebuilt.chips, &mut self.chips);
             std::mem::swap(&mut rebuilt.badge_textures, &mut self.badge_textures);
+            rebuilt.hover_badge = self.hover_badge;
             rebuilt.sync_badges(false)?;
             *self = rebuilt;
             return Ok(true);
@@ -631,6 +789,24 @@ impl SessionScene {
     /// true).shadows`, see [`zoom_flags_at`]).
     pub fn set_zoom_shadows(&mut self, allowed: bool) {
         self.zoom_shadows = allowed;
+    }
+
+    /// Zoom flags of the current camera that act per frame: `shadows` and
+    /// `pixelRatioMul` (`applyZoomGpuSettings`, `scene.ts:3241-3248`).
+    pub fn set_zoom_flags(&mut self, zoom: &ZoomLodFlags) {
+        self.zoom_shadows = zoom.shadows;
+        self.zoom_pixel_ratio_mul = zoom.pixel_ratio_mul;
+    }
+
+    /// Pixel ratio of the next frame at device ratio `device_pixel_ratio`
+    /// (window scale factor): `effectivePixelRatio(preset.pixelRatioMax,
+    /// zoomFlags.pixelRatioMul)` (`scene.ts:3243`, `zoomLod.ts:117-120`);
+    /// at zoom level 0 `Math.min(devicePixelRatio, preset.pixelRatioMax)`
+    /// (`scene.ts:1630`).
+    #[must_use]
+    pub fn pixel_ratio(&self, device_pixel_ratio: f64) -> f64 {
+        self.quality
+            .zoom_pixel_ratio(device_pixel_ratio, self.zoom_pixel_ratio_mul)
     }
 
     /// Shadow map and fog of the next frame (quality preset, zoom level,
@@ -729,7 +905,10 @@ impl SessionScene {
     pub fn unit_object_batches(&self) -> Result<Vec<MeshBatch>, String> {
         let units = self.scene()?.units();
         let mut batches = unit_batches(units);
-        batches.extend(unit_overlay_batches(units));
+        batches.extend(unit_overlay_batches(units).into_iter().filter(|b| {
+            !self.gliding
+                || !(b.label.starts_with(HIGHLIGHT_LABEL) || b.label.starts_with(ROUTE_LABEL))
+        }));
         batches.extend(unit_plate_batches(units));
         Ok(batches)
     }
