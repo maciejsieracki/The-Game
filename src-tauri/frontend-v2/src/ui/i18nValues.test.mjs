@@ -23,10 +23,35 @@ const [I, web, port, values, stack] = await Promise.all(names.map((n) => import(
 const counts = ['formatJednostkiCount', 'formatArmiaLabel', 'formatMiastaCount', 'formatKolejkiCount', 'formatZaznaczArmieLabel'];
 const samples = [...Array(31).keys(), 101, 102, 1000, 12345];
 
-test('Polish count labels are the web ones for every number', () => {
+// Świadome odstępstwo od weba (decyzja właściciela 2026-12-23, rejestr D5 poz. 25; R-CLAUDE-D5-I18N-ODMIANA-PL-20261223).
+// Web (formatPl.ts) odmienia przez 1 / 2–4 / 5+, więc daje „22 jednostek”, „22 miast”, „22 kolejek” i tak dalej.
+// Polska odmiana (CLDR pl: one / few / many) daje tam „22 jednostki”, „22 miasta”, „22 kolejki”. Dotyczy to kluczy
+// fpl-units, fpl-cities, fpl-queues oraz etykiet armii, które je osadzają (fpl-army, fpl-select-army). Dla każdej
+// innej liczby port i web mają być równe, a poza tym zbiorem test sprawdza też tekst CLDR.
+const cldrPl = (n) => (n === 1 ? 'one' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'few' : 'many');
+const deviatesFromWeb = (n) => cldrPl(n) === 'few' && n > 4;
+const CLDR_FORMS = {
+  formatJednostkiCount: { one: 'jednostka', few: 'jednostki', many: 'jednostek' },
+  formatMiastaCount: { one: 'miasto', few: 'miasta', many: 'miast' },
+  formatKolejkiCount: { one: 'kolejka', few: 'kolejki', many: 'kolejek' },
+};
+const cldrCount = (fn, n) => `${n} ${CLDR_FORMS[fn][cldrPl(n)]}`;
+const CLDR_EXPECTED = {
+  formatJednostkiCount: (n) => cldrCount('formatJednostkiCount', n),
+  formatMiastaCount: (n) => cldrCount('formatMiastaCount', n),
+  formatKolejkiCount: (n) => cldrCount('formatKolejkiCount', n),
+  formatArmiaLabel: (n) => `Armia — ${cldrCount('formatJednostkiCount', n)}`,
+  formatZaznaczArmieLabel: (n) => `Zaznacz armię — ${cldrCount('formatJednostkiCount', n)}`,
+};
+
+test('Polish count labels are the web ones, except the deliberate CLDR plural deviations', () => {
   I.setLanguage('pl');
+  assert.ok(samples.some(deviatesFromWeb), 'the samples must cover a deliberate deviation (e.g. 22)');
   for (const name of counts) {
-    for (const n of samples) assert.equal(port[name](n), web[name](n), `${name}(${n})`);
+    for (const n of samples) {
+      const expected = deviatesFromWeb(n) ? CLDR_EXPECTED[name](n) : web[name](n);
+      assert.equal(port[name](n), expected, `${name}(${n})`);
+    }
   }
   for (const value of ['Wódz', 'Generał', 'Wojna', 'Sojusz', 'Kamień', 'coś innego']) assert.equal(values.valueLabel(value), value);
 });
