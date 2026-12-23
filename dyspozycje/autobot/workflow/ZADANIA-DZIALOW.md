@@ -90,3 +90,47 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 18. BIOMY-KLIMAT — rozkład biomów/klimatu vs web (statystyka na seedach).
 19. ZLOZA-ROZKLAD — rozkład złóż vs web (statystyka na seedach).
 20. RAPORT-PARYTET-MAPGEN — końcowy raport parytetu generatora (tabela modułów, seedy, hash).
+
+## D5 CI-NARZEDZIA-I18N
+1. CI-ODCZYT-STAN — odczyt wszystkich workflow CI na tipie wip (gh api check-runs), lista czerwonych z przyczyną.
+2. CI-TESTY-WOLNE — skrócenie p6_8i_pick (>3,5 min) i p6_k5loop_wiring_a_pin bez #[ignore] (Q67).
+3. ENV-VULKAN — mesa-vulkan-drivers w CI dla testów gpu renderera (zamiast pomijania).
+4. CI-BRIDGE-CONTRACT-B — odczyt CI po naprawie bridge_contract.rs:1520.
+5. CI-CACHE-CARGO — cache cargo/target w workflow (czas i dysk runnera).
+6. CI-DYSK-STRAZNIK — kontrola dysku runnera i czyszczenie target między krokami.
+7. ENV-SKRYPT-WERYFIKACJA — skrypt startowy środowiska (webkit2gtk-driver, tauri-driver) zweryfikowany na świeżym kontenerze (Q6).
+8. HARNESS-DYSK — automatyczne czyszczenie starych binarek testowych (Q42) jako skrypt tools/.
+9. I18N-TEST-PL-EN — test przełączenia języka w harnessie, brak brakujących kluczy (Q79).
+10. I18N-MANIFEST-2 — codemod + drugi manifest (ECHO F1).
+11. KOD-EN-REGULA — lint/CI polskich znaków w nowych liniach kodu (Q77).
+12. I18N-TEKSTY-UI-B — dokończenie (jeśli otwarte) wyciągania tekstów UI.
+13. I18N-EN-PRZEGLAD — kompletność en.ftl vs pl.ftl (klucze, placeholdery).
+14. CI-WINDOWS-ODCZYT — odczyt tauri-windows.yml i rust-engine Windows, czerwone → przyczyna.
+15. CI-RENDERER-CZAS — czas joba renderera po 17 scenach × 2 presety; podział na równoległe joby jeśli > limitu.
+16. ACTIONLINT-WSZYSTKIE — actionlint dla wszystkich workflow w CI.
+17. FMT-CLIPPY-WSZYSTKIE — jeden krok fmt+clippy dla wszystkich crate'ów (engine, renderer, src-tauri, view-model).
+18. CARGO-LOCK-SPOJNOSC — --locked we wszystkich krokach, spójność lockfile'ów.
+19. HARNESS-NEWGAME-CI — harness:newgame jako krok CI (jeśli stabilny).
+20. RAPORT-CI-ZBIORCZY — dokument stanu CI (zielone/czerwone, czasy, koszty) w dyspozycje.
+
+## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
+1. STAN-ROZGRYWKA — rozpoznanie otwartych tematów gameplay (TURA-AI-D, USTAW-*, SESJA, sejw) z rejestrów i runs/, lista luk vs web (tylko odczyt).
+2. TURA-AI-D-B3 — dokończenie rozpoczętego TURA-AI-D-B3.
+3. TURA-AI-D-RESZTA — pula Nauki AI, zakup, marchGuard, powerRank, civAiProfile, flanking, decideAIDiplomacy, oblężenie/szturm AI (wg rozpoznania, po kawałku).
+4. USTAW-ADV-A — victoryMode, rivals/off, pace w sesji (Q9).
+5. USTAW-ADV-B — koszty, ruch, battleAlwaysManual (Q9-B).
+6. USTAW-SZYBKOSC-TRUDNOSC-B — (Q18).
+7. USTAW-JAKOSC-B — nit playable.rs:144-145 + klucze top-level sejwu jak web (Q46).
+8. OBOZY-BARBARZYNCOW — obozy w stanie sesji: spawn/tick w advance_turn jak web, sejw (zgoda właściciela 2026-12-23 na prace spoza 3D).
+9. BARBARZYNCY-JEDNOSTKI — barbarzyńcy jako jednostki stanu sesji (ai_auto_siege.rs:21) jak web.
+10. SAVE-MIGRACJA-ID-A — migracja id w sejwach (po DATA-ID).
+11. SAVE-MIGRACJA-ID-B.
+12. DATA-ID-B — units/civs id tylko w entity-ids.json (G3).
+13. TILE-YIELD-DTO — plony kafla i Moc pola + nazwa miasta w CityViewDto (Q64).
+14. ASYNC-QUERY-DEFAULT — udział lądu w biegu (Q41) — weryfikacja testem silnika.
+15. I18N-TEKSTY-SILNIK — komunikaty/błędy silnika → klucze Fluent (Q76).
+16. ZASADY-WALKA-PARYTET — formuły walki vs web (test tabelaryczny na pinie).
+17. ZASADY-PRODUKCJA-PARYTET — produkcja/wzrost miast vs web (test tabelaryczny).
+18. ZASADY-NAUKA-PARYTET — koszty i drzewo technologii vs web.
+19. ZASADY-DYPLOMACJA-PARYTET — dyplomacja AI vs web.
+20. SYMULACJA-100-TUR — test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki.

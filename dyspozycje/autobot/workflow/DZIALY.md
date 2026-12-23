@@ -7,3 +7,6 @@ Orkiestrator: sesja główna (integracja na rust-port-wip/civ3-claude-20261220, 
 | D3 SILNIK-DTO | rust-port/engine/src/** (DTO/most dla 3D), src-tauri/src/render_payload.rs | claude-wip/d3-…, …-d3-…-fc |
 Zasady działu: temat TYLKO z dispatchu orkiestratora (dyspozycje/autobot/runs/<ID>/00-dispatch.md na wip); pętla przez Workflow ze skryptem dyspozycje/autobot/workflow/autobot-temat-wf.js (opModel/evalModel opus, effort low); po FC: push commita FC na rust-port-wip/claude-dN-<temat>-fc, raporty 1*.md do runs/<ID>/ w tym commicie lub osobnym na tej gałęzi; NIE merge do wip, NIE PR, NIE parity-v2, NIE deploy; 1 temat naraz na dział; po temacie sprzątanie worktree/target; meldunek do orkiestratora (send_message) z SHA FC, werdyktem i jednym zdaniem.
 | D4 MAPGEN | rust-port/engine/src/mapgen/** i przełączenie sesji na wierny generator (session start), testy mapgen; D3 nie dotyka mapgen | claude-wip/d4-…, …-d4-…-fc |
+| D5 CI-NARZEDZIA-I18N | .github/**, tools/**, skrypty środowiska, harnessy, wolne testy (tylko ich infrastruktura), locales/** i i18n frontu | claude-wip/d5-…, …-d5-…-fc |
+| D6 ROZGRYWKA | rust-port/engine/src/** poza DTO/render (D3) i mapgen (D4): tura AI, ustawienia gry, barbarzyńcy, sejw, zasady | claude-wip/d6-…, …-d6-…-fc |
+Właściciel 2026-12-23: ograniczenie „tylko 3D” zniesione dla D5/D6 (duży wolny limit); 3D pracuje dalej.
