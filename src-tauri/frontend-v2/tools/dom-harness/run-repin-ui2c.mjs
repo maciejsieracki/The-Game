@@ -41,6 +41,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
+import { pluralPortExpander } from './plural-variants.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -743,9 +744,10 @@ try {
   }
   const results = [];
   let diffs = 0;
+  const plural = pluralPortExpander();
   for (const key of Object.keys(res.web.vec)) {
     const w = res.web.vec[key];
-    const p = res.port.vec[key] ?? [];
+    const p = (res.port.vec[key] ?? []).map((x, i) => plural.apply(x, w[i]));
     let d = 0;
     let first = '';
     for (let i = 0; i < Math.max(w.length, p.length); i++) {
@@ -767,10 +769,20 @@ try {
     results.push({ key, n: w.length, distinct, diffs: d, throws, coverOk, first });
   }
   const pixRows = [];
+  // R-CLAUDE-D5-I18N-ODMIANA-RESZTA-20261223 (runda 3): sceny, których PNG różni się WYŁĄCZNIE tekstem odmiany liczebnika:
+  // port pokazuje poprawną formę („Pracy”, „tury”), web formę z webValue („Praca”, „tur”). Porównanie DOM po zamianie
+  // wariantów (plural-variants.mjs) jest równe, więc różnica jest tylko w pikselach tego tekstu. Lista jawna; wpis, którego
+  // PNG już jest równy, jest nieaktualny i liczy się jako różnica.
+  const PIX_PLURAL_TEXT = new Map([
+    ['panel-praca@1280x720', 'Ulepszenia (utrzymanie): −2 Praca/turę → Pracy/turę; Auto-ulepszenia AI: −3 Praca → Pracy'],
+    ['panel-praca@360x640', 'jak panel-praca@1280x720 (ten sam tekst, węższy układ)'],
+    ['panel-armia@1280x720', 'Głód wojska za 2 tur → za 2 tury (wiersz „Głód wojska” w zaopatrzeniu)'],
+  ]);
   for (const k of Object.keys(res.web.png)) {
     const eq = Buffer.compare(res.web.png[k], res.port.png[k]) === 0;
-    if (!eq) diffs++;
-    pixRows.push({ k, eq, bytes: res.web.png[k].length, sha: createHash('sha256').update(res.web.png[k]).digest('hex') });
+    const odm = PIX_PLURAL_TEXT.get(k);
+    if (odm === undefined ? !eq : eq) diffs++;
+    pixRows.push({ k, eq, odm, bytes: res.web.png[k].length, sha: createHash('sha256').update(res.web.png[k]).digest('hex') });
     if (PNG_DIR) {
       mkdirSync(PNG_DIR, { recursive: true });
       writeFileSync(join(PNG_DIR, `web-${k}.png`), res.web.png[k]);
@@ -778,10 +790,12 @@ try {
     }
   }
   if (consoleErrors.length) diffs++;
+  diffs += plural.acc.stale;
+  console.log(`ODMIANA_LICZEBNIKA zamian=${plural.acc.n} zostawionych=${plural.acc.kept} błędnych_form=${plural.acc.stale} (klucze: ${Object.keys(plural.acc.byKey).length})`);
   for (const r of results) {
     console.log(`${r.key.padEnd(22)} wektory=${String(r.n).padStart(5)} różne_wyniki=${String(r.distinct).padStart(5)} THROW_web=${r.throws} różnice=${r.diffs}${r.coverOk ? '' : ' COVER-FAIL'}${r.first ? ' ' + r.first : ''}`);
   }
-  for (const r of pixRows) console.log(`PIX ${r.k.padEnd(24)} web vs port: ${r.eq ? 'identyczny' : 'RÓŻNY'} (PNG ${r.bytes} B, sha256 ${r.sha.slice(0, 16)}…)${r.eq ? '' : ` web[${res.web.sceneInfo[r.k]}] port[${res.port.sceneInfo[r.k]}]`}`);
+  for (const r of pixRows) console.log(`PIX ${r.k.padEnd(24)} web vs port: ${r.eq ? 'identyczny' : r.odm ? 'RÓŻNY-TEKST-ODMIANY' : 'RÓŻNY'} (PNG ${r.bytes} B, sha256 ${r.sha.slice(0, 16)}…)${r.eq ? (r.odm ? ' NIEAKTUALNY-WPIS-ODMIANY' : '') : r.odm ? ` powód: ${r.odm}` : ` web[${res.web.sceneInfo[r.k]}] port[${res.port.sceneInfo[r.k]}]`}`);
   console.log(`ERR pageerror+console.error: ${consoleErrors.length}${consoleErrors.length ? ' ' + consoleErrors.slice(0, 5).join(' | ') : ''}`);
   console.log(`Chromium: ${res.web.ua}`);
   const webHash = createHash('sha256').update(JSON.stringify(res.web.vec)).digest('hex');
