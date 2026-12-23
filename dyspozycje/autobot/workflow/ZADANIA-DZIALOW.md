@@ -73,6 +73,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 33. GEN-STATUS-EKRAN — [HAIKU/high] (przeniesione z D5-34) po „Utwórz” od razu ekran generowania jak web 07d2fbd72 gra/src/ui/newGameFlow.ts:2219 (buildGenVisual, pierścień, „Generowanie świata…”, GEN_STATUS[0]); usunąć roboczy krok „Podsumowanie nowej sesji Rust” (frontend-v2 newGameFlow.ts:2342). Zaktualizować expected-newgame-diffs.json (RUST_START_STEP), skrypty natywne/harness klikające po tekście, repin-ui3-manifest.json, pl/en ftl. Start po integracji D5-10 i D5-19.
 34. KLIK-LEWY-MAPA — [OPUS/low] PRIORYTET: lewy klik w mapę okna 3D (zaznaczenie jednostki/miasta/heksa) jak web; map_target gotowy, brak położenia w MouseUp (camera.rs, input.js). (z D2-4) ▶ W TOKU 2026-12-23 12:16 UTC R-CLAUDE-R3D-D2-KLIK-LEWY-MAPA-20261223
 35. PANEL-MIASTA-PLAKIETKI — [OPUS/low] okno 3D chowa plakietki przy otwartym panelu miasta jak web (stan panelu z main do okna). (z D2-4)
+36. KLAWISZ-TRZYMANY-ZMIANA-OKNA — [OPUS/low] niski priorytet; najpierw sprawdzić web: klawisz kamery trzymany przy przejściu między oknami i Alt+Tab (uwaga D2-26).
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
