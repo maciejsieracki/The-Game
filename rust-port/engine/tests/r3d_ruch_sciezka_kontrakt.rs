@@ -123,12 +123,21 @@ fn move_unit(
     unit_id: u64,
     destination: PositionDto,
 ) -> Result<BridgeDispatch, BridgeError> {
+    move_unit_attack(bridge, unit_id, destination, None)
+}
+
+fn move_unit_attack(
+    bridge: &mut Most,
+    unit_id: u64,
+    destination: PositionDto,
+    attack_unit_id: Option<u64>,
+) -> Result<BridgeDispatch, BridgeError> {
     send(
         bridge,
         EngineCommand::MoveUnit {
             unit_id,
             destination,
-            attack_unit_id: None,
+            attack_unit_id,
         },
     )
 }
@@ -183,6 +192,62 @@ fn keys(value: &Value) -> BTreeSet<String> {
     out
 }
 
+/// Jak `bridge_of` z zaznaczonym `MOVER`, ale przez zapis i wczytanie: most nadaje numer sesji
+/// (`sessionGeneration`), wiec odpowiedzi maja ta sama koperte co w prawdziwej grze.
+fn session_of(state: PlayableState) -> Most {
+    let mut bridge = bridge_of(state);
+    let save = send(&mut bridge, EngineCommand::SaveGame)
+        .expect("zapis gry")
+        .response
+        .save_game
+        .expect("tekst zapisu");
+    send(&mut bridge, EngineCommand::LoadGame { save }).expect("wczytanie");
+    select(&mut bridge);
+    bridge
+}
+
+/// Zestaw pol odpowiedzi `MoveUnit` = `RESPONSE_KEYS` + `extra` (pola pomijane, gdy puste). Zdarzenie
+/// `StateChanged` niesie ten sam stan i nic ponad koperte.
+fn assert_response_keys(opis: &str, moved: &BridgeDispatch, extra: &[&str]) {
+    let response = serde_json::to_value(&moved.response).expect("json odpowiedzi");
+    let expected: BTreeSet<String> = RESPONSE_KEYS
+        .split_whitespace()
+        .chain(extra.iter().copied())
+        .map(str::to_owned)
+        .collect();
+    let actual = keys(&response);
+    assert_eq!(
+        actual.difference(&expected).collect::<Vec<_>>(),
+        Vec::<&String>::new(),
+        "{opis}: nowe pola w JSON odpowiedzi"
+    );
+    assert_eq!(
+        expected.difference(&actual).collect::<Vec<_>>(),
+        Vec::<&String>::new(),
+        "{opis}: brakujace pola w JSON odpowiedzi"
+    );
+
+    assert_eq!(moved.events.len(), 1, "{opis}");
+    let event = serde_json::to_value(&moved.events[0]).expect("json zdarzenia");
+    assert_eq!(
+        event
+            .as_object()
+            .expect("obiekt")
+            .keys()
+            .map(String::as_str)
+            .collect::<BTreeSet<_>>(),
+        BTreeSet::from([
+            "contractVersion",
+            "kind",
+            "requestId",
+            "sessionGeneration",
+            "state"
+        ]),
+        "{opis}"
+    );
+    assert_eq!(event["state"], response["result"]["state"], "{opis}");
+}
+
 // --- 1. Zapis wykonanego ruchu -----------------------------------------------------------------
 
 #[test]
@@ -223,6 +288,42 @@ fn odcinek_konczy_sie_na_wykonanym_heksie_a_seq_rosnie_z_kazdym_ruchem() {
         assert_eq!(rec.path.last(), Some(&position_in(&moved, MOVER)));
         start = position_in(&moved, MOVER);
         send(&mut bridge, EngineCommand::AdvanceTurn).expect("koniec tury");
+    }
+}
+
+#[test]
+fn marsz_na_wroga_zapisuje_wykonany_odcinek_i_zwieksza_seq() {
+    // Wrog na celu (5,0), 2 punkty ruchu. Web: `attackUnitId` podane w rozkazie albo wykryte z obcej
+    // jednostki na celu (`main.ts:31243-31247`); marsz idzie tym samym `startAnimatedMove`.
+    // Wrog ma ruch 0, zeby faza AI nie zabrala go z celu miedzy odcinkami.
+    for attack in [Some(FOREIGN), None] {
+        let mut state = scenario(6, 1, &[], 2.0);
+        state.units.push(unit(FOREIGN, ENEMY, pos(5, 0), 0.0));
+        let mut bridge = bridge_of(state);
+        let mut start = pos(0, 0);
+        for (seq, path) in [
+            (1, vec![pos(1, 0), pos(2, 0)]),
+            (2, vec![pos(3, 0), pos(4, 0)]),
+        ] {
+            select(&mut bridge);
+            let moved = move_unit_attack(&mut bridge, MOVER, pos(5, 0), attack).expect("rozkaz");
+            // Bez tego scenariusz moglby po cichu stac sie zwyklym marszem.
+            assert_eq!(
+                state_of(&moved).planned_marches[0].attack_unit_id,
+                Some(UnitId::new(FOREIGN)),
+                "{attack:?}"
+            );
+            let rec = record(&bridge).expect("zapis odcinka");
+            assert_eq!(
+                (rec.seq, rec.unit_id, rec.from, &rec.path),
+                (seq, MOVER, start, &path),
+                "{attack:?}"
+            );
+            let end = position_in(&moved, MOVER);
+            assert_eq!(rec.path.last(), Some(&end), "{attack:?}");
+            start = end;
+            send(&mut bridge, EngineCommand::AdvanceTurn).expect("koniec tury");
+        }
     }
 }
 
@@ -392,42 +493,56 @@ fn json_po_move_unit_ma_dokladnie_dotychczasowy_zestaw_pol() {
     let moved = move_unit(&mut bridge, start.id.get(), cel).expect("ruch");
     assert_eq!(record(&bridge).expect("ruch wykonany").path, vec![cel]);
 
-    let response = serde_json::to_value(&moved.response).expect("json odpowiedzi");
-    let expected: BTreeSet<String> = RESPONSE_KEYS
-        .split_whitespace()
-        .map(str::to_owned)
-        .collect();
-    let actual = keys(&response);
-    assert_eq!(
-        actual.difference(&expected).collect::<Vec<_>>(),
-        Vec::<&String>::new(),
-        "nowe pola w JSON odpowiedzi"
-    );
-    assert_eq!(
-        expected.difference(&actual).collect::<Vec<_>>(),
-        Vec::<&String>::new(),
-        "brakujace pola w JSON odpowiedzi"
-    );
+    assert_response_keys("ruch do celu", &moved, &[]);
+}
 
-    // Zdarzenie `StateChanged` niesie ten sam stan i nic ponad koperte.
-    assert_eq!(moved.events.len(), 1);
-    let event = serde_json::to_value(&moved.events[0]).expect("json zdarzenia");
-    assert_eq!(
-        event
-            .as_object()
-            .expect("obiekt")
-            .keys()
-            .map(String::as_str)
-            .collect::<BTreeSet<_>>(),
-        BTreeSet::from([
-            "contractVersion",
-            "kind",
-            "requestId",
-            "sessionGeneration",
-            "state"
-        ])
-    );
-    assert_eq!(event["state"], response["result"]["state"]);
+#[test]
+fn json_po_niedokonczonym_marszu_i_marszu_na_wroga_ma_dokladny_zestaw_pol() {
+    const PLAN: [&str; 4] = [
+        "result.state.plannedMarches",
+        "result.state.plannedMarches[].destQ",
+        "result.state.plannedMarches[].destR",
+        "result.state.plannedMarches[].unitId",
+    ];
+
+    // Marsz wieloturowy: cel dalej niz budzet, plan zostaje.
+    let mut bridge = session_of(scenario(6, 1, &[], 2.0));
+    let moved = move_unit(&mut bridge, MOVER, pos(5, 0)).expect("marsz wieloturowy");
+    assert_eq!(position_in(&moved, MOVER), pos(2, 0));
+    assert_response_keys("marsz wieloturowy", &moved, &PLAN);
+
+    // Marsz na wroga: dodatkowo cel ataku w planie i w mapie `marchAttackTargets` (klucz = id).
+    let mut state = scenario(6, 1, &[], 2.0);
+    state.units.push(unit(FOREIGN, ENEMY, pos(5, 0), 1.0));
+    let mut bridge = session_of(state);
+    let moved =
+        move_unit_attack(&mut bridge, MOVER, pos(5, 0), Some(FOREIGN)).expect("marsz na wroga");
+    assert_eq!(position_in(&moved, MOVER), pos(2, 0));
+    let target = format!("result.state.marchAttackTargets.{MOVER}");
+    let mut extra = PLAN.to_vec();
+    extra.extend([
+        "result.state.plannedMarches[].attackUnitId",
+        "result.state.marchAttackTargets",
+        target.as_str(),
+    ]);
+    assert_response_keys("marsz na wroga", &moved, &extra);
+
+    // Rozkaz przyjety, marsz zatrzymany bez ruchu: dochodzi powod zatrzymania (klucze = id).
+    let mut state = scenario(4, 1, &[], 1.0);
+    state.units.push(unit(OWN, HUMAN, pos(1, 0), 1.0));
+    let mut bridge = session_of(state);
+    let moved = move_unit(&mut bridge, MOVER, pos(3, 0)).expect("marsz zatrzymany");
+    assert_eq!(position_in(&moved, MOVER), pos(0, 0));
+    let detail = format!("result.state.marchStopDetail.{MOVER}");
+    let notified = format!("result.state.marchStopNotified.{MOVER}");
+    let mut extra = PLAN.to_vec();
+    extra.extend([
+        "result.state.marchStopDetail",
+        detail.as_str(),
+        "result.state.marchStopNotified",
+        notified.as_str(),
+    ]);
+    assert_response_keys("marsz zatrzymany", &moved, &extra);
 }
 
 /// Pelny zestaw pol JSON odpowiedzi `MoveUnit` (sciezki kluczy, elementy tablic jako `[]`).
