@@ -362,11 +362,15 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
 // (`renderer.renderLists`), against `drawOrder` of scene.json (the order of the
 // Rust renderer): river meshes (opaque list) and all transparent objects. An
 // object is identified by renderOrder + world sort point. The order is compared
-// for every pair whose screen boxes overlap; a wrong pair is an error. Objects
-// found on one side only are counted (`webOnly`, `rustOnly`): a missing object
-// is the job of the ROI gate.
+// for every pair whose screen boxes overlap; a wrong pair is an error.
+// A web object without a Rust counterpart (`webOnly`) is an error too: its pairs
+// cannot be compared, and the ROIs do not see it when the object is drawn but its
+// sort point or renderOrder is wrong. Only the negative tests that change the
+// Rust objects on purpose are exempt (`webOnlyAllowed` of scene.json, the name of
+// the variable), so that they fail by their ROIs. `rustOnly` is only counted: the
+// web list is frustum culled.
 const SORT_POINT_TOL = 1e-3;
-function checkDrawOrder(res: any, want: [number, number, number, number, string][]): object {
+function checkDrawOrder(res: any, want: [number, number, number, number, string][], webOnlyAllowed?: string): object {
   const cam = res.camera as THREE.PerspectiveCamera;
   const list = res.renderer.renderLists.get(res.scene, 0);
   const webRiver = (o: any) => o.isMesh && [50, 55, 58].includes(o.renderOrder) && o.material.fog === false;
@@ -424,11 +428,14 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
       if (pos[i] > pos[j]) bad.push(`${want[pos[i]][4]} (z ${items[i].z}) before ${want[pos[j]][4]} (z ${items[j].z})`);
     }
   }
-  const info = { web: items.length, rust: want.length, webOnly: pos.filter((p) => p < 0).length,
+  const missing = items.filter((_, i) => pos[i] < 0)
+    .map((it) => `${it.river ? 'river' : 'transparent'} renderOrder ${it.ro} at ${it.at.toArray().map((v) => v.toFixed(4))}`);
+  const info = { web: items.length, rust: want.length, webOnly: missing.length, webOnlyAllowed,
     rustOnly: want.length - used.size, ambiguous, overlaps, riverOverlaps, wrong: bad.length };
-  if (bad.length) {
-    throw new Error(`web_compare draw order ${JSON.stringify(info)}: web draws ${bad.slice(0, 5).join('; ')}`);
-  }
+  const errors: string[] = [];
+  if (bad.length) errors.push(`web draws ${bad.slice(0, 5).join('; ')}`);
+  if (missing.length && !webOnlyAllowed) errors.push(`no Rust object for ${missing.slice(0, 5).join('; ')}`);
+  if (errors.length) throw new Error(`web_compare draw order ${JSON.stringify(info)}: ${errors.join(' | ')}`);
   return info;
 }
 // Extra scene input (`scene.json` of tests/gpu_web_compare.rs,
@@ -564,7 +571,7 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');
   const zoomInfo = zoomed ? checkLabels(res, zoomed, sc, canvas) : {};
-  const drawOrder = sc.drawOrder ? checkDrawOrder(res, sc.drawOrder) : undefined;
+  const drawOrder = sc.drawOrder ? checkDrawOrder(res, sc.drawOrder, sc.webOnlyAllowed) : undefined;
   // What really drew the frame: the WebGL renderer and the sample count of
   // the canvas framebuffer of this very context (reference.mjs checks them).
   const gl = res.renderer.getContext() as WebGL2RenderingContext;

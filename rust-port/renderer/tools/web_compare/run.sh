@@ -23,6 +23,9 @@
 #      frame only, so their ROI must fail).
 #      WEB_COMPARE_NO_RIVERS=1 (negative test of `rivers`: no river in the
 #      Rust frame, so the ribbon ROIs must fail).
+#      These negative tests (and WEB_COMPARE_WRONG_CLOUDS=1) set
+#      `webOnlyAllowed` in scene.json: a web object missing in Rust is then
+#      left to the ROIs; in any other run it fails the scene (`checkDrawOrder`).
 #      WEB_COMPARE_RIVER_OVERLAY=1 (diagnostic of `rivers`: units, selection,
 #      highlight and borders over the river on both sides; the draw
 #      order is compared where they overlap, `checkDrawOrder` of entry.ts).

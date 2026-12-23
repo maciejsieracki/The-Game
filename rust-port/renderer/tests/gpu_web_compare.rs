@@ -1429,6 +1429,18 @@ fn river_overlay(
     (batches, json)
 }
 
+/// Negative tests that leave out, move or replace objects of the Rust frame
+/// only. They set `webOnlyAllowed` in `scene.json`: `checkDrawOrder` of
+/// `entry.ts` then does not fail on a web object without a Rust counterpart, so
+/// that the ROIs decide. In any other run such an object is an error.
+const CHANGED_OBJECTS_ENV: [&str; 5] = [
+    "WEB_COMPARE_NO_RIVERS",
+    "WEB_COMPARE_DROP_OBJECT",
+    "WEB_COMPARE_DROP_LABEL",
+    "WEB_COMPARE_LABEL_SCALE",
+    "WEB_COMPARE_WRONG_CLOUDS",
+];
+
 /// `drawOrder` of `scene.json`: the river meshes and every transparent object
 /// of the Rust frame in the order the renderer draws them
 /// (`gpu::draw::draw_order`), as `[renderOrder, x, y, z, label]` with the world
@@ -2248,6 +2260,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         }
     }
     scene_json["drawOrder"] = draw_order_json(&batches, &cam, (frame_w, frame_h));
+    if let Some(name) = CHANGED_OBJECTS_ENV
+        .iter()
+        .find(|name| std::env::var_os(name).is_some())
+    {
+        scene_json["webOnlyAllowed"] = serde_json::json!(name);
+    }
     let draw = || {
         render_batches_with(
             &ctx, frame_w, frame_h, &batches, &cam, &lights, clear, &effects,

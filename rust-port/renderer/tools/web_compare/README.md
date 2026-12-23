@@ -842,8 +842,14 @@ covers only 5–12 % of the box, below the BAD% threshold of 12.
 `drawOrder` lists the river meshes and all transparent objects in the order of the
 Rust `draw_order`; the page compares it with the sorted render lists of three.js
 (`renderer.renderLists`) for every pair whose screen boxes overlap. A wrong pair
-fails the scene. Objects on one side only are counted, not failed (the web list is
-frustum culled; a missing object is the job of the ROIs).
+fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
+object with the same renderOrder and sort point within 1e-3): its pairs would drop
+out of the comparison, and the ROIs do not see a drawn object whose sort point is
+wrong. `webOnly` is 0 in all 35 medium and 31 high scenes. Negative tests that
+change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
+`_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
+`scene.json`, so they fail by their ROIs. Rust objects without a web counterpart
+(`rustOnly`) are only counted: the web list is frustum culled.
 
 - Rivers are opaque in the web (`scene.ts:2005-2029`), so they never take part in
   the transparent sort: they are drawn before clouds, highlight discs, ring,
@@ -855,7 +861,8 @@ frustum culled; a missing object is the job of the ROIs).
   river@8,10 has SSIM 0.8962: two 1-px rows of the stat plates are lost by
   SwiftShader. Against llvmpipe without MSAA (`WEB_COMPARE_ANGLE=gl-egl`) the same
   Rust frame has 0.9857 there, so it is the rasteriser.
-- Labels (`units*`, `cities*`, `labels_*`): 0 wrong pairs. 2 objects per unit scene
+- Labels (`units*`, `cities*`, `labels_*`): 0 wrong pairs. 2 objects per scene of
+  `units`, `units_era*` and `labels_max`
   are `ambiguous` (two parts of one token with the same sort point); their mutual
   order is not checked.
 - Fixed here: the port sorted by `z / w`, three r169 sorts by the clip `z` without
