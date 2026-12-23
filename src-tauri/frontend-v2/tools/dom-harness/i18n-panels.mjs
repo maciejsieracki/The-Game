@@ -261,6 +261,12 @@ try {
     m.redraw();
     const pl2 = snapshot(m.root);
     unsubscribe();
+    // K6 (runda 3): asercja PL-bajt — fragment sprzed zmiany musi występować dosłownie przed przełączeniem i po powrocie na PL.
+    for (const expected of scene.plExpect ?? []) {
+      for (const [stage, list] of [['PL', pl1], ['PL po powrocie', pl2]]) {
+        if (!list.some((text) => text.includes(expected))) fail(`${scene.id} (${stage}): PL-bajt — brak dosłownego fragmentu „${expected}”`);
+      }
+    }
 
     // K2: teksty Fluent faktycznie się zmieniają, a PL → EN → PL wraca do tych samych tekstów.
     const changed = en2.filter((text, i) => pl1[i] !== text).length;
@@ -283,6 +289,10 @@ try {
     for (const text of en2.filter((x) => isPolish(x))) {
       if (exceptionFor('untranslated', scene.id, text)) usedExceptions.add(`untranslated|${scene.id}|${text}`);
       else fail(`${scene.id}: polski tekst w EN po odczycie modułu, bez wyjątku: „${text}”`);
+    }
+    // K6 (runda 3): asercja EN po odczycie modułu — dokładny węzeł tekstu (detektor PL pomija tokeny z myślnikiem; podciąg trafiłby w tytuł wiersza).
+    for (const expected of scene.enExpect ?? []) {
+      if (!en2.some((text) => text === expected)) fail(`${scene.id} (EN po odczycie): brak węzła tekstu „${expected}” (dokładne dopasowanie)`);
     }
     // K2: surowe id i znaczniki braku klucza na każdym etapie.
     for (const [stage, list] of [['PL', pl1], ['EN', en1], ['EN po odczycie', en2], ['PL po powrocie', pl2]]) {

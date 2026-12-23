@@ -136,3 +136,14 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
+
+      # Dowod rozbieznosci zrzutu (PIX, K4 R-CLAUDE-D5-HARNESS-NEWGAME-STABILNOSC): tylko przy porazce harnessu
+      # (ten krok jest ostatni, wiec failure() = porazka kroku harnessu). Web/port/diff PNG + JSON; retencja 7 dni.
+      - name: Dowod rozbieznosci zrzutu nowej gry (tylko przy porazce)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newgame-pix-diag-${{ github.run_id }}-${{ github.run_attempt }}
+          path: src-tauri/frontend-v2/newgame-diag/
+          retention-days: 7
+          if-no-files-found: ignore

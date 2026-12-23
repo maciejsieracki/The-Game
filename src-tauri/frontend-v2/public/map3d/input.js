@@ -21,12 +21,14 @@
   }
 
   /**
-   * Keys that act in the `main` window too (web main.ts:43908-44040 @07d2fbd72): Space, Escape, N.
+   * Keys that act in the `main` window too (web main.ts:43908-44040 @07d2fbd72): Space, Escape, N;
+   * and 1, 2 of the "city or unit?" window (web ui/cityUnitPick.ts), which opens in `main` after a click here.
    * They carry the other fields its handlers read; Rust passes them on (gpu3d/window_keys.rs).
    */
   function isGameKey(e) {
     return e.key === 'Escape' || e.key === ' ' || e.code === 'Space'
-      || e.code === 'KeyN' || String(e.key).toLowerCase() === 'n';
+      || e.code === 'KeyN' || String(e.key).toLowerCase() === 'n'
+      || e.key === '1' || e.key === '2';
   }
 
   /** Maps one DOM event onto a WindowInput object, or null (ignored). */
