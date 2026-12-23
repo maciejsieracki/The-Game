@@ -95,6 +95,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 43. OKNO-MIASTO-CZY-JEDNOSTKA — [OPUS/low] WYSOKI PRIORYTET, po D2-34: klik własnego miasta z jednostkami w oknie 3D otwiera okno wyboru „miasto czy jednostka” jak web (frontend-v2 ui/cityUnitPick.ts); dziś nie da się zaznaczyć jednostki stojącej w mieście, także startowych (z D2-34). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-miasto-jednostka-fc@35db9059f
 44. SZTURM-PRZYCISK — [OPUS/low] po poz. 8: przycisk szturmu miasta we froncie wysyła StartSiegeStorm, 1:1 z webem (pin 07d2fbd72); dziś nikt nie wysyła tej komendy (z D2-8).
 45. BITWA-PANELE — [OPUS/low] po poz. 8: panele HTML bitwy jak web (statystyki oddziałów, ekran końca, łup), 1:1 z webem (pin 07d2fbd72) (z D2-8).
+46. WYBOR-MIASTO-JEDNOSTKA-PARYTET — [OPUS/low] okno wyboru „miasto czy jednostka” zamyka się na końcu tury tylko wtedy, gdy robi to web, a Spacja z okna 3D przy otwartym wyborze działa jak w webie (z D2-43, uwagi 2 i 3).
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
