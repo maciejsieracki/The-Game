@@ -239,6 +239,11 @@ pub trait LoopBody {
     /// `_activateUnit` (np. `_startRout` z okrążenia i pierwsze wejście `_fleeStep`, `:6055`, `:6117`, `:9845-9897`), trafiają
     /// do stanu od razu, więc zegary z okna marszu (trafienia wież) czytają je jak w pinie. Domyślnie bez efektu.
     fn after_start(&mut self, _unit: UnitRef, _st: &mut TurnSeqState) {}
+    /// Morale jednostki na scenie (dla ramki DTO, R-CLAUDE-R3D-D3-BITWA-DTO): `in_state` = morale ze stanu sterownika.
+    /// Domyślnie bez zmian; ciało produkcyjne dolicza okrążenie aktywacji w toku ([`ProdBody`]).
+    fn scene_morale(&self, _unit: UnitRef, in_state: f64) -> f64 {
+        in_state
+    }
     /// MARCH-INCREMENTAL-Q1 (D-MI-1): `done()` marszu krok po kroku zgłoszone w ostatnim [`LoopBody::fire_timer`]:
     /// jednostka i czas (ms) od bieżącej chwili do [`LoopTimer::BodyDone`] (`0` = teraz; cios/strzał = chwila skutku).
     /// Domyślnie brak.
@@ -5973,6 +5978,22 @@ impl<R: RollSource> LoopBody for ProdBody<R> {
         st.def.clone_from(&fa.def);
         fa.applied = true;
     }
+    /// R-CLAUDE-R3D-D3-BITWA-DTO (U4): web odejmuje morale okrążenia i skraca pasek na POCZĄTKU aktywacji (`:6112-6115`),
+    /// a stan sterownika dostaje je dopiero w `complete` ([`ProdPending::morale`]). Wartość wyłącznie dla ramki:
+    /// zasady czytają nadal stan. Ucieczka z okrążenia jest już w stanie ([`Self::after_start`]), więc bez korekty.
+    fn scene_morale(&self, unit: UnitRef, in_state: f64) -> f64 {
+        match &self.pending[side_ix(unit.side)][unit.idx] {
+            Some(p) if !p.flee && p.morale.to_bits() != p.morale_before.to_bits() => {
+                if in_state.to_bits() == p.morale_before.to_bits() {
+                    p.morale
+                } else {
+                    // Trafienie wieży w trakcie aktywacji zmieniło stan: odejmuje się od morale po okrążeniu.
+                    js_max(0.0, in_state - (p.morale_before - p.morale))
+                }
+            }
+            _ => in_state,
+        }
+    }
     fn take_march_done(&mut self) -> Option<(UnitRef, f64)> {
         self.march_done.take()
     }
@@ -10601,6 +10622,25 @@ mod march_incremental_tests {
         b.set_now(at);
         b.fire_timer(t[0].1, st);
         raf
+    }
+
+    /// R-CLAUDE-R3D-D3-BITWA-DTO (U4): morale okrążenia w ramce od startu aktywacji; stan bez zmian do `complete`.
+    #[test]
+    fn morale_okrazenia_w_ramce_od_startu_aktywacji() {
+        let (mut b, _st) = setup(3.0);
+        assert_eq!(b.scene_morale(A0, 50.0), 50.0, "bez aktywacji w toku");
+        pend(&mut b, false);
+        assert_eq!(b.scene_morale(A0, 50.0), 50.0, "aktywacja bez okrążenia");
+        let p = b.pending[0][0].as_mut().unwrap();
+        (p.morale_before, p.morale) = (50.0, 40.0);
+        assert_eq!(b.scene_morale(A0, 50.0), 40.0);
+        assert_eq!(b.scene_morale(D0, 50.0), 50.0, "tylko okrążona jednostka");
+        // Trafienie wieży w trakcie aktywacji odejmuje się od morale po okrążeniu, nie poniżej zera.
+        assert_eq!(b.scene_morale(A0, 45.0), 35.0);
+        assert_eq!(b.scene_morale(A0, 5.0), 0.0);
+        // Ucieczka z okrążenia: stan ma już nowe morale (`after_start`), bez drugiego odjęcia.
+        b.pending[0][0].as_mut().unwrap().flee = true;
+        assert_eq!(b.scene_morale(A0, 40.0), 40.0);
     }
 
     /// Pin `_fallBackStep` (`:7228-7243`): krok od razu, callback (faza kroków) `moveLeft > 0` = `_schedule(STEP_GAP_MS)`,

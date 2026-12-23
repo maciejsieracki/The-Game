@@ -287,5 +287,129 @@
     "lucznik"
    ]
   ]
+ },
+ {
+  "name": "otoczenie",
+  "mode": "realtime",
+  "seed": 1108697361,
+  "battleIndex": 1,
+  "teren": "rownina",
+  "world": {
+   "baza": "rownina",
+   "las": false,
+   "rzeka": false
+  },
+  "defCiv": "grecja",
+  "built": [
+   "palisada"
+  ],
+  "atk": [
+   [
+    "Konnica",
+    "jazda"
+   ],
+   [
+    "Konnica",
+    "jazda"
+   ],
+   [
+    "Konnica",
+    "jazda"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Taran",
+    "obleznicza"
+   ]
+  ],
+  "def": [
+   [
+    "Włócznik",
+    "wlocznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ]
+  ]
+ },
+ {
+  "name": "otoczenie_ucieczka",
+  "mode": "realtime",
+  "seed": 9985,
+  "battleIndex": 1,
+  "teren": "wzgorza",
+  "world": {
+   "baza": "wzgorza",
+   "las": false,
+   "rzeka": false
+  },
+  "defCiv": "grecja",
+  "built": [
+   "palisada"
+  ],
+  "atk": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Konnica",
+    "jazda"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Włócznik",
+    "wlocznik"
+   ],
+   [
+    "Taran",
+    "obleznicza"
+   ],
+   [
+    "Taran",
+    "obleznicza"
+   ]
+  ],
+  "def": [
+   [
+    "Włócznik",
+    "wlocznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ]
+  ]
  }
 ]

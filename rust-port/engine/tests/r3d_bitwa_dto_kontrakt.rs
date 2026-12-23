@@ -124,7 +124,8 @@ fn state(seed: u32, teren: &str, built: &[&str], atk: &[&str], def: &[&str]) -> 
 }
 
 /// Scenariusze strumienia: taran i brama, strzelcy i wieże, katapulta i wyłom w murze, wypad ze zmianą zwrotu
-/// atakującego (ramki między startem wypadu a ciosem), rozbicie atakującego w trakcie jego wypadu.
+/// atakującego (ramki między startem wypadu a ciosem), rozbicie atakującego w trakcie jego wypadu, obrońca otoczony
+/// (morale spada na starcie jego ciosu), obrońca rozbity przez otoczenie.
 fn scenarios() -> Vec<(&'static str, PlayableState)> {
     let (w, l, k, o) = ("Wojownik", "Łucznik", "Konnica", "Włócznik");
     vec![
@@ -175,6 +176,26 @@ fn scenarios() -> Vec<(&'static str, PlayableState)> {
                 "rownina",
                 &["palisada"],
                 &[w, w, w, w, w, "Taran"],
+                &[o, w, l, l, l],
+            ),
+        ),
+        (
+            "otoczenie",
+            state(
+                1_108_697_361,
+                "rownina",
+                &["palisada"],
+                &[k, k, k, w, "Taran"],
+                &[o, w, l, l, l],
+            ),
+        ),
+        (
+            "otoczenie_ucieczka",
+            state(
+                9985,
+                "wzgorza",
+                &["palisada"],
+                &[w, k, l, o, "Taran", "Taran"],
                 &[o, w, l, l, l],
             ),
         ),
