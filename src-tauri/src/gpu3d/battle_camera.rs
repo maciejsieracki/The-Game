@@ -1,0 +1,611 @@
+//! Keyboard control of the battle camera
+//! (R-CLAUDE-R3D-D2-KAMERA-BITWY-KLAWIATURA-20261223).
+//!
+//! The camera maths is the web code already ported in
+//! `civ_renderer::battle::view` ([`BattleView`]: `_onKeyZoom`, `_setPanKey`,
+//! `_tickZoom`, `_tickCameraPanKeys`, `_clampCamTarget`,
+//! `gra/src/battle/battleScene.ts:10765-10863` @07d2fbd72). This module feeds
+//! it with the window inputs and runs its frame on the camera the battle is
+//! drawn with.
+//!
+//! Speed: the web moves the camera by a fixed step per `requestAnimationFrame`
+//! callback (`:9279-9281`), not per second. Here it is one step per window
+//! frame: both follow the refresh rate of the monitor (the surface presents
+//! with Fifo), so on the same monitor the speed is the same. The world camera
+//! differs (`CameraController` scales its step to 60 frames per second).
+//! While nothing can be shown (minimised or covered window) the web gets no
+//! callbacks and the camera waits; the same holds here (`shown`).
+
+use civ_renderer::battle::field::BattleCamera;
+use civ_renderer::battle::view::{BattleView, Canvas};
+use civ_renderer::pick::hex::ClientRect;
+
+use super::battle::BattleOverlay;
+use super::camera::{CameraRig, WindowInput};
+use super::pacing::LoopState;
+
+/// Held pan keys and canvas state of one battle. A battle gets a new one, so
+/// no key is held when it opens (web: `_camPanKeys` is a field of the new
+/// `BattleScene`, `:2153`; its listeners live from the constructor to
+/// `dispose()`, `:3502-3504`, `:3771-3773`).
+#[derive(Debug, Clone)]
+pub struct BattleCameraControl {
+    view: BattleView,
+}
+
+impl BattleCameraControl {
+    /// The control of a battle that opens with `camera`.
+    #[must_use]
+    pub fn new(camera: BattleCamera) -> Self {
+        Self {
+            // The first frame takes the size of the canvas.
+            view: BattleView::new(camera, (0.0, 0.0)),
+        }
+    }
+
+    /// One window input: `keydown` / `keyup` of the pan keys and `keydown` of
+    /// the zoom keys. The camera itself moves in [`Self::frame`]. As in the
+    /// web, Ctrl/Alt/Shift are not checked, every `keydown` repeat zooms by
+    /// another step and a focus loss releases nothing. The 3D window has no
+    /// text fields (web: `isEditableTarget`, pan keys only).
+    pub fn input(&mut self, input: &WindowInput, drawn: &mut BattleCamera) {
+        match input {
+            WindowInput::KeyDown { key } => {
+                self.view.camera = *drawn;
+                self.view.on_key_zoom(key);
+                drawn.dist_target = self.view.camera.dist_target;
+                self.pan_key(key, true);
+            }
+            WindowInput::KeyUp { key } => self.pan_key(key, false),
+            _ => {}
+        }
+    }
+
+    fn pan_key(&mut self, key: &str, down: bool) {
+        if let Some(code) = pan_key_code(key) {
+            self.view.set_pan_key(code, down, false);
+        }
+    }
+
+    /// One frame of `_startLoop` (`_syncRendererSize`, `_tickZoom`,
+    /// `_tickCameraPanKeys`; the same in the deploy phase, `:9253-9255`, and
+    /// while paused). Returns `true` when the drawn picture changes.
+    pub fn frame(&mut self, canvas: &Canvas, drawn: &mut BattleCamera) -> bool {
+        let before = (drawn.position, drawn.quaternion);
+        self.view.camera = *drawn;
+        self.view.frame(canvas);
+        *drawn = self.view.camera;
+        (drawn.position, drawn.quaternion) != before
+    }
+}
+
+/// The DOM `KeyboardEvent.code` the web pan reads (`:10814-10825`) for the
+/// `key` (or `code`) of a [`WindowInput`], in any letter case: Shift and Caps
+/// Lock do not change a `code`, and `release_pan_keys` sends lower case.
+fn pan_key_code(key: &str) -> Option<&'static str> {
+    Some(match key.to_ascii_lowercase().as_str() {
+        "a" | "keya" => "KeyA",
+        "d" | "keyd" => "KeyD",
+        "w" | "keyw" => "KeyW",
+        "s" | "keys" => "KeyS",
+        "arrowleft" => "ArrowLeft",
+        "arrowright" => "ArrowRight",
+        "arrowup" => "ArrowUp",
+        "arrowdown" => "ArrowDown",
+        _ => return None,
+    })
+}
+
+/// The window as the canvas of the battle: whole CSS pixels, like
+/// `clientWidth` / `clientHeight`.
+#[must_use]
+pub fn canvas_of(rect: &ClientRect) -> Canvas {
+    Canvas::new(rect.width.round(), rect.height.round(), rect.left, rect.top)
+}
+
+/// One window frame of the battle camera; a move asks for a redraw, also when
+/// the battle animation stands still. `shown` = the last frame reached the
+/// screen (see the module docs).
+pub fn tick_battle_camera(
+    state: &mut LoopState,
+    battle: &mut BattleOverlay,
+    rig: &CameraRig,
+    shown: bool,
+) {
+    if shown && state.drawable() && battle.camera_frame(&canvas_of(&rig.client_rect())) {
+        state.camera_changed();
+    }
+}
+
+/// The expected numbers are computed here from the web formulas
+/// (`battleScene.ts` @07d2fbd72), not by the ported functions.
+#[cfg(test)]
+mod tests {
+    use super::super::camera::release_pan_keys;
+    use super::super::pacing::{FramePlan, LoopCmd};
+    use super::super::runtime::{handle_cmd, test_battle, test_world, tick_frame, World};
+    use super::super::scene::SessionScene;
+    use super::super::{parse_input, WINDOW_LABEL};
+    use super::*;
+    use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
+    use civ_renderer::battle::field::{BF_COLS, BF_ROWS};
+    use civ_view_model::BattleViewDto;
+    use std::sync::{Arc, Mutex};
+
+    // `:661-672`, `:755`: 68 x 156 tiles of 1.0, playable round(68/√2) = 48 by
+    // round(156/√2) = 110, centre tile (33, 77).
+    const START: (f64, f64) = (33.0, 77.0);
+    // `:3440-3443`.
+    const DIST: f64 = 110.0 * 0.92;
+    const DIST_MIN: f64 = 110.0 * 0.07;
+    const DIST_MAX: f64 = 156.0 * 1.65;
+    /// Height of the test window.
+    const H: f64 = 800.0;
+
+    /// `:10857-10860`: one frame of one held pan key.
+    fn step(dist: f64, h: f64) -> f64 {
+        dist * 1.2 / h * 14.0
+    }
+
+    fn close(a: f64, b: f64) {
+        assert!((a - b).abs() < 1e-9, "{a} != {b}");
+    }
+
+    fn battle_dto(deploy: bool, side: &str) -> BattleViewDto {
+        let n = usize::try_from(BF_COLS * BF_ROWS).expect("grid");
+        serde_json::from_value(serde_json::json!({
+            "setup": {
+                "grid": { "cols": BF_COLS, "rows": BF_ROWS, "tiles": vec![0; n] },
+                "desertPalette": false,
+                "siege": false,
+                "siegeCiv": "",
+                "deploy": deploy.then_some(side),
+                "playerSide": side,
+                "units": [],
+                "fort": { "kind": "none", "towerMaterial": null, "towerRows": [] }
+            }
+        }))
+        .expect("battle view dto")
+    }
+
+    /// The window loop of `thread_main` without GPU and surface.
+    struct Window {
+        engine: Arc<Mutex<EngineBridge<CivEngineAdapter>>>,
+        world: World,
+        rig: CameraRig,
+        state: LoopState,
+        now: f64,
+    }
+
+    impl Window {
+        fn new() -> Self {
+            let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+            let generation = engine
+                .lock()
+                .expect("engine lock")
+                .handle(BridgeRequest::new(
+                    "gpu3d-battle-camera",
+                    EngineCommand::CreateSession {
+                        params: Default::default(),
+                    },
+                ))
+                .expect("session")
+                .response
+                .session_generation
+                .expect("generation");
+            let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+            let mut rig = CameraRig::new(1280, 800);
+            let (w, h) = scene.map_size();
+            rig.set_map(w, h, generation);
+            rig.focus_hex(40, 33, Some(30.0));
+            let mut state = LoopState::new(1280, 800);
+            state.frame_ready();
+            Self {
+                engine,
+                world: test_world(scene),
+                rig,
+                state,
+                now: 0.0,
+            }
+        }
+
+        fn in_battle() -> Self {
+            let mut w = Self::new();
+            w.battle(Some(&battle_dto(false, "atk")));
+            w
+        }
+
+        fn battle(&mut self, dto: Option<&BattleViewDto>) {
+            test_battle(&mut self.world).sync(dto).expect("battle");
+        }
+
+        fn cmd(&mut self, cmd: LoopCmd) {
+            handle_cmd(
+                &mut self.state,
+                &mut self.world,
+                &mut self.rig,
+                &self.engine,
+                cmd,
+                |e| panic!("{e}"),
+            );
+        }
+
+        /// The payload of `input.js` through `gpu3d_input`'s parser.
+        fn key(&mut self, kind: &str, key: &str) {
+            let payload = serde_json::json!({ "kind": kind, "key": key });
+            let input = parse_input(WINDOW_LABEL, payload).expect("accepted");
+            self.cmd(LoopCmd::Input(input));
+        }
+
+        fn down(&mut self, key: &str) {
+            self.key("keyDown", key);
+        }
+
+        fn up(&mut self, key: &str) {
+            self.key("keyUp", key);
+        }
+
+        /// One loop iteration of `dt` seconds; the plan it ends with.
+        fn frame_dt(&mut self, dt: f64, shown: bool) -> FramePlan {
+            self.now += dt;
+            tick_frame(
+                &mut self.state,
+                &mut self.world,
+                &mut self.rig,
+                (dt, self.now),
+                shown,
+                &mut |e| panic!("{e}"),
+            );
+            let plan = self.state.plan();
+            if plan == FramePlan::Redraw {
+                self.state.frame_ready();
+            }
+            plan
+        }
+
+        fn frame(&mut self) -> FramePlan {
+            self.frame_dt(1.0 / 60.0, true)
+        }
+
+        fn cam(&mut self) -> BattleCamera {
+            *test_battle(&mut self.world).camera().expect("battle")
+        }
+
+        fn at(&mut self, x: f64, z: f64) {
+            let cam = self.cam();
+            close(cam.target.x, x);
+            close(cam.target.z, z);
+            // `_applyCamera` (`:10766-10774`): the drawn position follows.
+            let d = cam.dist * std::f64::consts::FRAC_1_SQRT_2;
+            close(cam.position.x, x);
+            close(cam.position.y, d);
+            close(cam.position.z, z + d);
+        }
+    }
+
+    #[test]
+    fn every_pan_key_moves_one_web_step_per_frame() {
+        let mut w = Window::in_battle();
+        let cam = w.cam();
+        close(cam.dist, DIST);
+        close(cam.dist_min, DIST_MIN);
+        close(cam.dist_max, DIST_MAX);
+        w.at(START.0, START.1);
+        let s = step(DIST, H);
+        close(s, 2.1252);
+        let (mut x, mut z) = START;
+        for (key, dx, dz) in [
+            ("a", -1.0, 0.0),
+            ("d", 1.0, 0.0),
+            ("w", 0.0, -1.0),
+            ("s", 0.0, 1.0),
+            ("A", -1.0, 0.0),
+            ("D", 1.0, 0.0),
+            ("W", 0.0, -1.0),
+            ("S", 0.0, 1.0),
+            ("ArrowLeft", -1.0, 0.0),
+            ("ArrowRight", 1.0, 0.0),
+            ("ArrowUp", 0.0, -1.0),
+            ("ArrowDown", 0.0, 1.0),
+        ] {
+            w.down(key);
+            assert_eq!(w.frame(), FramePlan::Redraw, "{key}: no new frame");
+            x += dx * s;
+            z += dz * s;
+            w.at(x, z);
+            w.up(key);
+            assert_eq!(w.frame(), FramePlan::Present, "{key}: released");
+            w.at(x, z);
+        }
+    }
+
+    #[test]
+    fn diagonal_opposite_and_double_keys_like_the_web() {
+        let mut w = Window::in_battle();
+        let s = step(DIST, H);
+        // Diagonal: both axes at full speed (not normalised).
+        w.down("w");
+        w.down("d");
+        w.frame();
+        w.at(START.0 + s, START.1 - s);
+        // `W` + `ArrowUp` share one flag: one speed, one release stops both.
+        w.up("d");
+        w.down("ArrowUp");
+        w.frame();
+        w.at(START.0 + s, START.1 - 2.0 * s);
+        w.up("ArrowUp");
+        assert_eq!(w.frame(), FramePlan::Present);
+        // Opposite keys cancel: no move, no frame.
+        w.down("a");
+        w.down("d");
+        assert_eq!(w.frame(), FramePlan::Present);
+        w.at(START.0 + s, START.1 - 2.0 * s);
+        // Caps Lock switched while `A` is held: `code` stays `KeyA`.
+        w.up("d");
+        w.up("A");
+        assert_eq!(w.frame(), FramePlan::Present);
+    }
+
+    #[test]
+    fn pan_stops_at_the_field_margin_and_then_draws_nothing() {
+        let mut w = Window::in_battle();
+        // `:10836-10844`: margin max(2, dist * 0.28), field (68-1) x (156-1).
+        let margin = DIST * 0.28;
+        w.down("d");
+        w.down("s");
+        for _ in 0..60 {
+            w.frame();
+        }
+        w.at(67.0 - margin, 155.0 - margin);
+        assert_eq!(w.frame(), FramePlan::Present, "at the edge: no new frame");
+        w.up("d");
+        w.up("s");
+        w.down("a");
+        w.down("w");
+        for _ in 0..60 {
+            w.frame();
+        }
+        w.at(margin, margin);
+    }
+
+    #[test]
+    fn zoom_keys_step_and_ease_like_the_web() {
+        for (keys, factor) in [
+            (["+", "=", "Add"], 0.88),
+            (["-", "_", "Subtract"], 1.0 / 0.88),
+        ] {
+            for key in keys {
+                let mut w = Window::in_battle();
+                w.down(key);
+                close(w.cam().dist, DIST);
+                let target = DIST * factor;
+                close(w.cam().dist_target, target);
+                let mut dist = DIST;
+                for _ in 0..5 {
+                    assert_eq!(w.frame(), FramePlan::Redraw, "{key}");
+                    dist += (target - dist) * 0.18;
+                    close(w.cam().dist, dist);
+                    w.at(START.0, START.1);
+                }
+                // Below 0.01 it snaps, then nothing is drawn any more.
+                for _ in 0..40 {
+                    w.frame();
+                }
+                assert_eq!(w.cam().dist.to_bits(), w.cam().dist_target.to_bits());
+                assert_eq!(w.frame(), FramePlan::Present);
+                // A repeat zooms by another step (web: no `e.repeat` check).
+                w.down(key);
+                close(w.cam().dist_target, target * factor);
+            }
+        }
+    }
+
+    #[test]
+    fn zoom_stops_at_the_web_limits() {
+        for (key, limit) in [("+", DIST_MIN), ("-", DIST_MAX)] {
+            let mut w = Window::in_battle();
+            for _ in 0..30 {
+                w.down(key);
+            }
+            close(w.cam().dist_target, limit);
+            for _ in 0..80 {
+                w.frame();
+            }
+            close(w.cam().dist, limit);
+            w.down(key);
+            assert_eq!(w.frame(), FramePlan::Present, "at the limit");
+        }
+        // Zoomed out the margin (72.072) is wider than half of the field: the
+        // web clamp then puts the target on the margin.
+        let mut w = Window::in_battle();
+        for _ in 0..30 {
+            w.down("-");
+        }
+        for _ in 0..80 {
+            w.frame();
+        }
+        w.down("a");
+        w.frame();
+        w.at(DIST_MAX * 0.28, START.1);
+    }
+
+    #[test]
+    fn step_is_per_window_frame_and_waits_while_nothing_is_shown() {
+        // Web: a fixed step per animation frame. At 144 Hz and at 30 Hz a
+        // frame moves the camera by the same step, so one second moves it 144
+        // or 30 steps, exactly as in a browser on that monitor.
+        let mut w = Window::in_battle();
+        let s = step(DIST, H);
+        w.down("a");
+        w.frame_dt(1.0 / 144.0, true);
+        w.at(START.0 - s, START.1);
+        w.frame_dt(1.0 / 30.0, true);
+        w.at(START.0 - 2.0 * s, START.1);
+        // Covered window: the browser stops the callbacks.
+        assert_eq!(w.frame_dt(1.0 / 60.0, false), FramePlan::Present);
+        w.at(START.0 - 2.0 * s, START.1);
+        // Minimised window.
+        w.cmd(LoopCmd::Resize {
+            width: 0,
+            height: 0,
+        });
+        assert_eq!(w.frame(), FramePlan::Idle);
+        w.at(START.0 - 2.0 * s, START.1);
+    }
+
+    #[test]
+    fn resize_and_dpi_change_the_step_like_client_height() {
+        let mut w = Window::in_battle();
+        w.down("a");
+        w.cmd(LoopCmd::Resize {
+            width: 1280,
+            height: 400,
+        });
+        assert_eq!(w.frame(), FramePlan::Redraw);
+        let x = START.0 - step(DIST, 400.0);
+        w.at(x, START.1);
+        // 400 px at 150% = 266.67 CSS px; `clientHeight` is 267. The world
+        // rig under the battle learns the DPI too.
+        w.cmd(LoopCmd::Input(WindowInput::ScaleFactor { scale: 1.5 }));
+        w.up("a");
+        w.down("d");
+        w.frame();
+        w.at(x + step(DIST, 267.0), START.1);
+    }
+
+    #[test]
+    fn deploy_phase_moves_the_camera_too() {
+        let mut w = Window::new();
+        w.battle(Some(&battle_dto(true, "atk")));
+        w.down("w");
+        assert_eq!(w.frame(), FramePlan::Redraw);
+        w.at(START.0, START.1 - step(DIST, H));
+    }
+
+    #[test]
+    fn focus_loss_keeps_the_keys_and_the_ui_window_releases_them() {
+        let mut w = Window::in_battle();
+        let s = step(DIST, H);
+        w.down("ArrowRight");
+        w.down("s");
+        w.cmd(LoopCmd::Input(WindowInput::Focus { focused: false }));
+        w.frame();
+        w.at(START.0 + s, START.1 + s);
+        for input in release_pan_keys() {
+            w.cmd(LoopCmd::Input(input));
+        }
+        assert_eq!(w.frame(), FramePlan::Present);
+    }
+
+    #[test]
+    fn world_camera_stands_during_a_battle_and_each_battle_starts_fresh() {
+        let mut w = Window::new();
+        let world = (w.rig.focus_state(), w.rig.view_proj());
+        // Held since before the battle: the new battle does not know the key
+        // until its next `keydown` repeat.
+        w.down("d");
+        w.battle(Some(&battle_dto(false, "atk")));
+        w.frame();
+        w.at(START.0, START.1);
+        w.down("d");
+        w.frame();
+        w.at(START.0 + step(DIST, H), START.1);
+        w.up("d");
+        for key in ["w", "-", "ArrowLeft", "+", "+"] {
+            w.down(key);
+            w.frame();
+            w.up(key);
+        }
+        assert_eq!((w.rig.focus_state(), w.rig.view_proj()), world);
+        // Wheel and drag must not reach the map under the battle either.
+        for input in [
+            WindowInput::Wheel {
+                x: 640.0,
+                y: 360.0,
+                delta_y: 100.0,
+            },
+            WindowInput::MouseDown {
+                button: 0,
+                x: 640.0,
+                y: 360.0,
+            },
+            // The first move only arms the drag, the second one pans.
+            WindowInput::MouseMove { x: 500.0, y: 300.0 },
+            WindowInput::MouseMove { x: 400.0, y: 250.0 },
+            WindowInput::MouseUp,
+        ] {
+            w.cmd(LoopCmd::Input(input.clone()));
+            w.frame();
+            assert_eq!(
+                (w.rig.focus_state(), w.rig.view_proj()),
+                world,
+                "{input:?} moved the world camera"
+            );
+        }
+        // Still held when the battle ends.
+        w.down("s");
+        w.frame();
+        w.battle(None);
+        w.up("s");
+        w.frame();
+        assert_eq!((w.rig.focus_state(), w.rig.view_proj()), world);
+        // The next battle: start camera, no key held.
+        w.battle(Some(&battle_dto(false, "def")));
+        w.frame();
+        w.at(START.0, START.1);
+        close(w.cam().dist_target, DIST);
+        // Without a battle the keys drive the world camera again.
+        w.battle(None);
+        w.down("d");
+        w.frame();
+        assert_ne!(w.rig.focus_state(), world.0);
+    }
+
+    #[test]
+    fn still_battle_draws_only_when_the_camera_moves() {
+        let mut w = Window::in_battle();
+        for _ in 0..5 {
+            assert_eq!(w.frame(), FramePlan::Present, "idle battle");
+        }
+        // Other battle keys, the mouse and the wheel are not camera keys here.
+        for key in ["v", "p", "h", "i", "r", "m", " ", "Escape", "Shift"] {
+            w.down(key);
+            assert_eq!(w.frame(), FramePlan::Present, "{key}");
+        }
+        w.down("w");
+        assert_eq!(w.frame(), FramePlan::Redraw);
+        w.up("w");
+        assert_eq!(w.frame(), FramePlan::Present);
+    }
+
+    /// The moved camera reaches the pixels of the battle frame.
+    #[test]
+    fn moved_camera_changes_the_battle_picture() {
+        let ctx = match civ_renderer::gpu::GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err) => {
+                eprintln!("SKIPPED [gpu3d battle camera]: {err}");
+                return;
+            }
+        };
+        let mut w = Window::in_battle();
+        let shot = |w: &mut Window| {
+            test_battle(&mut w.world)
+                .render(&ctx, 160, 100)
+                .expect("battle")
+                .expect("render")
+                .data
+        };
+        w.frame();
+        let start = shot(&mut w);
+        assert!(shot(&mut w) == start, "same camera, same picture");
+        w.down("d");
+        w.frame();
+        w.up("d");
+        let panned = shot(&mut w);
+        assert!(panned != start, "pan is visible");
+        w.down("+");
+        w.frame();
+        assert!(shot(&mut w) != panned, "zoom is visible");
+    }
+}

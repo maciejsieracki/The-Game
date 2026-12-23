@@ -32,6 +32,7 @@
 //! `gpu3d-report.json` to `CIV_GPU3D_OUT` (default `./gpu3d-out`) and exits.
 
 pub mod battle;
+pub mod battle_camera;
 pub mod camera;
 #[cfg(test)]
 mod e2e_tests;
