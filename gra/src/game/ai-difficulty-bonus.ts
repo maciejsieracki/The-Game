@@ -5,7 +5,7 @@
 
 import type { GameMap } from '../types/map';
 import type { City } from './cities';
-import { canFoundCity, MIN_CITY_DISTANCE } from './cities';
+import { canFoundCity, MIN_CITY_DISTANCE, MIN_CITY_DISTANCE_START_CITY_STATE } from './cities';
 import { isBarbarian } from './barbarians';
 import type { DifficultyParams } from './ai';
 import { hexDistance } from '../units/setup';
@@ -88,6 +88,7 @@ export function planMajorAiDifficultyStartBonuses(
   map: GameMap,
   cities: City[],
   qualifies: boolean,
+  futureOccupiedPositions: Array<{ q: number; r: number; isCityState: boolean }> = [],
 ): DifficultyBonusSpawnPlan {
   const empty: DifficultyBonusSpawnPlan = {
     units: [],
@@ -111,7 +112,7 @@ export function planMajorAiDifficultyStartBonuses(
 
   const cityCount = Math.max(0, Math.floor(params.startoweMiasta));
   if (cityCount > 0) {
-    const hex = pickBonusCityHex(map, cities, capitalQ, capitalR);
+    const hex = pickBonusCityHex(map, cities, capitalQ, capitalR, futureOccupiedPositions);
     if (hex) {
       for (let i = 0; i < cityCount; i++) {
         extraCities.push({ q: hex.q, r: hex.r, nameSuffix: i > 0 ? ` ${i + 1}` : '' });
@@ -182,6 +183,7 @@ export function pickBonusCityHex(
   cities: City[],
   capitalQ: number,
   capitalR: number,
+  futureOccupiedPositions: Array<{ q: number; r: number; isCityState: boolean }> = [],
 ): { q: number; r: number } | null {
   // P-AI-ZAKLADANIE-MIAST-TELEPORTACJA-Q1 (t_8c9c7f4f): promień poszukiwania ograniczony
   // do WŁASNEGO terytorium stolicy (cityTerritoryRadius, ta sama reguła co withinTerritory
@@ -211,6 +213,11 @@ export function pickBonusCityHex(
   for (const c of candidates) {
     const { ok } = canFoundCity(c.q, c.r, cities, map);
     if (!ok) continue;
+    const futureCollision = futureOccupiedPositions.some(pos => {
+      const minDist = pos.isCityState ? MIN_CITY_DISTANCE_START_CITY_STATE : MIN_CITY_DISTANCE;
+      return hexDistance(c.q, c.r, pos.q, pos.r) < minDist;
+    });
+    if (futureCollision) continue;
     const hx = map.hexes[`${c.q},${c.r}`];
     if (hx !== undefined && (hx.terenBazowy as string) === 'polarny') {
       if (polarFallback === null) polarFallback = { q: c.q, r: c.r };

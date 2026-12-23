@@ -12378,6 +12378,7 @@ async function boot(): Promise<void> {
     function grantDifficultyStartBonusesForMajorCapital(
       ownerId: number,
       capitalCity: City,
+      futureSpawnCities: Array<{ q: number; r: number; ownerId: number; name: string }> = [],
     ): void {
       if (difficultyBonusGrantedOwners.has(ownerId)) return;
       if (!clusterCapitalOwnerIds.has(ownerId)) return;
@@ -12385,6 +12386,11 @@ async function boot(): Promise<void> {
       grantStartingScout(ownerId, capitalCity.q, capitalCity.r);
 
       const params = loadDifficultyParams(data, aiDiffLevelForOwner(ownerId));
+      const futureOccupiedPositions = futureSpawnCities.map(sc => ({
+        q: sc.q,
+        r: sc.r,
+        isCityState: simplifiedDiplomacyOwners.has(sc.ownerId) || typCityCopyOwners.has(sc.ownerId),
+      }));
       const plan = planMajorAiDifficultyStartBonuses(
         capitalCity.q,
         capitalCity.r,
@@ -12392,6 +12398,7 @@ async function boot(): Promise<void> {
         map,
         cities,
         qualifiesForMajorAiDifficultyBonus(ownerId, isCityStateOwner(ownerId)),
+        futureOccupiedPositions,
       );
 
       for (const u of plan.units) {
@@ -12500,7 +12507,7 @@ async function boot(): Promise<void> {
           }
           seedCityOwnerDefaults(c);
           if (clusterCapitalOwnerIds.has(sc.ownerId)) {
-            grantDifficultyStartBonusesForMajorCapital(sc.ownerId, c);
+            grantDifficultyStartBonusesForMajorCapital(sc.ownerId, c, toSpawn.slice(toSpawn.indexOf(sc) + 1));
           }
           _scFounded++;
         } else {
