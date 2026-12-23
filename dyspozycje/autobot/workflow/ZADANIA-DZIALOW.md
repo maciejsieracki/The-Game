@@ -21,7 +21,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 12. CHMURY-PRESET — chmury w 3 presetach jakości vs web (scena clouds × presety). ↪ PRZEJĘTE 2026-12-23 przez orkiestratora (lokalny R-CLAUDE-R3D-CHMURY-PRESET-20261223, OPUS/low) ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r1, wip 37f267b9a
 13. WYBRZEZE-PIANA — kształt i kolor wybrzeży/płycizn vs web (ROI coast, high). ↪ PRZEJĘTE 2026-12-23 przez orkiestratora (lokalny R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223, OPUS/low) — FC PASS r1, czeka na runde 2 (konflikt list scen)
 14. SIATKA-HEKSOW — linie siatki heksów (jeśli web je rysuje w 3D) — parytet lub nie dotyczy.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (nie dotyczy, bez kodu) -fc rust-port-wip/claude-d1-siatka-heksow-fc@37dea5d01
-15. PODSWIETLENIE-ZASIEGU-HIGH — dyski zasięgu/ataku w high vs web. + sprawdzić, czy zasięg kultury i religii jest rysowany w renderer/src/gpu (uwaga D1-14).
+15. PODSWIETLENIE-ZASIEGU-HIGH — dyski zasięgu/ataku w high vs web. + sprawdzić, czy zasięg kultury i religii jest rysowany w renderer/src/gpu (uwaga D1-14).  ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261223
 16. JEDNOSTKI-WARIANTY-ERA — modele jednostek zależne od ery/cywilizacji vs web (scena units-era).  ✅ ZROBIONE 2026-12-23 (lokalnie) test K1 + 3 sceny units_era, wip b0fa82d43
 17. MIASTA-ROZMIAR — modele miast wg populacji/ery vs web (scena cities-size).  ↪ PRZEJĘTE przez orkiestratora 2026-12-23 R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223
 18. CUDA-MODELE-ROI — wszystkie modele cudów na mapie vs web (scena wonders).  ✅ ZROBIONE 2026-12-23 (lokalnie) 4 sceny cudów web_compare, 19/19 zgodne, wip 83038a7e2
@@ -45,7 +45,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 36. WEB-COMPARE-CLOUDS-LOW-HIGH — [OPUS/low] narzędzia web_compare: run.sh w high z WEB_COMPARE_SCENES=all pada na clouds_low (scena bez MSAA); poprawne pomijanie lub osobna referencja, bez zmiany progów.  ✅ ZROBIONE 2026-12-23 razem z poz. 25
 37. WZGORZE-KRAWEDZ-KADRU — [OPUS/low] w scenie general_ring_far przy lewej krawędzi kadru web rysuje bryłę wzgórza, a port płaski heks: przyczyna i naprawa (znalezisko D1-28).
 38. TABLICZKA-ODBLASK — [OPUS/low] tło, paski i ramka tabliczki jednostki bez słabego odblasku światła, który web ma na tym samym materiale: pomiar i parytet (znalezisko D1-28); zmieni istniejące klatki.
-39. PIERSCIEN-TRASA-KOLEJNOSC — [OPUS/low] na płaskim lądzie pierścień zaznaczenia i trasa rysują się w porcie w odwrotnej kolejności niż w webie (11 px medium, 13 px high; znalezisko D1-8): pozycja sortowania w f64; razem z poz. 15.
+39. PIERSCIEN-TRASA-KOLEJNOSC — [OPUS/low] na płaskim lądzie pierścień zaznaczenia i trasa rysują się w porcie w odwrotnej kolejności niż w webie (11 px medium, 13 px high; znalezisko D1-8): pozycja sortowania w f64; razem z poz. 15.  ▶ W TOKU 2026-12-23 razem z poz. 15
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
