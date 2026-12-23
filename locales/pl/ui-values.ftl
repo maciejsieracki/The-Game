@@ -10,25 +10,22 @@ val-stone = Kamień
 val-bronze = Brąz
 val-iron = Żelazo
 fpl-units = { $n ->
-    [1] { $shown } jednostka
-    [2] { $shown } jednostki
-    [3] { $shown } jednostki
-    [4] { $shown } jednostki
-   *[other] { $shown } jednostek
+    [one] { $shown } jednostka
+    [few] { $shown } jednostki
+    [many] { $shown } jednostek
+   *[other] { $shown } jednostki
   }
 fpl-cities = { $n ->
-    [1] { $shown } miasto
-    [2] { $shown } miasta
-    [3] { $shown } miasta
-    [4] { $shown } miasta
-   *[other] { $shown } miast
+    [one] { $shown } miasto
+    [few] { $shown } miasta
+    [many] { $shown } miast
+   *[other] { $shown } miasta
   }
 fpl-queues = { $n ->
-    [1] { $shown } kolejka
-    [2] { $shown } kolejki
-    [3] { $shown } kolejki
-    [4] { $shown } kolejki
-   *[other] { $shown } kolejek
+    [one] { $shown } kolejka
+    [few] { $shown } kolejki
+    [many] { $shown } kolejek
+   *[other] { $shown } kolejki
   }
 fpl-army = Armia — { $units }
 fpl-select-army = Zaznacz armię — { $units }
