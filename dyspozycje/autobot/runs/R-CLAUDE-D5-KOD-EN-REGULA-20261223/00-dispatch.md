@@ -42,3 +42,18 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK 2026-12-23 13:35 UTC — RUNDA 6, jawny wyjątek od limitu 5 rund
+
+Decyzja: orkiestrator (session_01Eq7NKGj1PasjUCd7VCtYbZ), 2026-12-23 13:34 UTC, wariant B. Uzasadnienie orkiestratora: Final Control r5 uznał kod za spełniający K1–K8, a czerwone CI wyszło dopiero po FC. To samo ID, licznik bez resetu: runda 6, ostatnia. Kolejna wymaga nowej decyzji.
+
+Fakt: przebieg code-language 51341238541 na 1814556a0 CZERWONY w kroku „Lint added lines (warn mode)”: `Cannot create a string longer than 0x1fffffe8 characters`, exit 1. BASE_SHA = same zera (pierwszy push nowej gałęzi), więc użyto fallbacku origin/main, a diff od main do gałęzi wip przekracza ok. 512 MiB.
+
+Zakres rundy 6 (tylko to):
+- R6-1: diff ograniczony w samym git do lintowanych katalogów i rozszerzeń (pathspec) i czytany strumieniowo, bez składania całości w jeden string. Wykrywanie linii przeniesionych i zmian nazw ma działać jak dotąd (dotychczasowe testy zielone).
+- R6-2: baza dla nowej gałęzi (BASE_SHA z samych zer): zamiast zawsze origin/main wybrać gałąź integracyjną, od której nowa gałąź odeszła najpóźniej. Kandydaci jawnie w workflow (co najmniej domyślna gałąź i rust-port-wip/civ3-*), wybór po merge-base z najmniejszą liczbą commitów do HEAD. Własna gałąź nie może być kandydatem. Brak kandydatów → domyślna gałąź.
+- R6-3: błąd rozmiaru, bufora lub samego git → LintError i kod 2 z czytelnym komunikatem, nigdy surowy stack trace.
+- R6-4: jedno zdanie w sekcji K8 raportu: różnica 725 linii = 246 (04e786472) + 479 (52d419e57), oba to zmiany nazw. Bez ponownych pomiarów historii.
+
+Dowód: odtworzyć błąd CI na starym skrypcie tym samym wywołaniem (zerowa baza, fallback origin/main, HEAD 1814556a0; potrzebny pełny klon, płytki /home/user/The-Game nie wystarczy), potem na nowym: kod 0, czas i pamięć. Drugi raz z wyborem bazy R6-2: podać wybraną bazę i liczbę trafień. Testy dla R6-1, R6-2 i R6-3 z mutacjami.
+Poza zakresem: słownik rdzeni, tryb error, zmiany wyłączeń.
