@@ -115,6 +115,7 @@ use civ_view_model as vm;
 
 use super::cities::{apply_city_fog, apply_wonder_fog, CityAdapterError, CityInputs, WonderInputs};
 use super::convert::{pick_hex, terrain};
+use super::decor_hide::solid_hidden_hexes;
 use super::fog::{FogReveal, FogRevealError, FogSets};
 use super::overlays::{
     overlay_layers, MapUiState, OverlayAdapterError, OverlayLayers, OverlayLayersInput,
@@ -326,6 +327,9 @@ pub struct FrameInputs {
     /// `setCityHexKeys(new Set(cities.map(c => keyOf(c.q, c.r))))`
     /// (`main.ts:14551`).
     pub city_hexes: HashSet<HexCoord>,
+    /// `decorHiddenHexKeys` of the frame ([`solid_hidden_hexes`] of cities,
+    /// placed wonders and improvements).
+    pub decor_hidden: HashSet<HexCoord>,
     /// The UI state the frame was built with.
     pub ui: MapUiState,
     /// `isSiegeMapPanelOpen()` the frame was built with.
@@ -409,6 +413,13 @@ impl FrameInputs {
         )?;
         overlays.units = UnitOverlayInputs::from_overlays_with_priority(&layers.overlays, priority)
             .with_siege_map_panel_open(siege_map_panel_open);
+        let city_hexes: HashSet<HexCoord> = layers.cities.iter().map(|c| pick_hex(c.hex)).collect();
+        let wonder_hexes = layers.wonders.iter().map(|w| pick_hex(w.hex));
+        let decor_hidden = solid_hidden_hexes(
+            m,
+            &layers.hex_state,
+            city_hexes.iter().copied().chain(wonder_hexes),
+        )?;
         Ok(Self {
             viewer: layers.viewer,
             turn: layers.turn,
@@ -422,7 +433,8 @@ impl FrameInputs {
             overlays,
             units: layers.units.clone(),
             stacks: layers.stacks.clone(),
-            city_hexes: layers.cities.iter().map(|c| pick_hex(c.hex)).collect(),
+            city_hexes,
+            decor_hidden,
             ui: *ui,
             siege_map_panel_open,
         })
@@ -495,17 +507,10 @@ impl MapScene {
         // 3. cityRenderer.sync + revolt (`:46143`, `render/cities.ts:541-599`).
         f.cities
             .sync_with_revolt(&mut self.cities, &mut self.revolt);
-        // hideDecorAtHex on every city and placed wonder hex
-        // (`main.ts:16211`, `:4312`): solids / coast of those hexes zeroed,
+        // hideDecorAtHex on city, placed wonder and improvement hexes
+        // ([`super::decor_hide`]): solids / coast of those hexes zeroed,
         // rebuilt only when the set changes.
-        let hidden: HashSet<HexCoord> = f
-            .cities
-            .cities
-            .iter()
-            .map(|c| HexCoord::new(c.q, c.r))
-            .chain(f.wonders.placed.iter().map(|w| HexCoord::new(w.q, w.r)))
-            .collect();
-        self.terrain.set_decor_hidden(&hidden);
+        self.terrain.set_decor_hidden(&f.decor_hidden);
         // 5. refreshSiegeMarkers (`:46151`, `:17521-17527`), getTopY =
         //    unitRenderer.topYAt(q, r) (`:17522`).
         let s = &f.overlays.sieges;
