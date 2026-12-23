@@ -38,7 +38,9 @@ const A = parseArgs(args)
 const has = (k) => typeof A[k] === 'string' && A[k].trim() !== ''
 const missing = REQUIRED.filter((k) => !has(k))
 if (missing.length) throw new Error(`AutoBot: brak wymaganych argumentów: ${missing.join(', ')}`)
-if (!KIND_DEFAULTS[A.workKind]) throw new Error(`AutoBot: workKind musi być "3d" albo "nie-3d", jest: ${A.workKind}`)
+// Object.hasOwn, nie KIND_DEFAULTS[A.workKind]: klucze z łańcucha prototypu („constructor”, „toString”,
+// „__proto__”) są truthy i przeszłyby walidację, a model i effort zostałyby undefined (R2-K2, K4).
+if (!Object.hasOwn(KIND_DEFAULTS, A.workKind)) throw new Error(`AutoBot: workKind musi być "3d" albo "nie-3d", jest: ${A.workKind}`)
 const START = A.start === undefined ? 'operator' : A.start
 if (!STARTS.includes(START)) throw new Error(`AutoBot: start musi być jednym z: ${STARTS.join(', ')}; jest: ${START}`)
 const RAW_ROUND = A.startRound === undefined ? 1 : A.startRound

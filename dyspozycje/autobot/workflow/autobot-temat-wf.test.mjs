@@ -119,6 +119,14 @@ test('K2: nieznany workKind i start dają czytelny błąd', async () => {
   await assert.rejects(run({ ...BASE, start: 'fc' }), (e) => /start/.test(e.message))
 })
 
+test('K2 (R2-K2 poprawka): workKind z łańcucha prototypu („constructor”, „toString”, „__proto__”) daje błąd z nazwą workKind, bez agenta', async () => {
+  for (const bad of ['constructor', 'toString', '__proto__']) {
+    const calls = []
+    await assert.rejects(run({ ...BASE, workKind: bad }, {}, calls), (e) => /workKind/.test(e.message), `workKind=${bad}`)
+    assert.equal(calls.length, 0, `agent wywołany mimo workKind=${bad}`)
+  }
+})
+
 test('K3: trailery pochodzą z args; brak wartości = brak trailera, nigdy cudza wartość', async () => {
   const { calls } = await run(BASE)
   const op = calls.find((c) => c.role === 'op').prompt
