@@ -25,9 +25,15 @@
 //! - odmowa (`finalizeAllianceObligationRefusals`): N4 `odmowa_obowiazku_sojuszu`, meta
 //!   `ostatniePrzewinienieWobecNas`, usuniecie traktatow z `treatiesBrokenByRefusal`.
 //!
+//! Gracz jako obowiazany sojusznik (web `pendingPlayer`, main.ts:23867-23940): honor sprawdzany przed galezia gracza
+//! (dla gracza `shouldHonorAllianceWarObligation` zwraca `true`, alliance-war-obligation.ts:40). Gracz trafia do
+//! `AllianceReport::pending_player` i NIE dolacza do wojny sam. Finalizacja odmow NIE jest odraczana: web wola `finalizeAllianceObligationRefusals` w tym samym, synchronicznym
+//! wywolaniu (`processPlayerQueue` konczy sie wywolaniem finalizacji), wiec odmowy AI zapisuja sie od razu.
 //! NIE zaimplementowane (kazdy skutek wypisany, nie pominiety po cichu; patrz `AllianceReport`):
-//! - gracz jako sojusznik (`pendingPlayer`, main.ts:23840-23860): web czeka na decyzje w skrzynce; w Rust
-//!   brak magazynu skrzynki, wiec odroczone finalizowanie odmow jest pominiete (cala lista pozostaje w raporcie),
+//! - wezwanie gracza w skrzynce (`enqueueAllianceWarCall`, main.ts:23940): brak magazynu skrzynki w Rust. Web
+//!   `treatiesBrokenByRefusal(obligations, joined)` (diplomacy-treaties.ts:358) nie wyklucza gracza, wiec traktat
+//!   z obowiazkiem wobec gracza jest zrywany w finalizacji jeszcze przed odpowiedzia; Rust robi to samo, a web
+//!   po zerwaniu wola `showHintMessage` i `syncRelationFromDeals(ME(), ally)` - tego skutku Rust nie ma,
 //! - `clearTruceEndOffer` tylko w meta (wpis skrzynki nie jest czyszczony), tempo wiarygodnosci
 //!   `applyDiploEventTracked` dla par z graczem (Rust: zdarzenie bez tempa),
 //! - `recordWarDeclarationEvent` (main.ts:10753): wpis karty zdarzen to pole `PlayableState`, nie `WarTurnState`,
@@ -90,9 +96,14 @@ pub struct AllianceFacts {
 pub struct AllianceReport {
     /// Sojusznicy dolaczeni do wojny (bez stron deklaracji), w kolejnosci web.
     pub joined: Vec<i64>,
-    /// Sojusznicy pominieci przez bramke R1/R2 (bez kary, bez dolaczenia).
+    /// Sojusznicy pominieci przez bramke R1/R2 (bez kary, bez dolaczenia). Web traktuje ich jak odmowe
+    /// (`finalizeAllianceObligationRefusals` nie wyklucza ich z odmow), wiec sa tez w `refused`.
     pub gate_skipped: Vec<i64>,
-    /// Gracz jest sojusznikiem obowiazanym: web czeka na decyzje w skrzynce; Rust nie ma skrzynki.
+    /// Sojusznicy-odmowcy, dla ktorych zapisano N4 `odmowa_obowiazku_sojuszu` i meta przewinienia (web
+    /// `finalizeAllianceObligationRefusals`), w kolejnosci obligations; jeden wpis na zdarzenie N4.
+    pub refused: Vec<i64>,
+    /// Gracz jest sojusznikiem obowiazanym, ktory honoruje obowiazek: web wstawia wezwanie do skrzynki
+    /// (`enqueueAllianceWarCall`); Rust nie ma skrzynki, wiec wezwanie nie jest zapisywane, a gracz nie dolacza.
     pub pending_player: bool,
 }
 
@@ -396,6 +407,7 @@ fn join_ally_to_war(
 }
 
 /// Web `finalizeAllianceObligationRefusals` (main.ts:23829): odmowa sojusznika AI, meta przewinienia, zerwanie traktatow.
+/// Zwraca odmowcow, dla ktorych zapisano N4 (jeden wpis na zdarzenie, w kolejnosci obligations).
 fn finalize_refusals(
     war: &mut WarTurnState,
     me_id: i64,
@@ -404,11 +416,12 @@ fn finalize_refusals(
     attacker: i64,
     victim: i64,
     turn: f64,
-) -> Result<(), WarTurnError> {
+) -> Result<Vec<i64>, WarTurnError> {
     let (n4, _) = alliance_credibility_values();
     let mut reg = CredibilityRegistry::from_meta(&war.opaque)
         .map_err(|e| WarTurnError::DiplStep(e.to_string()))?;
     let before = reg.clone();
+    let mut refused: Vec<i64> = Vec::new();
     for ob in obligations {
         let must = ob.must_declare_war_on.get() as i64;
         for ally_id in &ob.obligated_allies {
@@ -417,6 +430,7 @@ fn finalize_refusals(
                 continue;
             }
             reg.append_event(ally, CredibilityEvent::OdmowaObowiazkuSojuszu, n4, turn);
+            refused.push(ally);
             let betrayed = if must == attacker { victim } else { attacker };
             let pair = CivilizationPair::new(pid(ally), pid(betrayed));
             let mut meta = read_pair_meta(war)?.remove(&pair).unwrap_or_default();
@@ -439,7 +453,7 @@ fn finalize_refusals(
     if !broken.is_empty() {
         war.diplomacy.deals.retain(|d| !broken.contains(&d.id));
     }
-    Ok(())
+    Ok(refused)
 }
 
 /// Web `applyAllianceObligationsOnWar(attackerId, victimId)` (main.ts:23867). Wywolywane po `breakTreatiesOnWar`
@@ -477,16 +491,19 @@ pub fn apply_alliance_obligations_on_war(
                 joined.push(ally);
                 continue;
             }
-            // web: gracz (isMe) trafia do kolejki decyzji; Rust nie ma skrzynki, wiec tylko zaznaczenie.
-            if ally == facts.me_id {
-                report.pending_player = true;
-                continue;
-            }
+            // web: `!isMe(allyId) && interCivWarBlockedForAi(...)`; dla gracza bramka nie dziala (attacker == me).
             if inter_civ_war_blocked_for_ai(war, facts, ally, must, turn) {
                 report.gate_skipped.push(ally);
                 continue;
             }
+            // web: `aiHonorsAllianceWarObligation` liczone takze dla gracza, PRZED galezia `isMe` (main.ts:23867+);
+            // dla gracza (ally_id 0) wynik to zawsze `true`.
             if !ally_honors_obligation(war, facts, ally, must, declarer, victim) {
+                continue;
+            }
+            // web: honorujacy gracz trafia do kolejki decyzji (`pendingPlayer`), a nie dolacza sam.
+            if ally == facts.me_id {
+                report.pending_player = true;
                 continue;
             }
             join_ally_to_war(war, facts, ally, must, declarer, turn)?;
@@ -495,18 +512,17 @@ pub fn apply_alliance_obligations_on_war(
         }
     }
 
-    // web: przy oczekujacym graczu finalizacja odmow jest odroczona do jego decyzji (brak skrzynki w Rust).
-    if !report.pending_player {
-        finalize_refusals(
-            war,
-            facts.me_id,
-            &obligations,
-            &joined,
-            declarer,
-            victim,
-            turn,
-        )?;
-    }
+    // web: `finalizeAllianceObligationRefusals` wywolywane zawsze (przy pustej kolejce gracza od razu, przy
+    // niepustej po `processPlayerQueue`, w tym samym wywolaniu synchronicznym). Gracz jest pomijany w odmowach.
+    report.refused = finalize_refusals(
+        war,
+        facts.me_id,
+        &obligations,
+        &joined,
+        declarer,
+        victim,
+        turn,
+    )?;
     sync_brake_at_war_from_relations(war);
     Ok(report)
 }
@@ -555,4 +571,95 @@ pub fn sync_brake_at_war_from_relations(war: &mut WarTurnState) {
         .map(|(p, _)| pair_key(p.first.get() as i64, p.second.get() as i64))
         .collect();
     war.brake_phase.at_war = at_war;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::diplomacy::{ActiveDeal, Relation};
+
+    const HUMAN: i64 = 1;
+    const AI: i64 = 2;
+    const ALLY: i64 = 3;
+    const VICTIM: i64 = 4;
+
+    fn facts() -> AllianceFacts {
+        AllianceFacts {
+            me_id: HUMAN,
+            human_ids: [HUMAN].into_iter().collect(),
+            barbarians: BTreeSet::new(),
+            multiwar_enabled: false,
+            epochs: BTreeMap::new(),
+            power: [(HUMAN, 100.0), (AI, 100.0), (ALLY, 100.0), (VICTIM, 10.0)]
+                .into_iter()
+                .collect(),
+            peaceful: BTreeSet::new(),
+            peace_locked: BTreeSet::new(),
+        }
+    }
+
+    /// Deklarujacy AI ma pelny sojusz z graczem (`player_trust` = zaufanie gracza do AI) i z ALLY
+    /// (`ally_trust` = zaufanie ALLY do AI). Obie strony sa obowiazanymi sojusznikami wobec celu VICTIM.
+    fn war_with_alliances(player_trust: f64, ally_trust: f64) -> WarTurnState {
+        let mut war = WarTurnState::default();
+        let pair = |a: i64, b: i64| CivilizationPair::new(pid(a), pid(b));
+        war.diplomacy.set_relation(
+            pair(HUMAN, AI),
+            Relation::new(player_trust, 100.0, RelationStatus::Neutral),
+        );
+        war.diplomacy.set_relation(
+            pair(ALLY, AI),
+            Relation::new(ally_trust, 100.0, RelationStatus::Neutral),
+        );
+        war.diplomacy.deals.push(ActiveDeal::new(
+            TreatyKind::FullAlliance,
+            pid(AI),
+            pid(HUMAN),
+            0,
+            None,
+        ));
+        war.diplomacy.deals.push(ActiveDeal::new(
+            TreatyKind::FullAlliance,
+            pid(AI),
+            pid(ALLY),
+            0,
+            None,
+        ));
+        war
+    }
+
+    /// Web `applyAllianceObligationsOnWar`: honor gracza liczony przed galezia `isMe`. Honorujacy gracz daje
+    /// `pending_player`, odmowa AI idzie do `refused` i N4 zapisuje sie od razu (bez odraczania).
+    #[test]
+    fn honorujacy_gracz_daje_wezwanie_a_odmowa_ai_jest_zapisana() {
+        let mut war = war_with_alliances(100.0, 0.0);
+        let report = apply_alliance_obligations_on_war(&mut war, &facts(), AI, VICTIM, 45.0)
+            .expect("skutki sojuszy");
+        assert!(report.pending_player, "gracz honoruje -> wezwanie");
+        assert!(report.joined.is_empty(), "gracz nie dolacza sam");
+        assert_eq!(report.refused, vec![ALLY], "odmowa ALLY zapisana od razu");
+        let rejestr = CredibilityRegistry::from_meta(&war.opaque).expect("rejestr czytelny");
+        let n4: Vec<f64> = rejestr
+            .events_of(ALLY)
+            .iter()
+            .filter(|e| e.typ == CredibilityEvent::OdmowaObowiazkuSojuszu)
+            .map(|e| e.original_value)
+            .collect();
+        assert_eq!(n4, vec![-15.0], "N4 odmowy ALLY");
+        assert!(
+            rejestr.events_of(HUMAN).is_empty(),
+            "gracz nie dostaje N4 (web: isMe -> continue)"
+        );
+    }
+
+    /// Web `shouldHonorAllianceWarObligation`: `allyId === 0` (gracz) zwraca `true` przed progami
+    /// (alliance-war-obligation.ts:40). Gracz z zaufaniem 0 dostaje wezwanie tak samo jak z zaufaniem 100.
+    #[test]
+    fn gracz_dostaje_wezwanie_niezaleznie_od_zaufania_jak_web() {
+        let mut war = war_with_alliances(0.0, 0.0);
+        let report = apply_alliance_obligations_on_war(&mut war, &facts(), AI, VICTIM, 45.0)
+            .expect("skutki sojuszy");
+        assert!(report.pending_player, "web: honor gracza = true zawsze");
+        assert_eq!(report.refused, vec![ALLY], "odmowa ALLY nadal zapisana");
+    }
 }

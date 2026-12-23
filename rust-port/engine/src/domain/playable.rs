@@ -3799,6 +3799,8 @@ mod brake_war_advance_tests {
             0,
             None,
         ));
+        let przed =
+            CredibilityRegistry::from_meta(&game.state().war.opaque).expect("rejestr przed wojna");
         let declared_in = advance_until_war(&mut game);
         let war = &game.state().war;
         assert!(
@@ -3811,6 +3813,19 @@ mod brake_war_advance_tests {
             .expect("meta pary zapisana");
         assert_eq!(meta.wojna_od_tury, Some(f64::from(declared_in)));
         assert_eq!(meta.n1_zastosowany, Some(false));
+        // web `breakTreatiesOnWar(..., {bezKary: true})`: zerwanie NAP przez hamulec nie karze zadnej strony.
+        // Sprawdzane sa tylko zdarzenia dopisane po zerwaniu/wojnie: rejestr przed wojna zawiera juz nagrode
+        // `WieloletniPokoj` (tura 30, obie strony), ktora nie ma nic wspolnego z zerwaniem NAP.
+        let rejestr = CredibilityRegistry::from_meta(&war.opaque).expect("rejestr czytelny");
+        for owner in [HUMAN as i64, AI as i64] {
+            let przed_n = przed.events_of(owner).len();
+            let nowe = rejestr.events_of(owner).get(przed_n..).unwrap_or(&[]);
+            assert!(
+                nowe.iter()
+                    .all(|e| e.sign != crate::domain::credibility::EventSign::Penalty),
+                "bezKary: zerwanie NAP przez hamulec nie karze wlasciciela {owner}: {nowe:?}"
+            );
+        }
         let flags = war
             .opaque
             .get("aggressorFlagUntilByOwner")
@@ -4007,6 +4022,106 @@ mod brake_war_advance_tests {
         assert_eq!(
             credibility_value(&game, ALLY as i64, CredibilityEvent::OdmowaObowiazkuSojuszu),
             Some(-15.0)
+        );
+    }
+
+    /// Prowadzi tury az do wojny pary `a`-`b` (limit 20 tur). Zwraca ture wypowiedzenia.
+    fn advance_pair_until_war(game: &mut PlayableGame, a: u64, b: u64) -> u32 {
+        for _ in 0..20 {
+            game.advance_turn().expect("tura przechodzi");
+            if ally_relation(game, a, b) == Some(RelationStatus::War) {
+                return game.state().turn - 1;
+            }
+        }
+        panic!("hamulec nie wypowiedzial wojny pary w 20 turach");
+    }
+
+    const VICTIM: u64 = 4;
+
+    /// Cel wojny `VICTIM` i trzy strony sojuszy: AI (A) ma pelny sojusz z graczem i z ALLY. Kryzys A-VICTIM
+    /// (relacja ponizej progu), wiec wojna wybucha miedzy A a VICTIM. Gracz jest obowiazanym sojusznikiem
+    /// (sojusz z A), a ALLY z zaufaniem `ally_trust` do A odmawia (N4), o ile honor nie przechodzi progu.
+    fn player_ally_game(ally_trust: f64) -> PlayableGame {
+        let mut game = PlayableGame::new(StartGameParams {
+            seed: 11,
+            ..StartGameParams::default()
+        })
+        .expect("scenario");
+        add_city(&mut game, 900, AI, 5, 5);
+        add_city(&mut game, 902, ALLY, 9, 9);
+        add_city(&mut game, 904, VICTIM, 13, 13);
+        for _ in 0..39 {
+            game.advance_turn().expect("tura przed kryzysem");
+        }
+        let pair = |a: u64, b: u64| CivilizationPair::new(PlayerId::new(a), PlayerId::new(b));
+        game.state.war.diplomacy.set_relation(
+            pair(AI, VICTIM),
+            Relation::new(-100.0, -100.0, RelationStatus::Neutral),
+        );
+        game.state.war.diplomacy.set_relation(
+            pair(HUMAN, AI),
+            Relation::new(100.0, 100.0, RelationStatus::Neutral),
+        );
+        game.state.war.diplomacy.set_relation(
+            pair(ALLY, AI),
+            Relation::new(ally_trust, 100.0, RelationStatus::Neutral),
+        );
+        game.state.war.diplomacy.deals.push(ActiveDeal::new(
+            TreatyKind::FullAlliance,
+            PlayerId::new(AI),
+            PlayerId::new(HUMAN),
+            0,
+            None,
+        ));
+        game.state.war.diplomacy.deals.push(ActiveDeal::new(
+            TreatyKind::FullAlliance,
+            PlayerId::new(AI),
+            PlayerId::new(ALLY),
+            0,
+            None,
+        ));
+        game
+    }
+
+    /// Regresja: obecnosc gracza-sojusznika (obowiazek wobec wojny A-VICTIM) nie moze zgubic odmowy AI-sojusznika.
+    /// Przed poprawka `pending_player` pomijalo finalizacje odmow, wiec N4 i zerwanie traktatu ALLY nie zapisywaly sie.
+    #[test]
+    fn gracz_sojusznik_nie_gubi_odmowy_ai_sojusznika_przez_advance_turn() {
+        let mut game = player_ally_game(0.0);
+        advance_pair_until_war(&mut game, AI, VICTIM);
+        assert_eq!(
+            ally_relation(&game, AI, VICTIM),
+            Some(RelationStatus::War),
+            "wojna A-VICTIM z hamulca"
+        );
+        assert_ne!(
+            ally_relation(&game, ALLY, VICTIM),
+            Some(RelationStatus::War),
+            "ALLY z zaufaniem ponizej 20 odmawia wejscia do wojny"
+        );
+        assert_ne!(
+            ally_relation(&game, HUMAN, VICTIM),
+            Some(RelationStatus::War),
+            "gracz nie dolacza automatycznie (wezwanie, nie wojna)"
+        );
+        assert_eq!(
+            credibility_value(&game, ALLY as i64, CredibilityEvent::OdmowaObowiazkuSojuszu),
+            Some(-15.0),
+            "N4 odmowy ALLY zapisane mimo obecnosci gracza-sojusznika"
+        );
+        assert_eq!(
+            credibility_value(
+                &game,
+                HUMAN as i64,
+                CredibilityEvent::OdmowaObowiazkuSojuszu
+            ),
+            None,
+            "gracz nie dostaje N4 (web: isMe -> continue)"
+        );
+        assert!(
+            game.state().war.diplomacy.deals.iter().all(|d| d.parties
+                != CivilizationPair::new(PlayerId::new(AI), PlayerId::new(ALLY))),
+            "traktat AI-ALLY zerwany odmowa (treatiesBrokenByRefusal)"
         );
     }
 

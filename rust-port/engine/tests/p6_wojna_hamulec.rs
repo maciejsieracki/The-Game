@@ -1,17 +1,22 @@
-//! R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (runda 3): pomiar K4 i pelny zapis/odczyt sesji K5 dla wojny z hamulca.
+//! R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (runda 4): pomiar K4 i pelny zapis/odczyt sesji K5 dla wojny z hamulca.
 //!
 //! Sciezka produkcyjna: `PlayableGame::new(params)` + `found_first_city(None)` (wzor `tests/p6_sesja_ai_b.rs`).
 //! Ta sciezka zaklada stolice gracza oraz miasta AI z planu klastra (przy ziarnie 42: 35 graczy w stanie,
 //! 34 miasta poza graczem). `new_with_founded_start_city` NIE jest uzywana: to scenariusz testowy, ktory
 //! pomija rywali i miasta AI, wiec nie nadaje sie do pomiaru wojen hamulca.
 //!
-//! Liczba deklaracji hamulca = pary w `brake_phase.at_war` (kazda deklaracja wpisuje pare). Liczba relacji War
-//! = relacje o statusie `War` w `diplomacy.relations`. Zgodnosc: oba zbiory par sa rowne.
+//! Zrodlo zapisow wojny NIEZALEZNE od relacji: `set_war_start_meta` (brake_war_effects.rs) zapisuje `wojnaOdTury`
+//! w `diplomacyPairMeta` w turze wypowiedzenia, a sync `at_war` z relacji tej wartosci nie zmienia. Zbior zapisow =
+//! pary, ktorych `wojnaOdTury` zmienilo sie w danym `advance_turn`. Sojusznik dolaczony do wojny zapisuje
+//! `wojnaOdTury` tak samo (`charge_ally_declaration`) i ma relacje War, wiec trafia do zbioru razem z hamulcem.
+//! Kontrola: kazdy zapis musi miec relacje War w tej samej turze, a na koncu zbior zapisow = relacje War.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use civ_engine::domain::diplomacy::RelationStatus;
+use civ_engine::domain::turn_war_dipl_steps::KEY_PAIR_META;
 use civ_engine::{PlayableGame, StartGameParams};
+use serde_json::Value;
 
 type Para = (u64, u64);
 
@@ -41,15 +46,26 @@ fn ordered(a: u64, b: u64) -> Para {
     }
 }
 
-/// Pary z deklaracji hamulca (`brake_phase.at_war`, klucze `(i64, i64)`).
-fn declared_pairs(game: &PlayableGame) -> BTreeSet<Para> {
-    game.state()
-        .war
-        .brake_phase
-        .at_war
-        .iter()
-        .map(|&(a, b)| ordered(a as u64, b as u64))
-        .collect()
+/// `wojnaOdTury` per para z `diplomacyPairMeta` (klucz wiersza `"min-max"`, `write_pair_meta`).
+fn wojna_od_tury(game: &PlayableGame) -> BTreeMap<Para, f64> {
+    let rows: &[Value] = match game.state().war.opaque.get(KEY_PAIR_META) {
+        Some(Value::Array(rows)) => rows,
+        _ => &[],
+    };
+    let mut out = BTreeMap::new();
+    for row in rows {
+        let key = row.get(0).and_then(Value::as_str).expect("klucz pary");
+        let (a, b) = key.split_once('-').expect("klucz pary typu min-max");
+        let pair = ordered(a.parse().expect("id gracza"), b.parse().expect("id gracza"));
+        if let Some(turn) = row
+            .get(1)
+            .and_then(|meta| meta.get("wojnaOdTury"))
+            .and_then(Value::as_f64)
+        {
+            out.insert(pair, turn);
+        }
+    }
+    out
 }
 
 /// Pary, ktore w `diplomacy.relations` maja status `War`.
@@ -66,40 +82,65 @@ fn war_relation_pairs(game: &PlayableGame) -> BTreeSet<Para> {
 
 #[derive(Debug, PartialEq, Eq)]
 struct Pomiar {
-    deklaracje: BTreeSet<Para>,
+    /// Pary, ktorym `wojnaOdTury` zmienilo sie w jakims `advance_turn` (zapis wypowiedzenia wojny).
+    zapisy_wojny: BTreeSet<Para>,
+    /// Zapisy, dla ktorych relacja nie byla `War` po tej samej turze: (tura, para).
+    bez_relacji_war: Vec<(u32, Para)>,
+    /// Pary w relacji `War` na koniec pomiaru.
     relacje_war: BTreeSet<Para>,
 }
 
 fn measure_after_turns(turns: u32) -> Pomiar {
     let mut game = production_game(42);
+    let mut zapisy_wojny = BTreeSet::new();
+    let mut bez_relacji_war = Vec::new();
+    let mut poprzednio = wojna_od_tury(&game);
     for _ in 0..turns {
         game.advance_turn().expect("tura przechodzi");
+        let teraz = wojna_od_tury(&game);
+        let war_teraz = war_relation_pairs(&game);
+        let tura = game.state().turn;
+        for (pair, turn) in &teraz {
+            if poprzednio.get(pair) != Some(turn) {
+                zapisy_wojny.insert(*pair);
+                if !war_teraz.contains(pair) {
+                    bez_relacji_war.push((tura, *pair));
+                }
+            }
+        }
+        poprzednio = teraz;
     }
     Pomiar {
-        deklaracje: declared_pairs(&game),
+        zapisy_wojny,
+        bez_relacji_war,
         relacje_war: war_relation_pairs(&game),
     }
 }
 
-/// K4: nowa gra, ziarno 42, 40 tur, produkcyjna sciezka. Co najmniej jedna wojna z hamulca; kazda para z
-/// deklaracji ma relacje War i nie ma innych relacji War; dwa przebiegi daja identyczny stan.
+/// K4: nowa gra, ziarno 42, 40 tur, produkcyjna sciezka. Co najmniej jeden zapis wojny z hamulca; kazdy zapis ma
+/// relacje War w tej samej turze; zbior zapisow = zbior relacji War; dwa przebiegi daja identyczny stan.
 #[test]
 fn k4_deklaracje_hamulca_maja_relacje_war_produkcja_40_tur() {
     let first = measure_after_turns(40);
     let second = measure_after_turns(40);
     eprintln!(
-        "POMIAR K4 ziarno=42 tury=40 deklaracje_hamulca={} relacje_war={} pary={:?}",
-        first.deklaracje.len(),
+        "POMIAR K4 ziarno=42 tury=40 zapisy_wojny={} relacje_war={} pary={:?}",
+        first.zapisy_wojny.len(),
         first.relacje_war.len(),
-        first.deklaracje
+        first.zapisy_wojny
     );
     assert!(
-        !first.deklaracje.is_empty(),
-        "co najmniej jedna wojna z hamulca w 40 turach"
+        !first.zapisy_wojny.is_empty(),
+        "co najmniej jeden zapis wojny (wojnaOdTury) w 40 turach"
+    );
+    assert!(
+        first.bez_relacji_war.is_empty(),
+        "kazdy zapis wojny ma relacje War w tej samej turze, brak: {:?}",
+        first.bez_relacji_war
     );
     assert_eq!(
-        first.deklaracje, first.relacje_war,
-        "zbior par z deklaracji hamulca = zbior relacji War"
+        first.zapisy_wojny, first.relacje_war,
+        "zbior zapisow wojny = zbior relacji War"
     );
     assert_eq!(first, second, "dwa przebiegi daja identyczny stan");
 }
@@ -111,13 +152,17 @@ fn k5_zapis_i_odczyt_sesji_w_trakcie_wojny_z_hamulca() {
     let mut game = production_game(42);
     for _ in 0..40 {
         game.advance_turn().expect("tura przechodzi");
-        if !game.state().war.brake_phase.at_war.is_empty() {
+        if !war_relation_pairs(&game).is_empty() {
             break;
         }
     }
     assert!(
-        !declared_pairs(&game).is_empty(),
-        "wojna z hamulca istnieje przed zapisem"
+        !wojna_od_tury(&game).is_empty(),
+        "zapis wojny z hamulca (wojnaOdTury) przed zapisem"
+    );
+    assert!(
+        !war_relation_pairs(&game).is_empty(),
+        "relacja War przed zapisem"
     );
     let text = game.save_json().expect("zapis sesji w trakcie wojny");
     let (mut restored, _report) = PlayableGame::load_json(&text).expect("odczyt sesji");
@@ -151,9 +196,4 @@ fn k5_zapis_i_odczyt_sesji_w_trakcie_wojny_z_hamulca() {
             "pelny stan sesji po turze {step} po odczycie"
         );
     }
-    assert_eq!(
-        war_relation_pairs(&restored),
-        declared_pairs(&restored),
-        "wojna z hamulca po odczycie nadal zgodna z relacjami"
-    );
 }
