@@ -1,0 +1,94 @@
+{
+  "full": {
+    "pixels": 256000,
+    "mae": 0.2525559895833333,
+    "rmse": 3.907720556528661,
+    "badPct": 0.416796875,
+    "ssim": 0.9851210429792134,
+    "windows": 4000
+  },
+  "masked": {
+    "pixels": 255978,
+    "mae": 0.24875184586175375,
+    "rmse": 3.8796374140455177,
+    "badPct": 0.41175413512098696,
+    "ssim": 0.9852934492115263,
+    "windows": 3979
+  },
+  "maskedPct": 0.00859375,
+  "thresholds": {
+    "maeMax": 8,
+    "badPctMax": 12,
+    "ssimMin": 0.9
+  },
+  "framePass": true,
+  "roi": [
+    {
+      "h": 25,
+      "label": "improvement@10,8",
+      "w": 29,
+      "x": 197,
+      "y": 187,
+      "masked": {
+        "pixels": 725,
+        "mae": 0.312183908045977,
+        "rmse": 4.373956361564844,
+        "badPct": 0.41379310344827586,
+        "ssim": 0.9829478489905887,
+        "windows": 9
+      },
+      "pass": true
+    },
+    {
+      "h": 22,
+      "label": "improvement@12,5",
+      "w": 22,
+      "x": 209,
+      "y": 91,
+      "masked": {
+        "pixels": 484,
+        "mae": 0.2741046831955923,
+        "rmse": 2.716392438287936,
+        "badPct": 0,
+        "ssim": 0.9834205728022679,
+        "windows": 4
+      },
+      "pass": true
+    },
+    {
+      "h": 26,
+      "label": "improvement@13,10",
+      "w": 26,
+      "x": 427,
+      "y": 292,
+      "masked": {
+        "pixels": 676,
+        "mae": 0.020710059171597635,
+        "rmse": 0.5393765119990418,
+        "badPct": 0,
+        "ssim": 0.997865328389879,
+        "windows": 9
+      },
+      "pass": true
+    },
+    {
+      "h": 22,
+      "label": "improvement@15,7",
+      "w": 22,
+      "x": 428,
+      "y": 144,
+      "masked": {
+        "pixels": 484,
+        "mae": 0.08057851239669421,
+        "rmse": 1.2103206323358497,
+        "badPct": 0,
+        "ssim": 0.991635699940514,
+        "windows": 4
+      },
+      "pass": true
+    }
+  ],
+  "roiMissing": false,
+  "roiPass": true,
+  "pass": true
+}

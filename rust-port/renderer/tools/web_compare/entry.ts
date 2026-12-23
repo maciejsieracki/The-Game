@@ -1,4 +1,22 @@
 import { buildScene } from './render/scene';
+import * as THREE from 'three';
+// Map objects of main.ts (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2): the same pin
+// modules main.ts imports (main.ts:718-722, :729-731, :857-858, :885-902,
+// :1420, :1470); main.ts itself is not bundled (DOM / game state), its
+// functions are re-implemented 1:1 below.
+import { buildStyledResourceOverlay } from './render/styleResources';
+import { collapseToMergedMesh, countMeshesInGroup } from './render/mergeDecor';
+import { visibleZloze } from './map/deposit-era';
+import { computeRoadMask } from './map/road-network';
+import { hexHasRoad } from './map/road-movement';
+import { buildWioska, WIOSKA_OBOZ_LAYOUT } from './render/wioska-oboz';
+import { buildImprovementSectored, SECTOR_R_ELEVATED, type SectorReliefOpts } from './render/improvements';
+import { foodLayerFromAnimalDeposit, hexSuppressesDepositOverlay, improvementKeysForHex } from './game/terrain-improvements';
+import { GAME_MAP_RENDER_STYLE, reliefSurfaceSampler } from './render/mapRenderStyle';
+import { HEX_R, axialToWorld } from './render/hexutil';
+import { isWaterTerrain } from './units/setup';
+import { preservesHillRelief } from './game/relief-preserving-improvements';
+import { Nakladka, TerenBazowy } from './types/hex';
 import { CityRenderer } from './render/cities';
 import { UnitRenderer } from './render/units';
 import {
@@ -65,12 +83,151 @@ function leaderPortraitUrl(civId: string | null | undefined, era: number): strin
   }
   return null;
 }
+
+// ---------------------------------------------------------------------------
+// main.ts map objects (pin 07d2fbd72), for `scene.json` `mapObjects: true`.
+// Snapshot of one frame: `placedImprovements` = `hex.ulepszenia` (as the
+// Rust DTO), `showResourceDepositOverlay = true`, `overlayDepositEra = 1`,
+// `isLamaDepositVisibleForCiv` = true (Rust `ExternalInputs` of the test),
+// no fog. Hills with terraces are not used by the scenes (flat land).
+// ---------------------------------------------------------------------------
+function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer): void {
+  const keyOf = (q: number, r: number) => `${q},${r}`;
+  const placed = (k: string): string[] | undefined => map.hexes[k]?.ulepszenia ?? undefined;
+  // main.ts:3051-3094 compactDepositAtEdge
+  const DEPOSIT_EDGE_R = 0.62, DEPOSIT_TARGET_SPAN = 0.55;
+  const DEPOSIT_EDGE_R_ELEVATED = 0.80, DEPOSIT_TARGET_SPAN_ELEVATED = 0.34;
+  function compactDepositAtEdge(ov: THREE.Group, x: number, z: number, baseY: number, rotY: number,
+    surfaceY: ((x: number, z: number) => number) | null = null): void {
+    const edgeR = (surfaceY ? DEPOSIT_EDGE_R_ELEVATED : DEPOSIT_EDGE_R) * HEX_R;
+    const targetSpan = surfaceY ? DEPOSIT_TARGET_SPAN_ELEVATED : DEPOSIT_TARGET_SPAN;
+    let half = 0;
+    const bb = new THREE.Box3().setFromObject(ov);
+    if (!bb.isEmpty()) {
+      const cx = (bb.min.x + bb.max.x) / 2;
+      const cz = (bb.min.z + bb.max.z) / 2;
+      const maxSpan = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) || 1;
+      for (const ch of ov.children) {
+        const geo = (ch as THREE.Mesh).geometry;
+        if (geo) geo.translate(-cx, 0, -cz);
+      }
+      const depositDisplayScale = (ov.userData.depositDisplayScale as number) || 1;
+      const scale = Math.min(0.6, (targetSpan * HEX_R) / maxSpan) * depositDisplayScale;
+      ov.scale.setScalar(scale);
+      half = (maxSpan * scale) / 2;
+    }
+    let relief = 0;
+    if (surfaceY) {
+      relief = Infinity;
+      for (const dx of [-half, 0, half]) {
+        for (const dz of [-half, 0, half]) relief = Math.min(relief, surfaceY(dx, -edgeR + dz));
+      }
+      relief = Number.isFinite(relief) ? Math.max(0, relief) : 0;
+    }
+    ov.position.set(x, baseY + relief + 0.01, z - edgeR);
+    ov.rotation.y = rotY;
+  }
+  // main.ts:3100-3110 (lama visible, see above)
+  function isDepositOverlaySuppressed(n: Nakladka | undefined): boolean {
+    if (!n) return false;
+    return n === Nakladka.ZlozeBydla || n === Nakladka.ZlozeOwiec;
+  }
+  // main.ts:3126-3137
+  function mergedImprovementLayers(hexKey: string): string[] {
+    const hex = map.hexes[hexKey];
+    if (!hex) return [];
+    const keys = new Set<string>(improvementKeysForHex(hex));
+    const depositLayer = foodLayerFromAnimalDeposit(hex.nakladka);
+    if (depositLayer) keys.add(depositLayer);
+    for (const k of placed(hexKey) ?? []) keys.add(k);
+    return [...keys];
+  }
+  const OVERLAY_COLLAPSE_MIN_MESHES = 7;
+  // main.ts:3233-3264 rebuildResourceOverlays
+  for (const hex of Object.values(map.hexes) as any[]) {
+    if (isWaterTerrain(hex.terenBazowy)) continue;
+    const hasNakladka = hex.nakladka && hex.nakladka !== Nakladka.Brak && hex.nakladka !== Nakladka.Las;
+    const zlozeShown = visibleZloze(hex, 1);
+    if (!hasNakladka && !zlozeShown) continue;
+    const hexKey = keyOf(hex.coords.q, hex.coords.r);
+    if (isDepositOverlaySuppressed(hex.nakladka)) continue;
+    if (hexSuppressesDepositOverlay(hex, placed(hexKey))) continue;
+    const ov = buildStyledResourceOverlay(hex.nakladka, GAME_MAP_RENDER_STYLE, zlozeShown);
+    if (!ov) continue;
+    if (countMeshesInGroup(ov) >= OVERLAY_COLLAPSE_MIN_MESHES) collapseToMergedMesh(ov);
+    const { x, z } = axialToWorld(hex.coords.q, hex.coords.r, HEX_R);
+    const topY = units.topYAt(hex.coords.q, hex.coords.r);
+    const relief = reliefSurfaceSampler(hex.terenBazowy, hex.coords.q, hex.coords.r, map.seed, HEX_R);
+    compactDepositAtEdge(ov, x, z, topY, hex.coords.q * 1.3 + hex.coords.r * 0.7, relief);
+    ov.matrixAutoUpdate = false; ov.updateMatrix();
+    scene.add(ov);
+  }
+  // main.ts:16838-16875 keepsReliefUnderImprovement / improvementReliefOpts / improvementMeshPlacement
+  function keepsReliefUnderImprovement(hexKey: string, layers: readonly string[]): boolean {
+    const hex = map.hexes[hexKey];
+    if (!hex || layers.length === 0) return false;
+    const teren = hex.terenBazowy;
+    if (teren !== TerenBazowy.Wzgorza && teren !== TerenBazowy.Gory) return false;
+    if (layers.includes('tarasy')) return false;
+    const foodOnForest = hex.nakladka === Nakladka.Las && layers.some(k => k === 'farma' || k === 'bydlo');
+    if (foodOnForest) return false;
+    return preservesHillRelief(layers);
+  }
+  function improvementReliefOpts(q: number, r: number, layers: readonly string[]): SectorReliefOpts {
+    const hexKey = keyOf(q, r);
+    if (!keepsReliefUnderImprovement(hexKey, layers)) return {};
+    const hex = map.hexes[hexKey]!;
+    const surfaceY = reliefSurfaceSampler(hex.terenBazowy, q, r, map.seed, HEX_R);
+    if (!surfaceY) return {};
+    return { sectorR: SECTOR_R_ELEVATED, surfaceY };
+  }
+  function improvementMeshPlacement(q: number, r: number, layers: readonly string[]): number {
+    const hex = map.hexes[keyOf(q, r)];
+    const topY = units.topYAt(q, r);
+    if (!hex) return topY + 0.01;
+    if (layers.includes('tarasy') && hex.terenBazowy === TerenBazowy.Wzgorza) return topY;
+    return topY + 0.01;
+  }
+  const hexHasRoadAt = (q: number, r: number) => {
+    const hex = map.hexes[keyOf(q, r)];
+    return !!hex && hexHasRoad(hex);
+  };
+  // main.ts:16234-16251 syncLivestockAndPlacedMeshes → spawnImprovementMesh (:17043-17102)
+  for (const hex of Object.values(map.hexes) as any[]) {
+    const { q, r } = hex.coords;
+    const hexKey = keyOf(q, r);
+    const layers = mergedImprovementLayers(hexKey);
+    if (layers.length === 0) continue;
+    if (layers.includes('tarasy')) throw new Error('web_compare: tarasy layers are not part of the scenes');
+    const g = layers.length === 0 ? new THREE.Group()
+      : buildImprovementSectored(layers as any, 0xffd54a, undefined, HEX_R, improvementReliefOpts(q, r, layers), computeRoadMask(q, r, hexHasRoadAt));
+    collapseToMergedMesh(g);
+    const wp = axialToWorld(q, r, HEX_R);
+    g.position.set(wp.x, improvementMeshPlacement(q, r, layers), wp.z);
+    g.matrixAutoUpdate = false; g.updateMatrix();
+    scene.add(g);
+  }
+  // main.ts:3360-3399 syncVillageMeshes (no cities in these scenes)
+  for (const hex of Object.values(map.hexes) as any[]) {
+    if (!hex?.wioska?.istnieje) continue;
+    const { q, r } = hex.coords;
+    const g = buildWioska();
+    collapseToMergedMesh(g);
+    const wp = axialToWorld(q, r, HEX_R);
+    g.position.set(wp.x, units.topYAt(q, r), wp.z);
+    g.rotation.y = WIOSKA_OBOZ_LAYOUT.wioska.budynek.rotY;
+    g.matrixAutoUpdate = false; g.updateMatrix();
+    scene.add(g);
+  }
+}
 setCityMapBadgeCivSigil((id) => civIconSvg(id, 40));
 setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
 // Extra scene input (`scene.json` of tests/gpu_web_compare.rs,
 // R-CLAUDE-R3D-WEB-COMPARE-SCENY): fog sets for `setFog`, cities for
 // `CityRenderer.sync` (models, stat badges, hex outlines), units for
-// `UnitRenderer.sync` (tokens, stat plates). `{}` = map only.
+// `UnitRenderer.sync` (tokens, stat plates), `mapObjects` (improvements,
+// deposits, villages from map.json), `selection` (ring, highlight discs,
+// route). `{}` = map only.
 (async () => {
   const w = (window as any);
   const map = w.__MAP;
@@ -121,6 +278,20 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
       TERRITORY_BORDER_OPACITY,
       (o: number) => t.relationColor[o],
     ));
+  }
+  if (sc.mapObjects) {
+    // Improvements, deposits, villages (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2).
+    const units = new UnitRenderer(res.scene, map);
+    addMapObjects(res.scene, map, units);
+  }
+  if (sc.selection) {
+    // syncPlayerUnitSelectionOnMap order (main.ts:7119-7132): ring,
+    // highlight, route (units.ts:6524-6684), no turn labels.
+    const units = new UnitRenderer(res.scene, map);
+    const s = sc.selection;
+    units.setSelectionHex(s.hex[0], s.hex[1], s.owner);
+    units.setHighlight(new Set<string>(s.highlight));
+    units.setPathRoute(s.route);
   }
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');

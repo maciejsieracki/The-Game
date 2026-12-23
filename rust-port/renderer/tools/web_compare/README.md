@@ -169,6 +169,32 @@ Findings (within the thresholds, not fixed here):
 3. Badge / plate text: Chromium font rasterisation vs the Rust canvas port —
    sub-pixel differences of the glyphs.
 
+## Scenes 2 (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223)
+
+Six more scenes, all ROI scenes (`run.sh --list-roi-scenes`, `--require-roi`).
+The scene list is now the one-line `const SCENES` of
+`tests/gpu_web_compare.rs` (`#[rustfmt::skip]`), read by `run.sh
+--list-scenes` and the CI job.
+
+| scene | input (same on both sides) | ROI | negative test (`WEB_COMPARE_DROP_OBJECT=1`, Rust frame only) |
+|---|---|---|---|
+| `improvements` | `hex.ulepszenia` farma / kamieniolom / droga / kopalnia_miedzi on 4 flat hexes (`map.json` + `hexState`) | one per hex | first improvement left out |
+| `resources` | `hex.nakladka` zloze_konia / zloze_rudy / zloze_gliny on 3 flat hexes | one per hex | horse deposit left out (the clay pit alone stays under the thresholds: ROI SSIM 0.905) |
+| `villages` | `wioska.istnieje` / `village_present` on 3 flat hexes | one per hex | first village left out |
+| `coast` | the base map, close-up on 3 land hexes next to water | hex prism box × 1.25 | first coast hex flooded (deep sea) |
+| `clouds` | the base map, start camera (`addRobloxSkyDecor`, medium) | one per cloud puff in the frame | first puff left out |
+| `selection` | `setSelectionHex` + `setHighlight` (hex + 6 neighbours) + `setPathRoute` (3 steps, no turn labels) | ring / highlight / route | ring left out |
+
+Web side (`entry.ts`, `scene.json` `mapObjects: true`): the `main.ts`
+functions `rebuildResourceOverlays` (`:3233-3264`, `compactDepositAtEdge`
+`:3058-3094`), `spawnImprovementMesh` (`:17043-17102`, flat land: no
+terraces / decor hide) and `syncVillageMeshes` (`:3360-3399`) re-implemented
+1:1 over the pin modules they call (`main.ts` itself is not bundled);
+`showResourceDepositOverlay = true`, `overlayDepositEra = 1`, lama visible
+(as the Rust `ExternalInputs` of the test). `scene.json` `selection` →
+`UnitRenderer.setSelectionHex / setHighlight / setPathRoute` in the
+`syncPlayerUnitSelectionOnMap` order (`main.ts:7119-7132`).
+
 ## CI (R-CLAUDE-R3D-WEB-COMPARE-CI-20261222)
 
 Job `web-compare` of `.github/workflows/rust-renderer.yml` runs the same
@@ -240,3 +266,75 @@ asynchronous `Image.onload` repaints before the frame.
 | ROI city@10,8 | 0.88 → 0.67 | 5.98 → 4.44 | 0.46 → 0.25 | 0.9882 → 0.9916 |
 | ROI city@12,5 | 0.95 → 0.66 | 7.40 → 4.43 | 0.53 → 0.27 | 0.9849 → 0.9910 |
 | ROI city@13,10 | 1.43 → 0.80 | 9.26 → 3.16 | 0.63 → 0.06 | 0.9849 → 0.9937 |
+
+## Fonts (R-CLAUDE-R3D-FONTY-PARYTET-20261222)
+
+Web (pin `07d2fbd72`) ships no font: no `@font-face`, the badge / plate canvases
+use system stacks (`cityMapStatChip.ts:94,802-803,577,684,707`,
+`unitStatPlate.ts:609`, `unitOwnerEmblem.ts:284`, `units.ts:6394,6482,6700`):
+`700 22px Georgia, "Times New Roman", serif` (city name), `700 16px Arial…`
+(population), `700 13px` / `600 11px` / `bold 11px Arial…`, `"Segoe UI"` stacks
+(sigil `◆`, power digits `900`, emblem fallback). No `letterSpacing`, no
+`strokeText` on these labels; `textAlign` / `textBaseline` as in the Rust port.
+
+What the reference Chromium draws (`measureText` of a 22-character string in the
+web_compare Chromium, container 2026-12-23):
+
+| web stack | width | equal to |
+|---|---|---|
+| `700 22px Georgia, "Times New Roman", serif` | 241.39 | `"Liberation Serif"` (241.39); `"DejaVu Serif"` = 307.40 |
+| `700 16px Arial, Helvetica, sans-serif` | 189.40 | `"Liberation Sans"` (189.40) |
+| `bold 20px "Segoe UI Symbol", "Segoe UI", Arial, sans-serif` | 245.00 | `Inter` (245.00) |
+| `900 30px "Segoe UI", Arial, sans-serif` | 377.17 | not Liberation Sans (355.12) |
+
+So Georgia / Arial already resolve to the bundled Liberation faces
+(`raster::text::map_family`) exactly like the reference. `Segoe UI` resolves to
+Inter only because of this container's fontconfig alias (`Segoe UI` → Inter,
+package `fonts-inter`); the bundled mapping (owner decision D-TXT-1 = A,
+"browser without Windows fonts") sends it to Arial → Liberation Sans, and the
+Chromium fixtures of `tests/fixtures/text`, `overlay_web_parity`,
+`cityoverlay_web_parity`, `textmix_chromium`, … were recorded that way. A trial
+with Inter bundled for `Segoe UI` (Regular/Bold/Black, OFL 1.1) left every
+cities / units ROI metric bit-identical (no `Segoe UI` glyph in those scenes)
+and broke 20+ Chromium fixture tests, so it was not kept; changing it needs a
+new owner decision (and re-recorded fixtures).
+
+ROI before = after (no renderer change; crops web | Rust | |Δ|×4 in
+`dyspozycje/autobot/runs/R-CLAUDE-R3D-FONTY-PARYTET-20261222/wycinki/`):
+
+| ROI | MAE | BAD% | SSIM |
+|---|---|---|---|
+| city@10,8 | 0.67 | 0.25 | 0.9916 |
+| city@12,5 | 0.66 | 0.27 | 0.9910 |
+| city@13,10 | 0.80 | 0.06 | 0.9937 |
+| unit@10,8 | 0.30 | 0.22 | 0.9872 |
+| unit@12,5 | 0.19 | 0.20 | 0.9951 |
+| unit@13,10 | 0.81 | 0.81 | 0.9713 |
+| unit@15,7 | 0.78 | 0.53 | 0.9673 |
+
+The text residual in the crops is anti-aliasing only (|Δ| ≤ ~20 on glyph edges);
+the largest unit ROI residual is the health bar (R3D-PASKI-HIGH), not text.
+
+### Health bars of the unit plates (R-CLAUDE-R3D-PASKI-HIGH-20261223)
+
+The residual of the `units` ROIs is the gold divider between the movement and
+HP bars, not a parity error of the port. Checked against pin `07d2fbd72`
+(`unitStatPlate.ts`):
+
+- geometry: the plate, fills and divider project to the same pixels on both
+  sides (three `getWorldPosition().project(camera)` in Chromium vs
+  `project_to_pixel` in Rust: every node centre within 0.001 px);
+- constants, colours, render order 11/12/13, `depthTest: false`, mipmapped
+  sRGB background canvas (512 × 168, `LinearMipmapLinear`): identical;
+- the divider is `PLATE_DIVIDER_H = 0.020·HEX_R` ≈ 0.66 px tall in this
+  close-up. On two tokens its lower edge lands just above a pixel centre
+  (290.499 and 153.472 vs centres 290.5 / 153.5): llvmpipe (8 subpixel
+  bits) leaves the row out, SwiftShader under ANGLE still covers it, so the
+  web shows a gold row where Rust shows the trough. That is the rasteriser of
+  the reference, not the renderer; with MSAA (high) the same row is a partial
+  coverage difference.
+
+Emulating SwiftShader (1/16 px vertex snapping with the flipped tie rule) was
+tried and rejected: it moves other edges the other way (unit@12,5 medium MAE
+0.19 → 0.82) and would put a reference-specific rasteriser quirk into the
+game renderer. Thresholds are unchanged.

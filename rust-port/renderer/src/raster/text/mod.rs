@@ -38,6 +38,7 @@
 
 mod font;
 mod fonts;
+mod upper_table;
 
 use ab_glyph::{Font as _, GlyphId, OutlineCurve};
 use tiny_skia::PathBuilder;
@@ -280,12 +281,20 @@ fn utf16_lossy(units: &[u16]) -> String {
 }
 
 /// JS `String.prototype.toUpperCase` (locale-independent full Unicode case
-/// mapping, e.g. `ß` → `SS`). Rust's `str::to_uppercase` implements the same
-/// Unicode `SpecialCasing` + `UnicodeData` mapping; parity with V8 is
+/// mapping, e.g. `ß` → `SS`). Maps through the frozen V8 table in
+/// `upper_table.rs` instead of `str::to_uppercase`, whose Unicode version
+/// changes with the toolchain (1.100 gained U+0277, U+027C); parity is
 /// measured in `tests/text_upper.rs`.
 #[must_use]
 pub fn js_to_upper_case(s: &str) -> String {
-    s.to_uppercase()
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match upper_table::UPPER.binary_search_by_key(&c, |&(k, _)| k) {
+            Ok(i) => out.push_str(upper_table::UPPER[i].1),
+            Err(_) => out.push(c),
+        }
+    }
+    out
 }
 
 /// Appends the outline of `shaped` placed at user-space `(x, y)` (glyph

@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-R3D-CI-UNPIN-20261223 (3D: OPUS low wszystkie etapy)
+KONTEKST: TEXT-UPPER (35de82a27) uniezależnił js_to_upper_case od wersji std (tabela V8). Pin toolchaina 1.97.0 w .github/workflows/rust-renderer.yml (z WEB-COMPARE-CI) jest zbędny. CI-SCENY-HIGH naprawił odrzucany plik; pierwsze przebiegi po naprawie: web_compare i MSRV success, job „Format, clippy and tests (no GPU)” anulowany przez nowszy push.
+GOAL: (1) zdejmij pin 1.97.0 (wróć do stable jak przed WEB-COMPARE-CI, MSRV 1.87 bez zmian); (2) odczytaj przez gh api ostatnie zakończone przebiegi rust-renderer.yml na rust-port-wip/civ3-claude-20261220 (wszystkie 3 joby, conclusion, czasy); jeśli któryś job jest czerwony — przyczyna z logów (gh api .../jobs/<id>/logs) i poprawka w allowliście. Tylko odczyt GitHub, bez rerun.
+DOWÓD: actionlint rc=0; lokalnie fmt/clippy/test renderera na najnowszym stable dostępnym w kontenerze (rustup) zielone; tabela przebiegów w raporcie.
+ALLOWLISTA: .github/workflows/rust-renderer.yml, rust-port/renderer/** (tylko jeśli najnowszy stable zgłasza nowe lint/fmt), runs/<ID>/. NIE dotykać src-tauri.
+BRAMKI: actionlint, renderer fmt/clippy -D warnings/test (stable najnowszy i 1.87 MSRV build z gpu), diff --check. CARGO_TARGET_DIR prywatny, usuwany.

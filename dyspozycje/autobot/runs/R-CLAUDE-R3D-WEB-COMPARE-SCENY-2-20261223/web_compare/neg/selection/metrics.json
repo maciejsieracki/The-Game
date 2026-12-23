@@ -1,0 +1,78 @@
+{
+  "full": {
+    "pixels": 256000,
+    "mae": 0.596609375,
+    "rmse": 6.784417654940376,
+    "badPct": 0.93359375,
+    "ssim": 0.9733797325118183,
+    "windows": 4000
+  },
+  "masked": {
+    "pixels": 255977,
+    "mae": 0.5920584010803054,
+    "rmse": 6.761994069462436,
+    "badPct": 0.9289897139196099,
+    "ssim": 0.9736412594145897,
+    "windows": 3978
+  },
+  "maskedPct": 0.008984375,
+  "thresholds": {
+    "maeMax": 8,
+    "badPctMax": 12,
+    "ssimMin": 0.9
+  },
+  "framePass": true,
+  "roi": [
+    {
+      "h": 61,
+      "label": "selection",
+      "w": 69,
+      "x": 200,
+      "y": 160,
+      "masked": {
+        "pixels": 4209,
+        "mae": 9.65233230379346,
+        "rmse": 33.594453603250145,
+        "badPct": 9.931100023758612,
+        "ssim": 0.6486846954494584,
+        "windows": 56
+      },
+      "pass": false
+    },
+    {
+      "h": 142,
+      "label": "highlight",
+      "w": 179,
+      "x": 144,
+      "y": 123,
+      "masked": {
+        "pixels": 25415,
+        "mae": 1.9581611908977639,
+        "rmse": 14.140387340334684,
+        "badPct": 1.837497540822349,
+        "ssim": 0.9385387067210802,
+        "windows": 371
+      },
+      "pass": true
+    },
+    {
+      "h": 26,
+      "label": "route",
+      "w": 190,
+      "x": 228,
+      "y": 172,
+      "masked": {
+        "pixels": 4939,
+        "mae": 3.4372005129243437,
+        "rmse": 16.855801377836855,
+        "badPct": 2.125936424377404,
+        "ssim": 0.9103341613817276,
+        "windows": 68
+      },
+      "pass": true
+    }
+  ],
+  "roiMissing": false,
+  "roiPass": false,
+  "pass": false
+}

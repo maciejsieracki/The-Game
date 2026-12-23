@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-R3D-CIENIE-CACHE-20261223 (3D: OPUS low wszystkie etapy)
+KONTEKST: uwaga FC JAKOSC-PRESETY / AA-PRESETY: w ścieżce presetów jakości (rust-port/renderer, quality.rs i okolice) mapa cieni jest liczona co klatkę bez cache, mimo że CIENIE-MGLA-B wprowadził cache (web: renderer.shadowMap.autoUpdate=false + needsUpdate przy zmianie sceny/światła).
+GOAL: NAJPIERW web (pin 07d2fbd72): kiedy web ustawia shadowMap.needsUpdate (zmiana obiektów, kamery?, preset jakości, rozmiar mapy cieni). Potem w rendererze: mapa cieni przeliczana tylko w tych samych warunkach, także w ścieżce presetów i przy przełączaniu jakości (low/medium/high); licznik przeliczeń jako diagnostyka.
+DOWÓD: test: N klatek bez zmian sceny → 0 przeliczeń cieni po pierwszej; zmiana presetu/obiektów → dokładnie 1; obraz klatki z cache == bez cache (piksel w piksel lub MAE ≈ 0); czas klatki przed/po na dużej mapie 168x120 (offscreen).
+ALLOWLISTA: rust-port/renderer/src/**, rust-port/renderer/tests/**, runs/<ID>/. NIE dotykać src-tauri (trwają GRANICE r3 i KAMERA-SKOK) ani .github.
+BRAMKI: renderer z gpu i bez, run.sh all rc=0 (progi bez zmian), clippy -D warnings, fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany.
