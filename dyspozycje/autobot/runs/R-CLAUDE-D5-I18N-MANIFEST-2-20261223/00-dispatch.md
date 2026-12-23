@@ -46,3 +46,13 @@ DECYZJA-1 (29 literałów newGameFlow.ts w i18n-visible-text.allow.json): warian
 K7 (nowe). Każdy z 29 literałów sklasyfikowany w raporcie, z miejscem użycia (plik:linia): (a) identyfikator lub wartość wewnętrzna, (b) tłumaczony przy rysowaniu (wskazać wywołanie), (c) widoczny po polsku także w EN = dług. Dla grupy (c) dowód z harnessu lub kodu, że gracz to widzi, i lista do poz. 12 (I18N-TEKSTY-UI-B). Tłumaczenia w tym temacie nie dodawać.
 DECYZJA-2: zmiana definicji sha newGameFlow.ts (postać po odwróceniu nakładką, jak w pozostałych plikach) jest dopuszczalna, jeśli Evaluator potwierdzi, że bajty pliku różnią się tylko importem. Uzasadnienie wyłączeń na poziomie pliku i klasy wystarcza, gdy każda klasa ma podaną liczbę linii.
 K4 wymaga testu: „mutacje ręczne” nie wystarczą, bramka wzrostu ma mieć test uruchamiany z node --test.
+
+## DOPISEK 2026-12-23 11:30 UTC — rozstrzygnięcie działu po rundzie 3 (sprawa techniczna, R-PROC §10)
+
+DECYZJA-3 (pkt 6 Final Control r2, K4). Bramka zostaje przy porównaniu z manifestem; osobnego poziomu bazowego NIE dodajemy. K4 czytać tak: wzrost liczby linii wyłączonych bez zmiany manifestu czerwieni `npm run check`, a podniesienie liczby wymaga w manifeście klasy z uzasadnieniem i sumy zgodnej z liczbą. Taki wzrost jest jawny w diffie, czyli nie jest „po cichu”. Drugi plik z liczbami można by zmienić tym samym commitem, więc nic by nie dodał. To doprecyzowanie, nie zmiana progu.
+
+DECYZJA-4 (luka K4). 12 pinowanych plików z różnicą wobec weba i bez sprawdzanej liczby mieści się w GOAL („każda pinowana kopia”) i trzeba je objąć w tym temacie: buildModeHud 31, diploListHud 15, diploUiSkin 11, diplomacyAudience 195, diplomacyNegotiationModal 25, diplomacyPanel 3, empireDetailPanel 146, buildingAdapter 82, hexContextTooltip 386, hud 39, minimapHud 4, unitReplacePicker 9. Dla każdego: onlyPort i onlyPortCount wobec źródła weba, klasy z uzasadnieniem i sumą równą liczbie, ta sama bramka co overlayDomPorts i test mutacyjny (linia bez wpisu → exit ≠ 0). Pliki src/ i dotychczasowe sha bez zmian.
+
+DECYZJA-5. 10 niepinowanych plików z adaptacjami oraz różnica zachowania GEN_STATUS są poza tym tematem; dział wpisze je do rejestru. Nie są podstawą do FAIL.
+
+DECYZJA-6. Trailer commitów: `Co-Authored-By: Claude <noreply@anthropic.com>`; istniejących commitów nie przepisywać. Nie jest podstawą do FAIL.
