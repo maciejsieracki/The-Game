@@ -41,12 +41,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Pinned instead of @stable: stable 1.100.1 (Unicode tables newer than
-      # the V8/ICU of the pin) uppercases U+0277 and U+027C, which broke
-      # tests/text_upper.rs (whole_unicode_table_agrees_on_european_scripts,
-      # CI run 51124271187).  1.97.0 is the toolchain the port is verified on.
-      - name: Install Rust 1.97.0 with quality tools
-        uses: dtolnay/rust-toolchain@1.97.0
+      - name: Install stable Rust with quality tools
+        uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
 
@@ -113,8 +109,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install Rust 1.97.0
-        uses: dtolnay/rust-toolchain@1.97.0
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
 
       - uses: actions/setup-node@v4
         with:
