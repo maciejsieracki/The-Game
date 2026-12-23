@@ -12,7 +12,7 @@
 //! engine `render_frame::territory_view`); the renderer only draws the group
 //! the frame built ([`crate::view::territory_border_group`]).
 
-use super::draw::{BatchTopology, MeshBatch};
+use super::draw::{geometry_bounds_center, BatchTopology, MeshBatch};
 use super::objects::batch_material;
 use crate::models::misc::{OverlayGroup, OverlayKind, OverlayObject};
 use crate::view::MapScene;
@@ -65,6 +65,10 @@ fn object_batch(label: String, o: &OverlayObject) -> Option<MeshBatch> {
         colors,
         material,
         render_order: o.render_order,
+        // The bands are transparent (`MeshBasicMaterial { transparent: true }`,
+        // `rangeOverlay.ts:783-785`), so three r169 `projectObject` orders them by
+        // `geometry.boundingSphere.center` (TRASA-MAE rule, as in `objects.rs`).
+        sort_center: geometry_bounds_center(&g.positions),
     })
 }
 
