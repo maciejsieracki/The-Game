@@ -430,3 +430,25 @@ test('M20: port-web-diff: znak inny niż „+” i „−” nie liczy się jako
   assert.match(bledy[0], /^ZNAK src\/ui\/przyklad\.ts: znak "x"/);
   assert.match(bledy[1], /^ZNAK src\/ui\/przyklad\.ts: znak "-"/);
 });
+
+// D5-33 N3 (K5): gołe „Nazwa,” oznaczone klasą IMP poza blokiem import { … } from w źródle = czerwień z nazwą pliku.
+test('M19 (N3): gołe „Nazwa,” w klasie IMP bez bloku importu w źródle czerwieni KLASA-TREŚĆ', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      const i = ngfIndex(o, 'PORT-kod-lokalny');
+      assert.ok(i >= 0, 'brak wpisu PORT-kod-lokalny w newGameFlow.ts');
+      f.odziedziczone[i][1] = '  NazwaBezImportuD533,';
+      f.odziedziczone[i][2] = 'IMP-test-n3';
+      f.odziedziczoneKlasy['PORT-kod-lokalny'] -= 1;
+      f.odziedziczoneKlasy['IMP-test-n3'] = 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /KLASA-TREŚĆ src\/ui\/newGameFlow\.ts \(portDomUI3B, odziedziczone\): wpis \+"  NazwaBezImportuD533,".*w klasie IMP-test-n3 nie jest linią importu.*brak bloku import/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});

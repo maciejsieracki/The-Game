@@ -24,6 +24,9 @@
  *   KLASY     każda klasa z wpisów ma uzasadnienie (≥ 40 znaków, bez etykiety „pozostałość”); klasy w uzasadnieniach
  *             i reason.klasy są tym samym zbiorem; liczność per klasa z wpisów = reason.klasy; suma klas = onlyPortCount.
  *
+ * D5-33 (runda 1): ZAKRES = 12 z DECYZJA-4 + 21 plików bez wpisu w manifeście (sekcja „brak-wpisu-manifestu”,
+ *   ledger jest ich jedynym rejestrem pinu; ich kompletność pilnuje verify-port-completeness.mjs).
+ *
  * Użycie (z `src-tauri/frontend-v2/`): node tools/verify-repin-r4-exclusions.mjs [--no-git]
  * `--no-git` pomija WEB i DIFF (jawny komunikat NIE_ZMIERZONO); bez tej flagi brak obiektu git to błąd.
  */
@@ -38,7 +41,9 @@ import { portMinusWeb } from './port-web-diff.mjs';
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const LEDGER_PATH = new URL('./repin-r4-exclusions.json', import.meta.url);
 export const MIN_UZASADNIENIE = 40;
-export const ZAKRES = [
+/** Sekcja ledgera dla plików bez wpisu w żadnym manifeście (D5-33): ledger jest ich jedynym rejestrem pinu. */
+export const BRAK_WPISU = 'brak-wpisu-manifestu';
+export const ZAKRES_DECYZJA4 = [
   'src/ui/buildModeHud.ts',
   'src/ui/diploListHud.ts',
   'src/ui/diploUiSkin.ts',
@@ -52,11 +57,37 @@ export const ZAKRES = [
   'src/ui/minimapHud.ts',
   'src/ui/unitReplacePicker.ts',
 ];
+/** D5-33 (runda 1): 21 plików adaptacji bez wpisu w manifeście; strażnik verify-port-completeness.mjs. */
+export const ZAKRES_PIN_RESZTA = [
+  'src/ui/diplomacyAcceptanceBalance.ts',
+  'src/ui/diplomacyTradeBasket.ts',
+  'src/ui/entityCards/improvementAdapter.ts',
+  'src/ui/entityCards/technologyAdapter.ts',
+  'src/ui/entityCards/unitAdapter.ts',
+  'src/ui/preBattle.ts',
+  'src/ui/scienceHubHud.ts',
+  'src/ui/sciencePicker.ts',
+  'src/ui/techDiscoveryNotice.ts',
+  'src/ui/techTreeView.ts',
+  'src/ui/cityUxFrame.ts',
+  'src/ui/civBrandDisplay.ts',
+  'src/ui/entityCards/registry.ts',
+  'src/ui/icons/brandAssets.ts',
+  'src/ui/leaderPortraits.ts',
+  'src/ui/perfReport.ts',
+  'src/ui/power-labels.ts',
+  'src/ui/sceneTimingReport.ts',
+  'src/ui/techUnlockParse.ts',
+  'src/ui/uiParams.ts',
+  'src/ui/unitMiniPreview.ts',
+];
+export const ZAKRES = [...ZAKRES_DECYZJA4, ...ZAKRES_PIN_RESZTA];
 const SIGNS = new Set(['+', '−']);
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
 /** Wczytuje sekcję manifestu wskazaną jako `plik:sekcja[.sekcja2]` (sekcja może mieć pole `files`). */
 export function locateSection(sekcja, rootDir = ROOT) {
+  if (!sekcja.includes(':')) return null; // BRAK_WPISU: brak sekcji w manifeście
   const [file, path] = sekcja.split(':');
   const man = JSON.parse(readFileSync(join(rootDir, 'tools', file), 'utf8'));
   let node = man;
@@ -84,7 +115,9 @@ export function checkEntry(entry, { port, web, section, localesDir }) {
   const errs = [];
   const p = entry.path;
   // PIN
-  if (!section) {
+  if (entry.sekcja === BRAK_WPISU) {
+    // Plik bez wpisu w manifeście: ledger jest jedynym rejestrem pinu; kompletność pilnuje verify-port-completeness.mjs.
+  } else if (!section) {
     errs.push(`PIN ${p}: brak sekcji „${entry.sekcja}” w manifeście`);
   } else {
     if (entry.sekcja.startsWith('repin-ui2-')) {
@@ -168,7 +201,7 @@ export function checkLedger(ledger, io, { noGit = false } = {}) {
   const sciezki = files.map((f) => f.path);
   const oczek = new Set(ZAKRES);
   if (sciezki.length !== ZAKRES.length || new Set(sciezki).size !== sciezki.length || sciezki.some((s) => !oczek.has(s)) || ZAKRES.some((s) => !sciezki.includes(s))) {
-    errs.push(`ZAKRES: ledger ma ${files.length} wpisów, oczekiwano dokładnie ${ZAKRES.length} ścieżek z DECYZJA-4 (każda raz)`);
+    errs.push(`ZAKRES: ledger ma ${files.length} wpisów, oczekiwano dokładnie ${ZAKRES.length} ścieżek (DECYZJA-4 + D5-33, każda raz)`);
   }
   let wyl = 0;
   let webOk = 0;

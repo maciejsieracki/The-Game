@@ -305,13 +305,30 @@ const lineDelta = (a, b) => {
  * linia albo same nawiasy, średniki i przecinki.
  */
 const TRESC_KLASY = [
-  ['IMP-', /^\s*import\b|^\s*\}\s*from\s+['"][^'"]+['"];?\s*$|^\s*(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,\s*$/, 'importu (import … / } from … / specyfikator z przecinkiem)'],
+  ['IMP-', /^\s*import\b|^\s*\}\s*from\s+['"][^'"]+['"];?\s*$/, 'importu (import … / } from …); gołe specyfikatory „Nazwa,” sprawdza kontekst bloku importu'],
   ['KOMENT-', /^\s*(\/\/|\/\*|\*)/, 'komentarza (// albo /* albo *)'],
   ['STRUKT-', /^[\s(){}\[\];,]*$/, 'pustej linii albo samych nawiasów, średników i przecinków'],
 ];
-const trescBlad = (path, who, s, l, k) => {
+/** Linie wewnątrz bloków `import { … } from …` (N3 r5: specyfikator z przecinkiem liczy się jako import tylko w bloku). */
+const importBlockLines = (text) => {
+  const out = new Set();
+  for (const m of text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from/g)) {
+    for (const ln of m[1].split('\n')) out.add(ln.trim());
+  }
+  return out;
+};
+const SPECYFIKATOR = /^\s*(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,\s*$/;
+/** `zrodla()` zwraca teksty źródeł (port i web) do sprawdzenia kontekstu importu; wywoływane tylko gdy trzeba. */
+const trescBlad = (path, who, s, l, k, zrodla = () => []) => {
   const w = TRESC_KLASY.find(([p]) => k.startsWith(p));
-  if (!w || w[1].test(l)) return null;
+  if (!w) return null;
+  // Gołe `Nazwa,` jest specyfikatorem importu tylko wewnątrz bloku import { … } from w źródle (N3 r5), nie każdym `foo,`.
+  if (w[0] === 'IMP-' && SPECYFIKATOR.test(l) && !/^\s*import\b|^\s*\}\s*from\s/.test(l)) {
+    const key = l.trim();
+    if (zrodla().some((t) => typeof t === 'string' && importBlockLines(t).has(key))) return null;
+    return `KLASA-TREŚĆ ${path} (${who}): wpis ${s}${JSON.stringify(l).slice(0, 90)} w klasie ${k} nie jest linią ${w[2]} (brak bloku import { … } from z tą linią w źródle)`;
+  }
+  if (w[1].test(l)) return null;
   return `KLASA-TREŚĆ ${path} (${who}): wpis ${s}${JSON.stringify(l).slice(0, 90)} w klasie ${k} nie jest linią ${w[2]}`;
 };
 const fmtDelta = (d) => [...d].map(([l, n]) => (n > 0 ? '+' : '−') + Math.abs(n) + ' ' + JSON.stringify(l));
@@ -372,11 +389,11 @@ for (const f of man.portDomUI3B ?? []) {
   for (const msg of badSigns([...(f.onlyWeb ?? []), ...onlyE0, ...inhE0.map(([s, l]) => [s, l])], f.path)) fail(msg);
   for (const [i, [s, l]] of onlyE0.entries()) {
     const k = Array.isArray(f.onlyPortKlasa) ? f.onlyPortKlasa[i] : undefined;
-    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, onlyPort', s, l, k) : null;
+    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, onlyPort', s, l, k, () => [buf.toString('utf8'), webSrc(f.src)?.toString('utf8')]) : null;
     if (msg) fail(msg);
   }
   for (const [s, l, k] of inhE0) {
-    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, odziedziczone', s, l, k) : null;
+    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, odziedziczone', s, l, k, () => [buf.toString('utf8'), webSrc(f.src)?.toString('utf8')]) : null;
     if (msg) fail(msg);
   }
   const web = webSrc(f.src);

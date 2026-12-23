@@ -5,7 +5,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { checkEntry, checkLedger, locateSection, webSource, ROOT, LEDGER_PATH, ZAKRES } from './verify-repin-r4-exclusions.mjs';
+import { checkEntry, checkLedger, locateSection, webSource, ROOT, LEDGER_PATH, ZAKRES, ZAKRES_DECYZJA4, ZAKRES_PIN_RESZTA, BRAK_WPISU } from './verify-repin-r4-exclusions.mjs';
 import { pinnedBytes, OVERLAY_MARK } from './i18n-overlay.mjs';
 
 const ledger = JSON.parse(readFileSync(LEDGER_PATH, 'utf8'));
@@ -36,16 +36,28 @@ const mustFail = (errs, parts, label) => {
   for (const part of parts) assert.ok(errs.some((e) => e.includes(part)), `${label}: brak komunikatu z „${part}” w:\n${errs.join('\n')}`);
 };
 
-test('stan bieżący: 12 plików DECYZJA-4, zero błędów z web z git', () => {
+test('stan bieżący: 12 plików DECYZJA-4 + 21 plików D5-33, zero błędów z web z git', () => {
   const r = checkLedger(ledger, io());
   assert.deepEqual(r.errs, []);
   assert.equal(r.n, ZAKRES.length);
   assert.equal(r.webOk, ZAKRES.length);
+  assert.equal(ZAKRES_DECYZJA4.length, 12);
+  assert.equal(ZAKRES_PIN_RESZTA.length, 21);
   // r4 (zarzut 3): +2 linie importów stockResourceText (empireDetailPanel, buildingAdapter); pozostałe zamiany linii bez zmiany liczby.
-  assert.equal(r.wyl, 948);
+  // D5-33: +1256 linii klas dla 21 plików bez wpisu w manifeście (suma 948 + 1256).
+  assert.equal(r.wyl, 2204);
 });
 
-test('zakres: ledger ma dokładnie 12 ścieżek z DECYZJA-4', () => {
+test('D5-33: 21 nowych plików ma sekcję brak-wpisu-manifestu i nie ma ich w żadnym manifeście', () => {
+  for (const p of ZAKRES_PIN_RESZTA) {
+    const e = byPath(ledger, p);
+    assert.ok(e, `brak wpisu ledgera ${p}`);
+    assert.equal(e.sekcja, BRAK_WPISU);
+  }
+  assert.equal(locateSection(BRAK_WPISU), null);
+});
+
+test('zakres: ledger ma dokładnie 33 ścieżki (12 DECYZJA-4 + 21 D5-33)', () => {
   assert.deepEqual(ledger.files.map((f) => f.path).sort(), [...ZAKRES].sort());
 });
 
@@ -176,4 +188,23 @@ test('--no-git: bez źródła weba bramka działa bez WEB/DIFF i zgłasza wszyst
   const r = checkLedger(ledger, io(), { noGit: true });
   assert.deepEqual(r.errs, []);
   assert.equal(r.webOk, 0);
+});
+
+// D5-33 (K2): mutacja w każdym z 21 nowych plików (dopisana linia bez wpisu) = czerwień z nazwą pliku.
+for (const p of ZAKRES_PIN_RESZTA) {
+  test(`D5-33 K2 mutacja ${p}: dopisana linia = czerwień z nazwą pliku`, () => {
+    const f = byPath(ledger, p);
+    const port = Buffer.concat([readFileSync(ROOT + f.path), Buffer.from('\nconst mutacjaD533Bez = 1;\n')]);
+    const r = checkLedger(ledger, io({ port: { [f.path]: port } }));
+    mustFail(r.errs, [p, 'mutacjaD533Bez'], `K2 ${p}`);
+    assert.ok(r.errs.some((e) => e.includes(p) && e.startsWith('SHA ')), `K2 ${p}: brak czerwieni SHA z nazwą pliku`);
+  });
+}
+
+test('D5-33: sekcja brak-wpisu nie wymaga pinu w manifeście, ale zmiana sha portu jest czerwienią', () => {
+  const f = byPath(ledger, 'src/ui/civBrandDisplay.ts');
+  const bad = { ...f, portSha256: '0'.repeat(64) };
+  const errs = checkEntry(bad, { port: readFileSync(ROOT + f.path), web: webSource(f.pin, f.src), section: null, localesDir: undefined });
+  mustFail(errs, ['SHA src/ui/civBrandDisplay.ts'], 'sha brak-wpisu');
+  assert.ok(!errs.some((e) => e.startsWith('PIN ')), 'brak-wpisu nie powinien dawać czerwieni PIN');
 });
