@@ -15,7 +15,7 @@ Pozycja 27 D6, tylko odczyt. Runda 1/5.
 | # | Mechanika | Web (wyzwalacz) | Rust w sesji | Co już jest w Rust (klocki) | Ocena |
 |---|---|---|---|---|---|
 | 1 | Auto-eksploracja zwiadowcy | przycisk „Zwiedzaj” → koniec tury gracza, po animacji marszu | BRAK (klocek bez wiązania) | `run_scouts_auto_explore` i pomocnicze, tylko `tests/p6_4_scout.rs` | BRAK, klocek gotowy |
-| 2 | Produkcja i rekrutacja gracza | `runWorldEndTurn`, faza ECONOMY/produkcja per miasto | BRAK | kolejka (`enqueue`, `dequeue`, `filter_queue`, `insert_at_front`), `advance_production` tylko testy; `enqueue` tylko AI (`exec_build`) | BRAK (brak komend gracza, brak ticku produkcji) |
+| 2 | Produkcja i rekrutacja gracza | `runWorldEndTurn`, faza ECONOMY/produkcja per miasto | BRAK dla gracza; AI JEST dla rekrutacji i zakupu (faza Ai) | kolejka (`enqueue`, `dequeue`, `filter_queue`, `insert_at_front`): `enqueue` JEST dla AI (`exec_build`, `exec_ai_unit_purchase` → `enqueue_recruitment`); `advance_recruitment_gated` JEST dla AI (`complete_ai_recruitment`); `advance_production` i `advance_recruitment` (bez gated) tylko testy | BRAK dla gracza (brak komend gracza, brak ticku produkcji); AI: rekrutacja i zakup są w sesji, brak ticku budowy AI |
 | 3 | Bunt miasta | `runWorldEndTurn`, pętla porządku per miasto (tylko miasta człowieka) | BRAK | `compute_order_lane` (grace, wyzwolenie, zmiana właściciela na -99) tylko testy | BRAK, klocek z pełną logiką porządku |
 | 4 | Nagrody z wiosek | wejście jednostki na hex z wioską (marsz, scout, instant) | BRAK | brak tabeli nagród i brak stanu wiosek w `PlayableTile`; mapgen generuje wioski, sesja ich nie niesie | BRAK, bez klocków nagród |
 | 5 | Ukończenie cudu i zdarzenie | `applyProductionCompleted` (`__wonder__:`) i ścieżka mapowych budów | BRAK | `pick_wonder_hex_for_city` tylko testy; `WONDER_PROD_PREFIX` tylko filtr przy zdobyciu; brak kind „cud” w `ProductionKind` | BRAK |
@@ -44,7 +44,7 @@ Wniosek ogólny: sesja Rust **nie symuluje fazy Economy** (`playable.rs:450-456`
 
 **B. Klocki w Rust**
 
-- `pathfinding.rs:2778` `clear_scout_auto_explore`, `:2962` `pick_scout_explore_target`, `:2977` `advance_scout_auto_explore`, `:3055` `run_scouts_auto_explore` (z `on_after_step` i `rng`). Wołane wyłącznie z `tests/p6_4_scout.rs:67,126,185,250`. Status: **KLOCEK**.
+- `pathfinding.rs:2779` `clear_scout_auto_explore`, `:2963` `pick_scout_explore_target`, `:2979` `advance_scout_auto_explore`, `:3057` `run_scouts_auto_explore` (z `on_after_step` i `rng`). Numery zweryfikowane na commicie 7476259. Wołane wyłącznie z `tests/p6_4_scout.rs:67,126,185,250`. Status: **KLOCEK**.
 - `playable_movement.rs:136`: `auto_explore` jest w liście pól, których stan nie ma (web-falsy). Brak pola w `PlayableState`.
 - `EngineCommand` (`bridge.rs:47-…`): brak wariantu do włączania/wyłączania zwiedzania.
 - `advance_turn` (`playable.rs:2309-2413`): brak wywołania. `TurnEvent::PlayerTurnEnded` (`playable.rs:2837`) nie ma obsługi.
@@ -79,16 +79,19 @@ Wniosek ogólny: sesja Rust **nie symuluje fazy Economy** (`playable.rs:450-456`
   - budynek: `applyCompletedBuildingIds` i flagi odblokowania, log `[Produkcja]`;
   - jednostka: (a) miasto oblężone → cofnięcie na front (`insertAtFront`, `requeueManpower: true`); (b) brak miejsca w stosie (`hexHasRoomFor`, `armyStackLimit`) → cofnięcie z komunikatem; (c) brak Manpower (`tryDeductUnitSpawnCostsEmpire`) → cofnięcie; (d) dopiero potem koszt i spawn. Część spawnu po odjęciu kosztu nie została w całości przeczytana (patrz „Czego nie sprawdzono”).
 - Auto-budowa: po ukończeniu, gdy tryb `isAutoBudowaTryb` i kolejka pusta → `tryAutoEnqueueBuild` (`main.ts:39796`, def `9894`).
-- Rekrutacja (osobna kolejka `rekrutacja`, `production.ts:184-196`): `advanceRecruitmentGated` (`main.ts:39813`; `production.ts:2244`), `advanceRecruitment` (`production.ts:2297`). Limit: max 1 ukończenie na turę i miasto (`production.ts:192-195`, „v0.1”). Kolejkowanie: `enqueueRecruitment` (`production.ts:2199`; wołane z `main.ts:4778`, `4901`). Zakup: `purchaseRecruitmentUnit` (`main.ts:4610`), wrappery `30936-30942`, `44659-44665`. Koszt rekrutacji: `civRecruitmentDiscount` (`production.ts:674`), kapacita `unitRecruitmentCapacityPerTurn` (`production.ts:1399`).
+- Rekrutacja (osobna kolejka `rekrutacja`, `production.ts:184-196`): `advanceRecruitmentGated` (`main.ts:39813`; `production.ts:2244`), `advanceRecruitment` (`production.ts:2297`). Limit: `min(unitRecruitmentCapacityPerTurn(1, prod_szybkosc_jednostki_proc), wolne miejsca w stosie)` (`main.ts:39804-39807`); miasto w oblężeniu lub przy pełnym stosie: kolejka stoi, opłacone zostaje (`main.ts:39811`). `unitRecruitmentCapacityPerTurn` = `max(1, floor(1·(1+bonus)))` (`production.ts:1399`), więc przy premii szybkości poniżej 100% limit to 1 ukończenie na turę i miasto. Komentarz „Max 1 ukończenie / turę / miasto (v0.1)” (`production.ts:193`) i stała `RECRUIT_UNITS_PER_TURN = 1` (`production.ts:209`) to wartość domyślna parametru, nie limit używany przez `runWorldEndTurn`. Kolejkowanie: `enqueueRecruitment` (`production.ts:2199`; wołane z `main.ts:4778`, `4901`). Zakup: `purchaseRecruitmentUnit` (`main.ts:4610`), wrappery `30936-30942`, `44659-44665`. Koszt rekrutacji: `civRecruitmentDiscount` (`production.ts:674`), kapacita `unitRecruitmentCapacityPerTurn` (`production.ts:1399`).
 - Wstrzymanie: `wstrzymana` blokuje posuw (`production.ts:188-191`).
+- Sejw: `cityProd` (`save.ts:396`; zapis `main.ts:37175-37176`, `:37248`; odczyt `main.ts:46445-46450`) przechowuje `CityProduction` (`production.ts:184`: `kolejka`, `postep`, `wstrzymana`, `rekrutacja`). Tryb auto-budowy to pole miasta `budowaTryb` (`cities.ts:728-731`), zapisywane w `cities` (`main.ts:37238`). Pula Pracy gracza: `pracaPoolByHuman` w `meta` (`main.ts:37284`).
 
 **B. Klocki w Rust**
 
 - `production_queue.rs:152` `enqueue`, `:251` `dequeue`, `:288` `filter_queue`, `:330` `promote_to_front`, `:356` `insert_at_front`, `:394` `advance_production`. Wołanie `enqueue`: `ai_turn_exec.rs:421` (`exec_build`, z fazy Ai, `:397`). `advance_production`: **tylko** `tests/p6_8c_vectors.rs:363,518-549`. Status: `enqueue` = JEST tylko dla AI, `advance_production` = KLOCEK.
 - `production_units.rs:373-379`: `CityProduction` ma pola `kolejka`, `postep`, `wstrzymana`, `rekrutacja` (struktura zgodna z webem).
 - `ProductionTick` (`playable.rs:2840`) i faza `TurnPhase::Production` (`events.rs`): brak logiki w `advance_turn`.
-- `recruitment.rs`: `validate_recruitment` `:148`, `spend_recruitment` `:166`, `canonical_recruitment_costs` `:223`. Wołane wyłącznie przez `can_afford`/`try_spend` w bibliotece; brak komendy zakupu.
-- `advance_recruitment` (Rust) — brak definicji w `src/`; `tests/p6_8b2_p2_*` wołają wersję testową.
+- Łańcuch rekrutacji AI (JEST w ścieżce fazy Ai): `advance_turn`, faza `TurnPhase::Ai` (`playable.rs:2388`) → `run_ai_phase_session` (`playable.rs:2390`; definicja `ai_turn_exec.rs:705`) → `run_phase_with` (`ai_turn_exec.rs:711`) → `complete_ai_recruitment` (`ai_turn_exec.rs:717`; definicja `ai_turn_purchase.rs:503`) → `advance_recruitment_gated` (`ai_turn_purchase.rs:536`; definicja `production_units.rs:3247`). Limit na miasto: `min(unit_recruitment_capacity_per_turn(1.0, speed_bonus), stack_free)` (`ai_turn_purchase.rs:534-535`); miasto w oblężeniu lub przy pełnym stosie pomijane (`ai_turn_purchase.rs:531`). Status: **JEST (AI)**.
+- Zakup AI (JEST w ścieżce fazy Ai): `execute_ai_commands_with` (`ai_turn_exec.rs:620`, wołane z `run_phase_with` `:739`) → `exec_ai_unit_purchase` (`ai_turn_exec.rs:644`; definicja `ai_turn_purchase.rs:358`) → bramki `should_ai_purchase_unit` (`ai_turn_purchase.rs:401`), `can_afford_building_stock` (`:443`), `try_deduct_unit_spawn_costs_empire` → `enqueue_recruitment` (`ai_turn_purchase.rs:486`). Ta ścieżka **nie** używa `validate_recruitment` ani `spend_recruitment`.
+- `recruitment.rs`: `validate_recruitment` `:148`, `spend_recruitment` `:166`, `canonical_recruitment_costs` `:223`. Wołane przez: `can_afford_recruitment` (`:145`, re-eksport `lib.rs:40`) i metody `UnitRecruitment::validate` / `try_spend` (`:94`, `:99`); `spend_recruitment` dodatkowo tylko przez `ai_try_purchase_unit` (`ai_zakup_jednostki.rs:187,194`), a ten ← `run_ai_purchase_commands` (`war_turn_declare.rs:465-474`) ← wyłącznie `tests/p6_wire_war_declare.rs`. Status: **KLOCEK**. Brak komendy zakupu gracza.
+- `advance_recruitment` (bez gated; definicja `production_units.rs:3219`) — wołane wyłącznie z `tests/p6_8b2_p2_vectors.rs:228`. Status: **KLOCEK**.
 - `turn_economy.rs:1825-1893` (koszt/zapas rekrutacji) — funkcje czyste; brak wołającego z sesji poza ekonomią (martwe bez `run_economy_tick`).
 - `EngineCommand`: brak wariantów `EnqueueProduction`, `Dequeue`, `Promote`, `Recruit`, `PurchaseRecruit`, `SetAutoBuild`, `Pause`.
 
@@ -98,12 +101,12 @@ Wniosek ogólny: sesja Rust **nie symuluje fazy Economy** (`playable.rs:450-456`
 2. Faza `Production` w `advance_turn`: `advance_production` per miasto z pracą z budżetu ekonomii (bez tego kolejka się nie posuwa).
 3. Nadwyżka do puli Pracy właściciela (per gracz, zgodnie z `pracaPoolByHuman`).
 4. Ukończenie: zastosowanie budynku (`applyCompletedBuildingIds` i flagi), spawn jednostki z kontrolą stosu, oblężenia i Manpower (cofnięcie na front).
-5. Rekrutacja: posuw `advance_recruitment` z limitem 1 na turę i miasto, zakup z koszt-rabatem cywilizacji, kapacytet rekrutacji.
+5. Rekrutacja gracza: podpięcie `advance_recruitment_gated` (już wołane dla AI, `ai_turn_purchase.rs:536`) z limitem `min(unit_recruitment_capacity_per_turn(1.0, speed_bonus), stack_free)` (`ai_turn_purchase.rs:534-535`), zakup gracza z koszt-rabatem cywilizacji (`production.ts:674`), kapacytet rekrutacji.
 6. Zależność od ekonomii: `doBudynkow`/`doPuli` z ticku ekonomii (brak, patrz D6-17).
 
 **D. Wersja AI**
 
-- AI wpisuje budowy przez `exec_build` (`ai_turn_exec.rs:397-425`), ale w sesji ich postęp nie jest liczony (brak ticku produkcji).
+- AI wpisuje budowy przez `exec_build` (`ai_turn_exec.rs:397-425`) i zakupy jednostek przez `exec_ai_unit_purchase` (`ai_turn_exec.rs:644`, wpis do kolejki `ai_turn_purchase.rs:486`). Rekrutację opłaconą w poprzednich turach kończy `complete_ai_recruitment` w fazie Ai (`ai_turn_exec.rs:717`). W sesji nie jest liczony postęp budów AI (brak `advance_production` w ścieżce).
 - Web: postęp AI idzie tą samą pętlą `runWorldEndTurn` (`main.ts:39765`); nadwyżka AI do `aiPracaPoolByOwner` (`main.ts:39784`).
 
 ---
@@ -119,19 +122,27 @@ Wniosek ogólny: sesja Rust **nie symuluje fazy Economy** (`playable.rs:450-456`
   - osiedle: `isOsiedleRevoltImmune` (`society-breakdown.ts:465-473`, populacja ≤ próg);
   - Prawo po podboju: `shouldSuppressRevoltDuringPostCaptureLaw` (`post-capture-law.ts:166`);
   - aktywna ochrona rebeliantów: `REBEL_PROTECTION_TURNS` przez `markCityRebellionStarted` (`post-capture-law.ts:47-50`), odliczana `tickRebelProtectionEndOfTurn` (`:104-112`).
+- Kolejność i warunki przed licznikiem (`main.ts:39515-39552`, pętla porządku per miasto):
+  - `tickRebelProtectionEndOfTurn(city)` (`main.ts:39515`);
+  - `postCaptureLawActive = shouldSuppressRevoltDuringPostCaptureLaw(city)` (`main.ts:39517`, `post-capture-law.ts:166`); gdy `true`, `ordPct = applyPostCaptureLawOverride(...)` (`main.ts:39518-39519`): `porPct` przeliczone z `prawPct = POST_CAPTURE_LAW_PCT = 100` (`post-capture-law.ts:25`, `:134-135`), `revoltRisk` zerowane (`post-capture-law.ts:161`);
+  - `effectiveRevoltRisk = 0` przy aktywnym Prawie (`main.ts:39534-39535`);
+  - `osiedleImmune = isOsiedleRevoltImmune(...)` (`main.ts:39538`). Gdy `osiedleImmune || postCaptureLawActive`, licznik jest ustawiany na `null` i **nie jest tykany**, a wynik to `revoltWarning: false`, `shouldTriggerRebellion: false` (`main.ts:39543-39550`);
+  - tylko w pozostałym przypadku `updateRevoltGrace(city.revoltGraceRemaining, ordPct.porPct, revoltParams)` (`main.ts:39552`), gdzie `porPct` jest już po override Prawa.
 - Licznik łaski: `updateRevoltGrace` (`society-breakdown.ts:1120-1160`):
   - `porPct >= 12` → licznik `null`, brak ostrzeżenia;
   - licznik `null` → ustaw 3 i ostrzeżenie (pierwsza krytyczna tura);
   - licznik > 0 → zmniejsz o 1, ostrzeżenie;
   - licznik = 0 → `shouldTriggerRebellion = true` (buntuje się przy następnej krytycznej turze po wyczerpaniu łaski).
-  Wniosek: przy ciągłej krytyczności bunt wypada na piątej turze z rzędu.
+  Wniosek: przy ciągłej krytyczności bunt wypada na piątej turze z rzędu. Wniosek dotyczy wyłącznie miasta bez osiedla-immunitetu i bez aktywnego Prawa; przy któremkolwiek z nich licznik jest zerowany na `null` (`main.ts:39543-39544`) i bunt nie wypada.
 - Wyzwolenie buntu (`main.ts:39561-39587`): `shouldTriggerRebellion && isHuman && !rebelState` → `markCityRebellionStarted` (poprzedni właściciel, 20 tur ochrony), `rebelState = true`, `ownerId = REBEL_FACTION_OWNER_ID` (−99, `society-breakdown.ts:206`, ustawienie `main.ts:39567`), `seedCityOwnerDefaults`, toast „zbuntowało się i ogłosiło niepodległość” (`main.ts:39582-39583`, 5500 ms).
 - Migracja mieszkańców (inny skutek, `main.ts:39600-39617`): warunki `!osiedleImmune && !postCaptureLaw && !graceUpd.revoltWarning && !rebelState && revoltRisk > 0 && rng() < effectiveRevoltRisk`; `effectiveRevoltRisk = revoltRisk × conquestRevoltRiskMultiplier` (`conquest-stability.ts:183`) lub 0 pod ochroną Prawa; cel `pickRevoltMigrationTarget` (`order.ts:495`); skutek: −1 populacja w mieście, +1 w celu, wymagane `pop > 1`; flaga `bunt` w `cityOrderState`.
 - UI: karta blokująca `revolt-warn-<cityId>` („KRYTYCZNE”, `main.ts:18863-18870`, kind `city`) gdy ostrzeżenie; karta `revolt-<cityId>` („Bunt: …”, „Migracja mieszkańców”, `main.ts:18873-18882`) gdy flaga `bunt`. Ikona 🔥 nad miastem (`render/cities.ts:339`).
+- Sejw: `cities` zapisywane w całości (`main.ts:37238`; deserializacja `save.ts:724`). Pola miasta: `revoltGraceRemaining` (`cities.ts:973`), `rebelState` (`cities.ts:975`), `rebelProtectionTurnsRemaining` (`cities.ts:995`), `postCaptureLawTurnsRemaining` (`cities.ts:997`). `ownerId` (−99 po buncie) też jest polem miasta. `save.ts` bez specjalnej obsługi tych pól (komentarz `cities.ts:993`).
 
 **B. Klocki w Rust**
 
 - `order_effects_lane.rs:474` `compute_order_lane` (pętla porządku, odpowiednik `main.ts:35358-35789`): `tick_rebel_protection_end_of_turn` (`:765`), `should_suppress_revolt_during_post_capture_law` (`:766`), `update_revolt_grace` (`:805-830`), wyzwolenie z `ctx.human_owner_ids` (`:818-820`), `mark_city_rebellion_started` (`:822`), zmiana właściciela na −99 (`:827`), `rebelled_city_ids` (`:828`), migracja `pick_revolt_migration_target` (import `:70`).
+- Odpowiednik warunków przed licznikiem w Rust (zgodny z webem): `post_active` (`order_effects_lane.rs:766`), `effective_revolt_risk` (`:798`), zerowanie licznika przy `osiedle_immune || post_active` bez `update_revolt_grace` (`:805-812`); `apply_post_capture_law_override` (`:193`).
 - `order_effects_lane.rs:140-176`, `:203-208`: funkcje `mark_city_rebellion_started`, `should_suppress…`, `tick_rebel_protection…`, `load_revolt_params`, `por_pct_band`.
 - Wołanie: `turn_economy_inputs_native.rs:343-352` (`order_mult_map`) → wołane **wyłącznie** z `tests/p6_order_lane.rs:1127`. Status: **KLOCEK** (cała pętla porządku).
 - `run_economy_tick_for_game` (`turn_economy_wire.rs:234`): wołane wyłącznie z testów (`tests/p6_adv_q6_wire.rs`, `tests/p6_state_src.rs`).
@@ -163,11 +174,12 @@ Wniosek ogólny: sesja Rust **nie symuluje fazy Economy** (`playable.rs:450-456`
 - Przebieg `checkVillageRewardAt` (`main.ts:31794-31970`):
   1. wioska znika: `hex.wioska.istnieje = false`, `ludnosc = 0`, `lootedVillageHexKeys.add` (zapis po przeładowaniu, audyt #13);
   2. era do skali: gracz `player.era`, AI `empireEpochForOwner`;
-  3. wybór kategorii: `pickVillageReward(Math.random(), {excludeUnit})` (`villageRewards.ts:79`), wagi: złoto 0.5, nauka 0.3, jednostka 0.2 (`villageRewards.ts:33-35`).
+  3. wybór kategorii: `pickVillageReward(Math.random(), {excludeUnit})` (`villageRewards.ts:79`), wagi: złoto 0.5, nauka 0.3, jednostka 0.2 (`villageRewards.ts:33-35`). Bez wykluczenia progi: złoto `< 0.5`, nauka `< 0.8`, jednostka reszta (`villageRewards.ts:85-87`). **Gałąź wykluczenia:** `excludeUnit = shouldExcludeUnitReward({hasSpawnHex, spawnHexOwnerId, playerOwnerId, rewardUnitIsMilitary})` (`main.ts:31846-31851`); funkcja (`villageRewards.ts:113-121`) daje `true` tylko gdy jest heks spawnu, jednostka-nagroda jest wojskowa, właściciel terytorium spawnu nie jest `null` i różni się od gracza; `false` przy braku heksu spawnu lub terenie niczyim. Przy `excludeUnit` losowanie jest renormalizowane (`villageRewards.ts:81-84`): złoto `r < 5/8` (0.5/0.8), reszta nauka (3/8), jednostki nie ma.
 - Złoto: `villageGoldAmount(era)` = losowa liczba całkowita 20-50 × era (`villageRewards.ts:133`, stałe `:38-42`).
 - Nauka: `villageTechProgress(era)` = 25 × era (`villageRewards.ts:141`, `:44-48`). Gracz: `player.nauka += …`, potem `researchStep` i przeliczenie epoki przez pełną bramkę (`reconcilePlayerEraFromResearch`); AI: `setOwnerNaukaPool` i `runAiResearchForOwner`. Brak aktywnych badań → złoto „w zamian”.
 - Jednostka: `villageUnitForEra(era)` (`villageRewards.ts:147`, tabela `:57`); miejsce spawnu `findVillageRewardSpawnHex` (promień 2, `villageRewards.ts:157`, `:181`); wykluczenie wojskowej jednostki na obcym terytorium (`shouldExcludeUnitReward`, `villageRewards.ts:113`). Brak miejsca lub jednostki → złoto „w zamian”. Jednostka dostaje `id = 'wioska_<turn>_<q>_<r>_…'`, `ruchLeft: 0`.
-- Po nagrodzie: `refreshFog({skipVeteranEducation: true})`; gracz: `showHintMessage` (5000 ms, chyba że awans epoki), wpis `villageEventLog` (`id: 'village-<turn>-<q>-<r>'`, max 6); AI: tylko `console.log`.
+- Po nagrodzie: `refreshFog({skipVeteranEducation: true})`; gracz: `showHintMessage` (5000 ms, chyba że awans epoki), wpis `villageEventLog` (`id: 'village-<turn>-<q>-<r>'`, max 6, `main.ts:31963`; log czyszczony w `runWorldEndTurn`, `main.ts:38176`, i przy przełączeniu fotela, `main.ts:13983`); AI: tylko `console.log`.
+- Sejw: `lootedVillageHexKeys` w `meta` (zapis `main.ts:37436`; odczyt i ponowne nałożenie zrabowania na mapie `main.ts:46706-46712`). Stan `istnieje` wioski poza tym nie jest zapisywany osobno (mapa regenerowana z `seed`). `villageEventLog` NIE jest zapisywany (brak w zakresie `buildSaveGameSnapshot`, `main.ts:37171-37480`).
 
 **B. Klocki w Rust**
 
@@ -210,6 +222,7 @@ Wniosek ogólny: sesja Rust **nie symuluje fazy Economy** (`playable.rs:450-456`
   - odświeżenie panelu miasta i listy cudów.
 - Bonusy: aktywne do końca Średniowiecza (`isWonderBonusActive`, `gra/src/game/wonders-data.ts:171`, `:211`); potem atrakcja (+10 podatku, utrzymanie ÷2, tekst `main.ts:5279-5283`).
 - Przeniesienie przy zmianie terytorium: `wonder-transfer.ts` (R-WEB-WONDER-TRANSFER-ON-CONQUEST-Q1).
+- Sejw: `completedWorldWonders`, `placedWorldWonders`, `wonderBuildSites` w `meta` (zapis `main.ts:37449-37451`; odczyt `main.ts:46456-46464`). `SaveGame` ma `meta?: any` (`save.ts:440`), więc pola cudów nie są typowane w `save.ts`.
 
 **B. Klocki w Rust**
 
@@ -295,9 +308,9 @@ Rozmiar: S = jeden moduł i jedna komenda; M = kilka modułów, jeden hak w turz
 - GOAL: wejście jednostki gracza na wioskę daje nagrodę złotem, nauką lub jednostką z tymi samymi wagami i formułami co web.
 - Kryteria:
   1. Stan wiosek w `PlayableTile` (istnieje, ludność, zbiór zrabowanych) zapisywany i odtwarzany.
-  2. Port `villageRewards.ts` jako czyste funkcje: `pick_village_reward` (progi 0.5/0.8), złoto 20-50×era, nauka 25×era, tabela jednostek, spawn r≤2.
+  2. Port `villageRewards.ts` jako czyste funkcje: `pick_village_reward(roll, exclude_unit)` (bez wykluczenia progi 0.5/0.8; z wykluczeniem renormalizacja: złoto `r < 5/8`, nauka reszta, jednostki brak; `villageRewards.ts:79-88`), `should_exclude_unit_reward` (`villageRewards.ts:113-121`: brak heksu spawnu albo właściciel spawnu `null` daje `false`), złoto 20-50×era, nauka 25×era, tabela jednostek, spawn r≤2.
   3. Hak w `MoveUnit` i w marszu segmentami (`execute_march_segment_for_unit`) oraz w ruchu zwiadowcy.
-  4. Brak miejsca/jednostki → złoto „w zamian”; wojskowa jednostka nie spawnuje się na obcym terytorium.
+  4. Brak miejsca/jednostki → złoto „w zamian” (`main.ts:31917`); wojskowa jednostka na obcym terytorium nie jest losowana: test tabeli prawdy `should_exclude_unit_reward` oraz rozkładu 5/8 : 3/8 przy wykluczeniu (sama odmowa spawnu nie wystarcza).
   5. Zdarzenie `village-<turn>-<q>-<r>` trafia do WYDARZEŃ (K4) i zdejmuje wioskę tylko raz.
 - Pliki: `src/domain/playable_movement.rs`, `src/domain/playable.rs` (`PlayableTile`), nowy `src/domain/village_rewards.rs`, `src/domain/save_load.rs`, `src/bridge.rs` (zdarzenie w odpowiedzi).
 - Zależności: D6-23 (marsze), D6-18 (nauka, awans epoki), mgła D6-26.
@@ -306,15 +319,15 @@ Rozmiar: S = jeden moduł i jedna komenda; M = kilka modułów, jeden hak w turz
 - GOAL: gracz może kolejkować, przestawiać i kasować budowy oraz jednostki, a kolejka posuwa się co turę z pracą z ekonomii.
 - Podział:
   - a) komendy kolejki (`EnqueueProduction`, `DequeueProduction`, `PromoteProduction`, `PauseProduction`, `SetAutoBuild`) i ukończenie budynku (`applyCompletedBuildingIds`) — M;
-  - b) rekrutacja: `advance_recruitment` (1 na turę i miasto), zakup `PurchaseRecruit`, koszt i kapacyt — M;
+  - b) rekrutacja gracza: ukończenie przez już działający `advance_recruitment_gated` (wołany dla AI w `complete_ai_recruitment`, `ai_turn_purchase.rs:503-536`; `advance_recruitment` bez gated to tylko klocek testowy), zakup gracza `PurchaseRecruit` wzorowany na `exec_ai_unit_purchase` (`ai_turn_purchase.rs:358`, bez ścieżki gracza), koszt i kapacyt — M;
   - c) faza `Production` w `advance_turn` z pracą z ekonomii i pulą Pracy właściciela — wymaga D6-17.
-- Kryteria: 1) po `EnqueueProduction` kolejka ma pozycję i ETA; 2) faza Production dodaje postęp zgodny z `advanceProduction` (`production.ts:2016`); 3) ukończona jednostka przy oblężeniu, pełnym stosie lub braku Manpower wraca na front; 4) nadwyżka idzie do puli Pracy; 5) rekrutacja ma max 1 ukończenie na turę i miasto.
+- Kryteria: 1) po `EnqueueProduction` kolejka ma pozycję i ETA; 2) faza Production dodaje postęp zgodny z `advanceProduction` (`production.ts:2016`); 3) ukończona jednostka przy oblężeniu, pełnym stosie lub braku Manpower wraca na front; 4) nadwyżka idzie do puli Pracy; 5) rekrutacja gracza używa tego samego klocka co AI (`advance_recruitment_gated`, `ai_turn_purchase.rs:536`) z limitem `min(unit_recruitment_capacity_per_turn(1.0, speed_bonus), stack_free)` (`ai_turn_purchase.rs:534-535`, jak web `main.ts:39804-39807`); przy premii szybkości poniżej 100% to 1 ukończenie na turę i miasto (nie stała 1 z `production.ts:209`).
 - Pliki: `src/bridge.rs`, `src/domain/playable.rs`, `src/domain/production_queue.rs`, `src/domain/recruitment.rs`, `src/domain/turn_economy*.rs` (wejście pracy), `src/domain/production_units.rs`.
 - Zależności: D6-17 (ekonomia: `doBudynkow`), D6-21 (budowa ulepszeń), D6-18 (koszt nauki w budowach, o ile występuje).
 
 ### K2.4 Bunt miasta (D6-30), rozmiar M po D6-17
 - GOAL: miasta gracza buntują się na zasadach webu (łaska 3 tury, próg 12%, Prawo, osiedle, migracja).
-- Kryteria: 1) `compute_order_lane` wołany z `advance_turn` w fazie Economy po ticku; 2) licznik łaski i flagi buntu są w stanie miasta i zapisie; 3) zmiana właściciela na −99 i `seed_city_owner_defaults_podzial` wykonane; 4) migracja −1/+1 z `pop > 1`; 5) AI nigdy nie buntuje się (`ctx.human_owner_ids`).
+- Kryteria: 1) `compute_order_lane` wołany z `advance_turn` w fazie Economy po ticku; wejściem jest `porPct` PO override Prawa (`applyPostCaptureLawOverride`, `post-capture-law.ts:125-135`; Rust `apply_post_capture_law_override`, `order_effects_lane.rs:193`), a `revoltRisk` = 0 przy aktywnym Prawie; 2) licznik łaski i flagi buntu są w stanie miasta i zapisie; przy osiedle-immunitecie lub aktywnym Prawie licznik jest ustawiany na `null` bez tykania (`main.ts:39543-39544`; Rust `order_effects_lane.rs:805-812`); bez obu warunków 5 krytycznych tur z rzędu daje bunt w 5. turze (`null`→3→2→1→0→trigger, `society-breakdown.ts:1120-1160`); 3) zmiana właściciela na −99 i `seed_city_owner_defaults_podzial` wykonane; 4) migracja −1/+1 z `pop > 1`; 5) AI nigdy nie buntuje się (`ctx.human_owner_ids`).
 - Pliki: `src/domain/order_effects_lane.rs` (wiązanie, bez zmiany wzorów), `src/domain/playable.rs`, `src/domain/turn_economy_inputs_native.rs`, `src/domain/save_load.rs`.
 - Zależności: D6-17 (ekonomia z tury, konieczna), D6-10/11 (identyfikatory przy zapisie).
 
@@ -360,7 +373,7 @@ Stan obecny: `TurnEvent` w Rust (`events.rs`) to wyłącznie fazy (`TurnStarted`
 | 3. Bunt — ostrzeżenie | karta blokująca KRYTYCZNE | `revolt-warn-<cityId>` (`main.ts:18863-18870`) | `cityId`, `graceTurnsLeft`, `porPct`, `hex?` | Pojawia się od pierwszej krytycznej tury |
 | 3. Bunt — skutek | karta blokująca „Bunt: <miasto>” + toast | `revolt-<cityId>` (`main.ts:18873-18882`); toast `main.ts:39582` | `cityId`, `ownerId` (poprzedni), `prevOwnerId`, `pop` (migracja), `targetCityId`, `hex` | Flaga `bunt` ważna jednorazowo (czyszczenie WORLD_START, `main.ts:38133`) |
 | 3. Bunt — przejście | (wejście w WYDARZENIA: zmiana właściciela) | toast + log `[Rebelia]` (`main.ts:39567-39583`) | `cityId`, `prevOwnerId`, `newOwnerId = -99`, `turn` | Brak osobnej karty trwałej; do decyzji D3 czy wpis w WYDARZENIA |
-| 4. Nagroda z wioski | wpis trwały (max 6) | `village-<turn>-<q>-<r>` (`main.ts:31956`); link „Pokaż na mapie” (`side-panel-event-link.ts:110-120`) | `hex` (q, r), `kind` (zloto/tech/jednostka), `amount`, `unitTypeId?`, `spawnHex?`, `ownerId`, `turnCreated` | `icon` zależna od kategorii (💰, 🔬, ⚔️, 🎁); `kind` info/city/science/unit |
+| 4. Nagroda z wioski | wpis sesyjny (max 6, bez zapisu w save; czyszczony w `runWorldEndTurn`, `main.ts:38176`) | `village-<turn>-<q>-<r>` (`main.ts:31956`); link „Pokaż na mapie” (`side-panel-event-link.ts:110-120`) | `hex` (q, r), `kind` (zloto/tech/jednostka), `amount`, `unitTypeId?`, `spawnHex?`, `ownerId`, `turnCreated` | `icon` zależna od kategorii (💰, 🔬, ⚔️, 🎁); `kind` info/city/science/unit |
 | 5. Cud — własny | modal (nie WYDARZENIA) | `showWonderCompletedNotice` variant `mine` (`main.ts:5289`) | `wonderId`, `nazwa`, `cityId`, `hex` (q, r), `ownerId`, `turn`, `dostep` (E/R) | Kronika `noteWonderBuilt(civChronicleByOwner, ownerId, turn)` |
 | 5. Cud — cudzy / wyścig | modal `rival` (lub przegrany wyścig) | `main.ts:4415`, `5301` | `wonderId`, `ownerId`, `civLabel`, `cityId?` | Wyścig przegrany: utrata postępu w kolejce |
 | 6. Hot seat — przekazanie | zasłona (nie WYDARZENIA) | `hotSeatHandoff.ts` | `fromSeat`, `toSeat`, `turn` | Wymaga „Kontynuuj”, brak Escape |
