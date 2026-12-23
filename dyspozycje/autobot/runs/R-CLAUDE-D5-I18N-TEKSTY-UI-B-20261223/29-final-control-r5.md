@@ -1,83 +1,79 @@
-# 29-final-control-r5 — R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223
+# 29 — Final Control r5 — R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223
 
 STATUS: PASS-WITH-NOTES
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223
-RUNDA: 5/5 (ostatnia; brak kolejnej rundy, uwagi do tekstu raportów podano jako noty, bez FAIL)
-GOAL: W trybie EN na sprawdzonych ekranach nie ma widocznych polskich tekstów interfejsu poza jawną, uzasadnioną listą; w trybie PL każdy tekst bajt w bajt jak przed zmianą.
-Ocena GOAL: spełniony w zakresie sprawdzonych ekranów (harness i odtworzenie FC). Ekrany niesprawdzone wymienione niżej.
+GOAL: W trybie EN na sprawdzonych ekranach nie ma widocznych polskich tekstów interfejsu poza jawną, uzasadnioną listą; w trybie PL każdy tekst jest bajt w bajt taki jak przed zmianą.
 
-## ZMIANY/COMMIT
+ZMIANY/COMMIT: Oceniany stan 10658f2a1c89b5f52226aefe69fd06f923a45678 (gałąź claude-wip/d5-teksty-ui-b). Baza 5c99618085850e45c80cb586928b6dd54aaa44e0 jest przodkiem stanu (merge-base = baza). Zakres base..HEAD: 78 plików, wszystkie w allowliście (poza dyspozycje/ wszystkie ścieżki to locales/(pl|en)/**, src-tauri/frontend-v2/src/**, src-tauri/frontend-v2/tools/i18n-*, tools/dom-harness/**, tools/repin-*.json, tools/verify-repin-r4-exclusions.test.mjs). gra/: 0 zmian. Poprawka zarzutu 1 (064368d22..10658f2a1): 2 pliki, tools/dom-harness/i18n-panels-entry.ts i raport 28-obrona-r5.md; src/ i locales/ w tej poprawce nietknięte. git diff --check base..HEAD: RC 0. FC nie commitował ani nie pushował. Worktree FC (fc-18N-TEKSTY-UI-B-20261223-r5) usunięty po ocenie. W worktree wt-teksty-ui-b plik 29-final-control-r5.md został nadpisany tym raportem (plik śledzony, niezcommitowany).
 
-- Badany stan: e91ee58f166ffde2d256455d65e7f407f47f74ba (gałąź claude-wip/d5-teksty-ui-b), świeży worktree FC, usunięty na końcu.
-- merge-base z bazą 5c99618085850e45c80cb586928b6dd54aaa44e0 = baza.
-- Zakres względem bazy: 53 pliki, +4960 / −124. Wszystkie w allowliście: locales/, src-tauri/frontend-v2/src/**, tools/i18n-*, tools/dom-harness/**, tools/repin-*.json, tools/verify-repin-r4-exclusions.test.mjs (DECYZJA-4), runs/.
-- gra/: 0 linii diffu. WERSJE.md: 0 linii. Pliki Rust: 0. `git diff --check` względem bazy: RC=0.
-- Ostatni commit e91ee58f1 zmienia tylko runs/ (28-obrona-r5.md, 3 wiersze 11-inwentaryzacja-r4.tsv). `git diff 7b0a85c1e HEAD -- src-tauri/frontend-v2/src src-tauri/frontend-v2/tools locales gra` = 0 linii, czyli kod nie został zmieniony w tej rundzie.
+## Ocena zarzutów
 
-## TESTY (świeży worktree, `npm ci` RC=0; bez cargo, bez build, bez natywnego Tauri)
+1. NAPRAW. Zarzut trafny. Reprodukcja na 064368d22 (przed poprawką): `npm run typecheck:harness` RC 2, cztery błędy dokładnie w tools/dom-harness/i18n-panels-entry.ts: (516,21) TS2345, (536,29) TS2322, (536,58) TS2322, (544,28) TS2532. Na 10658f2a1: RC 0. Poprawka: jawne `throw` sceny, bez any, `!` i @ts-ignore: helper stockLabelDto (linie 148–152, użycie 545), blok stock-resource-empire (522–525), blok stock-resource-building-card (553–555).
+   Odpowiedź 1 (PRZYJMUJĘ): zweryfikowana punkt po punkcie, wszystkie tezy zgodne z faktami: numery linii i błędów, RC przed i po, wyniki bramek z tabeli TESTY, zakres poprawki.
 
-- `npm run typecheck`: RC=0.
-- `npm run check`: RC=0. verify-pin-copies niezgodnych=0; verify-repin-r4-exclusions wyłączeń=948, niezgodnych=0; verify-repin-ui3-copies niezgodnych=0.
-- `npm run test:i18n`: 7/7 pass.
-- `npm run harness:i18n`: WYNIK PASS, RC=0. Wyjątki użyte 86 (stale 86, untranslated 0). Klucze en=4721, pl=4617; tylko en=104 (data.ftl, zamierzone wg nagłówka pliku).
-- `npm run harness:newgame`: RC=0, nieoczekiwane=0. KNOWN_BUG=6 (oznaczone w harnessie, nie nowe).
-- `node --test` na 39 plikach *.test.mjs (src i tools): tests 283, pass 283, fail 0.
-- `npm run harness:i18n:mutate`: 20/20 CZERWONY (M1–M20), 0 zielonych.
-- Odtworzenie FC (DECYZJA-6), niezależnie od Evaluatora: sceny `diplomacy-placeholder` i `stock-resource-labels` w EN, renderowane z kodu w jsdom, zrzut w Chromium (Playwright z /opt/node-tools). Brak polskich fragmentów. enExpect sceny stock-resource-labels spełnione jako dokładny węzeł tekstu: „−3 Wood · −2 Stone · −1 Gold (resource) · −1 Bronze · −2 Iron · −1 Brick · −1 Pottery · −1 Steel · −4 Coal”. Scena diplomacy: Huns, Chinese, Greeks, Egyptians, Sparta · city-state.
-  - Pliki: /tmp/claude-0/s/978716030049/scratchpad/fc-r5-indep/indep-stock-resource-labels-en.png i /tmp/claude-0/s/978716030049/scratchpad/fc-r5-indep/indep-diplomacy-placeholder-en.png
-- Obejrzane PNG Evaluatora (/tmp/claude-0/s/978716030049/scratchpad/teksty-ui-b-zrzuty/): stock-resource-labels-en.png, army-status-badges-en.png, diplomacy-placeholder-en.png. W EN brak polskich słów. Zrzut army-status-badges nie ma odstępów między plakietkami (nota 1.1). Czarny kwadrat 56×56 px w lewym górnym rogu diplomacy-placeholder-en.png (nota 1.3); w odtworzeniu FC go nie ma.
-
-## BLOKADY
-
-- Brak blokad FC.
-- K7 (przebieg CI na gałęzi): nie wykonywano, wymaga pushu przez dział.
-- PNG z DECYZJI-6 (22 zrzuty i 1 zrzut mutacji) są poza repo w scratchpadzie. W runs/ nie ma żadnego pliku .png. Dołączenie należy do działu.
-
-## RUNDY
-
-5/5. Ostatni werdykt: PASS-WITH-NOTES. Decyzja wymagana: trailer (zarzut 1.7).
-
-## K1–K7 I KRYTERIA DODATKOWE (pomiar na e91ee58f1)
+## Pomiar kryteriów końca (dispatch + dopiski rund, na 10658f2a1)
 
 | Kryterium | Pomiar (polecenie i wynik) | Wynik |
 |---|---|---|
-| K1 tabela inwentaryzacji kompletna, liczby per klasa (zawężenie DECYZJA-1) | `awk` po kolumnie 6 w 11-inwentaryzacja-r4.tsv: 584 wiersze danych = a 488 + a-nieosiagalne-harness 4 + b 65 + c 27 | spełnione w zawężeniu. Niezbadane pola DTO (ok. 191 z 203) poza zakresem, wymienione jako D5-43 (zadanie #42, pending) |
-| K2 klasa c przeniesiona do Fluent, wpisy c usunięte z allow.json | 27 wierszy klasy c, wszystkie allow=nie. Diff allow.json usuwa „Chińczycy”, „Grecy”. 12 c przez t()/tryT: diplomacy 4, sideListHud 4, armyListHud 1, etykiety surowców 3 (k05a, empireDetailPanel, buildingAdapter). 15 c z silnika (rust-port/engine/data/derived/building-cost-params.json): każda ma klucz EN (tile-resource-* lub stock-resource-*), 15/15. Dodane 7 kluczy stock-resource-* w PL i EN. | spełnione |
-| K3 teksty silnika: tłumaczenie po stronie UI, bez zmian DTO/silnika | `git diff` na rust-port/ pusty. 15 etykiet silnika tłumaczonych w UI przez stockResourceText. Pozostałe pola DTO nie przeglądane | spełnione w zawężeniu. Pełny przegląd DTO niespełniony poza zakresem, wymienić (D5-43) |
-| K4 pozycja 23 nie naprawiana, wymieniona | harness: stale 86, untranslated 0. Zadanie #24 (D5-23) pending. main.ts bez zmian | spełnione. Liczba 86 wynika z DECYZJI-2 i DECYZJI-5 działu, nie z oceny FC |
-| K5 bramki bajtowe i liczniki zielone, podniesienia z uzasadnieniem | check RC=0. repin-r4 946→948 z komentarzem w teście (DECYZJA-3, DECYZJA-4) | spełnione |
-| K6 harness rozszerzony (EN bez PL, PL bez zmian), mutacja czerwona | harness:i18n: 22 sceny. mutate 20/20 CZERWONY. Pokrycie zmienionych modułów: armyListHud (army-list-autoexplore), sideListHud (army-status-badges), diplomacyPanel (diplomacy-placeholder), k04-stock (stock-cost-chips, stock-resource-labels), k04b-stock (city-resource-strip, recruit-resource-strip), k04b-queue (queue-missing-stock-title), k05a (stock-resource-k05a), empireDetailPanel (stock-resource-empire), buildingAdapter (stock-resource-building-card) | spełnione |
-| K7 przebieg CI na gałęzi | nie wykonywano (wymaga pushu przez dział) | nie mierzalne w tej sesji. Oznaczone w dispatchu jako NIE WYKONANO |
-| GOAL, PL bajt w bajt | harness plExpect PASS. Ścieżki PL zwracają dotychczasowe wartości (`stockLabels[k] ?? k`, literał PL przez klucz Fluent w pl). Nie porównano renderu PL base vs HEAD | spełnione na poziomie kodu i harnessu. Pełne porównanie renderów niewykonane |
-| DECYZJA-6 dowód z przeglądarki | FC odtworzył 2 sceny (powyżej), obejrzał 3 PNG Evaluatora | spełnione w części FC. Dołączenie PNG do runs/ otwarte (dział) |
+| K1 inwentaryzacja kompletna, liczby per klasa (zawężona DECYZJA-1) | Inwentaryzacja r4 w gałęzi (11-inwentaryzacja-r4.tsv, 584 wiersze): a 488, a-nieosiagalne-harness 4, b 65, c 27 (suma 584). Skaner `node tools/i18n-visible-text-scan.mjs` na HEAD: 556 wierszy; liczby per plik zgodne z inwentaryzacją, poza literałami przeniesionymi w r5 (diplomacyPanel 9→5, sideListHud.css.ts 4→0, armyListHud 3→2, empireDetailPanel 22→21, buildingAdapter 10→9, k05a-fundament 7→6). Niewyjaśniona różnica: newGameFlow.ts 69 w inwentaryzacji, 68 w skanerze (plik nie zmieniony w r5). | spełnione w zawężeniu DECYZJA-1; uwaga N3 |
+| K2 klasa c do Fluent, wpisy c usunięte z allow.json, reszta z powodem a/b | 27/27 wierszy klasy c ma w_allow_json = nie; po 27 tekstach klasy c żaden literał nie zostaje w src (0 trafień skanera dla par plik+tekst). allow.json: 237 → 241 wpisów; usunięte 2 (diplomacyPanel.ts: Chińczycy, Grecy); dopisane 6, wszystkie klasy a z miejscem użycia w inwentaryzacji (sidePanelEventTabs.ts:61–63 ×3, newGameFlow.ts „Standardowy” ×1, „stal” w k01a-fundament.ts i k05b-chipy.ts). `git diff base..HEAD -- locales` bez linii usuniętych; dopiski pl/en: stock-resource-* (7), dpl-* (4), alhd-auto-eksploracja (1). EN: brytyjska pisownia (Chinese, Greeks, Egyptians, Huns, auto-exploring). | spełnione; uwaga N4 |
+| K3 teksty silnika: tłumaczenie po stronie UI, dane bez zmian, reszta jako osobna pozycja | 15 z 27 wierszy klasy c pochodzi z rust-port/engine/data/derived/building-cost-params.json (etykiety surowców). Każda z 15 etykiet ma klucz EN (stock-resource-* lub tile-resource-*, slug z dataSlug): Drewno→Wood, Glina→Clay, Kamień→Stone, Koń→Horse, Ruda→Ore, Ruda cyny→Tin ore, Ruda żelaza→Iron ore, Sól→Salt, Złoto→Gold, Brąz→Bronze, Cegła→Brick, Ceramika→Pottery, Stal→Steel, Węgiel→Coal, Żelazo→Iron; „Złoto (surowiec)”→Gold (resource). Diff zmian ogranicza się do frontend-v2 i locales (zero zmian w rust-port/, engine, danych). Pozostałe pola DTO (ok. 191 z 203) poza zakresem, wskazane jako osobna pozycja I18N-TEKSTY-SILNIK (DECYZJA-1); nie sprawdzałem rejestru. | spełnione w zawężeniu; uwaga N1 |
+| K4 teksty zostające po polsku przy odświeżeniu widoku: wymienić, nie naprawiać | i18n-panels.exceptions.json: sekcja stale = 86 wpisów, każdy z polem reason; untranslated = 0. Harness: „wyjątki użyte: 86 (stale: 86, untranslated: 0)”. Dispatch podawał 43; zmiana na 86 zaakceptowana przez DECYZJA-2 i DECYZJA-5. | spełnione (liczba z rozstrzygnięć działu) |
+| K5 bramki bajtowe i liczniki bez podnoszenia ponad import t/tryT; podniesienia z klasą i uzasadnieniem | Porównanie base (5c99618) i HEAD, `node tools/verify-*.mjs` oraz check-no-logic-imports: jedyna zmiana licznika wyłączeń to verify-repin-r4-exclusions 946→948 (importy 26→27 w empireDetailPanel, 17→18 w buildingAdapter; asercja w verify-repin-r4-exclusions.test.mjs 946→948 z uzasadnieniem w komentarzu). check-no-logic-imports: plików 300→301 (nowy k04-stock.test.mjs). verify-pin-copies (426), verify-repin-ui2-copies (323/21), verify-repin-ui3-copies (287 i pozostałe) bez zmian. repin-ui3-manifest.json: zmieniony sha/bytes portu w wyniku zmian kodu. Gate `npm run check` RC 0. | spełnione; podniesienie 946→948 zaakceptowane DECYZJA-3/4 |
+| K6 harness z przypadkiem dla każdego przeniesionego ekranu (EN bez PL, PL bez zmian); mutacja → czerwony | Zmienione moduły i sceny: sideListHud.css.ts → army-status-badges; armyListHud.ts → army-list-autoexplore; k04-stock.ts → stock-resource-labels, stock-cost-chips; k04b-stock.ts → city-resource-strip, recruit-resource-strip; k04b-queue.ts → queue-missing-stock-title; k05a-fundament.ts → stock-resource-k05a; diplomacyPanel.ts → diplomacy-placeholder; empireDetailPanel.ts → stock-resource-empire; buildingAdapter.ts → stock-resource-building-card. `npm run harness:i18n:mutate`: 20 mutacji, 20 CZERWONE (RC 0), w tym M19 i M20. PL: 22 sceny renderowane w Chromium z drzewa base i HEAD: markup PL identyczny w 22/22 (patrz TESTY). | spełnione |
+| K7 przebieg CI na gałęzi po pushu | Nie mierzone: push zakazany dla FC, pomiar wymaga działu. | NIE WYKONANO (zgodnie z dispatch K7) |
 
-Kryteria niemierzalne w tej sesji, wymienione osobno: K7 (CI po pushu) i pełny przegląd pól DTO (D5-43, zakres poza tematem).
+## Dowód z przeglądarki (DECYZJA-6)
 
-## ZARZUTY — WERDYKTY
+- Własne renderowanie FC w Chromium (Playwright 1.63.0 z /opt/node-tools, przeglądarka z /opt/pw-browsers, nic nie instalowano, DPR 2): stock-resource-building-card, stock-resource-empire, army-status-badges, EN i PL. EN: „1 Bronze + 2 Iron — from state storage”, „2 Bronze · 1 Iron”, „in garrison / fortified in the field / asleep / auto-exploring”. PL: zgodne z plExpect. FC obejrzał PNG building-card-en i army-status-badges-en: brak polskich słów w EN. Pliki: /tmp/claude-0/s/978716030049/scratchpad/fc-r5-logs/render18N/shots/ (6 PNG).
+- Mutacja na zrzucie: MUTACJA-M-stock-resource-labels-en.png (dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223/zrzuty-r5/) — FC obejrzał: polskie etykiety „Drewno · Kamień · Złoto (surowiec) · Brąz · Żelazo · Cegła · Ceramika · Stal · Węgiel” w EN. Dowód nietautologiczności potwierdzony.
+- Ograniczenia: zrzuty są bez arkuszy CSS aplikacji, więc kontrola ucięć i nakładania napisów w realnym układzie nie jest możliwa tą drogą; natywnej aplikacji Tauri nie uruchamiano (zakaz dispatchu).
+- Widoczność w aplikacji: statyczna analiza importów z src/main.ts (68 modułów, uproszczony resolver, bez uruchomienia) — osiągalne są armyListHud.ts i sideListHud.css.ts; empireDetailPanel.ts, entityCards/buildingAdapter.ts, cityPanel/k04-stock.ts, k04b-stock.ts, k04b-queue.ts, k05a-fundament.ts i diplomacyPanel.ts są z main.ts nieosiągalne. Zgodnie z DECYZJA-6 raport ma je opisać jako niewidoczne dziś w aplikacji. Treści raportu nie sprawdzałem, więc nie potwierdzam, że tak jest.
 
-| nr | zarzut | ustalenie FC (pomiar) | werdykt |
+## TESTY
+
+Wszystkie polecenia z src-tauri/frontend-v2 (Node 22.24.0, npm 10.9.9), kolejno, RC z echo:
+
+| Krok | Polecenie | RC | Wynik |
 |---|---|---|---|
-| 1 | brak ustaleń FAIL w kodzie r5 | diff src/tools/locales/gra 7b0a85c1e..HEAD = 0 linii; zmiany tylko w runs/ | ODDAL |
-| 1.1 | zrzut armyStatusBadge bez CSS; produkcyjna plakietka to ARMY_STATUS_BADGE | Potwierdzone. `armyStatusBadge` nie ma wywołań w src poza komentarzami (tylko harness). Produkcja: armyListHud.ts:29 (ARMY_STATUS_BADGE), użycie armyListHud.ts:207 | ODDAL (nota: brak odstępów na zrzucie) |
-| 1.2 | tooltipy title niewidoczne na zrzutach | Potwierdzone. Harness sprawdza `title:` w DOM (i18n-panels-entry.ts:415–418, chip.title) | ODDAL |
-| 1.3 | czarny kwadrat w rogu zrzutu to artefakt stagingu | Potwierdzone na PNG: kwadrat 56×56 px w lewym górnym rogu, poza panelem. W odtworzeniu FC go nie ma | ODDAL |
-| 1.4 | 76 plików osiągalnych; k05a, empireDetailPanel, buildingAdapter nieosiągalne z main.ts | Liczba 76 zgadza się (BFS importów od src/main.ts, regex). Trzy wymienione moduły potwierdzone. Dodatkowo nieosiągalne i zmienione: k04-stock.ts, k04b-stock.ts, k04b-queue.ts, diplomacyPanel.ts. Nieosiągalne, niezmienione: k01a-fundament.ts, k05b-chipy.ts. Raport musi wymienić wszystkie zmienione moduły nieosiągalne jako niewidoczne dziś w aplikacji | NAPRAW (tekst raportu, bez zmiany kodu; nota, nie FAIL w rundzie 5/5) |
-| 1.5 | stockResourceText dla undefined (k05a-fundament.ts:135) | Potwierdzone. k05a:134–135 wywołuje stockResourceText z `{[key]: X}`, a k04-stock.ts:81 zwraca `?? key`. Różnica tylko dla wartości spoza typu string. Dla wartości z kontraktu PL bajt w bajt | ODDAL (nota) |
-| 1.6 | pozycja 23, 86 wyjątków stale, D5-43, K7 | Potwierdzone. harness: stale 86, untranslated 0. Zadania #24 (D5-23) i #42 (D5-43) pending. K7 nie wykonano | ODDAL |
-| 1.7 | konflikt trailera Co-Authored-By (dispatch vs reguła sesji) | e91ee58f1 ma trailer Co-Authored-By: Claude Haiku 5.5 i Claude-Session, zgodny z regułą sesji. 00-dispatch.md w HEAD nie zawiera Co-Authored-By, więc przesłanka „dispatch każe” nie wynika z tego pliku | DO DECYZJI CZŁOWIEKA |
-| 1.8 | 25-final-control-r4.md „nieśledzony” w zapisie 26 | Potwierdzone. `git ls-files` pokazuje 25 jako śledzony. Zapis w 26 był błędny. Korektę zadeklarowano w 28; treści 28 nie czytano (katalog raportów poza zakresem FC) | NAPRAW (tekst raportu, nota) |
+| 0 | npm ci | 0 | added 53 packages (z cache, 1 s) |
+| 1 | npm run test:i18n | 0 | 7/7 pass |
+| 2 | node --test (lista z workflow: languageSetting, main.language, localizedError, i18n-data-coverage, i18n-overlay, i18n-visible-text, viewErrors, i18nValues) | 0 | 42/42 pass |
+| 3 | node --test src/controller/cameraFocus.test.mjs | 0 | 16/16 pass |
+| 4 | npm run harness:i18n | 0 | WYNIK: PASS; stale 86, untranslated 0; klucze użyte w src 4470, brak w en 0, brak w pl 0 |
+| 5 | npm run typecheck:harness | 0 | po poprawce; przed poprawką RC 2 (4 błędy, patrz zarzut 1) |
+| 6 | npm run harness:i18n:mutate | 0 | 20/20 CZERWONE |
+| 7 | npm run typecheck | 0 | tsc --noEmit czysto |
+| 8 | npm run harness:mapa-duza (PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers, PLAYWRIGHT_DIR=/opt/node-tools/node_modules/playwright) | 0 | clickMismatches 0, consoleErrors 0, outsideEvents 0, rc 0 |
+| 9 | npm run harness:newgame (ta sama konfiguracja Playwright) | 0 | oczekiwane 124, known_bug 6, nieoczekiwane 0, nieaktualne 0 |
+| 10 | npm run check | 0 | self-test 33 pos./15 neg., check-no-logic-imports 0 trafień, verify-pin-copies niezgodnych 0, verify-repin-ui2 niezgodnych 0, verify-repin-ui3 niezgodnych 0, verify-repin-r4-exclusions wyłączeń 948 niezgodnych 0 |
+| 11 | git diff --check 5c99618..HEAD | 0 | brak błędów białych znaków |
 
-## NOTY (bez FAIL, do przekazania przy integracji)
+Dodatkowe:
+- node --test na wszystkich 39 plikach testowych w src/ i tools/: 283/283 pass, RC 0.
+- Krok „Fetch web pin object (newgame)” nie był uruchamiany jako fetch: obiekt 86d510c667 jest lokalnie (`git cat-file -e ...:gra/src/ui/newGameFlow.ts` OK).
+- Cargo: nie użyto, w tym temacie nie ma bramki cargo; katalog CARGO_TARGET_DIR nie powstał.
+- Rendering PL: 22 sceny harnessu zrenderowane w Chromium z drzewa base (5c99618, z wersją entry z HEAD) i z HEAD: innerHTML PL identyczny w 22/22.
 
-1. PNG z DECYZJI-6 nie są w runs/. Dział ma je dołączyć (w scratchpadzie: 22 zrzuty i 1 zrzut mutacji).
-2. Lista modułów nieosiągalnych w raporcie 28 jest niepełna (patrz 1.4). Wykaz zmienionych nieosiągalnych: k05a-fundament.ts, empireDetailPanel.ts, entityCards/buildingAdapter.ts, cityPanel/k04-stock.ts, cityPanel/k04b-stock.ts, cityPanel/k04b-queue.ts, diplomacyPanel.ts. Wykrywanie regexem, nie kompilatorem TS.
-3. Ekrany EN niesprawdzone: wszystkie poza 22 scenami harnessu, w tym przepływ nowej gry w EN (harness:newgame działa w PL). Fallback „Standardowy” w newGameFlow.ts (linie 838, 856, 1286, 2249, 2251, 2498) jest klasy a z uzasadnieniem w TSV. Nie zweryfikowano go w EN, bo używany jest tylko przy braku opcji.
-4. Wpisy allowlisty dodane w tym temacie („casus belli”, „pokoj zawarty”, „wypowiada wojn”, „stal”, „Standardowy”) mają klasę a: wzorce klasyfikatora zdarzeń (sidePanelEventTabs.ts:61–63) lub klucze logiki. Nie są rysowanym tekstem.
-5. Pełne porównanie renderów PL base vs HEAD nie zostało wykonane. Bajtowa zgodność PL wynika z kodu i z harness plExpect.
+## BLOKADY
 
-## NASTĘPNY KROK
+Brak blokad dla oceny. K7 (CI na gałęzi) wymaga pusha, którego FC nie wykonuje.
 
-Dział: (a) decyzja w sprawie trailera (1.7); (b) dołączenie PNG do runs/ (DECYZJA-6); (c) korekta listy nieosiągalnych modułów w raporcie 28 (1.4) i potwierdzenie korekty z 26 (1.8). Integracja przez orkiestratora po tych krokach. Push i CI (K7) tylko po osobnej autoryzacji działu.
+## RUNDY
+
+5/5 (runda 5, ostatnia). Werdykt PASS-WITH-NOTES, bez wymogu kolejnej rundy. Brak LIMIT-5-EXCEEDED, bo nie ma FAIL.
+
+## NOTY (bez wymogu poprawki przed integracją)
+
+- N1 (K3, silnik): stockResourceText (src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts, ok. linia 68–85) w EN przy braku klucza Fluent zwraca etykietę z DTO, która może być polska. Dziś wszystkie 15 etykiet silnika ma klucz EN, więc przecieku nie ma. Nowy surowiec bez klucza by przeciekł. Do pozycji I18N-TEKSTY-SILNIK.
+- N2 (nit): src-tauri/frontend-v2/src/ui/empireDetailPanel.ts, wrapper stockResourceLabel: `stockResourceText(key, { [key]: dtoOwn(...) ?? engRules.stockResourceLabel(key) })`. Dawniej wynik undefined przechodził dalej, teraz przy obu brakujących źródłach zwraca klucz. Przy typie string osiągalne tylko teoretycznie, poza PL-bajtami.
+- N3 (K1): inwentaryzacja r4 nie była regenerowana w r5. 55 z 584 odwołań plik:linia jest nieaktualnych (przesunięcia po edycjach r5); liczby per plik zgodne z zachowaniem skanera. Jedna różnica newGameFlow.ts (69/68) niewyjaśniona. Nie wpływa na bramki.
+- N4 (K2): allow.json +6 wpisów klasy a (wzorce DIPLO_PHRASE_RE w sidePanelEventTabs.ts:61–63 dopasowujące tekst zdarzeń silnika, „Standardowy” jako klucz zapytania, „stal” jako identyfikator). Zgodne z regułą, ale powiększa listę wyjątków 237→241; dział powinien to wymienić w raporcie. Wzorce sidePanelEventTabs dopasowują tekst zdarzeń silnika, który jest rysowany i nie jest zbadany (pozycja 24).
+- N5 (K7): ponowny pomiar CI po pushu pozostaje otwarty; poza zakresem FC.
+- N6 (dowód): zrzuty bez CSS aplikacji, realny układ nie zweryfikowany; patrz sekcja Dowód z przeglądarki.
+- N7 (widoczność): sześć z dziewięciu zmienionych modułów jest statycznie nieosiągalnych z main.ts; patrz sekcja Dowód z przeglądarki.
 
 DEPLOY/PUSH: NIE WYKONANO
+
+NASTĘPNY KROK: integracja orkiestratora po akceptacji tego raportu (bez deployu i pusha). Dział: push i pomiar CI K7 wymagają osobnej autoryzacji; zarzut 1 zamknięty jako NAPRAW.
