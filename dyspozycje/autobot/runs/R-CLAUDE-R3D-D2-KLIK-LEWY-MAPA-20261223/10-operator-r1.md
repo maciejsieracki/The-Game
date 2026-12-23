@@ -43,8 +43,9 @@ TESTY PRZED -> PO:
 
 UWAGI:
 1. Kryterium 3 a web: przed pierwszym miastem web celowo traktuje także przeciągnięcie jak klik (main.ts:32364-32365). Port to powtarza:
-   przesunięcie mapy puszczone nad dozwolonym heksem w kręgu startu zakłada miasto. Jeśli ma być inaczej niż w web, to decyzja
-   właściciela; zmiana to jeden warunek w click_order.
+   gest puszczony nad dozwolonym heksem w kręgu startu zakłada miasto. [Sprostowanie z Obrony r1: w web mapa się wtedy nie przesuwa,
+   bo blockPointerAt (main.ts:2201-2205) nie pozwala _onMouseDown kamery (render/camera.ts:164-166) zacząć przeciągania. W tym commicie
+   port mapę przesuwał; naprawione w rundzie Obrony, patrz 12-obrona-r1.md.]
 2. Jednostki startowe stoją w stolicy, a web wybiera je przez okno „miasto czy jednostka”, którego port nie ma. Po założeniu miasta nie da
    się więc ich zaznaczyć w oknie 3D, dopóki nie wyjdą z miasta. Tego okna nie ma w żadnej pozycji ZADANIA-DZIALOW; warto je dodać.
 3. Marsz z atakiem, gdy wystarcza ruchu: silnik stawia jednostkę na heksie wroga i nie zaczyna bitwy (playable_movement.rs, attack_pending).

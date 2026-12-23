@@ -597,6 +597,7 @@ mod tests {
             rig.apply(&WindowInput::ScaleFactor { scale: dpr });
             let (w, h) = scene.map_size();
             rig.set_map(w, h, generation);
+            rig.set_founding(scene.awaiting_first_city().expect("engine"));
             let mut state = LoopState::new(size.0, size.1);
             state.frame_ready();
             Self {
@@ -691,9 +692,14 @@ mod tests {
         }
 
         fn target(&self) -> Option<(i32, i32)> {
+            self.target_at(CSS.0 / 2.0)
+        }
+
+        /// The hex under the CSS point `x` in the middle row of the window.
+        fn target_at(&self, x: f64) -> Option<(i32, i32)> {
             let camera = self.rig.pick_camera().expect("camera");
             let (scene, rect) = (test_scene(&self.world), self.rig.client_rect());
-            let hit = map_target(scene, &camera, &rect, CSS.0 / 2.0, CSS.1 / 2.0);
+            let hit = map_target(scene, &camera, &rect, x, CSS.1 / 2.0);
             hit.expect("pick").map(|h| (h.q, h.r))
         }
 
@@ -1043,6 +1049,80 @@ mod tests {
             assert!(frame.units.iter().any(|u| (u.hex.q, u.hex.r) == hex));
             assert_eq!(w.rig.focus_state(), camera, "no camera jump");
         }
+    }
+
+    /// While the first city is placed a long drag only points at the hex of
+    /// its release and the map stands still (`blockPointerAt`,
+    /// `main.ts:2201-2204`); wheel and keys work. With the city founded, by
+    /// the click or by the UI, a drag pans the map and founds nothing.
+    #[test]
+    fn long_drag_before_the_first_city_founds_it_and_moves_no_map() {
+        let own_city = |w: &Window| {
+            w.read(|s| {
+                let own = s.cities.iter().filter(|c| c.owner_id == PlayerId::new(1));
+                own.map(|c| klucz_of(c.position)).collect::<Vec<_>>()
+            })
+        };
+        let new_game = |dpr| {
+            let engine = new_engine();
+            let params = Default::default();
+            let r = send(&engine, EngineCommand::CreateSession { params });
+            let generation = r.session_generation.expect("generation");
+            // The reload that shows a new game sets the camera up.
+            let mut w = Window::open(engine, generation, dpr);
+            w.rig.set_founding(false);
+            w.handle.send(LoopCmd::SessionChanged { generation });
+            assert!(reloaded(w.frame()));
+            w
+        };
+        for dpr in [1.0, 1.5] {
+            let mut w = new_game(dpr);
+            w.aim(ROME);
+            let camera = w.rig.focus_state();
+            let wheel = json!({ "kind": "wheel", "x": 400, "y": 250, "deltaY": 100 });
+            let wheel = parse_input(WINDOW_LABEL, wheel).expect("payload");
+            w.handle.send_input(wheel);
+            w.frame();
+            assert_ne!(w.rig.focus_state(), camera, "the wheel zooms @{dpr}");
+            let camera = w.rig.focus_state();
+            for key in ["keyDown", "keyUp"] {
+                let key = parse_input(WINDOW_LABEL, json!({ "kind": key, "key": "d" }));
+                w.handle.send_input(key.expect("payload"));
+                w.drain();
+                w.rig.tick(0.05);
+            }
+            assert_ne!(w.rig.focus_state(), camera, "the key pans @{dpr}");
+
+            w.aim(ROME);
+            let camera = w.rig.focus_state();
+            let released_on = w.target_at(500.0).expect("on the map");
+            assert_ne!(released_on, ROME, "the drag ends on another hex");
+            w.gesture("long drag");
+            w.drain();
+            assert_eq!(w.rig.focus_state(), camera, "the map stands @{dpr}");
+            assert_eq!(own_city(&w), [released_on], "@{dpr}");
+            // The next drag comes before the reload.
+            w.gesture("long drag");
+            w.drain();
+            assert_ne!(w.rig.focus_state(), camera, "the drag pans @{dpr}");
+            assert!(reloaded(w.frame()));
+            let camera = w.rig.focus_state();
+            w.gesture("long drag");
+            assert_eq!(w.frame(), FramePlan::Redraw, "no command @{dpr}");
+            assert_ne!(w.rig.focus_state(), camera, "after the reload @{dpr}");
+            assert_eq!(own_city(&w), [released_on], "one city @{dpr}");
+        }
+        // The city is founded with the button of the UI.
+        let mut w = new_game(1.0);
+        let r = send(&w.engine, EngineCommand::FoundFirstCity { position: None });
+        let generation = r.session_generation.expect("generation");
+        w.handle.send(LoopCmd::SessionChanged { generation });
+        assert!(reloaded(w.frame()));
+        let camera = w.rig.focus_state();
+        w.gesture("long drag");
+        w.frame();
+        assert_ne!(w.rig.focus_state(), camera, "founded by the UI");
+        assert_eq!(own_city(&w), [ROME]);
     }
 
     /// An order the engine refuses (no route over the sea) keeps the game,

@@ -14,7 +14,7 @@ Podpowiedzi tekstowe (`showHintMessage`): okno 3D nie ma ich gdzie pokazać, wi�
 | 2 | 32356 | prawy przycisk: odznacz jednostkę | komenda jest (`ClearSelection`, BR:60), ale to nie jest lewy klik; poza GOAL, pasuje do D2-13 | POZA TEMATEM |
 | 3 | 32358 | inny przycisk: nic | MC `button != 0` | ZROBIONE |
 | 4 | 32361-32365 | ruch >= 6 px CSS: to przeciągnięcie, nie klik | MC `DRAG_THRESHOLD_PX` z `renderer/src/camera.rs:36` (ta sama stała co kamera) | ZROBIONE |
-| 5 | 32364 | wyjątek: przy zakładaniu miasta przeciągnięcie też działa jak klik | MC `click_order` (`drag && !founding`) | ZROBIONE, uwaga 1 |
+| 5 | 32364; 2201-2205; `render/camera.ts` 164-166 | wyjątek: przy zakładaniu miasta przeciągnięcie też działa jak klik, a mapa wtedy stoi (`blockPointerAt` zwraca true, więc `_onMouseDown` kamery nie zaczyna przeciągania) | MC `click_order` (`drag && !founding`); CAM `MapGate`, `CameraRig::set_founding` | ZROBIONE, uwaga 1 |
 | 6 | 32364 | ten sam wyjątek przy stawianiu ulepszenia lub cudu | brak trybu budowy (D2-9) | BRAK ŹRÓDŁA |
 | 7 | 32368 | galeria jednostek otwarta: nic | port nie ma galerii | BRAK ŹRÓDŁA |
 | 8 | 32373 | trwa animacja ruchu: nic | RT `World::click` (`move_anim`, `march_sent`) | ZROBIONE |
@@ -86,7 +86,9 @@ Podpowiedzi tekstowe (`showHintMessage`): okno 3D nie ma ich gdzie pokazać, wi�
 ## Uwagi
 
 1. Kryterium 3 mówi, że przeciągnięcie nie jest klikiem. Web ma jeden wyjątek (wiersz 5) i port go powtarza: przed pierwszym miastem
-   przesunięcie mapy, puszczone nad dozwolonym heksem w kręgu startu, zakłada miasto.
+   długi gest też wskazuje heks, a miasto powstaje na heksie, nad którym puszczono przycisk. Mapa się przy tym nie przesuwa: `blockPointerAt`
+   (main.ts:2201-2205) zwraca true przy `foundCityMode`, więc `_onMouseDown` kamery (render/camera.ts:164-166) kończy się od razu.
+   Kółko (`blockWheelAt`, main.ts:2214) i klawisze działają. Po założeniu miasta przeciągnięcie przesuwa mapę i nic nie zakłada.
 2. Po założeniu miasta jednostki startowe stoją w mieście. W web wybiera się je przez okno z wiersza 39, więc dopóki go nie ma,
    nie da się ich zaznaczyć kliknięciem w oknie 3D.
 3. Gdy ruchu starcza do końca, silnik stawia jednostkę na heksie wroga (tak samo prowadzi trasę web), ale nie zaczyna bitwy.

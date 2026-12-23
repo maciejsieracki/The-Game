@@ -689,8 +689,14 @@ fn map_input(
         match world.click(engine, rig, click) {
             Ok(ClickEffect::None) => {}
             Ok(ClickEffect::Changed { .. }) => {
-                if let Some(generation) = world.scene.as_ref().map(SessionScene::generation) {
+                if let Some(scene) = world.scene.as_ref() {
+                    let generation = scene.generation();
                     state.apply(LoopCmd::SessionChanged { generation });
+                    // A drag may start before the reload.
+                    match scene.awaiting_first_city() {
+                        Ok(founding) => rig.set_founding(founding),
+                        Err(e) => report(e),
+                    }
                 }
             }
             Err(e) => report(e),
@@ -859,7 +865,8 @@ pub(crate) fn tick_move(
 }
 
 /// [`World::reload`] plus the camera of the window: a new session gets its
-/// start view, a march order of the player focuses the hex the unit leaves
+/// start view and a player without a city cannot drag the map
+/// ([`CameraRig::set_founding`]), a march order of the player focuses the hex the unit leaves
 /// ([`CameraRig::focus_march_start`]), any other refresh keeps the camera.
 fn reload_world(
     world: &mut World,
@@ -873,6 +880,7 @@ fn reload_world(
     if let Some(scene) = world.scene.as_ref() {
         let (w, h) = scene.map_size();
         rig.set_map_focus(w, h, generation, scene.start_focus());
+        rig.set_founding(scene.awaiting_first_city()?);
         rig.focus_march_start(before, MarchPoint::of(scene));
     }
     Ok(battle_error)

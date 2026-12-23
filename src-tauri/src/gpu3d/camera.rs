@@ -12,12 +12,15 @@
 //! the sender-checked command `gpu3d_input` with one serialised [`WindowInput`]
 //! (Tauri has no pointer/keyboard window events: they belong to the webview).
 //!
-//! Gate: the native window has no HTML overlays, so nothing blocks the
-//! pointer or the wheel; edge-pan is off as in the web outside the
+//! Gate: the native window has no HTML overlays, so only the placement of
+//! the first city blocks the pointer ([`MapGate`]) and nothing blocks the
+//! wheel; edge-pan is off as in the web outside the
 //! unit-command mode (`edgePanActive: () => isWorldMapUnitMode()`,
 //! `main.ts:2219` @07d2fbd72) - the 3D window has no unit mode yet.
 
-use civ_renderer::camera::{CameraController, CameraInput, FocusState, NoGate};
+use std::cell::Cell;
+
+use civ_renderer::camera::{CameraController, CameraInput, FocusState, InputGate, NoGate};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
@@ -242,6 +245,26 @@ impl MarchPoint {
     }
 }
 
+/// `cameraControllerOpts` of the web map (`main.ts:2201-2217` @07d2fbd72).
+struct MapGate {
+    /// `foundCityMode`.
+    founding: bool,
+}
+
+impl InputGate for MapGate {
+    /// `blockPointerAt`: while the first city is placed a press starts no
+    /// drag (`_onMouseDown`, `render/camera.ts:164-166`), so the map stands
+    /// still and the release founds the city under the cursor.
+    fn block_pointer_at(&self, _client_x: f64, _client_y: f64) -> bool {
+        self.founding
+    }
+
+    /// `blockWheelAt`: only the city panel, which this window does not have.
+    fn block_wheel_at(&self, _client_x: f64, _client_y: f64) -> bool {
+        false
+    }
+}
+
 /// The camera of the render thread: the web controller of the current map
 /// plus the window geometry it needs.
 #[derive(Clone, Debug)]
@@ -253,6 +276,9 @@ pub struct CameraRig {
     scale: f64,
     /// Camera from before the city panel (web `cityPanelViewSaved`).
     saved_focus: Option<FocusState>,
+    /// The player places the first city (web `foundCityMode`). A cell,
+    /// because the click that founds the city only reads the camera.
+    founding: Cell<bool>,
 }
 
 impl CameraRig {
@@ -266,6 +292,7 @@ impl CameraRig {
             size: (width, height),
             scale: 1.0,
             saved_focus: None,
+            founding: Cell::new(false),
         }
     }
 
@@ -339,10 +366,19 @@ impl CameraRig {
             return false;
         };
         let before = controller.focus_state();
+        let gate = MapGate {
+            founding: self.founding.get(),
+        };
         for camera_input in to_camera_inputs(input, self.scale) {
-            controller.apply(&camera_input, &NoGate);
+            controller.apply(&camera_input, &gate);
         }
         controller.focus_state() != before
+    }
+
+    /// Sets whether the player places the first city: then a press starts no
+    /// drag of the map ([`MapGate`]); wheel and keys work.
+    pub fn set_founding(&self, founding: bool) {
+        self.founding.set(founding);
     }
 
     /// Whether the city panel is open: its camera is remembered
