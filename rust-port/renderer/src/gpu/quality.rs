@@ -37,6 +37,7 @@ use crate::core::map_style::{
     quality_from_web_id, resolve_render_preset, MapRenderOptions, QualityTier,
     ResolvedRenderPreset, DEFAULT_MAP_RENDER_OPTIONS, GAME_MAP_RENDER_STYLE,
 };
+use crate::core::zoom_lod::effective_pixel_ratio;
 
 /// The quality settings of one session (web `MapRenderOptions` without the
 /// preview fields) resolved for its map.
@@ -123,6 +124,25 @@ impl QualityEffects {
             1.0
         };
         dpr.min(self.preset.pixel_ratio_max)
+    }
+
+    /// Pixel ratio of a frame at the zoom level whose `zoomFlags.pixelRatioMul`
+    /// is `pixel_ratio_mul`: `applyZoomGpuSettings` (`scene.ts:3241-3243`)
+    /// calls `renderer.setPixelRatio(effectivePixelRatio(preset.pixelRatioMax,
+    /// zoomFlags.pixelRatioMul))` on every LOD change, where
+    /// `effectivePixelRatio` = `Math.min(devicePixelRatio, Math.max(0.75,
+    /// baseMax * mul))` (`zoomLod.ts:117-120`). At level 0 (`mul = 1`) this
+    /// equals [`Self::pixel_ratio`] (`scene.ts:1630`, every preset has
+    /// `pixelRatioMax >= 1`). A non-finite or non-positive device ratio
+    /// counts as 1.
+    #[must_use]
+    pub fn zoom_pixel_ratio(&self, device_pixel_ratio: f64, pixel_ratio_mul: f64) -> f64 {
+        let dpr = if device_pixel_ratio.is_finite() && device_pixel_ratio > 0.0 {
+            device_pixel_ratio
+        } else {
+            1.0
+        };
+        effective_pixel_ratio(self.preset.pixel_ratio_max, pixel_ratio_mul, Some(dpr))
     }
 
     /// Shadows of a frame: the preset flag and the zoom level both allow
@@ -221,6 +241,45 @@ mod tests {
         assert!(eq(high.pixel_ratio(0.0), 1.0));
     }
 
+    // R-CLAUDE-R3D-PIXELRATIO-20261223: `scene.ts:1630` + `scene.ts:3243`
+    // with `effectivePixelRatio` (`zoomLod.ts:117-120`) for DPR 1/1.5/2/3,
+    // every preset (`pixelRatioMax` 1/2/2, `mapRenderStyle.ts:134-156`) and
+    // every zoom level (`pixelRatioMul` 1/0.85/0.65/0.5/0.35, `zoomLod.ts`).
+    #[test]
+    fn zoom_pixel_ratio_matches_web_for_every_dpr_preset_and_level() {
+        let web = |dpr: f64, max: f64, mul: f64| dpr.min(0.75_f64.max(max * mul));
+        let muls = [1.0, 0.85, 0.65, 0.5, 0.35];
+        for (tier, max) in [
+            (QualityTier::Low, 1.0),
+            (QualityTier::Medium, 2.0),
+            (QualityTier::High, 2.0),
+        ] {
+            let q = QualityEffects::new(tier, QualityTier::High, 24, 16);
+            for dpr in [1.0, 1.5, 2.0, 3.0] {
+                // Level 0 = the startup `Math.min(dpr, pixelRatioMax)`.
+                assert!((q.zoom_pixel_ratio(dpr, 1.0) - q.pixel_ratio(dpr)).abs() < 1e-12);
+                for mul in muls {
+                    let got = q.zoom_pixel_ratio(dpr, mul);
+                    assert!(
+                        (got - web(dpr, max, mul)).abs() < 1e-12,
+                        "{tier:?} {dpr} {mul}"
+                    );
+                }
+            }
+        }
+        let eq = |a: f64, b: f64| (a - b).abs() < 1e-12;
+        let low = QualityEffects::new(QualityTier::Low, QualityTier::High, 24, 16);
+        let high = QualityEffects::new(QualityTier::High, QualityTier::High, 24, 16);
+        // Spot values: floor 0.75, cap by the device ratio.
+        assert!(eq(low.zoom_pixel_ratio(3.0, 0.35), 0.75));
+        assert!(eq(high.zoom_pixel_ratio(3.0, 0.65), 1.3));
+        assert!(eq(high.zoom_pixel_ratio(1.0, 0.65), 1.0));
+        assert!(eq(high.zoom_pixel_ratio(1.5, 0.85), 1.5));
+        assert!(eq(high.zoom_pixel_ratio(2.0, 0.5), 1.0));
+        assert!(eq(high.zoom_pixel_ratio(f64::NAN, 1.0), 1.0));
+        assert!(eq(high.zoom_pixel_ratio(0.0, 0.35), 0.75));
+    }
+
     #[test]
     fn map_size_thresholds_force_roblox_lite() {
         // 168 × 120 = 20160 hexes > LARGE_MAP_LITE_HEX_THRESHOLD (8000).
@@ -263,6 +322,56 @@ mod tests {
         let lite = QualityEffects::new(QualityTier::Low, QualityTier::Low, 24, 16).sky_batches();
         assert_eq!(full.len(), 36 * 5);
         assert_eq!(lite.len(), 14 * 5);
+    }
+
+    /// Preset → cloud parameters, values of the web pin 07d2fbd72:
+    /// `robloxLite` from `mapDetailQuality` only (`mapRenderStyle.ts:113-127`:
+    /// low → lite, medium → lite above `MAP_DETAIL_MEDIUM_HEX_THRESHOLD` 3000
+    /// (`:50`), any detail lite above 8000 hexes (`:52`)); render quality
+    /// does not touch the clouds (`scene.ts:3071-3075`). Per cloud
+    /// (`robloxCity.ts:270-293`): `lite ? 14 : 36` groups of 5 puffs, white
+    /// flat Lambert, `transparent`, `opacity: 0.9`, height
+    /// `2.5 + rnd·4 + span·0.08`, spread `±span·0.75` around the map centre.
+    #[test]
+    fn cloud_parameters_per_preset_follow_the_web() {
+        use crate::gpu::sky_map_span;
+        use crate::pick::hex::{map_center, HEX_R};
+        // (render, detail, cols, rows, clouds)
+        let cases = [
+            (QualityTier::Low, QualityTier::Low, 24, 16, 14),
+            (QualityTier::Medium, QualityTier::Medium, 24, 16, 36),
+            (QualityTier::High, QualityTier::High, 24, 16, 36),
+            (QualityTier::Medium, QualityTier::Medium, 60, 60, 14),
+            (QualityTier::High, QualityTier::High, 100, 100, 14),
+            // Render quality alone never changes the clouds.
+            (QualityTier::Low, QualityTier::High, 24, 16, 36),
+            (QualityTier::High, QualityTier::Low, 24, 16, 14),
+        ];
+        for (render, detail, cols, rows, clouds) in cases {
+            let q = QualityEffects::new(render, detail, cols, rows);
+            let batches = q.sky_batches();
+            assert_eq!(
+                batches.len(),
+                clouds * 5,
+                "{render:?}/{detail:?} {cols}x{rows}"
+            );
+            let span = sky_map_span(cols, rows);
+            let (cx, cz) = map_center(cols, rows, HEX_R);
+            for b in &batches {
+                assert!(b.material.transparent && b.material.flat);
+                assert!((b.material.opacity - 0.9).abs() < 1e-6);
+                let m = b.matrices[0];
+                let (x, y, z) = (f64::from(m[12]), f64::from(m[13]), f64::from(m[14]));
+                // Group height 2.5 + [0, 4) + span·0.08 plus puff offset
+                // rnd·0.35 (`robloxCity.ts:282,288`).
+                let base = 2.5 + span * 0.08;
+                assert!(y >= base - 1e-3 && y < base + 4.0 + 0.35 + 1e-3, "y {y}");
+                // Group spread ±span·0.75 plus puff offset ≤ 2·scale·0.55,
+                // scale < 4.2 (`robloxCity.ts:280-283,288`).
+                assert!((x - cx).abs() < span * 0.75 + 4.7, "x {x}");
+                assert!((z - cz).abs() < span * 0.75 + 0.5, "z {z}");
+            }
+        }
     }
 
     #[test]

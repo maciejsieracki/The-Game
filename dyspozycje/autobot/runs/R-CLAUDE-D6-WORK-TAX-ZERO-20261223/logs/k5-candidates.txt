@@ -1,0 +1,131 @@
+# A: x.max(0.0) / 0.0.max(x) in engine/src after the fix
+src/domain/diplomacy_basket.rs:55: (qty * skala as f64).round().max(0.0)
+src/domain/diplomacy_basket.rs:150: .insert(from_owner_id.get(), (from_pool - praca).max(0.0));
+src/domain/diplomacy_basket.rs:158: .insert(to_owner_id.get(), (to_pool + praca).max(0.0));
+src/domain/siege_battle_apply.rs:1772: survivors.insert(u.roster_id.clone(), u.hp.max(0.0));
+src/domain/siege_battle_apply.rs:1927: state.units[i].movement = MovementPoints::new((left - 1.0).max(0.0));
+src/domain/ai_era_unit_promotion.rs:90: (deps.unit_cost(&target.jednostka, unit) - deps.unit_cost(&unit.type_id, unit)).max(0.0);
+src/domain/brake_power_rest.rs:162: m.floor().max(0.0)
+src/domain/map_generator.rs:565: let radius_boost = (land_fraction - 0.5).max(0.0) * 0.28;
+src/domain/map_generator.rs:603: let high_land = ((t - 0.55) / 0.45).max(0.0);
+src/domain/map_generator.rs:604: let low_land = (1.0 - t / 0.45).max(0.0);
+src/domain/map_generator.rs:722: let radial = (1.0 - (dist / center.radius).powf(1.55)).max(0.0);
+src/domain/map_generator.rs:755: let high_land = ((t - 0.55) / 0.45).max(0.0);
+src/domain/map_generator.rs:756: let low_land = (1.0 - t / 0.45).max(0.0);
+src/domain/map_generator.rs:776: let radial = (1.0 - (distance / center.radius).powf(1.55)).max(0.0);
+src/domain/map_generator.rs:798: blob_sum += score.max(0.0);
+src/domain/map_generator.rs:801: let cluster_fade = (1.0 - (px.hypot(py) / cluster_radius).powf(2.2)).max(0.0);
+src/domain/map_generator.rs:847: let radial = (1.0 - (distance / center.radius).powf(1.88)).max(0.0);
+src/domain/victory.rs:166: x.max(0.0)
+src/domain/ai_turn_profile.rs:88: (FOUNDING_WORK_RESERVE_BASE - expansiveness * 2.0).max(0.0)
+src/domain/ai_turn_profile.rs:115: (20.0 - expansiveness * 4.0).max(0.0)
+src/domain/brake_power.rs:205: Some(v) if v.is_finite() => v.max(0.0),
+src/domain/okolica/auto.rs:44: let n = pop.floor().max(0.0).min(scored.len() as f64) as usize;
+src/domain/turn_war_inputs.rs:662: city_territory_radius(&node).floor().max(0.0) as u32,
+src/domain/turn_war_inputs.rs:681: city_territory_radius(&node).floor().max(0.0) as u32,
+src/domain/ai_turn_research.rs:398: value.max(0.0)
+src/domain/trade.rs:1652: let idx = dystans.floor().min(hi).max(0.0);
+src/domain/playable_movement.rs:736: let left = MovementPoints::new(0.0_f64.max(pooled - cost));
+src/domain/credibility.rs:834: let now = ((turn - last_war).max(0.0) / window).floor();
+src/domain/city_capture_apply.rs:1169: population.floor().max(0.0)
+src/domain/city_capture_apply.rs:1566: let pop_after = loss.population.max(0.0) as u32;
+src/domain/city_capture_apply.rs:1616: state.units[idx].movement = MovementPoints::new((left - 1.0).max(0.0));
+src/domain/city_capture_apply.rs:1647: ludnosc: f64::from(pop_after).floor().max(0.0),
+src/domain/city_capture_apply.rs:1675: capture_pop_loss_report_row((f64::from(city.population) - f64::from(pop_after)).max(0.0))
+src/domain/city_capture_apply.rs:1907: let pop_after_loss = loss.population.max(0.0) as u32;
+src/domain/city_capture_apply.rs:2017: ludnosc: f64::from(pop_final).floor().max(0.0),
+src/domain/combat.rs:474: ((stronger_strength - weaker_strength).max(0.0)
+src/domain/siege_engine_build.rs:140: Some(ts) if ts.turn == ctx.turn => ts.count.floor().max(0.0),
+src/domain/siege_surrender.rs:303: Some(v) if v.is_finite() => v.max(0.0),
+src/domain/types.rs:793: production_mult: (neutral.production_mult + params.kara_produkcja_t1).max(0.0),
+src/domain/types.rs:794: pieniadz_mult: (neutral.pieniadz_mult + params.kara_pieniadz_t1).max(0.0),
+src/domain/types.rs:795: nauka_mult: (neutral.nauka_mult + params.kara_nauka_t1).max(0.0),
+src/domain/types.rs:796: kultura_mult: (neutral.kultura_mult + params.kara_kultura_t1).max(0.0),
+src/domain/types.rs:797: growth_mult: (neutral.growth_mult + params.kara_wzrost_t1).max(0.0),
+src/domain/army_leadership.rs:115: bonus_frac.max(0.0)
+src/domain/army_leadership.rs:132: starting += unit.morale_max.max(0.0);
+src/domain/army_leadership.rs:136: current += unit.morale.max(0.0);
+src/domain/city_growth.rs:279: net_food * modifier.max(0.0)
+src/domain/siege_battle_adapter_unit.rs:307: .max(0.0)
+src/domain/siege_battle_adapter_unit.rs:419: n.floor().max(0.0)
+src/domain/siege_battle_adapter_unit.rs:494: veteran_morale_ucieczki_down(v.min(295.0).max(0.0), self.veteran_bonus_frac)
+src/domain/siege_battle_adapter_unit.rs:902: (ru.hp / max_hp).min(1.0).max(0.0)
+src/domain/siege_battle_adapter_unit.rs:957: f.morale = podloga.max(ukarane).max(0.0);
+src/domain/work_tax.rs:9://!   `Math.max(0, x)` = `js_max0(x)`, not `x.max(0.0)`: `f64::max` does not guarantee the zero sign
+src/domain/diplomacy.rs:26: value.max(0.0)
+src/domain/diplomacy.rs:535: let trust_removed = excess.min(relation.trust.max(0.0));
+src/domain/diplomacy.rs:536: let trust = (relation.trust - trust_removed).max(0.0);
+src/domain/diplomacy.rs:538: let respect = (relation.respect - excess).max(0.0);
+src/domain/diplomacy.rs:956: let military_advantage = (proposer_military_ratio - 1.0).max(0.0);
+src/domain/diplomacy.rs:957: let respect_advantage = (proposer_respect - responder_respect).max(0.0) / 100.0;
+src/domain/diplomacy.rs:965: let capped = raw.min(params.alliance_strength_ease_max).max(0.0);
+src/domain/diplomacy.rs:1004: .max(0.0);
+src/domain/diplomacy.rs:1024: .max(0.0);
+src/domain/diplomacy.rs:1174: (100.0 - relation.respect).max(0.0),
+src/domain/diplomacy.rs:1257: (non_negative(give_pn) - fair_give_pn(receive_pn, relation)).max(0.0)
+src/domain/diplomacy.rs:1264: (surplus / params.pn_per_trust).floor().max(0.0)
+src/domain/diplomacy.rs:1268: let room = (params.max_trust_from_pn_per_turn - already_gained.max(0.0)).max(0.0);
+src/domain/diplomacy.rs:1382: next_meta.goodwill_remaining_turns = (next_meta.goodwill_remaining_turns - 1.0).max(0.0);
+src/domain/diplomacy.rs:2048: Some((normalized / trade_step(resource) * price).round().max(0.0))
+src/domain/diplomacy.rs:2171: let mut line = (base * side_multiplier).round().max(0.0);
+src/domain/diplomacy.rs:2633: .max(0.0);
+src/domain/diplomacy.rs:2668: next[index].resources.insert(key.clone(), amount.max(0.0));
+src/domain/diplomacy.rs:2675: .max(0.0);
+src/domain/diplomacy.rs:3108: (give - receive).max(0.0)
+src/domain/diplomacy.rs:3127: .max(0.0)
+src/domain/diplomacy.rs:3143: (base_pn * (1.0 + signed / 100.0)).round().max(0.0)
+src/domain/diplomacy.rs:3147: base_pn.max(0.0)
+src/domain/diplomacy.rs:3435: let threshold = (params.nap_relation + expansion_surcharge - ease).max(0.0);
+src/domain/diplomacy.rs:3479: .max(0.0);
+src/domain/diplomacy.rs:3510: .max(0.0);
+src/domain/diplomacy.rs:3545: let min_respect = (params.tribute_demand_min_respect - ease).max(0.0);
+src/domain/diplomacy.rs:3553: + (context.proposer_respect - params.tribute_demand_min_respect).max(0.0)
+src/domain/diplomacy.rs:3573: .map(|duration| context.turn + duration.max(0.0).floor() as u32);
+src/domain/diplomacy.rs:3611: .map(|duration| context.turn + duration.max(0.0).floor() as u32);
+src/domain/diplomacy.rs:3828: let relation_threshold = (params.borders_relation - ease).max(0.0);
+src/domain/diplomacy.rs:3829: let trust_threshold = (params.borders_trust - ease).max(0.0);
+src/domain/diplomacy.rs:3903: let required = (params.vassal_respect_threshold - ease).max(0.0);
+src/domain/diplomacy.rs:3969: + params.annexation_gold_per_population * context.responder_population.max(0.0),
+src/domain/ai_siege.rs:111: let count = (population.max(0.0) * MILITIA_POP_FRACTION).floor();
+src/domain/ai_siege.rs:121: charge: half(2.0).max(0.0),
+src/domain/ai_siege.rs:122: armour: half(2.0).max(0.0),
+src/domain/player_order_move_gate.rs:80: rank.unwrap_or(0.0).floor().max(0.0)
+src/domain/mapgen/generate.rs:236: let radius_boost = 0.0_f64.max((land_fraction - 0.5) * 0.28);
+src/domain/battle_setup_units_formation.rs:245: let top_avail = (main_row_start - (b.play_row0 + 1.0)).max(0.0);
+src/domain/battle_setup_units_formation.rs:246: let bottom_avail = ((b.play_row1 - 1.0) - main_row_end).max(0.0);
+src/domain/ai_turn_attack.rs:429: let after = (f.hp * (1.0 - eff)).floor().max(0.0);
+src/domain/turn_economy_territory.rs:265: f.max(0.0)
+src/domain/siege_capital_plunder.rs:561: "ludnosc": input.city.population.floor().max(0.0),
+src/domain/siege_capital_plunder.rs:625: "ludnosc": input.city.population.floor().max(0.0),
+src/domain/js_math.rs:13://! Pochodne: [`js_max0`] = `js_max(0, x)`; [`js_max0_std`] (NaN propaguje, `x.max(0.0)`); [`js_max_1_floor`];
+src/domain/js_math.rs:104:/// `Math.max(0, x)` w wersji `x.max(0.0)` z propagacja NaN (znak zera dla `x = -0` NIEGWARANTOWANY).
+src/domain/js_math.rs:111: x.max(0.0)
+src/domain/siege_battle_adapter.rs:342: (at - turn).max(0.0)
+src/domain/siege_battle_adapter.rs:347: (population.unwrap_or(0.0).max(0.0) * params.pop_fraction).floor()
+src/domain/siege_battle_adapter.rs:352: let c = count.floor().max(0.0);
+src/domain/siege_battle_adapter.rs:371: (population.unwrap_or(0.0).max(0.0) * params.pop_fraction).floor() > 0.0
+src/domain/ai_zakup_jednostki.rs:10://! - liczby webu (JS `number`) sa tu `f64`; `Math.max(0, x)` = `x.max(0.0)` dla skonczonych wartosci;
+src/domain/ai_zakup_jednostki.rs:53: let unit_upkeep = unit_upkeep.max(0.0);
+src/domain/ai_zakup_jednostki.rs:58: let upkeep_after = upkeep.max(0.0) + unit_upkeep;
+src/domain/ai_zakup_jednostki.rs:81: rezerwa_tur: (rezerwa as f64).max(0.0),
+src/domain/formation_rules.rs:393: let top_available = (main_row_start - (bounds.play_row0 + 1.0)).max(0.0);
+src/domain/formation_rules.rs:394: let bottom_available = ((bounds.play_row1 - 1.0) - main_row_end).max(0.0);
+src/domain/battle_setup_units.rs:582: let safe = i.max(0.0).min(last) as usize;
+src/domain/battle_setup_units.rs:620: let clamped = ri.max(0.0).min((rows.len() - 1) as f64) as usize;
+# B: users of js_*_std (zero sign not guaranteed by design)
+src/domain/okolica.rs:160:// Wspolna implementacja (konsolidacja #110): `domain::js_math::js_max_std`.
+src/domain/okolica.rs:161:use crate::domain::js_math::js_max_std as js_max;
+src/domain/pathfinding.rs:715:    // Wspolna implementacja (konsolidacja #110): `domain::js_math::js_max_std`.
+src/domain/pathfinding.rs:716:    use crate::domain::js_math::js_max_std as js_max;
+src/domain/civ_matrix.rs:35:    // Wspolna implementacja (konsolidacja #110): `domain::js_math::js_min_std`.
+src/domain/civ_matrix.rs:36:    pub use crate::domain::js_math::js_min_std as js_min;
+src/domain/civ_matrix.rs:38:    // Wspolna implementacja (konsolidacja #110): `domain::js_math::js_max_std`.
+src/domain/civ_matrix.rs:39:    pub use crate::domain::js_math::js_max_std as js_max;
+src/domain/order_effects_lane.rs:100:// Wspolna implementacja (konsolidacja #110): `domain::js_math::js_max_std`.
+src/domain/order_effects_lane.rs:101:use crate::domain::js_math::js_max_std as js_max;
+src/domain/roads.rs:35:// Wspolna implementacja (konsolidacja #110): `domain::js_math::js_max_std`.
+src/domain/roads.rs:36:use crate::domain::js_math::js_max_std as js_max;
+src/domain/siege_capital_plunder.rs:127:// Wspolna implementacja (konsolidacja #110): `domain::js_math::js_max0_std`.
+src/domain/siege_capital_plunder.rs:128:pub use crate::domain::js_math::js_max0_std as js_max0;
+src/domain/territory.rs:148:// Wspolna implementacja (konsolidacja #110): `domain::js_math::js_max_std`.
+src/domain/territory.rs:149:use crate::domain::js_math::js_max_std as js_max;

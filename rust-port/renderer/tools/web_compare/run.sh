@@ -21,6 +21,13 @@
 # scene.json without `roi` rectangles fails the scene.
 # `run.sh --list-scenes` / `--list-roi-scenes` print the lists and exit (no
 # work dir needed; used by the CI job).
+# Reference rasteriser of the web frame (reference.mjs,
+# R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223): SwiftShader in medium,
+# Mesa llvmpipe with MSAA 4x at WEB_COMPARE_QUALITY=high. The renderer string
+# and sample count are read back from WebGL (web-gl.json, metrics.json
+# `reference`); another rasteriser or a missing driver is an error, never a
+# fallback. WEB_COMPARE_ANGLE (render-web.mjs) is a diagnostic override: the
+# metrics are printed, the scene FAILs.
 # Exit 1 when any scene breaks the thresholds of compare.mjs, for the whole
 # frame or any object ROI (every scene is still run and reported), or when a
 # scene's Rust output is missing (skipped GPU test).
@@ -29,17 +36,17 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {
   local line
-  line=$(grep -E '^const SCENES: &\[&str\] = &\["", *"[a-z_]+"' "$CRATE/tests/gpu_web_compare.rs" | head -n1)
+  line=$(grep -E '^const SCENES: &\[&str\] = &\["", *"[a-z_-]+"' "$CRATE/tests/gpu_web_compare.rs" | head -n1)
   if [ -z "$line" ]; then
     echo "run.sh: scene list not found in tests/gpu_web_compare.rs" >&2
     return 2
   fi
-  echo "$line" | grep -oE '"[a-z_]*"' | tr -d '"' | sed 's/^$/terrain/' | tr '\n' ' ' | sed 's/ $//'
+  echo "$line" | grep -oE '"[a-z_-]*"' | tr -d '"' | sed 's/^$/terrain/' | tr '\n' ' ' | sed 's/ $//'
   echo
 }
 case "${1:-}" in
@@ -84,19 +91,20 @@ for SCENE in $SCENES; do
   REQUIRE_ROI=()
   case " $ROI_SCENES " in *" $SCENE "*) REQUIRE_ROI=(--require-roi) ;; esac
   if grep -q '"roi"' "$DEST/scene.json"; then REQUIRE_ROI=(--require-roi); fi
-  if ! node "$HERE/compare.mjs" "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" --json "$DEST/metrics.json" --roi "$DEST/scene.json" "${REQUIRE_ROI[@]}"; then
+  if ! node "$HERE/compare.mjs" "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" --json "$DEST/metrics.json" --roi "$DEST/scene.json" "${REQUIRE_ROI[@]}" \
+    --web-gl "$DEST/web-gl.json" --quality "${WEB_COMPARE_QUALITY:-medium}"; then
     FAILED+=("$SCENE")
   fi
   # Optional: copy the results into a run folder (e.g.
   # dyspozycje/autobot/runs/<ID>/web_compare/<scene>) when RUN_DIR is set.
   if [ -n "${RUN_DIR:-}" ]; then
     mkdir -p "$RUN_DIR/$SUB$SCENE"
-    cp "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" "$DEST/metrics.json" "$DEST/scene.json" "$RUN_DIR/$SUB$SCENE/"
+    cp "$DEST/web.png" "$DEST/rust.png" "$DEST/diff.png" "$DEST/metrics.json" "$DEST/scene.json" "$DEST/web-gl.json" "$RUN_DIR/$SUB$SCENE/"
     echo "copied results to $RUN_DIR/$SUB$SCENE"
   fi
 done
 if [ "${#FAILED[@]}" -gt 0 ]; then
-  echo "scenes over the thresholds: ${FAILED[*]}"
+  echo "scenes over the thresholds or with a wrong reference: ${FAILED[*]}"
   exit 1
 fi
 echo "all scenes within the thresholds: $SCENES${WEB_COMPARE_QUALITY:+ (quality $WEB_COMPARE_QUALITY)}"

@@ -23,7 +23,16 @@ for (const f of manifest.files) {
     console.error(`BRAK ${f.path}`);
     continue;
   }
-  const sha = createHash('sha256').update(pinnedBytes(readFileSync(url))).digest('hex');
+  let pinned;
+  try {
+    pinned = pinnedBytes(readFileSync(url));
+  } catch (e) {
+    // Zepsute odwrócenie nakładki = nazwana czerwień z plikiem (nie niezłapany wyjątek; ustalenie 2 Final Control r4).
+    bad++;
+    console.error(`NAKŁADKA ${f.path}: nakładka i18n nie odwraca się (${e.message})`);
+    continue;
+  }
+  const sha = createHash('sha256').update(pinned).digest('hex');
   if (sha !== f.sha256) {
     bad++;
     console.error(`RÓŻNY ${f.path} oczekiwano ${f.sha256} jest ${sha}`);

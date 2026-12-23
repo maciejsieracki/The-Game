@@ -9,7 +9,7 @@
 //! "PRZED" = the frame of `render_session_map` (MAPA-SESJI-A: fog decoded but
 //! not applied), "PO" = the fogged frame. Sampled at the projected centres of
 //! interior hexes of each band (pin parameters: `FOG_EXPLORED_BRIGHTNESS =
-//! 0.175`, `FOG_HIDDEN_COLOR = 0x0b0d12`, `render/scene.ts:164`,
+//! 0.175`, `FOG_HIDDEN_COLOR = 0x0b0d12`, `render/scene.ts:165`,
 //! `game/visibility.ts:31`):
 //! - visible: identical to the unfogged frame;
 //! - explored: darker than the unfogged frame (colour × 0.175 before light);

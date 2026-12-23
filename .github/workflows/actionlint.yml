@@ -1,0 +1,76 @@
+name: actionlint (składnia workflow)
+
+# Lintuje WSZYSTKIE pliki w .github/workflows (także przyszłe), nie tylko
+# zmienione. Wyzwalacz paths obejmuje cały .github/**, więc zmiana w
+# dowolnym workflow albo w .github/actionlint.yaml uruchamia kontrolę.
+#
+# Ograniczenie (K5): niepoprawny INNY workflow nie blokuje uruchomienia tego
+# pliku, bo GitHub odrzuca wtedy tylko jego, a ten plik nadal się uruchamia
+# i raportuje błąd w jobie. Błąd w samym actionlint.yml blokuje go od razu.
+#
+# Bezpieczeństwo: actionlint jest pobierany z przypiętego wydania i sprawdzany
+# SHA-256 (wartość wpisana poniżej). Skrypt pobierania NIE jest brany z gałęzi.
+"on":
+  push:
+    paths:
+      - ".github/**"
+  pull_request:
+    paths:
+      - ".github/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actionlint-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    name: actionlint (wszystkie .github/workflows)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Uwaga: w env na poziomie joba NIE wolno używać kontekstu `runner`
+    # (to właśnie odrzucało rust-renderer.yml przed d7116a5c7). Tu tylko
+    # wartości stałe.
+    env:
+      ACTIONLINT_VERSION: "1.7.12"
+      ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # K2: shellcheck jest z obrazu runnera ubuntu-latest. Jego wersję
+      # zapisujemy w logu i wymagamy jego obecności, żeby brak shellchecka
+      # nie wyciszył po cichu sprawdzania bloków run: (actionlint pomija
+      # integrację, gdy binarki nie ma).
+      - name: Shellcheck z runnera (wymagany, wersja w logu)
+        run: |
+          set -euo pipefail
+          if ! command -v shellcheck >/dev/null; then
+            echo "::error::shellcheck nie jest dostępny na runnerze"
+            exit 1
+          fi
+          shellcheck --version
+
+      - name: Pobranie actionlint i weryfikacja SHA-256
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/actionlint"
+          mkdir -p "$dir"
+          url="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl --proto '=https' --tlsv1.2 -sSfL -o "$dir/actionlint.tar.gz" "$url"
+          echo "${ACTIONLINT_SHA256}  $dir/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf "$dir/actionlint.tar.gz" -C "$dir" actionlint
+          echo "$dir" >> "$GITHUB_PATH"
+
+      - name: Wersja actionlint
+        run: actionlint -version
+
+      # Bez argumentów actionlint sam znajduje .github/workflows w repo
+      # i sprawdza wszystkie pliki YAML tam leżące. Bez wyciszania reguł.
+      - name: Lint wszystkich workflow
+        run: actionlint -no-color

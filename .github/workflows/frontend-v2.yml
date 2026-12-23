@@ -72,6 +72,19 @@ jobs:
       - name: Fokus kamery (cameraFocus.test.mjs)
         run: node --test src/controller/cameraFocus.test.mjs
 
+      # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
+      # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
+      - name: Harness i18n (PL <-> EN, jsdom)
+        run: npm run harness:i18n
+
+      - name: Typecheck harnessu i18n (tools/dom-harness)
+        run: npm run typecheck:harness
+
+      # Dowod, ze bramka i18n gryzie: 7 mutacji (uszkodzony klucz, brak wpiecia, tekst na sztywno) musi byc czerwonych.
+      # Polecenie konczy sie kodem 0 tylko wtedy, gdy kazda mutacja zostala wykryta (1 = harness przepuscil mutacje).
+      - name: Mutacje harnessu i18n (dowod czerwieni)
+        run: npm run harness:i18n:mutate
+
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}
         env:
@@ -88,6 +101,24 @@ jobs:
 
       - name: Harness mapy 168x120 (Chromium)
         run: npm run harness:mapa-duza
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
+
+      # Harness nowej gry (kreator newGameFlow vs pin weba 86d510c66, Chromium). Checkout jest plytki (depth 1),
+      # a harness czyta gra/src i gra/data z pinu przez `git archive`, wiec obiekt pinu trzeba dociagnac jak w
+      # rust-engine.yml. Pin musi byc zgodny z NEWGAME_PIN domyslnym w tools/dom-harness/run-newgame-current.mjs.
+      - name: Fetch web pin object (newgame)
+        working-directory: .
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin 86d510c667268880414d693532ca012c9310589e
+          git cat-file -e 86d510c667268880414d693532ca012c9310589e:gra/src/ui/newGameFlow.ts
+
+      # Exit 0 = tylko roznice oczekiwane (expected-newgame-diffs.json) i known_bug; nieoczekiwana roznica = exit 1.
+      # Bez continue-on-error i bez ponawiania.
+      - name: Harness nowej gry (newgame, Chromium)
+        run: npm run harness:newgame
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright

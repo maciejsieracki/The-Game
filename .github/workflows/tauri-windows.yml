@@ -59,7 +59,7 @@ jobs:
 
       - name: Build unsigned Windows installers
         working-directory: src-tauri
-        run: cargo tauri build --bundles msi,nsis --ci
+        run: cargo tauri build --bundles msi,nsis --ci -- --locked
 
       - name: Upload unsigned MSI and NSIS artifacts
         uses: actions/upload-artifact@v4
