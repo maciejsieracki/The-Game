@@ -2,7 +2,7 @@ TEMAT: R-CLAUDE-D4-STAN-MAPGEN-20261223
 RUNDA: 1/5
 DATA: 2026-12-23
 DOMAIN: GAME (tylko odczyt)
-ŚCIEŻKA: B (osobne subagenty; brak zgody na Workflow)
+ŚCIEŻKA: A (Workflow; zgoda właściciela wpisana w sesji działu D4, 2026-12-23)
 MODEL + EFFORT per rola: Operator opus/low, Evaluator opus/low, Obrona opus/low, Final Control opus/low
 
 ## WYZWALACZ
@@ -42,3 +42,7 @@ R-PROC-AUTOBOT.md §9; ponadto: bez merge do wip, bez PR, bez parity-v2, bez dep
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → meldunek do orkiestratora.
+
+## DOPISEK 2026-12-23 (przed wynikiem rundy 1)
+Pierwsze uruchomienie Operatora rundy 1 (ścieżka B, osobny subagent) zatrzymał kierownik działu po ok. 8 minutach, po zgodzie właściciela na Workflow. Nie zostawiło commita ani zmian w worktree. Runda 1 startuje od nowa przez Workflow. GOAL, kryteria i allowlista bez zmian.
+Raporty etapów powstają poza worktree; kierownik działu dodaje je do runs/<ID>/ po werdykcie Final Control.
