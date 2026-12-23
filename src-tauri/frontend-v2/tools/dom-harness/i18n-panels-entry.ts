@@ -7,6 +7,8 @@
 // przez i18n-panels.mjs, tabela WIRING). Scena z niepustym `appWiring` jest traktowana jako odświeżana przez aplikację
 // tylko wtedy, gdy wszystkie jej wpięcia są obecne w źródle; brak wpięcia = czerwień. Pusta lista = aplikacja nie odświeża
 // widoku (wyjątek „stale” w pliku wyjątków). UWAGA: to sprawdzenie tekstu źródła, nie dowód działania aplikacji w runtime.
+// PIERWSZY import: katalog statyczny (uiParams) musi być zainstalowany przed modułami cityPanel (ZAŁOŻENIE P5.2-Z1).
+import './i18n-panels-catalog.ts';
 import { t, setLanguage, onLanguageChange, availableLanguages, getLanguage } from '../../src/i18n/index.ts';
 import { createLanguageSetting } from '../../src/controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from '../../src/ui/languageSwitch.ts';
@@ -14,6 +16,8 @@ import { renderFoundFirstCityPanel } from '../../src/ui/foundFirstCityPanel.ts';
 import { renderRivalsPanel, civColorsFromCatalog } from '../../src/ui/rivalsPanel.ts';
 import { createBottomBarHud } from '../../src/ui/bottomBarHud.ts';
 import { createCityListHud } from '../../src/ui/cityListHud.ts';
+import { renderCityExitFooter } from '../../src/ui/cityPanel/k08b-rail.ts';
+import { appendSectionTitleWithDetails } from '../../src/ui/cityPanel/k08b-title.ts';
 
 /** Odpowiednik odczytu tekstów w module: `redraw` czyta teksty ponownie (w bieżącym języku). */
 export interface SceneMount {
@@ -160,6 +164,45 @@ export const scenes: Scene[] = [
       const api = createCityListHud({ getCities: () => CITIES, onSelectCity: noop });
       api.show();
       return { root: api.el, redraw: () => api.update(), destroy: () => api.destroy() };
+    },
+  },
+  {
+    // K1: prawdziwy moduł src/ui/cityPanel/ (stopka wyjścia z widoku miasta; bez danych gry, bez cfg).
+    id: 'city-exit-footer',
+    group: 'panel miasta: stopka wyjścia',
+    module: 'ui/cityPanel/k08b-rail.ts (renderCityExitFooter)',
+    appWiring: [],
+    mount(doc) {
+      const root = doc.createElement('div');
+      renderCityExitFooter(root, noop);
+      return {
+        root,
+        redraw: () => {
+          root.replaceChildren();
+          renderCityExitFooter(root, noop);
+        },
+        destroy: noop,
+      };
+    },
+  },
+  {
+    // K1: prawdziwy moduł src/ui/cityPanel/ (nagłówek sekcji z przyciskiem „i szczegóły”).
+    id: 'city-section-title',
+    group: 'panel miasta: nagłówek sekcji',
+    module: 'ui/cityPanel/k08b-title.ts (appendSectionTitleWithDetails)',
+    appWiring: [],
+    mount(doc) {
+      const root = doc.createElement('div');
+      const buildDetail = () => doc.createElement('div');
+      appendSectionTitleWithDetails(root, 'Alpha', buildDetail);
+      return {
+        root,
+        redraw: () => {
+          root.replaceChildren();
+          appendSectionTitleWithDetails(root, 'Alpha', buildDetail);
+        },
+        destroy: noop,
+      };
     },
   },
 ];

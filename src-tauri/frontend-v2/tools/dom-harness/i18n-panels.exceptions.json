@@ -110,6 +110,31 @@
       "scene": "city-list",
       "text": "title: Wejdź do miasta Beta",
       "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-exit-footer",
+      "text": "Wróć na mapę",
+      "reason": "Stopka wyjścia z widoku miasta (renderCityExitFooter, ui/cityPanel/k08b-rail.ts) czyta teksty przy renderze i nie jest subskrybowana do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu panelu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-exit-footer",
+      "text": "Esc — szybkie zamknięcie",
+      "reason": "Stopka wyjścia z widoku miasta (renderCityExitFooter, ui/cityPanel/k08b-rail.ts) czyta teksty przy renderze i nie jest subskrybowana do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu panelu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-exit-footer",
+      "text": "title: Wróć na mapę świata (Esc)",
+      "reason": "Stopka wyjścia z widoku miasta (renderCityExitFooter, ui/cityPanel/k08b-rail.ts) czyta teksty przy renderze i nie jest subskrybowana do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu panelu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-section-title",
+      "text": "i szczegóły",
+      "reason": "Nagłówek sekcji z przyciskiem „i szczegóły” (appendSectionTitleWithDetails, ui/cityPanel/k08b-title.ts) czyta teksty przy renderze i nie jest subskrybowany do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu sekcji. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-section-title",
+      "text": "aria-label: Pokaż szczegóły sekcji",
+      "reason": "Nagłówek sekcji z przyciskiem „i szczegóły” (appendSectionTitleWithDetails, ui/cityPanel/k08b-title.ts) czyta teksty przy renderze i nie jest subskrybowany do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu sekcji. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
     }
   ],
   "untranslated": []

@@ -17,7 +17,8 @@
  *   K7  czas całego biegu ≤ 60 s (wall i CPU).
  *
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
- *   node tools/dom-harness/i18n-panels.mjs [--root <katalog frontend-v2 z src/ i tools/dom-harness/>]
+ *   node tools/dom-harness/i18n-panels.mjs [--root <katalog frontend-v2 z src/ i tools/dom-harness/>] [--niewykryte-lista]
+ *   (`--niewykryte-lista` drukuje każdy niewykryty fragment pl; liczby z linii „detektor PL” są z `detectorCoverage()`.)
  * EXIT 0 ⇔ wszystkie asercje spełnione; 1 ⇔ ≥1 naruszenie; 2 ⇔ błąd harnessu.
  * `--root` służy wyłącznie mutacjom (`mutate-i18n-panels.mjs`): kopia drzewa z podmienionym kodem.
  */
@@ -87,13 +88,41 @@ const CAT = { pl: readCatalog('pl'), en: readCatalog('en') };
 const EN_WORDS = wordsOf(CAT.en);
 // Słowa polskie: występują w katalogu pl, nie występują w katalogu en (jak w i18n-visible-text.test.mjs).
 // Wykrywanie jest ograniczone: polskie słowo, które w katalogu EN występuje jako zwykłe słowo, NIE jest flagowane
-// (wtedy działa tylko diakrytyka, jeśli jest). Liczba niewykrytych fragmentów pl jest podana w raporcie.
+// (wtedy działa tylko diakrytyka, jeśli jest). Liczba niewykrytych fragmentów pl jest drukowana przez harness (linia „detektor PL”).
 const PL_ONLY_WORDS = new Set([...wordsOf(CAT.pl)].filter((w) => !EN_WORDS.has(w)));
 const MESSAGE_IDS = new Set([...CAT.pl.keys(), ...CAT.en.keys()].filter((id) => id.includes('-')));
 const PL_DIACRITICS = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/;
 const isPolish = (text) => PL_DIACRITICS.test(text)
   || (text.toLowerCase().match(/\p{L}{3,}/gu) ?? []).some((w) => PL_ONLY_WORDS.has(w));
 const MISSING_MARK = /\[[a-z][a-z0-9]*(?:-[a-z0-9]+)+\]/;
+
+/**
+ * Pomiar pokrycia detektora polskiego tekstu (K3; raport rundy 2, pkt 4). Jedyna definicja liczb w raporcie —
+ * powtarzalna: `npm run harness:i18n` drukuje linię „detektor PL”, a `--niewykryte-lista` listę niewykrytych.
+ *   fragment = każdy niepusty (po trim) ciąg wzorca wartości wiadomości katalogu pl (`patternText`);
+ *   bez słowa = fragment bez ciągu ≥3 liter (np. „→”, „12”, „%”) — detektor go nie ocenia, nie liczy się jako niewykryty;
+ *   z słowem = fragment z ciągiem ≥3 liter; wykryty = `isPolish(fragment)`; niewykryty = pozostałe z słowem.
+ * Pomijane: atrybuty Fluent (`.attr`) — tylko wartości wiadomości; tokeny-identyfikatory są pomijane wyłącznie
+ * przy budowie słownika EN (`wordsOf`), nie przy ocenie fragmentu.
+ */
+function detectorCoverage() {
+  const cov = { niepuste: 0, bezSlowa: 0, zeSlowem: 0, wykryte: 0, niewykryte: [] };
+  for (const [id, { value }] of CAT.pl) {
+    for (const raw of patternText(value)) {
+      const frag = raw.trim();
+      if (!frag) continue;
+      cov.niepuste++;
+      if (!/\p{L}{3,}/u.test(frag)) {
+        cov.bezSlowa++;
+        continue;
+      }
+      cov.zeSlowem++;
+      if (isPolish(frag)) cov.wykryte++;
+      else cov.niewykryte.push(`${id}: ${frag}`);
+    }
+  }
+  return cov;
+}
 
 // ─── jsdom (jak run-level1a.mjs) ────────────────────────────────────────────
 const jsdomErrors = [];
@@ -298,6 +327,9 @@ try {
   console.log(`  tylko pl wg pliku: ${JSON.stringify(byFile(onlyPl, CAT.pl))}`);
   console.log('  (locales/en/data.ftl: zamierzone — nagłówek pliku: „no pl/data.ftl”, PL pokazuje dane bez zmian)');
   console.log(`klucze użyte w src/ (tylko LITERALNE t/tryT/tx/i18nT; dynamiczne nie są sprawdzane): ${usedKeys.size}; brak w en: ${missingEn.length}; brak w pl (bez data-*): ${missingPl.length}`);
+  const cov = detectorCoverage();
+  console.log(`detektor PL (fragmenty katalogu pl, definicja: detectorCoverage()): niepuste=${cov.niepuste}; bez słowa ≥3 liter=${cov.bezSlowa}; z słowem=${cov.zeSlowem}; wykryte=${cov.wykryte}; niewykryte=${cov.niewykryte.length}`);
+  if (args.includes('--niewykryte-lista')) for (const line of cov.niewykryte) console.log(`  niewykryte: ${line}`);
   console.log(`czas: wall ${wall} ms, CPU ${cpuMs} ms (budżet ${BUDGET_MS} ms)`);
   if (jsdomErrors.length) notes.push(`jsdom zgłosił ${jsdomErrors.length} błędów (np. ${jsdomErrors[0]})`);
   for (const n of notes) console.log(`uwaga: ${n}`);

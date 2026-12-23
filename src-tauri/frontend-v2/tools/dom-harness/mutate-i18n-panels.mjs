@@ -14,6 +14,9 @@
  *   M4 wpięcie aplikacji usunięte  — src/main.ts: usunięte `onLanguageChange(refreshTranslatedViews);` (wiring sprawdzany statycznie).
  *                                    Harness z samym modułem tego NIE wykryje — czerwień daje wyłącznie sprawdzenie WIRING.
  *   M5 wpięcie aplikacji usunięte  — src/main.ts: usunięte `refreshSessionView();` z refreshTranslatedViews (sprawdzane statycznie).
+ *   M6 tekst na sztywno w prawdziwym module cityPanel — src/ui/cityPanel/k08b-rail.ts: stopka „Wróć na mapę” jako literał PL
+ *                                    (scena city-exit-footer; w EN po odczycie zostaje polski tekst bez wyjątku).
+ * Kopia zawiera: src/, wejście i katalog statyczny harnessu, rust-port/engine/data/ui-params.json, locales/.
  */
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -25,6 +28,8 @@ const FRONT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const REPO_LOCALES = resolve(FRONT, '../../locales');
 const RUNNER = fileURLToPath(new URL('./i18n-panels.mjs', import.meta.url));
 const ENTRY_REL = 'tools/dom-harness/i18n-panels-entry.ts';
+const CATALOG_REL = 'tools/dom-harness/i18n-panels-catalog.ts';
+const UI_PARAMS_SRC = resolve(FRONT, '../../rust-port/engine/data/ui-params.json');
 
 const MUTATIONS = [
   {
@@ -62,6 +67,14 @@ const MUTATIONS = [
     from: "    button.textContent = t('found-city-button');\n",
     to: "    button.textContent = 'Załóż miasto';\n",
   },
+  {
+    id: 'M6',
+    title: 'tekst na sztywno po polsku w prawdziwym module panelu miasta (stopka: „Wróć na mapę”)',
+    file: 'src/ui/cityPanel/k08b-rail.ts',
+    // Kontekst `data-city-exit` odróżnia stopkę od identycznej linii w renderCivMapChrome (druga podmiana trafiałaby 2×).
+    from: "data-city-exit title=\"${t('k08b-rail-wroc-na-mape-swiata')}\">` +\n    `<span class=\"civ-v-exit-ic\">${cityPanelBrandIcon('menu-exit', 24)}</span>` +\n    `<span>${t('k08b-rail-wroc-na-mape')}</span>` +\n",
+    to: "data-city-exit title=\"${t('k08b-rail-wroc-na-mape-swiata')}\">` +\n    `<span class=\"civ-v-exit-ic\">${cityPanelBrandIcon('menu-exit', 24)}</span>` +\n    `<span>Wróć na mapę</span>` +\n",
+  },
 ];
 
 const only = process.argv.slice(2).filter((a) => a.startsWith('M'));
@@ -74,6 +87,8 @@ for (const m of selected) {
     mkdirSync(join(copyFront, 'tools/dom-harness'), { recursive: true });
     cpSync(join(FRONT, 'src'), join(copyFront, 'src'), { recursive: true });
     cpSync(join(FRONT, ENTRY_REL), join(copyFront, ENTRY_REL));
+    cpSync(join(FRONT, CATALOG_REL), join(copyFront, CATALOG_REL)); // instalacja katalogu (pierwszy import wejścia)
+    cpSync(UI_PARAMS_SRC, join(tmp, 'rust-port/engine/data/ui-params.json')); // ../../../../rust-port/... z tools/dom-harness
     cpSync(REPO_LOCALES, join(tmp, 'locales'), { recursive: true });
 
     const target = m.file.startsWith('locales/') ? join(tmp, m.file) : join(copyFront, m.file);
