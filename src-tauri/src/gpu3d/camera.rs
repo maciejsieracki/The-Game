@@ -221,6 +221,9 @@ impl CameraRig {
     /// (target or distance changed) and the frame must be redrawn.
     pub fn apply(&mut self, input: &WindowInput) -> bool {
         match input {
+            // Web `onResize`: `if (w <= 0 || h <= 0) return;` (`scene.ts:3108`):
+            // a minimised window keeps the last aspect and rect.
+            WindowInput::Resize { width, height } if *width == 0 || *height == 0 => return false,
             WindowInput::Resize { width, height } => self.size = (*width, *height),
             WindowInput::ScaleFactor { scale } => {
                 self.scale = sanitize_scale(*scale);
@@ -287,6 +290,12 @@ impl CameraRig {
         self.controller
             .as_ref()
             .map(|c| c.pick_camera(far_clip_roblox(w, h)))
+    }
+
+    /// DPI scale factor of the window (physical / CSS px, `devicePixelRatio`).
+    #[must_use]
+    pub const fn scale(&self) -> f64 {
+        self.scale
     }
 
     /// The CSS-pixel canvas rect of the window (`canvas.getBoundingClientRect()`).

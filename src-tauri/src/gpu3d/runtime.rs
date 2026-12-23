@@ -56,6 +56,9 @@ pub struct LoopStats {
     pub object_batches: usize,
     /// Surface size in physical pixels.
     pub surface_size: (u32, u32),
+    /// Size of the offscreen frame (drawing buffer): CSS size x pixel ratio
+    /// (`renderer.setPixelRatio` + `setSize`), R-CLAUDE-R3D-RESIZE-OKNA.
+    pub render_size: (u32, u32),
     /// Last error (reload / render), if any.
     pub last_error: Option<String>,
     /// The loop ended cleanly.
@@ -186,6 +189,47 @@ fn sync_antialias(ctx: &mut GpuContext, scene: Option<&SessionScene>) -> Option<
     (after != before).then_some(after)
 }
 
+/// Pixel ratio of a frame (`renderer.setPixelRatio(Math.min(devicePixelRatio,
+/// preset.pixelRatioMax))`, `scene.ts:1630` @ `07d2fbd72`): the preset limit of
+/// the shown scene; before a scene exists the device ratio itself (the
+/// drawing buffer equals the physical window).
+fn frame_pixel_ratio(scene: Option<&SessionScene>, device_pixel_ratio: f64) -> f64 {
+    match scene {
+        Some(scene) => scene.quality().pixel_ratio(device_pixel_ratio),
+        None if device_pixel_ratio.is_finite() && device_pixel_ratio > 0.0 => device_pixel_ratio,
+        None => 1.0,
+    }
+}
+
+/// Drawing-buffer size of a window of `physical` pixels at DPI `scale`
+/// drawn with `pixel_ratio` (three.js `setSize(cssW, cssH)` after
+/// `setPixelRatio`: `canvas.width = Math.floor(cssW * pixelRatio)`).
+/// A zero-area window (minimised) gives `(0, 0)` (nothing is drawn); any
+/// other window at least 1x1.
+#[must_use]
+pub fn render_target_size(physical: (u32, u32), scale: f64, pixel_ratio: f64) -> (u32, u32) {
+    if physical.0 == 0 || physical.1 == 0 {
+        return (0, 0);
+    }
+    let scale = if scale.is_finite() && scale > 0.0 {
+        scale
+    } else {
+        1.0
+    };
+    let ratio = if pixel_ratio.is_finite() && pixel_ratio > 0.0 {
+        pixel_ratio
+    } else {
+        1.0
+    };
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let side = |px: u32| {
+        let css = f64::from(px) / scale;
+        // Tiny epsilon: 1280 / 1.5 * 1.5 must stay 1280, not 1279.
+        ((css * ratio + 1e-6).floor() as u32).max(1)
+    };
+    (side(physical.0), side(physical.1))
+}
+
 /// Solid frame in the background colour (shown before a session exists).
 #[must_use]
 pub fn solid_frame(width: u32, height: u32) -> RgbaImage {
@@ -304,7 +348,11 @@ impl World {
         presenter: &mut Presenter,
         rig: &CameraRig,
     ) -> Result<(), String> {
-        if presenter.path() == PresentPath::GpuCopy {
+        // The GPU copy is 1:1; a drawing buffer smaller than the surface
+        // (pixel ratio limited below the DPI) goes through the stretching blit
+        // like the browser scales the canvas to its CSS box.
+        let gpu_copy = presenter.path() == PresentPath::GpuCopy && presenter.size() == size;
+        if gpu_copy {
             if let Some(texture) = self.battle.render_texture(ctx, size.0, size.1) {
                 let texture = texture?;
                 presenter.set_texture(texture.clone());
@@ -356,7 +404,7 @@ impl World {
             _ => None,
         };
         match drawn {
-            Some(Ok(texture)) if presenter.path() == PresentPath::GpuCopy => {
+            Some(Ok(texture)) if gpu_copy => {
                 presenter.set_texture(texture.clone());
                 self.texture = Some(texture);
                 self.image = None;
@@ -532,7 +580,14 @@ pub(crate) fn test_scene(world: &World) -> &SessionScene {
 /// battle open (`battle_open`, web `main.ts:6742`) world-camera inputs are
 /// dropped ([`world_input_allowed`]).
 pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, battle_open: bool) {
+    let scale_before = rig.scale();
     let moved = match &cmd {
+        // A new DPI changes the drawing buffer (pixel ratio) even when the
+        // camera stays: redraw (web `setPixelRatio` + `setSize`).
+        LoopCmd::Input(input @ WindowInput::ScaleFactor { .. }) => {
+            rig.apply(input);
+            rig.scale() != scale_before
+        }
         LoopCmd::Input(input) if !world_input_allowed(input, battle_open) => false,
         LoopCmd::Input(input) => rig.apply(input),
         LoopCmd::Resize { width, height } => rig.apply(&WindowInput::Resize {
@@ -706,10 +761,15 @@ fn thread_main(args: ThreadArgs) {
             FramePlan::Redraw => {}
         }
         if matches!(plan, FramePlan::Reload { .. } | FramePlan::Redraw) {
-            let target = state.size();
-            if presenter.size() != target {
-                presenter.resize(&ctx, target.0, target.1);
+            let window = state.size();
+            if presenter.size() != window {
+                presenter.resize(&ctx, window.0, window.1);
             }
+            let target = render_target_size(
+                window,
+                rig.scale(),
+                frame_pixel_ratio(world.scene.as_ref(), rig.scale()),
+            );
             let t0 = Instant::now();
             match world.render(&ctx, target, &mut presenter, &rig) {
                 Ok(()) => {
@@ -718,6 +778,7 @@ fn thread_main(args: ThreadArgs) {
                         s.renders += 1;
                         s.last_render_ms = t0.elapsed().as_secs_f64() * 1000.0;
                         s.surface_size = presenter.size();
+                        s.render_size = target;
                     });
                 }
                 Err(e) => {
@@ -1219,6 +1280,205 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+
+    // R-CLAUDE-R3D-RESIZE-OKNA-20261223: web `onResize` (`scene.ts:3105-3114`)
+    // + `setPixelRatio(Math.min(devicePixelRatio, preset.pixelRatioMax))` (:1630).
+    #[test]
+    fn render_target_is_css_size_times_limited_pixel_ratio() {
+        // DPI 1: drawing buffer = window, whatever the preset limit.
+        for (w, h) in [(1280, 720), (1920, 1080), (800, 600)] {
+            assert_eq!(render_target_size((w, h), 1.0, 1.0_f64.min(2.0)), (w, h));
+        }
+        // Minimised: nothing to draw, no panic.
+        assert_eq!(render_target_size((0, 0), 1.0, 1.0), (0, 0));
+        assert_eq!(render_target_size((0, 600), 2.0, 2.0), (0, 0));
+        // DPI 2, preset limit 1 (`low`): half the physical size.
+        assert_eq!(render_target_size((2560, 1440), 2.0, 1.0), (1280, 720));
+        // DPI 2, limit 2 (`medium`/`high`): the physical size.
+        assert_eq!(render_target_size((2560, 1440), 2.0, 2.0), (2560, 1440));
+        // DPI 1.5 below the limit: physical size (no rounding loss).
+        assert_eq!(render_target_size((1920, 1080), 1.5, 1.5), (1920, 1080));
+        // DPI 3, limit 2: two thirds.
+        assert_eq!(render_target_size((3000, 1500), 3.0, 2.0), (2000, 1000));
+        // Broken inputs fall back to 1 and never give 0 for a real window.
+        assert_eq!(render_target_size((640, 400), f64::NAN, -1.0), (640, 400));
+        assert_eq!(render_target_size((1, 1), 4.0, 1.0), (1, 1));
+        // The preset limit of a frame without a scene is the device ratio.
+        assert!((frame_pixel_ratio(None, 2.5) - 2.5).abs() < 1e-12);
+        assert!((frame_pixel_ratio(None, 0.0) - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn resize_sequence_keeps_aspect_and_survives_minimise() {
+        let mut state = LoopState::new(1280, 720);
+        let mut rig = CameraRig::new(1280, 720);
+        rig.set_map(40, 30, 1);
+        state.frame_ready();
+        for (w, h, scale) in [
+            (1920_u32, 1080_u32, 1.0),
+            (0, 0, 1.0),
+            (800, 600, 1.0),
+            (800, 600, 2.0),
+            (2560, 1440, 2.0),
+        ] {
+            route_cmd(
+                &mut state,
+                &mut rig,
+                LoopCmd::Input(WindowInput::ScaleFactor { scale }),
+                false,
+            );
+            route_cmd(
+                &mut state,
+                &mut rig,
+                LoopCmd::Resize {
+                    width: w,
+                    height: h,
+                },
+                false,
+            );
+            assert_eq!(state.size(), (w, h));
+            let rect = rig.client_rect();
+            assert!(rect.width > 0.0 && rect.height > 0.0, "{w}x{h}: {rect:?}");
+            assert!(rig
+                .view_proj()
+                .expect("map bound")
+                .iter()
+                .all(|v| v.is_finite()));
+            if w == 0 {
+                assert_eq!(state.plan(), FramePlan::Idle, "minimised: no frame");
+                assert_eq!(
+                    (rect.width, rect.height),
+                    (1920.0, 1080.0),
+                    "last rect kept"
+                );
+            } else {
+                assert!((rect.width / rect.height - f64::from(w) / f64::from(h)).abs() < 1e-9);
+                assert!((rect.width - f64::from(w) / scale).abs() < 1e-9, "CSS px");
+                assert_eq!(state.plan(), FramePlan::Redraw);
+                state.frame_ready();
+            }
+        }
+        // A DPI change alone (same physical size) redraws: new drawing buffer.
+        route_cmd(
+            &mut state,
+            &mut rig,
+            LoopCmd::Input(WindowInput::ScaleFactor { scale: 1.0 }),
+            false,
+        );
+        assert_eq!(state.plan(), FramePlan::Redraw);
+        state.frame_ready();
+        route_cmd(
+            &mut state,
+            &mut rig,
+            LoopCmd::Input(WindowInput::ScaleFactor { scale: 1.0 }),
+            false,
+        );
+        assert_eq!(state.plan(), FramePlan::Present, "same DPI: no redraw");
+    }
+
+    /// The cursor at the same relative window point picks the same hex after
+    /// a resize / DPI change (cursor converted with the new size and scale).
+    #[test]
+    fn pick_after_resize_hits_the_same_hex() {
+        let (engine, generation) = engine_after_first_city();
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let (mw, mh) = scene.map_size();
+        let mut rig = CameraRig::new(1280, 720);
+        rig.set_map(mw, mh, generation);
+        let pick = |rig: &CameraRig, w: u32, h: u32, fx: f64, fy: f64| {
+            let camera = rig.pick_camera().expect("camera");
+            let (cx, cy) = rig.css_point(f64::from(w) * fx, f64::from(h) * fy);
+            scene
+                .pick_hex(&camera, &rig.client_rect(), cx, cy)
+                .expect("pick")
+        };
+        let points = [(0.5, 0.5), (0.3, 0.4), (0.7, 0.65)];
+        let before: Vec<_> = points
+            .iter()
+            .map(|&(fx, fy)| pick(&rig, 1280, 720, fx, fy))
+            .collect();
+        assert!(before.iter().all(Option::is_some), "{before:?}");
+        // Same aspect, bigger window, then HiDPI, then minimise and back.
+        for (w, h, scale) in [(1920, 1080, 1.0), (0, 0, 1.0), (2560, 1440, 2.0)] {
+            rig.apply(&WindowInput::ScaleFactor { scale });
+            rig.apply(&WindowInput::Resize {
+                width: w,
+                height: h,
+            });
+            if w == 0 {
+                continue;
+            }
+            for (i, &(fx, fy)) in points.iter().enumerate() {
+                assert_eq!(
+                    pick(&rig, w, h, fx, fy),
+                    before[i],
+                    "{w}x{h}@{scale} {fx},{fy}"
+                );
+            }
+        }
+        // Another aspect: the centre still hits the centre hex.
+        rig.apply(&WindowInput::ScaleFactor { scale: 1.0 });
+        rig.apply(&WindowInput::Resize {
+            width: 800,
+            height: 600,
+        });
+        assert_eq!(pick(&rig, 800, 600, 0.5, 0.5), before[0]);
+    }
+
+    /// Depth / MSAA targets follow every size and preset change and are
+    /// replaced (not accumulated): one set kept after 20 changes.
+    #[test]
+    fn targets_follow_resizes_without_accumulating() {
+        let mut ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err) => {
+                eprintln!("SKIPPED [gpu3d resize targets]: {err}");
+                return;
+            }
+        };
+        let camera = world_camera((20, 14), 64, 64);
+        let effects = civ_renderer::gpu::FrameEffects::NONE;
+        let lights = SceneLights::web_roblox();
+        let mut cache = GpuFrameCache::new();
+        let sizes = [(1280_u32, 720_u32), (1920, 1080), (0, 0), (800, 600)];
+        let textures = |ctx: &GpuContext| ctx.device.get_internal_counters().hal.textures.read();
+        let mut baseline = None;
+        for i in 0..20_usize {
+            let (w, h) = sizes[i % sizes.len()];
+            let scale = if i % 3 == 0 { 2.0 } else { 1.0 };
+            let limit = if i % 2 == 0 { 1.0 } else { 2.0 };
+            let samples = ctx.set_antialias(i % 5 < 2);
+            let (tw, th) = render_target_size((w, h), scale, f64::min(scale, limit));
+            if tw == 0 {
+                continue;
+            }
+            // Keep the test light on llvmpipe: the same ratios at 1/8 size.
+            let (tw, th) = ((tw / 8).max(1), (th / 8).max(1));
+            let texture = render_batches_persistent_target(
+                &ctx,
+                tw,
+                th,
+                &[],
+                &camera,
+                &lights,
+                [0.0, 0.0, 0.0, 1.0],
+                &effects,
+                &mut cache,
+            )
+            .expect("render");
+            assert_eq!((texture.width(), texture.height()), (tw, th));
+            assert_eq!(
+                cache.pass_target_key(),
+                Some((tw, th, samples)),
+                "change {i}"
+            );
+            drop(texture);
+            let _ = ctx.device.poll(wgpu::PollType::wait_indefinitely());
+            let now = textures(&ctx);
+            let base = *baseline.get_or_insert(now);
+            assert!(now <= base + 1, "change {i}: textures {now} > {base} + 1");
         }
     }
 }
