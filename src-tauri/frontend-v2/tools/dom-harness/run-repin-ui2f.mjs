@@ -397,6 +397,26 @@ try {
           // Animacje nieskończone (`cng-pulse`/`cng-spin`, kroki 5) zatrzymane arkuszem tylko na czas zrzutu, po obu stronach
           // identycznie (sama obecność animacji jest w porównaniu `styles`).
           shots.push(await page.screenshot({ animations: 'disabled', caret: 'hide', style: '*,*::before,*::after{animation:none!important;transition:none!important}' }));
+          if (sc.name === 'k2-epoka') {
+            const { diffPngs, decodePng } = await import('./png-diff-map.mjs');
+            const seq = [shots.at(-1)];
+            for (let q = 0; q < 6; q += 1) {
+              await page.waitForTimeout(100);
+              seq.push(await page.screenshot({ animations: 'disabled', caret: 'hide', style: '*,*::before,*::after{animation:none!important;transition:none!important}' }));
+            }
+            console.log(`DIAGSEQ ${side} ${w}x${h} ${seq.map((b) => sha(b).slice(0, 8)).join(' ')}`);
+            const ref = side === 'web' ? seq[0] : res.web['k2-epoka'].shots[VIEWPORTS.findIndex((v) => v[0] === w && v[1] === h)];
+            seq.forEach((b, q) => {
+              if (Buffer.compare(ref, b) === 0) return;
+              const d = diffPngs(ref, b, { withImage: false }); const A = decodePng(ref); const B = decodePng(b);
+              const pa = A.rgba ?? A.data; const pb = B.rgba ?? B.data; const hist = {}; const samples = [];
+              for (let k = 0; k < pa.length; k += 4) {
+                const m = Math.max(Math.abs(pa[k] - pb[k]), Math.abs(pa[k + 1] - pb[k + 1]), Math.abs(pa[k + 2] - pb[k + 2]));
+                if (m) { hist[m] = (hist[m] ?? 0) + 1; if (samples.length < 12) samples.push([(k / 4) % A.width, Math.floor(k / 4 / A.width), [...pa.slice(k, k + 3)], [...pb.slice(k, k + 3)]]); }
+              }
+              console.log(`DIAGDIFF ${side} shot=${q} px=${d.diffPixels} bbox=${JSON.stringify(d.bbox)} delta=${JSON.stringify(hist).slice(0, 300)} cells=${JSON.stringify(d.cells).slice(0, 500)} samples=${JSON.stringify(samples)}`);
+            });
+          }
           if (PNG_DIR) writeFileSync(join(PNG_DIR, `${sc.name}-${side}-${w}x${h}.png`), shots.at(-1));
         }
       }
