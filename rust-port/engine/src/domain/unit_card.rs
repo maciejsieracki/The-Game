@@ -16,6 +16,7 @@ use civ_view_model::{
 };
 
 use crate::data::units_combat::UnitRecord;
+use crate::domain::civ_bonuses::apply_multiplier;
 use crate::domain::combat::unit_building_bonuses::{
     armor_path_badge_level, soft_path_badge_level, unit_pancerz_bonus_frac,
     unit_parametry_bonus_frac, UnitBuildingProgress,
@@ -75,9 +76,10 @@ impl UnitCardBases {
     }
 }
 
-/// Web `applyMultiplier` (`civ-bonuses.ts:229`) i `roundCardStat` (`unit-card-stats.ts:71`).
+/// Web `applyMultiplier` (`civ-bonuses.ts:229`) i `roundCardStat` (`unit-card-stats.ts:71`). Wzór mnożnika to
+/// `civ_bonuses::apply_multiplier` (jedna kopia w silniku); tu tylko zaokrąglenie karty.
 fn scaled(base: f64, frac: f64) -> f64 {
-    round_card_stat(base * (1.0 + frac))
+    round_card_stat(apply_multiplier(base, frac))
 }
 
 /// Web `unitCardCombatDisplay` (`unit-card-stats.ts:97`): wartości bazowe i efektywne karty.

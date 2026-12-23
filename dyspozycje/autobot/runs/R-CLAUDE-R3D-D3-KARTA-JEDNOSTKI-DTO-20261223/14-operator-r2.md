@@ -28,9 +28,11 @@ Bez zmian w tej rundzie: `view-model`, `controller/*`, `viewmodel/types.ts`, `gr
    - Funkcje użyte przez most są `pub`; `state.rs` pozostaje prywatne, nic poza allowlistą nie zmieniono.
 4. Zasięg zostaje 0 (parytet z webem, `main.ts:6940` czyta `Zasięg`/`Zasieg`, a units.json przy pinie ma tylko `Zasięg ataku (hex)`). Komentarz przy `WEB_CARD_ZASIEG` mówi o nieistniejącym kluczu i że zmiana wymaga decyzji właściciela. Generator wektorów jest w repo: `rust-port/engine/tests/unit_card_gen_web_vectors.mjs` (punkt 8). Uruchomiony na pinie `07d2fbd72` daje 13 przypadków, których pola `web` są identyczne z wektorami rundy 1 (porównanie JSON, 13/13).
 
-## 2. Obserwacja do potwierdzenia przez Evaluatora (web, nie blokuje)
+## 2. Ścieżka kliknięcia obcej jednostki w webie (ZAMKNIĘTA w obronie rundy 2)
 
-Ścieżka kliknięcia obcej jednostki w webie (`main.ts:32671-32713`) wywołuje `offerForeignUnitInteraction(cu)` bez sprawdzenia `currentVisible()`; sprawdzenie widoczności jest tylko w gałęzi ataku (`main.ts:32690`). Nie odczytałem w tej rundzie hit-testu, więc nie wiem, czy klik na heks w mgle w ogóle dociera do tej gałęzi. Port stosuje regułę żetonów (`visibleUnitsList`), zgodnie z ustaleniem Final Control. Jeśli web pokazuje kartę ukrytej jednostki po kliknięciu w mgle, port się różni; to decyzja, nie poprawka w tym temacie.
+Odczyt z pinu `07d2fbd72` (uzupełnienie po zarzucie Evaluatora 2): hit mapy to `pickMapTarget` (`main.ts:32384`; `main.ts:2184-2190`, bez bramki mgły). `cu = unitAtRepresentative(hit.q, hit.r, units, ...)` (`main.ts:32671`) bierze pełną listę jednostek (`armyMerge.ts:649`, bez filtra widoczności). Gdy nic nie jest zaznaczone, obca `cu` trafia do `offerForeignUnitInteraction(cu)` (`main.ts:32713`, definicja `main.ts:13308`) -> `onInfo: inspectForeignUnit(u)` (`main.ts:13322`, `main.ts:7073`) -> karta `buildUnitContextPanelMessage` (`main.ts:6993`) bez sprawdzenia `currentVisible()`. Bramka widoczności (`Cel niewidoczny (mgła).`) jest dopiero w gałęzi ataku, gdy coś jest zaznaczone (`main.ts:32692`).
+
+Wniosek: web pokazuje kartę obcej jednostki stojącej we mgle po kliknięciu; port ją odrzuca zgodnie z decyzją D2 dispatchu. To świadome odstępstwo, nie parytet. Jest opisane wprost w doc `unit_card_for_unit` (`rust-port/engine/src/bridge.rs`) i w doc `GetUnitCard` (`bridgeTypes.ts`). Przejście na parytet wymagałoby decyzji właściciela.
 
 ## 3. Podział pól karty: stan silnika niesie / nie niesie
 
@@ -43,24 +45,31 @@ Bez zmian w tej rundzie: `view-model`, `controller/*`, `viewmodel/types.ts`, `gr
 | combat.hpMaxEffective | `effectiveMaxHp` | TAK | j.w. |
 | combat.pancerzEffective | armorFrac = `pancerzBonusProc` | NIE | LUKA: `PlayableReplaceUnit` nie niesie `pancerzBonusProc` (`playable.rs:578-600`); wpis `gaps: ["pancerzBonusProc"]` |
 | combat.weaponDamageEffective, piercingEffective | tylko weteran (BUG-TOOLTIP-MOC-BUDYNKI-Q1=A) | TAK | `battlesSurvived` |
-| combat.rangedDamageMult | `rangedDamageMultFor` | TAK | typ i jednostka z units.json |
+| combat.rangedDamageMult | `rangedDamageMultFor(bases)` (`game/unit-card-stats.ts:128`); funkcja: `game/unit-power.ts:26` | TAK | port: `ranged_damage_mult_for` (`engine/src/domain/unit_power.rs:52`) na typ i jednostka z units.json |
 | vitals.hp | `u.hp` (zaciskane do `[0, hpMaxEffective]`) | TAK | `economy.units[id].hp`; brak pola = pełne HP (jak `u.hp ?? hpMax`) |
 | vitals.hpMax | = hpMaxEffective | TAK | wyliczone |
 | vitals.ruchLeft, vitals.ruchMax | `ruchLeft`, `ruch` | TAK | `PlayableUnit.movement` / `movement_max` |
 | vitals.mov | `movMax = u.ruch` (`main.ts:25706`, pośrednio) | TAK (przyjęte) | = `movement_max`; źródło pośrednie, do potwierdzenia |
-| vitals.rng | `normFieldVal(def['Zasięg'] ?? def['Zasieg'], 0)` | n/d | stała 0 (parytet, D1); stan nie ma zasięgu z tego klucza |
+| vitals.rng | `normFieldVal(def['Zasięg'] ?? def['Zasieg'], 0)` (`main.ts:6940`) | n/d | stała 0 (parytet, D1); stan nie ma zasięgu z tego klucza |
 | badges.softPath | `softPathBadgeLevel` | TAK | `parametryBonusProc` |
 | badges.armorPath | `armorPathBadgeLevel` | NIE | LUKA (pancerz) |
 | badges.veteranStars | `veteranStarCount` | TAK | `battlesSurvived` |
-| status: inGarnizon, oblegaCityName | `unitCardStatusFields` | CZĘŚCIOWO | stan ma `in_garnizon` i `oblega_city_id` w `RuchJednostka`; nie podłączone do DTO (poza GOAL, D6) |
-| status: sentry, ufortyfikowany, głód/złoto (stat, atrycja) | `unitCardStatusFields` | NIE SPRAWDZONO | nie weryfikowano w tej rundzie; poza DTO (D6) |
-| label / displayName (nazwa) | `nazwa` z units.json | DANE, nie stan | poza DTO (D5) |
+| status: inGarnizon | `inGarnizon: u.inGarnizon === true` (`main.ts:6923`; pola statusu z `unitCardStatusFields`, `main.ts:6910-6929`) | CZĘŚCIOWO | `in_garnizon` w `RuchJednostka` (`engine/src/domain/pathfinding.rs:833`); nie w DTO (poza GOAL, kandydat D6) |
+| status: oblegaCityName | `siegeCity?.name` z `u.oblegaCityId` (`main.ts:6927`) | CZĘŚCIOWO | `oblega_city_id` w `StosJednostka` (`engine/src/domain/recruitment.rs:412`) i w `siege_sortie.rs:68`; nazwa miasta to dane miasta; nie w DTO (kandydat D6) |
+| status: sentry | `sentry: u.sentry === true` (`main.ts:6924`) | CZĘŚCIOWO | `sentry` w `StosJednostka` (`recruitment.rs:413`) i `siege_sortie.rs:66`; nie w DTO (kandydat D6) |
+| status: ufortyfikowanyWPolu | `ufortyfikowanyWPolu: u.ufortyfikowanyWPolu === true` (`main.ts:6926`) | CZĘŚCIOWO | `ufortyfikowany_w_polu` w `StosJednostka` (`recruitment.rs:415`) i `siege_sortie.rs:67`; nie w DTO (kandydat D6) |
+| status: autoExplore | `autoExplore: u.autoExplore === true` (`main.ts:6925`) | NIE SPRAWDZONO | nie zweryfikowano w stanie silnika; kandydat D6 |
+| status: głód / złoto, atrycja (`glodWojska*`, `zlotoDeficyt*`) | `unitSufferingFields` (`main.ts:6884-6908`; `glod` i `zloto` w `main.ts:6889-6890`) | NIE SPRAWDZONO | liczone z `isArmyHungry` / `isGoldDeficit` po stronie weba; odpowiednika w stanie silnika nie zweryfikowano w tej rundzie; kandydat D6 |
+| status: poziom trudności (`poziomTrudnosciLabel`) | `poziomTrudnosciLabelPl()` (`main.ts:6892`) | NIE SPRAWDZONO | kandydat D6 |
+| label / displayName (nazwa) | `defName` z `def.nazwa` (`main.ts:6937`) | DANE, nie stan | poza DTO (D5) |
 | owner | `ownerDiploLabel` | TAK (`owner_id`); etykieta relacji ze stanu dyplomacji (`war.diplomacy`) | tekst etykiety to warstwa UI; poza DTO (D5) |
 | category | `u.category` | TAK | `RuchJednostka.category`; poza DTO (D5) |
 | power | `GetFieldPower` (istniejąca komenda) | TAK | poza kartą, nie zmieniane (D5) |
 | buildingBonusLabel | `unitBuildingBonusLabel` | CZĘŚCIOWO | parametry tak, pancerz nie (D5/D6) |
 
 Wniosek: wszystkie pola z GOAL (staty, zasięg, odznaki) są w DTO. Dwa pola z GOAL nie są w pełni zasilone przez stan: `pancerzEffective` i `badges.armorPath` (luka `pancerzBonusProc`, `gaps`). Pola spoza GOAL są wymienione jako kandydaci D6.
+
+Dopisek do GOAL dla Falangi (D4, pre_existing, uzupełnienie po zarzucie Evaluatora 3): karta czyta `meleeAttack`, `meleeDefence`, `piercing` z `engine/data/units.json` (`engine/src/data/units_combat.rs:149-156`). Dla Falangi ten plik różni się od pinu `gra/data/units.json`: `meleeAttack` 5 vs 7, `meleeDefence` 10 vs 12, `piercing` 2 vs 4 (porównanie obu plików skryptem: 75 rekordów, różnica tylko w Falandze). Karta Falangi NIE jest więc identyczna z webem, mimo GOAL. Dane nie są zmieniane w tym temacie. Wektory `unit_card_web_vectors` pomijają Falangę. Te same dane czyta `GetFieldPower` (`field_power_for_units`, `bridge.rs:1018`, `parse_units`), więc rozbieżność dotyczy też Mocy pola. Kolumny legacy `Atak`, `Obrona`, `Przebicie` mają te same różnice (7/6, 12/10, 4/2); karta ich nie czyta. Rozbieżność jest sprzed tematu: żaden commit tematu nie zmienił `units.json` (`git log e8aefbbc0..69d1b9516` pusty dla tego pliku), a ostatnia zmiana pliku w bazie to `a53d46932`.
 
 ## 4. Zmiany w stosunku do rundy 1 (krótko)
 
@@ -112,7 +121,7 @@ Wykonanie: katalog `CARGO_TARGET_DIR=.../wt-karta/.target` usunięto po zakończ
 - Luka `pancerzBonusProc` (D3): stan silnika nie niesie postępu pancerza, więc `pancerzEffective` i `badges.armorPath` są bez premii dla jednostek z kuźnią (`gaps`). Naprawa wymaga zmiany stanu i zapisu (`playable.rs`, poza allowlistą). Kandydat D6, osobny temat.
 - D4 (dane): `engine/data/units.json` różni się od pinu dla Falangi (`meleeAttack` 5 vs 7, `meleeDefence` 10 vs 12, `piercing` 2 vs 4). Dotyczy też istniejącego `GetFieldPower`. Nie zmieniono (poza tematem, osobny temat synchronizacji danych); wektory pomijają Falangę.
 - D5 (pola spoza GOAL): wymienione w tabeli sekcji 3, kandydaci D6.
-- Obserwacja web (sekcja 2): ścieżka kliknięcia w mgle, do potwierdzenia.
+- Obserwacja web (sekcja 2): ścieżka kliknięcia w mgle zamknięta w obronie rundy 2. Web pokazuje kartę obcej jednostki we mgle po kliknięciu; port to odrzuca (świadome odstępstwo D2, opisane w doc).
 - Trailery commita: `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` i `Claude-Session`, zgodnie z atrybucją systemową. Dispatch podawał `Co-Authored-By: Claude <noreply@anthropic.com>`; wybrano wariant systemowy (jak w rundzie 1).
 - Plik raportu zapisano na wyraźne żądanie zadania (katalog runu jest częścią allowlisty); pełna treść jest też w polu `report` wyniku.
 

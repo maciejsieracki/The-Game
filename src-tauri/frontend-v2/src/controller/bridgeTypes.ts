@@ -91,8 +91,9 @@ export type EngineCommand =
   | { kind: 'get_tile_yield'; q: number; r: number }
   /**
    * `GetUnitCard { unit_id: u64 }` (R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223): karta jednostki gracza-człowieka
-   * (web `unitCardCombatFor`, `main.ts:33134`). Odpowiedź: `State` (stan bez zmian) + `unitCard`. Nieznane id albo
-   * jednostka obca = błąd `engine_rejected`.
+   * (web `unitCardCombatFor`, `main.ts:33134`). Odpowiedź: `State` (stan bez zmian) + `unitCard`. Jednostka obca dostaje
+   * kartę tylko wtedy, gdy silnik pokazuje ją aktywnemu fotelowi według reguły mgły (przy wyłączonej mgle każda).
+   * Nieznane id, jednostka obca ukryta we mgle i jednostka bez wpisu na mapie dają ten sam błąd `engine_rejected`.
    */
   | { kind: 'get_unit_card'; unit_id: number }
   /** `AdvanceTurn`. */

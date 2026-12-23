@@ -118,8 +118,10 @@ pub enum EngineCommand {
     GetTileYield { q: i32, r: i32 },
     /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: the unit card (web `unitCardCombatFor` + `unitCardCombatDisplay`,
     /// `main.ts:33134`, `game/unit-card-stats.ts:97` @ `07d2fbd72`) of one unit of the human seat. Answered with
-    /// `State` (unchanged state) plus `unitCard`; no `StateChanged`, no session generation required. An unknown id
-    /// or a unit of another owner is rejected (`engine_rejected`). Additive: `CONTRACT_VERSION` stays 1.
+    /// `State` (unchanged state) plus `unitCard`; no `StateChanged`, no session generation required. A unit of the
+    /// active human seat gets its card; a foreign unit gets it only while the fog rule of the engine shows it to that
+    /// seat (fog off: every unit). An unknown id, a hidden foreign unit and a unit without a map entry get the same
+    /// rejection (`engine_rejected`, one answer for all three). Additive: `CONTRACT_VERSION` stays 1.
     GetUnitCard { unit_id: u64 },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
@@ -1121,12 +1123,19 @@ fn field_power_for_units(
 /// [`field_power_for_units`]); the progress is the persisted unit state (`parametryBonusProc`, `battlesSurvived`, `hp`,
 /// `ruchLeft`, `ruch`).
 ///
-/// Who may see a card (web `buildUnitContextPanelMessage`, `main.ts:6993-7004`, for the units the map shows): the units of
-/// the active human seat (web `ME()`, [`civ_engine::domain::playable::PlayableFogSession::active_seat`]) always; a foreign
-/// unit only while the map shows it to that seat (web `visibleUnitsList` = `unitsVisibleOnMap`, `main.ts:13431`, with fog
-/// on; with fog off every unit is shown). The gate is the existing engine rule ([`units_visible_on_map`] over
-/// [`current_visible`]), not a second copy. An unknown id, a hidden unit and a unit without a map entry get the same
-/// rejection, so the answer does not reveal that a hidden unit exists.
+/// Who may see a card: the units of the active human seat (web `ME()`,
+/// [`civ_engine::domain::playable::PlayableFogSession::active_seat`]) always. A foreign unit only while the engine's fog
+/// rule shows it to that seat: [`units_visible_on_map`] over [`current_visible`] with fog on (web `visibleUnitsList` =
+/// `unitsVisibleOnMap`, `main.ts:13431`, used as `fogOn ? visibleUnitsList(...) : units`, `main.ts:14452`); with fog off
+/// every unit is shown. The gate is the existing engine rule, not a second copy. An unknown id, a hidden unit and a unit
+/// without a map entry get the same rejection, so the answer does not reveal that a hidden unit exists.
+///
+/// DELIBERATE DEVIATION FROM WEB, NOT PARITY (decision D2 of dispatch round 2): on the web click path a foreign unit is
+/// not gated by fog. `main.ts:32384` takes the clicked hex from `pickMapTarget` (`main.ts:2184-2190`, no fog check),
+/// `main.ts:32671` takes `unitAtRepresentative(hit.q, hit.r, units, ...)` on the full unit list, and with no unit selected
+/// `main.ts:32713` calls `offerForeignUnitInteraction` (`main.ts:13308`) -> `onInfo` `inspectForeignUnit` (`main.ts:13322`,
+/// `main.ts:7073`) -> `buildUnitContextPanelMessage` (`main.ts:6993`) without a visibility check. So the web shows the card
+/// of a foreign unit standing in fog after a click; this port rejects it.
 fn unit_card_for_unit(
     state: &EngineState,
     fog: &civ_engine::domain::playable::PlayableFogSession,
