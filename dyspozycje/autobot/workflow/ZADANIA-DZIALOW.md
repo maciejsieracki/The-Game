@@ -97,16 +97,16 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
 **MODEL: pozycje 1–19 OPUS, effort LOW (praca 3D); pozycja 20 (raport obozów) HAIKU, effort HIGH.**
-1. HIDE-DECOR-ULEPSZENIA — (już przydzielone). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r2 -fc rust-port-wip/claude-d3-hidedecor-ulepszenia-r2-fc@6fb9960e9 (zastępuje a00dc6464)
+1. HIDE-DECOR-ULEPSZENIA — (już przydzielone). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r2 -fc rust-port-wip/claude-d3-hidedecor-ulepszenia-r2-fc@6fb9960e9 (zastępuje a00dc6464), na wip 2bd7c4077
 2. ULEPSZENIA-BUDOWA-DTO — stan budowy ulepszeń (postęp, typ) w DTO jak web. ⛔ BLOK cel nieosiągnięty: silnik nie ma budowy, cofnięcia ani wycinki ulepszeń (potrzebny temat D6); rozpoznanie FC PASS-WITH-NOTES 2026-12-23 -fc rust-port-wip/claude-d3-ulepszenia-budowa-fc@8a2c55dc2
-3. BITWA-DTO — akcje/klatki walki w odpowiedzi silnika dla okna bitwy (dane jak web battle). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r3 -fc rust-port-wip/claude-d3-bitwa-dto-fc@c289b8786
+3. BITWA-DTO — akcje/klatki walki w odpowiedzi silnika dla okna bitwy (dane jak web battle). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r3 -fc rust-port-wip/claude-d3-bitwa-dto-fc@c289b8786, na wip 2bd7c4077
 4. RUCH-SCIEZKA-SPRAWDZENIE — po integracji RUCH-SCIEZKA z sesji głównej: kontrakt movePath w bridge_contract i dekoderze frontu. ✅ ZROBIONE 2026-12-23 FC PASS -fc rust-port-wip/claude-d3-ruch-sciezka-fc@cfef76c38, na wip 552b823b9
 5. BUNT-OBLEZENIE-SILNIK — bunt/oblężenie wywołane przez silnik (nie wstrzyknięte w DTO) w teście render. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (oblężenie z silnika dowiedzione; buntu żywa sesja nie liczy → D6) -fc rust-port-wip/claude-d3-bunt-oblezenie-fc@66fc70f54
 6. MGLA-DTO-ROZMIAR — rozmiar DTO mgły przy 168x120 po wszystkich dodatkach; limit testu. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-mgla-rozmiar-fc@97ecb861a
 7. DTO-DELTA — przyrostowe aktualizacje render_session (tylko zmienione heksy) jeśli web odświeża częściowo.
-8. ZLOZA-ERA-DTO — złoża zależne od ery (widoczność wg technologii gracza) w DTO jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r3 -fc rust-port-wip/claude-d3-zloza-era-dto-fc@44ef1afbc
-9. GRANICE-DTO-PODPIS — podpis zmian granic w DTO (dla cache GRANICE-CACHE), zgodnie z webem.
-10. WIOSKI-ZNIKANIE — zdjęcie wioski po wejściu jednostki → DTO (jak web).
+8. ZLOZA-ERA-DTO — złoża zależne od ery (widoczność wg technologii gracza) w DTO jak web. ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223: r3 FC PASS-WITH-NOTES @44ef1afbc; runda 4 (scalenie z wip + wiersz w view_frame_objects.rs) czeka na wolne miejsce
+9. GRANICE-DTO-PODPIS — podpis zmian granic w DTO (dla cache GRANICE-CACHE), zgodnie z webem. ✅ ZROBIONE 2026-12-23 bez pracy: podpis granic jest już w rendererze i kliencie (decyzja orkiestratora)
+10. WIOSKI-ZNIKANIE — zdjęcie wioski po wejściu jednostki → DTO (jak web). ↪ D6-31 (decyzja orkiestratora 2026-12-23)
 11. CUDA-PLAC-BUDOWY-DTO  [KOREKTA 2026-12-23: web NIE chowa dekoru na placu budowy (main.ts:5358); cel = tylko DTO placu budowy] — plac budowy cudu i postęp w DTO.
 12. JEDNOSTKI-ERA-DTO — wariant modelu jednostki (era/cywilizacja) w DTO.
 13. MIASTA-ROZMIAR-DTO — populacja/era miasta do wyboru modelu w DTO.
