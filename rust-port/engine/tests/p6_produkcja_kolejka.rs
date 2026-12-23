@@ -124,11 +124,22 @@ fn removing_a_front_with_progress_banks_it_and_readding_restores_it() {
     assert!(!state.postep_budynkow_usuniete_by_city.contains_key(&key));
 }
 
+/// Odmowa komendy: zwrocony blad jest oczekiwany, a caly `PlayableState` (kolejka, zapasy, zbankowany postep,
+/// zbudowane budynki) jest taki sam jak przed komenda.
+fn assert_refused(
+    game: &mut PlayableGame,
+    attempt: impl FnOnce(&mut PlayableGame) -> Result<(), PlayableError>,
+    expected: PlayableError,
+) {
+    let before = game.state().clone();
+    assert_eq!(attempt(&mut *game), Err(expected));
+    assert_eq!(game.state(), &before, "refusal changes nothing");
+}
+
 #[test]
 fn refused_commands_leave_the_state_unchanged() {
     let (mut game, city) = game_with_city();
     building(&mut game, city, "stolarnia").expect("add");
-    let before = game.state().clone();
 
     // Obce miasto (AI) i nieistniejace miasto.
     let foreign = game
@@ -139,77 +150,80 @@ fn refused_commands_leave_the_state_unchanged() {
         .expect("ai city")
         .id
         .get();
-    assert_eq!(
-        building(&mut game, foreign, "targowisko"),
-        Err(PlayableError::ProductionCityNotOwned(foreign))
+    assert_refused(
+        &mut game,
+        |g| building(g, foreign, "targowisko"),
+        PlayableError::ProductionCityNotOwned(foreign),
     );
-    assert_eq!(
-        building(&mut game, 999_999, "targowisko"),
-        Err(PlayableError::ProductionCityNotFound(999_999))
+    assert_refused(
+        &mut game,
+        |g| building(g, 999_999, "targowisko"),
+        PlayableError::ProductionCityNotFound(999_999),
     );
     // Jednostka w kolejce budowy.
-    assert_eq!(
-        game.enqueue_city_production(city, PlayableProductionKind::Jednostka, "Wojownik"),
-        Err(PlayableError::ProductionUnitNotBuildable {
+    assert_refused(
+        &mut game,
+        |g| g.enqueue_city_production(city, PlayableProductionKind::Jednostka, "Wojownik"),
+        PlayableError::ProductionUnitNotBuildable {
             city_id: city,
-            id: "Wojownik".to_owned()
-        })
+            id: "Wojownik".to_owned(),
+        },
     );
-    // Indeks poza kolejka.
-    assert_eq!(
-        game.remove_city_production(city, 1),
-        Err(PlayableError::ProductionQueueIndexOutOfRange {
+    // Indeks poza kolejka: usuniecie i przeniesienie na poczatek.
+    assert_refused(
+        &mut game,
+        |g| g.remove_city_production(city, 1),
+        PlayableError::ProductionQueueIndexOutOfRange {
             city_id: city,
-            index: 1
-        })
+            index: 1,
+        },
     );
-    assert_eq!(
-        game.promote_city_production(city, 5),
-        Err(PlayableError::ProductionQueueIndexOutOfRange {
+    assert_refused(
+        &mut game,
+        |g| g.promote_city_production(city, 5),
+        PlayableError::ProductionQueueIndexOutOfRange {
             city_id: city,
-            index: 5
-        })
+            index: 5,
+        },
     );
     // Pozycja niedozwolona: duplikat w kolejce, technologia nieznana, juz zbudowana.
-    assert_eq!(
-        building(&mut game, city, "stolarnia"),
-        Err(PlayableError::ProductionItemNotAllowed {
+    assert_refused(
+        &mut game,
+        |g| building(g, city, "stolarnia"),
+        PlayableError::ProductionItemNotAllowed {
             city_id: city,
-            id: "stolarnia".to_owned()
-        })
+            id: "stolarnia".to_owned(),
+        },
     );
-    assert!(matches!(
-        building(&mut game, city, "garncarnia"),
-        Err(PlayableError::ProductionItemNotAllowed { .. })
-    ));
+    assert_refused(
+        &mut game,
+        |g| building(g, city, "garncarnia"),
+        PlayableError::ProductionItemNotAllowed {
+            city_id: city,
+            id: "garncarnia".to_owned(),
+        },
+    );
     game.set_city_built_buildings_for_scenario(city, &["targowisko"])
         .expect("built");
-    let before_built = game.state().clone();
-    assert!(matches!(
-        building(&mut game, city, "targowisko"),
-        Err(PlayableError::ProductionItemNotAllowed { .. })
-    ));
-    assert_eq!(
-        game.state().city_prod_by_city,
-        before_built.city_prod_by_city
+    assert_refused(
+        &mut game,
+        |g| building(g, city, "targowisko"),
+        PlayableError::ProductionItemNotAllowed {
+            city_id: city,
+            id: "targowisko".to_owned(),
+        },
     );
     // Brak surowcow w puli panstwa.
     game.set_city_stock_for_scenario(city, &[("drewno", 0.0)])
         .expect("stock");
-    let before_stock = game.state().clone();
-    assert_eq!(
-        building(&mut game, city, "palisada"),
-        Err(PlayableError::ProductionInsufficientStock {
+    assert_refused(
+        &mut game,
+        |g| building(g, city, "palisada"),
+        PlayableError::ProductionInsufficientStock {
             city_id: city,
-            id: "palisada".to_owned()
-        })
+            id: "palisada".to_owned(),
+        },
     );
-    assert_eq!(
-        game.state(),
-        &before_stock,
-        "refusal changes nothing, stock included"
-    );
-    assert_eq!(before.city_prod_by_city.len(), 1);
 }
 
 #[test]
@@ -309,8 +323,10 @@ fn bridge_adapters_share_the_queue_contract() {
     assert_eq!(civ.state(), mock.state());
 }
 
+/// Scenariusz testowy (technologie, zapas i postep frontu przez settery): zbankowany postep przetrwa zapis
+/// i odczyt, a `advance_turn` nie zmienia kolejki gracza.
 #[test]
-fn new_game_queue_survives_save_load_and_advance_turn() {
+fn scenario_banked_progress_survives_save_load_and_advance_turn() {
     let (mut game, city) = game_with_city();
     building(&mut game, city, "stolarnia").expect("add");
     building(&mut game, city, "palisada").expect("add");
@@ -347,5 +363,40 @@ fn new_game_queue_survives_save_load_and_advance_turn() {
         game.state().city_prod_by_city[&civ_engine::CityId::new(city)].kolejka,
         human_before.1[&civ_engine::CityId::new(city)].kolejka,
         "advance_turn keeps the human queue items"
+    );
+}
+
+#[test]
+fn new_game_queue_survives_save_load_and_advance_turn() {
+    // Zwykla nowa gra: PlayableGame::new + found_first_city(None), bez scenariuszy (technologie, zapas i postep
+    // ustawiane tylko w testach z `game_with_city`). Jedyna dozwolona pozycja w stolicy to `palac`.
+    let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
+    game.found_first_city(None).expect("first city");
+    let city = human_city(game.state());
+    let key = civ_engine::CityId::new(city);
+    assert_eq!(
+        game.player_buildable_building_ids(city).expect("buildable"),
+        ["palac"]
+    );
+
+    building(&mut game, city, "palac").expect("enqueue palac");
+    assert_eq!(queue_ids(game.state(), city), ["palac"]);
+    let prod_before = game.state().city_prod_by_city.clone();
+    assert!(game.state().postep_budynkow_usuniete_by_city.is_empty());
+
+    let save = game.save_json().expect("save");
+    let (loaded, _report) = PlayableGame::load_json(&save).expect("load");
+    assert_eq!(
+        loaded.state().city_prod_by_city,
+        prod_before,
+        "queue after load"
+    );
+    assert!(loaded.state().postep_budynkow_usuniete_by_city.is_empty());
+
+    game.advance_turn().expect("advance turn");
+    assert_eq!(
+        game.state().city_prod_by_city[&key],
+        prod_before[&key],
+        "advance_turn keeps the human queue, progress and pause flag"
     );
 }

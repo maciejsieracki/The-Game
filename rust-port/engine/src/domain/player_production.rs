@@ -239,9 +239,10 @@ fn city_has_coast_or_river(map: &BuildMap, q: i32, r: i32) -> bool {
 }
 
 /// Kontekst `availableProduction` gracza dla miasta `city` (web `productionCtxForCity`, main/cityPanel,
-/// pin 07d2fbd72: `:9097-9130`), wypelniony z danych stanu. Luki (K6) opisane w raporcie: markery
-/// zasobow/dostepu (`activeResourceLabels`, `placedImprovements`, `hasKopalniaNaZlozuZelaza`) nie sa
-/// czytane przez `available_production` w porcie, a tempo/trudnosc sa brane z parametrow startu.
+/// pin 07d2fbd72: `:9097-9130`), wypelniony z danych stanu. Parytet z webem (K6, weryfikacja w obronie R1):
+/// `activeResourceLabels` nie wplywa na bramke surowca ani w webie (`buildingResourceGateMet` ignoruje
+/// `_activeLabels`), ani w porcie; `placedImprovements` i `hasKopalniaNaZlozuZelaza` nie sa czytane przez
+/// `availableProduction` w webie, wiec port ich tez nie czyta. Tempo/trudnosc sa brane z parametrow startu.
 fn player_available_items(state: &PlayableState, city: &PlayableCity) -> Vec<ProductionItem> {
     let owner = player_owner();
     let owner_raw = owner_i64(owner);

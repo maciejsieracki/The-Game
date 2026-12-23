@@ -27,7 +27,7 @@ use super::siege_battle_apply::{self, ActiveSiegeBattle, SiegeBattleError, Siege
 use super::terrain::visibility::fog_view::ExploredByHuman;
 use super::turn_war_dipl_steps::apply_dipl_deltas_to_state;
 use super::turn_war_inputs::{
-    build_war_inputs, power_raw_for_owner, production_config, start_epoch_number,
+    build_war_inputs, power_raw_for_owner, production_config, start_epoch_number, HUMAN_OWNER_ID,
 };
 use super::turn_war_pipeline::{run_war_turn, WarTurnContext};
 use super::types::Difficulty;
@@ -2225,7 +2225,10 @@ impl PlayableGame {
     pub fn set_human_researched_techs_for_scenario(&mut self, techs: &[&str]) {
         let set: std::collections::BTreeSet<String> =
             techs.iter().map(|t| (*t).to_owned()).collect();
-        self.state.stores.researched_techs_by_owner.insert(1, set);
+        self.state
+            .stores
+            .researched_techs_by_owner
+            .insert(HUMAN_OWNER_ID.unsigned_abs(), set);
     }
 
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy): ustawia liste zbudowanych budynkow miasta
