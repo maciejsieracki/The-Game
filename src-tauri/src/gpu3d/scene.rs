@@ -2951,8 +2951,9 @@ mod tests {
     }
 
     /// The rules the frame does not carry come from the engine: a copper
-    /// mine suppresses the overlay of its deposit (`hexSuppressesDepositOverlay`), coal is
-    /// never shown (`isDepositVisible`).
+    /// mine suppresses the overlay of its deposit (`hexSuppressesDepositOverlay`).
+    /// Coal is never shown (`isDepositVisible`): the engine's frame already
+    /// hides it (`zloze` empty, `zloze_ukryte` set), so no rule repeats that.
     #[test]
     fn window_map_object_rules_come_from_the_engine() {
         let (engine, generation, at) = session_with_map_objects();
@@ -2967,7 +2968,19 @@ mod tests {
         let rules = rules.expect("rules");
         assert!(rules.show_resource_deposit_overlay);
         assert!(!rules.lama_deposit_visible, "Romans see no llama deposit");
-        assert!(rules.zloze_hidden.contains(&at.coal));
+        let frame = scene.last_frame().expect("frame");
+        let map = scene.client.map().expect("map").map();
+        let coal = map
+            .hexes
+            .iter()
+            .position(|h| (h.coord.q, h.coord.r) == at.coal)
+            .expect("coal hex");
+        assert_eq!(frame.hex_state[coal].zloze, None, "coal hidden");
+        assert!(
+            frame.hex_state[coal].zloze_ukryte.is_some(),
+            "coal is there"
+        );
+        assert!(!rules.zloze_hidden.contains(&at.coal));
         assert!(!rules.zloze_hidden.contains(&at.deposit));
         assert!(rules.deposit_overlay_suppressed.contains(&at.mine));
     }
