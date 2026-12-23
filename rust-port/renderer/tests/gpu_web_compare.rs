@@ -97,7 +97,9 @@ use civ_renderer::gpu::{
     unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
     RiverFog, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
 };
-use civ_renderer::gpu::{desert_batches, overlay_group_batches, TERRITORY_LABEL};
+use civ_renderer::gpu::{
+    desert_batches, overlay_group_batches, sky_decor_batches, TERRITORY_LABEL,
+};
 use civ_renderer::map_units::PathRouteOptions;
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
 use civ_renderer::models::cities::renderer::{owner_color, City, CityRenderOptions};
@@ -893,7 +895,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -917,9 +919,10 @@ const MAP_OBJECT_SCENES: [&str; 6] = [
 /// With [`DEPOSIT_ERA`] 2 tin, copper and gold are shown and iron (min era
 /// 3) is hidden (`map/deposit-era.ts:18-28`). Gold comes first: the negative
 /// test drops the first object, and of the three shown metals gold breaks the
-/// SSIM threshold 0.90 by the widest margin (ROI SSIM medium / high: gold
-/// 0.823 / 0.829, tin 0.882 / 0.879, copper 0.924 / 0.936 = not caught;
-/// R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223).
+/// SSIM threshold 0.90 by the widest margin (ROI SSIM medium / high with the
+/// metal left out: gold 0.8234 / 0.8291, tin 0.8706 / 0.8637, copper 0.8611 /
+/// 0.9006, so copper is caught in medium only;
+/// R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223).
 const METALS: [&str; 4] = ["zloto", "miedz", "cyna", "zelazo"];
 
 /// `overlayDepositEra` of the `metals` scene (`scene.json` `depositEra`).
@@ -1102,7 +1105,8 @@ const IMPROVEMENTS: [&str; 4] = ["farma", "kamieniolom", "droga", "kopalnia_mied
 /// overlay is not suppressed and no implicit livestock layer is added). The
 /// horse comes first: the negative test drops the first object, and leaving
 /// out the flat, low-contrast clay pit alone stays inside the frame
-/// thresholds (ROI SSIM 0.905, measured in R-CLAUDE-R3D-WEB-COMPARE-SCENY-2).
+/// thresholds (ROI SSIM 0.9018 medium / 0.9195 high, measured in
+/// R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223).
 const DEPOSITS: [vm::Nakladka; 3] = [
     vm::Nakladka::ZlozeKonia,
     vm::Nakladka::ZlozeRudy,
@@ -1409,6 +1413,33 @@ fn label_box(batches: &[MeshBatch], label: &str, cam: &WebInitialCamera) -> [f64
     bb
 }
 
+/// Quality preset `(renderQuality, mapDetailQuality)` of the cloud scenes
+/// per preset (`clouds_low`, `clouds_medium`; `clouds` keeps the default
+/// `mapDetailQuality: 'high'` and `WEB_COMPARE_QUALITY`).
+fn cloud_scene_preset(scene: &str) -> Option<(QualityTier, MapDetailQuality)> {
+    match scene {
+        "clouds_low" => Some((QualityTier::Low, MapDetailQuality::Low)),
+        "clouds_medium" => Some((QualityTier::Medium, MapDetailQuality::Medium)),
+        _ => None,
+    }
+}
+
+const fn web_tier(t: QualityTier) -> &'static str {
+    match t {
+        QualityTier::Low => "low",
+        QualityTier::Medium => "medium",
+        QualityTier::High => "high",
+    }
+}
+
+const fn web_detail(d: MapDetailQuality) -> &'static str {
+    match d {
+        MapDetailQuality::Low => "low",
+        MapDetailQuality::Medium => "medium",
+        MapDetailQuality::High => "high",
+    }
+}
+
 /// Cloud instances of `sky` whose screen box overlaps the frame by at least
 /// `ROI_MIN` px on both axes: `(batch, instance, box)`.
 fn visible_clouds(sky: &[MeshBatch], cam: &WebInitialCamera) -> Vec<(usize, usize, [f64; 4])> {
@@ -1578,8 +1609,13 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     } else {
         fixture::compact(&full)
     };
-    let mut terrain = build_session_terrain(&terrain_compact.compact, MapDetailQuality::High)
-        .expect("compact map");
+    // Cloud scenes per quality preset (R-CLAUDE-R3D-CHMURY-PRESET-20261223):
+    // the web `robloxLite` comes from `mapDetailQuality` only
+    // (`mapRenderStyle.ts:113-127`; low → lite, medium → lite above 3000
+    // hexes, high → full) and gives 14 or 36 clouds (`robloxCity.ts:278`).
+    let cloud_preset = cloud_scene_preset(&scene);
+    let detail = cloud_preset.map_or(MapDetailQuality::High, |p| p.1);
+    let mut terrain = build_session_terrain(&terrain_compact.compact, detail).expect("compact map");
     let (cam, cam_json) = if focus.is_empty() {
         (camera(map_w, map_h), None)
     } else {
@@ -1599,11 +1635,14 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // `mapRenderStyle.ts:139-146`) ↔ `QualityTier::High` + MSAA 4×;
     // `WEB_COMPARE_MSAA=0` keeps the Rust frame single-sampled (the
     // measurement before MSAA).
-    let high = std::env::var("WEB_COMPARE_QUALITY").is_ok_and(|q| q == "high");
-    let tier = if high {
-        QualityTier::High
-    } else {
-        QualityTier::Medium
+    let high = cloud_preset.map_or_else(
+        || std::env::var("WEB_COMPARE_QUALITY").is_ok_and(|q| q == "high"),
+        |p| p.0 == QualityTier::High,
+    );
+    let tier = match cloud_preset {
+        Some((t, _)) => t,
+        None if high => QualityTier::High,
+        None => QualityTier::Medium,
     };
     let mut effects = FrameEffects::web_roblox(tier, map_w, map_h);
     assert_eq!(effects.shadow.is_some(), high);
@@ -1648,17 +1687,36 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     };
     // The web sky clouds (`addRobloxSkyDecor`, R-CLAUDE-R3D-CHMURY).
     let mut sky = session_sky_batches(&terrain);
-    if scene == "clouds" {
+    if scene == "clouds" || cloud_preset.is_some() {
         // One ROI per cloud instance in the frame; the negative test drops
-        // the first of them from the Rust frame.
-        let clouds = visible_clouds(&sky, &cam);
+        // the first of them from the Rust frame. `WEB_COMPARE_WRONG_CLOUDS=1`
+        // (negative): the Rust frame draws the clouds of the other
+        // `robloxLite` (wrong preset) and the ROIs cover both cloud sets,
+        // so the extra or missing clouds must fail.
+        let wrong = std::env::var_os("WEB_COMPARE_WRONG_CLOUDS").is_some();
+        let mut clouds = visible_clouds(&sky, &cam);
         assert!(!clouds.is_empty(), "clouds scene: a cloud in the frame");
+        if wrong {
+            report("WEB COMPARE: negative test, clouds of the other robloxLite in the Rust frame");
+            sky = sky_decor_batches(map_w, map_h, !terrain.scene.roblox_lite);
+            for c in visible_clouds(&sky, &cam) {
+                if !clouds.iter().any(|o| o.0 == c.0 && o.1 == c.1) {
+                    clouds.push(c);
+                }
+            }
+        }
         let rois: Vec<serde_json::Value> = clouds
             .iter()
             .map(|(bi, mi, bb)| roi_json(&format!("cloud@{bi}#{mi}"), *bb))
             .collect();
         scene_json = serde_json::json!({ "roi": rois });
-        if drop_object {
+        if let Some((t, d)) = cloud_preset {
+            scene_json["opts"] = serde_json::json!({
+                "renderQuality": web_tier(t),
+                "mapDetailQuality": web_detail(d),
+            });
+        }
+        if drop_object && !wrong {
             let (bi, mi, _) = clouds[0];
             if sky[bi].colors.len() == sky[bi].matrices.len() {
                 sky[bi].colors.remove(mi);

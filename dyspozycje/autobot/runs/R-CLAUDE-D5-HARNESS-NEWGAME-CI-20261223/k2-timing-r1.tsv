@@ -1,0 +1,11 @@
+1	exit=0	wall=76.505158112	load1=4.62	real	1m16.500s user	0m21.172s sys	0m10.806s
+2	exit=0	wall=78.484242402	load1=5.56	real	1m18.476s user	0m22.329s sys	0m10.455s
+3	exit=0	wall=107.952618916	load1=6.93	real	1m47.943s user	0m25.036s sys	0m11.323s
+4	exit=0	wall=130.056098498	load1=10.88	real	2m10.049s user	0m25.900s sys	0m11.136s
+5	exit=0	wall=135.679032636	load1=10.77	real	2m15.674s user	0m25.868s sys	0m11.968s
+6	exit=0	wall=131.827971187	load1=11.05	real	2m11.819s user	0m25.804s sys	0m11.248s
+7	exit=0	wall=165.638847509	load1=13.98	real	2m45.628s user	0m26.438s sys	0m11.331s
+8	exit=0	wall=157.083587063	load1=14.87	real	2m37.075s user	0m25.756s sys	0m11.126s
+9	exit=0	wall=120.073508602	load1=9.40	real	2m0.066s user	0m24.464s sys	0m11.414s
+10	exit=0	wall=119.453124554	load1=9.41	real	1m59.446s user	0m24.674s sys	0m11.173s
+DONE

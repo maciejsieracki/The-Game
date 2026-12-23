@@ -324,6 +324,56 @@ mod tests {
         assert_eq!(lite.len(), 14 * 5);
     }
 
+    /// Preset → cloud parameters, values of the web pin 07d2fbd72:
+    /// `robloxLite` from `mapDetailQuality` only (`mapRenderStyle.ts:113-127`:
+    /// low → lite, medium → lite above `MAP_DETAIL_MEDIUM_HEX_THRESHOLD` 3000
+    /// (`:50`), any detail lite above 8000 hexes (`:52`)); render quality
+    /// does not touch the clouds (`scene.ts:3071-3075`). Per cloud
+    /// (`robloxCity.ts:270-293`): `lite ? 14 : 36` groups of 5 puffs, white
+    /// flat Lambert, `transparent`, `opacity: 0.9`, height
+    /// `2.5 + rnd·4 + span·0.08`, spread `±span·0.75` around the map centre.
+    #[test]
+    fn cloud_parameters_per_preset_follow_the_web() {
+        use crate::gpu::sky_map_span;
+        use crate::pick::hex::{map_center, HEX_R};
+        // (render, detail, cols, rows, clouds)
+        let cases = [
+            (QualityTier::Low, QualityTier::Low, 24, 16, 14),
+            (QualityTier::Medium, QualityTier::Medium, 24, 16, 36),
+            (QualityTier::High, QualityTier::High, 24, 16, 36),
+            (QualityTier::Medium, QualityTier::Medium, 60, 60, 14),
+            (QualityTier::High, QualityTier::High, 100, 100, 14),
+            // Render quality alone never changes the clouds.
+            (QualityTier::Low, QualityTier::High, 24, 16, 36),
+            (QualityTier::High, QualityTier::Low, 24, 16, 14),
+        ];
+        for (render, detail, cols, rows, clouds) in cases {
+            let q = QualityEffects::new(render, detail, cols, rows);
+            let batches = q.sky_batches();
+            assert_eq!(
+                batches.len(),
+                clouds * 5,
+                "{render:?}/{detail:?} {cols}x{rows}"
+            );
+            let span = sky_map_span(cols, rows);
+            let (cx, cz) = map_center(cols, rows, HEX_R);
+            for b in &batches {
+                assert!(b.material.transparent && b.material.flat);
+                assert!((b.material.opacity - 0.9).abs() < 1e-6);
+                let m = b.matrices[0];
+                let (x, y, z) = (f64::from(m[12]), f64::from(m[13]), f64::from(m[14]));
+                // Group height 2.5 + [0, 4) + span·0.08 plus puff offset
+                // rnd·0.35 (`robloxCity.ts:282,288`).
+                let base = 2.5 + span * 0.08;
+                assert!(y >= base - 1e-3 && y < base + 4.0 + 0.35 + 1e-3, "y {y}");
+                // Group spread ±span·0.75 plus puff offset ≤ 2·scale·0.55,
+                // scale < 4.2 (`robloxCity.ts:280-283,288`).
+                assert!((x - cx).abs() < span * 0.75 + 4.7, "x {x}");
+                assert!((z - cz).abs() < span * 0.75 + 0.5, "z {z}");
+            }
+        }
+    }
+
     #[test]
     fn web_ids_and_defaults() {
         let q = QualityEffects::from_web_ids("high", "low", 24, 16);
