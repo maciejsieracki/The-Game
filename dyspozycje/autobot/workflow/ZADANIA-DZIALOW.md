@@ -32,7 +32,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 
 **MODEL dla wszystkich pozycji D2: OPUS, effort LOW (praca 3D).**
 1. ✅ ZROBIONE 2026-12-23 (merge 98b619ace) FOCUSHEX-UI — (już przydzielone) wywołania FocusHex z UI jak web.
-2. KAMERA-PODAZANIE — czy web prowadzi kamerę za ruchem jednostki; parytet lub nie dotyczy. ▶ W TOKU 2026-12-23 07:41 UTC R-CLAUDE-R3D-D2-KAMERA-PODAZANIE-20261223
+2. KAMERA-PODAZANIE — czy web prowadzi kamerę za ruchem jednostki; parytet lub nie dotyczy. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-kamera-podazanie-fc@a7c2848f0
 3. ZAZNACZENIE-CEL-RUCH — po ruchu: zaznaczenie celu, clearPathRoute jak web (SFX: tylko jeśli front ma audio).
 4. PLAKIETKI-HOVER-PICK — najechanie/klik plakietek miast w oknie 3D jak web.
 5. GPU-SKALOWANIE — skalowanie na GPU zamiast CPU readback przy pixel ratio < DPI.
@@ -40,7 +40,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 7. FRONT-PRZELACZNIK-B — 3D domyślne, przełącznik 2D/3D w UI jak ustalono (bez natywnej próby). ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-R3D-D2-FRONT-PRZELACZNIK-B-20261223
 8. BITWA-F — akcje i klatki walki z silnika do okna bitwy (po D3-BITWA-DTO, jeśli potrzebne).
 9. ULEPSZENIA-BUDOWA-OKNO — modele ulepszeń w trakcie budowy i zmiana po turze w oknie (po D3-ULEPSZENIA-BUDOWA-DTO).
-10. KLAWIATURA-KAMERA — skróty klawiszowe kamery (WASD/strzałki/zoom) jak web.
+10. KLAWIATURA-KAMERA — skróty klawiszowe kamery (WASD/strzałki/zoom) jak web. ▶ W TOKU 2026-12-23 08:08 UTC R-CLAUDE-R3D-D2-KLAWIATURA-KAMERA-20261223
 11. KURSOR-TRYBY — kursor nad mapą wg trybu (ruch, atak, budowa) jak web.
 12. TOOLTIP-HEKSA-3D — podpowiedź heksa po najechaniu w oknie 3D (dane jak hexContextTooltip web).
 13. MENU-KONTEKSTOWE — prawy klik na heksie/jednostce jak web.
