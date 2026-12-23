@@ -25,7 +25,7 @@ import type { NewGameFlowConfig } from '../../src/ui/newGameFlow.ts';
 import { createMockNewGameQueries, installNewGameQueries } from '../../src/controller/newGameQueries.ts';
 import { showDiplomacyPanel, updateDiplomacyPanel, hideDiplomacyPanel } from '../../src/ui/diplomacyPanel.ts';
 import { armyStatusBadge, sideListBadgeHtml } from '../../src/ui/sideListHud.css.ts';
-import { createArmyListHud } from '../../src/ui/armyListHud.ts';
+import { createArmyListHud, type ArmyListEntry } from '../../src/ui/armyListHud.ts';
 import { keepViewState } from '../../src/viewRefresh.ts';
 import { formatResourceUpkeepSummary, buildingStockCostChipsHtml } from '../../src/ui/cityPanel/k04-stock.ts';
 import { appendCityResourceStockStripK04b, appendRecruitMilitaryResourceStripK04b } from '../../src/ui/cityPanel/k04b-stock.ts';
@@ -388,11 +388,10 @@ export const scenes: Scene[] = [
   },
   {
     // Runda 3 (zarzut 4/K6): plakietka „auto-eksploracja” w prawdziwym module armyListHud (createArmyListHud), nie sideListHud.
-    // OGRANICZENIE SCENY (runda 3 Obrony, zarzut 5): mierzony jest TYLKO wiersz auto-eksploracja (status autoExplore).
-    // Nie są mierzone przez harness: plakietki „w garnizonie”, „ufortyfikowana w polu”, „uśpiona” (sentry; armyListHud.ts:30–32),
-    // badge „zaznaczona” (armyListHud.ts:209) i podpowiedzi wiersza w atrybucie title (armyListHud.ts:184–191, rozkazy ruchu).
-    // Teksty idą tymi samymi t() i przerysowaniem update() co wiersz auto-eksploracja, ale ten harness nie dowodzi ich
-    // odświeżenia. Zaznaczenie i jego badge są dowodzone testem jsdom: src/main.viewRefresh.test.mjs (K3, zaznaczenie).
+    // OGRANICZENIE SCENY (runda 3 Obrony, zarzut 5; runda 4, zarzut 1): ta scena mierzy TYLKO wiersz auto-eksploracja
+    // (status autoExplore). Plakietki „w garnizonie”, „ufortyfikowana w polu”, „uśpiona” i podpowiedzi title tych wierszy
+    // mierzy osobna scena army-list-status-badges (poniżej, ta sama ścieżka createArmyListHud + update()).
+    // Badge „zaznaczona” (armyListHud.ts:209) dowodzi test jsdom: src/main.viewRefresh.test.mjs (K3, zaznaczenie).
     id: 'army-list-autoexplore',
     group: 'lista armii (panel HUD)',
     module: 'ui/armyListHud.ts (createArmyListHud, plakietka autoExplore)',
@@ -407,6 +406,29 @@ export const scenes: Scene[] = [
       const api = createArmyListHud({ getArmies: () => [entry], onSelectArmy: noop });
       api.show();
       // Ta sama ścieżka co refreshSessionView w main.ts: przerysowanie przez keepViewState (przewinięcie i fokus).
+      return { root: api.el, redraw: () => keepViewState(api.el, () => api.update()), destroy: () => api.destroy() };
+    },
+  },
+  {
+    // Runda 4 (zarzut 1, K6): produkcyjne plakietki ARMY_STATUS_BADGE (armyListHud.ts:29–34) i podpowiedzi title
+    // wiersza (armyListHud.ts:184–190) w prawdziwym createArmyListHud, ta sama ścieżka co refreshSessionView (keepViewState + update).
+    // Plakietka idzie z pola `status` (wybór Rust, viewmodel/types.ts:1333), a flagi inGarnizon/ufortyfikowanyWPolu/sentry
+    // sterują podpowiedzią title — dlatego każdy wpis ustawia oba. Pokrywa też stany, których nie mierzy army-list-autoexplore.
+    id: 'army-list-status-badges',
+    group: 'lista armii (panel HUD)',
+    module: 'ui/armyListHud.ts (createArmyListHud: ARMY_STATUS_BADGE, podpowiedź title wiersza)',
+    appWiring: ['lang-subscribe', 'lang-session-view', 'focus-panels-redraw'],
+    plExpect: ['w garnizonie', 'ufortyfikowana w polu', 'uśpiona', 'uśpiona; rozkaz ruchu ją obudzi'],
+    enExpect: ['in garrison', 'fortified in the field', 'asleep'],
+    mount(doc) {
+      void doc;
+      const armies: ArmyListEntry[] = [
+        { id: 'g1', name: 'Alpha', unitCount: 1, hexLabel: '(1, 1)', status: 'garrison', inGarnizon: true },
+        { id: 'f1', name: 'Bravo', unitCount: 1, hexLabel: '(2, 2)', status: 'fieldFortified', ufortyfikowanyWPolu: true },
+        { id: 's1', name: 'Charlie', unitCount: 1, hexLabel: '(3, 3)', status: 'sentry', sentry: true },
+      ];
+      const api = createArmyListHud({ getArmies: () => armies, onSelectArmy: noop });
+      api.show();
       return { root: api.el, redraw: () => keepViewState(api.el, () => api.update()), destroy: () => api.destroy() };
     },
   },

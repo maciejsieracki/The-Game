@@ -304,17 +304,17 @@
     {
       "scene": "army-status-badges",
       "text": "w garnizonie",
-      "reason": "KLASA N: armyStatusBadge (ui/sideListHud.css.ts). Moduł JEST osiągalny z main.ts (importuje go armyListHud.ts), ale funkcja armyStatusBadge nie jest importowana z żadnego pliku osiągalnego z main.ts; sprawdza to guard K2. Produkcyjne plakietki armii to ARMY_STATUS_BADGE w armyListHud.ts:29-33, odświeżane przez scenę army-list-autoexplore (wpięta). Ta scena jest testowa."
+      "reason": "KLASA N: armyStatusBadge (ui/sideListHud.css.ts). Moduł JEST osiągalny z main.ts (importuje go armyListHud.ts), ale funkcja armyStatusBadge nie jest importowana z żadnego pliku osiągalnego z main.ts; sprawdza to guard K2. Produkcyjne plakietki armii to ARMY_STATUS_BADGE w armyListHud.ts:29-34, mierzone i odświeżane przez scenę army-list-status-badges (wpięta, createArmyListHud). Ta scena (sideListHud.css.ts armyStatusBadge) jest testowa, pin dla run-level1a."
     },
     {
       "scene": "army-status-badges",
       "text": "ufortyfikowana w polu",
-      "reason": "KLASA N: armyStatusBadge (ui/sideListHud.css.ts). Moduł JEST osiągalny z main.ts (importuje go armyListHud.ts), ale funkcja armyStatusBadge nie jest importowana z żadnego pliku osiągalnego z main.ts; sprawdza to guard K2. Produkcyjne plakietki armii to ARMY_STATUS_BADGE w armyListHud.ts:29-33, odświeżane przez scenę army-list-autoexplore (wpięta). Ta scena jest testowa."
+      "reason": "KLASA N: armyStatusBadge (ui/sideListHud.css.ts). Moduł JEST osiągalny z main.ts (importuje go armyListHud.ts), ale funkcja armyStatusBadge nie jest importowana z żadnego pliku osiągalnego z main.ts; sprawdza to guard K2. Produkcyjne plakietki armii to ARMY_STATUS_BADGE w armyListHud.ts:29-34, mierzone i odświeżane przez scenę army-list-status-badges (wpięta, createArmyListHud). Ta scena (sideListHud.css.ts armyStatusBadge) jest testowa, pin dla run-level1a."
     },
     {
       "scene": "army-status-badges",
       "text": "uśpiona",
-      "reason": "KLASA N: armyStatusBadge (ui/sideListHud.css.ts). Moduł JEST osiągalny z main.ts (importuje go armyListHud.ts), ale funkcja armyStatusBadge nie jest importowana z żadnego pliku osiągalnego z main.ts; sprawdza to guard K2. Produkcyjne plakietki armii to ARMY_STATUS_BADGE w armyListHud.ts:29-33, odświeżane przez scenę army-list-autoexplore (wpięta). Ta scena jest testowa."
+      "reason": "KLASA N: armyStatusBadge (ui/sideListHud.css.ts). Moduł JEST osiągalny z main.ts (importuje go armyListHud.ts), ale funkcja armyStatusBadge nie jest importowana z żadnego pliku osiągalnego z main.ts; sprawdza to guard K2. Produkcyjne plakietki armii to ARMY_STATUS_BADGE w armyListHud.ts:29-34, mierzone i odświeżane przez scenę army-list-status-badges (wpięta, createArmyListHud). Ta scena (sideListHud.css.ts armyStatusBadge) jest testowa, pin dla run-level1a."
     },
     {
       "scene": "stock-resource-labels",

@@ -20,6 +20,8 @@
  *                                    STALE_REFRESH_PROBES dla city-build-list); wyjątki „stale” tej sceny nadal istnieją → czerwień (K3, zarzut 2).
  *   M21 wpięcie odświeżania listy armii usunięte — src/main.ts: refreshSessionView bez focusPanels.redraw() (WIRING „focus-panels-redraw”, scena army-list-autoexplore).
  *   M22 widok klasy N zamontowany w main.ts — src/main.ts: import createBottomBarHud (guard K2: SCENE_MOUNT w i18n-panels.mjs, scena hud-bottom-bar).
+ *   M28 plakietka „w garnizonie” produkcyjnego armyListHud jako literał PL; M29 podpowiedź title „uśpiona” jako literał PL
+ *       (scena army-list-status-badges, runda 4 zarzut 1).
  * Mutacje ZACHOWANIA (check: 'behaviour', ODSWIEZANIE-WIDOKOW, wariant B) — sprawdzane `node --test` na kopii, nie harnessem:
  *   M23 blokada ekranu startowego nie zakładana (startLock.lock); M24 blokada nie zdejmowana przy anulowaniu;
  *   M25 keepViewState nie przywraca przewinięcia i fokusu (K3); M26 nasłuch języka narasta przy każdym odświeżeniu (K4);
@@ -240,6 +242,20 @@ const MUTATIONS = [
     file: 'src/main.ts',
     from: "import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';\n",
     to: "import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';\nimport { createBottomBarHud } from './ui/bottomBarHud';\n",
+  },
+  {
+    id: 'M28',
+    title: 'cofnięte tłumaczenie plakietki „w garnizonie” w produkcyjnym armyListHud (ARMY_STATUS_BADGE, literał PL; r4, zarzut 1)',
+    file: 'src/ui/armyListHud.ts',
+    from: "garrison: { get text() { return t('alhd-w-garnizonie'); }, variant: 'gold' },",
+    to: "garrison: { get text() { return 'w garnizonie'; }, variant: 'gold' },",
+  },
+  {
+    id: 'M29',
+    title: 'cofnięta podpowiedź title wiersza „uśpiona” w produkcyjnym armyListHud (literał PL; r4, zarzut 1)',
+    file: 'src/ui/armyListHud.ts',
+    from: "t('alhd-uspiona-rozkaz-ruchu-ja')",
+    to: "'uśpiona; rozkaz ruchu ją obudzi'",
   },
 ];
 
