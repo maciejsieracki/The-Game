@@ -33,6 +33,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 24. COAST-BRAMKA-WATERPOOL — [OPUS/low] bramka obrazu coast ma wykrywać zniknięcie waterPool (dziś tylko test CPU).
 25. GPU-TESTY-KOMUNIKATY-POMINIEC — [OPUS/low] gpu_battle_lights.rs:148 komunikat pominięcia do logu; atlas_gpu.rs:101 nieaktualny komunikat #[ignore].
 26. OKNO-LISTA-PARTII-KOPIA — [OPUS/low] kopia buforowanej listy partii obiektów w oknie map3d (ok. 33 ms przy 3121 partiach na mapie 168x120, przy zmianie stanu, najechaniu i zoomie) bez pełnego kopiowania; obraz bez zmian; po D1-22 i D1-23 (uwaga FC D1-22).
+27. TABLICZKA-JEDNOSTKI-ZNACZKI — [OPUS/low] tabliczka jednostki: trafianie kursorem (pick), znaczek „×N” (stos jednostek) oraz ikony głodu i braku złota jak web, pin 07d2fbd72 (z D2-4); po poz. 11, która zmienia te same plakietki.
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
