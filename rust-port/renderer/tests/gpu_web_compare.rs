@@ -132,6 +132,7 @@ use civ_renderer::core::zoom_lod::{
     effective_pixel_ratio, zoom_lod_flags, zoom_lod_for_camera, ZoomLodFlags, ZoomLodLevel,
 };
 use civ_renderer::gpu::draw::draw_order;
+use civ_renderer::gpu::effects::web_shadow_flags;
 use civ_renderer::gpu::lighting::SceneLights;
 use civ_renderer::gpu::offscreen::view_proj_wgpu;
 use civ_renderer::gpu::{
@@ -2828,6 +2829,19 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             scene_json[k] = v;
         }
     }
+    // A batch outside `WEB_SHADOW_FLAGS` casts and receives by the fallback rule
+    // alone, whatever the web mesh says: every family of a scene that can do
+    // either needs a row with the web flags. `camp:` is a label of this file
+    // only (the port draws no barbarian camp yet); the web merges a camp
+    // (`main.ts:3410`, `mergeDecor.ts:143-144`), so both flags are set, as in the
+    // fallback.
+    let unlisted: Vec<&str> = batches
+        .iter()
+        .filter(|b| casts_shadow(b) || receives_shadow(b))
+        .filter(|b| web_shadow_flags(&b.label).is_none() && !b.label.starts_with("camp:"))
+        .map(|b| b.label.as_str())
+        .collect();
+    assert!(unlisted.is_empty(), "no web shadow flags for {unlisted:?}");
     scene_json["drawOrder"] = draw_order_json(&batches, &cam, (frame_w, frame_h));
     if let Some(name) = CHANGED_OBJECTS_ENV
         .iter()

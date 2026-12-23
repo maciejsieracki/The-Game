@@ -16,6 +16,10 @@
 
 use std::io::Write as _;
 
+use civ_renderer::cities::overlay::okolica::{
+    build_city_okolica_overlay, CityOkolicaOverlayParams, OkolicaMap, TileYield,
+};
+use civ_renderer::cities::overlay::worker_field::{build_worker_field_overlay, render_worker_icon};
 use civ_renderer::decor::placement::desert::{place_desert, DesertHexInput};
 use civ_renderer::gpu::draw::render_batches_cached;
 use civ_renderer::gpu::effects::{
@@ -26,13 +30,18 @@ use civ_renderer::gpu::{
     FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier, RgbaImage, SceneLights,
     SiegeBatchCache,
 };
-use civ_renderer::gpu::{desert_batches, wonder_batches};
+use civ_renderer::gpu::{desert_batches, overlay_group_batches, wonder_batches, SpriteDraw};
+use civ_renderer::models::misc::range::{
+    build_range_overlay_group_game, CULTURE_RANGE_STYLE, RELIGION_RANGE_STYLE,
+};
+use civ_renderer::models::misc::{HexKeySet, OverlayMap};
 use civ_renderer::models::wonders::{
     PlacedWonder, WonderRenderOptions, WonderRenderer, WONDER_MODEL_IDS,
 };
 use civ_renderer::pick::camera::PickCamera;
 use civ_renderer::pick::hex::HexCoord;
 use civ_renderer::pick::terrain::Terrain;
+use civ_renderer::pick::three::{Mat4, Quat, Vec3};
 
 const WIDTH: u32 = 320;
 const HEIGHT: u32 = 240;
@@ -382,6 +391,92 @@ fn siege_batches_keep_the_flags_of_each_web_mesh() {
             (cast_only, 0, cast_only + unflagged),
             "{machines:?}"
         );
+    }
+}
+
+/// The overlays of the web_compare scenes `culture_religion_range`,
+/// `city_okolica` and `worker_fields` have no row in [`WEB_SHADOW_FLAGS`] and
+/// need none: the web sets neither flag on them (no `castShadow` /
+/// `receiveShadow` in `rangeOverlay.ts`, `cityOkolicaOverlay.ts`,
+/// `workerFieldOverlay.ts`) and the batches are unlit, so they fail the
+/// "lit, opaque triangles" rule. (`shore` draws `coast:` layers, which have a
+/// row.)
+#[test]
+fn overlay_batches_neither_cast_nor_receive() {
+    let map = OverlayMap {
+        hexes: (0..25).map(|i| ((i % 5, i / 5), Terrain::Laka)).collect(),
+        seed: Some(1.0),
+    };
+    let keys = HexKeySet::new(&[(2, 2), (3, 2)]);
+    let mut batches = Vec::new();
+    for (style, label) in [
+        (&CULTURE_RANGE_STYLE, "culture-range"),
+        (&RELIGION_RANGE_STYLE, "religion-range"),
+    ] {
+        let g = build_range_overlay_group_game(&map, &keys, style);
+        batches.push((label, overlay_group_batches(&g, label)));
+    }
+    let okolica_map = OkolicaMap {
+        map: map.clone(),
+        covering_improvement: std::collections::HashSet::new(),
+    };
+    let yield_of = |_: i32, _: i32| TileYield {
+        zywnosc: Some(2.0),
+        praca: Some(1.0),
+        handel: Some(1.0),
+    };
+    let params = CityOkolicaOverlayParams {
+        city_q: 2,
+        city_r: 2,
+        range: 1.0,
+        worked_keys: &keys,
+        yield_of: &yield_of,
+        show_yields: None,
+        owner_id: Some(0.0),
+    };
+    let okolica = build_city_okolica_overlay(&okolica_map, &params).expect("okolica overlay");
+    let worked = okolica.worked.as_ref().expect("worked tint");
+    for (g, label) in [
+        (&okolica.range, "okolica-range"),
+        (&okolica.center, "okolica-city-center"),
+        (worked, "okolica-worked"),
+    ] {
+        batches.push((label, overlay_group_batches(g, label)));
+    }
+    let rotation = Quat {
+        x: 0.0,
+        y: 0.0,
+        z: 0.0,
+        w: 1.0,
+    };
+    let identity = Mat4::compose(Vec3::new(0.0, 0.0, 0.0), rotation, Vec3::new(1.0, 1.0, 1.0));
+    let world = camera().matrices(f64::from(WIDTH), f64::from(HEIGHT)).world;
+    let yields: Vec<MeshBatch> = okolica
+        .yields
+        .iter()
+        .flatten()
+        .map(|l| {
+            SpriteDraw::from_overlay("okolica-yield", &l.sprite, &identity, &l.texture)
+                .batch_for_camera_world(&world)
+        })
+        .collect();
+    batches.push(("okolica-yield", yields));
+    let icon = render_worker_icon(0.0, 0.0).expect("worker icon");
+    let workers: Vec<MeshBatch> = build_worker_field_overlay(&map, &[((2, 2), 0.0)], 0.0)
+        .sprites
+        .iter()
+        .map(|s| {
+            SpriteDraw::from_overlay("worker", s, &identity, &icon).batch_for_camera_world(&world)
+        })
+        .collect();
+    batches.push(("worker", workers));
+    for (family, group) in &batches {
+        assert!(!group.is_empty(), "{family}: no batch");
+        for b in group {
+            assert_eq!(web_shadow_flags(&b.label), None, "{}", b.label);
+            assert!(b.material.shading.is_unlit(), "{}: lit", b.label);
+            assert!(!casts_shadow(b) && !receives_shadow(b), "{}", b.label);
+        }
     }
 }
 
