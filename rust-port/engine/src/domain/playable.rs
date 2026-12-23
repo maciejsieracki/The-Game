@@ -11,6 +11,7 @@ use std::{error::Error, fmt};
 
 use super::ai_home_war::HomeWarMemory;
 use super::brake_power::{objective_power_for_owner, ObjectivePowerRaw};
+use super::brake_war_effects::{apply_brake_war_declarations, sync_brake_at_war_from_relations};
 use super::building_costs::p6_7b::StockRecord;
 use super::map_snapshot::RiverPoint;
 use super::mapgen::cluster_mass::{start_reveal_radius_for_difficulty, StartDifficulty};
@@ -2442,20 +2443,25 @@ impl PlayableGame {
     }
 
     /// P6-WIRE-WAR-PIPELINE: jedyne wywolanie `run_war_turn` (faza Diplomacy).
-    /// Deklaracje wojny z hamulca nie maja jeszcze efektow (W4/W8); zwracane sa tylko przez raport.
+    /// R-CLAUDE-D6-WOJNA-HAMULEC-20261223: deklaracje hamulca stosuja skutki webu (relacja War, traktaty,
+    /// wojnaOdTury, przyczyna hamulec) przez `brake_war_effects`; `at_war` hamulca jest odtwarzany z relacji.
     fn run_diplomacy_war_phase(&mut self) -> Result<(), PlayableError> {
+        sync_brake_at_war_from_relations(&mut self.state.war);
         let inputs = build_war_inputs(&self.state, &self.state.war)
             .map_err(|error| PlayableError::WarTurn(error.to_string()))?;
         let config = production_config(&self.state)
             .map_err(|error| PlayableError::WarTurn(error.to_string()))?;
+        let turn = f64::from(self.state.turn);
         let mut ctx = WarTurnContext {
             war: &mut self.state.war,
-            turn: f64::from(self.state.turn),
+            turn,
             inputs: &inputs,
             config: &config,
         };
         let report =
             run_war_turn(&mut ctx).map_err(|error| PlayableError::WarTurn(error.to_string()))?;
+        apply_brake_war_declarations(&mut self.state.war, &report.declarations, turn)
+            .map_err(|error| PlayableError::WarTurn(error.to_string()))?;
         // P6-WIRE-R7K7C (#106): przyrosty skarbcow i pul Pracy z krokow D1-D7 (raport `dipl`) stosowane do
         // stanu gry, jak web `ownerTreasury`/`setOwnerPracaPool` w pinie. Blad = zero zmian w ekonomii
         // (walidacja przed zapisem); migawka wojny cofa `advance_turn` przy bledzie tej fazy.
@@ -3587,5 +3593,156 @@ mod owner_labels_refresh_tests {
             "etykieta po turze: {label}"
         );
         assert_eq!(game.state.owner_labels, game.state.compute_owner_labels());
+    }
+}
+
+#[cfg(test)]
+mod brake_war_advance_tests {
+    //! R-CLAUDE-D6-WOJNA-HAMULEC-20261223: skutki wojny z hamulca przez `advance_turn` (bez recznego wpisu War).
+    //! Kryzys wprowadzany przez stan relacji (niska ufnosc), nie przez wpis wojny; wojne ustawia dopiero hamulec.
+    use super::*;
+    use crate::domain::diplomacy::{
+        ActiveDeal, CivilizationPair, Relation, RelationStatus, TreatyKind,
+    };
+
+    const HUMAN: u64 = 1;
+    const AI: u64 = 2;
+
+    fn pair() -> CivilizationPair {
+        CivilizationPair::new(PlayerId::new(HUMAN), PlayerId::new(AI))
+    }
+
+    /// Gracz + AI z miastem (para fazy Diplomacy), relacja w kryzysie (ufnosc ponizej progu hamulca).
+    fn crisis_game() -> PlayableGame {
+        let mut game = PlayableGame::new(StartGameParams {
+            seed: 11,
+            ..StartGameParams::default()
+        })
+        .expect("scenario");
+        game.state.cities.push(PlayableCity {
+            id: CityId::new(900),
+            owner_id: PlayerId::new(AI),
+            name: "AI-city".to_owned(),
+            position: PositionDto::new(5, 5),
+            is_capital: true,
+            population: FOUNDING_CITY_POPULATION,
+            culture: 0,
+        });
+        game.state.war.diplomacy.set_relation(
+            pair(),
+            Relation::new(-100.0, -100.0, RelationStatus::Neutral),
+        );
+        game
+    }
+
+    fn relation_status(game: &PlayableGame) -> RelationStatus {
+        game.state()
+            .war
+            .diplomacy
+            .relation(PlayerId::new(HUMAN), PlayerId::new(AI))
+            .map(|r| r.status)
+            .expect("relacja pary")
+    }
+
+    /// Prowadzi tury az do wojny pary (limit 20). Zwraca ture, w ktorej relacja stala sie `War`.
+    fn advance_until_war(game: &mut PlayableGame) -> u32 {
+        for _ in 0..20 {
+            game.advance_turn().expect("tura przechodzi");
+            if relation_status(game) == RelationStatus::War {
+                return game.state().turn - 1;
+            }
+        }
+        panic!("hamulec nie wypowiedzial wojny w 20 turach");
+    }
+
+    #[test]
+    fn hamulec_war_sets_relation_war_and_at_war_through_advance_turn() {
+        let mut game = crisis_game();
+        let declared_in = advance_until_war(&mut game);
+        assert_eq!(relation_status(&game), RelationStatus::War);
+        assert!(game
+            .state()
+            .war
+            .brake_phase
+            .at_war
+            .contains(&(HUMAN as i64, AI as i64)));
+        assert!(
+            game.state().war.brake_phase.counters.is_empty(),
+            "licznik kryzysu skasowany po wojnie"
+        );
+        assert!(declared_in >= 1);
+    }
+
+    #[test]
+    fn hamulec_war_sets_pair_meta_and_breaks_treaty_without_aggressor_flag() {
+        let mut game = crisis_game();
+        game.state.war.diplomacy.deals.push(ActiveDeal::new(
+            TreatyKind::Nap,
+            PlayerId::new(HUMAN),
+            PlayerId::new(AI),
+            0,
+            None,
+        ));
+        let declared_in = advance_until_war(&mut game);
+        let war = &game.state().war;
+        assert!(
+            war.diplomacy.deals.iter().all(|d| d.parties != pair()),
+            "traktat pary zerwany wojna"
+        );
+        let meta = crate::domain::turn_war_dipl_steps::read_pair_meta(war)
+            .expect("meta par czytelne")
+            .remove(&pair())
+            .expect("meta pary zapisana");
+        assert_eq!(meta.wojna_od_tury, Some(f64::from(declared_in)));
+        assert_eq!(meta.n1_zastosowany, Some(false));
+        let flags = war
+            .opaque
+            .get("aggressorFlagUntilByOwner")
+            .and_then(|v| v.as_object());
+        assert!(
+            flags.is_none_or(|m| !m.contains_key("1") && !m.contains_key("2")),
+            "wojna z hamulca nie nadaje flagi agresora"
+        );
+    }
+
+    #[test]
+    fn at_war_pair_is_not_declared_again_and_peace_clears_at_war() {
+        let mut game = crisis_game();
+        advance_until_war(&mut game);
+        let before = game.state().war.diplomacy.clone();
+        for _ in 0..5 {
+            game.advance_turn().expect("tura w wojnie");
+        }
+        assert_eq!(relation_status(&game), RelationStatus::War);
+        assert!(game.state().war.brake_phase.counters.is_empty());
+        assert_eq!(
+            game.state().war.diplomacy.relations.len(),
+            before.relations.len()
+        );
+
+        game.state
+            .war
+            .diplomacy
+            .set_relation(pair(), Relation::new(0.0, 0.0, RelationStatus::Peace));
+        game.advance_turn().expect("tura po pokoju");
+        assert!(
+            !game
+                .state()
+                .war
+                .brake_phase
+                .at_war
+                .contains(&(HUMAN as i64, AI as i64)),
+            "pokoj zdejmuje pare z at_war (jeden stan wojny)"
+        );
+    }
+
+    #[test]
+    fn hamulec_declaration_run_is_deterministic_across_two_sessions() {
+        let mut first = crisis_game();
+        let mut second = crisis_game();
+        let a = advance_until_war(&mut first);
+        let b = advance_until_war(&mut second);
+        assert_eq!(a, b);
+        assert_eq!(first.state().war, second.state().war);
     }
 }
