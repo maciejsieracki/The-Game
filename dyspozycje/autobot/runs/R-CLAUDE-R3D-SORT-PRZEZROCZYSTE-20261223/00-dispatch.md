@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-R3D-SORT-PRZEZROCZYSTE-20261223 (3D: OPUS low wszystkie etapy)
+KONTEKST: TRASA-MAE (d1912c192) dodał MeshBatch::sort_center (środek AABB geometrii) jak three r169 (WebGLRenderer.js:1374-1390: sort przezroczystych po boundingSphere.center w świecie, z matrixWorld). Rzeki, tabliczki (plates), sprite'y i InstancedMesh nadal sortują po początku obiektu / pierwszej instancji (sort_center=None).
+GOAL: NAJPIERW three r169 (wersja z pinu web 07d2fbd72): jak liczony jest z dla InstancedMesh (boundingSphere obejmuje wszystkie instancje?), Sprite, Mesh z geometrią w świecie; renderOrder i groupOrder. Następnie w rendererze: sort_center dla rzek, tabliczek, sprite'ów i instancji zgodny z three; renderOrder zachowany. Zmiana tylko tam, gdzie three liczy inaczej niż port.
+DOWÓD: testy jednostkowe kolejności dla każdego rodzaju; run.sh all — każda scena po ≤ przed (MAE frame i ROI), progi bez zmian; tabela przed/po w runs/<ID>/.
+ALLOWLISTA: rust-port/renderer/src/**, rust-port/renderer/tests/** (bez zmiany listy SCENES), runs/<ID>/. NIE dotykać src-tauri, .github, tools/web_compare/run.sh i entry.ts. Uwaga: równolegle HIDE-DECOR (dekor/pick) — dotykaj tylko kodu sortowania i pola sort_center.
+BRAMKI: renderer z gpu i bez, run.sh all rc=0, clippy -D warnings, fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany.
