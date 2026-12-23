@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-R3D-TRASA-MAE-20261223 (3D: OPUS low wszystkie etapy)
+KONTEKST: scena „selection” w web_compare (SCENY-2 0547f76a8) ma największe MAE ROI wśród nowych scen na trasie ruchu (MAE 1.80), mimo PASS w progach. Trasa w Rust: ZAZNACZENIE-3D (8d41c8ffd) + etykiety tur (ZAZNACZENIE-B).
+GOAL: NAJPIERW web (pin 07d2fbd72): setPathRoute i rysowanie trasy (geometria: linia/wstęga/kropki, szerokość, wysokość nad terenem, kolory dla tur, przezroczystość, depthTest/renderOrder, etykiety tur — font/pozycja). Porównaj z Rust; znajdź przyczynę różnicy w wycinkach ROI trasy (web | Rust | różnica ×4) i napraw w rendererze. Jeśli przyczyna to rasteryzer referencji (jak PASKI-HIGH) — udokumentuj z dowodem i nie emuluj.
+DOWÓD: MAE/SSIM każdego ROI sceny selection przed/po (po ≤ przed, cel: MAE trasy wyraźnie niżej), pozostałe sceny bez regresji; progi bez zmian; wycinki w runs/<ID>/.
+ALLOWLISTA: rust-port/renderer/src/**, rust-port/renderer/tests/** (bez zmiany listy SCENES — trwa GRANICE r4), runs/<ID>/. NIE dotykać src-tauri, .github, tools/web_compare/run.sh ani entry.ts.
+BRAMKI: renderer z gpu i bez, run.sh all rc=0, clippy -D warnings, fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany.
