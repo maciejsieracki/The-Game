@@ -42,3 +42,10 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK — RUNDA 2/5 (2026-12-23, po FC r1 DECISION_REQUIRED na 2ead702b7)
+Limit czasu joba to sprawa techniczna (R-PROC §10), a K5 dopuszcza zmianę limitu uzasadnioną liczbami. Rozstrzygnięcie działu:
+R2-1. Job linux w rust-renderer.yml: timeout-minutes 20 → 30. Uzasadnienie: 13,5 min + ok. 1 min apt + 312–331 s testów GPU = ok. 19–20 min. Krótki komentarz z liczbami przy limicie. Job msrv: przeliczyć na tej samej podstawie; zmienić tylko, gdy margines jest poniżej 5 min.
+R2-2. W raporcie r2 poprawić K5 na właściwej bazie (przyrost = pełny bieg testów GPU, nie różnica od biegu z błędami GL).
+R2-3. actionlint, git diff --check i replay strażnika ponownie. Pełnego biegu 922 testów nie trzeba powtarzać, jeśli diff dotyczy tylko limitu i komentarza (kod i komendy testów bez zmian).
+N1 i N3 idą do D1 jako kandydaci; nazwa joba bez zmian. Prawdziwy czas potwierdzi K8 po pushu -fc.
