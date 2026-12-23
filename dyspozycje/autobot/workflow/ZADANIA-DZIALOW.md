@@ -128,6 +128,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 29. NAKLADKI-ZLOZ-DTO — [HAIKU/high] nakładki gliny, koni, bydła, owiec i lam w DTO sesji jak web (pin 07d2fbd72). Po D4-21 (stan). Z ustaleń D1-22.
 30. EPOKA-GRACZA-DTO — [HAIKU/high] epoka gracza po awansie dociera do DTO i odsłania złoża późniejszych epok; dziś silnik podaje stale epokę startu (turn_war_epoch.rs:118 owner_era_facts), web liczy ją z badań i cudów (main.ts:2521-2540). Najpierw web, potem zakres; awans epoki w stanie silnika = D6. Po D3-8.
 31. PLAKIETKA-PRODUKCJA — [HAIKU/high] plakietka miasta dostaje bieżącą budowę i tury do końca jak web (pin 07d2fbd72); dziś production = None (render_frame.rs:979-987), więc rozwinięcie po najechaniu (D2-4) nie pokazuje produkcji. Po D3-8 (ten sam plik); kolejka gracza nieobecna w stanie = D6-29. ⛔ BLOK czeka na D6-29 PRODUKCJA-REKRUTACJA-GRACZA; całość jednym tematem, bez częściowego podpinania (decyzja orkiestratora 2026-12-23)
+32. HEXSTATE-IMPROVEMENT-KEY — [HAIKU/high] hexState.improvementKey niesie ostatnią warstwę ulepszenia jak web (main.ts:16281, pin 07d2fbd72); dziś zawsze null (render_frame.rs snapshot_map_of). Najpierw zmierzyć, kto czyta to pole i czy zmienia obraz. Po D3-8, D3-23 i D3-24 (te same pliki). Z D3-18 (K3), decyzja orkiestratora 2026-12-23.
 
 ## D4 MAPGEN (rust-port/engine/src/mapgen/**, start sesji z generatorem; decyzja właściciela 2026-12-23)
 
