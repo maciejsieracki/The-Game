@@ -1128,20 +1128,22 @@ pub fn session_frame(s: &SiegeBattleSession) -> Result<BattleFrameDto, SiegeBatt
     let to_i32 = |v: i64| {
         i32::try_from(v).map_err(|_| SiegeBattleError::Producer(format!("wiersz/kolumna {v}")))
     };
+    let now = s.clock().now();
     let mut poses: [Vec<FrameUnitPose>; 2] = [Vec::new(), Vec::new()];
     for (s_ix, side) in [BattleSide::Attacker, BattleSide::Defender]
         .into_iter()
         .enumerate()
     {
         for (i, u) in body.units[s_ix].iter().enumerate() {
-            let facing = body.facing(UnitRef { side, idx: i });
+            let unit = UnitRef { side, idx: i };
+            let facing = body.facing(unit);
             #[allow(clippy::cast_possible_truncation)]
             poses[s_ix].push(FrameUnitPose {
                 col: to_i32(u.activate.q)?,
                 row: to_i32(u.activate.r)?,
                 facing: facing as i32,
                 on_wall_walkway: u.activate.on_wall_walkway,
-                ammo_left: body.ammo_left[s_ix][i],
+                ammo_left: body.ammo_after_launch(unit, now),
             });
         }
     }
@@ -1163,7 +1165,7 @@ pub fn session_frame(s: &SiegeBattleSession) -> Result<BattleFrameDto, SiegeBatt
         tower_at_wall_rows,
         wall_ever_breached: lp.env.wall_ever_breached,
     };
-    battle_frame(lp, s.clock().now(), &FrameInput { poses, wall })
+    battle_frame(lp, now, &FrameInput { poses, wall })
         .map_err(|e| SiegeBattleError::Producer(format!("ramka: {e:?}")))
 }
 

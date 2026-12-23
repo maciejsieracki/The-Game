@@ -1527,6 +1527,8 @@ struct ProdPending {
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct ProdShot {
     target: usize,
+    /// Czas wirtualny wystrzału; od tej chwili ramka pokazuje amunicję po strzale ([`ProdBody::ammo_after_launch`]).
+    t0: f64,
     /// Czas wirtualny trafienia (`vNow` wystrzału + [`RANGED_FLY_MS`]); akcje trafienia mają ten `t0`.
     hit_at: f64,
 }
@@ -5728,7 +5730,28 @@ impl<R: RollSource> ProdBody<R> {
             land_at: hit_at,
         });
         self.now = saved;
-        Some(ProdShot { target, hit_at })
+        Some(ProdShot {
+            target,
+            t0: t_shot,
+            hit_at,
+        })
+    }
+
+    /// `ammoLeft` sceny w chwili `v_now` (R-CLAUDE-R3D-D3-BITWA-DTO): web zdejmuje pocisk i skraca pasek przy WYSTRZALE
+    /// (`_doRangedAttack`, `:9191-9193`), a [`Self::ammo_left`] maleje dopiero przy trafieniu ([`Self::complete_shot`]).
+    /// Wartość wyłącznie dla ramki DTO: `canShoot` i zasady czytają nadal [`Self::ammo_left`].
+    pub fn ammo_after_launch(&self, unit: UnitRef, v_now: f64) -> f64 {
+        let ix = side_ix(unit.side);
+        let left = self.ammo_left[ix][unit.idx];
+        let in_flight = self.pending[ix][unit.idx]
+            .as_ref()
+            .and_then(|p| p.shot)
+            .is_some_and(|s| s.t0 <= v_now);
+        if in_flight && left.is_finite() {
+            left - 1.0
+        } else {
+            left
+        }
     }
 
     /// K5LOOP-CLOSE r3: trafienie strzału (`_doRangedAttack` callback `:9223-9228`): amunicja (`ammoLeft -= 1` przy

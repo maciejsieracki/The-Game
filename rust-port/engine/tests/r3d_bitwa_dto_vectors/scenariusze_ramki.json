@@ -1,0 +1,175 @@
+[
+ {
+  "name": "taran",
+  "mode": "realtime",
+  "seed": 11,
+  "battleIndex": 1,
+  "teren": "rownina",
+  "world": {
+   "baza": "rownina",
+   "las": false,
+   "rzeka": false
+  },
+  "defCiv": "grecja",
+  "built": [
+   "palisada"
+  ],
+  "atk": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Taran",
+    "obleznicza"
+   ]
+  ],
+  "def": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Włócznik",
+    "wlocznik"
+   ]
+  ]
+ },
+ {
+  "name": "strzelcy",
+  "mode": "realtime",
+  "seed": 155,
+  "battleIndex": 1,
+  "teren": "wzgorza",
+  "world": {
+   "baza": "wzgorza",
+   "las": false,
+   "rzeka": false
+  },
+  "defCiv": "grecja",
+  "built": [
+   "mury",
+   "baszta"
+  ],
+  "atk": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Konnica",
+    "jazda"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Taran",
+    "obleznicza"
+   ]
+  ],
+  "def": [
+   [
+    "Włócznik",
+    "wlocznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ]
+  ]
+ },
+ {
+  "name": "katapulta",
+  "mode": "realtime",
+  "seed": 134,
+  "battleIndex": 1,
+  "teren": "wzgorza",
+  "world": {
+   "baza": "wzgorza",
+   "las": false,
+   "rzeka": false
+  },
+  "defCiv": "grecja",
+  "built": [
+   "palisada"
+  ],
+  "atk": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ],
+   [
+    "Katapulta",
+    "obleznicza"
+   ]
+  ],
+  "def": [
+   [
+    "Wojownik",
+    "miecznik"
+   ],
+   [
+    "Łucznik",
+    "lucznik"
+   ]
+  ]
+ }
+]
