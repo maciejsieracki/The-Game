@@ -1,7 +1,7 @@
 //! R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: kształt JSON i walidacja `CityPanelDto` (`view-model/src/city_panel.rs`).
 
 use civ_view_model::{
-    validate_city_panel, CityId, CityPanelDto, HexCoord, PlayerId, ViewError, GAP_GARNIZON,
+    validate_city_panel, CityId, CityPanelDto, HexCoord, PlayerId, GAP_GARNIZON,
     GAP_KOLEJKA_PRODUKCJI, GAP_KULTURA, GAP_PLONY_BILANS, GAP_POPULACJA_W_TURZE, GAP_RELIGIA,
     GAP_ZYWNOSC_WZROST, KNOWN_CITY_PANEL_GAPS,
 };
@@ -78,31 +78,26 @@ fn valid_panel_passes_validation_including_empty_lists() {
 }
 
 #[test]
-fn non_finite_and_negative_numbers_are_rejected() {
+fn non_finite_and_negative_numbers_are_rejected_by_field() {
     let mut p = panel();
     p.population = f64::NAN;
-    assert!(matches!(
-        validate_city_panel(&p),
-        Err(ViewError::NonFinite { .. })
-    ));
+    let err = validate_city_panel(&p).expect_err("nan population");
+    assert_eq!(err.field, "population");
+
     let mut p = panel();
     p.range_radius = f64::INFINITY;
-    assert!(matches!(
-        validate_city_panel(&p),
-        Err(ViewError::NonFinite { .. })
-    ));
+    let err = validate_city_panel(&p).expect_err("infinite range");
+    assert_eq!(err.field, "rangeRadius");
+
     let mut p = panel();
     p.population = -1.0;
-    assert!(matches!(
-        validate_city_panel(&p),
-        Err(ViewError::BadCityPanel { .. })
-    ));
+    let err = validate_city_panel(&p).expect_err("negative population");
+    assert_eq!(err.reason, "negative population");
+
     let mut p = panel();
     p.range_radius = -0.5;
-    assert!(matches!(
-        validate_city_panel(&p),
-        Err(ViewError::BadCityPanel { .. })
-    ));
+    let err = validate_city_panel(&p).expect_err("negative range");
+    assert_eq!(err.reason, "negative range");
 }
 
 #[test]
@@ -120,6 +115,7 @@ fn empty_building_id_and_bad_gaps_are_rejected() {
     p.gaps.push(GAP_KULTURA.to_owned());
     let err = validate_city_panel(&p).expect_err("repeated gap");
     assert!(err.to_string().contains("gaps[7]"), "{err}");
+    assert_eq!(err.reason, "gap listed twice");
 }
 
 #[test]

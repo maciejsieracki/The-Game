@@ -46,8 +46,9 @@ pub use battle::{
     FortKind, TowerMaterial,
 };
 pub use city_panel::{
-    CityPanelDto, GAP_GARNIZON, GAP_KOLEJKA_PRODUKCJI, GAP_KULTURA, GAP_PLONY_BILANS,
-    GAP_POPULACJA_W_TURZE, GAP_RELIGIA, GAP_ZYWNOSC_WZROST, KNOWN_CITY_PANEL_GAPS,
+    validate_city_panel, CityPanelDto, CityPanelInvalid, GAP_GARNIZON, GAP_KOLEJKA_PRODUKCJI,
+    GAP_KULTURA, GAP_PLONY_BILANS, GAP_POPULACJA_W_TURZE, GAP_RELIGIA, GAP_ZYWNOSC_WZROST,
+    KNOWN_CITY_PANEL_GAPS,
 };
 pub use ids::{
     CityId, HexCoord, IdOutOfRange, OwnerRef, PlayerId, UnitId, BARBARIAN_OWNER_JSON, MAX_SAFE_ID,
@@ -83,6 +84,5 @@ pub use units::{
     FieldPowerDto, FieldPowerQueryDto, StackViewDto, StackVitalsDto, UnitFieldPowerDto, UnitViewDto,
 };
 pub use validate::{
-    validate_city_panel, validate_field_power, validate_hex_yield, validate_map,
-    validate_unit_card, ViewError,
+    validate_field_power, validate_hex_yield, validate_map, validate_unit_card, ViewError,
 };

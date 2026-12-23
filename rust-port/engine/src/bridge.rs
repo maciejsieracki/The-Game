@@ -126,11 +126,14 @@ pub enum EngineCommand {
     /// answered (`units_visible_on_map` keeps the owner's units). Additive: `CONTRACT_VERSION` stays 1.
     GetUnitCard { unit_id: u64 },
     /// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: data of the city panel of one city of the human seat (web
-    /// `showCityPanel`, `ui/cityPanel.ts:12538`, opened by `openCityPanelForPlayer`, `main.ts:7195`, only for an own
-    /// city, `main.ts:32635`). Answered with `State` (unchanged state) plus `cityPanel`; no `StateChanged`, no session
-    /// generation required. Only a city of the ACTIVE human seat is answered (web `isMe`, `main.ts:13748`). An unknown
-    /// id and a foreign city get the same rejection (`engine_rejected`, one answer for both). Fields the state does not
-    /// carry are listed in `gaps`, never zeroed. Additive: `CONTRACT_VERSION` stays 1.
+    /// `showCityPanel`, `ui/cityPanel.ts:12538`, opened by `openCityPanelForPlayer`, `main.ts:7195`). The owner rule is
+    /// the result of the web CLICK path, not of that function: `openCityPanelForPlayer` itself does not check the owner
+    /// (its callers at `main.ts:17253`, `:27074`, `:27083` find the city by id only); the click path
+    /// `main.ts:32607` (`isMe(clickedCity.ownerId)`) opens the panel at `main.ts:32635`, and a foreign city goes to
+    /// `resolveEnemyCityClick` (`main.ts:32639`). Answered with `State` (unchanged state) plus `cityPanel`; no
+    /// `StateChanged`, no session generation required. Only a city of the ACTIVE human seat is answered (web `isMe`,
+    /// `main.ts:13748`). An unknown id and a foreign city get the same rejection (`engine_rejected`, one answer for
+    /// both). Fields the state does not carry are listed in `gaps`, never zeroed. Additive: `CONTRACT_VERSION` stays 1.
     GetCityPanel { city_id: u64 },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
@@ -965,19 +968,19 @@ pub trait EnginePort {
 
     /// R-CLAUDE-TILE-YIELD-A2-20261222: [`EngineCommand::GetTileYield`]: the unchanged state and the yields of the
     /// hex `(q, r)`. Adapters without a game session reject it.
+    fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
+        let _ = (q, r);
+        Err(BridgeError::engine_rejected(
+            "get_tile_yield: this adapter does not provide a game session",
+        ))
+    }
+
     /// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: [`EngineCommand::GetCityPanel`]: the unchanged state and the city
     /// panel. Adapters without a game session reject it.
     fn city_panel(&mut self, city_id: u64) -> Result<(EngineState, CityPanelDto), BridgeError> {
         let _ = city_id;
         Err(BridgeError::engine_rejected(
             "get_city_panel: this adapter does not provide a game session",
-        ))
-    }
-
-    fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
-        let _ = (q, r);
-        Err(BridgeError::engine_rejected(
-            "get_tile_yield: this adapter does not provide a game session",
         ))
     }
 
@@ -1140,9 +1143,10 @@ fn field_power_for_units(
 }
 
 /// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: answer of [`EngineCommand::GetCityPanel`] (web `openCityPanelForPlayer`,
-/// `main.ts:7195`, reached only from the own-city branch, `main.ts:32635`; web `isMe`, `main.ts:13748`). Only a city of the
-/// ACTIVE human seat ([`civ_engine::domain::playable::PlayableFogSession::active_seat`]) is answered. A foreign city and an
-/// unknown id get the same rejection, so the answer does not tell them apart. The data is built by the engine
+/// `main.ts:7195`; web `isMe`, `main.ts:13748`). `openCityPanelForPlayer` does not check the owner itself; the own-city
+/// rule comes from the web click path (`main.ts:32607` -> `main.ts:32635`, foreign city -> `main.ts:32639`). Only a city of
+/// the ACTIVE human seat ([`civ_engine::domain::playable::PlayableFogSession::active_seat`]) is answered. A foreign city
+/// and an unknown id get the same rejection, so the answer does not tell them apart. The data is built by the engine
 /// (`civ_engine::domain::city_panel::city_panel_dto`); the answer is checked by `validate_city_panel` before it leaves.
 fn city_panel_for_seat(
     state: &EngineState,
@@ -2867,8 +2871,9 @@ mod city_panel_bridge_tests {
         );
     }
 
-    /// A foreign city and an unknown id get the same rejection (the answer does not tell them apart); the web panel
-    /// opens only for an own city (`main.ts:32635`), a foreign one goes to the enemy click path (`main.ts:32639`).
+    /// A foreign city and an unknown id get the same rejection (the answer does not tell them apart). The web click path
+    /// opens the panel only for an own city (`main.ts:32607` -> `main.ts:32635`); a foreign city goes to
+    /// `resolveEnemyCityClick` (`main.ts:32639`). `openCityPanelForPlayer` itself (`main.ts:7195`) does not check the owner.
     #[test]
     fn foreign_city_and_unknown_id_get_the_same_rejection() {
         let adapter = CivEngineAdapter::with_fixture_map();
@@ -2908,6 +2913,80 @@ mod city_panel_bridge_tests {
             let panel = panel_of(&state, &adapter, id).expect("own city");
             assert_eq!(panel.range_radius, expected, "population {pop}");
         }
+    }
+
+    /// The COMMAND path (`EngineBridge::handle`, not the helper): with seat 2 active, its own city is answered with
+    /// owner 2, read-only (no `StateChanged`, the state is unchanged).
+    #[test]
+    fn handle_answers_the_city_of_the_second_active_seat() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        let city_id = state.cities[0].id.get();
+        state.cities[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        let mut game = PlayableGame::from_state(state);
+        game.fog_session_parts().1.active_seat = civ_engine::domain::PlayerId::new(2);
+        let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(game));
+        let before = bridge.adapter().state().clone();
+
+        let dispatch = bridge
+            .handle(BridgeRequest::new(
+                "cp-seat2",
+                EngineCommand::GetCityPanel { city_id },
+            ))
+            .expect("the active seat 2 owns the city");
+        let panel = dispatch.response.city_panel.expect("panel of the own city");
+        assert_eq!(panel.city_id.get(), city_id);
+        assert_eq!(
+            panel.owner_id.get(),
+            2,
+            "owner is the active seat, not id 1"
+        );
+        assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
+        assert_eq!(bridge.adapter().state(), &before, "state unchanged");
+    }
+
+    /// The COMMAND path, seat 1 active: a city of seat 2 is rejected with the same error and code as an unknown id, and
+    /// the state stays unchanged (web: a foreign city never opens the own-city panel, `main.ts:32635`).
+    #[test]
+    fn handle_rejects_a_foreign_city_like_an_unknown_id() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        let foreign_id = state.cities[0].id.get();
+        state.cities[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        let mut bridge =
+            EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(state)));
+        let before = bridge.adapter().state().clone();
+
+        let foreign = bridge
+            .handle(BridgeRequest::new(
+                "cp-foreign",
+                EngineCommand::GetCityPanel {
+                    city_id: foreign_id,
+                },
+            ))
+            .expect_err("a foreign city is not answered");
+        let unknown = bridge
+            .handle(BridgeRequest::new(
+                "cp-unknown",
+                EngineCommand::GetCityPanel {
+                    city_id: u64::MAX - 7,
+                },
+            ))
+            .expect_err("an unknown id is not answered");
+        assert_eq!(foreign.code, unknown.code, "one rejection code for both");
+        assert!(
+            foreign.to_string().contains("is not available"),
+            "{foreign}"
+        );
+        assert!(
+            unknown.to_string().contains("is not available"),
+            "{unknown}"
+        );
+        assert_eq!(
+            bridge.adapter().state(),
+            &before,
+            "state unchanged after the rejections"
+        );
     }
 
     /// Wire kind and field names of the command and the answer (camelCase, like the front types).

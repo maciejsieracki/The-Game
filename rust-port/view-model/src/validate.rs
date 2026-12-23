@@ -77,14 +77,6 @@ pub enum ViewError {
         /// JSON path.
         field: String,
     },
-    /// A city panel field breaks its rule (R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223): a negative number, an empty
-    /// building id, or a gap name that is unknown or listed twice.
-    BadCityPanel {
-        /// JSON path.
-        field: String,
-        /// The rule that is broken.
-        reason: String,
-    },
     /// `map.hexes[i]` is not the hex of the `r`-major, `q`-minor
     /// parallelogram (contract §3.2, §1.4: the web generator loops
     /// `for r in 0..height { for q in 0..width }`, `map/generator.ts:216-219`
@@ -121,7 +113,6 @@ impl fmt::Display for ViewError {
                 max,
             } => write!(f, "{field}: {value} outside {min}..={max}"),
             Self::BadRingHex { field } => write!(f, "{field}: not #rrggbb"),
-            Self::BadCityPanel { field, reason } => write!(f, "{field}: {reason}"),
             Self::HexOrder {
                 field,
                 expected,
@@ -553,47 +544,5 @@ impl RenderLayersDto {
             battle: self.battle.as_ref(),
         }
         .check(map.hexes.len())
-    }
-}
-
-/// Checks a city panel answer (R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223): the numbers are finite and not negative,
-/// no building id is empty, and every gap name is a known one (`city_panel::KNOWN_CITY_PANEL_GAPS`) and listed once.
-///
-/// # Errors
-///
-/// Returns [`ViewError::NonFinite`] for a non-finite number and [`ViewError::BadCityPanel`] for any other broken rule.
-pub fn validate_city_panel(panel: &crate::city_panel::CityPanelDto) -> Check {
-    finite(|| "population".to_owned(), panel.population)?;
-    finite(|| "rangeRadius".to_owned(), panel.range_radius)?;
-    if panel.population < 0.0 {
-        return Err(bad_panel("population", "negative population"));
-    }
-    if panel.range_radius < 0.0 {
-        return Err(bad_panel("rangeRadius", "negative range"));
-    }
-    for (index, id) in panel.built_building_ids.iter().enumerate() {
-        if id.is_empty() {
-            return Err(bad_panel(
-                &format!("builtBuildingIds[{index}]"),
-                "empty building id",
-            ));
-        }
-    }
-    for (index, gap) in panel.gaps.iter().enumerate() {
-        let field = format!("gaps[{index}]");
-        if !crate::city_panel::KNOWN_CITY_PANEL_GAPS.contains(&gap.as_str()) {
-            return Err(bad_panel(&field, "unknown gap name"));
-        }
-        if panel.gaps[..index].contains(gap) {
-            return Err(bad_panel(&field, "gap listed twice"));
-        }
-    }
-    Ok(())
-}
-
-fn bad_panel(field: &str, reason: &str) -> ViewError {
-    ViewError::BadCityPanel {
-        field: field.to_owned(),
-        reason: reason.to_owned(),
     }
 }

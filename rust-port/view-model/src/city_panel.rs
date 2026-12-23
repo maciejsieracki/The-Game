@@ -33,7 +33,7 @@ pub const GAP_RELIGIA: &str = "religia";
 /// w garnizonie nie jest sprawdzony, więc nie jest podawany.
 pub const GAP_GARNIZON: &str = "garnizon";
 
-/// Wszystkie znane nazwy luk (kolejność jak w tabeli raportu). [`validate::validate_city_panel`] odrzuca inne.
+/// Wszystkie znane nazwy luk (kolejność jak w tabeli raportu). [`validate_city_panel`] odrzuca inne.
 pub const KNOWN_CITY_PANEL_GAPS: [&str; 7] = [
     GAP_KOLEJKA_PRODUKCJI,
     GAP_PLONY_BILANS,
@@ -58,8 +58,9 @@ pub struct CityPanelDto {
     pub hex: HexCoord,
     /// Populacja ze stanu (web `city.population`). Patrz [`GAP_POPULACJA_W_TURZE`].
     pub population: f64,
-    /// Zasięg okolicy miasta (web `cityRangeForPopulation(population)`, `okolica.ts:46`): ustawia kamerę panelu
-    /// (`main.ts:32428`). Liczy go `terrain::city_range_for_population` z parametrów `miasto-params.json`.
+    /// Zasięg okolicy miasta (web `cityRangeForPopulation(population)`, `okolica.ts:46`). Web liczy z niego dystans
+    /// kamery przy otwartym panelu w `applyCityPanelWorldView` (`main.ts:6589-6598`, wywołanie w `main.ts:6596`).
+    /// Liczy go `terrain::city_range_for_population` z parametrów `miasto-params.json`.
     pub range_radius: f64,
     /// Id zbudowanych budynków w kolejności stanu (web `getBuiltBuildingIds`, `main.ts:30814`:
     /// `cityBuilt.get(cityId) ?? []`). Pusta lista = brak budynków (nie luka).
@@ -69,5 +70,72 @@ pub struct CityPanelDto {
     pub gaps: Vec<String>,
 }
 
-// Wszystkie liczby są skończone (sprawdza `validate::validate_city_panel`), więc równość jest całkowita.
+// Wszystkie liczby są skończone (sprawdza [`validate_city_panel`]), więc równość jest całkowita.
 impl Eq for CityPanelDto {}
+
+/// Pole odpowiedzi panelu miasta łamie regułę (błąd [`validate_city_panel`]). Osobny typ, bo żaden wariant
+/// [`crate::ViewError`] nie opisuje tych reguł (ujemna liczba, pusty id budynku, nieznana albo podwójna luka).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CityPanelInvalid {
+    /// Ścieżka pola w JSON, np. `population` albo `builtBuildingIds[2]`.
+    pub field: String,
+    /// Reguła, którą pole łamie.
+    pub reason: &'static str,
+}
+
+impl std::fmt::Display for CityPanelInvalid {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.field, self.reason)
+    }
+}
+
+impl std::error::Error for CityPanelInvalid {}
+
+/// Sprawdza odpowiedź panelu miasta: liczby są skończone i nieujemne, żaden id budynku nie jest pusty, a każda
+/// nazwa luki jest znana ([`KNOWN_CITY_PANEL_GAPS`]) i występuje najwyżej raz.
+///
+/// # Errors
+///
+/// Zwraca [`CityPanelInvalid`] z pierwszym złamanym polem.
+pub fn validate_city_panel(panel: &CityPanelDto) -> Result<(), CityPanelInvalid> {
+    let invalid = |field: &str, reason: &'static str| CityPanelInvalid {
+        field: field.to_owned(),
+        reason,
+    };
+    if !panel.population.is_finite() {
+        return Err(invalid("population", "not a finite number"));
+    }
+    if !panel.range_radius.is_finite() {
+        return Err(invalid("rangeRadius", "not a finite number"));
+    }
+    if panel.population < 0.0 {
+        return Err(invalid("population", "negative population"));
+    }
+    if panel.range_radius < 0.0 {
+        return Err(invalid("rangeRadius", "negative range"));
+    }
+    for (index, id) in panel.built_building_ids.iter().enumerate() {
+        if id.is_empty() {
+            return Err(CityPanelInvalid {
+                field: format!("builtBuildingIds[{index}]"),
+                reason: "empty building id",
+            });
+        }
+    }
+    for (index, gap) in panel.gaps.iter().enumerate() {
+        let field = format!("gaps[{index}]");
+        if !KNOWN_CITY_PANEL_GAPS.contains(&gap.as_str()) {
+            return Err(CityPanelInvalid {
+                field,
+                reason: "unknown gap name",
+            });
+        }
+        if panel.gaps[..index].contains(gap) {
+            return Err(CityPanelInvalid {
+                field,
+                reason: "gap listed twice",
+            });
+        }
+    }
+    Ok(())
+}
