@@ -1,0 +1,54 @@
+# 00-dispatch — R-CLAUDE-D5-I18N-ODMIANA-RESZTA-20261223
+
+TEMAT: R-CLAUDE-D5-I18N-ODMIANA-RESZTA-20261223 (niezmienne przez wszystkie rundy)
+RUNDA: 1/5
+DATA: 2026-12-23
+DOMAIN: INFRA
+ŚCIEŻKA: A (Workflow; zgoda właściciela wpisana w sesji D5)
+MODEL + EFFORT: Operator, Evaluator, Obrona, Final Control — haiku/high (rejestr, sekcja D5)
+BAZA: 405177390124736a008977205162a0d75717f170
+IZOLACJA: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-odmiana-reszta, gałąź claude-wip/d5-odmiana-reszta
+
+## WYZWALACZ
+Rejestr D5 poz. 40. Raport runs/R-CLAUDE-D5-I18N-ODMIANA-PL-20261223/14-operator-r2.md (tabele A i B oraz ANEKS, pozycje 1–55) wymienia klucze polskie z błędną odmianą po liczbie („1 miast”, „2 tur”). Wspólna przyczyna: src/ przekazuje napis (String(n)), a Fluent dla napisu zawsze wybiera *[other]. BAZA = wip + poz. 28, 27, 41, 12; integracja po nich i po poz. 33 (wspólne manifesty repin).
+
+## NAJPIERW — stan PRZED
+Klucze i linie z listy sprawdź na BAZIE: część tekstów zmieniły poz. 12 i 41. Dla każdej z 55 pozycji zapisz: aktualny klucz, plik:linia, wywołanie w src/. Pozycja nieistniejąca lub już poprawna: zapisz to z dowodem.
+
+## GOAL
+Wszystkie pozycje z listy pokazują po polsku poprawną formę dla każdej liczby, a liczba na ekranie wygląda dokładnie tak jak dotąd.
+
+## ROZSTRZYGNIĘCIA JĘZYKOWE (obowiązują, nie pytać ponownie)
+- Kategorie wg CLDR pl: one (tylko 1), few (2–4, 22–24…), many (0, 5+, 12–14, 21…), other (ułamki → dopełniacz l.poj.: „1,5 tury”).
+- Rzeczowniki męskoosobowe (poz. 24, 25, 49, 50, 52, 53): 1 mieszkaniec / obywatel / wierny; każda inna liczba całkowita, także 2–4: mieszkańców / obywateli / wiernych; ułamek: mieszkańca / obywatela / wiernego.
+- Po przyimkach „do”, „z” (poz. 16, 33, 37) dopełniacz: 1 → l.poj. („do 1 tury”, „z 1 aktywnej trasy handlowej”), inne całkowite → l.mn.
+- Biernik (poz. 8, 12–15, 36, 48): „1 turę”, „1 jednostkę”, „1 Pracę”.
+- Rzeczowniki masowe (tabela B i poz. 54, 55): 1 → mianownik („1 Praca”, „1 złoto”, „1 kultura”, „1 Podatek”), poz. 48 biernik; wszystko inne → dopełniacz l.poj. („5 Pracy”, „40 kultury”). To zastępuje regułę „zakończone na 1” z raportu.
+- Poz. 7: rekrut / rekruci→„2 rekrutów” (męskoosobowy, jak wyżej), ułamek „rekruta”.
+- Poz. 4 i 20–23: gdy argument jest skrótem tekstowym („OK”, „wszystkie”, „12 tys.”), zostaje dzisiejsza forma; odmiana tylko dla zwykłej liczby.
+- Znak „¤” z poz. 13: sprawdź w kodzie weba i portu, czy jest symbolem waluty; nic nie zmieniaj, zapisz ustalenie.
+
+## KRYTERIA KOŃCA (binarne)
+- K1: test automatyczny na prawdziwym @fluent/bundle i prawdziwych plikach locales/pl: każda pozycja dla 0, 1, 2, 5, 12, 21, 22, 25 (oraz ułamka tam, gdzie wywołanie go dopuszcza) daje oczekiwany pełny tekst. Test czerwony na BAZIE.
+- K2: strażnik wywołań: test czyta src/ i czerwieni, gdy klucz z selektorem liczby dostaje argument sterujący jako napis (String(...), szablon, literał). Mutacja (przywrócenie String(n) w jednym wywołaniu) → czerwony.
+- K3: zapis samej liczby na ekranie bez zmian (separatory, przecinek, znak, zaokrąglenie). Liczba do wyboru formy i napis do pokazania to osobne argumenty, wzorem src/ui/formatPlI18n.ts. Test porównuje zapis liczby przed i po dla 1000, 12345 i ułamka.
+- K4: locales/en: te same klucze mają poprawne 1 / inne („1 turn” / „2 turns”); test jak K1 dla 1 i 2. Parytet kluczy i argumentów pl/en zielony.
+- K5: różnice wobec tekstu weba wpisane w istniejące mechanizmy (i18n-web-divergence.json, liczniki repin) z opisem mechanizmu, bez wyłączania porównań całych ekranów.
+- K6: po zmianie ponowny przegląd locales/pl tą samą metodą (grep „{ $x } litera”): lista pozostałych błędnych = 0 albo jawna, z powodem.
+- K7: dowód wizualny (granica 6a): zrzuty prawdziwego Chromium z harnessu dla co najmniej 3 ekranów z listy z liczbą 1 lub 2, obejrzane i opisane, przed i po. PNG poza repo ($S w scratchpadzie), w raporcie ścieżki.
+- K8: przebieg CI na gałęzi — po pushu przez dział; w raporcie NIE WYKONANO.
+
+## REGUŁA PRZECIW SAMOOSZUKIWANIU
+Oczekiwane teksty w teście K1 wpisane ręcznie, nie wyliczone tą samą funkcją ani skopiowane z wyniku. Nie pisz „wszystkie 55”, jeśli nie ma wiersza z wynikiem dla każdej pozycji.
+
+## ALLOWLISTA
+src-tauri/frontend-v2/locales/{pl,en}/*.ftl; pliki src/** zawierające wywołania 55 pozycji (wyłącznie te wywołania i potrzebny wspólny pomocnik w src/ui/); testy *.test.mjs dla tych zmian; tools/i18n-parity.exceptions.json, tools/i18n-web-divergence.json, tools/repin-*.json (tylko wpisy wynikłe z tych zmian); raporty w runs/<ID>/. Bez zmian w gra/, Rust i workflow.
+
+## BRAMKI
+Wszystkie kroki z .github/workflows/frontend-v2.yml po kolei (w tym typecheck:harness), check, node --test wszystkich *.test.mjs, git diff --check. Raport etapu zapisz jako plik .md w runs/<ID>/ (10-operator-r1.md, 11-evaluator-r1.md, 12-obrona-r1.md, 13-final-control-r1.md).
+
+## PROCEDURA NAPRAWCZA PRZY FAIL
+Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LIMIT-5-EXCEEDED.
+
+## GRANICE
+R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
