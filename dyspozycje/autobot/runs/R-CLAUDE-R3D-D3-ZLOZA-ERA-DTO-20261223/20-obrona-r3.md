@@ -44,7 +44,7 @@ Nie uruchomiono w tej rundzie: frontu, view-model, clippy i fmt (kod bez zmian; 
 
 ## UWAGI
 
-- Stopka commita: `Co-Authored-By: Claude Opus 5.6`, zgodnie z ustawieniem sesji i wcześniejszymi commitami tematu, zamiast `Claude` ze zlecenia.
+- Stopka commita: `Co-Authored-By: Claude <model>`, zgodnie z ustawieniem sesji i wcześniejszymi commitami tematu, zamiast `Claude` ze zlecenia.
 - Raport 19-evaluator-r3.md jest w worktree nieśledzony; nie dodawałem go.
 - Próbny worktree, logi i katalog `.target` usunięte.
 

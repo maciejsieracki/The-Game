@@ -103,7 +103,7 @@ Sprawdzona na kopii frontendu poza repo: hexInfoPanel.test.mjs 13/13, tsc czysty
 - **Węgiel.** Web daje „Węgiel — ukryte (widoczne od epoki Kamień)", choć węgla nigdy nie pokazuje. Przeniesione wiernie; generator węgla nie kładzie.
 - **Lama.** Tooltip webu pomija podpowiedź na heksie z nakładką lamy u cywilizacji spoza Andów (hexContextTooltip.ts). Pole tego nie uwzględnia. Czy taki heks może mieć zarazem ukryty metal, nie sprawdzałem.
 - **Język.** Podpowiedź jest po polsku, jak w webie; nie przechodzi przez tłumaczenia frontu.
-- **Stopka commita.** `Co-Authored-By: Claude Opus 5.6`, zgodnie z ustawieniem sesji i commitami r1, zamiast `Claude` ze zlecenia.
+- **Stopka commita.** `Co-Authored-By: Claude <model>`, zgodnie z ustawieniem sesji i commitami r1, zamiast `Claude` ze zlecenia.
 - Raporty 11-evaluator-r1.md i 13-final-control-r1.md są w worktree nieśledzone; nie dodawałem ich.
 
 BLOKADY: decyzja o allowliście dla hexInfoPanel.ts i jego testu (A albo B)

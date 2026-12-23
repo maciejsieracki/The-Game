@@ -93,7 +93,7 @@ Nie uruchomiono: renderera z cechą gpu (w rendererze zmieniły się tylko komen
 - **U2, epoka w silniku jest statyczna.** `owner_era_facts` (turn_war_epoch.rs:118) daje każdemu epokę startu; to znana, opisana luka. W grze zaczętej w Kamieniu metale pozostaną więc ukryte przez całą partię, dopóki silnik nie zacznie awansować epok. Dlatego test zmienia epokę publicznym polem `params.epoch_id`, a nie turami. Gdy fakty epok się pojawią, ramka użyje ich bez zmian.
 - **U3, panel kafla.** Tooltip webu pokazuje dla ukrytego złoża tekst „<nazwa> — ukryte (widoczne od epoki …)" (hexContextTooltip.ts:355, resource-access.ts:109). Panel portu tej podpowiedzi nigdy nie miał; pokazywał surowe id złoża, a teraz przy ukrytym nie pokazuje nic. Właściwy nośnik jest już opisany we froncie (`HexTooltipViewDto.resourceLabels`), a silnik ma `hex_hidden_deposit_hint`; brakuje producenta. To poza allowlistą, proponuję osobny temat.
 - **U4, okno 3D.** Efekt na obrazie będzie widoczny dopiero po podłączeniu `MapObjectsLayer` do okna (D2). `zloze_hidden` ma wtedy zostać puste.
-- **U5, stopka commita.** Użyłem `Co-Authored-By: Claude Opus 5.6`, zgodnie z ustawieniem sesji, zamiast `Claude` ze zlecenia.
+- **U5, stopka commita.** Użyłem `Co-Authored-By: Claude <model>`, zgodnie z ustawieniem sesji, zamiast `Claude` ze zlecenia.
 
 BLOKADY: brak
 RUNDY: 1/5
