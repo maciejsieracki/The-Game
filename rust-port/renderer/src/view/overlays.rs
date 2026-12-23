@@ -362,7 +362,8 @@ pub fn territory_colors(
 
 /// `refreshTerritoryBorderOverlay` (`main.ts:15582-15616`) without the
 /// signature cache (`territoryBorderSignature`, `:15603-15604`, a redraw
-/// optimisation, not a rule):
+/// optimisation, not a rule; the cached form is
+/// [`territory_border_group_cached`]):
 /// - `!(territoryBorderVisible || isCityPanelOpen())` → no group (`:15583`);
 /// - `byOwner.size === 0` → no group (`:15601`);
 /// - else `buildTerritoryBorderGroup(map, byOwner, civColorFn,
@@ -379,21 +380,123 @@ pub fn territory_border_group(
     viewer: &vm::ViewerDto,
     ui: &MapUiState,
 ) -> Result<Option<OverlayGroup>, OverlayAdapterError> {
+    territory_border_group_cached(
+        map,
+        territory,
+        owners,
+        viewer,
+        ui,
+        &mut TerritoryBorderCache::default(),
+    )
+}
+
+/// One owner entry of [`TerritoryBorderSignature`]: `ownerId`, the hex keys
+/// sorted (the web hash `h1`/`h2` is a sum/xor over the keys, so it does not
+/// depend on their order; sorted keys are the exact, collision-free form of
+/// it), `civColorFn(ownerId)` and `relationColorFn(ownerId)`.
+type SignatureEntry = (i64, Vec<HexKey>, u32, u32);
+
+/// `territoryBorderSignature(byOwner)` (`main.ts:15518-15531`): the content
+/// of a border mesh. The mesh depends only on the hex sets per owner (in the
+/// `Map` order), the two colours and constants; the map is fixed for one
+/// session (the client drops the cache with the session).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TerritoryBorderSignature(Vec<SignatureEntry>);
+
+impl TerritoryBorderSignature {
+    fn new(by_owner: &[(i64, HexKeySet)], colors: &HashMap<i64, TerritoryColors>) -> Self {
+        Self(
+            by_owner
+                .iter()
+                .map(|(owner, keys)| {
+                    let mut sorted: Vec<HexKey> = keys.iter().collect();
+                    sorted.sort_unstable();
+                    let c = colors[owner];
+                    (*owner, sorted, c.civ, c.relation)
+                })
+                .collect(),
+        )
+    }
+}
+
+/// `territoryBorderSig` + `territoryBorderGroup` of the web
+/// (`main.ts:15517`, `:15603-15615`): the last built border group and its
+/// signature. [`territory_border_group_cached`] reuses the group while the
+/// signature is unchanged; every case without a group
+/// (`clearTerritoryBorderOverlay`, `:15532-15533`) drops the signature.
+#[derive(Debug, Clone, Default)]
+pub struct TerritoryBorderCache {
+    sig: Option<TerritoryBorderSignature>,
+    group: Option<OverlayGroup>,
+    builds: u64,
+}
+
+impl TerritoryBorderCache {
+    /// Number of `buildTerritoryBorderGroup` calls made through this cache
+    /// (diagnostics / tests).
+    #[must_use]
+    pub const fn builds(&self) -> u64 {
+        self.builds
+    }
+
+    /// `clearTerritoryBorderOverlay` (`main.ts:15532-15536`).
+    pub fn clear(&mut self) {
+        self.sig = None;
+        self.group = None;
+    }
+}
+
+/// [`territory_border_group`] with the web signature cache
+/// (`refreshTerritoryBorderOverlay`, `main.ts:15602-15615`): the group is
+/// rebuilt only when [`TerritoryBorderSignature`] changes; with the same
+/// signature the cached group is returned (identical content).
+///
+/// # Errors
+///
+/// As [`territory_colors`] (the cache is left as it was).
+pub fn territory_border_group_cached(
+    map: &OverlayMap,
+    territory: &vm::TerritoryViewDto,
+    owners: &[vm::OwnerViewDto],
+    viewer: &vm::ViewerDto,
+    ui: &MapUiState,
+    cache: &mut TerritoryBorderCache,
+) -> Result<Option<OverlayGroup>, OverlayAdapterError> {
     if !(ui.territory_border_visible || ui.is_city_panel_open) {
+        cache.clear();
         return Ok(None);
     }
     let colors = territory_colors(territory, owners, viewer)?;
     let by_owner = territory_by_owner(territory);
     if by_owner.is_empty() {
+        cache.clear();
         return Ok(None);
     }
+    let sig = TerritoryBorderSignature::new(&by_owner, &colors);
+    if cache.sig.as_ref() == Some(&sig) {
+        if let Some(group) = &cache.group {
+            return Ok(Some(group.clone()));
+        }
+    }
+    let group = build_territory_group(map, &by_owner, &colors);
+    cache.builds += 1;
+    cache.sig = Some(sig);
+    cache.group = Some(group.clone());
+    Ok(Some(group))
+}
+
+fn build_territory_group(
+    map: &OverlayMap,
+    by_owner: &[(i64, HexKeySet)],
+    colors: &HashMap<i64, TerritoryColors>,
+) -> OverlayGroup {
     // `build_territory_border_group` calls the colour functions only with the
     // owners of `by_owner`, all of which are in `colors` (checked above).
     let civ = |o: i64| colors[&o].civ;
     let relation = |o: i64| colors[&o].relation;
-    Ok(Some(build_territory_border_group(
+    build_territory_border_group(
         map,
-        &by_owner,
+        by_owner,
         &civ,
         TerritoryBorderParams {
             band_width: Some(TERRITORY_BORDER_BAND_WIDTH),
@@ -401,7 +504,7 @@ pub fn territory_border_group(
             relation_band_width: None,
         },
         Some(&relation),
-    )))
+    )
 }
 
 // ------------------------------------------------------------ territory ranges (P4-1F2)
@@ -953,9 +1056,30 @@ pub fn overlay_layers(
     input: &OverlayLayersInput<'_>,
     ui: &MapUiState,
 ) -> Result<OverlayLayers, OverlayAdapterError> {
+    overlay_layers_cached(input, ui, &mut TerritoryBorderCache::default())
+}
+
+/// [`overlay_layers`] with the territory border group taken from `cache`
+/// ([`territory_border_group_cached`]).
+///
+/// # Errors
+///
+/// As [`overlay_layers`].
+pub fn overlay_layers_cached(
+    input: &OverlayLayersInput<'_>,
+    ui: &MapUiState,
+    cache: &mut TerritoryBorderCache,
+) -> Result<OverlayLayers, OverlayAdapterError> {
     let map = &input.map.map;
     Ok(OverlayLayers {
-        territory: territory_border_group(map, input.territory, input.owners, input.viewer, ui)?,
+        territory: territory_border_group_cached(
+            map,
+            input.territory,
+            input.owners,
+            input.viewer,
+            ui,
+            cache,
+        )?,
         culture_range: culture_range_group(map, input.overlays, ui),
         religion_range: religion_range_group(map, input.overlays, ui),
         trade_routes: trade_routes_group(map, &input.overlays.trade_routes, ui),

@@ -409,6 +409,13 @@ impl SessionScene {
         self.pick.lock().map_or(0, |c| c.builds)
     }
 
+    /// How many times the territory border mesh was built in this session
+    /// (cache diagnostics; `territoryBorderSignature`, `main.ts:15518`).
+    #[must_use]
+    pub const fn territory_border_builds(&self) -> u64 {
+        self.client.territory_border_builds()
+    }
+
     /// How many times the siege marker data was rebuilt (cache diagnostics).
     #[must_use]
     pub fn siege_rebuilds(&self) -> u64 {
@@ -2307,6 +2314,58 @@ mod tests {
             .count();
         eprintln!("territory px changed: {changed}");
         assert!(changed > 1000, "the border bands are drawn: {changed}");
+    }
+
+    /// R-CLAUDE-R3D-GRANICE-CACHE-20261223: the border mesh of the window is
+    /// built once and reused while the frame keeps the same hex sets and
+    /// colours (`territoryBorderSignature`, `main.ts:15518-15531`,
+    /// `:15603-15604`): re-reading the frame N times and moving the hover
+    /// (a new frame from the engine) do not rebuild it; the object list
+    /// stays identical.
+    #[test]
+    fn window_territory_border_mesh_is_cached_across_frames() {
+        let (engine, generation) = engine_with_session();
+        engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-test",
+                EngineCommand::FoundFirstCity { position: None },
+            ))
+            .expect("FoundFirstCity");
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        assert_eq!(scene.territory_border_builds(), 1, "first frame builds");
+        let zoom = super::initial_zoom_flags();
+        let territory = |s: &SessionScene| -> Vec<MeshBatch> {
+            s.object_batches(&zoom)
+                .expect("objects")
+                .into_iter()
+                .filter(|b| b.label.starts_with("territory:"))
+                .collect()
+        };
+        let before = territory(&scene);
+        assert!(!before.is_empty(), "borders drawn");
+        let t = std::time::Instant::now();
+        for _ in 0..5 {
+            scene.refresh().expect("refresh");
+        }
+        scene
+            .set_hover_hex(Some(HexCoord::new(1, 1)))
+            .expect("hover");
+        eprintln!("5 refreshes + hover: {:?}", t.elapsed());
+        assert_eq!(
+            scene.territory_border_builds(),
+            1,
+            "frames without a territory change reuse the mesh"
+        );
+        let after = territory(&scene);
+        assert_eq!(before.len(), after.len());
+        for (a, b) in before.iter().zip(&after) {
+            assert_eq!(a.label, b.label);
+            assert_eq!(a.positions, b.positions, "{}", a.label);
+            assert_eq!(a.indices, b.indices, "{}", a.label);
+            assert_eq!(a.colors, b.colors, "{}", a.label);
+        }
     }
 
     /// R-CLAUDE-R3D-PICK-TEREN-20261222: the window picks the hex under the
