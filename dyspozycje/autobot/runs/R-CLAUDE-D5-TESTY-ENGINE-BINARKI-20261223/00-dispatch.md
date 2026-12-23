@@ -46,3 +46,18 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK 2026-12-23 14:45 UTC — rozstrzygnięcie działu po rundzie 1 (sprawa techniczna, R-PROC §10)
+
+Cel „3×” w K7 był propozycją działu, nie wymaganiem zlecenia. Pomiar w CI (jeden przebieg, 51350733561, wobec 51319405355 z 600 binarkami), krok „All engine targets”: Linux 1779 s → 919 s (1,9×), Windows 3345 s → ok. 1486 s (2,3×). To spełnia GOAL („wyraźnie szybciej”).
+DECYZJA-1: wariant A. Układ 12 grup + samodzielne cele zostaje. K7 brzmi teraz: krok testów w CI co najmniej 1,5× krótszy niż 1779 s (Linux) i 3345 s (Windows), target mniejszy; koszt przebudowy po edycji jednego pliku testu zmierzony i opisany w README (22 s zamiast 2,7 s przyjęte). Bez zmian w src/.
+Czerwony wynik tego przebiegu: edge_tax_for_work_amount_bitexact, na Linuksie jedyny błąd (4854 passed, 1 failed). To znany błąd z bazy, naprawiony na wip przez 9f0fa1973. Wyniku Windows nie odczytano szczegółowo.
+
+Zakres rundy 2 (gałąź zawiera już wip 794246a091bf001919ce942f788c0d0c8229a3a9):
+- R2-1: zarejestrować pliki testów dodane na wip od poprzedniej bazy (generate.py), strażnik zielony; te, które wymagają osobnego celu, z powodem.
+- R2-2: K2 od nowa względem wip 794246a091bf001919ce942f788c0d0c8229a3a9: lista testów PRZED (układ z wip, 1 plik = 1 binarka, ta sama maszyna) i PO identyczna poza testami strażnika.
+- R2-3: pełny bieg na finalnym układzie: 0 failed. Dwa dalsze biegi wymagane przez K4 mogą dotyczyć samych 12 grup (`--test suite_gNN`), bo tam zmieniło się współdzielenie procesu.
+- R2-4: poprawić nieaktualny komentarz tools/clean-test-binaries.sh:26 (opis liczby binarek), osobny commit; test skryptu zielony. Sprawdzić, czy skrypt i harnessy zakładają nazwy dawnych binarek.
+- R2-5: krótka instrukcja uruchamiania jednego dawnego pliku testu i dodawania nowego (do skopiowania do DZIALY.md), w raporcie.
+- R2-6: skrypty mutacji i workflow wołające `--test <nazwa>`: lista i dowód, że każda nazwa nadal istnieje.
+Bramki: fmt, clippy --all-targets --locked -D warnings, tools/cargo-locked-check.mjs, tools/rust-lint-coverage.mjs, git diff --check.
