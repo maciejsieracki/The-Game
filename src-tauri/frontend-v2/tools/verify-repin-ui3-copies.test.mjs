@@ -5,9 +5,12 @@
 //   - zmienionego polskiego tekstu w locales/pl (zmiana postaci po odwróceniu nakładki),
 //   - obcego kodu ukrytego za znacznikiem `// i18n-overlay`,
 //   - podniesionego onlyPortCount (portDomUI3B i overlayDomPorts),
-//   - uzasadnienia, którego klasy nie sumują się do onlyPortCount, oraz braku uzasadnienia.
+//   - uzasadnienia, którego klasy nie sumują się do onlyPortCount, oraz braku uzasadnienia,
+//   - (R-CLAUDE-D5-I18N-MANIFEST-2 r5, ustalenie 1) linii portDomUI3B spoza onlyPort i odziedziczone (dopisana linia portu,
+//     brak wpisu, rozjazd liczby, klasa bez uzasadnienia, etykieta „pozostałość”).
 // Każdy wariant ma SHA przeliczone w kopii manifestu (poza wariantem SHA), więc czerwień pochodzi z badanej bramki.
-// Źródła weba (`gra/src/**` przy pinie manifestu) są pobierane z git; bez obiektu pina test jest pomijany z komunikatem.
+// Źródła weba (`gra/src/**` przy pinie manifestu) są pobierane z git. Brak obiektu pina albo node_modules NIE pomija testu:
+// test jest czerwony (nie SKIP), bo bramka bez źródła weba nie jest bramką (ustalenie 4 Final Control r4).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -23,16 +26,6 @@ const REPO = join(FE, '..', '..'); // korzeń repozytorium (locales/ leży obok 
 const man = JSON.parse(readFileSync(new URL('./repin-ui3-manifest.json', import.meta.url), 'utf8'));
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
-function skipReason() {
-  if (!existsSync(join(FE, 'node_modules'))) return 'brak node_modules (npm ci w src-tauri/frontend-v2)';
-  try {
-    execFileSync('git', ['-C', FE, 'cat-file', '-e', `${man.pin}^{commit}`], { stdio: 'ignore' });
-  } catch {
-    return `brak obiektu ${man.pin} w git (płytki klon): git fetch origin main`;
-  }
-  return false;
-}
-
 /** Kopia drzewa potrzebna weryfikatorowi: src/, tools/ (bez harnessów), locales/ w tym samym układzie + web z git. */
 function makeCopy() {
   const dir = mkdtempSync(join(tmpdir(), 'verify-ui3-'));
@@ -44,7 +37,7 @@ function makeCopy() {
     filter: (p) => !/[\\/](dom-harness|native-harness)([\\/]|$)/.test(p),
   });
   cpSync(join(REPO, 'locales'), join(dir, 'locales'), { recursive: true });
-  symlinkSync(join(FE, 'node_modules'), join(fe, 'node_modules'), 'dir');
+  if (existsSync(join(FE, 'node_modules'))) symlinkSync(join(FE, 'node_modules'), join(fe, 'node_modules'), 'dir');
   const srcs = [...man.overlayDomPorts.files, ...man.portDomUI3B].map((f) => f.src);
   for (const rel of new Set(srcs)) {
     const out = join(dir, 'web', rel);
@@ -68,14 +61,16 @@ function editManifest(ctx, fn) {
   writeCopy(ctx, abs, Buffer.from(JSON.stringify(o, null, 2) + '\n', 'utf8'));
 }
 
-/** Zmienia plik portu w kopii i przelicza jego SHA/bytes w manifeście, żeby czerwieniła się tylko badana bramka. */
-function editOverlayPort(ctx, rel, textFn) {
+/** Zmienia plik portu w kopii i przelicza jego SHA/bytes w manifeście, żeby czerwieniła się tylko badana bramka.
+ *  `section`: `overlayDomPorts` (domyślnie) albo `portDomUI3B` (lista plików). */
+function editOverlayPort(ctx, rel, textFn, section = 'overlayDomPorts') {
   const abs = join(ctx.fe, rel);
   const buf = Buffer.from(textFn(readFileSync(abs, 'utf8')), 'utf8');
   writeCopy(ctx, abs, buf);
   const pinned = pinnedBytes(buf);
   editManifest(ctx, (o) => {
-    const entry = o.overlayDomPorts.files.find((f) => f.path === rel);
+    const list = section === 'portDomUI3B' ? o.portDomUI3B : o.overlayDomPorts.files;
+    const entry = list.find((f) => f.path === rel);
     entry.sha256 = sha256(pinned);
     entry.bytes = pinned.length;
   });
@@ -96,8 +91,7 @@ function restore(ctx) {
   }
 }
 
-const reason = skipReason();
-const opts = reason ? { skip: reason } : {};
+const opts = {};
 
 test('kopia bez zmian przechodzi bramkę (kontrola poprawności kopii)', opts, () => {
   const ctx = makeCopy();
@@ -289,6 +283,69 @@ test('M12: etykieta „pozostałość” w reason.tekst overlayDomPorts czerwien
     const r = runVerifier(ctx);
     assert.notEqual(r.code, 0);
     assert.match(r.out, /UZASADNIENIE src\/ui\/victoryScreen\.ts \(overlayDomPorts\): reason\.tekst ma etykietę „pozostałość” zamiast powodu/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M13: linia dopisana do portu portDomUI3B bez wpisu czerwieni WYŁĄCZENIA-DIFF z nazwą pliku i liczbami', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editOverlayPort(ctx, 'src/ui/armyStackHud.ts', (t) => t + 'const zbedne = 1;\n', 'portDomUI3B');
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA-DIFF src\/ui\/armyStackHud\.ts \(portDomUI3B\): port−web 6 linii, zapisano 5 \(onlyPort 0 \+ odziedziczone 5\); rozbieżnych linii 1/);
+    assert.match(r.out, /bez wpisu \+1 "const zbedne = 1;"/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M14: odziedziczona linia usunięta z listy (licznik zostaje) czerwieni WYŁĄCZENIA z nazwą pliku i liczbami', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/empireDetailTypes.ts');
+      f.odziedziczone.pop();
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA src\/ui\/empireDetailTypes\.ts \(portDomUI3B\): odziedziczoneCount=72 ≠ wpisów odziedziczone 71/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M15: klasa odziedziczona zawyżona w odziedziczoneKlasy czerwieni UZASADNIENIE z nazwą pliku i liczbami', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/armyStackHud.ts');
+      f.odziedziczoneKlasy['KOMENT-komentarz-portu'] += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/armyStackHud\.ts \(portDomUI3B\): suma klas odziedziczonych 6 ≠ odziedziczoneCount 5/);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/armyStackHud\.ts \(portDomUI3B\): klasa odziedziczona KOMENT-komentarz-portu: wpisów 1, odziedziczoneKlasy 2/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M16: uzasadnienie klasy odziedziczonej z etykietą „pozostałość” czerwieni UZASADNIENIE z nazwą pliku i klasy', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/armyStackHud.ts');
+      f.odziedziczoneUzasadnienia['IMP-dto-zamiast-game'] = 'POZOSTAŁOŚĆ: importy portu bez opisu powodu, tylko etykieta.';
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/armyStackHud\.ts \(portDomUI3B\): klasa odziedziczona IMP-dto-zamiast-game ma etykietę „pozostałość” zamiast powodu/);
   } finally {
     restore(ctx);
     rmSync(ctx.dir, { recursive: true, force: true });

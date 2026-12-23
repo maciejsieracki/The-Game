@@ -175,7 +175,7 @@
       }
     ]
   },
-  "portDomUI3BNote": "R-RUSTPORT-REPIN-WEB-UI-3-B-Q1 (partia UI-3-B, addytywnie): pliki PORTU DOM przepięte na web pin (zmiana web86→pin przeniesiona do portu). Bramka verify-repin-ui3-copies: SHA portu, DISJ, WEB (sha256 źródła), DELTA (zmiana portu względem portBase = zmiana weba web86→pin jako multizbiór linii, wyjątki onlyWeb/onlyPort jawnie). Nakładka repin-ui2-overlay.mjs --web3-dir wstawia wersję weba pin. Patrz P5-REPIN-UI-2.md §11.6.",
+  "portDomUI3BNote": "R-RUSTPORT-REPIN-WEB-UI-3-B-Q1 (partia UI-3-B, addytywnie): pliki PORTU DOM przepięte na web pin (zmiana web86→pin przeniesiona do portu). Bramka verify-repin-ui3-copies: SHA portu, DISJ, WEB (sha256 źródła), DELTA (zmiana portu względem portBase = zmiana weba web86→pin jako multizbiór linii, wyjątki onlyWeb/onlyPort jawnie). Nakładka repin-ui2-overlay.mjs --web3-dir wstawia wersję weba pin. Patrz P5-REPIN-UI-2.md §11.6. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r5 (ustalenie 1 FC r4, wariant a): port − web (wielozbiór znakowany) = onlyPort + odziedziczone; odziedziczone = linie różniące się od weba, odziedziczone z bazy portu (portBase) i nieruszone w tej partii, każda z klasą (odziedziczone = [znak, linia, klasa]); odziedziczoneKlasy = liczby per klasa, odziedziczoneUzasadnienia = powód per klasa; wylaczeniaRazem = onlyPortCount + odziedziczoneCount. Bramka DELTA/WEB sprawdza to per linia (tools/verify-repin-ui3-copies.mjs).",
   "portDomUI3B": [
     {
       "path": "src/ui/armyStackHud.ts",
@@ -190,7 +190,46 @@
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "63abc4807d4d80da8cdffa872e9f4ebe4ca4004d8bc0badc6c0f3d255d0b8752",
       "note": "port DOM UI-2-C (DTO UnitCardCombatDisplay/badges); UI-3-B: typ ArmyCommanderTitle z ./armyStackLabel (adapter UI-3-A) + pole picked",
-      "onlyPortCount": 0
+      "onlyPortCount": 0,
+      "odziedziczoneCount": 5,
+      "wylaczeniaRazem": 5,
+      "odziedziczoneKlasy": {
+        "IMP-dto-zamiast-game": 2,
+        "KOMENT-komentarz-portu": 1,
+        "TYP-pole-kontraktu-dto": 2
+      },
+      "odziedziczoneUzasadnienia": {
+        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "TYP-pole-kontraktu-dto": "Deklaracja typu, interfejsu albo pola kontraktu DTO: port opisuje dane liczone przez Rust, web opisuje obiekt gry; sam kształt typu, bez logiki. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia."
+      },
+      "odziedziczone": [
+        [
+          "+",
+          "import type { UnitCardBadgesDto, UnitCardCombatDisplayDto as UnitCardCombatDisplay } from '../viewmodel/types';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  /** P5.5: poziomy odznak ścieżek + gwiazdki weterana aktywnej jednostki z Rust (`UnitCardDto.badges`, P5-0 §6.8). */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  badges: UnitCardBadgesDto;",
+          "TYP-pole-kontraktu-dto"
+        ],
+        [
+          "+",
+          "      badges: st.badges,",
+          "TYP-pole-kontraktu-dto"
+        ],
+        [
+          "−",
+          "import type { UnitCardCombatDisplay } from '../game/unit-card-stats';",
+          "IMP-dto-zamiast-game"
+        ]
+      ]
     },
     {
       "path": "src/ui/siegeMapPanel.ts",
@@ -278,7 +317,362 @@
         "ADAPT-DTO-atrycjaNext": "PRZEPISANE NA DTO (UI-3-B, komentarz linia 226): destrukturyzacja SiegePanelDto bez pola atrycjaNext (formuła sprzed FALI, nieczytane). Zmiana tej linii wynika z usunięcia pola z listy odczytu, nie z nowej logiki. Web @9b019a7d8 nie zawiera atrycjaNext w tym miejscu.",
         "KOMENT-adaptacji-UI3B": "KOMENTARZE ADAPTACJI UI-3-B (port, linie 225-226): dokumentują źródło ułamka głodu z DTO i to, że brak pola daje 0, jak web bez podpiętego providera. Dokumentacja zmiany, bez logiki.",
         "RZ-zalozenie-U3B-Z2": "RÓŻNICA ZACHOWANIA, OTWARTE ZAŁOŻENIE U3B-Z2 (latentna): port (linia 228) czyta ułamek głodu z SiegePanelDto.starveFrac (producent Rust = P6), web (@222) z setSiegePanelStarveFracProvider, zależnego od trudności. W bieżącym drzewie gra/src nie ma wywołania tego providera poza samym plikiem, więc web daje 0, a port daje 0, dopóki P6 nie ustawi pola. Zgłoszenie rejestru: zamknąć przy P6."
-      }
+      },
+      "odziedziczoneCount": 67,
+      "wylaczeniaRazem": 72,
+      "odziedziczoneKlasy": {
+        "STRUKT-nawiasy-puste": 10,
+        "IMP-dto-zamiast-game": 10,
+        "KOMENT-komentarz-portu": 8,
+        "PORT-kod-lokalny": 10,
+        "ODCZYT-pole-dto": 5,
+        "WEB-logika-gry": 24
+      },
+      "odziedziczoneUzasadnienia": {
+        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "PORT-kod-lokalny": "Kod portu bez odpowiednika w webie: lokalna funkcja, guard albo obsługa DOM dodana przy porcie (P5.x / UI-2); nie jest kopią linii weba. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "ODCZYT-pole-dto": "Odczyt pola DTO po stronie portu (dane gotowe z Rust) w miejscu, gdzie web czyta obiekt gry; wartość ta sama, źródło inne. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia."
+      },
+      "odziedziczone": [
+        [
+          "−",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "−",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "−",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "−",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "−",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "−",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "import type {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  MapSiegeContextDto as MapSiegeContext,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  SiegeMachineKindDto as SiegeMachineKind,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  SiegeMachinesStateDto as SiegeMachinesState,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  SiegePanelDto,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "} from '../viewmodel/types';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "}",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "−",
+          "}",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "−",
+          "}",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "/** P5.3: wartości oblężenia liczone w Rust (`SiegePanelDto`, P5-0 §6.12); `activeCtx` = `activePanel.ctx`. */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "let activePanel: SiegePanelDto | null = null;",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "  }",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "    } else if (e.key === '2' && activePanel?.playerCanStorm === true) {",
+          "ODCZYT-pole-dto"
+        ],
+        [
+          "+",
+          "  if (!root || !activeCtx || !activePanel || !actions) return;",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "  const { city, atakujacy } = activeCtx;",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "  // REPIN UI-2-B (web `86d510c66` `:221+4`, `4c8f4a2e7`): okres odnowy po zniszczeniu Milicji — liczba tur z DTO",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  // (`SiegePanelDto.milicjaRegen`, producent Rust = P6; brak pola = 0 jak web bez podpiętego `militiaRegenLeft`).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  const milicjaRegen = Math.max(0, activePanel.milicjaRegen ?? 0);",
+          "ODCZYT-pole-dto"
+        ],
+        [
+          "+",
+          "  const sm: SiegeMachinesState | undefined = activePanel.machines;",
+          "ODCZYT-pole-dto"
+        ],
+        [
+          "+",
+          "export function showSiegeMapPanel(panel: SiegePanelDto, panelActions: SiegeMapPanelActions, turnNum = 1): void {",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "  activePanel = panel;",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "  activeCtx = panel.ctx;",
+          "ODCZYT-pole-dto"
+        ],
+        [
+          "+",
+          "export function updateSiegeMapPanelTurn(turnNum: number, panel?: SiegePanelDto): void {",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "  if (panel && activeCtx) {",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "    activePanel = panel;",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "    activeCtx = panel.ctx;",
+          "ODCZYT-pole-dto"
+        ],
+        [
+          "+",
+          "  activePanel = null;",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "−",
+          "import type { City } from '../game/cities';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import type { MapSiegeContext } from '../game/mapSiegeDetect';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import { getCityFood } from '../game/turn-economy';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import type { SiegeMachineKind, SiegeMachinesState } from '../game/siegeMachines';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "    } else if (e.key === '2' && activeCtx.oblegajacyOwnerId === 0) {",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  if (!root || !activeCtx || !actions) return;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  const { city, atakujacy, oblegajacyOwnerId } = activeCtx;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  const food = getCityFood(city);",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  const garnizon = city.garnizon ?? 0;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  const zuzycie = city.population + garnizon;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  const starveFrac = hungerStage && garnizon > 0 && starveFracProvider ? starveFracProvider() : 0;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  // Milicja = 1 mieszkaniec = 1 jednostka, tylko z budynkiem Garnizon (estymator z main.ts).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          "  const milicjaEst = militiaEstimator ? Math.max(0, militiaEstimator(city)) : 0;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  // Okres odnowy po zniszczeniu Milicji (R-WEB-CITY-MILITIA-REGEN-COOLDOWN-Q1).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          "  const milicjaRegen = militiaRegenLeft ? Math.max(0, militiaRegenLeft(city)) : 0;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  const playerCanStorm = oblegajacyOwnerId === 0;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  const sm: SiegeMachinesState | undefined = city.siegeMachines;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "let starveFracProvider: (() => number) | null = null;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "/** Podpina ulamek maxHP tracony przez garnizon na ture glodu (zalezny od trudnosci; panel go nie zna). */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          "export function setSiegePanelStarveFracProvider(fn: (() => number) | null): void {",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  starveFracProvider = fn;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "let militiaEstimator: ((city: City) => number) | null = null;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "/** Podpina liczenie Milicji (wymaga wiedzy o budynkach, której panel nie ma). */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          "export function setSiegePanelMilitiaEstimator(fn: ((city: City) => number) | null): void {",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  militiaEstimator = fn;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "let militiaRegenLeft: ((city: City) => number) | null = null;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "/** Podpina liczbę tur do odnowy Milicji (0 = brak okresu odnowy). */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          "export function setSiegePanelMilitiaRegenLeft(fn: ((city: City) => number) | null): void {",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  militiaRegenLeft = fn;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "export function showSiegeMapPanel(ctx: MapSiegeContext, panelActions: SiegeMapPanelActions, turnNum = 1): void {",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  activeCtx = ctx;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "export function updateSiegeMapPanelTurn(turnNum: number, city?: City): void {",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  if (city && activeCtx) activeCtx = { ...activeCtx, city };",
+          "WEB-logika-gry"
+        ],
+        [
+          "+",
+          "  const { food, garnizon, zuzycie, atrycjaNext, milicjaEst, playerCanStorm } = activePanel;",
+          "PORT-kod-lokalny"
+        ]
+      ]
     },
     {
       "path": "src/ui/unitRecruitCard.ts",
@@ -304,7 +698,239 @@
         ]
       ],
       "onlyNote": "import game/* zakazany w porcie (formatManpower = lokalna kopia P5.3-Z6); dodany w webie formatManpowerCompact nieużywany w pliku (martwy import, U3B-Z3)",
-      "onlyPortCount": 0
+      "onlyPortCount": 0,
+      "odziedziczoneCount": 42,
+      "wylaczeniaRazem": 42,
+      "odziedziczoneKlasy": {
+        "KOMENT-komentarz-portu": 10,
+        "STRUKT-nawiasy-puste": 4,
+        "IMP-dto-zamiast-game": 10,
+        "PORT-kod-lokalny": 9,
+        "TYP-pole-kontraktu-dto": 1,
+        "ODCZYT-pole-dto": 3,
+        "WEB-logika-gry": 5
+      },
+      "odziedziczoneUzasadnienia": {
+        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "PORT-kod-lokalny": "Kod portu bez odpowiednika w webie: lokalna funkcja, guard albo obsługa DOM dodana przy porcie (P5.x / UI-2); nie jest kopią linii weba. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "TYP-pole-kontraktu-dto": "Deklaracja typu, interfejsu albo pola kontraktu DTO: port opisuje dane liczone przez Rust, web opisuje obiekt gry; sam kształt typu, bez logiki. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "ODCZYT-pole-dto": "Odczyt pola DTO po stronie portu (dane gotowe z Rust) w miejscu, gdzie web czyta obiekt gry; wartość ta sama, źródło inne. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia."
+      },
+      "odziedziczone": [
+        [
+          "+",
+          "/**",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          " */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "import type {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  ProductionItemDto as ProductionItem,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  StaticCatalogDto as GameData,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  UnitDefDto as UnitDef,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "} from '../viewmodel/types';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "import { unitCategoryFromCatalog } from '../controller/staticCatalog';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "}",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "  return unitCategoryFromCatalog(u.Jednostka ?? '', true);",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          " * P5.3 (ZAŁOŻENIE P5.3-Z6): formater liczby rekrutów — kopia 1:1 czystej funkcji formatującej web",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          " * `formatManpower` → `formatPopulationAbs` (pin `game/manpower.ts:858-872`; klasa F, bez reguły gry).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "function formatManpower(n: number): string {",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "  if (n >= 1_000_000) {",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "    const m = n / 1_000_000;",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "    return (m >= 10 ? Math.round(m) : Math.round(m * 10) / 10) + ' mln';",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "  }",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "  }",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "  if (n >= 1_000) {",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "    const t = n / 1_000;",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "    return (t >= 100 ? Math.round(t) : Math.round(t * 10) / 10) + ' tys.';",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "  return String(n);",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "  /** P5.3: typ = `StaticCatalogDto` (pin: `GameData`); pole nieczytane przez moduł (jak w pinie). */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  /**",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   * P5.3 (`RecruitOptionDto.affordable`, P5-0 §6.3): czy skarbiec pokrywa koszt — liczy Rust",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   * (pin `:157`: `skarb === undefined || skarb >= item.koszt`).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  affordable: boolean;",
+          "TYP-pole-kontraktu-dto"
+        ],
+        [
+          "+",
+          "  const canBuy = opts.canPurchase && opts.affordable;",
+          "ODCZYT-pole-dto"
+        ],
+        [
+          "+",
+          "  // P5.3: `item.label` = web `item.nazwa` (`ProductionItemDto`).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  name.textContent = unitLabel || item.label;",
+          "ODCZYT-pole-dto"
+        ],
+        [
+          "+",
+          "  name.title = unitLabel || item.label;",
+          "ODCZYT-pole-dto"
+        ],
+        [
+          "−",
+          "import type { GameData, UnitDef } from '../data/loader';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import type { ProductionItem } from '../game/production';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import { formatManpower, formatManpowerCompact } from '../game/manpower';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import { categoryOf } from '../units/setup';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  const isSuper = u['Super-jednostka'] === 'TAK';",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  return categoryOf(u.Jednostka ?? '', u['Rola (linia)'] ?? '', isSuper, u['Typ']);",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  const canBuy = opts.canPurchase && (skarb === undefined || skarb >= item.koszt);",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  name.textContent = unitLabel || item.nazwa;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  name.title = unitLabel || item.nazwa;",
+          "WEB-logika-gry"
+        ]
+      ]
     },
     {
       "path": "src/ui/newGameFlow.ts",
@@ -2660,32 +3286,867 @@
         "DTO-dane-odczyt"
       ],
       "onlyPortUzasadnienia": {
-        "ADAPT-async-blad-ui": "NOWY EKRAN BŁĘDU (port-only): błąd odczytu danych z Rust (load(), gałąź catch @2544-2562): tekst błędu, przycisk „Ponów odczyt danych” (ponowne render()) i „Wróć” (cancelNewGameFlow). Web nie czyta danych zewnętrznych, więc nie ma tego stanu.",
-        "ADAPT-async-flow-port": "NOWY PRZEPŁYW ASYNC (port-only, CIV3-08 / P5.7 r2): render() → currentQueryInput() → prepareQueries(requested) → installNewGameQueries → ensure/sync → ponowne zapytanie, gdy wejście się zmieniło → renderReady(). Web renderuje synchronicznie, brak odpowiednika. Źródło API: src/main.ts:225 i :450.",
-        "ADAPT-async-load-web": "PRZENIESIONE DO load() (port render() @2515-2565, load() @2528-2563, wywołania @2534-2536): web wywołuje ensureSelCivForEpoch / syncMapScaleOptions / syncCivTypesOptions w resetSettingsFromParams (@803), renderCivStep (@1402), showNewGameFlow (@2491), handlerach epoki i ustawień (@1619-1620, @1687) i w przycisku Dalej (@2420). Port wykonuje je w load() po installNewGameQueries, a każdy render() przechodzi przez load(). Produkcja zawsze podaje prepareQueries (src/main.ts:450), więc ścieżka bez prepare nie jest w grze używana.",
-        "ADAPT-async-wyscig-guard": "STRAŻNIK WYŚCIGU (port-only): warunki generation/rootEl po każdym await (load() @2532 i @2540, po await @2531 i @2539) oraz strażnik w renderReady (@2567) odrzucają nieaktualną odpowiedź async. Web nie ma awaitów, więc takiego ryzyka nie ma.",
-        "ADAPT-dto-tlumaczenie-wartosci": "PRZEPISANE NA DTO / DATA-TEXT: podsumowanie startu (renderGenStep) pokazuje wartości ustawień przez settingOptionText(klucz, wartość), czyli dataText z data.ftl, oraz epochName(p.epochId) zamiast surowych p.difficulty / p.epoch; opisy ustawień w settingDescText (port @798-801): difficulty bez zmian, inne ustawienia przez dataText(klucz data-setting-*-desc). Wartości PL w danych zostają, tłumaczenie przy wyświetlaniu. Web @1672-1673 (makeInfoIcon(s.descs[s.idx] ?? '') i hdr.appendChild) to odpowiednik ikony info z opisem ustawienia; port @1775-1776 (makeInfoIcon(settingDescText(s))).",
-        "ADAPT-zapytanie-wejscie": "ADAPTACJA REGUŁ DO RUST (port-only): currentQueryInput (@2483-2513) buduje NewGameFlowQueryInput z ustawień i listy cywilizacji katalogu. Zastępuje lokalne reguły web (civTypesMenuForMapLabel, defaultCivTypesFromMapLabel, maxCivTypesForStartEpoch i pokrewne) zapytaniami newGameQueries (ZAŁOŻENIE P5.7-Z4). Dodatkowe wystąpienie linii `  return {` w multizbiorze (port 3: @1830, @2277, @2497; web 2: @1705, @2146). Identyczne linie nie wskazują konkretnego wystąpienia; w currentQueryInput (@2483-2513) jest @2497.",
-        "BEZP-dom-helper": "NOWE HELPERY DOM (port-only): elText (@1243-1249: textContent zamiast innerHTML) i escHtml (@1233-1241: escapowanie tekstu z katalogu Rust przed innerHTML, notatka CIV1-A/B). Wynik tekstowy identyczny dla tekstu bez znaków &<>\"'. Linia 1248 to dodatkowe `  return n;` helpera elText (port 2: @1248 elText i @1255 el; web 1: @1151 el).",
-        "DOM-adapt-konstrukcja": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): konstrukcja DOM portu, czyli elText / textContent / innerHTML / escHtml / setAttribute zamiast el(…, tekst webowy). Klasa z regułami priorytetowymi, liczby w tabeli K3 obrony.",
-        "DTO-dane-odczyt": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): odczyt danych DTO / Rust: gameData(), preview.*, cell.*, kolorHex, EPOKI, settingValue z katalogu. Liczby w tabeli K3 obrony.",
-        "DTO-typ-kontrakt": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): interfejsy i pola kontraktu Rust (NewGameFlowQueryInput, callbacki prepareQueries / onStart, typy DTO aliasowane z viewmodel/types). Liczby w tabeli K3 obrony.",
-        "FORM-zapis-ta-sama-wartosc": "TA SAMA WARTOŚĆ, INNY ZAPIS: konkatenacja i literały w webie (`count + ' cyw.'`, `'15 miast'`, `['10 miast', …]`) vs wywołanie t(klucz, {count}) w porcie (locales/pl/newgame.ftl: `ng-epoch-civ-count = { $count } cyw.` @41, `ng-city-limit-opt = { $count } miast` @146). Bundle Fluent ma useIsolating: false (src-tauri/frontend-v2/src/i18n/core.ts:29), więc wynik tekstowy dla liczb całkowitych jest identyczny. Pary (sprawdzone w obronie r2): web @1614 `count + ' cyw.'` ↔ port @1716 `t('ng-epoch-civ-count', { count: String(count) })`; web @1803 `['10 miast', '15 miast', '20 miast']` ↔ port @1928 `['10', '15', '20'].map((count) => t('ng-city-limit-opt', { count }))`; web @2280-2283 `'15 miast'/'20 miast'/'10 miast'` ↔ port @2408-2411 `t('ng-city-limit-opt', { count: '15' })` i pokrewne.",
-        "GUARD-multizbior-return": "IDENTYCZNA LINIA `    return;` (wcięcie 4): port ma 4 wystąpienia, web 3, więc w multizbiorze różnica +1. Linia jest strażnikiem bez zwracanej wartości, nie nową logiką; różnica wynika z liczności, nie z zachowania.",
-        "IMP-importy": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): linie import (tryT, dataText, typy DTO, newGameQueries, staticCatalog). Liczby w tabeli K3 obrony.",
-        "KLUCZE-ng-klucze": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): klucze ng-* w tablicach i mapach, tłumaczone przy rysowaniu (t(klucz) z pętli lub Record). Liczby w tabeli K3 obrony.",
-        "KOMENT-komentarze": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): komentarze JSDoc, komentarze adaptacji i notatki DTO. Liczby w tabeli K3 obrony.",
-        "KONTRAKT-rust-start": "ZAMIERZONA ADAPTACJA KONTRAKTU RUST (udokumentowana komentarzami w porcie): podgląd startu niedostępny (pole konfiguracji previewAvailable: port @551, użycie @1285, @2259, @2433; web NewGameFlowConfig @499-507 nie ma tego pola, grep 0 trafień w @9b019a7d8; podgląd buduje port currentStartPreview @1283 i buildParams @2230); hot-seat niedostępny (pole konfiguracji hotSeatSupported: port @553, użycie @2194-2198; web @499-507 nie ma pola); ustawienia nieobecne w StartGameParams (deals_end_turn_gate, player_epoch_war, auto_build_enabled: unsupportedStartSetting @1810-1826, wyłączone w UI); przycisk startu z onStart async i blokadą podwójnego wysłania (port @2447-2455; web @2306 `if (cfg) cfg.onStart(p);` ↔ port @2454 `void cfg.onStart(p);`). Różnica UI względem weba jest zamierzona; wpisać do rejestru jako znane różnice kontraktu.",
-        "RZ-kolejnosc-zapisu-prefs": "RÓŻNICA ZACHOWANIA (kolejność zapisu; stan w pamięci po load() zgodny): web resetAdvLandOnWorldTypeChange (@469-473) ustawia landFractionPercent od razu, port tylko landFractionCustom=false, a wartość przychodzi po snapshot Rust w load(). Handler zmiany typu świata zapisuje prefs przed renderem, więc zapisany landFractionPercent może być nieaktualny (zależy od serializacji advOpts, niepotwierdzone). Web epoch click (@1619-1620) koryguje selCiv przed markNewGamePrefsDirtyAndSave; port (epoch click @1719-1721) zapisuje selCiv przed korektą.",
-        "RZ-latentny-fallback-epok": "RÓŻNICA ZACHOWANIA, LATENTNA: web parseEpokiStartowe / parseEpokaWejscia wracają do DEFAULT_CIV_START_EPOCHS ['kamien','braz','zelazo'] oraz 'kamien' (parseEpokiStartowe web @537-546, parseEpokaWejscia web @548-552); port zwraca [] i ''. W webowym katalogu gra/data/civs.json @9b019a7d8 wszystkie 15 cywilizacji ma niepusty epokiStartowe, więc różnica nie jest osiągalna dla obecnych danych. Nie sprawdzono, czy katalog Rust (StaticCatalogDto) pochodzi z tego samego pliku. Zgłoszenie rejestru: potwierdzić kontrakt katalogu.",
-        "NOOP-migracja-legacy-landFraction": "BEZ RÓŻNICY WYNIKU (no-op; ustalenie Evaluatora r2 pkt 3, potwierdzone): web migrateAdvLandFractionFromLegacy (wywołanie w loadNewGamePrefs @453, definicja @476-481) ustawia landFractionPercent przez syncAdvLandFromWorldType tylko przy !landFractionCustom i landFractionPercent = 20; web @454 wywołuje syncAdvLandFromWorldType() bezwarunkowo po migracji, a ta funkcja ustawia wartość wyłącznie z typu świata (bez zależności od poprzedniej wartości), więc wynik końcowy landFractionPercent jest ten sam. Port load() wywołuje tę samą funkcję (@2536). Linie syncAdvLandFromWorldType (wcięcie 4, web @454 i @479) są w jednej klasie, bo identyczny tekst nie rozstrzyga, które wystąpienie należy do którego miejsca. Kod nie zmieniony.",
-        "RZ-renderGenStep": "RÓŻNICA ZACHOWANIA (zgłoszenie rejestru, obrona r1 pkt 6): renderGenStep w webie (gra/src/ui/newGameFlow.ts @9b019a7d8, linie 2212-2218) dodaje ring, tytuł „Generowanie świata…” i gen-status z GEN_STATUS[0]; port (renderGenStep, linie 2343-2346) tego nie robi, a GEN_STATUS jest w porcie tylko definicją. Istnieje przed tematem (e311a87da).",
-        "STRUKT-nawiasy-puste": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): linie złożone wyłącznie z nawiasów, średników lub pusta (przesunięcie granic bloków po przepisaniu). Liczby w tabeli K3 obrony.",
-        "TR-dyn-tlumaczenie": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): tłumaczenie przy rysowaniu: t(zmienna), tryT, dataText, settingOptionText, settingLabelText, settingDescText. Liczby w tabeli K3 obrony.",
-        "TR-para-klucz-i18n": "TA SAMA TREŚĆ PL, INNA POSTAĆ WIERSZA: web trzyma tekst PL w tablicy lub zmiennej (STEP_LABELS @1173, filtry macierzy @1329-1335, epName @1405, DISTANCE_MODE_LABELS @1589), port trzyma klucz ng-* i tłumaczy przy rysowaniu (t(lbl) @2586, t(label) @1444, epochName @1507, t(DISTANCE_MODE_LABELS[mode]) @1691). Nakładka i18n-overlay odwraca tylko wywołania t('…') z literałem, nie klucze w tablicach, więc linie różnią się w multizbiorze mimo tej samej treści PL.",
-        "WALIDACJA-kolorHex": "ZAMIERZONA WALIDACJA (R-CLAUDE-KOLORHEX-B, komentarz @720-724 w porcie): civMedallionBorderDecl przepuszcza do style wyłącznie #rrggbb / #rgb (safeKolorHex). Dla poprawnej wartości wynik identyczny; dla niepoprawnej web wstawia wartość wprost, port pomija deklarację. Różnica tylko dla danych niepoprawnych; wpisać do rejestru jako znaną różnicę.",
-        "WRAP-lamanie-literalow": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): łamanie literałów, web wielowierszowy ciąg `'…' +` vs port jednowierszowy (opisy trudności). Liczby w tabeli K3 obrony."
-      }
+        "ADAPT-async-blad-ui": "Reguła przypisania klasy ADAPT-async-blad-ui (reguła z rundy 1, bez zmiany): NOWY EKRAN BŁĘDU (port-only): błąd odczytu danych z Rust (load(), gałąź catch @2544-2562): tekst błędu, przycisk „Ponów odczyt danych” (ponowne render()) i „Wróć” (cancelNewGameFlow). Web nie czyta danych zewnętrznych, więc nie ma tego stanu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "ADAPT-async-flow-port": "Reguła przypisania klasy ADAPT-async-flow-port (reguła z rundy 1, bez zmiany): NOWY PRZEPŁYW ASYNC (port-only, CIV3-08 / P5.7 r2): render() → currentQueryInput() → prepareQueries(requested) → installNewGameQueries → ensure/sync → ponowne zapytanie, gdy wejście się zmieniło → renderReady(). Web renderuje synchronicznie, brak odpowiednika. Źródło API: src/main.ts:225 i :450. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "ADAPT-async-load-web": "Reguła przypisania klasy ADAPT-async-load-web (reguła z rundy 1, bez zmiany): PRZENIESIONE DO load() (port render() @2515-2565, load() @2528-2563, wywołania @2534-2536): web wywołuje ensureSelCivForEpoch / syncMapScaleOptions / syncCivTypesOptions w resetSettingsFromParams (@803), renderCivStep (@1402), showNewGameFlow (@2491), handlerach epoki i ustawień (@1619-1620, @1687) i w przycisku Dalej (@2420). Port wykonuje je w load() po installNewGameQueries, a każdy render() przechodzi przez load(). Produkcja zawsze podaje prepareQueries (src/main.ts:450), więc ścieżka bez prepare nie jest w grze używana. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "ADAPT-async-wyscig-guard": "Reguła przypisania klasy ADAPT-async-wyscig-guard (reguła z rundy 1, bez zmiany): STRAŻNIK WYŚCIGU (port-only): warunki generation/rootEl po każdym await (load() @2532 i @2540, po await @2531 i @2539) oraz strażnik w renderReady (@2567) odrzucają nieaktualną odpowiedź async. Web nie ma awaitów, więc takiego ryzyka nie ma. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "ADAPT-dto-tlumaczenie-wartosci": "Reguła przypisania klasy ADAPT-dto-tlumaczenie-wartosci (reguła z rundy 1, bez zmiany): PRZEPISANE NA DTO / DATA-TEXT: podsumowanie startu (renderGenStep) pokazuje wartości ustawień przez settingOptionText(klucz, wartość), czyli dataText z data.ftl, oraz epochName(p.epochId) zamiast surowych p.difficulty / p.epoch; opisy ustawień w settingDescText (port @798-801): difficulty bez zmian, inne ustawienia przez dataText(klucz data-setting-*-desc). Wartości PL w danych zostają, tłumaczenie przy wyświetlaniu. Web @1672-1673 (makeInfoIcon(s.descs[s.idx] ?? '') i hdr.appendChild) to odpowiednik ikony info z opisem ustawienia; port @1775-1776 (makeInfoIcon(settingDescText(s))). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "ADAPT-zapytanie-wejscie": "Reguła przypisania klasy ADAPT-zapytanie-wejscie (reguła z rundy 1, bez zmiany): ADAPTACJA REGUŁ DO RUST (port-only): currentQueryInput (@2483-2513) buduje NewGameFlowQueryInput z ustawień i listy cywilizacji katalogu. Zastępuje lokalne reguły web (civTypesMenuForMapLabel, defaultCivTypesFromMapLabel, maxCivTypesForStartEpoch i pokrewne) zapytaniami newGameQueries (ZAŁOŻENIE P5.7-Z4). Dodatkowe wystąpienie linii `  return {` w multizbiorze (port 3: @1830, @2277, @2497; web 2: @1705, @2146). Identyczne linie nie wskazują konkretnego wystąpienia; w currentQueryInput (@2483-2513) jest @2497. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "BEZP-dom-helper": "Reguła przypisania klasy BEZP-dom-helper (reguła z rundy 1, bez zmiany): NOWE HELPERY DOM (port-only): elText (@1243-1249: textContent zamiast innerHTML) i escHtml (@1233-1241: escapowanie tekstu z katalogu Rust przed innerHTML, notatka CIV1-A/B). Wynik tekstowy identyczny dla tekstu bez znaków &<>\"'. Linia 1248 to dodatkowe `  return n;` helpera elText (port 2: @1248 elText i @1255 el; web 1: @1151 el). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "DOM-adapt-konstrukcja": "Reguła przypisania klasy DOM-adapt-konstrukcja (reguła z rundy 1, bez zmiany): konstrukcja DOM portu, czyli elText / textContent / innerHTML / escHtml / setAttribute zamiast el(…, tekst webowy). Klasa z regułami priorytetowymi. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "DTO-dane-odczyt": "Reguła przypisania klasy DTO-dane-odczyt (reguła z rundy 1, bez zmiany): odczyt danych DTO / Rust: gameData(), preview.*, cell.*, kolorHex, EPOKI, settingValue z katalogu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "DTO-typ-kontrakt": "Reguła przypisania klasy DTO-typ-kontrakt (reguła z rundy 1, bez zmiany): interfejsy i pola kontraktu Rust (NewGameFlowQueryInput, callbacki prepareQueries / onStart, typy DTO aliasowane z viewmodel/types). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "FORM-zapis-ta-sama-wartosc": "Reguła przypisania klasy FORM-zapis-ta-sama-wartosc (reguła z rundy 1, bez zmiany): TA SAMA WARTOŚĆ, INNY ZAPIS: konkatenacja i literały w webie (`count + ' cyw.'`, `'15 miast'`, `['10 miast', …]`) vs wywołanie t(klucz, {count}) w porcie (locales/pl/newgame.ftl: `ng-epoch-civ-count = { $count } cyw.` @41, `ng-city-limit-opt = { $count } miast` @146). Bundle Fluent ma useIsolating: false (src-tauri/frontend-v2/src/i18n/core.ts:29), więc wynik tekstowy dla liczb całkowitych jest identyczny. Pary (sprawdzone w obronie r2): web @1614 `count + ' cyw.'` ↔ port @1716 `t('ng-epoch-civ-count', { count: String(count) })`; web @1803 `['10 miast', '15 miast', '20 miast']` ↔ port @1928 `['10', '15', '20'].map((count) => t('ng-city-limit-opt', { count }))`; web @2280-2283 `'15 miast'/'20 miast'/'10 miast'` ↔ port @2408-2411 `t('ng-city-limit-opt', { count: '15' })` i pokrewne. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "GUARD-multizbior-return": "Reguła przypisania klasy GUARD-multizbior-return (reguła z rundy 1, bez zmiany): IDENTYCZNA LINIA `    return;` (wcięcie 4): port ma 4 wystąpienia, web 3, więc w multizbiorze różnica +1. Linia jest strażnikiem bez zwracanej wartości, nie nową logiką; różnica wynika z liczności, nie z zachowania. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "IMP-importy": "Reguła przypisania klasy IMP-importy (reguła z rundy 1, bez zmiany): linie import (tryT, dataText, typy DTO, newGameQueries, staticCatalog). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "KLUCZE-ng-klucze": "Reguła przypisania klasy KLUCZE-ng-klucze (reguła z rundy 1, bez zmiany): klucze ng-* w tablicach i mapach, tłumaczone przy rysowaniu (t(klucz) z pętli lub Record). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "KOMENT-komentarze": "Reguła przypisania klasy KOMENT-komentarze (reguła z rundy 1, bez zmiany): komentarze JSDoc, komentarze adaptacji i notatki DTO. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "KONTRAKT-rust-start": "Reguła przypisania klasy KONTRAKT-rust-start (reguła z rundy 1, bez zmiany): ZAMIERZONA ADAPTACJA KONTRAKTU RUST (udokumentowana komentarzami w porcie): podgląd startu niedostępny (pole konfiguracji previewAvailable: port @551, użycie @1285, @2259, @2433; web NewGameFlowConfig @499-507 nie ma tego pola, grep 0 trafień w @9b019a7d8; podgląd buduje port currentStartPreview @1283 i buildParams @2230); hot-seat niedostępny (pole konfiguracji hotSeatSupported: port @553, użycie @2194-2198; web @499-507 nie ma pola); ustawienia nieobecne w StartGameParams (deals_end_turn_gate, player_epoch_war, auto_build_enabled: unsupportedStartSetting @1810-1826, wyłączone w UI); przycisk startu z onStart async i blokadą podwójnego wysłania (port @2447-2455; web @2306 `if (cfg) cfg.onStart(p);` ↔ port @2454 `void cfg.onStart(p);`). Różnica UI względem weba jest zamierzona; wpisać do rejestru jako znane różnice kontraktu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "RZ-kolejnosc-zapisu-prefs": "Reguła przypisania klasy RZ-kolejnosc-zapisu-prefs (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA (kolejność zapisu; stan w pamięci po load() zgodny): web resetAdvLandOnWorldTypeChange (@469-473) ustawia landFractionPercent od razu, port tylko landFractionCustom=false, a wartość przychodzi po snapshot Rust w load(). Handler zmiany typu świata zapisuje prefs przed renderem, więc zapisany landFractionPercent może być nieaktualny (zależy od serializacji advOpts, niepotwierdzone). Web epoch click (@1619-1620) koryguje selCiv przed markNewGamePrefsDirtyAndSave; port (epoch click @1719-1721) zapisuje selCiv przed korektą. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "RZ-latentny-fallback-epok": "Reguła przypisania klasy RZ-latentny-fallback-epok (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA, LATENTNA: web parseEpokiStartowe / parseEpokaWejscia wracają do DEFAULT_CIV_START_EPOCHS ['kamien','braz','zelazo'] oraz 'kamien' (parseEpokiStartowe web @537-546, parseEpokaWejscia web @548-552); port zwraca [] i ''. W webowym katalogu gra/data/civs.json @9b019a7d8 wszystkie 15 cywilizacji ma niepusty epokiStartowe, więc różnica nie jest osiągalna dla obecnych danych. Nie sprawdzono, czy katalog Rust (StaticCatalogDto) pochodzi z tego samego pliku. Zgłoszenie rejestru: potwierdzić kontrakt katalogu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "NOOP-migracja-legacy-landFraction": "Reguła przypisania klasy NOOP-migracja-legacy-landFraction (reguła z rundy 1, bez zmiany): BEZ RÓŻNICY WYNIKU (no-op; ustalenie Evaluatora r2 pkt 3, potwierdzone): web migrateAdvLandFractionFromLegacy (wywołanie w loadNewGamePrefs @453, definicja @476-481) ustawia landFractionPercent przez syncAdvLandFromWorldType tylko przy !landFractionCustom i landFractionPercent = 20; web @454 wywołuje syncAdvLandFromWorldType() bezwarunkowo po migracji, a ta funkcja ustawia wartość wyłącznie z typu świata (bez zależności od poprzedniej wartości), więc wynik końcowy landFractionPercent jest ten sam. Port load() wywołuje tę samą funkcję (@2536). Linie syncAdvLandFromWorldType (wcięcie 4, web @454 i @479) są w jednej klasie, bo identyczny tekst nie rozstrzyga, które wystąpienie należy do którego miejsca. Kod nie zmieniony. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "RZ-renderGenStep": "Reguła przypisania klasy RZ-renderGenStep (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA (zgłoszenie rejestru, obrona r1 pkt 6): renderGenStep w webie (gra/src/ui/newGameFlow.ts @9b019a7d8, linie 2212-2218) dodaje ring, tytuł „Generowanie świata…” i gen-status z GEN_STATUS[0]; port (renderGenStep, linie 2343-2346) tego nie robi, a GEN_STATUS jest w porcie tylko definicją. Istnieje przed tematem (e311a87da). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "STRUKT-nawiasy-puste": "Reguła przypisania klasy STRUKT-nawiasy-puste (reguła z rundy 1, bez zmiany): linie złożone wyłącznie z nawiasów, średników lub pusta (przesunięcie granic bloków po przepisaniu). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "TR-dyn-tlumaczenie": "Reguła przypisania klasy TR-dyn-tlumaczenie (reguła z rundy 1, bez zmiany): tłumaczenie przy rysowaniu: t(zmienna), tryT, dataText, settingOptionText, settingLabelText, settingDescText. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "TR-para-klucz-i18n": "Reguła przypisania klasy TR-para-klucz-i18n (reguła z rundy 1, bez zmiany): TA SAMA TREŚĆ PL, INNA POSTAĆ WIERSZA: web trzyma tekst PL w tablicy lub zmiennej (STEP_LABELS @1173, filtry macierzy @1329-1335, epName @1405, DISTANCE_MODE_LABELS @1589), port trzyma klucz ng-* i tłumaczy przy rysowaniu (t(lbl) @2586, t(label) @1444, epochName @1507, t(DISTANCE_MODE_LABELS[mode]) @1691). Nakładka i18n-overlay odwraca tylko wywołania t('…') z literałem, nie klucze w tablicach, więc linie różnią się w multizbiorze mimo tej samej treści PL. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "WALIDACJA-kolorHex": "Reguła przypisania klasy WALIDACJA-kolorHex (reguła z rundy 1, bez zmiany): ZAMIERZONA WALIDACJA (R-CLAUDE-KOLORHEX-B, komentarz @720-724 w porcie): civMedallionBorderDecl przepuszcza do style wyłącznie #rrggbb / #rgb (safeKolorHex). Dla poprawnej wartości wynik identyczny; dla niepoprawnej web wstawia wartość wprost, port pomija deklarację. Różnica tylko dla danych niepoprawnych; wpisać do rejestru jako znaną różnicę. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "WRAP-lamanie-literalow": "Reguła przypisania klasy WRAP-lamanie-literalow (reguła z rundy 1, bez zmiany): łamanie literałów, web wielowierszowy ciąg `'…' +` vs port jednowierszowy (opisy trudności). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort)."
+      },
+      "odziedziczoneCount": 163,
+      "wylaczeniaRazem": 630,
+      "odziedziczoneKlasy": {
+        "KOMENT-komentarz-portu": 19,
+        "STRUKT-nawiasy-puste": 10,
+        "IMP-dto-zamiast-game": 110,
+        "WEB-logika-gry": 19,
+        "PORT-kod-lokalny": 1,
+        "ODCZYT-pole-dto": 4
+      },
+      "odziedziczoneUzasadnienia": {
+        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "PORT-kod-lokalny": "Kod portu bez odpowiednika w webie: lokalna funkcja, guard albo obsługa DOM dodana przy porcie (P5.x / UI-2); nie jest kopią linii weba. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "ODCZYT-pole-dto": "Odczyt pola DTO po stronie portu (dane gotowe z Rust) w miejscu, gdzie web czyta obiekt gry; wartość ta sama, źródło inne. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia."
+      },
+      "odziedziczone": [
+        [
+          "+",
+          "/**",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          " */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "// REPIN UI-2-F (`R-RUSTPORT-REPIN-UI-2-F-Q1`): odniesienie = web `86d510c66` (`origin/main` 2026-11-04), nie pin",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "// `edb8fb56` — hunki weba przeniesione 1:1 (diff3 port×pin×main), adaptacje P5.7 r2 poniżej bez zmian.",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "// P5.7 r2: dane gry → `StaticCatalogDto` (`civs`, `cityNamesPools`), reguły menu/podglądu/macierzy/dostępności epoki →",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "// zapytania `controller/newGameQueries.ts` (ZAŁOŻENIE P5.7-Z4), stałe → `StaticCatalogDto.constants`, jakość mapy →",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "// kopia 1:1 (ustawienie renderera, P5-0 Z9), typy → DTO. Martwy import `isCivAvailableAtGameEpoch` usunięty.",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "import type {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  BuildingCostPaceDto as BuildingCostPace,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  CivDefDto as CivEntryEpochRow,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  CivMatrixCellDto as CivMatrixSemanticCell,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  CivsCatalogDto,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  KosztJednostekPaceDto as KosztJednostekPace,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  QualityTierDto as QualityTier,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  RuchSwiataPaceDto as RuchSwiataPace,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  StartPreviewDto as StartPreview,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  StartPreviewInputDto,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  TypSwiataDto,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  WorldGenerationPresetDto as WorldGenerationPreset,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  WzrostLudnosciPaceDto as WzrostLudnosciPace,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "} from '../viewmodel/types';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "import { staticCatalog } from '../controller/staticCatalog';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "/** Pin `map/newGameMapDefaults.ts:131,134,141,460,540` — stałe z katalogu (odczyt przy ewaluacji modułu, P5.2-Z1). */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "const DEFAULT_PLAYER_CIV_ID = staticCatalog().constants.newGameDefaultPlayerCivId;",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const DEFAULT_START_EPOCH_ID = staticCatalog().constants.newGameDefaultStartEpochId;",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const DEFAULT_RENDER_QUALITY: QualityTier = staticCatalog().constants.newGameDefaultRenderQuality;",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const MAX_TYPY_CYWILIZACJI_MENU = staticCatalog().constants.maxTypyCywilizacjiMenu;",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const LAND_FRACTION_PERCENT_OPTS = staticCatalog().constants.landFractionPercentOpts;",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "type LandFractionPercent = number;",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "/** Pin: `GameData` (`data/loader.ts`) — kreator czyta wyłącznie `civs` i `cityNamesPools` (= pola `StaticCatalogDto`). */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "type GameData = { civs: CivsCatalogDto; cityNamesPools?: unknown };",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "function loadGameData(): GameData {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  return staticCatalog();",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "}",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "}",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "}",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "}",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "}",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "// Reguły → zapytania silnika (sygnatury pinu; wiersze rostera = dane katalogu, jak na pinie).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "const miastaPanstwaMenuForMapLabel = (mapLabel: string) => newGameQueries().miastaPanstwaMenuForMapLabel(mapLabel);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const civTypesMenuForMapLabel = (mapLabel: string, epochId: string, roster: readonly CivEntryEpochRow[]) =>",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  newGameQueries().civTypesMenuForMapLabel(mapLabel, epochId, roster);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const defaultMiastaPanstwaFromMapLabel = (mapLabel: string) => newGameQueries().defaultMiastaPanstwaFromMapLabel(mapLabel);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const defaultCivTypesFromMapLabel = (mapLabel: string, epochId: string, roster: readonly CivEntryEpochRow[]) =>",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  newGameQueries().defaultCivTypesFromMapLabel(mapLabel, epochId, roster);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const maxCivTypesForStartEpoch = (epochId: string, roster: readonly CivEntryEpochRow[]) =>",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  newGameQueries().maxCivTypesForStartEpoch(epochId, roster);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const clampMiastaPanstwaCount = (raw: number) => newGameQueries().clampMiastaPanstwaCount(raw);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const typSwiataFromMenuLabel = (label: string) => newGameQueries().typSwiataFromMenuLabel(label);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const defaultLandFractionPercentForTyp = (typ: TypSwiataDto) => newGameQueries().defaultLandFractionPercentForTyp(typ);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const worldGenerationPresetFromLabels = (labels: { resources: string; rivers: string; desert: string; forest: string; relief?: string }) =>",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  newGameQueries().worldGenerationPresetFromLabels(labels);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const buildStartPreview = (input: StartPreviewInputDto) => newGameQueries().buildStartPreview(input);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "const buildCivMatrixSemanticProfile = (civKey: string) => newGameQueries().civMatrixProfile(civKey);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "// Kopia 1:1 pinu `map/newGameMapDefaults.ts:144-185` (jakość mapy = ustawienie renderera, nie reguła gry — P5-0 Z9).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "function normQualityLabel(label: string): string {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  return label.toLowerCase()",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "    .replace(/ł/g, 'l')",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "    .replace(/[ó]/g, 'o')",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "    .replace(/[ąà]/g, 'a')",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "    .replace(/[ę]/g, 'e')",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "    .replace(/[^a-z0-9]/g, '');",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "/** Etykieta PL z kreatora / menu → klucz silnika. */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "function qualityTierFromLabel(label: string): QualityTier {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  const n = normQualityLabel(label);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  if (n === 'niska' || n === 'low') return 'low';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  if (n === 'wysoka' || n === 'high') return 'high';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  return 'medium';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "function qualityTierToLabel(tier: QualityTier): string {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  if (tier === 'low') return 'Niska';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  if (tier === 'high') return 'Wysoka';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  return 'Średnia';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "/** Pełny pakiet GPU + dekoracje z jednego suwaka „Jakość mapy” (E1-Q-BUNDLE, Maciej 2026-06-29). */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "interface BundledMapQualityPreset {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  renderQuality: QualityTier;",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  mapDetailQuality: QualityTier;",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          " * Jeden wybór gracza → oba tiery silnika (1:1).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          " * UI nie eksponuje renderQuality osobno; SILNIK woła to przy starcie gry.",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "function bundledMapQualityPreset(tier: QualityTier): BundledMapQualityPreset {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  return { renderQuality: tier, mapDetailQuality: tier };",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "/** Etykieta PL z kreatora → pakiet presetów. */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "function bundledMapQualityFromLabel(label: string): BundledMapQualityPreset {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  return bundledMapQualityPreset(qualityTierFromLabel(label));",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "// P5.7 r2: `START_EPOCH_ORDER`, `startEpochIndex`, `civMinStartEpochIndex` (pin `:510-521`, kolejność epok startu i",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "// najwcześniejsza epoka cywilizacji) → zapytanie `civAvailableAtEpoch` (reguła dostępności, P5-0 §6.10).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "    .filter((c): c is CivEntryEpochRow & { Cywilizacja: string } => !!c.Cywilizacja) // P5.7 r2: predykat typu (CivDefDto: pole opcjonalne)",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  return newGameQueries().civAvailableAtEpoch(c.epokiStartowe, selectedEpochId);",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  if (filter === 'inactive') return !cell.visibleByDefault;",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "    cell.paramLabel,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "    `${cell.paramLabel}: ${cell.label}, ${cell.statusLabelPl}, siła ${cell.intensityLabel}`,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "      cell.visibleByDefault ? activeList : inactiveList,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "        if (!entry.cell.visibleByDefault) visibleInactive++;",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "    for (const [k, v] of p.startPreview.summaryRows) {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import { loadGameData, type GameData } from '../data/loader';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  isCivAvailableAtGameEpoch,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  type CivEntryEpochRow,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "} from '../game/civ-entry-epoch';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  DEFAULT_PLAYER_CIV_ID,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  DEFAULT_START_EPOCH_ID,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  DEFAULT_RENDER_QUALITY,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  bundledMapQualityFromLabel,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  civTypesMenuForMapLabel,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  defaultCivTypesFromMapLabel,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  maxCivTypesForStartEpoch,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  MAX_TYPY_CYWILIZACJI_MENU,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  defaultMiastaPanstwaFromMapLabel,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  clampMiastaPanstwaCount,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  miastaPanstwaMenuForMapLabel,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  qualityTierFromLabel,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  qualityTierToLabel,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  typSwiataFromMenuLabel,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  worldGenerationPresetFromLabels,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  LAND_FRACTION_PERCENT_OPTS,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  defaultLandFractionPercentForTyp,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  type LandFractionPercent,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  type QualityTier,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  type WorldGenerationPreset,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "} from '../map/newGameMapDefaults';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import { buildStartPreview, startPreviewSummaryRows, type StartPreview } from '../game/start-preview';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import type { BuildingCostPace } from '../game/building-cost-tempo';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import type { KosztJednostekPace } from '../game/unit-cost-tempo';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import type { WzrostLudnosciPace } from '../game/population-growth-tempo';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "import type { RuchSwiataPace } from '../game/ruch-swiata-tempo';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  buildCivMatrixSemanticProfile,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  civMatrixFormattedValue,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  civMatrixIntensityLabel,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  civMatrixParameterLabelPl,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  statusAllowsDefaultVisibility,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "  type CivMatrixSemanticCell,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "} from '../game/civ-matrix-semantic';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "const START_EPOCH_ORDER = ['kamien', 'braz', 'zelazo'] as const;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "function startEpochIndex(epochId: string): number {",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  const i = START_EPOCH_ORDER.indexOf(epochId as (typeof START_EPOCH_ORDER)[number]);",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  return i >= 0 ? i : START_EPOCH_ORDER.length;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "/** Najwcześniejsza epoka startu z civs.json (min z epokiStartowe). */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          "function civMinStartEpochIndex(c: CivOption): number {",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  if (c.epokiStartowe.length === 0) return 0;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  return Math.min(...c.epokiStartowe.map(startEpochIndex));",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "    .filter(c => !!c.Cywilizacja)",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  return civMinStartEpochIndex(c) <= startEpochIndex(selectedEpochId);",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  if (filter === 'inactive') return !statusAllowsDefaultVisibility(cell.consumerStatus);",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "    civMatrixParameterLabelPl(cell.parameterId),",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "    `${civMatrixParameterLabelPl(cell.parameterId)}: ${cell.label}, ${cell.statusLabelPl}, siła ${civMatrixIntensityLabel(cell.signedIntensity)}`,",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  head.appendChild(el('div', 'civ-matrix-cell-name', civMatrixParameterLabelPl(cell.parameterId)));",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  meta.appendChild(el('span', '', `Wartość: ${civMatrixFormattedValue(cell.rawValue, cell.unit)}`));",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  meta.appendChild(el('span', '', `Mediana Normal: ${civMatrixFormattedValue(cell.baselineValue, cell.unit)}`));",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  meta.appendChild(el('span', '', `Siła: ${civMatrixIntensityLabel(cell.signedIntensity)} / 10`));",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "      statusAllowsDefaultVisibility(cell.consumerStatus) ? activeList : inactiveList,",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "        if (!statusAllowsDefaultVisibility(entry.cell.consumerStatus)) visibleInactive++;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "    for (const [k, v] of startPreviewSummaryRows(p.startPreview)) {",
+          "WEB-logika-gry"
+        ],
+        [
+          "+",
+          "import { newGameQueries } from '../controller/newGameQueries';",
+          "PORT-kod-lokalny"
+        ],
+        [
+          "+",
+          "  head.appendChild(el('div', 'civ-matrix-cell-name', cell.paramLabel));",
+          "ODCZYT-pole-dto"
+        ],
+        [
+          "+",
+          "  meta.appendChild(el('span', '', `Wartość: ${cell.formatted}`));",
+          "ODCZYT-pole-dto"
+        ],
+        [
+          "+",
+          "  meta.appendChild(el('span', '', `Mediana Normal: ${cell.baselineFormatted}`));",
+          "ODCZYT-pole-dto"
+        ],
+        [
+          "+",
+          "  meta.appendChild(el('span', '', `Siła: ${cell.intensityLabel} / 10`));",
+          "ODCZYT-pole-dto"
+        ]
+      ]
     },
     {
       "path": "src/ui/empireDetailTypes.ts",
@@ -2700,7 +4161,385 @@
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "7149a3535560d2ad6b835dec8b690fef50840e9ea46cb11a6a8e57541d5ac3ca",
       "note": "port DOM P5.7 (typy DTO); UI-3-B: teksty Spichlerz Królewski + komentarz capBonusPerMagazyn",
-      "onlyPortCount": 0
+      "onlyPortCount": 0,
+      "odziedziczoneCount": 72,
+      "wylaczeniaRazem": 72,
+      "odziedziczoneKlasy": {
+        "KOMENT-komentarz-portu": 41,
+        "IMP-dto-zamiast-game": 5,
+        "STRUKT-nawiasy-puste": 3,
+        "TYP-pole-kontraktu-dto": 7,
+        "WEB-logika-gry": 16
+      },
+      "odziedziczoneUzasadnienia": {
+        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "TYP-pole-kontraktu-dto": "Deklaracja typu, interfejsu albo pola kontraktu DTO: port opisuje dane liczone przez Rust, web opisuje obiekt gry; sam kształt typu, bez logiki. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
+        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia."
+      },
+      "odziedziczone": [
+        [
+          "−",
+          "/**",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "// P5.7 (`R-RUSTPORT-P5-7-PORT-HUD-CITYPANEL-Q1`): typ z `game/resource-usage-breakdown.ts` (pin `:5`) → DTO z polem",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "// `total` (było `resourceUsageTotal(u)` w panelu — P5-0 §6.5 `resource_usage + total`).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "import type {",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  EmpireMiastaSummaryDto,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "  ResourceUsageBreakdownDto as ResourceUsageBreakdown,",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "+",
+          "} from '../viewmodel/types';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          "}",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "+",
+          "  /**",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  /**",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  /**",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  /**",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  /**",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   * P5.7 r2 (ROZSZ. P5-0 §6.5 `resources[]`): liczba Magazynów ownera, z której silnik policzył `cap`",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   * (pin UI odwracał formułę: `round((cap − capBase) / capBonusPerMagazyn)`, `empireDetailPanel.ts:3434-3436`).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   * Brak (undefined) = 0.",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  magazynyCount?: number;",
+          "TYP-pole-kontraktu-dto"
+        ],
+        [
+          "+",
+          "   * P5.7: zużycie surowców przez obywateli CAŁEGO imperium, szt./turę na każdy surowiec epoki — liczy silnik",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   * (pin `empireDetailPanel.ts:2389`: `floor(Σ ludki × CITIZEN_UPKEEP_RATE_PER_CITIZEN)`, `computeCitizenResourceDrain`).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  zuzycieObywateliPerTyp: number;",
+          "TYP-pole-kontraktu-dto"
+        ],
+        [
+          "+",
+          "  /** P5.7: zużycie surowców przez obywateli tego miasta, szt./turę (pin `empireDetailPanel.ts:2576`) — liczy silnik. */",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  zuzycieObywateliPerTurn: number;",
+          "TYP-pole-kontraktu-dto"
+        ],
+        [
+          "+",
+          "/*",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          " * P5.7: `aggregateHappinessSources` (pin `:415-448`, agregacja rozbicia Zadowolenia po `id` z zaokrągleniem — wołana",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          " * WYŁĄCZNIE przez `main.ts:16313` przy budowie snapshotu) usunięta z frontendu: `EmpireDetailSnap.happiness` liczy",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          " * silnik (P5.13). Konsument (`main.ts`) dostaje gotowy `EmpireHappinessSnap`.",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   * P5.7: dochód szlaków BEZ premii cudów (box „DOCHÓD SZLAKÓW (BAZA)”) — liczy silnik (pin `empireDetailPanel.ts:3574-3581`",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   * odtwarzał go z `income` tras odwracając premię `wonderBonus*Pct`).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  tradeBaseIncome: number;",
+          "TYP-pole-kontraktu-dto"
+        ],
+        [
+          "+",
+          "   * P5.7: WZROST% EFEKTYWNY (miasto niedokarmione → 0) — reguła z pinu `empireDetailPanel.ts:3111`",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   * (`nakarmione === false ? 0 : wzrostProcent`, ta sama co `effectiveGrowthPctForUi()` w `cityPanel.ts`) — liczy silnik.",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  wzrostProcentEff: number;",
+          "TYP-pole-kontraktu-dto"
+        ],
+        [
+          "+",
+          "   * P5.7: wiersz SUMA/ŚREDNIA tabeli Miasta — liczy silnik (pin `empireDetailPanel.ts:1828-1836` wołał",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "   * `computeMiastaSummaryRow` z `empireMiastaTable.ts`, GRANICZNY wg P5.1; wejście WZROST = efektywny).",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "+",
+          "  miastaSummary: EmpireMiastaSummaryDto;",
+          "TYP-pole-kontraktu-dto"
+        ],
+        [
+          "−",
+          "import type { ResourceUsageBreakdown } from '../game/resource-usage-breakdown';",
+          "IMP-dto-zamiast-game"
+        ],
+        [
+          "−",
+          " * P-PANEL-MIASTO-OBYWATELE-TRESC-NIEPELNA RUNDA 2 (Maciej 2026-08-16, naprawa N1 Evaluatora):",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          " * agregacja rozbicia Zadowolenia na źródła (suma po `id`, WSZYSTKIE miasta gracza) — wyciągnięta",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          " * z `buildEmpireDetailSnap()` (main.ts) do czystej, eksportowanej funkcji, żeby dało się ją",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          " * przetestować bezpośrednio (esbuild bundle + wywołanie), bez odtwarzania całego main.ts.",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          " * `main.ts` woła TĘ SAMĄ funkcję — nie duplikat, więc test i silnik nie mogą się po cichu",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          " * rozjechać. Sumowanie MUSI być `+=` (nie nadpisanie) — dwa miasta z tym samym `id` źródła",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          " * (np. „Budynki\") mają się zsumować, nie nadpisać ostatnią wartością.",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          " * EN: happiness source-breakdown aggregation (sum by `id`, ALL player cities) — extracted from",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          " * `buildEmpireDetailSnap()` into a pure, exported function so it can be unit-tested directly.",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          " * `main.ts` calls this SAME function (not a duplicate), so test and engine can't silently drift.",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          " * Summation MUST be `+=` (not overwrite) — two cities with the same source `id` must sum, not",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          " * clobber each other.",
+          "KOMENT-komentarz-portu"
+        ],
+        [
+          "−",
+          "export function aggregateHappinessSources(",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  cityLines: ReadonlyArray<ReadonlyArray<{ id: string; label: string; value: number }> | undefined>,",
+          "TYP-pole-kontraktu-dto"
+        ],
+        [
+          "−",
+          "): EmpireHappinessSnap {",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  const agg = new Map<string, { label: string; value: number }>();",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  let hasData = false;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  for (const szLines of cityLines) {",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "    if (!szLines) continue;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "    hasData = true;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "    for (const line of szLines) {",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "      const prev = agg.get(line.id);",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "      if (prev) prev.value += line.value;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "      else agg.set(line.id, { label: line.label, value: line.value });",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "    }",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "−",
+          "  }",
+          "STRUKT-nawiasy-puste"
+        ],
+        [
+          "−",
+          "  const sources = Array.from(agg.entries())",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "    .map(([id, v]) => ({ id, label: v.label, value: Math.round(v.value * 10) / 10 }))",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "    .sort((a, b) => Math.abs(b.value) - Math.abs(a.value));",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  const totalNetto = Math.round(sources.reduce((s, r) => s + r.value, 0) * 10) / 10;",
+          "WEB-logika-gry"
+        ],
+        [
+          "−",
+          "  return { sources, totalNetto, hasData };",
+          "WEB-logika-gry"
+        ]
+      ]
     }
   ],
   "overlayDomPorts": {

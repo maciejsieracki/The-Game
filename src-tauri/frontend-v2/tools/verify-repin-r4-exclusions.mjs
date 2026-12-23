@@ -33,6 +33,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pinnedBytes } from './i18n-overlay.mjs';
+import { portMinusWeb } from './port-web-diff.mjs';
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 export const LEDGER_PATH = new URL('./repin-r4-exclusions.json', import.meta.url);
@@ -53,23 +54,6 @@ export const ZAKRES = [
 ];
 const SIGNS = new Set(['+', '−']);
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
-
-/** Wielozbiór linii: port − web, jako lista [znak, linia] (ta sama definicja co overlayDomPorts). */
-export function portMinusWeb(portText, webText) {
-  const count = (t) => {
-    const m = new Map();
-    for (const l of t.split('\n')) m.set(l, (m.get(l) ?? 0) + 1);
-    return m;
-  };
-  const p = count(portText);
-  const w = count(webText);
-  const out = [];
-  for (const l of new Set([...p.keys(), ...w.keys()])) {
-    const d = (p.get(l) ?? 0) - (w.get(l) ?? 0);
-    for (let i = 0; i < Math.abs(d); i++) out.push([d > 0 ? '+' : '−', l]);
-  }
-  return out;
-}
 
 /** Wczytuje sekcję manifestu wskazaną jako `plik:sekcja[.sekcja2]` (sekcja może mieć pole `files`). */
 export function locateSection(sekcja, rootDir = ROOT) {

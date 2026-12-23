@@ -26,6 +26,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pinnedBytes } from './i18n-overlay.mjs';
+import { portMinusWeb, signedLineDelta, signedSum } from './port-web-diff.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -352,6 +353,41 @@ for (const f of man.portDomUI3B ?? []) {
   if (!web) continue;
   pdWebB++;
   if (sha256(web) !== f.webSha256 || web.length !== f.webBytes) fail(`WEB ${f.src} (portDomUI3B) ${sha256(web)}/${web.length} ≠ manifest ${f.webSha256}/${f.webBytes}`);
+  // R-CLAUDE-D5-I18N-MANIFEST-2 r5 (ustalenie 1 Final Control r4, wariant a): port − web = onlyPort + odziedziczone.
+  // „odziedziczone” = linie różniące się od weba, które port dostał z bazy (portBase) i których ten temat nie rusza;
+  // każda ma znak, linię i klasę. Bramka: (1) liczby jawne, (2) klasy sumują się, każda użyta ma uzasadnienie,
+  // (3) per linia: różnica port−web (znakowana) = suma onlyPort + odziedziczone; rozjazd = czerwień z nazwą pliku.
+  const inhE = Array.isArray(f.odziedziczone) ? f.odziedziczone : [];
+  const inhKl = f.odziedziczoneKlasy ?? {};
+  const inhUz = f.odziedziczoneUzasadnienia ?? {};
+  const onlyN = (f.onlyPort ?? []).length;
+  if (f.odziedziczoneCount !== inhE.length) fail(`WYŁĄCZENIA ${f.path} (portDomUI3B): odziedziczoneCount=${f.odziedziczoneCount} ≠ wpisów odziedziczone ${inhE.length}`);
+  if (f.wylaczeniaRazem !== (f.onlyPortCount ?? 0) + inhE.length) fail(`WYŁĄCZENIA ${f.path} (portDomUI3B): wylaczeniaRazem=${f.wylaczeniaRazem} ≠ onlyPortCount ${f.onlyPortCount ?? 0} + odziedziczone ${inhE.length}`);
+  const perKl = {};
+  for (const [, , k] of inhE) perKl[k] = (perKl[k] ?? 0) + 1;
+  const sumKl = Object.values(inhKl).reduce((s, n) => s + n, 0);
+  if (sumKl !== f.odziedziczoneCount) fail(`UZASADNIENIE ${f.path} (portDomUI3B): suma klas odziedziczonych ${sumKl} ≠ odziedziczoneCount ${f.odziedziczoneCount}`);
+  for (const k of new Set([...Object.keys(perKl), ...Object.keys(inhKl)])) {
+    if ((perKl[k] ?? 0) !== (inhKl[k] ?? 0)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa odziedziczona ${k}: wpisów ${perKl[k] ?? 0}, odziedziczoneKlasy ${inhKl[k] ?? 0}`);
+  }
+  for (const k of Object.keys(perKl)) {
+    const t = Object.prototype.hasOwnProperty.call(inhUz, k) ? inhUz[k] : undefined;
+    if (typeof t !== 'string' || t.trim().length < 40) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa odziedziczona ${k} bez uzasadnienia`);
+    else if (/POZOSTA/i.test(t)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa odziedziczona ${k} ma etykietę „pozostałość” zamiast powodu`);
+  }
+  for (const k of Object.keys(inhUz)) if (!Object.prototype.hasOwnProperty.call(perKl, k)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa odziedziczona ${k} w uzasadnieniach nie występuje we wpisach`);
+  const pmwL = signedLineDelta(buf.toString('utf8'), web.toString('utf8'));
+  const expL = signedSum([...(f.onlyPort ?? []), ...inhE.map(([s, l]) => [s, l])]);
+  const rozjazd = [];
+  for (const l of new Set([...pmwL.keys(), ...expL.keys()])) {
+    const a = pmwL.get(l) ?? 0;
+    const b = expL.get(l) ?? 0;
+    if (a !== b) rozjazd.push(`${a > b ? 'bez wpisu' : 'martwe'} ${a - b > 0 ? '+' : ''}${a - b} ${JSON.stringify(l).slice(0, 90)}`);
+  }
+  const sumAbs = [...pmwL.values()].reduce((s, v) => s + Math.abs(v), 0);
+  if (rozjazd.length) {
+    fail(`WYŁĄCZENIA-DIFF ${f.path} (portDomUI3B): port−web ${sumAbs} linii, zapisano ${f.wylaczeniaRazem ?? '?'} (onlyPort ${onlyN} + odziedziczone ${inhE.length}); rozbieżnych linii ${rozjazd.length}\n  ${rozjazd.slice(0, 5).join('\n  ')}`);
+  }
   const web86 = gitBlob(f.web86, f.src);
   const base = gitBlob(f.portBase, 'src-tauri/frontend-v2/' + f.path);
   if (!web86 || !base) continue;
@@ -388,21 +424,6 @@ if (man.portDomUI3B) console.log(`verify-repin-ui3-copies: portDomUI3B plików=$
 // które nie są w żadnym innym manifeście. Bramki: SHA (postać po pinnedBytes), DISJ, WEB (sha256 źródła = pin UI-3),
 // DIFF (multizbiór port − web = onlyPort co do linii i znaku), WYŁĄCZENIA (onlyPortCount = liczba wpisów),
 // UZASADNIENIE (reason.klasy: liczby per klasa sumują się do onlyPortCount).
-const multisetOf = (text) => {
-  const m = new Map();
-  for (const l of text.split('\n')) m.set(l, (m.get(l) ?? 0) + 1);
-  return m;
-};
-const portMinusWeb = (port, web) => {
-  const p = multisetOf(port);
-  const w = multisetOf(web);
-  const out = [];
-  for (const l of new Set([...p.keys(), ...w.keys()])) {
-    const d = (p.get(l) ?? 0) - (w.get(l) ?? 0);
-    for (let i = 0; i < Math.abs(d); i++) out.push([d > 0 ? '+' : '−', l]);
-  }
-  return out;
-};
 let povSha = 0;
 let povWeb = 0;
 let povLines = 0;

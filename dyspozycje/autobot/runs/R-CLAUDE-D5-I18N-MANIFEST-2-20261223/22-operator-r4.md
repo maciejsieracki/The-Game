@@ -138,7 +138,26 @@ DEPLOY/PUSH: NIE WYKONANO
 ### K1 — metoda liczenia plików z `t()` (opis brakujący w r4)
 
 - Liczba **139 to liczba plików, nie wywołań** (r3, `18-operator-r3.md`: „Pliki z t() (alias uwzględniony): 139”; r4 pkt K1 mówi „139 plików”).
-- Metoda (odtworzona w tej rundzie, wynik 139 zgodny): pliki `src/**/*.ts` i `*.tsx` bez plików `*.test.*`, które spełniają jedno z: (a) zawierają wywołanie `t(` (słowo zaczynające się poza `.`, `[A-Za-z0-9_$]`): **109** plików; (b) importują z `i18n` alias `t as tx` albo `t as i18nT` i wywołują ten alias: **30** plików, rozłącznych z (a). Suma **139**.
+- Metoda (odtworzona w tej rundzie, wynik 139 zgodny): pliki `src/**/*.ts` i `*.tsx` bez plików `*.test.*`, które spełniają jedno z: (a) zawierają wywołanie `t(` (słowo zaczynające się poza `.`, `[A-Za-z0-9_$]`): **108** plików; (b) importują z `i18n` alias `t as tx` albo `t as i18nT` i wywołują ten alias: **31** plików, rozłącznych z (a). Suma **139**. (Korekta r5, ustalenie 7 FC r4: wcześniej podano 109/30; zmierzone 108/31.)
 - Wywołań `(t|tryT|tx)(` w `src/**/*.ts(x)`: **4267** wystąpień (`grep -o`), to inna miara i nie jest liczbą 139. Wywołanie `tryT(` nie wchodzi do metody 139.
 - Plików z importem z `i18n` (dowolna forma importu): **131**. To osobna miara, nie była użyta do liczby 139.
 - Metoda nie zmienia liczb w manifestach ani w ledgerze; jest tylko opisana.
+
+## KOREKTA R5 — port − web dla portDomUI3B (ustalenia 1 i 7 Final Control r4)
+
+Poprzednie liczby K3 w tym raporcie były miarą DELTA względem `portBase` (dde5e90), nie różnicą port − web. Poniżej miara port − web (wielozbiór znakowany, web = `9b019a7d8:gra/src/ui/*`, port = `pinnedBytes`):
+
+| plik | port − web (linii) | onlyPort (delta) | odziedziczone (z bazy) | wylaczeniaRazem | skompensowane pary |
+|---|---:|---:|---:|---:|---:|
+| src/ui/armyStackHud.ts | 5 | 0 | 5 | 5 | 0 |
+| src/ui/siegeMapPanel.ts | 70 | 5 | 67 | 72 | 1 |
+| src/ui/unitRecruitCard.ts | 42 | 0 | 42 | 42 | 0 |
+| src/ui/newGameFlow.ts | 620 | 467 | 163 | 630 | 5 |
+| src/ui/empireDetailTypes.ts | 72 | 0 | 72 | 72 | 0 |
+| razem | 809 | 472 | 349 | 821 | 6 |
+
+Odziedziczone = linie port − web, których nie obejmuje onlyPort (różnica port − web minus onlyPort, ze znakiem). Pochodzą z różnicy bazy portu dde5e90 wobec weba 86d510c6 (oraz świadomie nieprzeniesionych zmian weba, onlyWeb), a ta partia ich nie rusza. Każda ma znak, linię i klasę regułową (`odziedziczone`), a liczby per klasa i uzasadnienia są w `odziedziczoneKlasy` i `odziedziczoneUzasadnienia`.
+
+Pary skompensowane: dla 6 linii wpis onlyPort i wpis odziedziczony mają przeciwne znaki i znoszą się w różnicy port − web. Obie strony są w liczniku, więc `wylaczeniaRazem` (821) = |port − web| (809) + 2 × 6 skompensowanych par. Gate sprawdza równość znakowaną per linia, więc ta różnica nie ukrywa linii.
+
+Brakujące w r4 wpisy K3 (pkt 1 FC r4): „153 linie poza licznikiem” dla newGameFlow to uproszczenie (620 − 467). Dokładnie: 163 wpisy odziedziczone w 153 liniach, 5 par skompensowanych. Rozstrzygnięcie: wariant a (domyślny) — linie dopisane do manifestu, bramka DIFF sprawdza port − web = onlyPort + odziedziczone per linia (verify-repin-ui3-copies.mjs), test M13–M16. Wariant b (semantyka delta jako decyzja działu) nie został wybrany.
