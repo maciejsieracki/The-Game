@@ -504,7 +504,8 @@ async function boot(): Promise<void> {
   };
 
   const startButton = async () => {
-    if (flow) return;
+    // `newGame.disabled` też chroni okres między kliknięciem a przypisaniem `flow` (await importu): drugi klik nie otwiera drugiego kreatora.
+    if (flow || newGame.disabled) return;
     newGame.disabled = true;
     setStatus(() => t('start-opening-wizard'));
     try {
@@ -554,11 +555,13 @@ async function boot(): Promise<void> {
             activeGeneration = sessionGeneration;
             activeAttempt = attempt;
             flow?.hideNewGameFlow();
+            flow = null;
             startLock.unlock();
             presentSession(state, rendered);
           } catch (error) {
             if (attempt !== latestStartAttempt) return;
             flow?.hideNewGameFlow();
+            flow = null;
             startLock.unlock();
             focusPanels.unmount();
             app.replaceChildren(
@@ -569,6 +572,16 @@ async function boot(): Promise<void> {
         },
       });
     } catch (error) {
+      // Błąd po przypisaniu `flow` albo po dodaniu nakładki do DOM: `flow` zerujemy (inaczej `if (flow) return;` blokuje
+      // każde kolejne otwarcie), a częściowo zbudowaną nakładkę ukrywamy (`hideNewGameFlow` zostawia ją w DOM z display:none
+      // i kolejne `showNewGameFlow` ją przebudowuje). Błąd `hideNewGameFlow` nie może przerwać odblokowania przycisku.
+      const partial = flow;
+      flow = null;
+      try {
+        partial?.hideNewGameFlow();
+      } catch {
+        // Nakładka mogła nie powstać; odblokowanie niżej musi się wykonać mimo to.
+      }
       startLock.unlock();
       newGame.disabled = false;
       setStatus(() => t('start-wizard-open-failed', { message: errorText(error) }));
