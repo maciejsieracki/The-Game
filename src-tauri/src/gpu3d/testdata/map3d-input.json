@@ -151,7 +151,9 @@
  },
  {
   "kind": "keyDown",
-  "key": " "
+  "key": " ",
+  "code": "",
+  "repeat": false
  },
  {
   "kind": "keyDown",
