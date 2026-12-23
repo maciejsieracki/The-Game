@@ -29,3 +29,11 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; progi bez zmian; bez gra/, src-tauri i engine; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji. Decyzja produktowa lub zmiana progu = DECISION_REQUIRED.
 ## ŚRODOWISKO
 Równolegle działają dwa inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-sceny4, nie zmieniaj cudzych katalogów ani procesów. Duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+## RUNDA 2 (kontrolna po scaleniu), dopisana 2026-12-23
+Wyzwalacz: SCENA-STREFY jest na wip, a kolejka scaleń scen dopuszcza ten temat. Scalenie 8e6786c6c60e86a570c52f8d7d16230033e1c148 zawiera wip 2bd7c4077, D1-25+36 (referencja llvmpipe bez MSAA dla clouds_low i clouds_medium) oraz D1-8 (checkDrawOrder w entry.ts, ROI rzek). Konflikty rozwiązane przez zachowanie obu stron; nowe sceny są na końcu list. Baza rundy: 8e6786c6c60e86a570c52f8d7d16230033e1c148.
+Kryteria rundy 2 (kryteria rundy 1 obowiązują nadal, a kryterium 4 w części o clouds_low i clouds_medium jest już spełnione przez D1-36):
+R2-1. Cztery nowe sceny (fog_objects, borders_multi, unit_moved, unit_march) przechodzą w medium i high razem z checkDrawOrder; ich negatywy dają FAIL z ROI. Negatyw, który usuwa lub przesuwa obiekt portu, ma działać z polem webOnlyAllowed (CHANGED_OBJECTS_ENV w tests/gpu_web_compare.rs); FAIL ma pochodzić z obrazu, nie z kolejności.
+R2-2. README, komentarze yml i nagłówki zgodne ze stanem: 42 sceny, wszystkie na liście high; usunięte nieaktualne zdania o clouds_low i clouds_medium poza listą high i o FAIL referencji. Opisana jest scena cities-size (brakujący opis w README).
+R2-3. Dotychczasowe sceny bez regresji: run.sh all medium rc=0 i all high rc=0 (po 42 sceny), check-reference.sh, komplet bramek z rundy 1.
+Allowlista jak w rundzie 1.
