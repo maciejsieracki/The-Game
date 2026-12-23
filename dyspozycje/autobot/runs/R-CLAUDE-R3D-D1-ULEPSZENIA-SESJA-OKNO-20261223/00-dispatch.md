@@ -34,3 +34,7 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; progi web_compare bez zmian; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji. Decyzja produktowa = DECISION_REQUIRED.
 ## ŚRODOWISKO
 Równolegle działają dwa inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-ulepszenia, nie zmieniaj cudzych katalogów ani procesów, pomiary czasu powtarzaj i podawaj medianę. Duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+## DOPISEK RUNDY 2 (po przebazowaniu, 2026-12-23)
+Runda 1: Final Control PASS-WITH-NOTES na 94131b7cb (baza 15998fa0c). Przebazowano na wip 4a0c6d4dc1936099598d240fccb171506a699bc1; to jest teraz baza do oceny diffu. W src-tauri/src/gpu3d/scene.rs był konflikt z pracą działu D2 (lista importów, pola SessionScene, konstruktor), rozwiązany przez zachowanie obu stron; cargo check z gpu3d i testami przechodzi.
+Zadanie rundy: na nowym SHA potwierdzić, że rozwiązanie konfliktu nie zgubiło ani nie zmieniło zachowania żadnej ze stron (kod i testy D2: gliding, order, spent_hover, najechanie i trasa; kod tego tematu: map_object_cache, sync_map_object_rules w load i refresh, kolejność w refresh), oraz zmierzyć pełne bramki dispatchu od nowa. Stan bazy wymaga własnego pomiaru testów okna (cargo test --features gpu3d --lib bez filtra) dla porównania liczby testów. Istniejący na bazie błąd clippy incompatible_msrv w rust-port/engine/src/bridge.rs jest poza zakresem.
