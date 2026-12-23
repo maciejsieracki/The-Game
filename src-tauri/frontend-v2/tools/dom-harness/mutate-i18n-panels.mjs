@@ -154,6 +154,27 @@ const MUTATIONS = [
     from: '${v} ${stockResourceText(k, ctx.stockLabels)}',
     to: '${v} ${ctx.stockLabels[k] ?? k}',
   },
+  {
+    id: 'M18',
+    title: 'cofnięte tłumaczenie surowca w regułach K05A (k05a-fundament.ts:134) — etykieta DTO po polsku w EN (r5, F2)',
+    file: 'src/ui/cityPanel/k05a-fundament.ts',
+    from: "stockResourceLabel: (key) => stockResourceText(key, { [key]: dtoOwn<string>(dto?.stockResourceLabelByKey, key) ?? engRules.stockResourceLabel(key) }),",
+    to: "stockResourceLabel: (key) => dtoOwn<string>(dto?.stockResourceLabelByKey, key) ?? engRules.stockResourceLabel(key),",
+  },
+  {
+    id: 'M19',
+    title: 'cofnięte tłumaczenie surowca w panelu imperium (empireDetailPanel.ts:62) — etykieta z katalogu po polsku w EN (r5, F2)',
+    file: 'src/ui/empireDetailPanel.ts',
+    from: 'const stockResourceLabel = (key: string): string => stockResourceText(key, staticCatalog().labels.stockResourceLabels);',
+    to: 'const stockResourceLabel = (key: string): string => staticCatalog().labels.stockResourceLabels[key] ?? key;',
+  },
+  {
+    id: 'M20',
+    title: 'cofnięte tłumaczenie surowca w karcie budynku (buildingAdapter.ts:197) — etykieta DTO po polsku w EN (r5, F2)',
+    file: 'src/ui/entityCards/buildingAdapter.ts',
+    from: 'const stockResourceLabel = (k: string): string => stockResourceText(k, rules.resourceLabels);',
+    to: 'const stockResourceLabel = (k: string): string => rules.resourceLabels[k] ?? k;',
+  },
 ];
 
 const only = process.argv.slice(2).filter((a) => a.startsWith('M'));

@@ -415,6 +415,21 @@
       "scene": "queue-missing-stock-title",
       "text": "title: Brakuje w magazynie: 2 Brąz, 1 Żelazo",
       "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Tytuł przycisku budowy przy brakach w magazynie (k04b-queue.ts:131): atrybut title. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "stock-resource-k05a",
+      "text": "Brąz · Żelazo · Złoto (surowiec)",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pozycja 23 (odświeżanie widoków), dodane w r5 (FC r4 F2, K6): przypadek harnessu dla wywołania zmienionego w r2–r4. Etykiety surowców z reguł K05A (k05a-fundament.ts:134, stockResourceLabel)."
+    },
+    {
+      "scene": "stock-resource-empire",
+      "text": "2 Brąz · 1 Żelazo",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pozycja 23 (odświeżanie widoków), dodane w r5 (FC r4 F2, K6): przypadek harnessu dla wywołania zmienionego w r2–r4. Magazyn państwa w panelu imperium (empireDetailPanel.ts:62, stockResourceLabel; wycinek <b> z renderMassRecruitmentSection)."
+    },
+    {
+      "scene": "stock-resource-building-card",
+      "text": "1 Brąz + 2 Żelazo — z magazynu państwa",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pozycja 23 (odświeżanie widoków), dodane w r5 (FC r4 F2, K6): przypadek harnessu dla wywołania zmienionego w r2–r4. Wiersz „Koszt budowy” karty budynku (buildingAdapter.ts:197, stockResourceLabel)."
     }
   ],
   "untranslated": []

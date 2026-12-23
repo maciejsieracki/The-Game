@@ -29,6 +29,11 @@ import { createArmyListHud } from '../../src/ui/armyListHud.ts';
 import { formatResourceUpkeepSummary, buildingStockCostChipsHtml } from '../../src/ui/cityPanel/k04-stock.ts';
 import { appendCityResourceStockStripK04b, appendRecruitMilitaryResourceStripK04b } from '../../src/ui/cityPanel/k04b-stock.ts';
 import { appendBuildActionButtonsK04b } from '../../src/ui/cityPanel/k04b-queue.ts';
+// Runda 5 (FC r4 F2, K6): moduły ze zmienionym wywołaniem stockResourceLabel, nieosiągalne z src/main.ts.
+import { setK05aFromDto, stockResourceLabel as k05aStockResourceLabel } from '../../src/ui/cityPanel/k05a-fundament.ts';
+import { renderMassRecruitmentSection } from '../../src/ui/empireDetailPanel.ts';
+import { buildingAdapter } from '../../src/ui/entityCards/buildingAdapter.ts';
+import { installBuildingCardRulesProvider, MOCK_BUILDING_CARD_RULES } from '../../src/controller/entityCardRules.ts';
 
 /** Odpowiednik odczytu tekstów w module: `redraw` czyta teksty ponownie (w bieżącym języku). */
 export interface SceneMount {
@@ -469,6 +474,77 @@ export const scenes: Scene[] = [
       };
       draw();
       return { root, redraw: draw, destroy: noop };
+    },
+  },
+  {
+    // Runda 5 (FC r4 F2, K6): k05a-fundament.ts:134 — stockResourceLabel z reguł K05A (wejście DTO bez wpisu → silnik) → stockResourceText.
+    id: 'stock-resource-k05a',
+    group: 'surowce (reguły K05A, stockResourceLabel)',
+    module: 'ui/cityPanel/k05a-fundament.ts (stockResourceLabel przez setK05aFromDto → stockResourceText)',
+    appWiring: [],
+    plExpect: ['Brąz · Żelazo · Złoto (surowiec)'],
+    enExpect: ['Bronze · Iron · Gold (resource)'],
+    mount(doc) {
+      const root = doc.createElement('div');
+      const draw = () => {
+        // Stub silnika: etykieta z DTO magazynu; dto = undefined, więc wartość daje silnik (ścieżka badana w K05A).
+        setK05aFromDto(undefined, { cfg: {} as never, rules: { stockResourceLabel: (k: string) => STOCK_LABELS_DTO[k] ?? k } as never });
+        root.textContent = ['braz', 'zelazo', 'zloto'].map((k) => k05aStockResourceLabel(k)).join(' · ');
+      };
+      draw();
+      return { root, redraw: draw, destroy: noop };
+    },
+  },
+  {
+    // Runda 5 (FC r4 F2, K6): empireDetailPanel.ts:62 — stockResourceLabel (katalog staticCatalog().labels) → stockResourceText.
+    // Wycinek: wyłącznie <b> z magazynem państwa z renderMassRecruitmentSection (reszta sekcji nie dotyczy surowców).
+    id: 'stock-resource-empire',
+    group: 'imperium: rekrutacja (magazyn państwa)',
+    module: 'ui/empireDetailPanel.ts (renderMassRecruitmentSection → stockResourceLabel, pozycja „Magazyn”)',
+    appWiring: [],
+    plExpect: ['2 Brąz · 1 Żelazo'],
+    enExpect: ['2 Bronze · 1 Iron'],
+    mount(doc) {
+      const root = doc.createElement('div');
+      const draw = () => {
+        const holder = doc.createElement('div');
+        holder.innerHTML = renderMassRecruitmentSection([], {
+          queuedCount: 0, completedCount: 0, treasury: 0, manpower: 0, stock: { braz: 2, zelazo: 1 },
+        } as never);
+        const pool = holder.querySelectorAll('.civ-emp-mass-pool b');
+        root.textContent = '';
+        root.append(pool[pool.length - 1]);
+      };
+      draw();
+      return { root, redraw: draw, destroy: noop };
+    },
+  },
+  {
+    // Runda 5 (FC r4 F2, K6): buildingAdapter.ts:197 — stockResourceLabel karty budynku (rules.resourceLabels) → stockResourceText.
+    // Wycinek: wiersz „Koszt budowy” z surowcami (ostatni wiersz sekcji cost-build).
+    id: 'stock-resource-building-card',
+    group: 'karta budynku (koszt budowy, surowce)',
+    module: 'ui/entityCards/buildingAdapter.ts (buildingAdapter, sekcja „Koszt budowy”, stockResourceLabel)',
+    appWiring: [],
+    plExpect: ['1 Brąz + 2 Żelazo — z magazynu państwa'],
+    enExpect: ['1 Bronze + 2 Iron — from state storage'],
+    mount(doc) {
+      const root = doc.createElement('div');
+      const draw = () => {
+        installBuildingCardRulesProvider(() => ({
+          ...MOCK_BUILDING_CARD_RULES, stockCost: { braz: 1, zelazo: 2 },
+          resourceLabels: { braz: STOCK_LABELS_DTO.braz, zelazo: STOCK_LABELS_DTO.zelazo },
+        }));
+        const fixture = {
+          id: 'farm_x', nazwa: 'Farma', kategoria: 'Żywność', epokaWejscia: 2, maksPoziom: 1,
+          baza: {}, przyrost: {}, nazwyPoziomow: [], wymagania: null,
+        };
+        const card = buildingAdapter(fixture as never, { city: undefined } as never);
+        const rows = card.sections.find((sec) => sec.key === 'cost-build')?.rows ?? [];
+        root.textContent = rows[rows.length - 1].value;
+      };
+      draw();
+      return { root, redraw: draw, destroy: () => installBuildingCardRulesProvider(() => MOCK_BUILDING_CARD_RULES) };
     },
   },
 ];
