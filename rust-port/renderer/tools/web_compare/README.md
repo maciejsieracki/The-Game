@@ -221,14 +221,14 @@ Measurement (llvmpipe vs Chromium SwiftShader, thresholds unchanged):
 
 | scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result | negative (failing ROI) |
 |---|---|---|---|---|---|
-| `metals` | medium | 0.25 / 0.42 / 0.9851 | metal@12,5 0.11 / 0.13 / 0.9871 | PASS | metal@10,8 SSIM 0.8234 → FAIL (rc 1) |
-| `metals` | high | 0.89 / 0.33 / 0.9734 | metal@12,5 0.95 / 0.06 / 0.9721 | PASS | metal@10,8 SSIM 0.8293 → FAIL (rc 1) |
-| `animals` | medium | 0.34 / 0.59 / 0.9804 | animal@10,8 0.17 / 0.00 / 0.9992 | PASS | animal@10,8 SSIM 0.3812 → FAIL (rc 1) |
-| `animals` | high | 0.95 / 0.47 / 0.9713 | animal@10,8 1.09 / 0.26 / **0.8597** | **FAIL** | animal@10,8 SSIM 0.4396 → FAIL (rc 1) |
-| `camps` | medium | 0.46 / 0.83 / 0.9752 | camp@12,5 0.15 / 0.14 / 0.9949 | PASS | camp@10,8 MAE 10.05, SSIM 0.4452 → FAIL (rc 1) |
-| `camps` | high | 1.15 / 0.75 / 0.9641 | camp@12,5 2.21 / 0.05 / 0.9682 | PASS | camp@10,8 MAE 10.71, SSIM 0.4857 → FAIL (rc 1) |
-| `hills` | medium | 0.25 / 0.30 / 0.9876 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS | hill@15,8 SSIM 0.7316 → FAIL (rc 1) |
-| `hills` | high | 0.90 / 0.22 / 0.9775 | hill@17,8 2.30 / 0.00 / 0.9717 | PASS | hill@15,8 SSIM 0.7693 → FAIL (rc 1) |
+| `metals` | medium | 0.10 / 0.12 / 0.9937 | metal@12,5 0.11 / 0.13 / 0.9871 | PASS | metal@10,8 SSIM 0.8234 → FAIL (rc 1) |
+| `metals` | high | 0.72 / 0.03 / 0.9810 | metal@12,5 0.95 / 0.06 / 0.9721 | PASS | metal@10,8 SSIM 0.8293 → FAIL (rc 1) |
+| `animals` | medium | 0.12 / 0.16 / 0.9913 | animal@10,8 0.17 / 0.00 / 0.9992 | PASS | animal@10,8 SSIM 0.3812 → FAIL (rc 1) |
+| `animals` | high | 0.71 / 0.04 / 0.9810 | animal@10,8 1.09 / 0.26 / **0.8597** | **FAIL** | animal@10,8 SSIM 0.4396 → FAIL (rc 1) |
+| `camps` | medium | 0.09 / 0.10 / 0.9934 | camp@12,5 0.15 / 0.14 / 0.9949 | PASS | camp@10,8 MAE 10.05, SSIM 0.4452 → FAIL (rc 1) |
+| `camps` | high | 0.75 / 0.03 / 0.9808 | camp@12,5 2.21 / 0.05 / 0.9682 | PASS | camp@10,8 MAE 10.71, SSIM 0.4857 → FAIL (rc 1) |
+| `hills` | medium | 0.16 / 0.12 / 0.9929 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS | hill@15,8 SSIM 0.7316 → FAIL (rc 1) |
+| `hills` | high | 0.80 / 0.04 / 0.9823 | hill@17,8 2.30 / 0.00 / 0.9717 | PASS | hill@15,8 SSIM 0.7693 → FAIL (rc 1) |
 
 `animals` in high: the cattle pair is 7 × 6 px on screen in a ROI of
 20 × 19 px (4 SSIM windows), so single MSAA samples decide the SSIM (0.8597).
