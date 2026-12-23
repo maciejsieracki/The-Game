@@ -1,0 +1,1520 @@
+//! Left click on the map of the 3D window
+//! (R-CLAUDE-R3D-D2-KLIK-LEWY-MAPA-20261223; web pin `07d2fbd72`).
+//!
+//! Port of the canvas `mousedown` / `mouseup` handlers (`main.ts:32213-32216`,
+//! `:32352-32719`): [`ClickTracker`] tells a click from a drag, [`click_order`]
+//! walks the branches of the handler in their order and gives the engine
+//! command of the branch that applies. An own city with units asks `main` for
+//! the choice "city or unit?" ([`super::city_pick`]). Branches that only open
+//! another web dialog (city panel, attack choice, declaration of war, foreign
+//! city / unit) or show a hint give no command: the window has neither. The
+//! full list of branches is in `tabela-klik.md` of the topic run.
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
+use civ_engine::data::units_combat::parse_units;
+use civ_engine::domain::diplomacy::is_relation_at_war;
+use civ_engine::domain::pathfinding::can_unit_occupy_city_hex;
+use civ_engine::domain::pathfinding::ruch_jednostek::{
+    compute_path, hex_distance, path_cost, RuchJednostka,
+};
+use civ_engine::domain::playable::{PlayableCity, PlayableFogSession, PlayableState};
+use civ_engine::domain::playable_movement::{
+    klucz_of, occupied_for_move, player_stack_at, ruch_jednostki_from_state,
+    unit_with_planning_stack_ruch, PlayableMoveModel,
+};
+use civ_engine::domain::recruitment::army_merge::{pick_stack_representative, StosJednostka};
+use civ_engine::domain::siege_battle_adapter::is_civilian_unit;
+use civ_engine::domain::start_reveal;
+use civ_engine::domain::types::PositionDto;
+use civ_engine::domain::{PlayerId, UnitId};
+use civ_renderer::camera::DRAG_THRESHOLD_PX;
+use civ_renderer::pick::hex::HexCoord;
+use civ_view_model::FogState;
+
+use super::camera::{CameraRig, WindowInput};
+use super::city_pick::CityPick;
+use super::plate_pick::map_target;
+use super::scene::SessionScene;
+use crate::bridge::{BridgeRequest, BridgeResult, CivEngineAdapter, EngineBridge, EngineCommand};
+
+/// `HEX_NEIGHBORS` (`units/setup.ts:595-602`): the order breaks cost ties.
+const HEX_NEIGHBORS: [(i32, i32); 6] = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)];
+
+/// A left release over the map, in CSS pixels.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MapClick {
+    pub x: f64,
+    pub y: f64,
+    /// `moveDist >= DRAG_THRESHOLD` (`main.ts:32361-32365`).
+    pub drag: bool,
+}
+
+/// `mouseDownX` / `mouseDownY` (`main.ts:32205-32216`).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct ClickTracker {
+    down: Option<(f64, f64)>,
+}
+
+impl ClickTracker {
+    /// Follows the button inputs; `Some` for a left release. A release with no
+    /// press seen by the map is nothing: the press was outside the window, was
+    /// cancelled, or a battle covered the map (`covered`) at either end.
+    pub fn on_input(
+        &mut self,
+        input: &WindowInput,
+        rig: &CameraRig,
+        covered: bool,
+    ) -> Option<MapClick> {
+        match *input {
+            // Any button: the web `mousedown` does not check it.
+            WindowInput::MouseDown { x, y, .. } => {
+                self.down = (!covered).then(|| rig.css_point(x, y));
+                None
+            }
+            WindowInput::MouseRelease { button, x, y } => {
+                let (dx, dy) = self.down.take()?;
+                if button != 0 || covered {
+                    return None;
+                }
+                let (x, y) = rig.css_point(x, y);
+                let drag = (x - dx).hypot(y - dy) >= DRAG_THRESHOLD_PX;
+                Some(MapClick { x, y, drag })
+            }
+            WindowInput::MouseUp => {
+                self.down = None;
+                None
+            }
+            _ => None,
+        }
+    }
+}
+
+/// What a click means for the engine.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ClickOrder<'a> {
+    Command(Box<EngineCommand>),
+    /// `showCityUnitPick` (`main.ts:32607-32633`).
+    CityPick {
+        city: &'a PlayableCity,
+        /// The own units in the city.
+        unit_ids: Vec<u64>,
+        /// Their representative.
+        unit_id: u64,
+    },
+}
+
+/// What a click did.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ClickEffect {
+    /// No command, or a command the engine refused: the state is as before.
+    None,
+    /// The state changed: the window reloads the frame.
+    Changed {
+        /// A unit moved, so the glide starts (`isAnimating`).
+        moved: bool,
+    },
+    /// The player has to choose between the city and its units.
+    CityPick(Box<CityPick>),
+}
+
+/// Runs a click against the engine of `scene` under one engine lock, so the
+/// decision and its (at most one) command see the same state. `pick_id` is
+/// the number of the choice this click may open.
+///
+/// # Errors
+///
+/// When the scene was not built, the engine lock is poisoned or the engine
+/// gives no values for the choice. A refused command is no error: the web
+/// shows a hint and changes nothing.
+pub fn run_click(
+    scene: &SessionScene,
+    engine: &std::sync::Mutex<EngineBridge<CivEngineAdapter>>,
+    rig: &CameraRig,
+    click: MapClick,
+    pick_id: u64,
+) -> Result<ClickEffect, String> {
+    let Some(camera) = rig.pick_camera() else {
+        return Ok(ClickEffect::None);
+    };
+    // Off the map with the city panel open: nothing (`main.ts:32390`). On it
+    // the web closes the panel or assigns a worker: the panel of the `main`
+    // window has no command for either.
+    if rig.city_panel_open() {
+        return Ok(ClickEffect::None);
+    }
+    let hit = map_target(scene, &camera, &rig.client_rect(), click.x, click.y)?;
+    let mut engine = engine
+        .lock()
+        .map_err(|_| "engine lock poisoned".to_owned())?;
+    // The click was aimed at the picture of `scene`: a session started since
+    // then is not its target.
+    let current = engine.handle(BridgeRequest::new("gpu3d-click", EngineCommand::GetState));
+    if current.map(|d| d.response.session_generation) != Ok(Some(scene.generation())) {
+        return Ok(ClickEffect::None);
+    }
+    let adapter = engine.adapter();
+    let visible = |h: HexCoord| hex_visible(scene, h);
+    let order = click_order(
+        adapter.state(),
+        adapter.fog_session(),
+        &visible,
+        hit,
+        click.drag,
+    );
+    let command = match order {
+        None => return Ok(ClickEffect::None),
+        Some(ClickOrder::Command(command)) => *command,
+        Some(ClickOrder::CityPick {
+            city,
+            unit_ids,
+            unit_id,
+        }) => {
+            let (city, generation) = (city.clone(), scene.generation());
+            let number = (pick_id, generation, adapter.state().turn);
+            // The shown frame may be older than the state.
+            let get = EngineCommand::GetRenderFrame {
+                seat: None,
+                ui: None,
+            };
+            let get =
+                BridgeRequest::new("gpu3d-city-pick", get).with_session_generation(generation);
+            let answer = engine.handle(get).map_err(|e| e.message)?;
+            let BridgeResult::RenderFrame { frame } = answer.response.result else {
+                return Err("city pick: no render frame".to_owned());
+            };
+            let pick = CityPick::new(number, &city, unit_ids, unit_id, &frame.0)
+                .ok_or_else(|| "city pick: a unit is missing in the frame".to_owned())?;
+            return Ok(ClickEffect::CityPick(Box::new(pick)));
+        }
+    };
+    let moves = |e: &EngineBridge<CivEngineAdapter>| e.adapter().last_player_move().map(|m| m.seq);
+    let before = moves(&engine);
+    match engine.handle(BridgeRequest::new("gpu3d-click", command.clone())) {
+        Ok(_) => Ok(ClickEffect::Changed {
+            moved: moves(&engine) != before,
+        }),
+        Err(e) => {
+            log::info!("gpu3d: click order {command:?} refused: {}", e.message);
+            Ok(ClickEffect::None)
+        }
+    }
+}
+
+/// `currentVisible().has(key)` of the shown frame.
+fn hex_visible(scene: &SessionScene, hex: HexCoord) -> bool {
+    let (w, h) = scene.map_size();
+    let (Ok(q), Ok(r)) = (u32::try_from(hex.q), u32::try_from(hex.r)) else {
+        return false;
+    };
+    let Some(frame) = scene.last_frame().filter(|_| q < w && r < h) else {
+        return false;
+    };
+    let index = usize::try_from(r * w + q).unwrap_or(usize::MAX);
+    !frame.viewer.fog_active || frame.fog.state.get(index) == Some(&FogState::Visible)
+}
+
+/// The order of the `mouseup` handler (`main.ts:32361-32719`) for a click
+/// on `hit` (`None` = off the map); `None` = the branch changes no state.
+#[must_use]
+pub fn click_order<'a>(
+    state: &'a PlayableState,
+    fog: &PlayableFogSession,
+    visible: &dyn Fn(HexCoord) -> bool,
+    hit: Option<HexCoord>,
+    drag: bool,
+) -> Option<ClickOrder<'a>> {
+    let me = fog.active_seat;
+    // `foundCityMode`: on from the start of the game until the first city,
+    // the player cannot leave it (`exitBuildMode`, `:16526-16532`).
+    let founding = state.is_awaiting_first_city(me);
+    if drag && !founding {
+        return None;
+    }
+    let hit = match hit {
+        Some(hit) => hit,
+        None if founding => return None,
+        None => return deselect(state).map(command_order),
+    };
+    if founding {
+        return found_city(fog, me, hit).map(command_order);
+    }
+    let board = Board::new(state, me, visible);
+    let city = state
+        .cities
+        .iter()
+        .find(|c| klucz_of(c.position) == (hit.q, hit.r));
+    let command = match city {
+        Some(city) if city.owner_id == me => match board.own_unit_selected() {
+            Some(selected) => selected.march(hit, None),
+            None => return board.city_pick(city, hit),
+        },
+        Some(city) => board
+            .own_unit_selected()?
+            .foreign_city(hit, state.oblegane.contains(&city.id)),
+        None => board.open_hex(hit),
+    };
+    command.map(command_order)
+}
+
+fn command_order<'a>(command: EngineCommand) -> ClickOrder<'a> {
+    ClickOrder::Command(Box::new(command))
+}
+
+/// `clearPlayerUnitSelection()`; nothing selected = nothing to do.
+fn deselect(state: &PlayableState) -> Option<EngineCommand> {
+    state
+        .selected_unit_id
+        .map(|_| EngineCommand::ClearSelection)
+}
+
+fn position(hex: HexCoord) -> Option<PositionDto> {
+    Some(PositionDto::new(
+        u16::try_from(hex.q).ok()?,
+        u16::try_from(hex.r).ok()?,
+    ))
+}
+
+/// `handleFoundCityMapClick` (`:16442-16449`): the lit start circle
+/// (`isInStartReveal`, `:12886-12895`) is checked here, the terrain by the
+/// engine.
+fn found_city(fog: &PlayableFogSession, me: PlayerId, hit: HexCoord) -> Option<EngineCommand> {
+    let start = fog.player_start_hex_by_owner.get(&me);
+    let lit = start_reveal::is_hex_in_start_reveal(
+        f64::from(hit.q),
+        f64::from(hit.r),
+        true,
+        start.map(|&(q, r)| (f64::from(q), f64::from(r))),
+        fog.start_reveal_radius,
+        start_reveal::hex_distance,
+    );
+    let position = Some(position(hit)?);
+    lit.then_some(EngineCommand::FoundFirstCity { position })
+}
+
+/// `unitAttackScore` (`:14436-14438`).
+fn attack_score(u: &StosJednostka) -> f64 {
+    static MELEE: OnceLock<HashMap<String, f64>> = OnceLock::new();
+    #[allow(clippy::cast_precision_loss)]
+    let table = MELEE.get_or_init(|| {
+        let units = parse_units().unwrap_or_default();
+        units
+            .into_iter()
+            .map(|r| (r.jednostka, r.melee_attack as f64))
+            .collect()
+    });
+    table.get(&u.type_id).copied().unwrap_or(0.0)
+}
+
+fn is_civilian(u: &RuchJednostka) -> bool {
+    is_civilian_unit(&u.category, u.type_id.as_deref().unwrap_or_default())
+}
+
+fn unit_id(u: &RuchJednostka) -> Option<u64> {
+    u.id.parse().ok()
+}
+
+/// The strongest unit of a stack: `pickStackRepresentative` /
+/// `pickStackLeader`.
+fn strongest<'a>(stack: &[&'a RuchJednostka]) -> Option<&'a RuchJednostka> {
+    let members: Vec<StosJednostka> = stack
+        .iter()
+        .map(|u| {
+            let type_id = u.type_id.as_deref().unwrap_or_default();
+            let mut s = StosJednostka::new(&u.id, u.owner_id, type_id, u.q, u.r);
+            s.category = u.category.clone();
+            s
+        })
+        .collect();
+    let best = pick_stack_representative(&members, &attack_score)?;
+    stack.iter().copied().find(|u| u.id == best.id)
+}
+
+/// The units as the handler sees them.
+struct Board<'a> {
+    state: &'a PlayableState,
+    me: PlayerId,
+    visible: &'a dyn Fn(HexCoord) -> bool,
+    units: Vec<RuchJednostka>,
+}
+
+/// The board with the selected unit of the player (`playerSel`).
+struct Selected<'a> {
+    board: &'a Board<'a>,
+    unit: &'a RuchJednostka,
+}
+
+impl<'a> Board<'a> {
+    fn new(state: &'a PlayableState, me: PlayerId, visible: &'a dyn Fn(HexCoord) -> bool) -> Self {
+        Self {
+            state,
+            me,
+            visible,
+            units: ruch_jednostki_from_state(state),
+        }
+    }
+
+    fn mine(&self, u: &RuchJednostka) -> bool {
+        u64::try_from(u.owner_id) == Ok(self.me.get())
+    }
+
+    fn own_unit_selected(&'a self) -> Option<Selected<'a>> {
+        let id = self.state.selected_unit_id?;
+        let unit = self.units.iter().find(|u| unit_id(u) == Some(id))?;
+        self.mine(unit).then_some(Selected { board: self, unit })
+    }
+
+    /// `playerIsAtWarWith` (`:13146-13149`; the state has no barbarians).
+    fn at_war_with(&self, owner: i64) -> bool {
+        let Ok(owner) = u64::try_from(owner) else {
+            return true;
+        };
+        let diplomacy = &self.state.war.diplomacy;
+        diplomacy
+            .relation(self.me, PlayerId::new(owner))
+            .is_some_and(is_relation_at_war)
+    }
+
+    /// Own city, nothing selected (`:32606-32636`): the choice between the
+    /// city and `visibleStackOnHex`. An empty city opens its panel in the
+    /// web; `main` has none yet, so nothing.
+    fn city_pick<'s>(&self, city: &'s PlayableCity, hit: HexCoord) -> Option<ClickOrder<'s>> {
+        let stack: Vec<&RuchJednostka> = self
+            .units
+            .iter()
+            .filter(|u| (u.q, u.r) == (hit.q, hit.r) && self.mine(u) && !u.in_garnizon)
+            .collect();
+        Some(ClickOrder::CityPick {
+            city,
+            unit_id: unit_id(strongest(&stack)?)?,
+            unit_ids: stack.into_iter().filter_map(unit_id).collect(),
+        })
+    }
+
+    /// A hex without a city (`:32671-32718`).
+    fn open_hex(&self, hit: HexCoord) -> Option<EngineCommand> {
+        let stack: Vec<&RuchJednostka> = self
+            .units
+            .iter()
+            .filter(|u| (u.q, u.r) == (hit.q, hit.r))
+            .collect();
+        let selected = self.own_unit_selected();
+        match (strongest(&stack), selected) {
+            (Some(own), Some(sel)) if self.mine(own) => {
+                if sel.unit.id != own.id && (sel.unit.q, sel.unit.r) != (own.q, own.r) {
+                    return sel.march(hit, None);
+                }
+                self.select(own)
+            }
+            (Some(own), None) if self.mine(own) => self.select(own),
+            (Some(foreign), Some(sel)) => sel.foreign_unit(hit, foreign),
+            // Nothing (valid) selected: a stale selection goes, otherwise the
+            // web opens a dialog (`offerForeignUnitInteraction`).
+            (Some(_), None) => deselect(self.state),
+            (None, sel) => sel?.march(hit, None),
+        }
+    }
+
+    fn select(&self, unit: &RuchJednostka) -> Option<EngineCommand> {
+        let unit_id = unit_id(unit)?;
+        Some(EngineCommand::SelectUnit { unit_id })
+    }
+}
+
+impl Selected<'_> {
+    /// `planMarchTo(destQ, destR, attackUnitId?)` (`:31213-31298`): the
+    /// refusals the engine command does not make itself, i.e. a besieging
+    /// unit (`:31231-31238`) and a target in the fog (`:31248-31251`).
+    fn march(&self, dest: HexCoord, attack_unit_id: Option<u64>) -> Option<EngineCommand> {
+        let board = self.board;
+        let unit_id = unit_id(self.unit)?;
+        let besieges = &board.state.oblega_city_by_unit;
+        if besieges.contains_key(&UnitId::new(unit_id)) {
+            return None;
+        }
+        let foreign_there = board
+            .units
+            .iter()
+            .any(|u| (u.q, u.r) == (dest.q, dest.r) && !board.mine(u));
+        if foreign_there && !(board.visible)(dest) {
+            return None;
+        }
+        Some(EngineCommand::MoveUnit {
+            unit_id,
+            destination: position(dest)?,
+            attack_unit_id,
+        })
+    }
+
+    /// Movement left of the whole stack (`planningStackRuchLeft`).
+    fn mover(&self) -> RuchJednostka {
+        let stack = player_stack_at(&self.board.units, self.unit);
+        unit_with_planning_stack_ruch(self.unit, &stack)
+    }
+
+    /// A foreign unit on an open hex (`:32683-32706`). Next to the unit the
+    /// web opens the pre-battle window, without a war the declaration of war:
+    /// neither exists here, so nothing is sent.
+    fn foreign_unit(&self, hit: HexCoord, target: &RuchJednostka) -> Option<EngineCommand> {
+        let near = hex_distance(self.unit.q, self.unit.r, hit.q, hit.r) <= 1;
+        if near || self.mover().ruch_left <= 0.0 || !self.board.at_war_with(target.owner_id) {
+            return None;
+        }
+        self.march(hit, unit_id(target))
+    }
+
+    /// A foreign city (`:32578-32604`): an attack (`resolveEnemyCityClick`)
+    /// needs a web window and sends nothing, otherwise the unit marches to
+    /// the cheapest hex next to the city.
+    fn foreign_city(&self, city: HexCoord, besieged: bool) -> Option<EngineCommand> {
+        if !(self.board.visible)(city) || self.attacks_city(city, besieged) {
+            return None;
+        }
+        self.march(self.hex_next_to(city)?, None)
+    }
+
+    /// `isMilitaryAction` of `resolveEnemyCityClick`
+    /// (`map-attack-city.ts:106-190`) for the selected unit. A stack here is
+    /// all units of one owner on one hex, none of them embarked.
+    fn attacks_city(&self, city: HexCoord, besieged: bool) -> bool {
+        let next_to = |u: &RuchJednostka| hex_distance(u.q, u.r, city.q, city.r) == 1;
+        let owner_at_city = |u: &RuchJednostka| {
+            let home = self.board.state.cities.iter();
+            home.filter(|c| klucz_of(c.position) == (city.q, city.r))
+                .any(|c| u64::try_from(u.owner_id) == Ok(c.owner_id.get()))
+        };
+        // `siege_panel`: any unit of another owner next to a besieged city.
+        if besieged
+            && self
+                .board
+                .units
+                .iter()
+                .any(|u| next_to(u) && !owner_at_city(u))
+        {
+            return true;
+        }
+        if !next_to(self.unit) {
+            return false;
+        }
+        let fit: Vec<&RuchJednostka> = player_stack_at(&self.board.units, self.unit)
+            .into_iter()
+            .filter(|u| u.ruch_left > 0.0 && !is_civilian(u))
+            .collect();
+        if is_civilian(self.unit) {
+            // `armyLeaderForSelection`: the army of a selected scout attacks.
+            return !fit.is_empty();
+        }
+        // The unit itself, or the only one of its stack that can (`resolveAttacker`).
+        fit.iter().any(|u| u.id == self.unit.id) || fit.len() == 1
+    }
+
+    /// `pickMarchHexAdjacentToCity` (`:13332-13350`).
+    fn hex_next_to(&self, city: HexCoord) -> Option<HexCoord> {
+        let state = self.board.state;
+        let model = PlayableMoveModel::from_state(state);
+        let stack: Vec<UnitId> = player_stack_at(&self.board.units, self.unit)
+            .into_iter()
+            .filter_map(|u| unit_id(u).map(UnitId::new))
+            .collect();
+        let blocked = occupied_for_move(state, self.unit.owner_id, &stack).blocked;
+        let mover = self.mover();
+        let mut best: Option<(f64, HexCoord)> = None;
+        for (dq, dr) in HEX_NEIGHBORS {
+            let (q, r) = (city.q + dq, city.r + dr);
+            if model.mapa.get((q, r)).is_none()
+                || !can_unit_occupy_city_hex(self.unit.owner_id, q, r, &model.miasta)
+            {
+                continue;
+            }
+            let (fq, fr) = (f64::from(q), f64::from(r));
+            let path = compute_path(&mover, &model.mapa, fq, fr, &blocked, None);
+            let cost = path_cost(&path, &model.mapa, None);
+            if !path.is_empty() && !best.is_some_and(|(least, _)| cost >= least) {
+                best = Some((cost, HexCoord::new(q, r)));
+            }
+        }
+        best.map(|(_, hex)| hex)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::mpsc::{self, Receiver};
+    use std::sync::{Arc, Mutex};
+
+    use serde_json::{json, Value};
+
+    use crate::bridge::BridgeResponse;
+    use crate::gpu3d::city_pick::{answer, FromMain, ToMain};
+    use crate::gpu3d::pacing::{FramePlan, LoopCmd, LoopState};
+    use crate::gpu3d::runtime::{
+        handle_cmd, test_battle, test_draw_is_fresh, test_move_anim, test_open_battle,
+        test_reload_world, test_scene, test_to_main, test_world, tick_frame, LoopStats, World,
+    };
+    use crate::gpu3d::surface::SurfacePhase;
+    use crate::gpu3d::window_keys::MapKey;
+    use crate::gpu3d::{parse_input, Gpu3dHandle, SurfaceSlot, UI_WINDOW_LABEL, WINDOW_LABEL};
+
+    type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
+
+    /// CSS size of the window; the gestures of `testdata/map-click.json` are
+    /// made at its centre.
+    const CSS: (f64, f64) = (800.0, 500.0);
+    const SCOUT: u64 = 1;
+    const WARRIOR: u64 = 2;
+    /// Unit and city of owner 30.
+    const FOE: u64 = 3;
+    const ROME: (i32, i32) = (126, 63);
+    const OSTIA: (i32, i32) = (121, 64);
+
+    /// One gesture. The node test `map3dInput.test.mjs` plays `events` as DOM
+    /// events on the real `input.js` and checks that it sends `sent`.
+    #[derive(serde::Deserialize)]
+    struct Gesture {
+        name: String,
+        dpr: f64,
+        sent: Vec<Value>,
+    }
+
+    fn battle() -> civ_view_model::BattleViewDto {
+        use civ_renderer::battle::field::{BF_COLS, BF_ROWS};
+        let tiles = vec![0; usize::try_from(BF_COLS * BF_ROWS).expect("grid")];
+        let battle = serde_json::from_value(json!({ "setup": {
+            "grid": { "cols": BF_COLS, "rows": BF_ROWS, "tiles": tiles },
+            "desertPalette": false, "siege": false, "siegeCiv": "", "deploy": null,
+            "playerSide": civ_view_model::BattleSide::Atk, "units": [],
+            "fort": { "kind": "none", "towerMaterial": null, "towerRows": [] }
+        }}));
+        battle.expect("battle")
+    }
+
+    fn send(engine: &SharedEngine, cmd: EngineCommand) -> BridgeResponse {
+        let mut engine = engine.lock().expect("engine lock");
+        let dispatch = engine.handle(BridgeRequest::new("gpu3d-click-test", cmd));
+        dispatch.expect("command").response
+    }
+
+    fn new_engine() -> SharedEngine {
+        Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())))
+    }
+
+    /// The default game after the first city: scout and warrior in Rome.
+    fn save() -> Value {
+        static SAVE: OnceLock<Value> = OnceLock::new();
+        let save = SAVE.get_or_init(|| {
+            let engine = new_engine();
+            let params = Default::default();
+            send(&engine, EngineCommand::CreateSession { params });
+            send(&engine, EngineCommand::FoundFirstCity { position: None });
+            let save = send(&engine, EngineCommand::SaveGame).save_game;
+            serde_json::from_str(&save.expect("save")).expect("json")
+        });
+        save.clone()
+    }
+
+    /// Puts the units on other hexes of the save.
+    fn place(save: &mut Value, units: &[(u64, (i32, i32))]) {
+        for list in ["/state/units", "/playable/state/units"] {
+            let all = save.pointer_mut(list).and_then(Value::as_array_mut);
+            for unit in all.expect("units") {
+                for (id, (x, y)) in units {
+                    if unit["id"] == json!(id) {
+                        unit["position"] = json!({ "x": x, "y": y });
+                    }
+                }
+            }
+        }
+    }
+
+    fn at_war(save: &mut Value) {
+        let path = "/state/war/rustDiplomacyState/relations/1_30/status";
+        *save.pointer_mut(path).expect("relation") = json!("wojna");
+    }
+
+    fn no_movement(save: &mut Value, id: u64) {
+        let units = save.pointer_mut("/playable/state/units");
+        for unit in units.and_then(Value::as_array_mut).expect("units") {
+            if unit["id"] == json!(id) {
+                unit["movement"] = json!(0);
+            }
+        }
+    }
+
+    /// The 3D window without its surface: page payloads go through the
+    /// command (`parse_input`, [`Gpu3dHandle::take`]) into the functions of
+    /// one iteration of the loop.
+    struct Window {
+        engine: SharedEngine,
+        handle: Gpu3dHandle,
+        rx: Receiver<LoopCmd>,
+        state: LoopState,
+        rig: CameraRig,
+        world: World,
+        dpr: f64,
+        now: f64,
+    }
+
+    impl Window {
+        fn open(engine: SharedEngine, generation: u64, dpr: f64) -> Self {
+            let (tx, rx) = mpsc::channel();
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let size = ((CSS.0 * dpr) as u32, (CSS.1 * dpr) as u32);
+            let scene = SessionScene::load(Arc::clone(&engine), generation).expect("scene");
+            let mut rig = CameraRig::new(size.0, size.1);
+            rig.apply(&WindowInput::ScaleFactor { scale: dpr });
+            let (w, h) = scene.map_size();
+            rig.set_map(w, h, generation);
+            rig.set_founding(scene.awaiting_first_city().expect("engine"));
+            let mut state = LoopState::new(size.0, size.1);
+            state.frame_ready();
+            let stats = LoopStats::default();
+            let mut world = test_world(scene);
+            test_to_main(&mut world, &stats.city_pick);
+            Self {
+                engine,
+                handle: Gpu3dHandle {
+                    tx: Mutex::new(tx),
+                    join: Mutex::new(None),
+                    stats: Arc::new(Mutex::new(stats)),
+                    surface: Mutex::new(SurfaceSlot {
+                        phase: SurfacePhase::default(),
+                        start: None,
+                    }),
+                },
+                rx,
+                state,
+                rig,
+                world,
+                dpr,
+                now: 0.0,
+            }
+        }
+
+        fn load(save: &Value, dpr: f64) -> Self {
+            let engine = new_engine();
+            let save = save.to_string();
+            let generation = send(&engine, EngineCommand::LoadGame { save }).session_generation;
+            Self::open(engine, generation.expect("generation"), dpr)
+        }
+
+        /// A game with the units of `units` on other hexes.
+        fn with(units: &[(u64, (i32, i32))]) -> Self {
+            let mut save = save();
+            place(&mut save, units);
+            Self::load(&save, 1.0)
+        }
+
+        fn read<T>(&self, f: impl FnOnce(&PlayableState) -> T) -> T {
+            let engine = self.engine.lock().expect("engine lock");
+            f(engine.adapter().state())
+        }
+
+        fn selected(&self) -> Option<u64> {
+            self.read(|s| s.selected_unit_id)
+        }
+
+        fn unit_at(&self, id: u64) -> (i32, i32) {
+            self.read(|s| {
+                let unit = s.units.iter().find(|u| u.id.get() == id);
+                klucz_of(unit.expect("unit").position)
+            })
+        }
+
+        /// Planned march of a unit: destination and attack target.
+        fn plan_of(&self, id: u64) -> Option<((i32, i32), Option<u64>)> {
+            self.read(|s| {
+                let plan = s.planned_marches.iter().find(|p| p.unit_id.get() == id)?;
+                Some((
+                    (plan.dest_q, plan.dest_r),
+                    plan.attack_unit_id.map(|t| t.get()),
+                ))
+            })
+        }
+
+        /// Selects like the UI does, and shows it.
+        fn select(&mut self, unit_id: u64) {
+            let r = send(&self.engine, EngineCommand::SelectUnit { unit_id });
+            let generation = r.session_generation.expect("generation");
+            self.handle.send(LoopCmd::SessionChanged { generation });
+            assert!(matches!(self.frame(), FramePlan::Reload { .. }));
+            assert_eq!(test_scene(&self.world).selected_unit(), Some(unit_id));
+        }
+
+        /// Turns the camera so that the centre of the window shows `hex`.
+        fn aim(&mut self, hex: (i32, i32)) {
+            for dist in [9.0, 7.0, 12.0, 16.0, 22.0] {
+                let (q, r) = hex;
+                let dist = Some(dist);
+                self.rig.apply(&WindowInput::FocusHex { q, r, dist });
+                if self.target() == Some(hex) {
+                    return;
+                }
+            }
+            panic!("{hex:?} is not under the cursor: {:?}", self.target());
+        }
+
+        /// Looks past the edge of the map.
+        fn aim_off_map(&mut self) {
+            let (q, r, dist) = (-60, -60, Some(9.0));
+            self.rig.apply(&WindowInput::FocusHex { q, r, dist });
+            assert_eq!(self.target(), None);
+        }
+
+        fn target(&self) -> Option<(i32, i32)> {
+            self.target_at(CSS.0 / 2.0)
+        }
+
+        /// The hex under the CSS point `x` in the middle row of the window.
+        fn target_at(&self, x: f64) -> Option<(i32, i32)> {
+            let camera = self.rig.pick_camera().expect("camera");
+            let (scene, rect) = (test_scene(&self.world), self.rig.client_rect());
+            let hit = map_target(scene, &camera, &rect, x, CSS.1 / 2.0);
+            hit.expect("pick").map(|h| (h.q, h.r))
+        }
+
+        /// The page sends `payload`; it is for the 3D window only.
+        fn page(&self, payload: &Value) {
+            let key = MapKey::from_payload(WINDOW_LABEL, payload);
+            let input = parse_input(WINDOW_LABEL, payload.clone()).expect("payload");
+            let to_main = |_: &str, key| Err(format!("{key:?} went to main"));
+            self.handle.take(key, input, to_main).expect("taken");
+        }
+
+        /// The page sends the payloads of `name`.
+        fn gesture(&mut self, name: &str) {
+            let all: Vec<Gesture> =
+                serde_json::from_str(include_str!("testdata/map-click.json")).expect("fixture");
+            let gesture = all.iter().find(|g| g.name == name && g.dpr == self.dpr);
+            for payload in &gesture.expect("gesture").sent {
+                self.page(payload);
+            }
+        }
+
+        /// The commands of one iteration of the loop.
+        fn drain(&mut self) {
+            while let Ok(cmd) = self.rx.try_recv() {
+                let (world, rig, state) = (&mut self.world, &mut self.rig, &mut self.state);
+                handle_cmd(state, world, rig, &self.engine, cmd, |e| panic!("{e}"));
+            }
+        }
+
+        /// One iteration of the loop up to the plan of the frame.
+        fn tick(&mut self) {
+            let dt = 0.05;
+            self.now += dt;
+            self.drain();
+            let (world, rig, state) = (&mut self.world, &mut self.rig, &mut self.state);
+            tick_frame(state, world, rig, (dt, self.now), true, &mut |e| {
+                panic!("{e}")
+            });
+        }
+
+        /// One iteration of the loop.
+        fn frame(&mut self) -> FramePlan {
+            self.tick();
+            let plan = self.state.plan();
+            if let FramePlan::Reload { generation } = plan {
+                let (world, rig) = (&mut self.world, &mut self.rig);
+                test_reload_world(world, rig, &self.engine, generation, self.now);
+            }
+            self.state.frame_ready();
+            assert!(test_draw_is_fresh(&self.world), "the next frame is stale");
+            assert_eq!(
+                test_scene(&self.world).selected_unit(),
+                self.selected(),
+                "the frame shows the selection of the engine"
+            );
+            plan
+        }
+
+        /// A click on `hex` and the frame after it.
+        fn click(&mut self, hex: (i32, i32)) -> FramePlan {
+            self.aim(hex);
+            self.state.frame_ready();
+            self.gesture("click");
+            self.frame()
+        }
+
+        /// What the loop sends to `main`.
+        fn events(&mut self) -> Vec<Value> {
+            let events = test_to_main(&mut self.world, &self.handle.stats().city_pick);
+            let json = |e: &ToMain| serde_json::to_value(e).expect("event");
+            events.iter().map(json).collect()
+        }
+
+        /// `main` answers through the command; the window that comes to front.
+        fn answer(&self, payload: &Value) -> Option<&'static str> {
+            assert_eq!(FromMain::from_payload(WINDOW_LABEL, payload), None);
+            assert!(parse_input(WINDOW_LABEL, payload.clone()).is_err());
+            let from_main = FromMain::from_payload(UI_WINDOW_LABEL, payload);
+            answer(&self.handle.stats().city_pick, from_main.expect("answer"))
+        }
+
+        fn gliding(&self) -> bool {
+            test_move_anim(&self.world).is_some()
+        }
+
+        fn end_glide(&mut self) {
+            for _ in 0..200 {
+                if !self.gliding() {
+                    return;
+                }
+                self.frame();
+            }
+            panic!("the glide never ends");
+        }
+
+        /// The click changed nothing: same game, no reload, no glide.
+        fn refuses(&mut self, hex: (i32, i32), what: &str) {
+            let before = self.read(PlayableState::clone);
+            let plan = self.click(hex);
+            let after = self.read(PlayableState::clone);
+            assert!(before == after, "{what}: the state changed");
+            assert_eq!(plan, FramePlan::Present, "{what}");
+            assert!(!self.gliding(), "{what}");
+        }
+    }
+
+    fn reloaded(plan: FramePlan) -> bool {
+        matches!(plan, FramePlan::Reload { .. })
+    }
+
+    /// `DRAG_THRESHOLD` in CSS pixels at two display scales, the other mouse
+    /// buttons, a release without a press and a cancelled press.
+    #[test]
+    fn only_a_left_click_below_the_drag_threshold_selects() {
+        let a = (128, 60);
+        let mut save = save();
+        place(&mut save, &[(SCOUT, a), (WARRIOR, a)]);
+        for dpr in [1.0, 1.5] {
+            let mut w = Window::load(&save, dpr);
+            w.aim(a);
+            for gesture in ["drag", "right", "middle", "release", "cancel"] {
+                w.gesture(gesture);
+                w.frame();
+                assert_eq!(w.selected(), None, "{gesture} @{dpr}");
+                // The release also ends the drag of the camera.
+                let camera = w.rig.focus_state();
+                for x in [10.0, 90.0, 300.0] {
+                    w.page(&json!({ "kind": "mouseMove", "x": x, "y": 20.0 }));
+                }
+                w.frame();
+                assert_eq!(w.rig.focus_state(), camera, "{gesture} @{dpr}");
+            }
+            w.aim(a);
+            w.gesture("below");
+            assert!(reloaded(w.frame()));
+            assert_eq!(w.selected(), Some(WARRIOR), "below @{dpr}");
+        }
+    }
+
+    /// The representative of a stack is its strongest fighter, also when
+    /// another unit of the stack is selected; the selection is shown by the
+    /// next frame and the camera stays.
+    #[test]
+    fn click_on_an_own_stack_selects_its_representative() {
+        let a = (128, 60);
+        let mut w = Window::with(&[(SCOUT, a), (WARRIOR, a)]);
+        w.aim(a);
+        let camera = w.rig.focus_state();
+        assert!(reloaded(w.click(a)));
+        assert_eq!(w.selected(), Some(WARRIOR));
+        assert_eq!(w.rig.focus_state(), camera, "selecting moves no camera");
+        let frame = test_scene(&w.world).last_frame().expect("frame");
+        let ring = frame.overlays.selection.as_ref().expect("ring").hex;
+        assert_eq!((ring.q, ring.r), a);
+        w.select(SCOUT);
+        w.click(a);
+        assert_eq!(w.selected(), Some(WARRIOR), "same hex: the representative");
+        w.click(a);
+        assert_eq!(w.selected(), Some(WARRIOR), "again: still selected");
+        assert_eq!(w.unit_at(WARRIOR), a);
+    }
+
+    /// Off the map the selection goes; an empty hex with nothing selected
+    /// does nothing.
+    #[test]
+    fn click_off_the_map_clears_the_selection() {
+        let a = (128, 60);
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        w.refuses((130, 58), "nothing selected");
+        w.select(WARRIOR);
+        w.aim_off_map();
+        w.gesture("click");
+        assert!(reloaded(w.frame()));
+        assert_eq!(w.selected(), None);
+        w.gesture("click");
+        assert_eq!(w.frame(), FramePlan::Present, "nothing left to clear");
+    }
+
+    /// The march: one order, one glide, one camera jump to the hex the unit
+    /// leaves; clicks during the glide are lost, the one after it works.
+    #[test]
+    fn click_on_a_hex_marches_once_and_waits_for_the_glide() {
+        let (a, b, c) = ((128, 60), (130, 60), (130, 58));
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        w.select(WARRIOR);
+        w.aim(b);
+        // Two clicks before the next frame: the second comes "during" the move.
+        w.gesture("click");
+        w.drain();
+        let ordered = w.unit_at(WARRIOR);
+        w.aim(c);
+        w.gesture("click");
+        assert!(reloaded(w.frame()));
+        assert_eq!((ordered, w.unit_at(WARRIOR)), (b, b), "one order only");
+        assert_eq!(w.plan_of(WARRIOR), None);
+        assert!(w.gliding(), "the unit glides");
+        let mut want = w.rig.clone();
+        want.focus_hex(a.0, a.1, None);
+        let camera = w.rig.focus_state();
+        assert_eq!(camera, want.focus_state(), "the camera jumps to the start");
+        w.gesture("click");
+        w.frame();
+        assert!(w.gliding(), "a click does not stop the glide");
+        w.end_glide();
+        assert_eq!(w.rig.focus_state(), camera, "one jump");
+        assert_eq!((w.unit_at(WARRIOR), w.selected()), (b, Some(WARRIOR)));
+        // No movement left: the next order is only planned, like in the web.
+        assert!(reloaded(w.click(c)));
+        assert_eq!(w.unit_at(WARRIOR), b);
+        assert_eq!(w.plan_of(WARRIOR), Some((c, None)));
+        assert!(!w.gliding());
+        // It blocks no click.
+        w.click((131, 60));
+        assert_eq!(w.plan_of(WARRIOR), Some(((131, 60), None)));
+    }
+
+    /// Two clicks waiting for the same slow frame: select, then march.
+    #[test]
+    fn queued_clicks_see_the_state_of_the_click_before() {
+        let (a, b) = ((128, 60), (129, 60));
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        w.aim(a);
+        w.gesture("click");
+        w.drain();
+        w.aim(b);
+        w.gesture("click");
+        assert!(reloaded(w.frame()));
+        assert_eq!((w.selected(), w.unit_at(WARRIOR)), (Some(WARRIOR), b));
+    }
+
+    /// Another own stack and the own city are march targets while a unit is
+    /// selected. With nothing selected the city opens a panel in the web.
+    #[test]
+    fn click_on_an_own_stack_or_city_marches_the_selected_unit() {
+        let (a, b) = ((128, 60), (129, 60));
+        let mut w = Window::with(&[(SCOUT, a), (WARRIOR, b)]);
+        w.refuses(ROME, "own city, nothing selected");
+        w.select(WARRIOR);
+        assert!(reloaded(w.click(a)));
+        assert_eq!((w.unit_at(WARRIOR), w.selected()), (a, Some(WARRIOR)));
+        let near = (127, 62);
+        let mut w = Window::with(&[(WARRIOR, near)]);
+        w.select(WARRIOR);
+        assert!(reloaded(w.click(ROME)));
+        assert_eq!(w.unit_at(WARRIOR), ROME);
+    }
+
+    /// Foreign unit: a march with an attack only at war, in sight, not next
+    /// to the unit and with movement left. The other cases open a web dialog
+    /// or show a hint.
+    #[test]
+    fn click_on_a_foreign_unit_orders_a_march_with_attack() {
+        let (a, foe) = ((128, 60), (131, 60));
+        let units = [(WARRIOR, a), (SCOUT, a), (FOE, foe)];
+        let mut war = save();
+        place(&mut war, &units);
+        at_war(&mut war);
+        let mut w = Window::load(&war, 1.0);
+        w.refuses(foe, "nothing selected");
+        w.select(WARRIOR);
+        assert!(reloaded(w.click(foe)));
+        assert_eq!(w.unit_at(WARRIOR), (130, 60), "next to the target");
+        let plan = w.plan_of(WARRIOR).expect("plan");
+        assert_eq!(plan, (foe, Some(FOE)), "with the attack");
+
+        place(&mut war, &[(WARRIOR, (130, 60))]);
+        let mut w = Window::load(&war, 1.0);
+        w.select(WARRIOR);
+        w.refuses(foe, "next to the unit");
+        place(&mut war, &[(WARRIOR, a)]);
+
+        let mut w = Window::with(&units);
+        w.select(WARRIOR);
+        w.refuses(foe, "no war");
+
+        let mut tired = war.clone();
+        no_movement(&mut tired, WARRIOR);
+        let mut w = Window::load(&tired, 1.0);
+        w.select(WARRIOR);
+        w.refuses(foe, "no movement");
+
+        let hidden = (139, 58);
+        place(&mut war, &[(FOE, hidden)]);
+        let mut w = Window::load(&war, 1.0);
+        w.select(WARRIOR);
+        assert!(!hex_visible(test_scene(&w.world), HexCoord::new(139, 58)));
+        w.refuses(hidden, "target in the fog");
+    }
+
+    /// Foreign city: from afar a march to the cheapest hex next to it, next
+    /// to it an attack (a web window, so nothing), for a scout alone a march.
+    #[test]
+    fn click_on_a_foreign_city_marches_next_to_it() {
+        let dist = |a: (i32, i32), b: (i32, i32)| hex_distance(a.0, a.1, b.0, b.1);
+        let far = (124, 64);
+        let mut w = Window::with(&[(WARRIOR, far)]);
+        w.refuses(OSTIA, "nothing selected");
+        w.select(WARRIOR);
+        assert!(hex_visible(test_scene(&w.world), HexCoord::new(121, 64)));
+        assert!(reloaded(w.click(OSTIA)));
+        let dest = w.plan_of(WARRIOR).map_or(w.unit_at(WARRIOR), |p| p.0);
+        assert_eq!(dist(dest, OSTIA), 1, "{dest:?}");
+        assert!(dist(w.unit_at(WARRIOR), OSTIA) < dist(far, OSTIA));
+        assert_eq!(w.selected(), Some(WARRIOR));
+
+        let next = (122, 64);
+        for (units, selected, attack) in [
+            (vec![(WARRIOR, next)], WARRIOR, true),
+            (vec![(SCOUT, next), (WARRIOR, next)], SCOUT, true),
+            (vec![(SCOUT, next)], SCOUT, false),
+        ] {
+            let mut w = Window::with(&units);
+            w.select(selected);
+            if attack {
+                w.refuses(OSTIA, "attack");
+            } else {
+                assert!(reloaded(w.click(OSTIA)));
+                assert_ne!(w.unit_at(SCOUT), next);
+                assert_eq!(dist(w.unit_at(SCOUT), OSTIA), 1);
+            }
+        }
+        // A city out of sight: a hint only.
+        let mut w = Window::with(&[(WARRIOR, (130, 58))]);
+        let city = (117, 69);
+        assert!(w.read(|s| s.cities.iter().any(|c| klucz_of(c.position) == city)));
+        assert!(!hex_visible(test_scene(&w.world), HexCoord::new(117, 69)));
+        w.select(WARRIOR);
+        w.refuses(city, "city in the fog");
+    }
+
+    /// The first city: a click in the lit circle founds it, and so does the
+    /// end of a drag (`placementClick`, `main.ts:32364-32365`). Outside the
+    /// circle, off the map and on the sea (refused by the engine) nothing
+    /// happens and the next click works.
+    #[test]
+    fn click_founds_the_first_city_in_the_start_circle() {
+        let engine = new_engine();
+        let params = Default::default();
+        send(&engine, EngineCommand::CreateSession { params });
+        let save = send(&engine, EngineCommand::SaveGame).save_game;
+        let mut save: Value = serde_json::from_str(&save.expect("save")).expect("json");
+        // A start next to the sea.
+        let start = "/playable/state/startPlan/playerStartHex";
+        *save.pointer_mut(start).expect("plan") = json!({ "x": 119, "y": 60 });
+        let own_cities = |w: &Window| {
+            w.read(|s| {
+                let own = s.cities.iter().filter(|c| c.owner_id == PlayerId::new(1));
+                own.map(|c| klucz_of(c.position)).collect::<Vec<_>>()
+            })
+        };
+        for (gesture, hex) in [("click", (121, 58)), ("drag", (120, 61))] {
+            let mut w = Window::load(&save, 1.0);
+            w.refuses((128, 60), "outside the start circle");
+            w.refuses((117, 58), "sea");
+            w.aim_off_map();
+            w.gesture("click");
+            assert_eq!(w.frame(), FramePlan::Present, "off the map");
+            assert_eq!(own_cities(&w), []);
+            w.aim(hex);
+            let camera = w.rig.focus_state();
+            w.gesture(gesture);
+            w.drain();
+            assert_eq!(own_cities(&w), [hex], "{gesture}");
+            // The second click of a double click founds no other city.
+            w.gesture("click");
+            assert!(reloaded(w.frame()));
+            assert_eq!(own_cities(&w), [hex], "{gesture}: one city");
+            let frame = test_scene(&w.world).last_frame().expect("frame");
+            assert!(frame.units.iter().any(|u| (u.hex.q, u.hex.r) == hex));
+            assert_eq!(w.rig.focus_state(), camera, "no camera jump");
+        }
+    }
+
+    /// While the first city is placed a long drag only points at the hex of
+    /// its release and the map stands still (`blockPointerAt`,
+    /// `main.ts:2201-2204`); wheel and keys work. With the city founded, by
+    /// the click or by the UI, a drag pans the map and founds nothing.
+    #[test]
+    fn long_drag_before_the_first_city_founds_it_and_moves_no_map() {
+        let own_city = |w: &Window| {
+            w.read(|s| {
+                let own = s.cities.iter().filter(|c| c.owner_id == PlayerId::new(1));
+                own.map(|c| klucz_of(c.position)).collect::<Vec<_>>()
+            })
+        };
+        let new_game = |dpr| {
+            let engine = new_engine();
+            let params = Default::default();
+            let r = send(&engine, EngineCommand::CreateSession { params });
+            let generation = r.session_generation.expect("generation");
+            // The reload that shows a new game sets the camera up.
+            let mut w = Window::open(engine, generation, dpr);
+            w.rig.set_founding(false);
+            w.handle.send(LoopCmd::SessionChanged { generation });
+            assert!(reloaded(w.frame()));
+            w
+        };
+        for dpr in [1.0, 1.5] {
+            let mut w = new_game(dpr);
+            w.aim(ROME);
+            let camera = w.rig.focus_state();
+            w.page(&json!({ "kind": "wheel", "x": 400, "y": 250, "deltaY": 100 }));
+            w.frame();
+            assert_ne!(w.rig.focus_state(), camera, "the wheel zooms @{dpr}");
+            let camera = w.rig.focus_state();
+            for key in ["keyDown", "keyUp"] {
+                w.page(&json!({ "kind": key, "key": "d" }));
+                w.drain();
+                w.rig.tick(0.05);
+            }
+            assert_ne!(w.rig.focus_state(), camera, "the key pans @{dpr}");
+
+            w.aim(ROME);
+            let camera = w.rig.focus_state();
+            let released_on = w.target_at(500.0).expect("on the map");
+            assert_ne!(released_on, ROME, "the drag ends on another hex");
+            w.gesture("long drag");
+            w.drain();
+            assert_eq!(w.rig.focus_state(), camera, "the map stands @{dpr}");
+            assert_eq!(own_city(&w), [released_on], "@{dpr}");
+            // The next drag comes before the reload.
+            w.gesture("long drag");
+            w.drain();
+            assert_ne!(w.rig.focus_state(), camera, "the drag pans @{dpr}");
+            assert!(reloaded(w.frame()));
+            let camera = w.rig.focus_state();
+            w.gesture("long drag");
+            assert_eq!(w.frame(), FramePlan::Redraw, "no command @{dpr}");
+            assert_ne!(w.rig.focus_state(), camera, "after the reload @{dpr}");
+            assert_eq!(own_city(&w), [released_on], "one city @{dpr}");
+        }
+        // The city is founded with the button of the UI.
+        let mut w = new_game(1.0);
+        let r = send(&w.engine, EngineCommand::FoundFirstCity { position: None });
+        let generation = r.session_generation.expect("generation");
+        w.handle.send(LoopCmd::SessionChanged { generation });
+        assert!(reloaded(w.frame()));
+        let camera = w.rig.focus_state();
+        w.gesture("long drag");
+        w.frame();
+        assert_ne!(w.rig.focus_state(), camera, "founded by the UI");
+        assert_eq!(own_city(&w), [ROME]);
+    }
+
+    /// An order the engine refuses (no route over the sea) keeps the game,
+    /// the selection and the window as they were.
+    #[test]
+    fn refused_order_keeps_the_selection_and_the_window_alive() {
+        let (a, b) = ((128, 60), (129, 60));
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        w.select(WARRIOR);
+        w.refuses((57, 56), "no route");
+        assert_eq!(w.selected(), Some(WARRIOR));
+        assert!(reloaded(w.click(b)));
+        assert_eq!(w.unit_at(WARRIOR), b, "the next order works");
+    }
+
+    /// The open city panel (`main.ts:32390`, `:32424-32443`), a unit that
+    /// besieges (`:31231-31238`) and a picture of a replaced game.
+    #[test]
+    fn click_is_blocked_by_the_panel_a_siege_and_a_new_game() {
+        let (a, b) = ((128, 60), (129, 60));
+        let mut save = save();
+        place(&mut save, &[(WARRIOR, a)]);
+        let mut w = Window::load(&save, 1.0);
+        w.rig.apply(&WindowInput::SaveFocus);
+        w.refuses(a, "city panel open");
+        w.rig.apply(&WindowInput::RestoreFocus);
+        w.click(a);
+        assert_eq!(w.selected(), Some(WARRIOR), "the panel is closed");
+        // Another game starts, the window still shows the old one.
+        let save_text = save.to_string();
+        send(&w.engine, EngineCommand::LoadGame { save: save_text });
+        w.aim(a);
+        w.gesture("click");
+        w.drain();
+        assert_eq!(w.selected(), None, "a click on the old picture");
+
+        *save.pointer_mut("/playable/state").expect("state") = {
+            let mut state = save["playable"]["state"].clone();
+            state["oblegaCityByUnit"] = json!({ "2": 2 });
+            state
+        };
+        let mut w = Window::load(&save, 1.0);
+        assert_eq!(w.read(|s| s.oblega_city_by_unit.len()), 1);
+        w.select(WARRIOR);
+        w.refuses(b, "the unit besieges a city");
+    }
+
+    /// A battle over the map takes the press, the release or both; its camera
+    /// still follows the keys, not the click.
+    #[test]
+    fn click_under_a_battle_never_reaches_the_map() {
+        let a = (128, 60);
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        w.aim(a);
+        let generation = test_scene(&w.world).generation();
+        for (before, during, after) in [
+            ("", "click", ""),
+            ("press", "release", ""),
+            ("", "press", "release"),
+        ] {
+            let step = |w: &mut Window, gesture: &str| {
+                if !gesture.is_empty() {
+                    w.gesture(gesture);
+                    w.drain();
+                }
+            };
+            step(&mut w, before);
+            test_open_battle(&mut w.world, &battle());
+            w.tick();
+            let camera = |w: &mut Window| *test_battle(&mut w.world).camera().expect("battle");
+            let start = camera(&mut w);
+            step(&mut w, during);
+            w.tick();
+            assert!(camera(&mut w) == start, "{during}: the click moves nothing");
+            for key in ["keyDown", "keyUp"] {
+                w.page(&json!({ "kind": key, "key": "w" }));
+                w.tick();
+            }
+            assert!(camera(&mut w).target != start.target, "W pans the battle");
+            // The reload finds no battle in the engine and closes it.
+            w.handle.send(LoopCmd::SessionChanged { generation });
+            assert!(reloaded(w.frame()));
+            step(&mut w, after);
+            assert_eq!(w.selected(), None, "{before}/{during}/{after}");
+        }
+        w.gesture("click");
+        w.frame();
+        assert_eq!(w.selected(), Some(WARRIOR), "after the battle");
+    }
+
+    /// `testdata/city-pick.json`: the node test `cityPick.test.mjs` gives
+    /// `open` to the real `main.ts` and checks that it answers `shown` and
+    /// `closed`.
+    fn city_pick_fixture() -> Value {
+        serde_json::from_str(include_str!("testdata/city-pick.json")).expect("fixture")
+    }
+
+    /// The first thing a player does: found the capital by a click and click
+    /// it again. The units of the start stand in it and nothing is selected.
+    /// The choice of the unit selects it, the next click marches.
+    #[test]
+    fn click_on_the_new_capital_offers_the_starting_units() {
+        let want = city_pick_fixture();
+        for dpr in [1.0, 1.5] {
+            let engine = new_engine();
+            let params = Default::default();
+            let r = send(&engine, EngineCommand::CreateSession { params });
+            let generation = r.session_generation.expect("generation");
+            let mut w = Window::open(engine, generation, dpr);
+            assert!(reloaded(w.click(ROME)));
+            assert_eq!(w.events(), [] as [Value; 0], "founding");
+            let before = w.read(PlayableState::clone);
+            assert_eq!(w.click(ROME), FramePlan::Present, "@{dpr}");
+            // The number of the session is the only value of the test run.
+            let mut open = want["open"].clone();
+            open["pick"]["sessionGeneration"] = json!(generation);
+            assert_eq!(w.events(), [open], "@{dpr}");
+            assert!(before == w.read(PlayableState::clone), "only a question");
+
+            assert_eq!(w.answer(&want["shown"]), Some(UI_WINDOW_LABEL));
+            assert_eq!(w.answer(&want["closed"]), Some(WINDOW_LABEL));
+            let unit = want["open"]["pick"]["unitId"].as_u64().expect("unit");
+            w.select(unit);
+            let b = (128, 62);
+            assert!(reloaded(w.click(b)));
+            assert_eq!((w.unit_at(unit), w.selected()), (b, Some(unit)));
+            assert_eq!(w.events(), [] as [Value; 0]);
+        }
+    }
+
+    /// The values are those of the whole stack in the engine at the moment
+    /// of the click, not of the shown frame.
+    #[test]
+    fn city_pick_carries_the_values_of_the_stack() {
+        let mut save = save();
+        no_movement(&mut save, WARRIOR);
+        *save
+            .pointer_mut("/playable/state/cities/0/population")
+            .expect("population") = json!(4);
+        save["playable"]["state"]["economy"]["units"]["2"]["hp"] = json!(1.0);
+        let mut w = Window::load(&save, 1.0);
+        let pick = |w: &mut Window| {
+            w.click(ROME);
+            let events = w.events();
+            assert_eq!(events.len(), 1, "{events:?}");
+            events[0]["pick"].clone()
+        };
+        let got = pick(&mut w);
+        let frame = test_scene(&w.world).last_frame().expect("frame");
+        let max = |id: u64| {
+            let unit = frame.units.iter().find(|u| u.id.get() == id);
+            unit.and_then(|u| u.hp_max).expect("hp")
+        };
+        let hp = (max(SCOUT) + 1.0) / (max(SCOUT) + max(WARRIOR)) * 100.0;
+        assert_eq!(got["unitHealthPercent"], json!(hp));
+        // Without the maximum of one unit there is no percent, not a guess.
+        let mut frame = frame.clone();
+        let city = w.read(|s| s.cities[0].clone());
+        let percent = |frame: &_| {
+            let pick = CityPick::new((1, 1, 1), &city, vec![SCOUT, WARRIOR], WARRIOR, frame);
+            pick.expect("pick").unit_health_percent
+        };
+        assert_eq!(percent(&frame), Some(hp));
+        let unit = frame.units.iter_mut().find(|u| u.id.get() == SCOUT);
+        unit.expect("scout").hp_max = None;
+        assert_eq!(percent(&frame), None);
+        assert_eq!(got["cityPopulation"], 4);
+        assert_eq!(
+            (&got["unitId"], &got["unitIds"]),
+            (&json!(2), &json!([1, 2]))
+        );
+        let ruch = |id: u64| w.read(|s| s.units[usize::try_from(id - 1).unwrap()].movement_max);
+        let most = ruch(SCOUT).get().max(ruch(WARRIOR).get());
+        assert_eq!(got["unitRuchLeft"], 0.0);
+        assert_eq!(got["unitRuchMax"], most);
+
+        // The scout has come in; the window has not drawn it yet.
+        place(&mut save, &[(SCOUT, (127, 62))]);
+        let mut w = Window::load(&save, 1.0);
+        for cmd in [
+            EngineCommand::SelectUnit { unit_id: SCOUT },
+            EngineCommand::MoveUnit {
+                unit_id: SCOUT,
+                destination: PositionDto::new(126, 63),
+                attack_unit_id: None,
+            },
+            EngineCommand::ClearSelection,
+        ] {
+            send(&w.engine, cmd);
+        }
+        w.aim(ROME);
+        w.gesture("click");
+        w.drain();
+        let shown = &test_scene(&w.world).last_frame().expect("frame").units[0];
+        assert_eq!((shown.hex.q, shown.hex.r), (127, 62), "the old picture");
+        let events = w.events();
+        assert_eq!(events[0]["pick"]["unitIds"], json!([1, 2]));
+        assert_eq!(events[0]["pick"]["unitHealthPercent"], json!(hp));
+    }
+
+    /// Under the choice the mouse does nothing on the map (the backdrop of
+    /// the web window) and a click only cancels; the keys pan the map.
+    #[test]
+    fn open_city_pick_keeps_the_mouse_off_the_map() {
+        let mut w = Window::load(&save(), 1.0);
+        let number = |events: &[Value], kind: &str| {
+            assert_eq!((events.len(), &events[0]["kind"]), (1, &json!(kind)));
+            let id = if kind == "open" {
+                &events[0]["pick"]["id"]
+            } else {
+                &events[0]["id"]
+            };
+            id.as_u64().expect("id")
+        };
+        w.click(ROME);
+        let first = number(&w.events(), "open");
+        let camera = w.rig.focus_state();
+        w.page(&json!({ "kind": "wheel", "x": 400, "y": 250, "deltaY": 100 }));
+        for (kind, x) in [("mouseDown", 100), ("mouseMove", 300), ("mouseMove", 350)] {
+            w.page(&json!({ "kind": kind, "button": 0, "x": x, "y": 100 }));
+        }
+        w.page(&json!({ "kind": "mouseUp" }));
+        assert_eq!(w.frame(), FramePlan::Present);
+        assert_eq!(w.rig.focus_state(), camera, "wheel and drag");
+        // No badge under the cursor, wherever it is.
+        for y in (0..500).step_by(10) {
+            w.page(&json!({ "kind": "mouseMove", "x": 400, "y": y }));
+        }
+        assert_eq!(w.frame(), FramePlan::Present, "hover");
+        for button in ["right", "middle"] {
+            w.gesture(button);
+            w.frame();
+        }
+        assert_eq!(w.events(), [] as [Value; 0], "still open");
+        w.page(&json!({ "kind": "keyDown", "key": "d" }));
+        w.frame();
+        w.page(&json!({ "kind": "keyUp", "key": "d" }));
+        w.frame();
+        assert_ne!(w.rig.focus_state(), camera, "the key pans");
+
+        // An empty hex, a hex with a march target, the city: only a cancel.
+        let before = w.read(PlayableState::clone);
+        w.click((128, 62));
+        assert_eq!(number(&w.events(), "close"), first);
+        assert!(before == w.read(PlayableState::clone));
+        w.click(ROME);
+        let second = number(&w.events(), "open");
+        assert_ne!(first, second);
+        // Late answers about the first choice.
+        for late in [
+            json!({ "kind": "cityPickShown", "id": first }),
+            json!({ "kind": "cityPickClosed", "id": first, "focusMap": true }),
+        ] {
+            assert_eq!(w.answer(&late), None);
+        }
+        w.click(ROME);
+        assert_eq!(number(&w.events(), "close"), second);
+        // Refused by `main`: no window moves, the map is free again.
+        w.click(ROME);
+        let third = number(&w.events(), "open");
+        let refused = json!({ "kind": "cityPickClosed", "id": third, "focusMap": false });
+        assert_eq!(w.answer(&refused), None);
+        w.click(ROME);
+        assert_eq!(number(&w.events(), "open"), third + 1);
+    }
+
+    /// No question: an empty city, a selected unit (it marches), the open
+    /// city panel, a unit on the move, a drag, a picture of a replaced game.
+    #[test]
+    fn city_pick_needs_units_in_an_own_city_and_nothing_selected() {
+        const NONE: [Value; 0] = [];
+        let out = (128, 60);
+        let mut w = Window::with(&[(SCOUT, out), (WARRIOR, out)]);
+        w.refuses(ROME, "empty city");
+        assert_eq!(w.events(), NONE);
+        let mut w = Window::with(&[(WARRIOR, (127, 62))]);
+        w.select(WARRIOR);
+        assert!(reloaded(w.click(ROME)));
+        assert!(w.gliding());
+        w.handle.send(LoopCmd::Input(WindowInput::KeyDown {
+            key: "Escape".into(),
+        }));
+        w.click(ROME);
+        assert_eq!((w.selected(), w.events()), (None, NONE.to_vec()), "a glide");
+        w.end_glide();
+        w.rig.apply(&WindowInput::SaveFocus);
+        w.click(ROME);
+        assert_eq!(w.events(), NONE, "city panel");
+        w.rig.apply(&WindowInput::RestoreFocus);
+        w.aim(ROME);
+        w.gesture("drag");
+        w.frame();
+        assert_eq!(w.events(), NONE, "drag");
+        w.click(ROME);
+        assert_eq!(w.events().len(), 1, "now it asks");
+
+        let mut w = Window::load(&save(), 1.0);
+        let save_text = save().to_string();
+        send(&w.engine, EngineCommand::LoadGame { save: save_text });
+        w.aim(ROME);
+        w.gesture("click");
+        w.drain();
+        assert_eq!(w.events(), NONE, "a click on the old picture");
+    }
+}

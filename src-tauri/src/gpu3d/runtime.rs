@@ -14,18 +14,20 @@ use std::thread::JoinHandle;
 use std::time::Instant;
 
 use civ_renderer::gpu::{
-    msaa_support, read_texture_rgba8, render_batches_persistent_target, wgpu, GpuContext,
-    GpuFrameCache, MeshBatch, RgbaImage, SceneLights, SKY_LABEL,
+    msaa_support, render_batches_persistent_target, wgpu, GpuContext, GpuFrameCache, MeshBatch,
+    RgbaImage, SceneLights, SKY_LABEL,
 };
 use serde::Serialize;
 
 use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::tick_battle_camera;
 use super::camera::{CameraRig, MarchPoint, WindowInput};
+use super::city_pick::{CityPickGate, ToMain};
+use super::map_click::{run_click, ClickEffect, ClickTracker, MapClick};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
-use super::present::{PresentOutcome, PresentPath, Presenter};
+use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
 use civ_renderer::core::zoom_lod::ZoomLodFlags;
@@ -66,10 +68,17 @@ pub struct LoopStats {
     pub last_error: Option<String>,
     /// The loop ended cleanly.
     pub finished: bool,
+    /// A battle covers the map (web `isBattleSceneOpen()`).
+    pub battle_open: bool,
+    /// A move glide is in flight (web `isAnimating`).
+    pub gliding: bool,
     /// Inputs of the command `gpu3d_input` handed to the loop (`accept_input`).
     pub inputs_accepted: u64,
     /// Inputs of the command `gpu3d_input` refused (foreign sender, bad payload).
     pub inputs_rejected: u64,
+    /// `isCityUnitPickOpen()`; the copies made by `clone` share it.
+    #[serde(skip)]
+    pub city_pick: CityPickGate,
 }
 
 /// Self-driving run for one native pass (no human at the keyboard).
@@ -90,6 +99,8 @@ pub struct ThreadArgs {
     pub rx: Receiver<LoopCmd>,
     pub stats: Arc<Mutex<LoopStats>>,
     pub autopilot: Option<Autopilot>,
+    /// Sends an event of the map to `main`; `false` = not sent.
+    pub to_main: Box<dyn Fn(ToMain) -> bool + Send>,
     /// Called once when the autopilot finished (the app exits from here).
     pub on_done: Option<Box<dyn FnOnce() + Send>>,
 }
@@ -276,6 +287,16 @@ pub(crate) struct World {
     object_builds: u64,
     /// Glide frames that rebuilt only the unit part (diagnostics / tests).
     unit_builds: u64,
+    /// The mouse press on the map (`mouseDownX` / `mouseDownY`).
+    press: ClickTracker,
+    /// A click moved a unit, its glide starts with the next reload.
+    march_sent: bool,
+    /// Whether `main` shows the choice "city or unit?" of a click.
+    city_pick: CityPickGate,
+    /// Number of the last click that opened it.
+    city_pick_seq: u64,
+    /// Events for `main`, sent by the loop after each command.
+    to_main: Vec<ToMain>,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -345,6 +366,7 @@ impl World {
     ) -> Result<Option<String>, String> {
         self.move_anim = None;
         self.move_units = None;
+        self.march_sent = false;
         let mut origin = None;
         match self.scene.as_mut() {
             Some(scene) if scene.generation() == generation => {
@@ -447,33 +469,22 @@ impl World {
         Ok(())
     }
 
-    /// Renders the next frame and hands it to `presenter`: on the GPU-copy
-    /// path the offscreen texture stays on the GPU (no readback); on the
-    /// readback path (or before a session exists) RGBA bytes are uploaded.
+    /// Renders the next frame and hands it to `out`. The rendered texture
+    /// stays on the GPU for every surface format and drawing-buffer size
+    /// ([`WindowFrame::draw`] copies, converts or stretches it); only the
+    /// solid frame shown before a session exists is uploaded from RAM.
     fn render(
         &mut self,
         ctx: &GpuContext,
         size: (u32, u32),
-        presenter: &mut Presenter,
+        out: &mut WindowFrame,
         rig: &CameraRig,
     ) -> Result<(), String> {
-        // The GPU copy is 1:1; a drawing buffer smaller than the surface
-        // (pixel ratio limited below the DPI) goes through the stretching blit
-        // like the browser scales the canvas to its CSS box.
-        let gpu_copy = presenter.path() == PresentPath::GpuCopy && presenter.size() == size;
-        if gpu_copy {
-            if let Some(texture) = self.battle.render_texture(ctx, size.0, size.1) {
-                let texture = texture?;
-                presenter.set_texture(texture.clone());
-                self.texture = Some(texture);
-                self.image = None;
-                return Ok(());
-            }
-        } else if let Some(image) = self.battle.render(ctx, size.0, size.1) {
-            let image = image?;
-            presenter.upload(ctx, &image);
-            self.image = Some(image);
-            self.texture = None;
+        if let Some(texture) = self.battle.render_texture(ctx, size.0, size.1) {
+            let texture = texture?;
+            out.set_texture(texture.clone());
+            self.texture = Some(texture);
+            self.image = None;
             return Ok(());
         }
         self.set_zoom_lod(rig)?;
@@ -513,24 +524,16 @@ impl World {
             _ => None,
         };
         match drawn {
-            Some(Ok(texture)) if gpu_copy => {
-                presenter.set_texture(texture.clone());
+            Some(Ok(texture)) => {
+                out.set_texture(texture.clone());
                 self.texture = Some(texture);
                 self.image = None;
-                Ok(())
-            }
-            Some(Ok(texture)) => {
-                let image =
-                    read_texture_rgba8(ctx, &texture, size.0, size.1).map_err(|e| e.to_string())?;
-                presenter.upload(ctx, &image);
-                self.image = Some(image);
-                self.texture = None;
                 Ok(())
             }
             Some(Err(e)) => Err(e),
             None => {
                 let image = solid_frame(size.0, size.1);
-                presenter.upload(ctx, &image);
+                out.upload(ctx, &image);
                 self.image = Some(image);
                 self.texture = None;
                 Ok(())
@@ -565,8 +568,38 @@ impl World {
         Ok(changed)
     }
 
-    /// Escape / click off the map (`dismissPlayerUnitSelectionIfAny`,
-    /// `main.ts:43910-43927`; `clearPlayerUnitSelection`, `:32392`): the
+    /// A left click on the map (canvas `mouseup`, [`run_click`]), ignored
+    /// while a unit moves (`if (isAnimating) return;`, `main.ts:32373`). With
+    /// the choice "city or unit?" open it lands on the backdrop of the web
+    /// window and only cancels (`cityUnitPick.ts:162-167`).
+    fn click(
+        &mut self,
+        engine: &SharedEngine,
+        rig: &CameraRig,
+        click: MapClick,
+    ) -> Result<ClickEffect, String> {
+        if let Some(id) = self.city_pick.take() {
+            self.to_main.push(ToMain::Close { id });
+            return Ok(ClickEffect::None);
+        }
+        let Some(scene) = self.scene.as_ref() else {
+            return Ok(ClickEffect::None);
+        };
+        if self.move_anim.is_some() || self.march_sent {
+            return Ok(ClickEffect::None);
+        }
+        let id = self.city_pick_seq + 1;
+        let effect = run_click(scene, engine, rig, click, id)?;
+        self.march_sent = effect == ClickEffect::Changed { moved: true };
+        if let ClickEffect::CityPick(pick) = &effect {
+            self.city_pick_seq = id;
+            self.city_pick.open(id);
+            self.to_main.push(ToMain::Open { pick: pick.clone() });
+        }
+        Ok(effect)
+    }
+
+    /// Escape (`dismissPlayerUnitSelectionIfAny`, `main.ts:43910-43927`): the
     /// engine drops `selectedId` (`EngineCommand::ClearSelection`), so the
     /// next refresh keeps the overlays cleared. Returns `true` when a
     /// selection was cleared.
@@ -574,17 +607,22 @@ impl World {
         let Some(scene) = self.scene.as_mut() else {
             return Ok(false);
         };
-        if scene.selected_unit().is_none() {
-            return Ok(false);
+        {
+            let mut engine = engine
+                .lock()
+                .map_err(|_| "engine lock poisoned".to_owned())?;
+            // Not the shown frame: a unit selected just before Escape (Space
+            // in quick succession) shows only after the next reload.
+            if engine.adapter().state().selected_unit_id.is_none() {
+                return Ok(false);
+            }
+            engine
+                .handle(BridgeRequest::new(
+                    "gpu3d-clear-selection",
+                    EngineCommand::ClearSelection,
+                ))
+                .map_err(|e| format!("clear_selection: {}", e.message))?;
         }
-        engine
-            .lock()
-            .map_err(|_| "engine lock poisoned".to_owned())?
-            .handle(BridgeRequest::new(
-                "gpu3d-clear-selection",
-                EngineCommand::ClearSelection,
-            ))
-            .map_err(|e| format!("clear_selection: {}", e.message))?;
         scene.refresh()?;
         scene.set_hover_hex(None)?;
         self.objects = scene.object_batches(&self.zoom)?;
@@ -593,17 +631,17 @@ impl World {
         Ok(true)
     }
 
-    /// The last frame as RGBA bytes (reads the GPU texture back when the
-    /// GPU-copy path rendered it; only the autopilot report needs this).
+    /// What stops the game keys of the window ([`super::window_keys`]).
+    fn publish_key_guards(&self, stats: &mut LoopStats) {
+        stats.battle_open = self.battle.is_open();
+        stats.gliding = self.move_anim.is_some();
+    }
+
+    /// The last frame as RGBA bytes (reads the GPU texture back; only the
+    /// autopilot report needs this).
     fn last_image(&self, ctx: &GpuContext) -> Option<RgbaImage> {
         if let Some(texture) = &self.texture {
-            return civ_renderer::gpu::read_texture_rgba8(
-                ctx,
-                texture,
-                texture.width(),
-                texture.height(),
-            )
-            .ok();
+            return read_back(ctx, texture).ok();
         }
         self.image.clone()
     }
@@ -631,9 +669,12 @@ fn set_hover(
 /// The map actions of a window input (R-CLAUDE-R3D-ZAZNACZENIE-B): a cursor
 /// move updates the hovered city badge and the route preview, the cursor
 /// leaving the window drops the badge hover, Escape (web `keydown`,
-/// `main.ts:43910`) clears the selection. While a battle covers the map
-/// (`main.ts:6742`) the cursor only drops the badge hover and the input goes to
-/// the battle camera instead. Errors are reported, the loop goes on.
+/// `main.ts:43910`; sent by `main`, [`super::window_keys`]) clears the
+/// selection, a left click selects or orders a unit ([`World::click`]; its
+/// state change comes back as a reload, like a command of the UI). While a
+/// battle covers the map (`main.ts:6742`) the cursor only drops the badge
+/// hover, a click does nothing and the input goes to the battle camera
+/// instead. Errors are reported, the loop goes on.
 fn map_input(
     world: &mut World,
     engine: &SharedEngine,
@@ -642,9 +683,31 @@ fn map_input(
     input: &WindowInput,
     report: impl FnOnce(String),
 ) {
+    let click = world.press.on_input(input, rig, world.battle.is_open());
+    if let Some(click) = click {
+        match world.click(engine, rig, click) {
+            Ok(ClickEffect::None | ClickEffect::CityPick(_)) => {}
+            Ok(ClickEffect::Changed { .. }) => {
+                if let Some(scene) = world.scene.as_ref() {
+                    let generation = scene.generation();
+                    state.apply(LoopCmd::SessionChanged { generation });
+                    // A drag may start before the reload.
+                    match scene.awaiting_first_city() {
+                        Ok(founding) => rig.set_founding(founding),
+                        Err(e) => report(e),
+                    }
+                }
+            }
+            Err(e) => report(e),
+        }
+        return;
+    }
     let badge = match input {
-        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle.
-        WindowInput::MouseMove { .. } | WindowInput::CursorLeft if world.battle.is_open() => {
+        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle
+        // or the choice "city or unit?" (`main.ts:6742`, `:6748`).
+        WindowInput::MouseMove { .. } | WindowInput::CursorLeft
+            if world.battle.is_open() || world.city_pick.is_open() =>
+        {
             hover_badge(world.scene.as_mut(), rig, None)
         }
         WindowInput::MouseMove { x, y } => hover_badge(world.scene.as_mut(), rig, Some((*x, *y))),
@@ -659,6 +722,7 @@ fn map_input(
         return;
     }
     let changed = match input {
+        WindowInput::MouseMove { .. } if world.city_pick.is_open() => badge,
         WindowInput::MouseMove { x, y } => {
             badge.and_then(|b| world.hover_at(rig, *x, *y).map(|h| h || b))
         }
@@ -694,7 +758,20 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         seen_move_seq,
         object_builds: 0,
         unit_builds: 0,
+        press: ClickTracker::default(),
+        march_sent: false,
+        city_pick: CityPickGate::default(),
+        city_pick_seq: 0,
+        to_main: Vec::new(),
     }
+}
+
+/// The events of a test world for `main`; its choice "city or unit?" shares
+/// `gate` from now on.
+#[cfg(test)]
+pub(crate) fn test_to_main(world: &mut World, gate: &CityPickGate) -> Vec<ToMain> {
+    world.city_pick = gate.clone();
+    std::mem::take(&mut world.to_main)
 }
 
 /// [`map_input`] for tests (errors panic).
@@ -735,9 +812,11 @@ pub(crate) fn test_open_battle(world: &mut World, battle: &civ_view_model::Battl
 
 /// Routes one command: window inputs (and resizes) go to the camera rig,
 /// everything goes to the loop state; a camera move marks a redraw. With a
-/// battle open (`battle_open`, web `main.ts:6742`) mouse camera inputs are
-/// dropped and keys are only remembered ([`world_input_allowed`]).
-pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, battle_open: bool) {
+/// battle or the choice "city or unit?" over the map (`covered`, web
+/// `main.ts:6742`, `:6748`) mouse camera inputs are dropped and keys are only
+/// remembered ([`world_input_allowed`]); the battle also stops
+/// [`tick_camera`], under the choice the keys pan (`main.ts:44285`).
+pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, covered: bool) {
     let scale_before = rig.scale();
     let moved = match &cmd {
         // A new DPI changes the drawing buffer (pixel ratio) even when the
@@ -746,7 +825,7 @@ pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, battl
             rig.apply(input);
             rig.scale() != scale_before
         }
-        LoopCmd::Input(input) if !world_input_allowed(input, battle_open) => false,
+        LoopCmd::Input(input) if !world_input_allowed(input, covered) => false,
         LoopCmd::Input(input) => rig.apply(input),
         LoopCmd::Resize { width, height } => rig.apply(&WindowInput::Resize {
             width: *width,
@@ -802,7 +881,8 @@ pub(crate) fn tick_move(
 }
 
 /// [`World::reload`] plus the camera of the window: a new session gets its
-/// start view, a march order of the player focuses the hex the unit leaves
+/// start view and a player without a city cannot drag the map
+/// ([`CameraRig::set_founding`]), a march order of the player focuses the hex the unit leaves
 /// ([`CameraRig::focus_march_start`]), any other refresh keeps the camera.
 fn reload_world(
     world: &mut World,
@@ -816,6 +896,7 @@ fn reload_world(
     if let Some(scene) = world.scene.as_ref() {
         let (w, h) = scene.map_size();
         rig.set_map_focus(w, h, generation, scene.start_focus());
+        rig.set_founding(scene.awaiting_first_city()?);
         rig.focus_march_start(before, MarchPoint::of(scene));
     }
     Ok(battle_error)
@@ -830,6 +911,18 @@ pub(crate) fn test_reload(
     now: f64,
 ) -> Result<(), String> {
     world.reload(engine, generation, now).map(|_| ())
+}
+
+/// [`reload_world`] of a test world.
+#[cfg(test)]
+pub(crate) fn test_reload_world(
+    world: &mut World,
+    rig: &mut CameraRig,
+    engine: &SharedEngine,
+    generation: u64,
+    now: f64,
+) {
+    assert_eq!(reload_world(world, rig, engine, generation, now), Ok(None));
 }
 
 /// `(full object rebuilds, unit-only rebuilds)` of the glide frames of a
@@ -886,7 +979,8 @@ pub(super) fn handle_cmd(
         LoopCmd::Input(input) => Some(input.clone()),
         _ => None,
     };
-    route_cmd(state, rig, cmd, world.battle.is_open());
+    let covered = world.battle.is_open() || world.city_pick.is_open();
+    route_cmd(state, rig, cmd, covered);
     if let Some(input) = input {
         map_input(world, engine, rig, state, &input, report);
     }
@@ -919,6 +1013,7 @@ fn thread_main(args: ThreadArgs) {
         rx,
         stats,
         autopilot,
+        to_main,
         on_done,
     } = args;
     let (mut ctx, adapter) = match init_gpu(&instance, &surface) {
@@ -966,6 +1061,14 @@ fn thread_main(args: ThreadArgs) {
         seen_move_seq: None,
         object_builds: 0,
         unit_builds: 0,
+        press: ClickTracker::default(),
+        march_sent: false,
+        city_pick: stats
+            .lock()
+            .map(|s| s.city_pick.clone())
+            .unwrap_or_default(),
+        city_pick_seq: 0,
+        to_main: Vec::new(),
     };
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
@@ -975,10 +1078,18 @@ fn thread_main(args: ThreadArgs) {
     'frames: loop {
         loop {
             match rx.try_recv() {
-                Ok(cmd) => handle_cmd(&mut state, &mut world, &mut rig, &engine, cmd, |e| {
-                    log_line(&e);
-                    with_stats(&stats, |s| s.last_error = Some(e.clone()));
-                }),
+                Ok(cmd) => {
+                    handle_cmd(&mut state, &mut world, &mut rig, &engine, cmd, |e| {
+                        log_line(&e);
+                        with_stats(&stats, |s| s.last_error = Some(e.clone()));
+                    });
+                    for event in world.to_main.drain(..) {
+                        if !to_main(event) {
+                            // Nobody shows the choice: the map stays free.
+                            world.city_pick.take();
+                        }
+                    }
+                }
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {
                     state.apply(LoopCmd::Shutdown);
@@ -1034,6 +1145,7 @@ fn thread_main(args: ThreadArgs) {
             },
             FramePlan::Redraw => {}
         }
+        with_stats(&stats, |s| world.publish_key_guards(s));
         if matches!(plan, FramePlan::Reload { .. } | FramePlan::Redraw) {
             let window = state.size();
             if presenter.size() != window {
@@ -1045,7 +1157,7 @@ fn thread_main(args: ThreadArgs) {
                 frame_pixel_ratio(world.scene.as_ref(), rig.scale()),
             );
             let t0 = Instant::now();
-            match world.render(&ctx, target, &mut presenter, &rig) {
+            match world.render(&ctx, target, presenter.frame_mut(), &rig) {
                 Ok(()) => {
                     state.frame_ready();
                     with_stats(&stats, |s| {
@@ -1143,7 +1255,11 @@ fn finish_autopilot(
 
 #[cfg(test)]
 mod tests {
+    use super::super::present::{
+        test_displayed, test_window, PresentPath, READ_BACKS, TEST_WINDOW_USAGES,
+    };
     use super::*;
+    use civ_renderer::gpu::read_texture_rgba8;
 
     /// R-CLAUDE-R3D-AA-PRESETY-20261222: the window MSAA follows
     /// `preset.antialias`; `CIV_GPU3D_MSAA` stays a diagnostic override.
@@ -1799,6 +1915,45 @@ mod tests {
         assert!(lp.world.move_anim.is_some(), "the glide goes on");
         lp.finish_glide();
         assert_eq!(lp.drawn(), NOTHING, "end of the glide");
+
+        // Selected and dropped within one frame, before the reload.
+        SelectionLoop::send(&lp.engine, EngineCommand::SelectUnit { unit_id: other });
+        lp.input(&WindowInput::KeyDown {
+            key: "Escape".into(),
+        });
+        lp.reload();
+        assert_eq!(lp.drawn(), NOTHING, "Escape right after the selection");
+    }
+
+    /// `isAnimating` / `isBattleSceneOpen()` for the keys of the window.
+    #[test]
+    fn key_guards_follow_the_glide_and_the_battle() {
+        let guards = |world: &World| {
+            let mut stats = LoopStats::default();
+            world.publish_key_guards(&mut stats);
+            (stats.gliding, stats.battle_open)
+        };
+        let mut lp = SelectionLoop::new();
+        let (id, from, _) = lp.select_with_far_route();
+        assert_eq!(guards(&lp.world), (false, false));
+        let dest = lp.near(from);
+        lp.march(id, dest);
+        assert_eq!(guards(&lp.world), (true, false));
+        lp.finish_glide();
+        assert_eq!(guards(&lp.world), (false, false));
+        let (cols, rows) = (
+            civ_renderer::battle::field::BF_COLS,
+            civ_renderer::battle::field::BF_ROWS,
+        );
+        let tiles = vec![0; usize::try_from(cols * rows).expect("grid")];
+        let battle = serde_json::from_value(serde_json::json!({ "setup": {
+            "grid": { "cols": cols, "rows": rows, "tiles": tiles },
+            "desertPalette": false, "siege": false, "siegeCiv": "", "deploy": null,
+            "playerSide": civ_view_model::BattleSide::Atk, "units": [],
+            "fort": { "kind": "none", "towerMaterial": null, "towerRows": [] }
+        }}));
+        test_open_battle(&mut lp.world, &battle.expect("battle"));
+        assert_eq!(guards(&lp.world), (false, true));
     }
 
     /// Mouse and game keys stay out of the world under a battle: the web map
@@ -2477,6 +2632,260 @@ mod tests {
             let now = textures(&ctx);
             let base = *baseline.get_or_insert(now);
             assert!(now <= base + 1, "change {i}: textures {now} > {base} + 1");
+        }
+    }
+
+    /// The rendered window frame goes to the screen on the GPU: `World::render`
+    /// and `WindowFrame::draw` (what `Presenter::present` runs) for the map and
+    /// a battle, a smaller and an equal drawing buffer, all surface formats.
+    #[test]
+    fn window_frames_reach_the_screen_without_leaving_the_gpu() {
+        use crate::gpu3d::battle::tests::setup;
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err) => {
+                eprintln!("SKIPPED [gpu3d window frames]: {err}");
+                return;
+            }
+        };
+        READ_BACKS.with(|n| n.set(0));
+        let read_backs = || READ_BACKS.with(std::cell::Cell::get);
+        let window = (192_u32, 108_u32);
+        let mut lp = SelectionLoop::new();
+        lp.rig = CameraRig::new(window.0, window.1);
+        lp.rig.apply(&WindowInput::ScaleFactor { scale: 1.5 });
+        lp.reload();
+        for battle in [false, true] {
+            if battle {
+                let dto = setup(civ_view_model::BattleSide::Atk);
+                lp.world.battle.sync(Some(&dto)).expect("battle opens");
+            }
+            // Pixel ratio 0.75 at scale 1.5, the window size and (map only, a
+            // battle frame is slow on llvmpipe) an uneven ratio.
+            let ratios: &[f64] = if battle {
+                &[0.75, 1.5]
+            } else {
+                &[0.75, 1.5, 1.1]
+            };
+            for &ratio in ratios {
+                let target = render_target_size(window, 1.5, ratio);
+                let mut screens = Vec::new();
+                for format in [
+                    wgpu::TextureFormat::Rgba8Unorm,
+                    wgpu::TextureFormat::Rgba8UnormSrgb,
+                    wgpu::TextureFormat::Bgra8Unorm,
+                    wgpu::TextureFormat::Bgra8UnormSrgb,
+                ] {
+                    let what = format!("battle={battle} {target:?} {format:?}");
+                    let mut out = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+                    let before = read_backs();
+                    lp.world
+                        .render(&ctx, target, &mut out, &lp.rig)
+                        .expect("render");
+                    let screen = test_window(&ctx, format, window);
+                    let path = out.draw(&ctx, &screen);
+                    assert_eq!(read_backs(), before, "{what}: frame read back to RAM");
+                    assert!(lp.world.image.is_none(), "{what}: RAM image");
+                    // The drawn frame is the very texture the renderer filled.
+                    assert!(lp.world.texture.is_some(), "{what}");
+                    assert_eq!(out.texture(), lp.world.texture.as_ref(), "{what}");
+                    let rgba = format.remove_srgb_suffix() == wgpu::TextureFormat::Rgba8Unorm;
+                    let want = if rgba && target == window {
+                        PresentPath::GpuCopy
+                    } else {
+                        PresentPath::GpuBlit
+                    };
+                    assert_eq!(path, Some(want), "{what}");
+
+                    let shown = test_displayed(&ctx, &screen);
+                    let last = lp.world.last_image(&ctx).expect("autopilot image");
+                    assert_eq!(read_backs(), before + 1, "autopilot reads on demand");
+                    assert_eq!((last.width, last.height), target, "{what}");
+                    let first = &last.data[..4];
+                    assert!(
+                        last.data.chunks_exact(4).any(|p| p != first),
+                        "{what}: blank frame"
+                    );
+                    if target == window {
+                        assert!(shown.data == last.data, "{what}: bytes changed");
+                    }
+                    screens.push((what, shown));
+                }
+                for (what, shown) in &screens[1..] {
+                    let diff = shown
+                        .data
+                        .iter()
+                        .zip(&screens[0].1.data)
+                        .map(|(a, b)| a.abs_diff(*b))
+                        .max();
+                    assert!(diff <= Some(1), "{what}: {diff:?} off Rgba8Unorm");
+                }
+            }
+        }
+
+        // Before a session exists the solid frame comes from RAM.
+        lp.world.battle = BattleOverlay::new();
+        lp.world.scene = None;
+        let format = wgpu::TextureFormat::Bgra8UnormSrgb;
+        let mut out = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+        lp.world
+            .render(&ctx, window, &mut out, &lp.rig)
+            .expect("solid");
+        let screen = test_window(&ctx, format, window);
+        assert_eq!(out.draw(&ctx, &screen), Some(PresentPath::GpuBlit));
+        let solid = solid_frame(window.0, window.1);
+        assert_eq!(test_displayed(&ctx, &screen).data, solid.data);
+        assert_eq!(lp.world.last_image(&ctx), Some(solid));
+    }
+
+    /// 20 changes of window size, DPI scale and zoom: the live textures,
+    /// buffers, bind groups and views of the window loop do not add up
+    /// (counted by the wgpu instance, not by the code under test).
+    #[test]
+    fn window_frames_do_not_accumulate_gpu_resources() {
+        let instance =
+            wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
+        let options = wgpu::RequestAdapterOptions::default();
+        let adapter = match pollster::block_on(instance.request_adapter(&options)) {
+            Ok(adapter) => adapter,
+            Err(err) => {
+                eprintln!("SKIPPED [gpu3d window resources]: {err}");
+                return;
+            }
+        };
+        let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+            required_limits: wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits()),
+            ..Default::default()
+        }))
+        .expect("device");
+        let ctx = GpuContext {
+            adapter_info: adapter.get_info(),
+            device,
+            queue,
+            msaa_max: msaa_support(&adapter),
+            msaa_samples: 1,
+        };
+        let live = || {
+            let _ = ctx.device.poll(wgpu::PollType::wait_indefinitely());
+            let hub = instance.generate_report().expect("wgpu-core report").hub;
+            [
+                hub.textures.num_allocated,
+                hub.texture_views.num_allocated,
+                hub.buffers.num_allocated,
+                hub.bind_groups.num_allocated,
+            ]
+        };
+        let mut lp = SelectionLoop::new();
+        let (_, focus, _) = lp.select_with_far_route();
+        let (near, far) = lp.rig.controller().expect("camera").dist_limits();
+        let format = wgpu::TextureFormat::Bgra8UnormSrgb;
+        let mut out = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+        let sizes = [(160_u32, 90_u32), (320, 200), (200, 200), (241, 133)];
+        let scales = [1.0, 1.5, 2.0, 3.0];
+        let mut counts = Vec::new();
+        let mut targets = std::collections::BTreeSet::new();
+        let mut lods = std::collections::BTreeSet::new();
+        // The first 4 steps warm up; step i + 4k repeats the state of step i.
+        for i in 0..24_usize {
+            let (window, scale) = (sizes[i % 4], scales[i % 4]);
+            lp.rig.apply(&WindowInput::ScaleFactor { scale });
+            lp.rig.apply(&WindowInput::Resize {
+                width: window.0,
+                height: window.1,
+            });
+            lp.rig.apply(&WindowInput::FocusHex {
+                q: focus.q,
+                r: focus.r,
+                dist: Some(near + (far - near) * [0.1, 0.95, 0.3, 0.6][i % 4]),
+            });
+            let ratio = frame_pixel_ratio(lp.world.scene.as_ref(), scale);
+            let target = render_target_size(window, scale, ratio);
+            targets.insert(target);
+            lp.world
+                .render(&ctx, target, &mut out, &lp.rig)
+                .expect("render");
+            let screen = test_window(&ctx, format, window);
+            // Presented twice, as when nothing changes between two frames.
+            out.draw(&ctx, &screen).expect("frame");
+            out.draw(&ctx, &screen).expect("frame");
+            drop(screen);
+            lods.insert(format!("{:?}", lp.world.zoom));
+            counts.push(live());
+        }
+        println!("live textures, views, buffers, bind groups: {counts:?}");
+        assert!(targets.len() == 4 && lods.len() > 1, "{targets:?} {lods:?}");
+        let [textures, _, buffers, bind_groups] = counts[4];
+        assert!(textures > 0 && buffers > 0 && bind_groups > 0, "no counts");
+        for i in 8..24 {
+            assert_eq!(counts[i], counts[4 + i % 4], "step {i}: {counts:?}");
+        }
+    }
+
+    /// Median milliseconds of `n` runs (after one warm-up run).
+    fn median_ms(n: usize, mut run: impl FnMut()) -> f64 {
+        run();
+        let mut ms: Vec<f64> = (0..n)
+            .map(|_| {
+                let t0 = Instant::now();
+                run();
+                t0.elapsed().as_secs_f64() * 1e3
+            })
+            .collect();
+        ms.sort_by(f64::total_cmp);
+        ms[n / 2]
+    }
+
+    /// R-CLAUDE-R3D-D2-GPU-SKALOWANIE-20261223: time from `World::render` to
+    /// the finished window texture of 1920x1080. Run with
+    /// `--ignored --nocapture`.
+    #[test]
+    #[ignore = "measurement (llvmpipe), run on demand"]
+    fn perf_window_frame_handoff() {
+        use crate::gpu3d::battle::tests::setup;
+        let ctx = GpuContext::new_headless().expect("adapter");
+        println!("adapter: {}", ctx.describe());
+        let window = (1920_u32, 1080_u32);
+        for (format, target) in [
+            (wgpu::TextureFormat::Rgba8UnormSrgb, (960_u32, 540_u32)),
+            (wgpu::TextureFormat::Bgra8UnormSrgb, (960, 540)),
+            (wgpu::TextureFormat::Bgra8Unorm, (960, 540)),
+            (wgpu::TextureFormat::Bgra8UnormSrgb, window),
+        ] {
+            let mut lp = SelectionLoop::new();
+            lp.rig = CameraRig::new(window.0, window.1);
+            lp.rig.apply(&WindowInput::ScaleFactor { scale: 1.5 });
+            lp.reload();
+            let screen = test_window(&ctx, format, window);
+            let mut out = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+            for battle in [false, true] {
+                if battle {
+                    let dto = setup(civ_view_model::BattleSide::Atk);
+                    lp.world.battle.sync(Some(&dto)).expect("battle");
+                }
+                let whole = median_ms(9, || {
+                    lp.world
+                        .render(&ctx, target, &mut out, &lp.rig)
+                        .expect("render");
+                    out.draw(&ctx, &screen);
+                    let _ = ctx.device.poll(wgpu::PollType::wait_indefinitely());
+                });
+                println!(
+                    "| {format:?} | {target:?} | battle={battle} | render+oddanie {whole:.2} ms |"
+                );
+            }
+            let texture = lp
+                .world
+                .battle
+                .render_texture(&ctx, target.0, target.1)
+                .expect("battle")
+                .expect("texture");
+            let _ = ctx.device.poll(wgpu::PollType::wait_indefinitely());
+            let hand = median_ms(31, || {
+                out.set_texture(texture.clone());
+                out.draw(&ctx, &screen);
+                let _ = ctx.device.poll(wgpu::PollType::wait_indefinitely());
+            });
+            println!("| {format:?} | {target:?} | samo oddanie klatki {hand:.2} ms |");
         }
     }
 }

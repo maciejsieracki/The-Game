@@ -32,6 +32,13 @@ const T_IMPORT = /^import \{ t(?: as (tx|i18nT))? \} from '(?:\.\.\/)+i18n'; \/\
 const VALUES_IMPORT = /^import \{ (valueLabel) \} from '(?:\.\/|(?:\.\.\/)+(?:ui\/)?)i18nValues'; \/\/ i18n-overlay$/;
 const COUNT_IMPORT = /^(import \{ [\w, ]+ \} from '(?:\.\/|(?:\.\.\/)+(?:ui\/)?)formatPl)I18n'; \/\/ i18n-overlay$/;
 
+/**
+ * K4 (R-CLAUDE-D5-I18N-NUMER-ZGLOSZENIA-20261223): keys whose locale text differs from the web on purpose are listed in
+ * `i18n-web-divergence.json`. The byte gates expand them to `webValue` (the text the web still shows), so the pinned sha
+ * stays the web sha; the locale itself is checked against `value` in `i18n-ticket-number.test.mjs`.
+ */
+const DIVERGENCE_FILE = new URL('./i18n-web-divergence.json', import.meta.url);
+
 /** key -> Fluent pattern of `locales/<lang>/*.ftl`. */
 export function loadMessages(lang = 'pl', localesDir = new URL('../../../locales/', import.meta.url)) {
   const messages = new Map();
@@ -42,6 +49,41 @@ export function loadMessages(lang = 'pl', localesDir = new URL('../../../locales
     }
   }
   return messages;
+}
+
+/** Polish messages as the web shows them: `loadMessages('pl')` with the listed divergences replaced by their `webValue`. */
+function webPolishMessages(localesDir) {
+  const messages = loadMessages('pl', localesDir);
+  const divergence = JSON.parse(readFileSync(DIVERGENCE_FILE, 'utf8')).entries.filter((e) => e.lang === 'pl');
+  for (const d of divergence) {
+    const [entry] = new FluentResource(`${d.key} = ${d.webValue}`).body;
+    if (!entry || entry.value === null) throw new Error(`i18n-web-divergence: webValue ${d.key} nie jest wzorcem Fluent`);
+    messages.set(d.key, entry.value);
+  }
+  return messages;
+}
+
+/**
+ * K4 on rendered text: replaces each declared `value` in `text` by its `webValue`. A Fluent variable (`{ $X }`) in `value`
+ * matches any text and its rendered value is copied into `webValue`, so keys with variables expand as well.
+ * Returns the text and the number of replacements.
+ */
+export function expandDivergence(text, entries) {
+  let out = text;
+  let n = 0;
+  for (const d of entries) {
+    const names = [...d.value.matchAll(/\{ \$(\w+) \}/g)].map((m) => m[1]);
+    const pattern = d.value.split(/\{ \$\w+ \}/)
+      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('(.+?)');
+    out = out.replace(new RegExp(pattern, 'g'), (...m) => {
+      n += 1;
+      let web = d.webValue;
+      names.forEach((name, i) => { web = web.replaceAll(`{ $${name} }`, () => m[1 + i]); });
+      return web;
+    });
+  }
+  return { out, n };
 }
 
 /** Source escaping of a message text for a literal delimited by `quote`. */
@@ -108,7 +150,7 @@ const polishByDir = new Map();
 export function pinnedBytes(buf, localesDir) {
   if (!buf.includes(OVERLAY_MARK)) return buf;
   const key = localesDir === undefined ? '' : String(localesDir);
-  if (!polishByDir.has(key)) polishByDir.set(key, loadMessages('pl', localesDir));
+  if (!polishByDir.has(key)) polishByDir.set(key, webPolishMessages(localesDir));
   return Buffer.from(reverseI18n(buf.toString('utf8'), polishByDir.get(key)), 'utf8');
 }
 

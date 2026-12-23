@@ -142,6 +142,17 @@ impl DepositMeta {
         }
     }
 
+    /// Finishes the web `delete hex.zloze` of functions that only see [`HexRecord`] (relief, coast,
+    /// Earth template: they clear `has_deposit`): drops the name of every deposit whose hex no longer
+    /// has the marker. `zlozeMinEra` stays, as in the web.
+    pub fn sync_deleted(&mut self, hexes: &HexRecord) {
+        for (key, deposit) in &mut self.map {
+            if deposit.zloze.is_some() && !hexes.get(key).is_some_and(|h| h.has_deposit) {
+                deposit.zloze = None;
+            }
+        }
+    }
+
     /// Web `Boolean(hex.zloze)`: obecne i niepuste (pusty napis jest falsy).
     pub fn has_zloze(&self, key: &str) -> bool {
         self.zloze(key).is_some_and(|z| !z.is_empty())

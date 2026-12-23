@@ -22,6 +22,7 @@ import { presentHexInfo } from './controller/hexInfoPresenter.ts';
 import { tileIcon } from './ui/hexTileYieldIcons.ts';
 import type { FirstCityState } from './controller/foundFirstCity.ts';
 import { attachCameraKeys } from './controller/cameraKeys.ts';
+import { attachGameKeys, createEndTurn, listenMapKeys } from './controller/mapWindowKeys.ts';
 import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
@@ -29,6 +30,7 @@ import type { RivalsState } from './ui/rivalsPanel.ts';
 import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapView.ts';
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { createCameraFocus } from './controller/cameraFocus.ts';
+import { createCityPick } from './controller/cityPick.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';
@@ -271,14 +273,27 @@ async function boot(): Promise<void> {
   // Kolory rywali: `kolorHex` cywilizacji z katalogu Rust (walidowane przez `safeKolorHex`).
   const civColors = civColorsFromCatalog(initialCatalog.civs);
 
+  const renderSession = async (sessionGeneration: number) => decodeRenderSession(
+    await tauriTransport.invoke<unknown>('render_session', { sessionGeneration, format: 2 }),
+  );
+  const endTurn = createEndTurn<SessionState>({
+    sessionGeneration: () => activeGeneration,
+    isLoading: () => saveLoad.busy,
+    send: (command) => controller.send<SessionState>(command),
+    renderSession,
+    present: (state, rendered) => presentSession(state, rendered),
+  });
+
   // Minimap, army list and Space move the 3D camera (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
   const focusPanels = createCameraFocusPanels({
     camera: createCameraFocus(tauriTransport),
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
-    renderSession: async (sessionGeneration) => decodeRenderSession(
-      await tauriTransport.invoke<unknown>('render_session', { sessionGeneration, format: 2 }),
-    ),
+    renderSession,
+    isTurnEnding: () => endTurn.busy,
+    isCityPickOpen: () => cityPick.active,
   });
+  // The one place that opens the city panel of this window. The panel is not mounted yet (D2-35): nothing opens.
+  const openCityPanel = (_cityId: string): boolean => false;
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
   let nextStartAttempt = 0;
@@ -286,7 +301,29 @@ async function boot(): Promise<void> {
   let activeGeneration = 0;
   let activeAttempt = 0;
   // Pan keys of the 3D camera while this window has the focus; not on the start screen, in the wizard or in the 2D view.
-  attachCameraKeys(tauriTransport, () => activeGeneration > 0 && mapViewToggle.status().view === '3d');
+  const is3dGame = () => activeGeneration > 0 && mapViewToggle.status().view === '3d';
+  attachCameraKeys(tauriTransport, is3dGame);
+  // Escape and N of the game; the same keys and Space pressed in the 3D window.
+  attachGameKeys({
+    dismissSelection: () => {
+      // Pressed before the choice is on the screen; later the window itself takes Escape.
+      if (cityPick.active) cityPick.close(true);
+      else if (is3dGame()) focusPanels.dismissSelection();
+    },
+    endTurn: () => {
+      void endTurn.run();
+      if (endTurn.busy) cityPick.close(true);
+    },
+  });
+  // Click on an own city with units in the 3D window.
+  const cityPick = createCityPick({
+    transport: tauriTransport,
+    canUse: () => is3dGame() && !saveLoad.busy && !endTurn.busy,
+    sessionGeneration: () => activeGeneration,
+    panels: focusPanels,
+    openCityPanel,
+  });
+  listenMapKeys(tauriTransport, is3dGame);
   // Settings section of the current session view; its open state survives a rebuild of the view.
   let sessionSettings: HTMLDetailsElement | null = null;
 
@@ -299,6 +336,7 @@ async function boot(): Promise<void> {
     // Generacja i próba bieżącej sesji (ustawiane przy CreateSession i LoadGame); zamknięte na czas tej prezentacji.
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
+    cityPick.close(false);
     focusPanels.unmount();
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')

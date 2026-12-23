@@ -28,6 +28,8 @@
 //!   `FinishSiegeBattle` (bez ramki). W każdej odpowiedzi: akcje posortowane stabilnie po `t0`, ramka nie wcześniejsza
 //!   niż oddane akcje, a pierwsza akcja nie wcześniejsza niż ramka poprzedniej odpowiedzi — test
 //!   `strumien_przyjmuje_konsument_playback` odwzorowuje `check_order` konsumenta.
+//!   Od marszu krok po kroku (MARCH-INCREMENTAL-Q1) sesja nie emituje już przyszłego `t0`; kolejka zostaje jako
+//!   zabezpieczenie (patrz [`payload`]).
 //! * **D-WIRB-7 (obrona r1, Z2: bramki wejścia szturmu).** Most omija UI, więc [`prepare_storm`] odrzuca komendę, której
 //!   web nie pozwala wydać: miasto gracza (`resolveEnemyCityClick` `not_enemy`, `map-attack-city.ts:119-121`); miasto
 //!   oblegane z oblegającym w odległości 1 = ścieżka `siege_panel` (`:127-139`): kotwicą jest PIERWSZA jednostka stanu
@@ -1128,20 +1130,22 @@ pub fn session_frame(s: &SiegeBattleSession) -> Result<BattleFrameDto, SiegeBatt
     let to_i32 = |v: i64| {
         i32::try_from(v).map_err(|_| SiegeBattleError::Producer(format!("wiersz/kolumna {v}")))
     };
+    let now = s.clock().now();
     let mut poses: [Vec<FrameUnitPose>; 2] = [Vec::new(), Vec::new()];
     for (s_ix, side) in [BattleSide::Attacker, BattleSide::Defender]
         .into_iter()
         .enumerate()
     {
         for (i, u) in body.units[s_ix].iter().enumerate() {
-            let facing = body.facing(UnitRef { side, idx: i });
+            let unit = UnitRef { side, idx: i };
+            let facing = body.scene_facing(unit);
             #[allow(clippy::cast_possible_truncation)]
             poses[s_ix].push(FrameUnitPose {
                 col: to_i32(u.activate.q)?,
                 row: to_i32(u.activate.r)?,
                 facing: facing as i32,
                 on_wall_walkway: u.activate.on_wall_walkway,
-                ammo_left: body.ammo_left[s_ix][i],
+                ammo_left: body.ammo_after_launch(unit, now),
             });
         }
     }
@@ -1163,7 +1167,7 @@ pub fn session_frame(s: &SiegeBattleSession) -> Result<BattleFrameDto, SiegeBatt
         tower_at_wall_rows,
         wall_ever_breached: lp.env.wall_ever_breached,
     };
-    battle_frame(lp, s.clock().now(), &FrameInput { poses, wall })
+    battle_frame(lp, now, &FrameInput { poses, wall })
         .map_err(|e| SiegeBattleError::Producer(format!("ramka: {e:?}")))
 }
 
@@ -1194,6 +1198,11 @@ fn sort_by_t0(v: &mut [BattleActionDto]) {
 /// jest sortowana stabilnie po `t0` (ciało pętli emituje marsz z przyszłym `t0`, zanim zegar odpali wcześniejsze klocki,
 /// a `validate_actions` P4-1I3 wymaga niemalejącego `t0`), a oddawane są tylko akcje z `t0 <= vNow` ramki odpowiedzi
 /// (kontrakt `check_order` konsumenta `playback.rs`); reszta czeka na kolejną odpowiedź albo na `FinishSiegeBattle`.
+///
+/// Kolejka `pending` jest dziś zabezpieczeniem, NIEOSIĄGALNYM z komend: przyszłe `t0` powstaje tylko w marszu atomowym
+/// ciała, a [`SiegeBattleSession::prepare`] zawsze włącza `march_incremental` (każdy krok i cios emitowany w swojej
+/// chwili). Niezmiennika „`t0 <= vNow`” pilnuje `direct` w `tests/r3d_bitwa_dto_kontrakt.rs`; gdy zaczerwienieje, ta
+/// droga ożyła i wymaga własnego testu.
 fn payload(
     s: &SiegeBattleSession,
     city_id: u64,

@@ -31,6 +31,7 @@ import type {
   HexYieldDto as HexYieldDtoT,
   SiegeBattleErrorDto,
   SiegeBattlePayload,
+  UnitCardBridgeDto as UnitCardBridgeDtoT,
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
 export type {
@@ -134,6 +135,8 @@ export interface BridgeResponse<S = unknown> {
   fieldPower?: FieldPowerQueryDtoT;
   /** `GetTileYield` → `tile_yield: Option<HexYieldDto>` (`skip_serializing_if`, więc opcjonalne). */
   tileYield?: HexYieldDtoT;
+  /** `GetUnitCard` → `unit_card: Option<UnitCardDto>` (`skip_serializing_if`, więc opcjonalne). */
+  unitCard?: UnitCardBridgeDtoT;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */

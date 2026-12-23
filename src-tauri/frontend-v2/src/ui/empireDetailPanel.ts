@@ -59,7 +59,7 @@ const podzialPracyZProcentuPuli = (procentPuli: number | undefined | null): City
   empireQueries().podzialPracyZProcentuPuli(procentPuli);
 // Etykiety (F/K) — katalog: `stockResourceLabel` (pin `game/building-stock-cost.ts:170-172`),
 // `daninaLabelGenitive` (pin `game/danina-nazwa.ts:17-19`, forma stała).
-const stockResourceLabel = (key: string): string => staticCatalog().labels.stockResourceLabels[key] ?? key;
+const stockResourceLabel = (key: string): string => stockResourceText(key, staticCatalog().labels.stockResourceLabels);
 const daninaLabelGenitive = (_label?: string): string => staticCatalog().labels.daninaGenitive;
 // Czyste formatery liczb (F) — kopie 1:1 pinu (P5-0 Z1, wzorzec `unitRecruitCard.ts` P5.3).
 /** Kopia 1:1 `formatObywateleLabel` (pin `game/manpower.ts:495-499`). */
@@ -101,6 +101,7 @@ import {
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { t as i18nT } from '../i18n'; // i18n-overlay
 import { valueLabel } from './i18nValues'; // i18n-overlay
+import { stockResourceText } from './cityPanel/k04-stock';
 export type { EmpireDetailSnap } from './empireDetailTypes';
 export { empireSectionFromHudAct, empirePanelBlockForSection } from './empirePanelSectionMap';
 
