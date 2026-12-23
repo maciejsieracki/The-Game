@@ -77,7 +77,7 @@ DEPLOY/PUSH: NIE WYKONANO
 
 ## 6. K8 (uzupełnienie R6-4)
 
-Różnica 725 linii = 246 (04e786472) + 479 (52d419e57), oba to zmiany nazw. Bez ponownych pomiarów historii.
+(korekta orkiestratora: zdanie R6-4 usunięte jako nieodtwarzalne, FAIL FC r6 dotyczył tylko raportu)
 
 ## 7. Uwagi dla Evaluatora i Final Control
 

@@ -57,3 +57,7 @@ Zakres rundy 6 (tylko to):
 
 Dowód: odtworzyć błąd CI na starym skrypcie tym samym wywołaniem (zerowa baza, fallback origin/main, HEAD 1814556a0; potrzebny pełny klon, płytki /home/user/The-Game nie wystarczy), potem na nowym: kod 0, czas i pamięć. Drugi raz z wyborem bazy R6-2: podać wybraną bazę i liczbę trafień. Testy dla R6-1, R6-2 i R6-3 z mutacjami.
 Poza zakresem: słownik rdzeni, tryb error, zmiany wyłączeń.
+
+## DOPISEK 2026-12-23 14:43 UTC — zamknięcie po rundzie 6
+
+Decyzja orkiestratora (session_01Eq7NKGj1PasjUCd7VCtYbZ): wariant A, kod przyjęty, bez rundy 7. Korekta orkiestratora: zdanie R6-4 usunięte jako nieodtwarzalne, FAIL FC r6 dotyczył tylko raportu. Zdanie pochodziło ze zlecenia działu (zakres rundy 6, R6-4), nie z pomiaru Operatora. CI na gałęzi: 51358716368 zielone.
