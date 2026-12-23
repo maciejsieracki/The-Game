@@ -151,7 +151,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 12. SEED-0 — seed 0 = losowy jak web, deterministyczność pozostałych.  ✅ ZROBIONE przed działem D4, potwierdzone przez FC poz. 1 2026-12-23: na wip e1a488996
 13. PRZELACZENIE-SESJI — sesja używa wyłącznie wiernego generatora (usunięcie starej ścieżki), sejw round-trip.
 14. MAPA-ZLOTA-SEEDY — test złotych map: 5 seedów × 3 rozmiary — hash mapy = web.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 2) na wip 2bd7c4077, -fc rust-port-wip/claude-d4-mapa-zlota-seedy-fc@546196a29
-15. WYDAJNOSC-GEN — czas generacji 168x120 vs web, regresje → przyczyna.
+15. WYDAJNOSC-GEN — czas generacji 168x120 vs web, regresje → przyczyna. Główny cel: przyczyna skoku czasu przy 60–80% lądu na kontynentach (z pomiaru poz. 26: Malenki do ok. 20 min, przy 20–50% lądu 2–5 s); web zmierzyć na tych samych ustawieniach, żeby rozstrzygnąć: parytet czy błąd portu. Kolejność: zaraz po poz. 7 i 25.
 16. PLAN-P6-25 — aktualizacja numerów linii tabeli mapgen w planie (dokument).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) na wip 2bd7c4077, -fc rust-port-wip/claude-d4-plan-p6-25-fc@7e79a51c4
 17. KONTYNENTY-WYSPY — tryby lądu (landFraction/worldDensity) — porównanie z webem dla skrajnych wartości.
 18. BIOMY-KLIMAT — rozkład biomów/klimatu vs web (statystyka na seedach).
@@ -165,6 +165,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 26. MACIERZ-CYWILIZACJI — [HAIKU/high] pomiar na wielu seedach: ile cywilizacji i miast-państw mieści się z zapasem dla każdej wielkości mapy × udziału lądu × typu (kontynenty/wyspy); wynik to tabela w repo (dane + raport) jako podstawa limitów kreatora dla map mniejszych niż Normalna, od Normalnej w górę bez limitu. Bez zmian kreatora. Decyzja właściciela 2026-12-23, zatwierdzone odstępstwo od webu (REJESTR-RUST.md); przed poz. 13.  ▶ W TOKU 2026-12-23 14:32 UTC R-CLAUDE-D4-MACIERZ-CYWILIZACJI-20261223
 27. START-GRACZ-PIERWSZY — [HAIKU/high] gracz wybiera miejsce pierwszy, potem rozmieszczane są pozostałe cywilizacje; gdy którejś zabraknie miejsca, po założeniu pierwszego miasta gracz dostaje komunikat (Fluent pl i en), ile cywilizacji się nie zmieściło. Decyzja właściciela 2026-12-23, zatwierdzone odstępstwo od webu (REJESTR-RUST.md); po poz. 6 i 24, przed 13.
 28. LIMITY-KREATORA — limity liczby cywilizacji i miast-państw w kreatorze dla map mniejszych niż Normalna według tabeli z poz. 26; start dopiero po akceptacji tabeli.
+29. GRACZ-BEZ-KLASTRA — Standardowy/wyspy 20–40% lądu przy 0 miast-państw nie daje klastra gracza (5 z 5 seedów w pomiarze poz. 26); sprawdzić z pinem, naprawa tylko przy różnicy.
+30. RYWALE-FILTR-ODLEGLOSCI — miasta rywali tego samego typu co gracz przechodzą do planu startu bez filtra odległości (start_position.rs:458, 512); sprawdzić z pinem, naprawa tylko przy różnicy.
 
 ## D5 CI-NARZEDZIA-I18N
 
