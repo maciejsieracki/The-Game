@@ -33,6 +33,8 @@
 
 pub mod battle;
 pub mod camera;
+#[cfg(test)]
+mod e2e_tests;
 pub mod move_anim;
 pub mod pacing;
 pub mod present;
