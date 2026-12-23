@@ -55,3 +55,10 @@ BLOCK z rundy 1 nie wskazuje żadnej przeszkody zewnętrznej: zakres był duży,
 4. Bramka i18n-visible-text rozszerzona tak, żeby łapała kandydatów bez polskich znaków w pozycjach renderowanych; fałszywe trafienia jako jawne wyjątki a albo b z miejscem użycia.
 5. K3, K4, K5, K6 jak w dispatchu.
 Status BLOCK tylko przy przeszkodzie, której nie da się usunąć w allowliście, z jej nazwą. Duży zakres nie jest blokadą. Jeśli klasa c przekroczy ok. 80 tekstów, obowiązuje reguła całych ekranów z dispatchu.
+
+## DOPISEK 2026-12-23 17:00 UTC — rozstrzygnięcia działu po Obronie r4 (R-PROC §10)
+
+DECYZJA-1 (zarzut 1, K1): inwentaryzacja tego tematu obejmuje allow.json i literały w src/** (kompletne) oraz teksty silnika już sprawdzone w plikach TSV. Pełny przegląd pozostałych pól DTO (ok. 191 z 203) przechodzi do osobnej pozycji rejestru I18N-TEKSTY-SILNIK. K1 w tym zawężeniu jest spełnione, jeśli raport wprost wymienia niezbadane pola; „EN bez polskich tekstów” wolno pisać tylko o sprawdzonych ekranach.
+DECYZJA-2 (zarzut 6, K4): teksty zostające po polsku do odświeżenia widoku od początku należą do pozycji 23 (dispatch, K4). 83 wyjątki „stale” zaakceptowane, bo są jawne i mają powód. Bez zmian w main.ts.
+DECYZJA-3 (zarzuty 3 i 4): helper stockResourceText i przekierowanie trzech modułów zaakceptowane jako rozszerzenie zakresu: w PL zwraca etykietę z DTO, więc nie zmienia tekstu polskiego. Zmiana licznika wyłączeń 946→948 zaakceptowana (dwa importy, z uzasadnieniem).
+Nie są podstawą do FAIL: brak przeglądu pozostałych DTO, liczba wyjątków „stale”, trailer commitów.
