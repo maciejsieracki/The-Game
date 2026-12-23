@@ -126,3 +126,19 @@ Zmiany poza `tools/`, `package.json` i runs/ nie wpływają na wykonanie: `git d
 RUNDY: 4/5 (ta runda; poprzedni werdykt Final Control r2: FAIL, pkt 1–5 naprawione w r3, pkt 6 rozstrzygnięty DECYZJA-3). Limit 5/5 nie został osiągnięty.
 NASTĘPNY KROK: Evaluator r4 (weryfikacja ledgera, próbka klas, mutacji i K5 PRZED/PO), następnie Final Control r4 i integracja przez orkiestratora. Bez deployu i pushu.
 DEPLOY/PUSH: NIE WYKONANO
+
+## UZUPEŁNIENIE PO OBRONIE r4 (ustalenia Evaluatora r4, pkt 3 i 4; zmierzone w worktree, bez zmiany wyników bramek)
+
+### K3 — miary newGameFlow.ts (wielozbiór linii, port − web; web = `9b019a7d8:gra/src/ui/newGameFlow.ts`, 124356 B)
+
+- PRZED: surowy port `5e86f9b:src-tauri/frontend-v2/src/ui/newGameFlow.ts` (134240 B), bez odwrócenia nakładki: **848** linii.
+- PO: `pinnedBytes` (postać odwrócona, 137554 B): **620** linii (zgodnie z sumą 620 z raportu 18).
+- `onlyPort` = 467 w `portDomUI3B` to NIE miara względem weba. To miara DELTA względem `portBase` (`dde5e90`): DELTA portBase→port = **474** linie; z nich **7** wyjaśnia zmiana weba `86d510c6→9b019a7d8` (dWeb = 7 linii, sprawdzone: multizbiór równy), a pozostałe **467** to wyjątki `onlyPort` (`onlyPortCount` = 467 = liczba wpisów).
+
+### K1 — metoda liczenia plików z `t()` (opis brakujący w r4)
+
+- Liczba **139 to liczba plików, nie wywołań** (r3, `18-operator-r3.md`: „Pliki z t() (alias uwzględniony): 139”; r4 pkt K1 mówi „139 plików”).
+- Metoda (odtworzona w tej rundzie, wynik 139 zgodny): pliki `src/**/*.ts` i `*.tsx` bez plików `*.test.*`, które spełniają jedno z: (a) zawierają wywołanie `t(` (słowo zaczynające się poza `.`, `[A-Za-z0-9_$]`): **109** plików; (b) importują z `i18n` alias `t as tx` albo `t as i18nT` i wywołują ten alias: **30** plików, rozłącznych z (a). Suma **139**.
+- Wywołań `(t|tryT|tx)(` w `src/**/*.ts(x)`: **4267** wystąpień (`grep -o`), to inna miara i nie jest liczbą 139. Wywołanie `tryT(` nie wchodzi do metody 139.
+- Plików z importem z `i18n` (dowolna forma importu): **131**. To osobna miara, nie była użyta do liczby 139.
+- Metoda nie zmienia liczb w manifestach ani w ledgerze; jest tylko opisana.

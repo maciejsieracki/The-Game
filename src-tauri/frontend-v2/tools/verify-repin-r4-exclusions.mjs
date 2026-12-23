@@ -96,7 +96,7 @@ export function webSource(pin, src, rootDir = ROOT) {
  * `section` = wpis z manifestu (sekcja wskazana w ledgerze) albo null, gdy nie znaleziono.
  * Zwraca listę błędów (pusta = zielono).
  */
-export function checkEntry(entry, { port, web, section }) {
+export function checkEntry(entry, { port, web, section, localesDir }) {
   const errs = [];
   const p = entry.path;
   // PIN
@@ -118,7 +118,7 @@ export function checkEntry(entry, { port, web, section }) {
   // SHA portu (pinnedBytes, jak w overlayDomPorts)
   let pb = null;
   try {
-    pb = pinnedBytes(port);
+    pb = pinnedBytes(port, localesDir);
   } catch (e) {
     errs.push(`SHA ${p}: nakładka i18n nie odwraca się (${e.message})`);
   }
@@ -193,7 +193,7 @@ export function checkLedger(ledger, io, { noGit = false } = {}) {
     const web = noGit ? null : io.web(f);
     if (!noGit && !web) errs.push(`WEB ${f.path}: brak obiektu git ${f.pin.slice(0, 9)}:${f.src} (git fetch / pełny klon)`);
     if (web) webOk++;
-    errs.push(...checkEntry(f, { port: io.port(f), web, section: io.section(f) }));
+    errs.push(...checkEntry(f, { port: io.port(f), web, section: io.section(f), localesDir: io.localesDir }));
   }
   return { errs, wyl, webOk, n: files.length };
 }

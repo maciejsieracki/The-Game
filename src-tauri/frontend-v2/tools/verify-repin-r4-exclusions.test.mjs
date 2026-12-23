@@ -1,7 +1,10 @@
 // Testy bramki wyłączeń DECYZJA-4 (node --test). Mutacje działają w pamięci; pliki repo nie są zmieniane.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { checkEntry, checkLedger, locateSection, webSource, ROOT, LEDGER_PATH, ZAKRES } from './verify-repin-r4-exclusions.mjs';
 import { pinnedBytes, OVERLAY_MARK } from './i18n-overlay.mjs';
 
@@ -12,7 +15,22 @@ const io = (overrides = {}) => ({
   port: (f) => overrides.port?.[f.path] ?? readFileSync(ROOT + f.path),
   web: (f) => webSource(f.pin, f.src),
   section: (f) => locateSection(f.sekcja)?.find((e) => e.path === f.path) ?? null,
+  localesDir: overrides.localesDir,
 });
+// Kopia katalogu locales/pl w katalogu tymczasowym (ta sama ścieżka względna co domyślny locales/ nakładki).
+const LOCALES = new URL('../../../locales/', import.meta.url);
+const polishCopy = (edit) => {
+  const dir = mkdtempSync(join(tmpdir(), 'r4-ftl-'));
+  cpSync(new URL('pl/', LOCALES), join(dir, 'pl'), { recursive: true });
+  if (edit) {
+    const file = join(dir, 'pl', 'ui-panels2.ftl');
+    const before = readFileSync(file, 'utf8');
+    const after = before.replace(/^(bmhd-wlacz-automatyzacje-budowy-w = .*)$/m, '$1!');
+    if (after === before) throw new Error('klucz bmhd-wlacz-automatyzacje-budowy-w nie znaleziony w kopii .ftl');
+    writeFileSync(file, after, 'utf8');
+  }
+  return { dir, url: pathToFileURL(dir + '/') };
+};
 const mustFail = (errs, parts, label) => {
   assert.ok(errs.length > 0, `${label}: oczekiwano czerwieni`);
   for (const part of parts) assert.ok(errs.some((e) => e.includes(part)), `${label}: brak komunikatu z „${part}” w:\n${errs.join('\n')}`);
@@ -130,6 +148,26 @@ test('kontrola: pinnedBytes portu zgadza się z wpisem sha w ledgerze', () => {
   for (const f of ledger.files) {
     const pb = pinnedBytes(readFileSync(ROOT + f.path));
     assert.equal(pb.length, f.portBytes, f.path);
+  }
+});
+
+test('kontrola kopii .ftl: locales/pl skopiowane bez zmian daje zero błędów', () => {
+  const { dir, url } = polishCopy(false);
+  try {
+    const r = checkLedger(ledger, io({ localesDir: url }));
+    assert.deepEqual(r.errs, []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('M12 zmieniony polski tekst w .ftl (locales/pl/ui-panels2.ftl): czerwień SHA z nazwą pliku', () => {
+  const { dir, url } = polishCopy(true);
+  try {
+    const r = checkLedger(ledger, io({ localesDir: url }));
+    mustFail(r.errs, ['SHA src/ui/buildModeHud.ts: nakładka i18n nie odwraca się'], 'M12');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
