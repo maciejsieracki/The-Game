@@ -2152,8 +2152,8 @@ pub fn finish(
 }
 
 /// Część `FinishSiegeBattle` po stronie stanu: zastosowanie wyniku (`apply_outcome`), konsument haka zdobycia
-/// (`apply_storm_capture`) w tej samej komendzie. Wołane przez [`finish`] po zamknięciu sesji; testy wołają ją
-/// wprost z tym samym wyjściem sesji.
+/// (`apply_storm_capture`) w tej samej komendzie. Wołane przez [`finish`] po zamknięciu sesji; zaznaczenie po
+/// szturmie gracza zamyka tu (`clearBattleUiState`, patrz komentarz przy bloku zaznaczenia).
 ///
 /// # Errors
 /// [`SiegeBattleError`] z `apply_outcome` albo `apply_storm_capture`.
@@ -2180,6 +2180,11 @@ pub fn apply_finished_outcome(
         .first()
         .is_some_and(|u| u.owner_id == HUMAN_OWNER_ID)
     {
+        // `clearPlayerUnitSelection(force = false)` (`main.ts:7090-7097`): `clearPlannedMarch(selectedId, false)`
+        // przed `selectedId = null`; zwykły plan marszu odznaczanej jednostki znika, plan z atakiem zostaje.
+        if let Some(selected) = state.selected_unit_id {
+            state.clear_planned_march_for_unit(UnitId::new(selected), false);
+        }
         state.selected_unit_id = None;
         for u in &mut state.units {
             u.selected = false;
