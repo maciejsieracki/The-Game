@@ -1661,7 +1661,9 @@ fn river_overlay(
 /// that the ROIs decide. In any other run such an object is an error.
 /// `WEB_COMPARE_WRONG_COLOR`, `_WRONG_RELATION` and `_WRONG_FACING` are not
 /// listed: they keep the renderOrder and sort point of every object, so the
-/// order is checked there in full.
+/// order is checked there in full. Nor is `WEB_COMPARE_DROP_INDEX`: map objects
+/// are opaque, so none of them is in `drawOrder` (`webOnly` 0 for every index of
+/// every map-object scene).
 const CHANGED_OBJECTS_ENV: [&str; 5] = [
     "WEB_COMPARE_NO_RIVERS",
     "WEB_COMPARE_DROP_OBJECT",

@@ -91,7 +91,7 @@ exceptions listed there.
 ## Measurement (2026-12-23, Mesa 25.2.8, Chromium 159, 640 × 400)
 
 Every value is MAE / BAD% / SSIM; all rows were measured again in one run per
-quality with all 42 scenes in the list; the worst ROI is the one with the
+quality with all 43 scenes in the list; the worst ROI is the one with the
 lowest SSIM. Older tables
 of this file (2026-12-22) described earlier renderer states and were removed;
 they are in the git history. Two web runs of the same page give identical
@@ -134,6 +134,7 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 | borders_multi | 0.16 / 0.13 / 0.9923 | 0.16 / 0.13 / 0.9923 | contact1-2@11,8>12,8 0.26 / 0.11 / 0.9733 | PASS |
 | unit_moved | 0.26 / 0.21 / 0.9928 | 0.26 / 0.21 / 0.9929 | unit_figure 2.00 / 2.36 / 0.9597 | PASS |
 | unit_march | 0.15 / 0.16 / 0.9905 | 0.15 / 0.16 / 0.9905 | left_hex@10,12 0.22 / 0.26 / 0.9772 | PASS |
+| small_objects | 0.18 / 0.29 / 0.9871 | 0.18 / 0.29 / 0.9871 | miedz@9,10#3 0.05 / 0.00 / 0.9932 | PASS |
 
 High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 
@@ -172,8 +173,9 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | borders_multi | 0.78 / 0.03 / 0.9863 | 0.78 / 0.03 / 0.9863 | contact0-1@12,6>12,7 1.19 / 0.00 / 0.9695 | PASS |
 | unit_moved | 0.60 / 0.06 / 0.9884 | 0.60 / 0.06 / 0.9884 | unit_figure 3.08 / 0.41 / 0.9418 | PASS |
 | unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
+| small_objects | 0.30 / 0.16 / 0.9889 | 0.30 / 0.16 / 0.9889 | owce@10,10#0 0.70 / 0.00 / 0.9781 | PASS |
 
-All 42 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 43 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
@@ -759,8 +761,9 @@ Frame (masked): 0.18 / 0.29 / 0.9871 medium, 0.30 / 0.16 / 0.9889 high.
 The margin of the complete frame in medium depends on the camera: worst ROI at
 0.35 / 0.4 / 0.45 / 0.5 / 0.6 of the distance 0.9281 / 0.9932 / 0.9739 / 0.9205
 / 0.8542 (a FAIL) in medium, 0.9646 / 0.9781 / 0.9671 / 0.9714 / 0.9747 in high.
-At 0.6 the differing pixels lie on the edge between two grass hexes that runs
-through the ROI (known cause 3), not on the object. The frame at 0.4 is
+At 0.6 in medium 10 pixels of the failing ROI (miedz@9,10#3) differ: 7 on the
+edge between two grass hexes that runs through it, 3 on the outline of the
+copper (both edge rasterisation, known cause 3). The frame at 0.4 is
 deterministic; whoever moves the camera, the hexes or the objects must measure
 the complete frame again. Every missing object fails at all five distances.
 
@@ -1070,10 +1073,12 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 42 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 43 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
-`scene.json`, so they fail by their ROIs. Rust objects without a web counterpart
+`scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
+it: the map objects are opaque, and `webOnly` stays 0 for every index of all 7
+map-object scenes in both qualities, so the order is checked in full there. Rust objects without a web counterpart
 (`rustOnly`) are only counted: the web list is frustum culled.
 
 - Rivers are opaque in the web (`scene.ts:2005-2029`), so they never take part in
