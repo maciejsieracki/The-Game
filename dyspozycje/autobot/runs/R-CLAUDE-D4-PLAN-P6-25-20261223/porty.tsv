@@ -145,7 +145,7 @@ M01	gen-helpers.ts	hexDistanceAxial	135	140	mapgen/prims.rs:319 `hex_distance_ax
 M01	gen-helpers.ts	isWaterTerrainLocal	152	154	mapgen/landsea.rs:53 `is_water_terrain_local`; mapgen/prims.rs:346 `is_water_terrain_local`	-
 M01	gen-helpers.ts	hexKey	157	159	mapgen/prims.rs:332 `hex_key`	-
 M01	gen-helpers.ts	climateBandAt	193	213	mapgen/prims.rs:361 `climate_band_at`	-
-M01	gen-helpers.ts	climateZoneAt	216	221	nie dotyczy	nie dotyczy generacji: jedyny wołający `render/mapRenderStyle.ts:isWarmJungleForestHex`; brak portu pod tą nazwą
+M01	gen-helpers.ts	climateZoneAt	216	221	nie dotyczy	funkcja renderu, nie generatora: w webie woła ją tylko `render/mapRenderStyle.ts:isWarmJungleForestHex`; port: `climate_zone_at` w `rust-port/renderer/src/decor/style.rs`
 M01	gen-helpers.ts	isPolarClimateBand	223	225	mapgen/prims.rs:341 `is_polar_climate_band`	-
 M01	gen-helpers.ts	latitudinalOceanBufferRows	228	231	mapgen/prims.rs:351 `latitudinal_ocean_buffer_rows`	-
 M04	gen-helpers.ts	isInLatitudinalOceanBuffer	233	236	mapgen/terrain_class.rs:465 `is_in_latitudinal_ocean_buffer`	-
@@ -637,7 +637,7 @@ M16	improvement-build.ts	getForestBuildBlockReason	1473	1511	improvement_build.r
 M16	improvement-build.ts	buildCandidateHexKeys	1523	1548	improvement_build.rs:1654 `create_improvement_build_api`	wchłonięte; margines stały 1 (4 używa tylko brakujący komunikat stadniny)
 M16	improvement-build.ts	isHexInPlayerTerritoryForState	1551	1556	improvement_build.rs:1084 `in_player_territory`	-
 M16	improvement-build.ts	getStadninaBuildBlockReason	1563	1603	BRAK	-
-M16	improvement-build.ts	createImprovementBuildApi	1613	1742	improvement_build.rs:1654 `create_improvement_build_api`	-
+M16	improvement-build.ts	createImprovementBuildApi	1613	1742	improvement_build.rs:1654 `create_improvement_build_api`	bez `listTypes` (1654-1684), sekcja 4
 M15	improvement-build.ts	collectRoadKeys	1745	1751	roads.rs:97 `collect_road_keys`	-
 -	map-attack-city.ts	armyLeaderForSelection	50	64	BRAK	-
 -	map-attack-city.ts	adjacentPlayerAttackers	66	80	BRAK	-

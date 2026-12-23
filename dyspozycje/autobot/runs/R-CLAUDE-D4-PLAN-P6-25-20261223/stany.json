@@ -1,6 +1,6 @@
 {
  "M00": ["zrobiony", ["6fb1e57bc", "9ff69fd90"], "moduły w `mapgen/mod.rs` i `domain/mod.rs`; `coast.rs` jest pustym szkieletem, bo jego zakres (M06B) powstał w `landsea.rs`"],
- "M01": ["zrobiony", ["7fe46f7f4", "0bb8a6f22"], "wszystkie funkcje mają port; treść webu bez zmian"],
+ "M01": ["zrobiony", ["7fe46f7f4", "0bb8a6f22"], "port w silniku mają wszystkie funkcje poza `climateZoneAt`; używa jej tylko render i tam jest jej port (`rust-port/renderer/src/decor/style.rs`). Treść webu bez zmian"],
  "M02": ["zrobiony", ["c1a87d4fe", "faca762c3"], "w pinie zmienił się tylko komentarz. Reguła epoki złóż istnieje, ale nowa sesja jej nie woła po generacji: D4-22"],
  "M03": ["zrobiony", ["1a3321054", "18cc444f7"], "treść webu bez zmian"],
  "M04": ["zrobiony", ["c64e29ad4", "8c33fb364"], "treść webu bez zmian"],
@@ -22,7 +22,7 @@
  "M13": ["zrobiony", ["fa1b07aef", "5f0376fcc"], "wektory z pinu. Zbieranie wiosek w sesji to osobny zakres: D4-9"],
  "M14": ["zrobiony", ["ffc28657f", "33ca78668"], "drugi commit przenosi promienie 5 i 3 oraz pierwszeństwo miast. Indeks właściciela heksu z pinu to optymalizacja bez zmiany wyniku, nieprzenoszona"],
  "M15": ["zrobiony", ["1e80d5549"], "treść webu bez zmian"],
- "M16": ["częściowy", ["c6b5f7978", "3eda454eb", "cc7bbf00f", "039b91bc9"], "brakuje reguły z pinu: poza złożem stadnina wymaga zbudowanej własnej stadniny na sąsiednim heksie. Nie ma też komunikatu blokady stadniny (sekcja 4). Żadna pozycja D4 tego nie obejmuje"],
+ "M16": ["częściowy", ["c6b5f7978", "3eda454eb", "cc7bbf00f", "039b91bc9"], "brakuje reguły z pinu: poza złożem stadnina wymaga zbudowanej własnej stadniny na sąsiednim heksie. Nie ma też komunikatu blokady stadniny ani `listTypes`, czyli listy ulepszeń dla panelu budowy (sekcja 4). Żadna pozycja D4 tego nie obejmuje"],
  "M17": ["zrobiony", ["cb2bb34a1"], "treść webu bez zmian"],
  "M18": ["zrobiony", ["7404302d1", "09d087b3e", "552b823b9"], "D4-5 i D4-6; test 9 map z pinu. Szersze porównanie map trwa w D4-14"]
 }

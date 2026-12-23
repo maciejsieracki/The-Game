@@ -124,11 +124,12 @@ w("""
 |---|---|---|
 | M16 | `builtStudHexKeys`, `hasBuiltOwnStudNeighbor` | od epoki Żelaza port pozwala postawić stadninę poza złożem konia, gdy jest trasa handlowa z końmi lub 50 koni w magazynie, bez sąsiedniej stadniny (`is_livestock_unlocked_for_placement_hex` nie zna tego warunku); web wymaga jej od 2026-11-11 (`8f67bbcc4`) |
 | M16 | `getStadninaBuildBlockReason` | brak komunikatu, dlaczego stadniny nie da się postawić |
+| M16 | `listTypes` wewnątrz `createImprovementBuildApi` (1654-1684) | port nie składa listy ulepszeń dla panelu budowy (nazwa, koszt, dostępność, powód blokady); pominięte świadomie w temacie M16 i odłożone do jego rundy 2. Brakuje też używanej tylko tam `getImprovementLockHint` (`gra/src/game/improvement-tech.ts`, poza zakresem M16) |
 | M12 | `buildClusterSpawnPlan` | plan może powtórzyć nazwę miasta między cywilizacjami; nazwy w sesji były zgodne z webem w pomiarze D4-24 |
 
 ## 5. Funkcje modułów: linie w pinie i miejsce w porcie
 
-Linie bez komentarza nad funkcją. „Wchłonięte" oznacza logikę wewnątrz wskazanej funkcji portu, a „nie dotyczy" diagnostykę, pasek postępu lub mechanizmy przeglądarki. Miejsce w porcie wskazuje odpowiednik; wierność opisuje Dodatek A w `dyspozycje/autobot/runs/R-CLAUDE-D4-STAN-MAPGEN-20261223/STAN-MAPGEN.md`.
+Linie bez komentarza nad funkcją. „Wchłonięte" oznacza logikę wewnątrz wskazanej funkcji portu, a „nie dotyczy" kod, którego generator w porcie nie potrzebuje: diagnostykę, pasek postępu, mechanizmy przeglądarki, pamięć podręczną i indeksy wydajnościowe webu, funkcje używane tylko poza generatorem oraz funkcje bez wołających. Miejsce w porcie wskazuje odpowiednik; wierność opisuje Dodatek A w `dyspozycje/autobot/runs/R-CLAUDE-D4-STAN-MAPGEN-20261223/STAN-MAPGEN.md`.
 """)
 for m in Z["moduly"]:
     if not fn[m]: continue

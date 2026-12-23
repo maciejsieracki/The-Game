@@ -20,7 +20,7 @@ Zakresy obejmują też komentarze, puste linie i deklaracje inne niż funkcje. L
 | Moduł | Stary zakres (`edb8fb561`) | Nowy zakres (`07d2fbd72`) | LOC | Pliki portu | Stan | Dowód | Uwagi |
 |---|---|---|---|---|---|---|---|
 | M00 | brak | brak | 0 → 0 | `mapgen/mod.rs`<br>`mod.rs` | **zrobiony** | `6fb1e57bc`, `9ff69fd90` | moduły w `mapgen/mod.rs` i `domain/mod.rs`; `coast.rs` jest pustym szkieletem, bo jego zakres (M06B) powstał w `landsea.rs` |
-| M01 | `earth-land-mask.generated.ts`: 1-417<br>`earth-land-mask.ts`: 21-26, 28-31, 33-36, 51-52, 79-96, 98-127, 147-170<br>`gen-helpers.ts`: 33-232, 237-251 | `earth-land-mask.generated.ts`: 1-417<br>`earth-land-mask.ts`: 21-26, 28-31, 33-36, 51-52, 79-96, 98-127, 147-170<br>`gen-helpers.ts`: 33-232, 237-251 | 682 → 682 | `map_generator.rs`<br>`mapgen/landsea.rs`<br>`mapgen/prims.rs` | **zrobiony** | `7fe46f7f4`, `0bb8a6f22` | wszystkie funkcje mają port; treść webu bez zmian |
+| M01 | `earth-land-mask.generated.ts`: 1-417<br>`earth-land-mask.ts`: 21-26, 28-31, 33-36, 51-52, 79-96, 98-127, 147-170<br>`gen-helpers.ts`: 33-232, 237-251 | `earth-land-mask.generated.ts`: 1-417<br>`earth-land-mask.ts`: 21-26, 28-31, 33-36, 51-52, 79-96, 98-127, 147-170<br>`gen-helpers.ts`: 33-232, 237-251 | 682 → 682 | `map_generator.rs`<br>`mapgen/landsea.rs`<br>`mapgen/prims.rs` | **zrobiony** | `7fe46f7f4`, `0bb8a6f22` | port w silniku mają wszystkie funkcje poza `climateZoneAt`; używa jej tylko render i tam jest jej port (`rust-port/renderer/src/decor/style.rs`). Treść webu bez zmian |
 | M02 | `deposit-era.ts`: 1-46<br>`generator.ts`: 762-818, 844<br>`newGameMapDefaults.ts`: 1-743<br>`riverGenSwitch.ts`: 1-83 | `deposit-era.ts`: 1-46<br>`generator.ts`: 770-826, 852<br>`newGameMapDefaults.ts`: 1-750<br>`riverGenSwitch.ts`: 1-83 | 814 → 821 | `mapgen/generate.rs`<br>`mapgen/params.rs`<br>`mapgen/rivers_e2/generate.rs` | **zrobiony** | `c1a87d4fe`, `faca762c3` | w pinie zmienił się tylko komentarz. Reguła epoki złóż istnieje, ale nowa sesja jej nie woła po generacji: D4-22 |
 | M03 | `earth-land-mask.ts`: 1-20, 27, 32, 37-50, 53-78, 97, 128-146<br>`gen-helpers.ts`: 252-824 | `earth-land-mask.ts`: 1-20, 27, 32, 37-50, 53-78, 97, 128-146<br>`gen-helpers.ts`: 252-824 | 591 → 591 | `mapgen/masks.rs`<br>`mapgen/prims.rs` | **zrobiony** | `1a3321054`, `18cc444f7` | treść webu bez zmian |
 | M04 | `gen-helpers.ts`: 233-236, 825-1407 | `gen-helpers.ts`: 233-236, 825-1407 | 534 → 534 | `mapgen/masks.rs`<br>`mapgen/terrain_class.rs` | **zrobiony** | `c64e29ad4`, `8c33fb364` | treść webu bez zmian |
@@ -42,7 +42,7 @@ Zakresy obejmują też komentarze, puste linie i deklaracje inne niż funkcje. L
 | M13 | `gen-helpers.ts`: 12475-12561<br>`villages.ts`: 1-214 | `gen-helpers.ts`: 12685-12771<br>`villages.ts`: 1-214 | 263 → 263 | `mapgen/landsea.rs`<br>`mapgen/prims.rs`<br>`mapgen/starts.rs`<br>`mapgen/villages.rs` | **zrobiony** | `fa1b07aef`, `5f0376fcc` | wektory z pinu. Zbieranie wiosek w sesji to osobny zakres: D4-9 |
 | M14 | `range-hexes.ts`: 1-115<br>`territory-work.ts`: 1-166<br>`territory.ts`: 1-145<br>`wonder-placement.ts`: 1-119 | `range-hexes.ts`: 1-141<br>`territory-work.ts`: 1-173<br>`territory.ts`: 1-309<br>`wonder-placement.ts`: 1-119 | 503 → 690 | `terrain.rs`<br>`territory.rs`<br>`wonder_placement.rs` | **zrobiony** | `ffc28657f`, `33ca78668` | drugi commit przenosi promienie 5 i 3 oraz pierwszeństwo miast. Indeks właściciela heksu z pinu to optymalizacja bez zmiany wyniku, nieprzenoszona |
 | M15 | `improvement-build.ts`: 1559-1569<br>`road-movement.ts`: 1-84 | `improvement-build.ts`: 1744-1754<br>`road-movement.ts`: 1-84 | 87 → 87 | `roads.rs` | **zrobiony** | `1e80d5549` | treść webu bez zmian |
-| M16 | `improvement-build.ts`: 50-1558 | `freshwater.ts`: 1-172<br>`improvement-build.ts`: 55-1743 | 1398 → 1726 | `freshwater.rs`<br>`improvement_build.rs` | **częściowy** | `c6b5f7978`, `3eda454eb`, `cc7bbf00f`, `039b91bc9` | brakuje reguły z pinu: poza złożem stadnina wymaga zbudowanej własnej stadniny na sąsiednim heksie. Nie ma też komunikatu blokady stadniny (sekcja 4). Żadna pozycja D4 tego nie obejmuje |
+| M16 | `improvement-build.ts`: 50-1558 | `freshwater.ts`: 1-172<br>`improvement-build.ts`: 55-1743 | 1398 → 1726 | `freshwater.rs`<br>`improvement_build.rs` | **częściowy** | `c6b5f7978`, `3eda454eb`, `cc7bbf00f`, `039b91bc9` | brakuje reguły z pinu: poza złożem stadnina wymaga zbudowanej własnej stadniny na sąsiednim heksie. Nie ma też komunikatu blokady stadniny ani `listTypes`, czyli listy ulepszeń dla panelu budowy (sekcja 4). Żadna pozycja D4 tego nie obejmuje |
 | M17 | `mapSnapshot.ts`: 1-404 | `mapSnapshot.ts`: 1-404 | 380 → 380 | `map_snapshot.rs` | **zrobiony** | `cb2bb34a1` | treść webu bez zmian |
 | M18 | `generator.ts`: 100-761, 819-843, 845-848 | `generator.ts`: 102-769, 827-851, 853-856 | 646 → 652 | `mapgen/generate.rs`<br>`playable_map_gen.rs` | **zrobiony** | `7404302d1`, `09d087b3e`, `552b823b9` | D4-5 i D4-6; test 9 map z pinu. Szersze porównanie map trwa w D4-14 |
 
@@ -217,11 +217,12 @@ W żadnej z nich nie przybyła ani nie ubyła nazwana funkcja wewnętrzna.
 |---|---|---|
 | M16 | `builtStudHexKeys`, `hasBuiltOwnStudNeighbor` | od epoki Żelaza port pozwala postawić stadninę poza złożem konia, gdy jest trasa handlowa z końmi lub 50 koni w magazynie, bez sąsiedniej stadniny (`is_livestock_unlocked_for_placement_hex` nie zna tego warunku); web wymaga jej od 2026-11-11 (`8f67bbcc4`) |
 | M16 | `getStadninaBuildBlockReason` | brak komunikatu, dlaczego stadniny nie da się postawić |
+| M16 | `listTypes` wewnątrz `createImprovementBuildApi` (1654-1684) | port nie składa listy ulepszeń dla panelu budowy (nazwa, koszt, dostępność, powód blokady); pominięte świadomie w temacie M16 i odłożone do jego rundy 2. Brakuje też używanej tylko tam `getImprovementLockHint` (`gra/src/game/improvement-tech.ts`, poza zakresem M16) |
 | M12 | `buildClusterSpawnPlan` | plan może powtórzyć nazwę miasta między cywilizacjami; nazwy w sesji były zgodne z webem w pomiarze D4-24 |
 
 ## 5. Funkcje modułów: linie w pinie i miejsce w porcie
 
-Linie bez komentarza nad funkcją. „Wchłonięte" oznacza logikę wewnątrz wskazanej funkcji portu, a „nie dotyczy" diagnostykę, pasek postępu lub mechanizmy przeglądarki. Miejsce w porcie wskazuje odpowiednik; wierność opisuje Dodatek A w `dyspozycje/autobot/runs/R-CLAUDE-D4-STAN-MAPGEN-20261223/STAN-MAPGEN.md`.
+Linie bez komentarza nad funkcją. „Wchłonięte" oznacza logikę wewnątrz wskazanej funkcji portu, a „nie dotyczy" kod, którego generator w porcie nie potrzebuje: diagnostykę, pasek postępu, mechanizmy przeglądarki, pamięć podręczną i indeksy wydajnościowe webu, funkcje używane tylko poza generatorem oraz funkcje bez wołających. Miejsce w porcie wskazuje odpowiednik; wierność opisuje Dodatek A w `dyspozycje/autobot/runs/R-CLAUDE-D4-STAN-MAPGEN-20261223/STAN-MAPGEN.md`.
 
 ### M01 (19)
 
@@ -241,7 +242,7 @@ Linie bez komentarza nad funkcją. „Wchłonięte" oznacza logikę wewnątrz ws
 | `gen-helpers.ts` | 152-154 | `isWaterTerrainLocal` | mapgen/landsea.rs:53 `is_water_terrain_local`; mapgen/prims.rs:346 `is_water_terrain_local` |  |
 | `gen-helpers.ts` | 157-159 | `hexKey` | mapgen/prims.rs:332 `hex_key` |  |
 | `gen-helpers.ts` | 193-213 | `climateBandAt` | mapgen/prims.rs:361 `climate_band_at` |  |
-| `gen-helpers.ts` | 216-221 | `climateZoneAt` | nie dotyczy | nie dotyczy generacji: jedyny wołający `render/mapRenderStyle.ts:isWarmJungleForestHex`; brak portu pod tą nazwą |
+| `gen-helpers.ts` | 216-221 | `climateZoneAt` | nie dotyczy | funkcja renderu, nie generatora: w webie woła ją tylko `render/mapRenderStyle.ts:isWarmJungleForestHex`; port: `climate_zone_at` w `rust-port/renderer/src/decor/style.rs` |
 | `gen-helpers.ts` | 223-225 | `isPolarClimateBand` | mapgen/prims.rs:341 `is_polar_climate_band` |  |
 | `gen-helpers.ts` | 228-231 | `latitudinalOceanBufferRows` | mapgen/prims.rs:351 `latitudinal_ocean_buffer_rows` |  |
 | `gen-helpers.ts` | 238-242 | `climateForestThreshold` | mapgen/prims.rs:397 `climate_forest_threshold` |  |
@@ -1074,7 +1075,7 @@ Linie bez komentarza nad funkcją. „Wchłonięte" oznacza logikę wewnątrz ws
 | `improvement-build.ts` | 1523-1548 | `buildCandidateHexKeys` | improvement_build.rs:1654 `create_improvement_build_api` | wchłonięte; margines stały 1 (4 używa tylko brakujący komunikat stadniny) |
 | `improvement-build.ts` | 1551-1556 | `isHexInPlayerTerritoryForState` | improvement_build.rs:1084 `in_player_territory` |  |
 | `improvement-build.ts` | 1563-1603 | `getStadninaBuildBlockReason` | BRAK |  |
-| `improvement-build.ts` | 1613-1742 | `createImprovementBuildApi` | improvement_build.rs:1654 `create_improvement_build_api` |  |
+| `improvement-build.ts` | 1613-1742 | `createImprovementBuildApi` | improvement_build.rs:1654 `create_improvement_build_api` | bez `listTypes` (1654-1684), sekcja 4 |
 
 ### M17 (4)
 
