@@ -875,6 +875,33 @@ single mesh below the merge limit of `styledOverlays`, so it only casts
 high frames of every scene with a dune by at most 0.01 MAE. Cities, units,
 improvements, deposits, villages, camps, coast and oases already matched.
 
+**Sieges are outside that audit**: none of the 16 scenes, and no scene of this
+tool, draws a siege (barbarian camps of `camps` are another model). The siege
+camp had the same defect: its batches (`siege:<city id>`) had no row in
+`WEB_SHADOW_FLAGS`, so all 26 lit meshes of a camp with a ram cast and received.
+The web sets only `castShadow`, on 13 of them (`siegeCampModels.ts:22-112`:
+bodies, heads, tents, ram body / roof / beam; also tower and ramp); helmets,
+spears, wheels, ram head, floors and tower roof set nothing, and
+`siegeMarker.ts` neither merges the camp nor sets a flag. Fixed with flags per
+mesh; checked by batch flags (`siege_batches_keep_the_flags_of_each_web_mesh` in
+`tests/gpu_shadow_flags.rs`), not by a frame against the web.
+
+Label prefixes without a row in `WEB_SHADOW_FLAGS`, after that fix. A batch
+casts or receives only when it is lit, opaque and made of triangles, so none of
+these does:
+
+| prefix | source | why no shadow |
+|---|---|---|
+| `plate:` | `gpu/plates.rs` | unlit |
+| `highlight`, `selection`, `route` | `map_units/overlays.rs` | unlit, transparent |
+| `territory` | `gpu/territory.rs` | unlit, transparent |
+| `badge:`, `stack:`, `starving:`, `gold:`, `worker:`, `yield:`, `route-turn`, `revolt:` and the siege sprite | `gpu/sprites.rs`, `gpu/label_sprites.rs` | sprite quads, unlit |
+| `sky:cloud` | `models/misc/sky.rs` | lit but transparent; no flag in the web |
+
+`deposit:` keeps one pair for the whole model although the web merges a deposit
+only from 7 meshes up (`main.ts:3177-3180`): the 16 deposit models have 12 to 38
+meshes, so all are merged.
+
 ### Narrow margin of `borders` in medium
 
 ROI border0@11,8>11,9, SSIM 0.9028. Of its 323 pixels 10 differ by more than

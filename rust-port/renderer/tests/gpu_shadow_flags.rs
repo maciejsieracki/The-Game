@@ -24,6 +24,7 @@ use civ_renderer::gpu::effects::{
 use civ_renderer::gpu::{
     casts_shadow, receives_shadow, render_batches_with, BatchMaterial, BatchTopology, FaceSide,
     FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier, RgbaImage, SceneLights,
+    SiegeBatchCache,
 };
 use civ_renderer::gpu::{desert_batches, wonder_batches};
 use civ_renderer::models::wonders::{
@@ -186,6 +187,12 @@ fn flag_table_matches_web_pin() {
             "render/miasto-kamien.ts:106,120,133 / miasto-braz.ts:116,130,143 (node flags)",
         ),
         (
+            "siege:",
+            true,
+            false,
+            "render/siegeCampModels.ts:22,26,47,53,58,80,93,112 (node flags)",
+        ),
+        (
             "unit:",
             false,
             false,
@@ -244,7 +251,7 @@ fn flag_table_matches_web_pin() {
         .iter()
         .filter(|r| r.per_node)
         .map(|r| r.prefix)
-        .eq(["wonder:", "city:"]));
+        .eq(["wonder:", "city:", "siege:"]));
     // Lit opaque batches follow the table; unknown labels keep the old rule.
     assert!(!casts_shadow(&plate("unit:u1#3", 0.0)));
     assert!(!receives_shadow(&plate("unit:u1#3", 0.0)));
@@ -324,6 +331,58 @@ fn desert_batches_keep_the_web_flags() {
     assert!(!dunes.is_empty() && !oases.is_empty());
     assert!(dunes.iter().all(|b| casts_shadow(b) && !receives_shadow(b)));
     assert!(oases.iter().all(|b| casts_shadow(b) && receives_shadow(b)));
+}
+
+/// Siege camp (`buildSiegeCampGroup`, not collapsed by `siegeMarker.ts`): the
+/// pin sets `castShadow` alone, on the bodies and heads of the 4 soldiers, the
+/// 2 tents, the body / roof / beam of the ram and the tower and ramp of the
+/// siege tower (`siegeCampModels.ts:22-112`). Helmets, spears, wheels, ram
+/// head, floors and tower roof, the disc and the ring set neither flag.
+#[test]
+fn siege_batches_keep_the_flags_of_each_web_mesh() {
+    use civ_renderer::models::misc::siege::{
+        SiegeMachineKind, SiegeMarkerRenderer, SiegeMarkerSyncOptions,
+    };
+    // (machines of the camp, meshes that cast only, meshes without a flag);
+    // no machine = the default ram of the web.
+    let cases: [(&[SiegeMachineKind], usize, usize); 4] = [
+        (&[], 4 * 2 + 2 + 3, 4 * 2 + 5 + 2),
+        (&[SiegeMachineKind::Taran], 4 * 2 + 2 + 3, 4 * 2 + 5 + 2),
+        (&[SiegeMachineKind::Wieza], 4 * 2 + 2 + 2, 4 * 2 + 8 + 2),
+        (
+            &[SiegeMachineKind::Taran, SiegeMachineKind::Wieza],
+            4 * 2 + 2 + 3 + 2,
+            4 * 2 + 5 + 8 + 2,
+        ),
+    ];
+    for (machines, cast_only, unflagged) in cases {
+        let mut sieges = SiegeMarkerRenderer::new();
+        sieges.sync(
+            &["c1".to_owned()],
+            &[("c1".to_owned(), (3.0, 4.0))],
+            &|_, _| 0.46,
+            &SiegeMarkerSyncOptions {
+                camp_hexes_by_city: vec![("c1".to_owned(), vec!["4,4".to_owned()])],
+                machines_by_camp_hex: vec![("4,4".to_owned(), machines.to_vec())],
+                ..SiegeMarkerSyncOptions::default()
+            },
+        );
+        let batches = SiegeBatchCache::new()
+            .batches(&sieges, &camera(), WIDTH, HEIGHT)
+            .expect("siege batches");
+        let (sprites, meshes): (Vec<_>, Vec<_>) =
+            batches.iter().partition(|b| b.label.contains("/sprite#"));
+        assert_eq!(sprites.len(), 1);
+        assert!(!casts_shadow(sprites[0]) && !receives_shadow(sprites[0]));
+        assert!(meshes.iter().all(|b| b.label.starts_with("siege:c1#")));
+        let cast = meshes.iter().filter(|b| casts_shadow(b)).count();
+        let receive = meshes.iter().filter(|b| receives_shadow(b)).count();
+        assert_eq!(
+            (cast, receive, meshes.len()),
+            (cast_only, 0, cast_only + unflagged),
+            "{machines:?}"
+        );
+    }
 }
 
 #[test]
