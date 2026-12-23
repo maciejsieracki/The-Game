@@ -7,24 +7,39 @@ import { bootMain, openWizard, waitStartScreen } from './viewRefresh.fixture.mjs
 
 const newGameButton = (app) => app.$$('button').find((b) => b.textContent === 'Nowa gra' || b.textContent === 'New game');
 
+// Ścieżka „otwarcie nieudane”: `hideFails` = także `hideNewGameFlow` rzuca (catch startButton nie może ukryć nakładki).
+async function failedOpenThenReopen({ showFails, hideFails }) {
+  const app = await bootMain({ showFails, hideFails });
+  test.after(() => app.cleanup());
+  await waitStartScreen(app);
+  const shell = app.$('#app > section');
+
+  newGameButton(app).click();
+  await app.until('open failure reported', () => app.W.document.body.textContent.includes('harness: showNewGameFlow nieudany'));
+  assert.ok(!app.flow(), 'kreator nie został otwarty');
+  assert.equal(shell.hasAttribute('inert'), false, 'po błędzie otwarcia ekran startowy nie jest zablokowany');
+  assert.equal(newGameButton(app).disabled, false, 'po błędzie otwarcia przycisk „Nowa gra” jest odblokowany');
+  if (!hideFails) {
+    // Nakładka po błędzie jest ukryta (hideNewGameFlow w catch), nie zasłania ekranu. Gdy `hideNewGameFlow` rzuca,
+    // nakładka zostaje tak, jak ją zostawił kreator (ten przypadek sprawdza tylko odblokowanie i ponowne otwarcie).
+    const overlay = app.W.document.querySelector('.civ-newgame');
+    assert.ok(overlay === null || overlay.style.display === 'none', 'po błędzie nakładka jest ukryta (display:none)');
+  }
+
+  // Drugi klik: guard nie blokuje, startButton wchodzi ponownie (przycisk zablokowany na czas otwierania, sync).
+  newGameButton(app).click();
+  assert.equal(newGameButton(app).disabled, true, 'drugi klik wchodzi w otwieranie (guard nie blokuje)');
+  await app.until('wizard reopened', () => app.flow());
+  assert.equal(globalThis.__showCalls, 2, 'drugie kliknięcie otwiera kreator (drugie wywołanie showNewGameFlow)');
+}
+
 for (const showFails of ['before-dom', 'after-dom']) {
   test(`a wizard that fails to open (${showFails} the overlay) leaves the start screen usable and reopens`, async () => {
-    const app = await bootMain({ showFails });
-    test.after(() => app.cleanup());
-    await waitStartScreen(app);
-    const shell = app.$('#app > section');
-
-    newGameButton(app).click();
-    await app.until('open failure reported', () => app.W.document.body.textContent.includes('harness: showNewGameFlow nieudany'));
-    assert.ok(!app.flow(), 'kreator nie został otwarty');
-    assert.equal(shell.hasAttribute('inert'), false, 'po błędzie otwarcia ekran startowy nie jest zablokowany');
-    assert.equal(newGameButton(app).disabled, false, 'po błędzie otwarcia przycisk „Nowa gra” jest odblokowany');
-    const overlay = app.W.document.querySelector('.civ-newgame');
-    assert.notEqual(overlay?.style.display, 'flex', 'częściowo zbudowana nakładka nie zasłania ekranu');
-
-    newGameButton(app).click();
-    await app.until('wizard reopened', () => app.flow());
-    assert.equal(globalThis.__showCalls, 2, 'drugie kliknięcie otwiera kreator (drugie wywołanie showNewGameFlow)');
+    await failedOpenThenReopen({ showFails, hideFails: false });
+  });
+  // Mutacja: usunięcie try/catch wokół `partial?.hideNewGameFlow()` w main.ts zostawia `inert` i `disabled` — test czerwony.
+  test(`a wizard that fails to open (${showFails} the overlay) and whose hide also fails still reopens`, async () => {
+    await failedOpenThenReopen({ showFails, hideFails: true });
   });
 }
 
@@ -57,7 +72,69 @@ test('cancelling the wizard releases the start screen and the wizard reopens', a
   assert.equal(globalThis.__showCalls, 2);
 });
 
-test('a failed session creation shows the error view and drops the wizard reference', async () => {
+// Start porzucony (K2): kreator anulowany, gdy `create_session` jest w locie. Silnik dokańcza sesję, UI jej nie
+// prezentuje (onStart: `attempt !== latestStartAttempt` → return). Po anulowaniu start nie jest już blokowany przez
+// `startSubmitted` w kreatorze (newGameFlow.ts:2449-2452 blokuje tylko przycisk startu), więc ścieżka jest osiągalna.
+test('cancelling while the session is being created drops the start: no error view, the wizard reopens', async () => {
+  const app = await bootMain({ deferCreate: true });
+  test.after(() => app.cleanup());
+  await waitStartScreen(app);
+  const shell = app.$('#app > section');
+  await openWizard(app);
+
+  const started = app.flow().onStart({ civId: 'grecja' });
+  await app.until('create_session in flight', () => app.createPending());
+  app.flow().onCancel();
+  assert.equal(app.flow(), null, 'anulowanie zamyka kreator w trakcie CreateSession');
+  assert.equal(shell.hasAttribute('inert'), false, 'anulowanie zdejmuje blokadę w trakcie CreateSession');
+  assert.equal(newGameButton(app).disabled, false, 'anulowanie odblokowuje przycisk w trakcie CreateSession');
+
+  // Odpowiedź silnika wraca po anulowaniu: sesja w silniku już istnieje (generacja 1), UI ją porzuca.
+  app.releaseCreate();
+  await started;
+  await app.tick();
+  assert.equal(app.state.generation, 1, 'silnik utworzył sesję mimo anulowania (osierocona w UI)');
+  assert.equal(app.$('#app > h1'), null, 'po porzuconym starcie nie ma ekranu błędu');
+  assert.equal(app.$('#app > section'), shell, 'ekran startowy zostaje');
+  assert.equal(app.calls.filter((c) => c === 'render_session').length, 1, 'render porzuconej sesji wykonany, wynik odrzucony');
+  assert.equal(shell.hasAttribute('inert'), false, 'po porzuconym starcie nic nie jest zablokowane');
+  assert.equal(newGameButton(app).disabled, false, 'po porzuconym starcie przycisk odblokowany');
+  assert.ok(app.W.document.body.textContent.includes('Kreator zamknięty. Brak nowej sesji.'), 'komunikat o zamknięciu zostaje');
+
+  newGameButton(app).click();
+  await app.until('wizard reopened after abandoned start', () => app.flow());
+  assert.equal(globalThis.__showCalls, 2, 'kolejne otwarcie działa po porzuconym starcie');
+});
+
+// Błąd importu modułu kreatora (K2): `await import(...)` odrzuca. Przycisk ma się odblokować, a kolejny klik ponawia
+// import (startButton wchodzi ponownie). Moduł rzucający przy ewaluacji daje błąd także przy ponownym imporcie
+// (ESM cache błędu), więc drugi klik kończy się tym samym komunikatem — test sprawdza wejście w ścieżkę, nie sukces.
+test('a wizard module that fails to load releases the start screen and the next click retries the import', async () => {
+  const app = await bootMain({ importFails: true });
+  test.after(() => app.cleanup());
+  await waitStartScreen(app);
+  const shell = app.$('#app > section');
+  const button = newGameButton(app);
+
+  button.click();
+  assert.equal(button.disabled, true, 'klik wchodzi w otwieranie (przycisk zablokowany na czas importu)');
+  await app.until('import failure reported', () => app.W.document.body.textContent.includes('harness: import modułu kreatora nieudany'));
+  assert.ok(!app.flow(), 'kreator nie został otwarty');
+  assert.equal(shell.hasAttribute('inert'), false, 'po błędzie importu ekran startowy nie jest zablokowany');
+  assert.equal(newGameButton(app).disabled, false, 'po błędzie importu przycisk jest odblokowany');
+
+  newGameButton(app).click();
+  assert.equal(newGameButton(app).disabled, true, 'kolejny klik ponawia import (nie blokuje go guard)');
+  await app.until('second import attempt finished', () => !newGameButton(app).disabled);
+  assert.ok(!app.flow(), 'kreator nadal nie otwarty');
+  assert.equal(shell.hasAttribute('inert'), false, 'po ponowionym imporcie nic nie jest zablokowane');
+});
+
+// Ekran błędu tworzenia sesji. Zamknięcie kreatora (hideNewGameFlow) jest obserwowalne; zerowanie zmiennej `flow`
+// w onStart (main.ts, po sukcesie i po błędzie) nie jest: przycisk „Nowa gra” znika z DOM, a `flow` nie ma innego
+// czytelnika, więc mutacje tych linii przechodzą. Brak przycisku na ekranie błędu = brak drogi powrotu bez
+// przeładowania (decyzja właściciela; treść ekranu nie jest zmieniana).
+test('a failed session creation shows the error view, closes the wizard and leaves nothing inert', async () => {
   const app = await bootMain({ failCreate: true });
   test.after(() => app.cleanup());
   await waitStartScreen(app);
@@ -65,5 +142,6 @@ test('a failed session creation shows the error view and drops the wizard refere
   await app.flow().onStart({ civId: 'grecja' });
   await app.until('error view', () => app.$('#app > h1') && !app.$('[data-testid="language-select"]'));
   assert.equal(app.W.document.querySelectorAll('[inert]').length, 0, 'po błędzie tworzenia nic nie zostaje zablokowane');
-  assert.equal(app.flow(), null, 'kreator został zamknięty');
+  assert.equal(app.flow(), null, 'kreator został zamknięty (hideNewGameFlow wywołany)');
+  assert.equal(app.$$('#app button').length, 0, 'ekran błędu nie ma przycisku powrotu (droga powrotu: tylko przeładowanie)');
 });
