@@ -11,29 +11,30 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 2. SFERA-INSTANCJI-CACHE — sfera InstancedMesh liczona raz jak three (computeBoundingSphere), nie co klatkę; obraz bez zmian.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 1) -fc rust-port-wip/claude-d1-sfera-instancji-cache-fc@39f220a8c
 3. HIDE-DECOR-ZRODLO — jeden zbiór ukrytych heksów (frame.rs, session_map/objects.rs, view::solid_hidden_hexes) — po D3-HIDE-DECOR-ULEPSZENIA.
 4. SCENA-MIASTO-WZGORZE — scena web_compare z miastem i cudem na wzgórzu/górze (dowód obrazowy HIDE-DECOR).
-5. SCENY-4 — mgła odkryta (dim), granice kilku państw, jednostka po ruchu (klatka końcowa).
+5. SCENY-4 — mgła odkryta (dim), granice kilku państw, jednostka po ruchu (klatka końcowa).  ▶ W TOKU 2026-12-23 12:58 UTC R-CLAUDE-R3D-D1-SCENY-4-20261223
 6. ZNISZCZENIE-MIASTA-DEKOR — web nie przywraca bryły po zniszczeniu miasta; parytet w rendererze.
 7. CLAY-ROI — złoże gliny niewykrywane samo (SSIM 0.905): przyczyna, analiza jak PASKI-HIGH; decyzja o progu per obiekt → DECISION_REQUIRED.
 8. RZEKI-SORT-HIGH — rzeki/tabliczki w high: porównanie ROI po SORT-PRZEZROCZYSTE, różnice > progu → przyczyna.
-9. CIENIE-HIGH-ROI — cienie modeli miast/jednostek w high: ROI cieni vs web.
+9. CIENIE-HIGH-ROI — cienie modeli miast/jednostek w high: ROI cieni vs web. + ciemne ukośne pasy na platformach cudów roquepertuse i osada_aschaffenburg w high, których web nie rysuje (znalezisko D1-21).
 10. MGLA-KRAWEDZ — przejście mgła/odkryte (krawędź heksów) vs web, ROI.  ↪ PRZEJĘTE przez orkiestratora 2026-12-23 R-CLAUDE-R3D-MGLA-KRAWEDZ-20261223 ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r1, -fc a5a639c9f, na wip
-11. ETYKIETY-SKALA-ZOOM — etykiety/plakietki przy min/max zoomie vs web (sceny z kamerą zoom).  ▶ W TOKU 2026-12-23 10:21 UTC R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223
+11. ETYKIETY-SKALA-ZOOM — etykiety/plakietki przy min/max zoomie vs web (sceny z kamerą zoom).  ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223 (r2 po scaleniu wip de31cf52d: r1 FC PASS-WITH-NOTES)
 12. CHMURY-PRESET — chmury w 3 presetach jakości vs web (scena clouds × presety). ↪ PRZEJĘTE 2026-12-23 przez orkiestratora (lokalny R-CLAUDE-R3D-CHMURY-PRESET-20261223, OPUS/low) ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r1, wip 37f267b9a
-13. WYBRZEZE-PIANA — kształt i kolor wybrzeży/płycizn vs web (ROI coast, high). ↪ PRZEJĘTE 2026-12-23 przez orkiestratora (lokalny R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223, OPUS/low)
+13. WYBRZEZE-PIANA — kształt i kolor wybrzeży/płycizn vs web (ROI coast, high). ↪ PRZEJĘTE 2026-12-23 przez orkiestratora (lokalny R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223, OPUS/low) — FC PASS r1, czeka na runde 2 (konflikt list scen)
 14. SIATKA-HEKSOW — linie siatki heksów (jeśli web je rysuje w 3D) — parytet lub nie dotyczy.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (nie dotyczy, bez kodu) -fc rust-port-wip/claude-d1-siatka-heksow-fc@37dea5d01
 15. PODSWIETLENIE-ZASIEGU-HIGH — dyski zasięgu/ataku w high vs web. + sprawdzić, czy zasięg kultury i religii jest rysowany w renderer/src/gpu (uwaga D1-14).
 16. JEDNOSTKI-WARIANTY-ERA — modele jednostek zależne od ery/cywilizacji vs web (scena units-era).  ✅ ZROBIONE 2026-12-23 (lokalnie) test K1 + 3 sceny units_era, wip b0fa82d43
 17. MIASTA-ROZMIAR — modele miast wg populacji/ery vs web (scena cities-size).  ↪ PRZEJĘTE przez orkiestratora 2026-12-23 R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223
 18. CUDA-MODELE-ROI — wszystkie modele cudów na mapie vs web (scena wonders).  ✅ ZROBIONE 2026-12-23 (lokalnie) 4 sceny cudów web_compare, 19/19 zgodne, wip 83038a7e2
-19. WYDAJNOSC-KLATKI-PROFIL — profil czasu klatki 168x120 (medium/high) po ostatnich zmianach, regresje > 10% → przyczyna. ↪ PRZEJĘTE 2026-12-23 (lokalny R-CLAUDE-R3D-WYDAJNOSC-KLATKI-20261223, OPUS/low)
-20. WEB-COMPARE-RAPORT-ZBIORCZY — raport wszystkich scen × presetów (tabela MAE/SSIM frame+ROI) jako artefakt CI.
-21. REFERENCJA-HIGH-LLVMPIPE — [OPUS/low] referencja web_compare high renderowana na llvmpipe zamiast SwiftShader; animals/high wraca na listę (pomiar 0,8980 → 0,9998).  ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223 (r2 na d4580e9be: r1 FC PASS-WITH-NOTES, dochodzą sceny cudów i units_era)
-22. ULEPSZENIA-SESJA-OKNO — [OPUS/low] PILNE: okno map3d (gpu3d/scene.rs object_batches_with_units przez MapScene) rysuje ulepszenia, złoża i wioski z DTO sesji jak web; zgoda na scene.rs; blokuje integrację D3-1.  ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D1-ULEPSZENIA-SESJA-OKNO-20261223 (r2 na 4a0c6d4dc: r1 FC PASS-WITH-NOTES, konflikt scene.rs z D2 rozwiązany)
-23. OKNO-DEKOR-CUDA — [OPUS/low] okno map3d rysuje lasy/dżungle, wydmy/oazy i cuda (wonder_batches) z DTO sesji jak web; po D1-22.
+19. WYDAJNOSC-KLATKI-PROFIL — profil czasu klatki 168x120 (medium/high) po ostatnich zmianach, regresje > 10% → przyczyna. ↪ PRZEJĘTE 2026-12-23 (lokalny R-CLAUDE-R3D-WYDAJNOSC-KLATKI-20261223, OPUS/low) ✅ wip 8367eca48
+20. WEB-COMPARE-RAPORT-ZBIORCZY — raport wszystkich scen × presetów (tabela MAE/SSIM frame+ROI) jako artefakt CI. ↪ PRZEJĘTE 2026-12-23 (lokalny R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223, OPUS/low)
+21. REFERENCJA-HIGH-LLVMPIPE — [OPUS/low] referencja web_compare high renderowana na llvmpipe zamiast SwiftShader; animals/high wraca na listę (pomiar 0,8980 → 0,9998).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 3) -fc rust-port-wip/claude-d1-referencja-high-llvmpipe-fc@af6e9fd75
+22. ULEPSZENIA-SESJA-OKNO — [OPUS/low] PILNE: okno map3d (gpu3d/scene.rs object_batches_with_units przez MapScene) rysuje ulepszenia, złoża i wioski z DTO sesji jak web; zgoda na scene.rs; blokuje integrację D3-1.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d1-ulepszenia-sesja-okno-fc@251fc2548
+23. OKNO-DEKOR-CUDA — [OPUS/low] okno map3d rysuje lasy/dżungle, wydmy/oazy i cuda (wonder_batches) z DTO sesji jak web; po D1-22.  ▶ W TOKU 2026-12-23 13:19 UTC R-CLAUDE-R3D-D1-OKNO-DEKOR-CUDA-20261223
 24. COAST-BRAMKA-WATERPOOL — [OPUS/low] bramka obrazu coast ma wykrywać zniknięcie waterPool (dziś tylko test CPU).
 25. GPU-TESTY-KOMUNIKATY-POMINIEC — [OPUS/low] gpu_battle_lights.rs:148 komunikat pominięcia do logu; atlas_gpu.rs:101 nieaktualny komunikat #[ignore].
 26. OKNO-LISTA-PARTII-KOPIA — [OPUS/low] kopia buforowanej listy partii obiektów w oknie map3d (ok. 33 ms przy 3121 partiach na mapie 168x120, przy zmianie stanu, najechaniu i zoomie) bez pełnego kopiowania; obraz bez zmian; po D1-22 i D1-23 (uwaga FC D1-22).
-27. TABLICZKA-JEDNOSTKI-ZNACZKI — [OPUS/low] tabliczka jednostki: trafianie kursorem (pick), znaczek „×N” (stos jednostek) oraz ikony głodu i braku złota jak web, pin 07d2fbd72 (z D2-4); po poz. 11, która zmienia te same plakietki.
+27. TABLICZKA-I-ETYKIETY-OKNO — [OPUS/low] okno map3d jak web: trafianie kursorem w tabliczkę jednostki (pick) oraz podpięcie w src-tauri/src/gpu3d etykiet i reguł zoomu z poz. 11 (licznik ×N, głód, brak złota, pracownik, plony; chowanie małych części, gór i brzegu). Połączone z OKNO-ETYKIETY-ZOOM; uzgodnić z D2 (D2-34, D2-28); po poz. 11 i 23.
+28. ZETON-ZNACZKI — [OPUS/low] znaki żetonu jednostki, których port nie rysuje: gwiazdki weterana i dowódcy, odznaki Koszar i Kuźni, ikona właściciela na plakietce, obwódka generała; jak web, pin 07d2fbd72 (z D1-11); po poz. 11.
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
@@ -64,8 +65,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 24. SKOK-PO-SEQ — skok kamery według last_player_move.seq zamiast różnicy klatek (OPUS/low).
 25. NASTEPNA-ARMIA — skok do następnej armii po wyczerpaniu ruchu, web main.ts:44203 (OPUS/low).
 26. KLAWISZE-FOKUS-MAIN — [OPUS/low] klawisze kamery, gdy fokus ma okno main (jak web; uwaga D2-10). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawisze-main-fc@0b929acf4
-27. KLAWISZ-W-BITWIE — [OPUS/low] KeyDown naciśnięty w trakcie bitwy zapamiętany jak web (test w runtime.rs do zmiany). ▶ W TOKU 2026-12-23 11:51 UTC R-CLAUDE-R3D-D2-KLAWISZ-W-BITWIE-20261223
-28. KLAWISZE-SKOKU-OKNO-3D — [OPUS/low] spacja/Esc/N w oknie 3D i zmiana miasta w panelu jak web.
+27. KLAWISZ-W-BITWIE — [OPUS/low] KeyDown naciśnięty w trakcie bitwy zapamiętany jak web (test w runtime.rs do zmiany). ✅ ZROBIONE 2026-12-23 FC PASS -fc rust-port-wip/claude-d2-klawisz-bitwa-fc@0f393136d
+28. KLAWISZE-SKOKU-OKNO-3D — [OPUS/low] spacja/Esc/N w oknie 3D i zmiana miasta w panelu jak web. ▶ W TOKU 2026-12-23 13:26 UTC R-CLAUDE-R3D-D2-KLAWISZE-SKOKU-OKNO-3D-20261223
 29. KAMERA-BITWY-KLAWIATURA — [OPUS/low] sterowanie kamerą bitwy z klawiatury jak web. ▶ W TOKU 2026-12-23 11:58 UTC R-CLAUDE-R3D-D2-KAMERA-BITWY-KLAWIATURA-20261223
 30. ZDARZENIE-STANU-DO-MAIN — [OPUS/low] okno 3D wysyła do main zdarzenie o zmianie stanu; minimapa i lista armii odświeżają się po ruchu w oknie 3D (uwaga D2-21).
 31. MONTAZ-TEST-CI — [HAIKU/high] main.cameraFocus.test.mjs w frontend-v2.yml (uwaga D2-21).
@@ -78,7 +79,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
 **MODEL: pozycje 1–19 OPUS, effort LOW (praca 3D); pozycja 20 (raport obozów) HAIKU, effort HIGH.**
-1. HIDE-DECOR-ULEPSZENIA — (już przydzielone). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-hidedecor-ulepszenia-fc@a00dc6464
+1. HIDE-DECOR-ULEPSZENIA — (już przydzielone). ▶ W TOKU 2026-12-23 13:35 UTC R-CLAUDE-R3D-D3-HIDE-DECOR-ULEPSZENIA-20261223 runda 2/5 (baza z D1-22)
 2. ULEPSZENIA-BUDOWA-DTO — stan budowy ulepszeń (postęp, typ) w DTO jak web. ⛔ BLOK cel nieosiągnięty: silnik nie ma budowy, cofnięcia ani wycinki ulepszeń (potrzebny temat D6); rozpoznanie FC PASS-WITH-NOTES 2026-12-23 -fc rust-port-wip/claude-d3-ulepszenia-budowa-fc@8a2c55dc2
 3. BITWA-DTO — akcje/klatki walki w odpowiedzi silnika dla okna bitwy (dane jak web battle). ▶ W TOKU 2026-12-23 08:28 UTC R-CLAUDE-R3D-D3-BITWA-DTO-20261223
 4. RUCH-SCIEZKA-SPRAWDZENIE — po integracji RUCH-SCIEZKA z sesji głównej: kontrakt movePath w bridge_contract i dekoderze frontu. ▶ W TOKU 2026-12-23 11:16 UTC R-CLAUDE-R3D-D3-RUCH-SCIEZKA-SPRAWDZENIE-20261223
@@ -138,6 +139,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 22. ZLOZA-ERA-META — ensureDepositEraMeta po generacji jak web main.ts:44973: cyna bez zlozeMinEra dostaje erę, także w danych dla renderu (luka L8; po poz. 6).
 23. AI-WIOSKI — zwiadowcy, jednostki bojowe i miasta-państwa AI idą do wiosek jak web game/ai.ts:1371,4427,4601,5754 (część AI luki L7; po poz. 9).
 24. NAZWY-MIAST-KLASTER — nazwy miast startowych sesji = web: jeden globalny zbiór użytych nazw (cluster-spawn.ts:408-416) zamiast zbioru per cywilizacja; najpierw pomiar na seedach, naprawa tylko przy różnicy (kandydat K3; po poz. 11).  ▶ W TOKU 2026-12-23 12:33 UTC R-CLAUDE-D4-NAZWY-MIAST-KLASTER-20261223
+25. RELIEF-SEEDY — [HAIKU/high] mapa portu różni się od webu kilkoma heksami reliefu na części seedów (Malenki/wyspy/555001/40%/relief high; Standardowy/wyspy/1/20%): przyczyna i naprawa, test z tymi seedami (uwaga z FC poz. 11; po poz. 6 i 14).
 
 ## D5 CI-NARZEDZIA-I18N
 
@@ -153,7 +155,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 8. HARNESS-DYSK — automatyczne czyszczenie starych binarek testowych (Q42) jako skrypt tools/. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-harness-dysk-fc@579913bec2a1df2
 9. I18N-TEST-PL-EN — test przełączenia języka w harnessie, brak brakujących kluczy (Q79). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-i18n-test-pl-en-fc@419b5ced3
 10. I18N-MANIFEST-2 — codemod + drugi manifest (ECHO F1). ▶ W TOKU 2026-12-23 09:55 UTC R-CLAUDE-D5-I18N-MANIFEST-2-20261223
-11. KOD-EN-REGULA — lint/CI polskich znaków w nowych liniach kodu (Q77). ▶ W TOKU 2026-12-23 09:12 UTC R-CLAUDE-D5-KOD-EN-REGULA-20261223
+11. KOD-EN-REGULA — lint/CI polskich znaków w nowych liniach kodu (Q77). ⏸ RUNDA 6 dopuszczona decyzją orkiestratora 2026-12-23 13:34 UTC (wariant B): lint wywraca się w CI na nowej gałęzi, 51341238541. Start w pierwsze wolne miejsce; gałęzi -fc nie integrować.
 12. I18N-TEKSTY-UI-B — dokończenie (jeśli otwarte) wyciągania tekstów UI.
 13. I18N-EN-PRZEGLAD — kompletność en.ftl vs pl.ftl (klucze, placeholdery). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-i18n-en-przeglad-fc@a43552883 (lista decyzji właściciela w raporcie)
 14. CI-WINDOWS-ODCZYT — odczyt tauri-windows.yml i rust-engine Windows, czerwone → przyczyna. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r4) -fc rust-port-wip/claude-d5-ci-windows-odczyt-fc@32bfa4500 (RAPORT.md); ustalenie: src-tauri z cechą gpu3d nie kompiluje się na Windows → poz. 32
@@ -161,7 +163,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 16. ACTIONLINT-WSZYSTKIE — actionlint dla wszystkich workflow w CI. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-actionlint-fc@c0d09d49c
 17. FMT-CLIPPY-WSZYSTKIE — jeden krok fmt+clippy dla wszystkich crate'ów (engine, renderer, src-tauri, view-model). ▶ W TOKU 2026-12-23 11:25 UTC R-CLAUDE-D5-FMT-CLIPPY-WSZYSTKIE-20261223
 18. CARGO-LOCK-SPOJNOSC — --locked we wszystkich krokach, spójność lockfile'ów. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-cargo-lock-fc@3e55584ee
-19. HARNESS-NEWGAME-CI — harness:newgame jako krok CI (jeśli stabilny). ▶ W TOKU runda 2: CI 51329574868 czerwone (run-repin-ui2f.mjs nie czyta PLAYWRIGHT_DIR)
+19. HARNESS-NEWGAME-CI — harness:newgame jako krok CI (jeśli stabilny). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-harness-newgame-ci-fc@3dadf85a6, CI 51340959578 zielone
 20. RAPORT-CI-ZBIORCZY — dokument stanu CI (zielone/czerwone, czasy, koszty) w dyspozycje.
 21. WF-SCIEZKI-2 — [HAIKU/high] FC mierzy każde kryterium K i dostaje ścieżkę wytworu; pełne pole report bez pliku nie zatrzymuje przebiegu; start od samego FC.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-wf-sciezki-2-fc@9f58949fd0bd8fe34a74fd6f37a6c6b04c9e775a
 22. I18N-HARNESS-CI — [HAIKU/high] npm run harness:i18n jako krok frontend-v2.yml. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-i18n-harness-ci-fc@4abbedc5a
@@ -174,18 +176,18 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 29. I18N-CUDZYSLOWY-SRC — [HAIKU/high] 2 polskie cudzysłowy w EN (sld-overwrite-1, bmhd-technologia): zamykający znak jest w src/.
 30. WF-RAPORT-TRESC — [HAIKU/high] PILNE: etap z treścią w polu report, ale bez pliku, jest zaliczany i oznaczany; REPORT-MISSING tylko przy pustej treści. ✅ BEZ NOWEJ PRACY: zawiera to poz. 21 WF-SCIEZKI-2, na wip od 486803194 (missingReports + zapisz-raporty.mjs). Działy mają używać skryptu z wip, nie starszej kopii.
 31. FMT-CLIENT-TESTY — [HAIKU/high] cargo fmt --check w rust-port/client pada na tests/advance_turn_cpu_snapshot.rs:29 i tests/empty_map_frame_rejection.rs:1; CI nie ma fmt dla client. ▶ W TOKU w ramach poz. 17 FMT-CLIPPY-WSZYSTKIE (K2, K5), bez osobnego ID.
-32. CARGO-LOCK-UJEDNOLICENIE — [HAIKU/high] PILNE: src-tauri/Cargo.lock i lockfile'y crate'ów, które linkuje, na te same wersje (serde_json, serde, log, wgpu/naga, zerocopy…; pełna lista w raporcie poz. 18, lockdiff-before.txt); strażnik rozjazdu. Zakres rozszerzony 2026-12-23: src-tauri --features gpu3d nie kompiluje się dla x86_64-pc-windows-msvc (10 błędów w wgpu-hal dx12; hipoteza: gpu-allocator związany z windows 0.61.3, a wgpu-hal z 0.62.2; w lockfile renderera jest tylko 0.62.2) → naprawić lockiem i dodać kontrolę w CI. Następna po zwolnieniu miejsca.
+32. CARGO-LOCK-UJEDNOLICENIE — [HAIKU/high] PILNE: src-tauri/Cargo.lock i lockfile'y crate'ów, które linkuje, na te same wersje (serde_json, serde, log, wgpu/naga, zerocopy…; pełna lista w raporcie poz. 18, lockdiff-before.txt); strażnik rozjazdu. Zakres rozszerzony 2026-12-23: src-tauri --features gpu3d nie kompiluje się dla x86_64-pc-windows-msvc (10 błędów w wgpu-hal dx12; hipoteza: gpu-allocator związany z windows 0.61.3, a wgpu-hal z 0.62.2; w lockfile renderera jest tylko 0.62.2) → naprawić lockiem i dodać kontrolę w CI. ▶ W TOKU 2026-12-23 13:15 UTC R-CLAUDE-D5-CARGO-LOCK-UJEDNOLICENIE-20261223
 33. I18N-PIN-RESZTA — [HAIKU/high] 10 plików z adaptacjami, które mają źródło w webie, ale nie są w żadnym manifeście (diplomacyAcceptanceBalance, diplomacyTradeBasket, improvement/technology/unitAdapter, preBattle, scienceHubHud, sciencePicker, techDiscoveryNotice, techTreeView): objąć bramką bajtową. ⏸ po poz. 10.
 34. GEN-STATUS-PORT — [HAIKU/high] ekran generowania świata: web rysuje pierścień, tytuł „Generowanie świata…” i GEN_STATUS[0], port tego nie rysuje (src/ui/newGameFlow.ts renderGenStep, web gra/src/ui/newGameFlow.ts:2218). Sprawdzone 2026-12-23: port ma w tym miejscu dodatkowy krok „Podsumowanie nowej sesji Rust” z przyciskiem startu (web startuje od razu i pokazuje animację generowania); opisane w expected-newgame-diffs.json, ale bez zapisanej decyzji właściciela. ↪ PRZENIESIONE do D2-33 GEN-STATUS-EKRAN.
 35. CI-GPU3D-E2E — [HAIKU/high] krok CI dla testu new_game_move_end_turn_frames (D2-20, src-tauri, cecha gpu3d) na mesa/lavapipe jak ENV-VULKAN. Bez adaptera GPU test pomija się z czytelnym komunikatem, ale w CI krok ustawia REQUIRE_GPU=1 i wtedy brak adaptera = błąd, nie pominięcie. ▶ W TOKU 2026-12-23 12:20 UTC R-CLAUDE-D5-CI-GPU3D-E2E-20261223
-36. HARNESS-GPU3D-PUNKT4 — [HAIKU/high] tools/native-harness/run-gpu3d-proba.mjs:106–109: po D2-26 (5e9e17008) main przyjmuje klawisze WASD, więc sonda „w” z main nie jest już odrzucana; zmienić na zdarzenie nadal niedozwolone z main (np. mouseUp). Tylko skrypt; próba natywna wyłącznie za zgodą. Po poz. 32.
+36. HARNESS-GPU3D-PUNKT4 — [HAIKU/high] tools/native-harness/run-gpu3d-proba.mjs:106–109: po D2-26 (5e9e17008) main przyjmuje klawisze WASD, więc sonda „w” z main nie jest już odrzucana; zmienić na zdarzenie nadal niedozwolone z main (np. mouseUp). Tylko skrypt; próba natywna wyłącznie za zgodą. ▶ W TOKU 2026-12-23 13:20 UTC R-CLAUDE-D5-HARNESS-GPU3D-PUNKT4-20261223
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
 **MODEL dla wszystkich pozycji D6: HAIKU, effort HIGH (praca nie-3D).**
 PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silnika czerwone)  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-work-tax-zero-fc@0b29204f6
 1. STAN-ROZGRYWKA — rozpoznanie otwartych tematów gameplay (TURA-AI-D, USTAW-*, SESJA, sejw) z rejestrów i runs/, lista luk vs web (tylko odczyt).  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-stan-rozgrywka-fc@edaac3529
-2. TURA-AI-D-B4 — reszta tury AI po B3 (B3 scalone na wip: 4540a9b8).  ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (część B4-A, runda 2/5)
+2. TURA-AI-D-B4 — reszta tury AI po B3 (B3 scalone na wip: 4540a9b8).  ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (część B4-A, runda 3/5)
 3. TURA-AI-D-RESZTA — pula Nauki AI, zakup, marchGuard, powerRank, civAiProfile, flanking, decideAIDiplomacy, oblężenie/szturm AI (wg rozpoznania, po kawałku).
 4. USTAW-ADV-A — victoryMode, rivals/off, pace w sesji (Q9).  ▶ W TOKU 2026-12-23 08:15 UTC R-CLAUDE-D6-USTAW-ADV-A-20261223 (runda 1/5)
 5. USTAW-ADV-B — koszty, ruch, battleAlwaysManual (Q9-B).

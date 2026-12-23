@@ -487,6 +487,17 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');
   const zoomInfo = zoomed ? checkLabels(res, zoomed, sc, canvas) : {};
+  // What really drew the frame: the WebGL renderer and the sample count of
+  // the canvas framebuffer of this very context (reference.mjs checks them).
+  const gl = res.renderer.getContext() as WebGL2RenderingContext;
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  w.__GL = {
+    renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
+    version: gl.getParameter(gl.VERSION),
+    samples: gl.getParameter(gl.SAMPLES),
+    antialias: gl.getContextAttributes()?.antialias ?? null,
+  };
   w.__CAM = { ...zoomInfo, pos: res.camera.position.toArray(), fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

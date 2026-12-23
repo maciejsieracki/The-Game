@@ -31,6 +31,9 @@
 //! - [`decor`] (R-CLAUDE-R3D-DEKOR-A): forest / jungle clumps (instanced
 //!   like the web `InstancedMesh` layers), improvements, deposit overlays
 //!   and villages of the CPU modules, drawn through [`draw`];
+//! - [`object_cache`] (R-CLAUDE-R3D-D1-ULEPSZENIA-SESJA-OKNO-20261223): the
+//!   improvement / deposit / village batches of the window, kept until the
+//!   groups change;
 //! - [`effects`] (R-CLAUDE-R3D-CIENIE-MGLA-A): the sun shadow map
 //!   (`PCFSoftShadowMap`) and the scene fog of the web, driven by the render
 //!   quality tier ([`QualityTier`]), through [`render_batches_with`];
@@ -57,6 +60,7 @@ pub mod fog_of_war;
 pub mod image;
 pub mod label_sprites;
 pub mod lighting;
+pub mod object_cache;
 pub mod objects;
 pub mod offscreen;
 pub mod part_lod;
@@ -84,7 +88,8 @@ pub use decor::{
 pub use draw::{
     geometry_bounds_center, render_batches, render_batches_cached,
     render_batches_persistent_target, render_batches_with, BatchMaterial, BatchTexture,
-    BatchTopology, DrawCamera, FaceSide, FrameCacheStats, GpuFrameCache, MeshBatch, Shading,
+    BatchTopology, DrawCamera, FaceSide, FrameCacheStats, FrameCpuTimes, GpuFrameCache, MeshBatch,
+    Shading,
 };
 pub use effects::{
     casts_shadow, pcf_soft, receives_fog, receives_shadow, shadow_scene_key, FrameEffects,
@@ -101,6 +106,7 @@ pub use label_sprites::{
     unit_label_sprites, worker_icon_sprites, yield_label_sprites, UnitLabelTextures,
 };
 pub use lighting::{DirLight, SceneLights};
+pub use object_cache::MapObjectBatchCache;
 pub use objects::{
     city_batches, city_outline_batches, render_world, scene_batches, unit_batches,
     unit_overlay_batches, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
