@@ -14,6 +14,8 @@ import type { CityId, PlayerId, ProductionItemDto } from '../../viewmodel/types'
 import { buildingRequirementChipsHtml } from './k01a-fundament';
 import type { BuildingReqChip } from './k01a-fundament';
 import { t } from '../../i18n'; // i18n-overlay
+import { tryT } from '../../i18n';
+import { dataSlug, dataText } from '../dataText';
 
 /** Zapis kosztu surowcowego: klucz surowca -> ilość (kolejność kluczy = DTO). */
 export type StockCostMap = Readonly<Record<string, number>>;
@@ -64,6 +66,15 @@ export function ownerSurowcePoolFor(stockPool: StockCostMap | undefined): StockC
 }
 
 /**
+ * Etykieta surowca z DTO (`StaticCatalogDto.stockResourceLabels`) w bieżącym języku: klucz `tile-resource-<slug>`
+ * (locales/<lang>/common.ftl; bez fallbacku EN), a bez klucza etykieta DTO, a bez niej id (jak dotąd).
+ * Zarzut 2 rundy 2 (R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223): „Drewno” z DTO przechodziło bez tłumaczenia mimo klucza.
+ */
+export function stockResourceText(key: string, stockLabels: Readonly<Record<string, string>>): string {
+  return dataText(tryT, `tile-resource-${dataSlug(key)}`, stockLabels[key] ?? key);
+}
+
+/**
  * Pin :6720-6724 `formatResourceUpkeepSummary`. Etykiety surowców z DTO (`StaticCatalogDto.stockResourceLabels`,
  * brak klucza = klucz, jak pin `stockResourceLabel`). Format i separator bez zmian.
  */
@@ -73,7 +84,7 @@ export function formatResourceUpkeepSummary(
 ): string {
   const keys = Object.keys(resources);
   if (keys.length === 0) return '—';
-  return keys.map(k => `−${resources[k]} ${stockLabels[k] ?? k}`).join(' · ');
+  return keys.map(k => `−${resources[k]} ${stockResourceText(k, stockLabels)}`).join(' · ');
 }
 
 /**
@@ -91,7 +102,7 @@ export function buildingStockCostChipsHtml(
     const need = cost[k]!;
     const have = pool?.[k] ?? 0;
     const met = pool !== undefined && have >= need;
-    const label = stockLabels[k] ?? k;
+    const label = stockResourceText(k, stockLabels);
     return {
       label: pool !== undefined ? `${need} ${label} ${t('ksk-masz-have', { have: String(have) })}` : `${need} ${label}`,
       met,

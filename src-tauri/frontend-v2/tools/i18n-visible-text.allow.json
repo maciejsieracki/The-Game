@@ -177,8 +177,6 @@
  ],
  "src/ui/empireDetailPanel.ts": [
   "<span data-racje-lbl><b>{}</b></span></div>",
-  "fill low",
-  "fill warn",
   "kultura",
   "miasta",
   "nauka",
@@ -229,21 +227,16 @@
   "nauka",
   "religia",
   "skarbiec",
-  "spichlerz",
-  "top left"
+  "spichlerz"
  ],
  "src/ui/interHumanDiplomacyHud.ts": [
   "<option value=\"defensywny\"{}>{}</option>",
   "defensywny"
  ],
- "src/ui/mainMenu.ts": [
-  "Multiplayer"
- ],
  "src/ui/naukaLabel.ts": [
   "Nauka"
  ],
  "src/ui/newGameFlow.ts": [
-  "Dostepna",
   "Epoka Brazu",
   "Epoka Kamienia",
   "Epoka Zelaza",
@@ -262,8 +255,6 @@
   "latwy",
   "losowo",
   "moc",
-  "nb back",
-  "nb next",
   "niski",
   "normalny",
   "trudny",

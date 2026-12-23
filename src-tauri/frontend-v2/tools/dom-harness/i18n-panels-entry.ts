@@ -25,6 +25,7 @@ import type { NewGameFlowConfig } from '../../src/ui/newGameFlow.ts';
 import { createMockNewGameQueries, installNewGameQueries } from '../../src/controller/newGameQueries.ts';
 import { showDiplomacyPanel, updateDiplomacyPanel, hideDiplomacyPanel } from '../../src/ui/diplomacyPanel.ts';
 import { armyStatusBadge, sideListBadgeHtml } from '../../src/ui/sideListHud.css.ts';
+import { formatResourceUpkeepSummary } from '../../src/ui/cityPanel/k04-stock.ts';
 
 /** Odpowiednik odczytu tekstów w module: `redraw` czyta teksty ponownie (w bieżącym języku). */
 export interface SceneMount {
@@ -321,6 +322,20 @@ export const scenes: Scene[] = [
             return badge ? sideListBadgeHtml(badge.text, badge.variant) : '';
           })
           .join('');
+      };
+      draw();
+      return { root, redraw: draw, destroy: noop };
+    },
+  },
+  {
+    id: 'stock-resource-labels',
+    group: 'surowce kosztu (etykiety z DTO)',
+    module: 'ui/cityPanel/k04-stock.ts (stockResourceText przez formatResourceUpkeepSummary)',
+    appWiring: [],
+    mount(doc) {
+      const root = doc.createElement('div');
+      const draw = () => {
+        root.textContent = formatResourceUpkeepSummary({ drewno: 3, kamien: 2 }, { drewno: 'Drewno', kamien: 'Kamień' });
       };
       draw();
       return { root, redraw: draw, destroy: noop };

@@ -87,3 +87,30 @@ export function visiblePolish(source, file) {
   return [...new Set(found)].sort();
 }
 
+/**
+ * Jawna lista technicznych wyjątków (R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223, zarzut 4 rundy 2): tokeny, które bramka
+ * łapie, ale które nie są polskim tekstem interfejsu. Trzymane tu, a nie w allow.json, bo allow.json przyjmuje tylko
+ * wyjątki klasy a (identyfikator, wartość wewnętrzna) i b (tłumaczone przy rysowaniu). Każdy wpis: plik → tekst → miejsce.
+ */
+export const TECHNICAL_EXCEPTIONS = {
+  'src/ui/empireDetailPanel.ts': {
+    'fill low': 'klasa CSS paska wypełnienia (empireDetailPanel.ts:2704, 2749, 3067, 4066)',
+    'fill warn': 'klasa CSS paska wypełnienia (empireDetailPanel.ts:2704, 2749, 3067, 4066)',
+  },
+  'src/ui/hud.ts': {
+    'top left': 'wartość CSS transform-origin (hud.ts:567)',
+  },
+  'src/ui/mainMenu.ts': {
+    Multiplayer: 'angielski termin, ta sama forma w PL i EN (mainMenu.ts:436, argument soonBtn)',
+  },
+  'src/ui/newGameFlow.ts': {
+    'nb back': 'klasa CSS przycisku (newGameFlow.ts:2557, 2638)',
+    'nb next': 'klasa CSS przycisku (newGameFlow.ts:2447, 2553, 2650, 2663)',
+    Dostepna: 'wartość pola badge w EPOCHS (newGameFlow.ts:697–699); pole nieczytane, kartę rysuje lokalna stała badge (newGameFlow.ts:1716)',
+  },
+};
+
+/** True when `text` in `file` (repo-relative, `/`) is a listed technical exception. */
+export function isTechnicalException(file, text) {
+  return Object.hasOwn(TECHNICAL_EXCEPTIONS[file] ?? {}, text);
+}

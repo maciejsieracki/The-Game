@@ -98,6 +98,13 @@ const MUTATIONS = [
     from: "tx('slh-usniona')",
     to: "'uśpiona'",
   },
+  {
+    id: 'M10',
+    title: 'cofnięte tłumaczenie etykiety surowca z DTO (tile-resource, k04-stock) — brak klucza',
+    file: 'src/ui/cityPanel/k04-stock.ts',
+    from: 'return dataText(tryT, `tile-resource-${dataSlug(key)}`, stockLabels[key] ?? key);',
+    to: 'return stockLabels[key] ?? key;',
+  },
 ];
 
 const only = process.argv.slice(2).filter((a) => a.startsWith('M'));

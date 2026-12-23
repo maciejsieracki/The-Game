@@ -10,7 +10,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OVERLAY_MARK } from './i18n-overlay.mjs';
-import { visiblePolish } from './i18n-visible-text-lib.mjs';
+import { isTechnicalException, visiblePolish } from './i18n-visible-text-lib.mjs';
 import { plainPlTexts, reasonsOf, scanSource } from './i18n-visible-text-scan.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -30,8 +30,10 @@ function current() {
     const source = readFileSync(file, 'utf8');
     if (!source.includes(OVERLAY_MARK)) continue;
     const plain = scanSource(source, file, plTexts).filter((row) => row.reasons.includes(PLAIN_REASON)).map((row) => row.text);
-    const found = [...new Set([...visiblePolish(source, file), ...plain])].sort();
-    if (found.length) out[relative(root, file).replaceAll('\\', '/')] = found;
+    const rel = relative(root, file).replaceAll('\\', '/');
+    const found = [...new Set([...visiblePolish(source, file), ...plain])]
+      .filter((text) => !isTechnicalException(rel, text)).sort();
+    if (found.length) out[rel] = found;
   }
   return out;
 }
