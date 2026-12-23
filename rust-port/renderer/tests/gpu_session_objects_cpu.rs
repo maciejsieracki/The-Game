@@ -150,3 +150,27 @@ fn bad_hex_state_length_is_rejected() {
     f.hex_state.pop();
     assert!(o.sync(&f, &external(), &fog).is_err());
 }
+
+/// `hideDecorAtHex` on every city and wonder hex of the session map
+/// (`main.ts:16211`, `:4312`, R-CLAUDE-R3D-HIDE-DECOR-20261223): forest hidden
+/// on both (before only the wonder hexes), the set handed to the terrain
+/// solids is exactly the city + wonder hexes.
+#[test]
+fn decor_hidden_on_city_and_wonder_hexes() {
+    use civ_renderer::pick::hex::HexCoord;
+    use std::collections::HashSet;
+    let (o, placed) = setup(false);
+    let expected: HashSet<HexCoord> = placed
+        .iter()
+        .filter(|p| matches!(p.kind, Kind::OwnCity | Kind::EnemyCity | Kind::Wonder))
+        .map(|p| HexCoord::new(p.q, p.r))
+        .collect();
+    assert!(!expected.is_empty());
+    assert_eq!(o.decor_hidden, expected);
+    for h in &expected {
+        assert!(o.forests.is_decor_hidden(*h), "{h:?}");
+    }
+    for p in placed.iter().filter(|p| p.kind == Kind::Forest) {
+        assert!(!o.forests.is_decor_hidden(HexCoord::new(p.q, p.r)));
+    }
+}

@@ -344,6 +344,38 @@ pub struct TerrainScene {
     entries: HashMap<HexCoord, HexEntry>,
     order: Vec<HexCoord>,
     fog: FogCache,
+    decor_hide: DecorHide,
+}
+
+/// `decorHiddenHexKeys` of the solids and coast (`scene.ts:3145`, `:3172-3215`):
+/// the hidden hexes and the original matrices of the instances zeroed for them.
+#[derive(Clone, Debug, Default, PartialEq)]
+struct DecorHide {
+    hidden: HashSet<HexCoord>,
+    /// `(layer kind 0 = gora / 1 = wzgorze / 2 = coast, layer, instance)` →
+    /// original matrix.
+    orig: HashMap<(u8, usize, usize), [f32; 16]>,
+}
+
+/// Zeroes the instances of `hidden` hexes in one layer and restores those that
+/// left the set (`hideInstancedOnHex`, `scene.ts:3149-3162`).
+fn apply_decor_hide(
+    orig: &mut HashMap<(u8, usize, usize), [f32; 16]>,
+    key: (u8, usize),
+    matrices: &mut [[f32; 16]],
+    hexes: &[HexCoord],
+    hidden: &HashSet<HexCoord>,
+) {
+    let zero = zero_matrix();
+    for (i, (m, h)) in matrices.iter_mut().zip(hexes).enumerate() {
+        let k = (key.0, key.1, i);
+        if hidden.contains(h) {
+            orig.entry(k).or_insert(*m);
+            *m = zero;
+        } else if let Some(o) = orig.remove(&k) {
+            *m = o;
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -605,6 +637,7 @@ pub fn build_terrain(input: &TerrainInput<'_>) -> TerrainScene {
         entries,
         order,
         fog: FogCache::default(),
+        decor_hide: DecorHide::default(),
     }
 }
 
@@ -685,6 +718,39 @@ fn build_backdrop(input: &TerrainInput<'_>) -> Option<Backdrop> {
 }
 
 impl TerrainScene {
+    /// `hideDecorAtHex` for the terrain layers (`scene.ts:3172-3215`, pin
+    /// `07d2fbd72`): the mountain / hill solids and the coast instances on
+    /// the hexes of `hidden` get `ZERO_MATRIX` (the prism stays, F-CITY-HEX).
+    /// The set is derived from the state (cities and placed wonders,
+    /// [`crate::view::solid_hidden_hexes`]); a hex that leaves the set gets
+    /// its original matrix back. Nothing is touched when the set is
+    /// unchanged; returns whether it changed. The fog of the draw list
+    /// (`applyTerrainFog`) only zeroes further, so the hide survives it
+    /// (`decorHiddenHexKeys.has(k)` in `applyOverlayFog`, `scene.ts:3295`).
+    pub fn set_decor_hidden(&mut self, hidden: &HashSet<HexCoord>) -> bool {
+        if *hidden == self.decor_hide.hidden {
+            return false;
+        }
+        let orig = &mut self.decor_hide.orig;
+        for (li, l) in self.gora.iter_mut().enumerate() {
+            apply_decor_hide(orig, (0, li), &mut l.matrices, &l.hexes, hidden);
+        }
+        for (li, l) in self.wzgorze.iter_mut().enumerate() {
+            apply_decor_hide(orig, (1, li), &mut l.matrices, &l.hexes, hidden);
+        }
+        for (li, (_, l)) in self.coast.iter_mut().enumerate() {
+            apply_decor_hide(orig, (2, li), &mut l.matrices, &l.hexes, hidden);
+        }
+        self.decor_hide.hidden.clone_from(hidden);
+        true
+    }
+
+    /// The hexes of the last [`Self::set_decor_hidden`].
+    #[must_use]
+    pub const fn decor_hidden(&self) -> &HashSet<HexCoord> {
+        &self.decor_hide.hidden
+    }
+
     /// Prism layer of a terrain type, if present.
     #[must_use]
     pub fn prism_layer(&self, t: Terrain) -> Option<&InstanceLayer> {

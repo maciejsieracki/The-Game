@@ -495,6 +495,17 @@ impl MapScene {
         // 3. cityRenderer.sync + revolt (`:46143`, `render/cities.ts:541-599`).
         f.cities
             .sync_with_revolt(&mut self.cities, &mut self.revolt);
+        // hideDecorAtHex on every city and placed wonder hex
+        // (`main.ts:16211`, `:4312`): solids / coast of those hexes zeroed,
+        // rebuilt only when the set changes.
+        let hidden: HashSet<HexCoord> = f
+            .cities
+            .cities
+            .iter()
+            .map(|c| HexCoord::new(c.q, c.r))
+            .chain(f.wonders.placed.iter().map(|w| HexCoord::new(w.q, w.r)))
+            .collect();
+        self.terrain.set_decor_hidden(&hidden);
         // 5. refreshSiegeMarkers (`:46151`, `:17521-17527`), getTopY =
         //    unitRenderer.topYAt(q, r) (`:17522`).
         let s = &f.overlays.sieges;
@@ -598,8 +609,10 @@ impl MapScene {
     /// of every prism hex. Instances resolve to their hex
     /// (`resolveTerrainPick`, `scene.ts:3092`).
     ///
-    /// Not mirrored: `hideDecorAtHex` on city / wonder hexes (the window
-    /// draw list does not hide those solids either).
+    /// `hideDecorAtHex` on city / wonder hexes is in the render layers
+    /// ([`TerrainScene::set_decor_hidden`] in [`Self::apply`]), so those
+    /// solids carry `ZERO_MATRIX` here and the ray falls to the prism, as in
+    /// the web (`terrainPickMeshes` share the zeroed instance matrices).
     #[must_use]
     pub fn terrain_pick_scene(&self, solids_visible: bool) -> TerrainPickScene {
         use crate::decor::relief::{gora_geometria, wzgorze_geometria};
