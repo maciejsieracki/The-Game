@@ -141,7 +141,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 11. START-HEX — findBestPlayerStartHex wiernie + test seedów.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d4-start-hex-fc@9731ca97e
 12. SEED-0 — seed 0 = losowy jak web, deterministyczność pozostałych.  ✅ ZROBIONE przed działem D4, potwierdzone przez FC poz. 1 2026-12-23: na wip e1a488996
 13. PRZELACZENIE-SESJI — sesja używa wyłącznie wiernego generatora (usunięcie starej ścieżki), sejw round-trip.
-14. MAPA-ZLOTA-SEEDY — test złotych map: 5 seedów × 3 rozmiary — hash mapy = web.  ▶ W TOKU 2026-12-23 08:33 UTC R-CLAUDE-D4-MAPA-ZLOTA-SEEDY-20261223
+14. MAPA-ZLOTA-SEEDY — test złotych map: 5 seedów × 3 rozmiary — hash mapy = web.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d4-mapa-zlota-seedy-fc@198771230 (scalać po 6)
 15. WYDAJNOSC-GEN — czas generacji 168x120 vs web, regresje → przyczyna.
 16. PLAN-P6-25 — aktualizacja numerów linii tabeli mapgen w planie (dokument).
 17. KONTYNENTY-WYSPY — tryby lądu (landFraction/worldDensity) — porównanie z webem dla skrajnych wartości.
@@ -153,7 +153,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 23. AI-WIOSKI — zwiadowcy, jednostki bojowe i miasta-państwa AI idą do wiosek jak web game/ai.ts:1371,4427,4601,5754 (część AI luki L7; po poz. 9).
 24. NAZWY-MIAST-KLASTER — nazwy miast startowych sesji = web: jeden globalny zbiór użytych nazw (cluster-spawn.ts:408-416) zamiast zbioru per cywilizacja; najpierw pomiar na seedach, naprawa tylko przy różnicy (kandydat K3; po poz. 11).  ▶ W TOKU 2026-12-23 12:33 UTC R-CLAUDE-D4-NAZWY-MIAST-KLASTER-20261223
 25. RELIEF-SEEDY — [HAIKU/high] mapa portu różni się od webu kilkoma heksami reliefu na części seedów (Malenki/wyspy/555001/40%/relief high; Standardowy/wyspy/1/20%): przyczyna i naprawa, test z tymi seedami (uwaga z FC poz. 11; po poz. 6 i 14).
-26. MACIERZ-CYWILIZACJI — [HAIKU/high] pomiar na wielu seedach: ile cywilizacji i miast-państw mieści się z zapasem dla każdej wielkości mapy × udziału lądu × typu (kontynenty/wyspy); wynik to tabela w repo (dane + raport) jako podstawa limitów kreatora dla map mniejszych niż Normalna, od Normalnej w górę bez limitu. Bez zmian kreatora. Decyzja właściciela 2026-12-23, zatwierdzone odstępstwo od webu (REJESTR-RUST.md); przed poz. 13.
+26. MACIERZ-CYWILIZACJI — [HAIKU/high] pomiar na wielu seedach: ile cywilizacji i miast-państw mieści się z zapasem dla każdej wielkości mapy × udziału lądu × typu (kontynenty/wyspy); wynik to tabela w repo (dane + raport) jako podstawa limitów kreatora dla map mniejszych niż Normalna, od Normalnej w górę bez limitu. Bez zmian kreatora. Decyzja właściciela 2026-12-23, zatwierdzone odstępstwo od webu (REJESTR-RUST.md); przed poz. 13.  ▶ W TOKU 2026-12-23 14:32 UTC R-CLAUDE-D4-MACIERZ-CYWILIZACJI-20261223
 27. START-GRACZ-PIERWSZY — [HAIKU/high] gracz wybiera miejsce pierwszy, potem rozmieszczane są pozostałe cywilizacje; gdy którejś zabraknie miejsca, po założeniu pierwszego miasta gracz dostaje komunikat (Fluent pl i en), ile cywilizacji się nie zmieściło. Decyzja właściciela 2026-12-23, zatwierdzone odstępstwo od webu (REJESTR-RUST.md); po poz. 6 i 24, przed 13.
 28. LIMITY-KREATORA — limity liczby cywilizacji i miast-państw w kreatorze dla map mniejszych niż Normalna według tabeli z poz. 26; start dopiero po akceptacji tabeli.
 
