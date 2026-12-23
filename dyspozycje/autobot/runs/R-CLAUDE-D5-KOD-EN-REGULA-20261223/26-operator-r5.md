@@ -75,7 +75,7 @@ Metoda główna: **A (per commit)** — lint każdego commita względem pierwsze
 - Przegląd próby 20 z R3 dotyczy oknia `a9dc88746` = `be1bb4e2b` (okna D i E z tymi samymi trafieniami, patrz pkt 1).
 - Liczby netto dla pola „3950 linii, 33 plików” z ustaleń FC nie odtworzono: numstat zakresu (pliki z rozszerzeniem zakresu, 33 pliki) daje **4 174 dodanych linii**, zgodnie z `inScope` lintu metody B (okno E). Pliki: 33 — zgodne; linie: nie.
 
-### 3. K8 — liczby 23 440 / 23 354 / 23 436 / 23 350, 729/730/737/738 commitów, 1 522 commity (pkt 3 zarzutów): ZWERYFIKOWANE w tym środowisku
+### 3. K8 — liczby 23 440 / 23 354 / 23 436 / 23 350, 729/730/737/738 commitów, 1 522 commity (pkt 3 zarzutów): suma lintu ZWERYFIKOWANA; generator wyjaśniony w korekcie obrony R5 (pkt 1)
 
 Klon `scratchpad/k7-full` jest obecny i pełny (`git rev-parse --is-shallow-repository` → false). Wszystkie poniższe wyniki w `k8-pomiar-r5-wynik.txt`.
 
@@ -91,8 +91,9 @@ Klon `scratchpad/k7-full` jest obecny i pełny (`git rev-parse --is-shallow-repo
 | Wielkość | Po poprawce (8dac591e7) | Przed poprawką (1394aa6be) | Status |
 |---|---|---|---|
 | Trafienia lintu, pełna historia (`k7-pomiar.mjs`) | **23 354**, 730 commitów | **23 440**, 738 commitów | zweryfikowane |
-| Linie z polskimi znakami, populacja 1 522 (generator) | 23 350, 729 commitów | 23 436, 737 commitów | zweryfikowane (wyjścia bajt w bajt) |
-| Linie w zakresie (generator, `lines`) | 827 963 | 852 858 | zweryfikowane |
+| Linie z polskimi znakami, populacja 1 522 (generator) | 23 350, 729 commitów | 23 436, 737 commitów | generator (wyjścia bajt w bajt); po korekcie: różni się od lintu o 2 trafienia / 1 commit (`04e786472`), wyjaśnione |
+| Linie w zakresie (generator, `lines`) | 827 963 | 852 858 | generator; po korekcie: różni się od lintu o 246 linii (ten sam commit), wyjaśnione. Wartość 852 858 („przed”) nie była sprawdzona względem lintu |
+| Linie w zakresie, lint (`inScopeAddedLines`, suma per commit, populacja 1 522) | 827 717 | nie mierzono | zweryfikowane (obrona R5) |
 | Linie w zakresie, pełna historia (`k7-pomiar.mjs`) | 831 894 | 856 789 | zweryfikowane |
 | Ruchy (`moved`) | 6 175 | 6 175 | zweryfikowane |
 | Wyłączenia `web:` | 155 | 155 | zweryfikowane |
@@ -100,7 +101,12 @@ Klon `scratchpad/k7-full` jest obecny i pełny (`git rev-parse --is-shallow-repo
 | Suma trafień lintu per commit, populacja 1 522 | 23 348, 728 commitów | 23 434, 736 commitów | zweryfikowane |
 
 - Różnica 6 trafień (i 2 commity) między populacją 1 522 a pełną historią wynika z symplifikacji historii: `git log -- <ścieżki>` pomija dwa commity z gałęzi bocznej spike RR-T1, `973ccb252` i `ac69ea182` (`--full-history` je zwraca). Stąd 23 440 − 23 434 = 6 i 23 354 − 23 348 = 6. Różnica przed/po poprawce (86) zgadza się w obu populacjach.
-- Różnica 2 linie między generatorem (23 350 / 23 436) a sumą lintu na tej samej populacji (23 348 / 23 434) nie została wyjaśniona. `allowedByMarker` = 0, więc nie są to linie `i18n-allow`.
+- **Korekta (obrona R5, zarzut 1 Ewaluatora) — różnica generator/lint WYJAŚNIONA.** Generator (23 350 trafień, 729 commitów, 827 963 linie) i suma lintu per commit (23 348, 728, 827 717) na tej samej populacji 1 522 commitów różnią się w dokładnie jednym miejscu. Zestawienie per (commit, plik): pełny zrzut trafień generatora (23 350 wierszy z polskimi znakami) i trafienia lintu z `cad0f1ac` (23 348), różnica tylko w jednej parze:
+  - commit **`04e786472`** (`R-RUSTPORT-P4-371-T0-BRIDGE-CONTRACT-ROOT r1`), plik **`rust-port/engine/tests/bridge_contract.rs`**: generator 2 trafienia (linie 178 `"epoch": "Epoka Brązu"` i 181 `"mapSize": "Mały"`), lint 0.
+  - Ten sam commit tłumaczy różnicę 246 linii: w pliku 381 dodanych linii wg diffu zawężonego do ścieżek zakresu (generator), 135 wg `git diff -M` (lint).
+  - Przyczyna: `rename {tests => rust-port/engine/tests}/bridge_contract.rs (61%)`. Plik przychodzi spoza zakresu (`tests/`). Lint liczy z pełnego `git diff -M`, więc przeniesione, niezmienione linie nie są nowym kodem (K4); generator widzi plik jako nowy, bo diff zawężony do ścieżek nie zna źródła rename.
+  - Wniosek: **miarodajne liczby K8 to liczby lintu**: 23 348 trafień, 728 commitów, 827 717 dodanych linii w zakresie (populacja 1 522). Liczby generatora (23 350 / 729 / 827 963) są „nieuzgodnione z lintem" o wyżej wymienione 2 trafienia / 1 commit / 246 linii i wyjaśnione commitem `04e786472`. Obie linie z polskimi znakami nie wchodzą do wejścia K8 (`scan-hits`, zapisywane są tylko linie z rdzeniem słownika; dla tego commita są w nim 3 wiersze, wszystkie bez polskich znaków, `pl:false`), więc próba 20 i kandydaci K8 się nie zmieniają.
+- `allowedByMarker` = 0 (lint), więc żadna z tych linii nie jest linią `i18n-allow`.
 - Wniosek dla K8: populacja próby 20 (N w tabeli 18) to 1 522 commity, bez 2 commitów z gałęzi bocznej (6 trafień). Próba 20 nie obejmuje tych 6 trafień. Zmiana populacji na `--full-history` zmieniłaby N i pozycje próby, a więc wymagałaby ponownego losowania i ponownej klasyfikacji. **Nie wprowadzono w R5** — do decyzji FC/właściciela (patrz BLOKADY).
 - Liczba „730 linii” z raportu 22 była błędna: poprawne liczby to 729 (generator, po poprawce) i 730 (lint, pełna historia), patrz tabela.
 

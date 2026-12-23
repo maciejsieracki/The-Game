@@ -270,6 +270,21 @@ test('K4 new branch: zero base with --fallback-base lints only the branch own li
   assert.match(json.notes[0], /fallback base/);
 });
 
+test('K4 base ahead of head (rewound push): exit 0, empty range, note says base is ahead', () => {
+  const repo = makeRepo();
+  const first = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'first');
+  const second = commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'second, Polish comment');
+  const json = lintJson(repo, ['--base', second, '--head', first]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.inScopeAddedLines, 0);
+  assert.equal(json.mergeBase, first);
+  assert.match(json.notes[0], /is ahead of head/);
+  const same = lintJson(repo, ['--base', first, '--head', first]);
+  assert.equal(same.exitCode, 0);
+  assert.equal(same.notes.length, 0, 'base equal to head is an empty range without a note');
+});
+
 test('K4 rename without content change: no hits, even if the Polish line predates the base', () => {
   const repo = makeRepo();
   const base = commit(repo, { 'rust-port/engine/src/a.rs': CLEAN_RS + PL_COMMENT }, 'base');

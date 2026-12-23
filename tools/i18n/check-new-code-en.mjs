@@ -21,6 +21,11 @@
 // state to diff against. The script then needs --fallback-base and lints
 // against the merge-base with it; without it, the run fails.
 //
+// Base ahead of head (a push that rewound history, or base and head swapped):
+// the range is empty, so the run exits 0 with zero in-scope lines, and the
+// result notes "base ... is ahead of head". A rewound push adds no new lines,
+// so this is not an error; the note keeps the empty result from being silent.
+//
 // Merges: when the range base..head contains a merge commit, the lines that
 // came in through the merge belong to the other parent, not to this range.
 // With --default-branch the diff then starts at merge-base(default branch,
@@ -309,6 +314,14 @@ export function lintRange({
       `no merge base between ${anchor.slice(0, 12)} and ${headSha.slice(0, 12)}: ` +
         'history may be too shallow (git fetch --deepen=N or --unshallow), ' +
         'or the histories are unrelated',
+    );
+  }
+  if (mergeBase === headSha && anchor !== headSha) {
+    // The merge-base is head itself: base is a descendant of head, so the
+    // diff below is empty. Not an error (a rewound push adds no lines), but noted.
+    notes.push(
+      `base ${anchor.slice(0, 12)} is ahead of head ${headSha.slice(0, 12)}; ` +
+        'empty range, no lines are linted (history was rewound, or base and head are swapped)',
     );
   }
 
