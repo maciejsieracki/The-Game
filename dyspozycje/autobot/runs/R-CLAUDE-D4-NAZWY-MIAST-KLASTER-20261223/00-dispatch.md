@@ -43,3 +43,11 @@ R-PROC-AUTOBOT.md §9. Kod nowy po angielsku. Bez zmian gra/, bez merge, PR, pus
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -fc przez kierownika działu → integracja orkiestratora.
+
+## RUNDA 2/5 — rozszerzenie allowlisty (kierownik działu D4, 2026-12-23)
+Runda 1: BLOCK Operatora, commit kodu 34dd27207, raport b9791d71c. Powód: wektory p6_m12 pochodzą ze starszego webu, który miał zbiór nazw per cywilizacja (sprawdzone przez kierownika: `git show 23dd158e9:gra/src/map/cluster-spawn.ts`, linie 408-418), a pin 07d2fbd72 ma jeden zbiór globalny.
+Do ALLOWLISTY dochodzi: rust-port/engine/tests/p6_m12_vectors/web-vectors.json, wyłącznie wartości `nazwa` w `cases.spawn[].result.slots[]`.
+Dodatkowe kryteria:
+7. Nowe nazwy pochodzą z uruchomionego kodu pinu. Raport zawiera niezależny dowód, że poza polami `nazwa` plik jest identyczny (porównanie JSON stary/nowy), oraz liczbę zmienionych nazw i przypadków.
+8. Plik ma w `meta.pin` wartość edb8fb56, a skrypt i raport mówią o 23dd158e9. Wyjaśnij to w raporcie jednym zdaniem; pola meta nie zmieniaj.
+9. p6_m12_spawn, p6_m12_compute, p6_m12_integration i p6_m12_tables są zielone bez zmiany kodu testów.
