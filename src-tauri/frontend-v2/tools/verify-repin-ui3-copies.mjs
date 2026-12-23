@@ -26,7 +26,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pinnedBytes } from './i18n-overlay.mjs';
-import { portMinusWeb, signedLineDelta, signedSum } from './port-web-diff.mjs';
+import { badSigns, portMinusWeb, signedLineDelta, signedSum } from './port-web-diff.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -299,6 +299,21 @@ const lineDelta = (a, b) => {
   for (const [k, v] of d) if (v === 0) d.delete(k);
   return d;
 };
+/**
+ * Składnia linii wymagana przez klasę wpisu (prefiks nazwy klasy). Klasy bez wzorca (TYP, ODCZYT, PORT, WEB) nie są tu
+ * sprawdzane treściowo; ich uzasadnienie i liczby pilnują pozostałe bramki. IMP = import, KOMENT = komentarz, STRUKT = pusta
+ * linia albo same nawiasy, średniki i przecinki.
+ */
+const TRESC_KLASY = [
+  ['IMP-', /^\s*import\b|^\s*\}\s*from\s+['"][^'"]+['"];?\s*$|^\s*(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,\s*$/, 'importu (import … / } from … / specyfikator z przecinkiem)'],
+  ['KOMENT-', /^\s*(\/\/|\/\*|\*)/, 'komentarza (// albo /* albo *)'],
+  ['STRUKT-', /^[\s(){}\[\];,]*$/, 'pustej linii albo samych nawiasów, średników i przecinków'],
+];
+const trescBlad = (path, who, s, l, k) => {
+  const w = TRESC_KLASY.find(([p]) => k.startsWith(p));
+  if (!w || w[1].test(l)) return null;
+  return `KLASA-TREŚĆ ${path} (${who}): wpis ${s}${JSON.stringify(l).slice(0, 90)} w klasie ${k} nie jest linią ${w[2]}`;
+};
 const fmtDelta = (d) => [...d].map(([l, n]) => (n > 0 ? '+' : '−') + Math.abs(n) + ' ' + JSON.stringify(l));
 const gitBlob = (rev, rel) => {
   if (noGit) return null;
@@ -348,6 +363,21 @@ for (const f of man.portDomUI3B ?? []) {
       }
       for (const k of Object.keys(ur)) if (!uzyte.has(k)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa ${k} w uzasadnieniach nie występuje w onlyPortKlasa`);
     }
+  }
+  // R-CLAUDE-D5-I18N-MANIFEST-2 obrona r5 (zarzut 2 i 1 Evaluatora r5), przed gałęzią git (działa też przy --no-git):
+  //   (a) znak każdego wpisu onlyWeb/onlyPort/odziedziczone to '+' albo '−' (U+2212); inaczej czerwień z nazwą pliku;
+  //   (b) treść linii pasuje do klasy (IMP = składnia importu, KOMENT = komentarz, STRUKT = pusta/nawiasy); inaczej czerwień.
+  const inhE0 = Array.isArray(f.odziedziczone) ? f.odziedziczone : [];
+  const onlyE0 = Array.isArray(f.onlyPort) ? f.onlyPort : [];
+  for (const msg of badSigns([...(f.onlyWeb ?? []), ...onlyE0, ...inhE0.map(([s, l]) => [s, l])], f.path)) fail(msg);
+  for (const [i, [s, l]] of onlyE0.entries()) {
+    const k = Array.isArray(f.onlyPortKlasa) ? f.onlyPortKlasa[i] : undefined;
+    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, onlyPort', s, l, k) : null;
+    if (msg) fail(msg);
+  }
+  for (const [s, l, k] of inhE0) {
+    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, odziedziczone', s, l, k) : null;
+    if (msg) fail(msg);
   }
   const web = webSrc(f.src);
   if (!web) continue;

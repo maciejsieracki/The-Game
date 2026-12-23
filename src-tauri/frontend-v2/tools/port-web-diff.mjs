@@ -6,7 +6,9 @@
  *   portMinusWeb(port, web)  → lista [znak, linia]: wielozbiór linii port − web, każda linia tyle razy, ile wynosi |różnica|
  *                              ('+' = więcej w porcie, '−' = więcej w webie). Kolejność nieistotna (porównanie po sortowaniu).
  *   signedLineDelta(port, web) → Map linia → różnica liczby wystąpień (port − web), bez zer.
- *   signedSum(entries)       → Map linia → suma znaków wpisów [znak, linia] (+1 / −1), bez zer.
+ *   signedSum(entries)       → Map linia → suma znaków wpisów [znak, linia] (+1 / −1), bez zer. Wpis ze znakiem innym
+ *                              niż '+' albo '−' (U+2212) jest POMIJANY (nie liczy się jako −1); czerwień daje badSigns.
+ *   badSigns(entries, label) → lista komunikatów o wpisach ze złym znakiem (label = nazwa pliku), pusta gdy wszystkie dobre.
  */
 
 const count = (t) => {
@@ -36,8 +38,22 @@ export function portMinusWeb(portText, webText) {
   return out;
 }
 
+/** Jedyne dozwolone znaki wpisów: '+' i '−' (U+2212, jak w manifestach). */
+const SIGNS = new Set(['+', '−']);
+
+export function badSigns(entries, label) {
+  const out = [];
+  for (const [s, l] of entries) {
+    if (!SIGNS.has(s)) out.push(`ZNAK ${label}: znak ${JSON.stringify(s)} ≠ "+" ani "−" (U+2212) przy linii ${JSON.stringify(l).slice(0, 90)}`);
+  }
+  return out;
+}
+
 export function signedSum(entries) {
   const m = new Map();
-  for (const [s, l] of entries) m.set(l, (m.get(l) ?? 0) + (s === '+' ? 1 : -1));
+  for (const [s, l] of entries) {
+    if (!SIGNS.has(s)) continue;
+    m.set(l, (m.get(l) ?? 0) + (s === '+' ? 1 : -1));
+  }
   return cleanZeros(m);
 }

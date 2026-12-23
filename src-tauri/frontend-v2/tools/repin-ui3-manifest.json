@@ -175,7 +175,7 @@
       }
     ]
   },
-  "portDomUI3BNote": "R-RUSTPORT-REPIN-WEB-UI-3-B-Q1 (partia UI-3-B, addytywnie): pliki PORTU DOM przepięte na web pin (zmiana web86→pin przeniesiona do portu). Bramka verify-repin-ui3-copies: SHA portu, DISJ, WEB (sha256 źródła), DELTA (zmiana portu względem portBase = zmiana weba web86→pin jako multizbiór linii, wyjątki onlyWeb/onlyPort jawnie). Nakładka repin-ui2-overlay.mjs --web3-dir wstawia wersję weba pin. Patrz P5-REPIN-UI-2.md §11.6. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r5 (ustalenie 1 FC r4, wariant a): port − web (wielozbiór znakowany) = onlyPort + odziedziczone; odziedziczone = linie różniące się od weba, odziedziczone z bazy portu (portBase) i nieruszone w tej partii, każda z klasą (odziedziczone = [znak, linia, klasa]); odziedziczoneKlasy = liczby per klasa, odziedziczoneUzasadnienia = powód per klasa; wylaczeniaRazem = onlyPortCount + odziedziczoneCount. Bramka DELTA/WEB sprawdza to per linia (tools/verify-repin-ui3-copies.mjs).",
+  "portDomUI3BNote": "R-RUSTPORT-REPIN-WEB-UI-3-B-Q1 (partia UI-3-B, addytywnie): pliki PORTU DOM przepięte na web pin (zmiana web86→pin przeniesiona do portu). Bramka verify-repin-ui3-copies: SHA portu, DISJ, WEB (sha256 źródła), DELTA (zmiana portu względem portBase = zmiana weba web86→pin jako multizbiór linii, wyjątki onlyWeb/onlyPort jawnie). Nakładka repin-ui2-overlay.mjs --web3-dir wstawia wersję weba pin. Patrz P5-REPIN-UI-2.md §11.6. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r5 (ustalenie 1 FC r4, wariant a): port − web (wielozbiór znakowany) = onlyPort + odziedziczone; odziedziczone = linie różniące się od weba, odziedziczone z bazy portu (portBase) i nieruszone w tej partii, każda z klasą (odziedziczone = [znak, linia, klasa]); odziedziczoneKlasy = liczby per klasa, odziedziczoneUzasadnienia = powód per klasa; wylaczeniaRazem = onlyPortCount + odziedziczoneCount. Bramka DELTA/WEB sprawdza to per linia (tools/verify-repin-ui3-copies.mjs). R-CLAUDE-D5-I18N-MANIFEST-2 obrona r5 (zarzuty 1 i 3 Evaluatora r5): klasa IMP-dto-zamiast-game zawiera wyłącznie składnię importu (import / } from / specyfikator); kod portu z wartościami i funkcjami przeniesiono do PORT-kod-lokalny. Odziedziczone = (portBase dde5e90 − web 86d510c6) bez wyjątków onlyWeb, sprawdzone dla 5 plików.",
   "portDomUI3B": [
     {
       "path": "src/ui/armyStackHud.ts",
@@ -199,9 +199,9 @@
         "TYP-pole-kontraktu-dto": 2
       },
       "odziedziczoneUzasadnienia": {
-        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "TYP-pole-kontraktu-dto": "Deklaracja typu, interfejsu albo pola kontraktu DTO: port opisuje dane liczone przez Rust, web opisuje obiekt gry; sam kształt typu, bez logiki. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia."
+        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "TYP-pole-kontraktu-dto": "Deklaracja typu, interfejsu albo pola kontraktu DTO: port opisuje dane liczone przez Rust, web opisuje obiekt gry; sam kształt typu, bez logiki. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone."
       },
       "odziedziczone": [
         [
@@ -329,12 +329,12 @@
         "WEB-logika-gry": 24
       },
       "odziedziczoneUzasadnienia": {
-        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "PORT-kod-lokalny": "Kod portu bez odpowiednika w webie: lokalna funkcja, guard albo obsługa DOM dodana przy porcie (P5.x / UI-2); nie jest kopią linii weba. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "ODCZYT-pole-dto": "Odczyt pola DTO po stronie portu (dane gotowe z Rust) w miejscu, gdzie web czyta obiekt gry; wartość ta sama, źródło inne. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia."
+        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "PORT-kod-lokalny": "Kod portu bez odpowiednika w webie: lokalna funkcja, guard albo obsługa DOM dodana przy porcie (P5.x / UI-2); nie jest kopią linii weba. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "ODCZYT-pole-dto": "Odczyt pola DTO po stronie portu (dane gotowe z Rust) w miejscu, gdzie web czyta obiekt gry; wartość ta sama, źródło inne. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone."
       },
       "odziedziczone": [
         [
@@ -711,13 +711,13 @@
         "WEB-logika-gry": 5
       },
       "odziedziczoneUzasadnienia": {
-        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "PORT-kod-lokalny": "Kod portu bez odpowiednika w webie: lokalna funkcja, guard albo obsługa DOM dodana przy porcie (P5.x / UI-2); nie jest kopią linii weba. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "TYP-pole-kontraktu-dto": "Deklaracja typu, interfejsu albo pola kontraktu DTO: port opisuje dane liczone przez Rust, web opisuje obiekt gry; sam kształt typu, bez logiki. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "ODCZYT-pole-dto": "Odczyt pola DTO po stronie portu (dane gotowe z Rust) w miejscu, gdzie web czyta obiekt gry; wartość ta sama, źródło inne. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia."
+        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "PORT-kod-lokalny": "Kod portu bez odpowiednika w webie: lokalna funkcja, guard albo obsługa DOM dodana przy porcie (P5.x / UI-2); nie jest kopią linii weba. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "TYP-pole-kontraktu-dto": "Deklaracja typu, interfejsu albo pola kontraktu DTO: port opisuje dane liczone przez Rust, web opisuje obiekt gry; sam kształt typu, bez logiki. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "ODCZYT-pole-dto": "Odczyt pola DTO po stronie portu (dane gotowe z Rust) w miejscu, gdzie web czyta obiekt gry; wartość ta sama, źródło inne. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone."
       },
       "odziedziczone": [
         [
@@ -3317,18 +3317,18 @@
       "odziedziczoneKlasy": {
         "KOMENT-komentarz-portu": 19,
         "STRUKT-nawiasy-puste": 10,
-        "IMP-dto-zamiast-game": 110,
+        "IMP-dto-zamiast-game": 55,
         "WEB-logika-gry": 19,
-        "PORT-kod-lokalny": 1,
+        "PORT-kod-lokalny": 56,
         "ODCZYT-pole-dto": 4
       },
       "odziedziczoneUzasadnienia": {
-        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "PORT-kod-lokalny": "Kod portu bez odpowiednika w webie: lokalna funkcja, guard albo obsługa DOM dodana przy porcie (P5.x / UI-2); nie jest kopią linii weba. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "ODCZYT-pole-dto": "Odczyt pola DTO po stronie portu (dane gotowe z Rust) w miejscu, gdzie web czyta obiekt gry; wartość ta sama, źródło inne. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia."
+        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "PORT-kod-lokalny": "Kod portu w miejscach, gdzie web wywołuje funkcje z importów game/* i map/*: adaptery newGameQueries()/staticCatalog(), stałe i typy lokalne oraz zmiany wyrażeń w tych funkcjach (filtr, pętla po summaryRows, pola cell.*). Nazwy z bloku importu weba są w klasie IMP; zachowanie pilnuje harness:newgame. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "ODCZYT-pole-dto": "Odczyt pola DTO po stronie portu (dane gotowe z Rust) w miejscu, gdzie web czyta obiekt gry; wartość ta sama, źródło inne. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone."
       },
       "odziedziczone": [
         [
@@ -3489,32 +3489,32 @@
         [
           "+",
           "const DEFAULT_PLAYER_CIV_ID = staticCatalog().constants.newGameDefaultPlayerCivId;",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const DEFAULT_START_EPOCH_ID = staticCatalog().constants.newGameDefaultStartEpochId;",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const DEFAULT_RENDER_QUALITY: QualityTier = staticCatalog().constants.newGameDefaultRenderQuality;",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const MAX_TYPY_CYWILIZACJI_MENU = staticCatalog().constants.maxTypyCywilizacjiMenu;",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const LAND_FRACTION_PERCENT_OPTS = staticCatalog().constants.landFractionPercentOpts;",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "type LandFractionPercent = number;",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
@@ -3524,17 +3524,17 @@
         [
           "+",
           "type GameData = { civs: CivsCatalogDto; cityNamesPools?: unknown };",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "function loadGameData(): GameData {",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  return staticCatalog();",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
@@ -3569,77 +3569,77 @@
         [
           "+",
           "const miastaPanstwaMenuForMapLabel = (mapLabel: string) => newGameQueries().miastaPanstwaMenuForMapLabel(mapLabel);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const civTypesMenuForMapLabel = (mapLabel: string, epochId: string, roster: readonly CivEntryEpochRow[]) =>",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  newGameQueries().civTypesMenuForMapLabel(mapLabel, epochId, roster);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const defaultMiastaPanstwaFromMapLabel = (mapLabel: string) => newGameQueries().defaultMiastaPanstwaFromMapLabel(mapLabel);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const defaultCivTypesFromMapLabel = (mapLabel: string, epochId: string, roster: readonly CivEntryEpochRow[]) =>",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  newGameQueries().defaultCivTypesFromMapLabel(mapLabel, epochId, roster);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const maxCivTypesForStartEpoch = (epochId: string, roster: readonly CivEntryEpochRow[]) =>",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  newGameQueries().maxCivTypesForStartEpoch(epochId, roster);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const clampMiastaPanstwaCount = (raw: number) => newGameQueries().clampMiastaPanstwaCount(raw);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const typSwiataFromMenuLabel = (label: string) => newGameQueries().typSwiataFromMenuLabel(label);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const defaultLandFractionPercentForTyp = (typ: TypSwiataDto) => newGameQueries().defaultLandFractionPercentForTyp(typ);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const worldGenerationPresetFromLabels = (labels: { resources: string; rivers: string; desert: string; forest: string; relief?: string }) =>",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  newGameQueries().worldGenerationPresetFromLabels(labels);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const buildStartPreview = (input: StartPreviewInputDto) => newGameQueries().buildStartPreview(input);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "const buildCivMatrixSemanticProfile = (civKey: string) => newGameQueries().civMatrixProfile(civKey);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
@@ -3649,37 +3649,37 @@
         [
           "+",
           "function normQualityLabel(label: string): string {",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  return label.toLowerCase()",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "    .replace(/ł/g, 'l')",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "    .replace(/[ó]/g, 'o')",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "    .replace(/[ąà]/g, 'a')",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "    .replace(/[ę]/g, 'e')",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "    .replace(/[^a-z0-9]/g, '');",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
@@ -3689,47 +3689,47 @@
         [
           "+",
           "function qualityTierFromLabel(label: string): QualityTier {",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  const n = normQualityLabel(label);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  if (n === 'niska' || n === 'low') return 'low';",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  if (n === 'wysoka' || n === 'high') return 'high';",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  return 'medium';",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "function qualityTierToLabel(tier: QualityTier): string {",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  if (tier === 'low') return 'Niska';",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  if (tier === 'high') return 'Wysoka';",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  return 'Średnia';",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
@@ -3739,17 +3739,17 @@
         [
           "+",
           "interface BundledMapQualityPreset {",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  renderQuality: QualityTier;",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  mapDetailQuality: QualityTier;",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
@@ -3764,12 +3764,12 @@
         [
           "+",
           "function bundledMapQualityPreset(tier: QualityTier): BundledMapQualityPreset {",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  return { renderQuality: tier, mapDetailQuality: tier };",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
@@ -3779,12 +3779,12 @@
         [
           "+",
           "function bundledMapQualityFromLabel(label: string): BundledMapQualityPreset {",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  return bundledMapQualityPreset(qualityTierFromLabel(label));",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
@@ -3799,42 +3799,42 @@
         [
           "+",
           "    .filter((c): c is CivEntryEpochRow & { Cywilizacja: string } => !!c.Cywilizacja) // P5.7 r2: predykat typu (CivDefDto: pole opcjonalne)",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  return newGameQueries().civAvailableAtEpoch(c.epokiStartowe, selectedEpochId);",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "  if (filter === 'inactive') return !cell.visibleByDefault;",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "    cell.paramLabel,",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "    `${cell.paramLabel}: ${cell.label}, ${cell.statusLabelPl}, siła ${cell.intensityLabel}`,",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "      cell.visibleByDefault ? activeList : inactiveList,",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "        if (!entry.cell.visibleByDefault) visibleInactive++;",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "+",
           "    for (const [k, v] of p.startPreview.summaryRows) {",
-          "IMP-dto-zamiast-game"
+          "PORT-kod-lokalny"
         ],
         [
           "−",
@@ -4172,11 +4172,11 @@
         "WEB-logika-gry": 16
       },
       "odziedziczoneUzasadnienia": {
-        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "TYP-pole-kontraktu-dto": "Deklaracja typu, interfejsu albo pola kontraktu DTO: port opisuje dane liczone przez Rust, web opisuje obiekt gry; sam kształt typu, bez logiki. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia.",
-        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90 wobec weba 86d510c6 (ewentualnie zmiana weba świadomie nieprzeniesiona, onlyWeb); partia UI-3-B tego nie zmienia."
+        "KOMENT-komentarz-portu": "Komentarz: adnotacja portu (numer rundy P5 / UI-2 / UI-3, opis DTO albo adaptacji) lub komentarz weba; wyłącznie dokumentacja, bez wpływu na wykonanie. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "IMP-dto-zamiast-game": "Import: port bierze typy z viewmodel/types (DTO) zamiast modułów game/*, których zakazuje check-no-logic-imports; web-side importy game/* nie są w porcie. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "STRUKT-nawiasy-puste": "Linia bez treści (pusta albo same nawiasy, średniki i przecinki): przesunięcie granic bloków po przepisaniu kodu; nie zmienia wykonania i nie niesie tekstu. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "TYP-pole-kontraktu-dto": "Deklaracja typu, interfejsu albo pola kontraktu DTO: port opisuje dane liczone przez Rust, web opisuje obiekt gry; sam kształt typu, bez logiki. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone.",
+        "WEB-logika-gry": "Kod weba, którego port nie ma: wyrażenia, sygnatury i wywołania liczące na obiektach gry (City, game/*); port nie liczy tej logiki i bierze wynik z DTO albo nie ma tej funkcji. Odziedziczone z bazy portu dde5e90: linia różni się od weba 86d510c6 i nie jest ruszana w tej partii; zmierzone dla wszystkich 5 plików portDomUI3B: odziedziczone = (dde5e90 − 86d510c6) bez wyjątków onlyWeb tego pliku; bramka sprawdza port − pin 9b019a7d8 = onlyPort + odziedziczone."
       },
       "odziedziczone": [
         [

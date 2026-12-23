@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pinnedBytes } from './i18n-overlay.mjs';
+import { badSigns, signedSum } from './port-web-diff.mjs';
 
 const FE = fileURLToPath(new URL('../', import.meta.url)); // src-tauri/frontend-v2/
 const REPO = join(FE, '..', '..'); // korzeń repozytorium (locales/ leży obok src-tauri/)
@@ -350,4 +351,82 @@ test('M16: uzasadnienie klasy odziedziczonej z etykietą „pozostałość” cz
     restore(ctx);
     rmSync(ctx.dir, { recursive: true, force: true });
   }
+});
+
+// R-CLAUDE-D5-I18N-MANIFEST-2 obrona r5 (zarzuty 1 i 2 Evaluatora r5): treść linii zgodna z klasą, znak wpisu „+” albo „−”.
+/** Pierwszy wpis odziedziczony newGameFlow.ts o podanej klasie (indeks w tablicy `odziedziczone`). */
+const ngfIndex = (o, klasa, sign = '+') => {
+  const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+  return f.odziedziczone.findIndex(([s, , k]) => k === klasa && s === sign);
+};
+
+test('M17: linia kodu oznaczona klasą IMP-dto-zamiast-game czerwieni KLASA-TREŚĆ z nazwą pliku i linii', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      const i = ngfIndex(o, 'PORT-kod-lokalny');
+      assert.ok(i >= 0, 'brak wpisu PORT-kod-lokalny w newGameFlow.ts');
+      f.odziedziczone[i][2] = 'IMP-dto-zamiast-game';
+      f.odziedziczoneKlasy['PORT-kod-lokalny'] -= 1;
+      f.odziedziczoneKlasy['IMP-dto-zamiast-game'] += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(
+      r.out,
+      /KLASA-TREŚĆ src\/ui\/newGameFlow\.ts \(portDomUI3B, odziedziczone\): wpis \+"const DEFAULT_PLAYER_CIV_ID.*w klasie IMP-dto-zamiast-game nie jest linią importu/,
+    );
+    // Liczby klas są spójne, więc czerwień pochodzi wyłącznie z kontroli treści.
+    assert.doesNotMatch(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M18: linia kodu oznaczona klasą KOMENT-komentarz-portu czerwieni KLASA-TREŚĆ z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      const i = ngfIndex(o, 'PORT-kod-lokalny');
+      assert.ok(i >= 0, 'brak wpisu PORT-kod-lokalny w newGameFlow.ts');
+      f.odziedziczone[i][2] = 'KOMENT-komentarz-portu';
+      f.odziedziczoneKlasy['PORT-kod-lokalny'] -= 1;
+      f.odziedziczoneKlasy['KOMENT-komentarz-portu'] += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /KLASA-TREŚĆ src\/ui\/newGameFlow\.ts \(portDomUI3B, odziedziczone\): wpis \+"const DEFAULT_PLAYER_CIV_ID.*w klasie KOMENT-komentarz-portu nie jest linią komentarza/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M19: znak wpisu ASCII „-” zamiast „−” (U+2212) czerwieni ZNAK z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const i = ngfIndex(o, 'IMP-dto-zamiast-game', '−');
+      assert.ok(i >= 0, 'brak wpisu „−” w newGameFlow.ts');
+      o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts').odziedziczone[i][0] = '-';
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /ZNAK src\/ui\/newGameFlow\.ts: znak "-" ≠ "\+" ani "−" \(U\+2212\)/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M20: port-web-diff: znak inny niż „+” i „−” nie liczy się jako −1 (signedSum) i jest zgłaszany (badSigns)', opts, () => {
+  const wpisy = [['+', 'a'], ['−', 'b'], ['x', 'c'], ['-', 'd']];
+  assert.deepEqual([...signedSum(wpisy)].sort(), [['a', 1], ['b', -1]].sort());
+  const bledy = badSigns(wpisy, 'src/ui/przyklad.ts');
+  assert.equal(bledy.length, 2);
+  assert.match(bledy[0], /^ZNAK src\/ui\/przyklad\.ts: znak "x"/);
+  assert.match(bledy[1], /^ZNAK src\/ui\/przyklad\.ts: znak "-"/);
 });
