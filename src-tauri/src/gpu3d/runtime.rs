@@ -66,6 +66,10 @@ pub struct LoopStats {
     pub last_error: Option<String>,
     /// The loop ended cleanly.
     pub finished: bool,
+    /// A battle covers the map (web `isBattleSceneOpen()`).
+    pub battle_open: bool,
+    /// A move glide is in flight (web `isAnimating`).
+    pub gliding: bool,
     /// Inputs of the command `gpu3d_input` handed to the loop (`accept_input`).
     pub inputs_accepted: u64,
     /// Inputs of the command `gpu3d_input` refused (foreign sender, bad payload).
@@ -574,23 +578,34 @@ impl World {
         let Some(scene) = self.scene.as_mut() else {
             return Ok(false);
         };
-        if scene.selected_unit().is_none() {
-            return Ok(false);
+        {
+            let mut engine = engine
+                .lock()
+                .map_err(|_| "engine lock poisoned".to_owned())?;
+            // Not the shown frame: a unit selected just before Escape (Space
+            // in quick succession) shows only after the next reload.
+            if engine.adapter().state().selected_unit_id.is_none() {
+                return Ok(false);
+            }
+            engine
+                .handle(BridgeRequest::new(
+                    "gpu3d-clear-selection",
+                    EngineCommand::ClearSelection,
+                ))
+                .map_err(|e| format!("clear_selection: {}", e.message))?;
         }
-        engine
-            .lock()
-            .map_err(|_| "engine lock poisoned".to_owned())?
-            .handle(BridgeRequest::new(
-                "gpu3d-clear-selection",
-                EngineCommand::ClearSelection,
-            ))
-            .map_err(|e| format!("clear_selection: {}", e.message))?;
         scene.refresh()?;
         scene.set_hover_hex(None)?;
         self.objects = scene.object_batches(&self.zoom)?;
         self.draw = WorldDrawList::build(scene, &self.objects)?;
         self.move_units = None;
         Ok(true)
+    }
+
+    /// What stops the game keys of the window ([`super::window_keys`]).
+    fn publish_key_guards(&self, stats: &mut LoopStats) {
+        stats.battle_open = self.battle.is_open();
+        stats.gliding = self.move_anim.is_some();
     }
 
     /// The last frame as RGBA bytes (reads the GPU texture back when the
@@ -631,9 +646,10 @@ fn set_hover(
 /// The map actions of a window input (R-CLAUDE-R3D-ZAZNACZENIE-B): a cursor
 /// move updates the hovered city badge and the route preview, the cursor
 /// leaving the window drops the badge hover, Escape (web `keydown`,
-/// `main.ts:43910`) clears the selection. While a battle covers the map
-/// (`main.ts:6742`) the cursor only drops the badge hover and the input goes to
-/// the battle camera instead. Errors are reported, the loop goes on.
+/// `main.ts:43910`; sent by `main`, [`super::window_keys`]) clears the
+/// selection. While a battle covers the map (`main.ts:6742`) the cursor only
+/// drops the badge hover and the input goes to the battle camera instead.
+/// Errors are reported, the loop goes on.
 fn map_input(
     world: &mut World,
     engine: &SharedEngine,
@@ -1034,6 +1050,7 @@ fn thread_main(args: ThreadArgs) {
             },
             FramePlan::Redraw => {}
         }
+        with_stats(&stats, |s| world.publish_key_guards(s));
         if matches!(plan, FramePlan::Reload { .. } | FramePlan::Redraw) {
             let window = state.size();
             if presenter.size() != window {
@@ -1799,6 +1816,45 @@ mod tests {
         assert!(lp.world.move_anim.is_some(), "the glide goes on");
         lp.finish_glide();
         assert_eq!(lp.drawn(), NOTHING, "end of the glide");
+
+        // Selected and dropped within one frame, before the reload.
+        SelectionLoop::send(&lp.engine, EngineCommand::SelectUnit { unit_id: other });
+        lp.input(&WindowInput::KeyDown {
+            key: "Escape".into(),
+        });
+        lp.reload();
+        assert_eq!(lp.drawn(), NOTHING, "Escape right after the selection");
+    }
+
+    /// `isAnimating` / `isBattleSceneOpen()` for the keys of the window.
+    #[test]
+    fn key_guards_follow_the_glide_and_the_battle() {
+        let guards = |world: &World| {
+            let mut stats = LoopStats::default();
+            world.publish_key_guards(&mut stats);
+            (stats.gliding, stats.battle_open)
+        };
+        let mut lp = SelectionLoop::new();
+        let (id, from, _) = lp.select_with_far_route();
+        assert_eq!(guards(&lp.world), (false, false));
+        let dest = lp.near(from);
+        lp.march(id, dest);
+        assert_eq!(guards(&lp.world), (true, false));
+        lp.finish_glide();
+        assert_eq!(guards(&lp.world), (false, false));
+        let (cols, rows) = (
+            civ_renderer::battle::field::BF_COLS,
+            civ_renderer::battle::field::BF_ROWS,
+        );
+        let tiles = vec![0; usize::try_from(cols * rows).expect("grid")];
+        let battle = serde_json::from_value(serde_json::json!({ "setup": {
+            "grid": { "cols": cols, "rows": rows, "tiles": tiles },
+            "desertPalette": false, "siege": false, "siegeCiv": "", "deploy": null,
+            "playerSide": civ_view_model::BattleSide::Atk, "units": [],
+            "fort": { "kind": "none", "towerMaterial": null, "towerRows": [] }
+        }}));
+        test_open_battle(&mut lp.world, &battle.expect("battle"));
+        assert_eq!(guards(&lp.world), (false, true));
     }
 
     /// Mouse and game keys stay out of the world under a battle: the web map

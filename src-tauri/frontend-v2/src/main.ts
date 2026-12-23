@@ -22,6 +22,7 @@ import { presentHexInfo } from './controller/hexInfoPresenter.ts';
 import { tileIcon } from './ui/hexTileYieldIcons.ts';
 import type { FirstCityState } from './controller/foundFirstCity.ts';
 import { attachCameraKeys } from './controller/cameraKeys.ts';
+import { attachGameKeys, createEndTurn, listenMapKeys } from './controller/mapWindowKeys.ts';
 import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
@@ -271,13 +272,22 @@ async function boot(): Promise<void> {
   // Kolory rywali: `kolorHex` cywilizacji z katalogu Rust (walidowane przez `safeKolorHex`).
   const civColors = civColorsFromCatalog(initialCatalog.civs);
 
+  const renderSession = async (sessionGeneration: number) => decodeRenderSession(
+    await tauriTransport.invoke<unknown>('render_session', { sessionGeneration, format: 2 }),
+  );
+  const endTurn = createEndTurn<SessionState>({
+    sessionGeneration: () => activeGeneration,
+    send: (command) => controller.send<SessionState>(command),
+    renderSession,
+    present: (state, rendered) => presentSession(state, rendered),
+  });
+
   // Minimap, army list and Space move the 3D camera (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
   const focusPanels = createCameraFocusPanels({
     camera: createCameraFocus(tauriTransport),
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
-    renderSession: async (sessionGeneration) => decodeRenderSession(
-      await tauriTransport.invoke<unknown>('render_session', { sessionGeneration, format: 2 }),
-    ),
+    renderSession,
+    isTurnEnding: () => endTurn.busy,
   });
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
@@ -286,7 +296,14 @@ async function boot(): Promise<void> {
   let activeGeneration = 0;
   let activeAttempt = 0;
   // Pan keys of the 3D camera while this window has the focus; not on the start screen, in the wizard or in the 2D view.
-  attachCameraKeys(tauriTransport, () => activeGeneration > 0 && mapViewToggle.status().view === '3d');
+  const is3dGame = () => activeGeneration > 0 && mapViewToggle.status().view === '3d';
+  attachCameraKeys(tauriTransport, is3dGame);
+  // Escape and N of the game; the same keys and Space pressed in the 3D window.
+  attachGameKeys({
+    dismissSelection: () => { if (is3dGame()) focusPanels.dismissSelection(); },
+    endTurn: () => { void endTurn.run(); },
+  });
+  listenMapKeys(tauriTransport, is3dGame);
   // Settings section of the current session view; its open state survives a rebuild of the view.
   let sessionSettings: HTMLDetailsElement | null = null;
 
