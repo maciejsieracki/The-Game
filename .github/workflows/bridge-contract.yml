@@ -12,10 +12,15 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
 # Przed testem: `cargo fetch --locked` dla engine i src-tauri, bo harness wola cargo
 # z --offline (probe nie ma wlasnego trybu sieciowego).
 #
-# Czas (pomiar lokalny, zimny build, 4 rdzenie przy obciazeniu 8-14, -j 1 w probe):
-# real 18,4 min, user 17,5 min (test engine ok. 3 min, testy 49 s, probe powloki ok. 10 min
-# kompilacji tauri + sonda). Timeout 45 min. Podzial na szybka czesc kontraktowa i probe:
-# patrz raport R-CLAUDE-D5-BRIDGE-CONTRACT-CJS-20261223, sekcja NASTEPNY KROK.
+# Czas (pomiar lokalny, zimny build, 4 rdzenie, -j 1 w probe, kilka przebiegow przy obciazeniu
+# 6-14 od innych tematow): real 18-26 min (18 min 57 s, 20 min 34 s, 25 min 42 s), user 17-20 min;
+# z tego kompilacja probe powloki (tauri, -j 1) ok. 9-12 min, test engine ok. 2-3 min.
+# Timeout 45 min.
+# Podzial na szybka czesc kontraktowa i probe nie jest wdrozony (wymaga decyzji orkiestratora).
+#
+# Probe kompiluje crate src-tauri wraz z zaleznosciami path: rust-port/client, engine,
+# renderer (assets/ wbudowane przez include_str!), i18n, view-model. Wyzwalacze obejmuja
+# wszystkie z nich, bo zmiana w ktorejkolwiek moze zepsuc probe.
 
 "on":
   pull_request:
@@ -25,6 +30,9 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
       - "src-tauri/**"
       - "rust-port/engine/**"
       - "rust-port/view-model/**"
+      - "rust-port/client/**"
+      - "rust-port/renderer/**"
+      - "rust-port/i18n/**"
       - ".github/workflows/bridge-contract.yml"
   push:
     paths:
@@ -33,6 +41,9 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
       - "src-tauri/**"
       - "rust-port/engine/**"
       - "rust-port/view-model/**"
+      - "rust-port/client/**"
+      - "rust-port/renderer/**"
+      - "rust-port/i18n/**"
       - ".github/workflows/bridge-contract.yml"
   workflow_dispatch:
 

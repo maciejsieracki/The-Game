@@ -213,8 +213,11 @@ mod bridge_shell_integration {
                 "request": serde_json::to_value(BridgeRequest::new(
                     "req-1",
                     EngineCommand::AddPlayer {
-                        // 77, not 7: the default playable scenario already holds player 7,
-                        // so AddPlayer(7) is rejected as a duplicate (engine behaves correctly).
+                        // 77, not 7: since bca73cb0e (R-CLAUDE-SESJA-AI-C-A-20261221, "AI jako
+                        // pelni gracze w state.players") the default playable scenario holds the AI
+                        // owners of the start plan in players, including player 7, so
+                        // AddPlayer(7) is rejected as DuplicatePlayer (engine behaves correctly,
+                        // playable.rs add_player). Before that commit the probe's id 7 was free.
                         id: 77,
                         name: "Ada".to_owned(),
                     },
@@ -316,13 +319,27 @@ function runTauriProbe(probe) {
   );
   fs.writeFileSync(probe.source, original);
 
+  // Zachowuje typ wyniku `.map_err(...)?` po wywolaniu (inaczej mutacja nie kompiluje sie
+  // i czerwienieje z innego powodu niz brak zdarzenia): emisja pominieta, typ Result zostaje.
   const eventMutation = original.replace(
     'app.emit(event.channel(), event)',
-    'let _ = event.channel()',
+    'Ok::<(), String>({ let _ = event.channel(); })',
   );
   assert.notEqual(eventMutation, original, 'event mutation did not change the probe');
   fs.writeFileSync(probe.source, eventMutation);
-  runExpectedFailure('cargo', cargoArgs, { env: { CARGO_INCREMENTAL: '0' } });
+  const eventFailure = runExpectedFailure('cargo', cargoArgs, {
+    env: { CARGO_INCREMENTAL: '0' },
+  });
+  assert.match(
+    `${eventFailure.stdout}\n${eventFailure.stderr}`,
+    /registered_command_returns_and_emits_through_mock_shell/,
+    'event mutation failed without the expected shell-probe test',
+  );
+  assert.match(
+    `${eventFailure.stdout}\n${eventFailure.stderr}`,
+    /registered command emits state event/,
+    'event mutation failed without the expected state-event assertion',
+  );
   fs.writeFileSync(probe.source, original);
 
   // Usuniecie engine_command z listy rejestracji (lib.rs: `generate_handler![...]`, wiersz
