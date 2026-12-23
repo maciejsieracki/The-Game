@@ -21,6 +21,9 @@
 #     kodem 3 i nic nie usuwa. Inne nieczytelne procesy (np. PID 1) sa ignorowane,
 #   - find -P: dowiazania symboliczne nie sa sledzone, usuwane sa tylko zwykle pliki,
 #   - domyslnie tryb podgladu; usuwanie wymaga --delete.
+#   - zaleznosci: bash, coreutils, findutils oraz flock (util-linux). flock jest
+#     wyjatkiem od K1 ("bez zaleznosci poza coreutils/findutils"): bez niego nie
+#     da sie wykryc blokad cargo (K3). Wyjatek czeka na decyzje wlasciciela.
 #
 # Kody wyjscia: 0 ok, 1 blad uzycia lub walidacji, 2 kompilacja w toku (blokada),
 # 3 nieczytelne exe innych procesow (--delete odmowione).
@@ -48,6 +51,9 @@ Opcje:
 
 KATALOG_TARGET jest wymagany (brak wartosci domyslnej) i musi byc katalogiem
 target Cargo: zawiera CACHEDIR.TAG i .rustc_info.json.
+
+Zaleznosci: bash, coreutils, findutils oraz flock (util-linux; do wykrywania
+blokad cargo).
 
 Zawsze pomijane: binarki uruchomione w tej chwili (takze przez dowiazanie
 twarde do tego samego pliku), pliki mlodsze niz prog, rlib/rmeta/so,
@@ -175,7 +181,10 @@ snapshot_inuse() {
 in_use() {
   local id
   id=$(stat -c '%d:%i' -- "$1") || return 0
-  grep -Fxq -- "$id" <<<"$inuse"
+  case $'\n'"$inuse" in
+    *$'\n'"$id"$'\n'*) return 0 ;;
+  esac
+  return 1
 }
 
 refresh_inuse() {
@@ -255,12 +264,14 @@ for f in ${del_list[@]+"${del_list[@]}"}; do
   sz=$(stat -c %s -- "$f")
   csz=0
   note=""
+  hasd=0
   if [ -f "$f.d" ] && [ ! -L "$f.d" ]; then
+    hasd=1
     csz=$(stat -c %s -- "$f.d")
     note=" + .d ($csz B)"
   fi
   printf '  kandydat: %s (%s B)%s\n' "$f" "$sz" "$note"
-  cand_n=$(( cand_n + 1 + (csz > 0 ? 1 : 0) ))
+  cand_n=$(( cand_n + 1 + hasd ))
   cand_b=$(( cand_b + sz + csz ))
 done
 echo "kandydaci: $cand_n plikow, $cand_b B (binarki + .d)"

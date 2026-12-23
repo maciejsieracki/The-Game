@@ -34,6 +34,7 @@ MUTS=(
   'porownuje sciezke zamiast inode|s/id=\$(stat -c .%d:%i. -- "\$1") || return 0/id="$1"/'
   'nieczytelne exe traktowane jak brak procesu|s/unreadable=\$(( unreadable + 1 ))/true/'
   'dopasowanie cmdline tylko po fizycznej sciezce|s/\*"\$root"\*|\*"\$logical"\*)/*"$root"*)/'
+  'podglad liczy .d po rozmiarze (pusty .d nie liczony)|s/cand_n=\$(( cand_n + 1 + hasd ))/cand_n=\$(( cand_n + 1 + (csz > 0 ? 1 : 0) ))/'
 )
 
 if [ "${1:-}" = "--mutations" ]; then
@@ -488,6 +489,27 @@ if can_nobody; then
 else
   skip "T12c nieczytelne exe przez dowiazanie symboliczne: wymaga roota, setpriv i uzytkownika nobody (65534)"
 fi
+
+# T13 pusty plik .d (0 B) przy starej binarce: podglad liczy binarke i .d tak samo jak --delete
+# (kandydaci: 2 plikow), a --delete usuwa oba. Liczenie .d po rozmiarze dawalo 1 w podgladzie i 2 przy usuwaniu.
+new_fixture
+ZR=$ROOT
+d=$ZR/debug/deps
+mkdir -p -- "$d"
+printf 'Signature: 8a477f597d28d172789f06886806bc55\n' >"$ZR/CACHEDIR.TAG"
+printf '{}\n' >"$ZR/.rustc_info.json"
+mkbin "$d/zz-0123456789abcdef" 5000
+: >"$d/zz-0123456789abcdef.d"
+setage "$d/zz-0123456789abcdef.d" 5000
+mkbin "$d/zz-2222222222222222" 10
+run bash "$SCRIPT" "$ZR"
+check "pusty .d: podglad kod 0" [ "$RC" -eq 0 ]
+check "pusty .d: podglad liczy binarke i pusty .d (kandydaci: 2 plikow, 4 B)" grep -q 'kandydaci: 2 plikow, 4 B' "$OUTF"
+run bash "$SCRIPT" --delete "$ZR"
+check "pusty .d: --delete kod 0" [ "$RC" -eq 0 ]
+check "pusty .d: --delete raportuje te same 2 pliki (usunieto: 2 plikow, odzyskano 4 B)" grep -q 'usunieto: 2 plikow, odzyskano 4 B' "$OUTF"
+check "pusty .d: stara binarka i pusty .d usuniete" bash -c "[ ! -e '$d/zz-0123456789abcdef' ] && [ ! -e '$d/zz-0123456789abcdef.d' ]"
+check "pusty .d: najnowsza binarka zostaje" ex "$d/zz-2222222222222222"
 
 echo "== wynik: $PASS ok, $FAIL FAIL, $SKIP SKIP"
 [ "$FAIL" -eq 0 ]
