@@ -580,7 +580,10 @@ async function boot(): Promise<void> {
       try {
         partial?.hideNewGameFlow();
       } catch {
-        // Nakładka mogła nie powstać; odblokowanie niżej musi się wykonać mimo to.
+        // `hideNewGameFlow` rzucił, więc nakładka zostałaby z display:flex i zasłaniała ekran startowy: ukrywamy ją bezpośrednio.
+        // Nakładka mogła też nie powstać (brak elementu); odblokowanie niżej musi się wykonać mimo to.
+        const overlay = document.querySelector<HTMLElement>('.civ-newgame');
+        if (overlay) overlay.style.display = 'none';
       }
       startLock.unlock();
       newGame.disabled = false;

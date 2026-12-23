@@ -19,10 +19,12 @@ const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
  * `hideFails: true` = `hideNewGameFlow` rzuca zawsze (ścieżka, w której catch startButton sam nie może ukryć nakładki).
  * `importFails: true` = moduł kreatora rzuca już przy ewaluacji (`await import(...)` odrzuca; jak błąd ładowania/parsowania chunka).
  * `deferCreate: true` = `create_session` nie odpowiada, dopóki test nie wywoła `app.releaseCreate()` (wyścig: start w locie).
+ * `deferCreateFails: true` (z `deferCreate`) = po `releaseCreate()` `create_session` odrzuca zamiast odpowiedzieć (błąd w locie).
  * Zwraca pomocniki; `cleanup()` usuwa katalog bundla.
  */
 export async function bootMain({
   failRender = false, failCreate = false, showFails = null, hideFails = false, importFails = false, deferCreate = false,
+  deferCreateFails = false,
 } = {}) {
   const out = mkdtempSync(join(tmpdir(), 'main-refresh-'));
   // Stan atrapy kreatora jest globalny dla procesu testowego: każde uruchomienie zaczyna od czystego stanu.
@@ -126,11 +128,12 @@ export async function bootMain({
         if (engine.kind === 'create_session' && failCreate) throw new Error('harness: create_session nieudany');
         if (engine.kind === 'create_session' && deferCreate) {
           // Silnik już utworzył sesję (nowa generacja), ale odpowiedź wraca dopiero po `releaseCreate()`.
-          return new Promise((resolve) => {
+          return new Promise((resolve, reject) => {
             state.releaseCreate = () => {
               state.releaseCreate = null;
               state.generation += 1;
-              resolve({ ...response, sessionGeneration: state.generation });
+              if (deferCreateFails) reject(new Error('harness: create_session nieudany w locie'));
+              else resolve({ ...response, sessionGeneration: state.generation });
             };
           });
         }

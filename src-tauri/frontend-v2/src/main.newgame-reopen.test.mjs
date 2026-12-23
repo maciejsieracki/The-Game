@@ -7,7 +7,7 @@ import { bootMain, openWizard, waitStartScreen } from './viewRefresh.fixture.mjs
 
 const newGameButton = (app) => app.$$('button').find((b) => b.textContent === 'Nowa gra' || b.textContent === 'New game');
 
-// Ścieżka „otwarcie nieudane”: `hideFails` = także `hideNewGameFlow` rzuca (catch startButton nie może ukryć nakładki).
+// Ścieżka „otwarcie nieudane”: `hideFails` = także `hideNewGameFlow` rzuca; wtedy catch startButton ukrywa nakładkę bezpośrednio.
 async function failedOpenThenReopen({ showFails, hideFails }) {
   const app = await bootMain({ showFails, hideFails });
   test.after(() => app.cleanup());
@@ -19,12 +19,10 @@ async function failedOpenThenReopen({ showFails, hideFails }) {
   assert.ok(!app.flow(), 'kreator nie został otwarty');
   assert.equal(shell.hasAttribute('inert'), false, 'po błędzie otwarcia ekran startowy nie jest zablokowany');
   assert.equal(newGameButton(app).disabled, false, 'po błędzie otwarcia przycisk „Nowa gra” jest odblokowany');
-  if (!hideFails) {
-    // Nakładka po błędzie jest ukryta (hideNewGameFlow w catch), nie zasłania ekranu. Gdy `hideNewGameFlow` rzuca,
-    // nakładka zostaje tak, jak ją zostawił kreator (ten przypadek sprawdza tylko odblokowanie i ponowne otwarcie).
-    const overlay = app.W.document.querySelector('.civ-newgame');
-    assert.ok(overlay === null || overlay.style.display === 'none', 'po błędzie nakładka jest ukryta (display:none)');
-  }
+  // K1: po błędzie nakładka nie zostaje w DOM z display:flex, także gdy `hideNewGameFlow` też rzuca (catch startButton
+  // ukrywa ją bezpośrednio). Brak nakładki (błąd przed jej dodaniem) też jest poprawny.
+  const overlay = app.W.document.querySelector('.civ-newgame');
+  assert.ok(overlay === null || overlay.style.display === 'none', `po błędzie nakładka jest ukryta (hideFails=${hideFails})`);
 
   // Drugi klik: guard nie blokuje, startButton wchodzi ponownie (przycisk zablokowany na czas otwierania, sync).
   newGameButton(app).click();
@@ -105,6 +103,38 @@ test('cancelling while the session is being created drops the start: no error vi
   await app.until('wizard reopened after abandoned start', () => app.flow());
   assert.equal(globalThis.__showCalls, 2, 'kolejne otwarcie działa po porzuconym starcie');
 });
+
+// Start porzucony z błędem (K2): kreator anulowany w trakcie CreateSession, a potem start kończy się błędem (render_session
+// albo samo create_session). Catch w onStart zna już nowszą próbę (`attempt !== latestStartAttempt`), więc nie pokazuje ekranu
+// błędu i nie rusza ekranu startowego. Mutacja usunięcia tego sprawdzenia w catch → test czerwony (ekran błędu po anulowaniu).
+for (const failure of [{ failRender: true }, { deferCreateFails: true }]) {
+  const label = Object.keys(failure)[0];
+  test(`cancelling while the session is being created, then ${label} → no error view, the wizard reopens`, async () => {
+    const app = await bootMain({ deferCreate: true, ...failure });
+    test.after(() => app.cleanup());
+    await waitStartScreen(app);
+    const shell = app.$('#app > section');
+    await openWizard(app);
+
+    const started = app.flow().onStart({ civId: 'grecja' });
+    await app.until('create_session in flight', () => app.createPending());
+    app.flow().onCancel();
+    assert.equal(app.flow(), null, 'anulowanie zamyka kreator w trakcie CreateSession');
+
+    app.releaseCreate();
+    await started;
+    await app.tick();
+    assert.equal(app.$('#app > h1'), null, 'po porzuconym błędzie startu nie ma ekranu błędu');
+    assert.equal(app.$('#app > section'), shell, 'ekran startowy zostaje');
+    assert.equal(shell.hasAttribute('inert'), false, 'po porzuconym błędzie startu nic nie jest zablokowane');
+    assert.equal(newGameButton(app).disabled, false, 'po porzuconym błędzie startu przycisk odblokowany');
+    assert.equal(app.flow(), null, 'po porzuconym błędzie kreator nie jest otwarty');
+
+    newGameButton(app).click();
+    await app.until('wizard reopened after abandoned failed start', () => app.flow());
+    assert.equal(globalThis.__showCalls, 2, 'kolejne otwarcie działa po porzuconym błędzie startu');
+  });
+}
 
 // Błąd importu modułu kreatora (K2): `await import(...)` odrzuca. Przycisk ma się odblokować, a kolejny klik ponawia
 // import (startButton wchodzi ponownie). Moduł rzucający przy ewaluacji daje błąd także przy ponownym imporcie
