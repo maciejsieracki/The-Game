@@ -27,6 +27,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 18. CUDA-MODELE-ROI — wszystkie modele cudów na mapie vs web (scena wonders).  ↪ PRZEJĘTE PRZEZ ORKIESTRATORA: R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223
 19. WYDAJNOSC-KLATKI-PROFIL — profil czasu klatki 168x120 (medium/high) po ostatnich zmianach, regresje > 10% → przyczyna.
 20. WEB-COMPARE-RAPORT-ZBIORCZY — raport wszystkich scen × presetów (tabela MAE/SSIM frame+ROI) jako artefakt CI.
+21. REFERENCJA-HIGH-LLVMPIPE — [OPUS/low] referencja web_compare high renderowana na llvmpipe zamiast SwiftShader; animals/high wraca na listę (pomiar 0,8980 → 0,9998).
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
@@ -135,7 +136,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 
 **MODEL dla wszystkich pozycji D6: HAIKU, effort HIGH (praca nie-3D).**
 PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silnika czerwone)  ▶ W TOKU 2026-12-23 06:59 UTC R-CLAUDE-D6-WORK-TAX-ZERO-20261223
-1. STAN-ROZGRYWKA — rozpoznanie otwartych tematów gameplay (TURA-AI-D, USTAW-*, SESJA, sejw) z rejestrów i runs/, lista luk vs web (tylko odczyt).  ▶ W TOKU 2026-12-23 06:51 UTC R-CLAUDE-D6-STAN-ROZGRYWKA-20261223
+1. STAN-ROZGRYWKA — rozpoznanie otwartych tematów gameplay (TURA-AI-D, USTAW-*, SESJA, sejw) z rejestrów i runs/, lista luk vs web (tylko odczyt).  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-stan-rozgrywka-fc@edaac3529
 2. TURA-AI-D-B4 — reszta tury AI po B3 (B3 scalone na wip: 4540a9b8).  ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (część B4-A)
 3. TURA-AI-D-RESZTA — pula Nauki AI, zakup, marchGuard, powerRank, civAiProfile, flanking, decideAIDiplomacy, oblężenie/szturm AI (wg rozpoznania, po kawałku).
 4. USTAW-ADV-A — victoryMode, rivals/off, pace w sesji (Q9).
@@ -144,8 +145,8 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 7. USTAW-JAKOSC-B — nit playable.rs:144-145 + klucze top-level sejwu jak web (Q46).
 8. OBOZY-BARBARZYNCOW — obozy w stanie sesji: spawn/tick w advance_turn jak web, sejw (zgoda właściciela 2026-12-23 na prace spoza 3D).
 9. BARBARZYNCY-JEDNOSTKI — barbarzyńcy jako jednostki stanu sesji (ai_auto_siege.rs:21) jak web.
-10. SAVE-MIGRACJA-ID-A — migracja id w sejwach (po DATA-ID).
-11. SAVE-MIGRACJA-ID-B.
+10. SAVE-MIGRACJA-ID-A — migracja id w sejwach (po DATA-ID).  ⛔ BLOK decyzja właściciela 2026-12-23: bez migracji przed wydaniem
+11. SAVE-MIGRACJA-ID-B.  ⛔ BLOK decyzja właściciela 2026-12-23: bez migracji przed wydaniem
 12. DATA-ID-B — units/civs id tylko w entity-ids.json (G3).
 13. TILE-YIELD-DTO — plony kafla i Moc pola + nazwa miasta w CityViewDto (Q64).
 14. ASYNC-QUERY-DEFAULT — udział lądu w biegu (Q41) — weryfikacja testem silnika.
