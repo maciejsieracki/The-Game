@@ -21,8 +21,8 @@ use civ_engine::domain::playable::{
 };
 use civ_engine::domain::types::PositionDto;
 use civ_renderer::gpu::{
-    read_texture_rgba8, render_batches_persistent_target, wgpu, GpuContext, GpuFrameCache,
-    RgbaImage, SceneLights,
+    read_texture_rgba8, render_batches_persistent_target, wgpu, GpuContext, GpuError,
+    GpuFrameCache, RgbaImage, SceneLights,
 };
 use civ_renderer::map_units::move_anim::Waypoint;
 use civ_renderer::pick::hex::HexCoord;
@@ -395,11 +395,33 @@ fn changed_pixels(a: &RgbaImage, b: &RgbaImage) -> Vec<(f64, f64)> {
         .collect()
 }
 
+/// One line on the real stderr. libtest captures `eprintln!` of a passing
+/// test, so the adapter name and the skip reason would not reach the log
+/// (same as `report` in renderer tests/gpu_probe.rs).
+fn report(line: &str) {
+    use std::io::Write as _;
+    let mut err = std::io::stderr().lock();
+    writeln!(err, "{line}").expect("write e2e report to stderr");
+}
+
 #[test]
 fn new_game_move_end_turn_frames() {
-    // No adapter = failure: a skipped run would prove nothing.
-    let ctx = GpuContext::new_headless().expect("GPU adapter (Mesa lavapipe is enough)");
-    eprintln!("e2e: {}", ctx.describe());
+    // No adapter (GpuError::NoAdapter only): SKIPPED, the test passes, unless
+    // REQUIRE_GPU=1, which makes it a failure (CI sets it). Other GPU errors
+    // are failures in any case, like in the renderer tests.
+    let ctx = match GpuContext::new_headless() {
+        Ok(ctx) => ctx,
+        Err(GpuError::NoAdapter(err)) if std::env::var("REQUIRE_GPU").as_deref() != Ok("1") => {
+            report(&format!(
+                "SKIPPED [new_game_move_end_turn_frames]: no GPU adapter ({err})"
+            ));
+            return;
+        }
+        Err(err) => panic!(
+            "GPU adapter required, {err:?}: install Mesa lavapipe (mesa-vulkan-drivers) or unset REQUIRE_GPU"
+        ),
+    };
+    report(&format!("e2e: {}", ctx.describe()));
     let engine: SharedEngine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
     let (tx, rx) = mpsc::channel();
     let handle = Gpu3dHandle {
