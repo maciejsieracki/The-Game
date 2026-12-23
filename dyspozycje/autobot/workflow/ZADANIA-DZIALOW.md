@@ -179,13 +179,13 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 **MODEL dla wszystkich pozycji D6: HAIKU, effort HIGH (praca nie-3D).**
 PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silnika czerwone)  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-work-tax-zero-fc@0b29204f6
 1. STAN-ROZGRYWKA — rozpoznanie otwartych tematów gameplay (TURA-AI-D, USTAW-*, SESJA, sejw) z rejestrów i runs/, lista luk vs web (tylko odczyt).  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-stan-rozgrywka-fc@edaac3529
-2. TURA-AI-D-B4 — reszta tury AI po B3 (B3 scalone na wip: 4540a9b8).  ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (część B4-A)
+2. TURA-AI-D-B4 — reszta tury AI po B3 (B3 scalone na wip: 4540a9b8).  ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (część B4-A, runda 2/5)
 3. TURA-AI-D-RESZTA — pula Nauki AI, zakup, marchGuard, powerRank, civAiProfile, flanking, decideAIDiplomacy, oblężenie/szturm AI (wg rozpoznania, po kawałku).
 4. USTAW-ADV-A — victoryMode, rivals/off, pace w sesji (Q9).  ▶ W TOKU 2026-12-23 08:15 UTC R-CLAUDE-D6-USTAW-ADV-A-20261223 (runda 1/5)
 5. USTAW-ADV-B — koszty, ruch, battleAlwaysManual (Q9-B).
 6. USTAW-SZYBKOSC-TRUDNOSC-B — (Q18).
 7. USTAW-JAKOSC-B — nit playable.rs:144-145 + klucze top-level sejwu jak web (Q46).
-8. OBOZY-BARBARZYNCOW — obozy w stanie sesji: spawn/tick w advance_turn jak web, sejw (zgoda właściciela 2026-12-23 na prace spoza 3D).  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-harness-dysk-fc@579913bec
+8. OBOZY-BARBARZYNCOW — obozy w stanie sesji: spawn/tick w advance_turn jak web, sejw (zgoda właściciela 2026-12-23 na prace spoza 3D).
 9. BARBARZYNCY-JEDNOSTKI — barbarzyńcy jako jednostki stanu sesji (ai_auto_siege.rs:21) jak web.
 10. SAVE-MIGRACJA-ID-A — migracja id w sejwach (po DATA-ID).  ⛔ BLOK decyzja właściciela 2026-12-23: bez migracji przed wydaniem
 11. SAVE-MIGRACJA-ID-B.  ⛔ BLOK decyzja właściciela 2026-12-23: bez migracji przed wydaniem
@@ -202,12 +202,15 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 22. PROFIL-SILNIKA-K5LOOP — [HAIKU/high] profilowanie obliczeń silnika w p6_k5loop_wiring_a_pin (165–178 s CPU) i przyspieszenie bez zmiany wyników (z D5-2).
 23. MARSZE-KONIEC-TURY — [HAIKU/high] silnik kontynuuje zaplanowane marsze w advance_turn jak web runPlannedMarchesAtPlayerEndTurn/applyMarchSegmentInstant (main.ts:31684-31700); dziś execute_march_segment_for_unit tylko z plan_march_to (playable_movement.rs:902).
 24. MAX0-AUDYT — [HAIKU/high] ~110 linii .max(0.0) w 34 plikach silnika (najwięcej diplomacy.rs) — czy -0 dociera do wyników/JSON; gdzie tak, js_max0 jak web Math.max. Lista: runs/R-CLAUDE-D6-WORK-TAX-ZERO-20261223/logs/k5-candidates.txt.
-25. SZTURM-ODZNACZENIE — [HAIKU/high] po szturmie zakończonym zdobyciem/remisem web odznacza jednostkę; silnik nie (siege_battle_apply::finish). (uwaga D2-3)
+25. SZTURM-ODZNACZENIE — [HAIKU/high] po szturmie zakończonym zdobyciem/remisem web odznacza jednostkę; silnik nie (siege_battle_apply::finish). (uwaga D2-3)  ▶ W TOKU 2026-12-23 11:22 UTC R-CLAUDE-D6-SZTURM-ODZNACZENIE-20261223 (runda 1/5)
 26. MARSZ-STOP-MGLA — [HAIKU/high] zatrzymanie marszu na granicy mgły jak web + powód zatrzymania w PlayerMoveRecord (po D6-23). (uwaga D2-3)
-27. AUDYT-MECHANIKI-GRACZA — [HAIKU/high] co z listy D2-21 już jest w porcie, szkice dispatchów.  ▶ W TOKU 2026-12-23 10:55 UTC R-CLAUDE-D6-AUDYT-MECHANIKI-GRACZA-20261223 (runda 1/5)
+27. AUDYT-MECHANIKI-GRACZA — [HAIKU/high] co z listy D2-21 już jest w porcie, szkice dispatchów.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-audyt-mechaniki-gracza-fc@19ee1749f
 28. AUTO-EKSPLORACJA — [HAIKU/high] auto-eksploracja jednostek jak web (z D2-21).
 29. PRODUKCJA-REKRUTACJA-GRACZA — [HAIKU/high] produkcja i rekrutacja gracza (po poz. 17).
 30. BUNT-MIASTA — [HAIKU/high] bunt miasta jak web.
 31. NAGRODY-Z-WIOSEK — [HAIKU/high] nagrody z wiosek jak web.
 32. UKONCZENIE-CUDU — [HAIKU/high] zdarzenie ukończenia cudu.
 33. HOT-SEAT — [HAIKU/high] drugi fotel gracza (hot seat) jak web.
+34. PORZADEK-W-TURZE — [HAIKU/high] compute_order_lane w turze sesji jak web (z D3-5), zmiana testu, który przypina lukę; po poz. 17 albo wcześniej, jeśli nie koliduje plikami.
+35. OBLEZENIE-KOMENDY-GRACZA — [HAIKU/high] „oblegaj” i „odstąp” w moście jak web.
+36. AWANS-EPOKI — [HAIKU/high] epoka gracza z badań i cudów jak web main.ts:2521-2540 (dziś turn_war_epoch.rs:118 zwraca epokę startu); odblokowuje D3-30; po poz. 17 albo wcześniej, jeśli nie koliduje plikami.
