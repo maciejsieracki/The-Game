@@ -133,11 +133,13 @@ use civ_renderer::models::misc::{HexKeySet, OverlayMap};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera, FOV_DEG};
 use civ_renderer::pick::hex::HexCoord;
 use civ_renderer::pick::hex::{axial_to_world, ClientRect, HEX_R};
+use civ_renderer::pick::terrain::Terrain;
 use civ_renderer::pick::three::{Mat4, Quat, Vec3};
 use civ_renderer::session_map::build_session_terrain;
 use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
 use civ_renderer::session_map::session_fog_sets;
+use civ_renderer::terrain::coast::CoastLayerKind;
 use civ_renderer::terrain::MapDetailQuality;
 use civ_renderer::view::overlays::RELATION_BORDER_COLOR_WOJNA;
 use civ_renderer::view::terrain as view_terrain;
@@ -926,7 +928,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -1323,6 +1325,54 @@ fn coast_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
     out
 }
 
+/// Shallow-water (`PlytkieMorze`) hexes with both a deep-sea (`Morze`) and
+/// a dry-land neighbour, scanned from the map centre outwards, `n` of them 3
+/// hexes apart (the `shore` scene, R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223:
+/// pool + sea-edge strips of `collectRobloxCoastWaterInst` and the land sand
+/// strip of `collectRobloxLandCoastSandInst`, `mapRenderStyle.ts:1524-1654`),
+/// picked around the one nearest to the centre.
+fn shore_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
+    let (w, h) = (
+        i32::try_from(full.view.width).unwrap(),
+        i32::try_from(full.view.height).unwrap(),
+    );
+    let at = |q: i32, r: i32| full.terrain[usize::try_from(r * w + q).unwrap()];
+    let land = |t: vm::Terrain| !matches!(t, vm::Terrain::Morze | vm::Terrain::PlytkieMorze);
+    let mut cand: Vec<(i32, i32)> = Vec::new();
+    for r in 1..h - 1 {
+        for q in 1..w - 1 {
+            let nb = |f: &dyn Fn(vm::Terrain) -> bool| {
+                NEIGHBOURS.iter().any(|(dq, dr)| f(at(q + dq, r + dr)))
+            };
+            if at(q, r) == vm::Terrain::PlytkieMorze
+                && nb(&|t| t == vm::Terrain::Morze)
+                && nb(&land)
+            {
+                cand.push((q, r));
+            }
+        }
+    }
+    let (cq, cr) = (w / 2, h / 2);
+    cand.sort_by_key(|(q, r)| ((q - cq).abs() + (r - cr).abs(), *r, *q));
+    // Keep the picks together (one close-up camera): nearest to the first.
+    let (aq, ar) = *cand.first().expect("fixture: a shore hex");
+    cand.sort_by_key(|(q, r)| ((q - aq).abs() + (r - ar).abs(), *r, *q));
+    let mut out: Vec<(i32, i32)> = Vec::new();
+    for c in cand {
+        if out
+            .iter()
+            .all(|o| (o.0 - c.0).abs().max((o.1 - c.1).abs()) >= 3)
+        {
+            out.push(c);
+            if out.len() == n {
+                break;
+            }
+        }
+    }
+    assert_eq!(out.len(), n, "fixture: {n} shore hexes");
+    out
+}
+
 /// `full` with the hex `(q, r)` turned into deep sea (negative test of the
 /// `coast` scene: the Rust frame only).
 fn flood_hex(full: &fixture::FullMap, (q, r): (i32, i32)) -> fixture::FullMap {
@@ -1616,6 +1666,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         wonder_hexes(&full, items.len())
     } else if scene == "coast" {
         coast_hexes(&full, 3)
+    } else if scene == "shore" {
+        shore_hexes(&full, 3)
     } else if scene == "selection" {
         let s = flat_hexes(&full, 1)[0];
         vec![s, (s.0 + 3, s.1)]
@@ -1649,6 +1701,23 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let cloud_preset = cloud_scene_preset(&scene);
     let detail = cloud_preset.map_or(MapDetailQuality::High, |p| p.1);
     let mut terrain = build_session_terrain(&terrain_compact.compact, detail).expect("compact map");
+    if scene == "shore" && drop_object {
+        // Negative test of `shore`: the shallow-water pool / edge strips in
+        // the deep-sea colour (wrong shallow colour, Rust frame only).
+        report("WEB COMPARE: negative test, shallow coast water in the deep-sea colour");
+        let sea = terrain
+            .scene
+            .prisms
+            .iter()
+            .find(|(t, _)| *t == Terrain::Morze)
+            .map(|(_, l)| l.material_color)
+            .expect("Morze prisms");
+        for (kind, layer) in &mut terrain.scene.coast {
+            if *kind != CoastLayerKind::LandSand {
+                layer.material_color = sea;
+            }
+        }
+    }
     let zoom = labels.then(|| label_zoom(&full, &scene));
     let (cam, cam_json) = if let Some(z) = &zoom {
         (z.cam, None)
@@ -1950,6 +2019,16 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         scene_json = serde_json::json!({
             "roi": rois,
             "camera": cam_json.clone().expect("coast camera"),
+        });
+    }
+    if scene == "shore" {
+        let rois: Vec<serde_json::Value> = focus
+            .iter()
+            .map(|&(q, r)| roi_json(&format!("shore@{q},{r}"), hex_box((q, r), &cam)))
+            .collect();
+        scene_json = serde_json::json!({
+            "roi": rois,
+            "camera": cam_json.clone().expect("shore camera"),
         });
     }
     if scene == "selection" {
