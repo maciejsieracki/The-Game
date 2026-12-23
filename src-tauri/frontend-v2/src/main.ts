@@ -277,6 +277,7 @@ async function boot(): Promise<void> {
   );
   const endTurn = createEndTurn<SessionState>({
     sessionGeneration: () => activeGeneration,
+    isLoading: () => saveLoad.busy,
     send: (command) => controller.send<SessionState>(command),
     renderSession,
     present: (state, rendered) => presentSession(state, rendered),

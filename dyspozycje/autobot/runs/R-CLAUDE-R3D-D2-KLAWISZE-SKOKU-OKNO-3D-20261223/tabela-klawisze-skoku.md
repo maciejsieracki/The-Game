@@ -17,7 +17,7 @@ Droga klawisza z okna map3d (jedna dla wszystkich trzech):
 | Okno zapisu/wczytania, :43912-43915 | — | — | BRAK ŹRÓDŁA: `saveLoadDialog` nie jest montowany (zapis jest sekcją strony); montaż: UI |
 | Menu pauzy, :43916-43919 | — | — | BRAK ŹRÓDŁA: `gamePauseMenu` nie jest montowane; UI |
 | Tryb okolicy miasta, :43920-43924 | — | — | BRAK ŹRÓDŁA: brak trybu okolicy i komendy silnika; miasta (D4) |
-| Odznaczenie jednostki, :43925 → :7138-7143 | `mapWindowKeys.ts:42` → `main.ts:303` → `cameraFocusPanels.ts:330` → `cameraFocus.ts:58` → `gpu3d/runtime.rs:679,576` | jak main | ZROBIONE; w widoku 3D. W widoku 2D main nic nie robi (2D nie pokazuje zaznaczenia, web nie ma 2D) |
+| Odznaczenie jednostki, :43925 → :7138-7143 | `mapWindowKeys.ts:42` → `main.ts:304` → `cameraFocusPanels.ts:330` → `cameraFocus.ts:58` → `gpu3d/runtime.rs:679,576` | jak main | ZROBIONE; w widoku 3D. W widoku 2D main nic nie robi (2D nie pokazuje zaznaczenia, web nie ma 2D) |
 | Zamknięcie panelu miasta, :43928 (`hideCityPanelFull`) | — | — | BRAK ŹRÓDŁA: panel miasta nie jest montowany w main; miasta/UI (D4, D2-35) |
 | Bitwa otwarta: bez odznaczenia, :6742 | `gpu3d/runtime.rs` `map_input` (bitwa → wyjście) | `window_keys.rs:56` | ZROBIONE |
 
@@ -44,13 +44,14 @@ Przed tematem main nie miał N ani przycisku końca tury. Teraz oba okna wołaj�
 | Rozpoznanie `KeyN` albo litera n, :44027 | `mapWindowKeys.ts:39-49` | `input.js:27` + jak main | ZROBIONE; litery g/f/m/b na klawiszu N idą w web do wcześniejszych gałęzi, więc N ich nie bierze |
 | Fokus w polu tekstowym, :44028-44032 | `mapWindowKeys.ts:46` | nie dotyczy (jak spacja) | ZROBIONE |
 | Autorepeat: web go nie sprawdza | `mapWindowKeys.ts:48-49` | jak main | ZROBIONE jak w web: w trakcie końca tury odrzucony, po nim kończy kolejną turę |
-| Trwający koniec tury (`endTurnInProgress`), :37966 i dalej | `mapWindowKeys.ts:99` | jak main | ZROBIONE |
-| Brak pierwszego miasta, :37972 | `mapWindowKeys.ts:87` | jak main | ZROBIONE |
+| Trwający koniec tury (`endTurnInProgress`), :37966 i dalej | `mapWindowKeys.ts:107` | jak main | ZROBIONE |
+| Brak pierwszego miasta, :37972 | `mapWindowKeys.ts:95` | jak main | ZROBIONE |
+| Tylko port: trwa wczytywanie zapisu albo silnik ma inną sesję niż pokazana (brak takiej gałęzi w :44026-44037; w porcie silnik i widok są osobno) | `mapWindowKeys.ts:91` | jak main | ZROBIONE: N nie kończy tury |
 | Bitwa / koniec gry, :37966 i dalej | silnik odrzuca `advance_turn` (`playable.rs:2310-2314`) | bitwa: `window_keys.rs:56`; koniec gry: jak main | ZROBIONE |
 | Oferta handlowa AI czeka na decyzję | — | — | BRAK ŹRÓDŁA: brak ofert w stanie sesji; dyplomacja |
 | Podpowiedź o blokadzie (`hintEndTurnBlocked`, :38021) | tylko `console.warn` | jak main | BRAK ŹRÓDŁA: w main nie ma `showHintMessage`; UI |
 | Wielu graczy (następny fotel), :43866-43882 | — | — | BRAK ŹRÓDŁA: `hotSeatSupported: false`; silnik |
-| Koniec tury świata, :43587 | `mapWindowKeys.ts:91-93` (`advance_turn` → `render_session` → `presentSession`) | jak main; okno 3D odświeża istniejące `SessionChanged` | ZROBIONE |
+| Koniec tury świata, :43587 | `mapWindowKeys.ts:99-101` (`advance_turn` → `render_session` → `presentSession`) | jak main; okno 3D odświeża istniejące `SessionChanged` | ZROBIONE |
 | Ekran przejścia tury (`beginTurnTransition`) | — | — | BRAK ŹRÓDŁA: nie jest montowany; UI |
 
 ## Zmiana miasta strzałkami (web `ui/cityUxFrame.ts:131-146`, skok kamery main.ts:9144)

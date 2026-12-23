@@ -41,8 +41,11 @@ const catalog = {
   },
 };
 
-/** Fake Rust. `log` = what the keys did: changes of the engine state and camera jumps, in order. */
-const rust = { view: '3d', generation: 0, turn: 1, selected: null, city: true, log: [], hold: null, refuse: null, onKey: null, fromMain: [] };
+/**
+ * Fake Rust. `log` = what the keys did: changes of the engine state and camera jumps, in order.
+ * `hold` = command -> promise: the engine has done the command, its answer waits. `onKey` = every listener of the event.
+ */
+const rust = { view: '3d', generation: 0, turn: 1, selected: null, city: true, log: [], hold: {}, refuse: null, onKey: [], fromMain: [] };
 // Order of armies: 12 (1,1), 11 (3,0), 13 (2,2).
 const UNITS = [{ id: 11, q: 3, r: 0 }, { id: 12, q: 1, r: 1 }, { id: 13, q: 2, r: 2 }];
 const state = () => ({
@@ -78,16 +81,20 @@ async function engineCommand({ requestId, contractVersion, command }) {
   else if (command.kind === 'clear_selection') { rust.selected = null; rust.log.push('clear'); }
   else if (command.kind === 'advance_turn') {
     rust.log.push('turn');
-    await rust.hold;
     Object.assign(rust, { turn: rust.turn + 1, selected: null });
+  } else if (command.kind === 'save_game') extra.saveGame = JSON.stringify({ turn: rust.turn });
+  else if (command.kind === 'load_game') {
+    Object.assign(rust, { generation: rust.generation + 1, turn: JSON.parse(command.save).turn, selected: null });
   } else assert.equal(command.kind, 'get_state');
-  return { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
+  const response = { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
+  await rust.hold[command.kind];
+  return response;
 }
 /** `gpu3d_input` of both windows (`Gpu3dHandle::take`). */
 function windowInput(sender, input) {
   if (sender === 'map3d') {
     const step = steps.find((s) => same(s.sent, input));
-    if (step?.event) rust.onKey({ payload: structuredClone(step.event) });
+    if (step?.event) for (const handler of rust.onKey) handler({ payload: structuredClone(step.event) });
     return;
   }
   rust.fromMain.push(input);
@@ -100,8 +107,8 @@ function windowInput(sender, input) {
 W.__TAURI__ = {
   event: {
     async listen(name, handler) {
-      if (name === 'map3d://key') rust.onKey = handler;
-      return () => {};
+      if (name === 'map3d://key') rust.onKey.push(handler);
+      return () => { rust.onKey = rust.onKey.filter((other) => other !== handler); };
     },
   },
   core: {
@@ -110,7 +117,11 @@ W.__TAURI__ = {
       if (command === 'get_map_view') return { available: true, stored: rust.view, view: rust.view };
       if (command === 'set_map_view') { rust.view = args.view; return { available: true, stored: rust.view, view: rust.view }; }
       if (command === 'gpu3d_input') { windowInput('main', args.input); return null; }
-      if (command === 'render_session') return rendered(args.sessionGeneration);
+      if (command === 'render_session') {
+        await rust.hold.render_session;
+        if (rust.refuse === command || args.sessionGeneration !== rust.generation) throw new Error('stale');
+        return rendered(args.sessionGeneration);
+      }
       assert.equal(command, 'engine_command');
       return engineCommand(args.request);
     },
@@ -163,6 +174,23 @@ async function startGame() {
   void globalThis.__flowConfig.onStart({ civId: 'grecja' });
   await until('session view', () => $('#app > section') !== before && $('.civ-minimap-hud'));
 }
+/** The answer to `command` waits until the returned function is called. */
+function holdAnswer(command) {
+  let release;
+  rust.hold[command] = new Promise((done) => { release = done; });
+  return () => { delete rust.hold[command]; release(); };
+}
+const saveButton = () => $('[data-action="save-game"]');
+const loadButton = () => $('[data-action="load-game"]');
+/** A game in turn 2 with a save from turn 1. */
+async function startGameWithSave() {
+  await startGame();
+  saveButton().click();
+  await until('saved', () => !saveButton().disabled && !loadButton().disabled);
+  assert.deepEqual(await logOf(() => press(W, N)), ['turn']);
+  assert.equal(shownTurn(), '2');
+}
+const OTHER_SESSION = ['[EndTurn] blocked: another session'];
 /** The same test for a key of either window. */
 const inBoth = (name, run) => {
   for (const [label, win] of [['3D window', map], ['main', W]]) test(`${label}: ${name}`, () => run(win));
@@ -177,7 +205,7 @@ const quietly = async (action) => {
 
 test('start screen and wizard: the keys do nothing', async () => {
   await import(pathToFileURL(join(out, 'main.js')).href);
-  await until('start screen', () => byText('Nowa gra') && rust.onKey);
+  await until('start screen', () => byText('Nowa gra') && rust.onKey.length > 0);
   assert.deepEqual(await logOf(() => { for (const key of [SPACE, ESCAPE, N]) { press(map, key); press(W, key); } }), []);
   byText('Nowa gra').click();
   await until('wizard', () => globalThis.__flowConfig);
@@ -228,8 +256,7 @@ inBoth('N ends the turn once and shows the new one', async (win) => {
 
 test('N, its repeats and Space of both windows are refused while a turn is ending', async () => {
   await startGame();
-  let finish;
-  rust.hold = new Promise((done) => { finish = done; });
+  const finish = holdAnswer('advance_turn');
   const log = await logOf(async () => {
     press(map, N);
     for (const win of [map, W]) {
@@ -240,7 +267,6 @@ test('N, its repeats and Space of both windows are refused while a turn is endin
     for (const win of [map, W]) { press(win, N); press(win, SPACE); }
     finish();
   });
-  rust.hold = null;
   assert.deepEqual(log, ['turn']);
   assert.equal(shownTurn(), '2');
   assert.deepEqual(await logOf(() => press(map, N)), ['turn'], 'the next turn ends again');
@@ -261,6 +287,57 @@ inBoth('N is refused without the first city and when the engine refuses', async 
   assert.deepEqual(await logOf(() => press(win, N)), ['turn']);
 });
 
+inBoth('N while a save is being loaded ends no turn; after it N ends a turn of the loaded game', async (win) => {
+  await startGameWithSave();
+  const release = holdAnswer('render_session'); // the engine has the loaded game, main still shows the old one
+  let log;
+  const blocked = await quietly(async () => {
+    log = await logOf(async () => {
+      loadButton().click();
+      press(win, N);
+      await wait(30);
+      release();
+    });
+  });
+  assert.deepEqual([log, blocked], [[], OTHER_SESSION]);
+  assert.deepEqual([rust.turn, shownTurn()], [1, '1']);
+  assert.deepEqual(await logOf(() => press(win, N)), ['turn']);
+  assert.deepEqual([rust.turn, shownTurn()], [2, '2']);
+});
+
+for (const [when, whileLoading] of [['begins', true], ['begins and ends', false]]) {
+  inBoth(`N ends no turn when a load ${when} before the engine's first answer to N arrives`, async (win) => {
+    await startGameWithSave();
+    const answer = holdAnswer('get_state');
+    const show = holdAnswer('render_session');
+    let log;
+    const blocked = await quietly(async () => {
+      log = await logOf(async () => {
+        press(win, N);
+        await wait(10);
+        loadButton().click();
+        for (const next of whileLoading ? [answer, show] : [show, answer]) {
+          await wait(30);
+          next();
+        }
+      });
+    });
+    assert.deepEqual([log, blocked], [[], OTHER_SESSION]);
+    assert.deepEqual([rust.turn, shownTurn()], [1, '1']);
+  });
+}
+
+inBoth('N ends no turn when the engine has loaded a game that main could not show', async (win) => {
+  await startGameWithSave();
+  rust.refuse = 'render_session';
+  loadButton().click();
+  await until('load failed', () => !loadButton().disabled);
+  rust.refuse = null;
+  let log;
+  const blocked = await quietly(async () => { log = await logOf(() => press(win, N)); });
+  assert.deepEqual([log, blocked, rust.turn], [[], OTHER_SESSION, 1]);
+});
+
 inBoth('Escape closes the open list first, then drops the selection', async (win) => {
   await startGame();
   $('.civ-map-toolbar [data-act="army"]').click();
@@ -273,6 +350,16 @@ inBoth('Escape closes the open list first, then drops the selection', async (win
   assert.equal(list().length, 0);
   assert.deepEqual(await logOf(() => press(win, ESCAPE)), ['clear']);
   assert.deepEqual(await logOf(() => press(win, ESCAPE)), [], 'nothing left');
+});
+
+inBoth('Escape already handled by another listener keeps the selection', async (win) => {
+  await startGame();
+  rust.selected = 12;
+  const handled = (event) => event.preventDefault();
+  W.document.body.addEventListener('keydown', handled);
+  assert.deepEqual(await logOf(() => press(win, ESCAPE)), []);
+  W.document.body.removeEventListener('keydown', handled);
+  assert.deepEqual(await logOf(() => press(win, ESCAPE)), ['clear']);
 });
 
 inBoth('Space right after Escape starts from the first army and keeps its selection', async (win) => {

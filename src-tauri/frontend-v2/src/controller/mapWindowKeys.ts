@@ -63,7 +63,9 @@ export function listenMapKeys(transport: Pick<Transport, 'listen'>, canUse: () =
 export interface EndTurnDeps<S> {
   /** Generation of the shown session, 0 = none. */
   sessionGeneration(): number;
-  send(command: EngineCommand): Promise<{ result: { state?: S } }>;
+  /** A saved game is being loaded: the engine may already hold it while the old session is still shown. */
+  isLoading(): boolean;
+  send(command: EngineCommand): Promise<{ result: { state?: S }; sessionGeneration?: number }>;
   /** `render_session` of the given session, decoded. */
   renderSession(sessionGeneration: number): Promise<RenderSessionSnapshot>;
   /** Shows the session view of the new turn. */
@@ -83,8 +85,14 @@ export interface EndTurn {
 export function createEndTurn<S extends FirstCityState>(deps: EndTurnDeps<S>): EndTurn {
   let busy = false;
   const advance = async (generation: number): Promise<void> => {
-    const { state: before } = (await deps.send({ kind: 'get_state' })).result;
-    if (foundFirstCityAvailability(before).available) { // `isAwaitingFirstPlayerCity`, `:37972`
+    const current = await deps.send({ kind: 'get_state' });
+    // `advance_turn` names no session: it must not end a turn of a game that is not shown. Checked after the answer,
+    // so a load begun before N or while the answer was on its way counts too.
+    if (deps.isLoading() || current.sessionGeneration !== generation || deps.sessionGeneration() !== generation) {
+      console.warn('[EndTurn] blocked: another session');
+      return;
+    }
+    if (foundFirstCityAvailability(current.result.state).available) { // `isAwaitingFirstPlayerCity`, `:37972`
       console.warn('[EndTurn] blocked: awaitingFirstPlayerCity');
       return;
     }
