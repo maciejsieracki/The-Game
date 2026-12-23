@@ -119,6 +119,13 @@ const MUTATIONS = [
     from: 'return dataText(tryT, `stock-resource-${slug}`, fromDto);',
     to: 'return fromDto;',
   },
+  {
+    id: 'M13',
+    title: 'usunięty klucz en stock-resource-braz (Brąz) — etykieta DTO po polsku w EN (zarzut 2, r4)',
+    file: 'locales/en/common.ftl',
+    from: 'stock-resource-braz = Bronze\n',
+    to: '',
+  },
 ];
 
 const only = process.argv.slice(2).filter((a) => a.startsWith('M'));

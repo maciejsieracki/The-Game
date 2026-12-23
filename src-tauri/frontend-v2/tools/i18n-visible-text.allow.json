@@ -21,6 +21,7 @@
   "plony",
   "produkcja",
   "ruda",
+  "stal",
   "utrzymanie zero",
   "Żelazo"
  ],
@@ -58,7 +59,8 @@
   "drewno",
   "glina",
   "kamien",
-  "ruda"
+  "ruda",
+  "stal"
  ],
  "src/ui/cityPanel/k05b-karty.ts": [
   "Buduj",

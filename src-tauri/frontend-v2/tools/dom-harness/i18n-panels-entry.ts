@@ -343,13 +343,25 @@ export const scenes: Scene[] = [
     module: 'ui/cityPanel/k04-stock.ts (stockResourceText przez formatResourceUpkeepSummary)',
     appWiring: [],
     // Etykiety DTO w PL (engine: building-cost-params.json, magazyn.etykiety); zloto = „Złoto (surowiec)” (klucz stock-resource-zloto).
-    plExpect: ['−3 Drewno · −2 Kamień · −1 Złoto (surowiec)'],
+    // Runda 4 (zarzut 2): braz, zelazo, cegla, ceramika, stal, wegiel — klucze stock-resource-<slug> w locales/{pl,en}/common.ftl.
+    plExpect: ['−3 Drewno · −2 Kamień · −1 Złoto (surowiec) · −1 Brąz · −2 Żelazo · −1 Cegła · −1 Ceramika · −1 Stal · −4 Węgiel'],
+    enExpect: ['−3 Wood · −2 Stone · −1 Gold (resource) · −1 Bronze · −2 Iron · −1 Brick · −1 Pottery · −1 Steel · −4 Coal'],
     mount(doc) {
       const root = doc.createElement('div');
       const draw = () => {
         root.textContent = formatResourceUpkeepSummary(
-          { drewno: 3, kamien: 2, zloto: 1 },
-          { drewno: 'Drewno', kamien: 'Kamień', zloto: 'Złoto (surowiec)' },
+          { drewno: 3, kamien: 2, zloto: 1, braz: 1, zelazo: 2, cegla: 1, ceramika: 1, stal: 1, wegiel: 4 },
+          {
+            drewno: 'Drewno',
+            kamien: 'Kamień',
+            zloto: 'Złoto (surowiec)',
+            braz: 'Brąz',
+            zelazo: 'Żelazo',
+            cegla: 'Cegła',
+            ceramika: 'Ceramika',
+            stal: 'Stal',
+            wegiel: 'Węgiel',
+          },
         );
       };
       draw();

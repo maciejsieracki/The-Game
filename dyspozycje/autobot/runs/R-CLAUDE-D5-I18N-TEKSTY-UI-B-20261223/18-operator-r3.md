@@ -85,3 +85,15 @@ NASTĘPNY KROK: Evaluator (runda 3) ocenia odstępstwo pkt 1 oraz korektę licze
 RUNDY: 3/5
 
 DEPLOY/PUSH: NIE WYKONANO
+
+## Korekty po obronie r3 (20-obrona-r3.md, zarzuty Evaluatora 1–7)
+
+Ta sekcja koryguje pozycje powyżej; treść pkt 1–7 wyżej nie jest kasowana (zachowana jako zapis rundy).
+
+- **Tabela testów, `git diff --check`:** przed poprawką rc 2 (białe znaki w `15-przeglad-dto-r3.tsv`:2, :206, :220 — nagłówki bloków). Po poprawce rc 0 (także `git diff --check 5c99618..HEAD` na commicie obrony). Wpis „rc 0” w tabeli powyżej był błędny.
+- **Pkt 3 „Standardowy”:** rozdzielone per linia. Wszystkie sześć miejsc (`newGameFlow.ts:838, 856, 1286, 2249, 2251, 2498`) to fallback wartości lub klucz wejściowy zapytań silnika → klasa **a**. Rysowanie nazwy rozmiaru mapy idzie przez `settingOptionText('map_size', p.mapSize)` w `newGameFlow.ts:2351` (wartość ustawienia, nie literał) → `data-setting-map_size-opt-standardowy`. W inwentaryzacji wiersz 2498 dopisany (wcześniej go brakowało).
+- **Pkt 5 „Buduj”:** `k04b-queue.ts:126` NIE jest produkcyjnym miejscem rysowania: `appendBuildActionButtonsK04b` (k04b-queue.ts:97) nie ma wywołań w `src/` ani w `src/controller/`. Łańcuch produkcyjny dla literału to `k06b-kolejki.ts:439/447` → `appendBuildableItemRow` (k06b-kolejki.ts:96-119) → `dep('appendBuildActionButtons')` (k06b-deps.ts:21-25, rzuca bez `setK06bDeps`) → `k05b-host.ts:536-545` → `h().rules` (k05b-host.ts:344-347, rzuca bez `setK05bHost`). `setK06bDeps` jest wołane tylko w `cityPanelWiring.ts:193` i `k08cWiring.ts:154`; `setK05bHost` tylko w `k08cWiring.ts:134`; `cityPanelWiring.ts` nie jest importowany przez żaden moduł `src/` (tylko `tools/dom-harness`). Klasa „a-nieosiagalne-harness” pozostaje, teraz także dla `k06b-kolejki.ts:439/447`. Wpisy `k05b-karty.ts:203/:620` i `k02-units.ts:237` (w uzasadnieniu) skorygowane w `11-inwentaryzacja-r3.tsv`.
+- **Liczba wierszy „b: valueLabel / i18nValues KEYS”:** dokładnie **52** (nie 55). Dla każdego wiersza sprawdzono miejsce rysowania: 26 zostało klasą b z miejscem `plik:linia`, 26 przeklasyfikowano na a (identyfikator, klucz sekcji/akcji/typu, nazwa funkcji, stała nieużywana). Szczegóły w `11-inwentaryzacja-r3.tsv` i w 20-obrona-r3.md, pkt 4.
+- **Klasa c dla etykiet magazynu:** dopisano wiersze dla `Cegła`, `Ceramika`, `Brąz`, `Żelazo`, `Stal`, `Węgiel` (źródło: `rust-port/engine/data/derived/building-cost-params.json:40-47`). Dodano klucze `stock-resource-*` (zarzut 2).
+- **Liczby po obronie:** inwentaryzacja 572 wiersze (a 488, a-nieosiagalne-harness 4, b 65, c 15); pozostałe liczby z sekcji „Testy” są nadal aktualne, poza `node --test`, które po obronie daje 281/281 (test `converted files keep no visible Polish literal` wymagał wpisu `stal` w allow.json, zob. 20-obrona-r3.md, zarzut 2 — skutek uboczny).
+- **K1 nadal NIE zamknięte** (191 pól DTO nie-zbadana, blok C, treść zdarzeń). Zob. 20-obrona-r3.md, zarzut 3.

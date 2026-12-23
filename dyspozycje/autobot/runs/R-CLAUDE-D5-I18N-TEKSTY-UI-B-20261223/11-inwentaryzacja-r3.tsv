@@ -55,15 +55,15 @@ src/ui/armyStackLabel.ts	11	Zwiadowca	slowo-pl+zgodny-z-PL	element tablicy	a	ide
 src/ui/armyStackLabel.ts	11	Osadnik	slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
 src/ui/armyStackLabel.ts	11	Robotnik	slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
 src/ui/buildModeHud.ts	30	Włącz automatyzację budowy w Ustawieniach	diakryt+slowo-pl+zgodny-z-PL	stala AUTO_BUILD_DISABLED_HINT	b	b: valueLabel(AUTO_BUILD_DISABLED_HINT) k07b-p1.ts:437,441	tak
-src/ui/buildModeHud.ts	233	surowce	zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/buildModeHud.ts	233	surowce	zgodny-z-PL	buildModeHud.ts:232-234 (ULEPSZENIA_PROFILES)	a	a: identyfikator fokusu ULEPSZENIA_PROFILES (buildModeHud.ts:232-234); etykieta przez getter tx('bmhd-surowce') (buildModeHud.ts:220)	nie
 src/ui/buildModeHud.ts	233	infrastruktura	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
 src/ui/cityListHud.ts	206	i	zgodny-z-PL	argument document.createElement	a	a: nie-polski token techniczny (klasa CSS, wartość CSS lub angielski termin); nie jest tekstem c. Dla pięciu tokenów z allow.json: wyjątek jawny w TECHNICAL_EXCEPTIONS	nie
-src/ui/cityPanel/k-ui3e-web.ts	37	Włącz automatyzację budowy w Ustawieniach	diakryt+slowo-pl+zgodny-z-PL	stala AUTO_BUILD_DISABLED_HINT	b	b: valueLabel / i18nValues KEYS	nie
-src/ui/cityPanel/k-ui3e-web.ts	50	Miasto jest oblężone — rekrutacja zablokowana	diakryt+slowo-pl+zgodny-z-PL	stala CITY_SIEGE_RECRUIT_BLOCK_PL	b	b: valueLabel / i18nValues KEYS	nie
-src/ui/cityPanel/k01a-fundament.ts	142	Zamożność	diakryt+slowo-pl+zgodny-z-PL	stala HANDEL_ZAMOZNOSC_LABEL	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k-ui3e-web.ts	37	Włącz automatyzację budowy w Ustawieniach	diakryt+slowo-pl+zgodny-z-PL	k07b-p1.ts:437,441; k09a-rerender.ts:164 (valueLabel(AUTO_BUILD_DISABLED_HINT))	b	b: valueLabel(AUTO_BUILD_DISABLED_HINT) rysowany w k07b-p1.ts:437,441; k09a-rerender.ts:164 (valueLabel(AUTO_BUILD_DISABLED_HINT))	nie
+src/ui/cityPanel/k-ui3e-web.ts	50	Miasto jest oblężone — rekrutacja zablokowana	diakryt+slowo-pl+zgodny-z-PL	k06b-jednostki.ts:318 (valueLabel(CITY_SIEGE_RECRUIT_BLOCK_PL))	b	b: valueLabel(CITY_SIEGE_RECRUIT_BLOCK_PL) rysowany w k06b-jednostki.ts:318 (valueLabel(CITY_SIEGE_RECRUIT_BLOCK_PL))	nie
+src/ui/cityPanel/k01a-fundament.ts	142	Zamożność	diakryt+slowo-pl+zgodny-z-PL	k03-cards.ts:443 (gridDetailRow, valueLabel(HANDEL_ZAMOZNOSC_LABEL))	b	b: valueLabel(HANDEL_ZAMOZNOSC_LABEL) rysowany w k03-cards.ts:443 (gridDetailRow, valueLabel(HANDEL_ZAMOZNOSC_LABEL))	tak
 src/ui/cityPanel/k01a-fundament.ts	351	plony	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
 src/ui/cityPanel/k01a-fundament.ts	352	produkcja	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
-src/ui/cityPanel/k01a-fundament.ts	353	miasto	slowo-pl+zgodny-z-PL	wlasciwosc id	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k01a-fundament.ts	353	miasto	slowo-pl+zgodny-z-PL	k01a-fundament.ts:353 (id kafelka)	a	a: identyfikator (id) kafelka; etykieta przez get short() → tx('k01a-fundament-miasto') (k01a-fundament.ts:353)	tak
 src/ui/cityPanel/k01a-fundament.ts	354	okolica	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
 src/ui/cityPanel/k01a-fundament.ts	368	plony	slowo-pl	stala activeDrawerTab	a	identyfikator/wartość/klucz (kontekst: stala activeDrawerTab)	tak
 src/ui/cityPanel/k01a-fundament.ts	636	drewno	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
@@ -73,12 +73,12 @@ src/ui/cityPanel/k01a-fundament.ts	636	ruda	slowo-pl	element tablicy	a	identyfik
 src/ui/cityPanel/k01a-fundament.ts	636	braz	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
 src/ui/cityPanel/k01a-fundament.ts	643	drewno	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
 src/ui/cityPanel/k01a-fundament.ts	643	kamien	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
-src/ui/cityPanel/k01a-fundament.ts	668	utrzymanie zero	slowo-pl+zgodny-z-PL	stala BUILDING_UPKEEP_ZERO_LABEL	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/cityPanel/k01a-fundament.ts	721	Kamień	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 1	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/cityPanel/k01a-fundament.ts	721	Brąz	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 2	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/cityPanel/k01a-fundament.ts	721	Żelazo	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 3	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/cityPanel/k01b-dto.ts	109	Ulepszenia (pula)	slowo-pl+zgodny-z-PL	stala PODZIAL_PRACY_PULA_LBL	b	b: valueLabel / i18nValues KEYS	nie
-src/ui/cityPanel/k01b-dto.ts	111	Ulepszenia (pula imperium)	slowo-pl+zgodny-z-PL	stala PODZIAL_PRACY_PULA_LBL_PELNA	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k01a-fundament.ts	668	utrzymanie zero	slowo-pl+zgodny-z-PL	k01b-f.ts:94,111,130 (valueLabel(BUILDING_UPKEEP_ZERO_LABEL))	b	b: valueLabel(BUILDING_UPKEEP_ZERO_LABEL) rysowany w k01b-f.ts:94,111,130 (valueLabel(BUILDING_UPKEEP_ZERO_LABEL))	tak
+src/ui/cityPanel/k01a-fundament.ts	721	Kamień	diakryt+slowo-pl+zgodny-z-PL	k01a-fundament.ts:726 (valueLabel(EPOCH_LABEL[n]))	b	b: valueLabel(EPOCH_LABEL[n]) rysowany w k01a-fundament.ts:726 (valueLabel(EPOCH_LABEL[n]))	tak
+src/ui/cityPanel/k01a-fundament.ts	721	Brąz	diakryt+slowo-pl+zgodny-z-PL	k01a-fundament.ts:726 (valueLabel(EPOCH_LABEL[n]))	b	b: valueLabel(EPOCH_LABEL[n]) rysowany w k01a-fundament.ts:726 (valueLabel(EPOCH_LABEL[n]))	tak
+src/ui/cityPanel/k01a-fundament.ts	721	Żelazo	diakryt+slowo-pl+zgodny-z-PL	k01a-fundament.ts:726 (valueLabel(EPOCH_LABEL[n]))	b	b: valueLabel(EPOCH_LABEL[n]) rysowany w k01a-fundament.ts:726 (valueLabel(EPOCH_LABEL[n]))	tak
+src/ui/cityPanel/k01b-dto.ts	109	Ulepszenia (pula)	slowo-pl+zgodny-z-PL	empireDetailPanel.ts:1608 (valueLabel(PODZIAL_PRACY_PULA_LBL))	b	b: valueLabel(PODZIAL_PRACY_PULA_LBL) rysowany w empireDetailPanel.ts:1608 (valueLabel(PODZIAL_PRACY_PULA_LBL))	nie
+src/ui/cityPanel/k01b-dto.ts	111	Ulepszenia (pula imperium)	slowo-pl+zgodny-z-PL	empireDetailPanel.ts:1598 (valueLabel(PODZIAL_PRACY_PULA_LBL_PELNA))	b	b: valueLabel(PODZIAL_PRACY_PULA_LBL_PELNA) rysowany w empireDetailPanel.ts:1598 (valueLabel(PODZIAL_PRACY_PULA_LBL_PELNA))	nie
 src/ui/cityPanel/k01b-dto.ts	114	Pula Pracy imperium — budżet ulepszeń terenu; z tej samej puli	diakryt+spojnik+slowo-pl	operator +	b	fragment stałej PODZIAL_PRACY_PULA_TIP (valueLabel, i18nValues KEYS; k06b-jednostki.ts:146)	nie
 src/ui/cityPanel/k01b-dto.ts	115	finansowane są też cuda na mapie, zakładanie miast, wycinka lasu i utrzymanie	diakryt+spojnik+slowo-pl	operator +	b	fragment stałej PODZIAL_PRACY_PULA_TIP (valueLabel, i18nValues KEYS; k06b-jednostki.ts:146)	nie
 src/ui/cityPanel/k01b-dto.ts	116	ulepszeń surowcowych.	diakryt+slowo-pl	operator +	b	fragment stałej PODZIAL_PRACY_PULA_TIP (valueLabel, i18nValues KEYS; k06b-jednostki.ts:146)	nie
@@ -88,7 +88,7 @@ src/ui/cityPanel/k01b-dto.ts	119	Złoto	diakryt+slowo-pl+zgodny-z-PL	element tab
 src/ui/cityPanel/k01b-f.ts	85	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/cityPanel/k01b-f.ts	86	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/cityPanel/k01b-f.ts	87	kultura	slowo-pl	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
-src/ui/cityPanel/k01b-t.ts	197	Podatek	slowo-pl+zgodny-z-PL	return	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k01b-t.ts	197	Podatek	slowo-pl+zgodny-z-PL	k05b-podzial.ts:196 (valueLabel(daninaLabelForCity(city)))	b	b: valueLabel(daninaLabelForCity) rysowany w k05b-podzial.ts:196 (valueLabel(daninaLabelForCity(city)))	tak
 src/ui/cityPanel/k01b-t.ts	316	nauka	slowo-pl+zgodny-z-PL	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
 src/ui/cityPanel/k01b-t.ts	317	kultura	slowo-pl	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
 src/ui/cityPanel/k01b-t.ts	318	zadowolenie	slowo-pl	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
@@ -110,31 +110,31 @@ src/ui/cityPanel/k05b-chipy.ts	125	glina	slowo-pl	wlasciwosc Glina	a	identyfikat
 src/ui/cityPanel/k05b-chipy.ts	125	ruda	slowo-pl	wlasciwosc Ruda	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Ruda)	tak
 src/ui/cityPanel/k05b-chipy.ts	126	braz	slowo-pl	wlasciwosc Brąz	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Brąz)	tak
 src/ui/cityPanel/k05b-chipy.ts	127	ceramika	slowo-pl	wlasciwosc Ceramika	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Ceramika)	tak
-src/ui/cityPanel/k05b-host.ts	389	podatku	slowo-pl+zgodny-z-PL	return	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k05b-host.ts	389	podatku	slowo-pl+zgodny-z-PL	k05b-podzial.ts:197 (valueLabel(daninaLabelGenitive(...)))	b	b: valueLabel(daninaLabelGenitive) rysowany w k05b-podzial.ts:197 (valueLabel(daninaLabelGenitive(...)))	nie
 src/ui/cityPanel/k05b-jednostki.ts	129	HP	zgodny-z-PL	argument fight	a	a: nie-polski token techniczny (klasa CSS, wartość CSS lub angielski termin); nie jest tekstem c. Dla pięciu tokenów z allow.json: wyjątek jawny w TECHNICAL_EXCEPTIONS	nie
-src/ui/cityPanel/k05b-karty.ts	203	Buduj	slowo-pl+zgodny-z-PL	argument appendBuildActionButtons (k05b-karty.ts:203, :620) → k05b-host.ts:545 → h().rules.appendBuildActionButtons (implementacja wstrzykiwana spoza src; brak w src); rysujące miejsce wartości: valueLabel(buildLabel) w k02-units.ts:237 (appendDisabledBuildActionButtons) i k04b-queue.ts:126 (appendBuildActionButtonsK04b, bez wywołań w src)	a-nieosiagalne-harness	nieosiągalne w produkcji (harness): łańcuch k05b-karty.ts:203/:620 → k05b-host.ts:545 → h().rules.appendBuildActionButtons (brak implementacji w src, grep 0 trafień poza testem); setK05bHost wołany tylko z k08cWiring.ts:134; k08cWiring importowany tylko przez controller/cityPanelWiring.ts; cityPanelWiring nie jest importowany przez src/main.ts ani inny moduł src (grep), tylko przez tools/dom-harness (run-k09b-wiring.mjs, gen/mutate). Zarzut 5 rundy 2 — przeklasyfikowane z b (r3).	tak
+src/ui/cityPanel/k05b-karty.ts	203	Buduj	slowo-pl+zgodny-z-PL	k05b-karty.ts → appendBuildActionButtons (k05b-karty.ts:203/:620, buildLabel)	a-nieosiagalne-harness	a-nieosiagalne-harness: literał przekazany jako argument buildLabel → appendBuildableItemRow (k06b-kolejki.ts:96-119) → appendBuildActionButtons = dep('appendBuildActionButtons') (k06b-kolejki.ts:32; k06b-deps.ts:21-25 rzuca „brak delegatu” bez setK06bDeps) → k05b-host.ts:536-545 → h().rules.appendBuildActionButtons (k05b-host.ts:344-347 rzuca bez setK05bHost). setK06bDeps: cityPanelWiring.ts:193, k08cWiring.ts:154; setK05bHost: k08cWiring.ts:134; cityPanelWiring.ts nie jest importowany przez żaden moduł src (tylko tools/dom-harness). Produkcyjnie nieosiągalne. Poprawka obrony r3 (zarzut 6): k04b-queue.ts:126 NIE jest ścieżką produkcyjną (appendBuildActionButtonsK04b, k04b-queue.ts:97, bez wywołań w src); k02-units.ts:237 nie dostaje literału „Buduj” (jedyny wywołujący appendDisabledBuildActionButtons, k06b-kolejki.ts:311, podaje t('k06b-kolejki-buduj')).	tak
 src/ui/cityPanel/k05b-karty.ts	368	niski	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
 src/ui/cityPanel/k05b-karty.ts	470	niski	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
 src/ui/cityPanel/k05b-karty.ts	473	budynek	slowo-pl	argument itemCost	a	identyfikator/wartość/klucz (kontekst: argument itemCost)	tak
-src/ui/cityPanel/k05b-karty.ts	620	Buduj	slowo-pl+zgodny-z-PL	argument appendBuildActionButtons (k05b-karty.ts:203, :620) → k05b-host.ts:545 → h().rules.appendBuildActionButtons (implementacja wstrzykiwana spoza src; brak w src); rysujące miejsce wartości: valueLabel(buildLabel) w k02-units.ts:237 (appendDisabledBuildActionButtons) i k04b-queue.ts:126 (appendBuildActionButtonsK04b, bez wywołań w src)	a-nieosiagalne-harness	nieosiągalne w produkcji (harness): łańcuch k05b-karty.ts:203/:620 → k05b-host.ts:545 → h().rules.appendBuildActionButtons (brak implementacji w src, grep 0 trafień poza testem); setK05bHost wołany tylko z k08cWiring.ts:134; k08cWiring importowany tylko przez controller/cityPanelWiring.ts; cityPanelWiring nie jest importowany przez src/main.ts ani inny moduł src (grep), tylko przez tools/dom-harness (run-k09b-wiring.mjs, gen/mutate). Zarzut 5 rundy 2 — przeklasyfikowane z b (r3).	tak
+src/ui/cityPanel/k05b-karty.ts	620	Buduj	slowo-pl+zgodny-z-PL	k05b-karty.ts → appendBuildActionButtons (k05b-karty.ts:203/:620, buildLabel)	a-nieosiagalne-harness	a-nieosiagalne-harness: literał przekazany jako argument buildLabel → appendBuildableItemRow (k06b-kolejki.ts:96-119) → appendBuildActionButtons = dep('appendBuildActionButtons') (k06b-kolejki.ts:32; k06b-deps.ts:21-25 rzuca „brak delegatu” bez setK06bDeps) → k05b-host.ts:536-545 → h().rules.appendBuildActionButtons (k05b-host.ts:344-347 rzuca bez setK05bHost). setK06bDeps: cityPanelWiring.ts:193, k08cWiring.ts:154; setK05bHost: k08cWiring.ts:134; cityPanelWiring.ts nie jest importowany przez żaden moduł src (tylko tools/dom-harness). Produkcyjnie nieosiągalne. Poprawka obrony r3 (zarzut 6): k04b-queue.ts:126 NIE jest ścieżką produkcyjną (appendBuildActionButtonsK04b, k04b-queue.ts:97, bez wywołań w src); k02-units.ts:237 nie dostaje literału „Buduj” (jedyny wywołujący appendDisabledBuildActionButtons, k06b-kolejki.ts:311, podaje t('k06b-kolejki-buduj')).	tak
 src/ui/cityPanel/k05b-podzial.ts	78	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/cityPanel/k05b-podzial.ts	80	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/cityPanel/k05b-podzial.ts	111	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/cityPanel/k05b-podzial.ts	112	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/cityPanel/k06a-fundament.ts	48	brak	slowo-pl+zgodny-z-PL	stala NAKLADKA_BRAK	a	identyfikator/wartość/klucz (kontekst: stala NAKLADKA_BRAK)	tak
-src/ui/cityPanel/k06b-deps.ts	54	tury	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k06b-deps.ts	54	tury	slowo-pl+zgodny-z-PL	k06b-deps.ts:54 (K06B_FN_NAMES)	a	a: nazwa funkcji na liście K06B_FN_NAMES, nie tekst UI	nie
 src/ui/cityPanel/k06b-deps.ts	57	Nakladka	bez-znakow	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
-src/ui/cityPanel/k06b-jednostki.ts	27	Ulepszenia (pula)	slowo-pl+zgodny-z-PL	stala PULA_LBL	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k06b-jednostki.ts	27	Ulepszenia (pula)	slowo-pl+zgodny-z-PL	k06b-jednostki.ts:108 (t(k06b-jednostki-ulepszenia-pula))	a	a: stała PULA_LBL nieczytana w rysowaniu (w pliku tylko definicja :27 i komentarz :108); tekst rysowany przez t('k06b-jednostki-ulepszenia-pula') w k06b-jednostki.ts:108	tak
 src/ui/cityPanel/k06b-jednostki.ts	146	PODZIAL_PRACY_PULA_TIP	slowo-pl	argument constStr	a	identyfikator/wartość/klucz (kontekst: argument constStr)	tak
 src/ui/cityPanel/k06b-jednostki.ts	148	PODZIAL_PRACY_PULA_LBL_PELNA	slowo-pl	argument constStr	a	identyfikator/wartość/klucz (kontekst: argument constStr)	tak
 src/ui/cityPanel/k06b-jednostki.ts	160	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/cityPanel/k06b-kolejki.ts	406	niski	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
-src/ui/cityPanel/k06b-kolejki.ts	439	Buduj	slowo-pl+zgodny-z-PL	wlasciwosc buildLabel	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/cityPanel/k06b-kolejki.ts	447	Ulepsz	slowo-pl+zgodny-z-PL	wlasciwosc buildLabel	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k06b-kolejki.ts	439	Buduj	slowo-pl+zgodny-z-PL	k06b-kolejki.ts:96-119 (appendBuildableItemRow, buildLabel)	a-nieosiagalne-harness	a-nieosiagalne-harness: literał przekazany jako argument buildLabel → appendBuildableItemRow (k06b-kolejki.ts:96-119) → appendBuildActionButtons = dep('appendBuildActionButtons') (k06b-kolejki.ts:32; k06b-deps.ts:21-25 rzuca „brak delegatu” bez setK06bDeps) → k05b-host.ts:536-545 → h().rules.appendBuildActionButtons (k05b-host.ts:344-347 rzuca bez setK05bHost). setK06bDeps: cityPanelWiring.ts:193, k08cWiring.ts:154; setK05bHost: k08cWiring.ts:134; cityPanelWiring.ts nie jest importowany przez żaden moduł src (tylko tools/dom-harness). Produkcyjnie nieosiągalne. Poprawka obrony r3 (zarzut 6): k04b-queue.ts:126 NIE jest ścieżką produkcyjną (appendBuildActionButtonsK04b, k04b-queue.ts:97, bez wywołań w src); k02-units.ts:237 nie dostaje literału „Buduj” (jedyny wywołujący appendDisabledBuildActionButtons, k06b-kolejki.ts:311, podaje t('k06b-kolejki-buduj')).	tak
+src/ui/cityPanel/k06b-kolejki.ts	447	Ulepsz	slowo-pl+zgodny-z-PL	k06b-kolejki.ts:96-119 (appendBuildableItemRow, buildLabel)	a-nieosiagalne-harness	a-nieosiagalne-harness: literał przekazany jako argument buildLabel → appendBuildableItemRow (k06b-kolejki.ts:96-119) → appendBuildActionButtons = dep('appendBuildActionButtons') (k06b-kolejki.ts:32; k06b-deps.ts:21-25 rzuca „brak delegatu” bez setK06bDeps) → k05b-host.ts:536-545 → h().rules.appendBuildActionButtons (k05b-host.ts:344-347 rzuca bez setK05bHost). setK06bDeps: cityPanelWiring.ts:193, k08cWiring.ts:154; setK05bHost: k08cWiring.ts:134; cityPanelWiring.ts nie jest importowany przez żaden moduł src (tylko tools/dom-harness). Produkcyjnie nieosiągalne. Poprawka obrony r3 (zarzut 6): k04b-queue.ts:126 NIE jest ścieżką produkcyjną (appendBuildActionButtonsK04b, k04b-queue.ts:97, bez wywołań w src); k02-units.ts:237 nie dostaje literału „Buduj” (jedyny wywołujący appendDisabledBuildActionButtons, k06b-kolejki.ts:311, podaje t('k06b-kolejki-buduj')).	tak
 src/ui/cityPanel/k07a-fundament.ts	127	plony	slowo-pl	stala activeDrawerTab	a	identyfikator/wartość/klucz (kontekst: stala activeDrawerTab)	tak
 src/ui/cityPanel/k07a-fundament.ts	266	plony	slowo-pl	argument tabPanel	a	identyfikator/wartość/klucz (kontekst: argument tabPanel)	tak
 src/ui/cityPanel/k07a-fundament.ts	272	produkcja	slowo-pl	argument tabPanel	a	identyfikator/wartość/klucz (kontekst: argument tabPanel)	tak
-src/ui/cityPanel/k07a-fundament.ts	278	miasto	slowo-pl+zgodny-z-PL	argument tabPanel	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k07a-fundament.ts	278	miasto	slowo-pl+zgodny-z-PL	k07a-fundament.ts:278 (tabPanel(id, ...))	a	a: identyfikator zakładki przekazany do tabPanel (k07a-fundament.ts:278), nie tekst	tak
 src/ui/cityPanel/k07a-fundament.ts	286	okolica	slowo-pl	argument tabPanel	a	identyfikator/wartość/klucz (kontekst: argument tabPanel)	tak
 src/ui/cityPanel/k07a-fundament.ts	336	skarbiec	slowo-pl+zgodny-z-PL	wlasciwosc zloto	a	identyfikator/wartość/klucz (kontekst: wlasciwosc zloto)	tak
 src/ui/cityPanel/k07a-fundament.ts	337	nauka	slowo-pl+zgodny-z-PL	wlasciwosc nauka	a	identyfikator/wartość/klucz (kontekst: wlasciwosc nauka)	tak
@@ -148,7 +148,7 @@ src/ui/cityPanel/k07a-fundament.ts	610	nauka	slowo-pl+zgodny-z-PL	argument resGl
 src/ui/cityPanel/k07a-fundament.ts	619	nauka	slowo-pl+zgodny-z-PL	argument resGlobalLocal	a	identyfikator/wartość/klucz (kontekst: argument resGlobalLocal)	tak
 src/ui/cityPanel/k07a-fundament.ts	628	kultura	slowo-pl	argument resGlobalLocal	a	identyfikator/wartość/klucz (kontekst: argument resGlobalLocal)	tak
 src/ui/cityPanel/k07a-fundament.ts	640	religia	slowo-pl	argument resGlobalLocal	a	identyfikator/wartość/klucz (kontekst: argument resGlobalLocal)	tak
-src/ui/cityPanel/k07b-deps.ts	30	tury	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k07b-deps.ts	30	tury	slowo-pl+zgodny-z-PL	k07b-deps.ts:30 (lista nazw)	a	a: nazwa na liście zależności K07B (k07b-deps.ts:30), nie tekst UI	nie
 src/ui/cityPanel/k07b-p1.ts	393	kultura	slowo-pl	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/cityPanel/k07b-p2.ts	39	wzrost	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
 src/ui/cityPanel/k07b-p2.ts	39	produkcja	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
@@ -186,7 +186,7 @@ src/ui/cityPanel/k08a-fundament.ts	166	zdrowie	slowo-pl	wlasciwosc id	a	identyfi
 src/ui/cityPanel/k08a-fundament.ts	167	kultura	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
 src/ui/cityPanel/k08a-fundament.ts	168	religia	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
 src/ui/cityPanel/k08a-fundament.ts	199	budowa	slowo-pl	stala activeCityPanelTab	a	identyfikator/wartość/klucz (kontekst: stala activeCityPanelTab)	tak
-src/ui/cityPanel/k08d-deps.ts	148	podatek	slowo-pl+zgodny-z-PL	ArrowFunction	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k08d-deps.ts	148	podatek	slowo-pl+zgodny-z-PL	k08d-handel.ts:91 (valueLabel(daninaLabelAccusative(daninaLbl)))	b	b: valueLabel(daninaLabelAccusative) rysowany w k08d-handel.ts:91 (valueLabel(daninaLabelAccusative(daninaLbl)))	nie
 src/ui/cityPanel/k08d-slider.ts	39	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/cityPanel/k08d-slider.ts	40	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/cityPanel/k08d-slider.ts	45	kultura	slowo-pl	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
@@ -204,7 +204,7 @@ src/ui/diplomacyAcceptanceBalance.ts	34	Relacja = Zaufanie + Respekt. Modyfikuje
 src/ui/diplomacyAcceptanceBalance.ts	35	Niska Relacja = niższe PW Twojej strony — trzeba dopłacić do bilansu.	diakryt+slowo-pl	operator +	b	tooltip tłumaczony przy rysowaniu przez tx(dabe-*/dae-*) (r1: diplomacyAcceptanceBalance.ts:117,90; diplomacyAudience.ts:1502)	tak
 src/ui/diplomacyAcceptanceBalance.ts	36	Partner zawsze na bazie traktatu.	slowo-pl	operator +	b	tooltip tłumaczony przy rysowaniu przez tx(dabe-*/dae-*) (r1: diplomacyAcceptanceBalance.ts:117,90; diplomacyAudience.ts:1502)	tak
 src/ui/diplomacyAudience.ts	633	Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy.	diakryt+spojnik+slowo-pl+zgodny-z-PL	stala RESPEKT_TOOLTIP_PL	b	tooltip tłumaczony przy rysowaniu przez tx(dabe-*/dae-*) (r1: diplomacyAcceptanceBalance.ts:117,90; diplomacyAudience.ts:1502)	tak
-src/ui/diplomacyAudience.ts	1372	surowce	zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/diplomacyAudience.ts	1372	surowce	zgodny-z-PL	diplomacyAudience.ts:1372 (GOODS_CAT_ORDER), :1385	a	a: klucz kategorii GOODS_CAT_ORDER (diplomacyAudience.ts:1372); etykieta przez GOODS_CAT_LABELS getter tx('dae-surowce') (diplomacyAudience.ts:1367), rysowana w :1398	nie
 src/ui/diplomacyAudience.ts	1372	technologie	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
 src/ui/diplomacyAudience.ts	1372	inne	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
 src/ui/diplomacyAudience.ts	1483	grecy	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
@@ -214,11 +214,11 @@ src/ui/diplomacyNegotiationModal.ts	390	defensywny	slowo-pl	ConditionalExpressio
 src/ui/diplomacyNegotiationModal.ts	565	rozejm	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
 src/ui/diplomacyNegotiationModal.ts	573	granice	slowo-pl	wlasciwosc '4'	a	identyfikator/wartość/klucz (kontekst: wlasciwosc '4')	tak
 src/ui/diplomacyNegotiationModal.ts	574	wasal	slowo-pl	wlasciwosc '12'	a	identyfikator/wartość/klucz (kontekst: wlasciwosc '12')	tak
-src/ui/diplomacyPanel.ts	109	Wojna	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/diplomacyPanel.ts	110	Wrogi	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/diplomacyPanel.ts	111	Neutralny	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/diplomacyPanel.ts	112	Przyjazny	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/diplomacyPanel.ts	113	Sojusz	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyPanel.ts	109	Wojna	slowo-pl+zgodny-z-PL	diplomacyPanel.ts:136 (valueLabel(TIER_LABEL[...]))	b	b: valueLabel(TIER_LABEL[tier]) rysowany w diplomacyPanel.ts:136 (valueLabel(TIER_LABEL[...]))	tak
+src/ui/diplomacyPanel.ts	110	Wrogi	slowo-pl+zgodny-z-PL	diplomacyPanel.ts:136 (valueLabel(TIER_LABEL[...]))	b	b: valueLabel(TIER_LABEL[tier]) rysowany w diplomacyPanel.ts:136 (valueLabel(TIER_LABEL[...]))	tak
+src/ui/diplomacyPanel.ts	111	Neutralny	slowo-pl+zgodny-z-PL	diplomacyPanel.ts:136 (valueLabel(TIER_LABEL[...]))	b	b: valueLabel(TIER_LABEL[tier]) rysowany w diplomacyPanel.ts:136 (valueLabel(TIER_LABEL[...]))	tak
+src/ui/diplomacyPanel.ts	112	Przyjazny	slowo-pl+zgodny-z-PL	diplomacyPanel.ts:136 (valueLabel(TIER_LABEL[...]))	b	b: valueLabel(TIER_LABEL[tier]) rysowany w diplomacyPanel.ts:136 (valueLabel(TIER_LABEL[...]))	tak
+src/ui/diplomacyPanel.ts	113	Sojusz	slowo-pl+zgodny-z-PL	diplomacyPanel.ts:136 (valueLabel(TIER_LABEL[...]))	b	b: valueLabel(TIER_LABEL[tier]) rysowany w diplomacyPanel.ts:136 (valueLabel(TIER_LABEL[...]))	tak
 src/ui/diplomacyPanel.ts	207	Hunowie	bez-znakow	wlasciwosc civ	c	c: przeniesiona do Fluent w r2 (locales/{pl,en}/ui-b4.ftl) — po przeniesieniu nie jest już widoczna po polsku w EN	nie
 src/ui/diplomacyPanel.ts	208	Chińczycy	diakryt	wlasciwosc civ	c	c: przeniesiona do Fluent w r2 (locales/{pl,en}/ui-b4.ftl) — po przeniesieniu nie jest już widoczna po polsku w EN	nie
 src/ui/diplomacyPanel.ts	209	Grecy	slowo-pl	wlasciwosc civ	c	c: przeniesiona do Fluent w r2 (locales/{pl,en}/ui-b4.ftl) — po przeniesieniu nie jest już widoczna po polsku w EN	nie
@@ -233,12 +233,12 @@ src/ui/diplomacyTradeBasket.ts	1186	rozejm	slowo-pl	operator =	a	identyfikator/w
 src/ui/diplomacyTradeBasket.ts	1308	rozejm	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
 src/ui/diplomacyTradeBasket.ts	1482	wasal	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
 src/ui/diplomacyTradeBasket.ts	1484	granice	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
-src/ui/diplomacyTradeBasket.ts	1647	miasto	slowo-pl+zgodny-z-PL	argument typChipIconHtml	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/diplomacyTradeBasket.ts	1771	miasto	slowo-pl+zgodny-z-PL	argument typChipIconHtml	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/diplomacyTradeBasket.ts	2226	miasto	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/diplomacyTradeBasket.ts	2232	miasto	slowo-pl+zgodny-z-PL	wlasciwosc miasto	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyTradeBasket.ts	1647	miasto	slowo-pl+zgodny-z-PL	diplomacyTradeBasket.ts:1647 (typChipIconHtml)	a	a: klucz typu ikony czipa (identyfikator)	tak
+src/ui/diplomacyTradeBasket.ts	1771	miasto	slowo-pl+zgodny-z-PL	diplomacyTradeBasket.ts:1771 (typChipIconHtml)	a	a: klucz typu ikony czipa (identyfikator)	tak
+src/ui/diplomacyTradeBasket.ts	2226	miasto	slowo-pl+zgodny-z-PL	diplomacyTradeBasket.ts:2226 (lista extras)	a	a: nazwa pola/klucz na liście extras (identyfikator)	tak
+src/ui/diplomacyTradeBasket.ts	2232	miasto	slowo-pl+zgodny-z-PL	diplomacyTradeBasket.ts:2232 (mapa pól)	a	a: klucz mapy pól (identyfikator), nie tekst	tak
 src/ui/diplomacyTradeBasket.ts	2578	rozejm	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
-src/ui/diplomacyTradeBasket.ts	2639	miasto	slowo-pl+zgodny-z-PL	wlasciwosc typ	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyTradeBasket.ts	2639	miasto	slowo-pl+zgodny-z-PL	diplomacyTradeBasket.ts:2639 (typ pozycji)	a	a: wartość pola typ (identyfikator), nie tekst	tak
 src/ui/diplomacyTradeBasket.ts	2846	rozejm	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
 src/ui/empireDetailPanel.ts	253	<span data-racje-lbl><b>{}</b></span></div>	slowo-pl	operator +	a	identyfikator/wartość/klucz (kontekst: operator +)	tak
 src/ui/empireDetailPanel.ts	2704	fill warn	bez-znakow	ConditionalExpression	a	a: nie-polski token techniczny (klasa CSS, wartość CSS lub angielski termin); nie jest tekstem c. Dla pięciu tokenów z allow.json: wyjątek jawny w TECHNICAL_EXCEPTIONS	tak
@@ -256,19 +256,19 @@ src/ui/empireDetailPanel.ts	3976	skarbiec	slowo-pl+zgodny-z-PL	wlasciwosc id	a	i
 src/ui/empireDetailPanel.ts	3977	nauka	slowo-pl+zgodny-z-PL	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
 src/ui/empireDetailPanel.ts	3978	kultura	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
 src/ui/empireDetailPanel.ts	3979	religia	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
-src/ui/empireDetailPanel.ts	3980	miasta	slowo-pl+zgodny-z-PL	wlasciwosc id	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/empireDetailPanel.ts	3980	miasta	slowo-pl+zgodny-z-PL	empireDetailPanel.ts:3980 (id wiersza)	a	a: identyfikator wiersza tabeli; etykieta przez i18nT('edpl-miasta-osiedla-imperium') (empireDetailPanel.ts:3980)	tak
 src/ui/empireDetailPanel.ts	3981	rekruci	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
 src/ui/empireDetailPanel.ts	4066	fill warn	bez-znakow	ConditionalExpression	a	a: nie-polski token techniczny (klasa CSS, wartość CSS lub angielski termin); nie jest tekstem c. Dla pięciu tokenów z allow.json: wyjątek jawny w TECHNICAL_EXCEPTIONS	tak
 src/ui/empireDetailPanel.ts	4066	fill low	bez-znakow	ConditionalExpression	a	a: nie-polski token techniczny (klasa CSS, wartość CSS lub angielski termin); nie jest tekstem c. Dla pięciu tokenów z allow.json: wyjątek jawny w TECHNICAL_EXCEPTIONS	tak
 src/ui/empireDetailPanel.ts	4132	z	zgodny-z-PL	ConditionalExpression	a	a: nie-polski token techniczny (klasa CSS, wartość CSS lub angielski termin); nie jest tekstem c. Dla pięciu tokenów z allow.json: wyjątek jawny w TECHNICAL_EXCEPTIONS	nie
-src/ui/empireMiastaTable.ts	47	miasto	slowo-pl+zgodny-z-PL	wlasciwosc id	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/empireMiastaTable.ts	47	miasto	slowo-pl+zgodny-z-PL	empireMiastaTable.ts:47 (id kolumny)	a	a: identyfikator kolumny; etykieta get label() → t('emte-miasto') (empireMiastaTable.ts:47)	tak
 src/ui/empireMiastaTable.ts	48	obyw	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
 src/ui/empireMiastaTable.ts	50	wzrost	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
-src/ui/empireMiastaTable.ts	54	surowce	zgodny-z-PL	wlasciwosc id	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/empireMiastaTable.ts	54	surowce	zgodny-z-PL	empireMiastaTable.ts:54 (id kolumny)	a	a: identyfikator kolumny; etykieta get label() → t('emte-surowce') (empireMiastaTable.ts:54)	nie
 src/ui/empirePanelSectionMap.ts	26	ekonomia	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
 src/ui/empirePanelSectionMap.ts	27	armia	slowo-pl+zgodny-z-PL	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
 src/ui/empirePanelSectionMap.ts	28	spichlerz	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
-src/ui/empirePanelSectionMap.ts	29	surowce	zgodny-z-PL	return	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/empirePanelSectionMap.ts	29	surowce	zgodny-z-PL	empirePanelSectionMap.ts:29 (return klucza sekcji)	a	a: zwracany klucz sekcji (identyfikator), nie tekst	nie
 src/ui/empirePanelSectionMap.ts	31	kultura	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
 src/ui/empirePanelSectionMap.ts	32	moc	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
 src/ui/empirePanelSectionMap.ts	33	parametry	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
@@ -276,7 +276,7 @@ src/ui/empirePanelSectionMap.ts	40	skarbiec	slowo-pl+zgodny-z-PL	return	a	identy
 src/ui/empirePanelSectionMap.ts	50	nauka	slowo-pl+zgodny-z-PL	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
 src/ui/empirePanelSectionMap.ts	51	religia	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
 src/ui/empirePanelSectionMap.ts	62	armia	slowo-pl+zgodny-z-PL	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
-src/ui/empirePanelSectionMap.ts	88	miasto	slowo-pl+zgodny-z-PL	return	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/empirePanelSectionMap.ts	88	miasto	slowo-pl+zgodny-z-PL	empirePanelSectionMap.ts:88 (return klucza sekcji)	a	a: zwracany klucz sekcji (identyfikator), nie tekst	nie
 src/ui/empirePanelSectionMap.ts	89	obywatele	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
 src/ui/empirePanelSectionMap.ts	95	ekonomia	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
 src/ui/empirePanelSectionMap.ts	96	ekonomia	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
@@ -285,10 +285,10 @@ src/ui/empirePanelSectionMap.ts	140	moc	slowo-pl	return	a	identyfikator/wartoś�
 src/ui/empirePanelSectionMap.ts	143	spichlerz	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
 src/ui/empirePanelSectionMap.ts	144	armia	slowo-pl+zgodny-z-PL	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
 src/ui/empirePanelSectionMap.ts	146	ekonomia	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
-src/ui/empirePanelSectionMap.ts	147	surowce	zgodny-z-PL	return	b	b: valueLabel / i18nValues KEYS	nie
-src/ui/entityCards/buildingAdapter.ts	87	Kamień	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 1	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/entityCards/buildingAdapter.ts	87	Brąz	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 2	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/entityCards/buildingAdapter.ts	87	Żelazo	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 3	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/empirePanelSectionMap.ts	147	surowce	zgodny-z-PL	empirePanelSectionMap.ts:147 (case, return klucza)	a	a: zwracany klucz sekcji (identyfikator), nie tekst	nie
+src/ui/entityCards/buildingAdapter.ts	87	Kamień	diakryt+slowo-pl+zgodny-z-PL	entityCards/buildingAdapter.ts:90 (valueLabel(EPOCH_LABEL[n]))	b	b: valueLabel(EPOCH_LABEL[n]) rysowany w entityCards/buildingAdapter.ts:90 (valueLabel(EPOCH_LABEL[n]))	tak
+src/ui/entityCards/buildingAdapter.ts	87	Brąz	diakryt+slowo-pl+zgodny-z-PL	entityCards/buildingAdapter.ts:90 (valueLabel(EPOCH_LABEL[n]))	b	b: valueLabel(EPOCH_LABEL[n]) rysowany w entityCards/buildingAdapter.ts:90 (valueLabel(EPOCH_LABEL[n]))	tak
+src/ui/entityCards/buildingAdapter.ts	87	Żelazo	diakryt+slowo-pl+zgodny-z-PL	entityCards/buildingAdapter.ts:90 (valueLabel(EPOCH_LABEL[n]))	b	b: valueLabel(EPOCH_LABEL[n]) rysowany w entityCards/buildingAdapter.ts:90 (valueLabel(EPOCH_LABEL[n]))	tak
 src/ui/entityCards/buildingAdapter.ts	141	nauka	slowo-pl+zgodny-z-PL	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
 src/ui/entityCards/buildingAdapter.ts	142	kultura	slowo-pl	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
 src/ui/entityCards/buildingAdapter.ts	143	zadowolenie	slowo-pl	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
@@ -331,9 +331,9 @@ src/ui/hud.ts	1370	skarbiec	slowo-pl+zgodny-z-PL	wlasciwosc act	a	identyfikator/
 src/ui/hud.ts	1403	spichlerz	slowo-pl	wlasciwosc act	a	identyfikator/wartość/klucz (kontekst: wlasciwosc act)	tak
 src/ui/hud.ts	1432	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/hud.ts	1433	nauka	slowo-pl+zgodny-z-PL	wlasciwosc act	a	identyfikator/wartość/klucz (kontekst: wlasciwosc act)	tak
-src/ui/hud.ts	1447	surowce	zgodny-z-PL	wlasciwosc act	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/hud.ts	1447	surowce	zgodny-z-PL	hud.ts:1447 (act)	a	a: klucz akcji (act), nie tekst UI	nie
 src/ui/hud.ts	1468	armia	slowo-pl+zgodny-z-PL	wlasciwosc act	a	identyfikator/wartość/klucz (kontekst: wlasciwosc act)	tak
-src/ui/hud.ts	1482	miasta	slowo-pl+zgodny-z-PL	wlasciwosc act	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/hud.ts	1482	miasta	slowo-pl+zgodny-z-PL	hud.ts:1482 (act)	a	a: klucz akcji (act), nie tekst UI	tak
 src/ui/hud.ts	1503	kultura	slowo-pl	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
 src/ui/hud.ts	1504	kultura	slowo-pl	wlasciwosc act	a	identyfikator/wartość/klucz (kontekst: wlasciwosc act)	tak
 src/ui/hud.ts	1512	religia	slowo-pl	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
@@ -376,11 +376,11 @@ src/ui/newGameFlow.ts	698	Dostepna	bez-znakow	newGameFlow.ts:697–699 pole badg
 src/ui/newGameFlow.ts	699	Epoka Zelaza	slowo-pl+zgodny-z-PL	newGameFlow.ts:2287 params.epoch = ep.name (wartość wysyłana do silnika); rysowana nazwa = epochName() → t(ng-epoch-*) (newGameFlow.ts:709–711)	a	a: wartość wewnętrzna wysyłana do silnika (params.epoch); rysowana nazwa tłumaczona osobnym kluczem	tak
 src/ui/newGameFlow.ts	699	Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.	slowo-pl+zgodny-z-PL	newGameFlow.ts:697–699 pole flavor: 0 odczytów; opis rysuje epochFlavor() → t(ng-epoch-*-flavor) (newGameFlow.ts:714–716, 1717)	a	a: wartość martwego pola flavor (nieczytana); rysowany opis jest tłumaczony osobnym kluczem	tak
 src/ui/newGameFlow.ts	699	Dostepna	bez-znakow	newGameFlow.ts:697–699 pole badge: 0 odczytów; kartę rysuje lokalna stała badge (newGameFlow.ts:1716)	a	a: wartość martwego pola badge (nieczytana); wyjątek jawny w TECHNICAL_EXCEPTIONS (tools/i18n-visible-text-lib.mjs)	tak
-src/ui/newGameFlow.ts	838	Standardowy	bez-znakow	operator ??	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
-src/ui/newGameFlow.ts	856	Standardowy	bez-znakow	operator ??	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	838	Standardowy	bez-znakow	newGameFlow.ts:838 → miastaPanstwaMenuForMapLabel (klucz zapytania)	a	a: fallback wartości/klucz wejściowy (nie rysowany literał); mapLabel jako argument zapytania silnika (newGameFlow.ts:839). rysowanie nazwy rozmiaru mapy: settingOptionText('map_size', p.mapSize), newGameFlow.ts:2351 → data-setting-map_size-opt-standardowy (locales/en/data.ftl:19)	tak
+src/ui/newGameFlow.ts	856	Standardowy	bez-znakow	newGameFlow.ts:856 → civTypesMenuForMapLabel (klucz zapytania)	a	a: fallback wartości/klucz wejściowy (nie rysowany literał); mapLabel jako argument zapytania silnika (newGameFlow.ts:857). rysowanie nazwy rozmiaru mapy: settingOptionText('map_size', p.mapSize), newGameFlow.ts:2351 → data-setting-map_size-opt-standardowy (locales/en/data.ftl:19)	tak
 src/ui/newGameFlow.ts	923	losowo	slowo-pl	stala humanDistanceMode	a	identyfikator/wartość/klucz (kontekst: stala humanDistanceMode)	tak
 src/ui/newGameFlow.ts	926	kamien	slowo-pl	stala selEpoch	a	identyfikator/wartość/klucz (kontekst: stala selEpoch)	tak
-src/ui/newGameFlow.ts	1286	Standardowy	bez-znakow	ConditionalExpression	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	1286	Standardowy	bez-znakow	newGameFlow.ts:1286 → mapSizeMenuLabel (klucz zapytania, newGameFlow.ts:1293)	a	a: fallback wartości/klucz wejściowy (nie rysowany literał); klucz mapSizeMenuLabel porównywany z zapytaniem (newGameCatalog.ts:498). rysowanie nazwy rozmiaru mapy: settingOptionText('map_size', p.mapSize), newGameFlow.ts:2351 → data-setting-map_size-opt-standardowy (locales/en/data.ftl:19)	tak
 src/ui/newGameFlow.ts	1739	Kontynenty	slowo-pl+zgodny-z-PL	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
 src/ui/newGameFlow.ts	1869	moc	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
 src/ui/newGameFlow.ts	1869	dominacja	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
@@ -404,8 +404,8 @@ src/ui/newGameFlow.ts	2240	Normalnie	slowo-pl	operator ||	b	b: dane data-setting
 src/ui/newGameFlow.ts	2241	Normalnie	slowo-pl	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
 src/ui/newGameFlow.ts	2242	Normalnie	slowo-pl	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
 src/ui/newGameFlow.ts	2243	Normalnie	slowo-pl	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
-src/ui/newGameFlow.ts	2249	Standardowy	bez-znakow	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
-src/ui/newGameFlow.ts	2251	Standardowy	bez-znakow	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	2249	Standardowy	bez-znakow	newGameFlow.ts:2249 → defaultMiastaPanstwaFromMapLabel (logika)	a	a: fallback wartości/klucz wejściowy (nie rysowany literał); argument logiki domyślnych miast (newGameFlow.ts:2249). rysowanie nazwy rozmiaru mapy: settingOptionText('map_size', p.mapSize), newGameFlow.ts:2351 → data-setting-map_size-opt-standardowy (locales/en/data.ftl:19)	tak
+src/ui/newGameFlow.ts	2251	Standardowy	bez-znakow	newGameFlow.ts:2251 (klucz zapytania)	a	a: fallback wartości/klucz wejściowy (nie rysowany literał); klucz zapytania (newGameFlow.ts:2251). rysowanie nazwy rozmiaru mapy: settingOptionText('map_size', p.mapSize), newGameFlow.ts:2351 → data-setting-map_size-opt-standardowy (locales/en/data.ftl:19)	tak
 src/ui/newGameFlow.ts	2335	🗺 Generowanie heksów mapy…	diakryt+slowo-pl	element tablicy	a	a: martwy kod (nieczytane pole), zob. miejsce użycia i wyjątek TECHNICAL_EXCEPTIONS	tak
 src/ui/newGameFlow.ts	2336	🌳 Rozmieszczanie terenu i lasów…	diakryt+spojnik+slowo-pl	element tablicy	a	a: martwy kod (nieczytane pole), zob. miejsce użycia i wyjątek TECHNICAL_EXCEPTIONS	tak
 src/ui/newGameFlow.ts	2337	🤖 Inicjalizacja frakcji AI…	slowo-pl	element tablicy	a	a: martwy kod (nieczytane pole), zob. miejsce użycia i wyjątek TECHNICAL_EXCEPTIONS	tak
@@ -495,16 +495,16 @@ src/ui/scienceHubSnapshotLogic.ts	53	Brąz	diakryt+slowo-pl+zgodny-z-PL	scienceH
 src/ui/scienceHubSnapshotLogic.ts	53	Żelazo	diakryt+slowo-pl+zgodny-z-PL	scienceHubSnapshotLogic.ts:95–107 (porównanie n.epoka === eraLabel); hubEpochLabel: 0 importerów poza plikiem	a	a: wartość wewnętrzna (id epoki) porównywana z polem silnika node.epoka; nie wychodzi do rysowania z tego modułu (eraLabel nie trafia do HubEntryDraft)	nie
 src/ui/scienceHubSnapshotLogic.ts	69	Kamień	diakryt+slowo-pl+zgodny-z-PL	scienceHubSnapshotLogic.ts:95–107 (porównanie n.epoka === eraLabel); hubEpochLabel: 0 importerów poza plikiem	a	a: wartość wewnętrzna (id epoki) porównywana z polem silnika node.epoka; nie wychodzi do rysowania z tego modułu (eraLabel nie trafia do HubEntryDraft)	nie
 src/ui/sciencePicker.ts	361	budynek	slowo-pl	wlasciwosc kind	a	identyfikator/wartość/klucz (kontekst: wlasciwosc kind)	tak
-src/ui/sciencePicker.ts	365	surowiec	slowo-pl+zgodny-z-PL	wlasciwosc kind	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/sciencePicker.ts	365	surowiec	slowo-pl+zgodny-z-PL	sciencePicker.ts:365 (pole kind)	a	a: wartość pola kind (identyfikator typu pozycji); etykieta z danych (zmienna sur), nie literał	tak
 src/ui/sciencePicker.ts	369	ulepszenie	slowo-pl	wlasciwosc kind	a	identyfikator/wartość/klucz (kontekst: wlasciwosc kind)	tak
 src/ui/sciencePicker.ts	444	budynek	slowo-pl	wlasciwosc kind	a	identyfikator/wartość/klucz (kontekst: wlasciwosc kind)	tak
 src/ui/sciencePicker.ts	451	ulepszenie	slowo-pl	wlasciwosc kind	a	identyfikator/wartość/klucz (kontekst: wlasciwosc kind)	tak
-src/ui/sciencePicker.ts	506	Kamień	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/sciencePicker.ts	506	Brąz	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/sciencePicker.ts	506	Żelazo	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/sideListHud.css.ts	121	w garnizonie	slowo-pl+zgodny-z-PL	wlasciwosc text	c	c: przeniesiona do Fluent w r2 (locales/{pl,en}/ui-b4.ftl) — po przeniesieniu nie jest już widoczna po polsku w EN	nie
-src/ui/sideListHud.css.ts	122	ufortyfikowana w polu	slowo-pl+zgodny-z-PL	wlasciwosc text	c	c: przeniesiona do Fluent w r2 (locales/{pl,en}/ui-b4.ftl) — po przeniesieniu nie jest już widoczna po polsku w EN	nie
-src/ui/sideListHud.css.ts	123	uśpiona	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc text	c	c: przeniesiona do Fluent w r2 (locales/{pl,en}/ui-b4.ftl) — po przeniesieniu nie jest już widoczna po polsku w EN	nie
+src/ui/sciencePicker.ts	506	Kamień	diakryt+slowo-pl+zgodny-z-PL	sciencePicker.ts:1387 (pętla EPOCH_ORDER, sciencePicker.ts:1385; valueLabel(ep))	b	b: valueLabel(ep z EPOCH_ORDER) rysowany w sciencePicker.ts:1387 (pętla EPOCH_ORDER, sciencePicker.ts:1385; valueLabel(ep))	tak
+src/ui/sciencePicker.ts	506	Brąz	diakryt+slowo-pl+zgodny-z-PL	sciencePicker.ts:1387 (pętla EPOCH_ORDER, sciencePicker.ts:1385; valueLabel(ep))	b	b: valueLabel(ep z EPOCH_ORDER) rysowany w sciencePicker.ts:1387 (pętla EPOCH_ORDER, sciencePicker.ts:1385; valueLabel(ep))	tak
+src/ui/sciencePicker.ts	506	Żelazo	diakryt+slowo-pl+zgodny-z-PL	sciencePicker.ts:1387 (pętla EPOCH_ORDER, sciencePicker.ts:1385; valueLabel(ep))	b	b: valueLabel(ep z EPOCH_ORDER) rysowany w sciencePicker.ts:1387 (pętla EPOCH_ORDER, sciencePicker.ts:1385; valueLabel(ep))	tak
+src/ui/sideListHud.css.ts	121	w garnizonie	slowo-pl+zgodny-z-PL	wlasciwosc text	c	c: PL tekst przed r2 w armyStatusBadge (sideListHud.css.ts:116-126); przeniesiony do Fluent w r2 (tx(slh-*), locales/{pl,en}/ui-b4.ftl). Poprawka opisu (zarzut 7, r4): armyStatusBadge nie ma wywołań produkcyjnych — jedyni wywołujący to scena harnessu (tools/dom-harness/i18n-panels-entry.ts:331) i narzędzie tools/dom-harness/run-level1a.mjs:694; produkcyjna plakietka armii to ARMY_STATUS_BADGE w armyListHud.ts:29-33 (alhd-*).	nie
+src/ui/sideListHud.css.ts	122	ufortyfikowana w polu	slowo-pl+zgodny-z-PL	wlasciwosc text	c	c: PL tekst przed r2 w armyStatusBadge (sideListHud.css.ts:116-126); przeniesiony do Fluent w r2 (tx(slh-*), locales/{pl,en}/ui-b4.ftl). Poprawka opisu (zarzut 7, r4): armyStatusBadge nie ma wywołań produkcyjnych — jedyni wywołujący to scena harnessu (tools/dom-harness/i18n-panels-entry.ts:331) i narzędzie tools/dom-harness/run-level1a.mjs:694; produkcyjna plakietka armii to ARMY_STATUS_BADGE w armyListHud.ts:29-33 (alhd-*).	nie
+src/ui/sideListHud.css.ts	123	uśpiona	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc text	c	c: PL tekst przed r2 w armyStatusBadge (sideListHud.css.ts:116-126); przeniesiony do Fluent w r2 (tx(slh-*), locales/{pl,en}/ui-b4.ftl). Poprawka opisu (zarzut 7, r4): armyStatusBadge nie ma wywołań produkcyjnych — jedyni wywołujący to scena harnessu (tools/dom-harness/i18n-panels-entry.ts:331) i narzędzie tools/dom-harness/run-level1a.mjs:694; produkcyjna plakietka armii to ARMY_STATUS_BADGE w armyListHud.ts:29-33 (alhd-*).	nie
 src/ui/sidePanelEventTabs.ts	26	dyplomacja	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
 src/ui/sidePanelEventTabs.ts	26	inne	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
 src/ui/sidePanelEventTabs.ts	50	kontrofert	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
@@ -543,14 +543,14 @@ src/ui/siegeMapPanel.ts	184	AI	zgodny-z-PL	operator +	a	a: nie-polski token tech
 src/ui/siegeMapPanel.ts	329	taran	slowo-pl	argument mkQ	a	identyfikator/wartość/klucz (kontekst: argument mkQ)	tak
 src/ui/techDiscoveryNotice.ts	516	[techDiscoveryNotice] Ścieżka entityCards (technologyAdapter+renderEntityCard) rzuciła wyjątek —	diakryt+slowo-pl	operator +	a	identyfikator/wartość/klucz (kontekst: operator +)	tak
 src/ui/techDiscoveryNotice.ts	517	fallback na starą implementację DOM-buildera:	diakryt+slowo-pl	operator +	a	identyfikator/wartość/klucz (kontekst: operator +)	tak
-src/ui/techTreeView.ts	115	Kamień	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/techTreeView.ts	115	Brąz	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/techTreeView.ts	115	Żelazo	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
-src/ui/techTreeView.ts	143	Kamień	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc epoka	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/techTreeView.ts	115	Kamień	diakryt+slowo-pl+zgodny-z-PL	techTreeView.ts:115 (EPOCH_ORDER, bez odwołań)	a	a: stała EPOCH_ORDER nieużywana w techTreeView.ts (jedyne trafienie: definicja :115); epoki rysowane z ZONES (techTreeView.ts:143-145)	tak
+src/ui/techTreeView.ts	115	Brąz	diakryt+slowo-pl+zgodny-z-PL	techTreeView.ts:115 (EPOCH_ORDER, bez odwołań)	a	a: stała EPOCH_ORDER nieużywana w techTreeView.ts (jedyne trafienie: definicja :115); epoki rysowane z ZONES (techTreeView.ts:143-145)	tak
+src/ui/techTreeView.ts	115	Żelazo	diakryt+slowo-pl+zgodny-z-PL	techTreeView.ts:115 (EPOCH_ORDER, bez odwołań)	a	a: stała EPOCH_ORDER nieużywana w techTreeView.ts (jedyne trafienie: definicja :115); epoki rysowane z ZONES (techTreeView.ts:143-145)	tak
+src/ui/techTreeView.ts	143	Kamień	diakryt+slowo-pl+zgodny-z-PL	techTreeView.ts:1075 (valueLabel(z.epoka), pasma ZONES)	b	b: valueLabel(z.epoka) rysowany w techTreeView.ts:1075 (valueLabel(z.epoka), pasma ZONES)	tak
 src/ui/techTreeView.ts	143	kamien	slowo-pl	wlasciwosc iconId	a	identyfikator/wartość/klucz (kontekst: wlasciwosc iconId)	tak
-src/ui/techTreeView.ts	144	Brąz	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc epoka	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/techTreeView.ts	144	Brąz	diakryt+slowo-pl+zgodny-z-PL	techTreeView.ts:1075 (valueLabel(z.epoka), pasma ZONES)	b	b: valueLabel(z.epoka) rysowany w techTreeView.ts:1075 (valueLabel(z.epoka), pasma ZONES)	tak
 src/ui/techTreeView.ts	144	braz	slowo-pl	wlasciwosc iconId	a	identyfikator/wartość/klucz (kontekst: wlasciwosc iconId)	tak
-src/ui/techTreeView.ts	145	Żelazo	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc epoka	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/techTreeView.ts	145	Żelazo	diakryt+slowo-pl+zgodny-z-PL	techTreeView.ts:1075 (valueLabel(z.epoka), pasma ZONES)	b	b: valueLabel(z.epoka) rysowany w techTreeView.ts:1075 (valueLabel(z.epoka), pasma ZONES)	tak
 src/ui/techTreeView.ts	270	od	zgodny-z-PL	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
 src/ui/techTreeView.ts	499	braz	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
 src/ui/techTreeView.ts	501	kamien	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
@@ -560,5 +560,14 @@ src/ui/wikiHubHud.ts	408	encyklopedia	slowo-pl	wlasciwosc tab	a	identyfikator/wa
 src/ui/wikiHubHud.ts	470	encyklopedia	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
 src/ui/wikiHubHud.ts	548	poradnik	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
 src/ui/wikiHubHud.ts	559	encyklopedia	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
-src/ui/sideListHud.css.ts	122	auto-eksploracja	ręcznie (luka skanera)	wlasciwosc text	c	c: przeniesiona do Fluent w r2 (locales/{pl,en}/ui-b4.ftl) — po przeniesieniu nie jest już widoczna po polsku w EN	nie
+src/ui/sideListHud.css.ts	122	auto-eksploracja	ręcznie (luka skanera)	wlasciwosc text	c	c: PL tekst przed r2 w armyStatusBadge (sideListHud.css.ts:116-126); przeniesiony do Fluent w r2 (tx(slh-*), locales/{pl,en}/ui-b4.ftl). Poprawka opisu (zarzut 7, r4): armyStatusBadge nie ma wywołań produkcyjnych — jedyni wywołujący to scena harnessu (tools/dom-harness/i18n-panels-entry.ts:331) i narzędzie tools/dom-harness/run-level1a.mjs:694; produkcyjna plakietka armii to ARMY_STATUS_BADGE w armyListHud.ts:29-33 (alhd-*).	nie
 src/ui/armyListHud.ts	33	auto-eksploracja	bez-znakow	wlasciwosc autoExplore (ARMY_STATUS_BADGE) → sideListBadgeHtml (armyListHud.ts:221)	c	c: przeniesiona w r3 do Fluent (alhd-auto-eksploracja w locales/{pl,en}/ui-panels3.ftl; EN „auto-exploring”). Pominięta w inwentaryzacji r2 (błąd r2: twierdzenie „pozostałe c: 0” było fałszywe), wykryta w r3 przy przeglądzie plakietek armii.	nie
+src/ui/newGameFlow.ts	2498	Standardowy	bez-znakow	newGameFlow.ts:2498 (currentQueryInput)	a	a: fallback wartości/klucz wejściowy (nie rysowany literał); fallback klucza wejściowego zapytań silnika (newGameFlow.ts:2498). rysowanie nazwy rozmiaru mapy: settingOptionText('map_size', p.mapSize), newGameFlow.ts:2351 → data-setting-map_size-opt-standardowy (locales/en/data.ftl:19)	tak
+rust-port/engine/data/derived/building-cost-params.json	40	Cegła	dane (JSON DTO)	formatResourceUpkeepSummary k04-stock.ts:94 (użycie k04d-gospodarka.ts:113); buildingStockCostChipsHtml k04-stock.ts:108-111; k04b-stock.ts:38,101; k04b-queue.ts:131; stockResourceText k04-stock.ts:76-81	c	c: etykieta surowca z DTO (magazyn.etykiety) bez klucza UI w r3 → w EN zostawała polska. Poprawka r4 (zarzut 2): klucz stock-resource-<slug> w locales/pl/common.ftl i locales/en/common.ftl, mechanizm stockResourceText (k04-stock.ts:76-81); mutacja M13; scena stock-resource-labels. Klucz: cegla.	nie
+rust-port/engine/data/derived/building-cost-params.json	41	Ceramika	dane (JSON DTO)	formatResourceUpkeepSummary k04-stock.ts:94 (użycie k04d-gospodarka.ts:113); buildingStockCostChipsHtml k04-stock.ts:108-111; k04b-stock.ts:38,101; k04b-queue.ts:131; stockResourceText k04-stock.ts:76-81	c	c: etykieta surowca z DTO (magazyn.etykiety) bez klucza UI w r3 → w EN zostawała polska. Poprawka r4 (zarzut 2): klucz stock-resource-<slug> w locales/pl/common.ftl i locales/en/common.ftl, mechanizm stockResourceText (k04-stock.ts:76-81); mutacja M13; scena stock-resource-labels. Klucz: ceramika.	nie
+rust-port/engine/data/derived/building-cost-params.json	42	Brąz	dane (JSON DTO)	formatResourceUpkeepSummary k04-stock.ts:94 (użycie k04d-gospodarka.ts:113); buildingStockCostChipsHtml k04-stock.ts:108-111; k04b-stock.ts:38,101; k04b-queue.ts:131; stockResourceText k04-stock.ts:76-81	c	c: etykieta surowca z DTO (magazyn.etykiety) bez klucza UI w r3 → w EN zostawała polska. Poprawka r4 (zarzut 2): klucz stock-resource-<slug> w locales/pl/common.ftl i locales/en/common.ftl, mechanizm stockResourceText (k04-stock.ts:76-81); mutacja M13; scena stock-resource-labels. Klucz: braz.	nie
+rust-port/engine/data/derived/building-cost-params.json	43	Żelazo	dane (JSON DTO)	formatResourceUpkeepSummary k04-stock.ts:94 (użycie k04d-gospodarka.ts:113); buildingStockCostChipsHtml k04-stock.ts:108-111; k04b-stock.ts:38,101; k04b-queue.ts:131; stockResourceText k04-stock.ts:76-81	c	c: etykieta surowca z DTO (magazyn.etykiety) bez klucza UI w r3 → w EN zostawała polska. Poprawka r4 (zarzut 2): klucz stock-resource-<slug> w locales/pl/common.ftl i locales/en/common.ftl, mechanizm stockResourceText (k04-stock.ts:76-81); mutacja M13; scena stock-resource-labels. Klucz: zelazo.	nie
+rust-port/engine/data/derived/building-cost-params.json	44	Stal	dane (JSON DTO)	formatResourceUpkeepSummary k04-stock.ts:94 (użycie k04d-gospodarka.ts:113); buildingStockCostChipsHtml k04-stock.ts:108-111; k04b-stock.ts:38,101; k04b-queue.ts:131; stockResourceText k04-stock.ts:76-81	c	c: etykieta surowca z DTO (magazyn.etykiety) bez klucza UI w r3 → w EN zostawała polska. Poprawka r4 (zarzut 2): klucz stock-resource-<slug> w locales/pl/common.ftl i locales/en/common.ftl, mechanizm stockResourceText (k04-stock.ts:76-81); mutacja M13; scena stock-resource-labels. Klucz: stal.	nie
+rust-port/engine/data/derived/building-cost-params.json	47	Węgiel	dane (JSON DTO)	formatResourceUpkeepSummary k04-stock.ts:94 (użycie k04d-gospodarka.ts:113); buildingStockCostChipsHtml k04-stock.ts:108-111; k04b-stock.ts:38,101; k04b-queue.ts:131; stockResourceText k04-stock.ts:76-81	c	c: etykieta surowca z DTO (magazyn.etykiety) bez klucza UI w r3 → w EN zostawała polska. Poprawka r4 (zarzut 2): klucz stock-resource-<slug> w locales/pl/common.ftl i locales/en/common.ftl, mechanizm stockResourceText (k04-stock.ts:76-81); mutacja M13; scena stock-resource-labels. Klucz: wegiel.	nie
+src/ui/cityPanel/k01a-fundament.ts	636	stal	slowo-pl	element tablicy (lista slugów surowców)	a	a: identyfikator (slug surowca) w tablicy kluczy; nie jest rysowany. Wiersz dopisany w r4: klucz „Stal” z PL-katalogu (zarzut 2) czyni „stal” wykrywalnym; wpis allow.json (tools/i18n-visible-text.allow.json)	tak
+src/ui/cityPanel/k05b-chipy.ts	126	stal	slowo-pl	wlasciwosc Stal (mapa etykieta→slug)	a	a: wartość-identyfikator (slug „stal”) w mapie etykieta→slug; etykieta „Stal” jest kluczem (nierysowany). Wiersz dopisany w r4 (zarzut 2); wpis allow.json	tak

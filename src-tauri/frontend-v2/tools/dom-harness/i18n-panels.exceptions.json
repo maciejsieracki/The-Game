@@ -304,22 +304,22 @@
     {
       "scene": "army-status-badges",
       "text": "w garnizonie",
-      "reason": "Plakietka stanu armii (armyStatusBadge + sideListBadgeHtml) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
+      "reason": "Plakietka stanu armii (scena używa armyStatusBadge + sideListBadgeHtml z sideListHud.css.ts; produkcyjnie ARMY_STATUS_BADGE w armyListHud.ts:29-33) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
     },
     {
       "scene": "army-status-badges",
       "text": "ufortyfikowana w polu",
-      "reason": "Plakietka stanu armii (armyStatusBadge + sideListBadgeHtml) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
+      "reason": "Plakietka stanu armii (scena używa armyStatusBadge + sideListBadgeHtml z sideListHud.css.ts; produkcyjnie ARMY_STATUS_BADGE w armyListHud.ts:29-33) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
     },
     {
       "scene": "army-status-badges",
       "text": "uśpiona",
-      "reason": "Plakietka stanu armii (armyStatusBadge + sideListBadgeHtml) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
+      "reason": "Plakietka stanu armii (scena używa armyStatusBadge + sideListBadgeHtml z sideListHud.css.ts; produkcyjnie ARMY_STATUS_BADGE w armyListHud.ts:29-33) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
     },
     {
       "scene": "stock-resource-labels",
-      "text": "−3 Drewno · −2 Kamień · −1 Złoto (surowiec)",
-      "reason": "Etykiety surowców kosztu (formatResourceUpkeepSummary → stockResourceText, k04-stock.ts) są rysowane przy render() panelu miasta; main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), więc po przełączeniu zostaje polski tekst do ponownego rysowania. Dodane w r2 (zarzut 2/K6), pozycja 23 (odświeżanie widoków); r3: dodano surowiec zloto (zarzut 1)."
+      "text": "−3 Drewno · −2 Kamień · −1 Złoto (surowiec) · −1 Brąz · −2 Żelazo · −1 Cegła · −1 Ceramika · −1 Stal · −4 Węgiel",
+      "reason": "Etykiety surowców kosztu (formatResourceUpkeepSummary → stockResourceText, k04-stock.ts) są rysowane przy render() panelu miasta; main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), więc po przełączeniu zostaje polski tekst do ponownego rysowania. Dodane w r2 (zarzut 2/K6), pozycja 23 (odświeżanie widoków); r3: dodano surowiec zloto (zarzut 1); r4: dodano braz, zelazo, cegla, ceramika, stal, wegiel (zarzut 2)."
     },
     {
       "scene": "army-list-autoexplore",
