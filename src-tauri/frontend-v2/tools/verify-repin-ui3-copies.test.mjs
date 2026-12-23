@@ -500,3 +500,32 @@ test('M23: gołe „Nazwa,” ze znakiem „−” w bloku importu portu, brak w
     rmSync(ctx.dir, { recursive: true, force: true });
   }
 });
+
+// Obrona r3 (zarzut 1 Evaluatora r3): linia ciała zdublowana jako import PO OBU STRONACH. `aiCivSelectionCap,` stoi raz
+// w bloku import { … } portu i raz w bloku weba (pin 9b019a7d8), więc sama obecność w bloku przepuszcza wpis „+”.
+// Liczność (nadmiar portu nad web = 0) musi go odrzucić. Wpis jest w klasie IMP-, więc przechodzi kontrolę znaku i liczby klas.
+test('M24: gołe „Nazwa,” ze znakiem „+” w klasie IMP, zdublowane w blokach importu portu i weba, czerwieni liczność KLASA-TREŚĆ', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      const i = ngfIndex(o, 'PORT-kod-lokalny');
+      assert.ok(i >= 0, 'brak wpisu PORT-kod-lokalny w newGameFlow.ts');
+      // Klasa IMP-dto-zamiast-game ma już uzasadnienie, więc czerwień pochodzi wyłącznie z kontroli treści/liczności.
+      f.odziedziczone[i][1] = '  aiCivSelectionCap,';
+      f.odziedziczone[i][2] = 'IMP-dto-zamiast-game';
+      f.odziedziczoneKlasy['PORT-kod-lokalny'] -= 1;
+      f.odziedziczoneKlasy['IMP-dto-zamiast-game'] += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    // Kontrola obecności przepuszcza wpis (linia jest w bloku importu portu) …
+    assert.doesNotMatch(r.out, /w klasie IMP-dto-zamiast-game nie jest linią importu/);
+    // … a liczność go wychwytuje: nadmiar w blokach importu portu nad web wynosi 0.
+    assert.match(r.out, /KLASA-TREŚĆ src\/ui\/newGameFlow\.ts \(portDomUI3B\): specyfikator „aiCivSelectionCap,” \(\+\) wpisany 1 raz\(y\) w klasie IMP-, a nadmiarowych wystąpień w blokach import \{ … \} jest 0/);
+    assert.doesNotMatch(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
