@@ -4216,3 +4216,8 @@ Konsekwencje dla kolejki:
 - I1 (DEC-5): wynik automatycznej bitwy POWTARZALNY przy tym samym stanie (ziarno w sejwie). To świadome odstępstwo od webu, który losuje przy każdym rozstrzygnięciu. Wzory i szanse jak w webie.
 - I2 (DEC-8): migracja id w starych sejwach WSTRZYMANA do wydania. D6-10/11 zablokowane.
 - Orkiestrator (parytet, bez pytania): DEC-2 atak AI/barbarzyńców na jednostkę gracza otwiera ręczną bitwę w trakcie tury jak web. Techniczne: DEC-1 OwnerRef, DEC-3 kolejność faz wg pinu, DEC-4 sesja AI vs AI tylko testowa, DEC-7 ekonomia miast w D6-17.
+
+## 2026-12-23 — decyzje (orkiestrator + właściciel)
+- TECHNICZNA: limit render_session 500 000 B obowiązuje dla każdego typu świata, także w późnej grze (D3-24 RENDER-PAYLOAD-WYSPY: V2, rzeki jako indeksy + słownik hexState; przed D3-7).
+- TECHNICZNA: D6 — akceptacja bazy wyników testów per SHA (baseline-per-SHA) przy porównaniach przed/po.
+- WŁAŚCICIEL (ABC 2026-12-23, z D5-13 I18N-EN-PRZEGLAD): (1) odmiana liczebników PL poprawiona mimo webu („22 jednostki”) — świadome odstępstwo tekstowe; (2) EN = brytyjski; (3) numer P-PRACA-ULEPSZENIA-… usunięty z tekstów UI w PL i EN — odstępstwo tekstowe; (4) Ład=Harmony i Porządek=Order to dwa różne pojęcia.
