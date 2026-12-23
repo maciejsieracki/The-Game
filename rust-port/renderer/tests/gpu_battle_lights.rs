@@ -200,6 +200,7 @@ mod gpu {
             colors: vec![ALBEDO],
             material: BatchMaterial::lambert_flat(),
             render_order: 0,
+            sort_center: None,
         }
     }
 

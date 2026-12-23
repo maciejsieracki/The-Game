@@ -44,7 +44,10 @@
 //! `side` / `renderOrder` as in the material and node.
 
 use super::context::GpuContext;
-use super::draw::{render_batches, BatchMaterial, BatchTopology, FaceSide, MeshBatch, Shading};
+use super::draw::{
+    geometry_bounds_center, render_batches, BatchMaterial, BatchTopology, FaceSide, MeshBatch,
+    Shading,
+};
 use super::error::GpuError;
 use super::image::RgbaImage;
 use super::lighting::SceneLights;
@@ -161,6 +164,7 @@ fn mesh_batch(
         colors: vec![material.linear_color().to_f32()],
         material: bm,
         render_order: mesh.render_order,
+        sort_center: geometry_bounds_center(&mesh.positions),
     })
 }
 

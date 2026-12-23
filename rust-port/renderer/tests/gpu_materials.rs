@@ -193,6 +193,7 @@ fn batch(
         colors: vec![color],
         material: m,
         render_order: 0,
+        sort_center: None,
     }
 }
 
