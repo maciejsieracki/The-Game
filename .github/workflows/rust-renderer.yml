@@ -25,8 +25,7 @@ concurrency:
 # `report` in tests/gpu_probe.rs) when no adapter exists.  libtest captures the
 # print!/eprint! macros, so the line stays visible in a plain `cargo test` run
 # without --nocapture.  The gpu test steps fail on such a line, so a missing
-# lavapipe cannot pass silently.  Known gap: an `eprintln!` skip inside a passing test
-# is captured by libtest and does not reach this log (tests/gpu_battle_lights.rs).
+# lavapipe cannot pass silently.
 # A Windows job (DX12/WARP adapter) is intentionally NOT part of this scaffold;
 # it belongs to the embedding spike RR-T1 and needs owner authorization, like
 # the Windows job of rust-engine.yml.
@@ -214,8 +213,10 @@ jobs:
       # 0.63 / 0.9871 (medium: 0.17 / 0.9913 and 0.14 / 0.9927);
       # worst ROI SSIM 0.9692 unit@12,5 (medium 0.9673 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today 31 of the 34 scenes of `run.sh --list-scenes` (the other
-      # three: fog_edge, clouds_low, clouds_medium). `animals` joined
+      # high, today all 42 scenes of `run.sh --list-scenes`. clouds_low and
+      # clouds_medium set their own lower quality, so web and Rust draw them
+      # without MSAA: their reference is llvmpipe with 0 samples
+      # (reference.mjs). `animals` joined
       # with the llvmpipe reference: its cattle ROI animal@10,8 (20x19 px, 4
       # SSIM windows) had SSIM 0.8597 < 0.90 against SwiftShader and has
       # 0.9522 now (tools/web_compare/README.md). The four wonders* scenes
@@ -226,11 +227,16 @@ jobs:
       # stack:101; labels_max, 4K window: 0.9401 plate:101, was 0.8953
       # against SwiftShader). cities-size (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223)
       # joined the list as well, and so did the three overlay scenes of
-      # R-CLAUDE-R3D-SCENA-STREFY-20261223.
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 34 scenes)
+      # R-CLAUDE-R3D-SCENA-STREFY-20261223, fog_edge and shore. `rivers`
+      # has river ROIs since R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223 (close-up,
+      # 14 ROIs, worst SSIM 0.9791; without the rivers 10 of them fail). The four scenes of
+      # R-CLAUDE-R3D-D1-SCENY-4-20261223 (0.34-0.78 / 0.9863-0.9918) joined with
+      # that topic; the last three run tools/web_compare/engine_inputs
+      # (civ-engine, built on first use).
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 42 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |

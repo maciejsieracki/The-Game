@@ -39,6 +39,17 @@ Rust pixel not, inside a light web blob — see "Cloud mask and SSIM windows").
 |---|---|---|
 | medium | Chromium on SwiftShader (ANGLE `swiftshader`) | 0 |
 | high | Chromium on Mesa llvmpipe (ANGLE `gl-egl`) | 4 |
+| high, scene with its own lower quality (`clouds_low`, `clouds_medium`) | Chromium on Mesa llvmpipe (ANGLE `gl-egl`) | 0 |
+
+The run quality picks the rasteriser, the quality the scene is drawn at picks
+the sample count: the web page multisamples only at `renderQuality: 'high'`,
+and these two scenes set `low` / `medium` in `scene.json` (`opts`). They are
+listed by name in `reference.mjs` (`SCENE_QUALITY`). A scene drawn at another
+`renderQuality` than the list says, or with another sample count, is a FAIL in
+both directions; another scene cannot leave MSAA through its `scene.json`.
+Measured in high 2026-12-23, masked MAE / BAD% / SSIM: `clouds_low` 0.12 /
+0.13 / 0.9978, `clouds_medium` 0.14 / 0.11 / 0.9980, worst ROI SSIM 0.9963 and
+0.9975 (cloud@2#0); both negatives of each scene fail.
 
 One definition: `reference.mjs`. After the frame, `entry.ts` reads the WebGL
 renderer string and `SAMPLES` of the very context that drew it;
@@ -53,7 +64,7 @@ diagnosis: the metrics are printed, the scene FAILs.
 
 Why: SwiftShader breaks 0.90 against llvmpipe on a small object without any
 Rust (see "Small objects in high"). In high no frame metric of the 24
-scenes is worse on llvmpipe. 53 of the 191 ROIs have at least one worse
+scenes of that measurement is worse on llvmpipe. 53 of their 191 ROIs have at least one worse
 metric (unrounded values), all within the thresholds: 29 in `clouds` (SSIM
 only, by at most 0.0022) and 24 in the other scenes, two of them by less than
 0.00004 SSIM (`borders` border0@9,8>8,9, `hills` hill@14,12), five in the
@@ -79,8 +90,9 @@ exceptions listed there.
 
 ## Measurement (2026-12-23, Mesa 25.2.8, Chromium 159, 640 × 400)
 
-Every value is MAE / BAD% / SSIM, from one run on the same base (after
-DEKOR-PARYTET); the worst ROI is the one with the lowest SSIM. Older tables
+Every value is MAE / BAD% / SSIM; all rows were measured again in one run per
+quality with all 42 scenes in the list; the worst ROI is the one with the
+lowest SSIM. Older tables
 of this file (2026-12-22) described earlier renderer states and were removed;
 they are in the git history. Two web runs of the same page give identical
 PNGs in both qualities.
@@ -90,7 +102,7 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 | scene | FULL | MASKED | worst ROI | result |
 |---|---|---|---|---|
 | terrain | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | — | PASS |
-| rivers | 0.20 / 0.08 / 0.9951 | 0.20 / 0.08 / 0.9952 | — | PASS |
+| rivers | 0.13 / 0.16 / 0.9898 | 0.13 / 0.16 / 0.9898 | river@16,5 0.38 / 0.55 / 0.9778 | PASS |
 | fog | 0.26 / 0.14 / 0.9954 | 0.26 / 0.14 / 0.9954 | — | PASS |
 | cities | 0.17 / 0.17 / 0.9913 | 0.17 / 0.17 / 0.9913 | city@12,5 0.67 / 0.27 / 0.9910 | PASS |
 | units | 0.14 / 0.15 / 0.9927 | 0.14 / 0.15 / 0.9927 | unit@15,7 0.78 / 0.53 / 0.9673 | PASS |
@@ -98,7 +110,7 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 | improvements | 0.10 / 0.12 / 0.9937 | 0.10 / 0.12 / 0.9937 | improvement@10,8 0.31 / 0.41 / 0.9829 | PASS |
 | resources | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | resource@10,8 0.09 / 0.13 / 0.9928 | PASS |
 | villages | 0.13 / 0.16 / 0.9912 | 0.13 / 0.16 / 0.9912 | village@12,5 0.24 / 0.37 / 0.9870 | PASS |
-| coast | 0.11 / 0.13 / 0.9933 | 0.11 / 0.13 / 0.9933 | coast@8,8 0.12 / 0.13 / 0.9922 | PASS |
+| coast | 0.11 / 0.13 / 0.9933 | 0.11 / 0.13 / 0.9933 | waterPool@22,4 0.45 / 0.74 / 0.9815 | PASS |
 | clouds | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | cloud@2#0 0.43 / 0.14 / 0.9786 | PASS |
 | selection | 0.12 / 0.12 / 0.9928 | 0.12 / 0.12 / 0.9928 | route 0.31 / 0.18 / 0.9908 | PASS |
 | borders | 0.11 / 0.10 / 0.9937 | 0.11 / 0.10 / 0.9937 | border0@11,8>11,9 0.97 / 0.31 / 0.9028 | PASS |
@@ -110,16 +122,25 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 | wonders_b | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | wonder@10,10 0.37 / 0.72 / 0.9759 | PASS |
 | wonders_c | 0.12 / 0.15 / 0.9910 | 0.12 / 0.15 / 0.9910 | wonder@12,10 0.41 / 0.08 / 0.9775 | PASS |
 | wonders_d | 0.11 / 0.15 / 0.9912 | 0.11 / 0.15 / 0.9912 | wonder@12,5 0.13 / 0.22 / 0.9684 | PASS |
+| cities-size | 0.22 / 0.11 / 0.9934 | 0.22 / 0.11 / 0.9934 | city@12,5 0.46 / 0.48 / 0.9758 | PASS |
 | units_era | 0.14 / 0.15 / 0.9926 | 0.14 / 0.15 / 0.9926 | unit@15,7 0.89 / 0.75 / 0.9637 | PASS |
 | units_era_b | 0.14 / 0.15 / 0.9927 | 0.14 / 0.15 / 0.9927 | unit@15,7 0.80 / 0.54 / 0.9697 | PASS |
 | units_era_c | 0.14 / 0.15 / 0.9928 | 0.14 / 0.15 / 0.9928 | unit@15,7 0.80 / 0.59 / 0.9714 | PASS |
+| fog_edge | 0.30 / 0.44 / 0.9917 | 0.30 / 0.44 / 0.9917 | edge_visible_explored 0.35 / 0.39 / 0.9753 | PASS |
+| clouds_low | 0.21 / 0.20 / 0.9954 | 0.21 / 0.20 / 0.9954 | cloud@2#0 0.44 / 0.15 / 0.9783 | PASS |
+| clouds_medium | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | cloud@2#0 0.43 / 0.14 / 0.9786 | PASS |
+| shore | 0.11 / 0.08 / 0.9961 | 0.10 / 0.08 / 0.9960 | shore@12,14 0.21 / 0.29 / 0.9890 | PASS |
+| fog_objects | 0.11 / 0.10 / 0.9935 | 0.11 / 0.10 / 0.9935 | fog_object@7,4 0.48 / 0.60 / 0.9796 | PASS |
+| borders_multi | 0.16 / 0.13 / 0.9923 | 0.16 / 0.13 / 0.9923 | contact1-2@11,8>12,8 0.26 / 0.11 / 0.9733 | PASS |
+| unit_moved | 0.26 / 0.21 / 0.9928 | 0.26 / 0.21 / 0.9929 | unit_figure 2.00 / 2.36 / 0.9597 | PASS |
+| unit_march | 0.15 / 0.16 / 0.9905 | 0.15 / 0.16 / 0.9905 | left_hex@10,12 0.22 / 0.26 / 0.9772 | PASS |
 
 High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 
 | scene | FULL | MASKED | worst ROI | result |
 |---|---|---|---|---|
 | terrain | 0.78 / 0.11 / 0.9862 | 0.78 / 0.11 / 0.9862 | — | PASS |
-| rivers | 0.63 / 0.01 / 0.9879 | 0.63 / 0.01 / 0.9879 | — | PASS |
+| rivers | 0.47 / 0.04 / 0.9905 | 0.47 / 0.04 / 0.9905 | river@8,9 1.29 / 0.00 / 0.9791 | PASS |
 | fog | 0.64 / 0.11 / 0.9898 | 0.64 / 0.11 / 0.9898 | — | PASS |
 | cities | 0.65 / 0.03 / 0.9880 | 0.65 / 0.03 / 0.9880 | city@10,8 1.41 / 0.02 / 0.9821 | PASS |
 | units | 0.63 / 0.02 / 0.9871 | 0.63 / 0.02 / 0.9871 | unit@12,5 1.60 / 0.00 / 0.9692 | PASS |
@@ -127,7 +148,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | improvements | 0.58 / 0.02 / 0.9878 | 0.58 / 0.02 / 0.9878 | improvement@10,8 1.68 / 0.00 / 0.9513 | PASS |
 | resources | 0.57 / 0.02 / 0.9881 | 0.57 / 0.02 / 0.9881 | resource@12,5 0.39 / 0.00 / 0.9677 | PASS |
 | villages | 0.60 / 0.02 / 0.9877 | 0.60 / 0.02 / 0.9877 | village@13,10 1.48 / 0.00 / 0.9714 | PASS |
-| coast | 0.65 / 0.02 / 0.9884 | 0.65 / 0.02 / 0.9884 | coast@15,8 1.18 / 0.00 / 0.9803 | PASS |
+| coast | 0.65 / 0.02 / 0.9884 | 0.65 / 0.02 / 0.9884 | waterPool@22,2 0.96 / 0.00 / 0.9640 | PASS |
 | clouds | 0.78 / 0.11 / 0.9862 | 0.78 / 0.11 / 0.9862 | cloud@174#0 0.81 / 0.00 / 0.9800 | PASS |
 | selection | 0.62 / 0.03 / 0.9881 | 0.62 / 0.03 / 0.9881 | route 1.07 / 0.02 / 0.9821 | PASS |
 | borders | 0.59 / 0.03 / 0.9880 | 0.59 / 0.03 / 0.9880 | border1@13,5>13,6 2.28 / 0.35 / 0.9309 | PASS |
@@ -139,9 +160,24 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | wonders_b | 0.50 / 0.02 / 0.9896 | 0.49 / 0.02 / 0.9896 | wonder@10,10 1.52 / 0.00 / 0.9808 | PASS |
 | wonders_c | 0.46 / 0.02 / 0.9897 | 0.46 / 0.02 / 0.9897 | wonder@15,7 2.57 / 0.00 / 0.9572 | PASS |
 | wonders_d | 0.47 / 0.02 / 0.9894 | 0.47 / 0.02 / 0.9894 | wonder@10,10 1.67 / 0.04 / 0.9494 | PASS |
+| cities-size | 0.71 / 0.02 / 0.9882 | 0.71 / 0.02 / 0.9882 | city@15,7 2.10 / 0.15 / 0.9577 | PASS |
 | units_era | 0.63 / 0.03 / 0.9871 | 0.63 / 0.03 / 0.9871 | unit@12,5 1.63 / 0.12 / 0.9690 | PASS |
 | units_era_b | 0.63 / 0.03 / 0.9873 | 0.63 / 0.03 / 0.9873 | unit@15,7 1.36 / 0.03 / 0.9719 | PASS |
 | units_era_c | 0.63 / 0.02 / 0.9873 | 0.63 / 0.02 / 0.9873 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS |
+| fog_edge | 0.55 / 0.39 / 0.9886 | 0.55 / 0.39 / 0.9886 | edge_visible_explored 0.49 / 0.22 / 0.9932 | PASS |
+| clouds_low | 0.12 / 0.13 / 0.9978 | 0.12 / 0.13 / 0.9978 | cloud@2#0 0.21 / 0.10 / 0.9963 | PASS |
+| clouds_medium | 0.14 / 0.11 / 0.9980 | 0.14 / 0.11 / 0.9980 | cloud@2#0 0.15 / 0.00 / 0.9975 | PASS |
+| shore | 0.50 / 0.01 / 0.9914 | 0.50 / 0.01 / 0.9913 | shore@15,14 0.96 / 0.00 / 0.9857 | PASS |
+| fog_objects | 0.34 / 0.04 / 0.9918 | 0.34 / 0.04 / 0.9918 | fog_object@7,4 1.42 / 0.12 / 0.9566 | PASS |
+| borders_multi | 0.78 / 0.03 / 0.9863 | 0.78 / 0.03 / 0.9863 | contact0-1@12,6>12,7 1.19 / 0.00 / 0.9695 | PASS |
+| unit_moved | 0.60 / 0.06 / 0.9884 | 0.60 / 0.06 / 0.9884 | unit_figure 3.08 / 0.41 / 0.9418 | PASS |
+| unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
+
+All 42 scenes of `run.sh --list-scenes` are on the high list of CI.
+`clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
+(see "Reference rasteriser"). The scenes without a row above have their results
+in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
+`worker_fields`.
 
 Negatives (`WEB_COMPARE_DROP_OBJECT=1`, first object missing in Rust only);
 every one is a FAIL (rc 1) by the ROI, while the whole frame still passes.
@@ -171,9 +207,9 @@ Margin = 0.90 − SSIM of the failing ROI:
 | units_era_c | unit@10,8 | 4.83 / 7.80 / 0.6918 | 0.9777 | 0.2082 | 5.26 / 9.70 / 0.6681 | 0.2319 |
 
 (`clouds` fails in 2 ROIs, `borders` in 24; the first is shown.) `terrain`,
-`rivers`, `fog` and `large` have no object to drop. Leaving out the rivers
-(`WEB_COMPARE_NO_RIVERS=1`) in `rivers` is NOT caught by the frame thresholds:
-masked 0.65 / 0.04 / 0.9877 in high, 0.22 / 0.11 / 0.9949 in medium.
+`fog` and `large` have no object to drop. Leaving out the rivers
+(`WEB_COMPARE_NO_RIVERS=1`) in `rivers` is caught by the river ROIs, see
+"River ROIs"; the frame thresholds alone still do not catch it.
 
 Not every single object is caught either (each map object left out alone,
 experiment 2026-12-23). In high these pass: `resources` ore (SSIM 0.9386) and
@@ -232,7 +268,7 @@ MSAA and show as blended strips instead of all-or-nothing rows.
 | scene | input (same on both sides) |
 |---|---|
 | `terrain` | base 24 × 16 fixture, fog off (the scene above) |
-| `rivers` | `fixture::river_map` 24 × 16 |
+| `rivers` | `fixture::river_map` 24 × 16, close-up (`camDist × 0.3`) on the lower course and mouth of the first river, river ROIs (see "River ROIs") |
 | `fog` | base map under the fixture fog: `q < 8` visible, else `r < 8` explored, else unexplored (web `setFog(visible, explored ⊇ visible)`; Rust `apply_fog_of_war` + `fog_of_war_batches`, `RiverFog::from_sets`, backdrop hidden → clear `FOG_HIDDEN_COLOR`, no scene fog) |
 | `cities` | base map + 3 cities (owner 0 player outline, owner 1 war outline, owner 2 none; population 4 / 6 / 2) with their stat badges (default `CityRenderOptions` of the web: `civIconId 'grecy'`, `ownerColor(ownerId)`, era 1, no production / growth, not a capital) |
 | `units` | base map + 4 `Wojownik` (`maczuga`) tokens with stat plates: owner 0 ruch 2/2, owner 0 ruch 1/2, owner 1 ruch 2/2, owner 2 ruch 0/2, HP full |
@@ -271,7 +307,7 @@ The scene list is now the one-line `const SCENES` of
 | `improvements` | `hex.ulepszenia` farma / kamieniolom / droga / kopalnia_miedzi on 4 flat hexes (`map.json` + `hexState`) | one per hex | first improvement left out |
 | `resources` | `hex.nakladka` zloze_konia / zloze_rudy / zloze_gliny on 3 flat hexes | one per hex | horse deposit left out (the clay pit alone is not caught: ROI SSIM 0.9018 medium / 0.9195 high) |
 | `villages` | `wioska.istnieje` / `village_present` on 3 flat hexes | one per hex | first village left out |
-| `coast` | the base map, close-up on 3 land hexes next to water | hex prism box × 1.25 | first coast hex flooded (deep sea) |
+| `coast` | the base map, close-up on 3 land hexes next to water | hex prism box × 1.25; one per `waterPool` instance in the frame (see "Coast layers") | first coast hex flooded (deep sea); `WEB_COMPARE_DROP_COAST=<layer>` |
 | `clouds` | the base map, start camera (`addRobloxSkyDecor`, medium) | one per cloud puff in the frame | first puff left out |
 | `clouds_low` | as `clouds`, `renderQuality`/`mapDetailQuality` low (`scene.json` `opts`; `robloxLite` → 14 clouds) | one per cloud puff in the frame | first puff left out; `WEB_COMPARE_WRONG_CLOUDS=1`: clouds of the other `robloxLite` (ROIs over both sets) |
 | `clouds_medium` | as `clouds`, both qualities medium (small map: not lite, 36 clouds) | one per cloud puff in the frame | as `clouds_low` |
@@ -378,7 +414,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-31 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 42 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -614,6 +650,37 @@ The units are small at this zoom (~15 px): the ROI catches a missing unit,
 not reliably a swapped variant of similar size; the variant itself is
 pinned by the K1 table test.
 
+## City size scene (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223)
+
+`cities-size`: the look of a city by population and era. The web picks era =
+`getEra(ownerId) ?? 1` and level = population clamped to 1–10
+(`render/cities.ts:517-518`), then the bronze model from era 2 on
+(`buildMiastoBraz`, Roman set for `rzym`, Greek set for every other
+civilisation), else the stone age model (`buildMiastoKamien`, size phase by
+level), `render/cities.ts:233-253`. Rust: `city_variant`
+(`models::cities::renderer`), table test
+`city_variant_follows_web_population_era_table`.
+
+Six cities on flat hexes, one owner each, so each has its own era
+(`scene.json` `cityEra` → `getEra`), close-up camera of `cities`:
+
+| ROI | owner | population = level | era | model |
+|---|---|---|---|---|
+| city@10,8 | 0 | 1 | 1 | stone age, small |
+| city@12,5 | 2 | 5 | 1 | stone age, medium |
+| city@13,10 | 4 | 9 | 1 | stone age, large |
+| city@15,7 | 1 | 10 | 2 | bronze age, Roman |
+| city@10,11 | 3 | 2 | 2 | bronze age, Greek |
+| city@12,2 | 5 | 6 | 2 | bronze age, Greek |
+
+One ROI per city, over the model only (`city:` batches, 31–52 x 26–46 px): with
+the stat badge in the box a wrong model stayed within the thresholds. Results in
+"Measurement". Negative (`WEB_COMPARE_DROP_OBJECT=1`): the first city drawn in
+Rust as era 2, level 10 instead of era 1, level 1; its ROI fails with 33.66 /
+46.74 / 0.1446 in medium and 33.36 / 47.32 / 0.1643 in high. The scene has no
+walls and no era 3 (the web falls back to the bronze model there); a wrong variant
+of the other five cities was not measured.
+
 ## Fog edge scene (R-CLAUDE-R3D-MGLA-KRAWEDZ-20261223)
 
 Web (pin `07d2fbd72`): the fog-of-war edge is a hard per-hex step, no
@@ -637,13 +704,85 @@ the Rust frame draws the explored hexes undimmed (visible = explored).
 | quality | MASKED MAE / BAD% / SSIM | ROI vis\|expl | ROI expl\|unk | ROI vis\|unk | result |
 |---|---|---|---|---|---|
 | medium | 0.30 / 0.44 / 0.9917 | 0.35 / 0.39 / 0.9753 | 0.02 / 0.01 / 0.9985 | 0.02 / 0.01 / 0.9994 | PASS |
-| high | 0.62 / 0.42 / 0.9843 | 0.73 / 0.39 / 0.9742 | 0.27 / 0.00 / 0.9918 | 0.09 / 0.00 / 0.9972 | PASS |
+| high | 0.55 / 0.39 / 0.9886 | 0.49 / 0.22 / 0.9932 | 0.22 / 0.00 / 0.9933 | 0.05 / 0.00 / 0.9990 | PASS |
 | medium, negative | 20.97 / 30.05 / 0.8560 | 44.09 / 46.35 / 0.7771 FAIL | 32.87 / 42.33 / 0.7749 FAIL | 0.02 / 0.01 / 0.9994 | FAIL (rc 1) |
-| high, negative | 21.03 / 29.99 / 0.8516 | 43.83 / 46.63 / 0.7712 FAIL | 32.52 / 42.54 / 0.7742 FAIL | 0.09 / 0.00 / 0.9972 | FAIL (rc 1) |
+| high, negative | 20.97 / 29.96 / 0.8549 | 43.48 / 46.34 / 0.7886 FAIL | 32.53 / 42.53 / 0.7726 FAIL | 0.05 / 0.00 / 0.9990 | FAIL (rc 1) |
 
 The visible | unknown band does not involve the dim, so it stays green in
 the negative test by design (it guards the hidden side: clear colour and
 zero matrix).
+
+## Scenes 4 (R-CLAUDE-R3D-D1-SCENY-4-20261223)
+
+Three cases the earlier scenes did not see: `fog` / `fog_edge` draw terrain
+only, `borders` has two owners with colours written into `scene.json` by the
+Rust test, `units` / `selection` place the token and the route directly.
+
+| scene | input (same on both sides) | computed by each side | ROI |
+|---|---|---|---|
+| `fog_objects` | farm 9,4, horses 12,2, quarry 12,4, village 14,3, barbarian camp 14,5 on explored hexes; horses again on the visible hex 7,4 (a dim leaking through a shared material would show there) | `syncResourceOverlayFog`, `syncImprovementMeshFog`, `syncSettlementMeshFog` (`main.ts:3284-3443`) with `fogBrightnessForHex` / `applyFogDimToObject3D` ↔ `MapObjectsLayer` with the fog sets, `apply_hex_fog` | one per object |
+| `borders_multi` | four cities 4 hexes apart (owner, population), civ and relation per owner: grecy (viewer), rzymianie (war), egipt (alliance), hetyci (neutral) | territory (`collectTerritoryHexKeysByOwner`), civ colour (`civColorForOwner`, `civs.json`), relation colour ↔ engine territory and colour, `view::overlays::territory_border_group` | one per hex edge between two states in the frame, over both bands (identity and relation) on both sides of the edge: 42 edges, 5 pairs of states |
+| `unit_moved` | unit 10,12 with 8 movement points ordered to 10,9; an enemy on the straight line, an own unit nearby | path, cost, glide, end of the move ↔ engine march step, `map_units::move_anim` | figure, token with plate, the hex it left, ring, one per reach disc |
+| `unit_march` | unit 10,12 with 3 points ordered to 14,10: stops on 13,11 | as above; the rest of the route with its turn label from the new hex | figure, token with plate, the hex it left, ring, route |
+
+March, web side (`entry.ts` `runMarch`): the `main.ts` bodies `planMarchTo` →
+`executeMarchSegmentForUnit` → `startAnimatedMove` → `renderLoop` →
+`finishMarchSegmentHints` (`:31110-31544`, `:44060-44194`) over the pin modules
+`game/planned-march.ts`, `units/setup.ts`, `game/armyMerge.ts`, with the
+terrain costs of `terrain-movement.json` (`configureTerrainMovement`,
+`main.ts:1959-1965`; the code defaults make a desert hex cost 1 instead of 2,
+and the reach then differs by one hex, which `highlight@8,12` catches). The web
+does not turn a unit to its direction of travel: only positions are set.
+
+March and territory, Rust side: the rules live in `civ-engine`, which the
+renderer must not depend on (B-DEP), so the test runs the small crate
+`engine_inputs/` as a process (`cargo run --locked`, same target directory; it
+adds the engine build, about a minute, to the first such scene). Neither side
+gets a result of the other: `scene.json` holds the order and the cities, not
+the path or the hexes. `render-web.mjs` prints what the web computed (`web
+result`), the test what the engine computed (`WEB COMPARE march` / `states`).
+
+Negatives (every one rc 1): failing ROIs, the one with the lowest SSIM as MAE /
+BAD% / SSIM, margin = 0.90 − SSIM. The wrong relation colour fails on MAE (and
+mostly BAD%), not on SSIM: there the ROI with the highest MAE is given, margin =
+MAE − 8; the weakest failing ROI, contact2-3@12,10>12,11, has MAE 8.41 in medium
+and 8.48 in high.
+
+| scene | Rust frame only | medium | high |
+|---|---|---|---|
+| `fog_objects` | `WEB_COMPARE_DROP_OBJECT=1`: objects undimmed | 5 of 6; fog_object@14,5 12.52 / 19.23 / 0.4435, margin 0.4565 | 5 of 6; fog_object@14,5 11.92 / 16.89 / 0.4633, margin 0.4367 |
+| `borders_multi` | `WEB_COMPARE_DROP_OBJECT=1`: border of state 2 missing | 16 of 42; contact0-2@7,9>7,10 36.05 / 44.00 / 0.4817, margin 0.4183 | 17 of 42; contact0-2@7,9>7,10 35.91 / 44.73 / 0.4885, margin 0.4115 |
+| `borders_multi` | `WEB_COMPARE_WRONG_COLOR=1`: state 2 in the civ colour of state 1 | 17 of 42; contact2-3@12,10>12,11 26.40 / 36.39 / 0.3573, margin 0.5427 | 17 of 42; contact2-3@12,10>12,11 26.63 / 36.90 / 0.3421, margin 0.5579 |
+| `borders_multi` | `WEB_COMPARE_WRONG_RELATION=1`: state 2 in the relation colour of state 1 (war instead of alliance) | 16 of 42; contact2-3@12,10>13,10 17.91 / 16.83 / 0.9566, MAE margin 9.91 | 16 of 42; contact2-3@12,10>13,10 17.77 / 17.02 / 0.9564, MAE margin 9.77 |
+| `unit_moved` | `WEB_COMPARE_DROP_OBJECT=1`: unit on the start hex | 5 of 25; unit_figure 15.83 / 26.42 / 0.4806, margin 0.4194 | 5 of 25; unit_figure 13.38 / 23.17 / 0.5753, margin 0.3247 |
+| `unit_moved` | `WEB_COMPARE_WRONG_FACING=1`: unit turned by 90° | 3 of 25; unit_figure 11.23 / 17.15 / 0.5750, margin 0.3250 | 2 of 25; unit_figure 10.09 / 13.09 / 0.6070, margin 0.2930 |
+| `unit_march` | `WEB_COMPARE_DROP_OBJECT=1`: unit on the start hex | 5 of 5; unit_figure 23.80 / 34.45 / 0.4132, margin 0.4868 | 5 of 5; unit_figure 21.74 / 34.83 / 0.4812, margin 0.4188 |
+| `unit_march` | `WEB_COMPARE_WRONG_FACING=1`: unit turned by 90° | 4 of 5; unit_figure 13.71 / 20.43 / 0.5335, margin 0.3665 | 4 of 5; unit_figure 12.17 / 17.53 / 0.5793, margin 0.3207 |
+
+In `fog_objects` the object on the visible hex stays green by design. In
+`borders_multi` state 2 has 19 of the 42 edges. Three of them (12,8>12,9,
+12,9>13,8, 12,9>13,9) lie on mountain hexes whose rock covers the bands in both
+frames; the first shows a sliver of a neighbouring band and fails only in some
+negatives. With the border of each state dropped in turn (medium), 32 of the 42
+ROIs fail at least once, in all 5 pairs; the other 10 stay green.
+
+Draw order (`checkDrawOrder`, see "River ROIs"), the same in both qualities:
+
+| scene | web objects | overlapping pairs | wrong | `webOnly` | `webOnly` with `_DROP_OBJECT` |
+|---|---|---|---|---|---|
+| `fog_objects` | 1 | 0 | 0 | 0 | 0 |
+| `borders_multi` | 9 | 32 | 0 | 0 | 2 |
+| `unit_moved` | 42 | 131 | 0 | 0 | 5 |
+| `unit_march` | 23 | 51 | 0 | 0 | 4 |
+
+The map objects of `fog_objects` are opaque, so the check has nothing to compare
+there. In the other three `WEB_COMPARE_DROP_OBJECT=1` leaves web objects without
+a Rust counterpart; `webOnlyAllowed` lets the scene go on to the ROIs, which
+fail it. The wrong colour, relation and facing move no sort point: the check
+runs in full there and passes, and the FAIL is again the ROIs'.
+
+The 1 px differences on the bars of the unit plates in medium are the
+rasteriser difference described under "Health bars of the unit plates".
 
 ## Labels at the zoom limits (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223)
 
@@ -781,18 +920,132 @@ installed Inter, Rust uses Liberation Sans).
 
 `shore`: the base map, close-up on 3 `PlytkieMorze` hexes with both a `Morze`
 and a dry-land neighbour (the outer shallow ring of the fixture), ROI = hex
-prism box × 1.25 of each shallow hex. Covers the web shore of
+prism box × 1.25 of each shallow hex (`shore@q,r`), plus one per `waterTongue`
+instance (see "Coast layers"). Covers the web shore of
 `collectRobloxCoastWaterInst` / `collectRobloxLandCoastSandInst` /
 `getCoastSharedGeometries` (`mapRenderStyle.ts:1490-1654`, flush
 `scene.ts:2749-2790`): water pool, sea-edge strips and land sand strip. The
 pin has no animated foam band on the coast (only the galley bow foam,
 `galera-model.ts:42`). Negative (`WEB_COMPARE_DROP_OBJECT=1`): the shallow
-pool / edge strips in the deep-sea colour, Rust frame only.
+pool / edge strips in the deep-sea colour, Rust frame only. The table covers
+the `shore@` ROI only; the `waterTongue@` ROI are in "Coast layers".
 
 | quality | ROI MAE (min–max) | ROI SSIM (min) | negative ROI SSIM (max) |
 |---|---|---|---|
 | medium | 0.12–0.21 | 0.9890 | 0.8638 (FAIL, MAE 25.5–26.2) |
-| high | 1.07–1.13 | 0.9826 | 0.8550 (FAIL, MAE 25.8–26.7) |
+| high | 0.96–1.14 | 0.9857 | 0.8588 (FAIL, MAE 25.9–26.8) |
+
+## Coast layers (R-CLAUDE-R3D-D1-COAST-BRAMKA-WATERPOOL-20261223)
+
+`WEB_COMPARE_DROP_COAST=<layer>` (`waterPool`, `waterEdge`, `waterLagoon`,
+`waterTongue`, `landSand`) leaves one coast layer out of the Rust frame and
+changes nothing else; a layer the map does not have is an error. ROI per layer
+instance whose screen box has its centre in the frame, projected from the
+instance geometry of the scene map (`coast_layer_rois`): `waterPool@q,r` in
+`coast` (shallow non-delta hexes), `waterTongue@q,r` in `shore` (delta hexes).
+Cameras, frames and thresholds are unchanged. MAE / BAD% / SSIM:
+
+| ROI (px) | medium | medium, layer left out | high | high, layer left out |
+|---|---|---|---|---|
+| waterPool@22,2 (53×24) | 0.15 / 0.31 / 0.9865 | 20.31 / 48.19 / 0.7072 | 0.96 / 0.00 / 0.9640 | 20.72 / 45.99 / 0.6725 |
+| waterPool@22,3 (57×35) | 0.24 / 0.60 / 0.9956 | 18.43 / 43.86 / 0.7156 | 1.06 / 0.00 / 0.9739 | 18.75 / 41.30 / 0.6991 |
+| waterPool@22,4 (50×38) | 0.45 / 0.74 / 0.9815 | 19.16 / 45.32 / 0.6453 | 0.95 / 0.00 / 0.9695 | 19.34 / 42.63 / 0.6266 |
+| waterTongue@9,14 (64×55) | 0.06 / 0.06 / 0.9916 | 14.61 / 15.91 / 0.6905 | 0.50 / 0.00 / 0.9900 | 15.01 / 15.57 / 0.6910 |
+| waterTongue@10,14 (53×55) | 0.04 / 0.07 / 0.9975 | 19.83 / 21.96 / 0.5354 | 0.50 / 0.00 / 0.9860 | 20.09 / 21.13 / 0.5524 |
+| waterTongue@11,14 (60×55) | 0.03 / 0.06 / 0.9960 | 17.73 / 19.88 / 0.5673 | 0.50 / 0.00 / 0.9890 | 17.99 / 19.00 / 0.5899 |
+
+Scene verdict with one layer left out (the same in medium and high):
+
+| layer | `coast` | `shore` |
+|---|---|---|
+| `waterPool` | FAIL (`waterPool@`; PASS before these ROI) | FAIL (`shore@`) |
+| `waterEdge` | FAIL (`waterPool@`; PASS before) | FAIL (`shore@`, `waterTongue@`) |
+| `waterLagoon` | PASS: only a 14 px strip at the bottom edge | FAIL (`shore@9,14`, `waterTongue@`) |
+| `waterTongue` | PASS: not in the frame (0 px changed) | FAIL (`waterTongue@`; PASS before) |
+| `landSand` | FAIL (`coast@12,13`) | FAIL (`shore@`) |
+
+`shore` is in the high CI list too, so `waterLagoon` and `waterTongue` are
+gated in both qualities.
+
+## River ROIs (R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223)
+
+**Camera.** `rivers` used the start camera of the map. There the rivers change
+only 82 px (medium) / 117 px (high) of the web frame, all at the two mouths: a
+land ribbon is less than 1 px wide and its `polygonOffset 2/2` sinks it into the
+hex tops, in both renderers. The scene now uses the close-up of the object scenes
+(`camDist × 0.3`) aimed at the lower course of the first river (`river_hexes`);
+rivers change 1556 px (medium) / 2063 px (high) of the web frame, 1554 / 2030 px
+of the Rust frame, 1546 / 2003 px in both. The start view stays covered by
+`terrain`.
+
+**ROIs** (`river_rois`): the projected vertices of the ribbon meshes, one box per
+hex of a land ribbon (`pointHex`) and one per mouth (funnel + water + delta), with
+the common padding. Every box wholly inside the frame is measured, none is left
+out. `web px` = web pixels the rivers change in the ROI (the web page with
+`riverStage` 0 against 2, measured once). Values MAE / BAD% / SSIM:
+
+| ROI | web px medium / high | medium | medium without rivers | high | high without rivers |
+|---|---|---|---|---|---|
+| river@8,4 | 59 / 92 | 0.27 / 0.27 / 0.9873 | 5.87 / 7.82 / 0.8082 FAIL | 1.21 / 0.00 / 0.9903 | 5.93 / 8.62 / 0.8504 FAIL |
+| river@8,5 | 79 / 113 | 0.11 / 0.10 / 0.9967 | 6.10 / 8.23 / 0.8337 FAIL | 1.14 / 0.00 / 0.9905 | 6.06 / 8.85 / 0.8765 FAIL |
+| river@8,6 | 90 / 126 | 0.11 / 0.09 / 0.9980 | 6.11 / 8.29 / 0.8581 FAIL | 0.93 / 0.00 / 0.9940 | 6.09 / 8.76 / 0.8961 FAIL |
+| river@8,7 | 99 / 140 | 0.03 / 0.00 / 0.9995 | 5.95 / 8.36 / 0.9265 pass | 0.85 / 0.00 / 0.9947 | 6.01 / 8.95 / 0.9512 pass |
+| river@8,8 | 117 / 154 | 0.17 / 0.22 / 0.9960 | 6.13 / 8.68 / 0.9820 pass | 1.00 / 0.00 / 0.9902 | 6.25 / 9.26 / 0.9791 pass |
+| river@8,9 | 135 / 181 | 0.24 / 0.43 / 0.9937 | 7.00 / 8.60 / 0.8528 FAIL | 1.29 / 0.00 / 0.9791 | 7.57 / 9.03 / 0.8732 FAIL |
+| river@8,10 | 142 / 218 | 0.03 / 0.00 / 0.9994 | 6.33 / 7.40 / 0.8192 FAIL | 0.62 / 0.00 / 0.9940 | 7.11 / 9.27 / 0.8490 FAIL |
+| river@8,11 | 189 / 246 | 0.11 / 0.26 / 0.9988 | 6.86 / 8.32 / 0.8213 FAIL | 0.90 / 0.00 / 0.9923 | 7.22 / 8.92 / 0.8520 FAIL |
+| river@8,12 | 251 / 313 | 0.20 / 0.43 / 0.9933 | 6.71 / 9.23 / 0.8858 FAIL | 0.77 / 0.00 / 0.9883 | 6.85 / 9.59 / 0.8883 FAIL |
+| river@8,13 | 150 / 182 | 0.07 / 0.09 / 0.9977 | 9.46 / 13.39 / 0.9276 FAIL | 0.52 / 0.00 / 0.9931 | 9.76 / 15.09 / 0.9302 FAIL |
+| river@16,5 | 71 / 108 | 0.38 / 0.55 / 0.9778 | 3.88 / 4.72 / 0.8516 FAIL | 1.11 / 0.06 / 0.9806 | 3.78 / 4.84 / 0.8966 FAIL |
+| river@16,6 | 81 / 124 | 0.22 / 0.36 / 0.9813 | 3.93 / 5.23 / 0.9105 pass | 0.91 / 0.00 / 0.9919 | 4.01 / 5.71 / 0.9428 pass |
+| river@16,7 | 90 / 142 | 0.25 / 0.37 / 0.9882 | 3.42 / 5.03 / 0.9720 pass | 0.68 / 0.00 / 0.9960 | 3.49 / 5.46 / 0.9864 pass |
+| mouth@8,13 | 426 / 487 | 0.08 / 0.10 / 0.9969 | 9.85 / 14.09 / 0.7745 FAIL | 0.98 / 0.00 / 0.9895 | 10.43 / 14.65 / 0.7796 FAIL |
+
+Worst ROI of the positive: SSIM 0.9778 (river@16,5) in medium, 0.9791
+(river@8,9) in high, i.e. 0.0778 / 0.0791 over the threshold. The negative fails
+in 10 of 14 ROIs in both qualities; the strongest is the mouth (SSIM 0.7745 /
+0.7796, 0.1255 / 0.1204 under the threshold, and BAD% over 12). Four ROIs do NOT
+catch the missing river: river@8,7, river@8,8, river@16,6 and river@16,7 (weakest:
+0.9820 medium, 0.9864 high). SSIM works on
+luminance, and there the water has almost the luminance of the meadow it covers
+(web pixels: 124 against 123–132; 131–149 in the ROIs that fail), while the ribbon
+covers only 5–12 % of the box, below the BAD% threshold of 12.
+
+**Draw order** (`checkDrawOrder` of `entry.ts`, every scene). `scene.json`
+`drawOrder` lists the river meshes and all transparent objects in the order of the
+Rust `draw_order`; the page compares it with the sorted render lists of three.js
+(`renderer.renderLists`) for every pair whose screen boxes overlap. A wrong pair
+fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
+object with the same renderOrder and sort point within 1e-3): its pairs would drop
+out of the comparison, and the ROIs do not see a drawn object whose sort point is
+wrong. `webOnly` is 0 in all 42 scenes, in medium and in high. Negative tests that
+change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
+`_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
+`scene.json`, so they fail by their ROIs. Rust objects without a web counterpart
+(`rustOnly`) are only counted: the web list is frustum culled.
+
+- Rivers are opaque in the web (`scene.ts:2005-2029`), so they never take part in
+  the transparent sort: they are drawn before clouds, highlight discs, ring,
+  borders, plates and badges. The coast water and its sand are opaque too, and the
+  fog of war recolours the hexes: neither has a transparent layer.
+- `WEB_COMPARE_RIVER_OVERLAY=1` (diagnostic, not in CI) puts units with plates,
+  ring, highlight and borders over the river: 238 overlapping pairs, 45 of them
+  river × transparent, 0 wrong in both qualities. In high all ROIs pass. In medium
+  river@8,10 has SSIM 0.8962: two 1-px rows of the stat plates are lost by
+  SwiftShader. Against llvmpipe without MSAA (`WEB_COMPARE_ANGLE=gl-egl`) the same
+  Rust frame has 0.9857 there, so it is the rasteriser.
+- Labels (`units*`, `cities*`, `labels_*`): 0 wrong pairs. 2 objects per scene of
+  `units`, `units_era*` and `labels_max`
+  are `ambiguous` (two parts of one token with the same sort point); their mutual
+  order is not checked. `unit_moved` and `unit_march` have 1 such object.
+- Fixed here: the port sorted by `z / w`, three r169 sorts by the clip `z` without
+  the divide (`_vector4.z`, `WebGLRenderer.projectObject`). For a centre behind the
+  eye plane (`w < 0`) the order was reversed: two pairs of clouds in `coast`.
+- Open: on flat land the selection ring and the route tube have the same view depth
+  up to 1e-8 (12.14272012871 against 12.14272013201). The web (`f64` positions)
+  draws the tube first, the port (`f32` matrices) the ring: 11 px in medium, 13 px
+  in high differ where they cross. No ROI threshold is broken. The overlay
+  diagnostic leaves the route out for this reason.
 
 ## Overlay scenes (R-CLAUDE-R3D-SCENA-STREFY-20261223)
 

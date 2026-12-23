@@ -59,7 +59,7 @@ jobs:
 
       # Obiekty pinow weba (checkout plytki, depth 1). Testy i `npm run check` czytaja zrodla weba przez `git show <pin>:...`:
       # 86d510c (newgame, web86 repin-ui2/ui3), 9b019a7d (pin repin-ui3), dde5e903 (portBase repin-ui3, bramka DELTA
-      # portDomUI3B wymaga obiektu pinu dde5e903 (depth 1 wystarcza); bez niego check pada), edb8fb56 (pin-manifest). Pin musi byc zgodny z NEWGAME_PIN
+      # portDomUI3B wymaga obiektu pinu dde5e903 (depth 1 wystarcza); bez niego check pada), edb8fb56 (pin-manifest), 07d2fbd7 (repin-r4-exclusions i verify-port-completeness). Pin musi byc zgodny z NEWGAME_PIN
       # domyslnym w tools/dom-harness/run-newgame-current.mjs (86d510c).
       - name: Fetch web pin objects (testy i check)
         working-directory: .
@@ -68,7 +68,8 @@ jobs:
           for pin in 86d510c667268880414d693532ca012c9310589e \
                      9b019a7d89090c7491a4c2ad75278a7a60d42a90 \
                      dde5e90348c6d85d5530888bac4f68c939689c6c \
-                     edb8fb56115e9dec0a58614dfb23ca6173d60c9a; do
+                     edb8fb56115e9dec0a58614dfb23ca6173d60c9a \
+                     07d2fbd72f758705f8e1d59cc4968027ffbafe75; do
             git fetch --no-tags --depth=1 origin "$pin"
             git cat-file -e "$pin^{commit}"
           done
@@ -136,3 +137,14 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
+
+      # Dowod rozbieznosci zrzutu (PIX, K4 R-CLAUDE-D5-HARNESS-NEWGAME-STABILNOSC): tylko przy porazce harnessu
+      # (ten krok jest ostatni, wiec failure() = porazka kroku harnessu). Web/port/diff PNG + JSON; retencja 7 dni.
+      - name: Dowod rozbieznosci zrzutu nowej gry (tylko przy porazce)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newgame-pix-diag-${{ github.run_id }}-${{ github.run_attempt }}
+          path: src-tauri/frontend-v2/newgame-diag/
+          retention-days: 7
+          if-no-files-found: ignore
