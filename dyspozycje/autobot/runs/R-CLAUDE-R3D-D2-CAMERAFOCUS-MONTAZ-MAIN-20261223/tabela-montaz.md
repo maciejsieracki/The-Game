@@ -31,7 +31,7 @@ Stan nie ma uśpienia, zwiedzania, fortyfikacji w polu, garnizonu ani generałó
 | Otwarcie panelu miasta (`onCityPanelOpen`) | `cityListHud.ts`, `ui/cityPanel` | `CityPanelDto` (plony, żywność, kolejka, budynki) i zasięg miasta do dystansu kamery (`cityRangeForPopulation`); `CityViewDto` (`owners.rs:166`) ich nie ma | D3 |
 | Zmiana miasta w panelu (`onCityPanelOpen`) | `ui/cityPanel` | jak wyżej | D3 |
 | Zamknięcie panelu miasta (`onCityPanelClose`) | `ui/cityPanel` | jak wyżej: nie ma czego zamknąć | D3 |
-| Cud „Pokaż na mapie” (`onShowWonder`) | `wonderCompletedNotice.ts` | Zdarzenie ukończenia cudu. Stan ma tylko cuda już postawione (`placedWorldWonders`) i bierze je wyłącznie z zapisu | D6, potem D3 |
+| Cud „Pokaż na mapie” (`onShowWonder`) | `wonderCompletedNotice.ts` | Zdarzenie ukończenia cudu. Stan ma tylko cuda już postawione (`placedWorldWonders`) i dostaje je wyłącznie z wczytanego zapisu | D6, potem D3 |
 | Celownik stolicy (`onFocusCapital`) | `diploListHud.ts`, `diplomacyAudience.ts` | Stolica i relacja są (`owners[]`), brakuje reszty karty: lista poznanych państw, próg relacji (`tier`) i linie `DiploCivListLinesDto` (zaufanie, respekt) | D3 |
 | Hot seat, fotel bez miasta i stolica fotela (`onSeatChanged`, 2 wiersze) | `hotSeatHandoff.ts` | Drugi fotel gracza: sesja ma jednego człowieka, a kreator wyłącza hot seat (`main.ts`, `hotSeatSupported: false`) | D6 |
 | Start gry bez miasta | brak | Nic: robi to Rust (`set_map_focus`) | zrobione |
