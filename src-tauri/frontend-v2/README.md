@@ -126,6 +126,28 @@ deliberate port change: `npm run harness:newgame -- --raw --dump-diffs <file>`, 
 `npm run harness:newgame:mutate` runs the mutation test (`mutate-repin-ui2f.mjs`); with the baseline a mutation counts as detected
 only when it produces an UNEXPECTED difference (not merely a difference from web).
 
+Screenshot stability (R-CLAUDE-D5-HARNESS-NEWGAME-STABILNOSC): before every PNG capture (all scenarios, both sides) the harness
+calls `forceFullRepaint` (`capture-settle.mjs`): `documentElement.style.display = 'none'`, two animation frames, restore the previous
+value (and drop an empty `style` attribute), two animation frames. Scroll positions (elements and window) and focus/selection are
+saved before and restored after, so the compared state is unchanged. The DOM is serialized before the repaint. `settleForCapture`
+only waits for `document.fonts.ready`.
+
+Cause, as measured in CI (not reproduced locally): the mismatch is in the top bar (bbox x 35–733, y 1–73) of k2-epoka at 1280×720,
+4014 px, two stable images (6cf80d2a, 2a25d472) on both sides. Measured effect: on the diag branch `rust-port-wip/claude-d5-newgame-stab-diag`
+(SHA 44b0f593a, run 51401537708, 100 tries per arm for k2-epoka), the arm without repaint failed 43/100, the arm with a full repaint
+before the capture failed 0/100. That repaint arm did not save and restore scroll or focus and serialized the DOM after the repaint.
+The mechanism (Chromium keeps a render result from earlier drawing steps in that area) is a hypothesis consistent with this measurement,
+not a confirmed cause. The DOM element that produces the difference is not identified yet; it is to be filled in from the CI artifact
+(K4, `newgame-diag/`). The code in this commit (`forceFullRepaint` with state save and restore, all scenarios) has NOT been measured
+under failure conditions; it needs a CI measurement on the exact SHA after push by the team (K7).
+
+There are no fixed sleeps and no pixel tolerance; the comparison stays byte-exact
+(threshold 0). When an UNEXPECTED PIX difference occurs, the harness writes evidence to `newgame-diag/` (or `--diag-dir <dir>` /
+env `NEWGAME_DIAG_DIR`): `<scenario>-<WxH>-web.png`, `-port.png`, `-diff.png` (web dimmed, differing pixels red) and `-diff.json`
+(bbox, 64 px cell grid, settle and repaint stats). The CI workflow uploads that directory as an artifact only when the harness step
+fails (retention 7 days). `newgame-diag/` is git-ignored. `--cpu-throttle <N>` sets CDP CPU throttling for reproduction experiments
+(off by default). Unit tests of the helpers: `node --test tools/dom-harness/capture-settle.test.mjs tools/dom-harness/png-diff-map.test.mjs`.
+
 Chromium detection (`tools/dom-harness/chromium-path.mjs`, used by `run-newgame-current.mjs` and all `run-repin-ui*.mjs`):
 `--chromium <path>` > env `CHROMIUM_PATH` > newest `chromium-<rev>/chrome-linux64/chrome` (or `chrome-linux/chrome`) under
 `PLAYWRIGHT_BROWSERS_PATH` / `/opt/pw-browsers` > `chromium_headless_shell-<rev>`. The old hard-coded `chromium-1194` path is gone.
