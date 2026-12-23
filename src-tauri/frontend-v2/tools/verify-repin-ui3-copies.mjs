@@ -318,7 +318,14 @@ const importBlockLines = (text) => {
   return out;
 };
 const SPECYFIKATOR = /^\s*(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,\s*$/;
-/** `zrodla()` zwraca teksty źródeł (port i web) do sprawdzenia kontekstu importu; wywoływane tylko gdy trzeba. */
+/**
+ * Źródło kontekstu importu dla wpisu strony diffu: „+” = linia obecna w porcie, więc sprawdza WYŁĄCZNIE port;
+ * „−” = linia obecna w webie, więc sprawdza WYŁĄCZNIE web (D5-33 obrona r2, zarzut 1). Sprawdzenie obu źródeł naraz
+ * przepuszczało wpis „+”, gdy ta sama linia stała w bloku importu weba, i odwrotnie dla „−”.
+ * Brak źródła (np. brak obiektu git bez --web-dir) = brak kontekstu = czerwień, nie cichy przepust.
+ */
+const zrodloWpisu = (s, portTxt, webTxt) => () => (s === '+' ? [portTxt] : s === '−' ? [webTxt()] : []);
+/** `zrodla()` zwraca teksty źródła strony wpisu do sprawdzenia kontekstu importu (zob. `zrodloWpisu`); wywoływane tylko gdy trzeba. */
 const trescBlad = (path, who, s, l, k, zrodla = () => []) => {
   const w = TRESC_KLASY.find(([p]) => k.startsWith(p));
   if (!w) return null;
@@ -389,11 +396,11 @@ for (const f of man.portDomUI3B ?? []) {
   for (const msg of badSigns([...(f.onlyWeb ?? []), ...onlyE0, ...inhE0.map(([s, l]) => [s, l])], f.path)) fail(msg);
   for (const [i, [s, l]] of onlyE0.entries()) {
     const k = Array.isArray(f.onlyPortKlasa) ? f.onlyPortKlasa[i] : undefined;
-    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, onlyPort', s, l, k, () => [buf.toString('utf8'), webSrc(f.src)?.toString('utf8')]) : null;
+    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, onlyPort', s, l, k, zrodloWpisu(s, buf.toString('utf8'), () => webSrc(f.src)?.toString('utf8'))) : null;
     if (msg) fail(msg);
   }
   for (const [s, l, k] of inhE0) {
-    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, odziedziczone', s, l, k, () => [buf.toString('utf8'), webSrc(f.src)?.toString('utf8')]) : null;
+    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, odziedziczone', s, l, k, zrodloWpisu(s, buf.toString('utf8'), () => webSrc(f.src)?.toString('utf8'))) : null;
     if (msg) fail(msg);
   }
   const web = webSrc(f.src);

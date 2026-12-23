@@ -1,7 +1,7 @@
 K4 — lista kandydatów: linie webu (kod) bez odpowiednika w porcie, dla plików D5-33.
 Format: plik:linia web (pin) | port | status | treść linii web.
 Kolumna port (od tej rundy r2): "file:linia (ta sama treść)" = w porcie jest linia o identycznym znaku po normalizacji spacji i końcowych „;”/„,”; "(ta sama nazwa deklaracji: X)" = wskazanie, a nie dowód równoważności; "brak odpowiednika; funkcja web: F; w porcie: ..." = linia nie ma odpowiednika tekstowego, a mechanizm to brak funkcji F w porcie (zwykle przeniesiona do Rust/DTO) albo istnienie F w porcie bez tej linii (różnica wewnątrz funkcji, status KANDYDAT-K4 do weryfikacji).
-UDOKUMENTOWANE = mechanizm opisany w nagłówku/komentarzu portu i sprawdzony w tym przebiegu (diplomacyAcceptanceBalance: logika bilansu przeniesiona do Rust, DTO).
+UDOKUMENTOWANE = mechanizm opisany w nagłówku/komentarzu portu i potwierdzony na poziomie KLASY próbą 20/20 linii (klasa kod_webu_bez_portu w diplomacyAcceptanceBalance.ts: logika bilansu przeniesiona do Rust, DTO; próba: seed 20250519, 20 z 216 wierszy, każda z kodem weba pin 07d2fbd72 i portu). Status odpowiada klasie potwierdzonej próbą, a nie każdej linii osobno: 196 z 216 wierszy tej klasy nie było sprawdzone pojedynczo.
 KANDYDAT-K4 = mechanizm nie potwierdzony linia po linii w tym przebiegu; możliwa różnica zachowania wobec weba. Nie poprawiano kodu (K4: osobna lista dla właściwego działu).
 unitMiniPreview.ts (96 linii) to KANDYDAT-K4 bez względu na mechanizm: miniatura 3D z weba zastąpiona obrazem z Rust albo pustym placeholderem 80x80, czyli różnica widoczna dla gracza (nagłówek portu, D-UI-3).
 Liczność: 498 linii w 18 plikach. Podział statusów: UDOKUMENTOWANE 216 (diplomacyAcceptanceBalance.ts), KANDYDAT-K4 282.

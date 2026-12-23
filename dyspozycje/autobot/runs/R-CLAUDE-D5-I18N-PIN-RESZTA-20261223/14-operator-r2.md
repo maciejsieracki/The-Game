@@ -12,6 +12,14 @@ ZMIANY/COMMIT: gałąź claude-wip/d5-pin-reszta, worktree /tmp/claude-0/s/97871
 - dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-PIN-RESZTA-20261223/14-operator-r2.md: ten raport.
 Nie zmieniono: src/, locales/, gra/, workflow, package.json, manifestów (repin-*.json poza ledgerem), żadnej linii portu. SHA końcowego commita: w polu `commit` wyniku (commit nie może zawierać własnego SHA).
 
+ZAKRES SKUMULOWANY względem bazy a472ae7f6 (14 plików z `git diff --name-status a472ae7f6 HEAD`; w nawiasie commit i runda wejścia; A = dodany, M = zmieniony):
+- cf97582c4 (dispatch): runs/…/00-dispatch.md (A).
+- d3a6c34c9 (runda 1): runs/…/10-operator-r1.md (A); runs/…/k4-kandydaci.txt (A); src-tauri/frontend-v2/package.json (M, tylko skrypt check: dopisany verify-port-completeness); tools/repin-r4-exclusions.json (M); tools/repin-ui3-manifest.json (M, pole note N1/N2); tools/verify-port-completeness.mjs i .test.mjs (A, strażnik kompletności K3); tools/verify-repin-r4-exclusions.mjs i .test.mjs (M); tools/verify-repin-ui3-copies.mjs i .test.mjs (M, N3).
+- a865e4325 (obrona r1): runs/…/12-obrona-r1.md (A); runs/…/k4-kandydaci.txt (M); tools/repin-r4-exclusions.json (M); tools/repin-ui3-manifest.json (M); tools/verify-port-completeness.test.mjs (M); tools/verify-repin-r4-exclusions.mjs i .test.mjs (M).
+- 24b534b34 (runda 2, ten raport): runs/…/14-operator-r2.md (A); runs/…/k4-kandydaci.txt (M); tools/repin-r4-exclusions.json (M); tools/verify-repin-r4-exclusions.mjs i .test.mjs (M).
+- commit obrony r2 (SHA w 16-obrona-r2.md; runda wejścia: zarzuty Evaluatora r2): tools/verify-repin-ui3-copies.mjs i .test.mjs (M, zarzut 1: kontekst importu wg znaku wpisu, testy M21 i M22/M23); tools/repin-r4-exclusions.json (M, zarzut 3: kotwice :3049 i :1108); runs/…/k4-kandydaci.txt (M, zarzut 4: nagłówek statusu); runs/…/14-operator-r2.md (M, zarzuty 5–6); runs/…/16-obrona-r2.md (A).
+- Raporty Evaluatora i Final Control (11-, 13-, 15-) są poza commitem (untracked).
+
 USTALENIA FC RUNDY 1 — ODPOWIEDZI:
 1. (K2, ważne) NAPRAWIONO. Stwierdzenie FC „0 z 10 plików w testach automatycznych” wynika z grepu po nazwach literalnych. Pętla `D5-33 K2 mutacja <plik>` (runda 1) obejmuje wszystkie 21 plików, w tym 10 z dispatchu, ale asertuje tylko czerwień SHA. Dodano: test zakresu 10 plików z dispatchu oraz 10 testów `D5-33 K2 (r2) <plik>` z asercją `WYŁĄCZENIA-DIFF <plik>:` i treścią mutacji. Wynik: 10/10 zielone. Mutacja CLI (dopisana linia bez wpisu, przywrócenie przez kopię): 10/10 rc=1 z `WYŁĄCZENIA-DIFF <plik>:` w wyjściu.
 2. (K4) NAPRAWIONO. Kolumna port w 498/498 wierszach: `plik:linia (ta sama treść)` — 26 wierszy (przy wielu identycznych liniach w porcie podano pierwszą, z adnotacją liczby trafień); `plik:linia (ta sama nazwa deklaracji: X)` — 70 wierszy, to wskazanie, nie dowód równoważności; `brak odpowiednika; funkcja web: F; w porcie: …` — 343 wierszy (mechanizm: funkcja F nie występuje w porcie albo występuje, a linii brak w jej treści); 32 linie strukturalne; 27 pustych linii. Przykład FC (quickDealBasket) nie ma wiersza na liście K4, więc nie został użyty.
@@ -24,7 +32,7 @@ USTALENIA FC RUNDY 1 — ODPOWIEDZI:
 TESTY (dokładnie):
 - `npm run check` (src-tauri/frontend-v2): rc 0. Kroki: verify-pin-copies niezgodnych=0; verify-repin-ui2-copies niezgodnych=0; verify-repin-ui3-copies niezgodnych=0 (ui3d portów=2, overlayDomPorts wyłączeń=287); verify-repin-r4-exclusions plików=33 wyłączeń=2204 web_sprawdzone=33 niezgodnych=0; verify-port-completeness src=268 z_odpowiednikiem_w_webie=123 bez_wpisu=0 wyjątków=1.
 - `node --test tools/verify-repin-r4-exclusions.test.mjs`: 54/54 (w rundzie 1: 42/42).
-- `node --test tools/verify-repin-ui3-copies.test.mjs`: 22/22.
+- `node --test tools/verify-repin-ui3-copies.test.mjs`: 22/22 w rundzie operatora; po obronie r2 24/24 (M21 rename, M22/M23 nowe, zob. 16-obrona-r2.md).
 - `node --test tools/verify-port-completeness.test.mjs`: 6/6.
 - Mutacja CLI K2 dla 10 plików z dispatchu (dopisanie linii, uruchomienie `node tools/verify-repin-r4-exclusions.mjs`, przywrócenie z kopii, cmp): 10/10 rc=1 z nazwą pliku w `WYŁĄCZENIA-DIFF`; wszystkie pliki przywrócone bajt w bajt.
 - Bramki z `.github/workflows/frontend-v2.yml`, po kolei, lokalnie:
@@ -50,7 +58,7 @@ BLOKADY:
 - Luka KLASA-TREŚĆ: klasy `typy` i `kod_portu_lokalny` nie mają kontroli treści. Klasa `importy` jest kontrolowana tylko dla specyfikatorów `Nazwa,` (licznością); inne linie importu są sprawdzane przynależnością do bloku.
 - Ustalenie 7: `collectCovered` zalicza wzmiankę w dowolnym `tools/*.json` jako pokrycie.
 - Rozbieżność trailera: dispatch każe `Co-Authored-By: Claude <noreply@anthropic.com>`, a nagłówek atrybucji sesji każe `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Użyto wariantu z nagłówka atrybucji; linia `Claude-Session` jest taka sama. Do potwierdzenia przez orkiestratora.
-- N4 (poz. 10): nadal niemierzalne w tym przebiegu (jak w rundzie 1).
+- N4 (poz. 10): nie jest blokadą tego tematu. Zdanie „9 onlyWeb tłumaczy 8 różnic” (odpowiedź na zarzut 3 rundy MANIFEST-2) jest już zmierzone w `runs/R-CLAUDE-D5-I18N-MANIFEST-2-20261223/29-final-control-r5.md:57`: onlyWeb siegeMapPanel.ts = 9 wpisów (8 „+”, 1 „−”), suma znakowana +7, baza−web86 = 60 linii, odziedziczone = 67; bramka zgodna (0 rozbieżności). Zmiana repo nie jest potrzebna.
 
 RUNDY: 2/5. Poprzedni werdykt Final Control rundy 1: FAIL (K2: 0 z 10 w teście automatycznym; K4: brak plik:linia portu). Ta runda: ustalenia 1–5 naprawione, 6 do decyzji człowieka, 7 odnotowane.
 
