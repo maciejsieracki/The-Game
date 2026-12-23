@@ -301,7 +301,8 @@ pub const RENDER_FRAME_GAPS: &[RenderFrameGap] = &[
 ];
 
 /// Pola ramki z wartoscia webu dla stanu, ktory NIE niesie danego faktu (obrona r1 zarzut 5). To nie sa
-/// rozbieznosci z webem (web w takim stanie daje te same wartosci), ale zrodlo jest stala, nie stan: gdy
+/// rozbieznosci z webem (web w takim stanie daje te same wartosci; wyjatek nazwany w pozycji
+/// `overlays.buildHighlight`: teren i nakladki zloz), ale zrodlo jest stala, nie stan: gdy
 /// [`PlayableState`] dostanie fakt, pozycja musi przejsc na producenta. Kazda pozycja jest tez w tabeli
 /// raportu operatora / obrony.
 pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
@@ -342,10 +343,14 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     },
     RenderFrameGap {
         field: "overlays.buildHighlight zrodla spoza stanu",
-        produced: "wonderBuildSites = [], hexClearingStates = {}, tradeRouteKonUnlocked = false",
+        produced: "wonderBuildSites = [], hexClearingStates = {}, tradeRouteKonUnlocked = false; nakladka tylko \
+                   Brak / Las (nakladki zloz zawsze puste); teren tylko z 4 rodzajow PlayableTerrain",
         reason: "stan nie ma budow cudow w toku, wycinki lasu ani grantow tras handlowych; web w takim stanie \
                  daje te same wejscia (main.ts:5199-5205, :16293-16325). Zloza (hex.zloze) i rzeki pochodza z \
-                 map.features",
+                 map.features. Rozbieznosc z webem: stan nie ma zloz zapisanych w nakladce \
+                 (Nakladka.Zloze*, D4-21 i D3-29) ani pelnego terenu (plytkie morze = woda, gory = wzgorza, \
+                 las zakrywa wzgorze; D4-7), wiec web na pelnym terenie wskazuje inne heksy, np. glinianka \
+                 118 zamiast 72, warzelnia soli 72 zamiast 10 (Standardowy, seed 42)",
     },
     RenderFrameGap {
         field: "overlays.tradeRoutes",
