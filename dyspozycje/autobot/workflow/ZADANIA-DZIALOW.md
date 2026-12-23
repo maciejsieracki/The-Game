@@ -24,7 +24,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 15. PODSWIETLENIE-ZASIEGU-HIGH — dyski zasięgu/ataku w high vs web. + sprawdzić, czy zasięg kultury i religii jest rysowany w renderer/src/gpu (uwaga D1-14).
 16. JEDNOSTKI-WARIANTY-ERA — modele jednostek zależne od ery/cywilizacji vs web (scena units-era).  ↪ PRZEJĘTE przez orkiestratora 2026-12-23 R-CLAUDE-R3D-JEDNOSTKI-ERA-20261223
 17. MIASTA-ROZMIAR — modele miast wg populacji/ery vs web (scena cities-size).  ↪ PRZEJĘTE przez orkiestratora 2026-12-23 R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223
-18. CUDA-MODELE-ROI — wszystkie modele cudów na mapie vs web (scena wonders).  ↪ PRZEJĘTE PRZEZ ORKIESTRATORA: R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223
+18. CUDA-MODELE-ROI — wszystkie modele cudów na mapie vs web (scena wonders).  ✅ ZROBIONE 2026-12-23 (lokalnie) 4 sceny cudów web_compare, 19/19 zgodne, wip 83038a7e2
 19. WYDAJNOSC-KLATKI-PROFIL — profil czasu klatki 168x120 (medium/high) po ostatnich zmianach, regresje > 10% → przyczyna.
 20. WEB-COMPARE-RAPORT-ZBIORCZY — raport wszystkich scen × presetów (tabela MAE/SSIM frame+ROI) jako artefakt CI.
 21. REFERENCJA-HIGH-LLVMPIPE — [OPUS/low] referencja web_compare high renderowana na llvmpipe zamiast SwiftShader; animals/high wraca na listę (pomiar 0,8980 → 0,9998).  ▶ W TOKU 2026-12-23 08:59 UTC R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223
