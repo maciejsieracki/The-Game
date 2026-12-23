@@ -30,16 +30,16 @@ Pomiar lokalny (operator R1, ta sama współdzielona maszyna; czasy wall obcią�
 
 | target | powód |
 | --- | --- |
-| `ai_turn` | `crate::data` w pliku i w src/domain/ai_turn.rs wymaga korzenia crate'a tego pliku |
+| `ai_turn` | wykryte: `crate::` w tests/ai_turn.rs wymaga korzenia crate'a tego pliku |
 | `bridge_contract` | CI i tests/bridge_contract.cjs uruchamiają `cargo test --test bridge_contract` (D5-38); nazwa targetu bez zmian |
-| `p4_1j_general_target_vectors` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `p4_1j_planned_march_bounds` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `p4_1j_planned_march_pin_vectors` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `p4_1j_planned_march_state` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `p4_364_render_frame` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `p4_371_reselect` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
+| `p4_1j_general_target_vectors` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `p4_1j_planned_march_bounds` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `p4_1j_planned_march_pin_vectors` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `p4_1j_planned_march_state` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `p4_364_render_frame` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
+| `p4_371_reselect` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
 | `p4_417a_manual_body_vectors` | zależy od liczby wątków (available_parallelism, thread::scope) |
-| `p4_save_load_bridge` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
+| `p4_save_load_bridge` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
 | `p6_combat_harness` | wywoływany przez skrypt mutacji (`cargo test --test p6_combat_harness`); nazwa targetu zachowana |
 | `p6_combat_nan_inf` | wywoływany przez skrypt mutacji (`cargo test --test p6_combat_nan_inf`); nazwa targetu zachowana |
 | `p6_m07a_grow` | ustawia env CIV_RIVER_PROFILE i czyta/zeruje globalny profil rzek (stan procesu) |
@@ -49,22 +49,23 @@ Pomiar lokalny (operator R1, ta sama współdzielona maszyna; czasy wall obcią�
 | `p6_m07b3_q3` | wywoływany przez skrypt mutacji (`cargo test --test p6_m07b3_q3`, mutate_m07b3_q3.py); nazwa targetu zachowana |
 | `p6_m07b4_q4` | wywoływany przez skrypt mutacji (`cargo test --test p6_m07b4_q4`, mutate_m07b4_q4.py); nazwa targetu zachowana |
 | `p6_m07b_turn` | wywoływany przez skrypt mutacji (`cargo test --test p6_m07b_turn`); nazwa targetu zachowana |
-| `p6_repin_wojna_2_r4_save` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `p6_repin_wojna_3_hook` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
+| `p6_repin_wojna_2_r4_save` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `p6_repin_wojna_3_hook` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `p6_repin_wojna_d_nav` | ustawia globalne nadpisanie war_all_in_capital (stan procesu) |
-| `p6_wire_war_state` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `p6_wire_war_state_snapshot` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `p6_zapis_erawar_save` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `p6_zapis_migracje_meta_flags` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `p6_zapis_migracje_snapshot_flags` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `p6_zapis_migracje_snapshot_load` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
+| `p6_wire_war_state` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `p6_wire_war_state_snapshot` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `p6_zapis_erawar_save` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `p6_zapis_migracje_meta_flags` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `p6_zapis_migracje_snapshot_flags` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `p6_zapis_migracje_snapshot_load` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `parity_suite` | CI uruchamia `cargo test --test parity_suite`; nazwa targetu bez zmian |
-| `r3d_sejw_stan_3d` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `replay` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
-| `save_load` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
+| `r3d_podswietlenie_budowy` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
+| `r3d_sejw_stan_3d` | wykryte: `crate::` w tests/common/render_session.rs wymaga korzenia crate'a tego pliku |
+| `replay` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
+| `save_load` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 | `suite_guard` | strażnik rejestracji (K6); nie może być modułem grupy, która sprawdza |
-| `terrain_movement_fix` | `crate::data` w pliku i w src/domain/ai_turn.rs wymaga korzenia crate'a tego pliku |
-| `view_overlays_siege_wonder_save` | ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku |
+| `terrain_movement_fix` | wykryte: `crate::` w tests/terrain_movement_fix.rs wymaga korzenia crate'a tego pliku |
+| `view_overlays_siege_wonder_save` | wykryte: `crate::` w src/domain/save_load.rs wymaga korzenia crate'a tego pliku |
 
 ## Grupy
 

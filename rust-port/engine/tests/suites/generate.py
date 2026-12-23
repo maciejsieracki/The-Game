@@ -4,8 +4,8 @@
 Pliki tests/*.rs ZOSTAJĄ na miejscu, bez zmian treści. Pliki bez zależności od
 stanu procesu i bez ścieżek względem korzenia crate'a trafiają jako moduły
 (`#[path]`) do kilku grup tests/suites/gNN.rs, czyli do kilku binarek zamiast
-kilkuset. Pliki niebezpieczne zostają samodzielnymi targetami (lista STANDALONE
-z uzasadnieniem).
+kilkuset. Pliki niebezpieczne zostają samodzielnymi targetami: wykryte
+(`crate::`, także w plikach dołączanych przez `mod`) albo z listy MANUAL_STANDALONE.
 
 Uruchamianie (z katalogu rust-port/engine):
     python3 tests/suites/generate.py          # zapis: grupy, README, blok w Cargo.toml
@@ -28,12 +28,11 @@ END = "# END GENERATED TEST TARGETS"
 
 GROUP_COUNT = 12
 
-# stem -> powód pozostawienia samodzielnego targetu
-STANDALONE = {
+# stem -> powód pozostawienia samodzielnego targetu. Tylko przypadki, których generator nie wykrywa sam:
+# stan procesu, wywołanie po nazwie (`--test <stem>`). Pliki z `crate::` wykrywa crate_root_reasons().
+MANUAL_STANDALONE = {
     "parity_suite": "CI uruchamia `cargo test --test parity_suite`; nazwa targetu bez zmian",
     "suite_guard": "strażnik rejestracji (K6); nie może być modułem grupy, która sprawdza",
-    "ai_turn": "`crate::data` w pliku i w src/domain/ai_turn.rs wymaga korzenia crate'a tego pliku",
-    "terrain_movement_fix": "`crate::data` w pliku i w src/domain/ai_turn.rs wymaga korzenia crate'a tego pliku",
     "p6_m07a_grow": "ustawia env CIV_RIVER_PROFILE i czyta/zeruje globalny profil rzek (stan procesu)",
     "p6_repin_wojna_d_nav": "ustawia globalne nadpisanie war_all_in_capital (stan procesu)",
     "p4_417a_manual_body_vectors": "zależy od liczby wątków (available_parallelism, thread::scope)",
@@ -46,34 +45,69 @@ STANDALONE = {
     "p6_m07b_turn": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b_turn`); nazwa targetu zachowana",
     "p6_m07b3_q3": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b3_q3`, mutate_m07b3_q3.py); nazwa targetu zachowana",
     "p6_m07b4_q4": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b4_q4`, mutate_m07b4_q4.py); nazwa targetu zachowana",
-    "p4_1j_general_target_vectors": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p4_1j_planned_march_bounds": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p4_1j_planned_march_pin_vectors": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p4_1j_planned_march_state": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p4_364_render_frame": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p4_371_reselect": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p4_save_load_bridge": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p6_repin_wojna_2_r4_save": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p6_repin_wojna_3_hook": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p6_wire_war_state": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p6_wire_war_state_snapshot": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p6_zapis_erawar_save": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p6_zapis_migracje_meta_flags": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p6_zapis_migracje_snapshot_flags": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "p6_zapis_migracje_snapshot_load": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "r3d_sejw_stan_3d": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "replay": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "save_load": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
-    "view_overlays_siege_wonder_save": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
 }
+
+
+# Raw strings, strings, char literals, comments: removed before scanning, so text never counts as code.
+NOISE = re.compile(
+    r'b?r(#*)".*?"\1|b?"(?:\\.|[^"\\])*"|\'(?:\\.[^\']*|[^\'\\])\'|//[^\n]*|/\*.*?\*/', re.S)
+CRATE_PATH = re.compile(r"(?<![\w$])crate\s*::")
+PATH_MOD = re.compile(r'#\[path\s*=\s*"([^"]+)"\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*;')
+PLAIN_MOD = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;", re.M)
+LINE_COMMENT = re.compile(r"^\s*//[^\n]*", re.M)
+
+
+def child_modules(path, text):
+    """Files loaded by `mod x;` in `path`: with `#[path]`, or by the default lookup."""
+    text = LINE_COMMENT.sub("", text)
+    found = []
+    for rel in PATH_MOD.findall(text):
+        found.append((path.parent / rel).resolve())
+    for name in PLAIN_MOD.findall(PATH_MOD.sub("", text)):
+        for base in (path.parent, path.parent / path.stem):
+            for cand in (base / f"{name}.rs", base / name / "mod.rs"):
+                if cand.is_file():
+                    found.append(cand.resolve())
+    return found
+
+
+def crate_root_source(stem):
+    """First file reachable from tests/<stem>.rs through `mod` which uses `crate::`, or None.
+
+    Inside a group `crate` is the group, not the test file, so such a path stops resolving (E0432).
+    """
+    todo, seen = [(TESTS / f"{stem}.rs").resolve()], set()
+    while todo:
+        path = todo.pop(0)
+        if path in seen or not path.is_file():
+            continue
+        seen.add(path)
+        text = path.read_text(encoding="utf-8")
+        if CRATE_PATH.search(NOISE.sub(" ", text)):
+            return path
+        todo.extend(child_modules(path, text))
+    return None
+
+
+def standalone_reasons(stems):
+    """stem -> reason: the manual list plus files which need their own crate root (detected)."""
+    reasons = {}
+    for stem in stems:
+        source = crate_root_source(stem)
+        if source is not None:
+            reasons[stem] = f"wykryte: `crate::` w {source.relative_to(ENGINE).as_posix()} wymaga korzenia crate'a tego pliku"
+    missing = sorted(set(MANUAL_STANDALONE) - set(stems))
+    if missing:
+        raise SystemExit(f"MANUAL_STANDALONE: brak plików tests/*.rs dla: {', '.join(missing)}")
+    return {**reasons, **MANUAL_STANDALONE}
 
 
 def top_level_stems():
     return sorted(p.stem for p in TESTS.glob("*.rs"))
 
 
-def group_stems(stems):
-    rest = [s for s in stems if s not in STANDALONE]
+def group_stems(stems, standalone):
+    rest = [s for s in stems if s not in standalone]
     size = -(-len(rest) // GROUP_COUNT)  # ceil
     return {f"g{i + 1:02d}": rest[i * size:(i + 1) * size] for i in range(GROUP_COUNT)}
 
@@ -96,7 +130,7 @@ def render_group(name, stems):
     return "\n".join(lines) + "\n"
 
 
-def render_readme(groups):
+def render_readme(groups, standalone):
     out = [
         "# Grupy testów silnika (D5 TESTY-ENGINE-BINARKI)",
         "",
@@ -131,7 +165,7 @@ def render_readme(groups):
         "| target | powód |",
         "| --- | --- |",
     ]
-    for s, why in sorted(STANDALONE.items()):
+    for s, why in sorted(standalone.items()):
         out.append(f"| `{s}` | {why} |")
     out += ["", "## Grupy", ""]
     for g, stems in groups.items():
@@ -142,9 +176,9 @@ def render_readme(groups):
     return "\n".join(out)
 
 
-def render_cargo_block(groups):
+def render_cargo_block(groups, standalone):
     out = [BEGIN, "# Testy: autotests wyłączone; każdy target jawnie. Lista generowana."]
-    for s in sorted(STANDALONE):
+    for s in sorted(standalone):
         out += ["[[test]]", f'name = "{s}"', f'path = "tests/{s}.rs"', ""]
     for g in groups:
         out += ["[[test]]", f'name = "suite_{g}"', f'path = "tests/suites/{g}.rs"', ""]
@@ -162,13 +196,14 @@ def splice_cargo(text, block):
 
 def build():
     stems = top_level_stems()
-    groups = group_stems(stems)
+    standalone = standalone_reasons(stems)
+    groups = group_stems(stems, standalone)
     files = {}
     for g, gs in groups.items():
         files[SUITES / f"{g}.rs"] = render_group(g, gs)
-    files[SUITES / "README.md"] = render_readme(groups)
+    files[SUITES / "README.md"] = render_readme(groups, standalone)
     cargo_text = CARGO.read_text(encoding="utf-8")
-    files[CARGO] = splice_cargo(cargo_text, render_cargo_block(groups))
+    files[CARGO] = splice_cargo(cargo_text, render_cargo_block(groups, standalone))
     return files
 
 

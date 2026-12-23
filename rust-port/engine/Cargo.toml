@@ -142,6 +142,10 @@ name = "parity_suite"
 path = "tests/parity_suite.rs"
 
 [[test]]
+name = "r3d_podswietlenie_budowy"
+path = "tests/r3d_podswietlenie_budowy.rs"
+
+[[test]]
 name = "r3d_sejw_stan_3d"
 path = "tests/r3d_sejw_stan_3d.rs"
 
