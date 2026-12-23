@@ -781,13 +781,15 @@ installed Inter, Rust uses Liberation Sans).
 
 `shore`: the base map, close-up on 3 `PlytkieMorze` hexes with both a `Morze`
 and a dry-land neighbour (the outer shallow ring of the fixture), ROI = hex
-prism box × 1.25 of each shallow hex. Covers the web shore of
+prism box × 1.25 of each shallow hex (`shore@q,r`), plus one per `waterTongue`
+instance (see "Coast layers"). Covers the web shore of
 `collectRobloxCoastWaterInst` / `collectRobloxLandCoastSandInst` /
 `getCoastSharedGeometries` (`mapRenderStyle.ts:1490-1654`, flush
 `scene.ts:2749-2790`): water pool, sea-edge strips and land sand strip. The
 pin has no animated foam band on the coast (only the galley bow foam,
 `galera-model.ts:42`). Negative (`WEB_COMPARE_DROP_OBJECT=1`): the shallow
-pool / edge strips in the deep-sea colour, Rust frame only.
+pool / edge strips in the deep-sea colour, Rust frame only. The table covers
+the `shore@` ROI only; the `waterTongue@` ROI are in "Coast layers".
 
 | quality | ROI MAE (min–max) | ROI SSIM (min) | negative ROI SSIM (max) |
 |---|---|---|---|
