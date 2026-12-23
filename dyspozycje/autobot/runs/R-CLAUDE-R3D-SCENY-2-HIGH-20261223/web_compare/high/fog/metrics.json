@@ -1,0 +1,29 @@
+{
+  "full": {
+    "pixels": 256000,
+    "mae": 0.7535390625,
+    "rmse": 4.219512276811938,
+    "badPct": 0.1546875,
+    "ssim": 0.9854304114583934,
+    "windows": 4000
+  },
+  "masked": {
+    "pixels": 255653,
+    "mae": 0.7406875726081837,
+    "rmse": 4.18365114745679,
+    "badPct": 0.15294168267143354,
+    "ssim": 0.9856270382012657,
+    "windows": 3758
+  },
+  "maskedPct": 0.135546875,
+  "thresholds": {
+    "maeMax": 8,
+    "badPctMax": 12,
+    "ssimMin": 0.9
+  },
+  "framePass": true,
+  "roi": [],
+  "roiMissing": false,
+  "roiPass": true,
+  "pass": true
+}
