@@ -10,8 +10,6 @@ const { spawnSync } = require('node:child_process');
 const repository = path.resolve(__dirname, '..');
 const manifest = path.join(repository, 'rust-port', 'engine', 'Cargo.toml');
 const target = fs.mkdtempSync(path.join(os.tmpdir(), 'civ-engine-bridge-'));
-const dependencyDirectory = path.join(target, 'debug', 'deps');
-const testBinary = path.join(target, 'bridge-contract-tests');
 const cleanupPaths = new Set([target]);
 const engineLock = path.join(repository, 'rust-port', 'engine', 'Cargo.lock');
 const hadEngineLock = fs.existsSync(engineLock);
@@ -57,15 +55,95 @@ function runExpectedFailure(program, args, options = {}) {
   return result;
 }
 
-function artifact(prefix, suffix) {
-  const matches = fs
-    .readdirSync(dependencyDirectory)
-    .filter((name) => name.startsWith(prefix) && name.endsWith(suffix));
-  assert.equal(matches.length, 1, `expected one ${prefix}*${suffix}, found ${matches.length}`);
-  return path.join(dependencyDirectory, matches[0]);
+const shell = fs.readFileSync(path.join(repository, 'src-tauri', 'src', 'lib.rs'), 'utf8');
+const rustContract = fs.readFileSync(
+  path.join(repository, 'rust-port', 'engine', 'tests', 'bridge_contract.rs'),
+  'utf8',
+);
+
+// Pelna lista komend Tauri (K1, R-CLAUDE-D5-BRIDGE-CONTRACT-CJS-20261223). Ta sama lista jest
+// jawnie w rust-port/engine/tests/bridge_contract.rs (asercja `handlers`). Kolejnosc bez
+// znaczenia; brak, nadmiar, duplikat albo nieznana komenda w ktorejkolwiek liscie czerwieni test.
+const EXPECTED_TAURI_HANDLERS = [
+  'engine_command',
+  'render_session',
+  'settings::get_language_setting',
+  'settings::set_language_setting',
+  'get_map_view',
+  'set_map_view',
+  'focus_map3d',
+  'gpu3d_input',
+];
+
+function tauriHandlers(shellSource) {
+  const invocations = [...shellSource.matchAll(/generate_handler!\[([^\]]*)\]/g)];
+  assert.equal(
+    invocations.length,
+    1,
+    `expected one generate_handler! invocation, found ${invocations.length}`,
+  );
+  return invocations[0][1]
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name !== '');
 }
 
-const shell = fs.readFileSync(path.join(repository, 'src-tauri', 'src', 'lib.rs'), 'utf8');
+function rustContractHandlers(rustSource) {
+  const assertion = rustSource.match(/assert_eq!\(\s*handlers,\s*\[([^\]]*)\]/);
+  assert.ok(assertion, 'bridge_contract.rs has no explicit handlers assertion');
+  return [...assertion[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+}
+
+function assertHandlerContract(shellSource, rustSource) {
+  const expected = [...EXPECTED_TAURI_HANDLERS].sort();
+  assert.deepStrictEqual(
+    [...tauriHandlers(shellSource)].sort(),
+    expected,
+    'Tauri handler list differs from EXPECTED_TAURI_HANDLERS',
+  );
+  assert.deepStrictEqual(
+    [...rustContractHandlers(rustSource)].sort(),
+    expected,
+    'rust bridge_contract.rs handler list differs from EXPECTED_TAURI_HANDLERS',
+  );
+}
+
+function mutate(text, pattern, replacement) {
+  const mutated = text.replace(pattern, replacement);
+  assert.notEqual(mutated, text, `mutation control did not change the source: ${pattern}`);
+  return mutated;
+}
+
+assertHandlerContract(shell, rustContract);
+// Negatywne kontrole asercji (mutacje w pamieci, czerwienieja przed jakimkolwiek cargo):
+// usuniety engine_command, dodana nieznana komenda, rozjazd listy w bridge_contract.rs.
+assert.throws(
+  () =>
+    assertHandlerContract(
+      mutate(shell, /\n\s+engine_command,/, ''),
+      rustContract,
+    ),
+  /differs from EXPECTED_TAURI_HANDLERS/,
+  'removing engine_command from generate_handler! must fail the contract',
+);
+assert.throws(
+  () =>
+    assertHandlerContract(
+      mutate(shell, /(generate_handler!\[\s*)/, '$1unknown_probe, '),
+      rustContract,
+    ),
+  /differs from EXPECTED_TAURI_HANDLERS/,
+  'an unknown command in generate_handler! must fail the contract',
+);
+assert.throws(
+  () =>
+    assertHandlerContract(
+      shell,
+      mutate(rustContract, /(assert_eq!\(\s*handlers,\s*\[\s*)"engine_command",/, '$1'),
+    ),
+  /bridge_contract\.rs handler list differs/,
+  'a Rust contract list without engine_command must fail the contract',
+);
 const bridge = fs.readFileSync(
   path.join(repository, 'rust-port', 'engine', 'src', 'bridge.rs'),
   'utf8',
@@ -83,7 +161,6 @@ assert.match(bridge, /pub const EVENT_STATE_CHANGED: &str = "engine_state_change
 assert.match(shell, /#\[tauri::command\]/);
 assert.match(shell, /fn engine_command/);
 assert.doesNotMatch(shell, /pub fn engine_command/);
-assert.match(shell, /generate_handler!\[engine_command\]/);
 assert.match(shell, /app\.emit\(event\.channel\(\), event\)/);
 for (const id of ['start-new-game', 'more-button', 'continue-game', 'load-game', 'about-game', 'settings-button', 'exit-game']) {
   assert.match(frontend, new RegExp(`id=["']${id}["']`), `menu control ${id} is missing`);
@@ -136,7 +213,12 @@ mod bridge_shell_integration {
                 "request": serde_json::to_value(BridgeRequest::new(
                     "req-1",
                     EngineCommand::AddPlayer {
-                        id: 7,
+                        // 77, not 7: since bca73cb0e (R-CLAUDE-SESJA-AI-C-A-20261221, "AI jako
+                        // pelni gracze w state.players") the default playable scenario holds the AI
+                        // owners of the start plan in players, including player 7, so
+                        // AddPlayer(7) is rejected as DuplicatePlayer (engine behaves correctly,
+                        // playable.rs add_player). Before that commit the probe's id 7 was free.
+                        id: 77,
                         name: "Ada".to_owned(),
                     },
                 )).expect("request serializes"),
@@ -168,63 +250,36 @@ mod bridge_shell_integration {
 }
 `;
 
+// Probe = kopia calego crate src-tauri (ten sam Cargo.toml, lock, build.rs, zrodla i
+// moduly), z jedyna zmiana: cecha `test` tauri (mock shell) i dopisana sonda w lib.rs.
+// Stary probe kompilowal tylko lib.rs, wiec przestal sie kompilowac, gdy powloka dostala
+// moduly (render_payload, settings) i zaleznosci civ-client/civ-view-model.
+const PROBE_EXCLUDED_DIRECTORIES = new Set(['target', 'node_modules', 'dist']);
+
 function createTauriProbe(source) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'the-game-bridge-contract-tauri-'));
   cleanupPaths.add(root);
   const srcTauri = path.join(root, 'src-tauri');
-  const src = path.join(srcTauri, 'src');
-  fs.mkdirSync(src, { recursive: true });
   fs.symlinkSync(path.join(repository, 'rust-port'), path.join(root, 'rust-port'), 'dir');
-  fs.writeFileSync(path.join(src, 'lib.rs'), `${source}${TAURI_INTEGRATION_TEST}`);
-  fs.writeFileSync(
-    path.join(srcTauri, 'Cargo.toml'),
-    `[package]
-name = "rustreal22-tauri-probe"
-version = "0.1.0"
-edition = "2021"
+  fs.cpSync(path.join(repository, 'src-tauri'), srcTauri, {
+    recursive: true,
+    filter: (from) => !PROBE_EXCLUDED_DIRECTORIES.has(path.basename(from)),
+  });
 
-[lib]
-path = "src/lib.rs"
-
-[dependencies]
-civ-engine = { package = "civ-engine", path = "../rust-port/engine" }
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-tauri = { version = "=2.11.5", features = ["test"] }
-
-[build-dependencies]
-tauri-build = "=2.6.3"
-`,
-  );
-  fs.writeFileSync(path.join(srcTauri, 'build.rs'), 'fn main() { tauri_build::build(); }\n');
+  const manifestPath = path.join(srcTauri, 'Cargo.toml');
+  const manifestText = fs.readFileSync(manifestPath, 'utf8');
+  const tauriDependency = /tauri = \{ version = "=2\.11\.5", features = \[\] \}/;
+  assert.match(manifestText, tauriDependency, 'desktop shell tauri dependency line changed');
   fs.writeFileSync(
-    path.join(srcTauri, 'tauri.conf.json'),
-    JSON.stringify(
-      {
-        $schema: 'https://schema.tauri.app/config/2',
-        productName: 'RustReal22Probe',
-        version: '0.1.0',
-        identifier: 'com.example.rustreal22probe',
-        build: { frontendDist: '.' },
-        app: { windows: [] },
-        bundle: { icon: [] },
-      },
-      null,
-      2,
-    ),
+    manifestPath,
+    manifestText.replace(tauriDependency, 'tauri = { version = "=2.11.5", features = ["test"] }'),
   );
-  const iconDirectory = path.join(srcTauri, 'icons');
-  fs.mkdirSync(iconDirectory, { recursive: true });
-  fs.writeFileSync(
-    path.join(iconDirectory, 'icon.png'),
-    Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==',
-      'base64',
-    ),
-  );
+
+  const sourcePath = path.join(srcTauri, 'src', 'lib.rs');
+  fs.writeFileSync(sourcePath, `${source}${TAURI_INTEGRATION_TEST}`);
   return {
-    manifest: path.join(srcTauri, 'Cargo.toml'),
-    source: path.join(src, 'lib.rs'),
+    manifest: manifestPath,
+    source: sourcePath,
     target: path.join(root, 'cargo-target'),
   };
 }
@@ -234,11 +289,15 @@ function runTauriProbe(probe) {
     'test',
     '--manifest-path',
     probe.manifest,
+    '--locked',
     '--offline',
     '--target-dir',
     probe.target,
     '-j',
     '1',
+    // Only the shell probe runs; the rest of the desktop shell suite is gpu3d/CI territory.
+    '--',
+    'bridge_shell_integration',
   ];
   run('cargo', cargoArgs, { env: { CARGO_INCREMENTAL: '0' } });
 
@@ -260,18 +319,34 @@ function runTauriProbe(probe) {
   );
   fs.writeFileSync(probe.source, original);
 
+  // Zachowuje typ wyniku `.map_err(...)?` po wywolaniu (inaczej mutacja nie kompiluje sie
+  // i czerwienieje z innego powodu niz brak zdarzenia): emisja pominieta, typ Result zostaje.
   const eventMutation = original.replace(
     'app.emit(event.channel(), event)',
-    'let _ = event.channel()',
+    'Ok::<(), String>({ let _ = event.channel(); })',
   );
   assert.notEqual(eventMutation, original, 'event mutation did not change the probe');
   fs.writeFileSync(probe.source, eventMutation);
-  runExpectedFailure('cargo', cargoArgs, { env: { CARGO_INCREMENTAL: '0' } });
+  const eventFailure = runExpectedFailure('cargo', cargoArgs, {
+    env: { CARGO_INCREMENTAL: '0' },
+  });
+  assert.match(
+    `${eventFailure.stdout}\n${eventFailure.stderr}`,
+    /registered_command_returns_and_emits_through_mock_shell/,
+    'event mutation failed without the expected shell-probe test',
+  );
+  assert.match(
+    `${eventFailure.stdout}\n${eventFailure.stderr}`,
+    /registered command emits state event/,
+    'event mutation failed without the expected state-event assertion',
+  );
   fs.writeFileSync(probe.source, original);
 
+  // Usuniecie engine_command z listy rejestracji (lib.rs: `generate_handler![...]`, wiersz
+  // po wierszu). Test probe wola te komende przez IPC, wiec musi czerwienic w runtime.
   const registrationMutation = original.replace(
-    '        .invoke_handler(tauri::generate_handler![engine_command])\n',
-    '',
+    '            engine_command,\n            render_session,\n',
+    '            render_session,\n',
   );
   assert.notEqual(
     registrationMutation,
@@ -279,44 +354,31 @@ function runTauriProbe(probe) {
     'registration mutation did not change the probe',
   );
   fs.writeFileSync(probe.source, registrationMutation);
-  runExpectedFailure('cargo', cargoArgs, { env: { CARGO_INCREMENTAL: '0' } });
+  const registrationFailure = runExpectedFailure('cargo', cargoArgs, {
+    env: { CARGO_INCREMENTAL: '0' },
+  });
+  assert.match(
+    `${registrationFailure.stdout}\n${registrationFailure.stderr}`,
+    /registered_command_returns_and_emits_through_mock_shell/,
+    'registration mutation failed without the expected shell-probe test',
+  );
   fs.writeFileSync(probe.source, original);
 }
 
-// Build the allowlisted playable integration target in an isolated directory,
-// then compile and run the bridge contract directly because the repository has
-// no root Cargo workspace and the test is intentionally outside the manifest.
+// The Rust side of the contract is an engine integration test
+// (rust-port/engine/tests/bridge_contract.rs, which includes src-tauri/src/lib.rs
+// as text). It runs through the engine manifest, the same way rust-engine.yml does.
 run('cargo', [
   'test',
   '--manifest-path',
   manifest,
   '--test',
-  'playable_slice',
+  'bridge_contract',
+  '--locked',
   '--offline',
-  '--no-run',
   '--target-dir',
   target,
 ]);
-
-run('rustc', [
-  '--edition',
-  '2021',
-  '-D',
-  'warnings',
-  '--test',
-  path.join(repository, 'tests', 'bridge_contract.rs'),
-  '--extern',
-  `civ_engine=${artifact('libciv_engine-', '.rlib')}`,
-  '--extern',
-  `serde=${artifact('libserde-', '.rlib')}`,
-  '--extern',
-  `serde_json=${artifact('libserde_json-', '.rlib')}`,
-  '-L',
-  `dependency=${dependencyDirectory}`,
-  '-o',
-  testBinary,
-]);
-run(testBinary, []);
 run(process.execPath, [path.join(repository, 'tests', 'frontend_contract.cjs')]);
 const tauriProbe = createTauriProbe(shell);
 try {

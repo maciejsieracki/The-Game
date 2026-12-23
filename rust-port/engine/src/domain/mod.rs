@@ -227,6 +227,7 @@ pub mod turn_war_epoch;
 pub mod turn_war_inputs;
 pub mod turn_war_pipeline;
 pub mod types;
+pub mod unit_card;
 pub mod unit_epoch;
 pub mod unit_health;
 pub mod unit_power;

@@ -24,7 +24,7 @@ mtb-army = Army
 mtb-build = Build improvements
 
 # src/ui/powerOverlayHud.ts
-pow-subtitle = Empire strength — objective points (P-A) · ranking · Respect %
+pow-subtitle = Empire strength — objective points · ranking · Respect %
 pow-your-position = Your position: {""}
 pow-of = {"."} of {""}
 pow-civs = {""} civilizations (including undiscovered)

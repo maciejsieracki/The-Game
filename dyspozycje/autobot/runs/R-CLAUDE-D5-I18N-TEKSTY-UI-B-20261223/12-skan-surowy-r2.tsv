@@ -1,0 +1,562 @@
+plik	linia	tekst	powody	kontekst	linia_zrodla
+src/controller/cameraFocusPanels.ts	58	Laka	bez-znakow	wlasciwosc laka	laka: 'Laka',
+src/controller/cameraFocusPanels.ts	59	Rownina	bez-znakow	wlasciwosc rownina	rownina: 'Rownina',
+src/controller/cameraFocusPanels.ts	60	Wzgorza	bez-znakow	wlasciwosc wzgorza	wzgorza: 'Wzgorza',
+src/controller/cameraFocusPanels.ts	61	Gory	bez-znakow	wlasciwosc gory	gory: 'Gory',
+src/controller/cameraFocusPanels.ts	62	Wybrzeze	bez-znakow	wlasciwosc plytkie_morze	plytkie_morze: 'Wybrzeze',
+src/controller/cameraFocusPanels.ts	63	Morze	slowo-pl+zgodny-z-PL	wlasciwosc morze	morze: 'Morze',
+src/controller/cameraFocusPanels.ts	64	Pustynia	slowo-pl+zgodny-z-PL	wlasciwosc pustynia	pustynia: 'Pustynia',
+src/controller/cameraFocusPanels.ts	65	Polarny	slowo-pl+zgodny-z-PL	wlasciwosc polarny	polarny: 'Polarny',
+src/controller/cameraFocusPanels.ts	98	Rownina	bez-znakow	operator ??	teren: MINIMAP_TERRAIN[terenBazowy] ?? 'Rownina',
+src/controller/cityPanelGuards.ts	44	City	bez-znakow	argument fail	if (!isPanelCity(v)) fail('City', label);
+src/controller/cityPanelGuards.ts	99	podziałPracy	diakryt	element tablicy	for (const key of ['podzialPracy', 'podziałPracy']) {
+src/controller/cityPanelK05a.ts	51	Pismo	bez-znakow	element tablicy	techPrereqChain: { Rolnictwo: ['Pismo', 'Rolnictwo'] },
+src/controller/cityPanelK05a.ts	51	Rolnictwo	bez-znakow	element tablicy	techPrereqChain: { Rolnictwo: ['Pismo', 'Rolnictwo'] },
+src/controller/cityPanelK05a.ts	53	Drewno	slowo-pl+zgodny-z-PL	wlasciwosc drewno	stockLabels: { drewno: 'Drewno' },
+src/controller/foundFirstCity.ts	53	Brak stanu sesji.	slowo-pl+zgodny-z-PL	wlasciwosc reason	if (!state) return { available: false, reason: 'Brak stanu sesji.', reasonKey: 'err-found-city-no-state' };
+src/controller/foundFirstCity.ts	54	Gracz ma już miasto.	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc reason	if (humanCityOf(state)) return { available: false, reason: 'Gracz ma już miasto.', reasonKey: 'err-found-city-has-city' };
+src/controller/foundFirstCity.ts	57	Sesja nie ma planu startu pierwszego miasta.	slowo-pl+zgodny-z-PL	wlasciwosc reason	return { available: false, reason: 'Sesja nie ma planu startu pierwszego miasta.', reasonKey: 'err-found-city-no-plan' };
+src/controller/mock.ts	28	MOCK-Stolica	slowo-pl	wlasciwosc name	name: 'MOCK-Stolica',
+src/controller/mock.ts	29	MOCK-Stolica	slowo-pl	wlasciwosc mapLabel	mapLabel: 'MOCK-Stolica',
+src/controller/mock.ts	64	Atrapa kontrolera P5.1 — brak połączenia z silnikiem Rust.	diakryt+spojnik+slowo-pl	wlasciwosc note	note: 'Atrapa kontrolera P5.1 — brak połączenia z silnikiem Rust.',
+src/controller/mock.ts	75	MOCK: zła wersja kontraktu	diakryt+slowo-pl	wlasciwosc message	throw { code: 'unsupported_version', message: 'MOCK: zła wersja kontraktu' };
+src/controller/mockCatalog.ts	18	MOCK-Brąz	diakryt+slowo-pl	wlasciwosc Tech	{ Jednostka: 'MOCK-Wojownik', Tech: 'MOCK-Brąz', 'Super-jednostka': null, 'Rola (linia)': 'MOCK', Typ: null },
+src/controller/mockCatalog.ts	19	MOCK-Łucznik	diakryt+slowo-pl	wlasciwosc Jednostka	{ Jednostka: 'MOCK-Łucznik', Tech: 'MOCK-Brąz', 'Super-jednostka': null, 'Rola (linia)': 'MOCK', Typ: null },
+src/controller/mockCatalog.ts	19	MOCK-Brąz	diakryt+slowo-pl	wlasciwosc Tech	{ Jednostka: 'MOCK-Łucznik', Tech: 'MOCK-Brąz', 'Super-jednostka': null, 'Rola (linia)': 'MOCK', Typ: null },
+src/controller/mockCatalog.ts	30	MOCK-Cywilizacja	slowo-pl	wlasciwosc Cywilizacja	Cywilizacja: 'MOCK-Cywilizacja',
+src/controller/mockCatalog.ts	33	MOCK styl	slowo-pl	wlasciwosc 'Styl / charakter'	'Styl / charakter': 'MOCK styl',
+src/controller/mockCatalog.ts	34	MOCK jednostka	slowo-pl	wlasciwosc 'Jednostka specjalna'	'Jednostka specjalna': 'MOCK jednostka',
+src/controller/mockCatalog.ts	35	MOCK-Wódz	diakryt+slowo-pl	wlasciwosc kamien	wodzowie: { kamien: 'MOCK-Wódz' },
+src/controller/mockCatalog.ts	36	MOCK-Wódz A	diakryt+slowo-pl	element tablicy	wodzowiePula: ['MOCK-Wódz A', 'MOCK-Wódz B'],
+src/controller/mockCatalog.ts	36	MOCK-Wódz B	diakryt+slowo-pl	element tablicy	wodzowiePula: ['MOCK-Wódz A', 'MOCK-Wódz B'],
+src/controller/mockCatalog.ts	87	kamien	slowo-pl	wlasciwosc newGameDefaultStartEpochId	newGameDefaultStartEpochId: 'kamien',
+src/controller/mockCatalog.ts	99	MOCK-Moc	slowo-pl	wlasciwosc powerHudLabelPl	powerHudLabelPl: 'MOCK-Moc',
+src/controller/mockCatalog.ts	100	MOCK-Surowiec	slowo-pl	wlasciwosc 'mock-surowiec'	resourceKeyLabels: { 'mock-surowiec': 'MOCK-Surowiec' },
+src/controller/mockCatalog.ts	102	MOCK-Surowiec	slowo-pl	wlasciwosc 'mock-surowiec'	stockResourceLabels: { 'mock-surowiec': 'MOCK-Surowiec' },
+src/controller/mockCatalog.ts	105	maczuga	slowo-pl	wlasciwosc 'MOCK-Wojownik'	unitCategory: { 'MOCK-Wojownik': 'maczuga', 'MOCK-Łucznik': 'lucznik' },
+src/controller/mockCatalog.ts	120	MOCK zapis	slowo-pl	wlasciwosc label	label: 'MOCK zapis',
+src/controller/mockCatalog.ts	124	kontynenty	slowo-pl	wlasciwosc worldType	worldType: 'kontynenty',
+src/controller/newGameCatalog.ts	382	world density labels	bez-znakow	argument worldDensityLabelsFromUnknown	'world density labels',
+src/controller/newGameCatalog.ts	473	world density labels	bez-znakow	argument worldDensityLabelsFromUnknown	worldDensityLabels: worldDensityLabelsFromUnknown(query.worldDensityLabels, 'world density labels'),
+src/controller/newGameCatalog.ts	537	request world density labels	bez-znakow	argument worldDensityLabelsFromUnknown	: worldDensityLabelsFromUnknown(worldDensityLabels, 'request world density labels');
+src/controller/newGameQueries.ts	230	kontynenty	slowo-pl	ArrowFunction	typSwiataFromMenuLabel: () => 'kontynenty',
+src/controller/newGameQueries.ts	236	MOCK-Stolica	slowo-pl	wlasciwosc playerCapitalName	playerCapitalName: 'MOCK-Stolica',
+src/controller/saveLoad.ts	63	Brak zapisu do wczytania.	slowo-pl+zgodny-z-PL	argument super	super('Brak zapisu do wczytania.', 'err-load-no-save');
+src/main.ts	120	Civ The Game	bez-znakow	argument node	app.replaceChildren(node('h1', 'Civ The Game'), node('p', t('boot-connecting')));
+src/rendering/renderPayload.ts	32	brak	slowo-pl+zgodny-z-PL	wlasciwosc nakladka	nakladka: 'brak',
+src/rendering/renderPayload.ts	33	brak	slowo-pl+zgodny-z-PL	wlasciwosc ulepszenie	ulepszenie: 'brak',
+src/rendering/renderPayload.ts	86	map is not an object	bez-znakow	argument fail	if (!isObj(raw)) fail('map is not an object');
+src/rendering/renderPayload.ts	122	frame is not an object	bez-znakow	argument fail	if (!isObj(raw)) fail('frame is not an object');
+src/rendering/renderPayload.ts	138	fog runs	bez-znakow	argument expandRuns	const state = expandRuns(uintArray(fog, 'frame.fog'), cells, 'fog runs', (code) => {
+src/rendering/visibleMapSvg.ts	23	Mapa {} × {}, sessionGeneration {}	slowo-pl	argument svg.setAttribute	svg.setAttribute('aria-label', `Mapa ${meta.width} × ${meta.height}, sessionGeneration ${meta.sessionGeneration}`);
+src/ui/armyListHud.ts	262	i	zgodny-z-PL	argument document.createElement	const fill = document.createElement('i');
+src/ui/armyListHud.ts	278	i	zgodny-z-PL	argument document.createElement	const fill = document.createElement('i');
+src/ui/armyStackLabel.ts	11	Zwiadowca	slowo-pl+zgodny-z-PL	element tablicy	const CIVILIAN_TYPE_IDS = new Set(['Zwiadowca', 'Osadnik', 'Robotnik']);
+src/ui/armyStackLabel.ts	11	Osadnik	slowo-pl+zgodny-z-PL	element tablicy	const CIVILIAN_TYPE_IDS = new Set(['Zwiadowca', 'Osadnik', 'Robotnik']);
+src/ui/armyStackLabel.ts	11	Robotnik	slowo-pl+zgodny-z-PL	element tablicy	const CIVILIAN_TYPE_IDS = new Set(['Zwiadowca', 'Osadnik', 'Robotnik']);
+src/ui/buildModeHud.ts	30	Włącz automatyzację budowy w Ustawieniach	diakryt+slowo-pl+zgodny-z-PL	stala AUTO_BUILD_DISABLED_HINT	const AUTO_BUILD_DISABLED_HINT = 'Włącz automatyzację budowy w Ustawieniach';
+src/ui/buildModeHud.ts	233	surowce	zgodny-z-PL	element tablicy	'zywnosc', 'surowce', 'infrastruktura', 'zrownowazone',
+src/ui/buildModeHud.ts	233	infrastruktura	slowo-pl	element tablicy	'zywnosc', 'surowce', 'infrastruktura', 'zrownowazone',
+src/ui/cityListHud.ts	206	i	zgodny-z-PL	argument document.createElement	const fill = document.createElement('i');
+src/ui/cityPanel/k-ui3e-web.ts	37	Włącz automatyzację budowy w Ustawieniach	diakryt+slowo-pl+zgodny-z-PL	stala AUTO_BUILD_DISABLED_HINT	export const AUTO_BUILD_DISABLED_HINT = 'Włącz automatyzację budowy w Ustawieniach';
+src/ui/cityPanel/k-ui3e-web.ts	50	Miasto jest oblężone — rekrutacja zablokowana	diakryt+slowo-pl+zgodny-z-PL	stala CITY_SIEGE_RECRUIT_BLOCK_PL	export const CITY_SIEGE_RECRUIT_BLOCK_PL = 'Miasto jest oblężone — rekrutacja zablokowana';
+src/ui/cityPanel/k01a-fundament.ts	142	Zamożność	diakryt+slowo-pl+zgodny-z-PL	stala HANDEL_ZAMOZNOSC_LABEL	export const HANDEL_ZAMOZNOSC_LABEL = 'Zamożność';
+src/ui/cityPanel/k01a-fundament.ts	351	plony	slowo-pl	wlasciwosc id	{ id: 'plony', get short() { return tx('k01a-fundament-plony'); } },
+src/ui/cityPanel/k01a-fundament.ts	352	produkcja	slowo-pl	wlasciwosc id	{ id: 'produkcja', get short() { return tx('k01a-fundament-produkcja'); } },
+src/ui/cityPanel/k01a-fundament.ts	353	miasto	slowo-pl+zgodny-z-PL	wlasciwosc id	{ id: 'miasto', get short() { return tx('k01a-fundament-miasto'); } },
+src/ui/cityPanel/k01a-fundament.ts	354	okolica	slowo-pl	wlasciwosc id	{ id: 'okolica', get short() { return tx('k01a-fundament-okolica'); } },
+src/ui/cityPanel/k01a-fundament.ts	368	plony	slowo-pl	stala activeDrawerTab	export let activeDrawerTab: CityDrawerTab = 'plony';
+src/ui/cityPanel/k01a-fundament.ts	636	drewno	slowo-pl	element tablicy	'drewno', 'kamien', 'glina', 'ruda', 'ruda_zelaza', 'ruda_cyny', 'cegla', 'braz', 'zelazo', 'stal',
+src/ui/cityPanel/k01a-fundament.ts	636	kamien	slowo-pl	element tablicy	'drewno', 'kamien', 'glina', 'ruda', 'ruda_zelaza', 'ruda_cyny', 'cegla', 'braz', 'zelazo', 'stal',
+src/ui/cityPanel/k01a-fundament.ts	636	glina	slowo-pl	element tablicy	'drewno', 'kamien', 'glina', 'ruda', 'ruda_zelaza', 'ruda_cyny', 'cegla', 'braz', 'zelazo', 'stal',
+src/ui/cityPanel/k01a-fundament.ts	636	ruda	slowo-pl	element tablicy	'drewno', 'kamien', 'glina', 'ruda', 'ruda_zelaza', 'ruda_cyny', 'cegla', 'braz', 'zelazo', 'stal',
+src/ui/cityPanel/k01a-fundament.ts	636	braz	slowo-pl	element tablicy	'drewno', 'kamien', 'glina', 'ruda', 'ruda_zelaza', 'ruda_cyny', 'cegla', 'braz', 'zelazo', 'stal',
+src/ui/cityPanel/k01a-fundament.ts	643	drewno	slowo-pl	element tablicy	export const CS_RES_STRIP_CORE: ReadonlySet<string> = new Set(['drewno', 'kamien']);
+src/ui/cityPanel/k01a-fundament.ts	643	kamien	slowo-pl	element tablicy	export const CS_RES_STRIP_CORE: ReadonlySet<string> = new Set(['drewno', 'kamien']);
+src/ui/cityPanel/k01a-fundament.ts	668	utrzymanie zero	slowo-pl+zgodny-z-PL	stala BUILDING_UPKEEP_ZERO_LABEL	export const BUILDING_UPKEEP_ZERO_LABEL = 'utrzymanie zero';
+src/ui/cityPanel/k01a-fundament.ts	721	Kamień	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 1	export const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3: 'Żelazo' };
+src/ui/cityPanel/k01a-fundament.ts	721	Brąz	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 2	export const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3: 'Żelazo' };
+src/ui/cityPanel/k01a-fundament.ts	721	Żelazo	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 3	export const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3: 'Żelazo' };
+src/ui/cityPanel/k01b-dto.ts	109	Ulepszenia (pula)	slowo-pl+zgodny-z-PL	stala PODZIAL_PRACY_PULA_LBL	export const PODZIAL_PRACY_PULA_LBL = 'Ulepszenia (pula)';
+src/ui/cityPanel/k01b-dto.ts	111	Ulepszenia (pula imperium)	slowo-pl+zgodny-z-PL	stala PODZIAL_PRACY_PULA_LBL_PELNA	export const PODZIAL_PRACY_PULA_LBL_PELNA = 'Ulepszenia (pula imperium)';
+src/ui/cityPanel/k01b-dto.ts	114	Pula Pracy imperium — budżet ulepszeń terenu; z tej samej puli	diakryt+spojnik+slowo-pl	operator +	'Pula Pracy imperium — budżet ulepszeń terenu; z tej samej puli '
+src/ui/cityPanel/k01b-dto.ts	115	finansowane są też cuda na mapie, zakładanie miast, wycinka lasu i utrzymanie	diakryt+spojnik+slowo-pl	operator +	+ 'finansowane są też cuda na mapie, zakładanie miast, wycinka lasu i utrzymanie '
+src/ui/cityPanel/k01b-dto.ts	116	ulepszeń surowcowych.	diakryt+slowo-pl	operator +	+ 'ulepszeń surowcowych.';
+src/ui/cityPanel/k01b-dto.ts	119	Koń	diakryt+slowo-pl+zgodny-z-PL	element tablicy	export const CITY_PANEL_RANGE_DEPOSIT_LABELS: ReadonlySet<string> = new Set(['Koń', 'Sól', 'Złoto']);
+src/ui/cityPanel/k01b-dto.ts	119	Sól	diakryt+slowo-pl+zgodny-z-PL	element tablicy	export const CITY_PANEL_RANGE_DEPOSIT_LABELS: ReadonlySet<string> = new Set(['Koń', 'Sól', 'Złoto']);
+src/ui/cityPanel/k01b-dto.ts	119	Złoto	diakryt+slowo-pl+zgodny-z-PL	element tablicy	export const CITY_PANEL_RANGE_DEPOSIT_LABELS: ReadonlySet<string> = new Set(['Koń', 'Sól', 'Złoto']);
+src/ui/cityPanel/k01b-f.ts	85	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	statChipBrand('res-treasury', t('k01b-f-pieniadz'), signed(view.pieniadz), resourceTextClass('skarbiec')) +
+src/ui/cityPanel/k01b-f.ts	86	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	statChipBrand('res-science', t('k01b-f-nauka'), signed(view.nauka), resourceTextClass('nauka')) +
+src/ui/cityPanel/k01b-f.ts	87	kultura	slowo-pl	argument resourceTextClass	statChipBrand('res-culture', t('k01b-f-kult'), signed(view.kultura), resourceTextClass('kultura'))
+src/ui/cityPanel/k01b-t.ts	197	Podatek	slowo-pl+zgodny-z-PL	return	return 'Podatek';
+src/ui/cityPanel/k01b-t.ts	316	nauka	slowo-pl+zgodny-z-PL	wlasciwosc key	{ key: 'nauka', brandId: 'science-owl', get label() { return t('k01b-t-nauka'); } },
+src/ui/cityPanel/k01b-t.ts	317	kultura	slowo-pl	wlasciwosc key	{ key: 'kultura', brandId: 'res-culture', get label() { return t('k01b-t-kultura'); } },
+src/ui/cityPanel/k01b-t.ts	318	zadowolenie	slowo-pl	wlasciwosc key	{ key: 'zadowolenie', brandId: 'chip-happiness', get label() { return t('k01b-t-zadowolenie'); } },
+src/ui/cityPanel/k01b-t.ts	319	obrona	slowo-pl	wlasciwosc key	{ key: 'obrona', brandId: 'chip-garrison', get label() { return t('k01b-t-obrona'); } },
+src/ui/cityPanel/k03-cards.ts	509	K03-Z4: hook cfg znika, wejscia z CityPanelDto (pin edb8fb56 :612)	spojnik+slowo-pl	wlasciwosc powod	{ pin: 'configureCityPanel', line: 670, powod: 'K03-Z4: hook cfg znika, wejscia z CityPanelDto (pin edb8fb56 :612)' },
+src/ui/cityPanel/k03-cards.ts	510	K03-Z4: brak lokalnego ladowania danych gry w panelu (pin edb8fb56 :626)	slowo-pl	wlasciwosc powod	{ pin: 'gameData', line: 684, powod: 'K03-Z4: brak lokalnego ladowania danych gry w panelu (pin edb8fb56 :626)' },
+src/ui/cityPanel/k04b-surowce.ts	35	Koń	diakryt+slowo-pl+zgodny-z-PL	element tablicy	export const SUROWCE_PREVIEW_K04b: readonly string[] = ['Koń', 'Sól', 'Złoto'];
+src/ui/cityPanel/k04b-surowce.ts	35	Sól	diakryt+slowo-pl+zgodny-z-PL	element tablicy	export const SUROWCE_PREVIEW_K04b: readonly string[] = ['Koń', 'Sól', 'Złoto'];
+src/ui/cityPanel/k04b-surowce.ts	35	Złoto	diakryt+slowo-pl+zgodny-z-PL	element tablicy	export const SUROWCE_PREVIEW_K04b: readonly string[] = ['Koń', 'Sól', 'Złoto'];
+src/ui/cityPanel/k05a-fundament.ts	378	morze	slowo-pl+zgodny-z-PL	EnumMember	Morze = 'morze',
+src/ui/cityPanel/k05a-fundament.ts	379	pustynia	slowo-pl	EnumMember	Pustynia = 'pustynia',
+src/ui/cityPanel/k05a-fundament.ts	381	polarny	slowo-pl	EnumMember	Polarny = 'polarny',
+src/ui/cityPanel/k05a-fundament.ts	401	Ł	diakryt	wlasciwosc [TerenBazowy.Laka]	[TerenBazowy.Laka]: 'Ł', [TerenBazowy.Rownina]: 'R',
+src/ui/cityPanel/k05a-fundament.ts	681	niski	slowo-pl	operator ??	buildingCostPace: cfg.getBuildingCostPace?.() ?? 'niski',
+src/ui/cityPanel/k05a-fundament.ts	682	niski	slowo-pl	operator ??	kosztJednostekPace: cfg.getKosztJednostekPace?.() ?? 'niski',
+src/ui/cityPanel/k05b-chipy.ts	125	drewno	slowo-pl	wlasciwosc Drewno	Drewno: 'drewno', Kamień: 'kamien', Glina: 'glina', Ruda: 'ruda',
+src/ui/cityPanel/k05b-chipy.ts	125	kamien	slowo-pl	wlasciwosc Kamień	Drewno: 'drewno', Kamień: 'kamien', Glina: 'glina', Ruda: 'ruda',
+src/ui/cityPanel/k05b-chipy.ts	125	glina	slowo-pl	wlasciwosc Glina	Drewno: 'drewno', Kamień: 'kamien', Glina: 'glina', Ruda: 'ruda',
+src/ui/cityPanel/k05b-chipy.ts	125	ruda	slowo-pl	wlasciwosc Ruda	Drewno: 'drewno', Kamień: 'kamien', Glina: 'glina', Ruda: 'ruda',
+src/ui/cityPanel/k05b-chipy.ts	126	braz	slowo-pl	wlasciwosc Brąz	Żelazo: 'zelazo', Stal: 'stal', Brąz: 'braz', Sól: 'sol', Cegła: 'cegla',
+src/ui/cityPanel/k05b-chipy.ts	127	ceramika	slowo-pl	wlasciwosc Ceramika	Ceramika: 'ceramika', Złoto: 'zloto', Koń: 'kon',
+src/ui/cityPanel/k05b-host.ts	389	podatku	slowo-pl+zgodny-z-PL	return	return 'podatku';
+src/ui/cityPanel/k05b-jednostki.ts	129	HP	zgodny-z-PL	argument fight	fight('HP', u.Health);
+src/ui/cityPanel/k05b-karty.ts	203	Buduj	slowo-pl+zgodny-z-PL	operator ??	appendBuildActionButtons(btnWrap, opts.city, opts.item, opts.skarb, opts.buildLabel ?? 'Buduj', opts.upgrade);
+src/ui/cityPanel/k05b-karty.ts	368	niski	slowo-pl	operator ??	buildCostPace: cfg.getBuildingCostPace?.() ?? 'niski',
+src/ui/cityPanel/k05b-karty.ts	470	niski	slowo-pl	operator ??	const pace = cfg.getBuildingCostPace?.() ?? 'niski';
+src/ui/cityPanel/k05b-karty.ts	473	budynek	slowo-pl	argument itemCost	const baseWork = itemCost('budynek', def.id, { buildings: data.buildings, units: data.units }, 1);
+src/ui/cityPanel/k05b-karty.ts	620	Buduj	slowo-pl+zgodny-z-PL	operator ??	appendBuildActionButtons(btnWrap, city, opts.item, opts.skarb, opts.buildLabel ?? 'Buduj', opts.upgrade);
+src/ui/cityPanel/k05b-podzial.ts	78	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	statChipBrand('res-treasury', t('k05b-podzial-skarb'), `+${est.skarb} · ${split.procentPieniadz}%`, resourceTextClass('skarbiec'))
+src/ui/cityPanel/k05b-podzial.ts	80	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	statChipBrand('res-science', t('k05b-podzial-nauka'), `+${est.nauka} · ${split.procentNauka}%`, resourceTextClass('nauka'))
+src/ui/cityPanel/k05b-podzial.ts	111	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	makeSlider('procentPieniadz', t('k05b-podzial-skarb-2'), resourceTextClass('skarbiec'));
+src/ui/cityPanel/k05b-podzial.ts	112	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	makeSlider('procentNauka', t('k05b-podzial-nauka'), resourceTextClass('nauka'), 'slider-nauka', MAX_PROCENT_NAUKA);
+src/ui/cityPanel/k06a-fundament.ts	48	brak	slowo-pl+zgodny-z-PL	stala NAKLADKA_BRAK	const NAKLADKA_BRAK = 'brak';
+src/ui/cityPanel/k06b-deps.ts	54	tury	slowo-pl+zgodny-z-PL	element tablicy	export const K06B_FN_NAMES = ["_legacyBuildUnitDetailCard","appendBuildActionButtons","appendBuildingInlineIcon","appendCityResourceStockStrip","appendDetailAlg
+src/ui/cityPanel/k06b-deps.ts	57	Nakladka	bez-znakow	element tablicy	export const K06B_VALUE_NAMES = ["EPOCH_NUMBER_TO_NAME","IMPROVEMENT_KEY_TO_NAME","Nakladka","cfg"] as const;
+src/ui/cityPanel/k06b-jednostki.ts	27	Ulepszenia (pula)	slowo-pl+zgodny-z-PL	stala PULA_LBL	const PULA_LBL = 'Ulepszenia (pula)';
+src/ui/cityPanel/k06b-jednostki.ts	146	PODZIAL_PRACY_PULA_TIP	slowo-pl	argument constStr	const poolTip = `${valueLabel(constStr('PODZIAL_PRACY_PULA_TIP'))} ${t('k06b-jednostki-zapas-calej-cywilizacji-pool', { pool: String(pool) })}`;
+src/ui/cityPanel/k06b-jednostki.ts	148	PODZIAL_PRACY_PULA_LBL_PELNA	slowo-pl	argument constStr	`<span class="psi-lbl">${psiRowLabel('chip-crate', valueLabel(constStr('PODZIAL_PRACY_PULA_LBL_PELNA')), poolTip)}</span>` +
+src/ui/cityPanel/k06b-jednostki.ts	160	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	`<span class="psi-val ${resourceTextClass('skarbiec')}">${skarb}${skarbDelta !== 0 ? ` (${signed(skarbDelta)})` : ''}` +
+src/ui/cityPanel/k06b-kolejki.ts	406	niski	slowo-pl	operator ??	cfg.getBuildingCostPace?.() ?? 'niski',
+src/ui/cityPanel/k06b-kolejki.ts	439	Buduj	slowo-pl+zgodny-z-PL	wlasciwosc buildLabel	appendBuildableItemRow(scroll, city, it, data, { praca, skarb, buildLabel: 'Buduj' });
+src/ui/cityPanel/k06b-kolejki.ts	447	Ulepsz	slowo-pl+zgodny-z-PL	wlasciwosc buildLabel	appendBuildableItemRow(scroll, city, u, data, { praca, skarb, buildLabel: 'Ulepsz', upgrade: true });
+src/ui/cityPanel/k07a-fundament.ts	127	plony	slowo-pl	stala activeDrawerTab	let activeDrawerTab: CityDrawerTab = 'plony';
+src/ui/cityPanel/k07a-fundament.ts	266	plony	slowo-pl	argument tabPanel	${tabPanel('plony', `
+src/ui/cityPanel/k07a-fundament.ts	272	produkcja	slowo-pl	argument tabPanel	${tabPanel('produkcja', `
+src/ui/cityPanel/k07a-fundament.ts	278	miasto	slowo-pl+zgodny-z-PL	argument tabPanel	${tabPanel('miasto', `
+src/ui/cityPanel/k07a-fundament.ts	286	okolica	slowo-pl	argument tabPanel	${tabPanel('okolica', `
+src/ui/cityPanel/k07a-fundament.ts	336	skarbiec	slowo-pl+zgodny-z-PL	wlasciwosc zloto	zloto: 'skarbiec',
+src/ui/cityPanel/k07a-fundament.ts	337	nauka	slowo-pl+zgodny-z-PL	wlasciwosc nauka	nauka: 'nauka',
+src/ui/cityPanel/k07a-fundament.ts	338	kultura	slowo-pl	wlasciwosc kultura	kultura: 'kultura',
+src/ui/cityPanel/k07a-fundament.ts	339	religia	slowo-pl	wlasciwosc religia	religia: 'religia',
+src/ui/cityPanel/k07a-fundament.ts	503	nauka	slowo-pl+zgodny-z-PL	argument w3CityChipK07	'nauka',
+src/ui/cityPanel/k07a-fundament.ts	516	kultura	slowo-pl	argument w3CityChipK07	'kultura',
+src/ui/cityPanel/k07a-fundament.ts	529	religia	slowo-pl	argument w3CityChipK07	'religia',
+src/ui/cityPanel/k07a-fundament.ts	572	rekruci	slowo-pl	argument resLocalOnly	'rekruci',
+src/ui/cityPanel/k07a-fundament.ts	610	nauka	slowo-pl+zgodny-z-PL	argument resGlobalLocal	'nauka',
+src/ui/cityPanel/k07a-fundament.ts	619	nauka	slowo-pl+zgodny-z-PL	argument resGlobalLocal	'nauka',
+src/ui/cityPanel/k07a-fundament.ts	628	kultura	slowo-pl	argument resGlobalLocal	'kultura',
+src/ui/cityPanel/k07a-fundament.ts	640	religia	slowo-pl	argument resGlobalLocal	'religia',
+src/ui/cityPanel/k07b-deps.ts	30	tury	slowo-pl+zgodny-z-PL	element tablicy	'sanitizeBudowaPriorytetTypow', 'setPaused', 'setProd', 'szLinesDoWyswietlenia', 'turnsUntilNextCitizen', 'tury',
+src/ui/cityPanel/k07b-p1.ts	393	kultura	slowo-pl	argument resourceTextClass	row.innerHTML = `<span class="${resourceTextClass('kultura')}">${cityPanelChipIconWrap('res-culture', 14)} ${signed(kult)}</span><span class="muted">${tx('k07b-
+src/ui/cityPanel/k07b-p2.ts	39	wzrost	slowo-pl	element tablicy	const DEFAULT_BUDOWA_PRIORYTET_TYPOW: readonly BudowaFocus[] = ['wzrost', 'produkcja', 'wojsko', 'kultura', 'prawo'];
+src/ui/cityPanel/k07b-p2.ts	39	produkcja	slowo-pl	element tablicy	const DEFAULT_BUDOWA_PRIORYTET_TYPOW: readonly BudowaFocus[] = ['wzrost', 'produkcja', 'wojsko', 'kultura', 'prawo'];
+src/ui/cityPanel/k07b-p2.ts	39	wojsko	slowo-pl	element tablicy	const DEFAULT_BUDOWA_PRIORYTET_TYPOW: readonly BudowaFocus[] = ['wzrost', 'produkcja', 'wojsko', 'kultura', 'prawo'];
+src/ui/cityPanel/k07b-p2.ts	39	kultura	slowo-pl	element tablicy	const DEFAULT_BUDOWA_PRIORYTET_TYPOW: readonly BudowaFocus[] = ['wzrost', 'produkcja', 'wojsko', 'kultura', 'prawo'];
+src/ui/cityPanel/k07b-p2.ts	39	prawo	slowo-pl	element tablicy	const DEFAULT_BUDOWA_PRIORYTET_TYPOW: readonly BudowaFocus[] = ['wzrost', 'produkcja', 'wojsko', 'kultura', 'prawo'];
+src/ui/cityPanel/k07b-p2.ts	40	wzrost	slowo-pl	element tablicy	const BUDOWA_TYP_FOCUS: readonly BudowaFocus[] = ['wzrost', 'wojsko', 'kultura', 'prawo', 'produkcja'];
+src/ui/cityPanel/k07b-p2.ts	40	wojsko	slowo-pl	element tablicy	const BUDOWA_TYP_FOCUS: readonly BudowaFocus[] = ['wzrost', 'wojsko', 'kultura', 'prawo', 'produkcja'];
+src/ui/cityPanel/k07b-p2.ts	40	kultura	slowo-pl	element tablicy	const BUDOWA_TYP_FOCUS: readonly BudowaFocus[] = ['wzrost', 'wojsko', 'kultura', 'prawo', 'produkcja'];
+src/ui/cityPanel/k07b-p2.ts	40	prawo	slowo-pl	element tablicy	const BUDOWA_TYP_FOCUS: readonly BudowaFocus[] = ['wzrost', 'wojsko', 'kultura', 'prawo', 'produkcja'];
+src/ui/cityPanel/k07b-p2.ts	40	produkcja	slowo-pl	element tablicy	const BUDOWA_TYP_FOCUS: readonly BudowaFocus[] = ['wzrost', 'wojsko', 'kultura', 'prawo', 'produkcja'];
+src/ui/cityPanel/k07b-p2.ts	188	produkcja	slowo-pl	wlasciwosc id	{ id: 'produkcja', title: t('k07b-p2-produkcja') },
+src/ui/cityPanel/k07b-p2.ts	189	podatki	slowo-pl	wlasciwosc id	{ id: 'podatki', title: t('k07b-p2-podatki') },
+src/ui/cityPanel/k07b-p2.ts	263	priorytet	slowo-pl	operator =	nextTryb = 'priorytet';
+src/ui/cityPanel/k07b-p2.ts	268	priorytet	slowo-pl	operator =	nextTryb = 'priorytet';
+src/ui/cityPanel/k07b-p2.ts	271	priorytet	slowo-pl	operator =	nextTryb = 'priorytet';
+src/ui/cityPanel/k07b-p2.ts	275	priorytet	slowo-pl	operator =	nextTryb = 'priorytet';
+src/ui/cityPanel/k07b-p2.ts	279	priorytet	slowo-pl	operator =	nextTryb = 'priorytet';
+src/ui/cityPanel/k07b-p2.ts	318	priorytet	slowo-pl	argument cfg.onBudowaPriorytetChange	cfg.onBudowaPriorytetChange?.(city.id, next, 'priorytet');
+src/ui/cityPanel/k07b-p2.ts	320	lista	slowo-pl	argument cfg.onBudowaListaChange	cfg.onBudowaListaChange?.(city.id, [...lista], 'lista');
+src/ui/cityPanel/k07b-p2.ts	375	priorytet	slowo-pl	argument cfg.onBudowaPriorytetChange	cfg.onBudowaPriorytetChange(city.id, prio, 'priorytet');
+src/ui/cityPanel/k07b-p2.ts	412	lista	slowo-pl	argument cfg.onBudowaListaChange	cfg.onBudowaListaChange?.(city.id, next, 'lista');
+src/ui/cityPanel/k07b-p2.ts	428	lista	slowo-pl	argument cfg.onBudowaListaChange	cfg.onBudowaListaChange?.(city.id, next, 'lista');
+src/ui/cityPanel/k07b-p2.ts	438	lista	slowo-pl	argument cfg.onBudowaListaChange	cfg.onBudowaListaChange?.(city.id, next, 'lista');
+src/ui/cityPanel/k07b-p2.ts	480	lista	slowo-pl	argument cfg.onBudowaListaChange	cfg.onBudowaListaChange?.(city.id, dedupeBudowaLista([...lista, id]), 'lista');
+src/ui/cityPanel/k07b-p2.ts	594	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	cell('res-treasury', t('k07b-p2-pieniadz'), signed(view.pieniadz), resourceTextClass('skarbiec')),
+src/ui/cityPanel/k07b-p2.ts	595	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	cell('res-science', t('k07b-p2-nauka'), signed(view.nauka), resourceTextClass('nauka')),
+src/ui/cityPanel/k07b-p2.ts	596	kultura	slowo-pl	argument resourceTextClass	cell('res-culture', t('k07b-p2-kultura'), signed(view.kultura), resourceTextClass('kultura')),
+src/ui/cityPanel/k07b-p2.ts	598	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	skarb != null ? cell('res-treasury', t('k07b-p2-skarb'), String(skarb), resourceTextClass('skarbiec')) : '',
+src/ui/cityPanel/k08a-fundament.ts	113	budowa	slowo-pl	operator =	activeCityPanelTab = 'budowa';
+src/ui/cityPanel/k08a-fundament.ts	151	budowa	slowo-pl	wlasciwosc id	{ id: 'budowa', iconId: 'cp-buildings', get title() { return t('k08a-fundament-budowa-dostepne-i-w'); } },
+src/ui/cityPanel/k08a-fundament.ts	152	rekrutacja	slowo-pl	wlasciwosc id	{ id: 'rekrutacja', iconId: 'cp-recruit', get title() { return t('k08a-fundament-jednostki-do-rekrutacji'); } },
+src/ui/cityPanel/k08a-fundament.ts	158	spichlerz	slowo-pl	wlasciwosc id	{ id: 'spichlerz', iconId: 'cp-granary', get title() { return t('k08a-fundament-wyzywienie-i-wzrost-suwak'); } },
+src/ui/cityPanel/k08a-fundament.ts	166	zdrowie	slowo-pl	wlasciwosc id	{ id: 'zdrowie', iconId: 'cp-health', get title() { return t('k08a-fundament-zdrowie-miasta'); } },
+src/ui/cityPanel/k08a-fundament.ts	167	kultura	slowo-pl	wlasciwosc id	{ id: 'kultura', iconId: 'cp-culture', get title() { return t('k08a-fundament-kultura-granice-i-progi'); } },
+src/ui/cityPanel/k08a-fundament.ts	168	religia	slowo-pl	wlasciwosc id	{ id: 'religia', iconId: 'cp-religion', get title() { return t('k08a-fundament-religia-wiara-i-szerzenie'); } },
+src/ui/cityPanel/k08a-fundament.ts	199	budowa	slowo-pl	stala activeCityPanelTab	let activeCityPanelTab: CityPanelIconTab = 'budowa';
+src/ui/cityPanel/k08d-deps.ts	148	podatek	slowo-pl+zgodny-z-PL	ArrowFunction	export const daninaLabelAccusative = (_label?: string): 'podatek' => 'podatek';
+src/ui/cityPanel/k08d-slider.ts	39	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	{ icon: cityPanelChipIcon('res-treasury', 14), label: t('k08d-slider-pieniadz'), value: `${signed(view.pieniadz)}`, cls: resourceTextClass('skarbiec') },
+src/ui/cityPanel/k08d-slider.ts	40	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	{ icon: cityPanelChipIcon('res-science', 14), label: t('k08d-slider-nauka'), value: `${signed(view.nauka)}`, cls: resourceTextClass('nauka') },
+src/ui/cityPanel/k08d-slider.ts	45	kultura	slowo-pl	argument resourceTextClass	cls: resourceTextClass('kultura'),
+src/ui/cityPanel/k08e-topbar.ts	110	rekruci	slowo-pl	argument attachTopBarStat	attachTopBarStat(mount, 'rekruci', () => buildTopBarRekruciDetailCard(city, mpSnap));
+src/ui/cityPanel/k08e-topbar.ts	117	nauka	slowo-pl+zgodny-z-PL	argument attachTopBarStat	attachTopBarStat(mount, 'nauka', () => buildTopBarNaukaDetailCard(city, view, empire, data));
+src/ui/cityPanel/k08e-topbar.ts	118	kultura	slowo-pl	argument attachTopBarStat	attachTopBarStat(mount, 'kultura', () => buildTopBarKulturaDetailCard(city, view, empire));
+src/ui/cityPanel/k08e-topbar.ts	119	religia	slowo-pl	argument attachTopBarStat	attachTopBarStat(mount, 'religia', () => buildTopBarReligiaDetailCard(city, view, empire, data));
+src/ui/civElimNotice.ts	91	dyplomacja	slowo-pl	operator ??	const cause = opts.cause ?? 'dyplomacja';
+src/ui/diploUiSkin.ts	49	grecy	slowo-pl	return	return 'grecy';
+src/ui/diplomacyAcceptanceBalance.ts	27	Punkty wymiany (PW) mierzą bilans oferty na stole negocjacji.	diakryt+slowo-pl	operator +	'Punkty wymiany (PW) mierzą bilans oferty na stole negocjacji. '
+src/ui/diplomacyAcceptanceBalance.ts	28	„My oddajemy” vs „Oni oddają” — dodatni bilans oznacza, że możesz coś wyciągnąć lub przyjąć ofertę;	diakryt+slowo-pl	operator +	+ '„My oddajemy” vs „Oni oddają” — dodatni bilans oznacza, że możesz coś wyciągnąć lub przyjąć ofertę; '
+src/ui/diplomacyAcceptanceBalance.ts	29	ujemny bilans — trzeba dopłacić (surowce, ¤, ustępstwa).	diakryt+slowo-pl	operator +	+ 'ujemny bilans — trzeba dopłacić (surowce, ¤, ustępstwa). '
+src/ui/diplomacyAcceptanceBalance.ts	30	To nie jest waluta ¤ ani złoto-surowiec w magazynie.	diakryt+slowo-pl	operator +	+ 'To nie jest waluta ¤ ani złoto-surowiec w magazynie.';
+src/ui/diplomacyAcceptanceBalance.ts	34	Relacja = Zaufanie + Respekt. Modyfikuje siłę PW tylko po Twojej stronie (max ±90%).	diakryt+slowo-pl	operator +	'Relacja = Zaufanie + Respekt. Modyfikuje siłę PW tylko po Twojej stronie (max ±90%). '
+src/ui/diplomacyAcceptanceBalance.ts	35	Niska Relacja = niższe PW Twojej strony — trzeba dopłacić do bilansu.	diakryt+slowo-pl	operator +	+ 'Niska Relacja = niższe PW Twojej strony — trzeba dopłacić do bilansu. '
+src/ui/diplomacyAcceptanceBalance.ts	36	Partner zawsze na bazie traktatu.	slowo-pl	operator +	+ 'Partner zawsze na bazie traktatu.';
+src/ui/diplomacyAudience.ts	633	Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy.	diakryt+spojnik+slowo-pl+zgodny-z-PL	stala RESPEKT_TOOLTIP_PL	'Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy.';
+src/ui/diplomacyAudience.ts	1372	surowce	zgodny-z-PL	element tablicy	const GOODS_CAT_ORDER: readonly (keyof TradeGoodsCategories)[] = ['surowce', 'technologie', 'inne'];
+src/ui/diplomacyAudience.ts	1372	technologie	slowo-pl	element tablicy	const GOODS_CAT_ORDER: readonly (keyof TradeGoodsCategories)[] = ['surowce', 'technologie', 'inne'];
+src/ui/diplomacyAudience.ts	1372	inne	slowo-pl	element tablicy	const GOODS_CAT_ORDER: readonly (keyof TradeGoodsCategories)[] = ['surowce', 'technologie', 'inne'];
+src/ui/diplomacyAudience.ts	1483	grecy	slowo-pl	operator ??	civLeaderMedallionHtmlById(st.otherIkonaId ?? 'grecy', st.otherKolorHex, st.otherEra, st.otherIsCityState) +
+src/ui/diplomacyDealDisplay.ts	32	Złoto	diakryt+slowo-pl+zgodny-z-PL	argument mapResourceIconSvg	const svg = mapResourceIconSvg('Złoto', size) || mapResourceIconSvg('zloto', size);
+src/ui/diplomacyNegotiationModal.ts	311	<option value="defensywny">{}</option></select>	slowo-pl	operator +	+ /*q'*/`<option value="defensywny">${tx('dnml-sojusz-obronny-atak-na')}</option></select>`;
+src/ui/diplomacyNegotiationModal.ts	390	defensywny	slowo-pl	ConditionalExpression	return withSweetener({ ...base, allianceKind: v === 'defensywny' ? 'defensywny' : 'pelny' });
+src/ui/diplomacyNegotiationModal.ts	565	rozejm	slowo-pl	ConditionalExpression	if (payload.actionId === '10') return payload.rodzaj === 'rozejm' ? 'rozejm' : 'pokoj';
+src/ui/diplomacyNegotiationModal.ts	573	granice	slowo-pl	wlasciwosc '4'	'2': 'nap', '4': 'granice', '5': 'umowa_szlakow', '14': 'handel', '6': 'tech',
+src/ui/diplomacyNegotiationModal.ts	574	wasal	slowo-pl	wlasciwosc '12'	'7': 'namow_wojne', '9': 'ultimatum', '12': 'wasal', '15': 'wchloniecie', '10': 'pokoj',
+src/ui/diplomacyPanel.ts	109	Wojna	slowo-pl+zgodny-z-PL	element tablicy	'Wojna', // 0 — STAN (status='wojna'), nie próg score
+src/ui/diplomacyPanel.ts	110	Wrogi	slowo-pl+zgodny-z-PL	element tablicy	'Wrogi', // 1
+src/ui/diplomacyPanel.ts	111	Neutralny	slowo-pl+zgodny-z-PL	element tablicy	'Neutralny', // 2 — start relacji = 50
+src/ui/diplomacyPanel.ts	112	Przyjazny	slowo-pl+zgodny-z-PL	element tablicy	'Przyjazny', // 3
+src/ui/diplomacyPanel.ts	113	Sojusz	slowo-pl+zgodny-z-PL	element tablicy	'Sojusz', // 4 — STAN (status='sojusz') LUB score >= 120
+src/ui/diplomacyPanel.ts	207	Hunowie	bez-znakow	wlasciwosc civ	{ civ: 'Hunowie', tier: 1, zaufanie: 12, respekt: 50 },
+src/ui/diplomacyPanel.ts	208	Chińczycy	diakryt	wlasciwosc civ	{ civ: 'Chińczycy', tier: 2, zaufanie: 50, respekt: 30 },
+src/ui/diplomacyPanel.ts	209	Grecy	slowo-pl	wlasciwosc civ	{ civ: 'Grecy', tier: 3, zaufanie: 65, respekt: 40 },
+src/ui/diplomacyPanel.ts	210	Egipcjanie	bez-znakow	wlasciwosc civ	{ civ: 'Egipcjanie', tier: 4, zaufanie: 90, respekt: 55 },
+src/ui/diplomacyTradeBasket.ts	117	Złoto	diakryt+slowo-pl+zgodny-z-PL	argument mapResourceIconSvg	const svg = mapResourceIconSvg('Złoto', size)
+src/ui/diplomacyTradeBasket.ts	598	defensywny	slowo-pl	ConditionalExpression	allianceKind: initial?.allianceKind === 'defensywny' ? 'defensywny' : 'pelny',
+src/ui/diplomacyTradeBasket.ts	611	rozejm	slowo-pl	ConditionalExpression	peaceKind: initial?.peaceKind === 'rozejm' ? 'rozejm' : 'pokoj',
+src/ui/diplomacyTradeBasket.ts	644	<option value="defensywny"	slowo-pl	operator +	+ '<option value="defensywny"' + (state.allianceKind === 'defensywny' ? ' selected' : '') + /*q'*/`>${tx('dtbt-sojusz-obronny-atak-na')}</option>`
+src/ui/diplomacyTradeBasket.ts	821	rozejm	slowo-pl	element tablicy	const kindChips = (['pokoj', 'rozejm'] as const).map(k =>
+src/ui/diplomacyTradeBasket.ts	861	defensywny	slowo-pl	ConditionalExpression	state.allianceKind = v === 'defensywny' ? 'defensywny' : 'pelny';
+src/ui/diplomacyTradeBasket.ts	1186	rozejm	slowo-pl	operator =	payload.rodzaj = 'rozejm';
+src/ui/diplomacyTradeBasket.ts	1308	rozejm	slowo-pl	ConditionalExpression	? 'rozejm'
+src/ui/diplomacyTradeBasket.ts	1482	wasal	slowo-pl	return	if (actionId === '12') return 'wasal';
+src/ui/diplomacyTradeBasket.ts	1484	granice	slowo-pl	return	if (actionId === '4') return 'granice';
+src/ui/diplomacyTradeBasket.ts	1647	miasto	slowo-pl+zgodny-z-PL	argument typChipIconHtml	typChipIconHtml('miasto'),
+src/ui/diplomacyTradeBasket.ts	1771	miasto	slowo-pl+zgodny-z-PL	argument typChipIconHtml	typChipIconHtml('miasto'),
+src/ui/diplomacyTradeBasket.ts	2226	miasto	slowo-pl+zgodny-z-PL	element tablicy	const extras = ['qty', 'city', 'tech', 'resqty', 'miasto'];
+src/ui/diplomacyTradeBasket.ts	2232	miasto	slowo-pl+zgodny-z-PL	wlasciwosc miasto	zloto: 'qty', praca: 'qty', zywnosc: 'city', tech: 'tech', surowiec_ilosc: 'resqty', miasto: 'miasto',
+src/ui/diplomacyTradeBasket.ts	2578	rozejm	slowo-pl	ConditionalExpression	if (action.id === '10') ctx = { ...ctx, basketActionId: treatyState.peaceKind === 'rozejm' ? 'rozejm' : 'pokoj' };
+src/ui/diplomacyTradeBasket.ts	2639	miasto	slowo-pl+zgodny-z-PL	wlasciwosc typ	{ typ: 'miasto', id, ilosc: 1, cityPn: opt.pn, cityLabel: opt.label },
+src/ui/diplomacyTradeBasket.ts	2846	rozejm	slowo-pl	ConditionalExpression	if (inp) inp.value = btn.getAttribute('data-kind') === 'rozejm' ? 'rozejm' : 'pokoj';
+src/ui/empireDetailPanel.ts	253	<span data-racje-lbl><b>{}</b></span></div>	slowo-pl	operator +	+ `<span data-racje-lbl><b>${esc(formatWyzwienieLabel(poziom))}</b></span></div>`
+src/ui/empireDetailPanel.ts	2704	fill warn	bez-znakow	ConditionalExpression	const fillCls = pct >= 60 ? 'fill' : (pct >= 25 ? 'fill warn' : 'fill low');
+src/ui/empireDetailPanel.ts	2704	fill low	bez-znakow	ConditionalExpression	const fillCls = pct >= 60 ? 'fill' : (pct >= 25 ? 'fill warn' : 'fill low');
+src/ui/empireDetailPanel.ts	2749	fill warn	bez-znakow	ConditionalExpression	const fillCls = pct >= 60 ? 'fill' : (pct >= 25 ? 'fill warn' : 'fill low');
+src/ui/empireDetailPanel.ts	2749	fill low	bez-znakow	ConditionalExpression	const fillCls = pct >= 60 ? 'fill' : (pct >= 25 ? 'fill warn' : 'fill low');
+src/ui/empireDetailPanel.ts	2992	z	zgodny-z-PL	ConditionalExpression	cls = mag === 0 ? 'z' : 'neg';
+src/ui/empireDetailPanel.ts	2995	z	zgodny-z-PL	ConditionalExpression	cls = r === 0 ? 'z' : 'pos';
+src/ui/empireDetailPanel.ts	2998	z	zgodny-z-PL	ConditionalExpression	cls = r > 0 ? 'pos' : r < 0 ? 'neg' : 'z';
+src/ui/empireDetailPanel.ts	3067	fill low	bez-znakow	ConditionalExpression	const barCls = alarm ? 'fill low' : (pct >= 95 ? 'fill warn' : 'fill');
+src/ui/empireDetailPanel.ts	3067	fill warn	bez-znakow	ConditionalExpression	const barCls = alarm ? 'fill low' : (pct >= 95 ? 'fill warn' : 'fill');
+src/ui/empireDetailPanel.ts	3132	z	zgodny-z-PL	ConditionalExpression	const bilansCls = row.bilans > 0 ? 'pos' : row.bilans < 0 ? 'neg' : 'z';
+src/ui/empireDetailPanel.ts	3188	z	zgodny-z-PL	ConditionalExpression	const sumBilansCls = sumBilansR > 0 ? 'pos' : sumBilansR < 0 ? 'neg' : 'z';
+src/ui/empireDetailPanel.ts	3976	skarbiec	slowo-pl+zgodny-z-PL	wlasciwosc id	{ id: 'skarbiec', lbl: i18nT('edpl-skarbiec-3'), stock: String(e.bogactwo), rate: e.bogactwoRate ?? 0 },
+src/ui/empireDetailPanel.ts	3977	nauka	slowo-pl+zgodny-z-PL	wlasciwosc id	{ id: 'nauka', lbl: i18nT('edpl-bank-nauki'), stock: String(Math.floor(e.nauka)), rate: e.naukaRate ?? 0 },
+src/ui/empireDetailPanel.ts	3978	kultura	slowo-pl	wlasciwosc id	{ id: 'kultura', lbl: i18nT('edpl-kultura-suma-miast'), stock: String(e.kultura), rate: e.kulturaRate ?? 0 },
+src/ui/empireDetailPanel.ts	3979	religia	slowo-pl	wlasciwosc id	{ id: 'religia', lbl: i18nT('edpl-wierni-religii'), stock: String(e.religionStock ?? '—'), rate: e.religionRate ?? 0 },
+src/ui/empireDetailPanel.ts	3980	miasta	slowo-pl+zgodny-z-PL	wlasciwosc id	{ id: 'miasta', lbl: i18nT('edpl-miasta-osiedla-imperium'), stock: String(e.osiedla), rate: e.ludnoscRate ?? 0, noRate: true },
+src/ui/empireDetailPanel.ts	3981	rekruci	slowo-pl	wlasciwosc id	{ id: 'rekruci', lbl: i18nT('edpl-rekruci-pula-werbu'), stock: e.rekruciLabel ?? String(p.rekruci), rate: 0, gold: true, noRate: true },
+src/ui/empireDetailPanel.ts	4066	fill warn	bez-znakow	ConditionalExpression	const rekrFill = rekrPct >= 60 ? 'fill' : (rekrPct >= 25 ? 'fill warn' : 'fill low');
+src/ui/empireDetailPanel.ts	4066	fill low	bez-znakow	ConditionalExpression	const rekrFill = rekrPct >= 60 ? 'fill' : (rekrPct >= 25 ? 'fill warn' : 'fill low');
+src/ui/empireDetailPanel.ts	4132	z	zgodny-z-PL	ConditionalExpression	+ `<span class="val"><span class="d ${kosztWojska > 0 ? 'neg' : 'z'}">${zywTxt} ${i18nT('edpl-ture')}</span></span></div>`
+src/ui/empireMiastaTable.ts	47	miasto	slowo-pl+zgodny-z-PL	wlasciwosc id	{ id: 'miasto', get label() { return t('emte-miasto'); }, width: '1.05fr', toggle: false },
+src/ui/empireMiastaTable.ts	48	obyw	slowo-pl	wlasciwosc id	{ id: 'obyw', get label() { return t('emte-obyw'); }, iconId: 'res-population', width: '0.45fr', toggle: true },
+src/ui/empireMiastaTable.ts	50	wzrost	slowo-pl	wlasciwosc id	{ id: 'wzrost', get label() { return t('emte-wzrost'); }, width: '0.55fr', toggle: true },
+src/ui/empireMiastaTable.ts	54	surowce	zgodny-z-PL	wlasciwosc id	{ id: 'surowce', get label() { return t('emte-surowce'); }, width: '0.95fr', toggle: true },
+src/ui/empirePanelSectionMap.ts	26	ekonomia	slowo-pl	return	if (section === 'ekonomia') return 'ekonomia';
+src/ui/empirePanelSectionMap.ts	27	armia	slowo-pl+zgodny-z-PL	return	if (section === 'armia') return 'armia';
+src/ui/empirePanelSectionMap.ts	28	spichlerz	slowo-pl	return	if (section === 'spichlerz' || section === 'spichlerz-centralny') return 'spichlerz';
+src/ui/empirePanelSectionMap.ts	29	surowce	zgodny-z-PL	return	if (section === 'surowce' || section.startsWith('econ-surowiec-')) return 'surowce';
+src/ui/empirePanelSectionMap.ts	31	kultura	slowo-pl	return	if (section === 'kultura') return 'kultura';
+src/ui/empirePanelSectionMap.ts	32	moc	slowo-pl	return	if (section === 'moc') return 'moc';
+src/ui/empirePanelSectionMap.ts	33	parametry	slowo-pl	return	if (section === 'parametry') return 'parametry';
+src/ui/empirePanelSectionMap.ts	40	skarbiec	slowo-pl+zgodny-z-PL	return	if (section === 'econ-skarbiec') return 'skarbiec';
+src/ui/empirePanelSectionMap.ts	50	nauka	slowo-pl+zgodny-z-PL	return	if (section === 'econ-nauka') return 'nauka';
+src/ui/empirePanelSectionMap.ts	51	religia	slowo-pl	return	if (section === 'econ-religia') return 'religia';
+src/ui/empirePanelSectionMap.ts	62	armia	slowo-pl+zgodny-z-PL	return	if (section === 'econ-rekruci') return 'armia';
+src/ui/empirePanelSectionMap.ts	88	miasto	slowo-pl+zgodny-z-PL	return	if (section === 'econ-miasto') return 'miasto';
+src/ui/empirePanelSectionMap.ts	89	obywatele	slowo-pl	return	if (section === 'econ-obywatele') return 'obywatele';
+src/ui/empirePanelSectionMap.ts	95	ekonomia	slowo-pl	return	if (section.startsWith('econ-')) return 'ekonomia';
+src/ui/empirePanelSectionMap.ts	96	ekonomia	slowo-pl	return	return 'ekonomia';
+src/ui/empirePanelSectionMap.ts	133	kultura	slowo-pl	return	case 'kultura': return 'kultura';
+src/ui/empirePanelSectionMap.ts	140	moc	slowo-pl	return	case 'moc': return 'moc';
+src/ui/empirePanelSectionMap.ts	143	spichlerz	slowo-pl	return	case 'spichlerz': return 'spichlerz';
+src/ui/empirePanelSectionMap.ts	144	armia	slowo-pl+zgodny-z-PL	return	case 'armia': return 'armia';
+src/ui/empirePanelSectionMap.ts	146	ekonomia	slowo-pl	return	case 'empire': return 'ekonomia';
+src/ui/empirePanelSectionMap.ts	147	surowce	zgodny-z-PL	return	case 'surowce': return 'surowce';
+src/ui/entityCards/buildingAdapter.ts	87	Kamień	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 1	const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3: 'Żelazo' };
+src/ui/entityCards/buildingAdapter.ts	87	Brąz	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 2	const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3: 'Żelazo' };
+src/ui/entityCards/buildingAdapter.ts	87	Żelazo	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 3	const EPOCH_LABEL: Record<number, string> = { 1: 'Kamień', 2: 'Brąz', 3: 'Żelazo' };
+src/ui/entityCards/buildingAdapter.ts	141	nauka	slowo-pl+zgodny-z-PL	wlasciwosc key	{ key: 'nauka', get label() { return tx('bar-nauka'); } },
+src/ui/entityCards/buildingAdapter.ts	142	kultura	slowo-pl	wlasciwosc key	{ key: 'kultura', get label() { return tx('bar-kultura'); } },
+src/ui/entityCards/buildingAdapter.ts	143	zadowolenie	slowo-pl	wlasciwosc key	{ key: 'zadowolenie', get label() { return tx('bar-zadowolenie'); } },
+src/ui/entityCards/buildingAdapter.ts	144	obrona	slowo-pl	wlasciwosc key	{ key: 'obrona', get label() { return tx('bar-obrona'); } },
+src/ui/entityCards/buildingAdapter.ts	186	niski	slowo-pl	wlasciwosc buildCostPace	buildCostPace: 'niski',
+src/ui/entityCards/buildingAdapter.ts	349	budynki	slowo-pl+zgodny-z-PL	wlasciwosc folder	civpediaLink: { folder: 'budynki', slug: building.id },
+src/ui/entityCards/slug.ts	32	z	zgodny-z-PL	wlasciwosc ź	ó: 'o', ś: 's', ź: 'z', ż: 'z',
+src/ui/entityCards/slug.ts	32	z	zgodny-z-PL	wlasciwosc ż	ó: 'o', ś: 's', ź: 'z', ż: 'z',
+src/ui/entityCards/technologyAdapter.ts	383	technologie	slowo-pl	wlasciwosc folder	civpediaLink: { folder: 'technologie', slug: technologyIdFromName(tech['Technologia']) },
+src/ui/entityCards/unitAdapter.ts	280	jednostki	slowo-pl+zgodny-z-PL	wlasciwosc folder	civpediaLink: { folder: 'jednostki', slug: unitToSlug(unit.Jednostka) },
+src/ui/entityCards/wonderAdapter.ts	154	cuda	slowo-pl	wlasciwosc folder	civpediaLink: { folder: 'cuda', slug: wonder.id },
+src/ui/escapeOverlayStack.ts	36	Escape	bez-znakow	element tablicy	void kb.lock(['Escape']).catch(() => {
+src/ui/formatPl.ts	3	jednostka	slowo-pl	ConditionalExpression	const word = n === 1 ? 'jednostka' : n >= 2 && n <= 4 ? 'jednostki' : 'jednostek';
+src/ui/formatPl.ts	3	jednostki	slowo-pl+zgodny-z-PL	ConditionalExpression	const word = n === 1 ? 'jednostka' : n >= 2 && n <= 4 ? 'jednostki' : 'jednostek';
+src/ui/formatPl.ts	3	jednostek	slowo-pl+zgodny-z-PL	ConditionalExpression	const word = n === 1 ? 'jednostka' : n >= 2 && n <= 4 ? 'jednostki' : 'jednostek';
+src/ui/formatPl.ts	9	Armia — {}	slowo-pl	return	return `Armia — ${formatJednostkiCount(n)}`;
+src/ui/formatPl.ts	15	miasto	slowo-pl+zgodny-z-PL	ConditionalExpression	const word = n === 1 ? 'miasto' : n >= 2 && n <= 4 ? 'miasta' : 'miast';
+src/ui/formatPl.ts	15	miasta	slowo-pl+zgodny-z-PL	ConditionalExpression	const word = n === 1 ? 'miasto' : n >= 2 && n <= 4 ? 'miasta' : 'miast';
+src/ui/formatPl.ts	15	miast	slowo-pl+zgodny-z-PL	ConditionalExpression	const word = n === 1 ? 'miasto' : n >= 2 && n <= 4 ? 'miasta' : 'miast';
+src/ui/formatPl.ts	21	kolejka	slowo-pl	ConditionalExpression	const word = n === 1 ? 'kolejka' : n >= 2 && n <= 4 ? 'kolejki' : 'kolejek';
+src/ui/formatPl.ts	21	kolejki	slowo-pl	ConditionalExpression	const word = n === 1 ? 'kolejka' : n >= 2 && n <= 4 ? 'kolejki' : 'kolejek';
+src/ui/formatPl.ts	21	kolejek	slowo-pl	ConditionalExpression	const word = n === 1 ? 'kolejka' : n >= 2 && n <= 4 ? 'kolejki' : 'kolejek';
+src/ui/formatPl.ts	27	Zaznacz armię — {}	diakryt+slowo-pl	return	return `Zaznacz armię — ${formatJednostkiCount(n)}`;
+src/ui/hexContextTooltip.ts	63	drewno	slowo-pl	argument mapResourceIconSvg	case 'drewno': return mapResourceIconSvg('drewno', 16);
+src/ui/hexContextTooltip.ts	64	kamień	diakryt+slowo-pl	argument mapResourceIconSvg	case 'kamien': return mapResourceIconSvg('kamień', 16);
+src/ui/hexContextTooltip.ts	83	morze	slowo-pl+zgodny-z-PL	wlasciwosc Morze	Morze: 'morze',
+src/ui/hexContextTooltip.ts	84	pustynia	slowo-pl	wlasciwosc Pustynia	Pustynia: 'pustynia',
+src/ui/hexContextTooltip.ts	85	polarny	slowo-pl	wlasciwosc Polarny	Polarny: 'polarny',
+src/ui/hexContextTooltip.ts	166	drewno	slowo-pl	argument formatTerrainMagazynWorkedPart	const drewno = formatTerrainMagazynWorkedPart('drewno', y.drewno ?? 0);
+src/ui/hexContextTooltip.ts	168	kamien	slowo-pl	argument formatTerrainMagazynWorkedPart	const kamien = formatTerrainMagazynWorkedPart('kamien', y.kamien ?? 0);
+src/ui/hexContextTooltip.ts	170	glina	slowo-pl	argument formatTerrainMagazynWorkedPart	const glina = formatTerrainMagazynWorkedPart('glina', y.glina ?? 0);
+src/ui/hexTileYieldIcons.ts	13	kamień	diakryt+slowo-pl	ConditionalExpression	return mapResourceIconSvg(id === 'kamien' ? 'kamień' : id, 16);
+src/ui/hexTileYieldSection.ts	32	drewno	slowo-pl	element tablicy	const TERRAIN_RESOURCES = [['wood', 'drewno'], ['stone', 'kamien'], ['clay', 'glina']] as const;
+src/ui/hexTileYieldSection.ts	32	kamien	slowo-pl	element tablicy	const TERRAIN_RESOURCES = [['wood', 'drewno'], ['stone', 'kamien'], ['clay', 'glina']] as const;
+src/ui/hexTileYieldSection.ts	32	glina	slowo-pl	element tablicy	const TERRAIN_RESOURCES = [['wood', 'drewno'], ['stone', 'kamien'], ['clay', 'glina']] as const;
+src/ui/hud.ts	567	top left	bez-znakow	operator =	body.style.transformOrigin = 'top left';
+src/ui/hud.ts	1269	grecy	slowo-pl	operator ??	const civId = s.civIconId ?? 'grecy';
+src/ui/hud.ts	1368	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	valClass: ` ${resourceTextClass('skarbiec')}`,
+src/ui/hud.ts	1370	skarbiec	slowo-pl+zgodny-z-PL	wlasciwosc act	act: 'skarbiec',
+src/ui/hud.ts	1403	spichlerz	slowo-pl	wlasciwosc act	act: 'spichlerz',
+src/ui/hud.ts	1432	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	valClass: ` ${resourceTextClass('nauka')}`,
+src/ui/hud.ts	1433	nauka	slowo-pl+zgodny-z-PL	wlasciwosc act	act: 'nauka',
+src/ui/hud.ts	1447	surowce	zgodny-z-PL	wlasciwosc act	act: 'surowce',
+src/ui/hud.ts	1468	armia	slowo-pl+zgodny-z-PL	wlasciwosc act	act: 'armia',
+src/ui/hud.ts	1482	miasta	slowo-pl+zgodny-z-PL	wlasciwosc act	act: 'miasta',
+src/ui/hud.ts	1503	kultura	slowo-pl	argument resourceTextClass	valClass: ` ${resourceTextClass('kultura')}`,
+src/ui/hud.ts	1504	kultura	slowo-pl	wlasciwosc act	act: 'kultura',
+src/ui/hud.ts	1512	religia	slowo-pl	argument resourceTextClass	valClass: ` ${resourceTextClass('religia')}`,
+src/ui/hud.ts	1513	religia	slowo-pl	wlasciwosc act	act: 'religia',
+src/ui/hud.ts	1669	moc	slowo-pl	argument empireSectionFromHudAct	if (cfg.onOpenEmpireDetail) cfg.onOpenEmpireDetail(empireSectionFromHudAct('moc'));
+src/ui/hud.ts	1815	kultura	slowo-pl	argument empireSectionFromHudAct	cfg.onOpenEmpireDetail(empireSectionFromHudAct('kultura'));
+src/ui/icons/brandAssets.ts	134	gór	diakryt	wlasciwosc match	{ match: 'gór', id: 'terrain-mountains' },
+src/ui/icons/brandAssets.ts	137	wzgór	diakryt	wlasciwosc match	{ match: 'wzgór', id: 'terrain-hills' },
+src/ui/icons/brandAssets.ts	147	łąk	diakryt	wlasciwosc match	{ match: 'łąk', id: 'terrain-plains' },
+src/ui/icons/brandAssets.ts	149	równin	diakryt	wlasciwosc match	{ match: 'równin', id: 'terrain-plains' },
+src/ui/interHumanDiplomacyHud.ts	134	defensywny	slowo-pl	operator ??	const ak = fields.allianceKind ?? 'defensywny';
+src/ui/interHumanDiplomacyHud.ts	137	<option value="defensywny"{}>{}</option>	slowo-pl	operator +	+ `<option value="defensywny"${ak === 'defensywny' ? ' selected' : ''}>${t('ihdhd-defensywny')}</option>`
+src/ui/leaderPortraits.ts	32	kamien	slowo-pl	element tablicy	const EPOCH_BY_ERA: readonly EpochKey[] = ['kamien', 'braz', 'zelazo', 'antyk'];
+src/ui/leaderPortraits.ts	32	braz	slowo-pl	element tablicy	const EPOCH_BY_ERA: readonly EpochKey[] = ['kamien', 'braz', 'zelazo', 'antyk'];
+src/ui/leaderPortraits.ts	32	antyk	slowo-pl	element tablicy	const EPOCH_BY_ERA: readonly EpochKey[] = ['kamien', 'braz', 'zelazo', 'antyk'];
+src/ui/mainMenu.ts	436	Multiplayer	bez-znakow	argument soonBtn	buttons.appendChild(soonBtn('Multiplayer', t('mm-multiplayer-soon'), 'menu-multiplayer'));
+src/ui/naukaLabel.ts	4	Nauka	slowo-pl+zgodny-z-PL	stala NAUKA_WORD	export const NAUKA_WORD = 'Nauka';
+src/ui/newGameFlow.ts	106	Niska	slowo-pl	return	if (tier === 'low') return 'Niska';
+src/ui/newGameFlow.ts	107	Wysoka	slowo-pl	return	if (tier === 'high') return 'Wysoka';
+src/ui/newGameFlow.ts	108	Średnia	diakryt+slowo-pl	return	return 'Średnia';
+src/ui/newGameFlow.ts	311	normalny	slowo-pl	wlasciwosc barbariansLevel	barbariansLevel: 'normalny',
+src/ui/newGameFlow.ts	314	normalny	slowo-pl	wlasciwosc buildingCostPace	buildingCostPace: 'normalny',
+src/ui/newGameFlow.ts	315	normalny	slowo-pl	wlasciwosc kosztJednostekPace	kosztJednostekPace: 'normalny',
+src/ui/newGameFlow.ts	316	normalny	slowo-pl	wlasciwosc wzrostLudnosciPace	wzrostLudnosciPace: 'normalny',
+src/ui/newGameFlow.ts	317	normalny	slowo-pl	wlasciwosc ruchSwiataPace	ruchSwiataPace: 'normalny',
+src/ui/newGameFlow.ts	425	trudny	slowo-pl	ConditionalExpression	base.barbariansLevel = raw.barbariansLevel === 'wielu' ? 'trudny'
+src/ui/newGameFlow.ts	426	normalny	slowo-pl	ConditionalExpression	: raw.barbariansLevel === 'nieliczni' ? 'normalny'
+src/ui/newGameFlow.ts	427	brak	slowo-pl+zgodny-z-PL	ConditionalExpression	: 'brak';
+src/ui/newGameFlow.ts	429	brak	slowo-pl+zgodny-z-PL	operator =	base.barbariansLevel = 'brak';
+src/ui/newGameFlow.ts	438	dominacja	slowo-pl	operator =	base.victoryMode = 'dominacja';
+src/ui/newGameFlow.ts	518	Kontynenty	slowo-pl+zgodny-z-PL	operator ||	const worldLabel = settingValue('world_type') || 'Kontynenty';
+src/ui/newGameFlow.ts	697	kamien	slowo-pl	wlasciwosc id	{ id: 'kamien', name: 'Epoka Kamienia', icon: 'K', flavor: 'Pierwsze osady, kamienne narzedzia. Fundamenty imperium.', avail: true, badge: 'Dostepna' },
+src/ui/newGameFlow.ts	697	Epoka Kamienia	slowo-pl+zgodny-z-PL	wlasciwosc name	{ id: 'kamien', name: 'Epoka Kamienia', icon: 'K', flavor: 'Pierwsze osady, kamienne narzedzia. Fundamenty imperium.', avail: true, badge: 'Dostepna' },
+src/ui/newGameFlow.ts	697	Pierwsze osady, kamienne narzedzia. Fundamenty imperium.	slowo-pl+zgodny-z-PL	wlasciwosc flavor	{ id: 'kamien', name: 'Epoka Kamienia', icon: 'K', flavor: 'Pierwsze osady, kamienne narzedzia. Fundamenty imperium.', avail: true, badge: 'Dostepna' },
+src/ui/newGameFlow.ts	697	Dostepna	bez-znakow	wlasciwosc badge	{ id: 'kamien', name: 'Epoka Kamienia', icon: 'K', flavor: 'Pierwsze osady, kamienne narzedzia. Fundamenty imperium.', avail: true, badge: 'Dostepna' },
+src/ui/newGameFlow.ts	698	braz	slowo-pl	wlasciwosc id	{ id: 'braz', name: 'Epoka Brazu', icon: 'B', flavor: 'Metalurgia i pierwsze armie. Rydwany, mury, wczesna dyplomacja.', avail: true, badge: 'Dostepna' },
+src/ui/newGameFlow.ts	698	Epoka Brazu	slowo-pl+zgodny-z-PL	wlasciwosc name	{ id: 'braz', name: 'Epoka Brazu', icon: 'B', flavor: 'Metalurgia i pierwsze armie. Rydwany, mury, wczesna dyplomacja.', avail: true, badge: 'Dostepna' },
+src/ui/newGameFlow.ts	698	Metalurgia i pierwsze armie. Rydwany, mury, wczesna dyplomacja.	spojnik+slowo-pl+zgodny-z-PL	wlasciwosc flavor	{ id: 'braz', name: 'Epoka Brazu', icon: 'B', flavor: 'Metalurgia i pierwsze armie. Rydwany, mury, wczesna dyplomacja.', avail: true, badge: 'Dostepna' },
+src/ui/newGameFlow.ts	698	Dostepna	bez-znakow	wlasciwosc badge	{ id: 'braz', name: 'Epoka Brazu', icon: 'B', flavor: 'Metalurgia i pierwsze armie. Rydwany, mury, wczesna dyplomacja.', avail: true, badge: 'Dostepna' },
+src/ui/newGameFlow.ts	699	Epoka Zelaza	slowo-pl+zgodny-z-PL	wlasciwosc name	{ id: 'zelazo', name: 'Epoka Zelaza', icon: 'Z', flavor: 'Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.', avai
+src/ui/newGameFlow.ts	699	Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.	slowo-pl+zgodny-z-PL	wlasciwosc flavor	{ id: 'zelazo', name: 'Epoka Zelaza', icon: 'Z', flavor: 'Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.', avai
+src/ui/newGameFlow.ts	699	Dostepna	bez-znakow	wlasciwosc badge	{ id: 'zelazo', name: 'Epoka Zelaza', icon: 'Z', flavor: 'Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.', avai
+src/ui/newGameFlow.ts	838	Standardowy	bez-znakow	operator ??	const mapLabel = mapRow.opts[mapRow.idx] ?? 'Standardowy';
+src/ui/newGameFlow.ts	856	Standardowy	bez-znakow	operator ??	const mapLabel = mapRow.opts[mapRow.idx] ?? 'Standardowy';
+src/ui/newGameFlow.ts	923	losowo	slowo-pl	stala humanDistanceMode	let humanDistanceMode: HumanDistanceMode = 'losowo';
+src/ui/newGameFlow.ts	926	kamien	slowo-pl	stala selEpoch	let selEpoch = 'kamien';
+src/ui/newGameFlow.ts	1286	Standardowy	bez-znakow	ConditionalExpression	const mapLabel = curStep >= 4 ? settingValue('map_size') : 'Standardowy';
+src/ui/newGameFlow.ts	1739	Kontynenty	slowo-pl+zgodny-z-PL	operator ||	if (key === 'landFraction' && typSwiataFromMenuLabel(settingValue('world_type') || 'Kontynenty') === 'ziemia') continue;
+src/ui/newGameFlow.ts	1869	moc	slowo-pl	ConditionalExpression	advOpts.victoryMode = i === 0 ? 'moc' : i === 1 ? 'dominacja' : 'moc_i_dominacja';
+src/ui/newGameFlow.ts	1869	dominacja	slowo-pl	ConditionalExpression	advOpts.victoryMode = i === 0 ? 'moc' : i === 1 ? 'dominacja' : 'moc_i_dominacja';
+src/ui/newGameFlow.ts	1902	latwy	slowo-pl	ConditionalExpression	advOpts.barbariansLevel = i === 0 ? 'latwy' : i === 2 ? 'trudny' : i === 3 ? 'brak' : 'normalny';
+src/ui/newGameFlow.ts	1902	trudny	slowo-pl	ConditionalExpression	advOpts.barbariansLevel = i === 0 ? 'latwy' : i === 2 ? 'trudny' : i === 3 ? 'brak' : 'normalny';
+src/ui/newGameFlow.ts	1902	brak	slowo-pl+zgodny-z-PL	ConditionalExpression	advOpts.barbariansLevel = i === 0 ? 'latwy' : i === 2 ? 'trudny' : i === 3 ? 'brak' : 'normalny';
+src/ui/newGameFlow.ts	1902	normalny	slowo-pl	ConditionalExpression	advOpts.barbariansLevel = i === 0 ? 'latwy' : i === 2 ? 'trudny' : i === 3 ? 'brak' : 'normalny';
+src/ui/newGameFlow.ts	1921	normalny	slowo-pl	ConditionalExpression	advOpts.ruchSwiataPace = i === 1 ? 'normalny' : i === 2 ? 'dlugi' : 'krotki';
+src/ui/newGameFlow.ts	1962	normalny	slowo-pl	ConditionalExpression	advOpts.wzrostLudnosciPace = i === 1 ? 'normalny' : i === 2 ? 'wolny' : 'wysoki';
+src/ui/newGameFlow.ts	1962	wolny	slowo-pl	ConditionalExpression	advOpts.wzrostLudnosciPace = i === 1 ? 'normalny' : i === 2 ? 'wolny' : 'wysoki';
+src/ui/newGameFlow.ts	1962	wysoki	slowo-pl	ConditionalExpression	advOpts.wzrostLudnosciPace = i === 1 ? 'normalny' : i === 2 ? 'wolny' : 'wysoki';
+src/ui/newGameFlow.ts	1976	normalny	slowo-pl	ConditionalExpression	advOpts.buildingCostPace = i === 1 ? 'normalny' : i === 2 ? 'wysoki' : 'niski';
+src/ui/newGameFlow.ts	1976	wysoki	slowo-pl	ConditionalExpression	advOpts.buildingCostPace = i === 1 ? 'normalny' : i === 2 ? 'wysoki' : 'niski';
+src/ui/newGameFlow.ts	1976	niski	slowo-pl	ConditionalExpression	advOpts.buildingCostPace = i === 1 ? 'normalny' : i === 2 ? 'wysoki' : 'niski';
+src/ui/newGameFlow.ts	1990	normalny	slowo-pl	ConditionalExpression	advOpts.kosztJednostekPace = i === 1 ? 'normalny' : i === 2 ? 'wysoki' : 'niski';
+src/ui/newGameFlow.ts	1990	wysoki	slowo-pl	ConditionalExpression	advOpts.kosztJednostekPace = i === 1 ? 'normalny' : i === 2 ? 'wysoki' : 'niski';
+src/ui/newGameFlow.ts	1990	niski	slowo-pl	ConditionalExpression	advOpts.kosztJednostekPace = i === 1 ? 'normalny' : i === 2 ? 'wysoki' : 'niski';
+src/ui/newGameFlow.ts	2204	losowo	slowo-pl	operator =	humanDistanceMode = 'losowo';
+src/ui/newGameFlow.ts	2239	Normalnie	slowo-pl	operator ||	resources: settingValue('resources_density') || 'Normalnie',
+src/ui/newGameFlow.ts	2240	Normalnie	slowo-pl	operator ||	rivers: settingValue('rivers_density') || 'Normalnie',
+src/ui/newGameFlow.ts	2241	Normalnie	slowo-pl	operator ||	desert: settingValue('desert_density') || 'Normalnie',
+src/ui/newGameFlow.ts	2242	Normalnie	slowo-pl	operator ||	forest: settingValue('forest_density') || 'Normalnie',
+src/ui/newGameFlow.ts	2243	Normalnie	slowo-pl	operator ||	relief: settingValue('relief_density') || 'Normalnie',
+src/ui/newGameFlow.ts	2249	Standardowy	bez-znakow	operator ||	const cityDefault = defaultMiastaPanstwaFromMapLabel(mapSizeLabel || 'Standardowy');
+src/ui/newGameFlow.ts	2251	Standardowy	bez-znakow	operator ||	mapSizeLabel || 'Standardowy',
+src/ui/newGameFlow.ts	2335	🗺 Generowanie heksów mapy…	diakryt+slowo-pl	element tablicy	'\u{1F5FA} Generowanie heksów mapy…',
+src/ui/newGameFlow.ts	2336	🌳 Rozmieszczanie terenu i lasów…	diakryt+spojnik+slowo-pl	element tablicy	'\u{1F333} Rozmieszczanie terenu i lasów…',
+src/ui/newGameFlow.ts	2337	🤖 Inicjalizacja frakcji AI…	slowo-pl	element tablicy	'\u{1F916} Inicjalizacja frakcji AI…',
+src/ui/newGameFlow.ts	2338	🏛 Rozmieszczanie cywilizacji…	slowo-pl	element tablicy	'\u{1F3DB} Rozmieszczanie cywilizacji…',
+src/ui/newGameFlow.ts	2339	🌫 Ustawianie mgły wojennej…	diakryt+slowo-pl	element tablicy	'\u{1F32B} Ustawianie mgły wojennej…',
+src/ui/newGameFlow.ts	2340	✓ Finalizowanie parametrów…	diakryt+slowo-pl	element tablicy	'\u2713 Finalizowanie parametrów…',
+src/ui/newGameFlow.ts	2447	nb next	bez-znakow	argument el	const start = el('button', 'nb next', cfg?.startBlockedReason ? t('ng-start-blocked') : t('ng-create-session')) as HTMLButtonElement;
+src/ui/newGameFlow.ts	2553	nb next	bez-znakow	argument el	const retry = el('button', 'nb next', t('ng-retry')) as HTMLButtonElement;
+src/ui/newGameFlow.ts	2557	nb back	bez-znakow	argument el	const cancel = el('button', 'nb back', t('ng-return')) as HTMLButtonElement;
+src/ui/newGameFlow.ts	2638	nb back	bez-znakow	argument el	const back = el('button', 'nb back', '&#8592; ' + t('ng-back'));
+src/ui/newGameFlow.ts	2650	nb next	bez-znakow	argument el	const next = el('button', 'nb next', t('ng-next') + ' &#8594;') as HTMLButtonElement;
+src/ui/newGameFlow.ts	2663	nb next	bez-znakow	argument el	const action = el('button', 'nb next', showSeat2Screen || !hotSeatEnabled ? t('ng-start-game') : t('ng-next') + ' &#8594;') as HTMLButtonElement;
+src/ui/newGameFlow.ts	2725	losowo	slowo-pl	operator =	humanDistanceMode = 'losowo';
+src/ui/perfReport.ts	62	nieznany	slowo-pl	operator ||	.replace(/^-+|-+$/g, '') || 'nieznany';
+src/ui/perfReport.ts	72	mapa	slowo-pl	operator ??	const roz = slugLabel(opts.rozmiarLabel ?? 'mapa');
+src/ui/perfReport.ts	82	=== Civ — raport czasów ładowania mapy ===	diakryt+slowo-pl	argument lines.push	lines.push('=== Civ — raport czasów ładowania mapy ===');
+src/ui/perfReport.ts	86	rozmiar: {}	slowo-pl	argument metaParts.push	if (opts.rozmiarLabel) metaParts.push(`rozmiar: ${opts.rozmiarLabel}`);
+src/ui/perfReport.ts	88	kształt: {}	diakryt	argument metaParts.push	if (ksztalt) metaParts.push(`kształt: ${ksztalt}`);
+src/ui/perfReport.ts	91	{} heksów · nakładek {}	diakryt+slowo-pl	argument lines.push	lines.push(`${s.hexCount} heksów · nakładek ${s.overlayTotal}`);
+src/ui/perfReport.ts	96	BŁĄD buildScene: {}	diakryt+slowo-pl	argument lines.push	lines.push(`BŁĄD buildScene: ${opts.error}`);
+src/ui/perfReport.ts	102	Rzeki (gen): WYŁĄCZONE	diakryt+slowo-pl	argument lines.push	lines.push(' Rzeki (gen): WYŁĄCZONE');
+src/ui/perfReport.ts	104	Rzeki (gen): TYLKO GŁÓWNE (riverGenPhase=main)	diakryt+slowo-pl	argument lines.push	lines.push(' Rzeki (gen): TYLKO GŁÓWNE (riverGenPhase=main)');
+src/ui/perfReport.ts	106	Rzeki (gen): GŁÓWNE + ŚREDNIE (riverGenPhase=main+medium)	diakryt+slowo-pl	argument lines.push	lines.push(' Rzeki (gen): GŁÓWNE + ŚREDNIE (riverGenPhase=main+medium)');
+src/ui/perfReport.ts	112	RAZEM: {} ms	slowo-pl	argument lines.push	lines.push(` RAZEM: ${gen.total} ms`);
+src/ui/perfReport.ts	114	(brak danych)	slowo-pl	argument lines.push	lines.push(' (brak danych)');
+src/ui/perfReport.ts	119	Heksy: {} ms	slowo-pl	argument lines.push	lines.push(` Heksy: ${s.hexes} ms`);
+src/ui/perfReport.ts	121	Nakładki: {} ms	diakryt	argument lines.push	lines.push(` Nakładki: ${s.overlays} ms`);
+src/ui/perfReport.ts	122	Rzeki: {} ms	slowo-pl	argument lines.push	lines.push(` Rzeki: ${s.rivers} ms`);
+src/ui/perfReport.ts	123	Finał: {} ms	diakryt	argument lines.push	lines.push(` Finał: ${s.tail} ms`);
+src/ui/perfReport.ts	124	RAZEM: {} ms	slowo-pl	argument lines.push	lines.push(` RAZEM: ${s.total} ms`);
+src/ui/perfReport.ts	130	Heksy — podetapy (ms):	slowo-pl	argument lines.push	lines.push('Heksy — podetapy (ms):');
+src/ui/perfReport.ts	132	styled={} brzeg={} pustynia={} fin={}	slowo-pl	argument lines.push	lines.push(` styled=${h.styledWPetli} brzeg=${h.brzegWPetli} pustynia=${h.pustynia} fin=${h.finalizacja}`);
+src/ui/perfReport.ts	135	Nakładki — podetapy (ms):	diakryt	argument lines.push	lines.push('Nakładki — podetapy (ms):');
+src/ui/perfReport.ts	142	RAZEM (generator + scena): {} ms	slowo-pl	argument lines.push	lines.push(`RAZEM (generator + scena): ${(gen?.total ?? 0) + s.total} ms`);
+src/ui/perfReport.ts	149	PO SCENIE / CAŁOŚĆ (ms):	diakryt	argument lines.push	lines.push('PO SCENIE / CAŁOŚĆ (ms):');
+src/ui/perfReport.ts	150	Przekazanie z workera (ponad fazy gen): {} ms	spojnik+slowo-pl	argument lines.push	if (handoff > 0) lines.push(` Przekazanie z workera (ponad fazy gen): ${handoff} ms`);
+src/ui/perfReport.ts	152	WALL-CLOCK (Nowa gra → hide overlay): {} ms	slowo-pl	argument lines.push	if (wall > 0) lines.push(` WALL-CLOCK (Nowa gra → hide overlay): ${wall} ms`);
+src/ui/perfReport.ts	155	Niemierzone (wall − suma faz): {} ms	slowo-pl	argument lines.push	lines.push(` Niemierzone (wall − suma faz): ${wall - measured} ms`);
+src/ui/perfReport.ts	162	POST-SCENE — podkroki (ms):	slowo-pl	argument lines.push	lines.push('POST-SCENE — podkroki (ms):');
+src/ui/perfReport.ts	167	RAZEM podkroki: {} ms	slowo-pl	argument lines.push	lines.push(` RAZEM podkroki: ${sumSteps} ms`);
+src/ui/perfReport.ts	171	Stempel builda: {}	slowo-pl	argument lines.push	lines.push(`Stempel builda: ${perfDiagnostics().buildStamp}`);
+src/ui/perfReport.ts	275	<div class="civ-perf-modal" role="dialog" aria-label="Czasy ostatniej mapy"> <div class="civ-perf-modal-head"> <span>Cza	slowo-pl	operator =	backdrop.innerHTML = `
+src/ui/perfReport.ts	317	Czasy ostatniej mapy	slowo-pl	operator =	chip.textContent = 'Czasy ostatniej mapy';
+src/ui/perfReport.ts	318	Pokaż raport czasów ładowania mapy	diakryt+slowo-pl	operator =	chip.title = 'Pokaż raport czasów ładowania mapy';
+src/ui/postBattleSummary.ts	84	HP	zgodny-z-PL	operator +	return 'HP ' + before + ' \u2192 ' + after + '/' + max;
+src/ui/power-labels.ts	9	Moc	slowo-pl+zgodny-z-PL	stala MOC_LABEL_PL	export const MOC_LABEL_PL = 'Moc';
+src/ui/power-labels.ts	12	Power	bez-znakow	stala MOC_LABEL_EN	export const MOC_LABEL_EN = 'Power';
+src/ui/preBattle.ts	857	Auto	zgodny-z-PL	ConditionalExpression	const enterLabel = defaultManual ? deployLabel : 'Auto';
+src/ui/resourceColors.ts	60	skarbiec	slowo-pl+zgodny-z-PL	element tablicy	'skarbiec',
+src/ui/resourceColors.ts	61	nauka	slowo-pl+zgodny-z-PL	element tablicy	'nauka',
+src/ui/resourceColors.ts	62	kultura	slowo-pl	element tablicy	'kultura',
+src/ui/resourceColors.ts	63	religia	slowo-pl	element tablicy	'religia',
+src/ui/sceneTimingReport.ts	68	<div style="color:#f5c542;font-weight:bold;margin-bottom:6px;">BRAK DANYCH TIMING</div>	slowo-pl	operator +	return `<div style="color:#f5c542;font-weight:bold;margin-bottom:6px;">BRAK DANYCH TIMING</div>`
+src/ui/sceneTimingReport.ts	69	<div style="color:#ccc;">ścieżka: {}</div>	diakryt+slowo-pl	operator +	+ `<div style="color:#ccc;">ścieżka: ${esc(path)}</div>`
+src/ui/sceneTimingReport.ts	70	<div style="color:#888;margin-top:4px;">Kod raportu działa — sprawdź F12 [civ-perf]</div>	diakryt+slowo-pl	operator +	+ `<div style="color:#888;margin-top:4px;">Kod raportu działa — sprawdź F12 [civ-perf]</div>`;
+src/ui/sceneTimingReport.ts	74	<div style="color:#aaa;margin-bottom:6px;">{} · {} heks · nakł. {}</div>	diakryt+slowo-pl	ConditionalExpression	? `<div style="color:#aaa;margin-bottom:6px;">${esc(opts.typLabel)} · ${s.hexCount} heks · nakł. ${s.overlayTotal}</div>`
+src/ui/sceneTimingReport.ts	80	<div style="color:#888;font-style:italic;margin-bottom:4px;">Rzeki (gen): WYŁĄCZONE</div>	diakryt+slowo-pl	ConditionalExpression	? `<div style="color:#888;font-style:italic;margin-bottom:4px;">Rzeki (gen): WYŁĄCZONE</div>`
+src/ui/sceneTimingReport.ts	93	RAZEM generator	slowo-pl	argument row	row('RAZEM generator', gen.total, true),
+src/ui/sceneTimingReport.ts	99	<div style="color:#888;font-style:italic;">brak danych</div>	slowo-pl	operator +	+ `<div style="color:#888;font-style:italic;">brak danych</div>`;
+src/ui/sceneTimingReport.ts	103	Heksy (razem)	slowo-pl	argument row	row('Heksy (razem)', s.hexes),
+src/ui/sceneTimingReport.ts	104	Brzeg	bez-znakow	argument row	row('Brzeg', s.coast),
+src/ui/sceneTimingReport.ts	105	Nakładki (razem)	diakryt+slowo-pl	argument row	row('Nakładki (razem)', s.overlays),
+src/ui/sceneTimingReport.ts	106	Rzeki	slowo-pl	argument row	row('Rzeki', s.rivers),
+src/ui/sceneTimingReport.ts	107	Finał	diakryt	argument row	row('Finał', s.tail),
+src/ui/sceneTimingReport.ts	108	RAZEM scena	slowo-pl	argument row	row('RAZEM scena', s.total, true),
+src/ui/sceneTimingReport.ts	116	Alokacja meshy	bez-znakow	argument row	row('Alokacja meshy', h.alokacja),
+src/ui/sceneTimingReport.ts	118	Instancje reliefu	bez-znakow	argument row	row('Instancje reliefu', h.instancjeReliefu),
+src/ui/sceneTimingReport.ts	119	Styled w pętli	diakryt	argument row	row('Styled w pętli', h.styledWPetli),
+src/ui/sceneTimingReport.ts	120	Brzeg w pętli	diakryt	argument row	row('Brzeg w pętli', h.brzegWPetli),
+src/ui/sceneTimingReport.ts	121	Pustynia/oazy	slowo-pl	argument row	row('Pustynia/oazy', h.pustynia),
+src/ui/sceneTimingReport.ts	122	Finalizacja buforów	diakryt	argument row	row('Finalizacja buforów', h.finalizacja),
+src/ui/sceneTimingReport.ts	126	Scal merge	bez-znakow	argument row	row('Scal merge', n.scalMerge),
+src/ui/sceneTimingReport.ts	127	Plaże/wydmy/oazy inst.	diakryt	argument row	row('Plaże/wydmy/oazy inst.', n.instancjePlazaWydmy),
+src/ui/sceneTimingReport.ts	129	Scal — skip (już)	diakryt+slowo-pl	argument row	...(n.scalMergeSkippedMerged != null ? [row('Scal — skip (już)', n.scalMergeSkippedMerged)] : []),
+src/ui/sceneTimingReport.ts	132	<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">Heksy — podetapy</div>	slowo-pl	operator +	detailBlock = `<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">Heksy — podetapy</div>`
+src/ui/sceneTimingReport.ts	134	<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">Nakładki — podetapy</div>	diakryt	operator +	+ `<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">Nakładki — podetapy</div>`
+src/ui/sceneTimingReport.ts	139	RAZEM (generator + scena)	slowo-pl	argument row	const grandRow = row('RAZEM (generator + scena)', grand, true);
+src/ui/sceneTimingReport.ts	147	Przekazanie z workera	spojnik+slowo-pl	argument row	handoff > 0 ? row('Przekazanie z workera', handoff) : '',
+src/ui/sceneTimingReport.ts	151	<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">PO SCENIE / CAŁOŚĆ (ms)</div>	diakryt	operator +	postBlock = `<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">PO SCENIE / CAŁOŚĆ (ms)</div>`
+src/ui/sceneTimingReport.ts	159	<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">POST-SCENE — podkroki</div>	slowo-pl	operator +	postBlock += `<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">POST-SCENE — podkroki</div>`
+src/ui/sceneTimingReport.ts	160	RAZEM podkroki	slowo-pl	argument row	+ `<table style="width:100%;border-collapse:collapse;">${stepRows}${row('RAZEM podkroki', sumSteps, true)}</table>`;
+src/ui/sceneTimingReport.ts	165	BŁĄD buildScene:<br>{}</div>	diakryt+slowo-pl	operator +	+ `BŁĄD buildScene:<br>${esc(opts.error)}</div>`
+src/ui/sceneTimingReport.ts	169	<div style="color:#f5c542;font-weight:bold;font-size:13px;margin-bottom:4px;">Czasy ładowania</div>	diakryt	operator +	+ `<div style="color:#f5c542;font-weight:bold;font-size:13px;margin-bottom:4px;">Czasy ładowania</div>`
+src/ui/sceneTimingReport.ts	188	<button type="button" title="Zamknij" aria-label="Zamknij" style="{}">×</button>	slowo-pl	operator +	root.innerHTML = `<button type="button" title="Zamknij" aria-label="Zamknij" style="${CLOSE_STYLE}">×</button>`
+src/ui/scienceHubSnapshotLogic.ts	53	Kamień	diakryt+slowo-pl+zgodny-z-PL	element tablicy	const EPOCH_ORDER: readonly string[] = ['Kamień', 'Brąz', 'Żelazo'];
+src/ui/scienceHubSnapshotLogic.ts	53	Brąz	diakryt+slowo-pl+zgodny-z-PL	element tablicy	const EPOCH_ORDER: readonly string[] = ['Kamień', 'Brąz', 'Żelazo'];
+src/ui/scienceHubSnapshotLogic.ts	53	Żelazo	diakryt+slowo-pl+zgodny-z-PL	element tablicy	const EPOCH_ORDER: readonly string[] = ['Kamień', 'Brąz', 'Żelazo'];
+src/ui/scienceHubSnapshotLogic.ts	69	Kamień	diakryt+slowo-pl+zgodny-z-PL	operator ??	return EPOCH_ORDER[idx] ?? 'Kamień';
+src/ui/sciencePicker.ts	361	budynek	slowo-pl	wlasciwosc kind	items.push({ kind: 'budynek', label: bud, iconKey: ref.id, iconCategory: ref.kategoria });
+src/ui/sciencePicker.ts	365	surowiec	slowo-pl+zgodny-z-PL	wlasciwosc kind	items.push({ kind: 'surowiec', label: sur, iconKey: RESOURCE_LABEL_ALIAS[sur.toLowerCase()] ?? sur });
+src/ui/sciencePicker.ts	369	ulepszenie	slowo-pl	wlasciwosc kind	items.push({ kind: 'ulepszenie', label: ter, iconKey: IMPROVEMENT_NAME_TO_KEY[ter] ?? ter });
+src/ui/sciencePicker.ts	444	budynek	slowo-pl	wlasciwosc kind	item: { kind: 'budynek', label: bud, iconKey: ref.id, iconCategory: ref.kategoria },
+src/ui/sciencePicker.ts	451	ulepszenie	slowo-pl	wlasciwosc kind	item: { kind: 'ulepszenie', label: key, iconKey: IMPROVEMENT_NAME_TO_KEY[key] ?? key },
+src/ui/sciencePicker.ts	506	Kamień	diakryt+slowo-pl+zgodny-z-PL	element tablicy	const EPOCH_ORDER: readonly string[] = ['Kamień', 'Brąz', 'Żelazo'];
+src/ui/sciencePicker.ts	506	Brąz	diakryt+slowo-pl+zgodny-z-PL	element tablicy	const EPOCH_ORDER: readonly string[] = ['Kamień', 'Brąz', 'Żelazo'];
+src/ui/sciencePicker.ts	506	Żelazo	diakryt+slowo-pl+zgodny-z-PL	element tablicy	const EPOCH_ORDER: readonly string[] = ['Kamień', 'Brąz', 'Żelazo'];
+src/ui/sideListHud.css.ts	121	w garnizonie	slowo-pl+zgodny-z-PL	wlasciwosc text	if (entry.inGarnizon) return { text: 'w garnizonie', variant: 'gold' };
+src/ui/sideListHud.css.ts	122	ufortyfikowana w polu	slowo-pl+zgodny-z-PL	wlasciwosc text	if (entry.ufortyfikowanyWPolu) return { text: 'ufortyfikowana w polu', variant: 'gold' };
+src/ui/sideListHud.css.ts	123	uśpiona	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc text	if (entry.sentry) return { text: 'uśpiona', variant: 'neutral' };
+src/ui/sidePanelEventTabs.ts	26	dyplomacja	slowo-pl	element tablicy	export const SIDE_PANEL_TABS: readonly SidePanelTab[] = ['dyplomacja', 'wazne', 'inne'];
+src/ui/sidePanelEventTabs.ts	26	inne	slowo-pl	element tablicy	export const SIDE_PANEL_TABS: readonly SidePanelTab[] = ['dyplomacja', 'wazne', 'inne'];
+src/ui/sidePanelEventTabs.ts	50	kontrofert	slowo-pl	element tablicy	'propozycj', 'kontrofert', 'audiencj', '[a-z-]+ handluje z ',
+src/ui/sidePanelEventTabs.ts	50	[a-z-]+ handluje z	spojnik+slowo-pl	element tablicy	'propozycj', 'kontrofert', 'audiencj', '[a-z-]+ handluje z ',
+src/ui/sidePanelEventTabs.ts	55	brak (?:srodk|pokryci|zasob|wystarcz|surow|zywn|drewn|zlota|zloz|kamien|zelaz|zboz|rekrut|mocy)	slowo-pl	element tablicy	'brak (?:srodk|pokryci|zasob|wystarcz|surow|zywn|drewn|zlota|zloz|kamien|zelaz|zboz|rekrut|mocy)',
+src/ui/sidePanelEventTabs.ts	56	deficyt	slowo-pl	element tablicy	'brakuj', 'niedobor', 'deficyt', 'wyczerp', 'nie stac', 'za malo',
+src/ui/sidePanelEventTabs.ts	56	nie stac	slowo-pl	element tablicy	'brakuj', 'niedobor', 'deficyt', 'wyczerp', 'nie stac', 'za malo',
+src/ui/sidePanelEventTabs.ts	56	za malo	slowo-pl	element tablicy	'brakuj', 'niedobor', 'deficyt', 'wyczerp', 'nie stac', 'za malo',
+src/ui/sidePanelEventTabs.ts	61	wypowiada wojn	bez-znakow	element tablicy	'wypowiada wojn', 'wypowiedzia\\w* wojn', 'wojna z ', 'wojny z ', 'do wojny', 'ryzyko wojny',
+src/ui/sidePanelEventTabs.ts	61	wojna z	spojnik+slowo-pl	element tablicy	'wypowiada wojn', 'wypowiedzia\\w* wojn', 'wojna z ', 'wojny z ', 'do wojny', 'ryzyko wojny',
+src/ui/sidePanelEventTabs.ts	61	wojny z	spojnik+slowo-pl	element tablicy	'wypowiada wojn', 'wypowiedzia\\w* wojn', 'wojna z ', 'wojny z ', 'do wojny', 'ryzyko wojny',
+src/ui/sidePanelEventTabs.ts	61	do wojny	slowo-pl	element tablicy	'wypowiada wojn', 'wypowiedzia\\w* wojn', 'wojna z ', 'wojny z ', 'do wojny', 'ryzyko wojny',
+src/ui/sidePanelEventTabs.ts	61	ryzyko wojny	slowo-pl	element tablicy	'wypowiada wojn', 'wypowiedzia\\w* wojn', 'wojna z ', 'wojny z ', 'do wojny', 'ryzyko wojny',
+src/ui/sidePanelEventTabs.ts	62	pokoj zawarty	bez-znakow	element tablicy	'pokoj z[: ]', 'pokoj zawarty', 'pokoj nie zawarty', 'rozejm', 'zerwano traktat', 'traktat',
+src/ui/sidePanelEventTabs.ts	62	pokoj nie zawarty	slowo-pl	element tablicy	'pokoj z[: ]', 'pokoj zawarty', 'pokoj nie zawarty', 'rozejm', 'zerwano traktat', 'traktat',
+src/ui/sidePanelEventTabs.ts	62	rozejm	slowo-pl	element tablicy	'pokoj z[: ]', 'pokoj zawarty', 'pokoj nie zawarty', 'rozejm', 'zerwano traktat', 'traktat',
+src/ui/sidePanelEventTabs.ts	62	zerwano traktat	slowo-pl	element tablicy	'pokoj z[: ]', 'pokoj zawarty', 'pokoj nie zawarty', 'rozejm', 'zerwano traktat', 'traktat',
+src/ui/sidePanelEventTabs.ts	62	traktat	slowo-pl	element tablicy	'pokoj z[: ]', 'pokoj zawarty', 'pokoj nie zawarty', 'rozejm', 'zerwano traktat', 'traktat',
+src/ui/sidePanelEventTabs.ts	63	trybut	slowo-pl	element tablicy	'sojus', 'trybut', 'casus belli',
+src/ui/sidePanelEventTabs.ts	63	casus belli	bez-znakow	element tablicy	'sojus', 'trybut', 'casus belli',
+src/ui/sidePanelEventTabs.ts	68	magazyn (?:centraln|ujemn|pust|wyczerp)	slowo-pl	element tablicy	'magazyn (?:centraln|ujemn|pust|wyczerp)', 'kapitulac', 'oblez', 'glod', 'zagroz',
+src/ui/sidePanelEventTabs.ts	69	atakuj	slowo-pl	element tablicy	'atakuj', 'atakow', 'zaatak', 'atak (?:na|wrog)', 'strat[ayi]', 'stracon', 'utrac', 'utrat',
+src/ui/sidePanelEventTabs.ts	69	atak (?:na|wrog)	slowo-pl	element tablicy	'atakuj', 'atakow', 'zaatak', 'atak (?:na|wrog)', 'strat[ayi]', 'stracon', 'utrac', 'utrat',
+src/ui/sidePanelEventTabs.ts	69	strat[ayi]	slowo-pl	element tablicy	'atakuj', 'atakow', 'zaatak', 'atak (?:na|wrog)', 'strat[ayi]', 'stracon', 'utrac', 'utrat',
+src/ui/sidePanelEventTabs.ts	70	wojsk	slowo-pl	element tablicy	'armi[aeiy]', 'wojsk', 'wrog(?![a-z])', 'bunt', 'zbunt', 'zniszcz', 'dezert', 'eliminac',
+src/ui/sidePanelEventTabs.ts	70	bunt	slowo-pl	element tablicy	'armi[aeiy]', 'wojsk', 'wrog(?![a-z])', 'bunt', 'zbunt', 'zniszcz', 'dezert', 'eliminac',
+src/ui/sidePanelEventTabs.ts	71	zdobyt\w* przez wrog	slowo-pl	element tablicy	'zdobyt\\w* przez wrog', 'wojn[aey]', 'szturm', 'niewol',
+src/ui/sidePanelEventTabs.ts	71	szturm	slowo-pl	element tablicy	'zdobyt\\w* przez wrog', 'wojn[aey]', 'szturm', 'niewol',
+src/ui/sidePanelEventTabs.ts	79	dyplomacja	slowo-pl	return	return 'dyplomacja';
+src/ui/sidePanelEventTabs.ts	83	dyplomacja	slowo-pl	return	if (DIPLO_PROPOSAL_RE.test(text)) return 'dyplomacja';
+src/ui/sidePanelEventTabs.ts	85	dyplomacja	slowo-pl	return	if (DIPLO_PHRASE_RE.test(text)) return 'dyplomacja';
+src/ui/sidePanelEventTabs.ts	87	inne	slowo-pl	return	return 'inne';
+src/ui/sidePanelEventTabs.ts	97	dyplomacja	slowo-pl	return	if (counts.dyplomacja > 0) return 'dyplomacja';
+src/ui/sidePanelEventTabs.ts	98	inne	slowo-pl	return	return 'inne';
+src/ui/siegeMapPanel.ts	184	AI	zgodny-z-PL	operator +	return isMe ? t('smpl-gracz') : ('AI ' + ownerId);
+src/ui/siegeMapPanel.ts	329	taran	slowo-pl	argument mkQ	machRow.appendChild(mkQ(t('smpl-taran'), 'taran'));
+src/ui/techDiscoveryNotice.ts	516	[techDiscoveryNotice] Ścieżka entityCards (technologyAdapter+renderEntityCard) rzuciła wyjątek —	diakryt+slowo-pl	operator +	'[techDiscoveryNotice] Ścieżka entityCards (technologyAdapter+renderEntityCard) rzuciła wyjątek — ' +
+src/ui/techDiscoveryNotice.ts	517	fallback na starą implementację DOM-buildera:	diakryt+slowo-pl	operator +	'fallback na starą implementację DOM-buildera:', err,
+src/ui/techTreeView.ts	115	Kamień	diakryt+slowo-pl+zgodny-z-PL	element tablicy	const EPOCH_ORDER: readonly string[] = ['Kamień', 'Brąz', 'Żelazo'];
+src/ui/techTreeView.ts	115	Brąz	diakryt+slowo-pl+zgodny-z-PL	element tablicy	const EPOCH_ORDER: readonly string[] = ['Kamień', 'Brąz', 'Żelazo'];
+src/ui/techTreeView.ts	115	Żelazo	diakryt+slowo-pl+zgodny-z-PL	element tablicy	const EPOCH_ORDER: readonly string[] = ['Kamień', 'Brąz', 'Żelazo'];
+src/ui/techTreeView.ts	143	Kamień	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc epoka	{ epoka: 'Kamień', iconId: 'kamien', x: 24, w: 720, bg: 'rgba(122,208,160,.04)', border: 'rgba(122,208,160,.16)', color: '#8fc9a0', get poziomy() { return i18nT
+src/ui/techTreeView.ts	143	kamien	slowo-pl	wlasciwosc iconId	{ epoka: 'Kamień', iconId: 'kamien', x: 24, w: 720, bg: 'rgba(122,208,160,.04)', border: 'rgba(122,208,160,.16)', color: '#8fc9a0', get poziomy() { return i18nT
+src/ui/techTreeView.ts	144	Brąz	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc epoka	{ epoka: 'Brąz', iconId: 'braz', x: 840, w: 720, bg: 'rgba(216,160,90,.05)', border: 'rgba(216,160,90,.18)', color: '#d8a05a', get poziomy() { return i18nT('ttv
+src/ui/techTreeView.ts	144	braz	slowo-pl	wlasciwosc iconId	{ epoka: 'Brąz', iconId: 'braz', x: 840, w: 720, bg: 'rgba(216,160,90,.05)', border: 'rgba(216,160,90,.18)', color: '#d8a05a', get poziomy() { return i18nT('ttv
+src/ui/techTreeView.ts	145	Żelazo	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc epoka	{ epoka: 'Żelazo', iconId: 'zelazo', x: 1656, w: 720, bg: 'rgba(159,184,216,.04)', border: 'rgba(159,184,216,.16)', color: '#9fb8d8', get poziomy() { return i18
+src/ui/techTreeView.ts	270	od	zgodny-z-PL	return	if (s.researched.has(node.id)) return 'od';
+src/ui/techTreeView.ts	499	braz	slowo-pl	return	if (epoka === 'Brąz') return 'braz';
+src/ui/techTreeView.ts	501	kamien	slowo-pl	return	return 'kamien';
+src/ui/unitInfoCard.ts	298	HP	zgodny-z-PL	argument appendRow	appendRow(combat, 'HP', unit.Health);
+src/ui/wikiHubHud.ts	283	poradnik	slowo-pl	stala tab	let tab: Tab = 'poradnik';
+src/ui/wikiHubHud.ts	408	encyklopedia	slowo-pl	wlasciwosc tab	show({ tab: 'encyklopedia' });
+src/ui/wikiHubHud.ts	470	encyklopedia	slowo-pl	operator =	tab = 'encyklopedia';
+src/ui/wikiHubHud.ts	548	poradnik	slowo-pl	operator =	tab = 'poradnik';
+src/ui/wikiHubHud.ts	559	encyklopedia	slowo-pl	operator =	tab = 'encyklopedia';
