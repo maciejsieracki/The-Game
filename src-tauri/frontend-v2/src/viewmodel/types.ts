@@ -1276,6 +1276,12 @@ export interface UnitCardCombatDisplayDto {
   chargeBonusEffective: number;
   missileAttackBase: number;
   missileAttackEffective: number;
+  /** R-CLAUDE-R3D-D3-KARTA: `Typ` z units.json (pusty napis gdy brak) — pole `UnitCardCombatDisplay.Typ`. */
+  typ: string;
+  /** R-CLAUDE-R3D-D3-KARTA: `Jednostka` z units.json — pole `UnitCardCombatDisplay.Jednostka`. */
+  jednostka: string;
+  /** R-CLAUDE-R3D-D3-KARTA: `rangedDamageMult` (web `rangedDamageMultFor`, `game/unit-power.ts:26`). */
+  rangedDamageMult: number;
 }
 /** P5.3: = web `VeteranProgress` (`game/veteran.ts:90-92`). */
 export interface VeteranProgressDto {

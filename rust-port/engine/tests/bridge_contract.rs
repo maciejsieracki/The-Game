@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 24] = [
+const COMMAND_KINDS: [&str; 25] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -56,6 +56,7 @@ const COMMAND_KINDS: [&str; 24] = [
     "get_field_power",
     "get_tile_yield",
     "clear_selection",
+    "get_unit_card",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -86,6 +87,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetFieldPower { .. } => 21,
         EngineCommand::GetTileYield { .. } => 22,
         EngineCommand::ClearSelection => 23,
+        EngineCommand::GetUnitCard { .. } => 24,
     }
 }
 
@@ -173,6 +175,7 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::GetFieldPower { unit_ids: vec![1] },
         EngineCommand::GetTileYield { q: 1, r: 1 },
         EngineCommand::ClearSelection,
+        EngineCommand::GetUnitCard { unit_id: 1 },
     ]
 }
 
@@ -1919,6 +1922,75 @@ fn get_field_power_command_wire_shape_and_response() {
         mock.handle(BridgeRequest::new(
             "fp-mock",
             EngineCommand::GetFieldPower { unit_ids: vec![1] },
+        ))
+        .is_err(),
+        "mock without a session rejects"
+    );
+}
+
+/// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: `get_unit_card` - wire shape of the command, the answer is the
+/// `unitCard` sibling field (unchanged `State`, no event, no session generation needed); the card of the start
+/// Wojownik has the web values (`unitCardCombatDisplay`, pin `07d2fbd72`); an unknown id is rejected and every other
+/// response has no `unitCard` key.
+#[test]
+fn get_unit_card_dispatch_is_read_only_and_answers_the_card() {
+    let command: EngineCommand = serde_json::from_str(r#"{"kind":"get_unit_card","unit_id":5}"#)
+        .expect("command from JSON");
+    assert_eq!(command, EngineCommand::GetUnitCard { unit_id: 5 });
+    assert_eq!(
+        serde_json::to_string(&command).expect("serializes"),
+        r#"{"kind":"get_unit_card","unit_id":5}"#
+    );
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
+    let created = bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("create_session");
+    let unit_id = state_from(&created.response.result).units[0].id.get();
+    let created_json = serde_json::to_value(&created.response).expect("json");
+    assert!(
+        created_json.get("unitCard").is_none(),
+        "old responses unchanged"
+    );
+
+    let dispatch = bridge
+        .handle(BridgeRequest::new(
+            "uc",
+            EngineCommand::GetUnitCard { unit_id },
+        ))
+        .expect("get_unit_card");
+    assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
+    assert_eq!(
+        state_from(&dispatch.response.result),
+        state_from(&created.response.result),
+        "state unchanged"
+    );
+    let json = serde_json::to_value(&dispatch.response).expect("json");
+    assert_eq!(json["unitCard"]["unitId"], json!(unit_id));
+    assert_eq!(json["unitCard"]["unitType"], "Wojownik");
+    assert_eq!(json["unitCard"]["combat"]["atakEffective"], json!(4.0));
+    assert_eq!(json["unitCard"]["combat"]["hpMaxEffective"], json!(22.0));
+    assert_eq!(json["unitCard"]["vitals"]["hp"], json!(22.0));
+    assert!(json.get("fieldPower").is_none(), "only the sibling field");
+
+    assert!(bridge
+        .handle(BridgeRequest::new(
+            "uc-missing",
+            EngineCommand::GetUnitCard {
+                unit_id: 9_999_999,
+            },
+        ))
+        .is_err());
+    let mut mock = EngineBridge::new(MockEngineAdapter::default());
+    assert!(
+        mock.handle(BridgeRequest::new(
+            "uc-mock",
+            EngineCommand::GetUnitCard { unit_id: 1 },
         ))
         .is_err(),
         "mock without a session rejects"

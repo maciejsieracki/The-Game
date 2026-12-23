@@ -11,7 +11,8 @@ pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattl
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    FieldPowerDto, FieldPowerQueryDto, HexYieldDto, UnitFieldPowerDto, UnitId as VmUnitId,
+    FieldPowerDto, FieldPowerQueryDto, HexYieldDto, UnitCardDto, UnitFieldPowerDto,
+    UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -115,6 +116,11 @@ pub enum EngineCommand {
     /// no `StateChanged`, no session generation required. A hex off the map is rejected. Additive:
     /// `CONTRACT_VERSION` stays 1.
     GetTileYield { q: i32, r: i32 },
+    /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: the unit card (web `unitCardCombatFor` + `unitCardCombatDisplay`,
+    /// `main.ts:33134`, `game/unit-card-stats.ts:97` @ `07d2fbd72`) of one unit of the human seat. Answered with
+    /// `State` (unchanged state) plus `unitCard`; no `StateChanged`, no session generation required. An unknown id
+    /// or a unit of another owner is rejected (`engine_rejected`). Additive: `CONTRACT_VERSION` stays 1.
+    GetUnitCard { unit_id: u64 },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -771,6 +777,10 @@ pub struct BridgeResponse {
     /// a sibling field like `fieldPower`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tile_yield: Option<HexYieldDto>,
+    /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: answer of [`EngineCommand::GetUnitCard`] next to `result`
+    /// (`State`); a sibling field like `tileYield`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit_card: Option<UnitCardDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -947,6 +957,15 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: [`EngineCommand::GetUnitCard`]: the unchanged state and the
+    /// unit card. Adapters without a game session reject it.
+    fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
+        let _ = unit_id;
+        Err(BridgeError::engine_rejected(
+            "get_unit_card: this adapter does not provide a game session",
+        ))
+    }
+
     /// Read the authoritative wizard catalog/settings. Test and mock adapters reject this rather than
     /// silently substituting fixture data.
     fn new_game_catalog(&mut self) -> Result<NewGameCatalogDto, BridgeError> {
@@ -1096,6 +1115,74 @@ fn field_power_for_units(
     Ok(query)
 }
 
+/// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: builder of the [`UnitCardDto`] answer of
+/// [`EngineCommand::GetUnitCard`] (web `unitCardCombatFor`, `main.ts:33134`, and `unitCardCombatDisplay`,
+/// `game/unit-card-stats.ts:97` @ `07d2fbd72`). The definition is the units.json record of the unit type (the lookup of
+/// [`field_power_for_units`]); the progress is the persisted unit state (`parametryBonusProc`, `battlesSurvived`, `hp`,
+/// `ruchLeft`, `ruch`). Only units of the human seat are answered: the web card also shows visible foreign units, but the
+/// visibility gate is not ported here, so a foreign id is rejected instead of leaking its stats (decision for the owner).
+fn unit_card_for_unit(state: &EngineState, unit_id: u64) -> Result<UnitCardDto, BridgeError> {
+    use civ_engine::data::units_combat::parse_units;
+    use civ_engine::domain::combat::unit_building_bonuses::UnitBuildingProgress;
+    use civ_engine::domain::playable_movement::ruch_jednostki_from_state;
+    use civ_engine::domain::unit_card::{unit_card_dto, UnitCardBases, UnitCardRuntime};
+    use civ_engine::domain::PlayerId;
+
+    let records = parse_units()
+        .map_err(|e| BridgeError::internal(format!("get_unit_card: units.json: {e}")))?;
+    let unit = state
+        .units
+        .iter()
+        .find(|u| u.id.get() == unit_id)
+        .ok_or_else(|| {
+            BridgeError::engine_rejected(format!("get_unit_card: unit {unit_id} does not exist"))
+        })?;
+    // Web `HUMAN_PLAYER_ID` (`domain/playable.rs:48`, private there).
+    if unit.owner_id != PlayerId::new(1) {
+        return Err(BridgeError::engine_rejected(format!(
+            "get_unit_card: unit {unit_id} is not owned by the human seat"
+        )));
+    }
+    let type_id = ruch_jednostki_from_state(state)
+        .iter()
+        .find(|rj| rj.id == unit_id.to_string())
+        .and_then(|rj| rj.type_id.clone())
+        .ok_or_else(|| {
+            BridgeError::engine_rejected(format!("get_unit_card: unit {unit_id} has no unit type"))
+        })?;
+    let record = records
+        .iter()
+        .find(|r| r.jednostka == type_id)
+        .ok_or_else(|| {
+            BridgeError::engine_rejected(format!("get_unit_card: unknown unit type {type_id}"))
+        })?;
+    let economy = state.economy.units.get(&unit_id);
+    // The armour progress (`pancerzBonusProc`) is not in the persisted state: `None` marks it as unknown (a gap).
+    let progress = UnitBuildingProgress {
+        pancerz_bonus_proc: None,
+        parametry_bonus_proc: economy.and_then(|u| u.parametry_bonus_proc),
+    };
+    let runtime = UnitCardRuntime {
+        hp: economy.and_then(|u| u.hp),
+        ruch_left: unit.movement.get(),
+        ruch_max: unit.movement_max.get(),
+    };
+    let vm_id = VmUnitId::try_new(unit_id).map_err(|_| {
+        BridgeError::engine_rejected(format!("get_unit_card: unit id {unit_id} is out of range"))
+    })?;
+    let card = unit_card_dto(
+        vm_id,
+        &type_id,
+        &UnitCardBases::from_record(record),
+        Some(&progress),
+        economy.and_then(|u| u.battles_survived),
+        runtime,
+    );
+    civ_view_model::validate_unit_card(&card)
+        .map_err(|e| BridgeError::internal(format!("get_unit_card: {e:?}")))?;
+    Ok(card)
+}
+
 /// R-CLAUDE-TILE-YIELD-A2-20261222: builder of the [`HexYieldDto`] answer of [`EngineCommand::GetTileYield`]
 /// (`domain::tile_yield_view::tile_yield_view`, web `hexContextTooltip.ts` `fullTileYield`/`yieldParts`).
 /// The hex `(q, r)` is the engine `PositionDto(x = q, y = r)` (contract 1.4); coordinates that do not fit
@@ -1230,6 +1317,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1253,6 +1341,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1276,6 +1365,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1294,6 +1384,26 @@ where
                     new_game_catalog: None,
                     field_power: Some(field_power),
                     tile_yield: None,
+                    unit_card: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if let EngineCommand::GetUnitCard { unit_id } = &command {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, unit_card) = self.adapter.unit_card(*unit_id)?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    unit_card: Some(unit_card),
                 },
                 events: Vec::new(),
             });
@@ -1312,6 +1422,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: Some(tile_yield),
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1428,6 +1539,7 @@ where
                     new_game_catalog: Some(catalog),
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1446,6 +1558,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1475,6 +1588,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events,
             });
@@ -1507,6 +1621,7 @@ where
             new_game_catalog: None,
             field_power: None,
             tile_yield: None,
+            unit_card: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -1658,6 +1773,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetTileYield { q, r } => {
                 self.tile_yield(q, r)?;
             }
+            EngineCommand::GetUnitCard { unit_id } => {
+                self.unit_card(unit_id)?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -1710,6 +1828,11 @@ impl EnginePort for CivEngineAdapter {
     ) -> Result<(EngineState, FieldPowerQueryDto), BridgeError> {
         let power = field_power_for_units(self.game.state(), unit_ids)?;
         Ok((self.game.state().clone(), power))
+    }
+
+    fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
+        let card = unit_card_for_unit(self.game.state(), unit_id)?;
+        Ok((self.game.state().clone(), card))
     }
 
     fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
@@ -1886,6 +2009,9 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetTileYield { q, r } => {
                 return self.tile_yield(q, r).map(|(state, _)| state);
             }
+            EngineCommand::GetUnitCard { unit_id } => {
+                return self.unit_card(unit_id).map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -1925,6 +2051,15 @@ impl EnginePort for MockEngineAdapter {
         })?;
         let power = field_power_for_units(game.state(), unit_ids)?;
         Ok((self.state.clone(), power))
+    }
+
+    fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
+        self.calls.push(EngineCommand::GetUnitCard { unit_id });
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_unit_card: mock adapter has no game session")
+        })?;
+        let card = unit_card_for_unit(game.state(), unit_id)?;
+        Ok((self.state.clone(), card))
     }
 
     fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
@@ -2221,5 +2356,118 @@ mod field_power_scaling_tests {
 
         state.params.difficulty = "bogus".to_owned();
         assert!(field_power_for_units(&state, &[id]).is_err());
+    }
+}
+
+/// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: the unit card answer on a real session (`CivEngineAdapter`).
+#[cfg(test)]
+mod unit_card_bridge_tests {
+    use super::*;
+    use civ_view_model::{UnitCardBadgesDto, GAP_PANCERZ_BONUS_PROC};
+
+    fn start_unit(state: &EngineState) -> u64 {
+        state.units[0].id.get()
+    }
+
+    /// The start Wojownik of the fixture map without progress: the web card (`unitCardCombatDisplay` of the pin, the
+    /// vector "bez-premii" of `engine/tests/unit_card_web_vectors.rs`). Only the armour progress is a gap.
+    #[test]
+    fn start_unit_card_is_the_web_card_of_a_plain_wojownik() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let state = adapter.state().clone();
+        let id = start_unit(&state);
+        let card = unit_card_for_unit(&state, id).expect("card");
+        assert_eq!(card.unit_type, "Wojownik");
+        assert_eq!(card.combat.atak_base, 4.0);
+        assert_eq!(card.combat.atak_effective, 4.0);
+        assert_eq!(card.combat.hp_max_effective, 22.0);
+        assert_eq!(card.combat.weapon_damage_effective, 4.0);
+        assert_eq!(card.combat.ranged_damage_mult, 1.0);
+        assert_eq!(
+            card.vitals.hp, card.vitals.hp_max,
+            "no hp field: full health"
+        );
+        assert_eq!(
+            card.vitals.rng, 0.0,
+            "web zasieg: no Zasięg key in units.json"
+        );
+        assert_eq!(
+            card.badges,
+            UnitCardBadgesDto {
+                soft_path: 0,
+                armor_path: 0,
+                veteran_stars: 0
+            }
+        );
+        assert_eq!(card.gaps, vec![GAP_PANCERZ_BONUS_PROC.to_owned()]);
+    }
+
+    /// Persisted progress feeds the card like the web vector "budynki+weteran" (parametry 20, battlesSurvived 2).
+    #[test]
+    fn persisted_progress_changes_the_card_like_the_web_vector() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        let entry = state.economy.units.entry(id).or_default();
+        entry.parametry_bonus_proc = Some(20.0);
+        entry.battles_survived = Some(2.0);
+        let card = unit_card_for_unit(&state, id).expect("card");
+        assert_eq!(card.combat.atak_effective, 5.4);
+        assert_eq!(card.combat.hp_max_effective, 29.7);
+        assert_eq!(card.combat.weapon_damage_effective, 4.6, "veteran only");
+        assert_eq!(card.combat.piercing_effective, 1.2, "veteran only");
+        assert_eq!(card.combat.charge_bonus_effective, 2.7);
+        assert_eq!(card.badges.veteran_stars, 2);
+    }
+
+    /// `hp` is clamped to `[0, hpMaxEffective]`, as `syncRuntimeUnitHpState` does on the web.
+    #[test]
+    fn hp_is_clamped_to_the_effective_maximum() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        for (stored, expected) in [(Some(9999.0), 22.0), (Some(-3.0), 0.0), (Some(10.0), 10.0)] {
+            state.economy.units.entry(id).or_default().hp = stored;
+            let card = unit_card_for_unit(&state, id).expect("card");
+            assert_eq!(card.vitals.hp, expected, "stored hp {stored:?}");
+        }
+    }
+
+    /// A unit of another owner and an unknown id are rejected (the visibility gate is not ported).
+    #[test]
+    fn foreign_and_unknown_units_are_rejected() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        let unknown = unit_card_for_unit(&state, u64::MAX).expect_err("unknown id");
+        assert!(unknown.to_string().contains("does not exist"), "{unknown}");
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        let foreign = unit_card_for_unit(&state, id).expect_err("foreign owner");
+        assert!(
+            foreign.to_string().contains("not owned by the human seat"),
+            "{foreign}"
+        );
+    }
+
+    /// Wire kind and field names of the command and the answer (camelCase, like the front types).
+    #[test]
+    fn get_unit_card_wire_shape() {
+        let command: EngineCommand =
+            serde_json::from_str(r#"{"kind":"get_unit_card","unit_id":7}"#).expect("wire");
+        assert_eq!(command, EngineCommand::GetUnitCard { unit_id: 7 });
+
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let state = adapter.state().clone();
+        let id = start_unit(&state);
+        let card = unit_card_for_unit(&state, id).expect("card");
+        let v = serde_json::to_value(&card).expect("json");
+        assert_eq!(v["unitId"], serde_json::json!(id));
+        assert_eq!(v["unitType"], "Wojownik");
+        assert!(v["combat"]["hpMaxEffective"].is_number());
+        assert!(v["combat"]["weaponDamageEffective"].is_number());
+        assert!(v["combat"]["rangedDamageMult"].is_number());
+        assert_eq!(v["vitals"]["mov"], v["vitals"]["ruchMax"]);
+        assert!(v["badges"]["armorPath"].is_number());
+        assert_eq!(v["gaps"], serde_json::json!(["pancerzBonusProc"]));
     }
 }
