@@ -144,7 +144,8 @@ pub struct HexDynDto {
     pub ulepszenia: Option<Vec<String>>,
     /// `HexExt.improvementKey`.
     pub improvement_key: Option<String>,
-    /// `HexExt.zloze`.
+    /// `visibleZloze(hex, era)` of the viewer (`map/deposit-era.ts:25-28`): `None` for no deposit and
+    /// for one hidden from the viewer (metals before their era, `wegiel` always).
     pub zloze: Option<String>,
     /// `wioska.istnieje && no city on the hex` (contract §3.2).
     pub village_present: bool,

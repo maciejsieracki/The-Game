@@ -45,6 +45,7 @@ use crate::domain::improvements::{
 };
 use crate::domain::map_generator::Terrain;
 use crate::domain::map_snapshot::{RiverPoint, SnapshotHex, SnapshotMap};
+use crate::domain::mapgen::params::{visible_zloze, DepositEraHex};
 use crate::domain::mapgen::prims::hex_key;
 use crate::domain::mapgen::rivers_a::render_trim::trim_medium_render_path_at_main;
 use crate::domain::mapgen::rivers_a::{
@@ -349,13 +350,45 @@ pub fn hex_has_road_at(road_keys: &HashSet<&str>, q: i32, r: i32) -> bool {
 }
 
 /// `HexDynDto` dla kazdego heksa w porzadku [`build_map_view`] (`hexState[i]` nalezy do
-/// `map.hexes[i]`). `city_hexes` = pozycje wszystkich miast na mapie (Z-Q3-3).
+/// `map.hexes[i]`). `city_hexes` = pozycje wszystkich miast na mapie (Z-Q3-3). `zloze` = SUROWE
+/// `hex.zloze`; ramka patrzacego gracza idzie przez [`build_hex_dyn_for_era`].
 ///
 /// # Errors
 /// `nakladka` / `ulepszenie` spoza enumow weba ([`MapViewError`], Z-Q3-2).
 pub fn build_hex_dyn(
     map: &SnapshotMap,
     city_hexes: &[HexCoord],
+) -> Result<Vec<HexDynDto>, MapViewError> {
+    hex_dyn_with(map, city_hexes, |hex| hex.zloze.clone())
+}
+
+/// [`build_hex_dyn`] dla patrzacego w epoce `deposit_era` (web `overlayDepositEra`): `zloze` =
+/// `visibleZloze(hex, overlayDepositEra)` (`main.ts:3213`, `:3241`), pozostale pola bez zmian.
+///
+/// # Errors
+/// Jak [`build_hex_dyn`].
+pub fn build_hex_dyn_for_era(
+    map: &SnapshotMap,
+    city_hexes: &[HexCoord],
+    deposit_era: i64,
+) -> Result<Vec<HexDynDto>, MapViewError> {
+    hex_dyn_with(map, city_hexes, |hex| visible_zloze_of(hex, deposit_era))
+}
+
+/// Regula widocznosci = [`visible_zloze`] (`map/deposit-era.ts:18-28`); tu tylko przelozenie pol heksa.
+fn visible_zloze_of(hex: &SnapshotHex, deposit_era: i64) -> Option<String> {
+    let deposit = DepositEraHex {
+        zloze: hex.zloze.clone(),
+        // `era >= min` dla calkowitej epoki == `era >= ceil(min)`.
+        zloze_min_era: hex.zloze_min_era.map(|min| min.ceil() as i64),
+    };
+    visible_zloze(&deposit, deposit_era).map(str::to_owned)
+}
+
+fn hex_dyn_with(
+    map: &SnapshotMap,
+    city_hexes: &[HexCoord],
+    zloze: impl Fn(&SnapshotHex) -> Option<String>,
 ) -> Result<Vec<HexDynDto>, MapViewError> {
     let road_keys = road_hex_keys(map);
     let cities: HashSet<HexCoord> = city_hexes.iter().copied().collect();
@@ -369,7 +402,7 @@ pub fn build_hex_dyn(
                 ulepszenie: parse_ulepszenie(key, &hex.ulepszenie)?,
                 ulepszenia: hex.ulepszenia.clone(),
                 improvement_key: hex.improvement_key.clone(),
-                zloze: hex.zloze.clone(),
+                zloze: zloze(hex),
                 village_present: hex.wioska.istnieje && !cities.contains(&HexCoord::new(q, r)),
                 terraces: improvement_keys_for_hex(&like).iter().any(|k| k == TARASY),
                 covering_improvement: hex_has_covering_terrain_improvement(&like),

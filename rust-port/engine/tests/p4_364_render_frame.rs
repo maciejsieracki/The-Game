@@ -30,14 +30,14 @@ use civ_engine::domain::playable::{
     PlayableUnit, PlayableUnitKind,
 };
 use civ_engine::domain::playable::{
-    PlayableFort, PlayableFortKind, PlayablePlacedWonder, PlayableTerrain,
+    PlayableFort, PlayableFortKind, PlayableHexFeatures, PlayablePlacedWonder, PlayableTerrain,
 };
 use civ_engine::domain::render_frame::{
-    build_render_frame, render_map, snapshot_map_of, RenderFrameError, RENDER_FRAME_GAPS,
-    RENDER_FRAME_STATE_DEFAULTS,
+    build_render_frame, render_map, snapshot_map_of, viewer_hex_state, RenderFrameError,
+    RENDER_FRAME_GAPS, RENDER_FRAME_STATE_DEFAULTS,
 };
 use civ_engine::domain::terrain::{axial_distance, city_territory_radius, CityNode};
-use civ_engine::domain::turn_war_epoch::epochs_with_sources;
+use civ_engine::domain::turn_war_epoch::{epochs_with_sources, owner_era_facts, EpochSource};
 use civ_engine::domain::unit_power::{field_power, UnitPowerCoeffs, UnitPowerInput};
 use civ_engine::{CityId, PlayableCity, PlayableState, PlayerId, PositionDto, UnitId};
 use civ_view_model as vm;
@@ -1844,4 +1844,125 @@ fn r403a_most_get_render_frame_niesie_reveal() {
         v["result"]["frame"]["reveal"],
         json!({"revealAllLand": false, "riverRevealKeys": null})
     );
+}
+
+// R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223: `hexState.zloze` = web `visibleZloze(hex, overlayDepositEra)`
+// (`main.ts:3213`, `:3241`; `map/deposit-era.ts:11-28`) ---------------------------------------------------
+
+/// Pierwsze kafle mapy ze zlozami: `(zloze, zlozeMinEra, najnizsza epoka widocznosci wg pinu; None = nigdy)`.
+/// `None` w `zlozeMinEra` = tabela `metal_deposit_min_era`; `zelazo`/`Some(1)` = pole heksa wygrywa z tabela.
+const DEPOSITS: [(&str, Option<i32>, Option<i64>); 8] = [
+    ("miedz", Some(2), Some(2)),
+    ("miedz", None, Some(2)),
+    ("cyna", None, Some(2)),
+    ("zelazo", Some(3), Some(3)),
+    ("zelazo", Some(1), Some(1)),
+    ("sol", None, Some(1)),
+    ("wegiel", Some(1), None),
+    ("", None, None),
+];
+
+fn deposit_state(epoch_id: &str) -> PlayableState {
+    let mut bridge = session_bridge();
+    add_ai(&mut bridge);
+    let mut state = bridge.adapter().state().clone();
+    state.params.epoch_id = epoch_id.to_owned();
+    state.map.features.hexes = state
+        .map
+        .tiles
+        .iter()
+        .zip(DEPOSITS)
+        .map(|(tile, (zloze, min_era, _))| PlayableHexFeatures {
+            position: tile.position,
+            river: false,
+            river_edges: Vec::new(),
+            village: false,
+            village_population: 0,
+            deposit: Some(zloze.to_owned()),
+            deposit_min_era: min_era,
+        })
+        .collect();
+    state
+}
+
+/// `zloze` heksow [`DEPOSITS`] w ramce; kazdy inny heks musi miec `None`.
+fn deposits_of(state: &PlayableState, hex_state: &[vm::HexDynDto]) -> Vec<Option<String>> {
+    let width = usize::from(state.map.width);
+    let index = |p: PositionDto| usize::from(p.y()) * width + usize::from(p.x());
+    let own: Vec<usize> = state
+        .map
+        .features
+        .hexes
+        .iter()
+        .map(|f| index(f.position))
+        .collect();
+    for (i, d) in hex_state.iter().enumerate() {
+        assert!(own.contains(&i) || d.zloze.is_none(), "heks {i} bez zloza");
+    }
+    own.iter().map(|&i| hex_state[i].zloze.clone()).collect()
+}
+
+fn expected_deposits(era: i64) -> Vec<Option<String>> {
+    DEPOSITS
+        .iter()
+        .map(|(z, _, from)| from.filter(|&f| era >= f).map(|_| (*z).to_owned()))
+        .collect()
+}
+
+#[test]
+fn zloza_ramki_wedlug_epoki_startu() {
+    let mut frames = Vec::new();
+    for (epoch_id, era) in [("kamien", 1), ("braz", 2), ("zelazo", 3)] {
+        let state = deposit_state(epoch_id);
+        for seat in [HUMAN, AI] {
+            let f = frame_ui(&state, seat, &RenderUiParams::default());
+            assert_eq!(
+                deposits_of(&state, &f.hex_state),
+                expected_deposits(era),
+                "{epoch_id}, fotel {seat}"
+            );
+            // Surowe zloze zostaje w modelu mapy (regula dotyczy tylko DTO).
+            let raw = snapshot_map_of(&state);
+            assert_eq!(
+                raw.hexes.iter().filter(|(_, h)| h.zloze.is_some()).count(),
+                DEPOSITS.len()
+            );
+            frames.push(f);
+        }
+    }
+    // Poza `zloze` ramki roznych epok maja te same heksy.
+    let strip = |f: &RenderLayersDto| -> Vec<vm::HexDynDto> {
+        f.hex_state
+            .iter()
+            .map(|d| vm::HexDynDto {
+                zloze: None,
+                ..d.clone()
+            })
+            .collect()
+    };
+    for f in &frames[1..] {
+        assert_eq!(strip(f), strip(&frames[0]));
+    }
+}
+
+/// Stan nie niesie epok per wlasciciel (`owner_era_facts`: kazdy = epoka startu), wiec rozne epoki fotelow
+/// daja wstrzykniete `OwnerEraFacts` - wejscie tej samej funkcji, ktora sklada ramke.
+#[test]
+fn dwaj_gracze_w_roznych_epokach_widza_rozne_zloza() {
+    let state = deposit_state("kamien");
+    let human = i64::try_from(HUMAN).expect("id");
+    let ai = i64::try_from(AI).expect("id");
+    let mut facts = owner_era_facts(&state);
+    facts.human_era.insert(human, (3.0, EpochSource::Tracked));
+    facts.owner_era_by_owner.insert(ai, 2.0);
+    assert!(!facts.human_ids.contains(&ai));
+    let seen = |viewer| {
+        deposits_of(
+            &state,
+            &viewer_hex_state(&state, &facts, viewer).expect("hexState"),
+        )
+    };
+    assert_eq!(seen(human), expected_deposits(3));
+    assert_eq!(seen(ai), expected_deposits(2));
+    assert_ne!(seen(human), seen(ai));
 }
