@@ -1,5 +1,5 @@
 {
-  "_opis": "Jawna lista znanych wyjątków harnessu i18n-panels (R-CLAUDE-D5-I18N-TEST-PL-EN). stale = polski tekst po przełączeniu na EN w scenie, której aplikacja NIE odświeża (appRefresh none); untranslated = polski tekst w EN po odczycie modułu (brak tłumaczenia). Każdy wpis MUSI mieć reason; wpis nie pasujący do żadnego tekstu czerwieni harness. Dopisanie wpisu = świadoma decyzja, widoczna w diffie.",
+  "_opis": "Jawna lista znanych wyjątków harnessu i18n-panels (R-CLAUDE-D5-I18N-TEST-PL-EN). stale = polski tekst po przełączeniu na EN w scenie, której aplikacja NIE odświeża (pusty appWiring w i18n-panels-entry.ts); untranslated = polski tekst w EN po odczycie modułu (brak tłumaczenia). Każdy wpis MUSI mieć reason; wpis nie pasujący do żadnego tekstu czerwieni harness. Dopisanie wpisu = świadoma decyzja, widoczna w diffie. OGRANICZENIE: wpisy stale dla scen z pustym appWiring NIE znikają po naprawie wiringu w src/main.ts ani w src/ui — harness nie wykrywa dopisania wpięcia do sceny bez zmiany jej appWiring w i18n-panels-entry.ts (ręczna zmiana w diffie). Wpis znika (czerwieni „nie pasuje”) dopiero, gdy sam moduł przestanie pokazywać polski tekst po EN albo scena dostanie appWiring i tekst zostanie poprawnie odświeżony.",
   "stale": [
     {
       "scene": "hud-bottom-bar",

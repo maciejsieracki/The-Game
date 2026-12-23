@@ -8,8 +8,12 @@
  *
  * Mutacje:
  *   M1 usunięty klucz en           — locales/en/common.ftl: `language-label` (przełącznik języka na ekranie startowym);
- *   M2 przełącznik bez odświeżenia — src/ui/languageSwitch.ts: refresh() nie czyta już podpisu (aplikacja go woła);
- *   M3 tekst na sztywno po polsku  — src/ui/foundFirstCityPanel.ts: przycisk „Załóż miasto” jako literał PL.
+ *   M2 podpis przełącznika w refresh() — src/ui/languageSwitch.ts: refresh() nie ustawia już podpisu. refresh() wołane
+ *                                    jest też przy konstrukcji, więc znika podpis w całości (nie tylko „ponowny odczyt”);
+ *   M3 tekst na sztywno po polsku  — src/ui/foundFirstCityPanel.ts: przycisk „Załóż miasto” jako literał PL;
+ *   M4 wpięcie aplikacji usunięte  — src/main.ts: usunięte `onLanguageChange(refreshTranslatedViews);` (wiring sprawdzany statycznie).
+ *                                    Harness z samym modułem tego NIE wykryje — czerwień daje wyłącznie sprawdzenie WIRING.
+ *   M5 wpięcie aplikacji usunięte  — src/main.ts: usunięte `refreshSessionView();` z refreshTranslatedViews (sprawdzane statycznie).
  */
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -32,9 +36,23 @@ const MUTATIONS = [
   },
   {
     id: 'M2',
-    title: 'przełącznik języka bez odświeżenia (caption nie czytany ponownie)',
+    title: 'przełącznik języka: refresh() bez podpisu (refresh wołane też przy konstrukcji)',
     file: 'src/ui/languageSwitch.ts',
     from: "    caption.textContent = options.t('language-label');\n",
+    to: '',
+  },
+  {
+    id: 'M4',
+    title: 'wpięcie aplikacji usunięte (main.ts: onLanguageChange(refreshTranslatedViews))',
+    file: 'src/main.ts',
+    from: '  onLanguageChange(refreshTranslatedViews);\n',
+    to: '',
+  },
+  {
+    id: 'M5',
+    title: 'wpięcie aplikacji usunięte (main.ts: refreshTranslatedViews bez refreshSessionView())',
+    file: 'src/main.ts',
+    from: '    refreshSessionView();\n',
     to: '',
   },
   {

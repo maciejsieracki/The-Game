@@ -8,7 +8,12 @@
  *       PL → EN → PL wraca do tych samych tekstów;
  *   K3  każdy tekst polski widoczny w EN musi być na liście wyjątków (`i18n-panels.exceptions.json`
  *       z polem `reason`); wyjątek, który już nie pasuje, też czerwieni (lista nie rośnie ani nie gnije po cichu);
- *   K4  różnice kluczy pl/en wypisane (w tym data.ftl); klucz użyty w `src/` a nieobecny w en (lub pl, poza `data-*`) = czerwony;
+ *   K4  różnice kluczy pl/en wypisane (w tym data.ftl); klucz użyty w `src/` a nieobecny w en (lub pl, poza `data-*`) = czerwony.
+ *       ZAKRES K4: tylko klucze LITERALNE (`t('k')`, `tryT('k')`, `tx('k')`, `i18nT('k')`); klucze dynamiczne
+ *       (szablony z `${…}`, zmienne) NIE są sprawdzane.
+ *   WIRING  „app odświeża” = wpięcia w tekście `src/main.ts` (tabela WIRING): sprawdzenie statyczne (odczyt źródła),
+ *       NIE uruchomienie main.ts. Brak wpięcia dla sceny z `appWiring` = czerwony. Redraw modułu po zmianie języka
+ *       odtwarza harness (jak wpięcie aplikacji), żeby zmierzyć teksty.
  *   K7  czas całego biegu ≤ 60 s (wall i CPU).
  *
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
@@ -68,16 +73,21 @@ function patternText(pattern, out = []) {
   }
   return out;
 }
+// Tokeny-identyfikatory (z myślnikiem/podkreśleniem, np. `P-PRACA-…`, `koszt_surowce`) są pomijane przy zbieraniu słów:
+// inaczej polskie słowo w identyfikatorze EN maskuje prawdziwy polski tekst w katalogu pl (np. „Praca”, „Surowce”).
+const IDENT_TOKEN = /[\p{L}\d]+(?:[-_][\p{L}\d]+)+/gu;
 const wordsOf = (catalog) => {
   const words = new Set();
   for (const { value } of catalog.values()) {
-    for (const s of patternText(value)) (s.toLowerCase().match(/\p{L}{3,}/gu) ?? []).forEach((w) => words.add(w));
+    for (const s of patternText(value)) (s.replace(IDENT_TOKEN, ' ').toLowerCase().match(/\p{L}{3,}/gu) ?? []).forEach((w) => words.add(w));
   }
   return words;
 };
 const CAT = { pl: readCatalog('pl'), en: readCatalog('en') };
 const EN_WORDS = wordsOf(CAT.en);
 // Słowa polskie: występują w katalogu pl, nie występują w katalogu en (jak w i18n-visible-text.test.mjs).
+// Wykrywanie jest ograniczone: polskie słowo, które w katalogu EN występuje jako zwykłe słowo, NIE jest flagowane
+// (wtedy działa tylko diakrytyka, jeśli jest). Liczba niewykrytych fragmentów pl jest podana w raporcie.
 const PL_ONLY_WORDS = new Set([...wordsOf(CAT.pl)].filter((w) => !EN_WORDS.has(w)));
 const MESSAGE_IDS = new Set([...CAT.pl.keys(), ...CAT.en.keys()].filter((id) => id.includes('-')));
 const PL_DIACRITICS = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/;
@@ -137,6 +147,20 @@ function snapshot(root) {
 }
 const sameList = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
+// ─── wiring aplikacji: sprawdzenie TEKSTU src/main.ts (nie uruchomienie) ────
+// Każde wpięcie to wzorzec, który musi występować w źródle. Zmiana/usunięcie wywołania w main.ts = czerwień.
+const MAIN_SRC = readFileSync(join(ROOT, 'src/main.ts'), 'utf8');
+const REFRESH_TRANSLATED = (MAIN_SRC.match(/const refreshTranslatedViews = \(\) => \{[\s\S]*?\n {2}\};/) ?? [''])[0];
+const WIRING = new Map([
+  ['lang-subscribe', { what: 'main.ts: onLanguageChange(refreshTranslatedViews)', ok: /\bonLanguageChange\(refreshTranslatedViews\);/.test(MAIN_SRC) }],
+  ['lang-start-switch', { what: 'refreshTranslatedViews -> startLanguageSwitch.refresh()', ok: /\bstartLanguageSwitch\.refresh\(\);/.test(REFRESH_TRANSLATED) }],
+  ['lang-session-view', { what: 'refreshTranslatedViews -> refreshSessionView()', ok: /\brefreshSessionView\(\);/.test(REFRESH_TRANSLATED) }],
+  ['session-settings-refresh', { what: 'refreshSessionView -> settingsPanel.refresh()', ok: /refreshSessionView = \(\) => \{\s*settingsPanel\.refresh\(\);/.test(MAIN_SRC) }],
+  ['session-redraws', { what: 'refreshSessionView -> for (const draw of redraws) draw()', ok: /refreshSessionView = \(\) => \{[\s\S]*?for \(const draw of redraws\) draw\(\);/.test(MAIN_SRC) }],
+  ['found-redraw', { what: 'renderFoundFirstCityPanel(..., registerRedraw) -> redraws', ok: /renderFoundFirstCityPanel\(document,[\s\S]*?registerRedraw: \(draw\) => \{ redraws\.push\(draw\); \},/.test(MAIN_SRC) }],
+  ['rivals-redraw', { what: 'redraws.push(() => rivalsPanel.replaceWith(renderRivalsPanel(...)))', ok: /redraws\.push\(\(\) => \{\s*const next = renderRivalsPanel\(document, state, civColors, t\);/.test(MAIN_SRC) }],
+]);
+
 // ─── wyjątki (jawna lista, z powodem) ───────────────────────────────────────
 const exceptions = JSON.parse(readFileSync(EXCEPTIONS_FILE, 'utf8'));
 const usedExceptions = new Set();
@@ -167,8 +191,13 @@ try {
     document.body.append(container);
     const m = scene.mount(document);
     if (!m.root.parentNode) container.append(m.root);
-    // Wiring aplikacji: tylko sceny, które main.ts / session odświeżają po zmianie języka.
-    const unsubscribe = scene.appRefresh === 'wired' ? onLanguageChange(() => m.redraw()) : () => {};
+    // Wiring aplikacji: wyliczany ze źródła main.ts (tabela WIRING), nie z deklaracji sceny. Brak wpięcia = czerwień.
+    const missingWiring = scene.appWiring.filter((id) => !WIRING.get(id)?.ok);
+    if (missingWiring.length) {
+      fail(`${scene.id}: brak wpięcia aplikacji w src/main.ts: ${missingWiring.map((id) => WIRING.get(id)?.what ?? `nieznane wpięcie ${id}`).join('; ')}`);
+    }
+    const wired = scene.appWiring.length > 0 && missingWiring.length === 0;
+    const unsubscribe = wired ? onLanguageChange(() => m.redraw()) : () => {};
 
     const pl1 = snapshot(m.root);
     setLanguage('en');
@@ -189,7 +218,7 @@ try {
     // dla scen bez odświeżenia tylko wpis w wyjątkach „stale” (z uzasadnieniem).
     const staleLeft = en1.filter((text) => isPolish(text));
     for (const text of staleLeft) {
-      if (scene.appRefresh === 'wired') {
+      if (wired) {
         fail(`${scene.id}: aplikacja odświeża widok, a po EN nadal polski tekst „${text}” (przełącznik bez odświeżenia)`);
       } else if (exceptionFor('stale', scene.id, text)) {
         usedExceptions.add(`stale|${scene.id}|${text}`);
@@ -219,7 +248,7 @@ try {
     rows.push({
       id: scene.id,
       group: scene.group,
-      appRefresh: scene.appRefresh,
+      appRefresh: wired ? 'tak' : 'NIE',
       texts: pl1.length,
       changed,
       staleLeft: staleLeft.length,
@@ -257,17 +286,18 @@ try {
   console.log('i18n-panels — PL ↔ EN na prawdziwych panelach (jsdom)');
   console.log(`ROOT: ${relative(process.cwd(), ROOT) || '.'}`);
   console.log('');
-  console.log('scena                      | grupa              | app odświeża | teksty | zmienione EN | PL po EN (bez odczytu) | wynik');
+  console.log('scena                      | grupa              | app odświeża (wiring w main.ts, statycznie) | teksty | zmienione EN | PL po EN (bez odczytu) | wynik');
   for (const r of rows) {
-    console.log(`${r.id.padEnd(26)} | ${r.group.padEnd(18)} | ${(r.appRefresh === 'wired' ? 'tak' : 'NIE').padEnd(12)} | ${String(r.texts).padStart(6)} | ${String(r.changed).padStart(12)} | ${String(r.staleLeft).padStart(22)} | ${r.ok ? 'OK' : 'FAIL'}`);
+    console.log(`${r.id.padEnd(26)} | ${r.group.padEnd(18)} | ${r.appRefresh.padEnd(43)} | ${String(r.texts).padStart(6)} | ${String(r.changed).padStart(12)} | ${String(r.staleLeft).padStart(22)} | ${r.ok ? 'OK' : 'FAIL'}`);
   }
+  console.log(`wpięcia main.ts sprawdzone statycznie: ${[...WIRING].filter(([, w]) => w.ok).length}/${WIRING.size} (tekst źródła, nie runtime)`);
   console.log('');
   console.log(`wyjątki użyte: ${usedExceptions.size} (stale: ${exceptions.stale?.length ?? 0}, untranslated: ${exceptions.untranslated?.length ?? 0} zadeklarowane)`);
   console.log(`klucze: en=${CAT.en.size} pl=${CAT.pl.size}; tylko en=${onlyEn.length}, tylko pl=${onlyPl.length}`);
   console.log(`  tylko en wg pliku: ${JSON.stringify(byFile(onlyEn, CAT.en))}`);
   console.log(`  tylko pl wg pliku: ${JSON.stringify(byFile(onlyPl, CAT.pl))}`);
   console.log('  (locales/en/data.ftl: zamierzone — nagłówek pliku: „no pl/data.ftl”, PL pokazuje dane bez zmian)');
-  console.log(`klucze użyte w src/: ${usedKeys.size}; brak w en: ${missingEn.length}; brak w pl (bez data-*): ${missingPl.length}`);
+  console.log(`klucze użyte w src/ (tylko LITERALNE t/tryT/tx/i18nT; dynamiczne nie są sprawdzane): ${usedKeys.size}; brak w en: ${missingEn.length}; brak w pl (bez data-*): ${missingPl.length}`);
   console.log(`czas: wall ${wall} ms, CPU ${cpuMs} ms (budżet ${BUDGET_MS} ms)`);
   if (jsdomErrors.length) notes.push(`jsdom zgłosił ${jsdomErrors.length} błędów (np. ${jsdomErrors[0]})`);
   for (const n of notes) console.log(`uwaga: ${n}`);
