@@ -49,3 +49,9 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Reru
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy zarzuty) → Final Control → push rust-port-wip/claude-d5-ci-odczyt-stan-fc → meldunek do orkiestratora.
+
+## DOPISEK 2026-12-23 (runda 1, przed oceną Evaluatora)
+- ŚCIEŻKA: od etapu Evaluatora A (Workflow) — zgoda właściciela wpisana w sesji D5. Etap Operatora (66353bcc2) przebiegł ścieżką B.
+- MODEL + EFFORT: Operator rundy 1 — opus/low (wykonane). Evaluator, Obrona i Final Control — haiku/low; dyspozycja właściciela przekazana przez orkiestratora: prace nie-3D idą na haiku na wszystkich etapach.
+- Dwa wcześniejsze przebiegi Evaluatora zatrzymane przez dział przed werdyktem (zmiana ścieżki, potem modelu); nie powstał żaden raport, runda i ID bez zmian.
+- GOAL, kryteria i allowlista bez zmian.
