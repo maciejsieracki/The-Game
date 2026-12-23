@@ -4,44 +4,105 @@
 //! z `BrakePhaseOutput::declarations`, w tej kolejnosci:
 //!   1. `setDiploPairMeta(declarer, victim, {...meta, wojnaOdTury: turn, n1Zastosowany: false})`,
 //!   2. `breakTreatiesOnWar(declarer, victim, _, {bezKary: true})` - zerwanie umow bez kary wiarygodnosci
-//!      i bez zdarzenia `zlamana_obietnica`: tu tylko czesc domenowa (`DiplomacyState::break_treaties_on_war`),
-//!   3. `setDiploRelation(applyDiploEventTracked(..., 'wojna_wypowiedziana'))` - relacja obu stron = `War`,
-//!   4. `zarejestrujWypowiedzenie(declarer, turn, 'hamulec')` - przyczyna `hamulec`, bez flagi agresora
+//!      i bez zdarzenia `zlamana_obietnica` (`DiplomacyState::break_treaties_on_war`),
+//!   3. `applyAllianceObligationsOnWar(declarer, victim)` (main.ts:23867) - sojusznicy wchodza w wojne albo
+//!      odmawiaja (patrz nizej),
+//!   4. `setDiploRelation(applyDiploEventTracked(..., 'wojna_wypowiedziana'))` - relacja obu stron = `War`,
+//!   5. `zarejestrujWypowiedzenie(declarer, turn, 'hamulec')` - przyczyna `hamulec`, bez flagi agresora
 //!      (`czy_daje_flage_agresora` tylko dla `BezPowodu`; R-WEB-WAR-AGGRESSOR-FLAG-Q1).
 //!
-//! Licznik kryzysu (`diplomacyCrisisCounters.delete`) i `at_war` ustawia juz `run_brake_phase`.
+//! Brak `chargeWarDeclarationCredibility` w tej sciezce: web `processDiploCrisisQueue` nie nalicza kary
+//! wiarygodnosci i nie zeruje licznika "bez wojny" dla deklaracji hamulca (ZALOZENIE r2 w komentarzu webu).
+//! Licznik kryzysu (`diplomacyCrisisCounters.delete`) i `at_war` ustawia `run_brake_phase` / `sync`.
 //!
-//! NIE zaimplementowane tutaj (kazdy skutek wypisany w raporcie, nie pominiety po cichu):
-//! - `applyAllianceObligationsOnWar` (main.ts:23867): brak producenta kontekstu
-//!   `buildAllianceWarObligationCtx` / `aiHonorsAllianceWarObligation` w Rust,
-//! - `pruneTributeNegotiationsBetween`, `pruneInvalidNegotiations` (main.ts:24481, 20315): brak
-//!   magazynu negocjacji w `DiplomacyState`,
-//! - `recordWarDeclarationEvent` (main.ts:10753): wpis karty zdarzen wojny to pole `PlayableState`, nie `WarTurnState`,
+//! Sojusze (`applyAllianceObligationsOnWar`, `joinAllyToWar`, `finalizeAllianceObligationRefusals`):
+//! - obowiazki: `alliance_obligations_for_war_declaration` + filtr blokady pokoju (main.ts:23867),
+//! - sojusznik juz w wojnie z celem = dolaczony; R1/R2 (`interCivWarBlockedForAi`) = pominiety bez kary,
+//! - honor: `should_honor_alliance_war_obligation` z kontekstem `buildAllianceWarObligationCtx` (main.ts:23761),
+//! - dolaczenie (`joinAllyToWar` main.ts:23797): `chargeWarDeclarationCredibility` (N2 bez odwetu/obrony),
+//!   `breakTreatiesOnWar` bez `bezKary` (zlamana_obietnica_ai), wojna, `zarejestrujWypowiedzenie` z
+//!   `wymuszona_inna`, P5 `pomoc_sojusznikowi_realna`,
+//! - odmowa (`finalizeAllianceObligationRefusals`): N4 `odmowa_obowiazku_sojuszu`, meta
+//!   `ostatniePrzewinienieWobecNas`, usuniecie traktatow z `treatiesBrokenByRefusal`.
+//!
+//! NIE zaimplementowane (kazdy skutek wypisany, nie pominiety po cichu; patrz `AllianceReport`):
+//! - gracz jako sojusznik (`pendingPlayer`, main.ts:23840-23860): web czeka na decyzje w skrzynce; w Rust
+//!   brak magazynu skrzynki, wiec odroczone finalizowanie odmow jest pominiete (cala lista pozostaje w raporcie),
+//! - `clearTruceEndOffer` tylko w meta (wpis skrzynki nie jest czyszczony), tempo wiarygodnosci
+//!   `applyDiploEventTracked` dla par z graczem (Rust: zdarzenie bez tempa),
+//! - `recordWarDeclarationEvent` (main.ts:10753): wpis karty zdarzen to pole `PlayableState`, nie `WarTurnState`,
+//! - `pruneTributeNegotiationsBetween`, `pruneInvalidNegotiations` (main.ts:24481, 20315): brak magazynu negocjacji,
 //! - `showHintMessage`, `updateDiplomacyPanel` i inne UI.
 
-use serde_json::{Map, Value};
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::OnceLock;
 
-use super::ai_diplomacy_turn::PairKey;
-use super::diplomacy::{CivilizationPair, DiplomaticEvent};
+use serde_json::{json, Map, Value};
+
+use super::ai_diplomacy_turn::{pair_key, PairKey};
+use super::alliance_war_obligation::{
+    alliance_obligations_for_war_declaration, is_defensive_alliance_war_obligation,
+    should_honor_alliance_war_obligation, treaties_broken_by_refusal, AllianceObligation,
+    AllianceWarObligationInput,
+};
+use super::brake_inputs::{crisis_war_gate_blocked, GateFacts};
+use super::credibility::{CredibilityEvent, CredibilityRegistry};
+use super::diplomacy::{CivilizationPair, DiplomaticEvent, RelationStatus, TreatyKind};
 use super::diplomacy_aggressor::{AggressorEngineState, WarCause};
+use super::diplomacy_player_war::{
+    credibility_event_opens_odwet, n2_values, read_przewinienie, KEY_OSTATNIE_PRZEWINIENIE,
+    TYP_WYPOWIEDZENIE_BEZ_OSTRZEZENIA,
+};
 use super::diplomacy_tick_war_brake::BrakeWarOutcome;
-use super::diplomacy_truce::PairMetaWeb;
-use super::turn_war_dipl_steps::{read_pair_meta, KEY_PAIR_META};
+use super::diplomacy_truce::{is_truce_active, PairMetaWeb};
+use super::turn_war_dipl_steps::{note_war_declarations, read_pair_meta, KEY_PAIR_META};
+use super::turn_war_inputs::web_owner_id;
 use super::turn_war_pipeline::WarTurnError;
 use super::war_turn_state::WarTurnState;
 use super::PlayerId;
+use crate::data::civilizations::parse_diplomacy;
 
 /// Klucze agresora w `opaque` (web `aggressorFlagUntilByOwner`, `casusBelliUntilByPair`).
 const KEY_AGGRESSOR_FLAG: &str = "aggressorFlagUntilByOwner";
 const KEY_CASUS_BELLI: &str = "casusBelliUntilByPair";
 
-fn pair_of(a: i64, b: i64) -> CivilizationPair {
-    CivilizationPair::new(PlayerId::new(a as u64), PlayerId::new(b as u64))
+/// Fakty dla skutkow sojuszniczych (web: `buildAllianceWarObligationCtx`, `interCivWarBlockedForAi`,
+/// `isPeaceLockedBetween`, `isMe`, `isHuman`, `peacefulArchetypeForOwner`, `objectivePowerForOwner`,
+/// `empireEpochForOwner`). Id w Rust (gracz = 1); do `should_honor_alliance_war_obligation` ida id webowe
+/// (`web_owner_id`, gracz = 0), bo tam `allyId === 0` oznacza gracza.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AllianceFacts {
+    pub me_id: i64,
+    pub human_ids: BTreeSet<i64>,
+    pub barbarians: BTreeSet<i64>,
+    pub multiwar_enabled: bool,
+    pub epochs: BTreeMap<i64, f64>,
+    /// Moc obiektywna wlascicieli (web `objectivePowerForOwner`).
+    pub power: BTreeMap<i64, f64>,
+    /// Wlasciciele z archetypem pokojowym (web `peacefulArchetypeForOwner`).
+    pub peaceful: BTreeSet<i64>,
+    /// Pary zablokowane pokojem (web `isPeaceLockedBetween`), klucz kanoniczny `pair_key`.
+    pub peace_locked: BTreeSet<PairKey>,
+}
+
+/// Wynik skutkow sojuszniczych dla jednej deklaracji.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AllianceReport {
+    /// Sojusznicy dolaczeni do wojny (bez stron deklaracji), w kolejnosci web.
+    pub joined: Vec<i64>,
+    /// Sojusznicy pominieci przez bramke R1/R2 (bez kary, bez dolaczenia).
+    pub gate_skipped: Vec<i64>,
+    /// Gracz jest sojusznikiem obowiazanym: web czeka na decyzje w skrzynce; Rust nie ma skrzynki.
+    pub pending_player: bool,
+}
+
+fn pid(id: i64) -> PlayerId {
+    PlayerId::new(id as u64)
 }
 
 /// Zapis jednej pary w `diplomacyPairMeta` (upsert po kluczu pary, web `Map.set`).
 /// Format wiersza jak w `truce_step`: `["min-max", meta]`.
-fn write_pair_meta(
+pub(crate) fn write_pair_meta(
     war: &mut WarTurnState,
     pair: CivilizationPair,
     meta: PairMetaWeb,
@@ -73,15 +134,15 @@ fn set_war_start_meta(
     victim: i64,
     turn: f64,
 ) -> Result<(), WarTurnError> {
-    let pair = pair_of(declarer, victim);
+    let pair = CivilizationPair::new(pid(declarer), pid(victim));
     let mut meta = read_pair_meta(war)?.remove(&pair).unwrap_or_default();
     meta.wojna_od_tury = Some(turn);
     meta.n1_zastosowany = Some(false);
     write_pair_meta(war, pair, meta)
 }
 
-/// Krok 4 (web `zarejestrujWypowiedzenie(declarer, turn, 'hamulec')`): zapis tylko dwoch kluczy agresora.
-fn register_brake_declaration(war: &mut WarTurnState, declarer: i64, turn: f64) {
+/// Zapis przyczyny wojny (web `zarejestrujWypowiedzenie`): tylko dwa klucze agresora w `opaque`.
+fn register_declaration(war: &mut WarTurnState, declarer: i64, turn: f64, cause: WarCause) {
     let mut meta = Map::new();
     for key in [KEY_AGGRESSOR_FLAG, KEY_CASUS_BELLI] {
         if let Some(v) = war.opaque.get(key) {
@@ -89,7 +150,7 @@ fn register_brake_declaration(war: &mut WarTurnState, declarer: i64, turn: f64) 
         }
     }
     let mut state = AggressorEngineState::from_save_meta(&Value::Object(meta));
-    state.zarejestruj_wypowiedzenie(declarer as f64, turn, WarCause::Hamulec);
+    state.zarejestruj_wypowiedzenie(declarer as f64, turn, cause);
     let saved = state.to_save_meta();
     for key in [KEY_AGGRESSOR_FLAG, KEY_CASUS_BELLI] {
         if let Some(v) = saved.get(key) {
@@ -98,33 +159,386 @@ fn register_brake_declaration(war: &mut WarTurnState, declarer: i64, turn: f64) 
     }
 }
 
-/// Skutki jednej deklaracji hamulca (web `processDiploCrisisQueue`, bloki 1-4 z naglowka).
-pub fn apply_brake_war_declaration(
+/// Wartosci N4 (odmowa obowiazku sojuszu) i P5 (pomoc sojusznikowi) z `diplomacy.json` (jedno zrodlo).
+fn alliance_credibility_values() -> (f64, f64) {
+    static VALUES: OnceLock<(f64, f64)> = OnceLock::new();
+    *VALUES.get_or_init(|| {
+        let p = parse_diplomacy().expect("diplomacy.json must parse").params;
+        (
+            p.wiarygodnosc_n4_odmowa_obowiazku_sojuszu as f64,
+            p.wiarygodnosc_p5_pomoc_sojusznikowi as f64,
+        )
+    })
+}
+
+/// Dopisanie jednego zdarzenia wiarygodnosci do rejestru w `opaque` (web `appendWiarygodnoscEvent`).
+fn append_credibility(
     war: &mut WarTurnState,
+    owner: i64,
+    typ: CredibilityEvent,
+    value: f64,
+    turn: f64,
+) -> Result<(), WarTurnError> {
+    let mut reg = CredibilityRegistry::from_meta(&war.opaque)
+        .map_err(|e| WarTurnError::DiplStep(e.to_string()))?;
+    let before = reg.clone();
+    reg.append_event(owner, typ, value, turn);
+    reg.store_changes(&before, &mut war.opaque);
+    Ok(())
+}
+
+/// Liczba aktywnych wojen wlasciciela (web `countActiveWarsForOwner` / `...ExcludingBarbarians`):
+/// relacje `War`; `excluded` = wlasciciele pomijani po drugiej stronie.
+fn wars_of(war: &WarTurnState, owner: i64, excluded: &BTreeSet<i64>) -> i64 {
+    war.diplomacy
+        .relations
+        .iter()
+        .filter(|(_, r)| r.status == RelationStatus::War)
+        .filter(|(p, _)| {
+            let (a, b) = (p.first.get() as i64, p.second.get() as i64);
+            if a == owner {
+                !excluded.contains(&b)
+            } else if b == owner {
+                !excluded.contains(&a)
+            } else {
+                false
+            }
+        })
+        .count() as i64
+}
+
+fn at_war_rel(war: &WarTurnState, a: i64, b: i64) -> bool {
+    war.diplomacy
+        .relation(pid(a), pid(b))
+        .is_some_and(|r| r.status == RelationStatus::War)
+}
+
+fn gate_facts(war: &WarTurnState, facts: &AllianceFacts, owner: i64) -> GateFacts {
+    GateFacts {
+        era: facts.epochs.get(&owner).copied().unwrap_or(0.0) as i64,
+        war_count: wars_of(war, owner, &facts.barbarians),
+        is_player: facts.human_ids.contains(&owner),
+    }
+}
+
+/// Web `interCivWarBlockedForAi(attackerId, targetId)` (main.ts:23739): gracz jako napastnik nie jest blokowany.
+fn inter_civ_war_blocked_for_ai(
+    war: &WarTurnState,
+    facts: &AllianceFacts,
+    attacker: i64,
+    target: i64,
+    turn: f64,
+) -> bool {
+    if attacker == facts.me_id {
+        return false;
+    }
+    crisis_war_gate_blocked(
+        facts.multiwar_enabled,
+        turn,
+        gate_facts(war, facts, attacker),
+        gate_facts(war, facts, target),
+    )
+}
+
+/// Web `militaryRatioAllyVsTarget` (main.ts:23775).
+fn military_ratio(facts: &AllianceFacts, ally: i64, target: i64) -> f64 {
+    let ally_power = facts.power.get(&ally).copied().unwrap_or(0.0);
+    let enemy_power = facts.power.get(&target).copied().unwrap_or(0.0);
+    if enemy_power <= 0.0 {
+        return if ally_power > 0.0 { 2.0 } else { 1.0 };
+    }
+    ally_power / enemy_power
+}
+
+/// Web `aiHonorsAllianceWarObligation(allyId, must, attacker, victim, buildAllianceWarObligationCtx(...))`.
+/// Parametry progow (`aiSojuszObowiazekParam`) przyjmowane z domyslnych wartosci modulu (zgodne z pinem).
+fn ally_honors_obligation(
+    war: &WarTurnState,
+    facts: &AllianceFacts,
+    ally: i64,
+    must: i64,
+    attacker: i64,
+    victim: i64,
+) -> bool {
+    let requesting = if must == attacker { victim } else { attacker };
+    let trust = war
+        .diplomacy
+        .relation(pid(ally), pid(requesting))
+        .map_or(0.0, |r| r.zaufanie());
+    let input = AllianceWarObligationInput {
+        ally_id: web_owner_id(ally) as f64,
+        must_declare_war_on: web_owner_id(must) as f64,
+        attacker_id: web_owner_id(attacker) as f64,
+        victim_id: web_owner_id(victim) as f64,
+        military_ratio: military_ratio(facts, ally, must),
+        active_war_count: wars_of(war, ally, &BTreeSet::new()) as f64,
+        peaceful_archetype: facts.peaceful.contains(&ally),
+        min_ratio_honor: None,
+        min_ratio_honor_peaceful: None,
+        max_wars_before_refuse: None,
+        trust_to_requesting_ally: Some(trust),
+        min_trust_honor: None,
+    };
+    should_honor_alliance_war_obligation(&input)
+}
+
+/// Web `chargeWarDeclarationCredibility(declarer, target, {skipN2AllianceDefense})` (main.ts:12176) dla sojusznika
+/// dolaczajacego do wojny. Bez N2 przy odwecie i przy obronie sojuszu (`skip_n2`). Zapisuje tez P4 (`note_war_entered`)
+/// i meta pary (`wojnaOdTury`, `n1Zastosowany`, przewinienie `wypowiedzenie_wojny_bez_ostrzezenia`).
+fn charge_ally_declaration(
+    war: &mut WarTurnState,
+    facts: &AllianceFacts,
     declarer: i64,
+    target: i64,
+    skip_n2_arg: bool,
+    turn: f64,
+) -> Result<(), WarTurnError> {
+    if facts.barbarians.contains(&declarer) || facts.barbarians.contains(&target) {
+        return Ok(());
+    }
+    let n2 = n2_values();
+    let pair = CivilizationPair::new(pid(declarer), pid(target));
+    let mut meta = read_pair_meta(war)?.remove(&pair).unwrap_or_default();
+
+    // web `isCredibilityRetaliation(declarer, target)`: przewinienie strony `target` wobec `declarer`, w oknie odwetu.
+    let retaliation = read_przewinienie(&meta).is_some_and(|off| {
+        off.by_owner_id == target as f64
+            && off.against_owner_id == declarer as f64
+            && turn - off.turn <= n2.odwet_okno_tur
+            && credibility_event_opens_odwet(&off.typ)
+    });
+    let skip_n2 = retaliation || skip_n2_arg;
+    // web `isTruceWindowBreach(getDiploPairMeta(declarer, target), turn)`.
+    let truce_breach =
+        is_truce_active(meta.truce_until_turn, turn) || meta.truce_end_offer.is_some();
+
+    if !skip_n2 {
+        let mut reg = CredibilityRegistry::from_meta(&war.opaque)
+            .map_err(|e| WarTurnError::DiplStep(e.to_string()))?;
+        let before = reg.clone();
+        let has_alliance = war
+            .diplomacy
+            .deals
+            .iter()
+            .any(|d| d.parties == pair && d.kind.is_alliance());
+        let has_nap = war
+            .diplomacy
+            .deals
+            .iter()
+            .any(|d| d.parties == pair && d.kind == TreatyKind::Nap);
+        if has_alliance {
+            reg.append_event(
+                declarer,
+                CredibilityEvent::ZlamaniePaktuSojusz,
+                n2.sojusz,
+                turn,
+            );
+        } else if has_nap {
+            reg.append_event(declarer, CredibilityEvent::ZlamaniePaktuNap, n2.nap, turn);
+        }
+        if truce_breach {
+            reg.append_event(declarer, CredibilityEvent::ZlamaniePaktuNap, n2.nap, turn);
+        }
+        reg.store_changes(&before, &mut war.opaque);
+    }
+
+    // web: `clearTruceEndOffer` (meta; wpis skrzynki poza zakresem), potem `setDiploPairMeta`.
+    meta.truce_until_turn = None;
+    meta.truce_initiator_id = None;
+    meta.truce_end_offer = None;
+    meta.wojna_od_tury = Some(turn);
+    meta.n1_zastosowany = Some(false);
+    if !retaliation {
+        meta.extra.insert(
+            KEY_OSTATNIE_PRZEWINIENIE.to_owned(),
+            json!({
+                "turn": turn,
+                "typ": TYP_WYPOWIEDZENIE_BEZ_OSTRZEZENIA,
+                "byOwnerId": declarer as f64,
+                "againstOwnerId": target as f64,
+            }),
+        );
+    }
+    write_pair_meta(war, pair, meta)?;
+    // P4 (web `chargeWarDeclarationCredibility`, koniec): licznik "bez wojny" obu stron.
+    note_war_declarations(war, &[(declarer, target)], turn)
+}
+
+/// Web `joinAllyToWar(allyId, mustDeclareWarOn, attackerId)` (main.ts:23797).
+fn join_ally_to_war(
+    war: &mut WarTurnState,
+    facts: &AllianceFacts,
+    ally: i64,
+    must: i64,
+    attacker: i64,
+    turn: f64,
+) -> Result<(), WarTurnError> {
+    let skip_n2 = is_defensive_alliance_war_obligation(pid(must), pid(attacker));
+    charge_ally_declaration(war, facts, ally, must, skip_n2, turn)?;
+    // web `breakTreatiesOnWar(allyId, must, isMe(allyId))` - bez `bezKary`: zerwane traktaty = kara `zlamana_obietnica_ai`.
+    let broken = war.diplomacy.break_treaties_on_war(pid(ally), pid(must));
+    if !broken.is_empty() {
+        war.diplomacy
+            .apply_event(pid(ally), pid(must), DiplomaticEvent::BrokenPromiseByAi);
+    }
+    war.diplomacy
+        .apply_event(pid(ally), pid(must), DiplomaticEvent::DeclareWar);
+    // R-WEB-WAR-AGGRESSOR-FLAG-Q1: wejscie w wojne z obowiazku nie nadaje flagi agresora.
+    register_declaration(war, ally, turn, WarCause::WymuszonaInna);
+    let (_, p5) = alliance_credibility_values();
+    append_credibility(
+        war,
+        ally,
+        CredibilityEvent::PomocSojusznikowiRealna,
+        p5,
+        turn,
+    )
+}
+
+/// Web `finalizeAllianceObligationRefusals` (main.ts:23829): odmowa sojusznika AI, meta przewinienia, zerwanie traktatow.
+fn finalize_refusals(
+    war: &mut WarTurnState,
+    me_id: i64,
+    obligations: &[AllianceObligation],
+    joined: &[i64],
+    attacker: i64,
     victim: i64,
     turn: f64,
 ) -> Result<(), WarTurnError> {
+    let (n4, _) = alliance_credibility_values();
+    let mut reg = CredibilityRegistry::from_meta(&war.opaque)
+        .map_err(|e| WarTurnError::DiplStep(e.to_string()))?;
+    let before = reg.clone();
+    for ob in obligations {
+        let must = ob.must_declare_war_on.get() as i64;
+        for ally_id in &ob.obligated_allies {
+            let ally = ally_id.get() as i64;
+            if joined.contains(&ally) || ally == me_id {
+                continue;
+            }
+            reg.append_event(ally, CredibilityEvent::OdmowaObowiazkuSojuszu, n4, turn);
+            let betrayed = if must == attacker { victim } else { attacker };
+            let pair = CivilizationPair::new(pid(ally), pid(betrayed));
+            let mut meta = read_pair_meta(war)?.remove(&pair).unwrap_or_default();
+            meta.extra.insert(
+                KEY_OSTATNIE_PRZEWINIENIE.to_owned(),
+                json!({
+                    "turn": turn,
+                    "typ": "odmowa_obowiazku_sojuszu",
+                    "byOwnerId": ally as f64,
+                    "againstOwnerId": betrayed as f64,
+                }),
+            );
+            write_pair_meta(war, pair, meta)?;
+        }
+    }
+    reg.store_changes(&before, &mut war.opaque);
+
+    let joined_ids: Vec<PlayerId> = joined.iter().map(|&i| pid(i)).collect();
+    let broken = treaties_broken_by_refusal(obligations, &joined_ids);
+    if !broken.is_empty() {
+        war.diplomacy.deals.retain(|d| !broken.contains(&d.id));
+    }
+    Ok(())
+}
+
+/// Web `applyAllianceObligationsOnWar(attackerId, victimId)` (main.ts:23867). Wywolywane po `breakTreatiesOnWar`
+/// i przed ustawieniem relacji wojny miedzy deklarujacym a celem.
+pub fn apply_alliance_obligations_on_war(
+    war: &mut WarTurnState,
+    facts: &AllianceFacts,
+    declarer: i64,
+    victim: i64,
+    turn: f64,
+) -> Result<AllianceReport, WarTurnError> {
+    let mut report = AllianceReport::default();
+    let raw =
+        alliance_obligations_for_war_declaration(&war.diplomacy.deals, pid(declarer), pid(victim));
+    // web `filterAllianceObligationsRespectingPeaceLock`: sojusznik w blokadzie pokoju wobec celu jest pomijany.
+    let obligations: Vec<AllianceObligation> = raw
+        .into_iter()
+        .filter_map(|mut ob| {
+            let must = ob.must_declare_war_on.get() as i64;
+            ob.obligated_allies
+                .retain(|a| !facts.peace_locked.contains(&pair_key(a.get() as i64, must)));
+            (!ob.obligated_allies.is_empty()).then_some(ob)
+        })
+        .collect();
+
+    let mut joined: Vec<i64> = vec![declarer, victim];
+    for ob in &obligations {
+        let must = ob.must_declare_war_on.get() as i64;
+        let allies: Vec<i64> = ob.obligated_allies.iter().map(|a| a.get() as i64).collect();
+        for ally in allies {
+            if joined.contains(&ally) {
+                continue;
+            }
+            if at_war_rel(war, ally, must) {
+                joined.push(ally);
+                continue;
+            }
+            // web: gracz (isMe) trafia do kolejki decyzji; Rust nie ma skrzynki, wiec tylko zaznaczenie.
+            if ally == facts.me_id {
+                report.pending_player = true;
+                continue;
+            }
+            if inter_civ_war_blocked_for_ai(war, facts, ally, must, turn) {
+                report.gate_skipped.push(ally);
+                continue;
+            }
+            if !ally_honors_obligation(war, facts, ally, must, declarer, victim) {
+                continue;
+            }
+            join_ally_to_war(war, facts, ally, must, declarer, turn)?;
+            joined.push(ally);
+            report.joined.push(ally);
+        }
+    }
+
+    // web: przy oczekujacym graczu finalizacja odmow jest odroczona do jego decyzji (brak skrzynki w Rust).
+    if !report.pending_player {
+        finalize_refusals(
+            war,
+            facts.me_id,
+            &obligations,
+            &joined,
+            declarer,
+            victim,
+            turn,
+        )?;
+    }
+    sync_brake_at_war_from_relations(war);
+    Ok(report)
+}
+
+/// Skutki jednej deklaracji hamulca (web `processDiploCrisisQueue`, kroki 1-5 z naglowka).
+pub fn apply_brake_war_declaration(
+    war: &mut WarTurnState,
+    facts: &AllianceFacts,
+    declarer: i64,
+    victim: i64,
+    turn: f64,
+) -> Result<AllianceReport, WarTurnError> {
     set_war_start_meta(war, declarer, victim, turn)?;
     war.diplomacy
-        .break_treaties_on_war(PlayerId::new(declarer as u64), PlayerId::new(victim as u64));
-    war.diplomacy.apply_event(
-        PlayerId::new(declarer as u64),
-        PlayerId::new(victim as u64),
-        DiplomaticEvent::DeclareWar,
-    );
-    register_brake_declaration(war, declarer, turn);
-    Ok(())
+        .break_treaties_on_war(pid(declarer), pid(victim));
+    let report = apply_alliance_obligations_on_war(war, facts, declarer, victim, turn)?;
+    war.diplomacy
+        .apply_event(pid(declarer), pid(victim), DiplomaticEvent::DeclareWar);
+    register_declaration(war, declarer, turn, WarCause::Hamulec);
+    sync_brake_at_war_from_relations(war);
+    Ok(report)
 }
 
 /// Skutki wszystkich deklaracji tury, w kolejnosci kolejki hamulca.
 pub fn apply_brake_war_declarations(
     war: &mut WarTurnState,
+    facts: &AllianceFacts,
     declarations: &[BrakeWarOutcome],
     turn: f64,
 ) -> Result<(), WarTurnError> {
     for d in declarations {
-        apply_brake_war_declaration(war, d.declarer, d.victim, turn)?;
+        apply_brake_war_declaration(war, facts, d.declarer, d.victim, turn)?;
     }
     Ok(())
 }
@@ -133,13 +547,12 @@ pub fn apply_brake_war_declarations(
 /// hamulca jest odtwarzany z relacji `War` przed faza. Pokoj zdejmuje pare z `at_war`, a wojna z hamulca
 /// (relacja ustawiona w `apply_brake_war_declaration`) ja dodaje.
 pub fn sync_brake_at_war_from_relations(war: &mut WarTurnState) {
-    let at_war: std::collections::BTreeSet<PairKey> = war
+    let at_war: BTreeSet<PairKey> = war
         .diplomacy
         .relations
         .iter()
-        .filter(|(_, r)| r.status == super::diplomacy::RelationStatus::War)
-        .map(|(p, _)| (p.first.get() as i64, p.second.get() as i64))
-        .map(|(a, b)| super::ai_diplomacy_turn::pair_key(a, b))
+        .filter(|(_, r)| r.status == RelationStatus::War)
+        .map(|(p, _)| pair_key(p.first.get() as i64, p.second.get() as i64))
         .collect();
     war.brake_phase.at_war = at_war;
 }

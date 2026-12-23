@@ -46,7 +46,7 @@ use super::diplomacy_tick_war_brake::{ai_ai_pairs, is_ai_ai_eligible_owner, Brak
 use super::diplomacy_truce::PairMetaWeb;
 use super::playable::PlayableState;
 use super::turn_war_dipl_steps::{
-    note_war_declarations, run_dipl_steps, DiplStepsContext, DiplStepsInputs, DiplStepsReport,
+    run_dipl_steps, DiplStepsContext, DiplStepsInputs, DiplStepsReport,
 };
 use super::war_turn_state::WarTurnState;
 
@@ -260,10 +260,16 @@ pub fn run_war_turn(ctx: &mut WarTurnContext<'_>) -> Result<WarTurnReport, WarTu
     // 1) Wlasciciele i kwalifikacja.
     // Web `allPowerOwnerIds` zawsze zaczyna sie od `0`. Port: wpis `0` wchodzi tylko, gdy producent
     // podal dla niego fakty (PlayableState numeruje graczy od 1); pozostale id sa wymagane.
-    let owner_ids: Vec<i64> = all_power_owner_ids(&inp.city_owner_ids, &inp.ai_start_owner_ids)
+    let mut owner_ids: Vec<i64> = all_power_owner_ids(&inp.city_owner_ids, &inp.ai_start_owner_ids)
         .into_iter()
         .filter(|&id| id != 0 || inp.owner_facts.contains_key(&0))
         .collect();
+    // R-CLAUDE-D6-WOJNA-HAMULEC-20261223: web `allPowerOwnerIds` zawsze zawiera gracza (`0` w pinie). Port: gracz to
+    // `me` (PlayableState numeruje graczy od 1). Bez miasta gracz nie trafial do listy, wiec bramka R1/R2 pomijala
+    // kazda pare z graczem (brak faktow wlasciciela) i AI wypowiadalo wojne graczowi przed turą 40.
+    if inp.owner_facts.contains_key(&me) && !owner_ids.contains(&me) {
+        owner_ids.push(me);
+    }
     let owners = phase_owners(&roles, &owner_ids, &inp.owner_facts)
         .map_err(|e| WarTurnError::MissingOwnerFacts(e.owner_id))?;
     let eligible: Vec<i64> = owners
@@ -413,13 +419,9 @@ pub fn run_war_turn(ctx: &mut WarTurnContext<'_>) -> Result<WarTurnReport, WarTu
         gate_blocked: &gate,
     };
     let out = run_brake_phase(&mut ctx.war.brake_phase, &input);
-    // P4 (hak wojny, web `main.ts:12223-12224`): kazda wojna z hamulca zeruje licznik "bez wojny" obu stron.
-    let entered: Vec<(i64, i64)> = out
-        .declarations
-        .iter()
-        .map(|d| (d.declarer, d.victim))
-        .collect();
-    note_war_declarations(ctx.war, &entered, ctx.turn)?;
+    // R-CLAUDE-D6-WOJNA-HAMULEC-20261223: brak haka `note_war_declarations` dla deklaracji hamulca. Web
+    // `processDiploCrisisQueue` nie wola `chargeWarDeclarationCredibility` (wola ja tylko w 5 miejscach,
+    // main.ts:13168, 13205, 23806, 40441, 41931), wiec licznik "bez wojny" nie jest zerowany, a kara nie naliczana.
     report.relation_after_tick = relation_after_tick;
     report.dobra_active = out.dobra_active;
     report.declarations = out.declarations;

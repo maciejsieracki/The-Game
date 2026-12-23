@@ -9,9 +9,14 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::{error::Error, fmt};
 
+use super::ai_diplomacy_turn::{pair_key, PairKey};
 use super::ai_home_war::HomeWarMemory;
+use super::ai_turn_profile::{objective_power_by_owner, peaceful_archetype_for_owner};
+use super::brake_inputs::peace_locked_set;
 use super::brake_power::{objective_power_for_owner, ObjectivePowerRaw};
-use super::brake_war_effects::{apply_brake_war_declarations, sync_brake_at_war_from_relations};
+use super::brake_war_effects::{
+    apply_brake_war_declarations, sync_brake_at_war_from_relations, AllianceFacts,
+};
 use super::building_costs::p6_7b::StockRecord;
 use super::map_snapshot::RiverPoint;
 use super::mapgen::cluster_mass::{start_reveal_radius_for_difficulty, StartDifficulty};
@@ -30,7 +35,9 @@ use super::turn_war_dipl_steps::apply_dipl_deltas_to_state;
 use super::turn_war_inputs::{
     build_war_inputs, power_raw_for_owner, production_config, start_epoch_number,
 };
-use super::turn_war_pipeline::{run_war_turn, WarTurnContext};
+use super::turn_war_pipeline::{
+    run_war_turn, WarTurnConfig, WarTurnContext, WarTurnError, WarTurnInputs,
+};
 use super::types::Difficulty;
 use super::unit_replace::{UnitReplaceFail, UnitReplaceResult, UnitReplaceTarget};
 use super::unit_replace_cost::ReplaceUnitProgress;
@@ -2460,8 +2467,13 @@ impl PlayableGame {
         };
         let report =
             run_war_turn(&mut ctx).map_err(|error| PlayableError::WarTurn(error.to_string()))?;
-        apply_brake_war_declarations(&mut self.state.war, &report.declarations, turn)
-            .map_err(|error| PlayableError::WarTurn(error.to_string()))?;
+        // Fakty sojuszy liczone tylko przy faktycznej deklaracji (bez par brak wejsc mocy i blokad).
+        if !report.declarations.is_empty() {
+            let facts = Self::alliance_facts(&self.state, &inputs, &config, turn)
+                .map_err(|error| PlayableError::WarTurn(error.to_string()))?;
+            apply_brake_war_declarations(&mut self.state.war, &facts, &report.declarations, turn)
+                .map_err(|error| PlayableError::WarTurn(error.to_string()))?;
+        }
         // P6-WIRE-R7K7C (#106): przyrosty skarbcow i pul Pracy z krokow D1-D7 (raport `dipl`) stosowane do
         // stanu gry, jak web `ownerTreasury`/`setOwnerPracaPool` w pinie. Blad = zero zmian w ekonomii
         // (walidacja przed zapisem); migawka wojny cofa `advance_turn` przy bledzie tej fazy.
@@ -2472,6 +2484,63 @@ impl PlayableGame {
         )
         .map_err(|error| PlayableError::WarTurn(error.to_string()))?;
         Ok(())
+    }
+
+    /// Fakty sojuszy dla skutkow hamulca (web: `objectivePowerForOwner`, `peacefulArchetypeForOwner`,
+    /// `isPeaceLockedBetween`, `empireEpochForOwner`, `isHuman`). Moc i blokady liczone raz na poczatku fazy;
+    /// web przelicza je w trakcie kolejki (zakres odstepstwa w raporcie).
+    fn alliance_facts(
+        state: &PlayableState,
+        inputs: &WarTurnInputs,
+        config: &WarTurnConfig,
+        turn: f64,
+    ) -> Result<AllianceFacts, WarTurnError> {
+        let power = objective_power_by_owner(state)
+            .ok_or_else(|| WarTurnError::DiplStep("moc obiektywna niedostepna".to_owned()))?;
+        let mut owner_ids: BTreeSet<i64> = inputs.owner_facts.keys().copied().collect();
+        owner_ids.extend(inputs.human_ids.iter().copied());
+        owner_ids.insert(inputs.me_id);
+        let ids: Vec<i64> = owner_ids.iter().copied().collect();
+        let mut pairs: Vec<PairKey> = Vec::new();
+        for (i, &a) in ids.iter().enumerate() {
+            for &b in &ids[i + 1..] {
+                pairs.push(pair_key(a, b));
+            }
+        }
+        let epochs = inputs.epochs.clone();
+        // Brak wejsc blokad (`peace_locks` = None) tylko bez miast AI, a wtedy nie ma deklaracji: zbior pusty.
+        let peace_locked = match inputs.peace_locks.as_ref() {
+            Some(locks) => peace_locked_set(
+                &pairs,
+                &locks.forced_era_locks,
+                |o| epochs.get(&o).copied().unwrap_or(0.0) as i64,
+                &locks.meta_by_pair,
+                turn,
+            ),
+            None => BTreeSet::new(),
+        };
+        let peaceful = state
+            .players
+            .iter()
+            .filter(|p| p.id.get() as i64 != inputs.me_id)
+            .filter(|p| peaceful_archetype_for_owner(state, p.id))
+            .map(|p| p.id.get() as i64)
+            .collect();
+        Ok(AllianceFacts {
+            me_id: inputs.me_id,
+            human_ids: inputs.human_ids.iter().copied().collect(),
+            barbarians: inputs
+                .owner_facts
+                .iter()
+                .filter(|(_, f)| f.is_barbarian)
+                .map(|(id, _)| *id)
+                .collect(),
+            multiwar_enabled: config.multiwar_enabled,
+            epochs,
+            power,
+            peaceful,
+            peace_locked,
+        })
     }
 
     /// P6-ZWYCIESTWO-WIRING: warunki zwyciestwa/porazki gracza (pin main.ts:43441-43483, gracz = fotel czlowieka).
@@ -3601,6 +3670,7 @@ mod brake_war_advance_tests {
     //! R-CLAUDE-D6-WOJNA-HAMULEC-20261223: skutki wojny z hamulca przez `advance_turn` (bez recznego wpisu War).
     //! Kryzys wprowadzany przez stan relacji (niska ufnosc), nie przez wpis wojny; wojne ustawia dopiero hamulec.
     use super::*;
+    use crate::domain::credibility::{CredibilityEvent, CredibilityRegistry};
     use crate::domain::diplomacy::{
         ActiveDeal, CivilizationPair, Relation, RelationStatus, TreatyKind,
     };
@@ -3635,6 +3705,33 @@ mod brake_war_advance_tests {
         game
     }
 
+    /// Scenariusz od tury 40 (web `DELAY_INTER_CIV_WARS_UNTIL_TURN`): wojny miedzy graczem a AI sa otwarte dopiero
+    /// po R1, wiec kryzys startuje po 39 turach zwyklej gry. Relacja w kryzysie ustawiona po tych turach.
+    fn crisis_game_at_40() -> PlayableGame {
+        let mut game = PlayableGame::new(StartGameParams {
+            seed: 11,
+            ..StartGameParams::default()
+        })
+        .expect("scenario");
+        game.state.cities.push(PlayableCity {
+            id: CityId::new(900),
+            owner_id: PlayerId::new(AI),
+            name: "AI-city".to_owned(),
+            position: PositionDto::new(5, 5),
+            is_capital: true,
+            population: FOUNDING_CITY_POPULATION,
+            culture: 0,
+        });
+        for _ in 0..39 {
+            game.advance_turn().expect("tura przed kryzysem");
+        }
+        game.state.war.diplomacy.set_relation(
+            pair(),
+            Relation::new(-100.0, -100.0, RelationStatus::Neutral),
+        );
+        game
+    }
+
     fn relation_status(game: &PlayableGame) -> RelationStatus {
         game.state()
             .war
@@ -3656,8 +3753,27 @@ mod brake_war_advance_tests {
     }
 
     #[test]
-    fn hamulec_war_sets_relation_war_and_at_war_through_advance_turn() {
+    fn bramka_r1_blokuje_wojne_przed_tura_40() {
         let mut game = crisis_game();
+        for _ in 0..30 {
+            game.advance_turn().expect("tura przechodzi");
+        }
+        assert!(game.state().turn < 40);
+        assert_ne!(
+            relation_status(&game),
+            RelationStatus::War,
+            "R1: przed tura 40 brak wojny"
+        );
+        assert!(game.state().war.brake_phase.at_war.is_empty());
+        assert!(
+            !game.state().war.brake_phase.counters.is_empty(),
+            "para czeka w kolejce"
+        );
+    }
+
+    #[test]
+    fn hamulec_war_sets_relation_war_and_at_war_through_advance_turn() {
+        let mut game = crisis_game_at_40();
         let declared_in = advance_until_war(&mut game);
         assert_eq!(relation_status(&game), RelationStatus::War);
         assert!(game
@@ -3675,7 +3791,7 @@ mod brake_war_advance_tests {
 
     #[test]
     fn hamulec_war_sets_pair_meta_and_breaks_treaty_without_aggressor_flag() {
-        let mut game = crisis_game();
+        let mut game = crisis_game_at_40();
         game.state.war.diplomacy.deals.push(ActiveDeal::new(
             TreatyKind::Nap,
             PlayerId::new(HUMAN),
@@ -3707,7 +3823,7 @@ mod brake_war_advance_tests {
 
     #[test]
     fn at_war_pair_is_not_declared_again_and_peace_clears_at_war() {
-        let mut game = crisis_game();
+        let mut game = crisis_game_at_40();
         advance_until_war(&mut game);
         let before = game.state().war.diplomacy.clone();
         for _ in 0..5 {
@@ -3738,11 +3854,285 @@ mod brake_war_advance_tests {
 
     #[test]
     fn hamulec_declaration_run_is_deterministic_across_two_sessions() {
-        let mut first = crisis_game();
-        let mut second = crisis_game();
+        let mut first = crisis_game_at_40();
+        let mut second = crisis_game_at_40();
         let a = advance_until_war(&mut first);
         let b = advance_until_war(&mut second);
         assert_eq!(a, b);
         assert_eq!(first.state().war, second.state().war);
+    }
+
+    const ALLY: u64 = 3;
+
+    fn add_city(game: &mut PlayableGame, id: u64, owner: u64, x: u16, y: u16) {
+        game.state.cities.push(PlayableCity {
+            id: CityId::new(id),
+            owner_id: PlayerId::new(owner),
+            name: format!("city-{id}"),
+            position: PositionDto::new(x, y),
+            is_capital: false,
+            population: FOUNDING_CITY_POPULATION,
+            culture: 0,
+        });
+    }
+
+    /// Crisis HUMAN-AI plus a third owner ALLY (own city) with an alliance to the declaring AI.
+    /// `ally_trust` = trust of ALLY toward the AI (the requesting ally for the honor rule).
+    fn alliance_game(ally_trust: f64) -> PlayableGame {
+        let mut game = crisis_game_at_40();
+        add_city(&mut game, 902, ALLY, 9, 9);
+        let ally_pair = |o: u64| CivilizationPair::new(PlayerId::new(ALLY), PlayerId::new(o));
+        game.state.war.diplomacy.set_relation(
+            ally_pair(HUMAN),
+            Relation::new(100.0, 100.0, RelationStatus::Neutral),
+        );
+        game.state.war.diplomacy.set_relation(
+            ally_pair(AI),
+            Relation::new(ally_trust, 100.0, RelationStatus::Neutral),
+        );
+        game.state.war.diplomacy.deals.push(ActiveDeal::new(
+            TreatyKind::FullAlliance,
+            PlayerId::new(AI),
+            PlayerId::new(ALLY),
+            0,
+            None,
+        ));
+        game
+    }
+
+    fn ally_relation(game: &PlayableGame, a: u64, b: u64) -> Option<RelationStatus> {
+        game.state()
+            .war
+            .diplomacy
+            .relation(PlayerId::new(a), PlayerId::new(b))
+            .map(|r| r.status)
+    }
+
+    /// Wartosc pierwszego zdarzenia danego typu w rejestrze wiarygodnosci wlasciciela (`None` = brak).
+    fn credibility_value(game: &PlayableGame, owner: i64, typ: CredibilityEvent) -> Option<f64> {
+        CredibilityRegistry::from_meta(&game.state().war.opaque)
+            .expect("rejestr wiarygodnosci czytelny")
+            .events_of(owner)
+            .iter()
+            .find(|e| e.typ == typ)
+            .map(|e| e.original_value)
+    }
+
+    #[test]
+    fn sojusznik_ai_dolacza_do_wojny_przez_advance_turn() {
+        let mut game = alliance_game(50.0);
+        advance_until_war(&mut game);
+        assert_eq!(
+            ally_relation(&game, ALLY, HUMAN),
+            Some(RelationStatus::War),
+            "sojusznik AI wszedl w wojne z celem obowiazku"
+        );
+        assert!(game
+            .state()
+            .war
+            .brake_phase
+            .at_war
+            .contains(&(HUMAN as i64, ALLY as i64)));
+        assert!(
+            game.state()
+                .war
+                .diplomacy
+                .deals
+                .iter()
+                .any(|d| d.parties == CivilizationPair::new(PlayerId::new(AI), PlayerId::new(ALLY))),
+            "web breakTreatiesOnWar(ally, cel): sojusz dolaczajacego z deklarujacym zostaje"
+        );
+        assert_eq!(
+            credibility_value(
+                &game,
+                ALLY as i64,
+                CredibilityEvent::PomocSojusznikowiRealna
+            ),
+            Some(20.0),
+            "P5 pomoc sojusznikowi realna (+20), bez N2 (obrona sojuszu)"
+        );
+        assert_eq!(
+            credibility_value(&game, ALLY as i64, CredibilityEvent::ZlamaniePaktuSojusz),
+            None,
+            "obrona sojuszu: brak N2"
+        );
+    }
+
+    #[test]
+    fn sojusznik_ai_odmawia_i_traktat_zostaje_zerwany() {
+        let mut game = alliance_game(0.0);
+        advance_until_war(&mut game);
+        assert_ne!(
+            ally_relation(&game, ALLY, HUMAN),
+            Some(RelationStatus::War),
+            "sojusznik z zaufaniem ponizej progu odmawia"
+        );
+        assert!(
+            game.state()
+                .war
+                .diplomacy
+                .deals
+                .iter()
+                .all(|d| d.parties != CivilizationPair::new(PlayerId::new(AI), PlayerId::new(ALLY))),
+            "traktat sojuszu zerwany odmowa (treatiesBrokenByRefusal)"
+        );
+        assert_eq!(
+            credibility_value(&game, ALLY as i64, CredibilityEvent::OdmowaObowiazkuSojuszu),
+            Some(-15.0),
+            "N4 odmowa obowiazku sojuszu"
+        );
+        let meta = crate::domain::turn_war_dipl_steps::read_pair_meta(&game.state().war)
+            .expect("meta czytelna")
+            .remove(&CivilizationPair::new(
+                PlayerId::new(ALLY),
+                PlayerId::new(AI),
+            ))
+            .expect("meta pary odmawiajacego");
+        let typ = crate::domain::diplomacy_player_war::read_przewinienie(&meta)
+            .map(|p| p.typ)
+            .expect("ostatnie przewinienie zapisane");
+        assert_eq!(typ, "odmowa_obowiazku_sojuszu");
+    }
+
+    #[test]
+    fn sojusznik_z_inna_wojna_nie_dolacza_r2() {
+        let mut game = alliance_game(50.0);
+        // ALLY juz walczy z innym wlascicielem (poza zbiorem graczy): odmowa z progu liczby wojen.
+        game.state.war.diplomacy.set_relation(
+            CivilizationPair::new(PlayerId::new(ALLY), PlayerId::new(904)),
+            Relation::new(0.0, 0.0, RelationStatus::War),
+        );
+        advance_until_war(&mut game);
+        assert_ne!(ally_relation(&game, ALLY, HUMAN), Some(RelationStatus::War));
+        assert_eq!(
+            credibility_value(&game, ALLY as i64, CredibilityEvent::OdmowaObowiazkuSojuszu),
+            Some(-15.0)
+        );
+    }
+
+    #[test]
+    fn gracz_silniejszy_nigdy_nie_wypowiada_automatycznie() {
+        let mut game = crisis_game_at_40();
+        // Gracz ma wiecej miast niz AI: silniejsza strona to gracz, wiec hamulec nie wypowiada wojny.
+        // (AI rosnie w sile w trakcie gry: 181 -> 341, wiec gracz potrzebuje wyraznej przewagi, np. 12 miast.)
+        for i in 0..12u16 {
+            add_city(&mut game, 800 + u64::from(i), HUMAN, 1 + i, 1 + i);
+        }
+        for _ in 0..20 {
+            game.advance_turn().expect("tura przechodzi");
+        }
+        assert_ne!(relation_status(&game), RelationStatus::War);
+        assert!(game.state().war.brake_phase.at_war.is_empty());
+        assert!(
+            !game.state().war.brake_phase.counters.is_empty(),
+            "para zostaje w kolejce bez deklaracji"
+        );
+    }
+
+    #[test]
+    fn blokada_pokoju_nie_pozwala_na_wojne_z_hamulca() {
+        let mut game = crisis_game_at_40();
+        let meta = crate::domain::diplomacy_truce::PairMetaWeb {
+            peace_until_turn: Some(1000.0),
+            ..Default::default()
+        };
+        crate::domain::brake_war_effects::write_pair_meta(&mut game.state.war, pair(), meta)
+            .expect("meta pokoju");
+        for _ in 0..20 {
+            game.advance_turn().expect("tura przechodzi");
+        }
+        assert_ne!(relation_status(&game), RelationStatus::War);
+        assert!(game.state().war.brake_phase.at_war.is_empty());
+    }
+
+    #[test]
+    fn bramka_r2_blokuje_wojne_z_hamulca_przy_wielu_wojnach_napastnika() {
+        let mut game = crisis_game_at_40();
+        for other in [910_u64, 911] {
+            game.state.war.diplomacy.set_relation(
+                CivilizationPair::new(PlayerId::new(AI), PlayerId::new(other)),
+                Relation::new(0.0, 0.0, RelationStatus::War),
+            );
+        }
+        for _ in 0..20 {
+            game.advance_turn().expect("tura przechodzi");
+        }
+        assert_ne!(relation_status(&game), RelationStatus::War, "R2 blokuje");
+        assert!(!game
+            .state()
+            .war
+            .brake_phase
+            .at_war
+            .contains(&(HUMAN as i64, AI as i64)));
+    }
+
+    /// Kontrola dla R2: ten sam kryzys bez dodatkowych wojen napastnika konczy sie wojna z hamulca.
+    #[test]
+    fn bramka_r2_kontrola_bez_wojen_napastnika_wojna_wybucha() {
+        let mut game = crisis_game_at_40();
+        advance_until_war(&mut game);
+        assert_eq!(relation_status(&game), RelationStatus::War);
+    }
+
+    /// K5 (proxy w poziomie stanu wojny): `save_json`/`load_json` sa `cfg(not(test))`, wiec zapis calej sesji nie
+    /// dziala w testach jednostkowych. Tu: serde `WarTurnState` w trakcie wojny z hamulca, odtworzony przed kolejna
+    /// tura, daje ten sam stan wojny i ta sama kolejna ture co przebieg bez zapisu.
+    #[test]
+    fn zapis_i_odczyt_wojny_z_hamulca_daje_ten_sam_przebieg() {
+        let mut game = crisis_game_at_40();
+        advance_until_war(&mut game);
+        let text = serde_json::to_string(&game.state().war).expect("zapis wojny");
+        let restored: crate::domain::war_turn_state::WarTurnState =
+            serde_json::from_str(&text).expect("odczyt wojny");
+        assert_eq!(restored, game.state().war, "odczyt rowny zapisowi");
+        let mut reloaded = crisis_game_at_40();
+        advance_until_war(&mut reloaded);
+        reloaded.state.war = restored;
+        game.advance_turn().expect("tura bez zapisu");
+        reloaded.advance_turn().expect("tura po odczycie");
+        assert_eq!(game.state().turn, reloaded.state().turn);
+        assert_eq!(game.state().war, reloaded.state().war);
+        assert_eq!(relation_status(&reloaded), RelationStatus::War);
+    }
+
+    #[test]
+    fn wojna_z_hamulca_nie_zmienia_rejestru_wiarygodnosci() {
+        let mut war = WarTurnState::default();
+        let facts = crate::domain::brake_war_effects::AllianceFacts {
+            me_id: HUMAN as i64,
+            human_ids: [HUMAN as i64].into_iter().collect(),
+            barbarians: Default::default(),
+            multiwar_enabled: false,
+            epochs: Default::default(),
+            power: Default::default(),
+            peaceful: Default::default(),
+            peace_locked: Default::default(),
+        };
+        let before = CredibilityRegistry::from_meta(&war.opaque).expect("pusty rejestr");
+        let params = crate::domain::credibility::CredibilityParams::load();
+        let total_before = before.total_of(HUMAN as i64, 7.0, Difficulty::Normal, params);
+        crate::domain::brake_war_effects::apply_brake_war_declaration(
+            &mut war,
+            &facts,
+            AI as i64,
+            HUMAN as i64,
+            7.0,
+        )
+        .expect("skutki hamulca");
+        let after = CredibilityRegistry::from_meta(&war.opaque).expect("rejestr po wojnie");
+        assert_eq!(
+            after, before,
+            "brak kary i brak zerowania licznika bez wojny"
+        );
+        assert_eq!(
+            after.total_of(HUMAN as i64, 7.0, Difficulty::Normal, params),
+            total_before
+        );
+        assert_eq!(
+            war.diplomacy
+                .relation(PlayerId::new(HUMAN), PlayerId::new(AI))
+                .map(|r| r.status),
+            Some(RelationStatus::War)
+        );
     }
 }
