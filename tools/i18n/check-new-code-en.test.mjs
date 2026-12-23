@@ -335,6 +335,23 @@ test('K4 merge: --default-branch on a range without a merge changes nothing', ()
   assert.equal(json.notes.length, 0);
 });
 
+test('K4 merge, push to the default branch (default = head): a direct main commit is still checked', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS }, 'feature clean');
+  git(repo, ['checkout', '-q', 'main']);
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'direct main commit');
+  git(repo, ['merge', '-q', '--no-edit', 'feature']);
+
+  // CI push: origin/main is the head itself, so the anchor must fall back to base.
+  const json = lintJson(repo, ['--base', root, '--default-branch', 'main']);
+  assert.equal(json.exitCode, 0);
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/a.mjs']);
+  assert.equal(json.hits[0].line, 2);
+  assert.match(json.notes[0], /already contains head; linting against base/);
+});
+
 test('K4 shallow clone: base missing from the clone fails loudly', () => {
   const src = makeRepo();
   const first = commit(src, { 'tools/a.mjs': CLEAN_JS }, 'first');

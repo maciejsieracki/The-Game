@@ -24,10 +24,14 @@
 // Merges: when the range base..head contains a merge commit, the lines that
 // came in through the merge belong to the other parent, not to this range.
 // With --default-branch the diff then starts at merge-base(default branch,
-// head), so a merged-in default-branch line is not reported. Without it, a
-// push whose range contains a merge reports the merged-in lines too. The
-// workflow always passes it. A PR base is already the default branch tip, so
-// a PR never reports a line that is already on the default branch.
+// head), so a merged-in default-branch line is not reported. When the default
+// branch already contains head (a push to it, as in CI, where origin/<default>
+// is head itself), that anchor would make the diff empty; the diff then starts
+// at base instead, so direct commits to the default branch are still checked.
+// Without --default-branch, a push whose range contains a merge reports the
+// merged-in lines too. The workflow always passes it. A PR base is already the
+// default branch tip, so a PR never reports a line that is already on the
+// default branch.
 //
 // Exit codes: 0 = no hits, or hits in warn mode (default);
 //             1 = hits in error mode;
@@ -225,10 +229,21 @@ export function lintRange({
     }
     if (merges.stdout.trim()) {
       anchor = resolveCommit(repo, defaultBranch, 'default branch');
-      notes.push(
-        `range ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)} contains a merge; ` +
-          `linting against merge-base with ${defaultBranch}, so lines merged in are not reported`,
-      );
+      if (git(repo, ['merge-base', '--is-ancestor', headSha, anchor]).status === 0) {
+        // Head is already on the default branch (a push to it): merge-base would
+        // be head and the diff empty. Lint from the base instead.
+        anchor = baseSha;
+        notes.push(
+          `range ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)} contains a merge and ` +
+            `${defaultBranch} already contains head; linting against base, so direct commits ` +
+            `to ${defaultBranch} are checked`,
+        );
+      } else {
+        notes.push(
+          `range ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)} contains a merge; ` +
+            `linting against merge-base with ${defaultBranch}, so lines merged in are not reported`,
+        );
+      }
     }
   }
 
