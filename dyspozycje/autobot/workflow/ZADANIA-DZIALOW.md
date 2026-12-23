@@ -113,7 +113,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 17. BRIDGE-CONTRACT-3D — test kontraktu wszystkich komend 3D mostu (nazwy, pola, wersja).
 18. SEJW-STAN-3D — elementy stanu potrzebne 3D zapisywane/odczytywane w sejwie (round-trip). ▶ W TOKU 2026-12-23 16:59 UTC R-CLAUDE-R3D-D3-SEJW-STAN-3D-20261223
 19. DTO-BENCH — benchmark serializacji render_session 168x120 (czas, rozmiar) z progiem regresji.
-20. OBOZY-SILNIK — obozy barbarzyńców w stanie sesji: TYLKO raport zakresu (gameplay — start kodu po zgodzie właściciela przez orkiestratora).
+20. OBOZY-SILNIK — obozy barbarzyńców w stanie sesji: TYLKO raport zakresu (gameplay — start kodu po zgodzie właściciela przez orkiestratora). ↪ D6-8/9 (decyzja orkiestratora 2026-12-23)
 21. LAS-UKRYTE-ULEPSZENIA — [OPUS/low] solid_hidden_hexes do ForestPlacement::from_dto (uwaga FC D3-1).
 22. BRYLA-PO-USUNIECIU — [OPUS/low] web nie przywraca bryły po wycince/usunięciu ulepszenia w trwającej sesji; parytet (z D1-6).
 23. PODSWIETLENIE-BUDOWY-ZLOZA-RZEKI — [OPUS/low] podświetlenie budowy uwzględnia złoża i rzeki jak web (render_frame.rs:1473, 1516).
@@ -189,8 +189,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 24. TESTY-ENGINE-BINARKI — [HAIKU/high] PILNE: scalić rust-port/engine/tests/*.rs (601 binarek, pełny cargo test 60–75 min) w kilka binarek (moduły w main.rs na grupę); dowód: identyczna lista i liczba testów przed/po, czas przed/po. Bez #[ignore] i osłabiania testów. (zgłoszenie D6) ▶ W TOKU runda 2 od 14:45 UTC: 600→43 binarki, krok testów w CI Linux 29:39→15:19, Windows 55:45→24:46; dołączenie nowych testów z wip
 25. I18N-ODMIANA-PL — [HAIKU/high] fpl-units/-cities/-queues w pl/ui-values.ftl:12–32 na kategorie one/few/many/other („22 jednostki”); świadome odstępstwo od webu za decyzją właściciela 2026-12-23, wpisać w raporcie i w wyjątkach bramki bajtowej. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-odmiana-pl-fc@0bc1f376b
 26. I18N-EN-GB — [HAIKU/high] ujednolicenie locales/en do pisowni brytyjskiej (Labour, Defence, favourable…), decyzja właściciela 2026-12-23; test pilnujący pisowni.
-27. I18N-NUMER-ZGLOSZENIA — [HAIKU/high] usunąć „(P-PRACA-ULEPSZENIA-…)” z bmhd-zakres-0-max-ulepszenia i bmhd-p-praca-ulepszenia-reczny w PL i EN; odstępstwo od webu za decyzją właściciela 2026-12-23. ▶ FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-numer-zgl-fc@2dfd846dc, CI ponawiane (niestabilny harness, poz. 42)
-28. I18N-PARITY-CI — [HAIKU/high] tools/i18n-parity.test.mjs jako krok frontend-v2.yml. Rozszerzone: wszystkie testy frontendu i npm run check w CI. ▶ FC PASS-WITH-NOTES -fc rust-port-wip/claude-d5-parity-ci-fc@82dfd949d, czeka na wynik CI
+27. I18N-NUMER-ZGLOSZENIA — [HAIKU/high] usunąć „(P-PRACA-ULEPSZENIA-…)” z bmhd-zakres-0-max-ulepszenia i bmhd-p-praca-ulepszenia-reczny w PL i EN; odstępstwo od webu za decyzją właściciela 2026-12-23. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-numer-zgl-fc@2dfd846dc; CI czerwone tylko przez k2-epoka (poz. 42), scalenie mimo tego: decyzja orkiestratora
+28. I18N-PARITY-CI — [HAIKU/high] tools/i18n-parity.test.mjs jako krok frontend-v2.yml. Rozszerzone: wszystkie testy frontendu i npm run check w CI. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d5-parity-ci-fc@82dfd949d; CI 280/280 testów, czerwone tylko przez k2-epoka (poz. 42), scalenie mimo tego: decyzja orkiestratora
 29. I18N-CUDZYSLOWY-SRC — [HAIKU/high] 2 polskie cudzysłowy w EN (sld-overwrite-1, bmhd-technologia): zamykający znak jest w src/.
 30. WF-RAPORT-TRESC — [HAIKU/high] PILNE: etap z treścią w polu report, ale bez pliku, jest zaliczany i oznaczany; REPORT-MISSING tylko przy pustej treści. ✅ BEZ NOWEJ PRACY: zawiera to poz. 21 WF-SCIEZKI-2, na wip od 486803194 (missingReports + zapisz-raporty.mjs). Działy mają używać skryptu z wip, nie starszej kopii.
 31. FMT-CLIENT-TESTY — [HAIKU/high] cargo fmt --check w rust-port/client pada na tests/advance_turn_cpu_snapshot.rs:29 i tests/empty_map_frame_rejection.rs:1; CI nie ma fmt dla client. ✅ ZROBIONE w poz. 17
@@ -226,7 +226,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 13. TILE-YIELD-DTO — plony kafla i Moc pola + nazwa miasta w CityViewDto (Q64).
 14. ASYNC-QUERY-DEFAULT — udział lądu w biegu (Q41) — weryfikacja testem silnika.
 15. I18N-TEKSTY-SILNIK — komunikaty/błędy silnika → klucze Fluent (Q76).
-16. ZASADY-WALKA-PARYTET — formuły walki vs web (test tabelaryczny na pinie).
+16. ZASADY-WALKA-PARYTET — formuły walki vs web (test tabelaryczny na pinie).  Kandydaci do sprawdzenia na pinie (z D3 BITWA-DTO): (1) zwrot atakującego w stanie walki zmienia się 160 ms później niż w webie, możliwy wpływ na łuk trafienia; (2) trafienie wieży w okrążoną jednostkę w trakcie jej aktywacji gubi 10 morale.
 17. ZASADY-PRODUKCJA-PARYTET — produkcja/wzrost miast vs web (test tabelaryczny).
 18. ZASADY-NAUKA-PARYTET — koszty i drzewo technologii vs web.
 19. ZASADY-DYPLOMACJA-PARYTET — dyplomacja AI vs web.
