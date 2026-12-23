@@ -122,7 +122,7 @@ Wykonanie: katalog `CARGO_TARGET_DIR=.../wt-karta/.target` usunięto po zakończ
 - D4 (dane): `engine/data/units.json` różni się od pinu dla Falangi (`meleeAttack` 5 vs 7, `meleeDefence` 10 vs 12, `piercing` 2 vs 4). Dotyczy też istniejącego `GetFieldPower`. Nie zmieniono (poza tematem, osobny temat synchronizacji danych); wektory pomijają Falangę.
 - D5 (pola spoza GOAL): wymienione w tabeli sekcji 3, kandydaci D6.
 - Obserwacja web (sekcja 2): ścieżka kliknięcia w mgle zamknięta w obronie rundy 2. Web pokazuje kartę obcej jednostki we mgle po kliknięciu; port to odrzuca (świadome odstępstwo D2, opisane w doc).
-- Trailery commita: `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` i `Claude-Session`, zgodnie z atrybucją systemową. Dispatch podawał `Co-Authored-By: Claude <noreply@anthropic.com>`; wybrano wariant systemowy (jak w rundzie 1).
+- Trailery commita: `Co-Authored-By: Claude <model> <noreply@anthropic.com>` i `Claude-Session`, zgodnie z atrybucją systemową. Dispatch podawał `Co-Authored-By: Claude <noreply@anthropic.com>`; wybrano wariant systemowy (jak w rundzie 1).
 - Plik raportu zapisano na wyraźne żądanie zadania (katalog runu jest częścią allowlisty); pełna treść jest też w polu `report` wyniku.
 
 ## NASTĘPNY KROK

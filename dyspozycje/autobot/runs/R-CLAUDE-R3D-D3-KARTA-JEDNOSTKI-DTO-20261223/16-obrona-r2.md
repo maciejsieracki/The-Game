@@ -58,7 +58,7 @@ Brak blokad kodu. Decyzje otwarte, nie blokują tematu:
 
 ## UWAGI PROCESOWE
 
-- Trailery commita: `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` i `Claude-Session: https://claude.ai/code/session_01Eq7NKEN6zBQ2EBXZQCQ7Pf`, wg atrybucji sesji. Dispatch podawał `Co-Authored-By: Claude <noreply@anthropic.com>`; wybrano wariant sesji, jak w rundzie 1.
+- Trailery commita: `Co-Authored-By: Claude <model> <noreply@anthropic.com>` i `Claude-Session: https://claude.ai/code/session_01Eq7NKEN6zBQ2EBXZQCQ7Pf`, wg atrybucji sesji. Dispatch podawał `Co-Authored-By: Claude <noreply@anthropic.com>`; wybrano wariant sesji, jak w rundzie 1.
 - Wip zmienił się od raportu Operatora: `origin/rust-port-wip/civ3-claude-20261220` to teraz `4748059c5` (w rundzie 2 Operatora `5121f10f9`). Baza `e8aefbbc0` jest jego przodkiem. Wynik `git merge-tree` dla commita obrony podaje pole `summary` wyniku.
 
 ## NASTĘPNY KROK

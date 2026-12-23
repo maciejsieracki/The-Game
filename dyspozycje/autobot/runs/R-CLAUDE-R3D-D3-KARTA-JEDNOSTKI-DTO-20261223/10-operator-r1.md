@@ -108,7 +108,7 @@ Poza literą allowlisty (wymienione jawnie, do oceny Evaluatora):
 
 Miejsca, w których kompilator wymagał gałęzi dla nowej komendy (lista zamknięta): `engine/src/bridge.rs` — enum `EngineCommand` (1), literały `BridgeResponse` (9 miejsc: pole `unit_card: None`), trait `EnginePort` (domyślna metoda), dispatch (wczesny `return`), dwa `match` na `EngineCommand` (dwie gałęzie), `CivEngineAdapter` i `MockEngineAdapter` (po jednej metodzie). `engine/tests/bridge_contract.rs` — rozmiar `COMMAND_KINDS` (24 → 25), `command_index` (gałąź 24), `every_command` (próbka). Front: unia `EngineCommand` (wariant), typetest (lista komend 22 → 23, próbka, asercja `_CmdUnitCard`, zestaw pól odpowiedzi). `client` i `src-tauri` nie mają własnego `match` na `EngineCommand`; oba kompilują się bez zmian.
 
-Commit: wiadomość po polsku. Trailery: zgodnie z atrybucją systemową (`Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`), a nie literalnym `Co-Authored-By: Claude <noreply@anthropic.com>` z dispatchu. Uwaga: tekst dispatchu został zapisany przez skrypt i nie ma w tej kwestii autorytetu użytkownika. Trailer `Claude-Session` bez zmian.
+Commit: wiadomość po polsku. Trailery: zgodnie z atrybucją systemową (`Co-Authored-By: Claude <model> <noreply@anthropic.com>`), a nie literalnym `Co-Authored-By: Claude <noreply@anthropic.com>` z dispatchu. Uwaga: tekst dispatchu został zapisany przez skrypt i nie ma w tej kwestii autorytetu użytkownika. Trailer `Claude-Session` bez zmian.
 
 ## BLOKADY / DECYZJE WŁAŚCICIELA (DO DECYZJI CZŁOWIEKA)
 

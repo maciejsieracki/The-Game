@@ -72,7 +72,7 @@ PO (wszystkie na aktualnym kodzie, po przywróceniu z mutacji):
 - Zarzut 5: treść zarzutu nie była w zleceniu. Poprawka oparta na wskazanych liniach. Potrzebne potwierdzenie Evaluatora/Final Control.
 - Poza allowlistą, NIE zmienione: `unit_health.rs:157-160` (druga kopia wzoru, błędne odwołanie `:79` zamiast `:85`), `civ_bonuses.rs:375-377` (doc), dane Falangi w `units.json` (D4, decyzja człowieka), różnice tekstów i epok w `units.json` względem pina (poza kartą).
 - Nie czytano katalogu raportów (zakaz z ustalenia 4). Ustalenia 1-5 wykonane na podstawie zlecenia i kodu.
-- Atrybucja commita: zgodnie z systemową wytyczną użyto `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` zamiast wersji `Claude <noreply@anthropic.com>` z zlecenia (wytyczna systemowa ma pierwszeństwo nad tekstem skryptu). Jeśli orkiestrator wymaga dosłownie wersji ze zlecenia, należy poprawić commit przed integracją.
+- Atrybucja commita: zgodnie z systemową wytyczną użyto `Co-Authored-By: Claude <model> <noreply@anthropic.com>` zamiast wersji `Claude <noreply@anthropic.com>` z zlecenia (wytyczna systemowa ma pierwszeństwo nad tekstem skryptu). Jeśli orkiestrator wymaga dosłownie wersji ze zlecenia, należy poprawić commit przed integracją.
 
 ## RUNDY
 3/5. Poprzedni werdykt: Final Control r2 FAIL (bramka fmt oraz ustalenia 1-5). Decyzja właściciela nie jest wymagana, ale potwierdzenie interpretacji zarzutu 5 jest potrzebne przed integracją.

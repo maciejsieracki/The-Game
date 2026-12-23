@@ -51,7 +51,7 @@ Weryfikacja zarzutów danymi (nie z pamięci): skrypt porównania `units.json` (
 - Zarzut 3: zatwierdzenie `bridgeTypes.typetest.ts` jako testu typów allowlisty wymaga decyzji FC/właściciela. Bez tego plik zostaje poza jednoznacznie zatwierdzonym zakresem.
 - Zarzut 4: `unit_health.rs:11, :144, :157` (błędne numery linii w pinie) poza allowlistą tematu, nie naprawione; dług dokumentacyjny do osobnego tematu.
 - Dane Falangi (`engine/data/units.json` vs pin, D4): GOAL dla karty Falangi nadal niespełniony (atak 5 zamiast 7, obrona 10 zamiast 12, przebicie 2 zamiast 4; Moc pola też). Korekta danych to decyzja człowieka, poza tym tematem.
-- Atrybucja commita: użyto trailerów z wytycznej sesji (`Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` i `Claude-Session: …`), a nie literału `Co-Authored-By: Claude <noreply@anthropic.com>` z treści zlecenia. Wytyczna sesji ma pierwszeństwo; jeśli orkiestrator wymaga literału, poprawić przed integracją.
+- Atrybucja commita: użyto trailerów z wytycznej sesji (`Co-Authored-By: Claude <model> <noreply@anthropic.com>` i `Claude-Session: …`), a nie literału `Co-Authored-By: Claude <noreply@anthropic.com>` z treści zlecenia. Wytyczna sesji ma pierwszeństwo; jeśli orkiestrator wymaga literału, poprawić przed integracją.
 
 ## RUNDY
 3/5 (obrona r3). Poprzedni werdykt: Evaluator r3 PASS-WITH-NOTES (defenseNeeded=true).
