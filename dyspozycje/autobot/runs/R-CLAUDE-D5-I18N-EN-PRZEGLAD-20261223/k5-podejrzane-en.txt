@@ -1,0 +1,225 @@
+# K5 — podejrzane EN (locales/en vs locales/pl), stan PO zmianach K8
+# Metoda: skrypt na surowym tekście wartości (bez atrybutów); kategorie wg rodzaju; lista z plikiem:linia i kluczem.
+# Liczby (PO = PRZED dla wszystkich kategorii poza cudzysłowami):
+#   identicalToPl        61   wartość EN == PL (słowa angielskie/skróty; przegląd poniżej)
+#   polishDiacritics      0   ąćęłńóśźż w EN
+#   polishWord (słowniczek) 2 — 124 form polskich wyrazów (ASCII i z ogonkami); 2 trafienia, oba fałszywe: 'praca' w identyfikatorze P-PRACA-... (bmhd-zakres-0-max-ulepszenia, bmhd-p-praca-ulepszenia-reczny)
+#   emptyValue            0   puste wartości
+#   tagMismatch           0   znaczniki HTML EN == PL
+#   emojiMismatch         0   emoji EN == PL
+#   punctMismatch        32   końcowa interpunkcja/skrót różni się (np. 'civs' vs 'cyw.', 'pcs' vs 'szt.', 'Hap.' vs 'Sz') — styl, bez zmian
+#   noPlTwin            104   tylko data.ftl (zamierzone)
+#   polski cudzysłów „  8 wystąpień / 7 linii / 2 pliki PRZED -> 0 PO (K8, zamieniony na “)
+#   odwrotny ukośnik \" 1 PRZED -> 0 PO (K8, ui-panels2.ftl:52)
+#
+# Przegląd identicalToPl (61): zaakceptowane jako angielskie słowa lub zrozumiałe skróty, poza:
+#   KANDYDAT urcd-mln = mln (ui-misc3.ftl:16): polski skrót 'mln' (milion) w EN; propozycja 'M' / 'mn' — decyzja terminologii.
+#   KANDYDAT skróty PN / PW / ETA bez rozwinięcia w EN (spr-pn, ttvw-pn, shhd-pn, edpl-pn-2, ttvw-kosztcelu-pn, dabe-pw, dabe-pw-rel, dddy-pw, dtbt-pw, dtbt-1-pw): te same w PL; właściciel rozstrzyga, czy EN ma własny skrót.
+#   ZAAKCEPTOWANE: language-name-pl = Polski (nazwa własna w swoim języku, celowo).
+#
+# Lista punctMismatch (32) i reszta kategorii — w sekcjach poniżej (generowane, bez ręcznej edycji).
+== identicalToPl
+common.ftl:59 tile-improvement-fort = Fort
+common.ftl:71 language-name-pl = Polski
+common.ftl:72 language-name-en = English
+newgame.ftl:9 ng-step-intro = Intro
+newgame.ftl:13 ng-step-start = Start
+session.ftl:26 session-id = sessionId: { $id }
+session.ftl:105 hex-owner = { $name } (id { $id })
+ui-cards.ftl:77 spr-pn = PN
+ui-cards.ftl:93 spr-eta = ETA:
+ui-cards.ftl:95 spr-middot-eta = % &middot; ETA:
+ui-cards.ftl:126 ttvw-pn = PN
+ui-cards.ftl:143 ttvw-kosztcelu-pn = / { $kosztCelu } PN
+ui-cards2.ftl:22 bar-top-3 = Top 3
+ui-cards2.ftl:131 uar-top-3 = Top 3
+ui-cards2.ftl:139 uar-hp = HP
+ui-cards2.ftl:221 uic-super = Super
+ui-cards2.ftl:242 ucss-status-czlony = Status: { $czlony }.
+ui-cards2.ftl:319 whhd-civpedia = Civpedia
+ui-city.ftl:11 k01a-fundament-prod = Prod.
+ui-city.ftl:62 k01b-r-prod = Prod.:
+ui-city.ftl:144 kcs-w-poziom-max = W{ $poziom } — MAX
+ui-city.ftl:687 k04d-zycie-limit = Limit
+ui-city2.ftl:95 k05b-karty-upgrade = upgrade
+ui-city2.ftl:285 k06b-garnizon-zoom = Zoom
+ui-city2.ftl:289 k06b-garnizon-auto = Auto
+ui-city2.ftl:363 k07a-fundament-ai = AI
+ui-city2.ftl:509 k07b-p1-auto = Auto
+ui-city2.ftl:531 k07b-p2-prod = Prod.
+ui-city3.ftl:228 k08d-wealth-pasek-w-poziom-max = W{ $poziom } — MAX
+ui-city3.ftl:388 k08e-karty-a-limit = Limit
+ui-city3.ftl:528 k08e-magazyn-limit = Limit
+ui-city3.ftl:529 k08e-magazyn-max = max
+ui-city3.ftl:533 k08e-magazyn-cap = cap
+ui-diplomacy.ftl:15 dabe-pw = PW
+ui-diplomacy.ftl:60 dabe-pw-rel = PW @ Rel
+ui-diplomacy.ftl:61 dabe-fair-min = : fair min
+ui-diplomacy.ftl:105 dlhd-the-game = THE GAME
+ui-diplomacy.ftl:269 dtbt-fair-min-rel = Fair min (Rel
+ui-diplomacy.ftl:272 dtbt-limit = (limit
+ui-empire.ftl:120 edpl-pn-2 = PN
+ui-empire.ftl:305 edpl-max = MAX
+ui-empire.ftl:323 edpl-manpower = Manpower:
+ui-empire.ftl:429 edpl-partner = PARTNER
+ui-empire.ftl:485 edpl-abs = abs.
+ui-empire.ftl:495 edpl-ranking = Ranking
+ui-hud.ftl:102 hd-menu = Menu
+ui-misc3.ftl:12 shhd-pn = PN
+ui-misc3.ftl:16 urcd-mln = mln
+ui-misc3.ftl:81 ufpk-hp = HP
+ui-misc3.ftl:84 cupk-hp = HP
+ui-misc3.ftl:87 mmu-the-game = THE GAME
+ui-misc3.ftl:91 dnml-partner = Partner:
+ui-misc3.ftl:104 pohd-ranking = Ranking
+ui-misc3.ftl:122 uphd-hp = HP
+ui-panels2.ftl:7 bmhd-infra = Infra
+ui-panels2.ftl:215 shhd-eta = ETA
+ui-panels2.ftl:246 shhd-plan = + PLAN
+ui-panels3.ftl:10 dddy-pw = PW
+ui-panels3.ftl:13 dtbt-pw = PW
+ui-panels3.ftl:18 dtbt-1-pw = (1 PW =
+ui-panels3.ftl:21 dtbt-partner = partner:
+== polishDiacritics
+== polishWord
+== emptyValue
+== tagMismatch
+== emojiMismatch
+== punctMismatch
+newgame.ftl:35 ng-epoch-civ-count en[…} civs] pl[…} cyw.]
+ui-b4.ftl:12 edpl-word-szt en[…pcs] pl[…szt.]
+ui-b4.ftl:46 sz-skrot en[…Hap.] pl[…Sz]
+ui-cards.ftl:101 spr-drzewko-technologii-x2014-wybi en[…h goal] pl[…x0144;]
+ui-city.ftl:10 k01a-fundament-zyw en[…Food] pl[…Żyw.]
+ui-city.ftl:12 k01a-fundament-podat en[…Taxes] pl[…Podat.]
+ui-city.ftl:32 k01b-f-zyw en[…Food] pl[…Żyw.]
+ui-city.ftl:93 kcs-tys en[…k] pl[…tys.]
+ui-city.ftl:98 kcs-fracpeople-osobnaobywatela-os en[… } ppl] pl[… } os.]
+ui-city.ftl:156 kcs-ludnosc-abs en[…lation] pl[…ć abs.]
+ui-city.ftl:184 kcs-skarb en[…Treas.] pl[…Skarb]
+ui-city.ftl:310 k04c-kultura-xrel-sz en[…} Hap.] pl[…l } Sz]
+ui-city.ftl:311 k04c-kultura-dokladnie-0-sz en[…0 Hap.] pl[…e 0 Sz]
+ui-city.ftl:313 k04c-kultura-xrel-sz-2 en[…} Hap.] pl[…l } Sz]
+ui-city2.ftl:93 k05b-karty-max-makspoziom-poz en[… } lvl] pl[…} poz.]
+ui-city2.ftl:154 k05b-podzial-skarb en[…Treas.] pl[…Skarb]
+ui-city2.ftl:445 k07b-p1-jedn en[…units] pl[…jedn.]
+ui-city2.ftl:530 k07b-p2-zyw en[…Food] pl[…Żyw.]
+ui-city2.ftl:532 k07b-p2-podat en[…Taxes] pl[…Podat.]
+ui-city3.ftl:137 k08d-handel-skarb en[…Treas.] pl[…Skarb]
+ui-city3.ftl:360 k08e-karty-a-ludnosc-abs en[…lation] pl[…ć abs.]
+ui-city3.ftl:506 k08e-magazyn-fracpeople-osobnaobywatela-os en[… } ppl] pl[… } os.]
+ui-diplomacy.ftl:271 dtbt-zauf en[…Trust] pl[…Zauf.]
+ui-empire.ftl:181 edpl-utrz-bud en[…UPKEEP] pl[…. BUD.]
+ui-empire.ftl:302 edpl-jedn en[…units] pl[…jedn.]
+ui-empire.ftl:307 edpl-jedn-2 en[…UNITS] pl[…JEDN.]
+ui-empire.ftl:442 edpl-heks en[…hexes] pl[…heks.]
+ui-misc3.ftl:17 urcd-tys en[…k] pl[…tys.]
+ui-notices.ftl:15 cac-garrison-units en[… units] pl[… oddz.]
+ui-panels2.ftl:8 bmhd-zrown en[…lanced] pl[…Zrówn.]
+ui-panels3.ftl:53 alhd-jedn en[…units] pl[…jedn.]
+ui-panels3.ftl:85 clhd-jedn en[…units] pl[…jedn.]
+== noPlTwin
+data.ftl:7 data-menu-stage-alfa
+data.ftl:9 data-power-label-moc
+data.ftl:11 data-setting-difficulty-label
+data.ftl:12 data-setting-difficulty-opt-latwy
+data.ftl:13 data-setting-difficulty-opt-normalny
+data.ftl:14 data-setting-difficulty-opt-trudny
+data.ftl:16 data-setting-map_size-label
+data.ftl:17 data-setting-map_size-opt-malenki
+data.ftl:18 data-setting-map_size-opt-maly
+data.ftl:19 data-setting-map_size-opt-standardowy
+data.ftl:20 data-setting-map_size-opt-duzy
+data.ftl:21 data-setting-map_size-opt-ogromny
+data.ftl:22 data-setting-map_size-opt-super_huge
+data.ftl:23 data-setting-map_size-desc-malenki
+data.ftl:24 data-setting-map_size-desc-maly
+data.ftl:25 data-setting-map_size-desc-standardowy
+data.ftl:26 data-setting-map_size-desc-duzy
+data.ftl:27 data-setting-map_size-desc-ogromny
+data.ftl:28 data-setting-map_size-desc-super_huge
+data.ftl:30 data-setting-world_type-label
+data.ftl:31 data-setting-world_type-opt-kontynenty
+data.ftl:32 data-setting-world_type-opt-pangea
+data.ftl:33 data-setting-world_type-opt-wyspy
+data.ftl:34 data-setting-world_type-opt-ziemia
+data.ftl:35 data-setting-world_type-desc-kontynenty
+data.ftl:36 data-setting-world_type-desc-pangea
+data.ftl:37 data-setting-world_type-desc-wyspy
+data.ftl:38 data-setting-world_type-desc-ziemia
+data.ftl:40 data-setting-game_speed-label
+data.ftl:41 data-setting-game_speed-opt-standardowa
+data.ftl:42 data-setting-game_speed-opt-szybka
+data.ftl:43 data-setting-game_speed-opt-dluga
+data.ftl:44 data-setting-game_speed-desc-standardowa
+data.ftl:45 data-setting-game_speed-desc-szybka
+data.ftl:46 data-setting-game_speed-desc-dluga
+data.ftl:48 data-setting-city_states_count-label
+data.ftl:50 data-setting-deals_end_turn_gate-label
+data.ftl:51 data-setting-deals_end_turn_gate-opt-wlaczona
+data.ftl:52 data-setting-deals_end_turn_gate-opt-wylaczona
+data.ftl:53 data-setting-deals_end_turn_gate-desc-wlaczona
+data.ftl:54 data-setting-deals_end_turn_gate-desc-wylaczona
+data.ftl:56 data-setting-player_epoch_war-label
+data.ftl:57 data-setting-player_epoch_war-opt-wlaczona
+data.ftl:58 data-setting-player_epoch_war-opt-wylaczona
+data.ftl:59 data-setting-player_epoch_war-desc-wlaczona
+data.ftl:60 data-setting-player_epoch_war-desc-wylaczona
+data.ftl:62 data-setting-civ_types_count-label
+data.ftl:64 data-setting-resources_density-label
+data.ftl:65 data-setting-resources_density-opt-malo
+data.ftl:66 data-setting-resources_density-opt-normalnie
+data.ftl:67 data-setting-resources_density-opt-duzo
+data.ftl:68 data-setting-resources_density-desc-malo
+data.ftl:69 data-setting-resources_density-desc-normalnie
+data.ftl:70 data-setting-resources_density-desc-duzo
+data.ftl:72 data-setting-rivers_density-label
+data.ftl:73 data-setting-rivers_density-opt-malo
+data.ftl:74 data-setting-rivers_density-opt-normalnie
+data.ftl:75 data-setting-rivers_density-opt-duzo
+data.ftl:76 data-setting-rivers_density-desc-malo
+data.ftl:77 data-setting-rivers_density-desc-normalnie
+data.ftl:78 data-setting-rivers_density-desc-duzo
+data.ftl:80 data-setting-desert_density-label
+data.ftl:81 data-setting-desert_density-opt-malo
+data.ftl:82 data-setting-desert_density-opt-normalnie
+data.ftl:83 data-setting-desert_density-opt-duzo
+data.ftl:84 data-setting-desert_density-desc-malo
+data.ftl:85 data-setting-desert_density-desc-normalnie
+data.ftl:86 data-setting-desert_density-desc-duzo
+data.ftl:88 data-setting-map_quality-label
+data.ftl:89 data-setting-map_quality-opt-niska
+data.ftl:90 data-setting-map_quality-opt-srednia
+data.ftl:91 data-setting-map_quality-opt-wysoka
+data.ftl:92 data-setting-map_quality-desc-niska
+data.ftl:93 data-setting-map_quality-desc-srednia
+data.ftl:94 data-setting-map_quality-desc-wysoka
+data.ftl:96 data-setting-forest_density-label
+data.ftl:97 data-setting-forest_density-opt-malo
+data.ftl:98 data-setting-forest_density-opt-normalnie
+data.ftl:99 data-setting-forest_density-opt-duzo
+data.ftl:100 data-setting-forest_density-desc-malo
+data.ftl:101 data-setting-forest_density-desc-normalnie
+data.ftl:102 data-setting-forest_density-desc-duzo
+data.ftl:104 data-setting-relief_density-label
+data.ftl:105 data-setting-relief_density-opt-malo
+data.ftl:106 data-setting-relief_density-opt-normalnie
+data.ftl:107 data-setting-relief_density-opt-duzo
+data.ftl:108 data-setting-relief_density-desc-malo
+data.ftl:109 data-setting-relief_density-desc-normalnie
+data.ftl:110 data-setting-relief_density-desc-duzo
+data.ftl:112 data-setting-village_rewards_enabled-label
+data.ftl:113 data-setting-village_rewards_enabled-opt-wlaczone
+data.ftl:114 data-setting-village_rewards_enabled-opt-wylaczone
+data.ftl:115 data-setting-village_rewards_enabled-desc-wlaczone
+data.ftl:116 data-setting-village_rewards_enabled-desc-wylaczone
+data.ftl:118 data-setting-auto_build_enabled-label
+data.ftl:119 data-setting-auto_build_enabled-opt-wlaczona
+data.ftl:120 data-setting-auto_build_enabled-opt-wylaczona
+data.ftl:121 data-setting-auto_build_enabled-desc-wlaczona
+data.ftl:122 data-setting-auto_build_enabled-desc-wylaczona
+data.ftl:124 data-setting-fog_reveal_key_f-label
+data.ftl:125 data-setting-fog_reveal_key_f-opt-wlaczone
+data.ftl:126 data-setting-fog_reveal_key_f-opt-wylaczone
+data.ftl:127 data-setting-fog_reveal_key_f-desc-wlaczone
+data.ftl:128 data-setting-fog_reveal_key_f-desc-wylaczone

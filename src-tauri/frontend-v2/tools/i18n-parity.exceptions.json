@@ -1,0 +1,3 @@
+{
+  "pl:units-count:many": "Zmienna $count w pl/common.ftl ma formy one, few i *other. Forma *other (jednostek) jest formą dopełniacza liczby mnogiej, czyli formą many dla liczb całkowitych (0, 5-21, 25-31 ...), więc wynik jest poprawny. Dopisanie [many] zmienia tekst pl, a pl jest bajt w bajt tekstem weba (K8): decyzja właściciela."
+}

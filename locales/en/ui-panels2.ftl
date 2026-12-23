@@ -49,7 +49,7 @@ bmhd-z-puli-imperium-na-2 = From the empire pool for this city's automation:
 bmhd-lokalny-limit-tego-miasta = This city's local limit on how much of the empire's accumulated Labor pool the terrain improvement
 bmhd-imperium-reszta-zostaje-na = automation may spend; the rest stays for manual work. Range 0–{ $MAX_ULEPSZENIA_P }%
 bmhd-p-praca-ulepszenia-reczny = (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: its own, independent range for this field, also in
-bmhd-indywidualne-to-nie-jest = „Individual\" mode). This is NOT the Labor split between buildings and the empire pool.
+bmhd-indywidualne-to-nie-jest = “Individual” mode). This is NOT the Labor split between buildings and the empire pool.
 bmhd-reczny-w-tym-miescie = Manual in this city — the slider takes effect once an automation profile is chosen above.
 bmhd-ulepszenia-terenu = Terrain improvements
 bmhd-technologia = Technology: «
@@ -160,10 +160,10 @@ dnml-prawo-wojskowe-oplata = Military law (+ fee)
 dnml-oplata-cywilne = Civilian fee:
 dnml-wojskowe = ¤ · military:
 dnml-jednorazowo = ¤ (one-off)
-dnml-zamknij-to-okno-i = close this window and use the button „
+dnml-zamknij-to-okno-i = close this window and use the button “
 dnml-na-stole-bez-koszyka = on the table (without a basket).
-dnml-umowa-wymiany-pw-zamknij = PW trade agreement — close this window and choose „Trade agreement
-dnml-dar-pw-otwiera-sie = A PW gift opens in the basket — close this window and choose „Give a gift
+dnml-umowa-wymiany-pw-zamknij = PW trade agreement — close this window and choose “Trade agreement
+dnml-dar-pw-otwiera-sie = A PW gift opens in the basket — close this window and choose “Give a gift
 dnml-brak-technologii-do-sprzedazy = No technology to sell (the ENGINE provides the list).
 dnml-technologia = Technology
 dnml-cena = Price ¤
@@ -238,7 +238,7 @@ shhd-drzewo-technologii = Technology tree
 shhd-mozesz-wybrac = You can choose
 shhd-brak-dostepnych-technologii-w = No technologies available in this age — research the required tech or open the tree.
 shhd-wkrotce-zablokowane = Coming soon · locked
-shhd-klik-odblokowanej-technologii = Click an unlocked technology = add it to the research plan. The „Card
+shhd-klik-odblokowanej-technologii = Click an unlocked technology = add it to the research plan. The “Card
 shhd-podglad-karty-technologii-esc = = technology card preview. Esc closes the card/hub.
 shhd-odblok = Unlocks:
 shhd-pozycja = Position

@@ -1,0 +1,102 @@
+# K7 — próba jakości EN: 100 kluczy, ziarno 20261223 (mulberry32), losowanie z 4603 kluczy wspólnych en/pl (bez data.ftl)
+# Kolumny: nr, klucz, PL, EN, werdykt (OK = sens i termin zgodne z PL; uwaga = opis niżej). Wynik: 0 błędów sensu, 1 luźne oddanie idiomu, 1 wątpliwy termin, reszta pisowni/stylu.
+1	k08e-karty-a-ulamek	PL: Ułamek	EN: Fraction	WERDYKT: OK
+2	hsh-continue	PL: Kliknij aby kontynuować	EN: Click to continue	WERDYKT: OK
+3	uar-kara-od-tylu	PL: Kara od tyłu	EN: Rear penalty	WERDYKT: OK
+4	k08e-magazyn-lokalnie-produkcja-zywnosci-mi	PL: Lokalnie: produkcja żywności minus koszt racji = bilans miasta. Nadwyżka trafia do magazynu centralnego, niedobór jest pokrywany stamtąd.	EN: Locally: food production minus ration cost = the city balance. A surplus goes to the central storage, a shortage is covered from it.	WERDYKT: OK
+5	dabe-przewaga-u-ciebie-netpw	PL: Przewaga u Ciebie: +{ $netPw } PW	EN: Your advantage: +{ $netPw } PW	WERDYKT: OK
+6	erp-close	PL: Zamknij	EN: Close	WERDYKT: OK
+7	ttvw-kamien	PL: Kamień	EN: Stone	WERDYKT: OK
+8	k08d-wealth-zamoznosc	PL: Zamożność	EN: Wealth	WERDYKT: OK
+9	edpl-wiara-ture	PL: WIARA / TURĘ	EN: FAITH / TURN	WERDYKT: OK
+10	shhd-drzewo-technologii	PL: Drzewo technologii	EN: Technology tree	WERDYKT: OK
+11	edpl-wplywy-brutto-podatek-budynki	PL: Wpływy brutto (podatek + budynki)	EN: Gross income (tax + buildings)	WERDYKT: OK
+12	k08d-religia-gdzie-zarzadzac	PL: Gdzie zarządzać	EN: Where to manage	WERDYKT: OK
+13	eohd-dominujaca	PL: Dominująca	EN: Dominant	WERDYKT: OK
+14	ahd-move	PL: Ruch	EN: Movement	WERDYKT: OK
+15	edpl-cala-cywilizacja-nchecked-z	PL: CAŁA CYWILIZACJA · { $nChecked } z	EN: WHOLE CIVILIZATION · { $nChecked } of	WERDYKT: OK
+16	dtbt-zywnosc	PL: Żywność	EN: Food	WERDYKT: OK
+17	k04c-porzadek-porzadek-szczegoly	PL: Porządek — szczegóły	EN: Order — details	WERDYKT: OK
+18	tar-surowiec-wymog-badania	PL: Surowiec (wymóg badania)	EN: Resource (research requirement)	WERDYKT: OK
+19	mtb-science	PL: Badania	EN: Research	WERDYKT: OK
+20	k06b-garnizon-tryb	PL: Tryb	EN: Mode	WERDYKT: OK
+21	k05b-karty-koszt-kolejki	PL: Koszt kolejki:	EN: Queue cost:	WERDYKT: OK
+22	k07a-fundament-brak-dzis-drenazy-wiernych	PL: (brak dziś drenaży wiernych)	EN: (no follower drains today)	WERDYKT: OK
+23	whhd-szukaj-hasla	PL: Szukaj hasła…	EN: Search entries…	WERDYKT: OK
+24	ng-matrix-filter-negative	PL: Negatywne	EN: Negative	WERDYKT: OK
+25	gpm-nature-volume	PL: Głośność odgłosów natury	EN: Nature sound volume	WERDYKT: OK
+26	k04c-kultura-kultura-i-religia-szczegoly	PL: Kultura i Religia — szczegóły	EN: Culture and Religion — details	WERDYKT: OK
+27	k08d-religia-religia	PL: Religia	EN: Religion	WERDYKT: OK
+28	ihdhd-skrzynka-propozycji	PL: Skrzynka propozycji	EN: Proposal inbox	WERDYKT: OK
+29	bmhd-ile-ze-skumulowanej-puli	PL: Ile ze skumulowanej puli Pracy imperium może w jednej turze wydać automat ulepszeń terenu;	EN: How much of the empire's accumulated Labor pool the terrain improvement automation may spend in one turn;	WERDYKT: OK; spelling Labor (US) — w reszcie korpusu dominuje Labour (UK): kandydat ujednolicenia
+30	mtb-army	PL: Wojsko	EN: Army	WERDYKT: OK
+31	hex-yes	PL: tak	EN: yes	WERDYKT: OK
+32	ahd-prev	PL: Poprzednia jednostka (dowolna, niezależnie od ruchu) — Spacja: następna AKTYWNA jednostka	EN: Previous unit (any, regardless of movement) — Space: next ACTIVE unit	WERDYKT: OK
+33	k04c-kultura-x-rosnie-z-epoka	PL: x rośnie z epoką (10 / 16 / 23) — im dalej w las, tym więcej waży jedność wyznaniowa.	EN: x grows with the era (10 / 16 / 23) — the further you go, the more religious unity weighs.	WERDYKT: sens zachowany luźno: idiom "im dalej w las" oddany jako "the further you go" (kandydat stylu, nie błąd)
+34	k08c-podzial-samo-powrot-do-globalnego	PL: samo; powrót do globalnego je gasi.	EN: by itself; returning to the global one turns it off.	WERDYKT: OK
+35	k08e-topbar-przenies-stolice-do-tego	PL: Przenieś stolicę do tego miasta (za darmo)	EN: Move the capital to this city (free)	WERDYKT: OK
+36	edpl-zywnosci-ture	PL: żywności / turę	EN: food / turn	WERDYKT: OK
+37	dae-edytuj-swoja-propozycje	PL: Edytuj swoją propozycję	EN: Edit your proposal	WERDYKT: OK
+38	k08c-praca-pula-pracy-imperium-zapas	PL: pula Pracy imperium (zapas / suma tur)	EN: imperial Labour pool (stock / sum of turns)	WERDYKT: OK
+39	k07b-p2-pieniadz	PL: Pieniądz	EN: Money	WERDYKT: OK
+40	k04c-kultura-borderradius-pierscieni	PL: +{ $borderRadius } pierścieni	EN: +{ $borderRadius } rings	WERDYKT: OK
+41	k08e-magazyn-ustawione-wyzywienie-poziomrac	PL: ustawione Wyżywienie { $poziomRacji } przekracza limit Spichlerza — Bilans liczony przy { $bilansDisplayLev }, poziom zostanie obniżony na koniec tury	EN: the set Food supply { $poziomRacji } exceeds the Granary limit — Balance computed at { $bilansDisplayLev }, the level will be lowered at end of turn	WERDYKT: OK
+42	dpl-zamknij	PL: Zamknij	EN: Close	WERDYKT: OK
+43	shhd-pn	PL: PN	EN: PN	WERDYKT: OK; skrót PN bez rozwinięcia w obu językach — kandydat (patrz K5)
+44	ng-matrix-baseline	PL: Mediana Normal: { $value }	EN: Normal median: { $value }	WERDYKT: OK
+45	k05a-fundament-koszt-badania	PL: koszt badania	EN: research cost	WERDYKT: OK
+46	bmhd-zywnosc	PL: Żywność	EN: Food	WERDYKT: OK
+47	k04c-porzadek-wojsko-w-miescie-wyzsze	PL: Wojsko w mieście = wyższe Prawo, ale koszt utrzymania armii.	EN: Army in the city = higher Law, but the cost of army upkeep.	WERDYKT: OK
+48	vsc-title-science	PL: ZWYCIĘSTWO NAUKOWE (tura { $turn })	EN: SCIENCE VICTORY (turn { $turn })	WERDYKT: OK
+49	edpl-5-brak-targowisko	PL: 5% — brak: Targowisko	EN: 5% — missing: Market	WERDYKT: OK
+50	k08e-karty-b-suwak-zamoznosc-tolowercase-wy	PL: Suwak Zamożność ({ $toLowerCase }) → wyższy udział zamożności → wyższe Szczęście (niskie podatki).	EN: Wealth slider ({ $toLowerCase }) → higher wealth share → higher Happiness (low taxes).	WERDYKT: OK
+51	dtbt-korzystna-nadwyzka	PL: korzystna — nadwyżka	EN: favourable — a surplus of	WERDYKT: OK; favourable (UK) — kandydat ujednolicenia pisowni
+52	val-resource-many	PL: surowców	EN: resources	WERDYKT: OK
+53	dnml-reparacje-preset-v1-1	PL: Reparacje ¤ (preset v1.1)	EN: Reparations ¤ (preset v1.1)	WERDYKT: OK
+54	k08e-magazyn-wzrost-skladniki	PL: WZROST% — składniki	EN: GROWTH% — components	WERDYKT: OK
+55	kus-bilans-plonow	PL: Bilans plonów	EN: Yield balance	WERDYKT: OK
+56	pbe-wycofaj-uniknij-walki-jednostk	PL: Wycofaj — uniknij walki (jednostka cofa się na sąsiedni heks)	EN: Retreat — avoid the fight (the unit falls back to an adjacent hex)	WERDYKT: OK
+57	cac-title	PL: Atakujesz: { $name }	EN: Attacking: { $name }	WERDYKT: OK
+58	k08e-magazyn-cap-popcapaktualny-z-akwedukte	PL: Cap { $popCapAktualny } z Akweduktem	EN: Cap { $popCapAktualny } with an Aqueduct	WERDYKT: OK
+59	ng-sum-densities	PL: Rzeki / pustynie / las / góry	EN: Rivers / deserts / forest / mountains	WERDYKT: OK
+60	k08e-karty-b-stacjonuj-wojsko-w-miescie	PL: stacjonuj wojsko w mieście (obecnie { $gCount } jedn. w garnizonie)	EN: station troops in the city (currently { $gCount } units in the garrison)	WERDYKT: OK
+61	k04d-zycie-wojsko	PL: Wojsko	EN: Army	WERDYKT: OK
+62	dae-wypowiedz-wojne	PL: Wypowiedz wojnę	EN: Declare war	WERDYKT: OK
+63	k05b-podzial-netto-z-tego-grodu	PL: netto z tego grodu do skarbca	EN: net from this city to the treasury	WERDYKT: OK
+64	ng-city-limit	PL: Limit miast zakładanych (baza)	EN: Founded city limit (base)	WERDYKT: OK
+65	val-tax-acc	PL: podatek	EN: tax	WERDYKT: OK
+66	k08e-karty-a-zielony-dopisek	PL: Zielony dopisek	EN: Green annotation	WERDYKT: OK
+67	ng-ai-random	PL: Nic nie zaznaczono — silnik dobierze przeciwników losowo (jak dotychczas).	EN: Nothing selected — the engine picks opponents at random (as before).	WERDYKT: OK
+68	val-war	PL: Wojna	EN: War	WERDYKT: OK
+69	dtbt-oni-oddaja	PL: Oni oddają	EN: They give	WERDYKT: OK
+70	ng-ai-cap	PL: Limit „Liczba cywilizacji” ({ $cap }) osiągnięty — zwiększ suwak albo odznacz inną cywilizację.	EN: The "Number of civilizations" limit ({ $cap }) is reached — raise the slider or unselect another civilization.	WERDYKT: OK; proste cudzysłowy " " zamiast “ ” — styl
+71	k01b-t-praca	PL: Praca	EN: Labour	WERDYKT: OK; Labour (UK) zgodnie z większością
+72	ttvw-w-trakcie-2	PL: w trakcie	EN: in progress	WERDYKT: OK
+73	uar-wymaga-technologii-z-danych	PL: wymaga technologii z danych	EN: requires technology from data	WERDYKT: OK
+74	uar-statystyki-zaawansowane-advanc	PL: Statystyki zaawansowane ({ $advancedRows })	EN: Advanced statistics ({ $advancedRows })	WERDYKT: OK
+75	k05a-fundament-male-miasto	PL: małe miasto	EN: small city	WERDYKT: OK
+76	k04c-porzadek-90-lad	PL: ≥90% Ład	EN: ≥90% Harmony	WERDYKT: sens do potwierdzenia właściciela: Ład → Harmony obok Porządek → Order (różne pojęcia w grze?)
+77	dae-niedostepne	PL: Niedostępne	EN: Unavailable	WERDYKT: OK
+78	k01a-fundament-produkcja-praca-i-warsztaty	PL: Produkcja — Praca i warsztaty	EN: Production — Labour and workshops	WERDYKT: OK; Labour (UK) zgodnie z większością
+79	alhd-zamknij-liste-armii	PL: Zamknij listę armii	EN: Close army list	WERDYKT: OK
+80	edpl-brak-trasy	PL: brak trasy	EN: no route	WERDYKT: OK
+81	kcs-wyzej-modyfikator-regeneracji	PL: wyżej) × modyfikator regeneracji z macierzy cywilizacji.	EN: above) × the regeneration modifier from the civilization matrix.	WERDYKT: OK
+82	hd-hud-nie-rozdziela-przyrostu	PL: (HUD nie rozdziela przyrostu i strat ludności — pokazuje saldo)	EN: (the HUD does not separate population gains and losses — it shows the balance)	WERDYKT: OK
+83	language-name-en	PL: English	EN: English	WERDYKT: OK
+84	ttvw-konczy	PL: kończy	EN: ends	WERDYKT: OK
+85	dabe-twoje-warunki	PL: Twoje warunki:	EN: Your conditions:	WERDYKT: OK
+86	k06b-garnizon-garnizon-podnosi-prawo-tlumi	PL: Garnizon podnosi Prawo — tłumi bunt i niepokoje; nie podnosi znacząco Szczęścia.	EN: A garrison raises Law — suppresses revolt and unrest; it does not significantly raise Happiness.	WERDYKT: OK
+87	k08c-praca-brak-pracy-brak-postepu	PL: Brak pracy = brak postępu budowy i brak wpływu do puli — przypisz 👤 w okolicy.	EN: No labour = no construction progress and no contribution to the pool — assign 👤 in the surroundings.	WERDYKT: OK
+88	k04c-kultura-szczescie-z-religii-jest	PL: Szczęście z religii jest	EN: Happiness from religion is	WERDYKT: OK
+89	k07a-fundament-mapa	PL: Mapa	EN: Map	WERDYKT: OK
+90	k04c-kultura-suma-kultury	PL: Suma kultury	EN: Culture total	WERDYKT: OK
+91	k07b-p2-wyzej	PL: Wyżej	EN: Up	WERDYKT: OK
+92	edpl-zadne-miasto-nie-buduje	PL: Żadne miasto nie buduje teraz jednostki.	EN: No city is building units now.	WERDYKT: OK
+93	pbe-obronca	PL: Obrońca	EN: Defender	WERDYKT: OK
+94	language-save-error	PL: Nie udało się zapisać wyboru języka: { $message }	EN: Could not save the language choice: { $message }	WERDYKT: OK
+95	edpl-obywatele-niedobor	PL: Obywatele: NIEDOBÓR	EN: Citizens: SHORTAGE	WERDYKT: OK
+96	hd-tura	PL: Tura	EN: Turn	WERDYKT: OK
+97	k04d-zycie-1-obywatela	PL: / 1 obywatela	EN: / 1 citizen	WERDYKT: OK
+98	uicd-statusy	PL: Statusy	EN: Statuses	WERDYKT: OK
+99	amppl-polacz	PL: Połącz	EN: Merge	WERDYKT: OK
+100	k01b-t-obrona	PL: Obrona	EN: Defence	WERDYKT: OK
