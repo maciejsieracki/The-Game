@@ -65,7 +65,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 26. KLAWISZE-FOKUS-MAIN — [OPUS/low] klawisze kamery, gdy fokus ma okno main (jak web; uwaga D2-10). ▶ W TOKU 2026-12-23 10:51 UTC R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223
 27. KLAWISZ-W-BITWIE — [OPUS/low] KeyDown naciśnięty w trakcie bitwy zapamiętany jak web (test w runtime.rs do zmiany). ▶ W TOKU 2026-12-23 11:51 UTC R-CLAUDE-R3D-D2-KLAWISZ-W-BITWIE-20261223
 28. KLAWISZE-SKOKU-OKNO-3D — [OPUS/low] spacja/Esc/N w oknie 3D i zmiana miasta w panelu jak web.
-29. KAMERA-BITWY-KLAWIATURA — [OPUS/low] sterowanie kamerą bitwy z klawiatury jak web.
+29. KAMERA-BITWY-KLAWIATURA — [OPUS/low] sterowanie kamerą bitwy z klawiatury jak web. ▶ W TOKU 2026-12-23 11:58 UTC R-CLAUDE-R3D-D2-KAMERA-BITWY-KLAWIATURA-20261223
 30. ZDARZENIE-STANU-DO-MAIN — [OPUS/low] okno 3D wysyła do main zdarzenie o zmianie stanu; minimapa i lista armii odświeżają się po ruchu w oknie 3D (uwaga D2-21).
 31. MONTAZ-TEST-CI — [HAIKU/high] main.cameraFocus.test.mjs w frontend-v2.yml (uwaga D2-21).
 32. MONTAZ-TESTY-3 — [OPUS/low] testy: podświetlenie zaznaczonej armii po montażu, usunięcie paneli na ekranie błędu startu, odświeżenie minimapy przy otwarciu listy (uwaga D2-21).
@@ -172,6 +172,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 32. CARGO-LOCK-UJEDNOLICENIE — [HAIKU/high] src-tauri/Cargo.lock i lockfile'y crate'ów, które linkuje, na te same wersje (serde_json, serde, log, wgpu/naga, zerocopy…; pełna lista w raporcie poz. 18, lockdiff-before.txt); strażnik rozjazdu. ⏸ po poz. 17. Do potwierdzenia przy okazji: `cargo tauri build … -- --locked` w pierwszym przebiegu tauri-windows.
 33. I18N-PIN-RESZTA — [HAIKU/high] 10 plików z adaptacjami, które mają źródło w webie, ale nie są w żadnym manifeście (diplomacyAcceptanceBalance, diplomacyTradeBasket, improvement/technology/unitAdapter, preBattle, scienceHubHud, sciencePicker, techDiscoveryNotice, techTreeView): objąć bramką bajtową. ⏸ po poz. 10.
 34. GEN-STATUS-PORT — [HAIKU/high] ekran generowania świata: web rysuje pierścień, tytuł „Generowanie świata…” i GEN_STATUS[0], port tego nie rysuje (src/ui/newGameFlow.ts renderGenStep, web gra/src/ui/newGameFlow.ts:2218). Sprawdzone 2026-12-23: port ma w tym miejscu dodatkowy krok „Podsumowanie nowej sesji Rust” z przyciskiem startu (web startuje od razu i pokazuje animację generowania); opisane w expected-newgame-diffs.json, ale bez zapisanej decyzji właściciela. ↪ PRZENIESIONE do D2-33 GEN-STATUS-EKRAN.
+35. CI-GPU3D-E2E — [HAIKU/high] krok CI dla testu new_game_move_end_turn_frames (D2-20, src-tauri, cecha gpu3d) na mesa/lavapipe jak ENV-VULKAN. Bez adaptera GPU test pomija się z czytelnym komunikatem, ale w CI krok ustawia REQUIRE_GPU=1 i wtedy brak adaptera = błąd, nie pominięcie. W kolejce, następna po zwolnieniu miejsca.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
