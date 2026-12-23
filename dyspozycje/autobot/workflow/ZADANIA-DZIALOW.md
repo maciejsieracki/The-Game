@@ -200,6 +200,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 36. HARNESS-GPU3D-PUNKT4 — [HAIKU/high] tools/native-harness/run-gpu3d-proba.mjs:106–109: po D2-26 (5e9e17008) main przyjmuje klawisze WASD, więc sonda „w” z main nie jest już odrzucana; zmienić na zdarzenie nadal niedozwolone z main (np. mouseUp). Tylko skrypt; próba natywna wyłącznie za zgodą. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-gpu3d-punkt4-fc@db656ab02
 37. MSRV-DEKLARACJA — [HAIKU/high] src-tauri/Cargo.toml deklaruje rust-version 1.77.2, a rust-port/engine/src/bridge.rs:34 używa funkcji z Rust 1.95 (wyciszone clippy::incompatible_msrv w src-tauri/src/lib.rs). Ustalić najniższą działającą wersję wszystkich crate'ów, uzgodnić deklaracje i zdjąć wyciszenie. ⏸ po poz. 24.
 38. BRIDGE-CONTRACT-CJS — [HAIKU/high] tests/bridge_contract.cjs:86 wymaga nieaktualnej listy komend; dostosować bez osłabienia i włączyć do CI (zgłoszenie D3). ▶ W TOKU 2026-12-23 14:55 UTC R-CLAUDE-D5-BRIDGE-CONTRACT-CJS-20261223
+39. RENDERER-WYZWALACZ-ENGINE — [HAIKU/high] engine_inputs (web_compare) zależy od civ-engine, a zmiany w rust-port/engine/** nie uruchamiają jego CI (zgłoszenie D1); lekki osobny job albo wyzwalacz. ▶ W TOKU 2026-12-23 14:55 UTC R-CLAUDE-D5-RENDERER-WYZWALACZ-ENGINE-20261223
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
