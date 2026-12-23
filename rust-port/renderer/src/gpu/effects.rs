@@ -522,6 +522,19 @@ pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
         false,
         "render/units.ts (unset, three default false)",
     ),
+    // Stars of a unit token: no flags either.
+    row(
+        "stars:",
+        false,
+        false,
+        "render/unitVeteranBadges.ts (unset, three default false)",
+    ),
+    row(
+        "commander:",
+        false,
+        false,
+        "render/unitVeteranBadges.ts (unset, three default false)",
+    ),
     // Battle scene (battle/battleScene.ts): flags copied from each node into
     // the label by `gpu::battle` (cast / receive).
     row(

@@ -378,7 +378,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-31 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+34 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -776,3 +776,66 @@ draws a heavier outline of the DejaVu shape (probably synthetic bold), Rust the
 bundled DejaVu Sans Bold (rule Z-29-2 of `P4-29-TEXT-FONTS.md`). On Windows the web uses Segoe UI Symbol. The
 `×N` digits differ for the same reason (fontconfig maps `Segoe UI` to the
 installed Inter, Rust uses Liberation Sans).
+
+## Token signs and the general's band (R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223)
+
+The web sets the state itself: `scene.json` holds raw unit fields
+(`battlesSurvived`, `pancerzBonusProc`, `parametryBonusProc`, `isGeneral`) and
+stack vitals, `UnitRenderer.sync` derives stars, badge levels and bands. The
+Rust side gets the levels as in the DTO. `applySmallPartLod` and
+`applyGeneralRingLod` run as in the frame loop. Rust draws the signs with
+`gpu::unit_sign_batches` and `gpu::general_ring_batches`.
+
+| scene | camera, px per world unit | content | ROI |
+|---|---|---|---|
+| `token_signs` | 5.0, ~66 | 6 units: 0-3 stars, Barracks and Forge levels 0-3, commander from the stack vitals; medallions: civilisation with its colour, city-state, barbarians, brass (era 2) | 28: every sign, 8 visible edges of the band, the empty badge row of the unit without levels |
+| `general_ring` | 9.0, ~37 | own general among an own and a foreign unit, foreign stack with a commander, hidden general | 42: 18 edges per band, commander stars, medallions |
+| `general_ring_far` | 20.0, ~17 | the same; band widened to 4 px, gold veteran stars cut by `SmallPartLod`; the camera is shifted until no cloud covers a band | 42 |
+
+`entry.ts` (`checkSigns`) fails a scene when the set of drawn signs, the screen
+box of any sign (> 0.02 px) or the number of hidden parts differs; largest box
+difference measured: 0.0003 px.
+
+Metrics MAE / BAD% / SSIM (masked), thresholds unchanged:
+
+| scene | quality | frame | worst ROI | result |
+|---|---|---|---|---|
+| `token_signs` | medium | 0.39 / 0.15 / 0.9924 | stars:302 0.20 / 0.22 / 0.9682 | PASS |
+| `token_signs` | high | 0.78 / 0.10 / 0.9885 | stars:301 2.47 / 0.47 / 0.9614 | PASS |
+| `general_ring` | medium | 0.20 / 0.21 / 0.9918 | general:311#7 0.46 / 0.63 / 0.9682 | PASS |
+| `general_ring` | high | 0.75 / 0.09 / 0.9863 | commander:311 3.28 / 1.32 / 0.9204 | PASS |
+| `general_ring_far` | medium | 0.20 / 0.23 / 0.9926 | owner:313 1.25 / 1.07 / 0.9679 | PASS |
+| `general_ring_far` | high | 0.73 / 0.10 / 0.9870 | commander:311 4.07 / 0.24 / 0.9431 | PASS |
+
+Negatives: `WEB_COMPARE_DROP_LABEL=<prefix>` (one kind of sign missing; an empty
+prefix drops all = the frame before this topic), `WEB_COMPARE_DROP_OBJECT=1`
+(the first sign of every kind), `WEB_COMPARE_WRONG_SIGNS=1` (levels one step
+further, medallion of another owner, band in another colour or, far, without
+the zoom width). Every one fails every scene in both qualities. Failing ROI of
+the kind and their SSIM range, medium / high:
+
+| negative | `token_signs` | `general_ring` | `general_ring_far` |
+|---|---|---|---|
+| no `stars:` | 4 of 4, 0.336-0.470 / 0.335-0.477 | no ROI | no ROI |
+| no `commander:` | 1 of 1, 0.598 / 0.605 | 2 of 2, 0.613-0.723 / 0.592-0.656 | 2 of 2, 0.804-0.825 / 1 of 2 (0.826; 311 0.9095 **not caught**) |
+| no `barracks:` | 4 of 4, 0.353-0.677 / 0.345-0.671 | - | - |
+| no `forge:` | 4 of 4, 0.254-0.427 / 0.246-0.422 | - | - |
+| no `owner:` | 6 of 6, 0.372-0.546 / 0.373-0.612 | 4 of 4 | 4 of 4 |
+| no `general:` | 4 of 8 | 34 of 36 | 36 of 36 |
+| wrong stars / Barracks / Forge | all, at most 0.509 / 0.496 | - | - |
+| wrong commander (extra stars around it) | 0.876 / 0.880 | 2 of 2 | 2 of 2 |
+| wrong medallion | 6 of 6, at most 0.622 / 0.699 | 4 of 4 | 4 of 4 |
+| wrong band | 8 of 8 | 35 of 36 | 29 / 31 of 36 |
+
+What the image does not catch: single band edges with little contrast to
+the ground, in `token_signs` also edges behind a medallion; the commander star of 311 at the far camera in high. The veteran
+stars of `general_ring*` have no ROI on purpose: at most 9 px, with the right
+stars SSIM was 0.905 in high, so a ROI there would measure the rasteriser; the
+set, the boxes and the hidden parts are compared exactly. Material state,
+`renderOrder`, LOD steps, stack rules and the empty cases are pinned by
+`tests/token_signs_web.rs`.
+
+Medallions and badges are drawn with `Shading::EmissiveMap`: the web material is
+a black `MeshStandardMaterial` with the canvas in `emissiveMap`, so the lights
+add a faint specular tone to the dark tile. The plate itself (bars, frame) is
+still drawn without it.

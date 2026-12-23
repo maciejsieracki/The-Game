@@ -68,6 +68,13 @@
 //! `labels_min_fields` (worker icon, yield label) and `labels_max_icons`
 //! (all of them, 4 units and 5 fields).
 //!
+//! Scenes of R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223 (all with ROI, one per
+//! sign and one per edge of a band): `token_signs` (veteran stars, commander
+//! star, Barracks / Forge badges at every level, owner medallions),
+//! `general_ring` (bands of an own and a foreign general among other units, a
+//! hidden general) and `general_ring_far` (the band widened by the zoom, small
+//! stars cut by `SmallPartLod`). See [`sign_scene`].
+//!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
 //! scenes).
@@ -120,6 +127,9 @@ use civ_renderer::gpu::{
     desert_batches, overlay_group_batches, sky_decor_batches, TERRITORY_LABEL,
 };
 use civ_renderer::gpu::{
+    general_ring_batches, unit_sign_batches, TokenSignTextures, GENERAL_LABEL, STARS_LABEL,
+};
+use civ_renderer::gpu::{
     unit_label_sprites, worker_icon_sprites, yield_label_sprites, SpriteDraw, UnitLabelTextures,
 };
 use civ_renderer::map_units::PathRouteOptions;
@@ -139,6 +149,8 @@ use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
 use civ_renderer::session_map::session_fog_sets;
 use civ_renderer::terrain::MapDetailQuality;
+use civ_renderer::units::overlay::bundled::BundledTokenAssets;
+use civ_renderer::units::overlay::emblem::OwnerEmblemContext;
 use civ_renderer::view::overlays::RELATION_BORDER_COLOR_WOJNA;
 use civ_renderer::view::terrain as view_terrain;
 use civ_renderer::view::terrain::okolica_map;
@@ -926,7 +938,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "token_signs", "general_ring", "general_ring_far"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -1650,8 +1662,13 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let detail = cloud_preset.map_or(MapDetailQuality::High, |p| p.1);
     let mut terrain = build_session_terrain(&terrain_compact.compact, detail).expect("compact map");
     let zoom = labels.then(|| label_zoom(&full, &scene));
+    let signs = SIGN_SCENES
+        .contains(&scene.as_str())
+        .then(|| sign_setup(&full, &scene));
     let (cam, cam_json) = if let Some(z) = &zoom {
         (z.cam, None)
+    } else if let Some(s) = &signs {
+        (s.cam, None)
     } else if focus.is_empty() {
         (camera(map_w, map_h), None)
     } else {
@@ -1972,6 +1989,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     }
     if let Some(z) = &zoom {
         let (objs, json) = label_scene(&full, &compact.compact, z, (frame_w, frame_h), drop_object);
+        object_batches = objs.len();
+        batches.extend(objs);
+        scene_json = json;
+    }
+    if let Some(s) = &signs {
+        let (objs, json) = sign_scene(&compact.compact, s, drop_object);
         object_batches = objs.len();
         batches.extend(objs);
         scene_json = json;
@@ -2614,4 +2637,471 @@ fn label_scene(
     }
     batches.extend(labels.into_iter().flat_map(|(_, own)| own));
     (batches, json)
+}
+
+// ---------------------------------------------------------------------------
+// Signs of the unit tokens and the general's band
+// (R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223).
+// ---------------------------------------------------------------------------
+
+/// The sign scenes.
+const SIGN_SCENES: [&str; 3] = ["token_signs", "general_ring", "general_ring_far"];
+
+/// A unit of a sign scene, levels as the port gets them in the DTO; the web
+/// side gets the raw fields (`battlesSurvived`, `pancerzBonusProc`,
+/// `parametryBonusProc`, `isGeneral`) and derives the levels with its own code.
+#[derive(Clone, Copy)]
+struct SignUnit {
+    id: u64,
+    owner: u64,
+    /// Axial offset from the scene anchor.
+    at: (i32, i32),
+    stars: u8,
+    armor: u8,
+    soft: u8,
+    general: bool,
+    /// The levels come from `vitalsByRepId` (the unit itself has none).
+    vitals: bool,
+    /// Not in `visibleIds` (fog of war, a stack member under its leader).
+    hidden: bool,
+}
+
+const fn sign_unit(id: u64, owner: u64, at: (i32, i32), levels: [u8; 3]) -> SignUnit {
+    SignUnit {
+        id,
+        owner,
+        at,
+        stars: levels[0],
+        armor: levels[1],
+        soft: levels[2],
+        general: false,
+        vitals: false,
+        hidden: false,
+    }
+}
+
+/// `token_signs`: every star count 0-3 and every badge level 0-3 of both paths,
+/// own, city-state, barbarian and foreign medallion; 304 has no level at all,
+/// 305 takes everything from the stack vitals.
+const TOKEN_SIGNS: [SignUnit; 6] = [
+    sign_unit(301, 0, (0, 0), [3, 3, 1]),
+    sign_unit(302, 1, (1, 0), [1, 1, 2]),
+    sign_unit(303, 2, (2, 0), [2, 2, 3]),
+    sign_unit(304, 0, (0, 1), [0, 0, 0]),
+    SignUnit {
+        general: true,
+        vitals: true,
+        ..sign_unit(305, 3, (1, 1), [3, 3, 0])
+    },
+    sign_unit(306, 3, (2, 1), [0, 0, 1]),
+];
+
+/// `general_ring`, `general_ring_far`: an own general with an own and a foreign
+/// neighbour, a foreign stack with a commander, and a hidden general whose
+/// band and signs must not show.
+const GENERALS: [SignUnit; 5] = [
+    SignUnit {
+        general: true,
+        ..sign_unit(311, 0, (0, 0), [3, 0, 0])
+    },
+    sign_unit(312, 0, (0, -1), [0, 0, 0]),
+    sign_unit(313, 1, (-1, 1), [1, 0, 0]),
+    SignUnit {
+        general: true,
+        vitals: true,
+        ..sign_unit(314, 1, (3, 0), [2, 0, 0])
+    },
+    SignUnit {
+        general: true,
+        hidden: true,
+        ..sign_unit(315, 2, (1, 0), [3, 3, 3])
+    },
+];
+
+/// A sign scene on the fixture map.
+struct SignScene {
+    units: Vec<SignUnit>,
+    /// Hex of the scene anchor.
+    anchor: (i32, i32),
+    cam: WebInitialCamera,
+    cam_json: serde_json::Value,
+    /// Distance camera - target (`getFocusState().dist` of the frame loop).
+    dist: f64,
+    /// `token_signs`: the signs are large, the band leaves the frame.
+    close_up: bool,
+    /// `general_ring_far`: the band is wider than its base width.
+    far: bool,
+}
+
+impl SignScene {
+    fn hex(&self, u: &SignUnit) -> (i32, i32) {
+        (self.anchor.0 + u.at.0, self.anchor.1 + u.at.1)
+    }
+}
+
+/// The anchors with every unit on flat land, nearest to the map centre first.
+fn sign_anchors(full: &fixture::FullMap, units: &[SignUnit]) -> Vec<(i32, i32)> {
+    let (w, h) = (
+        i32::try_from(full.view.width).unwrap(),
+        i32::try_from(full.view.height).unwrap(),
+    );
+    let flat = |q: i32, r: i32| {
+        (3..w - 3).contains(&q)
+            && (3..h - 3).contains(&r)
+            && matches!(
+                full.terrain[usize::try_from(r * w + q).unwrap()],
+                vm::Terrain::Laka | vm::Terrain::Rownina
+            )
+    };
+    let mut out: Vec<_> = (0..h)
+        .flat_map(|r| (0..w).map(move |q| (q, r)))
+        .filter(|&(q, r)| units.iter().all(|u| flat(q + u.at.0, r + u.at.1)))
+        .collect();
+    out.sort_by_key(|&(q, r)| ((q - w / 2).abs() + (r - h / 2).abs(), r, q));
+    out
+}
+
+/// Whether a cloud or the frame edge hides a part of the 7 hexes around a
+/// general of `s`.
+fn band_hidden(full: &fixture::FullMap, s: &SignScene) -> bool {
+    let sky = sky_decor_batches(full.view.width, full.view.height, false);
+    let clouds = instance_boxes(&sky, &s.cam);
+    let (fw, fh) = (f64::from(FRAME_W), f64::from(FRAME_H));
+    s.units.iter().filter(|u| u.general && !u.hidden).any(|u| {
+        let (q, r) = s.hex(u);
+        let (x, z) = axial_to_world(HexCoord::new(q, r), HEX_R);
+        // The band reaches 2.60 + 0.05 + width from the centre.
+        (0..24).any(|i| {
+            let a = f64::from(i) * std::f64::consts::TAU / 24.0;
+            let p = Vec3::new(x + 3.0 * a.cos(), ANCHOR_Y, z + 3.0 * a.sin());
+            project_to_pixel(p, &s.cam, FRAME_W, FRAME_H).is_none_or(|[px, py]| {
+                !(0.0..fw).contains(&px)
+                    || !(0.0..fh).contains(&py)
+                    || clouds
+                        .iter()
+                        .any(|b| (b[0]..b[2]).contains(&px) && (b[1]..b[3]).contains(&py))
+            })
+        })
+    })
+}
+
+fn sign_setup(full: &fixture::FullMap, scene: &str) -> SignScene {
+    // Above the clouds (`general_ring_far`): the first anchor and camera shift
+    // that leaves both bands free.
+    let units: &[SignUnit] = if scene == "token_signs" {
+        &TOKEN_SIGNS
+    } else {
+        &GENERALS
+    };
+    sign_anchors(full, units)
+        .into_iter()
+        .flat_map(|a| SHIFTS.map(|d| sign_setup_at(full, scene, units, a, d)))
+        .find(|s| !s.far || !band_hidden(full, s))
+        .expect("fixture: room for the sign scene")
+}
+
+/// Shifts of the camera target tried by [`sign_setup`], smallest first.
+const SHIFTS: [(f64, f64); 13] = [
+    (0.0, 0.0),
+    (0.0, 3.0),
+    (0.0, -3.0),
+    (4.0, 0.0),
+    (-4.0, 0.0),
+    (4.0, 3.0),
+    (-4.0, 3.0),
+    (4.0, -3.0),
+    (-4.0, -3.0),
+    (0.0, 6.0),
+    (0.0, -6.0),
+    (8.0, 0.0),
+    (-8.0, 0.0),
+];
+
+fn sign_setup_at(
+    full: &fixture::FullMap,
+    scene: &str,
+    units: &[SignUnit],
+    anchor: (i32, i32),
+    shift: (f64, f64),
+) -> SignScene {
+    // `camDist` of the start pose: about 66, 37 and 17 px per world unit.
+    let cam_dist: f64 = match scene {
+        "token_signs" => 5.0,
+        "general_ring" => 9.0,
+        _ => 20.0,
+    };
+    let shown: Vec<_> = units.iter().filter(|u| !u.hidden).collect();
+    let mid = |f: &dyn Fn((f64, f64)) -> f64| {
+        let v: Vec<f64> = shown
+            .iter()
+            .map(|u| {
+                f(axial_to_world(
+                    HexCoord::new(anchor.0 + u.at.0, anchor.1 + u.at.1),
+                    HEX_R,
+                ))
+            })
+            .collect();
+        f64::midpoint(
+            v.iter().copied().fold(f64::MAX, f64::min),
+            v.iter().copied().fold(f64::MIN, f64::max),
+        )
+    };
+    let mut cam = camera(full.view.width, full.view.height);
+    // The signs stand above the hexes: aim a little behind them.
+    let lift = if scene == "token_signs" { 0.9 } else { 0.3 };
+    cam.target = (
+        mid(&|p| p.0) - 0.2 + shift.0,
+        mid(&|p| p.1) - lift + shift.1,
+    );
+    cam.cam_dist = cam_dist;
+    SignScene {
+        units: units.to_vec(),
+        anchor,
+        cam,
+        cam_json: serde_json::json!({
+            "target": [cam.target.0, cam.target.1], "dist": cam_dist
+        }),
+        dist: cam_dist * 0.9_f64.hypot(0.7),
+        close_up: scene == "token_signs",
+        far: scene == "general_ring_far",
+    }
+}
+
+/// `ownerEmblemResolver` of the scenes: own civilisation with its border
+/// colour, city-state, barbarians, a civilisation of era 2 without a ring
+/// colour (brass).
+fn sign_emblem(owner: i64) -> OwnerEmblemContext {
+    OwnerEmblemContext {
+        civ_id: (owner != 2).then(|| "grecy".to_owned()),
+        era: if owner == 3 { 2.0 } else { 1.0 },
+        is_city_state: owner == 1,
+        is_barbarian: owner == 2,
+        ring_hex: (owner == 0).then(|| "#2f6fd0".to_owned()),
+    }
+}
+
+/// The signs `(label, batches)`, the token models with their plates, and the
+/// number of parts `SmallPartLod` hides.
+type SignBatches = (Vec<(String, Vec<MeshBatch>)>, Vec<MeshBatch>, usize);
+
+/// Every drawn sign and the tokens under them.
+/// `wrong` (negative test): every level one step further (0 → 1), the
+/// medallion of the next owner, the bands without `applyGeneralRingLod` (far)
+/// or with red and blue swapped.
+fn sign_batches(
+    compact: &civ_renderer::session_map::CompactSessionMap,
+    s: &SignScene,
+    wrong: bool,
+) -> SignBatches {
+    let level = |l: u8| if wrong { l % 3 + 1 } else { l };
+    let mut dtos = Vec::new();
+    let mut vitals = Vec::new();
+    for u in &s.units {
+        let (q, r) = s.hex(u);
+        let mut d = unit_dto(&(u.id, u.owner, 2.0, 2.0, "Wojownik", "maczuga"), q, r);
+        if u.vitals {
+            vitals.push((d.id, sign_vitals(u, level)));
+        } else {
+            d.is_general = u.general;
+            d.veteran_stars = level(u.stars);
+            d.armor_badge_level = level(u.armor);
+            d.soft_badge_level = level(u.soft);
+        }
+        dtos.push(d);
+    }
+    let stack = vm::StackViewDto {
+        visible_ids: (s.units.iter().zip(&dtos))
+            .filter(|(u, _)| !u.hidden)
+            .map(|(_, d)| d.id)
+            .collect(),
+        badge_by_rep_id: Vec::new(),
+        starving_rep_ids: Vec::new(),
+        gold_deficit_rep_ids: Vec::new(),
+        vitals_by_rep_id: vitals,
+    };
+    let mut units = SessionObjects::new(compact).expect("objects").units;
+    units.set_owner_emblem_resolver(Some(Box::new(move |o| {
+        Some(sign_emblem(if wrong { (o + 1) % 4 } else { o }))
+    })));
+    units.sync(&dtos, Some(&stack)).expect("sync");
+    if !(wrong && s.far) {
+        units.apply_general_ring_lod(s.dist, FOV_DEG, f64::from(FRAME_H));
+    }
+    let cutoff = small_part_cutoff(s.dist, FOV_DEG, f64::from(FRAME_H));
+    let mut textures = TokenSignTextures::default();
+    let signs = |lod, textures: &mut TokenSignTextures| {
+        unit_sign_batches(&units, &BundledTokenAssets, textures, lod)
+    };
+    let all = signs(None, &mut textures);
+    let mut drawn = signs(Some(cutoff), &mut textures);
+    let models = unit_batches_lod(&units, cutoff);
+    let hidden = all.len() - drawn.len() + unit_batches(&units).len() - models.len();
+    let mut rings = general_ring_batches(&units);
+    if wrong && !s.far {
+        for c in rings.iter_mut().flat_map(|b| &mut b.colors) {
+            c.reverse();
+        }
+    }
+    drawn.extend(rings);
+    let mut out: Vec<(String, Vec<MeshBatch>)> = Vec::new();
+    for b in drawn {
+        let label = b.label.split(['/', '#']).next().unwrap().to_owned();
+        match out.last_mut() {
+            Some((l, v)) if *l == label => v.push(b),
+            _ => out.push((label, vec![b])),
+        }
+    }
+    let mut rest = models;
+    rest.extend(unit_plate_batches(&units));
+    (out, rest, hidden)
+}
+
+fn sign_vitals(u: &SignUnit, level: impl Fn(u8) -> u8) -> vm::StackVitalsDto {
+    vm::StackVitalsDto {
+        ruch_left: 2.0,
+        ruch_max: 2.0,
+        hp: 20.0,
+        hp_max: 20.0,
+        field_power_m: 0.0,
+        count: 2,
+        armor_badge_level: level(u.armor),
+        soft_badge_level: level(u.soft),
+        veteran_level: 1,
+        veteran_stars: level(u.stars),
+        has_commander: u.general,
+    }
+}
+
+/// The batches of the Rust frame and `scene.json` of a sign scene: one ROI per
+/// sign (veteran stars only in `token_signs`), one per edge of a band (18), in `token_signs` one
+/// where a unit without levels would carry its stars; `signs.boxes` are the exact screen boxes `entry.ts`
+/// compares with the projected web meshes.
+///
+/// Negative tests (Rust frame only): `drop` leaves the first sign of every kind
+/// out, `WEB_COMPARE_DROP_LABEL=<prefix>` the signs starting with `prefix`,
+/// `WEB_COMPARE_WRONG_SIGNS=1` draws wrong levels (see [`sign_batches`]).
+fn sign_scene(
+    compact: &civ_renderer::session_map::CompactSessionMap,
+    s: &SignScene,
+    drop: bool,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let (mut signs, mut rest, hidden) = sign_batches(compact, s, false);
+    let cam = &s.cam;
+    let (mut rois, mut boxes) = (Vec::new(), serde_json::Map::new());
+    let in_frame = |b: [f64; 4]| {
+        b[0] >= 0.0 && b[1] >= 0.0 && b[2] <= f64::from(FRAME_W) && b[3] <= f64::from(FRAME_H)
+    };
+    let mut push_roi = |label: &str, b: [f64; 4]| {
+        assert!(in_frame(b), "{label} in the frame: {b:?}");
+        report(&format!(
+            "WEB COMPARE sign {label}: {:.1} x {:.1} px at {:.1},{:.1}",
+            b[2] - b[0],
+            b[3] - b[1],
+            b[0],
+            b[1]
+        ));
+        rois.push(roi_json(label, b));
+    };
+    for (label, own) in &signs {
+        let b = label_px_box(own, cam, (FRAME_W, FRAME_H));
+        boxes.insert(label.clone(), serde_json::json!(b));
+        if !label.starts_with(GENERAL_LABEL) {
+            // The veteran stars of `general_ring*` are at most 9 px: `entry.ts`
+            // compares their boxes and the hidden parts, but a ROI measures
+            // the rasteriser (SSIM 0.905 in high with the right stars). Their
+            // picture is measured in `token_signs`.
+            if s.close_up || !label.starts_with(STARS_LABEL) {
+                push_roi(label, b);
+            }
+            continue;
+        }
+        // Two triangles per outline edge.
+        for (i, edge) in own[0].positions.chunks_exact(18).enumerate() {
+            let one = MeshBatch {
+                positions: edge.to_vec(),
+                ..own[0].clone()
+            };
+            let b = label_px_box(&[one], cam, (FRAME_W, FRAME_H));
+            // The band of `token_signs` is only partly in the frame.
+            if s.close_up && !in_frame(b) {
+                continue;
+            }
+            push_roi(&format!("{label}#{i}"), b);
+        }
+    }
+    let bare = |u: &&SignUnit| s.close_up && u.stars + u.armor + u.soft == 0;
+    for u in s.units.iter().filter(bare) {
+        let (q, r) = s.hex(u);
+        let (x, z) = axial_to_world(HexCoord::new(q, r), HEX_R);
+        // Middle of the badge row (`BADGE_ROW_Y` over the token).
+        let Some([px, py]) = project_to_pixel(Vec3::new(x, 1.27 + 0.31, z), cam, FRAME_W, FRAME_H)
+        else {
+            panic!("row of {} in front of the camera", u.id)
+        };
+        push_roi(
+            &format!("none:{}", u.id),
+            [px - 6.0, py - 4.0, px + 6.0, py + 4.0],
+        );
+    }
+    let web_units: Vec<serde_json::Value> = s
+        .units
+        .iter()
+        .map(|u| {
+            let (q, r) = s.hex(u);
+            let own = |v: u32| if u.vitals { 0 } else { v };
+            // Upper bounds of the level bands (`unit-building-bonuses.ts:300-317`).
+            let pp = |l: u8, b: [u32; 4]| own(b[usize::from(l)]);
+            serde_json::json!({
+                "id": u.id.to_string(), "ownerId": u.owner, "typeId": "Wojownik",
+                "category": "maczuga", "q": q, "r": r, "ruch": 2, "ruchLeft": 2, "hp": 10,
+                "isGeneral": u.general && !u.vitals,
+                "battlesSurvived": own(u.stars.into()),
+                "pancerzBonusProc": pp(u.armor, [0, 15, 30, 45]),
+                "parametryBonusProc": pp(u.soft, [0, 16, 33, 50]),
+            })
+        })
+        .collect();
+    let emblems: serde_json::Map<String, serde_json::Value> = (0..4)
+        .map(|o| {
+            let e = sign_emblem(o);
+            (
+                o.to_string(),
+                serde_json::json!({
+                    "civId": e.civ_id, "era": e.era, "isCityState": e.is_city_state,
+                    "isBarbarian": e.is_barbarian, "ringHex": e.ring_hex,
+                }),
+            )
+        })
+        .collect();
+    let json = serde_json::json!({
+        "units": web_units,
+        "stack": {
+            "visibleIds": s.units.iter().filter(|u| !u.hidden).map(|u| u.id.to_string()).collect::<Vec<_>>(),
+            "badgeByRepId": [], "starvingRepIds": [], "goldDeficitRepIds": [],
+            "vitalsByRepId": s.units.iter().filter(|u| u.vitals)
+                .map(|u| (u.id.to_string(), sign_vitals(u, |l| l))).collect::<Vec<_>>(),
+        },
+        "signs": { "dist": s.dist, "emblems": emblems, "boxes": boxes, "hiddenParts": hidden },
+        "camera": s.cam_json,
+        "roi": rois,
+    });
+
+    if std::env::var_os("WEB_COMPARE_WRONG_SIGNS").is_some() {
+        report("WEB COMPARE: negative test, wrong levels, medallions and band");
+        (signs, rest, _) = sign_batches(compact, s, true);
+    }
+    let mut kinds = std::collections::HashSet::new();
+    let prefix = std::env::var("WEB_COMPARE_DROP_LABEL").ok();
+    let before = signs.len();
+    signs.retain(|(label, _)| {
+        let first = drop && kinds.insert(label.split(':').next().unwrap_or("").to_owned());
+        let named = prefix.as_ref().is_some_and(|p| label.starts_with(p));
+        if first || named {
+            report(&format!("WEB COMPARE: negative test, {label} left out"));
+        }
+        !(first || named)
+    });
+    assert!(prefix.is_none() || signs.len() < before, "no such sign");
+    rest.extend(signs.into_iter().flat_map(|(_, own)| own));
+    (rest, json)
 }

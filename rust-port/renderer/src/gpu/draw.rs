@@ -112,6 +112,7 @@ const FLAG_NO_FOG: u32 = 16;
 const MODEL_LAMBERT: f32 = 0.0;
 const MODEL_PHONG: f32 = 1.0;
 const MODEL_STANDARD: f32 = 2.0;
+const MODEL_EMISSIVE_MAP: f32 = 3.0;
 
 /// Lighting model of a batch (three material class).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -135,6 +136,11 @@ pub enum Shading {
         /// `material.roughness`.
         roughness: f32,
     },
+    /// `makeFlatMaterial` (`unitStatPlate.ts:379-393`): a black
+    /// `MeshStandardMaterial` (`roughness` 1, `metalness` 0) whose batch colour
+    /// is `emissive` and whose map is both `map` and `emissiveMap`: the output
+    /// is `colour × texel` plus the specular light of a black dielectric.
+    EmissiveMap,
 }
 
 impl Shading {
@@ -171,6 +177,7 @@ impl Shading {
                 metalness,
                 roughness,
             } => ([0.0; 4], [metalness, roughness, MODEL_STANDARD, 0.0]),
+            Self::EmissiveMap => ([0.0; 4], [0.0, 1.0, MODEL_EMISSIVE_MAP, 0.0]),
         }
     }
 }
