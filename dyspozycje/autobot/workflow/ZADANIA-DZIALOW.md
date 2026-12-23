@@ -20,7 +20,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 11. ETYKIETY-SKALA-ZOOM — etykiety/plakietki przy min/max zoomie vs web (sceny z kamerą zoom).
 12. CHMURY-PRESET — chmury w 3 presetach jakości vs web (scena clouds × presety).
 13. WYBRZEZE-PIANA — kształt i kolor wybrzeży/płycizn vs web (ROI coast, high).
-14. SIATKA-HEKSOW — linie siatki heksów (jeśli web je rysuje w 3D) — parytet lub nie dotyczy.  ▶ W TOKU 2026-12-23 08 UTC R-CLAUDE-R3D-D1-SIATKA-HEKSOW-20261223
+14. SIATKA-HEKSOW — linie siatki heksów (jeśli web je rysuje w 3D) — parytet lub nie dotyczy.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (nie dotyczy, bez kodu) -fc rust-port-wip/claude-d1-siatka-heksow-fc@37dea5d01
 15. PODSWIETLENIE-ZASIEGU-HIGH — dyski zasięgu/ataku w high vs web.
 16. JEDNOSTKI-WARIANTY-ERA — modele jednostek zależne od ery/cywilizacji vs web (scena units-era).
 17. MIASTA-ROZMIAR — modele miast wg populacji/ery vs web (scena cities-size).
@@ -28,7 +28,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 19. WYDAJNOSC-KLATKI-PROFIL — profil czasu klatki 168x120 (medium/high) po ostatnich zmianach, regresje > 10% → przyczyna.
 20. WEB-COMPARE-RAPORT-ZBIORCZY — raport wszystkich scen × presetów (tabela MAE/SSIM frame+ROI) jako artefakt CI.
 21. REFERENCJA-HIGH-LLVMPIPE — [OPUS/low] referencja web_compare high renderowana na llvmpipe zamiast SwiftShader; animals/high wraca na listę (pomiar 0,8980 → 0,9998).
-22. ULEPSZENIA-SESJA-OKNO — [OPUS/low] PILNE: okno map3d (gpu3d/scene.rs object_batches_with_units przez MapScene) rysuje ulepszenia, złoża i wioski z DTO sesji jak web; zgoda na scene.rs; blokuje integrację D3-1.
+22. ULEPSZENIA-SESJA-OKNO — [OPUS/low] PILNE: okno map3d (gpu3d/scene.rs object_batches_with_units przez MapScene) rysuje ulepszenia, złoża i wioski z DTO sesji jak web; zgoda na scene.rs; blokuje integrację D3-1.  ▶ W TOKU 2026-12-23 08:41 UTC R-CLAUDE-R3D-D1-ULEPSZENIA-SESJA-OKNO-20261223
 23. OKNO-DEKOR-CUDA — [OPUS/low] okno map3d rysuje lasy/dżungle, wydmy/oazy i cuda (wonder_batches) z DTO sesji jak web; po D1-22.
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
