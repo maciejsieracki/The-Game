@@ -1,6 +1,6 @@
 # RAPORT — R-CLAUDE-D5-CI-WINDOWS-ODCZYT-20261223
 
-Runda 2 (Operator). Wynik odczytu K1–K5 z oznaczeniem stanu (SHA) przy każdym wyniku.
+Runda 3 (Operator), poprawki po FC r2 (ustalenia 1–6). Wynik odczytu K1–K5 z oznaczeniem stanu (SHA) przy każdym wyniku.
 Wszystkie godziny w UTC. Odczyt GitHub wyłącznie przez `gh api` (GET), bez rerunów i bez pushów.
 
 ## Stany i odniesienia (legenda)
@@ -14,10 +14,10 @@ Wszystkie godziny w UTC. Odczyt GitHub wyłącznie przez `gh api` (GET), bez rer
 
 ## Wynik w skrócie
 
-- **K1.** Żaden z 5 ostatnich zakończonych przebiegów z zakończonym wynikiem Windows nie obejmuje naprawy S-fix. Przebieg z naprawą (51305519683, `ead7da9fe`) został anulowany w 42 min, bez wyniku końcowego Windows. Przebieg 51313722316 (`f4e4568f0`, zawiera S-fix) jest w toku, w chwili odczytu ok. 21 min od startu joba Windows.
+- **K1.** Żaden z 5 ostatnich zakończonych przebiegów z zakończonym wynikiem Windows nie obejmuje naprawy S-fix. Przebieg z naprawą (51305519683, `ead7da9fe`) został anulowany w 42 min, bez wyniku końcowego Windows. Przebieg 51313722316 (`f4e4568f0`, zawiera S-fix) był w toku w odczycie 11:11:17Z (ok. 21 min od startu joba Windows); został anulowany 11:23:20Z, zob. korekta pod tabelą K1.
 - **K2.** Czerwień jest wspólna dla Linux i Windows. W ostatnim przebiegu z zakończonymi obydwoma jobami (51279417140, `5f44dc5ba`) wyniki testów są identyczne: 4846 ok, 1 FAILED, 2 ignored na obu systemach. Jedyny FAILED to `edge_tax_for_work_amount_bitexact`. Przyczyna: znak zera w podatku pracy (`civ-engine`), `w={"f":"-0"} r={"f":"-0"} got=-0.0 exp=0.0`.
 - **K3.** Ostatni przebieg `tauri-windows.yml` to 50624195667 na `659faae09` (2026-12-20). Od tego czasu w `src-tauri` zmieniło się 351 plików (drzewa, `659faae09`→S-tip). Plik workflow się nie zmienił, a push na wip go nie uruchamia.
-- **K4.** `cargo check` z domyślnymi features dla `x86_64-pc-windows-msvc` przeszedł na S-cargo-default (wynik FC r1, bez zachowanego logu) oraz na czystym targecie dla S-gpu (wynik Operatora r1, log zachowany). `--features gpu3d` na S-gpu kończy się FAIL: 10 błędów w `wgpu-hal` (dx12). Na S-tip cargo nie uruchomiono.
+- **K4.** `cargo check` z domyślnymi features dla `x86_64-pc-windows-msvc` przeszedł na S-cargo-default (wynik FC r1; powtórzenie FC r2 na 03686664d, log w scratchpadzie FC, 91 linii `Checking`) oraz na czystym targecie dla S-gpu (Obrona r1, log zachowany). `--features gpu3d` na S-gpu kończy się FAIL: 10 błędów w `wgpu-hal` (dx12). Na S-tip cargo nie uruchomiono.
 - **K5.** Rekomendacje w sekcji K5. Żadne uruchomienie CI ani zmiana workflow nie zostały wykonane.
 
 ---
@@ -34,22 +34,24 @@ Pięć ostatnich zakończonych (status `completed`) przebiegów, od najnowszego:
 | 51293765484 | `374e39ca8` | 09:06:10 → 10:07:41, `cancelled` | 158451284038, `cancelled`, 09:06:14 → 10:07:40 (61 min 26 s). Przerwany w „All engine targets”. | Przed anulowaniem: 4642 ok, **1 FAILED** (`edge_tax_for_work_amount_bitexact`), 2 ignored. | 158451283335, `failure`, 09:06:16 → 09:49:59, krok „All engine targets”, exit 101. Wynik: 4847 ok, **1 FAILED** (`edge_tax...`), 2 ignored. | nie (`diverged`, behind 2) |
 | 51279417140 | `5f44dc5ba` | 07:47:08 → 08:40:22, `failure` | 158403135171, `failure`, 07:47:11 → 08:33:39 (46 min 28 s). Krok „All engine targets”, exit 1. | 4846 ok, **1 FAILED** (`edge_tax...`), 2 ignored. | 158403135279, `failure`, 07:47:16 → 08:40:22 (53 min 06 s). Krok „All engine targets”, exit 101. Wynik: 4846 ok, **1 FAILED** (`edge_tax...`), 2 ignored. | nie (`diverged`, behind 2) |
 | 51204577778 | `f668ff23a` | 00:06:25 → 00:50:17, `failure` | 158155870167, `failure`, 00:06:43 → 00:50:16 (43 min 33 s). Krok „All engine targets”. | 4845 ok, **1 FAILED** (`edge_tax...`), 2 ignored. | 158155870633, `failure`, 00:06:58 → 00:45:49 (38 min 51 s). Wynik: 4845 ok, **1 FAILED** (`edge_tax...`), 2 ignored. | nie (behind 87) |
-| 51201926534 | `00da6cc8b` | 23:51:27 → 00:06:41, `cancelled` | 158146875918, `cancelled`, 23:51:30 → 00:06:31 (14 min 59 s). Przerwany w „All engine targets”. | Przed anulowaniem: 11 ok, bez wyniku testów. | 158146876458, `cancelled`, 23:51:34 → 00:06:40. Przed anulowaniem: 64 ok, 0 FAILED. | nie (behind 98) |
+| 51201926534 | `00da6cc8b` | 23:51:27 → 00:06:41, `cancelled` | 158146875918, `cancelled`, 23:51:30 → 00:06:31 (15 min 1 s). Przerwany w „All engine targets”. | Przed anulowaniem: 11 ok, bez wyniku testów. | 158146876458, `cancelled`, 23:51:34 → 00:06:40. Przed anulowaniem: 64 ok, 0 FAILED. | nie (behind 98) |
 
-Poza tabelą, dla porządku: 51102995567 (`d25b58ca1`, failure) zawiera dwa czerwone testy, w tym `tauri_shell_wires_the_same_command_and_event_contract` (bridge_contract.rs:1522). Ten test wystąpił tylko tutaj, co potwierdził Evaluator r1 w logu 157802887367. Operator r2 nie mierzył tego przebiegu ponownie.
+Poza tabelą, dla porządku: 51102995567 (`d25b58ca1`, failure) zawiera dwa czerwone testy, w tym `tauri_shell_wires_the_same_command_and_event_contract` (bridge_contract.rs:1522). Jako FAILED wystąpił tylko w 51102995567 (job 157802887367); w pozostałych zmierzonych przebiegach przechodzi (ok). Odczyt r3 przez `gh api .../actions/jobs/<id>/logs` i grep po nazwie testu: `ok` w 158403135171, 158491127638, 158155870633, 158451284038; `FAILED` w 157802887367.
 
-**Przebieg w toku (stan S-tip odniesiony do najnowszego przebiegu):**
+**Przebieg w toku w odczycie 11:11:17Z (stan S-tip odniesiony do najnowszego przebiegu; stan późniejszy w korekcie poniżej):**
 
 | Run | SHA (head) | Stan w odczycie 11:11:17Z | Joby |
 |---|---|---|---|
 | 51313722316 | `f4e4568f0` (przodek S-tip, zawiera S-fix) | `in_progress`, start 10:50:18 | civ-i18n: success. Windows 158519376291: `in_progress` od 10:50:36 (ok. 21 min). Linux 158519376328: `in_progress` od 10:50:41. |
+
+**Korekta stanu w odczycie 2026-12-23 11:36:46Z (`gh api`, po FC r2):** przebieg 51313722316 zakończył się jako `cancelled`. Windows 158519376291: `cancelled`, 10:50:36 → 11:23:20Z; krok „All engine targets” 10:55:29 → 11:23:16Z przerwany. Linux 158519376328: `cancelled`, 10:50:41 → 11:23:31Z. Dla S-fix nie ma więc zakończonego wyniku Windows. Bieżący przebieg dla wip: **51320021151**, head `88949756d` (zawiera S-fix: `9f0fa1973` jest jego przodkiem wg `git merge-base --is-ancestor`), `in_progress` od 11:23:16Z. civ-i18n 158540732019: `success`. Windows 158540732232: `in_progress` od 11:23:34Z. Linux 158540731525: `in_progress` od 11:23:53Z. Wynik Windows dla S-fix będzie dostępny dopiero po zakończeniu 158540732232.
 
 Wnioski K1 (stan S-tip / S-fix):
 1. **Naprawa S-fix nie ma zakończonego wyniku na Windows.** Przebieg 51305519683 z S-fix został anulowany o 10:50 UTC przez nowszy push. Przed anulowaniem Windows miał 3817 ok i 0 FAILED, a `edge_tax_for_work_amount_bitexact` przeszedł. Nie jest to dowód pełnego przebiegu.
 2. Ostatni przebieg z zakończonymi obydwoma jobami to 51279417140 (`5f44dc5ba`). Nie zawiera S-fix, a edge_tax na nim pada na obu systemach.
 3. Na Windows 3 z 4 przebiegów z testami pokazują `edge_tax_for_work_amount_bitexact` jako FAILED (51293765484, 51279417140, 51204577778). Czwarty (51305519683) został przerwany przed końcem.
 4. Dla S-tip nie ma osobnego przebiegu `rust-engine`. Między `f4e4568f0` a `4a0c6d4dc` nie zmienił się żaden plik w `rust-port/engine/**`, `rust-port/i18n/**` ani w `rust-engine.yml` (sprawdzone `git diff --name-only`). Engine zależy jednak też od `rust-port/view-model` (`rust-port/engine/Cargo.toml:11`, `civ-view-model = { path = "../view-model" }`), a ta ścieżka nie jest w filtrze workflow. `git diff --name-only f4e4568f0 4a0c6d4dc -- rust-port/view-model` daje 0 plików, więc view-model na S-tip jest bez zmian. Zmienione `locales/{en,pl}/session.ftl` nie są czytane przez engine: `rust-port/engine/Cargo.toml` nie zależy od `civ-i18n`, a `git grep session.ftl 4a0c6d4dc -- rust-port` nie daje wyników. Wynik 51313722316 na Windows dotyczy więc kodu engine S-tip wraz z view-model.
-5. Czas joba Windows (`Native Windows parity`) w ostatnich przebiegach z testami: 42 min 41 s – 61 min 26 s (wartości z tabeli: 46 min 28 s, 61 min 26 s, 43 min 33 s; 42 min 41 s dotyczy przebiegu anulowanego, który miał wynik testów). Limit joba Windows: `timeout-minutes: 90` (`rust-engine.yml:131`; linia 29 dotyczy joba Linux).
+5. Czas joba Windows (`Native Windows parity`) w ostatnich przebiegach z testami: 42 min 41 s – 61 min 26 s (wartości z tabeli: 46 min 28 s, 61 min 26 s, 43 min 33 s; 42 min 41 s dotyczy przebiegu anulowanego, który miał wynik testów). Czas samego kroku „All engine targets”: zob. K5 pkt 5. Limit joba Windows: `timeout-minutes: 90` (`rust-engine.yml:131`; linia 29 dotyczy joba Linux).
 
 ---
 
@@ -137,7 +139,7 @@ Wykonana na S-tip (`git grep` na obiekcie, bez checkoutu). Dla S-gpu wynik ten s
 
 | Stan | Polecenie i warunki | Wynik | Źródło |
 |---|---|---|---|
-| **S-cargo-default** (src-tauri = `e6bc726a2`) | `cargo check --locked --target x86_64-pc-windows-msvc`, domyślne features, czysty target | **PASS**, EXIT 0, `Finished dev profile in 5m 55s` (real 5m55s, user 4m14s), 195 Compiling, 91 Checking, 0 errors, 2 warnings (`civ-desktop@0.1.0: GNU compiler is not supported for this target`, artefakt cc-rs na hoście Linux). | Wynik FC r1. Log nie został zachowany w scratchpadzie, więc **nie odtworzono go w r2**. |
+| **S-cargo-default** (src-tauri = `e6bc726a2`) | `cargo check --locked --target x86_64-pc-windows-msvc`, domyślne features, czysty target | **PASS**, EXIT 0, `Finished dev profile in 5m 55s` (real 5m55s, user 4m14s), 195 Compiling, 91 Checking, 0 errors, 2 warnings (`civ-desktop@0.1.0: GNU compiler is not supported for this target`, artefakt cc-rs na hoście Linux). | Wynik FC r1 (bez zachowanego logu z r1). **Odtworzone w FC r2 na 03686664d**: EXIT 0, `Finished dev profile in 5m 31s` (real 5m32s, user 4m18s wg raportu FC r2), 195 Compiling, **91 Checking** (`grep -c Checking` na logu `/tmp/claude-0/s/978716030049/scratchpad/fc-r2-logs/check-win-default-03686664.log` = 91; raport FC r2 podaje 90, log tego nie potwierdza), 0 errors, 2 warnings. Liczba 91 potwierdzona logiem FC r2. |
 | **S-gpu** (`03d5c365d`, kopia `git archive` z `locales/`, `rust-port/`, `src-tauri/`, placeholder `frontend-v2/dist/index.html`) | j.w., czysty target, `CARGO_BUILD_JOBS=2` | **PASS**, EXIT 0, `Finished dev profile in 2m 21s`, 194 Compiling, 92 Checking, **0 errors**. Czas: real 2m21.137s, user 3m20.937s, sys 23.497s. Log: `/tmp/claude-0/s/978716030049/scratchpad/obrona-check-default-cleantarget.log`. | Obrona r1, log zweryfikowany w r2. |
 | **S-gpu, ciepły cache** | j.w. | `Finished dev profile in 3.03s`, tylko 3 linie `Checking` (civ-client, civ-i18n, civ-desktop), EXIT 0. Log: `/tmp/claude-0/s/978716030049/scratchpad/d5-odczyt-logs/check-win.log`. | **Nie jest dowodem świeżego stanu.** Ciepły cache z prywatnego `CARGO_TARGET_DIR` wcześniejszych przebiegów tej rundy 1; katalog został usunięty po bramce. Wynik 3.03 s nie zastępuje czystego checku. |
 | **S-gpu** z `--features gpu3d` | j.w., `--features gpu3d` | **FAIL**, EXIT 101, `error: could not compile wgpu-hal (lib) due to 10 previous errors`. Log: `/tmp/claude-0/s/978716030049/scratchpad/d5-odczyt-logs/check-win-gpu3d.log`. | Log zweryfikowany w r2. |
@@ -170,11 +172,11 @@ Błąd dotyczy backendu dx12, czyli tylko targetu Windows. Żaden job CI nie kom
 - **Jedyny dowód bundla Windows** to 50624195667 z 2026-12-20 na `659faae09`, sprzed 351 zmienionych plików w `src-tauri`.
 
 **Rekomendacje (decyzje orkiestratora, nie wykonano):**
-1. **Odczytać wynik 51313722316, Windows 158519376291**, po zakończeniu joba. Zielony wynik zamyka dowód S-fix na Windows dla kodu engine S-tip (K1, pkt 4). Czerwony oznacza nowy defekt; wtedy log trzeba zgłosić z jego SHA, a nie przypisywać do poprzednich przebiegów.
+1. **Odczytać wynik bieżącego przebiegu 51320021151 (`88949756d`), Windows 158540732232**, po zakończeniu joba. Poprzedni 51313722316 został anulowany 11:23:20Z i nie ma wyniku. Zielony wynik zamyka dowód S-fix na Windows dla kodu engine S-tip (K1, pkt 4). Czerwony oznacza nowy defekt; wtedy log trzeba zgłosić z jego SHA, a nie przypisywać do poprzednich przebiegów.
 2. **Rozważyć jednorazowy `workflow_dispatch` `tauri-windows.yml` na S-tip** (timeout 30 min w pliku; na `659faae09` ok. 24 min). Daje dowód bundla dla aktualnego kodu (H1, H2). Uruchomienie to decyzja orkiestratora.
-3. **Rozważyć lekką stałą kontrolę** `cargo check --locked` dla `src-tauri` (domyślne features) na `windows-latest` na wip. Wymaga zmiany `rust-engine.yml` lub nowego joba, więc decyzja orkiestratora. Koszt: 2m21s zegarowo na czystym targecie (S-gpu, Obrona r1).
+3. **Rozważyć lekką stałą kontrolę** `cargo check --locked` dla `src-tauri` (domyślne features) na `windows-latest` na wip. Wymaga zmiany `rust-engine.yml` lub nowego joba, więc decyzja orkiestratora. Koszt: 2m21s–5m32s zegarowo na czystym targecie, zależnie od obciążenia (S-gpu, Obrona r1: 2m21s, user 3m21s; FC r2 na 03686664d: 5m32s, user 4m18s wg raportu FC r2, przy równoległej pracy innych tematów).
 4. **`gpu3d` na Windows: DECISION_REQUIRED**, jeśli feature ma wejść na Windows. Wymaga ujednolicenia wersji crate `windows` w `Cargo.lock` (zmiana zależności, decyzja produktowa). Do tego czasu traktować `gpu3d` na Windows jako nieobsługiwane.
-5. **Budżet czasu joba Windows:** czas całego joba z testami 42 min 41 s – 61 min 26 s (K1, czasy jobów z `gh api`; czasu samego kroku testów w tym odczycie nie zmierzono) przy limicie 90 min (`rust-engine.yml:131`). Przy kolejnych testach monitorować.
+5. **Budżet czasu joba Windows:** czas całego joba z testami 42 min 41 s – 61 min 26 s (K1, czasy jobów z `gh api`; czas kroku „All engine targets” z logów `gh api .../actions/jobs/<id>` (`started_at`/`completed_at`): 158155870167 (`f668ff23a`, failure) 00:11:30 → 00:45:49 = 34 min 19 s; 158403135171 (`5f44dc5ba`, failure) 07:52:05 → 08:28:52 = 36 min 47 s; 158491127638 (`ead7da9fe`, cancelled) 10:13:50 → 10:50:19 = 36 min 29 s, przerwany, bez końca kroku) przy limicie 90 min (`rust-engine.yml:131`). Przy kolejnych testach monitorować.
 
 ---
 
@@ -197,8 +199,8 @@ Błąd dotyczy backendu dx12, czyli tylko targetu Windows. Żaden job CI nie kom
 
 ## Metoda i ograniczenia
 
-- Odczyty CI: `gh api` (GET) w 11:11:17Z. Stan CI zmienia się w czasie. Przebieg 51313722316 jest w toku.
+- Odczyty CI: `gh api` (GET) w 11:11:17Z (K1, K2) oraz korekta w 11:36:46Z (51313722316 anulowany, 51320021151 w toku). Stan CI zmienia się w czasie.
 - K2: skrypt `k2.py` uruchomiony `python3 -I`, logi z `/tmp/claude-0/s/978716030049/scratchpad/d5-odczyt-logs/` i `.../fc-k1/`.
 - Nie uruchomiono: rerunów, `cargo test`, `cargo check` na S-tip, natywnej aplikacji Tauri, `x86_64-pc-windows-gnu`, bundla MSI/NSIS.
 - Nie zmieniano kodu, workflow ani `gra/`. Pliki w `runs/` tematu.
-- Wynik FC r1 dla S-cargo-default (195/91/0 errors) nie został odtworzony w r2. Oznaczono to jako wynik zgłoszony.
+- Wynik FC r1 dla S-cargo-default (195/91/0 errors) był bez logu w r1; FC r2 odtworzył go na 03686664d (195 Compiling, 91 Checking wg logu, 0 errors). Liczba 90 w raporcie FC r2 nie zgadza się z tym logiem.
