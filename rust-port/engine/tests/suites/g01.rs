@@ -103,3 +103,5 @@ mod p4_1i5a_move_shot;
 mod p4_1i5b_siege_actions;
 #[path = "../p4_1i5b_support.rs"]
 mod p4_1i5b_support;
+#[path = "../p4_1i6_dlugi.rs"]
+mod p4_1i6_dlugi;

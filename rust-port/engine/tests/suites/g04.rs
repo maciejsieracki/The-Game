@@ -7,12 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_8h2_capital_labels.rs"]
-mod p6_8h2_capital_labels;
-#[path = "../p6_8h2_society_inputs.rs"]
-mod p6_8h2_society_inputs;
-#[path = "../p6_8h_access.rs"]
-mod p6_8h_access;
 #[path = "../p6_8i_pick.rs"]
 mod p6_8i_pick;
 #[path = "../p6_8i_relief.rs"]
@@ -103,3 +97,11 @@ mod p6_dyplo_multiwar_peace;
 mod p6_dyplomacja_multiwar3_d;
 #[path = "../p6_dyplomacja_multiwar3_e.rs"]
 mod p6_dyplomacja_multiwar3_e;
+#[path = "../p6_dyplomacja_multiwar3_f.rs"]
+mod p6_dyplomacja_multiwar3_f;
+#[path = "../p6_dyplomacja_multiwar3_g.rs"]
+mod p6_dyplomacja_multiwar3_g;
+#[path = "../p6_dyplomacja_profil_wojny_pokoju.rs"]
+mod p6_dyplomacja_profil_wojny_pokoju;
+#[path = "../p6_dyplomacja_truce_aggressor.rs"]
+mod p6_dyplomacja_truce_aggressor;

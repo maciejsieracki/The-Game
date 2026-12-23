@@ -7,24 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_repin_wojna_a_leadership.rs"]
-mod p6_repin_wojna_a_leadership;
-#[path = "../p6_repin_wojna_a_promotion.rs"]
-mod p6_repin_wojna_a_promotion;
-#[path = "../p6_repin_wojna_b_ai_general.rs"]
-mod p6_repin_wojna_b_ai_general;
-#[path = "../p6_repin_wojna_b_army_consolidation.rs"]
-mod p6_repin_wojna_b_army_consolidation;
-#[path = "../p6_repin_wojna_c_move_range.rs"]
-mod p6_repin_wojna_c_move_range;
-#[path = "../p6_repin_wojna_c_war_brake.rs"]
-mod p6_repin_wojna_c_war_brake;
-#[path = "../p6_repin_wojna_d_engage.rs"]
-mod p6_repin_wojna_d_engage;
-#[path = "../p6_repin_wojna_d_vectors.rs"]
-mod p6_repin_wojna_d_vectors;
-#[path = "../p6_sesja_ai_a.rs"]
-mod p6_sesja_ai_a;
 #[path = "../p6_sesja_ai_b.rs"]
 mod p6_sesja_ai_b;
 #[path = "../p6_sesja_ai_c_players.rs"]
@@ -103,3 +85,23 @@ mod p6_siege_transfer_effects_q4;
 mod p6_siege_transfer_prod;
 #[path = "../p6_siege_transfer_q5.rs"]
 mod p6_siege_transfer_q5;
+#[path = "../p6_siege_wonder_watch.rs"]
+mod p6_siege_wonder_watch;
+#[path = "../p6_siege_wonder_wrappers.rs"]
+mod p6_siege_wonder_wrappers;
+#[path = "../p6_siege_wylom_tower.rs"]
+mod p6_siege_wylom_tower;
+#[path = "../p6_stan_ulepszenia.rs"]
+mod p6_stan_ulepszenia;
+#[path = "../p6_stan_ulepszenia_border.rs"]
+mod p6_stan_ulepszenia_border;
+#[path = "../p6_stan_ulepszenia_territory.rs"]
+mod p6_stan_ulepszenia_territory;
+#[path = "../p6_state_src.rs"]
+mod p6_state_src;
+#[path = "../p6_szturm_odznaczenie.rs"]
+mod p6_szturm_odznaczenie;
+#[path = "../p6_tickdiplo.rs"]
+mod p6_tickdiplo;
+#[path = "../p6_tower_target.rs"]
+mod p6_tower_target;
