@@ -63,6 +63,7 @@ pub mod plates;
 pub mod quality;
 pub mod rivers;
 pub mod session_map;
+pub mod siege_cache;
 pub mod sky;
 pub mod sprites;
 pub mod terrain;
@@ -113,6 +114,7 @@ pub use session_map::{
     session_object_batches, session_object_batches_with, session_sky_batches,
     session_world_batches, SessionDraw, SessionMapStats,
 };
+pub use siege_cache::SiegeBatchCache;
 pub use sky::{sky_decor_batches, sky_map_span, SKY_LABEL};
 pub use sprites::{
     canvas_texture, city_badge_sprites, export_sprite_batches, glyph_texture, SpriteDraw,

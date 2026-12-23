@@ -306,6 +306,26 @@ impl TerrainPickScene {
     pub fn top_y_at(&self, h: HexCoord) -> f64 {
         self.top_y.get(&h).copied().unwrap_or(0.0)
     }
+
+    /// A pick scene from already placed meshes (e.g. the render layers of the
+    /// native window, [`crate::view::MapScene::terrain_pick_scene`]) and the
+    /// `topYAt` of every map hex.
+    ///
+    /// # Panics
+    /// When `meshes` and `kinds` differ in length.
+    #[must_use]
+    pub fn from_parts(
+        meshes: Vec<InstancedPickMesh>,
+        kinds: Vec<TerrainMeshKind>,
+        top_y: HashMap<HexCoord, f64>,
+    ) -> Self {
+        assert_eq!(meshes.len(), kinds.len(), "one kind per mesh");
+        Self {
+            meshes,
+            kinds,
+            top_y,
+        }
+    }
 }
 
 fn instance_matrix(position: Vec3, yaw: f64) -> [f32; 16] {

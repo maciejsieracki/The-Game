@@ -1852,6 +1852,28 @@ impl PlayableGame {
         Ok(())
     }
 
+    /// R-CLAUDE-R3D-ZAZNACZENIE-B: web `clearPlayerUnitSelection(force = false)`
+    /// (`main.ts:7090-7106` @ `07d2fbd72`): `clearPlannedMarch(selectedId, false)` (a
+    /// march-then-attack order survives), then `selectedId = null`. No selection: no change.
+    pub fn clear_selection(&mut self) {
+        let Some(selected) = self.state.selected_unit_id else {
+            return;
+        };
+        if let Some(id) = self
+            .state
+            .units
+            .iter()
+            .find(|unit| unit.id.get() == selected)
+            .map(|unit| unit.id)
+        {
+            self.state.clear_planned_march_for_unit(id, false);
+        }
+        for unit in &mut self.state.units {
+            unit.selected = false;
+        }
+        self.state.selected_unit_id = None;
+    }
+
     /// Komenda `move_unit { unit_id, destination }` bez jawnego celu ataku; patrz
     /// [`PlayableGame::move_unit_with_attack`].
     pub fn move_unit(

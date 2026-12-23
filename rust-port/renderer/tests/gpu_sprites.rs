@@ -482,3 +482,72 @@ mod plates {
         assert!(changed_bbox(&a).is_some());
     }
 }
+
+/// R-CLAUDE-R3D-ZAZNACZENIE-B: `_makePathTurnLabelSprite(text)`
+/// (`units.ts:6686-6711` @ `07d2fbd72`): a 128 x 48 canvas, transparent
+/// outside the rounded box, the dark `rgba(8,12,22,0.88)` fill inside, the
+/// gold outline and light text pixels; the route of a `MapUnitRenderer`
+/// with turn stops yields one sprite per stop (`depthTest: false`,
+/// `renderOrder 12`, `scale (0.55, 0.22)`). CPU only.
+#[test]
+fn route_turn_label_canvas_and_sprites() {
+    use civ_renderer::gpu::sprites::{path_turn_label_texture, route_label_sprites};
+    use civ_renderer::map_units::{MapUnitRenderer, PathRouteOptions, TurnStop};
+    use civ_renderer::pick::hex::HexCoord;
+    let t = path_turn_label_texture("3").expect("canvas");
+    assert_eq!((t.width, t.height), (128, 48));
+    assert!(t.flip_y && t.mipmaps && !t.srgb);
+    let px = |x: u32, y: u32| {
+        let i = ((y * t.width + x) * 4) as usize;
+        [t.rgba[i], t.rgba[i + 1], t.rgba[i + 2], t.rgba[i + 3]]
+    };
+    assert_eq!(px(0, 0)[3], 0, "outside the box");
+    let fill = px(20, 24);
+    assert!(fill[0] <= 12 && fill[1] <= 16 && fill[2] <= 26, "{fill:?}");
+    assert!((215..=230).contains(&fill[3]), "alpha 0.88: {fill:?}");
+    let gold = px(64, 4);
+    assert!(
+        gold[0] > 150 && gold[1] > 100 && gold[3] > 100,
+        "outline {gold:?}"
+    );
+    let light = t
+        .rgba
+        .chunks_exact(4)
+        .filter(|p| p[0] > 200 && p[1] > 190 && p[2] > 140 && p[3] > 200)
+        .count();
+    assert!(light > 20, "text pixels: {light}");
+
+    let mut units = MapUnitRenderer::new(std::iter::empty());
+    let hexes = [
+        HexCoord::new(2, 2),
+        HexCoord::new(3, 2),
+        HexCoord::new(4, 2),
+        HexCoord::new(5, 2),
+    ];
+    units.set_path_route(
+        &hexes,
+        &PathRouteOptions {
+            turn_label: None,
+            turn_stops: vec![
+                TurnStop {
+                    hex: HexCoord::new(3, 2),
+                    turn: 1,
+                },
+                TurnStop {
+                    hex: HexCoord::new(5, 2),
+                    turn: 2,
+                },
+            ],
+        },
+    );
+    let route = units.path_route().expect("route");
+    let sprites = route_label_sprites(route).expect("sprites");
+    assert_eq!(sprites.len(), 2);
+    for (s, want) in sprites.iter().zip(["1", "2"]) {
+        assert!(s.label.ends_with(&format!(":{want}")), "{}", s.label);
+        assert!(!s.depth_test);
+        assert_eq!(s.render_order, 12);
+        let [sx, sy] = s.world_scale();
+        assert!((sx - 0.55).abs() < 1e-9 && (sy - 0.22).abs() < 1e-9);
+    }
+}

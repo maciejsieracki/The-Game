@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 23] = [
+const COMMAND_KINDS: [&str; 24] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -55,6 +55,7 @@ const COMMAND_KINDS: [&str; 23] = [
     "found_first_city",
     "get_field_power",
     "get_tile_yield",
+    "clear_selection",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -84,6 +85,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::FoundFirstCity { .. } => 20,
         EngineCommand::GetFieldPower { .. } => 21,
         EngineCommand::GetTileYield { .. } => 22,
+        EngineCommand::ClearSelection => 23,
     }
 }
 
@@ -170,7 +172,55 @@ fn every_command() -> Vec<EngineCommand> {
         },
         EngineCommand::GetFieldPower { unit_ids: vec![1] },
         EngineCommand::GetTileYield { q: 1, r: 1 },
+        EngineCommand::ClearSelection,
     ]
+}
+
+/// R-CLAUDE-R3D-ZAZNACZENIE-B: `clear_selection` (web `clearPlayerUnitSelection`,
+/// `main.ts:7090-7106` @ `07d2fbd72`) clears `selectedId` in the session state, so a later read
+/// (the 3D window refresh) keeps it cleared; the mock without a session rejects it explicitly.
+#[test]
+fn clear_selection_clears_the_session_selection_for_good() {
+    let encoded = serde_json::to_value(EngineCommand::ClearSelection).expect("serialize");
+    assert_eq!(encoded, json!({"kind": "clear_selection"}));
+    let mut mock = EngineBridge::new(MockEngineAdapter::default());
+    let err = mock
+        .handle(BridgeRequest::new(
+            "no-session",
+            EngineCommand::ClearSelection,
+        ))
+        .expect_err("mock without a session");
+    assert_eq!(err.code, BridgeErrorCode::EngineRejected);
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
+    bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("create_session");
+    bridge
+        .handle(BridgeRequest::new(
+            "select",
+            EngineCommand::SelectUnit { unit_id: 1 },
+        ))
+        .expect("select_unit");
+    assert_eq!(bridge.adapter().state().selected_unit_id, Some(1));
+    bridge
+        .handle(BridgeRequest::new("clear", EngineCommand::ClearSelection))
+        .expect("clear_selection");
+    let state = bridge.adapter().state();
+    assert_eq!(state.selected_unit_id, None);
+    assert!(state.units.iter().all(|u| !u.selected), "no unit flagged");
+    let read = bridge
+        .handle(BridgeRequest::new("read", EngineCommand::GetState))
+        .expect("get_state");
+    assert_eq!(state_from(&read.response.result).selected_unit_id, None);
+    // Clearing twice is a no-op, not an error.
+    bridge
+        .handle(BridgeRequest::new("again", EngineCommand::ClearSelection))
+        .expect("clear twice");
 }
 
 /// R-RUSTPORT-P6-K5LOOP-WIRING-B-Q1: the siege battle commands are additive (wire shape fixed here) and
@@ -1519,10 +1569,66 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
     // CIV3: second command `render_session` (first map/frame for a created session), same shape.
     assert!(TAURI_SHELL.contains("#[tauri::command]\nfn render_session("));
     assert!(!TAURI_SHELL.contains("pub fn render_session"));
-    assert_eq!(TAURI_SHELL.matches("#[tauri::command]").count(), 2);
+    // R-CLAUDE-R3D-SHELL-KONTRAKT-20261222: the full, explicit set of shell commands (not just a
+    // count). Engine gameplay still goes through the single `engine_command` dispatch; the rest are
+    // shell-only: `render_session` (first frame), map-view settings and the 3D window (`map3d`)
+    // input/focus commands. None of them carries an `EngineCommand`.
+    let shell_commands: Vec<&str> = TAURI_SHELL
+        .split("#[tauri::command]")
+        .skip(1)
+        .map(|rest| {
+            let after_fn = rest
+                .split_once("fn ")
+                .expect("#[tauri::command] followed by fn")
+                .1;
+            let end = after_fn
+                .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                .expect("command name end");
+            &after_fn[..end]
+        })
+        .collect();
+    assert_eq!(
+        shell_commands,
+        [
+            "engine_command",
+            "render_session",
+            "get_map_view",
+            "set_map_view",
+            "focus_map3d",
+            "gpu3d_input",
+        ]
+    );
+    for name in &shell_commands {
+        assert!(
+            !TAURI_SHELL.contains(&format!("pub fn {name}")),
+            "shell command {name} must stay private"
+        );
+    }
+    // Engine commands still go through the one dispatch: only `engine_command` calls the engine
+    // `handle`, and the shell-only commands never build an `EngineCommand` themselves.
+    for (name, body) in TAURI_SHELL.split("#[tauri::command]").skip(1).map(|rest| {
+        let body = &rest[..rest.find("\n}\n").expect("command body end")];
+        let name = shell_commands
+            .iter()
+            .find(|name| body.contains(&format!("fn {name}")))
+            .expect("known command");
+        (*name, body)
+    }) {
+        assert_eq!(
+            body.contains(".handle("),
+            name == "engine_command",
+            "only engine_command dispatches to the engine ({name})"
+        );
+        if name != "engine_command" && name != "render_session" {
+            assert!(
+                !body.contains("EngineCommand::"),
+                "{name} must not issue engine commands"
+            );
+        }
+    }
     // The handler list is parsed whitespace-insensitively (rustfmt may wrap the macro over lines).
-    // Engine contract commands come first; the only other allowed entries are the explicit
-    // `settings::` language commands (I18N-JEZYK-A), not part of the engine bridge contract.
+    // Engine contract commands come first, then the explicit `settings::` language commands
+    // (I18N-JEZYK-A) and the shell-only map-view / 3D window commands.
     let handlers_start = TAURI_SHELL
         .find("generate_handler![")
         .expect("generate_handler! invocation")
@@ -1542,10 +1648,16 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
             "render_session",
             "settings::get_language_setting",
             "settings::set_language_setting",
+            "get_map_view",
+            "set_map_view",
+            "focus_map3d",
+            "gpu3d_input",
         ]
     );
     assert!(TAURI_SHELL.contains("event.channel()"));
-    assert!(TAURI_SHELL.contains("app.emit("));
+    // Exactly one event emission: the engine event channel (no shell-private events).
+    assert_eq!(TAURI_SHELL.matches(".emit(").count(), 1);
+    assert!(TAURI_SHELL.contains("app.emit(event.channel(), event)"));
     assert!(TAURI_SHELL.contains(TAURI_COMMAND));
     assert!(TAURI_SHELL.contains(EVENT_STATE_CHANGED));
 }

@@ -37,15 +37,17 @@ use civ_renderer::gpu::draw::{render_batches_with, render_batches_with_target};
 use civ_renderer::gpu::sprites::export_sprite_batches;
 use civ_renderer::gpu::{
     city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
-    map_scene_river_batches, map_scene_terrain_batches, map_scene_territory_batches, scene_batches,
-    unit_batches, unit_overlay_batches, unit_plate_batches, wgpu, FrameEffects, GpuContext,
-    MeshBatch, QualityEffects, RgbaImage, SceneLights,
+    map_scene_river_batches, map_scene_terrain_batches, map_scene_territory_batches, unit_batches,
+    unit_overlay_batches, unit_plate_batches, wgpu, FrameEffects, GpuContext, MeshBatch,
+    QualityEffects, RgbaImage, SceneLights, SiegeBatchCache,
 };
+use civ_renderer::pick::accel::{ray_to_hex_indexed, TerrainPickIndex};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::{ClientRect, HexCoord};
+use civ_renderer::pick::terrain::TerrainPickScene;
 use civ_renderer::rivers::{RiverRibbons, DEFAULT_RIVER_RENDER_STAGE};
 use civ_renderer::session_map::rivers::river_ribbons_of_view;
-use civ_renderer::view::MapUiState;
+use civ_renderer::view::{FogSets, MapUiState};
 
 use crate::bridge::{CivEngineAdapter, EngineBridge};
 use crate::EngineBridgeRenderSource;
@@ -82,6 +84,24 @@ pub struct SessionScene {
     /// (`beginOnboardingFoundCity`, `main.ts:16419-16422`), `None` once the
     /// seat owns a city.
     start_focus: Option<(i32, i32)>,
+    /// Terrain pick list of the drawn terrain and its grid
+    /// (R-CLAUDE-R3D-PICK-TEREN), keyed by the fog of the last frame.
+    pick: Mutex<PickCache>,
+    /// Siege marker batches, rebuilt only when the sieges change.
+    siege_cache: Mutex<SiegeBatchCache>,
+}
+
+/// The pick list of the drawn terrain and its grid. The terrain meshes of a
+/// [`SessionScene`] are built once (a new `mapDetailQuality` builds a new
+/// scene), so the list only changes with the fog of the applied frame
+/// (hidden hexes are zeroed): a frame that only moves the hover / route
+/// preview (cursor move, `set_hover_hex`) keeps the index
+/// (R-CLAUDE-R3D-ZAZNACZENIE-B r4).
+#[derive(Default)]
+struct PickCache {
+    key: Option<Option<(FogSets, bool)>>,
+    built: Option<(TerrainPickScene, TerrainPickIndex)>,
+    builds: u64,
 }
 
 /// `zoomFlags` of the camera distance `dist` within `(min_dist, max_dist)`
@@ -211,6 +231,8 @@ impl SessionScene {
             chips: CityStatChips::new(None),
             badge_textures: HashMap::new(),
             start_focus,
+            pick: Mutex::new(PickCache::default()),
+            siege_cache: Mutex::new(SiegeBatchCache::new()),
         };
         scene.sync_selection()?;
         scene.sync_badges(false)?;
@@ -342,15 +364,118 @@ impl SessionScene {
                 .map_err(paint)?,
             );
         }
-        for (city_id, marker) in &scene.sieges().markers {
-            let label = format!("siege:{city_id}");
-            out.extend(scene_batches(&marker.model, &label));
-            let export = marker.model.export_gpu(None);
-            out.extend(
-                export_sprite_batches(&export, &label, camera, width, height).map_err(paint)?,
-            );
-        }
+        let mut sieges = self
+            .siege_cache
+            .lock()
+            .map_err(|_| "siege cache lock poisoned".to_owned())?;
+        out.extend(
+            sieges
+                .batches(scene.sieges(), camera, width, height)
+                .map_err(paint)?,
+        );
         Ok(out)
+    }
+
+    /// The turn labels over the route preview of the selected unit
+    /// (R-CLAUDE-R3D-ZAZNACZENIE-B; `setPathRoute(hexes, { turnStops })`,
+    /// `main.ts:31175-31206`, sprites of `_makePathTurnLabelSprite`,
+    /// `units.ts:6666-6711` @ `07d2fbd72`): one billboard per turn stop of
+    /// `overlays.pathRoute`, for `camera` on a `width` x `height` viewport.
+    /// Empty without a route.
+    ///
+    /// # Errors
+    ///
+    /// When a label cannot be painted or the scene was not built.
+    pub fn route_label_batches(
+        &self,
+        camera: &PickCamera,
+        width: u32,
+        height: u32,
+    ) -> Result<Vec<MeshBatch>, String> {
+        let Some(route) = self.scene()?.units().path_route() else {
+            return Ok(Vec::new());
+        };
+        let sprites = civ_renderer::gpu::sprites::route_label_sprites(route)
+            .map_err(|e| format!("route turn label: {e:?}"))?;
+        Ok(sprites
+            .iter()
+            .map(|s| s.batch(camera, width, height))
+            .collect())
+    }
+
+    /// How many times the terrain pick index was built (cache diagnostics).
+    #[must_use]
+    pub fn pick_index_builds(&self) -> u64 {
+        self.pick.lock().map_or(0, |c| c.builds)
+    }
+
+    /// How many times the siege marker data was rebuilt (cache diagnostics).
+    #[must_use]
+    pub fn siege_rebuilds(&self) -> u64 {
+        self.siege_cache.lock().map_or(0, |c| c.rebuilds())
+    }
+
+    /// The map hex under the window point `(client_x, client_y)` (CSS
+    /// pixels of `rect`) for `camera`: `pixelToHex` with
+    /// `terrainPickMeshes` (`input/picker.ts:195-249`, pin `07d2fbd72`)
+    /// over the drawn terrain (prisms + mountain / hill solids under the
+    /// fog of the last frame), so a cursor on the slope of a hill picks
+    /// that hill and not the hex behind it. The pick list and its grid are
+    /// rebuilt only after a new frame. `None` when the ray misses the map.
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn pick_hex(
+        &self,
+        camera: &PickCamera,
+        rect: &ClientRect,
+        client_x: f64,
+        client_y: f64,
+    ) -> Result<Option<HexCoord>, String> {
+        let scene = self.scene()?;
+        let matrices = camera.matrices(rect.width, rect.height);
+        let Some(ray) = matrices.ray_from_client(client_x, client_y, rect) else {
+            return Ok(None);
+        };
+        let mut cache = self
+            .pick
+            .lock()
+            .map_err(|_| "pick cache lock poisoned".to_owned())?;
+        let fog = scene.last_fog();
+        let same = cache
+            .key
+            .as_ref()
+            .is_some_and(|k| k.as_ref().map(|(f, r)| (f, *r)) == fog);
+        if cache.built.is_none() || !same {
+            // The window draws the solids at every zoom (no styledDecor gate).
+            let pick_scene = scene.terrain_pick_scene(true);
+            let index = TerrainPickIndex::build(&pick_scene);
+            cache.built = Some((pick_scene, index));
+            cache.key = Some(fog.map(|(f, r)| (f.clone(), r)));
+            cache.builds += 1;
+        }
+        let Some((pick_scene, index)) = cache.built.as_ref() else {
+            return Ok(None);
+        };
+        let pick = ray_to_hex_indexed(&ray, pick_scene, index);
+        Ok(pick.map(|p| p.hex).filter(|h| self.hexes.contains(h)))
+    }
+
+    /// `selectedId` the last frame was asked with.
+    #[must_use]
+    pub fn selected_unit(&self) -> Option<u64> {
+        self.client.ui().frame_ui.selected_unit_id
+    }
+
+    /// The hover hex the last frame was asked with (`hoverKey`).
+    #[must_use]
+    pub fn hover_hex(&self) -> Option<HexCoord> {
+        self.client
+            .ui()
+            .frame_ui
+            .hover
+            .map(|p| HexCoord::new(i32::from(p.x()), i32::from(p.y())))
     }
 
     /// Re-reads the frame of the same session after a state change.
@@ -1449,6 +1574,22 @@ mod tests {
             .apply(&inputs)
             .expect("apply");
         let alerts = scene.city_alert_batches(&camera, w, h).expect("alerts");
+        // R-CLAUDE-R3D-PICK-TEREN: the siege marker data is built once per
+        // siege state; further frames (also with another camera) reuse it.
+        let rebuilds = scene.siege_rebuilds();
+        let moved = PickCamera {
+            dist: 14.0,
+            ..camera
+        };
+        for cam in [&camera, &moved, &camera] {
+            let again = scene.city_alert_batches(cam, w, h).expect("alerts");
+            assert_eq!(again.len(), alerts.len());
+        }
+        assert_eq!(
+            scene.siege_rebuilds(),
+            rebuilds,
+            "0 rebuilds of the siege markers without a state change"
+        );
         let labels: Vec<&str> = alerts.iter().map(|b| b.label.as_str()).collect();
         eprintln!("alert batches: {labels:?}");
         assert!(
@@ -1655,6 +1796,258 @@ mod tests {
         assert_eq!(count(&cleared, SELECTION_LABEL), 0);
         assert_eq!(count(&cleared, HIGHLIGHT_LABEL), 0);
         assert_eq!(count(&cleared, ROUTE_LABEL), 0);
+    }
+
+    /// R-CLAUDE-R3D-ZAZNACZENIE-B on a 168x120 session after the first
+    /// city: (1) the turn labels of the route preview (one sprite per turn
+    /// stop, text = turn number, `units.ts:6666-6711`), (2) the window
+    /// cursor picks the hover hex (`pick_hex` -> `set_hover_hex`, route to
+    /// the hex under the cursor), (3) `EngineCommand::ClearSelection`
+    /// clears the overlays for good (a later refresh keeps them cleared).
+    /// With `CIV_GPU3D_SELECTION_DIR` the frame with the labels is written
+    /// there (`selection-turns.png`, `selection-cleared.png`).
+    #[test]
+    #[allow(clippy::too_many_lines)]
+    fn window_route_turn_labels_hover_pick_and_clear_selection() {
+        use civ_renderer::gpu::sprites::ROUTE_TURN_LABEL;
+        use civ_renderer::gpu::{HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL};
+        let (engine, generation) = engine_with_session();
+        let send = |cmd: EngineCommand| {
+            engine
+                .lock()
+                .expect("engine lock")
+                .handle(BridgeRequest::new("gpu3d-test", cmd))
+                .map(|_| ())
+        };
+        send(EngineCommand::FoundFirstCity { position: None }).expect("FoundFirstCity");
+        let mut scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        assert_eq!(scene.map_size(), (168, 120));
+        let frame = scene.client.last_frame().expect("frame").clone();
+        let me = frame.viewer.owner_id;
+        let unit = frame
+            .units
+            .iter()
+            .find(|u| u.owner_id == me)
+            .expect("a player unit")
+            .clone();
+        send(EngineCommand::SelectUnit {
+            unit_id: unit.id.get(),
+        })
+        .expect("SelectUnit");
+        scene.refresh().expect("refresh");
+        assert_eq!(scene.selected_unit(), Some(unit.id.get()));
+        let (w, h) = (1280u32, 800u32);
+        let map_size = scene.map_size();
+        let camera_at = |q: i32, r: i32| {
+            let (x, z) = civ_renderer::pick::hex::axial_to_world(
+                HexCoord::new(q, r),
+                civ_renderer::pick::hex::HEX_R,
+            );
+            PickCamera {
+                target_x: x,
+                target_z: z,
+                dist: 14.0,
+                ..world_camera(map_size, w, h)
+            }
+        };
+
+        // (1) A hover hex a few turns away: one label per turn stop.
+        let mut multi = None;
+        'search: for d in 3..=8 {
+            for (dq, dr) in [(d, 0), (-d, 0), (0, d), (0, -d), (d, -d), (-d, d)] {
+                let target = HexCoord::new(unit.hex.q + dq, unit.hex.r + dr);
+                if !scene.hexes.contains(&target) {
+                    continue;
+                }
+                scene.set_hover_hex(Some(target)).expect("hover");
+                let f = scene.client.last_frame().expect("frame");
+                if let Some(route) = f.overlays.path_route.as_ref() {
+                    if route.turn_stops.len() >= 2 {
+                        multi = Some((target, route.clone()));
+                        break 'search;
+                    }
+                }
+            }
+        }
+        let (target, route) = multi.expect("a route of two or more turns");
+        let camera = camera_at(target.q, target.r);
+        let labels = scene
+            .route_label_batches(&camera, w, h)
+            .expect("route labels");
+        let want: Vec<String> = route
+            .turn_stops
+            .iter()
+            .map(|s| s.turn.to_string())
+            .collect();
+        let got: Vec<String> = labels
+            .iter()
+            .map(|b| {
+                assert!(b.label.starts_with(ROUTE_TURN_LABEL), "{}", b.label);
+                b.label.rsplit(':').next().unwrap_or_default().to_owned()
+            })
+            .collect();
+        eprintln!(
+            "route to {target:?}: {} hexes, turn labels {got:?}",
+            route.hexes.len()
+        );
+        assert_eq!(got, want, "one label per turn stop, text = turn");
+        assert_eq!(
+            labels.len(),
+            route.turn_stops.len(),
+            "label count == turns of the route"
+        );
+        let last_turn = route.turn_stops.last().map(|s| s.turn).expect("stops");
+        assert!(last_turn >= 2, "a multi-turn route");
+        assert!(labels.iter().all(|b| !b.material.depth_test));
+        assert!(labels.iter().all(|b| b.render_order == 12));
+
+        // (2) The cursor in the middle of a window looking at a hex picks it.
+        let rect = ClientRect {
+            left: 0.0,
+            top: 0.0,
+            width: f64::from(w),
+            height: f64::from(h),
+        };
+        let other = route.hexes[route.hexes.len() / 2];
+        let other = HexCoord::new(other.q, other.r);
+        let picked = scene
+            .pick_hex(
+                &camera_at(other.q, other.r),
+                &rect,
+                f64::from(w) / 2.0,
+                f64::from(h) / 2.0,
+            )
+            .expect("pick");
+        assert_eq!(picked, Some(other), "cursor at the screen centre");
+        assert_eq!(
+            scene
+                .pick_hex(&camera_at(other.q, other.r), &rect, -5000.0, -5000.0)
+                .expect("pick"),
+            None,
+            "off the map: no hover"
+        );
+        scene.set_hover_hex(picked).expect("hover from the cursor");
+        let hovered = scene.client.last_frame().expect("frame").clone();
+        let r2 = hovered
+            .overlays
+            .path_route
+            .expect("route to the picked hex");
+        assert_eq!(
+            r2.hexes.last().map(|h| (h.q, h.r)),
+            Some((other.q, other.r))
+        );
+        assert_eq!(scene.hover_hex(), Some(other));
+
+        // Frames: route with turn labels.
+        scene.set_hover_hex(Some(target)).expect("hover back");
+        let zoom = super::initial_zoom_flags();
+        let mut objects = scene.object_batches(&zoom).expect("objects");
+        objects.extend(scene.route_label_batches(&camera, w, h).expect("labels"));
+
+        // (3) ClearSelection: overlays gone, and a refresh keeps them gone.
+        send(EngineCommand::ClearSelection).expect("ClearSelection");
+        scene.refresh().expect("refresh after ClearSelection");
+        scene.refresh().expect("second refresh");
+        assert_eq!(scene.selected_unit(), None);
+        let count = |b: &[MeshBatch], p: &str| b.iter().filter(|x| x.label.starts_with(p)).count();
+        let cleared = scene.object_batches(&zoom).expect("objects");
+        assert_eq!(count(&cleared, SELECTION_LABEL), 0);
+        assert_eq!(count(&cleared, HIGHLIGHT_LABEL), 0);
+        assert_eq!(count(&cleared, ROUTE_LABEL), 0);
+        assert!(scene
+            .route_label_batches(&camera, w, h)
+            .expect("labels")
+            .is_empty());
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d route turn labels frame]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        let img_turns = scene.render(&ctx, w, h, &objects, &camera).expect("turns");
+        let img_cleared = scene
+            .render(&ctx, w, h, &cleared, &camera)
+            .expect("cleared");
+        if let Ok(dir) = std::env::var("CIV_GPU3D_SELECTION_DIR") {
+            let dir = std::path::Path::new(&dir);
+            img_turns
+                .save_png(&dir.join("selection-turns.png"))
+                .expect("png");
+            img_cleared
+                .save_png(&dir.join("selection-cleared.png"))
+                .expect("png");
+        }
+        let diff = img_turns
+            .data
+            .chunks_exact(4)
+            .zip(img_cleared.data.chunks_exact(4))
+            .filter(|(a, b)| a != b)
+            .count();
+        eprintln!("pixels changed by the route + turn labels: {diff}");
+        assert!(diff > 1000, "route and labels drawn: {diff}");
+    }
+
+    /// The window loop: Escape clears the selection in the engine, a cursor
+    /// move with nothing selected leaves no hover.
+    #[test]
+    fn window_escape_clears_the_engine_selection() {
+        let (engine, generation) = engine_with_session();
+        let send = |cmd: EngineCommand| {
+            engine
+                .lock()
+                .expect("engine lock")
+                .handle(BridgeRequest::new("gpu3d-test", cmd))
+                .map(|_| ())
+        };
+        send(EngineCommand::FoundFirstCity { position: None }).expect("FoundFirstCity");
+        let mut scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let frame = scene.client.last_frame().expect("frame").clone();
+        let me = frame.viewer.owner_id;
+        let id = frame
+            .units
+            .iter()
+            .find(|u| u.owner_id == me)
+            .expect("unit")
+            .id
+            .get();
+        send(EngineCommand::SelectUnit { unit_id: id }).expect("select");
+        scene.refresh().expect("refresh");
+        assert_eq!(scene.selected_unit(), Some(id));
+        let mut rig = CameraRig::new(1280, 800);
+        let (mw, mh) = scene.map_size();
+        rig.set_map(mw, mh, generation);
+        let mut world = crate::gpu3d::runtime::test_world(scene);
+        let mut state = crate::gpu3d::pacing::LoopState::new(1280, 800);
+        state.frame_ready();
+        crate::gpu3d::runtime::test_map_input(
+            &mut world,
+            &engine,
+            &rig,
+            &mut state,
+            &WindowInput::KeyDown {
+                key: "Escape".into(),
+            },
+        );
+        assert_eq!(
+            engine
+                .lock()
+                .expect("lock")
+                .adapter()
+                .state()
+                .selected_unit_id,
+            None,
+            "engine selection cleared"
+        );
+        assert_eq!(
+            state.plan(),
+            crate::gpu3d::pacing::FramePlan::Redraw,
+            "redraw after the deselect"
+        );
+        let scene = crate::gpu3d::runtime::test_scene(&world);
+        assert_eq!(scene.selected_unit(), None);
     }
 
     /// R-CLAUDE-R3D-START-WIDOK: a fresh session (the `create_session`
@@ -1914,5 +2307,86 @@ mod tests {
             .count();
         eprintln!("territory px changed: {changed}");
         assert!(changed > 1000, "the border bands are drawn: {changed}");
+    }
+
+    /// R-CLAUDE-R3D-PICK-TEREN-20261222: the window picks the hex under the
+    /// cursor over the drawn terrain meshes (`terrainPickMeshes`,
+    /// `picker.ts:195-249`): on a 168x120 session after the first city,
+    /// the grid pick equals the brute-force web pick for a grid of window
+    /// points, and a cursor aimed at a visible hill / mountain picks it.
+    #[test]
+    fn window_pick_hex_uses_terrain_meshes() {
+        use civ_renderer::pick::hex::axial_to_world;
+        let (engine, generation) = engine_with_session();
+        engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-test",
+                EngineCommand::FoundFirstCity { position: None },
+            ))
+            .expect("FoundFirstCity");
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let (w, h) = (1280u32, 800u32);
+        let rect = ClientRect {
+            left: 0.0,
+            top: 0.0,
+            width: f64::from(w),
+            height: f64::from(h),
+        };
+        let map_scene = scene.scene().expect("scene");
+        let pick_scene = map_scene.terrain_pick_scene(true);
+        let visible = &map_scene.last_fog().expect("fog").0.visible;
+        let hill = pick_scene
+            .kinds
+            .iter()
+            .zip(&pick_scene.meshes)
+            .filter(|(k, _)| !matches!(k, civ_renderer::pick::terrain::TerrainMeshKind::Prism(_)))
+            .flat_map(|(_, m)| m.hexes.iter().flatten().copied())
+            .find(|h| visible.contains(h))
+            .expect("a visible hill or mountain");
+        let (x, z) = axial_to_world(hill, 1.0);
+        let camera = PickCamera {
+            target_x: x,
+            target_z: z,
+            dist: 12.0,
+            ..world_camera(scene.map_size(), w, h)
+        };
+        let picked = scene
+            .pick_hex(&camera, &rect, rect.width / 2.0, rect.height / 2.0)
+            .expect("pick");
+        assert_eq!(picked, Some(hill), "cursor on the hill solid");
+        let matrices = camera.matrices(rect.width, rect.height);
+        let mut n = 0;
+        for py in (0..h).step_by(40) {
+            for px in (0..w).step_by(40) {
+                let (cx, cy) = (f64::from(px) + 0.5, f64::from(py) + 0.5);
+                let ray = matrices.ray_from_client(cx, cy, &rect).expect("ray");
+                let web = civ_renderer::pick::ray_to_hex(&ray, &pick_scene.meshes, &|h| {
+                    pick_scene.top_y_at(h)
+                })
+                .map(|p| p.hex)
+                .filter(|h| scene.hexes.contains(h));
+                assert_eq!(scene.pick_hex(&camera, &rect, cx, cy).expect("pick"), web);
+                n += 1;
+            }
+        }
+        // R-CLAUDE-R3D-ZAZNACZENIE-B r4: one index build for all the cursor
+        // moves; the hover the cursor sets on the hill slope (a new frame,
+        // same fog) keeps the index.
+        assert_eq!(scene.pick_index_builds(), 1, "index built once");
+        scene.set_hover_hex(picked).expect("hover");
+        assert_eq!(scene.hover_hex(), Some(hill), "hover on the hill");
+        for dx in [-30.0, 0.0, 30.0] {
+            let _ = scene
+                .pick_hex(&camera, &rect, rect.width / 2.0 + dx, rect.height / 2.0)
+                .expect("pick");
+        }
+        assert_eq!(
+            scene.pick_hex(&camera, &rect, rect.width / 2.0, rect.height / 2.0),
+            Ok(Some(hill))
+        );
+        assert_eq!(scene.pick_index_builds(), 1, "0 rebuilds on cursor moves");
+        eprintln!("window pick == web pick for {n} points, hill {hill:?}");
     }
 }

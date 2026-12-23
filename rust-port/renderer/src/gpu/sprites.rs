@@ -420,3 +420,84 @@ pub fn city_badge_sprites(
     }
     Ok(out)
 }
+
+/// Label prefix of the route turn labels (`_makePathTurnLabelSprite`).
+pub const ROUTE_TURN_LABEL: &str = "route-turn";
+
+/// The canvas of `_makePathTurnLabelSprite(text)` (`units.ts:6686-6711` @
+/// `07d2fbd72`): 128 x 48, rounded box `rgba(8,12,22,0.88)` with a 2 px
+/// `#e0b24a` outline, `bold 20px Segoe UI, Arial, sans-serif` text
+/// `#f5e6b8` centred at `(64, 25)`; `new THREE.CanvasTexture(canvas)`
+/// (`NoColorSpace`, `flipY`, mipmapped minification).
+///
+/// # Errors
+/// [`RasterError`] when the canvas cannot be created.
+pub fn path_turn_label_texture(text: &str) -> Result<BatchTexture, RasterError> {
+    const W: u32 = 128;
+    const H: u32 = 48;
+    const PAD: f64 = 4.0;
+    let mut ctx = Canvas2dLite::new(W, H)?;
+    ctx.set_fill_style("rgba(8,12,22,0.88)");
+    ctx.set_stroke_style("#e0b24a");
+    ctx.set_line_width(2.0);
+    ctx.begin_path();
+    ctx.round_rect(
+        PAD,
+        PAD,
+        f64::from(W) - PAD * 2.0,
+        f64::from(H) - PAD * 2.0,
+        6.0,
+    )?;
+    ctx.fill();
+    ctx.stroke();
+    ctx.set_fill_style("#f5e6b8");
+    ctx.set_font("bold 20px Segoe UI, Arial, sans-serif");
+    ctx.set_text_align("center");
+    ctx.set_text_baseline("middle");
+    ctx.fill_text(text, f64::from(W) / 2.0, f64::from(H) / 2.0 + 1.0);
+    Ok(BatchTexture {
+        width: W,
+        height: H,
+        rgba: ctx.to_rgba8_straight(),
+        srgb: false,
+        flip_y: true,
+        mipmaps: true,
+    })
+}
+
+/// The label sprites of a route (`setPathRoute` turn stops / `turnLabel`,
+/// `units.ts:6666-6683`): `SpriteMaterial({ map, transparent: true,
+/// depthTest: false })`, `scale (0.55, 0.22, 1)`, `renderOrder = 12`, at
+/// [`crate::map_units::RouteLabel::position`].
+///
+/// # Errors
+/// See [`path_turn_label_texture`].
+pub fn route_label_sprites(
+    route: &crate::map_units::PathRoute,
+) -> Result<Vec<SpriteDraw>, RasterError> {
+    route
+        .labels
+        .iter()
+        .enumerate()
+        .map(|(i, l)| {
+            let world = Mat4::compose(
+                Vec3::new(l.position.0, l.position.1, l.position.2),
+                Quat {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 0.0,
+                    w: 1.0,
+                },
+                Vec3::new(l.scale.0, l.scale.1, 1.0),
+            );
+            let mut s = SpriteDraw::new(
+                format!("{ROUTE_TURN_LABEL}#{i}:{}", l.text),
+                world,
+                Some(path_turn_label_texture(&l.text)?),
+            );
+            s.depth_test = false;
+            s.render_order = l.render_order;
+            Ok(s)
+        })
+        .collect()
+}

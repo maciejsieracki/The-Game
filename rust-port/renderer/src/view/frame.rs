@@ -131,6 +131,7 @@ use crate::models::unit_core::registry::NotYetPorted;
 use crate::models::wonders::WonderRenderer;
 use crate::pick::hex::HexCoord;
 use crate::pick::terrain::Terrain;
+use crate::pick::terrain::TerrainPickScene;
 use crate::terrain::{build_terrain, MapDetailQuality, TerrainScene};
 
 // ------------------------------------------------------------ errors
@@ -448,6 +449,9 @@ pub struct MapScene {
     units: MapUnitRenderer,
     sieges: SiegeMarkerRenderer,
     overlays: Option<OverlayLayers>,
+    /// Number of [`Self::apply`] calls (cache key of derived data such as
+    /// [`Self::terrain_pick_scene`]).
+    applied: u64,
 }
 
 impl MapScene {
@@ -468,6 +472,7 @@ impl MapScene {
             units: map.unit_renderer(),
             sieges: SiegeMarkerRenderer::default(),
             overlays: None,
+            applied: 0,
         }
     }
 
@@ -481,6 +486,7 @@ impl MapScene {
     /// builder); [`FrameError::City`] when `viewer.owner_id` does not fit the
     /// renderer's `i32` (city fog). The state may be partially updated then.
     pub fn apply(&mut self, f: &FrameInputs) -> Result<(), FrameError> {
+        self.applied += 1;
         // 1. syncWonderRender (`main.ts:46139`, `:4316`).
         f.wonders.sync(&mut self.wonders);
         // 2. syncUnitsRender (`:46142`, `:14550-14553`).
@@ -509,6 +515,13 @@ impl MapScene {
         //    (`:16351-16396`).
         f.overlays.units.apply(&mut self.units);
         Ok(())
+    }
+
+    /// How many frames [`Self::apply`] has applied (also counts a failed
+    /// apply, which may have changed part of the state).
+    #[must_use]
+    pub const fn applied_frames(&self) -> u64 {
+        self.applied
     }
 
     /// The terrain prisms (`setFog` state).
@@ -572,6 +585,82 @@ impl MapScene {
     #[must_use]
     pub const fn sieges(&self) -> &SiegeMarkerRenderer {
         &self.sieges
+    }
+
+    /// The terrain pick list of this scene (`terrainPickMeshes`,
+    /// `scene.ts:3682-3695`, pin `07d2fbd72`) built from the **render**
+    /// layers, so the pick sees exactly the drawn geometry: the prism layers
+    /// with their `setFog` matrices (hidden hexes and the roblox ocean hide
+    /// carry `ZERO_MATRIX`), then the mountain and hill solid variants, whose
+    /// instances hidden by `applyTerrainFog` (brightness 0) get
+    /// `ZERO_MATRIX` too. `solids_visible` is `zoomFlags.styledDecor`
+    /// (`mesh.visible` of the solids). `topYAt` = [`MapUnitRenderer::top_y_at`]
+    /// of every prism hex. Instances resolve to their hex
+    /// (`resolveTerrainPick`, `scene.ts:3092`).
+    ///
+    /// Not mirrored: `hideDecorAtHex` on city / wonder hexes (the window
+    /// draw list does not hide those solids either).
+    #[must_use]
+    pub fn terrain_pick_scene(&self, solids_visible: bool) -> TerrainPickScene {
+        use crate::decor::relief::{gora_geometria, wzgorze_geometria};
+        use crate::pick::raycast::{InstancedPickMesh, Side, TriGeometry};
+        use crate::pick::terrain::{zero_matrix, TerrainMeshKind};
+        use std::collections::HashMap;
+
+        let hidden = |h: &HexCoord| match &self.last_fog {
+            Some((f, _)) => f.fog_on && !f.visible.contains(h) && !f.explored.contains(h),
+            None => false,
+        };
+        let terrain = &self.terrain;
+        let mut meshes = Vec::new();
+        let mut kinds = Vec::new();
+        let mut top_y = HashMap::new();
+        for (t, layer) in &terrain.prisms {
+            for h in &layer.hexes {
+                top_y.insert(*h, self.units.top_y_at(*h));
+            }
+            meshes.push(InstancedPickMesh {
+                geometry: TriGeometry::new(
+                    layer.geometry.positions.clone(),
+                    layer.geometry.indices.clone(),
+                ),
+                side: Side::Front,
+                visible: true,
+                matrices: layer.matrices.clone(),
+                hexes: layer.hexes.iter().copied().map(Some).collect(),
+            });
+            kinds.push(TerrainMeshKind::Prism(*t));
+        }
+        let zero = zero_matrix();
+        for (is_gora, layers) in [(true, &terrain.gora), (false, &terrain.wzgorze)] {
+            for l in layers {
+                #[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap)]
+                let v = l.variant as i32;
+                let g = if is_gora {
+                    gora_geometria(v)
+                } else {
+                    wzgorze_geometria(v)
+                };
+                meshes.push(InstancedPickMesh {
+                    geometry: TriGeometry::new(g.mesh.positions.clone(), g.mesh.indices.clone()),
+                    side: Side::Front,
+                    visible: solids_visible,
+                    matrices: l
+                        .matrices
+                        .iter()
+                        .zip(&l.hexes)
+                        .map(|(m, h)| if hidden(h) { zero } else { *m })
+                        .collect(),
+                    hexes: l.hexes.iter().copied().map(Some).collect(),
+                });
+                kinds.push(if is_gora {
+                    TerrainMeshKind::Gora(l.variant)
+                } else {
+                    TerrainMeshKind::Wzgorze(l.variant)
+                });
+            }
+        }
+        TerrainPickScene::from_parts(meshes, kinds, top_y)
     }
 
     /// The overlay groups of the last applied frame (`None` before the first).

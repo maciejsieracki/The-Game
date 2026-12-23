@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-R3D-TEXT-UPPER-20261222 (3D: OPUS low wszystkie etapy)
+KONTEKST: test renderera w text_upper.rs (ok. :96; rust-port/renderer) pada na nowszych toolchainach Rust (tablice Unicode: U+0277, U+027C mają nowe wielkie litery), dlatego WEB-COMPARE-CI przypiął toolchain 1.97.0 w rust-renderer.yml.
+GOAL: NAJPIERW web (pin 07d2fbd72): jak web zamienia tekst plakietek/tabliczek na wielkie litery (toUpperCase w JS — wg Unicode silnika JS). Ustal, czy text_upper ma odwzorowywać konkretną wersję Unicode (wtedy własna tabela niezależna od std, wierna webowi), czy test jest nadmiernie sztywny. Napraw tak, by wynik był deterministyczny niezależnie od wersji toolchaina i zgodny z webem dla znaków występujących w danych gry (nazwy miast/jednostek/cywilizacji z pinu — PL, łacina rozszerzona). NIE zmieniaj rust-renderer.yml (równolegle zmienia go temat CI-SCENY-HIGH); w raporcie podaj, że pin 1.97.0 można zdjąć.
+DOWÓD: test przechodzi na toolchainie 1.97.0 i na najnowszym stable dostępnym w kontenerze (rustup); lista znaków z danych gry, dla których wynik = web toUpperCase (node na pinie).
+ALLOWLISTA: rust-port/renderer/src/**, rust-port/renderer/tests/**, runs/<ID>/.
+BRAMKI: renderer z gpu i bez (oba toolchainy dla testu text_upper), clippy -D warnings, fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany.
