@@ -107,7 +107,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 5. BUNT-OBLEZENIE-SILNIK — bunt/oblężenie wywołane przez silnik (nie wstrzyknięte w DTO) w teście render. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (oblężenie z silnika dowiedzione; buntu żywa sesja nie liczy → D6) -fc rust-port-wip/claude-d3-bunt-oblezenie-fc@66fc70f54
 6. MGLA-DTO-ROZMIAR — rozmiar DTO mgły przy 168x120 po wszystkich dodatkach; limit testu. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-mgla-rozmiar-fc@97ecb861a
 7. DTO-DELTA — przyrostowe aktualizacje render_session (tylko zmienione heksy) jeśli web odświeża częściowo.
-8. ZLOZA-ERA-DTO — złoża zależne od ery (widoczność wg technologii gracza) w DTO jak web. ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223: r3 FC PASS-WITH-NOTES @44ef1afbc; runda 4 (scalenie z wip + wiersz w view_frame_objects.rs) czeka na wolne miejsce
+8. ZLOZA-ERA-DTO — złoża zależne od ery (widoczność wg technologii gracza) w DTO jak web. ⏸ W KOLEJCE runda 4 na pierwsze wolne miejsce: scalenie z wip + wiersz w view_frame_objects.rs; r3 FC PASS-WITH-NOTES @44ef1afbc, nie scalać
 9. GRANICE-DTO-PODPIS — podpis zmian granic w DTO (dla cache GRANICE-CACHE), zgodnie z webem. ✅ ZROBIONE 2026-12-23 bez pracy: podpis granic jest już w rendererze i kliencie (decyzja orkiestratora)
 10. WIOSKI-ZNIKANIE — zdjęcie wioski po wejściu jednostki → DTO (jak web). ↪ D6-31 (decyzja orkiestratora 2026-12-23)
 11. CUDA-PLAC-BUDOWY-DTO  [KOREKTA 2026-12-23: web NIE chowa dekoru na placu budowy (main.ts:5358); cel = tylko DTO placu budowy] — plac budowy cudu i postęp w DTO.
