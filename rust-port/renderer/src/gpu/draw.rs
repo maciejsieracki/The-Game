@@ -1095,13 +1095,18 @@ fn instanced_sort_point(b: &MeshBatch) -> Option<[f64; 3]> {
 /// View depth (clip `z / w`) of the sort point: for a single matrix the
 /// [`MeshBatch::sort_center`] (else the origin) under it; for an instanced
 /// batch with a `sort_center` the centre of the instance bounding sphere
-/// ([`instanced_sort_point`]), else the origin of the first instance.
-fn view_depth(view_proj: &[f32; 16], b: &MeshBatch) -> f64 {
+/// (`instance_point`: [`instanced_sort_point`] or its value kept in an
+/// [`InstanceSphereCache`]), else the origin of the first instance.
+fn view_depth(
+    view_proj: &[f32; 16],
+    b: &MeshBatch,
+    instance_point: impl FnOnce() -> Option<[f64; 3]>,
+) -> f64 {
     let Some(m) = b.matrices.first() else {
         return 0.0;
     };
     let instanced = if b.matrices.len() > 1 && b.sort_center.is_some() {
-        instanced_sort_point(b)
+        instance_point()
     } else {
         None
     };
@@ -1121,16 +1126,111 @@ fn view_depth(view_proj: &[f32; 16], b: &MeshBatch) -> f64 {
     }
 }
 
+/// Whether two `f32` lists hold the same bits. Whole chunks are folded
+/// without a branch per value, so the check is much cheaper than a content
+/// hash (or the sphere itself).
+fn same_bits(a: &[f32], b: &[f32]) -> bool {
+    a.len() == b.len()
+        && a.chunks(256).zip(b.chunks(256)).all(|(a, b)| {
+            a.iter()
+                .zip(b)
+                .fold(0, |d, (x, y)| d | (x.to_bits() ^ y.to_bits()))
+                == 0
+        })
+}
+
+/// One sphere of an [`InstanceSphereCache`] with the inputs it was computed
+/// from.
+#[derive(Debug)]
+struct InstanceSphere {
+    positions: Vec<f32>,
+    matrices: Vec<[f32; 16]>,
+    point: Option<[f64; 3]>,
+    /// Frame number of the last use.
+    used: u64,
+}
+
+/// Sort points of instanced batches kept between frames
+/// (R-CLAUDE-R3D-D1-SFERA-INSTANCJI-CACHE-20261223). three r169 computes
+/// `InstancedMesh.boundingSphere` once per mesh (`WebGLRenderer.projectObject`
+/// / `Frustum.intersectsObject`: only `if (object.boundingSphere === null)`)
+/// and keeps it for the life of the mesh. A [`MeshBatch`] has no identity
+/// between frames, so a sphere belongs to its geometry positions and instance
+/// matrices, compared bit by bit: the same content is never computed again;
+/// other content is another mesh and gets its own sphere. In the web pin
+/// every transparent `InstancedMesh` (`rangeOverlay.ts:68`, battle water
+/// `battleScene.ts:4955`) is likewise replaced, never edited after its first
+/// frame. The one difference from three: `setMatrixAt` on a live mesh leaves
+/// a stale sphere there, here the new matrices are measured.
+#[derive(Debug, Default)]
+pub(super) struct InstanceSphereCache {
+    spheres: Vec<InstanceSphere>,
+    frame: u64,
+    computed: usize,
+}
+
+impl InstanceSphereCache {
+    /// Spheres computed by the last [`Self::draw_order`].
+    pub(super) const fn computed(&self) -> usize {
+        self.computed
+    }
+
+    /// [`draw_order`] of the next frame: spheres of unchanged content are
+    /// reused, those of batches no longer drawn are dropped.
+    fn draw_order(&mut self, batches: &[MeshBatch], view_proj: &[f32; 16]) -> Vec<usize> {
+        self.frame += 1;
+        self.computed = 0;
+        let order = draw_order_by(batches, view_proj, |i| self.point(&batches[i]));
+        let frame = self.frame;
+        self.spheres.retain(|s| s.used == frame);
+        order
+    }
+
+    fn point(&mut self, b: &MeshBatch) -> Option<[f64; 3]> {
+        let known = self.spheres.iter_mut().find(|s| {
+            same_bits(s.matrices.as_flattened(), b.matrices.as_flattened())
+                && same_bits(&s.positions, &b.positions)
+        });
+        if let Some(s) = known {
+            s.used = self.frame;
+            return s.point;
+        }
+        self.computed += 1;
+        let point = instanced_sort_point(b);
+        self.spheres.push(InstanceSphere {
+            positions: b.positions.clone(),
+            matrices: b.matrices.clone(),
+            point,
+            used: self.frame,
+        });
+        point
+    }
+}
+
 /// Draw order of `batches` (see the module docs): indices into `batches`.
 #[must_use]
 pub fn draw_order(batches: &[MeshBatch], view_proj: &[f32; 16]) -> Vec<usize> {
+    draw_order_by(batches, view_proj, |i| instanced_sort_point(&batches[i]))
+}
+
+/// [`draw_order`] with the instance bounding sphere centre of batch `i`
+/// supplied by `instance_point` (called only for transparent batches with
+/// more than one instance and a [`MeshBatch::sort_center`]).
+fn draw_order_by(
+    batches: &[MeshBatch],
+    view_proj: &[f32; 16],
+    mut instance_point: impl FnMut(usize) -> Option<[f64; 3]>,
+) -> Vec<usize> {
     let mut opaque: Vec<usize> = (0..batches.len())
         .filter(|&i| !batches[i].material.transparent)
         .collect();
     opaque.sort_by_key(|&i| batches[i].render_order);
     let mut transparent: Vec<(usize, f64)> = (0..batches.len())
         .filter(|&i| batches[i].material.transparent)
-        .map(|i| (i, view_depth(view_proj, &batches[i])))
+        .map(|i| {
+            let depth = view_depth(view_proj, &batches[i], || instance_point(i));
+            (i, depth)
+        })
         .collect();
     transparent.sort_by(|a, b| {
         batches[a.0]
@@ -1431,7 +1531,9 @@ pub fn render_batches_cached_target(
         instance_count: u32,
     }
     let mut pipelines: HashMap<PipelineKey, wgpu::RenderPipeline> = HashMap::new();
-    let draws: Vec<Gpu> = draw_order(batches, &view_proj)
+    let draws: Vec<Gpu> = cache
+        .spheres
+        .draw_order(batches, &view_proj)
         .into_iter()
         .map(|i| &batches[i])
         .filter(|b| !b.matrices.is_empty() && !b.indices.is_empty())
@@ -1678,6 +1780,10 @@ pub struct FrameCacheStats {
     pub uploads: usize,
     /// Batches drawn from buffers kept from an earlier frame.
     pub reused: usize,
+    /// Instance bounding spheres computed this frame for the transparent
+    /// sort (three `InstancedMesh.computeBoundingSphere`): 0 while no
+    /// instance matrix or geometry changes.
+    pub instance_spheres: usize,
     /// Render pipelines kept by the cache.
     pub pipelines: usize,
     /// Whether this frame drew the sun shadow pass (web
@@ -1690,8 +1796,9 @@ pub struct FrameCacheStats {
 /// map of a mesh between `renderer.render` calls; the uncached
 /// [`render_batches_with_target`] rebuilt all of them every frame):
 /// pipelines, shader, layouts, the scene uniform, the multisampled targets,
-/// the shadow map ([`ShadowMapCache`]) and the vertex / index / instance
-/// buffers of every batch, keyed by content. A batch drawn with the same
+/// the shadow map ([`ShadowMapCache`]), the bounding spheres of transparent
+/// instanced batches and the vertex / index / instance buffers of every
+/// batch, keyed by content. A batch drawn with the same
 /// content as in an earlier frame is not uploaded again; buffers of batches
 /// missing from a frame are freed after it. Use one cache per device.
 #[derive(Default)]
@@ -1949,7 +2056,9 @@ pub fn render_batches_persistent_target(
 
     let mut stats = FrameCacheStats::default();
     let mut draws: Vec<(PipelineKey, u64)> = Vec::new();
-    for i in draw_order(batches, &view_proj) {
+    let order = cache.shadow.spheres.draw_order(batches, &view_proj);
+    stats.instance_spheres = cache.shadow.spheres.computed();
+    for i in order {
         let b = &batches[i];
         if b.matrices.is_empty() || b.indices.is_empty() {
             continue;
@@ -2231,6 +2340,86 @@ mod tests {
         // used: drawn last.
         inst.sort_center = None;
         assert_eq!(draw_order(&[near, inst, far], &id), vec![2, 0, 1]);
+    }
+
+    /// Transparent instanced batch of the three r169 reference below.
+    fn three_instanced() -> MeshBatch {
+        let mut b = batch(0, true, 0.0);
+        b.positions = vec![-1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.5];
+        b.matrices = vec![
+            translate(0.0, 0.0, 0.0, 1.0),
+            translate(4.0, 0.0, 2.0, 1.0),
+            translate(1.0, 0.0, 7.0, 2.0),
+        ];
+        b.sort_center = geometry_bounds_center(&b.positions);
+        b
+    }
+
+    #[test]
+    fn same_bits_sees_every_value() {
+        let a: Vec<f32> = (0..600u16).map(f32::from).collect();
+        assert!(same_bits(&a, &a.clone()));
+        for i in [0, 255, 256, 599] {
+            let mut b = a.clone();
+            b[i] += 0.5;
+            assert!(!same_bits(&a, &b), "value {i}");
+        }
+        assert!(!same_bits(&a, &a[..599]));
+        assert!(same_bits(&[], &[]));
+    }
+
+    #[test]
+    fn instance_sphere_is_computed_once_and_follows_content() {
+        // Centres of `InstancedMesh.boundingSphere` printed by three r169
+        // (node, `Frustum.intersectsObject` on a new mesh per content; five
+        // frames of one mesh computed the sphere once).
+        let base = three_instanced();
+        let mut moved = base.clone();
+        moved.matrices[1] = translate(4.0, 0.0, -9.0, 1.0);
+        let mut geometry = base.clone();
+        geometry.positions = vec![-1.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0, 2.0, 0.5];
+        // Hidden instance (web `ZERO_MATRIX`) and a smaller `count`.
+        let mut zero = base.clone();
+        zero.matrices[1] = translate(0.0, 0.0, 0.0, 0.0);
+        let mut two = base.clone();
+        two.matrices.truncate(2);
+        let cases = [
+            (base, [1.595_212_309_648_503_6, 0.0, 3.779_923_064_696_852]),
+            (
+                geometry,
+                [3.0, 1.501_100_563_608_118_7, 4.381_878_522_550_742],
+            ),
+            (
+                moved,
+                [1.665_090_535_585_789_2, 0.0, -0.314_813_793_133_023_7],
+            ),
+            (zero, [0.570_421_302_600_680_9, 0.0, 4.385_554_443_854_936]),
+            (two, [2.0, 0.0, 1.25]),
+        ];
+        let id = translate(0.0, 0.0, 0.0, 1.0);
+        let mut cache = InstanceSphereCache::default();
+        for (n, (b, three)) in cases.iter().enumerate() {
+            let p = instanced_sort_point(b).unwrap();
+            for k in 0..3 {
+                assert!((p[k] - three[k]).abs() < 1e-9, "{p:?} vs {three:?}");
+            }
+            let all = std::slice::from_ref(b);
+            for repeat in 0..5 {
+                let order = cache.draw_order(all, &id);
+                assert_eq!(order, vec![0]);
+                let expected = usize::from(repeat == 0);
+                assert_eq!(cache.computed(), expected, "case {n} frame {repeat}");
+                // Exactly the current sphere is kept, the replaced one freed.
+                let kept: Vec<_> = cache.spheres.iter().map(|s| s.point).collect();
+                assert_eq!(kept, vec![Some(p)], "case {n}");
+            }
+        }
+        // Colour and opacity do not enter the sphere.
+        let mut tinted = cases[4].0.clone();
+        tinted.colors[0] = [0.5; 3];
+        tinted.material.opacity = 0.25;
+        cache.draw_order(&[tinted], &id);
+        assert_eq!(cache.computed(), 0);
     }
 
     #[test]
