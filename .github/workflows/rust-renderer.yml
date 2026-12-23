@@ -21,10 +21,11 @@ concurrency:
 # GitHub-hosted ubuntu-latest has no GPU.  The `linux` and `msrv` jobs install
 # Mesa lavapipe (mesa-vulkan-drivers, a software Vulkan adapter), so the gpu
 # tests run on a real wgpu adapter instead of being skipped.  tests/gpu_probe.rs
-# writes "SKIPPED ... no GPU adapter" to stderr when no adapter exists (visible
-# in a plain `cargo test` run, no --nocapture needed; libtest captures only
-# print macros); the gpu test steps fail on such a line, so a missing lavapipe
-# cannot pass silently.  Known gap: an `eprintln!` skip inside a passing test
+# writes "SKIPPED ... no GPU adapter" straight to stderr (std::io::stderr, see
+# `report` in tests/gpu_probe.rs) when no adapter exists.  libtest captures the
+# print!/eprint! macros, so the line stays visible in a plain `cargo test` run
+# without --nocapture.  The gpu test steps fail on such a line, so a missing
+# lavapipe cannot pass silently.  Known gap: an `eprintln!` skip inside a passing test
 # is captured by libtest and does not reach this log (tests/gpu_battle_lights.rs).
 # A Windows job (DX12/WARP adapter) is intentionally NOT part of this scaffold;
 # it belongs to the embedding spike RR-T1 and needs owner authorization, like
@@ -41,8 +42,12 @@ jobs:
   linux:
     name: Format, clippy and tests (no GPU)
     runs-on: ubuntu-latest
-    # 30 (was 20): CI baseline ~13.5 min + apt ~1 min + serial gpu tests
-    # 379 s locally (R3-4) = ~21 min at most, inside the 30 min limit.
+    # 30 (was 20): CI baseline ~13.5 min + apt ~1 min + serial gpu tests.
+    # Serial gpu tests, full --features gpu set on lavapipe, local runs with
+    # other topics on the same 4 cores: 379 s test-step wall (Operator R3-4);
+    # 468 s = sum of the 117 test binaries' "finished in" times under heavier
+    # load (Evaluator R3, log k3-cargo.log).  468 s gives ~22.3 min for this
+    # job, inside the 30 min limit.
     timeout-minutes: 30
     defaults:
       run:
@@ -90,7 +95,8 @@ jobs:
     name: MSRV 1.87 build and tests (feature gpu)
     runs-on: ubuntu-latest
     # 25 (was 20): baseline 6 min 16 s - 8 min 24 s + apt ~1 min + serial gpu
-    # tests 379 s locally = up to ~15.7 min; 20 min left 4.3 min (< 5, R2-1 rule).
+    # tests 379 s locally (468 s under load) = up to ~17.2 min; the old 20 min
+    # limit would have left 2.8 min (< 5, R2-1 rule), so 25 min leaves ~7.8 min.
     timeout-minutes: 25
     defaults:
       run:
