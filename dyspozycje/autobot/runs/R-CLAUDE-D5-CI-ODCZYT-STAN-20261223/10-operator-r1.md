@@ -13,20 +13,31 @@ DEPLOY/PUSH: NIE WYKONANO
 
 Baza = `5aa0efdb9`. Na samym tipie jest 0 check-runs, więc wyniki niżej pochodzą ze starszych SHA.
 
-Tip zdalnej gałęzi `rust-port-wip/civ3-claude-20261220` to w chwili Obrony r2 `0a2862856` (po `git fetch`). Ponad bazę są trzy commity: `b24e1b1bb`, `aa1ab4500`, `0a2862856`. Zmieniają one wyłącznie `dyspozycje/autobot/workflow/DZIALY.md` i `dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md`. Żadna z tych ścieżek nie należy do filtrów `paths` czterech workflow (rust-engine: `rust-port/engine/**`, `rust-port/i18n/**`; rust-renderer: `rust-port/renderer/**`; frontend-v2: `src-tauri/frontend-v2/**`, `locales/**`, `rust-port/engine/data/ui-params.json`; tauri-windows: push tylko na `autobot/real24-staging`, `src-tauri/**`; plus pliki własnych workflow), więc liczby z K1 nie zmieniają się. Zmienił się tylko stan tipu, nie wynik.
+Tip zdalnej gałęzi `rust-port-wip/civ3-claude-20261220` to w chwili Obrony r3 `2d2388173` (po `git fetch`; w r2 był to `0a2862856`, stan nieaktualny). Ponad bazę `5aa0efdb9` są siedem commitów (od najstarszego):
+
+- `b24e1b1bb`, `aa1ab4500`, `0a2862856`: tylko `dyspozycje/autobot/workflow/DZIALY.md` i `dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md`;
+- `9be465c4c`: `rust-port/client/src/lib.rs`, `rust-port/renderer/src/view.rs`, `rust-port/renderer/src/view/frame.rs`, `rust-port/renderer/src/view/overlays.rs`, `rust-port/renderer/tests/view_frame.rs`, `src-tauri/src/gpu3d/scene.rs`;
+- `23908dc5f`: `src-tauri/src/gpu3d/scene.rs`;
+- `3c1d8449b`, `2d2388173`: tylko `dyspozycje/autobot/runs/*`.
+
+Filtry `paths` czterech workflow (rust-engine: `rust-port/engine/**`, `rust-port/i18n/**`; rust-renderer: `rust-port/renderer/**`; frontend-v2: `src-tauri/frontend-v2/**`, `locales/**`, `rust-port/engine/data/ui-params.json`; tauri-windows: `src-tauri/**`, ale tylko push na `autobot/real24-staging`) trafiają w cztery pliki renderera zmienione przez `9be465c4c`. `rust-port/client/src/lib.rs` nie jest w żadnym filtrze. `src-tauri/src/gpu3d/scene.rs` jest w globie tauri-windows, ale ten workflow na wip się nie uruchamia.
+
+Skutki dla K1 (sprawdzone w r3): rust-engine i frontend-v2 mają 0 zmian w swoich filtrach między SHA ostatniego przebiegu a tipem, więc ich wyniki dotyczą tipu. rust-renderer: przebieg `66d56854c` nie dotyczy już tipu (4 pliki filtra). Najnowszy przebieg `51273882111` (`3c1d8449b`) ma filtry identyczne z tipem (`git diff --name-only 3c1d8449b 2d2388173 -- <filtry>` puste). tauri-windows: 336 plików względem `659faae09` także do tipu `2d2388173`.
 
 ## Wynik
 
 - **rust-engine jest czerwony, awaria jest otwarta.** Na Linuksie i Windows pada jeden i ten sam test: `edge_tax_for_work_amount_bitexact`.
-- rust-renderer i frontend-v2 są zielone, pliki z ich filtrów nie zmieniły się od przebiegu do bazy.
-- tauri-windows: ostatni przebieg był zielony, ale jest **nieaktualny dla tipu** (zmienionych 336 plików).
+- rust-renderer: ostatni przebieg na wip `51273882111` (`3c1d8449b`, 2026-12-23 07:14 UTC) jest zielony we wszystkich trzech jobach. Przebieg `66d56854c` (success) jest **nieaktualny dla tipu**: od bazy zmieniły się cztery pliki filtra renderera. W r2 ten przebieg `51273882111` był w toku i nie został wymieniony; w r3 jego stan to ukończony success.
+- frontend-v2: zielony, filtry bez zmian do tipu.
+- tauri-windows: ostatni przebieg był zielony, ale jest **nieaktualny dla tipu** (336 plików względem `659faae09`; ta sama liczba do tipu `2d2388173`).
 
 ## K1 + K6. Workflow
 
 | Workflow | Przebieg, SHA, data UTC | Wynik | Joby (czas) | Pliki z filtra `paths` zmienione do bazy |
 |---|---|---|---|---|
 | rust-engine | 51204577778, `f668ff23a`, 2026-12-23 00:06 | **failure** | „Public parity, tests, clippy and benchmarks” **failure** (38 min 51 s); „Native Windows parity, tests, clippy and benchmarks” **failure** (43 min 33 s); „civ-i18n (fmt, test, clippy)” success (1 min 9 s) | 0, wynik aktualny |
-| rust-renderer | 51257829252, `66d56854c`, 2026-12-23 05:36 | success | „Format, clippy and tests (no GPU)” (11 min 8 s); „MSRV 1.87 build and tests (feature gpu)” (8 min 21 s); „Web vs Rust screenshot comparison (lavapipe + Chromium)” (5 min 21 s) | 0, wynik aktualny |
+| rust-renderer | 51273882111, `3c1d8449b`, 2026-12-23 07:14 UTC | success | „Format, clippy and tests (no GPU)” (13 min 34 s); „MSRV 1.87 build and tests (feature gpu)” (8 min 24 s); „Web vs Rust screenshot comparison (lavapipe + Chromium)” (5 min 8 s) | 4 do bazy (`view.rs`, `view/frame.rs`, `view/overlays.rs`, `tests/view_frame.rs`); **0 między SHA przebiegu a tipem** (aktualny dla tipu) |
+| rust-renderer | 51257829252, `66d56854c`, 2026-12-23 05:36 | success | „Format, clippy and tests (no GPU)” (11 min 8 s); „MSRV 1.87 build and tests (feature gpu)” (8 min 21 s); „Web vs Rust screenshot comparison (lavapipe + Chromium)” (5 min 21 s) | 0 do bazy; **nieaktualny dla tipu** (4 pliki filtra zmienione przez `9be465c4c`) |
 | frontend-v2 | 51129728777, `c2aae11a9`, 2026-12-22 17:58 | success | „Typecheck i harness:mapa-duza” (1 min 21 s) | 0, wynik aktualny |
 | tauri-windows | 50624195667, `659faae09`, 2026-12-20 12:19, `workflow_dispatch` | success | „Unsigned MSI and NSIS installers” (23 min 44 s) | 336, **nieaktualny dla tipu** |
 
@@ -61,10 +72,12 @@ Dowiedzione (log i kod):
 
 - Log CI, joby 158155870633 (Public parity) i 158155870167 (Native Windows parity): panika w `tests/p6_repin_d_work_tax_edge.rs:40:9`, `w={"f":"-0"} r={"f":"-0"} got=-0.0 exp=0.0`.
 - Kod: `rust-port/engine/src/domain/work_tax.rs:57` (`work.floor().max(0.0)`) i `:61` (`rate.max(0.0)`). Test porównuje bity (`to_bits`), więc `-0.0` ≠ `0.0`. Web: `Math.max(0, -0)` daje `+0` (zgodnie z definicją JS).
-- Ostatni przebieg z zielonym testem: 50989062777 (`d4a2c773c`). Pierwszy czerwony: 51027396739 (`c0cddcbb2`). Oba z rustc 1.100.1 (`20ddd0171 2026-11-25`). Te same bloby `work_tax.rs`, testu, wektorów, `Cargo.lock` i workflow. Różni się `rust-port/engine/Cargo.toml` (blok `[profile.dev] opt-level = 1`, linie 18-19 w `5aa0efdb9`).
+- Ostatni przebieg z zielonym testem: 50989062777 (`d4a2c773c`). Pierwszy czerwony: 51027396739 (`c0cddcbb2`). Oba z rustc 1.100.1 (`20ddd0171 2026-11-25`).
+- Porównanie blobów (r3): identyczne są `work_tax.rs` (`65294cc56`), `tests/p6_repin_d_work_tax_edge.rs` (`3ff0799b9`), `Cargo.lock` (`e29467f96`) i `.github/workflows/rust-engine.yml` (`bc6b822ed`). Wektorów `web-vectors-edge.json` nie sprawdzono w tej rundzie (ścieżki nie ustalono).
+- Różnice w `rust-port/engine` między `d4a2c773c` a `c0cddcbb2` (`git diff --name-only`): 13 plików: `Cargo.toml`; `src/domain/mapgen/rivers_a/{grow,walk}.rs`; `src/domain/mapgen/rivers_b/{coast_grow,trace}.rs`; `src/domain/mapgen/rivers_e2/{generate,topup}.rs`; `src/domain/playable.rs`; `src/domain/playable/first_city.rs`; `src/domain/playable_map_gen.rs`; `tests/p6_sesja_ai_a.rs`; `tests/playable_map_generation.rs`; `tests/playable_mapgen_d1b.rs`. Zmiana w `Cargo.toml` to wyłącznie dopisany blok profilu (komentarz i dwie sekcje): `[profile.dev] opt-level = 1` (linie 18-19 w `5aa0efdb9`) oraz `[profile.dev.package."*"] opt-level = 2` (linie 21-22). W `d4a2c773c` żadnej z tych sekcji nie ma (0 trafień `[profile.dev]`), w `c0cddcbb2` i w bazie są. Zmiany w pozostałych 12 plikach nie zostały zbadane pod kątem wpływu na test. Przyczynowość profilu potwierdza dopiero reprodukcja w sekcji „Odtworzenie w realnym kodzie” (poniżej).
 - Blok `[profile.dev]` weszedł do bazy przez merge `33de3426a` (2026-12-22 18:12 UTC). Operator podał jako źródło `9d9d47ad9` (2026-12-22 07:19, SESJA-MAPA-A runda 2). Ten commit NIE jest przodkiem bazy ani tipu (`merge-base --is-ancestor`), więc nie jest poprawnym źródłem SHA dla bazy. Dodaje do `Cargo.toml` tę samą zmianę, ale w innej gałęzi historii.
 
-Odtworzenie w realnym kodzie (Obrona r2): `cd rust-port/engine`, `cargo test --locked --test p6_repin_d_work_tax_edge edge_tax_for_work`, rustc 1.100.1 lub 1.97.0, `CARGO_PROFILE_DEV_OPT_LEVEL` zmieniany tylko tam, gdzie tabela to podaje:
+Odtworzenie w realnym kodzie (Obrona r2): `cd rust-port/engine`, `cargo test --locked --test p6_repin_d_work_tax_edge edge_tax_for_work`, rustc 1.100.1 lub 1.97.0, `CARGO_PROFILE_DEV_OPT_LEVEL` zmieniany tylko tam, gdzie tabela to podaje (zmienna dotyczy tylko `[profile.dev]`; blok `[profile.dev.package."*"]` z `Cargo.toml` zostaje bez zmian w każdym wierszu):
 
 | rustc | `opt-level` profilu dev | wynik `edge_tax_for_work_amount_bitexact` |
 |---|---|---|
@@ -117,13 +130,14 @@ W przebiegach renderera z E0063 kroki `Tests (CPU only)` i `Tests (feature gpu)`
 | Workflow | Razem | success | failure: joby pobiegły | failure: zły plik | cancelled |
 |---|---|---|---|---|---|
 | rust-engine | 64 | 1 | 37 | 0 | 26 |
-| rust-renderer | 86 | 6 | 36 | 36 | 8 |
+| rust-renderer | 87 | 7 | 36 | 36 | 8 |
 | frontend-v2 | 29 | 29 | 0 | 0 | 0 |
 | tauri-windows | 1 | 1 | 0 | 0 | 0 |
 
 - **Awaria i anulowanie są rozróżnialne** po `conclusion`. W 3 sprawdzonych anulowanych (51201926534, 51204577789, 51237161591) adnotacja brzmi `Canceling since a higher priority waiting request for ... exists`, czyli `concurrency`. Pozostałych 31 nie sprawdzano.
 - **Zły plik workflow ma `conclusion=failure`**, więc sam wynik go nie odróżnia. Rozpoznanie: nazwa przebiegu równa ścieżce pliku i 0 jobów (0 jobów sprawdzono na 51201924031 i 51202005128, resztę policzono po nazwie). Seria: 51134812701 (2026-12-22 18:21) do 51202005128 (23:51).
 - Przyczyna z kodu: `${{ runner.temp }}` w `env` na poziomie joba (`rust-renderer.yml:101-102` w `a1c2176f2`, `00da6cc8b`, `e3826e39a`), gdzie kontekst `runner` jest niedostępny. W `6e346e9e2` tych linii nie ma i joby znów powstają. API nie podaje treści błędu parsera.
+- Renderer (r3, GitHub API `workflows/rust-renderer.yml/runs?branch=…`, wszystkie strony): 87 przebiegów = 7 success + 72 failure + 8 cancelled. Wiersz K5 wyżej w r2 miał 86 i 6 success, bo przebieg `51273882111` był wtedy w toku (`conclusion` null); po zakończeniu jest success.
 - Jedyny zielony przebieg rust-engine na wip to 50860350753 (`43e94b86a`, 2026-12-21).
 
 ## Poszlaka z innej gałęzi
@@ -152,7 +166,8 @@ Dane dla poz. 2: `pick_auto_improvements_matches_pinned_web_vectors` to jedyny t
 
 - `gh api repos/maciejsieracki/the-game/actions/workflows/<plik>/runs?branch=rust-port-wip/civ3-claude-20261220&per_page=100&page=N`, `actions/runs/<id>/jobs`, `actions/jobs/<id>/logs`, `check-runs/<id>/annotations`.
 - K1: `git diff --name-only <SHA> 5aa0efdb9 -- <ścieżki filtra>`.
-- Obrona r2, tip i filtry: `git fetch origin rust-port-wip/civ3-claude-20261220` (tip `0a2862856`); `git log --oneline 5aa0efdb9..origin/rust-port-wip/civ3-claude-20261220`; `git diff --name-only 5aa0efdb9 origin/rust-port-wip/civ3-claude-20261220` (tylko `dyspozycje/autobot/workflow/*`); filtry `paths` z `git show 5aa0efdb9:.github/workflows/*.yml`.
+- Obrona r2, tip i filtry: `git fetch origin rust-port-wip/civ3-claude-20261220` (tip w r2 `0a2862856`; w r3 `2d2388173`); `git log --oneline 5aa0efdb9..origin/rust-port-wip/civ3-claude-20261220`; `git diff --name-only 5aa0efdb9 origin/rust-port-wip/civ3-claude-20261220`; filtry `paths` z `git show 5aa0efdb9:.github/workflows/*.yml`.
+- Obrona r3, stan tipu: `git log --oneline 5aa0efdb9..origin/rust-port-wip/civ3-claude-20261220` (7 commitów); `git show --name-only --format= <SHA>` dla każdego; `git diff --name-only <SHA> <tip> -- <filtry>`; `gh api repos/maciejsieracki/The-Game/actions/runs/51273882111` i `.../jobs`; `gh api repos/maciejsieracki/The-Game/commits/2d2388173/check-runs` (total 0).
 - Obrona r2, nazwy i czasy jobów: `jobs-<id>.json` (pole `name`, `started_at`, `completed_at`) dla 51204577778, 51257829252, 51129728777, 50624195667; czasy zgodne z tabelą.
 - Obrona r2, ancestry: `git merge-base --is-ancestor 9d9d47ad9 5aa0efdb9` → rc=1; `git log -S'[profile.dev]' -- rust-port/engine/Cargo.toml 5aa0efdb9` → `33de3426a`, przodek bazy.
 - Obrona r2, reprodukcja w realnym kodzie: w `rust-port/engine` (`--locked`, `CARGO_TARGET_DIR` = katalog `.target` w worktree tematu, usunięty po bramce; `CARGO_INCREMENTAL=0`, `CARGO_PROFILE_DEV_DEBUG=0`, `CARGO_PROFILE_TEST_DEBUG=0`) `cargo test --test p6_repin_d_work_tax_edge edge_tax_for_work` z rustc 1.100.1 (`/tmp/claude-0/s/978716030049/scratchpad/ev-rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc`, `rustc 1.100.1 (20ddd0171 2026-11-25)`) i z lokalnym 1.97.0; wyniki w tabeli „Odtworzenie”. Katalog wynikowy usunięty po bramce.

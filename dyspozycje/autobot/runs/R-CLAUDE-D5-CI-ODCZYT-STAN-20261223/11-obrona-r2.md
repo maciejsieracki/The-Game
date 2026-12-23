@@ -17,7 +17,7 @@ DEPLOY/PUSH: NIE WYKONANO
 |---|---|---|
 | K3: „Przyczyna: dowiedziona”, tabela 1.100.1 i wniosek „obu warunków” bez dowodu | naprawione, z korektą | Dodano odtworzenie: test w realnym kodzie i sonda wyizolowana, obie na 1.100.1 i 1.97.0. Tabela 1.100.1 odtworzona (O1–O3 `-0.0`, O0 `0.0`). Wniosek „rustc z CI i opt-level >= 1” był błędny dla realnego testu (patrz niżej). Sekcja rozdzielona na dowiedzione i hipotezy. |
 | K1/K2: skróty nazw jobów | naprawione | Wszystkie skróty zamieniono na nazwy z pola `name` API. Czasy i wyniki sprawdzono ponownie z `jobs-<id>.json`: zgodne. |
-| K1: stan tipu | naprawione | Dopisano: tip `0a2862856`, trzy commity ponad bazę (`b24e1b1bb`, `aa1ab4500`, `0a2862856`), zmieniają tylko `dyspozycje/autobot/workflow/DZIALY.md` i `ZADANIA-DZIALOW.md`. Żadna ścieżka `paths` czterech workflow nie jest zmieniona, więc wyniki K1 się nie zmieniają. |
+| K1: stan tipu | naprawione w r2, **błędne zdanie poprawione w r3** | R2 podała tip `0a2862856` i trzy commity ponad bazę; to był stan nieaktualny. Zdanie „żadna ścieżka `paths` nie jest zmieniona” było błędne: commit `9be465c4c` zmienia cztery pliki `rust-port/renderer/**`, które są w filtrze rust-renderer.yml. Stan w r3: tip `2d2388173`, siedem commitów ponad bazę, pełna lista i wpływ na filtry w `10-operator-r1.md` (sekcja „Wynik” i K1). Wynik renderera z `66d56854c` jest nieaktualny dla tipu; przebieg `51273882111` (`3c1d8449b`) ma filtry identyczne z tipem i jest zielony. |
 
 ## Korekty ponad zarzuty Evaluatora
 
