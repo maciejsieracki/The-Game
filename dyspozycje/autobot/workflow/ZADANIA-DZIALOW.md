@@ -147,6 +147,11 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 22. I18N-HARNESS-CI — [HAIKU/high] npm run harness:i18n jako krok frontend-v2.yml. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-i18n-harness-ci-fc@4abbedc5a
 23. I18N-ODSWIEZANIE-WIDOKOW — [HAIKU/high] 43 teksty zostają po polsku po przełączeniu na EN bez odświeżenia (lista miast 15, kreator 8, dolny pasek 7, panel miasta 13); zdjąć z listy wyjątków harnessu.
 24. TESTY-ENGINE-BINARKI — [HAIKU/high] PILNE: scalić rust-port/engine/tests/*.rs (601 binarek, pełny cargo test 60–75 min) w kilka binarek (moduły w main.rs na grupę); dowód: identyczna lista i liczba testów przed/po, czas przed/po. Bez #[ignore] i osłabiania testów. (zgłoszenie D6) ▶ W TOKU 2026-12-23 10:00 UTC R-CLAUDE-D5-TESTY-ENGINE-BINARKI-20261223
+25. I18N-ODMIANA-PL — [HAIKU/high] fpl-units/-cities/-queues w pl/ui-values.ftl:12–32 na kategorie one/few/many/other („22 jednostki”); świadome odstępstwo od webu za decyzją właściciela 2026-12-23, wpisać w raporcie i w wyjątkach bramki bajtowej. ⏸ czeka na zgodę orkiestratora na start (pierwszeństwo 3D)
+26. I18N-EN-GB — [HAIKU/high] ujednolicenie locales/en do pisowni brytyjskiej (Labour, Defence, favourable…), decyzja właściciela 2026-12-23; test pilnujący pisowni. ⏸ czeka na zgodę orkiestratora na start (pierwszeństwo 3D)
+27. I18N-NUMER-ZGLOSZENIA — [HAIKU/high] usunąć „(P-PRACA-ULEPSZENIA-…)” z bmhd-zakres-0-max-ulepszenia i bmhd-p-praca-ulepszenia-reczny w PL i EN; odstępstwo od webu za decyzją właściciela 2026-12-23. ⏸ czeka na zgodę orkiestratora na start (pierwszeństwo 3D)
+28. I18N-PARITY-CI — [HAIKU/high] tools/i18n-parity.test.mjs jako krok frontend-v2.yml. ⏸ czeka na zgodę orkiestratora na start (pierwszeństwo 3D)
+29. I18N-CUDZYSLOWY-SRC — [HAIKU/high] 2 polskie cudzysłowy w EN (sld-overwrite-1, bmhd-technologia): zamykający znak jest w src/. ⏸ czeka na zgodę orkiestratora na start (pierwszeństwo 3D)
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
