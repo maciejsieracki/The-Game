@@ -67,8 +67,13 @@ pub fn victory_mode_allows_moc(mode: Option<VictoryMode>) -> bool {
     )
 }
 
+/// Web default `victoryMode` (`DEFAULT_ADVANCED`, `newGameFlow.ts:260`; `main.ts:43479` `?? 'moc_i_dominacja'`).
+pub const DEFAULT_VICTORY_MODE: &str = "moc_i_dominacja";
+
 /// Maps the web `victoryMode` string (`game/victory.ts:56-59`, `main.ts:43479`) to [`VictoryMode`].
-/// Returns `None` for any other string; the web predicates then allow neither dominance nor science.
+/// Returns `None` for any other string. The web never passes such a string to the predicates: its
+/// sanitizer `migrateAdvanced` (`newGameFlow.ts:349-390`) and the wizard (`newGameFlow.ts:1750`) only
+/// yield the three modes, so [`victory_mode_sanitized`] maps `None` to the default, as the web does.
 pub fn victory_mode_from_web(value: &str) -> Option<VictoryMode> {
     match value {
         "moc" => Some(VictoryMode::Moc),
@@ -76,6 +81,12 @@ pub fn victory_mode_from_web(value: &str) -> Option<VictoryMode> {
         "moc_i_dominacja" => Some(VictoryMode::MocIDominacja),
         _ => None,
     }
+}
+
+/// Web-sanitized mode for the engine: any value outside the three web modes (including a legacy or
+/// garbled one that a save may carry) behaves as the default `moc_i_dominacja`.
+pub fn victory_mode_sanitized(value: &str) -> VictoryMode {
+    victory_mode_from_web(value).unwrap_or(VictoryMode::MocIDominacja)
 }
 
 /// Rodzaj zwyciestwa/porazki (`VictoryResult.rodzaj` w pinie).

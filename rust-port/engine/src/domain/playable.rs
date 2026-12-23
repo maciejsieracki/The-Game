@@ -36,8 +36,8 @@ use super::unit_replace_cost::ReplaceUnitProgress;
 use super::unit_replace_defs::production_replace_defs_for_civ;
 use super::unit_replace_wiring::{replace_unit_wired, ReplaceCity, ReplaceUnitDef};
 use super::victory::{
-    check_victory, victory_mode_from_web, VictoryInput, VictoryKind, VictoryMode, VictoryResult,
-    OSTATNIA_EPOKA_GRY_V1,
+    check_victory, victory_mode_from_web, victory_mode_sanitized, VictoryInput, VictoryResult,
+    DEFAULT_VICTORY_MODE, OSTATNIA_EPOKA_GRY_V1,
 };
 use super::war_turn_state::WarTurnState;
 use super::{events::*, CityId, OwnerRef, PlayerId, PositionDto, UnitId};
@@ -83,6 +83,9 @@ impl Default for PlayableWorldDensity {
 pub struct PlayableAdvancedParams {
     pub barbarians_level: String,
     pub battle_always_manual: bool,
+    /// Web `advanced.victoryMode` (main.ts:43479). `null` is read as missing (web `??`), see
+    /// [`victory_mode_or_default`]; an unknown string is sanitized at the decision (`victory_mode_sanitized`).
+    #[serde(deserialize_with = "victory_mode_or_default")]
     pub victory_mode: String,
     pub building_cost_pace: String,
     #[serde(rename = "kosztJednostekPace")]
@@ -113,6 +116,16 @@ impl Default for PlayableAdvancedParams {
             city_limit_base: 10,
         }
     }
+}
+
+/// Reads `victoryMode` with web `??` semantics: `null` gives the default mode (main.ts:43479). A missing key
+/// takes the struct default through `#[serde(default)]`. Any other non-string value is still an error.
+fn victory_mode_or_default<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let raw = <Option<String> as Deserialize>::deserialize(deserializer)?;
+    Ok(raw.unwrap_or_else(|| DEFAULT_VICTORY_MODE.to_owned()))
 }
 
 /// Parameters collected by the web-parity new-game wizard.
@@ -231,15 +244,30 @@ impl Default for StartGameParams {
 impl StartGameParams {
     fn normalized(self) -> Self {
         let city_states_count = self.resolved_city_states_count();
+        let advanced = self.normalized_advanced();
         Self {
             seed: if self.seed == 0 {
                 DEFAULT_SEED
             } else {
                 self.seed
             },
+            // Web `_menuRivals = _menuCityStates` (main.ts:44441): the alias carries the resolved count.
+            // Raw `rivals` is still checked by `validate` before this runs (see the callers).
+            rivals: city_states_count,
             city_states_count,
+            advanced,
             ..self
         }
+    }
+
+    /// Web sanitizer of the advanced options (`migrateAdvanced`, newGameFlow.ts:349-390): a `victoryMode`
+    /// outside the three web modes (or a legacy value) becomes the default `moc_i_dominacja`.
+    fn normalized_advanced(&self) -> PlayableAdvancedParams {
+        let mut advanced = self.advanced.clone();
+        if victory_mode_from_web(&advanced.victory_mode).is_none() {
+            advanced.victory_mode = DEFAULT_VICTORY_MODE.to_owned();
+        }
+        advanced
     }
 
     /// Web `_menuCityStates` (main.ts:44436-44442): `cityStatesCount || parseInt(rivals) || default(mapSize)`,
@@ -1597,8 +1625,9 @@ impl PlayableGame {
         if params.seed == 0 {
             params.seed = super::playable_map_gen::random_session_seed(entropy);
         }
-        let params = params.normalized();
+        // Validate the raw wizard input first: `rivals` > 32 is rejected before the alias is resolved.
         params.validate()?;
+        let params = params.normalized();
         // R-CLAUDE-SESJA-AI-A-20261220: start jak web (pin `07d2fbd72`, `doStartGame` -> `applyClusterStartPlan`):
         // plan klastra liczony z parametrow kreatora; sesja BEZ stolicy i BEZ jednostek gracza.
         let plan = super::playable_map_gen::generate_session_map_with_clusters(
@@ -1683,8 +1712,8 @@ impl PlayableGame {
         params: StartGameParams,
         plan: super::playable_map_gen::SessionMapPlan,
     ) -> Result<Self, PlayableError> {
-        let params = params.normalized();
         params.validate()?;
+        let params = params.normalized();
         Self::from_params_and_plan(params, plan)
     }
 
@@ -2804,17 +2833,23 @@ pub fn victory_turn_decision(input: &VictoryTurnInput) -> (bool, Option<VictoryR
 }
 
 /// Same decision as [`victory_turn_decision`], with the mode taken from `params.advanced.victory_mode`
-/// (web `_menuAdvanced?.victoryMode ?? 'moc_i_dominacja'`, main.ts:43479). An unknown string is not one of the
-/// three web modes, so it allows neither dominance nor science (victory.ts:61-70); defeat still applies.
+/// (web `_menuAdvanced?.victoryMode ?? 'moc_i_dominacja'`, main.ts:43479). A value outside the three web modes
+/// is sanitized to the default first ([`victory_mode_sanitized`], web `migrateAdvanced`), so a save that carries
+/// one still behaves like the web default; defeat applies in every mode.
+///
+/// Science (`nauka`) is not reachable from this input, in any mode: `wszystkie_tech_zbadane` and
+/// `rakieta_wystrzelona` are fixed to `false` (the pin never sets `rakietaWystrzelona`), so the mode changes
+/// only the dominance outcome here. The science branch itself is covered at predicate level in
+/// `tests/p6_victory.rs` (Nauka with `MocIDominacja` and `rakieta_wystrzelona = true`).
 pub fn victory_turn_decision_for_mode(
     input: &VictoryTurnInput,
     victory_mode: &str,
 ) -> (bool, Option<VictoryResult>) {
     let flag = input.flaga_zapisana || input.city_owner_ids.contains(&input.gracz);
-    let victory_input = |mode: VictoryMode| VictoryInput {
+    let victory_input = VictoryInput {
         city_owner_ids: input.city_owner_ids.clone(),
         gracz: input.gracz,
-        victory_mode: Some(mode),
+        victory_mode: Some(victory_mode_sanitized(victory_mode)),
         potega_gracza: Some(input.potega_gracza),
         potegi_wszystkich: Some(input.potegi_wszystkich.clone()),
         gracz_era: Some(input.gracz_era),
@@ -2825,13 +2860,7 @@ pub fn victory_turn_decision_for_mode(
         nauka_ukonczona: None,
         gracz_kiedys_mial_miasto: Some(flag),
     };
-    let result = match victory_mode_from_web(victory_mode) {
-        Some(mode) => check_victory(&victory_input(mode)),
-        // `Moc` blocks dominance; the science result is dropped because an unknown mode also blocks science.
-        None => check_victory(&victory_input(VictoryMode::Moc))
-            .filter(|result| result.rodzaj != VictoryKind::Nauka),
-    };
-    (flag, result)
+    (flag, check_victory(&victory_input))
 }
 
 /// P6-ZWYCIESTWO-WIRING: moc (`objectivePowerForOwner`) wszystkich wlascicieli i epoka gracza do warunkow

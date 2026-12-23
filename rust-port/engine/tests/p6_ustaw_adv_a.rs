@@ -56,11 +56,30 @@ fn victory_mode_moc_i_dominacja_ends_game_with_dominance() {
     );
 }
 
-/// Web `victoryModeAllowsDominacja` / `victoryModeAllowsMoc` (victory.ts:61-70): an unknown value is neither
-/// `undefined` nor one of the three modes, so neither dominance nor science is allowed.
+/// The web never hands an unknown `victoryMode` to the predicates (victory.ts:61-70): `migrateAdvanced`
+/// (newGameFlow.ts:349-390) and the wizard (newGameFlow.ts:1750) yield only the three modes, and the default
+/// is `moc_i_dominacja`. So an unknown value behaves as the default: dominance is granted.
 #[test]
-fn unknown_victory_mode_does_not_grant_dominance_like_web() {
-    assert_eq!(koniec_po_turze("nieznany"), None);
+fn unknown_victory_mode_falls_back_to_default_like_web_sanitizer() {
+    assert_eq!(koniec_po_turze("nieznany"), Some(VictoryKind::Dominacja));
+}
+
+/// Web `victoryMode: null` gives `_menuAdvanced?.victoryMode ?? 'moc_i_dominacja'` (main.ts:43479): the game
+/// starts and the default mode applies, so a null in the wizard JSON must not be a deserialization error.
+#[test]
+fn null_victory_mode_in_new_game_uses_default_like_web() {
+    let params: StartGameParams = serde_json::from_value(json!({
+        "epochId": "zelazo",
+        "advanced": {"victoryMode": null}
+    }))
+    .expect("null victoryMode must deserialize");
+    let mut game = PlayableGame::new_with_founded_start_city(params).expect("new game");
+    assert_eq!(game.state().params.advanced.victory_mode, "moc_i_dominacja");
+    game.advance_turn().expect("end turn");
+    assert_eq!(
+        game.state().koniec_gry.map(|result| result.rodzaj),
+        Some(VictoryKind::Dominacja)
+    );
 }
 
 #[test]
@@ -158,8 +177,36 @@ fn off_takes_precedence_over_rivals() {
     assert_eq!(city_states_after_new(value), 0);
 }
 
-/// Replaces (`Some`) or removes (`None`) every `victoryMode` key in a save tree; returns the number of hits.
-fn rewrite_victory_mode(value: &mut Value, replacement: Option<&str>) -> usize {
+/// Web `_menuRivals = _menuCityStates` (main.ts:44441): the `rivals` alias carries the resolved count, so it is
+/// 0 under `off` and equal to the placed count otherwise.
+#[test]
+fn rivals_alias_carries_resolved_count_like_web() {
+    let off: StartGameParams = serde_json::from_value(json!({
+        "epochId": "kamien",
+        "rivals": 4,
+        "advanced": {"cityStateDifficultyOverride": "off"}
+    }))
+    .expect("params");
+    let game = PlayableGame::new(off).expect("new game");
+    assert_eq!(game.state().params.rivals, 0);
+
+    let plain: StartGameParams =
+        serde_json::from_value(json!({"epochId": "kamien", "rivals": 4})).expect("params");
+    let game = PlayableGame::new(plain).expect("new game");
+    assert_eq!(game.state().params.rivals, 4);
+}
+
+/// The `rivals` > 32 check (web-range guard) still sees the raw wizard value, not the resolved alias.
+#[test]
+fn rivals_above_32_is_rejected_before_resolution() {
+    let params: StartGameParams =
+        serde_json::from_value(json!({"epochId": "kamien", "rivals": 40})).expect("params");
+    assert!(PlayableGame::new(params).is_err());
+}
+
+/// Replaces (`Some`, with the given JSON value, e.g. a string or `null`) or removes (`None`) every `victoryMode`
+/// key in a save tree; returns the number of hits.
+fn rewrite_victory_mode(value: &mut Value, replacement: &Option<Value>) -> usize {
     match value {
         Value::Object(map) => {
             let mut hits = 0;
@@ -167,7 +214,7 @@ fn rewrite_victory_mode(value: &mut Value, replacement: Option<&str>) -> usize {
                 hits += 1;
                 match replacement {
                     Some(mode) => {
-                        map.insert("victoryMode".to_owned(), json!(mode));
+                        map.insert("victoryMode".to_owned(), mode.clone());
                     }
                     None => {
                         map.remove("victoryMode");
@@ -220,7 +267,7 @@ fn save_without_victory_mode_loads_with_default_mode_like_web() {
     ))
     .expect("new game");
     let mut value: Value = serde_json::from_str(&game.save_json().expect("save")).expect("json");
-    assert_eq!(rewrite_victory_mode(&mut value, None), 1);
+    assert_eq!(rewrite_victory_mode(&mut value, &None), 1);
     let (mut loaded, _) = PlayableGame::load_json(&value.to_string()).expect("load");
     assert_eq!(
         loaded.state().params.advanced.victory_mode,
@@ -233,16 +280,47 @@ fn save_without_victory_mode_loads_with_default_mode_like_web() {
     );
 }
 
+/// A save carrying an unknown `victoryMode` loads and behaves like the web default (dominance is granted),
+/// the same as the new-game sanitizer; the loaded state keeps the raw string, the decision sanitizes it.
 #[test]
-fn save_with_unknown_victory_mode_grants_no_dominance_like_web() {
+fn save_with_unknown_victory_mode_still_grants_default_dominance() {
     let game = PlayableGame::new_with_founded_start_city(params_with(
         "zelazo",
         PlayableAdvancedParams::default(),
     ))
     .expect("new game");
     let mut value: Value = serde_json::from_str(&game.save_json().expect("save")).expect("json");
-    assert_eq!(rewrite_victory_mode(&mut value, Some("nieznany")), 1);
+    assert_eq!(
+        rewrite_victory_mode(&mut value, &Some(json!("nieznany"))),
+        1
+    );
     let (mut loaded, _) = PlayableGame::load_json(&value.to_string()).expect("load");
     loaded.advance_turn().expect("end turn");
-    assert_eq!(loaded.state().koniec_gry, None);
+    assert_eq!(
+        loaded.state().koniec_gry.map(|result| result.rodzaj),
+        Some(VictoryKind::Dominacja)
+    );
+}
+
+/// A save with `"victoryMode": null` loads (web `??` gives the default mode) and grants default dominance.
+#[test]
+fn save_with_null_victory_mode_loads_with_default_mode_like_web() {
+    let game = PlayableGame::new_with_founded_start_city(params_with(
+        "zelazo",
+        PlayableAdvancedParams::default(),
+    ))
+    .expect("new game");
+    let mut value: Value = serde_json::from_str(&game.save_json().expect("save")).expect("json");
+    assert_eq!(rewrite_victory_mode(&mut value, &Some(Value::Null)), 1);
+    let (mut loaded, _) =
+        PlayableGame::load_json(&value.to_string()).expect("null victoryMode must not break load");
+    assert_eq!(
+        loaded.state().params.advanced.victory_mode,
+        "moc_i_dominacja"
+    );
+    loaded.advance_turn().expect("end turn");
+    assert_eq!(
+        loaded.state().koniec_gry.map(|result| result.rodzaj),
+        Some(VictoryKind::Dominacja)
+    );
 }
