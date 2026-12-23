@@ -108,6 +108,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 
 **MODEL dla wszystkich pozycji D5: HAIKU, effort HIGH (praca nie-3D).**
 1. CI-ODCZYT-STAN — odczyt wszystkich workflow CI na tipie wip (gh api check-runs), lista czerwonych z przyczyną.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES merge 3ff2efc16
+1a. WF-SCIEZKI — skrypt Workflow bez stałych ścieżek i trailerów, modele z args, kolejność i liczenie rund wg R-PROC §3c, README (dodatkowy przydział orkiestratora). ▶ W TOKU 2026-12-23 07:55 UTC R-CLAUDE-D5-WF-SCIEZKI-20261223
 2. CI-TESTY-WOLNE — skrócenie p6_8i_pick (>3,5 min) i p6_k5loop_wiring_a_pin bez #[ignore] (Q67). ▶ W TOKU 2026-12-23 08:05 UTC R-CLAUDE-D5-CI-TESTY-WOLNE-20261223
 3. ENV-VULKAN — mesa-vulkan-drivers w CI dla testów gpu renderera (zamiast pomijania). ▶ W TOKU 2026-12-23 08:05 UTC R-CLAUDE-D5-ENV-VULKAN-20261223
 4. CI-BRIDGE-CONTRACT-B — odczyt CI po naprawie bridge_contract.rs:1520.
