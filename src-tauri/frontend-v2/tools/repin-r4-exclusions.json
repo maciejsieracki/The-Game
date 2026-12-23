@@ -1,0 +1,5130 @@
+{
+  "topic": "R-CLAUDE-D5-I18N-MANIFEST-2-20261223, runda 4 (DECYZJA-4 z dopisku 2026-12-23 11:30 UTC)",
+  "note": "Liczba wyłączeń (port minus źródło weba, wielozbiór linii) dla 12 pinowanych plików DOM, które dotąd nie miały liczby w bramce (K4). Każda linia wyłączenia ma klasę (trzeci element wpisu); klasy mają uzasadnienie, suma klas = onlyPortCount. Plik nie jest przypinany ponownie: pole sekcja wskazuje istniejący wpis w manifeście (pin-manifest, repin-ui2, repin-ui3), a bramka sprawdza, że wpis tam jest i że jego sha zgadza się z ledgerem. Podniesienie liczby wymaga zmiany tego pliku i uzasadnienia w tej samej zmianie (bramka czerwieni z nazwą pliku i liczbami).",
+  "files": [
+    {
+      "path": "src/ui/buildModeHud.ts",
+      "sekcja": "repin-ui3-manifest.json:portDomUI3C.files",
+      "pin": "9b019a7d89090c7491a4c2ad75278a7a60d42a90",
+      "src": "gra/src/ui/buildModeHud.ts",
+      "webSha256": "80abf00fb6781a2567871f1666520ffd1d22fdf30e009d48f9806f3e5e6324f4",
+      "webBytes": 50321,
+      "portSha256": "ae99dbde131e9c65d7c09491c6722a28ca2197f48bbf553db7ba9fabcb8221f7",
+      "portBytes": 51483,
+      "onlyPortCount": 31,
+      "onlyPort": [
+        [
+          "+",
+          "// P5.5: typ `ImprovementKey` (`render/improvements`, pin `:7`) → lokalny alias `string` (klucz `terrain-improvements.json`, jak P5.4 `techDiscoveryNotice.ts`).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "type ImprovementKey = string;",
+          "typy"
+        ],
+        [
+          "−",
+          "import {",
+          "importy"
+        ],
+        [
+          "+",
+          "// P5.5: typy polityki ulepszeń (`game/cities`, pin `:17`) → DTO (`EmpireDetailDto.improvementPolicy`, P5-0 §6.5).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "import type {",
+          "importy"
+        ],
+        [
+          "+",
+          "  UlepszeniaFocusDto as UlepszeniaFocus,",
+          "importy"
+        ],
+        [
+          "+",
+          "  UlepszeniaTrybDto as UlepszeniaTryb,",
+          "importy"
+        ],
+        [
+          "+",
+          "  UlepszeniaPracaPercentDto as UlepszeniaPracaPercent,",
+          "importy"
+        ],
+        [
+          "+",
+          "  UlepszeniaEmpirePolicyDto as UlepszeniaEmpirePolicy,",
+          "importy"
+        ],
+        [
+          "+",
+          "} from '../viewmodel/types';",
+          "importy"
+        ],
+        [
+          "+",
+          "import { staticCatalog } from '../controller/staticCatalog';",
+          "importy"
+        ],
+        [
+          "+",
+          "// REPIN UI-3-C (web `9b019a7d8` `:17`, R-WEB-SETTINGS-AUTOBUILD-TOGGLE-Q1): web importuje stałą tekstu z",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// `game/auto-build-gate` (zakaz `check-no-logic-imports`) — kopia 1:1 (`gra/src/game/auto-build-gate.ts:48`,",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// sprawdzana w `run-repin-ui3c`). Stan opcji podaje hak `isAutoBuildEnabled` (kontroler v2: P6).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "const AUTO_BUILD_DISABLED_HINT = 'Włącz automatyzację budowy w Ustawieniach';",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "// P5.5: stałe zakresu (`game/cities`, pin `:22-25`) → `StaticCatalogDto.constants` (P5-0 §6.1).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "const MAX_PROCENT_PULI_IMPERIUM = staticCatalog().constants.maxProcentPuliImperium;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "const MAX_ULEPSZENIA_PRACA_AUTO_PERCENT = staticCatalog().constants.maxUlepszeniaPracaAutoPercent;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "  /**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * P5.5 (reguła wpisana bez importu, pin `:689` `t.kosztPraca > pracaPool`): czy pula Pracy imperium",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * pokrywa koszt ulepszenia — liczy Rust (jak `affordable` w `unitRecruitCard.ts`, P5.3).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  affordable: boolean;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "      const insufficientPraca = !techLocked && !t.affordable;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "−",
+          "import type { ImprovementKey } from '../render/improvements';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { AUTO_BUILD_DISABLED_HINT } from '../game/auto-build-gate';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { UlepszeniaFocus, UlepszeniaTryb, UlepszeniaPracaPercent, UlepszeniaEmpirePolicy } from '../game/cities';",
+          "importy"
+        ],
+        [
+          "−",
+          "  MAX_PROCENT_PULI_IMPERIUM,",
+          "importy"
+        ],
+        [
+          "−",
+          "  MAX_ULEPSZENIA_PRACA_AUTO_PERCENT,",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../game/cities';",
+          "importy"
+        ],
+        [
+          "−",
+          "      const insufficientPraca = !techLocked && t.kosztPraca > pracaPool;",
+          "wyrazenie_logiki_web"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM z kopii weba (repin-ui3 portDomUI3C, pin 9b019a7d8): typy polityki ulepszeń z DTO, stałe z katalogu, tekst podpowiedzi z game/auto-build-gate; zdolność do ulepszenia liczy Rust.",
+        "klasy": {
+          "komentarze": 10,
+          "typy": 1,
+          "importy": 14,
+          "kod_portu_lokalny": 2,
+          "katalog_staticCatalog": 2,
+          "odczyt_pola_dto": 1,
+          "wyrazenie_logiki_web": 1
+        },
+        "uzasadnienia": {
+          "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
+          "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
+          "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
+          "kod_portu_lokalny": "KOD PORTU BUDOWY: stała AUTO_BUILD_DISABLED_HINT z tekstem skopiowanym z web game/auto-build-gate.ts:48 (identyczny literał, wg komentarza REPIN UI-3-C) oraz pole affordable w typie opcji ulepszenia, którego wartość liczy Rust.",
+          "katalog_staticCatalog": "KATALOG: stałe MAX_PROCENT_PULI_IMPERIUM i MAX_ULEPSZENIA_PRACA_AUTO_PERCENT z game/cities czytane z staticCatalog().constants.",
+          "odczyt_pola_dto": "ODCZYT POLA DTO: const insufficientPraca = !techLocked && !t.affordable czyta affordable policzone przez Rust zamiast porównania kosztu z pulą Pracy.",
+          "wyrazenie_logiki_web": "WYRAŻENIE WEB: const insufficientPraca = !techLocked && t.kosztPraca > pracaPool — porównanie kosztu z pulą Pracy liczone w webie; w porcie zastąpione odczytem affordable z Rust (P5.5)."
+        }
+      }
+    },
+    {
+      "path": "src/ui/diploListHud.ts",
+      "sekcja": "repin-ui2-manifest.json:overlayPd",
+      "pin": "86d510c667268880414d693532ca012c9310589e",
+      "src": "gra/src/ui/diploListHud.ts",
+      "webSha256": "89457a348452c89812e4674ddc9335ea1f349bb0702278d3b6d4666d8a0c6531",
+      "webBytes": 21600,
+      "portSha256": "6ef6e60c683aecd097ec5f1c149c6b7ce01b445b441496e6f547efe958e9b489",
+      "portBytes": 21417,
+      "onlyPortCount": 15,
+      "onlyPort": [
+        [
+          "+",
+          "import type { DiploCivListLinesDto } from '../viewmodel/types';",
+          "importy"
+        ],
+        [
+          "+",
+          "  /** P5.5: gotowe linie karty z Rust (`DiploListDto.lines`, P5-0 §6.6 — web `formatDiploCivListLines`). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  lines: DiploCivListLinesDto;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const lines = rel.lines;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "−",
+          "import { formatDiploCivListLines } from '../game/diplomacy-display';",
+          "importy"
+        ],
+        [
+          "−",
+          "  const lines = formatDiploCivListLines({",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    cultureLabel: rel.cultureLabel,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    epochLabel: rel.epochLabel,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    theirPopulation: rel.population,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    theirArmyCount: rel.armyCount,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    theirRespektTowardPlayer: rel.theirRespekt,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    ourRespektTowardThem: rel.respekt,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    zaufanie: rel.zaufanie,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    relationTierLabel: tierLabel(rel.tier),",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  });",
+          "struktura_nawiasy"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM z kopii weba (repin-ui2 overlayPd, pin 86d510c6): gotowe linie karty listy dyplomacji z Rust (DiploListDto.lines) zamiast formatDiploCivListLines z game/diplomacy-display.",
+        "klasy": {
+          "importy": 2,
+          "komentarze": 1,
+          "kod_portu_lokalny": 1,
+          "odczyt_pola_dto": 1,
+          "wywolanie_logiki_web": 1,
+          "wyrazenie_logiki_web": 8,
+          "struktura_nawiasy": 1
+        },
+        "uzasadnienia": {
+          "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
+          "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
+          "kod_portu_lokalny": "POLE LINES W TYPIE WIERSZA: lines: DiploCivListLinesDto (gotowe linie z Rust, DiploListDto.lines); web tego pola w typie wiersza nie ma.",
+          "odczyt_pola_dto": "ODCZYT POLA DTO: const lines = rel.lines czyta gotowe linie z Rust zamiast wywołania formatowania w UI.",
+          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: const lines = formatDiploCivListLines({ ... }) z game/diplomacy-display; port nie ma tego wywołania, linie podaje Rust.",
+          "wyrazenie_logiki_web": "ARGUMENTY WYWOŁANIA WEB: pola obiektu przekazywanego do formatDiploCivListLines (kultura, epoka, ludność, armia, respekt, zaufanie, etykieta poziomu relacji); w porcie niepotrzebne, bo Rust podaje gotowe linie.",
+          "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI."
+        }
+      }
+    },
+    {
+      "path": "src/ui/diploUiSkin.ts",
+      "sekcja": "pin-manifest.json:files",
+      "pin": "edb8fb56",
+      "src": "gra/src/ui/diploUiSkin.ts",
+      "webSha256": "b51c74906785f375aab6edf06e4b2450c38154077451639671fb5f1234476340",
+      "webBytes": 11908,
+      "portSha256": "3e9d2031ceb026bfd7eeafe5e1004d0fda652d7eeef38ed5bdd63c6ff85e863a",
+      "portBytes": 12032,
+      "onlyPortCount": 11,
+      "onlyPort": [
+        [
+          "+",
+          "import { safeKolorHex6 } from './kolorHex';",
+          "importy"
+        ],
+        [
+          "+",
+          "  const safeHex = safeKolorHex6(kolorHex);",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const safeHex = safeKolorHex6(kolorHex);",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const borderStyle = safeHex",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    ? ` style=\"border-color:${safeHex};box-shadow:0 0 8px ${safeHex}55\"`",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const border = safeHex ?? 'var(--tg-gold-primary,#e8d88a)';",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const glow = safeHex ? `${safeHex}33` : 'rgba(232,216,138,.2)';",
+          "kod_portu_lokalny"
+        ],
+        [
+          "−",
+          "  const borderStyle = kolorHex",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    ? ` style=\"border-color:${kolorHex};box-shadow:0 0 8px ${kolorHex}55\"`",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const border = kolorHex ?? 'var(--tg-gold-primary,#e8d88a)';",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const glow = kolorHex ? `${kolorHex}33` : 'rgba(232,216,138,.2)';",
+          "wyrazenie_logiki_web"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM kopii z pin-manifest.files (pin edb8fb56) z odstępstwem kolorHex: walidacja safeKolorHex6 zamiast surowego koloru web.",
+        "klasy": {
+          "importy": 1,
+          "kod_portu_lokalny": 6,
+          "wyrazenie_logiki_web": 4
+        },
+        "uzasadnienia": {
+          "importy": "IMPORT: dodany import safeKolorHex6 z ./kolorHex (walidacja koloru); web nie ma tego importu, bo wstawia kolorHex bez walidacji.",
+          "kod_portu_lokalny": "WALIDACJA KOLORU: linie const safeHex = safeKolorHex6(kolorHex) oraz użycie safeHex w obramowaniu, cieniu, obramowaniu i poświacie. Dla poprawnych kolorów #rrggbb wynik jak w pinie; odstępstwo opisane w pin-manifest.files (R-CLAUDE-KOLORHEX-B).",
+          "wyrazenie_logiki_web": "WYRAŻENIE WEB (kolor surowy): web wstawia kolorHex bezpośrednio do stylu (borderStyle, border, glow); port zastępuje je wartością po walidacji safeHex, więc te cztery linie web nie występują w porcie."
+        }
+      }
+    },
+    {
+      "path": "src/ui/diplomacyAudience.ts",
+      "sekcja": "repin-ui2-manifest.json:overlayPd",
+      "pin": "86d510c667268880414d693532ca012c9310589e",
+      "src": "gra/src/ui/diplomacyAudience.ts",
+      "webSha256": "52eac2b814facfce8b756bd6a36c9a882d52db8bd0d40470ca1c1acf909616c6",
+      "webBytes": 127495,
+      "portSha256": "46f866f6771c1a2fbb810881cf24a9b031d008a7ce8a07ce7afedebd3e650ffb",
+      "portBytes": 131620,
+      "onlyPortCount": 195,
+      "onlyPort": [
+        [
+          "+",
+          "/**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "/**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "/**",
+          "komentarze"
+        ],
+        [
+          "+",
+          " */",
+          "komentarze"
+        ],
+        [
+          "+",
+          " */",
+          "komentarze"
+        ],
+        [
+          "+",
+          " */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// P5.6 (R-RUSTPORT-P5-6-PORT-CYKLE-C1235-Q1): typy → `viewmodel/types.ts`; muzyka → `controller/audio.ts`;",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// nastawienie, teksty Wiarygodności, PW traktatu na stole, panel PW stołu, wycofany dostęp, podział stron oferty →",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// pola DTO stanu audiencji z Rust (P5-0 §6.6 `DiplomacyAudienceDto`); stałe/etykiety → `StaticCatalogDto`.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "import type {",
+          "importy"
+        ],
+        [
+          "+",
+          "  AcceptanceSideBalanceDto,",
+          "importy"
+        ],
+        [
+          "+",
+          "  DiplomacyNastawienieDto,",
+          "importy"
+        ],
+        [
+          "+",
+          "  FormalDiplomaticKindDto as FormalDiplomaticKind,",
+          "importy"
+        ],
+        [
+          "+",
+          "  NegotiationDealSidesDto,",
+          "importy"
+        ],
+        [
+          "+",
+          "  PnBalancePanelDto,",
+          "importy"
+        ],
+        [
+          "+",
+          "  ProposalPayloadDto as ProposalPayload,",
+          "importy"
+        ],
+        [
+          "+",
+          "  TradeGoodsCategoriesDto as TradeGoodsCategories,",
+          "importy"
+        ],
+        [
+          "+",
+          "  WiarygodnoscBreakdownDto as WiarygodnoscBreakdown,",
+          "importy"
+        ],
+        [
+          "+",
+          "  WiarygodnoscRozbicieDto as WiarygodnoscRozbicie,",
+          "importy"
+        ],
+        [
+          "+",
+          "  WiarygodnoscViewDto,",
+          "importy"
+        ],
+        [
+          "+",
+          "} from '../viewmodel/types';",
+          "importy"
+        ],
+        [
+          "+",
+          "import { startDiplomacyMusic, stopDiplomacyMusic } from '../controller/audio';",
+          "importy"
+        ],
+        [
+          "+",
+          "import { staticCatalog } from '../controller/staticCatalog';",
+          "importy"
+        ],
+        [
+          "−",
+          "import {",
+          "importy"
+        ],
+        [
+          "−",
+          "import {",
+          "importy"
+        ],
+        [
+          "−",
+          "import {",
+          "importy"
+        ],
+        [
+          "−",
+          "import {",
+          "importy"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "/** P5.6: web `TRAKTAT_HANDLOWY_LABEL` (`game/diplomacy-display.ts:279`) → `StaticCatalogDto.labels`. */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "const TRAKTAT_HANDLOWY_LABEL = staticCatalog().labels.traktatHandlowyLabel;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "/** P5.6: web `RESOURCE_ACCESS_TRADE_WITHDRAWN_REASON` (`game/diplomacy-proposals.ts:405-406`) → `StaticCatalogDto.labels`. */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "const RESOURCE_ACCESS_TRADE_WITHDRAWN_REASON = staticCatalog().labels.resourceAccessTradeWithdrawnReason;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          " * P5.6: web `uiActionAllowsMultipleOwnOnTable` (`game/diplomacy-audience-actions.ts:132-134`) — zbiór id akcji z",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * `StaticCatalogDto.constants.audienceMultiOwnActionIds` (K, Rust; dziś `['14']`).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function uiActionAllowsMultipleOwnOnTable(actionId: string): boolean {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  return staticCatalog().constants.audienceMultiOwnActionIds.includes(actionId);",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          " * P5.6: kopia 1:1 formatera web `audienceActionStatusNote` (`game/diplomacy-audience-actions.ts:97-107`) — wybór",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * gotowego tekstu z pól akcji z Rust (`lockNote`/`tooltip`/`active`), bez reguł gry (P5-0 Z1: czyste formatowanie).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function audienceActionStatusNote(",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  action: Pick<AudienceAction, 'locked' | 'enabled' | 'lockNote' | 'tooltip' | 'active'>,",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  onTable = false,",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "): string {",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "): string {",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  if (onTable) return 'na stole — Przyjmij w PN';",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  if (action.active) return 'już zawarta';",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  if (action.locked || !action.enabled) {",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "    return action.lockNote || action.tooltip || 'Niedostępne';",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  }",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "  return '';",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "/** P5.6: kopia 1:1 formatera web `audienceActionBarLockNote` (`game/diplomacy-audience-actions.ts:110-115`). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function audienceActionBarLockNote(",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  action: Pick<AudienceAction, 'enabled' | 'lockNote' | 'tooltip' | 'locked'> | undefined,",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  if (!action || action.enabled) return '';",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  return action.lockNote || action.tooltip || 'Niedostępne';",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "function escWiarygodnoscHtml(s: string): string {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          " * P5.6: markup badge'a Wiarygodności = web `wiarygodnoscBadgeHtml` (`game/diplomacy-display.ts:244-257`) — pasmo",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * (`wiarygodnoscLabelPl`) i treść tooltipa przychodzą z Rust (`WiarygodnoscViewDto`); UI tylko formatuje liczbę.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function wiarygodnoscBadgeHtml(value: number, view: WiarygodnoscViewDto | undefined): string {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const w = Math.round(Math.max(-100, Math.min(100, value)));",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const signed = w > 0 ? '+' + w : String(w);",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const band = view?.band ?? '';",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const band = view?.band ?? '';",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const tipBody = view?.tooltip ?? '';",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const tipBody = view?.tooltip ?? '';",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const tone = w < 0 ? ' neg' : w > 0 ? ' pos' : '';",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  return (",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    '<span class=\"da-wiar-badge' + tone + '\" title=\"' + escWiarygodnoscHtml(tipBody) + '\">'",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    + 'W ' + escWiarygodnoscHtml(signed) + ' · ' + escWiarygodnoscHtml(band)",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    + '</span>'",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  );",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "  /**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  /**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  /**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  /**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  /**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * P5.6 (P5-0 §6.6 `DiplomacyAudienceDto.nastawienie`): nastawienie z Rust — zastępuje liczenie w UI",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * `effectiveNastawienieScores`/`nastawienieLabelFromScore`/`nastawienieHintPl` (pin `:1243-1247,1410,2162-2163`).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  nastawienie: DiplomacyNastawienieDto;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "   * P5.6: pasmo + tooltip Wiarygodności gracza z Rust (`WiarygodnoscViewDto`; web `wiarygodnoscLabelPl`,",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * `wiarygodnoscTooltipRozbiciePl`, pin `:1366,1531-1534`). Podawane razem z `playerWiarygodnosc`.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  playerWiarygodnoscView?: WiarygodnoscViewDto;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  /** P5.6: pasmo + tooltip Wiarygodności rozmówcy z Rust (pin `:1421`). Podawane razem z `otherWiarygodnosc`. */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  otherWiarygodnoscView?: WiarygodnoscViewDto;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "   * P5.6: panel PW całego stołu = web `balancePanelDataFromRows(pendingNegotiations)` (pin `:1964,2108`; P5.2 przeniósł",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * tę regułę do Rust jako `PnBalancePanelDto`, proponowane zapytanie `diplomacy_table_balance`). `null` = brak propozycji.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  negotiationTablePanel: PnBalancePanelDto | null;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  /** P5.6: liczba wierszy stołu do decyzji = web `filterActionableNegotiationRows(pendingNegotiations).length` (pin `:2099`). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  actionableNegotiationCount: number;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "   * P5.6: strony oferty z perspektywy gracza dla tego wiersza = web `splitNegotiationDealPlayerSides(dealPayload,",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * direction === 'incoming')` (P5.3 `NegotiationDealSidesDto`; konsument `renderNegotiationTableDealSideHtml`).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  dealSides?: NegotiationDealSidesDto | null;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "   * P5.6: PW traktatu dwustronnego na kartach stołu = web `playerTreatyDisplayPw(acceptanceMy) ??",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * bilateralTreatyDisplayPw(acceptanceMy, acceptanceTheir)` (strona „My”) i `partnerTreatyDisplayPw(acceptanceTheir) ??",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * treatyBasePn` (strona „Oni”) — pin `:1945-1949`, liczy Rust.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  treatyPwWe?: number;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  treatyPwThey?: number;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  /** P5.6 (P5-0 §6.6 `resource_access_withdrawn`): web `proposalHasResourceAccess(dealPayload)` (pin `:2030`). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  resourceAccessWithdrawn?: boolean;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  acceptanceMy?: AcceptanceSideBalanceDto;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  acceptanceTheir?: AcceptanceSideBalanceDto;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "−",
+          "  const atWar = audienceAtWar(st);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const atWar = audienceAtWar(st);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "  const label = st.nastawienie.label;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const label = st.nastawienie.label;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    '<span class=\"' + cls + '\" title=\"' + esc(st.nastawienie.hint) + '\">' +",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "            ? wiarygodnoscBadgeHtml(st.playerWiarygodnosc, st.playerWiarygodnoscView)",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "            credibilityBarHtml(st.playerWiarygodnosc, st.playerWiarygodnoscRozbicie, st.playerWiarygodnoscView) +",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const relScores = st.nastawienie.scores;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const relScores = st.nastawienie.scores;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "            ? wiarygodnoscBadgeHtml(st.otherWiarygodnosc, st.otherWiarygodnoscView)",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "function credibilityBarHtml(value: number, rozbicie?: WiarygodnoscRozbicie, view?: WiarygodnoscViewDto): string {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  // P5.6: pasmo (`wiarygodnoscLabelPl(w)`) i tooltip (z rozbiciem / bez) z Rust — `WiarygodnoscViewDto`.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  // P5.6: strony oferty z Rust (`r.dealSides`, liczone dla `incoming = direction === 'incoming'` — ta sama wartość,",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  // którą pin podaje tu przy każdej karcie).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  return negotiationTableDealSideHasContent(r.dealSides ?? null, focus, bilateralTreatyLabel(r));",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "      ? r.treatyPwWe",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "      : r.treatyPwThey)",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    r.dealSides ?? null,",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  return renderPnBalancePanelHtml(st.negotiationTablePanel);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const legacyAccess = r.dealPayload != null && r.resourceAccessWithdrawn === true;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const actionableCount = st.actionableNegotiationCount;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  if (actionableCount === 0) return '<div class=\"da-negot-actionbar\"></div>';",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const panel = st.negotiationTablePanel;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    + '<div class=\"da-neg-act-label\">Decyzja dla całego pakietu (' + actionableCount + ')</div>'",
+          "kod_portu_lokalny"
+        ],
+        [
+          "−",
+          "import { startDiplomacyMusic, stopDiplomacyMusic } from '../audio/muzyka-antyczna';",
+          "importy"
+        ],
+        [
+          "−",
+          "  effectiveNastawienieScores,",
+          "importy"
+        ],
+        [
+          "−",
+          "  nastawienieHintPl,",
+          "importy"
+        ],
+        [
+          "−",
+          "  nastawienieLabelFromScore,",
+          "importy"
+        ],
+        [
+          "−",
+          "  TRAKTAT_HANDLOWY_LABEL,",
+          "importy"
+        ],
+        [
+          "−",
+          "  wiarygodnoscBadgeHtml,",
+          "importy"
+        ],
+        [
+          "−",
+          "  wiarygodnoscTooltipPl,",
+          "importy"
+        ],
+        [
+          "−",
+          "  wiarygodnoscTooltipDefPl,",
+          "importy"
+        ],
+        [
+          "−",
+          "  type FormalDiplomaticKind,",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../game/diplomacy-display';",
+          "importy"
+        ],
+        [
+          "−",
+          "  wiarygodnoscLabelPl,",
+          "importy"
+        ],
+        [
+          "−",
+          "  wiarygodnoscTooltipRozbiciePl,",
+          "importy"
+        ],
+        [
+          "−",
+          "  type WiarygodnoscRozbicie,",
+          "importy"
+        ],
+        [
+          "−",
+          "  type WiarygodnoscBreakdown,",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../game/diplomacy-credibility';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { TradeGoodsCategories } from '../game/diplomacy-goods';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { bilateralTreatyDisplayPw, partnerTreatyDisplayPw, playerTreatyDisplayPw } from '../game/diplomacy-acceptance-points';",
+          "importy"
+        ],
+        [
+          "−",
+          "  balancePanelDataFromRows,",
+          "importy"
+        ],
+        [
+          "−",
+          "  filterActionableNegotiationRows,",
+          "importy"
+        ],
+        [
+          "−",
+          "  proposalHasResourceAccess,",
+          "importy"
+        ],
+        [
+          "−",
+          "  RESOURCE_ACCESS_TRADE_WITHDRAWN_REASON,",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../game/diplomacy-proposals';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { ProposalPayload } from '../game/diplomacy-proposals';",
+          "importy"
+        ],
+        [
+          "−",
+          "  audienceActionBarLockNote,",
+          "importy"
+        ],
+        [
+          "−",
+          "  audienceActionStatusNote,",
+          "importy"
+        ],
+        [
+          "−",
+          "  uiActionAllowsMultipleOwnOnTable,",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../game/diplomacy-audience-actions';",
+          "importy"
+        ],
+        [
+          "−",
+          "  acceptanceMy?: import('../game/diplomacy-acceptance-points').AcceptanceSideBalance;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  acceptanceTheir?: import('../game/diplomacy-acceptance-points').AcceptanceSideBalance;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const label = nastawienieLabelFromScore(st.zaufanie, st.respekt, { atWar });",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const label = nastawienieLabelFromScore(st.zaufanie, st.respekt, { atWar });",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    '<span class=\"' + cls + '\" title=\"' + esc(nastawienieHintPl(atWar)) + '\">' +",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "            ? wiarygodnoscBadgeHtml(st.playerWiarygodnosc, st.playerWiarygodnoscRozbicie)",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "            credibilityBarHtml(st.playerWiarygodnosc, st.playerWiarygodnoscRozbicie) +",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const relScores = effectiveNastawienieScores(st.zaufanie, st.respekt, atWar);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const relScores = effectiveNastawienieScores(st.zaufanie, st.respekt, atWar);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "            ? wiarygodnoscBadgeHtml(st.otherWiarygodnosc, st.otherWiarygodnoscRozbicie)",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "function credibilityBarHtml(value: number, rozbicie?: WiarygodnoscRozbicie): string {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const band = wiarygodnoscLabelPl(w);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const tipBody = rozbicie",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    ? wiarygodnoscTooltipDefPl() + ' ' + wiarygodnoscTooltipRozbiciePl(rozbicie, band)",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    : wiarygodnoscTooltipPl();",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  return negotiationTableDealSideHasContent(r.dealPayload, focus, incoming, bilateralTreatyLabel(r));",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "      ? playerTreatyDisplayPw(r.acceptanceMy) ?? bilateralTreatyDisplayPw(r.acceptanceMy, r.acceptanceTheir)",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "      : partnerTreatyDisplayPw(r.acceptanceTheir) ?? treatyBasePw)",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    r.dealPayload,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    incoming,",
+          "importy"
+        ],
+        [
+          "−",
+          "  const rows = st.pendingNegotiations ?? [];",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const data = balancePanelDataFromRows(rows);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  return renderPnBalancePanelHtml(data);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const legacyAccess = r.dealPayload != null && proposalHasResourceAccess(r.dealPayload);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const rows = filterActionableNegotiationRows(st.pendingNegotiations ?? []);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  if (rows.length === 0) return '<div class=\"da-negot-actionbar\"></div>';",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const panel = balancePanelDataFromRows(st.pendingNegotiations ?? []);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    + '<div class=\"da-neg-act-label\">Decyzja dla całego pakietu (' + rows.length + ')</div>'",
+          "wyrazenie_logiki_web"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM z kopii weba (repin-ui2 overlayPd, pin 86d510c6): stan audiencji z DiplomacyAudienceDto (P5.6), teksty Wiarygodności i nastawienia z Rust, dwie kopie formaterów z pinu.",
+        "klasy": {
+          "komentarze": 45,
+          "importy": 46,
+          "struktura_nawiasy": 13,
+          "katalog_staticCatalog": 3,
+          "kod_portu_lokalny": 29,
+          "kopia_funkcji_z_pinu": 14,
+          "wyrazenie_logiki_web": 15,
+          "odczyt_pola_dto": 16,
+          "wywolanie_logiki_web": 14
+        },
+        "uzasadnienia": {
+          "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
+          "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
+          "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI.",
+          "katalog_staticCatalog": "KATALOG: stałe i etykiety z game/diplomacy-display, game/diplomacy-proposals i game/diplomacy-audience-actions (TRAKTAT_HANDLOWY_LABEL, RESOURCE_ACCESS_TRADE_WITHDRAWN_REASON, zbiór akcji wielokrotnych) czytane z staticCatalog().",
+          "kod_portu_lokalny": "LOKALNY RENDER AUDIENCJI I TYPY STANU: funkcje renderu (uiActionAllowsMultipleOwnOnTable, escWiarygodnoscHtml, wiarygodnoscBadgeHtml, credibilityBarHtml) oraz pola typów stanu (DiplomacyAudienceState, PendingNegotiationRow, AudienceAction) z wejściem z DTO (WiarygodnoscViewDto, PnBalancePanelDto, NegotiationDealSidesDto, treatyPw*, nastawienie) zamiast wyników game/*.",
+          "kopia_funkcji_z_pinu": "KOPIE FORMATERÓW Z PINU: audienceActionStatusNote i audienceActionBarLockNote to kopie funkcji z game/diplomacy-audience-actions.ts (pin 86d510c6) po odwróceniu nakładki i18n; jedyna różnica ciała to nazwa typu w Pick<AudienceAction, ...> zamiast AudienceActionBuilt (porównanie ciał funkcji).",
+          "wyrazenie_logiki_web": "WYRAŻENIE WEB PRZENIESIONE DO RUST: warunki i argumenty renderu audiencji w webie (nastawienie, pasmo Wiarygodności, PW traktatu, panel PW stołu, strony oferty, wycofany dostęp); port czyta gotowe pola DTO audiencji (P5.6, P5-0 §6.6).",
+          "odczyt_pola_dto": "ODCZYT POLA DTO: linie czytają pola audiencji z Rust (st.nastawienie.label i scores, st.playerWiarygodnoscView, st.negotiationTablePanel, r.dealSides, r.treatyPwWe) zamiast liczyć je w UI z game/*.",
+          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: web wywołuje symbole z game/diplomacy-display, game/diplomacy-credibility, game/diplomacy-goods, game/diplomacy-pn-engine, game/diplomacy-proposals, game/diplomacy-audience-actions (np. nastawienieLabelFromScore, balancePanelDataFromRows, playerTreatyDisplayPw); port nie ma tych wywołań, bo wartości przychodzą z DTO."
+        }
+      }
+    },
+    {
+      "path": "src/ui/diplomacyNegotiationModal.ts",
+      "sekcja": "repin-ui2-manifest.json:overlayPd",
+      "pin": "86d510c667268880414d693532ca012c9310589e",
+      "src": "gra/src/ui/diplomacyNegotiationModal.ts",
+      "webSha256": "5abbc4db78b7a0b99e00bd334a08ed38fc10174f68cc20c5f765ddebd99c00b2",
+      "webBytes": 27396,
+      "portSha256": "a535d692f1f47c3606464075b917ba80e6a40ede1ff3e0789cfa0b771c03bd5d",
+      "portBytes": 27735,
+      "onlyPortCount": 25,
+      "onlyPort": [
+        [
+          "+",
+          "// P5.6 (R-RUSTPORT-P5-6-PORT-CYKLE-C1235-Q1): typy koszyka → `viewmodel/types.ts`; etykieta traktatu handlowego →",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// `StaticCatalogDto.labels.traktatHandlowyLabel` (web `TRAKTAT_HANDLOWY_LABEL`, `game/diplomacy-display.ts:279`).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "import type { BasketItemDto as BasketItem } from '../viewmodel/types';",
+          "importy"
+        ],
+        [
+          "+",
+          "import { staticCatalog } from '../controller/staticCatalog';",
+          "importy"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "/** Web `TempoGry` (`game/tech-tempo.ts`) — klucz `StaticCatalogDto.constants.tempoGry` (jak P5.5 `techTreeView.ts`). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "type TempoGry = string;",
+          "typy"
+        ],
+        [
+          "+",
+          "/** Web `GameDifficulty` (`game/difficulty-cost.ts`) — klucz poziomu trudności z Rust. */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "type GameDifficulty = string;",
+          "typy"
+        ],
+        [
+          "+",
+          "const TRAKTAT_HANDLOWY_LABEL = staticCatalog().labels.traktatHandlowyLabel;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "−",
+          "  /**",
+          "komentarze"
+        ],
+        [
+          "−",
+          "   */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  // P5.6: hak `tradeFairnessPreview` (pin `:123-126`, podgląd bramki PW zwykłej wymiany) usunięty — tę samą bramkę",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  // liczy Rust w `DiplomacyBasketPreviewDto.accepted`/`balancePn` (P5.2, P5-0 §6.6 wymóg), zapytanie `basketSummary`.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "import type { BasketItem } from '../game/diplomacy-pn-engine';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { TempoGry } from '../game/tech-tempo';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { GameDifficulty } from '../game/difficulty-cost';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { TRAKTAT_HANDLOWY_LABEL } from '../game/diplomacy-display';",
+          "importy"
+        ],
+        [
+          "−",
+          "   * Live preview of the same PW gate used by `evaluateProposal` for the ordinary",
+          "komentarze"
+        ],
+        [
+          "−",
+          "   * exchange. The basket renderer cannot reconstruct the partner's willingness",
+          "komentarze"
+        ],
+        [
+          "−",
+          "   * from relation/amounts alone, so the game layer may provide this callback.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "  tradeFairnessPreview?: (",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    givePn: number,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    receivePn: number,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  ) => { accepted: boolean; pwBalance?: number };",
+          "wyrazenie_logiki_web"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM z kopii weba (repin-ui2 overlayPd, pin 86d510c6): typy koszyka z viewmodel/types, etykieta traktatu z katalogu, hak tradeFairnessPreview przeniesiony do Rust.",
+        "klasy": {
+          "komentarze": 11,
+          "importy": 6,
+          "struktura_nawiasy": 1,
+          "typy": 2,
+          "katalog_staticCatalog": 1,
+          "wyrazenie_logiki_web": 4
+        },
+        "uzasadnienia": {
+          "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
+          "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
+          "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI.",
+          "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
+          "katalog_staticCatalog": "KATALOG: stała TRAKTAT_HANDLOWY_LABEL z staticCatalog().labels (web: TRAKTAT_HANDLOWY_LABEL z game/diplomacy-display).",
+          "wyrazenie_logiki_web": "HAK PODGLĄDU WEB: pola tradeFairnessPreview (callback gry: givePn, receivePn, accepted, pwBalance) usunięte z typu w porcie; bramkę PW wymiany liczy Rust w DiplomacyBasketPreviewDto (accepted, balancePn; zapytanie basketSummary, P5.2)."
+        }
+      }
+    },
+    {
+      "path": "src/ui/diplomacyPanel.ts",
+      "sekcja": "repin-ui2-manifest.json:overlayPd",
+      "pin": "86d510c667268880414d693532ca012c9310589e",
+      "src": "gra/src/ui/diplomacyPanel.ts",
+      "webSha256": "06886277ba16e12db6accdbe7e1c56e473259166cff6281965fa35e0a674656e",
+      "webBytes": 23975,
+      "portSha256": "8f0cf2178a6610acdf9c3af1fd3c0dcd8486ef3ee225f7a604057b439304d1f2",
+      "portBytes": 23871,
+      "onlyPortCount": 3,
+      "onlyPort": [
+        [
+          "+",
+          "  { civ: 'Sparta · miasto-państwo', isCityState: true, tier: 0, zaufanie: 3,  respekt: 70 },",
+          "kod_portu_lokalny"
+        ],
+        [
+          "−",
+          "import { formatEntityDisplayName } from '../game/display-names';",
+          "importy"
+        ],
+        [
+          "−",
+          "  { civ: formatEntityDisplayName({ baseName: 'Sparta', isCityState: true }), isCityState: true, tier: 0, zaufanie: 3,  respekt: 70 },",
+          "wywolanie_logiki_web"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM z kopii weba (repin-ui2 overlayPd, pin 86d510c6): dane szkicowe PLACEHOLDER_RELATIONS z literałem nazwy miasta-państwa.",
+        "klasy": {
+          "kod_portu_lokalny": 1,
+          "importy": 1,
+          "wywolanie_logiki_web": 1
+        },
+        "uzasadnienia": {
+          "kod_portu_lokalny": "LITERAŁ PLACEHOLDERA: nazwa 'Sparta · miasto-państwo' wpisana jako literał w danych szkicowych zamiast formatEntityDisplayName z game/display-names; wynik formatera dla tych argumentów to ta sama treść (CITY_STATE_SEPARATOR i CITY_STATE_LABEL z pinu).",
+          "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
+          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: formatEntityDisplayName({ baseName: 'Sparta', isCityState: true }) z game/display-names w danych szkicowych; port wpisuje wynik jako literał."
+        }
+      }
+    },
+    {
+      "path": "src/ui/empireDetailPanel.ts",
+      "sekcja": "repin-ui3-manifest.json:portDomUI3C.files",
+      "pin": "9b019a7d89090c7491a4c2ad75278a7a60d42a90",
+      "src": "gra/src/ui/empireDetailPanel.ts",
+      "webSha256": "e99cd3256c0c975262de0fe20d861edad1a6e16e9724909ebadd01b150fe7aa9",
+      "webBytes": 275368,
+      "portSha256": "79c7e4b981afd29ff08d7324aefd6d3b4c621be835531e30b96deb06c9eae9df",
+      "portBytes": 278129,
+      "onlyPortCount": 146,
+      "onlyPort": [
+        [
+          "+",
+          "/**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "/**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "/**",
+          "komentarze"
+        ],
+        [
+          "+",
+          " */",
+          "komentarze"
+        ],
+        [
+          "+",
+          " */",
+          "komentarze"
+        ],
+        [
+          "+",
+          " */",
+          "komentarze"
+        ],
+        [
+          "−",
+          "import {",
+          "importy"
+        ],
+        [
+          "−",
+          "import {",
+          "importy"
+        ],
+        [
+          "+",
+          "// P5.7 (`R-RUSTPORT-P5-7-PORT-HUD-CITYPANEL-Q1`): importy `game/**` (pin `:13-16,32-46`) zastąpione katalogiem",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// (`staticCatalog()` — stałe K i etykiety), zapytaniami suwaków (`controller/empireQueries.ts`, reguły R),",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// typami DTO (`viewmodel/types.ts`) i kopiami 1:1 czystych formaterów (klasa F, P5-0 Z1). Wynik reguł bez",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// importu (zużycie obywateli, wzrost efektywny, suma tabeli Miasta, baza dochodu szlaków) czytany z pól snapshotu.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "import type {",
+          "importy"
+        ],
+        [
+          "+",
+          "  CityPodzialHandluDto as CityPodzialHandlu,",
+          "importy"
+        ],
+        [
+          "+",
+          "  CityPodzialPracyDto as CityPodzialPracy,",
+          "importy"
+        ],
+        [
+          "+",
+          "} from '../viewmodel/types';",
+          "importy"
+        ],
+        [
+          "+",
+          "import { staticCatalog } from '../controller/staticCatalog';",
+          "importy"
+        ],
+        [
+          "+",
+          "import { empireQueries } from '../controller/empireQueries';",
+          "importy"
+        ],
+        [
+          "+",
+          "// Stałe (K) — `StaticCatalogDto.constants`/`labels` (ZAŁOŻENIE P5.2-Z1: katalog zainstalowany przed ewaluacją modułu).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "const HANDEL_PCT_STEP = staticCatalog().constants.handelPctStep;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "const MAX_PROCENT_NAUKA = staticCatalog().constants.maxProcentNauka;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "const MAX_PROCENT_PULI_IMPERIUM = staticCatalog().constants.maxProcentPuliImperium;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "const PODZIAL_PRACY_PULA_LBL = staticCatalog().labels.podzialPracyPulaLbl;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "const PODZIAL_PRACY_PULA_LBL_PELNA = staticCatalog().labels.podzialPracyPulaPelna;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "const PODZIAL_PRACY_PULA_TIP = staticCatalog().labels.podzialPracyPulaTip;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "const WYZYWIENIE_MIN = staticCatalog().constants.wyzywienieMin;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "const WYZYWIENIE_MAX = staticCatalog().constants.wyzywienieMax;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "const WYZYWIENIE_STEP = staticCatalog().constants.wyzywienieStep;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "const CITIZEN_UPKEEP_RATE_PER_CITIZEN = staticCatalog().constants.citizenUpkeepRatePerCitizen;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "/** Pin `game/population-growth-v85.ts:25` (`type PoziomRacji = number`). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "type PoziomRacji = number;",
+          "typy"
+        ],
+        [
+          "+",
+          "// Reguły suwaków (R) — zapytania do silnika (P5-0 §6.5, ZAŁOŻENIE P5.7-Z2); te same nazwy co na pinie.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "const adjustHandelSplit = (",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  current: CityPodzialHandlu, changed: keyof CityPodzialHandlu, newVal: number,",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "): CityPodzialHandlu => empireQueries().adjustHandelSplit(current, changed, newVal);",
+          "zapytanie_silnika"
+        ],
+        [
+          "+",
+          "const normalizePodzialHandlu = (split: CityPodzialHandlu): CityPodzialHandlu => empireQueries().normalizePodzialHandlu(split);",
+          "zapytanie_silnika"
+        ],
+        [
+          "+",
+          "const procentPuliImperiumZBudynkow = (procentBudynki: number | undefined | null): number =>",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  empireQueries().procentPuliImperiumZBudynkow(procentBudynki);",
+          "zapytanie_silnika"
+        ],
+        [
+          "+",
+          "const podzialPracyZProcentuPuli = (procentPuli: number | undefined | null): CityPodzialPracy =>",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  empireQueries().podzialPracyZProcentuPuli(procentPuli);",
+          "zapytanie_silnika"
+        ],
+        [
+          "+",
+          "// Etykiety (F/K) — katalog: `stockResourceLabel` (pin `game/building-stock-cost.ts:170-172`),",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// `daninaLabelGenitive` (pin `game/danina-nazwa.ts:17-19`, forma stała).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "const stockResourceLabel = (key: string): string => staticCatalog().labels.stockResourceLabels[key] ?? key;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "const daninaLabelGenitive = (_label?: string): string => staticCatalog().labels.daninaGenitive;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "// Czyste formatery liczb (F) — kopie 1:1 pinu (P5-0 Z1, wzorzec `unitRecruitCard.ts` P5.3).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "/** Kopia 1:1 `formatObywateleLabel` (pin `game/manpower.ts:495-499`). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function formatObywateleLabel(count: number): string {",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  const n = Math.max(0, Math.floor(count));",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  if (n === 1) return '1 obywatel';",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  return `${n} obywateli`;",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          " * REPIN UI-3-C (web `9b019a7d8` `:13`, R-WEB-MANPOWER-ABBREV-PANELS-Q1): web zamienił w tym pliku `formatManpower`",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * („tys./mln”) na `formatManpowerCompact` (`game/manpower.ts:912-914` = `formatCompactNumber(n)`, moduł UI obecny",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * w v2 bajtowo = web `9b019a7d8`). Kopia 1:1 delegacji; dawna lokalna kopia `formatManpower` nie ma już wywołań.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function formatManpowerCompact(n: number): string {",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  return formatCompactNumber(n);",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "/** Kopia 1:1 `formatWyzwienieLabel` + `clampPoziomRacji` (pin `game/population-growth-v85.ts:165-168,200-203`). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function formatWyzwienieLabel(level: PoziomRacji): string {",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  const clamped = Math.min(WYZYWIENIE_MAX, Math.max(WYZYWIENIE_MIN, level));",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  const v = Math.round(clamped / WYZYWIENIE_STEP) * WYZYWIENIE_STEP;",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  return Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          " * REPIN UI-2-C (ZAŁOŻENIE C-Z1): kopia 1:1 `taxForWorkAmount` (main `86d510c66` `game/work-tax.ts:8-12`) — wyłącznie",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * PODGLĄD w polu „Zamiana Pracy na podatek”. Stawkę podaje silnik (`getOwnerWorkTaxRate`), samą zamianę wykonuje silnik",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * (`onConvertOwnerWorkToTax`); import `game/*` jest w v2 zabroniony (`check-no-logic-imports`).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function taxForWorkAmount(work: number, rate: number): number {",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  const safeWork = Number.isFinite(work) ? Math.max(0, Math.floor(work)) : 0;",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  const safeRate = Number.isFinite(rate) ? Math.max(0, rate) : 1;",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "  return Math.floor(safeWork * safeRate);",
+          "kopia_funkcji_z_pinu"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "  // P5.7: wiersz SUMA/ŚREDNIA z silnika (było `computeMiastaSummaryRow`, `empireMiastaTable.ts` GRANICZNY — P5.1).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  summary: EmpireDetailSnap['miastaSummary'],",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  // REPIN UI-2-C (ZAŁOŻENIE C-Z2): web main `:2455-2459` liczy `floor(sumObyw × citizenRate)` w panelu; w v2 iloczyn",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  // liczy silnik (`zuzycieObywateliPerTyp`/`zuzycieObywateliPerTurn`, P5.7) — panel czyta tylko stawkę do stopki.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  const zuzyciePerTyp = p.zuzycieObywateliPerTyp;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "      const z = c.zuzycieObywateliPerTurn;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "−",
+          "    : 0;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "      const wzrostEff = row.wzrostProcentEff;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const total = u.total;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          " * REPIN UI-3-C (ZAŁOŻENIE U3C-Z3): web `9b019a7d8` czyta `economy.surowceBrutto/surowceNetto` (`HudState`, `hud.ts:220-227`",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * w webie). W v2 `HudState` przepina partia UI-3-D (`hud.ts`, rozłączny plik) — do tego czasu pola dopisane lokalnie",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * jako opcjonalne (brak = `grossNetSub` nic nie rysuje, jak w webie); po UI-3-D przecięcie jest tożsame z `HudState`.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "type EconomyGrossNetUi3c = EmpireDetailSnap['economy'] & { surowceBrutto?: number; surowceNetto?: number };",
+          "typy"
+        ],
+        [
+          "+",
+          "function renderSurowceSection(rows: EmpireResourceRow[], economy?: EconomyGrossNetUi3c): string {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  // P5.7 r2: liczba Magazynów = pole DTO `magazynyCount` (pin `:3434-3436` odwracał formułę capu silnika",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  // `(cap − capBase) / capBonus`; reguła → silnik, P5.13). Brak pola = 0, jak na pinie bez bazy/bonusu.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  const magazyny = stored[0]?.magazynyCount ?? 0;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const tradeBase = t.tradeBaseIncome;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    miasta: cityMiastaMiniDetail(ce, cp, snap.food, e, snap.miastaSummary),",
+          "odczyt_pola_dto"
+        ],
+        [
+          "−",
+          "import { formatObywateleLabel, formatManpowerCompact } from '../game/manpower';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { stockResourceLabel } from '../game/building-stock-cost';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { CITIZEN_UPKEEP_RATE_PER_CITIZEN } from '../game/citizen-resource-upkeep';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { resourceUsageTotal } from '../game/resource-usage-breakdown';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { taxForWorkAmount } from '../game/work-tax';",
+          "importy"
+        ],
+        [
+          "−",
+          "  computeMiastaSummaryRow,",
+          "importy"
+        ],
+        [
+          "−",
+          "import { daninaLabelGenitive } from '../game/danina-nazwa';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { HANDEL_PCT_STEP, MAX_PROCENT_NAUKA, adjustHandelSplit, normalizePodzialHandlu, snapHandelPct } from '../game/cities';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { CityPodzialHandlu, CityPodzialPracy } from '../game/cities';",
+          "importy"
+        ],
+        [
+          "−",
+          "  MAX_PROCENT_PULI_IMPERIUM,",
+          "importy"
+        ],
+        [
+          "−",
+          "  procentPuliImperiumZBudynkow,",
+          "importy"
+        ],
+        [
+          "−",
+          "  podzialPracyZProcentuPuli,",
+          "importy"
+        ],
+        [
+          "−",
+          "  PODZIAL_PRACY_PULA_LBL,",
+          "importy"
+        ],
+        [
+          "−",
+          "  PODZIAL_PRACY_PULA_LBL_PELNA,",
+          "importy"
+        ],
+        [
+          "−",
+          "  PODZIAL_PRACY_PULA_TIP,",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../game/cities';",
+          "importy"
+        ],
+        [
+          "−",
+          "  WYZYWIENIE_MIN, WYZYWIENIE_MAX, WYZYWIENIE_STEP, formatWyzwienieLabel,",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  type PoziomRacji,",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../game/population-growth-v85';",
+          "importy"
+        ],
+        [
+          "−",
+          "      // `wzrostEff` = EFEKTYWNA wartość (miasto głodujące → 0%), TA SAMA konwencja co",
+          "komentarze"
+        ],
+        [
+          "−",
+          "      // `wzrostEff` w renderSpichlerzCentralnySection() (identyczny warunek głodu",
+          "komentarze"
+        ],
+        [
+          "−",
+          "      // `nakarmione === false`) — czyta ją WYŁĄCZNIE wiersz podsumowania niżej, żeby ŚREDNIA",
+          "komentarze"
+        ],
+        [
+          "−",
+          "      // w zakładce Miasta zgadzała się z SUMĄ w zakładce Spichlerz dla tych samych danych.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "      // / EN: `wzrostEff` = EFFECTIVE value (a starving city → 0%), same convention as",
+          "komentarze"
+        ],
+        [
+          "−",
+          "      // `wzrostEff` in renderSpichlerzCentralnySection() (identical `nakarmione === false`",
+          "komentarze"
+        ],
+        [
+          "−",
+          "      // hunger test) — read ONLY by the summary row, so the Miasta tab's AVG matches the",
+          "komentarze"
+        ],
+        [
+          "−",
+          "      // Spichlerz tab's SUM for the same data (ECHO B).",
+          "komentarze"
+        ],
+        [
+          "−",
+          "      wzrostEff: fd != null ? (fd.nakarmione === false ? 0 : fd.wzrostProcent) : null,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const summary = computeMiastaSummaryRow(rows.map(r => ({",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    obyw: r.obyw,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    ludnoscAbsolutna: r.ludnoscAbsolutna,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    wzrostProcent: r.wzrostEff,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    praca: r.praca,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    pieniadz: r.pieniadz,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    zywnosc: r.zywnosc ?? 0,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    surowce: r.surowce,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  })));",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "  const zuzyciePerTyp = Math.floor(sumObyw * citizenRate);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "      const z = Math.floor(c.ludki * citizenRate);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "      const wzrostEff = unfed ? 0 : row.wzrostProcent;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const total = resourceUsageTotal(u);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "function renderSurowceSection(rows: EmpireResourceRow[], economy?: EmpireDetailSnap['economy']): string {",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  // SUROW-UI-A1: liczba Magazynów wyliczona z REALNEJ bazy/bonusu (econ-params.json),",
+          "komentarze"
+        ],
+        [
+          "−",
+          "  // nie z zaszytej na sztywno starej wartości 100 — baza z econ-params.json (dziś 1000).",
+          "komentarze"
+        ],
+        [
+          "−",
+          "  const magazyny = (capBase != null && capBonus != null && capBonus > 0 && cap > capBase)",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    ? Math.round((cap - capBase) / capBonus)",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const tradeBase = t.routes.reduce((sum, r) => {",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    const bonusPct = r.medium === 'morze' ? t.wonderBonusMorzePct : t.wonderBonusLadPct;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    // Math.round (nie Math.floor) tutaj — floor-po-floor odwrotności `main.ts` bywa niestabilny",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // na błędach zaokrągleń IEEE-754 (np. 110/1.1 = 99.99999999999999 w JS, floor dałby 99",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // zamiast realnej bazy 100). Round jest odporne na ten konkretny błąd zmiennoprzecinkowy,",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // a to i tak wartość informacyjna (etykieta boxa), nie pole używane do bilansu skarbca.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    return sum + (bonusPct > 0 ? Math.round(r.income / (1 + bonusPct / 100)) : r.income);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  }, 0);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    miasta: cityMiastaMiniDetail(ce, cp, snap.food, e),",
+          "wyrazenie_logiki_web"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM z kopii weba (repin-ui3 portDomUI3C, pin 9b019a7d8): panel miast i imperium na katalogu, zapytaniach silnika i polach snapshotu P5.7.",
+        "klasy": {
+          "komentarze": 46,
+          "importy": 26,
+          "katalog_staticCatalog": 12,
+          "typy": 2,
+          "kod_portu_lokalny": 6,
+          "zapytanie_silnika": 4,
+          "kopia_funkcji_z_pinu": 14,
+          "struktura_nawiasy": 6,
+          "odczyt_pola_dto": 7,
+          "wyrazenie_logiki_web": 21,
+          "wywolanie_logiki_web": 2
+        },
+        "uzasadnienia": {
+          "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
+          "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
+          "katalog_staticCatalog": "KATALOG: stałe i etykiety z game/cities, game/population-growth-v85, game/danina-nazwa, game/building-stock-cost i game/citizen-resource-upkeep (HANDEL_PCT_STEP, MAX_PROCENT_NAUKA, WYZYWIENIE_*, CITIZEN_UPKEEP_RATE_PER_CITIZEN, PODZIAL_PRACY_PULA_*, stockResourceLabel) czytane z staticCatalog().",
+          "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
+          "kod_portu_lokalny": "LOKALNE OPAKOWANIA I SYGNATURY: wrappery adjustHandelSplit, procentPuliImperiumZBudynkow i podzialPracyZProcentuPuli nad empireQueries(), sygnatura summary z EmpireDetailSnap oraz renderSurowceSection z lokalnym typem EconomyGrossNetUi3c (pola surowceBrutto/Netto dopisane lokalnie wg komentarza REPIN UI-3-C).",
+          "zapytanie_silnika": "ZAPYTANIE SILNIKA: wywołania empireQueries() (adjustHandelSplit, normalizePodzialHandlu, procentPuliImperiumZBudynkow, podzialPracyZProcentuPuli) zastępują reguły suwaków web z game/cities; wynik liczy silnik Rust (P5-0 §6.5, ZAŁOŻENIE P5.7-Z2).",
+          "kopia_funkcji_z_pinu": "KOPIE FORMATERÓW Z PINU: formatObywateleLabel (game/manpower.ts) i taxForWorkAmount (game/work-tax.ts) to kopie 1:1 po odwróceniu nakładki i18n (ciała porównane z pinem); formatWyzwienieLabel to kopia game/population-growth-v85.ts z inlinowanym clampPoziomRacji (ta sama formuła); formatManpowerCompact deleguje do formatCompactNumber jak web manpower.ts:912-914.",
+          "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI.",
+          "odczyt_pola_dto": "ODCZYT POLA DTO: pola snapshotu P5.7 (zuzycieObywateliPerTyp, zuzycieObywateliPerTurn, wzrostProcentEff, tradeBaseIncome, magazynyCount, u.total) zamiast obliczeń sumy, wzrostu i zużycia w UI.",
+          "wyrazenie_logiki_web": "WYRAŻENIE WEB: obliczenia w panelu webowym (np. floor(sumObyw × citizenRate), efektywny wzrost miasta głodującego, liczba Magazynów z capBase i capBonus, baza dochodu szlaków); w porcie wynik z pól snapshotu P5.7 albo z silnika.",
+          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: web wywołuje computeMiastaSummaryRow i resourceUsageTotal z game/*; port nie ma tych wywołań, bo wynik to pole summary lub total z DTO."
+        }
+      }
+    },
+    {
+      "path": "src/ui/entityCards/buildingAdapter.ts",
+      "sekcja": "repin-ui2-manifest.json:overlayPortsUI2D.files",
+      "pin": "86d510c667268880414d693532ca012c9310589e",
+      "src": "gra/src/ui/entityCards/buildingAdapter.ts",
+      "webSha256": "d6051da7288efbdd579d55794303ead094eb4642e296feff1ffa60e8f21ee964",
+      "webBytes": 17532,
+      "portSha256": "057d3221500652729b3bd24d4ecc376931747f7bce1141c7cb9cd5e1c4664fed",
+      "portBytes": 18423,
+      "onlyPortCount": 82,
+      "onlyPort": [
+        [
+          "+",
+          "// P5.4: reguły karty budynku (pin `:38-49`: `game/production`, `building-cost-tempo`, `difficulty-cost`,",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// `economy-upkeep`, `economy`, `building-stock-cost`, `unit-building-bonuses`, `building-upgrades`) →",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// `BuildingCardRulesDto` z silnika (`controller/entityCardRules.ts`, P5-0 §6.11, ROZSZ. Z4-1); dane",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// statyczne z `StaticCatalogDto` (D-UI-4). Kształt `BuildingDef` = podzbiór pól czytanych niżej.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "import type { BuildingDefDto, BuildingCardRulesDto, BuildingCardStateDto, CivBonusLiteDto } from '../../viewmodel/types';",
+          "importy"
+        ],
+        [
+          "+",
+          "import { staticCatalog } from '../../controller/staticCatalog';",
+          "importy"
+        ],
+        [
+          "+",
+          "import { buildingCardRules } from '../../controller/entityCardRules';",
+          "importy"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "type YieldKey = 'praca' | 'pieniadz' | 'zywnosc' | 'nauka' | 'kultura' | 'zadowolenie' | 'obrona';",
+          "typy"
+        ],
+        [
+          "+",
+          "type BuildingDef = BuildingDefDto & {",
+          "typy"
+        ],
+        [
+          "+",
+          "  nazwa: string;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  epokaWejscia: number;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  maksPoziom: number;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  wielokrotny?: boolean;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  techUnlock?: string | null;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  wymagania?: string | null;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  baza: Partial<Record<YieldKey, number>>;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  przyrost: Partial<Record<YieldKey, number>>;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  przyrostKosztu?: number;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  przyrostUtrzymania?: number;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  nazwyPoziomow: string[];",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "};",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "type BuildingCostPace = string;",
+          "typy"
+        ],
+        [
+          "+",
+          "type GameDifficulty = string;",
+          "typy"
+        ],
+        [
+          "+",
+          "const ALL_BUILDINGS = staticCatalog().buildings as unknown as BuildingDef[];",
+          "katalog_staticCatalog"
+        ],
+        [
+          "+",
+          "export interface BuildingCardCityState extends BuildingCardStateDto {",
+          "typy"
+        ],
+        [
+          "+",
+          "  /** REPIN UI-2-D (main `86d510c66` `:70`): web `readonly CivBonusLite[]` (`game/production`) → `CivBonusLiteDto[]`;",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * Rust podaje je do `buildingWorkCost` (`BuildingCardRulesDto.workCost`, main `:279`). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  civBonusy?: readonly unknown[]; // integracja UI-2-D×G: blok K05B (cityPanel/k05b-karty.ts:369) podaje `readonly unknown[]` (`cfg.getCivBonusy`); typ CivBonusLiteDto nieużywany tu poza kontraktem DTO",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "function formatYieldDetailValue(baza: number, przyrost: number, level: number, effect: number): string {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "function formatYieldScaleRow(def: BuildingDef, baza: number, przyrost: number, scale: readonly number[]): string | null {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    const v = scale[l - 1] ?? 0;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "function formatUpkeepValue(gold: number, resources: Readonly<Record<string, number>>, stockResourceLabel: (k: string) => string): string {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, ctx) => {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const building = buildingRow as BuildingDef;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  // P5.4: jedno zapytanie o wartości karty liczone przez silnik dla tego stanu miasta/gracza.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  const rules: BuildingCardRulesDto = buildingCardRules(building.id, cityState);",
+          "zapytanie_silnika"
+        ],
+        [
+          "+",
+          "  const stockResourceLabel = (k: string): string => rules.resourceLabels[k] ?? k;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    yieldRows.push({ label: y.label, value: formatYieldDetailValue(baza, inc, displayLevel, rules.yieldAtDisplayLevel[y.key] ?? 0) });",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    const scale = formatYieldScaleRow(building, baza, inc, rules.yieldScale[y.key] ?? []);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const mnoznikRole = rules.mnoznikRole;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    const cumulative = rules.cumulativeMnoznik;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const defenseLine = rules.structuralDefenseLine;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const workCost = rules.workCost;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const stockCostDetail = rules.stockCost;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const upkeepGold = rules.upkeepGold;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const upkeepResources = rules.upkeepResources;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    { label: 'Co turę', value: formatUpkeepValue(upkeepGold, upkeepResources, stockResourceLabel) },",
+          "kod_portu_lokalny"
+        ],
+        [
+          "−",
+          "import type { BuildingDef } from '../../data/loader';",
+          "importy"
+        ],
+        [
+          "−",
+          "import buildingsData from '../../../data/buildings.json';",
+          "importy"
+        ],
+        [
+          "−",
+          "import {",
+          "importy"
+        ],
+        [
+          "−",
+          "  buildingEffectAtLevel,",
+          "importy"
+        ],
+        [
+          "−",
+          "  buildingWorkCost,",
+          "importy"
+        ],
+        [
+          "−",
+          "  itemCost,",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../../game/production';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { BuildingCostPace } from '../../game/building-cost-tempo';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { GameDifficulty } from '../../game/difficulty-cost';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { buildingUpkeep, buildingResourceUpkeep } from '../../game/economy-upkeep';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { BuildingRecord } from '../../game/economy';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { buildingStockCost, stockResourceLabel } from '../../game/building-stock-cost';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { mnoznikRoleForBuildingId, cumulativeMnoznikForBuildingId } from '../../game/unit-building-bonuses';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { buildingStructuralDefenseBonusLine } from '../../game/building-upgrades';",
+          "importy"
+        ],
+        [
+          "−",
+          "const ALL_BUILDINGS = buildingsData as unknown as BuildingDef[];",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "export interface BuildingCardCityState {",
+          "typy"
+        ],
+        [
+          "−",
+          "  civBonusy?: readonly import('../../game/production').CivBonusLite[];",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "function formatYieldDetailValue(baza: number, przyrost: number, level: number): string {",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const effect = buildingEffectAtLevel(baza, przyrost, level);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "function formatYieldScaleRow(def: BuildingDef, baza: number, przyrost: number): string | null {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    const v = buildingEffectAtLevel(baza, przyrost, l);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "function formatUpkeepValue(gold: number, resources: Record<string, number>): string {",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "export const buildingAdapter: EntityCardAdapter<BuildingDef> = (building, ctx) => {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    yieldRows.push({ label: y.label, value: formatYieldDetailValue(baza, inc, displayLevel) });",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    const scale = formatYieldScaleRow(building, baza, inc);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const mnoznikRole = mnoznikRoleForBuildingId(building.id);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    const cumulative = cumulativeMnoznikForBuildingId(building.id, ALL_BUILDINGS);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const defenseLine = buildingStructuralDefenseBonusLine(building.id);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const baseWork = itemCost('budynek', building.id, { buildings: ALL_BUILDINGS, units: [] }, 1);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const workCost = buildingWorkCost(baseWork, cityState.civBonusy, cityState.buildCostPace, cityState.ownerId, cityState.difficulty);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const stockCostDetail = buildingStockCost(building);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const upkeepGold = buildingUpkeep(building as unknown as BuildingRecord, 1);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const upkeepResources = buildingResourceUpkeep(building);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    { label: 'Co turę', value: formatUpkeepValue(upkeepGold, upkeepResources) },",
+          "wyrazenie_logiki_web"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM z kopii weba (repin-ui2 overlayPortsUI2D, pin 86d510c6): reguły karty budynku z BuildingCardRulesDto i StaticCatalogDto (P5.4, P5-0 §6.11).",
+        "klasy": {
+          "komentarze": 7,
+          "importy": 17,
+          "struktura_nawiasy": 2,
+          "typy": 6,
+          "kod_portu_lokalny": 19,
+          "katalog_staticCatalog": 1,
+          "zapytanie_silnika": 1,
+          "odczyt_pola_dto": 10,
+          "wywolanie_logiki_web": 13,
+          "wyrazenie_logiki_web": 6
+        },
+        "uzasadnienia": {
+          "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
+          "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
+          "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI.",
+          "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
+          "kod_portu_lokalny": "LOKALNE FORMATERY I POLA TYPÓW KARTY BUDYNKU: sygnatury i ciała formatYieldDetailValue, formatYieldScaleRow i formatUpkeepValue oraz pola lokalnego typu BuildingDef (nazwa, epoka, poziomy, plony, utrzymanie) i pole civBonusy; przepisane tak, by przyjmowały wartości z BuildingCardRulesDto (rules.*) zamiast wywołań game/*.",
+          "katalog_staticCatalog": "KATALOG: stałe i etykiety, które web czyta z modułów game/*, odczytywane w porcie z StaticCatalogDto przez staticCatalog() (ZAŁOŻENIE P5.2-Z1: katalog zainstalowany przed ewaluacją modułu).",
+          "zapytanie_silnika": "ZAPYTANIE SILNIKA: wywołanie zapytania z controller/ (np. empireQueries, buildingCardRules) zastępuje wywołanie reguły web; wynik liczy silnik Rust i podaje go jako DTO.",
+          "odczyt_pola_dto": "ODCZYT POLA DTO: wyrażenie czyta pole snapshotu lub DTO policzone przez Rust (np. view.*, rules.*, st.*, u.*) w miejscu, gdzie web liczy wartość albo czyta stan z game/*.",
+          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: linia web wywołuje symbol importowany z game/*, map/*, render/*, types/*, data/* lub audio/* (zakaz w v2); port nie ma tego wywołania, bo wartość przychodzi z DTO, katalogu, kontrolera albo lokalnej kopii.",
+          "wyrazenie_logiki_web": "WYRAŻENIE WEB: warunek, argument lub przypisanie web bez wywołania symbolu z modułów logiki, którego port nie ma, bo wynik podaje DTO/Rust (P5.x) albo treść przeniesiono do lokalnej funkcji portu."
+        }
+      }
+    },
+    {
+      "path": "src/ui/hexContextTooltip.ts",
+      "sekcja": "repin-ui3-manifest.json:portDomUI3C.files",
+      "pin": "9b019a7d89090c7491a4c2ad75278a7a60d42a90",
+      "src": "gra/src/ui/hexContextTooltip.ts",
+      "webSha256": "7d484174ba7eccdb3784c01092bd71a8b6c559c9704523c4ed3fa04e4e0989ee",
+      "webBytes": 47674,
+      "portSha256": "97d6ed90367a4c2d194e161a94a26da0d561f8e71dcd460ecb28631a7f370706",
+      "portBytes": 40081,
+      "onlyPortCount": 386,
+      "onlyPort": [
+        [
+          "−",
+          "/**",
+          "komentarze"
+        ],
+        [
+          "−",
+          " */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// P5.6 (R-RUSTPORT-P5-6-PORT-CYKLE-C1235-Q1): typy heksa/mapy i reguły plonu, ulepszeń, złóż, bramek",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// terenu oraz Mocy pola liczy Rust — panel dostaje `HexTooltipViewDto` (P5-0 §6.7) i `UnitCardDto`-owe pola (§6.8).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "import type {",
+          "importy"
+        ],
+        [
+          "+",
+          "  FieldPowerDto,",
+          "importy"
+        ],
+        [
+          "+",
+          "  HexImprovementLineDto,",
+          "importy"
+        ],
+        [
+          "+",
+          "  HexTooltipViewDto,",
+          "importy"
+        ],
+        [
+          "+",
+          "  TerritoryResourceKeyDto as TerritoryResourceKey,",
+          "importy"
+        ],
+        [
+          "+",
+          "  TerritoryResourceYieldDto,",
+          "importy"
+        ],
+        [
+          "+",
+          "  TileYieldDto as TileYield,",
+          "importy"
+        ],
+        [
+          "+",
+          "  ImprovementBonusDto as ImprovementBonus,",
+          "importy"
+        ],
+        [
+          "+",
+          "  UnitCardBadgesDto,",
+          "importy"
+        ],
+        [
+          "+",
+          "  UnitCardCombatDisplayDto as UnitCardCombatDisplay,",
+          "importy"
+        ],
+        [
+          "+",
+          "  VeteranProgressDto as VeteranProgress,",
+          "importy"
+        ],
+        [
+          "+",
+          "} from '../viewmodel/types';",
+          "importy"
+        ],
+        [
+          "+",
+          "// P5.6: kopia bajtowa `gra/src/render/unitVitalsPalette.ts` → `ui/unitVitalsPalette.ts` (stałe wyglądu, klasa X —",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// jak `battleHudTheme.ts` w P5.3).",
+          "komentarze"
+        ],
+        [
+          "−",
+          "import {",
+          "importy"
+        ],
+        [
+          "−",
+          "import {",
+          "importy"
+        ],
+        [
+          "−",
+          "import {",
+          "importy"
+        ],
+        [
+          "+",
+          "} from './unitVitalsPalette';",
+          "importy"
+        ],
+        [
+          "+",
+          "/** Web: `DaninaLabel` (`game/danina-nazwa.ts:15`) = zawsze `'Podatek'`. */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "type DaninaLabel = 'Podatek';",
+          "typy"
+        ],
+        [
+          "−",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "  }",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "  }",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "  }",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "  }",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "  }",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "  }",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "/** P5.6: wartości enumu `TerenBazowy` (`types/hex.ts:12-24`) — wyłącznie klucze etykiet (prezentacja). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// REPIN UI-3-C (web `9b019a7d8` `:27-28`, R-WEB-TERRAIN-ID-NAME-MAP-UNIFY-Q1): web importuje `TEREN_LABEL_PL` z",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// `map/terrain-names` (moduł `map/*` — zakaz `check-no-logic-imports`); `labelPl` tej tabeli = 8 etykiet poniżej",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// (sprawdzone 1:1 w `run-repin-ui3c`), więc lokalna tabela zostaje.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "const TerenBazowy = {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  Laka: 'laka',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  Rownina: 'rownina',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  Wzgorza: 'wzgorza',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  Gory: 'gory',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  PlytkieMorze: 'plytkie_morze',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  Morze: 'morze',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  Pustynia: 'pustynia',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  Polarny: 'polarny',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "} as const;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "type TerenBazowy = (typeof TerenBazowy)[keyof typeof TerenBazowy];",
+          "typy"
+        ],
+        [
+          "+",
+          "const TEREN_LABEL: Record<TerenBazowy, string> = {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  [TerenBazowy.Laka]: 'Łąka',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  [TerenBazowy.Rownina]: 'Równina',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  [TerenBazowy.Wzgorza]: 'Wzgórza',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  [TerenBazowy.Gory]: 'Góry',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  [TerenBazowy.PlytkieMorze]: 'Płytkie morze',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  [TerenBazowy.Morze]: 'Morze',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  [TerenBazowy.Pustynia]: 'Pustynia',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  [TerenBazowy.Polarny]: 'Polarny',",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "};",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          " *",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * P5.6: wiersz `territoryResourceYieldForImprovement` z Rust. REPIN UI-2-D (main `86d510c66` `:135-147`): web woła",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * `territoryResourceYieldForImprovement(key, zloze, ownerEra)` — skalowanie epoką właściciela liczy Rust w",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * `HexImprovementLineDto.magazyn` (ZAŁOŻENIE UI2D-Z1).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function formatTerritoryMagazynPart(row: TerritoryResourceYieldDto | null): string | null {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "function formatTerrainMagazynWorkedNotes(view: HexTooltipViewDto): string[] {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const y = view.yieldFull;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          " * REPIN UI-3-C (web `9b019a7d8` `:166-178`, ZAŁOŻENIE U3C-Z1): web woła `labelsForImprovementUnlock(key)` i",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * `territoryResourceYieldForImprovement(key, zloze, ownerEra)` — w v2 oba wyniki są już w DTO wiersza",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * (`HexImprovementLineDto.unlockLabels` / `.magazyn`, P5.6); filtr (prezentacja) bez zmian.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function unlockLabelsBeyondProduction(imp: HexImprovementLineDto): string[] {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const unlocks = imp.unlockLabels;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const row = imp.magazyn;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  imp: HexImprovementLineDto,",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const name = esc(imp.name);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const bonus = formatCityBonusParts(imp.bonus);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const mag = formatTerritoryMagazynPart(imp.magazyn);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const unlocks = unlockLabelsBeyondProduction(imp);",
+          "kod_portu_lokalny"
+        ],
+        [
+          "−",
+          "  } else {",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "// REPIN UI-2-D: `formatHexMagazynSummary` (pin `:188-199`) usunięte w main `86d510c66` (`db8fabacc`) — produkcja",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// ulepszeń jest w ich własnych wierszach (`formatImprovementDesc`).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// P5.6: `builtImprovementKeys`/`terrainBaseYield`/`fullTileYield`/`yieldParts` (pin `:247-295`: `improvementKeysForHex`,",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// `tileYield`, bonus lasu/rzeki, ulepszenia z niezerowym plonem miasta) → `HexTooltipViewDto.{built, yieldParts, yieldFull}` (Rust).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function formatCityYieldBreakdownHtml(view: HexTooltipViewDto): string {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const parts = view.yieldParts;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const total = cityYieldOnly(view.yieldFull);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          " * REPIN UI-3-C (web `9b019a7d8` `:330-346`, ZAŁOŻENIE U3C-Z2): web deduplikuje etykiety surowców w",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * `collectResourceLabels` (P5.6 → Rust, `HexTooltipViewDto.resourceLabels`). Tu ten sam filtr (linie `:334-346`",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * bajtowo) stosowany do listy z Rust, w tej samej kolejności: lista po starym filtrze (małe litery) daje ten sam",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * wynik co surowa lista, a filtr jest idempotentny — wynik nie zależy od tego, czy Rust już stosuje nową regułę.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function dedupResourceLabels(labels: readonly string[]): string[] {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "−",
+          "  const out: string[] = [];",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "  for (const label of labels) push(label);",
+          "kod_portu_lokalny"
+        ],
+        [
+          "−",
+          "  return out;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "// P5.6: `collectResourceLabels` (pin `:327-358`: widoczność złoża lamy wg cywilizacji, etykieta złoża i ukrytego złoża",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// wg epoki, etykiety odblokowań ulepszeń, las, rzeka) → `HexTooltipViewDto.resourceLabels` (Rust).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// P5.6: `hexHasRiverAccess` + `listTerrainPossibleImprovements` (pin `:360-513`: bramki terenu/lasu/złoża/cywilizacji,",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// rzeka na heksie lub u sąsiada, limit 10 pozycji) → `HexTooltipViewDto.possible` (Rust; ta sama reguła co",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// `createQualifier` silnika). Panel tylko formatuje wiersz (jak pin `:503-509`).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "function formatPossibleImprovementLine(p: HexImprovementLineDto): string {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    const bonus = formatCityBonusParts(p.bonus);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    const mag = formatTerritoryMagazynPart(p.magazyn);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    const unlocks = unlockLabelsBeyondProduction(p);",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    let line = `<b>${p.name}</b> → ${mag ? `${mag} · ` : ''}plony miasta: ${bonus}`;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    return line;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  /**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  /**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * P5.6: zamiast `hex`/`map`/`playerCivType`/`currentEra` (pin `:518,527,536,542`) — widok heksa policzony przez",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * Rust (`HexTooltipViewDto`, P5-0 §6.7) dla gracza (bramka lamy, epoka złóż, rzeka u sąsiada).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  view: HexTooltipViewDto;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "   * P5.6: nazwa wyświetlana miasta z Rust (`display_name`, P5-0 §3.2; web `formatEntityDisplayName({ baseName:",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * cityName, isCityState })`, pin `:620` — dopisek miasta-państwa). Zastępuje `cityIsCityState`.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  cityDisplayLabel?: string | null;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const { q, r, view, esc, cityName } = input;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  const teren = TEREN_LABEL[view.terrainBase as TerenBazowy] ?? esc(String(view.terrainBase));",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const resources = dedupResourceLabels(view.resourceLabels);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const built = view.built;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const implicitKeys = view.implicit;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const possible = view.possible.map(formatPossibleImprovementLine);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  const terrainIc = `<span class=\"cp-terrain-ic\">${terrainIconSvg(String(view.terrainBase), 18)}</span>`;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    const builtDesc = built.map((imp) => formatImprovementDesc(imp, esc, 'postawione')).join('<br>');",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    const impDesc = implicitKeys.map((imp) => {",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "      const bonus = formatCityBonusParts(imp.bonus);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "      return `<b>${esc(imp.name)}</b> (naturalne) → plony miasta: ${bonus}`;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    ? formatTerrainMagazynWorkedNotes(view)",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  lines.push(formatCityYieldBreakdownHtml(view));",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  lines.push(`<div class=\"cp-total\">Razem (miasto): ${formatCityYieldLine(cityYieldOnly(view.yieldFull), '0')}</div>`);",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    const label = input.cityDisplayLabel ?? cityName;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "   * P5.6: Moc pola (`fieldPower` z 8 pól `*Effective`, pin `:818-827`) liczy Rust — P5-0 §6.8 (`UnitCardDto.power`",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * rozpisane na atak/obronę/razem).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  fieldPower: FieldPowerDto;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "  /** P5.6: poziomy odznak ścieżek + gwiazdki weterana z Rust (`UnitCardDto.badges`; wymóg `unitCardStatus.ts` od P5.3). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  badges: UnitCardBadgesDto;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    badges: u.badges,",
+          "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "  // P5.6: `fieldPower({ meleeAttack: atakEffective, … missileAttack: missileAttackEffective })` → `u.fieldPower` (Rust).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  const power = u.fieldPower;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "−",
+          "  ];",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "import type { Hex } from '../types/hex';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { Nakladka, TerenBazowy, Ulepszenie } from '../types/hex';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { GameMap } from '../types/map';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { tileYield, type TileYield } from '../game/economy';",
+          "importy"
+        ],
+        [
+          "−",
+          "  IMPROVEMENT_KEYS,",
+          "importy"
+        ],
+        [
+          "−",
+          "  improvementKeysForHex,",
+          "importy"
+        ],
+        [
+          "−",
+          "  improvementDisplayName,",
+          "importy"
+        ],
+        [
+          "−",
+          "  improvementBonusForKey,",
+          "importy"
+        ],
+        [
+          "−",
+          "  normalizeImprovementKey,",
+          "importy"
+        ],
+        [
+          "−",
+          "  isImprovementAllowedForCiv,",
+          "importy"
+        ],
+        [
+          "−",
+          "  territoryResourceYieldForImprovement,",
+          "importy"
+        ],
+        [
+          "−",
+          "  type ImprovementBonus,",
+          "importy"
+        ],
+        [
+          "−",
+          "  type TerritoryResourceKey,",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../game/terrain-improvements';",
+          "importy"
+        ],
+        [
+          "−",
+          "  galleryTerrainEligible,",
+          "importy"
+        ],
+        [
+          "−",
+          "  hexHasClayDeposit,",
+          "importy"
+        ],
+        [
+          "−",
+          "  isFarmBaseTerrain,",
+          "importy"
+        ],
+        [
+          "−",
+          "  isHexNearRiver,",
+          "importy"
+        ],
+        [
+          "−",
+          "  isImprovementBlockedOnForest,",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../map/improvement-build';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { ImprovementKey } from '../render/improvements';",
+          "importy"
+        ],
+        [
+          "−",
+          "// R-WEB-TERRAIN-ID-NAME-MAP-UNIFY-Q1: etykiety terenu z jednego źródła (map/terrain-names.ts).",
+          "komentarze"
+        ],
+        [
+          "−",
+          "import { TEREN_LABEL_PL as TEREN_LABEL } from '../map/terrain-names';",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../render/unitVitalsPalette';",
+          "importy"
+        ],
+        [
+          "−",
+          "  hexDepositDisplayLabel,",
+          "importy"
+        ],
+        [
+          "−",
+          "  hexHiddenDepositHint,",
+          "importy"
+        ],
+        [
+          "−",
+          "  labelsForImprovementUnlock,",
+          "importy"
+        ],
+        [
+          "−",
+          "} from '../game/resource-access';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { isLamaDepositVisibleForCiv } from '../game/livestock-unlock';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { hexHasHorseDeposit } from '../game/terrain-improvements';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { formatEntityDisplayName } from '../game/display-names';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { DaninaLabel } from '../game/danina-nazwa';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { UnitCardCombatDisplay } from '../game/unit-card-stats';",
+          "importy"
+        ],
+        [
+          "−",
+          "import { fieldPower } from '../game/unit-power';",
+          "importy"
+        ],
+        [
+          "−",
+          "import type { VeteranProgress } from '../game/veteran';",
+          "importy"
+        ],
+        [
+          "−",
+          "const RIVER_BONUS: TileYield = { zywnosc: 3, praca: 2, handel: 2, drewno: 0, kamien: 0, glina: 2, ruda: 0, ruda_zelaza: 0 };",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "const FOREST_BONUS: TileYield = { zywnosc: -1, praca: 3, handel: -1, drewno: 3, kamien: 0, glina: 0, ruda: 0, ruda_zelaza: 0 };",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "function formatTerritoryMagazynPart(key: string, zloze?: string | null, ownerEra?: number): string | null {",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const row = territoryResourceYieldForImprovement(key, zloze, ownerEra);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const row = territoryResourceYieldForImprovement(key, zloze, ownerEra);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "function formatTerrainMagazynWorkedNotes(hex: Hex, ownerEra?: number): string[] {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const y = fullTileYield(hex, ownerEra);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "function unlockLabelsBeyondProduction(key: string, zloze?: string | null, ownerEra?: number): string[] {",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const unlocks = labelsForImprovementUnlock(key);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  key: string,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  hex: Hex,",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  hex: Hex,",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  ownerEra?: number,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  ownerEra?: number,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const name = esc(improvementDisplayName(key));",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const bonus = formatCityBonusParts(improvementBonusForKey(key, ownerEra));",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const mag = formatTerritoryMagazynPart(key, (hex as { zloze?: string }).zloze, ownerEra);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const unlocks = unlockLabelsBeyondProduction(key, (hex as { zloze?: string }).zloze, ownerEra);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "function builtImprovementKeys(hex: Hex): string[] {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  return improvementKeysForHex(hex);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "function terrainBaseYield(hex: Hex): TileYield {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  return tileYield({",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  return tileYield({",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    terenBazowy: hex.terenBazowy,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    terenBazowy: hex.terenBazowy,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    nakladka: Nakladka.Brak,",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    maRzeke: false,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  });",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "  });",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "  });",
+          "struktura_nawiasy"
+        ],
+        [
+          "−",
+          "function fullTileYield(hex: Hex, ownerEra?: number): TileYield {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    nakladka: hex.nakladka ?? Nakladka.Brak,",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    maRzeke: !!(hex.rzeka && hex.rzeka.obecna),",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    zloze: (hex as { zloze?: string }).zloze,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    ulepszeniaKeys: improvementKeysForHex(hex),",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    wlascicielEra: ownerEra,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "interface YieldPart {",
+          "typy"
+        ],
+        [
+          "−",
+          "  label: string;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  delta: TileYield;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "/** Składowe plonów — teren, las, rzeka, ulepszenia / złoża hodowlane. */",
+          "komentarze"
+        ],
+        [
+          "−",
+          "function yieldParts(hex: Hex, ownerEra?: number): YieldPart[] {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const parts: YieldPart[] = [",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    { label: 'teren bazowy', delta: terrainBaseYield(hex) },",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  if (hex.nakladka === Nakladka.Las) {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    parts.push({ label: 'las', delta: { ...FOREST_BONUS } });",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  if (hex.rzeka?.obecna) {",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    parts.push({ label: 'rzeka', delta: { ...RIVER_BONUS } });",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const builtSet = new Set(builtImprovementKeys(hex));",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  for (const key of improvementKeysForHex(hex)) {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  for (const key of improvementKeysForHex(hex)) {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    const bonus = cityYieldOnly(bonusToTileYield(improvementBonusForKey(key, ownerEra)));",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    const hasBonus = CITY_YIELD_ROWS.some(({ key: yk }) => (bonus[yk] ?? 0) !== 0);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (!hasBonus) continue;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    const name = improvementDisplayName(key);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    const tag = builtSet.has(key) ? 'postawione' : 'złoże / hodowla';",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    parts.push({ label: `${name} (${tag})`, delta: bonus });",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  return parts;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "function formatCityYieldBreakdownHtml(hex: Hex, ownerEra?: number): string {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const parts = yieldParts(hex, ownerEra);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const total = cityYieldOnly(fullTileYield(hex, ownerEra));",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "function collectResourceLabels(hex: Hex, era: number, playerCivType?: string | null): string[] {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  if (hex.nakladka === Nakladka.ZlozeLamy && !isLamaDepositVisibleForCiv(playerCivType)) {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    // Lama — tylko cywilizacje andyjskie (Inkowie / Astekowie).",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    const deposit = hexDepositDisplayLabel(hex, era);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (deposit) push(deposit);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    const hidden = hexHiddenDepositHint(hex, era);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (hidden) push(hidden);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    for (const u of labelsForImprovementUnlock(key)) push(u);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  if (hex.nakladka === Nakladka.Las) push('Las (drewno)');",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  if (hex.rzeka?.obecna) push('Rzeka');",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          " * Ulepszenia możliwe na tym terenie (bez bramki tech/terytorium — podgląd mapy).",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * P-HEX-TOOLTIP-MOZLIWE-ULEPSZENIA-BRAK-FILTRA-ZLOZA (Maciej 2026-08-14): sam teren bazowy",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * (`galleryTerrainEligible`) to za mało — wiele ulepszeń wymaga też konkretnej nakładki/złoża",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * NA TYM heksie (Las/glina/ruda/sól/żelazo/miedź/złoto/cyna/zwierzę), nie tylko pasującego",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * terenu. Sprawdzenia niżej są lustrzanym odbiciem (wyłącznie części hex-property, bez",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * terytorium/tech/stanu gracza) `createQualifier()`/`qualifies()` w `map/improvement-build.ts`",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * — jedynego autorytatywnego źródła tej logiki. Nie duplikuj warunków ręcznie tam, gdzie",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * istnieje eksportowana funkcja (hexHasClayDeposit, isFarmBaseTerrain,",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * isImprovementBlockedOnForest) — reużyj.",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * EN: base terrain alone is not enough — many improvements also require a specific",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * overlay/deposit ON THIS hex (forest/clay/ore/salt/iron/copper/gold/tin/animal), not just a",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * matching terrain type. The checks below mirror (hex-property parts only, no",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * territory/tech/player-state) `createQualifier()`/`qualifies()` in `map/improvement-build.ts`",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * — the one authoritative source for this logic. Reuse the exported helpers instead of",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * duplicating conditions by hand.",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * Rzeka NA heksie LUB w sąsiedztwie — R-WEB-IRRIGATION-RIVER-DEFINITION-UNIFY-Q1: JEDNA wspólna definicja z silnika",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * (`isHexNearRiver`, map/improvement-build.ts) używana też przez kwalifikator ręcznej budowy i automat: własne",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * `rzeka.obecna`, heks w `riverPaths`, albo sąsiad w `riverPaths` / z `rzeka.obecna`. Bez `map` sprawdzamy tylko flagę na samym",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * heksie — bezpieczny, węższy fallback (podzbiór poprawnego wyniku, nigdy fałszywy pozytyw).",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * EN: river ON the hex or next to it — delegates to the shared engine definition `isHexNearRiver`. Without `map`",
+          "komentarze"
+        ],
+        [
+          "−",
+          " * falls back to the hex's own flag only (safe, narrower subset).",
+          "komentarze"
+        ],
+        [
+          "−",
+          "export function hexHasRiverAccess(hex: Hex, map?: GameMap): boolean {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  if (hex.rzeka?.obecna) return true;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  if (!map) return false;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  return isHexNearRiver(map, hex.coords.q, hex.coords.r);",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "function listTerrainPossibleImprovements(",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  playerCivType?: string | null,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  map?: GameMap,",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "): string[] {",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const active = new Set(improvementKeysForHex(hex));",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const teren = hex.terenBazowy;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const nakladka = hex.nakladka;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const zloze = (hex as { zloze?: string }).zloze;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  for (const key of IMPROVEMENT_KEYS) {",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (active.has(key)) continue;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (!isImprovementAllowedForCiv(key, playerCivType)) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (!galleryTerrainEligible(key as ImprovementKey, teren)) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    // Ulepszenia zablokowane pod lasem (irygacja/tarasy/farma — trzeba najpierw wyrąbać);",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // tartak/wyrąb/glinianka/obóz łowiecki MOGĄ stać na Lesie — wyjątki żyją w tej funkcji.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // `farma` dołączyła do zablokowanych 2026-08-27 (R-ULEPSZENIA-FARMA-NIE-W-LESIE-Q1,",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // ECHO właściciela uchylające regułę z 2026-07-21) — warunek terenu farmy egzekwuje",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // niżej `isFarmBaseTerrain`, ta linia jest drugą, niezależną bramką.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    if (isImprovementBlockedOnForest(key, nakladka)) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'bydlo' && nakladka !== Nakladka.ZlozeBydla) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'owce' && nakladka !== Nakladka.ZlozeOwiec) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'lama' && nakladka !== Nakladka.ZlozeLamy) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    // N5 (P-HEX-TOOLTIP-MOZLIWE-ULEPSZENIA-BRAK-FILTRA-ZLOZA): stadnina wymaga złoża konia NA TYM",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // heksie -- silnik (createQualifier) dodatkowo pozwala budować stadninę BEZ złoża, gdy imperium",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // ma już odblokowane 'kon' gdzie indziej (isLivestockUnlockedForPlacement/empireUnlocks) -- to",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // stan gracza/imperium, nie własność heksu, więc świadomie POMINIĘTE tu, tak samo jak",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // terytorium/tech są pominięte w całej tej funkcji (patrz docstring wyżej).",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // EN: stadnina requires a horse deposit ON THIS hex -- the engine additionally allows building",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // it WITHOUT a deposit once the empire already unlocked 'kon' elsewhere",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // (isLivestockUnlockedForPlacement/empireUnlocks) -- that is player/empire state, not a hex",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // property, so it's deliberately SKIPPED here, same as territory/tech are skipped throughout",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // this function (see docstring above).",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    if (key === 'stadnina' && !hexHasHorseDeposit({ nakladka, zloze })) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'farma' && !isFarmBaseTerrain(teren, nakladka)) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'tartak' && nakladka !== Nakladka.Las) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'wyrab' && nakladka !== Nakladka.Las) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'glinianka' && !hexHasClayDeposit(hex)) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    // R-ULEPSZENIA-OBOZ-LOWIECKI-TYLKO-LAS-Q1 (Maciej): obóz łowiecki WYŁĄCZNIE na nakładce",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // Las, na dowolnym terenie pod lasem (także wzgórze). Było `Las LUB złoże zwierzęce`.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // Ta sama reguła co `createQualifier` (map/improvement-build.ts) — tooltip nie może",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // obiecywać więcej niż silnik. Porównanie enumu, nie podciągu nazwy terenu.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    if (key === 'oboz_lowiecki' && nakladka !== Nakladka.Las) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    // R-ULEPSZENIA-OBOZ-LOWIECKI-WYMAGA-TARTAKU-Q1: obóz łowiecki wymaga WCZEŚNIEJ zbudowanego",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // `tartak` na TYM SAMYM heksie — ten sam wzorzec `active.has(...)` co `droga_brukowana`",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // niżej (wymaga `droga`). Ta sama reguła co `createQualifier`",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // (map/improvement-build.ts, `existing.includes('tartak')`) — tooltip nie może obiecywać",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // więcej niż silnik.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    if (key === 'oboz_lowiecki' && !active.has('tartak')) continue;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'warzelnia_soli' && teren !== TerenBazowy.PlytkieMorze && zloze !== 'sol') continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'kopalnia_zelaza' && zloze !== 'zelazo') continue;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'kopalnia_miedzi'",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "      && zloze !== 'miedz' && nakladka !== Nakladka.ZlozeRudy && zloze !== 'ruda') continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'kopalnia_zlota' && zloze !== 'zloto') continue;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (key === 'kopalnia_cyny' && zloze !== 'cyna') continue;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    // Droga brukowana to upgrade istniejącej Drogi — silnik (createQualifier) wymaga JUŻ",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // zbudowanej zwykłej Drogi na tym heksie, nie samego terenu lądowego.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // EN: cobblestone road is an upgrade of an existing Road — the engine (createQualifier)",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // requires an ALREADY-BUILT plain Road on this hex, not just land terrain.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    if (key === 'droga_brukowana' && !active.has('droga') && hex.ulepszenie !== Ulepszenie.Droga) continue;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    // Irygacja wymaga rzeki NA heksie lub na sąsiedzie (isRiverAdjacent w createQualifier).",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    // EN: irrigation requires a river on the hex or a neighbor (isRiverAdjacent in createQualifier).",
+          "komentarze"
+        ],
+        [
+          "−",
+          "    if (key === 'irygacja' && !hexHasRiverAccess(hex, map)) continue;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    const bonus = formatCityBonusParts(improvementBonusForKey(key, ownerEra));",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    const mag = formatTerritoryMagazynPart(key, undefined, ownerEra);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    const unlocks = unlockLabelsBeyondProduction(key, undefined, ownerEra);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    let line = `<b>${improvementDisplayName(key)}</b> → ${mag ? `${mag} · ` : ''}plony miasta: ${bonus}`;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    out.push(line);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    if (out.length >= 10) break;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  hex: Hex;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  /** Miasto-państwo klastra — dopisek w etykiecie (Maciej 2026-07-07). */",
+          "komentarze"
+        ],
+        [
+          "−",
+          "  cityIsCityState?: boolean;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  /** typCywilizacji gracza — bramka widoczności lamy. */",
+          "komentarze"
+        ],
+        [
+          "−",
+          "  playerCivType?: string | null;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "   * Mapa świata (opcjonalna) — dostęp do sąsiadów heksa. Dziś jedyny użytek: warunek rzeki",
+          "komentarze"
+        ],
+        [
+          "−",
+          "   * przy Irygacji (`hexHasRiverAccess`) sprawdzający sąsiadów, nie tylko sam heks. Bez `map`",
+          "komentarze"
+        ],
+        [
+          "−",
+          "   * funkcja bezpiecznie zawęża się do sprawdzenia rzeki na samym heksie.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "   * EN: world map (optional) — gives access to hex neighbors. Today's only use: the river",
+          "komentarze"
+        ],
+        [
+          "−",
+          "   * condition for Irrigation (`hexHasRiverAccess`), which checks neighbors, not just the hex",
+          "komentarze"
+        ],
+        [
+          "−",
+          "   * itself. Without `map` the check safely narrows to the hex alone.",
+          "komentarze"
+        ],
+        [
+          "−",
+          "  map?: GameMap;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  currentEra?: number;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const { q, r, hex, esc, cityName } = input;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const era = input.currentEra ?? 99;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  // R-WEB-IMPROVEMENT-ERA-SCALING-Q1: plony ulepszeń wg aktualnej epoki gracza (brak = Kamień).",
+          "komentarze"
+        ],
+        [
+          "−",
+          "  const yieldEra = input.currentEra;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const teren = TEREN_LABEL[hex.terenBazowy] ?? esc(String(hex.terenBazowy));",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const resources = collectResourceLabels(hex, era, input.playerCivType);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const built = builtImprovementKeys(hex);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const implicitKeys = improvementKeysForHex(hex).filter(k => !built.includes(k));",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const possible = listTerrainPossibleImprovements(hex, input.playerCivType, input.map, yieldEra);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  const terrainIc = `<span class=\"cp-terrain-ic\">${terrainIconSvg(String(hex.terenBazowy), 18)}</span>`;",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    const builtDesc = built.map((key) => formatImprovementDesc(key, hex, esc, 'postawione', yieldEra)).join('<br>');",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    const impDesc = implicitKeys.map((key) => {",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "      const bonus = formatCityBonusParts(improvementBonusForKey(key, yieldEra));",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "      return `<b>${esc(improvementDisplayName(key))}</b> (naturalne) → plony miasta: ${bonus}`;",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    ? formatTerrainMagazynWorkedNotes(hex, yieldEra)",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  lines.push(formatCityYieldBreakdownHtml(hex, yieldEra));",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "  lines.push(`<div class=\"cp-total\">Razem (miasto): ${formatCityYieldLine(cityYieldOnly(fullTileYield(hex, yieldEra)), '0')}</div>`);",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    const label = formatEntityDisplayName({ baseName: cityName, isCityState: input.cityIsCityState });",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "  const power = fieldPower({",
+          "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    meleeAttack: combat.atakEffective,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    meleeDefence: combat.obronaEffective,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    armor: combat.pancerzEffective,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    health: combat.hpMaxEffective,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    weaponDamage: combat.weaponDamageEffective,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    piercing: combat.piercingEffective,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    chargeBonus: combat.chargeBonusEffective,",
+          "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "    missileAttack: combat.missileAttackEffective,",
+          "wyrazenie_logiki_web"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM z kopii weba (repin-ui3 portDomUI3C, pin 9b019a7d8): panel heksa czyta HexTooltipViewDto i UnitCardDto (P5.6, P5-0 §6.7, §6.8); reguły plonów, ulepszeń, złóż i Mocy pola przeniesione do Rust.",
+        "klasy": {
+          "komentarze": 106,
+          "importy": 50,
+          "typy": 3,
+          "struktura_nawiasy": 26,
+          "kod_portu_lokalny": 39,
+          "odczyt_pola_dto": 23,
+          "wyrazenie_logiki_web": 76,
+          "wywolanie_logiki_web": 63
+        },
+        "uzasadnienia": {
+          "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
+          "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
+          "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
+          "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI.",
+          "kod_portu_lokalny": "FUNKCJE RENDERU PANELU I LOKALNA TABELA TERENU: formatTerritoryMagazynPart, formatTerrainMagazynWorkedNotes, unlockLabelsBeyondProduction, formatCityYieldBreakdownHtml, dedupResourceLabels, formatPossibleImprovementLine oraz tabela TEREN_LABEL z etykietami terenu (kopia etykiet map/terrain-names wg komentarza w porcie); ciała przepisane tak, by czytały HexTooltipViewDto.",
+          "odczyt_pola_dto": "ODCZYT POLA DTO: panel czyta pola HexTooltipViewDto i UnitCardDto (view.yieldFull, view.possible, view.built, view.resourceLabels, u.fieldPower, u.badges, combat.*Effective) zamiast liczyć plony i Moc pola z game/*.",
+          "wyrazenie_logiki_web": "WYRAŻENIE WEB PRZENIESIONE DO RUST: treść funkcji web listTerrainPossibleImprovements (reguły kwalifikacji ulepszeń na heksie), yieldParts i formatCityYieldBreakdownHtml (plony), collectResourceLabels (etykiety złóż i odblokowań) i hexHasRiverAccess; port nie ma tych linii, bo wynik podaje HexTooltipViewDto (possible, yieldParts, resourceLabels) i UnitCardDto (P5.6).",
+          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: web wywołuje tileYield, improvementKeysForHex, improvementBonusForKey, territoryResourceYieldForImprovement, fieldPower i inne z game/* oraz map/*; port nie ma tych wywołań, bo wynik jest w DTO."
+        }
+      }
+    },
+    {
+      "path": "src/ui/hud.ts",
+      "sekcja": "repin-ui3-manifest.json:ui3d.portDom",
+      "pin": "9b019a7d89090c7491a4c2ad75278a7a60d42a90",
+      "src": "gra/src/ui/hud.ts",
+      "webSha256": "116cfe7bd384170f047dbcf2f016d092feb56dc251bec5efb48f7143300194ce",
+      "webBytes": 110049,
+      "portSha256": "998638d2080d975655be588f0e7811c8174d7c7fd75c475ca5c542fe493b8ff8",
+      "portBytes": 111890,
+      "onlyPortCount": 39,
+      "onlyPort": [
+        [
+          "+",
+          "/**",
+          "komentarze"
+        ],
+        [
+          "+",
+          " */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "// REPIN UI-3-D (R-RUSTPORT-REPIN-WEB-UI-3-D-Q1): ADAPTER — web `9b019a7d8` importuje `createStateFrame` z `../game/frame-memo`",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// (katalog logiki, zakaz `check-no-logic-imports`). Czysty pomocnik bez stanu gry/DOM skopiowany bajtowo jako deklaracja",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// lokalna (marker: źródło:linie); weryfikuje `tools/verify-repin-ui3-copies.mjs` (sekcja `ui3d`, PORT-D).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "// pin-adapter 9b019a7d8 gra/src/game/frame-memo.ts:37-67",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * Migawka stanu na czas jednego synchronicznego `run(fn)` (np. `updateHud()`): pierwszy odczyt w",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * zakresie woła `getState()`, kolejne zwracają tę samą migawkę. Poza zakresem każdy odczyt jest",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * świeży. Zagnieżdżone `run` UNIEWAŻNIA migawkę przy wejściu (nowe odświeżenie = nowy odczyt),",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * więc stan zmutowany przed zagnieżdżonym odświeżeniem nigdy nie jest renderowany ze starej migawki.",
+          "komentarze"
+        ],
+        [
+          "+",
+          "interface StateFrame<S> {",
+          "typy"
+        ],
+        [
+          "+",
+          "  snapshot(): S;",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "  run(fn: () => void): void;",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "  /** Ręczne unieważnienie (np. po zmutowaniu stanu w trakcie zakresu). */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  invalidate(): void;",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "}",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "function createStateFrame<S>(getState: () => S): StateFrame<S> {",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "  let active = false;",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "  let has = false;",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "  let frame: S | undefined;",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "  return {",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "    snapshot(): S {",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "      if (!active) return getState();",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "      if (!has) { frame = getState(); has = true; }",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "      return frame as S;",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "    },",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "    },",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "    run(fn: () => void): void {",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "      const outer = active;",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "      active = true; has = false; frame = undefined; // także zagnieżdżone: świeży odczyt",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "      try { fn(); } finally { if (!outer) { active = false; has = false; frame = undefined; } }",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "    invalidate(): void { has = false; frame = undefined; },",
+          "blok_adaptera_pin"
+        ],
+        [
+          "+",
+          "  };",
+          "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "// P5.7 (ZAŁOŻENIE P5.6-Z3): most `preBattle.ts` → `hud.ts` — rejestracja implementacji niżej (`setArmyStackHudSuppressed`).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "import { registerArmyStackHudSuppression } from './armyStackHudSuppression';",
+          "importy"
+        ],
+        [
+          "+",
+          "registerArmyStackHudSuppression(setArmyStackHudSuppressed);",
+          "kod_portu_lokalny"
+        ],
+        [
+          "−",
+          "import { createStateFrame } from '../game/frame-memo';",
+          "importy"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM z kopii weba (repin-ui3 ui3d.portDom, pin 9b019a7d8): import createStateFrame z game/frame-memo zastąpiony blokiem adaptera (PORT-D) i mostem P5.7.",
+        "klasy": {
+          "komentarze": 12,
+          "struktura_nawiasy": 6,
+          "typy": 1,
+          "blok_adaptera_pin": 17,
+          "importy": 2,
+          "kod_portu_lokalny": 1
+        },
+        "uzasadnienia": {
+          "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
+          "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI.",
+          "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
+          "blok_adaptera_pin": "BLOK ADAPTERA: lokalna kopia StateFrame i createStateFrame z gra/src/game/frame-memo.ts:37-67 (pin 9b019a7d8) zastępuje import logiki; bajty bloku sprawdza verify-repin-ui3-copies (PORT-D, markery // pin-adapter), a ta bramka liczy je jako wyłączenia.",
+          "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
+          "kod_portu_lokalny": "MOST P5.7: wywołanie registerArmyStackHudSuppression(setArmyStackHudSuppressed) rejestruje implementację tłumienia stosu armii (ZAŁOŻENIE P5.6-Z3); web nie ma tej linii."
+        }
+      }
+    },
+    {
+      "path": "src/ui/minimapHud.ts",
+      "sekcja": "repin-ui3-manifest.json:ui3d.portDom",
+      "pin": "9b019a7d89090c7491a4c2ad75278a7a60d42a90",
+      "src": "gra/src/ui/minimapHud.ts",
+      "webSha256": "2ffaa7ac26d29f329cc0b97a790168c77ed5616ccf8023d10365c84aa086cc86",
+      "webBytes": 20118,
+      "portSha256": "60fca0caebfd2632ed70a492c9a0c094cbc8cd36fb0371f21cc78b29b91b9fad",
+      "portBytes": 20141,
+      "onlyPortCount": 4,
+      "onlyPort": [
+        [
+          "+",
+          "import { staticCatalog } from '../controller/staticCatalog';",
+          "importy"
+        ],
+        [
+          "+",
+          "    if (hex.fog === 'explored') ctx.globalAlpha = staticCatalog().constants.fogExploredBrightness;",
+          "katalog_staticCatalog"
+        ],
+        [
+          "−",
+          "import { FOG_EXPLORED_BRIGHTNESS } from '../game/visibility';",
+          "importy"
+        ],
+        [
+          "−",
+          "    if (hex.fog === 'explored') ctx.globalAlpha = FOG_EXPLORED_BRIGHTNESS;",
+          "wywolanie_logiki_web"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM z kopii weba (repin-ui3 ui3d.portDom, pin 9b019a7d8): jasność pól odkrytych z katalogu zamiast importu game/visibility.",
+        "klasy": {
+          "importy": 2,
+          "katalog_staticCatalog": 1,
+          "wywolanie_logiki_web": 1
+        },
+        "uzasadnienia": {
+          "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
+          "katalog_staticCatalog": "KATALOG: stała FOG_EXPLORED_BRIGHTNESS z game/visibility zastąpiona wartością staticCatalog().constants.fogExploredBrightness; import logiki jest zakazany przez check-no-logic-imports.",
+          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: ctx.globalAlpha = FOG_EXPLORED_BRIGHTNESS (stała z game/visibility w webie); w porcie linia z wartością z katalogu."
+        }
+      }
+    },
+    {
+      "path": "src/ui/unitReplacePicker.ts",
+      "sekcja": "repin-ui2-manifest.json:portDomRefs",
+      "pin": "86d510c667268880414d693532ca012c9310589e",
+      "src": "gra/src/ui/unitReplacePicker.ts",
+      "webSha256": "7f4608d59da64176fb77869b88f0fd3ab6449bee9def0238616c772385fea3cd",
+      "webBytes": 8544,
+      "portSha256": "fe3028461837bec15a3202bf911215f0d2220cf7bcab46751627499391432444",
+      "portBytes": 8950,
+      "onlyPortCount": 9,
+      "onlyPort": [
+        [
+          "+",
+          "  /**",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * P5.5 (reguła wpisana bez importu, pin `:155` `opts.skarb >= o.surcharge`): czy skarbiec pokrywa dopłatę",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   * — liczy Rust (jak `affordable` w `unitRecruitCard.ts`, P5.3).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "   */",
+          "komentarze"
+        ],
+        [
+          "+",
+          "  affordable: boolean;",
+          "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "   * REPIN UI-2-B (web `86d510c66` `:27+7`): pole jak w webie; tekst przyczyny podaje Rust (producent: P6).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "    // REPIN UI-2-B (web `86d510c66` `:162`: `opts.skarb >= o.surcharge && !o.blockedReason`).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "    const affordable = o.affordable && !o.blockedReason;",
+          "odczyt_pola_dto"
+        ],
+        [
+          "−",
+          "    const affordable = opts.skarb >= o.surcharge && !o.blockedReason;",
+          "wyrazenie_logiki_web"
+        ]
+      ],
+      "reason": {
+        "tekst": "Port DOM z kopii weba (repin-ui2 portDomRefs, pin 86d510c6): zdolność skarbca do dopłaty liczy Rust (P5.5) zamiast warunku w UI.",
+        "klasy": {
+          "komentarze": 6,
+          "kod_portu_lokalny": 1,
+          "odczyt_pola_dto": 1,
+          "wyrazenie_logiki_web": 1
+        },
+        "uzasadnienia": {
+          "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
+          "kod_portu_lokalny": "POLE AFFORDABLE W TYPIE OPCJI: pole affordable: boolean w typie UnitReplaceOption, z którego UI czyta zdolność skarbca policzoną przez Rust (producent P6); web tego pola nie ma.",
+          "odczyt_pola_dto": "ODCZYT POLA DTO: const affordable = o.affordable && !o.blockedReason czyta zdolność skarbca z Rust zamiast porównania opts.skarb >= o.surcharge z web.",
+          "wyrazenie_logiki_web": "WYRAŻENIE WEB: const affordable = opts.skarb >= o.surcharge && !o.blockedReason — warunek skarbca liczony w webie w UI; w porcie zastąpiony odczytem pola affordable z Rust."
+        }
+      }
+    }
+  ]
+}

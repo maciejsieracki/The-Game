@@ -132,7 +132,16 @@ test('replacement texts, "korekta" and "Sz" are visible, the searched text is no
 
 test('converted files keep no visible Polish literal outside the allow list', () => {
   const now = current();
-  if (process.env.I18N_VISIBLE_WRITE) writeFileSync(allowUrl, `${JSON.stringify(now, null, 1)}\n`);
+  if (process.env.I18N_VISIBLE_WRITE) {
+    // Nit 5 (Final Control r4): zapis przepisuje allow.json z bieżącego stanu i po cichu dopisywałby wyjątki poza diffem.
+    // W CI zapis jest zablokowany, a każdy dopisany wpis jest wypisany na stderr (widoczny w logu i w diffie).
+    if (process.env.CI) throw new Error('I18N_VISIBLE_WRITE jest zablokowane w CI (allow.json zmienia się tylko w diffie)');
+    const before = JSON.parse(readFileSync(allowUrl, 'utf8'));
+    for (const [file, texts] of Object.entries(now)) {
+      for (const x of texts) if (!(before[file] ?? []).includes(x)) console.error(`I18N_VISIBLE_WRITE dopisuje ${file}: ${x}`);
+    }
+    writeFileSync(allowUrl, `${JSON.stringify(now, null, 1)}\n`);
+  }
   const allow = JSON.parse(readFileSync(allowUrl, 'utf8'));
   const extra = Object.entries(now)
     .flatMap(([file, texts]) => texts.filter((x) => !(allow[file] ?? []).includes(x)).map((x) => `${file}: ${x}`));

@@ -23,6 +23,7 @@
 //! Camera (R-CLAUDE-R3D-BITWA-D): the battle's own `BattleCamera`
 //! (`field.camera`, `_applyCamera` of the constructor) with the aspect of the
 //! target, plus the battle shadows / fog of `civ_renderer::gpu::battle`.
+//! The keyboard moves it ([`super::battle_camera`]).
 //!
 //! Playback (R-CLAUDE-R3D-BITWA-D): every shown battle owns a
 //! [`BattlePlayback`] and the web virtual clock [`BattleClock`]
@@ -40,6 +41,7 @@ use civ_renderer::battle::field::BattleCamera;
 use civ_renderer::battle::open::{BattleSceneId, OpenBattleScenes};
 use civ_renderer::battle::playback::{BattlePlayback, PlaybackError, PlaybackOpts};
 use civ_renderer::battle::units::{build_battle_scene_with_units_fort, BattleScene3};
+use civ_renderer::battle::view::Canvas;
 use civ_renderer::gpu::{
     render_battle_field, render_battle_field_texture, wgpu, GpuContext, RgbaImage,
 };
@@ -47,6 +49,7 @@ use civ_renderer::view::battle_view_inputs;
 use civ_view_model::battle::{BattleActionDto, BattleFrameDto};
 use civ_view_model::{BattleSetupDto, BattleViewDto};
 
+use super::battle_camera::BattleCameraControl;
 use super::camera::WindowInput;
 
 /// The battle currently drawn.
@@ -61,6 +64,8 @@ pub struct ActiveBattle {
     pub playback: BattlePlayback,
     /// `vNow` / `vLastWall` / `speedMul` of the battle.
     pub clock: BattleClock,
+    /// Keyboard control of `scene.field.camera`.
+    pub camera_control: BattleCameraControl,
 }
 
 /// Open-battle registry plus the scene of the shown battle.
@@ -97,6 +102,7 @@ impl BattleOverlay {
                     battle_view_inputs(view).map_err(|e| format!("battle setup: {e:?}"))?;
                 let scene = build_battle_scene_with_units_fort(inputs.opts, &inputs.fort);
                 let playback = BattlePlayback::new(&scene, PlaybackOpts::default());
+                let camera_control = BattleCameraControl::new(scene.field.camera);
                 self.next_id += 1;
                 let id = self.next_id;
                 self.open.mark_open(id);
@@ -106,6 +112,7 @@ impl BattleOverlay {
                     scene,
                     playback,
                     clock: BattleClock::new(),
+                    camera_control,
                 });
                 Ok(true)
             }
@@ -211,6 +218,20 @@ impl BattleOverlay {
     #[must_use]
     pub fn camera(&self) -> Option<&BattleCamera> {
         self.active.as_ref().map(|a| &a.scene.field.camera)
+    }
+
+    /// A window input for the camera of the shown battle (no battle = no-op).
+    pub fn camera_input(&mut self, input: &WindowInput) {
+        if let Some(a) = self.active.as_mut() {
+            a.camera_control.input(input, &mut a.scene.field.camera);
+        }
+    }
+
+    /// One frame of the battle camera; `true` when the picture changes.
+    pub fn camera_frame(&mut self, canvas: &Canvas) -> bool {
+        self.active
+            .as_mut()
+            .is_some_and(|a| a.camera_control.frame(canvas, &mut a.scene.field.camera))
     }
 
     /// Renders the shown battle as RGBA bytes (`None` = no battle).

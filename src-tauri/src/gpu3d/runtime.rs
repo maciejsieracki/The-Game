@@ -20,6 +20,7 @@ use civ_renderer::gpu::{
 use serde::Serialize;
 
 use super::battle::{world_input_allowed, BattleOverlay};
+use super::battle_camera::tick_battle_camera;
 use super::camera::{CameraRig, MarchPoint, WindowInput};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
@@ -631,8 +632,8 @@ fn set_hover(
 /// move updates the hovered city badge and the route preview, the cursor
 /// leaving the window drops the badge hover, Escape (web `keydown`,
 /// `main.ts:43910`) clears the selection. While a battle covers the map
-/// (`main.ts:6742`) the cursor only drops the badge hover. Errors are
-/// reported, the loop goes on.
+/// (`main.ts:6742`) the cursor only drops the badge hover and the input goes to
+/// the battle camera instead. Errors are reported, the loop goes on.
 fn map_input(
     world: &mut World,
     engine: &SharedEngine,
@@ -654,6 +655,7 @@ fn map_input(
         if let Err(e) = badge {
             report(e);
         }
+        world.battle.camera_input(input);
         return;
     }
     let changed = match input {
@@ -705,6 +707,12 @@ pub(crate) fn test_map_input(
     input: &WindowInput,
 ) {
     map_input(world, engine, rig, state, input, |e| panic!("{e}"));
+}
+
+/// The battle overlay of a test world.
+#[cfg(test)]
+pub(crate) const fn test_battle(world: &mut World) -> &mut BattleOverlay {
+    &mut world.battle
 }
 
 /// The scene of a test world.
@@ -865,6 +873,42 @@ pub fn tick_camera(state: &mut LoopState, rig: &mut CameraRig, dt: f64, update_a
     }
 }
 
+/// One command of the render thread: [`route_cmd`], then [`map_input`].
+pub(super) fn handle_cmd(
+    state: &mut LoopState,
+    world: &mut World,
+    rig: &mut CameraRig,
+    engine: &SharedEngine,
+    cmd: LoopCmd,
+    report: impl FnOnce(String),
+) {
+    let input = match &cmd {
+        LoopCmd::Input(input) => Some(input.clone()),
+        _ => None,
+    };
+    route_cmd(state, rig, cmd, world.battle.is_open());
+    if let Some(input) = input {
+        map_input(world, engine, rig, state, &input, report);
+    }
+}
+
+/// Everything that moves in one window frame, `dt` seconds after the last
+/// one, at `now` (seconds of the loop clock): world camera, battle playback,
+/// battle camera, move glide. `shown` = the last frame reached the screen.
+pub(super) fn tick_frame(
+    state: &mut LoopState,
+    world: &mut World,
+    rig: &mut CameraRig,
+    (dt, now): (f64, f64),
+    shown: bool,
+    report: &mut impl FnMut(String),
+) {
+    tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
+    tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
+    tick_battle_camera(state, &mut world.battle, rig, shown);
+    tick_move(state, world, now, report);
+}
+
 #[allow(clippy::too_many_lines)]
 fn thread_main(args: ThreadArgs) {
     let ThreadArgs {
@@ -927,22 +971,14 @@ fn thread_main(args: ThreadArgs) {
     let mut autopilot_frames: u64 = 0;
     let started = Instant::now();
     let mut last_tick = Instant::now();
+    let mut shown = true;
     'frames: loop {
         loop {
             match rx.try_recv() {
-                Ok(cmd) => {
-                    let input = match &cmd {
-                        LoopCmd::Input(input) => Some(input.clone()),
-                        _ => None,
-                    };
-                    route_cmd(&mut state, &mut rig, cmd, world.battle.is_open());
-                    if let Some(input) = input {
-                        map_input(&mut world, &engine, &rig, &mut state, &input, |e| {
-                            log_line(&e);
-                            with_stats(&stats, |s| s.last_error = Some(e.clone()));
-                        });
-                    }
-                }
+                Ok(cmd) => handle_cmd(&mut state, &mut world, &mut rig, &engine, cmd, |e| {
+                    log_line(&e);
+                    with_stats(&stats, |s| s.last_error = Some(e.clone()));
+                }),
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {
                     state.apply(LoopCmd::Shutdown);
@@ -951,31 +987,21 @@ fn thread_main(args: ThreadArgs) {
             }
         }
         let now = Instant::now();
-        tick_camera(
-            &mut state,
-            &mut rig,
-            now.duration_since(last_tick).as_secs_f64(),
-            world.battle.world_camera_update_allowed(),
-        );
-        last_tick = now;
-        tick_battle(
-            &mut state,
-            &mut world.battle,
-            now.duration_since(started).as_secs_f64() * 1000.0,
-            |e| {
-                log_line(&e);
-                with_stats(&stats, |s| s.last_error = Some(e.clone()));
-            },
-        );
-        tick_move(
+        tick_frame(
             &mut state,
             &mut world,
-            now.duration_since(started).as_secs_f64(),
-            |e| {
+            &mut rig,
+            (
+                now.duration_since(last_tick).as_secs_f64(),
+                now.duration_since(started).as_secs_f64(),
+            ),
+            shown,
+            &mut |e| {
                 log_line(&e);
                 with_stats(&stats, |s| s.last_error = Some(e.clone()));
             },
         );
+        last_tick = now;
         let plan = state.plan();
         match plan {
             FramePlan::Exit => break 'frames,
@@ -1037,7 +1063,9 @@ fn thread_main(args: ThreadArgs) {
             }
         }
         if plan != FramePlan::Idle {
-            match presenter.present(&ctx) {
+            let outcome = presenter.present(&ctx);
+            shown = matches!(outcome, PresentOutcome::Presented);
+            match outcome {
                 PresentOutcome::Presented => {
                     with_stats(&stats, |s| s.frames_presented += 1);
                     if world.scene.is_some() {
