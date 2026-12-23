@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_m00_skeleton.rs"]
+mod p6_m00_skeleton;
 #[path = "../p6_m01_climate.rs"]
 mod p6_m01_climate;
 #[path = "../p6_m01_earth_mask.rs"]
@@ -101,5 +103,3 @@ mod p6_m06a_landsea;
 mod p6_m06b1_boundary;
 #[path = "../p6_m06b1_cap.rs"]
 mod p6_m06b1_cap;
-#[path = "../p6_m06b1_coast.rs"]
-mod p6_m06b1_coast;

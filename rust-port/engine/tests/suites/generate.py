@@ -43,6 +43,8 @@ STANDALONE = {
     "p6_m07b2_edges": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b2_edges`); nazwa targetu zachowana",
     "p6_m07b2_q2r4": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b2_q2r4`); nazwa targetu zachowana",
     "p6_m07b_turn": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b_turn`); nazwa targetu zachowana",
+    "p6_m07b3_q3": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b3_q3`, mutate_m07b3_q3.py); nazwa targetu zachowana",
+    "p6_m07b4_q4": "wywoływany przez skrypt mutacji (`cargo test --test p6_m07b4_q4`, mutate_m07b4_q4.py); nazwa targetu zachowana",
     "p4_1j_general_target_vectors": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
     "p4_1j_planned_march_bounds": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",
     "p4_1j_planned_march_pin_vectors": "ścieżki `crate::` (src/domain/save_load.rs, events.rs, tests/common/*) wiążą się z korzeniem crate'a tego pliku",

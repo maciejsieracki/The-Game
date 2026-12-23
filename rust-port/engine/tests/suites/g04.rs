@@ -73,6 +73,8 @@ mod p6_cred_wojna_vectors;
 mod p6_cred_wojna_vectors_r2;
 #[path = "../p6_credibility.rs"]
 mod p6_credibility;
+#[path = "../p6_d4_start_hex.rs"]
+mod p6_d4_start_hex;
 #[path = "../p6_dyplo_multiwar2_balance.rs"]
 mod p6_dyplo_multiwar2_balance;
 #[path = "../p6_dyplo_multiwar2_eraign.rs"]
@@ -101,5 +103,3 @@ mod p6_dyplomacja_multiwar3_g;
 mod p6_dyplomacja_profil_wojny_pokoju;
 #[path = "../p6_dyplomacja_truce_aggressor.rs"]
 mod p6_dyplomacja_truce_aggressor;
-#[path = "../p6_econ_post_e2e.rs"]
-mod p6_econ_post_e2e;

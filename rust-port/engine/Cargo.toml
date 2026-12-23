@@ -86,6 +86,14 @@ name = "p6_m07b2_q2r4"
 path = "tests/p6_m07b2_q2r4.rs"
 
 [[test]]
+name = "p6_m07b3_q3"
+path = "tests/p6_m07b3_q3.rs"
+
+[[test]]
+name = "p6_m07b4_q4"
+path = "tests/p6_m07b4_q4.rs"
+
+[[test]]
 name = "p6_m07b_turn"
 path = "tests/p6_m07b_turn.rs"
 
