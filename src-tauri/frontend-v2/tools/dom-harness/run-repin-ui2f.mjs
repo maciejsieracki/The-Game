@@ -359,7 +359,7 @@ try {
   }
   const require = createRequire(join(PW_DIR, 'package.json'));
   const { chromium } = require(PW_DIR);
-  browser = await chromium.launch({ executablePath: CHROMIUM, args: ['--no-sandbox', '--font-render-hinting=none', '--disable-gpu'] });
+  browser = await chromium.launch({ executablePath: CHROMIUM, args: ['--no-sandbox', '--font-render-hinting=none', '--disable-gpu', ...(process.env.DIAG_ARM === 'nopartial' ? ['--disable-partial-raster'] : [])] });
   const scen = SCEN.filter((s) => !ONLY || s.name.includes(ONLY));
   const res = { web: {}, port: {} };
   const errors = [];
@@ -376,6 +376,8 @@ try {
       }
       page.on('pageerror', (e) => errors.push(`${side}/${sc.name}: pageerror ${e.message}`));
       page.on('console', (m) => { if (m.type() === 'error') errors.push(`${side}/${sc.name}: console.error ${m.text()}`); });
+      if (process.env.DIAG_ARM === 'noanim') await page.emulateMedia({ reducedMotion: 'reduce' });
+      if (process.env.DIAG_ARM === 'noanim') await page.addInitScript(() => { const f = () => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.appendChild(s); }; if (document.head) f(); else addEventListener('DOMContentLoaded', f); });
       await page.goto(`http://127.0.0.1:${srv.address().port}/index.html`);
       await page.waitForFunction(() => globalThis.__ng !== undefined, null, { timeout: 60000 });
       if (!ua) ua = await page.evaluate(() => navigator.userAgent);
@@ -392,6 +394,10 @@ try {
           await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
           return { old: true };
         }) : settleForCapture));
+        if (process.env.DIAG_ARM === 'repaint') await page.evaluate(async () => {
+          const r = document.documentElement; const old = r.style.display; const raf2 = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+          r.style.display = 'none'; await raf2(); r.style.display = old; if (!r.getAttribute('style')) r.removeAttribute('style'); await raf2();
+        });
         doms.push(await page.evaluate(SER));
         if (sc.png && !NO_PNG) {
           // Animacje nieskończone (`cng-pulse`/`cng-spin`, kroki 5) zatrzymane arkuszem tylko na czas zrzutu, po obu stronach
@@ -400,7 +406,7 @@ try {
           if (sc.name === 'k2-epoka') {
             const { diffPngs, decodePng } = await import('./png-diff-map.mjs');
             const seq = [shots.at(-1)];
-            for (let q = 0; q < 6; q += 1) {
+            for (let q = 0; q < 1; q += 1) {
               await page.waitForTimeout(100);
               seq.push(await page.screenshot({ animations: 'disabled', caret: 'hide', style: '*,*::before,*::after{animation:none!important;transition:none!important}' }));
             }

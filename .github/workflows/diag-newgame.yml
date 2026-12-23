@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arm: ["0"]
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        arm: [base, nopartial, repaint, noanim]
+        shard: [1, 2, 3, 4]
     defaults:
       run:
         working-directory: src-tauri/frontend-v2
@@ -35,15 +35,14 @@ jobs:
         run: git fetch --no-tags --depth=1 origin 86d510c667268880414d693532ca012c9310589e
       - name: Runs
         env:
-          DIAG_OLD: ${{ matrix.arm }}
+          DIAG_ARM: ${{ matrix.arm }}
           SHARD: ${{ matrix.shard }}
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
         run: |
           cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)
-          for i in 1 2 3 4 5 6 7 8; do
-            if [ "$i" -le 2 ]; then npm run -s harness:newgame > "run$i.log" 2>&1 && rc=0 || rc=$?; else npm run -s harness:newgame -- --only k2-epoka > "run$i.log" 2>&1 && rc=0 || rc=$?; fi
-            echo "DIAG shard=${SHARD} run=$i rc=$rc cpu=$cpu $(grep -oE '[a-z0-9-]+ \[PIX:png [0-9x]+\]' "run$i.log" | sort -u | tr '\n' ' ')"
-            grep -E '^DIAG(SEQ|DIFF)' "run$i.log" | sed "s/^/r$i /" || true
-            [ "$rc" -le 1 ] || tail -5 "run$i.log"
+          for i in $(seq 1 25); do
+            npm run -s harness:newgame -- --only k2-epoka > run.log 2>&1 && rc=0 || rc=$?
+            echo "DIAG arm=${DIAG_ARM} shard=${SHARD} run=$i rc=$rc cpu=$cpu $(grep -E '^DIAGSEQ .* 1280x720' run.log | awk '{print $2 "=" $4}' | tr '\n' ' ')"
+            [ "$rc" -le 1 ] || tail -5 run.log
           done
