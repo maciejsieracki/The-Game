@@ -4,7 +4,7 @@ STATUS: PASS-WITH-NOTES
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-HARNESS-NEWGAME-CI-20261223
 GOAL: harness:newgame działa jako krok frontend-v2.yml, albo jest dowiedzione, dlaczego jeszcze nie może.
-ZMIANY/COMMIT: allowlista = `.github/workflows/frontend-v2.yml` (+18 linii, dwa nowe kroki na końcu joba) oraz katalog runs tematu (`10-operator-r1.md`, `k2-timing-r1.tsv`). Commit: SHA w polu `commit` zwrotu (commit na gałęzi `claude-wip/d5-harness-newgame-ci`, worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-harness-newgame-ci`). Zmian w harnessie, `gra/` i innych plikach nie wykonano. Harness nie wymagał żadnych zmian w path-filtrach (patrz K1).
+ZMIANY/COMMIT: allowlista = `.github/workflows/frontend-v2.yml` (+18 linii, dwa nowe kroki na końcu joba) oraz katalog runs tematu (`10-operator-r1.md`, `k2-timing-r1.tsv`). Commit: `a9353a35d5a2f11b6f12bf439366ef8b2c9d773a` (commit na gałęzi `claude-wip/d5-harness-newgame-ci`, worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-harness-newgame-ci`). Zmian w harnessie, `gra/` i innych plikach nie wykonano. Harness nie wymagał żadnych zmian w path-filtrach (patrz K1).
 
 ## Pomiar PRZED (1 bieg, przed zmianą workflow)
 - `npm run harness:newgame` w worktree, PLAYWRIGHT_DIR=/opt/node-tools/node_modules/playwright, PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers (Chromium HeadlessChrome 159).
@@ -68,7 +68,7 @@ Szacunek czasu joba (lokalnie, obciążenie 8–14, wall):
 Bieg `frontend-v2` zielony z nowym krokiem i czas joba wymagają push i CI — poza zakresem tej rundy (agenci nie pushują).
 
 ## Pozostałe obserwacje
-- Commit: trailery. Dispatch wskazywał `Co-Authored-By: Claude <noreply@anthropic.com>`; reguła atrybucji sesji wskazuje `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Zastosowano wariant z reguły sesji (+ linia `Claude-Session`). Do decyzji FC/orkiestratora, czy dispatch ma pierwszeństwo.
+- Commit: trailery. Commit a9353a35d ma `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` oraz `Claude-Session` zgodnie z regułą atrybucji sesji. Plik `00-dispatch.md` nie zawiera żadnego trailera `Co-Authored-By` (grep: 0 trafień w bazie i w a9353a35d).
 - Cache harnessu `civ-newgame-pin-86d510c66` jest w `os.tmpdir()` (`/tmp`), zgodnie z kodem harnessu; K1 wykonano z osobnym TMPDIR w `scratchpad/k1-shallow`. Katalogi `scratchpad/k4-red`, `scratchpad/k1-shallow` zostają jako dowody i można je usunąć.
 - Cargo nie był uruchamiany (brak `.target` w worktree); `node_modules` w `src-tauri/frontend-v2` worktree zostaje (gitignored).
 
