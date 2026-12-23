@@ -30,6 +30,7 @@ import type { RivalsState } from './ui/rivalsPanel.ts';
 import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapView.ts';
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { createCameraFocus } from './controller/cameraFocus.ts';
+import { createCityPick } from './controller/cityPick.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';
@@ -292,7 +293,10 @@ async function boot(): Promise<void> {
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
     renderSession,
     isTurnEnding: () => endTurn.busy,
+    isCityPickOpen: () => cityPick.active,
   });
+  // The one place that opens the city panel of this window. The panel is not mounted yet (D2-35): nothing opens.
+  const openCityPanel = (_cityId: string): boolean => false;
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
   let nextStartAttempt = 0;
@@ -304,8 +308,23 @@ async function boot(): Promise<void> {
   attachCameraKeys(tauriTransport, is3dGame);
   // Escape and N of the game; the same keys and Space pressed in the 3D window.
   attachGameKeys({
-    dismissSelection: () => { if (is3dGame()) focusPanels.dismissSelection(); },
-    endTurn: () => { void endTurn.run(); },
+    dismissSelection: () => {
+      // Pressed before the choice is on the screen; later the window itself takes Escape.
+      if (cityPick.active) cityPick.close(true);
+      else if (is3dGame()) focusPanels.dismissSelection();
+    },
+    endTurn: () => {
+      void endTurn.run();
+      if (endTurn.busy) cityPick.close(true);
+    },
+  });
+  // Click on an own city with units in the 3D window.
+  const cityPick = createCityPick({
+    transport: tauriTransport,
+    canUse: () => is3dGame() && !saveLoad.busy && !endTurn.busy,
+    sessionGeneration: () => activeGeneration,
+    panels: focusPanels,
+    openCityPanel,
   });
   listenMapKeys(tauriTransport, is3dGame);
   // Settings section of the current session view; its open state survives a rebuild of the view.
@@ -320,6 +339,7 @@ async function boot(): Promise<void> {
     // Generacja i próba bieżącej sesji (ustawiane przy CreateSession i LoadGame); zamknięte na czas tej prezentacji.
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
+    cityPick.close(false);
     focusPanels.unmount();
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')

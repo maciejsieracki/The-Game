@@ -153,6 +153,7 @@ export function armyEntries(rendered: RenderSessionSnapshot): ArmyListEntry[] {
 /** Part of `PlayableState` (`playable.rs:681`) read here; empty siege fields are left out by Rust. */
 export interface FocusSessionState {
   selectedUnitId?: number | null;
+  turn?: number;
   units: Array<{ id: number; ownerId: number; position: { x: number; y: number }; movement: number }>;
   cities: Array<{ id: number; ownerId: number; position: { x: number; y: number } }>;
   oblegane?: number[];
@@ -193,11 +194,13 @@ export type FocusCommand = EngineCommand | { kind: 'clear_selection' };
 
 export interface CameraFocusPanelsDeps {
   camera: CameraFocus;
-  send(command: FocusCommand): Promise<{ result: { state?: unknown } }>;
+  send(command: FocusCommand): Promise<{ result: { state?: unknown }; sessionGeneration?: number }>;
   /** `render_session` of the given session, decoded. */
   renderSession(sessionGeneration: number): Promise<RenderSessionSnapshot>;
   /** Web `endTurnInProgress`. */
   isTurnEnding(): boolean;
+  /** Web `isCityUnitPickOpen` (`:6748`). */
+  isCityPickOpen(): boolean;
 }
 
 export interface CameraFocusPanels {
@@ -206,6 +209,14 @@ export interface CameraFocusPanels {
   unmount(): void;
   /** Web `dismissPlayerUnitSelectionIfAny` (`:7138`); needs the 3D window. */
   dismissSelection(): void;
+  /** State of the engine after the running actions; `null` = no panels or another session view came meanwhile. */
+  readState(): Promise<{ state: FocusSessionState; sessionGeneration: number | undefined } | null>;
+  /** Web `selectPlayerUnit` (`:7233`): selects the unit if `allowed` accepts the current state of the engine. */
+  selectUnitIf(
+    unitId: number, allowed: (state: FocusSessionState, sessionGeneration: number | undefined) => boolean,
+  ): Promise<void>;
+  /** Web `dismissToolbarSidePanels` (`:7146`). */
+  hideLists(): void;
   /** Texts again after a language change. */
   redraw(): void;
 }
@@ -235,13 +246,17 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
   };
 
   /** Sends the command; `null` when another session view came meanwhile. */
-  const stateAfter = async (current: Mounted, command: FocusCommand): Promise<FocusSessionState | null> => {
-    const state = (await deps.send(command)).result.state as FocusSessionState;
+  const answerAfter = async (current: Mounted, command: FocusCommand) => {
+    const { result, sessionGeneration } = await deps.send(command);
+    const state = result.state as FocusSessionState;
     if (current !== view) return null;
     unitHexes = new Map(state.units.map((u) => [String(u.id), { q: u.position.x, r: u.position.y }]));
     setArmyListSelectedId(state.selectedUnitId == null ? null : String(state.selectedUnitId));
-    return state;
+    return { state, sessionGeneration };
   };
+  const stateAfter = async (current: Mounted, command: FocusCommand): Promise<FocusSessionState | null> => (
+    (await answerAfter(current, command))?.state ?? null
+  );
 
   /** Medallions of panels without data stay hidden, the army one keeps its web place. */
   const drawToolbar = ({ toolbar }: Mounted): void => {
@@ -288,7 +303,8 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       current.armies.hide(); // `selectPlayerUnit` with `keepListOpen = false`, `:7269`
       return { q: next.position.x, r: next.position.y };
     }),
-    canCycleWithSpace: () => view !== null && !deps.isTurnEnding() && !(tabbed && document.activeElement !== document.body),
+    canCycleWithSpace: () => view !== null && !deps.isTurnEnding() && !deps.isCityPickOpen()
+      && !(tabbed && document.activeElement !== document.body),
     // Panels of these triggers have no data yet.
     capitalHex: none,
     wonderHex: none,
@@ -338,6 +354,16 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         }
       });
     },
+    readState: () => enqueue((current) => answerAfter(current, { kind: 'get_state' })),
+    async selectUnitIf(unitId, allowed) {
+      await enqueue(async (current) => {
+        const now = await answerAfter(current, { kind: 'get_state' });
+        if (!now || !allowed(now.state, now.sessionGeneration)) return;
+        await stateAfter(current, { kind: 'select_unit', unit_id: unitId });
+        if (current === view) current.armies.hide(); // `keepListOpen = false`, `:7269`
+      });
+    },
+    hideLists() { view?.armies.hide(); },
     redraw() {
       if (!view) return;
       view.minimap.update();
