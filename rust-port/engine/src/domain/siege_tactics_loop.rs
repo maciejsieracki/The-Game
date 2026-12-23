@@ -1858,6 +1858,11 @@ pub struct ProdBody<R: RollSource> {
     raf_plans: Vec<(RafPlanKey, RafPlan)>,
     /// Stan `facing` każdej jednostki (`ru.facing`, liczba 0..3). Zmieniany przez `_updateFacing` i `_doMeleeAttack`.
     facing: [Vec<f64>; 2],
+    /// `ru.facing` widoczny na scenie = `dir` ostatniej akcji [`BattleAction::Facing`] jednostki (na starcie rozstawienie).
+    /// Od [`Self::facing`] różni się po starcie wypadu: [`Self::strike`] zapisuje zwrot atakującego dopiero w chwili ciosu,
+    /// także gdy atakujący rozbił się w trakcie wypadu i pin zostawia go zwróconego ku własnej krawędzi. Czytają go tylko
+    /// ramka DTO i emisja akcji w [`Self::update_facing`]; łuki trafień i decyzje czytają [`Self::facing`].
+    scene_facing: [Vec<f64>; 2],
     /// `ru.moraleMax` każdej jednostki (`_gainMorale`, `_armyMoraleRatio`). Domyślnie morale startowe z `activate.morale`.
     pub morale_max: [Vec<f64>; 2],
     /// `ru.isArmyCommander`. Domyślnie `false`. Flaga wyłącza jednostkę z `_armyMoraleRatio`
@@ -2689,6 +2694,10 @@ impl<R: RollSource> ProdBody<R> {
             units[0].iter().map(|u| u.facing).collect(),
             units[1].iter().map(|u| u.facing).collect(),
         ];
+        let scene_facing = [
+            units[0].iter().map(|u| u.facing).collect(),
+            units[1].iter().map(|u| u.facing).collect(),
+        ];
         let morale_max = [
             units[0].iter().map(|u| u.activate.morale).collect(),
             units[1].iter().map(|u| u.activate.morale).collect(),
@@ -2799,6 +2808,7 @@ impl<R: RollSource> ProdBody<R> {
             tail,
             shot_done_timer,
             facing,
+            scene_facing,
             morale_max,
             is_army_commander,
             army_leader_bonus_frac,
@@ -2843,6 +2853,9 @@ impl<R: RollSource> ProdBody<R> {
             let ord = self.timeline_ord();
             self.move_timeline.push((unit, self.now, from, to, ord));
         }
+        if let BattleAction::Facing { unit, dir } = action {
+            self.scene_facing[side_ix(unit.side)][unit.idx] = dir;
+        }
         // P4-1I3 (obrona r1, zarzut 1): `_spawnDamageLabel` (`:9940-9943`): `if (this._ffActive) return;`, jedyne
         // miejsce filtra (trzy wywołania: cios `:9125`, kontratak `:9142`, wieża `:4265`).
         if self.ff_active && matches!(action, BattleAction::Damage { .. }) {
@@ -2875,6 +2888,12 @@ impl<R: RollSource> ProdBody<R> {
     /// Aktualny `facing` jednostki (`ru.facing` w pinie).
     pub fn facing(&self, unit: UnitRef) -> f64 {
         self.facing[side_ix(unit.side)][unit.idx]
+    }
+
+    /// `ru.facing` sceny dla ramki DTO (R-CLAUDE-R3D-D3-BITWA-DTO): web obraca atakującego wręcz na STARCIE wypadu
+    /// (`_doMeleeAttack`, `:9104`), a [`Self::facing`] zmienia się dopiero w chwili ciosu.
+    pub fn scene_facing(&self, unit: UnitRef) -> f64 {
+        self.scene_facing[side_ix(unit.side)][unit.idx]
     }
 
     /// Stan doktryny jednostki (K5DOC-PROD-UNIT-STAN): tylko odczyt, wartości domyślne z pinu.
@@ -2998,7 +3017,13 @@ impl<R: RollSource> ProdBody<R> {
         .to_number();
         self.set_facing(unit, next);
         // P4-1I3: pin zmienia `rotation.y` tylko przy zmianie (`if (newFacing === ru.facing) return;`, `:8338`).
-        if next != cur {
+        // `ru.facing` pinu = zwrot sceny; w marszu atomowym (akcje z przyszłym `t0`) porównanie ze stanem ciała.
+        let shown = if self.march_incremental {
+            self.scene_facing[ix][unit.idx]
+        } else {
+            cur
+        };
+        if next != shown {
             self.emit(BattleAction::Facing { unit, dir: next });
         }
     }

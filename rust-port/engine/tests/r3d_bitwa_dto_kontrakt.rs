@@ -27,7 +27,7 @@ use civ_engine::domain::siege_battle_apply::{
     self, SiegeBattleErrorDto, SiegeBattlePayload, SiegeBattlePhaseDto,
 };
 use civ_engine::domain::siege_battle_session::{SessionPhase, SiegeBattleSession};
-use civ_engine::domain::siege_tactics_actions::actions_to_dto;
+use civ_engine::domain::siege_tactics_actions::{actions_to_dto, TimedAction};
 use civ_engine::{CityId, PlayerId, PositionDto, UnitId};
 use civ_view_model::battle::{
     BattleActionDto, BattleActionKindDto as K, BattleFrameDto, BattleSetupDto, BattleWinner,
@@ -123,7 +123,8 @@ fn state(seed: u32, teren: &str, built: &[&str], atk: &[&str], def: &[&str]) -> 
     st
 }
 
-/// Scenariusze strumienia: taran i brama, strzelcy i wieże, katapulta i wyłom w murze.
+/// Scenariusze strumienia: taran i brama, strzelcy i wieże, katapulta i wyłom w murze, wypad ze zmianą zwrotu
+/// atakującego (ramki między startem wypadu a ciosem), rozbicie atakującego w trakcie jego wypadu.
 fn scenarios() -> Vec<(&'static str, PlayableState)> {
     let (w, l, k, o) = ("Wojownik", "Łucznik", "Konnica", "Włócznik");
     vec![
@@ -155,6 +156,26 @@ fn scenarios() -> Vec<(&'static str, PlayableState)> {
                 &["palisada"],
                 &[w, w, l, l, l, "Katapulta"],
                 &[w, l],
+            ),
+        ),
+        (
+            "wypad",
+            state(
+                158,
+                "rownina",
+                &["palisada"],
+                &[w, k, l, o, "Taran", "Taran"],
+                &[w, o],
+            ),
+        ),
+        (
+            "rozbicie",
+            state(
+                3157,
+                "rownina",
+                &["palisada"],
+                &[w, w, w, w, w, "Taran"],
+                &[o, w, l, l, l],
             ),
         ),
     ]
@@ -425,11 +446,20 @@ fn run(
 }
 
 /// Wzorzec: akcje tej samej bitwy z sesji wprost (bez mostu, `payload` i `pending`), posortowane stabilnie po `t0`.
+///
+/// Pilnuje też niezmiennika sesji: porcja nigdy nie zawiera akcji z `t0` za swoim zegarem. Dopóki trzyma, kolejka
+/// `pending` w `payload` jest zawsze pusta (droga zabezpieczająca, dziś nieosiągalna z komend).
 fn direct(st: &PlayableState, skip_after: Option<usize>) -> Vec<BattleActionDto> {
     let a = siege_battle_apply::prepare_storm(st, CITY, ANCHOR, 1).expect("szturm");
     let data = siege_battle_apply::session_data().expect("dane");
     let mut s = SiegeBattleSession::start(st, a.input(), data).expect("sesja");
     let mut all = s.battle_loop_mut().take_actions();
+    let on_time = |acts: &[TimedAction], now: f64| {
+        if let Some(a) = acts.iter().find(|a| a.t0 > now) {
+            panic!("akcja z przyszłym t0 @{now}: {a:?} (droga `pending` osiągalna: dopisz test)");
+        }
+    };
+    on_time(&all, s.clock().now());
     let mut k = 0;
     while s.phase() != SessionPhase::Finished {
         let rep = if skip_after == Some(k) {
@@ -437,6 +467,7 @@ fn direct(st: &PlayableState, skip_after: Option<usize>) -> Vec<BattleActionDto>
         } else {
             s.step(16.0).expect("krok")
         };
+        on_time(&rep.actions, s.clock().now());
         all.extend(rep.actions);
         k += 1;
     }

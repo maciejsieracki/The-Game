@@ -6,7 +6,7 @@
 //     kopii tymczasowej z dwoma wstawkami: zapis stanu po klatce i dane `units.json`/`counters.json` silnika zamiast
 //     pinu (dryf danych D-ADP-4 to nie przedmiot tego testu; kod bitwy = pin). Skrót SHA jest wtedy inny, więc drukowany.
 //
-// Uruchomienie (Node >= 22, ok. 9 min): node rust-port/engine/tests/r3d_bitwa_dto_gen.mjs
+// Uruchomienie (Node >= 22, ok. 20 min): node rust-port/engine/tests/r3d_bitwa_dto_gen.mjs
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
