@@ -35,3 +35,12 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; progi bez zmian; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji. Decyzja produktowa = DECISION_REQUIRED.
 ## ŚRODOWISKO
 Równolegle działają dwa inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-okno-dekor, nie zmieniaj cudzych katalogów ani procesów; pomiary czasu powtarzaj i podawaj medianę. Duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+## RUNDA 2 (kontrolna po scaleniu z wip 2bd7c4077), dopisana 2026-12-23
+Wyzwalacz: na wip weszło D3-1 (R-CLAUDE-R3D-D3-HIDE-DECOR-ULEPSZENIA-20261223), które wyznacza heksy bez dekoru w src/view/decor_hide.rs (solid_hidden_hexes: miasta, cuda, ulepszenia). Decyzja orkiestratora: ten sam zbiór ma zasilać DecorSync. Scalenie 3daf28e75a894625d241a3a4b388f299f0248b0d: konflikt w src/view/frame.rs rozwiązany przez zachowanie obu stron, a sync_decor dostaje f.decor_hidden zamiast własnego zbioru miast i cudów. Baza rundy: 3daf28e75a894625d241a3a4b388f299f0248b0d.
+Kryteria rundy 2 (kryteria rundy 1 obowiązują nadal):
+R2-1. W klatce MapScene las, dżungla, wydmy i oazy znikają na każdym heksie z decor_hidden, także pod farmą i bydłem na lesie oraz tarasami; test przez MapScene::apply (nie przez samo DecorSync), czerwieniejący po powrocie do zbioru miast i cudów.
+R2-2. Jest jedno źródło zbioru ukrytych heksów; nie ma drugiego wyliczenia w frame.rs ani w decor/. Komentarze w frame.rs i sync.rs zgodne ze stanem.
+R2-3. Zachowanie po usunięciu ulepszenia w trakcie sesji i po wczytaniu opisane i przypięte testem. Web ukrywa na stałe do przebudowy sceny; ujednolicenie brył i lasu to osobna poz. 3 (HIDE-DECOR-ZRODLO): opisz różnicę, nie zmieniaj decor_hide.rs.
+R2-4. Zmierz komplet bramek na stanie po scaleniu: cargo test (bez cech, gpu z --test-threads=1), clippy i fmt obu crate'ów, src-tauri --features gpu3d --lib, run.sh all w medium (38 scen) rc=0. W high: lista scen z rust-renderer.yml rc=0.
+Allowlista rundy 2: jak w rundzie 1 oraz rust-port/renderer/src/view/frame.rs, src/decor/placement/sync.rs i testy. Jeśli kod po scaleniu już spełnia kryteria, dodaj tylko brakujący test i pomiary.
