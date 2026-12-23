@@ -139,6 +139,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 22. ZLOZA-ERA-META — ensureDepositEraMeta po generacji jak web main.ts:44973: cyna bez zlozeMinEra dostaje erę, także w danych dla renderu (luka L8; po poz. 6).
 23. AI-WIOSKI — zwiadowcy, jednostki bojowe i miasta-państwa AI idą do wiosek jak web game/ai.ts:1371,4427,4601,5754 (część AI luki L7; po poz. 9).
 24. NAZWY-MIAST-KLASTER — nazwy miast startowych sesji = web: jeden globalny zbiór użytych nazw (cluster-spawn.ts:408-416) zamiast zbioru per cywilizacja; najpierw pomiar na seedach, naprawa tylko przy różnicy (kandydat K3; po poz. 11).  ▶ W TOKU 2026-12-23 12:33 UTC R-CLAUDE-D4-NAZWY-MIAST-KLASTER-20261223
+25. RELIEF-SEEDY — [HAIKU/high] mapa portu różni się od webu kilkoma heksami reliefu na części seedów (Malenki/wyspy/555001/40%/relief high; Standardowy/wyspy/1/20%): przyczyna i naprawa, test z tymi seedami (uwaga z FC poz. 11; po poz. 6 i 14).
 
 ## D5 CI-NARZEDZIA-I18N
 
