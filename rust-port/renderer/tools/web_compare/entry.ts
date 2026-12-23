@@ -25,6 +25,21 @@ import {
   TERRITORY_BORDER_BAND_WIDTH,
   TERRITORY_BORDER_OPACITY,
 } from './render/rangeOverlay';
+// R-CLAUDE-R3D-D1-SCENY-4: fog dim of map objects (main.ts:161), territory
+// owners and civ / relation colours (main.ts:4049-4068, :5667-5678), march
+// (main.ts:31110-31544, :44060-44194).
+import { applyFogDimToObject3D, fogBrightnessForHex } from './render/fogDim';
+import { collectTerritoryHexKeysByOwner } from './map/range-hexes';
+import type { TerritoryNode } from './map/territory';
+import { civColorForOwner, relationBorderColor } from './game/civ-visual';
+import civsJson from '../data/civs.json';
+import { applyFogToPathPlan, executeMarchStep, planPathTurns } from './game/planned-march';
+import {
+  activeUnitStack, deductStackRuchLeft, planningStackRuchLeft, unitWithPlanningStackRuch,
+} from './game/armyMerge';
+import { canUnitOccupyCityHex } from './game/city-hex-movement';
+import { buildMoveOccupancy, computeReachable, configureTerrainMovement, type RuntimeUnit } from './units/setup';
+import terrainMovementJson from '../data/terrain-movement.json';
 // Badge medallion images (R-CLAUDE-R3D-MEDALION-OBRAZY-20261222): the web
 // injects them in main.ts:10361-10362 (civIconSvg(id, 40),
 // leaderPortraitUrl(civId, era)). brandAssets.ts / leaderPortraits.ts load
@@ -93,7 +108,11 @@ function leaderPortraitUrl(civId: string | null | undefined, era: number): strin
 // no fog. Hills with terraces are not used by the scenes; `hills`
 // (R-CLAUDE-R3D-SCENY-3) uses hills without terraces, `depositEra` from scene.json.
 // ---------------------------------------------------------------------------
-function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, depositEra: number = 1): void {
+// Returns the added groups with their hex keys (`resourceOverlays`,
+// `improvementMeshes`, `villageMeshes`), the input of the fog sync below.
+type HexGroup = { group: THREE.Object3D; hexKey: string };
+function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, depositEra: number = 1): HexGroup[] {
+  const added: HexGroup[] = [];
   const keyOf = (q: number, r: number) => `${q},${r}`;
   const placed = (k: string): string[] | undefined => map.hexes[k]?.ulepszenia ?? undefined;
   // main.ts:3051-3094 compactDepositAtEdge
@@ -163,6 +182,7 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     compactDepositAtEdge(ov, x, z, topY, hex.coords.q * 1.3 + hex.coords.r * 0.7, relief);
     ov.matrixAutoUpdate = false; ov.updateMatrix();
     scene.add(ov);
+    added.push({ group: ov, hexKey });
   }
   // main.ts:16838-16875 keepsReliefUnderImprovement / improvementReliefOpts / improvementMeshPlacement
   function keepsReliefUnderImprovement(hexKey: string, layers: readonly string[]): boolean {
@@ -208,6 +228,7 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     g.position.set(wp.x, improvementMeshPlacement(q, r, layers), wp.z);
     g.matrixAutoUpdate = false; g.updateMatrix();
     scene.add(g);
+    added.push({ group: g, hexKey });
   }
   // main.ts:3360-3399 syncVillageMeshes (no cities in these scenes)
   for (const hex of Object.values(map.hexes) as any[]) {
@@ -220,7 +241,101 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     g.rotation.y = WIOSKA_OBOZ_LAYOUT.wioska.budynek.rotY;
     g.matrixAutoUpdate = false; g.updateMatrix();
     scene.add(g);
+    added.push({ group: g, hexKey: keyOf(q, r) });
   }
+  return added;
+}
+// syncResourceOverlayFog / syncImprovementMeshFog / syncSettlementMeshFog
+// (main.ts:3284-3292, :3314-3329, :3430-3443): one body over their groups, in
+// the refreshFog order (deposits, improvements, villages, camps).
+function syncObjectFog(groups: HexGroup[], vis: Set<string>, exploredKeys: Set<string>): void {
+  for (const { group, hexKey } of groups) {
+    const hidden = !vis.has(hexKey) && !exploredKeys.has(hexKey);
+    group.visible = !hidden;
+    if (hidden) continue;
+    applyFogDimToObject3D(group, fogBrightnessForHex(hexKey, vis, exploredKeys, true));
+  }
+}
+// The march order of the selected unit and the frame after its glide
+// (`scene.json` `march`: units, unitId, dest). main.ts bodies reduced to what
+// the map shows: no cities, no fog, no embarking, no merge panel, one-unit
+// stacks, `moveCostFnForUnit` = undefined (no seafaring, no civ bonus).
+function runMarch(units: UnitRenderer, map: any, m: any): unknown {
+  // main.ts:1959-1963: the terrain costs of the data file (desert 2), not the
+  // code defaults of units/setup.ts (desert 1).
+  configureTerrainMovement(terrainMovementJson.costs, terrainMovementJson.forestExtra);
+  const list = (m.units as RuntimeUnit[]).map((u) => ({ ...u }));
+  const u = list.find((x) => x.id === m.unitId)!;
+  const plannedMarches = new Map<string, { destQ: number; destR: number }>();
+  const stackOf = () => activeUnitStack(list, u);
+  const occ = () => buildMoveOccupancy(list, u.ownerId, stackOf().map((s) => s.id));
+  const perTurn = Math.max(1, u.ruch);
+  // main.ts:31110-31122 marchPathPlan + :31145-31179 refreshPlannedMarchPreview
+  const refreshPlannedMarchPreview = () => {
+    const dest = plannedMarches.get(u.id);
+    if (!dest) { units.clearPathRoute(); return; }
+    const mover = unitWithPlanningStackRuch(u, stackOf());
+    const plan = applyFogToPathPlan(
+      planPathTurns(mover, dest.destQ, dest.destR, map, occ(), perTurn, undefined, undefined),
+      map, perTurn, undefined, undefined,
+    );
+    if (plan.fullPath.length === 0) { units.clearPathRoute(); return; }
+    units.setPathRoute([{ q: u.q, r: u.r }, ...plan.fullPath], { turnStops: plan.turnStops });
+  };
+  // Selected unit before the order: ring + reach (main.ts:7115-7137).
+  const syncSelection = () => {
+    units.setSelectionHex(u.q, u.r, u.ownerId);
+    if (planningStackRuchLeft(stackOf()) > 0) {
+      units.setHighlight(computeReachable(unitWithPlanningStackRuch(u, stackOf()), map, occ()));
+    } else units.clearHighlight();
+  };
+  units.sync(list);
+  syncSelection();
+  // planMarchTo (main.ts:31284-31296)
+  plannedMarches.set(u.id, { destQ: m.dest.q, destR: m.dest.r });
+  refreshPlannedMarchPreview();
+  // executeMarchSegmentForUnit (main.ts:31477-31544)
+  const stack = stackOf();
+  const result = executeMarchStep(
+    unitWithPlanningStackRuch(u, stack), plannedMarches.get(u.id)!, map, occ(),
+    planningStackRuchLeft(stack), (q, r) => canUnitOccupyCityHex(u.ownerId, q, r, []), perTurn,
+    undefined, undefined,
+  );
+  if (!result.ok || result.movePath.length === 0) throw new Error(`web_compare march: ${result.stopDetail}`);
+  const start = { q: u.q, r: u.r };
+  const last = result.movePath[result.movePath.length - 1]!;
+  // startAnimatedMove (main.ts:31387-31419)
+  const anim = {
+    points: [start, ...result.movePath].map((h) => units.getTokenPlacement(h.q, h.r)),
+    seg: 0,
+    t: 0,
+  };
+  units.setSelectionHex(last.q, last.r, u.ownerId);
+  units.sync(list);
+  units.clearPathRoute();
+  units.clearHighlight();
+  // renderLoop (main.ts:44060-44224), 60 frames per second.
+  const ANIM_SEG_DUR = 0.14;
+  let frames = 0;
+  for (;;) {
+    frames++;
+    anim.t += Math.min(1 / 60, 0.1) / ANIM_SEG_DUR;
+    while (anim.t >= 1 && anim.seg < anim.points.length - 2) { anim.t -= 1; anim.seg++; }
+    if (anim.seg >= anim.points.length - 2 && anim.t >= 1) break;
+    const tc = Math.min(Math.max(anim.t, 0), 1);
+    const p0 = anim.points[anim.seg]!, p1 = anim.points[anim.seg + 1]!;
+    units.setTokenWorldPosition(
+      u.id, p0.x + (p1.x - p0.x) * tc, p0.y + (p1.y - p0.y) * tc, p0.z + (p1.z - p0.z) * tc,
+    );
+  }
+  // Animation complete (main.ts:44084-44194)
+  for (const su of stack) { su.q = last.q; su.r = last.r; }
+  deductStackRuchLeft(stack, result.cost);
+  units.sync(list); // refreshFog → syncUnitsRender
+  syncSelection();
+  if (result.arrived) plannedMarches.delete(u.id); // finishMarchSegmentHints
+  else if (!result.stopReason) refreshPlannedMarchPreview();
+  return { movePath: result.movePath, cost: result.cost, arrived: result.arrived, stopReason: result.stopReason, ruchLeft: u.ruchLeft, frames };
 }
 setCityMapBadgeCivSigil((id) => civIconSvg(id, 40));
 setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
@@ -229,7 +344,8 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
 // `CityRenderer.sync` (models, stat badges, hex outlines), units for
 // `UnitRenderer.sync` (tokens, stat plates), `mapObjects` (improvements,
 // deposits, villages from map.json), `selection` (ring, highlight discs,
-// route). `{}` = map only.
+// route), `march` (a unit order, the frame after the glide), `states`
+// (territory borders of several states). `{}` = map only.
 (async () => {
   const w = (window as any);
   const map = w.__MAP;
@@ -253,6 +369,7 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
     // main.ts: addExplored(explored, vis) before setFog → explored ⊇ visible.
     res.setFog(new Set<string>(sc.fog.visible), new Set<string>(sc.fog.explored));
   }
+  const fogged: HexGroup[] = [];
   if (sc.cities) {
     const cities = new CityRenderer(res.scene, map);
     cities.sync(sc.cities, {
@@ -268,6 +385,33 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
     const units = new UnitRenderer(res.scene, map);
     units.setCityHexKeys(new Set<string>());
     units.sync(sc.units);
+  }
+  if (sc.march) {
+    // R-CLAUDE-R3D-D1-SCENY-4: a unit after a move made by the pin rules.
+    const units = new UnitRenderer(res.scene, map);
+    units.setCityHexKeys(new Set<string>());
+    w.__INFO = runMarch(units, map, sc.march);
+  }
+  if (sc.states) {
+    // R-CLAUDE-R3D-D1-SCENY-4: refreshTerritoryBorderOverlay (main.ts:15582-
+    // 15616, fog off) over buildAllTerritoryNodes (:5667-5678), civColorFn
+    // (:4049-4051) and relationColorFn (:4065-4068); territory and colours
+    // are computed here from cities, civs and relations.
+    const st = sc.states;
+    const nodes: TerritoryNode[] = st.cities.map((c: any) => ({
+      q: c.q, r: c.r, pop: c.population, level: 1, ownerId: c.ownerId,
+    }));
+    const ownerOf = (o: number) => st.owners.find((x: any) => x.ownerId === o);
+    const civColorFn = (o: number) => civColorForOwner(civsJson as any, o, (id) => ownerOf(id).civ);
+    const relationColorFn = (o: number) => (o === st.me
+      ? civColorFn(st.me) : relationBorderColor(ownerOf(o).relation));
+    const byOwner = collectTerritoryHexKeysByOwner(map, nodes, () => true);
+    res.scene.add(buildTerritoryBorderGroup(
+      map, byOwner, civColorFn, TERRITORY_BORDER_BAND_WIDTH, TERRITORY_BORDER_OPACITY, relationColorFn,
+    ));
+    w.__INFO = [...byOwner].map(([o, set]) => ({
+      owner: o, hexes: set.size, civ: civColorFn(o).toString(16), relation: relationColorFn(o).toString(16),
+    }));
   }
   if (sc.territory) {
     // refreshTerritoryBorderOverlay (main.ts:15582-15616) with the scene's
@@ -288,7 +432,7 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
     // Improvements, deposits, villages (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2).
     // `depositEra` = overlayDepositEra (R-CLAUDE-R3D-SCENY-3, `metals`).
     const units = new UnitRenderer(res.scene, map);
-    addMapObjects(res.scene, map, units, sc.depositEra ?? 1);
+    fogged.push(...addMapObjects(res.scene, map, units, sc.depositEra ?? 1));
   }
   if (sc.camps) {
     // syncCampMeshes (main.ts:3401-3427) over `barbCamps` = sc.camps
@@ -302,7 +446,12 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
       g.rotation.y = WIOSKA_OBOZ_LAYOUT.obozBarbarzyncow.budynek.rotY;
       g.matrixAutoUpdate = false; g.updateMatrix();
       res.scene.add(g);
+      fogged.push({ group: g, hexKey: `${camp.q},${camp.r}` });
     }
+  }
+  if (sc.fog && fogged.length > 0) {
+    // refreshFog (main.ts:13475-13513): the object groups after setFog.
+    syncObjectFog(fogged, new Set<string>(sc.fog.visible), new Set<string>(sc.fog.explored));
   }
   if (sc.wonders) {
     // syncWonderRender (main.ts:4315-4318) over placedWonderSnapshot() =

@@ -67,9 +67,11 @@ try {
   await page.waitForFunction(() => window.__DONE || window.__ERR, null, { timeout: 600000 });
   const err = await page.evaluate(() => window.__ERR);
   if (err) throw new Error(err);
-  const { png, cam, gl } = await page.evaluate(() => ({ png: window.__PNG, cam: window.__CAM, gl: window.__GL }));
+  const { png, cam, gl, info } = await page.evaluate(() => ({ png: window.__PNG, cam: window.__CAM, gl: window.__GL, info: window.__INFO }));
   writeFileSync(out, Buffer.from(png.split(',')[1], 'base64'));
   console.log(`web camera ${JSON.stringify(cam)}`);
+  // What the web's own rules computed (march, territory), for the log only.
+  if (info) console.log(`web result ${JSON.stringify(info)}`);
   const readBack = { quality: quality || 'medium', angle, ...gl };
   writeFileSync(join(dirname(out), 'web-gl.json'), JSON.stringify(readBack, null, 2));
   console.log(`web reference quality=${readBack.quality} samples=${gl.samples} renderer=${gl.renderer}`);

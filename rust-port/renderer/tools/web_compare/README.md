@@ -113,6 +113,13 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 | units_era | 0.14 / 0.15 / 0.9926 | 0.14 / 0.15 / 0.9926 | unit@15,7 0.89 / 0.75 / 0.9637 | PASS |
 | units_era_b | 0.14 / 0.15 / 0.9927 | 0.14 / 0.15 / 0.9927 | unit@15,7 0.80 / 0.54 / 0.9697 | PASS |
 | units_era_c | 0.14 / 0.15 / 0.9928 | 0.14 / 0.15 / 0.9928 | unit@15,7 0.80 / 0.59 / 0.9714 | PASS |
+| fog_edge | 0.30 / 0.44 / 0.9917 | 0.30 / 0.44 / 0.9917 | edge_visible_explored 0.35 / 0.39 / 0.9753 | PASS |
+| clouds_low | 0.21 / 0.20 / 0.9954 | 0.21 / 0.20 / 0.9954 | cloud@2#0 0.44 / 0.15 / 0.9783 | PASS |
+| clouds_medium | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | cloud@2#0 0.43 / 0.14 / 0.9786 | PASS |
+| fog_objects | 0.11 / 0.10 / 0.9935 | 0.11 / 0.10 / 0.9935 | fog_object@7,4 0.48 / 0.60 / 0.9796 | PASS |
+| borders_multi | 0.16 / 0.13 / 0.9923 | 0.16 / 0.13 / 0.9923 | contact2-3@12,9>13,9 0.31 / 0.67 / 0.9587 | PASS |
+| unit_moved | 0.26 / 0.21 / 0.9928 | 0.26 / 0.21 / 0.9929 | unit_figure 2.00 / 2.36 / 0.9597 | PASS |
+| unit_march | 0.15 / 0.16 / 0.9905 | 0.15 / 0.16 / 0.9905 | left_hex@10,12 0.22 / 0.26 / 0.9772 | PASS |
 
 High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 
@@ -142,6 +149,22 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | units_era | 0.63 / 0.03 / 0.9871 | 0.63 / 0.03 / 0.9871 | unit@12,5 1.63 / 0.12 / 0.9690 | PASS |
 | units_era_b | 0.63 / 0.03 / 0.9873 | 0.63 / 0.03 / 0.9873 | unit@15,7 1.36 / 0.03 / 0.9719 | PASS |
 | units_era_c | 0.63 / 0.02 / 0.9873 | 0.63 / 0.02 / 0.9873 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS |
+| fog_edge | 0.55 / 0.39 / 0.9886 | 0.55 / 0.39 / 0.9886 | edge_visible_explored 0.49 / 0.22 / 0.9932 | PASS |
+| clouds_low | 0.12 / 0.13 / 0.9978 | 0.12 / 0.13 / 0.9978 | cloud@2#0 0.21 / 0.10 / 0.9963 | FAIL (reference) |
+| clouds_medium | 0.14 / 0.11 / 0.9980 | 0.14 / 0.11 / 0.9980 | cloud@2#0 0.15 / 0.00 / 0.9975 | FAIL (reference) |
+| fog_objects | 0.34 / 0.04 / 0.9918 | 0.34 / 0.04 / 0.9918 | fog_object@7,4 1.42 / 0.12 / 0.9566 | PASS |
+| borders_multi | 0.78 / 0.03 / 0.9863 | 0.78 / 0.03 / 0.9863 | contact1-3@13,9>14,8 1.58 / 0.00 / 0.9625 | PASS |
+| unit_moved | 0.60 / 0.06 / 0.9884 | 0.60 / 0.06 / 0.9884 | unit_figure 3.08 / 0.41 / 0.9418 | PASS |
+| unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
+
+`clouds_low` and `clouds_medium` are not on the high list of CI
+(R-CLAUDE-R3D-D1-SCENY-4-20261223). They fix `renderQuality` low / medium in
+`scene.json`, and the web turns `antialias` on only at `high`, so the web frame
+has 0 samples and `reference.mjs` refuses it (expected 4); without
+`WEB_COMPARE_ANGLE` `render-web.mjs` already exits 3 there. The two rows above
+were measured on llvmpipe with the diagnostic `WEB_COMPARE_ANGLE=gl-egl`: frame
+and every ROI (34 and 87) are within the thresholds, so nothing but the missing
+MSAA fails. Their place is the medium step, where they pass.
 
 Negatives (`WEB_COMPARE_DROP_OBJECT=1`, first object missing in Rust only);
 every one is a FAIL (rc 1) by the ROI, while the whole frame still passes.
@@ -378,7 +401,8 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 24 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+29 of the 31 scenes, without `clouds_low` / `clouds_medium`, see
+"Measurement") at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -637,10 +661,59 @@ the Rust frame draws the explored hexes undimmed (visible = explored).
 | quality | MASKED MAE / BAD% / SSIM | ROI vis\|expl | ROI expl\|unk | ROI vis\|unk | result |
 |---|---|---|---|---|---|
 | medium | 0.30 / 0.44 / 0.9917 | 0.35 / 0.39 / 0.9753 | 0.02 / 0.01 / 0.9985 | 0.02 / 0.01 / 0.9994 | PASS |
-| high | 0.62 / 0.42 / 0.9843 | 0.73 / 0.39 / 0.9742 | 0.27 / 0.00 / 0.9918 | 0.09 / 0.00 / 0.9972 | PASS |
+| high | 0.55 / 0.39 / 0.9886 | 0.49 / 0.22 / 0.9932 | 0.22 / 0.00 / 0.9933 | 0.05 / 0.00 / 0.9990 | PASS |
 | medium, negative | 20.97 / 30.05 / 0.8560 | 44.09 / 46.35 / 0.7771 FAIL | 32.87 / 42.33 / 0.7749 FAIL | 0.02 / 0.01 / 0.9994 | FAIL (rc 1) |
-| high, negative | 21.03 / 29.99 / 0.8516 | 43.83 / 46.63 / 0.7712 FAIL | 32.52 / 42.54 / 0.7742 FAIL | 0.09 / 0.00 / 0.9972 | FAIL (rc 1) |
+| high, negative | 20.97 / 29.96 / 0.8549 | 43.48 / 46.34 / 0.7886 FAIL | 32.53 / 42.53 / 0.7726 FAIL | 0.05 / 0.00 / 0.9990 | FAIL (rc 1) |
 
 The visible | unknown band does not involve the dim, so it stays green in
 the negative test by design (it guards the hidden side: clear colour and
 zero matrix).
+
+## Scenes 4 (R-CLAUDE-R3D-D1-SCENY-4-20261223)
+
+Three cases the earlier scenes did not see: `fog` / `fog_edge` draw terrain
+only, `borders` has two owners with colours written into `scene.json` by the
+Rust test, `units` / `selection` place the token and the route directly.
+
+| scene | input (same on both sides) | computed by each side | ROI |
+|---|---|---|---|
+| `fog_objects` | farm 9,4, horses 12,2, quarry 12,4, village 14,3, barbarian camp 14,5 on explored hexes; horses again on the visible hex 7,4 (a dim leaking through a shared material would show there) | `syncResourceOverlayFog`, `syncImprovementMeshFog`, `syncSettlementMeshFog` (`main.ts:3284-3443`) with `fogBrightnessForHex` / `applyFogDimToObject3D` ↔ `MapObjectsLayer` with the fog sets, `apply_hex_fog` | one per object |
+| `borders_multi` | four cities 4 hexes apart (owner, population), civ and relation per owner: grecy (viewer), rzymianie (war), egipt (alliance), hetyci (neutral) | territory (`collectTerritoryHexKeysByOwner`), civ colour (`civColorForOwner`, `civs.json`), relation colour ↔ engine territory and colour, `view::overlays::territory_border_group` | one per hex edge between two states in the frame: 45 edges, 5 pairs of states |
+| `unit_moved` | unit 10,12 with 8 movement points ordered to 10,9; an enemy on the straight line, an own unit nearby | path, cost, glide, end of the move ↔ engine march step, `map_units::move_anim` | figure, token with plate, the hex it left, ring, one per reach disc |
+| `unit_march` | unit 10,12 with 3 points ordered to 14,10: stops on 13,11 | as above; the rest of the route with its turn label from the new hex | figure, token with plate, the hex it left, ring, route |
+
+March, web side (`entry.ts` `runMarch`): the `main.ts` bodies `planMarchTo` →
+`executeMarchSegmentForUnit` → `startAnimatedMove` → `renderLoop` →
+`finishMarchSegmentHints` (`:31110-31544`, `:44060-44194`) over the pin modules
+`game/planned-march.ts`, `units/setup.ts`, `game/armyMerge.ts`, with the
+terrain costs of `terrain-movement.json` (`configureTerrainMovement`,
+`main.ts:1959-1965`; the code defaults make a desert hex cost 1 instead of 2,
+and the reach then differs by one hex, which `highlight@8,12` catches). The web
+does not turn a unit to its direction of travel: only positions are set.
+
+March and territory, Rust side: the rules live in `civ-engine`, which the
+renderer must not depend on (B-DEP), so the test runs the small crate
+`engine_inputs/` as a process (`cargo run --locked`, same target directory; it
+adds the engine build, about a minute, to the first such scene). Neither side
+gets a result of the other: `scene.json` holds the order and the cities, not
+the path or the hexes. `render-web.mjs` prints what the web computed (`web
+result`), the test what the engine computed (`WEB COMPARE march` / `states`).
+
+Negatives (every one rc 1): failing ROIs, the one with the lowest SSIM as MAE /
+BAD% / SSIM, margin = 0.90 − SSIM.
+
+| scene | Rust frame only | medium | high |
+|---|---|---|---|
+| `fog_objects` | `WEB_COMPARE_DROP_OBJECT=1`: objects undimmed | 5 of 6; fog_object@14,5 12.52 / 19.23 / 0.4435, margin 0.4565 | 5 of 6; fog_object@14,5 11.92 / 16.89 / 0.4633, margin 0.4367 |
+| `borders_multi` | `WEB_COMPARE_DROP_OBJECT=1`: border of state 2 missing | 18 of 45; contact0-2@6,10>7,10 43.97 / 51.51 / 0.3733, margin 0.5267 | 18 of 45; contact0-2@6,10>7,10 43.98 / 51.72 / 0.3807, margin 0.5193 |
+| `borders_multi` | `WEB_COMPARE_WRONG_COLOR=1`: state 2 in the civ colour of state 1 | 18 of 45; contact0-2@10,8>10,9 38.24 / 52.90 / 0.1305, margin 0.7695 | 18 of 45; contact2-3@12,10>12,11 30.25 / 42.51 / 0.1865, margin 0.7135 |
+| `unit_moved` | `WEB_COMPARE_DROP_OBJECT=1`: unit on the start hex | 5 of 25; unit_figure 15.83 / 26.42 / 0.4806, margin 0.4194 | 5 of 25; unit_figure 13.38 / 23.17 / 0.5753, margin 0.3247 |
+| `unit_moved` | `WEB_COMPARE_WRONG_FACING=1`: unit turned by 90° | 3 of 25; unit_figure 11.23 / 17.15 / 0.5750, margin 0.3250 | 2 of 25; unit_figure 10.09 / 13.09 / 0.6070, margin 0.2930 |
+| `unit_march` | `WEB_COMPARE_DROP_OBJECT=1`: unit on the start hex | 5 of 5; unit_figure 23.80 / 34.45 / 0.4132, margin 0.4868 | 5 of 5; unit_figure 21.74 / 34.83 / 0.4812, margin 0.4188 |
+| `unit_march` | `WEB_COMPARE_WRONG_FACING=1`: unit turned by 90° | 4 of 5; unit_figure 13.71 / 20.43 / 0.5335, margin 0.3665 | 4 of 5; unit_figure 12.17 / 17.53 / 0.5793, margin 0.3207 |
+
+In `fog_objects` the object on the visible hex stays green by design. In
+`borders_multi` only the 18 edges of state 2 can fail.
+
+The 1 px differences on the bars of the unit plates in medium are the
+rasteriser difference described under "Health bars of the unit plates".

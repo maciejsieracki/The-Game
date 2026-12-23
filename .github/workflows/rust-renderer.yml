@@ -214,17 +214,23 @@ jobs:
       # 0.63 / 0.9871 (medium: 0.17 / 0.9913 and 0.14 / 0.9927);
       # worst ROI SSIM 0.9692 unit@12,5 (medium 0.9673 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today every scene of `run.sh --list-scenes`. `animals` joined
+      # high: every scene of `run.sh --list-scenes` except `clouds_low` and
+      # `clouds_medium`, which fix `renderQuality` low / medium in scene.json,
+      # so the web frame has no MSAA and fails the reference check of this
+      # step (samples 0, expected 4). `animals` joined
       # with the llvmpipe reference: its cattle ROI animal@10,8 (20x19 px, 4
       # SSIM windows) had SSIM 0.8597 < 0.90 against SwiftShader and has
       # 0.9522 now (tools/web_compare/README.md). The four wonders* scenes
       # (masked MAE / SSIM 0.46-0.53 / 0.9889-0.9897, worst ROI SSIM 0.9491)
       # and three units_era* (0.63 / 0.9871-0.9873, worst ROI SSIM 0.9690)
-      # were measured on the llvmpipe reference too.
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 24 scenes)
+      # were measured on the llvmpipe reference too. `fog_edge` (0.55 /
+      # 0.9886) and the four scenes of R-CLAUDE-R3D-D1-SCENY-4-20261223
+      # (0.34-0.78 / 0.9863-0.9918) joined with that topic; the last three run
+      # tools/web_compare/engine_inputs (civ-engine, built on first use).
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 29 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c fog_edge fog_objects borders_multi unit_moved unit_march
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
