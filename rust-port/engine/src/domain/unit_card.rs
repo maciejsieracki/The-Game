@@ -76,8 +76,12 @@ impl UnitCardBases {
     }
 }
 
-/// Web `applyMultiplier` (`civ-bonuses.ts:229`) i `roundCardStat` (`unit-card-stats.ts:71`). Wzór mnożnika to
-/// `civ_bonuses::apply_multiplier` (jedna kopia w silniku); tu tylko zaokrąglenie karty.
+/// Web `applyMultiplier` (`civ-bonuses.ts:229`) i `roundCardStat` (`unit-card-stats.ts:71`). Statystyki karty
+/// (atak, obrona, pancerz, obrażenia, przebicie, szarża, pocisk) liczy `civ_bonuses::apply_multiplier` i tylko
+/// zaokrągla. UWAGA: HP maksymalne idzie przez `unit_health::effective_max_hp` (ta sama funkcja co HP w walce), który
+/// ma WŁASNĄ kopię wzoru `base * (1 + frac)` (`unit_health.rs:159`), więc wzór istnieje w silniku dwa razy. Usunięcie
+/// drugiej kopii wymaga zmiany `unit_health.rs` (poza allowlistą tematu, osobny temat). Test
+/// `hp_max_uses_the_same_formula_as_the_card_multiplier` pilnuje, że obie kopie dają ten sam wynik.
 fn scaled(base: f64, frac: f64) -> f64 {
     round_card_stat(apply_multiplier(base, frac))
 }
@@ -182,5 +186,33 @@ pub fn unit_card_dto(
         },
         combat,
         gaps,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// HP maksymalne karty (`effective_max_hp`, ta sama funkcja co HP w walce) i statystyki karty (`scaled`, czyli
+    /// `civ_bonuses::apply_multiplier` + zaokrąglenie) muszą dać tę samą wartość dla tej samej sumy premii. Dwie kopie
+    /// wzoru `base * (1 + frac)` w silniku nie mogą się rozjechać.
+    #[test]
+    fn hp_max_uses_the_same_formula_as_the_card_multiplier() {
+        for base in [0.0, 1.0, 7.0, 22.0, 26.0, 33.3] {
+            for (parametry, veteran) in [
+                (0.0, 0.0),
+                (0.15, 0.0),
+                (0.0, 0.3),
+                (0.15, 0.33),
+                (0.3, 0.3),
+                (0.16, 0.66),
+            ] {
+                assert_eq!(
+                    effective_max_hp(base, parametry, veteran),
+                    scaled(base, parametry + veteran),
+                    "base {base}, parametry {parametry}, veteran {veteran}"
+                );
+            }
+        }
     }
 }

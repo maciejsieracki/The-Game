@@ -120,8 +120,10 @@ pub enum EngineCommand {
     /// `main.ts:33134`, `game/unit-card-stats.ts:97` @ `07d2fbd72`) of one unit of the human seat. Answered with
     /// `State` (unchanged state) plus `unitCard`; no `StateChanged`, no session generation required. A unit of the
     /// active human seat gets its card; a foreign unit gets it only while the fog rule of the engine shows it to that
-    /// seat (fog off: every unit). An unknown id, a hidden foreign unit and a unit without a map entry get the same
-    /// rejection (`engine_rejected`, one answer for all three). Additive: `CONTRACT_VERSION` stays 1.
+    /// seat (fog off: every unit). An unknown id and a hidden foreign unit get the same rejection (`engine_rejected`,
+    /// one answer for both). A foreign unit without a map entry is in no visible hex, so with fog on it is hidden in
+    /// the same way; with fog off it is answered like any unit of the state. A unit of the active seat is always
+    /// answered (`units_visible_on_map` keeps the owner's units). Additive: `CONTRACT_VERSION` stays 1.
     GetUnitCard { unit_id: u64 },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
@@ -1127,8 +1129,9 @@ fn field_power_for_units(
 /// [`civ_engine::domain::playable::PlayableFogSession::active_seat`]) always. A foreign unit only while the engine's fog
 /// rule shows it to that seat: [`units_visible_on_map`] over [`current_visible`] with fog on (web `visibleUnitsList` =
 /// `unitsVisibleOnMap`, `main.ts:13431`, used as `fogOn ? visibleUnitsList(...) : units`, `main.ts:14452`); with fog off
-/// every unit is shown. The gate is the existing engine rule, not a second copy. An unknown id, a hidden unit and a unit
-/// without a map entry get the same rejection, so the answer does not reveal that a hidden unit exists.
+/// every unit is shown. The gate is the existing engine rule, not a second copy. An unknown id and a hidden foreign unit
+/// get the same rejection, so the answer does not reveal that a hidden unit exists. A foreign unit without a map entry
+/// is in no visible hex: with fog on it is hidden the same way, with fog off it is answered (web `units`).
 ///
 /// DELIBERATE DEVIATION FROM WEB, NOT PARITY (decision D2 of dispatch round 2): on the web click path a foreign unit is
 /// not gated by fog. `main.ts:32384` takes the clicked hex from `pickMapTarget` (`main.ts:2184-2190`, no fog check),
@@ -2532,6 +2535,44 @@ mod unit_card_bridge_tests {
             hidden.to_string(),
             unknown.to_string(),
             "same answer as unknown"
+        );
+    }
+
+    /// A unit without a map entry is in no visible hex: a foreign one is hidden with fog on and gets the same rejection
+    /// as an unknown id. The same unit of the active seat is still answered (`units_visible_on_map` keeps the owner's
+    /// units), and with fog off a foreign one is answered (web `units`).
+    #[test]
+    fn unit_without_a_map_entry_is_hidden_with_fog_when_foreign() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        assert!(fog.fog_on, "fixture fog is on");
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        let mut without = state.clone();
+        without.units.remove(0);
+        let unknown = card_of(&without, &adapter, id).expect_err("unknown id");
+
+        state.units[0].position = PositionDto::new(9_000, 9_000);
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        let foreign = card_of(&state, &adapter, id).expect_err("foreign unit off the map");
+        assert_eq!(
+            foreign.to_string(),
+            unknown.to_string(),
+            "same answer as unknown"
+        );
+
+        state.units[0].owner_id = fog.active_seat;
+        assert!(
+            card_of(&state, &adapter, id).is_ok(),
+            "own unit is answered off the map"
+        );
+
+        let mut fog_off = fog.clone();
+        fog_off.fog_on = false;
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        assert!(
+            unit_card_for_unit(&state, &fog_off, id).is_ok(),
+            "fog off: every unit is answered"
         );
     }
 

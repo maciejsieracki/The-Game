@@ -1934,8 +1934,8 @@ fn get_field_power_command_wire_shape_and_response() {
 /// response has no `unitCard` key.
 #[test]
 fn get_unit_card_dispatch_is_read_only_and_answers_the_card() {
-    let command: EngineCommand = serde_json::from_str(r#"{"kind":"get_unit_card","unit_id":5}"#)
-        .expect("command from JSON");
+    let command: EngineCommand =
+        serde_json::from_str(r#"{"kind":"get_unit_card","unit_id":5}"#).expect("command from JSON");
     assert_eq!(command, EngineCommand::GetUnitCard { unit_id: 5 });
     assert_eq!(
         serde_json::to_string(&command).expect("serializes"),
@@ -1981,9 +1981,7 @@ fn get_unit_card_dispatch_is_read_only_and_answers_the_card() {
     assert!(bridge
         .handle(BridgeRequest::new(
             "uc-missing",
-            EngineCommand::GetUnitCard {
-                unit_id: 9_999_999,
-            },
+            EngineCommand::GetUnitCard { unit_id: 9_999_999 },
         ))
         .is_err());
     let mut mock = EngineBridge::new(MockEngineAdapter::default());

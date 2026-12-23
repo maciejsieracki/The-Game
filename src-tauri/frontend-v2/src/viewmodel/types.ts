@@ -1317,6 +1317,12 @@ export interface UnitCardStatusDto {
   suffering: UnitSufferingStatusDto;
 }
 
+/**
+ * Pełny `UnitCardDto` (P5-0 §6.8). UWAGA (R-CLAUDE-R3D-D3-KARTA): odpowiedź mostu `unitCard` (`GetUnitCard`) ma
+ * `UnitCardBridgeDto` (`controller/bridgeTypes.ts`), NIE ten typ, i ma nazwę kolizyjną z Rust `UnitCardDto`
+ * (`rust-port/view-model/src/unit_card.rs`) o innym kształcie. Silnik dziś nie niesie `label`, `category`, `owner`,
+ * `status`, `displayName`, `buildingBonusLabel`; `power` idzie przez `GetFieldPower`. Do uzupełnienia w D6.
+ */
 export interface UnitCardDto {
   unitId: UnitId;
   unitType: UnitTypeKey;

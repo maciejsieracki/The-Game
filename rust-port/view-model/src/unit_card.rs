@@ -88,7 +88,17 @@ pub struct UnitCardVitalsDto {
     pub rng: f64,
 }
 
-/// Treść karty jednostki (odpowiedź `GetUnitCard`). Pola statusu, nazwy i właściciela są poza tym zakresem.
+/// Treść karty jednostki (odpowiedź `GetUnitCard`, klucz `unitCard`). Pola statusu, nazwy i właściciela są poza tym zakresem.
+///
+/// UWAGA (nazwa kolizyjna, R-CLAUDE-R3D-D3-KARTA, dispatch r2 kryterium 3): to NIE jest ten sam kształt co front
+/// `UnitCardDto` z `src-tauri/frontend-v2/src/viewmodel/types.ts` (kontrakt P5-0 §6.8). Wspólne są `combat`
+/// (= `UnitCardCombatDisplayDto`), `badges` i `vitals`. Różnice:
+/// * front wymaga pól, których silnik dziś NIE niesie: `label`, `category`, `owner`, `status` (`UnitCardStatusDto`),
+///   `displayName`, `buildingBonusLabel`; `power` (Moc pola) idzie osobną komendą `GetFieldPower`, nie tą odpowiedzią;
+/// * ten DTO ma pole, którego front nie zna: `gaps` (luki `GAP_*`, dziś `pancerzBonusProc`).
+///
+/// Front nie dekoduje tego DTO do `UnitCardDto`: dekoder mostu używa `UnitCardBridgeDto` (`controller/bridgeTypes.ts`),
+/// który jest podzbiorem z dokładnie tymi kluczami. Dopełnienie `UnitCardDto` frontu to kandydaci D6, nie ten temat.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct UnitCardDto {
