@@ -66,9 +66,9 @@ fn all_city_names_upper_case_like_js() {
     assert_eq!(n, 1665, "P4-25 §3.3 counts 1 665 strings");
 }
 
-/// V8's ICU and Rust's std follow their own Unicode versions, so outside the
-/// European blocks the result depends on the toolchain (obrona r3, zarzut 6,
-/// `P4-29-TEXT-FONTS.md` §4.4). Strict: Latin, Greek, Cyrillic, Armenian
+/// `js_to_upper_case` maps through a frozen V8 table, so the result no
+/// longer depends on the toolchain's Unicode version (R-CLAUDE-R3D-TEXT-
+/// UPPER-20261222; before it, 1.100 failed on U+0277, U+027C). Strict: Latin, Greek, Cyrillic, Armenian
 /// (U+0000–U+058F) and Latin Extended Additional (U+1E00–U+1EFF) — every
 /// city name of the pin is in these blocks. Informational: the number of
 /// scalar values (all of U+0000–U+10FFFF, both directions) where
@@ -99,6 +99,10 @@ fn whole_unicode_table_agrees_on_european_scripts() {
         .filter(|&c| js_to_upper_case(&c.to_string()) != web(c))
         .map(|c| format!("{:X}", u32::from(c)))
         .collect();
+    assert!(
+        std::env::var_os("TEXT_UPPER_TSV").is_some() || other.is_empty(),
+        "differences outside the strict blocks: {other:?}"
+    );
     println!(
         "checked {total} code points strictly; {} differences in all scalar values: {other:?}",
         other.len()
