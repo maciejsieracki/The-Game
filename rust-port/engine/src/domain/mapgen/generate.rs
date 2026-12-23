@@ -960,6 +960,8 @@ fn forest_coverage(st: &mut MapGenState) {
 
 /// Web `ensureDepositGridCoverage` + `stripDepositsFromWater` (repeated pair).
 fn deposit_coverage_and_strip(st: &mut MapGenState, b: &mut PartB) {
+    // Relief/coast passes before this one may have deleted `hex.zloze`.
+    b.deposits.sync_deleted(&st.hexes);
     let rng = &mut st.rng;
     let mut rand = || rng.next_f64();
     ensure_deposit_grid_coverage(&mut st.hexes, &mut b.deposits, st.relief_tier, &mut rand)
@@ -1073,6 +1075,7 @@ fn pass_final_gates(st: &mut MapGenState, b: &mut PartB) {
     forest_coverage(st);
     deposit_coverage_and_strip(st, b);
     relief_cap_and_floor(st);
+    b.deposits.sync_deleted(&st.hexes);
     relocate_forest_horses(&mut st.hexes, &mut b.deposits);
 }
 
