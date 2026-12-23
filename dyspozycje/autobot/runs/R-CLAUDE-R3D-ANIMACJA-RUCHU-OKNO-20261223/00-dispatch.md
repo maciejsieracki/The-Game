@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-R3D-ANIMACJA-RUCHU-OKNO-20261223 (3D: OPUS low)
+NAJPIERW: (1) stan PRZED (renderer gpu/bez, src-tauri gpu3d --lib); nie kompiluje → BLOCK. (2) Web pin 07d2fbd72: animacja ruchu jednostki po mapie (main.ts/render — czas trwania kroku, interpolacja pozycji wzdłuż ścieżki, easing, wysokość nad terenem, obrót, kamera podąża?) z odnośnikami linii. (3) Co już jest w porcie: renderer move_anim (szukaj w rust-port/renderer) i dlaczego okno map3d (src-tauri/src/gpu3d) go nie używa.
+GOAL: ruch jednostki w oknie 3D animowany 1:1 jak web: po rozkazie ruchu jednostka przesuwa się krok po kroku po ścieżce w czasie z weba, w pętli klatek okna; stan końcowy = pozycja z silnika. Czas jako parametr klatki (deterministyczny w testach). Czego web nie robi — nie dodawaj.
+DOWÓD: test pętli okna: klatki t0/t_mid/t_end — pozycja jednostki interpolowana zgodnie z formułą weba (wartości liczbowe), koniec = heks docelowy; brak animacji przy 0 kroków; run.sh all medium rc=0 bez zmian metryk (statyczne sceny).
+ALLOWLISTA: src-tauri/src/gpu3d/** (pętla, runtime, stan animacji), rust-port/renderer/src/** (tylko move_anim / pozycje jednostek), testy obu, runs/<ID>/. NIE: territory.rs (trwa GRANICE-CACHE), tools/web_compare, .github.
+BRAMKI: renderer gpu/bez, src-tauri gpu3d --lib, clippy -D warnings, fmt, diff --check.
