@@ -65,6 +65,9 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 27. KLAWISZ-W-BITWIE — [OPUS/low] KeyDown naciśnięty w trakcie bitwy zapamiętany jak web (test w runtime.rs do zmiany).
 28. KLAWISZE-SKOKU-OKNO-3D — [OPUS/low] spacja/Esc/N w oknie 3D i zmiana miasta w panelu jak web.
 29. KAMERA-BITWY-KLAWIATURA — [OPUS/low] sterowanie kamerą bitwy z klawiatury jak web.
+30. ZDARZENIE-STANU-DO-MAIN — [OPUS/low] okno 3D wysyła do main zdarzenie o zmianie stanu; minimapa i lista armii odświeżają się po ruchu w oknie 3D (uwaga D2-21).
+31. MONTAZ-TEST-CI — [HAIKU/high] main.cameraFocus.test.mjs w frontend-v2.yml (uwaga D2-21).
+32. MONTAZ-TESTY-3 — [OPUS/low] testy: podświetlenie zaznaczonej armii po montażu, usunięcie paneli na ekranie błędu startu, odświeżenie minimapy przy otwarciu listy (uwaga D2-21).
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
