@@ -159,7 +159,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 5. USTAW-ADV-B — koszty, ruch, battleAlwaysManual (Q9-B).
 6. USTAW-SZYBKOSC-TRUDNOSC-B — (Q18).
 7. USTAW-JAKOSC-B — nit playable.rs:144-145 + klucze top-level sejwu jak web (Q46).
-8. OBOZY-BARBARZYNCOW — obozy w stanie sesji: spawn/tick w advance_turn jak web, sejw (zgoda właściciela 2026-12-23 na prace spoza 3D).
+8. OBOZY-BARBARZYNCOW — obozy w stanie sesji: spawn/tick w advance_turn jak web, sejw (zgoda właściciela 2026-12-23 na prace spoza 3D).  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-harness-dysk-fc@579913bec
 9. BARBARZYNCY-JEDNOSTKI — barbarzyńcy jako jednostki stanu sesji (ai_auto_siege.rs:21) jak web.
 10. SAVE-MIGRACJA-ID-A — migracja id w sejwach (po DATA-ID).  ⛔ BLOK decyzja właściciela 2026-12-23: bez migracji przed wydaniem
 11. SAVE-MIGRACJA-ID-B.  ⛔ BLOK decyzja właściciela 2026-12-23: bez migracji przed wydaniem
