@@ -1,0 +1,351 @@
+//! R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: komendy kolejki budowy gracza przez silnik i most.
+//! K2 (komendy mostu, kształt JSON), K4 (odmowy bez zmiany stanu), K5 (zwykla nowa gra, zapis i odczyt,
+//! `advance_turn` nie zmienia kolejki gracza). Wektory zgodnosci z webem: `p6_produkcja_kolejka_vectors.rs`.
+
+#[path = "../src/bridge.rs"]
+#[allow(dead_code)]
+mod bridge;
+
+use bridge::{CivEngineAdapter, EngineCommand, EnginePort, MockEngineAdapter};
+use civ_engine::domain::city_capture_apply::PlayableProductionKind;
+use civ_engine::{PlayableError, PlayableGame, PlayableState, StartGameParams};
+
+fn human_city(state: &PlayableState) -> u64 {
+    state
+        .cities
+        .iter()
+        .find(|city| city.owner_id.get() == 1)
+        .expect("human city")
+        .id
+        .get()
+}
+
+/// Nowa gra, pierwsze miasto gracza, technologie i zapas, ktore dopuszczaja budynki epoki 1 (stolarnia, targowisko,
+/// palisada, studnia, stela, mury_kamienne, kamienne_kregi).
+fn game_with_city() -> (PlayableGame, u64) {
+    let mut game = PlayableGame::new(StartGameParams::default()).expect("new game");
+    game.found_first_city(None).expect("first city");
+    let city = human_city(game.state());
+    game.set_human_researched_techs_for_scenario(&[
+        "Obróbka drewna",
+        "Wymiana",
+        "Murarstwo",
+        "Gospodarka wodna",
+        "Mistycyzm",
+    ]);
+    game.set_city_stock_for_scenario(
+        city,
+        &[("drewno", 1000.0), ("kamien", 1000.0), ("cegla", 1000.0)],
+    )
+    .expect("stock");
+    (game, city)
+}
+
+fn queue_ids(state: &PlayableState, city: u64) -> Vec<String> {
+    state
+        .city_prod_by_city
+        .get(&civ_engine::CityId::new(city))
+        .map(|prod| prod.kolejka.iter().map(|item| item.id.clone()).collect())
+        .unwrap_or_default()
+}
+
+fn building(game: &mut PlayableGame, city: u64, id: &str) -> Result<(), PlayableError> {
+    game.enqueue_city_production(city, PlayableProductionKind::Budynek, id)
+}
+
+#[test]
+fn queue_commands_change_the_queue_in_web_order() {
+    let (mut game, city) = game_with_city();
+    building(&mut game, city, "stolarnia").expect("add stolarnia");
+    building(&mut game, city, "targowisko").expect("add targowisko");
+    building(&mut game, city, "palisada").expect("add palisada");
+    assert_eq!(
+        queue_ids(game.state(), city),
+        ["stolarnia", "targowisko", "palisada"]
+    );
+
+    // ⇈ na pozycji 2: palisada wchodzi na front, stolarnia zostaje w kolejce na miejscu 2 (zamiana z frontem).
+    game.promote_city_production(city, 2).expect("promote");
+    assert_eq!(
+        queue_ids(game.state(), city),
+        ["palisada", "targowisko", "stolarnia"]
+    );
+
+    game.remove_city_production(city, 1)
+        .expect("remove targowisko");
+    assert_eq!(queue_ids(game.state(), city), ["palisada", "stolarnia"]);
+
+    game.set_city_production_paused(city, true).expect("pause");
+    let paused = game.state().city_prod_by_city[&civ_engine::CityId::new(city)].wstrzymana;
+    assert_eq!(paused, Some(true));
+    game.set_city_production_paused(city, false)
+        .expect("resume");
+    let resumed = game.state().city_prod_by_city[&civ_engine::CityId::new(city)].wstrzymana;
+    assert_eq!(resumed, Some(false));
+    assert_eq!(
+        queue_ids(game.state(), city),
+        ["palisada", "stolarnia"],
+        "pause keeps the queue"
+    );
+}
+
+#[test]
+fn removing_a_front_with_progress_banks_it_and_readding_restores_it() {
+    let (mut game, city) = game_with_city();
+    building(&mut game, city, "stolarnia").expect("add");
+    building(&mut game, city, "targowisko").expect("add");
+    game.set_city_production_front_progress_for_scenario(city, 17.5)
+        .expect("progress");
+
+    // Usuniecie frontu: jego 17.5 Pracy zostaje zbankowane pod id budynku, nowy front nie dostaje postepu.
+    game.remove_city_production(city, 0).expect("remove front");
+    let state = game.state();
+    let key = civ_engine::CityId::new(city);
+    assert_eq!(queue_ids(state, city), ["targowisko"]);
+    assert_eq!(
+        state.city_prod_by_city[&key].postep.to_bits(),
+        0.0_f64.to_bits()
+    );
+    let banked = &state.postep_budynkow_usuniete_by_city[&key].0;
+    assert_eq!(
+        banked.get("stolarnia").map(|v| v.to_bits()),
+        Some(17.5_f64.to_bits())
+    );
+
+    // Ponowne dodanie: stolarnia wraca do kolejki z zachowanym 17.5, a wpis w mapie znika (zuzyty).
+    building(&mut game, city, "stolarnia").expect("re-add");
+    let state = game.state();
+    let prod = &state.city_prod_by_city[&key];
+    assert_eq!(prod.kolejka[1].id, "stolarnia");
+    assert_eq!(
+        prod.kolejka[1].postep.map(f64::to_bits),
+        Some(17.5_f64.to_bits())
+    );
+    assert!(!state.postep_budynkow_usuniete_by_city.contains_key(&key));
+}
+
+#[test]
+fn refused_commands_leave_the_state_unchanged() {
+    let (mut game, city) = game_with_city();
+    building(&mut game, city, "stolarnia").expect("add");
+    let before = game.state().clone();
+
+    // Obce miasto (AI) i nieistniejace miasto.
+    let foreign = game
+        .state()
+        .cities
+        .iter()
+        .find(|c| c.owner_id.get() != 1)
+        .expect("ai city")
+        .id
+        .get();
+    assert_eq!(
+        building(&mut game, foreign, "targowisko"),
+        Err(PlayableError::ProductionCityNotOwned(foreign))
+    );
+    assert_eq!(
+        building(&mut game, 999_999, "targowisko"),
+        Err(PlayableError::ProductionCityNotFound(999_999))
+    );
+    // Jednostka w kolejce budowy.
+    assert_eq!(
+        game.enqueue_city_production(city, PlayableProductionKind::Jednostka, "Wojownik"),
+        Err(PlayableError::ProductionUnitNotBuildable {
+            city_id: city,
+            id: "Wojownik".to_owned()
+        })
+    );
+    // Indeks poza kolejka.
+    assert_eq!(
+        game.remove_city_production(city, 1),
+        Err(PlayableError::ProductionQueueIndexOutOfRange {
+            city_id: city,
+            index: 1
+        })
+    );
+    assert_eq!(
+        game.promote_city_production(city, 5),
+        Err(PlayableError::ProductionQueueIndexOutOfRange {
+            city_id: city,
+            index: 5
+        })
+    );
+    // Pozycja niedozwolona: duplikat w kolejce, technologia nieznana, juz zbudowana.
+    assert_eq!(
+        building(&mut game, city, "stolarnia"),
+        Err(PlayableError::ProductionItemNotAllowed {
+            city_id: city,
+            id: "stolarnia".to_owned()
+        })
+    );
+    assert!(matches!(
+        building(&mut game, city, "garncarnia"),
+        Err(PlayableError::ProductionItemNotAllowed { .. })
+    ));
+    game.set_city_built_buildings_for_scenario(city, &["targowisko"])
+        .expect("built");
+    let before_built = game.state().clone();
+    assert!(matches!(
+        building(&mut game, city, "targowisko"),
+        Err(PlayableError::ProductionItemNotAllowed { .. })
+    ));
+    assert_eq!(
+        game.state().city_prod_by_city,
+        before_built.city_prod_by_city
+    );
+    // Brak surowcow w puli panstwa.
+    game.set_city_stock_for_scenario(city, &[("drewno", 0.0)])
+        .expect("stock");
+    let before_stock = game.state().clone();
+    assert_eq!(
+        building(&mut game, city, "palisada"),
+        Err(PlayableError::ProductionInsufficientStock {
+            city_id: city,
+            id: "palisada".to_owned()
+        })
+    );
+    assert_eq!(
+        game.state(),
+        &before_stock,
+        "refusal changes nothing, stock included"
+    );
+    assert_eq!(before.city_prod_by_city.len(), 1);
+}
+
+#[test]
+fn client_cost_field_is_ignored_and_refused_items_stay_refused() {
+    // Klient przysyla `koszt` w JSON: pole spoza kontraktu komendy jest pomijane (koszt liczy silnik).
+    // Fresh city bez technologii: `stolarnia` nie jest dozwolona, wiec nawet z podanym kosztem 0 odmowa i brak zmian.
+    let mut adapter = CivEngineAdapter::default();
+    adapter
+        .execute(EngineCommand::CreateSession {
+            params: StartGameParams::default(),
+        })
+        .expect("create");
+    adapter
+        .execute(EngineCommand::FoundFirstCity { position: None })
+        .expect("found");
+    let adapter_city = human_city(adapter.state());
+    let before = adapter.state().clone();
+    let wire = serde_json::json!({
+        "kind": "enqueue_city_production",
+        "city_id": adapter_city,
+        "item_kind": "budynek",
+        "id": "stolarnia",
+        "koszt": 0.0
+    });
+    let command: EngineCommand = serde_json::from_value(wire).expect("wire command");
+    assert_eq!(
+        command,
+        EngineCommand::EnqueueCityProduction {
+            city_id: adapter_city,
+            item_kind: PlayableProductionKind::Budynek,
+            id: "stolarnia".to_owned(),
+        }
+    );
+    let error = adapter.execute(command).expect_err("no tech, no build");
+    assert!(
+        error
+            .message
+            .starts_with("building stolarnia is not allowed"),
+        "{}",
+        error.message
+    );
+    assert_eq!(adapter.state(), &before);
+}
+
+#[test]
+fn bridge_adapters_share_the_queue_contract() {
+    let create = EngineCommand::CreateSession {
+        params: StartGameParams::default(),
+    };
+    let mut civ = CivEngineAdapter::default();
+    let mut mock = MockEngineAdapter::default();
+    civ.execute(create.clone()).expect("civ create");
+    mock.execute(create).expect("mock create");
+    civ.execute(EngineCommand::FoundFirstCity { position: None })
+        .expect("civ found");
+    mock.execute(EngineCommand::FoundFirstCity { position: None })
+        .expect("mock found");
+    let city = human_city(civ.state());
+    assert_eq!(city, human_city(mock.state()));
+
+    // Bez sesji mock odrzuca komende kolejki (kontrakt mostu: jak anulowanie marszu).
+    let mut empty_mock = MockEngineAdapter::default();
+    let error = empty_mock
+        .execute(EngineCommand::EnqueueCityProduction {
+            city_id: city,
+            item_kind: PlayableProductionKind::Budynek,
+            id: "stolarnia".to_owned(),
+        })
+        .expect_err("no session");
+    assert_eq!(error.message, "create session before queueing production");
+
+    // Ta sama sekwencja odmow w obu adapterach daje ten sam komunikat i ten sam stan.
+    let sequence = [
+        EngineCommand::EnqueueCityProduction {
+            city_id: city,
+            item_kind: PlayableProductionKind::Budynek,
+            id: "stolarnia".to_owned(),
+        },
+        EngineCommand::PromoteCityProduction {
+            city_id: city,
+            index: 0,
+        },
+        EngineCommand::RemoveCityProduction {
+            city_id: city,
+            index: 7,
+        },
+        EngineCommand::SetCityProductionPaused {
+            city_id: city,
+            paused: true,
+        },
+    ];
+    for command in sequence {
+        let civ_result = civ.execute(command.clone()).map_err(|e| e.message);
+        let mock_result = mock.execute(command).map_err(|e| e.message);
+        assert_eq!(civ_result, mock_result);
+    }
+    assert_eq!(civ.state(), mock.state());
+}
+
+#[test]
+fn new_game_queue_survives_save_load_and_advance_turn() {
+    let (mut game, city) = game_with_city();
+    building(&mut game, city, "stolarnia").expect("add");
+    building(&mut game, city, "palisada").expect("add");
+    game.set_city_production_front_progress_for_scenario(city, 3.0)
+        .expect("progress");
+    game.remove_city_production(city, 1).expect("remove");
+    building(&mut game, city, "palisada").expect("re-add");
+    let before = game.state().clone();
+    let human_before = (
+        queue_ids(game.state(), city),
+        game.state().city_prod_by_city.clone(),
+    );
+
+    let save = game.save_json().expect("save");
+    let (loaded, _report) = PlayableGame::load_json(&save).expect("load");
+    assert_eq!(
+        loaded.state().city_prod_by_city,
+        before.city_prod_by_city,
+        "queue after load"
+    );
+    assert_eq!(
+        loaded.state().postep_budynkow_usuniete_by_city,
+        before.postep_budynkow_usuniete_by_city,
+        "banked progress after load"
+    );
+
+    game.advance_turn().expect("advance turn");
+    assert_eq!(
+        queue_ids(game.state(), city),
+        human_before.0,
+        "advance_turn keeps the human queue ids"
+    );
+    assert_eq!(
+        game.state().city_prod_by_city[&civ_engine::CityId::new(city)].kolejka,
+        human_before.1[&civ_engine::CityId::new(city)].kolejka,
+        "advance_turn keeps the human queue items"
+    );
+}

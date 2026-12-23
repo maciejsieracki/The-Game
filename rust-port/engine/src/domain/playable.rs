@@ -642,6 +642,15 @@ impl PlayableReplaceEconomy {
     }
 }
 
+/// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: mapa `id budynku -> zbankowana Praca` (web `postepBudynkowUsuniete`)
+/// jako pole stanu. `Eq` jak w `PlayableCityProduction` (wartosci Pracy sa zawsze skonczone: `dequeue` zapisuje
+/// tylko skonczone dodatnie postepy).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct PlayableBankedBuildingProgress(pub BTreeMap<String, f64>);
+
+impl Eq for PlayableBankedBuildingProgress {}
+
 /// `Eq` jest wymagany przez `PlayableState` (bridge.rs derywuje `Eq` nad `EngineState`).
 /// Ekonomia przyjmuje tylko skonczone liczby: ustawiaja ja `set_*` (odrzucaja NaN/Inf),
 /// JSON ich nie niesie, a adapter odejmuje tylko skonczone kwoty, wiec `==` jest zwrotne.
@@ -790,6 +799,11 @@ pub struct PlayableState {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub city_prod_by_city:
         BTreeMap<CityId, crate::domain::city_capture_apply::PlayableCityProduction>,
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `city.postepBudynkowUsuniete` (`game/cities.ts`) dla miast
+    /// gracza: klucz = id miasta, wartosc = mapa id budynku -> zbankowana Praca (`bankRemovedBuildingProgress`).
+    /// Brak wpisu = web `{}`. Pusta mapa nie jest zapisywana, wiec stan bez usuniec nie zmienia zapisu.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub postep_budynkow_usuniete_by_city: BTreeMap<CityId, PlayableBankedBuildingProgress>,
     /// #354 część B (obrona r1, Z1): web `warEventLog` (`main.ts`, karty panelu WYDARZENIA) oraz
     /// `cityCaptureEventDetails` / `civElimEventDetails` pisane przez `recordCityCaptureEvent` (`main.ts:10650`,
     /// wołane z `applyCityCaptureToMap` `:36249` i z `runCapitalCapturePlunder`) i `recordCivElimEvent` (`:10583`).
@@ -1322,6 +1336,7 @@ impl PlayableState {
             post_capture_law_by_city: BTreeMap::new(),
             civ_chronicle_by_owner: BTreeMap::new(),
             city_prod_by_city: BTreeMap::new(),
+            postep_budynkow_usuniete_by_city: BTreeMap::new(),
             capture_events: crate::domain::city_capture_apply::PlayableCaptureEvents::default(),
             siege_machines_ready: BTreeMap::new(),
             placed_world_wonders: Vec::new(),
@@ -1349,6 +1364,31 @@ pub enum PlayableError {
     /// (`main.ts:31279-31282`); `limit` = `armyStackLimit()` = 500.
     MarchStackLimit {
         limit: i64,
+    },
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: miasto o tym id nie istnieje.
+    ProductionCityNotFound(u64),
+    /// Miasto istnieje, ale nie nalezy do gracza ludzkiego (web: `city.ownerId !== ME()`).
+    ProductionCityNotOwned(u64),
+    /// Pozycja jednostki nie wchodzi do kolejki Pracy (web `addItem` `jednostka` -> return; `enqueue` `kind!=='budynek'`).
+    ProductionUnitNotBuildable {
+        city_id: u64,
+        id: String,
+    },
+    /// Pozycja spoza `availableProduction` miasta: brak technologii/epoki/lokalizacji/prerekwizytu, juz zbudowana,
+    /// juz w kolejce albo zablokowana przez silniejszy mur (listy wylicza silnik, klient nie podaje kosztu).
+    ProductionItemNotAllowed {
+        city_id: u64,
+        id: String,
+    },
+    /// Brak surowcow w puli panstwa na koszt budynku (web `canAffordBuildingStock` w `addItem`).
+    ProductionInsufficientStock {
+        city_id: u64,
+        id: String,
+    },
+    /// Indeks poza kolejka miasta (web: `kolejka[index]` = `undefined`).
+    ProductionQueueIndexOutOfRange {
+        city_id: u64,
+        index: u64,
     },
     TurnPhaseQueueIncomplete {
         expected: usize,
@@ -1399,6 +1439,26 @@ impl fmt::Display for PlayableError {
             Self::MarchStackLimit { limit } => {
                 formatter.write_str(&stack_limit_block_message(*limit))
             }
+            Self::ProductionCityNotFound(id) => write!(formatter, "city {id} does not exist"),
+            Self::ProductionCityNotOwned(id) => {
+                write!(formatter, "city {id} is not owned by the human player")
+            }
+            Self::ProductionUnitNotBuildable { city_id, id } => write!(
+                formatter,
+                "unit {id} cannot be queued in the building queue of city {city_id}"
+            ),
+            Self::ProductionItemNotAllowed { city_id, id } => write!(
+                formatter,
+                "building {id} is not allowed in city {city_id} (not available, built or already queued)"
+            ),
+            Self::ProductionInsufficientStock { city_id, id } => write!(
+                formatter,
+                "building {id} in city {city_id} lacks stock in the state pool"
+            ),
+            Self::ProductionQueueIndexOutOfRange { city_id, index } => write!(
+                formatter,
+                "production queue index {index} is out of range in city {city_id}"
+            ),
             Self::TurnPhaseQueueIncomplete { expected, actual } => write!(
                 formatter,
                 "turn phase queue resolved {actual} phases; expected {expected}"
@@ -1759,6 +1819,7 @@ impl PlayableGame {
             post_capture_law_by_city: BTreeMap::new(),
             civ_chronicle_by_owner: BTreeMap::new(),
             city_prod_by_city: BTreeMap::new(),
+            postep_budynkow_usuniete_by_city: BTreeMap::new(),
             capture_events: crate::domain::city_capture_apply::PlayableCaptureEvents::default(),
             siege_machines_ready: BTreeMap::new(),
             placed_world_wonders: Vec::new(),
@@ -2074,6 +2135,68 @@ impl PlayableGame {
         }
     }
 
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: odczyt (bez zmian stanu): id budynkow, ktore gracz moze dodac do
+    /// kolejki miasta `city_id` (web lista `buildableProduction` z reguly `availableProduction`, bez kosztu i bez
+    /// ukrywania pozycji zablokowanych surowcem). Kolejnosc jak w `available_production`.
+    pub fn player_buildable_building_ids(
+        &self,
+        city_id: u64,
+    ) -> Result<Vec<String>, PlayableError> {
+        crate::domain::player_production::player_buildable_building_ids(&self.state, city_id)
+    }
+
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: dodaje budynek `id` do kolejki budowy miasta gracza
+    /// (web `addItem`). Pozycje dozwolone wylicza silnik; odmowa nie zmienia stanu.
+    pub fn enqueue_city_production(
+        &mut self,
+        city_id: u64,
+        item_kind: crate::domain::city_capture_apply::PlayableProductionKind,
+        id: &str,
+    ) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        crate::domain::player_production::enqueue_player_production(
+            &mut self.state,
+            city_id,
+            item_kind,
+            id,
+        )
+    }
+
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: usuwa pozycje `index` z kolejki miasta gracza (web `cancelQueueItem`).
+    pub fn remove_city_production(
+        &mut self,
+        city_id: u64,
+        index: u64,
+    ) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        crate::domain::player_production::remove_player_production(&mut self.state, city_id, index)
+    }
+
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: przenosi pozycje `index` na poczatek kolejki (web `promoteToFront`).
+    pub fn promote_city_production(
+        &mut self,
+        city_id: u64,
+        index: u64,
+    ) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        crate::domain::player_production::promote_player_production(&mut self.state, city_id, index)
+    }
+
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: wstrzymuje (`paused = true`) albo wznawia produkcje miasta gracza
+    /// (web `setPaused`); postep i kolejka bez zmian.
+    pub fn set_city_production_paused(
+        &mut self,
+        city_id: u64,
+        paused: bool,
+    ) -> Result<(), PlayableError> {
+        self.ensure_no_siege_battle()?;
+        crate::domain::player_production::set_player_production_paused(
+            &mut self.state,
+            city_id,
+            paused,
+        )
+    }
+
     /// P4-1H (`R-RUSTPORT-P4-1H-CANCEL-Q2`): komenda `cancel_planned_march { unit_id, force }`,
     /// web `clearPlannedMarch(unitId, force)` z podanym `unitId` (`main.ts:31051-31056`); logika w
     /// `PlayableState::clear_planned_march_for_unit`. Brak planu -> `Ok(())` bez zmian (idempotencja).
@@ -2093,6 +2216,68 @@ impl PlayableGame {
         }
         let id = unit.id;
         self.state.clear_planned_march_for_unit(id, force);
+        Ok(())
+    }
+
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy, jak `set_human_treasury`; brak komendy w UI):
+    /// ustawia zbior zbadanych technologii gracza ludzkiego (web `ownerResearchedTechs`). Bez tego w nowej grze
+    /// dostepny jest tylko `palac` (budynki epoki 1 maja wymagania technologii).
+    pub fn set_human_researched_techs_for_scenario(&mut self, techs: &[&str]) {
+        let set: std::collections::BTreeSet<String> =
+            techs.iter().map(|t| (*t).to_owned()).collect();
+        self.state.stores.researched_techs_by_owner.insert(1, set);
+    }
+
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy): ustawia liste zbudowanych budynkow miasta
+    /// (web `cityBuilt`, `stores.buildings_by_city`) miasta gracza.
+    pub fn set_city_built_buildings_for_scenario(
+        &mut self,
+        city_id: u64,
+        buildings: &[&str],
+    ) -> Result<(), PlayableError> {
+        crate::domain::player_production::owned_city_for_scenario(&self.state, city_id)?;
+        self.state
+            .stores
+            .buildings_by_city
+            .insert(city_id, buildings.iter().map(|b| (*b).to_owned()).collect());
+        Ok(())
+    }
+
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy): ustawia zapas surowcow miasta gracza
+    /// (`economy.city_stock`, klucze jak w `buildings.json`: `drewno`, `kamien`, `cegla`). Wartosci musza byc skonczone i >= 0.
+    pub fn set_city_stock_for_scenario(
+        &mut self,
+        city_id: u64,
+        stock: &[(&str, f64)],
+    ) -> Result<(), PlayableError> {
+        if stock.iter().any(|(_, v)| !v.is_finite() || *v < 0.0) {
+            return Err(PlayableError::NonFiniteEconomy);
+        }
+        crate::domain::player_production::owned_city_for_scenario(&self.state, city_id)?;
+        let map = stock.iter().map(|(k, v)| ((*k).to_owned(), *v)).collect();
+        self.state.economy.city_stock.insert(city_id, map);
+        Ok(())
+    }
+
+    /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy, jak `set_human_treasury`; brak komendy w UI):
+    /// ustawia `postep` (aktywna Prace frontu) miasta gracza. Produkcja gracza nie ma jeszcze fazy postepu (D6-17),
+    /// wiec bez tego ustawienia zadna komenda kolejki nie moze zbankowac Pracy. Wartosc musi byc skonczona i >= 0.
+    pub fn set_city_production_front_progress_for_scenario(
+        &mut self,
+        city_id: u64,
+        postep: f64,
+    ) -> Result<(), PlayableError> {
+        if !postep.is_finite() || postep < 0.0 {
+            return Err(PlayableError::NonFiniteEconomy);
+        }
+        crate::domain::player_production::owned_city_for_scenario(&self.state, city_id)?;
+        let key = CityId::new(city_id);
+        let entry = self.state.city_prod_by_city.entry(key).or_insert_with(|| {
+            crate::domain::city_capture_apply::PlayableCityProduction::from(
+                &crate::domain::production_units::CityProduction::default(),
+            )
+        });
+        entry.postep = postep;
         Ok(())
     }
 

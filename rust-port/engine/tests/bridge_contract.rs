@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 24] = [
+const COMMAND_KINDS: [&str; 28] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -56,6 +56,10 @@ const COMMAND_KINDS: [&str; 24] = [
     "get_field_power",
     "get_tile_yield",
     "clear_selection",
+    "enqueue_city_production",
+    "remove_city_production",
+    "promote_city_production",
+    "set_city_production_paused",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -86,6 +90,10 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetFieldPower { .. } => 21,
         EngineCommand::GetTileYield { .. } => 22,
         EngineCommand::ClearSelection => 23,
+        EngineCommand::EnqueueCityProduction { .. } => 24,
+        EngineCommand::RemoveCityProduction { .. } => 25,
+        EngineCommand::PromoteCityProduction { .. } => 26,
+        EngineCommand::SetCityProductionPaused { .. } => 27,
     }
 }
 
@@ -173,6 +181,23 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::GetFieldPower { unit_ids: vec![1] },
         EngineCommand::GetTileYield { q: 1, r: 1 },
         EngineCommand::ClearSelection,
+        EngineCommand::EnqueueCityProduction {
+            city_id: 1,
+            item_kind: civ_engine::domain::city_capture_apply::PlayableProductionKind::Budynek,
+            id: "koszary".to_owned(),
+        },
+        EngineCommand::RemoveCityProduction {
+            city_id: 1,
+            index: 0,
+        },
+        EngineCommand::PromoteCityProduction {
+            city_id: 1,
+            index: 1,
+        },
+        EngineCommand::SetCityProductionPaused {
+            city_id: 1,
+            paused: true,
+        },
     ]
 }
 

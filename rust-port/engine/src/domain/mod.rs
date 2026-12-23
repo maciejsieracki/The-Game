@@ -106,6 +106,7 @@ pub mod player_order_move;
 pub mod player_order_move_gate;
 pub mod player_order_queue;
 pub mod player_order_siege_manual;
+pub mod player_production;
 pub mod production_queue;
 pub mod production_units;
 pub mod recruitment;
