@@ -231,7 +231,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 18. ZASADY-NAUKA-PARYTET — koszty i drzewo technologii vs web.
 19. ZASADY-DYPLOMACJA-PARYTET — dyplomacja AI vs web.
 20. SYMULACJA-100-TUR — test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki.
-21. ULEPSZENIA-BUDOWA-SILNIK — [HAIKU/high] PILNE (blokuje D3-2): komendy budowy/cofnięcia ulepszenia i wieloturowa wycinka lasu jak web (main.ts:16172-16173, 16199-16200: start, 3 tury, koniec, cofnięcie, wcześniejszy koniec przez założenie miasta), zapis map.improvements, stan w sejwie.  ▶ W TOKU 2026-12-23 08:40 UTC R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223
+21. ULEPSZENIA-BUDOWA-SILNIK — [HAIKU/high] PILNE (blokuje D3-2): komendy budowy/cofnięcia ulepszenia i wieloturowa wycinka lasu jak web (main.ts:16172-16173, 16199-16200: start, 3 tury, koniec, cofnięcie, wcześniejszy koniec przez założenie miasta), zapis map.improvements, stan w sejwie.  ▶ W TOKU 2026-12-23 08:40 UTC R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (runda 2/5)
 22. PROFIL-SILNIKA-K5LOOP — [HAIKU/high] profilowanie obliczeń silnika w p6_k5loop_wiring_a_pin (165–178 s CPU) i przyspieszenie bez zmiany wyników (z D5-2).
 23. MARSZE-KONIEC-TURY — [HAIKU/high] silnik kontynuuje zaplanowane marsze w advance_turn jak web runPlannedMarchesAtPlayerEndTurn/applyMarchSegmentInstant (main.ts:31684-31700); dziś execute_march_segment_for_unit tylko z plan_march_to (playable_movement.rs:902).
 24. MAX0-AUDYT — [HAIKU/high] ~110 linii .max(0.0) w 34 plikach silnika (najwięcej diplomacy.rs) — czy -0 dociera do wyników/JSON; gdzie tak, js_max0 jak web Math.max. Lista: runs/R-CLAUDE-D6-WORK-TAX-ZERO-20261223/logs/k5-candidates.txt.
