@@ -116,7 +116,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 15. RELIGIA-STREFY-DTO — strefy religijne/kulturowe dla przełączników granic, jeśli web je ma.
 16. CLIPPY-MSRV-BRIDGE — incompatible_msrv engine/src/bridge.rs:34 (blokuje clippy src-tauri).
 17. BRIDGE-CONTRACT-3D — test kontraktu wszystkich komend 3D mostu (nazwy, pola, wersja).
-18. SEJW-STAN-3D — elementy stanu potrzebne 3D zapisywane/odczytywane w sejwie (round-trip). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-sejw-stan-3d-fc@e7f05ee3e
+18. SEJW-STAN-3D — elementy stanu potrzebne 3D zapisywane/odczytywane w sejwie (round-trip). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-sejw-stan-3d-fc@e7f05ee3e, na wip 15a78eaa2
 19. DTO-BENCH — benchmark serializacji render_session 168x120 (czas, rozmiar) z progiem regresji.
 20. OBOZY-SILNIK — obozy barbarzyńców w stanie sesji: TYLKO raport zakresu (gameplay — start kodu po zgodzie właściciela przez orkiestratora). ↪ D6-8/9 (decyzja orkiestratora 2026-12-23)
 21. LAS-UKRYTE-ULEPSZENIA — [OPUS/low] solid_hidden_hexes do ForestPlacement::from_dto (uwaga FC D3-1).
