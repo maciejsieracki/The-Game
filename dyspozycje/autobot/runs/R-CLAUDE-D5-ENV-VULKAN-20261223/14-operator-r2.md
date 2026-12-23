@@ -10,7 +10,7 @@ ZMIANY/COMMIT: Zakres rundy 2 (dopisek dispatchu RUNDA 2/5, punkty R2-1, R2-2, R
 
 R2-1 (limit czasu joba linux, msrv przeliczony):
 - Linux: `timeout-minutes: 30`, komentarz: „30 (was 20): CI baseline ~13 min + apt ~1 min + full gpu tests on lavapipe 312-331 s = ~20 min, i.e. at the old limit (R2-1, K5).”
-- Msrv: pozostaje 20. Przeliczenie na tej samej bazie: baseline 8 min 16 s – 8 min 24 s (CI, joby msrv z bieg 51281450152 i 51273882111), apt ~1 min, testy GPU 312–331 s (5,2–5,5 min). Górna granica 8,4 + 1,0 + 5,52 = 14,9 min, zapas 5,08 min. Reguła działu („zmienić tylko, gdy margines jest poniżej 5 min”) nie jest spełniona, więc limit nie zmieniony. Zapas jest tuż nad progiem; patrz BLOKADY.
+- Msrv: pozostaje 20. Przeliczenie na tej samej bazie: baseline 6 min 16 s – 8 min 24 s (CI, job msrv: run 51281450152 = job 158409893622, 07:59:12→08:05:28 = 6 min 16 s; run 51273882111 = job 158384958621, 07:14:47→07:23:11 = 8 min 24 s), apt ~1 min, testy GPU 312–331 s (5,2–5,5 min). Górna granica 8,4 + 1,0 + 5,52 = 14,9 min, zapas 5,08 min. Reguła działu („zmienić tylko, gdy margines jest poniżej 5 min”) nie jest spełniona, więc limit nie zmieniony. Zapas jest tuż nad progiem; patrz BLOKADY.
 
 R2-2 (K5 na właściwej bazie: przyrost = pełny bieg testów GPU, nie różnica od biegu z błędami GL):
 - Baseline CI linux: 13 min 00 s – 13 min 34 s (runs 51281450152 i 51273882111, conclusion success, w tym krok „feature gpu” z 53 pominięciami, ok. 364 s).
