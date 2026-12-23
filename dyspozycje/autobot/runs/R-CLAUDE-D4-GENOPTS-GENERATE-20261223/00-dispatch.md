@@ -45,3 +45,16 @@ R-PROC-AUTOBOT.md §9. Kod nowy po angielsku. Bez zmian gra/, bez merge, PR, pus
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -fc przez kierownika działu → integracja orkiestratora.
+
+## DOPISEK DO RUNDY 2/5 (2026-12-23, kierownik działu D4)
+Powód: Operator r1 zwrócił BLOCK (10-operator-r1.md). 13 z 14 map zgodnych, `density-high` różni się, bo po skasowaniu złoża przez relief nazwa zostaje w DepositMeta; plik generate.rs był poza allowlistą. GOAL i kryteria 1–5 bez zmian.
+
+ALLOWLISTA ROZSZERZONA o: rust-port/engine/src/domain/mapgen/generate.rs i rust-port/engine/src/domain/mapgen/deposits.rs, wyłącznie w zakresie tej naprawy i jej przełącznika.
+
+ZAKRES RUNDY 2:
+1. Naprawa: `DepositMeta::sync_deleted` i oba miejsca wywołania mają mieć treść jak w commicie e42cc4a57 (gałąź lokalna claude-wip/d4-mapa-zlota-seedy, temat R-CLAUDE-D4-MAPA-ZLOTA-SEEDY-20261223), żeby integracja obu tematów była prosta. Tamtej gałęzi nie zmieniaj.
+2. Domyślnie `generate` działa jak web, czyli z naprawą. Dawne zachowanie wybiera tylko odtwarzanie sesji ze znacznikiem 1 (jawny przełącznik; nie dodawaj pola do WorldGenOptions, bo ta struktura odwzorowuje genOpts webu). Znacznik 0 używa starego rdzenia i pozostaje bez zmian.
+3. Dowody: 14/14 map zgodnych; mapy znaczników 0 i 1 zgodne ze skrótami zmierzonymi na bazie, w tym co najmniej jeden zapis ze znacznikiem 1, którego mapę naprawa by zmieniła (test czerwony po usunięciu przełącznika); round-trip 0/1/2; ponownie testy z kryterium 5 oraz p6_m00_skeleton.
+
+OBCIĄŻENIE: CARGO_BUILD_JOBS=2, ciężkie testy pojedynczo. Wzór generatora wektorów: rust-port/engine/tests/p6_m18_b_vectors/gen_m18_b_vectors.mjs; esbuild we własnym katalogu roboczym.
+Raport etapu do ok. 400 słów. Runda 2 i następne idą wspólnym skryptem autobot-temat-wf.js; raporty w katalogu runu.
