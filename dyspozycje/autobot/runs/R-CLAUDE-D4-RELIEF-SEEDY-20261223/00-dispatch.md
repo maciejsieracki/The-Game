@@ -44,3 +44,12 @@ R-PROC-AUTOBOT.md §9. Kod nowy po angielsku. Bez zmian gra/, bez merge do wip, 
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -fc przez kierownika działu → integracja orkiestratora.
+
+## RUNDA 2 (2026-12-23, kierownik działu)
+Do gałęzi dołączono wip 560406ac5. Seedy zgłoszone w pozycji 11 są zgodne po pozycji 6 i strzeże ich test. Zostaje jedna rozbieżna mapa: Malenki/kontynenty/1548/80%/medium.
+1. Znajdź pierwszą fazę generatora, po której port i web różnią się na tej mapie: w kopiach w scratch dodaj po każdej fazie skrót stanu (teren, overlay, złoża) i licznik wywołań rand, po obu stronach te same punkty. Zatrzymaj przebieg webu na pierwszej różnicy, zamiast czekać na całą mapę (45-60 min). Potem w tej fazie znajdź pierwszy różny heks albo pierwsze różne wywołanie rand.
+2. Hipotezy do sprawdzenia, nie wnioski: kolejność przeglądania zbiorów i map, stabilność sortowania i remisy rankingu, funkcje zmiennoprzecinkowe (Math.hypot, sin, pow, exp) różniące się ostatnim bitem, limity liczby powtórzeń pętli.
+3. Napraw przyczynę w porcie, jeśli leży w porcie; allowlista z rundy 1 obowiązuje. Jeżeli przyczyną jest różnica funkcji Math w silniku JS, opisz ją z dowodem (wejście i oba wyniki) i podaj koszt wiernej implementacji.
+4. Dodaj tę konfigurację do testu (wektor webu jest już w katalogu runu). Jeżeli mapa liczy się w teście ponad 5 min, dodaj szybki test samej naprawionej fazy, a całą mapę jako #[ignore] z uzasadnieniem.
+5. Po naprawie dołóż przegląd co najmniej 6 kolejnych konfiguracji kontynenty 60-80% lądu, z limitem 30 min na mapę webu; mapy ponad limit oznacz NIE_ZMIERZONO.
+Zapisz w raporcie czasy web i port dla tych samych map: to wejście do pozycji 15.
