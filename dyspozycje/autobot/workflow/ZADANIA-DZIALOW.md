@@ -45,6 +45,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 36. WEB-COMPARE-CLOUDS-LOW-HIGH — [OPUS/low] narzędzia web_compare: run.sh w high z WEB_COMPARE_SCENES=all pada na clouds_low (scena bez MSAA); poprawne pomijanie lub osobna referencja, bez zmiany progów.  ✅ ZROBIONE 2026-12-23 razem z poz. 25
 37. WZGORZE-KRAWEDZ-KADRU — [OPUS/low] w scenie general_ring_far przy lewej krawędzi kadru web rysuje bryłę wzgórza, a port płaski heks: przyczyna i naprawa (znalezisko D1-28).
 38. TABLICZKA-ODBLASK — [OPUS/low] tło, paski i ramka tabliczki jednostki bez słabego odblasku światła, który web ma na tym samym materiale: pomiar i parytet (znalezisko D1-28); zmieni istniejące klatki.
+39. PIERSCIEN-TRASA-KOLEJNOSC — [OPUS/low] na płaskim lądzie pierścień zaznaczenia i trasa rysują się w porcie w odwrotnej kolejności niż w webie (11 px medium, 13 px high; znalezisko D1-8): pozycja sortowania w f64; razem z poz. 15.
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
