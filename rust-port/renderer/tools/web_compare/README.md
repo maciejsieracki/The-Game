@@ -554,3 +554,20 @@ the Rust frame draws the explored hexes undimmed (visible = explored).
 The visible | unknown band does not involve the dim, so it stays green in
 the negative test by design (it guards the hidden side: clear colour and
 zero matrix).
+
+## Shore scene (R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223)
+
+`shore`: the base map, close-up on 3 `PlytkieMorze` hexes with both a `Morze`
+and a dry-land neighbour (the outer shallow ring of the fixture), ROI = hex
+prism box × 1.25 of each shallow hex. Covers the web shore of
+`collectRobloxCoastWaterInst` / `collectRobloxLandCoastSandInst` /
+`getCoastSharedGeometries` (`mapRenderStyle.ts:1490-1654`, flush
+`scene.ts:2749-2790`): water pool, sea-edge strips and land sand strip. The
+pin has no animated foam band on the coast (only the galley bow foam,
+`galera-model.ts:42`). Negative (`WEB_COMPARE_DROP_OBJECT=1`): the shallow
+pool / edge strips in the deep-sea colour, Rust frame only.
+
+| quality | ROI MAE (min–max) | ROI SSIM (min) | negative ROI SSIM (max) |
+|---|---|---|---|
+| medium | 0.12–0.21 | 0.9890 | 0.8638 (FAIL, MAE 25.5–26.2) |
+| high | 1.07–1.13 | 0.9826 | 0.8550 (FAIL, MAE 25.8–26.7) |
