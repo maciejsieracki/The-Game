@@ -86,12 +86,21 @@ fn map_keys() {
             "ulepszenia",
             "improvementKey",
             "zloze",
+            "zlozeUkryte",
             "villagePresent",
             "terraces",
             "coveringImprovement",
             "roadMask",
         ],
         "HexDynDto",
+    );
+    // `zlozeUkryte` is additive: a frame written without it reads back as `None`.
+    let none = sample_hex_dyn_none();
+    let mut json = serde_json::to_value(&none).expect("json");
+    json.as_object_mut().expect("object").remove("zlozeUkryte");
+    assert_eq!(
+        serde_json::from_value::<civ_view_model::HexDynDto>(json).expect("dto"),
+        none
     );
 }
 

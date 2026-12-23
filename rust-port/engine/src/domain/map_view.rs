@@ -45,12 +45,17 @@ use crate::domain::improvements::{
 };
 use crate::domain::map_generator::Terrain;
 use crate::domain::map_snapshot::{RiverPoint, SnapshotHex, SnapshotMap};
+use crate::domain::mapgen::params::{
+    is_deposit_visible, visible_zloze, zloze_min_era_for, DepositEraHex,
+};
 use crate::domain::mapgen::prims::hex_key;
 use crate::domain::mapgen::rivers_a::render_trim::trim_medium_render_path_at_main;
 use crate::domain::mapgen::rivers_a::{
     land_river_render_path, medium_river_render_path, RiverCoord,
 };
 use crate::domain::mapgen::terrain_class::{HexRecord, TerrainHex};
+use crate::domain::resource_access::active_access::{is_js_prototype_key, zloze_trim_lower};
+use crate::domain::resource_access::capital_labels::zloze_label;
 use crate::domain::road_network::compute_road_mask;
 use crate::domain::roads::hex_has_road;
 
@@ -349,13 +354,77 @@ pub fn hex_has_road_at(road_keys: &HashSet<&str>, q: i32, r: i32) -> bool {
 }
 
 /// `HexDynDto` dla kazdego heksa w porzadku [`build_map_view`] (`hexState[i]` nalezy do
-/// `map.hexes[i]`). `city_hexes` = pozycje wszystkich miast na mapie (Z-Q3-3).
+/// `map.hexes[i]`). `city_hexes` = pozycje wszystkich miast na mapie (Z-Q3-3). `zloze` = SUROWE
+/// `hex.zloze`; ramka sesji idzie przez [`build_hex_dyn_for_era`].
 ///
 /// # Errors
 /// `nakladka` / `ulepszenie` spoza enumow weba ([`MapViewError`], Z-Q3-2).
 pub fn build_hex_dyn(
     map: &SnapshotMap,
     city_hexes: &[HexCoord],
+) -> Result<Vec<HexDynDto>, MapViewError> {
+    hex_dyn_with(map, city_hexes, |hex| (hex.zloze.clone(), None))
+}
+
+/// [`build_hex_dyn`] dla epoki `deposit_era` (web `overlayDepositEra` = epoka fotela glownego): `zloze` =
+/// `visibleZloze(hex, overlayDepositEra)` (`main.ts:3213`, `:3241`), `zloze_ukryte` =
+/// `hexHiddenDepositHint(hex, era)` (`hexContextTooltip.ts:355`), pozostale pola bez zmian.
+///
+/// # Errors
+/// Jak [`build_hex_dyn`].
+pub fn build_hex_dyn_for_era(
+    map: &SnapshotMap,
+    city_hexes: &[HexCoord],
+    deposit_era: i64,
+) -> Result<Vec<HexDynDto>, MapViewError> {
+    hex_dyn_with(map, city_hexes, |hex| {
+        let deposit = deposit_era_hex(hex);
+        (
+            visible_zloze(&deposit, deposit_era).map(str::to_owned),
+            hidden_deposit_hint(&deposit, deposit_era),
+        )
+    })
+}
+
+/// Pola heksa dla reguly widocznosci zloz (`map/deposit-era.ts:7`).
+fn deposit_era_hex(hex: &SnapshotHex) -> DepositEraHex {
+    DepositEraHex {
+        zloze: hex.zloze.clone(),
+        // `era >= min` dla calkowitej epoki == `era >= ceil(min)`.
+        zloze_min_era: hex.zloze_min_era.map(|min| min.ceil() as i64),
+    }
+}
+
+/// Web `hexHiddenDepositHint` (`game/resource-access.ts:109-117`): tresc dla zloza, ktore ukrywa
+/// [`is_deposit_visible`]. `active_access::hex_hidden_deposit_hint` liczy to samo dla `BuildHex`, ale ten typ
+/// nie niesie `zlozeMinEra` (Z3 tamze), a tu pole heksa musi wygrywac z tabela, tak jak w `zloze`.
+fn hidden_deposit_hint(deposit: &DepositEraHex, era: i64) -> Option<String> {
+    let z = zloze_trim_lower(deposit.zloze.as_deref()).filter(|z| !z.is_empty())?;
+    if is_js_prototype_key(&z) || is_deposit_visible(deposit, era) {
+        return None;
+    }
+    let name = zloze_label(&z).map_or_else(
+        || {
+            let mut chars = z.chars();
+            let first = chars.next().map(|c| c.to_uppercase().to_string());
+            first.unwrap_or_default() + chars.as_str()
+        },
+        str::to_owned,
+    );
+    // `ERA_UI_NAMES[minEra] ?? `epoki ${minEra}``.
+    let era_name = match zloze_min_era_for(deposit) {
+        1 => "Kamień".to_owned(),
+        2 => "Brąz".to_owned(),
+        3 => "Żelazo".to_owned(),
+        other => format!("epoki {other}"),
+    };
+    Some(format!("{name} — ukryte (widoczne od epoki {era_name})"))
+}
+
+fn hex_dyn_with(
+    map: &SnapshotMap,
+    city_hexes: &[HexCoord],
+    deposits: impl Fn(&SnapshotHex) -> (Option<String>, Option<String>),
 ) -> Result<Vec<HexDynDto>, MapViewError> {
     let road_keys = road_hex_keys(map);
     let cities: HashSet<HexCoord> = city_hexes.iter().copied().collect();
@@ -364,12 +433,14 @@ pub fn build_hex_dyn(
         .map(|(key, hex)| {
             let like = hex_like(hex);
             let (q, r) = (hex.coords.q, hex.coords.r);
+            let (zloze, zloze_ukryte) = deposits(hex);
             Ok(HexDynDto {
                 nakladka: parse_nakladka(key, &hex.nakladka)?,
                 ulepszenie: parse_ulepszenie(key, &hex.ulepszenie)?,
                 ulepszenia: hex.ulepszenia.clone(),
                 improvement_key: hex.improvement_key.clone(),
-                zloze: hex.zloze.clone(),
+                zloze,
+                zloze_ukryte,
                 village_present: hex.wioska.istnieje && !cities.contains(&HexCoord::new(q, r)),
                 terraces: improvement_keys_for_hex(&like).iter().any(|k| k == TARASY),
                 covering_improvement: hex_has_covering_terrain_improvement(&like),

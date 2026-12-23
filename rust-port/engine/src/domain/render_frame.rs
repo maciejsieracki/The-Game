@@ -78,7 +78,7 @@ use crate::domain::improvements::{
 use crate::domain::map_snapshot::{
     JsKeyedMap, SnapshotCoords, SnapshotHex, SnapshotMap, SnapshotRiver, SnapshotVillage,
 };
-use crate::domain::map_view::{build_hex_dyn, build_map_view, MapViewError};
+use crate::domain::map_view::{build_hex_dyn_for_era, build_map_view, MapViewError};
 use crate::domain::mapgen::prims::hex_key;
 use crate::domain::overlays_view::{
     build_highlight, build_highlight_mode_active, path_route_overlay, reachable_overlay, selection,
@@ -109,7 +109,7 @@ use crate::domain::terrain::{
 use crate::domain::territory::collect_territory_hex_keys_by_owner;
 use crate::domain::territory::{is_in_territory, TerritoryNode};
 use crate::domain::turn_war_epoch::{
-    empire_epoch_for_owner, game_start_era, owner_era_facts, OwnerEpochError,
+    empire_epoch_for_owner, game_start_era, owner_era_facts, OwnerEpochError, OwnerEraFacts,
 };
 use crate::domain::turn_war_inputs::HUMAN_OWNER_ID;
 use crate::domain::unit_health::veteran_star_count;
@@ -916,11 +916,44 @@ fn territory_view(
     Ok(TerritoryViewDto { by_owner: out })
 }
 
+/// `hexState` ramki: `zloze` i `zlozeUkryte` wg epoki FOTELA GLOWNEGO, takie same dla kazdego patrzacego.
+///
+/// Web: `visibleZloze(hex, overlayDepositEra)` (`main.ts:3096`, `:3213`, `:3241`), gdzie `overlayDepositEra`
+/// dostaje zawsze `player.era`, i podpowiedz z `currentEra: player.era` (`:6815`). `player` to jeden obiekt
+/// fotela glownego (`:13713`, `:13771`); `switchActiveHuman` (`:13896`) go nie zmienia. Rust: [`HUMAN_OWNER_ID`],
+/// jak `player_era` w [`improvement_build_state`]. Web odswieza `overlayDepositEra` przy starcie, wczytaniu i
+/// awansie (np. `:5273`, `:39070`); tu epoka jest czytana przy kazdej ramce, wiec nie moze sie zestarzec.
+///
+/// Fotel glowny bez miast i jednostek zostaje w `state.players`, wiec dalej decyduje jego epoka (web: obiekt
+/// `player` istnieje zawsze). Stan bez wpisu gracza 1 daje epoke startu (`FallbackGameStartEra`), nie epoke
+/// patrzacego. Fakty epoki sa argumentem, bo stan nie niesie epok per wlasciciel ([`owner_era_facts`]).
+fn hex_state_of(
+    state: &PlayableState,
+    facts: &OwnerEraFacts,
+) -> Result<Vec<vm::HexDynDto>, RenderFrameError> {
+    // Miasta = pozycje wszystkich miast (Z-Q3-3).
+    let city_hexes: Vec<HexCoord> = state
+        .cities
+        .iter()
+        .map(|c| {
+            let (q, r) = klucz_of(c.position);
+            HexCoord::new(q, r)
+        })
+        .collect();
+    let start = game_start_era(&state.params.epoch_id);
+    let (era, _) = empire_epoch_for_owner(HUMAN_OWNER_ID, facts, start)?;
+    Ok(build_hex_dyn_for_era(
+        &snapshot_map_of(state),
+        &city_hexes,
+        era as i64,
+    )?)
+}
+
 /// Pelna ramka renderera fotela `seat` (D-R3-4, D-R3-5). Kolejnosc jak gra: najpierw `refreshFog`
 /// (kumuluje eksploracje fotela w `session`, D-OP-1), potem warstwy na zbiorach tej mgly.
 ///
 /// Zrodla pol: `contractVersion` = [`vm::CONTRACT_VERSION`]; `viewer` = fotel + `fogActive` z mgly;
-/// `turn` = `state.turn`; `hexState` = [`build_hex_dyn`] (kolejnosc [`build_map_view`]); `fog` =
+/// `turn` = `state.turn`; `hexState` = `hex_state_of` (kolejnosc [`build_map_view`]); `fog` =
 /// [`build_view_layers`]; `owners`/`cities` = [`owner_views`]/[`city_views`]; `units`/`stacks` = filtr
 /// mgly + [`compute_stack_display`]; `sieges` = [`siege_views`]; `wonders` = [`wonder_views`];
 /// `territory` = [`collect_territory_hex_keys_by_owner`]; `overlays` = [`unit_overlays_view`] +
@@ -936,6 +969,23 @@ pub fn build_render_frame(
     session: &mut PlayableFogSession,
     seat: PlayerId,
     ui: &RenderUiParams,
+) -> Result<RenderLayersDto, RenderFrameError> {
+    build_render_frame_with_deposit_facts(state, session, seat, ui, &owner_era_facts(state))
+}
+
+/// [`build_render_frame`] z jawnymi faktami epok dla widocznosci zloz (TYLKO dla niej; reszta ramki czyta
+/// epoki ze stanu). Produkcja podaje [`owner_era_facts`]; test podaje fotelom rozne epoki, ktorych stan nie
+/// niesie.
+///
+/// # Errors
+///
+/// Jak [`build_render_frame`].
+pub fn build_render_frame_with_deposit_facts(
+    state: &PlayableState,
+    session: &mut PlayableFogSession,
+    seat: PlayerId,
+    ui: &RenderUiParams,
+    deposit_facts: &OwnerEraFacts,
 ) -> Result<RenderLayersDto, RenderFrameError> {
     if !state.players.iter().any(|p| p.id == seat) {
         return Err(RenderFrameError::UnknownSeat(seat.get()));
@@ -956,17 +1006,7 @@ pub fn build_render_frame(
     // riverRevealKeys }`, galaz bez mgly (`:13505-13506`) wola `setFog(ALL_KEYS, ALL_KEYS)` BEZ opcji -> `None`.
     let reveal = layers.fog.fog_active.then(|| layers.fog.reveal.clone());
 
-    // Heksy dynamiczne: miasta = pozycje wszystkich miast (Z-Q3-3).
-    let snapshot = snapshot_map_of(state);
-    let city_hexes: Vec<HexCoord> = state
-        .cities
-        .iter()
-        .map(|c| {
-            let (q, r) = klucz_of(c.position);
-            HexCoord::new(q, r)
-        })
-        .collect();
-    let hex_state = build_hex_dyn(&snapshot, &city_hexes)?;
+    let hex_state = hex_state_of(state, deposit_facts)?;
 
     // Miasta i wlasciciele: fakty spoza stanu = wartosci webu dla stanu bez kolejki, buntu,
     // wzrostu na zywo i miast-panstw; `besieged` = `state.oblegane`.

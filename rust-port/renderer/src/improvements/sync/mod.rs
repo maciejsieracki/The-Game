@@ -30,8 +30,11 @@
 //! carry is taken from [`ExternalInputs`] (no `Default`) or left out, never
 //! derived here:
 //! - G1 `visibleZloze(hex, overlayDepositEra)` (deposit era, `wegiel`):
-//!   [`ExternalInputs::zloze_hidden`]; the DTO `zloze` is the raw
-//!   `HexExt.zloze` (`engine/src/domain/map_view.rs`, `build_hex_dyn`);
+//!   closed at the producer: the `zloze` of a session frame is already
+//!   `visibleZloze` for the primary seat era
+//!   (`engine/src/domain/render_frame.rs`, `hex_state_of`), so
+//!   [`ExternalInputs::zloze_hidden`] stays empty for it and serves only
+//!   inputs that hold the raw `HexExt.zloze`;
 //! - G2 `hexSuppressesResourceOverlay` (dedicated improvement):
 //!   [`ExternalInputs::deposit_overlay_suppressed`];
 //! - G3 `isLamaDepositVisibleForCiv(civ)`: [`ExternalInputs::lama_deposit_visible`];
@@ -43,10 +46,10 @@
 //!   (no `ulepszenia`) gets no improvement mesh here;
 //! - G6 `preservesHillRelief(layers)`: [`ExternalInputs::preserves_hill_relief`].
 //!
-//! Proposed fix for G1, G2, G5, G6 (separate topic, contract change of
+//! Proposed fix for G2, G5, G6 (separate topic, contract change of
 //! `view-model`, not done here): producer-computed per-hex fields
-//! (`zloze` already filtered by `visibleZloze`, `deposit_overlay_suppressed`,
-//! `layers = improvementKeysForHex`, `keeps_relief`).
+//! (`deposit_overlay_suppressed`, `layers = improvementKeysForHex`,
+//! `keeps_relief`).
 //!
 //! **Barbarian camps** (`syncCampMeshes`, `:3401-3427`, `barbCamps`):
 //! NIE_ZMIERZONO — the DTO has no field for them (`SiegeCampDto` is the

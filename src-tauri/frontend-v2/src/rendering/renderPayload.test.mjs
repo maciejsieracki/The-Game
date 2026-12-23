@@ -33,6 +33,9 @@ test('decoded map has coord derived from the index and sparse fields restored', 
   assert.equal(frame.hexState[0].ulepszenia, null);
   assert.equal(frame.hexState[9].villagePresent, true);
   assert.deepStrictEqual(frame.hexState[9].ulepszenia, []);
+  assert.equal(frame.hexState[11].zlozeUkryte, 'Ruda żelaza — ukryte (widoczne od epoki Żelazo)');
+  assert.equal(frame.hexState[11].zloze, null);
+  assert.equal(frame.hexState[0].zlozeUkryte, null);
   assert.equal(frame.fog.state.length, 24);
   assert.equal(frame.reveal.revealAllLand, false);
 });

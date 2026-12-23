@@ -34,6 +34,7 @@ function defaultHex() {
     ulepszenia: null as unknown,
     improvementKey: null as unknown,
     zloze: null as unknown,
+    zlozeUkryte: null as unknown,
     villagePresent: false,
     terraces: false,
     coveringImprovement: false,

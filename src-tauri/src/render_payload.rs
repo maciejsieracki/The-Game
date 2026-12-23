@@ -110,6 +110,9 @@ pub struct SparseHex {
     /// Omitted when `null`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zloze: Option<String>,
+    /// Omitted when `null`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zloze_ukryte: Option<String>,
     /// Omitted when `false`.
     #[serde(default, skip_serializing_if = "is_false")]
     pub village_present: bool,
@@ -175,6 +178,7 @@ fn is_default_hex(hex: &HexDynDto) -> bool {
         && hex.ulepszenia.is_none()
         && hex.improvement_key.is_none()
         && hex.zloze.is_none()
+        && hex.zloze_ukryte.is_none()
         && !hex.village_present
         && !hex.terraces
         && !hex.covering_improvement
@@ -188,6 +192,7 @@ pub(crate) fn default_hex() -> HexDynDto {
         ulepszenia: None,
         improvement_key: None,
         zloze: None,
+        zloze_ukryte: None,
         village_present: false,
         terraces: false,
         covering_improvement: false,
@@ -339,6 +344,7 @@ pub fn encode_frame(frame: &RenderLayersDto) -> CompactFrame {
             ulepszenia: hex.ulepszenia.clone(),
             improvement_key: hex.improvement_key.clone(),
             zloze: hex.zloze.clone(),
+            zloze_ukryte: hex.zloze_ukryte.clone(),
             village_present: hex.village_present,
             terraces: hex.terraces,
             covering_improvement: hex.covering_improvement,
@@ -390,6 +396,7 @@ pub fn decode_frame(frame: &CompactFrame, cells: usize) -> Result<RenderLayersDt
             ulepszenia: entry.ulepszenia.clone(),
             improvement_key: entry.improvement_key.clone(),
             zloze: entry.zloze.clone(),
+            zloze_ukryte: entry.zloze_ukryte.clone(),
             village_present: entry.village_present,
             terraces: entry.terraces,
             covering_improvement: entry.covering_improvement,
@@ -546,6 +553,7 @@ mod tests {
         hex_state[9]["terraces"] = json!(true);
         hex_state[9]["coveringImprovement"] = json!(true);
         hex_state[10]["ulepszenia"] = json!(["farma", "droga"]);
+        hex_state[11]["zlozeUkryte"] = json!("Ruda żelaza — ukryte (widoczne od epoki Żelazo)");
         hex_state[23]["roadMask"] = json!(1);
         let fog: Vec<u8> = (0..24)
             .map(|i| match i {
