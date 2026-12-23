@@ -40,3 +40,9 @@ BAZA: FC r3 `db2d7f45f366fed4838beb57bf042d1a386bef27` (gałąź claude-wip/r3d-
 Powód: merge FC do wip ponownie konfliktuje w `rust-port/renderer/tests/gpu_web_compare.rs` i `rust-port/renderer/tools/web_compare/run.sh` (na wip doszły sceny fog_edge z MGLA-KRAWEDZ i zmiany PIXELRATIO).
 Zadanie: `git merge 9f332393ed15477d50c5b99f6a61f72a0f6fce1a` do gałęzi tematu (nie rebase), zachować WSZYSTKIE sceny obu stron (cities-size, units_era*, wonders*, fog_edge* i wszystkie inne z wip), bramki jak w K1–K4, web_compare dla cities-size + fog_edge + units_era medium/high.
 Allowlista bez zmian.
+
+## RUNDA 5 (OSTATNIA, 2026-12-23, orkiestrator)
+
+BAZA: FC r4 `14f7b0f50016241308201c87c47eff444e67329c` (-fc rust-port-wip/claude-r3d-miasta-fc). Wip: `8367eca488e24840384e0e0460785fdb8d61e2f1`.
+Powód: merge do wip znowu konfliktuje w gpu_web_compare.rs i run.sh. Na wip doszły: chmury clouds_low/clouds_medium, D1-21 referencja high na llvmpipe (lista high w rust-renderer.yml, animals wróciło), WYDAJNOSC (draw.rs pomiary faz).
+Zadanie: `git merge 8367eca488e24840384e0e0460785fdb8d61e2f1` do gałęzi tematu, zachować WSZYSTKIE sceny z obu stron; cities-size dopisać też do listy high, jeśli D1-21 jej wymaga. Bramki K1–K4; web_compare cities-size + clouds_low + clouds_medium + fog_edge + units_era w medium i high (high na llvmpipe wg D1-21). To ostatnia runda: bez nowych zmian funkcjonalnych.

@@ -20,3 +20,7 @@ Kryteria końca:
 Allowlista: `rust-port/renderer/**`, `dyspozycje/autobot/runs/R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223/**`.
 Zakazy: `gra/`, `src-tauri/`, engine, push/merge, `git add -A`.
 Środowisko: `CARGO_TARGET_DIR` w worktree, `CARGO_INCREMENTAL=0`, usuń target po bramce.
+
+## RUNDA 2 (2026-12-23, orkiestrator) — START PO INTEGRACJI MIASTA-ROZMIAR
+
+BAZA: FC r1 `224ad659a7f18cdf0ad9a3d1c3d2fcd40b3ccc4e` (-fc rust-port-wip/claude-r3d-wybrzeze-fc). Merge do wip konfliktuje w gpu_web_compare.rs i run.sh (listy scen). Obrona scala aktualny wip (SHA w defenseBrief), zachowuje wszystkie sceny, bramki i web_compare scen wybrzeża medium/high.
