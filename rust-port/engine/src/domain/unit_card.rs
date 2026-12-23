@@ -26,9 +26,9 @@ use crate::domain::unit_health::{
 use crate::domain::unit_power::ranged_damage_mult_for;
 
 /// Web `rng` karty = `normFieldVal(def['Zasięg'] ?? def['Zasieg'], 0)` (`main.ts:6940`). Przy pinie `07d2fbd72`
-/// units.json NIE ma kluczy `Zasięg` ani `Zasieg` (jest tylko `Zasięg ataku (hex)`), więc web zawsze pokazuje 0.
-/// Port kopiuje tę wartość, żeby zgadzać się z webem; poprawny zasięg to kolumna `Zasięg ataku (hex)` (decyzja
-/// właściciela, patrz raport).
+/// units.json NIE ma kluczy `Zasięg` ani `Zasieg` (jest tylko `Zasięg ataku (hex)`), więc web czyta nieistniejący
+/// klucz i zawsze pokazuje 0. Port zostaje przy 0 (parytet z webem). Zmiana na kolumnę `Zasięg ataku (hex)` zmienia
+/// zachowanie względem weba i WYMAGA DECYZJI WŁAŚCICIELA (runda 2, D1); bez tej decyzji tej stałej nie wolno zmieniać.
 pub const WEB_CARD_ZASIEG: f64 = 0.0;
 
 /// Bazowe wartości karty z definicji units.json (web `UnitCardCombatBases`, `unit-card-stats.ts:17`).

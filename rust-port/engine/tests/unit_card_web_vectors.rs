@@ -1,11 +1,12 @@
 //! R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: zgodnosc karty jednostki z webem (`unitCardCombatDisplay`,
-//! `game/unit-card-stats.ts:87` @ pin `07d2fbd72`).
+//! `game/unit-card-stats.ts:97` @ pin `07d2fbd72`).
 //!
 //! Oczekiwane liczby to WYJSCIE KODU WEBA: `unitCardCombatDisplay` uruchomiono z pinu (zrodla przez `git show`,
-//! transpilacja TS->CJS, wykonanie w Node) na przypadkach ponizej. Bazy to mapowanie `unitCardCombatFor`
-//! (`main.ts:33134-33148`) rekordow units.json z pinu. Zadna liczba tutaj nie zostala wpisana recznie
-//! (tabela wygenerowana z wyjscia weba). Premia pancerza jest tu podawana wprost jako postep; w grze brak jej
-//! w stanie silnika (patrz `bridge::unit_card_for_unit`, luka `pancerzBonusProc`).
+//! transpilacja TS->CJS, wykonanie w Node) na przypadkach ponizej. Generator jest w repo:
+//! `node rust-port/engine/tests/unit_card_gen_web_vectors.mjs` (wynik JSON, pole `web` = kolumny `web` tabeli).
+//! Bazy to mapowanie `unitCardCombatFor` (`main.ts:33134-33148`) rekordow units.json z pinu. Zadna liczba tutaj
+//! nie zostala wpisana recznie. Premia pancerza jest tu podawana wprost jako postep; w grze brak jej w stanie
+//! silnika (patrz `bridge::unit_card_for_unit`, luka `pancerzBonusProc`).
 
 use civ_engine::data::units_combat::parse_units;
 use civ_engine::domain::combat::unit_building_bonuses::UnitBuildingProgress;

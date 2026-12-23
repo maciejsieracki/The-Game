@@ -1119,37 +1119,55 @@ fn field_power_for_units(
 /// [`EngineCommand::GetUnitCard`] (web `unitCardCombatFor`, `main.ts:33134`, and `unitCardCombatDisplay`,
 /// `game/unit-card-stats.ts:97` @ `07d2fbd72`). The definition is the units.json record of the unit type (the lookup of
 /// [`field_power_for_units`]); the progress is the persisted unit state (`parametryBonusProc`, `battlesSurvived`, `hp`,
-/// `ruchLeft`, `ruch`). Only units of the human seat are answered: the web card also shows visible foreign units, but the
-/// visibility gate is not ported here, so a foreign id is rejected instead of leaking its stats (decision for the owner).
-fn unit_card_for_unit(state: &EngineState, unit_id: u64) -> Result<UnitCardDto, BridgeError> {
+/// `ruchLeft`, `ruch`).
+///
+/// Who may see a card (web `buildUnitContextPanelMessage`, `main.ts:6993-7004`, for the units the map shows): the units of
+/// the active human seat (web `ME()`, [`civ_engine::domain::playable::PlayableFogSession::active_seat`]) always; a foreign
+/// unit only while the map shows it to that seat (web `visibleUnitsList` = `unitsVisibleOnMap`, `main.ts:13431`, with fog
+/// on; with fog off every unit is shown). The gate is the existing engine rule ([`units_visible_on_map`] over
+/// [`current_visible`]), not a second copy. An unknown id, a hidden unit and a unit without a map entry get the same
+/// rejection, so the answer does not reveal that a hidden unit exists.
+fn unit_card_for_unit(
+    state: &EngineState,
+    fog: &civ_engine::domain::playable::PlayableFogSession,
+    unit_id: u64,
+) -> Result<UnitCardDto, BridgeError> {
     use civ_engine::data::units_combat::parse_units;
     use civ_engine::domain::combat::unit_building_bonuses::UnitBuildingProgress;
-    use civ_engine::domain::playable_movement::ruch_jednostki_from_state;
+    use civ_engine::domain::dto_bridge::fog_inputs_of;
+    use civ_engine::domain::playable_movement::{ruch_jednostki_from_state, ruch_mapa_from_state};
+    use civ_engine::domain::terrain::visibility::fog_view::current_visible;
+    use civ_engine::domain::terrain::visibility::units_visible_on_map;
     use civ_engine::domain::unit_card::{unit_card_dto, UnitCardBases, UnitCardRuntime};
-    use civ_engine::domain::PlayerId;
 
+    let unavailable = move || {
+        BridgeError::engine_rejected(format!("get_unit_card: unit {unit_id} is not available"))
+    };
     let records = parse_units()
         .map_err(|e| BridgeError::internal(format!("get_unit_card: units.json: {e}")))?;
+    let seat = fog.active_seat;
     let unit = state
         .units
         .iter()
         .find(|u| u.id.get() == unit_id)
-        .ok_or_else(|| {
-            BridgeError::engine_rejected(format!("get_unit_card: unit {unit_id} does not exist"))
-        })?;
-    // Web `HUMAN_PLAYER_ID` (`domain/playable.rs:48`, private there).
-    if unit.owner_id != PlayerId::new(1) {
-        return Err(BridgeError::engine_rejected(format!(
-            "get_unit_card: unit {unit_id} is not owned by the human seat"
-        )));
-    }
-    let type_id = ruch_jednostki_from_state(state)
+        .ok_or_else(unavailable)?;
+    let ruch = ruch_jednostki_from_state(state);
+    let rj = ruch
         .iter()
         .find(|rj| rj.id == unit_id.to_string())
-        .and_then(|rj| rj.type_id.clone())
-        .ok_or_else(|| {
-            BridgeError::engine_rejected(format!("get_unit_card: unit {unit_id} has no unit type"))
-        })?;
+        .ok_or_else(unavailable)?;
+    if fog.fog_on {
+        let me = i64::try_from(seat.get())
+            .map_err(|_| BridgeError::internal("get_unit_card: seat id out of range"))?;
+        let map = ruch_mapa_from_state(state);
+        let visible = current_visible(state, &map, &fog_inputs_of(fog, seat));
+        if units_visible_on_map(std::slice::from_ref(rj), &visible, Some(me)).is_empty() {
+            return Err(unavailable());
+        }
+    }
+    let type_id = rj.type_id.clone().ok_or_else(|| {
+        BridgeError::engine_rejected(format!("get_unit_card: unit {unit_id} has no unit type"))
+    })?;
     let record = records
         .iter()
         .find(|r| r.jednostka == type_id)
@@ -1831,7 +1849,7 @@ impl EnginePort for CivEngineAdapter {
     }
 
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
-        let card = unit_card_for_unit(self.game.state(), unit_id)?;
+        let card = unit_card_for_unit(self.game.state(), self.game.fog_session(), unit_id)?;
         Ok((self.game.state().clone(), card))
     }
 
@@ -2058,7 +2076,7 @@ impl EnginePort for MockEngineAdapter {
         let game = self.game.as_ref().ok_or_else(|| {
             BridgeError::engine_rejected("get_unit_card: mock adapter has no game session")
         })?;
-        let card = unit_card_for_unit(game.state(), unit_id)?;
+        let card = unit_card_for_unit(game.state(), game.fog_session(), unit_id)?;
         Ok((self.state.clone(), card))
     }
 
@@ -2363,10 +2381,58 @@ mod field_power_scaling_tests {
 #[cfg(test)]
 mod unit_card_bridge_tests {
     use super::*;
+    use civ_engine::domain::playable::PlayableFogSession;
     use civ_view_model::{UnitCardBadgesDto, GAP_PANCERZ_BONUS_PROC};
 
     fn start_unit(state: &EngineState) -> u64 {
         state.units[0].id.get()
+    }
+
+    /// The card of `state` as the adapter's session sees it (its fog session, read-only).
+    fn card_of(
+        state: &EngineState,
+        adapter: &CivEngineAdapter,
+        id: u64,
+    ) -> Result<UnitCardDto, BridgeError> {
+        unit_card_for_unit(state, adapter.fog_session(), id)
+    }
+
+    /// A map tile that the active seat does not see (the fog rule of the engine, the same call the gate uses).
+    fn hidden_tile_for_active_seat(state: &EngineState, fog: &PlayableFogSession) -> PositionDto {
+        use civ_engine::domain::playable_movement::{klucz_of, ruch_mapa_from_state};
+        use civ_engine::domain::terrain::visibility::fog_view::current_visible;
+        let map = ruch_mapa_from_state(state);
+        let visible = current_visible(
+            state,
+            &map,
+            &civ_engine::domain::dto_bridge::fog_inputs_of(fog, fog.active_seat),
+        );
+        state
+            .map
+            .tiles
+            .iter()
+            .map(|t| t.position)
+            .find(|p| !visible.contains(&klucz_of(*p)))
+            .expect("fixture map has a hex outside the seat's sight")
+    }
+
+    /// A map tile that the active seat sees (the start hex of its sight, the same call the gate uses).
+    fn visible_tile_for_active_seat(state: &EngineState, fog: &PlayableFogSession) -> PositionDto {
+        use civ_engine::domain::playable_movement::{klucz_of, ruch_mapa_from_state};
+        use civ_engine::domain::terrain::visibility::fog_view::current_visible;
+        let map = ruch_mapa_from_state(state);
+        let visible = current_visible(
+            state,
+            &map,
+            &civ_engine::domain::dto_bridge::fog_inputs_of(fog, fog.active_seat),
+        );
+        state
+            .map
+            .tiles
+            .iter()
+            .map(|t| t.position)
+            .find(|p| visible.contains(&klucz_of(*p)))
+            .expect("fixture map has a hex inside the seat's sight")
     }
 
     /// The start Wojownik of the fixture map without progress: the web card (`unitCardCombatDisplay` of the pin, the
@@ -2376,7 +2442,7 @@ mod unit_card_bridge_tests {
         let adapter = CivEngineAdapter::with_fixture_map();
         let state = adapter.state().clone();
         let id = start_unit(&state);
-        let card = unit_card_for_unit(&state, id).expect("card");
+        let card = card_of(&state, &adapter, id).expect("card");
         assert_eq!(card.unit_type, "Wojownik");
         assert_eq!(card.combat.atak_base, 4.0);
         assert_eq!(card.combat.atak_effective, 4.0);
@@ -2411,7 +2477,7 @@ mod unit_card_bridge_tests {
         let entry = state.economy.units.entry(id).or_default();
         entry.parametry_bonus_proc = Some(20.0);
         entry.battles_survived = Some(2.0);
-        let card = unit_card_for_unit(&state, id).expect("card");
+        let card = card_of(&state, &adapter, id).expect("card");
         assert_eq!(card.combat.atak_effective, 5.4);
         assert_eq!(card.combat.hp_max_effective, 29.7);
         assert_eq!(card.combat.weapon_damage_effective, 4.6, "veteran only");
@@ -2428,24 +2494,88 @@ mod unit_card_bridge_tests {
         let id = start_unit(&state);
         for (stored, expected) in [(Some(9999.0), 22.0), (Some(-3.0), 0.0), (Some(10.0), 10.0)] {
             state.economy.units.entry(id).or_default().hp = stored;
-            let card = unit_card_for_unit(&state, id).expect("card");
+            let card = card_of(&state, &adapter, id).expect("card");
             assert_eq!(card.vitals.hp, expected, "stored hp {stored:?}");
         }
     }
 
-    /// A unit of another owner and an unknown id are rejected (the visibility gate is not ported).
+    /// A foreign unit on a hex the active seat does not see is rejected with the SAME answer as an unknown id, so the
+    /// rejection does not reveal that the hidden unit exists (web: a hidden unit has no token, `unitsVisibleOnMap`).
     #[test]
-    fn foreign_and_unknown_units_are_rejected() {
+    fn hidden_foreign_and_unknown_units_get_the_same_rejection() {
         let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
         let mut state = adapter.state().clone();
         let id = start_unit(&state);
-        let unknown = unit_card_for_unit(&state, u64::MAX).expect_err("unknown id");
-        assert!(unknown.to_string().contains("does not exist"), "{unknown}");
-        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
-        let foreign = unit_card_for_unit(&state, id).expect_err("foreign owner");
+        // The SAME id, but no such unit in the state: the answer echoes the requested id, so only the id is equal.
+        let mut without = state.clone();
+        without.units.remove(0);
+        let unknown = card_of(&without, &adapter, id).expect_err("unknown id");
         assert!(
-            foreign.to_string().contains("not owned by the human seat"),
-            "{foreign}"
+            unknown.to_string().contains("is not available"),
+            "{unknown}"
+        );
+
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        state.units[0].position = hidden_tile_for_active_seat(&state, &fog);
+        let hidden = card_of(&state, &adapter, id).expect_err("hidden foreign unit");
+        assert_eq!(
+            hidden.to_string(),
+            unknown.to_string(),
+            "same answer as unknown"
+        );
+    }
+
+    /// A foreign unit on a hex the active seat sees is answered like the web card (`unitsVisibleOnMap` shows it).
+    #[test]
+    fn visible_foreign_unit_gets_its_card() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        state.units[0].position = visible_tile_for_active_seat(&state, &fog);
+        let card = card_of(&state, &adapter, id).expect("visible foreign unit");
+        assert_eq!(card.unit_type, "Wojownik");
+        assert_eq!(card.combat.atak_base, 4.0);
+    }
+
+    /// With fog off every unit is shown (web `fogOn ? visibleUnitsList(...) : units`), so a hidden foreign unit is answered.
+    #[test]
+    fn fog_off_answers_a_foreign_unit_like_the_web_unit_list() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut fog = adapter.fog_session().clone();
+        fog.fog_on = false;
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        state.units[0].position =
+            hidden_tile_for_active_seat(&state, &adapter.fog_session().clone());
+        assert!(unit_card_for_unit(&state, &fog, id).is_ok());
+    }
+
+    /// The owner of a card is the ACTIVE human seat (web `isMe`/`ME()`), not the id 1. With seat 2 active, a unit of seat 2
+    /// on a hex that seat 2 does not see is its own card; the same unit is hidden to seat 1.
+    #[test]
+    fn owner_of_the_card_is_the_active_human_seat() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog_seat1 = adapter.fog_session().clone();
+        let mut fog_seat2 = fog_seat1.clone();
+        fog_seat2.active_seat = civ_engine::domain::PlayerId::new(2);
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        state.units[0].position = hidden_tile_for_active_seat(&state, &fog_seat1);
+
+        assert!(
+            unit_card_for_unit(&state, &fog_seat2, id).is_ok(),
+            "seat 2 owns the unit"
+        );
+        let as_seat1 =
+            unit_card_for_unit(&state, &fog_seat1, id).expect_err("seat 1 does not own it");
+        assert!(
+            as_seat1.to_string().contains("is not available"),
+            "{as_seat1}"
         );
     }
 
@@ -2459,7 +2589,7 @@ mod unit_card_bridge_tests {
         let adapter = CivEngineAdapter::with_fixture_map();
         let state = adapter.state().clone();
         let id = start_unit(&state);
-        let card = unit_card_for_unit(&state, id).expect("card");
+        let card = card_of(&state, &adapter, id).expect("card");
         let v = serde_json::to_value(&card).expect("json");
         assert_eq!(v["unitId"], serde_json::json!(id));
         assert_eq!(v["unitType"], "Wojownik");
