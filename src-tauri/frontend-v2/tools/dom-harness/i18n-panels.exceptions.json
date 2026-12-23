@@ -4,432 +4,397 @@
     {
       "scene": "hud-bottom-bar",
       "text": "Nie możesz zakończyć tury: Alpha i Beta czekają na decyzję.",
-      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Pokaż →",
-      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Blokują zakończenie tury",
-      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Kliknij, aby przejść do pierwszej.",
-      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Wykonaj",
-      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Zakończ turę",
-      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "hud-bottom-bar",
       "text": "Tura 12 · Year 1",
-      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createBottomBarHud (ui/bottomBarHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "Miasta",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "2 miasta",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "4 mieszk. · 1 kolejka w toku",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "W budowie",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "Garnizony",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "jedn.",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "3 mieszk.",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "kolejka pusta",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "1 mieszk.",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "Kolejka pusta",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "Kliknij miasto, aby wejść. ✕ lub Esc — powrót na mapę. Ponowne 🏛 — zamknij listę.",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "title: Zamknij listę (Esc)",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "aria-label: Zamknij listę miast",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "title: Wejdź do miasta Alpha",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-list",
       "text": "title: Wejdź do miasta Beta",
-      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+      "reason": "KLASA N: createCityListHud (ui/cityListHud.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-exit-footer",
       "text": "Wróć na mapę",
-      "reason": "Stopka wyjścia z widoku miasta (renderCityExitFooter, ui/cityPanel/k08b-rail.ts) czyta teksty przy renderze i nie jest subskrybowana do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu panelu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: renderCityExitFooter (ui/cityPanel/k08b-rail.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-exit-footer",
       "text": "Esc — szybkie zamknięcie",
-      "reason": "Stopka wyjścia z widoku miasta (renderCityExitFooter, ui/cityPanel/k08b-rail.ts) czyta teksty przy renderze i nie jest subskrybowana do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu panelu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: renderCityExitFooter (ui/cityPanel/k08b-rail.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-exit-footer",
       "text": "title: Wróć na mapę świata (Esc)",
-      "reason": "Stopka wyjścia z widoku miasta (renderCityExitFooter, ui/cityPanel/k08b-rail.ts) czyta teksty przy renderze i nie jest subskrybowana do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu panelu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: renderCityExitFooter (ui/cityPanel/k08b-rail.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-section-title",
       "text": "i szczegóły",
-      "reason": "Nagłówek sekcji z przyciskiem „i szczegóły” (appendSectionTitleWithDetails, ui/cityPanel/k08b-title.ts) czyta teksty przy renderze i nie jest subskrybowany do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu sekcji. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: appendSectionTitleWithDetails (ui/cityPanel/k08b-title.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-section-title",
       "text": "aria-label: Pokaż szczegóły sekcji",
-      "reason": "Nagłówek sekcji z przyciskiem „i szczegóły” (appendSectionTitleWithDetails, ui/cityPanel/k08b-title.ts) czyta teksty przy renderze i nie jest subskrybowany do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu sekcji. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: appendSectionTitleWithDetails (ui/cityPanel/k08b-title.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-build-list",
       "text": "Dostępne do budowy",
-      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-build-list",
       "text": "Podgląd badań",
-      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-build-list",
       "text": "(brak budynków — zbadaj technologie)",
-      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-build-list",
       "text": "aria-label: Podgląd badań — cała epoka na dole listy",
-      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-build-list-rival",
       "text": "Dostępne do budowy",
-      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-build-list-rival",
       "text": "Podgląd badań",
-      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-build-list-rival",
       "text": "Miasto rywala — budowa niedostępna (podgląd).",
-      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-build-list-rival",
       "text": "aria-label: Podgląd badań — cała epoka na dole listy",
-      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+      "reason": "KLASA N: renderBuildList (ui/cityPanel/k06b-kolejki.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "new-game-flow",
       "text": "← Menu główne",
-      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+      "reason": "KLASA R (kontrakt: wywołujący renderuje ponownie): ekran nowej gry = showNewGameFlow (ui/newGameFlow.ts), montowany w main.ts (startButton, dynamic import; wywołanie przy KAŻDYM otwarciu). Każde otwarcie wykonuje resetSettingsFromParams → applyDifficultyTooltipContent i render() z bieżącymi tekstami. Kreator to nakładka .civ-newgame (position:fixed; inset:0; z-index:500) bez przełącznika języka, więc przy otwartym kreatorze zmiany języka nie da się wywołać z UI. Odświeżenie w miejscu (bez utraty wyboru i rozwinięć) wymaga zmiany src/ui/newGameFlow.ts, a ta kopia jest przypięta do weba (repin-ui3-manifest.json): poza zakresem bez repinu. DECISION_REQUIRED."
     },
     {
       "scene": "new-game-flow",
       "text": "Kreator Nowej Gry",
-      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+      "reason": "KLASA R (kontrakt: wywołujący renderuje ponownie): ekran nowej gry = showNewGameFlow (ui/newGameFlow.ts), montowany w main.ts (startButton, dynamic import; wywołanie przy KAŻDYM otwarciu). Każde otwarcie wykonuje resetSettingsFromParams → applyDifficultyTooltipContent i render() z bieżącymi tekstami. Kreator to nakładka .civ-newgame (position:fixed; inset:0; z-index:500) bez przełącznika języka, więc przy otwartym kreatorze zmiany języka nie da się wywołać z UI. Odświeżenie w miejscu (bez utraty wyboru i rozwinięć) wymaga zmiany src/ui/newGameFlow.ts, a ta kopia jest przypięta do weba (repin-ui3-manifest.json): poza zakresem bez repinu. DECISION_REQUIRED."
     },
     {
       "scene": "new-game-flow",
       "text": "Epoka",
-      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+      "reason": "KLASA R (kontrakt: wywołujący renderuje ponownie): ekran nowej gry = showNewGameFlow (ui/newGameFlow.ts), montowany w main.ts (startButton, dynamic import; wywołanie przy KAŻDYM otwarciu). Każde otwarcie wykonuje resetSettingsFromParams → applyDifficultyTooltipContent i render() z bieżącymi tekstami. Kreator to nakładka .civ-newgame (position:fixed; inset:0; z-index:500) bez przełącznika języka, więc przy otwartym kreatorze zmiany języka nie da się wywołać z UI. Odświeżenie w miejscu (bez utraty wyboru i rozwinięć) wymaga zmiany src/ui/newGameFlow.ts, a ta kopia jest przypięta do weba (repin-ui3-manifest.json): poza zakresem bez repinu. DECISION_REQUIRED."
     },
     {
       "scene": "new-game-flow",
       "text": "Cywilizacja",
-      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+      "reason": "KLASA R (kontrakt: wywołujący renderuje ponownie): ekran nowej gry = showNewGameFlow (ui/newGameFlow.ts), montowany w main.ts (startButton, dynamic import; wywołanie przy KAŻDYM otwarciu). Każde otwarcie wykonuje resetSettingsFromParams → applyDifficultyTooltipContent i render() z bieżącymi tekstami. Kreator to nakładka .civ-newgame (position:fixed; inset:0; z-index:500) bez przełącznika języka, więc przy otwartym kreatorze zmiany języka nie da się wywołać z UI. Odświeżenie w miejscu (bez utraty wyboru i rozwinięć) wymaga zmiany src/ui/newGameFlow.ts, a ta kopia jest przypięta do weba (repin-ui3-manifest.json): poza zakresem bez repinu. DECISION_REQUIRED."
     },
     {
       "scene": "new-game-flow",
       "text": "Ustawienia",
-      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+      "reason": "KLASA R (kontrakt: wywołujący renderuje ponownie): ekran nowej gry = showNewGameFlow (ui/newGameFlow.ts), montowany w main.ts (startButton, dynamic import; wywołanie przy KAŻDYM otwarciu). Każde otwarcie wykonuje resetSettingsFromParams → applyDifficultyTooltipContent i render() z bieżącymi tekstami. Kreator to nakładka .civ-newgame (position:fixed; inset:0; z-index:500) bez przełącznika języka, więc przy otwartym kreatorze zmiany języka nie da się wywołać z UI. Odświeżenie w miejscu (bez utraty wyboru i rozwinięć) wymaga zmiany src/ui/newGameFlow.ts, a ta kopia jest przypięta do weba (repin-ui3-manifest.json): poza zakresem bez repinu. DECISION_REQUIRED."
     },
     {
       "scene": "new-game-flow",
       "text": "NOWA GRA",
-      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+      "reason": "KLASA R (kontrakt: wywołujący renderuje ponownie): ekran nowej gry = showNewGameFlow (ui/newGameFlow.ts), montowany w main.ts (startButton, dynamic import; wywołanie przy KAŻDYM otwarciu). Każde otwarcie wykonuje resetSettingsFromParams → applyDifficultyTooltipContent i render() z bieżącymi tekstami. Kreator to nakładka .civ-newgame (position:fixed; inset:0; z-index:500) bez przełącznika języka, więc przy otwartym kreatorze zmiany języka nie da się wywołać z UI. Odświeżenie w miejscu (bez utraty wyboru i rozwinięć) wymaga zmiany src/ui/newGameFlow.ts, a ta kopia jest przypięta do weba (repin-ui3-manifest.json): poza zakresem bez repinu. DECISION_REQUIRED."
     },
     {
       "scene": "new-game-flow",
       "text": "Gra cywilizacyjna 4X • alfa v0.9 • Kamień, Brąz & Żelazo",
-      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+      "reason": "KLASA R (kontrakt: wywołujący renderuje ponownie): ekran nowej gry = showNewGameFlow (ui/newGameFlow.ts), montowany w main.ts (startButton, dynamic import; wywołanie przy KAŻDYM otwarciu). Każde otwarcie wykonuje resetSettingsFromParams → applyDifficultyTooltipContent i render() z bieżącymi tekstami. Kreator to nakładka .civ-newgame (position:fixed; inset:0; z-index:500) bez przełącznika języka, więc przy otwartym kreatorze zmiany języka nie da się wywołać z UI. Odświeżenie w miejscu (bez utraty wyboru i rozwinięć) wymaga zmiany src/ui/newGameFlow.ts, a ta kopia jest przypięta do weba (repin-ui3-manifest.json): poza zakresem bez repinu. DECISION_REQUIRED."
     },
     {
       "scene": "new-game-flow",
       "text": "Rozpocznij konfigurację →",
-      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+      "reason": "KLASA R (kontrakt: wywołujący renderuje ponownie): ekran nowej gry = showNewGameFlow (ui/newGameFlow.ts), montowany w main.ts (startButton, dynamic import; wywołanie przy KAŻDYM otwarciu). Każde otwarcie wykonuje resetSettingsFromParams → applyDifficultyTooltipContent i render() z bieżącymi tekstami. Kreator to nakładka .civ-newgame (position:fixed; inset:0; z-index:500) bez przełącznika języka, więc przy otwartym kreatorze zmiany języka nie da się wywołać z UI. Odświeżenie w miejscu (bez utraty wyboru i rozwinięć) wymaga zmiany src/ui/newGameFlow.ts, a ta kopia jest przypięta do weba (repin-ui3-manifest.json): poza zakresem bez repinu. DECISION_REQUIRED."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Dyplomacja",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "podgląd",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Sparta · miasto-państwo",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Wojna",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Relacja: 73 · Zaufanie: 3",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Hunowie",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Wrogi",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Relacja: 62 · Zaufanie: 12",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Chińczycy",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Neutralny",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Relacja: 80 · Zaufanie: 50",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Grecy",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Przyjazny",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Relacja: 105 · Zaufanie: 65",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Egipcjanie",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Sojusz",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "diplomacy-placeholder",
       "text": "Relacja: 145 · Zaufanie: 90",
-      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+      "reason": "KLASA N: showDiplomacyPanel (placeholder bez haka) (ui/diplomacyPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "army-status-badges",
       "text": "w garnizonie",
-      "reason": "Plakietka stanu armii (scena używa armyStatusBadge + sideListBadgeHtml z sideListHud.css.ts; produkcyjnie ARMY_STATUS_BADGE w armyListHud.ts:29-33) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
+      "reason": "KLASA N: armyStatusBadge (ui/sideListHud.css.ts). Moduł JEST osiągalny z main.ts (importuje go armyListHud.ts), ale funkcja armyStatusBadge nie jest importowana z żadnego pliku osiągalnego z main.ts; sprawdza to guard K2. Produkcyjne plakietki armii to ARMY_STATUS_BADGE w armyListHud.ts:29-33, odświeżane przez scenę army-list-autoexplore (wpięta). Ta scena jest testowa."
     },
     {
       "scene": "army-status-badges",
       "text": "ufortyfikowana w polu",
-      "reason": "Plakietka stanu armii (scena używa armyStatusBadge + sideListBadgeHtml z sideListHud.css.ts; produkcyjnie ARMY_STATUS_BADGE w armyListHud.ts:29-33) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
+      "reason": "KLASA N: armyStatusBadge (ui/sideListHud.css.ts). Moduł JEST osiągalny z main.ts (importuje go armyListHud.ts), ale funkcja armyStatusBadge nie jest importowana z żadnego pliku osiągalnego z main.ts; sprawdza to guard K2. Produkcyjne plakietki armii to ARMY_STATUS_BADGE w armyListHud.ts:29-33, odświeżane przez scenę army-list-autoexplore (wpięta). Ta scena jest testowa."
     },
     {
       "scene": "army-status-badges",
       "text": "uśpiona",
-      "reason": "Plakietka stanu armii (scena używa armyStatusBadge + sideListBadgeHtml z sideListHud.css.ts; produkcyjnie ARMY_STATUS_BADGE w armyListHud.ts:29-33) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
+      "reason": "KLASA N: armyStatusBadge (ui/sideListHud.css.ts). Moduł JEST osiągalny z main.ts (importuje go armyListHud.ts), ale funkcja armyStatusBadge nie jest importowana z żadnego pliku osiągalnego z main.ts; sprawdza to guard K2. Produkcyjne plakietki armii to ARMY_STATUS_BADGE w armyListHud.ts:29-33, odświeżane przez scenę army-list-autoexplore (wpięta). Ta scena jest testowa."
     },
     {
       "scene": "stock-resource-labels",
       "text": "−3 Drewno · −2 Kamień · −1 Złoto (surowiec) · −1 Brąz · −2 Żelazo · −1 Cegła · −1 Ceramika · −1 Stal · −4 Węgiel",
-      "reason": "Etykiety surowców kosztu (formatResourceUpkeepSummary → stockResourceText, k04-stock.ts) są rysowane przy render() panelu miasta; main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), więc po przełączeniu zostaje polski tekst do ponownego rysowania. Dodane w r2 (zarzut 2/K6), pozycja 23 (odświeżanie widoków); r3: dodano surowiec zloto (zarzut 1); r4: dodano braz, zelazo, cegla, ceramika, stal, wegiel (zarzut 2)."
-    },
-    {
-      "scene": "army-list-autoexplore",
-      "text": "Armie",
-      "reason": "alhd-armie w tytule panelu. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
-    },
-    {
-      "scene": "army-list-autoexplore",
-      "text": "1 · 1 jedn.",
-      "reason": "licznik stosu w karcie (formatJednostkiCount). Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
-    },
-    {
-      "scene": "army-list-autoexplore",
-      "text": "Heks Hex 3,4",
-      "reason": "etykieta heksu (alhd-hex) w karcie. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
-    },
-    {
-      "scene": "army-list-autoexplore",
-      "text": "Kliknij armię, aby ją zaznaczyć na mapie. ✕ lub Esc — powrót. Ponowne ⚔ — zamknij listę.",
-      "reason": "podpowiedź nagłówka listy. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
-    },
-    {
-      "scene": "army-list-autoexplore",
-      "text": "title: Zamknij listę (Esc)",
-      "reason": "tytuł przycisku zamknięcia. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
-    },
-    {
-      "scene": "army-list-autoexplore",
-      "text": "aria-label: Zamknij listę armii",
-      "reason": "aria-label przycisku zamknięcia. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
-    },
-    {
-      "scene": "army-list-autoexplore",
-      "text": "title: Zaznacz Alpha — w auto-eksploracji; pomijana przez Spację, rusza się sama na koniec tury",
-      "reason": "tytuł wiersza armii w auto-eksploracji. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+      "reason": "KLASA N: formatResourceUpkeepSummary (ui/cityPanel/k04-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "stock-cost-chips",
       "text": "1 Brąz",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Koszt budynku w magazynie (buildingStockCostChipsHtml, k04-stock.ts:108–111, bez kontekstu miasta): etykieta chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: buildingStockCostChipsHtml (ui/cityPanel/k04-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "stock-cost-chips",
       "text": "2 Cegła",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Koszt budynku w magazynie (buildingStockCostChipsHtml, k04-stock.ts:108–111, bez kontekstu miasta): etykieta chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: buildingStockCostChipsHtml (ui/cityPanel/k04-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "stock-cost-chips",
       "text": "4 Węgiel",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Koszt budynku w magazynie (buildingStockCostChipsHtml, k04-stock.ts:108–111, bez kontekstu miasta): etykieta chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: buildingStockCostChipsHtml (ui/cityPanel/k04-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-resource-strip",
       "text": "title: Drewno",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: appendCityResourceStockStripK04b (ui/cityPanel/k04b-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-resource-strip",
       "text": "title: Kamień",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: appendCityResourceStockStripK04b (ui/cityPanel/k04b-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-resource-strip",
       "text": "title: Brąz",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: appendCityResourceStockStripK04b (ui/cityPanel/k04b-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "city-resource-strip",
       "text": "title: Żelazo",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: appendCityResourceStockStripK04b (ui/cityPanel/k04b-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "recruit-resource-strip",
       "text": "Epoka Brąz",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców rekrutacji (appendRecruitMilitaryResourceStripK04b, k04b-stock.ts:101): etykieta epoki. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: appendRecruitMilitaryResourceStripK04b (ui/cityPanel/k04b-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "recruit-resource-strip",
       "text": "title: Brąz — pula państwa",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców rekrutacji (appendRecruitMilitaryResourceStripK04b, k04b-stock.ts:101): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: appendRecruitMilitaryResourceStripK04b (ui/cityPanel/k04b-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "recruit-resource-strip",
       "text": "title: Żelazo — pula państwa",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców rekrutacji (appendRecruitMilitaryResourceStripK04b, k04b-stock.ts:101): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: appendRecruitMilitaryResourceStripK04b (ui/cityPanel/k04b-stock.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "queue-missing-stock-title",
       "text": "Buduj",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Przycisk budowy przy brakach (appendBuildActionButtonsK04b, k04b-queue.ts:126): tekst rysowany przez valueLabel(buildLabel); przed ponownym rysowaniem po EN zostaje polski. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: appendBuildActionButtonsK04b (ui/cityPanel/k04b-queue.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "queue-missing-stock-title",
       "text": "title: Brakuje w magazynie: 2 Brąz, 1 Żelazo",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Tytuł przycisku budowy przy brakach w magazynie (k04b-queue.ts:131): atrybut title. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+      "reason": "KLASA N: appendBuildActionButtonsK04b (ui/cityPanel/k04b-queue.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "stock-resource-k05a",
       "text": "Brąz · Żelazo · Złoto (surowiec)",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pozycja 23 (odświeżanie widoków), dodane w r5 (FC r4 F2, K6): przypadek harnessu dla wywołania zmienionego w r2–r4. Etykiety surowców z reguł K05A (k05a-fundament.ts:134, stockResourceLabel)."
+      "reason": "KLASA N: setK05aFromDto / stockResourceLabel (ui/cityPanel/k05a-fundament.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "stock-resource-empire",
       "text": "2 Brąz · 1 Żelazo",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pozycja 23 (odświeżanie widoków), dodane w r5 (FC r4 F2, K6): przypadek harnessu dla wywołania zmienionego w r2–r4. Magazyn państwa w panelu imperium (empireDetailPanel.ts:62, stockResourceLabel; wycinek <b> z renderMassRecruitmentSection)."
+      "reason": "KLASA N: renderMassRecruitmentSection (ui/empireDetailPanel.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     },
     {
       "scene": "stock-resource-building-card",
       "text": "1 Brąz + 2 Żelazo — z magazynu państwa",
-      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pozycja 23 (odświeżanie widoków), dodane w r5 (FC r4 F2, K6): przypadek harnessu dla wywołania zmienionego w r2–r4. Wiersz „Koszt budowy” karty budynku (buildingAdapter.ts:197, stockResourceLabel)."
+      "reason": "KLASA N: buildingAdapter (ui/entityCards/buildingAdapter.ts) nie jest osiągalny z src/main.ts (domknięcie importów od main.ts nie zawiera tego modułu, a symbol nie jest importowany w kodzie osiągalnym z main.ts), więc widok nie jest montowany w aplikacji i nie ma czego odświeżać. Guard K2 w i18n-panels.mjs (SCENE_MOUNT) czerwieni, gdy main.ts zacznie go montować."
     }
   ],
   "untranslated": []

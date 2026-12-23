@@ -390,7 +390,9 @@ export const scenes: Scene[] = [
     id: 'army-list-autoexplore',
     group: 'lista armii (panel HUD)',
     module: 'ui/armyListHud.ts (createArmyListHud, plakietka autoExplore)',
-    appWiring: [],
+    // ODSWIEZANIE-WIDOKOW (K1, grupa M): lista armii jest montowana w sesji (controller/cameraFocusPanels.ts mount),
+    // a main.ts odświeża ją przez refreshSessionView → focusPanels.redraw() → armies.update(). Scena wola ten sam update().
+    appWiring: ['lang-subscribe', 'lang-session-view', 'focus-panels-redraw'],
     plExpect: ['auto-eksploracja'],
     enExpect: ['auto-exploring'],
     mount(doc) {

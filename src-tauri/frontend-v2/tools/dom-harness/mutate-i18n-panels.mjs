@@ -18,6 +18,8 @@
  *                                    (scena city-exit-footer; w EN po odczycie zostaje polski tekst bez wyjątku).
  *   M7 wpięcie odświeżania przy wyjątku „stale” — src/main.ts: refreshTranslatedViews wywołuje renderBuildList (wzorzec
  *                                    STALE_REFRESH_PROBES dla city-build-list); wyjątki „stale” tej sceny nadal istnieją → czerwień (K3, zarzut 2).
+ *   M21 wpięcie odświeżania listy armii usunięte — src/main.ts: refreshSessionView bez focusPanels.redraw() (WIRING „focus-panels-redraw”, scena army-list-autoexplore).
+ *   M22 widok klasy N zamontowany w main.ts — src/main.ts: import createBottomBarHud (guard K2: SCENE_MOUNT w i18n-panels.mjs, scena hud-bottom-bar).
  * Kopia zawiera: src/, wejście i katalog statyczny harnessu, rust-port/engine/data/ui-params.json, locales/.
  */
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -174,6 +176,20 @@ const MUTATIONS = [
     file: 'src/ui/entityCards/buildingAdapter.ts',
     from: 'const stockResourceLabel = (k: string): string => stockResourceText(k, rules.resourceLabels);',
     to: 'const stockResourceLabel = (k: string): string => rules.resourceLabels[k] ?? k;',
+  },
+  {
+    id: 'M21',
+    title: 'wpięcie odświeżenia listy armii usunięte (main.ts: refreshSessionView bez focusPanels.redraw(); scena army-list-autoexplore)',
+    file: 'src/main.ts',
+    from: '      focusPanels.redraw();\n',
+    to: '',
+  },
+  {
+    id: 'M22',
+    title: 'widok klasy N zamontowany w main.ts (import createBottomBarHud; guard K2 w i18n-panels.mjs)',
+    file: 'src/main.ts',
+    from: "import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';\n",
+    to: "import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';\nimport { createBottomBarHud } from './ui/bottomBarHud';\n",
   },
 ];
 
