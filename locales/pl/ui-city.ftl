@@ -97,12 +97,7 @@ kcs-1-obywatela = / 1 obywatela
 kcs-skala-absolutna = Skala absolutna
 kcs-fracpeople-osobnaobywatela-os = ≈ { $fracPeople } / { $osobNaObywatela } os.
 kcs-tempo = Tempo
-kcs-gainslots-obywatela-t-gainpeop = +{ $gainSlots } { $gainSlotsNum ->
-    [one] obywatel/t
-    [few] obywateli/t
-    [many] obywateli/t
-   *[other] obywatela/t
-  } (≈ +{ $gainPeople }/t)
+kcs-gainslots-obywatela-t-gainpeop = +{ $gainSlots } obywatela/t (≈ +{ $gainPeople }/t)
 kcs-ulamek-ponizej-1-zostaje = Ułamek poniżej 1 zostaje w buforze (wzrostUlamkowy) i sumuje się co turę — tylko gdy miasto jest nakarmione.
 kcs-brak-wzrostu-przy-glodzie = Brak wzrostu przy głodzie — bufor nie rośnie, dopóki bilans nie zostanie pokryty z magazynu centralnego.
 kcs-zdrowie-szczegoly = Zdrowie — szczegóły
@@ -436,7 +431,7 @@ k04c-wyzywienie-ludnoscabsolutna-osob = ≈ { $ludnoscAbsolutna } { $ludnoscAbso
     [one] osoba
     [few] osoby
     [many] osób
-   *[other] osoby
+   *[other] osób
   }
 k04c-wyzywienie-skala-epoki = Skala epoki
 k04c-wyzywienie-1-obywatel = 1 obywatel =
@@ -710,7 +705,7 @@ k04d-zycie-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
     [one] osoba
     [few] osoby
     [many] osób
-   *[other] osoby
+   *[other] osób
   }
 k04d-zycie-epoka = Epoka
 k04d-zycie-wzrost-ludnosci-2 = Wzrost ludności

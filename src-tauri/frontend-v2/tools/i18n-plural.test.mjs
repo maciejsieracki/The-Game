@@ -156,9 +156,9 @@ test('odmiana: wszystkie wpisy plural spełniają reguły strażnika (powód, wa
   assert.deepEqual(v, [], v.join('\n'));
 });
 
-test('odmiana: wpisów plural jest 52 (klucze używane w plikach z nakładką), każdy ma selektor Num', () => {
+test('odmiana: wpisów plural jest 50 (klucze używane w plikach z nakładką; 52 minus dwa gainslots, W2), każdy ma selektor Num', () => {
   const plural = DIVERGENCE.entries.filter((e) => e.kind === 'plural');
-  assert.equal(plural.length, 52);
+  assert.equal(plural.length, 50);
   assert.ok(plural.every((e) => e.selectors.length >= 1));
 });
 

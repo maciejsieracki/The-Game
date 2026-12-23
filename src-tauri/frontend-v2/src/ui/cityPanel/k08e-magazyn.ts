@@ -30,6 +30,7 @@ import {
 import { formatWyzwienieLabelK as formatWyzwienieLabel } from './k04c-model';
 // REPIN UI-3-E: web `formatManpowerCompact` (game/manpower.ts:912-914) — kopia w adapterze k-ui3e-web.
 import { formatManpowerCompact } from './k-ui3e-web';
+import { pluralCountSelector } from '../pluralCountSelector';
 import {
   buildRationParams, cityLudnoscAbsolutna, growthGainPerTurnSlots, rationGrowthPercent, turnsUntilNextCitizen,
   WYZYWIENIE_MAX, WYZYWIENIE_MIN, WYZYWIENIE_STEP,
@@ -67,7 +68,7 @@ export function buildGrowthProgressTooltipCard(
     gridDetailRow(
       g,
       t('k08e-magazyn-tempo'),
-      `${t('k08e-magazyn-gainslots-obywatela-t-gainpeop', { gainSlots: String(fmtDecPl(gainSlots)), gainSlotsNum: gainSlots, gainPeople: String(formatManpowerCompact(gainPeople)) })}`,
+      `${t('k08e-magazyn-gainslots-obywatela-t-gainpeop', { gainSlots: String(fmtDecPl(gainSlots)), gainPeople: String(formatManpowerCompact(gainPeople)) })}`,
     );
   }
   const note = el('div', 'dc-note');
@@ -120,7 +121,7 @@ export function renderMagazyn(mount: HTMLElement, city: City, view: CityView | n
   const popHero = el('div', 'food-pop-hero');
   popHero.innerHTML =
     `<div class="pop-slots">${cityPanelChipIcon('res-population', 14)} ${t('k08e-magazyn-ludnosc')} ${city.population}</div>` +
-    `<div class="pop-abs">${t('k08e-magazyn-osobrazem-osob', { osobRazem: String(formatManpowerCompact(osobRazem)), osobRazemNum: osobRazem })}` +
+    `<div class="pop-abs">${t('k08e-magazyn-osobrazem-osob', { osobRazem: String(formatManpowerCompact(osobRazem)), osobRazemNum: pluralCountSelector(osobRazem, formatManpowerCompact(osobRazem)) })}` +
     ` ${t('k08e-magazyn-1-obywatel-osobnaobywatela', { osobNaObywatela: String(formatManpowerCompact(osobNaObywatela)) })}</div>`;
   mount.appendChild(popHero);
 
@@ -383,7 +384,7 @@ export function buildRacjeWzrostDetailCard(
   const g0 = appendDetailGrid(card);
   const osobRazem = cityLudnoscAbsolutna(city.population, epoch);
   gridDetailRow(g0, t('k08e-magazyn-obywatele-sloty'), String(city.population));
-  gridDetailRow(g0, t('k08e-magazyn-ludnosc-absolutna'), `${t('k08e-magazyn-osobrazem-osob', { osobRazem: String(formatManpowerCompact(osobRazem)), osobRazemNum: osobRazem })}`);
+  gridDetailRow(g0, t('k08e-magazyn-ludnosc-absolutna'), `${t('k08e-magazyn-osobrazem-osob', { osobRazem: String(formatManpowerCompact(osobRazem)), osobRazemNum: pluralCountSelector(osobRazem, formatManpowerCompact(osobRazem)) })}`);
   gridDetailRow(g0, t('k08e-magazyn-skala-epoki'), `${t('k08e-magazyn-1-obywatel')} ${formatManpowerCompact(cityLudnoscAbsolutna(1, epoch))}`);
 
   appendDetailSection(card, t('k08e-magazyn-bilans-lokalny-to-miasto'));

@@ -335,7 +335,7 @@
       "selectors": [
         "ludnoscAbsolutnaNum"
       ],
-      "value": "≈ { $ludnoscAbsolutna } { $ludnoscAbsolutnaNum -> [one] osoba [few] osoby [many] osób *[other] osoby }",
+      "value": "≈ { $ludnoscAbsolutna } { $ludnoscAbsolutnaNum -> [one] osoba [few] osoby [many] osób *[other] osób }",
       "webValue": "≈ { $ludnoscAbsolutna } osób",
       "changedWords": [
         "osób"
@@ -349,7 +349,7 @@
       "selectors": [
         "osobRazemNum"
       ],
-      "value": "≈ { $osobRazem } { $osobRazemNum -> [one] osoba [few] osoby [many] osób *[other] osoby }",
+      "value": "≈ { $osobRazem } { $osobRazemNum -> [one] osoba [few] osoby [many] osób *[other] osób }",
       "webValue": "≈ { $osobRazem } osób",
       "changedWords": [
         "osób"
@@ -363,7 +363,7 @@
       "selectors": [
         "osobRazemNum"
       ],
-      "value": "≈ { $osobRazem } { $osobRazemNum -> [one] osoba [few] osoby [many] osób *[other] osoby }",
+      "value": "≈ { $osobRazem } { $osobRazemNum -> [one] osoba [few] osoby [many] osób *[other] osób }",
       "webValue": "≈ { $osobRazem } osób",
       "changedWords": [
         "osób"
@@ -377,7 +377,7 @@
       "selectors": [
         "osobRazemNum"
       ],
-      "value": "≈ { $osobRazem } { $osobRazemNum -> [one] osoba [few] osoby [many] osób *[other] osoby }",
+      "value": "≈ { $osobRazem } { $osobRazemNum -> [one] osoba [few] osoby [many] osób *[other] osób }",
       "webValue": "≈ { $osobRazem } osób",
       "changedWords": [
         "osób"
@@ -698,34 +698,6 @@
         "Pracy"
       ],
       "reason": "Odmiana liczebnika (selektory { $amountNum }, { $taxNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „Podatku?”, „Pracy”; reszta zdania i napis liczby bez zmian."
-    },
-    {
-      "key": "kcs-gainslots-obywatela-t-gainpeop",
-      "lang": "pl",
-      "kind": "plural",
-      "selectors": [
-        "gainSlotsNum"
-      ],
-      "value": "+{ $gainSlots } { $gainSlotsNum -> [one] obywatel/t [few] obywateli/t [many] obywateli/t *[other] obywatela/t } (≈ +{ $gainPeople }/t)",
-      "webValue": "+{ $gainSlots } obywatela/t (≈ +{ $gainPeople }/t)",
-      "changedWords": [
-        "obywatela/t"
-      ],
-      "reason": "Odmiana liczebnika (selektory { $gainSlotsNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „obywatela/t”; reszta zdania i napis liczby bez zmian."
-    },
-    {
-      "key": "k08e-magazyn-gainslots-obywatela-t-gainpeop",
-      "lang": "pl",
-      "kind": "plural",
-      "selectors": [
-        "gainSlotsNum"
-      ],
-      "value": "+{ $gainSlots } { $gainSlotsNum -> [one] obywatel/t [few] obywateli/t [many] obywateli/t *[other] obywatela/t } (≈ +{ $gainPeople }/t)",
-      "webValue": "+{ $gainSlots } obywatela/t (≈ +{ $gainPeople }/t)",
-      "changedWords": [
-        "obywatela/t"
-      ],
-      "reason": "Odmiana liczebnika (selektory { $gainSlotsNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „obywatela/t”; reszta zdania i napis liczby bez zmian."
     },
     {
       "key": "k06b-garnizon-borderr-pierscien-e-poza",

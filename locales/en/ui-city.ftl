@@ -97,10 +97,7 @@ kcs-1-obywatela = / 1 citizen
 kcs-skala-absolutna = Absolute scale
 kcs-fracpeople-osobnaobywatela-os = ≈ { $fracPeople } / { $osobNaObywatela } ppl
 kcs-tempo = Rate
-kcs-gainslots-obywatela-t-gainpeop = +{ $gainSlots } { $gainSlotsNum ->
-    [one] citizen/t
-   *[other] citizens/t
-  } (≈ +{ $gainPeople }/t)
+kcs-gainslots-obywatela-t-gainpeop = +{ $gainSlots } citizens/t (≈ +{ $gainPeople }/t)
 kcs-ulamek-ponizej-1-zostaje = A fraction below 1 stays in the buffer (wzrostUlamkowy) and accumulates each turn — only when the city is fed.
 kcs-brak-wzrostu-przy-glodzie = No growth during starvation — the buffer does not grow until the balance is covered from the central storage.
 kcs-zdrowie-szczegoly = Health — details

@@ -381,7 +381,7 @@ k08e-karty-a-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
     [one] osoba
     [few] osoby
     [many] osób
-   *[other] osoby
+   *[other] osób
   }
 k08e-karty-a-epoka-2 = Epoka
 k08e-karty-a-wzrost-ludnosci-2 = Wzrost ludności
@@ -525,12 +525,7 @@ k08e-magazyn-1-obywatela = / 1 obywatela
 k08e-magazyn-skala-absolutna = Skala absolutna
 k08e-magazyn-fracpeople-osobnaobywatela-os = ≈ { $fracPeople } / { $osobNaObywatela } os.
 k08e-magazyn-tempo = Tempo
-k08e-magazyn-gainslots-obywatela-t-gainpeop = +{ $gainSlots } { $gainSlotsNum ->
-    [one] obywatel/t
-    [few] obywateli/t
-    [many] obywateli/t
-   *[other] obywatela/t
-  } (≈ +{ $gainPeople }/t)
+k08e-magazyn-gainslots-obywatela-t-gainpeop = +{ $gainSlots } obywatela/t (≈ +{ $gainPeople }/t)
 k08e-magazyn-ulamek-ponizej-1-zostaje = Ułamek poniżej 1 zostaje w buforze (wzrostUlamkowy) i sumuje się co turę — tylko gdy miasto jest nakarmione.
 k08e-magazyn-brak-wzrostu-przy-glodzie = Brak wzrostu przy głodzie — bufor nie rośnie, dopóki bilans nie zostanie pokryty z magazynu centralnego.
 k08e-magazyn-wyzywienie-i-wzrost = Wyżywienie i wzrost
@@ -539,7 +534,7 @@ k08e-magazyn-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
     [one] osoba
     [few] osoby
     [many] osób
-   *[other] osoby
+   *[other] osób
   }
 k08e-magazyn-1-obywatel-osobnaobywatela = (1 obywatel = { $osobNaObywatela })
 k08e-magazyn-produkcja = Produkcja

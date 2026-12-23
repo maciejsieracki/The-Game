@@ -1,5 +1,5 @@
 // plural-variants.test.mjs — testy wspólnego kroku odmiany liczebnika (R-CLAUDE-D5-I18N-ODMIANA-RESZTA-20261223, runda 3).
-// Oczekiwane teksty z testów przykładowych są wpisane ręcznie. Testy na wszystkich 52 wpisach porównują wynik modułu
+// Oczekiwane teksty z testów przykładowych są wpisane ręcznie. Testy na wszystkich 50 wpisach porównują wynik modułu
 // z renderem prawdziwego @fluent/bundle (port: locales/pl, web: webValue) — bez użycia funkcji testowanej.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -49,8 +49,8 @@ function argsFor(entry, n) {
   return args;
 }
 
-test('wszystkie 52 wpisy: wynik modułu = render webValue, dla każdej liczby (render Fluent niezależny od modułu)', () => {
-  assert.equal(entries.length, 52, 'liczba wpisów plural');
+test('wszystkie 50 wpisów: wynik modułu = render webValue, dla każdej liczby (render Fluent niezależny od modułu)', () => {
+  assert.equal(entries.length, 50, 'liczba wpisów plural (52 minus dwa gainslots przywrócone do bazy, W2)');
   for (const entry of entries) {
     const webSource = `k = ${entry.webValue}`;
     for (const n of NUMBERS) {

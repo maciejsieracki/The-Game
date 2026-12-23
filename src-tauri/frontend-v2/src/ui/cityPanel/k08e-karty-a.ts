@@ -17,6 +17,7 @@ import { cfg, formatManpower, type City, type GameData, type ManpowerSnapshotK05
 import type { GameMap } from './k05a-fundament';
 // REPIN UI-3-E: web `formatManpowerCompact` (game/manpower.ts:912-914) — kopia w adapterze k-ui3e-web.
 import { formatManpowerCompact } from './k-ui3e-web';
+import { pluralCountSelector } from '../pluralCountSelector';
 import { formatWyzwienieLabelK as formatWyzwienieLabel } from './k04c-model';
 import {
   buildRationParams, cityLudnoscAbsolutna, growthGainPerTurnSlots, resolveCityHealth, turnsUntilNextCitizen, WYZYWIENIE_MAX,
@@ -164,7 +165,7 @@ export function buildTopBarLudnoscDetailCard(
   appendDetailSection(card, t('k08e-karty-a-co-widzisz-na-pasku-2'));
   const g0 = appendDetailGrid(card);
   gridDetailRow(g0, /*q'*/`${t('k08e-karty-a-duza-liczba')} 👥`, `${city.population} — ${t('k08e-karty-a-obywatele-sloty-tego-miasta')}`);
-  gridDetailRow(g0, t('k08e-karty-a-ludnosc-absolutna'), `${t('k08e-karty-a-osobrazem-osob', { osobRazem: String(formatManpowerCompact(osobRazem)), osobRazemNum: osobRazem })}`);
+  gridDetailRow(g0, t('k08e-karty-a-ludnosc-absolutna'), `${t('k08e-karty-a-osobrazem-osob', { osobRazem: String(formatManpowerCompact(osobRazem)), osobRazemNum: pluralCountSelector(osobRazem, formatManpowerCompact(osobRazem)) })}`);
   gridDetailRow(g0, t('k08e-karty-a-epoka-2'), String(epoch));
   gridDetailRow(g0, t('k08e-karty-a-wzrost'), bd ? `${bd.total}%` : '—');
 

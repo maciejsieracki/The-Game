@@ -517,10 +517,7 @@ k08e-magazyn-1-obywatela = / 1 citizen
 k08e-magazyn-skala-absolutna = Absolute scale
 k08e-magazyn-fracpeople-osobnaobywatela-os = ≈ { $fracPeople } / { $osobNaObywatela } ppl
 k08e-magazyn-tempo = Rate
-k08e-magazyn-gainslots-obywatela-t-gainpeop = +{ $gainSlots } { $gainSlotsNum ->
-    [one] citizen/t
-   *[other] citizens/t
-  } (≈ +{ $gainPeople }/t)
+k08e-magazyn-gainslots-obywatela-t-gainpeop = +{ $gainSlots } citizens/t (≈ +{ $gainPeople }/t)
 k08e-magazyn-ulamek-ponizej-1-zostaje = A fraction below 1 stays in the buffer (wzrostUlamkowy) and accumulates each turn — only when the city is fed.
 k08e-magazyn-brak-wzrostu-przy-glodzie = No growth during starvation — the buffer does not grow until the balance is covered from the central storage.
 k08e-magazyn-wyzywienie-i-wzrost = Food supply and growth

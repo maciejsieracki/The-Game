@@ -142,17 +142,17 @@ const ROWS = [
     pl: ['+0 pierścieni wokół miasta', '+1 pierścień wokół miasta', '+2 pierścienie wokół miasta', '+5 pierścieni wokół miasta', '+12 pierścieni wokół miasta',
       '+21 pierścieni wokół miasta', '+22 pierścienie wokół miasta', '+25 pierścieni wokół miasta', '+1.5 pierścienia wokół miasta'],
     en: ['+1 ring around the city', '+2 rings around the city'] },
-  { key: 'k04c-wyzywienie-ludnoscabsolutna-osob', args: (n) => ({ ludnoscAbsolutna: d(n), ludnoscAbsolutnaNum: n }),
-    pl: ['≈ 0 osób', '≈ 1 osoba', '≈ 2 osoby', '≈ 5 osób', '≈ 12 osób', '≈ 21 osób', '≈ 22 osoby', '≈ 25 osób', '≈ 1.5 osoby'],
+  { key: 'k04c-wyzywienie-ludnoscabsolutna-osob', args: (n) => ({ ludnoscAbsolutna: d(n), ludnoscAbsolutnaNum: n }), fraction: false,
+    pl: ['≈ 0 osób', '≈ 1 osoba', '≈ 2 osoby', '≈ 5 osób', '≈ 12 osób', '≈ 21 osób', '≈ 22 osoby', '≈ 25 osób'],
     en: ['≈ 1 person', '≈ 2 people'] },
-  { key: 'k04d-zycie-osobrazem-osob', args: (n) => ({ osobRazem: d(n), osobRazemNum: n }),
-    pl: ['≈ 0 osób', '≈ 1 osoba', '≈ 2 osoby', '≈ 5 osób', '≈ 12 osób', '≈ 21 osób', '≈ 22 osoby', '≈ 25 osób', '≈ 1.5 osoby'],
+  { key: 'k04d-zycie-osobrazem-osob', args: (n) => ({ osobRazem: d(n), osobRazemNum: n }), fraction: false,
+    pl: ['≈ 0 osób', '≈ 1 osoba', '≈ 2 osoby', '≈ 5 osób', '≈ 12 osób', '≈ 21 osób', '≈ 22 osoby', '≈ 25 osób'],
     en: ['≈ 1 person', '≈ 2 people'] },
-  { key: 'k08e-karty-a-osobrazem-osob', args: (n) => ({ osobRazem: d(n), osobRazemNum: n }),
-    pl: ['≈ 0 osób', '≈ 1 osoba', '≈ 2 osoby', '≈ 5 osób', '≈ 12 osób', '≈ 21 osób', '≈ 22 osoby', '≈ 25 osób', '≈ 1.5 osoby'],
+  { key: 'k08e-karty-a-osobrazem-osob', args: (n) => ({ osobRazem: d(n), osobRazemNum: n }), fraction: false,
+    pl: ['≈ 0 osób', '≈ 1 osoba', '≈ 2 osoby', '≈ 5 osób', '≈ 12 osób', '≈ 21 osób', '≈ 22 osoby', '≈ 25 osób'],
     en: ['≈ 1 person', '≈ 2 people'] },
-  { key: 'k08e-magazyn-osobrazem-osob', args: (n) => ({ osobRazem: d(n), osobRazemNum: n }),
-    pl: ['≈ 0 osób', '≈ 1 osoba', '≈ 2 osoby', '≈ 5 osób', '≈ 12 osób', '≈ 21 osób', '≈ 22 osoby', '≈ 25 osób', '≈ 1.5 osoby'],
+  { key: 'k08e-magazyn-osobrazem-osob', args: (n) => ({ osobRazem: d(n), osobRazemNum: n }), fraction: false,
+    pl: ['≈ 0 osób', '≈ 1 osoba', '≈ 2 osoby', '≈ 5 osób', '≈ 12 osób', '≈ 21 osób', '≈ 22 osoby', '≈ 25 osób'],
     en: ['≈ 1 person', '≈ 2 people'] },
   { key: 'k04d-zycie-max-popcapaktualny-mieszkancow', args: (n) => ({ popCapAktualny: d(n), popCapAktualnyNum: n }),
     pl: ['max 0 mieszkańców', 'max 1 mieszkaniec', 'max 2 mieszkańców', 'max 5 mieszkańców', 'max 12 mieszkańców', 'max 21 mieszkańców',
@@ -317,14 +317,6 @@ const ROWS = [
       'Zamienić 12 Pracy na 12 Podatku?', 'Zamienić 21 Pracy na 21 Podatku?', 'Zamienić 22 Pracy na 22 Podatku?', 'Zamienić 25 Pracy na 25 Podatku?',
       'Zamienić 1.5 Pracy na 1.5 Podatku?'],
     en: ['Convert 1 Labour into 1 Tax?', 'Convert 2 Labour into 2 Tax?'] },
-  { key: 'kcs-gainslots-obywatela-t-gainpeop', args: (n) => ({ gainSlots: d(n), gainSlotsNum: n, gainPeople: '2' }),
-    pl: ['+0 obywateli/t (≈ +2/t)', '+1 obywatel/t (≈ +2/t)', '+2 obywateli/t (≈ +2/t)', '+5 obywateli/t (≈ +2/t)', '+12 obywateli/t (≈ +2/t)',
-      '+21 obywateli/t (≈ +2/t)', '+22 obywateli/t (≈ +2/t)', '+25 obywateli/t (≈ +2/t)', '+1.5 obywatela/t (≈ +2/t)'],
-    en: ['+1 citizen/t (≈ +2/t)', '+2 citizens/t (≈ +2/t)'] },
-  { key: 'k08e-magazyn-gainslots-obywatela-t-gainpeop', args: (n) => ({ gainSlots: d(n), gainSlotsNum: n, gainPeople: '2' }),
-    pl: ['+0 obywateli/t (≈ +2/t)', '+1 obywatel/t (≈ +2/t)', '+2 obywateli/t (≈ +2/t)', '+5 obywateli/t (≈ +2/t)', '+12 obywateli/t (≈ +2/t)',
-      '+21 obywateli/t (≈ +2/t)', '+22 obywateli/t (≈ +2/t)', '+25 obywateli/t (≈ +2/t)', '+1.5 obywatela/t (≈ +2/t)'],
-    en: ['+1 citizen/t (≈ +2/t)', '+2 citizens/t (≈ +2/t)'] },
   { key: 'k06b-garnizon-borderr-pierscien-e-poza', args: (n) => ({ borderR: d(n), borderRNum: n }),
     pl: ['+0 pierścieni poza zasięgiem', '+1 pierścień poza zasięgiem', '+2 pierścienie poza zasięgiem', '+5 pierścieni poza zasięgiem',
       '+12 pierścieni poza zasięgiem', '+21 pierścieni poza zasięgiem', '+22 pierścienie poza zasięgiem', '+25 pierścieni poza zasięgiem',
@@ -352,18 +344,19 @@ const ROWS = [
     en: ['Labour → 1 Tax', 'Labour → 2 Tax'] },
 ];
 
-test('K1: 55 kluczy, pl: 0, 1, 2, 5, 12, 21, 22, 25 i ułamek 1.5 daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/pl)', () => {
-  assert.equal(ROWS.length, 55, 'lista ma 55 pozycji');
-  assert.equal(new Set(ROWS.map((r) => r.key)).size, 55, 'klucze są różne');
+test('K1: 53 klucze, pl: 0, 1, 2, 5, 12, 21, 22, 25 i ułamek 1.5 (tam, gdzie wywołanie go dopuszcza) daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/pl)', () => {
+  assert.equal(ROWS.length, 53, 'lista ma 53 pozycje (55 minus dwa klucze gainslots przywrócone do bazy, W2)');
+  assert.equal(new Set(ROWS.map((r) => r.key)).size, 53, 'klucze są różne');
   for (const row of ROWS) {
-    assert.equal(row.pl.length, PL_SAMPLES.length, `${row.key}: liczba wierszy pl`);
-    PL_SAMPLES.forEach((n, i) => {
+    const samples = row.fraction === false ? PL_SAMPLES.slice(0, -1) : PL_SAMPLES;
+    assert.equal(row.pl.length, samples.length, `${row.key}: liczba wierszy pl`);
+    samples.forEach((n, i) => {
       assert.equal(render(PL, row.key, row.args(n, 'pl')), row.pl[i], `${row.key} dla ${n}`);
     });
   }
 });
 
-test('K4: 55 kluczy, en: 1 i 2 daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/en)', () => {
+test('K4: 53 klucze, en: 1 i 2 daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/en)', () => {
   for (const row of ROWS) {
     assert.equal(row.en.length, 2, `${row.key}: dwa wiersze en`);
     [1, 2].forEach((n, i) => {

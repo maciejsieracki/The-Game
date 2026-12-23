@@ -85,7 +85,7 @@ export function buildGrowthProgressTooltipCardK(
     gridDetailRow(
       g,
       tx('kcs-tempo'),
-      `${tx('kcs-gainslots-obywatela-t-gainpeop', { gainSlots: String(fmtDecPl(gainSlots)), gainSlotsNum: gainSlots, gainPeople: String(formatManpowerCompact(gainPeople)) })}`,
+      `${tx('kcs-gainslots-obywatela-t-gainpeop', { gainSlots: String(fmtDecPl(gainSlots)), gainPeople: String(formatManpowerCompact(gainPeople)) })}`,
     );
   }
   const note = el('div', 'dc-note');
