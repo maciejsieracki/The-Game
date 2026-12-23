@@ -1,0 +1,783 @@
+modul	plik	funkcja	linia_od	linia_do	port	uwaga
+M09	cluster-spawn.ts	landHexesFromMap	71	79	mapgen/cluster_rivals.rs:625 `land_hexes_from_game_map`	-
+M09	cluster-spawn.ts	mapCenterFromGameMap	81	86	mapgen/cluster_rivals.rs:634 `map_center_from_game_map`	-
+M09	cluster-spawn.ts	buildSameTypeRivalSlots	91	134	mapgen/cluster_rivals.rs:643 `build_same_type_rival_slots`	-
+M09	cluster-spawn.ts	buildSameTypeRivalCandidateHexes	140	165	mapgen/cluster_rivals.rs:687 `build_same_type_rival_candidate_hexes`	-
+-	cluster-spawn.ts	capitalOf	189	192	BRAK	-
+M09	cluster-spawn.ts	groupForeignTypeClusters	195	208	mapgen/cluster_rivals.rs:720 `group_foreign_type_clusters`	-
+M12	cluster-spawn.ts	buildClusterSpawnPlan	216	439	mapgen/cluster_compute.rs:1343 `build_cluster_spawn_plan`	-
+-	cluster-spawn.ts	pickSecondHumanStartHex	478	509	start_position.rs:237 `pick_second_human_start_hex`	-
+-	cluster-spawn.ts	displayLabelForSlot	512	517	start_position.rs:276 `display_label_for_slot`	-
+M10	clusters.ts	rosterKluczeForStartEpoch	89	96	mapgen/cluster_mass.rs:817 `roster_klucze_for_start_epoch`	-
+M10	clusters.ts	mapSizeLabel	155	162	mapgen/cluster_mass.rs:867 `map_size_label`	-
+M10	clusters.ts	aktywneTypyFromSize	164	169	mapgen/cluster_mass.rs:882 `aktywne_typy_from_size`	-
+M09	clusters.ts	shuffleInPlace	171	178	mapgen/cluster_rivals.rs:147 `shuffle_in_place`	-
+M10	clusters.ts	reorderRosterByPreference	195	212	mapgen/cluster_mass.rs:835 `reorder_roster_by_preference`	-
+M10	clusters.ts	qualifyingMassThreshold	253	258	mapgen/cluster_mass.rs:988 `qualifying_mass_threshold`	-
+M10	clusters.ts	foreignSpawnMassThreshold	261	266	mapgen/cluster_mass.rs:994 `foreign_spawn_mass_threshold`	-
+M10	clusters.ts	massQualifiesForForeignSpawn	269	276	mapgen/cluster_mass.rs:1000 `mass_qualifies_for_foreign_spawn`	-
+M10	clusters.ts	buildMassHexIndex	279	289	mapgen/cluster_mass.rs:1013 `build_mass_hex_index`	-
+M10	clusters.ts	createMassLandCache	302	307	mapgen/cluster_mass.rs:1032 `create_mass_land_cache`	-
+M10	clusters.ts	massLandCacheFromMasses	309	317	mapgen/cluster_mass.rs:1037 `mass_land_cache_from_masses`	-
+M10	clusters.ts	resolveMassLandCache	321	325	mapgen/cluster_mass.rs:1056 `resolve_mass_land_cache`	-
+M10	clusters.ts	massContainingHex	327	334	mapgen/cluster_mass.rs:1064 `mass_containing_hex`	-
+M10	clusters.ts	regionMassDominance	340	364	mapgen/cluster_mass.rs:1078 `region_mass_dominance`	-
+M10	clusters.ts	isSpawnHabitableTerrain	366	371	mapgen/cluster_mass.rs:1133 `is_spawn_habitable_terrain`	-
+M10	clusters.ts	polarProximityTier	378	395	mapgen/cluster_mass.rs:1410 `polar_proximity_tier`	-
+M10	clusters.ts	localLandFraction	402	422	mapgen/cluster_mass.rs:1146 `local_land_fraction`	-
+M10	clusters.ts	passesLocalLandGate	424	432	mapgen/cluster_mass.rs:1181 `passes_local_land_gate`	-
+M10	clusters.ts	developmentSpaceScore	438	462	mapgen/cluster_mass.rs:1193 `development_space_score`	-
+M10	clusters.ts	massTypeCap	465	468	mapgen/cluster_mass.rs:1231 `mass_type_cap`	-
+M10	clusters.ts	allocateTypyToMasses	477	566	mapgen/cluster_mass.rs:1247 `allocate_typy_to_masses`	-
+M10	clusters.ts	qualifyingMassIndicesForSpawn	569	578	mapgen/cluster_mass.rs:1350 `qualifying_mass_indices_for_spawn`	-
+M10	clusters.ts	massSizeAtHex	581	589	mapgen/cluster_mass.rs:1360 `mass_size_at_hex`	-
+M10	clusters.ts	passesPlayerStartMassGate	595	611	mapgen/cluster_mass.rs:1366 `passes_player_start_mass_gate`	-
+M10	clusters.ts	sortSpawnLandCandidates	622	646	mapgen/cluster_mass.rs:1474 `sort_spawn_land_candidates`	-
+M10	clusters.ts	sortSpawnCandidatesWithSpreadBias	649	703	mapgen/cluster_mass.rs:1519 `sort_spawn_candidates_with_spread_bias`	-
+M10	clusters.ts	pickTiedSpawnLandCandidate	705	718	mapgen/cluster_mass.rs:1607 `pick_tied_spawn_land_candidate`	-
+M10	clusters.ts	playerStartCandidatesOnMasses	720	745	mapgen/cluster_mass.rs:1629 `player_start_candidates_on_masses`	-
+M10	clusters.ts	pickPlayerClusterCenter	752	780	mapgen/cluster_mass.rs:1665 `pick_player_cluster_center`	-
+M10	clusters.ts	dropPolarHexCandidates	787	790	mapgen/cluster_mass.rs:1439 `drop_polar_hex_candidates`	-
+M10	clusters.ts	pickBestLocalLandSpawn	793	831	mapgen/cluster_mass.rs:1713 `pick_best_local_land_spawn`	-
+M10	clusters.ts	assignVoronoiRegions	833	854	mapgen/cluster_mass.rs:1785 `assign_voronoi_regions`	-
+M10	clusters.ts	groupHabitableMasses	857	885	mapgen/cluster_mass.rs:1807 `group_habitable_masses`	-
+M10	clusters.ts	massCentroid	887	892	mapgen/cluster_mass.rs:1840 `mass_centroid`	-
+M10	clusters.ts	pickCenterInMass	895	913	mapgen/cluster_mass.rs:1854 `pick_center_in_mass`	-
+M10	clusters.ts	pickCenterInMassWithLandGate	915	956	mapgen/cluster_mass.rs:1891 `pick_center_in_mass_with_land_gate`	-
+M10	clusters.ts	pickCenterInMassSpread	962	1033	mapgen/cluster_mass.rs:1973 `pick_center_in_mass_spread`	-
+M10	clusters.ts	pickCenterOnLandPoolSpread	1036	1051	mapgen/cluster_mass.rs:2094 `pick_center_on_land_pool_spread`	-
+M10	clusters.ts	balanceClusterSpread	1056	1129	mapgen/cluster_mass.rs:2128 `balance_cluster_spread`	-
+M10	clusters.ts	enforceQuarterSpreadOnCenters	1134	1186	mapgen/cluster_mass.rs:2242 `enforce_quarter_spread_on_centers`	-
+M10	clusters.ts	placeClusterCentersAcrossLandmasses	1193	1392	mapgen/cluster_mass.rs:2401 `place_cluster_centers_across_landmasses`	-
+M09	clusters.ts	clusterPackRadius	1395	1398	mapgen/cluster_rivals.rs:157 `cluster_pack_radius`	-
+M11	clusters.ts	clusterCityStateRadius	1401	1403	mapgen/cluster_layout.rs:140 `cluster_city_state_radius`	-
+M11	clusters.ts	clusterHubChainReachHex	1409	1412	mapgen/cluster_layout.rs:145 `cluster_hub_chain_reach_hex`	-
+M11	clusters.ts	capitalMinSeaDist	1418	1427	mapgen/cluster_layout.rs:151 `capital_min_sea_dist`	-
+M11	clusters.ts	capitalMaxSeaDist	1433	1435	mapgen/cluster_layout.rs:164 `capital_max_sea_dist`	-
+M11	clusters.ts	capitalMinSeaDistForMap	1443	1451	mapgen/cluster_layout.rs:176 `capital_min_sea_dist_for_map`	-
+M11	clusters.ts	capitalMaxSeaDistForMap	1453	1461	mapgen/cluster_layout.rs:184 `capital_max_sea_dist_for_map`	-
+M11	clusters.ts	clusterCohesionMaxHex	1464	1466	mapgen/cluster_layout.rs:192 `cluster_cohesion_max_hex`	-
+M11	clusters.ts	seaDistAt	1468	1474	mapgen/cluster_layout.rs:197 `sea_dist_at`; mapgen/cluster_layout.rs:197 `sea_dist_at`	-
+M11	clusters.ts	passesMinSeaDistGate	1476	1483	mapgen/cluster_layout.rs:202 `passes_min_sea_dist_gate`; mapgen/cluster_layout.rs:202 `passes_min_sea_dist_gate`	-
+M11	clusters.ts	passesCapitalSeaBandGate	1486	1497	mapgen/cluster_layout.rs:208 `passes_capital_sea_band_gate`	-
+M11	clusters.ts	capitalSeaBandPenalty	1500	1512	mapgen/cluster_layout.rs:228 `capital_sea_band_penalty`; mapgen/cluster_layout.rs:228 `capital_sea_band_penalty`	-
+M11	clusters.ts	capitalMinSeparation	1518	1527	mapgen/cluster_layout.rs:250 `capital_min_separation`	-
+M11	clusters.ts	capitalMinSeparationProportional	1533	1542	mapgen/cluster_layout.rs:286 `capital_min_separation_proportional`	-
+M11	clusters.ts	capitalSepFeasibleCap	1545	1550	mapgen/cluster_layout.rs:299 `capital_sep_feasible_cap`	-
+M11	clusters.ts	capitalMinSeparationForMap	1561	1582	mapgen/cluster_layout.rs:321 `capital_min_separation_for_map_pin`	-
+M11	clusters.ts	clusterBodySeparation	1589	1591	mapgen/cluster_layout.rs:364 `cluster_body_separation`	-
+M11	clusters.ts	clusterCenterPlacementSep	1597	1599	mapgen/cluster_layout.rs:369 `cluster_center_placement_sep`	-
+M11	clusters.ts	clusterCenterPlacementSepForMap	1602	1611	mapgen/cluster_layout.rs:387 `cluster_center_placement_sep_for_map_civ`	-
+M11	clusters.ts	clusterBodySeparationForMap	1613	1621	mapgen/cluster_layout.rs:378 `cluster_body_separation_for_map`	-
+M11	clusters.ts	clusterBodyBufferRadius	1624	1627	mapgen/cluster_layout.rs:411 `cluster_body_buffer_radius`	-
+M09	clusters.ts	passesForeignClusterBufferGate	1635	1643	mapgen/cluster_rivals.rs:167 `passes_foreign_cluster_buffer_gate`	-
+M11	clusters.ts	landQuadrantIndex	1646	1655	mapgen/cluster_layout.rs:423 `land_quadrant_index`; mapgen/cluster_layout.rs:423 `land_quadrant_index`	-
+M11	clusters.ts	countCentersPerQuadrant	1657	1667	mapgen/cluster_layout.rs:430 `count_centers_per_quadrant`; mapgen/cluster_layout.rs:430 `count_centers_per_quadrant`	-
+M11	clusters.ts	minimumSpreadQuartersRequired	1670	1675	mapgen/cluster_layout.rs:439 `minimum_spread_quarters_required`; mapgen/cluster_layout.rs:439 `minimum_spread_quarters_required`	-
+M11	clusters.ts	preferredQuadrantsForSpread	1680	1691	mapgen/cluster_layout.rs:451 `preferred_quadrants_for_spread`; mapgen/cluster_layout.rs:451 `preferred_quadrants_for_spread`	-
+M11	clusters.ts	clusterCenterQuadrantSpread	1694	1720	mapgen/cluster_layout.rs:474 `cluster_center_quadrant_spread`; mapgen/cluster_layout.rs:474 `cluster_center_quadrant_spread`	-
+M11	clusters.ts	passesMinCapitalSeparationGate	1722	1731	mapgen/cluster_layout.rs:516 `passes_min_capital_separation_gate`	-
+M11	clusters.ts	minCapitalSeparationDistance	1734	1745	mapgen/cluster_layout.rs:528 `min_capital_separation_distance`; mapgen/cluster_layout.rs:528 `min_capital_separation_distance`	-
+M11	clusters.ts	seaDistRescueLadder	1769	1780	mapgen/cluster_layout.rs:651 `sea_dist_rescue_ladder`	-
+M11	clusters.ts	pickSpawnHexWithCapitalGates	1788	1864	mapgen/cluster_layout.rs:682 `pick_spawn_hex_with_capital_gates`	-
+M09	clusters.ts	landPoolNearCore	1867	1896	mapgen/cluster_rivals.rs:178 `land_pool_near_core`	-
+M11	clusters.ts	poissonPickCities	1898	1941	mapgen/cluster_layout.rs:853 `poisson_pick_cities`	-
+M09	clusters.ts	hexesAtDistance	1944	1963	mapgen/cluster_rivals.rs:236 `hexes_at_distance`	-
+M09	clusters.ts	computeSameTypeRivalHalfPlaneAxis	1975	1988	mapgen/cluster_rivals.rs:260 `compute_same_type_rival_half_plane_axis`	-
+M09	clusters.ts	isInSameTypeRivalHalfPlane	1991	2000	mapgen/cluster_rivals.rs:285 `is_in_same_type_rival_half_plane`	-
+M09	clusters.ts	packCityStatesHubChain	2007	2063	mapgen/cluster_rivals.rs:301 `pack_city_states_hub_chain`	-
+M09	clusters.ts	packNearestLegalLand	2071	2126	mapgen/cluster_rivals.rs:386 `pack_nearest_legal_land`	-
+M09	clusters.ts	packCityStatesAroundCapital	2132	2235	mapgen/cluster_rivals.rs:462 `pack_city_states_around_capital`	-
+M09	clusters.ts	packRivalCitiesAroundCore	2240	2261	mapgen/cluster_rivals.rs:590 `pack_rival_cities_around_core`	-
+M11	clusters.ts	centroidOf	2271	2277	mapgen/cluster_layout.rs:938 `centroid_of`	-
+M11	clusters.ts	isFarEnough	2279	2285	mapgen/cluster_layout.rs:955 `is_far_enough`	-
+M11	clusters.ts	pickCapitalHexInRegion	2291	2361	mapgen/cluster_layout.rs:969 `pick_capital_hex_in_region`	-
+M11	clusters.ts	buildClusterLayoutWithEdgeCapital	2367	2402	mapgen/cluster_layout.rs:1126 `build_cluster_layout_with_edge_capital`	-
+M11	clusters.ts	layoutToClusterCities	2404	2414	mapgen/cluster_layout.rs:1186 `layout_to_cluster_cities`	-
+M11	clusters.ts	buildClusterCities	2416	2446	mapgen/cluster_layout.rs:1192 `build_cluster_cities`	-
+M11	clusters.ts	buildClusterCitiesSimpleFallback	2452	2499	mapgen/cluster_layout.rs:1246 `build_cluster_cities_simple_fallback`	-
+M11	clusters.ts	assignTypesToClusterCenters	2505	2550	mapgen/cluster_layout.rs:1327 `assign_types_to_cluster_centers`	-
+M11	clusters.ts	enforceLocalLandDominance	2552	2685	mapgen/cluster_layout.rs:1397 `enforce_local_land_dominance`	-
+M11	clusters.ts	clusterCapitalPos	2687	2693	mapgen/cluster_layout.rs:1635 `cluster_capital_pos`	-
+M11	clusters.ts	buildClusterCitiesWithLandGate	2695	2752	mapgen/cluster_layout.rs:1645 `build_cluster_cities_with_land_gate`	-
+M11	clusters.ts	clusterCapitalHex	2754	2757	mapgen/cluster_layout.rs:1747 `cluster_capital_hex`	-
+M11	clusters.ts	enforceHardCapitalSeparationOnKlastry	2760	2904	mapgen/cluster_layout.rs:1861 `enforce_hard_capital_separation_on_klastry`	-
+M11	clusters.ts	allClusterCities	2907	2909	mapgen/cluster_layout.rs:1995 `all_cluster_cities`	-
+M11	clusters.ts	foreignBuffersForCluster	2912	2924	mapgen/cluster_layout.rs:2000 `foreign_buffers_for_cluster`	-
+M11	clusters.ts	foreignRepackAnchor	2927	2937	mapgen/cluster_layout.rs:2023 `foreign_repack_anchor`	-
+M11	clusters.ts	repackClusterStateCitiesIfSparse	2943	3065	mapgen/cluster_layout.rs:2047 `repack_cluster_state_cities_if_sparse`	-
+M11	clusters.ts	repackAllSparseClusterStateCities	3067	3092	mapgen/cluster_layout.rs:2201 `repack_all_sparse_cluster_state_cities`	-
+M11	clusters.ts	enforceClusterBodySeparationOnKlastry	3098	3334	mapgen/cluster_layout.rs:2265 `enforce_cluster_body_separation_on_klastry`	-
+M11	clusters.ts	enforceQuarterSpreadOnKlastry	3340	3456	mapgen/cluster_layout.rs:2486 `enforce_quarter_spread_on_klastry`	-
+M12	clusters.ts	computeClusters	3473	4373	mapgen/cluster_compute.rs:413 `compute_clusters`	-
+M02	deposit-era.ts	zlozeMinEraFor	11	16	mapgen/params.rs:1341 `zloze_min_era_for`	-
+M02	deposit-era.ts	isDepositVisible	18	23	mapgen/params.rs:1354 `is_deposit_visible`	-
+M02	deposit-era.ts	visibleZloze	25	28	mapgen/params.rs:1366 `visible_zloze`	-
+M02	deposit-era.ts	ensureDepositEraMeta	30	38	mapgen/params.rs:1372 `ensure_deposit_era_meta`	-
+M02	deposit-era.ts	countHiddenMetalDeposits	40	46	mapgen/params.rs:1387 `count_hidden_metal_deposits`	-
+M01	earth-land-mask.ts	earthNorthOceanRows	29	31	mapgen/prims.rs:459 `earth_north_ocean_rows`	-
+M01	earth-land-mask.ts	earthSouthOceanRows	34	36	mapgen/prims.rs:464 `earth_south_ocean_rows`	-
+M03	earth-land-mask.ts	earthPolarOceanRows	38	49	mapgen/prims.rs:446 `earth_polar_ocean_rows`	-
+M03	earth-land-mask.ts	earthPlayableInnerHeight	54	57	mapgen/prims.rs:434 `earth_playable_inner_height`	-
+M03	earth-land-mask.ts	earthPlayableInnerWidth	59	62	mapgen/prims.rs:440 `earth_playable_inner_width`	-
+M03	earth-land-mask.ts	earthLandMapRows	65	69	mapgen/prims.rs:469 `earth_land_map_rows`	-
+M03	earth-land-mask.ts	bitAt	71	77	mapgen/prims.rs:524 `earth_mask_bit_at`	-
+M01	earth-land-mask.ts	sampleEarthTemplateLand	80	96	mapgen/prims.rs:532 `sample_earth_template_land`	-
+M01	earth-land-mask.ts	earthHexToTemplateNorm	99	127	mapgen/prims.rs:558 `earth_hex_to_template_norm`	-
+M03	earth-land-mask.ts	earthSubsampleGrid	130	136	mapgen/prims.rs:579 `earth_subsample_grid`	-
+M03	earth-land-mask.ts	earthLandFractionThreshold	139	145	mapgen/prims.rs:590 `earth_land_fraction_threshold`	-
+M01	earth-land-mask.ts	earthTemplateLandAt	148	170	mapgen/prims.rs:605 `earth_template_land_at`	-
+M16	freshwater.ts	getRiverPathHexSet	32	44	freshwater.rs:87 `river_path_hex_set`	-
+M16	freshwater.ts	isWaterHex	46	48	freshwater.rs:16 `is_water`	-
+M16	freshwater.ts	getLakeHexSet	54	108	freshwater.rs:22 `lake_hex_set`	-
+M16	freshwater.ts	isLakeHex	111	113	freshwater.rs:22 `lake_hex_set`	wchłonięte: przynależność do zbioru
+M16	freshwater.ts	isLakeAdjacent	116	124	freshwater.rs:110 `is_lake_adjacent`	-
+M16	freshwater.ts	hasRiverWaterAccess	127	136	freshwater.rs:124 `has_river_water_access`	-
+M16	freshwater.ts	hasFreshwaterAccess	143	148	freshwater.rs:143 `has_freshwater_access`	-
+M16	freshwater.ts	isFreshwaterReservedHex	157	167	freshwater.rs:149 `is_freshwater_reserved_hex`	-
+M16	freshwater.ts	invalidateFreshwaterCache	170	172	nie dotyczy	czyszczenie WeakMap webu
+M01	gen-helpers.ts	mulberry32	57	65	map_generator.rs:206 `Mulberry32`	typ z metodą losującą
+M01	gen-helpers.ts	buildPermTable	72	80	mapgen/prims.rs:57 `build_perm_table`	-
+M01	gen-helpers.ts	cosLerp	83	86	mapgen/prims.rs:70 `cos_lerp`	-
+M01	gen-helpers.ts	valueNoise2D	89	106	mapgen/prims.rs:278 `value_noise_2d`	-
+M01	gen-helpers.ts	fbm	109	118	mapgen/prims.rs:300 `fbm`	-
+M01	gen-helpers.ts	hexDistanceAxial	135	140	mapgen/prims.rs:319 `hex_distance_axial`	-
+M01	gen-helpers.ts	isWaterTerrainLocal	152	154	mapgen/landsea.rs:53 `is_water_terrain_local`; mapgen/prims.rs:346 `is_water_terrain_local`	-
+M01	gen-helpers.ts	hexKey	157	159	mapgen/prims.rs:332 `hex_key`	-
+M01	gen-helpers.ts	climateBandAt	193	213	mapgen/prims.rs:361 `climate_band_at`	-
+M01	gen-helpers.ts	climateZoneAt	216	221	nie dotyczy	nie dotyczy generacji: jedyny wołający `render/mapRenderStyle.ts:isWarmJungleForestHex`; brak portu pod tą nazwą
+M01	gen-helpers.ts	isPolarClimateBand	223	225	mapgen/prims.rs:341 `is_polar_climate_band`	-
+M01	gen-helpers.ts	latitudinalOceanBufferRows	228	231	mapgen/prims.rs:351 `latitudinal_ocean_buffer_rows`	-
+M04	gen-helpers.ts	isInLatitudinalOceanBuffer	233	236	mapgen/terrain_class.rs:465 `is_in_latitudinal_ocean_buffer`	-
+M01	gen-helpers.ts	climateForestThreshold	238	242	mapgen/prims.rs:397 `climate_forest_threshold`	-
+M01	gen-helpers.ts	canAssignClimateDesert	244	246	mapgen/prims.rs:410 `can_assign_climate_desert`	-
+M03	gen-helpers.ts	defaultShapeParams	268	278	mapgen/masks.rs:813 `default_shape_params`	-
+M03	gen-helpers.ts	landMaskAt	284	291	mapgen/masks.rs:830 `land_mask_at`	-
+M03	gen-helpers.ts	continentCenterCount	324	328	mapgen/masks.rs:868 `continent_center_count`	-
+M03	gen-helpers.ts	buildContinentCenters	334	393	mapgen/masks.rs:888 `build_continent_centers`	-
+M03	gen-helpers.ts	buildFiveZoneContinentCenters	399	423	mapgen/masks.rs:974 `build_five_zone_continent_centers`	-
+M03	gen-helpers.ts	nearestContinentZoneIndex	426	442	mapgen/masks.rs:1007 `nearest_continent_zone_index`	-
+M03	gen-helpers.ts	secondNearestContinentDist	444	453	mapgen/masks.rs:1022 `second_nearest_continent_dist`	-
+M03	gen-helpers.ts	landMaskKontynenty	460	489	mapgen/masks.rs:1051 `land_mask_kontynenty`	-
+M03	gen-helpers.ts	mapIsotropicFromCenter	499	510	mapgen/masks.rs:1094 `map_isotropic_from_center`	-
+M03	gen-helpers.ts	normToIsotropic	513	524	mapgen/masks.rs:1103 `norm_to_isotropic`	-
+M03	gen-helpers.ts	pangeaLandT	543	545	mapgen/masks.rs:1129 `pangea_land_t`	-
+M03	gen-helpers.ts	pangeaLandLayoutParams	553	582	mapgen/masks.rs:1135 `pangea_land_layout_params`	-
+M03	gen-helpers.ts	buildPangeaBlobCenters	584	627	mapgen/masks.rs:1195 `build_pangea_blob_centers`	-
+M03	gen-helpers.ts	pangeaBlobScore	630	649	mapgen/masks.rs:1245 `pangea_blob_score`	-
+M03	gen-helpers.ts	landMaskPangea	656	685	mapgen/masks.rs:1286 `land_mask_pangea`	-
+M03	gen-helpers.ts	buildSixteenGridIslandCenters	693	724	mapgen/masks.rs:1348 `build_sixteen_grid_island_centers`	-
+M03	gen-helpers.ts	islandGridCellIndex	727	732	mapgen/masks.rs:1394 `island_grid_cell_index`	-
+M03	gen-helpers.ts	assignIslandGridIndices	735	746	mapgen/masks.rs:1403 `assign_island_grid_indices`	-
+M03	gen-helpers.ts	landMaskWyspy	753	793	mapgen/masks.rs:1415 `land_mask_wyspy`	-
+M03	gen-helpers.ts	landMaskZiemia	812	823	mapgen/masks.rs:1487 `land_mask_ziemia`	-
+M04	gen-helpers.ts	reliefElevGates	861	869	mapgen/terrain_class.rs:484 `relief_elev_gates`	-
+M04	gen-helpers.ts	terenCoverageCellSize	889	891	mapgen/terrain_class.rs:496 `teren_coverage_cell_size`	-
+M04	gen-helpers.ts	hashInt3	899	904	mapgen/terrain_class.rs:505 `hash_int3`	-
+M04	gen-helpers.ts	terrainCellBias	911	915	mapgen/terrain_class.rs:516 `terrain_cell_bias`	-
+M04	gen-helpers.ts	terrainRownLakaJitter	917	921	mapgen/terrain_class.rs:524 `terrain_rown_laka_jitter`	-
+M04	gen-helpers.ts	classifyTerrain	923	967	mapgen/terrain_class.rs:533 `classify_terrain`	-
+M04	gen-helpers.ts	classifyTerrainFlat	973	1004	mapgen/terrain_class.rs:595 `classify_terrain_flat`	-
+M04	gen-helpers.ts	reapplyForestOverlay	1012	1075	mapgen/terrain_class.rs:643 `reapply_forest_overlay`	-
+M04	gen-helpers.ts	reapplyLandTerrain	1109	1161	mapgen/terrain_class.rs:781 `reapply_land_terrain`	-
+M04	gen-helpers.ts	reliefLandFractions	1172	1174	mapgen/terrain_class.rs:868 `relief_land_fractions`	-
+M04	gen-helpers.ts	mapBorderWidth	1183	1185	mapgen/masks.rs:741 `map_border_width`; mapgen/terrain_class.rs:904 `map_border_width`	-
+M04	gen-helpers.ts	marginLandCapForBorderDistance	1191	1195	mapgen/masks.rs:753 `margin_land_cap_for_border_distance`; mapgen/terrain_class.rs:909 `margin_land_cap_for_border_distance`	-
+M04	gen-helpers.ts	marginScatterScore	1198	1202	mapgen/terrain_class.rs:926 `margin_scatter_score`	-
+M04	gen-helpers.ts	countLandNeighborsInSet	1204	1211	mapgen/terrain_class.rs:937 `count_land_neighbors_in_set`	-
+M04	gen-helpers.ts	keysAtBorderDistance	1213	1227	mapgen/terrain_class.rs:951 `keys_at_border_distance`	-
+M04	gen-helpers.ts	applyMarginalLandZoneCaps	1233	1284	mapgen/terrain_class.rs:982 `apply_marginal_land_zone_caps`	-
+M04	gen-helpers.ts	isInMapMarginZone	1287	1289	mapgen/terrain_class.rs:1084 `is_in_map_margin_zone`	-
+M04	gen-helpers.ts	landMaskBorderFade	1294	1300	mapgen/masks.rs:765 `land_mask_border_fade`	-
+M04	gen-helpers.ts	mapCenterRadialBias	1303	1310	mapgen/terrain_class.rs:1107 `map_center_radial_bias`	-
+M04	gen-helpers.ts	mapEdgeRectFade	1313	1324	mapgen/masks.rs:775 `map_edge_rect_fade`	-
+M04	gen-helpers.ts	mapCenterDistanceNorm	1326	1332	mapgen/terrain_class.rs:1144 `map_center_distance_norm`	-
+M04	gen-helpers.ts	hexBorderDistance	1334	1336	mapgen/masks.rs:746 `hex_border_distance`; mapgen/terrain_class.rs:1153 `hex_border_distance`	-
+M04	gen-helpers.ts	isInMapBorder	1338	1341	mapgen/terrain_class.rs:1158 `is_in_map_border`	-
+M04	gen-helpers.ts	isReliefCandidateHex	1344	1355	mapgen/terrain_class.rs:1164 `is_relief_candidate_hex`	-
+M04	gen-helpers.ts	countMapBorderHexes	1357	1366	mapgen/terrain_class.rs:1172 `count_map_border_hexes`	-
+M04	gen-helpers.ts	findLandInMapBorder	1369	1385	mapgen/terrain_class.rs:1187 `find_land_in_map_border`	-
+M04	gen-helpers.ts	enforceMapBorderOcean	1388	1406	mapgen/terrain_class.rs:1207 `enforce_map_border_ocean`	-
+M05A	gen-helpers.ts	groupLandMassKeys	1411	1437	mapgen/relief.rs:196 `group_land_mass_keys`	-
+M05A	gen-helpers.ts	computeLandMassCentroid	1440	1457	mapgen/relief.rs:236 `compute_land_mass_centroid`	-
+M05A	gen-helpers.ts	continentCenterSquare	1472	1537	mapgen/relief.rs:294 `continent_center_square`	-
+M05A	gen-helpers.ts	hexDistanceToCenterSquare	1540	1553	mapgen/relief.rs:380 `hex_distance_to_center_square`	-
+M05A	gen-helpers.ts	isForestEligibleTerrain	1555	1559	mapgen/generate.rs:736 `is_forest_eligible_terrain`; mapgen/relief.rs:407 `is_forest_eligible_terrain`	-
+M05A	gen-helpers.ts	landPartitionKeysForDistribution	1565	1582	mapgen/generate.rs:745 `land_partition_keys_for_distribution`; mapgen/relief.rs:419 `land_partition_keys_for_distribution`	-
+M05A	gen-helpers.ts	applyReliefToLandKeys	1607	1618	mapgen/relief.rs:522 `apply_relief_to_land_keys`	-
+M05A	gen-helpers.ts	reliefBonusCapMountain	1620	1623	mapgen/relief.rs:461 `relief_bonus_cap_mountain`	-
+M05A	gen-helpers.ts	reliefBonusCapHighland	1625	1628	mapgen/relief.rs:467 `relief_bonus_cap_highland`	-
+M05A	gen-helpers.ts	reliefSpreadCapMountain	1636	1639	mapgen/relief.rs:506 `relief_spread_cap_mountain`	-
+M05A	gen-helpers.ts	reliefSpreadCapHighland	1641	1644	mapgen/relief.rs:512 `relief_spread_cap_highland`	-
+M05A	gen-helpers.ts	applyIronMountainsToLandKeys	1646	1683	mapgen/relief.rs:569 `apply_iron_mountains_to_land_keys`	-
+M05A	gen-helpers.ts	applyCopperHighlandsToLandKeys	1685	1722	mapgen/relief.rs:612 `apply_copper_highlands_to_land_keys`	-
+M05A	gen-helpers.ts	pickSpreadReliefKeys	1724	1745	mapgen/relief.rs:658 `pick_spread_relief_keys`	-
+M05A	gen-helpers.ts	applyReliefByNoiseRank	1750	1770	mapgen/relief.rs:694 `apply_relief_by_noise_rank`	-
+M05A	gen-helpers.ts	minMountainsIronCell	1782	1784	mapgen/relief.rs:733 `min_mountains_iron_cell`	-
+M05A	gen-helpers.ts	minHighlandsCopperCell	1786	1788	mapgen/relief.rs:738 `min_highlands_copper_cell`	-
+M05A	gen-helpers.ts	waterCoverageCellSize	1799	1803	mapgen/relief.rs:753 `water_coverage_cell_size`	-
+M05A	gen-helpers.ts	ironCoverageCellSize	1809	1813	mapgen/relief.rs:758 `iron_coverage_cell_size`	-
+M05A	gen-helpers.ts	copperCoverageCellSize	1819	1823	mapgen/relief.rs:763 `copper_coverage_cell_size`	-
+M05A	gen-helpers.ts	reliefCoverageCellSize	1828	1830	mapgen/relief.rs:768 `relief_coverage_cell_size`	-
+M05A	gen-helpers.ts	fairPlayResourceCellSize	1833	1835	mapgen/relief.rs:773 `fair_play_resource_cell_size`	-
+M05A	gen-helpers.ts	forestCoverageCellSize	1838	1842	mapgen/generate.rs:730 `forest_coverage_cell_size`; mapgen/relief.rs:778 `forest_coverage_cell_size`	-
+M05A	gen-helpers.ts	minLandHexesForFairPlayCell	1844	1846	mapgen/generate.rs:733 `min_land_hexes_for_fair_play_cell`; mapgen/relief.rs:783 `min_land_hexes_for_fair_play_cell`	-
+M05A	gen-helpers.ts	minLandHexesForReliefCell	1848	1850	mapgen/relief.rs:788 `min_land_hexes_for_relief_cell`	-
+M05A	gen-helpers.ts	countMountainsInCell	1852	1861	mapgen/relief.rs:801 `count_mountains_in_cell`	-
+M05A	gen-helpers.ts	countHighlandsInCell	1863	1872	mapgen/relief.rs:809 `count_highlands_in_cell`	-
+M05A	gen-helpers.ts	cellHasMountain	1874	1879	mapgen/relief.rs:817 `cell_has_mountain`	-
+M05A	gen-helpers.ts	cellHasHighland	1881	1886	mapgen/relief.rs:822 `cell_has_highland`	-
+M05A	gen-helpers.ts	cellHasIronPackage	1889	1895	mapgen/relief.rs:827 `cell_has_iron_package`	-
+M05A	gen-helpers.ts	cellHasCopperPackage	1898	1904	mapgen/relief.rs:836 `cell_has_copper_package`	-
+M05A	gen-helpers.ts	cellHasReliefPackage	1907	1912	mapgen/relief.rs:845 `cell_has_relief_package`	-
+M05A	gen-helpers.ts	eligibleReliefLandCount	1920	1927	mapgen/relief.rs:851 `eligible_relief_land_count`	-
+M05A	gen-helpers.ts	eligibleDepositLandCount	1930	1935	mapgen/relief.rs:858 `eligible_deposit_land_count`	-
+M05A	gen-helpers.ts	cellCanHostDepositPackage	1938	1948	mapgen/relief.rs:863 `cell_can_host_deposit_package`	-
+M05A	gen-helpers.ts	eligibleForestLandCount	1950	1960	mapgen/relief.rs:876 `eligible_forest_land_count`	-
+M05A	gen-helpers.ts	ironGridCoverageRatio	1962	1978	mapgen/relief.rs:915 `iron_grid_coverage_ratio`	-
+M05A	gen-helpers.ts	copperGridCoverageRatio	1980	1996	mapgen/relief.rs:927 `copper_grid_coverage_ratio`	-
+M05A	gen-helpers.ts	reliefGridCoverageRatio	1999	2009	mapgen/relief.rs:940 `relief_grid_coverage_ratio`	-
+M05A	gen-helpers.ts	assertReliefGridCoverage	2011	2022	mapgen/relief.rs:962 `assert_relief_grid_coverage`	-
+M05A	gen-helpers.ts	pickReliefForceHex	2024	2064	mapgen/relief.rs:999 `pick_relief_force_hex`	-
+M05A	gen-helpers.ts	forceReliefTypeInCell	2066	2120	mapgen/relief.rs:1069 `force_relief_type_in_cell`	-
+M05A	gen-helpers.ts	forceIronMountainsInCell	2122	2134	mapgen/relief.rs:1166 `force_iron_mountains_in_cell`	-
+M05A	gen-helpers.ts	forceCopperHighlandsInCell	2136	2148	mapgen/relief.rs:1189 `force_copper_highlands_in_cell`	-
+M05A	gen-helpers.ts	forceReliefInCell	2151	2162	mapgen/relief.rs:1212 `force_relief_in_cell`	-
+M05A	gen-helpers.ts	isDepositProtectedFromOverflowCap	2192	2194	mapgen/relief.rs:1251 `is_deposit_protected_from_overflow_cap`	-
+M05A	gen-helpers.ts	capMountainOverflowInCell	2196	2231	mapgen/relief.rs:1313 `cap_mountain_overflow_in_cell`	-
+M05A	gen-helpers.ts	capHighlandOverflowInCell	2233	2268	mapgen/relief.rs:1336 `cap_highland_overflow_in_cell`	-
+M05A	gen-helpers.ts	capIronCellReliefSpread	2270	2283	mapgen/relief.rs:1358 `cap_iron_cell_relief_spread`	-
+M05A	gen-helpers.ts	capReliefOverflowInCell	2286	2294	mapgen/relief.rs:1378 `cap_relief_overflow_in_cell`	-
+M05A	gen-helpers.ts	ensureMassIronGridCoverage	2296	2329	mapgen/relief.rs:1477 `ensure_mass_iron_grid_coverage`	-
+M05A	gen-helpers.ts	ensureMassCopperGridCoverage	2331	2364	mapgen/relief.rs:1502 `ensure_mass_copper_grid_coverage`	-
+M05B	gen-helpers.ts	ensureReliefGridCoverage	2371	2436	mapgen/relief.rs:2139 `ensure_relief_grid_coverage`	-
+M05B	gen-helpers.ts	findSameTerrainClusters	2492	2519	mapgen/relief.rs:1667 `find_same_terrain_clusters`	-
+M05B	gen-helpers.ts	connectedComponentsWithin	2522	2545	mapgen/relief.rs:1703 `connected_components_within`	-
+M05B	gen-helpers.ts	capMountainRangeClusterSize	2562	2602	mapgen/relief.rs:1734 `cap_mountain_range_cluster_size`	-
+M05B	gen-helpers.ts	capReliefClusterSizeSafetyNet	2618	2628	mapgen/relief.rs:1786 `cap_relief_cluster_size_safety_net`	-
+M05B	gen-helpers.ts	mountainRangeSeedCandidates	2631	2648	mapgen/relief.rs:1797 `mountain_range_seed_candidates`	-
+M05B	gen-helpers.ts	walkMountainRange	2657	2688	mapgen/relief.rs:1828 `walk_mountain_range`	-
+M05B	gen-helpers.ts	bfsExpandExclusion	2699	2723	mapgen/relief.rs:1872 `bfs_expand_exclusion`	-
+M05B	gen-helpers.ts	isExcludedForRegrow	2738	2749	mapgen/relief.rs:1906 `is_excluded_for_regrow`	-
+M05B	gen-helpers.ts	walkMountainRangeAvoiding	2757	2794	mapgen/relief.rs:1926 `walk_mountain_range_avoiding`	-
+M05B	gen-helpers.ts	regrowLostMountainClusters	2830	2936	mapgen/relief.rs:1979 `regrow_lost_mountain_clusters`	-
+M05B	gen-helpers.ts	growMountainRanges	2965	3184	mapgen/relief.rs:2245 `grow_mountain_ranges`	-
+M06A	gen-helpers.ts	assignContinentIndices	3186	3200	mapgen/landsea.rs:867 `assign_continent_indices`	-
+M06A	gen-helpers.ts	parseHexKey	3202	3205	mapgen/terrain_class.rs:232 `parse_hex_key`	-
+M06A	gen-helpers.ts	sortLandKeysForErosion	3207	3231	mapgen/generate.rs:170 `sort_land_keys_for_erosion`; mapgen/landsea.rs:895 `sort_land_keys_for_erosion`	-
+M06A	gen-helpers.ts	isLandTerrain	3234	3241	mapgen/landsea.rs:64 `is_land_terrain`	-
+M06A	gen-helpers.ts	isLandOrCoast	3249	3251	mapgen/landsea.rs:72 `is_land_or_coast`	-
+M06A	gen-helpers.ts	defaultLandFractionForTyp	3254	3262	mapgen/params.rs:967 `default_land_fraction_for_typ`	-
+M06A	gen-helpers.ts	countLandSeaHexes	3268	3276	mapgen/landsea.rs:101 `count_land_sea_hexes`	-
+M06A	gen-helpers.ts	erodeTerrainRank	3288	3291	mapgen/landsea.rs:124 `erode_terrain_rank`	-
+M06A	gen-helpers.ts	countMorseNeighbors	3294	3301	mapgen/landsea.rs:140 `count_morse_neighbors`	-
+M06A	gen-helpers.ts	countLandNeighbors	3304	3311	mapgen/landsea.rs:150 `count_land_neighbors`	-
+M06A	gen-helpers.ts	isCoastalLandHex	3313	3317	mapgen/landsea.rs:160 `is_coastal_land_hex`	-
+M06A	gen-helpers.ts	isCoastalMorseHex	3319	3323	mapgen/landsea.rs:168 `is_coastal_morse_hex`	-
+M06A	gen-helpers.ts	setHexToMorze	3325	3330	mapgen/terrain_class.rs:965 `set_hex_to_morze`	-
+M06A	gen-helpers.ts	setHexToLaka	3332	3336	mapgen/terrain_class.rs:974 `set_hex_to_laka`	-
+M06A	gen-helpers.ts	enforceLatitudinalOceanBuffer	3339	3357	mapgen/landsea.rs:474 `enforce_latitudinal_ocean_buffer`	-
+M06A	gen-helpers.ts	climateBandBaseTerrain	3360	3374	mapgen/landsea.rs:503 `climate_band_base_terrain`	-
+M06A	gen-helpers.ts	applyClimateBandsToHexes	3380	3413	mapgen/landsea.rs:542 `apply_climate_bands_to_hexes`	-
+M06A	gen-helpers.ts	enforceEarthTemplateOnHexes	3418	3432	mapgen/landsea.rs:577 `enforce_earth_template_on_hexes`	-
+M06A	gen-helpers.ts	applyLandFractionByScore	3444	3529	mapgen/landsea.rs:956 `apply_land_fraction_by_score`	-
+M06A	gen-helpers.ts	rebalanceLandFractionWithMargins	3532	3546	mapgen/landsea.rs:1082 `rebalance_land_fraction_with_margins`	-
+M06A	gen-helpers.ts	erodePangeaBboxLowScoreRim	3551	3600	mapgen/landsea.rs:1123 `erode_pangea_bbox_low_score_rim`	-
+M06A	gen-helpers.ts	carvePangeaLongSideGulfs	3606	3661	mapgen/landsea.rs:1193 `carve_pangea_long_side_gulfs`	-
+M06A	gen-helpers.ts	rebalanceLandFractionPangea	3667	3695	mapgen/landsea.rs:1794 `rebalance_land_fraction_pangea`	-
+M06A	gen-helpers.ts	topUpPangeaLandFraction	3705	3837	mapgen/landsea.rs:1893 `top_up_pangea_land_fraction`	-
+M06A	gen-helpers.ts	applyLandFractionByContinent	3851	3935	mapgen/landsea.rs:1291 `apply_land_fraction_by_continent`	-
+M06A	gen-helpers.ts	rebalanceLandSeaRatio	3941	4029	mapgen/landsea.rs:2115 `rebalance_land_sea_ratio`	-
+M06A	gen-helpers.ts	isDryLandTerrain	4032	4034	mapgen/landsea.rs:77 `is_dry_land_terrain`	-
+M06A	gen-helpers.ts	applyCoastRing	4044	4066	mapgen/landsea.rs:176 `apply_coast_ring`	-
+M06A	gen-helpers.ts	applyDoubleCoastRing	4073	4096	mapgen/landsea.rs:201 `apply_double_coast_ring`	-
+M06A	gen-helpers.ts	findDryLandTouchingSea	4099	4115	mapgen/landsea.rs:227 `find_dry_land_touching_sea`	-
+M06A	gen-helpers.ts	sanitizeCoastHexes	4125	4173	mapgen/landsea.rs:246 `sanitize_coast_hexes`	-
+M06A	gen-helpers.ts	oceanConnectedWaterKeys	4176	4211	mapgen/landsea.rs:295 `ocean_connected_water_keys`	-
+M06A	gen-helpers.ts	oceanConnectedMorseKeys	4213	4246	mapgen/landsea.rs:300 `ocean_connected_morse_keys`	-
+M06A	gen-helpers.ts	findInlandWaterHexes	4259	4271	mapgen/landsea.rs:344 `find_inland_water_hexes`	-
+M06A	gen-helpers.ts	findInlandSeaHexes	4273	4282	mapgen/landsea.rs:354 `find_inland_sea_hexes`	-
+M06A	gen-helpers.ts	removeInlandWaterPools	4287	4300	mapgen/landsea.rs:365 `remove_inland_water_pools`	-
+M06A	gen-helpers.ts	purgeDesertEnclaveWater	4306	4333	mapgen/landsea.rs:608 `purge_desert_enclave_water`	-
+M06A	gen-helpers.ts	fillEnclosedWaterByLandNeighbors	4339	4362	mapgen/landsea.rs:379 `fill_enclosed_water_by_land_neighbors`	-
+M06A	gen-helpers.ts	purgeInlandWaterForMultiLandTyp	4365	4376	mapgen/landsea.rs:738 `purge_inland_water_for_multi_land_typ`	-
+M06A	gen-helpers.ts	applyJaggedCoastNoise	4382	4420	mapgen/landsea.rs:802 `apply_jagged_coast_noise`	-
+M06A	gen-helpers.ts	removeSmallInlandWaterPools	4426	4464	mapgen/landsea.rs:414 `remove_small_inland_water_pools`	-
+M06A	gen-helpers.ts	removeInlandSeaPools	4470	4476	mapgen/landsea.rs:461 `remove_inland_sea_pools`	-
+M06A	gen-helpers.ts	pangeaAnnularMaxCorridorWidth	4479	4483	mapgen/landsea.rs:1431 `pangea_annular_max_corridor_width`	-
+M06A	gen-helpers.ts	groupDryLandMassKeys	4488	4514	mapgen/landsea.rs:1458 `group_dry_land_mass_keys`	-
+M06A	gen-helpers.ts	isPangeaBridgeWater	4521	4523	mapgen/landsea.rs:1446 `is_pangea_bridge_water`	-
+M06B	gen-helpers.ts	ensurePangeaSingleContinent	4525	4621	mapgen/landsea.rs:1497 `ensure_pangea_single_continent`	-
+M06B	gen-helpers.ts	pangeaLandCentroid	4623	4634	mapgen/landsea.rs:1631 `pangea_land_centroid`	-
+M06B	gen-helpers.ts	pangeaRadialDryLandSteps	4637	4660	mapgen/landsea.rs:1653 `pangea_radial_dry_land_steps`	-
+M06B	gen-helpers.ts	pangeaSeaHexIsAnnularCorridor	4662	4674	mapgen/landsea.rs:1688 `pangea_sea_hex_is_annular_corridor`	-
+M06B	gen-helpers.ts	measurePangeaAnnularCorridorHexes	4680	4699	nie dotyczy	diagnostyka audytu Pangei, bez wpływu na `hexes`
+M06B	gen-helpers.ts	startPangeaBagelAudit	4712	4714	nie dotyczy	diagnostyka
+M06B	gen-helpers.ts	takePangeaBagelAuditSnaps	4716	4720	nie dotyczy	diagnostyka
+M06B	gen-helpers.ts	snapPangeaBagelAudit	4722	4739	nie dotyczy	diagnostyka (no-op bez startu audytu); pominięte w generate.rs:22-23
+M06B	gen-helpers.ts	fillPangeaAnnularSeaCorridors	4745	4796	mapgen/landsea.rs:1709 `fill_pangea_annular_sea_corridors`	-
+M06B	gen-helpers.ts	maxOceanBayDepth	4799	4803	mapgen/landsea.rs:2256 `max_ocean_bay_depth`	-
+M06B	gen-helpers.ts	morseDepthFromMapBorder	4809	4846	mapgen/landsea.rs:668 `morse_depth_from_map_border`	-
+M06B	gen-helpers.ts	trimEnclosedOceanOnly	4851	4868	mapgen/landsea.rs:715 `trim_enclosed_ocean_only`	-
+M06B	gen-helpers.ts	purgeReliefValleyWater	4874	4905	mapgen/landsea.rs:2271 `purge_relief_valley_water`	-
+M06B	gen-helpers.ts	trimDeepOceanBays	4911	4931	mapgen/landsea.rs:2314 `trim_deep_ocean_bays`	-
+M06B	gen-helpers.ts	finalizeCoastAndInlandWater	4937	4972	mapgen/landsea.rs:2322 `finalize_coast_and_inland_water`	-
+M06B	gen-helpers.ts	thickenCoastAndSmoothInlets	4990	5051	mapgen/landsea.rs:2369 `thicken_coast_and_smooth_inlets`	-
+M06B	gen-helpers.ts	flattenFalseCoastalRiverNotches	5065	5090	mapgen/landsea.rs:2475 `flatten_false_coastal_river_notches`	-
+M06B	gen-helpers.ts	removeTinyLandIslands	5096	5139	mapgen/landsea.rs:2634 `remove_tiny_land_islands`	-
+M06B	gen-helpers.ts	minTinyIslandHexesForTyp	5142	5150	mapgen/landsea.rs:2620 `min_tiny_island_hexes_for_typ`	-
+M06B	gen-helpers.ts	countOpenOceanLandSpecks	5156	5174	mapgen/landsea.rs:2701 `count_open_ocean_land_specks`	-
+M06B	gen-helpers.ts	purgeOpenOceanLandSpecks	5177	5197	mapgen/landsea.rs:2754 `purge_open_ocean_land_specks`	-
+M06B	gen-helpers.ts	finalizeLandMassAfterCoast	5200	5219	mapgen/landsea.rs:2714 `finalize_land_mass_after_coast`	-
+M06B	gen-helpers.ts	enforceTargetDryLandFraction	5229	5265	mapgen/landsea.rs:2524 `enforce_target_dry_land_fraction`	-
+M07A	gen-helpers.ts	auditMapTerrainData	5271	5318	mapgen/rivers_a/walk.rs:349 `audit_map_terrain_data`	-
+M07A	gen-helpers.ts	riversQuotaForLandMass	5337	5342	mapgen/rivers_a/fields.rs:131 `rivers_quota_for_land_mass`	-
+M07A	gen-helpers.ts	hexAxialDistance	5344	5348	mapgen/relief.rs:147 `hex_axial_distance`; mapgen/rivers_a.rs:134 `hex_axial_distance`	-
+M07A	gen-helpers.ts	purgeOceanInsideEarthLandMask	5354	5379	mapgen/rivers_a.rs:152 `purge_ocean_inside_earth_land_mask`	-
+M07A	gen-helpers.ts	purgeStrayLandOutsideEarthMask	5394	5408	mapgen/rivers_a.rs:196 `purge_stray_land_outside_earth_mask`	-
+M07A	gen-helpers.ts	landRiverRenderPath	5411	5426	mapgen/rivers_a.rs:398 `land_river_render_path`	-
+M07A	gen-helpers.ts	countMediumInlandLandHexes	5429	5439	mapgen/rivers_a.rs:426 `count_medium_inland_land_hexes`	-
+M07A	gen-helpers.ts	mediumRiverRenderPath	5445	5459	mapgen/rivers_a.rs:437 `medium_river_render_path`	-
+M07A	gen-helpers.ts	coastalRiverRenderPath	5462	5531	mapgen/rivers_a.rs:451 `coastal_river_render_path`	-
+M07A	gen-helpers.ts	hasLandNeighborTouchingSea	5533	5539	mapgen/rivers_a.rs:378 `has_land_neighbor_touching_sea`	-
+M07A	gen-helpers.ts	hasMorzeNeighborForRiverRender	5542	5547	mapgen/rivers_a.rs:388 `has_morze_neighbor_for_river_render`	-
+M07A	gen-helpers.ts	assertRiverPathAdjacent	5550	5562	mapgen/rivers_a.rs:225 `assert_river_path_adjacent`	-
+M07A	gen-helpers.ts	splitAdjacentRiverChains	5565	5587	mapgen/rivers_a.rs:237 `split_adjacent_river_chains`	-
+M07A	gen-helpers.ts	sanitizeRiverPath	5590	5604	mapgen/rivers_a.rs:261 `sanitize_river_path`	-
+M07A	gen-helpers.ts	riverPathHasRevisitedHex	5607	5615	mapgen/rivers_a.rs:283 `river_path_has_revisited_hex`	-
+M07A	gen-helpers.ts	repairRiverPathAdjacency	5618	5659	mapgen/rivers_a.rs:318 `repair_river_path_adjacency`	-
+M07A	gen-helpers.ts	mediumTributarySpacingHex	5685	5687	mapgen/rivers_a.rs:73 `medium_tributary_spacing_hex`	-
+M07A	gen-helpers.ts	mediumTributaryMinNetLen	5693	5698	mapgen/rivers_a.rs:78 `medium_tributary_min_net_len`	-
+M07A	gen-helpers.ts	mainRiverCoastMouthMaxGapForDims	5704	5708	mapgen/rivers_a.rs:90 `main_river_coast_mouth_max_gap_for_dims`	-
+M07A	gen-helpers.ts	riverPathRespectsSeaBuffer	5711	5727	mapgen/rivers_a/fields.rs:20 `river_path_respects_sea_buffer`	-
+M07A	gen-helpers.ts	canRiverDrainStep	5730	5743	mapgen/rivers_a/walk.rs:28 `can_river_drain_step`	-
+M07A	gen-helpers.ts	isRiverDrainageGoal	5745	5761	mapgen/rivers_a/walk.rs:52 `is_river_drainage_goal`	-
+M07A	gen-helpers.ts	buildSeaDistanceField	5764	5787	mapgen/cluster_compute.rs:243 `build_sea_distance_field`; mapgen/generate.rs:739 `build_sea_distance_field`	-
+M07A	gen-helpers.ts	buildOpenOceanDistanceField	5790	5817	mapgen/rivers_a/fields.rs:60 `build_open_ocean_distance_field`	-
+M07A	gen-helpers.ts	rpNow	5824	5827	nie dotyczy	profilowanie czasu
+M07A	gen-helpers.ts	rpEnsure	5853	5867	nie dotyczy	profilowanie czasu
+M07A	gen-helpers.ts	resetRiverProfileStats	5869	5871	mapgen/rivers_a/profile.rs:54 `reset_river_profile_stats`	-
+M07A	gen-helpers.ts	getRiverProfileStats	5873	5875	mapgen/rivers_a/profile.rs:60 `get_river_profile_stats`	-
+M07A	gen-helpers.ts	formatRiverProfileReport	5877	5902	mapgen/rivers_a/profile.rs:115 `format_river_profile_report`	-
+M07A	gen-helpers.ts	buildRiverFieldCache	5911	5929	mapgen/rivers_a/fields.rs:116 `build_river_field_cache`	-
+M07A	gen-helpers.ts	inferMapDimsFromHexes	5931	5940	mapgen/rivers_a/walk.rs:76 `infer_map_dims_from_hexes`	-
+M07A	gen-helpers.ts	isReliefRiverSource	5942	5944	mapgen/rivers_a/walk.rs:93 `is_relief_river_source`	-
+M07A	gen-helpers.ts	pathEndsAtSea	5947	5967	mapgen/rivers_a/walk.rs:100 `path_ends_at_sea`	-
+M07A	gen-helpers.ts	isReliefTerrain	5997	5999	mapgen/rivers_a.rs:116 `is_relief_terrain`	-
+M07A	gen-helpers.ts	canRiverFlowThrough	6012	6027	mapgen/rivers_a.rs:296 `can_river_flow_through`	-
+M07A	gen-helpers.ts	riverStepDir	6029	6031	mapgen/rivers_a/walk.rs:130 `river_step_dir`	-
+M07A	gen-helpers.ts	sameRiverDir	6033	6035	mapgen/rivers_a/walk.rs:135 `same_river_dir`	-
+M07A	gen-helpers.ts	reconstructRiverPath	6037	6050	mapgen/rivers_a/walk.rs:145 `reconstruct_river_path`	-
+M07A	gen-helpers.ts	growRiverInlandBeforeDrainage	6053	6122	mapgen/rivers_a/grow.rs:414 `grow_river_inland_before_drainage`	-
+M07A	gen-helpers.ts	riverHexDirDelta	6125	6127	mapgen/rivers_a/walk.rs:140 `river_hex_dir_delta`	-
+M07A	gen-helpers.ts	estimateLandCentroidFromSeed	6132	6165	mapgen/rivers_a/walk.rs:168 `estimate_land_centroid_from_seed`	-
+M07A	gen-helpers.ts	estimateLandCentroidFromMouth	6167	6175	mapgen/rivers_a/walk.rs:247 `estimate_land_centroid_from_mouth`	-
+M07A	gen-helpers.ts	scoreRiverStepTowardCentroid	6177	6190	mapgen/rivers_a/walk.rs:259 `score_river_step_toward_centroid`	-
+M07A	gen-helpers.ts	scoreRiverStepTowardCenterSquare	6192	6206	mapgen/rivers_a/walk.rs:282 `score_river_step_toward_center_square`	-
+M07A	gen-helpers.ts	scoreRiverStepTowardLandCenter	6208	6218	mapgen/rivers_a/walk.rs:308 `score_river_step_toward_land_center`	-
+M07B	gen-helpers.ts	riverGrowStepPassesSep	6221	6230	mapgen/rivers_a/grow.rs:222 `river_grow_step_passes_sep`	-
+M07B	gen-helpers.ts	collectCoastInlandGrowCandidates	6249	6278	mapgen/rivers_b/coast_grow.rs:44 `collect_coast_inland_grow_candidates`	-
+M07B	gen-helpers.ts	collectInlandDrainGrowCandidates	6299	6326	mapgen/rivers_a/grow.rs:321 `collect_inland_drain_grow_candidates`	-
+M07B	gen-helpers.ts	growRiverFromCoastInland	6332	6379	mapgen/rivers_b/coast_grow.rs:148 `grow_river_from_coast_inland`	-
+M07B	gen-helpers.ts	traceRiverFromCoast	6384	6424	mapgen/rivers_b/trace_coast.rs:30 `trace_river_from_coast`	-
+M07B	gen-helpers.ts	greedyRiverDrainToSea	6427	6489	mapgen/rivers_b/trace_coast.rs:116 `greedy_river_drain_to_sea`	-
+M07B	gen-helpers.ts	aStarRiverToSea	6538	6633	mapgen/rivers_b/astar.rs:104 `a_star_river_to_sea`	-
+M07B	gen-helpers.ts	findRiverMeanderStep	6636	6671	mapgen/rivers_b/meander.rs:18 `find_river_meander_step`	-
+M07B	gen-helpers.ts	injectRiverMeanders	6677	6717	mapgen/rivers_b/extend.rs:26 `inject_river_meanders`	-
+M07B	gen-helpers.ts	extendRiverToMinimumLength	6720	6751	mapgen/rivers_b/extend.rs:82 `extend_river_to_minimum_length`	-
+M07B	gen-helpers.ts	extendRiverToWybrzeze	6753	6795	mapgen/rivers_b/extend.rs:126 `extend_river_to_wybrzeze`	-
+M07B	gen-helpers.ts	finishRiverMouthAtSea	6798	6851	mapgen/rivers_b/extend.rs:184 `finish_river_mouth_at_sea`	-
+M07B	gen-helpers.ts	traceRiver	6858	6969	mapgen/rivers_b/trace.rs:35 `trace_river`	-
+M07B	gen-helpers.ts	traceRiverForGridFill	6972	7002	mapgen/rivers_b/trace.rs:209 `trace_river_for_grid_fill`	-
+M07B	gen-helpers.ts	isRiverLandTerrain	7005	7014	mapgen/relief.rs:154 `is_river_land_terrain`; mapgen/rivers_a.rs:121 `is_river_land_terrain`	-
+M07B	gen-helpers.ts	collectFoothillRiverSources	7017	7044	mapgen/rivers_b/sources.rs:17 `collect_foothill_river_sources`	-
+M07B	gen-helpers.ts	collectPlainSpringSources	7050	7073	mapgen/rivers_b/sources.rs:54 `collect_plain_spring_sources`	-
+M07B	gen-helpers.ts	collectRiverSources	7076	7091	mapgen/rivers_b/sources.rs:91 `collect_river_sources`	-
+M07B	gen-helpers.ts	capRiverQuotas	7093	7107	mapgen/rivers_b/quotas.rs:9 `cap_river_quotas`	-
+M07B	gen-helpers.ts	pickSpreadRiverSources	7110	7136	mapgen/rivers_b/sources.rs:115 `pick_spread_river_sources`	-
+M07B	gen-helpers.ts	neighborDirIndex	7139	7147	mapgen/rivers_a/grow.rs:40 `neighbor_dir_index`	-
+M07B	gen-helpers.ts	signedRiverDirDelta	7154	7157	mapgen/rivers_a/grow.rs:52 `signed_river_dir_delta`	-
+M07B	gen-helpers.ts	pathSegmentDirs	7159	7166	mapgen/rivers_a/grow.rs:62 `path_segment_dirs`	-
+M07B	gen-helpers.ts	pathSignedTurnDeltas	7168	7174	mapgen/rivers_a/grow.rs:74 `path_signed_turn_deltas`	-
+M07B	gen-helpers.ts	isRiverWindowTurnAllowed	7177	7199	mapgen/rivers_a/grow.rs:83 `is_river_window_turn_allowed`	-
+M07B	gen-helpers.ts	riverSegmentUnitVector	7202	7212	mapgen/rivers_b/turn.rs:18 `river_segment_unit_vector`	-
+M07B	gen-helpers.ts	riverPathHasSharpUTurn	7215	7223	mapgen/rivers_b/turn.rs:37 `river_path_has_sharp_u_turn`	-
+M07B	gen-helpers.ts	riverPathViolatesTurnWindow	7226	7242	mapgen/rivers_b/turn.rs:53 `river_path_violates_turn_window`	-
+M07B	gen-helpers.ts	sanitizeRiverTurnWindow	7245	7270	mapgen/rivers_b/window.rs:17 `sanitize_river_turn_window`	-
+M07B	gen-helpers.ts	canReceiveRiverYieldMark	7273	7276	mapgen/rivers_b/edges.rs:17 `can_receive_river_yield_mark`	-
+M07B	gen-helpers.ts	markRiverEdge	7278	7285	mapgen/rivers_b/edges.rs:27 `mark_river_edge`	-
+M07B	gen-helpers.ts	markRiverEdgePair	7288	7294	mapgen/rivers_b/edges.rs:51 `mark_river_edge_pair`	-
+M07B	gen-helpers.ts	riverHexCornerStep	7297	7299	mapgen/rivers_b/edges.rs:71 `river_hex_corner_step`	-
+M07B	gen-helpers.ts	walkRiverHexPerimeter	7301	7311	mapgen/rivers_b/edges.rs:81 `walk_river_hex_perimeter`	-
+M07B	gen-helpers.ts	riverCornersAlongHexEdges	7317	7343	mapgen/rivers_b/edges.rs:100 `river_corners_along_hex_edges`	-
+M07B	gen-helpers.ts	riverEdgeBetweenCorners	7346	7350	mapgen/rivers_b/edges.rs:150 `river_edge_between_corners`	-
+M07B	gen-helpers.ts	riverTransitEdgeIndices	7353	7362	mapgen/rivers_b/edges.rs:162 `river_transit_edge_indices`	-
+M07B	gen-helpers.ts	simplifyRiverRenderPath	7365	7380	mapgen/rivers_b/edges.rs:179 `simplify_river_render_path`	-
+M07B	gen-helpers.ts	markRiverTransitEdgesOnPath	7383	7399	mapgen/rivers_b/edges.rs:211 `mark_river_transit_edges_on_path`	-
+M07C	gen-helpers.ts	syncRiverEdgeBonusHexes	7405	7416	mapgen/rivers_c/path.rs:27 `sync_river_edge_bonus_hexes`	-
+M07C	gen-helpers.ts	markRiverPath	7419	7436	mapgen/rivers_c/path.rs:69 `mark_river_path`	-
+M07C	gen-helpers.ts	riverSegmentEdgeMarks	7442	7464	mapgen/rivers_c/path.rs:92 `river_segment_edge_marks`	-
+M07C	gen-helpers.ts	trimRiverPathRings	7474	7512	mapgen/rivers_c/path.rs:119 `trim_river_path_rings`	-
+M07C	gen-helpers.ts	finalizeMainRiverPath	7515	7533	mapgen/rivers_c/path.rs:163 `finalize_main_river_path`	-
+M07C	gen-helpers.ts	appendJunctionDownstreamHex	7541	7553	mapgen/rivers_c/path.rs:206 `append_junction_downstream_hex`	-
+M07C	gen-helpers.ts	tributaryTouchesOceanReachable	7560	7574	mapgen/rivers_c/path.rs:234 `tributary_touches_ocean_reachable`	-
+M07C	gen-helpers.ts	finalizeTributaryPath	7580	7603	mapgen/rivers_c/tributary.rs:104 `finalize_tributary_path`	-
+M07C	gen-helpers.ts	pathTouchesMainNetwork	7606	7617	mapgen/rivers_c/path.rs:254 `path_touches_main_network`	-
+M07C	gen-helpers.ts	trimMediumTailAlongMain	7623	7634	mapgen/rivers_a/render_trim.rs:19 `trim_medium_tail_along_main`	-
+M07C	gen-helpers.ts	isMediumJoinTargetHex	7639	7652	mapgen/rivers_c/wrap.rs:14 `is_medium_join_target_hex`	-
+M07C	gen-helpers.ts	isHexWrapTriplet	7655	7662	mapgen/rivers_c/wrap.rs:34 `is_hex_wrap_triplet`	-
+M07C	gen-helpers.ts	riverPathHasJoinHexWrap	7667	7679	mapgen/rivers_c/wrap.rs:47 `river_path_has_join_hex_wrap`	-
+M07C	gen-helpers.ts	riverPathHasBranchHexWrap	7684	7695	mapgen/rivers_c/wrap.rs:68 `river_path_has_branch_hex_wrap`	-
+M07C	gen-helpers.ts	trimMediumJoinHexWrap	7700	7716	mapgen/rivers_c/wrap.rs:87 `trim_medium_join_hex_wrap`	-
+M07C	gen-helpers.ts	trimMediumBranchHexWrap	7721	7736	mapgen/rivers_c/wrap.rs:115 `trim_medium_branch_hex_wrap`	-
+M07C	gen-helpers.ts	pickPerpDirTowardLandCenter	7739	7758	mapgen/rivers_c/perp.rs:20 `pick_perp_dir_toward_land_center`	-
+M07C	gen-helpers.ts	mainFlowDirIndex	7761	7767	mapgen/rivers_c/perp.rs:59 `main_flow_dir_index`	-
+M07C	gen-helpers.ts	perpendicularHexDirections	7770	7776	mapgen/rivers_c/perp.rs:69 `perpendicular_hex_directions`	-
+M07C	gen-helpers.ts	localMainFlowDirAt	7779	7786	mapgen/rivers_c/perp.rs:80 `local_main_flow_dir_at`	-
+M07C	gen-helpers.ts	mediumPathEndHasRiverJunction	7789	7803	mapgen/rivers_c/tributary.rs:142 `medium_path_end_has_river_junction`	-
+M07C	gen-helpers.ts	mediumEndsOrphanOnFlatLand	7806	7824	mapgen/rivers_c/tributary.rs:167 `medium_ends_orphan_on_flat_land`	-
+M07C	gen-helpers.ts	collectMediumTributaryGrowCandidates	7845	7912	mapgen/rivers_c/tributary.rs:226 `collect_medium_tributary_grow_candidates`	-
+M07C	gen-helpers.ts	growMediumTributaryFromMain	7917	7979	mapgen/rivers_c/tributary.rs:357 `grow_medium_tributary_from_main`	-
+M07C	gen-helpers.ts	mediumPathStartsOnMain	7982	7986	mapgen/rivers_c/tributary.rs:466 `medium_path_starts_on_main`	-
+M07C	gen-helpers.ts	mediumTributaryNetHexCount	7989	7995	mapgen/rivers_c/tributary.rs:474 `medium_tributary_net_hex_count`	-
+M07C	gen-helpers.ts	generateMediumTributariesFromMainRivers	8000	8073	mapgen/rivers_c/medium.rs:79 `generate_medium_tributaries_from_main_rivers`	-
+M07C	gen-helpers.ts	buildMediumRouteTargetKeys	8076	8093	mapgen/rivers_c/medium.rs:233 `build_medium_route_target_keys`	-
+M07C	gen-helpers.ts	traceMediumRiver	8096	8117	mapgen/rivers_c/medium.rs:262 `trace_medium_river`	-
+M07C	gen-helpers.ts	finalizeMediumPath	8123	8191	mapgen/rivers_c/medium.rs:296 `finalize_medium_path`	-
+M07C	gen-helpers.ts	trimMediumRenderPathAtMain	8194	8203	mapgen/rivers_a/render_trim.rs:41 `trim_medium_render_path_at_main`	-
+M07C	gen-helpers.ts	finalizeShortPath	8208	8247	mapgen/rivers_c/medium.rs:411 `finalize_short_path`	-
+M07C	gen-helpers.ts	networkDownstreamNeighbor	8249	8293	mapgen/rivers_c/tributary.rs:45 `network_downstream_neighbor`	-
+M07C	gen-helpers.ts	stripRiverMarksFromOpenSea	8296	8304	mapgen/rivers_c/trib_trace.rs:29 `strip_river_marks_from_open_sea`	-
+M07C	gen-helpers.ts	clearRiverMarks	8307	8311	mapgen/rivers_c/trib_trace.rs:43 `clear_river_marks`	-
+M07C	gen-helpers.ts	tributaryCountForLength	8317	8321	mapgen/rivers_c/trib_trace.rs:53 `tributary_count_for_length`	-
+M07C	gen-helpers.ts	aStarRiverToTarget	8324	8378	mapgen/rivers_c/trib_trace.rs:88 `a_star_river_to_target`	-
+M07C	gen-helpers.ts	findTributarySource	8380	8406	mapgen/rivers_c/trib_trace.rs:174 `find_tributary_source`	-
+M07C	gen-helpers.ts	traceTributary	8408	8428	mapgen/rivers_c/trib_trace.rs:215 `trace_tributary`	-
+M07C	gen-helpers.ts	addTributariesForMainRiver	8430	8483	mapgen/rivers_c/trib_trace.rs:245 `add_tributaries_for_main_river`	-
+M07D	gen-helpers.ts	riverCoverageCellSize	8493	8498	mapgen/rivers_d.rs:54 `river_coverage_cell_size`	-
+M07D	gen-helpers.ts	riverTributaryCellSize	8504	8509	mapgen/rivers_d.rs:66 `river_tributary_cell_size`	-
+M07D	gen-helpers.ts	landHexesByCoverageCell	8511	8524	mapgen/generate.rs:754 `land_hexes_by_coverage_cell`; mapgen/relief.rs:168 `land_hexes_by_coverage_cell`	-
+M07D	gen-helpers.ts	cellHasRiverHex	8541	8550	mapgen/rivers_d.rs:102 `cell_has_river_hex`	-
+M07D	gen-helpers.ts	coverageCellIndex	8552	8554	mapgen/rivers_d.rs:109 `coverage_cell_index`	-
+M07D	gen-helpers.ts	isSparseMainCoverageCell	8556	8564	mapgen/rivers_d.rs:119 `is_sparse_main_coverage_cell`	-
+M07D	gen-helpers.ts	collectRiverHexKeys	8566	8572	mapgen/rivers_d.rs:139 `collect_river_hex_keys`	-
+M07D	gen-helpers.ts	collectPathHexKeysForKinds	8575	8587	mapgen/rivers_d.rs:149 `collect_path_hex_keys_for_kinds`	-
+M07D	gen-helpers.ts	isNonMainRiverKind	8589	8591	mapgen/rivers_d.rs:131 `is_non_main_river_kind`	-
+M07D	gen-helpers.ts	buildOceanReachableRiverHexKeys	8594	8637	mapgen/rivers_d.rs:181 `build_ocean_reachable_river_hex_keys`	-
+M07D	gen-helpers.ts	verifyRiverNetworkConnectivity	8640	8655	mapgen/rivers_d/checks.rs:37 `verify_river_network_connectivity`	-
+M07D	gen-helpers.ts	pruneOrphanRiverPaths	8660	8715	mapgen/rivers_d/prune.rs:80 `prune_orphan_river_paths`	-
+M07D	gen-helpers.ts	pathReachesRealSea	8725	8735	mapgen/rivers_d/prune.rs:139 `path_reaches_real_sea`	-
+M07D	gen-helpers.ts	pruneRiversNotReachingRealSea	8745	8764	mapgen/rivers_d/prune.rs:159 `prune_rivers_not_reaching_real_sea`	-
+M07D	gen-helpers.ts	ensureRiverOutlets	8771	8785	mapgen/rivers_d/prune.rs:210 `ensure_river_outlets`	-
+M07D	gen-helpers.ts	scrubStrayRiverHexMarks	8788	8794	mapgen/rivers_d/prune.rs:199 `scrub_stray_river_hex_marks`	-
+M07D	gen-helpers.ts	riverEdgeMarkedBoth	8797	8804	mapgen/rivers_d/checks.rs:55 `river_edge_marked_both`	-
+M07D	gen-helpers.ts	checkRiverEdgeContinuity	8813	8839	mapgen/rivers_d/checks.rs:70 `check_river_edge_continuity`	-
+M07D	gen-helpers.ts	checkTributaryJunctions	8846	8891	mapgen/rivers_d/checks.rs:111 `check_tributary_junctions`	-
+M07D	gen-helpers.ts	pruneInvalidShortRiverPaths	8894	8934	mapgen/rivers_d/prune.rs:228 `prune_invalid_short_river_paths`	-
+M07D	gen-helpers.ts	pruneInvalidMediumRiverPaths	8937	9017	mapgen/rivers_d/prune.rs:306 `prune_invalid_medium_river_paths`	-
+M07D	gen-helpers.ts	checkNoRiverRings	9024	9054	mapgen/rivers_d/checks.rs:176 `check_no_river_rings`	-
+M07D	gen-helpers.ts	countRiverOutletsToSea	9056	9070	mapgen/rivers_d/checks.rs:214 `count_river_outlets_to_sea`	-
+M07D	gen-helpers.ts	medianRiverPathLength	9072	9087	mapgen/rivers_d/checks.rs:236 `median_river_path_length`	-
+M07D	gen-helpers.ts	collectRiverPathHexKeys	9089	9095	mapgen/rivers_d.rs:168 `collect_river_path_hex_keys`	-
+M07D	gen-helpers.ts	rankNetworkJunctionCandidates	9097	9124	mapgen/rivers_d/grid.rs:44 `rank_network_junction_candidates`	-
+M07D	gen-helpers.ts	nearestRiverHexDistance	9196	9211	mapgen/rivers_a/grow.rs:200 `nearest_river_hex_distance`	-
+M07D	gen-helpers.ts	isPathTooCloseToRiverHexes	9214	9234	mapgen/rivers_d/grid.rs:90 `is_path_too_close_to_river_hexes`	-
+M07D	gen-helpers.ts	cellHasRiverSourceInCell	9237	9247	mapgen/rivers_d/grid.rs:115 `cell_has_river_source_in_cell`	-
+M07D	gen-helpers.ts	pathHasValidRiverOutlet	9254	9267	mapgen/rivers_d/grid.rs:125 `path_has_valid_river_outlet`	-
+M07D	gen-helpers.ts	buildGridRouteCandidates	9310	9385	mapgen/rivers_d/grid.rs:220 `build_grid_route_candidates`	-
+M07D	gen-helpers.ts	pickPhase2Route	9388	9396	mapgen/rivers_d/grid.rs:385 `pick_phase2_route`	-
+M07D	gen-helpers.ts	pickGeographicLongestRoute	9399	9414	mapgen/rivers_d/grid.rs:401 `pick_geographic_longest_route`	-
+M07D	gen-helpers.ts	collectMassCoastalLandKeys	9417	9427	mapgen/rivers_d/coast_gap.rs:98 `collect_mass_coastal_land_keys`	-
+M07D	gen-helpers.ts	collectMassOceanCoastalLandKeys	9430	9450	mapgen/rivers_d/coast_gap.rs:113 `collect_mass_ocean_coastal_land_keys`	-
+M07D	gen-helpers.ts	buildCoastalAdjacency	9453	9465	mapgen/rivers_d/coast_gap.rs:137 `build_coastal_adjacency`	-
+M07D	gen-helpers.ts	largestCoastalComponent	9468	9491	mapgen/rivers_d/coast_gap.rs:157 `largest_coastal_component`	-
+M07D	gen-helpers.ts	coveredCoastalKeysFromMainRivers	9494	9519	mapgen/rivers_d/coast_gap.rs:197 `covered_coastal_keys_from_main_rivers`	-
+M07D	gen-helpers.ts	coastalMouthDistances	9522	9546	mapgen/rivers_d/coast_gap.rs:234 `coastal_mouth_distances`	-
+M07D	gen-helpers.ts	worstCoastalMouthGap	9548	9562	mapgen/rivers_d/coast_gap.rs:268 `worst_coastal_mouth_gap`	-
+M07D	gen-helpers.ts	farthestUncoveredCoastalHexes	9565	9574	mapgen/rivers_d/coast_gap.rs:289 `farthest_uncovered_coastal_hexes`	-
+M07D	gen-helpers.ts	worstMainRiverCoastMouthGapOnMass	9577	9598	mapgen/rivers_d/coast_gap.rs:318 `worst_main_river_coast_mouth_gap_on_mass`	-
+M07D	gen-helpers.ts	topUpMainRiverCoastMouthGapsOnce	9601	9677	mapgen/rivers_d/coast_gap.rs:511 `top_up_main_river_coast_mouth_gaps_once`	-
+M07D	gen-helpers.ts	topUpMainRiverCoastMouthGaps	9680	9709	mapgen/rivers_d/coast_gap.rs:620 `top_up_main_river_coast_mouth_gaps`	-
+M07E1	gen-helpers.ts	refillMainRiverCoastMouthGapsOnMap	9715	9794	mapgen/rivers_e1/place.rs:322 `refill_main_river_coast_mouth_gaps_on_map`	-
+M07E1	gen-helpers.ts	setMassRiverTargets	9796	9803	mapgen/rivers_e1/place.rs:72 `set_mass_river_targets`	-
+M07E1	gen-helpers.ts	collectCoastMouthCandidates	9806	9821	mapgen/rivers_e1/place.rs:81 `collect_coast_mouth_candidates`	-
+M07E1	gen-helpers.ts	tryPlaceMainRiverAtMouth	9824	9871	mapgen/rivers_d/coast_gap.rs:393 `try_place_main_river_at_mouth`	-
+M07E1	gen-helpers.ts	tryPlaceMainRiverFromCoast	9874	9907	mapgen/rivers_e1/place.rs:211 `try_place_main_river_from_coast`	-
+M07E1	gen-helpers.ts	tryPlaceGridSource	9909	9952	mapgen/rivers_e1/place.rs:234 `try_place_grid_source`	-
+M07E1	gen-helpers.ts	landMassHasMainRiver	9955	9968	mapgen/rivers_e1.rs:43 `land_mass_has_main_river`	-
+M07E1	gen-helpers.ts	cellHasMainRiverSource	9971	9983	mapgen/rivers_e1.rs:64 `cell_has_main_river_source`	-
+M07E1	gen-helpers.ts	cellHasMainRiver	9986	9992	mapgen/rivers_e1.rs:85 `cell_has_main_river`	-
+M07E1	gen-helpers.ts	cellHasRiverSource	9995	10001	mapgen/rivers_e1.rs:95 `cell_has_river_source`	-
+M07E1	gen-helpers.ts	isTooCloseToRiverSource	10003	10015	mapgen/rivers_c/trib_trace.rs:65 `is_too_close_to_river_source`	-
+M07E1	gen-helpers.ts	minLandHexesForRiverCell	10017	10019	mapgen/rivers_e1.rs:101 `min_land_hexes_for_river_cell`	-
+M07E1	gen-helpers.ts	riverProximityMaxDist	10024	10026	mapgen/rivers_e1.rs:109 `river_proximity_max_dist`	-
+M07E1	gen-helpers.ts	riverProximityEnforceTarget	10029	10032	mapgen/rivers_e1.rs:114 `river_proximity_enforce_target`	-
+M07E1	gen-helpers.ts	riverTraceBudgetForSeaDist	10035	10046	mapgen/rivers_d/coast_gap.rs:83 `river_trace_budget_for_sea_dist`	-
+M07E1	gen-helpers.ts	isPangeaSingleMass	10049	10051	mapgen/rivers_e1/perf.rs:51 `is_pangea_single_mass`	-
+M07E1	gen-helpers.ts	buildRiverPerfCtx	10063	10076	mapgen/rivers_e1/perf.rs:56 `build_river_perf_ctx`	-
+M07E1	gen-helpers.ts	riverRoundProfile	10085	10094	mapgen/rivers_e1/perf.rs:75 `river_round_profile`	-
+M07E1	gen-helpers.ts	idleBreakLimit	10096	10101	mapgen/rivers_e1/perf.rs:92 `idle_break_limit`	-
+M07E1	gen-helpers.ts	massRiverCoveragePasses	10104	10118	mapgen/rivers_e1/perf.rs:113 `mass_river_coverage_passes`	-
+M07E1	gen-helpers.ts	riverProximityMaxRounds	10120	10130	mapgen/rivers_e1/perf.rs:123 `river_proximity_max_rounds`	-
+M07E1	gen-helpers.ts	effectiveTopUpPasses	10132	10139	mapgen/rivers_e1/perf.rs:141 `effective_top_up_passes`	-
+M07E1	gen-helpers.ts	effectiveFeederPasses	10141	10148	mapgen/rivers_e1/perf.rs:152 `effective_feeder_passes`	-
+M07E1	gen-helpers.ts	riverAggressivePerf	10151	10153	mapgen/rivers_e1/perf.rs:163 `river_aggressive_perf`	-
+M07E1	gen-helpers.ts	pangeaBootstrapRiverTarget	10156	10162	mapgen/rivers_e1/perf.rs:168 `pangea_bootstrap_river_target`	-
+M07E1	gen-helpers.ts	pangeaMaxGridCellsToProcess	10165	10172	mapgen/rivers_e1/perf.rs:181 `pangea_max_grid_cells_to_process`	-
+M07E1	gen-helpers.ts	pangeaBootstrapMaxConsecutiveFails	10175	10177	mapgen/rivers_e1/perf.rs:191 `pangea_bootstrap_max_consecutive_fails`	-
+M07E1	gen-helpers.ts	pangeaBootstrapMouthMinSep	10180	10185	mapgen/rivers_e1/perf.rs:196 `pangea_bootstrap_mouth_min_sep`	-
+M07E1	gen-helpers.ts	pangeaCoastRiverGrowthCap	10188	10193	mapgen/rivers_e1/perf.rs:208 `pangea_coast_river_growth_cap`	-
+M07E1	gen-helpers.ts	riverGridCellAvgSeaDist	10196	10204	mapgen/rivers_e1/proximity.rs:25 `river_grid_cell_avg_sea_dist`	-
+M07E1	gen-helpers.ts	ensurePangeaInteriorMainRivers	10210	10278	mapgen/rivers_e1/interior.rs:36 `ensure_pangea_interior_main_rivers`	-
+M07E1	gen-helpers.ts	addPathKeysToSet	10280	10282	mapgen/rivers_d/coast_gap.rs:76 `add_path_keys_to_set`	-
+M07E1	gen-helpers.ts	dryPatchEnforceMaxRounds	10284	10289	mapgen/rivers_e1/proximity.rs:37 `dry_patch_enforce_max_rounds`	-
+M07E1	gen-helpers.ts	proximityMopRounds	10291	10296	mapgen/rivers_e1/proximity.rs:47 `proximity_mop_rounds`	-
+M07E1	gen-helpers.ts	cellEligibleForRiverPlacement	10299	10305	mapgen/rivers_e1/proximity.rs:57 `cell_eligible_for_river_placement`	-
+M07E1	gen-helpers.ts	isRiverProximityWalkTerrain	10308	10310	mapgen/rivers_e1/proximity.rs:68 `is_river_proximity_walk_terrain`	-
+M07E1	gen-helpers.ts	computeRiverProximityStats	10313	10364	mapgen/rivers_e1/proximity.rs:95 `compute_river_proximity_stats`	-
+M07E1	gen-helpers.ts	maxLandHexDistanceToRiver	10367	10374	mapgen/rivers_e1/proximity.rs:186 `max_land_hex_distance_to_river`	-
+M07E1	gen-helpers.ts	findFarthestLandFromRiver	10377	10382	mapgen/rivers_e1/proximity.rs:195 `find_farthest_land_from_river`	-
+M07E1	gen-helpers.ts	trySubdivideDryPatch	10385	10401	mapgen/rivers_e1/interior.rs:155 `try_subdivide_dry_patch`	-
+M07E1	gen-helpers.ts	assertRiverGridCoverage	10404	10430	mapgen/rivers_e1/proximity.rs:217 `assert_river_grid_coverage`	-
+M07E1	gen-helpers.ts	riverGridCoverageRatio	10433	10462	mapgen/rivers_e1/proximity.rs:254 `river_grid_coverage_ratio`	-
+M07E1	gen-helpers.ts	countRiverGridCellsNeeded	10464	10471	mapgen/rivers_e1/proximity.rs:307 `count_river_grid_cells_needed`	-
+M07E1	gen-helpers.ts	expandRiverSourceCandidates	10473	10492	mapgen/rivers_e1/place.rs:108 `expand_river_source_candidates`	-
+M07E1	gen-helpers.ts	bfsNearestRiverHexOnLowland	10495	10529	mapgen/rivers_e1/proximity.rs:322 `bfs_nearest_river_hex_on_lowland`	-
+M07E1	gen-helpers.ts	bfsLowlandRiverPath	10532	10576	mapgen/rivers_e2.rs:92 `bfs_lowland_river_path`	-
+M07E1	gen-helpers.ts	tryForceCellRiverConnection	10581	10668	mapgen/rivers_e2.rs:359 `try_force_cell_river_connection`	-
+M07E1	gen-helpers.ts	isDryLandWithoutRiver	10674	10676	mapgen/rivers_e2.rs:155 `is_dry_land_without_river`	-
+M07E1	gen-helpers.ts	isDryLowlandPatchHex	10679	10683	mapgen/rivers_e2.rs:160 `is_dry_lowland_patch_hex`	-
+M07E2	gen-helpers.ts	maxDryLowlandPatchSize	10686	10713	mapgen/rivers_e2.rs:204 `max_dry_lowland_patch_size`	-
+M07E2	gen-helpers.ts	tryDrainDryPatchFromRelief	10716	10784	mapgen/rivers_e2.rs:520 `try_drain_dry_patch_from_relief`	-
+M07E2	gen-helpers.ts	tryForceRiverThroughDryPatch	10787	10832	mapgen/rivers_e2.rs:627 `try_force_river_through_dry_patch`	-
+M07E2	gen-helpers.ts	fillDryLowlandPatches	10834	10892	mapgen/rivers_e2.rs:691 `fill_dry_lowland_patches`	-
+M07E2	gen-helpers.ts	enforceMaxDryLowlandPatches	10895	10921	mapgen/rivers_e2.rs:809 `enforce_max_dry_lowland_patches`	-
+M07E2	gen-helpers.ts	findAllOversizedDryLandPatches	10923	10951	mapgen/rivers_e2.rs:224 `find_all_oversized_dry_land_patches`	-
+M07E2	gen-helpers.ts	findLargestDryLowlandPatch	10953	10979	mapgen/rivers_e2.rs:251 `find_largest_dry_lowland_patch`	-
+M07E2	gen-helpers.ts	enforceHardRiverGridStarts	10981	11145	mapgen/rivers_e2/generate.rs:389 `enforce_hard_river_grid_starts`	-
+M07E2	gen-helpers.ts	listUnfilledRiverGridCells	11148	11166	mapgen/rivers_e2/generate.rs:340 `list_unfilled_river_grid_cells`	-
+M07E2	gen-helpers.ts	ensureRiverGridAndProximity	11172	11268	mapgen/rivers_e2/generate.rs:658 `ensure_river_grid_and_proximity`	-
+M07E2	gen-helpers.ts	bootstrapMainRiversFromCoast	11271	11359	mapgen/rivers_e2/generate.rs:808 `bootstrap_main_rivers_from_coast`	-
+M07E2	gen-helpers.ts	generatePhase1MainRivers	11362	11495	mapgen/rivers_e2/generate.rs:1199 `generate_phase1_main_rivers`	-
+M07E2	gen-helpers.ts	generatePhase3ShortRivers	11498	11545	mapgen/rivers_e2/generate.rs:1370 `generate_phase3_short_rivers`	-
+M07E2	gen-helpers.ts	ensureMassRiverGridCoverage	11547	11676	mapgen/rivers_e2/generate.rs:1000 `ensure_mass_river_grid_coverage`	-
+M07E2	gen-helpers.ts	generateRivers	11683	11930	mapgen/rivers_e2/generate.rs:1659 `generate_rivers`	-
+M07E2	gen-helpers.ts	topUpRiverGridCoverage	11935	12081	mapgen/rivers_e2/topup.rs:73 `top_up_river_grid_coverage`	-
+M08	gen-helpers.ts	placeDeposits	12224	12280	mapgen/deposits.rs:392 `place_deposits`	-
+M08	gen-helpers.ts	depositRuleById	12290	12294	mapgen/deposits.rs:494 `deposit_rule_by_id`	-
+M08	gen-helpers.ts	hexCarriesDepositType	12296	12301	mapgen/deposits.rs:502 `hex_carries_deposit_type`	-
+M08	gen-helpers.ts	cellCarriesDepositType	12303	12313	mapgen/deposits.rs:519 `cell_carries_deposit_type`	-
+M08	gen-helpers.ts	nakladkaBlocksDepositSpawn	12316	12318	mapgen/deposits.rs:362 `nakladka_blocks_deposit_spawn`	-
+M08	gen-helpers.ts	hexCanAcceptDeposit	12320	12327	mapgen/deposits.rs:537 `hex_can_accept_deposit`	-
+M08	gen-helpers.ts	applyDepositToHex	12329	12339	mapgen/deposits.rs:367 `apply_deposit_to_hex`	-
+M08	gen-helpers.ts	forceDepositOnHex	12341	12343	mapgen/deposits.rs:556 `force_deposit_on_hex`	-
+M08	gen-helpers.ts	prepareTerrainForDeposit	12345	12375	mapgen/deposits.rs:566 `prepare_terrain_for_deposit`	-
+M08	gen-helpers.ts	pickDepositBootstrapHex	12377	12406	mapgen/deposits.rs:586 `pick_deposit_bootstrap_hex`	-
+M08	gen-helpers.ts	forceDepositInCell	12408	12421	mapgen/deposits.rs:644 `force_deposit_in_cell`	-
+M08	gen-helpers.ts	pickDepositForceHex	12423	12445	mapgen/deposits.rs:615 `pick_deposit_force_hex`	-
+M08	gen-helpers.ts	cellHasForest	12447	12455	mapgen/deposits.rs:667 `cell_has_forest`	-
+M08	gen-helpers.ts	depositGridCoverageRatio	12457	12474	mapgen/deposits.rs:676 `deposit_grid_coverage_ratio`	-
+M08	gen-helpers.ts	ensureDepositGridCoverage	12479	12536	mapgen/coverage.rs:51 `ensure_deposit_grid_coverage`	-
+M08	gen-helpers.ts	forestGridCoverageRatio	12538	12553	mapgen/coverage.rs:117 `forest_grid_coverage_ratio`	-
+M08	gen-helpers.ts	ensureForestGridCoverage	12558	12601	mapgen/coverage.rs:145 `ensure_forest_grid_coverage`	-
+M08	gen-helpers.ts	stripDepositsFromWater	12608	12618	mapgen/coverage.rs:203 `strip_deposits_from_water`	-
+M08	gen-helpers.ts	relocateForestHorses	12634	12669	mapgen/coverage.rs:237 `relocate_forest_horses`	-
+M08	gen-helpers.ts	countDepositsOnWater	12672	12679	mapgen/coverage.rs:299 `count_deposits_on_water`	-
+M13	gen-helpers.ts	computeStartPositions	12705	12771	mapgen/starts.rs:47 `compute_start_positions`	-
+M18	generator.ts	generateMap	150	764	mapgen/generate.rs:765 `generate`	-
+M02	generator.ts	normMenuLabel	798	800	wchłonięte	wchłonięte w `rozmiar_from_menu_label` (params.rs)
+M02	generator.ts	rozmiarFromMenuLabel	806	815	mapgen/params.rs:254 `rozmiar_from_menu_label`	-
+M02	generator.ts	rozmiarToDims	817	820	mapgen/params.rs:267 `rozmiar_to_dims`	-
+M02	generator.ts	menuLabelToDims	823	825	mapgen/params.rs:273 `menu_label_to_dims`	-
+M18	generator.ts	generujSwiat	837	851	playable_map_gen.rs:257 `session_generated_world`	losowanie seeda 0 w playable.rs
+M16	improvement-build.ts	stripImprovementsWhenForestRemoved	219	221	improvement_build.rs:295 `strip_improvements_when_forest_removed`	-
+M16	improvement-build.ts	isLegacyFarmOnForestLayer	262	265	improvement_build.rs:305 `is_legacy_farm_on_forest_layer`	-
+M16	improvement-build.ts	stripLegacyFarmOnForest	268	274	improvement_build.rs:313 `strip_legacy_farm_on_forest`	-
+M16	improvement-build.ts	planLegacyFarmOnForestRemoval	319	342	improvement_build.rs:352 `plan_legacy_farm_on_forest_removal`	-
+M16	improvement-build.ts	removeLegacyFarmsOnForest	354	368	improvement_build.rs:407 `remove_legacy_farms_on_forest`	-
+M16	improvement-build.ts	isFarmBaseTerrain	394	397	improvement_build.rs:429 `is_farm_base_terrain`	-
+M16	improvement-build.ts	isStadninaBlockedOnForest	421	423	improvement_build.rs:437 `is_stadnina_blocked_on_forest`	-
+M16	improvement-build.ts	isImprovementBlockedOnForest	484	489	improvement_build.rs:442 `is_improvement_blocked_on_forest`	-
+M16	improvement-build.ts	getImprovementForestBlockHint	504	508	improvement_build.rs:457 `get_improvement_forest_block_hint`	-
+M16	improvement-build.ts	isOwceBaseTerrain	523	527	improvement_build.rs:470 `is_owce_base_terrain`	-
+M16	improvement-build.ts	improvementsReplacedByBuild	585	612	improvement_build.rs:514 `improvements_replaced_by_build`	-
+M16	improvement-build.ts	existingAfterSimulatedRemoval	614	620	improvement_build.rs:549 `existing_after_simulated_removal`	-
+M16	improvement-build.ts	computeImprovementBuildImpact	627	669	improvement_build.rs:558 `compute_improvement_build_impact`	-
+M16	improvement-build.ts	formatImprovementBuildImpactList	672	681	improvement_build.rs:601 `format_improvement_build_impact_list`	-
+M16	improvement-build.ts	isMineImprovementKey	727	729	improvement_build.rs:619 `is_mine_improvement_key`	-
+M16	improvement-build.ts	isImprovementVisibleInBuildPanel	735	742	improvement_build.rs:857 `is_improvement_visible_in_build_panel`	-
+M16	improvement-build.ts	isTarasyCiv	745	750	improvement_build.rs:624 `is_tarasy_civ`	-
+M16	improvement-build.ts	hasBlockingDepositForFarm	753	757	improvement_build.rs:634 `has_blocking_deposit_for_farm`	-
+M16	improvement-build.ts	hexHasRudaDeposit	760	764	nie dotyczy	w pinie bez wołających
+M16	improvement-build.ts	hexHasClayDeposit	767	770	improvement_build.rs:639 `hex_has_clay_deposit`	-
+M16	improvement-build.ts	hexHasDepositReserve	773	777	improvement_build.rs:675 `hex_has_deposit_reserve`	-
+M16	improvement-build.ts	depositAllowsPlayerImprovement	780	815	improvement_build.rs:683 `deposit_allows_player_improvement`	-
+M16	improvement-build.ts	canAddFoodLayer	818	848	improvement_build.rs:707 `can_add_food_layer`	-
+M16	improvement-build.ts	keysOnPlacedHex	850	853	improvement_build.rs:1011 `keys_on_placed_hex`	-
+M16	improvement-build.ts	getHexLayers	855	869	improvement_build.rs:1156 `hex_layers`	-
+M16	improvement-build.ts	isFoodKey	871	873	improvement_build.rs:485 `is_food_layer_key`	-
+M16	improvement-build.ts	buildPlacedImprovementsMap	875	890	improvement_build.rs:1156 `hex_layers`	wchłonięte
+M16	improvement-build.ts	hexNeighbors	892	898	improvement_build.rs:1025 `hex_neighbors`	-
+M16	improvement-build.ts	builtStudHexKeys	904	914	BRAK	-
+M16	improvement-build.ts	hasBuiltOwnStudNeighbor	922	932	BRAK	-
+M16	improvement-build.ts	buildRiverHexSet	934	940	improvement_build.rs:1037 `Qualifier`	wchłonięte: pole river_hex_set
+M16	improvement-build.ts	isHexNearRiver	950	965	improvement_build.rs:1128 `is_river_adjacent`	-
+M16	improvement-build.ts	readWorkCost	969	972	improvement_build.rs:987 `read_work_cost`	-
+M16	improvement-build.ts	hasAnimalDeposit	981	983	improvement_build.rs:745 `has_animal_deposit`	-
+M16	improvement-build.ts	hexZloze	985	987	improvement_build.rs:152 `BuildHex`	wchłonięte: pole zloze
+M16	improvement-build.ts	roadAdjacencyOk	993	1009	improvement_build.rs:1097 `is_road_qualified`	-
+M16	improvement-build.ts	roadBuildBlockReason	1015	1026	improvement_build.rs:1192 `road_build_block_reason`	-
+M16	improvement-build.ts	createQualifier	1028	1272	improvement_build.rs:1037 `Qualifier`	reguły w qualifies; bez warunku sąsiedniej stadniny
+M16	improvement-build.ts	buildImprovementQualifier	1275	1281	improvement_build.rs:1051 `build_improvement_qualifier`	-
+M16	improvement-build.ts	galleryTerrainEligible	1287	1355	improvement_build.rs:1412 `gallery_terrain_eligible`	-
+M16	improvement-build.ts	galleryComboEligible	1358	1376	improvement_build.rs:1453 `gallery_combo_eligible`	-
+M16	improvement-build.ts	galleryComboShowModel	1382	1398	improvement_build.rs:1477 `gallery_combo_show_model`	-
+M16	improvement-build.ts	scanForestPlacement	1421	1466	improvement_build.rs:1515 `scan_forest_placement`	-
+M16	improvement-build.ts	getForestBuildBlockReason	1473	1511	improvement_build.rs:1583 `get_forest_build_block_reason`	-
+M16	improvement-build.ts	buildCandidateHexKeys	1523	1548	improvement_build.rs:1654 `create_improvement_build_api`	wchłonięte; margines stały 1 (4 używa tylko brakujący komunikat stadniny)
+M16	improvement-build.ts	isHexInPlayerTerritoryForState	1551	1556	improvement_build.rs:1084 `in_player_territory`	-
+M16	improvement-build.ts	getStadninaBuildBlockReason	1563	1603	BRAK	-
+M16	improvement-build.ts	createImprovementBuildApi	1613	1742	improvement_build.rs:1654 `create_improvement_build_api`	-
+M15	improvement-build.ts	collectRoadKeys	1745	1751	roads.rs:97 `collect_road_keys`	-
+-	map-attack-city.ts	armyLeaderForSelection	50	64	BRAK	-
+-	map-attack-city.ts	adjacentPlayerAttackers	66	80	BRAK	-
+-	map-attack-city.ts	resolveAttacker	82	103	BRAK	-
+-	map-attack-city.ts	resolveEnemyCityClick	106	180	BRAK	-
+-	mapGenAsync.ts	yieldMain	16	16	nie dotyczy	oddanie wątku przeglądarki
+-	mapGenAsync.ts	generujSwiatAsync	19	32	nie dotyczy	Web Worker + fallback; w Rust wywołanie bezpośrednie
+-	mapGenAsync.ts	generujSwiatInWorker	34	84	nie dotyczy	j.w.
+-	mapGenAsync.ts	generujSwiatOnMainWithYields	87	98	nie dotyczy	j.w.
+-	mapGenProgress.ts	reportMapGenPhase	33	47	nie dotyczy	pasek postępu
+-	mapGenProgress.ts	createMapGenTimer	70	101	nie dotyczy	pomiar czasu faz
+M17	mapSnapshot.ts	emptySparse	92	94	map_snapshot.rs:196 `empty`	-
+M17	mapSnapshot.ts	serializeMapForSave	204	298	map_snapshot.rs:318 `serialize_map_for_save`	-
+M17	mapSnapshot.ts	buildGameMapFromSnapshot	301	352	map_snapshot.rs:463 `build_game_map_from_snapshot`	-
+M17	mapSnapshot.ts	isValidMapSnapshot	365	404	map_snapshot.rs:613 `is_valid_map_snapshot`	-
+-	minimap.ts	hexFogState	87	95	BRAK	-
+-	minimap.ts	isMinimapMarkerVisible	98	116	BRAK	-
+-	minimap.ts	computeViewport	121	141	BRAK	-
+-	minimap.ts	ensureMinimapCache	153	165	BRAK	-
+-	minimap.ts	getMinimapData	176	264	BRAK	-
+M02	newGameMapDefaults.ts	normLabel	56	58	mapgen/params.rs:47 `norm_pl_menu_label`	alias normPlMenuLabel
+M02	newGameMapDefaults.ts	mapSizeLabelFromDims	61	69	mapgen/params.rs:305 `map_size_label_from_dims`	-
+M02	newGameMapDefaults.ts	mapSizeLabelFromMenuLabel	71	74	mapgen/params.rs:322 `map_size_label_from_menu_label`	-
+M02	newGameMapDefaults.ts	aktywneTypyFromMapLabel	77	80	mapgen/params.rs:432 `aktywne_typy_from_map_label`	-
+M02	newGameMapDefaults.ts	defaultRywaleFromMapLabel	85	96	mapgen/params.rs:438 `default_rywale_from_map_label`	-
+M02	newGameMapDefaults.ts	rywaleMenuForMapLabel	109	122	mapgen/params.rs:448 `rywale_menu_for_map_label`	-
+M02	newGameMapDefaults.ts	typSwiataFromMenuLabel	125	128	mapgen/params.rs:479 `typ_swiata_from_menu_label`	-
+M02	newGameMapDefaults.ts	normQualityLabel	144	151	mapgen/params.rs:65 `norm_quality_label`	-
+M02	newGameMapDefaults.ts	qualityTierFromLabel	154	159	mapgen/params.rs:551 `quality_tier_from_label`	-
+M02	newGameMapDefaults.ts	qualityTierToLabel	161	165	mapgen/params.rs:565 `quality_tier_to_label`	-
+M02	newGameMapDefaults.ts	bundledMapQualityPreset	177	179	mapgen/params.rs:582 `bundled_map_quality_preset`	-
+M02	newGameMapDefaults.ts	bundledMapQualityFromLabel	182	184	mapgen/params.rs:590 `bundled_map_quality_from_label`	-
+M02	newGameMapDefaults.ts	isLargeMapMenuLabel	187	190	mapgen/params.rs:595 `is_large_map_menu_label`	-
+M02	newGameMapDefaults.ts	densityTierFromLabel	197	202	mapgen/params.rs:606 `density_tier_from_label`	-
+M02	newGameMapDefaults.ts	densityTierToLabel	204	208	mapgen/params.rs:620 `density_tier_to_label`	-
+M02	newGameMapDefaults.ts	worldGenerationPresetFromLabels	227	242	mapgen/params.rs:657 `world_generation_preset_from_labels`	-
+M02	newGameMapDefaults.ts	densityMultiplier	245	247	mapgen/params.rs:680 `density_multiplier`	-
+M02	newGameMapDefaults.ts	maxRiversFromDensity	250	252	mapgen/params.rs:685 `max_rivers_from_density`	-
+M02	newGameMapDefaults.ts	maxRiversForMapAndDensity	264	271	mapgen/params.rs:695 `max_rivers_for_map_and_density`	-
+M02	newGameMapDefaults.ts	riverMinPathLengthForTier	274	278	mapgen/params.rs:708 `river_min_path_length_for_tier`	-
+M02	newGameMapDefaults.ts	riverGridCellSizeForTier	281	285	mapgen/params.rs:713 `river_grid_cell_size_for_tier`	-
+M02	newGameMapDefaults.ts	riverGridTraceMinLen	298	301	mapgen/params.rs:722 `river_grid_trace_min_len`	-
+M02	newGameMapDefaults.ts	riverMapAreaScale	306	308	mapgen/params.rs:733 `river_map_area_scale`	-
+M02	newGameMapDefaults.ts	clamp	333	335	mapgen/params.rs:763 `clamp`	-
+M02	newGameMapDefaults.ts	resolveRiverMapParams	338	390	mapgen/params.rs:784 `resolve_river_map_params`	-
+M02	newGameMapDefaults.ts	resolveRiverTraceForMap	392	404	mapgen/params.rs:880 `resolve_river_trace_for_map`	-
+M02	newGameMapDefaults.ts	riverTraceLimitsForMap	407	416	mapgen/params.rs:892 `river_trace_limits_for_map`	-
+M02	newGameMapDefaults.ts	desertNoiseThresholdFromTier	422	424	mapgen/params.rs:916 `desert_noise_threshold_from_tier`	-
+M02	newGameMapDefaults.ts	forestNoiseThresholdFromTier	427	429	mapgen/params.rs:921 `forest_noise_threshold_from_tier`	-
+M02	newGameMapDefaults.ts	mountainNoiseThresholdFromTier	432	434	mapgen/params.rs:928 `mountain_noise_threshold_from_tier`	-
+M02	newGameMapDefaults.ts	highlandNoiseThresholdFromTier	437	439	mapgen/params.rs:933 `highland_noise_threshold_from_tier`	-
+M02	newGameMapDefaults.ts	defaultLandFractionPercentForTyp	471	477	mapgen/params.rs:979 `default_land_fraction_percent_for_typ`	-
+M02	newGameMapDefaults.ts	resolveLandFraction	479	484	mapgen/params.rs:996 `resolve_land_fraction`	-
+M02	newGameMapDefaults.ts	scaleMaxRiversForLand	486	495	mapgen/params.rs:1007 `scale_max_rivers_for_land`	-
+M02	newGameMapDefaults.ts	resolveWorldGenNumbers	497	525	mapgen/params.rs:1029 `resolve_world_gen_numbers`	-
+M02	newGameMapDefaults.ts	clampMiastaPanstwaCount	539	544	mapgen/params.rs:1065 `clamp_miasta_panstwa_count`	-
+M02	newGameMapDefaults.ts	maxCivTypesForStartEpoch	550	555	mapgen/params.rs:1085 `max_civ_types_for_start_epoch`	-
+M02	newGameMapDefaults.ts	clampTypyTripleToEpoch	557	572	mapgen/params.rs:1099 `clamp_typy_triple_to_epoch`	-
+M02	newGameMapDefaults.ts	normStartEpochId	602	607	mapgen/params.rs:377 `norm_start_epoch_id`	-
+M02	newGameMapDefaults.ts	tripleFromDefault	609	617	mapgen/params.rs:1135 `triple_from_default`	-
+M02	newGameMapDefaults.ts	fallbackTypyTriple	631	637	mapgen/params.rs:1160 `fallback_typy_triple`	-
+M02	newGameMapDefaults.ts	civTypesTripleForMapLabel	640	658	mapgen/params.rs:1180 `civ_types_triple_for_map_label`	-
+M02	newGameMapDefaults.ts	mapMenuTierIndex	660	663	mapgen/params.rs:1156 `map_menu_tier_index`	-
+M02	newGameMapDefaults.ts	miastaPanstwaTriple	665	675	mapgen/params.rs:1194 `miasta_panstwa_triple`	-
+M02	newGameMapDefaults.ts	typyCywilizacjiTriple	677	679	mapgen/params.rs:1180 `civ_types_triple_for_map_label`	alias
+M02	newGameMapDefaults.ts	menuBundleFromTriple	681	693	mapgen/params.rs:1220 `menu_bundle_from_triple`	-
+M02	newGameMapDefaults.ts	defaultMiastaPanstwaFromMapLabel	696	700	mapgen/params.rs:1260 `default_miasta_panstwa_from_map_label`	-
+M02	newGameMapDefaults.ts	miastaPanstwaMenuForMapLabel	702	710	mapgen/params.rs:1270 `miasta_panstwa_menu_for_map_label`	-
+M02	newGameMapDefaults.ts	defaultCivTypesFromMapLabel	719	729	mapgen/params.rs:1281 `default_civ_types_from_map_label`	-
+M02	newGameMapDefaults.ts	civTypesMenuForMapLabel	731	747	mapgen/params.rs:1297 `civ_types_menu_for_map_label`	-
+M14	range-hexes.ts	collectTerritoryHexKeysByOwner	28	53	territory.rs:469 `collect_territory_hex_keys_by_owner`	-
+M14	range-hexes.ts	parsedHexKeysOf	62	76	nie dotyczy	pamięć podręczna webu; parsowanie klucza: territory.rs:137 `parse_hex_key`
+M14	range-hexes.ts	collectCultureRangeHexKeys	79	98	territory.rs:493 `collect_culture_range_hex_keys`	-
+M14	range-hexes.ts	collectReligionRangeHexKeys	101	141	territory.rs:523 `collect_religion_range_hex_keys`	-
+M02	riverGenSwitch.ts	setRiverGenEnabledOverride	18	20	nie dotyczy	przełącznik przeglądarkowy; odpowiednik `RiverGenSwitch.enabled` (generate.rs:685)
+M02	riverGenSwitch.ts	setRiverGenPhaseOverride	22	24	nie dotyczy	j.w. `RiverGenSwitch.phase`
+M02	riverGenSwitch.ts	parse01	26	30	mapgen/params.rs:1439 `parse01`	-
+M02	riverGenSwitch.ts	parsePhase	32	35	mapgen/params.rs:1452 `parse_phase`	-
+M02	riverGenSwitch.ts	getRiverGenEnabled	38	54	mapgen/generate.rs:686 `RiverGenSwitch`	pole enabled; odczyt URL i localStorage nie dotyczy
+M02	riverGenSwitch.ts	getRiverGenPhase	57	74	mapgen/generate.rs:686 `RiverGenSwitch`	pole phase
+M02	riverGenSwitch.ts	isRiverGenMainOnly	76	78	mapgen/generate.rs:875 `pass_rivers`	wchłonięte: warunek main_only
+M02	riverGenSwitch.ts	isRiverGenFull	81	83	mapgen/rivers_e2/generate.rs:1659 `generate_rivers`	wchłonięte: warunek fazy
+M15	road-movement.ts	isRoadImprovementKey	59	61	roads.rs:40 `is_road_improvement_key`	-
+M15	road-movement.ts	hexHasRoad	64	67	roads.rs:46 `hex_has_road`	-
+M15	road-movement.ts	applyRoadMovementModifier	73	84	roads.rs:54 `apply_road_movement_modifier`	-
+-	road-network.ts	roadDirBit	60	62	BRAK	-
+-	road-network.ts	roadMaskHasDir	65	67	BRAK	-
+-	road-network.ts	computeRoadMask	75	86	BRAK	-
+-	road-network.ts	roadMaskArms	89	95	BRAK	-
+-	road-network.ts	roadArmCount	98	104	BRAK	-
+-	road-network.ts	roadMaskHasNode	111	113	BRAK	-
+-	road-network.ts	roadMaskIsLonePatch	125	127	BRAK	-
+-	road-network.ts	roadPortOffset	137	143	BRAK	-
+-	road-network.ts	roadPortRotationY	146	149	BRAK	-
+-	road-network.ts	roadArmLength	152	154	BRAK	-
+-	road-network.ts	roadHexesToRefresh	170	182	BRAK	-
+M10	startScoring.ts	startRevealRadiusForDifficulty	17	23	mapgen/cluster_mass.rs:2734 `start_reveal_radius_for_difficulty`	-
+M10	startScoring.ts	hexAt	29	31	wchłonięte	wchłonięte: `GeneratedMap::tile` w cluster_mass.rs
+M10	startScoring.ts	hasRiver	33	35	mapgen/cluster_mass.rs:2743 `has_river`	-
+M10	startScoring.ts	isArable	37	39	mapgen/cluster_mass.rs:2747 `is_arable`	-
+M10	startScoring.ts	canFoundOnTerrain	41	45	mapgen/cluster_mass.rs:2751 `can_found_on_terrain`	-
+M10	startScoring.ts	scoreCityStartHex	51	95	mapgen/cluster_mass.rs:2757 `score_city_start_hex`	-
+M10	startScoring.ts	findBestPlayerStartHex	102	142	mapgen/cluster_mass.rs:2817 `find_best_player_start_hex`	-
+-	territory-border.ts	fixNegativeZeroString	41	43	BRAK	-
+-	territory-border.ts	borderVertexKey	63	65	BRAK	-
+-	territory-border.ts	hexCornerWorld	67	73	BRAK	-
+-	territory-border.ts	collectTerritoryBoundaryEdges	76	111	BRAK	-
+-	territory-border.ts	buildAdjacency	115	131	BRAK	-
+-	territory-border.ts	pickNextEdge	133	177	BRAK	-
+-	territory-border.ts	traceTerritoryBoundaryLoops	180	224	BRAK	-
+-	territory-border.ts	computeTerritoryBorderLoops	227	233	BRAK	-
+-	territory-border.ts	makeAxialHexCenterFn	236	238	BRAK	-
+M14	territory-work.ts	buildTerritoryNodesFromCities	10	20	territory.rs:303 `build_territory_nodes_from_cities`	-
+M14	territory-work.ts	isTerritoryHexOwnedBy	26	34	territory.rs:311 `is_territory_hex_owned_by`	-
+M14	territory-work.ts	makeTerritoryWorkableFilter	37	53	territory.rs:324 `make_territory_workable_filter`	-
+M14	territory-work.ts	cityCenterKeys	62	66	territory.rs:340 `city_center_keys`	-
+M14	territory-work.ts	isReczneKeyLegal	84	99	territory.rs:346 `is_reczne_key_legal`	-
+M14	territory-work.ts	reconcileWorkedTilesForOwner	113	160	territory.rs:370 `reconcile_worked_tiles_for_owner`	-
+M14	territory-work.ts	reconcileAllWorkedTiles	163	173	territory.rs:416 `reconcile_all_worked_tiles`	-
+M14	territory.ts	axialDistance	57	61	terrain.rs:241 `axial_distance`	-
+M14	territory.ts	cityTerritoryRadius	89	93	terrain.rs:273 `city_territory_radius`	promienie 5 i 3 z terrain-improvements.json
+M14	territory.ts	isInTerritory	107	112	territory.rs:216 `is_in_territory`	-
+M14	territory.ts	territoryOwnerAt	122	160	territory.rs:229 `territory_owner_at`	-
+M14	territory.ts	ownerIndexPack	177	177	nie dotyczy	indeks wydajnościowy webu, wynik = territoryOwnerAt
+M14	territory.ts	nodeKind	180	180	nie dotyczy	indeks wydajnościowy webu
+M14	territory.ts	nodesEntryFor	183	217	nie dotyczy	indeks wydajnościowy webu
+M14	territory.ts	territoryNodesContentId	223	226	nie dotyczy	klucz pamięci podręcznej webu
+M14	territory.ts	territoryOwnerIndex	236	273	nie dotyczy	indeks wydajnościowy webu
+M14	territory.ts	territoryOwnerLookup	280	289	territory.rs:229 `territory_owner_at`	web: ten sam wynik przez indeks
+M14	territory.ts	isPlayerTerritoryHex	297	309	territory.rs:272 `is_player_territory_hex`	-
+M13	villages.ts	expectedStartCityCount	40	44	mapgen/villages.rs:62 `expected_start_city_count`	-
+M13	villages.ts	villageHutsPerCityMultiplier	46	48	mapgen/villages.rs:69 `village_huts_per_city_multiplier`	-
+M13	villages.ts	targetVillageHutCount	51	57	mapgen/villages.rs:74 `target_village_hut_count`	-
+M13	villages.ts	lcgNext	92	95	mapgen/villages.rs:113 `lcg_next`	-
+M13	villages.ts	isWaterTerrainLocal	103	105	mapgen/landsea.rs:53 `is_water_terrain_local`; mapgen/prims.rs:346 `is_water_terrain_local`	-
+M13	villages.ts	isVillageExcludedTerrain	108	115	mapgen/villages.rs:119 `is_village_excluded_terrain`	-
+M13	villages.ts	placeVillages	143	214	mapgen/villages.rs:125 `place_villages`	-
+M14	wonder-placement.ts	hexAt	28	30	wchłonięte	wchłonięte w wonder_placement.rs:66 (iteracja po liście heksów)
+M14	wonder-placement.ts	isLandBuildable	32	35	wonder_placement.rs:55 `is_land_buildable`	-
+M14	wonder-placement.ts	isOccupied	37	50	wonder_placement.rs:60 `is_occupied`	-
+M14	wonder-placement.ts	listQualifyingWonderHexesForCity	53	81	wonder_placement.rs:66 `list_qualifying_wonder_hexes_for_city`	-
+M14	wonder-placement.ts	listQualifyingWonderHexesForOwner	93	110	wonder_placement.rs:104 `list_qualifying_wonder_hexes_for_owner`	-
+M14	wonder-placement.ts	pickWonderHexForCity	116	119	wonder_placement.rs:132 `pick_wonder_hex_for_city`	-
