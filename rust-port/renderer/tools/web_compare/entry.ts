@@ -18,6 +18,7 @@ import { isWaterTerrain } from './units/setup';
 import { preservesHillRelief } from './game/relief-preserving-improvements';
 import { Nakladka, TerenBazowy } from './types/hex';
 import { CityRenderer } from './render/cities';
+import { WonderRenderer } from './render/wonderRenderer';
 import { UnitRenderer } from './render/units';
 import {
   buildTerritoryBorderGroup,
@@ -302,6 +303,12 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
       g.matrixAutoUpdate = false; g.updateMatrix();
       res.scene.add(g);
     }
+  }
+  if (sc.wonders) {
+    // syncWonderRender (main.ts:4315-4318) over placedWonderSnapshot() =
+    // sc.wonders (R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223); default
+    // ownerColorFn (OWNER_COLORS), as the Rust scene.
+    new WonderRenderer(res.scene, map).sync(sc.wonders);
   }
   if (sc.selection) {
     // syncPlayerUnitSelectionOnMap order (main.ts:7119-7132): ring,

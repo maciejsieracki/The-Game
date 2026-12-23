@@ -171,10 +171,10 @@ jobs:
       # reference, not the port (R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223): the
       # web page on SwiftShader vs the same page on llvmpipe has SSIM 0.8980
       # there, below 0.90 without any Rust (tools/web_compare/README.md).
-      - name: Web compare at quality high (MSAA, 16 scenes)
+      - name: Web compare at quality high (MSAA, 17 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals camps hills
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals camps hills cities-size
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |

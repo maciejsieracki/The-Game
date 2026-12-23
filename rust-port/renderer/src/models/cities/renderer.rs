@@ -297,10 +297,12 @@ pub fn build_settlement_model_for_style(
     wall_kind: CityWallKind,
 ) -> CityModel {
     let with_walls = wall_kind != CityWallKind::None;
-    let mut model = if era >= 2.0 {
+    // One source of the selection rule: `city_variant` (tested by K1).
+    let variant = city_variant(era, civ, level);
+    let mut model = if variant.set != CityModelSet::Kamien {
         build_miasto_braz(
             civ.web_id(),
-            Poziom::Level(level),
+            Poziom::Level(variant.level),
             MiastoBrazOpts {
                 mur: wall_kind == CityWallKind::Stone,
                 palisada: wall_kind == CityWallKind::Palisada,
@@ -309,7 +311,7 @@ pub fn build_settlement_model_for_style(
         )
     } else {
         build_miasto_kamien(
-            Poziom::Level(level),
+            Poziom::Level(variant.level),
             MiastoKamienOpts {
                 mur: with_walls,
                 color: owner_col,

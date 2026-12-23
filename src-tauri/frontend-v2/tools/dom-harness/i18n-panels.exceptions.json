@@ -1,0 +1,221 @@
+{
+  "_opis": "Jawna lista znanych wyjątków harnessu i18n-panels (R-CLAUDE-D5-I18N-TEST-PL-EN). stale = polski tekst po przełączeniu na EN w scenie, której aplikacja NIE odświeża (pusty appWiring w i18n-panels-entry.ts); untranslated = polski tekst w EN po odczycie modułu (brak tłumaczenia). Każdy wpis MUSI mieć reason; wpis nie pasujący do żadnego tekstu czerwieni harness. Dopisanie wpisu = świadoma decyzja, widoczna w diffie. OGRANICZENIE: wpisy stale dla scen z pustym appWiring NIE znikają po naprawie wiringu w src/main.ts ani w src/ui — harness nie wykrywa dopisania wpięcia do sceny bez zmiany jej appWiring w i18n-panels-entry.ts (ręczna zmiana w diffie). Wpis znika (czerwieni „nie pasuje”) dopiero, gdy sam moduł przestanie pokazywać polski tekst po EN albo scena dostanie appWiring i tekst zostanie poprawnie odświeżony.",
+  "stale": [
+    {
+      "scene": "hud-bottom-bar",
+      "text": "Nie możesz zakończyć tury: Alpha i Beta czekają na decyzję.",
+      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "hud-bottom-bar",
+      "text": "Pokaż →",
+      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "hud-bottom-bar",
+      "text": "Blokują zakończenie tury",
+      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "hud-bottom-bar",
+      "text": "Kliknij, aby przejść do pierwszej.",
+      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "hud-bottom-bar",
+      "text": "Wykonaj",
+      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "hud-bottom-bar",
+      "text": "Zakończ turę",
+      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "hud-bottom-bar",
+      "text": "Tura 12 · Year 1",
+      "reason": "Pasek HUD (createBottomBarHud) czyta teksty przy render() i nie jest subskrybowany do onLanguageChange; hud.ts nie odświeża go po zmianie języka, więc polski tekst zostaje do następnego updateHud(). Kandydat do poz. 12/13 (wiring odświeżenia HUD), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "Miasta",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "2 miasta",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "4 mieszk. · 1 kolejka w toku",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "W budowie",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "Garnizony",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "jedn.",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "3 mieszk.",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "kolejka pusta",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "1 mieszk.",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "Kolejka pusta",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "Kliknij miasto, aby wejść. ✕ lub Esc — powrót na mapę. Ponowne 🏛 — zamknij listę.",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "title: Zamknij listę (Esc)",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "aria-label: Zamknij listę miast",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "title: Wejdź do miasta Alpha",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-list",
+      "text": "title: Wejdź do miasta Beta",
+      "reason": "Lista miast (createCityListHud) czyta teksty przy render() i nie jest subskrybowana do onLanguageChange; nic w src/ani main.ts nie odświeża jej po zmianie języka, więc polski tekst zostaje do następnego renderu. Kandydat do poz. 12/13 (wiring odświeżenia), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-exit-footer",
+      "text": "Wróć na mapę",
+      "reason": "Stopka wyjścia z widoku miasta (renderCityExitFooter, ui/cityPanel/k08b-rail.ts) czyta teksty przy renderze i nie jest subskrybowana do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu panelu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-exit-footer",
+      "text": "Esc — szybkie zamknięcie",
+      "reason": "Stopka wyjścia z widoku miasta (renderCityExitFooter, ui/cityPanel/k08b-rail.ts) czyta teksty przy renderze i nie jest subskrybowana do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu panelu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-exit-footer",
+      "text": "title: Wróć na mapę świata (Esc)",
+      "reason": "Stopka wyjścia z widoku miasta (renderCityExitFooter, ui/cityPanel/k08b-rail.ts) czyta teksty przy renderze i nie jest subskrybowana do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu panelu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-section-title",
+      "text": "i szczegóły",
+      "reason": "Nagłówek sekcji z przyciskiem „i szczegóły” (appendSectionTitleWithDetails, ui/cityPanel/k08b-title.ts) czyta teksty przy renderze i nie jest subskrybowany do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu sekcji. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-section-title",
+      "text": "aria-label: Pokaż szczegóły sekcji",
+      "reason": "Nagłówek sekcji z przyciskiem „i szczegóły” (appendSectionTitleWithDetails, ui/cityPanel/k08b-title.ts) czyta teksty przy renderze i nie jest subskrybowany do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu sekcji. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list",
+      "text": "Dostępne do budowy",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list",
+      "text": "Podgląd badań",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list",
+      "text": "(brak budynków — zbadaj technologie)",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list",
+      "text": "aria-label: Podgląd badań — cała epoka na dole listy",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list-rival",
+      "text": "Dostępne do budowy",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list-rival",
+      "text": "Podgląd badań",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list-rival",
+      "text": "Miasto rywala — budowa niedostępna (podgląd).",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list-rival",
+      "text": "aria-label: Podgląd badań — cała epoka na dole listy",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "← Menu główne",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Kreator Nowej Gry",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Epoka",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Cywilizacja",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Ustawienia",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "NOWA GRA",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Gra cywilizacyjna 4X • alfa v0.9 • Kamień, Brąz & Żelazo",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Rozpocznij konfigurację →",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    }
+  ],
+  "untranslated": []
+}

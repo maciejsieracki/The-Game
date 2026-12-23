@@ -60,7 +60,10 @@
     "harness:repin-ui3d:mutate": "node tools/dom-harness/mutate-repin-ui3d.mjs",
     "harness:native": "bash tools/native-harness/run.sh",
     "verify:repin-ui3d:self-test": "node tools/selftest-verify-repin-ui3d.mjs",
-    "harness:mapa-duza": "node tools/dom-harness/run-mapa-duza.mjs"
+    "harness:mapa-duza": "node tools/dom-harness/run-mapa-duza.mjs",
+    "harness:i18n": "node tools/dom-harness/i18n-panels.mjs",
+    "harness:i18n:mutate": "node tools/dom-harness/mutate-i18n-panels.mjs",
+    "typecheck:harness": "tsc -p tools/dom-harness/tsconfig.json"
   },
   "devDependencies": {
     "esbuild": "0.21.5",
