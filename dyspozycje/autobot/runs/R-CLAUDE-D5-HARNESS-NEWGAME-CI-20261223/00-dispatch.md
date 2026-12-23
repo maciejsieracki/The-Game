@@ -40,3 +40,13 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK 2026-12-23 12:30 UTC — wynik K6 i zakres rundy 2
+
+Przebieg CI 51329574868 na 0a702efb2 jest CZERWONY w kroku „Harness nowej gry (newgame, Chromium)”: `Cannot find module '/opt/node-tools/node_modules/playwright'`, exit 2. Przyczyna: src-tauri/frontend-v2/tools/dom-harness/run-repin-ui2f.mjs:70 ma domyślną ścieżkę kontenera i nie czyta PLAYWRIGHT_DIR, którą krok ustawia (run-mapa-duza.mjs:28 i run-tile-yield.mjs:23 czytają). Dowód K1 z rundy 1 tego nie wykrył, bo ścieżka /opt/node-tools istnieje w kontenerze.
+
+Zakres rundy 2:
+- R2-1: run-repin-ui2f.mjs:70 czyta `argOf('--playwright') ?? process.env.PLAYWRIGHT_DIR ?? <dotychczasowy domyślny>`. Allowlista rozszerzona o ten plik (tylko ta linia i ewentualny komentarz w nagłówku). Sprawdź też, czy łańcuch run-newgame-current.mjs → run-repin-ui2f.mjs przekazuje środowisko i czy nie ma innych ścieżek /opt/… na tej drodze.
+- R2-2: powtórz K1 w warunkach CI: /opt/node-tools i /opt/pw-browsers NIEWIDOCZNE dla procesu (np. `unshare -m` i pusty tmpfs na tych katalogach), Playwright w wersji PLAYWRIGHT_VERSION z frontend-v2.yml zainstalowany w katalogu tymczasowym razem ze swoją przeglądarką, PLAYWRIGHT_DIR i PLAYWRIGHT_BROWSERS_PATH jak w workflow, płytki klon. Przed poprawką ten sam układ musi dać ten sam błąd co CI (dowód, że odtwarza problem), po poprawce exit 0 i oczekiwane=124 known_bug=6 nieoczekiwane=0.
+- R2-3: jeżeli przy przeglądarce i fontach z CI wynik różni się od bazy (nieoczekiwane > 0), NIE odświeżaj bazy: opisz różnice i ich przyczynę w raporcie jako wadę do rozstrzygnięcia przez dział.
+- Reszta K1–K5 z rundy 1 bez powtarzania, poza actionlint i git diff --check.
