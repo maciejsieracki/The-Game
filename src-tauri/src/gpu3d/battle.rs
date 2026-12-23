@@ -42,9 +42,7 @@ use civ_renderer::battle::open::{BattleSceneId, OpenBattleScenes};
 use civ_renderer::battle::playback::{BattlePlayback, PlaybackError, PlaybackOpts};
 use civ_renderer::battle::units::{build_battle_scene_with_units_fort, BattleScene3};
 use civ_renderer::battle::view::Canvas;
-use civ_renderer::gpu::{
-    render_battle_field, render_battle_field_texture, wgpu, GpuContext, RgbaImage,
-};
+use civ_renderer::gpu::{render_battle_field_texture, wgpu, GpuContext};
 use civ_renderer::view::battle_view_inputs;
 use civ_view_model::battle::{BattleActionDto, BattleFrameDto};
 use civ_view_model::{BattleSetupDto, BattleViewDto};
@@ -234,25 +232,8 @@ impl BattleOverlay {
             .is_some_and(|a| a.camera_control.frame(canvas, &mut a.scene.field.camera))
     }
 
-    /// Renders the shown battle as RGBA bytes (`None` = no battle).
-    ///
-    /// # Errors
-    ///
-    /// The GPU error text.
-    pub fn render(
-        &self,
-        ctx: &GpuContext,
-        width: u32,
-        height: u32,
-    ) -> Option<Result<RgbaImage, String>> {
-        let a = self.active.as_ref()?;
-        Some(
-            render_battle_field(ctx, width, height, &a.scene.field, &a.scene.field.camera)
-                .map_err(|e| format!("render_battle_field {width}x{height}: {e}")),
-        )
-    }
-
-    /// [`Self::render`] left on the GPU (GPU-copy present path).
+    /// Renders the shown battle into a texture that stays on the GPU
+    /// (`None` = no battle).
     ///
     /// # Errors
     ///
