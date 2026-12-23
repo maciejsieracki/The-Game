@@ -52,21 +52,24 @@ tests this by hiding the driver, `node --test reference.test.mjs` the rule.
 diagnosis: the metrics are printed, the scene FAILs.
 
 Why: SwiftShader breaks 0.90 against llvmpipe on a small object without any
-Rust (see "Small objects in high"). In high every frame metric of the 17
-scenes is better on llvmpipe. 48 of the 159 ROIs have at least one worse
+Rust (see "Small objects in high"). In high no frame metric of the 24
+scenes is worse on llvmpipe. 53 of the 191 ROIs have at least one worse
 metric (unrounded values), all within the thresholds: 29 in `clouds` (SSIM
-only, by at most 0.0022) and 19 in the other scenes, two of them by less than
-0.00004 SSIM (`borders` border0@9,8>8,9, `hills` hill@14,12). Largest: SSIM
+only, by at most 0.0022) and 24 in the other scenes, two of them by less than
+0.00004 SSIM (`borders` border0@9,8>8,9, `hills` hill@14,12), five in the
+wonder / unit era scenes (by at most 0.0002 SSIM or 0.04 BAD%). Largest: SSIM
 0.9409 → 0.9309 in `borders` border1@13,5>13,6, MAE +0.22 in `borders`
 border0@11,8>12,7, BAD% +0.20 in `hills` hill@17,8.
 
 Most of what is left is the orientation of the sample pattern: the WebGL
 framebuffer is bottom-up, so the pattern is mirrored vertically in the image.
 An experiment (the web page drawn upside down on llvmpipe, then flipped back;
-Rust unchanged) lowers the masked MAE from 0.57–0.78 to 0.05–0.13 in the ten
-scenes tried: `terrain`, `cities`, `improvements`, `resources`, `clouds`,
-`selection`, `borders`, `animals`, `camps`, `hills` (`terrain` and `clouds`
-are the same frame).
+Rust unchanged) lowers the masked MAE from 0.46–0.78 to 0.05–0.14 in the 18
+scenes tried: `terrain`, `cities`, `units`, `improvements`, `resources`,
+`clouds`, `selection`, `borders`, `animals`, `camps`, `hills`, the four
+`wonders*` and the three `units_era*` (`terrain` and `clouds` are the same
+frame). A larger ROI residual after it (MAE > 1) is left in `camps` camp@10,8
+(1.08, cause not measured) and on four wonders, see "Wonder scenes".
 
 **What this does not prove.** Rust renders on lavapipe, the Vulkan front end of
 the same Mesa rasteriser, so a defect of that rasteriser is common to both
@@ -103,6 +106,13 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 | animals | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | animal@10,8 0.17 / 0.00 / 0.9992 | PASS |
 | camps | 0.09 / 0.10 / 0.9934 | 0.09 / 0.10 / 0.9934 | camp@12,5 0.15 / 0.14 / 0.9949 | PASS |
 | hills | 0.16 / 0.12 / 0.9929 | 0.16 / 0.12 / 0.9929 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS |
+| wonders | 0.11 / 0.15 / 0.9913 | 0.11 / 0.15 / 0.9913 | wonder@10,10 0.26 / 0.51 / 0.9841 | PASS |
+| wonders_b | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | wonder@10,10 0.37 / 0.72 / 0.9759 | PASS |
+| wonders_c | 0.12 / 0.15 / 0.9910 | 0.12 / 0.15 / 0.9910 | wonder@12,10 0.41 / 0.08 / 0.9775 | PASS |
+| wonders_d | 0.11 / 0.15 / 0.9912 | 0.11 / 0.15 / 0.9912 | wonder@12,5 0.13 / 0.22 / 0.9684 | PASS |
+| units_era | 0.14 / 0.15 / 0.9926 | 0.14 / 0.15 / 0.9926 | unit@15,7 0.89 / 0.75 / 0.9637 | PASS |
+| units_era_b | 0.14 / 0.15 / 0.9927 | 0.14 / 0.15 / 0.9927 | unit@15,7 0.80 / 0.54 / 0.9697 | PASS |
+| units_era_c | 0.14 / 0.15 / 0.9928 | 0.14 / 0.15 / 0.9928 | unit@15,7 0.80 / 0.59 / 0.9714 | PASS |
 
 High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 
@@ -125,6 +135,13 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | animals | 0.57 / 0.02 / 0.9882 | 0.57 / 0.02 / 0.9882 | animal@10,8 0.66 / 0.00 / 0.9522 | PASS |
 | camps | 0.59 / 0.02 / 0.9880 | 0.59 / 0.02 / 0.9880 | camp@10,8 1.99 / 0.03 / 0.9729 | PASS |
 | hills | 0.69 / 0.02 / 0.9880 | 0.69 / 0.02 / 0.9880 | hill@17,8 1.84 / 0.20 / 0.9664 | PASS |
+| wonders | 0.53 / 0.02 / 0.9889 | 0.53 / 0.02 / 0.9889 | wonder@10,10 3.14 / 0.05 / 0.9491 | PASS |
+| wonders_b | 0.50 / 0.02 / 0.9896 | 0.49 / 0.02 / 0.9896 | wonder@10,10 1.52 / 0.00 / 0.9808 | PASS |
+| wonders_c | 0.46 / 0.02 / 0.9897 | 0.46 / 0.02 / 0.9897 | wonder@15,7 2.57 / 0.00 / 0.9572 | PASS |
+| wonders_d | 0.47 / 0.02 / 0.9894 | 0.47 / 0.02 / 0.9894 | wonder@10,10 1.67 / 0.04 / 0.9494 | PASS |
+| units_era | 0.63 / 0.03 / 0.9871 | 0.63 / 0.03 / 0.9871 | unit@12,5 1.63 / 0.12 / 0.9690 | PASS |
+| units_era_b | 0.63 / 0.03 / 0.9873 | 0.63 / 0.03 / 0.9873 | unit@15,7 1.36 / 0.03 / 0.9719 | PASS |
+| units_era_c | 0.63 / 0.02 / 0.9873 | 0.63 / 0.02 / 0.9873 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS |
 
 Negatives (`WEB_COMPARE_DROP_OBJECT=1`, first object missing in Rust only);
 every one is a FAIL (rc 1) by the ROI, while the whole frame still passes.
@@ -145,6 +162,13 @@ Margin = 0.90 − SSIM of the failing ROI:
 | animals | animal@10,8 | 2.18 / 2.11 / 0.3407 | 0.9522 | 0.5593 | 2.18 / 1.84 / 0.3812 | 0.5188 |
 | camps | camp@10,8 | 10.99 / 20.90 / 0.4828 | 0.9729 | 0.4172 | 10.05 / 23.31 / 0.4452 | 0.4548 |
 | hills | hill@15,8 | 6.02 / 6.35 / 0.7700 | 0.9890 | 0.1300 | 4.89 / 7.26 / 0.7316 | 0.1684 |
+| wonders | wonder@10,8 | 17.76 / 28.73 / 0.5908 | 0.9927 | 0.3092 | 17.32 / 28.88 / 0.5849 | 0.3151 |
+| wonders_b | wonder@10,8 | 19.86 / 27.07 / 0.4403 | 0.9820 | 0.4597 | 18.70 / 25.90 / 0.4178 | 0.4822 |
+| wonders_c | wonder@10,8 | 13.64 / 21.81 / 0.6712 | 0.9918 | 0.2288 | 13.03 / 31.33 / 0.6348 | 0.2652 |
+| wonders_d | wonder@10,8 | 12.79 / 21.16 / 0.6463 | 0.9945 | 0.2537 | 11.62 / 27.67 / 0.6444 | 0.2556 |
+| units_era | unit@10,8 | 4.45 / 7.41 / 0.7011 | 0.9752 | 0.1989 | 4.91 / 9.52 / 0.6785 | 0.2215 |
+| units_era_b | unit@10,8 | 4.56 / 7.24 / 0.7005 | 0.9748 | 0.1995 | 4.97 / 9.45 / 0.6761 | 0.2239 |
+| units_era_c | unit@10,8 | 4.83 / 7.80 / 0.6918 | 0.9777 | 0.2082 | 5.26 / 9.70 / 0.6681 | 0.2319 |
 
 (`clouds` fails in 2 ROIs, `borders` in 24; the first is shown.) `terrain`,
 `rivers`, `fog` and `large` have no object to drop. Leaving out the rivers
@@ -157,7 +181,10 @@ clay (0.9195), `metals` copper (0.9006), `animals` sheep (0.9881, the same
 value as with the sheep), `hills` sheep (0.9656) and farm (0.9400). The same
 six pass against SwiftShader in high (0.9214, 0.9206, 0.9014, 0.9848, 0.9615,
 0.9342), so the reference did not change the sensitivity. In medium ore
-(0.7513) and copper (0.8611) are caught, the other four are not.
+(0.7513) and copper (0.8611) are caught, the other four are not. In `units`,
+`units_era*` and `wonders*` every one of the 36 objects left out alone is
+caught in both qualities; the narrowest is `units_era_b` unit@12,5 (Rydwan
+egipski), SSIM 0.8885 high / 0.8819 medium.
 
 Thresholds (masked; from the measurement with a margin): MAE ≤ 8,
 BAD% ≤ 12, SSIM ≥ 0.90.
@@ -349,7 +376,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 17 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 24 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -527,16 +554,30 @@ palac_weiyang / yerkapi / posag_peruna / koloseum (ruin), on hexes
 10,8 / 12,10 / 12,5 / 15,7 / 10,10. One ROI per wonder; negative test
 (`WEB_COMPARE_DROP_OBJECT=1`): the first wonder left out of the Rust frame.
 
+Measured 2026-12-23 against the current references (medium SwiftShader, high
+Mesa llvmpipe with MSAA 4×, see "Reference rasteriser"):
+
 | scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result | negative (failing ROI) |
 |---|---|---|---|---|---|
 | `wonders` | medium | 0.11 / 0.15 / 0.9913 | wonder@10,10 0.26 / 0.51 / 0.9841 | PASS | wonder@10,8 SSIM 0.5849 → FAIL (rc 1) |
-| `wonders` | high | 0.65 / 0.04 / 0.9828 | wonder@10,10 3.64 / 0.22 / 0.9348 | PASS | — |
+| `wonders` | high | 0.53 / 0.02 / 0.9889 | wonder@10,10 3.14 / 0.05 / 0.9491 | PASS | wonder@10,8 SSIM 0.5908 → FAIL (rc 1) |
 | `wonders_b` | medium | 0.12 / 0.16 / 0.9913 | wonder@10,10 0.37 / 0.72 / 0.9759 | PASS | wonder@10,8 SSIM 0.4178 → FAIL (rc 1) |
-| `wonders_b` | high | 0.61 / 0.04 / 0.9836 | wonder@10,10 1.88 / 0.28 / 0.9658 | PASS | — |
+| `wonders_b` | high | 0.49 / 0.02 / 0.9896 | wonder@10,10 1.52 / 0.00 / 0.9808 | PASS | wonder@10,8 SSIM 0.4403 → FAIL (rc 1) |
 | `wonders_c` | medium | 0.12 / 0.15 / 0.9910 | wonder@12,10 0.41 / 0.08 / 0.9775 | PASS | wonder@10,8 SSIM 0.6348 → FAIL (rc 1) |
-| `wonders_c` | high | 0.57 / 0.03 / 0.9837 | wonder@15,7 2.77 / 0.00 / 0.9506 | PASS | — |
+| `wonders_c` | high | 0.46 / 0.02 / 0.9897 | wonder@15,7 2.57 / 0.00 / 0.9572 | PASS | wonder@10,8 SSIM 0.6712 → FAIL (rc 1) |
 | `wonders_d` | medium | 0.11 / 0.15 / 0.9912 | wonder@12,5 0.13 / 0.22 / 0.9684 | PASS | wonder@10,8 SSIM 0.6444 → FAIL (rc 1) |
-| `wonders_d` | high | 0.58 / 0.04 / 0.9834 | wonder@10,10 2.18 / 0.00 / 0.9466 | PASS | — |
+| `wonders_d` | high | 0.47 / 0.02 / 0.9894 | wonder@10,10 1.67 / 0.04 / 0.9494 | PASS | wonder@10,8 SSIM 0.6463 → FAIL (rc 1) |
+
+Known difference in high (R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223, not
+fixed here): the flat stone platforms of `roquepertuse` (`wonders`
+wonder@10,10) and `osada_aschaffenburg` (`wonders_b` wonder@10,10) carry
+diagonal dark bands in Rust that the web does not have. On a 10 × 25 px patch
+of the second platform the web red channel is 138 everywhere, on SwiftShader
+and on llvmpipe; Rust has 129–136 in high and 138 in medium (shadows off). It
+looks like self-shadowing; the cause was not measured. After the orientation
+experiment these two ROIs keep an MAE of 2.74 and 1.18; `wonders` wonder@15,7
+(1.56) and `wonders_b` wonder@10,8 (1.17) also stay above 1. All are within
+the thresholds.
 
 ## Unit era scenes (R-CLAUDE-R3D-JEDNOSTKI-ERA-20261223)
 
@@ -555,14 +596,17 @@ Tygrysa) / Wojownik mykeński; `units_era_c` (Żelazo) Falanga / Hastati /
 Katapulta / Evocati. One ROI per unit; negative test
 (`WEB_COMPARE_DROP_OBJECT=1`): the first unit left out of the Rust frame.
 
+Measured 2026-12-23 against the current references (medium SwiftShader, high
+Mesa llvmpipe with MSAA 4×, see "Reference rasteriser"):
+
 | scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result | negative (failing ROI) |
 |---|---|---|---|---|---|
 | `units_era` | medium | 0.14 / 0.15 / 0.9926 | unit@15,7 0.89 / 0.75 / 0.9637 | PASS | unit@10,8 SSIM 0.6785 → FAIL (rc 1) |
-| `units_era` | high | 0.77 / 0.05 / 0.9804 | unit@15,7 1.63 / 0.00 / 0.9610 | PASS | — |
+| `units_era` | high | 0.63 / 0.03 / 0.9871 | unit@12,5 1.63 / 0.12 / 0.9690 | PASS | unit@10,8 SSIM 0.7011 → FAIL (rc 1) |
 | `units_era_b` | medium | 0.14 / 0.15 / 0.9927 | unit@15,7 0.80 / 0.54 / 0.9697 | PASS | unit@10,8 SSIM 0.6761 → FAIL (rc 1) |
-| `units_era_b` | high | 0.76 / 0.04 / 0.9806 | unit@15,7 1.54 / 0.00 / 0.9641 | PASS | — |
+| `units_era_b` | high | 0.63 / 0.03 / 0.9873 | unit@15,7 1.36 / 0.03 / 0.9719 | PASS | unit@10,8 SSIM 0.7005 → FAIL (rc 1) |
 | `units_era_c` | medium | 0.14 / 0.15 / 0.9928 | unit@15,7 0.80 / 0.59 / 0.9714 | PASS | unit@10,8 SSIM 0.6681 → FAIL (rc 1) |
-| `units_era_c` | high | 0.76 / 0.04 / 0.9806 | unit@15,7 1.61 / 0.05 / 0.9616 | PASS | — |
+| `units_era_c` | high | 0.63 / 0.02 / 0.9873 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS | unit@10,8 SSIM 0.6918 → FAIL (rc 1) |
 
 The units are small at this zoom (~15 px): the ROI catches a missing unit,
 not reliably a swapped variant of similar size; the variant itself is

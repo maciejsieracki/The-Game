@@ -173,11 +173,14 @@ jobs:
       # high, today every scene of `run.sh --list-scenes`. `animals` joined
       # with the llvmpipe reference: its cattle ROI animal@10,8 (20x19 px, 4
       # SSIM windows) had SSIM 0.8597 < 0.90 against SwiftShader and has
-      # 0.9522 now (tools/web_compare/README.md).
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 17 scenes)
+      # 0.9522 now (tools/web_compare/README.md). The four wonders* scenes
+      # (masked MAE / SSIM 0.46-0.53 / 0.9889-0.9897, worst ROI SSIM 0.9491)
+      # and three units_era* (0.63 / 0.9871-0.9873, worst ROI SSIM 0.9690)
+      # were measured on the llvmpipe reference too.
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 24 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
