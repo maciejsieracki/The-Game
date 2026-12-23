@@ -99,7 +99,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 7. TERENY-8 — 8 terenów w PlayableTerrain + forest, migracja „Forest” (Q54 / MAPGEN-E1).
 8. RZEKI-ZLOZA-PLONY — wpływ rzek/złóż na plony i ruch jak web (MAPGEN-D2-B).
 9. WIOSKI-ZDEJMOWANIE — zdejmowanie wiosek przy generacji/starcie jak web.
-10. CIV-PM-COUNT — civTypesCount/cityStatesCount przekazane do generatora jak web.
+10. CIV-PM-COUNT — civTypesCount/cityStatesCount przekazane do generatora jak web. + „Trudność miast-państw: Wyłączone” ma blokować powstanie PM jak web (uwaga STAN-MAPGEN).
 11. START-HEX — findBestPlayerStartHex wiernie + test seedów.  ▶ W TOKU 2026-12-23 08:26 UTC R-CLAUDE-D4-START-HEX-20261223
 12. SEED-0 — seed 0 = losowy jak web, deterministyczność pozostałych.  ✅ ZROBIONE przed działem D4, potwierdzone przez FC poz. 1 2026-12-23: na wip e1a488996
 13. PRZELACZENIE-SESJI — sesja używa wyłącznie wiernego generatora (usunięcie starej ścieżki), sejw round-trip.
