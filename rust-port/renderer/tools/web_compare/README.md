@@ -39,6 +39,17 @@ Rust pixel not, inside a light web blob — see "Cloud mask and SSIM windows").
 |---|---|---|
 | medium | Chromium on SwiftShader (ANGLE `swiftshader`) | 0 |
 | high | Chromium on Mesa llvmpipe (ANGLE `gl-egl`) | 4 |
+| high, scene with its own lower quality (`clouds_low`, `clouds_medium`) | Chromium on Mesa llvmpipe (ANGLE `gl-egl`) | 0 |
+
+The run quality picks the rasteriser, the quality the scene is drawn at picks
+the sample count: the web page multisamples only at `renderQuality: 'high'`,
+and these two scenes set `low` / `medium` in `scene.json` (`opts`). They are
+listed by name in `reference.mjs` (`SCENE_QUALITY`). A scene drawn at another
+`renderQuality` than the list says, or with another sample count, is a FAIL in
+both directions; another scene cannot leave MSAA through its `scene.json`.
+Measured in high 2026-12-23, masked MAE / BAD% / SSIM: `clouds_low` 0.12 /
+0.13 / 0.9978, `clouds_medium` 0.14 / 0.11 / 0.9980, worst ROI SSIM 0.9963 and
+0.9975 (cloud@2#0); both negatives of each scene fail.
 
 One definition: `reference.mjs`. After the frame, `entry.ts` reads the WebGL
 renderer string and `SAMPLES` of the very context that drew it;
@@ -378,7 +389,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-31 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 38 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
