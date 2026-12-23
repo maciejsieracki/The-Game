@@ -54,6 +54,17 @@ pub enum WindowInput {
     /// DPI scale factor changed (physical / CSS pixels).
     #[serde(rename_all = "camelCase")]
     ScaleFactor { scale: f64 },
+    /// Jump the camera to hex `(q, r)` (R-CLAUDE-R3D-KAMERA-SKOK-20261223):
+    /// web `camCtrl.focusAt(axialToWorld(q, r, HEX_R), dist)` (`camera.ts:292-298`
+    /// @07d2fbd72). Instant (no lerp), yaw/elevation kept, target not clamped,
+    /// `dist` clamped to the zoom limits only when given; `None` keeps the
+    /// current distance (web `camCtrl.getFocusState().dist`, e.g. `main.ts:7111`).
+    FocusHex {
+        q: i32,
+        r: i32,
+        #[serde(default)]
+        dist: Option<f64>,
+    },
 }
 
 /// DOM `KeyboardEvent.code` -> the `key` the web camera reads
@@ -115,7 +126,10 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
             v.extend(PAN_KEYS.iter().map(|k| CameraInput::KeyUp((*k).to_owned())));
             v
         }
-        WindowInput::Focus { focused: true } | WindowInput::ScaleFactor { .. } => Vec::new(),
+        // `FocusHex` is applied by [`CameraRig`] directly (`focus_on_hex`).
+        WindowInput::Focus { focused: true }
+        | WindowInput::ScaleFactor { .. }
+        | WindowInput::FocusHex { .. } => Vec::new(),
         WindowInput::CursorLeft => vec![CameraInput::MouseLeave],
         WindowInput::Resize { width, height } => {
             vec![CameraInput::Resize(client_rect(*width, *height, s))]
@@ -216,6 +230,7 @@ impl CameraRig {
                 }
                 return false;
             }
+            WindowInput::FocusHex { q, r, dist } => return self.focus_hex(*q, *r, *dist),
             _ => {}
         }
         let Some(controller) = self.controller.as_mut() else {
@@ -225,6 +240,19 @@ impl CameraRig {
         for camera_input in to_camera_inputs(input, self.scale) {
             controller.apply(&camera_input, &NoGate);
         }
+        controller.focus_state() != before
+    }
+
+    /// Web `focusAt(axialToWorld(q, r), dist)`: instant jump of the target to
+    /// hex `(q, r)`; `dist` clamped to the zoom limits when given. Returns
+    /// `true` when the camera moved (no map bound = no-op).
+    pub fn focus_hex(&mut self, q: i32, r: i32, dist: Option<f64>) -> bool {
+        let Some(controller) = self.controller.as_mut() else {
+            return false;
+        };
+        let dist = dist.filter(|d| d.is_finite());
+        let before = controller.focus_state();
+        controller.focus_on_hex(q, r, dist);
         controller.focus_state() != before
     }
 
@@ -547,5 +575,147 @@ mod tests {
             self.set_map(w, h, 1);
             self
         }
+    }
+
+    // ── R-CLAUDE-R3D-KAMERA-SKOK-20261223: web `focusAt` on a hex ──
+
+    fn web_hex_world(q: i32, r: i32) -> (f64, f64) {
+        civ_renderer::pick::hex::axial_to_world_f(
+            f64::from(q),
+            f64::from(r),
+            civ_renderer::pick::hex::HEX_R,
+        )
+    }
+
+    #[test]
+    fn focus_hex_jumps_instantly_to_hex_world_position_with_web_dist() {
+        let mut rig = CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        // City/event focus at dist 22 (`main.ts:27043`, `:27082`).
+        assert!(rig.apply(&WindowInput::FocusHex {
+            q: 40,
+            r: 33,
+            dist: Some(22.0)
+        }));
+        let (x, z) = web_hex_world(40, 33);
+        let f = rig.focus_state().unwrap();
+        assert!((f.x - x).abs() < 1e-9 && (f.z - z).abs() < 1e-9);
+        assert!((f.dist - 22.0).abs() < 1e-9);
+        // Instant like the web (no lerp): a frame with no keys changes nothing.
+        assert!(!rig.tick(1.0 / 60.0));
+        assert_eq!(rig.focus_state(), Some(f));
+        // Same result as the web controller fed with `focusAt`.
+        let mut web = CameraController::for_world_map(168, 120, client_rect(1280, 800, 1.0));
+        web.focus_at(x, z, Some(22.0));
+        assert_eq!(rig.focus_state(), Some(web.focus_state()));
+        assert_eq!(
+            rig.pick_camera(),
+            Some(web.pick_camera(rig.pick_camera().unwrap().far))
+        );
+    }
+
+    #[test]
+    fn focus_hex_without_dist_keeps_current_distance() {
+        let mut rig = CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        rig.apply(&WindowInput::Wheel {
+            x: 640.0,
+            y: 400.0,
+            delta_y: 120.0,
+        });
+        let dist = rig.focus_state().unwrap().dist;
+        // Unit / minimap focus keeps the zoom (`main.ts:7111`, `:26981`).
+        assert!(rig.apply(&WindowInput::FocusHex {
+            q: 10,
+            r: 7,
+            dist: None
+        }));
+        assert!((rig.focus_state().unwrap().dist - dist).abs() < 1e-12);
+        // Already there: no move, no redraw.
+        assert!(!rig.apply(&WindowInput::FocusHex {
+            q: 10,
+            r: 7,
+            dist: None
+        }));
+    }
+
+    #[test]
+    fn focus_hex_respects_zoom_limits_on_168x120_edges() {
+        let mut rig = CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        let max = civ_renderer::pick::camera::max_zoom_dist(168, 120);
+        let min = civ_renderer::pick::camera::MIN_DIST;
+        for (q, r, d) in [
+            (0, 0, 0.5),
+            (167, 119, 1.0e6),
+            (-83, 119, 8.0),
+            (167, 0, f64::NAN),
+        ] {
+            let before = rig.focus_state().unwrap().dist;
+            rig.apply(&WindowInput::FocusHex {
+                q,
+                r,
+                dist: Some(d),
+            });
+            let f = rig.focus_state().unwrap();
+            let (x, z) = web_hex_world(q, r);
+            assert!(
+                (f.x - x).abs() < 1e-9 && (f.z - z).abs() < 1e-9,
+                "target = hex, unclamped like web"
+            );
+            assert!(
+                f.dist >= min - 1e-12 && f.dist <= max + 1e-9,
+                "dist {} in [{min}, {max}]",
+                f.dist
+            );
+            if d.is_nan() {
+                assert!(
+                    (f.dist - before).abs() < 1e-12,
+                    "non-finite dist = keep current"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn focus_hex_payload_and_no_map_noop() {
+        let v: WindowInput =
+            serde_json::from_value(serde_json::json!({"kind": "focusHex", "q": 3, "r": -2}))
+                .unwrap();
+        assert_eq!(
+            v,
+            WindowInput::FocusHex {
+                q: 3,
+                r: -2,
+                dist: None
+            }
+        );
+        let v: WindowInput = serde_json::from_value(
+            serde_json::json!({"kind": "focusHex", "q": 3, "r": 4, "dist": 28.0}),
+        )
+        .unwrap();
+        assert_eq!(
+            v,
+            WindowInput::FocusHex {
+                q: 3,
+                r: 4,
+                dist: Some(28.0)
+            }
+        );
+        let mut empty = CameraRig::new(800, 600);
+        assert!(!empty.apply(&WindowInput::FocusHex {
+            q: 1,
+            r: 1,
+            dist: Some(22.0)
+        }));
+        assert!(to_camera_inputs(
+            &WindowInput::FocusHex {
+                q: 1,
+                r: 1,
+                dist: None
+            },
+            1.0
+        )
+        .is_empty());
     }
 }
