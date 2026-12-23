@@ -214,7 +214,7 @@ jobs:
       # 0.63 / 0.9871 (medium: 0.17 / 0.9913 and 0.14 / 0.9927);
       # worst ROI SSIM 0.9692 unit@12,5 (medium 0.9673 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today 30 of the 33 scenes of `run.sh --list-scenes` (the other
+      # high, today 31 of the 34 scenes of `run.sh --list-scenes` (the other
       # three: fog_edge, clouds_low, clouds_medium). `animals` joined
       # with the llvmpipe reference: its cattle ROI animal@10,8 (20x19 px, 4
       # SSIM windows) had SSIM 0.8597 < 0.90 against SwiftShader and has
