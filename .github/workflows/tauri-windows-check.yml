@@ -1,0 +1,123 @@
+name: Tauri Windows cargo check (--locked, default and gpu3d)
+
+# Tylko `cargo check` na natywnym Windows, bez bundla i bez frontendu.
+# `cargo check` nie wymaga katalogu src-tauri/frontend-v2/dist: check przechodzi
+# lokalnie (x86_64-pc-windows-msvc, także --features gpu3d) w worktree, w którym
+# dist nie istnieje. Bundle (cargo tauri build) zostaje w tauri-windows.yml.
+#
+# Wyzwalacze obejmują to, co src-tauri kompiluje przez ścieżki: crate'y path
+# (client, engine, renderer, i18n, view-model), dane wbudowane przez include_str!/
+# include_bytes! (rust-port/engine/data, rust-port/renderer/assets, locales/ dla i18n).
+# Bez tych ścieżek zmiana mogłaby zepsuć build Windows bez uruchomienia tego check.
+"on":
+  pull_request:
+    paths:
+      - "src-tauri/src/**"
+      - "src-tauri/Cargo.toml"
+      - "src-tauri/Cargo.lock"
+      - "src-tauri/build.rs"
+      - "src-tauri/tauri.conf.json"
+      - "src-tauri/capabilities/**"
+      - "rust-port/client/src/**"
+      - "rust-port/client/Cargo.toml"
+      - "rust-port/engine/src/**"
+      - "rust-port/engine/data/**"
+      - "rust-port/engine/Cargo.toml"
+      - "rust-port/renderer/src/**"
+      - "rust-port/renderer/assets/**"
+      - "rust-port/renderer/Cargo.toml"
+      - "rust-port/view-model/src/**"
+      - "rust-port/view-model/Cargo.toml"
+      - "rust-port/i18n/src/**"
+      - "rust-port/i18n/Cargo.toml"
+      - "locales/**"
+      - "rust-port/client/Cargo.lock"
+      - "rust-port/engine/Cargo.lock"
+      - "rust-port/renderer/Cargo.lock"
+      - "rust-port/view-model/Cargo.lock"
+      - "rust-port/i18n/Cargo.lock"
+      - "tools/cargo-lock-wersje*.mjs"
+      - ".github/workflows/tauri-windows-check.yml"
+  push:
+    paths:
+      - "src-tauri/src/**"
+      - "src-tauri/Cargo.toml"
+      - "src-tauri/Cargo.lock"
+      - "src-tauri/build.rs"
+      - "src-tauri/tauri.conf.json"
+      - "src-tauri/capabilities/**"
+      - "rust-port/client/src/**"
+      - "rust-port/client/Cargo.toml"
+      - "rust-port/engine/src/**"
+      - "rust-port/engine/data/**"
+      - "rust-port/engine/Cargo.toml"
+      - "rust-port/renderer/src/**"
+      - "rust-port/renderer/assets/**"
+      - "rust-port/renderer/Cargo.toml"
+      - "rust-port/view-model/src/**"
+      - "rust-port/view-model/Cargo.toml"
+      - "rust-port/i18n/src/**"
+      - "rust-port/i18n/Cargo.toml"
+      - "locales/**"
+      - "rust-port/client/Cargo.lock"
+      - "rust-port/engine/Cargo.lock"
+      - "rust-port/renderer/Cargo.lock"
+      - "rust-port/view-model/Cargo.lock"
+      - "rust-port/i18n/Cargo.lock"
+      - "tools/cargo-lock-wersje*.mjs"
+      - ".github/workflows/tauri-windows-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tauri-windows-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: cargo check --locked on Windows (default and gpu3d)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Read back native toolchain
+        shell: pwsh
+        run: |
+          rustc --version --verbose
+          cargo --version
+
+      - name: cargo check --locked (default features)
+        working-directory: src-tauri
+        run: cargo check --locked
+
+      - name: cargo check --locked --features gpu3d
+        working-directory: src-tauri
+        run: cargo check --locked --features gpu3d
+
+  # Strażnik wersji bezpośrednich zależności wspólnych (K6). Osobny job na Linuksie,
+  # bez Rusta: skrypt tylko czyta Cargo.toml i Cargo.lock sześciu crate'ów.
+  # Wpięty tutaj, a nie w cargo-locked.yml: cargo-locked.yml nie jest na allowliście
+  # tematu, więc zostaje bez zmian względem bazy f27c77fe6.
+  shared-deps-guard:
+    name: Shared direct dependency versions match across lockfiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Shared direct dependency versions self-test
+        run: node --test tools/cargo-lock-wersje.test.mjs
+
+      - name: Shared direct dependency versions on repository
+        run: node tools/cargo-lock-wersje.mjs

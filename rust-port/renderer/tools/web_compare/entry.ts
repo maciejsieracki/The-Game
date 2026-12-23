@@ -13,13 +13,16 @@ import { buildWioska, buildObozBarbarzyncow, WIOSKA_OBOZ_LAYOUT } from './render
 import { buildImprovementSectored, SECTOR_R_ELEVATED, type SectorReliefOpts } from './render/improvements';
 import { foodLayerFromAnimalDeposit, hexSuppressesDepositOverlay, improvementKeysForHex } from './game/terrain-improvements';
 import { GAME_MAP_RENDER_STYLE, reliefSurfaceSampler } from './render/mapRenderStyle';
-import { HEX_R, axialToWorld } from './render/hexutil';
+import { HEX_R, axialToWorld, worldToAxial } from './render/hexutil';
 import { isWaterTerrain } from './units/setup';
 import { preservesHillRelief } from './game/relief-preserving-improvements';
 import { Nakladka, TerenBazowy } from './types/hex';
+import { CameraController } from './render/camera';
 import { CityRenderer } from './render/cities';
 import { WonderRenderer } from './render/wonderRenderer';
 import { UnitRenderer } from './render/units';
+import { syncWorkerFieldOverlay } from './render/workerFieldOverlay';
+import { buildCityOkolicaOverlayGroup } from './render/cityOkolicaOverlay';
 import {
   buildTerritoryBorderGroup,
   TERRITORY_BORDER_BAND_WIDTH,
@@ -224,6 +227,136 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
 }
 setCityMapBadgeCivSigil((id) => civIconSvg(id, 40));
 setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
+// ---------------------------------------------------------------------------
+// Zoom limit scenes `labels_*` (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM): the pin
+// `CameraController` with the options of `cameraControllerOpts`
+// (main.ts:2193-2199, no UI callbacks) is wheeled until it clamps, panned with
+// `focusAt`, then `setZoomLod` runs as in the frame loop (main.ts:44286-44289).
+// The distance, both LOD levels and the screen box of every label must equal
+// the ones the Rust test wrote; a mismatch fails the scene.
+// ---------------------------------------------------------------------------
+type Zoomed = { dist: number; minDist: number; maxDist: number; zoomLod: number; badgeLod?: number };
+function zoomToLimit(res: any, map: any, canvas: HTMLCanvasElement, z: any): Zoomed {
+  const mapSpan = Math.max(map.szerokoscQ, map.wysokoscR) * HEX_R * 1.85;
+  const ctl = new CameraController(res.camera, canvas, res.center, {
+    minDist: 8 / 3,
+    maxDist: Math.max(320, mapSpan * 1.2),
+    keyPanSpeed: 0.3,
+  });
+  for (let i = 0; i < 200; i++) {
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: z.out ? 100 : -100, cancelable: true }));
+  }
+  ctl.focusAt(z.target[0], z.target[1]);
+  ctl.dispose();
+  res.camera.updateMatrixWorld();
+  const { dist } = ctl.getFocusState();
+  const { minDist, maxDist } = ctl.getDistLimits();
+  res.setZoomLod(dist, minDist, maxDist);
+  return { dist, minDist, maxDist, zoomLod: res.getZoomLodLevel() };
+}
+// `SmallPartLod.hiddenPartCount` of a renderer at every distance of
+// `scene.json` `hiddenParts` must equal the Rust `gpu::part_lod` count.
+function checkHiddenParts(renderer: any, kind: 'units' | 'cities', res: any, sc: any, canvas: HTMLCanvasElement): void {
+  for (const want of sc.hiddenParts) {
+    renderer.applySmallPartLod(want.dist, res.camera.fov, canvas.clientHeight);
+    const got = renderer.smallPartLod.hiddenPartCount;
+    if (got !== want[kind]) throw new Error(`web_compare labels: hidden ${kind} parts at dist ${want.dist}: web ${got} rust ${want[kind]}`);
+  }
+}
+// Names of the other label sprites (`userData.webCompareLabel`, the labels of
+// Rust `gpu::label_sprites`): stack badges and suffering icons from the maps
+// of `UnitRenderer` (units.ts:5838 ff.).
+function tagUnitSprites(units: any): void {
+  for (const [kind, sprites] of [['stack', units.stackBadgeSprites], ['starving', units.stackStarvingSprites],
+    ['gold', units.stackGoldDeficitSprites]] as [string, Map<string, THREE.Sprite>][]) {
+    for (const [id, sprite] of sprites) sprite.userData.webCompareLabel = `${kind}:${id}`;
+  }
+}
+// Worker icons (main.ts refreshWorkerFieldOverlay, player 0) and the yield
+// labels of an open city panel (syncOkolicaOverlay) of `scene.json` `fields`;
+// the range tints of the latter are meshes, not labels, and are left out.
+function addFieldLabels(scene: THREE.Scene, map: any, f: any): void {
+  const workers = syncWorkerFieldOverlay(scene, null, map, new Map<string, number>(f.workers), 0);
+  for (const s of workers?.children ?? []) s.userData.webCompareLabel = `worker:${s.userData.hexKey}`;
+  if (!f.okolica) return;
+  const o = f.okolica;
+  const yields = new Map<string, any>(o.yields);
+  const group = buildCityOkolicaOverlayGroup(map, {
+    cityQ: o.cityQ, cityR: o.cityR, range: o.range, workedKeys: new Set<string>(o.workedKeys),
+    yieldOf: (q: number, r: number) => yields.get(`${q},${r}`) ?? {}, showYields: true, ownerId: 0,
+  });
+  const labels = group.children.find((c) => c.name === 'okolica-yields')!;
+  for (const s of labels.children) {
+    const { q, r } = worldToAxial(s.position.x, s.position.z, HEX_R);
+    s.userData.webCompareLabel = `yield:${q},${r}`;
+  }
+  scene.add(labels);
+}
+// Screen boxes [x0, y0, x1, y1] (drawing buffer px) of the visible city badges
+// (sprites under the city groups, renderOrder 12), the sprites named by
+// `webCompareLabel` and the unit stat plates.
+function labelBoxes(res: any, sc: any, canvas: HTMLCanvasElement): [string, number[]][] {
+  const cam = res.camera as THREE.PerspectiveCamera;
+  res.scene.updateMatrixWorld();
+  const out: [string, number[]][] = [];
+  const box = (pts: THREE.Vector3[]) => {
+    const b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const p of pts) {
+      const x = (p.x * 0.5 + 0.5) * canvas.width, y = (0.5 - p.y * 0.5) * canvas.height;
+      b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y);
+      b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y);
+    }
+    return b;
+  };
+  const plates: THREE.Object3D[] = [];
+  res.scene.traverseVisible((o: THREE.Object3D) => {
+    const s = o as THREE.Sprite;
+    const label = s.userData.cityId !== undefined ? `badge:${s.userData.cityId}` : s.userData.webCompareLabel;
+    if (s.isSprite && label !== undefined) {
+      // three sprite shader, sizeAttenuation: true, centre (0.5, 0.5).
+      const mv = new THREE.Vector3().setFromMatrixPosition(s.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
+      const e = s.matrixWorld.elements;
+      const sx = Math.hypot(e[0], e[1], e[2]) / 2, sy = Math.hypot(e[4], e[5], e[6]) / 2;
+      out.push([label, box([-1, 1].flatMap((i) => [-1, 1].map((j) =>
+        new THREE.Vector3(mv.x + i * sx, mv.y + j * sy, mv.z).applyMatrix4(cam.projectionMatrix))))]);
+    } else if (o.name === 'unitStatPlate') plates.push(o);
+  });
+  plates.forEach((g, i) => {
+    const pts: THREE.Vector3[] = [];
+    g.traverseVisible((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const pos = m.geometry.getAttribute('position');
+      for (let k = 0; k < pos.count; k++) {
+        pts.push(new THREE.Vector3().fromBufferAttribute(pos, k).applyMatrix4(m.matrixWorld).project(cam));
+      }
+    });
+    out.push([`plate:${sc.units[i].id}`, box(pts)]);
+  });
+  return out;
+}
+// Largest accepted difference of a label box (px): the Rust vertices are f32.
+const LABEL_BOX_TOL = 0.02;
+function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): object {
+  const want = sc.zoomLimit;
+  const bad: string[] = [];
+  if (z.dist !== want.dist) bad.push(`dist web ${z.dist} rust ${want.dist}`);
+  if (z.zoomLod !== want.zoomLod) bad.push(`zoomLod web ${z.zoomLod} rust ${want.zoomLod}`);
+  if (z.badgeLod !== undefined && z.badgeLod !== want.badgeLod) bad.push(`badgeLod web ${z.badgeLod} rust ${want.badgeLod}`);
+  const boxes = labelBoxes(res, sc, canvas);
+  const names = boxes.map(([l]) => l).sort().join(), wantNames = Object.keys(sc.labelBoxes).sort().join();
+  if (names !== wantNames) bad.push(`labels web ${names} rust ${wantNames}`);
+  let maxDelta = 0;
+  for (const [l, b] of boxes) {
+    const r = sc.labelBoxes[l];
+    if (!r) continue;
+    const d = Math.max(...b.map((v, k) => Math.abs(v - r[k])));
+    maxDelta = Math.max(maxDelta, d);
+    if (!(d <= LABEL_BOX_TOL)) bad.push(`${l} box web ${b} rust ${r}`);
+  }
+  if (bad.length) throw new Error(`web_compare labels: ${bad.join('; ')}`);
+  return { zoom: z, buffer: [canvas.width, canvas.height], labelBoxMaxDelta: maxDelta, labelBoxes: Object.fromEntries(boxes) };
+}
 // Extra scene input (`scene.json` of tests/gpu_web_compare.rs,
 // R-CLAUDE-R3D-WEB-COMPARE-SCENY): fog sets for `setFog`, cities for
 // `CityRenderer.sync` (models, stat badges, hex outlines), units for
@@ -235,7 +368,10 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
   const map = w.__MAP;
   const sc = w.__SCENE ?? {};
   const canvas = document.getElementById('c') as HTMLCanvasElement;
-  const res = await buildScene(map, canvas, w.__OPTS);
+  // `opts` of the cloud scenes per preset (R-CLAUDE-R3D-CHMURY-PRESET):
+  // renderQuality + mapDetailQuality (robloxLite → 14 / 36 clouds).
+  const opts = sc.opts ? { ...(w.__OPTS ?? {}), ...sc.opts } : w.__OPTS;
+  const res = await buildScene(map, canvas, opts);
   if (sc.camera) {
     // Close-up of the cities / units scenes (R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK
     // r2): the initial buildScene pose (scene.ts:3088-3090) with camDist
@@ -250,12 +386,25 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
     // main.ts: addExplored(explored, vis) before setFog → explored ⊇ visible.
     res.setFog(new Set<string>(sc.fog.visible), new Set<string>(sc.fog.explored));
   }
+  // Camera at a zoom limit (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM), see below.
+  const zoomed = sc.zoomLimit ? zoomToLimit(res, map, canvas, sc.zoomLimit) : null;
   if (sc.cities) {
     const cities = new CityRenderer(res.scene, map);
-    cities.sync(sc.cities, {
+    const cityOpts = {
       playerOwnerId: 0,
+      // `cities-size` (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223): era per owner,
+      // as `_cityRenderOpts.getEra` (main.ts:2949); absent = default 1.
+      ...(sc.cityEra ? { getEra: (o: number) => sc.cityEra[String(o)] ?? 1 } : {}),
       getMapOutlineKind: (o: number) => (o === 0 ? 'player' : o === 1 ? 'war' : null),
-    } as any);
+    } as any;
+    cities.sync(sc.cities, cityOpts);
+    if (zoomed) {
+      // main.ts:44294, :44302-44303 (frame loop).
+      checkHiddenParts(cities, 'cities', res, sc, canvas);
+      cities.applySmallPartLod(zoomed.dist, res.camera.fov, canvas.clientHeight);
+      if (cities.setBadgeZoomLod(zoomed.dist)) cities.syncStatChips(sc.cities, cityOpts);
+      zoomed.badgeLod = cities.getBadgeZoomLod();
+    }
     // The badge images load asynchronously (Image.onload → repaint,
     // cityMapStatChip.ts makeCityMapBadgeSprite); the compared frame is the
     // one after every repaint, as the Rust side paints with all images.
@@ -264,8 +413,30 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
   if (sc.units) {
     const units = new UnitRenderer(res.scene, map);
     units.setCityHexKeys(new Set<string>());
-    units.sync(sc.units);
+    const st = sc.stack;
+    units.sync(sc.units, st && {
+      visibleIds: new Set<string>(st.visibleIds),
+      badgeByRepId: new Map<string, number>(st.badgeByRepId),
+      starvingRepIds: new Set<string>(st.starvingRepIds),
+      goldDeficitRepIds: new Set<string>(st.goldDeficitRepIds),
+    } as any);
+    if (st) tagUnitSprites(units);
+    if (zoomed) {
+      // main.ts:44291-44293 (frame loop).
+      checkHiddenParts(units, 'units', res, sc, canvas);
+      units.applySmallPartLod(zoomed.dist, res.camera.fov, canvas.clientHeight);
+      units.applyGeneralRingLod(zoomed.dist, res.camera.fov, canvas.clientHeight);
+      // `labels_max_icons`: only the icon sprites of the tokens are drawn; their
+      // 1-2 px mesh parts and plates are measured by `labels_max` (Rust leaves
+      // them out too).
+      if (sc.hideTokens) {
+        for (const token of (units as any).tokens.values()) {
+          for (const c of token.children) if (!(c as THREE.Sprite).isSprite) c.visible = false;
+        }
+      }
+    }
   }
+  if (sc.fields) addFieldLabels(res.scene, map, sc.fields);
   if (sc.territory) {
     // refreshTerritoryBorderOverlay (main.ts:15582-15616) with the scene's
     // hexKeysByOwner and colour tables (R-CLAUDE-R3D-GRANICE-STREF-20261222).
@@ -318,6 +489,18 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
   }
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');
-  w.__CAM = { pos: res.camera.position.toArray(), fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  const zoomInfo = zoomed ? checkLabels(res, zoomed, sc, canvas) : {};
+  // What really drew the frame: the WebGL renderer and the sample count of
+  // the canvas framebuffer of this very context (reference.mjs checks them).
+  const gl = res.renderer.getContext() as WebGL2RenderingContext;
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  w.__GL = {
+    renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
+    version: gl.getParameter(gl.VERSION),
+    samples: gl.getParameter(gl.SAMPLES),
+    antialias: gl.getContextAttributes()?.antialias ?? null,
+  };
+  w.__CAM = { ...zoomInfo, pos: res.camera.position.toArray(), fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

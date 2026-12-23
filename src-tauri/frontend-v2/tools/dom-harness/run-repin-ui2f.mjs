@@ -67,7 +67,7 @@ const FAIL_KNOWN = args.includes('--fail-on-known-bug');
 const NO_PNG = args.includes('--no-png');
 const PNG_DIR = argOf('--png-dir'); // diagnostyka: zapis zrzutów `<scenariusz>-<strona>-<w>x<h>.png`
 const CHROMIUM = detectChromium(argOf('--chromium'));
-const PW_DIR = argOf('--playwright') ?? '/opt/node-tools/node_modules/playwright';
+const PW_DIR = argOf('--playwright') ?? process.env.PLAYWRIGHT_DIR ?? '/opt/node-tools/node_modules/playwright';
 const TMP = mkdtempSync(join(argOf('--tmp-dir') ?? tmpdir(), 'repin-ui2f-'));
 const VIEWPORTS = [[1280, 720], [360, 640]];
 

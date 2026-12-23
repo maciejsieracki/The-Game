@@ -104,3 +104,21 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
+
+      # Harness nowej gry (kreator newGameFlow vs pin weba 86d510c66, Chromium). Checkout jest plytki (depth 1),
+      # a harness czyta gra/src i gra/data z pinu przez `git archive`, wiec obiekt pinu trzeba dociagnac jak w
+      # rust-engine.yml. Pin musi byc zgodny z NEWGAME_PIN domyslnym w tools/dom-harness/run-newgame-current.mjs.
+      - name: Fetch web pin object (newgame)
+        working-directory: .
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin 86d510c667268880414d693532ca012c9310589e
+          git cat-file -e 86d510c667268880414d693532ca012c9310589e:gra/src/ui/newGameFlow.ts
+
+      # Exit 0 = tylko roznice oczekiwane (expected-newgame-diffs.json) i known_bug; nieoczekiwana roznica = exit 1.
+      # Bez continue-on-error i bez ponawiania.
+      - name: Harness nowej gry (newgame, Chromium)
+        run: npm run harness:newgame
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright

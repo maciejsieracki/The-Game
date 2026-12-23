@@ -20,9 +20,11 @@ use civ_renderer::gpu::{
 use serde::Serialize;
 
 use super::battle::{world_input_allowed, BattleOverlay};
+use super::battle_camera::tick_battle_camera;
 use super::camera::{CameraRig, MarchPoint, WindowInput};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
+use super::plate_pick::{hover_badge, map_target};
 use super::present::{PresentOutcome, PresentPath, Presenter};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
@@ -551,7 +553,7 @@ impl World {
         };
         let (cx, cy) = rig.css_point(x, y);
         let hex = if scene.selected_unit().is_some() && self.move_anim.is_none() {
-            scene.pick_hex(&camera, &rig.client_rect(), cx, cy)?
+            map_target(scene, &camera, &rig.client_rect(), cx, cy)?
         } else {
             None
         };
@@ -627,9 +629,11 @@ fn set_hover(
 }
 
 /// The map actions of a window input (R-CLAUDE-R3D-ZAZNACZENIE-B): a cursor
-/// move updates the route preview, Escape (web `keydown`, `main.ts:43910`)
-/// clears the selection. Nothing while a battle covers the map
-/// (`main.ts:6742`). Errors are reported, the loop goes on.
+/// move updates the hovered city badge and the route preview, the cursor
+/// leaving the window drops the badge hover, Escape (web `keydown`,
+/// `main.ts:43910`) clears the selection. While a battle covers the map
+/// (`main.ts:6742`) the cursor only drops the badge hover and the input goes to
+/// the battle camera instead. Errors are reported, the loop goes on.
 fn map_input(
     world: &mut World,
     engine: &SharedEngine,
@@ -638,11 +642,27 @@ fn map_input(
     input: &WindowInput,
     report: impl FnOnce(String),
 ) {
+    let badge = match input {
+        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle.
+        WindowInput::MouseMove { .. } | WindowInput::CursorLeft if world.battle.is_open() => {
+            hover_badge(world.scene.as_mut(), rig, None)
+        }
+        WindowInput::MouseMove { x, y } => hover_badge(world.scene.as_mut(), rig, Some((*x, *y))),
+        WindowInput::CursorLeft => hover_badge(world.scene.as_mut(), rig, None),
+        _ => Ok(false),
+    };
     if world.battle.is_open() {
+        if let Err(e) = badge {
+            report(e);
+        }
+        world.battle.camera_input(input);
         return;
     }
     let changed = match input {
-        WindowInput::MouseMove { x, y } => world.hover_at(rig, *x, *y),
+        WindowInput::MouseMove { x, y } => {
+            badge.and_then(|b| world.hover_at(rig, *x, *y).map(|h| h || b))
+        }
+        WindowInput::CursorLeft => badge,
         WindowInput::KeyDown { key } if key == "Escape" => world.clear_selection(engine),
         _ => Ok(false),
     };
@@ -689,16 +709,34 @@ pub(crate) fn test_map_input(
     map_input(world, engine, rig, state, input, |e| panic!("{e}"));
 }
 
+/// The battle overlay of a test world.
+#[cfg(test)]
+pub(crate) const fn test_battle(world: &mut World) -> &mut BattleOverlay {
+    &mut world.battle
+}
+
 /// The scene of a test world.
 #[cfg(test)]
 pub(crate) fn test_scene(world: &World) -> &SessionScene {
     world.scene.as_ref().expect("scene")
 }
 
+/// The mutable scene of a test world.
+#[cfg(test)]
+pub(crate) fn test_scene_mut(world: &mut World) -> &mut SessionScene {
+    world.scene.as_mut().expect("scene")
+}
+
+/// Opens `battle` over the map of a test world.
+#[cfg(test)]
+pub(crate) fn test_open_battle(world: &mut World, battle: &civ_view_model::BattleViewDto) {
+    assert_eq!(world.battle.sync(Some(battle)), Ok(true));
+}
+
 /// Routes one command: window inputs (and resizes) go to the camera rig,
 /// everything goes to the loop state; a camera move marks a redraw. With a
-/// battle open (`battle_open`, web `main.ts:6742`) world-camera inputs are
-/// dropped ([`world_input_allowed`]).
+/// battle open (`battle_open`, web `main.ts:6742`) mouse camera inputs are
+/// dropped and keys are only remembered ([`world_input_allowed`]).
 pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, battle_open: bool) {
     let scale_before = rig.scale();
     let moved = match &cmd {
@@ -835,6 +873,42 @@ pub fn tick_camera(state: &mut LoopState, rig: &mut CameraRig, dt: f64, update_a
     }
 }
 
+/// One command of the render thread: [`route_cmd`], then [`map_input`].
+pub(super) fn handle_cmd(
+    state: &mut LoopState,
+    world: &mut World,
+    rig: &mut CameraRig,
+    engine: &SharedEngine,
+    cmd: LoopCmd,
+    report: impl FnOnce(String),
+) {
+    let input = match &cmd {
+        LoopCmd::Input(input) => Some(input.clone()),
+        _ => None,
+    };
+    route_cmd(state, rig, cmd, world.battle.is_open());
+    if let Some(input) = input {
+        map_input(world, engine, rig, state, &input, report);
+    }
+}
+
+/// Everything that moves in one window frame, `dt` seconds after the last
+/// one, at `now` (seconds of the loop clock): world camera, battle playback,
+/// battle camera, move glide. `shown` = the last frame reached the screen.
+pub(super) fn tick_frame(
+    state: &mut LoopState,
+    world: &mut World,
+    rig: &mut CameraRig,
+    (dt, now): (f64, f64),
+    shown: bool,
+    report: &mut impl FnMut(String),
+) {
+    tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
+    tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
+    tick_battle_camera(state, &mut world.battle, rig, shown);
+    tick_move(state, world, now, report);
+}
+
 #[allow(clippy::too_many_lines)]
 fn thread_main(args: ThreadArgs) {
     let ThreadArgs {
@@ -897,22 +971,14 @@ fn thread_main(args: ThreadArgs) {
     let mut autopilot_frames: u64 = 0;
     let started = Instant::now();
     let mut last_tick = Instant::now();
+    let mut shown = true;
     'frames: loop {
         loop {
             match rx.try_recv() {
-                Ok(cmd) => {
-                    let input = match &cmd {
-                        LoopCmd::Input(input) => Some(input.clone()),
-                        _ => None,
-                    };
-                    route_cmd(&mut state, &mut rig, cmd, world.battle.is_open());
-                    if let Some(input) = input {
-                        map_input(&mut world, &engine, &rig, &mut state, &input, |e| {
-                            log_line(&e);
-                            with_stats(&stats, |s| s.last_error = Some(e.clone()));
-                        });
-                    }
-                }
+                Ok(cmd) => handle_cmd(&mut state, &mut world, &mut rig, &engine, cmd, |e| {
+                    log_line(&e);
+                    with_stats(&stats, |s| s.last_error = Some(e.clone()));
+                }),
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {
                     state.apply(LoopCmd::Shutdown);
@@ -921,31 +987,21 @@ fn thread_main(args: ThreadArgs) {
             }
         }
         let now = Instant::now();
-        tick_camera(
-            &mut state,
-            &mut rig,
-            now.duration_since(last_tick).as_secs_f64(),
-            world.battle.world_camera_update_allowed(),
-        );
-        last_tick = now;
-        tick_battle(
-            &mut state,
-            &mut world.battle,
-            now.duration_since(started).as_secs_f64() * 1000.0,
-            |e| {
-                log_line(&e);
-                with_stats(&stats, |s| s.last_error = Some(e.clone()));
-            },
-        );
-        tick_move(
+        tick_frame(
             &mut state,
             &mut world,
-            now.duration_since(started).as_secs_f64(),
-            |e| {
+            &mut rig,
+            (
+                now.duration_since(last_tick).as_secs_f64(),
+                now.duration_since(started).as_secs_f64(),
+            ),
+            shown,
+            &mut |e| {
                 log_line(&e);
                 with_stats(&stats, |s| s.last_error = Some(e.clone()));
             },
         );
+        last_tick = now;
         let plan = state.plan();
         match plan {
             FramePlan::Exit => break 'frames,
@@ -1007,7 +1063,9 @@ fn thread_main(args: ThreadArgs) {
             }
         }
         if plan != FramePlan::Idle {
-            match presenter.present(&ctx) {
+            let outcome = presenter.present(&ctx);
+            shown = matches!(outcome, PresentOutcome::Presented);
+            match outcome {
                 PresentOutcome::Presented => {
                     with_stats(&stats, |s| s.frames_presented += 1);
                     if world.scene.is_some() {
@@ -1743,6 +1801,52 @@ mod tests {
         assert_eq!(lp.drawn(), NOTHING, "end of the glide");
     }
 
+    /// Mouse and game keys stay out of the world under a battle: the web map
+    /// is not interactive (`main.ts:6742`), Esc keeps the selection
+    /// (`dismissPlayerUnitSelectionIfAny`, `:7138-7139`).
+    #[test]
+    fn open_battle_keeps_mouse_and_escape_off_the_world() {
+        use crate::gpu3d::battle::tests::setup;
+
+        let mut lp = SelectionLoop::new();
+        let (id, _, _) = lp.select_with_far_route();
+        let selected = |lp: &SelectionLoop| {
+            let engine = lp.engine.lock().expect("engine lock");
+            engine.adapter().state().selected_unit_id
+        };
+        let battle = setup(civ_view_model::BattleSide::Atk);
+        lp.world.battle.sync(Some(&battle)).expect("battle opens");
+        assert!(lp.world.battle.is_open());
+        let camera = lp.rig.focus_state();
+        for input in [
+            WindowInput::MouseDown {
+                button: 0,
+                x: 640.0,
+                y: 400.0,
+            },
+            WindowInput::MouseMove { x: 300.0, y: 200.0 },
+            WindowInput::MouseUp,
+            WindowInput::Wheel {
+                x: 300.0,
+                y: 200.0,
+                delta_y: 120.0,
+            },
+            WindowInput::KeyDown {
+                key: "Escape".into(),
+            },
+        ] {
+            // As in the window loop: camera first, then the map actions.
+            let open = lp.world.battle.is_open();
+            let cmd = LoopCmd::Input(input.clone());
+            route_cmd(&mut lp.state, &mut lp.rig, cmd, open);
+            test_map_input(&mut lp.world, &lp.engine, &lp.rig, &mut lp.state, &input);
+            let allowed = lp.world.battle.world_camera_update_allowed();
+            tick_camera(&mut lp.state, &mut lp.rig, 1.0 / 60.0, allowed);
+            assert_eq!(lp.rig.focus_state(), camera, "{input:?}");
+            assert_eq!(selected(&lp), Some(id), "{input:?}");
+        }
+    }
+
     #[test]
     fn open_battle_freezes_the_world_camera() {
         // main.ts:44285 `if (!isBattleSceneOpen()) camCtrl.update();` and
@@ -1767,6 +1871,16 @@ mod tests {
         );
         assert_eq!(rig.view_proj(), start, "world camera moved under a battle");
         assert_eq!(state.plan(), FramePlan::Present);
+        // The web remembers a key pressed in the battle (`camera.ts:222`) until
+        // its `keyup` (`:223`), so it is released here before the next part.
+        route_cmd(
+            &mut state,
+            &mut rig,
+            LoopCmd::Input(WindowInput::KeyUp {
+                key: "ArrowLeft".into(),
+            }),
+            true,
+        );
         // Held before the battle, released during it: no pan afterwards.
         route_cmd(
             &mut state,

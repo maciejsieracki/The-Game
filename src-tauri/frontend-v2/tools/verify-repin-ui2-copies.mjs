@@ -59,13 +59,23 @@ const fail = (msg) => {
   bad++;
   console.error(msg);
 };
+/** Bajty pliku po odwróceniu nakładki. Zepsute odwrócenie = nazwana czerwień i null, nie niezłapany wyjątek (ustalenie 2 FC r4). */
+const pinnedOrFail = (abs, label) => {
+  try {
+    return pinnedBytes(readFileSync(abs));
+  } catch (e) {
+    fail(`${label}: nakładka i18n nie odwraca się (${e.message})`);
+    return null;
+  }
+};
 for (const f of manifest.files) {
   const abs = join(ROOT, f.path);
   if (!existsSync(abs)) {
     fail(`BRAK ${f.path}`);
     continue;
   }
-  const buf = pinnedBytes(readFileSync(abs));
+  const buf = pinnedOrFail(abs, `SHA ${f.path}`);
+  if (!buf) continue;
   if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${f.path} oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
   if (pinPaths.has(f.path)) fail(`DISJ ${f.path} występuje także w pin-manifest.json`);
   const [obj, srcPath] = [f.pin.slice(0, f.pin.indexOf(':')), f.pin.slice(f.pin.indexOf(':') + 1)];
@@ -221,7 +231,9 @@ if (existsSync(kManPath)) {
       fail(`KBLOK BRAK ${f.path}`);
       continue;
     }
-    const lines = pinnedBytes(readFileSync(abs)).toString('utf8').split('\n');
+    const pb = pinnedOrFail(abs, `KBLOK ${f.path}`);
+    if (!pb) continue;
+    const lines = pb.toString('utf8').split('\n');
     const marks = [];
     lines.forEach((l, i) => {
       const m = MARK.exec(l);
