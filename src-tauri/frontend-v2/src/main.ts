@@ -9,7 +9,7 @@ import { availabilityMapFromBatch, createRustNewGameQueriesProvider, planCivAvai
 import type { CivAvailabilityQueryDto, NewGameCatalogDto } from './controller/newGameCatalog.ts';
 import { createSessionEventTransport } from './controller/sessionEvents.ts';
 import { EVENT_STATE_CHANGED, TAURI_ENGINE_COMMAND } from './controller/commands';
-import type { StartGameParams } from './controller/commands';
+import type { EngineCommand, StartGameParams } from './controller/commands';
 import { projectVisibleMap } from './rendering/visibleMap.ts';
 import type { MapCoord } from './rendering/visibleMap.ts';
 import { decodeRenderSession } from './rendering/renderPayload.ts';
@@ -27,6 +27,9 @@ import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
 import type { RivalsState } from './ui/rivalsPanel.ts';
 import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapView.ts';
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
+import { createCameraFocus } from './controller/cameraFocus.ts';
+import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
+import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';
 import { createLanguageSetting } from './controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
@@ -34,6 +37,7 @@ import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.t
 type SessionState = FirstCityState & RivalsState & {
   sessionId?: unknown;
   turn?: unknown;
+  selectedUnitId?: number | null;
   // R-CLAUDE-KATALOG-PAYLOAD-B: odpowiedz State nie niesie `tiles` (mapa idzie przez render_session), tylko `tileCount`.
   map?: { width?: unknown; height?: unknown; tileCount?: unknown };
   params?: { civId?: unknown; civName?: unknown; unsupportedFeatures?: unknown };
@@ -142,8 +146,11 @@ async function boot(): Promise<void> {
     return;
   }
 
-  // NewGameFlow consumes only these exact catalog sections. Other panels stay unmounted.
-  installStaticCatalog(initialCatalog as unknown as StaticCatalogDto);
+  // NewGameFlow and the camera focus panels consume only these exact catalog sections. Other panels stay unmounted.
+  installStaticCatalog({
+    ...initialCatalog,
+    constants: { ...initialCatalog.constants, fogExploredBrightness: FOG_EXPLORED_BRIGHTNESS },
+  } as unknown as StaticCatalogDto);
   const shell = node('section');
   shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:24px;min-width:320px;';
   // Start screen texts; re-read on a language change.
@@ -263,6 +270,15 @@ async function boot(): Promise<void> {
   // Kolory rywali: `kolorHex` cywilizacji z katalogu Rust (walidowane przez `safeKolorHex`).
   const civColors = civColorsFromCatalog(initialCatalog.civs);
 
+  // Minimap, army list and Space move the 3D camera (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
+  const focusPanels = createCameraFocusPanels({
+    camera: createCameraFocus(tauriTransport),
+    send: (command: FocusCommand) => controller.send(command as EngineCommand),
+    renderSession: async (sessionGeneration) => decodeRenderSession(
+      await tauriTransport.invoke<unknown>('render_session', { sessionGeneration, format: 2 }),
+    ),
+  });
+
   let flow: typeof import('./ui/newGameFlow') | null = null;
   let nextStartAttempt = 0;
   let latestStartAttempt = 0;
@@ -280,6 +296,7 @@ async function boot(): Promise<void> {
     // Generacja i próba bieżącej sesji (ustawiane przy CreateSession i LoadGame); zamknięte na czas tej prezentacji.
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
+    focusPanels.unmount();
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')
       : null;
@@ -287,6 +304,8 @@ async function boot(): Promise<void> {
     // `#app` centres its child (index.html); auto margins keep a tall view scrollable from its top
     // instead of pushing the title, settings and city action above the screen.
     result.style.margin = 'auto 0';
+    // The minimap covers the bottom left corner: the end of the view can be scrolled above it.
+    result.style.paddingBottom = '210px';
     // Every text of this view is re-read on a language change (`refreshSessionView`); state stays.
     const redraws: Array<() => void> = [];
     const append = (tag: 'h1' | 'h2' | 'p' | 'pre', text: () => string) => {
@@ -303,6 +322,7 @@ async function boot(): Promise<void> {
       settingsPanel.refresh();
       for (const draw of redraws) draw();
       redrawHexInfo();
+      focusPanels.redraw();
     };
     result.append(settingsPanel.element);
     append('p', () => t('session-id', { id: String(state.sessionId) }));
@@ -435,6 +455,7 @@ async function boot(): Promise<void> {
     append('h2', () => t('session-unsupported-title'));
     append('pre', () => unsupported ?? t('session-unsupported-missing'));
     app.replaceChildren(result);
+    focusPanels.mount(rendered, state.selectedUnitId ?? null);
   };
 
   const startButton = async () => {
@@ -488,6 +509,7 @@ async function boot(): Promise<void> {
           } catch (error) {
             if (attempt !== latestStartAttempt) return;
             flow?.hideNewGameFlow();
+            focusPanels.unmount();
             app.replaceChildren(
               node('h1', t('create-unconfirmed-title')),
               node('p', t('create-unconfirmed-text', { message: errorText(error) })),

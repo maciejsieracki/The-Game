@@ -114,3 +114,5 @@ hex-field-power = Moc pola
 hex-field-power-unit = Moc pola: { $unit }
 hex-field-power-value = Atak { $attack } · Obrona { $defense } · Razem { $total }
 hex-field-power-failed = nie udało się pobrać: { $message }
+army-list-stack = armia
+army-list-moves-used = Ruch wykorzystany w tej turze
