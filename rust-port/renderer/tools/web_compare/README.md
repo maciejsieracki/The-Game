@@ -378,7 +378,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-30 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+31 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.

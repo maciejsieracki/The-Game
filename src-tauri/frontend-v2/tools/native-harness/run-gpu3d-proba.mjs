@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { READ_INPUT_STATS, parseLoopStatsTrace, deltaStats, p2Verdict, p1Verdict } from './gpu3d-proba-lib.mjs';
+import { READ_INPUT_STATS, parseLoopStatsTrace, deltaStats, p2Verdict, p1Verdict, p4Verdict, P4_MAIN_EVENT } from './gpu3d-proba-lib.mjs';
 const DRY = process.argv.includes('--dry-run');
 const [APP, OUT] = process.argv.slice(2).filter(a => a !== '--dry-run');
 const WM = process.env.CIV_HARNESS_WM || '';
@@ -98,15 +98,18 @@ try {
   const v2 = p2Verdict({ jsDelta, rustDelta, dDrag, dWheel });
   note(`gpu3d_input: js=${JSON.stringify(jsDelta)} (lastError=${JSON.stringify(js1 && js1.lastError)}) rust=${JSON.stringify(rustDelta)}; piksele zmienione: przeciągnięcie=${dDrag} kółko=${dWheel}; powody=${JSON.stringify(v2.reasons)}; stat ${JSON.stringify([s0, s1, s2])}`);
   res.points.p2 = { js: { before: js0, after: js1, delta: jsDelta }, rust: { before: rs0, after: rs1, delta: rustDelta }, dDrag, dWheel, crops: [s0, s1, s2], reasons: v2.reasons, pass: v2.pass };
-  // Punkt 4: bezpośrednie wywołanie z map3d (capability bez uprawnień) i z main (odrzucenie po nadawcy)
+  // Punkt 4: bezpośrednie wywołanie z map3d (capability bez uprawnień) i z main (odrzucenie po nadawcy).
+  // Z main wysyłamy P4_MAIN_EVENT (mouseUp), nie klawisz: WASD z main są przyjmowane (camera.rs PAN_KEYS).
   const direct = await inv('gpu3d_input', { input: { kind: 'keyDown', key: 'w' } });
   const directUp = await inv('gpu3d_input', { input: { kind: 'keyUp', key: 'w' } });
   const evPerm = await inv('plugin:event|listen', { event: 'x', target: { kind: 'Any' }, handler: 0 });
   await j('POST', `/session/${sid}/window`, { handle: mainH });
-  const fromMain = await inv('gpu3d_input', { input: { kind: 'keyDown', key: 'w' } });
+  const fromMain = await inv('gpu3d_input', { input: { ...P4_MAIN_EVENT } });
   note(`p4: map3d keyDown=${JSON.stringify(direct)} keyUp=${JSON.stringify(directUp)} map3d event.listen=${JSON.stringify(evPerm)} main=${JSON.stringify(fromMain)}`);
   const rs4 = rustStats(); note('p4: LoopStats po odrzuceniu z main: ' + JSON.stringify(rs4));
-  res.points.p4 = { direct, directUp, evPerm, fromMain, rust: rs4, pass: 'ok' in direct && 'ok' in directUp && 'err' in evPerm && 'err' in fromMain && /rejected/.test(fromMain.err) };
+  const v4 = p4Verdict({ direct, directUp, evPerm, fromMain });
+  note(`p4: pass=${v4.pass} powody=${JSON.stringify(v4.reasons)}`);
+  res.points.p4 = { direct, directUp, evPerm, fromMain, mainEvent: P4_MAIN_EVENT, rust: rs4, reasons: v4.reasons, pass: v4.pass };
 } catch (e) { note('BŁĄD: ' + (e && e.stack || e)); res.error = String(e); }
 finally {
   if (sid) { try { await j('DELETE', `/session/${sid}`); } catch {} }
