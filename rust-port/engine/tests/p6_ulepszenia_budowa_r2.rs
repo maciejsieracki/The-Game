@@ -1,0 +1,689 @@
+//! R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223, runda 2 (obrona): K1 (kazda przyczyna odmowy zostawia stan bez
+//! zmian), K2 (cofniecie przelicza pole `ulepszenie` heksa), K3 (wycinka: koszt startu, plon przez `advance_turn`,
+//! koniec lasu, cofniecie w turze, wczesniejszy koniec przez stan zapisu) i K4 (zapis w srodku tury i wycinki,
+//! sejw bez pol). Komendy: `build_improvement` / `undo_improvement`, przejscia przez `advance_turn`, zapis przez
+//! `save_json` / `load_json`. Ustawienia scenariusza (teren lasu, pula, badania, cywilizacja) ida przez stan sesji,
+//! a stan wycinki i warstwy nie sa wpisywane wprost.
+//!
+//! Web @ `07d2fbd72`: `applyBuildRequest` `main.ts:16637`, galez wycinki `:16651-16685`, `undoPendingBuildRequest`
+//! `:16548`, `syncHexUlepszenieFields` `:16273`, tick `:38710-38755`, `finalizeHexClearing` `:17008`,
+//! zapis `:37447-37448`, odczyt `:47314-47318`.
+//!
+//! ## Tabela asercji (web @ `07d2fbd72`; linie z `gra/src/main.ts`, chyba ze podano inny plik)
+//!
+//! | Regula | Linie web | Test (ten plik / r1 / modul `playable`) |
+//! |---|---|---|
+//! | Odmowa nie zmienia stanu; sprawdzenia przed mutacja | `commitBuildRequest` 16733-16797 | `k1_*` (r2), `k1_rejections_leave_state_unchanged` (r1) |
+//! | Cofniecie w turze: warstwy i Praca wracaja | `undoPendingBuildRequest` 16548-16580 | `k4_zapis_w_srodku_tury_zachowuje_cofniecie_budowy`, `k2_same_turn_undo_restores_layers_and_work` (r1) |
+//! | Cofniecie wycinki: stan znika, Praca tylko gdy istnial | 16558-16562, 16579-16580 | `k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu` |
+//! | Po cofnieciu `ulepszenie` = ostatnia warstwa; Brak nie nadpisuje | `syncHexUlepszenieFields` 16275-16285 | `k2_cofniecie_przelicza_ulepszenie_na_ostatnia_warstwe` |
+//! | Bramka terytorium przed wycinka i technologia; komunikaty | `assertPlayerTerritoryForBuild` 16607, wywolanie 16643-16648, komunikaty 16595-16605 | `k1_poza_terytorium_gracza` |
+//! | Wycinka: wymaga lasu, start z kosztem, bez technologii | `applyBuildRequest` 16651-16685 | `k1_wycinka_odrzucona_poza_lasem`, `k1_wycinka_odrzucona_bez_pracy_na_koszt_startu` |
+//! | Plon wycinki: `freshClearingState` i tick, DREWNO (nie Praca) | 16672, tick 38712-38753; `game/improvement-tech.ts:165,176` | `k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu`, `k7_wycinka_zgodna_z_wektorami_weba`, `tick_wycinki_trzy_tury_zgodny_z_wektorem_weba` |
+//! | Wygasniecie: las i ulepszenia zalezne od lasu znikaja | `finalizeHexClearing` 17008-17017 | `k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu` |
+//! | Zalozenie miasta konczy wycinke, bez Pracy | 16172-16173, 16199-16200 | `zalozenie_miasta_na_wycince_konczy_ja_bez_zwrotu_pracy` (modul `playable`) |
+//! | Koniec tury zatwierdza wpisy (cofniecie niemozliwe) | `commitTurn` 38207 | `k2_undo_after_end_of_turn_is_rejected` (r1), `k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu` |
+//! | Zapis wpisow i wycinek | 37447-37448 | `k4_*` (r2) |
+//! | Odczyt; brak pola = pusty | 47311-47318 | `k4_sejw_bez_pol_wczytuje_sie_jako_pusty` |
+//! | Kwalifikator: wyrab odrzuca heks z wycinka (`improvement-build.ts` 1204-1205); ulepszenie stojace nie kwalifikuje (`improvement-build.ts` 1089) | kwalifikator | `k4_zapisany_stan_wycinki_blokuje_druga_wycinke_na_heksie`, `k1_ulepszenie_juz_stoi_odrzucone_przed_mutacja` |
+//! | Potwierdzenie usuniecia warstw/lasu (`needsConfirm`) | 16722 | ODROCZONE: decyzja wlasciciela (raport) |
+//! | Fort / posterunek / stadnina (rejestracja wezla, 50 koni) | 16735-16790 | ODROCZONE: `k1_fort_posterunek_stadnina_odroczone_bez_zmiany_stanu` |
+//! | Budowa wycinki przez AI (usuniecie lasu od razu) | 42934-42962 | NIEPORTOWANE: kandydat, bez kodu |
+
+use std::collections::BTreeSet;
+
+use civ_engine::domain::improvement_build::get_improvement_meta;
+use civ_engine::domain::playable::PlayableTerrain;
+use civ_engine::{PlayableGame, StartGameParams};
+use serde_json::Value;
+
+const HUMAN_OWNER: u64 = 1;
+const BIG_POOL: f64 = 1_000_000.0;
+const KEYS: &[&str] = &[
+    "farma",
+    "irygacja",
+    "kopalnia_zelaza",
+    "droga",
+    "pastwisko",
+    "tartak",
+    "kamieniolom",
+    "hodowla_solo",
+    "owce",
+    "bydlo",
+    "lama",
+    "wyrab",
+];
+
+fn new_plain_game() -> PlayableGame {
+    PlayableGame::new_with_founded_start_city(StartGameParams {
+        seed: 7,
+        ..StartGameParams::default()
+    })
+    .expect("scenariusz: sesja z miastem gracza")
+}
+
+/// Sesja z miastem gracza i zbadanymi technologiami tabeli `KEYS` (badania ustawiane w stanie sesji).
+fn new_game() -> PlayableGame {
+    let game = new_plain_game();
+    let mut state = game.state().clone();
+    let techs: BTreeSet<String> = KEYS
+        .iter()
+        .filter_map(|key| get_improvement_meta(key))
+        .filter_map(|meta| meta.tech_id)
+        .collect();
+    state
+        .stores
+        .researched_techs_by_owner
+        .insert(HUMAN_OWNER, techs);
+    PlayableGame::from_state(state)
+}
+
+/// Zrzut stanu, ktory komendy budowy i tura moga zmienic: warstwy, pula Pracy, lasy, drewno miast gracza.
+#[derive(Debug, Clone, PartialEq)]
+struct Snap {
+    layers: String,
+    pool: f64,
+    forest: usize,
+    wood: f64,
+}
+
+fn snapshot(game: &PlayableGame) -> Snap {
+    let state = game.state();
+    let wood = state
+        .cities
+        .iter()
+        .filter(|c| c.owner_id.get() == HUMAN_OWNER)
+        .filter_map(|c| state.economy.city_stock.get(&c.id.get()))
+        .filter_map(|stock| stock.get("drewno"))
+        .sum();
+    Snap {
+        layers: serde_json::to_string(&state.map.improvements).expect("warstwy jako JSON"),
+        pool: state
+            .economy
+            .praca_pool_by_owner
+            .get(&HUMAN_OWNER)
+            .copied()
+            .unwrap_or(0.0),
+        forest: state
+            .map
+            .tiles
+            .iter()
+            .filter(|t| t.terrain == PlayableTerrain::Forest)
+            .count(),
+        wood,
+    }
+}
+
+fn capital(game: &PlayableGame) -> (i32, i32) {
+    game.state()
+        .cities
+        .iter()
+        .find(|c| c.owner_id.get() == HUMAN_OWNER)
+        .map(|c| (i32::from(c.position.x()), i32::from(c.position.y())))
+        .expect("scenariusz: miasto gracza")
+}
+
+/// Heksy w poblizu stolicy gracza (kandydaci do budowy w tescie).
+fn candidates_near_capital(game: &PlayableGame) -> Vec<(i32, i32)> {
+    let (cq, cr) = capital(game);
+    game.state()
+        .map
+        .tiles
+        .iter()
+        .map(|t| (i32::from(t.position.x()), i32::from(t.position.y())))
+        .filter(|(q, r)| (q - cq).abs() <= 2 && (r - cr).abs() <= 2)
+        .collect()
+}
+
+fn tile_terrain(game: &PlayableGame, q: i32, r: i32) -> PlayableTerrain {
+    game.state()
+        .map
+        .tiles
+        .iter()
+        .find(|t| i32::from(t.position.x()) == q && i32::from(t.position.y()) == r)
+        .map(|t| t.terrain)
+        .expect("heks na mapie")
+}
+
+/// Kopia sesji, w ktorej heks `(q, r)` ma las (ustawienie scenariusza przez stan), z gotowa pula i badaniami.
+fn game_with_forest_at(game: &PlayableGame, q: i32, r: i32) -> PlayableGame {
+    let mut state = game.state().clone();
+    let tile = state
+        .map
+        .tiles
+        .iter_mut()
+        .find(|t| i32::from(t.position.x()) == q && i32::from(t.position.y()) == r)
+        .expect("heks na mapie");
+    tile.terrain = PlayableTerrain::Forest;
+    let mut forest_game = PlayableGame::from_state(state);
+    forest_game
+        .set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    forest_game
+}
+
+/// Pierwszy heks w poblizu stolicy, na ktorym wycinka `wyrab` przechodzi (las ustawiony w scenariuszu).
+fn forest_game_with_clearing(base: &PlayableGame) -> (PlayableGame, i32, i32) {
+    for (q, r) in candidates_near_capital(base) {
+        if (q, r) == capital(base) {
+            continue;
+        }
+        let mut game = game_with_forest_at(base, q, r);
+        if game.build_improvement("wyrab", q, r).is_ok() {
+            game.undo_improvement("wyrab", q, r)
+                .expect("cofniecie probne");
+            return (game_with_forest_at(base, q, r), q, r);
+        }
+    }
+    panic!("zaden heks w poblizu stolicy nie przyjmuje wycinki");
+}
+
+/// Odmowa: blad o oczekiwanym komunikacie, a stan (warstwy, pula, lasy, drewno) bez zmian.
+fn assert_rejected_unchanged(game: &mut PlayableGame, key: &str, q: i32, r: i32, expected: &str) {
+    let before = snapshot(game);
+    let error = game
+        .build_improvement(key, q, r)
+        .expect_err(&format!("{key} @ {q},{r} powinno byc odrzucone"));
+    assert!(
+        error.to_string().contains(expected),
+        "{key} @ {q},{r}: oczekiwano \"{expected}\", jest \"{error}\""
+    );
+    assert_eq!(
+        snapshot(game),
+        before,
+        "odmowa {key} @ {q},{r} zmienila stan"
+    );
+}
+
+/// Wpis heksa z mapy: `(ulepszenie, warstwy)`.
+fn hex_entry(game: &PlayableGame, q: i32, r: i32) -> Option<(Option<String>, Vec<String>)> {
+    game.state()
+        .map
+        .improvements
+        .iter()
+        .find(|e| i32::from(e.position.x()) == q && i32::from(e.position.y()) == r)
+        .map(|e| {
+            (
+                e.ulepszenie.clone(),
+                e.ulepszenia.clone().unwrap_or_default(),
+            )
+        })
+}
+
+// ---------------------------------------------------------------------------------------------
+// K1: kazda przyczyna odmowy zostawia stan bez zmian.
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn k1_wycinka_odrzucona_poza_lasem() {
+    let mut game = new_game();
+    game.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    let (q, r) = candidates_near_capital(&game)
+        .into_iter()
+        .find(|&(q, r)| {
+            tile_terrain(&game, q, r) != PlayableTerrain::Forest && (q, r) != capital(&game)
+        })
+        .expect("heks bez lasu w poblizu stolicy");
+    assert_rejected_unchanged(
+        &mut game,
+        "wyrab",
+        q,
+        r,
+        "wycinka wymaga lasu na tym heksie",
+    );
+}
+
+#[test]
+fn k1_wycinka_odrzucona_bez_pracy_na_koszt_startu() {
+    let base = new_game();
+    let (mut game, q, r) = forest_game_with_clearing(&base);
+    game.set_owner_praca_pool(HUMAN_OWNER, 0.0).expect("pula");
+    assert_rejected_unchanged(&mut game, "wyrab", q, r, "Za malo Pracy na wycinke");
+}
+
+#[test]
+fn k1_ulepszenie_juz_stoi_odrzucone_przed_mutacja() {
+    let mut game = new_game();
+    let (key, q, r) = first_accepted(&mut game);
+    game.advance_turn().expect("koniec tury zatwierdza budowe");
+    // Warstwa stoi z poprzedniej tury: ponowna budowa nie jest cofnieciem (brak wpisu), tylko odmowa.
+    game.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    let before = snapshot(&game);
+    let error = game
+        .build_improvement(key, q, r)
+        .expect_err("ulepszenie juz stoi");
+    // Web: kwalifikator odrzuca ulepszenie, ktore juz stoi (`improvement-build.ts:1089`), wiec `req` nie powstaje.
+    // Rust daje ten sam wynik przez kwalifikacje; gałąź "juz stoi" w `commit_improvement_build` zostaje jako obrona.
+    assert!(
+        error.to_string().contains("nie mozna tu postawic"),
+        "{error}"
+    );
+    assert_eq!(snapshot(&game), before, "odmowa zmienila stan");
+}
+
+#[test]
+fn k1_ulepszenie_niedostepne_dla_cywilizacji() {
+    let mut game = new_game();
+    game.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    let (q, r) = candidates_near_capital(&game)
+        .into_iter()
+        .find(|&(q, r)| {
+            tile_terrain(&game, q, r) != PlayableTerrain::Forest && (q, r) != capital(&game)
+        })
+        .expect("heks w poblizu stolicy");
+    // Lama wymaga cywilizacji inkaskiej; domyslna cywilizacja sesji tego nie spelnia.
+    assert_rejected_unchanged(
+        &mut game,
+        "lama",
+        q,
+        r,
+        "niedostepne dla twojej cywilizacji",
+    );
+}
+
+#[test]
+fn k1_nie_mozna_tu_postawic_gdy_brak_kwalifikacji() {
+    let mut game = new_game();
+    game.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    // Kopalnia zelaza wymaga zloza zelaza pod heksem; w poblizu stolicy zwykle go nie ma.
+    let target = candidates_near_capital(&game)
+        .into_iter()
+        .find(|&(q, r)| {
+            let before = snapshot(&game);
+            let rejected = game.build_improvement("kopalnia_zelaza", q, r).is_err();
+            assert_eq!(snapshot(&game), before, "proba zmienila stan");
+            rejected
+        })
+        .expect("heks bez zloza zelaza w poblizu stolicy");
+    let (q, r) = target;
+    assert_rejected_unchanged(&mut game, "kopalnia_zelaza", q, r, "nie mozna tu postawic");
+}
+
+#[test]
+fn k1_poza_terytorium_gracza() {
+    let mut game = new_game();
+    game.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    let (cq, cr) = capital(&game);
+    let far = game
+        .state()
+        .map
+        .tiles
+        .iter()
+        .map(|t| (i32::from(t.position.x()), i32::from(t.position.y())))
+        .find(|(q, r)| (q - cq).abs() >= 8 || (r - cr).abs() >= 8)
+        .expect("heks poza terytorium");
+    assert_rejected_unchanged(
+        &mut game,
+        "farma",
+        far.0,
+        far.1,
+        "Poza terytorium — rozszerz okolicę miasta",
+    );
+}
+
+#[test]
+fn k1_fort_posterunek_stadnina_odroczone_bez_zmiany_stanu() {
+    let mut game = new_game();
+    game.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    let (q, r) = candidates_near_capital(&game)[0];
+    for key in ["fort", "posterunek", "stadnina"] {
+        assert_rejected_unchanged(&mut game, key, q, r, "kolejnym etapie");
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// K2: cofniecie przelicza pole `ulepszenie` jak web `syncHexUlepszenieFields`.
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn k2_cofniecie_przelicza_ulepszenie_na_ostatnia_warstwe() {
+    let mut game = new_game();
+    game.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    let mut checked = false;
+    for (q, r) in candidates_near_capital(&game) {
+        for first in KEYS {
+            if game.build_improvement(first, q, r).is_err() {
+                continue;
+            }
+            let after_first = hex_entry(&game, q, r);
+            for second in KEYS {
+                if second == first {
+                    continue;
+                }
+                if game.build_improvement(second, q, r).is_err() {
+                    continue;
+                }
+                let stacked = hex_entry(&game, q, r).expect("heks z warstwami");
+                let layers_ok = stacked.1.len() == 2;
+                let ulepszenie_differs =
+                    stacked.0 != after_first.as_ref().and_then(|e| e.0.clone());
+                if layers_ok && ulepszenie_differs && stacked.0.is_some() {
+                    game.undo_improvement(second, q, r)
+                        .expect("cofniecie drugiej warstwy");
+                    let undone = hex_entry(&game, q, r).expect("heks z pierwsza warstwa");
+                    assert_eq!(
+                        undone.1,
+                        vec![first.to_string()],
+                        "zostaje pierwsza warstwa"
+                    );
+                    assert_eq!(
+                        undone.0,
+                        after_first.and_then(|e| e.0),
+                        "ulepszenie heksa po cofnieciu {second} ma byc z ostatniej pozostalej warstwy {first}"
+                    );
+                    checked = true;
+                    break;
+                }
+                game.undo_improvement(second, q, r)
+                    .expect("cofniecie probne");
+            }
+            if checked {
+                break;
+            }
+            game.undo_improvement(first, q, r)
+                .expect("cofniecie probne");
+        }
+        if checked {
+            break;
+        }
+    }
+    assert!(
+        checked,
+        "brak pary warstw o roznych ulepszeniach na jednym heksie"
+    );
+}
+
+/// Pierwsza para (klucz, heks) przyjeta przy duzej puli (wspolne dla testow z budowa).
+fn first_accepted(game: &mut PlayableGame) -> (&'static str, i32, i32) {
+    game.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    for (q, r) in candidates_near_capital(game) {
+        for key in KEYS {
+            if game.build_improvement(key, q, r).is_ok() {
+                return (key, q, r);
+            }
+        }
+    }
+    panic!("zadne ulepszenie nie przeszlo budowy w poblizu stolicy");
+}
+
+// ---------------------------------------------------------------------------------------------
+// K3: wycinka przez komendy i advance_turn.
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn k3_wycinka_koszt_startu_cofniecie_plon_i_koniec_lasu() {
+    let base = new_game();
+    let (mut game, q, r) = forest_game_with_clearing(&base);
+    let before = snapshot(&game);
+    let cost = get_improvement_meta("wyrab").expect("wyrab").koszt_praca;
+
+    game.build_improvement("wyrab", q, r)
+        .expect("start wycinki");
+    let started = snapshot(&game);
+    assert!(
+        (before.pool - started.pool - cost).abs() < 1e-9,
+        "koszt startu {cost} nie pobrany ({} -> {})",
+        before.pool,
+        started.pool
+    );
+    assert_eq!(started.forest, before.forest, "las stoi przed koniec tury");
+    assert_eq!(started.wood, before.wood, "drewno nie plynie przed tura");
+
+    // Ponowny klik w tej samej turze = cofniecie: Praca wraca, stan jak przed startem.
+    game.build_improvement("wyrab", q, r)
+        .expect("cofniecie wycinki");
+    assert_eq!(
+        snapshot(&game),
+        before,
+        "cofniecie wycinki nie przywrocilo stanu"
+    );
+
+    // Ponowny start i koniec tury: plon drewna z danych (`praca_per_tura`), las znika.
+    game.build_improvement("wyrab", q, r)
+        .expect("ponowny start");
+    game.advance_turn().expect("koniec tury: plon wycinki");
+    let finished = snapshot(&game);
+    assert!(
+        (finished.wood - before.wood - 50.0).abs() < 1e-9,
+        "plon wycinki: oczekiwano 50 drewna, jest {}",
+        finished.wood - before.wood
+    );
+    assert_eq!(
+        finished.forest,
+        before.forest - 1,
+        "las nie zniknal po wycince"
+    );
+    assert_eq!(tile_terrain(&game, q, r), PlayableTerrain::Plains);
+
+    // Po koncu tury cofniecie wycinki jest odrzucane i nie zmienia stanu.
+    assert!(game.undo_improvement("wyrab", q, r).is_err());
+    assert_eq!(snapshot(&game), finished);
+}
+
+#[test]
+fn k3_zakonczona_wycinka_nie_plynie_ponownie() {
+    let base = new_game();
+    let (mut game, q, r) = forest_game_with_clearing(&base);
+    game.build_improvement("wyrab", q, r).expect("start");
+    game.advance_turn().expect("koniec tury");
+    let after_first = snapshot(&game);
+    game.advance_turn().expect("kolejna tura");
+    assert_eq!(
+        snapshot(&game).wood,
+        after_first.wood,
+        "zakonczona wycinka nie moze dawac drewna w kolejnych turach"
+    );
+}
+
+// ---------------------------------------------------------------------------------------------
+// K4: zapis i odczyt stanu tury i wycinki.
+// ---------------------------------------------------------------------------------------------
+
+fn save_and_load(game: &PlayableGame) -> PlayableGame {
+    let text = game.save_json().expect("zapis sesji");
+    PlayableGame::load_json(&text).expect("odczyt sesji").0
+}
+
+/// Obiekt sesji zapisu (ten, w ktorym jest `siegeBattlesStarted`), do edycji pol w tescie.
+fn playable_session_object(value: &mut Value) -> Option<&mut serde_json::Map<String, Value>> {
+    match value {
+        Value::Object(map) => {
+            if map.contains_key("siegeBattlesStarted") {
+                return Some(map);
+            }
+            for child in map.values_mut() {
+                if let Some(found) = playable_session_object(child) {
+                    return Some(found);
+                }
+            }
+            None
+        }
+        Value::Array(items) => {
+            for child in items.iter_mut() {
+                if let Some(found) = playable_session_object(child) {
+                    return Some(found);
+                }
+            }
+            None
+        }
+        _ => None,
+    }
+}
+
+#[test]
+fn k4_zapis_w_srodku_tury_zachowuje_cofniecie_budowy() {
+    let mut game = new_game();
+    let (key, q, r) = first_accepted(&mut game);
+    let cost = get_improvement_meta(key).expect("meta").koszt_praca;
+    let built = snapshot(&game);
+    let mut loaded = save_and_load(&game);
+    assert_eq!(snapshot(&loaded), built, "odczyt zmienil stan");
+    // Po wczytaniu cofniecie w tej samej turze dziala i zwraca Prace (przed poprawka odrzucano).
+    loaded
+        .build_improvement(key, q, r)
+        .expect("cofniecie po wczytaniu");
+    let undone = snapshot(&loaded);
+    assert!(
+        (undone.pool - built.pool - cost).abs() < 1e-9,
+        "Praca nie wrocila po cofnieciu z wczytanego zapisu: {} -> {}, koszt {cost}",
+        built.pool,
+        undone.pool
+    );
+    assert_ne!(undone.layers, built.layers, "cofniecie nie zdjelo warstwy");
+}
+
+#[test]
+fn k4_zapis_w_srodku_wycinki_daje_ten_sam_dalszy_przebieg() {
+    let base = new_game();
+    let (mut game, q, r) = forest_game_with_clearing(&base);
+    game.build_improvement("wyrab", q, r)
+        .expect("start wycinki");
+    let mut loaded = save_and_load(&game);
+    assert_eq!(
+        snapshot(&loaded),
+        snapshot(&game),
+        "odczyt zmienil stan wycinki"
+    );
+    game.advance_turn().expect("tura oryginalu");
+    loaded.advance_turn().expect("tura wczytanego zapisu");
+    assert_eq!(
+        snapshot(&loaded),
+        snapshot(&game),
+        "wczytany zapis w srodku wycinki prowadzi inaczej niz oryginal"
+    );
+    assert!(
+        (snapshot(&loaded).wood - snapshot(&base).wood - 50.0).abs() < 1e-9,
+        "wczytana wycinka nie dala plonu"
+    );
+}
+
+#[test]
+fn k4_sejw_bez_pol_wczytuje_sie_jako_pusty() {
+    let mut game = new_game();
+    let (key, q, r) = first_accepted(&mut game);
+    let base_snap = snapshot(&game);
+    let text = game.save_json().expect("zapis");
+    let mut value: Value = serde_json::from_str(&text).expect("JSON zapisu");
+    {
+        let session = playable_session_object(&mut value).expect("obiekt sesji zapisu");
+        session.remove("pendingImprovementsTurn");
+        session.remove("hexClearingStates");
+    }
+    let mut loaded = PlayableGame::load_json(&value.to_string())
+        .expect("sejw bez nowych pol wczytuje sie")
+        .0;
+    assert_eq!(snapshot(&loaded), base_snap, "wczytanie zmienilo stan");
+    assert!(
+        loaded.undo_improvement(key, q, r).is_err(),
+        "bez pol zapisu wpis tury nie moze istniec"
+    );
+    assert_eq!(snapshot(&loaded), base_snap);
+}
+
+#[test]
+fn k4_zapisany_stan_wycinki_blokuje_druga_wycinke_na_heksie() {
+    let base = new_game();
+    let (_, q, r) = forest_game_with_clearing(&base);
+    // Wycinka w toku z zapisu (`hexClearingStates`, jak web `meta.hexClearingStates`), bez wpisu tury.
+    let mut forest = game_with_forest_at(&base, q, r);
+    forest
+        .build_improvement("wyrab", q, r)
+        .expect("start wycinki");
+    let forest_text = forest.save_json().expect("zapis wycinki");
+    let mut forest_value: Value = serde_json::from_str(&forest_text).expect("JSON zapisu");
+    let clearing = playable_session_object(&mut forest_value)
+        .expect("obiekt sesji zapisu")
+        .get("hexClearingStates")
+        .cloned()
+        .expect("zapis zawiera wycinke");
+    // Gra z lasem na heksie bez wycinki, do ktorej wstawiamy zapisany stan wycinki i zerowy wpis tury.
+    let text = game_with_forest_at(&base, q, r)
+        .save_json()
+        .expect("zapis bazy z lasem");
+    let mut value: Value = serde_json::from_str(&text).expect("JSON zapisu");
+    {
+        let session = playable_session_object(&mut value).expect("obiekt sesji zapisu");
+        session.insert("hexClearingStates".to_owned(), clearing);
+        session.insert(
+            "pendingImprovementsTurn".to_owned(),
+            Value::Array(Vec::new()),
+        );
+    }
+    let mut loaded = PlayableGame::load_json(&value.to_string())
+        .expect("odczyt")
+        .0;
+    let before = snapshot(&loaded);
+    // Web: kwalifikator `wyrab` odrzuca heks z `clearingHexKeys` (`improvement-build.ts:1204-1205`), wiec
+    // odmowa przychodzi z kwalifikacji ("nie mozna tu postawic"), a klucze wycinki z zapisu musza do niej dotrzec (K6).
+    let error = loaded
+        .build_improvement("wyrab", q, r)
+        .expect_err("druga wycinka na tym samym lesie");
+    assert!(
+        error.to_string().contains("nie mozna tu postawic"),
+        "{error}"
+    );
+    assert_eq!(snapshot(&loaded), before);
+}
+
+// ---------------------------------------------------------------------------------------------
+// K7: wektory z kodu weba (generator `tests/p6_ulepszenia_budowa_vectors/gen.mjs`, pin 07d2fbd72).
+// ---------------------------------------------------------------------------------------------
+
+const WEB_VECTORS: &str = include_str!("p6_ulepszenia_budowa_vectors/clearing.json");
+
+fn web_case(key: &str) -> Value {
+    let doc: Value = serde_json::from_str(WEB_VECTORS).expect("wektory weba");
+    doc["przypadki"]
+        .as_array()
+        .expect("przypadki")
+        .iter()
+        .find(|case| case["key"] == key)
+        .cloned()
+        .unwrap_or_else(|| panic!("brak przypadku {key} w wektorach"))
+}
+
+#[test]
+fn k7_wycinka_zgodna_z_wektorami_weba() {
+    let case = web_case("wyrab");
+    let web_cost = case["kosztPraca"].as_f64().expect("koszt startu z weba");
+    let web_total = case["totalPraca"].as_f64().expect("suma plonu z weba");
+    let grants: Vec<f64> = case["grants"]
+        .as_array()
+        .expect("plony z weba")
+        .iter()
+        .map(|v| v.as_f64().expect("liczba"))
+        .collect();
+    assert!(
+        (get_improvement_meta("wyrab").expect("wyrab").koszt_praca - web_cost).abs() < 1e-9,
+        "koszt startu wycinki rozni sie od weba ({web_cost})"
+    );
+    assert!(
+        (grants.iter().sum::<f64>() - web_total).abs() < 1e-9,
+        "wektor niespojny"
+    );
+
+    let base = new_game();
+    let (mut game, q, r) = forest_game_with_clearing(&base);
+    let before = snapshot(&game);
+    game.build_improvement("wyrab", q, r)
+        .expect("start wycinki");
+    let mut expected_wood = before.wood;
+    for grant in &grants {
+        game.advance_turn().expect("tura");
+        expected_wood += grant;
+        assert!(
+            (snapshot(&game).wood - expected_wood).abs() < 1e-9,
+            "plon tury nie zgadza sie z webem (oczekiwano {expected_wood})"
+        );
+    }
+    assert!((snapshot(&game).wood - before.wood - web_total).abs() < 1e-9);
+    assert_eq!(snapshot(&game).forest, before.forest - 1, "las po wycince");
+}

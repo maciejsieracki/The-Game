@@ -11,12 +11,15 @@ use std::{error::Error, fmt};
 
 use super::ai_home_war::HomeWarMemory;
 use super::brake_power::{objective_power_for_owner, ObjectivePowerRaw};
-use super::building_costs::p6_7b::StockRecord;
+use super::building_costs::p6_7b::{
+    credit_owner_resource_stock, load_throughput, StockCity, StockRecord,
+};
 use super::improvement_build::{
     compute_improvement_build_impact, create_improvement_build_api,
-    get_improvement_forest_block_hint, hex_key, is_improvement_tech_unlocked, is_livestock_allowed,
+    get_improvement_forest_block_hint, get_improvement_meta, hex_key, is_improvement_tech_unlocked,
+    is_livestock_allowed, strip_improvements_when_forest_removed,
 };
-use super::improvements::{PendingImprovementEntry, PendingImprovementsTurn};
+use super::improvements::{HexClearingState, PendingImprovementEntry, PendingImprovementsTurn};
 use super::map_snapshot::RiverPoint;
 use super::mapgen::cluster_mass::{start_reveal_radius_for_difficulty, StartDifficulty};
 use super::pathfinding::ruch_jednostek::Klucz;
@@ -26,12 +29,15 @@ use super::playable_movement::{
     MARCH_FOREIGN_CITY_HINT, MARCH_NO_ROUTE_HINT,
 };
 use super::player::is_awaiting_first_player_city;
-use super::render_frame::{build_terrain, improvement_build_state};
+use super::render_frame::{build_terrain, improvement_build_state, ImprovementTurnKeys};
 #[cfg(not(test))]
-use super::save_load::{SaveSnapshot, SavedPlayableSession};
+use super::save_load::{
+    SaveSnapshot, SavedHexClearing, SavedPendingImprovement, SavedPlayableSession,
+};
 use super::siege_battle_apply::{self, ActiveSiegeBattle, SiegeBattleError, SiegeBattlePayload};
 use super::start_position::Overlay;
 use super::terrain::visibility::fog_view::ExploredByHuman;
+use super::turn_economy_resources::apply_stolarnia_drewno_map_inflow;
 use super::turn_war_dipl_steps::apply_dipl_deltas_to_state;
 use super::turn_war_inputs::HUMAN_OWNER_ID;
 use super::turn_war_inputs::{
@@ -1548,8 +1554,11 @@ pub struct PlayableGame {
     /// animacji okna); poza `PlayableState`, poza zapisem.
     last_player_move: Option<PlayerMoveRecord>,
     /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223: wpisy budowy ulepszen biezacej tury (web
-    /// `pendingImprovementsTurn`); poza `PlayableState` - zapis tych wpisow jest w etapie K4 (nie zrobiony).
+    /// `pendingImprovementsTurn`); poza `PlayableState`. Zapisywane w `SavedPlayableSession` (K4).
     pending_improvements: PendingImprovementsTurn,
+    /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K3): wycinki w toku, web `hexClearingStates` (Map
+    /// hexKey -> stan, kolejnosc wstawienia). Poza `PlayableState`; zapisywane w `SavedPlayableSession` (K4).
+    hex_clearing: Vec<(String, HexClearingState)>,
 }
 
 /// R-CLAUDE-R3D-RUCH-SCIEZKA-20261223: argumenty web `startAnimatedMove(u, movePath, ...)`
@@ -1796,6 +1805,7 @@ impl PlayableGame {
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
             last_player_move: None,
             pending_improvements: PendingImprovementsTurn::new(),
+            hex_clearing: Vec::new(),
         };
         game.enqueue_turn_phases(1);
         Ok(game)
@@ -1817,6 +1827,7 @@ impl PlayableGame {
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
             last_player_move: None,
             pending_improvements: PendingImprovementsTurn::new(),
+            hex_clearing: Vec::new(),
         };
         game.enqueue_turn_phases(turn);
         game
@@ -2337,6 +2348,10 @@ impl PlayableGame {
         // P6-WIRE-R7K7C (zarzut obrony r1): migawka ekonomii cofa przyrosty skarbcow/pul Pracy zastosowane przez
         // faze Diplomacy, gdy tura nie zostanie zaliczona (kolejka niekompletna).
         let economy_before = self.state.economy.clone();
+        // R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K3): tick wycinek zmienia mape (las) i stan wycinek;
+        // niekompletna kolejka faz cofa tez te zmiany.
+        let map_before = self.state.map.clone();
+        let clearing_before = self.hex_clearing.clone();
         // Migawka pol zwyciestwa: niekompletna kolejka faz (blad przejscia tury) cofa tez koniec gry i flage.
         // Sam blad sprawdzenia zwyciestwa nie cofa tury (semantyka pina, zob. faza Victory nizej).
         let koniec_before = self.state.koniec_gry;
@@ -2363,6 +2378,10 @@ impl PlayableGame {
                     self.state.economy = economy_before;
                     return Err(error);
                 }
+            }
+            // R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K3): tick wycinek na fazie Economy (web `main.ts:38710`).
+            if entry.phase() == TurnPhase::Economy {
+                self.tick_hex_clearing();
             }
             // R-RUSTPORT-P6-KAPITULACJA-Q1: blok N3 „TURA OBLEZENIA” (pin main.ts:38808-38872, `runWorldEndTurn`, po
             // ticku ekonomii) na fazie `SIEGE_TICK_PHASE` (= Economy): glod garnizonu, flaga kapitulacji,
@@ -2406,6 +2425,8 @@ impl PlayableGame {
             if entry.phase() == TurnPhase::Ai {
                 self.last_ai_phase =
                     crate::domain::ai_turn_exec::run_ai_phase_session(&mut self.state);
+                // Web `finalizeCityFounding` (`main.ts:16172`): miasto zalozone w fazie AI konczy wycinke na heksie.
+                self.end_clearings_under_cities();
             }
             // P6-UNIT-REPLACE-L3 (kryterium 3c): PUNKT PODPIECIA AI-zamiany jednostek (`ai_replace_*`)
             // na fazie TurnPhase::Ai. Galaz celowo nie wykonuje nic: stan ekonomii zamiany (skarbiec,
@@ -2422,6 +2443,8 @@ impl PlayableGame {
             self.state.units = units_before;
             self.state.cities = cities_before;
             self.state.city_prod_by_city = city_prod_before;
+            self.state.map = map_before;
+            self.hex_clearing = clearing_before;
             return Err(PlayableError::TurnPhaseQueueIncomplete {
                 expected: PHASE_COUNT,
                 actual: phases.len(),
@@ -2690,6 +2713,33 @@ impl PlayableGame {
         .with_playable_session(Some(SavedPlayableSession {
             state: body,
             siege_battles_started: self.siege_battles_started,
+            pending_improvements_turn: self
+                .pending_improvements
+                .to_save()
+                .into_iter()
+                .map(|e| SavedPendingImprovement {
+                    hex_key: e.hex_key,
+                    key: e.key,
+                    koszt_praca: e.koszt_praca,
+                    action: e.action,
+                })
+                .collect(),
+            hex_clearing_states: self
+                .hex_clearing
+                .iter()
+                .map(|(hk, st)| {
+                    (
+                        hk.clone(),
+                        SavedHexClearing {
+                            q: st.q,
+                            r: st.r,
+                            turns_left: st.turns_left,
+                            praca_per_turn: st.praca_per_turn,
+                            owner_id: st.owner_id,
+                        },
+                    )
+                })
+                .collect(),
         })))
     }
 
@@ -2756,7 +2806,34 @@ impl PlayableGame {
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
             last_player_move: None,
-            pending_improvements: PendingImprovementsTurn::new(),
+            pending_improvements: PendingImprovementsTurn::from_save(Some(
+                &body
+                    .pending_improvements_turn
+                    .iter()
+                    .map(|row| PendingImprovementEntry {
+                        hex_key: row.hex_key.clone(),
+                        key: row.key.clone(),
+                        koszt_praca: row.koszt_praca,
+                        action: row.action.clone(),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            hex_clearing: body
+                .hex_clearing_states
+                .iter()
+                .map(|(hk, st)| {
+                    (
+                        hk.clone(),
+                        HexClearingState {
+                            q: st.q,
+                            r: st.r,
+                            turns_left: st.turns_left,
+                            praca_per_turn: st.praca_per_turn,
+                            owner_id: st.owner_id,
+                        },
+                    )
+                })
+                .collect(),
         };
         Ok((
             game,
@@ -2891,6 +2968,32 @@ fn build_praca_owner() -> u64 {
     HUMAN_OWNER_ID.unsigned_abs()
 }
 
+/// Akcja wpisu wycinki (web `req.action === 'wycinka'`, `main.ts:16651`).
+const WYCINKA_ACTION: &str = "wycinka";
+
+/// Dane wycinki ulepszenia (`wycinka.praca_per_tura`, `wycinka.tury`) z `terrain-improvements.json`
+/// (web `freshClearingState`, `game/improvement-tech.ts:165`, `pracaPerTura` / `tury`).
+fn clearing_yield(key: &str) -> Option<(i64, i64)> {
+    static RAW: std::sync::OnceLock<serde_json::Value> = std::sync::OnceLock::new();
+    let raw = RAW.get_or_init(|| {
+        serde_json::from_str(crate::data::terrain_map::TERRAIN_IMPROVEMENTS_JSON)
+            .expect("terrain-improvements.json")
+    });
+    let wycinka = raw.get(key)?.get("wycinka")?;
+    Some((
+        wycinka.get("praca_per_tura")?.as_i64()?,
+        wycinka.get("tury")?.as_i64()?,
+    ))
+}
+
+/// Parametry `econ-params.json` potrzebne do progu Stolarni (web `loadThroughput`, `main.ts:38717`).
+fn econ_params_raw() -> &'static serde_json::Value {
+    static RAW: std::sync::OnceLock<serde_json::Value> = std::sync::OnceLock::new();
+    RAW.get_or_init(|| {
+        serde_json::from_str(include_str!("../../data/econ-params.json")).expect("econ-params.json")
+    })
+}
+
 impl PlayableGame {
     /// Web `applyBuildRequest` (`main.ts:16637`): klik na heks z aktywnym ulepszeniem. Wpis tej samej
     /// tury (`pendingImprovementsTurn`) oznacza cofniecie, inaczej budowa. Odmowa nie zmienia stanu.
@@ -2902,7 +3005,8 @@ impl PlayableGame {
     }
 
     /// Web `undoPendingBuildRequest` (`main.ts:16548`): cofniecie wpisu tej tury. Po `advance_turn`
-    /// wpisy sa zatwierdzone, wiec cofniecie jest odrzucane (brak wpisu).
+    /// wpisy sa zatwierdzone, wiec cofniecie jest odrzucane (brak wpisu). Praca wraca tylko, gdy
+    /// ulepszenie (warstwa albo stan wycinki) jeszcze istnieje.
     pub fn undo_improvement(&mut self, key: &str, q: i32, r: i32) -> Result<(), PlayableError> {
         let hk = hex_key(q, r);
         let entry = self
@@ -2914,12 +3018,19 @@ impl PlayableGame {
                     "brak tego ulepszenia w biezacej turze, nic do cofniecia".to_owned(),
                 )
             })?;
-        let position = PositionDto::new(q as u16, r as u16);
-        let prev = self.hex_layers(position);
-        // Web: `stillExists` liczone PRZED mutacja; Praca zwracana tylko, gdy warstwa jeszcze stoi.
-        let still_exists = prev.iter().any(|item| item == key);
-        let remaining: Vec<String> = prev.into_iter().filter(|item| item != key).collect();
-        self.set_hex_layers(position, remaining);
+        let still_exists = if entry.action == WYCINKA_ACTION {
+            // Web `:16550-16557`: galaz wycinki - stan usuwany, `stillExists` = stan istnial.
+            self.remove_hex_clearing(&hk).is_some()
+        } else {
+            let position = PositionDto::new(q as u16, r as u16);
+            let prev = self.hex_layers(position);
+            // Web: `stillExists` liczone PRZED mutacja.
+            let still_exists = prev.iter().any(|item| item == key);
+            let remaining: Vec<String> = prev.into_iter().filter(|item| item != key).collect();
+            self.set_hex_layers(position, remaining.clone());
+            self.sync_hex_ulepszenie(position, &remaining);
+            still_exists
+        };
         if still_exists && entry.koszt_praca > 0.0 {
             self.add_praca(entry.koszt_praca);
         }
@@ -2927,29 +3038,82 @@ impl PlayableGame {
         Ok(())
     }
 
-    /// Web `commitBuildRequest` (`main.ts:16735`) po bramkach `applyBuildRequest`: kwalifikacja z
-    /// `map/improvement-build.ts` (przez `ImprovementBuildApi`), technologia, zgodnosc cywilizacji,
-    /// pula Pracy, wplyw na warstwy (`computeImprovementBuildImpact`), potem mutacja.
+    /// Web `commitBuildRequest` (`main.ts:16735`) po bramkach `applyBuildRequest`: bramka terytorium
+    /// (`assertPlayerTerritoryForBuild`, `:16607`), galaz wycinki (`:16651-16685`), technologia, zgodnosc
+    /// cywilizacji, pula Pracy, wplyw na warstwy (`computeImprovementBuildImpact`), potem mutacja.
     fn commit_improvement_build(&mut self, key: &str, q: i32, r: i32) -> Result<(), PlayableError> {
         let hk = hex_key(q, r);
         let tile_index = self
-            .state
-            .map
-            .tiles
-            .iter()
-            .position(|tile| i32::from(tile.position.x()) == q && i32::from(tile.position.y()) == r)
+            .tile_index_at(q, r)
             .ok_or_else(|| PlayableError::ImprovementRejected("heks poza mapa".to_owned()))?;
         let position = self.state.map.tiles[tile_index].position;
         let tile_terrain = self.state.map.tiles[tile_index].terrain;
-        let (mut build_state, civ_arch) = improvement_build_state(&self.state)
+        let turn_keys = self.improvement_turn_keys();
+        let (build_state, civ_arch) = improvement_build_state(&self.state, &turn_keys)
             .map_err(|error| PlayableError::ImprovementRejected(error.to_string()))?;
-        build_state.pending_undo_keys = Some(self.pending_improvements.undo_key_set());
+        // ODROCZONE (decyzja w raporcie): rejestracja wezla fort/posterunek i koszt 50 koni stadniny.
         if matches!(key, "fort" | "posterunek" | "stadnina") {
             return Err(PlayableError::ImprovementRejected(format!(
                 "{key}: rejestracja wezla lub koszt koni jest w kolejnym etapie"
             )));
         }
         let api = create_improvement_build_api(&build_state, Some(key));
+        if let Some(reason) = api.territory_block_reason(q, r) {
+            return Err(PlayableError::ImprovementRejected(reason.to_owned()));
+        }
+        let is_clearing = get_improvement_meta(key).is_some_and(|meta| meta.typ == "wycinka");
+        if is_clearing {
+            // Web `applyBuildRequest`, galaz wycinki (`main.ts:16651-16685`): przed technologia i cywilizacja.
+            if tile_terrain != PlayableTerrain::Forest {
+                return Err(PlayableError::ImprovementRejected(
+                    "wycinka wymaga lasu na tym heksie".to_owned(),
+                ));
+            }
+            let req = api.create_build_request(key, q, r).ok_or_else(|| {
+                PlayableError::ImprovementRejected(
+                    "nie mozna tu postawic tego ulepszenia".to_owned(),
+                )
+            })?;
+            if self.hex_clearing.iter().any(|(k, _)| k == &hk) {
+                return Err(PlayableError::ImprovementRejected(
+                    "ten las jest juz w wycince".to_owned(),
+                ));
+            }
+            let pool = self.praca_pool();
+            if req.koszt_praca > 0.0 && pool < req.koszt_praca {
+                return Err(PlayableError::ImprovementRejected(format!(
+                    "Za malo Pracy na wycinke: potrzeba {} P, masz {} P",
+                    req.koszt_praca,
+                    pool.floor()
+                )));
+            }
+            let (praca_per_tura, tury) = clearing_yield(key).ok_or_else(|| {
+                PlayableError::ImprovementRejected(
+                    "brak danych wycinki dla tego ulepszenia".to_owned(),
+                )
+            })?;
+            // Mutacja dopiero po wszystkich bramkach (web `freshClearingState`, `:16672`).
+            if req.koszt_praca > 0.0 {
+                self.add_praca(-req.koszt_praca);
+            }
+            self.hex_clearing.push((
+                hk.clone(),
+                HexClearingState {
+                    q,
+                    r,
+                    turns_left: tury,
+                    praca_per_turn: praca_per_tura,
+                    owner_id: HUMAN_OWNER_ID,
+                },
+            ));
+            self.pending_improvements.add(PendingImprovementEntry {
+                hex_key: hk,
+                key: key.to_owned(),
+                koszt_praca: req.koszt_praca,
+                action: req.action,
+            });
+            return Ok(());
+        }
         if !is_improvement_tech_unlocked(key, &self.researched_techs_for_build()) {
             return Err(PlayableError::ImprovementRejected(
                 "Wymaga technologii".to_owned(),
@@ -2964,12 +3128,6 @@ impl PlayableGame {
         let req = api.create_build_request(key, q, r).ok_or_else(|| {
             PlayableError::ImprovementRejected("nie mozna tu postawic tego ulepszenia".to_owned())
         })?;
-        if req.action == "wycinka" {
-            return Err(PlayableError::ImprovementRejected(
-                "wycinka lasu jest w kolejnym etapie (K3)".to_owned(),
-            ));
-        }
-        let action = req.action.clone();
         let pool = self.praca_pool();
         if pool < req.koszt_praca {
             return Err(PlayableError::ImprovementRejected(format!(
@@ -2992,6 +3150,8 @@ impl PlayableGame {
             .into_iter()
             .filter(|item| !impact.removed_improvements.contains(item))
             .collect();
+        // ODCHYLENIE od webu (decyzja w raporcie): web pobiera Prace przed `if (prev.includes(req.key)) return;`
+        // (`main.ts:16790-16797`); tu odmowa przed mutacja, zgodnie z kryterium K1 (odmowa nie zmienia stanu).
         if kept.iter().any(|item| item == key) {
             return Err(PlayableError::ImprovementRejected(
                 "ulepszenie juz stoi na tym heksie".to_owned(),
@@ -3003,16 +3163,14 @@ impl PlayableGame {
         }
         let mut next = kept;
         next.push(key.to_owned());
-        self.set_hex_layers(position, next);
-        if let Some(ulepszenie) = improvement_key_to_ulepszenie(key) {
-            self.set_hex_ulepszenie(position, ulepszenie);
-        }
+        self.set_hex_layers(position, next.clone());
+        self.sync_hex_ulepszenie(position, &next);
         self.add_praca(-req.koszt_praca);
         self.pending_improvements.add(PendingImprovementEntry {
             hex_key: hk,
             key: key.to_owned(),
             koszt_praca: req.koszt_praca,
-            action,
+            action: req.action,
         });
         Ok(())
     }
@@ -3020,6 +3178,148 @@ impl PlayableGame {
     /// Zatwierdzenie wpisow tury (web `pendingImprovementsTurn.commitTurn()`, `main.ts:38207`).
     pub(crate) fn commit_improvement_turn(&mut self) {
         self.pending_improvements.commit_turn();
+    }
+
+    /// Wejscia K6 dla renderera i budowy: klucze wycinek w toku i wpisy biezacej tury (web
+    /// `hexClearingStates`, `pendingImprovementsTurn.getUndoKeySet`).
+    pub(crate) fn improvement_turn_keys(&self) -> ImprovementTurnKeys {
+        ImprovementTurnKeys {
+            clearing_hex_keys: self.hex_clearing.iter().map(|(k, _)| k.clone()).collect(),
+            pending_undo_keys: self.pending_improvements.undo_key_set(),
+        }
+    }
+
+    /// Web tick wycinek w turze (`main.ts:38710-38755`, faza Economy): wlasciciel-czlowiek dostaje plon
+    /// (DREWNO przez `creditOwnerResourceStock`, nie Prace), a po wyczerpaniu tur heks traci wycinke i las
+    /// (`finalizeHexClearing`, `main.ts:17008-17017`). Ten sam porzadek co web: `tickHexClearing` przed wpisem.
+    fn tick_hex_clearing(&mut self) {
+        let mut index = 0;
+        while index < self.hex_clearing.len() {
+            let owner = self.hex_clearing[index].1.owner_id;
+            if owner != HUMAN_OWNER_ID {
+                index += 1;
+                continue;
+            }
+            // Web `tickHexClearing` (`game/improvement-tech.ts:176`).
+            let (grant, expired) = {
+                let st = &mut self.hex_clearing[index].1;
+                if st.turns_left <= 0 {
+                    (0, true)
+                } else {
+                    let grant = st.praca_per_turn;
+                    st.turns_left -= 1;
+                    (grant, st.turns_left <= 0)
+                }
+            };
+            if grant > 0 {
+                let credit = self.wood_inflow(grant as f64);
+                self.credit_wood(owner, credit);
+            }
+            if expired {
+                let (_, st) = self.hex_clearing.remove(index);
+                self.finalize_hex_clearing(st.q, st.r);
+            } else {
+                index += 1;
+            }
+        }
+    }
+
+    /// Web `applyStolarniaDrewnoMapInflow` (`main.ts:38717-38741`): plon wyrebu z progiem Stolarni czlowieka.
+    fn wood_inflow(&self, base: f64) -> f64 {
+        let owner = PlayerId::new(HUMAN_OWNER_ID.unsigned_abs());
+        let stolarnia_count = self
+            .state
+            .cities
+            .iter()
+            .filter(|city| city.owner_id == owner)
+            .filter(|city| {
+                self.state
+                    .stores
+                    .buildings_by_city
+                    .get(&city.id.get())
+                    .is_some_and(|built| built.iter().any(|name| name == "stolarnia"))
+            })
+            .count() as f64;
+        let bonus = load_throughput(
+            econ_params_raw(),
+            "budynek_stolarnia_bonus_drewna_civ",
+            &self.state.params.difficulty,
+            0.10,
+        );
+        apply_stolarnia_drewno_map_inflow(base, stolarnia_count, bonus)
+    }
+
+    /// Web `creditOwnerResourceStock(cities, ownerId, 'drewno', credit, cap)` (`building_costs.rs`):
+    /// kredyt trafia do miasta wlasciciela o najmniejszym zapasie drewna. Cap magazynu pominiety
+    /// (`PlayableGame` nie ma wejsc magazynowych `ownerResourceCap`) - odnotowane w raporcie.
+    fn credit_wood(&mut self, owner: i64, amount: f64) {
+        let owner_player = PlayerId::new(owner.unsigned_abs());
+        let mut cities: Vec<StockCity> = self
+            .state
+            .cities
+            .iter()
+            .filter(|city| city.owner_id == owner_player)
+            .map(|city| StockCity {
+                id: city.id.get().to_string(),
+                owner_id: owner,
+                surowce: self.state.economy.city_stock.get(&city.id.get()).cloned(),
+            })
+            .collect();
+        credit_owner_resource_stock(&mut cities, owner, "drewno", amount, None);
+        for city in cities {
+            if let (Some(stock), Ok(id)) = (city.surowce, city.id.parse::<u64>()) {
+                self.state.economy.city_stock.insert(id, stock);
+            }
+        }
+    }
+
+    /// Web `finalizeHexClearing` (`main.ts:17008-17017`): las znika z heksu, ulepszenia zalezne od lasu
+    /// (`stripImprovementsWhenForestRemoved`) tez. Brak lasu w silniku = `Plains` (jak w budowie z usunieciem lasu).
+    fn finalize_hex_clearing(&mut self, q: i32, r: i32) {
+        let position = PositionDto::new(q as u16, r as u16);
+        if let Some(index) = self.tile_index_at(q, r) {
+            if self.state.map.tiles[index].terrain == PlayableTerrain::Forest {
+                self.set_tile_terrain(index, PlayableTerrain::Plains);
+            }
+        }
+        let layers = self.hex_layers(position);
+        let next = strip_improvements_when_forest_removed(&layers);
+        if next.len() != layers.len() {
+            self.set_hex_layers(position, next.clone());
+            self.sync_hex_ulepszenie(position, &next);
+        }
+    }
+
+    /// Web `finalizeCityFounding` (`main.ts:16172-16173`) i `enforceNoForestUnderCities` (`:16199-16200`):
+    /// heks z miastem konczy wycinke wczesniej (bez zwrotu Pracy) i traci las pod miastem.
+    fn end_clearings_under_cities(&mut self) {
+        let under_city: Vec<(String, i32, i32)> = self
+            .hex_clearing
+            .iter()
+            .filter(|(_, st)| {
+                self.state.cities.iter().any(|city| {
+                    i32::from(city.position.x()) == st.q && i32::from(city.position.y()) == st.r
+                })
+            })
+            .map(|(hk, st)| (hk.clone(), st.q, st.r))
+            .collect();
+        for (hk, q, r) in under_city {
+            self.remove_hex_clearing(&hk);
+            self.finalize_hex_clearing(q, r);
+        }
+    }
+
+    fn remove_hex_clearing(&mut self, hk: &str) -> Option<HexClearingState> {
+        let index = self.hex_clearing.iter().position(|(k, _)| k == hk)?;
+        Some(self.hex_clearing.remove(index).1)
+    }
+
+    fn tile_index_at(&self, q: i32, r: i32) -> Option<usize> {
+        self.state
+            .map
+            .tiles
+            .iter()
+            .position(|tile| i32::from(tile.position.x()) == q && i32::from(tile.position.y()) == r)
     }
 
     fn researched_techs_for_build(&self) -> BTreeSet<String> {
@@ -3057,6 +3357,16 @@ impl PlayableGame {
             .find(|entry| entry.position == position)
             .and_then(|entry| entry.ulepszenia.clone())
             .unwrap_or_default()
+    }
+
+    /// Web `syncHexUlepszenieFields` (`main.ts:16273-16285`): pole `ulepszenie` heksa = mapowanie OSTATNIEJ
+    /// warstwy. Mapowanie Brak nie nadpisuje pola; pusta lista usuwa wpis heksa (`set_hex_layers`).
+    fn sync_hex_ulepszenie(&mut self, position: PositionDto, layers: &[String]) {
+        if let Some(last) = layers.last() {
+            if let Some(ulepszenie) = improvement_key_to_ulepszenie(last) {
+                self.set_hex_ulepszenie(position, ulepszenie);
+            }
+        }
     }
 
     /// Web `syncHexUlepszenieFields` (`main.ts:16273`): pusta lista usuwa wpis heksa.
@@ -3471,6 +3781,7 @@ mod unit_replace_error_tests {
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
             last_player_move: None,
             pending_improvements: PendingImprovementsTurn::new(),
+            hex_clearing: Vec::new(),
         };
         resumed.advance_turn().expect("tura po wczytaniu");
         let result = resumed.state.koniec_gry.expect("przegrana po wczytaniu");
@@ -3839,5 +4150,155 @@ mod owner_labels_refresh_tests {
             "etykieta po turze: {label}"
         );
         assert_eq!(game.state.owner_labels, game.state.compute_owner_labels());
+    }
+}
+
+#[cfg(test)]
+mod clearing_city_tests {
+    use super::*;
+
+    /// Web `finalizeCityFounding` (`main.ts:16172-16173`): miasto na heksie wycinki konczy wycinke bez zwrotu Pracy
+    /// i las znika. Miasto dokladane w scenariuszu (stan), zakonczenie wywolane przez ten sam punkt co faza AI.
+    #[test]
+    fn zalozenie_miasta_na_wycince_konczy_ja_bez_zwrotu_pracy() {
+        let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
+            seed: 7,
+            ..StartGameParams::default()
+        })
+        .expect("scenariusz: sesja z miastem gracza");
+        let capital = game
+            .state
+            .cities
+            .iter()
+            .find(|city| city.owner_id == PlayerId::new(HUMAN_OWNER_ID.unsigned_abs()))
+            .cloned()
+            .expect("miasto gracza");
+        let (cq, cr) = (
+            i32::from(capital.position.x()),
+            i32::from(capital.position.y()),
+        );
+        let target = game
+            .state
+            .map
+            .tiles
+            .iter()
+            .map(|t| (i32::from(t.position.x()), i32::from(t.position.y())))
+            .find(|&(q, r)| (q, r) != (cq, cr) && (q - cq).abs() <= 1 && (r - cr).abs() <= 1)
+            .expect("heks obok stolicy");
+        let index = game
+            .tile_index_at(target.0, target.1)
+            .expect("indeks heksu");
+        game.state.map.tiles[index].terrain = PlayableTerrain::Forest;
+        game.set_owner_praca_pool(HUMAN_OWNER_ID.unsigned_abs(), 1_000.0)
+            .expect("pula");
+        game.build_improvement("wyrab", target.0, target.1)
+            .expect("start wycinki");
+        let pool_after_start = game.praca_pool();
+
+        let mut founded = capital.clone();
+        founded.id = CityId::new(9_999);
+        founded.is_capital = false;
+        founded.position = PositionDto::new(target.0 as u16, target.1 as u16);
+        game.state.cities.push(founded);
+        game.end_clearings_under_cities();
+
+        assert!(
+            game.hex_clearing.is_empty(),
+            "wycinka miasta nie zakonczyla"
+        );
+        assert_eq!(
+            game.praca_pool(),
+            pool_after_start,
+            "miasto nie moze zwracac Pracy"
+        );
+        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
+        let wood_before: f64 = game
+            .state
+            .economy
+            .city_stock
+            .values()
+            .filter_map(|stock| stock.get("drewno"))
+            .sum();
+        game.advance_turn().expect("koniec tury");
+        let wood_after: f64 = game
+            .state
+            .economy
+            .city_stock
+            .values()
+            .filter_map(|stock| stock.get("drewno"))
+            .sum();
+        assert!(
+            (wood_after - wood_before).abs() < 1e-9,
+            "zakonczona przez miasto wycinka nie moze dac drewna"
+        );
+    }
+    /// Web `tickHexClearing` (`game/improvement-tech.ts:176`) dla stanu z `turnsLeft: 3` (przypadek syntetyczny
+    /// wektorow weba: dane pinu maja `tury: 1`, wiec wiele tur sprawdza sie tylko na tym przypadku). Test bialej
+    /// skrzynki: stan wlozony do `hex_clearing`, bo komenda nie da tury > 1 przy danych pinu. Sprawdzane sa
+    /// plony kolejnych tick-ow z wektora i znikniecie lasu po wygasnieciu.
+    #[test]
+    fn tick_wycinki_trzy_tury_zgodny_z_wektorem_weba() {
+        let doc: serde_json::Value = serde_json::from_str(include_str!(
+            "../../tests/p6_ulepszenia_budowa_vectors/clearing.json"
+        ))
+        .expect("wektory weba");
+        let case = doc["przypadki"]
+            .as_array()
+            .expect("przypadki")
+            .iter()
+            .find(|case| case["key"] == "_syntetyczny_3_tury")
+            .expect("przypadek syntetyczny");
+        let grants: Vec<f64> = case["grants"]
+            .as_array()
+            .expect("plony")
+            .iter()
+            .map(|v| v.as_f64().expect("liczba"))
+            .collect();
+        let mut game = PlayableGame::new_with_founded_start_city(StartGameParams {
+            seed: 7,
+            ..StartGameParams::default()
+        })
+        .expect("scenariusz: sesja z miastem gracza");
+        let capital = game
+            .state
+            .cities
+            .iter()
+            .find(|city| city.owner_id == PlayerId::new(HUMAN_OWNER_ID.unsigned_abs()))
+            .expect("miasto gracza")
+            .position;
+        let (cq, cr) = (i32::from(capital.x()), i32::from(capital.y()));
+        let index = game.tile_index_at(cq, cr).expect("heks stolicy");
+        game.state.map.tiles[index].terrain = PlayableTerrain::Forest;
+        game.hex_clearing.push((
+            hex_key(cq, cr),
+            HexClearingState {
+                q: cq,
+                r: cr,
+                turns_left: 3,
+                praca_per_turn: 20,
+                owner_id: HUMAN_OWNER_ID,
+            },
+        ));
+        let mut previous = 0.0;
+        for grant in &grants {
+            game.tick_hex_clearing();
+            let wood: f64 = game
+                .state
+                .economy
+                .city_stock
+                .values()
+                .filter_map(|stock| stock.get("drewno"))
+                .sum();
+            assert!(
+                (wood - previous - grant).abs() < 1e-9,
+                "plon tury {grant} nie zgadza sie"
+            );
+            previous = wood;
+        }
+        assert!(
+            game.hex_clearing.is_empty(),
+            "wycinka po trzech turach nie wygasla"
+        );
+        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
     }
 }

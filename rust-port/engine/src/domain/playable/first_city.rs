@@ -142,6 +142,8 @@ impl PlayableGame {
         let city_name = name.clone();
         self.push_city(HUMAN_PLAYER_ID, start, name, true);
         self.state.record_ever_owned_city(HUMAN_PLAYER_ID);
+        // Web `finalizeCityFounding` (`main.ts:16172`): miasto na heksie wycinki konczy wycinke.
+        self.end_clearings_under_cities();
         self.grant_player_start_units(&ctx, start);
 
         let mut plan = plan;
