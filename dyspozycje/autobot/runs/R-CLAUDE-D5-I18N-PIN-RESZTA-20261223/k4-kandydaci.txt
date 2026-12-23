@@ -1,5 +1,6 @@
 K4 — lista kandydatów: linie webu (kod) bez odpowiednika w porcie, dla plików D5-33.
 Format: plik:linia web (pin) | port | status | treść linii web.
+Kolumna port (od tej rundy r2): "file:linia (ta sama treść)" = w porcie jest linia o identycznym znaku po normalizacji spacji i końcowych „;”/„,”; "(ta sama nazwa deklaracji: X)" = wskazanie, a nie dowód równoważności; "brak odpowiednika; funkcja web: F; w porcie: ..." = linia nie ma odpowiednika tekstowego, a mechanizm to brak funkcji F w porcie (zwykle przeniesiona do Rust/DTO) albo istnienie F w porcie bez tej linii (różnica wewnątrz funkcji, status KANDYDAT-K4 do weryfikacji).
 UDOKUMENTOWANE = mechanizm opisany w nagłówku/komentarzu portu i sprawdzony w tym przebiegu (diplomacyAcceptanceBalance: logika bilansu przeniesiona do Rust, DTO).
 KANDYDAT-K4 = mechanizm nie potwierdzony linia po linii w tym przebiegu; możliwa różnica zachowania wobec weba. Nie poprawiano kodu (K4: osobna lista dla właściwego działu).
 unitMiniPreview.ts (96 linii) to KANDYDAT-K4 bez względu na mechanizm: miniatura 3D z weba zastąpiona obrazem z Rust albo pustym placeholderem 80x80, czyli różnica widoczna dla gracza (nagłówek portu, D-UI-3).
@@ -25,501 +26,501 @@ Liczba na plik:
   1	src/ui/power-labels.ts
   1	src/ui/techUnlockParse.ts
 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
-src/ui/diplomacyAcceptanceBalance.ts:90 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/diplomacyAcceptanceBalance.ts:90 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/diplomacyAcceptanceBalance.ts:133 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | );
-src/ui/diplomacyAcceptanceBalance.ts:133 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | );
-src/ui/diplomacyAcceptanceBalance.ts:372 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/diplomacyAcceptanceBalance.ts:372 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/diplomacyAcceptanceBalance.ts:325 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/diplomacyAcceptanceBalance.ts:325 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/diplomacyAcceptanceBalance.ts:541 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | playerTreatyPw: number,
-src/ui/diplomacyAcceptanceBalance.ts:541 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | playerTreatyPw: number,
-src/ui/diplomacyAcceptanceBalance.ts:104 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | relTotal: number,
-src/ui/diplomacyAcceptanceBalance.ts:104 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | relTotal: number,
-src/ui/diplomacyAcceptanceBalance.ts:104 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | relTotal: number,
-src/ui/diplomacyAcceptanceBalance.ts:104 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | relTotal: number,
-src/ui/diplomacyAcceptanceBalance.ts:545 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | treatyBasePw?: number,
-src/ui/diplomacyAcceptanceBalance.ts:545 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | treatyBasePw?: number,
-src/ui/diplomacyAcceptanceBalance.ts:84 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | function relationDealText(relTotal: number, context: RelationDealContext): string {
-src/ui/diplomacyAcceptanceBalance.ts:85 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const modPct = relationPnModPct(relationSignedFromTotal(relTotal));
-src/ui/diplomacyAcceptanceBalance.ts:85 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const modPct = relationPnModPct(relationSignedFromTotal(relTotal));
-src/ui/diplomacyAcceptanceBalance.ts:85 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const modPct = relationPnModPct(relationSignedFromTotal(relTotal));
-src/ui/diplomacyAcceptanceBalance.ts:87 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (relTotal >= 100) return 'parytet 1:1 przy uczciwej wymianie';
-src/ui/diplomacyAcceptanceBalance.ts:88 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const mult = formatLiczbaPl(100 / Math.max(1, relTotal));
-src/ui/diplomacyAcceptanceBalance.ts:109 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? (relTotal >= 100 ? 'neutral' : 'worse')
-src/ui/diplomacyAcceptanceBalance.ts:111 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const dealText = relationDealText(relTotal, context);
-src/ui/diplomacyAcceptanceBalance.ts:112 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const relDisplay = context === 'trade' && relTotal >= 100
-src/ui/diplomacyAcceptanceBalance.ts:121 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const tip = ' title="' + esc(RELATION_DEAL_TOOLTIP + ' ' + formatRelationModLabel(relTotal)) + '"';
-src/ui/diplomacyAcceptanceBalance.ts:138 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | my?: AcceptanceSideBalance,
-src/ui/diplomacyAcceptanceBalance.ts:140 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const relTotal = side.relCurrent ?? my?.relCurrent ?? 100;
-src/ui/diplomacyAcceptanceBalance.ts:141 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | return renderRelationDealModRowHtml(relTotal, resolveRelationPanelContext(side));
-src/ui/diplomacyAcceptanceBalance.ts:183 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | export function pickPrimaryNegotiationRow(
-src/ui/diplomacyAcceptanceBalance.ts:184 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | rows: readonly NegotiationBalanceSource[],
-src/ui/diplomacyAcceptanceBalance.ts:184 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | rows: readonly NegotiationBalanceSource[],
-src/ui/diplomacyAcceptanceBalance.ts:184 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | rows: readonly NegotiationBalanceSource[],
-src/ui/diplomacyAcceptanceBalance.ts:185 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ): NegotiationBalanceSource | null {
-src/ui/diplomacyAcceptanceBalance.ts:186 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (rows.length === 0) return null;
-src/ui/diplomacyAcceptanceBalance.ts:187 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const incoming = rows.filter(r => r.direction === 'incoming');
-src/ui/diplomacyAcceptanceBalance.ts:188 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (incoming.length > 0) return incoming[0] ?? null;
-src/ui/diplomacyAcceptanceBalance.ts:189 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const own = rows.filter(r => r.direction === 'own');
-src/ui/diplomacyAcceptanceBalance.ts:190 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (own.length > 0) return own[0] ?? null;
-src/ui/diplomacyAcceptanceBalance.ts:191 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | return rows[0] ?? null;
-src/ui/diplomacyAcceptanceBalance.ts:194 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | export function balancePanelDataFromRow(
-src/ui/diplomacyAcceptanceBalance.ts:195 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | row: NegotiationBalanceSource,
-src/ui/diplomacyAcceptanceBalance.ts:196 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | extraOnTable = 0,
-src/ui/diplomacyAcceptanceBalance.ts:197 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ): PnBalancePanelData | null {
-src/ui/diplomacyAcceptanceBalance.ts:197 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ): PnBalancePanelData | null {
-src/ui/diplomacyAcceptanceBalance.ts:198 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const their = row.acceptanceTheir;
-src/ui/diplomacyAcceptanceBalance.ts:199 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (!their) return null;
-src/ui/diplomacyAcceptanceBalance.ts:200 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const my = row.acceptanceMy;
-src/ui/diplomacyAcceptanceBalance.ts:201 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const bilateralPw = bilateralTreatyDisplayPw(my, their);
-src/ui/diplomacyAcceptanceBalance.ts:202 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | return {
-src/ui/diplomacyAcceptanceBalance.ts:202 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | return {
-src/ui/diplomacyAcceptanceBalance.ts:203 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | actionLabel: row.actionLabel,
-src/ui/diplomacyAcceptanceBalance.ts:204 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | negotiationId: row.id,
-src/ui/diplomacyAcceptanceBalance.ts:205 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | direction: row.direction,
-src/ui/diplomacyAcceptanceBalance.ts:206 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | myOfferPn: sideDisplayOfferPw(my, bilateralPw),
-src/ui/diplomacyAcceptanceBalance.ts:207 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | theirOfferPn: sideDisplayOfferPw(their, bilateralPw),
-src/ui/diplomacyAcceptanceBalance.ts:208 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | theirBalance: their,
-src/ui/diplomacyAcceptanceBalance.ts:209 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | myBalance: my,
-src/ui/diplomacyAcceptanceBalance.ts:210 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | canAccept: row.canAccept,
-src/ui/diplomacyAcceptanceBalance.ts:211 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | extraOnTable,
-src/ui/diplomacyAcceptanceBalance.ts:212 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | awaitingAiResponse: row.awaitingAiResponse,
-src/ui/diplomacyAcceptanceBalance.ts:213 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | responderPreview: row.responderPreview,
-src/ui/diplomacyAcceptanceBalance.ts:214 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | canCounter: row.canCounter,
-src/ui/diplomacyAcceptanceBalance.ts:215 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | uiActionId: row.uiActionId,
-src/ui/diplomacyAcceptanceBalance.ts:216 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | };
-src/ui/diplomacyAcceptanceBalance.ts:216 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | };
-src/ui/diplomacyAcceptanceBalance.ts:216 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | };
-src/ui/diplomacyAcceptanceBalance.ts:220 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | export function filterActionableNegotiationRows(
-src/ui/diplomacyAcceptanceBalance.ts:222 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ): NegotiationBalanceSource[] {
-src/ui/diplomacyAcceptanceBalance.ts:223 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | return rows.filter(
-src/ui/diplomacyAcceptanceBalance.ts:224 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | r => r.direction === 'incoming' || (r.direction === 'own' && r.awaitingAiResponse),
-src/ui/diplomacyAcceptanceBalance.ts:229 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | export function balancePanelDataFromRows(
-src/ui/diplomacyAcceptanceBalance.ts:232 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const actionable = filterActionableNegotiationRows(rows);
-src/ui/diplomacyAcceptanceBalance.ts:233 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (actionable.length === 0) {
-src/ui/diplomacyAcceptanceBalance.ts:234 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const primary = pickPrimaryNegotiationRow(rows);
-src/ui/diplomacyAcceptanceBalance.ts:235 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | return primary ? balancePanelDataFromRow(primary, Math.max(0, rows.length - 1)) : null;
-src/ui/diplomacyAcceptanceBalance.ts:237 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const primary = pickPrimaryNegotiationRow(actionable) ?? actionable[0]!;
-src/ui/diplomacyAcceptanceBalance.ts:238 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const base = balancePanelDataFromRow(primary, Math.max(0, actionable.length - 1));
-src/ui/diplomacyAcceptanceBalance.ts:239 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (!base) return null;
-src/ui/diplomacyAcceptanceBalance.ts:241 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | let myOfferPn = 0;
-src/ui/diplomacyAcceptanceBalance.ts:242 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | let theirOfferPn = 0;
-src/ui/diplomacyAcceptanceBalance.ts:243 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | let blockReason: string | undefined;
-src/ui/diplomacyAcceptanceBalance.ts:262 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | let unifiedPwBalance: number | undefined;
-src/ui/diplomacyAcceptanceBalance.ts:263 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | let minPwBalance: number | undefined;
-src/ui/diplomacyAcceptanceBalance.ts:264 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | let allActionableHavePwBalance = true;
-src/ui/diplomacyAcceptanceBalance.ts:279 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | let hasTreatyComponent = false;
-src/ui/diplomacyAcceptanceBalance.ts:280 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | let hasBasketComponent = false;
-src/ui/diplomacyAcceptanceBalance.ts:281 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | let hasGiftComponent = false;
-src/ui/diplomacyAcceptanceBalance.ts:283 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | for (const row of actionable) {
-src/ui/diplomacyAcceptanceBalance.ts:284 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const d = balancePanelDataFromRow(row, 0);
-src/ui/diplomacyAcceptanceBalance.ts:285 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (!d) continue;
-src/ui/diplomacyAcceptanceBalance.ts:286 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | myOfferPn += d.myOfferPn;
-src/ui/diplomacyAcceptanceBalance.ts:287 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | theirOfferPn += d.theirOfferPn;
-src/ui/diplomacyAcceptanceBalance.ts:288 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const rowMode = d.theirBalance?.mode ?? d.myBalance?.mode;
-src/ui/diplomacyAcceptanceBalance.ts:289 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (rowMode === 'treaty' || rowMode === 'mixed') hasTreatyComponent = true;
-src/ui/diplomacyAcceptanceBalance.ts:290 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (rowMode === 'basket' || rowMode === 'mixed') hasBasketComponent = true;
-src/ui/diplomacyAcceptanceBalance.ts:291 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (rowMode === 'gift') hasGiftComponent = true;
-src/ui/diplomacyAcceptanceBalance.ts:317 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const isActionableDirection = row.direction === 'incoming'
-src/ui/diplomacyAcceptanceBalance.ts:318 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | || (row.direction === 'own' && row.awaitingAiResponse);
-src/ui/diplomacyAcceptanceBalance.ts:319 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (isActionableDirection) {
-src/ui/diplomacyAcceptanceBalance.ts:320 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (row.responderPreview == null) {
-src/ui/diplomacyAcceptanceBalance.ts:321 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | blockReason = 'Brak podglądu odpowiedzi (responderPreview) — nie można potwierdzić akceptacji';
-src/ui/diplomacyAcceptanceBalance.ts:322 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | } else if (row.responderPreview.accepted === false) {
-src/ui/diplomacyAcceptanceBalance.ts:323 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | blockReason = row.responderPreview.reason
-src/ui/diplomacyAcceptanceBalance.ts:324 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ?? (row.direction === 'incoming' ? 'Warunki niespełnione' : 'Oferta nieuczciwa dla partnera');
-src/ui/diplomacyAcceptanceBalance.ts:326 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (row.responderPreview?.pwBalance != null) {
-src/ui/diplomacyAcceptanceBalance.ts:327 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | minPwBalance = minPwBalance == null
-src/ui/diplomacyAcceptanceBalance.ts:328 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? row.responderPreview.pwBalance
-src/ui/diplomacyAcceptanceBalance.ts:329 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : Math.min(minPwBalance, row.responderPreview.pwBalance);
-src/ui/diplomacyAcceptanceBalance.ts:366 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (row.responderPreview.pwBalance < 0 && blockReason == null && row.uiActionId !== '10') {
-src/ui/diplomacyAcceptanceBalance.ts:367 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | blockReason = `Bilans PW ujemny (${row.responderPreview.pwBalance}) — nie można przyjąć na minusie`;
-src/ui/diplomacyAcceptanceBalance.ts:368 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/diplomacyAcceptanceBalance.ts:369 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | } else {
-src/ui/diplomacyAcceptanceBalance.ts:370 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | allActionableHavePwBalance = false;
-src/ui/diplomacyAcceptanceBalance.ts:376 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | unifiedPwBalance = allActionableHavePwBalance ? minPwBalance : undefined;
-src/ui/diplomacyAcceptanceBalance.ts:378 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const net = unifiedPwBalance ?? (myOfferPn - theirOfferPn);
-src/ui/diplomacyAcceptanceBalance.ts:379 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const canAccept = blockReason == null;
-src/ui/diplomacyAcceptanceBalance.ts:381 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const statusLabel = net > 0
-src/ui/diplomacyAcceptanceBalance.ts:382 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? `Nadwyżka +${net} PW`
-src/ui/diplomacyAcceptanceBalance.ts:383 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : net === 0
-src/ui/diplomacyAcceptanceBalance.ts:384 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? 'Spełnia warunki (0 PW)'
-src/ui/diplomacyAcceptanceBalance.ts:385 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : `Brakuje ${Math.abs(net)} PW`;
-src/ui/diplomacyAcceptanceBalance.ts:389 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const packageMode: AcceptanceSideBalance['mode'] | undefined = actionable.length > 1
-src/ui/diplomacyAcceptanceBalance.ts:390 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? (hasTreatyComponent && hasBasketComponent
-src/ui/diplomacyAcceptanceBalance.ts:391 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? 'mixed'
-src/ui/diplomacyAcceptanceBalance.ts:392 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : hasTreatyComponent
-src/ui/diplomacyAcceptanceBalance.ts:393 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? 'treaty'
-src/ui/diplomacyAcceptanceBalance.ts:394 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : hasBasketComponent
-src/ui/diplomacyAcceptanceBalance.ts:395 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? 'basket'
-src/ui/diplomacyAcceptanceBalance.ts:396 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : hasGiftComponent
-src/ui/diplomacyAcceptanceBalance.ts:397 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? 'gift'
-src/ui/diplomacyAcceptanceBalance.ts:398 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : undefined)
-src/ui/diplomacyAcceptanceBalance.ts:399 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : undefined;
-src/ui/diplomacyAcceptanceBalance.ts:399 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : undefined;
-src/ui/diplomacyAcceptanceBalance.ts:401 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const theirBalance = {
-src/ui/diplomacyAcceptanceBalance.ts:402 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ...base.theirBalance,
-src/ui/diplomacyAcceptanceBalance.ts:403 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | balancePn: net,
-src/ui/diplomacyAcceptanceBalance.ts:404 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | accepted: net >= 0,
-src/ui/diplomacyAcceptanceBalance.ts:405 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | statusLabel,
-src/ui/diplomacyAcceptanceBalance.ts:406 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ...(packageMode != null ? { mode: packageMode } : null),
-src/ui/diplomacyAcceptanceBalance.ts:408 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const myBalance = base.myBalance
-src/ui/diplomacyAcceptanceBalance.ts:409 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? {
-src/ui/diplomacyAcceptanceBalance.ts:410 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ...base.myBalance,
-src/ui/diplomacyAcceptanceBalance.ts:411 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | balancePn: net,
-src/ui/diplomacyAcceptanceBalance.ts:412 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | accepted: net >= 0,
-src/ui/diplomacyAcceptanceBalance.ts:413 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | statusLabel,
-src/ui/diplomacyAcceptanceBalance.ts:414 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ...(packageMode != null ? { mode: packageMode } : null),
-src/ui/diplomacyAcceptanceBalance.ts:419 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ...base,
-src/ui/diplomacyAcceptanceBalance.ts:420 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | actionLabel: actionable.length > 1
-src/ui/diplomacyAcceptanceBalance.ts:421 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? `Pakiet na stole (${actionable.length} umów)`
-src/ui/diplomacyAcceptanceBalance.ts:422 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : base.actionLabel,
-src/ui/diplomacyAcceptanceBalance.ts:423 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | myOfferPn,
-src/ui/diplomacyAcceptanceBalance.ts:424 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | theirOfferPn,
-src/ui/diplomacyAcceptanceBalance.ts:425 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | theirBalance,
-src/ui/diplomacyAcceptanceBalance.ts:426 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | myBalance,
-src/ui/diplomacyAcceptanceBalance.ts:427 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | canAccept,
-src/ui/diplomacyAcceptanceBalance.ts:428 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | extraOnTable: 0,
-src/ui/diplomacyAcceptanceBalance.ts:429 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | responderPreview: canAccept ? base.responderPreview : { accepted: false, reason: blockReason },
-src/ui/diplomacyAcceptanceBalance.ts:633 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const relTotal = their.relCurrent ?? myBal?.relCurrent ?? 100;
-src/ui/diplomacyAcceptanceBalance.ts:639 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const relModRow = relationRowFromBalance(their, data.myBalance);
-src/ui/diplomacyAcceptanceBalance.ts:680 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | givePn: number | null,
-src/ui/diplomacyAcceptanceBalance.ts:681 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | receivePn: number | null,
-src/ui/diplomacyAcceptanceBalance.ts:684 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | fairnessPreview?: { accepted: boolean; pwBalance?: number },
-src/ui/diplomacyAcceptanceBalance.ts:694 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const fairMin = diplomacyFairGivePn(receivePn, Math.min(100, relTotal));
-src/ui/diplomacyAcceptanceBalance.ts:700 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const balancePn = fairnessPreview?.pwBalance ?? (givePn - fairMin);
-src/ui/diplomacyAcceptanceBalance.ts:701 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const previewFairMin = fairnessPreview?.pwBalance != null
-src/ui/diplomacyAcceptanceBalance.ts:702 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? givePn - fairnessPreview.pwBalance
-src/ui/diplomacyAcceptanceBalance.ts:703 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : fairMin;
-src/ui/diplomacyAcceptanceBalance.ts:704 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const accepted = fairnessPreview?.accepted ?? pnDealAcceptedByAi(givePn, receivePn, relTotal);
-src/ui/diplomacyAcceptanceBalance.ts:738 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | + renderRelationDealModRowHtml(relTotal, 'trade')
-src/ui/diplomacyAcceptanceBalance.ts:755 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | basketGivePn: number,
-src/ui/diplomacyAcceptanceBalance.ts:755 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | basketGivePn: number,
-src/ui/diplomacyAcceptanceBalance.ts:756 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | basketReceivePn: number,
-src/ui/diplomacyAcceptanceBalance.ts:756 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | basketReceivePn: number,
-src/ui/diplomacyAcceptanceBalance.ts:759 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | relRequired?: number,
-src/ui/diplomacyAcceptanceBalance.ts:762 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | partnerTreatyPw?: number,
-src/ui/diplomacyAcceptanceBalance.ts:764 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const base = treatyBasePw ?? partnerTreatyPw ?? playerTreatyPw;
-src/ui/diplomacyAcceptanceBalance.ts:765 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const partnerPw = partnerTreatyPw ?? treatyPwForRole(base, relTotal, 'partner');
-src/ui/diplomacyAcceptanceBalance.ts:766 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const playerPw = playerTreatyPw > 0 ? playerTreatyPw : treatyPwForRole(base, relTotal, 'player');
-src/ui/diplomacyAcceptanceBalance.ts:768 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const basketNet = Math.max(0, basketGivePn - basketReceivePn);
-src/ui/diplomacyAcceptanceBalance.ts:769 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const myDisplay = playerPw + basketGivePn;
-src/ui/diplomacyAcceptanceBalance.ts:770 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const theirDisplay = partnerPw + basketReceivePn;
-src/ui/diplomacyAcceptanceBalance.ts:771 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const asymBalance = myDisplay - theirDisplay;
-src/ui/diplomacyAcceptanceBalance.ts:772 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const relOk = relRequired == null || relTotal >= relRequired;
-src/ui/diplomacyAcceptanceBalance.ts:789 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const basketFairMin = basketReceivePn > 0
-src/ui/diplomacyAcceptanceBalance.ts:790 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | ? diplomacyFairGivePn(basketReceivePn, Math.min(100, relTotal))
-src/ui/diplomacyAcceptanceBalance.ts:791 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | : 0;
-src/ui/diplomacyAcceptanceBalance.ts:792 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const basketFair = basketReceivePn <= 0
-src/ui/diplomacyAcceptanceBalance.ts:793 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | || pnDealAcceptedByAi(basketGivePn, basketReceivePn, relTotal);
-src/ui/diplomacyAcceptanceBalance.ts:794 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const accepted = relOk && asymBalance >= 0 && basketFair;
-src/ui/diplomacyAcceptanceBalance.ts:795 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const balancePn = basketFair ? asymBalance : (basketGivePn - basketFairMin);
-src/ui/diplomacyAcceptanceBalance.ts:865 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | + renderRelationDealModRowHtml(relTotal, 'treaty')
-src/ui/diplomacyAcceptanceBalance.ts:882 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | return renderPnBalancePanelForTreaty(
-src/ui/diplomacyAcceptanceBalance.ts:883 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | playerTreatyPw,
-src/ui/diplomacyAcceptanceBalance.ts:884 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | basketGivePn,
-src/ui/diplomacyAcceptanceBalance.ts:885 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | basketReceivePn,
-src/ui/diplomacyAcceptanceBalance.ts:886 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | relTotal,
-src/ui/diplomacyAcceptanceBalance.ts:887 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | actionLabel,
-src/ui/diplomacyAcceptanceBalance.ts:888 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | undefined,
-src/ui/diplomacyAcceptanceBalance.ts:889 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 'Traktat pokoju',
-src/ui/diplomacyAcceptanceBalance.ts:890 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | treatyBasePw,
-src/ui/diplomacyAcceptanceBalance.ts:891 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | treatyBasePw != null ? treatyBasePw : undefined,
-src/ui/diplomacyAcceptanceBalance.ts:899 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | bilateralPw?: number,
-src/ui/diplomacyAcceptanceBalance.ts:903 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const displayPw = sideDisplayOfferPw(side, bilateralPw);
-src/ui/diplomacyTradeBasket.ts:55 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/diplomacyTradeBasket.ts:55 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/diplomacyTradeBasket.ts:86 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | }
-src/ui/diplomacyTradeBasket.ts:86 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | }
-src/ui/diplomacyTradeBasket.ts:192 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | ctx: NegotiationModalContext,
-src/ui/diplomacyTradeBasket.ts:193 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | side: 'give' | 'receive',
-src/ui/diplomacyTradeBasket.ts:194 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | resourceTradeMode: 'once' | 'per_turn' = 'once',
-src/ui/diplomacyTradeBasket.ts:195 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | dealTurns = 1,
-src/ui/diplomacyTradeBasket.ts:461 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | id,
-src/ui/diplomacyTradeBasket.ts:461 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | id,
-src/ui/diplomacyTradeBasket.ts:462 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | label: id.charAt(0).toUpperCase() + id.slice(1),
-src/ui/diplomacyTradeBasket.ts:230 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | }));
-src/ui/diplomacyTradeBasket.ts:230 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | }));
-src/ui/diplomacyTradeBasket.ts:230 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | }));
-src/ui/diplomacyTradeBasket.ts:1092 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | );
-src/ui/diplomacyTradeBasket.ts:1368 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | ? sumBasketPn(receiveItems, ctx, 'receive', resourceTradeMode, dealTurns)
-src/ui/diplomacyTradeBasket.ts:1143 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | );
-src/ui/diplomacyTradeBasket.ts:187 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | function resolveTempo(ctx: NegotiationModalContext): TempoGry | number {
-src/ui/diplomacyTradeBasket.ts:188 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | return ctx.tempoGry ?? 'standardowa';
-src/ui/diplomacyTradeBasket.ts:191 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | function basketPnOpts(
-src/ui/diplomacyTradeBasket.ts:196 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | ) {
-src/ui/diplomacyTradeBasket.ts:197 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const perTurn = resourceTradeMode === 'per_turn';
-src/ui/diplomacyTradeBasket.ts:199 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | difficulty: ctx.difficulty ?? 'normal',
-src/ui/diplomacyTradeBasket.ts:200 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | proposerOwnerId: 0,
-src/ui/diplomacyTradeBasket.ts:201 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | playerOwnerId: 0,
-src/ui/diplomacyTradeBasket.ts:202 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | side,
-src/ui/diplomacyTradeBasket.ts:203 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | tempo: resolveTempo(ctx),
-src/ui/diplomacyTradeBasket.ts:204 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | perTurn,
-src/ui/diplomacyTradeBasket.ts:205 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | turnsMultiplier: perTurn ? Math.max(1, dealTurns) : 1,
-src/ui/diplomacyTradeBasket.ts:207 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | actionId: ctx.basketActionId,
-src/ui/diplomacyTradeBasket.ts:218 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | return diplomacySumPn(toPnItems(items, ctx), basketPnOpts(ctx, side, resourceTradeMode, dealTurns));
-src/ui/diplomacyTradeBasket.ts:223 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | function toPnItems(items: BasketItem[], ctx: NegotiationModalContext): PnItem[] {
-src/ui/diplomacyTradeBasket.ts:224 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const tempo = resolveTempo(ctx);
-src/ui/diplomacyTradeBasket.ts:227 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | return items.map(i => ({
-src/ui/diplomacyTradeBasket.ts:228 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | typ: i.typ, id: i.id, ilosc: i.ilosc, tempo,
-src/ui/diplomacyTradeBasket.ts:229 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | cityPn: i.cityPn, cityWeight: i.cityWeight,
-src/ui/diplomacyTradeBasket.ts:238 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | function renderBasketItemValueHtml(item: BasketItem, fmtCtx: BasketItemFormatCtx): string {
-src/ui/diplomacyTradeBasket.ts:447 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | function defaultUnitOptions(): Array<{ id: string; label: string }> {
-src/ui/diplomacyTradeBasket.ts:448 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | return (unitsJson as Array<{ Jednostka?: string }>)
-src/ui/diplomacyTradeBasket.ts:449 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | .filter(u => typeof u.Jednostka === 'string')
-src/ui/diplomacyTradeBasket.ts:450 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | .map(u => ({ id: u.Jednostka!, label: u.Jednostka! }));
-src/ui/diplomacyTradeBasket.ts:454 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | return ((techJson as { technologie?: Array<{ Technologia?: string }> }).technologie ?? [])
-src/ui/diplomacyTradeBasket.ts:459 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | function defaultZlozeOptions(): Array<{ id: string; label: string }> {
-src/ui/diplomacyTradeBasket.ts:460 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | return Object.keys(HANDEL_ZLOZE_CENA_BAZA).map(id => ({
-src/ui/diplomacyTradeBasket.ts:466 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | function defaultResourceOptions(): Array<{ id: string; label: string }> {
-src/ui/diplomacyTradeBasket.ts:467 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const cat = diplomacyResourceAccessCatalog();
-src/ui/diplomacyTradeBasket.ts:468 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | return Object.entries(cat).map(([id, pn]) => ({
-src/ui/diplomacyTradeBasket.ts:470 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | label: id + ' (' + pn + ' PW)',
-src/ui/diplomacyTradeBasket.ts:484 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const cat = diplomacyHandelSurowceCatalog();
-src/ui/diplomacyTradeBasket.ts:485 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | return Object.keys(cat).map(id => ({
-src/ui/diplomacyTradeBasket.ts:1088 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | + '<div class="da-deal-item">' + renderBasketItemValueHtml(item, fmtCtx) + '</div>'
-src/ui/diplomacyTradeBasket.ts:1124 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const cywId = proposalActionIdFromPayload(payload) as ProposalActionId;
-src/ui/diplomacyTradeBasket.ts:1125 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const rel = ctx.relacjaTotal ?? 100;
-src/ui/diplomacyTradeBasket.ts:1125 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const rel = ctx.relacjaTotal ?? 100;
-src/ui/diplomacyTradeBasket.ts:1127 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const sides = computePlayerAcceptanceSides(cywId, proposalFields as ProposalPayload, rel, false);
-src/ui/diplomacyTradeBasket.ts:1128 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const treatyBasePw = sides.my.treatyBasePn ?? sides.their.treatyBasePn;
-src/ui/diplomacyTradeBasket.ts:1129 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const bil = bilateralTreatyDisplayPw(sides.my, sides.their);
-src/ui/diplomacyTradeBasket.ts:1130 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const myPw = sideDisplayOfferPw(sides.my, bil);
-src/ui/diplomacyTradeBasket.ts:1131 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const theirPw = sideDisplayOfferPw(sides.their, bil);
-src/ui/diplomacyTradeBasket.ts:1137 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const playerPw = sides.my.treatyEffectivePn ?? bil;
-src/ui/diplomacyTradeBasket.ts:1138 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const partnerPw = sides.their.treatyEffectivePn ?? treatyBasePw ?? bil;
-src/ui/diplomacyTradeBasket.ts:1139 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const relRequired = sides.my.relRequired ?? sides.their.relRequired;
-src/ui/diplomacyTradeBasket.ts:1141 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | html += renderPnBalancePanelForTreaty(
-src/ui/diplomacyTradeBasket.ts:1142 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | playerPw, basketGivePn, basketReceivePn, rel, action.label, relRequired, treatyMetaLabel, treatyBasePw, partnerPw,
-src/ui/diplomacyTradeBasket.ts:1145 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | html += renderPnBalancePanelFromBasket(myPw, theirPw, rel, action.label);
-src/ui/diplomacyTradeBasket.ts:1358 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const sides = validateTradeBasketSides(mode, giveItems, receiveItems);
-src/ui/diplomacyTradeBasket.ts:1358 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const sides = validateTradeBasketSides(mode, giveItems, receiveItems);
-src/ui/diplomacyTradeBasket.ts:1988 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | '<div class="da-deal-item">' + renderBasketItemValueHtml(item, fmtCtx) + '</div>' +
-src/ui/diplomacyTradeBasket.ts:2057 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const trustGained = ctx.trustPnGainedThisTurn ?? 0;
-src/ui/diplomacyTradeBasket.ts:2058 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const pnParams = diplomacyPnRelacjaParams();
-src/ui/diplomacyTradeBasket.ts:2059 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const maxTrust = pnParams.max_zaufanie_na_ture;
-src/ui/diplomacyTradeBasket.ts:2061 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const givePn = sumBasketPn(giveItems, ctx, 'give', resourceTradeMode, dealTurns);
-src/ui/diplomacyTradeBasket.ts:2069 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | givePn,
-src/ui/diplomacyTradeBasket.ts:2070 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | receivePn,
-src/ui/diplomacyTradeBasket.ts:2071 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | rel,
-src/ui/diplomacyTradeBasket.ts:2073 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | ctx.tradeFairnessPreview?.(givePn ?? 0, receivePn ?? 0),
-src/ui/diplomacyTradeBasket.ts:2080 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const fairMin = diplomacyFairGivePn(receivePn, rel);
-src/ui/diplomacyTradeBasket.ts:2082 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const preview = diplomacyTradeTrustFromDeal(givePn, receivePn, rel, trustGained);
-src/ui/diplomacyTradeBasket.ts:2091 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const dobraWola = diplomacyDobraWolaFromSurplus(preview.surplusPn);
-src/ui/diplomacyTradeBasket.ts:2103 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const fmtCtx: BasketItemFormatCtx = {
-src/ui/diplomacyTradeBasket.ts:2104 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | perTurn: resourceTradeMode === 'per_turn',
-src/ui/diplomacyTradeBasket.ts:2105 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | turns: dealTurns,
-src/ui/diplomacyTradeBasket.ts:2106 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | };
-src/ui/diplomacyTradeBasket.ts:2110 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | if (giveItems.length > 0) perTurn.push('Oddajemy: ' + formatBasketListBrief(giveItems, fmtCtx));
-src/ui/diplomacyTradeBasket.ts:2111 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | if (receiveItems.length > 0) perTurn.push('Dostajemy: ' + formatBasketListBrief(receiveItems, fmtCtx));
-src/ui/diplomacyTradeBasket.ts:2113 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | if (giveItems.length > 0) oneShot.push('Oddajemy: ' + formatBasketListBrief(giveItems, fmtCtx));
-src/ui/diplomacyTradeBasket.ts:2114 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | if (receiveItems.length > 0) oneShot.push('Dostajemy: ' + formatBasketListBrief(receiveItems, fmtCtx));
-src/ui/diplomacyTradeBasket.ts:2145 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const gift = diplomacyGiftTrustFromPn(givePn, trustGained);
-src/ui/diplomacyTradeBasket.ts:2763 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const turnsOpts = proposalPnTurnsMultiplier({ resourceTradeMode, turns: dealTurns });
-src/ui/diplomacyTradeBasket.ts:2764 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | giveItems = balanceGiveItemsToFairMin(
-src/ui/diplomacyTradeBasket.ts:2767 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | ctx.relacjaTotal ?? 0,
-src/ui/diplomacyTradeBasket.ts:2768 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | Math.floor(ctx.playerSkarbiec ?? 0),
-src/ui/diplomacyTradeBasket.ts:2769 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | {
-src/ui/diplomacyTradeBasket.ts:2770 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | difficulty: ctx.difficulty ?? 'normal',
-src/ui/diplomacyTradeBasket.ts:2771 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | proposerOwnerId: 0,
-src/ui/diplomacyTradeBasket.ts:2772 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | playerOwnerId: 0,
-src/ui/diplomacyTradeBasket.ts:2773 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | tempoGry: resolveTempo(ctx),
-src/ui/diplomacyTradeBasket.ts:2774 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | ...turnsOpts,
-src/ui/diplomacyTradeBasket.ts:2775 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | },
-src/ui/diplomacyTradeBasket.ts:3061 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const quick = computeQuickDealBasket({
-src/ui/diplomacyTradeBasket.ts:3062 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | relacjaTotal: ctx.relacjaTotal ?? 0,
-src/ui/diplomacyTradeBasket.ts:3063 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | ourGoldAvailable: ctx.playerSkarbiec ?? 0,
-src/ui/diplomacyTradeBasket.ts:3064 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | ourResourceOptions: [],
-src/ui/diplomacyTradeBasket.ts:3065 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | theirResourceOptions: [],
-src/ui/entityCards/improvementAdapter.ts:72 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | for (const [key, row] of Object.entries(terrainImprovementsData as Record<string, { nazwa?: string }>)) {
-src/ui/entityCards/improvementAdapter.ts:163 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | ? `${text(scaleTerrainImprovementWorkCost(improvement.koszt_praca as number, improvement.epoka))} P`
-src/ui/entityCards/technologyAdapter.ts:100 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | for (const [key, row] of Object.entries(terrainImprovementsData as Record<string, { nazwa?: string }>)) {
-src/ui/entityCards/technologyAdapter.ts:108 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const ALL_TECHS = (techData as unknown as { technologie: RawTech[] }).technologie;
-src/ui/entityCards/technologyAdapter.ts:135 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const buildings = (buildingsData as BuildingRow[]).filter((b) => b.techUnlock === tech['Technologia']);
-src/ui/entityCards/technologyAdapter.ts:136 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const units = (unitsData as UnitRow[]).filter((u) => u.Tech === tech['Technologia']);
-src/ui/entityCards/unitAdapter.ts:46 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const COUNTERS = countersData as unknown as CounterDef[];
-src/ui/entityCards/unitAdapter.ts:104 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const category = categoryOf(
-src/ui/entityCards/unitAdapter.ts:105 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | text(unit.Jednostka),
-src/ui/entityCards/unitAdapter.ts:106 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | text(unit['Rola (linia)']),
-src/ui/entityCards/unitAdapter.ts:107 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | isSuperUnit,
-src/ui/entityCards/unitAdapter.ts:108 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | unit.Typ,
-src/ui/entityCards/unitAdapter.ts:109 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | );
-src/ui/preBattle.ts:610 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | side: PreBattleSide,
-src/ui/preBattle.ts:728 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | });
-src/ui/preBattle.ts:609 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | function resolveSideBonusy(
-src/ui/preBattle.ts:611 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | explicit: readonly CivBonusLite[] | undefined,
-src/ui/preBattle.ts:611 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | explicit: readonly CivBonusLite[] | undefined,
-src/ui/preBattle.ts:612 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | getCivBonusy?: (ownerId: number) => readonly CivBonusLite[],
-src/ui/preBattle.ts:613 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | ): readonly CivBonusLite[] {
-src/ui/preBattle.ts:614 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (explicit?.length) return explicit;
-src/ui/preBattle.ts:615 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (side.ownerId !== undefined && getCivBonusy) return getCivBonusy(side.ownerId);
-src/ui/preBattle.ts:616 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return [];
-src/ui/preBattle.ts:716 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | getBonusy?: (ownerId: number) => readonly CivBonusLite[],
-src/ui/preBattle.ts:717 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | terrain = '',
-src/ui/preBattle.ts:724 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const bonusy = resolveSideBonusy(side, explicit, getBonusy);
-src/ui/preBattle.ts:725 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const combatRoster = side.units.map(unit => civCombatUnitShapeFromCategory(unit.nazwa, unit.kategoria));
-src/ui/preBattle.ts:726 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const chipTexts = effectiveCombatBonusChipTexts(bonusy, combatRoster, {
-src/ui/preBattle.ts:727 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | side: role === 'atk' ? 'attacker' : 'defender', terrain, isChargeRound: false,
-src/ui/preBattle.ts:907 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const getBonusy = opts?.getCivBonusy ?? pbCfg.getCivBonusy;
-src/ui/preBattle.ts:925 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | commanderHtml(info.atakujacy, 'atk', isYouAtk, info.bonusyAtakujacy, getBonusy, info.teren) +
-src/ui/preBattle.ts:926 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | commanderHtml(info.obronca, 'def', isYouDef, info.bonusyObronca, getBonusy, info.teren) +
-src/ui/scienceHubHud.ts:94 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const PLAN_MAX = RESEARCH_QUEUE_MAX;
-src/ui/sciencePicker.ts:497 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | });
-src/ui/sciencePicker.ts:132 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const fromCode = terrainUnlockLabelsForTech(techName);
-src/ui/sciencePicker.ts:160 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const rawList = (techData as unknown as { technologie: RawTech[] }).technologie;
-src/ui/sciencePicker.ts:292 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | (buildingsData as ReadonlyArray<{ id?: string; nazwa?: string; kategoria?: string }>)
-src/ui/sciencePicker.ts:489 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const drafts = buildHubTechEntries({
-src/ui/sciencePicker.ts:490 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | techById: TECH_MAP,
-src/ui/sciencePicker.ts:491 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | slugify,
-src/ui/sciencePicker.ts:492 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | researchedRaw: cfg.getResearchedTechs?.(ownerId) ?? [],
-src/ui/sciencePicker.ts:493 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | availableRaw: cfg.getAvailableTechs?.(ownerId) ?? [],
-src/ui/sciencePicker.ts:494 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | targetSlug,
-src/ui/sciencePicker.ts:495 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | playerEra: cfg.getPlayerEra?.(ownerId),
-src/ui/sciencePicker.ts:496 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | costFor: (base, epoka) => effectiveTechCost(base, ownerId, epoka),
-src/ui/sciencePicker.ts:522 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const era = cfg.getPlayerEra?.(ownerId);
-src/ui/sciencePicker.ts:523 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | if (era === undefined) return null;
-src/ui/sciencePicker.ts:524 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const idx = Math.max(0, Math.min(EPOCH_ORDER.length - 1, Math.round(era) - 1));
-src/ui/sciencePicker.ts:525 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | return EPOCH_ORDER[idx] ?? 'Kamień';
-src/ui/sciencePicker.ts:1078 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | lines.push(`<text x="${r(NW - 4)}" y="11" text-anchor="end" fill="rgba(120,180,90,0.45)" font-size="7.5" font-family="monospace" pointer-events="none">${effectiveTechCost(node.koszt, activeOwner, node.epoka)}PN</text>`);
-src/ui/sciencePicker.ts:1117 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | h += `<div class="tt-cost" style="color:#78b058">⚗ Koszt nauki: ${effectiveTechCost(node.koszt, activeOwner, node.epoka)} PN</div>`;
-src/ui/sciencePicker.ts:1176 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | function effectiveTechCost(baseKoszt: number, ownerId = 0, epoka?: string | null): number {
-src/ui/sciencePicker.ts:1177 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const tempo = cfg.getTempoGry?.(ownerId) ?? 'standardowa';
-src/ui/sciencePicker.ts:1178 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const difficulty = cfg.getDifficulty?.(ownerId) ?? 'normal';
-src/ui/sciencePicker.ts:1179 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | return scaledResearchCost(baseKoszt, tempo, ownerId, difficulty, epoka);
-src/ui/techDiscoveryNotice.ts:129 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | for (const [key, row] of Object.entries(terrainImprovementsData as Record<string, { nazwa?: string }>)) {
-src/ui/techDiscoveryNotice.ts:353 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const buildings = (buildingsData as BuildingRow[]).filter(b => b.techUnlock === tech.Technologia);
-src/ui/techDiscoveryNotice.ts:354 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const units = (unitsData as UnitRow[]).filter(u => u.Tech === tech.Technologia);
-src/ui/techDiscoveryNotice.ts:355 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const allTechs = (techData as unknown as { technologie: TechRow[] }).technologie;
-src/ui/techDiscoveryNotice.ts:507 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const tech = (techData as unknown as { technologie: TechRow[] }).technologie
-src/ui/techTreeView.ts:156 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const rawList = (techData as unknown as { technologie: RawTech[] }).technologie;
-src/ui/techTreeView.ts:167 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const terenFromCode = terrainUnlockLabelsForTech(r['Technologia']);
-src/ui/techTreeView.ts:254 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | tempo: cfg.getTempoGry?.(ownerId) ?? 'standardowa',
-src/ui/techTreeView.ts:255 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | difficulty: cfg.getDifficulty?.(ownerId) ?? 'normal',
-src/ui/techTreeView.ts:268 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return scaledResearchCost(node.koszt, s.tempo, activeOwner, s.difficulty, node.epoka);
-src/ui/cityUxFrame.ts:220 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | city: City,
-src/ui/cityUxFrame.ts:220 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | city: City,
-src/ui/cityUxFrame.ts:221 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | map: GameMap,
-src/ui/cityUxFrame.ts:221 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | map: GameMap,
-src/ui/cityUxFrame.ts:270 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | paintCityPanelSections(mounts, city, map, paint, frameOnClose);
-src/ui/cityUxFrame.ts:281 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | paintCityPanelSections(mounts, city, map, paint, frameOnClose ?? undefined);
-src/ui/civBrandDisplay.ts:33 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const rows = (civsRaw as { cywilizacje?: CivBrandRow[] }).cywilizacje ?? [];
-src/ui/entityCards/registry.ts:34 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const BUILDINGS = buildingsData as unknown as BuildingDef[];
-src/ui/entityCards/registry.ts:59 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const TERRAIN_IMPROVEMENTS = terrainImprovementsData as unknown as Record<string, ImprovementRow>;
-src/ui/entityCards/registry.ts:84 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const TECH_LIST = (techData as unknown as { technologie: RawTech[] }).technologie;
-src/ui/entityCards/registry.ts:104 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const UNITS = unitsData as unknown as UnitDef[];
-src/ui/entityCards/registry.ts:180 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const WONDERS = (wondersData as unknown as { cuda: WonderRow[] }).cuda;
-src/ui/icons/brandAssets.ts:177 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const cat = categoryOf(u?.Jednostka ?? id ?? '', u?.['Rola (linia)'] ?? '', !!isSuper, u?.['Typ']);
-src/ui/perfReport.ts:101 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | for (const [k, label] of Object.entries(MAP_GEN_PHASE_LABELS) as [keyof MapGenPhaseTimings, string][]) {
-src/ui/perfReport.ts:163 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | lines.push(`Stempel builda: ${CIV_BUILD_STAMP}`);
-src/ui/power-labels.ts:19 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return loadPowerOpcje().hudEtykietaPl || MOC_LABEL_PL;
-src/ui/techUnlockParse.ts:49 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return (unitsData as UnitRow[])
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
-src/ui/unitMiniPreview.ts:57 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | }
-src/ui/unitMiniPreview.ts:57 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | }
-src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | }
-src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | }
-src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | }
-src/ui/unitMiniPreview.ts:12 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const MODEL_CENTER_Y = 0.27;
-src/ui/unitMiniPreview.ts:13 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const FIT_RADIUS = 0.42;
-src/ui/unitMiniPreview.ts:14 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const SKY = 0x87ceeb;
-src/ui/unitMiniPreview.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const cache = new Map<string, HTMLCanvasElement>();
-src/ui/unitMiniPreview.ts:24 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | let gl: GlBundle | null = null;
-src/ui/unitMiniPreview.ts:26 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | function ensureGl(): GlBundle | null {
-src/ui/unitMiniPreview.ts:27 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (gl) return gl;
-src/ui/unitMiniPreview.ts:28 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | try {
-src/ui/unitMiniPreview.ts:28 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | try {
-src/ui/unitMiniPreview.ts:29 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const canvas = document.createElement('canvas');
-src/ui/unitMiniPreview.ts:30 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | canvas.width = VIEW_W;
-src/ui/unitMiniPreview.ts:31 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | canvas.height = VIEW_H;
-src/ui/unitMiniPreview.ts:32 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const renderer = new THREE.WebGLRenderer({
-src/ui/unitMiniPreview.ts:33 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | canvas,
-src/ui/unitMiniPreview.ts:34 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | antialias: true,
-src/ui/unitMiniPreview.ts:35 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | alpha: false,
-src/ui/unitMiniPreview.ts:36 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | preserveDrawingBuffer: true,
-src/ui/unitMiniPreview.ts:37 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | });
-src/ui/unitMiniPreview.ts:38 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (typeof renderer.render !== 'function') return null;
-src/ui/unitMiniPreview.ts:39 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | renderer.setSize(VIEW_W, VIEW_H, false);
-src/ui/unitMiniPreview.ts:40 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | renderer.setClearColor(SKY, 1);
-src/ui/unitMiniPreview.ts:42 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const scene = new THREE.Scene();
-src/ui/unitMiniPreview.ts:43 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.background = new THREE.Color(SKY);
-src/ui/unitMiniPreview.ts:44 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.add(new THREE.HemisphereLight(0xd4eaff, 0x5a5040, 0.9));
-src/ui/unitMiniPreview.ts:45 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const sun = new THREE.DirectionalLight(0xfff0cc, 1.4);
-src/ui/unitMiniPreview.ts:46 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | sun.position.set(2, 3.4, 1.4);
-src/ui/unitMiniPreview.ts:47 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.add(sun);
-src/ui/unitMiniPreview.ts:48 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const fill = new THREE.DirectionalLight(0xffffff, 0.35);
-src/ui/unitMiniPreview.ts:49 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | fill.position.set(0, 1.2, 3);
-src/ui/unitMiniPreview.ts:50 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.add(fill);
-src/ui/unitMiniPreview.ts:52 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const camera = new THREE.PerspectiveCamera(32, VIEW_W / VIEW_H, 0.01, 100);
-src/ui/unitMiniPreview.ts:53 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | gl = { renderer, scene, camera };
-src/ui/unitMiniPreview.ts:54 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return gl;
-src/ui/unitMiniPreview.ts:55 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | } catch {
-src/ui/unitMiniPreview.ts:55 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | } catch {
-src/ui/unitMiniPreview.ts:56 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return null;
-src/ui/unitMiniPreview.ts:56 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return null;
-src/ui/unitMiniPreview.ts:60 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | function disposeUnit(group: THREE.Group): void {
-src/ui/unitMiniPreview.ts:61 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const mats = (group.userData['mats'] as THREE.Material[]) ?? [];
-src/ui/unitMiniPreview.ts:62 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | for (const m of mats) m.dispose();
-src/ui/unitMiniPreview.ts:63 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const geos = (group.userData['perTokenGeos'] as THREE.BufferGeometry[]) ?? [];
-src/ui/unitMiniPreview.ts:64 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | for (const g of geos) g.dispose();
-src/ui/unitMiniPreview.ts:67 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | function placeCamera(camera: THREE.PerspectiveCamera): void {
-src/ui/unitMiniPreview.ts:68 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const dir = new THREE.Vector3(0, 0, 1);
-src/ui/unitMiniPreview.ts:69 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const vFov = (camera.fov * Math.PI) / 180;
-src/ui/unitMiniPreview.ts:70 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const dist = (FIT_RADIUS / Math.sin(vFov / 2)) * 1.18;
-src/ui/unitMiniPreview.ts:71 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | camera.position.set(0, MODEL_CENTER_Y + dist * 0.18, dist);
-src/ui/unitMiniPreview.ts:72 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | camera.lookAt(0, MODEL_CENTER_Y, 0);
-src/ui/unitMiniPreview.ts:73 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | camera.updateProjectionMatrix();
-src/ui/unitMiniPreview.ts:76 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | function renderUnitThumbCanvas(u: UnitDef, ownerColor: number): HTMLCanvasElement | null {
-src/ui/unitMiniPreview.ts:79 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const key = `${name}:${ownerColor}`;
-src/ui/unitMiniPreview.ts:80 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const hit = cache.get(key);
-src/ui/unitMiniPreview.ts:81 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (hit) return hit;
-src/ui/unitMiniPreview.ts:83 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const bundle = ensureGl();
-src/ui/unitMiniPreview.ts:84 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (!bundle) return null;
-src/ui/unitMiniPreview.ts:86 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const isSuper = u['Super-jednostka'] === 'TAK';
-src/ui/unitMiniPreview.ts:87 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const cat = categoryOf(name, u['Rola (linia)'] ?? '', isSuper, u['Typ']);
-src/ui/unitMiniPreview.ts:88 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | let group: THREE.Group;
-src/ui/unitMiniPreview.ts:90 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | group = buildUnitModel(cat, ownerColor, name);
-src/ui/unitMiniPreview.ts:95 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const { renderer, scene, camera } = bundle;
-src/ui/unitMiniPreview.ts:96 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | while (scene.children.length > 3) {
-src/ui/unitMiniPreview.ts:97 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.remove(scene.children[scene.children.length - 1]!);
-src/ui/unitMiniPreview.ts:99 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.add(group);
-src/ui/unitMiniPreview.ts:100 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | placeCamera(camera);
-src/ui/unitMiniPreview.ts:101 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | renderer.render(scene, camera);
-src/ui/unitMiniPreview.ts:103 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const out = document.createElement('canvas');
-src/ui/unitMiniPreview.ts:104 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | out.width = VIEW_W;
-src/ui/unitMiniPreview.ts:105 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | out.height = VIEW_H;
-src/ui/unitMiniPreview.ts:106 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const ctx = out.getContext('2d');
-src/ui/unitMiniPreview.ts:107 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (ctx) ctx.drawImage(renderer.domElement, 0, 0);
-src/ui/unitMiniPreview.ts:109 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.remove(group);
-src/ui/unitMiniPreview.ts:110 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | disposeUnit(group);
-src/ui/unitMiniPreview.ts:111 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | cache.set(key, out);
-src/ui/unitMiniPreview.ts:112 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return out;
-src/ui/unitMiniPreview.ts:124 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const canvas = renderUnitThumbCanvas(job.u, job.color);
-src/ui/unitMiniPreview.ts:126 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (canvas) {
-src/ui/unitMiniPreview.ts:127 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | canvas.className = 'unit-mini-canvas';
-src/ui/unitMiniPreview.ts:128 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | job.container.appendChild(canvas);
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:90 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: relationDealText | UDOKUMENTOWANE | }
+src/ui/diplomacyAcceptanceBalance.ts:90 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: relationDealText | UDOKUMENTOWANE | }
+src/ui/diplomacyAcceptanceBalance.ts:133 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: renderRelationDealModRowHtml | UDOKUMENTOWANE | );
+src/ui/diplomacyAcceptanceBalance.ts:133 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: renderRelationDealModRowHtml | UDOKUMENTOWANE | );
+src/ui/diplomacyAcceptanceBalance.ts:372 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: balancePanelDataFromRows | UDOKUMENTOWANE | }
+src/ui/diplomacyAcceptanceBalance.ts:372 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: balancePanelDataFromRows | UDOKUMENTOWANE | }
+src/ui/diplomacyAcceptanceBalance.ts:325 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: balancePanelDataFromRows | UDOKUMENTOWANE | }
+src/ui/diplomacyAcceptanceBalance.ts:325 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: balancePanelDataFromRows | UDOKUMENTOWANE | }
+src/ui/diplomacyAcceptanceBalance.ts:541 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:258 (ta sama treść) | UDOKUMENTOWANE | playerTreatyPw: number,
+src/ui/diplomacyAcceptanceBalance.ts:541 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:258 (ta sama treść) | UDOKUMENTOWANE | playerTreatyPw: number,
+src/ui/diplomacyAcceptanceBalance.ts:104 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:260 (ta sama treść) | UDOKUMENTOWANE | relTotal: number,
+src/ui/diplomacyAcceptanceBalance.ts:104 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:260 (ta sama treść) | UDOKUMENTOWANE | relTotal: number,
+src/ui/diplomacyAcceptanceBalance.ts:104 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:260 (ta sama treść) | UDOKUMENTOWANE | relTotal: number,
+src/ui/diplomacyAcceptanceBalance.ts:104 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:260 (ta sama treść) | UDOKUMENTOWANE | relTotal: number,
+src/ui/diplomacyAcceptanceBalance.ts:545 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:262 (ta sama treść) | UDOKUMENTOWANE | treatyBasePw?: number,
+src/ui/diplomacyAcceptanceBalance.ts:545 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:262 (ta sama treść) | UDOKUMENTOWANE | treatyBasePw?: number,
+src/ui/diplomacyAcceptanceBalance.ts:84 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:52 (ta sama nazwa deklaracji: relationDealText) | UDOKUMENTOWANE | function relationDealText(relTotal: number, context: RelationDealContext): string {
+src/ui/diplomacyAcceptanceBalance.ts:85 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:53 (ta sama nazwa deklaracji: modPct) | UDOKUMENTOWANE | const modPct = relationPnModPct(relationSignedFromTotal(relTotal));
+src/ui/diplomacyAcceptanceBalance.ts:85 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:53 (ta sama nazwa deklaracji: modPct) | UDOKUMENTOWANE | const modPct = relationPnModPct(relationSignedFromTotal(relTotal));
+src/ui/diplomacyAcceptanceBalance.ts:85 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:53 (ta sama nazwa deklaracji: modPct) | UDOKUMENTOWANE | const modPct = relationPnModPct(relationSignedFromTotal(relTotal));
+src/ui/diplomacyAcceptanceBalance.ts:87 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: relationDealText; w porcie: src/ui/diplomacyAcceptanceBalance.ts:52 (ta sama nazwa) | UDOKUMENTOWANE | if (relTotal >= 100) return 'parytet 1:1 przy uczciwej wymianie';
+src/ui/diplomacyAcceptanceBalance.ts:88 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:56 (ta sama nazwa deklaracji: mult) | UDOKUMENTOWANE | const mult = formatLiczbaPl(100 / Math.max(1, relTotal));
+src/ui/diplomacyAcceptanceBalance.ts:109 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderRelationDealModRowHtml; w porcie: src/ui/diplomacyAcceptanceBalance.ts:71 (ta sama nazwa) | UDOKUMENTOWANE | ? (relTotal >= 100 ? 'neutral' : 'worse')
+src/ui/diplomacyAcceptanceBalance.ts:111 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:80 (ta sama nazwa deklaracji: dealText) | UDOKUMENTOWANE | const dealText = relationDealText(relTotal, context);
+src/ui/diplomacyAcceptanceBalance.ts:112 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:81 (ta sama nazwa deklaracji: relDisplay) | UDOKUMENTOWANE | const relDisplay = context === 'trade' && relTotal >= 100
+src/ui/diplomacyAcceptanceBalance.ts:121 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:90 (ta sama nazwa deklaracji: tip) | UDOKUMENTOWANE | const tip = ' title="' + esc(RELATION_DEAL_TOOLTIP + ' ' + formatRelationModLabel(relTotal)) + '"';
+src/ui/diplomacyAcceptanceBalance.ts:138 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: relationRowFromBalance; w porcie: src/ui/diplomacyAcceptanceBalance.ts:105 (ta sama nazwa) | UDOKUMENTOWANE | my?: AcceptanceSideBalance,
+src/ui/diplomacyAcceptanceBalance.ts:140 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:75 (ta sama nazwa deklaracji: relTotal) | UDOKUMENTOWANE | const relTotal = side.relCurrent ?? my?.relCurrent ?? 100;
+src/ui/diplomacyAcceptanceBalance.ts:141 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: relationRowFromBalance; w porcie: src/ui/diplomacyAcceptanceBalance.ts:105 (ta sama nazwa) | UDOKUMENTOWANE | return renderRelationDealModRowHtml(relTotal, resolveRelationPanelContext(side));
+src/ui/diplomacyAcceptanceBalance.ts:183 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: pickPrimaryNegotiationRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | export function pickPrimaryNegotiationRow(
+src/ui/diplomacyAcceptanceBalance.ts:184 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: pickPrimaryNegotiationRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | rows: readonly NegotiationBalanceSource[],
+src/ui/diplomacyAcceptanceBalance.ts:184 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: pickPrimaryNegotiationRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | rows: readonly NegotiationBalanceSource[],
+src/ui/diplomacyAcceptanceBalance.ts:184 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: pickPrimaryNegotiationRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | rows: readonly NegotiationBalanceSource[],
+src/ui/diplomacyAcceptanceBalance.ts:185 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: pickPrimaryNegotiationRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | ): NegotiationBalanceSource | null {
+src/ui/diplomacyAcceptanceBalance.ts:186 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: pickPrimaryNegotiationRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (rows.length === 0) return null;
+src/ui/diplomacyAcceptanceBalance.ts:187 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: pickPrimaryNegotiationRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | const incoming = rows.filter(r => r.direction === 'incoming');
+src/ui/diplomacyAcceptanceBalance.ts:188 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: pickPrimaryNegotiationRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (incoming.length > 0) return incoming[0] ?? null;
+src/ui/diplomacyAcceptanceBalance.ts:189 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: pickPrimaryNegotiationRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | const own = rows.filter(r => r.direction === 'own');
+src/ui/diplomacyAcceptanceBalance.ts:190 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: pickPrimaryNegotiationRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (own.length > 0) return own[0] ?? null;
+src/ui/diplomacyAcceptanceBalance.ts:191 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: pickPrimaryNegotiationRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | return rows[0] ?? null;
+src/ui/diplomacyAcceptanceBalance.ts:194 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | export function balancePanelDataFromRow(
+src/ui/diplomacyAcceptanceBalance.ts:195 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | row: NegotiationBalanceSource,
+src/ui/diplomacyAcceptanceBalance.ts:196 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | extraOnTable = 0,
+src/ui/diplomacyAcceptanceBalance.ts:197 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | ): PnBalancePanelData | null {
+src/ui/diplomacyAcceptanceBalance.ts:197 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | ): PnBalancePanelData | null {
+src/ui/diplomacyAcceptanceBalance.ts:198 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:202 (ta sama nazwa deklaracji: their) | UDOKUMENTOWANE | const their = row.acceptanceTheir;
+src/ui/diplomacyAcceptanceBalance.ts:199 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (!their) return null;
+src/ui/diplomacyAcceptanceBalance.ts:200 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | const my = row.acceptanceMy;
+src/ui/diplomacyAcceptanceBalance.ts:201 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | const bilateralPw = bilateralTreatyDisplayPw(my, their);
+src/ui/diplomacyAcceptanceBalance.ts:202 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:206 (ta sama treść; 4 identycznych linii w porcie, dopasowanie niejednoznaczne) | UDOKUMENTOWANE | return {
+src/ui/diplomacyAcceptanceBalance.ts:202 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:206 (ta sama treść; 4 identycznych linii w porcie, dopasowanie niejednoznaczne) | UDOKUMENTOWANE | return {
+src/ui/diplomacyAcceptanceBalance.ts:203 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | actionLabel: row.actionLabel,
+src/ui/diplomacyAcceptanceBalance.ts:204 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | negotiationId: row.id,
+src/ui/diplomacyAcceptanceBalance.ts:205 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | direction: row.direction,
+src/ui/diplomacyAcceptanceBalance.ts:206 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | myOfferPn: sideDisplayOfferPw(my, bilateralPw),
+src/ui/diplomacyAcceptanceBalance.ts:207 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | theirOfferPn: sideDisplayOfferPw(their, bilateralPw),
+src/ui/diplomacyAcceptanceBalance.ts:208 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | theirBalance: their,
+src/ui/diplomacyAcceptanceBalance.ts:209 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | myBalance: my,
+src/ui/diplomacyAcceptanceBalance.ts:210 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | canAccept: row.canAccept,
+src/ui/diplomacyAcceptanceBalance.ts:211 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | extraOnTable,
+src/ui/diplomacyAcceptanceBalance.ts:212 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | awaitingAiResponse: row.awaitingAiResponse,
+src/ui/diplomacyAcceptanceBalance.ts:213 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | responderPreview: row.responderPreview,
+src/ui/diplomacyAcceptanceBalance.ts:214 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | canCounter: row.canCounter,
+src/ui/diplomacyAcceptanceBalance.ts:215 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRow; w porcie: brak tej funkcji | UDOKUMENTOWANE | uiActionId: row.uiActionId,
+src/ui/diplomacyAcceptanceBalance.ts:216 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: balancePanelDataFromRow | UDOKUMENTOWANE | };
+src/ui/diplomacyAcceptanceBalance.ts:216 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: balancePanelDataFromRow | UDOKUMENTOWANE | };
+src/ui/diplomacyAcceptanceBalance.ts:216 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: balancePanelDataFromRow | UDOKUMENTOWANE | };
+src/ui/diplomacyAcceptanceBalance.ts:220 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: filterActionableNegotiationRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | export function filterActionableNegotiationRows(
+src/ui/diplomacyAcceptanceBalance.ts:222 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: filterActionableNegotiationRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ): NegotiationBalanceSource[] {
+src/ui/diplomacyAcceptanceBalance.ts:223 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: filterActionableNegotiationRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | return rows.filter(
+src/ui/diplomacyAcceptanceBalance.ts:224 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: filterActionableNegotiationRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | r => r.direction === 'incoming' || (r.direction === 'own' && r.awaitingAiResponse),
+src/ui/diplomacyAcceptanceBalance.ts:229 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | export function balancePanelDataFromRows(
+src/ui/diplomacyAcceptanceBalance.ts:232 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | const actionable = filterActionableNegotiationRows(rows);
+src/ui/diplomacyAcceptanceBalance.ts:233 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (actionable.length === 0) {
+src/ui/diplomacyAcceptanceBalance.ts:234 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | const primary = pickPrimaryNegotiationRow(rows);
+src/ui/diplomacyAcceptanceBalance.ts:235 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | return primary ? balancePanelDataFromRow(primary, Math.max(0, rows.length - 1)) : null;
+src/ui/diplomacyAcceptanceBalance.ts:237 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | const primary = pickPrimaryNegotiationRow(actionable) ?? actionable[0]!;
+src/ui/diplomacyAcceptanceBalance.ts:238 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:265 (ta sama nazwa deklaracji: base) | UDOKUMENTOWANE | const base = balancePanelDataFromRow(primary, Math.max(0, actionable.length - 1));
+src/ui/diplomacyAcceptanceBalance.ts:239 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (!base) return null;
+src/ui/diplomacyAcceptanceBalance.ts:241 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | let myOfferPn = 0;
+src/ui/diplomacyAcceptanceBalance.ts:242 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | let theirOfferPn = 0;
+src/ui/diplomacyAcceptanceBalance.ts:243 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | let blockReason: string | undefined;
+src/ui/diplomacyAcceptanceBalance.ts:262 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | let unifiedPwBalance: number | undefined;
+src/ui/diplomacyAcceptanceBalance.ts:263 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | let minPwBalance: number | undefined;
+src/ui/diplomacyAcceptanceBalance.ts:264 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | let allActionableHavePwBalance = true;
+src/ui/diplomacyAcceptanceBalance.ts:279 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | let hasTreatyComponent = false;
+src/ui/diplomacyAcceptanceBalance.ts:280 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | let hasBasketComponent = false;
+src/ui/diplomacyAcceptanceBalance.ts:281 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | let hasGiftComponent = false;
+src/ui/diplomacyAcceptanceBalance.ts:283 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | for (const row of actionable) {
+src/ui/diplomacyAcceptanceBalance.ts:284 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | const d = balancePanelDataFromRow(row, 0);
+src/ui/diplomacyAcceptanceBalance.ts:285 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (!d) continue;
+src/ui/diplomacyAcceptanceBalance.ts:286 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | myOfferPn += d.myOfferPn;
+src/ui/diplomacyAcceptanceBalance.ts:287 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | theirOfferPn += d.theirOfferPn;
+src/ui/diplomacyAcceptanceBalance.ts:288 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | const rowMode = d.theirBalance?.mode ?? d.myBalance?.mode;
+src/ui/diplomacyAcceptanceBalance.ts:289 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (rowMode === 'treaty' || rowMode === 'mixed') hasTreatyComponent = true;
+src/ui/diplomacyAcceptanceBalance.ts:290 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (rowMode === 'basket' || rowMode === 'mixed') hasBasketComponent = true;
+src/ui/diplomacyAcceptanceBalance.ts:291 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (rowMode === 'gift') hasGiftComponent = true;
+src/ui/diplomacyAcceptanceBalance.ts:317 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | const isActionableDirection = row.direction === 'incoming'
+src/ui/diplomacyAcceptanceBalance.ts:318 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | || (row.direction === 'own' && row.awaitingAiResponse);
+src/ui/diplomacyAcceptanceBalance.ts:319 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (isActionableDirection) {
+src/ui/diplomacyAcceptanceBalance.ts:320 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (row.responderPreview == null) {
+src/ui/diplomacyAcceptanceBalance.ts:321 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | blockReason = 'Brak podglądu odpowiedzi (responderPreview) — nie można potwierdzić akceptacji';
+src/ui/diplomacyAcceptanceBalance.ts:322 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | } else if (row.responderPreview.accepted === false) {
+src/ui/diplomacyAcceptanceBalance.ts:323 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | blockReason = row.responderPreview.reason
+src/ui/diplomacyAcceptanceBalance.ts:324 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ?? (row.direction === 'incoming' ? 'Warunki niespełnione' : 'Oferta nieuczciwa dla partnera');
+src/ui/diplomacyAcceptanceBalance.ts:326 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (row.responderPreview?.pwBalance != null) {
+src/ui/diplomacyAcceptanceBalance.ts:327 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | minPwBalance = minPwBalance == null
+src/ui/diplomacyAcceptanceBalance.ts:328 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ? row.responderPreview.pwBalance
+src/ui/diplomacyAcceptanceBalance.ts:329 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | : Math.min(minPwBalance, row.responderPreview.pwBalance);
+src/ui/diplomacyAcceptanceBalance.ts:366 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | if (row.responderPreview.pwBalance < 0 && blockReason == null && row.uiActionId !== '10') {
+src/ui/diplomacyAcceptanceBalance.ts:367 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | blockReason = `Bilans PW ujemny (${row.responderPreview.pwBalance}) — nie można przyjąć na minusie`;
+src/ui/diplomacyAcceptanceBalance.ts:368 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: balancePanelDataFromRows | UDOKUMENTOWANE | }
+src/ui/diplomacyAcceptanceBalance.ts:369 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | } else {
+src/ui/diplomacyAcceptanceBalance.ts:370 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | allActionableHavePwBalance = false;
+src/ui/diplomacyAcceptanceBalance.ts:376 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | unifiedPwBalance = allActionableHavePwBalance ? minPwBalance : undefined;
+src/ui/diplomacyAcceptanceBalance.ts:378 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:205 (ta sama nazwa deklaracji: net) | UDOKUMENTOWANE | const net = unifiedPwBalance ?? (myOfferPn - theirOfferPn);
+src/ui/diplomacyAcceptanceBalance.ts:379 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | const canAccept = blockReason == null;
+src/ui/diplomacyAcceptanceBalance.ts:381 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | const statusLabel = net > 0
+src/ui/diplomacyAcceptanceBalance.ts:382 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ? `Nadwyżka +${net} PW`
+src/ui/diplomacyAcceptanceBalance.ts:383 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | : net === 0
+src/ui/diplomacyAcceptanceBalance.ts:384 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ? 'Spełnia warunki (0 PW)'
+src/ui/diplomacyAcceptanceBalance.ts:385 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | : `Brakuje ${Math.abs(net)} PW`;
+src/ui/diplomacyAcceptanceBalance.ts:389 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | const packageMode: AcceptanceSideBalance['mode'] | undefined = actionable.length > 1
+src/ui/diplomacyAcceptanceBalance.ts:390 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ? (hasTreatyComponent && hasBasketComponent
+src/ui/diplomacyAcceptanceBalance.ts:391 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ? 'mixed'
+src/ui/diplomacyAcceptanceBalance.ts:392 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | : hasTreatyComponent
+src/ui/diplomacyAcceptanceBalance.ts:393 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ? 'treaty'
+src/ui/diplomacyAcceptanceBalance.ts:394 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | : hasBasketComponent
+src/ui/diplomacyAcceptanceBalance.ts:395 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ? 'basket'
+src/ui/diplomacyAcceptanceBalance.ts:396 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | : hasGiftComponent
+src/ui/diplomacyAcceptanceBalance.ts:397 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ? 'gift'
+src/ui/diplomacyAcceptanceBalance.ts:398 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | : undefined)
+src/ui/diplomacyAcceptanceBalance.ts:399 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | : undefined;
+src/ui/diplomacyAcceptanceBalance.ts:399 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | : undefined;
+src/ui/diplomacyAcceptanceBalance.ts:401 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | const theirBalance = {
+src/ui/diplomacyAcceptanceBalance.ts:402 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ...base.theirBalance,
+src/ui/diplomacyAcceptanceBalance.ts:403 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | balancePn: net,
+src/ui/diplomacyAcceptanceBalance.ts:404 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | accepted: net >= 0,
+src/ui/diplomacyAcceptanceBalance.ts:405 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | statusLabel,
+src/ui/diplomacyAcceptanceBalance.ts:406 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ...(packageMode != null ? { mode: packageMode } : null),
+src/ui/diplomacyAcceptanceBalance.ts:408 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | const myBalance = base.myBalance
+src/ui/diplomacyAcceptanceBalance.ts:409 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ? {
+src/ui/diplomacyAcceptanceBalance.ts:410 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ...base.myBalance,
+src/ui/diplomacyAcceptanceBalance.ts:411 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | balancePn: net,
+src/ui/diplomacyAcceptanceBalance.ts:412 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | accepted: net >= 0,
+src/ui/diplomacyAcceptanceBalance.ts:413 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | statusLabel,
+src/ui/diplomacyAcceptanceBalance.ts:414 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ...(packageMode != null ? { mode: packageMode } : null),
+src/ui/diplomacyAcceptanceBalance.ts:419 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ...base,
+src/ui/diplomacyAcceptanceBalance.ts:420 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | actionLabel: actionable.length > 1
+src/ui/diplomacyAcceptanceBalance.ts:421 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | ? `Pakiet na stole (${actionable.length} umów)`
+src/ui/diplomacyAcceptanceBalance.ts:422 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | : base.actionLabel,
+src/ui/diplomacyAcceptanceBalance.ts:423 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | myOfferPn,
+src/ui/diplomacyAcceptanceBalance.ts:424 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | theirOfferPn,
+src/ui/diplomacyAcceptanceBalance.ts:425 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | theirBalance,
+src/ui/diplomacyAcceptanceBalance.ts:426 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | myBalance,
+src/ui/diplomacyAcceptanceBalance.ts:427 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | canAccept,
+src/ui/diplomacyAcceptanceBalance.ts:428 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | extraOnTable: 0,
+src/ui/diplomacyAcceptanceBalance.ts:429 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: balancePanelDataFromRows; w porcie: brak tej funkcji | UDOKUMENTOWANE | responderPreview: canAccept ? base.responderPreview : { accepted: false, reason: blockReason },
+src/ui/diplomacyAcceptanceBalance.ts:633 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:75 (ta sama nazwa deklaracji: relTotal) | UDOKUMENTOWANE | const relTotal = their.relCurrent ?? myBal?.relCurrent ?? 100;
+src/ui/diplomacyAcceptanceBalance.ts:639 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:356 (ta sama nazwa deklaracji: relModRow) | UDOKUMENTOWANE | const relModRow = relationRowFromBalance(their, data.myBalance);
+src/ui/diplomacyAcceptanceBalance.ts:680 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelFromBasket; w porcie: src/ui/diplomacyAcceptanceBalance.ts:396 (ta sama nazwa) | UDOKUMENTOWANE | givePn: number | null,
+src/ui/diplomacyAcceptanceBalance.ts:681 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelFromBasket; w porcie: src/ui/diplomacyAcceptanceBalance.ts:396 (ta sama nazwa) | UDOKUMENTOWANE | receivePn: number | null,
+src/ui/diplomacyAcceptanceBalance.ts:684 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelFromBasket; w porcie: src/ui/diplomacyAcceptanceBalance.ts:396 (ta sama nazwa) | UDOKUMENTOWANE | fairnessPreview?: { accepted: boolean; pwBalance?: number },
+src/ui/diplomacyAcceptanceBalance.ts:694 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelFromBasket; w porcie: src/ui/diplomacyAcceptanceBalance.ts:396 (ta sama nazwa) | UDOKUMENTOWANE | const fairMin = diplomacyFairGivePn(receivePn, Math.min(100, relTotal));
+src/ui/diplomacyAcceptanceBalance.ts:700 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:413 (ta sama nazwa deklaracji: balancePn) | UDOKUMENTOWANE | const balancePn = fairnessPreview?.pwBalance ?? (givePn - fairMin);
+src/ui/diplomacyAcceptanceBalance.ts:701 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:414 (ta sama nazwa deklaracji: previewFairMin) | UDOKUMENTOWANE | const previewFairMin = fairnessPreview?.pwBalance != null
+src/ui/diplomacyAcceptanceBalance.ts:702 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelFromBasket; w porcie: src/ui/diplomacyAcceptanceBalance.ts:396 (ta sama nazwa) | UDOKUMENTOWANE | ? givePn - fairnessPreview.pwBalance
+src/ui/diplomacyAcceptanceBalance.ts:703 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelFromBasket; w porcie: src/ui/diplomacyAcceptanceBalance.ts:396 (ta sama nazwa) | UDOKUMENTOWANE | : fairMin;
+src/ui/diplomacyAcceptanceBalance.ts:704 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:415 (ta sama nazwa deklaracji: accepted) | UDOKUMENTOWANE | const accepted = fairnessPreview?.accepted ?? pnDealAcceptedByAi(givePn, receivePn, relTotal);
+src/ui/diplomacyAcceptanceBalance.ts:738 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelFromBasket; w porcie: src/ui/diplomacyAcceptanceBalance.ts:396 (ta sama nazwa) | UDOKUMENTOWANE | + renderRelationDealModRowHtml(relTotal, 'trade')
+src/ui/diplomacyAcceptanceBalance.ts:755 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | basketGivePn: number,
+src/ui/diplomacyAcceptanceBalance.ts:755 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | basketGivePn: number,
+src/ui/diplomacyAcceptanceBalance.ts:756 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | basketReceivePn: number,
+src/ui/diplomacyAcceptanceBalance.ts:756 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | basketReceivePn: number,
+src/ui/diplomacyAcceptanceBalance.ts:759 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | relRequired?: number,
+src/ui/diplomacyAcceptanceBalance.ts:762 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | partnerTreatyPw?: number,
+src/ui/diplomacyAcceptanceBalance.ts:764 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:265 (ta sama nazwa deklaracji: base) | UDOKUMENTOWANE | const base = treatyBasePw ?? partnerTreatyPw ?? playerTreatyPw;
+src/ui/diplomacyAcceptanceBalance.ts:765 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:475 (ta sama nazwa deklaracji: partnerPw) | UDOKUMENTOWANE | const partnerPw = partnerTreatyPw ?? treatyPwForRole(base, relTotal, 'partner');
+src/ui/diplomacyAcceptanceBalance.ts:766 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:476 (ta sama nazwa deklaracji: playerPw) | UDOKUMENTOWANE | const playerPw = playerTreatyPw > 0 ? playerTreatyPw : treatyPwForRole(base, relTotal, 'player');
+src/ui/diplomacyAcceptanceBalance.ts:768 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:481 (ta sama nazwa deklaracji: basketNet) | UDOKUMENTOWANE | const basketNet = Math.max(0, basketGivePn - basketReceivePn);
+src/ui/diplomacyAcceptanceBalance.ts:769 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:482 (ta sama nazwa deklaracji: myDisplay) | UDOKUMENTOWANE | const myDisplay = playerPw + basketGivePn;
+src/ui/diplomacyAcceptanceBalance.ts:770 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:483 (ta sama nazwa deklaracji: theirDisplay) | UDOKUMENTOWANE | const theirDisplay = partnerPw + basketReceivePn;
+src/ui/diplomacyAcceptanceBalance.ts:771 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | const asymBalance = myDisplay - theirDisplay;
+src/ui/diplomacyAcceptanceBalance.ts:772 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:485 (ta sama nazwa deklaracji: relOk) | UDOKUMENTOWANE | const relOk = relRequired == null || relTotal >= relRequired;
+src/ui/diplomacyAcceptanceBalance.ts:789 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | const basketFairMin = basketReceivePn > 0
+src/ui/diplomacyAcceptanceBalance.ts:790 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | ? diplomacyFairGivePn(basketReceivePn, Math.min(100, relTotal))
+src/ui/diplomacyAcceptanceBalance.ts:791 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | : 0;
+src/ui/diplomacyAcceptanceBalance.ts:792 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:486 (ta sama nazwa deklaracji: basketFair) | UDOKUMENTOWANE | const basketFair = basketReceivePn <= 0
+src/ui/diplomacyAcceptanceBalance.ts:793 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | || pnDealAcceptedByAi(basketGivePn, basketReceivePn, relTotal);
+src/ui/diplomacyAcceptanceBalance.ts:794 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:415 (ta sama nazwa deklaracji: accepted) | UDOKUMENTOWANE | const accepted = relOk && asymBalance >= 0 && basketFair;
+src/ui/diplomacyAcceptanceBalance.ts:795 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:413 (ta sama nazwa deklaracji: balancePn) | UDOKUMENTOWANE | const balancePn = basketFair ? asymBalance : (basketGivePn - basketFairMin);
+src/ui/diplomacyAcceptanceBalance.ts:865 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForTreaty; w porcie: src/ui/diplomacyAcceptanceBalance.ts:464 (ta sama nazwa) | UDOKUMENTOWANE | + renderRelationDealModRowHtml(relTotal, 'treaty')
+src/ui/diplomacyAcceptanceBalance.ts:882 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForPeace; w porcie: src/ui/diplomacyAcceptanceBalance.ts:567 (ta sama nazwa) | UDOKUMENTOWANE | return renderPnBalancePanelForTreaty(
+src/ui/diplomacyAcceptanceBalance.ts:883 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForPeace; w porcie: src/ui/diplomacyAcceptanceBalance.ts:567 (ta sama nazwa) | UDOKUMENTOWANE | playerTreatyPw,
+src/ui/diplomacyAcceptanceBalance.ts:884 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForPeace; w porcie: src/ui/diplomacyAcceptanceBalance.ts:567 (ta sama nazwa) | UDOKUMENTOWANE | basketGivePn,
+src/ui/diplomacyAcceptanceBalance.ts:885 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForPeace; w porcie: src/ui/diplomacyAcceptanceBalance.ts:567 (ta sama nazwa) | UDOKUMENTOWANE | basketReceivePn,
+src/ui/diplomacyAcceptanceBalance.ts:886 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForPeace; w porcie: src/ui/diplomacyAcceptanceBalance.ts:567 (ta sama nazwa) | UDOKUMENTOWANE | relTotal,
+src/ui/diplomacyAcceptanceBalance.ts:887 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForPeace; w porcie: src/ui/diplomacyAcceptanceBalance.ts:567 (ta sama nazwa) | UDOKUMENTOWANE | actionLabel,
+src/ui/diplomacyAcceptanceBalance.ts:888 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForPeace; w porcie: src/ui/diplomacyAcceptanceBalance.ts:567 (ta sama nazwa) | UDOKUMENTOWANE | undefined,
+src/ui/diplomacyAcceptanceBalance.ts:889 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForPeace; w porcie: src/ui/diplomacyAcceptanceBalance.ts:567 (ta sama nazwa) | UDOKUMENTOWANE | 'Traktat pokoju',
+src/ui/diplomacyAcceptanceBalance.ts:890 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForPeace; w porcie: src/ui/diplomacyAcceptanceBalance.ts:567 (ta sama nazwa) | UDOKUMENTOWANE | treatyBasePw,
+src/ui/diplomacyAcceptanceBalance.ts:891 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderPnBalancePanelForPeace; w porcie: src/ui/diplomacyAcceptanceBalance.ts:567 (ta sama nazwa) | UDOKUMENTOWANE | treatyBasePw != null ? treatyBasePw : undefined,
+src/ui/diplomacyAcceptanceBalance.ts:899 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderAcceptanceCompactHtml; w porcie: src/ui/diplomacyAcceptanceBalance.ts:576 (ta sama nazwa) | UDOKUMENTOWANE | bilateralPw?: number,
+src/ui/diplomacyAcceptanceBalance.ts:903 (web 07d2fbd72) | port: src/ui/diplomacyAcceptanceBalance.ts:584 (ta sama nazwa deklaracji: displayPw) | UDOKUMENTOWANE | const displayPw = sideDisplayOfferPw(side, bilateralPw);
+src/ui/diplomacyTradeBasket.ts:55 (web 9b019a7d8) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/diplomacyTradeBasket.ts:55 (web 9b019a7d8) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/diplomacyTradeBasket.ts:86 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: cdbIconWrap | KANDYDAT-K4 | }
+src/ui/diplomacyTradeBasket.ts:86 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: cdbIconWrap | KANDYDAT-K4 | }
+src/ui/diplomacyTradeBasket.ts:192 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:219 (ta sama treść; 21 identycznych linii w porcie, dopasowanie niejednoznaczne) | KANDYDAT-K4 | ctx: NegotiationModalContext,
+src/ui/diplomacyTradeBasket.ts:193 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:220 (ta sama treść; 12 identycznych linii w porcie, dopasowanie niejednoznaczne) | KANDYDAT-K4 | side: 'give' | 'receive',
+src/ui/diplomacyTradeBasket.ts:194 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:221 (ta sama treść; 2 identycznych linii w porcie, dopasowanie niejednoznaczne) | KANDYDAT-K4 | resourceTradeMode: 'once' | 'per_turn' = 'once',
+src/ui/diplomacyTradeBasket.ts:195 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:222 (ta sama treść) | KANDYDAT-K4 | dealTurns = 1,
+src/ui/diplomacyTradeBasket.ts:461 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:465 (ta sama treść) | KANDYDAT-K4 | id,
+src/ui/diplomacyTradeBasket.ts:461 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:465 (ta sama treść) | KANDYDAT-K4 | id,
+src/ui/diplomacyTradeBasket.ts:462 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:466 (ta sama treść) | KANDYDAT-K4 | label: id.charAt(0).toUpperCase() + id.slice(1),
+src/ui/diplomacyTradeBasket.ts:230 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: toPnItems | KANDYDAT-K4 | }));
+src/ui/diplomacyTradeBasket.ts:230 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: toPnItems | KANDYDAT-K4 | }));
+src/ui/diplomacyTradeBasket.ts:230 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: toPnItems | KANDYDAT-K4 | }));
+src/ui/diplomacyTradeBasket.ts:1092 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: treatySweetenerEditableRowsHtml | KANDYDAT-K4 | );
+src/ui/diplomacyTradeBasket.ts:1368 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1355 (ta sama treść; 2 identycznych linii w porcie, dopasowanie niejednoznaczne) | KANDYDAT-K4 | ? sumBasketPn(receiveItems, ctx, 'receive', resourceTradeMode, dealTurns)
+src/ui/diplomacyTradeBasket.ts:1143 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: treatySummaryHtml | KANDYDAT-K4 | );
+src/ui/diplomacyTradeBasket.ts:187 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: resolveTempo; w porcie: brak tej funkcji | KANDYDAT-K4 | function resolveTempo(ctx: NegotiationModalContext): TempoGry | number {
+src/ui/diplomacyTradeBasket.ts:188 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: resolveTempo; w porcie: brak tej funkcji | KANDYDAT-K4 | return ctx.tempoGry ?? 'standardowa';
+src/ui/diplomacyTradeBasket.ts:191 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: basketPnOpts; w porcie: brak tej funkcji | KANDYDAT-K4 | function basketPnOpts(
+src/ui/diplomacyTradeBasket.ts:196 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: basketPnOpts | KANDYDAT-K4 | ) {
+src/ui/diplomacyTradeBasket.ts:197 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:2100 (ta sama nazwa deklaracji: perTurn) | KANDYDAT-K4 | const perTurn = resourceTradeMode === 'per_turn';
+src/ui/diplomacyTradeBasket.ts:199 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: basketPnOpts; w porcie: brak tej funkcji | KANDYDAT-K4 | difficulty: ctx.difficulty ?? 'normal',
+src/ui/diplomacyTradeBasket.ts:200 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: basketPnOpts; w porcie: brak tej funkcji | KANDYDAT-K4 | proposerOwnerId: 0,
+src/ui/diplomacyTradeBasket.ts:201 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: basketPnOpts; w porcie: brak tej funkcji | KANDYDAT-K4 | playerOwnerId: 0,
+src/ui/diplomacyTradeBasket.ts:202 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: basketPnOpts; w porcie: brak tej funkcji | KANDYDAT-K4 | side,
+src/ui/diplomacyTradeBasket.ts:203 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: basketPnOpts; w porcie: brak tej funkcji | KANDYDAT-K4 | tempo: resolveTempo(ctx),
+src/ui/diplomacyTradeBasket.ts:204 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: basketPnOpts; w porcie: brak tej funkcji | KANDYDAT-K4 | perTurn,
+src/ui/diplomacyTradeBasket.ts:205 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: basketPnOpts; w porcie: brak tej funkcji | KANDYDAT-K4 | turnsMultiplier: perTurn ? Math.max(1, dealTurns) : 1,
+src/ui/diplomacyTradeBasket.ts:207 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: basketPnOpts; w porcie: brak tej funkcji | KANDYDAT-K4 | actionId: ctx.basketActionId,
+src/ui/diplomacyTradeBasket.ts:218 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: sumBasketPn; w porcie: src/ui/diplomacyTradeBasket.ts:217 (ta sama nazwa) | KANDYDAT-K4 | return diplomacySumPn(toPnItems(items, ctx), basketPnOpts(ctx, side, resourceTradeMode, dealTurns));
+src/ui/diplomacyTradeBasket.ts:223 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: toPnItems; w porcie: brak tej funkcji | KANDYDAT-K4 | function toPnItems(items: BasketItem[], ctx: NegotiationModalContext): PnItem[] {
+src/ui/diplomacyTradeBasket.ts:224 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: toPnItems; w porcie: brak tej funkcji | KANDYDAT-K4 | const tempo = resolveTempo(ctx);
+src/ui/diplomacyTradeBasket.ts:227 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: toPnItems; w porcie: brak tej funkcji | KANDYDAT-K4 | return items.map(i => ({
+src/ui/diplomacyTradeBasket.ts:228 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: toPnItems; w porcie: brak tej funkcji | KANDYDAT-K4 | typ: i.typ, id: i.id, ilosc: i.ilosc, tempo,
+src/ui/diplomacyTradeBasket.ts:229 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: toPnItems; w porcie: brak tej funkcji | KANDYDAT-K4 | cityPn: i.cityPn, cityWeight: i.cityWeight,
+src/ui/diplomacyTradeBasket.ts:238 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:235 (ta sama nazwa deklaracji: renderBasketItemValueHtml) | KANDYDAT-K4 | function renderBasketItemValueHtml(item: BasketItem, fmtCtx: BasketItemFormatCtx): string {
+src/ui/diplomacyTradeBasket.ts:447 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultUnitOptions; w porcie: brak tej funkcji | KANDYDAT-K4 | function defaultUnitOptions(): Array<{ id: string; label: string }> {
+src/ui/diplomacyTradeBasket.ts:448 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultUnitOptions; w porcie: brak tej funkcji | KANDYDAT-K4 | return (unitsJson as Array<{ Jednostka?: string }>)
+src/ui/diplomacyTradeBasket.ts:449 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultUnitOptions; w porcie: brak tej funkcji | KANDYDAT-K4 | .filter(u => typeof u.Jednostka === 'string')
+src/ui/diplomacyTradeBasket.ts:450 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultUnitOptions; w porcie: brak tej funkcji | KANDYDAT-K4 | .map(u => ({ id: u.Jednostka!, label: u.Jednostka! }));
+src/ui/diplomacyTradeBasket.ts:454 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultTechOptions; w porcie: src/ui/diplomacyTradeBasket.ts:447 (ta sama nazwa) | KANDYDAT-K4 | return ((techJson as { technologie?: Array<{ Technologia?: string }> }).technologie ?? [])
+src/ui/diplomacyTradeBasket.ts:459 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultZlozeOptions; w porcie: brak tej funkcji | KANDYDAT-K4 | function defaultZlozeOptions(): Array<{ id: string; label: string }> {
+src/ui/diplomacyTradeBasket.ts:460 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultZlozeOptions; w porcie: brak tej funkcji | KANDYDAT-K4 | return Object.keys(HANDEL_ZLOZE_CENA_BAZA).map(id => ({
+src/ui/diplomacyTradeBasket.ts:466 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultResourceOptions; w porcie: brak tej funkcji | KANDYDAT-K4 | function defaultResourceOptions(): Array<{ id: string; label: string }> {
+src/ui/diplomacyTradeBasket.ts:467 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultResourceOptions; w porcie: brak tej funkcji | KANDYDAT-K4 | const cat = diplomacyResourceAccessCatalog();
+src/ui/diplomacyTradeBasket.ts:468 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultResourceOptions; w porcie: brak tej funkcji | KANDYDAT-K4 | return Object.entries(cat).map(([id, pn]) => ({
+src/ui/diplomacyTradeBasket.ts:470 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultResourceOptions; w porcie: brak tej funkcji | KANDYDAT-K4 | label: id + ' (' + pn + ' PW)',
+src/ui/diplomacyTradeBasket.ts:484 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultQuantityResourceOptions; w porcie: src/ui/diplomacyTradeBasket.ts:462 (ta sama nazwa) | KANDYDAT-K4 | const cat = diplomacyHandelSurowceCatalog();
+src/ui/diplomacyTradeBasket.ts:485 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: defaultQuantityResourceOptions; w porcie: src/ui/diplomacyTradeBasket.ts:462 (ta sama nazwa) | KANDYDAT-K4 | return Object.keys(cat).map(id => ({
+src/ui/diplomacyTradeBasket.ts:1088 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: treatySweetenerEditableRowsHtml; w porcie: src/ui/diplomacyTradeBasket.ts:1054 (ta sama nazwa) | KANDYDAT-K4 | + '<div class="da-deal-item">' + renderBasketItemValueHtml(item, fmtCtx) + '</div>'
+src/ui/diplomacyTradeBasket.ts:1124 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1103 (ta sama nazwa deklaracji: cywId) | KANDYDAT-K4 | const cywId = proposalActionIdFromPayload(payload) as ProposalActionId;
+src/ui/diplomacyTradeBasket.ts:1125 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1534 (ta sama nazwa deklaracji: rel) | KANDYDAT-K4 | const rel = ctx.relacjaTotal ?? 100;
+src/ui/diplomacyTradeBasket.ts:1125 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1534 (ta sama nazwa deklaracji: rel) | KANDYDAT-K4 | const rel = ctx.relacjaTotal ?? 100;
+src/ui/diplomacyTradeBasket.ts:1127 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1108 (ta sama nazwa deklaracji: sides) | KANDYDAT-K4 | const sides = computePlayerAcceptanceSides(cywId, proposalFields as ProposalPayload, rel, false);
+src/ui/diplomacyTradeBasket.ts:1128 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: treatySummaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:1085 (ta sama nazwa) | KANDYDAT-K4 | const treatyBasePw = sides.my.treatyBasePn ?? sides.their.treatyBasePn;
+src/ui/diplomacyTradeBasket.ts:1129 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1117 (ta sama nazwa deklaracji: bil) | KANDYDAT-K4 | const bil = bilateralTreatyDisplayPw(sides.my, sides.their);
+src/ui/diplomacyTradeBasket.ts:1130 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1118 (ta sama nazwa deklaracji: myPw) | KANDYDAT-K4 | const myPw = sideDisplayOfferPw(sides.my, bil);
+src/ui/diplomacyTradeBasket.ts:1131 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1119 (ta sama nazwa deklaracji: theirPw) | KANDYDAT-K4 | const theirPw = sideDisplayOfferPw(sides.their, bil);
+src/ui/diplomacyTradeBasket.ts:1137 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: treatySummaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:1085 (ta sama nazwa) | KANDYDAT-K4 | const playerPw = sides.my.treatyEffectivePn ?? bil;
+src/ui/diplomacyTradeBasket.ts:1138 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: treatySummaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:1085 (ta sama nazwa) | KANDYDAT-K4 | const partnerPw = sides.their.treatyEffectivePn ?? treatyBasePw ?? bil;
+src/ui/diplomacyTradeBasket.ts:1139 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: treatySummaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:1085 (ta sama nazwa) | KANDYDAT-K4 | const relRequired = sides.my.relRequired ?? sides.their.relRequired;
+src/ui/diplomacyTradeBasket.ts:1141 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: treatySummaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:1085 (ta sama nazwa) | KANDYDAT-K4 | html += renderPnBalancePanelForTreaty(
+src/ui/diplomacyTradeBasket.ts:1142 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: treatySummaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:1085 (ta sama nazwa) | KANDYDAT-K4 | playerPw, basketGivePn, basketReceivePn, rel, action.label, relRequired, treatyMetaLabel, treatyBasePw, partnerPw,
+src/ui/diplomacyTradeBasket.ts:1145 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: treatySummaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:1085 (ta sama nazwa) | KANDYDAT-K4 | html += renderPnBalancePanelFromBasket(myPw, theirPw, rel, action.label);
+src/ui/diplomacyTradeBasket.ts:1358 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1108 (ta sama nazwa deklaracji: sides) | KANDYDAT-K4 | const sides = validateTradeBasketSides(mode, giveItems, receiveItems);
+src/ui/diplomacyTradeBasket.ts:1358 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1108 (ta sama nazwa deklaracji: sides) | KANDYDAT-K4 | const sides = validateTradeBasketSides(mode, giveItems, receiveItems);
+src/ui/diplomacyTradeBasket.ts:1988 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: editableDealItemsHtml; w porcie: src/ui/diplomacyTradeBasket.ts:1948 (ta sama nazwa) | KANDYDAT-K4 | '<div class="da-deal-item">' + renderBasketItemValueHtml(item, fmtCtx) + '</div>' +
+src/ui/diplomacyTradeBasket.ts:2057 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:2054 (ta sama nazwa deklaracji: trustGained) | KANDYDAT-K4 | const trustGained = ctx.trustPnGainedThisTurn ?? 0;
+src/ui/diplomacyTradeBasket.ts:2058 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: summaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:2035 (ta sama nazwa) | KANDYDAT-K4 | const pnParams = diplomacyPnRelacjaParams();
+src/ui/diplomacyTradeBasket.ts:2059 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:2055 (ta sama nazwa deklaracji: maxTrust) | KANDYDAT-K4 | const maxTrust = pnParams.max_zaufanie_na_ture;
+src/ui/diplomacyTradeBasket.ts:2061 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1324 (ta sama treść; 2 identycznych linii w porcie, dopasowanie niejednoznaczne) | KANDYDAT-K4 | const givePn = sumBasketPn(giveItems, ctx, 'give', resourceTradeMode, dealTurns);
+src/ui/diplomacyTradeBasket.ts:2069 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: summaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:2035 (ta sama nazwa) | KANDYDAT-K4 | givePn,
+src/ui/diplomacyTradeBasket.ts:2070 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:2759 (ta sama treść) | KANDYDAT-K4 | receivePn,
+src/ui/diplomacyTradeBasket.ts:2071 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: summaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:2035 (ta sama nazwa) | KANDYDAT-K4 | rel,
+src/ui/diplomacyTradeBasket.ts:2073 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: summaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:2035 (ta sama nazwa) | KANDYDAT-K4 | ctx.tradeFairnessPreview?.(givePn ?? 0, receivePn ?? 0),
+src/ui/diplomacyTradeBasket.ts:2080 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:2073 (ta sama nazwa deklaracji: fairMin) | KANDYDAT-K4 | const fairMin = diplomacyFairGivePn(receivePn, rel);
+src/ui/diplomacyTradeBasket.ts:2082 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:2075 (ta sama nazwa deklaracji: preview) | KANDYDAT-K4 | const preview = diplomacyTradeTrustFromDeal(givePn, receivePn, rel, trustGained);
+src/ui/diplomacyTradeBasket.ts:2091 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:2084 (ta sama nazwa deklaracji: dobraWola) | KANDYDAT-K4 | const dobraWola = diplomacyDobraWolaFromSurplus(preview.surplusPn);
+src/ui/diplomacyTradeBasket.ts:2103 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1960 (ta sama treść) | KANDYDAT-K4 | const fmtCtx: BasketItemFormatCtx = {
+src/ui/diplomacyTradeBasket.ts:2104 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1961 (ta sama treść) | KANDYDAT-K4 | perTurn: resourceTradeMode === 'per_turn',
+src/ui/diplomacyTradeBasket.ts:2105 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:1962 (ta sama treść) | KANDYDAT-K4 | turns: dealTurns,
+src/ui/diplomacyTradeBasket.ts:2106 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: summaryHtml | KANDYDAT-K4 | };
+src/ui/diplomacyTradeBasket.ts:2110 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: summaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:2035 (ta sama nazwa) | KANDYDAT-K4 | if (giveItems.length > 0) perTurn.push('Oddajemy: ' + formatBasketListBrief(giveItems, fmtCtx));
+src/ui/diplomacyTradeBasket.ts:2111 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: summaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:2035 (ta sama nazwa) | KANDYDAT-K4 | if (receiveItems.length > 0) perTurn.push('Dostajemy: ' + formatBasketListBrief(receiveItems, fmtCtx));
+src/ui/diplomacyTradeBasket.ts:2113 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: summaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:2035 (ta sama nazwa) | KANDYDAT-K4 | if (giveItems.length > 0) oneShot.push('Oddajemy: ' + formatBasketListBrief(giveItems, fmtCtx));
+src/ui/diplomacyTradeBasket.ts:2114 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: summaryHtml; w porcie: src/ui/diplomacyTradeBasket.ts:2035 (ta sama nazwa) | KANDYDAT-K4 | if (receiveItems.length > 0) oneShot.push('Dostajemy: ' + formatBasketListBrief(receiveItems, fmtCtx));
+src/ui/diplomacyTradeBasket.ts:2145 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:2137 (ta sama nazwa deklaracji: gift) | KANDYDAT-K4 | const gift = diplomacyGiftTrustFromPn(givePn, trustGained);
+src/ui/diplomacyTradeBasket.ts:2763 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: showTradeBasketModal; w porcie: src/ui/diplomacyTradeBasket.ts:2526 (ta sama nazwa) | KANDYDAT-K4 | const turnsOpts = proposalPnTurnsMultiplier({ resourceTradeMode, turns: dealTurns });
+src/ui/diplomacyTradeBasket.ts:2764 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: showTradeBasketModal; w porcie: src/ui/diplomacyTradeBasket.ts:2526 (ta sama nazwa) | KANDYDAT-K4 | giveItems = balanceGiveItemsToFairMin(
+src/ui/diplomacyTradeBasket.ts:2767 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: showTradeBasketModal; w porcie: src/ui/diplomacyTradeBasket.ts:2526 (ta sama nazwa) | KANDYDAT-K4 | ctx.relacjaTotal ?? 0,
+src/ui/diplomacyTradeBasket.ts:2768 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: showTradeBasketModal; w porcie: src/ui/diplomacyTradeBasket.ts:2526 (ta sama nazwa) | KANDYDAT-K4 | Math.floor(ctx.playerSkarbiec ?? 0),
+src/ui/diplomacyTradeBasket.ts:2769 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: showTradeBasketModal | KANDYDAT-K4 | {
+src/ui/diplomacyTradeBasket.ts:2770 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: showTradeBasketModal; w porcie: src/ui/diplomacyTradeBasket.ts:2526 (ta sama nazwa) | KANDYDAT-K4 | difficulty: ctx.difficulty ?? 'normal',
+src/ui/diplomacyTradeBasket.ts:2771 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: showTradeBasketModal; w porcie: src/ui/diplomacyTradeBasket.ts:2526 (ta sama nazwa) | KANDYDAT-K4 | proposerOwnerId: 0,
+src/ui/diplomacyTradeBasket.ts:2772 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: showTradeBasketModal; w porcie: src/ui/diplomacyTradeBasket.ts:2526 (ta sama nazwa) | KANDYDAT-K4 | playerOwnerId: 0,
+src/ui/diplomacyTradeBasket.ts:2773 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: showTradeBasketModal; w porcie: src/ui/diplomacyTradeBasket.ts:2526 (ta sama nazwa) | KANDYDAT-K4 | tempoGry: resolveTempo(ctx),
+src/ui/diplomacyTradeBasket.ts:2774 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: showTradeBasketModal; w porcie: src/ui/diplomacyTradeBasket.ts:2526 (ta sama nazwa) | KANDYDAT-K4 | ...turnsOpts,
+src/ui/diplomacyTradeBasket.ts:2775 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: showTradeBasketModal | KANDYDAT-K4 | },
+src/ui/diplomacyTradeBasket.ts:3061 (web 9b019a7d8) | port: src/ui/diplomacyTradeBasket.ts:3049 (ta sama nazwa deklaracji: quick) | KANDYDAT-K4 | const quick = computeQuickDealBasket({
+src/ui/diplomacyTradeBasket.ts:3062 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: openQuickDealBasket; w porcie: src/ui/diplomacyTradeBasket.ts:3042 (ta sama nazwa) | KANDYDAT-K4 | relacjaTotal: ctx.relacjaTotal ?? 0,
+src/ui/diplomacyTradeBasket.ts:3063 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: openQuickDealBasket; w porcie: src/ui/diplomacyTradeBasket.ts:3042 (ta sama nazwa) | KANDYDAT-K4 | ourGoldAvailable: ctx.playerSkarbiec ?? 0,
+src/ui/diplomacyTradeBasket.ts:3064 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: openQuickDealBasket; w porcie: src/ui/diplomacyTradeBasket.ts:3042 (ta sama nazwa) | KANDYDAT-K4 | ourResourceOptions: [],
+src/ui/diplomacyTradeBasket.ts:3065 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: openQuickDealBasket; w porcie: src/ui/diplomacyTradeBasket.ts:3042 (ta sama nazwa) | KANDYDAT-K4 | theirResourceOptions: [],
+src/ui/entityCards/improvementAdapter.ts:72 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: NAME_TO_KEY; w porcie: src/ui/entityCards/improvementAdapter.ts:72 (ta sama nazwa) | KANDYDAT-K4 | for (const [key, row] of Object.entries(terrainImprovementsData as Record<string, { nazwa?: string }>)) {
+src/ui/entityCards/improvementAdapter.ts:163 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: improvementAdapter; w porcie: src/ui/entityCards/improvementAdapter.ts:121 (ta sama nazwa) | KANDYDAT-K4 | ? `${text(scaleTerrainImprovementWorkCost(improvement.koszt_praca as number, improvement.epoka))} P`
+src/ui/entityCards/technologyAdapter.ts:100 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: IMPROVEMENT_NAME_TO_KEY; w porcie: src/ui/entityCards/technologyAdapter.ts:98 (ta sama nazwa) | KANDYDAT-K4 | for (const [key, row] of Object.entries(terrainImprovementsData as Record<string, { nazwa?: string }>)) {
+src/ui/entityCards/technologyAdapter.ts:108 (web 9b019a7d8) | port: src/ui/entityCards/technologyAdapter.ts:108 (ta sama nazwa deklaracji: ALL_TECHS) | KANDYDAT-K4 | const ALL_TECHS = (techData as unknown as { technologie: RawTech[] }).technologie;
+src/ui/entityCards/technologyAdapter.ts:135 (web 9b019a7d8) | port: src/ui/entityCards/technologyAdapter.ts:135 (ta sama nazwa deklaracji: buildings) | KANDYDAT-K4 | const buildings = (buildingsData as BuildingRow[]).filter((b) => b.techUnlock === tech['Technologia']);
+src/ui/entityCards/technologyAdapter.ts:136 (web 9b019a7d8) | port: src/ui/entityCards/technologyAdapter.ts:136 (ta sama nazwa deklaracji: units) | KANDYDAT-K4 | const units = (unitsData as UnitRow[]).filter((u) => u.Tech === tech['Technologia']);
+src/ui/entityCards/unitAdapter.ts:46 (web 9b019a7d8) | port: src/ui/entityCards/unitAdapter.ts:51 (ta sama nazwa deklaracji: COUNTERS) | KANDYDAT-K4 | const COUNTERS = countersData as unknown as CounterDef[];
+src/ui/entityCards/unitAdapter.ts:104 (web 9b019a7d8) | port: src/ui/entityCards/unitAdapter.ts:110 (ta sama nazwa deklaracji: category) | KANDYDAT-K4 | const category = categoryOf(
+src/ui/entityCards/unitAdapter.ts:105 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: unitAdapter; w porcie: src/ui/entityCards/unitAdapter.ts:107 (ta sama nazwa) | KANDYDAT-K4 | text(unit.Jednostka),
+src/ui/entityCards/unitAdapter.ts:106 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: unitAdapter; w porcie: src/ui/entityCards/unitAdapter.ts:107 (ta sama nazwa) | KANDYDAT-K4 | text(unit['Rola (linia)']),
+src/ui/entityCards/unitAdapter.ts:107 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: unitAdapter; w porcie: src/ui/entityCards/unitAdapter.ts:107 (ta sama nazwa) | KANDYDAT-K4 | isSuperUnit,
+src/ui/entityCards/unitAdapter.ts:108 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: unitAdapter; w porcie: src/ui/entityCards/unitAdapter.ts:107 (ta sama nazwa) | KANDYDAT-K4 | unit.Typ,
+src/ui/entityCards/unitAdapter.ts:109 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: unitAdapter | KANDYDAT-K4 | );
+src/ui/preBattle.ts:610 (web 07d2fbd72) | port: src/ui/preBattle.ts:707 (ta sama treść) | KANDYDAT-K4 | side: PreBattleSide,
+src/ui/preBattle.ts:728 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: commanderHtml | KANDYDAT-K4 | });
+src/ui/preBattle.ts:609 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: resolveSideBonusy; w porcie: brak tej funkcji | KANDYDAT-K4 | function resolveSideBonusy(
+src/ui/preBattle.ts:611 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: resolveSideBonusy; w porcie: brak tej funkcji | KANDYDAT-K4 | explicit: readonly CivBonusLite[] | undefined,
+src/ui/preBattle.ts:611 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: resolveSideBonusy; w porcie: brak tej funkcji | KANDYDAT-K4 | explicit: readonly CivBonusLite[] | undefined,
+src/ui/preBattle.ts:612 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: resolveSideBonusy; w porcie: brak tej funkcji | KANDYDAT-K4 | getCivBonusy?: (ownerId: number) => readonly CivBonusLite[],
+src/ui/preBattle.ts:613 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: resolveSideBonusy; w porcie: brak tej funkcji | KANDYDAT-K4 | ): readonly CivBonusLite[] {
+src/ui/preBattle.ts:614 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: resolveSideBonusy; w porcie: brak tej funkcji | KANDYDAT-K4 | if (explicit?.length) return explicit;
+src/ui/preBattle.ts:615 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: resolveSideBonusy; w porcie: brak tej funkcji | KANDYDAT-K4 | if (side.ownerId !== undefined && getCivBonusy) return getCivBonusy(side.ownerId);
+src/ui/preBattle.ts:616 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: resolveSideBonusy; w porcie: brak tej funkcji | KANDYDAT-K4 | return [];
+src/ui/preBattle.ts:716 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: commanderHtml; w porcie: src/ui/preBattle.ts:706 (ta sama nazwa) | KANDYDAT-K4 | getBonusy?: (ownerId: number) => readonly CivBonusLite[],
+src/ui/preBattle.ts:717 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: commanderHtml; w porcie: src/ui/preBattle.ts:706 (ta sama nazwa) | KANDYDAT-K4 | terrain = '',
+src/ui/preBattle.ts:724 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: commanderHtml; w porcie: src/ui/preBattle.ts:706 (ta sama nazwa) | KANDYDAT-K4 | const bonusy = resolveSideBonusy(side, explicit, getBonusy);
+src/ui/preBattle.ts:725 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: commanderHtml; w porcie: src/ui/preBattle.ts:706 (ta sama nazwa) | KANDYDAT-K4 | const combatRoster = side.units.map(unit => civCombatUnitShapeFromCategory(unit.nazwa, unit.kategoria));
+src/ui/preBattle.ts:726 (web 07d2fbd72) | port: src/ui/preBattle.ts:716 (ta sama nazwa deklaracji: chipTexts) | KANDYDAT-K4 | const chipTexts = effectiveCombatBonusChipTexts(bonusy, combatRoster, {
+src/ui/preBattle.ts:727 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: commanderHtml; w porcie: src/ui/preBattle.ts:706 (ta sama nazwa) | KANDYDAT-K4 | side: role === 'atk' ? 'attacker' : 'defender', terrain, isChargeRound: false,
+src/ui/preBattle.ts:907 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: buildOverlay; w porcie: src/ui/preBattle.ts:890 (ta sama nazwa) | KANDYDAT-K4 | const getBonusy = opts?.getCivBonusy ?? pbCfg.getCivBonusy;
+src/ui/preBattle.ts:925 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: buildOverlay; w porcie: src/ui/preBattle.ts:890 (ta sama nazwa) | KANDYDAT-K4 | commanderHtml(info.atakujacy, 'atk', isYouAtk, info.bonusyAtakujacy, getBonusy, info.teren) +
+src/ui/preBattle.ts:926 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: buildOverlay; w porcie: src/ui/preBattle.ts:890 (ta sama nazwa) | KANDYDAT-K4 | commanderHtml(info.obronca, 'def', isYouDef, info.bonusyObronca, getBonusy, info.teren) +
+src/ui/scienceHubHud.ts:94 (web 07d2fbd72) | port: src/ui/scienceHubHud.ts:98 (ta sama nazwa deklaracji: PLAN_MAX) | KANDYDAT-K4 | const PLAN_MAX = RESEARCH_QUEUE_MAX;
+src/ui/sciencePicker.ts:497 (web 9b019a7d8) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: getScienceHubSnapshot | KANDYDAT-K4 | });
+src/ui/sciencePicker.ts:132 (web 9b019a7d8) | port: src/ui/sciencePicker.ts:127 (ta sama nazwa deklaracji: fromCode) | KANDYDAT-K4 | const fromCode = terrainUnlockLabelsForTech(techName);
+src/ui/sciencePicker.ts:160 (web 9b019a7d8) | port: src/ui/sciencePicker.ts:155 (ta sama nazwa deklaracji: rawList) | KANDYDAT-K4 | const rawList = (techData as unknown as { technologie: RawTech[] }).technologie;
+src/ui/sciencePicker.ts:292 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: techNameFromSlug; w porcie: src/ui/sciencePicker.ts:232 (ta sama nazwa) | KANDYDAT-K4 | (buildingsData as ReadonlyArray<{ id?: string; nazwa?: string; kategoria?: string }>)
+src/ui/sciencePicker.ts:489 (web 9b019a7d8) | port: src/ui/sciencePicker.ts:485 (ta sama nazwa deklaracji: drafts) | KANDYDAT-K4 | const drafts = buildHubTechEntries({
+src/ui/sciencePicker.ts:490 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: getScienceHubSnapshot; w porcie: src/ui/sciencePicker.ts:464 (ta sama nazwa) | KANDYDAT-K4 | techById: TECH_MAP,
+src/ui/sciencePicker.ts:491 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: getScienceHubSnapshot; w porcie: src/ui/sciencePicker.ts:464 (ta sama nazwa) | KANDYDAT-K4 | slugify,
+src/ui/sciencePicker.ts:492 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: getScienceHubSnapshot; w porcie: src/ui/sciencePicker.ts:464 (ta sama nazwa) | KANDYDAT-K4 | researchedRaw: cfg.getResearchedTechs?.(ownerId) ?? [],
+src/ui/sciencePicker.ts:493 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: getScienceHubSnapshot; w porcie: src/ui/sciencePicker.ts:464 (ta sama nazwa) | KANDYDAT-K4 | availableRaw: cfg.getAvailableTechs?.(ownerId) ?? [],
+src/ui/sciencePicker.ts:494 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: getScienceHubSnapshot; w porcie: src/ui/sciencePicker.ts:464 (ta sama nazwa) | KANDYDAT-K4 | targetSlug,
+src/ui/sciencePicker.ts:495 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: getScienceHubSnapshot; w porcie: src/ui/sciencePicker.ts:464 (ta sama nazwa) | KANDYDAT-K4 | playerEra: cfg.getPlayerEra?.(ownerId),
+src/ui/sciencePicker.ts:496 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: getScienceHubSnapshot; w porcie: src/ui/sciencePicker.ts:464 (ta sama nazwa) | KANDYDAT-K4 | costFor: (base, epoka) => effectiveTechCost(base, ownerId, epoka),
+src/ui/sciencePicker.ts:522 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: currentEpochLabel; w porcie: src/ui/sciencePicker.ts:509 (ta sama nazwa) | KANDYDAT-K4 | const era = cfg.getPlayerEra?.(ownerId);
+src/ui/sciencePicker.ts:523 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: currentEpochLabel; w porcie: src/ui/sciencePicker.ts:509 (ta sama nazwa) | KANDYDAT-K4 | if (era === undefined) return null;
+src/ui/sciencePicker.ts:524 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: currentEpochLabel; w porcie: src/ui/sciencePicker.ts:509 (ta sama nazwa) | KANDYDAT-K4 | const idx = Math.max(0, Math.min(EPOCH_ORDER.length - 1, Math.round(era) - 1));
+src/ui/sciencePicker.ts:525 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: currentEpochLabel; w porcie: src/ui/sciencePicker.ts:509 (ta sama nazwa) | KANDYDAT-K4 | return EPOCH_ORDER[idx] ?? 'Kamień';
+src/ui/sciencePicker.ts:1078 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: buildSVG; w porcie: src/ui/sciencePicker.ts:863 (ta sama nazwa) | KANDYDAT-K4 | lines.push(`<text x="${r(NW - 4)}" y="11" text-anchor="end" fill="rgba(120,180,90,0.45)" font-size="7.5" font-family="monospace" pointer-events="none">${effectiveTechCost(node.koszt, activeOwner, node.epoka)}PN</text>`);
+src/ui/sciencePicker.ts:1117 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: buildTooltipHTML; w porcie: src/ui/sciencePicker.ts:1087 (ta sama nazwa) | KANDYDAT-K4 | h += `<div class="tt-cost" style="color:#78b058">⚗ Koszt nauki: ${effectiveTechCost(node.koszt, activeOwner, node.epoka)} PN</div>`;
+src/ui/sciencePicker.ts:1176 (web 9b019a7d8) | port: src/ui/sciencePicker.ts:1161 (ta sama nazwa deklaracji: effectiveTechCost) | KANDYDAT-K4 | function effectiveTechCost(baseKoszt: number, ownerId = 0, epoka?: string | null): number {
+src/ui/sciencePicker.ts:1177 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: effectiveTechCost; w porcie: src/ui/sciencePicker.ts:1161 (ta sama nazwa) | KANDYDAT-K4 | const tempo = cfg.getTempoGry?.(ownerId) ?? 'standardowa';
+src/ui/sciencePicker.ts:1178 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: effectiveTechCost; w porcie: src/ui/sciencePicker.ts:1161 (ta sama nazwa) | KANDYDAT-K4 | const difficulty = cfg.getDifficulty?.(ownerId) ?? 'normal';
+src/ui/sciencePicker.ts:1179 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: effectiveTechCost; w porcie: src/ui/sciencePicker.ts:1161 (ta sama nazwa) | KANDYDAT-K4 | return scaledResearchCost(baseKoszt, tempo, ownerId, difficulty, epoka);
+src/ui/techDiscoveryNotice.ts:129 (web 9b019a7d8) | port: brak odpowiednika; funkcja web: IMPROVEMENT_NAME_TO_KEY; w porcie: src/ui/techDiscoveryNotice.ts:128 (ta sama nazwa) | KANDYDAT-K4 | for (const [key, row] of Object.entries(terrainImprovementsData as Record<string, { nazwa?: string }>)) {
+src/ui/techDiscoveryNotice.ts:353 (web 9b019a7d8) | port: src/ui/techDiscoveryNotice.ts:354 (ta sama nazwa deklaracji: buildings) | KANDYDAT-K4 | const buildings = (buildingsData as BuildingRow[]).filter(b => b.techUnlock === tech.Technologia);
+src/ui/techDiscoveryNotice.ts:354 (web 9b019a7d8) | port: src/ui/techDiscoveryNotice.ts:355 (ta sama nazwa deklaracji: units) | KANDYDAT-K4 | const units = (unitsData as UnitRow[]).filter(u => u.Tech === tech.Technologia);
+src/ui/techDiscoveryNotice.ts:355 (web 9b019a7d8) | port: src/ui/techDiscoveryNotice.ts:356 (ta sama nazwa deklaracji: allTechs) | KANDYDAT-K4 | const allTechs = (techData as unknown as { technologie: TechRow[] }).technologie;
+src/ui/techDiscoveryNotice.ts:507 (web 9b019a7d8) | port: src/ui/techDiscoveryNotice.ts:508 (ta sama nazwa deklaracji: tech) | KANDYDAT-K4 | const tech = (techData as unknown as { technologie: TechRow[] }).technologie
+src/ui/techTreeView.ts:156 (web 07d2fbd72) | port: src/ui/techTreeView.ts:163 (ta sama nazwa deklaracji: rawList) | KANDYDAT-K4 | const rawList = (techData as unknown as { technologie: RawTech[] }).technologie;
+src/ui/techTreeView.ts:167 (web 07d2fbd72) | port: src/ui/techTreeView.ts:174 (ta sama nazwa deklaracji: terenFromCode) | KANDYDAT-K4 | const terenFromCode = terrainUnlockLabelsForTech(r['Technologia']);
+src/ui/techTreeView.ts:254 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: readState; w porcie: src/ui/techTreeView.ts:249 (ta sama nazwa) | KANDYDAT-K4 | tempo: cfg.getTempoGry?.(ownerId) ?? 'standardowa',
+src/ui/techTreeView.ts:255 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: readState; w porcie: src/ui/techTreeView.ts:249 (ta sama nazwa) | KANDYDAT-K4 | difficulty: cfg.getDifficulty?.(ownerId) ?? 'normal',
+src/ui/techTreeView.ts:268 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: effectiveCost; w porcie: src/ui/techTreeView.ts:276 (ta sama nazwa) | KANDYDAT-K4 | return scaledResearchCost(node.koszt, s.tempo, activeOwner, s.difficulty, node.epoka);
+src/ui/cityUxFrame.ts:220 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: showCityUxFrame; w porcie: src/ui/cityUxFrame.ts:219 (ta sama nazwa) | KANDYDAT-K4 | city: City,
+src/ui/cityUxFrame.ts:220 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: showCityUxFrame; w porcie: src/ui/cityUxFrame.ts:219 (ta sama nazwa) | KANDYDAT-K4 | city: City,
+src/ui/cityUxFrame.ts:221 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: showCityUxFrame; w porcie: src/ui/cityUxFrame.ts:219 (ta sama nazwa) | KANDYDAT-K4 | map: GameMap,
+src/ui/cityUxFrame.ts:221 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: showCityUxFrame; w porcie: src/ui/cityUxFrame.ts:219 (ta sama nazwa) | KANDYDAT-K4 | map: GameMap,
+src/ui/cityUxFrame.ts:270 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: showCityUxFrame; w porcie: src/ui/cityUxFrame.ts:219 (ta sama nazwa) | KANDYDAT-K4 | paintCityPanelSections(mounts, city, map, paint, frameOnClose);
+src/ui/cityUxFrame.ts:281 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: refreshCityUxFrame; w porcie: src/ui/cityUxFrame.ts:274 (ta sama nazwa) | KANDYDAT-K4 | paintCityPanelSections(mounts, city, map, paint, frameOnClose ?? undefined);
+src/ui/civBrandDisplay.ts:33 (web 07d2fbd72) | port: src/ui/civBrandDisplay.ts:33 (ta sama nazwa deklaracji: rows) | KANDYDAT-K4 | const rows = (civsRaw as { cywilizacje?: CivBrandRow[] }).cywilizacje ?? [];
+src/ui/entityCards/registry.ts:34 (web 9b019a7d8) | port: src/ui/entityCards/registry.ts:32 (ta sama nazwa deklaracji: BUILDINGS) | KANDYDAT-K4 | const BUILDINGS = buildingsData as unknown as BuildingDef[];
+src/ui/entityCards/registry.ts:59 (web 9b019a7d8) | port: src/ui/entityCards/registry.ts:57 (ta sama nazwa deklaracji: TERRAIN_IMPROVEMENTS) | KANDYDAT-K4 | const TERRAIN_IMPROVEMENTS = terrainImprovementsData as unknown as Record<string, ImprovementRow>;
+src/ui/entityCards/registry.ts:84 (web 9b019a7d8) | port: src/ui/entityCards/registry.ts:82 (ta sama nazwa deklaracji: TECH_LIST) | KANDYDAT-K4 | const TECH_LIST = (techData as unknown as { technologie: RawTech[] }).technologie;
+src/ui/entityCards/registry.ts:104 (web 9b019a7d8) | port: src/ui/entityCards/registry.ts:102 (ta sama nazwa deklaracji: UNITS) | KANDYDAT-K4 | const UNITS = unitsData as unknown as UnitDef[];
+src/ui/entityCards/registry.ts:180 (web 9b019a7d8) | port: src/ui/entityCards/registry.ts:178 (ta sama nazwa deklaracji: WONDERS) | KANDYDAT-K4 | const WONDERS = (wondersData as unknown as { cuda: WonderRow[] }).cuda;
+src/ui/icons/brandAssets.ts:177 (web 07d2fbd72) | port: src/ui/icons/brandAssets.ts:177 (ta sama nazwa deklaracji: cat) | KANDYDAT-K4 | const cat = categoryOf(u?.Jednostka ?? id ?? '', u?.['Rola (linia)'] ?? '', !!isSuper, u?.['Typ']);
+src/ui/perfReport.ts:101 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: buildPerfReportText; w porcie: src/ui/perfReport.ts:77 (ta sama nazwa) | KANDYDAT-K4 | for (const [k, label] of Object.entries(MAP_GEN_PHASE_LABELS) as [keyof MapGenPhaseTimings, string][]) {
+src/ui/perfReport.ts:163 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: buildPerfReportText; w porcie: src/ui/perfReport.ts:77 (ta sama nazwa) | KANDYDAT-K4 | lines.push(`Stempel builda: ${CIV_BUILD_STAMP}`);
+src/ui/power-labels.ts:19 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: mocLabel; w porcie: src/ui/power-labels.ts:25 (ta sama nazwa) | KANDYDAT-K4 | return loadPowerOpcje().hudEtykietaPl || MOC_LABEL_PL;
+src/ui/techUnlockParse.ts:49 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: unitsUnlockedByTech; w porcie: src/ui/techUnlockParse.ts:48 (ta sama nazwa) | KANDYDAT-K4 | return (unitsData as UnitRow[])
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak odpowiednika: pusta linia webu (bez znaczenia dla zachowania) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:57 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: ensureGl | KANDYDAT-K4 | }
+src/ui/unitMiniPreview.ts:57 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: ensureGl | KANDYDAT-K4 | }
+src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: ensureGl | KANDYDAT-K4 | }
+src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: ensureGl | KANDYDAT-K4 | }
+src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: ensureGl | KANDYDAT-K4 | }
+src/ui/unitMiniPreview.ts:12 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: poziom modułu; w porcie: n/d | KANDYDAT-K4 | const MODEL_CENTER_Y = 0.27;
+src/ui/unitMiniPreview.ts:13 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: poziom modułu; w porcie: n/d | KANDYDAT-K4 | const FIT_RADIUS = 0.42;
+src/ui/unitMiniPreview.ts:14 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: poziom modułu; w porcie: n/d | KANDYDAT-K4 | const SKY = 0x87ceeb;
+src/ui/unitMiniPreview.ts:16 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: poziom modułu; w porcie: n/d | KANDYDAT-K4 | const cache = new Map<string, HTMLCanvasElement>();
+src/ui/unitMiniPreview.ts:24 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: poziom modułu; w porcie: n/d | KANDYDAT-K4 | let gl: GlBundle | null = null;
+src/ui/unitMiniPreview.ts:26 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | function ensureGl(): GlBundle | null {
+src/ui/unitMiniPreview.ts:27 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | if (gl) return gl;
+src/ui/unitMiniPreview.ts:28 (web 07d2fbd72) | port: src/ui/unitMiniPreview.ts:48 (ta sama treść) | KANDYDAT-K4 | try {
+src/ui/unitMiniPreview.ts:28 (web 07d2fbd72) | port: src/ui/unitMiniPreview.ts:48 (ta sama treść) | KANDYDAT-K4 | try {
+src/ui/unitMiniPreview.ts:29 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | const canvas = document.createElement('canvas');
+src/ui/unitMiniPreview.ts:30 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | canvas.width = VIEW_W;
+src/ui/unitMiniPreview.ts:31 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | canvas.height = VIEW_H;
+src/ui/unitMiniPreview.ts:32 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | const renderer = new THREE.WebGLRenderer({
+src/ui/unitMiniPreview.ts:33 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | canvas,
+src/ui/unitMiniPreview.ts:34 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | antialias: true,
+src/ui/unitMiniPreview.ts:35 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | alpha: false,
+src/ui/unitMiniPreview.ts:36 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | preserveDrawingBuffer: true,
+src/ui/unitMiniPreview.ts:37 (web 07d2fbd72) | port: brak odpowiednika: linia strukturalna (nawiasy/średniki), bez własnej treści; funkcja web: ensureGl | KANDYDAT-K4 | });
+src/ui/unitMiniPreview.ts:38 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | if (typeof renderer.render !== 'function') return null;
+src/ui/unitMiniPreview.ts:39 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | renderer.setSize(VIEW_W, VIEW_H, false);
+src/ui/unitMiniPreview.ts:40 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | renderer.setClearColor(SKY, 1);
+src/ui/unitMiniPreview.ts:42 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | const scene = new THREE.Scene();
+src/ui/unitMiniPreview.ts:43 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | scene.background = new THREE.Color(SKY);
+src/ui/unitMiniPreview.ts:44 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | scene.add(new THREE.HemisphereLight(0xd4eaff, 0x5a5040, 0.9));
+src/ui/unitMiniPreview.ts:45 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | const sun = new THREE.DirectionalLight(0xfff0cc, 1.4);
+src/ui/unitMiniPreview.ts:46 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | sun.position.set(2, 3.4, 1.4);
+src/ui/unitMiniPreview.ts:47 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | scene.add(sun);
+src/ui/unitMiniPreview.ts:48 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | const fill = new THREE.DirectionalLight(0xffffff, 0.35);
+src/ui/unitMiniPreview.ts:49 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | fill.position.set(0, 1.2, 3);
+src/ui/unitMiniPreview.ts:50 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | scene.add(fill);
+src/ui/unitMiniPreview.ts:52 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | const camera = new THREE.PerspectiveCamera(32, VIEW_W / VIEW_H, 0.01, 100);
+src/ui/unitMiniPreview.ts:53 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | gl = { renderer, scene, camera };
+src/ui/unitMiniPreview.ts:54 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | return gl;
+src/ui/unitMiniPreview.ts:55 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | } catch {
+src/ui/unitMiniPreview.ts:55 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | } catch {
+src/ui/unitMiniPreview.ts:56 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | return null;
+src/ui/unitMiniPreview.ts:56 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: ensureGl; w porcie: brak tej funkcji | KANDYDAT-K4 | return null;
+src/ui/unitMiniPreview.ts:60 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: disposeUnit; w porcie: brak tej funkcji | KANDYDAT-K4 | function disposeUnit(group: THREE.Group): void {
+src/ui/unitMiniPreview.ts:61 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: disposeUnit; w porcie: brak tej funkcji | KANDYDAT-K4 | const mats = (group.userData['mats'] as THREE.Material[]) ?? [];
+src/ui/unitMiniPreview.ts:62 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: disposeUnit; w porcie: brak tej funkcji | KANDYDAT-K4 | for (const m of mats) m.dispose();
+src/ui/unitMiniPreview.ts:63 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: disposeUnit; w porcie: brak tej funkcji | KANDYDAT-K4 | const geos = (group.userData['perTokenGeos'] as THREE.BufferGeometry[]) ?? [];
+src/ui/unitMiniPreview.ts:64 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: disposeUnit; w porcie: brak tej funkcji | KANDYDAT-K4 | for (const g of geos) g.dispose();
+src/ui/unitMiniPreview.ts:67 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: placeCamera; w porcie: brak tej funkcji | KANDYDAT-K4 | function placeCamera(camera: THREE.PerspectiveCamera): void {
+src/ui/unitMiniPreview.ts:68 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: placeCamera; w porcie: brak tej funkcji | KANDYDAT-K4 | const dir = new THREE.Vector3(0, 0, 1);
+src/ui/unitMiniPreview.ts:69 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: placeCamera; w porcie: brak tej funkcji | KANDYDAT-K4 | const vFov = (camera.fov * Math.PI) / 180;
+src/ui/unitMiniPreview.ts:70 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: placeCamera; w porcie: brak tej funkcji | KANDYDAT-K4 | const dist = (FIT_RADIUS / Math.sin(vFov / 2)) * 1.18;
+src/ui/unitMiniPreview.ts:71 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: placeCamera; w porcie: brak tej funkcji | KANDYDAT-K4 | camera.position.set(0, MODEL_CENTER_Y + dist * 0.18, dist);
+src/ui/unitMiniPreview.ts:72 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: placeCamera; w porcie: brak tej funkcji | KANDYDAT-K4 | camera.lookAt(0, MODEL_CENTER_Y, 0);
+src/ui/unitMiniPreview.ts:73 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: placeCamera; w porcie: brak tej funkcji | KANDYDAT-K4 | camera.updateProjectionMatrix();
+src/ui/unitMiniPreview.ts:76 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | function renderUnitThumbCanvas(u: UnitDef, ownerColor: number): HTMLCanvasElement | null {
+src/ui/unitMiniPreview.ts:79 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | const key = `${name}:${ownerColor}`;
+src/ui/unitMiniPreview.ts:80 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | const hit = cache.get(key);
+src/ui/unitMiniPreview.ts:81 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | if (hit) return hit;
+src/ui/unitMiniPreview.ts:83 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | const bundle = ensureGl();
+src/ui/unitMiniPreview.ts:84 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | if (!bundle) return null;
+src/ui/unitMiniPreview.ts:86 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | const isSuper = u['Super-jednostka'] === 'TAK';
+src/ui/unitMiniPreview.ts:87 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | const cat = categoryOf(name, u['Rola (linia)'] ?? '', isSuper, u['Typ']);
+src/ui/unitMiniPreview.ts:88 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | let group: THREE.Group;
+src/ui/unitMiniPreview.ts:90 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | group = buildUnitModel(cat, ownerColor, name);
+src/ui/unitMiniPreview.ts:95 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | const { renderer, scene, camera } = bundle;
+src/ui/unitMiniPreview.ts:96 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | while (scene.children.length > 3) {
+src/ui/unitMiniPreview.ts:97 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | scene.remove(scene.children[scene.children.length - 1]!);
+src/ui/unitMiniPreview.ts:99 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | scene.add(group);
+src/ui/unitMiniPreview.ts:100 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | placeCamera(camera);
+src/ui/unitMiniPreview.ts:101 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | renderer.render(scene, camera);
+src/ui/unitMiniPreview.ts:103 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | const out = document.createElement('canvas');
+src/ui/unitMiniPreview.ts:104 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | out.width = VIEW_W;
+src/ui/unitMiniPreview.ts:105 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | out.height = VIEW_H;
+src/ui/unitMiniPreview.ts:106 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | const ctx = out.getContext('2d');
+src/ui/unitMiniPreview.ts:107 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | if (ctx) ctx.drawImage(renderer.domElement, 0, 0);
+src/ui/unitMiniPreview.ts:109 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | scene.remove(group);
+src/ui/unitMiniPreview.ts:110 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | disposeUnit(group);
+src/ui/unitMiniPreview.ts:111 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | cache.set(key, out);
+src/ui/unitMiniPreview.ts:112 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: renderUnitThumbCanvas; w porcie: brak tej funkcji | KANDYDAT-K4 | return out;
+src/ui/unitMiniPreview.ts:124 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: drainQueue; w porcie: src/ui/unitMiniPreview.ts:43 (ta sama nazwa) | KANDYDAT-K4 | const canvas = renderUnitThumbCanvas(job.u, job.color);
+src/ui/unitMiniPreview.ts:126 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: drainQueue; w porcie: src/ui/unitMiniPreview.ts:43 (ta sama nazwa) | KANDYDAT-K4 | if (canvas) {
+src/ui/unitMiniPreview.ts:127 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: drainQueue; w porcie: src/ui/unitMiniPreview.ts:43 (ta sama nazwa) | KANDYDAT-K4 | canvas.className = 'unit-mini-canvas';
+src/ui/unitMiniPreview.ts:128 (web 07d2fbd72) | port: brak odpowiednika; funkcja web: drainQueue; w porcie: src/ui/unitMiniPreview.ts:43 (ta sama nazwa) | KANDYDAT-K4 | job.container.appendChild(canvas);

@@ -92,6 +92,15 @@ const importBlockLines = (tekst) => {
   }
   return out;
 };
+/** Liczność linii (po trim) wewnątrz bloków `import { … } from …` (z powtórzeniami; r2, zarzut 4). */
+const importBlockCounts = (tekst) => {
+  const out = new Map();
+  for (const m of tekst.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from/g)) {
+    for (const ln of m[1].split('\n')) out.set(ln.trim(), (out.get(ln.trim()) ?? 0) + 1);
+  }
+  return out;
+};
+const SPECYFIKATOR = /^(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,$/;
 /** Treść wymagana dla klas, których linię da się sprawdzić tekstowo (ta sama definicja co TRESC_KLASY w ui3). */
 export const KLASA_TRESC = {
   komentarze: {
@@ -231,6 +240,29 @@ export function checkEntry(entry, { port, web, section, localesDir }) {
       if (!regula.test(e[1], tekst)) {
         errs.push(`KLASA-TREŚĆ ${p}: wpis ${e[0]}${JSON.stringify(e[1]).slice(0, 90)} w klasie ${e[2]} nie jest linią ${regula.opis}`);
       }
+    }
+  }
+  // KLASA-TREŚĆ importy, liczność (D5-33 r2, zarzut 4): samo „linia jest w jakimś bloku importu” nie wykrywa zdublowania.
+  // Wpisy specyfikatorów `Nazwa,` po stronie „+” (port) mogą być tylko nadmiarem wystąpień w blokach importu portu
+  // ponad web (i odwrotnie dla „−”); każdy nadliczbowy wpis poza blokiem importu jest czerwienią.
+  if (pb && web) {
+    const bp = importBlockCounts(pb.toString('utf8'));
+    const bw = importBlockCounts(web.toString('utf8'));
+    const grupy = new Map();
+    for (const e of exc) {
+      if (!Array.isArray(e) || e.length !== 3 || e[2] !== 'importy') continue;
+      const t = e[1].trim();
+      if (!SPECYFIKATOR.test(t)) continue;
+      const k = e[0] + t;
+      grupy.set(k, (grupy.get(k) ?? 0) + 1);
+    }
+    for (const [k, n] of grupy) {
+      const strona = k[0];
+      const t = k.slice(1);
+      const b = strona === '+'
+        ? Math.max(0, (bp.get(t) ?? 0) - (bw.get(t) ?? 0))
+        : Math.max(0, (bw.get(t) ?? 0) - (bp.get(t) ?? 0));
+      if (n > b) errs.push(`KLASA-TREŚĆ ${p}: specyfikator „${t}” (${strona}) wpisany ${n} raz(y) w klasie importy, a nadmiarowych wystąpień w blokach import { … } jest ${b}`);
     }
   }
   return errs;
