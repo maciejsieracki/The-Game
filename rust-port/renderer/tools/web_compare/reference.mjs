@@ -5,21 +5,44 @@
 // render-web.mjs launches Chromium accordingly and reads back what WebGL
 // really runs on; compare.mjs refuses a frame of any other rasteriser. There is
 // no fallback: a missing driver is a FAIL, never SwiftShader in high.
+//
+// Scenes with their own quality (R-CLAUDE-R3D-D1-GPU-KOMUNIKATY-CLOUDS-HIGH-
+// 20261223). One rule: the run quality picks the rasteriser, the quality the
+// scene is drawn at picks the sample count (MSAA 4x only at `high`, as the web
+// `antialias`, mapRenderStyle.ts `resolveRenderPreset`). The scenes that set
+// `opts.renderQuality` in scene.json are listed here by name; a scene drawn at
+// another quality than this list says is a FAIL, so a scene cannot leave MSAA
+// (or enter it) on its own.
+const SCENE_QUALITY = new Map([
+  ['clouds_low', 'low'],
+  ['clouds_medium', 'medium'],
+]);
 
-export function expectedReference(quality) {
+// Render quality `scene` must be drawn at in a run of `quality`.
+export function drawnQuality(quality, scene) {
+  return SCENE_QUALITY.get(scene) ?? (quality || 'medium');
+}
+
+export function expectedReference(quality, scene) {
+  const samples = drawnQuality(quality, scene) === 'high' ? 4 : 0;
   return quality === 'high'
-    ? { name: 'llvmpipe', angle: 'gl-egl', renderer: /llvmpipe/i, samples: 4 }
-    : { name: 'SwiftShader', angle: 'swiftshader', renderer: /swiftshader/i, samples: 0 };
+    ? { name: 'llvmpipe', angle: 'gl-egl', renderer: /llvmpipe/i, samples }
+    : { name: 'SwiftShader', angle: 'swiftshader', renderer: /swiftshader/i, samples };
 }
 
 // `gl` = web-gl.json of render-web.mjs. Returns the list of problems ([] = the
-// frame was drawn by the expected reference).
-export function referenceProblems(gl, quality) {
-  const want = expectedReference(quality);
+// frame was drawn by the expected reference). `gl.renderQuality` = the option
+// the page passed to `buildScene`.
+export function referenceProblems(gl, quality, scene) {
+  const want = expectedReference(quality, scene);
   if (!gl) return ['no WebGL read-back of the web frame'];
   const problems = [];
   if ((gl.quality || 'medium') !== (quality || 'medium')) {
     problems.push(`web frame rendered at quality ${gl.quality || 'medium'}, compared at ${quality || 'medium'}`);
+  }
+  const drawn = drawnQuality(quality, scene);
+  if (gl.renderQuality !== drawn) {
+    problems.push(`scene ${scene || '(unnamed)'} drawn at renderQuality ${gl.renderQuality}, expected ${drawn}`);
   }
   if (typeof gl.renderer !== 'string' || !want.renderer.test(gl.renderer)) {
     problems.push(`WebGL renderer is "${gl.renderer}", expected ${want.name}`);

@@ -496,7 +496,7 @@ k08e-karty-b-przelicza-na-szpct-i = Przelicza na SzPct i PrawPct (skala zależy 
 k08e-karty-b-liczy-porpct-od-tego = Liczy PorPct — od tego zależą mnożniki plonów i ryzyko buntu.
 k08e-karty-b-efekty-zdejmuja-sie-od = Efekty zdejmują się od razu po poprawie PorPct (bez opóźnienia).
 k08e-karty-b-porpct = PorPct
-k08e-karty-b-10-licznik-grace-brak = 10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów (B2-Q12).
+k08e-karty-b-10-licznik-grace-brak = 10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów.
 
 # src/ui/cityPanel/k08e-magazyn.ts
 k08e-magazyn-wzrost-ludnosci-szczegoly = Wzrost ludności — szczegóły

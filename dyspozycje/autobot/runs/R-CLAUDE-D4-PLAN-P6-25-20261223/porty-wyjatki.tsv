@@ -1,0 +1,37 @@
+gen-helpers.ts:mulberry32	{map_generator.rs#Mulberry32}	typ z metodą losującą
+cluster-spawn.ts:landHexesFromMap	{mapgen/cluster_rivals.rs#land_hexes_from_game_map}	-
+generator.ts:generujSwiat	{playable_map_gen.rs#session_generated_world}	losowanie seeda 0 w playable.rs
+newGameMapDefaults.ts:normLabel	{mapgen/params.rs#norm_pl_menu_label}	alias normPlMenuLabel
+newGameMapDefaults.ts:typyCywilizacjiTriple	{mapgen/params.rs#civ_types_triple_for_map_label}	alias
+riverGenSwitch.ts:getRiverGenEnabled	{mapgen/generate.rs#RiverGenSwitch}	pole enabled; odczyt URL i localStorage nie dotyczy
+riverGenSwitch.ts:getRiverGenPhase	{mapgen/generate.rs#RiverGenSwitch}	pole phase
+riverGenSwitch.ts:isRiverGenMainOnly	{mapgen/generate.rs#pass_rivers}	wchłonięte: warunek main_only
+riverGenSwitch.ts:isRiverGenFull	{mapgen/rivers_e2/generate.rs#generate_rivers}	wchłonięte: warunek fazy
+range-hexes.ts:parsedHexKeysOf	nie dotyczy	pamięć podręczna webu; parsowanie klucza: {territory.rs#parse_hex_key}
+territory.ts:axialDistance	{terrain.rs#axial_distance}	-
+territory.ts:cityTerritoryRadius	{terrain.rs#city_territory_radius}	promienie 5 i 3 z terrain-improvements.json
+territory.ts:ownerIndexPack	nie dotyczy	indeks wydajnościowy webu, wynik = territoryOwnerAt
+territory.ts:nodeKind	nie dotyczy	indeks wydajnościowy webu
+territory.ts:nodesEntryFor	nie dotyczy	indeks wydajnościowy webu
+territory.ts:territoryNodesContentId	nie dotyczy	klucz pamięci podręcznej webu
+territory.ts:territoryOwnerIndex	nie dotyczy	indeks wydajnościowy webu
+territory.ts:territoryOwnerLookup	{territory.rs#territory_owner_at}	web: ten sam wynik przez indeks
+mapSnapshot.ts:emptySparse	{map_snapshot.rs#empty}	-
+freshwater.ts:getRiverPathHexSet	{freshwater.rs#river_path_hex_set}	-
+freshwater.ts:isWaterHex	{freshwater.rs#is_water}	-
+freshwater.ts:getLakeHexSet	{freshwater.rs#lake_hex_set}	-
+freshwater.ts:isLakeHex	{freshwater.rs#lake_hex_set}	wchłonięte: przynależność do zbioru
+freshwater.ts:invalidateFreshwaterCache	nie dotyczy	czyszczenie WeakMap webu
+improvement-build.ts:hexHasRudaDeposit	nie dotyczy	w pinie bez wołających
+improvement-build.ts:getHexLayers	{improvement_build.rs#hex_layers}	-
+improvement-build.ts:buildPlacedImprovementsMap	{improvement_build.rs#hex_layers}	wchłonięte
+improvement-build.ts:isFoodKey	{improvement_build.rs#is_food_layer_key}	-
+improvement-build.ts:hexZloze	{improvement_build.rs#BuildHex}	wchłonięte: pole zloze
+improvement-build.ts:buildRiverHexSet	{improvement_build.rs#Qualifier}	wchłonięte: pole river_hex_set
+improvement-build.ts:createQualifier	{improvement_build.rs#Qualifier}	reguły w qualifies; bez warunku sąsiedniej stadniny
+improvement-build.ts:isHexNearRiver	{improvement_build.rs#is_river_adjacent}	-
+improvement-build.ts:roadAdjacencyOk	{improvement_build.rs#is_road_qualified}	-
+improvement-build.ts:isHexInPlayerTerritoryForState	{improvement_build.rs#in_player_territory}	-
+improvement-build.ts:buildCandidateHexKeys	{improvement_build.rs#create_improvement_build_api}	wchłonięte; margines stały 1 (4 używa tylko brakujący komunikat stadniny)
+improvement-build.ts:createImprovementBuildApi	{improvement_build.rs#create_improvement_build_api}	bez `listTypes` (1655-1685), sekcja 4
+gen-helpers.ts:climateZoneAt	nie dotyczy	funkcja renderu, nie generatora: w webie woła ją tylko `render/mapRenderStyle.ts:isWarmJungleForestHex`; port: `climate_zone_at` w `rust-port/renderer/src/decor/style.rs`

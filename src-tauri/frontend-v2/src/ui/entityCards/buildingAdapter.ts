@@ -61,6 +61,7 @@ import { resolveTechnologyRow, technologyIdFromName } from './registry';
 import type { EntityCardAdapter, EntityCardRow, EntityCardSection } from './types';
 import { t as tx } from '../../i18n'; // i18n-overlay
 import { valueLabel } from '../i18nValues'; // i18n-overlay
+import { stockResourceText } from '../cityPanel/k04-stock';
 
 const ALL_BUILDINGS = staticCatalog().buildings as unknown as BuildingDef[];
 
@@ -194,7 +195,7 @@ export const buildingAdapter: EntityCardAdapter<BuildingDefDto> = (buildingRow, 
   const displayLevel = cityState.displayLevel;
   // P5.4: jedno zapytanie o wartości karty liczone przez silnik dla tego stanu miasta/gracza.
   const rules: BuildingCardRulesDto = buildingCardRules(building.id, cityState);
-  const stockResourceLabel = (k: string): string => rules.resourceLabels[k] ?? k;
+  const stockResourceLabel = (k: string): string => stockResourceText(k, rules.resourceLabels);
 
   // ============================================================================================
   // P-KARTA-PRZEBUDOWA-UKLAD-Q1 — układ zaakceptowany przez właściciela 2026-09-08 (patrz

@@ -41,7 +41,8 @@ test('stan bieżący: 12 plików DECYZJA-4, zero błędów z web z git', () => {
   assert.deepEqual(r.errs, []);
   assert.equal(r.n, ZAKRES.length);
   assert.equal(r.webOk, ZAKRES.length);
-  assert.equal(r.wyl, 946);
+  // r4 (zarzut 3): +2 linie importów stockResourceText (empireDetailPanel, buildingAdapter); pozostałe zamiany linii bez zmiany liczby.
+  assert.equal(r.wyl, 948);
 });
 
 test('zakres: ledger ma dokładnie 12 ścieżek z DECYZJA-4', () => {
