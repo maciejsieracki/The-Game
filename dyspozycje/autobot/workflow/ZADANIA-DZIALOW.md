@@ -49,10 +49,10 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 16. DOUBLE-CLICK-I-DRAG — przeciąganie mapy i dwuklik jak web (progi z weba).
 17. EKRAN-LADOWANIA-3D — stan ładowania okna 3D (pierwsza klatka) jak web loading.
 18. BLEDY-GPU — obsługa utraty urządzenia GPU (device lost) i fallback do 2D jak web context lost.
-19. ZRZUT-EKRANU — zrzut okna 3D (jeśli web ma screenshot) lub nie dotyczy.
+19. ZRZUT-EKRANU — zrzut okna 3D (jeśli web ma screenshot) lub nie dotyczy. ▶ W TOKU 2026-12-23 08:10 UTC R-CLAUDE-R3D-D2-ZRZUT-EKRANU-20261223
 20. TEST-E2E-OKNA — test integracyjny pętli okna: nowa gra → ruch → koniec tury → klatki bez błędów (bez natywnego uruchamiania).
 21. CAMERAFOCUS-MONTAZ-MAIN — podpięcie cameraFocus i paneli w frontend-v2/src/main.ts (OPUS/low).
-22. CAMERAFOCUS-TEST-CI — cameraFocus.test.mjs w frontend-v2.yml (HAIKU/high). ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-R3D-D2-CAMERAFOCUS-TEST-CI-20261223
+22. CAMERAFOCUS-TEST-CI — cameraFocus.test.mjs w frontend-v2.yml (HAIKU/high). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-camerafocus-ci-fc@078fc3913
 23. KOMENTARZE-ROUTE-CMD — nieaktualne komentarze: runtime.rs:631-633 i lib.rs przy gpu3d_input (OPUS/low).
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
