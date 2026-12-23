@@ -4211,3 +4211,8 @@ Konsekwencje dla kolejki:
 - **R-CLAUDE-R3D-FONTY-PARYTET-20261222 (3a2c480d9):** Georgia/Arial → Liberation Serif/Sans = parytet z referencją Chromium; Segoe UI pozostaje wg D-TXT-1=A (zmiana na Inter wymagałaby decyzji właściciela i przenagrania wzorców; brak korzyści w ROI).
 - **Repin danych gameplay do pinu 07d2fbd72 a ECHO G3 (pytanie D6, 2026-12-23):** G3 dotyczy tylko tożsamości nazwa PL→id (wektory bez przeróbek, warstwa tłumacząca w harnessie). Nie zabrania aktualizacji danych jednostek, kontr i ekonomii do pinu. Repin jest dozwolony z regeneracją wektorów, pod warunkiem że powstają wyłącznie z uruchomienia kodu pinu (generator .mjs) i że warstwa G3 zostaje. Repin danych idzie jako część A, parytet formuł jako część B. Precedens: DATA-REPIN-BUDYNKI-A/B. Dotyczy D6-16 i D6-17.
 - **web_compare animals/high (D1, 2026-12-23):** scena poza listą high jako artefakt rasteryzera referencji (SwiftShader vs llvmpipe: 0,8980; web llvmpipe vs Rust: 0,9998). Zmiana referencji high na llvmpipe: osobna pozycja D1-21.
+
+## ECHO I — decyzje właściciela 2026-12-23 (pytania D6)
+- I1 (DEC-5): wynik automatycznej bitwy POWTARZALNY przy tym samym stanie (ziarno w sejwie). To świadome odstępstwo od webu, który losuje przy każdym rozstrzygnięciu. Wzory i szanse jak w webie.
+- I2 (DEC-8): migracja id w starych sejwach WSTRZYMANA do wydania. D6-10/11 zablokowane.
+- Orkiestrator (parytet, bez pytania): DEC-2 atak AI/barbarzyńców na jednostkę gracza otwiera ręczną bitwę w trakcie tury jak web. Techniczne: DEC-1 OwnerRef, DEC-3 kolejność faz wg pinu, DEC-4 sesja AI vs AI tylko testowa, DEC-7 ekonomia miast w D6-17.
