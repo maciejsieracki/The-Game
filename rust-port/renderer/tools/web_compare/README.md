@@ -53,14 +53,20 @@ diagnosis: the metrics are printed, the scene FAILs.
 
 Why: SwiftShader breaks 0.90 against llvmpipe on a small object without any
 Rust (see "Small objects in high"). In high every frame metric of the 17
-scenes is better on llvmpipe; a few ROIs are slightly worse, all within the
-thresholds (largest: SSIM 0.9409 → 0.9309 in `borders`
-border1@13,5>13,6, MAE +0.22 in `borders` border0@11,8>12,7, BAD% +0.20 in
-`hills` hill@17,8). Most of what is left is the orientation of the sample pattern: the WebGL framebuffer is
-bottom-up, so the pattern is mirrored vertically in the image. An experiment
-(the web page drawn upside down on llvmpipe, then flipped back; Rust
-unchanged) lowers the masked MAE from 0.57–0.78 to 0.05–0.13 in the ten scenes
-tried.
+scenes is better on llvmpipe. 48 of the 159 ROIs have at least one worse
+metric (unrounded values), all within the thresholds: 29 in `clouds` (SSIM
+only, by at most 0.0022) and 19 in the other scenes, two of them by less than
+0.00004 SSIM (`borders` border0@9,8>8,9, `hills` hill@14,12). Largest: SSIM
+0.9409 → 0.9309 in `borders` border1@13,5>13,6, MAE +0.22 in `borders`
+border0@11,8>12,7, BAD% +0.20 in `hills` hill@17,8.
+
+Most of what is left is the orientation of the sample pattern: the WebGL
+framebuffer is bottom-up, so the pattern is mirrored vertically in the image.
+An experiment (the web page drawn upside down on llvmpipe, then flipped back;
+Rust unchanged) lowers the masked MAE from 0.57–0.78 to 0.05–0.13 in the ten
+scenes tried: `terrain`, `cities`, `improvements`, `resources`, `clouds`,
+`selection`, `borders`, `animals`, `camps`, `hills` (`terrain` and `clouds`
+are the same frame).
 
 **What this does not prove.** Rust renders on lavapipe, the Vulkan front end of
 the same Mesa rasteriser, so a defect of that rasteriser is common to both
