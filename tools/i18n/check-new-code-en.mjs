@@ -69,7 +69,7 @@ export const EXCLUSIONS = Object.freeze({
     {
       id: 'fixtures-and-vectors',
       pattern: /(^|\/)[\w-]*(fixtures|vectors)\//,
-      reason: 'recorded fixtures and test vectors are data, not code',
+      reason: 'test vector and fixture directories, including their helper and generator scripts, excluded per K2',
     },
     {
       id: 'pinned-web-copies',
