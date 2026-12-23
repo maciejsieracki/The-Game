@@ -4,6 +4,7 @@ STATUS: PASS-WITH-NOTES
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-CI-BRIDGE-CONTRACT-B-20261223
 GOAL: Dowieść logiem CI z najnowszego zakończonego przebiegu rust-engine na wip oraz lokalnym uruchomieniem na bazie d945c4d, czy bridge_contract przechodzi po naprawie cc20afa96; jeśli nie, podać przyczynę.
+ZMIANY/COMMIT: allowlista runs/R-CLAUDE-D5-CI-BRIDGE-CONTRACT-B-20261223/; SHA raportu fe5ea6a8c; brak zmian kodu
 ODCZYT: 2026-12-23 08:31–08:37 UTC (stan CI w tej chwili; tip wip przesunął się w trakcie, patrz K1).
 
 ## Wynik (K5)
@@ -28,10 +29,13 @@ Zastrzeżenie (poza zakresem tego tematu): sam przebieg 51204577778 ma conclusio
 
 - Tytuł: „R-CLAUDE-R3D-SHELL-KONTRAKT-20261222: jawny zbiór komend i zdarzeń powłoki Tauri w bridge_contract”; autor „Claude”, 2026-12-22 23:40:24 +0000.
 - Zakres zmian: **wyłącznie** `rust-port/engine/tests/bridge_contract.rs` (+66 / −4). Kod powłoki `src-tauri/src/lib.rs` w tym commicie się nie zmienia. Naprawa jest więc po stronie oczekiwań testu, a nie kodu.
-- Hunk `@@ -1520,8 +1520,64 @@` w `fn tauri_shell_wires_the_same_command_and_event_contract` (w bazie fn na linii 1565). Co zmieniono:
-  1. Stara asercja `TAURI_SHELL.matches("#[tauri::command]").count() == 2` (linia 1522 przed zmianą, dawny powód padania) zastąpiona jawną listą sześciu komend: `engine_command, render_session, get_map_view, set_map_view, focus_map3d, gpu3d_input` (base: linie 1576–1599). Dodano też sprawdzenie, że komendy są prywatne (`pub fn`) oraz że tylko `engine_command` woła `.handle(` i żadna komenda shell-only nie buduje `EngineCommand::` (base: linie 1601–1630).
-  2. Lista `generate_handler!` rozszerzona o `get_map_view`, `set_map_view`, `focus_map3d`, `gpu3d_input` (base: linie ~1595–1598 i ~1650).
-  3. Asercja zdarzeń: `app.emit(` zamienione na `assert_eq!(TAURI_SHELL.matches(".emit(").count(), 1)` oraz `app.emit(event.channel(), event)` (base: linie 1659–1660).
+- Commit cc20afa96 ma dwa hunki w `rust-port/engine/tests/bridge_contract.rs` (`git show cc20afa96 -- rust-port/engine/tests/bridge_contract.rs`). Nagłówki podane w numeracji przed zmianą (cc20afa96^) i po zmianie (cc20afa96). Późniejsze commity zmieniły ten plik, więc numery w bazie d945c4d22 podaję osobno, w nawiasach. Wszystkie zmiany są w funkcji `fn tauri_shell_wires_the_same_command_and_event_contract` (w d945c4d22 na linii 1565).
+  - Hunk A `@@ -1519,10 +1519,66 @@` (przed zmianą linie 1519–1528; po zmianie linie 1519–1584):
+    1. Stara asercja `TAURI_SHELL.matches("#[tauri::command]").count() == 2` (przed zmianą linia 1522, dawny powód padania) zastąpiona jawną listą sześciu komend: `engine_command, render_session, get_map_view, set_map_view, focus_map3d, gpu3d_input` (d945c4d22: linie 1576–1598).
+    2. Dodano sprawdzenie, że komendy są prywatne (`pub fn`), oraz że tylko `engine_command` woła `.handle(` i żadna komenda shell-only nie buduje `EngineCommand::` (d945c4d22: linie 1601–1630; `.handle(` w linii 1618, `EngineCommand::` w linii 1624).
+  - Hunk B `@@ -1542,10 +1598,16 @@` (przed zmianą linie 1542–1551; po zmianie linie 1598–1613):
+    3. Lista `generate_handler!` rozszerzona o `get_map_view`, `set_map_view`, `focus_map3d`, `gpu3d_input` (oczekiwana lista handlerów w d945c4d22: linie 1647–1654, nowe wpisy w liniach 1651–1654).
+    4. Asercja zdarzeń: `assert!(TAURI_SHELL.contains("app.emit("))` (przed zmianą linia 1548) zamieniona na `assert_eq!(TAURI_SHELL.matches(".emit(").count(), 1)` oraz `assert!(TAURI_SHELL.contains("app.emit(event.channel(), event)"))` (d945c4d22: linie 1659–1660).
 - Ancestry (zweryfikowane dwukrotnie): GitHub compare `cc20afa96...d945c4d` → status ahead, ahead_by 173, behind_by 0, merge_base = cc20afa96. Lokalnie `git merge-base --is-ancestor cc20afa96 f668ff23a` → tak. Zatem naprawa jest w przebiegu 51204577778 i w bazie.
 
 ## K3 — zmiany ścieżek czytanych lub kompilowanych przez bridge_contract, run f668ff23a → baza d945c4d
