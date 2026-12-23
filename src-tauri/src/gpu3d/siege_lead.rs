@@ -139,6 +139,19 @@ struct Led {
     reported: bool,
 }
 
+impl Led {
+    /// The engine is in a newer session (new or loaded game) than this battle.
+    /// `engine_command` unlocks the engine before the window gets its
+    /// `SessionChanged`, so a window frame can come in between. Copies the
+    /// state: only for the end of a battle, not for every step.
+    fn replaced(self, engine: &mut EngineBridge<CivEngineAdapter>) -> bool {
+        let request = BridgeRequest::new("gpu3d-siege-battle", EngineCommand::GetState);
+        let now = engine.handle(request).ok();
+        let now = now.and_then(|d| d.response.session_generation);
+        now.is_some_and(|now| now > self.generation)
+    }
+}
+
 /// Runs the siege battle for the window loop.
 pub struct SiegeLead {
     engine: SharedEngine,
@@ -313,7 +326,8 @@ impl SiegeLead {
 
     /// The battle cannot go on in this window: it is reported, closed in the
     /// engine (nobody else runs it) and the map comes back. A finished battle
-    /// cannot be aborted, its result is applied.
+    /// cannot be aborted, its result is applied. In a newer session the battle
+    /// is simply over: no report, no command.
     fn give_up(
         &mut self,
         state: &mut LoopState,
@@ -321,10 +335,11 @@ impl SiegeLead {
         report: &mut impl FnMut(String),
         why: String,
     ) {
-        report(format!("{why} (back to the map)"));
+        let mut replaced = false;
         if let Ok(mut engine) = self.engine.lock() {
+            replaced = self.led.is_some_and(|led| led.replaced(&mut engine));
             // A battle started since then has its own answer in the inbox.
-            if self.inbox.clear_old_battle() {
+            if !replaced && self.inbox.clear_old_battle() {
                 let mut close = |command| {
                     engine
                         .handle(BridgeRequest::new("gpu3d-siege-battle", command))
@@ -336,13 +351,22 @@ impl SiegeLead {
                     || close(EngineCommand::FinishSiegeBattle);
             }
         }
+        if !replaced {
+            report(format!("{why} (back to the map)"));
+        }
         self.close(state, battle);
     }
 
-    /// Back to the map, with the state after the battle.
+    /// Back to the map, with the state after the battle. A newer session
+    /// brings its own `SessionChanged`; a reload of the old one would fail.
     fn close(&mut self, state: &mut LoopState, battle: &mut BattleOverlay) {
         battle.close_siege();
         if let Some(led) = self.led.take() {
+            let engine = self.engine.lock();
+            if engine.is_ok_and(|mut engine| led.replaced(&mut engine)) {
+                state.camera_changed();
+                return;
+            }
             self.applied = true;
             state.apply(LoopCmd::SessionChanged {
                 generation: led.generation,

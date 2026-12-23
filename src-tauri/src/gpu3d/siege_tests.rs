@@ -586,6 +586,75 @@ fn a_new_session_closes_the_battle_of_the_old_one() {
     assert_eq!(w.errors, Vec::<String>::new());
 }
 
+/// `engine_command` unlocks the engine before it sends `SessionChanged`: a
+/// window frame in between (a step, the result, an answer of the UI) meets the
+/// new session. The old battle closes without a word, a command or a reload of
+/// the old session.
+#[test]
+fn a_frame_before_the_session_change_closes_the_old_battle_quietly() {
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    enum Meets {
+        Step,
+        Finish,
+        AbortAnswer,
+    }
+    for meets in [Meets::Step, Meets::Finish, Meets::AbortAnswer] {
+        let mut w = Window::new(catapult());
+        w.ui(START);
+        w.frame(16.7);
+        w.frame(16.7);
+        match meets {
+            Meets::Step => {}
+            Meets::Finish => {
+                w.ui(EngineCommand::SkipSiegeBattle);
+                w.frame(16.7);
+                for _ in 0..19 {
+                    w.frame(100.0);
+                }
+            }
+            Meets::AbortAnswer => w.ui(EngineCommand::AbortSiegeBattle),
+        }
+        if meets != Meets::Step {
+            // The refresh of the command above is not the point here.
+            w.state.plan();
+            w.state.frame_ready();
+        }
+        assert!(w.open(), "{meets:?}");
+        let answers = w.answers().len();
+        let generation = new_session(&w.engine);
+        let before = w.engine.lock().expect("lock").adapter().state().clone();
+        // A reload of the old session fails in `Window::frame`.
+        assert_eq!(w.frame(100.0), FramePlan::Redraw, "{meets:?}");
+        assert!(!w.open(), "{meets:?}");
+        for _ in 0..3 {
+            let plan = w.frame(16.7);
+            assert!(!matches!(plan, FramePlan::Reload { .. }), "{meets:?}");
+        }
+        w.cmd(LoopCmd::SessionChanged { generation });
+        assert_eq!(w.frame(16.7), FramePlan::Reload { generation });
+        assert_eq!(w.errors, Vec::<String>::new(), "{meets:?}");
+        assert_eq!(w.answers().len(), answers, "{meets:?}");
+        assert!(w.engine.lock().expect("lock").adapter().state() == &before);
+        w.assert_map_is_back();
+    }
+}
+
+/// The start of a storm is read only after the `SessionChanged` of a newer
+/// game: the old battle does not stay on the screen.
+#[test]
+fn an_unread_start_of_the_old_session_does_not_stay() {
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    let generation = new_session(&w.engine);
+    w.cmd(LoopCmd::SessionChanged { generation });
+    assert_eq!(w.frame(16.7), FramePlan::Reload { generation });
+    assert_eq!(w.frame(16.7), FramePlan::Redraw);
+    assert!(!w.open());
+    w.frame(16.7);
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_map_is_back();
+}
+
 /// The battle vanished from the engine: one line in the log, then the map.
 #[test]
 fn an_engine_error_is_reported_once_and_gives_the_map_back() {
