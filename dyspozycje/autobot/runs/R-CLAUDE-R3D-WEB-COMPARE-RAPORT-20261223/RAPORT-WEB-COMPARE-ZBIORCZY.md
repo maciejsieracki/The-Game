@@ -79,6 +79,7 @@ Najmniejsze marginesy (do obserwacji):
 
 ## Negatywy (medium, `WEB_COMPARE_DROP_OBJECT=1`)
 
+| scena | ROI pass/razem | ramka | najgorszy ROI SSIM (etykieta) | max ROI MAE |
 |---|---|---|---|---|
 | cities | 1/3 | PASS | 0.4767 (city@10,8) | 22.59 |
 | units | 1/4 | PASS | 0.6785 (unit@10,8) | 4.91 |
