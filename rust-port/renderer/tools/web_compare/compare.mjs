@@ -33,11 +33,12 @@
 // a scene.json without a non-empty `roi` list is an explicit FAIL, not a
 // silent frame-only PASS.
 // Reference check (R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223):
-// `--web-gl web-gl.json --quality <q>` compares the WebGL renderer and sample
+// `--web-gl web-gl.json --quality <q> [--scene <name>]` compares the WebGL renderer and sample
 // count read back from the page that drew web.png with reference.mjs
-// (medium: SwiftShader, high: llvmpipe + MSAA 4x); anything else, also a
+// (medium: SwiftShader, high: llvmpipe + MSAA 4x, without MSAA for the scenes
+// with their own quality listed there); anything else, also a
 // missing file, → FAIL. The read-back is stored in metrics.json `reference`.
-// Usage: node compare.mjs <web.png> <rust.png> <diff.png> [--json out.json] [--roi scene.json] [--require-roi] [--web-gl web-gl.json --quality q]
+// Usage: node compare.mjs <web.png> <rust.png> <diff.png> [--json out.json] [--roi scene.json] [--require-roi] [--web-gl web-gl.json --quality q [--scene name]]
 // Needs `pngjs` resolvable (NODE_PATH=<work>/gra/node_modules).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -248,11 +249,13 @@ const roiPass = !roiMissing && roi.every((r) => r.pass);
 let reference = null;
 if (args.includes('--web-gl')) {
   const quality = opt('--quality');
+  const scene = opt('--scene');
   const glPath = opt('--web-gl');
   const gl = glPath && existsSync(glPath) ? JSON.parse(readFileSync(glPath, 'utf8')) : null;
-  const problems = referenceProblems(gl, quality);
-  reference = { expected: expectedReference(quality).name, ...gl, problems, pass: problems.length === 0 };
-  console.log(`REFERENCE ${gl ? `${gl.renderer}, samples=${gl.samples}` : 'unknown'} (expected ${reference.expected}) → ${reference.pass ? 'PASS' : `FAIL: ${problems.join('; ')}`}`);
+  const problems = referenceProblems(gl, quality, scene);
+  const want = expectedReference(quality, scene);
+  reference = { expected: want.name, expectedSamples: want.samples, ...gl, problems, pass: problems.length === 0 };
+  console.log(`REFERENCE ${gl ? `${gl.renderer}, samples=${gl.samples}` : 'unknown'} (expected ${want.name}, samples=${want.samples}) → ${reference.pass ? 'PASS' : `FAIL: ${problems.join('; ')}`}`);
 }
 const referencePass = !reference || reference.pass;
 const pass = framePass && roiPass && referencePass;
