@@ -85,6 +85,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 20. OBOZY-SILNIK — obozy barbarzyńców w stanie sesji: TYLKO raport zakresu (gameplay — start kodu po zgodzie właściciela przez orkiestratora).
 21. LAS-UKRYTE-ULEPSZENIA — [OPUS/low] solid_hidden_hexes do ForestPlacement::from_dto (uwaga FC D3-1).
 22. BRYLA-PO-USUNIECIU — [OPUS/low] web nie przywraca bryły po wycince/usunięciu ulepszenia w trwającej sesji; parytet (z D1-6).
+23. PODSWIETLENIE-BUDOWY-ZLOZA-RZEKI — [OPUS/low] podświetlenie budowy uwzględnia złoża i rzeki jak web (render_frame.rs:1473, 1516).
 
 ## D4 MAPGEN (rust-port/engine/src/mapgen/**, start sesji z generatorem; decyzja właściciela 2026-12-23)
 
@@ -160,3 +161,4 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 18. ZASADY-NAUKA-PARYTET — koszty i drzewo technologii vs web.
 19. ZASADY-DYPLOMACJA-PARYTET — dyplomacja AI vs web.
 20. SYMULACJA-100-TUR — test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki.
+21. ULEPSZENIA-BUDOWA-SILNIK — [HAIKU/high] PILNE (blokuje D3-2): komendy budowy/cofnięcia ulepszenia i wieloturowa wycinka lasu jak web (main.ts:16172-16173, 16199-16200: start, 3 tury, koniec, cofnięcie, wcześniejszy koniec przez założenie miasta), zapis map.improvements, stan w sejwie.
