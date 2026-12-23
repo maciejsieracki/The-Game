@@ -60,3 +60,18 @@ Jak w części pierwszej oraz front: renderPayload.test.mjs, hexInfoPanel.test.m
 PRZED FINAL CONTROL: `git fetch origin rust-port-wip/civ3-claude-20261220` i `git merge-tree --write-tree HEAD FETCH_HEAD`: wynik (SHA wip, lista konfliktów) w raporcie Operatora i Evaluatora; Final Control powtarza pomiar sam.
 PLIKI POMOCNICZE: tylko nazwy `zloza-era-*` w scratchDir; mutacje cofaj z kopii pliku.
 Wariant z wysyłaniem samej epoki zamiast gotowego tekstu jest poza tym tematem (D3-24).
+
+---
+# RUNDA 4/5 (dopisek nadpisuje wcześniejsze części tam, gdzie się różnią)
+DATA: 2026-12-23. MODEL: OPUS/low. WYZWALACZ: orkiestrator nie dopisuje kodu przy integracji; gałąź ma się scalać i kompilować bez ręcznej poprawki.
+BAZA RUNDY: 2bc54a47180cdac03cd4c9f5ee375c8aaf0433a8 = gałąź -fc rundy 3 (44ef1afbc962ee4d0db21a49f3c18515746a8050) scalona z wip 889af508838fd5095f0ef9628d0c4518c19dfc48. Kod rund 1-3 przeszedł Final Control (PASS-WITH-NOTES, raport 21); nie zmieniaj go.
+GOAL RUNDY: gałąź tematu połączona ze świeżym wip kompiluje się i ma zielone testy w całości.
+KRYTERIA RUNDY (PRAWDA/FAŁSZ):
+1. W rust-port/renderer/tests/view_frame_objects.rs literał HexDynDto ma `zloze_ukryte: None,` po `zloze: None,`; żaden inny literał HexDynDto w repo nie jest bez tego pola (sprawdzone kompilacją, nie samym grepem).
+2. PRZED poprawką pokazany błąd kompilacji, PO zielone testy.
+3. Diff rundy względem bazy rundy: tylko ten plik testu, ewentualne inne miejsca wymuszone przez kompilator lub czerwony test po scaleniu (nazwane w raporcie) i raporty.
+4. rust-port/engine/tests/r3d_sejw_stan_3d.rs (przyszedł z wip) zielony; jeśli czerwony z powodu pola zlozeUkryte, poprawka zgodna z zasadami tego testu, nie osłabienie.
+5. git merge-tree z najnowszym wip przed Final Control bez konfliktów.
+BRAMKI: renderer cargo test bez gpu i z cechą gpu; engine: p4_364_render_frame, p4_1b_map_view, bridge_contract, r3d_sejw_stan_3d; client cargo test; src-tauri cargo test --lib oraz --features gpu3d --lib (wymaga katalogu frontend-v2/dist, wystarczy pusty, nie commituj); front: tsc, npm run check, node --test wszystkich *.test.mjs; fmt i clippy zmienionych plików; git diff --check.
+PLIKI POMOCNICZE: nazwy `zloza-r4-*` w scratchDir. Raport tej rundy: 22-operator-r4.md i dalsze.
+Stopka commitów: Co-Authored-By: Claude <noreply@anthropic.com>, bez nazwy modelu. Bez pushu, merge do wip, PR i deployu.
