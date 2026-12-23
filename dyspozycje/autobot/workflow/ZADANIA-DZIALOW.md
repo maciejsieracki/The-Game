@@ -38,7 +38,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 **MODEL dla wszystkich pozycji D2: OPUS, effort LOW (praca 3D).**
 1. ✅ ZROBIONE 2026-12-23 (merge 98b619ace) FOCUSHEX-UI — (już przydzielone) wywołania FocusHex z UI jak web.
 2. KAMERA-PODAZANIE — czy web prowadzi kamerę za ruchem jednostki; parytet lub nie dotyczy. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-kamera-podazanie-fc@a7c2848f0
-3. ZAZNACZENIE-CEL-RUCH — po ruchu: zaznaczenie celu, clearPathRoute jak web (SFX: tylko jeśli front ma audio). ▶ W TOKU 2026-12-23 08:41 UTC R-CLAUDE-R3D-D2-ZAZNACZENIE-CEL-RUCH-20261223
+3. ZAZNACZENIE-CEL-RUCH — po ruchu: zaznaczenie celu, clearPathRoute jak web (SFX: tylko jeśli front ma audio). ✅ ZROBIONE 2026-12-23 FC PASS -fc rust-port-wip/claude-d2-zaznaczenie-cel-fc@f68b99f0e
 4. PLAKIETKI-HOVER-PICK — najechanie/klik plakietek miast w oknie 3D jak web. ▶ W TOKU 2026-12-23 09:27 UTC R-CLAUDE-R3D-D2-PLAKIETKI-HOVER-PICK-20261223
 5. GPU-SKALOWANIE — skalowanie na GPU zamiast CPU readback przy pixel ratio < DPI.
 6. WYCIEK-RESIZE — bezpośredni licznik buforów po 20 zmianach rozmiaru.
@@ -56,7 +56,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 18. BLEDY-GPU — obsługa utraty urządzenia GPU (device lost) i fallback do 2D jak web context lost.
 19. ZRZUT-EKRANU — zrzut okna 3D (jeśli web ma screenshot) lub nie dotyczy. ✅ ZROBIONE 2026-12-23 FC PASS (nie dotyczy, bez kodu) -fc rust-port-wip/claude-d2-zrzut-ekranu-fc@749cef05d
 20. TEST-E2E-OKNA — test integracyjny pętli okna: nowa gra → ruch → koniec tury → klatki bez błędów (bez natywnego uruchamiania). ▶ W TOKU 2026-12-23 08:18 UTC R-CLAUDE-R3D-D2-TEST-E2E-OKNA-20261223
-21. CAMERAFOCUS-MONTAZ-MAIN — podpięcie cameraFocus i paneli w frontend-v2/src/main.ts (OPUS/low).
+21. CAMERAFOCUS-MONTAZ-MAIN — podpięcie cameraFocus i paneli w frontend-v2/src/main.ts (OPUS/low). ▶ W TOKU 2026-12-23 10:21 UTC R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223
 22. CAMERAFOCUS-TEST-CI — cameraFocus.test.mjs w frontend-v2.yml (HAIKU/high). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-camerafocus-ci-fc@078fc3913
 23. KOMENTARZE-ROUTE-CMD — nieaktualne komentarze: runtime.rs:631-633 i lib.rs przy gpu3d_input (OPUS/low).
 24. SKOK-PO-SEQ — skok kamery według last_player_move.seq zamiast różnicy klatek (OPUS/low).
