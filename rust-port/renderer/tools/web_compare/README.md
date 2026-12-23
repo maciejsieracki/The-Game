@@ -251,11 +251,16 @@ are small (17-31 px).
   1/256 px vertex snapping, nearest depth, Lambert, box resolve in sRGB)
   predicts all 15 covered pixels of the Rust frame (MAE 0.45, none off by
   more than 8); the same model misses 10 of 15 on the web frame;
-- SwiftShader under ANGLE snaps vertices to 1/16 px (`SUBPIXEL_BITS` 4,
-  llvmpipe 8 bits), and the WebGL framebuffer is bottom-up, so in the image
-  the 4-sample pattern is mirrored vertically. Both together in the Rust
-  frame (experiment) give 0.9020 on the cattle: one sample in a few pixels
-  still differs, the rest of SwiftShader is not modelled.
+- SwiftShader under ANGLE snaps vertices to 1/16 px; llvmpipe in fact snaps to
+  1/256 px (8 bits), although both report `SUBPIXEL_BITS` = 4 in GL. The WebGL
+  framebuffer is bottom-up, so in the image the 4-sample pattern is mirrored
+  vertically. Put into the Rust frame (experiment), against web SwiftShader
+  on the cattle (SSIM; MAE): 1/16 px alone 0.9466; 0.97, both together
+  0.9020; 0.73 (unchanged frame 0.8597; 1.09). The SSIM of this ROI (4
+  windows) swings with single samples, so its order says little; the MAE is
+  lowest with both, and the deciding evidence is web SwiftShader vs web
+  llvmpipe below, without Rust. With both, one sample in a few pixels still
+  differs; the rest of SwiftShader is not modelled.
 
 The same web page rendered by Mesa llvmpipe (`WEB_COMPARE_ANGLE=gl-egl` of
 `render-web.mjs`) separates the rasteriser from the port (ROI SSIM; MAE):
