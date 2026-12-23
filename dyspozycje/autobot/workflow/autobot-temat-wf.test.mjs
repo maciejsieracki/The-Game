@@ -316,3 +316,106 @@ test('K9: brak obcych ścieżek i identyfikatorów w promptach; ścieżki z args
   assert.ok(all.includes(`${BASE.scratchDir}/eval-`), 'worktree Evaluatora z scratchDir')
   assert.ok(all.includes(`${BASE.scratchDir}/fc-`), 'worktree FC z scratchDir')
 })
+
+// --- Runda 2 (R2-1 … R2-5) ---
+
+const reportNames = (calls) => calls
+  .map((c) => (c.prompt.match(/zapisz go narzędziem Write do (\S+)\. /) || [])[1])
+  .filter(Boolean)
+  .map((p) => p.split('/').pop())
+
+test('R2-1: prompt FC nie wskazuje katalogu raportów ani nazw raportów innych ról', async () => {
+  const plan = { ev: [verdict('FAIL', true, 'Plik a:1 błąd')], obrona: [work('sha-fix', 's', '1. PRZYJMUJĘ — dowód: a:1')] }
+  const { calls } = await run(BASE, plan)
+  const fc = calls.find((c) => c.role === 'fc').prompt
+  assert.ok(!fc.includes(`${BASE.runDir}/*.md`), 'katalog raportów w prompcie FC')
+  assert.ok(!/operator|evaluator|obron/i.test(fc), 'nazwa roli w prompcie FC')
+  assert.ok(!/-(operator|evaluator|obrona)-r\d/.test(fc), 'nazwa pliku raportu innej roli w prompcie FC')
+  assert.ok(fc.includes(`${BASE.runDir}/13-final-control-r1.md`), 'FC zna ścieżkę własnego raportu')
+  assert.ok(fc.includes('1. Plik a:1 błąd') && fc.includes('1. PRZYJMUJĘ'), 'FC dostaje zarzuty i odpowiedzi')
+  const op = calls.find((c) => c.role === 'op').prompt
+  assert.ok(op.includes(`${BASE.runDir}/*.md`), 'Operator nadal widzi katalog raportów')
+})
+
+test('R2-2: FC FAIL z pustymi ustaleniami → BLOCK, bez kolejnej rundy i bez Operatora', async () => {
+  for (const v of [verdict('FAIL', false, ''), verdict('FAIL', true, '  \n  ')]) {
+    const { result, calls } = await run(BASE, { fc: [v, verdict('PASS')] })
+    assert.equal(result.result, 'BLOCK')
+    assert.deepEqual(seq(calls), ['op1', 'ev1', 'fc1'])
+  }
+})
+
+test('R2-3: startRound domyślnie 1; numery raportów rund 1 i 2 rozłączne i zgodne ze schematem', async () => {
+  const plan = { ev: [verdict('FAIL', true, 'Plik a:1 błąd')], fc: [verdict('FAIL', true, 'Wada'), verdict('PASS')] }
+  const { result, calls } = await run(BASE, plan)
+  assert.deepEqual(seq(calls), ['op1', 'ev1', 'obrona1', 'fc1', 'op2', 'ev2', 'fc2'])
+  assert.deepEqual(reportNames(calls), [
+    '10-operator-r1.md', '11-evaluator-r1.md', '12-obrona-r1.md', '13-final-control-r1.md',
+    '14-operator-r2.md', '15-evaluator-r2.md', '17-final-control-r2.md',
+  ])
+  assert.equal(result.result, 'READY_FOR_INTEGRATION')
+})
+
+test('R2-3: start=operator z startRound=2 i operatorBrief: runda 2, ustalenia w prompcie Operatora, nazwy 14-17', async () => {
+  const { result, calls } = await run({ ...BASE, startRound: 2, operatorBrief: 'Brak testu regresji' })
+  assert.deepEqual(seq(calls), ['op2', 'ev2', 'fc2'])
+  assert.ok(calls[0].prompt.includes('Brak testu regresji'), 'op r2 dostaje ustalenia z operatorBrief')
+  assert.ok(calls[0].prompt.includes('Runda 2/5'))
+  assert.deepEqual(reportNames(calls), ['14-operator-r2.md', '15-evaluator-r2.md', '17-final-control-r2.md'])
+  assert.equal(result.result, 'READY_FOR_INTEGRATION')
+})
+
+test('R2-3: start=obrona z startRound=2 pisze 16-obrona-r2.md, nie 10-obrona-r2.md', async () => {
+  const { calls } = await run({ ...BASE, start: 'obrona', defenseBrief: 'Ustalenie U', startRound: 2 })
+  assert.deepEqual(seq(calls), ['obrona2', 'fc2'])
+  assert.deepEqual(reportNames(calls), ['16-obrona-r2.md', '17-final-control-r2.md'])
+})
+
+test('R2-3: limit 5 obejmuje rundy zużyte wcześniej', async () => {
+  const one = await run({ ...BASE, startRound: 5 }, { fc: [verdict('FAIL', true, 'Wada')] })
+  assert.equal(one.result.result, 'LIMIT-5-EXCEEDED')
+  assert.deepEqual(seq(one.calls), ['op5', 'ev5', 'fc5'])
+  const two = await run({ ...BASE, startRound: 4 }, { fc: Array.from({ length: 3 }, () => verdict('FAIL', true, 'Wada')) })
+  assert.equal(two.result.result, 'LIMIT-5-EXCEEDED')
+  assert.deepEqual(seq(two.calls), ['op4', 'ev4', 'fc4', 'op5', 'ev5', 'fc5'])
+})
+
+test('R2-3: startRound walidowany (1-5, całkowity) z nazwą argumentu w błędzie, bez agenta; napis "2" działa', async () => {
+  for (const bad of [0, 6, 1.5, -1, 'x', '', null, true]) {
+    const calls = []
+    await assert.rejects(run({ ...BASE, startRound: bad }, {}, calls), (e) => /startRound/.test(e.message), `startRound=${JSON.stringify(bad)}`)
+    assert.equal(calls.length, 0, `agent wywołany dla startRound=${JSON.stringify(bad)}`)
+  }
+  const { calls } = await run({ ...BASE, startRound: '2' })
+  assert.deepEqual(seq(calls), ['op2', 'ev2', 'fc2'])
+})
+
+test('R2-4: ustalenie wielowierszowe to jeden numer; numer odpowiedzi = numer zarzutu w FC i w Obronie', async () => {
+  const findings = '1. Plik a.rs:12 brak testu\n   oczekiwana poprawka: dodać test regresji\n2. Plik b.rs:3 zła nazwa'
+  const odp = '1. PRZYJMUJĘ — dodano test, dowód: a.rs:20\n2. ODRZUCAM — dowód: b.rs:3 nazwa zgodna'
+  const { calls } = await run(BASE, { ev: [verdict('FAIL', true, findings)], obrona: [work('sha-f', 's', odp)] })
+  const ob = calls.find((c) => c.role === 'obrona').prompt
+  const fc = calls.find((c) => c.role === 'fc').prompt
+  const block = (p) => p.split('Zarzuty do rozstrzygnięcia')[1].split('Odpowiedzi na zarzuty')[0]
+  const want = '1. Plik a.rs:12 brak testu oczekiwana poprawka: dodać test regresji\n2. Plik b.rs:3 zła nazwa\n'
+  assert.ok(block(fc).includes(want), 'FC: wielowierszowy zarzut jako jeden numer')
+  assert.ok(!block(fc).includes('3. '), 'FC: brak trzeciego numeru')
+  assert.ok(ob.includes(want.trimEnd()), 'Obrona: ta sama numeracja')
+  assert.ok(fc.includes(odp), 'FC dostaje odpowiedzi bez zmian')
+})
+
+test('R2-4: wiersz wcięty bez numeracji jest kontynuacją; bez żadnych numerów każdy wiersz to zarzut', async () => {
+  const { calls } = await run(BASE, { ev: [verdict('FAIL', true, 'Plik a:1 błąd\n  szczegół dowodu\nPlik b:2 błąd')] })
+  const fc = calls.find((c) => c.role === 'fc').prompt
+  assert.ok(fc.includes('1. Plik a:1 błąd szczegół dowodu\n2. Plik b:2 błąd\n'))
+  const { calls: c2 } = await run(BASE, { ev: [verdict('FAIL', true, 'Plik a:1 błąd\nPlik b:2 błąd')] })
+  const fc2 = c2.find((c) => c.role === 'fc').prompt
+  assert.ok(fc2.includes('1. Plik a:1 błąd\n2. Plik b:2 błąd\n'))
+})
+
+test('R2-5: README opisuje startRound, operatorBrief, numerację raportów, BLOCK przy FC FAIL bez ustaleń i izolację FC', () => {
+  const doc = readme()
+  for (const s of ['`startRound`', '`operatorBrief`', 'BLOCK', 'numerowan', 'katalogu raportów', 'NN = 10 + 4']) {
+    assert.ok(doc.includes(s), `README bez: ${s}`)
+  }
+})

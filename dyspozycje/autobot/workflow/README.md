@@ -20,12 +20,14 @@ Pliki w tym katalogu:
 | `repo` | tak | — | absolutna ścieżka do repozytorium (podawana w promptach) |
 | `worktree` | tak | — | absolutna ścieżka worktree tematu; `.target` pod nią jest katalogiem Cargo |
 | `branch` | tak | — | lokalna gałąź tematu, np. `claude-wip/d5-wf-sciezki` |
-| `runDir` | tak | — | absolutny katalog `dyspozycje/autobot/runs/<ID>/` w worktree tematu; tu lądują raporty `NN-etap-rR.md` |
+| `runDir` | tak | — | absolutny katalog `dyspozycje/autobot/runs/<ID>/` w worktree tematu; tu lądują raporty `NN-etap-rR.md` (numeracja: patrz „Numeracja raportów”) |
 | `scratchDir` | tak | — | absolutny katalog na worktree kontrolne Evaluatora i FC (`eval-…`, `fc-…`) |
 | `workKind` | tak | — | `"3d"` albo `"nie-3d"`; ustala domyślne modele i effort |
 | `start` | nie | `operator` | `operator`, `evaluator` albo `obrona` (wznawianie, patrz niżej) |
+| `startRound` | nie | `1` | numer pierwszej rundy tego przebiegu, liczba całkowita 1–5 (inna wartość = błąd z nazwą argumentu). Rundy są bezwzględne: wznowienie po rundach 1–2 podaje `3`; limit 5 obejmuje rundy zużyte wcześniej |
 | `opCommit` | warunkowo | — | SHA commita do oceny; wymagany przy `start: "evaluator"`, opcjonalny przy `obrona` |
 | `defenseBrief` | warunkowo | — | ustalenia do obrony; wymagane przy `start: "obrona"` |
+| `operatorBrief` | nie | — | ustalenia Final Control do poprawki przez Operatora przy `start: "operator"` (np. runda 2 po FAIL FC); bez niego Operator wykonuje dispatch w całości |
 | `opModel` | nie | z `workKind` (`3d` → `opus`, `nie-3d` → `haiku`) | model Operatora i Obrony |
 | `evalModel` | nie | jak `opModel` | model Evaluatora i Final Control |
 | `effort` | nie | z `workKind` (`3d` → `low`, `nie-3d` → `high`) | effort ustawiany w każdym wywołaniu agenta |
@@ -43,14 +45,20 @@ Trailery: skrypt nie ma żadnej wartości domyślnej dla `claudeSession` ani `co
 ## Kolejność etapów (§3, §3c, §16b)
 
 W jednej rundzie:
-1. **Operator** wykonuje dispatch (pomiar PRZED, zmiany, pomiar PO). Od drugiej rundy dostaje ustalenia Final Control jako poprawkę.
+1. **Operator** wykonuje dispatch (pomiar PRZED, zmiany, pomiar PO). Od drugiej rundy dostaje ustalenia Final Control jako poprawkę (przy `start: "operator"` z `startRound` > 1 — przez `operatorBrief`).
 2. **Evaluator** ocenia commit w świeżym worktree i wydaje ponumerowane ustalenia (`findings`).
 3. Gdy lista `findings` Evaluatora jest niepusta (także przy `PASS-WITH-NOTES`) albo Evaluator zgłosi `FAIL`, **Obrona** (ten sam model co Operator) odpowiada na każdy zarzut osobno (`PRZYJMUJĘ` / `ODRZUCAM` / `DO DECYZJI CZŁOWIEKA`) z dowodem z wytworu i naprawia to, co przyjęła, w tej samej rundzie (§3c pkt 1-2). Brak odpowiedzi na zarzut liczy się jak `PRZYJMUJĘ`. Pusta lista idzie od razu do Final Control. `FAIL` albo `defenseNeeded: true` bez żadnego ustalenia daje wynik `BLOCK` (nic do obrony ani naprawy).
-4. **Final Control** dostaje zarzuty i odpowiedzi Obrony ponumerowane tym samym numerem, bez etykiet ról, i orzeka per zarzut (NAPRAW / ODDAL / DO DECYZJI CZŁOWIEKA). Do FC idzie treść odpowiedzi, nie `summary` Obrony.
+4. **Final Control** dostaje wyłącznie zarzuty i odpowiedzi Obrony, ponumerowane tym samym numerem, bez etykiet ról i bez wskazania autora, oraz ścieżkę własnego raportu. Nie dostaje katalogu raportów ani nazw raportów innych etapów (R2-1, §3c pkt 3). Orzeka per zarzut (NAPRAW / ODDAL / DO DECYZJI CZŁOWIEKA). Do FC idzie treść odpowiedzi, nie `summary` Obrony.
 5. `PASS` albo `PASS-WITH-NOTES` daje wynik `READY_FOR_INTEGRATION` (integracja i deploy nie są częścią skryptu).
-6. `FAIL` Final Control zaczyna następną rundę od **Operatora** (z ustaleniami FC), potem Evaluator, bez wracania do Obrony.
+6. `FAIL` Final Control z konkretnymi ustaleniami zaczyna następną rundę od **Operatora** (z ustaleniami FC), potem Evaluator, bez wracania do Obrony. `FAIL` Final Control bez ustaleń daje wynik `BLOCK`, nie kolejną rundę „wykonaj dispatch w całości” (R2-2).
 7. `DECISION_REQUIRED` albo `BLOCK` w dowolnym etapie kończy pętlę tym wynikiem.
-8. Po 5 rundach wynik to `LIMIT-5-EXCEEDED`.
+8. Limit to 5 rund bezwzględnie: po rundzie 5 wynik to `LIMIT-5-EXCEEDED`, a rundy zużyte w poprzednich przebiegach liczą się do limitu (przez `startRound`).
+
+Numeracja ustaleń (R2-4): każde ustalenie to pozycja numerowana `1.`/`1)`. Wiersz bez numeru w liście z numerami, albo wcięty wiersz, jest kontynuacją poprzedniej pozycji, więc ustalenie wielowierszowe ma jeden numer. Bez żadnych numerów każdy niepusty wiersz to osobny zarzut. Ta sama numeracja idzie do Obrony i do FC, dzięki czemu numer odpowiedzi = numer zarzutu.
+
+## Numeracja raportów
+
+Nazwa raportu to `NN-etap-rR.md`, gdzie `R` to numer rundy bezwzględnej, a `NN = 10 + 4·(R−1) + krok` (krok: Operator 0, Evaluator 1, Obrona 2, Final Control 3). Rundy 1 i 2 dają więc `10`–`13` i `14`–`17`. Numer zależy od rundy, a nie od liczby wpisów w bieżącym przebiegu, więc wznowienie z `startRound` nie nadpisuje raportów poprzednich rund (R2-3). Obrona bez Evaluatora (`start: "obrona"`) w rundzie 2 zapisuje `16-obrona-r2.md`.
 
 Wynik skryptu: `{ id, result, commit, history }`. `history` zawiera statusy i pełne treści raportów (`report`) każdego etapu; ta sama treść jest w pliku `reportPath`.
 
@@ -58,6 +66,9 @@ Wynik skryptu: `{ id, result, commit, history }`. `history` zawiera statusy i pe
 
 - `start: "evaluator"` + `opCommit` — ocena istniejącego commita bez Operatora.
 - `start: "obrona"` + `defenseBrief` (+ opcjonalnie `opCommit`) — Obrona na podanych ustaleniach, potem FC w tej samej rundzie; bez Operatora i Evaluatora.
+- `start: "operator"` + `startRound` + `operatorBrief` — kolejna runda po FAIL Final Control: Operator dostaje ustalenia FC, potem Evaluator i reszta etapów.
+
+We wszystkich wariantach `startRound` podaje numer rundy, od której zaczyna się przebieg (domyślnie 1). Po przebiegu, który zakończył się `FAIL` albo `LIMIT-5-EXCEEDED`, numer kolejnej rundy to numer ostatniej zużytej rundy plus 1 (limit i tak kończy się na rundzie 5).
 
 ## Przykład args — temat nie-3D (process, CI, narzędzia)
 
@@ -126,4 +137,6 @@ Prawdziwego przebiegu Workflow nie zastępuje ani test, ani atrapa: po Final Con
 
 Do `WORK` i `VERDICT` dodano pole `report` (pełna treść raportu, wymagane). Powód: K6 dispatchu, czyli treść raportu ma wrócić w wyniku, gdy plik się nie zapisze.
 
-Do `WORK` dodano pole `odpowiedzi` (opcjonalne, wypełnia je Obrona): odpowiedź na każdy zarzut ponumerowana tym samym numerem co zarzut, z PRZYJMUJĘ / ODRZUCAM / DO DECYZJI CZŁOWIEKA i dowodem. Powód: §3c pkt 2-3 i dispatch K5. Wcześniej FC dostawał `summary` (streszczenie zmian), a nie odpowiedzi na zarzuty. Pozostałe pola schematów i role bez zmian.
+Do `WORK` dodano pole `odpowiedzi` (opcjonalne, wypełnia je Obrona): odpowiedź na każdy zarzut ponumerowana tym samym numerem co zarzut, z PRZYJMUJĘ / ODRZUCAM / DO DECYZJI CZŁOWIEKA i dowodem. Powód: §3c pkt 2-3 i dispatch K5. Wcześniej FC dostawał `summary` (streszczenie zmian), a nie odpowiedzi na zarzuty.
+
+Runda 2 (R2-1…R2-5) nie zmienia pól schematów. Zmieniono opis pola `findings` w `VERDICT` (pozycje numerowane, kontynuacja wcięta), żeby Evaluator nie rozbijał ustaleń wielowierszowych. Zmieniono prompt FC (bez katalogu raportów i nazw raportów innych etapów, R2-1). Pozostałe pola schematów i role bez zmian.
