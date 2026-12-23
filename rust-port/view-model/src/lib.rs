@@ -36,6 +36,7 @@ pub mod owners;
 pub mod root;
 pub mod territory_ranges_view;
 pub mod tile_yield;
+pub mod unit_card;
 pub mod units;
 pub mod validate;
 
@@ -69,7 +70,13 @@ pub use tile_yield::{
     HexResourceProductionDto, HexYieldDeltaDto, HexYieldDto, HexYieldPartDto, HexYieldPartKind,
     HexYieldValuesDto,
 };
+pub use unit_card::{
+    UnitCardBadgesDto, UnitCardCombatDisplayDto, UnitCardDto, UnitCardVitalsDto,
+    GAP_PANCERZ_BONUS_PROC,
+};
 pub use units::{
     FieldPowerDto, FieldPowerQueryDto, StackViewDto, StackVitalsDto, UnitFieldPowerDto, UnitViewDto,
 };
-pub use validate::{validate_field_power, validate_hex_yield, validate_map, ViewError};
+pub use validate::{
+    validate_field_power, validate_hex_yield, validate_map, validate_unit_card, ViewError,
+};

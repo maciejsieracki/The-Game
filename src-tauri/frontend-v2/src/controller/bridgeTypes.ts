@@ -22,7 +22,15 @@
  * Zagnieżdżone DTO bitwy (akcje, ramka, scena startu, wynik zdobycia) są nieprzezroczyste —
  * konsument to renderer Rust (`renderer/src/battle/playback.rs`), nie panele TS.
  */
-import type { FieldPowerDto, HexCoord, MapViewDto, RenderLayersDto, RenderLayersPayloadDto } from '../viewmodel/types';
+import type {
+  FieldPowerDto,
+  HexCoord,
+  MapViewDto,
+  RenderLayersDto,
+  RenderLayersPayloadDto,
+  UnitCardBadgesDto,
+  UnitCardCombatDisplayDto,
+} from '../viewmodel/types';
 // Tylko typ (znika po kompilacji); `newGameCatalog.ts` NIE importuje `bridgeTypes.ts`, więc brak cyklu.
 import type { NewGameCatalogDto } from './newGameCatalog';
 
@@ -81,6 +89,15 @@ export type EngineCommand =
    * `tileYield`. Heks poza mapą = błąd `engine_rejected`.
    */
   | { kind: 'get_tile_yield'; q: number; r: number }
+  /**
+   * `GetUnitCard { unit_id: u64 }` (R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223): karta jednostki gracza-człowieka
+   * (web `unitCardCombatFor`, `main.ts:33134`). Odpowiedź: `State` (stan bez zmian) + `unitCard`. Jednostka obca dostaje
+   * kartę tylko wtedy, gdy silnik pokazuje ją aktywnemu fotelowi według reguły mgły (przy wyłączonej mgle każda).
+   * Nieznane id i jednostka obca ukryta we mgle dają ten sam błąd `engine_rejected`. Jednostka obca bez wpisu na mapie
+   * jest przy włączonej mgle ukryta tak samo (nie leży w żadnym widocznym heksie); własna jednostka aktywnego fotela
+   * jest zawsze odpowiadana.
+   */
+  | { kind: 'get_unit_card'; unit_id: number }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -140,6 +157,34 @@ export interface UnitFieldPowerDto {
 /** `FieldPowerQueryDto` (camelCase): jeden wpis na każde żądane id, w kolejności żądania. */
 export interface FieldPowerQueryDto {
   units: UnitFieldPowerDto[];
+}
+
+// ─── Odpowiedź GetUnitCard (view-model/src/unit_card.rs) ─────────────────────
+
+/**
+ * `UnitCardDto` z mostu (camelCase, `deny_unknown_fields`): karta jednostki = wartości bojowe, odznaki, żywotność
+ * i luki. NIE jest podzbiorem `UnitCardDto` z `viewmodel/types.ts`: ma pole `gaps`, którego tam nie ma, a nie niesie
+ * pól `label`, `category`, `owner`, `power`, `status`, `displayName`, `buildingBonusLabel` (poza zakresem
+ * R3D-D3-KARTA; kandydaci D6).
+ */
+export interface UnitCardBridgeDto {
+  unitId: number;
+  unitType: string;
+  combat: UnitCardCombatDisplayDto;
+  badges: UnitCardBadgesDto;
+  vitals: UnitCardVitalsBridgeDto;
+  /** Wpisy luk: wartości, których stan silnika nie niesie (dziś `pancerzBonusProc`). Pusta = pełne dane. */
+  gaps: string[];
+}
+
+/** `UnitCardVitalsDto` (camelCase): żywotność i ruch karty (`mov` = `movMax` stosu, `rng` = web `zasieg`). */
+export interface UnitCardVitalsBridgeDto {
+  hp: number;
+  hpMax: number;
+  ruchLeft: number;
+  ruchMax: number;
+  mov: number;
+  rng: number;
 }
 
 // ─── Odpowiedź GetTileYield (view-model/src/tile_yield.rs) ───────────────────
@@ -336,6 +381,11 @@ export interface EngineBridgeResponse<S = unknown> {
    * camelCase) → `?:`. Tylko odpowiedź `get_tile_yield`.
    */
   tileYield?: HexYieldDto;
+  /**
+   * R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: Rust `BridgeResponse.unit_card: Option<UnitCardDto>` (camelCase)
+   * → `?:`. Tylko odpowiedź `get_unit_card`.
+   */
+  unitCard?: UnitCardBridgeDto;
 }
 
 // ─── Budowniczowie komend (D-411-1, D-411-2) ─────────────────────────────────
@@ -413,6 +463,17 @@ export function getTileYield(q: number, r: number): Extract<EngineCommand, { kin
     }
   }
   return { kind: 'get_tile_yield', q, r };
+}
+
+/**
+ * `GetUnitCard { unit_id }` (R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223). `unit_id` musi być nieujemną liczbą
+ * całkowitą (serde `u64`): ułamki, liczby ujemne i wartości poza bezpiecznym zakresem JS są odrzucane.
+ */
+export function getUnitCard(unitId: number): Extract<EngineCommand, { kind: 'get_unit_card' }> {
+  if (!Number.isSafeInteger(unitId) || unitId < 0) {
+    throw new RangeError(`get_unit_card: unit_id musi być nieujemną liczbą całkowitą (u64), dostałem ${String(unitId)}`);
+  }
+  return { kind: 'get_unit_card', unit_id: unitId };
 }
 
 /** `LoadGame { save }` — `save` to tekst JSON zapisu (odpowiedź `saveGame` komendy `SaveGame`). */
