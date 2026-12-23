@@ -65,3 +65,10 @@ R2-5. README zaktualizowane o R2-1…R2-4.
 Korekta sekcji BRAMKI: zwykłe node --check na pliku .js w Node 22.24 przechodzi (fałszywie), a nie odrzuca; bramką jest wariant po opakowaniu.
 Trailery w tym repo: „Co-Authored-By: Claude <noreply@anthropic.com>” (bez nazwy modelu, dyspozycja orkiestratora) i Claude-Session.
 Pozostałe kryteria K1–K10 bez zmian. Prowadzi je ta sama gałąź i to samo ID; to runda 2, licznik nie jest zerowany.
+
+## DOPISEK — RUNDA 3/5 (2026-12-23, przyjęty od orkiestratora)
+Operator r2 oddał c817a5084; przebieg zatrzymał dział przed oceną Evaluatora, żeby dołączyć zgłoszenia D2/D5/D6. Każda uruchomiona próba Operatora zużywa rundę (§3), więc to runda 3. Orkiestrator zaakceptował rozstrzygnięcie R2-1.
+R3-1. FC PASS-WITH-NOTES z defenseNeeded=true NIE kończy się jako READY_FOR_INTEGRATION (§3b): READY tylko przy PASS albo PASS-WITH-NOTES z defenseNeeded=false. W przeciwnym razie, jak przy FAIL z FC, następna runda zaczyna się od poprawki (te same ustalenia FC w prompcie), potem Evaluator. PASS z defenseNeeded=true oraz defenseNeeded=true bez ustaleń → BLOCK. Testy.
+R3-2. Brak raportu roli to błąd etapu, dla każdej roli, w tym Evaluatora i FC: reportPath różny od zleconej ścieżki albo puste pole report → wynik z czytelną nazwą błędu, rolą i rundą, bez READY_FOR_INTEGRATION; treść z pola report (jeśli jest) zostaje w history. Skrypt nie ma dostępu do dysku, więc README podaje działowi komendę sprawdzającą istnienie plików przed pushem -fc. Testy.
+R3-3. README i komentarze zgodne z R3-1 i R3-2.
+R2-1…R2-5 oraz K1–K10 nadal obowiązują i podlegają ocenie Evaluatora.
