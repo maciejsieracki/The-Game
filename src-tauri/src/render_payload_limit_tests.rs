@@ -3,9 +3,9 @@
 //!
 //! Measured states of one game:
 //! * `start`: right after `create_session`;
-//! * `late`: `found_first_city` + [`LATE_TURNS`] x `advance_turn`, fog off, so all 48-49 cities, all units and
-//!   the territory are sent. The session state stops growing long before that: 600 turns gave the same size to
-//!   a few bytes (report of the topic);
+//! * `late`: `found_first_city` + [`LATE_TURNS`] x `advance_turn`, fog off, so all cities (48-49 with
+//!   the default settings, 62-64 with [`dense_wizard`]), all units and the territory are sent. The session
+//!   state stops growing long before that: 600 turns gave the same size to a few bytes (report of the topic);
 //! * `late SYNTHETIC`: the `late` state + an improvement on every land hex, roads on three hexes in four,
 //!   some fishing boats, cities of population [`SYNTHETIC_POPULATION`] (the largest territory radius). The
 //!   engine has no command that builds improvements or grows cities yet, so no game produces this state.
@@ -24,11 +24,12 @@ use std::time::Instant;
 /// Limit of the whole response for every world type (orchestrator decision 2026-12-23).
 const TOTAL_LIMIT: usize = 500_000;
 /// Limits of single parts. The total has room for the loss of one encoding (rivers as `{q, r}` cost about
-/// 104 kB more on the islands), so the total alone would not notice it. Largest measured value in brackets.
-const HEX_STATE_LIMIT: usize = 230_000; // 172 852, continents, 80 % land, synthetic
-const RIVERS_LIMIT: usize = 90_000; // `rivers` + `riverRenderPaths`: 65 832, islands 13732
-const RIVER_EDGES_LIMIT: usize = 60_000; // 45 655, islands 13732
-const TERRITORY_LIMIT: usize = 70_000; // 51 929, islands, 80 % land, synthetic
+/// 104 kB more on the islands), so the total alone would not notice it. The comments give the largest value
+/// measured in the topic, including the sweep of wizard settings described at [`dense_wizard`].
+const HEX_STATE_LIMIT: usize = 230_000; // 181 248, continents 7, dense wizard, synthetic
+const RIVERS_LIMIT: usize = 90_000; // `rivers` + `riverRenderPaths`: 68 127, islands 13732, 50 % land, 64 cities
+const RIVER_EDGES_LIMIT: usize = 60_000; // 46 004, the same islands
+const TERRITORY_LIMIT: usize = 70_000; // 63 704, continents 13732, forest medium, relief low, synthetic
 const LATE_TURNS: u32 = 60;
 const SYNTHETIC_POPULATION: u32 = 30;
 
@@ -169,6 +170,8 @@ fn check_world(world: World, seed: u32, wizard: &str, extra: serde_json::Value) 
         }
     };
 
+    let count = |key: &str, default: u64| extra[key].as_u64().unwrap_or(default);
+    let wanted_cities = count("civTypesCount", 7) * (1 + count("cityStatesCount", 6));
     let (engine, generation) = new_session_with(world, "Normalny", seed, extra);
     let (map, frame) = compose(&engine, generation);
     check("start", &map, &frame);
@@ -186,7 +189,12 @@ fn check_world(world: World, seed: u32, wizard: &str, extra: serde_json::Value) 
     assert!(state.turn > LATE_TURNS);
     let (late, late_generation) = fog_off(state.clone());
     let (map, frame) = compose(&late, late_generation);
-    assert!(frame.cities.len() >= 40, "{name}: a world full of cities");
+    // The generator may find no place for a city or two (Earth).
+    assert!(
+        frame.cities.len() as u64 + 2 >= wanted_cities,
+        "{name}: a world full of cities, got {} of {wanted_cities}",
+        frame.cities.len()
+    );
     check("late", &map, &frame);
 
     improve_everything(&mut state);
@@ -219,13 +227,17 @@ fn defaults() -> serde_json::Value {
     serde_json::json!({})
 }
 
-/// The wizard settings that give the most land, rivers, deposits and forest.
+/// The wizard settings of the largest response. Cities: the wizard allows at most 8 civilizations on this map
+/// (Bronze and Iron, `e-start-params.json`) x (1 capital + 7 city-states) = 64. The rest comes from a sweep
+/// (report of the topic): Bronze is about 1 kB above Iron, and less forest means more improved open hexes, so
+/// `forest: low` is above `high` in the synthetic state. The sweep did not cover every combination and seed.
 fn dense_wizard() -> serde_json::Value {
     serde_json::json!({
+        "epoch": "Epoka Brązu", "epochId": "braz", "civTypesCount": 8, "cityStatesCount": 7,
         "landFractionPercent": 80,
         "advanced": {"landFractionPercent": 80, "landFractionCustom": true},
         "worldDensity": {
-            "resources": "high", "rivers": "high", "desert": "medium", "forest": "high", "relief": "high"
+            "resources": "high", "rivers": "high", "desert": "medium", "forest": "low", "relief": "high"
         }
     })
 }
@@ -259,8 +271,9 @@ slow! {
     payload_limit_continents_seed_2026: CONTINENTS, 2026, "", defaults();
     payload_limit_pangea: PANGEA, 13_732, "", defaults();
     payload_limit_earth: EARTH, 13_732, "", defaults();
-    payload_limit_islands_dense_wizard: ISLANDS, 13_732, " 80% land, dense", dense_wizard();
-    payload_limit_continents_dense_wizard: CONTINENTS, 13_732, " 80% land, dense", dense_wizard();
-    payload_limit_pangea_dense_wizard: PANGEA, 13_732, " 80% land, dense", dense_wizard();
-    payload_limit_earth_dense_wizard: EARTH, 13_732, " 80% land, dense", dense_wizard();
+    payload_limit_islands_dense_wizard: ISLANDS, 13_732, " dense wizard", dense_wizard();
+    payload_limit_continents_dense_wizard: CONTINENTS, 13_732, " dense wizard", dense_wizard();
+    payload_limit_continents_dense_wizard_seed_99: CONTINENTS, 99, " dense wizard", dense_wizard();
+    payload_limit_pangea_dense_wizard: PANGEA, 13_732, " dense wizard", dense_wizard();
+    payload_limit_earth_dense_wizard: EARTH, 13_732, " dense wizard", dense_wizard();
 }

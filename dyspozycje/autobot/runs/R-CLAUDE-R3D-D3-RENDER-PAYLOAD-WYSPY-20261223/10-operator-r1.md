@@ -7,7 +7,7 @@ GOAL: Odpowiedź render_session przy 168x120 mieści się w 500 000 B dla każde
 
 ## Najważniejsze
 
-1. Cel osiągnięty we wszystkich 42 zmierzonych stanach. Największy ma 383 427 B (stan syntetyczny), zapas 116 573 B (23 % limitu). Największy stan z komend silnika ma 252 046 B, zapas 247 954 B.
+1. Cel osiągnięty we wszystkich zmierzonych stanach. Największy ma 436 730 B (stan syntetyczny, Kontynenty 99, kreator maks.), zapas 63 270 B (13 % limitu). Największy stan z komend silnika ma 284 027 B, zapas 215 973 B. (Sprostowane w Obronie r1; wcześniej podano 383 427 B i 252 046 B dla kreatora poniżej jego maksimum. Szczegóły w `12-obrona-r1.md`.)
 2. Sam wariant V2 nie wystarczał. Mieścił stany z gry (najwięcej 369 289 B), ale nie stan syntetyczny z ulepszeniami i drogami: Wyspy / 13732 miały 1 047 818 B, bo słownik urósł do ok. 3 500 wpisów. Dlatego układ idzie dalej niż V2 (niżej).
 3. **Do zrobienia przed integracją, poza moją allowlistą:** krok CI `harness:mapa-duza` jest czerwony. Był czerwony już na bazie (po D3-8), a po tej zmianie kończy się błędem formatu. Sprawdzona poprawka jest w `10a-pomiary-i-latka.md`.
 
@@ -41,21 +41,21 @@ Pełna tabela 42 stanów z podziałem na pola jest w `10a-pomiary-i-latka.md`. C
 | Kontynenty | 350 756 → 109 463 | 439 263 → 171 738 | 1 347 588 → 268 925 |
 | Pangea | 407 910 → 107 483 | 495 993 → 169 519 | 2 098 025 → 285 649 |
 | Ziemia | 141 558 → 47 474 | 229 672 → 109 138 | 774 882 → 189 039 |
-| Wyspy, kreator maks. | 714 278 → 159 819 | 802 683 → 221 814 | 2 909 292 → 352 994 |
-| Kontynenty, kreator maks. | 811 883 → 190 407 | 900 070 → 252 046 | 3 006 797 → 383 427 |
-| Pangea, kreator maks. | 729 935 → 161 933 | 817 060 → 223 464 | 2 908 557 → 345 438 |
-| Ziemia, kreator maks. | 168 274 → 50 805 | 254 668 → 111 411 | 794 409 → 189 804 |
+| Wyspy, kreator maks. | 439 594 → 136 698 | 553 843 → 217 443 | 2 761 776 → 387 816 |
+| Kontynenty, kreator maks. | 533 443 → 167 263 | 648 095 → 248 337 | 2 864 351 → 421 744 |
+| Pangea, kreator maks. | 454 346 → 137 141 | 569 305 → 218 406 | 2 771 203 → 381 266 |
+| Ziemia, kreator maks. | 122 620 → 49 578 | 231 819 → 127 565 | 788 061 → 214 375 |
 
-Seedy 7, 99 i 2026, największa wartość po zmianie: Wyspy 367 879 B, Kontynenty 267 979 B (oba syntetyczne).
+Seedy 7, 99 i 2026 z ustawieniami domyślnymi, największa wartość po zmianie: Wyspy 367 879 B, Kontynenty 267 979 B (oba syntetyczne).
 
 Pola, Wyspy / 13732, późna gra: `hexState` 279 653 → 42 197, `rivers` 104 599 → 43 516, `riverEdges` 134 001 → 45 655, `riverRenderPaths` 65 083 → 22 316, `territory` 40 111 → 14 005, reszta 77 427 bez zmian.
 
 Definicje stanów:
-- **Późna gra:** `found_first_city`, 60 razy `advance_turn`, mgła wyłączona, 48-49 miast. Miasta, jednostki i tury są z komend silnika. Mgłę wyłącza test przez publiczne API sesji, bo most nie ma takiej komendy. 60 tur wystarcza: w osobnym pomiarze starym koderem na ośmiu mapach różnica między turą 50 a 600 wynosiła najwyżej 2 B.
-- **Późna SYNTETYCZNA, nie z gry:** poprzedni stan plus ulepszenie na każdym lądowym heksie, drogi na około 3/4 z nich, łodzie rybackie i miasta o ludności 30 (największy promień terytorium). Pole `improvementKey` test dopisuje w DTO, bo silnik go jeszcze nie wypełnia. Silnik nie ma dziś komend budowy ulepszeń ani wzrostu miast. Powstaje 1 717 do 3 692 różnych heksów.
-- **Kreator maks.:** ląd 80 %, rzeki, złoża, las i rzeźba na "high".
+- **Późna gra:** `found_first_city`, 60 razy `advance_turn`, mgła wyłączona, 48-49 miast (62-64 w kreatorze maks.). Miasta, jednostki i tury są z komend silnika. Mgłę wyłącza test przez publiczne API sesji, bo most nie ma takiej komendy. 60 tur wystarcza: w osobnym pomiarze starym koderem na ośmiu mapach różnica między turą 50 a 600 wynosiła najwyżej 2 B.
+- **Późna SYNTETYCZNA, nie z gry:** poprzedni stan plus ulepszenie na każdym lądowym heksie, drogi na około 3/4 z nich, łodzie rybackie i miasta o ludności 30 (największy promień terytorium). Pole `improvementKey` test dopisuje w DTO, bo silnik go jeszcze nie wypełnia. Silnik nie ma dziś komend budowy ulepszeń ani wzrostu miast. Powstaje 1 717 do 4 692 różnych heksów.
+- **Kreator maks.:** ląd 80 %, rzeki, złoża i rzeźba na "high", las na "low", epoka Brąz, 8 cywilizacji i 7 miast-państw. Uzasadnienie wyboru w `12-obrona-r1.md`.
 
-Obliczenie, nie pomiar: najgorsza teoretyczna mgła (80 641 B) dodana do największego stanu daje 464 059 B, nadal poniżej limitu.
+Obliczenie, nie pomiar: najgorsza teoretyczna mgła (80 641 B) dodana do największego stanu daje 517 362 B, czyli **ponad limit** (wcześniejsze 464 059 B było zaniżone). Taki stan nie powstaje: ta mgła zmienia się na każdym heksie. Największa zmierzona mgła ma 5 579 B w grze i 14 508 B z odkryciem całego lądu.
 
 Czas, Wyspy / 13732, ten sam test bez innych obciążeń, kompilacja testowa (koder i JSON / JSON i dekoder):
 
