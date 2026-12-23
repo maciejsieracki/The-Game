@@ -59,6 +59,16 @@
 //! - `hills`: improvements on `Wzgorza` hexes without terraces
 //!   (`keepsReliefUnderImprovement`, `preservesHillRelief`).
 //!
+//! Later scenes, one topic each (all with ROI):
+//! - `cities-size` (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223): six cities of
+//!   different population and era ([`CITIES_SIZE`]), one ROI per city model;
+//! - `units_era` / `units_era_b` / `units_era_c`
+//!   (R-CLAUDE-R3D-JEDNOSTKI-ERA-20261223): four unit types per era;
+//! - `clouds_low` / `clouds_medium` (R-CLAUDE-R3D-CHMURY-PRESET-20261223):
+//!   `clouds` with the scene's own quality ([`cloud_scene_preset`]);
+//! - `shore` (R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223): shallow hexes between
+//!   the sea and dry land.
+//!
 //! Scenes of R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223 (all with ROI):
 //! - `wonders` / `wonders_b` / `wonders_c` / `wonders_d`: the 19 world wonders of pin
 //!   `wonders.json` plus one ruin (`WONDERS`), 5 per scene on flat hexes 2
@@ -1467,6 +1477,9 @@ fn river_overlay(
 /// only. They set `webOnlyAllowed` in `scene.json`: `checkDrawOrder` of
 /// `entry.ts` then does not fail on a web object without a Rust counterpart, so
 /// that the ROIs decide. In any other run such an object is an error.
+/// `WEB_COMPARE_WRONG_COLOR`, `_WRONG_RELATION` and `_WRONG_FACING` are not
+/// listed: they keep the renderOrder and sort point of every object, so the
+/// order is checked there in full.
 const CHANGED_OBJECTS_ENV: [&str; 5] = [
     "WEB_COMPARE_NO_RIVERS",
     "WEB_COMPARE_DROP_OBJECT",

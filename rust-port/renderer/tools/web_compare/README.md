@@ -64,7 +64,7 @@ diagnosis: the metrics are printed, the scene FAILs.
 
 Why: SwiftShader breaks 0.90 against llvmpipe on a small object without any
 Rust (see "Small objects in high"). In high no frame metric of the 24
-scenes is worse on llvmpipe. 53 of the 191 ROIs have at least one worse
+scenes of that measurement is worse on llvmpipe. 53 of their 191 ROIs have at least one worse
 metric (unrounded values), all within the thresholds: 29 in `clouds` (SSIM
 only, by at most 0.0022) and 24 in the other scenes, two of them by less than
 0.00004 SSIM (`borders` border0@9,8>8,9, `hills` hill@14,12), five in the
@@ -90,8 +90,9 @@ exceptions listed there.
 
 ## Measurement (2026-12-23, Mesa 25.2.8, Chromium 159, 640 × 400)
 
-Every value is MAE / BAD% / SSIM, from one run on the same base (after
-DEKOR-PARYTET); the worst ROI is the one with the lowest SSIM. Older tables
+Every value is MAE / BAD% / SSIM; all rows were measured again in one run per
+quality with all 42 scenes in the list; the worst ROI is the one with the
+lowest SSIM. Older tables
 of this file (2026-12-22) described earlier renderer states and were removed;
 they are in the git history. Two web runs of the same page give identical
 PNGs in both qualities.
@@ -121,12 +122,14 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 | wonders_b | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | wonder@10,10 0.37 / 0.72 / 0.9759 | PASS |
 | wonders_c | 0.12 / 0.15 / 0.9910 | 0.12 / 0.15 / 0.9910 | wonder@12,10 0.41 / 0.08 / 0.9775 | PASS |
 | wonders_d | 0.11 / 0.15 / 0.9912 | 0.11 / 0.15 / 0.9912 | wonder@12,5 0.13 / 0.22 / 0.9684 | PASS |
+| cities-size | 0.22 / 0.11 / 0.9934 | 0.22 / 0.11 / 0.9934 | city@12,5 0.46 / 0.48 / 0.9758 | PASS |
 | units_era | 0.14 / 0.15 / 0.9926 | 0.14 / 0.15 / 0.9926 | unit@15,7 0.89 / 0.75 / 0.9637 | PASS |
 | units_era_b | 0.14 / 0.15 / 0.9927 | 0.14 / 0.15 / 0.9927 | unit@15,7 0.80 / 0.54 / 0.9697 | PASS |
 | units_era_c | 0.14 / 0.15 / 0.9928 | 0.14 / 0.15 / 0.9928 | unit@15,7 0.80 / 0.59 / 0.9714 | PASS |
 | fog_edge | 0.30 / 0.44 / 0.9917 | 0.30 / 0.44 / 0.9917 | edge_visible_explored 0.35 / 0.39 / 0.9753 | PASS |
 | clouds_low | 0.21 / 0.20 / 0.9954 | 0.21 / 0.20 / 0.9954 | cloud@2#0 0.44 / 0.15 / 0.9783 | PASS |
 | clouds_medium | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | cloud@2#0 0.43 / 0.14 / 0.9786 | PASS |
+| shore | 0.11 / 0.08 / 0.9961 | 0.10 / 0.08 / 0.9960 | shore@12,14 0.21 / 0.29 / 0.9890 | PASS |
 | fog_objects | 0.11 / 0.10 / 0.9935 | 0.11 / 0.10 / 0.9935 | fog_object@7,4 0.48 / 0.60 / 0.9796 | PASS |
 | borders_multi | 0.16 / 0.13 / 0.9923 | 0.16 / 0.13 / 0.9923 | contact1-2@11,8>12,8 0.26 / 0.11 / 0.9733 | PASS |
 | unit_moved | 0.26 / 0.21 / 0.9928 | 0.26 / 0.21 / 0.9929 | unit_figure 2.00 / 2.36 / 0.9597 | PASS |
@@ -157,25 +160,24 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | wonders_b | 0.50 / 0.02 / 0.9896 | 0.49 / 0.02 / 0.9896 | wonder@10,10 1.52 / 0.00 / 0.9808 | PASS |
 | wonders_c | 0.46 / 0.02 / 0.9897 | 0.46 / 0.02 / 0.9897 | wonder@15,7 2.57 / 0.00 / 0.9572 | PASS |
 | wonders_d | 0.47 / 0.02 / 0.9894 | 0.47 / 0.02 / 0.9894 | wonder@10,10 1.67 / 0.04 / 0.9494 | PASS |
+| cities-size | 0.71 / 0.02 / 0.9882 | 0.71 / 0.02 / 0.9882 | city@15,7 2.10 / 0.15 / 0.9577 | PASS |
 | units_era | 0.63 / 0.03 / 0.9871 | 0.63 / 0.03 / 0.9871 | unit@12,5 1.63 / 0.12 / 0.9690 | PASS |
 | units_era_b | 0.63 / 0.03 / 0.9873 | 0.63 / 0.03 / 0.9873 | unit@15,7 1.36 / 0.03 / 0.9719 | PASS |
 | units_era_c | 0.63 / 0.02 / 0.9873 | 0.63 / 0.02 / 0.9873 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS |
 | fog_edge | 0.55 / 0.39 / 0.9886 | 0.55 / 0.39 / 0.9886 | edge_visible_explored 0.49 / 0.22 / 0.9932 | PASS |
-| clouds_low | 0.12 / 0.13 / 0.9978 | 0.12 / 0.13 / 0.9978 | cloud@2#0 0.21 / 0.10 / 0.9963 | FAIL (reference) |
-| clouds_medium | 0.14 / 0.11 / 0.9980 | 0.14 / 0.11 / 0.9980 | cloud@2#0 0.15 / 0.00 / 0.9975 | FAIL (reference) |
+| clouds_low | 0.12 / 0.13 / 0.9978 | 0.12 / 0.13 / 0.9978 | cloud@2#0 0.21 / 0.10 / 0.9963 | PASS |
+| clouds_medium | 0.14 / 0.11 / 0.9980 | 0.14 / 0.11 / 0.9980 | cloud@2#0 0.15 / 0.00 / 0.9975 | PASS |
+| shore | 0.50 / 0.01 / 0.9914 | 0.50 / 0.01 / 0.9913 | shore@15,14 0.96 / 0.00 / 0.9857 | PASS |
 | fog_objects | 0.34 / 0.04 / 0.9918 | 0.34 / 0.04 / 0.9918 | fog_object@7,4 1.42 / 0.12 / 0.9566 | PASS |
 | borders_multi | 0.78 / 0.03 / 0.9863 | 0.78 / 0.03 / 0.9863 | contact0-1@12,6>12,7 1.19 / 0.00 / 0.9695 | PASS |
 | unit_moved | 0.60 / 0.06 / 0.9884 | 0.60 / 0.06 / 0.9884 | unit_figure 3.08 / 0.41 / 0.9418 | PASS |
 | unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
 
-`clouds_low` and `clouds_medium` are not on the high list of CI
-(R-CLAUDE-R3D-D1-SCENY-4-20261223). They fix `renderQuality` low / medium in
-`scene.json`, and the web turns `antialias` on only at `high`, so the web frame
-has 0 samples and `reference.mjs` refuses it (expected 4); without
-`WEB_COMPARE_ANGLE` `render-web.mjs` already exits 3 there. The two rows above
-were measured on llvmpipe with the diagnostic `WEB_COMPARE_ANGLE=gl-egl`: frame
-and every ROI (34 and 87) are within the thresholds, so nothing but the missing
-MSAA fails. Their place is the medium step, where they pass.
+All 42 scenes of `run.sh --list-scenes` are on the high list of CI.
+`clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
+(see "Reference rasteriser"). The scenes without a row above have their results
+in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
+`worker_fields`.
 
 Negatives (`WEB_COMPARE_DROP_OBJECT=1`, first object missing in Rust only);
 every one is a FAIL (rc 1) by the ROI, while the whole frame still passes.
@@ -648,6 +650,37 @@ The units are small at this zoom (~15 px): the ROI catches a missing unit,
 not reliably a swapped variant of similar size; the variant itself is
 pinned by the K1 table test.
 
+## City size scene (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223)
+
+`cities-size`: the look of a city by population and era. The web picks era =
+`getEra(ownerId) ?? 1` and level = population clamped to 1–10
+(`render/cities.ts:517-518`), then the bronze model from era 2 on
+(`buildMiastoBraz`, Roman set for `rzym`, Greek set for every other
+civilisation), else the stone age model (`buildMiastoKamien`, size phase by
+level), `render/cities.ts:233-253`. Rust: `city_variant`
+(`models::cities::renderer`), table test
+`city_variant_follows_web_population_era_table`.
+
+Six cities on flat hexes, one owner each, so each has its own era
+(`scene.json` `cityEra` → `getEra`), close-up camera of `cities`:
+
+| ROI | owner | population = level | era | model |
+|---|---|---|---|---|
+| city@10,8 | 0 | 1 | 1 | stone age, small |
+| city@12,5 | 2 | 5 | 1 | stone age, medium |
+| city@13,10 | 4 | 9 | 1 | stone age, large |
+| city@15,7 | 1 | 10 | 2 | bronze age, Roman |
+| city@10,11 | 3 | 2 | 2 | bronze age, Greek |
+| city@12,2 | 5 | 6 | 2 | bronze age, Greek |
+
+One ROI per city, over the model only (`city:` batches, 31–52 x 26–46 px): with
+the stat badge in the box a wrong model stayed within the thresholds. Results in
+"Measurement". Negative (`WEB_COMPARE_DROP_OBJECT=1`): the first city drawn in
+Rust as era 2, level 10 instead of era 1, level 1; its ROI fails with 33.66 /
+46.74 / 0.1446 in medium and 33.36 / 47.32 / 0.1643 in high. The scene has no
+walls and no era 3 (the web falls back to the bronze model there); a wrong variant
+of the other five cities was not measured.
+
 ## Fog edge scene (R-CLAUDE-R3D-MGLA-KRAWEDZ-20261223)
 
 Web (pin `07d2fbd72`): the fog-of-war edge is a hard per-hex step, no
@@ -732,6 +765,21 @@ In `fog_objects` the object on the visible hex stays green by design. In
 frames; the first shows a sliver of a neighbouring band and fails only in some
 negatives. With the border of each state dropped in turn (medium), 32 of the 42
 ROIs fail at least once, in all 5 pairs; the other 10 stay green.
+
+Draw order (`checkDrawOrder`, see "River ROIs"), the same in both qualities:
+
+| scene | web objects | overlapping pairs | wrong | `webOnly` | `webOnly` with `_DROP_OBJECT` |
+|---|---|---|---|---|---|
+| `fog_objects` | 1 | 0 | 0 | 0 | 0 |
+| `borders_multi` | 9 | 32 | 0 | 0 | 2 |
+| `unit_moved` | 42 | 131 | 0 | 0 | 5 |
+| `unit_march` | 23 | 51 | 0 | 0 | 4 |
+
+The map objects of `fog_objects` are opaque, so the check has nothing to compare
+there. In the other three `WEB_COMPARE_DROP_OBJECT=1` leaves web objects without
+a Rust counterpart; `webOnlyAllowed` lets the scene go on to the ROIs, which
+fail it. The wrong colour, relation and facing move no sort point: the check
+runs in full there and passes, and the FAIL is again the ROIs'.
 
 The 1 px differences on the bars of the unit plates in medium are the
 rasteriser difference described under "Health bars of the unit plates".
@@ -883,7 +931,7 @@ pool / edge strips in the deep-sea colour, Rust frame only.
 | quality | ROI MAE (min–max) | ROI SSIM (min) | negative ROI SSIM (max) |
 |---|---|---|---|
 | medium | 0.12–0.21 | 0.9890 | 0.8638 (FAIL, MAE 25.5–26.2) |
-| high | 1.07–1.13 | 0.9826 | 0.8550 (FAIL, MAE 25.8–26.7) |
+| high | 0.96–1.14 | 0.9857 | 0.8588 (FAIL, MAE 25.9–26.8) |
 
 ## River ROIs (R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223)
 
@@ -936,7 +984,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 35 medium and 31 high scenes. Negative tests that
+wrong. `webOnly` is 0 in all 42 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. Rust objects without a web counterpart
@@ -955,7 +1003,7 @@ change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 - Labels (`units*`, `cities*`, `labels_*`): 0 wrong pairs. 2 objects per scene of
   `units`, `units_era*` and `labels_max`
   are `ambiguous` (two parts of one token with the same sort point); their mutual
-  order is not checked.
+  order is not checked. `unit_moved` and `unit_march` have 1 such object.
 - Fixed here: the port sorted by `z / w`, three r169 sorts by the clip `z` without
   the divide (`_vector4.z`, `WebGLRenderer.projectObject`). For a centre behind the
   eye plane (`w < 0`) the order was reversed: two pairs of clouds in `coast`.
