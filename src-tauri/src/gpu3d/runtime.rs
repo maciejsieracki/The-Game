@@ -20,7 +20,7 @@ use civ_renderer::gpu::{
 use serde::Serialize;
 
 use super::battle::{world_input_allowed, BattleOverlay};
-use super::camera::{CameraRig, WindowInput};
+use super::camera::{CameraRig, MarchPoint, WindowInput};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::present::{PresentOutcome, PresentPath, Presenter};
@@ -756,6 +756,26 @@ pub(crate) fn tick_move(
     }
 }
 
+/// [`World::reload`] plus the camera of the window: a new session gets its
+/// start view, a march order of the player focuses the hex the unit leaves
+/// ([`CameraRig::focus_march_start`]), any other refresh keeps the camera.
+fn reload_world(
+    world: &mut World,
+    rig: &mut CameraRig,
+    engine: &SharedEngine,
+    generation: u64,
+    now: f64,
+) -> Result<Option<String>, String> {
+    let before = world.scene.as_ref().and_then(MarchPoint::of);
+    let battle_error = world.reload(engine, generation, now)?;
+    if let Some(scene) = world.scene.as_ref() {
+        let (w, h) = scene.map_size();
+        rig.set_map_focus(w, h, generation, scene.start_focus());
+        rig.focus_march_start(before, MarchPoint::of(scene));
+    }
+    Ok(battle_error)
+}
+
 /// Reload of a test world (same generation = refresh) at `now`.
 #[cfg(test)]
 pub(crate) fn test_reload(
@@ -923,7 +943,9 @@ fn thread_main(args: ThreadArgs) {
         match plan {
             FramePlan::Exit => break 'frames,
             FramePlan::Idle | FramePlan::Present => {}
-            FramePlan::Reload { generation } => match world.reload(
+            FramePlan::Reload { generation } => match reload_world(
+                &mut world,
+                &mut rig,
                 &engine,
                 generation,
                 now.duration_since(started).as_secs_f64(),
@@ -935,10 +957,6 @@ fn thread_main(args: ThreadArgs) {
                     if let Some(e) = battle_error {
                         log_line(&format!("battle of session {generation} not shown: {e}"));
                         s.last_error = Some(e);
-                    }
-                    if let Some(scene) = world.scene.as_ref() {
-                        let (w, h) = scene.map_size();
-                        rig.set_map_focus(w, h, generation, scene.start_focus());
                     }
                     s.reloads += 1;
                     s.generation = Some(generation);
@@ -1147,6 +1165,117 @@ mod tests {
         );
         assert_eq!(state.size(), (800, 400));
         assert_eq!(state.plan(), FramePlan::Redraw);
+    }
+
+    /// Camera during and after a player move, like the web: one jump to the
+    /// hex the unit leaves when the march starts (`main.ts:31541`), then no
+    /// follow during the glide nor at its end; the zoom stays. Selection and
+    /// the end of turn move nothing.
+    #[test]
+    fn march_order_focuses_the_start_hex_and_the_glide_is_not_followed() {
+        use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
+        use civ_engine::domain::types::PositionDto;
+        use civ_renderer::pick::hex::{axial_to_world_f, HEX_R};
+
+        let engine: SharedEngine =
+            Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let send = |cmd: EngineCommand| {
+            engine
+                .lock()
+                .expect("engine lock")
+                .handle(BridgeRequest::new("gpu3d-march-camera", cmd))
+                .expect("command")
+                .response
+                .session_generation
+        };
+        let generation = send(EngineCommand::CreateSession {
+            params: Default::default(),
+        })
+        .expect("generation");
+        send(EngineCommand::FoundFirstCity { position: None });
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let frame = scene.last_frame().expect("frame").clone();
+        let unit = frame
+            .units
+            .iter()
+            .find(|u| u.owner_id == frame.viewer.owner_id && u.ruch_left > 0.0)
+            .expect("player unit with moves")
+            .clone();
+        let id = unit.id.get();
+        let mut world = test_world(scene);
+        let mut rig = CameraRig::new(1280, 800);
+        let mut state = LoopState::new(1280, 800);
+        let reload = |world: &mut World, rig: &mut CameraRig, now: f64| {
+            reload_world(world, rig, &engine, generation, now).expect("reload");
+        };
+        reload(&mut world, &mut rig, 0.0);
+        // The player looks elsewhere at a zoom of their own.
+        rig.apply(&WindowInput::FocusHex {
+            q: 3,
+            r: 4,
+            dist: Some(31.0),
+        });
+        let looked = rig.focus_state().expect("camera");
+
+        // Selecting the unit does not move the camera (`selectPlayerUnit`).
+        send(EngineCommand::SelectUnit { unit_id: id });
+        reload(&mut world, &mut rig, 1.0);
+        assert_eq!(rig.focus_state(), Some(looked), "selection moved the view");
+
+        let from = unit.hex;
+        let dest = test_scene(&world)
+            .last_frame()
+            .expect("frame")
+            .overlays
+            .reachable
+            .iter()
+            .copied()
+            .find(|h| *h != from)
+            .expect("reachable hex");
+        send(EngineCommand::MoveUnit {
+            unit_id: id,
+            destination: PositionDto::new(
+                u16::try_from(dest.q).expect("q"),
+                u16::try_from(dest.r).expect("r"),
+            ),
+            attack_unit_id: None,
+        });
+        reload(&mut world, &mut rig, 10.0);
+        let unit_hex = |world: &World| {
+            test_scene(world)
+                .last_frame()
+                .expect("frame")
+                .units
+                .iter()
+                .find(|u| u.id.get() == id)
+                .expect("unit")
+                .hex
+        };
+        assert_ne!(unit_hex(&world), from, "the engine moved the unit");
+        let (x, z) = axial_to_world_f(f64::from(from.q), f64::from(from.r), HEX_R);
+        let start = rig.focus_state().expect("camera");
+        assert!((start.x - x).abs() < 1e-9 && (start.z - z).abs() < 1e-9);
+        assert!((start.dist - looked.dist).abs() < 1e-12, "zoom kept");
+
+        // The glide and its end do not move the camera, and the player can
+        // pan away: later refreshes do not pull the view back.
+        let view = rig.view_proj();
+        for step in 1..40 {
+            let now = f64::from(step).mul_add(0.05, 10.0);
+            tick_move(&mut state, &mut world, now, |e| panic!("{e}"));
+            assert_eq!(rig.view_proj(), view, "camera follows the glide");
+        }
+        assert!(world.move_anim.is_none(), "glide ended");
+        rig.apply(&WindowInput::FocusHex {
+            q: 3,
+            r: 4,
+            dist: None,
+        });
+        reload(&mut world, &mut rig, 20.0);
+        assert_eq!(rig.focus_state(), Some(looked), "refresh moved the view");
+        send(EngineCommand::AdvanceTurn);
+        reload(&mut world, &mut rig, 21.0);
+        assert_eq!(rig.focus_state(), Some(looked), "end of turn moved it");
     }
 
     #[test]
