@@ -72,6 +72,19 @@ jobs:
       - name: Fokus kamery (cameraFocus.test.mjs)
         run: node --test src/controller/cameraFocus.test.mjs
 
+      # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
+      # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
+      - name: Harness i18n (PL <-> EN, jsdom)
+        run: npm run harness:i18n
+
+      - name: Typecheck harnessu i18n (tools/dom-harness)
+        run: npm run typecheck:harness
+
+      # Dowod, ze bramka i18n gryzie: 7 mutacji (uszkodzony klucz, brak wpiecia, tekst na sztywno) musi byc czerwonych.
+      # Polecenie konczy sie kodem 0 tylko wtedy, gdy kazda mutacja zostala wykryta (1 = harness przepuscil mutacje).
+      - name: Mutacje harnessu i18n (dowod czerwieni)
+        run: npm run harness:i18n:mutate
+
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}
         env:
