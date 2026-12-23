@@ -19,7 +19,8 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
 # Podzial na szybka czesc kontraktowa i probe nie jest wdrozony (wymaga decyzji orkiestratora).
 #
 # Probe kompiluje crate src-tauri wraz z zaleznosciami path: rust-port/client, engine,
-# renderer (assets/ wbudowane przez include_str!), i18n, view-model. Wyzwalacze obejmuja
+# renderer (assets/ wbudowane przez include_str!), i18n (locales/ z korzenia repo wbudowane
+# przez include_str! w rust-port/i18n/src/lib.rs), view-model. Wyzwalacze obejmuja
 # wszystkie z nich, bo zmiana w ktorejkolwiek moze zepsuc probe.
 
 "on":
@@ -33,6 +34,7 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
       - "rust-port/client/**"
       - "rust-port/renderer/**"
       - "rust-port/i18n/**"
+      - "locales/**"
       - ".github/workflows/bridge-contract.yml"
   push:
     paths:
@@ -44,6 +46,7 @@ name: Bridge contract (engine test, Tauri shell probe, frontend contract)
       - "rust-port/client/**"
       - "rust-port/renderer/**"
       - "rust-port/i18n/**"
+      - "locales/**"
       - ".github/workflows/bridge-contract.yml"
   workflow_dispatch:
 
