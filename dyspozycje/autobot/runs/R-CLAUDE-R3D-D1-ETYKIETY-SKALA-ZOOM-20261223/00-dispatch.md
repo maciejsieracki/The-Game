@@ -29,3 +29,8 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; progi bez zmian; bez gra/, src-tauri i engine; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji. Decyzja produktowa lub zmiana progu = DECISION_REQUIRED.
 ## ŚRODOWISKO
 Równolegle działają dwa inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-etykiety, nie zmieniaj cudzych katalogów ani procesów. Duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+## DOPISEK RUNDY 2 (po scaleniu z wip, 2026-12-23)
+Runda 1: Final Control PASS-WITH-NOTES na 3d77d9ac2 (baza c52d09bc2). Do gałęzi scalono wip de31cf52d5dd76351ec540a0a787d092a29e8fed; to jest teraz baza do oceny diffu (git diff de31cf52d5dd76351ec540a0a787d092a29e8fed HEAD). Konflikty w gpu_web_compare.rs, run.sh i README rozwiązano przez zachowanie obu stron: sceny z wip, potem sceny labels_*.
+Zadanie rundy: potwierdzić, że scalenie nie zgubiło żadnej sceny, ROI, negatywu ani sekcji żadnej ze stron (w tym presetów chmur i fog_edge), i zmierzyć pełne bramki dispatchu od nowa dla wszystkich scen, medium i high.
+Poza zakresem, zgłoszone orkiestratorowi: podłączenie nowych etykiet i reguł zoomu w src-tauri; gwiazdki weterana i dowódcy, odznaki Koszar i Kuźni, ikona właściciela na plakietce, obwódka generała.
