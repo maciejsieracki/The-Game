@@ -37,8 +37,13 @@ use super::save_load::{
 use super::siege_battle_apply::{self, ActiveSiegeBattle, SiegeBattleError, SiegeBattlePayload};
 use super::start_position::Overlay;
 use super::terrain::visibility::fog_view::ExploredByHuman;
+use super::turn_economy::economy_upkeep_p1::{
+    load_owner_storage_params, owner_resource_capacity_per_type, Difficulty as UpkeepDifficulty,
+};
+use super::turn_economy_advance::raw_econ_for_storage;
 use super::turn_economy_resources::apply_stolarnia_drewno_map_inflow;
 use super::turn_war_dipl_steps::apply_dipl_deltas_to_state;
+use super::turn_war_epoch::{empire_epoch_for_owner, game_start_era, owner_era_facts};
 use super::turn_war_inputs::HUMAN_OWNER_ID;
 use super::turn_war_inputs::{
     build_war_inputs, power_raw_for_owner, production_config, start_epoch_number,
@@ -1387,6 +1392,9 @@ pub enum PlayableError {
     GameAlreadyOver(VictoryResult),
     /// P6-ZWYCIESTWO-WIRING: wejscie warunkow zwyciestwa (moc, epoka) nie da sie zbudowac ze stanu.
     VictoryCheck(String),
+    /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K3, r2): cap magazynu wycinki (drewno) nie do wyliczenia ze stanu
+    /// (np. epoka wlasciciela bez wpisu); odrzucane, bez zgadywania zera ani braku limitu.
+    ResourceCapUnknown(String),
     /// R-RUSTPORT-P6-K5LOOP-WIRING-B-Q1 (D-WIRB-2): komenda mapy w trakcie bitwy oblezniczej (pin: scena zaslania mape,
     /// `main.ts:36940-37024`); stan bez zmian.
     SiegeBattleInProgress {
@@ -1430,6 +1438,9 @@ impl fmt::Display for PlayableError {
             ),
             Self::NoCityForReplace => {
                 formatter.write_str("unit replacement needs a city owned by the human player")
+            }
+            Self::ResourceCapUnknown(message) => {
+                write!(formatter, "wycinka: cap magazynu nieznany: {message}")
             }
             Self::ReplaceDifficultyUnknown(label) => {
                 write!(
@@ -2381,7 +2392,14 @@ impl PlayableGame {
             }
             // R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K3): tick wycinek na fazie Economy (web `main.ts:38710`).
             if entry.phase() == TurnPhase::Economy {
-                self.tick_hex_clearing();
+                // Blad wejscia capu magazynu (etykieta trudnosci) zanim cokolwiek zmieni wycinki: cofa to samo co blad fazy
+                // dyplomacji (kolejka, wojna, ekonomia), tura nie jest zaliczona.
+                if let Err(error) = self.tick_hex_clearing() {
+                    self.phase_queue = queue_before;
+                    self.state.war = war_before;
+                    self.state.economy = economy_before;
+                    return Err(error);
+                }
             }
             // R-RUSTPORT-P6-KAPITULACJA-Q1: blok N3 „TURA OBLEZENIA” (pin main.ts:38808-38872, `runWorldEndTurn`, po
             // ticku ekonomii) na fazie `SIEGE_TICK_PHASE` (= Economy): glod garnizonu, flaga kapitulacji,
@@ -3192,7 +3210,12 @@ impl PlayableGame {
     /// Web tick wycinek w turze (`main.ts:38710-38755`, faza Economy): wlasciciel-czlowiek dostaje plon
     /// (DREWNO przez `creditOwnerResourceStock`, nie Prace), a po wyczerpaniu tur heks traci wycinke i las
     /// (`finalizeHexClearing`, `main.ts:17008-17017`). Ten sam porzadek co web: `tickHexClearing` przed wpisem.
-    fn tick_hex_clearing(&mut self) {
+    fn tick_hex_clearing(&mut self) -> Result<(), PlayableError> {
+        if self.hex_clearing.is_empty() {
+            return Ok(());
+        }
+        // Cap magazynu liczony przed jakakolwiek zmiana wycinek (blad wejscia nie zostawia polowicznego ticku).
+        let cap = self.human_resource_cap()?;
         let mut index = 0;
         while index < self.hex_clearing.len() {
             let owner = self.hex_clearing[index].1.owner_id;
@@ -3213,7 +3236,7 @@ impl PlayableGame {
             };
             if grant > 0 {
                 let credit = self.wood_inflow(grant as f64);
-                self.credit_wood(owner, credit);
+                self.credit_wood(owner, credit, cap);
             }
             if expired {
                 let (_, st) = self.hex_clearing.remove(index);
@@ -3222,6 +3245,54 @@ impl PlayableGame {
                 index += 1;
             }
         }
+        Ok(())
+    }
+
+    /// Web `ownerResourceCap(cities, cityBuilt, humanOwnerId, data, _menuDifficulty, empireEpochForOwner(humanOwnerId))`
+    /// (`main.ts:38742-38747`): cap per typ surowca panstwa gracza. Wejscia: liczba Magazynow gracza (`stores`),
+    /// trudnosc z etykiety stanu (nieznana = blad), epoka czlowieka z `owner_era_facts` (`PlayableState` nie sledzi
+    /// awansu epoki czlowieka, wiec epoka startu; ta sama zasada co `owner_era` w budowie, zob. raport).
+    fn human_resource_cap(&self) -> Result<f64, PlayableError> {
+        let owner = PlayerId::new(HUMAN_OWNER_ID.unsigned_abs());
+        let magazyn_count = self
+            .state
+            .cities
+            .iter()
+            .filter(|city| city.owner_id == owner)
+            .filter(|city| {
+                self.state
+                    .stores
+                    .buildings_by_city
+                    .get(&city.id.get())
+                    .is_some_and(|built| built.iter().any(|name| name == "magazyn"))
+            })
+            .count() as f64;
+        let difficulty =
+            match replace_difficulty_of(&self.state.params.difficulty).map_err(|_| {
+                PlayableError::ResourceCapUnknown(format!(
+                    "etykieta trudnosci {:?} bez odpowiednika",
+                    self.state.params.difficulty
+                ))
+            })? {
+                Difficulty::Easy => UpkeepDifficulty::Easy,
+                Difficulty::Normal => UpkeepDifficulty::Normal,
+                Difficulty::Hard => UpkeepDifficulty::Hard,
+            };
+        let facts = owner_era_facts(&self.state);
+        let era = empire_epoch_for_owner(
+            HUMAN_OWNER_ID,
+            &facts,
+            game_start_era(&self.state.params.epoch_id),
+        )
+        .map_err(|error| PlayableError::ResourceCapUnknown(error.to_string()))?
+        .0;
+        let params =
+            load_owner_storage_params(&raw_econ_for_storage(Some(econ_params_raw())), difficulty);
+        Ok(owner_resource_capacity_per_type(
+            magazyn_count,
+            &params,
+            era,
+        ))
     }
 
     /// Web `applyStolarniaDrewnoMapInflow` (`main.ts:38717-38741`): plon wyrebu z progiem Stolarni czlowieka.
@@ -3250,9 +3321,9 @@ impl PlayableGame {
     }
 
     /// Web `creditOwnerResourceStock(cities, ownerId, 'drewno', credit, cap)` (`building_costs.rs`):
-    /// kredyt trafia do miasta wlasciciela o najmniejszym zapasie drewna. Cap magazynu pominiety
-    /// (`PlayableGame` nie ma wejsc magazynowych `ownerResourceCap`) - odnotowane w raporcie.
-    fn credit_wood(&mut self, owner: i64, amount: f64) {
+    /// kredyt trafia do miasta wlasciciela o najmniejszym zapasie drewna; `cap` = `human_resource_cap`
+    /// (web `drewnoCap`, `main.ts:38742-38747`), suma drewna wlasciciela nie przekracza go.
+    fn credit_wood(&mut self, owner: i64, amount: f64, cap: f64) {
         let owner_player = PlayerId::new(owner.unsigned_abs());
         let mut cities: Vec<StockCity> = self
             .state
@@ -3265,7 +3336,7 @@ impl PlayableGame {
                 surowce: self.state.economy.city_stock.get(&city.id.get()).cloned(),
             })
             .collect();
-        credit_owner_resource_stock(&mut cities, owner, "drewno", amount, None);
+        credit_owner_resource_stock(&mut cities, owner, "drewno", amount, Some(cap));
         for city in cities {
             if let (Some(stock), Ok(id)) = (city.surowce, city.id.parse::<u64>()) {
                 self.state.economy.city_stock.insert(id, stock);
@@ -4281,7 +4352,7 @@ mod clearing_city_tests {
         ));
         let mut previous = 0.0;
         for grant in &grants {
-            game.tick_hex_clearing();
+            game.tick_hex_clearing().expect("tick wycinki");
             let wood: f64 = game
                 .state
                 .economy

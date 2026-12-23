@@ -1093,8 +1093,9 @@ fn overlays_view(
             improvement_qualifying_hexes(bs, civ, key)
         })
     };
-    // Stan nie niesie `pendingImprovementsTurn` (`game/pending-improvements.ts:43`).
-    let undo: HashSet<String> = HashSet::new();
+    // `pendingImprovementsTurn.getUndoKeySet()` (`main.ts:16377`): wpisy tej tury wychodza z podswietlenia budowy
+    // (`filterBuildHighlightHexes`, `render/buildHighlight.ts:22-28`), heks zostaje klikalny do cofniecia.
+    let undo: HashSet<String> = turn_keys.pending_undo_keys.iter().cloned().collect();
     let sources = BuildHighlightSources {
         map_hexes: &order,
         is_in_start_reveal: &is_in_start_reveal,

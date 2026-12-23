@@ -29,13 +29,29 @@
 //! | Potwierdzenie usuniecia warstw/lasu (`needsConfirm`) | 16722 | ODROCZONE: decyzja wlasciciela (raport) |
 //! | Fort / posterunek / stadnina (rejestracja wezla, 50 koni) | 16735-16790 | ODROCZONE: `k1_fort_posterunek_stadnina_odroczone_bez_zmiany_stanu` |
 //! | Budowa wycinki przez AI (usuniecie lasu od razu) | 42934-42962 | NIEPORTOWANE: kandydat, bez kodu |
+//! | Cap magazynu drewna przy tiku wycinki (`drewnoCap`) | 38742-38747, `ownerResourceCapFor` `turn-economy.ts:2543` | `k3_cap_drewna_pelny_magazyn_nie_dodaje_plonu`, `k3_cap_drewna_prawie_pelny_magazyn_obcina_plon` |
+//! | Odmowa lasem (`bydlo` na lesie): kwalifikacja konczy sie `computeImprovementBuildImpact` (`improvement-build.ts:1089` i `:617`); galaz wplywu w `commit` nieosiagalna | `k1_bydlo_na_lesie_odrzucone_przez_kwalifikacje` |
+//! | Heks innego panstwa (bramka terytorium, komunikat webu) | `assertPlayerTerritoryForBuild` `:16607`, `:16595-16605` | `k1_heks_innego_panstwa_odrzucony_przed_mutacja` |
+//! | Klucze wycinki w toku i cofniecia docieraja do ramki przez most (`GetRenderFrame`); wpis tury wycina heks z podswietlenia | `refreshBuildHighlight` `main.ts:16351-16396`, `filterBuildHighlightHexes` `render/buildHighlight.ts:22-28`, `:16377` | `c_klucze_wycinki_i_cofniecia_docieraja_do_ramki_przez_most` |
 
 use std::collections::BTreeSet;
 
 use civ_engine::domain::improvement_build::get_improvement_meta;
-use civ_engine::domain::playable::PlayableTerrain;
-use civ_engine::{PlayableGame, StartGameParams};
+use civ_engine::domain::playable::{PlayableCity, PlayableTerrain};
+use civ_engine::{CityId, PlayableGame, PlayerId, PositionDto, StartGameParams};
 use serde_json::Value;
+
+/// Most gry (`GetRenderFrame`, `BuildImprovement`, `AdvanceTurn`) dla testu K6 w ramce (punkt C, runda 2).
+#[allow(dead_code)]
+#[path = "../src/bridge.rs"]
+mod bridge;
+use bridge::{
+    BridgeRequest, BridgeResult, CivEngineAdapter, EngineBridge, EngineCommand, RenderUiParams,
+};
+
+/// Dane pinu: `gra/data/econ-params.json` `magazyn_baza_surowce` = 50000 (epoka 1, bez Magazynow); cap drewna
+/// wlasciciela = ta baza (web `ownerResourceCapacityPerType`, `turn-economy.ts`).
+const MAGAZYN_BAZA_SUROWCE: f64 = 50_000.0;
 
 const HUMAN_OWNER: u64 = 1;
 const BIG_POOL: f64 = 1_000_000.0;
@@ -686,4 +702,288 @@ fn k7_wycinka_zgodna_z_wektorami_weba() {
     }
     assert!((snapshot(&game).wood - before.wood - web_total).abs() < 1e-9);
     assert_eq!(snapshot(&game).forest, before.forest - 1, "las po wycince");
+}
+
+// ---------------------------------------------------------------------------------------------
+// K3 (zarzut A, runda 2): cap magazynu drewna przy tiku wycinki (web `drewnoCap`, `main.ts:38742-38747`).
+// ---------------------------------------------------------------------------------------------
+
+/// Kopia sesji z zapasem drewna w stolicy gracza (ustawienie scenariusza przez stan sesji).
+fn game_with_capital_wood(base: &PlayableGame, wood: f64) -> PlayableGame {
+    let mut state = base.state().clone();
+    let capital_id = state
+        .cities
+        .iter()
+        .find(|c| c.owner_id.get() == HUMAN_OWNER)
+        .map(|c| c.id.get())
+        .expect("scenariusz: miasto gracza");
+    state
+        .economy
+        .city_stock
+        .entry(capital_id)
+        .or_default()
+        .insert("drewno".to_owned(), wood);
+    PlayableGame::from_state(state)
+}
+
+#[test]
+fn k3_cap_drewna_pelny_magazyn_nie_dodaje_plonu() {
+    let base = game_with_capital_wood(&new_game(), MAGAZYN_BAZA_SUROWCE);
+    let (mut game, q, r) = forest_game_with_clearing(&base);
+    game.build_improvement("wyrab", q, r)
+        .expect("start wycinki");
+    let before = snapshot(&game);
+    assert!(
+        (before.wood - MAGAZYN_BAZA_SUROWCE).abs() < 1e-9,
+        "scenariusz: magazyn pelny"
+    );
+    game.advance_turn().expect("tura przy pelnym magazynie");
+    let after = snapshot(&game);
+    assert!(
+        (after.wood - before.wood).abs() < 1e-9,
+        "pelny magazyn przyjal plon {}",
+        after.wood - before.wood
+    );
+    assert_eq!(after.forest, before.forest - 1, "las znika mimo capu");
+}
+
+#[test]
+fn k3_cap_drewna_prawie_pelny_magazyn_obcina_plon() {
+    // Zapas o 10 mniejszy od capu: z plonu 50 wpada tylko 10 (web `to_add = min(amount, cap - current)`).
+    let base = game_with_capital_wood(&new_game(), MAGAZYN_BAZA_SUROWCE - 10.0);
+    let (mut game, q, r) = forest_game_with_clearing(&base);
+    game.build_improvement("wyrab", q, r)
+        .expect("start wycinki");
+    let before = snapshot(&game);
+    game.advance_turn()
+        .expect("tura przy prawie pelnym magazynie");
+    let after = snapshot(&game);
+    assert!(
+        (after.wood - MAGAZYN_BAZA_SUROWCE).abs() < 1e-9,
+        "oczekiwano capu {MAGAZYN_BAZA_SUROWCE} drewna, jest {} (zapas przed tura {})",
+        after.wood,
+        before.wood
+    );
+}
+
+// ---------------------------------------------------------------------------------------------
+// K1 (zarzut B, runda 2): odmowy wplywem lasu i heks innego panstwa; stan bez zmian.
+// ---------------------------------------------------------------------------------------------
+
+/// Bydlo na heksie lasu: odmowa z kwalifikacji, stan bez zmian. Galaz wplywu lasu w `commit_improvement_build`
+/// (komunikat `podpowiedz_bydlo`) jest NIEOSIAGALNA: `qualifies` konczy sie `compute_improvement_build_impact(...)
+/// .is_some()` (`improvement_build.rs`, koniec `qualifies`) na tych samych wejsciach, wiec `create_build_request`
+/// odrzuca pierwsze. Dowod z kodu; test pokazuje obserwowalny skutek (komunikat "nie mozna tu postawic").
+#[test]
+fn k1_bydlo_na_lesie_odrzucone_przez_kwalifikacje() {
+    let base = new_game();
+    let (q, r) = candidates_near_capital(&base)
+        .into_iter()
+        .find(|&p| p != capital(&base))
+        .expect("heks w poblizu stolicy");
+    // Kontrola: ten sam heks bez lasu przyjmuje bydlo, wiec odmowa wynika z lasu.
+    let mut plain = new_game();
+    plain
+        .set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    plain
+        .build_improvement("bydlo", q, r)
+        .expect("bydlo na heksie bez lasu");
+    let mut game = game_with_forest_at(&base, q, r);
+    assert_rejected_unchanged(
+        &mut game,
+        "bydlo",
+        q,
+        r,
+        "nie mozna tu postawic tego ulepszenia",
+    );
+}
+
+#[test]
+fn k1_heks_innego_panstwa_odrzucony_przed_mutacja() {
+    let base = new_game();
+    let (cq, cr) = capital(&base);
+    // Obce miasto (wlasciciel 101) stoi 6 heksow od stolicy: jego heks lezy poza terytorium gracza.
+    let (aq, ar) = base
+        .state()
+        .map
+        .tiles
+        .iter()
+        .map(|t| (i32::from(t.position.x()), i32::from(t.position.y())))
+        .find(|&(q, r)| {
+            let (dq, dr) = (q - cq, r - cr);
+            dq.abs().max(dr.abs()).max((dq + dr).abs()) >= 6
+        })
+        .expect("heks 6 od stolicy");
+    let mut state = base.state().clone();
+    state.cities.push(PlayableCity {
+        id: CityId::new(9_100),
+        owner_id: PlayerId::new(101),
+        name: "Obca".into(),
+        position: PositionDto::new(aq as u16, ar as u16),
+        is_capital: false,
+        population: 3,
+        culture: 0,
+    });
+    let mut game = PlayableGame::from_state(state);
+    game.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    assert_rejected_unchanged(
+        &mut game,
+        "farma",
+        aq,
+        ar,
+        "Tylko w swoim terytorium — ten heks należy do innego państwa",
+    );
+}
+
+// ---------------------------------------------------------------------------------------------
+// K6 (punkt C, runda 2): klucze wycinki w toku i wpisy cofniecia docieraja do ramki przez komende mostu.
+// ---------------------------------------------------------------------------------------------
+
+/// Most z sesja wczytana komenda `LoadGame` (tekst sejwu): tylko taka sesja niesie generacje (`GetRenderFrame`).
+fn bridge_from_save(save: String) -> EngineBridge<CivEngineAdapter> {
+    let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(new_plain_game()));
+    send_ok(&mut bridge, EngineCommand::LoadGame { save });
+    bridge
+}
+
+fn send_ok(b: &mut EngineBridge<CivEngineAdapter>, command: EngineCommand) {
+    b.handle(BridgeRequest::new("komenda", command))
+        .expect("komenda mostu przyjeta");
+}
+
+/// `GetRenderFrame` z trybem budowy `key` (ramka czytana tylko z komendy mostu): zasieg podswietlenia budowy.
+fn frame_highlight(b: &mut EngineBridge<CivEngineAdapter>, key: &str) -> Vec<(i32, i32)> {
+    let generation = b
+        .handle(BridgeRequest::new("stan", EngineCommand::GetState))
+        .expect("stan mostu")
+        .response
+        .session_generation
+        .expect("generacja sesji");
+    let ui = RenderUiParams {
+        build_mode_open: true,
+        active_improvement_key: Some(key.to_owned()),
+        ..RenderUiParams::default()
+    };
+    let request = BridgeRequest::new(
+        "ramka",
+        EngineCommand::GetRenderFrame {
+            seat: None,
+            ui: Some(ui),
+        },
+    )
+    .with_session_generation(generation);
+    let dispatch = b.handle(request).expect("ramka mostu");
+    match dispatch.response.result {
+        BridgeResult::RenderFrame { frame } => frame
+            .0
+            .overlays
+            .build_highlight
+            .hexes
+            .iter()
+            .map(|h| (h.q, h.r))
+            .collect(),
+        _ => panic!("odpowiedz mostu nie jest ramka"),
+    }
+}
+
+#[test]
+fn c_klucze_wycinki_i_cofniecia_docieraja_do_ramki_przez_most() {
+    let base = new_game();
+    // (1) Wycinka w toku z zapisu (`hexClearingStates`, bez wpisu tury): `wyrab` nie podswietla tego heksu.
+    let (mut started, q, r) = forest_game_with_clearing(&base);
+    started
+        .build_improvement("wyrab", q, r)
+        .expect("start wycinki");
+    let text = started.save_json().expect("zapis wycinki");
+    let mut value: Value = serde_json::from_str(&text).expect("JSON zapisu");
+    playable_session_object(&mut value)
+        .expect("obiekt sesji zapisu")
+        .insert(
+            "pendingImprovementsTurn".to_owned(),
+            Value::Array(Vec::new()),
+        );
+    let mut with_clearing = bridge_from_save(value.to_string());
+    assert!(
+        !frame_highlight(&mut with_clearing, "wyrab").contains(&(q, r)),
+        "klucz wycinki w toku nie dotarl do ramki: heks podswietlony"
+    );
+    let mut without_clearing = bridge_from_save(
+        forest_game_with_clearing(&base)
+            .0
+            .save_json()
+            .expect("zapis"),
+    );
+    assert!(
+        frame_highlight(&mut without_clearing, "wyrab").contains(&(q, r)),
+        "scenariusz: bez wycinki heks lasu powinien byc podswietlony"
+    );
+
+    // (2) Budowa w tej turze: wpis `pendingImprovementsTurn` (klucz `q,r:farma`) wycina heks z podswietlenia
+    // (web `filterBuildHighlightHexes`, `render/buildHighlight.ts:22-28`), heks zostaje klikalny do cofniecia.
+    let (fq, fr) = candidates_near_capital(&base)
+        .into_iter()
+        .filter(|&p| p != capital(&base))
+        .find(|&(x, y)| {
+            let mut probe = new_game();
+            probe
+                .set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+                .expect("pula");
+            probe.build_improvement("farma", x, y).is_ok()
+        })
+        .expect("heks, na ktorym farma sie stawia");
+    let mut farm = new_game();
+    farm.set_owner_praca_pool(HUMAN_OWNER, BIG_POOL)
+        .expect("pula");
+    let mut bridge_farm = bridge_from_save(farm.save_json().expect("zapis"));
+    let build = || EngineCommand::BuildImprovement {
+        key: "farma".to_owned(),
+        q: fq,
+        r: fr,
+    };
+    send_ok(&mut bridge_farm, build());
+    assert!(
+        !frame_highlight(&mut bridge_farm, "farma").contains(&(fq, fr)),
+        "wpis tej tury nie dotarl do ramki: heks nadal podswietlony jako cel budowy"
+    );
+    // Klikniecie w ten sam heks w tej turze cofa budowe (heks wraca do podswietlenia).
+    send_ok(&mut bridge_farm, build());
+    assert!(
+        frame_highlight(&mut bridge_farm, "farma").contains(&(fq, fr)),
+        "po cofnieciu heks powinien wrocic do podswietlenia"
+    );
+    send_ok(&mut bridge_farm, build());
+    send_ok(&mut bridge_farm, EngineCommand::AdvanceTurn);
+    assert!(
+        !frame_highlight(&mut bridge_farm, "farma").contains(&(fq, fr)),
+        "po koncu tury wpis zatwierdzony, a warstwa stoi: heks nie jest celem budowy"
+    );
+}
+
+// ---------------------------------------------------------------------------------------------
+// K3 (zarzut A, runda 2): nieznana etykieta trudnosci przy tiku wycinki = blad, tura nie zaliczona, stan bez zmian.
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn k3_nieznana_trudnosc_przy_wycince_odrzuca_ture_bez_zmiany_stanu() {
+    let base = new_game();
+    let (mut game, q, r) = forest_game_with_clearing(&base);
+    game.build_improvement("wyrab", q, r)
+        .expect("start wycinki");
+    let mut state = game.state().clone();
+    state.params.difficulty = "Koszmar".to_owned();
+    let mut broken = PlayableGame::from_state(state);
+    let before = snapshot(&broken);
+    let turn_before = broken.state().turn;
+    let error = broken
+        .advance_turn()
+        .expect_err("cap magazynu bez trudnosci musi odrzucic ture");
+    assert!(error.to_string().contains("Koszmar"), "{error}");
+    assert_eq!(snapshot(&broken), before, "odrzucona tura zmienila stan");
+    assert_eq!(
+        broken.state().turn,
+        turn_before,
+        "odrzucona tura przesunela numer tury"
+    );
 }
