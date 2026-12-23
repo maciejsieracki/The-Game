@@ -31,11 +31,12 @@ const BASE = {
 const REQUIRED = ['id', 'dispatchRef', 'repo', 'worktree', 'branch', 'runDir', 'scratchDir', 'workKind']
 const FORBIDDEN = ['652261097068', '/tmp/claude-0', '/home/user/The-Game', '07d2fbd72', 'session_01Eq7']
 
-const work = (commit, summary = 'ok') => ({
+const work = (commit, summary = 'ok', odpowiedzi = '') => ({
   status: 'PASS',
   commit,
   reportPath: '/srv/runs/x.md',
   summary,
+  odpowiedzi,
   report: 'pełna treść raportu',
 })
 const verdict = (status, defenseNeeded = false, findings = '') => ({
@@ -120,6 +121,10 @@ test('K3: trailery pochodzą z args; brak wartości = brak trailera, nigdy cudza
   const op = calls.find((c) => c.role === 'op').prompt
   assert.ok(op.includes('Co-Authored-By: Claude Test 0.0 <noreply@example.com>'))
   assert.ok(op.includes('Claude-Session: https://claude.ai/code/session_TESTONLY'))
+  // każdy trailer w osobnym wierszu, w tej kolejności, bez backticków i przecinków między nimi
+  assert.ok(op.includes('Co-Authored-By: Claude Test 0.0 <noreply@example.com>\nClaude-Session: https://claude.ai/code/session_TESTONLY\n'), 'trailery w osobnych wierszach')
+  assert.ok(!op.includes('`Co-Authored-By'), 'trailer w backtickach')
+  assert.ok(!op.includes('<noreply@example.com>, Claude-Session'), 'trailery sklejone przecinkiem')
   const { calls: c2 } = await run({ ...BASE, claudeSession: undefined, coAuthoredBy: undefined })
   for (const c of c2) {
     assert.ok(!c.prompt.includes('Claude-Session'), `${c.role}: Claude-Session`)
@@ -163,9 +168,10 @@ test('K5: ścieżka PASS to op → ev → fc i READY_FOR_INTEGRATION', async () 
 })
 
 test('K5: ustalenia Evaluatora → Obrona → FC w tej samej rundzie, bez dodatkowej rundy', async () => {
+  const odp = '1. PRZYJMUJĘ — naprawiono: a.rs:12 dodano test, wynik bramki 3 passed\n2. ODRZUCAM — b.rs:3 nazwa zgodna z §16a, dowód: linia 3 `zla_nazwa` w pliku'
   const plan = {
     ev: [verdict('FAIL', true, 'Plik a.rs:12 brak testu\nPlik b.rs:3 zła nazwa')],
-    obrona: [work('sha-fix', 'naprawiono 1 i 2')],
+    obrona: [work('sha-fix', 'streszczenie-zmian-nie-do-FC', odp)],
     fc: [verdict('PASS')],
   }
   const { result, calls } = await run(BASE, plan)
@@ -175,8 +181,50 @@ test('K5: ustalenia Evaluatora → Obrona → FC w tej samej rundzie, bez dodatk
   const fcPrompt = calls.find((c) => c.role === 'fc').prompt
   assert.ok(fcPrompt.includes('1. Plik a.rs:12 brak testu'), 'zarzut 1 ponumerowany')
   assert.ok(fcPrompt.includes('2. Plik b.rs:3 zła nazwa'), 'zarzut 2 ponumerowany')
-  assert.ok(fcPrompt.includes('1. naprawiono 1 i 2'), 'odpowiedź obrony ponumerowana')
+  assert.ok(fcPrompt.includes(odp), 'FC dostaje odpowiedzi obrony per zarzut, bez zmian')
+  assert.ok(!fcPrompt.includes('streszczenie-zmian-nie-do-FC'), 'FC nie dostaje summary zamiast odpowiedzi')
   assert.ok(!/(Evaluator|Operator|Obrona)\s*:/.test(fcPrompt), 'FC bez etykiet ról')
+})
+
+test('K5 (§3c pkt 1): PASS-WITH-NOTES z niepustą listą i defenseNeeded=false idzie przez Obronę', async () => {
+  const plan = { ev: [verdict('PASS-WITH-NOTES', false, 'Plik c.rs:1 nit do poprawy')] }
+  const { result, calls } = await run(BASE, plan)
+  assert.deepEqual(seq(calls), ['op1', 'ev1', 'obrona1', 'fc1'])
+  assert.equal(result.result, 'READY_FOR_INTEGRATION')
+})
+
+test('K5 (§3c pkt 1): pusta lista ustaleń przy PASS idzie wprost do FC, bez Obrony', async () => {
+  const { calls } = await run(BASE, { ev: [verdict('PASS', false, '')] })
+  assert.deepEqual(seq(calls), ['op1', 'ev1', 'fc1'])
+})
+
+test('K5: FAIL albo defenseNeeded bez ustaleń → BLOCK, bez Obrony i bez FC', async () => {
+  for (const v of [verdict('FAIL', true, ''), verdict('FAIL', false, '   '), verdict('PASS', true, '')]) {
+    const { result, calls } = await run(BASE, { ev: [v] })
+    assert.equal(result.result, 'BLOCK')
+    assert.deepEqual(seq(calls), ['op1', 'ev1'], 'pusta lista nie uruchamia Obrony')
+  }
+})
+
+test('K5 (§3c pkt 2): prompt Obrony wymaga odpowiedzi per zarzut z dowodem i reguły brak odpowiedzi = PRZYJMUJĘ', async () => {
+  const { calls } = await run(BASE, { ev: [verdict('FAIL', true, 'Plik a:1 błąd\nPlik b:2 błąd')] })
+  const ob = calls.find((c) => c.role === 'obrona').prompt
+  assert.ok(ob.includes('1. Plik a:1 błąd') && ob.includes('2. Plik b:2 błąd'), 'zarzuty ponumerowane w prompcie Obrony')
+  assert.ok(ob.includes('PRZYJMUJĘ') && ob.includes('ODRZUCAM') && ob.includes('DO DECYZJI CZŁOWIEKA'), 'trzy formy odpowiedzi')
+  assert.ok(ob.includes('dowód'), 'wymóg dowodu')
+  assert.ok(ob.includes('Brak odpowiedzi na zarzut liczy się jak PRZYJMUJĘ'), 'reguła braku odpowiedzi')
+  assert.ok(calls.find((c) => c.role === 'obrona').opts.schema.properties.odpowiedzi, 'WORK ma pole odpowiedzi')
+})
+
+test('K5 (§3c pkt 2): Obrona bez odpowiedzi → FC dostaje jawną regułę, nie streszczenie', async () => {
+  const plan = {
+    ev: [verdict('FAIL', true, 'Plik a:1 błąd')],
+    obrona: [work('sha-fix', 'streszczenie-zmian-nie-do-FC', '')],
+  }
+  const { calls } = await run(BASE, plan)
+  const fcPrompt = calls.find((c) => c.role === 'fc').prompt
+  assert.ok(fcPrompt.includes('liczy się jak PRZYJMUJĘ'), 'FC wie, że brak odpowiedzi = PRZYJMUJĘ')
+  assert.ok(!fcPrompt.includes('streszczenie-zmian-nie-do-FC'), 'bez summary')
 })
 
 test('K5: FC FAIL → runda 2 zaczyna od Operatora z ustaleniami FC, potem Evaluator', async () => {
@@ -245,7 +293,8 @@ test('K7: pola schematów ról zawierają wszystkie pola pierwotne', async () =>
   const ev = calls.find((c) => c.role === 'ev').opts.schema
   for (const f of ['status', 'commit', 'reportPath', 'summary']) assert.ok(op.required.includes(f), `WORK: ${f}`)
   for (const f of ['status', 'reportPath', 'defenseNeeded', 'findings', 'summary']) assert.ok(ev.required.includes(f), `VERDICT: ${f}`)
-  assert.deepEqual(Object.keys(op.properties).sort(), ['commit', 'report', 'reportPath', 'status', 'summary'])
+  assert.deepEqual(Object.keys(op.properties).sort(), ['commit', 'odpowiedzi', 'report', 'reportPath', 'status', 'summary'])
+  assert.ok(!op.required.includes('odpowiedzi'), 'odpowiedzi opcjonalne (u Operatora puste)')
 })
 
 test('K8: README opisuje każdy argument użyty w skrypcie i zawiera dwa przykłady args', () => {

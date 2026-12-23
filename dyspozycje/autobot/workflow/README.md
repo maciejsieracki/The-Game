@@ -45,8 +45,8 @@ Trailery: skrypt nie ma żadnej wartości domyślnej dla `claudeSession` ani `co
 W jednej rundzie:
 1. **Operator** wykonuje dispatch (pomiar PRZED, zmiany, pomiar PO). Od drugiej rundy dostaje ustalenia Final Control jako poprawkę.
 2. **Evaluator** ocenia commit w świeżym worktree i wydaje ponumerowane ustalenia (`findings`).
-3. Gdy Evaluator zgłosi `FAIL` albo `defenseNeeded: true`, **Obrona** (ten sam model co Operator) naprawia ustalenia w tej samej rundzie.
-4. **Final Control** dostaje zarzuty i odpowiedzi ponumerowane, bez etykiet ról, i orzeka per zarzut (NAPRAW / ODDAL / DO DECYZJI CZŁOWIEKA).
+3. Gdy lista `findings` Evaluatora jest niepusta (także przy `PASS-WITH-NOTES`) albo Evaluator zgłosi `FAIL`, **Obrona** (ten sam model co Operator) odpowiada na każdy zarzut osobno (`PRZYJMUJĘ` / `ODRZUCAM` / `DO DECYZJI CZŁOWIEKA`) z dowodem z wytworu i naprawia to, co przyjęła, w tej samej rundzie (§3c pkt 1-2). Brak odpowiedzi na zarzut liczy się jak `PRZYJMUJĘ`. Pusta lista idzie od razu do Final Control. `FAIL` albo `defenseNeeded: true` bez żadnego ustalenia daje wynik `BLOCK` (nic do obrony ani naprawy).
+4. **Final Control** dostaje zarzuty i odpowiedzi Obrony ponumerowane tym samym numerem, bez etykiet ról, i orzeka per zarzut (NAPRAW / ODDAL / DO DECYZJI CZŁOWIEKA). Do FC idzie treść odpowiedzi, nie `summary` Obrony.
 5. `PASS` albo `PASS-WITH-NOTES` daje wynik `READY_FOR_INTEGRATION` (integracja i deploy nie są częścią skryptu).
 6. `FAIL` Final Control zaczyna następną rundę od **Operatora** (z ustaleniami FC), potem Evaluator, bez wracania do Obrony.
 7. `DECISION_REQUIRED` albo `BLOCK` w dowolnym etapie kończy pętlę tym wynikiem.
@@ -101,7 +101,7 @@ Modele dla tego przykładu: `opus`/`low` (wszystkie etapy). Pin `07d2fbd72` to p
 
 ## Uruchomienie i sprawdzenia
 
-Składnia (gate): zwykły `node --check` na pliku skryptu przechodzi na Node v22, bo plik ma `export const meta` oraz `return`/`await` na najwyższym poziomie. Dla pewności sprawdzaj po opakowaniu w funkcję async, z zamianą `export const meta` na `const meta`:
+Bramka składni: sprawdzenie PO OPAKOWANIU w funkcję async, z zamianą `export const meta` na `const meta` (poniżej). Zwykły `node --check` na pliku `.js` daje FAŁSZYWE przejście (zmierzone na Node v22.24: rc=0, mimo `return` na najwyższym poziomie), a ta sama treść jako `.mjs` jest odrzucana (`Illegal return statement`). Sam zwykły `node --check` nie dowodzi więc poprawności skryptu:
 
 ```bash
 W=<katalog roboczy>; F=dyspozycje/autobot/workflow/autobot-temat-wf.js
@@ -124,4 +124,6 @@ Prawdziwego przebiegu Workflow nie zastępuje ani test, ani atrapa: po Final Con
 
 ## Zmiana schematu
 
-Do `WORK` i `VERDICT` dodano pole `report` (pełna treść raportu, wymagane). Powód: K6 dispatchu, czyli treść raportu ma wrócić w wyniku, gdy plik się nie zapisze. Pozostałe pola schematów i role bez zmian.
+Do `WORK` i `VERDICT` dodano pole `report` (pełna treść raportu, wymagane). Powód: K6 dispatchu, czyli treść raportu ma wrócić w wyniku, gdy plik się nie zapisze.
+
+Do `WORK` dodano pole `odpowiedzi` (opcjonalne, wypełnia je Obrona): odpowiedź na każdy zarzut ponumerowana tym samym numerem co zarzut, z PRZYJMUJĘ / ODRZUCAM / DO DECYZJI CZŁOWIEKA i dowodem. Powód: §3c pkt 2-3 i dispatch K5. Wcześniej FC dostawał `summary` (streszczenie zmian), a nie odpowiedzi na zarzuty. Pozostałe pola schematów i role bez zmian.

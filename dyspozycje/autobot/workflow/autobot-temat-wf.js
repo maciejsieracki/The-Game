@@ -56,8 +56,8 @@ const TRAILERS = [
   has('claudeSession') ? `Claude-Session: ${A.claudeSession}` : null,
 ].filter(Boolean)
 const TRAILER_TEXT = TRAILERS.length
-  ? `na końcu wiadomości, dosłownie, w tej kolejności, każda w osobnej linii: ${TRAILERS.map((t) => `\`${t}\``).join(', ')}`
-  : 'bez trailerów (brak wartości w args)'
+  ? `Na końcu wiadomości, dosłownie, w tej kolejności, każda w osobnym wierszu, bez znaków cytowania:\n${TRAILERS.join('\n')}`
+  : 'Bez trailerów (brak wartości w args).'
 const NATIVE = A.allowNative
   ? 'WYJĄTEK (zgoda właściciela, args.allowNative): wolno wykonać DOKŁADNIE JEDNO natywne uruchomienie aplikacji Tauri pod Xvfb wg dispatchu; poza tym nie uruchamiasz natywnej aplikacji.'
   : 'NIE uruchamiasz natywnej aplikacji Tauri.'
@@ -68,7 +68,8 @@ const WEB = has('webPin') ? ` Pin web (źródło prawdy): ${A.webPin}; web tylko
 const FETCH = has('fetchBranch') ? `najpierw zrób \`git fetch origin ${A.fetchBranch}\`, potem ` : ''
 
 const COMMON = `Projekt Civ „The Game”, port Web→Rust/Tauri. Odpowiadasz po polsku. Repo ${A.repo}. TEMAT: ${ID}. Dispatch (z dopiskami rund): ${FETCH}\`git show ${A.dispatchRef}\`.${WEB} Worktree robocze tematu: ${A.worktree} (gałąź lokalna ${A.branch}). Raporty tematu: ${RUN}/*.md. NIE pushujesz, NIE mergujesz, NIE tworzysz PR, NIE zmieniasz gra/ (web tylko przez git show). ${NATIVE} ${NODE_MODULES} Cargo: CARGO_TARGET_DIR=${A.worktree}/.target CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0; usuń go po każdej bramce (dysk wspólny, limit). Raport w kontrakcie: STATUS / DOMAIN / TEMAT / GOAL / ZMIANY/COMMIT / TESTY / BLOKADY / RUNDY / NASTĘPNY KROK / DEPLOY/PUSH: NIE WYKONANO.`
-const COMMIT_RULE = `Commit w worktree tematu: \`git -c user.name=Claude -c user.email=noreply@anthropic.com commit\`, wiadomość po polsku, ${TRAILER_TEXT}; \`git add\` konkretnych plików (zakaz git add -A). Nie usuwaj worktree tematu.`
+const COMMIT_RULE = `Commit w worktree tematu: \`git -c user.name=Claude -c user.email=noreply@anthropic.com commit\`, wiadomość po polsku. ${TRAILER_TEXT}
+\`git add\` konkretnych plików (zakaz git add -A). Nie usuwaj worktree tematu.`
 const ARTIFACT = (path) => `Raport jest zamówionym artefaktem tego zadania: zapisz go narzędziem Write do ${path}. Pełną treść tego samego raportu zwróć też w polu report.`
 const numbered = (txt) => String(txt || '')
   .split('\n')
@@ -84,6 +85,7 @@ const WORK = {
     commit: { type: 'string', description: 'pełny SHA końcowego commita w worktree tematu' },
     reportPath: { type: 'string' },
     summary: { type: 'string', description: 'zwięzłe streszczenie po polsku: zmiany, testy przed/po, uwagi' },
+    odpowiedzi: { type: 'string', description: 'tylko Obrona: odpowiedź na KAŻDY zarzut (numer, PRZYJMUJĘ / ODRZUCAM / DO DECYZJI CZŁOWIEKA, dowód); u Operatora pusty' },
     report: { type: 'string', description: 'pełna treść raportu (ta sama co w pliku reportPath)' },
   },
   required: ['status', 'commit', 'reportPath', 'summary', 'report'],
@@ -114,7 +116,12 @@ async function runWork(kind, round, task, baseCommit) {
   const n = seqNo()
   const path = `${RUN}/${n}-${kind}-r${round}.md`
   let body
-  if (!isOp) body = `Baza: commit ${baseCommit || '(ostatni w worktree)'}. Ustalenia do naprawy (ponumerowane):\n${numbered(task)}`
+  if (!isOp) body = `Baza: commit ${baseCommit || '(ostatni w worktree)'}. Zarzuty Evaluatora do odpowiedzi i naprawy (ponumerowane; numer odpowiedzi = numer zarzutu):\n${numbered(task)}
+Odpowiedz na KAŻDY zarzut osobno, w polu odpowiedzi, każdą odpowiedź w nowym wierszu, zaczynając od numeru zarzutu:
+- „N. PRZYJMUJĘ — …” gdy zarzut trafny; naprawiasz go w tej rundzie i podajesz dowód poprawki (plik:linia, cytat, wynik bramki/testu);
+- „N. ODRZUCAM — …” gdy zarzut nietrafny; dowód z wytworu: cytat, numer linii, fragment pliku albo wynik bramki/testu;
+- „N. DO DECYZJI CZŁOWIEKA — …” gdy zarzut zależy wyłącznie od intencji, której wytwór sam nie rozstrzyga; wskaż to wprost.
+Odpowiedź bez dowodu jest nieważna. Brak odpowiedzi na zarzut liczy się jak PRZYJMUJĘ.`
   else if (task) body = `Ustalenia Final Control z poprzedniej rundy do naprawy (ponumerowane):\n${numbered(task)}\nWykonaj poprawkę; dispatch nadal obowiązuje.`
   else body = 'Wykonaj dispatch w całości: pomiar PRZED, zmiany, pomiar PO.'
   const w = await agent(`Jesteś ${role} AutoBot. ${COMMON}
@@ -144,8 +151,8 @@ async function runFinalControl(round, fcCommit, zarzuty, odpowiedzi) {
 Runda ${round}/${MAX_ROUNDS}. Stan końcowy: ${fcCommit} (gałąź ${A.branch}). Nie poprawiasz kodu i nie commitujesz.
 Zarzuty do rozstrzygnięcia (ponumerowane, bez wskazania autora):
 ${zarzuty ? numbered(zarzuty) : 'brak'}
-Odpowiedzi na zarzuty (ponumerowane, bez wskazania autora):
-${odpowiedzi ? numbered(odpowiedzi) : 'brak (obrona nie była potrzebna)'}
+Odpowiedzi na zarzuty (numer odpowiedzi = numer zarzutu; bez wskazania autora; zarzut bez odpowiedzi liczy się jak PRZYJMUJĘ, §3c pkt 2):
+${odpowiedzi === null ? 'brak (obrona nie była potrzebna)' : (odpowiedzi.trim() || 'brak odpowiedzi na zarzuty (każdy zarzut liczy się jak PRZYJMUJĘ)')}
 Zweryfikuj samodzielnie, punkt po punkcie, tezy z zarzutów i odpowiedzi oraz tezy raportów na faktycznym stanie (świeży worktree \`git worktree add --detach ${wt} ${fcCommit}\`, usuń na końcu): merge-base z bazą, zakres = allowlista, kluczowe kryteria końca zmierzone ponownie. W raporcie orzeknij per zarzut numerem: NAPRAW / ODDAL / DO DECYZJI CZŁOWIEKA. Werdykt PASS / PASS-WITH-NOTES / FAIL (FAIL tylko przy realnej wadzie lub fałszywej tezie; wtedy defenseNeeded=true i findings opisuje, co naprawić).
 ${ARTIFACT(path)}`, { label: `FC r${round}`, phase: 'Final Control', model: EV_MODEL, effort: EFFORT, schema: VERDICT })
   if (fc) history.push({ stage: 'final-control', round, ...fc })
@@ -154,7 +161,7 @@ ${ARTIFACT(path)}`, { label: `FC r${round}`, phase: 'Final Control', model: EV_M
 
 for (let round = 1; round <= MAX_ROUNDS; round++) {
   let zarzuty = ''
-  let odpowiedzi = ''
+  let odpowiedzi = null
 
   if (stage === 'obrona') {
     // Wznowienie od Obrony na podanych ustaleniach: Obrona, potem FC w tej rundzie.
@@ -163,7 +170,7 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
     commit = w.commit
     if (w.status === 'DECISION_REQUIRED' || w.status === 'BLOCK') return finish(w.status)
     zarzuty = brief
-    odpowiedzi = w.summary
+    odpowiedzi = w.odpowiedzi || ''
   } else {
     if (stage === 'operator') {
       const w = await runWork('operator', round, brief, commit)
@@ -174,16 +181,17 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
     const ev = await runEvaluator(round, commit)
     if (!ev) return finish('AGENT_NULL')
     if (ev.status === 'DECISION_REQUIRED' || ev.status === 'BLOCK') return finish(ev.status)
-    if (ev.status === 'FAIL' || ev.defenseNeeded) {
-      // Ustalenia Evaluatora → Obrona w tej samej rundzie (§3c), potem FC bez dodatkowej rundy.
-      zarzuty = ev.findings
-      const w = await runWork('obrona', round, ev.findings, commit)
+    const fnd = String(ev.findings || '').trim()
+    // FAIL albo defenseNeeded bez konkretnych ustaleń: nie ma czego bronić ani naprawiać → BLOCK.
+    if ((ev.status === 'FAIL' || ev.defenseNeeded) && !fnd) return finish('BLOCK')
+    zarzuty = fnd
+    if (fnd) {
+      // Niepusta lista ustaleń Evaluatora → Obrona w tej samej rundzie (§3c pkt 1), potem FC bez dodatkowej rundy.
+      const w = await runWork('obrona', round, fnd, commit)
       if (!w) return finish('AGENT_NULL')
       commit = w.commit
       if (w.status === 'DECISION_REQUIRED' || w.status === 'BLOCK') return finish(w.status)
-      odpowiedzi = w.summary
-    } else {
-      zarzuty = ev.findings
+      odpowiedzi = w.odpowiedzi || ''
     }
   }
 
