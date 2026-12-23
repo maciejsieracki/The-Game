@@ -4205,3 +4205,7 @@ Konsekwencje dla kolejki:
 - ODSTĘPSTWO (świadome, techniczne): `PlayableStores.ai_home_war_memory_by_owner` zapisywane w sejwie; web trzyma pamięć obrony domu tylko w RAM.
 - LUKA: brak `foundedBy` w stanie sesji → odbite własne miasto klasyfikowane S3 zamiast S1 (ai_home_war.rs:84-94, overlays.rs:117-130). Naprawa: TURA-AI-D-B3.
 - LUKA: brak bramki `hasContactWith`; `at_war` liczy też graczy bez miast (ai_turn_core.rs:1454 vs main.ts:35014). Naprawa: TURA-AI-D-B3.
+
+## 2026-12-23 — decyzje techniczne orkiestratora (3D)
+- **R-CLAUDE-R3D-PASKI-HIGH-20261223 (1b07872a8):** różnica pikseli złotej kreski między paskami tabliczki jednostki (wys. ≈0,66 px) w web_compare przyjęta jako **artefakt rasteryzera referencji** (SwiftShader w Chromium vs llvmpipe), nie wada portu. Geometria i stałe zgodne z webem (pin 07d2fbd72, PLATE_DIVIDER_H/Z). Bez emulacji rasteryzera w grze; progi bez zmian.
+- **R-CLAUDE-R3D-FONTY-PARYTET-20261222 (3a2c480d9):** Georgia/Arial → Liberation Serif/Sans = parytet z referencją Chromium; Segoe UI pozostaje wg D-TXT-1=A (zmiana na Inter wymagałaby decyzji właściciela i przenagrania wzorców; brak korzyści w ROI).
