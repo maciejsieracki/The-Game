@@ -126,6 +126,15 @@ deliberate port change: `npm run harness:newgame -- --raw --dump-diffs <file>`, 
 `npm run harness:newgame:mutate` runs the mutation test (`mutate-repin-ui2f.mjs`); with the baseline a mutation counts as detected
 only when it produces an UNEXPECTED difference (not merely a difference from web).
 
+Screenshot stability (R-CLAUDE-D5-HARNESS-NEWGAME-STABILNOSC): before every PNG capture the harness calls `settleForCapture`
+(`capture-settle.mjs`) — fonts ready, `img.decode()` for every image in the document, finished CSS transitions/animations, two
+animation frames. There are no fixed sleeps and no pixel tolerance; the comparison stays byte-exact (threshold 0). When an
+UNEXPECTED PIX difference occurs, the harness writes evidence to `newgame-diag/` (or `--diag-dir <dir>` / env `NEWGAME_DIAG_DIR`):
+`<scenario>-<WxH>-web.png`, `-port.png`, `-diff.png` (web dimmed, differing pixels red) and `-diff.json` (bbox, 64 px cell grid,
+settle stats). The CI workflow uploads that directory as an artifact only when the harness step fails (retention 7 days).
+`--cpu-throttle <N>` sets CDP CPU throttling for reproduction experiments (off by default). Unit tests of the helpers:
+`node --test tools/dom-harness/capture-settle.test.mjs tools/dom-harness/png-diff-map.test.mjs`.
+
 Chromium detection (`tools/dom-harness/chromium-path.mjs`, used by `run-newgame-current.mjs` and all `run-repin-ui*.mjs`):
 `--chromium <path>` > env `CHROMIUM_PATH` > newest `chromium-<rev>/chrome-linux64/chrome` (or `chrome-linux/chrome`) under
 `PLAYWRIGHT_BROWSERS_PATH` / `/opt/pw-browsers` > `chromium_headless_shell-<rev>`. The old hard-coded `chromium-1194` path is gone.
