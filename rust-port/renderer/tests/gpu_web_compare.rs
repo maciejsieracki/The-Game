@@ -228,7 +228,7 @@ fn object_hexes(full: &fixture::FullMap, scene: &str) -> Vec<(i32, i32)> {
         if scene == "cities" {
             CITIES.len()
         } else {
-            UNITS.len()
+            unit_scene_items(scene).map_or(UNITS.len(), <[UnitSpec]>::len)
         },
     )
 }
@@ -349,13 +349,58 @@ const CITIES: [(u64, u64, &str, f64); 3] = [
     (15, 2, "Ur", 2.0),
 ];
 
-/// Unit of the `units` scene: `(id, owner, ruchLeft, ruchMax)`.
-const UNITS: [(u64, u64, f64, f64); 4] = [
-    (101, 0, 2.0, 2.0),
-    (102, 0, 1.0, 2.0),
-    (103, 1, 2.0, 2.0),
-    (104, 2, 0.0, 2.0),
+/// Unit of a unit scene: `(id, owner, ruchLeft, ruchMax, typeId, category)`
+/// (`typeId` = `units.json` `Jednostka`, `category` = web `categoryOf`,
+/// `units/setup.ts:239`, as recorded in `tests/fixtures/unit_core`).
+type UnitSpec = (u64, u64, f64, f64, &'static str, &'static str);
+
+/// Units of the `units` scene.
+const UNITS: [UnitSpec; 4] = [
+    (101, 0, 2.0, 2.0, "Wojownik", "maczuga"),
+    (102, 0, 1.0, 2.0, "Wojownik", "maczuga"),
+    (103, 1, 2.0, 2.0, "Wojownik", "maczuga"),
+    (104, 2, 0.0, 2.0, "Wojownik", "maczuga"),
 ];
+
+/// `units_era` scenes (R-CLAUDE-R3D-JEDNOSTKI-ERA-20261223): unit models by
+/// type, era and culture. The web map picks the model from
+/// `buildUnitModel(cat, ownerColor, typeId)` (`render/units.ts:6139,6157`
+/// at pin `07d2fbd72`): by NAME, never by epoch (`units.ts:1101-1106`), the
+/// culture from the name (`cultureFromName`, `units.ts:1016-1036`), the owner
+/// colour from `ownerId`. One scene per era of `units.json` (`Epoka`), mixed
+/// owners and cultures; the first unit of each is the one the negative test
+/// drops.
+const UNITS_ERA: [UnitSpec; 4] = [
+    (201, 0, 2.0, 2.0, "Wojownik", "miecznik"),
+    (202, 1, 2.0, 2.0, "\u{141}ucznik egipski", "lucznik"),
+    (203, 2, 1.0, 2.0, "Oszczepnik Zulu (Izijula)", "oszczepnik"),
+    (204, 0, 2.0, 2.0, "Taran", "obleznicza"),
+];
+/// Bronze era (`Epoka = Brąz`).
+const UNITS_ERA_B: [UnitSpec; 4] = [
+    (211, 0, 2.0, 2.0, "W\u{142}\u{f3}cznik", "wlocznik"),
+    (212, 1, 2.0, 2.0, "Rydwan egipski", "rydwan"),
+    (213, 2, 1.0, 2.0, "Hu Ben Wei (Gwardia Tygrysa)", "super"),
+    (214, 0, 2.0, 2.0, "Wojownik myke\u{144}ski", "miecznik"),
+];
+/// Iron era (`Epoka = Żelazo`).
+const UNITS_ERA_C: [UnitSpec; 4] = [
+    (221, 0, 2.0, 2.0, "Falanga", "falanga"),
+    (222, 1, 2.0, 2.0, "Hastati", "legionista"),
+    (223, 2, 1.0, 2.0, "Katapulta", "obleznicza"),
+    (224, 0, 2.0, 2.0, "Evocati", "super"),
+];
+
+/// Units of a unit scene, `None` for every other scene.
+fn unit_scene_items(scene: &str) -> Option<&'static [UnitSpec]> {
+    match scene {
+        "units" => Some(&UNITS),
+        "units_era" => Some(&UNITS_ERA),
+        "units_era_b" => Some(&UNITS_ERA_B),
+        "units_era_c" => Some(&UNITS_ERA_C),
+        _ => None,
+    }
+}
 
 /// `getMapOutlineKind` of both sides: viewer 0 → player, owner 1 → war,
 /// others none.
@@ -383,12 +428,13 @@ fn city_dto(id: u64, owner: u64, name: &str, pop: f64, q: i32, r: i32) -> vm::Ci
     .expect("city dto")
 }
 
-fn unit_dto(id: u64, owner: u64, q: i32, r: i32, ruch_left: f64, ruch_max: f64) -> vm::UnitViewDto {
+fn unit_dto(u: &UnitSpec, q: i32, r: i32) -> vm::UnitViewDto {
+    let &(id, owner, ruch_left, ruch_max, type_id, category) = u;
     vm::UnitViewDto {
         id: vm::UnitId::try_new(id).unwrap(),
         owner_id: vm::OwnerRef::Player(vm::PlayerId::try_new(owner).unwrap()),
-        type_id: "Wojownik".to_owned(),
-        category: "maczuga".to_owned(),
+        type_id: type_id.to_owned(),
+        category: category.to_owned(),
         hex: vm::HexCoord::new(q, r),
         ruch_max,
         ruch_left,
@@ -528,13 +574,15 @@ fn object_scene(
         let at = object_hexes(full, scene);
         let mut web = Vec::new();
         hexes.clone_from(&at);
-        for (k, ((id, owner, left, max), (q, r))) in UNITS.iter().zip(at).enumerate() {
+        let items = unit_scene_items(scene).expect("unit scene");
+        for (k, (u, (q, r))) in items.iter().zip(at).enumerate() {
+            let &(id, owner, left, max, type_id, category) = u;
             if k >= drop {
-                frame.units.push(unit_dto(*id, *owner, q, r, *left, *max));
+                frame.units.push(unit_dto(u, q, r));
             }
             web.push(serde_json::json!({
-                "id": id.to_string(), "ownerId": owner, "typeId": "Wojownik",
-                "category": "maczuga", "q": q, "r": r, "ruch": max, "ruchLeft": left,
+                "id": id.to_string(), "ownerId": owner, "typeId": type_id,
+                "category": category, "q": q, "r": r, "ruch": max, "ruchLeft": left,
                 "hp": 10
             }));
         }
@@ -738,7 +786,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "units_era", "units_era_b", "units_era_c"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -1335,7 +1383,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     if drop_object {
         report("WEB COMPARE: negative test, first object left out of the Rust frame");
     }
-    let objects = scene == "cities" || scene == "units";
+    let objects = scene == "cities" || unit_scene_items(&scene).is_some();
     let map_objects = MAP_OBJECT_SCENES.contains(&scene.as_str());
     // Hexes the close-up camera aims at (SCENY-2: map objects, coast,
     // selection; the clouds are measured from the start camera).
