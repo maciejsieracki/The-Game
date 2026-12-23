@@ -51,3 +51,19 @@ R-PROC-AUTOBOT §9; bez merge do wip, PR, parity-v2, deployu.
 
 ## BRAMKI
 Pełny cargo test engine (--no-fail-fast) porównany z bazą, bridge_contract, view-model i client jeśli dotknięte, clippy --all-targets -D warnings, fmt --check, git diff --check; front jeśli dotknięty: w src-tauri/frontend-v2 `node --test $(find src tools -name '*.test.mjs')`. Toolchainy: 1.97.0 (domyślny) i 1.100.1 (z CI). Maszyna ma 4 rdzenie i kilka tematów naraz: CARGO_BUILD_JOBS=2, pełny zestaw raz na etap. Znany stan zastany bazy na 1.100.1: edge_tax_for_work_amount_bitexact.
+
+## DOPISEK, RUNDA 2/5 (2026-12-23, dział D6)
+Punkty zgłoszone jako DECISION_REQUIRED rozstrzygnięte bez właściciela, bo obowiązuje web na pinie:
+1. Liczby wycinki: obowiązują dane pinu (gra/data/terrain-improvements.json, wyrab: koszt 2.5 Pracy, 1 tura, 50 Drewna). „3 tury” w K3 było błędem tego dispatchu, przepisanym z nieaktualnego napisu main.ts:16683. K3 czytaj: tyle tur i drewna, ile podają dane.
+2. Zarzut 5: odmowa przed mutacją zostaje, ścieżka webu jest nieosiągalna.
+3. Fort, posterunek i stadnina: wydzielone z tego tematu, zgłoszone jako kandydat na osobną pozycję. Jawna odmowa zostaje.
+4. Potwierdzenie (needsConfirm) należy do frontu; silnik bez pola potwierdzenia.
+5. pub(crate) na improvement_build_state: zgoda, należy do wejść K6.
+6. K7: generator dla improvement-build.ts nie jest wymagany w tym temacie; wystarczają testy zachowania i tabela asercji. Zapisz to jako jawne ograniczenie.
+
+Do zrobienia w rundzie 2:
+A. Limit magazynu drewna: web przekazuje drewnoCap = ownerResourceCap(...) do creditOwnerResourceStock (main.ts ok. 38735-38747). Silnik ma owner_resource_cap_for (domain/turn_economy_advance.rs:193), a credit_wood podaje None. Podłącz limit z epoką właściciela i trudnością jak web, z testem przy pełnym i prawie pełnym magazynie. Jeśli brakuje wejścia w stanie, nazwij je dokładnie, nie przyjmuj zera ani braku limitu po cichu.
+B. Brakujące testy odmów z K1: odmowa terenu lub lasu z compute_improvement_build_impact oraz heks innego państwa; każdy sprawdza niezmieniony stan. Jeśli gałąź jest nieosiągalna, dowód z kodu zamiast testu.
+C. Test, że klucze wycinki i cofania docierają do ramki przez komendę renderera (bez wołania funkcji wewnętrznych).
+D. Dołącz do commita raport 11-evaluator-r1.md.
+Pełny zestaw testów raz, na 1.97.0; na 1.100.1 tylko testy tego tematu, bridge_contract, clippy i fmt.
