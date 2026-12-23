@@ -1,0 +1,31 @@
+# DISPATCH R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223 (dział D1 RENDERER, poz. 11)
+## WYZWALACZ
+Zwolnione miejsce po D1-2 (FC PASS-WITH-NOTES); orkiestrator wskazał poz. 11 jako następną rozłączną z trwającymi tematami (2026-12-23).
+## MODEL
+Operator / Evaluator / Obrona / Final Control: OPUS, effort LOW (praca 3D). ŚCIEŻKA: A (Workflow). DOMAIN: GAME. RUNDA: 1/5.
+## NAJPIERW
+Web w pinie 07d2fbd72f758705f8e1d59cc4968027ffbafe75: jak zoom zmienia skalę, przezroczystość i widoczność etykiet i plakietek (plakietki jednostek unitStatPlate.ts, plakietki miast cityMapStatChip.ts, setBadgeZoomLod, zoomLod.ts, pozostałe etykiety mapy 3D) oraz jakie są granice zoomu kamery. Stan PRZED w porcie dla tych samych odległości.
+## GOAL
+Etykiety i plakietki na mapie 3D przy minimalnym i maksymalnym zoomie wyglądają w porcie jak w webie: rozmiar, położenie, widoczność i przezroczystość.
+## KRYTERIA KOŃCA
+1. Tabela reguł weba z plikami i liniami pinu oraz odpowiednikami w porcie; dla każdej reguły zgodne albo naprawione.
+2. Test liczbowy skali i widoczności wobec wartości wypisanych z kodu weba dla minimum, maksimum i progów LOD (tuż poniżej i powyżej progu); test czerwienieje po mutacji reguły.
+3. Sceny web_compare z kamerą przy min i max zoomie, z ROI etykiet: PASS w medium przy niezmienionych progach; w high wynik zmierzony i zapisany, na listę CI high dopisz tylko to, co przechodzi.
+4. Negatywy: brak plakietki i błędna skala plakietki czerwienią bramkę obrazu.
+5. Dotychczasowe sceny web_compare bez regresji.
+Jeśli port już jest zgodny, dowód w testach i scenach bez zmian w src/.
+## REGUŁA PRZECIW SAMOOSZUKIWANIU
+Scena z kamerą w środku zakresu nie dowodzi niczego o skrajnych zoomach. Pokaż odległość kamery w obu silnikach i to, że etykieta jest w kadrze. Etykieta ukryta w obu nie jest dowodem zgodności rozmiaru.
+## ALLOWLISTA
+rust-port/renderer/src/** z wyjątkiem src/view/** (równoległy temat ULEPSZENIA-SESJA-OKNO), rust-port/renderer/tests/**, rust-port/renderer/tools/web_compare/{entry.ts,run.sh,README.md}, .github/workflows/rust-renderer.yml (tylko lista high), dyspozycje/autobot/runs/R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223/.
+Równoległe tematy też zmieniają gpu_web_compare.rs, run.sh i README: nowe sceny i sekcje dopisuj na KOŃCU list, istniejących wpisów nie przestawiaj. render-web.mjs i compare.mjs bez zmian.
+## IZOLACJA
+Jeden worktree tematu, baza c52d09bc247ec36b7cd7859a1d2b319f2a1afdaf (wip). Przed pracą git log -1 i git status --short; rozbieżność = BLOCK (nieśledzone raporty NN-*.md w katalogu runs/<ID>/ i .target są oczekiwane, nie commituj ich). Mutacje cofaj przez kopię pliku, nie przez git checkout.
+## BRAMKI
+Z rust-port/renderer: cargo test bez cech i z gpu, clippy -D warnings (oba), fmt --check; run.sh all medium (rc=0) i high (nie przechodzi wyłącznie znany artefakt animals); negatywy; actionlint przy zmianie workflow; git diff --check. Komendy jak w rust-renderer.yml.
+## PROCEDURA PRZY FAIL
+Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na tym samym ID i gałęzi, najwyżej 5 rund, potem LIMIT-5-EXCEEDED.
+## GRANICE
+R-PROC-AUTOBOT.md §9; progi bez zmian; bez gra/, src-tauri i engine; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji. Decyzja produktowa lub zmiana progu = DECISION_REQUIRED.
+## ŚRODOWISKO
+Równolegle działają dwa inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-etykiety, nie zmieniaj cudzych katalogów ani procesów. Duże katalogi (target, node_modules, klatki) usuń po użyciu.
