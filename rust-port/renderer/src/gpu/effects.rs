@@ -635,12 +635,25 @@ pub fn shadow_scene_key(shadow: Option<&ShadowSettings>, batches: &[MeshBatch]) 
 }
 
 /// Shadow map kept between frames (web `shadowMap.autoUpdate = false`).
+///
+/// Web (pin `07d2fbd72`) sets `renderer.shadowMap.needsUpdate = true` on the
+/// first render (`scene.ts:1654-1655`), when the zoom LOD turns shadows back
+/// on (`scene.ts:3249`), on a fog diff that touched meshes (`scene.ts:3659`),
+/// on a new / removed caster (`main.ts:3398`, `:3426`, `:17100`, `:17225`)
+/// and on every frame of a move animation (`main.ts:44329`). Here the caster
+/// / light changes are detected by [`shadow_scene_key`] and the rest is
+/// [`ShadowMapCache::mark_needs_update`]. With shadows off
+/// (`shadowMap.enabled = false`: Low / Medium preset, far zoom) three draws
+/// no shadow pass and keeps `needsUpdate` for the next shadowed frame; the
+/// first shadowed frame after that (quality switch back to High) draws
+/// exactly one pass (R-CLAUDE-R3D-CIENIE-CACHE-20261223).
 #[derive(Debug, Default)]
 pub struct ShadowMapCache {
     pub(crate) map: Option<(wgpu::Texture, u32)>,
     key: Option<u64>,
     needs_update: bool,
     passes: u64,
+    redrawn: bool,
 }
 
 impl ShadowMapCache {
@@ -655,15 +668,29 @@ impl ShadowMapCache {
         self.needs_update = true;
     }
 
-    /// Number of shadow passes drawn so far.
+    /// Number of shadow passes drawn so far (diagnostics).
     #[must_use]
     pub fn passes(&self) -> u64 {
         self.passes
     }
 
-    /// Whether the next frame with `key` must redraw the map; records the
-    /// key and counts the pass when it must.
-    pub(crate) fn take_update(&mut self, key: u64, size: u32) -> bool {
+    /// Whether the last frame drew the shadow pass (diagnostics).
+    #[must_use]
+    pub fn redrawn_last_frame(&self) -> bool {
+        self.redrawn
+    }
+
+    /// Whether the next frame with `key` must redraw the map of `size`
+    /// texels (`None`: shadows off, never redrawn); records the key and
+    /// counts the pass when it must.
+    pub(crate) fn take_update(&mut self, key: u64, size: Option<u32>) -> bool {
+        let Some(size) = size else {
+            // `shadowMap.enabled = false`: no pass; the stored key changes so
+            // the next shadowed frame redraws, `needs_update` is kept.
+            self.key = Some(key);
+            self.redrawn = false;
+            return false;
+        };
         let size_ok = self.map.as_ref().is_some_and(|(_, s)| *s == size);
         let must = self.needs_update || self.key != Some(key) || !size_ok;
         if must {
@@ -671,7 +698,19 @@ impl ShadowMapCache {
             self.key = Some(key);
             self.passes += 1;
         }
+        self.redrawn = must;
         must
+    }
+
+    /// The stored map when it fits a frame: the map of `size` texels for a
+    /// shadowed frame, any stored map for a frame without shadows (the
+    /// shader does not sample it, the binding only has to exist).
+    pub(crate) fn take_map(&mut self, size: Option<u32>) -> Option<(wgpu::Texture, u32)> {
+        match (self.map.take(), size) {
+            (Some(m), None) => Some(m),
+            (Some(m), Some(s)) if m.1 == s => Some(m),
+            _ => None,
+        }
     }
 }
 

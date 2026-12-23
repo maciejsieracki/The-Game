@@ -1334,20 +1334,22 @@ pub fn render_batches_cached_target(
     // does not read it then, but the binding must exist).
     // The map is kept in `cache` and redrawn only on a scene change (web
     // `shadowMap.autoUpdate = false` + `needsUpdate`).
-    let shadow_size = effects.shadow.as_ref().map_or(1, |s| s.map_size);
+    // No shadows: no pass; the stored map (or a 1 x 1 one) is only bound.
+    let wanted = effects.shadow.as_ref().map(|s| s.map_size);
     let key = shadow_scene_key(effects.shadow.as_ref(), batches);
-    let redraw = cache.take_update(key, shadow_size);
-    let tex = match cache.map.take() {
-        Some((t, s)) if s == shadow_size => t,
-        _ => target_texture(
+    let redraw = cache.take_update(key, wanted);
+    let (tex, shadow_size) = cache.take_map(wanted).unwrap_or_else(|| {
+        let size = wanted.unwrap_or(1);
+        let t = target_texture(
             device,
             "sun shadow map",
-            shadow_size,
-            shadow_size,
+            size,
+            size,
             MESH_DEPTH_FORMAT,
             wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
-        ),
-    };
+        );
+        (t, size)
+    });
     let shadow_view = tex.create_view(&wgpu::TextureViewDescriptor::default());
     cache.map = Some((tex, shadow_size));
     if redraw {
@@ -1543,6 +1545,9 @@ pub struct FrameCacheStats {
     pub reused: usize,
     /// Render pipelines kept by the cache.
     pub pipelines: usize,
+    /// Whether this frame drew the sun shadow pass (web
+    /// `shadowMap.needsUpdate`; cached map reused otherwise).
+    pub shadow_redrawn: bool,
 }
 
 /// GPU state of the mesh pass kept between frames of one [`GpuContext`]
@@ -1595,6 +1600,12 @@ impl GpuFrameCache {
     /// The shadow map cache (web `shadowMap.needsUpdate`).
     pub fn shadow_mut(&mut self) -> &mut ShadowMapCache {
         &mut self.shadow
+    }
+
+    /// Shadow passes drawn so far (diagnostics, [`ShadowMapCache::passes`]).
+    #[must_use]
+    pub fn shadow_passes(&self) -> u64 {
+        self.shadow.passes()
     }
 }
 
@@ -1844,20 +1855,23 @@ pub fn render_batches_persistent_target(
     let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
         label: Some("mesh frame"),
     });
-    let shadow_size = effects.shadow.as_ref().map_or(1, |s| s.map_size);
+    // No shadows: no pass; the stored map (or a 1 x 1 one) is only bound.
+    let wanted = effects.shadow.as_ref().map(|s| s.map_size);
     let key = shadow_scene_key(effects.shadow.as_ref(), batches);
-    let redraw = cache.shadow.take_update(key, shadow_size);
-    let tex = match cache.shadow.map.take() {
-        Some((t, s)) if s == shadow_size => t,
-        _ => target_texture(
+    let redraw = cache.shadow.take_update(key, wanted);
+    stats.shadow_redrawn = redraw;
+    let (tex, shadow_size) = cache.shadow.take_map(wanted).unwrap_or_else(|| {
+        let size = wanted.unwrap_or(1);
+        let t = target_texture(
             device,
             "sun shadow map",
-            shadow_size,
-            shadow_size,
+            size,
+            size,
             MESH_DEPTH_FORMAT,
             wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
-        ),
-    };
+        );
+        (t, size)
+    });
     let shadow_view = tex.create_view(&wgpu::TextureViewDescriptor::default());
     cache.shadow.map = Some((tex, shadow_size));
     if redraw {
