@@ -43,6 +43,20 @@
       "webValue": "Oddajesz mniej niż fair min — partner może odrzucić (W4-A).",
       "value": "Oddajesz mniej niż fair min — partner może odrzucić.",
       "reason": "Usunięto wewnętrzny numer decyzji (W4-A) z ostrzeżenia w koszyku handlu (K2 tą samą metodą)."
+    },
+    {
+      "key": "pow-subtitle",
+      "lang": "pl",
+      "webValue": "Siła imperium — punkty obiektywne (P-A) · ranking · Respekt %",
+      "value": "Siła imperium — punkty obiektywne · ranking · Respekt %",
+      "reason": "decyzja właściciela 2026-12-23, wariant A: usunięto skrót P-A z podpisu panelu siły imperium; web nadal pokazuje go w tym miejscu."
+    },
+    {
+      "key": "edpl-pkt-kanon-p-a",
+      "lang": "pl",
+      "webValue": "pkt (kanon P‑A · bez mnożnika epoki)",
+      "value": "pkt (bez mnożnika epoki)",
+      "reason": "decyzja właściciela 2026-12-23, wariant A: usunięto skrót P‑A (kanon) z etykiety sumy składników; web nadal pokazuje go w tym miejscu."
     }
   ]
 }
