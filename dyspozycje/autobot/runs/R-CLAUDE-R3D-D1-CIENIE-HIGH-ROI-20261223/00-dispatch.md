@@ -33,3 +33,12 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; progi bez zmian; bez gra/, src-tauri i engine; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji.
 ## ŚRODOWISKO
 Równolegle działają dwa inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-cienie, nie zmieniaj cudzych katalogów ani procesów. Duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+## RUNDA 2 (kontrolna po scaleniu z wip), dopisana 2026-12-23
+Wyzwalacz: wip zmienił te same pliki (konflikty w 5) i dodał sceny, których runda 1 nie widziała. Scalenie 32fc0a70ca65f106310be227ae27ee0b1d7e6d38 zawiera D1-8 (checkDrawOrder, sortowanie po clip z), D1-24 (ROI warstw brzegu), D1-25+36 (referencja bez MSAA dla clouds_low i clouds_medium, 38 scen w high), SCENA-STREFY i D3-1. Konflikty rozwiązane przez zachowanie obu stron. Baza rundy: 32fc0a70ca65f106310be227ae27ee0b1d7e6d38.
+Kryteria rundy 2 (kryteria rundy 1 obowiązują nadal):
+R2-1. ROI warstwy cienia i checkDrawOrder działają razem: dodatkowe klatki (bez cieni, światło 0) nie zmieniają klatki głównej web.png ani listy drawOrder. Negatywy WEB_COMPARE_SHADOW (off, shift, units) dają FAIL z ROI, nie z kolejności rysowania.
+R2-2. Flagi cienia nowych na tej gałęzi partii (sceny culture_religion_range, city_okolica, worker_fields, shore) są zgodne z webem; tabela w teście flag obejmuje ich etykiety albo test uzasadnia, dlaczego nie musi.
+R2-3. README, komentarze yml i liczby scen zgodne ze stanem po scaleniu.
+R2-4. Bez regresji: run.sh all medium i all high rc=0 (po 38 scen), check-reference.sh, komplet bramek z rundy 1 wraz z src-tauri --features gpu3d --lib. Klatki medium portu identyczne bajtowo z wip.
+Allowlista jak w rundzie 1. Jeśli kod po scaleniu spełnia kryteria, dodaj tylko brakujące testy, opisy i pomiary.
