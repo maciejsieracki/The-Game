@@ -355,6 +355,66 @@
       "scene": "army-list-autoexplore",
       "text": "title: Zaznacz Alpha — w auto-eksploracji; pomijana przez Spację, rusza się sama na koniec tury",
       "reason": "tytuł wiersza armii w auto-eksploracji. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "stock-cost-chips",
+      "text": "1 Brąz",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Koszt budynku w magazynie (buildingStockCostChipsHtml, k04-stock.ts:108–111, bez kontekstu miasta): etykieta chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "stock-cost-chips",
+      "text": "2 Cegła",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Koszt budynku w magazynie (buildingStockCostChipsHtml, k04-stock.ts:108–111, bez kontekstu miasta): etykieta chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "stock-cost-chips",
+      "text": "4 Węgiel",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Koszt budynku w magazynie (buildingStockCostChipsHtml, k04-stock.ts:108–111, bez kontekstu miasta): etykieta chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "city-resource-strip",
+      "text": "title: Drewno",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "city-resource-strip",
+      "text": "title: Kamień",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "city-resource-strip",
+      "text": "title: Brąz",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "city-resource-strip",
+      "text": "title: Żelazo",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "recruit-resource-strip",
+      "text": "Epoka Brąz",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców rekrutacji (appendRecruitMilitaryResourceStripK04b, k04b-stock.ts:101): etykieta epoki. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "recruit-resource-strip",
+      "text": "title: Brąz — pula państwa",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców rekrutacji (appendRecruitMilitaryResourceStripK04b, k04b-stock.ts:101): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "recruit-resource-strip",
+      "text": "title: Żelazo — pula państwa",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców rekrutacji (appendRecruitMilitaryResourceStripK04b, k04b-stock.ts:101): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "queue-missing-stock-title",
+      "text": "Buduj",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Przycisk budowy przy brakach (appendBuildActionButtonsK04b, k04b-queue.ts:126): tekst rysowany przez valueLabel(buildLabel); przed ponownym rysowaniem po EN zostaje polski. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "queue-missing-stock-title",
+      "text": "title: Brakuje w magazynie: 2 Brąz, 1 Żelazo",
+      "reason": "Rozmiar wpisu: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Tytuł przycisku budowy przy brakach w magazynie (k04b-queue.ts:131): atrybut title. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
     }
   ],
   "untranslated": []

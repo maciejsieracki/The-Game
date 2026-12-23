@@ -126,6 +126,34 @@ const MUTATIONS = [
     from: 'stock-resource-braz = Bronze\n',
     to: '',
   },
+  {
+    id: 'M14',
+    title: 'cofnięte tłumaczenie surowca w buildingStockCostChipsHtml (k04-stock.ts:108–111) — etykieta DTO (r4, zarzut 1)',
+    file: 'src/ui/cityPanel/k04-stock.ts',
+    from: 'const label = stockResourceText(k, stockLabels);',
+    to: 'const label = stockLabels[k] ?? k;',
+  },
+  {
+    id: 'M15',
+    title: 'cofnięte tłumaczenie surowca w pasku miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38) — etykieta DTO (r4, zarzut 1)',
+    file: 'src/ui/cityPanel/k04b-stock.ts',
+    from: 'const label = stockResourceText(e.k, stockLabels);',
+    to: 'const label = stockLabels[e.k] ?? e.k;',
+  },
+  {
+    id: 'M16',
+    title: 'cofnięte tłumaczenie surowca w pasku rekrutacji (appendRecruitMilitaryResourceStripK04b, k04b-stock.ts:101) — etykieta DTO (r4, zarzut 1)',
+    file: 'src/ui/cityPanel/k04b-stock.ts',
+    from: 'const label = stockResourceText(key, input.stockLabels);',
+    to: 'const label = input.stockLabels[key] ?? key;',
+  },
+  {
+    id: 'M17',
+    title: 'cofnięte tłumaczenie surowca w tytule przycisku budowy (appendBuildActionButtonsK04b, k04b-queue.ts:131) — etykieta DTO (r4, zarzut 1)',
+    file: 'src/ui/cityPanel/k04b-queue.ts',
+    from: '${v} ${stockResourceText(k, ctx.stockLabels)}',
+    to: '${v} ${ctx.stockLabels[k] ?? k}',
+  },
 ];
 
 const only = process.argv.slice(2).filter((a) => a.startsWith('M'));

@@ -26,7 +26,9 @@ import { createMockNewGameQueries, installNewGameQueries } from '../../src/contr
 import { showDiplomacyPanel, updateDiplomacyPanel, hideDiplomacyPanel } from '../../src/ui/diplomacyPanel.ts';
 import { armyStatusBadge, sideListBadgeHtml } from '../../src/ui/sideListHud.css.ts';
 import { createArmyListHud } from '../../src/ui/armyListHud.ts';
-import { formatResourceUpkeepSummary } from '../../src/ui/cityPanel/k04-stock.ts';
+import { formatResourceUpkeepSummary, buildingStockCostChipsHtml } from '../../src/ui/cityPanel/k04-stock.ts';
+import { appendCityResourceStockStripK04b, appendRecruitMilitaryResourceStripK04b } from '../../src/ui/cityPanel/k04b-stock.ts';
+import { appendBuildActionButtonsK04b } from '../../src/ui/cityPanel/k04b-queue.ts';
 
 /** Odpowiednik odczytu tekstów w module: `redraw` czyta teksty ponownie (w bieżącym języku). */
 export interface SceneMount {
@@ -122,6 +124,19 @@ const newGameConfig: NewGameFlowConfig = {
   hotSeatSupported: false,
   onStart: noop,
   onCancel: noop,
+};
+
+/** Etykiety magazynu z DTO (engine: building-cost-params.json, magazyn.etykiety) — wspólne dla scen surowców (K6, r4). */
+const STOCK_LABELS_DTO: Record<string, string> = {
+  drewno: 'Drewno',
+  kamien: 'Kamień',
+  zloto: 'Złoto (surowiec)',
+  braz: 'Brąz',
+  zelazo: 'Żelazo',
+  cegla: 'Cegła',
+  ceramika: 'Ceramika',
+  stal: 'Stal',
+  wegiel: 'Węgiel',
 };
 
 export const scenes: Scene[] = [
@@ -351,17 +366,7 @@ export const scenes: Scene[] = [
       const draw = () => {
         root.textContent = formatResourceUpkeepSummary(
           { drewno: 3, kamien: 2, zloto: 1, braz: 1, zelazo: 2, cegla: 1, ceramika: 1, stal: 1, wegiel: 4 },
-          {
-            drewno: 'Drewno',
-            kamien: 'Kamień',
-            zloto: 'Złoto (surowiec)',
-            braz: 'Brąz',
-            zelazo: 'Żelazo',
-            cegla: 'Cegła',
-            ceramika: 'Ceramika',
-            stal: 'Stal',
-            wegiel: 'Węgiel',
-          },
+          STOCK_LABELS_DTO,
         );
       };
       draw();
@@ -382,6 +387,88 @@ export const scenes: Scene[] = [
       const api = createArmyListHud({ getArmies: () => [entry], onSelectArmy: noop });
       api.show();
       return { root: api.el, redraw: () => api.update(), destroy: () => api.destroy() };
+    },
+  },
+  {
+    // Runda 4 (zarzut 1, K6): k04-stock.ts:108–111 buildingStockCostChipsHtml (koszt budynku, bez kontekstu miasta).
+    id: 'stock-cost-chips',
+    group: 'surowce kosztu budynku (chipy)',
+    module: 'ui/cityPanel/k04-stock.ts (buildingStockCostChipsHtml → stockResourceText)',
+    appWiring: [],
+    plExpect: ['1 Brąz', '2 Cegła', '4 Węgiel'],
+    enExpect: ['1 Bronze', '2 Brick', '4 Coal'],
+    mount(doc) {
+      const root = doc.createElement('div');
+      const draw = () => {
+        root.innerHTML = buildingStockCostChipsHtml({ braz: 1, cegla: 2, wegiel: 4 }, STOCK_LABELS_DTO, undefined);
+      };
+      draw();
+      return { root, redraw: draw, destroy: noop };
+    },
+  },
+  {
+    // Runda 4 (zarzut 1, K6): k04b-stock.ts:38 appendCityResourceStockStripK04b — etykieta surowca w `chip.title`.
+    id: 'city-resource-strip',
+    group: 'pasek surowców miasta',
+    module: 'ui/cityPanel/k04b-stock.ts (appendCityResourceStockStripK04b, chip.title)',
+    appWiring: [],
+    plExpect: ['title: Brąz', 'title: Żelazo'],
+    enExpect: ['title: Bronze', 'title: Iron'],
+    mount(doc) {
+      const root = doc.createElement('div');
+      const draw = () => {
+        root.innerHTML = '';
+        appendCityResourceStockStripK04b(root, { braz: 1, zelazo: 2 }, STOCK_LABELS_DTO, () => '');
+      };
+      draw();
+      return { root, redraw: draw, destroy: noop };
+    },
+  },
+  {
+    // Runda 4 (zarzut 1, K6): k04b-stock.ts:101 appendRecruitMilitaryResourceStripK04b — epoka (valueLabel) i `chip.title`.
+    id: 'recruit-resource-strip',
+    group: 'pasek surowców rekrutacji',
+    module: 'ui/cityPanel/k04b-stock.ts (appendRecruitMilitaryResourceStripK04b, stockResourceText)',
+    appWiring: [],
+    plExpect: ['Epoka Brąz', 'title: Żelazo — pula państwa'],
+    enExpect: ['Era Bronze', 'title: Iron — state pool'],
+    mount(doc) {
+      const root = doc.createElement('div');
+      const draw = () => {
+        root.innerHTML = '';
+        appendRecruitMilitaryResourceStripK04b(root, {
+          epoch: 2,
+          units: [{ kind: 'unit', id: 'u1', stockCost: { braz: 1, zelazo: 2 } }],
+          upkeepById: {},
+          pool: { braz: 1, zelazo: 2 },
+          stockLabels: STOCK_LABELS_DTO,
+          mapIcon: () => '',
+        });
+      };
+      draw();
+      return { root, redraw: draw, destroy: noop };
+    },
+  },
+  {
+    // Runda 4 (zarzut 1, K6): k04b-queue.ts:131 — tytuł przycisku budowy przy brakach w magazynie (appendBuildActionButtonsK04b).
+    id: 'queue-missing-stock-title',
+    group: 'kolejka budowy (brak surowców)',
+    module: 'ui/cityPanel/k04b-queue.ts (appendBuildActionButtonsK04b, „Brakuje w magazynie”)',
+    appWiring: [],
+    plExpect: ['title: Brakuje w magazynie: 2 Brąz, 1 Żelazo'],
+    enExpect: ['title: Missing from storage: 2 Bronze, 1 Iron'],
+    mount(doc) {
+      const root = doc.createElement('div');
+      const draw = () => {
+        root.innerHTML = '';
+        appendBuildActionButtonsK04b(
+          root,
+          { kind: 'building', id: 'koszarnia', label: 'Koszarnia', koszt: 10, postep: 0, etaTurns: null, stockCost: {}, stockMissing: { braz: 2, zelazo: 1 } },
+          { goldKoszt: 0, skarb: undefined, purchaseWired: false, stockLabels: STOCK_LABELS_DTO, buildLabel: 'Buduj', opts: { showPurchase: false }, onPurchase: noop, onBuild: noop },
+        );
+      };
+      draw();
+      return { root, redraw: draw, destroy: noop };
     },
   },
 ];
