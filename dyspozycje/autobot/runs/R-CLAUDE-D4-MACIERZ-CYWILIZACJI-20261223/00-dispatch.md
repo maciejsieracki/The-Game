@@ -46,3 +46,13 @@ R-PROC-AUTOBOT.md §9. Kod nowy po angielsku. Bez zmian gra/, bez merge, PR, pus
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -fc przez kierownika działu → tabela do akceptacji właściciela → pozycja 28.
+
+## RUNDA 2 (2026-12-23, kierownik działu)
+Rozstrzygnięcie blokady 4 z rundy 1: to sprawa techniczna, nie decyzja właściciela. Wybór wariantu „z zapasem” pozostaje dla właściciela i nie blokuje tematu; status końcowy to PASS albo PASS-WITH-NOTES, jeśli reszta jest gotowa.
+Baza: do gałęzi dołączono wip a062e1f0c. Weszła na nią pozycja 6 (nowe opcje generatora, znacznik SESSION_MAP_GENERATOR_CURRENT = WEB_OPTIONS) oraz pozycja 24.
+1. Runda 1 mierzyła dawnym generatorem (SESSION_MAP_GENERATOR_FAITHFUL). Nowe sesje używają CURRENT z opcjami session_web_gen_options. Przełącz narzędzie na CURRENT i tę samą ścieżkę, której używa start nowej gry. Porównaj na próbie (Malenki i Mały, oba typy, wszystkie udziały do 50%, co najmniej 3 seedy) pola civs/cs w obu wariantach. Jeśli pola liczące miasta są identyczne w całej próbie, dane rundy 1 zostają z dopiskiem o tym dowodzie. Jeśli choć jedno się różni, komórki do 50% lądu dla Malenkiego i Małego zmierz od nowa na CURRENT, a stare dane usuń.
+2. Mały/kontynenty: zacznij od udziałów 20, 30, 40, 50 (20 seedów), potem 60, 70, 80 (20 seedów) z limitem 120 s na mapę. Mapa ponad limit: wiersz ze statusem LIMIT_CZASU (każdą mapę licz w osobnym procesie, który można przerwać po PID). W tabeli podaj liczbę map zmierzonych i przerwanych; zaznacz, że komórki z przerwanymi mapami mogą być obciążone.
+3. Komórki 60-80% z rundy 1 (już zmierzone) nie wymagają powtórki; oznacz, którym generatorem powstały.
+4. TABELA-LIMITOW.md: na początku najwyżej pół strony po polsku dla właściciela: ile cywilizacji i miast-państw się mieści (wariant zapas) tylko dla Malenkiego i Małego i tylko tam, gdzie miejsce ogranicza bardziej niż dzisiejsze maksimum kreatora; do tego trzy warianty zapasu z rekomendacją. Pełne tabele niżej. Popraw w raporcie zdanie, że cywilizacje nie wymagają zmiany: tabela pokazuje spadek przy 20-40% lądu, gdy są miasta-państwa.
+5. Raport rundy 2 ma osobno podać listę map (rozmiar, typ, ląd, seed), których generowanie trwało ponad 60 s, jako wejście do pozycji 15. Czy web ma ten sam czas, pozostaje NIE_ZMIERZONO, chyba że sprawdzisz na 1-2 seedach.
+Łącznie pomiar rundy 2 najwyżej 3 godziny; czego nie zmieścisz, oznacz NIE_ZMIERZONO z powodem i oddaj do Evaluatora.
