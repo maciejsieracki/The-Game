@@ -1,0 +1,6 @@
+# DISPATCH R-CLAUDE-R3D-HIDE-DECOR-20261223 (3D: OPUS low wszystkie etapy)
+KONTEKST: web (pin 07d2fbd72) ukrywa dekoracje/bryły terenu (las, wzgórza/góry jako bryły, skały itd.) na heksach miast i cudów — hideDecorAtHex (scene.ts i wywołania w main.ts). Port tego nie robi: PICK-TEREN i SCENY-2 odnotowały różnicę (bryły pod miastami; brak sceny ulepszeń na wzgórzach).
+GOAL: NAJPIERW web: gdzie i kiedy wołane hideDecorAtHex/showDecor (założenie miasta, cud, zniszczenie miasta?), które warstwy ukrywa (instancje lasu/dżungli, bryły wzgórz/gór, dekor), czy dotyczy też picka (terrainPickMeshes). Potem w rendererze: ten sam zbiór ukrytych heksów wyprowadzony ze stanu (miasta/cuda w DTO), stosowany przy budowie warstw dekoru i listy picka (TerrainPickIndex), przebudowa tylko przy zmianie zbioru.
+DOWÓD: test: heks z miastem na wzgórzu/w lesie — 0 instancji dekoru/bryły na tym heksie, sąsiednie bez zmian; pick na tym heksie zgodny z webem; scena cities w web_compare po ≤ przed (MAE ROI miast), progi bez zmian.
+ALLOWLISTA: rust-port/renderer/src/**, rust-port/renderer/tests/** (bez zmiany listy SCENES w gpu_web_compare.rs — trwa GRANICE r4), runs/<ID>/. NIE dotykać src-tauri, .github, tools/web_compare/run.sh i entry.ts.
+BRAMKI: renderer z gpu i bez, run.sh all rc=0, clippy -D warnings, fmt, diff --check. CARGO_TARGET_DIR prywatny, usuwany.
