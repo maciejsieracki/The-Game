@@ -1,0 +1,7 @@
+# DISPATCH R-CLAUDE-R3D-D3-HIDE-DECOR-ULEPSZENIA-20261223 (dział D3 SILNIK-DTO; 3D: OPUS low)
+KONTEKST: HIDE-DECOR (2b3cc0015) chowa dekor pod miastami i cudami; web chowa go też przy ulepszeniach (tarasy, farma na lesie: main.ts:16801/16884) i na placach budowy cudów — DTO render_session tego nie niesie.
+NAJPIERW: stan PRZED (engine testy dotknięte + bridge_contract, renderer gpu/bez). Web pin 07d2fbd72: dokładne warunki hideDecorAtHex dla ulepszeń i placów budowy (lista wywołań z liniami).
+GOAL: silnik przekazuje w DTO render_session (kompaktowo) dane potrzebne do tych warunków (np. heksy z ulepszeniem chowającym dekor, plac budowy cudu); renderer dodaje je do zbioru ukrytych heksów (jedna funkcja zbioru, nie czwarte miejsce — zobacz frame.rs, session_map/objects.rs, view::solid_hidden_hexes). Tylko warunki z weba.
+DOWÓD: test silnik→DTO→renderer: heks z tarasem/farmą na lesie i plac budowy → 0 brył/lasu, sąsiedzi bez zmian; rozmiar DTO 168x120 w limicie testu; bridge_contract zielony.
+ALLOWLISTA: rust-port/engine/src/** (DTO render_session i źródło danych), src-tauri/src/render_payload.rs, rust-port/renderer/src/** (tylko zbiór ukrytych heksów i loader DTO), frontend-v2 dekoder DTO tylko jeśli format drutu się zmienia, testy, runs/<ID>/. NIE: src-tauri/src/gpu3d (D2 i sesja główna), dekor rozmieszczenia (trwa DEKOR-PARYTET).
+BRAMKI: engine test (dotknięte + bridge_contract), renderer gpu/bez, src-tauri --lib jeśli render_payload, clippy, fmt, diff --check.
