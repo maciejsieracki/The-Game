@@ -2,7 +2,7 @@
 /**
  * run-repin-ui2c.mjs — harness partii REPIN UI-2-C (R-RUSTPORT-REPIN-UI-2-C-Q1).
  *
- * Moduły partii (PORT DOM z aktualnego weba `origin/main` `86d510c66`, nie kopie bajtowe):
+ * Moduły partii (PORT DOM pisany pod web `origin/main` `86d510c66`, nie kopie bajtowe):
  *   hud.ts               — pasek zasobów: `formatCompactNumber`/`formatCompactSigned`/`exactCompactNote` (`cn()`),
  *                          `foodHudValue`, etykieta rekrutów `recruitHudLabel` + tytuł „Możesz zwerbować N pełnych jednostek”;
  *   empireDetailPanel.ts — `formatRawCount` ≥ 1000 skrócony, „Zamiana Pracy na podatek” (hooki `canConvertOwnerWorkToTax`…),
@@ -12,6 +12,9 @@
  *   armyStackHud.ts      — karta dowódcy (`commanderTitle`, `armyStackCardIdentity`), nowe ikony split/merge;
  *   unitRecruitCard.ts   — wiersz w jednej linii (head/sub), `unitLabel`, `disabledReason`, `manpowerStatusTitle`, „brak N”.
  *
+ * PIN MIARY: liczba różnic (np. 15 dla bazy i WIP) dotyczy weba `9b019a7d8` — to pin, z którym uruchamia się ten
+ *   harness w rundach R-CLAUDE-D5-I18N-ODMIANA (`--web-dir` = `git archive 9b019a7d8 gra/src gra/data`). Na pinie
+ *   `86d510c66` baza i WIP dają obie ok. 560 różnic (baza 562, WIP 560; pomiar Evaluatora r3), więc miara 15 nie dotyczy `86d510c66`.
  * WEB:  moduły z URUCHOMIONEGO weba — `git archive origin/main gra/src gra/data` (`--web-dir`), pakowane `build.mjs`
  *       i WYKONANE w Chromium (Playwright `/opt/node-tools`, przeglądarka z `/opt/pw-browsers` (autodetekcja)), HTTP localhost.
  * PORT: `src/ui/**` frontend-v2 (`--src`), ten sam `build.mjs`, ta sama instancja Chromium. Rolę „Rust” (producent DTO:
@@ -808,7 +811,7 @@ try {
       else vectorSha256[k] = arr.map((x) => createHash('sha256').update(String(x)).digest('hex'));
     }
     writeFileSync(OUT, JSON.stringify({
-      topic: 'R-RUSTPORT-REPIN-UI-2-C-Q1', source: 'web origin/main 86d510c66 (Chromium, run-repin-ui2c.mjs)', webVectorsSha256: webHash,
+      topic: 'R-RUSTPORT-REPIN-UI-2-C-Q1', source: 'web --web-dir (pin podany przy uruchomieniu, np. 9b019a7d8; Chromium, run-repin-ui2c.mjs)', webVectorsSha256: webHash,
       png: Object.fromEntries(pixRows.map((r) => [r.k, { sha256: r.sha, bytes: r.bytes }])), vectors, vectorSha256,
     }, null, 1) + '\n');
   }

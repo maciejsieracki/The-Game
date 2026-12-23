@@ -352,10 +352,6 @@ const ROWS = [
     en: ['Labour → 1 Tax', 'Labour → 2 Tax'] },
 ];
 
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** `tok` occurs in `text` as a whole number (not as a part of a longer number, and without separators inside it). */
-const hasNumber = (text, tok) => new RegExp(`(^|[^0-9.,])${escapeRe(tok)}(?![0-9.,]\\d)`).test(text);
-
 test('K1: 55 kluczy, pl: 0, 1, 2, 5, 12, 21, 22, 25 i ułamek 1.5 daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/pl)', () => {
   assert.equal(ROWS.length, 55, 'lista ma 55 pozycji');
   assert.equal(new Set(ROWS.map((r) => r.key)).size, 55, 'klucze są różne');
@@ -376,20 +372,50 @@ test('K4: 55 kluczy, en: 1 i 2 daje oczekiwany pełny tekst (prawdziwy @fluent/b
   }
 });
 
-test('K3: zapis liczby bez zmian: 1000, 12345 i ułamek 1.5 pokazują napis liczby tak jak web (przed) i port (po)', () => {
+// K3: the number as text. A token is a maximal numeric run with an optional sign and decimal separators, so "1000" and
+// "1 000" (space) or "1.000,5" and "1000.5" are different tokens and a changed sign ("−2" vs "2") is a change too.
+const NUM_TOKEN = /[+\u2212-]?\d+(?:[.,]\d+)*/g;
+const numTokens = (text) => text.match(NUM_TOKEN) ?? [];
+/** Magnitude of a token: the sign is compared with the whole token, the presence of `String(n)` is checked without it. */
+const magnitudes = (text) => numTokens(text).map((t) => t.replace(/^[+\u2212-]/, ''));
+const K3_NUMBERS = [1000, 12345, 1.5];
+
+// The three port-only keys (no web plural entry in i18n-web-divergence.json): full expected texts typed by hand.
+const PORT_ONLY_K3 = {
+  'session-map-summary': {
+    1000: 'Rust zwrócił mapę 10 × 20 (1000 kafli).',
+    12345: 'Rust zwrócił mapę 10 × 20 (12345 kafli).',
+    1.5: 'Rust zwrócił mapę 10 × 20 (1.5 kafli).',
+  },
+  'save-saved': {
+    1000: 'Gra zapisana (1000 znaków).',
+    12345: 'Gra zapisana (12345 znaków).',
+    1.5: 'Gra zapisana (1.5 znaka).',
+  },
+  'err-field-power-count': {
+    1000: 'fieldPower: żądano 1000 jednostek, silnik zwrócił 3.',
+    12345: 'fieldPower: żądano 12345 jednostek, silnik zwrócił 3.',
+    1.5: 'fieldPower: żądano 1.5 jednostki, silnik zwrócił 3.',
+  },
+};
+
+test('K3: zapis liczby bez zmian dla 55 kluczy: 1000, 12345 i 1.5 — napis liczby przed (web) i po (port) jest identyczny', () => {
   for (const row of ROWS) {
-    // "przed": the web text of the key (webValue) where the key has a plural entry; the three keys outside the overlay
-    // files have no web text in the divergence file and are checked on the port side only.
+    // "przed": the web text of the key (webValue) where the key has a plural entry; otherwise the hand-typed text.
     const web = DIVERGENCE.entries.find((e) => e.key === row.key && e.kind === 'plural');
     const webBundle = web ? bundleFor('pl', [`${row.key} = ${web.webValue}`]) : null;
-    for (const n of [1000, 12345, 1.5]) {
+    assert.ok(webBundle || PORT_ONLY_K3[row.key], `${row.key}: brak wpisu web i brak ręcznego oczekiwania K3`);
+    for (const n of K3_NUMBERS) {
       const args = row.args(n, 'pl');
       const after = render(PL, row.key, args);
-      assert.ok(hasNumber(after, String(n)), `${row.key} po (port) dla ${n}: ${after}`);
-      if (webBundle) {
-        const before = render(webBundle, row.key, args);
-        assert.ok(hasNumber(before, String(n)), `${row.key} przed (web) dla ${n}: ${before}`);
+      assert.ok(magnitudes(after).includes(String(n)), `${row.key} po (port) dla ${n}: brak napisu ${String(n)} w „${after}”`);
+      if (!webBundle) {
+        assert.equal(after, PORT_ONLY_K3[row.key][String(n)], `${row.key} po (port) dla ${n}`);
+        continue;
       }
+      const before = render(webBundle, row.key, args);
+      assert.ok(magnitudes(before).includes(String(n)), `${row.key} przed (web) dla ${n}: brak napisu ${String(n)} w „${before}”`);
+      assert.deepEqual(numTokens(after), numTokens(before), `${row.key} dla ${n}: zapis liczby przed „${before}” i po „${after}” różni się`);
     }
   }
 });

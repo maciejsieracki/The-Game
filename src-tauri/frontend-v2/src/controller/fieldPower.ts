@@ -13,13 +13,19 @@ import type { EngineCommand, FieldPowerQueryDto, UnitFieldPowerDto } from './bri
 import { getFieldPower } from './bridgeTypes.ts';
 import { LocalizedError } from './localizedError.ts';
 
-/** `GetFieldPower` contract error (wrong response shape, missing or foreign id); texts `err-field-power-*`. */
-/** Biernik liczby „jednostka” (1 jednostkę / 2–4 jednostki / 5+ jednostek), tak jak klucz err-field-power-count w locales/pl. */
+/**
+ * Biernik liczby „jednostka” w `message` (1 jednostkę / 2–4 jednostki / 5+ jednostek). Musi dawać ten sam tekst co
+ * klucz err-field-power-count w locales/pl/ui-errors.ftl: `message` ma być tekstem PL klucza (localizedError.test.mjs),
+ * a test fieldPower.test.mjs pilnuje rozjazdu dla kilku liczb.
+ */
 const jednostekBiernik = (n: number): string => {
   const c = new Intl.PluralRules('pl').select(n);
   return c === 'one' ? 'jednostkę' : c === 'few' ? 'jednostki' : 'jednostek';
 };
 
+/**
+ * `GetFieldPower` contract error (wrong response shape, missing or foreign id); texts `err-field-power-*`.
+ */
 export class FieldPowerError extends LocalizedError {
   readonly code = 'FIELD_POWER_INVALID';
   constructor(message: string, textKey: string, textArgs: Record<string, string | number> = {}) {
