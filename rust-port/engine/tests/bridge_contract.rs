@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 24] = [
+const COMMAND_KINDS: [&str; 26] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -56,6 +56,8 @@ const COMMAND_KINDS: [&str; 24] = [
     "get_field_power",
     "get_tile_yield",
     "clear_selection",
+    "build_improvement",
+    "undo_improvement",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -86,6 +88,8 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetFieldPower { .. } => 21,
         EngineCommand::GetTileYield { .. } => 22,
         EngineCommand::ClearSelection => 23,
+        EngineCommand::BuildImprovement { .. } => 24,
+        EngineCommand::UndoImprovement { .. } => 25,
     }
 }
 
@@ -173,6 +177,16 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::GetFieldPower { unit_ids: vec![1] },
         EngineCommand::GetTileYield { q: 1, r: 1 },
         EngineCommand::ClearSelection,
+        EngineCommand::BuildImprovement {
+            key: "farma".to_owned(),
+            q: 2,
+            r: 3,
+        },
+        EngineCommand::UndoImprovement {
+            key: "farma".to_owned(),
+            q: 2,
+            r: 3,
+        },
     ]
 }
 

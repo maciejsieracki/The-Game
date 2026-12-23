@@ -1432,7 +1432,7 @@ pub(crate) const fn build_terrain(terrain: PlayableTerrain) -> (ImprovementTerra
 /// [`HUMAN_OWNER_ID`]. Wejscia spoza stanu = wartosci webu dla stanu bez nich: `hexClearingStates`
 /// puste, `pendingImprovementsTurn` puste, brak grantow tras (`tradeRouteKonUnlocked` = false), mapa bez
 /// zloz i rzek (RENDER_FRAME_STATE_DEFAULTS).
-fn improvement_build_state(
+pub(crate) fn improvement_build_state(
     state: &PlayableState,
 ) -> Result<(ImprovementBuildState, String), RenderFrameError> {
     let primary = PlayerId::new(HUMAN_OWNER_ID.unsigned_abs());

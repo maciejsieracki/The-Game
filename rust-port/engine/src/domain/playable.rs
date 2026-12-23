@@ -12,6 +12,11 @@ use std::{error::Error, fmt};
 use super::ai_home_war::HomeWarMemory;
 use super::brake_power::{objective_power_for_owner, ObjectivePowerRaw};
 use super::building_costs::p6_7b::StockRecord;
+use super::improvement_build::{
+    compute_improvement_build_impact, create_improvement_build_api,
+    get_improvement_forest_block_hint, hex_key, is_improvement_tech_unlocked, is_livestock_allowed,
+};
+use super::improvements::{PendingImprovementEntry, PendingImprovementsTurn};
 use super::map_snapshot::RiverPoint;
 use super::mapgen::cluster_mass::{start_reveal_radius_for_difficulty, StartDifficulty};
 use super::pathfinding::ruch_jednostek::Klucz;
@@ -21,11 +26,14 @@ use super::playable_movement::{
     MARCH_FOREIGN_CITY_HINT, MARCH_NO_ROUTE_HINT,
 };
 use super::player::is_awaiting_first_player_city;
+use super::render_frame::{build_terrain, improvement_build_state};
 #[cfg(not(test))]
 use super::save_load::{SaveSnapshot, SavedPlayableSession};
 use super::siege_battle_apply::{self, ActiveSiegeBattle, SiegeBattleError, SiegeBattlePayload};
+use super::start_position::Overlay;
 use super::terrain::visibility::fog_view::ExploredByHuman;
 use super::turn_war_dipl_steps::apply_dipl_deltas_to_state;
+use super::turn_war_inputs::HUMAN_OWNER_ID;
 use super::turn_war_inputs::{
     build_war_inputs, power_raw_for_owner, production_config, start_epoch_number,
 };
@@ -1381,6 +1389,8 @@ pub enum PlayableError {
     /// R-CLAUDE-SESJA-AI-B-20261220: komenda "zaloz pierwsze miasto" odrzucona (brak planu startu, miasto
     /// juz zalozone albo `canFoundCity` mowi nie - web `showHintMessage('Nie można założyć: ' + powod)`).
     FirstCityRejected(String),
+    /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223: odmowa budowy/cofniecia ulepszenia (web toast / bramka).
+    ImprovementRejected(String),
 }
 
 impl fmt::Display for PlayableError {
@@ -1437,6 +1447,9 @@ impl fmt::Display for PlayableError {
             }
             Self::FirstCityRejected(reason) => {
                 write!(formatter, "Nie można założyć pierwszego miasta: {reason}")
+            }
+            Self::ImprovementRejected(reason) => {
+                write!(formatter, "Ulepszenie odrzucone: {reason}")
             }
         }
     }
@@ -1534,6 +1547,9 @@ pub struct PlayableGame {
     /// R-CLAUDE-R3D-RUCH-SCIEZKA-20261223: ostatni wykonany odcinek ruchu gracza (`movePath`
     /// animacji okna); poza `PlayableState`, poza zapisem.
     last_player_move: Option<PlayerMoveRecord>,
+    /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223: wpisy budowy ulepszen biezacej tury (web
+    /// `pendingImprovementsTurn`); poza `PlayableState` - zapis tych wpisow jest w etapie K4 (nie zrobiony).
+    pending_improvements: PendingImprovementsTurn,
 }
 
 /// R-CLAUDE-R3D-RUCH-SCIEZKA-20261223: argumenty web `startAnimatedMove(u, movePath, ...)`
@@ -1779,6 +1795,7 @@ impl PlayableGame {
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
             last_player_move: None,
+            pending_improvements: PendingImprovementsTurn::new(),
         };
         game.enqueue_turn_phases(1);
         Ok(game)
@@ -1799,6 +1816,7 @@ impl PlayableGame {
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
             last_player_move: None,
+            pending_improvements: PendingImprovementsTurn::new(),
         };
         game.enqueue_turn_phases(turn);
         game
@@ -2433,6 +2451,8 @@ impl PlayableGame {
         for replace_state in self.state.economy.units.values_mut() {
             replace_state.replace_used_this_turn = false;
         }
+        // R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223: koniec tury zatwierdza wpisy budowy (web `commitTurn`, main.ts:38207).
+        self.commit_improvement_turn();
         self.enqueue_turn_phases(self.state.turn);
         self.state.status = format!("Tura {} rozpoczęta.", self.state.turn);
         // R-CLAUDE-PM-DISPLAYNAME-A (obrona r2): faza AI zaklada miasta, a zdobycie zmienia wlasciciela;
@@ -2736,6 +2756,7 @@ impl PlayableGame {
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
             last_player_move: None,
+            pending_improvements: PendingImprovementsTurn::new(),
         };
         Ok((
             game,
@@ -2842,6 +2863,236 @@ fn event_for_phase(turn: u32, phase: TurnPhase) -> TurnEvent {
         TurnPhase::Barbarians => TurnEvent::BarbariansTick,
         TurnPhase::Victory => TurnEvent::VictoryCheck,
         TurnPhase::EndTurn => TurnEvent::TurnEnded(turn),
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (etap 1, K1-K2): budowa i cofniecie ulepszen
+// terenu. Web: `applyBuildRequest` (`main.ts:16637`), `commitBuildRequest` (`main.ts:16735`),
+// `undoPendingBuildRequest` (`main.ts:16548`), `syncHexUlepszenieFields` (`main.ts:16273`),
+// `improvementKeyToUlepszenie` (`main.ts:16261`) @ `07d2fbd72`.
+// ---------------------------------------------------------------------------------------------
+
+/// Web `improvementKeyToUlepszenie` (`main.ts:16261-16272`): klucz warstwy -> `ulepszenie` heksa
+/// (`None` = web `Ulepszenie.Brak`, czyli pole heksa nie zmienia sie).
+fn improvement_key_to_ulepszenie(key: &str) -> Option<&'static str> {
+    match key {
+        "farma" => Some("farma"),
+        "irygacja" => Some("irygacja"),
+        "kopalnia_zelaza" => Some("kopalnia"),
+        "droga" => Some("droga"),
+        "pastwisko" | "bydlo" | "owce" | "lama" => Some("pastwisko"),
+        _ => None,
+    }
+}
+
+/// Wlasciciel gracza ludzkiego jako klucz puli Pracy (`economy.praca_pool_by_owner`).
+fn build_praca_owner() -> u64 {
+    HUMAN_OWNER_ID.unsigned_abs()
+}
+
+impl PlayableGame {
+    /// Web `applyBuildRequest` (`main.ts:16637`): klik na heks z aktywnym ulepszeniem. Wpis tej samej
+    /// tury (`pendingImprovementsTurn`) oznacza cofniecie, inaczej budowa. Odmowa nie zmienia stanu.
+    pub fn build_improvement(&mut self, key: &str, q: i32, r: i32) -> Result<(), PlayableError> {
+        if self.pending_improvements.has(&hex_key(q, r), key) {
+            return self.undo_improvement(key, q, r);
+        }
+        self.commit_improvement_build(key, q, r)
+    }
+
+    /// Web `undoPendingBuildRequest` (`main.ts:16548`): cofniecie wpisu tej tury. Po `advance_turn`
+    /// wpisy sa zatwierdzone, wiec cofniecie jest odrzucane (brak wpisu).
+    pub fn undo_improvement(&mut self, key: &str, q: i32, r: i32) -> Result<(), PlayableError> {
+        let hk = hex_key(q, r);
+        let entry = self
+            .pending_improvements
+            .get(&hk, key)
+            .cloned()
+            .ok_or_else(|| {
+                PlayableError::ImprovementRejected(
+                    "brak tego ulepszenia w biezacej turze, nic do cofniecia".to_owned(),
+                )
+            })?;
+        let position = PositionDto::new(q as u16, r as u16);
+        let prev = self.hex_layers(position);
+        // Web: `stillExists` liczone PRZED mutacja; Praca zwracana tylko, gdy warstwa jeszcze stoi.
+        let still_exists = prev.iter().any(|item| item == key);
+        let remaining: Vec<String> = prev.into_iter().filter(|item| item != key).collect();
+        self.set_hex_layers(position, remaining);
+        if still_exists && entry.koszt_praca > 0.0 {
+            self.add_praca(entry.koszt_praca);
+        }
+        self.pending_improvements.remove(&hk, key);
+        Ok(())
+    }
+
+    /// Web `commitBuildRequest` (`main.ts:16735`) po bramkach `applyBuildRequest`: kwalifikacja z
+    /// `map/improvement-build.ts` (przez `ImprovementBuildApi`), technologia, zgodnosc cywilizacji,
+    /// pula Pracy, wplyw na warstwy (`computeImprovementBuildImpact`), potem mutacja.
+    fn commit_improvement_build(&mut self, key: &str, q: i32, r: i32) -> Result<(), PlayableError> {
+        let hk = hex_key(q, r);
+        let tile_index = self
+            .state
+            .map
+            .tiles
+            .iter()
+            .position(|tile| i32::from(tile.position.x()) == q && i32::from(tile.position.y()) == r)
+            .ok_or_else(|| PlayableError::ImprovementRejected("heks poza mapa".to_owned()))?;
+        let position = self.state.map.tiles[tile_index].position;
+        let tile_terrain = self.state.map.tiles[tile_index].terrain;
+        let (mut build_state, civ_arch) = improvement_build_state(&self.state)
+            .map_err(|error| PlayableError::ImprovementRejected(error.to_string()))?;
+        build_state.pending_undo_keys = Some(self.pending_improvements.undo_key_set());
+        if matches!(key, "fort" | "posterunek" | "stadnina") {
+            return Err(PlayableError::ImprovementRejected(format!(
+                "{key}: rejestracja wezla lub koszt koni jest w kolejnym etapie"
+            )));
+        }
+        let api = create_improvement_build_api(&build_state, Some(key));
+        if !is_improvement_tech_unlocked(key, &self.researched_techs_for_build()) {
+            return Err(PlayableError::ImprovementRejected(
+                "Wymaga technologii".to_owned(),
+            ));
+        }
+        let era = build_state.player_era.unwrap_or(0.0);
+        if !is_livestock_allowed(Some(&civ_arch), key, era) {
+            return Err(PlayableError::ImprovementRejected(
+                "To ulepszenie niedostepne dla twojej cywilizacji".to_owned(),
+            ));
+        }
+        let req = api.create_build_request(key, q, r).ok_or_else(|| {
+            PlayableError::ImprovementRejected("nie mozna tu postawic tego ulepszenia".to_owned())
+        })?;
+        if req.action == "wycinka" {
+            return Err(PlayableError::ImprovementRejected(
+                "wycinka lasu jest w kolejnym etapie (K3)".to_owned(),
+            ));
+        }
+        let action = req.action.clone();
+        let pool = self.praca_pool();
+        if pool < req.koszt_praca {
+            return Err(PlayableError::ImprovementRejected(format!(
+                "Za malo Pracy: potrzeba {} P, masz {} P",
+                req.koszt_praca,
+                pool.floor()
+            )));
+        }
+        let prev = self.hex_layers(position);
+        let (teren, overlay) = build_terrain(tile_terrain);
+        let impact =
+            compute_improvement_build_impact(key, teren, overlay, &prev).ok_or_else(|| {
+                PlayableError::ImprovementRejected(if overlay == Overlay::Las {
+                    get_improvement_forest_block_hint(key)
+                } else {
+                    "ulepszenie niedostepne na tym terenie".to_owned()
+                })
+            })?;
+        let kept: Vec<String> = prev
+            .into_iter()
+            .filter(|item| !impact.removed_improvements.contains(item))
+            .collect();
+        if kept.iter().any(|item| item == key) {
+            return Err(PlayableError::ImprovementRejected(
+                "ulepszenie juz stoi na tym heksie".to_owned(),
+            ));
+        }
+        // Wszystkie bramki przeszly - od tego miejsca mutacja (brak odmowy po czesciowej zmianie).
+        if impact.removes_forest && tile_terrain == PlayableTerrain::Forest {
+            self.set_tile_terrain(tile_index, PlayableTerrain::Plains);
+        }
+        let mut next = kept;
+        next.push(key.to_owned());
+        self.set_hex_layers(position, next);
+        if let Some(ulepszenie) = improvement_key_to_ulepszenie(key) {
+            self.set_hex_ulepszenie(position, ulepszenie);
+        }
+        self.add_praca(-req.koszt_praca);
+        self.pending_improvements.add(PendingImprovementEntry {
+            hex_key: hk,
+            key: key.to_owned(),
+            koszt_praca: req.koszt_praca,
+            action,
+        });
+        Ok(())
+    }
+
+    /// Zatwierdzenie wpisow tury (web `pendingImprovementsTurn.commitTurn()`, `main.ts:38207`).
+    pub(crate) fn commit_improvement_turn(&mut self) {
+        self.pending_improvements.commit_turn();
+    }
+
+    fn researched_techs_for_build(&self) -> BTreeSet<String> {
+        self.state
+            .stores
+            .researched_techs_by_owner
+            .get(&HUMAN_OWNER_ID.unsigned_abs())
+            .cloned()
+            .unwrap_or_default()
+    }
+
+    fn praca_pool(&self) -> f64 {
+        self.state
+            .economy
+            .praca_pool_by_owner
+            .get(&build_praca_owner())
+            .copied()
+            .unwrap_or(0.0)
+    }
+
+    fn add_praca(&mut self, delta: f64) {
+        let next = self.praca_pool() + delta;
+        self.state
+            .economy
+            .praca_pool_by_owner
+            .insert(build_praca_owner(), next);
+    }
+
+    /// Warstwy gracza na heksie (web `placedImprovements.get(hexKey) ?? []`).
+    fn hex_layers(&self, position: PositionDto) -> Vec<String> {
+        self.state
+            .map
+            .improvements
+            .iter()
+            .find(|entry| entry.position == position)
+            .and_then(|entry| entry.ulepszenia.clone())
+            .unwrap_or_default()
+    }
+
+    /// Web `syncHexUlepszenieFields` (`main.ts:16273`): pusta lista usuwa wpis heksa.
+    fn set_hex_layers(&mut self, position: PositionDto, layers: Vec<String>) {
+        let improvements = &mut self.state.map.improvements;
+        if layers.is_empty() {
+            improvements.retain(|entry| entry.position != position);
+            return;
+        }
+        match improvements
+            .iter_mut()
+            .find(|entry| entry.position == position)
+        {
+            Some(entry) => entry.ulepszenia = Some(layers),
+            None => improvements.push(PlayableHexImprovement {
+                position,
+                ulepszenie: None,
+                ulepszenia: Some(layers),
+            }),
+        }
+    }
+
+    fn set_hex_ulepszenie(&mut self, position: PositionDto, ulepszenie: &str) {
+        if let Some(entry) = self
+            .state
+            .map
+            .improvements
+            .iter_mut()
+            .find(|entry| entry.position == position)
+        {
+            entry.ulepszenie = Some(ulepszenie.to_owned());
+        }
+    }
+
+    fn set_tile_terrain(&mut self, tile_index: usize, terrain: PlayableTerrain) {
+        self.state.map.tiles[tile_index].terrain = terrain;
     }
 }
 
@@ -3219,6 +3470,7 @@ mod unit_replace_error_tests {
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
             last_player_move: None,
+            pending_improvements: PendingImprovementsTurn::new(),
         };
         resumed.advance_turn().expect("tura po wczytaniu");
         let result = resumed.state.koniec_gry.expect("przegrana po wczytaniu");
