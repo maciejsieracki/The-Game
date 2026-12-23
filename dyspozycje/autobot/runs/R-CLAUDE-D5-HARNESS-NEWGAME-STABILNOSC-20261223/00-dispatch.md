@@ -54,7 +54,7 @@ Wniosek: Chromium zostawia w górnym pasku wynik zależny od historii rysowania 
 Zakres rundy 2:
 - R2-1: przed każdym zrzutem wymuszone pełne przerysowanie, dokładnie w sprawdzonej postaci: documentElement.style.display = 'none', dwie klatki RAF, przywrócenie poprzedniej wartości (i usunięcie pustego atrybutu style), dwie klatki RAF. Dla wszystkich scenariuszy i obu stron. Sprawdź, że nie zmienia porównywanego stanu (DOM, przewinięcie .content, fokus, liczniki); jeśli zmienia np. scrollTop, zachowaj go i przywróć, albo zrób DOM przed przerysowaniem. Baza i liczby oczekiwanych różnic bez zmian.
 - R2-2: usuń błędną diagnozę (dekodowanie hero-intro.png) z capture-settle.mjs, README i komentarzy; wpisz powyższą przyczynę i liczby. To, co z settleForCapture nie jest potrzebne, usuń albo uzasadnij.
-- R2-3: gałąź przebazuj na aktualny wip 0bd2ba4f77594add63a45807c98f7fae1119820f (merge), bo frontend-v2.yml i testy zmieniła poz. 28; krok artefaktu zostaje.
+- R2-3: gałąź przebazuj na aktualny wip (najnowszy z origin w chwili pracy; 28 może wejść w każdej chwili), co najmniej 0bd2ba4f77594add63a45807c98f7fae1119820f (merge), bo frontend-v2.yml i testy zmieniła poz. 28; krok artefaktu zostaje.
 - R2-4: testy pomocników wchodzą do CI przez wyszukiwanie plików (poz. 28). newgame-diag/ dopisz do .gitignore frontendu (allowlista rozszerzona o ten plik).
 - R2-5: K5 zaliczony powyższym pomiarem dla sposobu z R2-1; lokalnie 20 powtórzeń k2-epoka i 2 pełne przebiegi. Dział uruchomi po pushu pełny harness wielokrotnie w CI.
 - K6: mutacje M35 i M36 nadal czerwone.
