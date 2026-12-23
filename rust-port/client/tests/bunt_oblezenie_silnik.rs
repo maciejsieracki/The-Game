@@ -456,6 +456,18 @@ impl PublicOrder {
             .iter()
             .map(|p| (raw(p.id), p.civilization.clone()))
             .collect();
+        let relations: Vec<(String, bool)> = state
+            .war
+            .diplomacy
+            .relations
+            .iter()
+            .map(|(pair, relation)| {
+                (
+                    format!("{}_{}", raw(pair.first), raw(pair.second)),
+                    relation.status == RelationStatus::War,
+                )
+            })
+            .collect();
         let society: serde_json::Value =
             serde_json::from_str(SOCIETY_PARAMS_JSON).expect("society-params.json");
         let buildings = parse_buildings().expect("budynki");
@@ -480,7 +492,7 @@ impl PublicOrder {
                 wonder_zadowolenie: &|_| 0.0,
                 podzial_procent_luksus: &|_| None,
                 units: &units,
-                relations: &[],
+                relations: &relations,
                 human_owner_ids: &BTreeSet::from([raw(PlayerId::new(HUMAN))]),
                 capital_city_id_by_owner: &BTreeMap::new(),
             },
