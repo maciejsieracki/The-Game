@@ -172,7 +172,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 14. CI-WINDOWS-ODCZYT — odczyt tauri-windows.yml i rust-engine Windows, czerwone → przyczyna. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r4) -fc rust-port-wip/claude-d5-ci-windows-odczyt-fc@32bfa4500 (RAPORT.md); ustalenie: src-tauri z cechą gpu3d nie kompiluje się na Windows → poz. 32
 15. CI-RENDERER-CZAS — czas joba renderera po 17 scenach × 2 presety; podział na równoległe joby jeśli > limitu.
 16. ACTIONLINT-WSZYSTKIE — actionlint dla wszystkich workflow w CI. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-actionlint-fc@c0d09d49c
-17. FMT-CLIPPY-WSZYSTKIE — jeden krok fmt+clippy dla wszystkich crate'ów (engine, renderer, src-tauri, view-model). ▶ W TOKU 2026-12-23 11:25 UTC R-CLAUDE-D5-FMT-CLIPPY-WSZYSTKIE-20261223
+17. FMT-CLIPPY-WSZYSTKIE — jeden krok fmt+clippy dla wszystkich crate'ów (engine, renderer, src-tauri, view-model). ▶ FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-fmt-clippy-fc@34b0eb79f, czeka na wynik CI
 18. CARGO-LOCK-SPOJNOSC — --locked we wszystkich krokach, spójność lockfile'ów. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-cargo-lock-fc@3e55584ee
 19. HARNESS-NEWGAME-CI — harness:newgame jako krok CI (jeśli stabilny). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-harness-newgame-ci-fc@3dadf85a6, CI 51340959578 zielone
 20. RAPORT-CI-ZBIORCZY — dokument stanu CI (zielone/czerwone, czasy, koszty) w dyspozycje.
@@ -183,7 +183,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 25. I18N-ODMIANA-PL — [HAIKU/high] fpl-units/-cities/-queues w pl/ui-values.ftl:12–32 na kategorie one/few/many/other („22 jednostki”); świadome odstępstwo od webu za decyzją właściciela 2026-12-23, wpisać w raporcie i w wyjątkach bramki bajtowej.
 26. I18N-EN-GB — [HAIKU/high] ujednolicenie locales/en do pisowni brytyjskiej (Labour, Defence, favourable…), decyzja właściciela 2026-12-23; test pilnujący pisowni.
 27. I18N-NUMER-ZGLOSZENIA — [HAIKU/high] usunąć „(P-PRACA-ULEPSZENIA-…)” z bmhd-zakres-0-max-ulepszenia i bmhd-p-praca-ulepszenia-reczny w PL i EN; odstępstwo od webu za decyzją właściciela 2026-12-23.
-28. I18N-PARITY-CI — [HAIKU/high] tools/i18n-parity.test.mjs jako krok frontend-v2.yml.
+28. I18N-PARITY-CI — [HAIKU/high] tools/i18n-parity.test.mjs jako krok frontend-v2.yml. Rozszerzone: wszystkie testy frontendu i npm run check w CI. ▶ W TOKU 2026-12-23 14:15 UTC R-CLAUDE-D5-I18N-PARITY-CI-20261223
 29. I18N-CUDZYSLOWY-SRC — [HAIKU/high] 2 polskie cudzysłowy w EN (sld-overwrite-1, bmhd-technologia): zamykający znak jest w src/.
 30. WF-RAPORT-TRESC — [HAIKU/high] PILNE: etap z treścią w polu report, ale bez pliku, jest zaliczany i oznaczany; REPORT-MISSING tylko przy pustej treści. ✅ BEZ NOWEJ PRACY: zawiera to poz. 21 WF-SCIEZKI-2, na wip od 486803194 (missingReports + zapisz-raporty.mjs). Działy mają używać skryptu z wip, nie starszej kopii.
 31. FMT-CLIENT-TESTY — [HAIKU/high] cargo fmt --check w rust-port/client pada na tests/advance_turn_cpu_snapshot.rs:29 i tests/empty_map_frame_rejection.rs:1; CI nie ma fmt dla client. ▶ W TOKU w ramach poz. 17 FMT-CLIPPY-WSZYSTKIE (K2, K5), bez osobnego ID.
