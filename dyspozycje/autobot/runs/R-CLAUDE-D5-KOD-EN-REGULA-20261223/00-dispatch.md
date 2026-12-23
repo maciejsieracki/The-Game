@@ -1,0 +1,44 @@
+# 00-dispatch — R-CLAUDE-D5-KOD-EN-REGULA-20261223
+
+TEMAT: R-CLAUDE-D5-KOD-EN-REGULA-20261223 (niezmienne przez wszystkie rundy)
+RUNDA: 1/5
+DATA: 2026-12-23
+DOMAIN: INFRA
+ŚCIEŻKA: A (Workflow; zgoda właściciela wpisana w sesji D5)
+MODEL + EFFORT: Operator, Evaluator, Obrona, Final Control — haiku/high (rejestr, sekcja D5)
+BAZA: 2257fd2940f50cf5e435200d6b585de2d02ab6ac
+IZOLACJA: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-kod-en-regula, gałąź claude-wip/d5-kod-en-regula
+
+## WYZWALACZ
+Rejestr ZADANIA-DZIALOW.md, D5 poz. 11 (Q77); zwolnione miejsce po poz. 3. Poz. 5–6 czekają na integrację poz. 3, poz. 10 na wynik poz. 9.
+
+## STAN PRZED
+Zasada E1 właściciela (2026-12-21, plan w runs/R-CLAUDE-I18N-ROZPOZNANIE-20261221/raport-10-operator-r1.md, PLAN-I18N zasady 1, 2 i 6): nowy kod po angielsku, stare moduły etapami, teksty gracza przez Fluent. Nie ma lintu, który tego pilnuje. Plan mówi: lint na dodanych liniach diffu, początkowo ostrzeżenie, twardy błąd dopiero w części B.
+
+## GOAL
+Lint wykrywa polskie znaki w nowo dodanych liniach kodu i działa w CI w trybie ostrzeżeń, nie blokując istniejącego kodu.
+
+## KRYTERIA KOŃCA — binarne
+K1. tools/i18n/check-new-code-en.mjs (node, bez zależności): porównuje dodane linie między bazą a HEAD (argument lub zmienna), zgłasza plik:linia i fragment dla polskich znaków diakrytycznych w kodzie, komentarzach i literałach. Nazwy i komunikaty skryptu po angielsku.
+K2. Zakres: *.rs, *.ts, *.tsx, *.mjs, *.js, *.sh, *.yml w rust-port/, src-tauri/, tools/, .github/. Wyłączenia jawne w jednym miejscu z powodem: locales/, gra/, dyspozycje/, docs/, wektory i fixtures, pliki danych, pinowane kopie weba (pin-manifest), wiersze z komentarzem „web:” cytujące nazwę z weba, wyjątek w linii z podanym powodem.
+K3. Tryby: warn (domyślny, kod 0, adnotacje ::warning) i error (kod 1). Zła baza lub brak obiektu git → czytelny błąd i kod ≠ 0, nigdy cichy sukces.
+K4. Płytki klon, nowa gałąź (baza same zera), merge, zmiana nazwy pliku i linie tylko przeniesione: zachowanie zdefiniowane i przetestowane.
+K5. Test tools/i18n/check-new-code-en.test.mjs (node --test, tymczasowe repo w mkdtemp): trafienie, każde wyłączenie, oba tryby, przypadki z K4. Co najmniej 3 mutacje skryptu czerwienią test.
+K6. CI: nowy plik .github/workflows/code-language.yml — push i pull_request, tryb warn, uprawnienia contents: read, własna grupa concurrency, limit do 5 min, uruchamia też test z K5. Istniejących workflow nie zmieniać. actionlint bez błędów.
+K7. Pomiar na prawdziwej historii: wynik lintu dla ostatnich 20 commitów wip zmieniających kod (liczba trafień, 5 przykładów, odsetek fałszywych alarmów po ręcznym przejrzeniu próby 20 trafień).
+K8. Włączenie trybu error i słownik polskich rdzeni (identyfikatory bez ogonków) to decyzja — opisać jako kandydatów z liczbami z K7, nie wdrażać.
+
+## ALLOWLISTA
+tools/i18n/** (nowe pliki), .github/workflows/code-language.yml (nowy), katalog runs/ tematu.
+
+## BRAMKI
+Test z K5, actionlint, git diff --check, zakres = allowlista. Cargo i npm: nie dotyczy.
+
+## REGUŁA PRZECIW SAMOOSZUKIWANIU
+Zero trafień na prawdziwej historii oznacza podejrzenie błędu lintu, nie czysty kod: sprawdź ręcznie co najmniej jeden commit. Zakaz rozszerzania wyłączeń tylko po to, żeby zmniejszyć liczbę trafień.
+
+## PROCEDURA NAPRAWCZA PRZY FAIL
+Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LIMIT-5-EXCEEDED.
+
+## GRANICE
+R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
