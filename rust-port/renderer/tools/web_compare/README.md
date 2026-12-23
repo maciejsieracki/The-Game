@@ -109,7 +109,7 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 | improvements | 0.10 / 0.12 / 0.9937 | 0.10 / 0.12 / 0.9937 | improvement@10,8 0.31 / 0.41 / 0.9829 | PASS |
 | resources | 0.12 / 0.16 / 0.9913 | 0.12 / 0.16 / 0.9913 | resource@10,8 0.09 / 0.13 / 0.9928 | PASS |
 | villages | 0.13 / 0.16 / 0.9912 | 0.13 / 0.16 / 0.9912 | village@12,5 0.24 / 0.37 / 0.9870 | PASS |
-| coast | 0.11 / 0.13 / 0.9933 | 0.11 / 0.13 / 0.9933 | coast@8,8 0.12 / 0.13 / 0.9922 | PASS |
+| coast | 0.11 / 0.13 / 0.9933 | 0.11 / 0.13 / 0.9933 | waterPool@22,4 0.45 / 0.74 / 0.9815 | PASS |
 | clouds | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | cloud@2#0 0.43 / 0.14 / 0.9786 | PASS |
 | selection | 0.12 / 0.12 / 0.9928 | 0.12 / 0.12 / 0.9928 | route 0.31 / 0.18 / 0.9908 | PASS |
 | borders | 0.11 / 0.10 / 0.9937 | 0.11 / 0.10 / 0.9937 | border0@11,8>11,9 0.97 / 0.31 / 0.9028 | PASS |
@@ -138,7 +138,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | improvements | 0.58 / 0.02 / 0.9878 | 0.58 / 0.02 / 0.9878 | improvement@10,8 1.68 / 0.00 / 0.9513 | PASS |
 | resources | 0.57 / 0.02 / 0.9881 | 0.57 / 0.02 / 0.9881 | resource@12,5 0.39 / 0.00 / 0.9677 | PASS |
 | villages | 0.60 / 0.02 / 0.9877 | 0.60 / 0.02 / 0.9877 | village@13,10 1.48 / 0.00 / 0.9714 | PASS |
-| coast | 0.65 / 0.02 / 0.9884 | 0.65 / 0.02 / 0.9884 | coast@15,8 1.18 / 0.00 / 0.9803 | PASS |
+| coast | 0.65 / 0.02 / 0.9884 | 0.65 / 0.02 / 0.9884 | waterPool@22,2 0.96 / 0.00 / 0.9640 | PASS |
 | clouds | 0.78 / 0.11 / 0.9862 | 0.78 / 0.11 / 0.9862 | cloud@174#0 0.81 / 0.00 / 0.9800 | PASS |
 | selection | 0.62 / 0.03 / 0.9881 | 0.62 / 0.03 / 0.9881 | route 1.07 / 0.02 / 0.9821 | PASS |
 | borders | 0.59 / 0.03 / 0.9880 | 0.59 / 0.03 / 0.9880 | border1@13,5>13,6 2.28 / 0.35 / 0.9309 | PASS |
@@ -282,7 +282,7 @@ The scene list is now the one-line `const SCENES` of
 | `improvements` | `hex.ulepszenia` farma / kamieniolom / droga / kopalnia_miedzi on 4 flat hexes (`map.json` + `hexState`) | one per hex | first improvement left out |
 | `resources` | `hex.nakladka` zloze_konia / zloze_rudy / zloze_gliny on 3 flat hexes | one per hex | horse deposit left out (the clay pit alone is not caught: ROI SSIM 0.9018 medium / 0.9195 high) |
 | `villages` | `wioska.istnieje` / `village_present` on 3 flat hexes | one per hex | first village left out |
-| `coast` | the base map, close-up on 3 land hexes next to water | hex prism box × 1.25 | first coast hex flooded (deep sea) |
+| `coast` | the base map, close-up on 3 land hexes next to water | hex prism box × 1.25; one per `waterPool` instance in the frame (see "Coast layers") | first coast hex flooded (deep sea); `WEB_COMPARE_DROP_COAST=<layer>` |
 | `clouds` | the base map, start camera (`addRobloxSkyDecor`, medium) | one per cloud puff in the frame | first puff left out |
 | `clouds_low` | as `clouds`, `renderQuality`/`mapDetailQuality` low (`scene.json` `opts`; `robloxLite` → 14 clouds) | one per cloud puff in the frame | first puff left out; `WEB_COMPARE_WRONG_CLOUDS=1`: clouds of the other `robloxLite` (ROIs over both sets) |
 | `clouds_medium` | as `clouds`, both qualities medium (small map: not lite, 36 clouds) | one per cloud puff in the frame | as `clouds_low` |
@@ -792,18 +792,52 @@ installed Inter, Rust uses Liberation Sans).
 
 `shore`: the base map, close-up on 3 `PlytkieMorze` hexes with both a `Morze`
 and a dry-land neighbour (the outer shallow ring of the fixture), ROI = hex
-prism box × 1.25 of each shallow hex. Covers the web shore of
+prism box × 1.25 of each shallow hex (`shore@q,r`), plus one per `waterTongue`
+instance (see "Coast layers"). Covers the web shore of
 `collectRobloxCoastWaterInst` / `collectRobloxLandCoastSandInst` /
 `getCoastSharedGeometries` (`mapRenderStyle.ts:1490-1654`, flush
 `scene.ts:2749-2790`): water pool, sea-edge strips and land sand strip. The
 pin has no animated foam band on the coast (only the galley bow foam,
 `galera-model.ts:42`). Negative (`WEB_COMPARE_DROP_OBJECT=1`): the shallow
-pool / edge strips in the deep-sea colour, Rust frame only.
+pool / edge strips in the deep-sea colour, Rust frame only. The table covers
+the `shore@` ROI only; the `waterTongue@` ROI are in "Coast layers".
 
 | quality | ROI MAE (min–max) | ROI SSIM (min) | negative ROI SSIM (max) |
 |---|---|---|---|
 | medium | 0.12–0.21 | 0.9890 | 0.8638 (FAIL, MAE 25.5–26.2) |
 | high | 1.07–1.13 | 0.9826 | 0.8550 (FAIL, MAE 25.8–26.7) |
+
+## Coast layers (R-CLAUDE-R3D-D1-COAST-BRAMKA-WATERPOOL-20261223)
+
+`WEB_COMPARE_DROP_COAST=<layer>` (`waterPool`, `waterEdge`, `waterLagoon`,
+`waterTongue`, `landSand`) leaves one coast layer out of the Rust frame and
+changes nothing else; a layer the map does not have is an error. ROI per layer
+instance whose screen box has its centre in the frame, projected from the
+instance geometry of the scene map (`coast_layer_rois`): `waterPool@q,r` in
+`coast` (shallow non-delta hexes), `waterTongue@q,r` in `shore` (delta hexes).
+Cameras, frames and thresholds are unchanged. MAE / BAD% / SSIM:
+
+| ROI (px) | medium | medium, layer left out | high | high, layer left out |
+|---|---|---|---|---|
+| waterPool@22,2 (53×24) | 0.15 / 0.31 / 0.9865 | 20.31 / 48.19 / 0.7072 | 0.96 / 0.00 / 0.9640 | 20.72 / 45.99 / 0.6725 |
+| waterPool@22,3 (57×35) | 0.24 / 0.60 / 0.9956 | 18.43 / 43.86 / 0.7156 | 1.06 / 0.00 / 0.9739 | 18.75 / 41.30 / 0.6991 |
+| waterPool@22,4 (50×38) | 0.45 / 0.74 / 0.9815 | 19.16 / 45.32 / 0.6453 | 0.95 / 0.00 / 0.9695 | 19.34 / 42.63 / 0.6266 |
+| waterTongue@9,14 (64×55) | 0.06 / 0.06 / 0.9916 | 14.61 / 15.91 / 0.6905 | 0.50 / 0.00 / 0.9900 | 15.01 / 15.57 / 0.6910 |
+| waterTongue@10,14 (53×55) | 0.04 / 0.07 / 0.9975 | 19.83 / 21.96 / 0.5354 | 0.50 / 0.00 / 0.9860 | 20.09 / 21.13 / 0.5524 |
+| waterTongue@11,14 (60×55) | 0.03 / 0.06 / 0.9960 | 17.73 / 19.88 / 0.5673 | 0.50 / 0.00 / 0.9890 | 17.99 / 19.00 / 0.5899 |
+
+Scene verdict with one layer left out (the same in medium and high):
+
+| layer | `coast` | `shore` |
+|---|---|---|
+| `waterPool` | FAIL (`waterPool@`; PASS before these ROI) | FAIL (`shore@`) |
+| `waterEdge` | FAIL (`waterPool@`; PASS before) | FAIL (`shore@`, `waterTongue@`) |
+| `waterLagoon` | PASS: only a 14 px strip at the bottom edge | FAIL (`shore@9,14`, `waterTongue@`) |
+| `waterTongue` | PASS: not in the frame (0 px changed) | FAIL (`waterTongue@`; PASS before) |
+| `landSand` | FAIL (`coast@12,13`) | FAIL (`shore@`) |
+
+`shore` is in the high CI list too, so `waterLagoon` and `waterTongue` are
+gated in both qualities.
 
 ## River ROIs (R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223)
 

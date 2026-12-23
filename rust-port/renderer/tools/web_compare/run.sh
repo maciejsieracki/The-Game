@@ -21,6 +21,9 @@
 #      WEB_COMPARE_DROP_LABEL=<prefix> (negative test of the labels_* scenes:
 #      the labels starting with <prefix>, e.g. `stack:`, left out of the Rust
 #      frame only, so their ROI must fail).
+#      WEB_COMPARE_DROP_COAST=<layer> (negative test of `coast` / `shore`: the
+#      coast layer waterPool / waterEdge / waterLagoon / waterTongue /
+#      landSand left out of the Rust frame only, so its ROI must fail).
 #      WEB_COMPARE_NO_RIVERS=1 (negative test of `rivers`: no river in the
 #      Rust frame, so the ribbon ROIs must fail).
 #      These negative tests (and WEB_COMPARE_WRONG_CLOUDS=1) set
