@@ -143,12 +143,12 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 8. RZEKI-ZLOZA-PLONY — wpływ rzek/złóż na plony i ruch jak web (MAPGEN-D2-B). Bez zapisu gliny/koni w stanie i bez ery złóż: to poz. 21 i 22.
 9. WIOSKI-ZDEJMOWANIE — zdejmowanie wiosek przy generacji/starcie jak web. Bez marszu AI do wiosek: to poz. 23.
 10. CIV-PM-COUNT — civTypesCount/cityStatesCount przekazane do generatora jak web. + „Trudność miast-państw: Wyłączone” ma blokować powstanie PM jak web (uwaga STAN-MAPGEN).
-11. START-HEX — findBestPlayerStartHex wiernie + test seedów.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d4-start-hex-fc@9731ca97e
+11. START-HEX — findBestPlayerStartHex wiernie + test seedów.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES na wip 2bd7c4077, -fc rust-port-wip/claude-d4-start-hex-fc@9731ca97e
 12. SEED-0 — seed 0 = losowy jak web, deterministyczność pozostałych.  ✅ ZROBIONE przed działem D4, potwierdzone przez FC poz. 1 2026-12-23: na wip e1a488996
 13. PRZELACZENIE-SESJI — sesja używa wyłącznie wiernego generatora (usunięcie starej ścieżki), sejw round-trip.
-14. MAPA-ZLOTA-SEEDY — test złotych map: 5 seedów × 3 rozmiary — hash mapy = web.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d4-mapa-zlota-seedy-fc@546196a29
+14. MAPA-ZLOTA-SEEDY — test złotych map: 5 seedów × 3 rozmiary — hash mapy = web.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 2) na wip 2bd7c4077, -fc rust-port-wip/claude-d4-mapa-zlota-seedy-fc@546196a29
 15. WYDAJNOSC-GEN — czas generacji 168x120 vs web, regresje → przyczyna.
-16. PLAN-P6-25 — aktualizacja numerów linii tabeli mapgen w planie (dokument).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) -fc rust-port-wip/claude-d4-plan-p6-25-fc@7e79a51c4
+16. PLAN-P6-25 — aktualizacja numerów linii tabeli mapgen w planie (dokument).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) na wip 2bd7c4077, -fc rust-port-wip/claude-d4-plan-p6-25-fc@7e79a51c4
 17. KONTYNENTY-WYSPY — tryby lądu (landFraction/worldDensity) — porównanie z webem dla skrajnych wartości.
 18. BIOMY-KLIMAT — rozkład biomów/klimatu vs web (statystyka na seedach).
 19. ZLOZA-ROZKLAD — rozkład złóż vs web (statystyka na seedach).
@@ -156,7 +156,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 21. ZLOZA-NAKLADKA-STAN — złoża zapisane w webie tylko w nakładce (glina, konie; ok. 25% złóż) trafiają do stanu sesji, sejwu i mapy 3D jak web (luka L5 ze STAN-MAPGEN; po poz. 6, przed 8).
 22. ZLOZA-ERA-META — ensureDepositEraMeta po generacji jak web main.ts:44973: cyna bez zlozeMinEra dostaje erę, także w danych dla renderu (luka L8; po poz. 6).
 23. AI-WIOSKI — zwiadowcy, jednostki bojowe i miasta-państwa AI idą do wiosek jak web game/ai.ts:1371,4427,4601,5754 (część AI luki L7; po poz. 9).
-24. NAZWY-MIAST-KLASTER — nazwy miast startowych sesji = web: jeden globalny zbiór użytych nazw (cluster-spawn.ts:408-416) zamiast zbioru per cywilizacja; najpierw pomiar na seedach, naprawa tylko przy różnicy (kandydat K3; po poz. 11).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) -fc rust-port-wip/claude-d4-nazwy-miast-klaster-fc@5bba5e869
+24. NAZWY-MIAST-KLASTER — nazwy miast startowych sesji = web: jeden globalny zbiór użytych nazw (cluster-spawn.ts:408-416) zamiast zbioru per cywilizacja; najpierw pomiar na seedach, naprawa tylko przy różnicy (kandydat K3; po poz. 11).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) na wip 2bd7c4077, -fc rust-port-wip/claude-d4-nazwy-miast-klaster-fc@5bba5e869
 25. RELIEF-SEEDY — [HAIKU/high] mapa portu różni się od webu kilkoma heksami reliefu na części seedów (Malenki/wyspy/555001/40%/relief high; Standardowy/wyspy/1/20%): przyczyna i naprawa, test z tymi seedami (uwaga z FC poz. 11; po poz. 6 i 14).  ▶ W TOKU 2026-12-23 17:43 UTC R-CLAUDE-D4-RELIEF-SEEDY-20261223
 26. MACIERZ-CYWILIZACJI — [HAIKU/high] pomiar na wielu seedach: ile cywilizacji i miast-państw mieści się z zapasem dla każdej wielkości mapy × udziału lądu × typu (kontynenty/wyspy); wynik to tabela w repo (dane + raport) jako podstawa limitów kreatora dla map mniejszych niż Normalna, od Normalnej w górę bez limitu. Bez zmian kreatora. Decyzja właściciela 2026-12-23, zatwierdzone odstępstwo od webu (REJESTR-RUST.md); przed poz. 13.  ▶ W TOKU 2026-12-23 14:32 UTC R-CLAUDE-D4-MACIERZ-CYWILIZACJI-20261223
 27. START-GRACZ-PIERWSZY — [HAIKU/high] gracz wybiera miejsce pierwszy, potem rozmieszczane są pozostałe cywilizacje; gdy którejś zabraknie miejsca, po założeniu pierwszego miasta gracz dostaje komunikat (Fluent pl i en), ile cywilizacji się nie zmieściło. Decyzja właściciela 2026-12-23, zatwierdzone odstępstwo od webu (REJESTR-RUST.md); po poz. 6 i 24, przed 13.
