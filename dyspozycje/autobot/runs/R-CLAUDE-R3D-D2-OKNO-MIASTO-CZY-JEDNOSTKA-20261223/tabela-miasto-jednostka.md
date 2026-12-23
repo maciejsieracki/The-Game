@@ -11,8 +11,8 @@ Port, `src-tauri/src/gpu3d/`: `map_click.rs` (MC), `city_pick.rs` (CP), `runtime
 | 32373 | trwa animacja ruchu: nic | RT `World::click` | ZROBIONE |
 | 32375 | podsumowanie bitwy: nic | podsumowania nie ma; otwarta bitwa blokuje klik (RT `map_input`) | BRAK ŹRÓDŁA: podsumowanie, D2-8 |
 | 32377, 32424-32442 | panel miasta otwarty: klik nie dochodzi do okna wyboru | MC `run_click` (`city_panel_open`) | ZROBIONE |
-| 32478 | zamknij listy przed oknem | TS:106 `hideLists` (lista armii) | ZROBIONE dla listy armii; listy miast i dyplomacji oraz tryby mapy: BRAK ŹRÓDŁA, nie są zamontowane w main |
-| 32573-32576 | zaznaczona własna jednostka: marsz, nie okno | MC:249-250 | ZROBIONE |
+| 32478 | zamknij listy przed oknem | TS:107 `hideLists` (lista armii) | ZROBIONE dla listy armii; listy miast i dyplomacji oraz tryby mapy: BRAK ŹRÓDŁA, nie są zamontowane w main |
+| 32573-32576 | zaznaczona własna jednostka: marsz, nie okno | MC:250 | ZROBIONE |
 | 32606 | własne miasto | MC `click_order` | ZROBIONE |
 | 32607-32608 | `visibleStackOnHex` niepusty | MC:382 `city_pick` | ZROBIONE; garnizonu stan silnika nie ma, filtr jest |
 | 32635-32636 | własne miasto bez jednostek: panel miasta | nic | BRAK ŹRÓDŁA: panel w main, D2-35 |
@@ -45,7 +45,7 @@ Wszystkie wartości liczy Rust z ramki pobranej z silnika pod tą samą blokadą
 
 | Web | Co | Port | Stan |
 |---|---|---|---|
-| CUP 262-265 | Escape zamyka tylko to okno | bez zmian (`escapeOverlayStack`); Escape z okna 3D przychodzi przez `mapWindowKeys.ts` | ZROBIONE |
+| CUP 261-264 | Escape zamyka tylko to okno | bez zmian (`escapeOverlayStack`); Escape z okna 3D przychodzi przez `mapWindowKeys.ts` | ZROBIONE |
 | CUP Anuluj, 162-167 tło | anuluj | bez zmian | ZROBIONE |
 | CUP 162-167 | klik „w mapę” trafia w tło: tylko anuluje | RT:600: klik w oknie 3D wysyła `close` i nic więcej | ZROBIONE |
 | 32379 | osierocone okno: zamknij i obsłuż klik | w web przypadek awaryjny, bo tło zasłania mapę; port zawsze tylko zamyka | ZROBIONE |
@@ -64,7 +64,7 @@ Wszystkie wartości liczy Rust z ramki pobranej z silnika pod tą samą blokadą
 | 43936 | Spacja: nic | CFP:306 | ZROBIONE |
 | 37966-38010, 43815 | N kończy turę mimo okna | bez blokady | ZROBIONE |
 | 31226, 32050 | marsz: nic | klik nie dochodzi (RT:600) | ZROBIONE |
-| CUP 241-261 | 1, 2, strzałki | 1 i 2 działają z obu okien (`input.js`, `window_keys.rs`); strzałki po kaflach tylko z fokusem w main | ZROBIONE; strzałki z okna 3D przesuwają samą mapę |
+| CUP 241-258 | 1, 2, strzałki | 1 i 2 działają z obu okien (`input.js`, `window_keys.rs`); strzałki po kaflach tylko z fokusem w main | ZROBIONE; strzałki z okna 3D przesuwają samą mapę |
 
 ## Dwa okna (tego web nie ma)
 
