@@ -2,7 +2,11 @@
 Każda pozycja = mini-dispatch zatwierdzony przez orkiestratora. Dział przed startem pozycji zapisuje pełny `dyspozycje/autobot/runs/<ID>/00-dispatch.md` (KONTEKST / NAJPIERW stan PRZED + web pin 07d2fbd72 / GOAL / DOWÓD / ALLOWLISTA = dziedzina działu z DZIALY.md zawężona do tematu / BRAMKI), commituje go na swojej gałęzi tematu i dopiero wtedy uruchamia Workflow. ID: `R-CLAUDE-R3D-<Dn>-<SKROT>-<data>`.
 Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego web nie ma — raport „nie dotyczy” bez kodu; progi web_compare bez zmian; decyzja produktowa/progi → STATUS DECISION_REQUIRED w meldunku do orkiestratora (nie pytaj właściciela sam); jeden temat naraz; po FC push `rust-port-wip/claude-<dn>-<skrot>-fc` + meldunek (send_message do session_01Eq7NKGj1PasjUCd7VCtYbZ); sprzątanie po temacie. Kolejność = numeracja, chyba że pozycja czeka na inny dział (wtedy następna).
 
+> Zasada (właściciel 2026-12-23): każdy przydział zadania podaje model. Nowe pozycje dopisywane przez orkiestratora mają przy sobie model, gdy odbiegają od modelu działu.
+
 ## D1 RENDERER (rust-port/renderer/**, tools/web_compare, lista high w rust-renderer.yml)
+
+**MODEL dla wszystkich pozycji D1: OPUS, effort LOW (praca 3D).**
 1. MALE-OBIEKTY — (już przydzielone) animals/high SSIM 0.8597 + margines negatywu metals.
 2. SFERA-INSTANCJI-CACHE — sfera InstancedMesh liczona raz jak three (computeBoundingSphere), nie co klatkę; obraz bez zmian.
 3. HIDE-DECOR-ZRODLO — jeden zbiór ukrytych heksów (frame.rs, session_map/objects.rs, view::solid_hidden_hexes) — po D3-HIDE-DECOR-ULEPSZENIA.
@@ -25,6 +29,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 20. WEB-COMPARE-RAPORT-ZBIORCZY — raport wszystkich scen × presetów (tabela MAE/SSIM frame+ROI) jako artefakt CI.
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
+
+**MODEL dla wszystkich pozycji D2: OPUS, effort LOW (praca 3D).**
 1. FOCUSHEX-UI — (już przydzielone) wywołania FocusHex z UI jak web.
 2. KAMERA-PODAZANIE — czy web prowadzi kamerę za ruchem jednostki; parytet lub nie dotyczy.
 3. ZAZNACZENIE-CEL-RUCH — po ruchu: zaznaczenie celu, clearPathRoute jak web (SFX: tylko jeśli front ma audio).
@@ -47,6 +53,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 20. TEST-E2E-OKNA — test integracyjny pętli okna: nowa gra → ruch → koniec tury → klatki bez błędów (bez natywnego uruchamiania).
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
+
+**MODEL: pozycje 1–19 OPUS, effort LOW (praca 3D); pozycja 20 (raport obozów) HAIKU, effort HIGH.**
 1. HIDE-DECOR-ULEPSZENIA — (już przydzielone).
 2. ULEPSZENIA-BUDOWA-DTO — stan budowy ulepszeń (postęp, typ) w DTO jak web.
 3. BITWA-DTO — akcje/klatki walki w odpowiedzi silnika dla okna bitwy (dane jak web battle).
@@ -69,6 +77,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 20. OBOZY-SILNIK — obozy barbarzyńców w stanie sesji: TYLKO raport zakresu (gameplay — start kodu po zgodzie właściciela przez orkiestratora).
 
 ## D4 MAPGEN (rust-port/engine/src/mapgen/**, start sesji z generatorem; decyzja właściciela 2026-12-23)
+
+**MODEL dla pozycji D4: OPUS, effort LOW (generator map pod 3D); pozycja tylko o zasadach gry bez wpływu na mapę → HAIKU, effort HIGH (powód w dispatchu).**
 Źródło prawdy: web pin 07d2fbd72 (gra/src/mapgen/*, gen-helpers.ts); plan: raport MAPGEN-PARYTET-ROZPOZNANIE i MAPGEN-C w dyspozycje/autobot/runs/. Każdy moduł bajt-w-bajt (te same RNG/seed → identyczna mapa), test porównania z wynikiem webu dla stałych seedów.
 1. STAN-MAPGEN — rozpoznanie: które moduły mapgen/* są wiernie przeniesione, które przełączone w sesji, lista luk z liniami (tylko odczyt).
 2. M07C — dokończenie modułu M07C (wg planu MAPGEN-C/PARYTET).
@@ -92,6 +102,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 20. RAPORT-PARYTET-MAPGEN — końcowy raport parytetu generatora (tabela modułów, seedy, hash).
 
 ## D5 CI-NARZEDZIA-I18N
+
+**MODEL dla wszystkich pozycji D5: HAIKU, effort HIGH (praca nie-3D).**
 1. CI-ODCZYT-STAN — odczyt wszystkich workflow CI na tipie wip (gh api check-runs), lista czerwonych z przyczyną.
 2. CI-TESTY-WOLNE — skrócenie p6_8i_pick (>3,5 min) i p6_k5loop_wiring_a_pin bez #[ignore] (Q67).
 3. ENV-VULKAN — mesa-vulkan-drivers w CI dla testów gpu renderera (zamiast pomijania).
@@ -114,6 +126,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 20. RAPORT-CI-ZBIORCZY — dokument stanu CI (zielone/czerwone, czasy, koszty) w dyspozycje.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
+
+**MODEL dla wszystkich pozycji D6: HAIKU, effort HIGH (praca nie-3D).**
 1. STAN-ROZGRYWKA — rozpoznanie otwartych tematów gameplay (TURA-AI-D, USTAW-*, SESJA, sejw) z rejestrów i runs/, lista luk vs web (tylko odczyt).
 2. TURA-AI-D-B3 — dokończenie rozpoczętego TURA-AI-D-B3.
 3. TURA-AI-D-RESZTA — pula Nauki AI, zakup, marchGuard, powerRank, civAiProfile, flanking, decideAIDiplomacy, oblężenie/szturm AI (wg rozpoznania, po kawałku).
