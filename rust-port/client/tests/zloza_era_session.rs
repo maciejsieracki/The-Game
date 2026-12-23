@@ -1,4 +1,4 @@
-//! `R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223`: zloza metali ukryte ponizej epoki patrzacego, tak jak web
+//! `R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223`: zloza metali ukryte ponizej epoki fotela glownego, tak jak web
 //! (`visibleZloze(hex, overlayDepositEra)`, `main.ts:3213`, `:3241`; `map/deposit-era.ts:18-28`, pin
 //! `07d2fbd72`), na sciezce silnik -> most (`GetRenderFrame`) -> `MapObjectsInput` -> nakladki renderera.
 //!

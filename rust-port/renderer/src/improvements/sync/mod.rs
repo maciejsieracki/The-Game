@@ -31,9 +31,10 @@
 //! derived here:
 //! - G1 `visibleZloze(hex, overlayDepositEra)` (deposit era, `wegiel`):
 //!   closed at the producer: the `zloze` of a session frame is already
-//!   `visibleZloze` of the viewer (`engine/src/domain/render_frame.rs`,
-//!   `viewer_hex_state`), so [`ExternalInputs::zloze_hidden`] stays empty for
-//!   it and serves only inputs that hold the raw `HexExt.zloze`;
+//!   `visibleZloze` for the primary seat era
+//!   (`engine/src/domain/render_frame.rs`, `hex_state_of`), so
+//!   [`ExternalInputs::zloze_hidden`] stays empty for it and serves only
+//!   inputs that hold the raw `HexExt.zloze`;
 //! - G2 `hexSuppressesResourceOverlay` (dedicated improvement):
 //!   [`ExternalInputs::deposit_overlay_suppressed`];
 //! - G3 `isLamaDepositVisibleForCiv(civ)`: [`ExternalInputs::lama_deposit_visible`];

@@ -355,7 +355,7 @@ pub fn hex_has_road_at(road_keys: &HashSet<&str>, q: i32, r: i32) -> bool {
 
 /// `HexDynDto` dla kazdego heksa w porzadku [`build_map_view`] (`hexState[i]` nalezy do
 /// `map.hexes[i]`). `city_hexes` = pozycje wszystkich miast na mapie (Z-Q3-3). `zloze` = SUROWE
-/// `hex.zloze`; ramka patrzacego gracza idzie przez [`build_hex_dyn_for_era`].
+/// `hex.zloze`; ramka sesji idzie przez [`build_hex_dyn_for_era`].
 ///
 /// # Errors
 /// `nakladka` / `ulepszenie` spoza enumow weba ([`MapViewError`], Z-Q3-2).
@@ -366,7 +366,7 @@ pub fn build_hex_dyn(
     hex_dyn_with(map, city_hexes, |hex| (hex.zloze.clone(), None))
 }
 
-/// [`build_hex_dyn`] dla patrzacego w epoce `deposit_era` (web `overlayDepositEra`): `zloze` =
+/// [`build_hex_dyn`] dla epoki `deposit_era` (web `overlayDepositEra` = epoka fotela glownego): `zloze` =
 /// `visibleZloze(hex, overlayDepositEra)` (`main.ts:3213`, `:3241`), `zloze_ukryte` =
 /// `hexHiddenDepositHint(hex, era)` (`hexContextTooltip.ts:355`), pozostale pola bez zmian.
 ///

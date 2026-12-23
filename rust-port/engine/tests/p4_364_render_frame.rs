@@ -33,11 +33,13 @@ use civ_engine::domain::playable::{
     PlayableFort, PlayableFortKind, PlayableHexFeatures, PlayablePlacedWonder, PlayableTerrain,
 };
 use civ_engine::domain::render_frame::{
-    build_render_frame, render_map, snapshot_map_of, viewer_hex_state, RenderFrameError,
-    RENDER_FRAME_GAPS, RENDER_FRAME_STATE_DEFAULTS,
+    build_render_frame, build_render_frame_with_deposit_facts, render_map, snapshot_map_of,
+    RenderFrameError, RENDER_FRAME_GAPS, RENDER_FRAME_STATE_DEFAULTS,
 };
 use civ_engine::domain::terrain::{axial_distance, city_territory_radius, CityNode};
-use civ_engine::domain::turn_war_epoch::{epochs_with_sources, owner_era_facts, EpochSource};
+use civ_engine::domain::turn_war_epoch::{
+    epochs_with_sources, owner_era_facts, EpochSource, OwnerEraFacts,
+};
 use civ_engine::domain::unit_power::{field_power, UnitPowerCoeffs, UnitPowerInput};
 use civ_engine::{CityId, PlayableCity, PlayableState, PlayerId, PositionDto, UnitId};
 use civ_view_model as vm;
@@ -2012,32 +2014,71 @@ fn ukryte_zloze_niesie_podpowiedz_webu() {
     );
 }
 
-/// Stan nie niesie epok per wlasciciel (`owner_era_facts`: kazdy = epoka startu), wiec rozne epoki fotelow
-/// daja wstrzykniete `OwnerEraFacts` - wejscie tej samej funkcji, ktora sklada ramke.
+/// Ramka fotela `seat` przy wstrzyknietych epokach (stan ich nie niesie: `owner_era_facts` = epoka startu).
+fn frame_with_facts(state: &PlayableState, seat: u64, facts: &OwnerEraFacts) -> RenderLayersDto {
+    let mut session = PlayableFogSession::for_new_game(state);
+    let ui = RenderUiParams::default();
+    build_render_frame_with_deposit_facts(state, &mut session, PlayerId::new(seat), &ui, facts)
+        .expect("ramka")
+}
+
+/// Hot-seat jak web: `overlayDepositEra` i `currentEra` tooltipa = `player.era` fotela glownego (`main.ts:6815`,
+/// `:13713`), a `switchActiveHuman` jej nie zmienia. Oba fotele widza to samo, wg epoki fotela 1.
 #[test]
-fn dwaj_gracze_w_roznych_epokach_widza_rozne_zloza() {
-    let state = deposit_state("kamien");
-    let human = i64::try_from(HUMAN).expect("id");
-    let ai = i64::try_from(AI).expect("id");
+fn oba_fotele_widza_zloza_wedlug_epoki_fotela_glownego() {
+    let mut state = deposit_state("kamien");
+    for p in &mut state.players {
+        p.is_human = true;
+    }
+    let main = i64::try_from(HUMAN).expect("id");
+    let second = i64::try_from(AI).expect("id");
+    for (main_era, second_era) in [(1_i64, 3_i64), (2, 3), (3, 1), (3, 2)] {
+        let mut facts = owner_era_facts(&state);
+        #[allow(clippy::cast_precision_loss)]
+        for (id, era) in [(main, main_era), (second, second_era)] {
+            assert!(facts.human_ids.contains(&id));
+            facts
+                .human_era
+                .insert(id, (era as f64, EpochSource::Tracked));
+        }
+        assert_ne!(expected_deposits(main_era), expected_deposits(second_era));
+        for seat in [HUMAN, AI] {
+            let f = frame_with_facts(&state, seat, &facts);
+            let what = format!("epoki {main_era}/{second_era}, fotel {seat}");
+            assert_eq!(
+                deposits_of(&state, &f.hex_state),
+                expected_deposits(main_era),
+                "{what}"
+            );
+            assert_eq!(
+                hints_of(&state, &f.hex_state),
+                expected_hints(main_era),
+                "{what}"
+            );
+        }
+    }
+}
+
+/// Fotel glowny bez miast i jednostek dalej wyznacza epoke; stan bez gracza 1 daje epoke startu, nie patrzacego.
+#[test]
+fn zloza_gdy_fotel_glowny_odpadl_albo_go_nie_ma() {
+    let mut state = deposit_state("braz");
+    for p in &mut state.players {
+        p.is_human = true;
+    }
+    let main = PlayerId::new(HUMAN);
+    state.cities.retain(|c| c.owner_id != main);
+    state.units.retain(|u| u.owner_id != main);
+    let main_id = i64::try_from(HUMAN).expect("id");
     let mut facts = owner_era_facts(&state);
-    facts.human_era.insert(human, (3.0, EpochSource::Tracked));
-    facts.owner_era_by_owner.insert(ai, 2.0);
-    assert!(!facts.human_ids.contains(&ai));
-    let seen = |viewer| {
-        deposits_of(
-            &state,
-            &viewer_hex_state(&state, &facts, viewer).expect("hexState"),
-        )
-    };
-    assert_eq!(seen(human), expected_deposits(3));
-    assert_eq!(seen(ai), expected_deposits(2));
-    assert_ne!(seen(human), seen(ai));
-    let hints = |viewer| {
-        hints_of(
-            &state,
-            &viewer_hex_state(&state, &facts, viewer).expect("hexState"),
-        )
-    };
-    assert_eq!(hints(human), expected_hints(3));
-    assert_eq!(hints(ai), expected_hints(2));
+    facts.human_era.insert(main_id, (3.0, EpochSource::Tracked));
+    let f = frame_with_facts(&state, AI, &facts);
+    assert_eq!(deposits_of(&state, &f.hex_state), expected_deposits(3));
+
+    state.players.retain(|p| p.id != main);
+    let mut facts = owner_era_facts(&state);
+    let second = i64::try_from(AI).expect("id");
+    facts.human_era.insert(second, (3.0, EpochSource::Tracked));
+    let f = frame_with_facts(&state, AI, &facts);
+    assert_eq!(deposits_of(&state, &f.hex_state), expected_deposits(2));
 }
