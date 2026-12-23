@@ -33,7 +33,8 @@ const child = spawn('git', ['-C', REPO, '-c', 'core.quotePath=false', 'log', '-p
 { stdio: ['ignore', 'pipe', 'pipe'] });
 child.stderr.on('data', (d) => process.stderr.write(d));
 const out = createWriteStream(OUT);
-const stats = { commits: 0, addedInScope: 0, moved: 0, webSkipped: 0, plLines: 0, lines: 0, byRoot: {}, anyRoot: 0, anyRootNoPl: 0, plNoRoot: 0 };
+const stats = { commits: 0, addedInScope: 0, moved: 0, webSkipped: 0, plLines: 0, plCommits: 0, lines: 0, byRoot: {}, anyRoot: 0, anyRootNoPl: 0, plNoRoot: 0 };
+const plCommitSet = new Set(); // commity z co najmniej jedna linia z polskimi diakrytykami
 for (const r of ROOTS) stats.byRoot[r] = { lines: 0, noPl: 0, commits: new Set() };
 let commit = null; let added = []; let removedCounts = new Map(); let inHunk = false; let newPath = null; let oldPath = null;
 const flush = () => {
@@ -44,7 +45,7 @@ const flush = () => {
     if (WEB.test(a.text)) { stats.webSkipped++; continue; }
     stats.addedInScope++;
     const pl = PL.test(a.text);
-    if (pl) stats.plLines++;
+    if (pl) { stats.plLines++; plCommitSet.add(commit); }
     const roots = matchRoots(a.text);
     if (roots.length) {
       stats.anyRoot++; if (!pl) stats.anyRootNoPl++;
@@ -77,6 +78,7 @@ rl.on('line', (line) => {
 });
 rl.on('close', () => {
   flush(); out.end();
+  stats.plCommits = plCommitSet.size;
   const summary = { ...stats, byRoot: Object.fromEntries(Object.entries(stats.byRoot).map(([k, v]) => [k, { lines: v.lines, noPl: v.noPl, commits: v.commits.size }])) };
   console.log(JSON.stringify(summary, null, 1));
 });
