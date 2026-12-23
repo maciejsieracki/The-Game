@@ -2858,6 +2858,38 @@ mod tests {
         assert!(rules.deposit_overlay_suppressed.contains(&at.mine));
     }
 
+    /// A state change reads the engine's rules again (web
+    /// `syncResourceOverlayAtHex` reads the current hex): stale rules of the
+    /// scene do not survive [`SessionScene::refresh`].
+    #[test]
+    fn window_refresh_reads_the_map_object_rules_again() {
+        let (engine, generation, at) = session_with_map_objects();
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let zoom = super::initial_zoom_flags();
+        let rules_of = |s: &SessionScene| {
+            let map_scene = s.scene().expect("scene");
+            map_scene.map_object_rules().expect("rules").clone()
+        };
+        let from_engine = rules_of(&scene);
+        assert!(from_engine.deposit_overlay_suppressed.contains(&at.mine));
+
+        let mut stale = from_engine.clone();
+        stale.deposit_overlay_suppressed.clear();
+        let map_scene = scene.client.scene_mut().expect("scene");
+        map_scene.set_map_object_rules(stale);
+        let before = scene.object_batches(&zoom).expect("objects");
+        assert!(
+            !labelled(&before, "deposit", at.mine).is_empty(),
+            "stale rules show the deposit under the mine"
+        );
+
+        scene.refresh().expect("refresh");
+        assert_eq!(rules_of(&scene), from_engine, "rules of the engine");
+        let after = scene.object_batches(&zoom).expect("objects");
+        assert!(labelled(&after, "deposit", at.mine).is_empty());
+        assert!(!labelled(&after, "deposit", at.deposit).is_empty());
+    }
+
     /// Criterion 3: `covering_improvement` of the engine frame reaches
     /// [`MapScene`] hex by hex.
     #[test]
