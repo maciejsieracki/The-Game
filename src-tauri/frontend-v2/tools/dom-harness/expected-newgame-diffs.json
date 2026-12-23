@@ -32,6 +32,11 @@
    "desc": "PRAWDOPODOBNY BŁĄD PORTU, nie odstępstwo: zapisane w prefs domyślne `city_states_count` i `civ_types_count` wynoszą 0 w porcie, a 1 / 2 w webie (po wejściu w krok 3). Raportowane osobno, niewliczane do „oczekiwanych”; do naprawy w zadaniu Q27.",
    "ref": "zadanie Q27 (parytet domyślnych city_states_count/civ_types_count); rozpoznanie 1194",
    "bug": true
+  },
+  "NUMER_ZGLOSZENIA_USUNIETY": {
+   "desc": "Port pokazuje etykietę „Odległość heksu startowego fotela 2” bez wewnętrznego numeru zgłoszenia (ABC-Q4), który web nadal pokazuje. Decyzja właściciela 2026-12-23 (R-CLAUDE-D5-I18N-NUMER-ZGLOSZENIA-20261223): numer nie ma być widoczny dla gracza. Odstępstwo od webu jest jawnie zadeklarowane w tools/i18n-web-divergence.json (klucz ng-seat2-distance).",
+   "ref": "R-CLAUDE-D5-I18N-NUMER-ZGLOSZENIA-20261223; locales/pl/newgame.ftl ng-seat2-distance",
+   "bug": false
   }
  },
  "entries": [
@@ -1467,6 +1472,42 @@
    ],
    "category": "RUST_START_STEP",
    "note": "web=content:1118x601 | port=content:858x601"
+  },
+  {
+   "scenario": "k4-fotel2-ekran",
+   "kind": "DOM",
+   "part": "body",
+   "id": "2c7ca8d4b6092389",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NUMER_ZGLOSZENIA_USUNIETY",
+   "note": "@ body > div.flow-body > div.start-preview.seat2-dist > div.kh | web=\"Odległość heksu startowego fotela 2 (ABC-Q4)\" | port=\"Odległość heksu startowego fotela 2\""
+  },
+  {
+   "scenario": "getCivs1-fotel2-niegotowy",
+   "kind": "DOM",
+   "part": "body",
+   "id": "32248703312adaf1",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NUMER_ZGLOSZENIA_USUNIETY",
+   "note": "@ div.flow-body > div.content > div.start-preview.seat2-dist > div.kh | web=\"Odległość heksu startowego fotela 2 (ABC-Q4)\" | port=\"Odległość heksu startowego fotela 2\""
+  },
+  {
+   "scenario": "k4-fotel2-wybor",
+   "kind": "DOM",
+   "part": "body",
+   "id": "2c7ca8d4b6092389",
+   "viewports": [
+    "1280x720",
+    "360x640"
+   ],
+   "category": "NUMER_ZGLOSZENIA_USUNIETY",
+   "note": "@ body > div.flow-body > div.start-preview.seat2-dist > div.kh | web=\"Odległość heksu startowego fotela 2 (ABC-Q4)\" | port=\"Odległość heksu startowego fotela 2\""
   }
  ]
 }
