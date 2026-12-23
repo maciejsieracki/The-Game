@@ -411,6 +411,19 @@ for (const f of man.overlayDomPorts?.files ?? []) {
     if (liczby.some((n) => !Number.isInteger(n) || n < 0)) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): klasy muszą być liczbami całkowitymi ≥ 0`);
     if (suma !== f.onlyPortCount) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): suma klas ${suma} ≠ onlyPortCount ${f.onlyPortCount} (${JSON.stringify(klasy)})`);
   }
+  // K3 (R-CLAUDE-D5-I18N-MANIFEST-2 r2, zarzut 2 Evaluatora r2): jak w portDomUI3B, każda klasa overlayDomPorts ma własne
+  // uzasadnienie (reason.uzasadnienia) z treścią ≥ 40 znaków; etykieta „pozostałość” nie jest powodem, także w reason.tekst;
+  // uzasadnienie klasy nieistniejącej w reason.klasy to błąd.
+  if (klasy && typeof klasy === 'object') {
+    const ur = f.reason?.uzasadnienia ?? {};
+    for (const k of Object.keys(klasy)) {
+      const t = Object.prototype.hasOwnProperty.call(ur, k) ? ur[k] : undefined;
+      if (typeof t !== 'string' || t.trim().length < 40) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): klasa ${k} bez uzasadnienia`);
+      else if (/POZOSTA/i.test(t)) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): klasa ${k} ma etykietę „pozostałość” zamiast powodu`);
+    }
+    for (const k of Object.keys(ur)) if (!Object.prototype.hasOwnProperty.call(klasy, k)) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): klasa ${k} w uzasadnieniach nie występuje w reason.klasy`);
+  }
+  if (/POZOSTA/i.test(String(f.reason?.tekst ?? ''))) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): reason.tekst ma etykietę „pozostałość” zamiast powodu`);
   const web = webSrc(f.src);
   if (!web) continue;
   povWeb++;

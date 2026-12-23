@@ -2229,16 +2229,16 @@
         "STRUKT-nawiasy-puste",
         "STRUKT-nawiasy-puste",
         "STRUKT-nawiasy-puste",
-        "RZ-migracja-legacy-kandydat",
-        "RZ-migracja-legacy-kandydat",
-        "RZ-migracja-legacy-kandydat",
+        "NOOP-migracja-legacy-landFraction",
+        "NOOP-migracja-legacy-landFraction",
+        "NOOP-migracja-legacy-landFraction",
         "ADAPT-async-load-web",
-        "RZ-migracja-legacy-kandydat",
+        "NOOP-migracja-legacy-landFraction",
         "RZ-kolejnosc-zapisu-prefs",
         "RZ-kolejnosc-zapisu-prefs",
         "KOMENT-komentarze",
-        "RZ-migracja-legacy-kandydat",
-        "RZ-migracja-legacy-kandydat",
+        "NOOP-migracja-legacy-landFraction",
+        "NOOP-migracja-legacy-landFraction",
         "DTO-typ-kontrakt",
         "DTO-dane-odczyt",
         "DTO-dane-odczyt",
@@ -2660,29 +2660,29 @@
         "DTO-dane-odczyt"
       ],
       "onlyPortUzasadnienia": {
-        "ADAPT-async-blad-ui": "NOWY EKRAN BŁĘDU (port-only): błąd odczytu danych z Rust (render @2543-2563): tekst błędu, przycisk „Ponów odczyt danych” (ponowne render()) i „Wróć” (cancelNewGameFlow). Web nie czyta danych zewnętrznych, więc nie ma tego stanu.",
+        "ADAPT-async-blad-ui": "NOWY EKRAN BŁĘDU (port-only): błąd odczytu danych z Rust (load(), gałąź catch @2544-2562): tekst błędu, przycisk „Ponów odczyt danych” (ponowne render()) i „Wróć” (cancelNewGameFlow). Web nie czyta danych zewnętrznych, więc nie ma tego stanu.",
         "ADAPT-async-flow-port": "NOWY PRZEPŁYW ASYNC (port-only, CIV3-08 / P5.7 r2): render() → currentQueryInput() → prepareQueries(requested) → installNewGameQueries → ensure/sync → ponowne zapytanie, gdy wejście się zmieniło → renderReady(). Web renderuje synchronicznie, brak odpowiednika. Źródło API: src/main.ts:225 i :450.",
-        "ADAPT-async-load-web": "PRZENIESIONE DO load() (port render @2514-2545): web wywołuje ensureSelCivForEpoch / syncMapScaleOptions / syncCivTypesOptions w resetSettingsFromParams (@803), renderCivStep (@1402), showNewGameFlow (@2491), handlerach epoki i ustawień (@1619-1620, @1687) i w przycisku Dalej (@2420). Port wykonuje je w load() po installNewGameQueries, a każdy render() przechodzi przez load(). Produkcja zawsze podaje prepareQueries (src/main.ts:450), więc ścieżka bez prepare nie jest w grze używana.",
-        "ADAPT-async-wyscig-guard": "STRAŻNIK WYŚCIGU (port-only): warunki generation/rootEl po każdym await (render @2531 i @2539) oraz strażnik w renderReady (@2566-2567) odrzucają nieaktualną odpowiedź async. Web nie ma awaitów, więc takiego ryzyka nie ma.",
-        "ADAPT-dto-tlumaczenie-wartosci": "PRZEPISANE NA DTO / DATA-TEXT: podsumowanie startu (renderGenStep) pokazuje wartości ustawień przez settingOptionText(klucz, wartość), czyli dataText z data.ftl, oraz epochName(p.epochId) zamiast surowych p.difficulty / p.epoch; opisy ustawień w settingDescText (port @798-801): difficulty bez zmian, inne ustawienia przez dataText(klucz data-setting-*-desc). Wartości PL w danych zostają, tłumaczenie przy wyświetlaniu. Web @127 i @134 to odpowiedniki ikony info i opisu.",
-        "ADAPT-zapytanie-wejscie": "ADAPTACJA REGUŁ DO RUST (port-only): currentQueryInput (@2482-2511) buduje NewGameFlowQueryInput z ustawień i listy cywilizacji katalogu. Zastępuje lokalne reguły web (civTypesMenuForMapLabel, defaultCivTypesFromMapLabel, maxCivTypesForStartEpoch i pokrewne) zapytaniami newGameQueries (ZAŁOŻENIE P5.7-Z4). Linia 137 to dodatkowe `  return {` w tej funkcji (port 3, web 2).",
-        "BEZP-dom-helper": "NOWE HELPERY DOM (port-only): elText (@1243-1248: textContent zamiast innerHTML) i escHtml (@1233-1240: escapowanie tekstu z katalogu Rust przed innerHTML, notatka CIV1-A/B). Wynik tekstowy identyczny dla tekstu bez znaków &<>\"'. Linia 73 to dodatkowe `  return n;` helpera elText (port 2, web 1).",
+        "ADAPT-async-load-web": "PRZENIESIONE DO load() (port render() @2515-2565, load() @2528-2563, wywołania @2534-2536): web wywołuje ensureSelCivForEpoch / syncMapScaleOptions / syncCivTypesOptions w resetSettingsFromParams (@803), renderCivStep (@1402), showNewGameFlow (@2491), handlerach epoki i ustawień (@1619-1620, @1687) i w przycisku Dalej (@2420). Port wykonuje je w load() po installNewGameQueries, a każdy render() przechodzi przez load(). Produkcja zawsze podaje prepareQueries (src/main.ts:450), więc ścieżka bez prepare nie jest w grze używana.",
+        "ADAPT-async-wyscig-guard": "STRAŻNIK WYŚCIGU (port-only): warunki generation/rootEl po każdym await (load() @2532 i @2540, po await @2531 i @2539) oraz strażnik w renderReady (@2567) odrzucają nieaktualną odpowiedź async. Web nie ma awaitów, więc takiego ryzyka nie ma.",
+        "ADAPT-dto-tlumaczenie-wartosci": "PRZEPISANE NA DTO / DATA-TEXT: podsumowanie startu (renderGenStep) pokazuje wartości ustawień przez settingOptionText(klucz, wartość), czyli dataText z data.ftl, oraz epochName(p.epochId) zamiast surowych p.difficulty / p.epoch; opisy ustawień w settingDescText (port @798-801): difficulty bez zmian, inne ustawienia przez dataText(klucz data-setting-*-desc). Wartości PL w danych zostają, tłumaczenie przy wyświetlaniu. Web @1672-1673 (makeInfoIcon(s.descs[s.idx] ?? '') i hdr.appendChild) to odpowiednik ikony info z opisem ustawienia; port @1775-1776 (makeInfoIcon(settingDescText(s))).",
+        "ADAPT-zapytanie-wejscie": "ADAPTACJA REGUŁ DO RUST (port-only): currentQueryInput (@2483-2513) buduje NewGameFlowQueryInput z ustawień i listy cywilizacji katalogu. Zastępuje lokalne reguły web (civTypesMenuForMapLabel, defaultCivTypesFromMapLabel, maxCivTypesForStartEpoch i pokrewne) zapytaniami newGameQueries (ZAŁOŻENIE P5.7-Z4). Dodatkowe wystąpienie linii `  return {` w multizbiorze (port 3: @1830, @2277, @2497; web 2: @1705, @2146). Identyczne linie nie wskazują konkretnego wystąpienia; w currentQueryInput (@2483-2513) jest @2497.",
+        "BEZP-dom-helper": "NOWE HELPERY DOM (port-only): elText (@1243-1249: textContent zamiast innerHTML) i escHtml (@1233-1241: escapowanie tekstu z katalogu Rust przed innerHTML, notatka CIV1-A/B). Wynik tekstowy identyczny dla tekstu bez znaków &<>\"'. Linia 1248 to dodatkowe `  return n;` helpera elText (port 2: @1248 elText i @1255 el; web 1: @1151 el).",
         "DOM-adapt-konstrukcja": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): konstrukcja DOM portu, czyli elText / textContent / innerHTML / escHtml / setAttribute zamiast el(…, tekst webowy). Klasa z regułami priorytetowymi, liczby w tabeli K3 obrony.",
         "DTO-dane-odczyt": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): odczyt danych DTO / Rust: gameData(), preview.*, cell.*, kolorHex, EPOKI, settingValue z katalogu. Liczby w tabeli K3 obrony.",
         "DTO-typ-kontrakt": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): interfejsy i pola kontraktu Rust (NewGameFlowQueryInput, callbacki prepareQueries / onStart, typy DTO aliasowane z viewmodel/types). Liczby w tabeli K3 obrony.",
-        "FORM-zapis-ta-sama-wartosc": "TA SAMA WARTOŚĆ, INNY ZAPIS: konkatenacja w webie (String(n) + ' …', count + ' cyw.', cap + ') …', literał '15 miast') vs template literal w porcie (`${n} …`, `${count} cyw.`, `${'15'} miast`, ['10','15','20'].map(…)). Dla liczb i napisów wynik jest identyczny (String(n) równa się `${n}`). Pary: web @119, @144, @157-158, @164-166 ↔ port @295, @339, @353-354, @360-362.",
+        "FORM-zapis-ta-sama-wartosc": "TA SAMA WARTOŚĆ, INNY ZAPIS: konkatenacja i literały w webie (`count + ' cyw.'`, `'15 miast'`, `['10 miast', …]`) vs wywołanie t(klucz, {count}) w porcie (locales/pl/newgame.ftl: `ng-epoch-civ-count = { $count } cyw.` @41, `ng-city-limit-opt = { $count } miast` @146). Bundle Fluent ma useIsolating: false (src-tauri/frontend-v2/src/i18n/core.ts:29), więc wynik tekstowy dla liczb całkowitych jest identyczny. Pary (sprawdzone w obronie r2): web @1614 `count + ' cyw.'` ↔ port @1716 `t('ng-epoch-civ-count', { count: String(count) })`; web @1803 `['10 miast', '15 miast', '20 miast']` ↔ port @1928 `['10', '15', '20'].map((count) => t('ng-city-limit-opt', { count }))`; web @2280-2283 `'15 miast'/'20 miast'/'10 miast'` ↔ port @2408-2411 `t('ng-city-limit-opt', { count: '15' })` i pokrewne.",
         "GUARD-multizbior-return": "IDENTYCZNA LINIA `    return;` (wcięcie 4): port ma 4 wystąpienia, web 3, więc w multizbiorze różnica +1. Linia jest strażnikiem bez zwracanej wartości, nie nową logiką; różnica wynika z liczności, nie z zachowania.",
         "IMP-importy": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): linie import (tryT, dataText, typy DTO, newGameQueries, staticCatalog). Liczby w tabeli K3 obrony.",
         "KLUCZE-ng-klucze": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): klucze ng-* w tablicach i mapach, tłumaczone przy rysowaniu (t(klucz) z pętli lub Record). Liczby w tabeli K3 obrony.",
         "KOMENT-komentarze": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): komentarze JSDoc, komentarze adaptacji i notatki DTO. Liczby w tabeli K3 obrony.",
-        "KONTRAKT-rust-start": "ZAMIERZONA ADAPTACJA KONTRAKTU RUST (udokumentowana komentarzami w porcie): podgląd startu niedostępny (cfg.previewAvailable: web @76 i @148 → port currentStartPreview i buildParams); hot-seat niedostępny (cfg.hotSeatSupported: web @146 → port @2193-2197); ustawienia nieobecne w StartGameParams (deals_end_turn_gate, player_epoch_war, auto_build_enabled: unsupportedStartSetting @1810-1826, wyłączone w UI); przycisk startu z onStart async i blokadą podwójnego wysłania (port @2447-2455; web @168 `if (cfg) cfg.onStart(p);`). Różnica UI względem weba jest zamierzona; wpisać do rejestru jako znane różnice kontraktu.",
+        "KONTRAKT-rust-start": "ZAMIERZONA ADAPTACJA KONTRAKTU RUST (udokumentowana komentarzami w porcie): podgląd startu niedostępny (pole konfiguracji previewAvailable: port @551, użycie @1285, @2259, @2433; web NewGameFlowConfig @499-507 nie ma tego pola, grep 0 trafień w @9b019a7d8; podgląd buduje port currentStartPreview @1283 i buildParams @2230); hot-seat niedostępny (pole konfiguracji hotSeatSupported: port @553, użycie @2194-2198; web @499-507 nie ma pola); ustawienia nieobecne w StartGameParams (deals_end_turn_gate, player_epoch_war, auto_build_enabled: unsupportedStartSetting @1810-1826, wyłączone w UI); przycisk startu z onStart async i blokadą podwójnego wysłania (port @2447-2455; web @2306 `if (cfg) cfg.onStart(p);` ↔ port @2454 `void cfg.onStart(p);`). Różnica UI względem weba jest zamierzona; wpisać do rejestru jako znane różnice kontraktu.",
         "RZ-kolejnosc-zapisu-prefs": "RÓŻNICA ZACHOWANIA (kolejność zapisu; stan w pamięci po load() zgodny): web resetAdvLandOnWorldTypeChange (@469-473) ustawia landFractionPercent od razu, port tylko landFractionCustom=false, a wartość przychodzi po snapshot Rust w load(). Handler zmiany typu świata zapisuje prefs przed renderem, więc zapisany landFractionPercent może być nieaktualny (zależy od serializacji advOpts, niepotwierdzone). Web epoch click (@1619-1620) koryguje selCiv przed markNewGamePrefsDirtyAndSave; port (epoch click @1719-1721) zapisuje selCiv przed korektą.",
-        "RZ-latentny-fallback-epok": "RÓŻNICA ZACHOWANIA, LATENTNA: web parseEpokiStartowe / parseEpokaWejscia wracają do DEFAULT_CIV_START_EPOCHS ['kamien','braz','zelazo'] oraz 'kamien' (web @548-552); port zwraca [] i ''. W webowym katalogu gra/data/civs.json @9b019a7d8 wszystkie 15 cywilizacji ma niepusty epokiStartowe, więc różnica nie jest osiągalna dla obecnych danych. Nie sprawdzono, czy katalog Rust (StaticCatalogDto) pochodzi z tego samego pliku. Zgłoszenie rejestru: potwierdzić kontrakt katalogu.",
-        "RZ-migracja-legacy-kandydat": "KANDYDAT RZ (ustalenie FC 2): web migrateAdvLandFractionFromLegacy (wywołanie w loadNewGamePrefs @453, definicja @476-481) nie ma odpowiednika w porcie. Linie syncAdvLandFromWorldType (wcięcie 4, web @454 i @479) są w jednej klasie, bo identyczny tekst nie rozstrzyga, które wystąpienie należy do którego miejsca. Analiza: po migracji web wywołuje syncAdvLandFromWorldType bezwarunkowo (@454), a przy landFractionCustom=true obie funkcje wychodzą wcześnie, więc migracja zdaje się nie zmieniać wyniku. Do potwierdzenia przez Evaluatora; kod nie usunięty.",
-        "RZ-renderGenStep": "RÓŻNICA ZACHOWANIA (zgłoszenie rejestru, obrona r1 pkt 6): renderGenStep w webie (gra/src/ui/newGameFlow.ts @9b019a7d8, linie 2212-2218) dodaje ring, tytuł „Generowanie świata…” i gen-status z GEN_STATUS[0]; port (renderGenStep, linie 2342-2346) tego nie robi, a GEN_STATUS jest w porcie tylko definicją. Istnieje przed tematem (e311a87da).",
+        "RZ-latentny-fallback-epok": "RÓŻNICA ZACHOWANIA, LATENTNA: web parseEpokiStartowe / parseEpokaWejscia wracają do DEFAULT_CIV_START_EPOCHS ['kamien','braz','zelazo'] oraz 'kamien' (parseEpokiStartowe web @537-546, parseEpokaWejscia web @548-552); port zwraca [] i ''. W webowym katalogu gra/data/civs.json @9b019a7d8 wszystkie 15 cywilizacji ma niepusty epokiStartowe, więc różnica nie jest osiągalna dla obecnych danych. Nie sprawdzono, czy katalog Rust (StaticCatalogDto) pochodzi z tego samego pliku. Zgłoszenie rejestru: potwierdzić kontrakt katalogu.",
+        "NOOP-migracja-legacy-landFraction": "BEZ RÓŻNICY WYNIKU (no-op; ustalenie Evaluatora r2 pkt 3, potwierdzone): web migrateAdvLandFractionFromLegacy (wywołanie w loadNewGamePrefs @453, definicja @476-481) ustawia landFractionPercent przez syncAdvLandFromWorldType tylko przy !landFractionCustom i landFractionPercent = 20; web @454 wywołuje syncAdvLandFromWorldType() bezwarunkowo po migracji, a ta funkcja ustawia wartość wyłącznie z typu świata (bez zależności od poprzedniej wartości), więc wynik końcowy landFractionPercent jest ten sam. Port load() wywołuje tę samą funkcję (@2536). Linie syncAdvLandFromWorldType (wcięcie 4, web @454 i @479) są w jednej klasie, bo identyczny tekst nie rozstrzyga, które wystąpienie należy do którego miejsca. Kod nie zmieniony.",
+        "RZ-renderGenStep": "RÓŻNICA ZACHOWANIA (zgłoszenie rejestru, obrona r1 pkt 6): renderGenStep w webie (gra/src/ui/newGameFlow.ts @9b019a7d8, linie 2212-2218) dodaje ring, tytuł „Generowanie świata…” i gen-status z GEN_STATUS[0]; port (renderGenStep, linie 2343-2346) tego nie robi, a GEN_STATUS jest w porcie tylko definicją. Istnieje przed tematem (e311a87da).",
         "STRUKT-nawiasy-puste": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): linie złożone wyłącznie z nawiasów, średników lub pusta (przesunięcie granic bloków po przepisaniu). Liczby w tabeli K3 obrony.",
         "TR-dyn-tlumaczenie": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): tłumaczenie przy rysowaniu: t(zmienna), tryT, dataText, settingOptionText, settingLabelText, settingDescText. Liczby w tabeli K3 obrony.",
-        "TR-para-klucz-i18n": "TA SAMA TREŚĆ PL, INNA POSTAĆ WIERSZA: web trzyma tekst PL w tablicy lub zmiennej (STEP_LABELS @1173, filtry macierzy @1329-1335, epName @1405, DISTANCE_MODE_LABELS @1589), port trzyma klucz ng-* i tłumaczy przy rysowaniu (t(lbl) @2585, t(label) @1443, epochName @1506, t(DISTANCE_MODE_LABELS[mode]) @1690). Nakładka i18n-overlay odwraca tylko wywołania t('…') z literałem, nie klucze w tablicach, więc linie różnią się w multizbiorze mimo tej samej treści PL.",
+        "TR-para-klucz-i18n": "TA SAMA TREŚĆ PL, INNA POSTAĆ WIERSZA: web trzyma tekst PL w tablicy lub zmiennej (STEP_LABELS @1173, filtry macierzy @1329-1335, epName @1405, DISTANCE_MODE_LABELS @1589), port trzyma klucz ng-* i tłumaczy przy rysowaniu (t(lbl) @2586, t(label) @1444, epochName @1507, t(DISTANCE_MODE_LABELS[mode]) @1691). Nakładka i18n-overlay odwraca tylko wywołania t('…') z literałem, nie klucze w tablicach, więc linie różnią się w multizbiorze mimo tej samej treści PL.",
         "WALIDACJA-kolorHex": "ZAMIERZONA WALIDACJA (R-CLAUDE-KOLORHEX-B, komentarz @720-724 w porcie): civMedallionBorderDecl przepuszcza do style wyłącznie #rrggbb / #rgb (safeKolorHex). Dla poprawnej wartości wynik identyczny; dla niepoprawnej web wstawia wartość wprost, port pomija deklarację. Różnica tylko dla danych niepoprawnych; wpisać do rejestru jako znaną różnicę.",
         "WRAP-lamanie-literalow": "REGUŁA KLASYFIKATORA (bez zmiany względem r1): łamanie literałów, web wielowierszowy ciąg `'…' +` vs port jednowierszowy (opisy trudności). Liczby w tabeli K3 obrony."
       }
@@ -2706,6 +2706,7 @@
   "overlayDomPorts": {
     "topic": "R-CLAUDE-D5-I18N-MANIFEST-2-20261223 (drugi manifest, tylko tam gdzie nakładka nie wystarcza)",
     "note": "Porty DOM z kopii weba (src/ui/*) oznaczone nakładką // i18n-overlay, których NIE objęto żadnym manifestem (K1: 0 bajtowych kopii bez manifestu; 14 portów z różnicą do weba). Bramka: sha256/bytes = postać po pinnedBytes (odwrócone t()); WEB = sha256 źródła weba 9b019a7d8; DIFF = multizbiór (port − web) równy onlyPort co do linii i znaku; onlyPortCount = jawna liczba wyłączeń (zmiana liczby lub linii = czerwień z nazwą pliku). Wyjątki = adaptacje portu (importy DTO, zmiany konstrukcji DOM), zapisane migawką na dzień wdrożenia.",
+    "ograniczenieBramki": "Bramka wzrostu porównuje liczbę wyłączeń z wartością zapisaną w manifeście (onlyPortCount), a nie z zatwierdzonym poziomem bazowym w historii; każda nowa różnica port−web czerwieni z nazwą pliku i liczbami, ale podniesienie onlyPortCount wraz z nową klasą z uzasadnieniem przechodzi zieloną bramkę. Ograniczenie zaakceptowane zgodnie z DECYZJA-2 (zarzut 5 Evaluatora r2, nit, bez blokady); do odnotowania w rejestrze.",
     "files": [
       {
         "path": "src/ui/armyListHud.ts",
@@ -2799,13 +2800,20 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "komentarze_adaptacji": 8,
             "struktura_nawiasy_puste": 2,
             "importy_dto_uslugi": 1,
-            "logika_przepisana_dto": 8,
+            "logika-plakietka-stanu-tablica": 8,
             "typy_dto": 1
+          },
+          "uzasadnienia": {
+            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
+            "struktura_nawiasy_puste": "STRUKTURA BLOKÓW: linie złożone wyłącznie z nawiasów, średników lub pustych, czyli przesunięcie granic bloków po przepisaniu funkcji na DTO/usługi Rust.",
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "logika-plakietka-stanu-tablica": "LOGIKA PLAKIETKI STANU (8 linii): lokalna tablica ARMY_STATUS_BADGE (1:1 z gałęziami web armyStatusBadge) wybierana po polu status z Rust zamiast wywołania web armyStatusBadge(a).",
+            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web."
           }
         }
       },
@@ -2829,9 +2837,12 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "importy_dto_uslugi": 2
+          },
+          "uzasadnienia": {
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web."
           }
         }
       },
@@ -3075,13 +3086,20 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "importy_dto_uslugi": 4,
             "struktura_nawiasy_puste": 2,
             "komentarze_adaptacji": 3,
             "typy_dto": 4,
-            "logika_przepisana_dto": 44
+            "logika-podzial-stron-dto": 44
+          },
+          "uzasadnienia": {
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "struktura_nawiasy_puste": "STRUKTURA BLOKÓW: linie złożone wyłącznie z nawiasów, średników lub pustych, czyli przesunięcie granic bloków po przepisaniu funkcji na DTO/usługi Rust.",
+            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
+            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web.",
+            "logika-podzial-stron-dto": "LOGIKA PODZIAŁU STRON (44 linie): podział stron, pola perTurn/turns i etykiety pozycji koszyka brane z NegotiationDealSidesDto i DealBasketItemViewDto (Rust) zamiast payload + splitNegotiationDealPlayerSides + resourceDisplayLabel z web."
           }
         }
       },
@@ -3149,11 +3167,16 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "importy_dto_uslugi": 4,
             "komentarze_adaptacji": 3,
-            "logika_przepisana_dto": 6
+            "logika-nazwa-lista-z-impact-dto": 6
+          },
+          "uzasadnienia": {
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
+            "logika-nazwa-lista-z-impact-dto": "LOGIKA NAZWY I LISTY ULEPSZENIA (6 linii): newLabel i lista usuwanych elementów z ImprovementBuildImpactDto (impact.newLabel, impact.lines) zamiast improvementDisplayName i formatImprovementBuildImpactList z web."
           }
         }
       },
@@ -3193,11 +3216,16 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "importy_dto_uslugi": 2,
             "struktura_nawiasy_puste": 1,
-            "logika_przepisana_dto": 3
+            "logika-stala-faz-z-katalogu": 3
+          },
+          "uzasadnienia": {
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "struktura_nawiasy_puste": "STRUKTURA BLOKÓW: linie złożone wyłącznie z nawiasów, średników lub pustych, czyli przesunięcie granic bloków po przepisaniu funkcji na DTO/usługi Rust.",
+            "logika-stala-faz-z-katalogu": "LOGIKA LICZBY FAZ (3 linie): łączna liczba faz generacji mapy z staticCatalog().constants.mapGenPhaseTotal zamiast stałej MAP_GEN_PHASE_TOTAL z web."
           }
         }
       },
@@ -3313,13 +3341,20 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "importy_dto_uslugi": 3,
-            "logika_przepisana_dto": 15,
+            "logika-poziom-statusu-z-rust": 15,
             "komentarze_adaptacji": 5,
             "typy_dto": 1,
             "struktura_nawiasy_puste": 1
+          },
+          "uzasadnienia": {
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "logika-poziom-statusu-z-rust": "LOGIKA POZIOMU STATUSU (15 linii): poziom tierUi (0/1/2) liczy Rust (CityPanelDto.order) zamiast funkcji web orderTierUi z progami bunt/porPct/progT1/progT2.",
+            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
+            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web.",
+            "struktura_nawiasy_puste": "STRUKTURA BLOKÓW: linie złożone wyłącznie z nawiasów, średników lub pustych, czyli przesunięcie granic bloków po przepisaniu funkcji na DTO/usługi Rust."
           }
         }
       },
@@ -3379,11 +3414,16 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "importy_dto_uslugi": 3,
-            "logika_przepisana_dto": 7,
+            "logika-podsumowanie-z-dto": 7,
             "komentarze_adaptacji": 1
+          },
+          "uzasadnienia": {
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "logika-podsumowanie-z-dto": "LOGIKA PODSUMOWANIA BITWY (7 linii): dane podsumowania z BattleSummaryDto (Rust, P5-0 §6.13) zamiast buildPostBattleSummary z web; opcja build usunięta z konfiguracji.",
+            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym."
           }
         }
       },
@@ -3727,13 +3767,20 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "importy_dto_uslugi": 4,
             "komentarze_adaptacji": 10,
-            "logika_przepisana_dto": 64,
+            "logika-zapisy-przez-usluge-slotow": 64,
             "struktura_nawiasy_puste": 3,
             "typy_dto": 1
+          },
+          "uzasadnienia": {
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
+            "logika-zapisy-przez-usluge-slotow": "LOGIKA ZAPISÓW (64 linie): lista, odczyt, usuwanie i identyfikatory slotów przez SaveSlotsService (powłoka Rust, P5.2) zamiast listSaves, loadSaveSlotMeta, loadFromLocal, deleteLocal z game/save.ts i listFsaAutosaveFiles z game/fsa-autosave.ts.",
+            "struktura_nawiasy_puste": "STRUKTURA BLOKÓW: linie złożone wyłącznie z nawiasów, średników lub pustych, czyli przesunięcie granic bloków po przepisaniu funkcji na DTO/usługi Rust.",
+            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web."
           }
         }
       },
@@ -3873,12 +3920,18 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "importy_dto_uslugi": 4,
-            "logika_przepisana_dto": 24,
+            "logika-odznaki-i-weteran-z-rust": 24,
             "komentarze_adaptacji": 1,
             "typy_dto": 2
+          },
+          "uzasadnienia": {
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "logika-odznaki-i-weteran-z-rust": "LOGIKA ODZNAK I WETERANA (24 linie): poziomy odznak ścieżek (softPath, armorPath) i gwiazdki weterana z UnitCardBadgesDto (Rust, P5.3) zamiast softPathBadgeLevel, armorPathBadgeLevel i veteranStarCount liczonych w UI z web.",
+            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
+            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web."
           }
         }
       },
@@ -3970,13 +4023,20 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "komentarze_adaptacji": 4,
             "importy_dto_uslugi": 4,
             "struktura_nawiasy_puste": 3,
             "typy_dto": 2,
-            "logika_przepisana_dto": 6
+            "logika-kategoria-z-katalogu": 6
+          },
+          "uzasadnienia": {
+            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "struktura_nawiasy_puste": "STRUKTURA BLOKÓW: linie złożone wyłącznie z nawiasów, średników lub pustych, czyli przesunięcie granic bloków po przepisaniu funkcji na DTO/usługi Rust.",
+            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web.",
+            "logika-kategoria-z-katalogu": "LOGIKA KATEGORII JEDNOSTKI (6 linii): kategoria z unitCategoryFromCatalog (StaticCatalogDto) zamiast categoryOf z units/setup, która w web dostawała pola Rola (linia), Super-jednostka i Typ z surowego wiersza."
           }
         }
       },
@@ -4020,10 +4080,14 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "importy_dto_uslugi": 4,
-            "logika_przepisana_dto": 3
+            "logika-kategoria-z-katalogu": 3
+          },
+          "uzasadnienia": {
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "logika-kategoria-z-katalogu": "LOGIKA KATEGORII JEDNOSTKI (3 linie): unitCategoryFromCatalog (StaticCatalogDto) zamiast categoryOf z units/setup, która w web dostawała pola Rola (linia), Super-jednostka i Typ z surowego wiersza."
           }
         }
       },
@@ -4055,12 +4119,18 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "importy_dto_uslugi": 1,
             "komentarze_adaptacji": 1,
             "typy_dto": 1,
-            "logika_przepisana_dto": 1
+            "logika-odznaki-z-dto": 1
+          },
+          "uzasadnienia": {
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
+            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web.",
+            "logika-odznaki-z-dto": "LOGIKA ODZNAK (1 linia): badges: u.badges przekazywane z UnitCardBadgesDto (Rust, P5.5) zamiast wyliczenia odznak w UI, jak w web."
           }
         }
       },
@@ -4100,10 +4170,14 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "importy_dto_uslugi": 4,
-            "logika_przepisana_dto": 2
+            "logika-prog-dominacji-z-katalogu": 2
+          },
+          "uzasadnienia": {
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "logika-prog-dominacji-z-katalogu": "LOGIKA PROGU DOMINACJI (2 linie): progDominacjiPower z staticCatalog().constants zamiast stałej PROG_DOMINACJI_POWER z game/victory (web)."
           }
         }
       },
@@ -4135,11 +4209,16 @@
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
           "klasy": {
             "komentarze_adaptacji": 1,
             "importy_dto_uslugi": 2,
-            "logika_przepisana_dto": 1
+            "logika-wiki-z-katalogu": 1
+          },
+          "uzasadnienia": {
+            "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "logika-wiki-z-katalogu": "LOGIKA DANYCH WIKI (1 linia): wikiBundle z staticCatalog().wiki (StaticCatalogDto) zamiast importu src/data/wikiBundle.json z web."
           }
         }
       }

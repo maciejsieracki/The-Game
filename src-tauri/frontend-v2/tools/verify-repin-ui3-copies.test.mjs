@@ -246,3 +246,51 @@ test('M9: uzasadnienie klasy zastąpione ogólną „pozostałością” czerwie
     rmSync(ctx.dir, { recursive: true, force: true });
   }
 });
+
+test('M10: klasa overlayDomPorts z etykietą „pozostałość” czerwieni UZASADNIENIE z nazwą pliku i klasy', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.overlayDomPorts.files.find((x) => x.path === 'src/ui/saveLoadDialog.ts');
+      f.reason.uzasadnienia['logika-zapisy-przez-usluge-slotow'] = 'POZOSTAŁOŚĆ: jawna pozostałość logiki zapisów, bez opisu konkretnej funkcji web.';
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/saveLoadDialog\.ts \(overlayDomPorts\): klasa logika-zapisy-przez-usluge-slotow ma etykietę „pozostałość” zamiast powodu/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M11: klasa overlayDomPorts bez uzasadnienia czerwieni UZASADNIENIE z nazwą pliku i klasy', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.overlayDomPorts.files.find((x) => x.path === 'src/ui/orderPanel.ts');
+      delete f.reason.uzasadnienia['logika-poziom-statusu-z-rust'];
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/orderPanel\.ts \(overlayDomPorts\): klasa logika-poziom-statusu-z-rust bez uzasadnienia/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M12: etykieta „pozostałość” w reason.tekst overlayDomPorts czerwieni UZASADNIENIE z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.overlayDomPorts.files.find((x) => x.path === 'src/ui/victoryScreen.ts');
+      f.reason.tekst = 'Port DOM: jawna pozostałość, bez powodu.';
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/victoryScreen\.ts \(overlayDomPorts\): reason\.tekst ma etykietę „pozostałość” zamiast powodu/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
