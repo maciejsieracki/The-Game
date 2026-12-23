@@ -39,3 +39,9 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK — DECYZJA ORKIESTRATORA (2026-12-23 08:43 UTC, runda 1/5 trwa)
+Po DECISION_REQUIRED Operatora r1 (3189505d5) orkiestrator wybrał A. K2 brzmi teraz:
+K2'. p6_8i_pick: PO poniżej 60 s i co najmniej 2× szybciej niż PRZED (czas ścienny, te same warunki). p6_k5loop_wiring_a_pin: bez zmiany kodu, z dowodem pomiarowym, że ogranicza go praca CPU silnika; profilowanie silnika to osobna pozycja D6-22.
+Powód zmiany: próg 2× dla obu testów był założeniem działu, rejestr mówi o skróceniu. Pozostałe kryteria bez zmian. Evaluator sprawdza też, czy podział na wątki nie gubi paniki ani komunikatu o numerze scenariusza i nie szkodzi na runnerze z 2 rdzeniami.
+Pętlę od Evaluatora prowadzi skrypt z wip (d1ec17fb2).
