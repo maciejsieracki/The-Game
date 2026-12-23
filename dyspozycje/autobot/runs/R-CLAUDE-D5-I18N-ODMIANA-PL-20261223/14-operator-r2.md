@@ -27,7 +27,7 @@ TESTY (po zmianach; wall/user w s; wall zawyżony przez równoległe tematy na 4
   - Mutacja: nie dotyczy (zmiany są wyłącznie w komentarzach; testy K1/K2 nietknięte).
   - K6 (CI na gałęzi): NIE WYKONANO (po pushu przez dział).
 
-K5 — LISTA KANDYDATÓW (48; NIE wyczerpująca)
+K5 — LISTA KANDYDATÓW (55; po przeglądzie obrony r2 — patrz ANEKS OBRONY R2 niżej; pozycje 1–48 z r2, 49–55 dopisane)
 Metoda: grep po locales/pl/*.ftl na `{ $x }` bezpośrednio przed rzeczownikiem z listy (liczebnikowe i masowe), z pominięciem linii zawierających `[` (selektory). Skróty niezmienne pominięte (jedn., cyw., os., szt., pkt, PN, PW, Sz, mieszk.); „Zaznaczono { $picked } z” bez rzeczownika pominięte; wyrażenia z $label/$daninaLbl (rzeczownik z danych) pominięte. Każde wywołanie w src/ sprawdzone.
 Nie przeszukano: rzeczowników spoza listy, linii z selektorami w tej samej wiadomości, plików poza locales/pl. Wykluczenie pozostałych wymaga pełnego przeglądu.
 Wspólna przyczyna: wszystkie 48 kluczy ma w src/ wywołanie z String(...) lub napisem-literałem. Poprawka = zmiana src/ (liczba zamiast napisu), więc żaden klucz nie jest poprawialny samym locales.
@@ -84,7 +84,7 @@ Tabela B — rzeczownik masowy (11; Praca, złoto). Zasada: po liczbie zakończo
   47. edpl-pozostala-pula-n-pracy (FC: potwierdzono) | ui-empire.ftl:98 | „Pozostała pula: 1 Pracy” (ta sama linia ma poprawne „1 Praca” w stałym tekście) | 1 Praca / Pracy (2+) | empireDetailPanel.ts:1511 String(max)
   48. edpl-zamienic-amount-pracy-na (FC: potwierdzono) | ui-empire.ftl:102 | „Zamienić 1 Pracy na …?” | biernik: 1 Pracę / 5+ Pracy; 2–4 DO DECYZJI JĘZYKOWEJ | empireDetailPanel.ts:1536 String
 
-Pozycje wymagające decyzji językowej lub właściciela (nie wpisywać bez tego): 4, 7, 16, 20–21, 33, 37, 48.
+Pozycje wymagające decyzji językowej lub właściciela (nie wpisywać bez tego): 4, 7, 16, 20–21, 33, 37, 48; po obronie r2 także 49–50, 52–54 (zob. ANEKS).
 
 Przeglądnięte i pominięte jako poprawne: skróty niezmienne (jedn., cyw., os., szt., pkt, PN, PW, Sz, mieszk.) np. ui-city.ftl:98, ui-city2.ftl:216–217, ui-hud.ftl:75 („szt./turę”), ui-cards2.ftl:38 i 43 („pkt Pracy” — pkt jest niezmienne); klucz hard-coded k06b-garnizon-5-jednostek; probe units-count (wyjątek pl:units-count:many już istnieje).
 
@@ -92,12 +92,45 @@ Ustalenie przy okazji (nie w K5): dddy-lacznie-turns-przez-turns2 zawiera znak �
 
 Poza zakresem tej rundy (zauważone, nie zrobione): formatPl.ts w gra/ nadal daje „22 jednostek” (odstępstwo zamierzone, K4); shown: String(n) przy ułamku da kropkę („1.5”), bez znaczenia dla obecnych wywołań.
 
+ANEKS OBRONY R2 — UZUPEŁNIENIE LISTY K5 (odpowiedź na zarzut 2 Evaluatora) i korekta zarzutu 1
+
+Korekta (zarzut 1 Evaluatora): zmiana komentarza w src-tauri/frontend-v2/src/ui/formatPlI18n.ts:2–5 z tej rundy COFNIĘTA. Plik przywrócony do stanu bazy 1d80974c8 (blob bafab447…), bo dispatch dopuszcza ten plik tylko, gdy $n nie jest liczbą, a tu $n jest liczbą. Decyzja „NAPRAW (komentarz)” z ustalenia 2 powyżej jest więc nieaktualna. Uzasadnienie odstępstwa żyje w src-tauri/frontend-v2/src/ui/i18nValues.test.mjs:26–31 i w formatPlOdmiana.test.mjs. Uwaga residualna (poza allowlistą, do osobnej decyzji): komentarz nagłówkowy formatPlI18n.ts:2 z bazy („PL output equals formatPl”) przestał być prawdziwy po K1.
+
+Metoda pełnego przeglądu (uzupełnia „Metodę” powyżej):
+- grep `\{ ?\$[A-Za-z0-9_]+ ?\} +[litera]` po locales/pl/*.ftl: 227 trafień. 15 z nich to wiersze selektorów: 12 w ui-values.ftl (fpl-*, poza K5, zakres K1) i 3 w common.ftl:4–6 (probe units-count, pełne kategorie one/few/many/other, poprawne).
+- Pozostało 212 wierszy, każdy przejrzany ręcznie.
+- Wartości wieloliniowe: brak (grep na wiersze-kontynuacje = 0). Placeholder przyklejony do litery bez spacji: brak. Selektory z liczbą poza fpl-* i probe: brak.
+- Każdy kandydat sprawdzony w src/ (grep po kluczu i wywołaniu, z typem argumentu).
+
+Nowe pozycje, tabela A (liczebnik + rzeczownik):
+  49. kcs-gainslots-obywatela-t-gainpeop | ui-city.ftl:100 | dziś „+1 obywatela/t”, „+5 obywatela/t” (błąd dla 1 i 5+) | 1: obywatel/t; 5+: obywateli/t; 2–4: DO DECYZJI JĘZYKOWEJ (dziś „obywatela/t”; przy rzeczowniku męskoosobowym „obywatel” forma po 2–4 nie jest oczywista: obywatele czy obywateli) | k03-cards.ts:88 String(fmtDecPl(gainSlots)); wartość bywa ułamkiem, więc poprawka wymaga zmiany src/ (liczba + informacja o ułamku)
+  50. k08e-magazyn-gainslots-obywatela-t-gainpeop | ui-city3.ftl:508 | jak 49 | jak 49 | k08e-magazyn.ts:70 String(fmtDecPl(gainSlots))
+  51. k06b-garnizon-borderr-pierscien-e-poza | ui-city2.ftl:254 | dziś „+N pierścień(e) poza zasięgiem”: forma „(e)” zamiast odmiany; błędna dla 2–4 i 5+, dla 1 stylistycznie błędna | 1 pierścień / 2–4 pierścienie / 5+ pierścieni | k06b-garnizon.ts:210 String(borderR)
+  52. hd-duza-liczba-ludnosc-obywateli | ui-hud.ftl:61 | dziś „Duża liczba: 1 obywateli” (błąd dla 1) | 1: obywatel; 5+: obywateli (poprawne dziś); 2–4: DO DECYZJI JĘZYKOWEJ (dziś „obywateli”, dopełniacz l.mn.; patrz uwaga do 49) | hud.ts:1169 String(s.ludnosc)
+  53. hd-duza-liczba-stock-wiernych | ui-hud.ftl:68 | dziś „Duża liczba: 1 wiernych” (błąd dla 1: „wierny”) | 1: wierny; 2–4 i 5+: „wiernych” (dopełniacz l.mn.) DO POTWIERDZENIA JĘZYKOWO; zarzut Evaluatora „gen. sg. wiernego” dla 2–4 nie jest tu przyjęty bez konsultacji | hud.ts:1188 String(stock)
+  54. edpl-prog-i-t-kultury | ui-empire.ftl:534 | dziś „Próg 2 · 1 kultury” (błąd dla 1), „Próg 3 · 40 kultury” (błąd dla 5+) | 1 kultura / 2–4 kultury / 5+ kultur; DO DECYZJI: czy jednostką są „punkty kultury” (wtedy „pkt” niezmienne, jak w hd-duza-liczba-stock-pkt-2) | empireDetailPanel.ts:4228 String(t)
+
+Nowa pozycja, tabela B (rzeczownik masowy):
+  55. edpl-pracy-tax-podatku | ui-empire.ftl:95 | dziś „Pracy → 1 Podatku” (błąd dla 1) | 1 Podatek / 2+ Podatku | empireDetailPanel.ts:1502 String(tax)
+  Uzupełnienie do 47 i 48: ui-empire.ftl:98 zawiera też „1 Praca → { $taxRate } Podatku” (taxRate = ?? 1, więc dla 1 „1 Podatku” jest błędne), a ui-empire.ftl:102 „{ $tax } Podatku?”. Naprawa pozycji 47 i 48 obejmuje te wystąpienia.
+
+Wykluczone z listy (przeglądnięte; uzasadnienie):
+  a) skróty i jednostki niezmienne: PW, PN, P, pkt, os., szt., jedn., cyw., mieszk., dypl., poz., rekr./szt., „/turę”, werb., Sz. Np. ui-diplomacy.ftl:5–67, ui-city.ftl:98, ui-city2.ftl:93 i 216–217, ui-empire.ftl:366–367 i 486, ui-hud.ftl:51–52 i 75.
+  b) liczba bez rzeczownika w zdaniu albo z formą stałą: newgame.ftl:16 („Krok N z 5”), newgame.ftl:173 („Wybrano N z M możliwych”, przymiotnik w dopełniaczu l.mn. poprawny dla każdej liczby), ui-cards.ftl:49 („Zaznaczono N z”), ui-cards.ftl:137–138, ui-city2.ftl:249 („obok miasta”), ui-panels3.ftl:82 („w toku”), ui-panels.ftl:203, ui-empire.ftl:32 („N bez budynku”, stały zwrot przyimkowy).
+  c) rzeczownik masowy w dopełniaczu, poprawny dla każdej liczby: „+N Handlu” w ui-city.ftl:181 i ui-city3.ftl:134 oraz „pkt Pracy / Pieniądza / Nauki / Kultury” (pkt niezmienne): ui-cards2.ftl:38, 43; ui-hud.ftl:15–32, 64; ui-city.ftl:308–313; ui-city2.ftl:132, 135.
+  d) rzeczownik wybierany w src przez tury(n) (src/ui/cityPanel/k01a-fundament.ts:76–79, tura/tury/tur według n, poprawne dla każdej liczby): ui-city.ftl:145 i 482, ui-city3.ftl:229 i 278 (etaW2); ui-city2.ftl:335 (ownEta2; 336 jest w pozycji 43 ze względu na „Pracy/turę”). Wywołania: k03-cards.ts:280, k04c-zamoznosc.ts:107, k08d-wealth.ts:148, k08d-wealth-pasek.ts:65, k06b-kolejki.ts:219–220.
+  e) etykiety i nazwy składników (mianownik jako nazwa pozycji, bez odmiany zdania): ui-empire.ftl:56 edpl-handel-handel („+N handel” jako nazwa źródła; ui-city.ftl:181 używa „Handlu”, co jest niespójnością stylistyczną, nie błędem odmiany; do decyzji właściciela tekstów, nie w K5); ui-empire.ftl:392 edpl-formula-capbase-baza-capbonus („N baza + M ×”, nazwa składnika wzoru).
+  f) argument-napis z formatera procentowego: ui-diplomacy.ftl:16 dabe-relacja-modpct-sila; src/ui/diplomacyAcceptanceBalance.ts:140 podaje „+N%” / „−N%” (formatModPctSigned, linie 40–43), po znaku % nie ma odmiany liczebnika.
+  g) probe units-count: common.ftl:2–7, klucz testowy z pełnymi kategoriami one/few/many/other, poprawny (pl:units-count:many istnieje).
+
+Podsumowanie K5 po obronie r2: 55 kandydatów (tabela A: 43, tabela B: 12). Pozycje, dla których Obrona NIE przyjmuje zarzutu w pełnym brzmieniu: 49–53 w części 2–4. Zarzut uznaje „obywatela/t” (poz. 49) za poprawne dla 2–4, a „obywateli” (poz. 52) za błędne dla 2–4; oba to ten sam rzeczownik i ta sama kategoria liczby, więc to rozstrzygnięcie wymaga konsultacji językowej i nie zostało przyjęte bez niej. Poz. 53 („wiernych” dla 2–4) też wymaga tej konsultacji. Wszystkie 55 wymaga zmiany src/ (wywołanie String(...)), co jest poza dispatchem K5 i zostaje jako osobna pozycja do decyzji właściciela.
+
 K1–K6 — STAN PO RUNDZIE 2:
   - K1: PASS (bez zmian).
   - K2: PASS (bez zmian; dowód w formatPlOdmiana.test.mjs z r1 poprawce).
   - K3: PASS (bez zmian).
   - K4: PASS (bez zmian).
-  - K5: LISTA (48 kandydatów, nic nie zmieniono w locales/pl poza fpl-*). Wymaga decyzji właściciela: osobna pozycja na zmiany w src/ (wszystkie 48 kluczy) i rozstrzygnięcie pozycji językowych.
+  - K5: LISTA (55 kandydatów po obronie r2, nic nie zmieniono w locales/pl poza fpl-*). Wymaga decyzji właściciela: osobna pozycja na zmiany w src/ (wszystkie 55 kluczy) i rozstrzygnięcie pozycji językowych.
   - K6: NIE WYKONANO (CI po pushu przez dział).
 
 REGUŁA PRZECIW SAMOOSZUKIWANIU: zachowana; wynik Fluenta dla napis vs liczba sprawdzony na prawdziwym @fluent/bundle 0.19.0 (wynik: 2 → „kilka”, "2" → „wiele”, 1 → „jeden”, "1" → „wiele”).
