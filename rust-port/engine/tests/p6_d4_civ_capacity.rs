@@ -1,0 +1,758 @@
+//! R-CLAUDE-D4-MACIERZ-CYWILIZACJI-20261223 (pozycja 26 sekcji D4): pomiar pojemnosci klastrow.
+//!
+//! Dwa narzedzia w jednym pliku:
+//! - `d4_capacity_measure` (#[ignore], uruchamiany w --release): dla jednego rozmiaru i jednego typu
+//!   swiata liczy wszystkie 7 udzialow lądu i `D4_SEEDS` seedow (domyslnie 20). Parametry przez
+//!   zmienne srodowiskowe: `D4_SIZE` (malenki|maly|standardowy|duzy|ogromny|superogromny),
+//!   `D4_TYP` (kontynenty|wyspy), `D4_SEEDS`, `D4_OUT` (sciezka pliku CSV, wymagana), opcjonalnie
+//!   `D4_LANDS` (lista udzialow lądu po przecinku, domyslnie wszystkie 7).
+//! - `d4_capacity_control_cells` (bez #[ignore]): odtwarza wybrane komorki z zapisanych danych
+//!   w `tests/p6_d4_civ_capacity_data/` i czerwienieje, gdy wynik generatora albo rozmieszczenia
+//!   klastrow nie zgadza sie z zapisem.
+//!
+//! Pomiar uzywa prawdziwego generatora sesji (`session_generated_map_with_features`, galez wiernego
+//! generatora) i prawdziwego rozmieszczania klastrow portu: `build_cluster_spawn_plan`
+//! (`cluster_compute.rs`) oraz `build_cluster_start_plan` (`start_position.rs`), z tymi samymi
+//! krokami co `build_session_cluster_start_plan` (`playable_map_gen.rs`): przesuniecie id AI,
+//! sprawdzenie klastra gracza i przejezdnosci startu, filtr dystansow miast. Liczone sa miasta
+//! faktycznie zaakceptowane przez filtr, nie zadane.
+//!
+//! Epoka: `kamien` (domyslna epoka kreatora, `defaulty.start_epoch_id`). Pula cywilizacji tej epoki
+//! (`epoch_civ_type_pool`) jest zadaniem gornym liczby cywilizacji.
+
+use std::io::Write as _;
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::path::PathBuf;
+use std::time::Instant;
+
+use civ_engine::data::civilizations::{parse_civs, CivsFile};
+use civ_engine::domain::hex::HexCoord;
+use civ_engine::domain::map_generator::{GenOpts, GeneratedMap};
+use civ_engine::domain::mapgen::cluster_compute::{
+    build_cluster_spawn_plan, BuildClusterSpawnInput,
+};
+use civ_engine::domain::mapgen::params::{
+    civ_types_menu_for_map_label, default_land_fraction_percent_for_typ, default_player_civ_id,
+    default_start_epoch_id, epoch_civ_type_pool, max_miast_panstwa,
+    miasta_panstwa_menu_for_map_label, MenuBundle, StartEpochId,
+};
+use civ_engine::domain::playable::PlayableMap;
+use civ_engine::domain::playable_map_gen::{
+    playable_map_from_generated, session_city_name_pools, session_generated_map_with_features,
+    world_type_of, OWNER_ID_SHIFT, SESSION_MAP_GENERATOR_FAITHFUL,
+};
+use civ_engine::domain::start_position::{
+    build_cluster_start_plan, land_hexes_from_terrain, min_city_distance_start_city_state,
+    BuildClusterStartInput,
+};
+use civ_engine::domain::PlayerId;
+
+/// Udzialy lądu z kreatora (`udzial_ladu.opcje_procent`), w procentach.
+const LAND_PERCENTS: [u32; 7] = [80, 70, 60, 50, 40, 30, 20];
+
+const CSV_HEADER: &str = "size,typ,land,seed,k_label,k_req,c_label,c_req,requested_typy,civs_raw,\
+cs_slots_raw,civ_slots_raw,pend_raw,pend_kolizje,status,civs_placed,cs_placed,cs_min_per_civ,fits,\
+gen_ms,plan_ms,blad";
+
+/// Jeden wiersz pomiaru: jeden seed, jeden udzial lądu, jedna kombinacja zadan.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Row {
+    size: String,
+    typ: String,
+    land: u32,
+    seed: u32,
+    k_label: &'static str,
+    k_req: i64,
+    c_label: &'static str,
+    c_req: i64,
+    /// `min(zadanie, pula roster epoki)` - liczba klastrow, ktora generator w ogole probuje postawic.
+    requested_typy: i64,
+    /// Klastry z miastami przed filtrem dystansow (surowy wynik `computeClusters`).
+    civs_raw: i64,
+    /// Sloty miast-panstw (nie-stolice) przed filtrem dystansow; powinny byc `c_req` na klaster.
+    cs_slots_raw: i64,
+    /// Sloty stolic obcych typow przed filtrem dystansow (bez gracza).
+    civ_slots_raw: i64,
+    /// Rywale tego samego typu co gracz (`pending_state_slots`) - planowane, bez filtra dystansu w starcie.
+    pend_raw: i64,
+    /// Ile z `pend_raw` lezy blizej niz `min_city_distance_start_city_state` od zaakceptowanego miasta lub startu.
+    pend_kolizje: i64,
+    /// `BRAK_KLASTRA_GRACZA`, `START_NIEPRZEJEZDNY`, `OK`, `BLAD_*`, `PANIKA`.
+    status: String,
+    /// Cywilizacje po filtrze: gracz + zaakceptowane stolice obcych typow. 0 bez planu sesji.
+    civs_placed: i64,
+    /// Zaakceptowane miasta-panstwa (miasta niebedace stolica) po filtrze.
+    cs_placed: i64,
+    /// Najmniej miast-panstw wsrod postawionych cywilizacji (dolny ogon).
+    cs_min_per_civ: i64,
+    /// Czy wszystkie zadania zmiescily sie: `civs_placed == requested_typy` i `cs_min_per_civ >= c_req`.
+    fits: bool,
+    gen_ms: u128,
+    plan_ms: u128,
+    blad: String,
+}
+
+impl Row {
+    fn csv_line(&self) -> String {
+        format!(
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            self.size,
+            self.typ,
+            self.land,
+            self.seed,
+            self.k_label,
+            self.k_req,
+            self.c_label,
+            self.c_req,
+            self.requested_typy,
+            self.civs_raw,
+            self.cs_slots_raw,
+            self.civ_slots_raw,
+            self.pend_raw,
+            self.pend_kolizje,
+            self.status,
+            self.civs_placed,
+            self.cs_placed,
+            self.cs_min_per_civ,
+            u8::from(self.fits),
+            self.gen_ms,
+            self.plan_ms,
+            self.blad,
+        )
+    }
+}
+
+/// Jedna kombinacja zadan (cywilizacje, miasta-panstwa na klaster).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Combo {
+    k_label: &'static str,
+    k: i64,
+    c_label: &'static str,
+    c: i64,
+}
+
+/// Wynik jednego uruchomienia rozmieszczania klastrow (przed zlozeniem wiersza).
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+struct Outcome {
+    requested_typy: i64,
+    civs_raw: i64,
+    cs_slots_raw: i64,
+    civ_slots_raw: i64,
+    pend_raw: i64,
+    pend_kolizje: i64,
+    status: String,
+    civs_placed: i64,
+    cs_placed: i64,
+    cs_min_per_civ: i64,
+    blad: String,
+}
+
+fn size_label_of(key: &str) -> Option<&'static str> {
+    match key {
+        "malenki" => Some("Malenki"),
+        "maly" => Some("Mały"),
+        "standardowy" => Some("Standardowy"),
+        "duzy" => Some("Duży"),
+        "ogromny" => Some("Ogromny"),
+        "superogromny" => Some("Super Huge"),
+        _ => None,
+    }
+}
+
+/// Wartosci z menu kreatora: `(min, domyslna, max)`; domyslna z `domyslny` (indeks) jak w webie.
+fn menu_values(menu: &MenuBundle) -> (i64, i64, i64) {
+    assert_eq!(
+        menu.opts.len(),
+        3,
+        "menu kreatora ma trzy opcje: min, domyslna, max"
+    );
+    let v: Vec<i64> = menu
+        .opts
+        .iter()
+        .map(|o| o.parse::<i64>().expect("opcja menu jest liczba"))
+        .collect();
+    (v[0], v[menu.domyslny], v[2])
+}
+
+/// Poziomy zadan z kreatora dla rozmiaru (epoka domyslna, bez ograniczenia rosterem - roster
+/// ogranicza generator sam, a jego wynik trafia do `requested_typy`).
+struct WizardLevels {
+    civ_min: i64,
+    civ_def: i64,
+    civ_max: i64,
+    cs_min: i64,
+    cs_def: i64,
+    cs_max: i64,
+    pool: i64,
+    sufit: i64,
+}
+
+fn wizard_levels(size: &str) -> WizardLevels {
+    let civ = civ_types_menu_for_map_label(size, Some(default_start_epoch_id()), None);
+    let (civ_min, civ_def, civ_max) = menu_values(&civ);
+    let cs = miasta_panstwa_menu_for_map_label(size);
+    let (cs_min, cs_def, cs_max) = menu_values(&cs);
+    WizardLevels {
+        civ_min,
+        civ_def,
+        civ_max,
+        cs_min,
+        cs_def,
+        cs_max,
+        pool: epoch_civ_type_pool(StartEpochId::Kamien),
+        sufit: max_miast_panstwa(),
+    }
+}
+
+fn push_unique(out: &mut Vec<Combo>, combo: Combo) {
+    if !out.iter().any(|c| c.k == combo.k && c.c == combo.c) {
+        out.push(combo);
+    }
+}
+
+/// Etykiety liczby cywilizacji `k0..k15` (pula epoki kamien = 8, brąz/żelazo do 15).
+const K_LABELS: [&str; 16] = [
+    "k0", "k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k10", "k11", "k12", "k13", "k14",
+    "k15",
+];
+
+/// Etykiety miast-panstw na klaster `c0..c9` (sufit kreatora = 9).
+const C_LABELS: [&str; 10] = ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"];
+
+fn k_label(k: i64) -> &'static str {
+    K_LABELS[usize::try_from(k).expect("k >= 0")]
+}
+
+fn c_label(c: i64) -> &'static str {
+    C_LABELS[usize::try_from(c).expect("c >= 0")]
+}
+
+/// Zestaw kombinacji dla rozmiaru (epoka kamien):
+/// (a) pelna krzywa liczby cywilizacji `2..=pula` przy 0, minimum i domyslnej liczbie miast-panstw;
+/// (b) minimum i domyslna liczba cywilizacji przy kazdej liczbie miast-panstw `1..=sufit`
+///     (maksimum miast-panstw na cywilizacje);
+/// (c) maksimum kreatora razem (cywilizacje i miasta-panstwa).
+fn combos_for(size: &str) -> Vec<Combo> {
+    let w = wizard_levels(size);
+    let mut out = Vec::new();
+    for k in 2..=w.pool {
+        for c in [0, w.cs_min, w.cs_def] {
+            push_unique(
+                &mut out,
+                Combo {
+                    k_label: k_label(k),
+                    k,
+                    c_label: c_label(c),
+                    c,
+                },
+            );
+        }
+    }
+    for k in [w.civ_min, w.civ_def] {
+        for c in 1..=w.sufit {
+            push_unique(
+                &mut out,
+                Combo {
+                    k_label: k_label(k),
+                    k,
+                    c_label: c_label(c),
+                    c,
+                },
+            );
+        }
+    }
+    push_unique(
+        &mut out,
+        Combo {
+            k_label: k_label(w.civ_max),
+            k: w.civ_max,
+            c_label: c_label(w.cs_max),
+            c: w.cs_max,
+        },
+    );
+    out
+}
+
+/// Przejezdnosc heksu w mapie sesji (kopia `tile_at` + `tile.passable` z `playable_map_gen.rs`).
+fn tile_passable(map: &PlayableMap, q: i32, r: i32) -> bool {
+    let (Ok(q), Ok(r)) = (usize::try_from(q), usize::try_from(r)) else {
+        return false;
+    };
+    if q >= usize::from(map.width) || r >= usize::from(map.height) {
+        return false;
+    }
+    map.tiles
+        .get(r * usize::from(map.width) + q)
+        .is_some_and(|t| t.passable)
+}
+
+fn shifted(id: PlayerId) -> PlayerId {
+    PlayerId::new(id.get() + OWNER_ID_SHIFT)
+}
+
+/// Jedno rozmieszczenie klastrow z filtrami sesji dla jednej kombinacji zadan.
+fn measure_combo(
+    generated: &GeneratedMap,
+    map: &PlayableMap,
+    civs: &CivsFile,
+    seed: u32,
+    combo: Combo,
+) -> Outcome {
+    let player = default_player_civ_id();
+    let epoch = default_start_epoch_id();
+    let pools = session_city_name_pools();
+    let input = BuildClusterSpawnInput {
+        map: generated,
+        civs,
+        seed,
+        player_typ: player,
+        rywale_na_klaster: combo.c,
+        aktywne_typy: Some(combo.k),
+        start_epoch_id: Some(epoch),
+        city_names_pools: Some(pools),
+        preferred_civ_ids: None,
+    };
+    let spawn = match build_cluster_spawn_plan(&input) {
+        Ok(plan) => plan,
+        Err(err) => {
+            return Outcome {
+                status: "BLAD_KLASTROW".to_owned(),
+                blad: sanitize(&err.to_string()),
+                ..Outcome::default()
+            }
+        }
+    };
+    let placement = &spawn.placement;
+    let mut out = Outcome {
+        requested_typy: placement.requested_typy,
+        civs_raw: placement
+            .klastry
+            .iter()
+            .filter(|k| !k.miasta.is_empty())
+            .count() as i64,
+        cs_slots_raw: spawn
+            .slots
+            .iter()
+            .filter(|s| s.is_cluster_capital != Some(true))
+            .count() as i64,
+        civ_slots_raw: spawn
+            .slots
+            .iter()
+            .filter(|s| s.is_cluster_capital == Some(true))
+            .count() as i64,
+        ..Outcome::default()
+    };
+    let player_missing = placement
+        .klastry
+        .get(placement.player_typ_index)
+        .is_none_or(|k| k.miasta.is_empty());
+    let start = spawn.player_start_hex;
+    if player_missing {
+        out.status = "BRAK_KLASTRA_GRACZA".to_owned();
+        return out;
+    }
+    if !tile_passable(map, start.q, start.r) {
+        out.status = "START_NIEPRZEJEZDNY".to_owned();
+        return out;
+    }
+
+    // Kopia kroku `build_session_cluster_start_plan` (przesuniecie id AI o OWNER_ID_SHIFT).
+    let mut start_spawn = spawn.to_start_plan();
+    for slot in &mut start_spawn.slots {
+        slot.owner_id = shifted(slot.owner_id);
+    }
+    for group in &mut start_spawn.foreign_type_clusters {
+        for owner in &mut group.owner_ids {
+            *owner = shifted(*owner);
+        }
+    }
+    for owner in &mut start_spawn.cluster_capital_owner_ids {
+        *owner = shifted(*owner);
+    }
+    for owner in &mut start_spawn.pending_same_type_rival_owner_ids {
+        *owner = shifted(*owner);
+    }
+    let land = land_hexes_from_terrain(
+        generated
+            .tiles
+            .iter()
+            .map(|tile| (HexCoord::new(tile.coord.q, tile.coord.r), tile.terrain)),
+    );
+    let start_input = BuildClusterStartInput {
+        seed,
+        player_civ_id: player,
+        second_human_civ_id: None,
+        human_distance_mode: None,
+        second_human_owner_id: None,
+    };
+    let start_plan = match build_cluster_start_plan(&start_input, &start_spawn, &land, None) {
+        Ok(plan) => plan,
+        Err(err) => {
+            out.status = "BLAD_START".to_owned();
+            out.blad = sanitize(&format!("{err:?}"));
+            return out;
+        }
+    };
+
+    // Zaakceptowane sloty: te, ktorych wlasciciel trafil do `spawn_cities` po filtrze dystansow.
+    let accepted: Vec<PlayerId> = start_plan
+        .spawn_cities
+        .iter()
+        .map(|(_, owner, _)| *owner)
+        .collect();
+    // Cywilizacje: gracz (zawsze, skoro plan istnieje) + zaakceptowane stolice obcych typow.
+    // Miasta-panstwa: kazdy zaakceptowany slot niebedacy stolica klastra (w tym rywale tego samego typu).
+    // Typ = jeden klaster = jedna cywilizacja, wiec liczniki miast-panstw sa po typie.
+    // Rywale gracza (`pending_same_type_rival_hexes`) ida do licznika gracza: w planie startu
+    // trafiaja tam bez filtra dystansu, a ich liczba jest tym, co sesja postawi po zalozeniu miasta.
+    let pend_placed = start_plan.pending_same_type_rival_hexes.len() as i64;
+    let mut civ_typs: Vec<String> = vec![player.to_owned()];
+    let mut civs_placed = 1_i64;
+    let mut cs_placed = pend_placed;
+    let mut cs_by_typ: Vec<(String, i64)> = vec![(player.to_owned(), pend_placed)];
+    let mut accepted_hexes: Vec<HexCoord> = vec![start_plan.player_start_hex];
+    for slot in &start_spawn.slots {
+        if !accepted.contains(&slot.owner_id) {
+            continue;
+        }
+        accepted_hexes.push(slot.hex);
+        if slot.is_cluster_capital == Some(true) {
+            civs_placed += 1;
+            civ_typs.push(slot.typ.clone());
+        } else {
+            cs_placed += 1;
+            match cs_by_typ.iter_mut().find(|(t, _)| *t == slot.typ) {
+                Some((_, n)) => *n += 1,
+                None => cs_by_typ.push((slot.typ.clone(), 1)),
+            }
+        }
+    }
+    let cs_of = |typ: &str| {
+        cs_by_typ
+            .iter()
+            .find(|(t, _)| t == typ)
+            .map_or(0, |(_, n)| *n)
+    };
+    let cs_min = civ_typs.iter().map(|typ| cs_of(typ)).min().unwrap_or(0);
+    let min_cs_dist = min_city_distance_start_city_state();
+    out.pend_raw = spawn.pending_same_type_rival_hexes.len() as i64;
+    out.pend_kolizje = start_plan
+        .pending_same_type_rival_hexes
+        .iter()
+        .filter(|h| accepted_hexes.iter().any(|a| h.distance(*a) < min_cs_dist))
+        .count() as i64;
+    out.status = "OK".to_owned();
+    out.civs_placed = civs_placed;
+    out.cs_placed = cs_placed;
+    out.cs_min_per_civ = cs_min;
+    out
+}
+
+fn sanitize(text: &str) -> String {
+    text.chars()
+        .map(|c| {
+            if c == ',' || c == '\n' || c == '\r' {
+                ';'
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
+/// Wszystkie wiersze dla jednego rozmiaru, typu swiata, udzialu lądu i seeda.
+fn rows_for_seed(size: &str, typ: &str, land: u32, seed: u32, combos: &[Combo]) -> Vec<Row> {
+    let civs = parse_civs().expect("civs.json musi sie parsowac");
+    let default_percent = default_land_fraction_percent_for_typ(world_type_of(typ));
+    let gen_opts = GenOpts {
+        world_density: None,
+        land_fraction_percent: (i64::from(land) != default_percent).then_some(land),
+    };
+    let t_gen = Instant::now();
+    let generated = session_generated_map_with_features(
+        size,
+        typ,
+        seed,
+        &gen_opts,
+        SESSION_MAP_GENERATOR_FAITHFUL,
+    );
+    let gen_ms = t_gen.elapsed().as_millis();
+    let (generated, map) = match generated {
+        Ok((generated, _)) => match playable_map_from_generated(&generated) {
+            Ok(map) => (generated, map),
+            Err(err) => {
+                return error_rows(
+                    size,
+                    typ,
+                    land,
+                    seed,
+                    combos,
+                    gen_ms,
+                    &format!("BLAD_MAPY:{err:?}"),
+                )
+            }
+        },
+        Err(err) => {
+            return error_rows(
+                size,
+                typ,
+                land,
+                seed,
+                combos,
+                gen_ms,
+                &format!("BLAD_GENERATORA:{err:?}"),
+            )
+        }
+    };
+    combos
+        .iter()
+        .map(|combo| {
+            let t_plan = Instant::now();
+            let result = catch_unwind(AssertUnwindSafe(|| {
+                measure_combo(&generated, &map, &civs, seed, *combo)
+            }));
+            let plan_ms = t_plan.elapsed().as_millis();
+            let outcome = result.unwrap_or_else(|_| Outcome {
+                status: "PANIKA".to_owned(),
+                blad: "panika w rozmieszczeniu klastrow (patrz stderr)".to_owned(),
+                ..Outcome::default()
+            });
+            make_row(size, typ, land, seed, *combo, outcome, gen_ms, plan_ms)
+        })
+        .collect()
+}
+
+fn error_rows(
+    size: &str,
+    typ: &str,
+    land: u32,
+    seed: u32,
+    combos: &[Combo],
+    gen_ms: u128,
+    blad: &str,
+) -> Vec<Row> {
+    combos
+        .iter()
+        .map(|combo| {
+            let outcome = Outcome {
+                status: blad.split(':').next().unwrap_or("BLAD").to_owned(),
+                blad: sanitize(blad),
+                ..Outcome::default()
+            };
+            make_row(size, typ, land, seed, *combo, outcome, gen_ms, 0)
+        })
+        .collect()
+}
+
+#[allow(clippy::too_many_arguments)]
+fn make_row(
+    size: &str,
+    typ: &str,
+    land: u32,
+    seed: u32,
+    combo: Combo,
+    o: Outcome,
+    gen_ms: u128,
+    plan_ms: u128,
+) -> Row {
+    let fits = o.status == "OK" && o.civs_placed == o.requested_typy && o.cs_min_per_civ >= combo.c;
+    Row {
+        size: size.to_owned(),
+        typ: typ.to_owned(),
+        land,
+        seed,
+        k_label: combo.k_label,
+        k_req: combo.k,
+        c_label: combo.c_label,
+        c_req: combo.c,
+        requested_typy: o.requested_typy,
+        civs_raw: o.civs_raw,
+        cs_slots_raw: o.cs_slots_raw,
+        civ_slots_raw: o.civ_slots_raw,
+        pend_raw: o.pend_raw,
+        pend_kolizje: o.pend_kolizje,
+        status: o.status,
+        civs_placed: o.civs_placed,
+        cs_placed: o.cs_placed,
+        cs_min_per_civ: o.cs_min_per_civ,
+        fits,
+        gen_ms,
+        plan_ms,
+        blad: o.blad,
+    }
+}
+
+fn env_or(key: &str, default: &str) -> String {
+    std::env::var(key).unwrap_or_else(|_| default.to_owned())
+}
+
+/// Pomiar: jeden rozmiar x jeden typ swiata x 7 udzialow lądu x `D4_SEEDS` seedow.
+#[test]
+#[ignore = "pomiar D4 (macierz cywilizacji): uruchamiac w --release, parametry w D4_* i D4_OUT"]
+fn d4_capacity_measure() {
+    let size_key = env_or("D4_SIZE", "malenki");
+    let size = size_label_of(&size_key).expect("D4_SIZE: nieznany rozmiar");
+    let typ = env_or("D4_TYP", "kontynenty");
+    let seeds: u32 = env_or("D4_SEEDS", "20").parse().expect("D4_SEEDS: liczba");
+    let out_path = PathBuf::from(std::env::var("D4_OUT").expect("D4_OUT: sciezka pliku CSV"));
+    let combos = combos_for(size);
+    let lands: Vec<u32> = match std::env::var("D4_LANDS") {
+        Ok(list) => list
+            .split(',')
+            .map(|t| t.trim().parse().expect("D4_LANDS: liczby procentow"))
+            .collect(),
+        Err(_) => LAND_PERCENTS.to_vec(),
+    };
+    if let Some(parent) = out_path.parent() {
+        std::fs::create_dir_all(parent).expect("katalog wyjscia");
+    }
+    // Zapis przyrostowy: kazdy seed dopisuje swoje wiersze od razu, zeby przerwany przebieg
+    // nie tracil calej czesci.
+    let mut out = std::fs::File::create(&out_path).expect("plik wyjscia");
+    writeln!(out, "{CSV_HEADER}").expect("zapis naglowka");
+    for land in lands {
+        for seed in 1..=seeds {
+            let t = Instant::now();
+            for row in rows_for_seed(size, &typ, land, seed, &combos) {
+                writeln!(out, "{}", row.csv_line()).expect("zapis wiersza");
+            }
+            out.flush().expect("flush");
+            eprintln!(
+                "d4: {size_key}/{typ} land={land} seed={seed} czas_seeda_s={:.1}",
+                t.elapsed().as_secs_f64()
+            );
+        }
+    }
+}
+
+/// Czas jednej mapy kazdego rozmiaru (sam generator, bez rozmieszczania): probka jednego seeda.
+#[test]
+#[ignore = "pomiar czasu generatora D4: uruchamiac w --release"]
+fn d4_capacity_map_time() {
+    let size_key = env_or("D4_SIZE", "malenki");
+    let size = size_label_of(&size_key).expect("D4_SIZE: nieznany rozmiar");
+    let t = Instant::now();
+    let gen_opts = GenOpts::default();
+    let result = session_generated_map_with_features(
+        size,
+        "kontynenty",
+        1,
+        &gen_opts,
+        SESSION_MAP_GENERATOR_FAITHFUL,
+    );
+    let ms = t.elapsed().as_millis();
+    assert!(result.is_ok(), "generator zwrocil blad");
+    eprintln!("d4-czas: {size_key} kontynenty seed=1 generacja_ms={ms}");
+}
+
+/// Poziomy kreatora zapisane w kodzie pomiaru musza zgadzac sie z menu portu (ochrona przed
+/// cicha zmiana tabel z `e-start-params.json` / `mapgen-nowa-gra.json`).
+#[test]
+fn d4_capacity_wizard_levels_match_table() {
+    let w = wizard_levels("Malenki");
+    assert_eq!((w.civ_min, w.civ_def, w.civ_max), (2, 3, 5));
+    assert_eq!((w.cs_min, w.cs_def, w.cs_max), (3, 4, 5));
+    let w = wizard_levels("Mały");
+    assert_eq!((w.civ_min, w.civ_def, w.civ_max), (3, 4, 6));
+    assert_eq!((w.cs_min, w.cs_def, w.cs_max), (4, 5, 6));
+    let w = wizard_levels("Standardowy");
+    assert_eq!((w.civ_min, w.civ_def, w.civ_max), (4, 5, 7));
+    assert_eq!((w.cs_min, w.cs_def, w.cs_max), (5, 6, 7));
+    assert_eq!(w.pool, 8, "pula cywilizacji epoki kamien");
+    assert_eq!(w.sufit, 9, "sufit miast-panstw");
+}
+
+/// Test kontrolny: odtwarza wybrane komorki z zapisanych danych i porownuje pole po polu
+/// (bez czasow generacji i rozmieszczenia). Zmiana generatora, rozmieszczania albo danych CSV
+/// czerwieni ten test.
+#[test]
+fn d4_capacity_control_cells() {
+    const COMPARED: [&str; 12] = [
+        "requested_typy",
+        "civs_raw",
+        "cs_slots_raw",
+        "civ_slots_raw",
+        "pend_raw",
+        "pend_kolizje",
+        "status",
+        "civs_placed",
+        "cs_placed",
+        "cs_min_per_civ",
+        "fits",
+        "blad",
+    ];
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/p6_d4_civ_capacity_data");
+    let cells = [
+        ("Malenki", "malenki", "kontynenty", 30_u32),
+        ("Malenki", "malenki", "wyspy", 20_u32),
+    ];
+    for (size, key, typ, land) in cells {
+        let path = dir.join(format!("{key}-{typ}.csv"));
+        let stored = std::fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("brak danych {}: {e}", path.display()));
+        let mut lines = stored.lines();
+        let header: Vec<&str> = lines.next().expect("naglowek CSV").split(',').collect();
+        let col = |name: &str| {
+            header
+                .iter()
+                .position(|h| *h == name)
+                .unwrap_or_else(|| panic!("brak kolumny {name} w {}", path.display()))
+        };
+        let key_cols: Vec<usize> = [
+            "size", "typ", "land", "seed", "k_label", "k_req", "c_label", "c_req",
+        ]
+        .iter()
+        .map(|n| col(n))
+        .collect();
+        let value_cols: Vec<usize> = COMPARED.iter().map(|n| col(n)).collect();
+        let body: Vec<Vec<&str>> = lines.map(|l| l.split(',').collect()).collect();
+        let combos = combos_for(size);
+        for seed in 1..=2_u32 {
+            for row in rows_for_seed(size, typ, land, seed, &combos) {
+                let key_vals = [
+                    row.size.clone(),
+                    row.typ.clone(),
+                    row.land.to_string(),
+                    row.seed.to_string(),
+                    row.k_label.to_owned(),
+                    row.k_req.to_string(),
+                    row.c_label.to_owned(),
+                    row.c_req.to_string(),
+                ];
+                let stored_row = body
+                    .iter()
+                    .find(|f| {
+                        f.len() == header.len()
+                            && key_cols
+                                .iter()
+                                .zip(key_vals.iter())
+                                .all(|(&c, v)| f[c] == v.as_str())
+                    })
+                    .unwrap_or_else(|| panic!("brak wiersza w danych: {}", key_vals.join(",")));
+                let fresh = [
+                    row.requested_typy.to_string(),
+                    row.civs_raw.to_string(),
+                    row.cs_slots_raw.to_string(),
+                    row.civ_slots_raw.to_string(),
+                    row.pend_raw.to_string(),
+                    row.pend_kolizje.to_string(),
+                    row.status.clone(),
+                    row.civs_placed.to_string(),
+                    row.cs_placed.to_string(),
+                    row.cs_min_per_civ.to_string(),
+                    u8::from(row.fits).to_string(),
+                    row.blad.clone(),
+                ];
+                for (i, &c) in value_cols.iter().enumerate() {
+                    assert_eq!(
+                        stored_row[c],
+                        fresh[i],
+                        "rozjazd {} w komorce {}",
+                        COMPARED[i],
+                        key_vals.join(",")
+                    );
+                }
+            }
+        }
+    }
+}
