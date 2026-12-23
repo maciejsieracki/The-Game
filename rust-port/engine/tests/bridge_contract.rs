@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 23] = [
+const COMMAND_KINDS: [&str; 24] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -55,6 +55,7 @@ const COMMAND_KINDS: [&str; 23] = [
     "found_first_city",
     "get_field_power",
     "get_tile_yield",
+    "clear_selection",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -84,6 +85,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::FoundFirstCity { .. } => 20,
         EngineCommand::GetFieldPower { .. } => 21,
         EngineCommand::GetTileYield { .. } => 22,
+        EngineCommand::ClearSelection => 23,
     }
 }
 
@@ -170,7 +172,55 @@ fn every_command() -> Vec<EngineCommand> {
         },
         EngineCommand::GetFieldPower { unit_ids: vec![1] },
         EngineCommand::GetTileYield { q: 1, r: 1 },
+        EngineCommand::ClearSelection,
     ]
+}
+
+/// R-CLAUDE-R3D-ZAZNACZENIE-B: `clear_selection` (web `clearPlayerUnitSelection`,
+/// `main.ts:7090-7106` @ `07d2fbd72`) clears `selectedId` in the session state, so a later read
+/// (the 3D window refresh) keeps it cleared; the mock without a session rejects it explicitly.
+#[test]
+fn clear_selection_clears_the_session_selection_for_good() {
+    let encoded = serde_json::to_value(EngineCommand::ClearSelection).expect("serialize");
+    assert_eq!(encoded, json!({"kind": "clear_selection"}));
+    let mut mock = EngineBridge::new(MockEngineAdapter::default());
+    let err = mock
+        .handle(BridgeRequest::new(
+            "no-session",
+            EngineCommand::ClearSelection,
+        ))
+        .expect_err("mock without a session");
+    assert_eq!(err.code, BridgeErrorCode::EngineRejected);
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
+    bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("create_session");
+    bridge
+        .handle(BridgeRequest::new(
+            "select",
+            EngineCommand::SelectUnit { unit_id: 1 },
+        ))
+        .expect("select_unit");
+    assert_eq!(bridge.adapter().state().selected_unit_id, Some(1));
+    bridge
+        .handle(BridgeRequest::new("clear", EngineCommand::ClearSelection))
+        .expect("clear_selection");
+    let state = bridge.adapter().state();
+    assert_eq!(state.selected_unit_id, None);
+    assert!(state.units.iter().all(|u| !u.selected), "no unit flagged");
+    let read = bridge
+        .handle(BridgeRequest::new("read", EngineCommand::GetState))
+        .expect("get_state");
+    assert_eq!(state_from(&read.response.result).selected_unit_id, None);
+    // Clearing twice is a no-op, not an error.
+    bridge
+        .handle(BridgeRequest::new("again", EngineCommand::ClearSelection))
+        .expect("clear twice");
 }
 
 /// R-RUSTPORT-P6-K5LOOP-WIRING-B-Q1: the siege battle commands are additive (wire shape fixed here) and

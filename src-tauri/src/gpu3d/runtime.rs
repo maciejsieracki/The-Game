@@ -24,8 +24,9 @@ use super::camera::{CameraRig, WindowInput};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::present::{PresentOutcome, PresentPath, Presenter};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
-use crate::bridge::{CivEngineAdapter, EngineBridge};
+use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
 use civ_renderer::core::zoom_lod::ZoomLodFlags;
+use civ_renderer::pick::hex::HexCoord;
 
 type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
 
@@ -198,7 +199,7 @@ pub fn solid_frame(width: u32, height: u32) -> RgbaImage {
     }
 }
 
-struct World {
+pub(crate) struct World {
     scene: Option<SessionScene>,
     objects: Vec<MeshBatch>,
     /// `zoomFlags` the `objects` were built with (`setZoomLod`).
@@ -329,6 +330,8 @@ impl World {
             (Some(scene), Some(camera)) => {
                 let mut extra = scene.label_batches(&camera, size.0, size.1)?;
                 extra.extend(scene.city_alert_batches(&camera, size.0, size.1)?);
+                // R-CLAUDE-R3D-ZAZNACZENIE-B: turn numbers over the route preview (per frame).
+                extra.extend(scene.route_label_batches(&camera, size.0, size.1)?);
                 let effects = scene.frame_effects()?;
                 let clear = self.draw.clear;
                 let cache = &mut self.gpu_cache;
@@ -378,6 +381,54 @@ impl World {
         }
     }
 
+    /// Hover route preview (`canvas` `mousemove`, `main.ts:32239-32340` @
+    /// `07d2fbd72`): the hex under the cursor (`pickMapTarget`) becomes the
+    /// frame hover when it changed (`hoverKey` guard); with nothing selected
+    /// or the cursor off the map the hover is cleared. Returns `true` when
+    /// the frame changed and must be redrawn.
+    fn hover_at(&mut self, rig: &CameraRig, x: f64, y: f64) -> Result<bool, String> {
+        let Some(scene) = self.scene.as_mut() else {
+            return Ok(false);
+        };
+        let Some(camera) = rig.pick_camera() else {
+            return Ok(false);
+        };
+        let (cx, cy) = rig.css_point(x, y);
+        let hex = if scene.selected_unit().is_some() {
+            scene.pick_hex(&camera, &rig.client_rect(), cx, cy)?
+        } else {
+            None
+        };
+        set_hover(scene, &mut self.objects, &mut self.draw, &self.zoom, hex)
+    }
+
+    /// Escape / click off the map (`dismissPlayerUnitSelectionIfAny`,
+    /// `main.ts:43910-43927`; `clearPlayerUnitSelection`, `:32392`): the
+    /// engine drops `selectedId` (`EngineCommand::ClearSelection`), so the
+    /// next refresh keeps the overlays cleared. Returns `true` when a
+    /// selection was cleared.
+    fn clear_selection(&mut self, engine: &SharedEngine) -> Result<bool, String> {
+        let Some(scene) = self.scene.as_mut() else {
+            return Ok(false);
+        };
+        if scene.selected_unit().is_none() {
+            return Ok(false);
+        }
+        engine
+            .lock()
+            .map_err(|_| "engine lock poisoned".to_owned())?
+            .handle(BridgeRequest::new(
+                "gpu3d-clear-selection",
+                EngineCommand::ClearSelection,
+            ))
+            .map_err(|e| format!("clear_selection: {}", e.message))?;
+        scene.refresh()?;
+        scene.set_hover_hex(None)?;
+        self.objects = scene.object_batches(&self.zoom)?;
+        self.draw = WorldDrawList::build(scene, &self.objects)?;
+        Ok(true)
+    }
+
     /// The last frame as RGBA bytes (reads the GPU texture back when the
     /// GPU-copy path rendered it; only the autopilot report needs this).
     fn last_image(&self, ctx: &GpuContext) -> Option<RgbaImage> {
@@ -392,6 +443,88 @@ impl World {
         }
         self.image.clone()
     }
+}
+
+/// Sets the frame hover of `scene` to `hex` when it differs from the
+/// current one and rebuilds `objects` and the cached draw list `draw`;
+/// `true` when anything changed.
+fn set_hover(
+    scene: &mut SessionScene,
+    objects: &mut Vec<MeshBatch>,
+    draw: &mut WorldDrawList,
+    zoom: &ZoomLodFlags,
+    hex: Option<HexCoord>,
+) -> Result<bool, String> {
+    if scene.hover_hex() == hex {
+        return Ok(false);
+    }
+    scene.set_hover_hex(hex)?;
+    *objects = scene.object_batches(zoom)?;
+    *draw = WorldDrawList::build(scene, objects)?;
+    Ok(true)
+}
+
+/// The map actions of a window input (R-CLAUDE-R3D-ZAZNACZENIE-B): a cursor
+/// move updates the route preview, Escape (web `keydown`, `main.ts:43910`)
+/// clears the selection. Nothing while a battle covers the map
+/// (`main.ts:6742`). Errors are reported, the loop goes on.
+fn map_input(
+    world: &mut World,
+    engine: &SharedEngine,
+    rig: &CameraRig,
+    state: &mut LoopState,
+    input: &WindowInput,
+    report: impl FnOnce(String),
+) {
+    if world.battle.is_open() {
+        return;
+    }
+    let changed = match input {
+        WindowInput::MouseMove { x, y } => world.hover_at(rig, *x, *y),
+        WindowInput::KeyDown { key } if key == "Escape" => world.clear_selection(engine),
+        _ => Ok(false),
+    };
+    match changed {
+        Ok(true) => state.camera_changed(),
+        Ok(false) => {}
+        Err(e) => report(e),
+    }
+}
+
+/// A world holding `scene` (tests of the map inputs).
+#[cfg(test)]
+pub(crate) fn test_world(scene: SessionScene) -> World {
+    let zoom = initial_zoom_flags();
+    let objects = scene.object_batches(&zoom).unwrap_or_default();
+    let draw = WorldDrawList::build(&scene, &objects).unwrap_or_default();
+    World {
+        objects,
+        draw,
+        gpu_cache: GpuFrameCache::new(),
+        scene: Some(scene),
+        zoom,
+        image: None,
+        texture: None,
+        battle: BattleOverlay::new(),
+    }
+}
+
+/// [`map_input`] for tests (errors panic).
+#[cfg(test)]
+pub(crate) fn test_map_input(
+    world: &mut World,
+    engine: &SharedEngine,
+    rig: &CameraRig,
+    state: &mut LoopState,
+    input: &WindowInput,
+) {
+    map_input(world, engine, rig, state, input, |e| panic!("{e}"));
+}
+
+/// The scene of a test world.
+#[cfg(test)]
+pub(crate) fn test_scene(world: &World) -> &SessionScene {
+    world.scene.as_ref().expect("scene")
 }
 
 /// Routes one command: window inputs (and resizes) go to the camera rig,
@@ -505,7 +638,19 @@ fn thread_main(args: ThreadArgs) {
     'frames: loop {
         loop {
             match rx.try_recv() {
-                Ok(cmd) => route_cmd(&mut state, &mut rig, cmd, world.battle.is_open()),
+                Ok(cmd) => {
+                    let input = match &cmd {
+                        LoopCmd::Input(input) => Some(input.clone()),
+                        _ => None,
+                    };
+                    route_cmd(&mut state, &mut rig, cmd, world.battle.is_open());
+                    if let Some(input) = input {
+                        map_input(&mut world, &engine, &rig, &mut state, &input, |e| {
+                            log_line(&e);
+                            with_stats(&stats, |s| s.last_error = Some(e.clone()));
+                        });
+                    }
+                }
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {
                     state.apply(LoopCmd::Shutdown);

@@ -54,6 +54,10 @@ pub enum EngineCommand {
     AddPlayer { id: u64, name: String },
     /// Select the human unit that the next map click should move.
     SelectUnit { unit_id: u64 },
+    /// R-CLAUDE-R3D-ZAZNACZENIE-B: deselect the human unit (web `clearPlayerUnitSelection()`,
+    /// `main.ts:7090-7106` @ `07d2fbd72`: Escape, click on an empty spot of the map). Keeps a
+    /// planned march-then-attack order (`force = false`).
+    ClearSelection,
     /// P4-1H Q6: order a march of the selected human unit (web `planMarchTo(destQ, destR,
     /// attackUnitId?)`, `main.ts:31213-31298` @ `07d2fbd72`): the destination may be any hex with a
     /// route; the first segment runs at once, the rest stays as a planned march. `attack_unit_id`
@@ -1612,6 +1616,7 @@ impl EnginePort for CivEngineAdapter {
                 .game
                 .select_unit(unit_id)
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::ClearSelection => self.game.clear_selection(),
             EngineCommand::MoveUnit {
                 unit_id,
                 destination,
@@ -1806,6 +1811,13 @@ impl EnginePort for MockEngineAdapter {
                 })?;
                 game.select_unit(unit_id)
                     .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::ClearSelection => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before clearing the selection")
+                })?;
+                game.clear_selection();
                 self.state = game.state().clone();
             }
             EngineCommand::MoveUnit {
