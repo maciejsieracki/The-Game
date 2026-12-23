@@ -20,7 +20,7 @@ TESTY:
 - K7 — przebieg frontend-v2 na gałęzi z widocznym krokiem harnessu: NIE WYKONANO (wymaga push i CI, poza zakresem operatora).
 BLOKADY:
 - K7 czeka na push po osobnej autoryzacji (rejestr: „dział, po pushu -fc”).
-- Atrybucja commita: dispatch wymagał dosłownie `Co-Authored-By: Claude <noreply@anthropic.com>`, natomiast atrybucja obowiązująca w konfiguracji sesji to `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Zastosowano wersję z konfiguracji sesji (linia `Claude-Session` bez zmian). Do potwierdzenia przez orkiestratora.
+- Atrybucja commita: commit ma trailer `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` zgodnie z atrybucją konfiguracji sesji (linia `Claude-Session` bez zmian). Dispatch (`00-dispatch.md`, bb649852a) nie zawiera żadnej linii Co-Authored-By (grep = 0), więc wcześniejsze twierdzenie o wymogu dosłownego `Claude <noreply@anthropic.com>` było błędne i zostało usunięte. Rozbieżność z treścią zlecenia rundy obrony (wymóg dosłownego `Claude <noreply@anthropic.com>`) do rozstrzygnięcia przez orkiestratora.
 - Uwaga operacyjna: `harness:i18n:mutate` dokłada ok. 25–30 s do joba (pomiar na obciążonym hoście, na runnerze GitHub czas może się różnić). Limit joba 15 min nie jest zagrożony.
 RUNDY: 1/5 (pierwszy przebieg; brak wcześniejszych werdyktów)
 NASTĘPNY KROK: Evaluator (przegląd allowlisty i wyników K1–K6) → Final Control → integracja przez orkiestrator. Po push i osobnej autoryzacji: weryfikacja K7 (przebieg frontend-v2 z krokiem „Harness i18n”).
