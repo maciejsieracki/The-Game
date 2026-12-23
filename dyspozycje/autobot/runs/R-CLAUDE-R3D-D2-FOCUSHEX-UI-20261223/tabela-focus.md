@@ -48,5 +48,6 @@ W web kamery **nie** rusza m.in. założenie miasta (`tryFoundPlayerCityAt`, 164
 
 - Zapamiętanie kamery przed panelem miasta jest po stronie Rust (`saveFocus` / `restoreFocus`), bo front nie zna
   pozycji kamery okna 3D. Nowa sesja kasuje zapamiętaną kamerę.
-- Podczas otwartej bitwy okno 3D odrzuca fokus (`world_input_allowed`, bez zmian).
+- Podczas otwartej bitwy fokus działa jak w web (44285 wstrzymuje tylko `camCtrl.update()`): `world_input_allowed`
+  przepuszcza `focusHex`, `saveFocus`, `restoreFocus`, a mysz i klawisze kamery nadal odrzuca.
 - Z okna `main` Rust przyjmuje tylko `focusHex`, `saveFocus`, `restoreFocus`; mysz i klawisze nadal tylko z `map3d`.
