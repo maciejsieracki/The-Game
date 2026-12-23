@@ -2,8 +2,8 @@
 // Binarka suite_g05: każdy plik poniżej to dawny osobny target,
 // jako moduł o tej samej nazwie. Jeden dawny plik:
 //   cargo test --test suite_g05 <nazwa_pliku>::
-// Clippy: ten sam plik może być włączony w kilku grupach (osobne instancje,
-// jak w dawnych binarkach), a plik może mieć moduł o nazwie pliku; oba lint
+// Clippy: każdy plik należy dokładnie do jednej grupy (generator tak przydziela),
+// a plik może mieć moduł o nazwie pliku; oba lint
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
