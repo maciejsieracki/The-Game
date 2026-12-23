@@ -135,10 +135,10 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 10. I18N-MANIFEST-2 — codemod + drugi manifest (ECHO F1). ▶ W TOKU 2026-12-23 09:55 UTC R-CLAUDE-D5-I18N-MANIFEST-2-20261223
 11. KOD-EN-REGULA — lint/CI polskich znaków w nowych liniach kodu (Q77). ▶ W TOKU 2026-12-23 09:12 UTC R-CLAUDE-D5-KOD-EN-REGULA-20261223
 12. I18N-TEKSTY-UI-B — dokończenie (jeśli otwarte) wyciągania tekstów UI.
-13. I18N-EN-PRZEGLAD — kompletność en.ftl vs pl.ftl (klucze, placeholdery). ▶ W TOKU 2026-12-23 10:25 UTC R-CLAUDE-D5-I18N-EN-PRZEGLAD-20261223
+13. I18N-EN-PRZEGLAD — kompletność en.ftl vs pl.ftl (klucze, placeholdery). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-i18n-en-przeglad-fc@a43552883 (lista decyzji właściciela w raporcie)
 14. CI-WINDOWS-ODCZYT — odczyt tauri-windows.yml i rust-engine Windows, czerwone → przyczyna. ▶ W TOKU 2026-12-23 10:35 UTC R-CLAUDE-D5-CI-WINDOWS-ODCZYT-20261223
 15. CI-RENDERER-CZAS — czas joba renderera po 17 scenach × 2 presety; podział na równoległe joby jeśli > limitu.
-16. ACTIONLINT-WSZYSTKIE — actionlint dla wszystkich workflow w CI.
+16. ACTIONLINT-WSZYSTKIE — actionlint dla wszystkich workflow w CI. ▶ W TOKU 2026-12-23 11:00 UTC R-CLAUDE-D5-ACTIONLINT-WSZYSTKIE-20261223
 17. FMT-CLIPPY-WSZYSTKIE — jeden krok fmt+clippy dla wszystkich crate'ów (engine, renderer, src-tauri, view-model).
 18. CARGO-LOCK-SPOJNOSC — --locked we wszystkich krokach, spójność lockfile'ów.
 19. HARNESS-NEWGAME-CI — harness:newgame jako krok CI (jeśli stabilny). ▶ W TOKU 2026-12-23 10:55 UTC R-CLAUDE-D5-HARNESS-NEWGAME-CI-20261223
