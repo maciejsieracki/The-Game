@@ -31,8 +31,8 @@ TESTY (lokalnie, Chromium 159.0.0.0 HeadlessChrome; CI używa 153; bez obciąże
 - `k2-epoka` (`--only k2-epoka`), po poprawce: 20 prób (rc 0 × 20) i osobno 100 prób (rc 0 × 100). Razem 120/120.
 - Kontrola A/B lokalnie (ten sam kod, bez jednej linii wywołania `forceFullRepaint`, kopia poza repo w `scratchpad/nofix2`): 100 prób k2-epoka, rc 0 × 100. Lokalnie awaria nie występuje ani bez poprawki (0/100), ani z poprawką (0/100), zgodnie z wcześniejszymi 180 przebiegami z rundy 1.
 - K6, mutacje wizualne ekranu epoki (skrypt poza repo `scratchpad/mut-scratch.mjs`, kopia źródeł, wzorzec jak `mutate-repin-ui2f.mjs`):
-  - M35 (kolor `.ec.sel` 1 jednostka RGB): EXIT 1, 2 NIEOCZEKIWANE (DOM + PIX), dowód PIX zapisany.
-  - M36 (`.ec` padding góra +1 px): EXIT 1, 2 NIEOCZEKIWANE (DOM + PIX), dowód PIX zapisany.
+  - M35 (kolor `.ec.sel` 1 jednostka RGB, `src/ui/newGameFlow.ts:996`): EXIT 1, 1 NIEOCZEKIWANA różnica (DOM:styles, obejmuje 1280x720 i 360x640), bez różnicy PIX, bez zapisu `newgame-diag/`. Poprawiono z pierwotnego „2 NIEOCZEKIWANE (DOM + PIX)” wg pomiaru Obrony R2 (`16-obrona-r2.md`, log `m35-k2.log`).
+  - M36 (`.ec` padding góra +1 px, `src/ui/newGameFlow.ts:1096`): EXIT 1, 3 NIEOCZEKIWANE (DOM:styles, DOM:layout 360x640, PIX 1280x720 i 360x640), dowód PIX zapisany. Poprawiono z pierwotnego „2 NIEOCZEKIWANE (DOM + PIX)” wg pomiaru Obrony R2 (log `m36-k2.log`).
 - Cargo: nie uruchamiano (brak zmian w Rust), nic do usunięcia. Aplikacja Tauri nie uruchamiana.
 
 K-KRYTERIA:

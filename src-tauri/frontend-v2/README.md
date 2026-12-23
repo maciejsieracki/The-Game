@@ -130,9 +130,18 @@ Screenshot stability (R-CLAUDE-D5-HARNESS-NEWGAME-STABILNOSC): before every PNG 
 calls `forceFullRepaint` (`capture-settle.mjs`): `documentElement.style.display = 'none'`, two animation frames, restore the previous
 value (and drop an empty `style` attribute), two animation frames. Scroll positions (elements and window) and focus/selection are
 saved before and restored after, so the compared state is unchanged. The DOM is serialized before the repaint. `settleForCapture`
-only waits for `document.fonts.ready`. Cause (measured in CI, not reproduced locally): Chromium keeps a render result in the top bar
-of k2-epoka at 1280×720 that depends on the drawing history of earlier steps; a full repaint before the capture removes it
-(0/100 failures versus 43/100 without it). There are no fixed sleeps and no pixel tolerance; the comparison stays byte-exact
+only waits for `document.fonts.ready`.
+
+Cause, as measured in CI (not reproduced locally): the mismatch is in the top bar (bbox x 35–733, y 1–73) of k2-epoka at 1280×720,
+4014 px, two stable images (6cf80d2a, 2a25d472) on both sides. Measured effect: on the diag branch `rust-port-wip/claude-d5-newgame-stab-diag`
+(SHA 44b0f593a, run 51401537708, 100 tries per arm for k2-epoka), the arm without repaint failed 43/100, the arm with a full repaint
+before the capture failed 0/100. That repaint arm did not save and restore scroll or focus and serialized the DOM after the repaint.
+The mechanism (Chromium keeps a render result from earlier drawing steps in that area) is a hypothesis consistent with this measurement,
+not a confirmed cause. The DOM element that produces the difference is not identified yet; it is to be filled in from the CI artifact
+(K4, `newgame-diag/`). The code in this commit (`forceFullRepaint` with state save and restore, all scenarios) has NOT been measured
+under failure conditions; it needs a CI measurement on the exact SHA after push by the team (K7).
+
+There are no fixed sleeps and no pixel tolerance; the comparison stays byte-exact
 (threshold 0). When an UNEXPECTED PIX difference occurs, the harness writes evidence to `newgame-diag/` (or `--diag-dir <dir>` /
 env `NEWGAME_DIAG_DIR`): `<scenario>-<WxH>-web.png`, `-port.png`, `-diff.png` (web dimmed, differing pixels red) and `-diff.json`
 (bbox, 64 px cell grid, settle and repaint stats). The CI workflow uploads that directory as an artifact only when the harness step
