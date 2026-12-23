@@ -582,6 +582,14 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
         }
         on_event(event, &events_tx, separate, &events_window);
     });
+    if let Some(ui) = app.get_webview_window(UI_WINDOW_LABEL).filter(|_| separate) {
+        let ui_tx = tx.clone();
+        ui.on_window_event(move |event| {
+            for input in ui_window_inputs(event) {
+                let _ = ui_tx.send(LoopCmd::Input(input));
+            }
+        });
+    }
     // Pointer, wheel and keys: Tauri has no such window events (they belong
     // to the webview), so they arrive through the command `gpu3d_input`
     // ([`accept_input`], sender-checked).
@@ -607,6 +615,16 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
         let _ = tx.send(LoopCmd::SessionChanged { generation });
     }
     Ok(())
+}
+
+/// Camera inputs caused by an event of the `main` (UI) window: taking the
+/// focus releases the pan keys held in the 3D window
+/// ([`camera::release_pan_keys`]).
+fn ui_window_inputs(event: &WindowEvent) -> Vec<WindowInput> {
+    match event {
+        WindowEvent::Focused(true) => camera::release_pan_keys().collect(),
+        _ => Vec::new(),
+    }
 }
 
 /// Forwards one window event to the render loop.
@@ -758,6 +776,169 @@ mod tests {
             assert!(parse_input("main", payload.clone()).is_err());
         }
         assert!(moved > 0, "page input never reached the camera");
+    }
+
+    /// World step of one web frame at `dist`: `keyPanSpeed * (dist / 30)`
+    /// (`camera.ts:276`), `keyPanSpeed: 0.3` (`main.ts:2200`).
+    fn web_step(dist: f64) -> f64 {
+        0.3 * (dist / 30.0)
+    }
+
+    /// Moves of one frame of `dt` seconds.
+    fn frame(rig: &mut camera::CameraRig, dt: f64) -> (f64, f64) {
+        let a = rig.focus_state().expect("camera");
+        rig.tick(dt);
+        let b = rig.focus_state().expect("camera");
+        assert!((a.dist - b.dist).abs() < 1e-12, "keys never zoom");
+        (b.x - a.x, b.z - a.z)
+    }
+
+    fn assert_move(got: (f64, f64), want: (f64, f64), what: &str) {
+        assert!(
+            (got.0 - want.0).abs() < 1e-9 && (got.1 - want.1).abs() < 1e-9,
+            "{what}: moved {got:?}, web {want:?}"
+        );
+    }
+
+    /// The keyboard session `input.js` sent (from DOM events, checked by
+    /// `map3dInput.test.mjs`): `(payload, web pan direction of the frame after
+    /// it)`, directions of `camera.ts:278-281`.
+    fn key_session() -> Vec<(serde_json::Value, (f64, f64))> {
+        const IDLE: (f64, f64) = (0.0, 0.0);
+        const UP: (f64, f64) = (0.0, -1.0);
+        const DOWN: (f64, f64) = (0.0, 1.0);
+        const LEFT: (f64, f64) = (-1.0, 0.0);
+        const RIGHT: (f64, f64) = (1.0, 0.0);
+        const UP_RIGHT: (f64, f64) = (1.0, -1.0);
+        const DOWN_RIGHT: (f64, f64) = (1.0, 1.0);
+        let want = [
+            // w and a repeated ArrowUp: one speed. Then ArrowUp released, blur
+            // and cursor left with w held, Shift+w released as "W".
+            [UP, UP, UP, UP, UP, IDLE].as_slice(),
+            // The arrows, a, Ctrl+S, Shift+D released as "d".
+            &[UP, IDLE, DOWN, IDLE, LEFT, IDLE, RIGHT, IDLE],
+            &[LEFT, IDLE, DOWN, IDLE, RIGHT, IDLE],
+            // Press w, d, s (w and s cancel); release w, s, d.
+            &[UP, UP_RIGHT, RIGHT, DOWN_RIGHT, RIGHT, IDLE],
+            // Not camera keys in the web: + - = _ q e Space Home PageUp Shift.
+            &[IDLE; 10],
+        ]
+        .concat();
+        let payloads: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("testdata/map3d-input.json")).expect("fixture");
+        let keys = &payloads[5..];
+        assert_eq!(keys.len(), want.len(), "fixture and web table differ");
+        keys.iter().cloned().zip(want).collect()
+    }
+
+    #[test]
+    fn page_keys_pan_the_camera_like_the_web() {
+        for dist in [22.0, 60.0] {
+            // One web frame (1/60 s), then the time-scaled pan of the port
+            // (P4-11 Q2): 1/30 s = 2 web frames, a hitch counts at most 0.1 s.
+            for (dt, frames) in [(1.0 / 60.0, 1.0), (1.0 / 30.0, 2.0), (1.0, 6.0)] {
+                let mut rig = camera::CameraRig::new(1280, 800);
+                rig.set_map(168, 120, 1);
+                rig.focus_hex(40, 33, Some(dist));
+                let step = web_step(dist) * frames;
+                for (i, (payload, dir)) in key_session().into_iter().enumerate() {
+                    let input = parse_input(WINDOW_LABEL, payload.clone()).expect("accepted");
+                    assert!(!rig.apply(&input), "a key alone moves nothing");
+                    assert_move(
+                        frame(&mut rig, dt),
+                        (dir.0 * step, dir.1 * step),
+                        &format!("key event {i} {payload}, dist {dist}, dt {dt}"),
+                    );
+                }
+            }
+        }
+    }
+
+    /// Web: a new game builds a new controller with no keys (`main.ts:44867`);
+    /// the repeated `keydown` of a key still held pans again.
+    #[test]
+    fn held_key_pans_again_in_a_new_session_from_its_repeat() {
+        let (repeat, _) = key_session().swap_remove(1);
+        assert_eq!(repeat["key"], "ArrowUp", "the repeat event of the fixture");
+        let repeat = parse_input(WINDOW_LABEL, repeat).expect("accepted");
+        let mut rig = camera::CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        rig.apply(&repeat);
+        rig.set_map_focus(168, 120, 2, Some((40, 33)));
+        assert_move(frame(&mut rig, 1.0 / 60.0), (0.0, 0.0), "new controller");
+        rig.apply(&repeat);
+        assert_move(frame(&mut rig, 1.0 / 60.0), (0.0, -0.22), "repeat");
+    }
+
+    /// Web `cityUxFrame.ts:131-146`: with the city panel open the left/right
+    /// arrows switch cities and do not pan; every other camera key pans.
+    #[test]
+    fn city_panel_takes_the_left_right_arrows() {
+        let press = |rig: &mut camera::CameraRig, kind: &str, key: &str| {
+            let payload = serde_json::json!({ "kind": kind, "key": key });
+            rig.apply(&parse_input(WINDOW_LABEL, payload).expect("accepted"));
+        };
+        let ui = |rig: &mut camera::CameraRig, payload: serde_json::Value| {
+            rig.apply(&parse_input("main", payload).expect("focus request"));
+        };
+        let mut rig = camera::CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        ui(&mut rig, serde_json::json!({ "kind": "saveFocus" }));
+        ui(
+            &mut rig,
+            serde_json::json!({ "kind": "focusHex", "q": 40, "r": 33, "dist": 30.0 }),
+        );
+        let s = web_step(30.0);
+        for (key, want) in [
+            ("ArrowLeft", (0.0, 0.0)),
+            ("ArrowRight", (0.0, 0.0)),
+            ("ArrowUp", (0.0, -s)),
+            ("ArrowDown", (0.0, s)),
+            ("a", (-s, 0.0)),
+            ("d", (s, 0.0)),
+        ] {
+            press(&mut rig, "keyDown", key);
+            assert_move(frame(&mut rig, 1.0 / 60.0), want, key);
+            press(&mut rig, "keyUp", key);
+        }
+        // Closed panel: the arrows pan; a key held before the panel opens
+        // pans on and its release still counts.
+        ui(&mut rig, serde_json::json!({ "kind": "restoreFocus" }));
+        rig.focus_hex(40, 33, Some(30.0));
+        press(&mut rig, "keyDown", "ArrowLeft");
+        assert_move(frame(&mut rig, 1.0 / 60.0), (-s, 0.0), "panel closed");
+        ui(&mut rig, serde_json::json!({ "kind": "saveFocus" }));
+        assert_move(frame(&mut rig, 1.0 / 60.0), (-s, 0.0), "held before");
+        press(&mut rig, "keyUp", "ArrowLeft");
+        assert_move(frame(&mut rig, 1.0 / 60.0), (0.0, 0.0), "released");
+    }
+
+    /// The UI window taking the focus ends the pan (its webview gets the
+    /// `keyup`); its other events do nothing to the camera.
+    #[test]
+    fn ui_window_focus_releases_the_pan_keys() {
+        assert!(ui_window_inputs(&WindowEvent::Focused(false)).is_empty());
+        assert!(ui_window_inputs(&WindowEvent::Destroyed).is_empty());
+        for key in [
+            "w",
+            "a",
+            "s",
+            "d",
+            "ArrowUp",
+            "ArrowDown",
+            "ArrowLeft",
+            "ArrowRight",
+        ] {
+            let mut rig = camera::CameraRig::new(1280, 800);
+            rig.set_map(168, 120, 1);
+            let down = serde_json::json!({ "kind": "keyDown", "key": key });
+            rig.apply(&parse_input(WINDOW_LABEL, down).expect("accepted"));
+            assert!(rig.tick(1.0 / 60.0), "{key} pans");
+            for input in ui_window_inputs(&WindowEvent::Focused(true)) {
+                rig.apply(&input);
+            }
+            assert!(!rig.tick(1.0 / 60.0), "{key} released");
+        }
     }
 
     #[test]
