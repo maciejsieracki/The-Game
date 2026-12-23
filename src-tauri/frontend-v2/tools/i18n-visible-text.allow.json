@@ -26,6 +26,7 @@
   "plony",
   "produkcja",
   "ruda",
+  "stal",
   "utrzymanie zero",
   "Żelazo"
  ],
@@ -65,7 +66,8 @@
   "drewno",
   "glina",
   "kamien",
-  "ruda"
+  "ruda",
+  "stal"
  ],
  "src/ui/cityPanel/k05b-karty.ts": [
   "Buduj",
@@ -172,8 +174,6 @@
   "wasal"
  ],
  "src/ui/diplomacyPanel.ts": [
-  "Chińczycy",
-  "Grecy",
   "Neutralny",
   "Przyjazny",
   "Sojusz",
@@ -272,6 +272,7 @@
   "Niska",
   "Normalnie",
   "Pierwsze osady, kamienne narzedzia. Fundamenty imperium.",
+  "Standardowy",
   "Wysoka",
   "brak",
   "braz",
@@ -314,6 +315,7 @@
   "atakuj",
   "brak (?:srodk|pokryci|zasob|wystarcz|surow|zywn|drewn|zlota|zloz|kamien|zelaz|zboz|rekrut|mocy)",
   "bunt",
+  "casus belli",
   "deficyt",
   "do wojny",
   "dyplomacja",
@@ -322,6 +324,7 @@
   "magazyn (?:centraln|ujemn|pust|wyczerp)",
   "nie stac",
   "pokoj nie zawarty",
+  "pokoj zawarty",
   "rozejm",
   "ryzyko wojny",
   "strat[ayi]",
@@ -331,6 +334,7 @@
   "wojna z",
   "wojny z",
   "wojsk",
+  "wypowiada wojn",
   "za malo",
   "zdobyt\\w* przez wrog",
   "zerwano traktat"
