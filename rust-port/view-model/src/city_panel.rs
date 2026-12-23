@@ -8,7 +8,7 @@
 use crate::ids::{CityId, HexCoord, PlayerId};
 use serde::{Deserialize, Serialize};
 
-/// Luka: kolejka produkcji gracza (web `getProduction`, `cityPanel.ts:340`). Stan silnika nie ma kolejki
+/// Luka: kolejka produkcji gracza (web `getProduction`, `cityPanel.ts:347`). Stan silnika nie ma kolejki
 /// produkcji miasta gracza; kolejka powstaje w D6-29 (porządek miast w D6-34).
 pub const GAP_KOLEJKA_PRODUKCJI: &str = "kolejkaProdukcji";
 /// Luka: bilans plonów miasta (Praca, Pieniądz, Nauka, Kultura, Żywność; web `computeView`, `cityPanel.ts:1283`,
@@ -21,7 +21,8 @@ pub const GAP_KOLEJKA_PRODUKCJI: &str = "kolejkaProdukcji";
 /// miasta (`cityPanel.ts:1333`). Żadna wartość plonów nie jest podawana.
 pub const GAP_PLONY_BILANS: &str = "plonyBilans";
 /// Luka: bilans żywności netto (`bilansLokalny = zywnoscBrutto - kosztRacji`, `cityPanel.ts:1400`) i wzrost ludności
-/// (`computeGrowthPercentV85`, `cityPanel.ts:1736`). Oprócz wejść z [`GAP_PLONY_BILANS`] brakuje poziomu racji
+/// (`computeGrowthPercentV85`, wywołanie `cityPanel.ts:1417`, wiersz „Wzrost ludności” `cityPanel.ts:1736`).
+/// Oprócz wejść z [`GAP_PLONY_BILANS`] brakuje poziomu racji
 /// (`getCityRationLevel`, `cityPanel.ts:1382`), stanu Porządku (szczęście i `citizenUpkeep` z `resolveOrderState`),
 /// stanu bogactwa miasta (`City.wealthState`) i postępu wzrostu (`City.wzrostUlamkowy`, `cityPanel.ts:1448`).
 pub const GAP_ZYWNOSC_WZROST: &str = "zywnoscIWzrost";
@@ -29,7 +30,7 @@ pub const GAP_ZYWNOSC_WZROST: &str = "zywnoscIWzrost";
 /// Economy, więc populacja nie rośnie między turami (`PlayableCity::population`, znana luka). Wartość
 /// [`CityPanelDto::population`] jest więc wartością stanu, nie wzrostem na żywo.
 pub const GAP_POPULACJA_W_TURZE: &str = "populacjaWTurze";
-/// Luka: skumulowana kultura miasta (web `kultura_skumulowana`, sekcja Kultura, `cityPanel.ts:4018`).
+/// Luka: skumulowana kultura miasta (web `kulturaSkumulowana`, sekcja Kultura, `cityPanel.ts:4018`).
 /// `PlayableCity::culture` istnieje w stanie, ale nie rośnie między turami (`playable.rs:457`, brak fazy Economy),
 /// więc jego wartość nie jest kulturą z gry i nie jest podawana.
 pub const GAP_KULTURA: &str = "kultura";
