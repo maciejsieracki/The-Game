@@ -47,7 +47,8 @@ export async function bootMain({ failRender = false } = {}) {
   const sessionState = {
     sessionId: 's-1',
     turn: 1,
-    selectedUnitId: null,
+    // Zaznaczona armia 11 (wiersz z klasą `selected`, badge „zaznaczona”): zaznaczenie musi przetrwać przełączenie języka.
+    selectedUnitId: 11,
     units: [
       { id: 11, ownerId: 1, position: { x: 3, y: 0 }, movement: 2, movementMax: 2 },
       { id: 12, ownerId: 1, position: { x: 1, y: 1 }, movement: 2, movementMax: 2 },

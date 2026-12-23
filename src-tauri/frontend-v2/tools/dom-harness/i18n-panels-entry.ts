@@ -388,6 +388,11 @@ export const scenes: Scene[] = [
   },
   {
     // Runda 3 (zarzut 4/K6): plakietka „auto-eksploracja” w prawdziwym module armyListHud (createArmyListHud), nie sideListHud.
+    // OGRANICZENIE SCENY (runda 3 Obrony, zarzut 5): mierzony jest TYLKO wiersz auto-eksploracja (status autoExplore).
+    // Nie są mierzone przez harness: plakietki „w garnizonie”, „ufortyfikowana w polu”, „uśpiona” (sentry; armyListHud.ts:30–32),
+    // badge „zaznaczona” (armyListHud.ts:209) i podpowiedzi wiersza w atrybucie title (armyListHud.ts:184–191, rozkazy ruchu).
+    // Teksty idą tymi samymi t() i przerysowaniem update() co wiersz auto-eksploracja, ale ten harness nie dowodzi ich
+    // odświeżenia. Zaznaczenie i jego badge są dowodzone testem jsdom: src/main.viewRefresh.test.mjs (K3, zaznaczenie).
     id: 'army-list-autoexplore',
     group: 'lista armii (panel HUD)',
     module: 'ui/armyListHud.ts (createArmyListHud, plakietka autoExplore)',
