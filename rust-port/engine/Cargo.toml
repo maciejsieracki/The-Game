@@ -3,6 +3,8 @@ name = "civ-engine"
 version = "0.1.0"
 edition = "2021"
 description = "Staging crate for the Rust game engine domain"
+# D5: autotests wyłączone; cele testów są jawne (sekcja GENERATED niżej).
+autotests = false
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
@@ -20,3 +22,179 @@ opt-level = 1
 
 [profile.dev.package."*"]
 opt-level = 2
+
+# BEGIN GENERATED TEST TARGETS (tests/suites/generate.py; nie edytować ręcznie)
+# Testy: autotests wyłączone; każdy target jawnie. Lista generowana.
+[[test]]
+name = "ai_turn"
+path = "tests/ai_turn.rs"
+
+[[test]]
+name = "p4_1j_general_target_vectors"
+path = "tests/p4_1j_general_target_vectors.rs"
+
+[[test]]
+name = "p4_1j_planned_march_bounds"
+path = "tests/p4_1j_planned_march_bounds.rs"
+
+[[test]]
+name = "p4_1j_planned_march_pin_vectors"
+path = "tests/p4_1j_planned_march_pin_vectors.rs"
+
+[[test]]
+name = "p4_1j_planned_march_state"
+path = "tests/p4_1j_planned_march_state.rs"
+
+[[test]]
+name = "p4_364_render_frame"
+path = "tests/p4_364_render_frame.rs"
+
+[[test]]
+name = "p4_371_reselect"
+path = "tests/p4_371_reselect.rs"
+
+[[test]]
+name = "p4_417a_manual_body_vectors"
+path = "tests/p4_417a_manual_body_vectors.rs"
+
+[[test]]
+name = "p4_save_load_bridge"
+path = "tests/p4_save_load_bridge.rs"
+
+[[test]]
+name = "p6_combat_harness"
+path = "tests/p6_combat_harness.rs"
+
+[[test]]
+name = "p6_combat_nan_inf"
+path = "tests/p6_combat_nan_inf.rs"
+
+[[test]]
+name = "p6_m07a_grow"
+path = "tests/p6_m07a_grow.rs"
+
+[[test]]
+name = "p6_m07b2_coast"
+path = "tests/p6_m07b2_coast.rs"
+
+[[test]]
+name = "p6_m07b2_edges"
+path = "tests/p6_m07b2_edges.rs"
+
+[[test]]
+name = "p6_m07b2_q2r4"
+path = "tests/p6_m07b2_q2r4.rs"
+
+[[test]]
+name = "p6_m07b_turn"
+path = "tests/p6_m07b_turn.rs"
+
+[[test]]
+name = "p6_repin_wojna_2_r4_save"
+path = "tests/p6_repin_wojna_2_r4_save.rs"
+
+[[test]]
+name = "p6_repin_wojna_3_hook"
+path = "tests/p6_repin_wojna_3_hook.rs"
+
+[[test]]
+name = "p6_repin_wojna_d_nav"
+path = "tests/p6_repin_wojna_d_nav.rs"
+
+[[test]]
+name = "p6_wire_war_state"
+path = "tests/p6_wire_war_state.rs"
+
+[[test]]
+name = "p6_wire_war_state_snapshot"
+path = "tests/p6_wire_war_state_snapshot.rs"
+
+[[test]]
+name = "p6_zapis_erawar_save"
+path = "tests/p6_zapis_erawar_save.rs"
+
+[[test]]
+name = "p6_zapis_migracje_meta_flags"
+path = "tests/p6_zapis_migracje_meta_flags.rs"
+
+[[test]]
+name = "p6_zapis_migracje_snapshot_flags"
+path = "tests/p6_zapis_migracje_snapshot_flags.rs"
+
+[[test]]
+name = "p6_zapis_migracje_snapshot_load"
+path = "tests/p6_zapis_migracje_snapshot_load.rs"
+
+[[test]]
+name = "parity_suite"
+path = "tests/parity_suite.rs"
+
+[[test]]
+name = "replay"
+path = "tests/replay.rs"
+
+[[test]]
+name = "save_load"
+path = "tests/save_load.rs"
+
+[[test]]
+name = "suite_guard"
+path = "tests/suite_guard.rs"
+
+[[test]]
+name = "terrain_movement_fix"
+path = "tests/terrain_movement_fix.rs"
+
+[[test]]
+name = "view_overlays_siege_wonder_save"
+path = "tests/view_overlays_siege_wonder_save.rs"
+
+[[test]]
+name = "suite_g01"
+path = "tests/suites/g01.rs"
+
+[[test]]
+name = "suite_g02"
+path = "tests/suites/g02.rs"
+
+[[test]]
+name = "suite_g03"
+path = "tests/suites/g03.rs"
+
+[[test]]
+name = "suite_g04"
+path = "tests/suites/g04.rs"
+
+[[test]]
+name = "suite_g05"
+path = "tests/suites/g05.rs"
+
+[[test]]
+name = "suite_g06"
+path = "tests/suites/g06.rs"
+
+[[test]]
+name = "suite_g07"
+path = "tests/suites/g07.rs"
+
+[[test]]
+name = "suite_g08"
+path = "tests/suites/g08.rs"
+
+[[test]]
+name = "suite_g09"
+path = "tests/suites/g09.rs"
+
+[[test]]
+name = "suite_g10"
+path = "tests/suites/g10.rs"
+
+[[test]]
+name = "suite_g11"
+path = "tests/suites/g11.rs"
+
+[[test]]
+name = "suite_g12"
+path = "tests/suites/g12.rs"
+
+# END GENERATED TEST TARGETS
