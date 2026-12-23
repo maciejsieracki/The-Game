@@ -1,6 +1,6 @@
 # Plakietki miast: najechanie i klik, web a okno 3D
 
-Web: pin `07d2fbd72`, pliki w `gra/src/` (`cities.ts` = `render/cities.ts`). Port: `src-tauri/src/gpu3d/`, stan po rundzie 1.
+Web: pin `07d2fbd72`, pliki w `gra/src/` (`cities.ts` = `render/cities.ts`). Port: `src-tauri/src/gpu3d/`, stan po Obronie rundy 1.
 
 ## Ustalenie główne
 
@@ -10,7 +10,7 @@ Plakietka jest w webie celem **tylko najechania**. Najechanie robi osobny raycas
 
 | Sytuacja | Web | Port | Wynik |
 |---|---|---|---|
-| Najechanie na plakietkę | raycast na `statSprites`, wynik do `statChipHoverCityId`, potem `syncStatChips` (`main.ts:32262-32266`) | PRZED: brak. PO: `runtime.rs:642` → `plate_pick.rs:141` → `scene.rs:302`, `:323` | różnica, poprawiona |
+| Najechanie na plakietkę | raycast na `statSprites`, wynik do `statChipHoverCityId`, potem `syncStatChips` (`main.ts:32262-32266`) | PRZED: brak. PO: `runtime.rs:642` → `plate_pick.rs:141` → `scene.rs:310`, `:331` | różnica, poprawiona |
 | Obszar trafienia | cały prostokąt sprite'a z przezroczystymi rogami (three r169 `Sprite.raycast`), wysokość w świecie 0,52 × skala grupy (`cityMapStatChip.ts:1117-1122`) | `plate_pick.rs:48`, `:67`, rogi z `SpriteDraw::view_corners`, tych samych, z których powstaje rysowana partia | różnica, poprawiona |
 | Zoom | prostokąt w świecie, więc na ekranie maleje z oddaleniem; LOD zmienia tylko rozdzielczość tekstury (`cities.ts:676-682`) | tak samo; plakietka Ostii 404 px przy odległości 7, 91 px przy 26 | zgodne po poprawce |
 | Skala ekranu | piksele CSS (`clientRectToNdc`, `input/picker.ts:87-98`) | `CameraRig::css_point` w `hover_badge` | zgodne po poprawce |
@@ -27,10 +27,12 @@ Plakietka jest w webie celem **tylko najechania**. Najechanie robi osobny raycas
 | Cudze miasto | najechanie bez sprawdzania właściciela | tak samo (testy na cudzej Ostii) | zgodne po poprawce |
 | Miasto we mgle | brak plakietki (`cities.ts:652`, `:940-942`); sprite grupy ukrytej przez `applyFogVisibility` znika przy pierwszym najechaniu | plakietka nierysowana i nietrafialna | zgodne w skutku |
 | Trasa zaznaczonej jednostki, kursor na plakietce | cel to `pickMapTarget`, czyli heks za plakietką (`main.ts:32280`, `:32340`) | `plate_pick.rs:118`, wołane z `runtime.rs:549` | zgodne |
-| Model jednostki w mieście pod kursorem | ma pierwszeństwo przed terenem (`main.ts:2185-2189`) | PRZED: tylko teren. PO: `plate_pick.rs:99` | różnica, poprawiona |
+| Model jednostki w mieście pod kursorem | ma pierwszeństwo przed terenem (`main.ts:2185-2189`) | PRZED: tylko teren. PO: `plate_pick.rs:99` | różnica, poprawiona dla siatek modelu; dodatki żetonu w dwóch następnych wierszach |
+| Tabliczka jednostki (paski ruchu i HP) pod kursorem | dziecko żetonu (`unitStatPlate.ts:862`), więc `pickUnitIdAt` trafia też ją (`intersectObjects(roots, true)`, `units.ts:5936`) | rysowana (`scene.rs:807`), ale nietrafialna: `token_pick_meshes` bierze tylko siatki modelu (`rust-port/renderer/src/map_units/mod.rs:630`) | **różnica, niepoprawiona**; API trafienia jest w rendererze, kandydat dla D1 |
+| Znaczek „×N” i ikony głodu lub braku złota pod kursorem | sprite'y dołączone do żetonu (`units.ts:6302`, `:6368`), trafiane tak samo | ani rysowane, ani trafialne: port trzyma tylko dane (`map_units/mod.rs:27-29`, `:467`) | **różnica, niepoprawiona**; najpierw rysowanie, potem trafienie, kandydat dla D1 |
 | Klik lewy na plakietkę | jak klik w heks za nią (`main.ts:32384`): własne miasto otwiera panel lub wybór jednostki (`:32607-32636`), cudze: walka lub rozmowa (`:32639-32665`), zaznaczona jednostka: marsz (`:32572-32605`) | okno 3D nie ma **żadnej** obsługi kliku w mapę: `map_input` (`runtime.rs:629`) nie zna przycisków, `MouseUp` nie niesie położenia (`camera.rs`) | **brak źródła w porcie**, kandydat na temat |
 | Klik na cudze miasto we mgle | komunikat o niewidocznym celu (`main.ts:32542-32544`) | jak wyżej | **brak źródła w porcie** |
 | Klik prawy | zdejmuje zaznaczenie i zamyka panel, bez pytania o plakietkę (`main.ts:32218-32230`, `:32354-32357`) | tylko `preventDefault` (`map3d/input.js:104`) | **brak źródła w porcie**, D2-13 |
 | Próg przeciągania | 6 px, wspólny dla kamery i kliku (`render/camera.ts:25`, `main.ts:32211`, `:32365`) | kamera ma 6 px (`rust-port/renderer/src/camera`, `DRAG_THRESHOLD_PX`); klik nie istnieje | kamera zgodna, klik: brak źródła |
 | Najechanie w trakcie przeciągania | działa dalej (`mousemove` nie sprawdza przycisku) | tak samo | zgodne |
-| Zmiana jakości mapy pod nieruchomym kursorem | `statChipHoverCityId` zostaje | `scene.rs:680` | zgodne po poprawce |
+| Zmiana jakości mapy pod nieruchomym kursorem | `statChipHoverCityId` zostaje | `scene.rs:688` | zgodne po poprawce |

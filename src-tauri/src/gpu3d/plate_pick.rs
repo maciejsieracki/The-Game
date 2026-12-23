@@ -546,6 +546,33 @@ mod tests {
         }
     }
 
+    /// `statTexCache`: a hover keeps the painted canvas of the other state (no
+    /// repaint on the way back); the next state sync frees every canvas no
+    /// badge shows (`pruneUnusedStatChipTextures`, `cities.ts:626-637`).
+    #[test]
+    fn hover_textures_are_kept_until_the_next_sync_frees_them() {
+        let mut w = Window::new(1.0, &[]);
+        let scene = test_scene_mut(&mut w.world);
+        scene.test_badge = Some(producing);
+        scene.refresh().expect("refresh");
+        w.look_at(OSTIA, 12.0);
+        let [l, t, r, b] = w.badge_px(OSTIA);
+        let (cx, cy) = ((l + r) / 2.0, (t + b) / 2.0);
+        let drawn = w.badges().len();
+        let plain = w.scene().badge_texture_keys();
+        assert_eq!(plain.len(), drawn, "one canvas per drawn badge");
+        assert_eq!(w.hover(cx, cy).as_deref(), Some(OSTIA));
+        w.badges();
+        let both = w.scene().badge_texture_keys();
+        assert_eq!(both.len(), drawn + 1, "expanded canvas added");
+        assert!(plain.iter().all(|k| both.contains(k)), "plain one kept");
+        w.input(&WindowInput::CursorLeft);
+        w.badges();
+        assert_eq!(w.scene().badge_texture_keys(), both, "leaving keeps both");
+        test_scene_mut(&mut w.world).refresh().expect("refresh");
+        assert_eq!(w.scene().badge_texture_keys(), plain, "sync frees it");
+    }
+
     /// A battle over the map (`isWorldMapUnitMode() === false`): the first
     /// cursor event drops the hover and no badge is picked.
     #[test]

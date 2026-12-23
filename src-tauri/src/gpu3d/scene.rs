@@ -337,6 +337,14 @@ impl SessionScene {
         Ok(())
     }
 
+    /// Keys of the painted badge textures in memory, sorted.
+    #[cfg(test)]
+    pub(super) fn badge_texture_keys(&self) -> Vec<String> {
+        let mut keys: Vec<String> = self.badge_textures.keys().cloned().collect();
+        keys.sort();
+        keys
+    }
+
     /// The city whose drawn badge is under the CSS-pixel point `client`
     /// (`pickStatChipCityIdAt`, see [`super::plate_pick`]).
     ///
