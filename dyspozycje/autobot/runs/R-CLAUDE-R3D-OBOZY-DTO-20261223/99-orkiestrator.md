@@ -1,0 +1,1 @@
+ORKIESTRATOR: BLOCK przewidziany dispatchem — silnik nie ma obozów w stanie sesji (BarbCamp/spawn/tick nieużywane). Wymaga najpierw tematu silnika (gameplay, nie-3D) — odłożone zgodnie z dyspozycją 2026-12-22 (tylko 3D); powrót po zgodzie/zmianie dyspozycji.
