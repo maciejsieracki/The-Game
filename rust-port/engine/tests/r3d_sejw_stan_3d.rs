@@ -10,7 +10,7 @@
 //!   wyjatek z listy musi w swoim scenariuszu naprawde wystapic (brak martwych wyjatkow);
 //! * porownanie pustych pol niczego nie dowodzi: lisc JSON, ktory we wszystkich ramkach ma tylko wartosc
 //!   domyslna, musi byc na liscie [`LISCIE_BEZ_POKRYCIA`]. Nowe pole DTO, ktorego scenariusz nie wypelnia,
-//!   czerwieni test zamiast przejsc po cichu;
+//!   czerwieni test zamiast przejsc po cichu, a pozycja listy, ktora przestala byc prawda, tez go czerwieni;
 //! * nowe pole najwyzszego poziomu nie kompiluje sie bez dopisania w [`pola_mapy`] / [`pola_ramki`].
 
 #![allow(dead_code)]
@@ -101,13 +101,15 @@ const WYJATKI_OSTATNI_BIT: &[Wyjatek] = &[
     },
 ];
 
-/// Liscie, ktore scenariusze zostawiaja z wartoscia domyslna (`null`, `false`, `0`, `""`, `[]`) we WSZYSTKICH
-/// ramkach, wiec ich porownanie niczego nie dowodzi. Powod przy kazdej pozycji.
+/// Liscie, ktore scenariusz glowny ([`scena`]) zostawia z wartoscia domyslna (`null`, `false`, `0`, `""`, `[]`)
+/// we WSZYSTKICH ramkach, wiec ich porownanie niczego nie dowodzi. Powod przy kazdej pozycji. Pozycja, ktorej
+/// w ramkach nie ma albo ktora dostala prawdziwa wartosc, czerwieni test ([`nieaktualne_wpisy`]).
 const LISCIE_BEZ_POKRYCIA: &[(&str, &str)] = &[
     // Silnik wystawia stala (RENDER_FRAME_GAPS / RENDER_FRAME_STATE_DEFAULTS, render_frame.rs).
     (
         "battle",
-        "zapis w trakcie bitwy jest odrzucany (SiegeBattleInProgress), ramka ma stale None",
+        "ramka ma stale None; port odrzuca zapis w trakcie bitwy (SiegeBattleInProgress, DL-SLB-1), web go \
+         nie odrzuca: main.ts:37171, 44013-44017 (kandydat K6 w raporcie tematu)",
     ),
     ("overlays.cultureRange", "stale None"),
     ("overlays.religionRange", "stale None"),
@@ -409,6 +411,19 @@ fn liscie(v: &Value, sciezka: &str, out: &mut BTreeMap<String, bool>) {
             }
         }
     }
+}
+
+/// Pozycje listy lisci bez pokrycia, ktore nie sa juz prawda: liscia nie ma w zadnej ramce albo gdzies ma
+/// wartosc rozna od domyslnej.
+fn nieaktualne_wpisy(lista: &[(&str, &str)], zywe: &BTreeMap<String, bool>) -> Vec<String> {
+    lista
+        .iter()
+        .filter_map(|(p, powod)| match zywe.get(*p) {
+            Some(false) => None,
+            Some(true) => Some(format!("{p}: ma juz wartosc, a lista mowi: {powod}")),
+            None => Some(format!("{p}: nie ma takiego liscia w ramkach")),
+        })
+        .collect()
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -919,6 +934,11 @@ fn sprawdz_ze_jest_co_zgubic(s: &Scena, przed: &Zdjecie) {
     assert!(
         martwe.is_empty(),
         "liscie ramki bez pokrycia (uzupelnij scenariusz albo dopisz powod do LISCIE_BEZ_POKRYCIA): {martwe:#?}"
+    );
+    let nieaktualne = nieaktualne_wpisy(LISCIE_BEZ_POKRYCIA, &zywe);
+    assert!(
+        nieaktualne.is_empty(),
+        "usun nieaktualne wpisy z LISCIE_BEZ_POKRYCIA: {nieaktualne:#?}"
     );
     for seat in [FOTEL_1, s.fotel_2] {
         assert!(

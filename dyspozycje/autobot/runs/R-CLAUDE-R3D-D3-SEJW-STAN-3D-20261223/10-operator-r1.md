@@ -39,7 +39,7 @@ Skróty: RF = `engine/src/domain/render_frame.rs`, PL = `engine/src/domain/playa
 | Pole | Z czego powstaje | Czy zapis je niesie | Web: zapis / wczytanie | Wynik |
 |---|---|---|---|---|
 | contractVersion | stała, RF:1016 | nie dotyczy | nie dotyczy | takie samo |
-| viewer | fotel zapytania albo `fog.active_seat`, RF:1017 i 1567 | `activeHumanOwnerId`, PL:2669 / 2727 | 37242 / 46379-46382 | wraca |
+| viewer | fotel zapytania albo `fog.active_seat`, RF:1017 i 1567 | `activeHumanOwnerId`, PL:2669 / 2727 | 37242 / 46379-46382; `fogOn` nie jest zapisywane (12801, 13579) | fotel wraca. `fogActive` ma po wczytaniu zawsze wartość startową: powstaje z `fog_on` i `reveal_all_land` (PL:1457, RF:952 i 1019), których zapis nie niesie. To przełączniki deweloperskie bez komendy mostu, więc dziś nie da się tego zobaczyć |
 | turn | `state.turn`, RF:1021 | ciało | `tura` 37235 / 46234 | wraca |
 | hexState | teren, `map.improvements`, `map.features`, pozycje miast, RF:969 | ciało | `placedImprovements` 37440, `lootedVillageHexKeys` 37436, `mapSnapshot` 37483 / 47282, 44836 | wraca |
 | fog | widoczność liczona ze stanu i `explored_by_human`, RF:946-957, 1023 | `exploredByHuman`, PL:2668 / 2726 | 37229-37239 / 46393-46411 | wraca dla każdego fotela |
@@ -51,7 +51,7 @@ Skróty: RF = `engine/src/domain/render_frame.rs`, PL = `engine/src/domain/playa
 | wonders | `placed_world_wonders`, RF:1011 | `meta.placedWorldWonders`, PL:2667 / 2715 | 37450 / 46459-46461 | wraca |
 | territory | miasta, `forts`, mgła fotela, RF:1012 | ciało i `exploredByHuman` | `cities` 37238, `fortNodes` 37446 / 46291, od 47287 | wraca |
 | overlays | zaznaczenie i tryb z klienta, stan, `planned_marches`, RF:1013 | plany: `plannedMarches`, PL:2666 / 2714 | 37244 / 46283; zaznaczenie `selectedId = null` 47328 | wraca; fotel 2 bez `pathRoute`, jak w webie |
-| battle | stałe `None`, RF:1032 | zapis w trakcie bitwy jest odrzucany (`SiegeBattleInProgress`, PL:2637) | nie sprawdzano | stałe |
+| battle | stałe `None`, RF:1032 | zapis w trakcie bitwy jest odrzucany (`SiegeBattleInProgress`, PL:2637) | zapis: bez odmowy, `buildSaveGameSnapshot` 37171; Ctrl+S 44013-44017 i `doQuickSave` 37512 nie sprawdzają `isBattleSceneOpen()`; sama bitwa nie trafia do zapisu. Wczytanie: Ctrl+L 44020-44024 też bez blokady, `restoreGameFromSave` 46225 bitwy nie odtwarza | stałe w obrębie ramki; port odmawia zapisu, web nie (K6, DL-SLB-1) |
 | reveal | mgła i krąg startu, RF:957 | heks startu i trudność z ciała, PL:2725 | `playerEverOwnedCityByOwner` nie jest zapisywane, 46368-46371; `revealAllLand = false` 46412 | wraca; wyjątek: fotel bez miast |
 
 Zaznaczenie i tryb budowy trzyma klient, nie zapis. Test podaje przed zapisem i po wczytaniu te same parametry, więc porównuje sam silnik.
@@ -69,7 +69,7 @@ Zaznaczenie i tryb budowy trzyma klient, nie zapis. Test podaje przed zapisem i 
 Zasady listy:
 - różnica spoza listy czerwieni test;
 - wyjątek, który w swoim scenariuszu nie wystąpił, też czerwieni test. Naprawa K1 wymusi więc usunięcie wpisu;
-- osobna lista `LISCIE_BEZ_POKRYCIA` (30 pozycji z powodem) wymienia pola, które w scenariuszach mają zawsze wartość domyślną, zwykle dlatego, że silnik wystawia stałą. Nowe, niewypełnione pole czerwieni test, dopóki ktoś go nie wypełni albo nie opisze.
+- osobna lista `LISCIE_BEZ_POKRYCIA` (30 pozycji z powodem) wymienia pola, które w scenariuszach mają zawsze wartość domyślną, zwykle dlatego, że silnik wystawia stałą. Nowe, niewypełnione pole czerwieni test, dopóki ktoś go nie wypełni albo nie opisze. Od poprawki Obrony r1 czerwieni go też wpis nieaktualny (liść dostał wartość albo zniknął).
 
 ## Scenariusz (kryterium 2)
 
@@ -119,6 +119,7 @@ M12 to próba kryterium 3: nowa wartość, która nie wraca z zapisu, czerwieni 
 - **K3 (D3): `hexState[].improvementKey` jest zawsze `null`.** Miejsce: `snapshot_map_of`, RF:394. Web ustawia tu ostatnią warstwę ulepszenia (main.ts:16281). To luka ramki, nie zapisu; skutku na ekranie nie mierzono.
 - **K4 (D6, na przyszłość): epoka właściciela jest zawsze epoką startu** (`owner_era_facts`), więc nie ma czego zgubić. Web zapisuje ją w `gracze` 37240 i `ownerEraByOwner` 37438. Gdy port dostanie awans epok, zapis musi go nieść; test tego nie wykryje sam, dopóki scenariusz nie zmieni epoki.
 - **K5 (do wiadomości): bunt.** Web czyści `cityOrderState` przy wczytaniu (46246), więc ikona buntu znika tam do przeliczenia porządku. Gdy port zacznie wystawiać bunt, trzeba zdecydować, czy to odwzorować.
+- **K6 (D6): zapis w trakcie bitwy.** Port odmawia zapisu (`SiegeBattleInProgress`, PL:2637, świadomy dług DL-SLB-1 z `R-RUSTPORT-P4-SAVE-LOAD-BRIDGE-Q1`). Web nie odmawia: 37171, 44013-44017, 37512. Skutek: w porcie gracz dostaje w bitwie błąd zapisu; w webie powstaje zapis mapy bez trwającej bitwy. Wniosek o webie pochodzi z odczytu kodu, nie z uruchomienia gry.
 
 ## BLOKADY: brak
 
