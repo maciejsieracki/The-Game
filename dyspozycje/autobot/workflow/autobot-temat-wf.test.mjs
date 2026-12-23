@@ -6,7 +6,9 @@
 // (służy do mutacji: kopia pliku z celowym błędem musi czerwienić testy).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
@@ -473,16 +475,17 @@ test('R3-1: PASS-WITH-NOTES z defenseNeeded=true w każdej rundzie → LIMIT-5-E
   assert.ok(!calls.some((c) => c.round === 6), 'szósta runda')
 })
 
-test('R3-2: brak raportu u każdej roli → REPORT-MISSING z nazwą roli i rundą, bez READY, pętla przerwana', async () => {
+// R3-2 po zmianie K3: REPORT-MISSING wymaga pustej treści raportu. Zły reportPath przy pełnej treści → K3 (missingReports).
+test('R3-2: pusta treść raportu u każdej roli → REPORT-MISSING z nazwą roli i rundą, bez READY, pętla przerwana', async () => {
   const cases = [
-    { rola: 'operator', plan: { op: [{ ...work('sha-x'), reportPath: '/zla/10.md' }] }, last: 'op' },
+    { rola: 'operator', plan: { op: [{ ...work('sha-x'), report: '' }] }, last: 'op' },
     { rola: 'evaluator', plan: { ev: [{ ...verdict('PASS'), report: '' }] }, last: 'ev' },
     {
       rola: 'obrona',
-      plan: { ev: [verdict('FAIL', true, 'Plik a:1 błąd')], obrona: [{ ...work('sha-f', 's', '1. PRZYJMUJĘ — dowód: a:1'), reportPath: '/zla/12.md' }] },
+      plan: { ev: [verdict('FAIL', true, 'Plik a:1 błąd')], obrona: [{ ...work('sha-f', 's', '1. PRZYJMUJĘ — dowód: a:1'), report: '' }] },
       last: 'obrona',
     },
-    { rola: 'final-control', plan: { fc: [{ ...verdict('PASS'), reportPath: '' }] }, last: 'fc' },
+    { rola: 'final-control', plan: { fc: [{ ...verdict('PASS'), report: '' }] }, last: 'fc' },
   ]
   for (const c of cases) {
     const { result, calls } = await run(BASE, c.plan)
@@ -493,18 +496,18 @@ test('R3-2: brak raportu u każdej roli → REPORT-MISSING z nazwą roli i rund�
   }
 })
 
-test('R3-2: przy błędzie raportu treść z pola report zostaje w history; przy FC bez raportu nie ma READY', async () => {
-  const { result } = await run(BASE, { fc: [{ ...verdict('PASS'), reportPath: '/zla.md', report: 'TREŚĆ-FC' }] })
+test('R3-2: pusta treść raportu FC → REPORT-MISSING, bez READY; wpis FC zostaje w history', async () => {
+  const { result } = await run(BASE, { fc: [{ ...verdict('PASS'), report: '' }] })
   assert.equal(result.result, 'REPORT-MISSING')
   const last = result.history.at(-1)
   assert.equal(last.stage, 'final-control')
-  assert.equal(last.report, 'TREŚĆ-FC')
+  assert.equal(last.report, '')
 })
 
 test('R3-2: reportPath zgodny z zleconą ścieżką (także w rundzie 2) przechodzi; błąd w rundzie 2 nazywa rundę 2', async () => {
   const ok = await run({ ...BASE, startRound: 2 })
   assert.equal(ok.result.result, 'READY_FOR_INTEGRATION')
-  const bad = await run({ ...BASE, startRound: 2 }, { ev: [{ ...verdict('PASS'), reportPath: '/zla.md' }] })
+  const bad = await run({ ...BASE, startRound: 2 }, { ev: [{ ...verdict('PASS'), report: '' }] })
   assert.equal(bad.result.result, 'REPORT-MISSING')
   assert.ok(bad.result.error.includes('rola evaluator, runda 2'), bad.result.error)
 })
@@ -518,6 +521,131 @@ test('R3-2: pusta odpowiedź bez raportu u Obrony w start=obrona → REPORT-MISS
 test('R3-3: README opisuje REPORT-MISSING, READY tylko przy defenseNeeded: false i sprawdzenie plików raportów przed pushem', () => {
   const doc = readme()
   for (const s of ['REPORT-MISSING', 'defenseNeeded: false', 'test -s', 'PASS-WITH-NOTES']) {
+    assert.ok(doc.includes(s), `README bez: ${s}`)
+  }
+})
+
+// --- Runda 4 tematu R-CLAUDE-D5-WF-SCIEZKI-2-20261223 (K1–K4, K7) ---
+
+test('K1: prompt FC wymaga ponownego zmierzenia każdego kryterium końca, tabeli i zakazu PASS bez tabeli', async () => {
+  const { calls } = await run(BASE)
+  const fc = calls.find((c) => c.role === 'fc').prompt
+  assert.ok(fc.includes('KAŻDE kryterium końca'), 'każde kryterium końca')
+  assert.ok(fc.includes('zmierz je ponownie'), 'ponowny pomiar')
+  assert.ok(fc.includes('kryterium | pomiar (polecenie i wynik) | wynik (spełnione / niespełnione)'), 'tabela kryterium → pomiar → wynik')
+  assert.ok(fc.includes('Kryterium, którego nie da się zmierzyć, wymień osobno z powodem'), 'niezmierzone z powodem')
+  assert.ok(fc.includes('PASS bez takiej tabeli jest zakazany'), 'zakaz PASS bez tabeli')
+  assert.ok(fc.includes(BASE.dispatchRef), 'FC czyta dispatch z dopiskami')
+})
+
+test('K2: artifactPath trafia do FC jako wytwór do oceny (ścieżki w świeżym worktree), bez roli i autora', async () => {
+  const { calls } = await run({ ...BASE, artifactPath: ['RAPORT.md', 'docs/wyniki.md'] })
+  const fc = calls.find((c) => c.role === 'fc').prompt
+  assert.ok(fc.includes('Wytwór do oceny'), 'wytwór w prompcie FC')
+  assert.ok(fc.includes('RAPORT.md, docs/wyniki.md'), 'lista ścieżek')
+  assert.ok(!/operator|evaluator|obron/i.test(fc), 'nazwa roli w prompcie FC')
+  const { calls: c2 } = await run({ ...BASE, artifactPath: 'RAPORT.md' })
+  assert.ok(c2.find((c) => c.role === 'fc').prompt.includes('przeczytaj je tam): RAPORT.md. '), 'napis jako jedna ścieżka')
+  const { calls: c3 } = await run(BASE)
+  assert.ok(!c3.find((c) => c.role === 'fc').prompt.includes('Wytwór do oceny'), 'bez artifactPath brak wytworu')
+})
+
+test('K2: zła artifactPath (bezwzględna, „..”, pusta, pusta lista, zły typ) → błąd z nazwą argumentu, bez agenta', async () => {
+  for (const bad of ['/etc/x.md', '../x.md', 'a/../../x.md', '', 5, [], ['ok.md', '  '], null]) {
+    const calls = []
+    await assert.rejects(run({ ...BASE, artifactPath: bad }, {}, calls), (e) => e.message.includes('artifactPath'), JSON.stringify(bad))
+    assert.equal(calls.length, 0, `agent wywołany dla ${JSON.stringify(bad)}`)
+  }
+})
+
+test('K2: nazwa wytworu z nazwą roli → ostrzeżenie w logu; neutralna nazwa (RAPORT.md) → bez ostrzeżenia', async () => {
+  const warns = []
+  const orig = console.warn
+  console.warn = (m) => warns.push(String(m))
+  try {
+    await run({ ...BASE, artifactPath: 'wynik-evaluator.md' })
+    assert.equal(warns.filter((w) => w.includes('wynik-evaluator.md')).length, 1, 'ostrzeżenie o nazwie roli')
+    const before = warns.length
+    await run({ ...BASE, artifactPath: 'RAPORT.md' })
+    assert.equal(warns.length, before, 'neutralna nazwa bez ostrzeżenia')
+  } finally {
+    console.warn = orig
+  }
+})
+
+test('K3: pełna treść przy innym albo pustym reportPath nie przerywa pętli; missingReports {rola, runda, zlecona, zgloszona}', async () => {
+  const ok = await run(BASE)
+  assert.deepEqual(ok.result.missingReports, [], 'bez braków: pusta lista')
+  const plan = { op: [{ ...work('sha-x'), reportPath: '/zla/10.md' }], fc: [{ ...verdict('PASS'), reportPath: '' }] }
+  const { result, calls } = await run(BASE, plan)
+  assert.equal(result.result, 'READY_FOR_INTEGRATION')
+  assert.deepEqual(seq(calls), ['op1', 'ev1', 'fc1'])
+  assert.deepEqual(result.missingReports, [
+    { rola: 'operator', runda: 1, zlecona: `${BASE.runDir}/10-operator-r1.md`, zgloszona: '/zla/10.md' },
+    { rola: 'final-control', runda: 1, zlecona: `${BASE.runDir}/13-final-control-r1.md`, zgloszona: 'brak' },
+  ])
+  assert.equal(result.history.find((h) => h.stage === 'operator').report, 'pełna treść raportu', 'treść zostaje w history')
+})
+
+test('K4: start=final-control idzie od razu do FC na opCommit, bez Operatora, Evaluatora i Obrony', async () => {
+  const { result, calls } = await run({ ...BASE, start: 'final-control', opCommit: 'abc999', zarzuty: '1. Plik a:1 błąd', odpowiedzi: '1. PRZYJMUJĘ — dowód: a:1' })
+  assert.deepEqual(seq(calls), ['fc1'])
+  const fc = calls[0].prompt
+  assert.ok(fc.includes('Stan końcowy: abc999'), 'FC na opCommit')
+  assert.ok(fc.includes('1. Plik a:1 błąd'), 'zarzuty z args')
+  assert.ok(fc.includes('1. PRZYJMUJĘ — dowód: a:1'), 'odpowiedzi z args')
+  assert.equal(result.commit, 'abc999')
+  assert.equal(result.result, 'READY_FOR_INTEGRATION')
+  assert.deepEqual(reportNames(calls), ['13-final-control-r1.md'])
+})
+
+test('K4: start=final-control: zarzuty bez odpowiedzi → reguła PRZYJMUJĘ; bez zarzutów → „brak”; bez opCommit błąd bez agenta', async () => {
+  const { calls } = await run({ ...BASE, start: 'final-control', opCommit: 'abc', zarzuty: '1. Plik a:1 błąd' })
+  assert.ok(calls[0].prompt.includes('brak odpowiedzi na zarzuty (każdy zarzut liczy się jak PRZYJMUJĘ)'), 'reguła braku odpowiedzi')
+  const { calls: c2 } = await run({ ...BASE, start: 'final-control', opCommit: 'abc' })
+  assert.ok(c2[0].prompt.includes('Zarzuty do rozstrzygnięcia (ponumerowane, bez wskazania autora):\nbrak\n'), 'brak zarzutów')
+  assert.ok(c2[0].prompt.includes('brak (nie była potrzebna)'), 'brak odpowiedzi nie była potrzebna')
+  const calls3 = []
+  await assert.rejects(run({ ...BASE, start: 'final-control' }, {}, calls3), (e) => /opCommit/.test(e.message))
+  assert.equal(calls3.length, 0)
+})
+
+test('K4: start=final-control z startRound 2: numery 17, 18–21 zgodne ze schematem; FAIL → runda 3 od Operatora', async () => {
+  const { result, calls } = await run({ ...BASE, start: 'final-control', opCommit: 'abc', startRound: 2 }, { fc: [verdict('FAIL', true, 'Wada'), verdict('PASS')] })
+  assert.deepEqual(seq(calls), ['fc2', 'op3', 'ev3', 'fc3'])
+  assert.deepEqual(reportNames(calls), ['17-final-control-r2.md', '18-operator-r3.md', '19-evaluator-r3.md', '21-final-control-r3.md'])
+  assert.equal(result.result, 'READY_FOR_INTEGRATION')
+  assert.ok(calls.find((c) => c.role === 'op').prompt.includes('1. Wada'), 'op r3 dostaje ustalenia FC')
+})
+
+test('K7: zapisz-raporty.mjs dopisuje z history brakujące raporty do runDir i nie nadpisuje niepustych plików', async () => {
+  const mod = await import(new URL('zapisz-raporty.mjs', import.meta.url).href)
+  assert.equal(mod.reportName('final-control', 2), '17-final-control-r2.md')
+  assert.equal(mod.reportName('obrona', 2), '16-obrona-r2.md')
+  assert.equal(mod.reportName('operator', 1), '10-operator-r1.md')
+  const dir = mkdtempSync(join(tmpdir(), 'zapisz-raporty-test-'))
+  try {
+    writeFileSync(join(dir, '11-evaluator-r1.md'), 'ISTNIEJACY')
+    const out = mod.zapiszBrakujace({
+      history: [
+        { stage: 'operator', round: 1, report: 'TREŚĆ-OP' },
+        { stage: 'evaluator', round: 1, report: 'TREŚĆ-EV' },
+        { stage: 'final-control', round: 1, report: '   ' },
+      ],
+    }, dir)
+    assert.deepEqual(out.map((o) => o.status), ['ZAPISANO', 'ISTNIEJE'])
+    assert.equal(readFileSync(join(dir, '10-operator-r1.md'), 'utf8'), 'TREŚĆ-OP\n')
+    assert.equal(readFileSync(join(dir, '11-evaluator-r1.md'), 'utf8'), 'ISTNIEJACY')
+    assert.equal(existsSync(join(dir, '13-final-control-r1.md')), false, 'pusta treść nie zapisuje pliku')
+    assert.throws(() => mod.zapiszBrakujace({ history: [] }, join(dir, 'brak')), /runDir/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('K7: README opisuje zapisz-raporty.mjs, missingReports, start final-control, wytwór i tabelę kryteriów FC', () => {
+  const doc = readme()
+  for (const s of ['zapisz-raporty.mjs', 'missingReports', '"start": "final-control"', 'Wytwór do oceny', 'kryterium | pomiar']) {
     assert.ok(doc.includes(s), `README bez: ${s}`)
   }
 })
