@@ -754,11 +754,12 @@ const MAP_OBJECT_SCENES: [&str; 6] = [
 
 /// Metal deposits of the `metals` scene (`HexExt.zloze`, no `nakladka`).
 /// With [`DEPOSIT_ERA`] 2 tin, copper and gold are shown and iron (min era
-/// 3) is hidden (`map/deposit-era.ts:18-28`). Tin comes first: the negative
-/// test drops the first object, and leaving out the copper deposit alone
-/// stays inside the frame thresholds (ROI SSIM 0.924, measured in
-/// R-CLAUDE-R3D-SCENY-3-20261223).
-const METALS: [&str; 4] = ["cyna", "miedz", "zloto", "zelazo"];
+/// 3) is hidden (`map/deposit-era.ts:18-28`). Gold comes first: the negative
+/// test drops the first object, and of the three shown metals gold breaks the
+/// SSIM threshold 0.90 by the widest margin (ROI SSIM medium / high: gold
+/// 0.823 / 0.829, tin 0.882 / 0.879, copper 0.924 / 0.936 = not caught;
+/// R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223).
+const METALS: [&str; 4] = ["zloto", "miedz", "cyna", "zelazo"];
 
 /// `overlayDepositEra` of the `metals` scene (`scene.json` `depositEra`).
 const DEPOSIT_ERA: u32 = 2;
