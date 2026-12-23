@@ -157,10 +157,16 @@ jobs:
       # `renderQuality: 'high'` (antialias, shadows) vs Rust QualityTier::High
       # + MSAA 4x, the same compare.mjs thresholds and --require-roi as the
       # medium step (measured: cities/units masked MAE ~1.3, SSIM ~0.97).
-      - name: Web compare at quality high (MSAA, cities + units)
+      # Scenes (R-CLAUDE-R3D-SCENY-2-HIGH-20261223): an explicit list of the
+      # 12 scenes measured within the thresholds in high. `borders` is left
+      # out: ROI border1@12,6>11,7 (16x17) gets SSIM windows=0 in high, as
+      # the cloud mask of compare.mjs hits light anti-aliased web edge pixels
+      # in every 8x8 window (MAE 2.45, BAD% 0) - a measurement artefact, a
+      # candidate topic, not a port defect (no threshold changed).
+      - name: Web compare at quality high (MSAA, 12 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: cities units
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
