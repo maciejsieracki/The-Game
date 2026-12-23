@@ -52,6 +52,11 @@
 //!   apart, closer camera, web `WonderRenderer.sync` (`scene.json` `wonders`), Rust
 //!   `WonderRenderer::sync` → `gpu::wonder_batches`.
 //!
+//! Scenes of R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223 (all with ROI, one
+//! per label): `labels_min_city` / `labels_min_unit` (game camera at the
+//! `minDist` limit over a city badge / a unit plate) and `labels_max` (at the
+//! `maxDist` limit, 3 badges + 4 plates, 4K window). See [`label_scene`].
+//!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
 //! scenes).
@@ -78,9 +83,12 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::PathBuf;
 
-use civ_renderer::camera::CameraController;
+use civ_renderer::camera::{CameraController, NoGate};
 use civ_renderer::cities::overlay::badge_assets::BundledBadgeAssets;
 use civ_renderer::cities::sync::CityStatChips;
+use civ_renderer::core::zoom_lod::{
+    effective_pixel_ratio, zoom_lod_flags, zoom_lod_for_camera, ZoomLodFlags, ZoomLodLevel,
+};
 use civ_renderer::gpu::lighting::SceneLights;
 use civ_renderer::gpu::{
     apply_fog_of_war, backdrop_scene_fog, city_badge_sprites, city_batches, city_outline_batches,
@@ -89,6 +97,9 @@ use civ_renderer::gpu::{
     session_map_batches, session_sky_batches, unit_batches, unit_overlay_batches,
     unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
     RiverFog, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
+};
+use civ_renderer::gpu::{
+    city_batches_lod, retain_terrain_at_zoom, small_part_cutoff, unit_batches_lod,
 };
 use civ_renderer::gpu::{desert_batches, overlay_group_batches, TERRITORY_LABEL};
 use civ_renderer::map_units::PathRouteOptions;
@@ -99,7 +110,7 @@ use civ_renderer::models::misc::range::{
     TERRITORY_BORDER_OPACITY,
 };
 use civ_renderer::models::misc::{HexKeySet, OverlayMap};
-use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
+use civ_renderer::pick::camera::{far_clip_roblox, PickCamera, FOV_DEG};
 use civ_renderer::pick::hex::HexCoord;
 use civ_renderer::pick::hex::{axial_to_world, ClientRect, HEX_R};
 use civ_renderer::pick::three::{Mat4, Quat, Vec3};
@@ -159,6 +170,9 @@ struct WebInitialCamera {
     cam_dist: f64,
     /// `lookAt` target `(x, z)` (the map centre unless [`OBJECT_ZOOM`]).
     target: (f64, f64),
+    /// `true`: the pose of the game `CameraController` (`pick`, 52°) instead
+    /// of the initial `buildScene` pose (the `labels_*` scenes).
+    game: bool,
 }
 
 /// Close-up of the `cities` / `units` scenes (R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK
@@ -172,6 +186,10 @@ const OBJECT_ZOOM: f64 = 0.3;
 
 impl WebInitialCamera {
     fn world(&self) -> Mat4 {
+        if self.game {
+            // `matrixWorld` does not depend on the viewport.
+            return self.pick.matrices(1.0, 1.0).world;
+        }
         let (tx, tz) = self.target;
         let target = Vec3::new(tx, 0.0, tz);
         let position = Vec3::new(tx, self.cam_dist * 0.9, tz + self.cam_dist * 0.7);
@@ -203,6 +221,7 @@ fn camera(w: u32, h: u32) -> WebInitialCamera {
         pick,
         cam_dist: f64::from(w.max(h)) * HEX_R * 1.65,
         target: (pick.target_x, pick.target_z),
+        game: false,
     }
 }
 
@@ -786,7 +805,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "units_era", "units_era_b", "units_era_c"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "units_era", "units_era_b", "units_era_c", "labels_min_city", "labels_min_unit", "labels_max"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -1383,6 +1402,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     if drop_object {
         report("WEB COMPARE: negative test, first object left out of the Rust frame");
     }
+    let labels = LABEL_SCENES.contains(&scene.as_str());
+    let (frame_w, frame_h) = label_frame(&scene);
     let objects = scene == "cities" || unit_scene_items(&scene).is_some();
     let map_objects = MAP_OBJECT_SCENES.contains(&scene.as_str());
     // Hexes the close-up camera aims at (SCENY-2: map objects, coast,
@@ -1425,7 +1446,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     };
     let mut terrain = build_session_terrain(&terrain_compact.compact, MapDetailQuality::High)
         .expect("compact map");
-    let (cam, cam_json) = if focus.is_empty() {
+    let zoom = labels.then(|| label_zoom(&full, &scene));
+    let (cam, cam_json) = if let Some(z) = &zoom {
+        (z.cam, None)
+    } else if focus.is_empty() {
         (camera(map_w, map_h), None)
     } else {
         let (mut c, mut j) = object_camera(map_w, map_h, &focus);
@@ -1452,6 +1476,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     };
     let mut effects = FrameEffects::web_roblox(tier, map_w, map_h);
     assert_eq!(effects.shadow.is_some(), high);
+    // `sun.castShadow = zoomFlags.shadows` (`scene.ts:3241-3250`).
+    if zoom.as_ref().is_some_and(|z| !z.flags.shadows) {
+        effects.shadow = None;
+    }
     assert!(effects.fog.is_some());
     let msaa_off = std::env::var("WEB_COMPARE_MSAA").is_ok_and(|v| v == "0");
     let samples = ctx.set_antialias(high && !msaa_off);
@@ -1481,6 +1509,9 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     } else {
         session_map_batches(&terrain)
     };
+    if let Some(z) = &zoom {
+        retain_terrain_at_zoom(&mut batches, z.flags.styled_decor);
+    }
     // The web sky clouds (`addRobloxSkyDecor`, R-CLAUDE-R3D-CHMURY).
     let mut sky = session_sky_batches(&terrain);
     if scene == "clouds" {
@@ -1529,14 +1560,16 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     }
     // `WEB_COMPARE_NO_RIVERS=1`: the frame without rivers (the measurement
     // before R-CLAUDE-R3D-RZEKI-GPU).
-    if std::env::var_os("WEB_COMPARE_NO_RIVERS").is_none() {
+    let zoom_rivers = zoom.as_ref().is_none_or(|z| z.flags.rivers);
+    if zoom_rivers && std::env::var_os("WEB_COMPARE_NO_RIVERS").is_none() {
         batches.extend(rivers);
     }
     // Desert dunes / oases (`scene.ts:2568-2607`, styled overlays of the
     // web `buildScene`; R-CLAUDE-R3D-DEKOR-PARYTET-20261223). The web calls
     // `setFog` only in the fog scene (`entry.ts:248-251`).
     // `WEB_COMPARE_NO_DESERT=1`: the frame without them (measurement before).
-    if std::env::var_os("WEB_COMPARE_NO_DESERT").is_none() {
+    let zoom_decor = zoom.as_ref().is_none_or(|z| z.flags.styled_decor);
+    if zoom_decor && std::env::var_os("WEB_COMPARE_NO_DESERT").is_none() {
         let desert = SessionObjects::new(&terrain_compact.compact)
             .expect("session objects")
             .desert;
@@ -1686,9 +1719,15 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         object_batches = objs.len();
         batches.extend(objs);
     }
+    if let Some(z) = &zoom {
+        let (objs, json) = label_scene(&full, &compact.compact, z, (frame_w, frame_h), drop_object);
+        object_batches = objs.len();
+        batches.extend(objs);
+        scene_json = json;
+    }
     let draw = || {
         render_batches_with(
-            &ctx, FRAME_W, FRAME_H, &batches, &cam, &lights, clear, &effects,
+            &ctx, frame_w, frame_h, &batches, &cam, &lights, clear, &effects,
         )
     };
     let img = draw().expect("render");
@@ -1706,9 +1745,383 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .filter(|p| *p == BACKGROUND)
         .count();
     report(&format!(
-        "WEB COMPARE: scene {scene:?} map {map_w}x{map_h} frame {FRAME_W}x{FRAME_H}, river batches \
+        "WEB COMPARE: scene {scene:?} map {map_w}x{map_h} frame {frame_w}x{frame_h}, river batches \
          {river_count}, object batches {object_batches}, background px {background}, written {}",
         dir.display()
     ));
-    assert!(background < (FRAME_W * FRAME_H) as usize, "map visible");
+    assert!(background < (frame_w * frame_h) as usize, "map visible");
+}
+
+// ---------------------------------------------------------------------------
+// Labels at the camera zoom limits (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM).
+// ---------------------------------------------------------------------------
+
+/// The `labels_*` scenes.
+const LABEL_SCENES: [&str; 3] = ["labels_min_city", "labels_min_unit", "labels_max"];
+
+/// Window of `labels_max` in CSS px (4K): at `maxDist` = 320 a city badge is
+/// 0.7176 world units tall, i.e. below one pixel in a 640 x 400 window; such
+/// a frame would say nothing about its size.
+const LABEL_MAX_CSS: (u32, u32) = (3840, 2160);
+
+/// CSS size of the window of a scene (`scene.json` `frame`, read by run.sh).
+fn label_css(scene: &str) -> (u32, u32) {
+    if scene == "labels_max" {
+        LABEL_MAX_CSS
+    } else {
+        (FRAME_W, FRAME_H)
+    }
+}
+
+/// Drawing buffer of a scene: CSS size x pixel ratio, as three.js
+/// `setPixelRatio` / `setSize` (`Math.floor`). The label scenes apply the
+/// zoom ladder `effectivePixelRatio(2.0, pixelRatioMul)` (`scene.ts:3243`,
+/// `devicePixelRatio` 1, `pixelRatioMax` 2 in medium and high).
+fn label_frame(scene: &str) -> (u32, u32) {
+    let (w, h) = label_css(scene);
+    if !LABEL_SCENES.contains(&scene) {
+        return (w, h);
+    }
+    let level = if scene == "labels_max" {
+        ZoomLodLevel::L4
+    } else {
+        ZoomLodLevel::L0
+    };
+    let ratio = effective_pixel_ratio(2.0, zoom_lod_flags(level, true).pixel_ratio_mul, Some(1.0));
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let px = |v: u32| (f64::from(v) * ratio).floor() as u32;
+    (px(w), px(h))
+}
+
+/// Camera, zoom level and labelled objects of a `labels_*` scene.
+struct LabelZoom {
+    cam: WebInitialCamera,
+    dist: f64,
+    zoom_out: bool,
+    level: ZoomLodLevel,
+    flags: ZoomLodFlags,
+    css: (u32, u32),
+    cities: Vec<(i32, i32)>,
+    units: Vec<(i32, i32)>,
+}
+
+/// Camera distances of the `hiddenParts` comparison (both limits included).
+const PART_LOD_DISTS: [f64; 7] = [8.0 / 3.0, 11.0, 22.0, 45.0, 90.0, 180.0, 320.0];
+
+/// Height of a label centre above the hex floor and its vertical NDC in the
+/// `labels_min_*` scenes. At `minDist` the camera is 2.10 above the floor
+/// and the badge centre 1.75, so the whole badge never fits in the frame;
+/// the camera target puts its middle in the upper part of the frame.
+const BADGE_VIEW: (f64, f64) = (1.75, 0.35);
+const PLATE_VIEW: (f64, f64) = (1.36, 0.0);
+
+/// The game camera wheeled to a zoom limit: `CameraController` of the map,
+/// `wheel` events until the clamp (`camera.ts:154-161`, `:215-220`), then a
+/// pan (`focusAt`) to the labels.
+fn label_zoom(full: &fixture::FullMap, scene: &str) -> LabelZoom {
+    let (w, h) = (full.view.width, full.view.height);
+    let css = label_css(scene);
+    let zoom_out = scene == "labels_max";
+    let (cities, units): (Vec<_>, Vec<_>) = match scene {
+        "labels_min_city" => (flat_hexes(full, 1), Vec::new()),
+        "labels_min_unit" => (Vec::new(), flat_hexes(full, 1)),
+        _ => {
+            let at = flat_hexes(full, CITIES.len() + UNITS.len());
+            (at[..CITIES.len()].to_vec(), at[CITIES.len()..].to_vec())
+        }
+    };
+    let rect = ClientRect {
+        left: 0.0,
+        top: 0.0,
+        width: f64::from(css.0),
+        height: f64::from(css.1),
+    };
+    let mut ctl = CameraController::for_world_map(w, h, rect);
+    let delta = if zoom_out { 100.0 } else { -100.0 };
+    for _ in 0..200 {
+        ctl.wheel(rect.width / 2.0, rect.height / 2.0, delta, &NoGate);
+    }
+    let dist = ctl.focus_state().dist;
+    let (lo, hi) = ctl.dist_limits();
+    // `minDist = 8 / 3`, `maxDist = max(320, 24 * 1.85 * 1.2)` (main.ts:2194-2199).
+    assert_eq!((lo, hi), (8.0 / 3.0, 320.0));
+    assert_eq!(dist, if zoom_out { hi } else { lo });
+    let (x, z) = {
+        let at = cities.first().or(units.first()).expect("a label");
+        axial_to_world(HexCoord::new(at.0, at.1), HEX_R)
+    };
+    if !zoom_out {
+        // Target z that shows a point of height `y` over the hex centre at
+        // vertical NDC `k`.
+        let (y, k) = if units.is_empty() {
+            BADGE_VIEW
+        } else {
+            PLATE_VIEW
+        };
+        let el = 52.0_f64.to_radians();
+        let down = dist * el.sin() - y;
+        let kt = k * 25.0_f64.to_radians().tan();
+        let ahead = down * (el.cos() + kt * el.sin()) / (el.sin() - kt * el.cos());
+        ctl.focus_at(x, z + ahead - dist * el.cos(), None);
+    }
+    let pick = ctl.pick_camera(far_clip_roblox(w, h));
+    let lod = zoom_lod_for_camera(dist, lo, hi, true);
+    LabelZoom {
+        cam: WebInitialCamera {
+            pick,
+            cam_dist: dist,
+            target: (pick.target_x, pick.target_z),
+            game: true,
+        },
+        dist,
+        zoom_out,
+        level: lod.level,
+        flags: lod.flags,
+        css,
+        cities,
+        units,
+    }
+}
+
+/// Screen box (drawing buffer px) of every vertex of `batches`; unlike
+/// [`instance_boxes`] not limited to the frame constants, and a point outside
+/// the depth range is an error (the label must be in front of the camera).
+fn label_px_box(batches: &[MeshBatch], cam: &WebInitialCamera, (w, h): (u32, u32)) -> [f64; 4] {
+    let mut bb = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
+    for b in batches {
+        for m in &b.matrices {
+            for v in b.positions.chunks_exact(3) {
+                let at = |r: usize| {
+                    f64::from(m[r]) * f64::from(v[0])
+                        + f64::from(m[4 + r]) * f64::from(v[1])
+                        + f64::from(m[8 + r]) * f64::from(v[2])
+                        + f64::from(m[12 + r])
+                };
+                let [x, y] = project_to_pixel(Vec3::new(at(0), at(1), at(2)), cam, w, h)
+                    .expect("label vertex in the depth range");
+                bb = [bb[0].min(x), bb[1].min(y), bb[2].max(x), bb[3].max(y)];
+            }
+        }
+    }
+    assert!(bb[0] < bb[2], "label drawn");
+    bb
+}
+
+/// `batches` of one label scaled by `s` about the label origin.
+#[allow(clippy::cast_possible_truncation)]
+fn scale_label(batches: &mut [MeshBatch], s: f64) {
+    let c = batches[0].matrices[0];
+    let s = s as f32;
+    for m in batches.iter_mut().flat_map(|b| &mut b.matrices) {
+        for k in 0..3 {
+            for col in 0..3 {
+                m[col * 4 + k] *= s;
+            }
+            m[12 + k] = c[12 + k] + (m[12 + k] - c[12 + k]) * s;
+        }
+    }
+}
+
+/// The `labels_*` scene: cities with their badges and units with their stat
+/// plates under the zoom rules of the web frame loop (`main.ts:44286-44304`),
+/// through the production path (`CityStatChips::set_badge_zoom_lod` →
+/// `sync_stat_chips` → `city_badge_sprites`; `unit_plate_batches`). Returns
+/// the Rust batches and `scene.json`: the objects, the camera limit, one ROI
+/// per label and `labelBoxes`, the exact screen boxes `entry.ts` compares
+/// with the projected web labels.
+///
+/// Negative tests (Rust frame only, the ROI and boxes keep the labels):
+/// `drop` leaves the first badge and the first plate out;
+/// `WEB_COMPARE_LABEL_SCALE=<s>` scales every label by `s`.
+fn label_scene(
+    full: &fixture::FullMap,
+    compact: &civ_renderer::session_map::CompactSessionMap,
+    zoom: &LabelZoom,
+    frame_px: (u32, u32),
+    drop: bool,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let cam = &zoom.cam;
+    let mut frame = SessionObjectsFrame {
+        hex_state: full.hex_state.clone(),
+        units: Vec::new(),
+        cities: Vec::new(),
+        wonders: Vec::new(),
+        me: 0,
+        outline_kinds: outline_kinds(),
+    };
+    let (mut dtos, mut web_cities, mut web_units) = (Vec::new(), Vec::new(), Vec::new());
+    for ((id, owner, name, pop), &(q, r)) in CITIES.iter().zip(&zoom.cities) {
+        web_cities.push(serde_json::json!({
+            "id": id.to_string(), "ownerId": owner, "q": q, "r": r,
+            "name": name, "population": pop
+        }));
+        frame.cities.push(City {
+            id: id.to_string(),
+            owner_id: i32::try_from(*owner).unwrap(),
+            q,
+            r,
+            population: *pop,
+        });
+        dtos.push(city_dto(*id, *owner, name, *pop, q, r));
+    }
+    for (u, &(q, r)) in UNITS.iter().zip(&zoom.units) {
+        let &(id, owner, left, max, type_id, category) = u;
+        frame.units.push(unit_dto(u, q, r));
+        web_units.push(serde_json::json!({
+            "id": id.to_string(), "ownerId": owner, "typeId": type_id,
+            "category": category, "q": q, "r": r, "ruch": max, "ruchLeft": left, "hp": 10
+        }));
+    }
+    let fog = session_fog_sets(compact, false).expect("fog off");
+    let mut objects = SessionObjects::new(compact).expect("objects");
+    let ext = civ_renderer::improvements::sync::ExternalInputs {
+        show_resource_deposit_overlay: true,
+        lama_deposit_visible: true,
+        zloze_hidden: std::collections::HashSet::new(),
+        deposit_overlay_suppressed: std::collections::HashSet::new(),
+        preserves_hill_relief: std::collections::HashSet::new(),
+    };
+    objects.sync(&frame, &ext, &fog).expect("sync");
+    // `applySmallPartLod(dist, fov, canvas.clientHeight)` (main.ts:44291, :44294).
+    let cutoff = small_part_cutoff(zoom.dist, FOV_DEG, f64::from(zoom.css.1));
+    let mut batches = city_batches_lod(&objects.cities, cutoff);
+    batches.extend(city_outline_batches(&objects.cities));
+    batches.extend(unit_batches_lod(&objects.units, cutoff));
+
+    // `syncStatChip` of the city sync, then `setBadgeZoomLod(dist)` with
+    // `syncStatChips` on a level change (main.ts:44302-44303).
+    let ui = MapUiState::WEB_INITIAL;
+    let mut chips = CityStatChips::new(Some(1.0));
+    chips
+        .sync_after_city_models(&dtos, &objects.cities, &ui)
+        .expect("badges");
+    if chips.set_badge_zoom_lod(zoom.dist) {
+        chips
+            .sync_stat_chips(&dtos, &objects.cities, &ui)
+            .expect("badge lod");
+    }
+    let sprites = city_badge_sprites(
+        &chips,
+        &objects.cities,
+        Some(&BundledBadgeAssets),
+        Some(1.0),
+        &mut std::collections::HashMap::new(),
+    )
+    .expect("paint");
+    let mut labels: Vec<(String, Vec<MeshBatch>)> = sprites
+        .iter()
+        .map(|s| {
+            (
+                s.label.clone(),
+                vec![s.batch_for_camera_world(&cam.world())],
+            )
+        })
+        .collect();
+    let plates = unit_plate_batches(&objects.units);
+    for u in &web_units {
+        let label = format!("plate:{}", u["id"].as_str().expect("id"));
+        let own: Vec<MeshBatch> = plates
+            .iter()
+            .filter(|b| b.label.starts_with(&format!("{label}/")))
+            .cloned()
+            .collect();
+        labels.push((label, own));
+    }
+    assert_eq!(labels.len(), web_cities.len() + web_units.len());
+
+    let (fw, fh) = (f64::from(frame_px.0), f64::from(frame_px.1));
+    let (mut rois, mut boxes) = (Vec::new(), serde_json::Map::new());
+    for (label, own) in &labels {
+        let b = label_px_box(own, cam, frame_px);
+        // The label must be in the frame: a hidden one proves nothing.
+        let (ox, oy) = (b[2].min(fw) - b[0].max(0.0), b[3].min(fh) - b[1].max(0.0));
+        assert!(ox > 1.0 && oy > 1.0, "{label} in the frame: {b:?}");
+        report(&format!(
+            "WEB COMPARE label {label}: dist {} box {:.2},{:.2} .. {:.2},{:.2} ({:.2} x {:.2} px, visible {ox:.2} x {oy:.2})",
+            zoom.dist, b[0], b[1], b[2], b[3], b[2] - b[0], b[3] - b[1],
+        ));
+        boxes.insert(label.clone(), serde_json::json!(b));
+        let grow = |lo: f64, hi: f64, max: f64| {
+            let (mut lo, mut hi) = ((lo - ROI_PAD).floor(), (hi + ROI_PAD).ceil());
+            if hi - lo < ROI_MIN {
+                let c = (lo + hi) / 2.0;
+                lo = (c - ROI_MIN / 2.0).floor();
+                hi = lo + ROI_MIN;
+            }
+            (lo.max(0.0), hi.min(max))
+        };
+        let ((x0, x1), (y0, y1)) = (grow(b[0], b[2], fw), grow(b[1], b[3], fh));
+        rois.push(serde_json::json!({
+            "label": label, "x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0
+        }));
+    }
+    // Parts hidden by `SmallPartLod` over the zoom range, compared by
+    // `entry.ts` with the web `hiddenPartCount`.
+    let meshes = |b: &[MeshBatch]| {
+        b.iter()
+            .map(|b| b.label.split('/').next().unwrap_or("").to_owned())
+            .collect::<std::collections::HashSet<_>>()
+            .len()
+    };
+    let (all_units, all_cities) = (
+        meshes(&unit_batches(&objects.units)),
+        meshes(&city_batches(&objects.cities)),
+    );
+    let parts: Vec<serde_json::Value> = PART_LOD_DISTS
+        .iter()
+        .map(|&d| {
+            let c = small_part_cutoff(d, FOV_DEG, f64::from(zoom.css.1));
+            serde_json::json!({
+                "dist": d,
+                "units": all_units - meshes(&unit_batches_lod(&objects.units, c)),
+                "cities": all_cities - meshes(&city_batches_lod(&objects.cities, c)),
+            })
+        })
+        .collect();
+    report(&format!(
+        "WEB COMPARE hidden parts of {all_units} unit / {all_cities} city meshes: {}",
+        serde_json::Value::from(parts.clone())
+    ));
+    let json = serde_json::json!({
+        "cities": web_cities,
+        "units": web_units,
+        "hiddenParts": parts,
+        "frame": [zoom.css.0, zoom.css.1],
+        "zoomLimit": {
+            "out": zoom.zoom_out,
+            "target": [cam.target.0, cam.target.1],
+            "dist": zoom.dist,
+            "zoomLod": zoom.level.as_u8(),
+            "badgeLod": chips.lod_level().as_u8(),
+        },
+        "labelBoxes": boxes,
+        "roi": rois,
+    });
+    report(&format!(
+        "WEB COMPARE zoom: dist {} zoomLod {:?} badgeLod {:?} buffer {}x{}",
+        zoom.dist,
+        zoom.level,
+        chips.lod_level(),
+        frame_px.0,
+        frame_px.1
+    ));
+
+    if drop {
+        let first_plate = zoom.cities.len();
+        for i in [0, first_plate] {
+            if let Some((label, own)) = labels.get_mut(i) {
+                report(&format!("WEB COMPARE: negative test, {label} left out"));
+                own.clear();
+            }
+        }
+    }
+    if let Ok(s) = std::env::var("WEB_COMPARE_LABEL_SCALE") {
+        let s: f64 = s.parse().expect("WEB_COMPARE_LABEL_SCALE");
+        report(&format!("WEB COMPARE: negative test, labels scaled by {s}"));
+        for (_, own) in labels.iter_mut().filter(|(_, own)| !own.is_empty()) {
+            scale_label(own, s);
+        }
+    }
+    batches.extend(labels.into_iter().flat_map(|(_, own)| own));
+    (batches, json)
 }

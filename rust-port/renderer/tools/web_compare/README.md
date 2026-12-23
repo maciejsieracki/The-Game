@@ -523,3 +523,59 @@ Katapulta / Evocati. One ROI per unit; negative test
 The units are small at this zoom (~15 px): the ROI catches a missing unit,
 not reliably a swapped variant of similar size; the variant itself is
 pinned by the K1 table test.
+
+## Labels at the zoom limits (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223)
+
+| scene | camera | labels | window / drawing buffer |
+|---|---|---|---|
+| `labels_min_city` | `dist` 8/3 (`minDist`), panned to the badge | badge `Roma` (badge LOD 2) | 640 x 400 / 640 x 400 |
+| `labels_min_unit` | `dist` 8/3, panned to the plate | plate of unit 101 | 640 x 400 / 640 x 400 |
+| `labels_max` | `dist` 320 (`maxDist`), map centre | 3 badges (LOD 0), 4 plates | 3840 x 2160 / 2880 x 1620 |
+
+- Camera: the pin `CameraController` (`entry.ts` `zoomToLimit`) and the Rust
+  one are wheeled until they clamp; then the frame loop of `main.ts:44286-44304`
+  runs (`setZoomLod`, `applySmallPartLod`, `setBadgeZoomLod` + `syncStatChips`).
+- `entry.ts` fails the scene when the distance, the zoom LOD, the badge LOD, a
+  label box (> 0.02 px) or the number of parts hidden by `SmallPartLod` (7
+  distances, 8/3 to 320) differs from the Rust values in `scene.json`.
+- `labels_max` uses a 4K window (`scene.json` `frame`): in 640 x 400 a badge is
+  under 1 px tall there. The buffer is 0.75 x the window in both
+  (`effectivePixelRatio` at zoom LOD 4).
+- At `minDist` no camera position shows a whole badge (the camera is 2.10 above
+  the floor, the badge centre 1.75), so its ROI is the visible part.
+- Negative tests (Rust frame only): `WEB_COMPARE_DROP_OBJECT=1` leaves out the
+  first badge and plate; `WEB_COMPARE_LABEL_SCALE=<s>` scales the labels.
+
+| scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result |
+|---|---|---|---|---|
+| `labels_min_city` | medium | 1.14 / 0.00 / 0.9954 | badge:7 (whole frame) | PASS |
+| `labels_min_city` | high | 1.15 / 0.00 / 0.9953 | badge:7 (whole frame) | PASS |
+| `labels_min_unit` | medium | 0.31 / 0.02 / 0.9945 | plate:101 2.36 / 0.00 / 0.9978 | PASS |
+| `labels_min_unit` | high | 0.53 / 0.10 / 0.9930 | plate:101 2.71 / 0.89 / 0.9961 | PASS |
+| `labels_max` | medium, before | 0.08 / 0.13 / 0.9981 | plate:103 31.94 / 54.69 / 0.2906 | FAIL (6 of 7 ROI) |
+| `labels_max` | medium | 0.01 / 0.01 / 0.9997 | plate:101 0.58 / 1.17 / 0.9643 | PASS |
+| `labels_max` | high | 0.02 / 0.00 / 0.9997 | plate:101 1.59 / 0.00 / **0.8953** | **FAIL** |
+
+"Before" = the frame without the zoom rules around the labels: relief, coast
+and the city / unit models were still drawn under them. The web hides the
+first two at zoom LOD >= 2 (`retain_terrain_at_zoom`) and model parts below
+3 px (`gpu::part_lod`).
+
+Negatives, ROI SSIM (medium):
+
+| scene | dropped | scale 0.8 | scale 1.25 |
+|---|---|---|---|
+| `labels_min_city` badge:7 | 0.2635 FAIL | 0.5806 FAIL | 0.6218 FAIL |
+| `labels_min_unit` plate:101 | 0.2868 FAIL | 0.3415 FAIL | 0.4787 FAIL |
+| `labels_max` badge:7 | 0.3266 FAIL | 0.6189 FAIL | 0.1852 FAIL |
+| `labels_max` plate:101 | 0.8780 FAIL | 0.9643 not caught | 0.9550 not caught |
+
+A plate is 3.2 x 1.1 px at `maxDist`: the image catches a missing plate but
+not reliably a wrong size (at 1.25 one of the four plates fails). Its size
+there is pinned by the box check of `entry.ts` and `tests/label_zoom_web.rs`.
+
+`labels_max` stays out of the high CI list: plate:101 has 4 SSIM windows with
+one 3 x 1 px object. With the web page on llvmpipe (`WEB_COMPARE_ANGLE=gl-egl`)
+all 7 ROIs pass against the same Rust frame (plate:101 0.9401), and web
+SwiftShader vs web llvmpipe gives 0.9365 there without Rust: the MSAA
+rasteriser of the reference takes most of the difference.
