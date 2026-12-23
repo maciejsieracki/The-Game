@@ -1,0 +1,21 @@
+# K8 — etykiety P/F proby 20 (runda 5). Wejscie: k8-proba20-wynik-r3.txt (wyjscie k8-proba20.mjs na wejsciu po poprawce, scan-hits z k8-slownik-pomiar.mjs / lint 8dac591e7).
+# Kazdy z 420 wierszy (21 rdzeni x 20 pozycji) przejrzany w tej rundzie po dopasowanym tokenie. Domyslnie P (polskie slowo w komentarzu, tekscie, identyfikatorze lub literale, w tym nazwy danych zgodne z webem).
+# Ponizej WYLACZNIE wiersze F (falszywe alarmy): rdzen|pozycja|token|powod. Wszystkie pozostale 403 wiersze = P.
+# Wynik: modul 7 P / 13 F; regul 16 P / 4 F; pozostale 19 rdzeni 20 P / 0 F. Razem 403 P / 17 F. Zgodne z tabela w 18-operator-r3.md (sekcja K8).
+modul|1|module|komentarz po angielsku („when a module now reads it”)
+modul|2|module|komentarz po angielsku („module decodes exactly”)
+modul|3|modules|sciezka node_modules (angielska)
+modul|4|modules|sciezka node_modules (angielska)
+modul|5|module|module.exports (JS)
+modul|6|module|module.exports (JS)
+modul|7|module|new Function('module', ...) (JS)
+modul|8|Modules|stubbedModules (JS)
+modul|12|modules|sciezka node_modules (angielska)
+modul|14|modules|sciezka node_modules (angielska)
+modul|18|module|komentarz po angielsku („owned by a model module”)
+modul|19|modules|komentarz po angielsku („CPU modules”)
+modul|20|module|komentarz po angielsku („Pathfinder/terrain module”)
+regul|4|Regular|identyfikator angielski maybeResolveRegularWarOnCityCapture (web)
+regul|5|Regular|identyfikator angielski recordRegularWarCityLoss (web)
+regul|6|regular|identyfikator angielski regularWarCapturedByPairKey (web)
+regul|20|regular|klucz angielski c["regular"] (dane)

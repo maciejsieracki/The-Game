@@ -24,3 +24,5 @@ Właściciel 2026-12-23: ograniczenie „tylko 3D” zniesione dla D5/D6 (duży 
 - Gdy Workflow się kończy, w tej samej turze: push -fc, zgłoszenie SHA orkiestratorowi, sprzątanie dysku, start kolejnej pozycji.
 - Stan pozycji dział zapisuje w swojej sekcji ZADANIA-DZIALOW.md znacznikami ▶ W TOKU / ✅ ZROBIONE / ⛔ BLOK. Commit tylko tego pliku, push przez fetch + rebase, bez force.
 - Czytaj: docs/decyzje/R-PROC-AUTOBOT.md oraz skille .claude/skills/civ-autobot i civ-autobot-workflow.
+
+- Brakujące pliki raportów (lista `missingReports` w wyniku Workflow): przed push -fc uruchom `node dyspozycje/autobot/workflow/zapisz-raporty.mjs` wg README.md obok skryptu, potem sprawdź pliki w runs/<ID>/.

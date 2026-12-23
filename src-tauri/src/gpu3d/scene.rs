@@ -9,8 +9,10 @@
 //! unit tokens, city models and city outlines, the unit stat plates
 //! (`unitStatPlate.ts`, R-CLAUDE-R3D-ETYKIETY-HUD) and the city badges
 //! (`cityMapStatChip.ts` sprites, billboarded for the frame camera, badge
-//! zoom LOD `setBadgeZoomLod`, hidden with the fog-hidden city group).
-//! Decor is a follow-up topic.
+//! zoom LOD `setBadgeZoomLod`, hidden with the fog-hidden city group),
+//! improvements, deposits and neutral villages
+//! (R-CLAUDE-R3D-D1-ULEPSZENIA-SESJA-OKNO-20261223).
+//! Forest / jungle, dunes and wonders are a follow-up topic.
 //!
 //! The graphics quality settings of the session (`renderQuality`,
 //! `mapDetailQuality`, web `main.ts:37473-37475`) are applied like the web
@@ -19,10 +21,17 @@
 //! clouds, the roblox scene fog. A settings change seen on a state refresh
 //! switches the effects of the next frame without reloading the session.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use civ_client::{MapScene, RenderClient};
+use civ_engine::domain::auto_improvements::relief_preserving::preserves_hill_relief;
+use civ_engine::domain::improvement_build::is_inca_civ;
+use civ_engine::domain::improvements::{hex_suppresses_deposit_overlay, HexLike};
+use civ_engine::domain::mapgen::params::{visible_zloze, DepositEraHex};
+use civ_engine::domain::playable::PlayableState;
+use civ_engine::domain::start_position::Overlay;
+use civ_engine::domain::turn_war_epoch::{empire_epoch_for_owner, game_start_era, owner_era_facts};
 use civ_engine::domain::types::PositionDto;
 use civ_renderer::camera::CameraController;
 use civ_renderer::cities::overlay::badge_assets::BundledBadgeAssets;
@@ -38,8 +47,13 @@ use civ_renderer::gpu::sprites::export_sprite_batches;
 use civ_renderer::gpu::{
     city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
     map_scene_river_batches, map_scene_terrain_batches, map_scene_territory_batches, unit_batches,
-    unit_overlay_batches, unit_plate_batches, wgpu, FrameEffects, GpuContext, MeshBatch,
-    QualityEffects, RgbaImage, SceneLights, SiegeBatchCache,
+    unit_overlay_batches, unit_plate_batches, wgpu, FrameEffects, GpuContext, MapObjectBatchCache,
+    MeshBatch, QualityEffects, RgbaImage, SceneLights, SiegeBatchCache, HIGHLIGHT_LABEL,
+    ROUTE_LABEL,
+};
+use civ_renderer::improvements::sync::build::ulepszenie_web;
+use civ_renderer::improvements::sync::{
+    merged_improvement_layers, ExternalInputs, MapObjectsInput,
 };
 use civ_renderer::pick::accel::{ray_to_hex_indexed, TerrainPickIndex};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
@@ -71,6 +85,9 @@ pub struct SessionScene {
     /// `zoomLodFlags(level, true).shadows` of the current camera: the zoom
     /// level allows shadows (level 0); the preset decides the rest.
     zoom_shadows: bool,
+    /// `zoomFlags.pixelRatioMul` of the current camera (`zoomLod.ts`),
+    /// used by [`Self::pixel_ratio`] (`applyZoomGpuSettings`).
+    zoom_pixel_ratio_mul: f64,
     map_size: (u32, u32),
     /// River ribbons of the static map (built once, `buildScene`).
     rivers: RiverRibbons,
@@ -80,6 +97,11 @@ pub struct SessionScene {
     chips: CityStatChips,
     /// Painted badge canvases per `cityMapBadgeKey` (`statTexCache`).
     badge_textures: HashMap<String, CanvasTexture>,
+    /// The badge under the cursor (`statChipHoverCityId`, `main.ts:2938`).
+    hover_badge: Option<civ_view_model::CityId>,
+    /// Test edit of the badge DTOs (the engine reports no production yet).
+    #[cfg(test)]
+    pub(crate) test_badge: Option<fn(&mut civ_view_model::CityBadgeDto)>,
     /// The start hex the web camera focuses on a new game
     /// (`beginOnboardingFoundCity`, `main.ts:16419-16422`), `None` once the
     /// seat owns a city.
@@ -89,7 +111,27 @@ pub struct SessionScene {
     pick: Mutex<PickCache>,
     /// Siege marker batches, rebuilt only when the sieges change.
     siege_cache: Mutex<SiegeBatchCache>,
+    /// `isAnimating` of the player move glide: the range and the route are
+    /// not drawn (`startAnimatedMove`, `main.ts:31425-31428`).
+    gliding: bool,
+    /// Order state of the last frame ([`session_order`]); a change clears
+    /// the hover.
+    order: SessionOrder,
+    /// `hoverKey` left behind by a cancelled march: the web clears the route
+    /// but keeps the key (`main.ts:31071-31073`), so this hex draws no route
+    /// until the cursor leaves it (`k === hoverKey`, `:32318`).
+    spent_hover: Option<HexCoord>,
+    /// Improvement, deposit and village batches, exported only when the
+    /// groups change.
+    map_object_cache: Mutex<MapObjectBatchCache>,
 }
+
+/// Selection, its hex and its planned march (destination, attack target).
+type SessionOrder = (
+    Option<u64>,
+    Option<PositionDto>,
+    Option<(i32, i32, Option<u64>)>,
+);
 
 /// The pick list of the drawn terrain and its grid. The terrain meshes of a
 /// [`SessionScene`] are built once (a new `mapDetailQuality` builds a new
@@ -140,6 +182,29 @@ fn session_selected_unit(engine: &SharedEngine) -> Result<Option<u64>, String> {
     Ok(engine.adapter().state().selected_unit_id)
 }
 
+/// What the web sets `hoverKey = null` / clears the hover route for when it
+/// changes: the selection (`main.ts:7096-7106`, `:7247-7248`), a march order
+/// (`:31290`), its executed segment (`:31425-31426`) or the cancelled march
+/// (`clearPlannedMarch`, `:31071-31073`).
+fn session_order(engine: &SharedEngine) -> Result<SessionOrder, String> {
+    let engine = engine
+        .lock()
+        .map_err(|_| "engine lock poisoned".to_owned())?;
+    let state = engine.adapter().state();
+    let selected = state.selected_unit_id;
+    let hex = state
+        .units
+        .iter()
+        .find(|u| Some(u.id.get()) == selected)
+        .map(|u| u.position);
+    let march = state
+        .planned_marches
+        .iter()
+        .find(|m| Some(m.unit_id.get()) == selected)
+        .map(|m| (m.dest_q, m.dest_r, m.attack_unit_id.map(|id| id.get())));
+    Ok((selected, hex, march))
+}
+
 /// Web `beginOnboardingFoundCity` (`main.ts:16405-16423`): while the
 /// active seat awaits its first city, `playerStartHexFor(ME())` is the hex
 /// the camera focuses (`camCtrl.focusAt(.., 22)`).
@@ -154,6 +219,82 @@ fn session_start_focus(engine: &SharedEngine) -> Result<Option<(i32, i32)>, Stri
         return Ok(None);
     }
     Ok(fog.player_start_hex_by_owner.get(&seat).copied())
+}
+
+/// The game rules of improvements and deposits the frame does not carry, for
+/// the seat `viewer`, answered by the engine (web pin `07d2fbd72`):
+/// - `showResourceDepositOverlay`: the start value `true` (`main.ts:15423`;
+///   the window has no toggle, like the other UI flags of `WEB_INITIAL`);
+/// - `isLamaDepositVisibleForCiv(player.civType)` (`main.ts:3105-3107`,
+///   = `isIncaCiv`, `livestock-unlock.ts`);
+/// - `visibleZloze(hex, overlayDepositEra)` with `overlayDepositEra =
+///   player.era` (`main.ts:3213`, `:14037`);
+/// - `hexSuppressesDepositOverlay(hex, placed)` (`main.ts:3113-3121`);
+/// - `preservesHillRelief(mergedImprovementLayers(hex))` (`main.ts:16848`).
+fn map_object_rules(
+    state: &PlayableState,
+    viewer: i64,
+    input: &MapObjectsInput,
+) -> Result<ExternalInputs, String> {
+    let (era, _) = empire_epoch_for_owner(
+        viewer,
+        &owner_era_facts(state),
+        game_start_era(&state.params.epoch_id),
+    )
+    .map_err(|e| format!("viewer era: {e}"))?;
+    #[allow(clippy::cast_possible_truncation)] // era index
+    let era = era as i64;
+    let civ = state
+        .players
+        .iter()
+        .find(|p| i64::try_from(p.id.get()) == Ok(viewer))
+        .map(|p| p.civilization.as_str());
+    let min_era: HashMap<(i32, i32), i32> = state
+        .map
+        .features
+        .hexes
+        .iter()
+        .filter_map(|f| {
+            let key = (i32::from(f.position.x()), i32::from(f.position.y()));
+            f.deposit_min_era.map(|e| (key, e))
+        })
+        .collect();
+    let mut rules = ExternalInputs {
+        show_resource_deposit_overlay: true,
+        lama_deposit_visible: is_inca_civ(civ),
+        zloze_hidden: HashSet::new(),
+        deposit_overlay_suppressed: HashSet::new(),
+        preserves_hill_relief: HashSet::new(),
+    };
+    for h in &input.hexes {
+        let key = h.key();
+        if h.zloze.is_some() {
+            let deposit = DepositEraHex {
+                zloze: h.zloze.clone(),
+                zloze_min_era: min_era.get(&key).copied().map(i64::from),
+            };
+            if visible_zloze(&deposit, era).is_none() {
+                rules.zloze_hidden.insert(key);
+            }
+        }
+        let layers = merged_improvement_layers(h);
+        if layers.is_empty() {
+            continue;
+        }
+        if preserves_hill_relief(&layers) {
+            rules.preserves_hill_relief.insert(key);
+        }
+        let like = HexLike {
+            ulepszenie: Some(ulepszenie_web(h.ulepszenie).to_owned()),
+            ulepszenia: h.ulepszenia.clone(),
+            nakladka: Overlay::from_web_value(h.nakladka.as_str()),
+            zloze: h.zloze.clone(),
+        };
+        if hex_suppresses_deposit_overlay(&like, h.ulepszenia.as_deref()) {
+            rules.deposit_overlay_suppressed.insert(key);
+        }
+    }
+    Ok(rules)
 }
 
 fn tier_or(id: &str, default: QualityTier) -> QualityTier {
@@ -218,6 +359,7 @@ impl SessionScene {
         }
         let quality = QualityEffects::new(render, detail, map_size.0, map_size.1);
         let start_focus = session_start_focus(&engine)?;
+        let order = session_order(&engine)?;
         let mut scene = Self {
             engine,
             client,
@@ -225,46 +367,153 @@ impl SessionScene {
             sky: quality.sky_batches(),
             quality,
             zoom_shadows: true,
+            zoom_pixel_ratio_mul: initial_zoom_flags().pixel_ratio_mul,
             map_size,
             rivers,
             hexes,
             chips: CityStatChips::new(None),
             badge_textures: HashMap::new(),
+            hover_badge: None,
+            #[cfg(test)]
+            test_badge: None,
             start_focus,
             pick: Mutex::new(PickCache::default()),
             siege_cache: Mutex::new(SiegeBatchCache::new()),
+            gliding: false,
+            order,
+            spent_hover: None,
+            map_object_cache: Mutex::new(MapObjectBatchCache::default()),
         };
+        scene.sync_map_object_rules()?;
         scene.sync_selection()?;
         scene.sync_badges(false)?;
         Ok(scene)
     }
 
+    /// Gives the scene the engine's rules for the improvements and deposits of
+    /// the last frame ([`map_object_rules`]); unchanged rules do nothing.
+    fn sync_map_object_rules(&mut self) -> Result<(), String> {
+        let viewer = self
+            .client
+            .last_frame()
+            .map(|f| civ_renderer::view::owner_i64(f.viewer.owner_id))
+            .ok_or_else(|| "no frame".to_owned())?;
+        let input = self
+            .scene()?
+            .map_objects_input()
+            .ok_or_else(|| "no frame applied".to_owned())?;
+        let rules = {
+            let engine = self
+                .engine
+                .lock()
+                .map_err(|_| "engine lock poisoned".to_owned())?;
+            map_object_rules(engine.adapter().state(), viewer, input)?
+        };
+        self.client
+            .scene_mut()
+            .ok_or_else(|| "renderer scene is not built".to_owned())?
+            .set_map_object_rules(rules);
+        Ok(())
+    }
+
+    /// How many times the improvement / deposit / village batches were
+    /// exported (cache diagnostics).
+    #[must_use]
+    pub fn map_object_rebuilds(&self) -> u64 {
+        self.map_object_cache.lock().map_or(0, |c| c.rebuilds())
+    }
+
     /// The badge part of `CityRenderer.sync` (`cities.ts:542-610`) after the
     /// city models of the last frame, or `syncStatChips` (`:644-660`) after a
-    /// badge LOD change (`lod_only`). UI state = the web start
-    /// (`MapUiState::WEB_INITIAL`: no city panel, chips shown).
+    /// badge LOD or hover change (`lod_only`). UI state = the web start
+    /// (`MapUiState::WEB_INITIAL`: no city panel, chips shown) plus the
+    /// hovered badge.
     fn sync_badges(&mut self, lod_only: bool) -> Result<(), String> {
         let cities = self
             .client
             .last_frame()
             .map(|f| f.cities.clone())
             .unwrap_or_default();
+        #[cfg(test)]
+        let cities = {
+            let mut cities = cities;
+            if let Some(edit) = self.test_badge {
+                cities.iter_mut().for_each(|c| edit(&mut c.badge));
+            }
+            cities
+        };
         let models = self
             .client
             .scene()
             .ok_or_else(|| "renderer scene is not built".to_owned())?
             .cities();
-        let ui = MapUiState::WEB_INITIAL;
+        let ui = MapUiState {
+            hover_stat_chip_city_id: self.hover_badge,
+            ..MapUiState::WEB_INITIAL
+        };
         let r = if lod_only {
             self.chips.sync_stat_chips(&cities, models, &ui)
         } else {
             self.chips.sync_after_city_models(&cities, models, &ui)
         };
         r.map_err(|e| format!("city badges: {e}"))?;
-        let live: Vec<&str> = self.chips.chips().iter().map(|c| c.key.as_str()).collect();
+        // `statTexCache`: a hover keeps the texture of the other state.
+        let cached: Vec<&str> = self
+            .chips
+            .textures()
+            .iter()
+            .map(|t| t.key.as_str())
+            .collect();
         self.badge_textures
-            .retain(|k, _| live.contains(&k.as_str()));
+            .retain(|k, _| cached.contains(&k.as_str()));
         Ok(())
+    }
+
+    /// Keys of the painted badge textures in memory, sorted.
+    #[cfg(test)]
+    pub(super) fn badge_texture_keys(&self) -> Vec<String> {
+        let mut keys: Vec<String> = self.badge_textures.keys().cloned().collect();
+        keys.sort();
+        keys
+    }
+
+    /// The city whose drawn badge is under the CSS-pixel point `client`
+    /// (`pickStatChipCityIdAt`, see [`super::plate_pick`]).
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn badge_city_at(
+        &self,
+        camera: &PickCamera,
+        rect: &ClientRect,
+        client: (f64, f64),
+    ) -> Result<Option<civ_view_model::CityId>, String> {
+        let models = self.scene()?.cities();
+        let hit = super::plate_pick::badge_city_at(&self.chips, models, camera, rect, client);
+        let cities = self.client.last_frame().map(|f| f.cities.as_slice());
+        Ok(hit.and_then(|id| {
+            let mut ids = cities.unwrap_or_default().iter().map(|c| c.id);
+            ids.find(|c| civ_renderer::view::city_id_string(*c) == id)
+        }))
+    }
+
+    /// `statChipHoverCityId = city` + `syncStatChips` when it changed
+    /// (`main.ts:32263-32266`); returns `true` on a change.
+    ///
+    /// # Errors
+    ///
+    /// When a badge cannot be laid out or the scene was not built.
+    pub fn set_hover_badge(
+        &mut self,
+        city: Option<civ_view_model::CityId>,
+    ) -> Result<bool, String> {
+        if self.hover_badge == city {
+            return Ok(false);
+        }
+        self.hover_badge = city;
+        self.sync_badges(true)?;
+        Ok(true)
     }
 
     /// `cityRenderer.setBadgeZoomLod(dist)` + `syncStatChips` on a level
@@ -392,6 +641,9 @@ impl SessionScene {
         width: u32,
         height: u32,
     ) -> Result<Vec<MeshBatch>, String> {
+        if self.gliding {
+            return Ok(Vec::new());
+        }
         let Some(route) = self.scene()?.units().path_route() else {
             return Ok(Vec::new());
         };
@@ -528,7 +780,19 @@ impl SessionScene {
         self.client
             .on_state_changed_for_generation(self.generation)
             .map_err(|e| format!("render frame for session {}: {e}", self.generation))?;
+        self.sync_map_object_rules()?;
         self.sync_selection()?;
+        let order = session_order(&self.engine)?;
+        if order != self.order {
+            // Only the plan is gone (`clearPlannedMarch`): `hoverKey` stays;
+            // every other change sets `hoverKey = null`.
+            let cancelled = (order.0, order.1) == (self.order.0, self.order.1) && order.2.is_none();
+            self.spent_hover = self.hover_hex().filter(|_| cancelled);
+            self.order = order;
+            if self.hover_hex().is_some() {
+                self.set_hover_hex(None)?;
+            }
+        }
         let (render_id, detail_id) = session_quality_ids(&self.engine)?;
         let render = tier_or(&render_id, self.quality.render_quality);
         let detail = tier_or(&detail_id, self.quality.map_detail_quality);
@@ -564,6 +828,14 @@ impl SessionScene {
         self.select_unit(selected)
     }
 
+    /// Start / end of a player move glide: while it runs the range and the
+    /// route of the frame are not drawn, the ring stays (on the destination,
+    /// `main.ts:31423-31428`); its end shows the overlays of the frame again
+    /// (`main.ts:44165-44196`).
+    pub fn set_gliding(&mut self, gliding: bool) {
+        self.gliding = gliding;
+    }
+
     /// The hex under the cursor (`hoverKey`, `refreshHoverPathPreview`,
     /// `main.ts:31181-31211`): the route preview of the selected unit goes
     /// to that hex. `None` clears the hover.
@@ -586,6 +858,17 @@ impl SessionScene {
             .map_err(|e| format!("hover {hex:?}: {e}"))
     }
 
+    /// The hover for the hex under the cursor (`k === hoverKey`,
+    /// `main.ts:32318`): `None` while the cursor stays on the hex it had when
+    /// the march was cancelled; any other hex (or none) ends that.
+    pub fn hover_after_cancel(&mut self, hex: Option<HexCoord>) -> Option<HexCoord> {
+        if hex.is_some() && hex == self.spent_hover {
+            return None;
+        }
+        self.spent_hover = None;
+        hex
+    }
+
     /// Applies new quality settings without restarting the session: the
     /// render preset (shadows) and the clouds switch at once; a new
     /// `mapDetailQuality` also rebuilds the terrain meshes (`robloxLite`),
@@ -605,13 +888,17 @@ impl SessionScene {
         }
         if detail != self.quality.map_detail_quality {
             let zoom_shadows = self.zoom_shadows;
+            let zoom_pixel_ratio_mul = self.zoom_pixel_ratio_mul;
             let mut rebuilt =
                 Self::load_with(Arc::clone(&self.engine), self.generation, render, detail)?;
             rebuilt.zoom_shadows = zoom_shadows;
+            rebuilt.zoom_pixel_ratio_mul = zoom_pixel_ratio_mul;
+            rebuilt.spent_hover = self.spent_hover;
             // Keep the badge LOD of the camera and the painted badge cache
             // (`badgeLodLevel`, `statTexCache` survive the web `buildScene`).
             std::mem::swap(&mut rebuilt.chips, &mut self.chips);
             std::mem::swap(&mut rebuilt.badge_textures, &mut self.badge_textures);
+            rebuilt.hover_badge = self.hover_badge;
             rebuilt.sync_badges(false)?;
             *self = rebuilt;
             return Ok(true);
@@ -631,6 +918,24 @@ impl SessionScene {
     /// true).shadows`, see [`zoom_flags_at`]).
     pub fn set_zoom_shadows(&mut self, allowed: bool) {
         self.zoom_shadows = allowed;
+    }
+
+    /// Zoom flags of the current camera that act per frame: `shadows` and
+    /// `pixelRatioMul` (`applyZoomGpuSettings`, `scene.ts:3241-3248`).
+    pub fn set_zoom_flags(&mut self, zoom: &ZoomLodFlags) {
+        self.zoom_shadows = zoom.shadows;
+        self.zoom_pixel_ratio_mul = zoom.pixel_ratio_mul;
+    }
+
+    /// Pixel ratio of the next frame at device ratio `device_pixel_ratio`
+    /// (window scale factor): `effectivePixelRatio(preset.pixelRatioMax,
+    /// zoomFlags.pixelRatioMul)` (`scene.ts:3243`, `zoomLod.ts:117-120`);
+    /// at zoom level 0 `Math.min(devicePixelRatio, preset.pixelRatioMax)`
+    /// (`scene.ts:1630`).
+    #[must_use]
+    pub fn pixel_ratio(&self, device_pixel_ratio: f64) -> f64 {
+        self.quality
+            .zoom_pixel_ratio(device_pixel_ratio, self.zoom_pixel_ratio_mul)
     }
 
     /// Shadow map and fog of the next frame (quality preset, zoom level,
@@ -678,11 +983,14 @@ impl SessionScene {
             .ok_or_else(|| "renderer scene is not built".to_owned())
     }
 
-    /// Draw batches of the objects on the terrain (river ribbons, units,
-    /// cities, outlines), in the draw order of the web scene: rivers
-    /// (`buildScene`), territory borders, units, cities, outlines. The rivers follow the fog of
-    /// the last frame and its `riverRevealKeys`, and are left out while
-    /// `zoom.rivers` is off (`applyZoomLodDecor`, `scene.ts:3431-3508`).
+    /// Draw batches of the objects on the terrain, in the draw order of the
+    /// web scene: river ribbons (`buildScene`), improvements, deposits and
+    /// villages, territory borders, units, cities, outlines. The rivers
+    /// follow the fog of the last frame and its `riverRevealKeys`, and are
+    /// left out while `zoom.rivers` is off (`applyZoomLodDecor`,
+    /// `scene.ts:3431-3508`). `applyZoomLodDecor` touches no improvement,
+    /// deposit or village group (`main.ts` adds them to the scene itself), so
+    /// they are drawn at every zoom level.
     ///
     /// # Errors
     ///
@@ -704,6 +1012,14 @@ impl SessionScene {
     ) -> Result<(Vec<MeshBatch>, std::ops::Range<usize>), String> {
         let scene = self.scene()?;
         let mut batches = map_scene_river_batches(&self.rivers, scene, &self.hexes, zoom.rivers);
+        // Improvements, deposits, villages: opaque, before the transparent
+        // border bands and outside the unit range.
+        batches.extend_from_slice(
+            self.map_object_cache
+                .lock()
+                .map_err(|_| "map object cache lock poisoned".to_owned())?
+                .batches(scene.map_objects()),
+        );
         // R-CLAUDE-R3D-GRANICE-STREF: territory border bands of the frame
         // (`refreshTerritoryBorderOverlay`, `main.ts:15582-15616`; fog filter
         // of the engine, `renderOrder` 6, transparent, no depth write).
@@ -729,7 +1045,10 @@ impl SessionScene {
     pub fn unit_object_batches(&self) -> Result<Vec<MeshBatch>, String> {
         let units = self.scene()?.units();
         let mut batches = unit_batches(units);
-        batches.extend(unit_overlay_batches(units));
+        batches.extend(unit_overlay_batches(units).into_iter().filter(|b| {
+            !self.gliding
+                || !(b.label.starts_with(HIGHLIGHT_LABEL) || b.label.starts_with(ROUTE_LABEL))
+        }));
         batches.extend(unit_plate_batches(units));
         Ok(batches)
     }
@@ -2427,6 +2746,440 @@ mod tests {
             assert_eq!(a.positions, b.positions, "{}", a.label);
             assert_eq!(a.indices, b.indices, "{}", a.label);
             assert_eq!(a.colors, b.colors, "{}", a.label);
+        }
+    }
+
+    /// The hexes [`session_with_map_objects`] put its objects on.
+    #[derive(Debug, Clone, Copy)]
+    struct ObjectHexes {
+        farm: (i32, i32),
+        deposit: (i32, i32),
+        village: (i32, i32),
+        /// Copper under a copper mine: the mine suppresses the overlay.
+        mine: (i32, i32),
+        /// Coal: never visible (`isDepositVisible`, `deposit-era.ts:18-23`).
+        coal: (i32, i32),
+    }
+
+    /// A 168x120 session after the first city whose engine state (written
+    /// through the save, so the DTO is the engine's own `GetRenderFrame`)
+    /// has an improvement, deposits and a village on visible flat hexes.
+    fn session_with_map_objects() -> (SharedEngine, u64, ObjectHexes) {
+        let (engine, generation) = engine_with_session();
+        let send = |command| {
+            engine
+                .lock()
+                .expect("engine lock")
+                .handle(BridgeRequest::new("gpu3d-objects", command))
+                .expect("command")
+                .response
+        };
+        send(EngineCommand::FoundFirstCity { position: None });
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let frame = scene.last_frame().expect("frame").clone();
+        let map = scene.client.map().expect("map").map().clone();
+        let mut free = map
+            .hexes
+            .iter()
+            .zip(&frame.hex_state)
+            .zip(&frame.fog.state)
+            .filter(|((h, d), f)| {
+                **f == civ_view_model::FogState::Visible
+                    && matches!(
+                        h.teren_bazowy,
+                        civ_view_model::Terrain::Laka | civ_view_model::Terrain::Rownina
+                    )
+                    && d.nakladka == civ_view_model::Nakladka::Brak
+                    && d.zloze.is_none()
+                    && !d.village_present
+                    && frame.cities.iter().all(|c| c.hex != h.coord)
+            })
+            .map(|((h, _), _)| (h.coord.q, h.coord.r));
+        let mut next = || free.next().expect("a free visible flat hex");
+        let at = ObjectHexes {
+            farm: next(),
+            deposit: next(),
+            village: next(),
+            mine: next(),
+            coal: next(),
+        };
+        let save = send(EngineCommand::SaveGame).save_game.expect("save text");
+        let mut json: serde_json::Value = serde_json::from_str(&save).expect("save json");
+        assert_eq!(edit_session_map(&mut json, at), 1, "one map in the save");
+        let generation = send(EngineCommand::LoadGame {
+            save: json.to_string(),
+        })
+        .session_generation
+        .expect("generation");
+        (engine, generation, at)
+    }
+
+    /// Writes the objects of `at` into the session map of a save
+    /// (`PlayableMap`: `improvements`, `features.hexes`).
+    fn edit_session_map(v: &mut serde_json::Value, at: ObjectHexes) -> usize {
+        use serde_json::{json, Value};
+        match v {
+            Value::Array(a) => a.iter_mut().map(|x| edit_session_map(x, at)).sum(),
+            Value::Object(m) if m.contains_key("tiles") && m.contains_key("features") => {
+                let pos = |(q, r): (i32, i32)| json!({ "x": q, "y": r });
+                for (hex, key) in [(at.farm, "farma"), (at.mine, "kopalnia_miedzi")] {
+                    let row = json!({
+                        "position": pos(hex), "ulepszenia": [key]
+                    });
+                    let list = m.entry("improvements").or_insert_with(|| json!([]));
+                    list.as_array_mut().expect("improvements").push(row);
+                }
+                let features = m["features"].as_object_mut().expect("features");
+                let hexes = features.entry("hexes").or_insert_with(|| json!([]));
+                let hexes = hexes.as_array_mut().expect("feature hexes");
+                for (hex, fields) in [
+                    (
+                        at.deposit,
+                        json!({ "deposit": "miedz", "depositMinEra": 1 }),
+                    ),
+                    (at.mine, json!({ "deposit": "miedz", "depositMinEra": 1 })),
+                    (at.coal, json!({ "deposit": "wegiel", "depositMinEra": 1 })),
+                    (
+                        at.village,
+                        json!({ "village": true, "villagePopulation": 1 }),
+                    ),
+                ] {
+                    let i = match hexes.iter().position(|h| h["position"] == pos(hex)) {
+                        Some(i) => i,
+                        None => {
+                            hexes.push(json!({ "position": pos(hex) }));
+                            hexes.len() - 1
+                        }
+                    };
+                    for (k, val) in fields.as_object().expect("fields") {
+                        hexes[i][k] = val.clone();
+                    }
+                }
+                1
+            }
+            Value::Object(m) => m.values_mut().map(|x| edit_session_map(x, at)).sum(),
+            _ => 0,
+        }
+    }
+
+    fn labelled(batches: &[MeshBatch], kind: &str, (q, r): (i32, i32)) -> Vec<MeshBatch> {
+        let pre = format!("{kind}:{q},{r}#");
+        batches
+            .iter()
+            .filter(|b| b.label.starts_with(&pre))
+            .cloned()
+            .collect()
+    }
+
+    fn is_map_object(b: &MeshBatch) -> bool {
+        ["improvement:", "deposit:", "village:"]
+            .iter()
+            .any(|p| b.label.starts_with(p))
+    }
+
+    /// Criterion 1 of R-CLAUDE-R3D-D1-ULEPSZENIA-SESJA-OKNO-20261223: a farm,
+    /// a deposit and a village of the engine session are in the object list
+    /// of the window, placed on their hexes.
+    #[test]
+    fn window_draws_improvements_deposits_and_villages_of_the_session() {
+        use civ_renderer::pick::hex::{axial_to_world, HEX_R};
+        let (engine, generation, at) = session_with_map_objects();
+        let scene = SessionScene::load(engine, generation).expect("load");
+        let frame = scene.last_frame().expect("frame").clone();
+        let map = scene.client.map().expect("map").map().clone();
+        let dyn_of = |k: (i32, i32)| {
+            let i = map
+                .hexes
+                .iter()
+                .position(|h| (h.coord.q, h.coord.r) == k)
+                .expect("hex");
+            frame.hex_state[i].clone()
+        };
+        assert_eq!(dyn_of(at.farm).ulepszenia, Some(vec!["farma".to_owned()]));
+        assert_eq!(dyn_of(at.deposit).zloze.as_deref(), Some("miedz"));
+        assert!(dyn_of(at.village).village_present, "village in the DTO");
+
+        let (batches, units) = scene
+            .object_batches_with_units(&super::initial_zoom_flags())
+            .expect("objects");
+        for (kind, hex) in [
+            ("improvement", at.farm),
+            ("deposit", at.deposit),
+            ("village", at.village),
+        ] {
+            let mine = labelled(&batches, kind, hex);
+            assert!(!mine.is_empty(), "{kind} of {hex:?} in the window list");
+            let (x, z) = axial_to_world(HexCoord::new(hex.0, hex.1), HEX_R);
+            for b in &mine {
+                let m = b.matrices[0];
+                let d = (f64::from(m[12]) - x).hypot(f64::from(m[14]) - z);
+                assert!(d <= HEX_R, "{} stands on its hex: {d}", b.label);
+            }
+        }
+        // The unit range holds exactly the unit part.
+        let labels = |b: &[MeshBatch]| b.iter().map(|b| b.label.clone()).collect::<Vec<_>>();
+        assert_eq!(
+            labels(&batches[units.clone()]),
+            labels(&scene.unit_object_batches().expect("units"))
+        );
+        assert!(!units.is_empty(), "the garrison is drawn");
+        // Order: rivers, map objects, territory borders, units.
+        let first = batches.iter().position(is_map_object).expect("first");
+        let last = batches.iter().rposition(is_map_object).expect("last");
+        assert!(batches[first..=last].iter().all(is_map_object), "one block");
+        assert!(batches[..first]
+            .iter()
+            .all(|b| b.label.starts_with(civ_renderer::gpu::RIVER_LABEL)));
+        assert!(batches[last + 1].label.starts_with("territory:"));
+        assert!(last < units.start);
+    }
+
+    /// The rules the frame does not carry come from the engine: a copper
+    /// mine suppresses the overlay of its deposit (`hexSuppressesDepositOverlay`), coal is
+    /// never shown (`isDepositVisible`).
+    #[test]
+    fn window_map_object_rules_come_from_the_engine() {
+        let (engine, generation, at) = session_with_map_objects();
+        let scene = SessionScene::load(engine, generation).expect("load");
+        let batches = scene
+            .object_batches(&super::initial_zoom_flags())
+            .expect("objects");
+        assert!(!labelled(&batches, "improvement", at.mine).is_empty());
+        assert!(labelled(&batches, "deposit", at.mine).is_empty());
+        assert!(labelled(&batches, "deposit", at.coal).is_empty());
+        let rules = scene.scene().expect("scene").map_object_rules();
+        let rules = rules.expect("rules");
+        assert!(rules.show_resource_deposit_overlay);
+        assert!(!rules.lama_deposit_visible, "Romans see no llama deposit");
+        assert!(rules.zloze_hidden.contains(&at.coal));
+        assert!(!rules.zloze_hidden.contains(&at.deposit));
+        assert!(rules.deposit_overlay_suppressed.contains(&at.mine));
+    }
+
+    /// A state change reads the engine's rules again (web
+    /// `syncResourceOverlayAtHex` reads the current hex): stale rules of the
+    /// scene do not survive [`SessionScene::refresh`].
+    #[test]
+    fn window_refresh_reads_the_map_object_rules_again() {
+        let (engine, generation, at) = session_with_map_objects();
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let zoom = super::initial_zoom_flags();
+        let rules_of = |s: &SessionScene| {
+            let map_scene = s.scene().expect("scene");
+            map_scene.map_object_rules().expect("rules").clone()
+        };
+        let from_engine = rules_of(&scene);
+        assert!(from_engine.deposit_overlay_suppressed.contains(&at.mine));
+
+        let mut stale = from_engine.clone();
+        stale.deposit_overlay_suppressed.clear();
+        let map_scene = scene.client.scene_mut().expect("scene");
+        map_scene.set_map_object_rules(stale);
+        let before = scene.object_batches(&zoom).expect("objects");
+        assert!(
+            !labelled(&before, "deposit", at.mine).is_empty(),
+            "stale rules show the deposit under the mine"
+        );
+
+        scene.refresh().expect("refresh");
+        assert_eq!(rules_of(&scene), from_engine, "rules of the engine");
+        let after = scene.object_batches(&zoom).expect("objects");
+        assert!(labelled(&after, "deposit", at.mine).is_empty());
+        assert!(!labelled(&after, "deposit", at.deposit).is_empty());
+    }
+
+    /// Criterion 3: `covering_improvement` of the engine frame reaches
+    /// [`MapScene`] hex by hex.
+    #[test]
+    fn window_scene_keeps_covering_improvement_of_the_frame() {
+        let (engine, generation, at) = session_with_map_objects();
+        let scene = SessionScene::load(engine, generation).expect("load");
+        let frame = scene.last_frame().expect("frame");
+        let want: HashSet<HexCoord> = scene
+            .client
+            .map()
+            .expect("map")
+            .map()
+            .hexes
+            .iter()
+            .zip(&frame.hex_state)
+            .filter(|(_, d)| d.covering_improvement)
+            .map(|(h, _)| HexCoord::new(h.coord.q, h.coord.r))
+            .collect();
+        let got = scene.scene().expect("scene").covering_improvement();
+        assert_eq!(*got, want);
+        for (q, r) in [at.farm, at.mine] {
+            assert!(got.contains(&HexCoord::new(q, r)), "{q},{r}");
+        }
+        assert!(!got.contains(&HexCoord::new(at.deposit.0, at.deposit.1)));
+    }
+
+    /// Criterion 2 in the window: explored hexes are dimmed, unknown ones
+    /// draw nothing (`syncResourceOverlayFog` / `syncImprovementMeshFog` /
+    /// `syncSettlementMeshFog`), and no zoom level hides the objects
+    /// (`applyZoomLodDecor` does not touch them).
+    #[test]
+    fn window_map_objects_follow_fog_and_ignore_zoom_lod() {
+        use civ_client::FrameInputs;
+        use civ_renderer::terrain::FOG_EXPLORED_BRIGHTNESS;
+        use civ_view_model::FogState;
+        let (engine, generation, at) = session_with_map_objects();
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let kinds = [
+            ("improvement", at.farm),
+            ("deposit", at.deposit),
+            ("village", at.village),
+        ];
+        let zoom = super::initial_zoom_flags();
+        let mut dto = scene.last_frame().expect("frame").clone();
+        let mut with_fog = |scene: &mut SessionScene, state: FogState| {
+            let map = scene.client.map().expect("map");
+            for (h, f) in map.map().hexes.iter().zip(&mut dto.fog.state) {
+                if kinds.iter().any(|(_, k)| *k == (h.coord.q, h.coord.r)) {
+                    *f = state;
+                }
+            }
+            let inputs =
+                FrameInputs::from_dto(map, &dto, &MapUiState::WEB_INITIAL, false).expect("inputs");
+            let map_scene = scene.client.scene_mut().expect("scene");
+            map_scene.apply(&inputs).expect("apply");
+            scene.object_batches(&zoom).expect("objects")
+        };
+        let visible = with_fog(&mut scene, FogState::Visible);
+        let explored = with_fog(&mut scene, FogState::Explored);
+        let hidden = with_fog(&mut scene, FogState::Unexplored);
+        let again = with_fog(&mut scene, FogState::Visible);
+        #[allow(clippy::cast_possible_truncation)]
+        let dim = FOG_EXPLORED_BRIGHTNESS as f32;
+        for (kind, hex) in kinds {
+            let (v, e) = (
+                labelled(&visible, kind, hex),
+                labelled(&explored, kind, hex),
+            );
+            assert!(!v.is_empty(), "{kind} visible");
+            assert_eq!(v.len(), e.len(), "{kind} explored is still drawn");
+            for (a, b) in v.iter().zip(&e) {
+                assert_eq!(a.positions, b.positions);
+                for k in 0..3 {
+                    assert!(
+                        (a.colors[0][k] * dim - b.colors[0][k]).abs() < 1e-6,
+                        "{} dimmed",
+                        b.label
+                    );
+                }
+            }
+            assert!(labelled(&hidden, kind, hex).is_empty(), "{kind} unknown");
+            assert_eq!(labelled(&again, kind, hex).len(), v.len(), "{kind} back");
+        }
+
+        let count = |z: &ZoomLodFlags| {
+            let b = scene.object_batches(z).expect("objects");
+            b.iter().filter(|b| is_map_object(b)).count()
+        };
+        let near = count(&zoom);
+        assert!(near > 0);
+        for t in [0.1, 0.3, 0.5, 0.7, 1.0] {
+            assert_eq!(count(&zoom_flags_at(t, 0.0, 1.0)), near, "zoom t = {t}");
+        }
+    }
+
+    /// Criterion 4: frames without a change of the objects neither build a
+    /// group nor export a batch again.
+    #[test]
+    fn window_map_objects_are_not_rebuilt_without_a_change() {
+        let (engine, generation, _) = session_with_map_objects();
+        let t = std::time::Instant::now();
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        eprintln!("map objects: load {:?}", t.elapsed());
+        let zoom = super::initial_zoom_flags();
+        let before = scene.object_batches(&zoom).expect("objects");
+        let stats = |s: &SessionScene| {
+            let o = s.scene().expect("scene").map_objects();
+            (o.revision(), o.hex_builds(), s.map_object_rebuilds())
+        };
+        let first = stats(&scene);
+        assert_eq!(first.2, 1, "one export");
+        let t = std::time::Instant::now();
+        for i in 0..5 {
+            scene.refresh().expect("refresh");
+            scene
+                .set_hover_hex(Some(HexCoord::new(i, 1)))
+                .expect("hover");
+            scene
+                .object_batches(&zoom_flags_at(f64::from(i) / 4.0, 0.0, 1.0))
+                .expect("objects");
+        }
+        eprintln!("map objects: 5 refresh + hover + zoom {:?}", t.elapsed());
+        assert_eq!(stats(&scene), first, "nothing built again");
+        let after = scene.object_batches(&zoom).expect("objects");
+        let labels = |b: &[MeshBatch]| {
+            b.iter()
+                .filter(|b| is_map_object(b))
+                .map(|b| b.label.clone())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(labels(&before), labels(&after));
+    }
+
+    /// The farm, the deposit and the village change the pixels of the window
+    /// frame at their hexes.
+    #[test]
+    fn window_frame_shows_the_map_objects() {
+        use civ_renderer::pick::hex::{axial_to_world, HEX_R};
+        use civ_renderer::pick::three::Vec3;
+        let (engine, generation, at) = session_with_map_objects();
+        let scene = SessionScene::load(engine, generation).expect("load");
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d map objects]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        let objects = scene
+            .object_batches(&super::initial_zoom_flags())
+            .expect("objects");
+        let (w, h) = (640u32, 400u32);
+        for (kind, hex) in [
+            ("improvement", at.farm),
+            ("deposit", at.deposit),
+            ("village", at.village),
+        ] {
+            let (x, z) = axial_to_world(HexCoord::new(hex.0, hex.1), HEX_R);
+            let camera = PickCamera {
+                target_x: x,
+                target_z: z,
+                dist: 10.0,
+                ..world_camera(scene.map_size(), w, h)
+            };
+            let pre = format!("{kind}:{},{}#", hex.0, hex.1);
+            let without: Vec<MeshBatch> = objects
+                .iter()
+                .filter(|b| !b.label.starts_with(&pre))
+                .cloned()
+                .collect();
+            let with = scene.render(&ctx, w, h, &objects, &camera).expect("render");
+            let bare = scene.render(&ctx, w, h, &without, &camera).expect("render");
+            if let Ok(dir) = std::env::var("CIV_GPU3D_OBJECTS_DIR") {
+                with.save_png(&std::path::Path::new(&dir).join(format!("okno-{kind}.png")))
+                    .expect("png");
+            }
+            let px = civ_renderer::gpu::project_to_pixel(Vec3::new(x, 0.0, z), &camera, w, h)
+                .expect("on screen");
+            let near = with
+                .data
+                .chunks_exact(4)
+                .zip(bare.data.chunks_exact(4))
+                .enumerate()
+                .filter(|(i, (a, b))| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let (px_x, px_y) = ((i % w as usize) as f64, (i / w as usize) as f64);
+                    a != b && (px_x - px[0]).hypot(px_y - px[1]) < 80.0
+                })
+                .count();
+            eprintln!("{kind} {hex:?}: {near} px changed");
+            assert!(near > 50, "{kind} is drawn: {near} px");
         }
     }
 

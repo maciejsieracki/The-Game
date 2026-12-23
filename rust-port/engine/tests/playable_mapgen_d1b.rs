@@ -3,8 +3,8 @@
 use civ_engine::domain::map_generator::{generate_map, GeneratedMap, Terrain};
 use civ_engine::domain::playable::{PlayableGame, StartGameParams};
 use civ_engine::domain::playable_map_gen::{
-    regenerate_session_generated_map, session_gen_opts, session_map_dimensions, world_type_of,
-    SESSION_MAP_GENERATOR_FAITHFUL, SESSION_MAP_GENERATOR_LEGACY,
+    session_gen_opts, session_generated_map, session_map_dimensions, world_type_of,
+    SESSION_MAP_GENERATOR_CURRENT, SESSION_MAP_GENERATOR_FAITHFUL, SESSION_MAP_GENERATOR_LEGACY,
 };
 
 fn fnv(map: &GeneratedMap) -> u64 {
@@ -41,14 +41,7 @@ fn small(world: &str, seed: u32) -> StartGameParams {
 }
 
 fn session_map(p: &StartGameParams) -> GeneratedMap {
-    regenerate_session_generated_map(
-        &p.map_size,
-        &p.world_type_id,
-        p.seed,
-        &session_gen_opts(p),
-        SESSION_MAP_GENERATOR_FAITHFUL,
-    )
-    .expect("map")
+    session_generated_map(p, SESSION_MAP_GENERATOR_CURRENT).expect("map")
 }
 
 fn count(
@@ -81,14 +74,7 @@ fn default_params_give_baseline_map_golden_hashes() {
         assert_eq!(opts.land_fraction_percent, None, "{world}");
         let (w, h) = session_map_dimensions(&p.map_size);
         let base = generate_map(u32::from(w), u32::from(h), seed, world_type_of(world)).unwrap();
-        let legacy = regenerate_session_generated_map(
-            &p.map_size,
-            world,
-            seed,
-            &opts,
-            SESSION_MAP_GENERATOR_LEGACY,
-        )
-        .unwrap();
+        let legacy = session_generated_map(&p, SESSION_MAP_GENERATOR_LEGACY).unwrap();
         assert_eq!(legacy, base, "{world} {seed}");
         assert_eq!(fnv(&base), expected, "{world} {seed}");
     }
@@ -97,13 +83,15 @@ fn default_params_give_baseline_map_golden_hashes() {
 #[test]
 fn default_params_give_faithful_map_golden_hashes() {
     // Faithful web generator (marker 1) for default params, measured at R-CLAUDE-SESJA-MAPA-A-20261222.
+    // Saves with marker 1 must keep regenerating exactly these maps; the current marker is checked
+    // against web vectors in `p6_d4_genopts_session.rs`.
     let golden = [
         ("kontynenty", 12345_u32, FAITHFUL_KONTYNENTY_12345),
         ("pangea", 777, FAITHFUL_PANGEA_777),
     ];
     for (world, seed, expected) in golden {
         let p = small(world, seed);
-        let map = session_map(&p);
+        let map = session_generated_map(&p, SESSION_MAP_GENERATOR_FAITHFUL).expect("map");
         assert_eq!(fnv(&map), expected, "{world} {seed}");
     }
 }
@@ -244,11 +232,11 @@ fn dto_default_percent_means_unset_unless_custom_flag() {
 
 #[test]
 fn save_without_map_generator_marker_loads_as_legacy_core() {
-    // R-CLAUDE-SESJA-MAPA-A-20261222: new sessions record the faithful generator; saves made before
+    // R-CLAUDE-SESJA-MAPA-A-20261222: new sessions record the current generator; saves made before
     // the switch carry no `mapGenerator` and must load as the legacy core (marker 0).
     let game = PlayableGame::new(small("kontynenty", 12345)).expect("new");
     let plan = game.state().start_plan.as_ref().expect("start plan");
-    assert_eq!(plan.map_generator, SESSION_MAP_GENERATOR_FAITHFUL);
+    assert_eq!(plan.map_generator, SESSION_MAP_GENERATOR_CURRENT);
     let mut json = serde_json::to_value(game.state()).expect("save");
     let removed = json["startPlan"]
         .as_object_mut()
@@ -256,7 +244,7 @@ fn save_without_map_generator_marker_loads_as_legacy_core() {
         .remove("mapGenerator");
     assert_eq!(
         removed,
-        Some(serde_json::json!(SESSION_MAP_GENERATOR_FAITHFUL))
+        Some(serde_json::json!(SESSION_MAP_GENERATOR_CURRENT))
     );
     let old: civ_engine::domain::playable::PlayableState =
         serde_json::from_value(json).expect("load old save");

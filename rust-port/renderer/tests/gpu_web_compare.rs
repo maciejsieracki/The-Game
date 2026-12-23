@@ -18,6 +18,13 @@
 //! - `fog`: the base map under the fixture fog of war (`q < w/3` visible,
 //!   else `r < h/2` explored, else unexplored; web `setFog`, Rust
 //!   `apply_fog_of_war` + `fog_of_war_batches`, river fog, hidden backdrop);
+//! - `fog_edge` (R-CLAUDE-R3D-MGLA-KRAWEDZ-20261223): the `fog` sets under a
+//!   close-up camera on the corner where visible / explored / unknown meet,
+//!   one ROI per edge band (pair of hexes across the edge); the web edge is
+//!   a hard per-hex step (`setFog`, `scene.ts:3576-3601`).
+//!   `WEB_COMPARE_DROP_OBJECT=1` (negative test): the Rust frame draws the
+//!   explored hexes undimmed (as visible), so the bands touching explored
+//!   hexes must fail;
 //! - `cities`: the base map plus 3 cities (own / enemy at war / neutral)
 //!   with their stat badges (`syncStatChip`) and hex outlines;
 //! - `units`: the base map plus 4 unit tokens with their stat plates (bars);
@@ -45,6 +52,12 @@
 //!   renderer has no DTO path for camps);
 //! - `hills`: improvements on `Wzgorza` hexes without terraces
 //!   (`keepsReliefUnderImprovement`, `preservesHillRelief`).
+//!
+//! Scenes of R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223 (all with ROI):
+//! - `wonders` / `wonders_b` / `wonders_c` / `wonders_d`: the 19 world wonders of pin
+//!   `wonders.json` plus one ruin (`WONDERS`), 5 per scene on flat hexes 2
+//!   apart, closer camera, web `WonderRenderer.sync` (`scene.json` `wonders`), Rust
+//!   `WonderRenderer::sync` → `gpu::wonder_batches`.
 //!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
@@ -84,10 +97,12 @@ use civ_renderer::gpu::{
     unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
     RiverFog, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
 };
-use civ_renderer::gpu::{desert_batches, overlay_group_batches, TERRITORY_LABEL};
+use civ_renderer::gpu::{
+    desert_batches, overlay_group_batches, sky_decor_batches, TERRITORY_LABEL,
+};
 use civ_renderer::map_units::PathRouteOptions;
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
-use civ_renderer::models::cities::renderer::{owner_color, City};
+use civ_renderer::models::cities::renderer::{owner_color, City, CityRenderOptions};
 use civ_renderer::models::misc::range::{
     build_territory_border_group, TerritoryBorderParams, TERRITORY_BORDER_BAND_WIDTH,
     TERRITORY_BORDER_OPACITY,
@@ -221,8 +236,10 @@ fn object_hexes(full: &fixture::FullMap, scene: &str) -> Vec<(i32, i32)> {
         full,
         if scene == "cities" {
             CITIES.len()
+        } else if scene == CITIES_SIZE_SCENE {
+            CITIES_SIZE.len()
         } else {
-            UNITS.len()
+            unit_scene_items(scene).map_or(UNITS.len(), <[UnitSpec]>::len)
         },
     )
 }
@@ -343,13 +360,76 @@ const CITIES: [(u64, u64, &str, f64); 3] = [
     (15, 2, "Ur", 2.0),
 ];
 
-/// Unit of the `units` scene: `(id, owner, ruchLeft, ruchMax)`.
-const UNITS: [(u64, u64, f64, f64); 4] = [
-    (101, 0, 2.0, 2.0),
-    (102, 0, 1.0, 2.0),
-    (103, 1, 2.0, 2.0),
-    (104, 2, 0.0, 2.0),
+/// The `cities-size` scene (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223).
+const CITIES_SIZE_SCENE: &str = "cities-size";
+
+/// City of the `cities-size` scene: `(id, owner, name, population, era of
+/// the owner)`. One owner per city, so `getEra(ownerId)` (`cities.ts:517`)
+/// gives each city its own era: stone age (era 1, `buildMiastoKamien`)
+/// in the three size phases male / srednie / duze (`miasto-kamien.ts:584-589`),
+/// bronze age (era 2) Greek (owners 3 Chiny, 5 Zulu → Greek set) and Roman
+/// (owner 1 → `rzym`, `cities.ts:258-267`, `miasto-braz.ts:866-873`).
+const CITIES_SIZE: [(u64, u64, &str, f64, f64); 6] = [
+    (21, 0, "Biskupin", 1.0, 1.0),
+    (22, 2, "Sobiejuchy", 5.0, 1.0),
+    (23, 4, "Wolin", 9.0, 1.0),
+    (24, 1, "Roma", 10.0, 2.0),
+    (25, 3, "Ateny", 2.0, 2.0),
+    (26, 5, "Sparta", 6.0, 2.0),
 ];
+
+/// Unit of a unit scene: `(id, owner, ruchLeft, ruchMax, typeId, category)`
+/// (`typeId` = `units.json` `Jednostka`, `category` = web `categoryOf`,
+/// `units/setup.ts:239`, as recorded in `tests/fixtures/unit_core`).
+type UnitSpec = (u64, u64, f64, f64, &'static str, &'static str);
+
+/// Units of the `units` scene.
+const UNITS: [UnitSpec; 4] = [
+    (101, 0, 2.0, 2.0, "Wojownik", "maczuga"),
+    (102, 0, 1.0, 2.0, "Wojownik", "maczuga"),
+    (103, 1, 2.0, 2.0, "Wojownik", "maczuga"),
+    (104, 2, 0.0, 2.0, "Wojownik", "maczuga"),
+];
+
+/// `units_era` scenes (R-CLAUDE-R3D-JEDNOSTKI-ERA-20261223): unit models by
+/// type, era and culture. The web map picks the model from
+/// `buildUnitModel(cat, ownerColor, typeId)` (`render/units.ts:6139,6157`
+/// at pin `07d2fbd72`): by NAME, never by epoch (`units.ts:1101-1106`), the
+/// culture from the name (`cultureFromName`, `units.ts:1016-1036`), the owner
+/// colour from `ownerId`. One scene per era of `units.json` (`Epoka`), mixed
+/// owners and cultures; the first unit of each is the one the negative test
+/// drops.
+const UNITS_ERA: [UnitSpec; 4] = [
+    (201, 0, 2.0, 2.0, "Wojownik", "miecznik"),
+    (202, 1, 2.0, 2.0, "\u{141}ucznik egipski", "lucznik"),
+    (203, 2, 1.0, 2.0, "Oszczepnik Zulu (Izijula)", "oszczepnik"),
+    (204, 0, 2.0, 2.0, "Taran", "obleznicza"),
+];
+/// Bronze era (`Epoka = Brąz`).
+const UNITS_ERA_B: [UnitSpec; 4] = [
+    (211, 0, 2.0, 2.0, "W\u{142}\u{f3}cznik", "wlocznik"),
+    (212, 1, 2.0, 2.0, "Rydwan egipski", "rydwan"),
+    (213, 2, 1.0, 2.0, "Hu Ben Wei (Gwardia Tygrysa)", "super"),
+    (214, 0, 2.0, 2.0, "Wojownik myke\u{144}ski", "miecznik"),
+];
+/// Iron era (`Epoka = Żelazo`).
+const UNITS_ERA_C: [UnitSpec; 4] = [
+    (221, 0, 2.0, 2.0, "Falanga", "falanga"),
+    (222, 1, 2.0, 2.0, "Hastati", "legionista"),
+    (223, 2, 1.0, 2.0, "Katapulta", "obleznicza"),
+    (224, 0, 2.0, 2.0, "Evocati", "super"),
+];
+
+/// Units of a unit scene, `None` for every other scene.
+fn unit_scene_items(scene: &str) -> Option<&'static [UnitSpec]> {
+    match scene {
+        "units" => Some(&UNITS),
+        "units_era" => Some(&UNITS_ERA),
+        "units_era_b" => Some(&UNITS_ERA_B),
+        "units_era_c" => Some(&UNITS_ERA_C),
+        _ => None,
+    }
+}
 
 /// `getMapOutlineKind` of both sides: viewer 0 → player, owner 1 → war,
 /// others none.
@@ -361,6 +441,20 @@ fn outline_kinds() -> std::collections::HashMap<i64, CityMapOutlineKind> {
 /// `CityRenderOptions` (no production, no growth callback, `civIconId`
 /// `'grecy'`, `ownerColor(ownerId)`, era 1, not a capital).
 fn city_dto(id: u64, owner: u64, name: &str, pop: f64, q: i32, r: i32) -> vm::CityViewDto {
+    city_dto_era(id, owner, name, pop, 1.0, q, r)
+}
+
+/// [`city_dto`] with the badge era of the owner (`_buildBadgeInput`,
+/// `era: getEra(ownerId)`, `cities.ts:922`).
+fn city_dto_era(
+    id: u64,
+    owner: u64,
+    name: &str,
+    pop: f64,
+    era: f64,
+    q: i32,
+    r: i32,
+) -> vm::CityViewDto {
     let color = owner_color(i32::try_from(owner).unwrap()).expect("owner colour");
     serde_json::from_value(serde_json::json!({
         "id": id, "ownerId": owner, "hex": { "q": q, "r": r }, "name": name,
@@ -371,18 +465,19 @@ fn city_dto(id: u64, owner: u64, name: &str, pop: f64, q: i32, r: i32) -> vm::Ci
             "ownerColor": color, "prodActive": false, "prodKind": null, "prodId": null,
             "prodItemName": null, "prodCategoryLabel": null, "prodPaused": false,
             "growthPercent": null, "growthStarving": false, "resourceWarning": false,
-            "isCityState": false, "era": 1, "isCapital": false
+            "isCityState": false, "era": era, "isCapital": false
         }
     }))
     .expect("city dto")
 }
 
-fn unit_dto(id: u64, owner: u64, q: i32, r: i32, ruch_left: f64, ruch_max: f64) -> vm::UnitViewDto {
+fn unit_dto(u: &UnitSpec, q: i32, r: i32) -> vm::UnitViewDto {
+    let &(id, owner, ruch_left, ruch_max, type_id, category) = u;
     vm::UnitViewDto {
         id: vm::UnitId::try_new(id).unwrap(),
         owner_id: vm::OwnerRef::Player(vm::PlayerId::try_new(owner).unwrap()),
-        type_id: "Wojownik".to_owned(),
-        category: "maczuga".to_owned(),
+        type_id: type_id.to_owned(),
+        category: category.to_owned(),
         hex: vm::HexCoord::new(q, r),
         ruch_max,
         ruch_left,
@@ -496,6 +591,8 @@ fn object_scene(
     let mut dtos = Vec::new();
     let mut json = serde_json::Map::new();
     let mut hexes: Vec<(i32, i32)> = Vec::new();
+    // `cities-size`: (city id, owner, era, level) of the Rust frame.
+    let mut size_variants: Vec<(String, i32, f64, f64)> = Vec::new();
     if scene == "cities" {
         let at = object_hexes(full, scene);
         let mut web = Vec::new();
@@ -518,17 +615,55 @@ fn object_scene(
             dtos.push(city_dto(*id, *owner, name, *pop, q, r));
         }
         json.insert("cities".into(), web.into());
+    } else if scene == CITIES_SIZE_SCENE {
+        let at = object_hexes(full, scene);
+        let mut web = Vec::new();
+        let mut eras = serde_json::Map::new();
+        hexes.clone_from(&at);
+        for (k, ((id, owner, name, pop, era), (q, r))) in CITIES_SIZE.iter().zip(at).enumerate() {
+            web.push(serde_json::json!({
+                "id": id.to_string(), "ownerId": owner, "q": q, "r": r,
+                "name": name, "population": pop
+            }));
+            eras.insert(owner.to_string(), (*era).into());
+            // Negative test: the first `drop` cities get the WRONG variant
+            // (other era, mirrored level) in the Rust frame only; the badge
+            // (population, era) stays, so only the model differs.
+            let (r_era, r_level) = if k < drop {
+                (3.0 - era, 11.0 - pop)
+            } else {
+                (*era, *pop)
+            };
+            size_variants.push((
+                id.to_string(),
+                i32::try_from(*owner).unwrap(),
+                r_era,
+                r_level,
+            ));
+            frame.cities.push(City {
+                id: id.to_string(),
+                owner_id: i32::try_from(*owner).unwrap(),
+                q,
+                r,
+                population: *pop,
+            });
+            dtos.push(city_dto_era(*id, *owner, name, *pop, *era, q, r));
+        }
+        json.insert("cities".into(), web.into());
+        json.insert("cityEra".into(), eras.into());
     } else {
         let at = object_hexes(full, scene);
         let mut web = Vec::new();
         hexes.clone_from(&at);
-        for (k, ((id, owner, left, max), (q, r))) in UNITS.iter().zip(at).enumerate() {
+        let items = unit_scene_items(scene).expect("unit scene");
+        for (k, (u, (q, r))) in items.iter().zip(at).enumerate() {
+            let &(id, owner, left, max, type_id, category) = u;
             if k >= drop {
-                frame.units.push(unit_dto(*id, *owner, q, r, *left, *max));
+                frame.units.push(unit_dto(u, q, r));
             }
             web.push(serde_json::json!({
-                "id": id.to_string(), "ownerId": owner, "typeId": "Wojownik",
-                "category": "maczuga", "q": q, "r": r, "ruch": max, "ruchLeft": left,
+                "id": id.to_string(), "ownerId": owner, "typeId": type_id,
+                "category": category, "q": q, "r": r, "ruch": max, "ruchLeft": left,
                 "hp": 10
             }));
         }
@@ -542,6 +677,34 @@ fn object_scene(
         preserves_hill_relief: std::collections::HashSet::new(),
     };
     objects.sync(&frame, &ext, &fog).expect("sync");
+    if !size_variants.is_empty() {
+        // `_cityRenderOpts` with `getEra(ownerId)` / `getLevel(cityId)`
+        // (`main.ts:2949-2959`): SessionObjects syncs with the defaults
+        // (era 1), so the scene re-syncs the city renderer with the era of
+        // each owner (and the wrong variant of the negative test).
+        let era_of = |o: i32| size_variants.iter().find(|v| v.1 == o).map_or(1.0, |v| v.2);
+        let level_of = |id: &str| {
+            size_variants
+                .iter()
+                .find(|v| v.0 == id)
+                .map_or(1.0, |v| v.3)
+        };
+        let kinds = outline_kinds();
+        let outline_kind = |o: i32| {
+            if o == 0 {
+                Some(CityMapOutlineKind::Player)
+            } else {
+                kinds.get(&i64::from(o)).copied()
+            }
+        };
+        let opts = CityRenderOptions {
+            get_era: Some(&era_of),
+            get_level: Some(&level_of),
+            get_map_outline_kind: Some(&outline_kind),
+            ..CityRenderOptions::default()
+        };
+        objects.cities.sync(&frame.cities, &opts);
+    }
     // Only the objects of the scene: the web scene has no forest, village
     // or improvement either (`map.json` overlays are `brak`).
     let mut batches = city_batches(&objects.cities);
@@ -732,7 +895,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -754,11 +917,13 @@ const MAP_OBJECT_SCENES: [&str; 6] = [
 
 /// Metal deposits of the `metals` scene (`HexExt.zloze`, no `nakladka`).
 /// With [`DEPOSIT_ERA`] 2 tin, copper and gold are shown and iron (min era
-/// 3) is hidden (`map/deposit-era.ts:18-28`). Tin comes first: the negative
-/// test drops the first object, and leaving out the copper deposit alone
-/// stays inside the frame thresholds (ROI SSIM 0.924, measured in
-/// R-CLAUDE-R3D-SCENY-3-20261223).
-const METALS: [&str; 4] = ["cyna", "miedz", "zloto", "zelazo"];
+/// 3) is hidden (`map/deposit-era.ts:18-28`). Gold comes first: the negative
+/// test drops the first object, and of the three shown metals gold breaks the
+/// SSIM threshold 0.90 by the widest margin (ROI SSIM medium / high with the
+/// metal left out: gold 0.8234 / 0.8291, tin 0.8706 / 0.8637, copper 0.8611 /
+/// 0.9006, so copper is caught in medium only;
+/// R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223).
+const METALS: [&str; 4] = ["zloto", "miedz", "cyna", "zelazo"];
 
 /// `overlayDepositEra` of the `metals` scene (`scene.json` `depositEra`).
 const DEPOSIT_ERA: u32 = 2;
@@ -812,6 +977,122 @@ fn preserves_hill_relief(layers: &[String]) -> bool {
         })
 }
 
+/// World wonders of the `wonders` / `wonders_b` / `wonders_c` scenes
+/// (R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223): `(wonderId, ownerId, ruin)`.
+/// Pin `07d2fbd72`: `wonders.json` `cuda` = 19 active wonders, each with a
+/// model in `buildWonderModel` (`wonderModels.ts:449-470`, `WONDER_MODEL_IDS`
+/// `:487-492`); the `default` arm is only reached by the inactive
+/// `parkowane_epoka4plus` ids, which are never placed. `main.ts:4205-4210`
+/// (`placedWonderSnapshot`) also places ruins (`wonderIsRuin`), so one ruin
+/// (`grey`, `wonderModels.ts:17-26`) is shown. The owner banner colour comes
+/// from the default `OWNER_COLORS` (the game passes `civColorFn`; same
+/// geometry, only the colour value differs). Split into four scenes of 5 on
+/// hexes 2 apart ([`wonder_hexes`]) under a closer camera ([`WONDER_ZOOM`])
+/// so every model is large enough for its ROI.
+const WONDERS: [(&str, i32, bool); 20] = [
+    ("piramidy", 0, false),
+    ("wielka_stela", 1, false),
+    ("wiszace_ogrody", 2, false),
+    ("wyrocznia", 3, false),
+    ("roquepertuse", 4, false),
+    ("stupa_sanchi", 5, false),
+    ("petra", 6, false),
+    ("hamonga", 7, false),
+    ("kolos", 0, false),
+    ("osada_aschaffenburg", 1, false),
+    ("ziggurat", 2, false),
+    ("mundo_perdido", 3, false),
+    ("terakotowa_armia", 4, false),
+    ("koloseum", 5, false),
+    ("dur_sharrukin", 6, false),
+    ("brama_narodow", 7, false),
+    ("palac_weiyang", 0, false),
+    ("yerkapi", 1, false),
+    ("posag_peruna", 2, false),
+    ("koloseum", 3, true),
+];
+
+/// The wonders of one wonder scene (`None` for any other scene).
+fn wonder_scene_items(scene: &str) -> Option<&'static [(&'static str, i32, bool)]> {
+    match scene {
+        "wonders" => Some(&WONDERS[0..5]),
+        "wonders_b" => Some(&WONDERS[5..10]),
+        "wonders_c" => Some(&WONDERS[10..15]),
+        "wonders_d" => Some(&WONDERS[15..]),
+        _ => None,
+    }
+}
+
+/// Camera distance of the wonder scenes relative to [`object_camera`] (whose
+/// `OBJECT_ZOOM` frames 3-4 small objects 3 hexes apart).
+const WONDER_ZOOM: f64 = 0.7;
+
+/// `n` flat land hexes (meadow / plains) at least 2 apart, nearest the map
+/// centre (deterministic), for the wonder scenes.
+fn wonder_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
+    let (w, h) = (
+        i32::try_from(full.view.width).unwrap(),
+        i32::try_from(full.view.height).unwrap(),
+    );
+    let mut cand: Vec<(i32, i32)> = Vec::new();
+    for r in 2..h - 2 {
+        for q in 2..w - 2 {
+            let t = full.terrain[usize::try_from(r * w + q).unwrap()];
+            if matches!(t, vm::Terrain::Laka | vm::Terrain::Rownina) && q != 11 {
+                cand.push((q, r));
+            }
+        }
+    }
+    let (cq, cr) = (w / 2, h / 2);
+    cand.sort_by_key(|(q, r)| ((q - cq).abs() + (r - cr).abs(), *r, *q));
+    let mut out: Vec<(i32, i32)> = Vec::new();
+    for c in cand {
+        if out
+            .iter()
+            .all(|o| (o.0 - c.0).abs().max((o.1 - c.1).abs()) >= 2)
+        {
+            out.push(c);
+            if out.len() == n {
+                break;
+            }
+        }
+    }
+    assert_eq!(out.len(), n, "fixture: {n} flat hexes for wonders");
+    out
+}
+
+/// `WonderRenderer.sync` (`wonderRenderer.ts:71-112`) of `items` on `hexes`
+/// (default `ownerColorFn`, all visible) → `wonder_batches`.
+fn wonder_scene_batches(
+    full: &fixture::FullMap,
+    items: &[(&str, i32, bool)],
+    hexes: &[(i32, i32)],
+) -> Vec<MeshBatch> {
+    use civ_renderer::models::wonders::{PlacedWonder, WonderRenderOptions, WonderRenderer};
+    let w = i32::try_from(full.view.width).unwrap();
+    let grid = (0..full.terrain.len()).map(|i| {
+        let i32i = i32::try_from(i).unwrap();
+        (
+            HexCoord::new(i32i % w, i32i / w),
+            civ_renderer::view::convert::terrain(full.terrain[i]),
+        )
+    });
+    let mut r = WonderRenderer::new(grid);
+    let placed: Vec<PlacedWonder> = items
+        .iter()
+        .zip(hexes)
+        .map(|(&(id, owner_id, ruin), &(q, r))| PlacedWonder {
+            wonder_id: id.to_owned(),
+            q,
+            r,
+            owner_id,
+            ruin,
+        })
+        .collect();
+    r.sync(&placed, WonderRenderOptions::default());
+    civ_renderer::gpu::wonder_batches(&r)
+}
+
 /// Barbarian camps of the `camps` scene (`barbCamps`, `syncCampMeshes`).
 const CAMP_COUNT: usize = 2;
 
@@ -824,7 +1105,8 @@ const IMPROVEMENTS: [&str; 4] = ["farma", "kamieniolom", "droga", "kopalnia_mied
 /// overlay is not suppressed and no implicit livestock layer is added). The
 /// horse comes first: the negative test drops the first object, and leaving
 /// out the flat, low-contrast clay pit alone stays inside the frame
-/// thresholds (ROI SSIM 0.905, measured in R-CLAUDE-R3D-WEB-COMPARE-SCENY-2).
+/// thresholds (ROI SSIM 0.9018 medium / 0.9195 high, measured in
+/// R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223).
 const DEPOSITS: [vm::Nakladka; 3] = [
     vm::Nakladka::ZlozeKonia,
     vm::Nakladka::ZlozeRudy,
@@ -1044,6 +1326,51 @@ fn hex_box((q, r): (i32, i32), cam: &WebInitialCamera) -> [f64; 4] {
     bb
 }
 
+/// Hexes of the `fog_edge` scene around the corner `(w/3, h/2)` where the
+/// fixture fog (`q < w/3` visible, else `r < h/2` explored, else unknown)
+/// puts the three states together: pairs across the visible | explored,
+/// explored | unknown and visible | unknown edges.
+fn fog_edge_hexes(w: u32, h: u32) -> Vec<(i32, i32)> {
+    let (q, r) = (i32::try_from(w / 3).unwrap(), i32::try_from(h / 2).unwrap());
+    vec![
+        (q - 1, r - 2),
+        (q, r - 2),
+        (q + 1, r - 1),
+        (q + 1, r),
+        (q - 1, r + 1),
+        (q, r + 1),
+    ]
+}
+
+/// One ROI per edge band of [`fog_edge_hexes`]: the union of the prism
+/// boxes of the two hexes across the edge.
+fn fog_edge_rois(hexes: &[(i32, i32)], cam: &WebInitialCamera) -> serde_json::Value {
+    let labels = [
+        "edge_visible_explored",
+        "edge_explored_unknown",
+        "edge_visible_unknown",
+    ];
+    serde_json::Value::Array(
+        hexes
+            .chunks_exact(2)
+            .zip(labels)
+            .map(|(pair, label)| {
+                let a = hex_box(pair[0], cam);
+                let b = hex_box(pair[1], cam);
+                roi_json(
+                    label,
+                    [
+                        a[0].min(b[0]),
+                        a[1].min(b[1]),
+                        a[2].max(b[2]),
+                        a[3].max(b[3]),
+                    ],
+                )
+            })
+            .collect(),
+    )
+}
+
 /// A ROI rectangle from a screen box: padded by `ROI_PAD`, at least
 /// `ROI_MIN` wide, clamped to the frame (as [`object_rois`]).
 fn roi_json(label: &str, b: [f64; 4]) -> serde_json::Value {
@@ -1084,6 +1411,33 @@ fn label_box(batches: &[MeshBatch], label: &str, cam: &WebInitialCamera) -> [f64
     );
     assert!(bb[0] <= bb[2], "{label} drawn");
     bb
+}
+
+/// Quality preset `(renderQuality, mapDetailQuality)` of the cloud scenes
+/// per preset (`clouds_low`, `clouds_medium`; `clouds` keeps the default
+/// `mapDetailQuality: 'high'` and `WEB_COMPARE_QUALITY`).
+fn cloud_scene_preset(scene: &str) -> Option<(QualityTier, MapDetailQuality)> {
+    match scene {
+        "clouds_low" => Some((QualityTier::Low, MapDetailQuality::Low)),
+        "clouds_medium" => Some((QualityTier::Medium, MapDetailQuality::Medium)),
+        _ => None,
+    }
+}
+
+const fn web_tier(t: QualityTier) -> &'static str {
+    match t {
+        QualityTier::Low => "low",
+        QualityTier::Medium => "medium",
+        QualityTier::High => "high",
+    }
+}
+
+const fn web_detail(d: MapDetailQuality) -> &'static str {
+    match d {
+        MapDetailQuality::Low => "low",
+        MapDetailQuality::Medium => "medium",
+        MapDetailQuality::High => "high",
+    }
 }
 
 /// Cloud instances of `sky` whose screen box overlaps the frame by at least
@@ -1212,7 +1566,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     if drop_object {
         report("WEB COMPARE: negative test, first object left out of the Rust frame");
     }
-    let objects = scene == "cities" || scene == "units";
+    let objects =
+        scene == "cities" || scene == CITIES_SIZE_SCENE || unit_scene_items(&scene).is_some();
     let map_objects = MAP_OBJECT_SCENES.contains(&scene.as_str());
     // Hexes the close-up camera aims at (SCENY-2: map objects, coast,
     // selection; the clouds are measured from the start camera).
@@ -1224,6 +1579,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         flat_hexes(&full, map_object_count(&scene))
     } else if scene == "camps" {
         flat_hexes(&full, CAMP_COUNT)
+    } else if let Some(items) = wonder_scene_items(&scene) {
+        wonder_hexes(&full, items.len())
     } else if scene == "coast" {
         coast_hexes(&full, 3)
     } else if scene == "selection" {
@@ -1231,6 +1588,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         vec![s, (s.0 + 3, s.1)]
     } else if scene == "borders" {
         flat_hexes(&full, 2)
+    } else if scene == "fog_edge" {
+        fog_edge_hexes(map_w, map_h)
     } else {
         Vec::new()
     };
@@ -1250,12 +1609,21 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     } else {
         fixture::compact(&full)
     };
-    let mut terrain = build_session_terrain(&terrain_compact.compact, MapDetailQuality::High)
-        .expect("compact map");
+    // Cloud scenes per quality preset (R-CLAUDE-R3D-CHMURY-PRESET-20261223):
+    // the web `robloxLite` comes from `mapDetailQuality` only
+    // (`mapRenderStyle.ts:113-127`; low → lite, medium → lite above 3000
+    // hexes, high → full) and gives 14 or 36 clouds (`robloxCity.ts:278`).
+    let cloud_preset = cloud_scene_preset(&scene);
+    let detail = cloud_preset.map_or(MapDetailQuality::High, |p| p.1);
+    let mut terrain = build_session_terrain(&terrain_compact.compact, detail).expect("compact map");
     let (cam, cam_json) = if focus.is_empty() {
         (camera(map_w, map_h), None)
     } else {
-        let (c, j) = object_camera(map_w, map_h, &focus);
+        let (mut c, mut j) = object_camera(map_w, map_h, &focus);
+        if wonder_scene_items(&scene).is_some() {
+            c.cam_dist *= WONDER_ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
         (c, Some(j))
     };
     let mut clear = BACKGROUND.map(|v| f64::from(v) / 255.0);
@@ -1267,11 +1635,14 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // `mapRenderStyle.ts:139-146`) ↔ `QualityTier::High` + MSAA 4×;
     // `WEB_COMPARE_MSAA=0` keeps the Rust frame single-sampled (the
     // measurement before MSAA).
-    let high = std::env::var("WEB_COMPARE_QUALITY").is_ok_and(|q| q == "high");
-    let tier = if high {
-        QualityTier::High
-    } else {
-        QualityTier::Medium
+    let high = cloud_preset.map_or_else(
+        || std::env::var("WEB_COMPARE_QUALITY").is_ok_and(|q| q == "high"),
+        |p| p.0 == QualityTier::High,
+    );
+    let tier = match cloud_preset {
+        Some((t, _)) => t,
+        None if high => QualityTier::High,
+        None => QualityTier::Medium,
     };
     let mut effects = FrameEffects::web_roblox(tier, map_w, map_h);
     assert_eq!(effects.shadow.is_some(), high);
@@ -1283,9 +1654,15 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     ));
     let mut scene_json = serde_json::json!({});
     // Terrain (fog of war only in the `fog` scene).
-    let fog_sets = session_fog_sets(&compact.compact, scene == "fog").expect("fog sets");
-    let (mut batches, stats) = if scene == "fog" {
-        let fow = fog_of_war_from_sets(&fog_sets, false);
+    let fog_scene = scene == "fog" || scene == "fog_edge";
+    let fog_sets = session_fog_sets(&compact.compact, fog_scene).expect("fog sets");
+    let (mut batches, stats) = if fog_scene {
+        let mut fow = fog_of_war_from_sets(&fog_sets, false);
+        if scene == "fog_edge" && drop_object {
+            // Negative test: explored hexes drawn like visible ones (no dim).
+            report("WEB COMPARE: negative test, explored hexes undimmed in the Rust frame");
+            fow.visible = fow.explored.clone();
+        }
         let show = apply_fog_of_war(&mut terrain.scene, &fow);
         assert!(!show, "fog scene hides the ocean backdrop");
         // `scene.background = FOG_HIDDEN_COLOR`, `scene.fog = null`
@@ -1298,6 +1675,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         visible.sort();
         explored.sort();
         scene_json = serde_json::json!({ "fog": { "visible": visible, "explored": explored } });
+        if scene == "fog_edge" {
+            scene_json["roi"] = fog_edge_rois(&focus, &cam);
+            scene_json["camera"] = cam_json.clone().expect("fog_edge camera");
+        }
         let b = fog_of_war_batches(&terrain.scene, &fow, show);
         let (_, stats) = session_map_batches(&terrain);
         (b, stats)
@@ -1306,17 +1687,36 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     };
     // The web sky clouds (`addRobloxSkyDecor`, R-CLAUDE-R3D-CHMURY).
     let mut sky = session_sky_batches(&terrain);
-    if scene == "clouds" {
+    if scene == "clouds" || cloud_preset.is_some() {
         // One ROI per cloud instance in the frame; the negative test drops
-        // the first of them from the Rust frame.
-        let clouds = visible_clouds(&sky, &cam);
+        // the first of them from the Rust frame. `WEB_COMPARE_WRONG_CLOUDS=1`
+        // (negative): the Rust frame draws the clouds of the other
+        // `robloxLite` (wrong preset) and the ROIs cover both cloud sets,
+        // so the extra or missing clouds must fail.
+        let wrong = std::env::var_os("WEB_COMPARE_WRONG_CLOUDS").is_some();
+        let mut clouds = visible_clouds(&sky, &cam);
         assert!(!clouds.is_empty(), "clouds scene: a cloud in the frame");
+        if wrong {
+            report("WEB COMPARE: negative test, clouds of the other robloxLite in the Rust frame");
+            sky = sky_decor_batches(map_w, map_h, !terrain.scene.roblox_lite);
+            for c in visible_clouds(&sky, &cam) {
+                if !clouds.iter().any(|o| o.0 == c.0 && o.1 == c.1) {
+                    clouds.push(c);
+                }
+            }
+        }
         let rois: Vec<serde_json::Value> = clouds
             .iter()
             .map(|(bi, mi, bb)| roi_json(&format!("cloud@{bi}#{mi}"), *bb))
             .collect();
         scene_json = serde_json::json!({ "roi": rois });
-        if drop_object {
+        if let Some((t, d)) = cloud_preset {
+            scene_json["opts"] = serde_json::json!({
+                "renderQuality": web_tier(t),
+                "mapDetailQuality": web_detail(d),
+            });
+        }
+        if drop_object && !wrong {
             let (bi, mi, _) = clouds[0];
             if sky[bi].colors.len() == sky[bi].matrices.len() {
                 sky[bi].colors.remove(mi);
@@ -1329,7 +1729,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // no shadows; under the fog of war hidden on unknown hexes
     // (`isHidden`, `scene.ts:3256`).
     let ribbons = session_river_ribbons(&compact.compact).expect("river ribbons");
-    let river_fog = if scene == "fog" {
+    let river_fog = if fog_scene {
         RiverFog::from_sets(
             &fog_sets,
             full.view
@@ -1363,7 +1763,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         let desert = SessionObjects::new(&terrain_compact.compact)
             .expect("session objects")
             .desert;
-        let fog = (scene == "fog").then_some(&fog_sets);
+        let fog = fog_scene.then_some(&fog_sets);
         batches.extend(desert_batches(&desert, fog));
     }
     // Ocean plane + frame bars are `fog: false` in the web (`scene.ts:3029`, `:3043`).
@@ -1371,7 +1771,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .iter()
         .filter(|b| b.label.starts_with("backdrop:"))
         .collect();
-    let want_backdrop = if scene == "fog" { 0 } else { 5 };
+    let want_backdrop = if fog_scene { 0 } else { 5 };
     assert_eq!(backdrop.len(), want_backdrop, "ocean + 4 frame bars");
     assert!(backdrop.iter().all(|b| !receives_fog(b)));
     assert!(batches
@@ -1383,8 +1783,24 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         // ROI from the full object set; the negative test then drops the
         // first object from the Rust frame only.
         let (objs, mut json, hexes) = object_scene(&full, &compact.compact, &scene, &cam, 0);
-        let kind = if scene == "cities" { "city" } else { "unit" };
-        json["roi"] = object_rois(&objs, &hexes, &cam, kind);
+        let kind = if unit_scene_items(&scene).is_some() {
+            "unit"
+        } else {
+            "city"
+        };
+        // `cities-size`: the ROI covers the city MODEL only (`city:`
+        // batches, no badge / outline), so a wrong model variant is not
+        // diluted by the identical stat badge above it.
+        json["roi"] = if scene == CITIES_SIZE_SCENE {
+            let models: Vec<MeshBatch> = objs
+                .iter()
+                .filter(|b| b.label.starts_with("city:"))
+                .cloned()
+                .collect();
+            object_rois(&models, &hexes, &cam, kind)
+        } else {
+            object_rois(&objs, &hexes, &cam, kind)
+        };
         let objs = if drop_object {
             object_scene(&full, &compact.compact, &scene, &cam, 1).0
         } else {
@@ -1461,6 +1877,24 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         };
         object_batches = objs.len();
         assert!(object_batches > 0 || drop_object, "camps drawn");
+        batches.extend(objs);
+    }
+    if let Some(items) = wonder_scene_items(&scene) {
+        let all = wonder_scene_batches(&full, items, &focus);
+        scene_json = serde_json::json!({
+            "wonders": items.iter().zip(&focus).map(|(&(id, owner, ruin), &(q, r))| serde_json::json!({
+                "wonderId": id, "q": q, "r": r, "ownerId": owner, "ruin": ruin
+            })).collect::<Vec<_>>(),
+            "roi": object_rois(&all, &focus, &cam, "wonder"),
+            "camera": cam_json.clone().expect("wonders camera"),
+        });
+        let objs = if drop_object {
+            wonder_scene_batches(&full, &items[1..], &focus[1..])
+        } else {
+            all
+        };
+        object_batches = objs.len();
+        assert!(object_batches > 0, "wonders drawn");
         batches.extend(objs);
     }
     if scene == "coast" {

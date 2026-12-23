@@ -11,6 +11,7 @@ use civ_engine::domain::work_tax::{
     convert_work_pool_to_tax, serialize_pending_work_tax, tax_for_work_amount,
 };
 use serde_json::Value;
+use std::hint::black_box;
 
 const EDGE_VECTORS: &str = include_str!("p6_repin_d_work_tax_vectors/web-vectors-edge.json");
 
@@ -89,4 +90,51 @@ fn edge_serialize_pending_work_tax_bitexact() {
             assert!(same(g.0, e.0) && same(g.1, e.1), "{c}");
         }
     }
+}
+
+/// `Math.max(0, -0)` is `+0` in JS, while the zero sign of `f64::max` depends on the compiler.
+/// Collects every mismatch, so a failure lists all affected inputs instead of only the first one.
+#[test]
+fn negative_zero_inputs_give_positive_zero() {
+    let positive_zero = 0.0_f64.to_bits();
+    let mut bad: Vec<String> = Vec::new();
+    // `black_box` keeps the inputs opaque, so the runtime code path is tested, not constant folding.
+    let mut check = |label: String, got: f64| {
+        if got.to_bits() != positive_zero {
+            bad.push(format!("{label} -> {got:?}"));
+        }
+    };
+    let others = [-0.0_f64, 0.0, 0.5, 1.0, 7.0, 1e300, -0.5, -1e300];
+    for other in others {
+        for (work, rate) in [(-0.0_f64, other), (other, -0.0_f64)] {
+            let got = tax_for_work_amount(black_box(work), black_box(rate));
+            check(format!("tax({work:?}, {rate:?})"), got);
+        }
+        for enabled in [true, false] {
+            // Empty pool: nothing can remain, be spent or be gained.
+            let c = convert_work_pool_to_tax(
+                black_box(-0.0),
+                black_box(other),
+                black_box(1.0),
+                black_box(enabled),
+            );
+            let label = format!("convert(-0.0, {other:?}, 1.0, {enabled})");
+            check(format!("{label}.work_remaining"), c.work_remaining);
+            check(format!("{label}.work_spent"), c.work_spent);
+            check(format!("{label}.tax_gained"), c.tax_gained);
+            // Non-empty pool with a `-0.0` request or rate: nothing is spent or gained.
+            for (request, rate) in [(-0.0_f64, 1.0_f64), (5.0, -0.0)] {
+                let c = convert_work_pool_to_tax(
+                    black_box(other),
+                    black_box(request),
+                    black_box(rate),
+                    black_box(enabled),
+                );
+                let label = format!("convert({other:?}, {request:?}, {rate:?}, {enabled})");
+                check(format!("{label}.work_spent"), c.work_spent);
+                check(format!("{label}.tax_gained"), c.tax_gained);
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{} mismatches: {bad:#?}", bad.len());
 }

@@ -18,6 +18,7 @@ import { isWaterTerrain } from './units/setup';
 import { preservesHillRelief } from './game/relief-preserving-improvements';
 import { Nakladka, TerenBazowy } from './types/hex';
 import { CityRenderer } from './render/cities';
+import { WonderRenderer } from './render/wonderRenderer';
 import { UnitRenderer } from './render/units';
 import {
   buildTerritoryBorderGroup,
@@ -234,7 +235,10 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
   const map = w.__MAP;
   const sc = w.__SCENE ?? {};
   const canvas = document.getElementById('c') as HTMLCanvasElement;
-  const res = await buildScene(map, canvas, w.__OPTS);
+  // `opts` of the cloud scenes per preset (R-CLAUDE-R3D-CHMURY-PRESET):
+  // renderQuality + mapDetailQuality (robloxLite → 14 / 36 clouds).
+  const opts = sc.opts ? { ...(w.__OPTS ?? {}), ...sc.opts } : w.__OPTS;
+  const res = await buildScene(map, canvas, opts);
   if (sc.camera) {
     // Close-up of the cities / units scenes (R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK
     // r2): the initial buildScene pose (scene.ts:3088-3090) with camDist
@@ -253,6 +257,9 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
     const cities = new CityRenderer(res.scene, map);
     cities.sync(sc.cities, {
       playerOwnerId: 0,
+      // `cities-size` (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223): era per owner,
+      // as `_cityRenderOpts.getEra` (main.ts:2949); absent = default 1.
+      ...(sc.cityEra ? { getEra: (o: number) => sc.cityEra[String(o)] ?? 1 } : {}),
       getMapOutlineKind: (o: number) => (o === 0 ? 'player' : o === 1 ? 'war' : null),
     } as any);
     // The badge images load asynchronously (Image.onload → repaint,
@@ -300,6 +307,12 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
       res.scene.add(g);
     }
   }
+  if (sc.wonders) {
+    // syncWonderRender (main.ts:4315-4318) over placedWonderSnapshot() =
+    // sc.wonders (R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223); default
+    // ownerColorFn (OWNER_COLORS), as the Rust scene.
+    new WonderRenderer(res.scene, map).sync(sc.wonders);
+  }
   if (sc.selection) {
     // syncPlayerUnitSelectionOnMap order (main.ts:7119-7132): ring,
     // highlight, route (units.ts:6524-6684), no turn labels.
@@ -311,6 +324,17 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
   }
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');
+  // What really drew the frame: the WebGL renderer and the sample count of
+  // the canvas framebuffer of this very context (reference.mjs checks them).
+  const gl = res.renderer.getContext() as WebGL2RenderingContext;
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  w.__GL = {
+    renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
+    version: gl.getParameter(gl.VERSION),
+    samples: gl.getParameter(gl.SAMPLES),
+    antialias: gl.getContextAttributes()?.antialias ?? null,
+  };
   w.__CAM = { pos: res.camera.position.toArray(), fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

@@ -74,6 +74,7 @@
 //! hidden group is `root.visible == false`.
 
 pub mod build;
+pub mod incremental;
 pub mod input;
 
 pub use build::{
@@ -85,6 +86,7 @@ pub use build::{
     DEPOSIT_EDGE_R_ELEVATED, DEPOSIT_MAX_SCALE, DEPOSIT_TARGET_SPAN, DEPOSIT_TARGET_SPAN_ELEVATED,
     IMPROVEMENT_OWNER_COL, OVERLAY_COLLAPSE_MIN_MESHES, SURFACE_LIFT, TARASY,
 };
+pub use incremental::MapObjectsSync;
 pub use input::{nakladka, ExternalInputs, HexObjectsInput, MapObjectsInput};
 
 use crate::models::misc::HexKey;
