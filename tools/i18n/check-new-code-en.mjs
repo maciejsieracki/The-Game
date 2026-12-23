@@ -11,20 +11,35 @@
 // Usage:
 //   node tools/i18n/check-new-code-en.mjs --base <rev> [--head <rev>]
 //        [--mode warn|error] [--fallback-base <rev>] [--default-branch <rev>]
+//        [--base-candidate <ref-pattern>]... [--own-branch <name>]
 //        [--repo <dir>] [--json]
 //
 // Environment equivalents: LANG_LINT_BASE, LANG_LINT_HEAD, LANG_LINT_MODE,
-// LANG_LINT_FALLBACK_BASE, LANG_LINT_DEFAULT_BRANCH. Command-line values win
-// over the environment.
+// LANG_LINT_FALLBACK_BASE, LANG_LINT_DEFAULT_BRANCH, LANG_LINT_OWN_BRANCH.
+// Command-line values win over the environment.
 //
 // Base all zeros (a new branch or a first push) means there is no previous
-// state to diff against. The script then needs --fallback-base and lints
-// against the merge-base with it; without it, the run fails.
+// state to diff against. The script then needs --fallback-base and chooses the
+// base among the fallback and the --base-candidate refs (glob patterns for
+// git for-each-ref). The chosen base is the one whose merge-base with head is
+// closest: the candidate with the fewest commits from that merge-base to head
+// wins, so a new branch cut from a work branch is linted against that branch,
+// not against the whole default branch. A tie goes to the fallback, then to
+// the candidate that sorts first. --own-branch is never a candidate, and a
+// candidate at head itself is skipped. Without a usable candidate the fallback
+// is the base.
 //
 // Base ahead of head (a push that rewound history, or base and head swapped):
 // the range is empty, so the run exits 0 with zero in-scope lines, and the
 // result notes "base ... is ahead of head". A rewound push adds no new lines,
 // so this is not an error; the note keeps the empty result from being silent.
+//
+// Scope: git itself limits the diff to the in-scope directories and extensions
+// (SCOPE_PATHSPECS), so changes outside the scope never reach this process. A
+// rename across the scope boundary keeps both of its paths in the diff, so it
+// is still detected as a rename (renamePartnerPathspecs). The diff is written
+// to a temporary file and read line by line in chunks; it is never held as one
+// string. The exclusions are still applied in JS.
 //
 // Merges: when the range base..head contains a merge commit, the lines that
 // came in through the merge belong to the other parent, not to this range.
@@ -45,16 +60,22 @@
 // Exit codes: 0 = no hits, or hits in warn mode (default);
 //             1 = hits in error mode;
 //             2 = usage or git error (bad base, missing object, shallow
-//                 history, no merge base). An error never exits 0.
+//                 history, no merge base, diff too large or unreadable). An
+//                 error never exits 0, and it prints one line, never a stack.
 //
 // Dependency-free: Node.js 18+ and git only.
 
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const SCOPE_DIRS = ['rust-port/', 'src-tauri/', 'tools/', '.github/'];
 export const SCOPE_EXTENSIONS = ['.rs', '.ts', '.tsx', '.mjs', '.js', '.sh', '.yml'];
+// The same scope as git pathspecs, so git limits the diff to these files.
+export const SCOPE_PATHSPECS = SCOPE_DIRS.flatMap((dir) =>
+  SCOPE_EXTENSIONS.map((ext) => `:(glob)${dir}**/*${ext}`));
 
 // Every exclusion is listed here, each with its reason. Path exclusions apply
 // to a file; line exclusions apply to one added line. Data files (.json and
@@ -99,6 +120,11 @@ const POLISH_DIACRITICS = /[\u0104\u0105\u0106\u0107\u0118\u0119\u0141\u0142\u01
 const COMMENT_LINE = /^\s*(\/\/|#(?!\[)|\/\*|\*|--|<!--)/;
 const ZERO_REV = /^0+$/;
 const HUNK_HEADER = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/;
+// Bytes read per chunk when the diff file is streamed.
+const READ_CHUNK_BYTES = 1024 * 1024;
+// Output limit for git commands that print to stdout. The diff itself goes to a
+// file, so only small outputs (revisions, counts) pass through this limit.
+const GIT_OUTPUT_LIMIT_BYTES = 64 * 1024 * 1024;
 
 export class LintError extends Error {
   constructor(message) {
@@ -161,66 +187,138 @@ export function unquoteGitPath(raw) {
   return Buffer.from(out).toString('utf8');
 }
 
-// Parses `git diff --unified=0` output into added and removed lines.
-// Added lines carry the new path and removed lines the old path, so a removed
-// line is attributed to the file it was removed from (a rename or a deletion
-// included). Header lines (---/+++) are recognized only before the first hunk
-// of a file, so a content line such as `-- comment` is still read as a removed
-// line.
-export function parseUnifiedDiff(text) {
-  const added = [];
-  const removed = [];
-  let file = null;
-  let oldFile = null;
-  let newLine = 0;
-  let inHeader = false;
+const diffHeaderPath = (raw, prefix) => {
   // git appends a TAB after a path that contains a space; it is not part of
   // the name, and keeping it would drop the file from the scope. A path with
   // a quote, a backslash, a TAB or a control character is written C-quoted
   // ("...") even with core.quotePath=false, so it is unquoted first; otherwise
   // the prefix check fails and the file is skipped without a word.
-  const headerPath = (raw, prefix) => {
-    const target = unquoteGitPath(raw.replace(/\t$/, ''));
-    return target === '/dev/null' ? null : target.replace(prefix, '');
-  };
-  for (const line of text.split('\n')) {
+  const target = unquoteGitPath(raw.replace(/\t$/, ''));
+  return target === '/dev/null' ? null : target.replace(prefix, '');
+};
+
+// Returns a function that takes one line of `git diff --unified=0` output per
+// call and reports each added and each removed line through the callbacks.
+// Added lines carry the new path and removed lines the old path, so a removed
+// line is attributed to the file it was removed from (a rename or a deletion
+// included). Header lines (---/+++) are recognized only before the first hunk
+// of a file, so a content line such as `-- comment` is still read as a removed
+// line. One parser per pass: the state belongs to one walk over the diff.
+export function createDiffParser({ onAdded, onRemoved }) {
+  let file = null;
+  let oldFile = null;
+  let newLine = 0;
+  let inHeader = false;
+  return (line) => {
     if (line.startsWith('diff --git ')) {
       inHeader = true;
       file = null;
       oldFile = null;
-      continue;
+      return;
     }
     if (line.startsWith('@@')) {
       inHeader = false;
       const match = HUNK_HEADER.exec(line);
       newLine = match ? Number(match[1]) : 0;
-      continue;
+      return;
     }
     if (inHeader) {
       if (line.startsWith('--- ')) {
-        oldFile = headerPath(line.slice(4), /^a\//);
+        oldFile = diffHeaderPath(line.slice(4), /^a\//);
       } else if (line.startsWith('+++ ')) {
-        file = headerPath(line.slice(4), /^b\//);
+        file = diffHeaderPath(line.slice(4), /^b\//);
       }
-      continue;
+      return;
     }
     if (line.startsWith('+')) {
-      added.push({ file, line: newLine, text: line.slice(1) });
+      onAdded({ file, line: newLine, text: line.slice(1) });
       newLine += 1;
     } else if (line.startsWith('-')) {
-      removed.push({ file: oldFile, text: line.slice(1) });
+      onRemoved({ file: oldFile, text: line.slice(1) });
     }
+  };
+}
+
+// Parses `git diff --unified=0` output held in one string (small inputs and
+// tests). The file-based path uses createDiffParser through forEachLine.
+export function parseUnifiedDiff(text) {
+  const added = [];
+  const removed = [];
+  const feed = createDiffParser({
+    onAdded: (entry) => added.push(entry),
+    onRemoved: (entry) => removed.push(entry),
+  });
+  for (const line of text.split('\n')) {
+    feed(line);
   }
   return { added, removed };
+}
+
+// Calls onLine for every line of a file, reading it in chunks of chunkBytes, so
+// the file is never held in memory as one string. Lines are split on the byte
+// 0x0A before decoding, so a multi-byte letter split across two chunks is
+// decoded whole.
+export function forEachLine(filePath, onLine, chunkBytes = READ_CHUNK_BYTES) {
+  let fd;
+  try {
+    fd = fs.openSync(filePath, 'r');
+    const chunk = Buffer.allocUnsafe(chunkBytes);
+    let pending = Buffer.alloc(0);
+    for (;;) {
+      const bytes = fs.readSync(fd, chunk, 0, chunk.length, null);
+      if (bytes === 0) {
+        break;
+      }
+      const data = pending.length === 0
+        ? chunk.subarray(0, bytes)
+        : Buffer.concat([pending, chunk.subarray(0, bytes)]);
+      let start = 0;
+      let newline = data.indexOf(0x0a, start);
+      while (newline !== -1) {
+        onLine(data.toString('utf8', start, newline));
+        start = newline + 1;
+        newline = data.indexOf(0x0a, start);
+      }
+      pending = Buffer.from(data.subarray(start));
+    }
+    if (pending.length > 0) {
+      onLine(pending.toString('utf8'));
+    }
+  } catch (err) {
+    throw toLintError(err);
+  } finally {
+    if (fd !== undefined) {
+      fs.closeSync(fd);
+    }
+  }
+}
+
+// Maps a failure that is not a LintError to one (a string or buffer over V8's
+// limit, a missing temporary directory, a read error). The CLI then reports one
+// readable line with exit 2 and no stack trace.
+export function toLintError(err) {
+  if (err instanceof LintError) {
+    return err;
+  }
+  if (err && err.code === 'ERR_STRING_TOO_LONG') {
+    return new LintError(
+      'the diff is too large to process in one piece; narrow the range (for example a closer --base) and retry',
+    );
+  }
+  if (err && (err.code === 'ERR_BUFFER_TOO_LARGE' || err.code === 'ENOBUFS' || err.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER')) {
+    return new LintError('git output exceeded the buffer size; narrow the range and retry');
+  }
+  const detail = err && err.message ? err.message : String(err);
+  return new LintError(`unexpected failure: ${detail}`);
 }
 
 function git(repo, args) {
   const result = spawnSync('git', ['-C', repo, '-c', 'core.quotePath=false', ...args], {
     encoding: 'utf8',
-    maxBuffer: 1024 * 1024 * 1024,
+    maxBuffer: GIT_OUTPUT_LIMIT_BYTES,
   });
   if (result.error) {
-    throw new LintError(`cannot run git: ${result.error.message}`);
+    throw new LintError(`cannot run git ${args[0]}: ${result.error.message}`);
   }
   return {
     status: result.status,
@@ -249,9 +347,134 @@ function fragmentAround(text, index) {
   return text.slice(from, to).trim();
 }
 
+// Short branch name of a ref: refs/remotes/origin/x, refs/heads/x and origin/x
+// all become x.
+function branchName(ref) {
+  return ref
+    .replace(/^refs\/remotes\/origin\//, '')
+    .replace(/^refs\/heads\//, '')
+    .replace(/^origin\//, '');
+}
+
+// Full names of the refs matching any of the glob patterns, sorted.
+function listCandidateRefs(repo, patterns) {
+  const refs = new Set();
+  for (const pattern of patterns) {
+    if (pattern.startsWith('-')) {
+      throw new LintError(`base candidate "${pattern}" looks like an option, not a ref pattern`);
+    }
+    const listed = git(repo, ['for-each-ref', '--format=%(refname)', pattern]);
+    if (listed.status !== 0) {
+      throw new LintError(`cannot list base candidates matching "${pattern}": ${listed.stderr}`);
+    }
+    for (const ref of listed.stdout.split('\n')) {
+      if (ref) {
+        refs.add(ref);
+      }
+    }
+  }
+  return [...refs].sort();
+}
+
+// Zero base: the fallback (the default branch) and the candidates compete. The
+// winner has the fewest commits from its merge-base with head to head, so it is
+// the closest branch that head was cut from. Ties keep the earlier option; the
+// fallback is first. Without a usable option the fallback is chosen, and the
+// merge-base check later reports any unrelated history.
+function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns, ownBranch }) {
+  const fallbackSha = resolveCommit(repo, fallbackBase, 'fallback base');
+  const ownName = ownBranch ? branchName(ownBranch) : null;
+  const options = [{ kind: 'fallback base', label: fallbackBase, sha: fallbackSha }];
+  for (const ref of listCandidateRefs(repo, candidatePatterns)) {
+    if (ownName !== null && branchName(ref) === ownName) {
+      continue;
+    }
+    const resolved = git(repo, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+    if (resolved.status !== 0) {
+      continue;
+    }
+    const sha = resolved.stdout.trim();
+    if (sha === headSha || sha === fallbackSha) {
+      continue;
+    }
+    options.push({ kind: 'candidate base', label: ref, sha });
+  }
+
+  const measured = [];
+  for (const option of options) {
+    const mergeBase = git(repo, ['merge-base', option.sha, headSha]);
+    if (mergeBase.status !== 0 || !mergeBase.stdout.trim()) {
+      continue;
+    }
+    const base = mergeBase.stdout.trim();
+    const count = git(repo, ['rev-list', '--count', `${base}..${headSha}`]);
+    if (count.status !== 0) {
+      throw new LintError(`cannot count commits in ${base.slice(0, 12)}..${headSha.slice(0, 12)}: ${count.stderr}`);
+    }
+    measured.push({ ...option, count: Number(count.stdout.trim()) });
+  }
+
+  const best = measured.reduce((acc, option) => (acc === null || option.count < acc.count ? option : acc), null)
+    ?? { ...options[0], count: null };
+  const notes = [`base is all zeros; linting against ${best.kind} ${best.label}`];
+  if (measured.length > 1) {
+    notes.push(
+      'base options, commits from merge-base to head: ' +
+        measured.map((option) => `${option.label}=${option.count}`).join(', '),
+    );
+  }
+  return { sha: best.sha, notes };
+}
+
+// True when git's pathspec for the scope (SCOPE_PATHSPECS) selects the file.
+const inPathspec = (filePath) => SCOPE_DIRS.some((dir) => filePath.startsWith(dir))
+  && SCOPE_EXTENSIONS.includes(path.posix.extname(filePath));
+
+// Rename partners. Git detects a rename only when both of its paths are in the
+// diff, so a pathspec alone would turn a file moved across the scope boundary
+// into a new file (or a removal into a plain deletion) and change the result.
+// The name-status list of the whole range finds those renames; both paths of
+// each such rename go into the pathspec, and the result matches an unrestricted
+// diff. The list is names only, never content.
+function renamePartnerPathspecs(repo, mergeBase, headSha) {
+  const listed = git(repo, ['diff', '-M', '--name-status', '-z', '--no-color', mergeBase, headSha]);
+  if (listed.status !== 0) {
+    throw new LintError(`git diff --name-status failed: ${listed.stderr}`);
+  }
+  // With -z: "<status>\0<path>\0" for a change, "<status>\0<old>\0<new>\0" for a rename.
+  const tokens = listed.stdout.split('\0');
+  const partners = new Set();
+  for (let i = 0; i < tokens.length;) {
+    const status = tokens[i];
+    if (status === '') {
+      i += 1;
+    } else if (status.startsWith('R')) {
+      const oldPath = tokens[i + 1];
+      const newPath = tokens[i + 2];
+      if (inPathspec(oldPath) !== inPathspec(newPath)) {
+        partners.add(oldPath);
+        partners.add(newPath);
+      }
+      i += 3;
+    } else {
+      i += 2;
+    }
+  }
+  return [...partners].map((filePath) => `:(literal)${filePath}`);
+}
+
+function makeWorkDir() {
+  try {
+    return fs.mkdtempSync(path.join(os.tmpdir(), 'new-code-en-'));
+  } catch (err) {
+    throw new LintError(`cannot create a temporary directory for the diff in ${os.tmpdir()}: ${err.message}`);
+  }
+}
+
 // Lints the lines added between merge-base(base, head) and head.
 export function lintRange({
   repo = process.cwd(), base, head = 'HEAD', fallbackBase, defaultBranch,
+  baseCandidates = [], ownBranch,
 } = {}) {
   if (!base) {
     throw new LintError('--base is required (or LANG_LINT_BASE)');
@@ -262,20 +485,24 @@ export function lintRange({
   }
 
   const notes = [];
-  let baseRev = base;
-  if (ZERO_REV.test(base)) {
-    if (!fallbackBase) {
-      throw new LintError(
-        'base is all zeros (new branch or first push) and no --fallback-base was given, ' +
-          'so there is nothing to diff against',
-      );
-    }
-    notes.push(`base is all zeros; linting against fallback base ${fallbackBase}`);
-    baseRev = fallbackBase;
+  const zeroBase = ZERO_REV.test(base);
+  if (zeroBase && !fallbackBase) {
+    throw new LintError(
+      'base is all zeros (new branch or first push) and no --fallback-base was given, ' +
+        'so there is nothing to diff against',
+    );
   }
-
-  const baseSha = resolveCommit(repo, baseRev, 'base');
   const headSha = resolveCommit(repo, head, 'head');
+  let baseSha;
+  if (zeroBase) {
+    const choice = chooseZeroBase({
+      repo, headSha, fallbackBase, candidatePatterns: baseCandidates, ownBranch,
+    });
+    notes.push(...choice.notes);
+    baseSha = choice.sha;
+  } else {
+    baseSha = resolveCommit(repo, base, 'base');
+  }
 
   // The diff starts at merge-base(anchor, head). The anchor is the base, except
   // when the range holds a merge and a default branch is given: then lines
@@ -325,81 +552,98 @@ export function lintRange({
     );
   }
 
-  const diff = git(repo, [
-    'diff', '-M', '--unified=0', '--no-color', '--no-ext-diff', mergeBase, headSha,
-  ]);
-  if (diff.status !== 0) {
-    throw new LintError(`git diff failed: ${diff.stderr}`);
+  const workDir = makeWorkDir();
+  try {
+    const diffFile = path.join(workDir, 'range.diff');
+    // git limits the diff to the lint scope (plus rename partners), and
+    // --output writes it to a file instead of memory.
+    const pathspecs = [...SCOPE_PATHSPECS, ...renamePartnerPathspecs(repo, mergeBase, headSha)];
+    const diff = git(repo, [
+      'diff', '-M', '--unified=0', '--no-color', '--no-ext-diff',
+      `--output=${diffFile}`, mergeBase, headSha, '--', ...pathspecs,
+    ]);
+    if (diff.status !== 0) {
+      throw new LintError(`git diff failed: ${diff.stderr}`);
+    }
+
+    // Pass 1: lines removed from in-scope files, counted by their text. Only
+    // removals from in-scope files count, so a copy from an excluded file (for
+    // example locales/) is still a hit.
+    const removedCounts = new Map();
+    forEachLine(diffFile, createDiffParser({
+      onAdded: () => {},
+      onRemoved: (entry) => {
+        if (!entry.file || outOfScopeReason(entry.file)) {
+          return;
+        }
+        const key = entry.text.trim();
+        if (key) {
+          removedCounts.set(key, (removedCounts.get(key) ?? 0) + 1);
+        }
+      },
+    }));
+
+    // Pass 2: added lines, classified against the removal counts.
+    const scannedFiles = new Set();
+    const hits = [];
+    const allowed = [];
+    let addedLines = 0;
+    let inScopeAddedLines = 0;
+    let movedSkipped = 0;
+    let webSkipped = 0;
+    forEachLine(diffFile, createDiffParser({
+      onAdded: (entry) => {
+        addedLines += 1;
+        if (!entry.file || outOfScopeReason(entry.file)) {
+          return;
+        }
+        inScopeAddedLines += 1;
+        scannedFiles.add(entry.file);
+
+        const key = entry.text.trim();
+        if (key && (removedCounts.get(key) ?? 0) > 0) {
+          removedCounts.set(key, removedCounts.get(key) - 1);
+          movedSkipped += 1;
+          return;
+        }
+        if (!POLISH_DIACRITICS.test(entry.text)) {
+          return;
+        }
+        if (EXCLUSIONS.lines.some((entryRule) => entryRule.pattern.test(entry.text))) {
+          webSkipped += 1;
+          return;
+        }
+        const marker = EXCLUSIONS.allowMarker.exec(entry.text);
+        if (marker) {
+          allowed.push({ file: entry.file, line: entry.line, reason: marker[1] });
+          return;
+        }
+        hits.push({
+          file: entry.file,
+          line: entry.line,
+          kind: COMMENT_LINE.test(entry.text) ? 'comment' : 'code-or-literal',
+          fragment: fragmentAround(entry.text, entry.text.search(POLISH_DIACRITICS)),
+        });
+      },
+      onRemoved: () => {},
+    }));
+
+    return {
+      base: baseSha,
+      head: headSha,
+      mergeBase,
+      notes,
+      addedLines,
+      inScopeAddedLines,
+      scannedFiles: scannedFiles.size,
+      movedSkipped,
+      webSkipped,
+      allowed,
+      hits,
+    };
+  } finally {
+    fs.rmSync(workDir, { recursive: true, force: true });
   }
-
-  const { added, removed } = parseUnifiedDiff(diff.stdout);
-  // Only lines removed from in-scope files can make an added line a move. A
-  // line removed from an excluded file (locales/, for example) is a different
-  // text in code, so the copy in code is still a hit.
-  const removedCounts = new Map();
-  for (const entry of removed) {
-    if (!entry.file || outOfScopeReason(entry.file)) {
-      continue;
-    }
-    const key = entry.text.trim();
-    if (key) {
-      removedCounts.set(key, (removedCounts.get(key) ?? 0) + 1);
-    }
-  }
-
-  const scannedFiles = new Set();
-  const hits = [];
-  const allowed = [];
-  let inScopeAddedLines = 0;
-  let movedSkipped = 0;
-  let webSkipped = 0;
-
-  for (const entry of added) {
-    if (!entry.file || outOfScopeReason(entry.file)) {
-      continue;
-    }
-    inScopeAddedLines += 1;
-    scannedFiles.add(entry.file);
-
-    const key = entry.text.trim();
-    if (key && (removedCounts.get(key) ?? 0) > 0) {
-      removedCounts.set(key, removedCounts.get(key) - 1);
-      movedSkipped += 1;
-      continue;
-    }
-    if (!POLISH_DIACRITICS.test(entry.text)) {
-      continue;
-    }
-    if (EXCLUSIONS.lines.some((entryRule) => entryRule.pattern.test(entry.text))) {
-      webSkipped += 1;
-      continue;
-    }
-    const marker = EXCLUSIONS.allowMarker.exec(entry.text);
-    if (marker) {
-      allowed.push({ file: entry.file, line: entry.line, reason: marker[1] });
-      continue;
-    }
-    hits.push({
-      file: entry.file,
-      line: entry.line,
-      kind: COMMENT_LINE.test(entry.text) ? 'comment' : 'code-or-literal',
-      fragment: fragmentAround(entry.text, entry.text.search(POLISH_DIACRITICS)),
-    });
-  }
-
-  return {
-    base: baseSha,
-    head: headSha,
-    mergeBase,
-    notes,
-    addedLines: added.length,
-    inScopeAddedLines,
-    scannedFiles: scannedFiles.size,
-    movedSkipped,
-    webSkipped,
-    allowed,
-    hits,
-  };
 }
 
 const VALUE_OPTIONS = new Map([
@@ -408,6 +652,8 @@ const VALUE_OPTIONS = new Map([
   ['--mode', 'mode'],
   ['--fallback-base', 'fallbackBase'],
   ['--default-branch', 'defaultBranch'],
+  ['--base-candidate', 'baseCandidates'],
+  ['--own-branch', 'ownBranch'],
   ['--repo', 'repo'],
 ]);
 
@@ -418,6 +664,8 @@ export function parseArgs(argv, env = {}) {
     mode: env.LANG_LINT_MODE || 'warn',
     fallbackBase: env.LANG_LINT_FALLBACK_BASE,
     defaultBranch: env.LANG_LINT_DEFAULT_BRANCH,
+    ownBranch: env.LANG_LINT_OWN_BRANCH,
+    baseCandidates: [],
     repo: process.cwd(),
     json: false,
   };
@@ -435,7 +683,11 @@ export function parseArgs(argv, env = {}) {
     if (value === undefined || value.startsWith('--')) {
       throw new LintError(`${arg} needs a value`);
     }
-    opts[key] = value;
+    if (key === 'baseCandidates') {
+      opts.baseCandidates.push(value);
+    } else {
+      opts[key] = value;
+    }
     i += 1;
   }
   if (opts.mode !== 'warn' && opts.mode !== 'error') {
@@ -448,11 +700,11 @@ export function parseArgs(argv, env = {}) {
 const escapeData = (s) => s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 const escapeProperty = (s) => escapeData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
 
-// Runs the CLI and returns { exitCode, stdout, stderr } without exiting.
+// Runs the CLI and returns { exitCode, stdout, stderr } without exiting. Every
+// failure, LintError or not, returns exit code 2 with one line on stderr.
 export function runCli(argv, env = process.env) {
-  let opts;
   try {
-    opts = parseArgs(argv, env);
+    const opts = parseArgs(argv, env);
     const result = lintRange(opts);
     const level = opts.mode === 'error' ? 'error' : 'warning';
     const exitCode = result.hits.length > 0 && opts.mode === 'error' ? 1 : 0;
@@ -474,10 +726,7 @@ export function runCli(argv, env = process.env) {
       `web-citations ${result.webSkipped}; allowed ${result.allowed.length}; mode=${opts.mode}\n`;
     return { exitCode, stdout, stderr: '' };
   } catch (err) {
-    if (!(err instanceof LintError)) {
-      throw err;
-    }
-    return { exitCode: 2, stdout: '', stderr: `error: ${err.message}\n` };
+    return { exitCode: 2, stdout: '', stderr: `error: ${toLintError(err).message}\n` };
   }
 }
 

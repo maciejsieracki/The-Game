@@ -42,7 +42,12 @@ jobs:
         run: node --test tools/i18n/check-new-code-en.test.mjs
 
       # Base: the PR base commit, or the previous tip on push. On a new branch
-      # the previous tip is all zeros, so the default branch is the fallback.
+      # the previous tip is all zeros. Then the script picks the base among the
+      # default branch (the fallback) and the work-branch candidates: the one
+      # with the fewest commits from its merge-base to head. A new branch cut
+      # from a work branch is therefore linted against that branch, not against
+      # the whole default branch. OWN_BRANCH is never a candidate: on a push it
+      # is the branch being pushed, which would otherwise be the closest one.
       # --default-branch: a range that holds a merge of the default branch
       # reports only the lines this branch added, not the merged-in ones.
       # Warn mode: findings are annotations and never fail the job. A git or
@@ -55,9 +60,12 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          OWN_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           node tools/i18n/check-new-code-en.mjs \
             --mode warn \
             --base "$BASE_SHA" \
             --fallback-base "origin/$DEFAULT_BRANCH" \
-            --default-branch "origin/$DEFAULT_BRANCH"
+            --default-branch "origin/$DEFAULT_BRANCH" \
+            --base-candidate 'refs/remotes/origin/rust-port-wip/civ3-*' \
+            --own-branch "$OWN_BRANCH"

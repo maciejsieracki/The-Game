@@ -9,7 +9,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EXCLUSIONS, outOfScopeReason, parseUnifiedDiff, unquoteGitPath } from './check-new-code-en.mjs';
+import {
+  EXCLUSIONS, LintError, forEachLine, outOfScopeReason, parseUnifiedDiff, toLintError, unquoteGitPath,
+} from './check-new-code-en.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(HERE, 'check-new-code-en.mjs');
@@ -563,4 +565,151 @@ test('scope: a path with a space is still scanned (git TAB after the name)', () 
   assert.equal(json.inScopeAddedLines, 2);
   assert.equal(json.hits.length, 1);
   assert.equal(json.hits[0].file, 'tools/sub dir/a.mjs');
+});
+
+// R6-1: the diff is read in chunks, and git limits it to the lint scope.
+
+test('R6-1 streaming: forEachLine yields the same lines for every chunk size, multi-byte letters included', () => {
+  const dir = tempDir('new-code-en-chunks-');
+  const file = path.join(dir, 'range.diff');
+  const text = `+// Obs\u0142uga gracza\n${'y'.repeat(40)}\n\n-old \u00F3\n+last line without newline`;
+  writeFileSync(file, text);
+  const expected = text.split('\n');
+  for (const chunkBytes of [1, 2, 3, 7, 64, 1024]) {
+    const lines = [];
+    forEachLine(file, (line) => lines.push(line), chunkBytes);
+    assert.deepEqual(lines, expected, `chunk size ${chunkBytes}`);
+  }
+});
+
+test('R6-1 rename partners: a file moved in from outside the scope is still a rename, not new code', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'gra/legacy.ts': PL_COMMENT + CLEAN_JS }, 'base');
+  commit(repo, { 'rust-port/legacy.ts': PL_COMMENT + CLEAN_JS }, 'move gra file into the port', ['gra/legacy.ts']);
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.hits.length, 0);
+  assert.equal(json.inScopeAddedLines, 0);
+});
+
+test('R6-1 rename partners: a file moved out of scope keeps its unchanged lines as removals, so a copy in code is a hit', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/old.mjs': PL_COMMENT + CLEAN_JS }, 'base');
+  commit(repo, {
+    'docs/old.mjs': PL_COMMENT + CLEAN_JS,
+    'tools/new.mjs': CLEAN_JS + PL_COMMENT,
+  }, 'move tools file out of scope, copy its Polish line into code', ['tools/old.mjs']);
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.exitCode, 0);
+  assert.deepEqual(json.hits.map((hit) => [hit.file, hit.line]), [['tools/new.mjs', 2]]);
+  assert.equal(json.movedSkipped, 0);
+});
+
+// R6-2: a new branch is linted against the closest candidate, not always the default branch.
+
+test('R6-2 zero base: the candidate with the fewest commits to head wins over the fallback', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-old']);
+  const wipTip = commit(repo, { 'tools/wip.mjs': CLEAN_JS }, 'wip tip');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
+
+  const json = lintJson(repo, [
+    '--base', ZERO_SHA, '--fallback-base', 'main',
+    '--base-candidate', 'refs/heads/rust-port-wip/civ3-*',
+  ]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.mergeBase, wipTip);
+  assert.deepEqual(json.hits.map((hit) => [hit.file, hit.line]), [['tools/feature.mjs', 2]]);
+  assert.match(json.notes[0], /linting against candidate base refs\/heads\/rust-port-wip\/civ3-old/);
+  assert.match(json.notes[1], /main=2, refs\/heads\/rust-port-wip\/civ3-old=1/);
+});
+
+test('R6-2 zero base: the fallback wins when it is closer than every candidate', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['branch', 'rust-port-wip/civ3-older', root]);
+  const mainTip = commit(repo, { 'tools/b.mjs': CLEAN_JS }, 'main tip');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
+
+  const json = lintJson(repo, [
+    '--base', ZERO_SHA, '--fallback-base', 'main',
+    '--base-candidate', 'refs/heads/rust-port-wip/civ3-*',
+  ]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.mergeBase, mainTip);
+  assert.match(json.notes[0], /linting against fallback base main/);
+  assert.equal(json.hits.length, 1);
+});
+
+test('R6-2 zero base: on a tie in commit count the fallback is chosen', () => {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-tie']);
+  commit(repo, { 'tools/tie.mjs': CLEAN_JS }, 'candidate commit');
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
+
+  const json = lintJson(repo, [
+    '--base', ZERO_SHA, '--fallback-base', 'main',
+    '--base-candidate', 'refs/heads/rust-port-wip/civ3-*',
+  ]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.mergeBase, root);
+  assert.match(json.notes[0], /linting against fallback base main/);
+  assert.equal(json.hits.length, 1);
+});
+
+test('R6-2 zero base: the branch being pushed is never a candidate, even when it is the closest', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-other']);
+  const other = commit(repo, { 'tools/other.mjs': CLEAN_JS }, 'other tip');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-own']);
+  const own = commit(repo, { 'tools/own.mjs': CLEAN_JS }, 'own tip, the branch being pushed');
+  git(repo, ['checkout', '-q', '-b', 'feature']);
+  commit(repo, { 'tools/feature.mjs': CLEAN_JS + PL_COMMENT }, 'feature hit');
+
+  const args = ['--base', ZERO_SHA, '--fallback-base', 'main', '--base-candidate', 'refs/heads/rust-port-wip/civ3-*'];
+  const without = lintJson(repo, args);
+  assert.equal(without.mergeBase, own, 'without --own-branch the closest candidate is the own branch');
+
+  const withOwn = lintJson(repo, [...args, '--own-branch', 'rust-port-wip/civ3-own']);
+  assert.equal(withOwn.exitCode, 0);
+  assert.equal(withOwn.mergeBase, other);
+  assert.deepEqual(withOwn.hits.map((hit) => hit.file), ['tools/feature.mjs']);
+});
+
+// R6-3: any other failure ends as one readable line with exit 2, never a stack trace.
+
+test('R6-3 errors: a string-length failure becomes a LintError with a readable message', () => {
+  const tooLong = Object.assign(
+    new RangeError('Cannot create a string longer than 0x1fffffe8 characters'),
+    { code: 'ERR_STRING_TOO_LONG' },
+  );
+  const mapped = toLintError(tooLong);
+  assert.ok(mapped instanceof LintError);
+  assert.match(mapped.message, /too large/);
+
+  const lintError = new LintError('kept as it is');
+  assert.equal(toLintError(lintError), lintError);
+  const other = toLintError(new TypeError('boom'));
+  assert.ok(other instanceof LintError);
+  assert.equal(other.message, 'unexpected failure: boom');
+});
+
+test('R6-3 errors: a failure while preparing the diff exits 2 with one line and no stack trace', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'hit');
+  const run = spawnSync(process.execPath, [SCRIPT, '--repo', repo, '--base', base], {
+    encoding: 'utf8',
+    env: { ...process.env, TMPDIR: path.join(repo, 'no-such-dir') },
+  });
+  assert.equal(run.status, 2);
+  assert.equal(run.stdout, '');
+  assert.match(run.stderr, /^error: cannot create a temporary directory for the diff/);
+  assert.equal(run.stderr.trim().split('\n').length, 1, 'one line only, no stack');
 });
