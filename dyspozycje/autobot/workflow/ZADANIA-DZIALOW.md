@@ -225,7 +225,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 26. MARSZ-STOP-MGLA — [HAIKU/high] zatrzymanie marszu na granicy mgły jak web + powód zatrzymania w PlayerMoveRecord (po D6-23). (uwaga D2-3)
 27. AUDYT-MECHANIKI-GRACZA — [HAIKU/high] co z listy D2-21 już jest w porcie, szkice dispatchów.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-audyt-mechaniki-gracza-fc@19ee1749f
 28. AUTO-EKSPLORACJA — [HAIKU/high] auto-eksploracja jednostek jak web (z D2-21).
-29. PRODUKCJA-REKRUTACJA-GRACZA — [HAIKU/high] produkcja i rekrutacja gracza (po poz. 17).
+29. PRODUKCJA-REKRUTACJA-GRACZA — [HAIKU/high] produkcja i rekrutacja gracza (po poz. 17).  ▶ W TOKU 2026-12-23 14:05 UTC R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (część a: komendy kolejki budowy, runda 1/5)
 30. BUNT-MIASTA — [HAIKU/high] bunt miasta jak web.
 31. NAGRODY-Z-WIOSEK — [HAIKU/high] nagrody z wiosek jak web.
 32. UKONCZENIE-CUDU — [HAIKU/high] zdarzenie ukończenia cudu.
