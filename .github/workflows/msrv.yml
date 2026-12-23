@@ -87,6 +87,9 @@ jobs:
       # bridge.rs is compiled into this test target via #[path]; it is the
       # MSRV-sensitive file (allocate_session_generation). Other test targets are
       # verified on stable by rust-engine.yml.
+      # Deliberately outside this gate (decision D3): `--all-targets` on 1.88 fails
+      # with E0716 in tests/p6_forced_war_g2.rs:151. The gate covers the library
+      # code and bridge_contract only; that test file is not MSRV-checked.
       - name: Check bridge contract target
         run: cargo check --locked --test bridge_contract
 
@@ -131,6 +134,10 @@ jobs:
       - name: Install Rust 1.88.0 (common port MSRV)
         uses: dtolnay/rust-toolchain@1.88.0
 
+      # ordered-float is pinned to 5.4.0 in src-tauri/Cargo.lock (decision D4).
+      # 5.5.1 requires rustc 1.90 and is pulled in only by wgpu-hal under the
+      # gpu3d feature. If the pin is raised, the gpu3d check below fails on 1.88
+      # with the "requires rustc 1.90 or newer" error from cargo.
       - name: Check default features
         run: cargo check --locked
 
