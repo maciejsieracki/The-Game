@@ -1,5 +1,6 @@
 # K7 — próba jakości EN: 100 kluczy, ziarno 20261223 (mulberry32), losowanie z 4603 kluczy wspólnych en/pl (bez data.ftl)
 # Kolumny: nr, klucz, PL, EN, werdykt (OK = sens i termin zgodne z PL; uwaga = opis niżej). Wynik: 0 błędów sensu, 1 luźne oddanie idiomu, 1 wątpliwy termin, reszta pisowni/stylu.
+# Algorytm (odtwarzalny; sprawdzony skryptem na tym pliku, 100/100 kluczy w kolejności): populacja = klucze obecne w en i pl bez data.ftl (4603), posortowane domyślnym sortowaniem JS (Array.prototype.sort, porządek kodów UTF-16); tasowanie Fisher-Yates od końca (dla i = n-1 … 1: j = floor(r·(i+1)), zamiana a[i] ↔ a[j]); r z generatora mulberry32 o ziarnie 20261223 (standardowa postać, r w [0,1)); próba = pierwsze 100 pozycji po tasowaniu, nr = kolejność losowania.
 1	k08e-karty-a-ulamek	PL: Ułamek	EN: Fraction	WERDYKT: OK
 2	hsh-continue	PL: Kliknij aby kontynuować	EN: Click to continue	WERDYKT: OK
 3	uar-kara-od-tylu	PL: Kara od tyłu	EN: Rear penalty	WERDYKT: OK

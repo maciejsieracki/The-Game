@@ -10,11 +10,13 @@
 #   punctMismatch        32   końcowa interpunkcja/skrót różni się (np. 'civs' vs 'cyw.', 'pcs' vs 'szt.', 'Hap.' vs 'Sz') — styl, bez zmian
 #   noPlTwin            104   tylko data.ftl (zamierzone)
 #   polski cudzysłów „  8 wystąpień / 7 linii / 2 pliki PRZED -> 0 PO (K8, zamieniony na “)
+#   polski cudzysłów «  3 wystąpienia / 3 linie / 2 pliki PRZED -> 1 PO (bmhd-zaloz-pierwsze-miasto-wybierz: «Found city» zamieniony na “Found city”); 2 KANDYDATY (sld-overwrite-1, bmhd-technologia), patrz niżej
 #   odwrotny ukośnik \" 1 PRZED -> 0 PO (K8, ui-panels2.ftl:52)
 #
 # Przegląd identicalToPl (61): zaakceptowane jako angielskie słowa lub zrozumiałe skróty, poza:
 #   KANDYDAT urcd-mln = mln (ui-misc3.ftl:16): polski skrót 'mln' (milion) w EN; propozycja 'M' / 'mn' — decyzja terminologii.
 #   KANDYDAT skróty PN / PW / ETA bez rozwinięcia w EN (spr-pn, ttvw-pn, shhd-pn, edpl-pn-2, ttvw-kosztcelu-pn, dabe-pw, dabe-pw-rel, dddy-pw, dtbt-pw, dtbt-1-pw): te same w PL; właściciel rozstrzyga, czy EN ma własny skrót.
+#   KANDYDAT « (sld-overwrite-1 w en/ui-panels.ftl:115, bmhd-technologia w en/ui-panels2.ftl:55): zamykające » nie jest w locales, tylko w kodzie (src/ui/saveLoadDialog.ts:330 `${existing.label}»?`, src/ui/buildModeHud.ts:710 `+ '»'`). Zamiana samego « na “ w EN dałaby „…” niesparowane z » z kodu, więc wymaga zmiany src/ (poza allowlistą) i decyzji, jak EN ma cytować w kodzie wspólnym z PL. Decyzja właściciela.
 #   ZAAKCEPTOWANE: language-name-pl = Polski (nazwa własna w swoim języku, celowo).
 #
 # Lista punctMismatch (32) i reszta kategorii — w sekcjach poniżej (generowane, bez ręcznej edycji).

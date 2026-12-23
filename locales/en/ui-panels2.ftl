@@ -16,7 +16,7 @@ bmhd-tryb-budowy-wybierz-ulepszenie = BUILD MODE — choose an improvement, clic
 bmhd-wyjdz = Exit
 bmhd-zaloz-miasto-kliknij-podswietl = FOUND A CITY — click a highlighted hex (ESC = exit)
 bmhd-cud-swiata-kliknij-hex = WORLD WONDER — click a hex in your territory (ESC = exit)
-bmhd-zaloz-pierwsze-miasto-wybierz = FOUND YOUR FIRST CITY — choose «Found city» in the panel
+bmhd-zaloz-pierwsze-miasto-wybierz = FOUND YOUR FIRST CITY — choose “Found city” in the panel
 bmhd-tryb-budowy-wybierz-ulepszenie-2 = BUILD MODE — choose an improvement or wonder, click a hex (ESC = exit)
 bmhd-miasto = City
 bmhd-zaloz-nowe-miasto = Found a new city

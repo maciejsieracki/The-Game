@@ -23,6 +23,8 @@ export const EXCEPTIONS = JSON.parse(readFileSync(new URL('./i18n-parity.excepti
 /** CLDR plural categories a count selector must cover in each language. */
 export const REQUIRED_PLURALS = { pl: ['one', 'few', 'many', 'other'], en: ['one', 'other'] };
 const PLURAL_CATEGORIES = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
+/** A selector key that is an exact number, e.g. `[1]`; it matches one value and names no CLDR category. */
+const NUMERIC_KEY = /^-?\d+(\.\d+)?$/;
 /** Only English has `data.ftl`: Polish shows the Rust catalog data as it is, so these keys have no pl twin. */
 const DATA_FILE = 'data.ftl';
 const LANGS = ['en', 'pl'];
@@ -161,9 +163,17 @@ export function checkParity(root = LOCALES, exceptions = EXCEPTIONS) {
             violations.push(`K2 ${lang}:${id}: wariant [${keyName(v.key)}] ma zmienne {${sorted(varsOf(v.value))}}, domyślny {${def}}`);
           }
         }
-        // A count selector names CLDR categories; `[1] … *[other]` matches exact numbers and has no category rule.
+        // A count selector names CLDR categories. `[1] … *[other]` matches exact numbers only and names no category:
+        // it breaks K2 unless an exception with a reason names it (`<lang>:<id>:numeric`), so the exception is visible.
         const keys = s.variants.map((v) => keyName(v.key));
-        if (!keys.some((k) => PLURAL_CATEGORIES.has(k) && k !== 'other')) continue;
+        const categorical = keys.some((k) => PLURAL_CATEGORIES.has(k) && k !== 'other');
+        if (!categorical) {
+          if (!keys.some((k) => NUMERIC_KEY.test(k))) continue;
+          const ex = `${lang}:${id}:numeric`;
+          if (exceptions[ex] !== undefined) used.add(ex);
+          else violations.push(`K2 ${lang}:${id}: selektor liczbowy [${keys.join(', ')}] bez kategorii CLDR (wymagane: ${REQUIRED_PLURALS[lang].join(', ')})`);
+          continue;
+        }
         for (const cat of REQUIRED_PLURALS[lang]) {
           if (keys.includes(cat)) continue;
           const ex = `${lang}:${id}:${cat}`;
@@ -288,6 +298,14 @@ test('mutation: a missing CLDR category in pl is reported (K2)', () => {
   try {
     const v = checkParity(dir);
     assert.ok(v.some((x) => x.startsWith('K2 pl:units-count: brak kategorii liczebnikowej [few]')), v.join('\n'));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('mutation: a numeric-only count selector without an exception is reported (K2)', () => {
+  const dir = mutated((d) => edit(d, 'pl', 'common.ftl', (s) => `${s}probe-num = { $n ->\n    [1] jeden\n   *[other] inne\n  }\n`));
+  try {
+    const v = checkParity(dir);
+    assert.ok(v.some((x) => x.startsWith('K2 pl:probe-num: selektor liczbowy')), v.join('\n'));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
