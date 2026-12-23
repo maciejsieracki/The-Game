@@ -199,7 +199,10 @@ urc-more-aria = Increase the number of recruited units
 urc-more = Increase the number of units
 urc-needs-engine = Requires the engine to provide onPurchaseUnit
 urc-no-gold = Not enough gold (
-urc-buy-many = Recruit { $q } units for { $cost } from the treasury
+urc-buy-many = Recruit { $q } { $qNum ->
+    [one] unit
+   *[other] units
+  } for { $cost } from the treasury
 urc-buy = Recruit for { $cost } from the treasury
 urc-recruit = Recruit
 

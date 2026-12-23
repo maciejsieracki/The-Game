@@ -14,9 +14,15 @@ import { getFieldPower } from './bridgeTypes.ts';
 import { LocalizedError } from './localizedError.ts';
 
 /** `GetFieldPower` contract error (wrong response shape, missing or foreign id); texts `err-field-power-*`. */
+/** Biernik liczby „jednostka” (1 jednostkę / 2–4 jednostki / 5+ jednostek), tak jak klucz err-field-power-count w locales/pl. */
+const jednostekBiernik = (n: number): string => {
+  const c = new Intl.PluralRules('pl').select(n);
+  return c === 'one' ? 'jednostkę' : c === 'few' ? 'jednostki' : 'jednostek';
+};
+
 export class FieldPowerError extends LocalizedError {
   readonly code = 'FIELD_POWER_INVALID';
-  constructor(message: string, textKey: string, textArgs: Record<string, string> = {}) {
+  constructor(message: string, textKey: string, textArgs: Record<string, string | number> = {}) {
     super(message, textKey, textArgs);
     this.name = 'FieldPowerError';
   }
@@ -67,8 +73,8 @@ export function decodeFieldPowerResponse(response: unknown, requestedIds: readon
   const rawUnits: unknown[] = raw.units;
   if (rawUnits.length !== requestedIds.length) {
     throw new FieldPowerError(
-      `fieldPower: żądano ${requestedIds.length} jednostek, silnik zwrócił ${rawUnits.length}.`,
-      'err-field-power-count', { asked: String(requestedIds.length), got: String(rawUnits.length) },
+      `fieldPower: żądano ${requestedIds.length} ${jednostekBiernik(requestedIds.length)}, silnik zwrócił ${rawUnits.length}.`,
+      'err-field-power-count', { asked: String(requestedIds.length), askedNum: requestedIds.length, got: String(rawUnits.length) },
     );
   }
   const units: UnitFieldPowerDto[] = rawUnits.map((entry, i) => {

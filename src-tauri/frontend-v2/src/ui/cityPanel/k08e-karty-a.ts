@@ -164,7 +164,7 @@ export function buildTopBarLudnoscDetailCard(
   appendDetailSection(card, t('k08e-karty-a-co-widzisz-na-pasku-2'));
   const g0 = appendDetailGrid(card);
   gridDetailRow(g0, /*q'*/`${t('k08e-karty-a-duza-liczba')} 👥`, `${city.population} — ${t('k08e-karty-a-obywatele-sloty-tego-miasta')}`);
-  gridDetailRow(g0, t('k08e-karty-a-ludnosc-absolutna'), `${t('k08e-karty-a-osobrazem-osob', { osobRazem: String(formatManpowerCompact(osobRazem)) })}`);
+  gridDetailRow(g0, t('k08e-karty-a-ludnosc-absolutna'), `${t('k08e-karty-a-osobrazem-osob', { osobRazem: String(formatManpowerCompact(osobRazem)), osobRazemNum: osobRazem })}`);
   gridDetailRow(g0, t('k08e-karty-a-epoka-2'), String(epoch));
   gridDetailRow(g0, t('k08e-karty-a-wzrost'), bd ? `${bd.total}%` : '—');
 
@@ -197,7 +197,7 @@ export function buildTopBarLudnoscDetailCard(
     // view.bilansLokalny — otherwise this view mixed a clamped WZROST% with a raw food balance.
     gridDetailRow(g1, t('k08e-karty-a-bilans-zywnosci'), `${signed(foodSplit.total)} 🍞/t`);
     if (view.atPopCap) {
-      gridDetailRow(g1, t('k08e-karty-a-limit'), `${t('k08e-karty-a-max-popcapaktualny-mieszkancow', { popCapAktualny: String(view.popCapAktualny) })}`);
+      gridDetailRow(g1, t('k08e-karty-a-limit'), `${t('k08e-karty-a-max-popcapaktualny-mieszkancow', { popCapAktualny: String(view.popCapAktualny), popCapAktualnyNum: view.popCapAktualny })}`);
     }
   }
 

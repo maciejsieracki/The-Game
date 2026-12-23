@@ -143,7 +143,7 @@ export function appendPodzialPracyInfo(
   info.appendChild(rowBud);
 
   const rowPool = el('div', 'psi-row');
-  const poolTip = `${valueLabel(constStr('PODZIAL_PRACY_PULA_TIP'))} ${t('k06b-jednostki-zapas-calej-cywilizacji-pool', { pool: String(pool) })}`;
+  const poolTip = `${valueLabel(constStr('PODZIAL_PRACY_PULA_TIP'))} ${t('k06b-jednostki-zapas-calej-cywilizacji-pool', { pool: String(pool), poolNum: pool })}`;
   rowPool.innerHTML =
     `<span class="psi-lbl">${psiRowLabel('chip-crate', valueLabel(constStr('PODZIAL_PRACY_PULA_LBL_PELNA')), poolTip)}</span>` +
     `<span class="psi-val blue">${praca ? `${signed(praca.doPuli)} (${praca.pctPuli}%)` : '—'}` +

@@ -85,7 +85,7 @@ export function buildGrowthProgressTooltipCardK(
     gridDetailRow(
       g,
       tx('kcs-tempo'),
-      `${tx('kcs-gainslots-obywatela-t-gainpeop', { gainSlots: String(fmtDecPl(gainSlots)), gainPeople: String(formatManpowerCompact(gainPeople)) })}`,
+      `${tx('kcs-gainslots-obywatela-t-gainpeop', { gainSlots: String(fmtDecPl(gainSlots)), gainSlotsNum: gainSlots, gainPeople: String(formatManpowerCompact(gainPeople)) })}`,
     );
   }
   const note = el('div', 'dc-note');
@@ -464,7 +464,7 @@ export function buildHandelDetailCardK(view: CityView | null, input: HandelDetai
     `${tx('kcs-zbierz-daninalblacc-ze-wszystk', { daninaLblAcc: String(daninaLblAcc) })}`,
     maTargowisko ? tx('kcs-targowisko-zwieksza-dochod-ze') : tx('kcs-bez-targowiska-szlaki-nie'),
     aktywneTrasyCount > 0
-      ? `${tx('kcs-trasy-handlowe-z-budynkiem', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
+      ? `${tx('kcs-trasy-handlowe-z-budynkiem', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount), aktywneTrasyCounNum: aktywneTrasyCount })}`
       : tx('kcs-bez-aktywnych-tras-handlowych'),
     `${tx('kcs-odejmij-korupcje-dzis-staly', { HANDEL_KORUPCJA_: String(HANDEL_KORUPCJA_PCT_PLACEHOLDER) })}; ${tx('kcs-docelowo-dystans-miasta-cap')}`,
     `${tx('kcs-jesli-bramka-mennica-waluta', { mennicaMnoznikTx: String(mennicaMnoznikTxt) })}`,

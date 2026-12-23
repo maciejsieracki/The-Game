@@ -359,6 +359,7 @@ async function boot(): Promise<void> {
         width: String(state.map.width),
         height: String(state.map.height),
         count: typeof state.map.tileCount === 'number' ? String(state.map.tileCount) : t('session-map-count-missing'),
+        countNum: typeof state.map.tileCount === 'number' ? state.map.tileCount : Number.NaN,
       })
       : t('session-map-missing'));
     // Gracz bez miasta (web `isAwaitingFirstPlayerCity`): akcja zakłada stolicę na heksie zaznaczonym kliknięciem

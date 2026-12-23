@@ -97,7 +97,12 @@ kcs-1-obywatela = / 1 obywatela
 kcs-skala-absolutna = Skala absolutna
 kcs-fracpeople-osobnaobywatela-os = ≈ { $fracPeople } / { $osobNaObywatela } os.
 kcs-tempo = Tempo
-kcs-gainslots-obywatela-t-gainpeop = +{ $gainSlots } obywatela/t (≈ +{ $gainPeople }/t)
+kcs-gainslots-obywatela-t-gainpeop = +{ $gainSlots } { $gainSlotsNum ->
+    [one] obywatel/t
+    [few] obywateli/t
+    [many] obywateli/t
+   *[other] obywatela/t
+  } (≈ +{ $gainPeople }/t)
 kcs-ulamek-ponizej-1-zostaje = Ułamek poniżej 1 zostaje w buforze (wzrostUlamkowy) i sumuje się co turę — tylko gdy miasto jest nakarmione.
 kcs-brak-wzrostu-przy-glodzie = Brak wzrostu przy głodzie — bufor nie rośnie, dopóki bilans nie zostanie pokryty z magazynu centralnego.
 kcs-zdrowie-szczegoly = Zdrowie — szczegóły
@@ -202,7 +207,12 @@ kcs-algorytm-podzialu-daninalblgen = Algorytm podziału { $daninaLblGen } (cityY
 kcs-zbierz-daninalblacc-ze-wszystk = Zbierz { $daninaLblAcc } ze wszystkich obrabianych pól + centrum miasta.
 kcs-targowisko-zwieksza-dochod-ze = Targowisko zwiększa dochód ze szlaków; przychód ten trafia w całości do skarbca poza podatkiem miejskim.
 kcs-bez-targowiska-szlaki-nie = Bez Targowiska — szlaki nie otrzymują premii Targowiska.
-kcs-trasy-handlowe-z-budynkiem = Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } aktywnych — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).
+kcs-trasy-handlowe-z-budynkiem = Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->
+    [one] aktywna
+    [few] aktywne
+    [many] aktywnych
+   *[other] aktywnej
+  } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).
 kcs-bez-aktywnych-tras-handlowych = Bez aktywnych tras handlowych z budynkiem — brak premii do handelBrutto.
 kcs-odejmij-korupcje-dzis-staly = Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto
 kcs-docelowo-dystans-miasta-cap = docelowo: dystans, miasta, cap) → handelNetto.
@@ -233,8 +243,18 @@ k04b-queue-kup = Kup
 k04b-queue-wymaga-wpiecia-onpurchasebuild = Wymaga wpiecia onPurchaseBuilding przez silnik
 k04b-queue-najpierw-spelnij-wymagania-bud = Najpierw spełnij wymagania budowy
 k04b-queue-za-malo-zlota-skarb = Za malo zlota ({ $skarb }/{ $goldKoszt })
-k04b-queue-kup-natychmiast-za-goldkoszt = Kup natychmiast za { $goldKoszt } złota (×2 kosztu Pracy)
-k04b-queue-dodaj-do-kolejki-koszt = Dodaj do kolejki · { $koszt } pracy
+k04b-queue-kup-natychmiast-za-goldkoszt = Kup natychmiast za { $goldKoszt } { $goldKosztNum ->
+    [one] złoto
+    [few] złota
+    [many] złota
+   *[other] złota
+  } (×2 kosztu Pracy)
+k04b-queue-dodaj-do-kolejki-koszt = Dodaj do kolejki · { $koszt } { $kosztNum ->
+    [one] praca
+    [few] pracy
+    [many] pracy
+   *[other] pracy
+  }
 k04b-queue-brakuje-w-magazynie = Brakuje w magazynie:
 k04b-queue-nie-spelniono-wymagan-budowy = Nie spełniono wymagań budowy — najedź po szczegóły
 
@@ -270,7 +290,12 @@ k04c-kultura-udzial-kultury-wlasciciela = Udział kultury właściciela
 k04c-kultura-suma-kultury = Suma kultury
 k04c-kultura-przyrost = Przyrost
 k04c-kultura-zasieg-granic = Zasięg granic
-k04c-kultura-borderradius-pierscieni = +{ $borderRadius } pierścieni
+k04c-kultura-borderradius-pierscieni = +{ $borderRadius } { $borderRadiusNum ->
+    [one] pierścień
+    [few] pierścienie
+    [many] pierścieni
+   *[other] pierścienia
+  }
 k04c-kultura-nastepny-prog = Następny próg
 k04c-kultura-pkt-kultury = pkt kultury
 k04c-kultura-maksymalny-zasieg = Maksymalny zasięg
@@ -407,7 +432,12 @@ k04c-wyzywienie-lokalnie-produkcja-zywnosci-mi = Lokalnie: produkcja żywności 
 k04c-wyzywienie-ludnosc-miasta = Ludność miasta
 k04c-wyzywienie-obywatele-sloty = Obywatele (sloty)
 k04c-wyzywienie-ludnosc-absolutna = Ludność absolutna
-k04c-wyzywienie-ludnoscabsolutna-osob = ≈ { $ludnoscAbsolutna } osób
+k04c-wyzywienie-ludnoscabsolutna-osob = ≈ { $ludnoscAbsolutna } { $ludnoscAbsolutnaNum ->
+    [one] osoba
+    [few] osoby
+    [many] osób
+   *[other] osoby
+  }
 k04c-wyzywienie-skala-epoki = Skala epoki
 k04c-wyzywienie-1-obywatel = 1 obywatel =
 k04c-wyzywienie-bilans-lokalny-to-miasto = Bilans lokalny (to miasto)
@@ -608,7 +638,12 @@ k04d-kultura-stan-miasta-silnik = Stan miasta (silnik)
 k04d-kultura-suma-kultury = Suma kultury
 k04d-kultura-przyrost = Przyrost
 k04d-kultura-granice = Granice
-k04d-kultura-borderradius-pierscieni-wokol = +{ $borderRadius } pierścieni wokół miasta
+k04d-kultura-borderradius-pierscieni-wokol = +{ $borderRadius } { $borderRadiusNum ->
+    [one] pierścień
+    [few] pierścienie
+    [many] pierścieni
+   *[other] pierścienia
+  } wokół miasta
 k04d-kultura-skad-bierze-sie-kultura = Skąd bierze się kultura
 k04d-kultura-plony-budynki = Plony + budynki
 k04d-kultura-teatr-swiatynia-cuda-patrz = Teatr, Świątynia, cuda — patrz karta miasta.
@@ -671,7 +706,12 @@ k04d-zycie-co-widzisz-na-pasku-2 = Co widzisz na pasku
 k04d-zycie-duza-liczba = Duża liczba
 k04d-zycie-obywatele-sloty-tego-miasta = obywatele (sloty) tego miasta
 k04d-zycie-ludnosc-absolutna = Ludność absolutna
-k04d-zycie-osobrazem-osob = ≈ { $osobRazem } osób
+k04d-zycie-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
+    [one] osoba
+    [few] osoby
+    [many] osób
+   *[other] osoby
+  }
 k04d-zycie-epoka = Epoka
 k04d-zycie-wzrost-ludnosci-2 = Wzrost ludności
 k04d-zycie-wyzywienie = Wyżywienie
@@ -685,7 +725,12 @@ k04d-zycie-w-tej-turze = w tej turze
 k04d-zycie-za = za ≈
 k04d-zycie-bilans-zywnosci = Bilans żywności
 k04d-zycie-limit = Limit
-k04d-zycie-max-popcapaktualny-mieszkancow = max { $popCapAktualny } mieszkańców
+k04d-zycie-max-popcapaktualny-mieszkancow = max { $popCapAktualny } { $popCapAktualnyNum ->
+    [one] mieszkaniec
+    [few] mieszkańców
+    [many] mieszkańców
+   *[other] mieszkańca
+  }
 k04d-zycie-zdrowie-wplyw-na-wzrost = Zdrowie (wpływ na wzrost)
 k04d-zycie-zdrowie-lacznie = Zdrowie łącznie
 k04d-zycie-wzrost-ludnosc-wzrost-100-2 = wzrost = ludność × WZROST% / 100 — ułamek

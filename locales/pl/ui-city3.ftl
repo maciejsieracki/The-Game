@@ -155,7 +155,12 @@ k08d-handel-algorytm-podzialu-daninalblgen = Algorytm podziału { $daninaLblGen 
 k08d-handel-zbierz-daninalblacc-ze-wszystk = Zbierz { $daninaLblAcc } ze wszystkich obrabianych pól + centrum miasta.
 k08d-handel-targowisko-zwieksza-dochod-ze = Targowisko zwiększa dochód ze szlaków; przychód ten trafia w całości do skarbca poza podatkiem miejskim.
 k08d-handel-bez-targowiska-szlaki-nie = Bez Targowiska — szlaki nie otrzymują premii Targowiska.
-k08d-handel-trasy-handlowe-z-budynkiem = Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } aktywnych — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).
+k08d-handel-trasy-handlowe-z-budynkiem = Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->
+    [one] aktywna
+    [few] aktywne
+    [many] aktywnych
+   *[other] aktywnej
+  } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).
 k08d-handel-bez-aktywnych-tras-handlowych = Bez aktywnych tras handlowych z budynkiem — brak premii do handelBrutto.
 k08d-handel-odejmij-korupcje-dzis-staly = Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto
 k08d-handel-docelowo-dystans-miasta-cap = docelowo: dystans, miasta, cap) → handelNetto.
@@ -372,7 +377,12 @@ k08e-karty-a-co-widzisz-na-pasku-2 = Co widzisz na pasku
 k08e-karty-a-duza-liczba = Duża liczba
 k08e-karty-a-obywatele-sloty-tego-miasta = obywatele (sloty) tego miasta
 k08e-karty-a-ludnosc-absolutna = Ludność absolutna
-k08e-karty-a-osobrazem-osob = ≈ { $osobRazem } osób
+k08e-karty-a-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
+    [one] osoba
+    [few] osoby
+    [many] osób
+   *[other] osoby
+  }
 k08e-karty-a-epoka-2 = Epoka
 k08e-karty-a-wzrost-ludnosci-2 = Wzrost ludności
 k08e-karty-a-wyzywienie = Wyżywienie
@@ -386,7 +396,12 @@ k08e-karty-a-w-tej-turze = w tej turze
 k08e-karty-a-za = za ≈
 k08e-karty-a-bilans-zywnosci = Bilans żywności
 k08e-karty-a-limit = Limit
-k08e-karty-a-max-popcapaktualny-mieszkancow = max { $popCapAktualny } mieszkańców
+k08e-karty-a-max-popcapaktualny-mieszkancow = max { $popCapAktualny } { $popCapAktualnyNum ->
+    [one] mieszkaniec
+    [few] mieszkańców
+    [many] mieszkańców
+   *[other] mieszkańca
+  }
 k08e-karty-a-zdrowie-wplyw-na-wzrost = Zdrowie (wpływ na wzrost)
 k08e-karty-a-zdrowie-lacznie = Zdrowie łącznie
 k08e-karty-a-wzrost-ludnosc-wzrost-100-2 = wzrost = ludność × WZROST% / 100 — ułamek
@@ -423,7 +438,12 @@ k08e-karty-b-stan-miasta-silnik = Stan miasta (silnik)
 k08e-karty-b-suma-kultury = Suma kultury
 k08e-karty-b-przyrost = Przyrost
 k08e-karty-b-granice = Granice
-k08e-karty-b-borderradius-pierscieni-wokol = +{ $borderRadius } pierścieni wokół miasta
+k08e-karty-b-borderradius-pierscieni-wokol = +{ $borderRadius } { $borderRadiusNum ->
+    [one] pierścień
+    [few] pierścienie
+    [many] pierścieni
+   *[other] pierścienia
+  } wokół miasta
 k08e-karty-b-skad-bierze-sie-kultura = Skąd bierze się kultura
 k08e-karty-b-plony-budynki = Plony + budynki
 k08e-karty-b-teatr-swiatynia-cuda-patrz = Teatr, Świątynia, cuda — patrz karta miasta.
@@ -505,12 +525,22 @@ k08e-magazyn-1-obywatela = / 1 obywatela
 k08e-magazyn-skala-absolutna = Skala absolutna
 k08e-magazyn-fracpeople-osobnaobywatela-os = ≈ { $fracPeople } / { $osobNaObywatela } os.
 k08e-magazyn-tempo = Tempo
-k08e-magazyn-gainslots-obywatela-t-gainpeop = +{ $gainSlots } obywatela/t (≈ +{ $gainPeople }/t)
+k08e-magazyn-gainslots-obywatela-t-gainpeop = +{ $gainSlots } { $gainSlotsNum ->
+    [one] obywatel/t
+    [few] obywateli/t
+    [many] obywateli/t
+   *[other] obywatela/t
+  } (≈ +{ $gainPeople }/t)
 k08e-magazyn-ulamek-ponizej-1-zostaje = Ułamek poniżej 1 zostaje w buforze (wzrostUlamkowy) i sumuje się co turę — tylko gdy miasto jest nakarmione.
 k08e-magazyn-brak-wzrostu-przy-glodzie = Brak wzrostu przy głodzie — bufor nie rośnie, dopóki bilans nie zostanie pokryty z magazynu centralnego.
 k08e-magazyn-wyzywienie-i-wzrost = Wyżywienie i wzrost
 k08e-magazyn-ludnosc = Ludność
-k08e-magazyn-osobrazem-osob = ≈ { $osobRazem } osób
+k08e-magazyn-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
+    [one] osoba
+    [few] osoby
+    [many] osób
+   *[other] osoby
+  }
 k08e-magazyn-1-obywatel-osobnaobywatela = (1 obywatel = { $osobNaObywatela })
 k08e-magazyn-produkcja = Produkcja
 k08e-magazyn-uprawa-i-hodowla-w = Uprawa i hodowla w tym mieście (brutto)

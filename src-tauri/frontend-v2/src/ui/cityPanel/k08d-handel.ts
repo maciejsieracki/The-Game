@@ -172,7 +172,7 @@ export function buildHandelDetailCard(
     `${t('k08d-handel-zbierz-daninalblacc-ze-wszystk', { daninaLblAcc: String(daninaLblAcc) })}`,
     maTargowisko ? t('k08d-handel-targowisko-zwieksza-dochod-ze') : t('k08d-handel-bez-targowiska-szlaki-nie'),
     aktywneTrasyCount > 0
-      ? `${t('k08d-handel-trasy-handlowe-z-budynkiem', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
+      ? `${t('k08d-handel-trasy-handlowe-z-budynkiem', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount), aktywneTrasyCounNum: aktywneTrasyCount })}`
       : t('k08d-handel-bez-aktywnych-tras-handlowych'),
     `${t('k08d-handel-odejmij-korupcje-dzis-staly', { HANDEL_KORUPCJA_: String(HANDEL_KORUPCJA_PCT_PLACEHOLDER) })}; ${t('k08d-handel-docelowo-dystans-miasta-cap')}`,
     `${t('k08d-handel-jesli-bramka-mennica-waluta', { mennicaMnoznikTx: String(mennicaMnoznikTxt) })}`,

@@ -62,7 +62,7 @@ export function buildWyzywienieDetailCardK(i: WyzywienieCardInputK): HTMLDivElem
   appendDetailSection(card, t('k04c-wyzywienie-ludnosc-miasta'));
   const g0 = appendDetailGrid(card);
   gridDetailRow(g0, t('k04c-wyzywienie-obywatele-sloty'), String(i.population));
-  gridDetailRow(g0, t('k04c-wyzywienie-ludnosc-absolutna'), `${t('k04c-wyzywienie-ludnoscabsolutna-osob', { ludnoscAbsolutna: String(formatManpowerK(w.ludnoscAbsolutna)) })}`);
+  gridDetailRow(g0, t('k04c-wyzywienie-ludnosc-absolutna'), `${t('k04c-wyzywienie-ludnoscabsolutna-osob', { ludnoscAbsolutna: String(formatManpowerK(w.ludnoscAbsolutna)), ludnoscAbsolutnaNum: w.ludnoscAbsolutna })}`);
   gridDetailRow(g0, t('k04c-wyzywienie-skala-epoki'), `${t('k04c-wyzywienie-1-obywatel')} ${formatManpowerK(w.ludnoscNaObywatela)}`);
 
   appendDetailSection(card, t('k04c-wyzywienie-bilans-lokalny-to-miasto'));
