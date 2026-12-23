@@ -26,6 +26,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pinnedBytes } from './i18n-overlay.mjs';
+import { badSigns, portMinusWeb, signedLineDelta, signedSum } from './port-web-diff.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -41,6 +42,15 @@ let bad = 0;
 const fail = (m) => {
   bad++;
   console.error(m);
+};
+/** Bajty pliku po odwróceniu nakładki i18n. Zepsute odwrócenie = nazwana czerwień i null, nie niezłapany wyjątek. */
+const pinnedOrFail = (abs, label) => {
+  try {
+    return pinnedBytes(readFileSync(abs));
+  } catch (e) {
+    fail(`${label}: nakładka i18n nie odwraca się (${e.message})`);
+    return null;
+  }
 };
 
 // Ścieżki zajęte przez inne manifesty (DISJ).
@@ -81,7 +91,8 @@ for (const f of [...man.files, ...man.adapters]) {
     fail(`BRAK ${f.path}`);
     continue;
   }
-  const buf = pinnedBytes(readFileSync(abs));
+  const buf = pinnedOrFail(abs, `SHA ${f.path}`);
+  if (!buf) continue;
   if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${f.path} oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
 }
 for (const f of man.files) {
@@ -89,7 +100,11 @@ for (const f of man.files) {
   const ref = webSrc(f.src);
   if (!ref) continue;
   gitChecked++;
-  if (!existsSync(join(ROOT, f.path)) || Buffer.compare(ref, pinnedBytes(readFileSync(join(ROOT, f.path)))) !== 0) fail(`GIT ${f.path} różni się od ${man.pin}:${f.src}`);
+  if (!existsSync(join(ROOT, f.path))) fail(`GIT ${f.path} różni się od ${man.pin}:${f.src}`);
+  else {
+    const pb = pinnedOrFail(join(ROOT, f.path), `GIT ${f.path}`);
+    if (pb && Buffer.compare(ref, pb) !== 0) fail(`GIT ${f.path} różni się od ${man.pin}:${f.src}`);
+  }
 }
 const MARK = /^\/\/ pin-adapter (\S+) (gra\/src\/\S+):(\d+)-(\d+)$/;
 for (const a of man.adapters) {
@@ -99,7 +114,9 @@ for (const a of man.adapters) {
   if (sha256(web) !== a.webSha256 || web.length !== a.webBytes) fail(`ADAPTER ${a.path}: źródło weba ${sha256(web)}/${web.length} ≠ manifest ${a.webSha256}/${a.webBytes}`);
   const webTxt = web.toString('utf8');
   if (webTxt.split(a.removedImport).length !== 2) fail(`ADAPTER ${a.path}: import „${a.removedImport}” nie występuje dokładnie raz w webie`);
-  const port = pinnedBytes(readFileSync(join(ROOT, a.path))).toString('utf8').split('\n');
+  const portBuf = pinnedOrFail(join(ROOT, a.path), `ADAPTER ${a.path}`);
+  if (!portBuf) continue;
+  const port = portBuf.toString('utf8').split('\n');
   // Region adaptera: od pierwszej linii komentarza nagłówka (`a.headerLines`) do końca ostatniego bloku.
   const start = port.findIndex((l) => l.startsWith('// REPIN UI-3'));
   const marks = [];
@@ -141,7 +158,8 @@ for (const f of man.ui3d?.portDom ?? []) {
     fail(`BRAK ${f.path}`);
     continue;
   }
-  const buf = pinnedBytes(readFileSync(abs));
+  const buf = pinnedOrFail(abs, `SHA ${f.path}`);
+  if (!buf) continue;
   if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${f.path} oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
   const portTxt = buf.toString('utf8');
   const lines = portTxt.split('\n');
@@ -201,8 +219,9 @@ if (ke) {
   if (taken.has(ke.path) || seen.has(ke.path)) fail(`KE-DISJ ${ke.path} także w: ${(taken.get(ke.path) ?? ['repin-ui3.files/adapters']).join(', ')}`);
   const abs = join(ROOT, ke.path);
   if (!existsSync(abs)) fail(`KE BRAK ${ke.path}`);
-  else {
-    const buf = pinnedBytes(readFileSync(abs));
+  else keCheck: {
+    const buf = pinnedOrFail(abs, `KE-SHA ${ke.path}`);
+    if (!buf) break keCheck;
     if (sha256(buf) !== ke.sha256 || buf.length !== ke.bytes) fail(`KE-SHA ${ke.path} oczekiwano ${ke.sha256}/${ke.bytes} jest ${sha256(buf)}/${buf.length}`);
     const port = buf.toString('utf8').split('\n');
     const marks = [];
@@ -249,7 +268,8 @@ for (const [key, sec] of Object.entries(man)) {
       fail(`BRAK ${key} ${f.path}`);
       continue;
     }
-    const buf = pinnedBytes(readFileSync(abs));
+    const buf = pinnedOrFail(abs, `SHA ${key} ${f.path}`);
+    if (!buf) continue;
     if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${key} ${f.path} oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
     const ref = webSrc(f.src);
     if (!ref) continue;
@@ -279,6 +299,21 @@ const lineDelta = (a, b) => {
   for (const [k, v] of d) if (v === 0) d.delete(k);
   return d;
 };
+/**
+ * Składnia linii wymagana przez klasę wpisu (prefiks nazwy klasy). Klasy bez wzorca (TYP, ODCZYT, PORT, WEB) nie są tu
+ * sprawdzane treściowo; ich uzasadnienie i liczby pilnują pozostałe bramki. IMP = import, KOMENT = komentarz, STRUKT = pusta
+ * linia albo same nawiasy, średniki i przecinki.
+ */
+const TRESC_KLASY = [
+  ['IMP-', /^\s*import\b|^\s*\}\s*from\s+['"][^'"]+['"];?\s*$|^\s*(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,\s*$/, 'importu (import … / } from … / specyfikator z przecinkiem)'],
+  ['KOMENT-', /^\s*(\/\/|\/\*|\*)/, 'komentarza (// albo /* albo *)'],
+  ['STRUKT-', /^[\s(){}\[\];,]*$/, 'pustej linii albo samych nawiasów, średników i przecinków'],
+];
+const trescBlad = (path, who, s, l, k) => {
+  const w = TRESC_KLASY.find(([p]) => k.startsWith(p));
+  if (!w || w[1].test(l)) return null;
+  return `KLASA-TREŚĆ ${path} (${who}): wpis ${s}${JSON.stringify(l).slice(0, 90)} w klasie ${k} nie jest linią ${w[2]}`;
+};
 const fmtDelta = (d) => [...d].map(([l, n]) => (n > 0 ? '+' : '−') + Math.abs(n) + ' ' + JSON.stringify(l));
 const gitBlob = (rev, rel) => {
   if (noGit) return null;
@@ -304,12 +339,85 @@ for (const f of man.portDomUI3B ?? []) {
     fail(`BRAK ${f.path} (portDomUI3B)`);
     continue;
   }
-  const buf = pinnedBytes(readFileSync(abs));
+  const buf = pinnedOrFail(abs, `SHA ${f.path} (portDomUI3B)`);
+  if (!buf) continue;
   if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${f.path} (portDomUI3B) oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
+  // K4 (R-CLAUDE-D5-I18N-MANIFEST-2): liczba wyłączeń zapisana jawnie; każda zmiana liczby = czerwień z nazwą pliku.
+  // Sprawdzane PRZED gałęzią git (DELTA), żeby bramka działała także przy --no-git / --web-dir.
+  if (f.onlyPortCount !== (f.onlyPort ?? []).length) fail(`WYŁĄCZENIA ${f.path} (portDomUI3B): onlyPortCount=${f.onlyPortCount} ≠ wpisów onlyPort ${(f.onlyPort ?? []).length}`);
+  // K3 (R-CLAUDE-D5-I18N-MANIFEST-2 r2): każda linia onlyPort ma klasę (onlyPortKlasa, ta sama kolejność), a każda
+  // użyta klasa ma konkretne uzasadnienie (onlyPortUzasadnienia). Etykieta „pozostałość” nie jest powodem; klasa bez
+  // wpisu w uzasadnieniach albo uzasadnienie nieużywane to błąd.
+  const exc2 = f.onlyPort ?? [];
+  if (exc2.length > 0) {
+    const kl = f.onlyPortKlasa;
+    const ur = f.onlyPortUzasadnienia ?? {};
+    if (!Array.isArray(kl) || kl.length !== exc2.length) {
+      fail(`UZASADNIENIE ${f.path} (portDomUI3B): onlyPortKlasa ma ${Array.isArray(kl) ? kl.length : 0} wpisów, onlyPort ${exc2.length}`);
+    } else {
+      const uzyte = new Set(kl);
+      for (const k of uzyte) {
+        const t = Object.prototype.hasOwnProperty.call(ur, k) ? ur[k] : undefined;
+        if (typeof t !== 'string' || t.trim().length < 40) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa ${k} bez uzasadnienia`);
+        else if (/POZOSTA/i.test(t)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa ${k} ma etykietę „pozostałość” zamiast powodu`);
+      }
+      for (const k of Object.keys(ur)) if (!uzyte.has(k)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa ${k} w uzasadnieniach nie występuje w onlyPortKlasa`);
+    }
+  }
+  // R-CLAUDE-D5-I18N-MANIFEST-2 obrona r5 (zarzut 2 i 1 Evaluatora r5), przed gałęzią git (działa też przy --no-git):
+  //   (a) znak każdego wpisu onlyWeb/onlyPort/odziedziczone to '+' albo '−' (U+2212); inaczej czerwień z nazwą pliku;
+  //   (b) treść linii pasuje do klasy (IMP = składnia importu, KOMENT = komentarz, STRUKT = pusta/nawiasy); inaczej czerwień.
+  const inhE0 = Array.isArray(f.odziedziczone) ? f.odziedziczone : [];
+  const onlyE0 = Array.isArray(f.onlyPort) ? f.onlyPort : [];
+  for (const msg of badSigns([...(f.onlyWeb ?? []), ...onlyE0, ...inhE0.map(([s, l]) => [s, l])], f.path)) fail(msg);
+  for (const [i, [s, l]] of onlyE0.entries()) {
+    const k = Array.isArray(f.onlyPortKlasa) ? f.onlyPortKlasa[i] : undefined;
+    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, onlyPort', s, l, k) : null;
+    if (msg) fail(msg);
+  }
+  for (const [s, l, k] of inhE0) {
+    const msg = typeof k === 'string' ? trescBlad(f.path, 'portDomUI3B, odziedziczone', s, l, k) : null;
+    if (msg) fail(msg);
+  }
   const web = webSrc(f.src);
   if (!web) continue;
   pdWebB++;
   if (sha256(web) !== f.webSha256 || web.length !== f.webBytes) fail(`WEB ${f.src} (portDomUI3B) ${sha256(web)}/${web.length} ≠ manifest ${f.webSha256}/${f.webBytes}`);
+  // R-CLAUDE-D5-I18N-MANIFEST-2 r5 (ustalenie 1 Final Control r4, wariant a): port − web = onlyPort + odziedziczone.
+  // „odziedziczone” = linie różniące się od weba, które port dostał z bazy (portBase) i których ten temat nie rusza;
+  // każda ma znak, linię i klasę. Bramka: (1) liczby jawne, (2) klasy sumują się, każda użyta ma uzasadnienie,
+  // (3) per linia: różnica port−web (znakowana) = suma onlyPort + odziedziczone; rozjazd = czerwień z nazwą pliku.
+  const inhE = Array.isArray(f.odziedziczone) ? f.odziedziczone : [];
+  const inhKl = f.odziedziczoneKlasy ?? {};
+  const inhUz = f.odziedziczoneUzasadnienia ?? {};
+  const onlyN = (f.onlyPort ?? []).length;
+  if (f.odziedziczoneCount !== inhE.length) fail(`WYŁĄCZENIA ${f.path} (portDomUI3B): odziedziczoneCount=${f.odziedziczoneCount} ≠ wpisów odziedziczone ${inhE.length}`);
+  if (f.wylaczeniaRazem !== (f.onlyPortCount ?? 0) + inhE.length) fail(`WYŁĄCZENIA ${f.path} (portDomUI3B): wylaczeniaRazem=${f.wylaczeniaRazem} ≠ onlyPortCount ${f.onlyPortCount ?? 0} + odziedziczone ${inhE.length}`);
+  const perKl = {};
+  for (const [, , k] of inhE) perKl[k] = (perKl[k] ?? 0) + 1;
+  const sumKl = Object.values(inhKl).reduce((s, n) => s + n, 0);
+  if (sumKl !== f.odziedziczoneCount) fail(`UZASADNIENIE ${f.path} (portDomUI3B): suma klas odziedziczonych ${sumKl} ≠ odziedziczoneCount ${f.odziedziczoneCount}`);
+  for (const k of new Set([...Object.keys(perKl), ...Object.keys(inhKl)])) {
+    if ((perKl[k] ?? 0) !== (inhKl[k] ?? 0)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa odziedziczona ${k}: wpisów ${perKl[k] ?? 0}, odziedziczoneKlasy ${inhKl[k] ?? 0}`);
+  }
+  for (const k of Object.keys(perKl)) {
+    const t = Object.prototype.hasOwnProperty.call(inhUz, k) ? inhUz[k] : undefined;
+    if (typeof t !== 'string' || t.trim().length < 40) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa odziedziczona ${k} bez uzasadnienia`);
+    else if (/POZOSTA/i.test(t)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa odziedziczona ${k} ma etykietę „pozostałość” zamiast powodu`);
+  }
+  for (const k of Object.keys(inhUz)) if (!Object.prototype.hasOwnProperty.call(perKl, k)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa odziedziczona ${k} w uzasadnieniach nie występuje we wpisach`);
+  const pmwL = signedLineDelta(buf.toString('utf8'), web.toString('utf8'));
+  const expL = signedSum([...(f.onlyPort ?? []), ...inhE.map(([s, l]) => [s, l])]);
+  const rozjazd = [];
+  for (const l of new Set([...pmwL.keys(), ...expL.keys()])) {
+    const a = pmwL.get(l) ?? 0;
+    const b = expL.get(l) ?? 0;
+    if (a !== b) rozjazd.push(`${a > b ? 'bez wpisu' : 'martwe'} ${a - b > 0 ? '+' : ''}${a - b} ${JSON.stringify(l).slice(0, 90)}`);
+  }
+  const sumAbs = [...pmwL.values()].reduce((s, v) => s + Math.abs(v), 0);
+  if (rozjazd.length) {
+    fail(`WYŁĄCZENIA-DIFF ${f.path} (portDomUI3B): port−web ${sumAbs} linii, zapisano ${f.wylaczeniaRazem ?? '?'} (onlyPort ${onlyN} + odziedziczone ${inhE.length}); rozbieżnych linii ${rozjazd.length}\n  ${rozjazd.slice(0, 5).join('\n  ')}`);
+  }
   const web86 = gitBlob(f.web86, f.src);
   const base = gitBlob(f.portBase, 'src-tauri/frontend-v2/' + f.path);
   if (!web86 || !base) continue;
@@ -342,6 +450,68 @@ for (const f of man.portDomUI3B ?? []) {
 if (man.portDomUI3B) console.log(`verify-repin-ui3-copies: portDomUI3B plików=${pdB} web_sprawdzone=${pdWebB} delta_sprawdzone=${pdDelta}`);
 // Q1 r2 (zarzut Evaluatora N3): bez `--no-git` każdy plik portDomUI3B MUSI przejść WEB i DELTA — brak obiektu git
 // (np. płytki klon) to błąd bramki, nie cichy EXIT 0. `--no-git` = jawny NIE_ZMIERZONO.
+// ── R-CLAUDE-D5-I18N-MANIFEST-2-20261223 (drugi manifest): porty DOM z kopii weba z nakładką `// i18n-overlay`,
+// które nie są w żadnym innym manifeście. Bramki: SHA (postać po pinnedBytes), DISJ, WEB (sha256 źródła = pin UI-3),
+// DIFF (multizbiór port − web = onlyPort co do linii i znaku), WYŁĄCZENIA (onlyPortCount = liczba wpisów),
+// UZASADNIENIE (reason.klasy: liczby per klasa sumują się do onlyPortCount).
+let povSha = 0;
+let povWeb = 0;
+let povLines = 0;
+for (const f of man.overlayDomPorts?.files ?? []) {
+  povSha++;
+  if (seen.has(f.path)) fail(`DUP ${f.path} (overlayDomPorts)`);
+  seen.add(f.path);
+  if (taken.has(f.path)) fail(`DISJ ${f.path} (overlayDomPorts) także w: ${taken.get(f.path).join(', ')}`);
+  if (ui3Paths.has(f.path)) fail(`DISJ ${f.path} (overlayDomPorts) także w files/adapters UI-3`);
+  const abs = join(ROOT, f.path);
+  if (!existsSync(abs)) {
+    fail(`BRAK ${f.path} (overlayDomPorts)`);
+    continue;
+  }
+  const buf = pinnedOrFail(abs, `SHA ${f.path} (overlayDomPorts)`);
+  if (!buf) continue;
+  if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${f.path} (overlayDomPorts) oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
+  const exc = f.onlyPort ?? [];
+  povLines += exc.length;
+  if (f.onlyPortCount !== exc.length) fail(`WYŁĄCZENIA ${f.path} (overlayDomPorts): onlyPortCount=${f.onlyPortCount} ≠ wpisów onlyPort ${exc.length}`);
+  // UZASADNIENIE (K4 / DECYZJA-2): reason.klasy = liczby linii per klasa; suma klas = onlyPortCount (każda klasa nieujemna).
+  const klasy = f.reason?.klasy;
+  if (typeof f.reason?.tekst !== 'string' || !klasy || typeof klasy !== 'object') fail(`UZASADNIENIE ${f.path} (overlayDomPorts): brak reason.tekst albo reason.klasy`);
+  else {
+    const liczby = Object.values(klasy);
+    const suma = liczby.reduce((s, n) => s + n, 0);
+    if (liczby.some((n) => !Number.isInteger(n) || n < 0)) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): klasy muszą być liczbami całkowitymi ≥ 0`);
+    if (suma !== f.onlyPortCount) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): suma klas ${suma} ≠ onlyPortCount ${f.onlyPortCount} (${JSON.stringify(klasy)})`);
+  }
+  // K3 (R-CLAUDE-D5-I18N-MANIFEST-2 r2, zarzut 2 Evaluatora r2): jak w portDomUI3B, każda klasa overlayDomPorts ma własne
+  // uzasadnienie (reason.uzasadnienia) z treścią ≥ 40 znaków; etykieta „pozostałość” nie jest powodem, także w reason.tekst;
+  // uzasadnienie klasy nieistniejącej w reason.klasy to błąd.
+  if (klasy && typeof klasy === 'object') {
+    const ur = f.reason?.uzasadnienia ?? {};
+    for (const k of Object.keys(klasy)) {
+      const t = Object.prototype.hasOwnProperty.call(ur, k) ? ur[k] : undefined;
+      if (typeof t !== 'string' || t.trim().length < 40) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): klasa ${k} bez uzasadnienia`);
+      else if (/POZOSTA/i.test(t)) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): klasa ${k} ma etykietę „pozostałość” zamiast powodu`);
+    }
+    for (const k of Object.keys(ur)) if (!Object.prototype.hasOwnProperty.call(klasy, k)) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): klasa ${k} w uzasadnieniach nie występuje w reason.klasy`);
+  }
+  if (/POZOSTA/i.test(String(f.reason?.tekst ?? ''))) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): reason.tekst ma etykietę „pozostałość” zamiast powodu`);
+  const web = webSrc(f.src);
+  if (!web) continue;
+  povWeb++;
+  if (sha256(web) !== f.webSha256 || web.length !== f.webBytes) fail(`WEB ${f.src} (overlayDomPorts) ${sha256(web)}/${web.length} ≠ manifest ${f.webSha256}/${f.webBytes}`);
+  const want = portMinusWeb(buf.toString('utf8'), web.toString('utf8'));
+  const key = ([s, l]) => s + JSON.stringify(l);
+  const a = want.map(key).sort();
+  const b = exc.map(key).sort();
+  if (a.join('\n') !== b.join('\n')) {
+    const onlyA = a.filter((x) => !b.includes(x));
+    const onlyB = b.filter((x) => !a.includes(x));
+    fail(`WYŁĄCZENIA-DIFF ${f.path} (overlayDomPorts): port−web ${a.length} linii, zapisano ${b.length}; bez wpisu ${onlyA.length}, martwych wpisów ${onlyB.length}\n  bez wpisu: ${onlyA.slice(0, 5).join(' | ')}\n  martwe: ${onlyB.slice(0, 5).join(' | ')}`);
+  }
+}
+if (man.overlayDomPorts) console.log(`verify-repin-ui3-copies: overlayDomPorts plików=${povSha} web_sprawdzone=${povWeb} wyłączeń=${povLines}`);
+if (man.overlayDomPorts && !noGit && povWeb < povSha) fail(`WEB overlayDomPorts sprawdzone ${povWeb}/${povSha} (brak źródła weba — git fetch origin main albo --web-dir)`);
 if (man.portDomUI3B && !noGit) {
   if (pdWebB < pdB) fail(`WEB portDomUI3B sprawdzone ${pdWebB}/${pdB} (brak źródła weba — git fetch origin main albo --web-dir)`);
   if (pdDelta < pdB) fail(`DELTA portDomUI3B sprawdzone ${pdDelta}/${pdB} (brak historii git — git fetch / pełny klon)`);

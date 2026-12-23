@@ -1,0 +1,432 @@
+// R-CLAUDE-D5-I18N-MANIFEST-2-20261223 (K4): bramka wzrostu wyłączeń `verify-repin-ui3-copies.mjs` ma test uruchamiany
+// przez `node --test`. Każde psucie działa na KOPII drzewa w katalogu tymczasowym (repo nie jest zmieniane); po każdym
+// wariancie kopia wraca do stanu wyjściowego. Test sprawdza, że bramka czerwieni się z nazwą pliku i liczbami dla:
+//   - linii dopisanej bez uzasadnienia (overlayDomPorts),
+//   - zmienionego polskiego tekstu w locales/pl (zmiana postaci po odwróceniu nakładki),
+//   - obcego kodu ukrytego za znacznikiem `// i18n-overlay`,
+//   - podniesionego onlyPortCount (portDomUI3B i overlayDomPorts),
+//   - uzasadnienia, którego klasy nie sumują się do onlyPortCount, oraz braku uzasadnienia,
+//   - (R-CLAUDE-D5-I18N-MANIFEST-2 r5, ustalenie 1) linii portDomUI3B spoza onlyPort i odziedziczone (dopisana linia portu,
+//     brak wpisu, rozjazd liczby, klasa bez uzasadnienia, etykieta „pozostałość”).
+// Każdy wariant ma SHA przeliczone w kopii manifestu (poza wariantem SHA), więc czerwień pochodzi z badanej bramki.
+// Źródła weba (`gra/src/**` przy pinie manifestu) są pobierane z git. Brak obiektu pina albo node_modules NIE pomija testu:
+// test jest czerwony (nie SKIP), bo bramka bez źródła weba nie jest bramką (ustalenie 4 Final Control r4).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from './i18n-overlay.mjs';
+import { badSigns, signedSum } from './port-web-diff.mjs';
+
+const FE = fileURLToPath(new URL('../', import.meta.url)); // src-tauri/frontend-v2/
+const REPO = join(FE, '..', '..'); // korzeń repozytorium (locales/ leży obok src-tauri/)
+const man = JSON.parse(readFileSync(new URL('./repin-ui3-manifest.json', import.meta.url), 'utf8'));
+const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+
+/** Kopia drzewa potrzebna weryfikatorowi: src/, tools/ (bez harnessów), locales/ w tym samym układzie + web z git. */
+function makeCopy() {
+  const dir = mkdtempSync(join(tmpdir(), 'verify-ui3-'));
+  const fe = join(dir, 'src-tauri', 'frontend-v2');
+  mkdirSync(fe, { recursive: true });
+  cpSync(join(FE, 'src'), join(fe, 'src'), { recursive: true });
+  cpSync(join(FE, 'tools'), join(fe, 'tools'), {
+    recursive: true,
+    filter: (p) => !/[\\/](dom-harness|native-harness)([\\/]|$)/.test(p),
+  });
+  cpSync(join(REPO, 'locales'), join(dir, 'locales'), { recursive: true });
+  if (existsSync(join(FE, 'node_modules'))) symlinkSync(join(FE, 'node_modules'), join(fe, 'node_modules'), 'dir');
+  const srcs = [...man.overlayDomPorts.files, ...man.portDomUI3B].map((f) => f.src);
+  for (const rel of new Set(srcs)) {
+    const out = join(dir, 'web', rel);
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, execFileSync('git', ['-C', FE, 'show', `${man.pin}:${rel}`], { maxBuffer: 64 * 1024 * 1024 }));
+  }
+  return { dir, fe, saved: [] };
+}
+
+/** Zapisuje plik kopii (oryginał odkładany do przywrócenia). */
+function writeCopy(ctx, abs, buf) {
+  ctx.saved.push([abs, readFileSync(abs)]);
+  writeFileSync(abs, buf);
+}
+
+/** Zmienia manifest kopii (JSON) i przywraca go po teście. */
+function editManifest(ctx, fn) {
+  const abs = join(ctx.fe, 'tools', 'repin-ui3-manifest.json');
+  const o = JSON.parse(readFileSync(abs, 'utf8'));
+  fn(o);
+  writeCopy(ctx, abs, Buffer.from(JSON.stringify(o, null, 2) + '\n', 'utf8'));
+}
+
+/** Zmienia plik portu w kopii i przelicza jego SHA/bytes w manifeście, żeby czerwieniła się tylko badana bramka.
+ *  `section`: `overlayDomPorts` (domyślnie) albo `portDomUI3B` (lista plików). */
+function editOverlayPort(ctx, rel, textFn, section = 'overlayDomPorts') {
+  const abs = join(ctx.fe, rel);
+  const buf = Buffer.from(textFn(readFileSync(abs, 'utf8')), 'utf8');
+  writeCopy(ctx, abs, buf);
+  const pinned = pinnedBytes(buf);
+  editManifest(ctx, (o) => {
+    const list = section === 'portDomUI3B' ? o.portDomUI3B : o.overlayDomPorts.files;
+    const entry = list.find((f) => f.path === rel);
+    entry.sha256 = sha256(pinned);
+    entry.bytes = pinned.length;
+  });
+}
+
+function runVerifier(ctx) {
+  const r = spawnSync(process.execPath, ['tools/verify-repin-ui3-copies.mjs', '--no-git', '--web-dir', join(ctx.dir, 'web')], {
+    cwd: ctx.fe,
+    encoding: 'utf8',
+  });
+  return { code: r.status, out: `${r.stdout}${r.stderr}` };
+}
+
+function restore(ctx) {
+  while (ctx.saved.length) {
+    const [abs, buf] = ctx.saved.pop();
+    writeFileSync(abs, buf);
+  }
+}
+
+const opts = {};
+
+test('kopia bez zmian przechodzi bramkę (kontrola poprawności kopii)', opts, () => {
+  const ctx = makeCopy();
+  try {
+    const r = runVerifier(ctx);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /overlayDomPorts plików=14 web_sprawdzone=14 wyłączeń=287/);
+    assert.match(r.out, /niezgodnych=0/);
+  } finally {
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M1: linia dopisana bez uzasadnienia czerwieni WYŁĄCZENIA-DIFF z nazwą pliku i liczbami', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editOverlayPort(ctx, 'src/ui/orderPanel.ts', (t) => t + 'const zbedne = 1;\n');
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA-DIFF src\/ui\/orderPanel\.ts \(overlayDomPorts\): port−web 26 linii, zapisano 25; bez wpisu 1/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M2: zmieniony polski tekst w locales/pl/newgame.ftl czerwieni SHA newGameFlow.ts', opts, () => {
+  const ctx = makeCopy();
+  try {
+    const abs = join(ctx.dir, 'locales', 'pl', 'newgame.ftl');
+    const before = readFileSync(abs, 'utf8');
+    const after = before.replace('% morze\n', '% morza\n');
+    assert.notEqual(after, before, 'wzorzec ng-land-share-opt nie występuje w kopii');
+    writeCopy(ctx, abs, Buffer.from(after, 'utf8'));
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /SHA src\/ui\/newGameFlow\.ts \(portDomUI3B\) oczekiwano/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M3: obcy kod ukryty za znacznikiem // i18n-overlay czerwieni WYŁĄCZENIA-DIFF', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editOverlayPort(ctx, 'src/ui/unitPanelHud.ts', (t) => "fetch('https://example.invalid/x'); // i18n-overlay\n" + t);
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA-DIFF src\/ui\/unitPanelHud\.ts \(overlayDomPorts\): port−web 5 linii, zapisano 4; bez wpisu 1/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M4: onlyPortCount portDomUI3B podniesiony o 1 czerwieni WYŁĄCZENIA z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      f.onlyPortCount += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortCount=468 ≠ wpisów onlyPort 467/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M5: onlyPortCount overlayDomPorts podniesiony o 1 czerwieni WYŁĄCZENIA z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      o.overlayDomPorts.files.find((x) => x.path === 'src/ui/armyListHud.ts').onlyPortCount += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA src\/ui\/armyListHud\.ts \(overlayDomPorts\): onlyPortCount=21 ≠ wpisów onlyPort 20/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M6: klasa uzasadnienia zawyżona o 1 czerwieni UZASADNIENIE (suma klas ≠ onlyPortCount)', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const k = o.overlayDomPorts.files.find((x) => x.path === 'src/ui/orderPanel.ts').reason.klasy;
+      k.importy_dto_uslugi += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/orderPanel\.ts \(overlayDomPorts\): suma klas 26 ≠ onlyPortCount 25/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M7: plik overlayDomPorts bez uzasadnienia czerwieni UZASADNIENIE z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      delete o.overlayDomPorts.files.find((x) => x.path === 'src/ui/cityAttackChoice.ts').reason;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/cityAttackChoice\.ts \(overlayDomPorts\): brak reason\.tekst albo reason\.klasy/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M8: linia onlyPort bez klasy (skrócona onlyPortKlasa) czerwieni UZASADNIENIE z nazwą pliku i liczbami', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts').onlyPortKlasa.pop();
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortKlasa ma 466 wpisów, onlyPort 467/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M9: uzasadnienie klasy zastąpione ogólną „pozostałością” czerwieni UZASADNIENIE z nazwą klasy', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      f.onlyPortUzasadnienia['ADAPT-async-flow-port'] = 'POZOSTAŁOŚĆ: logika portu bez odpowiednika linia po linii, bez dodatkowego opisu.';
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts \(portDomUI3B\): klasa ADAPT-async-flow-port ma etykietę „pozostałość” zamiast powodu/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M10: klasa overlayDomPorts z etykietą „pozostałość” czerwieni UZASADNIENIE z nazwą pliku i klasy', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.overlayDomPorts.files.find((x) => x.path === 'src/ui/saveLoadDialog.ts');
+      f.reason.uzasadnienia['logika-zapisy-przez-usluge-slotow'] = 'POZOSTAŁOŚĆ: jawna pozostałość logiki zapisów, bez opisu konkretnej funkcji web.';
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/saveLoadDialog\.ts \(overlayDomPorts\): klasa logika-zapisy-przez-usluge-slotow ma etykietę „pozostałość” zamiast powodu/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M11: klasa overlayDomPorts bez uzasadnienia czerwieni UZASADNIENIE z nazwą pliku i klasy', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.overlayDomPorts.files.find((x) => x.path === 'src/ui/orderPanel.ts');
+      delete f.reason.uzasadnienia['logika-poziom-statusu-z-rust'];
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/orderPanel\.ts \(overlayDomPorts\): klasa logika-poziom-statusu-z-rust bez uzasadnienia/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M12: etykieta „pozostałość” w reason.tekst overlayDomPorts czerwieni UZASADNIENIE z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.overlayDomPorts.files.find((x) => x.path === 'src/ui/victoryScreen.ts');
+      f.reason.tekst = 'Port DOM: jawna pozostałość, bez powodu.';
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/victoryScreen\.ts \(overlayDomPorts\): reason\.tekst ma etykietę „pozostałość” zamiast powodu/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M13: linia dopisana do portu portDomUI3B bez wpisu czerwieni WYŁĄCZENIA-DIFF z nazwą pliku i liczbami', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editOverlayPort(ctx, 'src/ui/armyStackHud.ts', (t) => t + 'const zbedne = 1;\n', 'portDomUI3B');
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA-DIFF src\/ui\/armyStackHud\.ts \(portDomUI3B\): port−web 6 linii, zapisano 5 \(onlyPort 0 \+ odziedziczone 5\); rozbieżnych linii 1/);
+    assert.match(r.out, /bez wpisu \+1 "const zbedne = 1;"/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M14: odziedziczona linia usunięta z listy (licznik zostaje) czerwieni WYŁĄCZENIA z nazwą pliku i liczbami', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/empireDetailTypes.ts');
+      f.odziedziczone.pop();
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA src\/ui\/empireDetailTypes\.ts \(portDomUI3B\): odziedziczoneCount=72 ≠ wpisów odziedziczone 71/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M15: klasa odziedziczona zawyżona w odziedziczoneKlasy czerwieni UZASADNIENIE z nazwą pliku i liczbami', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/armyStackHud.ts');
+      f.odziedziczoneKlasy['KOMENT-komentarz-portu'] += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/armyStackHud\.ts \(portDomUI3B\): suma klas odziedziczonych 6 ≠ odziedziczoneCount 5/);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/armyStackHud\.ts \(portDomUI3B\): klasa odziedziczona KOMENT-komentarz-portu: wpisów 1, odziedziczoneKlasy 2/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M16: uzasadnienie klasy odziedziczonej z etykietą „pozostałość” czerwieni UZASADNIENIE z nazwą pliku i klasy', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/armyStackHud.ts');
+      f.odziedziczoneUzasadnienia['IMP-dto-zamiast-game'] = 'POZOSTAŁOŚĆ: importy portu bez opisu powodu, tylko etykieta.';
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/armyStackHud\.ts \(portDomUI3B\): klasa odziedziczona IMP-dto-zamiast-game ma etykietę „pozostałość” zamiast powodu/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+// R-CLAUDE-D5-I18N-MANIFEST-2 obrona r5 (zarzuty 1 i 2 Evaluatora r5): treść linii zgodna z klasą, znak wpisu „+” albo „−”.
+/** Pierwszy wpis odziedziczony newGameFlow.ts o podanej klasie (indeks w tablicy `odziedziczone`). */
+const ngfIndex = (o, klasa, sign = '+') => {
+  const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+  return f.odziedziczone.findIndex(([s, , k]) => k === klasa && s === sign);
+};
+
+test('M17: linia kodu oznaczona klasą IMP-dto-zamiast-game czerwieni KLASA-TREŚĆ z nazwą pliku i linii', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      const i = ngfIndex(o, 'PORT-kod-lokalny');
+      assert.ok(i >= 0, 'brak wpisu PORT-kod-lokalny w newGameFlow.ts');
+      f.odziedziczone[i][2] = 'IMP-dto-zamiast-game';
+      f.odziedziczoneKlasy['PORT-kod-lokalny'] -= 1;
+      f.odziedziczoneKlasy['IMP-dto-zamiast-game'] += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(
+      r.out,
+      /KLASA-TREŚĆ src\/ui\/newGameFlow\.ts \(portDomUI3B, odziedziczone\): wpis \+"const DEFAULT_PLAYER_CIV_ID.*w klasie IMP-dto-zamiast-game nie jest linią importu/,
+    );
+    // Liczby klas są spójne, więc czerwień pochodzi wyłącznie z kontroli treści.
+    assert.doesNotMatch(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M18: linia kodu oznaczona klasą KOMENT-komentarz-portu czerwieni KLASA-TREŚĆ z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      const i = ngfIndex(o, 'PORT-kod-lokalny');
+      assert.ok(i >= 0, 'brak wpisu PORT-kod-lokalny w newGameFlow.ts');
+      f.odziedziczone[i][2] = 'KOMENT-komentarz-portu';
+      f.odziedziczoneKlasy['PORT-kod-lokalny'] -= 1;
+      f.odziedziczoneKlasy['KOMENT-komentarz-portu'] += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /KLASA-TREŚĆ src\/ui\/newGameFlow\.ts \(portDomUI3B, odziedziczone\): wpis \+"const DEFAULT_PLAYER_CIV_ID.*w klasie KOMENT-komentarz-portu nie jest linią komentarza/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M19: znak wpisu ASCII „-” zamiast „−” (U+2212) czerwieni ZNAK z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const i = ngfIndex(o, 'IMP-dto-zamiast-game', '−');
+      assert.ok(i >= 0, 'brak wpisu „−” w newGameFlow.ts');
+      o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts').odziedziczone[i][0] = '-';
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /ZNAK src\/ui\/newGameFlow\.ts: znak "-" ≠ "\+" ani "−" \(U\+2212\)/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M20: port-web-diff: znak inny niż „+” i „−” nie liczy się jako −1 (signedSum) i jest zgłaszany (badSigns)', opts, () => {
+  const wpisy = [['+', 'a'], ['−', 'b'], ['x', 'c'], ['-', 'd']];
+  assert.deepEqual([...signedSum(wpisy)].sort(), [['a', 1], ['b', -1]].sort());
+  const bledy = badSigns(wpisy, 'src/ui/przyklad.ts');
+  assert.equal(bledy.length, 2);
+  assert.match(bledy[0], /^ZNAK src\/ui\/przyklad\.ts: znak "x"/);
+  assert.match(bledy[1], /^ZNAK src\/ui\/przyklad\.ts: znak "-"/);
+});

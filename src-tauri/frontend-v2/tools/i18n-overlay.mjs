@@ -98,13 +98,18 @@ function expand(call, sf, messages, quote) {
   return parts.map((p) => (typeof p === 'object' ? p.raw : style ? hexEscape(p, style[1] === 'U') : p)).join('');
 }
 
-let polish = null;
+// Polish messages per locales directory (the default one, or a directory passed by a test); not one global value.
+const polishByDir = new Map();
 
-/** Bytes the byte-copy gates compare: a converted file is expanded back first, any other file is unchanged. */
-export function pinnedBytes(buf) {
+/**
+ * Bytes the byte-copy gates compare: a converted file is expanded back first, any other file is unchanged.
+ * `localesDir` (URL of a `locales/` directory) is optional; the tests use it to change one line of a `.ftl` copy.
+ */
+export function pinnedBytes(buf, localesDir) {
   if (!buf.includes(OVERLAY_MARK)) return buf;
-  polish ??= loadMessages('pl');
-  return Buffer.from(reverseI18n(buf.toString('utf8'), polish), 'utf8');
+  const key = localesDir === undefined ? '' : String(localesDir);
+  if (!polishByDir.has(key)) polishByDir.set(key, loadMessages('pl', localesDir));
+  return Buffer.from(reverseI18n(buf.toString('utf8'), polishByDir.get(key)), 'utf8');
 }
 
 /** Removes or rewrites the import lines of the overlay; returns the text and the names of the calls to expand. */
