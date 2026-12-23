@@ -166,8 +166,11 @@ jobs:
       # metals / camps / hills joined with R-CLAUDE-R3D-SCENY-3-20261223
       # (measured within the thresholds in high, thresholds unchanged).
       # `animals` stays out: in high its cattle ROI animal@10,8 (20x19 px, a
-      # ~3 px model, 4 SSIM windows) has SSIM 0.8597 < 0.90 (MAE 1.09, BAD%
-      # 0.26); medium passes (SSIM 0.9992).
+      # 7x6 px model, 4 SSIM windows) has SSIM 0.8597 < 0.90 (MAE 1.09, BAD%
+      # 0.26); medium passes (SSIM 0.9992). Cause: the MSAA rasteriser of the
+      # reference, not the port (R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223): the
+      # web page on SwiftShader vs the same page on llvmpipe has SSIM 0.8980
+      # there, below 0.90 without any Rust (tools/web_compare/README.md).
       - name: Web compare at quality high (MSAA, 16 scenes)
         if: success() || failure()
         env:
