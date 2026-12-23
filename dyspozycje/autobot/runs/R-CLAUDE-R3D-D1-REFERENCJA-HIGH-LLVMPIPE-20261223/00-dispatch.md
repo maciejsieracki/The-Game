@@ -17,6 +17,7 @@ Referencja web_compare w high jest renderowana na llvmpipe zamiast SwiftShadera,
 5. Negatywy (metals, animals, camps, hills i pozostałe istniejące) czerwienieją w high na nowej referencji, każdy z podanym marginesem.
 6. Kroki CI instalują to, czego wymaga Chromium na llvmpipe (EGL/Mesa), sprawdzone lokalnie; uruchomienia na GitHub nie było = napisz to wprost.
 7. README web_compare i komentarze rust-renderer.yml opisują nową referencję i zgadzają się z pomiarem.
+8. (dopisek orkiestratora, 2026-12-23, kandydat z D1-1) Zaktualizowane są też starsze pomiary tła nieaktualne po DEKOR-PARYTET: tabele w README web_compare z 2026-12-22 oraz komentarz o cities/units w rust-renderer.yml. Każda wartość pochodzi z własnego pomiaru na tej bazie, dla medium i high.
 ## REGUŁA PRZECIW SAMOOSZUKIWANIU
 Rust też rysuje na lavapipe (Mesa), więc wspólny rasteryzer może ukryć różnicę. Pokaż negatywami, że bramka nadal wykrywa brak obiektów, i nie nazywaj zgodności na llvmpipe dowodem zgodności na fizycznym GPU.
 ## ALLOWLISTA
