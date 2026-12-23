@@ -138,8 +138,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 2. CI-TESTY-WOLNE — skrócenie p6_8i_pick (>3,5 min) i p6_k5loop_wiring_a_pin bez #[ignore] (Q67). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-ci-testy-wolne-fc@b359c6c73 (p6_8i_pick skrócony; k5loop → D6-22)
 3. ENV-VULKAN — mesa-vulkan-drivers w CI dla testów gpu renderera (zamiast pomijania). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r3) -fc rust-port-wip/claude-d5-env-vulkan-fc@b968db9db, CI 51310139479 zielone (jeden przebieg)
 4. CI-BRIDGE-CONTRACT-B — odczyt CI po naprawie bridge_contract.rs:1520. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-ci-bridge-contract-b-fc@5e6950b63350c1cfcaaa947bf501063ce3c1e817
-5. CI-CACHE-CARGO — cache cargo/target w workflow (czas i dysk runnera).
-6. CI-DYSK-STRAZNIK — kontrola dysku runnera i czyszczenie target między krokami.
+5. CI-CACHE-CARGO — cache cargo/target w workflow (czas i dysk runnera). ⏸ po poz. 24 (zmienia czas i rozmiar target)
+6. CI-DYSK-STRAZNIK — kontrola dysku runnera i czyszczenie target między krokami. ⏸ po poz. 24 (zmienia czas i rozmiar target)
 7. ENV-SKRYPT-WERYFIKACJA — skrypt startowy środowiska (webkit2gtk-driver, tauri-driver) zweryfikowany na świeżym kontenerze (Q6). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-env-skrypt-fc@1865b20b5; środowisko zmienione za zgodą właściciela, sprawdzone na świeżym kontenerze (63 s)
 8. HARNESS-DYSK — automatyczne czyszczenie starych binarek testowych (Q42) jako skrypt tools/. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-harness-dysk-fc@579913bec2a1df2
 9. I18N-TEST-PL-EN — test przełączenia języka w harnessie, brak brakujących kluczy (Q79). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-i18n-test-pl-en-fc@419b5ced3
@@ -149,9 +149,9 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 13. I18N-EN-PRZEGLAD — kompletność en.ftl vs pl.ftl (klucze, placeholdery). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-i18n-en-przeglad-fc@a43552883 (lista decyzji właściciela w raporcie)
 14. CI-WINDOWS-ODCZYT — odczyt tauri-windows.yml i rust-engine Windows, czerwone → przyczyna. ▶ W TOKU 2026-12-23 10:35 UTC R-CLAUDE-D5-CI-WINDOWS-ODCZYT-20261223
 15. CI-RENDERER-CZAS — czas joba renderera po 17 scenach × 2 presety; podział na równoległe joby jeśli > limitu.
-16. ACTIONLINT-WSZYSTKIE — actionlint dla wszystkich workflow w CI. ▶ W TOKU 2026-12-23 11:00 UTC R-CLAUDE-D5-ACTIONLINT-WSZYSTKIE-20261223
+16. ACTIONLINT-WSZYSTKIE — actionlint dla wszystkich workflow w CI. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-actionlint-fc@c0d09d49c
 17. FMT-CLIPPY-WSZYSTKIE — jeden krok fmt+clippy dla wszystkich crate'ów (engine, renderer, src-tauri, view-model).
-18. CARGO-LOCK-SPOJNOSC — --locked we wszystkich krokach, spójność lockfile'ów.
+18. CARGO-LOCK-SPOJNOSC — --locked we wszystkich krokach, spójność lockfile'ów. ▶ W TOKU 2026-12-23 11:00 UTC R-CLAUDE-D5-CARGO-LOCK-SPOJNOSC-20261223
 19. HARNESS-NEWGAME-CI — harness:newgame jako krok CI (jeśli stabilny). ▶ W TOKU 2026-12-23 10:55 UTC R-CLAUDE-D5-HARNESS-NEWGAME-CI-20261223
 20. RAPORT-CI-ZBIORCZY — dokument stanu CI (zielone/czerwone, czasy, koszty) w dyspozycje.
 21. WF-SCIEZKI-2 — [HAIKU/high] FC mierzy każde kryterium K i dostaje ścieżkę wytworu; pełne pole report bez pliku nie zatrzymuje przebiegu; start od samego FC.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-wf-sciezki-2-fc@9f58949fd0bd8fe34a74fd6f37a6c6b04c9e775a
