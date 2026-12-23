@@ -1,0 +1,84 @@
+//! R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: dane panelu miasta gracza (web `showCityPanel`,
+//! `gra/src/ui/cityPanel.ts:12538` @ pin `07d2fbd72`; otwarcie: `openCityPanelForPlayer`, `main.ts:7195`).
+//!
+//! Ten moduł NIE ma drugiej kopii reguł gry: składa istniejące funkcje i pola stanu:
+//! * zasięg: `terrain::city_range_for_population` (web `cityRangeForPopulation`, `okolica.ts:46`);
+//! * budynki: `stores.buildings_by_city` (web `getBuiltBuildingIds`, `main.ts:30814`);
+//! * populacja, nazwa, heks, właściciel: pola `PlayableCity`.
+//!
+//! Czego tu NIE ma, wymienia [`CityPanelDto::gaps`]: plony i bilans żywności (`computeView`, `cityPanel.ts:1283`),
+//! wzrost ludności, kolejka produkcji (D6-29), kultura, religia i garnizon. Nie są wyliczane ani zerowane.
+//!
+//! Kto może zobaczyć panel, decyduje most (`bridge::city_panel_for_seat`): tylko miasto aktywnego fotela.
+
+use civ_view_model::{
+    CityId, CityPanelDto, HexCoord, IdOutOfRange, PlayerId as VmPlayerId, GAP_GARNIZON,
+    GAP_KOLEJKA_PRODUKCJI, GAP_KULTURA, GAP_PLONY_BILANS, GAP_POPULACJA_W_TURZE, GAP_RELIGIA,
+    GAP_ZYWNOSC_WZROST,
+};
+
+use crate::domain::playable::PlayableState;
+use crate::domain::terrain::city_range_for_population;
+
+/// Błąd budowy panelu miasta.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CityPanelError {
+    /// Brak miasta o tym id w stanie.
+    UnknownCity(u64),
+    /// Id miasta albo właściciela przekracza zakres bezpieczny dla JSON (`<= 2^53 - 1`).
+    IdOutOfRange(IdOutOfRange),
+}
+
+impl std::fmt::Display for CityPanelError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UnknownCity(id) => write!(f, "unknown city {id}"),
+            Self::IdOutOfRange(e) => write!(f, "id out of range: {}", e.value),
+        }
+    }
+}
+
+/// Luki tej odpowiedzi, w kolejności tabeli raportu. Wszystkie dane poza tymi polami są w tej odpowiedzi policzone.
+const PANEL_GAPS: [&str; 7] = [
+    GAP_KOLEJKA_PRODUKCJI,
+    GAP_PLONY_BILANS,
+    GAP_ZYWNOSC_WZROST,
+    GAP_POPULACJA_W_TURZE,
+    GAP_KULTURA,
+    GAP_RELIGIA,
+    GAP_GARNIZON,
+];
+
+/// Panel miasta o `city_id` ze stanu (bez sprawdzania właściciela; ten warunek jest w moście).
+///
+/// # Errors
+///
+/// [`CityPanelError::UnknownCity`] gdy brak miasta; [`CityPanelError::IdOutOfRange`] gdy id nie mieści się w JSON.
+pub fn city_panel_dto(state: &PlayableState, city_id: u64) -> Result<CityPanelDto, CityPanelError> {
+    let city = state
+        .cities
+        .iter()
+        .find(|c| c.id.get() == city_id)
+        .ok_or(CityPanelError::UnknownCity(city_id))?;
+    let vm_city = CityId::try_new(city.id.get()).map_err(CityPanelError::IdOutOfRange)?;
+    let vm_owner =
+        VmPlayerId::try_new(city.owner_id.get()).map_err(CityPanelError::IdOutOfRange)?;
+    let population = f64::from(city.population);
+    // Web `getBuiltBuildingIds` = `cityBuilt.get(id) ?? []`: brak wpisu = pusta lista, a nie luka.
+    let built_building_ids = state
+        .stores
+        .buildings_by_city
+        .get(&city.id.get())
+        .cloned()
+        .unwrap_or_default();
+    Ok(CityPanelDto {
+        city_id: vm_city,
+        owner_id: vm_owner,
+        name: city.name.clone(),
+        hex: HexCoord::new(i32::from(city.position.x()), i32::from(city.position.y())),
+        population,
+        range_radius: city_range_for_population(population),
+        built_building_ids,
+        gaps: PANEL_GAPS.iter().map(|g| (*g).to_owned()).collect(),
+    })
+}

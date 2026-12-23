@@ -11,7 +11,7 @@ pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattl
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    FieldPowerDto, FieldPowerQueryDto, HexYieldDto, UnitCardDto, UnitFieldPowerDto,
+    CityPanelDto, FieldPowerDto, FieldPowerQueryDto, HexYieldDto, UnitCardDto, UnitFieldPowerDto,
     UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
@@ -125,6 +125,13 @@ pub enum EngineCommand {
     /// the same way; with fog off it is answered like any unit of the state. A unit of the active seat is always
     /// answered (`units_visible_on_map` keeps the owner's units). Additive: `CONTRACT_VERSION` stays 1.
     GetUnitCard { unit_id: u64 },
+    /// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: data of the city panel of one city of the human seat (web
+    /// `showCityPanel`, `ui/cityPanel.ts:12538`, opened by `openCityPanelForPlayer`, `main.ts:7195`, only for an own
+    /// city, `main.ts:32635`). Answered with `State` (unchanged state) plus `cityPanel`; no `StateChanged`, no session
+    /// generation required. Only a city of the ACTIVE human seat is answered (web `isMe`, `main.ts:13748`). An unknown
+    /// id and a foreign city get the same rejection (`engine_rejected`, one answer for both). Fields the state does not
+    /// carry are listed in `gaps`, never zeroed. Additive: `CONTRACT_VERSION` stays 1.
+    GetCityPanel { city_id: u64 },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -785,6 +792,10 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `tileYield`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unit_card: Option<UnitCardDto>,
+    /// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: answer of [`EngineCommand::GetCityPanel`] next to `result`
+    /// (`State`); a sibling field like `unitCard`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub city_panel: Option<CityPanelDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -954,6 +965,15 @@ pub trait EnginePort {
 
     /// R-CLAUDE-TILE-YIELD-A2-20261222: [`EngineCommand::GetTileYield`]: the unchanged state and the yields of the
     /// hex `(q, r)`. Adapters without a game session reject it.
+    /// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: [`EngineCommand::GetCityPanel`]: the unchanged state and the city
+    /// panel. Adapters without a game session reject it.
+    fn city_panel(&mut self, city_id: u64) -> Result<(EngineState, CityPanelDto), BridgeError> {
+        let _ = city_id;
+        Err(BridgeError::engine_rejected(
+            "get_city_panel: this adapter does not provide a game session",
+        ))
+    }
+
     fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
         let _ = (q, r);
         Err(BridgeError::engine_rejected(
@@ -1117,6 +1137,41 @@ fn field_power_for_units(
     civ_view_model::validate_field_power(&query)
         .map_err(|e| BridgeError::internal(format!("get_field_power: {e:?}")))?;
     Ok(query)
+}
+
+/// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: answer of [`EngineCommand::GetCityPanel`] (web `openCityPanelForPlayer`,
+/// `main.ts:7195`, reached only from the own-city branch, `main.ts:32635`; web `isMe`, `main.ts:13748`). Only a city of the
+/// ACTIVE human seat ([`civ_engine::domain::playable::PlayableFogSession::active_seat`]) is answered. A foreign city and an
+/// unknown id get the same rejection, so the answer does not tell them apart. The data is built by the engine
+/// (`civ_engine::domain::city_panel::city_panel_dto`); the answer is checked by `validate_city_panel` before it leaves.
+fn city_panel_for_seat(
+    state: &EngineState,
+    fog: &civ_engine::domain::playable::PlayableFogSession,
+    city_id: u64,
+) -> Result<CityPanelDto, BridgeError> {
+    use civ_engine::domain::city_panel::{city_panel_dto, CityPanelError};
+
+    let unavailable = move || {
+        BridgeError::engine_rejected(format!("get_city_panel: city {city_id} is not available"))
+    };
+    let owner = state
+        .cities
+        .iter()
+        .find(|c| c.id.get() == city_id)
+        .map(|c| c.owner_id)
+        .ok_or_else(unavailable)?;
+    if owner != fog.active_seat {
+        return Err(unavailable());
+    }
+    let panel = city_panel_dto(state, city_id).map_err(|e| match e {
+        CityPanelError::UnknownCity(_) => unavailable(),
+        CityPanelError::IdOutOfRange(_) => BridgeError::engine_rejected(format!(
+            "get_city_panel: city id {city_id} is out of range"
+        )),
+    })?;
+    civ_view_model::validate_city_panel(&panel)
+        .map_err(|e| BridgeError::internal(format!("get_city_panel: {e:?}")))?;
+    Ok(panel)
 }
 
 /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: builder of the [`UnitCardDto`] answer of
@@ -1348,6 +1403,7 @@ where
                     field_power: None,
                     tile_yield: None,
                     unit_card: None,
+                    city_panel: None,
                 },
                 events: Vec::new(),
             });
@@ -1372,6 +1428,7 @@ where
                     field_power: None,
                     tile_yield: None,
                     unit_card: None,
+                    city_panel: None,
                 },
                 events: Vec::new(),
             });
@@ -1396,6 +1453,7 @@ where
                     field_power: None,
                     tile_yield: None,
                     unit_card: None,
+                    city_panel: None,
                 },
                 events: Vec::new(),
             });
@@ -1415,6 +1473,7 @@ where
                     field_power: Some(field_power),
                     tile_yield: None,
                     unit_card: None,
+                    city_panel: None,
                 },
                 events: Vec::new(),
             });
@@ -1434,6 +1493,27 @@ where
                     field_power: None,
                     tile_yield: None,
                     unit_card: Some(unit_card),
+                    city_panel: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if let EngineCommand::GetCityPanel { city_id } = &command {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, city_panel) = self.adapter.city_panel(*city_id)?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    unit_card: None,
+                    city_panel: Some(city_panel),
                 },
                 events: Vec::new(),
             });
@@ -1453,6 +1533,7 @@ where
                     field_power: None,
                     tile_yield: Some(tile_yield),
                     unit_card: None,
+                    city_panel: None,
                 },
                 events: Vec::new(),
             });
@@ -1570,6 +1651,7 @@ where
                     field_power: None,
                     tile_yield: None,
                     unit_card: None,
+                    city_panel: None,
                 },
                 events: Vec::new(),
             });
@@ -1589,6 +1671,7 @@ where
                     field_power: None,
                     tile_yield: None,
                     unit_card: None,
+                    city_panel: None,
                 },
                 events: Vec::new(),
             });
@@ -1619,6 +1702,7 @@ where
                     field_power: None,
                     tile_yield: None,
                     unit_card: None,
+                    city_panel: None,
                 },
                 events,
             });
@@ -1652,6 +1736,7 @@ where
             field_power: None,
             tile_yield: None,
             unit_card: None,
+            city_panel: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -1806,6 +1891,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetUnitCard { unit_id } => {
                 self.unit_card(unit_id)?;
             }
+            EngineCommand::GetCityPanel { city_id } => {
+                self.city_panel(city_id)?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -1863,6 +1951,11 @@ impl EnginePort for CivEngineAdapter {
     fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
         let card = unit_card_for_unit(self.game.state(), self.game.fog_session(), unit_id)?;
         Ok((self.game.state().clone(), card))
+    }
+
+    fn city_panel(&mut self, city_id: u64) -> Result<(EngineState, CityPanelDto), BridgeError> {
+        let panel = city_panel_for_seat(self.game.state(), self.game.fog_session(), city_id)?;
+        Ok((self.game.state().clone(), panel))
     }
 
     fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
@@ -2042,6 +2135,9 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetUnitCard { unit_id } => {
                 return self.unit_card(unit_id).map(|(state, _)| state);
             }
+            EngineCommand::GetCityPanel { city_id } => {
+                return self.city_panel(city_id).map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -2090,6 +2186,15 @@ impl EnginePort for MockEngineAdapter {
         })?;
         let card = unit_card_for_unit(game.state(), game.fog_session(), unit_id)?;
         Ok((self.state.clone(), card))
+    }
+
+    fn city_panel(&mut self, city_id: u64) -> Result<(EngineState, CityPanelDto), BridgeError> {
+        self.calls.push(EngineCommand::GetCityPanel { city_id });
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_city_panel: mock adapter has no game session")
+        })?;
+        let panel = city_panel_for_seat(game.state(), game.fog_session(), city_id)?;
+        Ok((self.state.clone(), panel))
     }
 
     fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
@@ -2649,5 +2754,182 @@ mod unit_card_bridge_tests {
         assert_eq!(v["vitals"]["mov"], v["vitals"]["ruchMax"]);
         assert!(v["badges"]["armorPath"].is_number());
         assert_eq!(v["gaps"], serde_json::json!(["pancerzBonusProc"]));
+    }
+}
+
+/// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: tests of the city panel answer through the bridge builder
+/// [`city_panel_for_seat`] on the fixture session (the same fixture as the unit card tests).
+#[cfg(test)]
+mod city_panel_bridge_tests {
+    use super::*;
+    use civ_engine::domain::playable::PlayableFogSession;
+    use civ_engine::domain::terrain::city_range_for_population;
+    use civ_view_model::{
+        GAP_GARNIZON, GAP_KOLEJKA_PRODUKCJI, GAP_KULTURA, GAP_PLONY_BILANS, GAP_POPULACJA_W_TURZE,
+        GAP_RELIGIA, GAP_ZYWNOSC_WZROST,
+    };
+
+    /// The panel of `state` as the adapter's session sees it (its fog session, read-only).
+    fn panel_of(
+        state: &EngineState,
+        adapter: &CivEngineAdapter,
+        id: u64,
+    ) -> Result<CityPanelDto, BridgeError> {
+        city_panel_for_seat(state, adapter.fog_session(), id)
+    }
+
+    /// The fixture city, owned by the active seat (the fixture gives it to the seat; the test does not rely on it).
+    fn own_city(state: &mut EngineState, fog: &PlayableFogSession) -> u64 {
+        state.cities[0].owner_id = fog.active_seat;
+        state.cities[0].id.get()
+    }
+
+    /// The panel carries the engine's own values: identity, population, the range of
+    /// `city_range_for_population`, and the buildings in the order of the state.
+    #[test]
+    fn own_city_panel_carries_identity_population_range_and_buildings() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        let mut state = adapter.state().clone();
+        let id = own_city(&mut state, &fog);
+        state.cities[0].population = 4;
+        state
+            .stores
+            .buildings_by_city
+            .insert(id, vec!["koszary".to_owned(), "mur".to_owned()]);
+        let panel = panel_of(&state, &adapter, id).expect("own city");
+        assert_eq!(panel.city_id.get(), id);
+        assert_eq!(panel.owner_id.get(), fog.active_seat.get());
+        assert_eq!(panel.name, state.cities[0].name);
+        assert_eq!(panel.hex.q, i32::from(state.cities[0].position.x()));
+        assert_eq!(panel.hex.r, i32::from(state.cities[0].position.y()));
+        assert_eq!(panel.population, 4.0);
+        assert_eq!(panel.range_radius, city_range_for_population(4.0));
+        assert_eq!(panel.range_radius, 5.0, "web cityRangeForPopulation(4) = 5");
+        assert_eq!(panel.built_building_ids, vec!["koszary", "mur"]);
+    }
+
+    /// A city without an entry in `buildings_by_city` has no buildings: the web `cityBuilt.get(id) ?? []` is an empty list,
+    /// not a gap, so the answer is an empty list.
+    #[test]
+    fn city_without_building_entry_has_an_empty_list() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        let mut state = adapter.state().clone();
+        let id = own_city(&mut state, &fog);
+        state.stores.buildings_by_city.remove(&id);
+        let panel = panel_of(&state, &adapter, id).expect("own city");
+        assert!(panel.built_building_ids.is_empty());
+    }
+
+    /// The gaps are exactly the seven named fields the state does not carry; none of them is a value.
+    #[test]
+    fn panel_names_every_field_the_state_does_not_carry() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        let mut state = adapter.state().clone();
+        let id = own_city(&mut state, &fog);
+        let panel = panel_of(&state, &adapter, id).expect("own city");
+        assert_eq!(
+            panel.gaps,
+            vec![
+                GAP_KOLEJKA_PRODUKCJI,
+                GAP_PLONY_BILANS,
+                GAP_ZYWNOSC_WZROST,
+                GAP_POPULACJA_W_TURZE,
+                GAP_KULTURA,
+                GAP_RELIGIA,
+                GAP_GARNIZON,
+            ]
+        );
+        civ_view_model::validate_city_panel(&panel).expect("answer is valid");
+    }
+
+    /// The owner is the ACTIVE human seat, not the id 1: with seat 2 active, its city is answered and seat 1 gets the
+    /// rejection of an unknown id for the same city.
+    #[test]
+    fn owner_of_the_panel_is_the_active_human_seat() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog_seat1 = adapter.fog_session().clone();
+        let mut fog_seat2 = fog_seat1.clone();
+        fog_seat2.active_seat = civ_engine::domain::PlayerId::new(2);
+        let mut state = adapter.state().clone();
+        state.cities[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        let id = state.cities[0].id.get();
+
+        let panel = city_panel_for_seat(&state, &fog_seat2, id).expect("seat 2 owns the city");
+        assert_eq!(panel.owner_id.get(), 2);
+        let as_seat1 =
+            city_panel_for_seat(&state, &fog_seat1, id).expect_err("seat 1 does not own it");
+        assert!(
+            as_seat1.to_string().contains("is not available"),
+            "{as_seat1}"
+        );
+    }
+
+    /// A foreign city and an unknown id get the same rejection (the answer does not tell them apart); the web panel
+    /// opens only for an own city (`main.ts:32635`), a foreign one goes to the enemy click path (`main.ts:32639`).
+    #[test]
+    fn foreign_city_and_unknown_id_get_the_same_rejection() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        let id = state.cities[0].id.get();
+        state.cities[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        let foreign = panel_of(&state, &adapter, id).expect_err("foreign city");
+        let unknown = panel_of(&state, &adapter, u64::MAX - 7).expect_err("unknown id");
+        assert!(
+            foreign.to_string().contains("is not available"),
+            "{foreign}"
+        );
+        assert!(
+            unknown.to_string().contains("is not available"),
+            "{unknown}"
+        );
+        assert_eq!(foreign.code, unknown.code, "one rejection code for both");
+    }
+
+    /// The range follows the web rule at the edges: 0 without population, 5 at the floor, 15 at the cap, and 15 above it.
+    #[test]
+    fn range_matches_the_web_rule_at_the_edges() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        let mut state = adapter.state().clone();
+        let id = own_city(&mut state, &fog);
+        for (pop, expected) in [
+            (0_u32, 0.0),
+            (1, 5.0),
+            (5, 5.0),
+            (10, 10.0),
+            (15, 15.0),
+            (16, 15.0),
+            (40, 15.0),
+        ] {
+            state.cities[0].population = pop;
+            let panel = panel_of(&state, &adapter, id).expect("own city");
+            assert_eq!(panel.range_radius, expected, "population {pop}");
+        }
+    }
+
+    /// Wire kind and field names of the command and the answer (camelCase, like the front types).
+    #[test]
+    fn get_city_panel_wire_shape() {
+        let command: EngineCommand =
+            serde_json::from_str(r#"{"kind":"get_city_panel","city_id":7}"#).expect("wire");
+        assert_eq!(command, EngineCommand::GetCityPanel { city_id: 7 });
+
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        let mut state = adapter.state().clone();
+        let id = own_city(&mut state, &fog);
+        let panel = panel_of(&state, &adapter, id).expect("own city");
+        let v = serde_json::to_value(&panel).expect("json");
+        assert_eq!(v["cityId"], serde_json::json!(id));
+        assert!(v["ownerId"].is_number());
+        assert!(v["name"].is_string());
+        assert!(v["hex"]["q"].is_number());
+        assert!(v["population"].is_number());
+        assert!(v["rangeRadius"].is_number());
+        assert!(v["builtBuildingIds"].is_array());
+        assert_eq!(v["gaps"].as_array().map(Vec::len), Some(7));
     }
 }
