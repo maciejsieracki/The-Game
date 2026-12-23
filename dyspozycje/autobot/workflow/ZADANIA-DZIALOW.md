@@ -67,3 +67,26 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 18. SEJW-STAN-3D — elementy stanu potrzebne 3D zapisywane/odczytywane w sejwie (round-trip).
 19. DTO-BENCH — benchmark serializacji render_session 168x120 (czas, rozmiar) z progiem regresji.
 20. OBOZY-SILNIK — obozy barbarzyńców w stanie sesji: TYLKO raport zakresu (gameplay — start kodu po zgodzie właściciela przez orkiestratora).
+
+## D4 MAPGEN (rust-port/engine/src/mapgen/**, start sesji z generatorem; decyzja właściciela 2026-12-23)
+Źródło prawdy: web pin 07d2fbd72 (gra/src/mapgen/*, gen-helpers.ts); plan: raport MAPGEN-PARYTET-ROZPOZNANIE i MAPGEN-C w dyspozycje/autobot/runs/. Każdy moduł bajt-w-bajt (te same RNG/seed → identyczna mapa), test porównania z wynikiem webu dla stałych seedów.
+1. STAN-MAPGEN — rozpoznanie: które moduły mapgen/* są wiernie przeniesione, które przełączone w sesji, lista luk z liniami (tylko odczyt).
+2. M07C — dokończenie modułu M07C (wg planu MAPGEN-C/PARYTET).
+3. M07D — dokończenie M07D.
+4. M07E1 — dokończenie M07E1 (jeśli niedomknięte).
+5. M18 — moduł M18 wg planu.
+6. GENOPTS-GENERATE — pełne genOpts → generate_map (wszystkie opcje z kreatora jak web).
+7. TERENY-8 — 8 terenów w PlayableTerrain + forest, migracja „Forest” (Q54 / MAPGEN-E1).
+8. RZEKI-ZLOZA-PLONY — wpływ rzek/złóż na plony i ruch jak web (MAPGEN-D2-B).
+9. WIOSKI-ZDEJMOWANIE — zdejmowanie wiosek przy generacji/starcie jak web.
+10. CIV-PM-COUNT — civTypesCount/cityStatesCount przekazane do generatora jak web.
+11. START-HEX — findBestPlayerStartHex wiernie + test seedów.
+12. SEED-0 — seed 0 = losowy jak web, deterministyczność pozostałych.
+13. PRZELACZENIE-SESJI — sesja używa wyłącznie wiernego generatora (usunięcie starej ścieżki), sejw round-trip.
+14. MAPA-ZLOTA-SEEDY — test złotych map: 5 seedów × 3 rozmiary — hash mapy = web.
+15. WYDAJNOSC-GEN — czas generacji 168x120 vs web, regresje → przyczyna.
+16. PLAN-P6-25 — aktualizacja numerów linii tabeli mapgen w planie (dokument).
+17. KONTYNENTY-WYSPY — tryby lądu (landFraction/worldDensity) — porównanie z webem dla skrajnych wartości.
+18. BIOMY-KLIMAT — rozkład biomów/klimatu vs web (statystyka na seedach).
+19. ZLOZA-ROZKLAD — rozkład złóż vs web (statystyka na seedach).
+20. RAPORT-PARYTET-MAPGEN — końcowy raport parytetu generatora (tabela modułów, seedy, hash).
