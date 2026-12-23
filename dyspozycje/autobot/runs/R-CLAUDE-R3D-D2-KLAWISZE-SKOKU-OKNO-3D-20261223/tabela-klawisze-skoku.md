@@ -4,7 +4,7 @@ Skróty ścieżek: `web main.ts` = `gra/src/main.ts`; front = `src-tauri/fronten
 PRZED: w oknie map3d działał tylko Esc (kasował zaznaczenie w `gpu3d/runtime.rs`), w main tylko spacja i Esc listy armii.
 
 Droga klawisza z okna map3d (jedna dla wszystkich trzech):
-`public/map3d/input.js:27,48` (DOM → `gpu3d_input` z `code` i `repeat`) → `gpu3d/mod.rs:394,405` (`accept_input` → `Gpu3dHandle::take`)
+`public/map3d/input.js:27,48` (DOM → `gpu3d_input` z `code` i `repeat`) → `gpu3d/mod.rs:395,406` (`accept_input` → `Gpu3dHandle::take`)
 → `gpu3d/window_keys.rs:50` (`MapKey::route`, blokady) → zdarzenie `map3d://key` do main → `controller/mapWindowKeys.ts:54-59`
 (`listenMapKeys`: zdarzenie DOM `keydown` na `body` strony main) → te same listenery co klawisz naciśnięty w main.
 
@@ -17,9 +17,9 @@ Droga klawisza z okna map3d (jedna dla wszystkich trzech):
 | Okno zapisu/wczytania, :43912-43915 | — | — | BRAK ŹRÓDŁA: `saveLoadDialog` nie jest montowany (zapis jest sekcją strony); montaż: UI |
 | Menu pauzy, :43916-43919 | — | — | BRAK ŹRÓDŁA: `gamePauseMenu` nie jest montowane; UI |
 | Tryb okolicy miasta, :43920-43924 | — | — | BRAK ŹRÓDŁA: brak trybu okolicy i komendy silnika; miasta (D4) |
-| Odznaczenie jednostki, :43925 → :7138-7143 | `mapWindowKeys.ts:42` → `main.ts:304` → `cameraFocusPanels.ts:330` → `cameraFocus.ts:58` → `gpu3d/runtime.rs:679,576` | jak main | ZROBIONE; w widoku 3D. W widoku 2D main nic nie robi (2D nie pokazuje zaznaczenia, web nie ma 2D) |
+| Odznaczenie jednostki, :43925 → :7138-7143 | `mapWindowKeys.ts:42` → `main.ts:304` → `cameraFocusPanels.ts:330` → `cameraFocus.ts:58` → `gpu3d/runtime.rs:682,577` | jak main | ZROBIONE; w widoku 3D. W widoku 2D main nic nie robi (2D nie pokazuje zaznaczenia, web nie ma 2D) |
 | Zamknięcie panelu miasta, :43928 (`hideCityPanelFull`) | — | — | BRAK ŹRÓDŁA: panel miasta nie jest montowany w main; miasta/UI (D4, D2-35) |
-| Bitwa otwarta: bez odznaczenia, :6742 | `gpu3d/runtime.rs` `map_input` (bitwa → wyjście) | `window_keys.rs:56` | ZROBIONE |
+| Bitwa otwarta: bez odznaczenia, :6742 | `gpu3d/runtime.rs:670` `map_input` (bitwa → wyjście) | `window_keys.rs:56` | ZROBIONE |
 
 ## Spacja (web main.ts:43932-43940)
 
@@ -28,7 +28,7 @@ Droga klawisza z okna map3d (jedna dla wszystkich trzech):
 | Fokus w polu tekstowym, :43935 | `cameraFocus.ts:152` | nie dotyczy: kliknięcie mapy w web zabiera fokus polu; `mapWindowKeys.ts:58` robi to samo | ZROBIONE |
 | Autorepeat, :43936 | `cameraFocus.ts:152` | jak main, `repeat` idzie w zdarzeniu | ZROBIONE |
 | Galeria (`galleryOn`), :43936 | — | — | BRAK ŹRÓDŁA: galeria deweloperska nie jest przeniesiona; bez wpływu na grę |
-| Animacja ruchu (`isAnimating`), :43936 | — | `window_keys.rs:56`, `runtime.rs:605,1026` | map3d: ZROBIONE. main: BRAK ŹRÓDŁA — main nie wie o animacji okna 3D; daje to kanał D2-30. Stan sprzed tematu, bez zmian |
+| Animacja ruchu (`isAnimating`), :43936 | — | `window_keys.rs:56`, `runtime.rs:606,1053` | map3d: ZROBIONE. main: BRAK ŹRÓDŁA — main nie wie o animacji okna 3D; daje to kanał D2-30. Stan sprzed tematu, bez zmian |
 | Trwający koniec tury, :43936 | `cameraFocusPanels.ts:291` | jak main | ZROBIONE |
 | `isWorldMapUnitMode`, :6733-6750 | bitwa: silnik odrzuca `select_unit` | bitwa: `window_keys.rs:56` | ZROBIONE dla bitwy; pozostałe panele (scalanie, podział, oblężenie, wybór w mieście) niezamontowane: BRAK ŹRÓDŁA |
 | Następna armia z ruchem lub w oblężeniu + jeden skok kamery, :7308-7327, `game/next-active-unit.ts` | `cameraFocusPanels.ts:282` (`cycleUnit`), `:166` (`nextArmy`) | ta sama funkcja | ZROBIONE |

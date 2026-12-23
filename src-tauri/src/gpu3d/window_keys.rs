@@ -164,4 +164,30 @@ mod tests {
         }
         assert_eq!(Vec::from_iter(seen), ["endTurn", "escape", "space"]);
     }
+
+    /// The battle guard is for the game keys only: the camera keys go on to the
+    /// render thread, where they move the battle camera
+    /// ([`super::super::battle_camera`]).
+    #[test]
+    fn a_battle_leaves_the_camera_keys_to_the_render_thread() {
+        let battle = LoopStats {
+            battle_open: true,
+            ..Default::default()
+        };
+        let arrows = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+        for key in ["w", "a", "s", "d", "+", "-"].into_iter().chain(arrows) {
+            let key = key.to_owned();
+            for (kind, input) in [
+                ("keyDown", WindowInput::KeyDown { key: key.clone() }),
+                ("keyUp", WindowInput::KeyUp { key: key.clone() }),
+            ] {
+                let sent = serde_json::json!({ "kind": kind, "key": key });
+                assert_eq!(
+                    call(WINDOW_LABEL, &sent, &battle),
+                    (None, vec![input]),
+                    "{sent}"
+                );
+            }
+        }
+    }
 }
