@@ -2,7 +2,7 @@
 name = "civ-renderer"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.87"
+rust-version = "1.88"
 description = "Staging crate for the native Rust map renderer (wgpu); scaffold only (R-RUSTPORT-P4-6)"
 publish = false
 
@@ -20,7 +20,8 @@ gpu = ["dep:wgpu", "dep:pollster", "dep:png"]
 
 [dependencies]
 # Engine decision D-RR-1 = A (wgpu directly). Pinned to an exact version;
-# MSRV of wgpu 30.0.1 is 1.87 (hence rust-version above).
+# MSRV of wgpu 30.0.1 is 1.87; the crate declares the common port MSRV 1.88
+# (rust-version above, see tools/msrv-spojnosc.mjs).
 wgpu = { version = "=30.0.1", optional = true }
 # GPU layer only (R-CLAUDE-R3D-OFFSCREEN-A): `pollster` blocks on wgpu's async
 # adapter/device requests in the headless context (no async runtime); `png`

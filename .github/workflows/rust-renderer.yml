@@ -91,7 +91,7 @@ jobs:
           fi
 
   msrv:
-    name: MSRV 1.87 build and tests (feature gpu)
+    name: MSRV 1.88 build and tests (feature gpu)
     runs-on: ubuntu-latest
     # 25 (was 20): baseline 6 min 16 s - 8 min 24 s + apt ~1 min + serial gpu
     # tests 379 s locally (468 s under load) = up to ~17.2 min; the old 20 min
@@ -108,8 +108,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Rust 1.87.0 (rust-version of civ-renderer)
-        uses: dtolnay/rust-toolchain@1.87.0
+      - name: Install Rust 1.88.0 (common port MSRV, rust-version of civ-renderer)
+        uses: dtolnay/rust-toolchain@1.88.0
 
       - name: Install Mesa lavapipe (Vulkan CPU adapter for the gpu tests)
         run: |
