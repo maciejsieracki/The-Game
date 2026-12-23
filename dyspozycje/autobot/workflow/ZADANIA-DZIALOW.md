@@ -124,7 +124,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 **MODEL dla wszystkich pozycji D5: HAIKU, effort HIGH (praca nie-3D).**
 1. CI-ODCZYT-STAN — odczyt wszystkich workflow CI na tipie wip (gh api check-runs), lista czerwonych z przyczyną.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES merge 3ff2efc16
 1a. WF-SCIEZKI — skrypt Workflow bez stałych ścieżek i trailerów, modele z args, kolejność i liczenie rund wg R-PROC §3c, README (dodatkowy przydział orkiestratora). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r3) -fc rust-port-wip/claude-d5-wf-sciezki-fc@598793b7d
-2. CI-TESTY-WOLNE — skrócenie p6_8i_pick (>3,5 min) i p6_k5loop_wiring_a_pin bez #[ignore] (Q67). ▶ W TOKU 2026-12-23 08:05 UTC (decyzja A: k5loop bez zmian → D6-22) R-CLAUDE-D5-CI-TESTY-WOLNE-20261223
+2. CI-TESTY-WOLNE — skrócenie p6_8i_pick (>3,5 min) i p6_k5loop_wiring_a_pin bez #[ignore] (Q67). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-ci-testy-wolne-fc@b359c6c73 (p6_8i_pick skrócony; k5loop → D6-22)
 3. ENV-VULKAN — mesa-vulkan-drivers w CI dla testów gpu renderera (zamiast pomijania). ▶ FC PASS-WITH-NOTES (r3) -fc rust-port-wip/claude-d5-env-vulkan-fc@be5da5bb5, czeka na wynik CI
 4. CI-BRIDGE-CONTRACT-B — odczyt CI po naprawie bridge_contract.rs:1520. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-ci-bridge-contract-b-fc@5e6950b63350c1cfcaaa947bf501063ce3c1e817
 5. CI-CACHE-CARGO — cache cargo/target w workflow (czas i dysk runnera).
@@ -141,7 +141,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 16. ACTIONLINT-WSZYSTKIE — actionlint dla wszystkich workflow w CI.
 17. FMT-CLIPPY-WSZYSTKIE — jeden krok fmt+clippy dla wszystkich crate'ów (engine, renderer, src-tauri, view-model).
 18. CARGO-LOCK-SPOJNOSC — --locked we wszystkich krokach, spójność lockfile'ów.
-19. HARNESS-NEWGAME-CI — harness:newgame jako krok CI (jeśli stabilny).
+19. HARNESS-NEWGAME-CI — harness:newgame jako krok CI (jeśli stabilny). ▶ W TOKU 2026-12-23 10:55 UTC R-CLAUDE-D5-HARNESS-NEWGAME-CI-20261223
 20. RAPORT-CI-ZBIORCZY — dokument stanu CI (zielone/czerwone, czasy, koszty) w dyspozycje.
 21. WF-SCIEZKI-2 — [HAIKU/high] FC mierzy każde kryterium K i dostaje ścieżkę wytworu; pełne pole report bez pliku nie zatrzymuje przebiegu; start od samego FC.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-wf-sciezki-2-fc@9f58949fd0bd8fe34a74fd6f37a6c6b04c9e775a
 22. I18N-HARNESS-CI — [HAIKU/high] npm run harness:i18n jako krok frontend-v2.yml. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-i18n-harness-ci-fc@4abbedc5a
