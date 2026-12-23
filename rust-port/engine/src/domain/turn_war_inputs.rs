@@ -585,14 +585,19 @@ pub fn epochs_from_state(state: &PlayableState) -> Result<BTreeMap<i64, f64>, Wa
         })
 }
 
-/// `TradeMap` z mapy `PlayableState` (teren bazowy: woda -> Morze, reszta lad; x,y = q,r).
+/// `TradeMap` z mapy `PlayableState` (teren bazowy, bez nakladek jak web `isLandPassable(terenBazowy)`,
+/// `game/trade-routes.ts:197`; x,y = q,r).
 fn trade_map_from_state(map: &PlayableMap) -> TradeMap {
     let mut out = TradeMap::new(u32::from(map.width), u32::from(map.height));
     for tile in &map.tiles {
         let terrain = match tile.terrain {
+            PlayableTerrain::Grassland => TradeTerrain::Grassland,
             PlayableTerrain::Plains => TradeTerrain::Plains,
             PlayableTerrain::Hills => TradeTerrain::Hills,
-            PlayableTerrain::Forest => TradeTerrain::Forest,
+            PlayableTerrain::Mountains => TradeTerrain::Mountains,
+            PlayableTerrain::Desert => TradeTerrain::Desert,
+            PlayableTerrain::Polar => TradeTerrain::Tundra,
+            PlayableTerrain::ShallowWater => TradeTerrain::ShallowWater,
             PlayableTerrain::Water => TradeTerrain::Ocean,
         };
         out.insert(

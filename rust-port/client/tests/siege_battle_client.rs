@@ -93,6 +93,7 @@ fn siege_state(seed: u32) -> PlayableState {
     .clone();
     for t in &mut st.map.tiles {
         t.terrain = PlayableTerrain::Plains;
+        t.forest = false;
         t.passable = true;
     }
     st.units.clear();

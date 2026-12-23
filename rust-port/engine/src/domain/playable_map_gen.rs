@@ -17,8 +17,6 @@
 //! ([`session_web_gen_options`], marker [`SESSION_MAP_GENERATOR_WEB_OPTIONS`]).
 //!
 //! Luki wzgledem webu (NIE zgadywane, opisane w raporcie):
-//! - `PlayableTerrain` ma 4 warianty (Plains/Hills/Forest/Water); generator ma 8 terenow + las. Rzutowanie
-//!   jest stratne (patrz [`playable_terrain_of`]), kontrakt DTO bez zmian;
 //! - (D2-A) rzeki, wioski i zloza generatora sa w [`PlayableMap::features`]; `startPositions`
 //!   generatora nadal nie sa w stanie sesji;
 //! - (MAPGEN-C) stolica = `find_best_player_start_hex` (port `startScoring.ts:102`, uzywany przez web
@@ -221,8 +219,9 @@ fn marker_1_gen_options(params: &StartGameParams) -> WorldGenOptions {
 
 /// Session `GeneratedMap` for the wizard parameters, from the generator that `map_generator` names
 /// (`SESSION_MAP_GENERATOR_*`). Deterministic: a saved session regenerates with its own marker the map
-/// it was started on. The session map (`PlayableMap`) loses mountains, polar and grassland, while the
-/// first-city command needs the full terrain (`canFoundCity`, `landHexesFromMap`).
+/// it was started on. The first-city command needs it because the map of a save made before
+/// R-CLAUDE-D4-TERENY-8-20261223 lacks mountains, polar and grassland (`canFoundCity`,
+/// `landHexesFromMap`).
 pub fn session_generated_map(
     params: &StartGameParams,
     map_generator: u8,
@@ -535,19 +534,17 @@ pub fn world_type_of(world_type_id: &str) -> WorldType {
     }
 }
 
-/// Rzutowanie terenu generatora na 4-wariantowy teren sesji (stratne, kontrakt DTO bez zmian):
-/// - `Sea`/`ShallowSea` -> `Water`;
-/// - ladowy heks z flaga lasu -> `Forest` (web: las = nakladka na teren bazowy, nie teren bazowy);
-/// - `Hills` -> `Hills`; `Mountains` -> `Hills` (LUKA: sesja nie ma gor; najblizszy przejezdny teren);
-/// - `Grassland`/`Plains`/`Desert`/`Polar` -> `Plains` (LUKA: sesja nie rozroznia tych terenow).
-pub const fn playable_terrain_of(terrain: Terrain, forest: bool) -> PlayableTerrain {
+/// Generator terrain -> session terrain, one to one (the forest overlay is copied separately).
+pub const fn playable_terrain_of(terrain: Terrain) -> PlayableTerrain {
     match terrain {
-        Terrain::Sea | Terrain::ShallowSea => PlayableTerrain::Water,
-        _ if forest => PlayableTerrain::Forest,
-        Terrain::Hills | Terrain::Mountains => PlayableTerrain::Hills,
-        Terrain::Grassland | Terrain::Plains | Terrain::Desert | Terrain::Polar => {
-            PlayableTerrain::Plains
-        }
+        Terrain::Sea => PlayableTerrain::Water,
+        Terrain::ShallowSea => PlayableTerrain::ShallowWater,
+        Terrain::Grassland => PlayableTerrain::Grassland,
+        Terrain::Plains => PlayableTerrain::Plains,
+        Terrain::Desert => PlayableTerrain::Desert,
+        Terrain::Hills => PlayableTerrain::Hills,
+        Terrain::Mountains => PlayableTerrain::Mountains,
+        Terrain::Polar => PlayableTerrain::Polar,
     }
 }
 
@@ -559,12 +556,13 @@ pub fn playable_map_from_generated(generated: &GeneratedMap) -> Result<PlayableM
         .tiles
         .iter()
         .map(|tile| {
-            let terrain = playable_terrain_of(tile.terrain, tile.forest);
+            let terrain = playable_terrain_of(tile.terrain);
             let x = u16::try_from(tile.coord.q).map_err(|_| too_big(generated))?;
             let y = u16::try_from(tile.coord.r).map_err(|_| too_big(generated))?;
             Ok(PlayableTile {
                 position: PositionDto::new(x, y),
                 terrain,
+                forest: tile.forest,
                 passable: terrain.is_passable(),
             })
         })
@@ -832,21 +830,22 @@ pub fn fixture_session_map(map_size: &str, seed: u32) -> SessionMapPlan {
     for y in 0..height {
         for x in 0..width {
             state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-            let terrain = if (x == 0 && y == 0) || (x == 0 && y == 1) {
-                PlayableTerrain::Water
+            let (terrain, forest) = if (x == 0 && y == 0) || (x == 0 && y == 1) {
+                (PlayableTerrain::Water, false)
             } else if y == 1 && x <= MOVE_TARGET_X + 1 {
-                PlayableTerrain::Plains
+                (PlayableTerrain::Plains, false)
             } else {
                 match state % 10 {
-                    0 => PlayableTerrain::Water,
-                    1..=2 => PlayableTerrain::Hills,
-                    3..=4 => PlayableTerrain::Forest,
-                    _ => PlayableTerrain::Plains,
+                    0 => (PlayableTerrain::Water, false),
+                    1..=2 => (PlayableTerrain::Hills, false),
+                    3..=4 => (PlayableTerrain::Plains, true),
+                    _ => (PlayableTerrain::Plains, false),
                 }
             };
             tiles.push(PlayableTile {
                 position: PositionDto::new(x, y),
                 terrain,
+                forest,
                 passable: terrain.is_passable(),
             });
         }

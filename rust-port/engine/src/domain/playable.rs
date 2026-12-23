@@ -275,26 +275,84 @@ impl StartGameParams {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Base terrain of a session hex: the eight web `TerenBazowy` values (pin `07d2fbd72`, `types/hex.ts:15-27`).
+/// The forest is an overlay ([`PlayableTile::forest`]), not a terrain. `Water` is the deep sea (`Morze`); it
+/// keeps the name used by older saves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum PlayableTerrain {
+    Grassland,
     Plains,
     Hills,
-    Forest,
+    Mountains,
+    Desert,
+    Polar,
+    ShallowWater,
     Water,
 }
 
 impl PlayableTerrain {
+    pub const ALL: [Self; 8] = [
+        Self::Grassland,
+        Self::Plains,
+        Self::Hills,
+        Self::Mountains,
+        Self::Desert,
+        Self::Polar,
+        Self::ShallowWater,
+        Self::Water,
+    ];
+
+    /// Web `isWaterTerrain` (`units/setup.ts:664`).
+    pub const fn is_water(self) -> bool {
+        matches!(self, Self::Water | Self::ShallowWater)
+    }
+
+    /// Web `terrainMoveCost` is finite for a hex without a river (`units/setup.ts:639`,
+    /// `terrain-movement.json`): mountains, polar and water block land units.
     pub const fn is_passable(self) -> bool {
-        !matches!(self, Self::Water)
+        !self.is_water() && !matches!(self, Self::Mountains | Self::Polar)
+    }
+
+    /// Terrain rule of web `mapHexPassableForUnit` (`main.ts:33769`) and `canFoundCity`
+    /// (`game/cities.ts:1288-1293`): only water and mountains are closed, polar is open.
+    pub const fn is_open_land(self) -> bool {
+        !self.is_water() && !matches!(self, Self::Mountains)
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", from = "SavedPlayableTile")]
 pub struct PlayableTile {
     pub position: PositionDto,
     pub terrain: PlayableTerrain,
+    /// Web `hex.nakladka === Nakladka.Las`. Skipped on save when absent.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub forest: bool,
     pub passable: bool,
+}
+
+/// Saved form of [`PlayableTile`]. Saves made before R-CLAUDE-D4-TERENY-8-20261223 hold the forest as the
+/// terrain `"Forest"`; it loads as plains with the forest overlay.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SavedPlayableTile {
+    position: PositionDto,
+    terrain: super::types::SavedTerrain<PlayableTerrain>,
+    #[serde(default)]
+    forest: bool,
+    passable: bool,
+}
+
+impl From<SavedPlayableTile> for PlayableTile {
+    fn from(saved: SavedPlayableTile) -> Self {
+        let (terrain, forest) = saved.terrain.split(PlayableTerrain::Plains, saved.forest);
+        Self {
+            position: saved.position,
+            terrain,
+            forest,
+            passable: saved.passable,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2568,12 +2626,16 @@ pub fn playable_state_projection(
         .iter()
         .map(|tile| {
             let terrain = match tile.terrain {
+                PlayableTerrain::Grassland => TerrainDto::Grassland,
                 PlayableTerrain::Plains => TerrainDto::Plains,
                 PlayableTerrain::Hills => TerrainDto::Hills,
-                PlayableTerrain::Forest => TerrainDto::Forest,
+                PlayableTerrain::Mountains => TerrainDto::Mountains,
+                PlayableTerrain::Desert => TerrainDto::Desert,
+                PlayableTerrain::Polar => TerrainDto::Polar,
+                PlayableTerrain::ShallowWater => TerrainDto::ShallowWater,
                 PlayableTerrain::Water => TerrainDto::Water,
             };
-            TileDto::new(tile.position, terrain)
+            TileDto::new(tile.position, terrain).with_forest(tile.forest)
         })
         .collect();
     let map = MapDto::new(state.map.width, state.map.height, tiles).map_err(|e| err(&e))?;
@@ -3459,6 +3521,7 @@ mod siege_battle_exit_tests {
         .clone();
         for t in &mut st.map.tiles {
             t.terrain = PlayableTerrain::Plains;
+            t.forest = false;
             t.passable = true;
         }
         st.units.clear();

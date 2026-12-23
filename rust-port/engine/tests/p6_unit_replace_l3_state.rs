@@ -11,6 +11,9 @@ use civ_engine::domain::unit_replace::UnitReplaceFail;
 use civ_engine::domain::unit_replace_wiring::{ReplaceUnitDef, UNKNOWN_NEW_TYPE_DETAIL};
 use std::collections::BTreeMap;
 
+#[path = "p6_d4_terrain8_vectors/old_forest.rs"]
+mod old_forest;
+
 const PRE_ETAP2_STATE: &str = include_str!("p6_unit_replace_l3_state_vectors/pre-etap2-state.json");
 const HUMAN_UNIT: u64 = 1;
 
@@ -168,7 +171,7 @@ fn zapis_sprzed_etapu_2_laduje_sie_bez_zmian() {
         before.economy.is_default(),
         "brak pola economy = stan domyslny"
     );
-    let old: serde_json::Value = serde_json::from_str(PRE_ETAP2_STATE).expect("json");
+    let old = old_forest::migrated(PRE_ETAP2_STATE);
     let reserialized = serde_json::to_value(&before).expect("json");
     assert_eq!(reserialized, old, "ponowny zapis nie zmienia formatu");
 }
@@ -364,7 +367,7 @@ fn zapis_sprzed_etapu_2_jest_wyjsciem_generatora_startu() {
     started.move_unit(HUMAN_UNIT, to).expect("ruch jednostki");
     started.advance_turn().expect("tura 1");
     let generated = serde_json::to_value(started.state()).expect("json");
-    let old: serde_json::Value = serde_json::from_str(PRE_ETAP2_STATE).expect("json");
+    let old = old_forest::migrated(PRE_ETAP2_STATE);
     assert_eq!(
         generated, old,
         "fixture = wyjscie generatora startu sprzed zmiany"

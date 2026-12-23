@@ -49,6 +49,7 @@ fn state_of(sc: &Value, step: &Value) -> PlayableState {
             state.map.tiles.push(PlayableTile {
                 position: PositionDto::new(x as u16, y as u16),
                 terrain: PlayableTerrain::Plains,
+                forest: false,
                 passable: true,
             });
         }

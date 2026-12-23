@@ -88,9 +88,9 @@ use crate::domain::overlays_view::{
 use crate::domain::pathfinding::ruch_jednostek::{Klucz, RuchJednostka};
 use crate::domain::playable::PlayableFortKind;
 use crate::domain::playable::{
-    PlayableFogSession, PlayableGame, PlayableState, PlayableTerrain, PlayableUnit,
+    PlayableFogSession, PlayableGame, PlayableState, PlayableTerrain, PlayableTile, PlayableUnit,
 };
-use crate::domain::playable_movement::{klucz_of, ruch_jednostki_from_state};
+use crate::domain::playable_movement::{klucz_of, ruch_jednostki_from_state, teren_of};
 use crate::domain::recruitment::army_merge::{
     compute_stack_display, RosterEntry, StackVitals, StackVitalsDeps, StosJednostka,
 };
@@ -374,15 +374,11 @@ fn unit_defs() -> Result<&'static HashMap<String, UnitRecord>, RenderFrameError>
     .map_err(|e| RenderFrameError::UnitsData(e.clone()))
 }
 
-/// Teren stanu -> (`terenBazowy`, `nakladka`) weba; to samo odwzorowanie co
-/// [`teren_of`](crate::domain::playable_movement::teren_of) (`Forest` = `rownina` + las).
-const fn terrain_labels(terrain: PlayableTerrain) -> (&'static str, &'static str) {
-    match terrain {
-        PlayableTerrain::Plains => ("rownina", "brak"),
-        PlayableTerrain::Hills => ("wzgorza", "brak"),
-        PlayableTerrain::Forest => ("rownina", "las"),
-        PlayableTerrain::Water => ("morze", "brak"),
-    }
+/// Session tile -> web (`terenBazowy`, `nakladka`). The state has no deposit overlays, so the overlay is
+/// the forest or nothing.
+fn terrain_labels(tile: &PlayableTile) -> (&'static str, &'static str) {
+    let overlay = if tile.forest { "las" } else { "brak" };
+    (teren_of(tile.terrain).web_value(), overlay)
 }
 
 /// Web `GameMap` dla mapy [`PlayableState`] (D-OP-2): kazdy kafel -> heks pod kluczem `"q,r"`
@@ -408,7 +404,7 @@ pub fn snapshot_map_of(state: &PlayableState) -> SnapshotMap {
         .iter()
         .map(|tile| {
             let (q, r) = klucz_of(tile.position);
-            let (teren, nakladka) = terrain_labels(tile.terrain);
+            let (teren, nakladka) = terrain_labels(tile);
             let layers = state
                 .map
                 .improvements
@@ -1345,12 +1341,16 @@ fn js_hex_coord(v: f64) -> i32 {
     v as i32
 }
 
-/// Teren bazowy kafla stanu dla logiki cudow (`terenBazowy`; `Forest` = `rownina` + las, jak
-/// [`terrain_labels`]).
+/// Teren bazowy kafla stanu dla logiki cudow (`terenBazowy`).
 const fn wonder_terrain(terrain: PlayableTerrain) -> WonderTerrain {
     match terrain {
-        PlayableTerrain::Plains | PlayableTerrain::Forest => WonderTerrain::Plains,
+        PlayableTerrain::Grassland => WonderTerrain::Grassland,
+        PlayableTerrain::Plains => WonderTerrain::Plains,
         PlayableTerrain::Hills => WonderTerrain::Hills,
+        PlayableTerrain::Mountains => WonderTerrain::Mountains,
+        PlayableTerrain::Desert => WonderTerrain::Desert,
+        PlayableTerrain::Polar => WonderTerrain::Tundra,
+        PlayableTerrain::ShallowWater => WonderTerrain::ShallowWater,
         PlayableTerrain::Water => WonderTerrain::Ocean,
     }
 }
@@ -1416,13 +1416,23 @@ fn qualifying_wonder_hexes(state: &PlayableState, seat: PlayerId) -> Vec<(i32, i
 }
 
 /// Teren i nakladka kafla stanu dla budowy ulepszen (to samo co [`terrain_labels`]).
-pub(crate) const fn build_terrain(terrain: PlayableTerrain) -> (ImprovementTerrain, Overlay) {
-    match terrain {
-        PlayableTerrain::Plains => (ImprovementTerrain::Plains, Overlay::Brak),
-        PlayableTerrain::Hills => (ImprovementTerrain::Hills, Overlay::Brak),
-        PlayableTerrain::Forest => (ImprovementTerrain::Plains, Overlay::Las),
-        PlayableTerrain::Water => (ImprovementTerrain::Ocean, Overlay::Brak),
-    }
+pub(crate) const fn build_terrain(tile: &PlayableTile) -> (ImprovementTerrain, Overlay) {
+    let terrain = match tile.terrain {
+        PlayableTerrain::Grassland => ImprovementTerrain::Grassland,
+        PlayableTerrain::Plains => ImprovementTerrain::Plains,
+        PlayableTerrain::Hills => ImprovementTerrain::Hills,
+        PlayableTerrain::Mountains => ImprovementTerrain::Mountains,
+        PlayableTerrain::Desert => ImprovementTerrain::Desert,
+        PlayableTerrain::Polar => ImprovementTerrain::Tundra,
+        PlayableTerrain::ShallowWater => ImprovementTerrain::ShallowWater,
+        PlayableTerrain::Water => ImprovementTerrain::Ocean,
+    };
+    let overlay = if tile.forest {
+        Overlay::Las
+    } else {
+        Overlay::Brak
+    };
+    (terrain, overlay)
 }
 
 /// Stan `createImprovementBuildApi({...}, { activeKey })` (`main.ts:16293-16325`,
@@ -1447,7 +1457,7 @@ fn improvement_build_state(
     let mut placed_from_hex: Vec<String> = Vec::new();
     for tile in &state.map.tiles {
         let (q, r) = klucz_of(tile.position);
-        let (terrain, overlay) = build_terrain(tile.terrain);
+        let (terrain, overlay) = build_terrain(tile);
         let layers = state
             .map
             .improvements
