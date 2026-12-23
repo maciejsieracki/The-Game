@@ -33,3 +33,7 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji. Decyzja produktowa lub zmiana progu = DECISION_REQUIRED.
 ## ŚRODOWISKO
 Równolegle działają dwa inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-referencja, nie zmieniaj cudzych katalogów ani procesów. Pin weba 07d2fbd72f758705f8e1d59cc4968027ffbafe75 jest w repo. Duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+## DOPISEK RUNDY 2 (po przebazowaniu, 2026-12-23)
+Runda 1: Final Control PASS-WITH-NOTES na 2992af184 (baza dd75ebd38). Przebazowano bez konfliktów na wip d4580e9be0a110181d8323cea281fae2b0959965; to jest teraz baza do oceny diffu. Na wip doszły sceny web_compare innych tematów (cuda, units_era i ewentualne kolejne: pełną listę daje run.sh --list-scenes) oraz zmiana cache sfery w renderer/src/gpu.
+Kryteria 1-8 obowiązują dla WSZYSTKICH scen z aktualnej listy: nowe sceny mierzone są w high na llvmpipe (PRZED na SwiftShaderze i PO), dopisane na końcu listy high CI, jeśli przechodzą, a README, liczby scen w komentarzach i nazwach kroków oraz opisy referencji w sekcjach dodanych przez inne tematy są zgodne z nowym pomiarem.
