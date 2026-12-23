@@ -14,6 +14,6 @@ for (const root of wanted) {
   console.log(`## ${root} N=${N}`);
   for (let k = 0; k < 20; k++) {
     const h = list[Math.floor(((k + 0.5) * N) / 20)];
-    console.log(`${k + 1}|${h.sha.slice(0, 9)}|${h.file}|${h.pl ? 'PL' : 'ascii'}|${h.text.trim().slice(0, 105)}`);
+    console.log(`${k + 1}|${h.sha.slice(0, 9)}|${h.file}|${h.pl ? 'PL' : 'ascii'}|${h.text.trim().slice(0, 105).trimEnd()}`);
   }
 }

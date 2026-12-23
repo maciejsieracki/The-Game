@@ -74,7 +74,7 @@ export const EXCLUSIONS = Object.freeze({
     {
       id: 'pinned-web-copies',
       pattern: /(^|\/)pin-manifest[^/]*$|(^|\/)pinned\//,
-      reason: 'pinned copies of web sources and their manifests',
+      reason: 'pinned copies of web sources and their manifests; the pinned/ part is reserved for such copies, and no pinned/ directory exists in the measured pin trees (b8c8bdfc7, e2e8b0fe), so it excludes nothing there',
     },
   ]),
   lines: Object.freeze([

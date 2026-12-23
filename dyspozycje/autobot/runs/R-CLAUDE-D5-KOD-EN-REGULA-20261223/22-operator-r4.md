@@ -66,7 +66,7 @@ BAZA KODU: af1bd4fb1 (gałąź claude-wip/d5-kod-en-regula), przed tą rundą
 - Pozycja 5 z FC (zakres `*_vectors/`): decyzja właściciela.
 - Zarzut 5 z R3 (literały testów z polskim tekstem, klucze danych zgodne z webem) oraz decyzje K8 (wdrożenie słownika, zestaw rdzeni, wyjątki dla `regular`/`module`, tryb error): decyzje właściciela. Niczego nie wdrożono.
 - Okno K7 dla `4a0c6d4dc` (114 trafień): przegląd próby 20 wykonany (20 z 20 P); poza próbą niezrecenzowane.
-- Próba 20 dla K8 (R3) jest już na liście po poprawce (`k8-r3b`, N po poprawce); nie wymaga powtórnego losowania. Decyzja o słowniku nadal należy do właściciela.
+- Próba 20 dla K8 (R3) została wylosowana na wejściu po poprawce (N jak w tabeli 18: `wartosc` 2 012, `modul` 1 262, `regul` 511, `kamien` 1 289); w R4 nie była losowana ponownie i jej pozycje się nie zmieniły. Poprawka R5: wejście jest odtwarzalne z `k8-slownik-pomiar.mjs` (patrz `26-operator-r5.md`). Decyzja o słowniku nadal należy do właściciela.
 - Remote wip porusza się w trakcie rundy. Każda liczba K7 podaje tip, dla którego została zmierzona.
 - Odstępstwo od trailera z dispatchu (patrz ZMIANY/COMMIT).
 - Brak push, PR, merge i rerunów CI (granice dispatchu).
