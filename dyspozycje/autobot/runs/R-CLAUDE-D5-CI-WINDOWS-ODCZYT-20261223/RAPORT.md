@@ -48,8 +48,8 @@ Wnioski K1 (stan S-tip / S-fix):
 1. **Naprawa S-fix nie ma zakończonego wyniku na Windows.** Przebieg 51305519683 z S-fix został anulowany o 10:50 UTC przez nowszy push. Przed anulowaniem Windows miał 3817 ok i 0 FAILED, a `edge_tax_for_work_amount_bitexact` przeszedł. Nie jest to dowód pełnego przebiegu.
 2. Ostatni przebieg z zakończonymi obydwoma jobami to 51279417140 (`5f44dc5ba`). Nie zawiera S-fix, a edge_tax na nim pada na obu systemach.
 3. Na Windows 3 z 4 przebiegów z testami pokazują `edge_tax_for_work_amount_bitexact` jako FAILED (51293765484, 51279417140, 51204577778). Czwarty (51305519683) został przerwany przed końcem.
-4. Dla S-tip nie ma osobnego przebiegu `rust-engine`. Między `f4e4568f0` a `4a0c6d4dc` nie zmienił się żaden plik w `rust-port/engine/**`, `rust-port/i18n/**` ani w `rust-engine.yml` (sprawdzone `git diff --name-only`), więc kod engine na S-tip jest taki sam jak w `f4e4568f0`. Wynik 51313722316 na Windows dotyczy więc kodu engine S-tip.
-5. Czas joba Windows: 43–75 min w ostatnich przebiegach z testami. Limit joba `rust-engine.yml`: `timeout-minutes: 90` (linia 29).
+4. Dla S-tip nie ma osobnego przebiegu `rust-engine`. Między `f4e4568f0` a `4a0c6d4dc` nie zmienił się żaden plik w `rust-port/engine/**`, `rust-port/i18n/**` ani w `rust-engine.yml` (sprawdzone `git diff --name-only`). Engine zależy jednak też od `rust-port/view-model` (`rust-port/engine/Cargo.toml:11`, `civ-view-model = { path = "../view-model" }`), a ta ścieżka nie jest w filtrze workflow. `git diff --name-only f4e4568f0 4a0c6d4dc -- rust-port/view-model` daje 0 plików, więc view-model na S-tip jest bez zmian. Zmienione `locales/{en,pl}/session.ftl` nie są czytane przez engine: `rust-port/engine/Cargo.toml` nie zależy od `civ-i18n`, a `git grep session.ftl 4a0c6d4dc -- rust-port` nie daje wyników. Wynik 51313722316 na Windows dotyczy więc kodu engine S-tip wraz z view-model.
+5. Czas joba Windows (`Native Windows parity`) w ostatnich przebiegach z testami: 42 min 41 s – 61 min 26 s (wartości z tabeli: 46 min 28 s, 61 min 26 s, 43 min 33 s; 42 min 41 s dotyczy przebiegu anulowanego, który miał wynik testów). Limit joba Windows: `timeout-minutes: 90` (`rust-engine.yml:131`; linia 29 dotyczy joba Linux).
 
 ---
 
@@ -174,7 +174,7 @@ Błąd dotyczy backendu dx12, czyli tylko targetu Windows. Żaden job CI nie kom
 2. **Rozważyć jednorazowy `workflow_dispatch` `tauri-windows.yml` na S-tip** (timeout 30 min w pliku; na `659faae09` ok. 24 min). Daje dowód bundla dla aktualnego kodu (H1, H2). Uruchomienie to decyzja orkiestratora.
 3. **Rozważyć lekką stałą kontrolę** `cargo check --locked` dla `src-tauri` (domyślne features) na `windows-latest` na wip. Wymaga zmiany `rust-engine.yml` lub nowego joba, więc decyzja orkiestratora. Koszt: 2m21s zegarowo na czystym targecie (S-gpu, Obrona r1).
 4. **`gpu3d` na Windows: DECISION_REQUIRED**, jeśli feature ma wejść na Windows. Wymaga ujednolicenia wersji crate `windows` w `Cargo.lock` (zmiana zależności, decyzja produktowa). Do tego czasu traktować `gpu3d` na Windows jako nieobsługiwane.
-5. **Budżet czasu joba Windows:** krok testów 34–60 min przy limicie 90 min (`rust-engine.yml:29`). Przy kolejnych testach monitorować.
+5. **Budżet czasu joba Windows:** czas całego joba z testami 42 min 41 s – 61 min 26 s (K1, czasy jobów z `gh api`; czasu samego kroku testów w tym odczycie nie zmierzono) przy limicie 90 min (`rust-engine.yml:131`). Przy kolejnych testach monitorować.
 
 ---
 
