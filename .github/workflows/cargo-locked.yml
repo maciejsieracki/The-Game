@@ -12,7 +12,6 @@ name: Cargo --locked guard (workflows + lockfiles)
       - "**/Cargo.toml"
       - "**/Cargo.lock"
       - "tools/cargo-locked-check*.mjs"
-      - "tools/cargo-lock-wersje*.mjs"
       - "!gra/**"
   push:
     paths:
@@ -20,7 +19,6 @@ name: Cargo --locked guard (workflows + lockfiles)
       - "**/Cargo.toml"
       - "**/Cargo.lock"
       - "tools/cargo-locked-check*.mjs"
-      - "tools/cargo-lock-wersje*.mjs"
       - "!gra/**"
   workflow_dispatch:
 
@@ -48,9 +46,3 @@ jobs:
 
       - name: Guard on repository
         run: node tools/cargo-locked-check.mjs
-
-      - name: Shared direct dependency versions self-test
-        run: node --test tools/cargo-lock-wersje.test.mjs
-
-      - name: Shared direct dependency versions on repository
-        run: node tools/cargo-lock-wersje.mjs

@@ -31,6 +31,12 @@ name: Tauri Windows cargo check (--locked, default and gpu3d)
       - "rust-port/i18n/src/**"
       - "rust-port/i18n/Cargo.toml"
       - "locales/**"
+      - "rust-port/client/Cargo.lock"
+      - "rust-port/engine/Cargo.lock"
+      - "rust-port/renderer/Cargo.lock"
+      - "rust-port/view-model/Cargo.lock"
+      - "rust-port/i18n/Cargo.lock"
+      - "tools/cargo-lock-wersje*.mjs"
       - ".github/workflows/tauri-windows-check.yml"
   push:
     paths:
@@ -53,6 +59,12 @@ name: Tauri Windows cargo check (--locked, default and gpu3d)
       - "rust-port/i18n/src/**"
       - "rust-port/i18n/Cargo.toml"
       - "locales/**"
+      - "rust-port/client/Cargo.lock"
+      - "rust-port/engine/Cargo.lock"
+      - "rust-port/renderer/Cargo.lock"
+      - "rust-port/view-model/Cargo.lock"
+      - "rust-port/i18n/Cargo.lock"
+      - "tools/cargo-lock-wersje*.mjs"
       - ".github/workflows/tauri-windows-check.yml"
   workflow_dispatch:
 
@@ -91,3 +103,21 @@ jobs:
       - name: cargo check --locked --features gpu3d
         working-directory: src-tauri
         run: cargo check --locked --features gpu3d
+
+  # Strażnik wersji bezpośrednich zależności wspólnych (K6). Osobny job na Linuksie,
+  # bez Rusta: skrypt tylko czyta Cargo.toml i Cargo.lock sześciu crate'ów.
+  # Wpięty tutaj, a nie w cargo-locked.yml: cargo-locked.yml nie jest na allowliście
+  # tematu, więc zostaje bez zmian względem bazy f27c77fe6.
+  shared-deps-guard:
+    name: Shared direct dependency versions match across lockfiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Shared direct dependency versions self-test
+        run: node --test tools/cargo-lock-wersje.test.mjs
+
+      - name: Shared direct dependency versions on repository
+        run: node tools/cargo-lock-wersje.mjs
