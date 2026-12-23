@@ -49,3 +49,12 @@ NIE wykonuj git fetch origin bez nazwy gałęzi (pobiera ok. 2 GB).
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-gpu-skalowanie-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2 (2026-12-23): przebazowanie
+Runda 1 zakończona oceną PASS-WITH-NOTES na 264e7117354b2657c30ca1d54bc759b8e5a4a9cc. Od bazy rundy 1 na wip weszły D2-28 i D2-29, a D2-34 (lewy klik w mapę) jest wypchnięte i czeka na scalenie; kolidują z tym tematem w battle.rs i runtime.rs. Start tej rundy: Obrona, potem Final Control.
+Nowa baza: c99cd7510e60340022e24fa50f307e8f805f5793 (gałąź -fc D2-34; zawiera D2-28 i D2-29). Zakres tematu liczony jest względem tej bazy; allowlista bez zmian. Ten temat wejdzie na wip po D2-34.
+Kryteria dodatkowe (PRAWDA/FAŁSZ):
+9. Gałąź przebazowana (git rebase) na tę bazę; zostają zmiany obu stron: camera_input i camera_frame bitwy (D2-29), publish_key_guards (D2-28), obsługa kliku (D2-34) oraz droga klatki tego tematu; BattleOverlay::render i nieużywane importy usunięte. Każdy konflikt i sposób rozwiązania opisany w raporcie.
+10. Testy D2-27, D2-28, D2-29 i D2-34 zielone na nowej bazie; żaden test nie usunięty ani osłabiony.
+11. Wszystkie bramki tematu powtórzone na nowej bazie: gpu3d --lib bez filtra, clippy z cechą gpu3d i bez niej, fmt, git diff --check.
+12. Po przebazowaniu odczyt klatki do RAM nadal nie występuje na drodze mapy ani bitwy (mutacja przywracająca odczyt czerwona co najmniej raz dla każdej z nich).
