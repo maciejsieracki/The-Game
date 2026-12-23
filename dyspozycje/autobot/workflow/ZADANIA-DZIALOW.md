@@ -17,7 +17,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 8. RZEKI-SORT-HIGH — rzeki/tabliczki w high: porównanie ROI po SORT-PRZEZROCZYSTE, różnice > progu → przyczyna.
 9. CIENIE-HIGH-ROI — cienie modeli miast/jednostek w high: ROI cieni vs web. + ciemne ukośne pasy na platformach cudów roquepertuse i osada_aschaffenburg w high, których web nie rysuje (znalezisko D1-21). + przyczyna wąskiego marginesu borders medium (border0@11,8>11,9, SSIM 0,9028, zapas +0,0028).
 10. MGLA-KRAWEDZ — przejście mgła/odkryte (krawędź heksów) vs web, ROI.  ↪ PRZEJĘTE przez orkiestratora 2026-12-23 R-CLAUDE-R3D-MGLA-KRAWEDZ-20261223 ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r1, -fc a5a639c9f, na wip
-11. ETYKIETY-SKALA-ZOOM — etykiety/plakietki przy min/max zoomie vs web (sceny z kamerą zoom).  ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223 (r3 po scaleniu wip f732fafad: r2 FC PASS-WITH-NOTES, pomiar na nowej referencji high)
+11. ETYKIETY-SKALA-ZOOM — etykiety/plakietki przy min/max zoomie vs web (sceny z kamerą zoom).  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 3) -fc rust-port-wip/claude-d1-etykiety-skala-zoom-fc@4fa40c737
 12. CHMURY-PRESET — chmury w 3 presetach jakości vs web (scena clouds × presety). ↪ PRZEJĘTE 2026-12-23 przez orkiestratora (lokalny R-CLAUDE-R3D-CHMURY-PRESET-20261223, OPUS/low) ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r1, wip 37f267b9a
 13. WYBRZEZE-PIANA — kształt i kolor wybrzeży/płycizn vs web (ROI coast, high). ↪ PRZEJĘTE 2026-12-23 przez orkiestratora (lokalny R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223, OPUS/low) — FC PASS r1, czeka na runde 2 (konflikt list scen)
 14. SIATKA-HEKSOW — linie siatki heksów (jeśli web je rysuje w 3D) — parytet lub nie dotyczy.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (nie dotyczy, bez kodu) -fc rust-port-wip/claude-d1-siatka-heksow-fc@37dea5d01
@@ -34,10 +34,10 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 25. GPU-TESTY-KOMUNIKATY-POMINIEC — [OPUS/low] gpu_battle_lights.rs:148 komunikat pominięcia do logu; atlas_gpu.rs:101 nieaktualny komunikat #[ignore].
 26. OKNO-LISTA-PARTII-KOPIA — [OPUS/low] kopia buforowanej listy partii obiektów w oknie map3d (ok. 33 ms przy 3121 partiach na mapie 168x120, przy zmianie stanu, najechaniu i zoomie) bez pełnego kopiowania; obraz bez zmian; po D1-22 i D1-23 (uwaga FC D1-22).
 27. TABLICZKA-I-ETYKIETY-OKNO — [OPUS/low] okno map3d jak web: trafianie kursorem w tabliczkę jednostki (pick) oraz podpięcie w src-tauri/src/gpu3d etykiet i reguł zoomu z poz. 11 (licznik ×N, głód, brak złota, pracownik, plony; chowanie małych części, gór i brzegu). Połączone z OKNO-ETYKIETY-ZOOM; uzgodnić z D2 (D2-34, D2-28); po poz. 11 i 23.
-28. ZETON-ZNACZKI — [OPUS/low] znaki żetonu jednostki, których port nie rysuje: gwiazdki weterana i dowódcy, odznaki Koszar i Kuźni, ikona właściciela na plakietce, obwódka generała; jak web, pin 07d2fbd72 (z D1-11); po poz. 11.
+28. ZETON-ZNACZKI — [OPUS/low] znaki żetonu jednostki, których port nie rysuje: gwiazdki weterana i dowódcy, odznaki Koszar i Kuźni, ikona właściciela na plakietce, obwódka generała; jak web, pin 07d2fbd72 (z D1-11); po poz. 11.  ▶ W TOKU 2026-12-23 15:38 UTC R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223
 29. SCENA-OBLEZENIE — [OPUS/low] scena web_compare oblężenia (luka 1, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223); po poz. 11 i 5.
 30. SCENA-SZLAKI — [OPUS/low] scena web_compare szlaków (luka 5, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).
-31. SCENA-GENERAL-PIERSCIEN — [OPUS/low] scena web_compare pierścienia generała (luka 7, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223); obwódka generała powstaje w poz. 28.
+31. SCENA-GENERAL-PIERSCIEN — [OPUS/low] scena web_compare pierścienia generała (luka 7, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223); obwódka generała powstaje w poz. 28.  ▶ W TOKU 2026-12-23 razem z poz. 28 (R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223)
 32. SCENA-BUILD-HIGHLIGHT — [OPUS/low] scena web_compare podświetlenia budowy (luka 8, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).
 33. SCENA-GALERA — [OPUS/low] scena web_compare galery (luka 9, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).
 34. SCENA-SWINIE-OAZA — [OPUS/low] scena web_compare świń i oazy (luki 10–11, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).
