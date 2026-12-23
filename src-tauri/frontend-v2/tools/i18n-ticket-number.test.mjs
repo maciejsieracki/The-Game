@@ -43,8 +43,8 @@ export function ticketIn(text) {
   return null;
 }
 
-/** Every message value (not comment) of `root/{pl,en}/*.ftl` that contains a ticket number. */
-export function ticketHits(root = LOCALES) {
+/** Every message value (not comment) of `root/{pl,en}/*.ftl` for which `find(value)` returns a hit. */
+function messageHits(root, find) {
   const hits = [];
   for (const lang of ['pl', 'en']) {
     const dir = new URL(`${lang}/`, root);
@@ -59,12 +59,39 @@ export function ticketHits(root = LOCALES) {
           key = line.slice(0, eq);
           value = line.slice(eq + 3);
         }
-        const found = ticketIn(value);
+        const found = find(value);
         if (found) hits.push({ lang, file, line: i + 1, key, ...found });
       });
     }
   }
   return hits;
+}
+
+/** Every message value (not comment) of `root/{pl,en}/*.ftl` that contains a ticket number. */
+export function ticketHits(root = LOCALES) {
+  return messageHits(root, ticketIn);
+}
+
+/**
+ * Skrót „P-A” (kanon punktów) z dowolnym łącznikiem: `-`, `‐`, `‑` (U+2011, jak w kanonicznym tekście), `–`, `—`, `−`.
+ * K3 wariant A (decyzja właściciela 2026-12-23): skrót nie wraca do żadnej wartości locales, także bez numeru zgłoszenia.
+ */
+export const PA_RE = /(?<![A-Za-z0-9])P[\-\u2010-\u2015\u2212]A(?![A-Za-z0-9])/;
+
+/** The skrót „P-A” in `text`, or null. */
+export function paIn(text) {
+  const m = PA_RE.exec(text);
+  return m ? { match: m[0], name: 'skrót P-A (kanon punktów)' } : null;
+}
+
+/** Every message value of `root/{pl,en}/*.ftl` that contains the skrót „P-A”. No exceptions: the list is empty on purpose. */
+export function paHits(root = LOCALES) {
+  return messageHits(root, paIn);
+}
+
+/** What the player must not see in a locale value: an internal ticket number or the skrót „P-A”. */
+export function leakIn(text) {
+  return ticketIn(text) ?? paIn(text);
 }
 
 /** Hits that no exception covers; an exception that matches nothing is reported as stale. */
@@ -106,8 +133,8 @@ export function divergenceViolations(root = LOCALES, div = DIVERGENCE) {
     const live = ftlValue(d.key, d.lang, root);
     if (live !== d.value) out.push(`K4 ${where}: wartość w locales (${live}) różni się od zadeklarowanej (${d.value})`);
     if (d.webValue === d.value) out.push(`K4 ${where}: webValue = value, odstępstwa nie ma`);
-    if (ticketIn(d.value)) out.push(`K4 ${where}: zadeklarowana wartość nadal zawiera numer zgłoszenia`);
-    if (!ticketIn(d.webValue)) out.push(`K4 ${where}: webValue nie zawiera numeru, który ma zniknąć`);
+    if (leakIn(d.value)) out.push(`K4 ${where}: zadeklarowana wartość nadal zawiera numer zgłoszenia lub skrót P-A`);
+    if (!leakIn(d.webValue)) out.push(`K4 ${where}: webValue nie zawiera numeru zgłoszenia ani skrótu P-A, który ma zniknąć`);
     if (varsOf(d.webValue) !== varsOf(d.value)) out.push(`K4 ${where}: zmienne webValue [${varsOf(d.webValue)}] a value [${varsOf(d.value)}]`);
   }
   return out;
@@ -116,6 +143,30 @@ export function divergenceViolations(root = LOCALES, div = DIVERGENCE) {
 test('locales: żadna wartość pl ani en nie zawiera wewnętrznego numeru zgłoszenia (K3)', () => {
   const v = ticketViolations();
   assert.deepEqual(v, [], v.join('\n'));
+});
+
+test('locales: żadna wartość pl ani en nie zawiera skrótu P-A z dowolnym łącznikiem (K3, wariant A, 2026-12-23)', () => {
+  const v = paHits().map((h) => `${h.lang}/${h.file}:${h.line} ${h.key}: „${h.match}”`);
+  assert.deepEqual(v, [], v.join('\n'));
+});
+
+test('wzorzec P-A łapie każdy łącznik i nie łapie słów, w których P-A jest fragmentem (K3)', () => {
+  for (const s of ['(P-A)', 'kanon P‑A · bez', 'P–A', 'P—A', 'P−A']) assert.ok(paIn(s), `powinno łapać: ${s}`);
+  for (const s of ['P-AUTO', 'XP-A', 'AUTO-ULEPSZENIA', 'P-A2', 'kanonP-A']) assert.equal(paIn(s), null, `nie powinno łapać: ${s}`);
+});
+
+test('mutacja: skrót P-A dopisany do kopii locales jest wykryty (K3)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pa-'));
+  try {
+    cpSync(new URL('pl/', LOCALES), join(dir, 'pl'), { recursive: true });
+    cpSync(new URL('en/', LOCALES), join(dir, 'en'), { recursive: true });
+    const file = join(dir, 'pl', 'newgame.ftl');
+    writeFileSync(file, `${readFileSync(file, 'utf8')}\nmut-probe-pa = Próba (P‑A)\n`, 'utf8');
+    const v = paHits(new URL(`file://${dir}/`)).map((h) => `${h.lang}/${h.file}:${h.line} ${h.key}`);
+    assert.ok(v.some((x) => x.startsWith('pl/newgame.ftl') && x.endsWith('mut-probe-pa')), v.join('\n'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('wzorzec łapie znane numery zgłoszeń i nie łapie zwykłych tekstów gry (K3)', () => {
