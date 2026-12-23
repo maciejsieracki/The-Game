@@ -12,13 +12,32 @@ ZMIANY/COMMIT: gałąź claude-wip/d5-pin-reszta, worktree /tmp/claude-0/s/97871
 - dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-PIN-RESZTA-20261223/14-operator-r2.md: ten raport.
 Nie zmieniono: src/, locales/, gra/, workflow, package.json, manifestów (repin-*.json poza ledgerem), żadnej linii portu. SHA końcowego commita: w polu `commit` wyniku (commit nie może zawierać własnego SHA).
 
-ZAKRES SKUMULOWANY względem bazy a472ae7f6 (14 plików z `git diff --name-status a472ae7f6 HEAD`; w nawiasie commit i runda wejścia; A = dodany, M = zmieniony):
+ZAKRES SKUMULOWANY względem bazy a472ae7f6 (15 plików z `git diff --name-status a472ae7f6 HEAD` na HEAD 66698cf91, czyli przed commitem rundy 3; `git diff --name-status a472ae7f6 HEAD | wc -l` = 15, `git diff --stat` = 15 files changed; w nawiasie commit i runda wejścia; A = dodany, M = zmieniony):
 - cf97582c4 (dispatch): runs/…/00-dispatch.md (A).
 - d3a6c34c9 (runda 1): runs/…/10-operator-r1.md (A); runs/…/k4-kandydaci.txt (A); src-tauri/frontend-v2/package.json (M, tylko skrypt check: dopisany verify-port-completeness); tools/repin-r4-exclusions.json (M); tools/repin-ui3-manifest.json (M, pole note N1/N2); tools/verify-port-completeness.mjs i .test.mjs (A, strażnik kompletności K3); tools/verify-repin-r4-exclusions.mjs i .test.mjs (M); tools/verify-repin-ui3-copies.mjs i .test.mjs (M, N3).
 - a865e4325 (obrona r1): runs/…/12-obrona-r1.md (A); runs/…/k4-kandydaci.txt (M); tools/repin-r4-exclusions.json (M); tools/repin-ui3-manifest.json (M); tools/verify-port-completeness.test.mjs (M); tools/verify-repin-r4-exclusions.mjs i .test.mjs (M).
 - 24b534b34 (runda 2, ten raport): runs/…/14-operator-r2.md (A); runs/…/k4-kandydaci.txt (M); tools/repin-r4-exclusions.json (M); tools/verify-repin-r4-exclusions.mjs i .test.mjs (M).
 - commit obrony r2 (SHA w 16-obrona-r2.md; runda wejścia: zarzuty Evaluatora r2): tools/verify-repin-ui3-copies.mjs i .test.mjs (M, zarzut 1: kontekst importu wg znaku wpisu, testy M21 i M22/M23); tools/repin-r4-exclusions.json (M, zarzut 3: kotwice :3049 i :1108); runs/…/k4-kandydaci.txt (M, zarzut 4: nagłówek statusu); runs/…/14-operator-r2.md (M, zarzuty 5–6); runs/…/16-obrona-r2.md (A).
-- Raporty Evaluatora i Final Control (11-, 13-, 15-) są poza commitem (untracked).
+- Raporty Evaluatora i Final Control (11-, 13-, 15-, 17-) są poza commitem (untracked).
+
+PEŁNA LISTA 15 ŚCIEŻEK (repo-relative; wejście = commit, w którym ścieżka pojawiła się lub została zmieniona; kolejność jak w `git diff --name-status`):
+1. A `dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-PIN-RESZTA-20261223/00-dispatch.md` — dispatch (cf97582c4)
+2. A `dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-PIN-RESZTA-20261223/10-operator-r1.md` — runda 1 (d3a6c34c9)
+3. A `dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-PIN-RESZTA-20261223/12-obrona-r1.md` — obrona r1 (a865e4325)
+4. A `dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-PIN-RESZTA-20261223/14-operator-r2.md` — runda 2 (24b534b34); M — obrona r2 (66698cf91, zarzuty 5–6)
+5. A `dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-PIN-RESZTA-20261223/16-obrona-r2.md` — obrona r2 (66698cf91)
+6. A `dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-PIN-RESZTA-20261223/k4-kandydaci.txt` — runda 1 (d3a6c34c9); M — obrona r1, runda 2, obrona r2
+7. M `src-tauri/frontend-v2/package.json` — runda 1 (d3a6c34c9, tylko skrypt check)
+8. M `src-tauri/frontend-v2/tools/repin-r4-exclusions.json` — runda 1; M — obrona r1, runda 2, obrona r2
+9. M `src-tauri/frontend-v2/tools/repin-ui3-manifest.json` — runda 1; M — obrona r1
+10. A `src-tauri/frontend-v2/tools/verify-port-completeness.mjs` — runda 1 (d3a6c34c9)
+11. A `src-tauri/frontend-v2/tools/verify-port-completeness.test.mjs` — runda 1 (d3a6c34c9); M — obrona r1
+12. M `src-tauri/frontend-v2/tools/verify-repin-r4-exclusions.mjs` — runda 1; M — obrona r1, runda 2
+13. M `src-tauri/frontend-v2/tools/verify-repin-r4-exclusions.test.mjs` — runda 1; M — obrona r1, runda 2
+14. M `src-tauri/frontend-v2/tools/verify-repin-ui3-copies.mjs` — runda 1 (N3); M — obrona r2 (zarzut 1)
+15. M `src-tauri/frontend-v2/tools/verify-repin-ui3-copies.test.mjs` — runda 1 (N3); M — obrona r2 (zarzut 1, testy M21–M23)
+
+Commit rundy 3 (ten raport i korekta tej sekcji) dodaje `dyspozycje/autobot/runs/R-CLAUDE-D5-I18N-PIN-RESZTA-20261223/18-operator-r3.md` (A); po nim zakres względem a472ae7f6 wynosi 16 ścieżek, a `14-operator-r2.md` jest już na liście (pozycja 4). Liczba 15 powyżej dotyczy wyłącznie HEAD 66698cf91, nie stanu po commicie rundy 3.
 
 USTALENIA FC RUNDY 1 — ODPOWIEDZI:
 1. (K2, ważne) NAPRAWIONO. Stwierdzenie FC „0 z 10 plików w testach automatycznych” wynika z grepu po nazwach literalnych. Pętla `D5-33 K2 mutacja <plik>` (runda 1) obejmuje wszystkie 21 plików, w tym 10 z dispatchu, ale asertuje tylko czerwień SHA. Dodano: test zakresu 10 plików z dispatchu oraz 10 testów `D5-33 K2 (r2) <plik>` z asercją `WYŁĄCZENIA-DIFF <plik>:` i treścią mutacji. Wynik: 10/10 zielone. Mutacja CLI (dopisana linia bez wpisu, przywrócenie przez kopię): 10/10 rc=1 z `WYŁĄCZENIA-DIFF <plik>:` w wyjściu.
