@@ -487,6 +487,22 @@ impl SessionScene {
         self.client.scene_mut().map(MapScene::units_mut)
     }
 
+    /// The last executed `MoveUnit` segment of the session engine (web
+    /// `movePath` of `startAnimatedMove`, R-CLAUDE-R3D-RUCH-SCIEZKA-20261223).
+    ///
+    /// # Errors
+    ///
+    /// When the engine lock is poisoned.
+    pub fn last_player_move(
+        &self,
+    ) -> Result<Option<civ_engine::domain::playable::PlayerMoveRecord>, String> {
+        let engine = self
+            .engine
+            .lock()
+            .map_err(|_| "engine lock poisoned".to_owned())?;
+        Ok(engine.adapter().last_player_move().cloned())
+    }
+
     /// `selectedId` the last frame was asked with.
     #[must_use]
     pub fn selected_unit(&self) -> Option<u64> {
@@ -672,21 +688,49 @@ impl SessionScene {
     ///
     /// When the scene was not built.
     pub fn object_batches(&self, zoom: &ZoomLodFlags) -> Result<Vec<MeshBatch>, String> {
+        self.object_batches_with_units(zoom).map(|(b, _)| b)
+    }
+
+    /// [`Self::object_batches`] with the index range of the unit part
+    /// ([`Self::unit_object_batches`]) in the returned list, so a move glide
+    /// frame can replace only that part (R-CLAUDE-R3D-RUCH-SCIEZKA-20261223).
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn object_batches_with_units(
+        &self,
+        zoom: &ZoomLodFlags,
+    ) -> Result<(Vec<MeshBatch>, std::ops::Range<usize>), String> {
         let scene = self.scene()?;
         let mut batches = map_scene_river_batches(&self.rivers, scene, &self.hexes, zoom.rivers);
         // R-CLAUDE-R3D-GRANICE-STREF: territory border bands of the frame
         // (`refreshTerritoryBorderOverlay`, `main.ts:15582-15616`; fog filter
         // of the engine, `renderOrder` 6, transparent, no depth write).
         batches.extend(map_scene_territory_batches(scene));
-        batches.extend(unit_batches(scene.units()));
-        // R-CLAUDE-R3D-ZAZNACZENIE-3D: selection ring, reachable / build
-        // highlight discs and the movement route of the frame
-        // (`overlays.selection`, `reachable`, `pathRoute`, applied to the
-        // unit renderer by `MapScene`; `units.ts:6524-6684`).
-        batches.extend(unit_overlay_batches(scene.units()));
-        batches.extend(unit_plate_batches(scene.units()));
+        let start = batches.len();
+        batches.extend(self.unit_object_batches()?);
+        let units = start..batches.len();
         batches.extend(city_batches(scene.cities()));
         batches.extend(city_outline_batches(scene.cities()));
+        Ok((batches, units))
+    }
+
+    /// The unit part of [`Self::object_batches`]: token models, then the
+    /// selection ring, reachable / build highlight discs and the movement
+    /// route of the frame (`overlays.selection`, `reachable`, `pathRoute`,
+    /// applied to the unit renderer by `MapScene`; `units.ts:6524-6684`,
+    /// R-CLAUDE-R3D-ZAZNACZENIE-3D), then the unit plates. The only part
+    /// that follows the token positions of a move glide.
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn unit_object_batches(&self) -> Result<Vec<MeshBatch>, String> {
+        let units = self.scene()?.units();
+        let mut batches = unit_batches(units);
+        batches.extend(unit_overlay_batches(units));
+        batches.extend(unit_plate_batches(units));
         Ok(batches)
     }
 

@@ -245,6 +245,7 @@ fn cel_nieprzejezdny_obok_konczy_sie_wejsciem_kosztem_zero() {
         outcome,
         MarchOrderOutcome::Segment(MarchSegmentOutcome::Moved {
             to: pos(1),
+            path: vec![pos(1)],
             cost: 0.0,
             arrived: true,
             stop_reason: None,
@@ -416,6 +417,7 @@ fn cel_wroga_w_zasiegu_konczy_na_granicy_bitwy() {
         outcome,
         MarchOrderOutcome::Segment(MarchSegmentOutcome::Moved {
             to: pos(1),
+            path: vec![pos(1)],
             cost: 1.0,
             arrived: true,
             stop_reason: None,
@@ -616,4 +618,23 @@ fn movement_points_skonczone_wartosci_bez_zmian() {
     assert_eq!(MovementPoints::new(1.0 / 3.0).get(), 1.0 / 3.0);
     assert_eq!(MovementPoints::from(2.5_f64), MovementPoints::new(2.5));
     assert_eq!(MovementPoints::new(-0.0), MovementPoints::ZERO);
+}
+
+// --- R-CLAUDE-R3D-RUCH-SCIEZKA-20261223: movePath odcinka dla animacji okna -------------------
+
+#[test]
+fn odcinek_move_unit_zapisuje_pelny_move_path_z_numerem() {
+    // Web `startAnimatedMove(u, result.movePath, ...)` (`main.ts:31542`): animacja dostaje cala
+    // trase odcinka (heksy po starcie, cel ostatni), nie tylko cel. Ruch 3 na korytarzu: 3 heksy.
+    let mut game = game(corridor(&plains(5), 3.0, 3.0));
+    assert!(game.last_player_move().is_none());
+    game.move_unit(MOVER, pos(3)).expect("rozkaz");
+    let rec = game.last_player_move().expect("zapis odcinka").clone();
+    assert_eq!(rec.seq, 1);
+    assert_eq!(rec.unit_id, MOVER);
+    assert_eq!(rec.from, pos(0));
+    assert_eq!(rec.path, vec![pos(1), pos(2), pos(3)]);
+    // Odrzucony rozkaz (brak ruchu) nie zmienia zapisu.
+    let _ = game.move_unit(MOVER, pos(4));
+    assert_eq!(game.last_player_move(), Some(&rec));
 }

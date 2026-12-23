@@ -1531,6 +1531,25 @@ pub struct PlayableGame {
     last_siege_tick: crate::domain::siege_surrender::SiegeTickReport,
     /// R-CLAUDE-TURA-AI-A-20261221: raport ostatniej fazy AI (`advance_turn`); nie jest czescia zapisu.
     last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport,
+    /// R-CLAUDE-R3D-RUCH-SCIEZKA-20261223: ostatni wykonany odcinek ruchu gracza (`movePath`
+    /// animacji okna); poza `PlayableState`, poza zapisem.
+    last_player_move: Option<PlayerMoveRecord>,
+}
+
+/// R-CLAUDE-R3D-RUCH-SCIEZKA-20261223: argumenty web `startAnimatedMove(u, movePath, ...)`
+/// (`main.ts:31373-31424`, wywolanie `:31542`) wykonanego odcinka `MoveUnit`: start i `movePath`
+/// (heksy po starcie, cel ostatni). `seq` rosnie z kazdym odcinkiem, wiec okno odroznia nowy ruch
+/// od juz zanimowanego.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerMoveRecord {
+    /// Numer odcinka w sesji (od 1).
+    pub seq: u64,
+    /// Jednostka wydajaca rozkaz.
+    pub unit_id: u64,
+    /// Heks startu (`u.q`, `u.r` przed ruchem).
+    pub from: PositionDto,
+    /// `movePath`: heksy po starcie, cel ostatni (niepusta).
+    pub path: Vec<PositionDto>,
 }
 
 impl PlayableGame {
@@ -1759,6 +1778,7 @@ impl PlayableGame {
             siege_battles_started: 0,
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
+            last_player_move: None,
         };
         game.enqueue_turn_phases(1);
         Ok(game)
@@ -1778,6 +1798,7 @@ impl PlayableGame {
             siege_battles_started: 0,
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
+            last_player_move: None,
         };
         game.enqueue_turn_phases(turn);
         game
@@ -1914,13 +1935,32 @@ impl PlayableGame {
             return Err(PlayableError::UnitNotSelected(unit_id));
         }
         let id = unit.id;
-        plan_march_to(
+        let from = unit.position;
+        let outcome = plan_march_to(
             &mut self.state,
             id,
             destination,
             attack_unit_id.map(UnitId::new),
-        )
-        .map(|_| ())
+        )?;
+        if let super::playable_movement::MarchOrderOutcome::Segment(
+            super::playable_movement::MarchSegmentOutcome::Moved { path, .. },
+        ) = outcome
+        {
+            let seq = self.last_player_move.as_ref().map_or(1, |m| m.seq + 1);
+            self.last_player_move = Some(PlayerMoveRecord {
+                seq,
+                unit_id,
+                from,
+                path,
+            });
+        }
+        Ok(())
+    }
+
+    /// R-CLAUDE-R3D-RUCH-SCIEZKA-20261223: ostatni wykonany odcinek `MoveUnit` (`movePath` web
+    /// `startAnimatedMove`), `None` przed pierwszym ruchem sesji.
+    pub fn last_player_move(&self) -> Option<&PlayerMoveRecord> {
+        self.last_player_move.as_ref()
     }
 
     /// D-WIRB-2: bramka komend mapy w trakcie bitwy oblezniczej.
@@ -2695,6 +2735,7 @@ impl PlayableGame {
             siege_battles_started: body.siege_battles_started,
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
+            last_player_move: None,
         };
         Ok((
             game,
@@ -3177,6 +3218,7 @@ mod unit_replace_error_tests {
             siege_battles_started: 0,
             last_siege_tick: crate::domain::siege_surrender::SiegeTickReport::default(),
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
+            last_player_move: None,
         };
         resumed.advance_turn().expect("tura po wczytaniu");
         let result = resumed.state.koniec_gry.expect("przegrana po wczytaniu");

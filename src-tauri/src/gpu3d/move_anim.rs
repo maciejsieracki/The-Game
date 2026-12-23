@@ -13,30 +13,33 @@
 //!
 //! The port engine applies the move at once (`EngineCommand::MoveUnit`), so
 //! the window sees it as a refreshed frame where the selected unit stands on
-//! a new hex. The path is the route the previous frame showed for that unit
-//! (`overlays.pathRoute`, `[unit hex, ...plan.fullPath]`) cut at the new hex,
-//! which is the `movePath` of the executed segment; a one-hex step without a
-//! route preview is the path `[dest]`. Without a matching route the units
-//! snap (no animation is invented). The time logic is
-//! [`civ_renderer::map_units::move_anim::MoveAnimation`]; this module only
-//! detects the move and drives the glide with the frame clock.
+//! a new hex. The path is the `movePath` the engine executed for that order
+//! (`PlayableGame::last_player_move`, R-CLAUDE-R3D-RUCH-SCIEZKA-20261223),
+//! exactly what web passes to `startAnimatedMove` (`:31542`, `:32111`); web
+//! never takes it from the hover route preview, so neither does the window.
+//! A refresh without a new engine record (or whose record does not match the
+//! unit seen on the destination) snaps the units: no animation is invented.
+//! The time logic is [`civ_renderer::map_units::move_anim::MoveAnimation`];
+//! this module only detects the move and drives the glide with the frame
+//! clock.
 
+use civ_engine::domain::playable::PlayerMoveRecord;
 use civ_renderer::map_units::move_anim::{frame_dt, MoveAnimation, TokenPositionSink, Waypoint};
 use civ_renderer::map_units::MapUnitRenderer;
 use civ_renderer::pick::hex::HexCoord;
 use civ_view_model::RenderLayersDto;
 
 /// The selected unit of the frame before a refresh: where it stood, the
-/// route the frame showed and its stack (`playerStackAt`).
+/// engine move record already seen and its stack (`playerStackAt`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MoveOrigin {
     /// Unit id (token id).
     pub id: String,
     /// Hex before the move.
     pub from: HexCoord,
-    /// `overlays.pathRoute.hexes` of the frame (`[unit hex, ...fullPath]`),
-    /// empty without a route preview.
-    pub route: Vec<HexCoord>,
+    /// `seq` of the engine move record before the refresh (`None` = none
+    /// yet); only a newer record is a new move.
+    pub seen_seq: Option<u64>,
     /// Ids of the units of the same owner on `from` (the moving unit first).
     pub stack: Vec<String>,
 }
@@ -58,9 +61,14 @@ fn hex(h: civ_view_model::HexCoord) -> HexCoord {
     HexCoord::new(h.q, h.r)
 }
 
-/// Captures the selected unit of `frame` (`selected` = `selectedId`).
+/// Captures the selected unit of `frame` (`selected` = `selectedId`);
+/// `seen_seq` = `seq` of the engine move record before the refresh.
 #[must_use]
-pub fn capture(frame: &RenderLayersDto, selected: Option<u64>) -> Option<MoveOrigin> {
+pub fn capture(
+    frame: &RenderLayersDto,
+    selected: Option<u64>,
+    seen_seq: Option<u64>,
+) -> Option<MoveOrigin> {
     let sel = selected?;
     let unit = frame.units.iter().find(|u| u.id.get() == sel)?;
     let mut stack = vec![unit.id.to_string()];
@@ -71,50 +79,38 @@ pub fn capture(frame: &RenderLayersDto, selected: Option<u64>) -> Option<MoveOri
             .filter(|o| o.id != unit.id && o.owner_id == unit.owner_id && o.hex == unit.hex)
             .map(|o| o.id.to_string()),
     );
-    let route = frame
-        .overlays
-        .path_route
-        .as_ref()
-        .map(|r| r.hexes.iter().copied().map(hex).collect())
-        .unwrap_or_default();
     Some(MoveOrigin {
         id: unit.id.to_string(),
         from: hex(unit.hex),
-        route,
+        seen_seq,
         stack,
     })
 }
 
-const fn adjacent(a: HexCoord, b: HexCoord) -> bool {
-    let dq = b.q - a.q;
-    let dr = b.r - a.r;
-    matches!(
-        (dq, dr),
-        (1, 0) | (-1, 0) | (0, 1) | (0, -1) | (1, -1) | (-1, 1)
-    )
+fn pos_hex(p: civ_engine::domain::types::PositionDto) -> HexCoord {
+    HexCoord::new(i32::from(p.x()), i32::from(p.y()))
 }
 
-/// The move of `origin` seen in the refreshed `frame`, if its unit now
-/// stands on another hex reachable along the shown route (or one step away).
+/// The move of `origin` seen in the refreshed `frame`: the engine `record`
+/// is newer than the one seen before, belongs to the same unit, starts on
+/// its old hex and ends where the frame shows it now. Its `movePath` is the
+/// glide path (web `startAnimatedMove(u, movePath, ...)`).
 #[must_use]
-pub fn detect(origin: &MoveOrigin, frame: &RenderLayersDto) -> Option<DetectedMove> {
-    let unit = frame.units.iter().find(|u| u.id.to_string() == origin.id)?;
-    let dest = hex(unit.hex);
-    if dest == origin.from {
+pub fn detect(
+    origin: &MoveOrigin,
+    frame: &RenderLayersDto,
+    record: Option<&PlayerMoveRecord>,
+) -> Option<DetectedMove> {
+    let record = record?;
+    if Some(record.seq) == origin.seen_seq || record.unit_id.to_string() != origin.id {
         return None;
     }
-    let path: Vec<HexCoord> = if origin.route.first() == Some(&origin.from) {
-        let k = origin.route.iter().skip(1).position(|h| *h == dest);
-        match k {
-            Some(k) => origin.route[1..=k + 1].to_vec(),
-            None if adjacent(origin.from, dest) => vec![dest],
-            None => return None,
-        }
-    } else if adjacent(origin.from, dest) {
-        vec![dest]
-    } else {
+    let unit = frame.units.iter().find(|u| u.id.to_string() == origin.id)?;
+    let dest = hex(unit.hex);
+    let path: Vec<HexCoord> = record.path.iter().copied().map(pos_hex).collect();
+    if pos_hex(record.from) != origin.from || path.last() != Some(&dest) || dest == origin.from {
         return None;
-    };
+    }
     // Only units that arrived with it glide (the rest of the stack stayed).
     let stack = origin
         .stack
@@ -192,44 +188,6 @@ mod tests {
         }
     }
 
-    fn origin(route: Vec<HexCoord>) -> MoveOrigin {
-        MoveOrigin {
-            id: "7".into(),
-            from: HexCoord::new(0, 0),
-            route,
-            stack: vec!["7".into(), "8".into()],
-        }
-    }
-
-    #[test]
-    fn adjacency_is_the_axial_ring() {
-        let o = HexCoord::new(3, 3);
-        let ring = [(4, 3), (2, 3), (3, 4), (3, 2), (4, 2), (2, 4)];
-        for (q, r) in ring {
-            assert!(adjacent(o, HexCoord::new(q, r)));
-        }
-        assert!(!adjacent(o, HexCoord::new(4, 4)));
-        assert!(!adjacent(o, o));
-    }
-
-    #[test]
-    fn route_is_cut_at_the_reached_hex() {
-        let route = vec![
-            HexCoord::new(0, 0),
-            HexCoord::new(1, 0),
-            HexCoord::new(2, 0),
-            HexCoord::new(3, 0),
-        ];
-        let o = origin(route);
-        let k = o
-            .route
-            .iter()
-            .skip(1)
-            .position(|h| *h == HexCoord::new(2, 0));
-        assert_eq!(k, Some(1));
-        assert_eq!(&o.route[1..=2], &[HexCoord::new(1, 0), HexCoord::new(2, 0)]);
-    }
-
     /// Web formula over explicit waypoints: 2 segments of 0.14 s.
     #[test]
     fn glide_follows_the_web_formula_and_ends_on_the_destination() {
@@ -273,16 +231,21 @@ mod tests {
         assert!((sink.0["7"].0 - 10.0).abs() < 1e-9);
     }
 
-    /// The window loop end to end: a move order of the selected unit along
-    /// the shown route glides through the waypoints of the web formula in
-    /// the loop frames and ends on the engine destination; a refresh without
-    /// a move starts nothing.
+    /// The window loop end to end (R-CLAUDE-R3D-RUCH-SCIEZKA-20261223): a
+    /// move order of the selected unit over several hexes WITHOUT a route
+    /// preview glides through the whole engine `movePath` (web
+    /// `startAnimatedMove(u, movePath, ...)`) in the loop frames, rebuilding
+    /// only the unit batches, and ends on the engine destination; a refresh
+    /// without a move starts nothing; a refresh during the glide snaps the
+    /// stack to the destination (web end of turn / load, `main.ts:43618-43666`,
+    /// `:9696-9700`).
     #[test]
-    fn window_loop_glides_a_player_move_along_the_route() {
+    fn window_loop_glides_the_engine_move_path_without_a_preview() {
         use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
         use crate::gpu3d::pacing::{FramePlan, LoopState};
         use crate::gpu3d::runtime::{
-            test_move_anim, test_reload, test_scene, test_world, tick_move,
+            test_draw_is_fresh, test_glide_builds, test_move_anim, test_reload, test_scene,
+            test_world, tick_move,
         };
         use crate::gpu3d::scene::SessionScene;
         use civ_engine::domain::types::PositionDto;
@@ -302,54 +265,92 @@ mod tests {
         .expect("CreateSession")
         .expect("generation");
         send(EngineCommand::FoundFirstCity { position: None }).expect("FoundFirstCity");
+        // The start units move 1-2 hexes a turn: give the player units 4
+        // movement points through a save round trip (SaveGame -> LoadGame),
+        // so one order executes a 3-hex segment.
+        let save = engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-move-anim",
+                EngineCommand::SaveGame,
+            ))
+            .expect("SaveGame")
+            .response
+            .save_game
+            .expect("save text");
+        let me = engine
+            .lock()
+            .expect("engine lock")
+            .adapter()
+            .fog_session()
+            .active_seat
+            .get();
+        let mut json: serde_json::Value = serde_json::from_str(&save).expect("save json");
+        fn boost(v: &mut serde_json::Value, me: u64) {
+            match v {
+                serde_json::Value::Object(m) => {
+                    if m.contains_key("movementMax")
+                        && m.get("ownerId").and_then(serde_json::Value::as_u64) == Some(me)
+                    {
+                        m.insert("movement".into(), 4.into());
+                        m.insert("movementMax".into(), 4.into());
+                    }
+                    m.values_mut().for_each(|x| boost(x, me));
+                }
+                serde_json::Value::Array(a) => a.iter_mut().for_each(|x| boost(x, me)),
+                _ => {}
+            }
+        }
+        boost(&mut json, me);
+        let generation = send(EngineCommand::LoadGame {
+            save: json.to_string(),
+        })
+        .expect("LoadGame")
+        .unwrap_or(generation);
         let mut scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
         let frame = scene.last_frame().expect("frame").clone();
-        let me = frame.viewer.owner_id;
-        let unit = frame
-            .units
-            .iter()
-            .find(|u| u.owner_id == me && u.ruch_left > 0.0)
-            .expect("player unit with moves")
-            .clone();
-        let id = unit.id.get();
-        send(EngineCommand::SelectUnit { unit_id: id }).expect("select");
-        scene.refresh().expect("refresh");
-        let from = hex(unit.hex);
-        // A reachable hex two steps away when there is one (else one step).
-        let reach: Vec<HexCoord> = scene
-            .last_frame()
-            .expect("frame")
-            .overlays
-            .reachable
-            .iter()
-            .copied()
-            .map(hex)
-            .collect();
-        let dist = |h: HexCoord| {
-            let (dq, dr) = (h.q - from.q, h.r - from.r);
+        let me_ref = frame.viewer.owner_id;
+        let dist = |a: HexCoord, h: HexCoord| {
+            let (dq, dr) = (h.q - a.q, h.r - a.r);
             (dq.abs() + dr.abs() + (dq + dr).abs()) / 2
         };
-        let dest = reach
+        // The player unit that reaches a hex 3 steps away this turn.
+        let mut pick = None;
+        for unit in frame
+            .units
             .iter()
-            .copied()
-            .find(|h| dist(*h) == 2)
-            .or_else(|| reach.iter().copied().find(|h| dist(*h) == 1))
-            .expect("reachable hex");
-        scene.set_hover_hex(Some(dest)).expect("hover");
-        let route: Vec<HexCoord> = scene
-            .last_frame()
-            .expect("frame")
-            .overlays
-            .path_route
-            .as_ref()
-            .expect("route preview")
-            .hexes
-            .iter()
-            .copied()
-            .map(hex)
-            .collect();
-        assert_eq!(route.first(), Some(&from));
-        assert_eq!(route.last(), Some(&dest));
+            .filter(|u| u.owner_id == me_ref && u.ruch_left > 0.0)
+        {
+            send(EngineCommand::SelectUnit {
+                unit_id: unit.id.get(),
+            })
+            .expect("select");
+            scene.refresh().expect("refresh");
+            let from = hex(unit.hex);
+            let f = scene.last_frame().expect("frame");
+            if let Some(dest) = f
+                .overlays
+                .reachable
+                .iter()
+                .copied()
+                .map(hex)
+                .find(|h| dist(from, *h) == 3)
+            {
+                pick = Some((unit.id.get(), from, dest));
+                break;
+            }
+        }
+        let (id, from, dest) = pick.expect("a player unit reaching 3 hexes");
+        assert!(
+            scene
+                .last_frame()
+                .expect("frame")
+                .overlays
+                .path_route
+                .is_none(),
+            "no route preview (no hover)"
+        );
         let mut world = test_world(scene);
         let mut state = LoopState::new(640, 400);
         state.frame_ready();
@@ -357,41 +358,50 @@ mod tests {
         // 0 steps: a refresh without a move starts no glide.
         test_reload(&mut world, &engine, generation, 1.0).expect("reload");
         assert!(test_move_anim(&world).is_none(), "glide without a move");
-        // Hover again (the refresh keeps the frame UI hover; make sure).
-        let origin_frame = test_scene(&world).last_frame().expect("frame").clone();
-        assert!(origin_frame.overlays.path_route.is_some(), "route kept");
 
-        let pos = PositionDto::new(
-            u16::try_from(dest.q).expect("q"),
-            u16::try_from(dest.r).expect("r"),
-        );
-        send(EngineCommand::MoveUnit {
-            unit_id: id,
-            destination: pos,
-            attack_unit_id: None,
-        })
-        .expect("MoveUnit");
+        let order = |to: HexCoord| {
+            send(EngineCommand::MoveUnit {
+                unit_id: id,
+                destination: PositionDto::new(
+                    u16::try_from(to.q).expect("q"),
+                    u16::try_from(to.r).expect("r"),
+                ),
+                attack_unit_id: None,
+            })
+            .map_err(|e| format!("{e:?}"))
+            .expect("MoveUnit");
+        };
+        order(dest);
+        let record = engine
+            .lock()
+            .expect("engine lock")
+            .adapter()
+            .last_player_move()
+            .cloned()
+            .expect("engine move record");
+        let path: Vec<HexCoord> = record
+            .path
+            .iter()
+            .map(|p| HexCoord::new(i32::from(p.x()), i32::from(p.y())))
+            .collect();
+        assert_eq!(path.len(), 3, "engine movePath = 3 hexes");
+        assert_eq!(path.last(), Some(&dest));
         let t0 = 10.0;
         test_reload(&mut world, &engine, generation, t0).expect("reload after move");
-        let after = test_scene(&world).last_frame().expect("frame").clone();
-        let engine_dest = hex(after
-            .units
-            .iter()
-            .find(|u| u.id.get() == id)
-            .expect("unit")
-            .hex);
-        assert_eq!(engine_dest, dest, "engine moved the unit to the order hex");
         let anim = test_move_anim(&world)
-            .expect("glide started")
+            .expect("glide started without a preview")
             .animation()
             .clone();
         let units = test_scene(&world).units().expect("units");
-        let path = &route[1..];
         let expected: Vec<Waypoint> = std::iter::once(from)
             .chain(path.iter().copied())
             .map(|h| units.token_placement(h))
             .collect();
-        assert_eq!(anim.points(), expected.as_slice(), "waypoints = placements");
+        assert_eq!(
+            anim.points(),
+            expected.as_slice(),
+            "waypoints = start + movePath"
+        );
         let key = id.to_string();
         let token = |w: &crate::gpu3d::runtime::World| {
             test_scene(w)
@@ -401,28 +411,32 @@ mod tests {
                 .expect("token")
                 .position()
         };
-        // t0: the token stands on the start placement (not on the refreshed dest).
         assert_eq!(token(&world), expected[0], "t0 = start");
-        // t_mid: half of the first segment (0.07 s).
+        assert!(test_draw_is_fresh(&world), "t0 draw list = full rebuild");
+        // t_mid: middle of the whole path (1.5 segments = 0.21 s, frames < 0.1 s).
         tick_move(&mut state, &mut world, t0 + 0.07, |e| panic!("{e}"));
+        tick_move(&mut state, &mut world, t0 + 0.14, |e| panic!("{e}"));
+        tick_move(&mut state, &mut world, t0 + 0.21, |e| panic!("{e}"));
         assert_eq!(state.plan(), FramePlan::Redraw, "glide asks for frames");
         state.frame_ready();
         let p = token(&world);
-        let (a, b) = (expected[0], expected[1]);
+        let (a, b) = (expected[1], expected[2]);
         let want = (
             a.0 + (b.0 - a.0) * 0.5,
             a.1 + (b.1 - a.1) * 0.5,
             a.2 + (b.2 - a.2) * 0.5,
         );
-        eprintln!("t_mid {p:?} want {want:?} start {a:?} next {b:?}");
+        eprintln!("t_mid {p:?} want {want:?}");
         assert!(
             (p.0 - want.0).abs() < 1e-6
                 && (p.1 - want.1).abs() < 1e-6
-                && (p.2 - want.2).abs() < 1e-6
+                && (p.2 - want.2).abs() < 1e-6,
+            "t_mid on the second hex segment"
         );
+        assert!(test_draw_is_fresh(&world), "t_mid draw list = full rebuild");
         // t_end: frames of 0.05 s until the glide ends (0.14 s per hex).
-        let mut now = t0 + 0.07;
-        let mut frames = 0;
+        let mut now = t0 + 0.21;
+        let mut frames = 3;
         while test_move_anim(&world).is_some() {
             now += 0.05;
             tick_move(&mut state, &mut world, now, |e| panic!("{e}"));
@@ -430,19 +444,55 @@ mod tests {
             frames += 1;
             assert!(frames < 100, "glide never ends");
         }
-        let segs = path.len() as f64;
-        assert!(now - t0 >= segs * 0.14 - 1e-9, "ended after {} s", now - t0);
+        assert!(now - t0 >= 3.0 * 0.14 - 1e-9, "ended after {} s", now - t0);
         assert!(
-            now - t0 < segs * 0.14 + 0.05 + 1e-9,
+            now - t0 < 3.0 * 0.14 + 0.05 + 1e-9,
             "ended late {} s",
             now - t0
         );
-        let end = token(&world);
-        eprintln!("segments {segs} end {end:?} at {:.2} s", now - t0);
-        assert_eq!(end, units_placement(&world, dest), "end = destination hex");
-        // No more frames once it ended.
+        assert_eq!(
+            token(&world),
+            units_placement(&world, dest),
+            "end = destination"
+        );
+        assert!(test_draw_is_fresh(&world), "end draw list = full rebuild");
+        let (full, unit_only) = test_glide_builds(&world);
+        eprintln!("glide frames {frames}: full object rebuilds {full}, unit-only {unit_only}");
+        assert_eq!(full, 0, "no full object rebuild in glide frames");
+        assert_eq!(unit_only, frames, "one unit-only rebuild per glide frame");
         tick_move(&mut state, &mut world, now + 0.05, |e| panic!("{e}"));
         assert_ne!(state.plan(), FramePlan::Redraw, "idle after the glide");
+
+        // Reload during a glide: the glide stops, the stack stands on the
+        // destination (web end of turn snaps `anim` to `destQ/destR`).
+        send(EngineCommand::AdvanceTurn).expect("AdvanceTurn");
+        test_reload(&mut world, &engine, generation, 19.0).expect("reload new turn");
+        assert!(
+            test_move_anim(&world).is_none(),
+            "new turn without a move: no glide"
+        );
+        send(EngineCommand::SelectUnit { unit_id: id }).expect("select again");
+        test_reload(&mut world, &engine, generation, 19.5).expect("reload select");
+        let back = path[1];
+        order(back);
+        test_reload(&mut world, &engine, generation, 20.0).expect("reload after move 2");
+        if test_move_anim(&world).is_some() {
+            tick_move(&mut state, &mut world, 20.05, |e| panic!("{e}"));
+            assert_ne!(token(&world), units_placement(&world, back), "mid glide");
+            test_reload(&mut world, &engine, generation, 20.06).expect("reload mid glide");
+            assert!(test_move_anim(&world).is_none(), "reload drops the glide");
+            assert_eq!(
+                token(&world),
+                units_placement(&world, back),
+                "snapped to destination"
+            );
+            assert!(
+                test_draw_is_fresh(&world),
+                "draw list fresh after the reload"
+            );
+        } else {
+            panic!("second move did not glide (no movement left?)");
+        }
     }
 
     fn units_placement(w: &crate::gpu3d::runtime::World, h: HexCoord) -> Waypoint {
