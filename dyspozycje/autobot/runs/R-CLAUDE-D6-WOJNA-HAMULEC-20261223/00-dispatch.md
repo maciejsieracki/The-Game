@@ -52,3 +52,9 @@ Doprecyzowania:
 - Magazyn negocjacji i karta zdarzeń: brak odpowiednika w stanie wojny; wystarczy wpis w raporcie z linią web. Jeśli PlayableState ma dziennik zdarzeń, dopisz zdarzenie w playable.rs.
 - K3 (gracz nigdy nie wypowiada, R1/R2, blokada pokoju) i K5 (zapis i odczyt w trakcie wojny, ten sam dalszy przebieg) sprawdzane przez advance_turn.
 Zależność od osobnego tematu nie jest BLOCK, jeśli dispatch pozwala ją opisać.
+
+## DOPISEK — RUNDA 3/5 (2026-12-23, po DECISION_REQUIRED Operatora r2)
+GOAL, kryteria i ID bez zmian. Decyzja właściciela nie jest potrzebna, to błąd ścieżki pomiaru:
+- K4: new_with_founded_start_city jest scenariuszem testowym BEZ rywali i miast-państw (komentarz w playable.rs przy tej funkcji). Produkcyjna ścieżka to PlayableGame::new(params), a potem found_first_city(None) (domain/playable/first_city.rs:94, komenda EngineCommand::FoundFirstCity); ta zakłada też miasta AI i miasta-państwa. Wzór: tests/p6_sesja_ai_b.rs. Popraw pomiar i nieprawdziwe zdania „start Rust nie zakłada miast AI” w teście i raporcie. Oczekiwanie: przed poprawką hamulec wypowiada wojny, a relacji War jest 0; po poprawce każda para z deklaracji ma relację War. Liczbę podaj z własnego pomiaru; 4 to wartość z 5aa0efdb9, na nowszej bazie może być inna. Test ma sprawdzać zgodność obu zbiorów i co najmniej jedną wojnę w 40 turach (jeśli ziarno 42 jej nie daje, wybierz ziarno, które daje, i napisz to).
+- K5: cfg(not(test)) dotyczy tylko testów wewnątrz biblioteki. W teście integracyjnym (tests/) zapis i odczyt sesji działają, zob. tests/save_load.rs i tests/common/snapshot.rs. Zastąp proxy pełnym zapisem i odczytem gry w trakcie wojny z hamulca i porównaj kolejne tury.
+Pozostałych, działających części z rundy 2 nie przebudowuj.
