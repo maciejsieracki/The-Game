@@ -7,7 +7,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 ## D1 RENDERER (rust-port/renderer/**, tools/web_compare, lista high w rust-renderer.yml)
 
 **MODEL dla wszystkich pozycji D1: OPUS, effort LOW (praca 3D).**
-1. MALE-OBIEKTY — (już przydzielone) animals/high SSIM 0.8597 + margines negatywu metals.
+1. MALE-OBIEKTY — (już przydzielone) animals/high SSIM 0.8597 + margines negatywu metals.  ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223 (r3, d91f13665)
 2. SFERA-INSTANCJI-CACHE — sfera InstancedMesh liczona raz jak three (computeBoundingSphere), nie co klatkę; obraz bez zmian.
 3. HIDE-DECOR-ZRODLO — jeden zbiór ukrytych heksów (frame.rs, session_map/objects.rs, view::solid_hidden_hexes) — po D3-HIDE-DECOR-ULEPSZENIA.
 4. SCENA-MIASTO-WZGORZE — scena web_compare z miastem i cudem na wzgórzu/górze (dowód obrazowy HIDE-DECOR).
@@ -24,7 +24,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 15. PODSWIETLENIE-ZASIEGU-HIGH — dyski zasięgu/ataku w high vs web.
 16. JEDNOSTKI-WARIANTY-ERA — modele jednostek zależne od ery/cywilizacji vs web (scena units-era).
 17. MIASTA-ROZMIAR — modele miast wg populacji/ery vs web (scena cities-size).
-18. CUDA-MODELE-ROI — wszystkie modele cudów na mapie vs web (scena wonders).
+18. CUDA-MODELE-ROI — wszystkie modele cudów na mapie vs web (scena wonders).  ↪ PRZEJĘTE PRZEZ ORKIESTRATORA: R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223
 19. WYDAJNOSC-KLATKI-PROFIL — profil czasu klatki 168x120 (medium/high) po ostatnich zmianach, regresje > 10% → przyczyna.
 20. WEB-COMPARE-RAPORT-ZBIORCZY — raport wszystkich scen × presetów (tabela MAE/SSIM frame+ROI) jako artefakt CI.
 
@@ -80,7 +80,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 
 **MODEL dla pozycji D4: OPUS, effort LOW (generator map pod 3D); pozycja tylko o zasadach gry bez wpływu na mapę → HAIKU, effort HIGH (powód w dispatchu).**
 Źródło prawdy: web pin 07d2fbd72 (gra/src/mapgen/*, gen-helpers.ts); plan: raport MAPGEN-PARYTET-ROZPOZNANIE i MAPGEN-C w dyspozycje/autobot/runs/. Każdy moduł bajt-w-bajt (te same RNG/seed → identyczna mapa), test porównania z wynikiem webu dla stałych seedów.
-1. STAN-MAPGEN — rozpoznanie: które moduły mapgen/* są wiernie przeniesione, które przełączone w sesji, lista luk z liniami (tylko odczyt).
+1. STAN-MAPGEN — rozpoznanie: które moduły mapgen/* są wiernie przeniesione, które przełączone w sesji, lista luk z liniami (tylko odczyt).  ▶ W TOKU 2026-12-23 06:59 UTC R-CLAUDE-D4-STAN-MAPGEN-20261223
 2. M07C — dokończenie modułu M07C (wg planu MAPGEN-C/PARYTET).
 3. M07D — dokończenie M07D.
 4. M07E1 — dokończenie M07E1 (jeśli niedomknięte).
@@ -104,7 +104,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 ## D5 CI-NARZEDZIA-I18N
 
 **MODEL dla wszystkich pozycji D5: HAIKU, effort HIGH (praca nie-3D).**
-1. CI-ODCZYT-STAN — odczyt wszystkich workflow CI na tipie wip (gh api check-runs), lista czerwonych z przyczyną.
+1. CI-ODCZYT-STAN — odczyt wszystkich workflow CI na tipie wip (gh api check-runs), lista czerwonych z przyczyną.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES merge 3ff2efc16
 2. CI-TESTY-WOLNE — skrócenie p6_8i_pick (>3,5 min) i p6_k5loop_wiring_a_pin bez #[ignore] (Q67).
 3. ENV-VULKAN — mesa-vulkan-drivers w CI dla testów gpu renderera (zamiast pomijania).
 4. CI-BRIDGE-CONTRACT-B — odczyt CI po naprawie bridge_contract.rs:1520.
@@ -128,8 +128,9 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
 **MODEL dla wszystkich pozycji D6: HAIKU, effort HIGH (praca nie-3D).**
-1. STAN-ROZGRYWKA — rozpoznanie otwartych tematów gameplay (TURA-AI-D, USTAW-*, SESJA, sejw) z rejestrów i runs/, lista luk vs web (tylko odczyt).
-2. TURA-AI-D-B4 — reszta tury AI po B3 (B3 scalone na wip: 4540a9b8).
+PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silnika czerwone)  ▶ W TOKU 2026-12-23 06:59 UTC R-CLAUDE-D6-WORK-TAX-ZERO-20261223
+1. STAN-ROZGRYWKA — rozpoznanie otwartych tematów gameplay (TURA-AI-D, USTAW-*, SESJA, sejw) z rejestrów i runs/, lista luk vs web (tylko odczyt).  ▶ W TOKU 2026-12-23 06:51 UTC R-CLAUDE-D6-STAN-ROZGRYWKA-20261223
+2. TURA-AI-D-B4 — reszta tury AI po B3 (B3 scalone na wip: 4540a9b8).  ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (część B4-A)
 3. TURA-AI-D-RESZTA — pula Nauki AI, zakup, marchGuard, powerRank, civAiProfile, flanking, decideAIDiplomacy, oblężenie/szturm AI (wg rozpoznania, po kawałku).
 4. USTAW-ADV-A — victoryMode, rivals/off, pace w sesji (Q9).
 5. USTAW-ADV-B — koszty, ruch, battleAlwaysManual (Q9-B).
