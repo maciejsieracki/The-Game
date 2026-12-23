@@ -28,3 +28,8 @@ BAZA: rust-port-wip/civ3-claude-20261220@544e2203c656cbd798121590657ab9c52c24db8
 2. Uwaga FC 1: build_settlement_model_for_style ma korzystać z city_variant (jedno źródło reguły), żeby test K1 pilnował kodu, który rysuje.
 3. Uwaga FC 3: dopisz cities-size do kroku high w .github/workflows/rust-renderer.yml (allowlista rozszerzona o ten plik; tylko lista scen).
 Bramki jak w r1 + run.sh all medium i high po scaleniu (oczekiwane: wszystko PASS poza znanym animals/high).
+
+## RUNDA 3 (orkiestrator, 2026-12-23)
+BAZA: kod tematu 56115cfed (FC r2 PASS; -fc: rust-port-wip/claude-r3d-miasta-fc). Wip 3d7702958987ef831aa3a0db8b83b7f2f103acd5.
+Przy integracji wystąpiły konflikty w rust-port/renderer/tests/gpu_web_compare.rs (SCENES) i tools/web_compare/run.sh (ROI_SCENES), bo na wip doszły sceny units_era (JEDNOSTKI-ERA).
+Zadanie: git merge 3d7702958987ef831aa3a0db8b83b7f2f103acd5 do claude-wip/r3d-miasta (bez rebase). Zachowaj wszystkie sceny obu stron (units_era_* oraz cities-size), city_variant bez zmian. Bramki: cargo test renderera z gpu i bez, web_compare medium i high dla cities-size i units_era, fmt, clippy, diff --check.

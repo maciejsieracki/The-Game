@@ -71,6 +71,9 @@ pub struct SessionScene {
     /// `zoomLodFlags(level, true).shadows` of the current camera: the zoom
     /// level allows shadows (level 0); the preset decides the rest.
     zoom_shadows: bool,
+    /// `zoomFlags.pixelRatioMul` of the current camera (`zoomLod.ts`),
+    /// used by [`Self::pixel_ratio`] (`applyZoomGpuSettings`).
+    zoom_pixel_ratio_mul: f64,
     map_size: (u32, u32),
     /// River ribbons of the static map (built once, `buildScene`).
     rivers: RiverRibbons,
@@ -266,6 +269,7 @@ impl SessionScene {
             sky: quality.sky_batches(),
             quality,
             zoom_shadows: true,
+            zoom_pixel_ratio_mul: initial_zoom_flags().pixel_ratio_mul,
             map_size,
             rivers,
             hexes,
@@ -682,9 +686,11 @@ impl SessionScene {
         }
         if detail != self.quality.map_detail_quality {
             let zoom_shadows = self.zoom_shadows;
+            let zoom_pixel_ratio_mul = self.zoom_pixel_ratio_mul;
             let mut rebuilt =
                 Self::load_with(Arc::clone(&self.engine), self.generation, render, detail)?;
             rebuilt.zoom_shadows = zoom_shadows;
+            rebuilt.zoom_pixel_ratio_mul = zoom_pixel_ratio_mul;
             rebuilt.spent_hover = self.spent_hover;
             // Keep the badge LOD of the camera and the painted badge cache
             // (`badgeLodLevel`, `statTexCache` survive the web `buildScene`).
@@ -709,6 +715,24 @@ impl SessionScene {
     /// true).shadows`, see [`zoom_flags_at`]).
     pub fn set_zoom_shadows(&mut self, allowed: bool) {
         self.zoom_shadows = allowed;
+    }
+
+    /// Zoom flags of the current camera that act per frame: `shadows` and
+    /// `pixelRatioMul` (`applyZoomGpuSettings`, `scene.ts:3241-3248`).
+    pub fn set_zoom_flags(&mut self, zoom: &ZoomLodFlags) {
+        self.zoom_shadows = zoom.shadows;
+        self.zoom_pixel_ratio_mul = zoom.pixel_ratio_mul;
+    }
+
+    /// Pixel ratio of the next frame at device ratio `device_pixel_ratio`
+    /// (window scale factor): `effectivePixelRatio(preset.pixelRatioMax,
+    /// zoomFlags.pixelRatioMul)` (`scene.ts:3243`, `zoomLod.ts:117-120`);
+    /// at zoom level 0 `Math.min(devicePixelRatio, preset.pixelRatioMax)`
+    /// (`scene.ts:1630`).
+    #[must_use]
+    pub fn pixel_ratio(&self, device_pixel_ratio: f64) -> f64 {
+        self.quality
+            .zoom_pixel_ratio(device_pixel_ratio, self.zoom_pixel_ratio_mul)
     }
 
     /// Shadow map and fog of the next frame (quality preset, zoom level,
