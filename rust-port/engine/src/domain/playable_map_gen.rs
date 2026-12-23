@@ -39,7 +39,9 @@ use crate::domain::map_generator::{generate_map_opts, GenOpts, GeneratedMap, Ter
 use crate::domain::map_snapshot::RiverPoint;
 use crate::domain::mapgen::cluster_compute::{build_cluster_spawn_plan, BuildClusterSpawnInput};
 use crate::domain::mapgen::cluster_mass::find_best_player_start_hex;
-use crate::domain::mapgen::generate::{generate, hex_record_to_generated_map, GeneratedWorld};
+use crate::domain::mapgen::generate::{
+    generate, generate_keeping_deleted_deposits, hex_record_to_generated_map, GeneratedWorld,
+};
 use crate::domain::mapgen::params::{
     default_land_fraction_percent_for_typ, default_world_density, menu_label_to_dims, DensityTier,
     Difficulty as GenDifficulty, WorldGenOptions, WorldGenerationPreset,
@@ -195,7 +197,8 @@ pub fn session_web_gen_options(params: &StartGameParams) -> WorldGenOptions {
 /// R-CLAUDE-SESJA-MAPA-A-20261222 regenerate the very map they were started on.
 pub const SESSION_MAP_GENERATOR_LEGACY: u8 = 0;
 /// `1` = faithful web generator (`mapgen::generate::generate`, port of `generator.ts:142-742`) with the
-/// partial options of [`session_gen_opts`]; kept so saves made before
+/// partial options of [`session_gen_opts`] and without the web deletion of deposit names
+/// ([`generate_keeping_deleted_deposits`]); kept so saves made before
 /// R-CLAUDE-D4-GENOPTS-GENERATE-20261223 regenerate their map.
 pub const SESSION_MAP_GENERATOR_FAITHFUL: u8 = 1;
 /// `2` = faithful web generator with the full web `genOpts` ([`session_web_gen_options`]).
@@ -244,17 +247,35 @@ pub fn session_generated_map(
         &params.world_type_id,
         params.seed,
         &options,
+        map_generator,
     )
     .map(|(map, _)| map)
 }
 
-/// Faithful generator run for a session (web `generujSwiat(seed, rozmiar, typ, genOpts)`), before the
-/// projection to the session map.
+/// Faithful generator run for a new session (web `generujSwiat(seed, rozmiar, typ, genOpts)`), before
+/// the projection to the session map.
 pub fn session_generated_world(
     map_size: &str,
     world_type_id: &str,
     seed: u32,
     options: &WorldGenOptions,
+) -> Result<GeneratedWorld, PlayableError> {
+    faithful_world(
+        map_size,
+        world_type_id,
+        seed,
+        options,
+        SESSION_MAP_GENERATOR_CURRENT,
+    )
+}
+
+/// [`session_generated_world`] for a given marker: marker 1 keeps the generator of its time.
+fn faithful_world(
+    map_size: &str,
+    world_type_id: &str,
+    seed: u32,
+    options: &WorldGenOptions,
+    map_generator: u8,
 ) -> Result<GeneratedWorld, PlayableError> {
     let (width, height) = session_map_dimensions(map_size);
     if width == 0 || height == 0 {
@@ -262,7 +283,12 @@ pub fn session_generated_world(
             "generate: empty map {width}x{height}"
         )));
     }
-    Ok(generate(
+    let run = if map_generator == SESSION_MAP_GENERATOR_FAITHFUL {
+        generate_keeping_deleted_deposits
+    } else {
+        generate
+    };
+    Ok(run(
         u32::from(width),
         u32::from(height),
         seed,
@@ -271,15 +297,16 @@ pub fn session_generated_world(
     ))
 }
 
-/// [`session_generated_world`] as `GeneratedMap` plus the generator rivers, villages and deposits that
+/// [`faithful_world`] as `GeneratedMap` plus the generator rivers, villages and deposits that
 /// the session state keeps in [`PlayableMap::features`] (R-CLAUDE-MAPGEN-D2-A-20261222); memoised.
 fn faithful_map_with_features(
     map_size: &str,
     world_type_id: &str,
     seed: u32,
     options: &WorldGenOptions,
+    map_generator: u8,
 ) -> Result<(GeneratedMap, PlayableMapFeatures), PlayableError> {
-    let key = format!("{map_size}|{world_type_id}|{seed}|{options:?}");
+    let key = format!("{map_generator}|{map_size}|{world_type_id}|{seed}|{options:?}");
     let slot = {
         let cache = FAITHFUL_MAP_CACHE.get_or_init(|| Mutex::new(Vec::new()));
         let mut entries = cache
@@ -300,7 +327,7 @@ fn faithful_map_with_features(
     // Generation runs outside the list lock: different keys generate in parallel, while callers
     // of the same key wait on one shared run.
     slot.get_or_init(|| {
-        let world = session_generated_world(map_size, world_type_id, seed, options)?;
+        let world = faithful_world(map_size, world_type_id, seed, options, map_generator)?;
         let map = hex_record_to_generated_map(
             &world.hexes,
             world.width,
@@ -594,8 +621,13 @@ fn generate_session_map_inner(
     gen_opts: &WorldGenOptions,
     spec: Option<&SessionClusterSpec<'_>>,
 ) -> Result<SessionMapPlan, PlayableError> {
-    let (generated, features) =
-        faithful_map_with_features(map_size, world_type_id, seed, gen_opts)?;
+    let (generated, features) = faithful_map_with_features(
+        map_size,
+        world_type_id,
+        seed,
+        gen_opts,
+        SESSION_MAP_GENERATOR_CURRENT,
+    )?;
     let mut map = playable_map_from_generated(&generated)?;
     map.features = features;
     let Some(spec) = spec else {

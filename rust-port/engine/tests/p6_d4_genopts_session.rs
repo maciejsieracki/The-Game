@@ -8,16 +8,16 @@
 
 use std::collections::HashSet;
 
-use civ_engine::domain::map_generator::{GeneratedMap, Terrain};
-use civ_engine::domain::mapgen::generate::GeneratedWorld;
-use civ_engine::domain::mapgen::params::Difficulty;
+use civ_engine::domain::map_generator::{GeneratedMap, Terrain, WorldType};
+use civ_engine::domain::mapgen::generate::{generate, hex_record_to_generated_map, GeneratedWorld};
+use civ_engine::domain::mapgen::params::{Difficulty, WorldGenOptions};
 use civ_engine::domain::mapgen::rivers_d::RiverPathKind;
 use civ_engine::domain::mapgen::terrain_class::Nakladka;
 use civ_engine::domain::playable::{PlayableGame, StartGameParams};
 use civ_engine::domain::playable_map_gen::{
-    map_features_of_world, playable_map_from_generated, playable_terrain_of, session_generated_map,
-    session_generated_world, session_web_gen_options, SESSION_MAP_GENERATOR_CURRENT,
-    SESSION_MAP_GENERATOR_FAITHFUL, SESSION_MAP_GENERATOR_LEGACY,
+    map_features_of_world, playable_map_from_generated, playable_terrain_of, session_gen_opts,
+    session_generated_map, session_generated_world, session_web_gen_options,
+    SESSION_MAP_GENERATOR_CURRENT, SESSION_MAP_GENERATOR_FAITHFUL, SESSION_MAP_GENERATOR_LEGACY,
 };
 use serde_json::{json, Value};
 
@@ -414,7 +414,37 @@ fn save_round_trip_keeps_marker_and_map() {
         ],
         [0, 1, 2]
     );
-    let old = &OLD_MAPS[1];
+    check_round_trip(&OLD_MAPS[1]);
+}
+
+/// A marker 1 save whose map the web deletion of deposit names would change: it must still load, keep its
+/// map and found a city. Goes red when marker 1 sessions run the current `generate`.
+#[test]
+fn marker_1_save_affected_by_deposit_deletion_keeps_its_map() {
+    let old = &OLD_MAPS[4];
+    let params = old_params(old);
+    let opts = session_gen_opts(&params);
+    let marker_1_options = WorldGenOptions {
+        world_density: opts.world_density,
+        map_size_menu_label: Some(params.map_size.clone()),
+        land_fraction: opts.land_fraction_percent.map(|p| f64::from(p) / 100.0),
+        ..WorldGenOptions::default()
+    };
+    // The same options without the switch: another map, so this save does depend on the switch.
+    let w = generate(
+        76,
+        52,
+        params.seed,
+        WorldType::Continents,
+        Some(&marker_1_options),
+    );
+    let unswitched = hex_record_to_generated_map(&w.hexes, w.width, w.height, w.seed, w.typ);
+    assert_ne!(fnv(&unswitched), old.6);
+
+    check_round_trip(old);
+}
+
+fn check_round_trip(old: &OldMap) {
     let params = old_params(old);
     let new_game = PlayableGame::new(params.clone()).expect("session");
     let new_plan = new_game.state().start_plan.as_ref().expect("plan");
