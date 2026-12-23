@@ -638,3 +638,24 @@ fn odcinek_move_unit_zapisuje_pelny_move_path_z_numerem() {
     let _ = game.move_unit(MOVER, pos(4));
     assert_eq!(game.last_player_move(), Some(&rec));
 }
+
+// --- R-CLAUDE-R3D-MARSZ-ANIM-20261223: ruchy konca tury nie sa odcinkiem do animacji ----------
+
+#[test]
+fn koniec_tury_nie_tworzy_zapisu_odcinka_do_animacji() {
+    // Web koniec tury: `runPlannedMarchesAtPlayerEndTurn` (`main.ts:31684-31700`) idzie WYLACZNIE
+    // przez `applyMarchSegmentInstant` (`:31567`, „bez animacji”); jedyne miejsce ustawiajace `anim`
+    // to `startAnimatedMove`/`playerStackAt` (`:43649-43651`, `:31401-31415`), wiec ruchy AI tez sa
+    // bez animacji. Zapis `last_player_move` (wejscie animacji okna) zmienia tylko `MoveUnit`.
+    let mut game = game(corridor(&plains(6), 2.0, 2.0));
+    game.move_unit(MOVER, pos(5)).expect("rozkaz");
+    let rec = game.last_player_move().expect("zapis odcinka").clone();
+    assert_eq!(rec.seq, 1);
+    assert_eq!(game.state().planned_marches, vec![plan(5, None)]);
+    game.advance_turn().expect("koniec tury");
+    assert_eq!(
+        game.last_player_move(),
+        Some(&rec),
+        "koniec tury nie dopisuje odcinka do animacji"
+    );
+}
