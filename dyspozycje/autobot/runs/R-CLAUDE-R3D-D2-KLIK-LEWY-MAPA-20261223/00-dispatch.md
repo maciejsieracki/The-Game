@@ -49,3 +49,11 @@ NIE wykonuj git fetch origin bez nazwy gałęzi (pobiera ok. 2 GB).
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-klik-lewy-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2 (2026-12-23): przebazowanie
+Runda 1 zakończona oceną PASS-WITH-NOTES na f98d08d44 (potem zmieniono tylko stopki commitów, drzewo identyczne). Od tamtej bazy na wip weszły D2-27 i D2-29, a D2-28 (spacja, Esc, N) jest w swojej rundzie 2; oba kolidują z tym tematem w runtime.rs i mod.rs. Start tej rundy: Obrona, potem Final Control.
+Nowa baza: bad63c2bcef1484c0e1358c6fe8e204bce69f839 (przebazowany kod D2-28 na wip 17bc92f79b5288ea518e53235c79e4d1ef26f97c). Zakres tematu liczony jest względem tej bazy; allowlista bez zmian. Ten temat wejdzie na wip po D2-28.
+Kryteria dodatkowe (PRAWDA/FAŁSZ):
+9. Gałąź przebazowana (git rebase) na tę bazę; zostają zmiany obu stron: klawisze gry idą tylko do main (Gpu3dHandle::take z D2-28), każde inne wejście przechodzi przez rozwinięcie mouseRelease z tego tematu; w bitwie działa kamera bitwy (D2-29), a klik nic nie zmienia. Każdy konflikt i sposób rozwiązania opisany w raporcie.
+10. Testy D2-4, D2-27, D2-28 i D2-29 zielone na nowej bazie; żaden test nie usunięty ani osłabiony.
+11. Wszystkie bramki powtórzone na nowej bazie: gpu3d --lib bez filtra, clippy z cechą gpu3d i bez niej, fmt, node --test całego frontu, tsc, git diff --check.
