@@ -26,8 +26,10 @@ const samples = [...Array(31).keys(), 101, 102, 1000, 12345];
 // Świadome odstępstwo od weba (decyzja właściciela 2026-12-23, rejestr D5 poz. 25; R-CLAUDE-D5-I18N-ODMIANA-PL-20261223).
 // Web (formatPl.ts) odmienia przez 1 / 2–4 / 5+, więc daje „22 jednostek”, „22 miast”, „22 kolejek” i tak dalej.
 // Polska odmiana (CLDR pl: one / few / many) daje tam „22 jednostki”, „22 miasta”, „22 kolejki”. Dotyczy to kluczy
-// fpl-units, fpl-cities, fpl-queues oraz etykiet armii, które je osadzają (fpl-army, fpl-select-army). Dla każdej
-// innej liczby port i web mają być równe, a poza tym zbiorem test sprawdza też tekst CLDR.
+// fpl-units, fpl-cities, fpl-queues oraz etykiet armii, które je osadzają (fpl-army, fpl-select-army).
+// Ten test sprawdza tylko liczby z `samples` (0…30, 101, 102, 1000, 12345), a nie cały zakres: dla nich port
+// jest równy webowi, z wyjątkiem liczb, w których odmiana CLDR różni się od weba (`deviatesFromWeb`); te
+// sprawdzane są tekstem CLDR. Pełny zakres 0…1000 względem bazy i CLDR sprawdza formatPlOdmiana.test.mjs.
 const cldrPl = (n) => (n === 1 ? 'one' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'few' : 'many');
 const deviatesFromWeb = (n) => cldrPl(n) === 'few' && n > 4;
 const CLDR_FORMS = {
