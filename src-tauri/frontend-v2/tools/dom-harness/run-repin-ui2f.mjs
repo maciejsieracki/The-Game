@@ -32,8 +32,9 @@
  * Użycie (z `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/run-repin-ui2f.mjs --web-dir <WEB_DIR> [--src <katalog src>] [--out <plik>] [--tmp-dir <dir>]
  *        [--chromium <ścieżka>] [--only <fragment nazwy>] [--no-png] [--diag-dir <dir>] [--cpu-throttle <N>]
- *   Przed każdym zrzutem: `settleForCapture` (capture-settle.mjs): fonty, dekodowanie każdego obrazu, skończone animacje,
- *   dwie klatki — bez stałych opóźnień. Nieoczekiwana różnica PIX → `--diag-dir` (domyślnie `newgame-diag/` przy
+ *   Przed każdym zrzutem PNG: `forceFullRepaint` (capture-settle.mjs): wymuszone pełne przerysowanie (display:none na <html>,
+ *   dwie klatki RAF, przywrócenie; przewinięcia i fokus zapisane i przywrócone) — bez stałych opóźnień. Przyczyna i liczby
+ *   pomiaru CI: opis w capture-settle.mjs. Nieoczekiwana różnica PIX → `--diag-dir` (domyślnie `newgame-diag/` przy
  *   frontend-v2): `<scenariusz>-<WxH>-{web,port,diff}.png` + `-diff.json` (bbox, siatka komórek, stan obrazów przed zrzutem).
  *   `--cpu-throttle N`: CDP Emulation.setCPUThrottlingRate (diagnostyka odtwarzania; domyślnie wyłączone).
  * EXIT 0 ⇔ brak różnic; 1 ⇔ ≥ 1 różnica; 2 ⇔ błąd harnessu.
@@ -48,7 +49,7 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
 import { classify, describe, mergeRecs, scenarioDiffs } from './newgame-diff.mjs';
-import { settleForCapture } from './capture-settle.mjs';
+import { forceFullRepaint, settleForCapture } from './capture-settle.mjs';
 import { writePixDiagnostics } from './png-diff-map.mjs';
 
 const args = process.argv.slice(2);
@@ -383,12 +384,14 @@ try {
       const shots = [];
       const doms = [];
       const settles = [];
+      const repaints = [];
       for (const [w, h] of VIEWPORTS) {
         await page.setViewportSize({ width: w, height: h });
-        // Stan przed zrzutem: fonty + dekodowanie KAŻDEGO obrazu + dwie klatki (bez stałych opóźnień; patrz capture-settle.mjs).
-        settles.push(await page.evaluate(settleForCapture));
-        doms.push(await page.evaluate(SER));
+        settles.push(await page.evaluate(settleForCapture)); // fonty (capture-settle.mjs)
+        doms.push(await page.evaluate(SER)); // DOM serializowany PRZED przerysowaniem
         if (sc.png && !NO_PNG) {
+          // Przed KAŻDYM zrzutem PNG (wszystkie scenariusze, obie strony): wymuszone pełne przerysowanie (R2-1).
+          repaints.push(await page.evaluate(forceFullRepaint));
           // Animacje nieskończone (`cng-pulse`/`cng-spin`, kroki 5) zatrzymane arkuszem tylko na czas zrzutu, po obu stronach
           // identycznie (sama obecność animacji jest w porównaniu `styles`).
           shots.push(await page.screenshot({ animations: 'disabled', caret: 'hide', style: '*,*::before,*::after{animation:none!important;transition:none!important}' }));
@@ -399,7 +402,7 @@ try {
       for (const e of sc.expect ?? []) if (e[0] !== 'text' && e[0] !== 'log') counts[e[0]] = await page.evaluate((s) => document.querySelectorAll('.civ-newgame ' + s).length, e[0]);
       const texts = await page.evaluate(() => document.body.textContent + '\n' + [...document.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).join('\n'));
       if (side === 'port' && sc.name === 'k4-start-domyslne') r.used = await page.evaluate(() => [...new Set(globalThis.__ng.used)].sort());
-      res[side][sc.name] = { ...r, doms, shots, settles, counts, texts };
+      res[side][sc.name] = { ...r, doms, shots, settles, repaints, counts, texts };
       await page.close();
     }
   }
@@ -486,7 +489,11 @@ try {
       viewport: vp,
       webPng: res.web[scenario].shots[vi],
       portPng: res.port[scenario].shots[vi],
-      extra: { cpuThrottle: CPU_THROTTLE || null, settle: { web: res.web[scenario].settles[vi], port: res.port[scenario].settles[vi] } },
+      extra: {
+        cpuThrottle: CPU_THROTTLE || null,
+        settle: { web: res.web[scenario].settles[vi], port: res.port[scenario].settles[vi] },
+        repaint: { web: res.web[scenario].repaints[vi] ?? null, port: res.port[scenario].repaints[vi] ?? null },
+      },
     });
     console.log(`PIX-DOWOD ${scenario} ${vp}: ${base}-{web,port,diff}.png oraz ${base}-diff.json`);
   }

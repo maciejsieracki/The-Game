@@ -1,80 +1,143 @@
 // Testy capture-settle.mjs (node --test tools/dom-harness/capture-settle.test.mjs). Przeglądarka jest zastąpiona atrapą.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { settleForCapture } from './capture-settle.mjs';
+import { forceFullRepaint, settleForCapture } from './capture-settle.mjs';
 
-const saved = { document: globalThis.document, requestAnimationFrame: globalThis.requestAnimationFrame };
+const saved = {
+  document: globalThis.document,
+  window: globalThis.window,
+  requestAnimationFrame: globalThis.requestAnimationFrame,
+};
 afterEach(() => {
   globalThis.document = saved.document;
+  globalThis.window = saved.window;
   globalThis.requestAnimationFrame = saved.requestAnimationFrame;
 });
 
-/** Atrapa obrazu: `decode()` kończy się dopiero, gdy test wywoła `finish()` (dekodowanie „w toku”). */
-function pendingImage(log, name) {
-  let finish;
-  const decoded = new Promise((ok) => { finish = ok; });
+/** Atrapa <html>: `style.display` zapisuje każdą zmianę do `log` (kolejność względem klatek RAF). */
+function fakeRoot(log, display = '') {
+  const attrs = new Map([['style', '']]);
+  const style = {
+    _display: display,
+    get display() { return this._display; },
+    set display(v) { this._display = v; log.push(`display=${v || '""'}`); },
+  };
   return {
-    name,
-    decode() {
-      log.push(`decode-start:${name}`);
-      return decoded.then(() => log.push(`decode-done:${name}`));
-    },
-    finish,
+    style,
+    getAttribute: (n) => (attrs.has(n) ? attrs.get(n) : null),
+    removeAttribute: (n) => { attrs.delete(n); log.push(`remove-attr:${n}`); },
   };
 }
 
-test('czeka na dekodowanie każdego obrazu PRZED klatkami RAF', async () => {
-  const log = [];
-  const a = pendingImage(log, 'hero');
-  const b = pendingImage(log, 'ikona');
-  globalThis.document = { fonts: { ready: Promise.resolve() }, images: [a, b], getAnimations: () => [] };
+/** Atrapa elementu z przewinięciem i opcjonalną obsługą fokusu/zaznaczenia. */
+function fakeEl(name, { scrollTop = 0, scrollLeft = 0, selection } = {}) {
+  const el = {
+    name,
+    scrollTop,
+    scrollLeft,
+    isConnected: true,
+    focusCalls: 0,
+    focus() { this.focusCalls++; },
+  };
+  if (selection) {
+    el.selectionStart = selection[0];
+    el.selectionEnd = selection[1];
+    el.selectionDirection = 'none';
+    el.setSelectionRange = (s, e) => { el.selectionStart = s; el.selectionEnd = e; };
+  }
+  return el;
+}
+
+/** Klatki RAF: każda rejestruje się w `log`, ale wykonuje się po jednym `setTimeout`. */
+function installFrames(log) {
   globalThis.requestAnimationFrame = (cb) => { log.push('raf'); setTimeout(cb, 0); };
-  const done = settleForCapture();
-  await new Promise((r) => setTimeout(r, 5));
-  assert.deepEqual(log, ['decode-start:hero', 'decode-start:ikona'], 'RAF nie może ruszyć przed dekodowaniem');
-  a.finish();
-  await new Promise((r) => setTimeout(r, 5));
-  assert.equal(log.includes('raf'), false, 'RAF nie może ruszyć, dopóki jeden obraz się nie dekoduje');
-  b.finish();
-  const res = await done;
-  assert.deepEqual(log.slice(0, 4), ['decode-start:hero', 'decode-start:ikona', 'decode-done:hero', 'decode-done:ikona']);
-  assert.equal(log.filter((x) => x === 'raf').length, 2, 'dwie klatki RAF po dekodowaniu');
-  assert.deepEqual(res, { images: 2, broken: 0, animations: 0 });
+}
+
+test('settleForCapture czeka na fonty i zwraca ich stan (bez decode i bez czekania na animacje)', async () => {
+  globalThis.document = { fonts: { ready: Promise.resolve(), status: 'loaded' } };
+  assert.deepEqual(await settleForCapture(), { fonts: 'loaded' });
 });
 
-test('uszkodzony obraz nie przerywa czekania i jest policzony', async () => {
-  const broken = { decode: () => Promise.reject(new Error('EncodingError')) };
-  const ok = { decode: () => Promise.resolve() };
-  globalThis.document = { fonts: { ready: Promise.resolve() }, images: [broken, ok], getAnimations: () => [] };
-  globalThis.requestAnimationFrame = (cb) => setTimeout(cb, 0);
-  const res = await settleForCapture();
-  assert.deepEqual(res, { images: 2, broken: 1, animations: 0 });
-});
-
-test('brak obrazów: tylko fonty i dwie klatki', async () => {
-  let frames = 0;
-  globalThis.document = { fonts: { ready: Promise.resolve() }, images: [], getAnimations: () => [] };
-  globalThis.requestAnimationFrame = (cb) => { frames++; setTimeout(cb, 0); };
-  assert.deepEqual(await settleForCapture(), { images: 0, broken: 0, animations: 0 });
-  assert.equal(frames, 2);
-});
-
-test('czeka na skończone animacje/przejścia, pomija nieskończone i wstrzymane', async () => {
+test('forceFullRepaint: display:none, dwie klatki, przywrócenie, usunięcie pustego style, dwie klatki', async () => {
   const log = [];
-  const finiteAnim = {
-    playState: 'running',
-    effect: { getComputedTiming: () => ({ iterations: 1 }) },
-    finished: new Promise((ok) => setTimeout(() => { log.push('finite-done'); ok(); }, 10)),
+  const root = fakeRoot(log);
+  globalThis.document = { documentElement: root, querySelectorAll: () => [], activeElement: null };
+  globalThis.window = { scrollX: 0, scrollY: 0, scrollTo: () => log.push('scrollTo') };
+  installFrames(log);
+  const res = await forceFullRepaint();
+  assert.deepEqual(log, [
+    'display=none', 'raf', 'raf',
+    'display=""', 'remove-attr:style',
+    'raf', 'raf',
+  ]);
+  assert.deepEqual(res, { scrolled: 0, window: false, focusRestored: null });
+});
+
+test('forceFullRepaint przywraca poprzednią wartość display i nie usuwa niepustego style', async () => {
+  const log = [];
+  const root = fakeRoot(log, 'flex');
+  root.getAttribute = () => 'display: flex';
+  globalThis.document = { documentElement: root, querySelectorAll: () => [], activeElement: null };
+  globalThis.window = { scrollX: 0, scrollY: 0, scrollTo: () => log.push('scrollTo') };
+  installFrames(log);
+  await forceFullRepaint();
+  assert.equal(root.style.display, 'flex');
+  assert.equal(log.includes('remove-attr:style'), false);
+});
+
+test('forceFullRepaint zachowuje przewinięcia elementów i okna (display:none je resetuje)', async () => {
+  const log = [];
+  const root = fakeRoot(log);
+  const content = fakeEl('content', { scrollTop: 420, scrollLeft: 0 });
+  const list = fakeEl('list', { scrollTop: 0, scrollLeft: 0 });
+  globalThis.document = { documentElement: root, querySelectorAll: () => [content, list], activeElement: null };
+  const winCalls = [];
+  globalThis.window = { scrollX: 0, scrollY: 75, scrollTo: (x, y) => winCalls.push([x, y]) };
+  globalThis.requestAnimationFrame = (cb) => {
+    log.push('raf');
+    // Symulacja: przy display:none przeglądarka zeruje przewinięcie elementu (układ nie istnieje).
+    if (root.style.display === 'none') content.scrollTop = 0;
+    setTimeout(cb, 0);
   };
-  const infiniteAnim = {
-    playState: 'running',
-    effect: { getComputedTiming: () => ({ iterations: Infinity }) },
-    finished: new Promise(() => {}), // nigdy się nie kończy — nie wolno na nią czekać
+  const res = await forceFullRepaint();
+  assert.equal(content.scrollTop, 420, 'przewinięcie .content po przerysowaniu takie jak przed');
+  assert.deepEqual(winCalls, [[0, 75]]);
+  assert.equal(res.scrolled, 1, 'tylko elementy z przewinięciem są zapisywane');
+  assert.equal(res.window, true);
+});
+
+test('forceFullRepaint zachowuje fokus i zaznaczenie w polu', async () => {
+  const log = [];
+  const root = fakeRoot(log);
+  const input = fakeEl('input', { selection: [2, 5] });
+  // Symulacja: display:none gubi fokus (activeElement wraca do body).
+  let focused = input;
+  input.focus = function () { this.focusCalls++; focused = this; };
+  globalThis.document = {
+    documentElement: root,
+    querySelectorAll: () => [],
+    get activeElement() { return focused; },
   };
-  const pausedAnim = { playState: 'paused', effect: { getComputedTiming: () => ({ iterations: 1 }) }, finished: new Promise(() => {}) };
-  globalThis.document = { fonts: { ready: Promise.resolve() }, images: [], getAnimations: () => [finiteAnim, infiniteAnim, pausedAnim] };
-  globalThis.requestAnimationFrame = (cb) => setTimeout(cb, 0);
-  const res = await settleForCapture();
-  assert.deepEqual(log, ['finite-done']);
-  assert.deepEqual(res, { images: 0, broken: 0, animations: 1 });
+  globalThis.window = { scrollX: 0, scrollY: 0, scrollTo: () => {} };
+  globalThis.requestAnimationFrame = (cb) => {
+    if (root.style.display === 'none') focused = null;
+    setTimeout(cb, 0);
+  };
+  const res = await forceFullRepaint();
+  assert.equal(input.focusCalls, 1, 'fokus przywrócony wywołaniem focus() bez przewijania');
+  assert.equal(res.focusRestored, true);
+  assert.equal(input.selectionStart, 2);
+  assert.equal(input.selectionEnd, 5);
+});
+
+test('forceFullRepaint nie dotyka fokusu, który nie został utracony', async () => {
+  const log = [];
+  const root = fakeRoot(log);
+  const btn = fakeEl('btn');
+  globalThis.document = { documentElement: root, querySelectorAll: () => [], activeElement: btn };
+  globalThis.window = { scrollX: 0, scrollY: 0, scrollTo: () => {} };
+  installFrames(log);
+  const res = await forceFullRepaint();
+  assert.equal(btn.focusCalls, 0);
+  assert.equal(res.focusRestored, true);
 });
