@@ -13,7 +13,7 @@
 import type { CityId, PlayerId, ProductionItemDto } from '../../viewmodel/types';
 import type { ProposedCommand } from '../../controller/commands';
 import { applyBuildButtonVisualState, el } from './k01b-dom';
-import type { StockCostMap } from './k04-stock';
+import { stockResourceText, type StockCostMap } from './k04-stock';
 import { t } from '../../i18n'; // i18n-overlay
 import { valueLabel } from '../i18nValues'; // i18n-overlay
 
@@ -128,7 +128,7 @@ export function appendBuildActionButtonsK04b(
     ? `${t('k04b-queue-dodaj-do-kolejki-koszt', { koszt: String(item.koszt) })}`
     : (!stockOk
       ? /*q'*/`${t('k04b-queue-brakuje-w-magazynie')} ` + Object.entries(missing)
-        .map(([k, v]) => `${v} ${ctx.stockLabels[k] ?? k}`)
+        .map(([k, v]) => `${v} ${stockResourceText(k, ctx.stockLabels)}`)
         .join(', ')
       : t('k04b-queue-nie-spelniono-wymagan-budowy'));
   applyBuildButtonVisualState(bBuild, canBuild, buildTitle);

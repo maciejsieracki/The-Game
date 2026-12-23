@@ -14,8 +14,8 @@ use std::thread::JoinHandle;
 use std::time::Instant;
 
 use civ_renderer::gpu::{
-    msaa_support, read_texture_rgba8, render_batches_persistent_target, wgpu, GpuContext,
-    GpuFrameCache, MeshBatch, RgbaImage, SceneLights, SKY_LABEL,
+    msaa_support, render_batches_persistent_target, wgpu, GpuContext, GpuFrameCache, MeshBatch,
+    RgbaImage, SceneLights, SKY_LABEL,
 };
 use serde::Serialize;
 
@@ -26,7 +26,7 @@ use super::map_click::{run_click, ClickEffect, ClickTracker, MapClick};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
-use super::present::{PresentOutcome, PresentPath, Presenter};
+use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
 use civ_renderer::core::zoom_lod::ZoomLodFlags;
@@ -457,33 +457,22 @@ impl World {
         Ok(())
     }
 
-    /// Renders the next frame and hands it to `presenter`: on the GPU-copy
-    /// path the offscreen texture stays on the GPU (no readback); on the
-    /// readback path (or before a session exists) RGBA bytes are uploaded.
+    /// Renders the next frame and hands it to `out`. The rendered texture
+    /// stays on the GPU for every surface format and drawing-buffer size
+    /// ([`WindowFrame::draw`] copies, converts or stretches it); only the
+    /// solid frame shown before a session exists is uploaded from RAM.
     fn render(
         &mut self,
         ctx: &GpuContext,
         size: (u32, u32),
-        presenter: &mut Presenter,
+        out: &mut WindowFrame,
         rig: &CameraRig,
     ) -> Result<(), String> {
-        // The GPU copy is 1:1; a drawing buffer smaller than the surface
-        // (pixel ratio limited below the DPI) goes through the stretching blit
-        // like the browser scales the canvas to its CSS box.
-        let gpu_copy = presenter.path() == PresentPath::GpuCopy && presenter.size() == size;
-        if gpu_copy {
-            if let Some(texture) = self.battle.render_texture(ctx, size.0, size.1) {
-                let texture = texture?;
-                presenter.set_texture(texture.clone());
-                self.texture = Some(texture);
-                self.image = None;
-                return Ok(());
-            }
-        } else if let Some(image) = self.battle.render(ctx, size.0, size.1) {
-            let image = image?;
-            presenter.upload(ctx, &image);
-            self.image = Some(image);
-            self.texture = None;
+        if let Some(texture) = self.battle.render_texture(ctx, size.0, size.1) {
+            let texture = texture?;
+            out.set_texture(texture.clone());
+            self.texture = Some(texture);
+            self.image = None;
             return Ok(());
         }
         self.set_zoom_lod(rig)?;
@@ -523,24 +512,16 @@ impl World {
             _ => None,
         };
         match drawn {
-            Some(Ok(texture)) if gpu_copy => {
-                presenter.set_texture(texture.clone());
+            Some(Ok(texture)) => {
+                out.set_texture(texture.clone());
                 self.texture = Some(texture);
                 self.image = None;
-                Ok(())
-            }
-            Some(Ok(texture)) => {
-                let image =
-                    read_texture_rgba8(ctx, &texture, size.0, size.1).map_err(|e| e.to_string())?;
-                presenter.upload(ctx, &image);
-                self.image = Some(image);
-                self.texture = None;
                 Ok(())
             }
             Some(Err(e)) => Err(e),
             None => {
                 let image = solid_frame(size.0, size.1);
-                presenter.upload(ctx, &image);
+                out.upload(ctx, &image);
                 self.image = Some(image);
                 self.texture = None;
                 Ok(())
@@ -632,17 +613,11 @@ impl World {
         stats.gliding = self.move_anim.is_some();
     }
 
-    /// The last frame as RGBA bytes (reads the GPU texture back when the
-    /// GPU-copy path rendered it; only the autopilot report needs this).
+    /// The last frame as RGBA bytes (reads the GPU texture back; only the
+    /// autopilot report needs this).
     fn last_image(&self, ctx: &GpuContext) -> Option<RgbaImage> {
         if let Some(texture) = &self.texture {
-            return civ_renderer::gpu::read_texture_rgba8(
-                ctx,
-                texture,
-                texture.width(),
-                texture.height(),
-            )
-            .ok();
+            return read_back(ctx, texture).ok();
         }
         self.image.clone()
     }
@@ -1125,7 +1100,7 @@ fn thread_main(args: ThreadArgs) {
                 frame_pixel_ratio(world.scene.as_ref(), rig.scale()),
             );
             let t0 = Instant::now();
-            match world.render(&ctx, target, &mut presenter, &rig) {
+            match world.render(&ctx, target, presenter.frame_mut(), &rig) {
                 Ok(()) => {
                     state.frame_ready();
                     with_stats(&stats, |s| {
@@ -1223,7 +1198,11 @@ fn finish_autopilot(
 
 #[cfg(test)]
 mod tests {
+    use super::super::present::{
+        test_displayed, test_window, PresentPath, READ_BACKS, TEST_WINDOW_USAGES,
+    };
     use super::*;
+    use civ_renderer::gpu::read_texture_rgba8;
 
     /// R-CLAUDE-R3D-AA-PRESETY-20261222: the window MSAA follows
     /// `preset.antialias`; `CIV_GPU3D_MSAA` stays a diagnostic override.
@@ -2596,6 +2575,260 @@ mod tests {
             let now = textures(&ctx);
             let base = *baseline.get_or_insert(now);
             assert!(now <= base + 1, "change {i}: textures {now} > {base} + 1");
+        }
+    }
+
+    /// The rendered window frame goes to the screen on the GPU: `World::render`
+    /// and `WindowFrame::draw` (what `Presenter::present` runs) for the map and
+    /// a battle, a smaller and an equal drawing buffer, all surface formats.
+    #[test]
+    fn window_frames_reach_the_screen_without_leaving_the_gpu() {
+        use crate::gpu3d::battle::tests::setup;
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err) => {
+                eprintln!("SKIPPED [gpu3d window frames]: {err}");
+                return;
+            }
+        };
+        READ_BACKS.with(|n| n.set(0));
+        let read_backs = || READ_BACKS.with(std::cell::Cell::get);
+        let window = (192_u32, 108_u32);
+        let mut lp = SelectionLoop::new();
+        lp.rig = CameraRig::new(window.0, window.1);
+        lp.rig.apply(&WindowInput::ScaleFactor { scale: 1.5 });
+        lp.reload();
+        for battle in [false, true] {
+            if battle {
+                let dto = setup(civ_view_model::BattleSide::Atk);
+                lp.world.battle.sync(Some(&dto)).expect("battle opens");
+            }
+            // Pixel ratio 0.75 at scale 1.5, the window size and (map only, a
+            // battle frame is slow on llvmpipe) an uneven ratio.
+            let ratios: &[f64] = if battle {
+                &[0.75, 1.5]
+            } else {
+                &[0.75, 1.5, 1.1]
+            };
+            for &ratio in ratios {
+                let target = render_target_size(window, 1.5, ratio);
+                let mut screens = Vec::new();
+                for format in [
+                    wgpu::TextureFormat::Rgba8Unorm,
+                    wgpu::TextureFormat::Rgba8UnormSrgb,
+                    wgpu::TextureFormat::Bgra8Unorm,
+                    wgpu::TextureFormat::Bgra8UnormSrgb,
+                ] {
+                    let what = format!("battle={battle} {target:?} {format:?}");
+                    let mut out = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+                    let before = read_backs();
+                    lp.world
+                        .render(&ctx, target, &mut out, &lp.rig)
+                        .expect("render");
+                    let screen = test_window(&ctx, format, window);
+                    let path = out.draw(&ctx, &screen);
+                    assert_eq!(read_backs(), before, "{what}: frame read back to RAM");
+                    assert!(lp.world.image.is_none(), "{what}: RAM image");
+                    // The drawn frame is the very texture the renderer filled.
+                    assert!(lp.world.texture.is_some(), "{what}");
+                    assert_eq!(out.texture(), lp.world.texture.as_ref(), "{what}");
+                    let rgba = format.remove_srgb_suffix() == wgpu::TextureFormat::Rgba8Unorm;
+                    let want = if rgba && target == window {
+                        PresentPath::GpuCopy
+                    } else {
+                        PresentPath::GpuBlit
+                    };
+                    assert_eq!(path, Some(want), "{what}");
+
+                    let shown = test_displayed(&ctx, &screen);
+                    let last = lp.world.last_image(&ctx).expect("autopilot image");
+                    assert_eq!(read_backs(), before + 1, "autopilot reads on demand");
+                    assert_eq!((last.width, last.height), target, "{what}");
+                    let first = &last.data[..4];
+                    assert!(
+                        last.data.chunks_exact(4).any(|p| p != first),
+                        "{what}: blank frame"
+                    );
+                    if target == window {
+                        assert!(shown.data == last.data, "{what}: bytes changed");
+                    }
+                    screens.push((what, shown));
+                }
+                for (what, shown) in &screens[1..] {
+                    let diff = shown
+                        .data
+                        .iter()
+                        .zip(&screens[0].1.data)
+                        .map(|(a, b)| a.abs_diff(*b))
+                        .max();
+                    assert!(diff <= Some(1), "{what}: {diff:?} off Rgba8Unorm");
+                }
+            }
+        }
+
+        // Before a session exists the solid frame comes from RAM.
+        lp.world.battle = BattleOverlay::new();
+        lp.world.scene = None;
+        let format = wgpu::TextureFormat::Bgra8UnormSrgb;
+        let mut out = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+        lp.world
+            .render(&ctx, window, &mut out, &lp.rig)
+            .expect("solid");
+        let screen = test_window(&ctx, format, window);
+        assert_eq!(out.draw(&ctx, &screen), Some(PresentPath::GpuBlit));
+        let solid = solid_frame(window.0, window.1);
+        assert_eq!(test_displayed(&ctx, &screen).data, solid.data);
+        assert_eq!(lp.world.last_image(&ctx), Some(solid));
+    }
+
+    /// 20 changes of window size, DPI scale and zoom: the live textures,
+    /// buffers, bind groups and views of the window loop do not add up
+    /// (counted by the wgpu instance, not by the code under test).
+    #[test]
+    fn window_frames_do_not_accumulate_gpu_resources() {
+        let instance =
+            wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
+        let options = wgpu::RequestAdapterOptions::default();
+        let adapter = match pollster::block_on(instance.request_adapter(&options)) {
+            Ok(adapter) => adapter,
+            Err(err) => {
+                eprintln!("SKIPPED [gpu3d window resources]: {err}");
+                return;
+            }
+        };
+        let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+            required_limits: wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits()),
+            ..Default::default()
+        }))
+        .expect("device");
+        let ctx = GpuContext {
+            adapter_info: adapter.get_info(),
+            device,
+            queue,
+            msaa_max: msaa_support(&adapter),
+            msaa_samples: 1,
+        };
+        let live = || {
+            let _ = ctx.device.poll(wgpu::PollType::wait_indefinitely());
+            let hub = instance.generate_report().expect("wgpu-core report").hub;
+            [
+                hub.textures.num_allocated,
+                hub.texture_views.num_allocated,
+                hub.buffers.num_allocated,
+                hub.bind_groups.num_allocated,
+            ]
+        };
+        let mut lp = SelectionLoop::new();
+        let (_, focus, _) = lp.select_with_far_route();
+        let (near, far) = lp.rig.controller().expect("camera").dist_limits();
+        let format = wgpu::TextureFormat::Bgra8UnormSrgb;
+        let mut out = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+        let sizes = [(160_u32, 90_u32), (320, 200), (200, 200), (241, 133)];
+        let scales = [1.0, 1.5, 2.0, 3.0];
+        let mut counts = Vec::new();
+        let mut targets = std::collections::BTreeSet::new();
+        let mut lods = std::collections::BTreeSet::new();
+        // The first 4 steps warm up; step i + 4k repeats the state of step i.
+        for i in 0..24_usize {
+            let (window, scale) = (sizes[i % 4], scales[i % 4]);
+            lp.rig.apply(&WindowInput::ScaleFactor { scale });
+            lp.rig.apply(&WindowInput::Resize {
+                width: window.0,
+                height: window.1,
+            });
+            lp.rig.apply(&WindowInput::FocusHex {
+                q: focus.q,
+                r: focus.r,
+                dist: Some(near + (far - near) * [0.1, 0.95, 0.3, 0.6][i % 4]),
+            });
+            let ratio = frame_pixel_ratio(lp.world.scene.as_ref(), scale);
+            let target = render_target_size(window, scale, ratio);
+            targets.insert(target);
+            lp.world
+                .render(&ctx, target, &mut out, &lp.rig)
+                .expect("render");
+            let screen = test_window(&ctx, format, window);
+            // Presented twice, as when nothing changes between two frames.
+            out.draw(&ctx, &screen).expect("frame");
+            out.draw(&ctx, &screen).expect("frame");
+            drop(screen);
+            lods.insert(format!("{:?}", lp.world.zoom));
+            counts.push(live());
+        }
+        println!("live textures, views, buffers, bind groups: {counts:?}");
+        assert!(targets.len() == 4 && lods.len() > 1, "{targets:?} {lods:?}");
+        let [textures, _, buffers, bind_groups] = counts[4];
+        assert!(textures > 0 && buffers > 0 && bind_groups > 0, "no counts");
+        for i in 8..24 {
+            assert_eq!(counts[i], counts[4 + i % 4], "step {i}: {counts:?}");
+        }
+    }
+
+    /// Median milliseconds of `n` runs (after one warm-up run).
+    fn median_ms(n: usize, mut run: impl FnMut()) -> f64 {
+        run();
+        let mut ms: Vec<f64> = (0..n)
+            .map(|_| {
+                let t0 = Instant::now();
+                run();
+                t0.elapsed().as_secs_f64() * 1e3
+            })
+            .collect();
+        ms.sort_by(f64::total_cmp);
+        ms[n / 2]
+    }
+
+    /// R-CLAUDE-R3D-D2-GPU-SKALOWANIE-20261223: time from `World::render` to
+    /// the finished window texture of 1920x1080. Run with
+    /// `--ignored --nocapture`.
+    #[test]
+    #[ignore = "measurement (llvmpipe), run on demand"]
+    fn perf_window_frame_handoff() {
+        use crate::gpu3d::battle::tests::setup;
+        let ctx = GpuContext::new_headless().expect("adapter");
+        println!("adapter: {}", ctx.describe());
+        let window = (1920_u32, 1080_u32);
+        for (format, target) in [
+            (wgpu::TextureFormat::Rgba8UnormSrgb, (960_u32, 540_u32)),
+            (wgpu::TextureFormat::Bgra8UnormSrgb, (960, 540)),
+            (wgpu::TextureFormat::Bgra8Unorm, (960, 540)),
+            (wgpu::TextureFormat::Bgra8UnormSrgb, window),
+        ] {
+            let mut lp = SelectionLoop::new();
+            lp.rig = CameraRig::new(window.0, window.1);
+            lp.rig.apply(&WindowInput::ScaleFactor { scale: 1.5 });
+            lp.reload();
+            let screen = test_window(&ctx, format, window);
+            let mut out = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+            for battle in [false, true] {
+                if battle {
+                    let dto = setup(civ_view_model::BattleSide::Atk);
+                    lp.world.battle.sync(Some(&dto)).expect("battle");
+                }
+                let whole = median_ms(9, || {
+                    lp.world
+                        .render(&ctx, target, &mut out, &lp.rig)
+                        .expect("render");
+                    out.draw(&ctx, &screen);
+                    let _ = ctx.device.poll(wgpu::PollType::wait_indefinitely());
+                });
+                println!(
+                    "| {format:?} | {target:?} | battle={battle} | render+oddanie {whole:.2} ms |"
+                );
+            }
+            let texture = lp
+                .world
+                .battle
+                .render_texture(&ctx, target.0, target.1)
+                .expect("battle")
+                .expect("texture");
+            let _ = ctx.device.poll(wgpu::PollType::wait_indefinitely());
+            let hand = median_ms(31, || {
+                out.set_texture(texture.clone());
+                out.draw(&ctx, &screen);
+                let _ = ctx.device.poll(wgpu::PollType::wait_indefinitely());
+            });
+            println!("| {format:?} | {target:?} | samo oddanie klatki {hand:.2} ms |");
         }
     }
 }
