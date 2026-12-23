@@ -45,3 +45,8 @@ Po DECISION_REQUIRED Operatora r1 (3189505d5) orkiestrator wybrał A. K2 brzmi t
 K2'. p6_8i_pick: PO poniżej 60 s i co najmniej 2× szybciej niż PRZED (czas ścienny, te same warunki). p6_k5loop_wiring_a_pin: bez zmiany kodu, z dowodem pomiarowym, że ogranicza go praca CPU silnika; profilowanie silnika to osobna pozycja D6-22.
 Powód zmiany: próg 2× dla obu testów był założeniem działu, rejestr mówi o skróceniu. Pozostałe kryteria bez zmian. Evaluator sprawdza też, czy podział na wątki nie gubi paniki ani komunikatu o numerze scenariusza i nie szkodzi na runnerze z 2 rdzeniami.
 Pętlę od Evaluatora prowadzi skrypt z wip (d1ec17fb2).
+
+## DOPISEK — RUNDA 2/5 (2026-12-23, po FC r1 PASS-WITH-NOTES z defenseNeeded na 498b03f0e)
+Korekta działu: decyzja A orkiestratora brzmi „rejestr mówi tylko o skróceniu, przyjmij skrócenie p6_8i_pick”. Próg 2× i 60 s w K2' był ponownym założeniem działu, niezgodnym z tą decyzją. K2'' (zastępuje K2'):
+K2''. p6_8i_pick trwa krócej niż PRZED w każdej zmierzonej parze w tych samych warunkach, przy tym samym pokryciu; raport podaje wszystkie przebiegi z obciążeniem i zmiennymi, bez twierdzenia o stałym 2×. p6_k5loop_wiring_a_pin bez zmiany kodu, z opisem przyczyny (wniosek pośredni oznaczony jako taki).
+Zakres rundy 2: wyłącznie 10-operator-r1.md według ustaleń 1–3 FC r1. Kod testu bez zmian (3189505d5), więc długich pomiarów, mutacji, fmt i clippy NIE powtarzać; Evaluator i FC sprawdzają git diff (kod identyczny z dc0badfc4) i zgodność liczb z zapisanymi raportami oraz logami.
