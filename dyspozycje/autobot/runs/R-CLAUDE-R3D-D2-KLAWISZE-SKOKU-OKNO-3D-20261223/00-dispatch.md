@@ -50,3 +50,11 @@ NIE wykonuj git fetch origin bez nazwy gałęzi (pobiera ok. 2 GB).
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-klawisze-skoku-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2 (2026-12-23): przebazowanie na aktualny wip
+Runda 1 zakończona oceną PASS-WITH-NOTES na 054e5cc17. Od tamtej bazy na wip weszły D2-27 i D2-29; próbne scalenie daje konflikt w src-tauri/src/gpu3d/runtime.rs. Start tej rundy: Obrona, potem Final Control.
+Nowa baza: 17bc92f79b5288ea518e53235c79e4d1ef26f97c (wip). Zakres tematu liczony jest względem tej bazy, allowlista bez zmian.
+Kryteria dodatkowe (PRAWDA/FAŁSZ):
+9. Gałąź przebazowana (git rebase) na 17bc92f79b5288ea518e53235c79e4d1ef26f97c; w runtime.rs, mod.rs i innych plikach zostają zmiany obu stron: klawisze kamery bitwy z D2-29, klawisz zapamiętany w bitwie z D2-27, plakietki z D2-4 oraz ten temat. Każdy konflikt i sposób rozwiązania opisany w raporcie.
+10. W otwartej bitwie Esc, spacja i N nadal nie działają na świat, a W A S D, strzałki, + i - z okna 3D nadal ruszają kamerą bitwy (testy obu tematów zielone na nowej bazie, żaden nie usunięty ani osłabiony).
+11. Wszystkie bramki powtórzone na nowej bazie: gpu3d --lib bez filtra, clippy z cechą gpu3d i bez niej, fmt, node --test całego frontu, tsc, git diff --check.
