@@ -318,6 +318,8 @@ for (const f of man.portDomUI3B ?? []) {
   if (sha256(base) !== f.portBaseSha256) fail(`DELTA ${f.path}: baza portu ${f.portBase.slice(0, 9)} sha256 ${sha256(base)} ≠ manifest`);
   const dWeb = lineDelta(web86.toString('utf8'), web.toString('utf8'));
   const dPort = lineDelta(base.toString('utf8'), buf.toString('utf8'));
+  // K4 (R-CLAUDE-D5-I18N-MANIFEST-2): liczba wyłączeń zapisana jawnie; każda zmiana liczby = czerwień z nazwą pliku.
+  if (f.onlyPortCount !== (f.onlyPort ?? []).length) fail(`WYŁĄCZENIA ${f.path} (portDomUI3B): onlyPortCount=${f.onlyPortCount} ≠ wpisów onlyPort ${(f.onlyPort ?? []).length}`);
   // Wyjątki: `onlyWeb`/`onlyPort` = lista ["+"|"−", linia]; każda musi rzeczywiście wystąpić (inaczej wpis martwy = błąd).
   const take1 = (d, [sign, line], who) => {
     const n = d.get(line) ?? 0;
@@ -342,6 +344,59 @@ for (const f of man.portDomUI3B ?? []) {
 if (man.portDomUI3B) console.log(`verify-repin-ui3-copies: portDomUI3B plików=${pdB} web_sprawdzone=${pdWebB} delta_sprawdzone=${pdDelta}`);
 // Q1 r2 (zarzut Evaluatora N3): bez `--no-git` każdy plik portDomUI3B MUSI przejść WEB i DELTA — brak obiektu git
 // (np. płytki klon) to błąd bramki, nie cichy EXIT 0. `--no-git` = jawny NIE_ZMIERZONO.
+// ── R-CLAUDE-D5-I18N-MANIFEST-2-20261223 (drugi manifest): porty DOM z kopii weba z nakładką `// i18n-overlay`,
+// które nie są w żadnym innym manifeście. Bramki: SHA (postać po pinnedBytes), DISJ, WEB (sha256 źródła = pin UI-3),
+// DIFF (multizbiór port − web = onlyPort co do linii i znaku), WYŁĄCZENIA (onlyPortCount = liczba wpisów).
+const multisetOf = (text) => {
+  const m = new Map();
+  for (const l of text.split('\n')) m.set(l, (m.get(l) ?? 0) + 1);
+  return m;
+};
+const portMinusWeb = (port, web) => {
+  const p = multisetOf(port);
+  const w = multisetOf(web);
+  const out = [];
+  for (const l of new Set([...p.keys(), ...w.keys()])) {
+    const d = (p.get(l) ?? 0) - (w.get(l) ?? 0);
+    for (let i = 0; i < Math.abs(d); i++) out.push([d > 0 ? '+' : '−', l]);
+  }
+  return out;
+};
+let povSha = 0;
+let povWeb = 0;
+let povLines = 0;
+for (const f of man.overlayDomPorts?.files ?? []) {
+  povSha++;
+  if (seen.has(f.path)) fail(`DUP ${f.path} (overlayDomPorts)`);
+  seen.add(f.path);
+  if (taken.has(f.path)) fail(`DISJ ${f.path} (overlayDomPorts) także w: ${taken.get(f.path).join(', ')}`);
+  if (ui3Paths.has(f.path)) fail(`DISJ ${f.path} (overlayDomPorts) także w files/adapters UI-3`);
+  const abs = join(ROOT, f.path);
+  if (!existsSync(abs)) {
+    fail(`BRAK ${f.path} (overlayDomPorts)`);
+    continue;
+  }
+  const buf = pinnedBytes(readFileSync(abs));
+  if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${f.path} (overlayDomPorts) oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
+  const exc = f.onlyPort ?? [];
+  povLines += exc.length;
+  if (f.onlyPortCount !== exc.length) fail(`WYŁĄCZENIA ${f.path} (overlayDomPorts): onlyPortCount=${f.onlyPortCount} ≠ wpisów onlyPort ${exc.length}`);
+  const web = webSrc(f.src);
+  if (!web) continue;
+  povWeb++;
+  if (sha256(web) !== f.webSha256 || web.length !== f.webBytes) fail(`WEB ${f.src} (overlayDomPorts) ${sha256(web)}/${web.length} ≠ manifest ${f.webSha256}/${f.webBytes}`);
+  const want = portMinusWeb(buf.toString('utf8'), web.toString('utf8'));
+  const key = ([s, l]) => s + JSON.stringify(l);
+  const a = want.map(key).sort();
+  const b = exc.map(key).sort();
+  if (a.join('\n') !== b.join('\n')) {
+    const onlyA = a.filter((x) => !b.includes(x));
+    const onlyB = b.filter((x) => !a.includes(x));
+    fail(`WYŁĄCZENIA-DIFF ${f.path} (overlayDomPorts): port−web ${a.length} linii, zapisano ${b.length}; bez wpisu ${onlyA.length}, martwych wpisów ${onlyB.length}\n  bez wpisu: ${onlyA.slice(0, 5).join(' | ')}\n  martwe: ${onlyB.slice(0, 5).join(' | ')}`);
+  }
+}
+if (man.overlayDomPorts) console.log(`verify-repin-ui3-copies: overlayDomPorts plików=${povSha} web_sprawdzone=${povWeb} wyłączeń=${povLines}`);
+if (man.overlayDomPorts && !noGit && povWeb < povSha) fail(`WEB overlayDomPorts sprawdzone ${povWeb}/${povSha} (brak źródła weba — git fetch origin main albo --web-dir)`);
 if (man.portDomUI3B && !noGit) {
   if (pdWebB < pdB) fail(`WEB portDomUI3B sprawdzone ${pdWebB}/${pdB} (brak źródła weba — git fetch origin main albo --web-dir)`);
   if (pdDelta < pdB) fail(`DELTA portDomUI3B sprawdzone ${pdDelta}/${pdB} (brak historii git — git fetch / pełny klon)`);
