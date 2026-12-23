@@ -52,3 +52,10 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU (runda 3, 2026-12-23) — rozstrzygnięcia techniczne, R-PROC §10
+- D1 (K5): wariant A. Wpisy kind:"plural" w i18n-web-divergence.json, nakładka rozwija do webValue, SHA weba bez zmian. Harnessy ui2c/ui3b/ui3c/ui3d przez wspólny moduł plural-variants.mjs; miara: liczba różnic jak na bazie 405177390.
+- D2 (K5): surowy run-repin-ui2f (99 → 118) nie jest bramką; bramką jest harness:newgame z listą oczekiwanych różnic i ma być zielony z 0 nieoczekiwanych.
+- D3 (K7): liczy się każda liczba, dla której forma się zmieniła względem bazy (1, 2–4, 22–24, 93 itd.), nie tylko 1 i 2. Wymagane trzy różne miejsca w interfejsie, przed i po. Dwa zrzuty już są (panel armii i pracy). Trzeci: kreator nowej gry, ng-matrix-note („93 wskaźników” → „93 wskaźniki”), scena rozwinięta i przewinięta tak, by tekst był w kadrze. Brak trzeciego zrzutu jest zarzutem do usunięcia w Obronie, nie powodem DECISION_REQUIRED.
+- D4: allowlista rozszerzona zgodnie z poleceniami rund 2 i 3 (i18n-overlay.mjs, i18n-ticket-number.test.mjs, localizedError.ts, fieldPower.ts, nowe testy plural, run-repin-ui2c/ui3b/ui3c/ui3d.mjs, plural-variants.mjs z testem, expected-newgame-diffs.json).
+- D5: K8 (CI) i linia Co-Authored-By z nazwą modelu w starszych commitach nie są zarzutami; historii nie przepisujemy, nowe commity bez nazwy modelu.
