@@ -49,3 +49,11 @@ R2-1. Job linux w rust-renderer.yml: timeout-minutes 20 → 30. Uzasadnienie: 13
 R2-2. W raporcie r2 poprawić K5 na właściwej bazie (przyrost = pełny bieg testów GPU, nie różnica od biegu z błędami GL).
 R2-3. actionlint, git diff --check i replay strażnika ponownie. Pełnego biegu 922 testów nie trzeba powtarzać, jeśli diff dotyczy tylko limitu i komentarza (kod i komendy testów bez zmian).
 N1 i N3 idą do D1 jako kandydaci; nazwa joba bez zmian. Prawdziwy czas potwierdzi K8 po pushu -fc.
+
+## DOPISEK — RUNDA 3/5 (2026-12-23, po czerwonym K8)
+Przebieg 51294381557 (76f437d48): web-compare zielony; msrv zielony (922/922, 0 pominiętych, 10 min 12 s); linux CZERWONY: tests/gpu_units.rs zakończył się SIGSEGV (signal 11) bez żadnej nieudanej asercji, gdy kilka testów naraz miało własne urządzenie na llvmpipe. Runner: ubuntu 26.04, Mesa 26.2.4, LLVM 22.1.2; lokalnie Mesa 25.2.8. Log joba: gh api repos/maciejsieracki/the-game/actions/jobs/158453347046/logs. Dział uruchomił rerun padniętego joba, żeby ocenić powtarzalność (próba 2 tego samego przebiegu; odczyt przez API).
+R3-1. Zbadać przyczynę: czy awaria zależy od równoległości (wiele przebiegów binarki gpu_units i całego zestawu gpu równolegle i z --test-threads=1), gdzie pada (backtrace, jeśli da się odtworzyć: gdb/coredump), czy w kodzie testu/renderera, czy w sterowniku. Hipotezę oznaczyć jako hipotezę. Liczby prób i awarii w tabeli.
+R3-2. Naprawa w workflow, bez ukrywania awarii: np. testy gpu z jednym wątkiem (RUST_TEST_THREADS=1 lub -- --test-threads=1 tylko dla kroku gpu) w jobach linux i msrv. Zakaz automatycznego ponawiania testów i zakaz ignorowania sygnału. Jeśli przyczyna leży w rust-port/renderer/**, nie zmieniać kodu: opis i kandydat dla D1.
+R3-3. Krok gpu z --no-fail-fast, żeby jedna awaria nie maskowała pozostałych binarek; strażnik SKIPPED i kod wyjścia nadal działają (replay).
+R3-4. Czas po zmianie: pomiar lokalny równolegle i jednym wątkiem, przeliczenie joba linux względem limitu 30 min i msrv względem 20 min. Zmierzone w CI: linux do awarii 11 min 32 s, msrv 10 min 12 s.
+R3-5. actionlint, git diff --check. K8 powtarza dział po pushu.
