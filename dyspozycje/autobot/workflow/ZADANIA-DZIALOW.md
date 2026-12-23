@@ -185,7 +185,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 **MODEL dla wszystkich pozycji D6: HAIKU, effort HIGH (praca nie-3D).**
 PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silnika czerwone)  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-work-tax-zero-fc@0b29204f6
 1. STAN-ROZGRYWKA — rozpoznanie otwartych tematów gameplay (TURA-AI-D, USTAW-*, SESJA, sejw) z rejestrów i runs/, lista luk vs web (tylko odczyt).  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d6-stan-rozgrywka-fc@edaac3529
-2. TURA-AI-D-B4 — reszta tury AI po B3 (B3 scalone na wip: 4540a9b8).  ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (część B4-A, runda 2/5)
+2. TURA-AI-D-B4 — reszta tury AI po B3 (B3 scalone na wip: 4540a9b8).  ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (część B4-A, runda 3/5)
 3. TURA-AI-D-RESZTA — pula Nauki AI, zakup, marchGuard, powerRank, civAiProfile, flanking, decideAIDiplomacy, oblężenie/szturm AI (wg rozpoznania, po kawałku).
 4. USTAW-ADV-A — victoryMode, rivals/off, pace w sesji (Q9).  ▶ W TOKU 2026-12-23 08:15 UTC R-CLAUDE-D6-USTAW-ADV-A-20261223 (runda 1/5)
 5. USTAW-ADV-B — koszty, ruch, battleAlwaysManual (Q9-B).
