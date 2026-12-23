@@ -1,0 +1,48 @@
+{
+  "topic": "R-CLAUDE-D5-I18N-NUMER-ZGLOSZENIA-20261223 (poz. 27 rejestru D5, decyzja właściciela 2026-12-23)",
+  "note": "Jawne odstępstwo od webu (K4): te klucze pl nie zawierają już wewnętrznego numeru zgłoszenia, a web nadal pokazuje go w tym samym miejscu. Bramki bajtowe (i18n-overlay.mjs, pinnedBytes) rozwijają t('klucz') do webValue, więc sha portu zostaje takie samo jak sha webu; reszta pliku jest nadal porównywana bajt w bajt. Test tools/i18n-ticket-number.test.mjs sprawdza, że locales/pl zawiera dokładnie value. Dopisanie wpisu wymaga zmiany tego pliku i uzasadnienia w tej samej zmianie. Wpisy dotyczą tylko pl, bo web jest po polsku.",
+  "entries": [
+    {
+      "key": "bmhd-zakres-0-max-ulepszenia",
+      "lang": "pl",
+      "webValue": "Zakres 0–{ $MAX_ULEPSZENIA_P }% (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny,",
+      "value": "Zakres 0–{ $MAX_ULEPSZENIA_P }% (własny,",
+      "reason": "Usunięto wewnętrzny numer zgłoszenia P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1 z tekstu widocznego dla gracza; reszta zdania bez zmian."
+    },
+    {
+      "key": "bmhd-p-praca-ulepszenia-reczny",
+      "lang": "pl",
+      "webValue": "(P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny zakres tego pola, także w trybie",
+      "value": "(własny, niezależny zakres tego pola, także w trybie",
+      "reason": "Usunięto wewnętrzny numer zgłoszenia P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1 z tekstu widocznego dla gracza; reszta zdania bez zmian."
+    },
+    {
+      "key": "ng-seat2-distance",
+      "lang": "pl",
+      "webValue": "Odległość heksu startowego fotela 2 (ABC-Q4)",
+      "value": "Odległość heksu startowego fotela 2",
+      "reason": "Usunięto wewnętrzny numer zgłoszenia (ABC-Q4) z etykiety widocznej w nowej grze (K2 tej samej metodą)."
+    },
+    {
+      "key": "k04c-porzadek-10-licznik-grace-brak",
+      "lang": "pl",
+      "webValue": "10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów (B2-Q12).",
+      "value": "10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów.",
+      "reason": "Usunięto wewnętrzny numer zgłoszenia (B2-Q12) z podpowiedzi w panelu miasta (K2 tą samą metodą)."
+    },
+    {
+      "key": "k08e-karty-b-10-licznik-grace-brak",
+      "lang": "pl",
+      "webValue": "10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów (B2-Q12).",
+      "value": "10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów.",
+      "reason": "Usunięto wewnętrzny numer zgłoszenia (B2-Q12) z podpowiedzi w kartach miasta (K2 tą samą metodą)."
+    },
+    {
+      "key": "dtbt-oddajesz-mniej-niz-fair",
+      "lang": "pl",
+      "webValue": "Oddajesz mniej niż fair min — partner może odrzucić (W4-A).",
+      "value": "Oddajesz mniej niż fair min — partner może odrzucić.",
+      "reason": "Usunięto wewnętrzny numer decyzji (W4-A) z ostrzeżenia w koszyku handlu (K2 tą samą metodą)."
+    }
+  ]
+}

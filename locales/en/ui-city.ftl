@@ -399,7 +399,7 @@ k04c-porzadek-przelicza-na-szpct-i = Converts to Happiness% and Law% (the scale 
 k04c-porzadek-liczy-porpct-od-tego = Computes Order% — the yield multipliers and revolt risk depend on it.
 k04c-porzadek-efekty-zdejmuja-sie-od = Effects are removed immediately once Order% improves (no delay).
 k04c-porzadek-porpct = Order%
-k04c-porzadek-10-licznik-grace-brak = 10%: grace counter — no reaction → the city may go over to the rebels (B2-Q12).
+k04c-porzadek-10-licznik-grace-brak = 10%: grace counter — no reaction → the city may go over to the rebels.
 
 # src/ui/cityPanel/k04c-wyzywienie.ts
 k04c-wyzywienie-wyzywienie-i-wzrost-szczegoly = Food supply and growth — details
