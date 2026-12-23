@@ -3725,6 +3725,65 @@ mod tests {
         assert_eq!(scene.scene().expect("scene").decor().placements(), 1);
     }
 
+    /// The save with exactly the improvements `rows` on the session map.
+    fn with_improvements(save: &str, rows: &[((i32, i32), &str)]) -> String {
+        use serde_json::{json, Value};
+        fn walk(v: &mut Value, rows: &[((i32, i32), &str)]) -> usize {
+            match v {
+                Value::Array(a) => a.iter_mut().map(|x| walk(x, rows)).sum(),
+                Value::Object(m) if m.contains_key("tiles") && m.contains_key("features") => {
+                    let rows = rows.iter().map(|((q, r), key)| {
+                        json!({ "position": { "x": q, "y": r }, "ulepszenia": [key] })
+                    });
+                    m.insert("improvements".to_owned(), rows.collect());
+                    1
+                }
+                Value::Object(m) => m.values_mut().map(|x| walk(x, rows)).sum(),
+                _ => 0,
+            }
+        }
+        let mut json: Value = serde_json::from_str(save).expect("save json");
+        assert_eq!(walk(&mut json, rows), 1, "one map in the save");
+        json.to_string()
+    }
+
+    /// Round 2 (R2-1, R2-3): a farm on a forest hides its clump in the window
+    /// list, a sawmill does not. The farm removed in the running session: the
+    /// clump stays hidden (`decorHiddenHexKeys` of the pin only grows). A
+    /// loaded game is a new session generation, so a new scene: it is back.
+    #[test]
+    fn window_hides_the_forest_under_a_farm_until_the_session_is_loaded() {
+        let (engine, generation, at) = session_with_decor();
+        let mut scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let zoom = super::initial_zoom_flags();
+        let clumps = |s: &SessionScene| {
+            let b = s.object_batches(&zoom).expect("objects");
+            [at.wood, at.cut].map(|h| drawn_on(&b, &FOREST, h).len())
+        };
+        assert_eq!(clumps(&scene), [1, 1]);
+        let bare = with_improvements(&save_of(&engine), &[]);
+        let farm = with_improvements(&bare, &[(at.wood, "farma"), (at.cut, "tartak")]);
+        change_state(&engine, &farm);
+        scene.refresh().expect("refresh");
+        assert_eq!(clumps(&scene), [0, 1], "farm, sawmill");
+        change_state(&engine, &bare);
+        scene.refresh().expect("refresh");
+        assert_eq!(clumps(&scene), [0, 1], "farm removed");
+
+        let load = BridgeRequest::new("gpu3d-decor", EngineCommand::LoadGame { save: bare });
+        let loaded = engine
+            .lock()
+            .expect("engine lock")
+            .handle(load)
+            .expect("load game")
+            .response
+            .session_generation
+            .expect("generation");
+        assert_ne!(loaded, generation, "a load is a new session");
+        let scene = SessionScene::load(engine, loaded).expect("load");
+        assert_eq!(clumps(&scene), [1, 1], "after a load");
+    }
+
     /// `syncForestForUnits` (`main.ts:14554-14562`): no clump under a shown
     /// unit; it comes back when the unit leaves.
     #[test]

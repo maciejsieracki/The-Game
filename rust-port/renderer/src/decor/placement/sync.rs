@@ -7,16 +7,25 @@
 //! (`:3164-3170`) and `applyZoomLodDecor` (`:3252-3513`). The window gets
 //! whole frames instead of events, so [`DecorSync`] turns each frame into
 //! those calls over the existing [`ForestPlacement`] / [`DesertPlacement`]:
-//! - a city or placed wonder hex → `hideDecorAtHex` (`main.ts:16209-16212`,
-//!   `:4311-4313`);
+//! - a hex of the frame's hidden set ([`solid_hidden_hexes`]: cities, placed
+//!   wonders, improvements that hide the decor) → `hideDecorAtHex`. Which
+//!   hexes those are is decided only there, never here;
 //! - a hex that lost `Nakladka.Las` → `hideDecorAtHex` too
 //!   (`finalizeHexClearing`, `main.ts:17008-17018`; `:16799-16802`);
 //! - a hex that gained it (no event of the pin does that; also the first
 //!   frame) → the clumps are placed again, the hidden hexes stay hidden.
 //!
+//! A hide is for good, as in the pin: a hex that leaves the set (razed city,
+//! removed improvement) keeps its decor hidden until the scene is built again
+//! (session load). The terrain solids of the window follow the set of the
+//! current frame instead, so a hill comes back there while its forest does not
+//! (the pin keeps both hidden); one rule for both is topic HIDE-DECOR-ZRODLO.
+//!
 //! Drawing is not done here. [`DecorSync::forest_revision`] and
 //! [`DecorSync::desert_revision`] grow only when a drawn instance or its fog
 //! brightness changed (keys of the GPU batch cache).
+//!
+//! [`solid_hidden_hexes`]: crate::view::solid_hidden_hexes
 
 use std::collections::HashSet;
 
@@ -38,7 +47,8 @@ pub struct DecorSync {
     placed: HashSet<HexCoord>,
     /// Hexes with `Nakladka.Las` on dry land in the last frame.
     las: Vec<HexCoord>,
-    /// `decorHiddenHexKeys` as far as this decor goes.
+    /// `decorHiddenHexKeys` as far as this decor goes: every hex of the
+    /// hidden sets so far and every cleared forest.
     hidden: HashSet<HexCoord>,
     /// Drawn brightness per instance (0 = hidden), draw order.
     forest_drawn: Vec<f64>,
@@ -79,13 +89,13 @@ impl DecorSync {
     }
 
     /// Brings the decor to one frame: `hexes` in `map.hexes` order,
-    /// `decor_hexes` = the city and placed wonder hexes, `unit_hexes` = the
-    /// hexes of the displayed units (`unitForestHexKeys`,
-    /// `main.ts:14554-14562`).
+    /// `decor_hidden` = the hidden set of the frame
+    /// ([`crate::view::solid_hidden_hexes`]), `unit_hexes` = the hexes of the
+    /// displayed units (`unitForestHexKeys`, `main.ts:14554-14562`).
     pub fn sync(
         &mut self,
         hexes: impl IntoIterator<Item = ForestHexInput>,
-        decor_hexes: &HashSet<HexCoord>,
+        decor_hidden: &HashSet<HexCoord>,
         unit_hexes: impl IntoIterator<Item = HexCoord>,
         fog: &FogSets,
     ) {
@@ -116,7 +126,7 @@ impl DecorSync {
             }
             self.las = forest.iter().map(|h| h.coord).collect();
         }
-        for h in decor_hexes {
+        for h in decor_hidden {
             self.hide(*h);
         }
         self.forests.sync_forest_for_units(unit_hexes);

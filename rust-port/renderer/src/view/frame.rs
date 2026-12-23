@@ -79,10 +79,11 @@
 //! Forest / jungle clumps, dunes and oases
 //! (R-CLAUDE-R3D-D1-OKNO-DEKOR-CUDA-20261223): `reapplyCityHexDecorHides()`
 //! (`:46138`), `reapplyWonderHexDecorHides()` (`:4317`, end of
-//! `syncWonderRender`), `syncForestForUnits(unitForestHexKeys)` (`:14562`)
-//! and the `applyZoomLodDecor` of `setFog` → [`DecorSync::sync`], one call in
-//! step 6. The zoom LOD (`zoomFlags.styledDecor`) is applied by the draw list
-//! of the window.
+//! `syncWonderRender`), the hides of `syncImprovementDecorForHex` (`:16877`;
+//! all three = [`FrameInputs::decor_hidden`]),
+//! `syncForestForUnits(unitForestHexKeys)` (`:14562`) and the `applyZoomLodDecor` of
+//! `setFog` → [`DecorSync::sync`], one call in step 6. The zoom LOD
+//! (`zoomFlags.styledDecor`) is applied by the draw list of the window.
 //!
 //! The order that changes the state: every `applyFogVisibility` comes AFTER
 //! the `sync` of its renderer (a `sync` sets `group.visible` from `isVisible`
@@ -603,7 +604,7 @@ impl MapScene {
         self.covering_improvement
             .clone_from(&f.covering_improvement);
         self.sync_map_objects();
-        self.sync_decor(f, &f.decor_hidden);
+        self.sync_decor(f);
         apply_city_fog(&mut self.cities, &f.fog, &f.viewer)?;
         apply_wonder_fog(&mut self.wonders, &f.fog);
         // 4./6./7. trade routes, territory, worker fields, ranges,
@@ -615,9 +616,9 @@ impl MapScene {
         Ok(())
     }
 
-    /// Forest and desert decor of the frame `f`; `hidden` = its city and
-    /// placed wonder hexes.
-    fn sync_decor(&mut self, f: &FrameInputs, hidden: &HashSet<HexCoord>) {
+    /// Forest and desert decor of the frame `f`, hidden on its
+    /// [`FrameInputs::decor_hidden`] (the set of the terrain solids).
+    fn sync_decor(&mut self, f: &FrameInputs) {
         // `unitForestHexKeys` (`main.ts:14554-14562`): the stack
         // representatives and the forced-visible unit.
         let shown: HashSet<vm::UnitId> = f
@@ -633,7 +634,7 @@ impl MapScene {
                 terrain: h.terrain,
                 las: h.nakladka == Nakladka::Las,
             }),
-            hidden,
+            &f.decor_hidden,
             f.units
                 .iter()
                 .filter(|u| shown.contains(&u.id))
