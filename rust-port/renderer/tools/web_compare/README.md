@@ -169,6 +169,32 @@ Findings (within the thresholds, not fixed here):
 3. Badge / plate text: Chromium font rasterisation vs the Rust canvas port —
    sub-pixel differences of the glyphs.
 
+## Scenes 2 (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223)
+
+Six more scenes, all ROI scenes (`run.sh --list-roi-scenes`, `--require-roi`).
+The scene list is now the one-line `const SCENES` of
+`tests/gpu_web_compare.rs` (`#[rustfmt::skip]`), read by `run.sh
+--list-scenes` and the CI job.
+
+| scene | input (same on both sides) | ROI | negative test (`WEB_COMPARE_DROP_OBJECT=1`, Rust frame only) |
+|---|---|---|---|
+| `improvements` | `hex.ulepszenia` farma / kamieniolom / droga / kopalnia_miedzi on 4 flat hexes (`map.json` + `hexState`) | one per hex | first improvement left out |
+| `resources` | `hex.nakladka` zloze_konia / zloze_rudy / zloze_gliny on 3 flat hexes | one per hex | horse deposit left out (the clay pit alone stays under the thresholds: ROI SSIM 0.905) |
+| `villages` | `wioska.istnieje` / `village_present` on 3 flat hexes | one per hex | first village left out |
+| `coast` | the base map, close-up on 3 land hexes next to water | hex prism box × 1.25 | first coast hex flooded (deep sea) |
+| `clouds` | the base map, start camera (`addRobloxSkyDecor`, medium) | one per cloud puff in the frame | first puff left out |
+| `selection` | `setSelectionHex` + `setHighlight` (hex + 6 neighbours) + `setPathRoute` (3 steps, no turn labels) | ring / highlight / route | ring left out |
+
+Web side (`entry.ts`, `scene.json` `mapObjects: true`): the `main.ts`
+functions `rebuildResourceOverlays` (`:3233-3264`, `compactDepositAtEdge`
+`:3058-3094`), `spawnImprovementMesh` (`:17043-17102`, flat land: no
+terraces / decor hide) and `syncVillageMeshes` (`:3360-3399`) re-implemented
+1:1 over the pin modules they call (`main.ts` itself is not bundled);
+`showResourceDepositOverlay = true`, `overlayDepositEra = 1`, lama visible
+(as the Rust `ExternalInputs` of the test). `scene.json` `selection` →
+`UnitRenderer.setSelectionHex / setHighlight / setPathRoute` in the
+`syncPlayerUnitSelectionOnMap` order (`main.ts:7119-7132`).
+
 ## CI (R-CLAUDE-R3D-WEB-COMPARE-CI-20261222)
 
 Job `web-compare` of `.github/workflows/rust-renderer.yml` runs the same
