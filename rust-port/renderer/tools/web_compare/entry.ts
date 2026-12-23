@@ -253,6 +253,9 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
     const cities = new CityRenderer(res.scene, map);
     cities.sync(sc.cities, {
       playerOwnerId: 0,
+      // `cities-size` (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223): era per owner,
+      // as `_cityRenderOpts.getEra` (main.ts:2949); absent = default 1.
+      ...(sc.cityEra ? { getEra: (o: number) => sc.cityEra[String(o)] ?? 1 } : {}),
       getMapOutlineKind: (o: number) => (o === 0 ? 'player' : o === 1 ? 'war' : null),
     } as any);
     // The badge images load asynchronously (Image.onload → repaint,

@@ -87,7 +87,7 @@ use civ_renderer::gpu::{
 use civ_renderer::gpu::{desert_batches, overlay_group_batches, TERRITORY_LABEL};
 use civ_renderer::map_units::PathRouteOptions;
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
-use civ_renderer::models::cities::renderer::{owner_color, City};
+use civ_renderer::models::cities::renderer::{owner_color, City, CityRenderOptions};
 use civ_renderer::models::misc::range::{
     build_territory_border_group, TerritoryBorderParams, TERRITORY_BORDER_BAND_WIDTH,
     TERRITORY_BORDER_OPACITY,
@@ -221,6 +221,8 @@ fn object_hexes(full: &fixture::FullMap, scene: &str) -> Vec<(i32, i32)> {
         full,
         if scene == "cities" {
             CITIES.len()
+        } else if scene == CITIES_SIZE_SCENE {
+            CITIES_SIZE.len()
         } else {
             UNITS.len()
         },
@@ -343,6 +345,24 @@ const CITIES: [(u64, u64, &str, f64); 3] = [
     (15, 2, "Ur", 2.0),
 ];
 
+/// The `cities-size` scene (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223).
+const CITIES_SIZE_SCENE: &str = "cities-size";
+
+/// City of the `cities-size` scene: `(id, owner, name, population, era of
+/// the owner)`. One owner per city, so `getEra(ownerId)` (`cities.ts:517`)
+/// gives each city its own era: stone age (era 1, `buildMiastoKamien`)
+/// in the three size phases male / srednie / duze (`miasto-kamien.ts:584-589`),
+/// bronze age (era 2) Greek (owners 3 Chiny, 5 Zulu → Greek set) and Roman
+/// (owner 1 → `rzym`, `cities.ts:258-267`, `miasto-braz.ts:866-873`).
+const CITIES_SIZE: [(u64, u64, &str, f64, f64); 6] = [
+    (21, 0, "Biskupin", 1.0, 1.0),
+    (22, 2, "Sobiejuchy", 5.0, 1.0),
+    (23, 4, "Wolin", 9.0, 1.0),
+    (24, 1, "Roma", 10.0, 2.0),
+    (25, 3, "Ateny", 2.0, 2.0),
+    (26, 5, "Sparta", 6.0, 2.0),
+];
+
 /// Unit of the `units` scene: `(id, owner, ruchLeft, ruchMax)`.
 const UNITS: [(u64, u64, f64, f64); 4] = [
     (101, 0, 2.0, 2.0),
@@ -361,6 +381,20 @@ fn outline_kinds() -> std::collections::HashMap<i64, CityMapOutlineKind> {
 /// `CityRenderOptions` (no production, no growth callback, `civIconId`
 /// `'grecy'`, `ownerColor(ownerId)`, era 1, not a capital).
 fn city_dto(id: u64, owner: u64, name: &str, pop: f64, q: i32, r: i32) -> vm::CityViewDto {
+    city_dto_era(id, owner, name, pop, 1.0, q, r)
+}
+
+/// [`city_dto`] with the badge era of the owner (`_buildBadgeInput`,
+/// `era: getEra(ownerId)`, `cities.ts:922`).
+fn city_dto_era(
+    id: u64,
+    owner: u64,
+    name: &str,
+    pop: f64,
+    era: f64,
+    q: i32,
+    r: i32,
+) -> vm::CityViewDto {
     let color = owner_color(i32::try_from(owner).unwrap()).expect("owner colour");
     serde_json::from_value(serde_json::json!({
         "id": id, "ownerId": owner, "hex": { "q": q, "r": r }, "name": name,
@@ -371,7 +405,7 @@ fn city_dto(id: u64, owner: u64, name: &str, pop: f64, q: i32, r: i32) -> vm::Ci
             "ownerColor": color, "prodActive": false, "prodKind": null, "prodId": null,
             "prodItemName": null, "prodCategoryLabel": null, "prodPaused": false,
             "growthPercent": null, "growthStarving": false, "resourceWarning": false,
-            "isCityState": false, "era": 1, "isCapital": false
+            "isCityState": false, "era": era, "isCapital": false
         }
     }))
     .expect("city dto")
@@ -496,6 +530,8 @@ fn object_scene(
     let mut dtos = Vec::new();
     let mut json = serde_json::Map::new();
     let mut hexes: Vec<(i32, i32)> = Vec::new();
+    // `cities-size`: (city id, owner, era, level) of the Rust frame.
+    let mut size_variants: Vec<(String, i32, f64, f64)> = Vec::new();
     if scene == "cities" {
         let at = object_hexes(full, scene);
         let mut web = Vec::new();
@@ -518,6 +554,42 @@ fn object_scene(
             dtos.push(city_dto(*id, *owner, name, *pop, q, r));
         }
         json.insert("cities".into(), web.into());
+    } else if scene == CITIES_SIZE_SCENE {
+        let at = object_hexes(full, scene);
+        let mut web = Vec::new();
+        let mut eras = serde_json::Map::new();
+        hexes.clone_from(&at);
+        for (k, ((id, owner, name, pop, era), (q, r))) in CITIES_SIZE.iter().zip(at).enumerate() {
+            web.push(serde_json::json!({
+                "id": id.to_string(), "ownerId": owner, "q": q, "r": r,
+                "name": name, "population": pop
+            }));
+            eras.insert(owner.to_string(), (*era).into());
+            // Negative test: the first `drop` cities get the WRONG variant
+            // (other era, mirrored level) in the Rust frame only; the badge
+            // (population, era) stays, so only the model differs.
+            let (r_era, r_level) = if k < drop {
+                (3.0 - era, 11.0 - pop)
+            } else {
+                (*era, *pop)
+            };
+            size_variants.push((
+                id.to_string(),
+                i32::try_from(*owner).unwrap(),
+                r_era,
+                r_level,
+            ));
+            frame.cities.push(City {
+                id: id.to_string(),
+                owner_id: i32::try_from(*owner).unwrap(),
+                q,
+                r,
+                population: *pop,
+            });
+            dtos.push(city_dto_era(*id, *owner, name, *pop, *era, q, r));
+        }
+        json.insert("cities".into(), web.into());
+        json.insert("cityEra".into(), eras.into());
     } else {
         let at = object_hexes(full, scene);
         let mut web = Vec::new();
@@ -542,6 +614,34 @@ fn object_scene(
         preserves_hill_relief: std::collections::HashSet::new(),
     };
     objects.sync(&frame, &ext, &fog).expect("sync");
+    if !size_variants.is_empty() {
+        // `_cityRenderOpts` with `getEra(ownerId)` / `getLevel(cityId)`
+        // (`main.ts:2949-2959`): SessionObjects syncs with the defaults
+        // (era 1), so the scene re-syncs the city renderer with the era of
+        // each owner (and the wrong variant of the negative test).
+        let era_of = |o: i32| size_variants.iter().find(|v| v.1 == o).map_or(1.0, |v| v.2);
+        let level_of = |id: &str| {
+            size_variants
+                .iter()
+                .find(|v| v.0 == id)
+                .map_or(1.0, |v| v.3)
+        };
+        let kinds = outline_kinds();
+        let outline_kind = |o: i32| {
+            if o == 0 {
+                Some(CityMapOutlineKind::Player)
+            } else {
+                kinds.get(&i64::from(o)).copied()
+            }
+        };
+        let opts = CityRenderOptions {
+            get_era: Some(&era_of),
+            get_level: Some(&level_of),
+            get_map_outline_kind: Some(&outline_kind),
+            ..CityRenderOptions::default()
+        };
+        objects.cities.sync(&frame.cities, &opts);
+    }
     // Only the objects of the scene: the web scene has no forest, village
     // or improvement either (`map.json` overlays are `brak`).
     let mut batches = city_batches(&objects.cities);
@@ -732,7 +832,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "cities-size"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -1213,7 +1313,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     if drop_object {
         report("WEB COMPARE: negative test, first object left out of the Rust frame");
     }
-    let objects = scene == "cities" || scene == "units";
+    let objects = scene == "cities" || scene == "units" || scene == CITIES_SIZE_SCENE;
     let map_objects = MAP_OBJECT_SCENES.contains(&scene.as_str());
     // Hexes the close-up camera aims at (SCENY-2: map objects, coast,
     // selection; the clouds are measured from the start camera).
@@ -1384,8 +1484,20 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         // ROI from the full object set; the negative test then drops the
         // first object from the Rust frame only.
         let (objs, mut json, hexes) = object_scene(&full, &compact.compact, &scene, &cam, 0);
-        let kind = if scene == "cities" { "city" } else { "unit" };
-        json["roi"] = object_rois(&objs, &hexes, &cam, kind);
+        let kind = if scene == "units" { "unit" } else { "city" };
+        // `cities-size`: the ROI covers the city MODEL only (`city:`
+        // batches, no badge / outline), so a wrong model variant is not
+        // diluted by the identical stat badge above it.
+        json["roi"] = if scene == CITIES_SIZE_SCENE {
+            let models: Vec<MeshBatch> = objs
+                .iter()
+                .filter(|b| b.label.starts_with("city:"))
+                .cloned()
+                .collect();
+            object_rois(&models, &hexes, &cam, kind)
+        } else {
+            object_rois(&objs, &hexes, &cam, kind)
+        };
         let objs = if drop_object {
             object_scene(&full, &compact.compact, &scene, &cam, 1).0
         } else {

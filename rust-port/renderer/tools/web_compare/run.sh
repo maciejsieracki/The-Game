@@ -29,17 +29,17 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills cities-size"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {
   local line
-  line=$(grep -E '^const SCENES: &\[&str\] = &\["", *"[a-z_]+"' "$CRATE/tests/gpu_web_compare.rs" | head -n1)
+  line=$(grep -E '^const SCENES: &\[&str\] = &\["", *"[a-z_-]+"' "$CRATE/tests/gpu_web_compare.rs" | head -n1)
   if [ -z "$line" ]; then
     echo "run.sh: scene list not found in tests/gpu_web_compare.rs" >&2
     return 2
   fi
-  echo "$line" | grep -oE '"[a-z_]*"' | tr -d '"' | sed 's/^$/terrain/' | tr '\n' ' ' | sed 's/ $//'
+  echo "$line" | grep -oE '"[a-z_-]*"' | tr -d '"' | sed 's/^$/terrain/' | tr '\n' ' ' | sed 's/ $//'
   echo
 }
 case "${1:-}" in

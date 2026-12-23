@@ -227,6 +227,62 @@ pub enum SceneObject {
     Outline(RenderedOutline),
 }
 
+/// The building set of a city model on the map (pin `07d2fbd72`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CityModelSet {
+    /// `buildMiastoKamien` (era 1, `cities.ts:250`).
+    Kamien,
+    /// `buildMiastoBrazGrecja` (era ≥ 2, every civ but Rome,
+    /// `miasto-braz.ts:871-872`).
+    BrazGrecja,
+    /// `buildMiastoBrazRzym` (era ≥ 2, `civ === 'rzym'`, `miasto-braz.ts:871`).
+    BrazRzym,
+}
+
+/// Which model a city gets on the map: the set (era / civ), the level 1..10
+/// the builder lays out and its size phase.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CityVariant {
+    /// The builder set.
+    pub set: CityModelSet,
+    /// `poziomZArgumentu(level)` = `max(1, min(10, round(level)))`
+    /// (`miasto-kamien.ts:592-595`, `miasto-braz.ts:793-796`).
+    pub level: f64,
+    /// `rozmiarDlaPoziomu(level)`: 1-3 male, 4-6 srednie, 7-10 duze
+    /// (`miasto-kamien.ts:584-589`, `MIASTO_BRAZ_LAYOUT.progi`,
+    /// `miasto-braz.ts:882`).
+    pub rozmiar: super::model::Rozmiar,
+}
+
+/// Default `getLevel(cityId)` of a city with `population`:
+/// `max(1, min(10, population ?? 1))` (`cities.ts:518`, `main.ts:2956-2959`).
+#[must_use]
+pub fn city_level_for_population(population: f64) -> f64 {
+    js_max(1.0, js_min(10.0, population))
+}
+
+/// The selection of `buildSettlementModelForStyle` (`cities.ts:229-250`,
+/// `roblox` branch): era ≥ 2 → bronze (era 3+ falls back to bronze,
+/// `cities.ts:243`), Rome its own set, every other civ the Greek one;
+/// otherwise the stone-age set. Level and size phase as in the builders.
+#[must_use]
+pub fn city_variant(era: f64, civ: BronzeCiv, level: f64) -> CityVariant {
+    let set = if era >= 2.0 {
+        match super::braz::cyw_brazu(civ.web_id()) {
+            super::braz::CywBrazu::Rzym => CityModelSet::BrazRzym,
+            super::braz::CywBrazu::Grecja => CityModelSet::BrazGrecja,
+        }
+    } else {
+        CityModelSet::Kamien
+    };
+    let level = super::kamien::poziom_z_argumentu(Poziom::Level(level));
+    CityVariant {
+        set,
+        level,
+        rozmiar: super::kamien::rozmiar_dla_poziomu(level),
+    }
+}
+
 /// `buildSettlementModelForStyle(era, civ, level, ownerCol, wallKind)`
 /// (`cities.ts:229-250`, `origin/main` `86d510c66`), `roblox` branch:
 /// era ≥ 2 → `buildMiastoBraz` (era 3+ falls back to bronze), otherwise
@@ -689,6 +745,48 @@ pub fn root_position(m: &CityModel) -> Vec3 {
 
 #[cfg(test)]
 mod tests {
+
+    /// K1 (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223): the variant table of the
+    /// web at pin `07d2fbd72` — level `max(1, min(10, population))`
+    /// (`cities.ts:518`), set by era / civ (`cities.ts:242-250`,
+    /// `miasto-braz.ts:866-873`), size phase 1-3 / 4-6 / 7-10
+    /// (`miasto-kamien.ts:584-589`), rounding of `poziomZArgumentu`
+    /// (`miasto-kamien.ts:592-595`).
+    #[test]
+    fn city_variant_follows_web_population_era_table() {
+        use super::super::model::Rozmiar::{Duze, Male, Srednie};
+        use CityModelSet::{BrazGrecja, BrazRzym, Kamien};
+        let cases: [(
+            f64,
+            f64,
+            BronzeCiv,
+            CityModelSet,
+            f64,
+            super::super::model::Rozmiar,
+        ); 14] = [
+            (0.0, 1.0, BronzeCiv::Grecja, Kamien, 1.0, Male),
+            (1.0, 1.0, BronzeCiv::Grecja, Kamien, 1.0, Male),
+            (3.0, 1.0, BronzeCiv::Rzym, Kamien, 3.0, Male),
+            (4.0, 1.0, BronzeCiv::Egipt, Kamien, 4.0, Srednie),
+            (6.0, 1.0, BronzeCiv::Grecja, Kamien, 6.0, Srednie),
+            (7.0, 1.0, BronzeCiv::Grecja, Kamien, 7.0, Duze),
+            (14.0, 1.0, BronzeCiv::Grecja, Kamien, 10.0, Duze),
+            (2.0, 2.0, BronzeCiv::Grecja, BrazGrecja, 2.0, Male),
+            (5.0, 2.0, BronzeCiv::Chiny, BrazGrecja, 5.0, Srednie),
+            (9.0, 2.0, BronzeCiv::Zulu, BrazGrecja, 9.0, Duze),
+            (10.0, 2.0, BronzeCiv::Rzym, BrazRzym, 10.0, Duze),
+            (6.0, 3.0, BronzeCiv::Rzym, BrazRzym, 6.0, Srednie),
+            (3.5, 2.0, BronzeCiv::Grecja, BrazGrecja, 4.0, Srednie),
+            (6.4, 1.0, BronzeCiv::Grecja, Kamien, 6.0, Srednie),
+        ];
+        for (pop, era, civ, set, level, rz) in cases {
+            let v = city_variant(era, civ, city_level_for_population(pop));
+            assert_eq!(v.set, set, "pop {pop} era {era} {civ:?}");
+            assert_eq!(v.level.to_bits(), level.to_bits(), "pop {pop} era {era}");
+            assert_eq!(v.rozmiar, rz, "pop {pop} era {era}");
+        }
+    }
+
     use super::*;
 
     #[test]
