@@ -225,11 +225,12 @@ jobs:
       # labels_* scenes (0.01-1.39 / 0.9796-0.9998, worst ROI SSIM 0.9327
       # stack:101; labels_max, 4K window: 0.9401 plate:101, was 0.8953
       # against SwiftShader). cities-size (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223)
-      # joined the list as well.
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 31 scenes)
+      # joined the list as well, and so did the three overlay scenes of
+      # R-CLAUDE-R3D-SCENA-STREFY-20261223.
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 34 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |

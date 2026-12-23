@@ -20,29 +20,14 @@
 //!   false`, `scene.ts:3532`) without it (`refreshFog`, `main.ts:13485-13514`).
 //!
 //! What the DTO does not carry (gaps of the document §5, NOT invented here):
-//! - L5: wonder build sites (`wonderBuildSites`, `hideDecorAtHex` at
-//!   `main.ts:5264`) — not in the DTO, so they do not hide solids here
-//!   (NIE_ZMIERZONO);
 //! - L1/L2: `revealAllLand` and `riverRevealKeys` are carried by
 //!   `FogRevealDto` and translated by [`super::fog::FogReveal`];
 //!   [`apply_terrain_fog`] still takes `land_reveal` as an explicit argument
 //!   (pass `FogReveal::land_reveal`); the river keys go to the river ribbons
 //!   (`FogReveal::river_reveal_keys`), not to `set_fog`;
-//! - `HexDynDto.nakladka`: the pin hides decor for the forest only on
-//!   *events* (forest cut: `main.ts:16801`, `:17014`, `:42967`; food
-//!   improvement on forest: `syncImprovementDecorForHex`, `main.ts:16877-16946`).
-//!   After a cut the overlay is `Brak`, the same as a hex that never had a
-//!   forest, so the final state of `nakladka` does not determine
-//!   `solid_hidden`; the improvement-driven hides (`syncImprovementDecorForHex`
-//!   beyond `tarasy`) need the improvement predicates of the game
-//!   (`preservesHillRelief`, `ULEPSZENIA_ZYWNOSCIOWE`,
-//!   `isImprovementBlockedOnForest`), i.e. game rules, which the adapter does
-//!   not hold. Both are NIE_ZMIERZONO and are not derived from `nakladka`.
-//!   Consequence once the scene is integrated: a solid the pin hides after
-//!   such an event (e.g. a hill/mountain solid under an improvement,
-//!   `main.ts:16877-16946`, or a cut forest) is still shown here. Fix
-//!   proposed for a separate topic (contract change, gap next to L5): a
-//!   producer-computed `decor_hidden` flag in `HexDynDto`.
+//! - the decor hides of *events* (forest just cut: `main.ts:16801`,
+//!   `:17014`, `:42967`): see [`super::decor_hide`], the one place of the
+//!   hidden set (cities, wonders, improvements).
 //!
 //! Precondition: `map` passed [`civ_view_model::validate_map`] (r-major
 //! order, no duplicate or missing coords, contract §1.4). [`overlay_map`]
@@ -54,16 +39,14 @@
 //! `P4-1G-ADAPTER-ROZPOZNANIE.md` §4: unit tokens, terrain decor placement),
 //! which does not exist as a topic yet; it is not the W8 war pipeline.
 
-use std::collections::HashSet;
-
 use civ_view_model as vm;
 
 use super::convert::{hex_key, pick_hex, river_kind, seed_i32, terrain};
+use super::decor_hide::solid_hidden_hexes;
 use super::fog::FogSets;
 use super::ViewAdapterError;
 use crate::cities::overlay::okolica::{OkolicaMap, TileYield};
 use crate::models::misc::OverlayMap;
-use crate::pick::hex::HexCoord;
 use crate::pick::terrain::{MapHex, TerrainSceneOptions};
 use crate::terrain::{MapDetailQuality, RiverPath, TerrainHex, TerrainInput, TerrainScene};
 
@@ -163,28 +146,11 @@ pub fn terrain_scene_options(map: &vm::MapViewDto, solids_visible: bool) -> Terr
     }
 }
 
-/// Hexes whose solid / decor the pin hides with `hideDecorAtHex`, as far as
-/// the DTO carries them: every city hex (`main.ts:16211`) and every placed
-/// wonder hex, ruins included (`main.ts:4312`).
-///
-/// Not included (see the module doc): wonder build sites (gap L5,
-/// NIE_ZMIERZONO), forest-cut and improvement-driven hides.
-#[must_use]
-pub fn solid_hidden_hexes(
-    cities: &[vm::CityViewDto],
-    wonders: &[vm::PlacedWonderDto],
-) -> HashSet<HexCoord> {
-    let mut out: HashSet<HexCoord> = cities.iter().map(|c| pick_hex(c.hex)).collect();
-    // L5: `wonderBuildSites` (`main.ts:5264`) would go here; not in the DTO.
-    out.extend(wonders.iter().map(|w| pick_hex(w.hex)));
-    out
-}
-
 /// `MapViewDto` + `HexDynDto` + fog + cities/wonders → the hexes of the
 /// terrain picking (`pick::terrain::MapHex`, `pick/terrain.rs:244-259`).
 ///
 /// - `prism_hidden` = [`FogSets::prism_hidden`] (`!explored`, Q1);
-/// - `solid_hidden` = the hex is in [`solid_hidden_hexes`];
+/// - `solid_hidden` = the hex is in [`super::solid_hidden_hexes`];
 /// - `terraces` = `HexDynDto.terraces`, 1:1.
 ///
 /// # Errors
@@ -200,7 +166,11 @@ pub fn map_hexes(
 ) -> Result<Vec<MapHex>, ViewAdapterError> {
     check_len("hex_state", map, hex_state.len())?;
     check_len("fog.prism_hidden", map, fog.prism_hidden.len())?;
-    let hidden = solid_hidden_hexes(cities, wonders);
+    let centres = cities
+        .iter()
+        .map(|c| pick_hex(c.hex))
+        .chain(wonders.iter().map(|w| pick_hex(w.hex)));
+    let hidden = solid_hidden_hexes(map, hex_state, centres)?;
     Ok(map
         .hexes
         .iter()

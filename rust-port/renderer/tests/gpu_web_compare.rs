@@ -59,6 +59,15 @@
 //!   apart, closer camera, web `WonderRenderer.sync` (`scene.json` `wonders`), Rust
 //!   `WonderRenderer::sync` → `gpu::wonder_batches`.
 //!
+//! Scenes of R-CLAUDE-R3D-SCENA-STREFY-20261223 (all with ROI):
+//! - `culture_religion_range`: culture and religion ranges of
+//!   `refreshRangeOverlays` (`rangeOverlay.ts:439`, `:447`), one ROI per hex;
+//! - `city_okolica`: `buildCityOkolicaOverlayGroup` (`cityOkolicaOverlay.ts:252`,
+//!   styles `:19`/`:29`/`:38`, yield labels with the worker badge), one ROI
+//!   per hex of the range;
+//! - `worker_fields`: `buildWorkerFieldOverlayGroup` (`workerFieldOverlay.ts:130`,
+//!   palette `:22`), one ROI per icon.
+//!
 //! Scenes of R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223 (all with ROI, one
 //! per label): `labels_min_city` / `labels_min_unit` (game camera at the
 //! `minDist` limit over a city badge / a unit plate) and `labels_max` (at the
@@ -97,9 +106,11 @@ use std::path::PathBuf;
 use civ_renderer::camera::{CameraController, NoGate};
 use civ_renderer::cities::overlay::badge_assets::BundledBadgeAssets;
 use civ_renderer::cities::overlay::okolica::{
-    build_city_okolica_overlay, CityOkolicaOverlayParams, TileYield,
+    build_city_okolica_overlay, collect_range_keys, CityOkolicaOverlayParams, OkolicaMap, TileYield,
 };
-use civ_renderer::cities::overlay::worker_field::sync_worker_field_overlay;
+use civ_renderer::cities::overlay::worker_field::{
+    build_worker_field_overlay, render_worker_icon, sync_worker_field_overlay,
+};
 use civ_renderer::cities::sync::CityStatChips;
 use civ_renderer::core::zoom_lod::{
     effective_pixel_ratio, zoom_lod_flags, zoom_lod_for_camera, ZoomLodFlags, ZoomLodLevel,
@@ -126,7 +137,8 @@ use civ_renderer::map_units::PathRouteOptions;
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
 use civ_renderer::models::cities::renderer::{owner_color, City, CityRenderOptions};
 use civ_renderer::models::misc::range::{
-    build_territory_border_group, TerritoryBorderParams, TERRITORY_BORDER_BAND_WIDTH,
+    build_range_overlay_group_game, build_territory_border_group, TerritoryBorderParams,
+    CULTURE_RANGE_STYLE, RELIGION_RANGE_STYLE, TERRITORY_BORDER_BAND_WIDTH,
     TERRITORY_BORDER_OPACITY,
 };
 use civ_renderer::models::misc::{HexKeySet, OverlayMap};
@@ -928,7 +940,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -1288,6 +1300,235 @@ fn selection_scene(
         }
     });
     (unit_overlay_batches(&objects.units), json)
+}
+
+/// The scene map of the overlay scenes (`map.hexes[*].terenBazowy` + seed).
+fn scene_overlay_map(full: &fixture::FullMap) -> OverlayMap {
+    OverlayMap {
+        hexes: full
+            .view
+            .hexes
+            .iter()
+            .map(|h| ((h.coord.q, h.coord.r), view_terrain(h.teren_bazowy)))
+            .collect(),
+        seed: Some(full.view.seed),
+    }
+}
+
+/// A hex and its 6 neighbours that lie on `map`.
+fn hex_with_ring(map: &OverlayMap, (q, r): (i32, i32)) -> Vec<(i32, i32)> {
+    std::iter::once((0, 0))
+        .chain(NEIGHBOURS)
+        .map(|(dq, dr)| (q + dq, r + dr))
+        .filter(|k| map.hexes.contains_key(k))
+        .collect()
+}
+
+fn hex_strings(keys: &[(i32, i32)]) -> Vec<String> {
+    keys.iter().map(|(q, r)| format!("{q},{r}")).collect()
+}
+
+/// The `culture_religion_range` scene (R-CLAUDE-R3D-SCENA-STREFY-20261223):
+/// `refreshRangeOverlays` (`main.ts:15625-15647`) with a culture range
+/// around the first focus hex (`CULTURE_RANGE_STYLE`, `rangeOverlay.ts:438`)
+/// and a religion range around the second (`RELIGION_RANGE_STYLE`, `:446`),
+/// each the hex and its ring. One ROI per hex (prism box). `drop` leaves
+/// the culture group out (negative test).
+fn culture_religion_scene(
+    full: &fixture::FullMap,
+    centres: &[(i32, i32)],
+    cam: &WebInitialCamera,
+    drop: bool,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let map = scene_overlay_map(full);
+    let culture = hex_with_ring(&map, centres[0]);
+    let religion: Vec<(i32, i32)> = hex_with_ring(&map, centres[1])
+        .into_iter()
+        .filter(|k| !culture.contains(k))
+        .collect();
+    let mut batches = Vec::new();
+    if !drop {
+        let g =
+            build_range_overlay_group_game(&map, &HexKeySet::new(&culture), &CULTURE_RANGE_STYLE);
+        batches.extend(overlay_group_batches(&g, "culture-range"));
+    }
+    let g = build_range_overlay_group_game(&map, &HexKeySet::new(&religion), &RELIGION_RANGE_STYLE);
+    batches.extend(overlay_group_batches(&g, "religion-range"));
+    let mut rois: Vec<serde_json::Value> = culture
+        .iter()
+        .map(|&(q, r)| roi_json(&format!("culture@{q},{r}"), hex_box((q, r), cam)))
+        .collect();
+    rois.extend(
+        religion
+            .iter()
+            .map(|&(q, r)| roi_json(&format!("religion@{q},{r}"), hex_box((q, r), cam))),
+    );
+    let json = serde_json::json!({
+        "ranges": { "culture": hex_strings(&culture), "religion": hex_strings(&religion) },
+        "roi": rois,
+    });
+    (batches, json)
+}
+
+/// City range of the `city_okolica` scene (`params.range`).
+const OKOLICA_RANGE: i32 = 2;
+
+/// Yields of the `city_okolica` scene (`yieldOf`): food 2, production 1 on
+/// even `q`, trade 1 on even `r` (1–3 label rows; also in `scene.json`).
+fn okolica_yield(q: i32, r: i32) -> TileYield {
+    TileYield {
+        zywnosc: Some(2.0),
+        praca: Some(if q.rem_euclid(2) == 0 { 1.0 } else { 0.0 }),
+        handel: Some(if r.rem_euclid(2) == 0 { 1.0 } else { 0.0 }),
+    }
+}
+
+/// The worked hexes (`workedKeys`) of the `city_okolica` scene: two
+/// neighbours of the city.
+fn okolica_worked((q, r): (i32, i32)) -> Vec<(i32, i32)> {
+    vec![(q + 1, r), (q - 1, r + 1)]
+}
+
+/// The `city_okolica` scene: `buildCityOkolicaOverlayGroup`
+/// (`cityOkolicaOverlay.ts:252-307`) for a player city at `city` (range,
+/// centre and worked tints, yield labels with the 👤 badge). One ROI per
+/// hex of the range (prism box; the labels sit on their hexes). `drop`
+/// leaves the whole overlay out (negative test).
+fn okolica_scene(
+    full: &fixture::FullMap,
+    city: (i32, i32),
+    cam: &WebInitialCamera,
+    drop: bool,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let omap = OkolicaMap {
+        map: scene_overlay_map(full),
+        covering_improvement: std::collections::HashSet::new(),
+    };
+    let worked = okolica_worked(city);
+    let worked_set = HexKeySet::new(&worked);
+    let params = CityOkolicaOverlayParams {
+        city_q: city.0,
+        city_r: city.1,
+        range: f64::from(OKOLICA_RANGE),
+        worked_keys: &worked_set,
+        yield_of: &okolica_yield,
+        show_yields: None,
+        owner_id: Some(0.0),
+    };
+    let overlay = build_city_okolica_overlay(&omap, &params).expect("okolica overlay");
+    let range_keys: Vec<(i32, i32)> =
+        collect_range_keys(&omap.map, city.0, city.1, f64::from(OKOLICA_RANGE))
+            .iter()
+            .collect();
+    let mut batches = Vec::new();
+    if !drop {
+        batches.extend(overlay_group_batches(&overlay.range, "okolica-range"));
+        batches.extend(overlay_group_batches(
+            &overlay.center,
+            "okolica-city-center",
+        ));
+        if let Some(w) = &overlay.worked {
+            batches.extend(overlay_group_batches(w, "okolica-worked"));
+        }
+        let identity = Mat4::compose(
+            Vec3::new(0.0, 0.0, 0.0),
+            Quat {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+                w: 1.0,
+            },
+            Vec3::new(1.0, 1.0, 1.0),
+        );
+        for l in overlay.yields.iter().flatten() {
+            let s = SpriteDraw::from_overlay(
+                format!("okolica-yield@{},{}", l.hex.0, l.hex.1),
+                &l.sprite,
+                &identity,
+                &l.texture,
+            );
+            batches.push(s.batch_for_camera_world(&cam.world()));
+        }
+    }
+    let yields: serde_json::Map<String, serde_json::Value> = range_keys
+        .iter()
+        .map(|&(q, r)| {
+            let y = okolica_yield(q, r);
+            (
+                format!("{q},{r}"),
+                serde_json::json!([y.zywnosc, y.praca, y.handel]),
+            )
+        })
+        .collect();
+    let rois: Vec<serde_json::Value> = range_keys
+        .iter()
+        .map(|&(q, r)| roi_json(&format!("okolica@{q},{r}"), hex_box((q, r), cam)))
+        .collect();
+    let json = serde_json::json!({
+        "okolica": {
+            "city": [city.0, city.1],
+            "range": OKOLICA_RANGE,
+            "worked": hex_strings(&worked),
+            "yields": yields,
+            "ownerId": 0,
+        },
+        "roi": rois,
+    });
+    (batches, json)
+}
+
+/// Worked fields of the `worker_fields` scene: `(hex offset, ownerId)`,
+/// the player (0, extra ring) first, then two rivals.
+const WORKER_FIELDS: [((i32, i32), u32); 4] = [((0, 0), 0), ((1, 0), 0), ((0, 1), 1), ((-1, 1), 2)];
+
+/// The `worker_fields` scene: `buildWorkerFieldOverlayGroup`
+/// (`workerFieldOverlay.ts:130-156`, palette `:22-31`) for
+/// [`WORKER_FIELDS`] around `at`, `playerOwnerId` 0. One ROI per icon (its
+/// sprite box). `drop` leaves the first icon out (negative test).
+fn worker_scene(
+    full: &fixture::FullMap,
+    at: (i32, i32),
+    cam: &WebInitialCamera,
+    drop: bool,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let map = scene_overlay_map(full);
+    let worked: Vec<((i32, i32), f64)> = WORKER_FIELDS
+        .iter()
+        .map(|&((dq, dr), o)| ((at.0 + dq, at.1 + dr), f64::from(o)))
+        .collect();
+    let overlay = build_worker_field_overlay(&map, &worked, 0.0);
+    assert_eq!(overlay.sprites.len(), worked.len(), "one icon per field");
+    let identity = Mat4::compose(
+        Vec3::new(0.0, 0.0, 0.0),
+        Quat {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+            w: 1.0,
+        },
+        Vec3::new(1.0, 1.0, 1.0),
+    );
+    let mut all = Vec::new();
+    for (s, &(key, owner)) in overlay.sprites.iter().zip(&worked) {
+        let tex = render_worker_icon(owner, 0.0).expect("worker icon");
+        let d =
+            SpriteDraw::from_overlay(format!("worker@{},{}#0", key.0, key.1), s, &identity, &tex);
+        all.push(d.batch_for_camera_world(&cam.world()));
+    }
+    let boxes: Vec<(String, [f64; 4])> = worked
+        .iter()
+        .map(|&(k, _)| {
+            let l = format!("worker@{},{}", k.0, k.1);
+            let b = label_box(&all, &l, cam);
+            (l, b)
+        })
+        .collect();
+    let batches = if drop { all.split_off(1) } else { all };
+    let json = serde_json::json!({
+        "workers": worked.iter().map(|&(k, o)| serde_json::json!({ "hex": format!("{},{}", k.0, k.1), "ownerId": o })).collect::<Vec<_>>(),
+        "roi": boxes.iter().map(|(l, b)| roi_json(l, *b)).collect::<Vec<_>>(),
+    });
+    (batches, json)
 }
 
 /// Land hexes next to water (coast), scanned from the map centre outwards,
@@ -1671,8 +1912,14 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     } else if scene == "selection" {
         let s = flat_hexes(&full, 1)[0];
         vec![s, (s.0 + 3, s.1)]
-    } else if scene == "borders" {
+    } else if scene == "borders" || scene == "culture_religion_range" {
         flat_hexes(&full, 2)
+    } else if scene == "city_okolica" {
+        let c = flat_hexes(&full, 1)[0];
+        vec![c, (c.0 - 1, c.1), (c.0 + 1, c.1)]
+    } else if scene == "worker_fields" {
+        let c = flat_hexes(&full, 1)[0];
+        vec![c, (c.0 + 1, c.1), (c.0, c.1 + 1)]
     } else if scene == "fog_edge" {
         fog_edge_hexes(map_w, map_h)
     } else {
@@ -2048,6 +2295,30 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         };
         object_batches = objs.len();
         batches.extend(objs);
+    }
+    if scene == "culture_religion_range" || scene == "city_okolica" || scene == "worker_fields" {
+        let cam_entry = cam_json.clone().expect("overlay camera");
+        let (objs, mut json) = match scene.as_str() {
+            "culture_religion_range" => {
+                let json = culture_religion_scene(&full, &focus, &cam, false).1;
+                (
+                    culture_religion_scene(&full, &focus, &cam, drop_object).0,
+                    json,
+                )
+            }
+            "city_okolica" => {
+                let json = okolica_scene(&full, focus[0], &cam, false).1;
+                (okolica_scene(&full, focus[0], &cam, drop_object).0, json)
+            }
+            _ => worker_scene(&full, focus[0], &cam, drop_object),
+        };
+        if drop_object {
+            report("WEB COMPARE: negative test, first overlay left out of the Rust frame");
+        }
+        object_batches = objs.len();
+        batches.extend(objs);
+        json["camera"] = cam_entry;
+        scene_json = json;
     }
     if let Some(z) = &zoom {
         let (objs, json) = label_scene(&full, &compact.compact, z, (frame_w, frame_h), drop_object);
