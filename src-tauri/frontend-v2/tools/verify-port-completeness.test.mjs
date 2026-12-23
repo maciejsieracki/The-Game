@@ -32,9 +32,15 @@ test('czysta definicja: wyjątek z powodem zwalnia plik; wyjątek bez pliku jest
   assert.deepEqual(r.staleExceptions, ['src/usuniety.ts']);
 });
 
-test('K3 na drzewie repo: 0 plików bez wpisu, jedyny wyjątek to main.ts (wymaga git)', () => {
+// D5-33 r2 (zarzut 6): brak obiektów git dla pinu = CZERWIEŃ z nazwą pinu, a nie cichy zwrot (jak CLI: EXIT 1).
+const gitWebOrFail = () => {
   const { web, missing } = collectWeb();
-  if (missing.length > 0) return; // brak obiektów git: bramka nie jest mierzona tutaj (CLI zwraca 1 z komunikatem)
+  assert.deepEqual(missing, [], `brak obiektów git dla pinów ${missing.join(', ')}: bramka kompletności NIE zmierzona (git fetch / pełny klon)`);
+  return web;
+};
+
+test('K3 na drzewie repo: 0 plików bez wpisu, jedyny wyjątek to main.ts (wymaga git)', () => {
+  const web = gitWebOrFail();
   const r = findUncovered({ srcFiles: collectSrc(), web, covered: collectCovered() });
   assert.deepEqual(r.uncovered, []);
   assert.deepEqual(r.staleExceptions, []);
@@ -42,8 +48,7 @@ test('K3 na drzewie repo: 0 plików bez wpisu, jedyny wyjątek to main.ts (wymag
 });
 
 test('K3 czerwony na BAZIE: bez wpisów D5-33 w ledgerze strażnik nazywa 21 plików', () => {
-  const { web, missing } = collectWeb();
-  if (missing.length > 0) return;
+  const web = gitWebOrFail();
   const cov = collectCovered();
   for (const p of ZAKRES_PIN_RESZTA) cov.delete(p);
   const r = findUncovered({ srcFiles: collectSrc(), web, covered: cov });
@@ -52,8 +57,7 @@ test('K3 czerwony na BAZIE: bez wpisów D5-33 w ledgerze strażnik nazywa 21 pli
 });
 
 test('K3 mutacja: nowy plik z odpowiednikiem w webie dopisany do src/ bez wpisu czerwieni bramkę', () => {
-  const { web, missing } = collectWeb();
-  if (missing.length > 0) return;
+  const web = gitWebOrFail();
   const mutant = 'src/ui/mutacjaK3Bez.ts';
   web.set(mutant, '07d2fbd72'); // symulacja: plik istnieje w webie, a port go dopisał bez wpisu
   const r = findUncovered({ srcFiles: [...collectSrc(), mutant], web, covered: collectCovered() });

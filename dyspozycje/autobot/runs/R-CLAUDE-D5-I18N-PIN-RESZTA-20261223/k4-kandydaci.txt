@@ -1,8 +1,9 @@
 K4 — lista kandydatów: linie webu (kod) bez odpowiednika w porcie, dla plików D5-33.
 Format: plik:linia web (pin) | port | status | treść linii web.
-UDOKUMENTOWANE = mechanizm opisany w nagłówku portu (diplomacyAcceptanceBalance: logika bilansu w Rust; unitMiniPreview: P5.2 D-UI-3 miniatura z Rust).
+UDOKUMENTOWANE = mechanizm opisany w nagłówku/komentarzu portu i sprawdzony w tym przebiegu (diplomacyAcceptanceBalance: logika bilansu przeniesiona do Rust, DTO).
 KANDYDAT-K4 = mechanizm nie potwierdzony linia po linii w tym przebiegu; możliwa różnica zachowania wobec weba. Nie poprawiano kodu (K4: osobna lista dla właściwego działu).
-Liczność: 498 linii w 18 plikach.
+unitMiniPreview.ts (96 linii) to KANDYDAT-K4 bez względu na mechanizm: miniatura 3D z weba zastąpiona obrazem z Rust albo pustym placeholderem 80x80, czyli różnica widoczna dla gracza (nagłówek portu, D-UI-3).
+Liczność: 498 linii w 18 plikach. Podział statusów: UDOKUMENTOWANE 216 (diplomacyAcceptanceBalance.ts), KANDYDAT-K4 282.
 
 Liczba na plik:
   216	src/ui/diplomacyAcceptanceBalance.ts
@@ -24,18 +25,18 @@ Liczba na plik:
   1	src/ui/power-labels.ts
   1	src/ui/techUnlockParse.ts
 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
+src/ui/diplomacyAcceptanceBalance.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE |
 src/ui/diplomacyAcceptanceBalance.ts:90 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
 src/ui/diplomacyAcceptanceBalance.ts:90 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
 src/ui/diplomacyAcceptanceBalance.ts:133 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | );
@@ -240,8 +241,8 @@ src/ui/diplomacyAcceptanceBalance.ts:890 (web 07d2fbd72) | port: brak (linia usu
 src/ui/diplomacyAcceptanceBalance.ts:891 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | treatyBasePw != null ? treatyBasePw : undefined,
 src/ui/diplomacyAcceptanceBalance.ts:899 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | bilateralPw?: number,
 src/ui/diplomacyAcceptanceBalance.ts:903 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const displayPw = sideDisplayOfferPw(side, bilateralPw);
-src/ui/diplomacyTradeBasket.ts:55 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | 
-src/ui/diplomacyTradeBasket.ts:55 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | 
+src/ui/diplomacyTradeBasket.ts:55 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/diplomacyTradeBasket.ts:55 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 |
 src/ui/diplomacyTradeBasket.ts:86 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | }
 src/ui/diplomacyTradeBasket.ts:86 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | }
 src/ui/diplomacyTradeBasket.ts:192 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | ctx: NegotiationModalContext,
@@ -393,7 +394,7 @@ src/ui/sciencePicker.ts:522 (web 9b019a7d8) | port: brak (linia usunięta) | KAN
 src/ui/sciencePicker.ts:523 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | if (era === undefined) return null;
 src/ui/sciencePicker.ts:524 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const idx = Math.max(0, Math.min(EPOCH_ORDER.length - 1, Math.round(era) - 1));
 src/ui/sciencePicker.ts:525 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | return EPOCH_ORDER[idx] ?? 'Kamień';
-src/ui/sciencePicker.ts:1078 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | lines.push(`<text x="${r(NW - 4)}" y="11" text-anchor="end" fill="rgba(120,180,90,0.45)" font-size="7.5" font-family="monospace" pointer-events="none"
+src/ui/sciencePicker.ts:1078 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | lines.push(`<text x="${r(NW - 4)}" y="11" text-anchor="end" fill="rgba(120,180,90,0.45)" font-size="7.5" font-family="monospace" pointer-events="none">${effectiveTechCost(node.koszt, activeOwner, node.epoka)}PN</text>`);
 src/ui/sciencePicker.ts:1117 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | h += `<div class="tt-cost" style="color:#78b058">⚗ Koszt nauki: ${effectiveTechCost(node.koszt, activeOwner, node.epoka)} PN</div>`;
 src/ui/sciencePicker.ts:1176 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | function effectiveTechCost(baseKoszt: number, ownerId = 0, epoka?: string | null): number {
 src/ui/sciencePicker.ts:1177 (web 9b019a7d8) | port: brak (linia usunięta) | KANDYDAT-K4 | const tempo = cfg.getTempoGry?.(ownerId) ?? 'standardowa';
@@ -426,99 +427,99 @@ src/ui/perfReport.ts:101 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYD
 src/ui/perfReport.ts:163 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | lines.push(`Stempel builda: ${CIV_BUILD_STAMP}`);
 src/ui/power-labels.ts:19 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return loadPowerOpcje().hudEtykietaPl || MOC_LABEL_PL;
 src/ui/techUnlockParse.ts:49 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return (unitsData as UnitRow[])
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | 
-src/ui/unitMiniPreview.ts:57 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/unitMiniPreview.ts:57 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | }
-src/ui/unitMiniPreview.ts:12 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const MODEL_CENTER_Y = 0.27;
-src/ui/unitMiniPreview.ts:13 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const FIT_RADIUS = 0.42;
-src/ui/unitMiniPreview.ts:14 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const SKY = 0x87ceeb;
-src/ui/unitMiniPreview.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const cache = new Map<string, HTMLCanvasElement>();
-src/ui/unitMiniPreview.ts:24 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | let gl: GlBundle | null = null;
-src/ui/unitMiniPreview.ts:26 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | function ensureGl(): GlBundle | null {
-src/ui/unitMiniPreview.ts:27 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (gl) return gl;
-src/ui/unitMiniPreview.ts:28 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | try {
-src/ui/unitMiniPreview.ts:28 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | try {
-src/ui/unitMiniPreview.ts:29 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const canvas = document.createElement('canvas');
-src/ui/unitMiniPreview.ts:30 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | canvas.width = VIEW_W;
-src/ui/unitMiniPreview.ts:31 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | canvas.height = VIEW_H;
-src/ui/unitMiniPreview.ts:32 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const renderer = new THREE.WebGLRenderer({
-src/ui/unitMiniPreview.ts:33 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | canvas,
-src/ui/unitMiniPreview.ts:34 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | antialias: true,
-src/ui/unitMiniPreview.ts:35 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | alpha: false,
-src/ui/unitMiniPreview.ts:36 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | preserveDrawingBuffer: true,
-src/ui/unitMiniPreview.ts:37 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | });
-src/ui/unitMiniPreview.ts:38 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (typeof renderer.render !== 'function') return null;
-src/ui/unitMiniPreview.ts:39 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | renderer.setSize(VIEW_W, VIEW_H, false);
-src/ui/unitMiniPreview.ts:40 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | renderer.setClearColor(SKY, 1);
-src/ui/unitMiniPreview.ts:42 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const scene = new THREE.Scene();
-src/ui/unitMiniPreview.ts:43 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | scene.background = new THREE.Color(SKY);
-src/ui/unitMiniPreview.ts:44 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | scene.add(new THREE.HemisphereLight(0xd4eaff, 0x5a5040, 0.9));
-src/ui/unitMiniPreview.ts:45 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const sun = new THREE.DirectionalLight(0xfff0cc, 1.4);
-src/ui/unitMiniPreview.ts:46 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | sun.position.set(2, 3.4, 1.4);
-src/ui/unitMiniPreview.ts:47 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | scene.add(sun);
-src/ui/unitMiniPreview.ts:48 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const fill = new THREE.DirectionalLight(0xffffff, 0.35);
-src/ui/unitMiniPreview.ts:49 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | fill.position.set(0, 1.2, 3);
-src/ui/unitMiniPreview.ts:50 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | scene.add(fill);
-src/ui/unitMiniPreview.ts:52 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const camera = new THREE.PerspectiveCamera(32, VIEW_W / VIEW_H, 0.01, 100);
-src/ui/unitMiniPreview.ts:53 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | gl = { renderer, scene, camera };
-src/ui/unitMiniPreview.ts:54 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | return gl;
-src/ui/unitMiniPreview.ts:55 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | } catch {
-src/ui/unitMiniPreview.ts:55 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | } catch {
-src/ui/unitMiniPreview.ts:56 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | return null;
-src/ui/unitMiniPreview.ts:56 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | return null;
-src/ui/unitMiniPreview.ts:60 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | function disposeUnit(group: THREE.Group): void {
-src/ui/unitMiniPreview.ts:61 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const mats = (group.userData['mats'] as THREE.Material[]) ?? [];
-src/ui/unitMiniPreview.ts:62 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | for (const m of mats) m.dispose();
-src/ui/unitMiniPreview.ts:63 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const geos = (group.userData['perTokenGeos'] as THREE.BufferGeometry[]) ?? [];
-src/ui/unitMiniPreview.ts:64 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | for (const g of geos) g.dispose();
-src/ui/unitMiniPreview.ts:67 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | function placeCamera(camera: THREE.PerspectiveCamera): void {
-src/ui/unitMiniPreview.ts:68 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const dir = new THREE.Vector3(0, 0, 1);
-src/ui/unitMiniPreview.ts:69 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const vFov = (camera.fov * Math.PI) / 180;
-src/ui/unitMiniPreview.ts:70 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const dist = (FIT_RADIUS / Math.sin(vFov / 2)) * 1.18;
-src/ui/unitMiniPreview.ts:71 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | camera.position.set(0, MODEL_CENTER_Y + dist * 0.18, dist);
-src/ui/unitMiniPreview.ts:72 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | camera.lookAt(0, MODEL_CENTER_Y, 0);
-src/ui/unitMiniPreview.ts:73 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | camera.updateProjectionMatrix();
-src/ui/unitMiniPreview.ts:76 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | function renderUnitThumbCanvas(u: UnitDef, ownerColor: number): HTMLCanvasElement | null {
-src/ui/unitMiniPreview.ts:79 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const key = `${name}:${ownerColor}`;
-src/ui/unitMiniPreview.ts:80 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const hit = cache.get(key);
-src/ui/unitMiniPreview.ts:81 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (hit) return hit;
-src/ui/unitMiniPreview.ts:83 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const bundle = ensureGl();
-src/ui/unitMiniPreview.ts:84 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (!bundle) return null;
-src/ui/unitMiniPreview.ts:86 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const isSuper = u['Super-jednostka'] === 'TAK';
-src/ui/unitMiniPreview.ts:87 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const cat = categoryOf(name, u['Rola (linia)'] ?? '', isSuper, u['Typ']);
-src/ui/unitMiniPreview.ts:88 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | let group: THREE.Group;
-src/ui/unitMiniPreview.ts:90 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | group = buildUnitModel(cat, ownerColor, name);
-src/ui/unitMiniPreview.ts:95 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const { renderer, scene, camera } = bundle;
-src/ui/unitMiniPreview.ts:96 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | while (scene.children.length > 3) {
-src/ui/unitMiniPreview.ts:97 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | scene.remove(scene.children[scene.children.length - 1]!);
-src/ui/unitMiniPreview.ts:99 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | scene.add(group);
-src/ui/unitMiniPreview.ts:100 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | placeCamera(camera);
-src/ui/unitMiniPreview.ts:101 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | renderer.render(scene, camera);
-src/ui/unitMiniPreview.ts:103 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const out = document.createElement('canvas');
-src/ui/unitMiniPreview.ts:104 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | out.width = VIEW_W;
-src/ui/unitMiniPreview.ts:105 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | out.height = VIEW_H;
-src/ui/unitMiniPreview.ts:106 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const ctx = out.getContext('2d');
-src/ui/unitMiniPreview.ts:107 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (ctx) ctx.drawImage(renderer.domElement, 0, 0);
-src/ui/unitMiniPreview.ts:109 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | scene.remove(group);
-src/ui/unitMiniPreview.ts:110 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | disposeUnit(group);
-src/ui/unitMiniPreview.ts:111 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | cache.set(key, out);
-src/ui/unitMiniPreview.ts:112 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | return out;
-src/ui/unitMiniPreview.ts:124 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | const canvas = renderUnitThumbCanvas(job.u, job.color);
-src/ui/unitMiniPreview.ts:126 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | if (canvas) {
-src/ui/unitMiniPreview.ts:127 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | canvas.className = 'unit-mini-canvas';
-src/ui/unitMiniPreview.ts:128 (web 07d2fbd72) | port: brak (linia usunięta) | UDOKUMENTOWANE | job.container.appendChild(canvas);
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:8 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 |
+src/ui/unitMiniPreview.ts:57 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | }
+src/ui/unitMiniPreview.ts:57 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | }
+src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | }
+src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | }
+src/ui/unitMiniPreview.ts:58 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | }
+src/ui/unitMiniPreview.ts:12 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const MODEL_CENTER_Y = 0.27;
+src/ui/unitMiniPreview.ts:13 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const FIT_RADIUS = 0.42;
+src/ui/unitMiniPreview.ts:14 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const SKY = 0x87ceeb;
+src/ui/unitMiniPreview.ts:16 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const cache = new Map<string, HTMLCanvasElement>();
+src/ui/unitMiniPreview.ts:24 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | let gl: GlBundle | null = null;
+src/ui/unitMiniPreview.ts:26 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | function ensureGl(): GlBundle | null {
+src/ui/unitMiniPreview.ts:27 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (gl) return gl;
+src/ui/unitMiniPreview.ts:28 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | try {
+src/ui/unitMiniPreview.ts:28 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | try {
+src/ui/unitMiniPreview.ts:29 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const canvas = document.createElement('canvas');
+src/ui/unitMiniPreview.ts:30 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | canvas.width = VIEW_W;
+src/ui/unitMiniPreview.ts:31 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | canvas.height = VIEW_H;
+src/ui/unitMiniPreview.ts:32 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const renderer = new THREE.WebGLRenderer({
+src/ui/unitMiniPreview.ts:33 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | canvas,
+src/ui/unitMiniPreview.ts:34 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | antialias: true,
+src/ui/unitMiniPreview.ts:35 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | alpha: false,
+src/ui/unitMiniPreview.ts:36 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | preserveDrawingBuffer: true,
+src/ui/unitMiniPreview.ts:37 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | });
+src/ui/unitMiniPreview.ts:38 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (typeof renderer.render !== 'function') return null;
+src/ui/unitMiniPreview.ts:39 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | renderer.setSize(VIEW_W, VIEW_H, false);
+src/ui/unitMiniPreview.ts:40 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | renderer.setClearColor(SKY, 1);
+src/ui/unitMiniPreview.ts:42 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const scene = new THREE.Scene();
+src/ui/unitMiniPreview.ts:43 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.background = new THREE.Color(SKY);
+src/ui/unitMiniPreview.ts:44 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.add(new THREE.HemisphereLight(0xd4eaff, 0x5a5040, 0.9));
+src/ui/unitMiniPreview.ts:45 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const sun = new THREE.DirectionalLight(0xfff0cc, 1.4);
+src/ui/unitMiniPreview.ts:46 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | sun.position.set(2, 3.4, 1.4);
+src/ui/unitMiniPreview.ts:47 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.add(sun);
+src/ui/unitMiniPreview.ts:48 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const fill = new THREE.DirectionalLight(0xffffff, 0.35);
+src/ui/unitMiniPreview.ts:49 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | fill.position.set(0, 1.2, 3);
+src/ui/unitMiniPreview.ts:50 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.add(fill);
+src/ui/unitMiniPreview.ts:52 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const camera = new THREE.PerspectiveCamera(32, VIEW_W / VIEW_H, 0.01, 100);
+src/ui/unitMiniPreview.ts:53 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | gl = { renderer, scene, camera };
+src/ui/unitMiniPreview.ts:54 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return gl;
+src/ui/unitMiniPreview.ts:55 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | } catch {
+src/ui/unitMiniPreview.ts:55 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | } catch {
+src/ui/unitMiniPreview.ts:56 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return null;
+src/ui/unitMiniPreview.ts:56 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return null;
+src/ui/unitMiniPreview.ts:60 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | function disposeUnit(group: THREE.Group): void {
+src/ui/unitMiniPreview.ts:61 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const mats = (group.userData['mats'] as THREE.Material[]) ?? [];
+src/ui/unitMiniPreview.ts:62 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | for (const m of mats) m.dispose();
+src/ui/unitMiniPreview.ts:63 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const geos = (group.userData['perTokenGeos'] as THREE.BufferGeometry[]) ?? [];
+src/ui/unitMiniPreview.ts:64 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | for (const g of geos) g.dispose();
+src/ui/unitMiniPreview.ts:67 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | function placeCamera(camera: THREE.PerspectiveCamera): void {
+src/ui/unitMiniPreview.ts:68 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const dir = new THREE.Vector3(0, 0, 1);
+src/ui/unitMiniPreview.ts:69 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const vFov = (camera.fov * Math.PI) / 180;
+src/ui/unitMiniPreview.ts:70 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const dist = (FIT_RADIUS / Math.sin(vFov / 2)) * 1.18;
+src/ui/unitMiniPreview.ts:71 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | camera.position.set(0, MODEL_CENTER_Y + dist * 0.18, dist);
+src/ui/unitMiniPreview.ts:72 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | camera.lookAt(0, MODEL_CENTER_Y, 0);
+src/ui/unitMiniPreview.ts:73 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | camera.updateProjectionMatrix();
+src/ui/unitMiniPreview.ts:76 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | function renderUnitThumbCanvas(u: UnitDef, ownerColor: number): HTMLCanvasElement | null {
+src/ui/unitMiniPreview.ts:79 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const key = `${name}:${ownerColor}`;
+src/ui/unitMiniPreview.ts:80 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const hit = cache.get(key);
+src/ui/unitMiniPreview.ts:81 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (hit) return hit;
+src/ui/unitMiniPreview.ts:83 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const bundle = ensureGl();
+src/ui/unitMiniPreview.ts:84 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (!bundle) return null;
+src/ui/unitMiniPreview.ts:86 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const isSuper = u['Super-jednostka'] === 'TAK';
+src/ui/unitMiniPreview.ts:87 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const cat = categoryOf(name, u['Rola (linia)'] ?? '', isSuper, u['Typ']);
+src/ui/unitMiniPreview.ts:88 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | let group: THREE.Group;
+src/ui/unitMiniPreview.ts:90 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | group = buildUnitModel(cat, ownerColor, name);
+src/ui/unitMiniPreview.ts:95 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const { renderer, scene, camera } = bundle;
+src/ui/unitMiniPreview.ts:96 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | while (scene.children.length > 3) {
+src/ui/unitMiniPreview.ts:97 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.remove(scene.children[scene.children.length - 1]!);
+src/ui/unitMiniPreview.ts:99 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.add(group);
+src/ui/unitMiniPreview.ts:100 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | placeCamera(camera);
+src/ui/unitMiniPreview.ts:101 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | renderer.render(scene, camera);
+src/ui/unitMiniPreview.ts:103 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const out = document.createElement('canvas');
+src/ui/unitMiniPreview.ts:104 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | out.width = VIEW_W;
+src/ui/unitMiniPreview.ts:105 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | out.height = VIEW_H;
+src/ui/unitMiniPreview.ts:106 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const ctx = out.getContext('2d');
+src/ui/unitMiniPreview.ts:107 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (ctx) ctx.drawImage(renderer.domElement, 0, 0);
+src/ui/unitMiniPreview.ts:109 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | scene.remove(group);
+src/ui/unitMiniPreview.ts:110 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | disposeUnit(group);
+src/ui/unitMiniPreview.ts:111 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | cache.set(key, out);
+src/ui/unitMiniPreview.ts:112 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | return out;
+src/ui/unitMiniPreview.ts:124 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | const canvas = renderUnitThumbCanvas(job.u, job.color);
+src/ui/unitMiniPreview.ts:126 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | if (canvas) {
+src/ui/unitMiniPreview.ts:127 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | canvas.className = 'unit-mini-canvas';
+src/ui/unitMiniPreview.ts:128 (web 07d2fbd72) | port: brak (linia usunięta) | KANDYDAT-K4 | job.container.appendChild(canvas);

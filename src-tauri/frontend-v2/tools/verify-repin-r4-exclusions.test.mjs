@@ -184,6 +184,27 @@ test('M12 zmieniony polski tekst w .ftl (locales/pl/ui-panels2.ftl): czerwień S
   }
 });
 
+// D5-33 r2 (zarzut 4): bramka treści klas — linia klasy `komentarze` musi być komentarzem, `importy` importem.
+test('M13 linia klasy komentarze, która jest kodem: czerwień KLASA-TREŚĆ z nazwą pliku', () => {
+  const l = cloneLedger();
+  const f = byPath(l, 'src/ui/unitReplacePicker.ts');
+  const i = f.onlyPort.findIndex((x) => x[2] === 'komentarze');
+  assert.ok(i >= 0, 'w unitReplacePicker.ts musi być wpis klasy komentarze');
+  f.onlyPort[i][1] = '  const mutacjaKlasaTresc = 1;';
+  const r = checkLedger(l, io());
+  mustFail(r.errs, ['KLASA-TREŚĆ src/ui/unitReplacePicker.ts', 'w klasie komentarze nie jest linią komentarza'], 'M13');
+});
+
+test('M14 specyfikator „Nazwa,” poza blokiem import { … } w tekście: czerwień KLASA-TREŚĆ', () => {
+  const l = cloneLedger();
+  const f = byPath(l, 'src/ui/minimapHud.ts');
+  f.onlyPort.push(['+', '  mutacjaSpecyfikatorPozaImportem,', 'importy']);
+  f.onlyPortCount += 1;
+  f.reason.klasy.importy = (f.reason.klasy.importy ?? 0) + 1;
+  const r = checkLedger(l, io());
+  mustFail(r.errs, ['KLASA-TREŚĆ src/ui/minimapHud.ts', 'mutacjaSpecyfikatorPozaImportem'], 'M14');
+});
+
 test('--no-git: bez źródła weba bramka działa bez WEB/DIFF i zgłasza wszystkie pozostałe klasy', () => {
   const r = checkLedger(ledger, io(), { noGit: true });
   assert.deepEqual(r.errs, []);

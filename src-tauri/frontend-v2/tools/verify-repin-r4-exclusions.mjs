@@ -84,6 +84,31 @@ export const ZAKRES_PIN_RESZTA = [
 export const ZAKRES = [...ZAKRES_DECYZJA4, ...ZAKRES_PIN_RESZTA];
 const SIGNS = new Set(['+', '−']);
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+/** Linie wewnątrz bloków `import { … } from …` w tekście (specyfikatory z przecinkiem liczą się tylko w bloku). */
+const importBlockLines = (tekst) => {
+  const out = new Set();
+  for (const m of tekst.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from/g)) {
+    for (const ln of m[1].split('\n')) out.add(ln.trim());
+  }
+  return out;
+};
+/** Treść wymagana dla klas, których linię da się sprawdzić tekstowo (ta sama definicja co TRESC_KLASY w ui3). */
+export const KLASA_TRESC = {
+  komentarze: {
+    opis: 'komentarza (// albo /* albo *)',
+    test: (l) => /^\s*(\/\/|\/\*|\*)/.test(l),
+  },
+  importy: {
+    opis: 'importu (import … / } from … / export … from … / specyfikator w bloku import { … } from w tym samym tekście)',
+    test: (l, tekst) =>
+      /^\s*import\b|^\s*\}\s*from\s+['"][^'"]+['"];?\s*$|^\s*export\b.*\bfrom\s+['"]/.test(l)
+      || (/^\s*(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,\s*$/.test(l) && importBlockLines(tekst).has(l.trim())),
+  },
+  struktura_nawiasy: {
+    opis: 'pustej linii albo samych nawiasów, średników i przecinków',
+    test: (l) => /^[\s(){}\[\];,]*$/.test(l),
+  },
+};
 
 /** Wczytuje sekcję manifestu wskazaną jako `plik:sekcja[.sekcja2]` (sekcja może mieć pole `files`). */
 export function locateSection(sekcja, rootDir = ROOT) {
@@ -189,6 +214,23 @@ export function checkEntry(entry, { port, web, section, localesDir }) {
           (bez.length ? `\n  bez wpisu: ${bez.slice(0, 5).join(' | ')}` : '') +
           (martwe.length ? `\n  martwe: ${martwe.slice(0, 5).join(' | ')}` : ''),
       );
+    }
+  }
+  // KLASA-TREŚĆ (D5-33 r2): linia wpisu z klasą `komentarze`, `importy` albo `struktura_nawiasy` musi mieć treść tej klasy
+  // (ta sama definicja co TRESC_KLASY w verify-repin-ui3-copies.mjs). Linie „+” sprawdzane są w porcie po odwróceniu
+  // nakładki, linie „−” w źródle weba; bez źródła weba (--no-git) sprawdzane są tylko linie portu.
+  if (pb) {
+    const portTxt = pb.toString('utf8');
+    const webTxt = web ? web.toString('utf8') : null;
+    for (const e of exc) {
+      if (!Array.isArray(e) || e.length !== 3) continue;
+      const regula = KLASA_TRESC[e[2]];
+      if (!regula) continue;
+      const tekst = e[0] === '+' ? portTxt : webTxt;
+      if (tekst === null) continue;
+      if (!regula.test(e[1], tekst)) {
+        errs.push(`KLASA-TREŚĆ ${p}: wpis ${e[0]}${JSON.stringify(e[1]).slice(0, 90)} w klasie ${e[2]} nie jest linią ${regula.opis}`);
+      }
     }
   }
   return errs;

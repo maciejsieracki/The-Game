@@ -1325,7 +1325,7 @@
         [
           "−",
           "    incoming,",
-          "importy"
+          "wywolanie_logiki_web"
         ],
         [
           "−",
@@ -1372,14 +1372,14 @@
         "tekst": "Port DOM z kopii weba (repin-ui2 overlayPd, pin 86d510c6): stan audiencji z DiplomacyAudienceDto (P5.6), teksty Wiarygodności i nastawienia z Rust, dwie kopie formaterów z pinu.",
         "klasy": {
           "komentarze": 45,
-          "importy": 46,
+          "importy": 45,
           "struktura_nawiasy": 13,
           "katalog_staticCatalog": 3,
           "kod_portu_lokalny": 29,
           "kopia_funkcji_z_pinu": 14,
           "wyrazenie_logiki_web": 15,
           "odczyt_pola_dto": 16,
-          "wywolanie_logiki_web": 14
+          "wywolanie_logiki_web": 15
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
@@ -5156,10 +5156,10 @@
           "kod_webu_bez_portu": 216
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "typy": "TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "KOMENTARZE, PRÓBA 20 z 137 (seed 11): 20/20 zgodnych. Komentarze web opisują logikę przeniesioną do Rust (pickPrimaryNegotiationRow, hasTreatyComponent/hasBasketComponent, gate/pwBalance z ProposalEvalResult): w porcie brak odpowiedników kodowych (hasTreatyComponent: 0 trafień; pickPrimaryNegotiationRow: tylko komentarz nagłówka 9). Komentarze portu (P5.2, np. :412, :470-472, :583) wskazują DTO z Rust. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/diplomacyAcceptanceBalance.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "typy": "TYPY, PRÓBA 20 z 43 (seed 11): 20/20 zgodnych. Interfejsy web paneli PW (pola responderPreview, uiActionId, myBalance, acceptanceTheir, direction 'own'|'incoming', myOfferPn) zastąpiono polami DTO: port importuje AcceptanceSideBalanceDto, DiplomacyTreatyBasketPreviewDto, RelationDealDto i PnBalancePanelDto z viewmodel/types (import :12-18). Linie „/**”, „*/” to domknięcia komentarzy typów.",
+          "kod_portu_lokalny": "KOD PORTU LOKALNY, PRÓBA 20 z 45 (seed 11): 20/20 zgodnych. To odczyty pól DTO z preview/gate (preview.treatyGate, gate.basketNet, gate.basketFair, gate.relOk, gate.theirDisplayPw, preview.treatyPw.base/their, preview.relation.modPct/total, preview.balancePn, preview.fairMinPn), które web liczył lokalnie (treatyPnGate, treatyPwForRole, relationPnModPct, diplomacyFairGivePn). Port nie ma tych funkcji liczących (grep: tylko w komentarzach). Lokalne helpery renderu (formatLiczbaPl, renderRelationDealModRowHtml) wyświetlają wartości z DTO.",
           "kod_webu_bez_portu": "KOD WEBU PRZENIESIONY DO RUST: obliczenia bilansu PW/Pn (treatyPwForRole, wybór wiersza balancePanelDataFromRows, pickPrimaryNegotiationRow, relTotal) liczy Rust; port renderuje gotowe pola PnBalancePanelDto (viewmodel/types). Próba 20 linii: linie z tych funkcji potwierdzone; mechanizm opisany w nagłówku portu."
         }
       },
@@ -7476,11 +7476,11 @@
           "kod_webu_bez_portu": 104
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "typy": "TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
-          "kod_webu_bez_portu": "KOSZYK WYMIANY: obliczenia koszyka (balanceGiveItemsToFairMin, computeQuickDealBasket, proposalPnTurnsMultiplier) przeniesione za kontroler/Rust; port przekazuje dane przez pola ctx.* i wywołania kontrolera (nagłówki P5.x). Pojedyncze linie nie zweryfikowane w tym przebiegu: kandydaci K4."
+          "komentarze": "src/ui/diplomacyTradeBasket.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "IMPORTY, PRÓBA 20 z 50 (seed 11): 20/20 zgodnych. Web importuje z game/diplomacy-value-catalog, game/diplomacy-proposals, game/diplomacy-acceptance-points, game/diplomacy-trade-validation, game/diplomacy-barbarian-cooperation, game/diplomacy-display, game/tech-tempo, data/units.json (teksty zgodne z pinem). Port nie importuje żadnego modułu game/, data/, audio/ ani render/ (grep: 0 trafień); nazwy zastąpiono zapytaniami diplomacyQueries() (Rust), staticCatalog() (controller/staticCatalog) i typami z viewmodel/types. Import unitsJson jest martwy (defaultUnitOptions bez wywołań na pinie). Linie „import {” i „} from” to struktura bloków.",
+          "typy": "src/ui/diplomacyTradeBasket.ts: TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
+          "kod_portu_lokalny": "KOD PORTU LOKALNY, PRÓBA 20 z 93 (seed 11): 20/20 zgodnych. To wywołania zapytań diplomacyQueries() i rulesCtx(ctx) w miejsce funkcji web z game/* (computeQuickDealBasket, treatyPnGate), odczyty pól DTO (s.brief, s.dobraWola, s.trust.cap, s.giftTrust, preview.balancePn), lokalne wrappery staticCatalog() (diplomacyZywnoscNaPn :46, diplomacyProgDarRelacja :45, diplomacyHandelZaufaniePerTura :47) oraz lokalna etykieta zasobu (key.trim().toLowerCase(), :62, w miejsce resourceDisplayLabel z game/diplomacy-display). Port nie importuje modułów logiki (grep: 0 trafień).",
+          "kod_webu_bez_portu": "KOSZYK WYMIANY, PRÓBA 20 z 104 (seed 11, wpisy ledgera): 13 linii ma zweryfikowany mechanizm z kodem weba i portu: sideDisplayOfferPw/treatyEffectivePn (web :1130-1138) → zapytanie treatyBasketSummary (port :1105); sumBasketPn w summaryHtml (web :2061) → s.givePn (port :2050-2058); computeQuickDealBasket (web :3061) → diplomacyQueries().quickDealBasket (port :2543); validateTradeBasketSides (web :1358) → validateTradeBasketSidesQ (port :35); trustGained/dobraWola (web :2057, :2091) → s.trust/s.dobraWola (port :2084); proposalPnTurnsMultiplier + balanceGiveItemsToFairMin (web :2763) → zapytanie (port :2755); defaultUnitOptions (web :448) to martwy kod: 0 wywołań na pinie 9b019a7d8; dwie linie „}));” to domknięcia przeniesionych bloków. 7 linii NIE potwierdzonych → KANDYDAT-K4: tradeFairnessPreview (web :2073; hook AI z main.ts:24140, port go nie przekazuje), playerOwnerId/proposerOwnerId 0 (web :200-201, :2771-2772), ourResourceOptions/theirResourceOptions [] (web :3064-3065), ourGoldAvailable ?? 0 (web :3063), tempoGry ?? 'standardowa' (web :188). Kolejne 84 linie klasy nie są sprawdzone linia po linii: KANDYDAT-K4 w k4-kandydaci.txt."
         }
       },
       "onlyPort": [
@@ -8941,10 +8941,10 @@
           "kod_webu_bez_portu": 2
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "typy": "TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/entityCards/improvementAdapter.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/entityCards/improvementAdapter.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "typy": "src/ui/entityCards/improvementAdapter.ts: TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
+          "kod_portu_lokalny": "src/ui/entityCards/improvementAdapter.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -9115,9 +9115,9 @@
           "kod_webu_bez_portu": 4
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/entityCards/technologyAdapter.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/entityCards/technologyAdapter.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "kod_portu_lokalny": "src/ui/entityCards/technologyAdapter.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "ZWIĄZKI TECHNOLOGII: web filtruje unitsData/buildingsData po polach Tech i techUnlock; port nie importuje danych, a związki podaje DTO. Mechanizm nie zweryfikowany linia po linii: kandydaci K4."
         }
       },
@@ -9214,10 +9214,10 @@
           "kod_webu_bez_portu": 7
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "typy": "TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/entityCards/unitAdapter.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/entityCards/unitAdapter.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "typy": "src/ui/entityCards/unitAdapter.ts: TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
+          "kod_portu_lokalny": "src/ui/entityCards/unitAdapter.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -9339,10 +9339,10 @@
           "kod_webu_bez_portu": 19
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "typy": "TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/preBattle.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/preBattle.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "typy": "src/ui/preBattle.ts: TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
+          "kod_portu_lokalny": "src/ui/preBattle.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "BONUSY DOWODCY Z DTO: web przekazuje getBonusy/getCivBonusy jako funkcje z modułu gry; port czyta pola bonusyAtakujacy/bonusyObronca z DTO bitwy (zmienione sygnatury i wywołania commanderHtml). Próba 20 linii potwierdziła wzorzec; pełna weryfikacja linia po linii: kandydaci K4."
         }
       },
@@ -9648,9 +9648,9 @@
           "kod_webu_bez_portu": 1
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/scienceHubHud.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/scienceHubHud.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "kod_portu_lokalny": "src/ui/scienceHubHud.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -9727,10 +9727,10 @@
           "kod_webu_bez_portu": 22
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "typy": "TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/sciencePicker.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/sciencePicker.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "typy": "src/ui/sciencePicker.ts: TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
+          "kod_portu_lokalny": "src/ui/sciencePicker.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "WYBOR TECHNOLOGII: web czyta tempo i trudność z cfg.getTempoGry/getDifficulty (moduł gry); port nie ma tych hooków. Mechanizm nie zweryfikowany w tym przebiegu: kandydaci K4 (możliwa różnica zachowania)."
         }
       },
@@ -10087,10 +10087,10 @@
           "kod_webu_bez_portu": 5
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "typy": "TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/techDiscoveryNotice.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/techDiscoveryNotice.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "typy": "src/ui/techDiscoveryNotice.ts: TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
+          "kod_portu_lokalny": "src/ui/techDiscoveryNotice.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -10212,10 +10212,10 @@
           "kod_webu_bez_portu": 5
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "typy": "TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/techTreeView.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/techTreeView.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "typy": "src/ui/techTreeView.ts: TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
+          "kod_portu_lokalny": "src/ui/techTreeView.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -10431,9 +10431,9 @@
           "kod_webu_bez_portu": 6
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/cityUxFrame.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/cityUxFrame.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "kod_portu_lokalny": "src/ui/cityUxFrame.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -10538,8 +10538,8 @@
           "kod_webu_bez_portu": 1
         },
         "uzasadnienia": {
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "importy": "src/ui/civBrandDisplay.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "kod_portu_lokalny": "src/ui/civBrandDisplay.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -10585,9 +10585,9 @@
           "kod_webu_bez_portu": 5
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/entityCards/registry.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/entityCards/registry.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "kod_portu_lokalny": "src/ui/entityCards/registry.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -10712,8 +10712,8 @@
           "kod_webu_bez_portu": 1
         },
         "uzasadnienia": {
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "importy": "src/ui/icons/brandAssets.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "kod_portu_lokalny": "src/ui/icons/brandAssets.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -10768,9 +10768,9 @@
           "kod_portu_lokalny": 2
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania."
+          "komentarze": "src/ui/leaderPortraits.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/leaderPortraits.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "kod_portu_lokalny": "src/ui/leaderPortraits.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby)."
         }
       },
       "onlyPort": [
@@ -10835,9 +10835,9 @@
           "kod_webu_bez_portu": 2
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/perfReport.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/perfReport.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "kod_portu_lokalny": "src/ui/perfReport.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -10973,9 +10973,9 @@
           "kod_webu_bez_portu": 1
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "komentarze": "src/ui/power-labels.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/power-labels.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "kod_portu_lokalny": "src/ui/power-labels.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -11081,10 +11081,10 @@
           "kod_portu_lokalny": 4
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "typy": "TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania."
+          "komentarze": "src/ui/sceneTimingReport.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/sceneTimingReport.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "typy": "src/ui/sceneTimingReport.ts: TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
+          "kod_portu_lokalny": "src/ui/sceneTimingReport.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby)."
         }
       },
       "onlyPort": [
@@ -11213,8 +11213,8 @@
           "kod_webu_bez_portu": 1
         },
         "uzasadnienia": {
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
+          "importy": "src/ui/techUnlockParse.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "kod_portu_lokalny": "src/ui/techUnlockParse.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
           "kod_webu_bez_portu": "KOD WEBU BEZ ODPOWIEDNIKA W PORCIE: pojedyncze linie web (warunki, return, wywołania) nieobecne w porcie. Mechanizm nie został potwierdzony w tym przebiegu; linie są na liście kandydatów K4 (plik:linia web)."
         }
       },
@@ -11259,9 +11259,9 @@
           "kod_portu_lokalny": 2
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania."
+          "komentarze": "src/ui/uiParams.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/uiParams.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "kod_portu_lokalny": "src/ui/uiParams.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby)."
         }
       },
       "onlyPort": [
@@ -11317,11 +11317,11 @@
           "kod_webu_bez_portu": 96
         },
         "uzasadnienia": {
-          "komentarze": "KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
-          "importy": "IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
-          "typy": "TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
-          "kod_portu_lokalny": "KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera), bo web czerpie je z modułów logiki zakazanych w src/. Ta bramka liczy różnicę linii, nie porównuje zachowania.",
-          "kod_webu_bez_portu": "MINIATURA Z RUST (udokumentowane: P5.2 D-UI-3 w nagłówku portu): web renderuje model three.js (buildUnitModel), port wstawia obraz z controller/unitThumbnails albo pusty placeholder 80x80, gdy dostawca zwraca null (atrapa MOCK). Różnica widoczna dla gracza; zgłoszona jako kandydat K4 do właściwego działu."
+          "komentarze": "src/ui/unitMiniPreview.ts: KOMENTARZE: różnice tylko w komentarzach i JSDoc: port dopisuje odwołania do P5.x/REPIN/pinów web, a komentarze web do usuniętego kodu nie są przepisane. Komentarze nie są kodem wykonywalnym.",
+          "importy": "src/ui/unitMiniPreview.ts: IMPORTY: web importuje z game/*, render/*, data/*, units/*, three albo audio/* (zakaz check-no-logic-imports w src/); port importuje typy z viewmodel/types, katalog z controller/* albo lokalne moduły. Wyłączenie dotyczy różnicy linii importów, nie ich użycia.",
+          "typy": "src/ui/unitMiniPreview.ts: TYPY: interface i type z web (typy z game/* i data/*) zastąpione typami DTO z viewmodel/types albo lokalnymi aliasami; kształt danych podaje Rust (DTO), a nie logika web.",
+          "kod_portu_lokalny": "src/ui/unitMiniPreview.ts: KOD PORTU LOKALNY: linie kodu dopisane w porcie, których web nie ma w tym pliku (lokalne stałe, helpery, odczyt pól DTO, wywołania kontrolera). Bramka liczy różnicę linii, nie porównuje zachowania; konkretny mechanizm dla tego pliku nie był sprawdzany (klasa ≤40 linii, bez próby).",
+          "kod_webu_bez_portu": "MINIATURA 3D, PRÓBA 20 z 96 (seed 11): wszystkie 20 linii należy do renderera 3D z weba (ensureGl, placeCamera, buildUnitModel, scene/renderer, SKY, MODEL_CENTER_Y, dispose, puste linie w tym bloku); port nie ma three ani sceny (0 trafień w kodzie, jedyny trafień to komentarz nagłówka 4-8). Mechanizm potwierdzony: port wstawia obraz z controller/unitThumbnails albo pusty placeholder 80x80 (atrapa MOCK). Różnica widoczna dla gracza, więc wszystkie 96 linii to KANDYDAT-K4 (k4-kandydaci.txt), nie UDOKUMENTOWANE."
         }
       },
       "onlyPort": [
