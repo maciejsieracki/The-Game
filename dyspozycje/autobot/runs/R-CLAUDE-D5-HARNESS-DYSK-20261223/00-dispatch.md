@@ -42,3 +42,6 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK — ROZSTRZYGNIĘCIE K1 (2026-12-23, runda 2/5 trwa)
+K1 (tylko coreutils/findutils) i K3 (wykrycie blokady .cargo-lock) się wykluczały: bez flock nie da się wykryć trwającej kompilacji. To sprawa techniczna (R-PROC §10), a błąd był w dispatchu. K1 brzmi teraz: bash, coreutils, findutils oraz flock z util-linux; brak flock → skrypt niczego nie usuwa i kończy się czytelnym błędem. Pozostałe kryteria bez zmian. Rundę kończy Final Control (start: final-control).
