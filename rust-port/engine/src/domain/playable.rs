@@ -36,7 +36,8 @@ use super::unit_replace_cost::ReplaceUnitProgress;
 use super::unit_replace_defs::production_replace_defs_for_civ;
 use super::unit_replace_wiring::{replace_unit_wired, ReplaceCity, ReplaceUnitDef};
 use super::victory::{
-    check_victory, VictoryInput, VictoryMode, VictoryResult, OSTATNIA_EPOKA_GRY_V1,
+    check_victory, victory_mode_from_web, VictoryInput, VictoryKind, VictoryMode, VictoryResult,
+    OSTATNIA_EPOKA_GRY_V1,
 };
 use super::war_turn_state::WarTurnState;
 use super::{events::*, CityId, OwnerRef, PlayerId, PositionDto, UnitId};
@@ -124,6 +125,8 @@ pub struct StartGameParams {
     pub epoch_id: String,
     pub difficulty: String,
     pub map_size: String,
+    /// Web alias `rivals` (main.ts:44440). Missing or 0 is falsy in the web, so it is resolved in `normalized`.
+    #[serde(default)]
     pub rivals: u16,
     pub speed: String,
     pub world_type: String,
@@ -138,6 +141,8 @@ pub struct StartGameParams {
     pub map_detail_quality_label: String,
     pub map_detail_quality: String,
     pub civ_types_count: u16,
+    /// Web `cityStatesCount`. Missing or 0 is falsy in the web, so `normalized` falls back to `rivals`.
+    #[serde(default)]
     pub city_states_count: u16,
     pub world_density: PlayableWorldDensity,
     pub world_density_labels: PlayableWorldDensity,
@@ -225,14 +230,38 @@ impl Default for StartGameParams {
 
 impl StartGameParams {
     fn normalized(self) -> Self {
+        let city_states_count = self.resolved_city_states_count();
         Self {
             seed: if self.seed == 0 {
                 DEFAULT_SEED
             } else {
                 self.seed
             },
+            city_states_count,
             ..self
         }
+    }
+
+    /// Web `_menuCityStates` (main.ts:44436-44442): `cityStatesCount || parseInt(rivals) || default(mapSize)`,
+    /// then the generator clamp. `cityStateDifficultyOverride === 'off'` forces 0 regardless of the others.
+    fn resolved_city_states_count(&self) -> u16 {
+        if self.advanced.city_state_difficulty_override.as_deref() == Some("off") {
+            return 0;
+        }
+        let map_size = if self.map_size.is_empty() {
+            "Standardowy"
+        } else {
+            self.map_size.as_str()
+        };
+        let raw = if self.city_states_count != 0 {
+            self.city_states_count
+        } else if self.rivals != 0 {
+            self.rivals
+        } else {
+            default_city_states_count(map_size)
+        };
+        let clamped = super::mapgen::params::clamp_miasta_panstwa_count(f64::from(raw), false);
+        u16::try_from(clamped).unwrap_or(u16::MAX)
     }
 
     fn validate(&self) -> Result<(), PlayableError> {
@@ -2492,7 +2521,10 @@ impl PlayableGame {
             gracz_era: era,
             ostatnia_epoka: OSTATNIA_EPOKA_GRY_V1,
         };
-        Ok(victory_turn_decision(&input))
+        Ok(victory_turn_decision_for_mode(
+            &input,
+            &state.params.advanced.victory_mode,
+        ))
     }
 
     fn enqueue_turn_phases(&mut self, turn: u32) {
@@ -2765,14 +2797,24 @@ pub struct VictoryTurnInput {
 /// P6-ZWYCIESTWO-WIRING: decyzja warunkow zwyciestwa/porazki po turze. Zwraca (nowa flaga, wynik `checkVictory`).
 /// Nowa flaga = zapamietana albo gracz ma miasto teraz (pin: `Set.has` po dopisaniu miasta przy zalozeniu).
 /// Pin (main.ts:43479): `_menuAdvanced?.victoryMode ?? 'moc_i_dominacja'`. Brak menu w Rust (UI poza zakresem),
-/// wiec zawsze domyslny tryb pina. Rakieta zawsze false (pin nigdzie nie ustawia `rakietaWystrzelona`), wiec
-/// nauka pozostaje nieosiagalna przy `NAUKA_WYMAGA_RAKIETY`. `wszystkieTechZbadane` = false bez wplywu na wynik.
+/// wiec ta funkcja zawsze uzywa domyslnego trybu pina (sesja: [`victory_turn_decision_for_mode`]).
+/// Rakieta zawsze false (pin nigdzie nie ustawia `rakietaWystrzelona`), wiec nauka pozostaje nieosiagalna przy `NAUKA_WYMAGA_RAKIETY`. `wszystkieTechZbadane` = false bez wplywu na wynik.
 pub fn victory_turn_decision(input: &VictoryTurnInput) -> (bool, Option<VictoryResult>) {
+    victory_turn_decision_for_mode(input, "moc_i_dominacja")
+}
+
+/// Same decision as [`victory_turn_decision`], with the mode taken from `params.advanced.victory_mode`
+/// (web `_menuAdvanced?.victoryMode ?? 'moc_i_dominacja'`, main.ts:43479). An unknown string is not one of the
+/// three web modes, so it allows neither dominance nor science (victory.ts:61-70); defeat still applies.
+pub fn victory_turn_decision_for_mode(
+    input: &VictoryTurnInput,
+    victory_mode: &str,
+) -> (bool, Option<VictoryResult>) {
     let flag = input.flaga_zapisana || input.city_owner_ids.contains(&input.gracz);
-    let victory_input = VictoryInput {
+    let victory_input = |mode: VictoryMode| VictoryInput {
         city_owner_ids: input.city_owner_ids.clone(),
         gracz: input.gracz,
-        victory_mode: Some(VictoryMode::MocIDominacja),
+        victory_mode: Some(mode),
         potega_gracza: Some(input.potega_gracza),
         potegi_wszystkich: Some(input.potegi_wszystkich.clone()),
         gracz_era: Some(input.gracz_era),
@@ -2783,7 +2825,13 @@ pub fn victory_turn_decision(input: &VictoryTurnInput) -> (bool, Option<VictoryR
         nauka_ukonczona: None,
         gracz_kiedys_mial_miasto: Some(flag),
     };
-    (flag, check_victory(&victory_input))
+    let result = match victory_mode_from_web(victory_mode) {
+        Some(mode) => check_victory(&victory_input(mode)),
+        // `Moc` blocks dominance; the science result is dropped because an unknown mode also blocks science.
+        None => check_victory(&victory_input(VictoryMode::Moc))
+            .filter(|result| result.rodzaj != VictoryKind::Nauka),
+    };
+    (flag, result)
 }
 
 /// P6-ZWYCIESTWO-WIRING: moc (`objectivePowerForOwner`) wszystkich wlascicieli i epoka gracza do warunkow

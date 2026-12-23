@@ -67,6 +67,17 @@ pub fn victory_mode_allows_moc(mode: Option<VictoryMode>) -> bool {
     )
 }
 
+/// Maps the web `victoryMode` string (`game/victory.ts:56-59`, `main.ts:43479`) to [`VictoryMode`].
+/// Returns `None` for any other string; the web predicates then allow neither dominance nor science.
+pub fn victory_mode_from_web(value: &str) -> Option<VictoryMode> {
+    match value {
+        "moc" => Some(VictoryMode::Moc),
+        "dominacja" => Some(VictoryMode::Dominacja),
+        "moc_i_dominacja" => Some(VictoryMode::MocIDominacja),
+        _ => None,
+    }
+}
+
 /// Rodzaj zwyciestwa/porazki (`VictoryResult.rodzaj` w pinie).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
