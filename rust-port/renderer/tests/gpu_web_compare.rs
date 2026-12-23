@@ -46,6 +46,12 @@
 //! - `hills`: improvements on `Wzgorza` hexes without terraces
 //!   (`keepsReliefUnderImprovement`, `preservesHillRelief`).
 //!
+//! Scenes of R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223 (all with ROI):
+//! - `wonders` / `wonders_b` / `wonders_c` / `wonders_d`: the 19 world wonders of pin
+//!   `wonders.json` plus one ruin (`WONDERS`), 5 per scene on flat hexes 2
+//!   apart, closer camera, web `WonderRenderer.sync` (`scene.json` `wonders`), Rust
+//!   `WonderRenderer::sync` → `gpu::wonder_batches`.
+//!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
 //! scenes).
@@ -732,7 +738,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -810,6 +816,122 @@ fn preserves_hill_relief(layers: &[String]) -> bool {
                 "bydlo" | "owce" | "lama" | "kamieniolom" | "tartak" | "oboz_lowiecki" | "kopalnia"
             ) || k.starts_with("kopalnia_")
         })
+}
+
+/// World wonders of the `wonders` / `wonders_b` / `wonders_c` scenes
+/// (R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223): `(wonderId, ownerId, ruin)`.
+/// Pin `07d2fbd72`: `wonders.json` `cuda` = 19 active wonders, each with a
+/// model in `buildWonderModel` (`wonderModels.ts:449-470`, `WONDER_MODEL_IDS`
+/// `:487-492`); the `default` arm is only reached by the inactive
+/// `parkowane_epoka4plus` ids, which are never placed. `main.ts:4205-4210`
+/// (`placedWonderSnapshot`) also places ruins (`wonderIsRuin`), so one ruin
+/// (`grey`, `wonderModels.ts:17-26`) is shown. The owner banner colour comes
+/// from the default `OWNER_COLORS` (the game passes `civColorFn`; same
+/// geometry, only the colour value differs). Split into four scenes of 5 on
+/// hexes 2 apart ([`wonder_hexes`]) under a closer camera ([`WONDER_ZOOM`])
+/// so every model is large enough for its ROI.
+const WONDERS: [(&str, i32, bool); 20] = [
+    ("piramidy", 0, false),
+    ("wielka_stela", 1, false),
+    ("wiszace_ogrody", 2, false),
+    ("wyrocznia", 3, false),
+    ("roquepertuse", 4, false),
+    ("stupa_sanchi", 5, false),
+    ("petra", 6, false),
+    ("hamonga", 7, false),
+    ("kolos", 0, false),
+    ("osada_aschaffenburg", 1, false),
+    ("ziggurat", 2, false),
+    ("mundo_perdido", 3, false),
+    ("terakotowa_armia", 4, false),
+    ("koloseum", 5, false),
+    ("dur_sharrukin", 6, false),
+    ("brama_narodow", 7, false),
+    ("palac_weiyang", 0, false),
+    ("yerkapi", 1, false),
+    ("posag_peruna", 2, false),
+    ("koloseum", 3, true),
+];
+
+/// The wonders of one wonder scene (`None` for any other scene).
+fn wonder_scene_items(scene: &str) -> Option<&'static [(&'static str, i32, bool)]> {
+    match scene {
+        "wonders" => Some(&WONDERS[0..5]),
+        "wonders_b" => Some(&WONDERS[5..10]),
+        "wonders_c" => Some(&WONDERS[10..15]),
+        "wonders_d" => Some(&WONDERS[15..]),
+        _ => None,
+    }
+}
+
+/// Camera distance of the wonder scenes relative to [`object_camera`] (whose
+/// `OBJECT_ZOOM` frames 3-4 small objects 3 hexes apart).
+const WONDER_ZOOM: f64 = 0.7;
+
+/// `n` flat land hexes (meadow / plains) at least 2 apart, nearest the map
+/// centre (deterministic), for the wonder scenes.
+fn wonder_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
+    let (w, h) = (
+        i32::try_from(full.view.width).unwrap(),
+        i32::try_from(full.view.height).unwrap(),
+    );
+    let mut cand: Vec<(i32, i32)> = Vec::new();
+    for r in 2..h - 2 {
+        for q in 2..w - 2 {
+            let t = full.terrain[usize::try_from(r * w + q).unwrap()];
+            if matches!(t, vm::Terrain::Laka | vm::Terrain::Rownina) && q != 11 {
+                cand.push((q, r));
+            }
+        }
+    }
+    let (cq, cr) = (w / 2, h / 2);
+    cand.sort_by_key(|(q, r)| ((q - cq).abs() + (r - cr).abs(), *r, *q));
+    let mut out: Vec<(i32, i32)> = Vec::new();
+    for c in cand {
+        if out
+            .iter()
+            .all(|o| (o.0 - c.0).abs().max((o.1 - c.1).abs()) >= 2)
+        {
+            out.push(c);
+            if out.len() == n {
+                break;
+            }
+        }
+    }
+    assert_eq!(out.len(), n, "fixture: {n} flat hexes for wonders");
+    out
+}
+
+/// `WonderRenderer.sync` (`wonderRenderer.ts:71-112`) of `items` on `hexes`
+/// (default `ownerColorFn`, all visible) → `wonder_batches`.
+fn wonder_scene_batches(
+    full: &fixture::FullMap,
+    items: &[(&str, i32, bool)],
+    hexes: &[(i32, i32)],
+) -> Vec<MeshBatch> {
+    use civ_renderer::models::wonders::{PlacedWonder, WonderRenderOptions, WonderRenderer};
+    let w = i32::try_from(full.view.width).unwrap();
+    let grid = (0..full.terrain.len()).map(|i| {
+        let i32i = i32::try_from(i).unwrap();
+        (
+            HexCoord::new(i32i % w, i32i / w),
+            civ_renderer::view::convert::terrain(full.terrain[i]),
+        )
+    });
+    let mut r = WonderRenderer::new(grid);
+    let placed: Vec<PlacedWonder> = items
+        .iter()
+        .zip(hexes)
+        .map(|(&(id, owner_id, ruin), &(q, r))| PlacedWonder {
+            wonder_id: id.to_owned(),
+            q,
+            r,
+            owner_id,
+            ruin,
+        })
+        .collect();
+    r.sync(&placed, WonderRenderOptions::default());
+    civ_renderer::gpu::wonder_batches(&r)
 }
 
 /// Barbarian camps of the `camps` scene (`barbCamps`, `syncCampMeshes`).
@@ -1224,6 +1346,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         flat_hexes(&full, map_object_count(&scene))
     } else if scene == "camps" {
         flat_hexes(&full, CAMP_COUNT)
+    } else if let Some(items) = wonder_scene_items(&scene) {
+        wonder_hexes(&full, items.len())
     } else if scene == "coast" {
         coast_hexes(&full, 3)
     } else if scene == "selection" {
@@ -1255,7 +1379,11 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let (cam, cam_json) = if focus.is_empty() {
         (camera(map_w, map_h), None)
     } else {
-        let (c, j) = object_camera(map_w, map_h, &focus);
+        let (mut c, mut j) = object_camera(map_w, map_h, &focus);
+        if wonder_scene_items(&scene).is_some() {
+            c.cam_dist *= WONDER_ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
         (c, Some(j))
     };
     let mut clear = BACKGROUND.map(|v| f64::from(v) / 255.0);
@@ -1461,6 +1589,24 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         };
         object_batches = objs.len();
         assert!(object_batches > 0 || drop_object, "camps drawn");
+        batches.extend(objs);
+    }
+    if let Some(items) = wonder_scene_items(&scene) {
+        let all = wonder_scene_batches(&full, items, &focus);
+        scene_json = serde_json::json!({
+            "wonders": items.iter().zip(&focus).map(|(&(id, owner, ruin), &(q, r))| serde_json::json!({
+                "wonderId": id, "q": q, "r": r, "ownerId": owner, "ruin": ruin
+            })).collect::<Vec<_>>(),
+            "roi": object_rois(&all, &focus, &cam, "wonder"),
+            "camera": cam_json.clone().expect("wonders camera"),
+        });
+        let objs = if drop_object {
+            wonder_scene_batches(&full, &items[1..], &focus[1..])
+        } else {
+            all
+        };
+        object_batches = objs.len();
+        assert!(object_batches > 0, "wonders drawn");
         batches.extend(objs);
     }
     if scene == "coast" {

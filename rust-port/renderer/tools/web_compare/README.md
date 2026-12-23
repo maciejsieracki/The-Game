@@ -416,3 +416,40 @@ object in every ROI scene; the dropped cloud of `clouds` stays masked
 `selection` / high negative, ROI `route` (not the dropped ring) 0.8837 →
 0.9018 (54 → 69 windows), i.e. the old FAIL there came from skipped windows
 on the light route edge, not from the drop.
+
+## Wonder scenes (R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223)
+
+Inventory, pin `07d2fbd72`: `gra/data/wonders.json` `cuda` = 19 active
+wonders; every id has a model in `buildWonderModel`
+(`gra/src/render/wonderModels.ts:449-470`, `WONDER_MODEL_IDS` `:487-492`),
+placed by `WonderRenderer.sync` (`wonderRenderer.ts:71-112`) from
+`syncWonderRender` (`main.ts:4315-4318`, `placedWonderSnapshot` `:4205-4210`
+with `ruin` from `wonderIsRuin`). The `default` arm (cylinder + cone) is only
+reached by the 5 inactive `parkowane_epoka4plus` ids, which are never placed.
+Rust: `models::wonders` (`build_wonder_model`, `WonderRenderer`, 19 shapes +
+`Default`, bit-exact object graphs in `tests/wonders_web_parity.rs`) →
+`gpu::wonder_batches`. Missing / different before this topic: none found
+(measurement below; no renderer change).
+
+Four ROI scenes, 5 wonders each on flat hexes 2 apart (`wonder_hexes`), the
+object camera at `WONDER_ZOOM` 0.7 of its distance; `scene.json` `wonders`
+(`{wonderId, q, r, ownerId, ruin}`) → web `new WonderRenderer(scene,
+map).sync(sc.wonders)` (default `OWNER_COLORS`; the game passes
+`civColorFn`, same banner geometry). Order: `wonders` piramidy / wielka_stela
+/ wiszace_ogrody / wyrocznia / roquepertuse; `wonders_b` stupa_sanchi / petra
+/ hamonga / kolos / osada_aschaffenburg; `wonders_c` ziggurat / mundo_perdido
+/ terakotowa_armia / koloseum / dur_sharrukin; `wonders_d` brama_narodow /
+palac_weiyang / yerkapi / posag_peruna / koloseum (ruin), on hexes
+10,8 / 12,10 / 12,5 / 15,7 / 10,10. One ROI per wonder; negative test
+(`WEB_COMPARE_DROP_OBJECT=1`): the first wonder left out of the Rust frame.
+
+| scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result | negative (failing ROI) |
+|---|---|---|---|---|---|
+| `wonders` | medium | 0.11 / 0.15 / 0.9913 | wonder@10,10 0.26 / 0.51 / 0.9841 | PASS | wonder@10,8 SSIM 0.5849 → FAIL (rc 1) |
+| `wonders` | high | 0.65 / 0.04 / 0.9828 | wonder@10,10 3.64 / 0.22 / 0.9348 | PASS | — |
+| `wonders_b` | medium | 0.12 / 0.16 / 0.9913 | wonder@10,10 0.37 / 0.72 / 0.9759 | PASS | wonder@10,8 SSIM 0.4178 → FAIL (rc 1) |
+| `wonders_b` | high | 0.61 / 0.04 / 0.9836 | wonder@10,10 1.88 / 0.28 / 0.9658 | PASS | — |
+| `wonders_c` | medium | 0.12 / 0.15 / 0.9910 | wonder@12,10 0.41 / 0.08 / 0.9775 | PASS | wonder@10,8 SSIM 0.6348 → FAIL (rc 1) |
+| `wonders_c` | high | 0.57 / 0.03 / 0.9837 | wonder@15,7 2.77 / 0.00 / 0.9506 | PASS | — |
+| `wonders_d` | medium | 0.11 / 0.15 / 0.9912 | wonder@12,5 0.13 / 0.22 / 0.9684 | PASS | wonder@10,8 SSIM 0.6444 → FAIL (rc 1) |
+| `wonders_d` | high | 0.58 / 0.04 / 0.9834 | wonder@10,10 2.18 / 0.00 / 0.9466 | PASS | — |
