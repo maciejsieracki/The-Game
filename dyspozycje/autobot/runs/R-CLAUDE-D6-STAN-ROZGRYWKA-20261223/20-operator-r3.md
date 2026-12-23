@@ -16,7 +16,7 @@ ZARZUT 9 (K1, wiersz 11): PRZYJMUJĘ.
 - Wiersz 10 uzupełniony o `:705-706` i prefiks `game/`. Odczyt sprawdzony: Rust z drzewa bazy `5aa0efdb9`, web przez `git show 07d2fbd72:gra/src/game/save.ts`.
 
 ZARZUT 10 (kolizja numerów): PRZYJMUJĘ, wariant legendy (bez przepisywania plików historycznych).
-- §0 (wiersz 9) rozstrzyga: „D6” w 10a–10c i 12 oznacza dział D6, z wyjątkiem czterech odwołań do repinu danych: `10c-operator-r1.md:11`, `:207`, `12-obrona-r1.md:11`, `:32`. Te cztery oznaczają DEC-10; DEC-6 nie istnieje.
+- §0 (wiersz 10) rozstrzyga: „D6” w 10a–10c i 12 oznacza dział D6, z wyjątkiem odwołań do repinu danych wymienionych w legendzie (DEC-10: `10b-operator-r1.md:133`, `10c-operator-r1.md:11`, `:111`, `:130`, `:207`, `12-obrona-r1.md:11`, `:32`). Korekta r3c: pierwotna lista „czterech odwołań” była niepełna. DEC-6 nie istnieje.
 - Czwarte odwołanie (`12-obrona-r1.md:11`, „zakres nieznany: D6”) nie było na liście zarzutu; dopisane, bo ma tę samą kolizję.
 - Pozostałe „D6” w 10a–10c i 12 (np. `10a-operator-r1.md:1`, `10b-operator-r1.md:3`, `10c-operator-r1.md:1`) to dział D6 i zostają bez zmian.
 - Historyczne „D7”, „D8”, „D9” odpowiadają DEC-7, DEC-8, DEC-9 (zgodnie z §3).

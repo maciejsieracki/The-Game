@@ -64,7 +64,7 @@ Poza listą FC r3:
 | 2 | B4-B: `end_map_siege` jak web oraz limit miast AI | siege_battle_apply, ai_turn_exec | mały, 60-120 | `end_map_siege`: brak. Limit miast: bez skutku w grze przed 17d/17e (AI zakłada miasto tylko ze źródłem o ludności ≥ 3, D/ai_turn_exec.rs:263; miasta startują z 1, D/playable.rs:461; ludność nie rośnie, 10c §2) |
 | 3 | B4-C: zdobycie AI-AI i zwykły auto-pokój | city_capture_apply, war_turn_declare | średni, 200-300 | B4-A |
 | 4 | B4-D: szturm AI na obronione miasto | ai_auto_siege, siege_battle_apply | średni, 250-400 | B4-A; dla AI-AI także B4-C |
-| 5 | B4-E: producent OBU kluczy kontaktu (zapis w parach `[człowiek, [id]]` pod `diplomaticContactEstablished` dla planisty i pod `diplomaticallyDiscoveredOwners` dla fazy wojny, Z5) | nowy moduł, turn_war_pipeline, overlays | mały/średni, 120-200 | widoczność gracza (D7 w 13 dla zakresu) |
+| 5 | B4-E: producent OBU kluczy kontaktu (zapis w parach `[człowiek, [id]]` pod `diplomaticContactEstablished` dla planisty i pod `diplomaticallyDiscoveredOwners` dla fazy wojny, Z5) | nowy moduł, turn_war_pipeline, overlays | mały/średni, 120-200 | widoczność gracza (VIS-1, 13 §3, bez DEC) |
 | 6 | B4-F: podłączenie forcedWar | turn_war_pipeline, war_turn_forced, war_turn_declare | średni, 250-400 | B4-A, B4-E |
 | 7 | B4-G: decideAIDiplomacy, w 2-3 częściach (pokój i wojna; trybut; sojusz i handel) | nowy moduł, turn_war_pipeline | duży, 800+ | B4-A, B4-E |
 | 8 | B4-H: decideDefensiveCopyTurn | nowy moduł, ai_turn_exec | duży, 400-600 | ekonomia miast dla zakupów |
