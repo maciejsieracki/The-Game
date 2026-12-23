@@ -62,3 +62,10 @@ DECYZJA-1 (zarzut 1, K1): inwentaryzacja tego tematu obejmuje allow.json i liter
 DECYZJA-2 (zarzut 6, K4): teksty zostające po polsku do odświeżenia widoku od początku należą do pozycji 23 (dispatch, K4). 83 wyjątki „stale” zaakceptowane, bo są jawne i mają powód. Bez zmian w main.ts.
 DECYZJA-3 (zarzuty 3 i 4): helper stockResourceText i przekierowanie trzech modułów zaakceptowane jako rozszerzenie zakresu: w PL zwraca etykietę z DTO, więc nie zmienia tekstu polskiego. Zmiana licznika wyłączeń 946→948 zaakceptowana (dwa importy, z uzasadnieniem).
 Nie są podstawą do FAIL: brak przeglądu pozostałych DTO, liczba wyjątków „stale”, trailer commitów.
+
+## DOPISEK 2026-12-23 17:07 UTC — rozstrzygnięcia działu po Operatorze r5 (R-PROC §10)
+
+DECYZJA-4 (D2): allowlista obejmuje tools/verify-repin-r4-exclusions.test.mjs (jedna asercja liczby 946→948).
+DECYZJA-5 (K4): 86 wyjątków „stale” (83 + 3 nowe sceny) zaakceptowane na zasadach DECYZJI-2.
+DECYZJA-6 (D1, §9 poz. 6a): wymóg dowodu z przeglądarki stosujemy, nie zmieniamy klasyfikacji. Evaluator r5 renderuje w prawdziwym Chromium przez Playwright (/opt/node-tools, przeglądarka z /opt/pw-browsers, nic nie instalować) sceny harnessu i18n ze zmienionymi tekstami, w EN i PL, deviceScaleFactor 2, i zapisuje PNG w /tmp/claude-0/s/978716030049/scratchpad/teksty-ui-b-zrzuty/ (nazwa: scena-język.png). Na obrazach sprawdza brak polskich tekstów w EN i brak uciętych lub nachodzących napisów. Final Control ogląda te PNG i powtarza co najmniej dwie sceny samodzielnie. Dowód nietautologiczności: mutacje harnessu 20/20 oraz jedna mutacja pokazana na zrzucie. Dział dołącza PNG do runs/. Moduły nieosiągalne z main.ts opisać jako niewidoczne dziś w aplikacji.
+To jest runda 5, ostatnia: Evaluator i Final Control oceniają stan kodu; uwagi wyłącznie do tekstu raportów podają jako noty, bez FAIL.
