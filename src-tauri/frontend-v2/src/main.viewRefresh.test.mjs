@@ -35,7 +35,8 @@ test('the start screen is inert while the wizard is open; cancelling releases it
   assert.ok(app.$('[data-testid="language-select"]').closest('[inert]'), 'przełącznik języka jest pod blokadą');
 
   // Fokus poza przyciskiem „Nowa gra” (jsdom nie odbiera fokusu elementom inert; w przeglądarce robi to Chromium,
-  // patrz run-i18n-wizard.mjs): anulowanie ma go przenieść z powrotem na przycisk, który otworzył kreator.
+  // runner run-i18n-wizard.mjs usunięty z diffu r3, dostępny w historii commita 0222a4928): anulowanie ma go przenieść
+  // z powrotem na przycisk, który otworzył kreator.
   app.$('[data-testid="language-select"]').focus();
   const config = app.flow();
   config.onCancel();
