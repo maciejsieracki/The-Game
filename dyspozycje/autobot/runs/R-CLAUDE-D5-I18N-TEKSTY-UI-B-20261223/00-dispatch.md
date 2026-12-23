@@ -45,3 +45,13 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK 2026-12-23 14:15 UTC — runda 2 (rozstrzygnięcie działu, R-PROC §10)
+
+BLOCK z rundy 1 nie wskazuje żadnej przeszkody zewnętrznej: zakres był duży, ale wykonalny. Podziału na osobne tematy nie ma. Kolejność pracy w rundzie 2:
+1. Skaner: skrypt (poza repo albo jako rozszerzenie tools/i18n-visible-text*) wypisujący wszystkie literały tekstowe z src/** (AST przez typescript z node_modules, nie grep), z plik:linia i kontekstem użycia. Kandydaci: literały z polskimi znakami, literały równe wartościom z locales/pl oraz literały w pozycjach renderowanych (textContent, innerHTML, title, aria-label, el(...), szablony HTML), także bez polskich znaków (np. „Hunowie”).
+2. Klasyfikacja a/b/c każdego kandydata po deduplikacji, w pliku TSV w runs/<ID>/ (plik, linia, tekst, klasa, miejsce użycia). Liczby per klasa z tego pliku. Reguły zbiorcze są dozwolone, jeśli reguła jest zapisana i sprawdzona próbą 20 wierszy.
+3. Klasa c → Fluent PL i EN. Znane na pewno: diplomacyPanel.ts:207–210 (Hunowie, Chińczycy, Grecy, Egipcjanie; wzorzec Sparty z linii 206). Najpierw sprawdź, czy te nazwy nie mają już kluczy w data.ftl.
+4. Bramka i18n-visible-text rozszerzona tak, żeby łapała kandydatów bez polskich znaków w pozycjach renderowanych; fałszywe trafienia jako jawne wyjątki a albo b z miejscem użycia.
+5. K3, K4, K5, K6 jak w dispatchu.
+Status BLOCK tylko przy przeszkodzie, której nie da się usunąć w allowliście, z jej nazwą. Duży zakres nie jest blokadą. Jeśli klasa c przekroczy ok. 80 tekstów, obowiązuje reguła całych ekranów z dispatchu.
