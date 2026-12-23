@@ -7,6 +7,14 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_wire_war_siege_aiai_peace.rs"]
+mod p6_wire_war_siege_aiai_peace;
+#[path = "../p6_wire_war_siege_aiai_seq.rs"]
+mod p6_wire_war_siege_aiai_seq;
+#[path = "../p6_wire_war_state_owner.rs"]
+mod p6_wire_war_state_owner;
+#[path = "../p6_wire_war_stores.rs"]
+mod p6_wire_war_stores;
 #[path = "../p6_wire_war_view.rs"]
 mod p6_wire_war_view;
 #[path = "../p6_zapis_era_zapisu.rs"]
@@ -49,6 +57,10 @@ mod playable_mapgen_d1b;
 mod playable_slice;
 #[path = "../playable_speed_tempo.rs"]
 mod playable_speed_tempo;
+#[path = "../r3d_bitwa_dto_kontrakt.rs"]
+mod r3d_bitwa_dto_kontrakt;
+#[path = "../r3d_ruch_sciezka_kontrakt.rs"]
+mod r3d_ruch_sciezka_kontrakt;
 #[path = "../recruitment.rs"]
 mod recruitment;
 #[path = "../resource_production.rs"]
@@ -75,6 +87,8 @@ mod tile_yield_view;
 mod trade;
 #[path = "../turn_economy.rs"]
 mod turn_economy;
+#[path = "../unit_card_web_vectors.rs"]
+mod unit_card_web_vectors;
 #[path = "../unit_epoch.rs"]
 mod unit_epoch;
 #[path = "../ustaw_jakosc_a_save.rs"]

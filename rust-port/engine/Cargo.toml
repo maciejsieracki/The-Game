@@ -30,6 +30,10 @@ name = "ai_turn"
 path = "tests/ai_turn.rs"
 
 [[test]]
+name = "bridge_contract"
+path = "tests/bridge_contract.rs"
+
+[[test]]
 name = "p4_1j_general_target_vectors"
 path = "tests/p4_1j_general_target_vectors.rs"
 
@@ -136,6 +140,10 @@ path = "tests/p6_zapis_migracje_snapshot_load.rs"
 [[test]]
 name = "parity_suite"
 path = "tests/parity_suite.rs"
+
+[[test]]
+name = "r3d_sejw_stan_3d"
+path = "tests/r3d_sejw_stan_3d.rs"
 
 [[test]]
 name = "replay"

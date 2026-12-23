@@ -7,6 +7,14 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_m14_work.rs"]
+mod p6_m14_work;
+#[path = "../p6_m15_roads.rs"]
+mod p6_m15_roads;
+#[path = "../p6_m16_divergence.rs"]
+mod p6_m16_divergence;
+#[path = "../p6_m16_doc.rs"]
+mod p6_m16_doc;
 #[path = "../p6_m16_gallery.rs"]
 mod p6_m16_gallery;
 #[path = "../p6_m16_qualifier.rs"]
@@ -95,11 +103,3 @@ mod p6_repin_armia_follow_auto_merge;
 mod p6_repin_autoimpr_terrain;
 #[path = "../p6_repin_b2_production.rs"]
 mod p6_repin_b2_production;
-#[path = "../p6_repin_b3_route.rs"]
-mod p6_repin_b3_route;
-#[path = "../p6_repin_b3_wealth.rs"]
-mod p6_repin_b3_wealth;
-#[path = "../p6_repin_b_ration_era.rs"]
-mod p6_repin_b_ration_era;
-#[path = "../p6_repin_b_recompute_era.rs"]
-mod p6_repin_b_recompute_era;
