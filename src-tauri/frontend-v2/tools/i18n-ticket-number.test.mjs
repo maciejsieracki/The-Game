@@ -127,6 +127,7 @@ const varsOf = (text) => [...text.matchAll(/\{ \$(\w+) \}/g)].map((m) => m[1]).s
 export function divergenceViolations(root = LOCALES, div = DIVERGENCE) {
   const out = [];
   for (const d of div.entries) {
+    if (d.kind === 'plural') continue; // odmiana liczebnika: tools/i18n-plural.test.mjs
     const where = `${d.lang}:${d.key}`;
     if (typeof d.reason !== 'string' || d.reason.trim().length < 40) out.push(`K4 ${where}: brak uzasadnienia`);
     if (d.lang !== 'pl') out.push(`K4 ${where}: odstępstwo dotyczy tylko pl (web jest po polsku)`);
