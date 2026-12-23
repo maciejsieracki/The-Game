@@ -27,6 +27,8 @@ const tsModule = process.env.TYPESCRIPT_MODULE ?? path.join(frontend, 'node_modu
 const ts = require(tsModule);
 
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unit-card-web-'));
+// Katalog roboczy (transpilacja weba) usuwany także przy błędzie: exit działa po throw i po normalnym końcu.
+process.on('exit', () => fs.rmSync(outDir, { recursive: true, force: true }));
 const seen = new Set();
 
 function show(rel) {

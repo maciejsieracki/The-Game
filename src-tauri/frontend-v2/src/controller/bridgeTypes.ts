@@ -163,8 +163,9 @@ export interface FieldPowerQueryDto {
 
 /**
  * `UnitCardDto` z mostu (camelCase, `deny_unknown_fields`): karta jednostki = wartości bojowe, odznaki, żywotność
- * i luki. Podzbiór `UnitCardDto` z `viewmodel/types.ts`: pól statusu, nazwy, właściciela i mocy pola most jeszcze
- * nie niesie (poza zakresem R3D-D3-KARTA; kandydaci D6).
+ * i luki. NIE jest podzbiorem `UnitCardDto` z `viewmodel/types.ts`: ma pole `gaps`, którego tam nie ma, a nie niesie
+ * pól `label`, `category`, `owner`, `power`, `status`, `displayName`, `buildingBonusLabel` (poza zakresem
+ * R3D-D3-KARTA; kandydaci D6).
  */
 export interface UnitCardBridgeDto {
   unitId: number;

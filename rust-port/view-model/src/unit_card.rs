@@ -98,7 +98,7 @@ pub struct UnitCardVitalsDto {
 /// * ten DTO ma pole, którego front nie zna: `gaps` (luki `GAP_*`, dziś `pancerzBonusProc`).
 ///
 /// Front nie dekoduje tego DTO do `UnitCardDto`: dekoder mostu używa `UnitCardBridgeDto` (`controller/bridgeTypes.ts`),
-/// który jest podzbiorem z dokładnie tymi kluczami. Dopełnienie `UnitCardDto` frontu to kandydaci D6, nie ten temat.
+/// który ma dokładnie te same klucze co ten DTO. Dopełnienie `UnitCardDto` frontu to kandydaci D6, nie ten temat.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct UnitCardDto {
