@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+/**
+ * mutate-i18n-panels.mjs — mutacje harnessu `harness:i18n:mutate` (K5: co najmniej 3 mutacje muszą go czerwienić).
+ *
+ * Każda mutacja działa na KOPII drzewa (`src/`, wejście harnessu, `locales/`) w katalogu tymczasowym;
+ * oryginał w repo nie jest ruszany. Podmiana musi trafić dokładnie raz (inaczej mutacja jest błędna).
+ * Oczekiwane: `i18n-panels.mjs --root <kopia>` kończy się kodem 1 (FAIL), nie 2 (błąd harnessu).
+ *
+ * Mutacje:
+ *   M1 usunięty klucz en           — locales/en/common.ftl: `language-label` (przełącznik języka na ekranie startowym);
+ *   M2 przełącznik bez odświeżenia — src/ui/languageSwitch.ts: refresh() nie czyta już podpisu (aplikacja go woła);
+ *   M3 tekst na sztywno po polsku  — src/ui/foundFirstCityPanel.ts: przycisk „Załóż miasto” jako literał PL.
+ */
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const FRONT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
+const REPO_LOCALES = resolve(FRONT, '../../locales');
+const RUNNER = fileURLToPath(new URL('./i18n-panels.mjs', import.meta.url));
+const ENTRY_REL = 'tools/dom-harness/i18n-panels-entry.ts';
+
+const MUTATIONS = [
+  {
+    id: 'M1',
+    title: 'usunięty klucz en (language-label)',
+    file: 'locales/en/common.ftl',
+    from: 'language-label = Language\n',
+    to: '',
+  },
+  {
+    id: 'M2',
+    title: 'przełącznik języka bez odświeżenia (caption nie czytany ponownie)',
+    file: 'src/ui/languageSwitch.ts',
+    from: "    caption.textContent = options.t('language-label');\n",
+    to: '',
+  },
+  {
+    id: 'M3',
+    title: 'tekst na sztywno po polsku (przycisk „Załóż miasto”)',
+    file: 'src/ui/foundFirstCityPanel.ts',
+    from: "    button.textContent = t('found-city-button');\n",
+    to: "    button.textContent = 'Załóż miasto';\n",
+  },
+];
+
+const only = process.argv.slice(2).filter((a) => a.startsWith('M'));
+const selected = only.length ? MUTATIONS.filter((m) => only.includes(m.id)) : MUTATIONS;
+let worst = 0;
+for (const m of selected) {
+  const tmp = mkdtempSync(join(tmpdir(), `i18n-mut-${m.id}-`));
+  try {
+    const copyFront = join(tmp, 'src-tauri/frontend-v2');
+    mkdirSync(join(copyFront, 'tools/dom-harness'), { recursive: true });
+    cpSync(join(FRONT, 'src'), join(copyFront, 'src'), { recursive: true });
+    cpSync(join(FRONT, ENTRY_REL), join(copyFront, ENTRY_REL));
+    cpSync(REPO_LOCALES, join(tmp, 'locales'), { recursive: true });
+
+    const target = m.file.startsWith('locales/') ? join(tmp, m.file) : join(copyFront, m.file);
+    const original = readFileSync(target, 'utf8');
+    const hits = original.split(m.from).length - 1;
+    if (hits !== 1) {
+      console.log(`${m.id}: BŁĄD MUTACJI — podmiana trafia ${hits} razy w ${m.file}`);
+      worst = Math.max(worst, 2);
+      continue;
+    }
+    writeFileSync(target, original.replace(m.from, m.to));
+
+    const run = spawnSync(process.execPath, [RUNNER, '--root', copyFront], { encoding: 'utf8', cwd: FRONT });
+    const verdict = run.status === 1 ? 'CZERWONY (oczekiwane)' : run.status === 0 ? 'ZIELONY — harness NIE wykrył mutacji' : `błąd harnessu (kod ${run.status})`;
+    const firstFail = (run.stdout.split('\n').find((l) => l.startsWith('  - ')) ?? '').trim();
+    console.log(`${m.id} ${m.title}: ${verdict}`);
+    if (firstFail) console.log(`   ${firstFail.slice(0, 220)}`);
+    if (run.status !== 1) worst = Math.max(worst, run.status === 0 ? 1 : 2);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+process.exitCode = worst;
