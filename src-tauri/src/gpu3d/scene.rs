@@ -970,6 +970,22 @@ impl SessionScene {
         self.start_focus
     }
 
+    /// Whether the active seat awaits its first city now (web
+    /// `foundCityMode`), read from the engine.
+    ///
+    /// # Errors
+    ///
+    /// When the engine lock is poisoned.
+    pub fn awaiting_first_city(&self) -> Result<bool, String> {
+        let engine = self
+            .engine
+            .lock()
+            .map_err(|_| "engine lock poisoned".to_owned())?;
+        let adapter = engine.adapter();
+        let seat = adapter.fog_session().active_seat;
+        Ok(adapter.state().is_awaiting_first_city(seat))
+    }
+
     /// The battle start of the last frame (`RenderLayersDto.battle`;
     /// `None` = no battle open over the map).
     #[must_use]
