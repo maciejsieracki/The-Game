@@ -67,8 +67,13 @@ try {
   await page.waitForFunction(() => window.__DONE || window.__ERR, null, { timeout: 600000 });
   const err = await page.evaluate(() => window.__ERR);
   if (err) throw new Error(err);
-  const { png, cam, gl } = await page.evaluate(() => ({ png: window.__PNG, cam: window.__CAM, gl: window.__GL }));
-  writeFileSync(out, Buffer.from(png.split(',')[1], 'base64'));
+  const { png, lit, dark, cam, gl } = await page.evaluate(() => (
+    { png: window.__PNG, lit: window.__PNG_LIT, dark: window.__PNG_DARK, cam: window.__CAM, gl: window.__GL }));
+  const save = (path, url) => writeFileSync(path, Buffer.from(url.split(',')[1], 'base64'));
+  save(out, png);
+  // Ends of the shadow layer (scenes with a `layer` ROI, see compare.mjs).
+  if (lit) save(out.replace(/\.png$/, '_lit.png'), lit);
+  if (dark) save(out.replace(/\.png$/, '_dark.png'), dark);
   console.log(`web camera ${JSON.stringify(cam)}`);
   const readBack = { quality: quality || 'medium', angle, ...gl };
   writeFileSync(join(dirname(out), 'web-gl.json'), JSON.stringify(readBack, null, 2));

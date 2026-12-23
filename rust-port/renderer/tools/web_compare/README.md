@@ -69,7 +69,8 @@ scenes tried: `terrain`, `cities`, `units`, `improvements`, `resources`,
 `clouds`, `selection`, `borders`, `animals`, `camps`, `hills`, the four
 `wonders*` and the three `units_era*` (`terrain` and `clouds` are the same
 frame). A larger ROI residual after it (MAE > 1) is left in `camps` camp@10,8
-(1.08, cause not measured) and on four wonders, see "Wonder scenes".
+(1.08, cause not measured). (Four wonders were above 1 too, before their shadow
+flags were fixed; not repeated since, see "Wonder scenes".)
 
 **What this does not prove.** Rust renders on lavapipe, the Vulkan front end of
 the same Mesa rasteriser, so a defect of that rasteriser is common to both
@@ -129,19 +130,22 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | villages | 0.60 / 0.02 / 0.9877 | 0.60 / 0.02 / 0.9877 | village@13,10 1.48 / 0.00 / 0.9714 | PASS |
 | coast | 0.65 / 0.02 / 0.9884 | 0.65 / 0.02 / 0.9884 | coast@15,8 1.18 / 0.00 / 0.9803 | PASS |
 | clouds | 0.78 / 0.11 / 0.9862 | 0.78 / 0.11 / 0.9862 | cloud@174#0 0.81 / 0.00 / 0.9800 | PASS |
-| selection | 0.62 / 0.03 / 0.9881 | 0.62 / 0.03 / 0.9881 | route 1.07 / 0.02 / 0.9821 | PASS |
+| selection | 0.61 / 0.03 / 0.9882 | 0.61 / 0.03 / 0.9882 | route 1.07 / 0.02 / 0.9821 | PASS |
 | borders | 0.59 / 0.03 / 0.9880 | 0.59 / 0.03 / 0.9880 | border1@13,5>13,6 2.28 / 0.35 / 0.9309 | PASS |
 | metals | 0.58 / 0.02 / 0.9878 | 0.58 / 0.02 / 0.9878 | metal@12,5 0.71 / 0.00 / 0.9796 | PASS |
-| animals | 0.57 / 0.02 / 0.9882 | 0.57 / 0.02 / 0.9882 | animal@10,8 0.66 / 0.00 / 0.9522 | PASS |
-| camps | 0.59 / 0.02 / 0.9880 | 0.59 / 0.02 / 0.9880 | camp@10,8 1.99 / 0.03 / 0.9729 | PASS |
+| animals | 0.57 / 0.02 / 0.9883 | 0.57 / 0.02 / 0.9883 | animal@10,8 0.66 / 0.00 / 0.9522 | PASS |
+| camps | 0.59 / 0.02 / 0.9881 | 0.59 / 0.02 / 0.9881 | camp@10,8 1.99 / 0.03 / 0.9729 | PASS |
 | hills | 0.69 / 0.02 / 0.9880 | 0.69 / 0.02 / 0.9880 | hill@17,8 1.84 / 0.20 / 0.9664 | PASS |
-| wonders | 0.53 / 0.02 / 0.9889 | 0.53 / 0.02 / 0.9889 | wonder@10,10 3.14 / 0.05 / 0.9491 | PASS |
-| wonders_b | 0.50 / 0.02 / 0.9896 | 0.49 / 0.02 / 0.9896 | wonder@10,10 1.52 / 0.00 / 0.9808 | PASS |
-| wonders_c | 0.46 / 0.02 / 0.9897 | 0.46 / 0.02 / 0.9897 | wonder@15,7 2.57 / 0.00 / 0.9572 | PASS |
-| wonders_d | 0.47 / 0.02 / 0.9894 | 0.47 / 0.02 / 0.9894 | wonder@10,10 1.67 / 0.04 / 0.9494 | PASS |
+| wonders | 0.45 / 0.02 / 0.9898 | 0.45 / 0.02 / 0.9898 | wonder@15,7 1.26 / 0.00 / 0.9845 | PASS |
+| wonders_b | 0.46 / 0.02 / 0.9898 | 0.46 / 0.02 / 0.9898 | wonder@15,7 1.12 / 0.05 / 0.9814 | PASS |
+| wonders_c | 0.46 / 0.02 / 0.9897 | 0.46 / 0.02 / 0.9897 | wonder@15,7 2.50 / 0.00 / 0.9576 | PASS |
+| wonders_d | 0.46 / 0.02 / 0.9895 | 0.46 / 0.02 / 0.9895 | wonder@10,10 1.16 / 0.04 / 0.9554 | PASS |
 | units_era | 0.63 / 0.03 / 0.9871 | 0.63 / 0.03 / 0.9871 | unit@12,5 1.63 / 0.12 / 0.9690 | PASS |
-| units_era_b | 0.63 / 0.03 / 0.9873 | 0.63 / 0.03 / 0.9873 | unit@15,7 1.36 / 0.03 / 0.9719 | PASS |
+| units_era_b | 0.62 / 0.03 / 0.9873 | 0.62 / 0.03 / 0.9873 | unit@15,7 1.36 / 0.03 / 0.9719 | PASS |
 | units_era_c | 0.63 / 0.02 / 0.9873 | 0.63 / 0.02 / 0.9873 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS |
+
+The `shadow:*` ROIs of the city and unit scenes are not in this table, see
+"Shadow ROIs".
 
 Negatives (`WEB_COMPARE_DROP_OBJECT=1`, first object missing in Rust only);
 every one is a FAIL (rc 1) by the ROI, while the whole frame still passes.
@@ -562,24 +566,36 @@ Mesa llvmpipe with MSAA 4×, see "Reference rasteriser"):
 | scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result | negative (failing ROI) |
 |---|---|---|---|---|---|
 | `wonders` | medium | 0.11 / 0.15 / 0.9913 | wonder@10,10 0.26 / 0.51 / 0.9841 | PASS | wonder@10,8 SSIM 0.5849 → FAIL (rc 1) |
-| `wonders` | high | 0.53 / 0.02 / 0.9889 | wonder@10,10 3.14 / 0.05 / 0.9491 | PASS | wonder@10,8 SSIM 0.5908 → FAIL (rc 1) |
+| `wonders` | high | 0.45 / 0.02 / 0.9898 | wonder@15,7 1.26 / 0.00 / 0.9845 | PASS | wonder@10,8 SSIM 0.5908 → FAIL (rc 1) |
 | `wonders_b` | medium | 0.12 / 0.16 / 0.9913 | wonder@10,10 0.37 / 0.72 / 0.9759 | PASS | wonder@10,8 SSIM 0.4178 → FAIL (rc 1) |
-| `wonders_b` | high | 0.49 / 0.02 / 0.9896 | wonder@10,10 1.52 / 0.00 / 0.9808 | PASS | wonder@10,8 SSIM 0.4403 → FAIL (rc 1) |
+| `wonders_b` | high | 0.46 / 0.02 / 0.9898 | wonder@15,7 1.12 / 0.05 / 0.9814 | PASS | wonder@10,8 SSIM 0.4403 → FAIL (rc 1) |
 | `wonders_c` | medium | 0.12 / 0.15 / 0.9910 | wonder@12,10 0.41 / 0.08 / 0.9775 | PASS | wonder@10,8 SSIM 0.6348 → FAIL (rc 1) |
-| `wonders_c` | high | 0.46 / 0.02 / 0.9897 | wonder@15,7 2.57 / 0.00 / 0.9572 | PASS | wonder@10,8 SSIM 0.6712 → FAIL (rc 1) |
+| `wonders_c` | high | 0.46 / 0.02 / 0.9897 | wonder@15,7 2.50 / 0.00 / 0.9576 | PASS | wonder@10,8 SSIM 0.6712 → FAIL (rc 1) |
 | `wonders_d` | medium | 0.11 / 0.15 / 0.9912 | wonder@12,5 0.13 / 0.22 / 0.9684 | PASS | wonder@10,8 SSIM 0.6444 → FAIL (rc 1) |
-| `wonders_d` | high | 0.47 / 0.02 / 0.9894 | wonder@10,10 1.67 / 0.04 / 0.9494 | PASS | wonder@10,8 SSIM 0.6463 → FAIL (rc 1) |
+| `wonders_d` | high | 0.46 / 0.02 / 0.9895 | wonder@10,10 1.16 / 0.04 / 0.9554 | PASS | wonder@10,8 SSIM 0.6463 → FAIL (rc 1) |
 
-Known difference in high (R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223, not
-fixed here): the flat stone platforms of `roquepertuse` (`wonders`
-wonder@10,10) and `osada_aschaffenburg` (`wonders_b` wonder@10,10) carry
-diagonal dark bands in Rust that the web does not have. On a 10 × 25 px patch
-of the second platform the web red channel is 138 everywhere, on SwiftShader
-and on llvmpipe; Rust has 129–136 in high and 138 in medium (shadows off). It
-looks like self-shadowing; the cause was not measured. After the orientation
-experiment these two ROIs keep an MAE of 2.74 and 1.18; `wonders` wonder@15,7
-(1.56) and `wonders_b` wonder@10,8 (1.17) also stay above 1. All are within
-the thresholds.
+Fixed by R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223: the platforms of
+`roquepertuse` and `osada_aschaffenburg` (wonder@10,10 of `wonders` and
+`wonders_b`) carried diagonal dark bands in high that the web does not have.
+The port gave a whole wonder `castShadow` and `receiveShadow`, while in the web
+only `box` sets both (`wonderModels.ts:38-39`); `cyl` and `cone` only cast
+(`:49`, `:59`) and the colosseum arena only receives (`:278`), so the platforms
+(`cyl`) must not receive. Light, bias 0, normal bias 0, near 0.5, far 500,
+extent 70, map 1024 and PCF soft were already the web ones and are unchanged.
+The flags now follow each mesh.
+
+What drew the bands (experiments, share of the band pixels darkened): with only
+the two platform cylinders casting, 66 % on `roquepertuse` (self-shadowing) and
+10 % on `osada_aschaffenburg`; with only the other parts casting (palisade,
+huts, gate), 79 % and 95 %. With `receiveShadow` switched on for `cyl` / `cone`
+in the web, the web draws the same bands (patch 129-138, ROI against the old
+Rust frame 0.67 / 0.9855 and 0.51 / 0.9868), so the shadow map and filter agree
+and only the flags were wrong.
+
+| wonder@10,10, high | before (MAE / SSIM) | after | red channel of a flat 25 × 10 px patch: web, before, after |
+|---|---|---|---|
+| `wonders` roquepertuse | 3.14 / 0.9491 | 0.68 / 0.9847 | no flat patch |
+| `wonders_b` osada_aschaffenburg | 1.52 / 0.9808 | 0.51 / 0.9869 | 138, 129-138, 138 |
 
 ## Unit era scenes (R-CLAUDE-R3D-JEDNOSTKI-ERA-20261223)
 
@@ -793,3 +809,84 @@ pool / edge strips in the deep-sea colour, Rust frame only.
 |---|---|---|---|
 | medium | 0.12–0.21 | 0.9890 | 0.8638 (FAIL, MAE 25.5–26.2) |
 | high | 1.07–1.13 | 0.9826 | 0.8550 (FAIL, MAE 25.8–26.7) |
+
+## Shadow ROIs (R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223)
+
+Quality high only (medium has no shadows). The `cities`, `cities-size`, `units`
+and `units_era*` scenes get one more ROI per object, `shadow:<kind>@q,r`:
+
+- region: from geometry, never from an image. The opaque triangles of the model
+  are projected along the sun direction (60, 100, 40) onto the top plane of the
+  object's hex, then with the scene camera; pixels covered by an object and
+  pixels outside the own hex are left out. The ROI is the box of the rest, in
+  whole 8 × 8 SSIM windows (`shadow_rois` of `tests/gpu_web_compare.rs`);
+- image: a full shadow takes only about 17 levels per channel off the ground,
+  so on the frame itself a missing shadow stays inside the thresholds (ROI SSIM
+  0.9168-0.9731 without any shadow; only city@12,2 of `cities-size` fails, on MAE
+  8.07). These ROIs are therefore measured on the shadow layer: the sun
+  visibility `255 * (1 - (lit - frame) / (lit - dark))` per pixel, `lit` = the
+  same frame without shadows, `dark` = with the sun light at 0, each side from its
+  own frames (`web_lit.png`, `web_dark.png`, `rust_lit.png`, `rust_dark.png`).
+  Metrics and thresholds are those of every other ROI. The divisor is at
+  least 24 (`SUN_MIN`); 12 and 36 give the same verdicts;
+- `casts: true` with no shadow pixel in the web layer is a FAIL.
+
+Cities, MAE / BAD% / SSIM on the shadow layer; "px" = pixels in shadow (drop
+over 48), web and Rust. `WEB_COMPARE_SHADOW=off` draws no shadows,
+`shift:<dx>,<dz>` moves the city shadows on the ground (world units; a shadow
+map texel is 0.137). The shift columns give the worst (nearest to a PASS) of
+the four directions ±x, ±z as MAE / SSIM. Margin = 0.90 − SSIM; a ROI fails on
+any one metric:
+
+| scene | ROI | positive | px web / Rust | margin over 0.90 | no shadows | margin | shift 0.2 | shift 0.1 |
+|---|---|---|---|---|---|---|---|---|
+| `cities` | city@10,8 | 2.77 / 0.78 / 0.9680 | 97 / 95 | 0.0680 | 28.27 / 25.26 / 0.0771 | 0.8229 | 25.96 / 0.7789 | 13.88 / 0.8442 |
+| `cities` | city@12,5 | 2.68 / 0.52 / 0.9512 | 98 / 98 | 0.0512 | 29.55 / 25.52 / 0.0687 | 0.8313 | 24.08 / 0.8219 | 11.96 / 0.8384 |
+| `cities` | city@13,10 | 1.18 / 0.17 / 0.9798 | 150 / 151 | 0.0798 | 29.66 / 26.04 / 0.1673 | 0.7327 | 12.44 / 0.6547 | 7.47 / 0.8314 |
+| `cities-size` | city@10,8 | 1.23 / 0.00 / 0.9679 | 42 / 40 | 0.0679 | 27.95 / 16.41 / 0.1691 | 0.7309 | 11.83 / 0.7105 | 18.97 / 0.6732 |
+| `cities-size` | city@12,5 | 2.14 / 0.26 / 0.9676 | 77 / 73 | 0.0676 | 23.25 / 20.05 / 0.1175 | 0.7825 | 19.08 / 0.8103 | 10.21 / 0.8340 |
+| `cities-size` | city@13,10 | 1.65 / 1.43 / 0.9848 | 225 / 225 | 0.0848 | 36.46 / 29.30 / 0.2108 | 0.6892 | 19.30 / 0.8766 | 18.46 / 0.9124 |
+| `cities-size` | city@15,7 | 2.86 / 1.56 / 0.9526 | 239 / 244 | 0.0526 | 36.28 / 31.12 / 0.0668 | 0.8332 | 23.65 / 0.7160 | 11.75 / 0.8782 |
+| `cities-size` | city@10,11 | 0.10 / 0.00 / 0.9985 | 38 / 38 | 0.0985 | 27.06 / 29.69 / 0.0835 | 0.8165 | 11.01 / 0.8036 | 19.52 / 0.8450 |
+| `cities-size` | city@12,2 | 2.77 / 2.34 / 0.9726 | 41 / 43 | 0.0726 | 33.56 / 32.03 / 0.0340 | 0.8660 | 18.08 / 0.8134 | 12.59 / 0.9242 |
+
+Every shift fails in every ROI, in all four directions at both sizes; at 0.1 three
+cells fail on MAE > 8 alone (SSIM 0.9242, 0.9124, 0.9062).
+
+**Units cast no shadow in the web.** No unit model of the pin sets `castShadow`
+or `receiveShadow` (`render/units.ts`, `unitStaticMerge.ts:276-277` copies the
+false flags), and the web unit ROIs have 0 pixels in shadow, except 35 in
+`units_era_b` unit@12,5, where the shadow of the terrain decor reaches the ROI.
+A missing or moved unit shadow can therefore not exist, and `off` leaves these
+ROIs green (except `units_era_b` unit@12,5, which fails because of the decor). They guard the
+opposite defect: `WEB_COMPARE_SHADOW=units` makes the Rust units cast.
+
+| scene | positive SSIM (4 ROI) | casting units: MAE | casting units: SSIM |
+|---|---|---|---|
+| `units` | 1.0000-1.0000 | 35.44-62.54 FAIL | 0.0641-0.2305 FAIL |
+| `units_era` | 1.0000-1.0000 | 35.44-67.62 FAIL | 0.0466-0.2510 FAIL |
+| `units_era_b` | 0.9794-1.0000 | 19.58-45.10 FAIL | 0.0998-0.2579 FAIL |
+| `units_era_c` | 1.0000-1.0000 | 30.36-52.08 FAIL | 0.0401-0.2475 FAIL |
+
+The same flag audit (triangles per `castShadow` / `receiveShadow` pair, web scene
+graph vs Rust batches, 16 scenes) found one more difference: the desert dune is a
+single mesh below the merge limit of `styledOverlays`, so it only casts
+(`mapRenderStyle.ts:1935`); the port let it receive too. Fixed; it moves the
+high frames of every scene with a dune by at most 0.01 MAE. Cities, units,
+improvements, deposits, villages, camps, coast and oases already matched.
+
+### Narrow margin of `borders` in medium
+
+ROI border0@11,8>11,9, SSIM 0.9028. Of its 323 pixels 10 differ by more than
+1 level, all along the edge between the hexes 11,8 and 11,9:
+
+- 9 of them lie inside the overlap of the two prism tops. The web widens every
+  prism to 1.008 R (`scene.ts:1778`), both tops are at y = 0.46 and have
+  different shades of `Laka`, so a strip 0.50 px wide is coplanar and the
+  rounding of the depth picks the shade (67,132,40 or 46,106,22);
+- the 10th (386,277) is 0.009 px from the outer edge of the band.
+
+Check: with the factor 1.0 instead of 1.008 on both sides (experiment) the 9
+pixels agree and the ROI has SSIM 0.9918. The web alone, SwiftShader
+against llvmpipe without MSAA, gives 0.9305 in this ROI. The geometry is the one of
+the pin, so nothing was changed; thresholds and ROI are unchanged.

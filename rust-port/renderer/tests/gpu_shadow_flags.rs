@@ -16,6 +16,7 @@
 
 use std::io::Write as _;
 
+use civ_renderer::decor::placement::desert::{place_desert, DesertHexInput};
 use civ_renderer::gpu::draw::render_batches_cached;
 use civ_renderer::gpu::effects::{
     shadow_scene_key, web_shadow_flags, ShadowFlags, ShadowMapCache, WEB_SHADOW_FLAGS,
@@ -24,7 +25,13 @@ use civ_renderer::gpu::{
     casts_shadow, receives_shadow, render_batches_with, BatchMaterial, BatchTopology, FaceSide,
     FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier, RgbaImage, SceneLights,
 };
+use civ_renderer::gpu::{desert_batches, wonder_batches};
+use civ_renderer::models::wonders::{
+    PlacedWonder, WonderRenderOptions, WonderRenderer, WONDER_MODEL_IDS,
+};
 use civ_renderer::pick::camera::PickCamera;
+use civ_renderer::pick::hex::HexCoord;
+use civ_renderer::pick::terrain::Terrain;
 
 const WIDTH: u32 = 320;
 const HEIGHT: u32 = 240;
@@ -159,7 +166,19 @@ fn flag_table_matches_web_pin() {
         ("improvement:", true, true, "render/mergeDecor.ts:143-144"),
         ("deposit:", true, true, "render/mergeDecor.ts:143-144"),
         ("village:", true, true, "render/mergeDecor.ts:143-144"),
-        ("wonder:", true, true, "render/wonderModels.ts:38-39"),
+        (
+            "dune#",
+            true,
+            false,
+            "render/mapRenderStyle.ts:1935 (buildStyleDune)",
+        ),
+        ("oasis#", true, true, "render/mergeDecor.ts:143-144"),
+        (
+            "wonder:",
+            true,
+            true,
+            "render/wonderModels.ts:38-39,49,59,278 (node flags)",
+        ),
         (
             "city:",
             true,
@@ -225,7 +244,7 @@ fn flag_table_matches_web_pin() {
         .iter()
         .filter(|r| r.per_node)
         .map(|r| r.prefix)
-        .eq(["city:"]));
+        .eq(["wonder:", "city:"]));
     // Lit opaque batches follow the table; unknown labels keep the old rule.
     assert!(!casts_shadow(&plate("unit:u1#3", 0.0)));
     assert!(!receives_shadow(&plate("unit:u1#3", 0.0)));
@@ -233,6 +252,78 @@ fn flag_table_matches_web_pin() {
     assert!(receives_shadow(&plate("coast:sand", 0.0)));
     assert!(casts_shadow(&plate("wonder:w@1,2#0", 0.0)));
     assert!(casts_shadow(&plate("ground", 0.0)) && receives_shadow(&plate("ground", 0.0)));
+}
+
+/// `castShadow` / `receiveShadow` per mesh of `buildWonderModel(id, {ruin:
+/// false})` of the pin (counted in the web module, `wonderModels.ts`): meshes
+/// that cast and receive (`box`), only cast (`cyl`, `cone`), only receive (the
+/// colosseum arena). R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223: with one flag
+/// pair for the whole wonder the round platforms of `roquepertuse` and
+/// `osada_aschaffenburg` received the shadows of their palisades.
+const WONDER_FLAGS: [(&str, usize, usize, usize); 19] = [
+    ("piramidy", 2, 2, 0),
+    ("wielka_stela", 4, 1, 0),
+    ("wiszace_ogrody", 11, 0, 0),
+    ("wyrocznia", 8, 2, 0),
+    ("roquepertuse", 27, 24, 0),
+    ("stupa_sanchi", 3, 3, 0),
+    ("petra", 4, 2, 0),
+    ("hamonga", 5, 0, 0),
+    ("kolos", 19, 2, 0),
+    ("osada_aschaffenburg", 28, 28, 0),
+    ("ziggurat", 11, 0, 0),
+    ("mundo_perdido", 5, 0, 0),
+    ("terakotowa_armia", 18, 0, 0),
+    ("koloseum", 217, 0, 1),
+    ("dur_sharrukin", 8, 1, 0),
+    ("brama_narodow", 8, 0, 0),
+    ("palac_weiyang", 8, 0, 0),
+    ("yerkapi", 6, 0, 0),
+    ("posag_peruna", 6, 0, 0),
+];
+
+#[test]
+fn wonder_batches_keep_the_flags_of_each_web_mesh() {
+    let mut r = WonderRenderer::new([(HexCoord::new(1, 2), Terrain::Laka)]);
+    assert_eq!(WONDER_FLAGS.map(|w| w.0), WONDER_MODEL_IDS);
+    for (id, both, cast_only, receive_only) in WONDER_FLAGS {
+        let placed = PlacedWonder {
+            wonder_id: id.to_owned(),
+            q: 1,
+            r: 2,
+            owner_id: 0,
+            ruin: false,
+        };
+        r.sync(&[placed], WonderRenderOptions::default());
+        let mut got = (0, 0, 0);
+        for b in wonder_batches(&r) {
+            match (casts_shadow(&b), receives_shadow(&b)) {
+                (true, true) => got.0 += 1,
+                (true, false) => got.1 += 1,
+                (false, true) => got.2 += 1,
+                (false, false) => panic!("{}: neither casts nor receives", b.label),
+            }
+        }
+        assert_eq!(got, (both, cast_only, receive_only), "{id}");
+    }
+}
+
+/// Dune (`buildStyleDune`, one mesh, not collapsed): casts only; oasis
+/// (collapsed by `scene.ts:2796-2830`): casts and receives.
+#[test]
+fn desert_batches_keep_the_web_flags() {
+    let hexes: Vec<DesertHexInput> = (0..400)
+        .map(|i| DesertHexInput {
+            coord: HexCoord::new(i % 20, i / 20),
+            terrain: Terrain::Pustynia,
+        })
+        .collect();
+    let batches = desert_batches(&place_desert(20_261_221, &hexes), None);
+    let (dunes, oases): (Vec<_>, Vec<_>) =
+        batches.iter().partition(|b| b.label.starts_with("dune#"));
+    assert!(!dunes.is_empty() && !oases.is_empty());
+    assert!(dunes.iter().all(|b| casts_shadow(b) && !receives_shadow(b)));
+    assert!(oases.iter().all(|b| casts_shadow(b) && receives_shadow(b)));
 }
 
 #[test]

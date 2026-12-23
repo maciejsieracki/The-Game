@@ -501,6 +501,20 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
     samples: gl.getParameter(gl.SAMPLES),
     antialias: gl.getContextAttributes()?.antialias ?? null,
   };
+  if (sc.roi?.some((r: any) => r.layer)) {
+    // Ends of the shadow layer of compare.mjs (R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI):
+    // the same frame fully lit (no shadows) and fully shadowed (sun light 0).
+    const suns: THREE.DirectionalLight[] = [];
+    res.scene.traverse((o: any) => { if (o.isDirectionalLight && o.castShadow) suns.push(o); });
+    if (suns.length !== 1) throw new Error(`web_compare: ${suns.length} shadow casting lights, expected the sun`);
+    res.renderer.shadowMap.enabled = false;
+    suns[0]!.castShadow = false;
+    res.renderer.render(res.scene, res.camera);
+    w.__PNG_LIT = canvas.toDataURL('image/png');
+    suns[0]!.intensity = 0;
+    res.renderer.render(res.scene, res.camera);
+    w.__PNG_DARK = canvas.toDataURL('image/png');
+  }
   w.__CAM = { ...zoomInfo, pos: res.camera.position.toArray(), fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

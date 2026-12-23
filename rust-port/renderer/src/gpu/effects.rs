@@ -504,8 +504,25 @@ pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
     row("improvement:", true, true, "render/mergeDecor.ts:143-144"),
     row("deposit:", true, true, "render/mergeDecor.ts:143-144"),
     row("village:", true, true, "render/mergeDecor.ts:143-144"),
-    // Wonder models.
-    row("wonder:", true, true, "render/wonderModels.ts:38-39"),
+    // Desert dune (one icosahedron) stays below the collapse limit of
+    // `styledOverlays` (`scene.ts:2796-2830`, 7 meshes), so it keeps its own
+    // flags; the oasis group is collapsed.
+    row(
+        "dune#",
+        true,
+        false,
+        "render/mapRenderStyle.ts:1935 (buildStyleDune)",
+    ),
+    row("oasis#", true, true, "render/mergeDecor.ts:143-144"),
+    // Wonder models (`wonderModels.ts`): flags of each mesh, tagged per node
+    // by `gpu::wonders`; `box` casts and receives, `cyl` / `cone` cast only,
+    // the colosseum arena receives only. Fallback = `box`.
+    node_row(
+        "wonder:",
+        true,
+        true,
+        "render/wonderModels.ts:38-39,49,59,278 (node flags)",
+    ),
     // City models (roblox style, cities.ts:241-250): flags of each mesh,
     // tagged per node by `gpu::objects`; B / CYL / CONE parts (bodies and
     // roofs) cast only, the `plac` circle neither. Fallback = cast only.
