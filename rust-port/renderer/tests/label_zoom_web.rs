@@ -394,6 +394,222 @@ fn other_label_sprites_have_the_web_world_size() {
         (c::STACK_BADGE_SCALE, c::STACK_BADGE_RENDER_ORDER),
         (0.38, 10)
     );
+    // units.ts:6300.
+    assert_eq!(c::STACK_BADGE_POSITION, (0.28, 0.55, 0.15));
+
+    // Suffering icons, units.ts:277-314 (constants) and :6362-6366 (use):
+    // one cause 0.85 centred, both causes 0.58 at x -0.30 (hunger) and
+    // +0.30 (gold); y 0.78, z 0.10; opacity 0.30 / 0.46; renderOrder 15.
+    // HEX_R = 1.
+    use civ_renderer::map_units::SufferingIcon;
+    assert_eq!(HEX_R, 1.0);
+    for (what, icon, scale, x, opacity) in [
+        ("hunger", SufferingIcon::starving(false), 0.85, 0.0, 0.30),
+        (
+            "hunger, pair",
+            SufferingIcon::starving(true),
+            0.58,
+            -0.30,
+            0.30,
+        ),
+        ("gold", SufferingIcon::gold_deficit(false), 0.85, 0.0, 0.46),
+        (
+            "gold, pair",
+            SufferingIcon::gold_deficit(true),
+            0.58,
+            0.30,
+            0.46,
+        ),
+    ] {
+        assert_eq!(icon.scale, scale, "{what}");
+        assert_eq!(icon.position, (x, 0.78, 0.10), "{what}");
+        assert_eq!(icon.opacity, opacity, "{what}");
+        assert_eq!(icon.render_order, 15, "{what}");
+    }
+}
+
+/// The sprites the GPU layer draws for the stack display of
+/// `UnitRenderer.sync` (`units.ts:6266-6371`), against the web values.
+#[cfg(feature = "gpu")]
+#[test]
+fn unit_label_sprites_are_drawn_with_the_web_values() {
+    use civ_renderer::gpu::{unit_label_sprites, SpriteDraw, UnitLabelTextures};
+    use civ_renderer::map_units::MapUnitRenderer;
+
+    let unit = |id: u64, q: i32, r: i32| -> vm::UnitViewDto {
+        serde_json::from_value(serde_json::json!({
+            "id": id, "ownerId": 0, "typeId": "Wojownik", "category": "maczuga",
+            "hex": { "q": q, "r": r }, "ruchMax": 2.0, "ruchLeft": 2.0, "hp": 10.0,
+            "hpMax": 10.0, "embarked": false, "inGarnizon": false, "isGeneral": false,
+            "veteranStars": 0, "armorBadgeLevel": 0, "softBadgeLevel": 0, "dimmed": false
+        }))
+        .expect("unit dto")
+    };
+    let units = [unit(1, 2, 2), unit(2, 5, 2), unit(3, 8, 2), unit(4, 11, 2)];
+    let stack: vm::StackViewDto = serde_json::from_value(serde_json::json!({
+        "visibleIds": [1, 2, 3], "badgeByRepId": [[1, 3], [2, 1], [4, 5]],
+        "starvingRepIds": [1, 2, 4], "goldDeficitRepIds": [1, 3, 4], "vitalsByRepId": []
+    }))
+    .expect("stack dto");
+    let mut r = MapUnitRenderer::new((0..12).flat_map(|q| {
+        (0..6).map(move |r| (HexCoord::new(q, r), view::terrain(vm::Terrain::Laka)))
+    }));
+    // Unit 3 stands on a city hex: token scale 1.22 (units.ts:266, :5999).
+    r.set_city_hex_keys(std::iter::once(HexCoord::new(8, 2)).collect());
+    r.sync(&units, Some(&stack)).expect("sync");
+    let mut textures = UnitLabelTextures::default();
+    let sprites = unit_label_sprites(&r, &mut textures).expect("paint");
+    // Unit 2 has a count of 1 (no badge); unit 4 is hidden.
+    let labels: Vec<&str> = sprites.iter().map(|s| s.label.as_str()).collect();
+    assert_eq!(
+        labels,
+        ["stack:1", "starving:1", "gold:1", "starving:2", "gold:3"]
+    );
+    let check =
+        |s: &SpriteDraw, unit: &str, k: f64, at: [f64; 3], scale: f64, opacity: f32, order| {
+            let token = r.token(unit).expect("token").position();
+            let p = s.world.position();
+            for (got, want) in [
+                (p.x, token.0 + at[0] * k),
+                (p.y, token.1 + at[1] * k),
+                (p.z, token.2 + at[2] * k),
+                (s.world_scale()[0], scale * k),
+                (s.world_scale()[1], scale * k),
+            ] {
+                assert!((got - want).abs() < 1e-12, "{}: {got} web {want}", s.label);
+            }
+            assert_eq!((s.opacity, s.render_order), (opacity, order), "{}", s.label);
+            assert_eq!(
+                (s.transparent, s.depth_test, s.depth_write),
+                (true, false, true)
+            );
+            assert!(s.size_attenuation);
+            // `new THREE.CanvasTexture(canvas)`: NoColorSpace, mipmaps, flipY.
+            let t = s.texture.as_ref().expect("canvas");
+            assert_eq!((t.srgb, t.mipmaps, t.flip_y), (false, true, true));
+            assert_eq!(t.width, if order == 10 { 64 } else { 128 });
+            assert!(
+                t.rgba.chunks_exact(4).any(|p| p[3] > 0),
+                "{} painted",
+                s.label
+            );
+        };
+    check(&sprites[0], "1", 1.0, [0.28, 0.55, 0.15], 0.38, 1.0, 10);
+    check(&sprites[1], "1", 1.0, [-0.30, 0.78, 0.10], 0.58, 0.30, 15);
+    check(&sprites[2], "1", 1.0, [0.30, 0.78, 0.10], 0.58, 0.46, 15);
+    check(&sprites[3], "2", 1.0, [0.0, 0.78, 0.10], 0.85, 0.30, 15);
+    check(&sprites[4], "3", 1.22, [0.0, 0.78, 0.10], 0.85, 0.46, 15);
+
+    // Solid canvas colours of the web code: coin gold and bar
+    // (units.ts:6438, :6452), stack disc (:6475).
+    let px = |s: &SpriteDraw, x: usize, y: usize| {
+        let t = s.texture.as_ref().expect("canvas");
+        let i = (y * t.width as usize + x) * 4;
+        [t.rgba[i], t.rgba[i + 1], t.rgba[i + 2], t.rgba[i + 3]]
+    };
+    assert_eq!(px(&sprites[2], 64, 64), [0xc0, 0x28, 0x1e, 255]);
+    assert_eq!(px(&sprites[2], 50, 50), [0xe8, 0xc8, 0x4a, 255]);
+    // The bar runs from the lower left to the upper right.
+    assert_eq!(px(&sprites[2], 94, 34), [0xc0, 0x28, 0x1e, 255]);
+    let disc = px(&sprites[0], 32, 12);
+    assert_eq!(disc[3], 235, "alpha 0.92");
+    assert!(px(&sprites[1], 2, 2)[3] == 0, "skull without a background");
+}
+
+/// Worker icons and yield labels as drawn (`workerFieldOverlay.ts:111-156`,
+/// `:176-194`; `cityOkolicaOverlay.ts:214-237`).
+#[cfg(feature = "gpu")]
+#[test]
+fn field_label_sprites_are_drawn_with_the_web_values() {
+    use civ_renderer::cities::overlay::okolica::{
+        build_city_okolica_overlay, CityOkolicaOverlayParams, OkolicaMap, TileYield,
+    };
+    use civ_renderer::cities::overlay::worker_field::{
+        sync_worker_field_overlay, sync_worker_field_overlay_fog,
+    };
+    use civ_renderer::gpu::{worker_icon_sprites, yield_label_sprites};
+    use civ_renderer::models::misc::{HexKeySet, OverlayMap};
+
+    let laka = view::terrain(vm::Terrain::Laka);
+    let map = OverlayMap {
+        hexes: (0..4).map(|q| ((q, 0), laka)).collect(),
+        seed: None,
+    };
+    let worked = [((0, 0), 0.0), ((1, 0), 1.0), ((2, 0), 0.0)];
+    let mut overlay = sync_worker_field_overlay(&map, &worked, Some(0.0)).expect("icons");
+    // Hex 1 explored only (dimmed), hex 2 unknown (hidden).
+    sync_worker_field_overlay_fog(
+        Some(&mut overlay),
+        &std::iter::once((0, 0)).collect::<std::collections::HashSet<_>>(),
+        &[(0, 0), (1, 0)]
+            .into_iter()
+            .collect::<std::collections::HashSet<_>>(),
+        true,
+    );
+    let mut textures = std::collections::HashMap::new();
+    let icons = worker_icon_sprites(&overlay, &mut textures).expect("paint");
+    let labels: Vec<&str> = icons.iter().map(|s| s.label.as_str()).collect();
+    assert_eq!(labels, ["worker:0,0", "worker:1,0"]);
+    assert_eq!(textures.len(), 2, "one canvas per owner and ring");
+    assert_ne!(icons[0].texture, icons[1].texture);
+    assert_eq!(icons[0].opacity, 0.9);
+    assert!(icons[1].opacity < 0.9 && icons[1].opacity > 0.0);
+
+    let worked = HexKeySet::new(&[(1, 0)]);
+    let overlay = build_city_okolica_overlay(
+        &OkolicaMap {
+            map: map.clone(),
+            covering_improvement: std::collections::HashSet::new(),
+        },
+        &CityOkolicaOverlayParams {
+            city_q: 0,
+            city_r: 0,
+            range: 2.0,
+            worked_keys: &worked,
+            // Hex 2 yields nothing: no label.
+            yield_of: &|q, _| TileYield {
+                zywnosc: Some(if q == 2 { 0.0 } else { 2.0 }),
+                ..TileYield::default()
+            },
+            show_yields: None,
+            owner_id: None,
+        },
+    )
+    .expect("labels");
+    let yields = yield_label_sprites(&overlay);
+    let labels: Vec<&str> = yields.iter().map(|s| s.label.as_str()).collect();
+    assert_eq!(labels, ["yield:0,0", "yield:1,0"]);
+
+    // hexTopY offsets: icon 0.18, label 0.05 + 0.38 of its height.
+    let top = civ_renderer::models::cities::renderer::terrain_top_y(laka);
+    // One row: 46 px, worked 68 px (`makeLabelSprite` `h`).
+    let h = [1.35 * 1.04 * 46.0 / 128.0, 1.35 * 1.04 * 68.0 / 128.0];
+    for (s, q, scale, y, order) in [
+        (&icons[0], 0, [0.72, 0.72], 0.18, 18),
+        (&icons[1], 1, [0.72, 0.72], 0.18, 18),
+        (&yields[0], 0, [1.35 * 1.04, h[0]], 0.05 + 0.38 * h[0], 20),
+        (&yields[1], 1, [1.35 * 1.04, h[1]], 0.05 + 0.38 * h[1], 20),
+    ] {
+        let (x, z) = axial_to_world(HexCoord::new(q, 0), HEX_R);
+        let p = s.world.position();
+        for (got, want) in [
+            (p.x, x),
+            (p.y, top + y),
+            (p.z, z),
+            (s.world_scale()[0], scale[0]),
+            (s.world_scale()[1], scale[1]),
+        ] {
+            assert!((got - want).abs() < 1e-9, "{}: {got} web {want}", s.label);
+        }
+        assert_eq!(s.render_order, order);
+        assert_eq!(
+            (s.transparent, s.depth_test, s.depth_write),
+            (true, false, false)
+        );
+        let t = s.texture.as_ref().expect("canvas");
+        assert_eq!((t.srgb, t.mipmaps, t.flip_y), (true, false, true));
+    }
+    assert_eq!(yields[0].opacity, 1.0);
 }
 
 /// `SmallPartLod` cut-off (`smallPartLod.ts:82-83`, `:99`), values computed

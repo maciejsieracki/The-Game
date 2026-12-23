@@ -13,7 +13,7 @@ import { buildWioska, buildObozBarbarzyncow, WIOSKA_OBOZ_LAYOUT } from './render
 import { buildImprovementSectored, SECTOR_R_ELEVATED, type SectorReliefOpts } from './render/improvements';
 import { foodLayerFromAnimalDeposit, hexSuppressesDepositOverlay, improvementKeysForHex } from './game/terrain-improvements';
 import { GAME_MAP_RENDER_STYLE, reliefSurfaceSampler } from './render/mapRenderStyle';
-import { HEX_R, axialToWorld } from './render/hexutil';
+import { HEX_R, axialToWorld, worldToAxial } from './render/hexutil';
 import { isWaterTerrain } from './units/setup';
 import { preservesHillRelief } from './game/relief-preserving-improvements';
 import { Nakladka, TerenBazowy } from './types/hex';
@@ -21,6 +21,8 @@ import { CameraController } from './render/camera';
 import { CityRenderer } from './render/cities';
 import { WonderRenderer } from './render/wonderRenderer';
 import { UnitRenderer } from './render/units';
+import { syncWorkerFieldOverlay } from './render/workerFieldOverlay';
+import { buildCityOkolicaOverlayGroup } from './render/cityOkolicaOverlay';
 import {
   buildTerritoryBorderGroup,
   TERRITORY_BORDER_BAND_WIDTH,
@@ -261,8 +263,38 @@ function checkHiddenParts(renderer: any, kind: 'units' | 'cities', res: any, sc:
     if (got !== want[kind]) throw new Error(`web_compare labels: hidden ${kind} parts at dist ${want.dist}: web ${got} rust ${want[kind]}`);
   }
 }
+// Names of the other label sprites (`userData.webCompareLabel`, the labels of
+// Rust `gpu::label_sprites`): stack badges and suffering icons from the maps
+// of `UnitRenderer` (units.ts:5838 ff.).
+function tagUnitSprites(units: any): void {
+  for (const [kind, sprites] of [['stack', units.stackBadgeSprites], ['starving', units.stackStarvingSprites],
+    ['gold', units.stackGoldDeficitSprites]] as [string, Map<string, THREE.Sprite>][]) {
+    for (const [id, sprite] of sprites) sprite.userData.webCompareLabel = `${kind}:${id}`;
+  }
+}
+// Worker icons (main.ts refreshWorkerFieldOverlay, player 0) and the yield
+// labels of an open city panel (syncOkolicaOverlay) of `scene.json` `fields`;
+// the range tints of the latter are meshes, not labels, and are left out.
+function addFieldLabels(scene: THREE.Scene, map: any, f: any): void {
+  const workers = syncWorkerFieldOverlay(scene, null, map, new Map<string, number>(f.workers), 0);
+  for (const s of workers?.children ?? []) s.userData.webCompareLabel = `worker:${s.userData.hexKey}`;
+  if (!f.okolica) return;
+  const o = f.okolica;
+  const yields = new Map<string, any>(o.yields);
+  const group = buildCityOkolicaOverlayGroup(map, {
+    cityQ: o.cityQ, cityR: o.cityR, range: o.range, workedKeys: new Set<string>(o.workedKeys),
+    yieldOf: (q: number, r: number) => yields.get(`${q},${r}`) ?? {}, showYields: true, ownerId: 0,
+  });
+  const labels = group.children.find((c) => c.name === 'okolica-yields')!;
+  for (const s of labels.children) {
+    const { q, r } = worldToAxial(s.position.x, s.position.z, HEX_R);
+    s.userData.webCompareLabel = `yield:${q},${r}`;
+  }
+  scene.add(labels);
+}
 // Screen boxes [x0, y0, x1, y1] (drawing buffer px) of the visible city badges
-// (sprites under the city groups, renderOrder 12) and unit stat plates.
+// (sprites under the city groups, renderOrder 12), the sprites named by
+// `webCompareLabel` and the unit stat plates.
 function labelBoxes(res: any, sc: any, canvas: HTMLCanvasElement): [string, number[]][] {
   const cam = res.camera as THREE.PerspectiveCamera;
   res.scene.updateMatrixWorld();
@@ -279,12 +311,13 @@ function labelBoxes(res: any, sc: any, canvas: HTMLCanvasElement): [string, numb
   const plates: THREE.Object3D[] = [];
   res.scene.traverseVisible((o: THREE.Object3D) => {
     const s = o as THREE.Sprite;
-    if (s.isSprite && s.userData.cityId !== undefined) {
+    const label = s.userData.cityId !== undefined ? `badge:${s.userData.cityId}` : s.userData.webCompareLabel;
+    if (s.isSprite && label !== undefined) {
       // three sprite shader, sizeAttenuation: true, centre (0.5, 0.5).
       const mv = new THREE.Vector3().setFromMatrixPosition(s.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
       const e = s.matrixWorld.elements;
       const sx = Math.hypot(e[0], e[1], e[2]) / 2, sy = Math.hypot(e[4], e[5], e[6]) / 2;
-      out.push([`badge:${s.userData.cityId}`, box([-1, 1].flatMap((i) => [-1, 1].map((j) =>
+      out.push([label, box([-1, 1].flatMap((i) => [-1, 1].map((j) =>
         new THREE.Vector3(mv.x + i * sx, mv.y + j * sy, mv.z).applyMatrix4(cam.projectionMatrix))))]);
     } else if (o.name === 'unitStatPlate') plates.push(o);
   });
@@ -374,14 +407,30 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
   if (sc.units) {
     const units = new UnitRenderer(res.scene, map);
     units.setCityHexKeys(new Set<string>());
-    units.sync(sc.units);
+    const st = sc.stack;
+    units.sync(sc.units, st && {
+      visibleIds: new Set<string>(st.visibleIds),
+      badgeByRepId: new Map<string, number>(st.badgeByRepId),
+      starvingRepIds: new Set<string>(st.starvingRepIds),
+      goldDeficitRepIds: new Set<string>(st.goldDeficitRepIds),
+    } as any);
+    if (st) tagUnitSprites(units);
     if (zoomed) {
       // main.ts:44291-44293 (frame loop).
       checkHiddenParts(units, 'units', res, sc, canvas);
       units.applySmallPartLod(zoomed.dist, res.camera.fov, canvas.clientHeight);
       units.applyGeneralRingLod(zoomed.dist, res.camera.fov, canvas.clientHeight);
+      // `labels_max_icons`: only the icon sprites of the tokens are drawn; their
+      // 1-2 px mesh parts and plates are measured by `labels_max` (Rust leaves
+      // them out too).
+      if (sc.hideTokens) {
+        for (const token of (units as any).tokens.values()) {
+          for (const c of token.children) if (!(c as THREE.Sprite).isSprite) c.visible = false;
+        }
+      }
     }
   }
+  if (sc.fields) addFieldLabels(res.scene, map, sc.fields);
   if (sc.territory) {
     // refreshTerritoryBorderOverlay (main.ts:15582-15616) with the scene's
     // hexKeysByOwner and colour tables (R-CLAUDE-R3D-GRANICE-STREF-20261222).

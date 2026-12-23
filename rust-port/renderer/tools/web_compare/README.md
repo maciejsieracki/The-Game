@@ -544,7 +544,9 @@ pinned by the K1 table test.
 - At `minDist` no camera position shows a whole badge (the camera is 2.10 above
   the floor, the badge centre 1.75), so its ROI is the visible part.
 - Negative tests (Rust frame only): `WEB_COMPARE_DROP_OBJECT=1` leaves out the
-  first badge and plate; `WEB_COMPARE_LABEL_SCALE=<s>` scales the labels.
+  first label of every kind; `WEB_COMPARE_DROP_LABEL=<prefix>` the labels of
+  one kind (`stack:`, `starving:`, `gold:`, `worker:`, `yield:`, `badge:`,
+  `plate:`); `WEB_COMPARE_LABEL_SCALE=<s>` scales the labels.
 
 | scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result |
 |---|---|---|---|---|
@@ -579,3 +581,52 @@ one 3 x 1 px object. With the web page on llvmpipe (`WEB_COMPARE_ANGLE=gl-egl`)
 all 7 ROIs pass against the same Rust frame (plate:101 0.9401), and web
 SwiftShader vs web llvmpipe gives 0.9365 there without Rust: the MSAA
 rasteriser of the reference takes most of the difference.
+
+### Stack badge, suffering icons, worker icons, yield labels
+
+Drawn by `gpu::label_sprites` (`units.ts:6289-6492`, `workerFieldOverlay.ts`,
+`cityOkolicaOverlay.ts`); the web side runs the pin `UnitRenderer.sync` with a
+`StackDisplayInfo`, `syncWorkerFieldOverlay` and `buildCityOkolicaOverlayGroup`
+(its range tints are meshes and are left out on both sides).
+
+| scene | camera | labels | window / drawing buffer |
+|---|---|---|---|
+| `labels_min_icons` | `dist` 8/3 | unit 101: plate, `×3`, skull + coin (pair, 0.58) | 640 x 400 / 640 x 400 |
+| `labels_min_fields` | `dist` 8/3 | worker icon (player), yield label (worked, 3 rows) | 640 x 400 / 640 x 400 |
+| `labels_max_icons` | `dist` 320 | `×3`, `×12`, skull and coin alone (0.85) and paired, 3 worker icons, 2 yield labels | 7680 x 4320 / 5760 x 3240 |
+
+`labels_max_icons` uses an 8K window: at 4K the stack badge is 2 px and
+leaving any of these labels out moved no ROI over the thresholds. It draws no
+token meshes (`scene.json` `hideTokens`, both sides): their 1-2 px parts share
+the ROI of the icons; `labels_max` measures them.
+
+| scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result |
+|---|---|---|---|---|
+| `labels_min_icons` | medium | 1.32 / 1.40 / 0.9793 | stack:101 3.34 / 2.44 / 0.9349 | PASS |
+| `labels_min_icons` | high | 1.52 / 1.44 / 0.9778 | stack:101 3.42 / 2.43 / 0.9344 | PASS |
+| `labels_min_fields` | medium | 0.52 / 0.21 / 0.9881 | worker:10,8 1.18 / 1.26 / 0.9856 | PASS |
+| `labels_min_fields` | high | 0.61 / 0.21 / 0.9886 | worker:10,8 1.18 / 1.26 / 0.9856 | PASS |
+| `labels_max_icons` | medium | 0.01 / 0.00 / 0.9998 | worker:9,5 0.47 / 1.13 / 0.9599 | PASS |
+| `labels_max_icons` | high | 0.01 / 0.00 / 0.9998 | starving:102 0.87 / 0.00 / 0.9610 | PASS |
+
+Negatives (medium), ROI of the dropped kind:
+
+| dropped | `minDist` | `maxDist` |
+|---|---|---|
+| `stack:` | SSIM 0.6351 FAIL | 101 0.8649, 104 0.8594 FAIL |
+| `starving:` | BAD% 12.54 FAIL | 102 0.9822, 104 0.9974 **not caught** |
+| `gold:` | SSIM 0.8338 FAIL | 104 0.8988 FAIL (103 0.9716 not caught) |
+| `worker:` | SSIM 0.8330 FAIL | 10,11 0.8492 FAIL (12,2 and 9,5 not caught) |
+| `yield:` | SSIM 0.8077 FAIL | 16,11 0.8184, 18,8 0.8651 FAIL |
+
+At `minDist` scales 0.8 and 1.25 fail every ROI. At `maxDist` they fail the
+scene, but not every ROI. The skull is a 0.30-opacity outline of 6-9 px at
+`maxDist`: the image does not catch its absence. There the label list and the
+box check of `entry.ts` (> 0.02 px) and `tests/label_zoom_web.rs` pin it.
+
+Known picture difference: the skull is thinner in Rust. No family of the web
+font stack has U+2620, so the browser falls back to a system font; Chrome here
+draws a heavier outline of the DejaVu shape (probably synthetic bold), Rust the
+bundled DejaVu Sans Bold (rule Z-29-2 of `P4-29-TEXT-FONTS.md`). On Windows the web uses Segoe UI Symbol. The
+`×N` digits differ for the same reason (fontconfig maps `Segoe UI` to the
+installed Inter, Rust uses Liberation Sans).

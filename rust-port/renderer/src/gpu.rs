@@ -55,6 +55,7 @@ pub mod effects;
 pub mod error;
 pub mod fog_of_war;
 pub mod image;
+pub mod label_sprites;
 pub mod lighting;
 pub mod objects;
 pub mod offscreen;
@@ -96,6 +97,9 @@ pub use fog_of_war::{
     map_scene_terrain_batches, FogOfWar,
 };
 pub use image::RgbaImage;
+pub use label_sprites::{
+    unit_label_sprites, worker_icon_sprites, yield_label_sprites, UnitLabelTextures,
+};
 pub use lighting::{DirLight, SceneLights};
 pub use objects::{
     city_batches, city_outline_batches, render_world, scene_batches, unit_batches,

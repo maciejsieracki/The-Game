@@ -171,13 +171,14 @@ jobs:
       # reference, not the port (R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223): the
       # web page on SwiftShader vs the same page on llvmpipe has SSIM 0.8980
       # there, below 0.90 without any Rust (tools/web_compare/README.md).
-      # labels_min_city / labels_min_unit joined with
+      # labels_min_city / labels_min_unit / labels_min_icons /
+      # labels_min_fields / labels_max_icons joined with
       # R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223; `labels_max` stays out:
       # in high its ROI plate:101 (a plate 3.2 x 1.1 px) has SSIM 0.8953.
-      - name: Web compare at quality high (MSAA, 18 scenes)
+      - name: Web compare at quality high (MSAA, 21 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals camps hills labels_min_city labels_min_unit
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals camps hills labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |
