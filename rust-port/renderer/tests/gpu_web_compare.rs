@@ -12,7 +12,13 @@
 //! `WEB_COMPARE_SCENE=rivers` (R-CLAUDE-R3D-RZEKI-GPU-20261222) swaps the
 //! map for `fixture::river_map` (two main rivers into the sea); both scenes
 //! draw the river ribbons (`gpu::river_batches`, fog off);
-//! `WEB_COMPARE_NO_RIVERS=1` leaves them out (the "before" measurement).
+//! `WEB_COMPARE_NO_RIVERS=1` leaves them out (negative test of `rivers`: the
+//! ROIs of the ribbons, [`river_rois`], must fail).
+//! `WEB_COMPARE_RIVER_OVERLAY=1` (`rivers` only, diagnostic): unit tokens with
+//! plates, selection ring, highlight discs and territory borders over
+//! the river, on both sides, so the draw order of rivers and transparent
+//! objects is compared where they overlap (`drawOrder` of `scene.json`,
+//! `checkDrawOrder` of `entry.ts`).
 //!
 //! Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-20261222 (`WEB_COMPARE_SCENE`):
 //! - `fog`: the base map under the fixture fog of war (`q < w/3` visible,
@@ -104,14 +110,16 @@ use civ_renderer::cities::sync::CityStatChips;
 use civ_renderer::core::zoom_lod::{
     effective_pixel_ratio, zoom_lod_flags, zoom_lod_for_camera, ZoomLodFlags, ZoomLodLevel,
 };
+use civ_renderer::gpu::draw::draw_order;
 use civ_renderer::gpu::lighting::SceneLights;
+use civ_renderer::gpu::offscreen::view_proj_wgpu;
 use civ_renderer::gpu::{
     apply_fog_of_war, backdrop_scene_fog, city_badge_sprites, city_batches, city_outline_batches,
     fog_hidden_clear_color, fog_of_war_batches, fog_of_war_from_sets, map_object_batches,
     project_to_pixel, receives_fog, receives_shadow, render_batches_with, river_batches,
     session_map_batches, session_sky_batches, unit_batches, unit_overlay_batches,
     unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
-    RiverFog, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
+    RiverFog, HIGHLIGHT_LABEL, RIVER_LABEL, ROUTE_LABEL, SELECTION_LABEL,
 };
 use civ_renderer::gpu::{
     city_batches_lod, retain_terrain_at_zoom, small_part_cutoff, unit_batches_lod,
@@ -135,6 +143,7 @@ use civ_renderer::pick::hex::HexCoord;
 use civ_renderer::pick::hex::{axial_to_world, ClientRect, HEX_R};
 use civ_renderer::pick::terrain::Terrain;
 use civ_renderer::pick::three::{Mat4, Quat, Vec3};
+use civ_renderer::rivers::RiverRibbons;
 use civ_renderer::session_map::build_session_terrain;
 use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
@@ -1290,6 +1299,174 @@ fn selection_scene(
     (unit_overlay_batches(&objects.units), json)
 }
 
+/// Hexes the `rivers` camera aims at: the lower course of the first river of
+/// `fixture::river_map` (column `w / 3`) down to the last land row, so that the
+/// frame holds the land ribbon and the mouth. From the start camera a land
+/// ribbon is < 1 px wide and its `polygonOffset 2/2` sinks it into the hex
+/// tops: there the web shows only the mouths (117 px in high).
+fn river_hexes(w: u32, h: u32) -> Vec<(i32, i32)> {
+    let (q, h) = (i32::try_from(w / 3).unwrap(), i32::try_from(h).unwrap());
+    (h - 7..h - 2).map(|r| (q, r)).collect()
+}
+
+/// ROIs of the `rivers` scene from the projected ribbon geometry: one per
+/// river hex of a land ribbon (the quads whose points belong to that hex,
+/// `pointHex`) and one per river mouth (every coastal mesh with the same
+/// `hexKeys`: funnel, water, delta). Every box that lies wholly in the frame
+/// is measured; none is picked by hand.
+fn river_rois(
+    ribbons: &RiverRibbons,
+    rivers: &[MeshBatch],
+    cam: &WebInitialCamera,
+) -> serde_json::Value {
+    assert_eq!(ribbons.entries.len(), rivers.len(), "fog off: all ribbons");
+    let mut parts: Vec<(String, Vec<[f32; 3]>)> = Vec::new();
+    let mut add = |label: String, v: &mut dyn Iterator<Item = [f32; 3]>| {
+        if let Some(p) = parts.iter_mut().find(|p| p.0 == label) {
+            p.1.extend(v);
+        } else {
+            parts.push((label, v.collect()));
+        }
+    };
+    for (e, b) in ribbons.entries.iter().zip(rivers) {
+        let verts: Vec<[f32; 3]> = b
+            .positions
+            .chunks_exact(3)
+            .map(|p| [p[0], p[1], p[2]])
+            .collect();
+        if let Some(points) = &e.point_hex {
+            // Two vertices per ribbon point; quad `k` joins points k and k+1.
+            assert_eq!(verts.len(), 2 * points.len(), "ribbon points");
+            for (k, hex) in points.iter().enumerate().take(points.len() - 1) {
+                add(
+                    format!("river@{hex}"),
+                    &mut verts[2 * k..2 * k + 4].iter().copied(),
+                );
+            }
+        } else {
+            let hex = e.hex_keys.iter().next().expect("mouth hex");
+            add(format!("mouth@{hex}"), &mut verts.iter().copied());
+        }
+    }
+    let (fw, fh) = (f64::from(FRAME_W), f64::from(FRAME_H));
+    let mut rois = Vec::new();
+    for (label, verts) in &parts {
+        let mut bb = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
+        let mut inside = true;
+        for v in verts {
+            let p = Vec3::new(v[0].into(), v[1].into(), v[2].into());
+            match project_to_pixel(p, cam, FRAME_W, FRAME_H) {
+                Some([x, y]) if (0.0..=fw).contains(&x) && (0.0..=fh).contains(&y) => {
+                    bb = [bb[0].min(x), bb[1].min(y), bb[2].max(x), bb[3].max(y)];
+                }
+                _ => inside = false,
+            }
+        }
+        if inside {
+            rois.push(roi_json(label, bb));
+        }
+    }
+    let kinds = |k: &str| {
+        rois.iter()
+            .filter(|r| r["label"].as_str().is_some_and(|l| l.starts_with(k)))
+            .count()
+    };
+    assert!(kinds("river@") >= 5 && kinds("mouth@") >= 1, "{rois:?}");
+    serde_json::Value::Array(rois)
+}
+
+/// Transparent objects over the river (`WEB_COMPARE_RIVER_OVERLAY=1`): the
+/// ring and highlight of `selection` on a river hex, units with stat plates on the river
+/// hexes and the territory borders; the batches and the `scene.json` entries.
+fn river_overlay(
+    full: &fixture::FullMap,
+    compact: &civ_renderer::session_map::CompactSessionMap,
+    cam: &WebInitialCamera,
+) -> (Vec<MeshBatch>, serde_json::Map<String, serde_json::Value>) {
+    let at = river_hexes(full.view.width, full.view.height);
+    let (mut batches, mut selection) = selection_scene(compact, at[2], false);
+    // No route: on flat land its tube and the selection ring have the same
+    // view depth up to 1e-8 (web `f64` positions, `f32` matrices here), so
+    // their mutual order is a known open difference of the port, unrelated to
+    // rivers and labels (tools/web_compare/README.md, "Draw order").
+    batches.retain(|b| !b.label.starts_with(ROUTE_LABEL));
+    selection["selection"]["route"] = serde_json::json!([]);
+    let (borders, territory) = border_scene(full, cam);
+    batches.extend(borders);
+    let mut frame = SessionObjectsFrame {
+        hex_state: full.hex_state.clone(),
+        units: Vec::new(),
+        cities: Vec::new(),
+        wonders: Vec::new(),
+        me: 0,
+        outline_kinds: outline_kinds(),
+    };
+    let mut web = Vec::new();
+    for (u, &(q, r)) in UNITS.iter().zip(&at) {
+        let &(id, owner, left, max, type_id, category) = u;
+        frame.units.push(unit_dto(u, q, r));
+        web.push(serde_json::json!({
+            "id": id.to_string(), "ownerId": owner, "typeId": type_id,
+            "category": category, "q": q, "r": r, "ruch": max, "ruchLeft": left, "hp": 10
+        }));
+    }
+    let ext = civ_renderer::improvements::sync::ExternalInputs {
+        show_resource_deposit_overlay: true,
+        lama_deposit_visible: true,
+        zloze_hidden: std::collections::HashSet::new(),
+        deposit_overlay_suppressed: std::collections::HashSet::new(),
+        preserves_hill_relief: std::collections::HashSet::new(),
+    };
+    let fog = session_fog_sets(compact, false).expect("fog off");
+    let mut objects = SessionObjects::new(compact).expect("objects");
+    objects.sync(&frame, &ext, &fog).expect("sync");
+    batches.extend(unit_batches(&objects.units));
+    batches.extend(unit_plate_batches(&objects.units));
+    let mut json = serde_json::Map::new();
+    json.insert("units".into(), web.into());
+    json.insert("selection".into(), selection["selection"].clone());
+    json.insert("territory".into(), territory["territory"].clone());
+    (batches, json)
+}
+
+/// `drawOrder` of `scene.json`: the river meshes and every transparent object
+/// of the Rust frame in the order the renderer draws them
+/// (`gpu::draw::draw_order`), as `[renderOrder, x, y, z, label]` with the world
+/// sort point of three r169 (`projectObject`: bounding sphere centre, sprite:
+/// origin); one entry per instance. `checkDrawOrder` of `entry.ts` compares it
+/// with the render lists of the web renderer.
+fn draw_order_json(
+    batches: &[MeshBatch],
+    cam: &WebInitialCamera,
+    (w, h): (u32, u32),
+) -> serde_json::Value {
+    let (world, projection) = cam.view_matrices(w, h);
+    let mut out = Vec::new();
+    for i in draw_order(batches, &view_proj_wgpu(&world, &projection)) {
+        let b = &batches[i];
+        if !b.material.transparent && !b.label.starts_with(RIVER_LABEL) {
+            continue;
+        }
+        let c = b.sort_center.unwrap_or([0.0; 3]).map(f64::from);
+        for m in &b.matrices {
+            let at = |r: usize| {
+                f64::from(m[r]) * c[0]
+                    + f64::from(m[4 + r]) * c[1]
+                    + f64::from(m[8 + r]) * c[2]
+                    + f64::from(m[12 + r])
+            };
+            out.push(serde_json::json!([
+                b.render_order,
+                at(0),
+                at(1),
+                at(2),
+                b.label
+            ]));
+        }
+    }
+    serde_json::Value::Array(out)
+}
+
 /// Land hexes next to water (coast), scanned from the map centre outwards,
 /// `n` of them 3 hexes apart (the `coast` scene).
 fn coast_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
@@ -1675,6 +1852,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         flat_hexes(&full, 2)
     } else if scene == "fog_edge" {
         fog_edge_hexes(map_w, map_h)
+    } else if scene == "rivers" {
+        river_hexes(map_w, map_h)
     } else {
         Vec::new()
     };
@@ -1861,9 +2040,14 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let river_count = rivers.len();
     if scene == "rivers" {
         assert!(river_count >= 2, "river scene draws ribbons");
+        // ROIs from the full ribbons, also in the negative test below.
+        scene_json = serde_json::json!({
+            "roi": river_rois(&ribbons, &rivers, &cam),
+            "camera": cam_json.clone().expect("rivers camera"),
+        });
     }
-    // `WEB_COMPARE_NO_RIVERS=1`: the frame without rivers (the measurement
-    // before R-CLAUDE-R3D-RZEKI-GPU).
+    // `WEB_COMPARE_NO_RIVERS=1`: the frame without rivers (negative test of
+    // the `rivers` ROIs).
     let zoom_rivers = zoom.as_ref().is_none_or(|z| z.flags.rivers);
     if zoom_rivers && std::env::var_os("WEB_COMPARE_NO_RIVERS").is_none() {
         batches.extend(rivers);
@@ -2055,6 +2239,15 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         batches.extend(objs);
         scene_json = json;
     }
+    if scene == "rivers" && std::env::var_os("WEB_COMPARE_RIVER_OVERLAY").is_some() {
+        let (objs, json) = river_overlay(&full, &compact.compact, &cam);
+        object_batches = objs.len();
+        batches.extend(objs);
+        for (k, v) in json {
+            scene_json[k] = v;
+        }
+    }
+    scene_json["drawOrder"] = draw_order_json(&batches, &cam, (frame_w, frame_h));
     let draw = || {
         render_batches_with(
             &ctx, frame_w, frame_h, &batches, &cam, &lights, clear, &effects,
