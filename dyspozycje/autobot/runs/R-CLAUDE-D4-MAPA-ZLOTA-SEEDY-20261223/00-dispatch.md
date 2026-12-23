@@ -43,3 +43,12 @@ R-PROC-AUTOBOT.md §9. Kod nowy po angielsku. Bez zmian gra/, bez merge, PR, pus
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -fc przez kierownika działu → integracja orkiestratora.
+
+## RUNDA 2/5 — połączenie z pozycją 6 (kierownik działu D4 na polecenie orkiestratora, 2026-12-23)
+Runda 1: Final Control PASS-WITH-NOTES, commit e42cc4a57, raporty 198771230. Pozycja 6 (GENOPTS-GENERATE) jest już na wip i zmienia ten sam fragment generatora. Runda zaczyna się od Obrony i obejmuje:
+1. Scalenie commita 552b823b9d92d103be55ad707cffc6b2e64d33fe (wip z pozycją 6) do gałęzi tematu, zwykłym commitem scalającym, bez rebase i bez force. Znany konflikt: rust-port/engine/src/domain/mapgen/generate.rs przy obu wywołaniach sync_deleted. Rozwiązanie: wersja z pozycji 6, z warunkiem sync_deleted_deposits. Pliki deposits.rs i generate.rs mają być po scaleniu identyczne z 552b823b9d92d103be55ad707cffc6b2e64d33fe.
+2. Zielone na połączonym drzewie: p6_d4_golden_maps, p6_d4_golden_maps_108x74, p6_d4_golden_maps_168x120, p6_d4_genopts_session, p6_m18_a_generate, p6_m18_b_generate, p6_m00_skeleton; cargo fmt --check, clippy --locked --all-targets -D warnings, git diff --check.
+3. Wektory złotych map bez zmian wobec 198771230.
+4. Allowlista rundy 2: pliki tematu z rundy 1 (testy, wektory, katalog runu). Diff wobec 552b823b9d92d103be55ad707cffc6b2e64d33fe ma zawierać wyłącznie je.
+5. Nietautologiczność: wyłączenie warunku sync_deleted_deposits (false w generate) czerwieni 108x74 wyspy/4711 i kontynenty/314159; cofnięte przez kopię pliku.
+Ciężkie testy po jednym, CARGO_BUILD_JOBS=2. Procesy zatrzymuj wyłącznie po własnym PID.
