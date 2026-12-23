@@ -40,3 +40,8 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU D5 (2026-12-23, przed Final Control r1)
+- D1 (zakres GOAL): GOAL obejmuje ścieżki, po których użytkownik wraca na ekran startowy: błąd otwarcia, błąd importu, anulowanie, start porzucony, podwójne kliknięcie. Ekran błędu tworzenia lub renderu sesji (create-unconfirmed-*) bez przycisku powrotu to osobna decyzja produktowa właściciela, przekazana jako pytanie A/B/C; nie jest warunkiem zamknięcia tego tematu.
+- D2 (K1): ukryta nakładka (display:none), którą następne otwarcie przebudowuje, spełnia K1; liczy się, że użytkownik jej nie widzi i że niczego nie blokuje.
+- D3: zerowanie flow w onStart nieobserwowalne z UI: przyjęte bez testu. Atrybucja i CI nie są zarzutami.
