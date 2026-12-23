@@ -42,3 +42,13 @@ R-PROC-AUTOBOT §9 (szczególnie poz. 11, parytet gracz-AI); bez zmian gra/, bez
 
 ## BRAMKI
 Pełny cargo test engine (--no-fail-fast) porównany z bazą, clippy --all-targets -D warnings, fmt --check, git diff --check. Znany stan zastany bazy na stable z CI: edge_tax_for_work_amount_bitexact (temat WORK-TAX-ZERO).
+
+## DOPISEK — RUNDA 2/5 (2026-12-23, po BLOCK Operatora r1)
+GOAL, kryteria i ID bez zmian. Runda 1 zużyta. Od tej rundy skrypt pętli z wip (autobot-temat-wf.js).
+Doprecyzowania:
+- K4: pomiar „4 wojny, 0 relacji War” jest prawdziwy (R-CLAUDE-D6-STAN-ROZGRYWKA-20261223/11-evaluator-r1.md, sekcja 3): pełna nowa gra przez ustawienia kreatora i generator (nie PlayableGame::new na planszy domyślnej), ziarno 42, advanced.cityStateDifficultyOverride = "off", założone pierwsze miasto gracza, 40 tur; plan startu dał 35 graczy i 35 miast; pary (1,9), (2,9), (9,16), (9,23). Test K4 ma używać tej ścieżki, a nie gołej planszy.
+- Sojusze: skutek ma odpowiednik w Rust (domain/alliance_war_obligation.rs: should_honor_alliance_war_obligation, alliance_obligations_for_war_declaration, treaties_broken_by_refusal; moc obiektywna w brake_power; profil cywilizacji w civ_matrix i ai_turn_core), więc należy do K2. Port: applyAllianceObligationsOnWar main.ts:23867, joinAllyToWar :23797, buildAllianceWarObligationCtx :23761 i okolice, bramka R1/R2 dla dołączającego. Wezwanie sojusznika-człowieka (skrzynka w webie) nie ma magazynu w Rust: opisać, nie wymyślać.
+- note_war_declarations (turn_war_dipl_steps.rs:868): web w processDiploCrisisQueue nie nalicza kary ani nie zeruje licznika „bez wojny” dla wojny z hamulca, więc Rust też nie może. To parytet, nie decyzja produktowa.
+- Magazyn negocjacji i karta zdarzeń: brak odpowiednika w stanie wojny; wystarczy wpis w raporcie z linią web. Jeśli PlayableState ma dziennik zdarzeń, dopisz zdarzenie w playable.rs.
+- K3 (gracz nigdy nie wypowiada, R1/R2, blokada pokoju) i K5 (zapis i odczyt w trakcie wojny, ten sam dalszy przebieg) sprawdzane przez advance_turn.
+Zależność od osobnego tematu nie jest BLOCK, jeśli dispatch pozwala ją opisać.
