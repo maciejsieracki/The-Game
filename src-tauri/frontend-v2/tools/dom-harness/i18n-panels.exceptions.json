@@ -215,6 +215,106 @@
       "scene": "new-game-flow",
       "text": "Rozpocznij konfigurację →",
       "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Dyplomacja",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "podgląd",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Sparta · miasto-państwo",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Wojna",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Relacja: 73 · Zaufanie: 3",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Hunowie",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Wrogi",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Relacja: 62 · Zaufanie: 12",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Chińczycy",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Neutralny",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Relacja: 80 · Zaufanie: 50",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Grecy",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Przyjazny",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Relacja: 105 · Zaufanie: 65",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Egipcjanie",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Sojusz",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Relacja: 145 · Zaufanie: 90",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "army-status-badges",
+      "text": "w garnizonie",
+      "reason": "Plakietka stanu armii (armyStatusBadge + sideListBadgeHtml) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
+    },
+    {
+      "scene": "army-status-badges",
+      "text": "ufortyfikowana w polu",
+      "reason": "Plakietka stanu armii (armyStatusBadge + sideListBadgeHtml) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
+    },
+    {
+      "scene": "army-status-badges",
+      "text": "uśpiona",
+      "reason": "Plakietka stanu armii (armyStatusBadge + sideListBadgeHtml) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
     }
   ],
   "untranslated": []

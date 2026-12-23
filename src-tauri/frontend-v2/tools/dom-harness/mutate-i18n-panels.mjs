@@ -84,6 +84,20 @@ const MUTATIONS = [
     from: '    startLanguageSwitch.refresh();\n',
     to: '    startLanguageSwitch.refresh();\n    renderBuildList(document.body, null, null, null);\n',
   },
+  {
+    id: 'M8',
+    title: 'cofnięte tłumaczenie nazwy nacji zastępczej (diplomacyPanel) — literał PL',
+    file: 'src/ui/diplomacyPanel.ts',
+    from: "{ get civ() { return tx('dpl-hunowie'); },",
+    to: "{ civ: 'Hunowie',",
+  },
+  {
+    id: 'M9',
+    title: 'cofnięte tłumaczenie plakietki „uśpiona” (sideListHud) — literał PL',
+    file: 'src/ui/sideListHud.css.ts',
+    from: "tx('slh-usniona')",
+    to: "'uśpiona'",
+  },
 ];
 
 const only = process.argv.slice(2).filter((a) => a.startsWith('M'));

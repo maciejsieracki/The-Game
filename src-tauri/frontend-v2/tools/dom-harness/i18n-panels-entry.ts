@@ -23,6 +23,8 @@ import { K06B_FN_NAMES, K06B_VALUE_NAMES, setK06bDeps } from '../../src/ui/cityP
 import { showNewGameFlow, hideNewGameFlow } from '../../src/ui/newGameFlow.ts';
 import type { NewGameFlowConfig } from '../../src/ui/newGameFlow.ts';
 import { createMockNewGameQueries, installNewGameQueries } from '../../src/controller/newGameQueries.ts';
+import { showDiplomacyPanel, updateDiplomacyPanel, hideDiplomacyPanel } from '../../src/ui/diplomacyPanel.ts';
+import { armyStatusBadge, sideListBadgeHtml } from '../../src/ui/sideListHud.css.ts';
 
 /** Odpowiednik odczytu tekstów w module: `redraw` czyta teksty ponownie (w bieżącym języku). */
 export interface SceneMount {
@@ -291,6 +293,37 @@ export const scenes: Scene[] = [
       const root = doc.querySelector<HTMLElement>('.civ-newgame');
       if (!root) throw new Error('new-game-flow: brak korzenia kreatora po showNewGameFlow');
       return { root, redraw: () => showNewGameFlow(newGameConfig), destroy: () => hideNewGameFlow() };
+    },
+  },
+  {
+    id: 'diplomacy-placeholder',
+    group: 'dyplomacja (podgląd bez haka)',
+    module: 'ui/diplomacyPanel.ts (showDiplomacyPanel, placeholder)',
+    appWiring: [],
+    mount(doc) {
+      showDiplomacyPanel({});
+      const root = doc.querySelector<HTMLElement>('.civ-diplo');
+      if (!root) throw new Error('diplomacy-placeholder: panel nie wyrenderowany');
+      return { root, redraw: () => updateDiplomacyPanel(), destroy: () => hideDiplomacyPanel() };
+    },
+  },
+  {
+    id: 'army-status-badges',
+    group: 'lista armii (HUD)',
+    module: 'ui/sideListHud.css.ts (armyStatusBadge + sideListBadgeHtml)',
+    appWiring: [],
+    mount(doc) {
+      const root = doc.createElement('div');
+      const draw = () => {
+        root.innerHTML = [{ inGarnizon: true }, { ufortyfikowanyWPolu: true }, { sentry: true }, { autoExplore: true }]
+          .map((entry) => {
+            const badge = armyStatusBadge(entry);
+            return badge ? sideListBadgeHtml(badge.text, badge.variant) : '';
+          })
+          .join('');
+      };
+      draw();
+      return { root, redraw: draw, destroy: noop };
     },
   },
 ];

@@ -1,0 +1,563 @@
+plik	linia	tekst	powody_skanera	miejsce_uzycia	klasa	uzasadnienie	w_allow_json
+src/controller/cameraFocusPanels.ts	58	Laka	bez-znakow	wlasciwosc laka	a	identyfikator/wartość/klucz (kontekst: wlasciwosc laka)	nie
+src/controller/cameraFocusPanels.ts	59	Rownina	bez-znakow	wlasciwosc rownina	a	identyfikator/wartość/klucz (kontekst: wlasciwosc rownina)	nie
+src/controller/cameraFocusPanels.ts	60	Wzgorza	bez-znakow	wlasciwosc wzgorza	a	identyfikator/wartość/klucz (kontekst: wlasciwosc wzgorza)	nie
+src/controller/cameraFocusPanels.ts	61	Gory	bez-znakow	wlasciwosc gory	a	identyfikator/wartość/klucz (kontekst: wlasciwosc gory)	nie
+src/controller/cameraFocusPanels.ts	62	Wybrzeze	bez-znakow	wlasciwosc plytkie_morze	a	identyfikator/wartość/klucz (kontekst: wlasciwosc plytkie_morze)	nie
+src/controller/cameraFocusPanels.ts	63	Morze	slowo-pl+zgodny-z-PL	wlasciwosc morze	a	identyfikator/wartość/klucz (kontekst: wlasciwosc morze)	nie
+src/controller/cameraFocusPanels.ts	64	Pustynia	slowo-pl+zgodny-z-PL	wlasciwosc pustynia	a	identyfikator/wartość/klucz (kontekst: wlasciwosc pustynia)	nie
+src/controller/cameraFocusPanels.ts	65	Polarny	slowo-pl+zgodny-z-PL	wlasciwosc polarny	a	identyfikator/wartość/klucz (kontekst: wlasciwosc polarny)	nie
+src/controller/cameraFocusPanels.ts	98	Rownina	bez-znakow	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	nie
+src/controller/cityPanelGuards.ts	44	City	bez-znakow	argument fail	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/controller/cityPanelGuards.ts	99	podziałPracy	diakryt	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/controller/cityPanelK05a.ts	51	Pismo	bez-znakow	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/controller/cityPanelK05a.ts	51	Rolnictwo	bez-znakow	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/controller/cityPanelK05a.ts	53	Drewno	slowo-pl+zgodny-z-PL	wlasciwosc drewno	K3-silnik-lub-katalog	K3 stockLabels z kontrolera (mapowanie id zasobu → etykieta)	nie
+src/controller/foundFirstCity.ts	53	Brak stanu sesji.	slowo-pl+zgodny-z-PL	wlasciwosc reason	b	LocalizedError: textKey = reasonKey, tłumaczone przy rysowaniu przez errorMessage (foundFirstCityPanel.ts:106, saveLoadPanel.ts:82)	nie
+src/controller/foundFirstCity.ts	54	Gracz ma już miasto.	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc reason	b	LocalizedError: textKey = reasonKey, tłumaczone przy rysowaniu przez errorMessage (foundFirstCityPanel.ts:106, saveLoadPanel.ts:82)	nie
+src/controller/foundFirstCity.ts	57	Sesja nie ma planu startu pierwszego miasta.	slowo-pl+zgodny-z-PL	wlasciwosc reason	b	LocalizedError: textKey = reasonKey, tłumaczone przy rysowaniu przez errorMessage (foundFirstCityPanel.ts:106, saveLoadPanel.ts:82)	nie
+src/controller/mock.ts	28	MOCK-Stolica	slowo-pl	wlasciwosc name	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mock.ts	29	MOCK-Stolica	slowo-pl	wlasciwosc mapLabel	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mock.ts	64	Atrapa kontrolera P5.1 — brak połączenia z silnikiem Rust.	diakryt+spojnik+slowo-pl	wlasciwosc note	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mock.ts	75	MOCK: zła wersja kontraktu	diakryt+slowo-pl	wlasciwosc message	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	18	MOCK-Brąz	diakryt+slowo-pl	wlasciwosc Tech	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	19	MOCK-Łucznik	diakryt+slowo-pl	wlasciwosc Jednostka	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	19	MOCK-Brąz	diakryt+slowo-pl	wlasciwosc Tech	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	30	MOCK-Cywilizacja	slowo-pl	wlasciwosc Cywilizacja	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	33	MOCK styl	slowo-pl	wlasciwosc 'Styl / charakter'	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	34	MOCK jednostka	slowo-pl	wlasciwosc 'Jednostka specjalna'	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	35	MOCK-Wódz	diakryt+slowo-pl	wlasciwosc kamien	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	36	MOCK-Wódz A	diakryt+slowo-pl	element tablicy	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	36	MOCK-Wódz B	diakryt+slowo-pl	element tablicy	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	87	kamien	slowo-pl	wlasciwosc newGameDefaultStartEpochId	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	99	MOCK-Moc	slowo-pl	wlasciwosc powerHudLabelPl	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	100	MOCK-Surowiec	slowo-pl	wlasciwosc 'mock-surowiec'	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	102	MOCK-Surowiec	slowo-pl	wlasciwosc 'mock-surowiec'	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	105	maczuga	slowo-pl	wlasciwosc 'MOCK-Wojownik'	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	120	MOCK zapis	slowo-pl	wlasciwosc label	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/mockCatalog.ts	124	kontynenty	slowo-pl	wlasciwosc worldType	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/newGameCatalog.ts	382	world density labels	bez-znakow	argument worldDensityLabelsFromUnknown	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/newGameCatalog.ts	473	world density labels	bez-znakow	argument worldDensityLabelsFromUnknown	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/newGameCatalog.ts	537	request world density labels	bez-znakow	argument worldDensityLabelsFromUnknown	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/newGameQueries.ts	230	kontynenty	slowo-pl	ArrowFunction	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/newGameQueries.ts	236	MOCK-Stolica	slowo-pl	wlasciwosc playerCapitalName	a-atrapa-MOCK	dane atrapy kontrolera MOCK (controller/index.ts:6); do potwierdzenia	nie
+src/controller/saveLoad.ts	63	Brak zapisu do wczytania.	slowo-pl+zgodny-z-PL	argument super	b	LocalizedError: textKey = reasonKey, tłumaczone przy rysowaniu przez errorMessage (foundFirstCityPanel.ts:106, saveLoadPanel.ts:82)	nie
+src/main.ts	120	Civ The Game	bez-znakow	argument node	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/rendering/renderPayload.ts	32	brak	slowo-pl+zgodny-z-PL	wlasciwosc nakladka	a	identyfikator/wartość/klucz (kontekst: wlasciwosc nakladka)	nie
+src/rendering/renderPayload.ts	33	brak	slowo-pl+zgodny-z-PL	wlasciwosc ulepszenie	a	identyfikator/wartość/klucz (kontekst: wlasciwosc ulepszenie)	nie
+src/rendering/renderPayload.ts	86	map is not an object	bez-znakow	argument fail	a	identyfikator/wartość/klucz (kontekst: argument fail)	nie
+src/rendering/renderPayload.ts	122	frame is not an object	bez-znakow	argument fail	a	identyfikator/wartość/klucz (kontekst: argument fail)	nie
+src/rendering/renderPayload.ts	138	fog runs	bez-znakow	argument expandRuns	a	identyfikator/wartość/klucz (kontekst: argument expandRuns)	nie
+src/rendering/visibleMapSvg.ts	23	Mapa {} × {}, sessionGeneration {}	slowo-pl	argument svg.setAttribute	a	identyfikator/wartość/klucz (kontekst: argument svg.setAttribute)	nie
+src/ui/armyListHud.ts	262	i	zgodny-z-PL	argument document.createElement	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/armyListHud.ts	278	i	zgodny-z-PL	argument document.createElement	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/armyStackLabel.ts	11	Zwiadowca	slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/armyStackLabel.ts	11	Osadnik	slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/armyStackLabel.ts	11	Robotnik	slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/buildModeHud.ts	30	Włącz automatyzację budowy w Ustawieniach	diakryt+slowo-pl+zgodny-z-PL	stala AUTO_BUILD_DISABLED_HINT	b	b: valueLabel(AUTO_BUILD_DISABLED_HINT) k07b-p1.ts:437,441	tak
+src/ui/buildModeHud.ts	233	surowce	zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/buildModeHud.ts	233	infrastruktura	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityListHud.ts	206	i	zgodny-z-PL	argument document.createElement	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/cityPanel/k-ui3e-web.ts	37	Włącz automatyzację budowy w Ustawieniach	diakryt+slowo-pl+zgodny-z-PL	stala AUTO_BUILD_DISABLED_HINT	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k-ui3e-web.ts	50	Miasto jest oblężone — rekrutacja zablokowana	diakryt+slowo-pl+zgodny-z-PL	stala CITY_SIEGE_RECRUIT_BLOCK_PL	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k01a-fundament.ts	142	Zamożność	diakryt+slowo-pl+zgodny-z-PL	stala HANDEL_ZAMOZNOSC_LABEL	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k01a-fundament.ts	351	plony	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/cityPanel/k01a-fundament.ts	352	produkcja	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/cityPanel/k01a-fundament.ts	353	miasto	slowo-pl+zgodny-z-PL	wlasciwosc id	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k01a-fundament.ts	354	okolica	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/cityPanel/k01a-fundament.ts	368	plony	slowo-pl	stala activeDrawerTab	a	identyfikator/wartość/klucz (kontekst: stala activeDrawerTab)	tak
+src/ui/cityPanel/k01a-fundament.ts	636	drewno	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k01a-fundament.ts	636	kamien	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k01a-fundament.ts	636	glina	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k01a-fundament.ts	636	ruda	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k01a-fundament.ts	636	braz	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k01a-fundament.ts	643	drewno	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k01a-fundament.ts	643	kamien	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k01a-fundament.ts	668	utrzymanie zero	slowo-pl+zgodny-z-PL	stala BUILDING_UPKEEP_ZERO_LABEL	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k01a-fundament.ts	721	Kamień	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 1	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k01a-fundament.ts	721	Brąz	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 2	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k01a-fundament.ts	721	Żelazo	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 3	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k01b-dto.ts	109	Ulepszenia (pula)	slowo-pl+zgodny-z-PL	stala PODZIAL_PRACY_PULA_LBL	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k01b-dto.ts	111	Ulepszenia (pula imperium)	slowo-pl+zgodny-z-PL	stala PODZIAL_PRACY_PULA_LBL_PELNA	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k01b-dto.ts	114	Pula Pracy imperium — budżet ulepszeń terenu; z tej samej puli	diakryt+spojnik+slowo-pl	operator +	b	fragment stałej PODZIAL_PRACY_PULA_TIP (valueLabel, i18nValues KEYS; k06b-jednostki.ts:146)	nie
+src/ui/cityPanel/k01b-dto.ts	115	finansowane są też cuda na mapie, zakładanie miast, wycinka lasu i utrzymanie	diakryt+spojnik+slowo-pl	operator +	b	fragment stałej PODZIAL_PRACY_PULA_TIP (valueLabel, i18nValues KEYS; k06b-jednostki.ts:146)	nie
+src/ui/cityPanel/k01b-dto.ts	116	ulepszeń surowcowych.	diakryt+slowo-pl	operator +	b	fragment stałej PODZIAL_PRACY_PULA_TIP (valueLabel, i18nValues KEYS; k06b-jednostki.ts:146)	nie
+src/ui/cityPanel/k01b-dto.ts	119	Koń	diakryt+slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/dane, nie rysowany tekst	nie
+src/ui/cityPanel/k01b-dto.ts	119	Sól	diakryt+slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/ui/cityPanel/k01b-dto.ts	119	Złoto	diakryt+slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/ui/cityPanel/k01b-f.ts	85	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k01b-f.ts	86	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k01b-f.ts	87	kultura	slowo-pl	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k01b-t.ts	197	Podatek	slowo-pl+zgodny-z-PL	return	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k01b-t.ts	316	nauka	slowo-pl+zgodny-z-PL	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
+src/ui/cityPanel/k01b-t.ts	317	kultura	slowo-pl	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
+src/ui/cityPanel/k01b-t.ts	318	zadowolenie	slowo-pl	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
+src/ui/cityPanel/k01b-t.ts	319	obrona	slowo-pl	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
+src/ui/cityPanel/k03-cards.ts	509	K03-Z4: hook cfg znika, wejscia z CityPanelDto (pin edb8fb56 :612)	spojnik+slowo-pl	wlasciwosc powod	a	identyfikator/wartość/klucz (kontekst: wlasciwosc powod)	tak
+src/ui/cityPanel/k03-cards.ts	510	K03-Z4: brak lokalnego ladowania danych gry w panelu (pin edb8fb56 :626)	slowo-pl	wlasciwosc powod	a	identyfikator/wartość/klucz (kontekst: wlasciwosc powod)	tak
+src/ui/cityPanel/k04b-surowce.ts	35	Koń	diakryt+slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/dane, nie rysowany tekst	tak
+src/ui/cityPanel/k04b-surowce.ts	35	Sól	diakryt+slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k04b-surowce.ts	35	Złoto	diakryt+slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k05a-fundament.ts	378	morze	slowo-pl+zgodny-z-PL	EnumMember	a	identyfikator/wartość/klucz (kontekst: EnumMember)	tak
+src/ui/cityPanel/k05a-fundament.ts	379	pustynia	slowo-pl	EnumMember	a	identyfikator/wartość/klucz (kontekst: EnumMember)	tak
+src/ui/cityPanel/k05a-fundament.ts	381	polarny	slowo-pl	EnumMember	a	identyfikator/wartość/klucz (kontekst: EnumMember)	tak
+src/ui/cityPanel/k05a-fundament.ts	401	Ł	diakryt	wlasciwosc [TerenBazowy.Laka]	a	identyfikator/dane, nie rysowany tekst	tak
+src/ui/cityPanel/k05a-fundament.ts	681	niski	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
+src/ui/cityPanel/k05a-fundament.ts	682	niski	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
+src/ui/cityPanel/k05b-chipy.ts	125	drewno	slowo-pl	wlasciwosc Drewno	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Drewno)	tak
+src/ui/cityPanel/k05b-chipy.ts	125	kamien	slowo-pl	wlasciwosc Kamień	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Kamień)	tak
+src/ui/cityPanel/k05b-chipy.ts	125	glina	slowo-pl	wlasciwosc Glina	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Glina)	tak
+src/ui/cityPanel/k05b-chipy.ts	125	ruda	slowo-pl	wlasciwosc Ruda	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Ruda)	tak
+src/ui/cityPanel/k05b-chipy.ts	126	braz	slowo-pl	wlasciwosc Brąz	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Brąz)	tak
+src/ui/cityPanel/k05b-chipy.ts	127	ceramika	slowo-pl	wlasciwosc Ceramika	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Ceramika)	tak
+src/ui/cityPanel/k05b-host.ts	389	podatku	slowo-pl+zgodny-z-PL	return	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k05b-jednostki.ts	129	HP	zgodny-z-PL	argument fight	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/cityPanel/k05b-karty.ts	203	Buduj	slowo-pl+zgodny-z-PL	operator ??	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k05b-karty.ts	368	niski	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
+src/ui/cityPanel/k05b-karty.ts	470	niski	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
+src/ui/cityPanel/k05b-karty.ts	473	budynek	slowo-pl	argument itemCost	a	identyfikator/wartość/klucz (kontekst: argument itemCost)	tak
+src/ui/cityPanel/k05b-karty.ts	620	Buduj	slowo-pl+zgodny-z-PL	operator ??	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k05b-podzial.ts	78	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k05b-podzial.ts	80	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k05b-podzial.ts	111	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k05b-podzial.ts	112	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k06a-fundament.ts	48	brak	slowo-pl+zgodny-z-PL	stala NAKLADKA_BRAK	a	identyfikator/wartość/klucz (kontekst: stala NAKLADKA_BRAK)	tak
+src/ui/cityPanel/k06b-deps.ts	54	tury	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k06b-deps.ts	57	Nakladka	bez-znakow	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/ui/cityPanel/k06b-jednostki.ts	27	Ulepszenia (pula)	slowo-pl+zgodny-z-PL	stala PULA_LBL	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k06b-jednostki.ts	146	PODZIAL_PRACY_PULA_TIP	slowo-pl	argument constStr	a	identyfikator/wartość/klucz (kontekst: argument constStr)	tak
+src/ui/cityPanel/k06b-jednostki.ts	148	PODZIAL_PRACY_PULA_LBL_PELNA	slowo-pl	argument constStr	a	identyfikator/wartość/klucz (kontekst: argument constStr)	tak
+src/ui/cityPanel/k06b-jednostki.ts	160	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k06b-kolejki.ts	406	niski	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
+src/ui/cityPanel/k06b-kolejki.ts	439	Buduj	slowo-pl+zgodny-z-PL	wlasciwosc buildLabel	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k06b-kolejki.ts	447	Ulepsz	slowo-pl+zgodny-z-PL	wlasciwosc buildLabel	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k07a-fundament.ts	127	plony	slowo-pl	stala activeDrawerTab	a	identyfikator/wartość/klucz (kontekst: stala activeDrawerTab)	tak
+src/ui/cityPanel/k07a-fundament.ts	266	plony	slowo-pl	argument tabPanel	a	identyfikator/wartość/klucz (kontekst: argument tabPanel)	tak
+src/ui/cityPanel/k07a-fundament.ts	272	produkcja	slowo-pl	argument tabPanel	a	identyfikator/wartość/klucz (kontekst: argument tabPanel)	tak
+src/ui/cityPanel/k07a-fundament.ts	278	miasto	slowo-pl+zgodny-z-PL	argument tabPanel	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/cityPanel/k07a-fundament.ts	286	okolica	slowo-pl	argument tabPanel	a	identyfikator/wartość/klucz (kontekst: argument tabPanel)	tak
+src/ui/cityPanel/k07a-fundament.ts	336	skarbiec	slowo-pl+zgodny-z-PL	wlasciwosc zloto	a	identyfikator/wartość/klucz (kontekst: wlasciwosc zloto)	tak
+src/ui/cityPanel/k07a-fundament.ts	337	nauka	slowo-pl+zgodny-z-PL	wlasciwosc nauka	a	identyfikator/wartość/klucz (kontekst: wlasciwosc nauka)	tak
+src/ui/cityPanel/k07a-fundament.ts	338	kultura	slowo-pl	wlasciwosc kultura	a	identyfikator/wartość/klucz (kontekst: wlasciwosc kultura)	tak
+src/ui/cityPanel/k07a-fundament.ts	339	religia	slowo-pl	wlasciwosc religia	a	identyfikator/wartość/klucz (kontekst: wlasciwosc religia)	tak
+src/ui/cityPanel/k07a-fundament.ts	503	nauka	slowo-pl+zgodny-z-PL	argument w3CityChipK07	a	identyfikator/wartość/klucz (kontekst: argument w3CityChipK07)	tak
+src/ui/cityPanel/k07a-fundament.ts	516	kultura	slowo-pl	argument w3CityChipK07	a	identyfikator/wartość/klucz (kontekst: argument w3CityChipK07)	tak
+src/ui/cityPanel/k07a-fundament.ts	529	religia	slowo-pl	argument w3CityChipK07	a	identyfikator/wartość/klucz (kontekst: argument w3CityChipK07)	tak
+src/ui/cityPanel/k07a-fundament.ts	572	rekruci	slowo-pl	argument resLocalOnly	a	identyfikator/wartość/klucz (kontekst: argument resLocalOnly)	tak
+src/ui/cityPanel/k07a-fundament.ts	610	nauka	slowo-pl+zgodny-z-PL	argument resGlobalLocal	a	identyfikator/wartość/klucz (kontekst: argument resGlobalLocal)	tak
+src/ui/cityPanel/k07a-fundament.ts	619	nauka	slowo-pl+zgodny-z-PL	argument resGlobalLocal	a	identyfikator/wartość/klucz (kontekst: argument resGlobalLocal)	tak
+src/ui/cityPanel/k07a-fundament.ts	628	kultura	slowo-pl	argument resGlobalLocal	a	identyfikator/wartość/klucz (kontekst: argument resGlobalLocal)	tak
+src/ui/cityPanel/k07a-fundament.ts	640	religia	slowo-pl	argument resGlobalLocal	a	identyfikator/wartość/klucz (kontekst: argument resGlobalLocal)	tak
+src/ui/cityPanel/k07b-deps.ts	30	tury	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k07b-p1.ts	393	kultura	slowo-pl	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k07b-p2.ts	39	wzrost	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k07b-p2.ts	39	produkcja	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k07b-p2.ts	39	wojsko	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k07b-p2.ts	39	kultura	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k07b-p2.ts	39	prawo	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k07b-p2.ts	40	wzrost	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k07b-p2.ts	40	wojsko	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k07b-p2.ts	40	kultura	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k07b-p2.ts	40	prawo	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k07b-p2.ts	40	produkcja	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/cityPanel/k07b-p2.ts	188	produkcja	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/cityPanel/k07b-p2.ts	189	podatki	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/cityPanel/k07b-p2.ts	263	priorytet	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/cityPanel/k07b-p2.ts	268	priorytet	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/cityPanel/k07b-p2.ts	271	priorytet	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/cityPanel/k07b-p2.ts	275	priorytet	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/cityPanel/k07b-p2.ts	279	priorytet	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/cityPanel/k07b-p2.ts	318	priorytet	slowo-pl	argument cfg.onBudowaPriorytetChange	a	identyfikator/wartość/klucz (kontekst: argument cfg.onBudowaPriorytetChange)	tak
+src/ui/cityPanel/k07b-p2.ts	320	lista	slowo-pl	argument cfg.onBudowaListaChange	a	identyfikator/wartość/klucz (kontekst: argument cfg.onBudowaListaChange)	tak
+src/ui/cityPanel/k07b-p2.ts	375	priorytet	slowo-pl	argument cfg.onBudowaPriorytetChange	a	identyfikator/wartość/klucz (kontekst: argument cfg.onBudowaPriorytetChange)	tak
+src/ui/cityPanel/k07b-p2.ts	412	lista	slowo-pl	argument cfg.onBudowaListaChange	a	identyfikator/wartość/klucz (kontekst: argument cfg.onBudowaListaChange)	tak
+src/ui/cityPanel/k07b-p2.ts	428	lista	slowo-pl	argument cfg.onBudowaListaChange	a	identyfikator/wartość/klucz (kontekst: argument cfg.onBudowaListaChange)	tak
+src/ui/cityPanel/k07b-p2.ts	438	lista	slowo-pl	argument cfg.onBudowaListaChange	a	identyfikator/wartość/klucz (kontekst: argument cfg.onBudowaListaChange)	tak
+src/ui/cityPanel/k07b-p2.ts	480	lista	slowo-pl	argument cfg.onBudowaListaChange	a	identyfikator/wartość/klucz (kontekst: argument cfg.onBudowaListaChange)	tak
+src/ui/cityPanel/k07b-p2.ts	594	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k07b-p2.ts	595	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k07b-p2.ts	596	kultura	slowo-pl	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k07b-p2.ts	598	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k08a-fundament.ts	113	budowa	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/cityPanel/k08a-fundament.ts	151	budowa	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/cityPanel/k08a-fundament.ts	152	rekrutacja	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/cityPanel/k08a-fundament.ts	158	spichlerz	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/cityPanel/k08a-fundament.ts	166	zdrowie	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/cityPanel/k08a-fundament.ts	167	kultura	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/cityPanel/k08a-fundament.ts	168	religia	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/cityPanel/k08a-fundament.ts	199	budowa	slowo-pl	stala activeCityPanelTab	a	identyfikator/wartość/klucz (kontekst: stala activeCityPanelTab)	tak
+src/ui/cityPanel/k08d-deps.ts	148	podatek	slowo-pl+zgodny-z-PL	ArrowFunction	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/cityPanel/k08d-slider.ts	39	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k08d-slider.ts	40	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k08d-slider.ts	45	kultura	slowo-pl	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/cityPanel/k08e-topbar.ts	110	rekruci	slowo-pl	argument attachTopBarStat	a	identyfikator/wartość/klucz (kontekst: argument attachTopBarStat)	tak
+src/ui/cityPanel/k08e-topbar.ts	117	nauka	slowo-pl+zgodny-z-PL	argument attachTopBarStat	a	identyfikator/wartość/klucz (kontekst: argument attachTopBarStat)	tak
+src/ui/cityPanel/k08e-topbar.ts	118	kultura	slowo-pl	argument attachTopBarStat	a	identyfikator/wartość/klucz (kontekst: argument attachTopBarStat)	tak
+src/ui/cityPanel/k08e-topbar.ts	119	religia	slowo-pl	argument attachTopBarStat	a	identyfikator/wartość/klucz (kontekst: argument attachTopBarStat)	tak
+src/ui/civElimNotice.ts	91	dyplomacja	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
+src/ui/diploUiSkin.ts	49	grecy	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
+src/ui/diplomacyAcceptanceBalance.ts	27	Punkty wymiany (PW) mierzą bilans oferty na stole negocjacji.	diakryt+slowo-pl	operator +	b	tooltip tłumaczony przy rysowaniu przez tx(dabe-*/dae-*) (r1: diplomacyAcceptanceBalance.ts:117,90; diplomacyAudience.ts:1502)	tak
+src/ui/diplomacyAcceptanceBalance.ts	28	„My oddajemy” vs „Oni oddają” — dodatni bilans oznacza, że możesz coś wyciągnąć lub przyjąć ofertę;	diakryt+slowo-pl	operator +	b	tooltip tłumaczony przy rysowaniu przez tx(dabe-*/dae-*) (r1: diplomacyAcceptanceBalance.ts:117,90; diplomacyAudience.ts:1502)	tak
+src/ui/diplomacyAcceptanceBalance.ts	29	ujemny bilans — trzeba dopłacić (surowce, ¤, ustępstwa).	diakryt+slowo-pl	operator +	b	tooltip tłumaczony przy rysowaniu przez tx(dabe-*/dae-*) (r1: diplomacyAcceptanceBalance.ts:117,90; diplomacyAudience.ts:1502)	tak
+src/ui/diplomacyAcceptanceBalance.ts	30	To nie jest waluta ¤ ani złoto-surowiec w magazynie.	diakryt+slowo-pl	operator +	b	tooltip tłumaczony przy rysowaniu przez tx(dabe-*/dae-*) (r1: diplomacyAcceptanceBalance.ts:117,90; diplomacyAudience.ts:1502)	tak
+src/ui/diplomacyAcceptanceBalance.ts	34	Relacja = Zaufanie + Respekt. Modyfikuje siłę PW tylko po Twojej stronie (max ±90%).	diakryt+slowo-pl	operator +	b	tooltip tłumaczony przy rysowaniu przez tx(dabe-*/dae-*) (r1: diplomacyAcceptanceBalance.ts:117,90; diplomacyAudience.ts:1502)	tak
+src/ui/diplomacyAcceptanceBalance.ts	35	Niska Relacja = niższe PW Twojej strony — trzeba dopłacić do bilansu.	diakryt+slowo-pl	operator +	b	tooltip tłumaczony przy rysowaniu przez tx(dabe-*/dae-*) (r1: diplomacyAcceptanceBalance.ts:117,90; diplomacyAudience.ts:1502)	tak
+src/ui/diplomacyAcceptanceBalance.ts	36	Partner zawsze na bazie traktatu.	slowo-pl	operator +	b	tooltip tłumaczony przy rysowaniu przez tx(dabe-*/dae-*) (r1: diplomacyAcceptanceBalance.ts:117,90; diplomacyAudience.ts:1502)	tak
+src/ui/diplomacyAudience.ts	633	Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy.	diakryt+spojnik+slowo-pl+zgodny-z-PL	stala RESPEKT_TOOLTIP_PL	b	tooltip tłumaczony przy rysowaniu przez tx(dabe-*/dae-*) (r1: diplomacyAcceptanceBalance.ts:117,90; diplomacyAudience.ts:1502)	tak
+src/ui/diplomacyAudience.ts	1372	surowce	zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/diplomacyAudience.ts	1372	technologie	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/diplomacyAudience.ts	1372	inne	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/diplomacyAudience.ts	1483	grecy	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
+src/ui/diplomacyDealDisplay.ts	32	Złoto	diakryt+slowo-pl+zgodny-z-PL	argument mapResourceIconSvg	a	identyfikator/wartość/klucz (kontekst: argument mapResourceIconSvg)	tak
+src/ui/diplomacyNegotiationModal.ts	311	<option value="defensywny">{}</option></select>	slowo-pl	operator +	a	identyfikator/wartość/klucz (kontekst: operator +)	tak
+src/ui/diplomacyNegotiationModal.ts	390	defensywny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/diplomacyNegotiationModal.ts	565	rozejm	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/diplomacyNegotiationModal.ts	573	granice	slowo-pl	wlasciwosc '4'	a	identyfikator/wartość/klucz (kontekst: wlasciwosc '4')	tak
+src/ui/diplomacyNegotiationModal.ts	574	wasal	slowo-pl	wlasciwosc '12'	a	identyfikator/wartość/klucz (kontekst: wlasciwosc '12')	tak
+src/ui/diplomacyPanel.ts	109	Wojna	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyPanel.ts	110	Wrogi	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyPanel.ts	111	Neutralny	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyPanel.ts	112	Przyjazny	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyPanel.ts	113	Sojusz	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyPanel.ts	207	Hunowie	bez-znakow	wlasciwosc civ	c-przeniesiona-r2	klucz Fluent pl/en dodany w tej rundzie	nie
+src/ui/diplomacyPanel.ts	208	Chińczycy	diakryt	wlasciwosc civ	c-przeniesiona-r2	klucz Fluent pl/en dodany w tej rundzie	nie
+src/ui/diplomacyPanel.ts	209	Grecy	slowo-pl	wlasciwosc civ	c-przeniesiona-r2	klucz Fluent pl/en dodany w tej rundzie	nie
+src/ui/diplomacyPanel.ts	210	Egipcjanie	bez-znakow	wlasciwosc civ	c-przeniesiona-r2	klucz Fluent pl/en dodany w tej rundzie	nie
+src/ui/diplomacyTradeBasket.ts	117	Złoto	diakryt+slowo-pl+zgodny-z-PL	argument mapResourceIconSvg	a	identyfikator/wartość/klucz (kontekst: argument mapResourceIconSvg)	tak
+src/ui/diplomacyTradeBasket.ts	598	defensywny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/diplomacyTradeBasket.ts	611	rozejm	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/diplomacyTradeBasket.ts	644	<option value="defensywny"	slowo-pl	operator +	a	identyfikator/wartość/klucz (kontekst: operator +)	tak
+src/ui/diplomacyTradeBasket.ts	821	rozejm	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/diplomacyTradeBasket.ts	861	defensywny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/diplomacyTradeBasket.ts	1186	rozejm	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/diplomacyTradeBasket.ts	1308	rozejm	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/diplomacyTradeBasket.ts	1482	wasal	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
+src/ui/diplomacyTradeBasket.ts	1484	granice	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
+src/ui/diplomacyTradeBasket.ts	1647	miasto	slowo-pl+zgodny-z-PL	argument typChipIconHtml	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyTradeBasket.ts	1771	miasto	slowo-pl+zgodny-z-PL	argument typChipIconHtml	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyTradeBasket.ts	2226	miasto	slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyTradeBasket.ts	2232	miasto	slowo-pl+zgodny-z-PL	wlasciwosc miasto	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyTradeBasket.ts	2578	rozejm	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/diplomacyTradeBasket.ts	2639	miasto	slowo-pl+zgodny-z-PL	wlasciwosc typ	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/diplomacyTradeBasket.ts	2846	rozejm	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/empireDetailPanel.ts	253	<span data-racje-lbl><b>{}</b></span></div>	slowo-pl	operator +	a	identyfikator/wartość/klucz (kontekst: operator +)	tak
+src/ui/empireDetailPanel.ts	2704	fill warn	bez-znakow	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/empireDetailPanel.ts	2704	fill low	bez-znakow	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/empireDetailPanel.ts	2749	fill warn	bez-znakow	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/empireDetailPanel.ts	2749	fill low	bez-znakow	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/empireDetailPanel.ts	2992	z	zgodny-z-PL	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/empireDetailPanel.ts	2995	z	zgodny-z-PL	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/empireDetailPanel.ts	2998	z	zgodny-z-PL	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/empireDetailPanel.ts	3067	fill low	bez-znakow	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/empireDetailPanel.ts	3067	fill warn	bez-znakow	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/empireDetailPanel.ts	3132	z	zgodny-z-PL	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/empireDetailPanel.ts	3188	z	zgodny-z-PL	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/empireDetailPanel.ts	3976	skarbiec	slowo-pl+zgodny-z-PL	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/empireDetailPanel.ts	3977	nauka	slowo-pl+zgodny-z-PL	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/empireDetailPanel.ts	3978	kultura	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/empireDetailPanel.ts	3979	religia	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/empireDetailPanel.ts	3980	miasta	slowo-pl+zgodny-z-PL	wlasciwosc id	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/empireDetailPanel.ts	3981	rekruci	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/empireDetailPanel.ts	4066	fill warn	bez-znakow	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/empireDetailPanel.ts	4066	fill low	bez-znakow	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/empireDetailPanel.ts	4132	z	zgodny-z-PL	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/empireMiastaTable.ts	47	miasto	slowo-pl+zgodny-z-PL	wlasciwosc id	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/empireMiastaTable.ts	48	obyw	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/empireMiastaTable.ts	50	wzrost	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/empireMiastaTable.ts	54	surowce	zgodny-z-PL	wlasciwosc id	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/empirePanelSectionMap.ts	26	ekonomia	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	27	armia	slowo-pl+zgodny-z-PL	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	28	spichlerz	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	29	surowce	zgodny-z-PL	return	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/empirePanelSectionMap.ts	31	kultura	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	32	moc	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	33	parametry	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	40	skarbiec	slowo-pl+zgodny-z-PL	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	50	nauka	slowo-pl+zgodny-z-PL	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	51	religia	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	62	armia	slowo-pl+zgodny-z-PL	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	88	miasto	slowo-pl+zgodny-z-PL	return	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/empirePanelSectionMap.ts	89	obywatele	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	95	ekonomia	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	96	ekonomia	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	133	kultura	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	140	moc	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	143	spichlerz	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	144	armia	slowo-pl+zgodny-z-PL	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	146	ekonomia	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/empirePanelSectionMap.ts	147	surowce	zgodny-z-PL	return	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/entityCards/buildingAdapter.ts	87	Kamień	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 1	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/entityCards/buildingAdapter.ts	87	Brąz	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 2	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/entityCards/buildingAdapter.ts	87	Żelazo	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc 3	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/entityCards/buildingAdapter.ts	141	nauka	slowo-pl+zgodny-z-PL	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
+src/ui/entityCards/buildingAdapter.ts	142	kultura	slowo-pl	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
+src/ui/entityCards/buildingAdapter.ts	143	zadowolenie	slowo-pl	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
+src/ui/entityCards/buildingAdapter.ts	144	obrona	slowo-pl	wlasciwosc key	a	identyfikator/wartość/klucz (kontekst: wlasciwosc key)	tak
+src/ui/entityCards/buildingAdapter.ts	186	niski	slowo-pl	wlasciwosc buildCostPace	a	identyfikator/wartość/klucz (kontekst: wlasciwosc buildCostPace)	tak
+src/ui/entityCards/buildingAdapter.ts	349	budynki	slowo-pl+zgodny-z-PL	wlasciwosc folder	a	identyfikator/wartość/klucz (kontekst: wlasciwosc folder)	tak
+src/ui/entityCards/slug.ts	32	z	zgodny-z-PL	wlasciwosc ź	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/entityCards/slug.ts	32	z	zgodny-z-PL	wlasciwosc ż	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/entityCards/technologyAdapter.ts	383	technologie	slowo-pl	wlasciwosc folder	a	identyfikator/wartość/klucz (kontekst: wlasciwosc folder)	tak
+src/ui/entityCards/unitAdapter.ts	280	jednostki	slowo-pl+zgodny-z-PL	wlasciwosc folder	a	identyfikator/wartość/klucz (kontekst: wlasciwosc folder)	tak
+src/ui/entityCards/wonderAdapter.ts	154	cuda	slowo-pl	wlasciwosc folder	a	identyfikator/wartość/klucz (kontekst: wlasciwosc folder)	tak
+src/ui/escapeOverlayStack.ts	36	Escape	bez-znakow	element tablicy	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/formatPl.ts	3	jednostka	slowo-pl	ConditionalExpression	b	b: formatPlI18n (licznik/odmiana, nakładka przez formatPlI18n)	nie
+src/ui/formatPl.ts	3	jednostki	slowo-pl+zgodny-z-PL	ConditionalExpression	b	b: formatPlI18n (licznik/odmiana, nakładka przez formatPlI18n)	nie
+src/ui/formatPl.ts	3	jednostek	slowo-pl+zgodny-z-PL	ConditionalExpression	b	b: formatPlI18n (licznik/odmiana, nakładka przez formatPlI18n)	nie
+src/ui/formatPl.ts	9	Armia — {}	slowo-pl	return	b	b: formatPlI18n (licznik/odmiana, nakładka przez formatPlI18n)	nie
+src/ui/formatPl.ts	15	miasto	slowo-pl+zgodny-z-PL	ConditionalExpression	b	b: formatPlI18n (licznik/odmiana, nakładka przez formatPlI18n)	nie
+src/ui/formatPl.ts	15	miasta	slowo-pl+zgodny-z-PL	ConditionalExpression	b	b: formatPlI18n (licznik/odmiana, nakładka przez formatPlI18n)	nie
+src/ui/formatPl.ts	15	miast	slowo-pl+zgodny-z-PL	ConditionalExpression	b	b: formatPlI18n (licznik/odmiana, nakładka przez formatPlI18n)	nie
+src/ui/formatPl.ts	21	kolejka	slowo-pl	ConditionalExpression	b	b: formatPlI18n (licznik/odmiana, nakładka przez formatPlI18n)	nie
+src/ui/formatPl.ts	21	kolejki	slowo-pl	ConditionalExpression	b	b: formatPlI18n (licznik/odmiana, nakładka przez formatPlI18n)	nie
+src/ui/formatPl.ts	21	kolejek	slowo-pl	ConditionalExpression	b	b: formatPlI18n (licznik/odmiana, nakładka przez formatPlI18n)	nie
+src/ui/formatPl.ts	27	Zaznacz armię — {}	diakryt+slowo-pl	return	b	b: formatPlI18n (licznik/odmiana, nakładka przez formatPlI18n)	nie
+src/ui/hexContextTooltip.ts	63	drewno	slowo-pl	argument mapResourceIconSvg	a	identyfikator/wartość/klucz (kontekst: argument mapResourceIconSvg)	tak
+src/ui/hexContextTooltip.ts	64	kamień	diakryt+slowo-pl	argument mapResourceIconSvg	a	identyfikator/wartość/klucz (kontekst: argument mapResourceIconSvg)	tak
+src/ui/hexContextTooltip.ts	83	morze	slowo-pl+zgodny-z-PL	wlasciwosc Morze	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Morze)	tak
+src/ui/hexContextTooltip.ts	84	pustynia	slowo-pl	wlasciwosc Pustynia	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Pustynia)	tak
+src/ui/hexContextTooltip.ts	85	polarny	slowo-pl	wlasciwosc Polarny	a	identyfikator/wartość/klucz (kontekst: wlasciwosc Polarny)	tak
+src/ui/hexContextTooltip.ts	166	drewno	slowo-pl	argument formatTerrainMagazynWorkedPart	a	identyfikator/wartość/klucz (kontekst: argument formatTerrainMagazynWorkedPart)	tak
+src/ui/hexContextTooltip.ts	168	kamien	slowo-pl	argument formatTerrainMagazynWorkedPart	a	identyfikator/wartość/klucz (kontekst: argument formatTerrainMagazynWorkedPart)	tak
+src/ui/hexContextTooltip.ts	170	glina	slowo-pl	argument formatTerrainMagazynWorkedPart	a	identyfikator/wartość/klucz (kontekst: argument formatTerrainMagazynWorkedPart)	tak
+src/ui/hexTileYieldIcons.ts	13	kamień	diakryt+slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	nie
+src/ui/hexTileYieldSection.ts	32	drewno	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/ui/hexTileYieldSection.ts	32	kamien	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/ui/hexTileYieldSection.ts	32	glina	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/ui/hud.ts	567	top left	bez-znakow	operator =	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/hud.ts	1269	grecy	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
+src/ui/hud.ts	1368	skarbiec	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/hud.ts	1370	skarbiec	slowo-pl+zgodny-z-PL	wlasciwosc act	a	identyfikator/wartość/klucz (kontekst: wlasciwosc act)	tak
+src/ui/hud.ts	1403	spichlerz	slowo-pl	wlasciwosc act	a	identyfikator/wartość/klucz (kontekst: wlasciwosc act)	tak
+src/ui/hud.ts	1432	nauka	slowo-pl+zgodny-z-PL	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/hud.ts	1433	nauka	slowo-pl+zgodny-z-PL	wlasciwosc act	a	identyfikator/wartość/klucz (kontekst: wlasciwosc act)	tak
+src/ui/hud.ts	1447	surowce	zgodny-z-PL	wlasciwosc act	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/hud.ts	1468	armia	slowo-pl+zgodny-z-PL	wlasciwosc act	a	identyfikator/wartość/klucz (kontekst: wlasciwosc act)	tak
+src/ui/hud.ts	1482	miasta	slowo-pl+zgodny-z-PL	wlasciwosc act	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/hud.ts	1503	kultura	slowo-pl	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/hud.ts	1504	kultura	slowo-pl	wlasciwosc act	a	identyfikator/wartość/klucz (kontekst: wlasciwosc act)	tak
+src/ui/hud.ts	1512	religia	slowo-pl	argument resourceTextClass	a	identyfikator/wartość/klucz (kontekst: argument resourceTextClass)	tak
+src/ui/hud.ts	1513	religia	slowo-pl	wlasciwosc act	a	identyfikator/wartość/klucz (kontekst: wlasciwosc act)	tak
+src/ui/hud.ts	1669	moc	slowo-pl	argument empireSectionFromHudAct	a	identyfikator/wartość/klucz (kontekst: argument empireSectionFromHudAct)	tak
+src/ui/hud.ts	1815	kultura	slowo-pl	argument empireSectionFromHudAct	a	identyfikator/wartość/klucz (kontekst: argument empireSectionFromHudAct)	tak
+src/ui/icons/brandAssets.ts	134	gór	diakryt	wlasciwosc match	a	identyfikator/wartość/klucz (kontekst: wlasciwosc match)	nie
+src/ui/icons/brandAssets.ts	137	wzgór	diakryt	wlasciwosc match	a	identyfikator/wartość/klucz (kontekst: wlasciwosc match)	nie
+src/ui/icons/brandAssets.ts	147	łąk	diakryt	wlasciwosc match	a	identyfikator/wartość/klucz (kontekst: wlasciwosc match)	nie
+src/ui/icons/brandAssets.ts	149	równin	diakryt	wlasciwosc match	a	identyfikator/wartość/klucz (kontekst: wlasciwosc match)	nie
+src/ui/interHumanDiplomacyHud.ts	134	defensywny	slowo-pl	operator ??	a	identyfikator/wartość/klucz (kontekst: operator ??)	tak
+src/ui/interHumanDiplomacyHud.ts	137	<option value="defensywny"{}>{}</option>	slowo-pl	operator +	a	identyfikator/wartość/klucz (kontekst: operator +)	tak
+src/ui/leaderPortraits.ts	32	kamien	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/ui/leaderPortraits.ts	32	braz	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/ui/leaderPortraits.ts	32	antyk	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	nie
+src/ui/mainMenu.ts	436	Multiplayer	bez-znakow	argument soonBtn	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/naukaLabel.ts	4	Nauka	slowo-pl+zgodny-z-PL	stala NAUKA_WORD	a	identyfikator/wartość/klucz (kontekst: stala NAUKA_WORD)	tak
+src/ui/newGameFlow.ts	106	Niska	slowo-pl	return	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	107	Wysoka	slowo-pl	return	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	108	Średnia	diakryt+slowo-pl	return	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	311	normalny	slowo-pl	wlasciwosc barbariansLevel	a	identyfikator/wartość/klucz (kontekst: wlasciwosc barbariansLevel)	tak
+src/ui/newGameFlow.ts	314	normalny	slowo-pl	wlasciwosc buildingCostPace	a	identyfikator/wartość/klucz (kontekst: wlasciwosc buildingCostPace)	tak
+src/ui/newGameFlow.ts	315	normalny	slowo-pl	wlasciwosc kosztJednostekPace	a	identyfikator/wartość/klucz (kontekst: wlasciwosc kosztJednostekPace)	tak
+src/ui/newGameFlow.ts	316	normalny	slowo-pl	wlasciwosc wzrostLudnosciPace	a	identyfikator/wartość/klucz (kontekst: wlasciwosc wzrostLudnosciPace)	tak
+src/ui/newGameFlow.ts	317	normalny	slowo-pl	wlasciwosc ruchSwiataPace	a	identyfikator/wartość/klucz (kontekst: wlasciwosc ruchSwiataPace)	tak
+src/ui/newGameFlow.ts	425	trudny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	426	normalny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	427	brak	slowo-pl+zgodny-z-PL	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	429	brak	slowo-pl+zgodny-z-PL	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/newGameFlow.ts	438	dominacja	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/newGameFlow.ts	518	Kontynenty	slowo-pl+zgodny-z-PL	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	697	kamien	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/newGameFlow.ts	697	Epoka Kamienia	slowo-pl+zgodny-z-PL	wlasciwosc name	a	identyfikator/wartość/klucz (kontekst: wlasciwosc name)	tak
+src/ui/newGameFlow.ts	697	Pierwsze osady, kamienne narzedzia. Fundamenty imperium.	slowo-pl+zgodny-z-PL	wlasciwosc flavor	a	identyfikator/wartość/klucz (kontekst: wlasciwosc flavor)	tak
+src/ui/newGameFlow.ts	697	Dostepna	bez-znakow	wlasciwosc badge	a-martwe	pole badge nieczytane w newGameFlow.ts	tak
+src/ui/newGameFlow.ts	698	braz	slowo-pl	wlasciwosc id	a	identyfikator/wartość/klucz (kontekst: wlasciwosc id)	tak
+src/ui/newGameFlow.ts	698	Epoka Brazu	slowo-pl+zgodny-z-PL	wlasciwosc name	a	identyfikator/wartość/klucz (kontekst: wlasciwosc name)	tak
+src/ui/newGameFlow.ts	698	Metalurgia i pierwsze armie. Rydwany, mury, wczesna dyplomacja.	spojnik+slowo-pl+zgodny-z-PL	wlasciwosc flavor	a	identyfikator/wartość/klucz (kontekst: wlasciwosc flavor)	tak
+src/ui/newGameFlow.ts	698	Dostepna	bez-znakow	wlasciwosc badge	a-martwe	pole badge nieczytane w newGameFlow.ts	tak
+src/ui/newGameFlow.ts	699	Epoka Zelaza	slowo-pl+zgodny-z-PL	wlasciwosc name	a	identyfikator/wartość/klucz (kontekst: wlasciwosc name)	tak
+src/ui/newGameFlow.ts	699	Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.	slowo-pl+zgodny-z-PL	wlasciwosc flavor	a	identyfikator/wartość/klucz (kontekst: wlasciwosc flavor)	tak
+src/ui/newGameFlow.ts	699	Dostepna	bez-znakow	wlasciwosc badge	a-martwe	pole badge nieczytane w newGameFlow.ts	tak
+src/ui/newGameFlow.ts	838	Standardowy	bez-znakow	operator ??	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	856	Standardowy	bez-znakow	operator ??	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	923	losowo	slowo-pl	stala humanDistanceMode	a	identyfikator/wartość/klucz (kontekst: stala humanDistanceMode)	tak
+src/ui/newGameFlow.ts	926	kamien	slowo-pl	stala selEpoch	a	identyfikator/wartość/klucz (kontekst: stala selEpoch)	tak
+src/ui/newGameFlow.ts	1286	Standardowy	bez-znakow	ConditionalExpression	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	1739	Kontynenty	slowo-pl+zgodny-z-PL	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	1869	moc	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1869	dominacja	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1902	latwy	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1902	trudny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1902	brak	slowo-pl+zgodny-z-PL	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1902	normalny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1921	normalny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1962	normalny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1962	wolny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1962	wysoki	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1976	normalny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1976	wysoki	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1976	niski	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1990	normalny	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1990	wysoki	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	1990	niski	slowo-pl	ConditionalExpression	a	identyfikator/wartość/klucz (kontekst: ConditionalExpression)	tak
+src/ui/newGameFlow.ts	2204	losowo	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/newGameFlow.ts	2239	Normalnie	slowo-pl	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	2240	Normalnie	slowo-pl	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	2241	Normalnie	slowo-pl	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	2242	Normalnie	slowo-pl	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	2243	Normalnie	slowo-pl	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	2249	Standardowy	bez-znakow	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	2251	Standardowy	bez-znakow	operator ||	b	b: dane data-setting-*-opt-* w en/data.ftl przez settingOptionText (newGameFlow.ts:2351-2362)	tak
+src/ui/newGameFlow.ts	2335	🗺 Generowanie heksów mapy…	diakryt+slowo-pl	element tablicy	a-martwe	GEN_STATUS: stała nieużywana (newGameFlow.ts:2334)	tak
+src/ui/newGameFlow.ts	2336	🌳 Rozmieszczanie terenu i lasów…	diakryt+spojnik+slowo-pl	element tablicy	a-martwe	GEN_STATUS: stała nieużywana (newGameFlow.ts:2334)	tak
+src/ui/newGameFlow.ts	2337	🤖 Inicjalizacja frakcji AI…	slowo-pl	element tablicy	a-martwe	GEN_STATUS: stała nieużywana (newGameFlow.ts:2334)	tak
+src/ui/newGameFlow.ts	2338	🏛 Rozmieszczanie cywilizacji…	slowo-pl	element tablicy	a-martwe	GEN_STATUS: stała nieużywana (newGameFlow.ts:2334)	tak
+src/ui/newGameFlow.ts	2339	🌫 Ustawianie mgły wojennej…	diakryt+slowo-pl	element tablicy	a-martwe	GEN_STATUS: stała nieużywana (newGameFlow.ts:2334)	tak
+src/ui/newGameFlow.ts	2340	✓ Finalizowanie parametrów…	diakryt+slowo-pl	element tablicy	a-martwe	GEN_STATUS: stała nieużywana (newGameFlow.ts:2334)	tak
+src/ui/newGameFlow.ts	2447	nb next	bez-znakow	argument el	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/newGameFlow.ts	2553	nb next	bez-znakow	argument el	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/newGameFlow.ts	2557	nb back	bez-znakow	argument el	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/newGameFlow.ts	2638	nb back	bez-znakow	argument el	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/newGameFlow.ts	2650	nb next	bez-znakow	argument el	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/newGameFlow.ts	2663	nb next	bez-znakow	argument el	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	tak
+src/ui/newGameFlow.ts	2725	losowo	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/perfReport.ts	62	nieznany	slowo-pl	operator ||	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	72	mapa	slowo-pl	operator ??	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	82	=== Civ — raport czasów ładowania mapy ===	diakryt+slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	86	rozmiar: {}	slowo-pl	argument metaParts.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	88	kształt: {}	diakryt	argument metaParts.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	91	{} heksów · nakładek {}	diakryt+slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	96	BŁĄD buildScene: {}	diakryt+slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	102	Rzeki (gen): WYŁĄCZONE	diakryt+slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	104	Rzeki (gen): TYLKO GŁÓWNE (riverGenPhase=main)	diakryt+slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	106	Rzeki (gen): GŁÓWNE + ŚREDNIE (riverGenPhase=main+medium)	diakryt+slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	112	RAZEM: {} ms	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	114	(brak danych)	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	119	Heksy: {} ms	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	121	Nakładki: {} ms	diakryt	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	122	Rzeki: {} ms	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	123	Finał: {} ms	diakryt	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	124	RAZEM: {} ms	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	130	Heksy — podetapy (ms):	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	132	styled={} brzeg={} pustynia={} fin={}	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	135	Nakładki — podetapy (ms):	diakryt	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	142	RAZEM (generator + scena): {} ms	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	149	PO SCENIE / CAŁOŚĆ (ms):	diakryt	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	150	Przekazanie z workera (ponad fazy gen): {} ms	spojnik+slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	152	WALL-CLOCK (Nowa gra → hide overlay): {} ms	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	155	Niemierzone (wall − suma faz): {} ms	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	162	POST-SCENE — podkroki (ms):	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	167	RAZEM podkroki: {} ms	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	171	Stempel builda: {}	slowo-pl	argument lines.push	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	275	<div class="civ-perf-modal" role="dialog" aria-label="Czasy ostatniej mapy"> <div class="civ-perf-modal-head"> <span>Cza	slowo-pl	operator =	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	317	Czasy ostatniej mapy	slowo-pl	operator =	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/perfReport.ts	318	Pokaż raport czasów ładowania mapy	diakryt+slowo-pl	operator =	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/postBattleSummary.ts	84	HP	zgodny-z-PL	operator +	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/power-labels.ts	9	Moc	slowo-pl+zgodny-z-PL	stala MOC_LABEL_PL	K3-silnik-lub-katalog	K3 katalog silnika powerHudLabelPl (fallback MOC_LABEL_PL)	nie
+src/ui/power-labels.ts	12	Power	bez-znakow	stala MOC_LABEL_EN	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/preBattle.ts	857	Auto	zgodny-z-PL	ConditionalExpression	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/resourceColors.ts	60	skarbiec	slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/resourceColors.ts	61	nauka	slowo-pl+zgodny-z-PL	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/resourceColors.ts	62	kultura	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/resourceColors.ts	63	religia	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sceneTimingReport.ts	68	<div style="color:#f5c542;font-weight:bold;margin-bottom:6px;">BRAK DANYCH TIMING</div>	slowo-pl	operator +	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	69	<div style="color:#ccc;">ścieżka: {}</div>	diakryt+slowo-pl	operator +	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	70	<div style="color:#888;margin-top:4px;">Kod raportu działa — sprawdź F12 [civ-perf]</div>	diakryt+slowo-pl	operator +	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	74	<div style="color:#aaa;margin-bottom:6px;">{} · {} heks · nakł. {}</div>	diakryt+slowo-pl	ConditionalExpression	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	80	<div style="color:#888;font-style:italic;margin-bottom:4px;">Rzeki (gen): WYŁĄCZONE</div>	diakryt+slowo-pl	ConditionalExpression	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	93	RAZEM generator	slowo-pl	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	99	<div style="color:#888;font-style:italic;">brak danych</div>	slowo-pl	operator +	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	103	Heksy (razem)	slowo-pl	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	104	Brzeg	bez-znakow	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	105	Nakładki (razem)	diakryt+slowo-pl	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	106	Rzeki	slowo-pl	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	107	Finał	diakryt	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	108	RAZEM scena	slowo-pl	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	116	Alokacja meshy	bez-znakow	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	118	Instancje reliefu	bez-znakow	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	119	Styled w pętli	diakryt	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	120	Brzeg w pętli	diakryt	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	121	Pustynia/oazy	slowo-pl	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	122	Finalizacja buforów	diakryt	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	126	Scal merge	bez-znakow	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	127	Plaże/wydmy/oazy inst.	diakryt	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	129	Scal — skip (już)	diakryt+slowo-pl	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	132	<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">Heksy — podetapy</div>	slowo-pl	operator +	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	134	<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">Nakładki — podetapy</div>	diakryt	operator +	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	139	RAZEM (generator + scena)	slowo-pl	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	147	Przekazanie z workera	spojnik+slowo-pl	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	151	<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">PO SCENIE / CAŁOŚĆ (ms)</div>	diakryt	operator +	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	159	<div style="color:#f5c542;font-weight:bold;margin:8px 0 4px;">POST-SCENE — podkroki</div>	slowo-pl	operator +	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	160	RAZEM podkroki	slowo-pl	argument row	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	165	BŁĄD buildScene:<br>{}</div>	diakryt+slowo-pl	operator +	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	169	<div style="color:#f5c542;font-weight:bold;font-size:13px;margin-bottom:4px;">Czasy ładowania</div>	diakryt	operator +	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/sceneTimingReport.ts	188	<button type="button" title="Zamknij" aria-label="Zamknij" style="{}">×</button>	slowo-pl	operator +	a-nieosiagalne	moduł nie importowany przez aplikację (tylko harnessy)	nie
+src/ui/scienceHubSnapshotLogic.ts	53	Kamień	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/scienceHubSnapshotLogic.ts	53	Brąz	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/scienceHubSnapshotLogic.ts	53	Żelazo	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/scienceHubSnapshotLogic.ts	69	Kamień	diakryt+slowo-pl+zgodny-z-PL	operator ??	b	b: valueLabel / i18nValues KEYS	nie
+src/ui/sciencePicker.ts	361	budynek	slowo-pl	wlasciwosc kind	a	identyfikator/wartość/klucz (kontekst: wlasciwosc kind)	tak
+src/ui/sciencePicker.ts	365	surowiec	slowo-pl+zgodny-z-PL	wlasciwosc kind	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/sciencePicker.ts	369	ulepszenie	slowo-pl	wlasciwosc kind	a	identyfikator/wartość/klucz (kontekst: wlasciwosc kind)	tak
+src/ui/sciencePicker.ts	444	budynek	slowo-pl	wlasciwosc kind	a	identyfikator/wartość/klucz (kontekst: wlasciwosc kind)	tak
+src/ui/sciencePicker.ts	451	ulepszenie	slowo-pl	wlasciwosc kind	a	identyfikator/wartość/klucz (kontekst: wlasciwosc kind)	tak
+src/ui/sciencePicker.ts	506	Kamień	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/sciencePicker.ts	506	Brąz	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/sciencePicker.ts	506	Żelazo	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/sideListHud.css.ts	121	w garnizonie	slowo-pl+zgodny-z-PL	wlasciwosc text	c-przeniesiona-r2	klucz Fluent pl/en dodany w tej rundzie	nie
+src/ui/sideListHud.css.ts	122	ufortyfikowana w polu	slowo-pl+zgodny-z-PL	wlasciwosc text	c-przeniesiona-r2	klucz Fluent pl/en dodany w tej rundzie	nie
+src/ui/sideListHud.css.ts	123	uśpiona	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc text	c-przeniesiona-r2	klucz Fluent pl/en dodany w tej rundzie	nie
+src/ui/sidePanelEventTabs.ts	26	dyplomacja	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	26	inne	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	50	kontrofert	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	50	[a-z-]+ handluje z	spojnik+slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	55	brak (?:srodk|pokryci|zasob|wystarcz|surow|zywn|drewn|zlota|zloz|kamien|zelaz|zboz|rekrut|mocy)	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	56	deficyt	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	56	nie stac	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	56	za malo	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	61	wypowiada wojn	bez-znakow	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	61	wojna z	spojnik+slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	61	wojny z	spojnik+slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	61	do wojny	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	61	ryzyko wojny	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	62	pokoj zawarty	bez-znakow	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	62	pokoj nie zawarty	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	62	rozejm	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	62	zerwano traktat	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	62	traktat	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	63	trybut	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	63	casus belli	bez-znakow	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	68	magazyn (?:centraln|ujemn|pust|wyczerp)	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	69	atakuj	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	69	atak (?:na|wrog)	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	69	strat[ayi]	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	70	wojsk	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	70	bunt	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	71	zdobyt\w* przez wrog	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	71	szturm	slowo-pl	element tablicy	a	identyfikator/wartość/klucz (kontekst: element tablicy)	tak
+src/ui/sidePanelEventTabs.ts	79	dyplomacja	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
+src/ui/sidePanelEventTabs.ts	83	dyplomacja	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
+src/ui/sidePanelEventTabs.ts	85	dyplomacja	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
+src/ui/sidePanelEventTabs.ts	87	inne	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
+src/ui/sidePanelEventTabs.ts	97	dyplomacja	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
+src/ui/sidePanelEventTabs.ts	98	inne	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
+src/ui/siegeMapPanel.ts	184	AI	zgodny-z-PL	operator +	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/siegeMapPanel.ts	329	taran	slowo-pl	argument mkQ	a	identyfikator/wartość/klucz (kontekst: argument mkQ)	tak
+src/ui/techDiscoveryNotice.ts	516	[techDiscoveryNotice] Ścieżka entityCards (technologyAdapter+renderEntityCard) rzuciła wyjątek —	diakryt+slowo-pl	operator +	a	identyfikator/wartość/klucz (kontekst: operator +)	tak
+src/ui/techDiscoveryNotice.ts	517	fallback na starą implementację DOM-buildera:	diakryt+slowo-pl	operator +	a	identyfikator/wartość/klucz (kontekst: operator +)	tak
+src/ui/techTreeView.ts	115	Kamień	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/techTreeView.ts	115	Brąz	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/techTreeView.ts	115	Żelazo	diakryt+slowo-pl+zgodny-z-PL	element tablicy	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/techTreeView.ts	143	Kamień	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc epoka	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/techTreeView.ts	143	kamien	slowo-pl	wlasciwosc iconId	a	identyfikator/wartość/klucz (kontekst: wlasciwosc iconId)	tak
+src/ui/techTreeView.ts	144	Brąz	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc epoka	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/techTreeView.ts	144	braz	slowo-pl	wlasciwosc iconId	a	identyfikator/wartość/klucz (kontekst: wlasciwosc iconId)	tak
+src/ui/techTreeView.ts	145	Żelazo	diakryt+slowo-pl+zgodny-z-PL	wlasciwosc epoka	b	b: valueLabel / i18nValues KEYS	tak
+src/ui/techTreeView.ts	270	od	zgodny-z-PL	return	a	identyfikator/wartość/klucz (kontekst: return)	nie
+src/ui/techTreeView.ts	499	braz	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
+src/ui/techTreeView.ts	501	kamien	slowo-pl	return	a	identyfikator/wartość/klucz (kontekst: return)	tak
+src/ui/unitInfoCard.ts	298	HP	zgodny-z-PL	argument appendRow	nie-polski	angielski lub skrót techniczny, nie jest polskim tekstem	nie
+src/ui/wikiHubHud.ts	283	poradnik	slowo-pl	stala tab	a	identyfikator/wartość/klucz (kontekst: stala tab)	tak
+src/ui/wikiHubHud.ts	408	encyklopedia	slowo-pl	wlasciwosc tab	a	identyfikator/wartość/klucz (kontekst: wlasciwosc tab)	tak
+src/ui/wikiHubHud.ts	470	encyklopedia	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/wikiHubHud.ts	548	poradnik	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/wikiHubHud.ts	559	encyklopedia	slowo-pl	operator =	a	identyfikator/wartość/klucz (kontekst: operator =)	tak
+src/ui/sideListHud.css.ts	122	auto-eksploracja	ręcznie (luka skanera)	wlasciwosc text	c-przeniesiona-r2	klucz slh-auto-eksploracja; luka skanera: słowo spoza słownika POLISH_WORDS	nie

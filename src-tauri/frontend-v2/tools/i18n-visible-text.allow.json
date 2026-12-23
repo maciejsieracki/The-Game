@@ -160,8 +160,6 @@
   "wasal"
  ],
  "src/ui/diplomacyPanel.ts": [
-  "Chińczycy",
-  "Grecy",
   "Neutralny",
   "Przyjazny",
   "Sojusz",
@@ -179,6 +177,8 @@
  ],
  "src/ui/empireDetailPanel.ts": [
   "<span data-racje-lbl><b>{}</b></span></div>",
+  "fill low",
+  "fill warn",
   "kultura",
   "miasta",
   "nauka",
@@ -229,16 +229,21 @@
   "nauka",
   "religia",
   "skarbiec",
-  "spichlerz"
+  "spichlerz",
+  "top left"
  ],
  "src/ui/interHumanDiplomacyHud.ts": [
   "<option value=\"defensywny\"{}>{}</option>",
   "defensywny"
  ],
+ "src/ui/mainMenu.ts": [
+  "Multiplayer"
+ ],
  "src/ui/naukaLabel.ts": [
   "Nauka"
  ],
  "src/ui/newGameFlow.ts": [
+  "Dostepna",
   "Epoka Brazu",
   "Epoka Kamienia",
   "Epoka Zelaza",
@@ -248,6 +253,7 @@
   "Niska",
   "Normalnie",
   "Pierwsze osady, kamienne narzedzia. Fundamenty imperium.",
+  "Standardowy",
   "Wysoka",
   "brak",
   "braz",
@@ -256,6 +262,8 @@
   "latwy",
   "losowo",
   "moc",
+  "nb back",
+  "nb next",
   "niski",
   "normalny",
   "trudny",
@@ -289,6 +297,7 @@
   "atakuj",
   "brak (?:srodk|pokryci|zasob|wystarcz|surow|zywn|drewn|zlota|zloz|kamien|zelaz|zboz|rekrut|mocy)",
   "bunt",
+  "casus belli",
   "deficyt",
   "do wojny",
   "dyplomacja",
@@ -297,6 +306,7 @@
   "magazyn (?:centraln|ujemn|pust|wyczerp)",
   "nie stac",
   "pokoj nie zawarty",
+  "pokoj zawarty",
   "rozejm",
   "ryzyko wojny",
   "strat[ayi]",
@@ -306,6 +316,7 @@
   "wojna z",
   "wojny z",
   "wojsk",
+  "wypowiada wojn",
   "za malo",
   "zdobyt\\w* przez wrog",
   "zerwano traktat"
