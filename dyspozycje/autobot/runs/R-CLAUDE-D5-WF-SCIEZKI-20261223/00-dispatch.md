@@ -54,3 +54,14 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 
 ## UWAGA O PRZEBIEGU
 Ten temat prowadzi robocza kopia skryptu działu z kolejnością wg §3c (Obrona → Final Control w tej samej rundzie).
+
+## DOPISEK — RUNDA 2/5 (2026-12-23, po FC r1 DECISION_REQUIRED na edb28be07)
+Rozstrzygnięcie działu: ustalenie 3 nie jest decyzją produktową. K5 tego dispatchu i R-PROC-AUTOBOT §3c pkt 3 wymagają, żeby FC nie znał autorstwa, więc jest to poprawka.
+R2-1. Prompt FC nie wskazuje katalogu ani nazw raportów innych ról; zawiera zarzuty, odpowiedzi i ścieżkę własnego raportu. Test: prompt FC nie zawiera „*.md” z runDir ani nazw operator/evaluator/obrona.
+R2-2. FC FAIL z pustymi findings → BLOCK, nie runda „wykonaj dispatch w całości”. Test.
+R2-3. Wznowienie nie może zerować licznika (§3a): argument startRound (domyślnie 1, zakres 1–5, walidowany); pętla, etykiety i nazwy raportów liczą od niego, a limit 5 obejmuje rundy zużyte wcześniej. Przekazanie ustaleń przy start=operator (runda 2+) musi działać. Numery plików raportów nie mogą nadpisywać raportów z poprzednich przebiegów. Testy.
+R2-4. numbered(): ustalenie wielolinijkowe nie może się rozpaść na kilka numerów; istniejąca numeracja zachowana, żeby numer odpowiedzi = numer zarzutu. Test na ustaleniach wielolinijkowych.
+R2-5. README zaktualizowane o R2-1…R2-4.
+Korekta sekcji BRAMKI: zwykłe node --check na pliku .js w Node 22.24 przechodzi (fałszywie), a nie odrzuca; bramką jest wariant po opakowaniu.
+Trailery w tym repo: „Co-Authored-By: Claude <noreply@anthropic.com>” (bez nazwy modelu, dyspozycja orkiestratora) i Claude-Session.
+Pozostałe kryteria K1–K10 bez zmian. Prowadzi je ta sama gałąź i to samo ID; to runda 2, licznik nie jest zerowany.
