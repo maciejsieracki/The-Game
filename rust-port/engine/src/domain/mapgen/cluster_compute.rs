@@ -605,7 +605,7 @@ pub fn compute_clusters(
         },
         Some(&sea_dist),
         min_sea_dist,
-        &ladowe,
+        &ladowe_player,
         &HOOKS,
     );
 
@@ -1563,13 +1563,15 @@ pub fn build_cluster_spawn_plan(
         .map(|s| s.owner_id)
         .collect();
 
-    let mut used_names_by_civ: HashMap<String, HashSet<String>> = HashMap::new();
+    // Web `usedNamesGlobal` (cluster-spawn.ts:410-412): one set for all civilizations, because their
+    // name pools overlap. The player capital takes its name first.
+    let player_capital_name = player_start_city_name(&civ_defs, player_typ, city_names_pools, None);
+    let mut used_names: HashSet<String> = HashSet::from([player_capital_name.clone()]);
     let mut rival_index_by_civ: HashMap<String, i64> = HashMap::new();
     let mut named_accepted_slots: Vec<ClusterSpawnSlot> = Vec::new();
     for slot in hard_accepted_slots {
-        let used = used_names_by_civ.entry(slot.typ.clone()).or_default();
         let name = if slot.is_cluster_capital == Some(true) {
-            foreign_capital_city_name(&civ_defs, &slot.typ, city_names_pools, Some(&*used))
+            foreign_capital_city_name(&civ_defs, &slot.typ, city_names_pools, Some(&used_names))
         } else {
             let rival_index = rival_index_by_civ.get(&slot.typ).copied().unwrap_or(0) + 1;
             rival_index_by_civ.insert(slot.typ.clone(), rival_index);
@@ -1578,10 +1580,10 @@ pub fn build_cluster_spawn_plan(
                 &slot.typ,
                 rival_index,
                 city_names_pools,
-                Some(&*used),
+                Some(&used_names),
             )
         };
-        used.insert(name.clone());
+        used_names.insert(name.clone());
         named_accepted_slots.push(ClusterSpawnSlot {
             city_name: name,
             ..slot
@@ -1591,12 +1593,7 @@ pub fn build_cluster_spawn_plan(
     let foreign_type_clusters = group_foreign_type_clusters(&named_accepted_slots);
     Ok(ClusterSpawnPlan {
         player_start_hex: cap_pos,
-        player_start_city_name: player_start_city_name(
-            &civ_defs,
-            player_typ,
-            city_names_pools,
-            None,
-        ),
+        player_start_city_name: player_capital_name,
         slots: named_accepted_slots,
         foreign_type_clusters,
         placement,

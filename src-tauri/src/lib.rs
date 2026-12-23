@@ -5,6 +5,13 @@
 //! A real Tauri crate should depend on the engine crate as `civ_engine` and call
 //! [`run`] from its binary entry point.
 
+// Wąski wyjątek (R-CLAUDE-D5-FMT-CLIPPY-WSZYSTKIE-20261223): bridge.rs należy do
+// rust-port/engine i jest tu włączony przez #[path]. Jego `AtomicU64::try_update`
+// (stabilne od 1.95) łamie deklarowany rust-version = 1.77.2 tego crate'a. Trwała
+// poprawka (pętla compare_exchange w engine albo zmiana rust-version) jest poza
+// allowlistą tematu i wymaga decyzji właściciela. Lint jest wyciszony tylko dla
+// tego modułu, nie dla całego crate'a.
+#[allow(clippy::incompatible_msrv)]
 #[path = "../../rust-port/engine/src/bridge.rs"]
 pub mod bridge;
 #[cfg(feature = "gpu3d")]

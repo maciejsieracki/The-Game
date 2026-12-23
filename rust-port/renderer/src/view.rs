@@ -19,6 +19,7 @@
 pub mod battle;
 pub mod cities;
 pub mod convert;
+mod decor_hide;
 pub mod fog;
 pub mod frame;
 pub mod overlays;
@@ -39,6 +40,7 @@ pub use convert::{
     hex_key_string, map_outline_kind, owner_f64, owner_i32, owner_i64, pick_hex, river_kind,
     seed_i32, siege_machine_kind, terrain, tower_material, trade_medium, unit_id_string,
 };
+pub use decor_hide::{improvement_hides_decor, solid_hidden_hexes};
 pub use fog::FogSets;
 pub use frame::{FrameError, FrameInputs, MapScene, MapStatic};
 pub use overlays::{
@@ -52,8 +54,8 @@ pub use overlays::{
     RELATION_BORDER_COLOR_SOJUSZ, RELATION_BORDER_COLOR_WOJNA,
 };
 pub use terrain::{
-    apply_terrain_fog, map_hexes, okolica_map, overlay_map, solid_hidden_hexes, terrain_data,
-    terrain_scene_options, tile_yield, TerrainData,
+    apply_terrain_fog, map_hexes, okolica_map, overlay_map, terrain_data, terrain_scene_options,
+    tile_yield, TerrainData,
 };
 pub use units::{
     path_route_input, selection_input, sync_units, unit_highlight, HighlightSource, UnitHighlight,

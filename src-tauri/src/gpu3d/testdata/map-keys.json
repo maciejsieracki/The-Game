@@ -1,0 +1,16 @@
+[
+  {"dom": {"key": " ", "code": "Space", "repeat": false}, "sent": {"kind": "keyDown", "key": " ", "code": "Space", "repeat": false}, "event": {"key": " ", "code": "Space", "repeat": false}, "effect": "space"},
+  {"dom": {"key": " ", "code": "Space", "repeat": true}, "note": "web main.ts:43936", "sent": {"kind": "keyDown", "key": " ", "code": "Space", "repeat": true}, "event": {"key": " ", "code": "Space", "repeat": true}, "effect": null},
+  {"dom": {"key": "Escape", "code": "Escape", "repeat": false}, "sent": {"kind": "keyDown", "key": "Escape", "code": "Escape", "repeat": false}, "event": {"key": "Escape", "code": "Escape", "repeat": false}, "effect": "escape", "back": {"kind": "keyDown", "key": "Escape"}},
+  {"dom": {"key": "Escape", "code": "Escape", "repeat": true}, "sent": {"kind": "keyDown", "key": "Escape", "code": "Escape", "repeat": true}, "event": {"key": "Escape", "code": "Escape", "repeat": true}, "effect": "escape", "back": {"kind": "keyDown", "key": "Escape"}},
+  {"dom": {"key": "n", "code": "KeyN", "repeat": false}, "sent": {"kind": "keyDown", "key": "n", "code": "KeyN", "repeat": false}, "event": {"key": "n", "code": "KeyN", "repeat": false}, "effect": "endTurn"},
+  {"dom": {"key": "N", "code": "KeyN", "repeat": false}, "sent": {"kind": "keyDown", "key": "N", "code": "KeyN", "repeat": false}, "event": {"key": "N", "code": "KeyN", "repeat": false}, "effect": "endTurn"},
+  {"dom": {"key": "n", "code": "KeyN", "repeat": true}, "note": "a repeat ends the next turn, like in the web", "sent": {"kind": "keyDown", "key": "n", "code": "KeyN", "repeat": true}, "event": {"key": "n", "code": "KeyN", "repeat": true}, "effect": "endTurn"},
+  {"dom": {"key": "т", "code": "KeyN", "repeat": false}, "note": "Cyrillic layout", "sent": {"kind": "keyDown", "key": "т", "code": "KeyN", "repeat": false}, "event": {"key": "т", "code": "KeyN", "repeat": false}, "effect": "endTurn"},
+  {"dom": {"key": "n", "code": "KeyL", "repeat": false}, "note": "Dvorak", "sent": {"kind": "keyDown", "key": "n", "code": "KeyL", "repeat": false}, "event": {"key": "n", "code": "KeyL", "repeat": false}, "effect": "endTurn"},
+  {"dom": {"key": "b", "code": "KeyN", "repeat": false}, "note": "Dvorak: B of the web, main.ts:43981", "sent": {"kind": "keyDown", "key": "b", "code": "KeyN", "repeat": false}, "event": {"key": "b", "code": "KeyN", "repeat": false}, "effect": null},
+  {"dom": {"key": "w", "code": "KeyW", "repeat": false}, "sent": {"kind": "keyDown", "key": "w"}, "event": null, "effect": null},
+  {"dom": {"key": "ArrowLeft", "code": "ArrowLeft", "repeat": false}, "sent": {"kind": "keyDown", "key": "ArrowLeft"}, "event": null, "effect": null},
+  {"dom": {"key": "Enter", "code": "Enter", "repeat": false}, "sent": {"kind": "keyDown", "key": "Enter"}, "event": null, "effect": null},
+  {"dom": {"key": "g", "code": "KeyG", "repeat": false}, "sent": {"kind": "keyDown", "key": "g"}, "event": null, "effect": null}
+]

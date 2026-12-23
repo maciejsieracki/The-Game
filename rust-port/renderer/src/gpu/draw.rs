@@ -11,7 +11,7 @@
 //! view depth of the geometry bounding-box centre for a mesh (three r169
 //! `geometry.boundingSphere.center` → `applyMatrix4(matrixWorld)`), of the
 //! object origin otherwise (sprites, `setFromMatrixPosition`), then
-//! `applyMatrix4(_projScreenMatrix)`, `z` descending.
+//! `applyMatrix4(_projScreenMatrix)`, clip `z` (not divided by `w`) descending.
 //!
 //! Material state per batch ([`BatchMaterial`]): `side` → face culling,
 //! `transparent` → three `NormalBlending` (`SRC_ALPHA, ONE_MINUS_SRC_ALPHA`
@@ -44,6 +44,7 @@
 //!   (`THREE.LineLoop` closed into a segment list, 1 px wide like WebGL).
 
 use std::collections::HashMap;
+use std::time::Instant;
 
 use super::context::GpuContext;
 use super::effects::{
@@ -1092,7 +1093,12 @@ fn instanced_sort_point(b: &MeshBatch) -> Option<[f64; 3]> {
     Some(s.0)
 }
 
-/// View depth (clip `z / w`) of the sort point: for a single matrix the
+/// Sort key `z` of three r169 `projectObject`: the clip-space `z` of the sort
+/// point, NOT divided by `w` (`_vector4.applyMatrix4(_projScreenMatrix)`, then
+/// `_vector4.z`). It grows with the view distance also behind the eye plane
+/// (`w <= 0`), where `z / w` flips the order: a cloud whose centre is behind
+/// the camera but whose sphere still touches the frustum
+/// (R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223). The sort point: for a single matrix the
 /// [`MeshBatch::sort_center`] (else the origin) under it; for an instanced
 /// batch with a `sort_center` the centre of the instance bounding sphere
 /// (`instance_point`: [`instanced_sort_point`] or its value kept in an
@@ -1113,17 +1119,7 @@ fn view_depth(
     let w3 = instanced
         .unwrap_or_else(|| apply_point(m, b.sort_center.unwrap_or([0.0; 3]).map(f64::from)));
     let p = [w3[0], w3[1], w3[2], 1.0];
-    let row = |r: usize| {
-        (0..4)
-            .map(|c| f64::from(view_proj[c * 4 + r]) * p[c])
-            .sum::<f64>()
-    };
-    let w = row(3);
-    if w.abs() < f64::EPSILON {
-        0.0
-    } else {
-        row(2) / w
-    }
+    (0..4).map(|c| f64::from(view_proj[c * 4 + 2]) * p[c]).sum()
 }
 
 /// Whether two `f32` lists hold the same bits. Whole chunks are folded
@@ -1791,6 +1787,23 @@ pub struct FrameCacheStats {
     pub shadow_redrawn: bool,
 }
 
+/// CPU wall-clock times (nanoseconds) of the phases of the last frame drawn
+/// with a [`GpuFrameCache`] (R-CLAUDE-R3D-WYDAJNOSC-KLATKI-20261223):
+/// diagnostics only, they never change the frame.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FrameCpuTimes {
+    /// Uniforms, targets and scene uniform upload.
+    pub setup_ns: u64,
+    /// Draw order (opaque by `renderOrder`, transparent back to front).
+    pub order_ns: u64,
+    /// Content keys of the batches, pipeline lookup and buffer uploads.
+    pub meshes_ns: u64,
+    /// Shadow scene key (caster / light change detection).
+    pub shadow_key_ns: u64,
+    /// Shadow pass (when redrawn), mesh pass encoding and queue submit.
+    pub encode_ns: u64,
+}
+
 /// GPU state of the mesh pass kept between frames of one [`GpuContext`]
 /// (three.js keeps the geometry buffers, compiled programs and the shadow
 /// map of a mesh between `renderer.render` calls; the uncached
@@ -1808,6 +1821,7 @@ pub struct GpuFrameCache {
     shadow: ShadowMapCache,
     frame: u64,
     stats: FrameCacheStats,
+    cpu: FrameCpuTimes,
 }
 
 impl std::fmt::Debug for GpuFrameCache {
@@ -1831,6 +1845,12 @@ impl GpuFrameCache {
     #[must_use]
     pub const fn stats(&self) -> FrameCacheStats {
         self.stats
+    }
+
+    /// CPU phase times of the last frame (diagnostics).
+    #[must_use]
+    pub const fn cpu_times(&self) -> FrameCpuTimes {
+        self.cpu
     }
 
     /// `(width, height, samples)` of the depth / MSAA targets kept by the
@@ -1860,6 +1880,10 @@ impl GpuFrameCache {
     pub fn shadow_passes(&self) -> u64 {
         self.shadow.passes()
     }
+}
+
+fn elapsed_ns(t: Instant) -> u64 {
+    u64::try_from(t.elapsed().as_nanos()).unwrap_or(u64::MAX)
 }
 
 fn mesh_pass_shared(ctx: &GpuContext) -> MeshPassShared {
@@ -1952,6 +1976,7 @@ pub fn render_batches_persistent_target(
     effects: &FrameEffects,
     cache: &mut GpuFrameCache,
 ) -> Result<wgpu::Texture, GpuError> {
+    let t_setup = Instant::now();
     check_size(ctx, width, height)?;
     if let Some(s) = &effects.shadow {
         check_size(ctx, s.map_size, s.map_size)?;
@@ -2054,9 +2079,16 @@ pub fn render_batches_persistent_target(
         shared.uniform = Some(uniform);
     }
 
+    let mut cpu = FrameCpuTimes {
+        setup_ns: elapsed_ns(t_setup),
+        ..FrameCpuTimes::default()
+    };
     let mut stats = FrameCacheStats::default();
     let mut draws: Vec<(PipelineKey, u64)> = Vec::new();
+    let t_order = Instant::now();
     let order = cache.shadow.spheres.draw_order(batches, &view_proj);
+    cpu.order_ns = elapsed_ns(t_order);
+    let t_meshes = Instant::now();
     stats.instance_spheres = cache.shadow.spheres.computed();
     for i in order {
         let b = &batches[i];
@@ -2106,13 +2138,17 @@ pub fn render_batches_persistent_target(
     }
     stats.draws = draws.len();
     stats.pipelines = shared.pipelines.len();
+    cpu.meshes_ns = elapsed_ns(t_meshes);
 
     let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
         label: Some("mesh frame"),
     });
     // No shadows: no pass; the stored map (or a 1 x 1 one) is only bound.
     let wanted = effects.shadow.as_ref().map(|s| s.map_size);
+    let t_key = Instant::now();
     let key = shadow_scene_key(effects.shadow.as_ref(), batches);
+    cpu.shadow_key_ns = elapsed_ns(t_key);
+    let t_encode = Instant::now();
     let redraw = cache.shadow.take_update(key, wanted);
     stats.shadow_redrawn = redraw;
     let (tex, shadow_size) = cache.shadow.take_map(wanted).unwrap_or_else(|| {
@@ -2191,8 +2227,10 @@ pub fn render_batches_persistent_target(
         }
     }
     ctx.queue.submit([encoder.finish()]);
+    cpu.encode_ns = elapsed_ns(t_encode);
     cache.meshes.retain(|_, m| m.used == frame);
     cache.stats = stats;
+    cache.cpu = cpu;
     Ok(color)
 }
 
@@ -2265,6 +2303,28 @@ mod tests {
         tube.sort_center = None;
         assert_eq!(draw_order(&[disc, tube], &id), vec![0, 1]);
         assert_eq!(geometry_bounds_center(&[]), None);
+    }
+
+    #[test]
+    fn transparent_order_is_clip_z_also_behind_the_eye_plane() {
+        // three r169 sorts by `_vector4.z` after `_projScreenMatrix`, without
+        // the perspective divide. Perspective (wgpu clip, near 0.5, far
+        // 1600), eye at the origin looking down -z: the centres at z -0.08
+        // (in front of the eye) and +0.17 (behind it). Farthest first: -5,
+        // -0.08, +0.17; with `z / w` the last one (w < 0) came first.
+        let (near, far) = (0.5f32, 1600.0f32);
+        let mut p = [0.0f32; 16];
+        p[0] = 1.0;
+        p[5] = 1.0;
+        p[10] = far / (near - far);
+        p[11] = -1.0;
+        p[14] = near * far / (near - far);
+        let b = [
+            batch(0, true, 0.17),
+            batch(0, true, -0.08),
+            batch(0, true, -5.0),
+        ];
+        assert_eq!(draw_order(&b, &p), vec![2, 1, 0]);
     }
 
     fn translate(x: f32, y: f32, z: f32, s: f32) -> [f32; 16] {

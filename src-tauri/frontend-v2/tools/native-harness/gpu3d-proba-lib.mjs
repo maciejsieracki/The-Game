@@ -62,6 +62,28 @@ export function p2Verdict({ jsDelta, rustDelta, dDrag, dWheel }) {
   return { pass: reasons.length === 0, reasons };
 }
 
+/**
+ * Zdarzenie wysłane z okna `main` w punkcie 4, którego `main` NIE może wysłać (R-CLAUDE-D5-HARNESS-GPU3D-PUNKT4):
+ * `mouseUp` odrzuca `parse_input` dla nadawcy `main` (mod.rs: main_window_input_is_a_closed_list).
+ * Klawisze WASD/strzałki z `main` są przyjmowane (camera.rs PAN_KEYS), więc nie nadają się do odrzucenia.
+ */
+export const P4_MAIN_EVENT = Object.freeze({ kind: 'mouseUp' });
+
+/**
+ * Werdykt P4 (izolacja wejścia między oknami): keyDown/keyUp z map3d przyjęte (`ok`), zwykły
+ * `plugin:event|listen` z map3d odrzucony (`err`), a zdarzenie z `main` spoza listy pan keys odrzucone
+ * (`err` z komunikatem `rejected`). Gdyby `main` zaczął przyjmować to zdarzenie, werdykt jest czerwony.
+ */
+export function p4Verdict({ direct, directUp, evPerm, fromMain }) {
+  const reasons = [];
+  if (!(direct && 'ok' in direct)) reasons.push('keyDown z map3d nie przyjęte');
+  if (!(directUp && 'ok' in directUp)) reasons.push('keyUp z map3d nie przyjęte');
+  if (!(evPerm && 'err' in evPerm)) reasons.push('plugin:event|listen z map3d nie odrzucony');
+  if (!(fromMain && 'err' in fromMain)) reasons.push('zdarzenie z main przyjęte (izolacja wejścia naruszona)');
+  else if (!/rejected/.test(fromMain.err)) reasons.push(`zdarzenie z main odrzucone bez "rejected": ${fromMain.err}`);
+  return { pass: reasons.length === 0, reasons };
+}
+
 /** Kolejność preferencji lekkich menedżerów okien pod Xvfb (pierwszy dostępny wygrywa). */
 export const WM_CANDIDATES = ['openbox', 'matchbox-window-manager', 'fluxbox', 'icewm', 'twm'];
 

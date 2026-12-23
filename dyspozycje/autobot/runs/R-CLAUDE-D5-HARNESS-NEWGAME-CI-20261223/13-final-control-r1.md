@@ -1,0 +1,50 @@
+# 13-final-control-r1 — R-CLAUDE-D5-HARNESS-NEWGAME-CI-20261223
+
+STATUS: PASS-WITH-NOTES
+DOMAIN: INFRA
+TEMAT: R-CLAUDE-D5-HARNESS-NEWGAME-CI-20261223
+GOAL: harness:newgame działa jako krok frontend-v2.yml, albo jest dowiedzione, dlaczego jeszcze nie może.
+ZMIANY/COMMIT: ocena stanu 8a78a32e891fc1aa670e766c28a3347248a876a6 (gałąź claude-wip/d5-harness-newgame-ci). Zakres = merge-base(8a78a32e8, be1bb4e2b) = be1bb4e2b..8a78a32e8: 5 plików, 183 dopisania, 0 usunięć. Allowlista: `.github/workflows/frontend-v2.yml` (+18 linii, 0 usunięć) oraz 4 pliki w katalogu runs tematu. Poza allowlistą: nic. Nie zmieniono gra/, tools/dom-harness, src/, locales/. `git diff --check` be1bb4e2b 8a78a32e8: exit 0. FC niczego nie commitował ani nie pushował.
+TESTY: tabela K1–K6 niżej; pomiary na świeżym worktree FC `/tmp/claude-0/s/978716030049/scratchpad/fc-NESS-NEWGAME-CI-20261223-r1` (detached 8a78a32e8), npm ci w src-tauri/frontend-v2 tego worktree. Cargo nie był używany (brak CARGO_TARGET_DIR do usunięcia). Przeglądarka: Chromium z PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers, Playwright 1.63.0 (zgodny z PLAYWRIGHT_VERSION z workflow). Lokalna maszyna jest obciążona (loadavg 10–19 na 4 rdzeniach, inne tematy), więc czasy są górnym szacunkiem.
+BLOKADY: brak blokad uniemożliwiających ocenę. Nie da się zmierzyć przed pushem: czas joba na runnerze GitHub (część K3) oraz K6 (wymaga pushu, poza zakresem FC). Pełnego zestawu 34 mutacji nie uruchomiono w tej rundzie (czas ok. 2 min na mutację; dowód czerwieni pochodzi z kopii uszkodzonej, patrz K4).
+RUNDY: 1/5 (pierwsza ocena FC). Ostatni werdykt: brak (brak poprzedniej rundy FC). Decyzja wymagana: nie.
+NASTĘPNY KROK: integracja przez orkiestratora bez pushu przez agentów. Pomiar K6 po pushu, po osobnej autoryzacji. Przed integracją opcjonalnie N1 (kosmetyka w raporcie Operatora).
+DEPLOY/PUSH: NIE WYKONANO.
+
+## Orzeczenia per zarzut
+
+1. NAPRAW (naprawione w 8a78a32e8). Frazy „Dispatch wskazywał” w 10-operator-r1.md: 0 trafień. Zdanie zastąpiono informacją o trailerach z commita a9353a35d: `git log -1 --format=%B a9353a35d` zawiera `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` i `Claude-Session: https://claude.ai/code/session_01Eq7NKJ4o2uizMeoTTyVRJS`. `00-dispatch.md` w 18da3e114 i w a9353a35d: `grep -c Co-Authored-By` = 0 (przeczytano też pełny dispatch z tipu gałęzi: brak trailera).
+   Nit N1 (nie blokuje): 10-operator-r1.md:71 pisze „grep: 0 trafień w bazie”. Commit be1bb4e2b nie zawiera pliku dispatch (`git cat-file -e be1bb4e2b:…/00-dispatch.md` → brak). Wynik 0 pochodzi z 18da3e114 (commit dispatchu), więc słowo „baza” jest mylące. Kosmetyka: zamienić na „18da3e114”.
+
+2. NAPRAW (naprawione w 8a78a32e8). 10-operator-r1.md:7 zawiera `Commit: a9353a35d5a2f11b6f12bf439366ef8b2c9d773a`. Pełny SHA zgodny z `git rev-parse --verify a9353a35d^{commit}`. Frazy „SHA w polu”: 0 trafień. Dodatkowe sprawdzenie tezy „Harness nie wymagał zmian w path-filtrach”: patrz K3, potwierdzone.
+
+Oceny odpowiedzi: odpowiedź 1 PRZYJĘTA (teza zweryfikowana, poprawka na miejscu, z nitem N1). Odpowiedź 2 PRZYJĘTA (teza zweryfikowana, poprawka na miejscu).
+
+Z katalogu runs/ czytałem wyłącznie wiersze wskazane w zarzutach (7, 71) oraz wiersze trafień grep na `Co-Authored-By|Claude-Session` (71, 76). Pliku k2-timing-r1.tsv i raportów wcześniejszych nie czytałem. K2 zmierzono na nowo.
+
+## Tabela kryteriów końca (K1–K6, dispatch + brak dopisków rund)
+
+Dispatch (42 linie na tipie gałęzi, bez późniejszych zmian) ma jedną rundę 1/5 i nie ma dopisków rund poza nią. Kryteria K1–K6 zmierzono na 8a78a32e891fc1aa670e766c28a3347248a876a6.
+
+| Kryterium | Pomiar (polecenie i wynik) | Wynik |
+|---|---|---|
+| K1 Wymagania harnessu; płytki checkout | `git clone --depth=1 --no-local file://<FC>` → HEAD 8a78a32e8, `git rev-list --count HEAD` = 1, `--is-shallow-repository` = true. `git remote set-url origin https://github.com/maciejsieracki/The-Game`; `git fetch --no-tags --depth=1 origin 86d510c667268880414d693532ca012c9310589e` → OK (ok. 21 s); `git cat-file -e …:gra/src/ui/newGameFlow.ts` i `…:gra/data/ui-params.json` → obecne. `npm ci` w src-tauri/frontend-v2 (OK). `TMPDIR=<pusty katalog> PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npm run harness:newgame` → EXIT 0, `oczekiwane=124 known_bug=6 nieoczekiwane=0 nieaktualne=0`, `webVectorsSha256=1ac076ca…dbf4`, 1 m 34 s. Wymagania: Chromium (PLAYWRIGHT_BROWSERS_PATH), pin w git (depth 1 + cat-file), sieć tylko do fetchu z origin, pliki repo spoza frontend-v2: `locales/**` (src/i18n/index.ts, glob `../../../../locales/*/*.ftl`), gra/ wyłącznie z pinu. Brak innych odczytów (patrz K3). | spełnione |
+| K2 Stabilność: 10 kolejnych uruchomień (2 równolegle), ten sam wynik i liczby, czas min/mediana/max, obciążenie | 10 uruchomień `npm run harness:newgame` w FC, dwa strumienie po 5. Kody wyjścia: 10 × 0. Znormalizowany log: ten sam sha256 (pierwsze 16 znaków `bf90e34a62d0f739`) we wszystkich 10. Każdy: `oczekiwane=124 known_bug=6 nieoczekiwane=0 nieaktualne=0`, `scenariuszy=35`, `pageerror+console.error=0`, `webVectorsSha256=1ac076ca…` identyczny. Czas (real): min 126,1 s; mediana 171,9 s; max 186,8 s. CPU user: 22,5–27,4 s (mediana 24,9 s); sys: 10,7–12,2 s. Obciążenie (loadavg 1 min) na starcie: 10,3–18,6 przy 4 rdzeniach. Dodatkowo jeden bieg pojedynczy przed serią: 2 m 10 s, EXIT 0, te same liczby. | spełnione |
+| K3 Krok w frontend-v2.yml w miejscu wynikającym z wymagań; filtry paths uzupełnione o czytane pliki; limit joba 15 min z zapasem ≥5 min albo zmieniony z uzasadnieniem | (a) Miejsce: dwa kroki na końcu joba, po `Harness mapy 168x120` i po instalacji Playwright, z tymi samymi PLAYWRIGHT_BROWSERS_PATH i PLAYWRIGHT_DIR co kroki sąsiednie. Zgodne z wymaganiami z K1. (b) Filtry: analiza łańcucha `run-newgame-current.mjs` → `run-repin-ui2f.mjs` / `mutate-repin-ui2f.mjs` (statyczny odczyt). Czytane pliki repo: `src-tauri/frontend-v2/**` (src, tools/dom-harness, expected-newgame-diffs.json) i `locales/**` (src/i18n/index.ts; mutate-repin-ui2f.mjs:85). Oba pokryte przez istniejące filtry. Pin z gra/ czytany z git, nie z repo. `rust-port/engine/data/ui-params.json` jest w filtrach, ale łańcuch newgame go nie czyta (uiParams idzie z DTO). Zmiana filtrów niepotrzebna. (c) Limit: pomiar lokalny (bez runnera GitHub): krok harnessu 126–187 s (K2), fetch pinu ok. 21 s, pozostałe kroki joba lokalnie razem 63 s (test:i18n 0,8 s; testy node --test 12,7 s; cameraFocus 2,3 s; harness:i18n 3,9 s; typecheck:harness 4,6 s; harness:i18n:mutate 23,7 s; typecheck 7,7 s; harness:mapa-duza 7,2 s, wynik 0), npm ci lokalnie 3 s. Nie zmierzono: instalacji Playwright z `--with-deps` (zależna od sieci runnera) i czasu na runnerze GitHub. | częściowo: (a) i (b) spełnione; (c) NIE DA SIĘ ZMIERZYĆ w pełni przed pushem (szacunek: ok. 6–9 min z Playwright, margines ponad 5 min prawdopodobny, nie potwierdzony) |
+| K4 Czerwień: `harness:newgame:mutate` lub uszkodzona kopia daje kod ≠ 0 dla polecenia z kroku; known_bug nie maskuje nowych różnic (dowód na kopii) | (a) Uszkodzona kopia: `src` portu skopiowano do `<tmp>/a/b/src`, `locales` do `<tmp>/locales`. Mutacja M01 (`battleAlwaysManual: true` → `false`, ui/newGameFlow.ts:311). `npm run harness:newgame -- --src <kopia>` (polecenie z kroku) → EXIT 1, `nieoczekiwane=44`, `known_bug=6` nadal raportowane jako KNOWN_BUG (nie maskują). (b) `npm run harness:newgame:mutate -- --from 1 --to 2` → M01 WYKRYTA (nieoczekiwane=44), M02 WYKRYTA (nieoczekiwane=47), `wykrytych=2 błędów_harnessu=0`, EXIT 0 (w mutate: 0 = wszystkie wykryte). | spełnione (dowód na kopii i na dwóch mutacjach); pełny zestaw 34 mutacji NIE uruchomiony w tej rundzie (czas) — nie jest wymagany do kryterium |
+| K5 actionlint bez błędów; pozostałe kroki bez zmian | `actionlint .github/workflows/frontend-v2.yml` (actionlint 1.7.12): rc 0. `actionlint` (cały katalog .github/workflows): rc 0, tak samo w be1bb4e2b (rc 0). `git diff be1bb4e2b 8a78a32e8 -- .github/workflows/frontend-v2.yml`: 18 dopisań, 0 usunięć, wszystkie w końcowym bloku nowych kroków. | spełnione |
+| K6 (po pushu -fc) przebieg frontend-v2 zielony z krokiem harnessu; czas joba | Wymaga pushu i uruchomienia CI na GitHub; FC nie pushuje. | NIE DA SIĘ ZMIERZYĆ przed pushem (poza zakresem FC) |
+
+Bramki z dispatchu: K2 spełnione, K4 spełnione, K5 spełnione, `git diff --check` exit 0, zakres = allowlista. Reguła „przeciw samooszukiwaniu”: zakazy continue-on-error i ponawiania w nowym kroku — spełnione (brak, krok bez ponawiania).
+
+## Ustalenia i uwagi (nie blokują integracji; defenseNeeded=false)
+
+- N1 (kosmetyka, 10-operator-r1.md:71): „0 trafień w bazie” → wskazać 18da3e114 (commit dispatchu). Patrz zarzut 1.
+- N2 (utrzymanie): pin jest w dwóch miejscach: pełny SHA w `.github/workflows/frontend-v2.yml` (linie 115–116) i krótki `86d510c66` w `tools/dom-harness/run-newgame-current.mjs:23` (`NEWGAME_PIN`). Brak automatycznej spójności. Niezgodność kończy się głośno (`git archive` → exit 2), więc to ryzyko utrzymaniowe, nie cicha wada.
+- N3 (czas joba): margines ≥5 min nie jest potwierdzony na runnerze. Zweryfikować w K6 (czas joba w logu GitHub). Jeśli joba zabraknie, zmiana `timeout-minutes` wymaga uzasadnienia.
+- N4 (przeglądarka): lokalnie używany jest Chromium z /opt/pw-browsers (wykrywany przez chromium-path.mjs), a nie binarka instalowana przez `playwright install` w runnerze. Wzorzec jest ten sam co w kroku `harness:mapa-duza`, więc ryzyko jest znane i nie jest specyficzne dla nowego kroku.
+- N5 (zamierzone): KNOWN_BUG_Q27 (6 pozycji) nie kończy kroku kodem ≠ 0; zgodnie z dispatchem. K4 potwierdza, że nowe różnice nadal czerwienią krok.
+
+## Sprzątanie
+
+Usunięto (lub usuwane w tym przebiegu): worktree FC (detached 8a78a32e8), worktree bazowy be1bb4e2b, katalogi tymczasowe klona K1 i kopii K4. Logi przebiegów zostawiono w scratchpad (`fc-r1-runs/`, `k1-r1/`, `k3-r1/`, `k4-r1/`). Nie wykonano żadnego pushu, merge'a, PR ani zmian w gra/. Cache harnessu `/tmp/civ-newgame-pin-86d510c66` powstał przy uruchomieniach z domyślnym TMPDIR (współdzielony, nieusuwany).

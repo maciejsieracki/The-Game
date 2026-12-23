@@ -496,7 +496,7 @@ k08e-karty-b-przelicza-na-szpct-i = Converts to Happiness% and Law% (the scale d
 k08e-karty-b-liczy-porpct-od-tego = Computes Order% — the yield multipliers and revolt risk depend on it.
 k08e-karty-b-efekty-zdejmuja-sie-od = Effects are removed immediately once Order% improves (no delay).
 k08e-karty-b-porpct = Order%
-k08e-karty-b-10-licznik-grace-brak = 10%: grace counter — no reaction → the city may go over to the rebels (B2-Q12).
+k08e-karty-b-10-licznik-grace-brak = 10%: grace counter — no reaction → the city may go over to the rebels.
 
 # src/ui/cityPanel/k08e-magazyn.ts
 k08e-magazyn-wzrost-ludnosci-szczegoly = Population growth — details
