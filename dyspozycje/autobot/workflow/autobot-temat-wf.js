@@ -12,7 +12,7 @@ export const meta = {
 // Stałe procesu (R-PROC-AUTOBOT §3c, §12). Ścieżki, identyfikatory sesji i piny nie są w tym
 // pliku: wszystko przychodzi z args (opis i przykłady: README.md obok tego pliku).
 const MAX_ROUNDS = 5
-const STARTS = ['operator', 'evaluator', 'obrona']
+const STARTS = ['operator', 'evaluator', 'obrona', 'final-control']
 const KIND_DEFAULTS = {
   '3d': { model: 'opus', effort: 'low' },
   'nie-3d': { model: 'haiku', effort: 'high' },
@@ -51,6 +51,7 @@ if (!Number.isInteger(START_ROUND) || START_ROUND < 1 || START_ROUND > MAX_ROUND
 }
 if (START === 'evaluator' && !has('opCommit')) throw new Error('AutoBot: start=evaluator wymaga argumentu opCommit (SHA oceniany przez Evaluatora)')
 if (START === 'obrona' && !has('defenseBrief')) throw new Error('AutoBot: start=obrona wymaga argumentu defenseBrief (ustalenia do obrony)')
+if (START === 'final-control' && !has('opCommit')) throw new Error('AutoBot: start=final-control wymaga argumentu opCommit (SHA, którego stan ocenia Final Control)')
 
 const KIND = KIND_DEFAULTS[A.workKind]
 const OP_MODEL = has('opModel') ? A.opModel : KIND.model
@@ -59,6 +60,16 @@ const EFFORT = has('effort') ? A.effort : KIND.effort
 const ID = A.id
 const SHORT = ID.slice(-24)
 const RUN = A.runDir
+// Wytwór do oceny przez Final Control (K2): ścieżka albo lista ścieżek względem worktree. FC dostaje je bez roli i autora.
+const ART_RAW = A.artifactPath
+const ARTIFACTS = ART_RAW === undefined ? [] : (typeof ART_RAW === 'string' ? [ART_RAW] : ART_RAW)
+if (ART_RAW !== undefined && (!Array.isArray(ARTIFACTS) || !ARTIFACTS.length || ARTIFACTS.some((p) => typeof p !== 'string' || !p.trim() || p.startsWith('/') || p.split('/').includes('..')))) {
+  throw new Error('AutoBot: artifactPath musi być ścieżką względną (napis) albo niepustą listą takich ścieżek; bez ścieżek bezwzględnych i bez „..”')
+}
+const warn = (m) => { if (typeof console !== 'undefined' && typeof console.warn === 'function') console.warn(m) }
+for (const p of ARTIFACTS) {
+  if (/operator|evaluator|obron|final-control/i.test(p)) warn(`AutoBot: nazwa wytworu „${p}” zawiera nazwę roli; zalecana neutralna nazwa (np. RAPORT.md), bo FC nie powinien wiedzieć, kto go przygotował (§3c pkt 3)`)
+}
 const TRAILERS = [
   has('coAuthoredBy') ? `Co-Authored-By: ${A.coAuthoredBy}` : null,
   has('claudeSession') ? `Claude-Session: ${A.claudeSession}` : null,
@@ -127,12 +138,18 @@ const VERDICT = {
 }
 
 const history = []
+// K3: raporty z pełną treścią, ale ze złym albo pustym reportPath (plik nie zapisany). Pętla idzie dalej; wynik to widzi.
+const missingReports = []
 let commit = has('opCommit') ? A.opCommit : ''
 let stage = START
 let brief = START === 'obrona' ? A.defenseBrief : (START === 'operator' && has('operatorBrief') ? A.operatorBrief : '')
-const finish = (result, extra = {}) => ({ id: ID, result, commit, history, ...extra })
-// Brak raportu roli (R3-2): reportPath inny niż zlecony albo puste pole report. Etap nie jest zaliczony,
-// pętla się przerywa i wynik to REPORT-MISSING z rolą i rundą w polu error. Treść z pola report zostaje w history.
+// start=final-control (K4): zarzuty i odpowiedzi z args, opcjonalne. Zarzuty bez odpowiedzi → FC dostaje regułę PRZYJMUJĘ.
+if (START === 'final-control') brief = has('zarzuty') ? A.zarzuty : ''
+const ODP_START = START !== 'final-control' ? null : (has('odpowiedzi') ? A.odpowiedzi : (brief ? '' : null))
+const finish = (result, extra = {}) => ({ id: ID, result, commit, history, missingReports, ...extra })
+// Brak treści raportu roli (R3-2): puste pole report. Etap nie jest zaliczony, pętla się przerywa i wynik to
+// REPORT-MISSING z rolą i rundą w polu error. Treść z pola report zostaje w history. Inny albo pusty reportPath
+// przy pełnej treści nie przerywa pętli (K3, missingReports).
 class ReportStop extends Error {
   constructor(detail) {
     super(detail)
@@ -142,8 +159,14 @@ class ReportStop extends Error {
 const checkReport = (role, round, res, path) => {
   const got = String(res.reportPath || '').trim()
   const body = String(res.report || '').trim()
-  if (got === path && body) return
-  throw new ReportStop(`REPORT-MISSING: rola ${role}, runda ${round}; oczekiwany raport ${path}; zgłoszony reportPath: ${got || 'brak'}; pole report: ${body ? 'wypełnione' : 'puste'}`)
+  // Pusta treść zatrzymuje pętlę (REPORT-MISSING). Pełna treść przy innym albo pustym reportPath (K3) nie zatrzymuje:
+  // wpis w missingReports z rolą, rundą, zleconą i zgłoszoną ścieżką. Skrypt nie widzi dysku, więc to zgłoszenie agenta.
+  if (!body) throw new ReportStop(`REPORT-MISSING: rola ${role}, runda ${round}; oczekiwany raport ${path}; zgłoszony reportPath: ${got || 'brak'}; pole report: puste`)
+  if (got !== path) {
+    const wpis = { rola: role, runda: round, zlecona: path, zgloszona: got || 'brak' }
+    missingReports.push(wpis)
+    warn(`AutoBot: brak raportu w pliku — rola ${role}, runda ${round}; zlecona ${path}; zgłoszona ${wpis.zgloszona}; treść w history`)
+  }
 }
 // Numer pliku wynika z numeru RUNDY (bezwzględnego), nie z liczby wpisów w tym przebiegu:
 // 10-13 dla rundy 1, 14-17 dla rundy 2 itd. Wznowienie z startRound nie nadpisuje raportów poprzednich rund (R2-3).
@@ -190,13 +213,19 @@ ${ARTIFACT(path)}`, { label: `evaluator r${round}`, phase: 'Evaluator', model: E
 async function runFinalControl(round, fcCommit, zarzuty, odpowiedzi) {
   const path = reportFile('final-control', round)
   const wt = `${A.scratchDir}/fc-${SHORT}-r${round}`
+  // K2: wytwór do oceny bez roli i autora; ścieżki względem świeżego worktree FC (w nim je czytasz).
+  const art = ARTIFACTS.length
+    ? `\nWytwór do oceny (ścieżki względem świeżego worktree FC, przeczytaj je tam): ${ARTIFACTS.join(', ')}. Oceń go razem z zarzutami i odpowiedziami.`
+    : ''
   const fc = await agent(`Jesteś FINAL CONTROL AutoBot. ${COMMON_FC}
 Runda ${round}/${MAX_ROUNDS}. Stan końcowy: ${fcCommit} (gałąź ${A.branch}). Nie poprawiasz kodu i nie commitujesz.
 Zarzuty do rozstrzygnięcia (ponumerowane, bez wskazania autora):
 ${zarzuty ? numbered(zarzuty) : 'brak'}
 Odpowiedzi na zarzuty (numer odpowiedzi = numer zarzutu; bez wskazania autora; zarzut bez odpowiedzi liczy się jak PRZYJMUJĘ, §3c pkt 2):
 ${odpowiedzi === null ? 'brak (nie była potrzebna)' : (odpowiedzi.trim() || 'brak odpowiedzi na zarzuty (każdy zarzut liczy się jak PRZYJMUJĘ)')}
-Oceniasz wyłącznie zarzuty, odpowiedzi i stan repo; katalogu raportów nie czytasz. Zweryfikuj samodzielnie, punkt po punkcie, tezy z zarzutów i odpowiedzi na faktycznym stanie (świeży worktree \`git worktree add --detach ${wt} ${fcCommit}\`, usuń na końcu): merge-base z bazą, zakres = allowlista, kluczowe kryteria końca zmierzone ponownie. W raporcie orzeknij per zarzut numerem: NAPRAW / ODDAL / DO DECYZJI CZŁOWIEKA. Werdykt PASS / PASS-WITH-NOTES / FAIL. PASS: defenseNeeded=false, bez ustaleń do naprawy. PASS-WITH-NOTES: defenseNeeded=false, gdy uwagi nie wymagają poprawki przed integracją; defenseNeeded=true i findings (co naprawić), gdy wada wymaga kolejnej rundy. FAIL tylko przy realnej wadzie lub fałszywej tezie: defenseNeeded=true i findings opisuje, co naprawić.
+Oceniasz wyłącznie zarzuty, odpowiedzi, stan repo i wytwór, jeśli podany; katalogu raportów nie czytasz.${art} Zweryfikuj samodzielnie, punkt po punkcie, tezy z zarzutów i odpowiedzi na faktycznym stanie (świeży worktree \`git worktree add --detach ${wt} ${fcCommit}\`, usuń na końcu): merge-base z bazą, zakres = allowlista.
+Kryteria końca (K1): weź z dispatchu podanego wyżej i z wszystkich dopisków rund KAŻDE kryterium końca i zmierz je ponownie na stanie ${fcCommit}. W raporcie podaj tabelę: kryterium | pomiar (polecenie i wynik) | wynik (spełnione / niespełnione). Kryterium, którego nie da się zmierzyć, wymień osobno z powodem. PASS bez takiej tabeli jest zakazany.
+W raporcie orzeknij per zarzut numerem: NAPRAW / ODDAL / DO DECYZJI CZŁOWIEKA. Werdykt PASS / PASS-WITH-NOTES / FAIL. PASS: defenseNeeded=false, bez ustaleń do naprawy. PASS-WITH-NOTES: defenseNeeded=false, gdy uwagi nie wymagają poprawki przed integracją; defenseNeeded=true i findings (co naprawić), gdy wada wymaga kolejnej rundy. FAIL tylko przy realnej wadzie lub fałszywej tezie: defenseNeeded=true i findings opisuje, co naprawić.
 ${ARTIFACT(path)}`, { label: `FC r${round}`, phase: 'Final Control', model: EV_MODEL, effort: EFFORT, schema: VERDICT })
   if (fc) {
     history.push({ stage: 'final-control', round, ...fc })
@@ -210,7 +239,11 @@ try {
     let zarzuty = ''
     let odpowiedzi = null
 
-    if (stage === 'obrona') {
+    if (stage === 'final-control') {
+      // Wznowienie od Final Control na istniejącym commicie (K4): bez Operatora, Evaluatora i Obrony.
+      zarzuty = brief
+      odpowiedzi = ODP_START
+    } else if (stage === 'obrona') {
       // Wznowienie od Obrony na podanych ustaleniach: Obrona, potem FC w tej rundzie.
       const w = await runWork('obrona', round, brief, commit)
       if (!w) return finish('AGENT_NULL')
