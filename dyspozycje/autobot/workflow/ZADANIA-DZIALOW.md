@@ -244,7 +244,7 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 28. AUTO-EKSPLORACJA — [HAIKU/high] auto-eksploracja jednostek jak web (z D2-21).
 29. PRODUKCJA-REKRUTACJA-GRACZA — [HAIKU/high] produkcja i rekrutacja gracza (po poz. 17).  ▶ W TOKU 2026-12-23 14:05 UTC R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (część a: komendy kolejki budowy, runda 1/5)
 30. BUNT-MIASTA — [HAIKU/high] bunt miasta jak web.
-31. NAGRODY-Z-WIOSEK — [HAIKU/high] nagrody z wiosek jak web.
+31. NAGRODY-Z-WIOSEK — [HAIKU/high] nagrody z wiosek jak web.  Zakres obejmuje też zniknięcie wioski z mapy po nagrodzie (przejęte z D3-10; checkVillageRewardAt, main.ts:31794): pole wioski wyzerowane i pamięć złupionych wiosek w sejwie (lootedVillageHexKeys), żeby wczytanie jej nie przywracało.
 32. UKONCZENIE-CUDU — [HAIKU/high] zdarzenie ukończenia cudu.
 33. HOT-SEAT — [HAIKU/high] drugi fotel gracza (hot seat) jak web.
 34. PORZADEK-W-TURZE — [HAIKU/high] compute_order_lane w turze sesji jak web (z D3-5), zmiana testu, który przypina lukę; po poz. 17 albo wcześniej, jeśli nie koliduje plikami.
@@ -257,3 +257,6 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 41. ULEPSZENIA-FORT-STADNINA — [HAIKU/high] budowa fortu, posterunku i stadniny przez gracza jak web (main.ts:16735-16790: węzeł fortu, mgła, 50 koni); dziś jawna odmowa; po poz. 21.  Warunek (z D4): stadnina poza złożem koni wymaga własnej stadniny na sąsiednim heksie (improvement-build.ts:1149 na pinie) i komunikat getStadninaBuildBlockReason; w porcie brak.
 42. AI-BUDOWA-ULEPSZEN — [HAIKU/high] AI buduje ulepszenia jak web (main.ts:42934-42962, las AI znika od razu, bez stanu wycinki); po poz. 41.
 43. ULEPSZENIA-LISTA-BLOKADY — [HAIKU/high] listTypes (lista ulepszeń do panelu budowy z powodem blokady) i getImprovementLockHint jak web; po poz. 41 (z D4).
+44. SEJW-UŁAMKI — [HAIKU/high] zapis i odczyt nie zmienia ułamków (np. HP): serde_json w rust-port/engine, rust-port/client i src-tauri bez cechy float_roundtrip, renderer i view-model (testy) już ją mają; test zapis → odczyt co do bitu (z D3-18, K1).
+45. SEJW-OBLĘŻENIA-PO-WCZYTANIU — [HAIKU/high] po wczytaniu zdjąć nieważne oblężenia jak web (validateActiveSieges w restoreGameFromSave, main.ts:47326); w porcie validate_active_sieges istnieje (ai_auto_siege.rs:155), ale odczyt go nie woła (z D3-18, K2).
+46. SEJW-W-TRAKCIE-BITWY — [HAIKU/high] zapis podczas bitwy dozwolony jak web (Ctrl+S bez blokady bitwy, main.ts:44013; zapisywany jest stan mapy, nie przebieg bitwy); dziś save_snapshot odmawia (playable.rs:2636, DL-SLB-1), test klienta siege_battle_client.rs do dostosowania (z D3-18, K6).
