@@ -10,3 +10,10 @@ Zasady działu: temat TYLKO z dispatchu orkiestratora (dyspozycje/autobot/runs/<
 | D5 CI-NARZEDZIA-I18N | .github/**, tools/**, skrypty środowiska, harnessy, wolne testy (tylko ich infrastruktura), locales/** i i18n frontu | claude-wip/d5-…, …-d5-…-fc |
 | D6 ROZGRYWKA | rust-port/engine/src/** poza DTO/render (D3) i mapgen (D4): tura AI, ustawienia gry, barbarzyńcy, sejw, zasady | claude-wip/d6-…, …-d6-…-fc |
 Właściciel 2026-12-23: ograniczenie „tylko 3D” zniesione dla D5/D6 (duży wolny limit); 3D pracuje dalej.
+
+## Modele (dyspozycja właściciela 2026-12-23; źródło dla działów)
+
+- Prace 3D (renderer, okno, kamera, mapa 3D, DTO/mosty pod 3D, generator map pod 3D): OPUS, effort LOW, wszystkie etapy (Operator, Evaluator, Obrona, Final Control).
+- Pozostałe prace (CI, narzędzia, i18n, rozgrywka, raporty nie-3D): HAIKU, effort HIGH, wszystkie etapy.
+- Effort HIGH dla prac nie-3D pochodzi z zasady modeli z 2026-12-21 w CLAUDE.md gałęzi dokumentacji `claude/rust-sivvrn`; właściciel 2026-12-23 zmienił tylko model (Sonnet → Haiku).
+- Przydział: D1–D4 = OPUS low; D5, D6 = HAIKU high; D3 poz. 20 (raport obozów) = HAIKU high.
