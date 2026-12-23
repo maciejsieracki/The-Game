@@ -256,7 +256,13 @@ fn session_objects_fog_offscreen() {
 
     // PO: terrain + objects.
     let t = Instant::now();
-    let o = objects(&s, true);
+    let mut o = objects(&s, true);
+    // The pixel checks below isolate the map objects (units, cities,
+    // wonders, improvements) against the terrain-only frame; the static
+    // desert dunes / oases of the styled terrain (drawn on explored hexes
+    // too, dimmed, like the web) are covered by `decor_desert_placement.rs`
+    // and web_compare (R-CLAUDE-R3D-DEKOR-PARYTET-20261223).
+    o.desert = Default::default();
     let sync_ms = t.elapsed().as_secs_f64() * 1000.0;
     let mut t1 = build_session_terrain(&s.compact, MapDetailQuality::High).expect("terrain");
     let t = Instant::now();

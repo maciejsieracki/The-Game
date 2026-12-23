@@ -76,7 +76,9 @@ pub use battle::{
     ACES_FILMIC_TONE_MAPPING,
 };
 pub use context::{msaa_support, GpuContext, MSAA_SAMPLES};
-pub use decor::{decor_batches, forest_batches, forest_layer_label, map_object_batches};
+pub use decor::{
+    decor_batches, desert_batches, forest_batches, forest_layer_label, map_object_batches,
+};
 pub use draw::{
     geometry_bounds_center, render_batches, render_batches_cached,
     render_batches_persistent_target, render_batches_with, BatchMaterial, BatchTexture,

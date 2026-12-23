@@ -53,6 +53,7 @@ use civ_view_model as vm;
 
 use super::rivers::river_ribbons_of_view;
 use super::{map_view, CompactSessionMap, SessionMapError};
+use crate::decor::placement::desert::{place_desert, DesertHexInput, DesertPlacement};
 use crate::decor::placement::{place_forests, ForestHexInput, ForestPlacement};
 use crate::improvements::sync::{ExternalInputs, MapObjectsInput, MapObjectsLayer};
 use crate::map_units::MapUnitRenderer;
@@ -120,6 +121,8 @@ pub struct SessionObjects {
     pub wonders: WonderRenderer,
     /// Forest / jungle clumps (rebuilt from `hexState.nakladka`).
     pub forests: ForestPlacement,
+    /// Dunes and oases of the desert hexes (static terrain, built once).
+    pub desert: DesertPlacement,
     /// Improvements, deposits, villages.
     pub map_objects: MapObjectsLayer,
     /// River ribbons of the static map (default river stage).
@@ -152,7 +155,15 @@ impl SessionObjects {
             .map(|h| (pick_hex(h.coord), terrain(h.teren_bazowy)))
             .collect();
         let seed = seed_i32(view.seed);
+        let desert_input: Vec<DesertHexInput> = grid
+            .iter()
+            .map(|(coord, terrain)| DesertHexInput {
+                coord: *coord,
+                terrain: *terrain,
+            })
+            .collect();
         Ok(Self {
+            desert: place_desert(seed, &desert_input),
             seed,
             units: MapUnitRenderer::new(grid.clone()),
             cities: CityRenderer::new(grid.clone()),
@@ -241,6 +252,12 @@ impl SessionObjects {
             self.forests.hide_decor_at_hex(*h);
         }
         self.decor_hidden = city_hexes.clone();
+        for h in &city_hexes {
+            self.desert.hide_decor_at_hex(*h);
+        }
+        for w in &frame.wonders {
+            self.desert.hide_decor_at_hex(HexCoord::new(w.q, w.r));
+        }
         self.decor_hidden
             .extend(frame.wonders.iter().map(|w| HexCoord::new(w.q, w.r)));
 
