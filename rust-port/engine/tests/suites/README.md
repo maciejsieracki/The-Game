@@ -7,9 +7,15 @@ Jeden dawny plik testowy:
 
     cargo test --locked --test suite_g01 <stem>::
 
+Wyjątek `combat`: filtr `combat::` łapie też testy `data_units_combat::` (filtr to podciąg nazwy testu). Dla stemu `combat` dopisz wyłączenie:
+
+    cargo test --locked --test suite_g01 combat:: -- --skip data_units_combat::
+
+(7 testów; bez `--skip` 13.)
+
 Cała grupa: `cargo test --locked --test suite_g01`. Samodzielne targety: `cargo test --locked --test <stem>`.
 
-Stare nazwy: przed zgrupowaniem każdy plik był osobnym targetem `<stem>`. Logi w `dyspozycje/rust-port/**` są historyczne i nie były edytowane; wywołanie `--test <stem>` z nich odpowiada dziś `--test suite_gNN <stem>::` (grupa wg sekcji „Grupy”) albo samodzielnemu `--test <stem>` z tabeli poniżej.
+Stare nazwy: przed zgrupowaniem każdy plik był osobnym targetem `<stem>`. Logi w `dyspozycje/rust-port/**` są historyczne i nie były edytowane; wywołanie `--test <stem>` z nich odpowiada dziś `--test suite_gNN <stem>::` (grupa wg sekcji „Grupy”; dla `combat` z `-- --skip data_units_combat::`, patrz wyżej) albo samodzielnemu `--test <stem>` z tabeli poniżej.
 
 ## Koszt przebudowy
 
@@ -17,7 +23,7 @@ Pomiar lokalny (operator R1, ta sama współdzielona maszyna; czasy wall obcią�
 
 - Przebudowa po edycji jednego pliku testu (`touch tests/p6_m03_centers.rs`, przebudowa celu): PRZED 2,7 s (1 binarka), PO 22 s (przebudowa grupy 48 modułów i linkowanie). Ten koszt przyjęto świadomie w zamian za krótszy bieg w CI.
 - Build od zera (`cargo test --locked --all-targets --no-run`): PRZED real 18m28s, target 3,7 GB; PO real 16m03s, target 1,5 GB.
-- Krok „All engine targets” w CI: PRZED Linux 1779 s, Windows 3345 s (run 51319405355, commit 3e55584ee); PO Linux 919 s, Windows 1486 s (run 51350733561, commit ecfcb2ee7). Pomiar PO pochodzi z rundy 1 układu; runda 2 przesunęła moduły między g04–g12 i p6_d4_start_hex. Ponowny pomiar na bieżącym commicie wymaga osobnej autoryzacji push.
+- Krok „All engine targets” w CI: PRZED Linux 1779 s, Windows 3345 s (run 51319405355, commit 3e55584ee); PO Linux 919 s, Windows 1486 s (run 51350733561, commit ecfcb2ee7). Pomiar PO pochodzi z rundy 1 układu; runda 2 przesunęła moduły między g04–g12 i p6_d4_start_hex. Ponowny pomiar na bieżącym commicie wymaga osobnej autoryzacji push. Run 51350733561 zakończył się failure na obu jobach (Linux: exit 101, Windows: exit 1) tym samym testem `edge_tax_for_work_amount_bitexact` (tests/p6_repin_d_work_tax_edge.rs, panic w linii 40). Commit ecfcb2ee7 nie zawiera poprawki 9f0fa1973 (src/domain/work_tax.rs), obecnej w 3e55584ee i w bazie wip, więc porównanie czasów przecina commity różniące się źródłem. Na bieżącym commicie ten test przechodzi (pełny bieg, 0 failed).
 - Uzasadnienie 12 grup: 569 plików w grupach (12 grup po ok. 48) dało krok testów 1,94× krótszy (Linux) i 2,25× (Windows) przy progu 1,5×. Więcej grup skraca przebudowę po edycji, ale zwiększa liczbę binarek do linkowania; mniej grup działa odwrotnie. Inna liczba grup nie była mierzona.
 
 ## Samodzielne targety
