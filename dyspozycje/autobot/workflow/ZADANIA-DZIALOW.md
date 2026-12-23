@@ -155,7 +155,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 8. HARNESS-DYSK — automatyczne czyszczenie starych binarek testowych (Q42) jako skrypt tools/. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-harness-dysk-fc@579913bec2a1df2
 9. I18N-TEST-PL-EN — test przełączenia języka w harnessie, brak brakujących kluczy (Q79). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d5-i18n-test-pl-en-fc@419b5ced3
 10. I18N-MANIFEST-2 — codemod + drugi manifest (ECHO F1). ▶ W TOKU 2026-12-23 09:55 UTC R-CLAUDE-D5-I18N-MANIFEST-2-20261223
-11. KOD-EN-REGULA — lint/CI polskich znaków w nowych liniach kodu (Q77). ⛔ BLOK 2026-12-23 LIMIT-5-EXCEEDED (5/5, ostatni FC FAIL tylko za tekst raportu; kod spełnia K1–K8 wg FC) -fc rust-port-wip/claude-d5-kod-en-regula-fc, NIE integrować, czeka na decyzję A/B/C orkiestratora
+11. KOD-EN-REGULA — lint/CI polskich znaków w nowych liniach kodu (Q77). ⏸ RUNDA 6 dopuszczona decyzją orkiestratora 2026-12-23 13:34 UTC (wariant B): lint wywraca się w CI na nowej gałęzi, 51341238541. Start w pierwsze wolne miejsce; gałęzi -fc nie integrować.
 12. I18N-TEKSTY-UI-B — dokończenie (jeśli otwarte) wyciągania tekstów UI.
 13. I18N-EN-PRZEGLAD — kompletność en.ftl vs pl.ftl (klucze, placeholdery). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d5-i18n-en-przeglad-fc@a43552883 (lista decyzji właściciela w raporcie)
 14. CI-WINDOWS-ODCZYT — odczyt tauri-windows.yml i rust-engine Windows, czerwone → przyczyna. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r4) -fc rust-port-wip/claude-d5-ci-windows-odczyt-fc@32bfa4500 (RAPORT.md); ustalenie: src-tauri z cechą gpu3d nie kompiluje się na Windows → poz. 32
