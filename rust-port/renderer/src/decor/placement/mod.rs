@@ -52,6 +52,8 @@
 //! `forestMesh` cones, `:2375+`) and the zoom LOD flag
 //! (`zoomFlags.styledDecor`, layer visibility) are not part of this module.
 
+pub mod desert;
+
 use std::collections::HashSet;
 
 use civ_view_model as vm;

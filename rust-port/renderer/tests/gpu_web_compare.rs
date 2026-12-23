@@ -84,7 +84,7 @@ use civ_renderer::gpu::{
     unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
     RiverFog, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
 };
-use civ_renderer::gpu::{overlay_group_batches, TERRITORY_LABEL};
+use civ_renderer::gpu::{desert_batches, overlay_group_batches, TERRITORY_LABEL};
 use civ_renderer::map_units::PathRouteOptions;
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
 use civ_renderer::models::cities::renderer::{owner_color, City};
@@ -1354,6 +1354,17 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // before R-CLAUDE-R3D-RZEKI-GPU).
     if std::env::var_os("WEB_COMPARE_NO_RIVERS").is_none() {
         batches.extend(rivers);
+    }
+    // Desert dunes / oases (`scene.ts:2568-2607`, styled overlays of the
+    // web `buildScene`; R-CLAUDE-R3D-DEKOR-PARYTET-20261223). The web calls
+    // `setFog` only in the fog scene (`entry.ts:248-251`).
+    // `WEB_COMPARE_NO_DESERT=1`: the frame without them (measurement before).
+    if std::env::var_os("WEB_COMPARE_NO_DESERT").is_none() {
+        let desert = SessionObjects::new(&terrain_compact.compact)
+            .expect("session objects")
+            .desert;
+        let fog = (scene == "fog").then_some(&fog_sets);
+        batches.extend(desert_batches(&desert, fog));
     }
     // Ocean plane + frame bars are `fog: false` in the web (`scene.ts:3029`, `:3043`).
     let backdrop: Vec<_> = batches

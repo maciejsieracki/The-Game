@@ -5,7 +5,7 @@
 //! `InstancedMesh` layers (`scene.ts:1788, 1866-1883`).
 
 use super::context::GpuContext;
-use super::decor::{forest_batches, map_object_batches};
+use super::decor::{desert_batches, forest_batches, map_object_batches};
 use super::draw::MeshBatch;
 use super::draw::{render_batches, render_batches_cached};
 use super::effects::{FrameEffects, ShadowMapCache};
@@ -210,6 +210,7 @@ pub fn session_object_batches_with(
     };
     if draw.styled_decor {
         out.extend(forest_batches(&objects.forests, Some(fog)));
+        out.extend(desert_batches(&objects.desert, Some(fog)));
     }
     out.extend(map_object_batches(&objects.map_objects));
     out.extend(wonder_batches(&objects.wonders));

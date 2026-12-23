@@ -36,7 +36,9 @@ use super::draw::MeshBatch;
 use super::objects::scene_batches;
 use crate::decor::forest::{las_geometria, las_material};
 use crate::decor::jungle::{djungla_geometria, djungla_material};
+use crate::decor::placement::desert::{DesertKind, DesertPlacement};
 use crate::decor::placement::{ForestKind, ForestLayer, ForestPlacement};
+use crate::geom::Mat4;
 use crate::improvements::sync::MapObjectsLayer;
 use crate::scene::{Geo, MeshData, Node, NodeKind, Scene, ROOT};
 use crate::view::FogSets;
@@ -92,6 +94,49 @@ pub fn forest_batches(placement: &ForestPlacement, fog: Option<&FogSets>) -> Vec
                     // A hidden clump keeps its last colour in the web; with
                     // a zero matrix it draws nothing, so 1.0 is as good.
                     let b = s.brightness.unwrap_or(1.0) as f32;
+                    [base[0] * b, base[1] * b, base[2] * b]
+                })
+                .collect();
+            out.push(batch);
+        }
+    }
+    out
+}
+
+/// Draw batches of the desert dunes and oases (`styledOverlays` of
+/// `Pustynia` hexes, `scene.ts:2568-2607`). The web merges each heavy
+/// overlay group into one mesh (`collapseToMergedMesh`, `:2796-2830`); here
+/// every kind is drawn instanced: one batch per mesh / material group of the
+/// kind's template ([`DesertPlacement::template`]), one instance per visible
+/// overlay (`instance = placement × node matrix`), instance colour = material
+/// colour × fog brightness (`applyFogDimToObject3D`, `:3507-3513`). Labels
+/// `"dune#…"` / `"oasis#…"`.
+#[must_use]
+#[allow(clippy::cast_possible_truncation)] // f64 matrices / brightness → f32 GPU data
+pub fn desert_batches(placement: &DesertPlacement, fog: Option<&FogSets>) -> Vec<MeshBatch> {
+    let mut out = Vec::new();
+    for (kind, label) in [(DesertKind::Dune, "dune"), (DesertKind::Oasis, "oasis")] {
+        let Some(template) = placement.template(kind) else {
+            continue;
+        };
+        let instances = placement.visible_instances(kind, fog);
+        if instances.is_empty() {
+            continue;
+        }
+        for mut batch in scene_batches(&template, label) {
+            let node = batch.matrices.first().copied().unwrap_or([0.0; 16]);
+            let node = Mat4 {
+                e: node.map(f64::from),
+            };
+            let base = batch.colors.first().copied().unwrap_or([1.0; 3]);
+            batch.matrices = instances
+                .iter()
+                .map(|(o, _)| o.placement.mul(&node).e.map(|v| v as f32))
+                .collect();
+            batch.colors = instances
+                .iter()
+                .map(|(_, b)| {
+                    let b = *b as f32;
                     [base[0] * b, base[1] * b, base[2] * b]
                 })
                 .collect();
