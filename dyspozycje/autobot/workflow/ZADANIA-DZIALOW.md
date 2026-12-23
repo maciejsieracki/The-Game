@@ -54,7 +54,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 5. GPU-SKALOWANIE — skalowanie na GPU zamiast CPU readback przy pixel ratio < DPI. ▶ W TOKU 2026-12-23 14:18 UTC R-CLAUDE-R3D-D2-GPU-SKALOWANIE-20261223
 6. WYCIEK-RESIZE — bezpośredni licznik buforów po 20 zmianach rozmiaru.
 7. FRONT-PRZELACZNIK-B — 3D domyślne, przełącznik 2D/3D w UI jak ustalono (bez natywnej próby). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-przelacznik-b-fc@85128744a
-8. BITWA-F — akcje i klatki walki z silnika do okna bitwy (po D3-BITWA-DTO, jeśli potrzebne).
+8. BITWA-F — akcje i klatki walki z silnika do okna bitwy (po D3-BITWA-DTO, jeśli potrzebne). Zakres obejmuje też klawisze bitwy V H I P M R, Ctrl+M, Esc, spację oraz pauzę (z D2-29).
 9. ULEPSZENIA-BUDOWA-OKNO — modele ulepszeń w trakcie budowy i zmiana po turze w oknie (po D3-ULEPSZENIA-BUDOWA-DTO).
 10. KLAWIATURA-KAMERA — skróty klawiszowe kamery (WASD/strzałki/zoom) jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawiatura-kamera-fc@9c61b9e45
 11. KURSOR-TRYBY — kursor nad mapą wg trybu (ruch, atak, budowa) jak web.
@@ -83,6 +83,11 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 34. KLIK-LEWY-MAPA — [OPUS/low] PRIORYTET: lewy klik w mapę okna 3D (zaznaczenie jednostki/miasta/heksa) jak web; map_target gotowy, brak położenia w MouseUp (camera.rs, input.js). (z D2-4) ▶ W TOKU 2026-12-23 12:16 UTC R-CLAUDE-R3D-D2-KLIK-LEWY-MAPA-20261223
 35. PANEL-MIASTA-PLAKIETKI — [OPUS/low] okno 3D chowa plakietki przy otwartym panelu miasta jak web (stan panelu z main do okna). (z D2-4)
 36. KLAWISZ-TRZYMANY-ZMIANA-OKNA — [OPUS/low] niski priorytet; najpierw sprawdzić web: klawisz kamery trzymany przy przejściu między oknami i Alt+Tab (uwaga D2-26).
+37. BITWA-KLAWISZE-CODE — [OPUS/low] pole `code` (położenie klawisza) w input.js i WindowInput; klawisze kamery bitwy czytają `code` jak web, zgodnie przy innym układzie klawiatury i AltGr (z D2-29).
+38. BITWA-MYSZ — [OPUS/low] kółko i przeciąganie myszą w bitwie: podpięcie BattleView::on_wheel i drag_pan jak web (z D2-29).
+39. BITWA-PASKI-DO-KAMERY — [OPUS/low] paski nad jednostkami obracają się do kamery bitwy jak web battleScene.ts:9258, :9289 (renderer billboard_all, brak wywołania w oknie) (z D2-29).
+40. BITWA-STRZALKI-PANEL-MIASTA — [OPUS/low] panel miasta otwarty pod bitwą zabiera strzałki lewo/prawo jak web (publiczna metoda w camera.rs) (z D2-29).
+41. BITWA-MINIMAPA-KAMERA — [OPUS/low] minimapa bitwy przesuwa kamerę bitwy jak web battleScene.ts:11835-11875 (z D2-29).
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
