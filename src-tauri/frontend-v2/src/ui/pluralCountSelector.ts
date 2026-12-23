@@ -7,6 +7,12 @@
  *
  * Forma wynika z `n` tylko wtedy, gdy napis jest zwykłą liczbą (`String(n)`). Przy skrócie zwracany jest sam napis:
  * Fluent nie dopasowuje go do żadnej kategorii CLDR, więc wybiera wariant `*[other]` (dla klucza osób: „osób”).
+ *
+ * Założenie (ODMIANA-RESZTA, obrona r4): `n` jest zawsze liczbą CAŁKOWITĄ. Wszystkie wywołania z tym selektorem
+ * podają liczbę mieszkańców miasta = clampLudki(liczba całkowita) × ludekNaLudka (gra/data/epoka-ludnosc-manpower.json,
+ * wartości całkowite), a formatery zwracają wtedy String(n) dla n < 1000 albo skrót. Gdyby `n` był ułamkiem i napis
+ * równał się String(n), Fluent wybrałby dla pl wariant `*[other]`, czyli dla kluczy osób „osób” zamiast „osoby”;
+ * ta ścieżka jest nieosiągalna i nie jest obsługiwana.
  */
 export function pluralCountSelector(n: number, shown: string): number | string {
   return shown === String(n) ? n : shown;

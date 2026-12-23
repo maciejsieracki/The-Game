@@ -60,6 +60,7 @@ import {
 import { naukaHudWordHtml } from './naukaLabel';
 // Liczby do wyswietlenia bez smieci zmiennoprzecinkowych (Maciej 2026-07-26).
 import { signedPl } from './formatPl';
+import { pluralCountSelector } from './pluralCountSelector';
 import { exactCompactNote, formatCompactNumber, formatCompactSigned, formatFullNumber } from './formatCompactNumber';
 import {
   createSidePanelHud,
@@ -1227,7 +1228,7 @@ export function hudResourceShortage(s: HudState): boolean {
 function surowceChipTitle(s: HudState): string {
   const summary = s.surowceSummary ?? '—';
   let title = `${tx('hd-surowce-magazyn-panstwa')}`
-    + ` · ${tx('hd-podsumowanie-summary-surowcow', { summary: String(summary), summaryNum: Number(summary) })}`;
+    + ` · ${tx('hd-podsumowanie-summary-surowcow', { summary: String(summary), summaryNum: pluralCountSelector(Number(summary), summary) })}`;
   if (s.surowceAlert) {
     title += ` · ⚠ ${tx('hd-alert-co-najmniej-jeden')}`;
   }
@@ -1520,11 +1521,11 @@ export function renderBarD1B(s: HudState): string {
   const recruitNum = typeof s.rekruci === 'number' && Number.isFinite(s.rekruci) ? s.rekruci : undefined;
   const rekrLabel = recruitNum !== undefined ? formatCompactNumber(recruitNum) : (s.rekruciLabel ?? '—');
   const rekrFull = recruitNum !== undefined ? formatFullNumber(recruitNum) : rekrLabel;
-  const recruitCount = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? s.rekrutEkw : 0;
+  const recruitCount: number = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? (s.rekrutEkw ?? 0) : 0;
   const recruitCostTitle = s.kosztJednostki != null
     ? ` · ${tx('hd-koszt-jednej-jednostki-kosztje', { kosztJednostki: String(s.kosztJednostki), kosztJednostkiNum: s.kosztJednostki })}`
     : '';
-  const recruitTitle = `${tx('hd-manpower-rekrfull-mozesz-zwerb', { rekrFull: String(rekrFull), recruitCount: String(recruitCount), recruitCountNum: recruitCount ?? Number.NaN, recruitCostTitle: String(recruitCostTitle) })}`;
+  const recruitTitle = `${tx('hd-manpower-rekrfull-mozesz-zwerb', { rekrFull: String(rekrFull), recruitCount: String(recruitCount), recruitCountNum: recruitCount, recruitCostTitle: String(recruitCostTitle) })}`;
 
   let html = '<div class="civ-hud-banner-left"><div class="civ-hud-banner-shell">'
     + leftChipsHtml + '</div></div>';

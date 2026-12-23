@@ -6093,8 +6093,8 @@
         "src": "gra/src/ui/hud.ts",
         "webSha256": "116cfe7bd384170f047dbcf2f016d092feb56dc251bec5efb48f7143300194ce",
         "webBytes": 110049,
-        "sha256": "998638d2080d975655be588f0e7811c8174d7c7fd75c475ca5c542fe493b8ff8",
-        "bytes": 111890,
+        "sha256": "4bf6f010e21e7cabbc062589e24123f48b55c4288b2747232813b419516e5e2e",
+        "bytes": 111966,
         "markers": 1,
         "edits": [
           {
@@ -6111,6 +6111,16 @@
             "why": "P5.7: rejestracja `setArmyStackHudSuppressed` w moście — jak przed repinem",
             "web": "export function setArmyStackHudSuppressed(suppressed: boolean): void {\n  if (armyStackSuppressed === suppressed) return;\n  armyStackSuppressed = suppressed;\n  if (armyStackApi === null) return;\n  if (suppressed) {\n    armyStackApi.el.style.display = 'none';\n  } else {\n    armyStackApi.el.style.display = '';\n    armyStackApi.update();\n  }\n}\n",
             "port": "export function setArmyStackHudSuppressed(suppressed: boolean): void {\n  if (armyStackSuppressed === suppressed) return;\n  armyStackSuppressed = suppressed;\n  if (armyStackApi === null) return;\n  if (suppressed) {\n    armyStackApi.el.style.display = 'none';\n  } else {\n    armyStackApi.el.style.display = '';\n    armyStackApi.update();\n  }\n}\nregisterArmyStackHudSuppression(setArmyStackHudSuppressed);\n"
+          },
+          {
+            "why": "R-CLAUDE-D5-I18N-ODMIANA-RESZTA (obrona r4, zarzut 1): import selektora liczby `pluralCountSelector` dla klucza hd-podsumowanie-summary-surowcow (poz. 47)",
+            "web": "import { signedPl } from './formatPl';\n",
+            "port": "import { signedPl } from './formatPl';\nimport { pluralCountSelector } from './pluralCountSelector';\n"
+          },
+          {
+            "why": "R-CLAUDE-D5-I18N-ODMIANA-RESZTA (obrona r4, zarzut 6): typ `recruitCount: number` bez gałęzi `?? Number.NaN` (martwy kod; wartość jak w bazie)",
+            "web": "  const recruitCount = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? s.rekrutEkw : 0;\n",
+            "port": "  const recruitCount: number = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? (s.rekrutEkw ?? 0) : 0;\n"
           }
         ]
       }

@@ -40,7 +40,7 @@ WYNIKI NA KAŻDY PUNKT Z DISPATCHU RUNDY 4:
     - K1 (tools/i18n-plural-odmiana-formatery.test.mjs): dla 4 kluczy W1 napisy z prawdziwych formaterów src/ (formatManpowerK z cityPanel/k03-cards.ts, formatManpowerCompact z cityPanel/k-ui3e-web.ts) dla 1, 2, 5, 22, 999, 1000, 1234, 1532, 12003, 1500000. Oczekiwane teksty wpisane ręcznie; PASS 4/4 (w tym kontrola starej formy: 1234 bez pomocnika → „osoby”).
     - K2 (tools/i18n-plural-call.test.mjs): reguła formatera — gdy napis to String(E), E jest wywołaniem, selektor musi być tym samym wyrażeniem albo pluralCountSelector(_, E). Mutacja: cofnięcie pluralCountSelector w k04c-wyzywienie.ts → czerwony (test „K2 mutacja (W1/W5)”). Kontrole poprawnych form: PASS. Wszystkie wywołania w src/: 0 naruszeń.
 
-  Dodatkowo: pozostałość rundy 3 („K7” — trzeci ekran z liczbą 1 lub 2, decyzja DECISION_REQUIRED) NIE była zakresem W1–W5 i nie została ruszona w tej rundzie; patrz NASTĘPNY KROK.
+  Dodatkowo (korekta obrony r4): pozostałość K7 z rundy 3 jest zamknięta trzecim zrzutem (kreator, zob. 24-obrona-r4.md).
 
 TABELA W4 (55 pozycji z listy; kolumny: klucz; napis (wywołanie src); wartość sterująca; zgodne; co zrobiono):
   | # | klucz | napis (src) | sterujące | zgodne | co zrobiono |
@@ -91,7 +91,7 @@ TABELA W4 (55 pozycji z listy; kolumny: klucz; napis (wywołanie src); wartość
   | 44 | hd-duza-liczba-osiedla-miast | String(osiedla) | osiedla | tak | — |
   | 45 | hd-duza-liczba-ludnosc-obywateli | String(ludnosc) | ludnosc | tak | — |
   | 46 | hd-duza-liczba-stock-wiernych | String(stock) | stock | tak | — |
-  | 47 | hd-podsumowanie-summary-surowcow | String(summary) (string) | Number(summary) | warunkowo | nie zmieniano — patrz POZOSTAŁOŚĆ |
+  | 47 | hd-podsumowanie-summary-surowcow | String(summary) (string) | pluralCountSelector(Number(summary), summary) | tak (korekta obrony r4: napis nie-kanoniczny → *[other] = baza) | ZMIENIONO w obronie r4 (hud.ts:1230), patrz 24-obrona-r4.md |
   | 48 | hd-brutto-income-pkt-pieniadza | String(routes) | routes | tak | — |
   | 49 | hd-koszt-jednej-jednostki-kosztje | String(kosztJednostki) | kosztJednostki | tak | — |
   | 50 | hd-manpower-rekrfull-mozesz-zwerb | String(recruitCount) | recruitCount (zawsze liczba) | tak | W3: sprawdzone (0 → „pełnych”) |
@@ -101,7 +101,7 @@ TABELA W4 (55 pozycji z listy; kolumny: klucz; napis (wywołanie src); wartość
   | 54 | dddy-lacznie-turns-label-przez | String(turns) | turns | tak | — |
   | 55 | dddy-wymiana-co-ture-przez | String(turns) | turns | tak | — |
 
-  POZOSTAŁOŚĆ w W4 (poz. 47, hd-podsumowanie-summary-surowcow): sterujące to Number(summary), a summary to napis (surowceSummary: string, hud.ts:254). Dla napisów nie-liczbowych (np. „Drewno 5 · Kamień 2”, „OK”, „—”) Number daje NaN → *[other] = forma bazy. Rozjazd napisu i selektora jest tylko dla liczbowego napisu niekanonicznego (np. „03”). Nie zmieniano: próba `pluralCountSelector(Number(summary), summary)` w hud.ts zmieniła odwrotną nakładkę i18n (verify-repin-ui3-copies: SHA i PORT-D hud.ts, manifest repin-ui3-manifest.json ui3d.portDom). Naprawa wymaga zmiany manifestu PORT-D, czyli poza zakresem tej rundy. Do decyzji orkiestratora (nie blokada merytoryczna; źródło tekstu summary nie zostało prześledzone w tej rundzie).
+  POZOSTAŁOŚĆ w W4 (poz. 47): ZAMKNIĘTA w obronie r4 (zarzut 1 Evaluatora). Sterujący argument `summaryNum` przechodzi przez `pluralCountSelector(Number(summary), summary)`; dla napisów „x/y” i „—” daje napis, więc Fluent wybiera *[other] (tekst bazy). Blokada „manifest PORT-D poza zakresem” była błędna: wpis PORT-D hud.ts jest w allowliście i został zaktualizowany (tools/repin-ui3-manifest.json, edits + sha/bytes), a bramki repin zielone. Przykład „03” nie jest osiągalny z producenta; po zmianie i tak daje formę bazy.
 
 ODKRYCIA (informacyjnie, poza zakresem):
   - Formater skrótu k03-cards.ts:51 składa liczbę przez konkatenację JS: 1234 → „1.2 tys.” (kropka), a nie „1,2 tys.” z dispatchu. Napis jest taki sam jak na bazie (K3: zapis liczby bez zmian).
@@ -126,15 +126,18 @@ TESTY:
   - Dowód K2/W5 przeciw samooszukiwaniu: oczekiwane teksty K1 wpisane ręcznie (formatery: „1.2 tys.”, „1,2k” itd. wypisane z reguł kodu, nie z wyniku testu).
   - Cargo: nie uruchamiano (brak zmian w Rust). CARGO_TARGET_DIR nie powstał, nic do usunięcia.
   - Czas: harness:newgame 105 s, ui3b 166 s (obciążenie innych tematów), bez pomiaru czasu CPU.
-  - K7/D3 (trzeci zrzut z odmianą 1 lub 2): NIE wykonano w tej rundzie (poza W1–W5). Zrzuty z r3 pozostają (dwa ekrany z jednej karty imperium).
+  - K7/D3 (korekta obrony r4, zarzut 2): ZAMKNIĘTE trzema miejscami: panel armii i panel pracy (zrzuty r3 w /tmp/claude-0/s/978716030049/scratchpad/odm-op-r3/png/r3e/ui2c/: port-panel-armia@1280x720, port-panel-praca@1280x720 i @360x640; web-panel-armia i web-panel-praca, 1280x720 i 360x640; port-panel-armia@360x640 brak) oraz kreator nowej gry, krok 3 (przed: k7c/png-base/, po: k7c/png/, 1280x720 i 360x640; „93 wskaźników” → „93 wskaźniki”). Pełne ścieżki w 24-obrona-r4.md. Wcześniejsze stwierdzenie „trzeciego zrzutu nie ma” było błędne.
   - K8 (CI na gałęzi): NIE WYKONANO — po pushu przez dział.
 
 ATRYBUCJA (informacja dla orkiestratora): dispatch wymaga trailera „Co-Authored-By: Claude <noreply@anthropic.com>”. Commit niesie wymagane przez system linie: „Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>” i „Claude-Session: https://claude.ai/code/session_01Eq7NKJ4o2uizMeoTTyVRJS”. Rozstrzygnięcie do orkiestratora; zmiana trailera wymaga przepisania commitu.
 
 BLOKADY:
-  1. Brak decyzji właściciela w tej rundzie (W1–W5 nie wymagają). Pozostałości: K7 (trzeci zrzut, z r3) i hd-podsumowanie (manifest PORT-D) — obie poza zakresem W1–W5.
+  1. Brak decyzji właściciela w tej rundzie (W1–W5 nie wymagają). Korekta obrony r4: K7 zamknięte trzema zrzutami; hd-podsumowanie zmienione (PORT-D zaktualizowany). Brak otwartych pozostałości poza K8 i decyzją atrybucji (zarzut 3).
   2. K8 (CI): po pushu przez dział.
 
 RUNDY: 4/5 (runda 4 zużyta; 1 runda pozostaje).
 NASTĘPNY KROK: Evaluator (runda 4) na commit tej rundy: sprawdzić W1–W5 wg tabeli powyżej; zdecydować o trailerze i o K7. Operator nie integruje i nie pushuje.
 DEPLOY/PUSH: NIE WYKONANO
+
+KOREKTA OBRONY r4 (2026-12-23, zarzuty 2, 5 Evaluatora):
+  - K6 (przegląd locales/pl, grep „{ $x } litera”, 159 trafień): trafienia z selektorem liczby (`{ $n -> [one] … }`) i etykiety tekstowe/skróty („jedn.”, „pkt”, „szt.”, „os.”, „mieszk.”, „cyw.”) są poprawne. Lista pozostałych błędnych form dla liczby w zakresie 55 pozycji = 0. Jawna pozostałość POZA listą 55 (bez selektora, nie zmieniano, do decyzji działu): „+{ $premiaTrasHandlo } Handlu” w ui-city3.ftl:134 (k08d-handel-premiatrashandlo-handlu-aktywn) i ui-city.ftl:181 (kcs-premiatrashandlo-handlu-aktywn); przy 1 reguła masowa dawałaby mianownik, a ta forma nie jest w tabeli operatora.

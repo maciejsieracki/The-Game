@@ -4797,9 +4797,9 @@
       "src": "gra/src/ui/hud.ts",
       "webSha256": "116cfe7bd384170f047dbcf2f016d092feb56dc251bec5efb48f7143300194ce",
       "webBytes": 110049,
-      "portSha256": "998638d2080d975655be588f0e7811c8174d7c7fd75c475ca5c542fe493b8ff8",
-      "portBytes": 111890,
-      "onlyPortCount": 39,
+      "portSha256": "4bf6f010e21e7cabbc062589e24123f48b55c4288b2747232813b419516e5e2e",
+      "portBytes": 111966,
+      "onlyPortCount": 42,
       "onlyPort": [
         [
           "+",
@@ -4995,6 +4995,21 @@
           "−",
           "import { createStateFrame } from '../game/frame-memo';",
           "importy"
+        ],
+        [
+          "+",
+          "import { pluralCountSelector } from './pluralCountSelector';",
+          "odmiana_liczebnika"
+        ],
+        [
+          "−",
+          "  const recruitCount = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? s.rekrutEkw : 0;",
+          "odmiana_liczebnika"
+        ],
+        [
+          "+",
+          "  const recruitCount: number = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? (s.rekrutEkw ?? 0) : 0;",
+          "odmiana_liczebnika"
         ]
       ],
       "reason": {
@@ -5005,7 +5020,8 @@
           "typy": 1,
           "blok_adaptera_pin": 17,
           "importy": 2,
-          "kod_portu_lokalny": 1
+          "kod_portu_lokalny": 1,
+          "odmiana_liczebnika": 3
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
@@ -5013,7 +5029,8 @@
           "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
           "blok_adaptera_pin": "BLOK ADAPTERA: lokalna kopia StateFrame i createStateFrame z gra/src/game/frame-memo.ts:37-67 (pin 9b019a7d8) zastępuje import logiki; bajty bloku sprawdza verify-repin-ui3-copies (PORT-D, markery // pin-adapter), a ta bramka liczy je jako wyłączenia.",
           "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
-          "kod_portu_lokalny": "MOST P5.7: wywołanie registerArmyStackHudSuppression(setArmyStackHudSuppressed) rejestruje implementację tłumienia stosu armii (ZAŁOŻENIE P5.6-Z3); web nie ma tej linii."
+          "kod_portu_lokalny": "MOST P5.7: wywołanie registerArmyStackHudSuppression(setArmyStackHudSuppressed) rejestruje implementację tłumienia stosu armii (ZAŁOŻENIE P5.6-Z3); web nie ma tej linii.",
+          "odmiana_liczebnika": "ODMIANA LICZEBNIKA (R-CLAUDE-D5-I18N-ODMIANA-RESZTA, obrona r4): import pluralCountSelector z src/ui/pluralCountSelector.ts (wybór argumentu selektora dla poz. 47 hd-podsumowanie-summary-surowcow) oraz typ `recruitCount: number` w linii recruitCount bez gałęzi NaN (martwy kod usunięty). Web nie ma tych linii; tekst widoczny w UI po zmianie jest taki sam jak na bazie (zapisane w raporcie 24-obrona-r4.md)."
         }
       }
     },

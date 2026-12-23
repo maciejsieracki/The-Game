@@ -42,7 +42,8 @@ test('stan bieżący: 12 plików DECYZJA-4, zero błędów z web z git', () => {
   assert.equal(r.n, ZAKRES.length);
   assert.equal(r.webOk, ZAKRES.length);
   // r4 (zarzut 3): +2 linie importów stockResourceText (empireDetailPanel, buildingAdapter); pozostałe zamiany linii bez zmiany liczby.
-  assert.equal(r.wyl, 948);
+  // obrona r4 (ODMIANA-RESZTA, zarzut 1 i 6): +3 linie w hud.ts (import pluralCountSelector, typ recruitCount) → 951.
+  assert.equal(r.wyl, 951);
 });
 
 test('zakres: ledger ma dokładnie 12 ścieżek z DECYZJA-4', () => {
