@@ -4,3 +4,6 @@ GOAL: minimalna poprawka kompilacji: sort_center w territory.rs zgodny z reguł�
 DOWÓD: renderer test z gpu i bez — zielone; src-tauri --features gpu3d --lib zielone; run.sh all medium+high rc=0 (13 scen, w tym borders i selection); clippy -D warnings; fmt; diff --check.
 ALLOWLISTA: rust-port/renderer/src/**, src-tauri/src/gpu3d/** (tylko jeśli też się nie kompiluje), runs/<ID>/.
 BRAMKI: jak w DOWÓD. CARGO_TARGET_DIR prywatny, usuwany.
+
+## UWAGA ORKIESTRATORA (2026-12-23, w trakcie r1)
+Na wip (9a160a6d9034f04c1720e54828d1106a0985f6c4) weszło SORT-PRZEZROCZYSTE (7ecb8c18f), które ustawia sort_center w territory.rs:68 (geometry_bounds_center). Główny błąd E0063 jest więc prawdopodobnie usunięty na wip. Jeśli Twój commit też zmienia territory.rs — w kolejnej rundzie zrób merge wip i przyjmij wersję z SORT. Cel tematu bez zmian: potwierdzić, że CAŁY wip kompiluje się i przechodzi bramki (renderer z gpu/bez, src-tauri gpu3d, run.sh medium+high 13 scen).
