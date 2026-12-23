@@ -82,7 +82,8 @@ pub use decor::{
 pub use draw::{
     geometry_bounds_center, render_batches, render_batches_cached,
     render_batches_persistent_target, render_batches_with, BatchMaterial, BatchTexture,
-    BatchTopology, DrawCamera, FaceSide, FrameCacheStats, GpuFrameCache, MeshBatch, Shading,
+    BatchTopology, DrawCamera, FaceSide, FrameCacheStats, FrameCpuTimes, GpuFrameCache, MeshBatch,
+    Shading,
 };
 pub use effects::{
     casts_shadow, pcf_soft, receives_fog, receives_shadow, shadow_scene_key, FrameEffects,
