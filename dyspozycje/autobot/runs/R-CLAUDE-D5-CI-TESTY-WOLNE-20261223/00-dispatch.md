@@ -1,0 +1,41 @@
+# 00-dispatch — R-CLAUDE-D5-CI-TESTY-WOLNE-20261223
+
+TEMAT: R-CLAUDE-D5-CI-TESTY-WOLNE-20261223 (niezmienne przez wszystkie rundy)
+RUNDA: 1/5
+DATA: 2026-12-23
+DOMAIN: INFRA
+ŚCIEŻKA: A (Workflow; zgoda właściciela wpisana w sesji D5)
+MODEL + EFFORT: Operator, Evaluator, Obrona, Final Control — haiku/high (rejestr, sekcja D5)
+BAZA: d2d838efc9d26064b290a5962db3d19c51da1184
+IZOLACJA: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-ci-testy-wolne, gałąź claude-wip/d5-ci-testy-wolne
+
+## WYZWALACZ
+Rejestr ZADANIA-DZIALOW.md, D5 poz. 2 (Q67); dyspozycja orkiestratora o 3 równoległych tematach.
+
+## STAN PRZED
+rust-port/engine/tests/p6_8i_pick.rs (opisany jako >3,5 min) i rust-port/engine/tests/p6_k5loop_wiring_a_pin.rs z wektorami *_vectors/*.json (ok. 26 MB). Krok „All engine targets” w rust-engine.yml: historycznie ok. 38 min Linux, 53–61 min Windows. Od tego czasu [profile.dev] dostał opt-level=1, więc opis czasów może być nieaktualny: najpierw zmierz. Czasy z CI: logi ostatniego przebiegu rust-engine na wip (gh api, tylko odczyt), wyszukując „finished in” dla obu binarek.
+
+## GOAL
+Oba testy wykonują się wyraźnie krócej, z tym samym pokryciem i bez #[ignore], albo jest dowiedzione pomiarem, że po opt-level=1 problem już nie istnieje.
+
+## KRYTERIA KOŃCA — binarne
+K1. Pomiar PRZED: czas każdego #[test] w obu binarkach (czas ścienny i CPU, min. 2 przebiegi) oraz czasy z logu CI; wskazane wąskie gardło (profil lub pomiar odcinków, nie domysł).
+K2. Pomiar PO w tych samych warunkach. Cel: p6_8i_pick poniżej 60 s i każda z binarek co najmniej 2× szybsza niż PRZED. Gdy PRZED jest już poniżej 60 s dla obu: status „nie dotyczy”, raport bez zmian kodu.
+K3. Pokrycie bez zmian: ta sama liczba testów i ta sama liczba sprawdzonych przypadków/wektorów (policzona programowo przed i po), brak #[ignore], brak usuniętych asercji i skróconych pętli.
+K4. Nietautologiczność: co najmniej 2 mutacje kodu silnika, które czerwieniły test PRZED, czerwienią go też PO (mutacje cofnięte, git diff czysty).
+K5. Oba testy zielone lokalnie; cargo fmt --check i clippy -D warnings dla zmienionych targetów.
+
+## ALLOWLISTA
+rust-port/engine/tests/p6_8i_pick.rs, rust-port/engine/tests/p6_k5loop_wiring_a_pin.rs, ich katalogi *_vectors, nowe pliki pomocnicze wyłącznie dla nich w rust-port/engine/tests/, katalog runs/ tematu. Kod rust-port/engine/src/** i Cargo.toml: NIE zmieniać; jeśli przyczyna leży tam → opisz jako kandydata.
+
+## BRAMKI
+Testy tematu (cargo test --locked --test …), fmt, clippy targetów, git diff --check, zakres = allowlista. Pełnego „All engine targets” nie uruchamiaj lokalnie (dysk, czas). Test edge_tax_for_work_amount_bitexact jest znanym czerwonym (naprawia D6) — poza tematem.
+
+## REGUŁA PRZECIW SAMOOSZUKIWANIU
+Zakaz przyspieszania przez sprawdzanie mniejszej liczby przypadków. Zakaz podawania czasów z pamięci lub z opisu tematu jako pomiaru.
+
+## PROCEDURA NAPRAWCZA PRZY FAIL
+Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LIMIT-5-EXCEEDED.
+
+## GRANICE
+R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
