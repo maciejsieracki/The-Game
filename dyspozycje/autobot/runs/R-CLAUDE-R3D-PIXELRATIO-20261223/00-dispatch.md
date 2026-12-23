@@ -15,3 +15,8 @@ Kryteria końca:
 4. Czas klatki: zmierz albo NIE_ZMIERZONO.
 
 Koordynacja: domena okna należy do D2; temat prowadzony lokalnie przez orkiestratora, D2 poinformowany.
+
+## RUNDA 2 — konflikt integracji (orkiestrator, 2026-12-23)
+BAZA: rust-port-wip/civ3-claude-20261220@acda76db35e29aaa0cc3b736d085964ec5168797. FC r1 = PASS-WITH-NOTES na 6218c5819 (-fc: rust-port-wip/claude-r3d-pixelratio-fc).
+Problem: merge na wip daje konflikt w src-tauri/src/gpu3d/runtime.rs (na wip weszły w międzyczasie D2-7 FRONT-PRZELACZNIK-B, D2-2 KAMERA-PODAZANIE i inne).
+Zadanie: w worktree tematu Already up to date. (nie rebase), rozwiąż konflikt, zachowując OBIE strony (frame_pixel_ratio/zoom_pixel_ratio + zmiany wip), commit merge. Bramki jak w r1 (renderer z/bez gpu, src-tauri gpu3d --lib bez filtra, fmt, diff --check). Kryteria K bez zmian.
