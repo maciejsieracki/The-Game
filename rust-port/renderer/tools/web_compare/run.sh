@@ -21,6 +21,9 @@
 #      WEB_COMPARE_DROP_LABEL=<prefix> (negative test of the labels_* scenes:
 #      the labels starting with <prefix>, e.g. `stack:`, left out of the Rust
 #      frame only, so their ROI must fail).
+#      WEB_COMPARE_DROP_COAST=<layer> (negative test of `coast` / `shore`: the
+#      coast layer waterPool / waterEdge / waterLagoon / waterTongue /
+#      landSand left out of the Rust frame only, so its ROI must fail).
 # ROI scenes (`run.sh --list-roi-scenes`: ROI_SCENES below, plus any scene
 # whose scene.json carries a `roi` key) run compare.mjs with --require-roi: a
 # scene.json without `roi` rectangles fails the scene.

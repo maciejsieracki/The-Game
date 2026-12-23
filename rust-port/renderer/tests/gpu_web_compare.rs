@@ -38,7 +38,10 @@
 //! Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 (all with ROI):
 //! - `improvements` / `resources` / `villages`: map objects of `main.ts`
 //!   (`MapObjectsLayer`) on flat hexes, set in `hexState` and `map.json`;
-//! - `coast`: close-up on land hexes next to water (ROI = hex prism box);
+//! - `coast`: close-up on land hexes next to water (ROI = hex prism box,
+//!   plus one per `waterPool` instance in the frame, [`coast_layer_rois`]).
+//!   `WEB_COMPARE_DROP_COAST=<layer>` (negative test, `CoastLayerKind::web_name`)
+//!   leaves one coast layer out of the Rust frame;
 //! - `clouds`: start camera, one ROI per sky cloud puff in the frame;
 //! - `selection`: ring, highlight discs and route of `units.ts`.
 //!
@@ -140,6 +143,7 @@ use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
 use civ_renderer::session_map::session_fog_sets;
 use civ_renderer::terrain::coast::CoastLayerKind;
+use civ_renderer::terrain::InstanceLayer;
 use civ_renderer::terrain::MapDetailQuality;
 use civ_renderer::view::overlays::RELATION_BORDER_COLOR_WOJNA;
 use civ_renderer::view::terrain as view_terrain;
@@ -1385,6 +1389,58 @@ fn flood_hex(full: &fixture::FullMap, (q, r): (i32, i32)) -> fixture::FullMap {
     out
 }
 
+/// One ROI per instance of the coast layer `kind` whose screen box has its
+/// centre in the frame (`<layer>@q,r`): the projected instance geometry,
+/// padded and clamped as every other ROI. `map` is the scene map, never the
+/// mutated Rust one.
+fn coast_layer_rois(
+    map: &civ_renderer::session_map::CompactSessionMap,
+    kind: CoastLayerKind,
+    cam: &WebInitialCamera,
+) -> Vec<serde_json::Value> {
+    let terrain = build_session_terrain(map, MapDetailQuality::High).expect("compact map");
+    let name = kind.web_name();
+    let batch = session_map_batches(&terrain)
+        .0
+        .into_iter()
+        .find(|b| b.label == format!("coast:{name}"))
+        .expect("coast layer drawn");
+    let layer = terrain.scene.coast.iter().find(|(k, _)| *k == kind);
+    let hexes = &layer.expect("coast layer").1.hexes;
+    assert_eq!(hexes.len(), batch.matrices.len());
+    let (fw, fh) = (f64::from(FRAME_W), f64::from(FRAME_H));
+    let mut out = Vec::new();
+    for (h, m) in hexes.iter().zip(&batch.matrices) {
+        let one = MeshBatch {
+            matrices: vec![*m],
+            ..batch.clone()
+        };
+        if let Some(b) = instance_boxes(&[one], cam).first() {
+            let (cx, cy) = (f64::midpoint(b[0], b[2]), f64::midpoint(b[1], b[3]));
+            if (0.0..fw).contains(&cx) && (0.0..fh).contains(&cy) {
+                out.push(roi_json(&format!("{name}@{},{}", h.q, h.r), *b));
+            }
+        }
+    }
+    assert!(!out.is_empty(), "{name}: an instance in the frame");
+    out
+}
+
+/// Leaves the coast layer `name` (`CoastLayerKind::web_name`) out of the
+/// Rust frame (`WEB_COMPARE_DROP_COAST`). An unknown or absent layer is an
+/// error, so the negative test never measures an unchanged frame.
+fn drop_coast_layer(coast: &mut Vec<(CoastLayerKind, InstanceLayer)>, name: &str) {
+    let at = coast
+        .iter()
+        .position(|(k, _)| k.web_name() == name)
+        .unwrap_or_else(|| panic!("WEB_COMPARE_DROP_COAST={name}: no such coast layer here"));
+    let (_, layer) = coast.remove(at);
+    report(&format!(
+        "WEB COMPARE: negative test, coast layer {name} ({} instances) left out of the Rust frame",
+        layer.hexes.len()
+    ));
+}
+
 /// Box `[x0, y0, x1, y1]` of a hex prism (6 corners at the floor and at
 /// `HEX_ROI_TOP`) plus its rim (`HEX_ROI_SCALE` × `HEX_R`).
 const HEX_ROI_SCALE: f64 = 1.25;
@@ -1718,6 +1774,11 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             }
         }
     }
+    // `WEB_COMPARE_DROP_COAST=<layer>` (negative test): one coast layer left
+    // out of the Rust frame, nothing else.
+    if let Ok(name) = std::env::var("WEB_COMPARE_DROP_COAST") {
+        drop_coast_layer(&mut terrain.scene.coast, &name);
+    }
     let zoom = labels.then(|| label_zoom(&full, &scene));
     let (cam, cam_json) = if let Some(z) = &zoom {
         (z.cam, None)
@@ -2012,20 +2073,30 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         batches.extend(objs);
     }
     if scene == "coast" {
-        let rois: Vec<serde_json::Value> = focus
+        let mut rois: Vec<serde_json::Value> = focus
             .iter()
             .map(|&(q, r)| roi_json(&format!("coast@{q},{r}"), hex_box((q, r), &cam)))
             .collect();
+        rois.extend(coast_layer_rois(
+            &compact.compact,
+            CoastLayerKind::WaterPool,
+            &cam,
+        ));
         scene_json = serde_json::json!({
             "roi": rois,
             "camera": cam_json.clone().expect("coast camera"),
         });
     }
     if scene == "shore" {
-        let rois: Vec<serde_json::Value> = focus
+        let mut rois: Vec<serde_json::Value> = focus
             .iter()
             .map(|&(q, r)| roi_json(&format!("shore@{q},{r}"), hex_box((q, r), &cam)))
             .collect();
+        rois.extend(coast_layer_rois(
+            &compact.compact,
+            CoastLayerKind::WaterTongue,
+            &cam,
+        ));
         scene_json = serde_json::json!({
             "roi": rois,
             "camera": cam_json.clone().expect("shore camera"),
