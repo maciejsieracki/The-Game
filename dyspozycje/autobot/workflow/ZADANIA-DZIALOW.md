@@ -14,7 +14,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 5. SCENY-4 — mgła odkryta (dim), granice kilku państw, jednostka po ruchu (klatka końcowa).  ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D1-SCENY-4-20261223 (r1 FC PASS 5b24bcf2; -fc po D1-11)
 6. ZNISZCZENIE-MIASTA-DEKOR — web nie przywraca bryły po zniszczeniu miasta; parytet w rendererze.
 7. CLAY-ROI — złoże gliny niewykrywane samo (SSIM 0.905): przyczyna, analiza jak PASKI-HIGH; decyzja o progu per obiekt → DECISION_REQUIRED.  ✅ FC PASS-WITH-NOTES (runda 1) 2026-12-23, c9f13dd0 lokalnie; -fc po SCENA-STREFY i D1-5
-8. RZEKI-SORT-HIGH — rzeki/tabliczki w high: porównanie ROI po SORT-PRZEZROCZYSTE, różnice > progu → przyczyna.  ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223
+8. RZEKI-SORT-HIGH — rzeki/tabliczki w high: porównanie ROI po SORT-PRZEZROCZYSTE, różnice > progu → przyczyna.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1) -fc rust-port-wip/claude-d1-rzeki-sort-high-fc@4a705f8a5
 9. CIENIE-HIGH-ROI — cienie modeli miast/jednostek w high: ROI cieni vs web. + ciemne ukośne pasy na platformach cudów roquepertuse i osada_aschaffenburg w high, których web nie rysuje (znalezisko D1-21). + przyczyna wąskiego marginesu borders medium (border0@11,8>11,9, SSIM 0,9028, zapas +0,0028).  ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223
 10. MGLA-KRAWEDZ — przejście mgła/odkryte (krawędź heksów) vs web, ROI.  ↪ PRZEJĘTE przez orkiestratora 2026-12-23 R-CLAUDE-R3D-MGLA-KRAWEDZ-20261223 ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r1, -fc a5a639c9f, na wip
 11. ETYKIETY-SKALA-ZOOM — etykiety/plakietki przy min/max zoomie vs web (sceny z kamerą zoom).  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 3) -fc rust-port-wip/claude-d1-etykiety-skala-zoom-fc@4fa40c737
