@@ -95,7 +95,9 @@ use civ_engine::domain::overlays_view::build_highlight_mode_active;
 pub use civ_engine::domain::render_frame::{RenderFramePayload, RenderMapPayload, RenderUiParams};
 pub use civ_renderer::terrain::MapDetailQuality;
 pub use civ_renderer::view::units::HighlightPriority;
-pub use civ_renderer::view::{FrameError, FrameInputs, MapScene, MapStatic, MapUiState};
+pub use civ_renderer::view::{
+    FrameError, FrameInputs, MapScene, MapStatic, MapUiState, TerritoryBorderCache,
+};
 use civ_view_model::RenderLayersDto;
 
 /// The seat of every `GetRenderFrame` of the client: `None` = the active human
@@ -337,6 +339,9 @@ pub struct RenderClient<S> {
     inputs: Option<FrameInputs>,
     /// The renderer state; built from the first frame of a session.
     scene: Option<MapScene>,
+    /// Territory border mesh of the last composition and its signature
+    /// (`territoryBorderSig`, `main.ts:15517`); dropped with the session.
+    territory_cache: TerritoryBorderCache,
     /// Generation of the session whose map/frame are cached, when the caller
     /// uses the generation-aware production path.
     session_generation: Option<u64>,
@@ -362,6 +367,7 @@ impl<S: RenderSource> RenderClient<S> {
             frame: None,
             inputs: None,
             scene: None,
+            territory_cache: TerritoryBorderCache::default(),
             session_generation: None,
             battle: None,
             battle_end: None,
@@ -409,6 +415,13 @@ impl<S: RenderSource> RenderClient<S> {
     #[must_use]
     pub const fn frame_inputs(&self) -> Option<&FrameInputs> {
         self.inputs.as_ref()
+    }
+
+    /// How many times the territory border mesh was built in this session
+    /// (`territoryBorderSignature` cache diagnostics).
+    #[must_use]
+    pub const fn territory_border_builds(&self) -> u64 {
+        self.territory_cache.builds()
     }
 
     /// The renderer CPU state (`None` before the first frame of a session).
@@ -470,6 +483,7 @@ impl<S: RenderSource> RenderClient<S> {
         self.frame = None;
         self.inputs = None;
         self.scene = None;
+        self.territory_cache = TerritoryBorderCache::default();
         self.session_generation = None;
         // A new session has no battle (`CreateSession` = new game, D-WIRB-2)
         // and no screen of the last one (r2, Z2: both "last battle"
@@ -808,12 +822,13 @@ impl<S: RenderSource> RenderClient<S> {
         let Some(map) = self.map.as_ref() else {
             return Err(ClientError::NoSession);
         };
-        let inputs = FrameInputs::from_dto_with_priority(
+        let inputs = FrameInputs::from_dto_cached(
             map,
             &frame.0,
             &self.ui.map_ui,
             self.ui.siege_map_panel_open,
             renderer_priority(&self.ui, &frame.0),
+            &mut self.territory_cache,
         )
         .map_err(ClientError::Frame)?;
         let detail = self.detail;

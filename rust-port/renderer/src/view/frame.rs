@@ -117,7 +117,8 @@ use super::cities::{apply_city_fog, apply_wonder_fog, CityAdapterError, CityInpu
 use super::convert::{pick_hex, terrain};
 use super::fog::{FogReveal, FogRevealError, FogSets};
 use super::overlays::{
-    overlay_layers, MapUiState, OverlayAdapterError, OverlayLayers, OverlayLayersInput,
+    overlay_layers_cached, MapUiState, OverlayAdapterError, OverlayLayers, OverlayLayersInput,
+    TerritoryBorderCache,
 };
 use super::terrain::{apply_terrain_fog, okolica_map, overlay_map, terrain_data, TerrainData};
 use super::units::{sync_units, HighlightPriority, UnitOverlayInputs};
@@ -374,6 +375,33 @@ impl FrameInputs {
         siege_map_panel_open: bool,
         priority: HighlightPriority,
     ) -> Result<Self, FrameError> {
+        Self::from_dto_cached(
+            map,
+            layers,
+            ui,
+            siege_map_panel_open,
+            priority,
+            &mut TerritoryBorderCache::default(),
+        )
+    }
+
+    /// As [`Self::from_dto_with_priority`], with the territory border group
+    /// taken from `territory_cache` (the web signature cache of
+    /// `refreshTerritoryBorderOverlay`, `main.ts:15602-15615`): the mesh is
+    /// rebuilt only when the hex sets per owner or their colours change. The
+    /// caller keeps one cache per session.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::from_dto`].
+    pub fn from_dto_cached(
+        map: &MapStatic,
+        layers: &vm::RenderLayersDto,
+        ui: &MapUiState,
+        siege_map_panel_open: bool,
+        priority: HighlightPriority,
+        territory_cache: &mut TerritoryBorderCache,
+    ) -> Result<Self, FrameError> {
         if layers.contract_version != vm::CONTRACT_VERSION {
             return Err(FrameError::ContractVersion {
                 expected: vm::CONTRACT_VERSION,
@@ -395,7 +423,7 @@ impl FrameInputs {
         let okolica = okolica_map(m, &layers.hex_state)?;
         let cities = CityInputs::from_dto(&layers.owners, &layers.cities)?;
         let wonders = WonderInputs::from_dto(&layers.owners, &layers.wonders)?;
-        let mut overlays = overlay_layers(
+        let mut overlays = overlay_layers_cached(
             &OverlayLayersInput {
                 map: &okolica,
                 viewer: &layers.viewer,
@@ -406,6 +434,7 @@ impl FrameInputs {
                 fog: &fog,
             },
             ui,
+            territory_cache,
         )?;
         overlays.units = UnitOverlayInputs::from_overlays_with_priority(&layers.overlays, priority)
             .with_siege_map_panel_open(siege_map_panel_open);

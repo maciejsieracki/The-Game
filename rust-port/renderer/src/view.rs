@@ -43,12 +43,13 @@ pub use fog::FogSets;
 pub use frame::{FrameError, FrameInputs, MapScene, MapStatic};
 pub use overlays::{
     culture_range_group, mine_eligible_group, okolica_inputs, okolica_overlay, overlay_layers,
-    range_hex_key_set, relation_border_color, relation_color, religion_range_group, siege_inputs,
-    siege_top_y, territory_border_group, territory_by_owner, territory_colors, trade_route_input,
+    overlay_layers_cached, range_hex_key_set, relation_border_color, relation_color,
+    religion_range_group, siege_inputs, siege_top_y, territory_border_group,
+    territory_border_group_cached, territory_by_owner, territory_colors, trade_route_input,
     trade_routes_group, worked_by_owner, worker_field_overlay, MapUiState, OkolicaInputs,
-    OverlayAdapterError, OverlayLayers, OverlayLayersInput, SiegeInputs, TerritoryColors,
-    MINE_LAYER_STYLE, RELATION_BORDER_COLOR_NEUTRALNY, RELATION_BORDER_COLOR_SOJUSZ,
-    RELATION_BORDER_COLOR_WOJNA,
+    OverlayAdapterError, OverlayLayers, OverlayLayersInput, SiegeInputs, TerritoryBorderCache,
+    TerritoryBorderSignature, TerritoryColors, MINE_LAYER_STYLE, RELATION_BORDER_COLOR_NEUTRALNY,
+    RELATION_BORDER_COLOR_SOJUSZ, RELATION_BORDER_COLOR_WOJNA,
 };
 pub use terrain::{
     apply_terrain_fog, map_hexes, okolica_map, overlay_map, solid_hidden_hexes, terrain_data,

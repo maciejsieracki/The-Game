@@ -1064,3 +1064,83 @@ fn reveal_key_outside_the_map_is_a_frame_error() {
     assert!(matches!(err, FrameError::Reveal(_)), "{err:?}");
     assert!(err.to_string().starts_with("reveal: "), "{err}");
 }
+
+// ------------------------------------------------ territory border cache
+//
+// R-CLAUDE-R3D-GRANICE-CACHE-20261223: `refreshTerritoryBorderOverlay`
+// (`main.ts:15582-15616`, pin `07d2fbd72`) rebuilds the border mesh only when
+// `territoryBorderSignature(byOwner)` (`:15518-15531`: hex set per owner +
+// `civColorFn` + `relationColorFn`) changes.
+
+fn cached(
+    l: &vm::RenderLayersDto,
+    ui: &MapUiState,
+    cache: &mut view::TerritoryBorderCache,
+) -> FrameInputs {
+    FrameInputs::from_dto_cached(&statik(), l, ui, false, HighlightPriority::Build, cache).unwrap()
+}
+
+#[test]
+fn territory_border_mesh_is_built_once_for_unchanged_frames() {
+    let l = layers();
+    let mut cache = view::TerritoryBorderCache::default();
+    let first = cached(&l, &UI, &mut cache);
+    for _ in 0..10 {
+        let again = cached(&l, &UI, &mut cache);
+        assert_eq!(again.overlays.territory, first.overlays.territory);
+    }
+    assert_eq!(cache.builds(), 1, "N frames without a change = 1 build");
+    // The cached group equals the uncached one (identical image input).
+    assert_eq!(
+        first.overlays.territory,
+        frame(&l, false).overlays.territory
+    );
+    // Hex order inside one owner does not change the signature (web hash is
+    // a sum/xor over the keys).
+    let mut shuffled = layers();
+    shuffled.territory.by_owner[0].hexes.reverse();
+    cached(&shuffled, &UI, &mut cache);
+    assert_eq!(cache.builds(), 1);
+}
+
+#[test]
+fn territory_border_mesh_is_rebuilt_on_owner_or_colour_change() {
+    let mut cache = view::TerritoryBorderCache::default();
+    let l = layers();
+    cached(&l, &UI, &mut cache);
+    // A hex changes owner (player 2 -> player 1).
+    let mut moved = layers();
+    let hex = moved.territory.by_owner[1].hexes.remove(1);
+    moved.territory.by_owner[0].hexes.push(hex);
+    let f = cached(&moved, &UI, &mut cache);
+    assert_eq!(cache.builds(), 2, "owner change = rebuild");
+    assert_eq!(
+        f.overlays.territory,
+        frame(&moved, false).overlays.territory
+    );
+    assert_ne!(f.overlays.territory, frame(&l, false).overlays.territory);
+    cached(&moved, &UI, &mut cache);
+    assert_eq!(cache.builds(), 2);
+    // A civ colour change (`civColorFn`) is part of the signature.
+    let mut recolored = moved.clone();
+    recolored.owners[0].color ^= 0x00_10_10_10;
+    let f = cached(&recolored, &UI, &mut cache);
+    assert_eq!(cache.builds(), 3, "colour change = rebuild");
+    assert_eq!(
+        f.overlays.territory,
+        frame(&recolored, false).overlays.territory
+    );
+    // Borders off (`clearTerritoryBorderOverlay`) drop the signature: the
+    // next frame with borders on builds again.
+    let off = MapUiState {
+        territory_border_visible: false,
+        is_city_panel_open: false,
+        ..UI
+    };
+    assert!(cached(&recolored, &off, &mut cache)
+        .overlays
+        .territory
+        .is_none());
+    cached(&recolored, &UI, &mut cache);
+    assert_eq!(cache.builds(), 4, "clear invalidates the signature");
+}
