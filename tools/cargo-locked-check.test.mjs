@@ -87,6 +87,39 @@ test('checkSegment: podkomenda spoza listy rozwiązującej zależności', () => 
   assert.equal(checkSegment('echo cargo build'), null);
 });
 
+test('globalne opcje cargo przed podkomendą nie omijają kontroli (-v, --quiet, --color, -C)', () => {
+  assert.equal(checkSegment('cargo -v build'), 'brak --locked');
+  assert.equal(checkSegment('cargo --quiet test --all-targets'), 'brak --locked');
+  assert.equal(checkSegment('cargo --color always clippy -- -D warnings'), 'brak --locked');
+  assert.equal(checkSegment('cargo -C rust-port/engine build'), 'brak --locked');
+  assert.equal(checkSegment('cargo +stable -v test --locked'), null);
+  assert.equal(checkSegment('cargo -v build --locked'), null);
+  assert.equal(checkSegment('cargo --version'), null);
+  assert.equal(checkSegment('cargo -v fmt --all -- --check'), null);
+});
+
+test('ścieżka do binarki cargo i wrappery (timeout, time, nice) nie omijają kontroli', () => {
+  assert.equal(checkSegment('/usr/bin/cargo build'), 'brak --locked');
+  assert.equal(checkSegment('timeout 600 cargo test'), 'brak --locked');
+  assert.equal(checkSegment('time cargo bench --no-run'), 'brak --locked');
+  assert.equal(checkSegment('nice -n 10 cargo check'), 'brak --locked');
+  assert.equal(checkSegment('timeout -s KILL 600 cargo test --locked'), null);
+  assert.equal(checkSegment('timeout 600 node tools/cargo-locked-check.mjs'), null);
+});
+
+test('cargo tauri z globalną flagą: --locked wymagany po --', () => {
+  assert.match(checkSegment('cargo -v tauri build --bundles msi'), /cargo tauri/);
+  assert.equal(checkSegment('cargo -v tauri build -- --locked'), null);
+});
+
+test('workflow z wariantami omijającymi (globalna flaga, wrapper, ścieżka) daje naruszenia z plik:linia', () => {
+  const f = scanWorkflowText(
+    wf('      - run: cargo -v build', '      - run: timeout 600 cargo test', '      - run: /usr/bin/cargo clippy'),
+    'w.yml',
+  );
+  assert.deepEqual(f.map((x) => x.line), [7, 8, 9]);
+});
+
 function makeCrate(dir, extraDep) {
   mkdirSync(path.join(dir, 'src'), { recursive: true });
   writeFileSync(path.join(dir, 'src', 'lib.rs'), '');

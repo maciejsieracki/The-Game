@@ -39,6 +39,13 @@ for (const e of EXCEPTIONS) {
 
 const LOCKED_FLAGS = new Set(['--locked', '--frozen']);
 const SHELL_PREFIX_WORDS = new Set(['if', 'then', 'do', 'else', 'elif', '!', '{', '(']);
+// Globalne opcje cargo przed podkomendą, które przyjmują wartość w następnym tokenie.
+const CARGO_VALUE_FLAGS = new Set(['-C', '-Z', '--color', '--config', '--explain']);
+// Flagi, po których cargo tylko wypisuje informację (nie rozwiązuje zależności).
+const CARGO_INFO_FLAGS = new Set(['--version', '-V', '--help', '-h']);
+// Wrappery, które uruchamiają komendę podaną dalej: `timeout 600 cargo test`, `time cargo build`.
+const WRAPPERS = new Set(['timeout', 'time', 'nice']);
+const WRAPPER_VALUE_FLAGS = new Set(['-s', '-k', '-n', '--signal', '--kill-after', '--adjustment']);
 
 // Wyciąga logiczne linie komend z `run:` (pojedyncze i bloki `|` / `>`).
 // Zwraca [{ line, body }] — `line` to numer fizycznej linii, w której zaczyna się komenda.
@@ -93,28 +100,49 @@ export function logicalCommands(text) {
   return out;
 }
 
+// Zdejmuje wrappery (`timeout <czas>`, `time`, `nice`) z początku komendy.
+function unwrap(toks) {
+  while (toks.length && WRAPPERS.has(toks[0])) {
+    toks = toks.slice(1);
+    while (toks.length && (toks[0].startsWith('-') || /^[0-9.]+[smhd]?$/.test(toks[0]))) {
+      toks = toks.slice(WRAPPER_VALUE_FLAGS.has(toks[0]) ? 2 : 1);
+    }
+  }
+  return toks;
+}
+
 // Zwraca powód naruszenia dla jednego segmentu komendy albo null.
 export function checkSegment(segment) {
-  const toks = segment.trim().split(/\s+/).filter(Boolean);
+  let toks = segment.trim().split(/\s+/).filter(Boolean);
   while (toks.length && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(toks[0]) || SHELL_PREFIX_WORDS.has(toks[0]))) {
     toks.shift();
   }
-  if (toks[0] !== 'cargo') return null;
+  toks = unwrap(toks);
+  // Ścieżka do binarki: `/usr/bin/cargo build` => `cargo`.
+  if (!toks.length || path.basename(toks[0]) !== 'cargo') return null;
+
+  // Globalne opcje cargo przed podkomendą: `+toolchain`, `-v`, `--quiet`, `--color WHEN`, `-C DIR`.
   const rest = toks.slice(1);
-  while (rest.length && rest[0].startsWith('+')) rest.shift(); // +toolchain
-  if (!rest.length || rest[0].startsWith('-')) return null; // `cargo --version` itd.
-  const sub = rest[0];
+  let i = 0;
+  if (i < rest.length && rest[i].startsWith('+')) i++;
+  while (i < rest.length && rest[i].startsWith('-')) {
+    if (CARGO_INFO_FLAGS.has(rest[i])) return null; // `cargo --version` itd.
+    i += CARGO_VALUE_FLAGS.has(rest[i]) ? 2 : 1;
+  }
+  if (i >= rest.length) return null;
+  const sub = rest[i];
   if (!RESOLVING.has(sub)) return null;
 
-  const sep = rest.indexOf('--');
+  const args = rest.slice(i + 1);
+  const sep = args.indexOf('--');
   if (sub === 'tauri') {
-    const after = sep === -1 ? [] : rest.slice(sep + 1);
+    const after = sep === -1 ? [] : args.slice(sep + 1);
     if (after.some((t) => LOCKED_FLAGS.has(t))) return null;
     return 'cargo tauri: brak --locked po `--` (argumenty po `--` trafiają do cargo build)';
   }
-  const before = sep === -1 ? rest : rest.slice(0, sep);
+  const before = [...rest.slice(0, i), ...(sep === -1 ? args : args.slice(0, sep))];
   if (before.some((t) => LOCKED_FLAGS.has(t))) return null;
-  if (sep !== -1 && rest.slice(sep + 1).some((t) => LOCKED_FLAGS.has(t))) {
+  if (sep !== -1 && args.slice(sep + 1).some((t) => LOCKED_FLAGS.has(t))) {
     return 'brak --locked przed `--` (po `--` cargo go nie widzi)';
   }
   return 'brak --locked';
