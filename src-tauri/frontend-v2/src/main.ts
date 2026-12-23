@@ -21,6 +21,7 @@ import { renderFoundFirstCityPanel, setFoundCityTarget } from './ui/foundFirstCi
 import { presentHexInfo } from './controller/hexInfoPresenter.ts';
 import { tileIcon } from './ui/hexTileYieldIcons.ts';
 import type { FirstCityState } from './controller/foundFirstCity.ts';
+import { attachCameraKeys } from './controller/cameraKeys.ts';
 import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts';
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
@@ -268,6 +269,8 @@ async function boot(): Promise<void> {
   let latestStartAttempt = 0;
   let activeGeneration = 0;
   let activeAttempt = 0;
+  // Pan keys of the 3D camera while this window has the focus; not on the start screen, in the wizard or in the 2D view.
+  attachCameraKeys(tauriTransport, () => activeGeneration > 0 && mapViewToggle.status().view === '3d');
   // Settings section of the current session view; its open state survives a rebuild of the view.
   let sessionSettings: HTMLDetailsElement | null = null;
 

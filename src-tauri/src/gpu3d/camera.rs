@@ -77,14 +77,24 @@ pub enum WindowInput {
 
 impl WindowInput {
     /// Whether this is a camera focus request of the HTML UI. The panels
-    /// live in the `main` window, so [`super::parse_input`] takes these (and
-    /// only these) inputs from it.
+    /// live in the `main` window, so [`super::parse_input`] takes these from
+    /// it (and the pan keys, [`Self::is_pan_key`]).
     #[must_use]
     pub const fn is_focus_request(&self) -> bool {
         matches!(
             self,
             Self::FocusHex { .. } | Self::SaveFocus | Self::RestoreFocus
         )
+    }
+
+    /// Whether this is a press or release of one of the [`PAN_KEYS`], given
+    /// as `KeyboardEvent.key`. The web camera listens on the whole page
+    /// (`camera.ts:230-231`), so [`super::parse_input`] takes these also from
+    /// the `main` window.
+    #[must_use]
+    pub fn is_pan_key(&self) -> bool {
+        matches!(self, Self::KeyDown { key } | Self::KeyUp { key }
+            if PAN_KEYS.iter().any(|k| k.eq_ignore_ascii_case(key)))
     }
 }
 
@@ -141,8 +151,8 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
         WindowInput::KeyDown { key } => vec![CameraInput::KeyDown(normalize_key(key))],
         WindowInput::KeyUp { key } => vec![CameraInput::KeyUp(normalize_key(key))],
         // Web `_onWindowBlur` (camera.ts:212) forgets only the cursor: held
-        // keys stay held until their `keyup`. The focus going to the `main`
-        // window is a different case, see [`release_pan_keys`].
+        // keys stay held until their `keyup`. The focus going from one of our
+        // windows to the other is a different case, see [`release_pan_keys`].
         WindowInput::Focus { focused: false } => vec![CameraInput::Blur],
         // Focus requests are applied by [`CameraRig`] directly.
         WindowInput::Focus { focused: true }
@@ -169,10 +179,10 @@ const PAN_KEYS: [&str; 8] = [
     "arrowright",
 ];
 
-/// Releases of every pan key, sent when the `main` window takes the focus.
-/// In the web the map and the panels are one page, so a key released over a
-/// panel still ends the pan (`window` `keyup`, `camera.ts:231`); here that
-/// `keyup` goes to the `main` webview and never reaches the camera.
+/// Releases of every pan key, sent when the `main` or the 3D window takes the
+/// focus. In the web the map and the panels are one page, so the `keyup` always
+/// ends the pan (`camera.ts:231`); here it can fall between the two webviews.
+/// A key still held pans on from its next repeat, sent by the new window.
 pub fn release_pan_keys() -> impl Iterator<Item = WindowInput> {
     PAN_KEYS.iter().map(|k| WindowInput::KeyUp {
         key: (*k).to_owned(),

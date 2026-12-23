@@ -80,7 +80,8 @@ pub fn listens_as_input(label: &str) -> bool {
 }
 
 /// The only window whose pointer/key input reaches the camera: the separate
-/// 3D window (`main` may only send focus requests, [`parse_input`]).
+/// 3D window (`main` may only send focus requests and the pan keys,
+/// [`parse_input`]).
 /// `input.js` calls the command `gpu3d_input`, whose `Webview` argument is the
 /// real sender (set by Tauri, not by the page), so input from any other
 /// window is rejected ([`accept_input`]); FRONT-PRZELACZNIK-A replaced the
@@ -359,7 +360,7 @@ fn create_autopilot_session(app: &tauri::App) -> Result<u64, String> {
 }
 
 /// Input of the command `gpu3d_input`: accepted from the webview labelled
-/// [`WINDOW_LABEL`], focus requests also from [`UI_WINDOW_LABEL`]
+/// [`WINDOW_LABEL`], focus requests and pan keys also from [`UI_WINDOW_LABEL`]
 /// (`sender` is the label Tauri gives the command).
 ///
 /// # Errors
@@ -417,7 +418,9 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 ///
 /// Pointer, wheel and key input comes only from the 3D window; the `main`
 /// window, where the HTML panels are, may only ask for a camera focus
-/// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223).
+/// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223)
+/// and send the pan keys ([`WindowInput::is_pan_key`],
+/// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223).
 ///
 /// # Errors
 ///
@@ -430,7 +433,7 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
     }
     let input: WindowInput = serde_json::from_value(input)
         .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
-    if from_ui && !input.is_focus_request() {
+    if from_ui && !input.is_focus_request() && !input.is_pan_key() {
         return Err(rejected());
     }
     Ok(input)
@@ -619,12 +622,24 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
 
 /// Camera inputs caused by an event of the `main` (UI) window: taking the
 /// focus releases the pan keys held in the 3D window
-/// ([`camera::release_pan_keys`]).
+/// ([`camera::release_pan_keys`]). The other direction: [`focus_inputs`].
 fn ui_window_inputs(event: &WindowEvent) -> Vec<WindowInput> {
     match event {
         WindowEvent::Focused(true) => camera::release_pan_keys().collect(),
         _ => Vec::new(),
     }
+}
+
+/// Camera inputs of a focus change of the window with the surface. The
+/// `separate` 3D window taking the focus releases the pan keys pressed in
+/// `main`, whose `keyup` may reach neither webview.
+fn focus_inputs(focused: bool, separate: bool) -> Vec<WindowInput> {
+    let mut inputs = Vec::new();
+    if focused && separate {
+        inputs.extend(camera::release_pan_keys());
+    }
+    inputs.push(WindowInput::Focus { focused });
+    inputs
 }
 
 /// Forwards one window event to the render loop.
@@ -647,7 +662,9 @@ fn on_event<R: Runtime>(
             }));
         }
         WindowEvent::Focused(focused) => {
-            let _ = events_tx.send(LoopCmd::Input(WindowInput::Focus { focused: *focused }));
+            for input in focus_inputs(*focused, separate) {
+                let _ = events_tx.send(LoopCmd::Input(input));
+            }
         }
         // Closing the separate window only hides it (= switch to 2D), so the
         // 3D view can be shown again; the loop ends with the app.
@@ -682,7 +699,8 @@ mod tests {
             parse_input(WINDOW_LABEL, ok.clone()),
             Ok(WindowInput::KeyDown { key: "w".into() })
         );
-        for sender in ["main", "", "MAP3D", "map3d "] {
+        // `main`: `main_window_input_is_a_closed_list`.
+        for sender in ["Main", "", "MAP3D", "map3d "] {
             let err = parse_input(sender, ok.clone()).unwrap_err();
             assert!(err.contains("rejected"), "{sender:?}: {err}");
         }
@@ -692,7 +710,7 @@ mod tests {
 
     /// The payloads of `frontend-v2/src/controller/cameraFocus.ts` (fixture
     /// checked by `cameraFocus.test.mjs`), sent by `main`, move the camera to
-    /// the hex; nothing else from `main` gets through.
+    /// the hex.
     #[test]
     fn ui_focus_payloads_from_main_set_the_camera_target() {
         let payloads: Vec<serde_json::Value> =
@@ -773,7 +791,6 @@ mod tests {
         for payload in &payloads {
             let input = parse_input(WINDOW_LABEL, payload.clone()).expect("map3d input accepted");
             moved += usize::from(rig.apply(&input));
-            assert!(parse_input("main", payload.clone()).is_err());
         }
         assert!(moved > 0, "page input never reached the camera");
     }
@@ -939,6 +956,112 @@ mod tests {
             }
             assert!(!rig.tick(1.0 / 60.0), "{key} released");
         }
+    }
+
+    /// One step of `testdata/main-keys.json`. The node test
+    /// `main.cameraKeys.test.mjs` plays the same steps as DOM events on the
+    /// real `main.ts` and `input.js` and checks that they send `sent`.
+    #[derive(serde::Deserialize)]
+    struct KeyStep {
+        /// Window that gets the event.
+        window: String,
+        event: String,
+        #[serde(default)]
+        key: String,
+        /// Payload of `gpu3d_input`; `None` = the page sends nothing.
+        sent: Option<serde_json::Value>,
+        /// Web pan direction of the next frame (`camera.ts:278-281`).
+        pan: (f64, f64),
+    }
+
+    #[test]
+    fn main_window_keys_pan_the_camera_like_the_web() {
+        let steps: Vec<KeyStep> =
+            serde_json::from_str(include_str!("testdata/main-keys.json")).expect("fixture");
+        let mut rig = camera::CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        rig.focus_hex(40, 33, Some(30.0));
+        let s = web_step(30.0);
+        for (i, step) in steps.iter().enumerate() {
+            let what = format!("step {i}: {} {} {}", step.window, step.event, step.key);
+            let inputs = if step.event == "focus" {
+                assert!(step.sent.is_none(), "{what}: focus is a window event");
+                if step.window == UI_WINDOW_LABEL {
+                    ui_window_inputs(&WindowEvent::Focused(true))
+                } else {
+                    focus_inputs(true, true)
+                }
+            } else {
+                let sent = step.sent.iter().cloned();
+                sent.map(|p| parse_input(&step.window, p).expect(&what))
+                    .collect()
+            };
+            for input in &inputs {
+                assert!(!rig.apply(input), "{what}: a key alone moves nothing");
+            }
+            let want = (step.pan.0 * s, step.pan.1 * s);
+            assert_move(frame(&mut rig, 1.0 / 60.0), want, &what);
+        }
+    }
+
+    /// `main` steers the camera only with focus requests and the pan keys.
+    #[test]
+    fn main_window_input_is_a_closed_list() {
+        const PAN: [&str; 12] = [
+            "w",
+            "a",
+            "s",
+            "d",
+            "W",
+            "A",
+            "S",
+            "D",
+            "ArrowUp",
+            "ArrowDown",
+            "ArrowLeft",
+            "ArrowRight",
+        ];
+        let from_main = |payload: serde_json::Value| parse_input("main", payload);
+        for kind in ["keyDown", "keyUp"] {
+            for key in PAN {
+                let payload = serde_json::json!({ "kind": kind, "key": key });
+                assert!(from_main(payload.clone()).is_ok(), "{payload}");
+                assert!(parse_input("other", payload).is_err());
+            }
+            for key in [
+                "Escape", " ", "n", "N", "q", "e", "+", "-", "Home", "PageUp", "Enter", "Tab",
+                "Shift", "Control", "F9", "KeyW", "ww", "",
+            ] {
+                let payload = serde_json::json!({ "kind": kind, "key": key });
+                assert!(from_main(payload.clone()).is_err(), "{payload}");
+            }
+        }
+        for payload in [
+            serde_json::json!({ "kind": "mouseDown", "button": 0, "x": 1.0, "y": 1.0 }),
+            serde_json::json!({ "kind": "mouseMove", "x": 1.0, "y": 1.0 }),
+            serde_json::json!({ "kind": "mouseUp" }),
+            serde_json::json!({ "kind": "wheel", "x": 1.0, "y": 1.0, "deltaY": 1.0 }),
+            serde_json::json!({ "kind": "focus", "focused": true }),
+            serde_json::json!({ "kind": "cursorLeft" }),
+            serde_json::json!({ "kind": "resize", "width": 10, "height": 10 }),
+            serde_json::json!({ "kind": "scaleFactor", "scale": 2.0 }),
+        ] {
+            assert!(parse_input(WINDOW_LABEL, payload.clone()).is_ok());
+            assert!(from_main(payload.clone()).is_err(), "{payload}");
+        }
+    }
+
+    /// The 3D window forwards its focus; only a separate window taking it
+    /// releases the pan keys (losing it keeps them, web `camera.ts:212`).
+    #[test]
+    fn map_window_focus_releases_the_pan_keys() {
+        let focus = |focused| WindowInput::Focus { focused };
+        assert_eq!(focus_inputs(false, true), [focus(false)]);
+        assert_eq!(focus_inputs(true, false), [focus(true)]);
+        let mut want: Vec<_> = camera::release_pan_keys().collect();
+        assert_eq!(want.len(), 8);
+        want.push(focus(true));
+        assert_eq!(focus_inputs(true, true), want);
     }
 
     #[test]
