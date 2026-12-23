@@ -17,8 +17,8 @@
 //! [`build_battle_scene_with_units_fort`]) and marks it open in
 //! [`OpenBattleScenes`]; `None` closes it. While open the window draws the
 //! battle (static field + deployment, [`civ_renderer::gpu::battle`]) instead
-//! of the world, and [`world_input_allowed`] keeps mouse and keyboard
-//! camera moves out (UI focus requests pass, as in the web).
+//! of the world, and [`world_input_allowed`] keeps mouse camera moves out
+//! (held keys are remembered and UI focus requests pass, as in the web).
 //!
 //! Camera (R-CLAUDE-R3D-BITWA-D): the battle's own `BattleCamera`
 //! (`field.camera`, `_applyCamera` of the constructor) with the aspect of the
@@ -251,11 +251,15 @@ impl BattleOverlay {
 }
 
 /// Whether `input` may reach the world-map camera rig. With a battle open
-/// (`main.ts:6742` / `:44285`) only the window size, releases and UI focus
-/// requests pass: a key or button held when the battle opened does not stay
-/// pressed after it closes, and `camCtrl.focusAt` works as in the web, where
-/// the battle stops only `camCtrl.update()` (Esc in a battle closes the city
-/// panel and restores its camera, `main.ts:43908-43929`, `:6600-6603`).
+/// (`main.ts:6742` / `:44285`) only the window size, keys, button releases
+/// and UI focus requests pass; the battle stops only `camCtrl.update()`:
+/// - the `window` `keydown` / `keyup` listeners of the web camera keep the
+///   set of held keys all the time (`camera.ts:222-223`, `:230-231`), and the
+///   battle's own key listeners never stop the event
+///   (`battleScene.ts:10814-10834`). A key only marks itself held here, the
+///   map moves in `tick_camera`, which is off while the battle is open;
+/// - `camCtrl.focusAt` works (Esc in a battle closes the city panel and
+///   restores its camera, `main.ts:43908-43929`, `:6600-6603`).
 #[must_use]
 pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
     !battle_open
@@ -265,6 +269,7 @@ pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
             WindowInput::Resize { .. }
                 | WindowInput::ScaleFactor { .. }
                 | WindowInput::MouseUp
+                | WindowInput::KeyDown { .. }
                 | WindowInput::KeyUp { .. }
                 | WindowInput::Focus { .. }
                 | WindowInput::CursorLeft
@@ -272,11 +277,12 @@ pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
+    use super::super::pacing::FramePlan;
     use super::*;
     use civ_view_model as vm;
 
-    fn setup(player: vm::BattleSide) -> BattleViewDto {
+    pub(in crate::gpu3d) fn setup(player: vm::BattleSide) -> BattleViewDto {
         let cols = civ_renderer::battle::field::BF_COLS;
         let rows = civ_renderer::battle::field::BF_ROWS;
         let n = usize::try_from(cols * rows).expect("grid");
@@ -400,7 +406,8 @@ mod tests {
         };
         assert!(world_input_allowed(&down, false));
         assert!(world_input_allowed(&wheel, false));
-        assert!(!world_input_allowed(&down, true));
+        // Web `_onKeyDown` (`camera.ts:222`) has no battle gate.
+        assert!(world_input_allowed(&down, true));
         assert!(!world_input_allowed(&wheel, true));
         assert!(world_input_allowed(&up, true));
         assert!(world_input_allowed(
@@ -413,7 +420,8 @@ mod tests {
     }
 
     /// Web `main.ts:44285`: a key pressed during a battle and still held when
-    /// it closes pans the world map; here from its next `keydown` repeat.
+    /// it closes pans the world map; its `keydown` repeats add nothing
+    /// (`keys` is a set, `camera.ts:222`).
     #[test]
     fn key_held_through_the_end_of_a_battle_pans_again() {
         use super::super::camera::CameraRig;
@@ -438,6 +446,64 @@ mod tests {
         // `keyPanSpeed * (dist / 30)` = 0.3 at distance 30.
         assert!((after.x - start.x - 0.3).abs() < 1e-9, "{after:?}");
         assert!((after.z - start.z).abs() < 1e-12);
+    }
+
+    /// Web `camera.ts:222-223`, `main.ts:44285`: the held keys are tracked
+    /// during a battle, only the pan waits. One `keydown` sent in the battle
+    /// and no repeat: the map stands still until the battle closes and moves
+    /// in the first frame after it; a key released in the battle does not.
+    #[test]
+    fn key_pressed_once_in_a_battle_pans_from_the_first_frame_after_it() {
+        use super::super::camera::CameraRig;
+        use super::super::pacing::{LoopCmd, LoopState};
+        use super::super::runtime::{route_cmd, tick_camera};
+
+        // Every camera key of the web (`camera.ts:278-281`) and its direction.
+        for (key, dx, dz) in [
+            ("w", 0.0, -0.3),
+            ("ArrowUp", 0.0, -0.3),
+            ("s", 0.0, 0.3),
+            ("ArrowDown", 0.0, 0.3),
+            ("a", -0.3, 0.0),
+            ("ArrowLeft", -0.3, 0.0),
+            ("D", 0.3, 0.0),
+            ("ArrowRight", 0.3, 0.0),
+        ] {
+            for released in [false, true] {
+                let mut state = LoopState::new(800, 600);
+                let mut rig = CameraRig::new(800, 600);
+                rig.set_map(168, 120, 1);
+                rig.focus_hex(40, 33, Some(30.0));
+                state.frame_ready();
+                let start = rig.focus_state().expect("camera");
+                let key = || key.to_owned();
+
+                let down = LoopCmd::Input(WindowInput::KeyDown { key: key() });
+                route_cmd(&mut state, &mut rig, down, true);
+                for _ in 0..30 {
+                    tick_camera(&mut state, &mut rig, 1.0 / 60.0, false);
+                    assert_eq!(rig.focus_state(), Some(start), "{}: in battle", key());
+                }
+                assert_eq!(state.plan(), FramePlan::Present, "no world redraw");
+                if released {
+                    let up = LoopCmd::Input(WindowInput::KeyUp { key: key() });
+                    route_cmd(&mut state, &mut rig, up, true);
+                }
+
+                // First frame after the battle, no input in between.
+                tick_camera(&mut state, &mut rig, 1.0 / 60.0, true);
+                let after = rig.focus_state().expect("camera");
+                if released {
+                    assert_eq!(after, start, "{}: released in the battle", key());
+                } else {
+                    // `keyPanSpeed * (dist / 30)` = 0.3 at distance 30.
+                    assert!((after.x - start.x - dx).abs() < 1e-9, "{}", key());
+                    assert!((after.z - start.z - dz).abs() < 1e-9, "{}", key());
+                    assert_eq!(after.dist, start.dist);
+                    assert_eq!(state.plan(), FramePlan::Redraw);
+                }
+            }
+        }
     }
 
     /// Web `main.ts:43908-43929` -> `:6600-6603`: the city panel closed during
