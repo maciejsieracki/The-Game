@@ -144,6 +144,13 @@ const STOCK_LABELS_DTO: Record<string, string> = {
   wegiel: 'Węgiel',
 };
 
+/** Odczyt etykiety DTO magazynu; brak klucza to jawny błąd sceny, nie cicha wartość pusta. */
+const stockLabelDto = (key: string): string => {
+  const label = STOCK_LABELS_DTO[key];
+  if (label === undefined) throw new Error(`harness: brak etykiety magazynu DTO dla „${key}”`);
+  return label;
+};
+
 export const scenes: Scene[] = [
   {
     id: 'start-language-switch',
@@ -512,8 +519,10 @@ export const scenes: Scene[] = [
           queuedCount: 0, completedCount: 0, treasury: 0, manpower: 0, stock: { braz: 2, zelazo: 1 },
         } as never);
         const pool = holder.querySelectorAll('.civ-emp-mass-pool b');
+        const last = pool[pool.length - 1];
+        if (!last) throw new Error('stock-resource-empire: brak <b> z magazynem w renderMassRecruitmentSection');
         root.textContent = '';
-        root.append(pool[pool.length - 1]);
+        root.append(last);
       };
       draw();
       return { root, redraw: draw, destroy: noop };
@@ -533,7 +542,7 @@ export const scenes: Scene[] = [
       const draw = () => {
         installBuildingCardRulesProvider(() => ({
           ...MOCK_BUILDING_CARD_RULES, stockCost: { braz: 1, zelazo: 2 },
-          resourceLabels: { braz: STOCK_LABELS_DTO.braz, zelazo: STOCK_LABELS_DTO.zelazo },
+          resourceLabels: { braz: stockLabelDto('braz'), zelazo: stockLabelDto('zelazo') },
         }));
         const fixture = {
           id: 'farm_x', nazwa: 'Farma', kategoria: 'Żywność', epokaWejscia: 2, maksPoziom: 1,
@@ -541,7 +550,9 @@ export const scenes: Scene[] = [
         };
         const card = buildingAdapter(fixture as never, { city: undefined } as never);
         const rows = card.sections.find((sec) => sec.key === 'cost-build')?.rows ?? [];
-        root.textContent = rows[rows.length - 1].value;
+        const last = rows[rows.length - 1];
+        if (!last) throw new Error('stock-resource-building-card: brak wiersza „Koszt budowy” w sekcji cost-build');
+        root.textContent = last.value;
       };
       draw();
       return { root, redraw: draw, destroy: () => installBuildingCardRulesProvider(() => MOCK_BUILDING_CARD_RULES) };
