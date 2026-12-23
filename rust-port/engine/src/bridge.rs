@@ -2830,7 +2830,7 @@ mod city_panel_bridge_tests {
     }
 
     /// Web vectors of the garrison count (`city_panel_gen_web_vectors.mjs`, field `garrison`): `unitsOnCityHexForLaw`
-    /// (`armyMerge.ts:1207`, the web `gCount`, `cityPanel.ts:3495`) run on these units. Row: (case, city q, city r,
+    /// (`armyMerge.ts:1207`, the web `gCount`, `cityPanel.ts:3490`, użycie `:3495`) run on these units. Row: (case, city q, city r,
     /// city owner, units (owner, q, r, oblegaCityId), web count). Generated from the web code, not typed by hand.
     /// One unit of a garrison vector: (owner id, q, r, `oblegaCityId`; `Some("")` is falsy as on the web).
     type GarrisonUnit = (u64, u16, u16, Option<&'static str>);

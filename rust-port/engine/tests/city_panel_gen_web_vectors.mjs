@@ -6,7 +6,7 @@
 // Wynik (JSON na stdout):
 // * `cases`: `cityRangeForPopulation(pop)` dla kazdego przypadku z `POPULATIONS` oraz stale `CITY_RANGE_MIN` /
 //   `CITY_RANGE_CAP` z `gra/data/miasto-params.json`;
-// * `garrison`: liczba `unitsOnCityHexForLaw(units, q, r, owner).length` (web `gCount`, `cityPanel.ts:3495`, hak
+// * `garrison`: liczba `unitsOnCityHexForLaw(units, q, r, owner).length` (web `gCount`, `cityPanel.ts:3490`, użycie `:3495`, hak
 //   `getUnitsAt`, `main.ts:9335`) dla kazdego przypadku z `GARRISON_CASES`; funkcja wyciagnieta z
 //   `gra/src/game/armyMerge.ts:1207` (AST, transpilacja, wykonanie w Node).
 //

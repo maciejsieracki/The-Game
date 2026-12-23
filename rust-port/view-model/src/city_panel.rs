@@ -76,7 +76,7 @@ pub struct CityPanelDto {
     /// `cityBuilt.get(cityId) ?? []`). Brak wpisu w stanie = pusta lista. Patrz [`GAP_BUDYNKI_BUDOWA`]: sama lista
     /// jest stanem, nie pełnym stanem gry.
     pub built_building_ids: Vec<String>,
-    /// Liczba jednostek w garnizonie miasta (web `gCount`, `cityPanel.ts:3495`: `getUnitsAt(q, r).length`, czyli
+    /// Liczba jednostek w garnizonie miasta (web `gCount`, `cityPanel.ts:3490`, użycie `:3495`: `getUnitsAt(q, r).length`, czyli
     /// `unitsOnCityHexForLaw`, `armyMerge.ts:1207`): jednostki właściciela miasta na jego heksie, bez oblegających.
     /// Liczy ją `order_effects_lane::count_law_garrison_on_city_hex`.
     pub garrison_count: f64,

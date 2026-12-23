@@ -73,7 +73,7 @@ pub fn city_panel_dto(state: &PlayableState, city_id: u64) -> Result<CityPanelDt
         .get(&city.id.get())
         .cloned()
         .unwrap_or_default();
-    // Web `gCount` (`cityPanel.ts:3495`) = `getUnitsAt(q, r).length` (`main.ts:9335-9338`) = `unitsOnCityHexForLaw`:
+    // Web `gCount` (`cityPanel.ts:3490`, użycie `:3495`) = `getUnitsAt(q, r).length` (`main.ts:9335-9338`) = `unitsOnCityHexForLaw`:
     // jednostki właściciela miasta na jego heksie bez oblegających; ukryte w garnizonie też się liczą. Jednostka,
     // której właściciel nie mieści się w `i64`, nie może być właścicielem miasta (id miasta mieści się w `2^53`).
     let law_units: Vec<LawGarrisonUnit> = state
