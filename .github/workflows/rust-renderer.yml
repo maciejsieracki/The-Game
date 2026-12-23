@@ -163,10 +163,15 @@ jobs:
       # SSIM windows because the cloud mask of compare.mjs caught one-pixel
       # light edge lines; the mask now needs a light blob (no threshold
       # changed; ROI now MAE 2.66, BAD% 0, SSIM 0.9723).
-      - name: Web compare at quality high (MSAA, 13 scenes)
+      # metals / camps / hills joined with R-CLAUDE-R3D-SCENY-3-20261223
+      # (measured within the thresholds in high, thresholds unchanged).
+      # `animals` stays out: in high its cattle ROI animal@10,8 (20x19 px, a
+      # ~3 px model, 4 SSIM windows) has SSIM 0.8597 < 0.90 (MAE 1.09, BAD%
+      # 0.26); medium passes (SSIM 0.9992).
+      - name: Web compare at quality high (MSAA, 16 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals camps hills
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |

@@ -9,7 +9,7 @@ import { collapseToMergedMesh, countMeshesInGroup } from './render/mergeDecor';
 import { visibleZloze } from './map/deposit-era';
 import { computeRoadMask } from './map/road-network';
 import { hexHasRoad } from './map/road-movement';
-import { buildWioska, WIOSKA_OBOZ_LAYOUT } from './render/wioska-oboz';
+import { buildWioska, buildObozBarbarzyncow, WIOSKA_OBOZ_LAYOUT } from './render/wioska-oboz';
 import { buildImprovementSectored, SECTOR_R_ELEVATED, type SectorReliefOpts } from './render/improvements';
 import { foodLayerFromAnimalDeposit, hexSuppressesDepositOverlay, improvementKeysForHex } from './game/terrain-improvements';
 import { GAME_MAP_RENDER_STYLE, reliefSurfaceSampler } from './render/mapRenderStyle';
@@ -89,9 +89,10 @@ function leaderPortraitUrl(civId: string | null | undefined, era: number): strin
 // Snapshot of one frame: `placedImprovements` = `hex.ulepszenia` (as the
 // Rust DTO), `showResourceDepositOverlay = true`, `overlayDepositEra = 1`,
 // `isLamaDepositVisibleForCiv` = true (Rust `ExternalInputs` of the test),
-// no fog. Hills with terraces are not used by the scenes (flat land).
+// no fog. Hills with terraces are not used by the scenes; `hills`
+// (R-CLAUDE-R3D-SCENY-3) uses hills without terraces, `depositEra` from scene.json.
 // ---------------------------------------------------------------------------
-function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer): void {
+function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, depositEra: number = 1): void {
   const keyOf = (q: number, r: number) => `${q},${r}`;
   const placed = (k: string): string[] | undefined => map.hexes[k]?.ulepszenia ?? undefined;
   // main.ts:3051-3094 compactDepositAtEdge
@@ -147,7 +148,7 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer): void 
   for (const hex of Object.values(map.hexes) as any[]) {
     if (isWaterTerrain(hex.terenBazowy)) continue;
     const hasNakladka = hex.nakladka && hex.nakladka !== Nakladka.Brak && hex.nakladka !== Nakladka.Las;
-    const zlozeShown = visibleZloze(hex, 1);
+    const zlozeShown = visibleZloze(hex, depositEra);
     if (!hasNakladka && !zlozeShown) continue;
     const hexKey = keyOf(hex.coords.q, hex.coords.r);
     if (isDepositOverlaySuppressed(hex.nakladka)) continue;
@@ -281,8 +282,23 @@ setCityMapBadgeLeaderPortrait((civId, era) => leaderPortraitUrl(civId, era));
   }
   if (sc.mapObjects) {
     // Improvements, deposits, villages (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2).
+    // `depositEra` = overlayDepositEra (R-CLAUDE-R3D-SCENY-3, `metals`).
     const units = new UnitRenderer(res.scene, map);
-    addMapObjects(res.scene, map, units);
+    addMapObjects(res.scene, map, units, sc.depositEra ?? 1);
+  }
+  if (sc.camps) {
+    // syncCampMeshes (main.ts:3401-3427) over `barbCamps` = sc.camps
+    // (R-CLAUDE-R3D-SCENY-3).
+    const units = new UnitRenderer(res.scene, map);
+    for (const camp of sc.camps as { q: number; r: number }[]) {
+      const g = buildObozBarbarzyncow();
+      collapseToMergedMesh(g);
+      const wp = axialToWorld(camp.q, camp.r, HEX_R);
+      g.position.set(wp.x, units.topYAt(camp.q, camp.r), wp.z);
+      g.rotation.y = WIOSKA_OBOZ_LAYOUT.obozBarbarzyncow.budynek.rotY;
+      g.matrixAutoUpdate = false; g.updateMatrix();
+      res.scene.add(g);
+    }
   }
   if (sc.selection) {
     // syncPlayerUnitSelectionOnMap order (main.ts:7119-7132): ring,
