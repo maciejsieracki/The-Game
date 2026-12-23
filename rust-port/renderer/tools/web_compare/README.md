@@ -288,3 +288,27 @@ ROI before = after (no renderer change; crops web | Rust | |Δ|×4 in
 
 The text residual in the crops is anti-aliasing only (|Δ| ≤ ~20 on glyph edges);
 the largest unit ROI residual is the health bar (R3D-PASKI-HIGH), not text.
+
+### Health bars of the unit plates (R-CLAUDE-R3D-PASKI-HIGH-20261223)
+
+The residual of the `units` ROIs is the gold divider between the movement and
+HP bars, not a parity error of the port. Checked against pin `07d2fbd72`
+(`unitStatPlate.ts`):
+
+- geometry: the plate, fills and divider project to the same pixels on both
+  sides (three `getWorldPosition().project(camera)` in Chromium vs
+  `project_to_pixel` in Rust: every node centre within 0.001 px);
+- constants, colours, render order 11/12/13, `depthTest: false`, mipmapped
+  sRGB background canvas (512 × 168, `LinearMipmapLinear`): identical;
+- the divider is `PLATE_DIVIDER_H = 0.020·HEX_R` ≈ 0.66 px tall in this
+  close-up. On two tokens its lower edge lands just above a pixel centre
+  (290.499 and 153.472 vs centres 290.5 / 153.5): llvmpipe (8 subpixel
+  bits) leaves the row out, SwiftShader under ANGLE still covers it, so the
+  web shows a gold row where Rust shows the trough. That is the rasteriser of
+  the reference, not the renderer; with MSAA (high) the same row is a partial
+  coverage difference.
+
+Emulating SwiftShader (1/16 px vertex snapping with the flipped tie rule) was
+tried and rejected: it moves other edges the other way (unit@12,5 medium MAE
+0.19 → 0.82) and would put a reference-specific rasteriser quirk into the
+game renderer. Thresholds are unchanged.
