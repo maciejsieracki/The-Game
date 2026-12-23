@@ -33,6 +33,7 @@ MUTS=(
   'pomija .cargo-build-lock|s/-o -name .cargo-build-lock //'
   'porownuje sciezke zamiast inode|s/id=\$(stat -c .%d:%i. -- "\$1") || return 0/id="$1"/'
   'nieczytelne exe traktowane jak brak procesu|s/unreadable=\$(( unreadable + 1 ))/true/'
+  'dopasowanie cmdline tylko po fizycznej sciezce|s/\*"\$root"\*|\*"\$logical"\*)/*"$root"*)/'
 )
 
 if [ "${1:-}" = "--mutations" ]; then
@@ -84,7 +85,6 @@ chmod 755 -- "$WORK"
 HELD_PID=""
 LOCK_PID=""
 CARGO_PID=""
-CARGO_MARK=""
 stop_held() {
   if [ -n "$HELD_PID" ]; then kill "$HELD_PID" 2>/dev/null; wait "$HELD_PID" 2>/dev/null; fi
   HELD_PID=""
@@ -97,14 +97,33 @@ stop_lock() {
   fi
   LOCK_PID=""
 }
+# Procesy builda cargo (build-script-build, rustc dla build.rs) maja w cmdline katalog
+# target albo katalog zrodel testowego crate. Po SIGKILL samego cargo (nie moze juz
+# zaspawnowac kolejnych procesow) osierocone potomki (PID 1) zabijamy wzorcem sciezki
+# z CARGO_PATS. Zwraca 1, gdy po 5 s zostal zywy proces pasujacy do wzorca.
+CARGO_PATS=()
 stop_cargo() {
+  local pat left
   if [ -n "$CARGO_PID" ]; then
-    [ -n "$CARGO_MARK" ] && pkill -f -- "$CARGO_MARK" 2>/dev/null
-    kill "$CARGO_PID" 2>/dev/null
+    kill -KILL "$CARGO_PID" 2>/dev/null
     wait "$CARGO_PID" 2>/dev/null
   fi
   CARGO_PID=""
-  CARGO_MARK=""
+  for _ in $(seq 50); do
+    left=0
+    for pat in ${CARGO_PATS[@]+"${CARGO_PATS[@]}"}; do
+      if pgrep -f -- "$pat" >/dev/null 2>&1; then
+        left=1
+        pkill -KILL -f -- "$pat" 2>/dev/null
+      fi
+    done
+    if [ "$left" -eq 0 ]; then
+      CARGO_PATS=()
+      return 0
+    fi
+    sleep 0.1
+  done
+  return 1
 }
 cleanup() {
   stop_held
@@ -351,15 +370,24 @@ if command -v cargo >/dev/null 2>&1; then
   printf '[package]\nname = "livecrate"\nversion = "0.1.0"\nedition = "2021"\nbuild = "build.rs"\n' >"$LIVE/Cargo.toml"
   printf 'fn main() { std::thread::sleep(std::time::Duration::from_secs(300)); }\n' >"$LIVE/build.rs"
   printf 'fn main() {}\n' >"$LIVE/src/main.rs"
-  ( cd -- "$LIVE" && CARGO_TARGET_DIR="$ROOT" CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 exec cargo build --offline -q ) >/dev/null 2>&1 </dev/null &
+  # exec env: $! jest PID cargo (nie podpowloki), wiec SIGKILL trafia we wlasciwy proces.
+  ( cd -- "$LIVE" || exit 1; exec env CARGO_TARGET_DIR="$ROOT" CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 cargo build --offline -q ) >/dev/null 2>&1 </dev/null &
   CARGO_PID=$!
-  CARGO_MARK=$ROOT
+  CARGO_PATS=("$ROOT/debug/build/" "$LIVE/")
   busy=0
   for _ in $(seq 300); do
     if ! flock -x -n "$ROOT/debug/.cargo-lock" -c true 2>/dev/null; then busy=1; break; fi
     sleep 0.1
   done
   if [ "$busy" -eq 1 ]; then
+    # Czekamy, az build.rs usypiajacy proces wystartuje (build-script-build jako potomek cargo),
+    # zeby sprawdzic, ze sprzatanie po tescie obejmuje takze ten proces, a nie tylko cargo.
+    bs=0
+    for _ in $(seq 300); do
+      if pgrep -f -- "$ROOT/debug/build/.*/build-script-build" >/dev/null 2>&1; then bs=1; break; fi
+      sleep 0.1
+    done
+    check "prawdziwy cargo build: proces build-script-build wystartowal" [ "$bs" -eq 1 ]
     run bash "$SCRIPT" --delete "$ROOT"
     check "prawdziwy cargo build w toku: --delete kod 2" [ "$RC" -eq 2 ]
     check "prawdziwy cargo build w toku: komunikat KOMPILACJA W TOKU" grep -q 'KOMPILACJA W TOKU' "$OUTF"
@@ -367,7 +395,7 @@ if command -v cargo >/dev/null 2>&1; then
   else
     bad "prawdziwy cargo build nie zablokowal .cargo-lock w 30 s"
   fi
-  stop_cargo
+  check "prawdziwy cargo build: po zakonczeniu nie zostal zaden proces grupy cargo (build-script, rustc)" stop_cargo
 else
   skip "T10d prawdziwy cargo build: brak cargo w PATH"
 fi
@@ -429,6 +457,36 @@ if can_nobody; then
   stop_held
 else
   skip "T12b nieczytelny proces spoza targetu: wymaga roota, setpriv i uzytkownika nobody (65534)"
+fi
+
+# T12c nieczytelne exe procesu root, ktorego cmdline podaje target przez dowiazanie symboliczne
+# (sciezka logiczna, nie fizyczna). --delete wywolany jako nobody przez to samo dowiazanie
+# musi zakonczyc sie kodem 3 i nic nie usunac. Pliki sa wlasnoscia nobody, wiec gdyby
+# skrypt nie wykryl procesu, usuniecie by sie udalo (kontrola skutku, nie falszywy zielony).
+if can_nobody; then
+  new_fixture
+  build_fixture
+  stop_held
+  LNK="$WORK/fx$FX/alias"
+  ln -s -- "$ROOT" "$LNK"
+  chmod 666 -- "$ROOT/debug/.cargo-lock"
+  "$LNK/debug/deps/held-cccccccccccccccc" 600 </dev/null >/dev/null 2>&1 &
+  HELD_PID=$!
+  sleep 0.2
+  chown -R 65534:65534 -- "$ROOT"
+  cp -- "$SCRIPT" "$WORK/clean-copy.sh"
+  chmod 755 -- "$WORK/clean-copy.sh"
+  before=$(tree)
+  run "${NOBODY[@]}" bash "$WORK/clean-copy.sh" --delete "$LNK"
+  check "dowiazanie: --delete kod 3" [ "$RC" -eq 3 ]
+  check "dowiazanie: --delete zglasza NIE USUNIETO" grep -q 'NIE USUNIETO' "$OUTF"
+  check "dowiazanie: held-cccc (nieczytelna, po dowiazaniu) zostaje" ex "$ROOT/debug/deps/held-cccccccccccccccc"
+  check "dowiazanie: proces held nadal zyje" kill -0 "$HELD_PID"
+  check "dowiazanie: stara foo-0123 zostaje" ex "$ROOT/debug/deps/foo-0123456789abcdef"
+  check "dowiazanie: drzewo bez zmian" [ "$before" = "$(tree)" ]
+  stop_held
+else
+  skip "T12c nieczytelne exe przez dowiazanie symboliczne: wymaga roota, setpriv i uzytkownika nobody (65534)"
 fi
 
 echo "== wynik: $PASS ok, $FAIL FAIL, $SKIP SKIP"

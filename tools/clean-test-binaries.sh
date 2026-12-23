@@ -15,9 +15,10 @@
 #     (urzadzenie, inode), wiec takze dowiazania twarde do binarki w uzyciu,
 #   - gdy ktorys plik blokady cargo (.cargo-lock, .cargo-build-lock,
 #     .cargo-artifact-lock) jest zajety (trwa kompilacja), kod 2 i nic nie usuwa,
-#   - proces z nieczytelnym exe, ktorego cmdline wskazuje na ten katalog target,
-#     moze trzymac binarke: podglad ostrzega, --delete konczy sie kodem 3 i nic
-#     nie usuwa. Inne nieczytelne procesy (np. PID 1) sa ignorowane,
+#   - proces z nieczytelnym exe, ktorego cmdline wskazuje na ten katalog target
+#     (sciezka fizyczna albo sciezka podana w wywolaniu, np. przez dowiazanie
+#     symboliczne), moze trzymac binarke: podglad ostrzega, --delete konczy sie
+#     kodem 3 i nic nie usuwa. Inne nieczytelne procesy (np. PID 1) sa ignorowane,
 #   - find -P: dowiazania symboliczne nie sa sledzone, usuwane sa tylko zwykle pliki,
 #   - domyslnie tryb podgladu; usuwanie wymaga --delete.
 #
@@ -56,12 +57,14 @@ Ograniczenia i granice bezpieczenstwa:
   - Trwa kompilacja (zajety .cargo-lock, .cargo-build-lock lub
     .cargo-artifact-lock): kod 2, nic nie zmienione.
   - Procesy innych uzytkownikow (np. root) maja czesto nieczytelne /proc/PID/exe.
-    Jesli cmdline takiego procesu wskazuje na KATALOG_TARGET, podglad pokazuje
-    UWAGA, a --delete konczy sie kodem 3 i nic nie usuwa. Uruchom skrypt jako
-    wlasciciel tych procesow albo jako root.
+    Jesli cmdline takiego procesu wskazuje na KATALOG_TARGET (sciezka fizyczna
+    albo sciezka podana w wywolaniu, takze gdy to dowiazanie symboliczne), podglad
+    pokazuje UWAGA, a --delete konczy sie kodem 3 i nic nie usuwa. Uruchom skrypt
+    jako wlasciciel tych procesow albo jako root.
   - Nieczytelne procesy, ktorych cmdline nie wskazuje na KATALOG_TARGET, sa
-    ignorowane. Ograniczenie: proces uruchomiony z wzglednej sciezki albo ze
-    zmienionym argv nie zostanie wykryty jako trzymajacy binarke.
+    ignorowane. Ograniczenia: proces wskazujacy na target innym dowiazaniem
+    symbolicznym niz podany, uruchomiony z wzglednej sciezki albo ze zmienionym
+    argv nie zostanie wykryty jako trzymajacy binarke.
 
 Kody wyjscia: 0 ok, 1 blad uzycia lub walidacji, 2 kompilacja w toku,
 3 nieczytelne exe procesu wskazujacego na target (--delete odmowione).
@@ -119,6 +122,9 @@ case $min_age in
 esac
 [ -d "$target" ] || die "nie jest katalogiem: $target"
 root=$(cd -P -- "$target" && pwd -P) || die "nie mozna rozwiazac sciezki: $target"
+# Sciezka logiczna: taka, pod ktora target podano (dowiazania symboliczne nie sa
+# rozwiazane). Procesy moga byc uruchomione przez ta sciezke, a nie przez fizyczna.
+logical=$(cd -- "$target" && pwd) || die "nie mozna rozwiazac sciezki logicznej: $target"
 [ -d /proc/self ] || die "wymagany /proc (Linux)"
 command -v flock >/dev/null 2>&1 || die "wymagany flock (util-linux)"
 
@@ -143,10 +149,10 @@ check_locks() {
 }
 
 # Uruchomione binarki jako wiersze "urzadzenie:inode" z /proc/PID/exe (stat -L).
-# Proces, ktorego exe jest nieczytelne (EACCES), a cmdline zawiera ten katalog
-# target, zwieksza unreadable. Pozostale nieczytelne procesy (watki jadra, PID 1
-# i procesy innych uzytkownikow spoza targetu) sa pomijane, a proces, ktory juz
-# zniknal, nie ma cmdline.
+# Proces, ktorego exe jest nieczytelne (EACCES), a cmdline zawiera sciezke
+# fizyczna ($root) albo logiczna ($logical) targetu, zwieksza unreadable.
+# Pozostale nieczytelne procesy (watki jadra, PID 1 i procesy innych uzytkownikow
+# spoza targetu) sa pomijane, a proces, ktory juz zniknal, nie ma cmdline.
 inuse=""
 unreadable=0
 snapshot_inuse() {
@@ -156,9 +162,9 @@ snapshot_inuse() {
   for p in /proc/[0-9]*; do
     if id=$(stat -L -c '%d:%i' -- "$p/exe" 2>/dev/null); then
       inuse+="$id"$'\n'
-    elif args=$(tr '\0' ' ' <"$p/cmdline" 2>/dev/null) && [ -n "$args" ]; then
+    elif args=$(tr '\0' ' ' 2>/dev/null <"$p/cmdline") && [ -n "$args" ]; then
       case $args in
-        *"$root"*) unreadable=$(( unreadable + 1 )) ;;
+        *"$root"*|*"$logical"*) unreadable=$(( unreadable + 1 )) ;;
       esac
     fi
   done
