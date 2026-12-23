@@ -195,8 +195,32 @@ const exceptions = JSON.parse(readFileSync(EXCEPTIONS_FILE, 'utf8'));
 const usedExceptions = new Set();
 const exceptionFor = (kind, scene, text) => (exceptions[kind] ?? []).find((e) => e.scene === scene && e.text === text);
 for (const kind of ['stale', 'untranslated']) {
+  const keys = new Set();
   for (const e of exceptions[kind] ?? []) {
     if (typeof e.reason !== 'string' || e.reason.trim().length < 20) fail(`wyjątek ${kind}/${e.scene} „${e.text}”: brak uzasadnienia (reason)`);
+    const key = `${e.scene}|${e.text}`;
+    if (keys.has(key)) fail(`wyjątek ${kind}/${e.scene} „${e.text}” zdublowany w pliku wyjątków — usuń duplikat`);
+    keys.add(key);
+  }
+}
+// K3 (runda 3, zarzut 2): wyjątek „stale” dla sceny BEZ appWiring nie może przetrwać wpięcia odświeżania w main.ts.
+// Probe = wzorzec wywołania modułu w jedynej funkcji odświeżającej teksty po zmianie języka w main.ts
+// (`refreshTranslatedViews`). Gdy wzorzec tam występuje, a scena ma nadal wyjątki „stale”, harness jest czerwony:
+// wyjątek wygasł, więc scena musi dostać appWiring (i przejść WIRING). Probe dormant: dziś żaden nie występuje.
+// Ograniczenie: sprawdzana jest tylko funkcja main.ts; wpięcie w innym pliku (np. hud.ts) tego nie wykryje.
+const STALE_REFRESH_PROBES = new Map([
+  ['hud-bottom-bar', /\bbottomBar\w*\??\.update\(/],
+  ['city-list', /\bcityList\w*\??\.(?:update|show)\(/],
+  ['city-exit-footer', /\brenderCityExitFooter\(/],
+  ['city-section-title', /\bappendSectionTitleWithDetails\(/],
+  ['city-build-list', /\brenderBuildList\(/],
+  ['city-build-list-rival', /\brenderBuildList\(/],
+  ['new-game-flow', /\bshowNewGameFlow\(/],
+]);
+const staleSceneIds = new Set((exceptions.stale ?? []).map((e) => e.scene));
+for (const [sceneId, probe] of STALE_REFRESH_PROBES) {
+  if (staleSceneIds.has(sceneId) && probe.test(REFRESH_TRANSLATED)) {
+    fail(`${sceneId}: main.ts odświeża moduł w refreshTranslatedViews, a wyjątki „stale” nadal istnieją — usuń wyjątki i ustaw appWiring (K3)`);
   }
 }
 

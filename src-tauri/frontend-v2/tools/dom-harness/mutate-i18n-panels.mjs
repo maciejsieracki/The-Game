@@ -16,6 +16,8 @@
  *   M5 wpięcie aplikacji usunięte  — src/main.ts: usunięte `refreshSessionView();` z refreshTranslatedViews (sprawdzane statycznie).
  *   M6 tekst na sztywno w prawdziwym module cityPanel — src/ui/cityPanel/k08b-rail.ts: stopka „Wróć na mapę” jako literał PL
  *                                    (scena city-exit-footer; w EN po odczycie zostaje polski tekst bez wyjątku).
+ *   M7 wpięcie odświeżania przy wyjątku „stale” — src/main.ts: refreshTranslatedViews wywołuje renderBuildList (wzorzec
+ *                                    STALE_REFRESH_PROBES dla city-build-list); wyjątki „stale” tej sceny nadal istnieją → czerwień (K3, zarzut 2).
  * Kopia zawiera: src/, wejście i katalog statyczny harnessu, rust-port/engine/data/ui-params.json, locales/.
  */
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -74,6 +76,13 @@ const MUTATIONS = [
     // Kontekst `data-city-exit` odróżnia stopkę od identycznej linii w renderCivMapChrome (druga podmiana trafiałaby 2×).
     from: "data-city-exit title=\"${t('k08b-rail-wroc-na-mape-swiata')}\">` +\n    `<span class=\"civ-v-exit-ic\">${cityPanelBrandIcon('menu-exit', 24)}</span>` +\n    `<span>${t('k08b-rail-wroc-na-mape')}</span>` +\n",
     to: "data-city-exit title=\"${t('k08b-rail-wroc-na-mape-swiata')}\">` +\n    `<span class=\"civ-v-exit-ic\">${cityPanelBrandIcon('menu-exit', 24)}</span>` +\n    `<span>Wróć na mapę</span>` +\n",
+  },
+  {
+    id: 'M7',
+    title: 'wpięcie odświeżania w main.ts przy wyjątkach „stale” (renderBuildList w refreshTranslatedViews)',
+    file: 'src/main.ts',
+    from: '    startLanguageSwitch.refresh();\n',
+    to: '    startLanguageSwitch.refresh();\n    renderBuildList(document.body, null, null, null);\n',
   },
 ];
 

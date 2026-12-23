@@ -135,6 +135,86 @@
       "scene": "city-section-title",
       "text": "aria-label: Pokaż szczegóły sekcji",
       "reason": "Nagłówek sekcji z przyciskiem „i szczegóły” (appendSectionTitleWithDetails, ui/cityPanel/k08b-title.ts) czyta teksty przy renderze i nie jest subskrybowany do onLanguageChange; main.ts nie odświeża panelu miasta po zmianie języka (w main.ts brak wpięcia dla cityPanel), więc polski tekst zostaje do następnego renderu sekcji. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list",
+      "text": "Dostępne do budowy",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list",
+      "text": "Podgląd badań",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list",
+      "text": "(brak budynków — zbadaj technologie)",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list",
+      "text": "aria-label: Podgląd badań — cała epoka na dole listy",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list-rival",
+      "text": "Dostępne do budowy",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list-rival",
+      "text": "Podgląd badań",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list-rival",
+      "text": "Miasto rywala — budowa niedostępna (podgląd).",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "city-build-list-rival",
+      "text": "aria-label: Podgląd badań — cała epoka na dole listy",
+      "reason": "Lista budowy (renderBuildList, src/ui/cityPanel/k06b-kolejki.ts) czyta teksty przy każdym renderze (mount.innerHTML = ''). Żadna warstwa aplikacji nie subskrybuje panelu miasta do onLanguageChange: jedyna subskrypcja to main.ts refreshTranslatedViews, która nie obejmuje tego modułu. Kandydat do poz. 12/13 (wiring odświeżenia panelu miasta), nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "← Menu główne",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Kreator Nowej Gry",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Epoka",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Cywilizacja",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Ustawienia",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "NOWA GRA",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Gra cywilizacyjna 4X • alfa v0.9 • Kamień, Brąz & Żelazo",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "new-game-flow",
+      "text": "Rozpocznij konfigurację →",
+      "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
     }
   ],
   "untranslated": []
