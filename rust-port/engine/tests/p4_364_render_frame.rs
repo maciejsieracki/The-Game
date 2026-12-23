@@ -1930,12 +1930,13 @@ fn zloza_ramki_wedlug_epoki_startu() {
             frames.push(f);
         }
     }
-    // Poza `zloze` ramki roznych epok maja te same heksy.
+    // Poza `zloze`/`zloze_ukryte` ramki roznych epok maja te same heksy.
     let strip = |f: &RenderLayersDto| -> Vec<vm::HexDynDto> {
         f.hex_state
             .iter()
             .map(|d| vm::HexDynDto {
                 zloze: None,
+                zloze_ukryte: None,
                 ..d.clone()
             })
             .collect()
@@ -1943,6 +1944,72 @@ fn zloza_ramki_wedlug_epoki_startu() {
     for f in &frames[1..] {
         assert_eq!(strip(f), strip(&frames[0]));
     }
+}
+
+/// `zlozeUkryte` = web `hexHiddenDepositHint` (`resource-access.ts:109-117`): tresci przepisane z pinu recznie.
+fn expected_hints(era: i64) -> Vec<Option<String>> {
+    const MIEDZ: &str = "Ruda miedzi — ukryte (widoczne od epoki Brąz)";
+    const CYNA: &str = "Ruda cyny — ukryte (widoczne od epoki Brąz)";
+    const ZELAZO: &str = "Ruda żelaza — ukryte (widoczne od epoki Żelazo)";
+    // Web: wegiel nigdy nie jest widoczny, a `zlozeMinEra = 1` daje mimo to nazwe pierwszej epoki.
+    const WEGIEL: &str = "Węgiel — ukryte (widoczne od epoki Kamień)";
+    let braz = era < 2;
+    [
+        braz.then_some(MIEDZ),
+        braz.then_some(MIEDZ),
+        braz.then_some(CYNA),
+        (era < 3).then_some(ZELAZO),
+        None,
+        None,
+        Some(WEGIEL),
+        None,
+    ]
+    .map(|h| h.map(str::to_owned))
+    .to_vec()
+}
+
+fn hints_of(state: &PlayableState, hex_state: &[vm::HexDynDto]) -> Vec<Option<String>> {
+    let width = usize::from(state.map.width);
+    let own: Vec<usize> = state
+        .map
+        .features
+        .hexes
+        .iter()
+        .map(|f| usize::from(f.position.y()) * width + usize::from(f.position.x()))
+        .collect();
+    for (i, d) in hex_state.iter().enumerate() {
+        assert!(own.contains(&i) || d.zloze_ukryte.is_none(), "heks {i}");
+        assert!(d.zloze.is_none() || d.zloze_ukryte.is_none(), "heks {i}");
+    }
+    own.iter()
+        .map(|&i| hex_state[i].zloze_ukryte.clone())
+        .collect()
+}
+
+#[test]
+fn ukryte_zloze_niesie_podpowiedz_webu() {
+    for (epoch_id, era) in [("kamien", 1), ("braz", 2), ("zelazo", 3)] {
+        let state = deposit_state(epoch_id);
+        let f = frame_ui(&state, HUMAN, &RenderUiParams::default());
+        assert_eq!(
+            hints_of(&state, &f.hex_state),
+            expected_hints(era),
+            "{epoch_id}"
+        );
+    }
+    // `zlozeMinEra` heksa decyduje tez o tresci; epoka bez nazwy = galaz `epoki N`.
+    let mut state = deposit_state("kamien");
+    state.map.features.hexes[0].deposit_min_era = Some(3);
+    state.map.features.hexes[1].deposit_min_era = Some(4);
+    let f = frame_ui(&state, HUMAN, &RenderUiParams::default());
+    let hints = hints_of(&state, &f.hex_state);
+    assert_eq!(
+        hints[..2],
+        [
+            Some("Ruda miedzi — ukryte (widoczne od epoki Żelazo)".to_owned()),
+            Some("Ruda miedzi — ukryte (widoczne od epoki epoki 4)".to_owned()),
+        ]
+    );
 }
 
 /// Stan nie niesie epok per wlasciciel (`owner_era_facts`: kazdy = epoka startu), wiec rozne epoki fotelow
@@ -1965,4 +2032,12 @@ fn dwaj_gracze_w_roznych_epokach_widza_rozne_zloza() {
     assert_eq!(seen(human), expected_deposits(3));
     assert_eq!(seen(ai), expected_deposits(2));
     assert_ne!(seen(human), seen(ai));
+    let hints = |viewer| {
+        hints_of(
+            &state,
+            &viewer_hex_state(&state, &facts, viewer).expect("hexState"),
+        )
+    };
+    assert_eq!(hints(human), expected_hints(3));
+    assert_eq!(hints(ai), expected_hints(2));
 }

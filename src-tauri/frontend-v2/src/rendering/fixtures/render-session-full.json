@@ -41,7 +41,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -52,7 +53,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -63,7 +65,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -74,7 +77,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -85,7 +89,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -96,7 +101,8 @@
         "ulepszenia": null,
         "ulepszenie": "droga_brukowana",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -107,7 +113,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -118,7 +125,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -129,7 +137,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": true,
@@ -140,7 +149,8 @@
         "ulepszenia": [],
         "ulepszenie": "brak",
         "villagePresent": true,
-        "zloze": "zelazo"
+        "zloze": "zelazo",
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -154,7 +164,8 @@
         ],
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -165,7 +176,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": "Ruda żelaza — ukryte (widoczne od epoki Żelazo)"
       },
       {
         "coveringImprovement": false,
@@ -176,7 +188,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -187,7 +200,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -198,7 +212,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -209,7 +224,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -220,7 +236,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -231,7 +248,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -242,7 +260,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -253,7 +272,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -264,7 +284,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -275,7 +296,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -286,7 +308,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -297,7 +320,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       }
     ],
     "overlays": {

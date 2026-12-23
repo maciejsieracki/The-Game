@@ -169,6 +169,15 @@ fn zloza_metali_pojawiaja_sie_z_epoka_na_tej_samej_mapie() {
         let shown = dto_deposits(map, frame);
         assert_eq!(shown, expected(&raw, *era), "epoka {era}: hexState.zloze");
         assert!(!shown.contains_key(&coal), "epoka {era}: wegiel nigdy");
+        // Kazde ukryte zloze ma podpowiedz dla panelu kafla, widoczne i brak zloza nie.
+        for (h, d) in map.hexes.iter().zip(&frame.hex_state) {
+            let key = (h.coord.q, h.coord.r);
+            assert_eq!(
+                d.zloze_ukryte.is_some(),
+                raw.contains_key(&key) && !shown.contains_key(&key),
+                "epoka {era}: podpowiedz na {key:?}"
+            );
+        }
         // Renderer: heks, ktorego jedynym zlozem jest ukryte `zloze`, nie dostaje nakladki; widoczne tak.
         let drawn = overlays(map, frame);
         for (h, d) in map.hexes.iter().zip(&frame.hex_state) {
@@ -185,7 +194,7 @@ fn zloza_metali_pojawiaja_sie_z_epoka_na_tej_samej_mapie() {
         }
     }
 
-    // Zmiana epoki zmienia TYLKO `zloze`, i tylko na heksach zloz, ktore sie odslaniaja.
+    // Zmiana epoki zmienia TYLKO `zloze` (i gasi jego podpowiedz), i tylko na heksach zloz, ktore sie odslaniaja.
     for pair in frames.windows(2) {
         let ((_, map_a, a), (era_b, map_b, b)) = (&pair[0], &pair[1]);
         assert_eq!(map_a, map_b, "ta sama mapa");
@@ -198,6 +207,8 @@ fn zloza_metali_pojawiaja_sie_z_epoka_na_tej_samej_mapie() {
             let coord = map_a.hexes[i].coord;
             let mut same = y.clone();
             same.zloze = None;
+            assert!(x.zloze_ukryte.is_some() && y.zloze_ukryte.is_none());
+            same.zloze_ukryte.clone_from(&x.zloze_ukryte);
             assert_eq!(*x, same, "epoka {era_b}: inne pole niz zloze zmienione");
             assert_eq!(y.zloze.as_ref(), raw.get(&(coord.q, coord.r)));
         }

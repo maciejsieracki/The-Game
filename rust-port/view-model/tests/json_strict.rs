@@ -25,12 +25,13 @@ use std::collections::{BTreeMap, BTreeSet};
 /// tuple (an array directly in an array, e.g. `yields: [[hex, yield]]`), where
 /// the position is kept. The `$.…` paths hold for the dynamic layers too
 /// (`L$.…`, except `map`).
-const NULLABLE: [(&str, &str); 29] = [
+const NULLABLE: [(&str, &str); 30] = [
     ("$", "battle"),
     ("$.map.rivers[*]", "kind"),
     ("$.hexState[*]", "ulepszenia"),
     ("$.hexState[*]", "improvementKey"),
     ("$.hexState[*]", "zloze"),
+    ("$.hexState[*]", "zlozeUkryte"),
     ("$.owners[*]", "ringHex"),
     ("$.owners[*]", "displayName"),
     ("$.owners[*]", "mapOutlineKind"),
