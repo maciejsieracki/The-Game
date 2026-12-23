@@ -30,3 +30,11 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; progi bez zmian; bez gra/, src-tauri i engine; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji.
 ## ŚRODOWISKO
 Równolegle działają dwa inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-clay, nie zmieniaj cudzych katalogów ani procesów. Duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+## RUNDA 2 (kontrolna po scaleniu), dopisana 2026-12-23
+Wyzwalacz: kolej na ten temat w kolejce scaleń scen. Scalenie 306cc9b80d46707a761482776877b22849d860aa zawiera D1-5 (4 nowe sceny), D1-8 (checkDrawOrder), D1-24, D1-25+36, SCENA-STREFY. Konflikty rozwiązane przez zachowanie obu stron; small_objects jest na końcu list; powtórzona nazwa union_box rozdzielona (batches_box). Baza rundy: 306cc9b80d46707a761482776877b22849d860aa.
+Kryteria rundy 2 (kryteria rundy 1 obowiązują nadal):
+R2-1. small_objects przechodzi w medium i high razem z checkDrawOrder; każdy obiekt pominięty osobno (WEB_COMPARE_DROP_INDEX) daje FAIL z ROI. Jeśli DROP_INDEX wymaga webOnlyAllowed, dopisz go do CHANGED_OBJECTS_ENV; jeśli nie, uzasadnij pomiarem.
+R2-2. README, komentarze yml, nagłówki testu i run.sh zgodne ze stanem: 43 sceny w obu jakościach. Zdanie README o różnicach przy odległości 0.6 doprecyzowane: 3 z 10 px leżą na obrysie miedzi (uwaga FC rundy 1).
+R2-3. Bez regresji: run.sh all medium i all high rc=0 (po 43 sceny), check-reference.sh, komplet bramek z rundy 1.
+Allowlista jak w rundzie 1.
