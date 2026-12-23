@@ -4,7 +4,7 @@ STATUS: PASS-WITH-NOTES
 DOMAIN: INFRA
 TEMAT: R-CLAUDE-D5-I18N-PARITY-CI-20261223
 GOAL: każdy test frontendu z repo, w tym i18n-parity, oraz `npm run check` działają w CI; nowy plik testu wchodzi do CI bez ręcznego dopisywania.
-ZMIANY/COMMIT: commit na gałęzi `claude-wip/d5-parity-ci` (worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-parity-ci`, parent `e56d10cba`). Allowlista tej rundy: `.github/workflows/frontend-v2.yml` (krok „Testy frontend-v2”: dodany `shell: bash`, poprawiony komentarz w linii 81) oraz nowy plik `runs/.../22-operator-r4.md`. Kod testów, `package.json`, `tools/`, `locales/`, `gra/`, Rust: bez zmian. SHA: pole `commit` wyniku. Nieśledzone `11-`, `13-`, `15-`, `19-`, `21-` nie wchodzą do commita.
+ZMIANY/COMMIT: commit na gałęzi `claude-wip/d5-parity-ci` (worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-parity-ci`, parent `e56d10cba`). Allowlista tej rundy: `.github/workflows/frontend-v2.yml` (krok „Testy frontend-v2”: dodany `shell: bash`, poprawiony komentarz w linii 82) oraz nowy plik `runs/.../22-operator-r4.md`. Kod testów, `package.json`, `tools/`, `locales/`, `gra/`, Rust: bez zmian. SHA: pole `commit` wyniku. Nieśledzone `11-`, `13-`, `15-`, `19-`, `21-` nie wchodzą do commita.
 
 ## Poprawka wg ustalenia 1 Final Control r3 (`frontend-v2.yml:79–89`)
 
@@ -12,7 +12,7 @@ Diagnoza FC potwierdzona: krok „Testy frontend-v2” nie miał `shell:`, więc
 
 Zmiany w pliku:
 - dodano `shell: bash` (linia 80), wzór jak krok pinów (linia 66); `shell: bash` daje `bash --noprofile --norc -eo pipefail {0}`;
-- komentarz linia 81 poprawiony: `# shell: bash = bash --noprofile --norc -eo pipefail {0}: blad find (brak src/ lub tools/) przerywa krok; pusty wynik tez.`
+- komentarz linia 82 poprawiony: `# shell: bash = bash --noprofile --norc -eo pipefail {0}: blad find (brak src/ lub tools/) przerywa krok; pusty wynik tez.`
 
 Diff: 2 linie dodane, 1 zmieniona (`git diff --check` rc=0).
 
@@ -54,5 +54,6 @@ Katalog z `src/` obecnym (szczęśliwa ścieżka, `shell: bash`): `Testy: 3 plik
 Brak blokad technicznych. K6 wymaga pushu i rerunu CI przez dział.
 
 RUNDY: 4/5. Po tej rundzie pozostaje runda 5/5 (ostatnia). Jeśli Final Control r4 wyda FAIL, runda 5/5 jest ostatnia; po niej LIMIT-5-EXCEEDED.
-NASTĘPNY KROK: Evaluator r4, potem Final Control r4 sprawdza wyłącznie zmieniony krok (linie 79–89), komentarz linia 81 i reprodukcję w obu powłokach. Integracja orkiestratora dopiero po PASS.
+NASTĘPNY KROK: Evaluator r4, potem Final Control r4 sprawdza wyłącznie zmieniony krok (linie 79–89), komentarz linia 82 i reprodukcję w obu powłokach. Integracja orkiestratora dopiero po PASS.
 DEPLOY/PUSH: NIE WYKONANO
+- Korekta numeracji (obrona r4, zarzut 1 Evaluatora r4): komentarz `shell: bash = bash --noprofile --norc -eo pipefail {0}` jest w linii 82 `.github/workflows/frontend-v2.yml` (linia 81 to `run: |`). Powyżej poprawiono odwołania 81 → 82. Treść commita c987a895 nadal podaje „linia 81” i nie jest przepisywana (bez zmiany historii); korekta jest w tym raporcie i w commicie obrony r4. Kod bez zmian.
