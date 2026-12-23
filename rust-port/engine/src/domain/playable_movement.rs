@@ -593,6 +593,9 @@ pub enum MarchSegmentOutcome {
     /// Stos przesuniety na koniec odcinka (`:44097-44107`).
     Moved {
         to: PositionDto,
+        /// R-CLAUDE-R3D-RUCH-SCIEZKA-20261223: web `movePath` odcinka (`main.ts:31542`,
+        /// `startAnimatedMove(u, result.movePath, ...)`): heksy po starcie, cel ostatni.
+        path: Vec<PositionDto>,
         cost: f64,
         arrived: bool,
         stop_reason: Option<PlayableMarchStopReason>,
@@ -765,6 +768,7 @@ pub fn execute_march_segment_for_unit(
     }
     MarchSegmentOutcome::Moved {
         to,
+        path: move_path.iter().copied().map(position_of).collect(),
         cost,
         arrived,
         stop_reason: reason,
