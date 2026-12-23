@@ -50,7 +50,7 @@ Skrypty w katalogu danych `tests/p6_d4_civ_capacity_data/`:
 
 Zakres pomiaru: tylko Malenki, 30%, seedy 1–3, oba typy. Mały i pozostałe udziały nie były sprawdzane tym testem. Poniższe uzasadnienie jest z kodu, a nie z pomiaru, i dotyczy wszystkich rozmiarów i udziałów.
 
-Uzasadnienie w kodzie: `pass_villages` (generate.rs:1039–1057) czyta stan tylko niezmiennie i zwraca `villages` osobno (wywołanie przed `pass_final_gates`: generate.rs:835–837); `GeneratedMap` powstaje z `hexes` (`hex_record_to_generated_map`), a `pass_final_gates` nie dostaje wiosek. Liczniki wpływają więc tylko na wioski, a te nie wchodzą do mapy używanej w pomiarze. Mapa liczona raz na seed (z domyślnymi licznikami), kombinacje zadań idą do rozmieszczenia osobno.
+Uzasadnienie w kodzie: `pass_villages` (generate.rs:1039–1092, cała funkcja) czyta stan tylko niezmiennie i zwraca `villages` osobno (wywołanie przed `pass_final_gates`: generate.rs:835–836); `GeneratedMap` powstaje z `hexes` (`hex_record_to_generated_map`), a `pass_final_gates` nie dostaje wiosek. Liczniki wpływają więc tylko na wioski, a te nie wchodzą do mapy używanej w pomiarze. Mapa liczona raz na seed (z domyślnymi licznikami), kombinacje zadań idą do rozmieszczenia osobno.
 
 ## Mały kontynenty (krok 2): czasy i przerwania
 
@@ -82,9 +82,9 @@ Liczba map rundy 2 powyżej 60 s: 35 (w tym 9 przerwanych limitem).
 
 Poza rundą 2: w danych rundy 1 (gen 1, FAITHFUL) jest 89 map powyżej 60 s (Malenki 60–80%, Mały wyspy 60–80%, Standardowy). Listę tych map ma `mapy-czas-generacji.csv` (kolumna gen = 1).
 
-Skrajne wartości rundy 1 (gen 1, FAITHFUL), wejście do pozycji 15: Malenki kontynenty 60%, seed 19: 1197,8 s; Malenki kontynenty 80%, seed 15: 928,1 s; Malenki kontynenty 60%, seed 2: 831,0 s. Mediana FAITHFUL dla Malenkiego (120 map): 4,6 s. Powtórka Evaluatora: Malenki kontynenty 70%, seed 9, gen 1 dała te same pola wyniku (36/36), a czas spadł z 804 s (CSV) do 439 s (o 45%). Ta sama mapa ma więc różny czas między przebiegami, co wskazuje na obciążenie maszyny jako co najmniej część czasu. Nie ustalono, czy wartości 800–1200 s wynikają wyłącznie z obciążenia, czy także z generatora FAITHFUL: nie ma pomiaru na nieobciążonej maszynie.
+Skrajne wartości rundy 1 (gen 1, FAITHFUL), wejście do pozycji 15: Malenki kontynenty 60%, seed 19: 1197,8 s; Standardowy kontynenty 50%, seed 5: 1045,1 s; Malenki kontynenty 80%, seed 15: 928,1 s; Malenki kontynenty 60%, seed 2: 831,0 s. Mediana FAITHFUL dla Malenkiego (120 map): 4,6 s. Powtórka Evaluatora: Malenki kontynenty 70%, seed 9, gen 1 dała te same pola wyniku (36/36), a czas spadł z 804 s (CSV) do 439 s (o 45%). Powtórka Final Control: ta sama mapa (Malenki kontynenty 70%, seed 9, gen 1), pola wyniku identyczne z CSV, czas 536,2 s (CSV: 804,1 s), obciążenie maszyny 4–5. Zmienność między przebiegami; przyczyna nieustalona. Nie zmierzono, czy wartości 800–1200 s wynikają z obciążenia, czy także z generatora FAITHFUL: brak pomiaru na nieobciążonej maszynie.
 
-Czasy zostały zmierzone na maszynie współdzielonej (średnie obciążenie 3–6 przy 4 rdzeniach), więc są zawyżone o nieznany czynnik. Czasu webowego nie zmierzono: NIE_ZMIERZONO (nie uruchamiano generatora z gra/, ani na 1–2 seedach).
+Czasy zostały zmierzone na maszynie współdzielonej (średnie obciążenie 3–6 przy 4 rdzeniach). Ta sama mapa daje różne czasy w kolejnych przebiegach (zmienność między przebiegami; przyczyna nieustalona), więc pojedynczy pomiar czasu nie jest miarą stałą. Czasu webowego nie zmierzono: NIE_ZMIERZONO (nie uruchamiano generatora z gra/, ani na 1–2 seedach).
 
 ## Dane i tabela (kroki 3–4)
 
