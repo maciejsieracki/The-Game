@@ -29,12 +29,20 @@ concurrency:
 # A Windows job (DX12/WARP adapter) is intentionally NOT part of this scaffold;
 # it belongs to the embedding spike RR-T1 and needs owner authorization, like
 # the Windows job of rust-engine.yml.
+# The gpu test steps run with --test-threads=1 and --no-fail-fast (R3,
+# R-CLAUDE-D5-ENV-VULKAN-20261223).  Run 51294381557: linux attempt 1 (job
+# 158453347046) died with SIGSEGV in tests/gpu_units.rs, attempt 2 (job
+# 158469999396) with SIGSEGV in tests/gpu_battle.rs; both while several tests
+# of one binary ran in parallel on lavapipe (Mesa 26.2.4, LLVM 22.1.2).  The
+# msrv job passed in both attempts.  The crash was not reproduced locally
+# (Mesa 25.2.8); serial tests are a mitigation, not a proven fix.  A crash
+# fails the step and is not retried.
 jobs:
   linux:
     name: Format, clippy and tests (no GPU)
     runs-on: ubuntu-latest
-    # 30 (was 20): CI baseline ~13 min + apt ~1 min + full gpu tests on
-    # lavapipe 312-331 s = ~20 min, i.e. at the old limit (R2-1, K5).
+    # 30 (was 20): CI baseline ~13.5 min + apt ~1 min + serial gpu tests
+    # 379 s locally (R3-4) = ~21 min at most, inside the 30 min limit.
     timeout-minutes: 30
     defaults:
       run:
@@ -69,10 +77,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1
 
-      - name: Tests (feature gpu, on lavapipe; SKIPPED without adapter fails)
+      - name: Tests (feature gpu, on lavapipe, serial; SKIPPED without adapter fails)
         run: |
-          set -o pipefail
-          cargo test --locked --all-targets --features gpu 2>&1 | tee "$RUNNER_TEMP/gpu-tests.log"
+          set -eo pipefail
+          cargo test --locked --all-targets --features gpu --no-fail-fast -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu-tests.log"
           if grep -qE 'SKIPPED.*no GPU adapter' "$RUNNER_TEMP/gpu-tests.log"; then
             echo "::error::gpu tests skipped: no wgpu adapter (lavapipe missing)"
             exit 1
@@ -81,7 +89,9 @@ jobs:
   msrv:
     name: MSRV 1.87 build and tests (feature gpu)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 25 (was 20): baseline 6 min 16 s - 8 min 24 s + apt ~1 min + serial gpu
+    # tests 379 s locally = up to ~15.7 min; 20 min left 4.3 min (< 5, R2-1 rule).
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: rust-port/renderer
@@ -101,10 +111,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1
 
-      - name: Tests on MSRV with the committed lock (gpu on lavapipe; SKIPPED fails)
+      - name: Tests on MSRV with the committed lock (gpu on lavapipe, serial; SKIPPED or crash fails)
         run: |
-          set -o pipefail
-          cargo test --locked --all-targets --features gpu 2>&1 | tee "$RUNNER_TEMP/gpu-tests.log"
+          set -eo pipefail
+          cargo test --locked --all-targets --features gpu --no-fail-fast -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/gpu-tests.log"
           if grep -qE 'SKIPPED.*no GPU adapter' "$RUNNER_TEMP/gpu-tests.log"; then
             echo "::error::gpu tests skipped: no wgpu adapter (lavapipe missing)"
             exit 1
