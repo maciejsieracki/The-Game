@@ -35,3 +35,28 @@ Zakaz przyjęcia, że okno 3D pokazuje lub ukrywa złoże, bez prześledzenia ś
 Konkretny defekt i poprawka, to samo ID i ta sama gałąź; po 5 rundach LIMIT-5-EXCEEDED.
 ## GRANICE
 R-PROC-AUTOBOT.md §9. Bez pushu, merge, PR i deployu.
+
+---
+
+# RUNDA 3/5 (dopisek działu D3, 2026-12-23): korekta z decyzji orkiestratora
+WYZWALACZ: runda 2 skończyła się DECISION_REQUIRED (allowlista). Orkiestrator wybrał wariant A i rozstrzygnął hot-seat.
+STAN WYJŚCIOWY: kod rund 1 i 2 na gałęzi roboczej (291c973a9, 5aae5fa60); raporty 10, 11, 13, 14 w runs/<ID>/.
+
+## KOREKTY (nadpisują część pierwszą)
+1. ALLOWLISTA rozszerzona o src-tauri/frontend-v2/src/ui/hexInfoPanel.ts i src-tauri/frontend-v2/src/ui/hexInfoPanel.test.mjs. Dopuszczony jest też jednowierszowy `zloze_ukryte: None` w rust-port/renderer/src/session_map/mod.rs (domyślny heks, bez niego crate się nie kompiluje).
+2. HOT-SEAT, zmiana kryterium 3: obowiązuje parytet z webem. Widoczność złóż i podpowiedź liczy się z epoki FOTELA GŁÓWNEGO (web `player.era`, owner 0, main.ts:13713, :13771; switchActiveHuman jej nie zmienia), nie z epoki patrzącego gracza. Zdanie „Dwaj gracze w różnych epokach widzą różnie” jest NIEWAŻNE.
+   Nowe brzmienie: przy różnych epokach foteli każdy patrzący widzi ten sam zestaw złóż, wynikający z epoki fotela głównego.
+   Ustal z kodu, jak silnik wskazuje fotel główny (nie zakładaj numeru bez linii), i opisz przypadek, gdy fotel główny nie istnieje lub odpadł.
+3. GOAL czytaj: „...które web pokazuje na mapie”, czyli według epoki fotela głównego. Pozostałe kryteria bez zmian.
+
+## ZADANIE RUNDY 3
+- Wiersz podpowiedzi w panelu kafla według łatki z raportu 14, z testem (ukryte złoże: tekst z silnika; pełna mgła: nic).
+- `zloze` i `zlozeUkryte` z jednej, tej samej epoki (fotela głównego); przerobiony test dwóch foteli, który czerwienieje po powrocie do epoki patrzącego.
+- Komentarze i nazwy (np. mówiące o epoce patrzącego) zgodne z nową regułą.
+- Lama (uwaga z raportu 14): sprawdź, czy heks z nakładką lamy może mieć ukryty metal; jeśli web pomija tam podpowiedź, a port ją daje, napraw w granicach allowlisty albo opisz z dowodem.
+
+## BRAMKI RUNDY 3
+Jak w części pierwszej oraz front: renderPayload.test.mjs, hexInfoPanel.test.mjs, pełny zestaw testów frontend-v2, tsc, npm run check; src-tauri --lib z rozmiarem DTO.
+PRZED FINAL CONTROL: `git fetch origin rust-port-wip/civ3-claude-20261220` i `git merge-tree --write-tree HEAD FETCH_HEAD`: wynik (SHA wip, lista konfliktów) w raporcie Operatora i Evaluatora; Final Control powtarza pomiar sam.
+PLIKI POMOCNICZE: tylko nazwy `zloza-era-*` w scratchDir; mutacje cofaj z kopii pliku.
+Wariant z wysyłaniem samej epoki zamiast gotowego tekstu jest poza tym tematem (D3-24).
