@@ -20,7 +20,7 @@ Legenda klas: (a) identyfikator lub wartość wewnętrzna (także nieczytana), (
    - Grupa (c) jest pusta. Dowody w sekcji K7 (162 klucze `t('ng-…')` w pliku mają tłumaczenie EN; 9 par katalog-wartość używanych w `settingOptionText` ma tłumaczenie EN; etykiety `ng-distance-*` mają EN).
    - Wariant A z DECYZJI-1 jest zgodny z dispatchem po uzupełnieniu tabeli. Wpisy `i18n-visible-text.allow.json` NIE zmieniano (zakaz podnoszenia wyłączeń nie jest naruszony, bo ta runda nic nie dopisuje).
 
-3. PRZYJMUJĘ — 467 wpisów onlyPort `newGameFlow.ts` zliczono skryptem (klasyfikacja regułowa, priorytet reguł, każdy wpis = dokładnie jedna klasa). Suma 467 = 467 (`wejście 467`). Wynik w sekcji K3. Dwie klasy (LOGIKA-port 73, LOGIKA-web 49) to pozostałość bez indywidualnego uzasadnienia linia po linii — jest to podane jawnie w K3 jako otwarta pozycja, nie jako uzasadnienie.
+3. PRZYJMUJĘ (korekta r2: patrz K3) — 467 wpisów onlyPort `newGameFlow.ts` zliczono skryptem (klasyfikacja regułowa, priorytet reguł, każdy wpis = dokładnie jedna klasa). Suma 467 = 467 (`wejście 467`). Wynik w sekcji K3. W r2 każda z 122 linii LOGIKA ma klasę z konkretnym uzasadnieniem (K3); pozycja otwarta z r1 jest zamknięta.
 
 4. PRZYJMUJĘ — `tools/repin-ui3-manifest.json` → `overlayDomPorts.files[].reason` = `{tekst, klasy}` dla każdego z 14 plików; `klasy` = liczby linii per klasa, suma = `onlyPortCount` (łącznie 287). Bramka: `verify-repin-ui3-copies.mjs:386-394` — UZASADNIENIE (brak pola, klasy nieujemne całkowite, suma klas = onlyPortCount); testy M6 i M7. Tabela per plik w sekcji K4.
 
@@ -162,31 +162,49 @@ Podsumowanie:
 
 Uwaga do kolumny onlyPort: 287 = suma 14 plików overlayDomPorts (sekcja K4); 467 = newGameFlow; 5 = siegeMapPanel; pozostałe porty portDomUI3B mają 0.
 
-## K3 — newGameFlow.ts: onlyPort przed i po
+## K3 — newGameFlow.ts: onlyPort przed i po (korekta r2)
 
 - PRZED (e311a87da): onlyPort = 697 (+445, −252), onlyWeb = 0.
-- PO (b8866985d, bez zmian w tej rundzie): onlyPort = 467 (+330, −137), onlyWeb = 0, `onlyPortCount` = 467.
-- Pochodzenie zmiany 697 → 467 (rozbicia 294/64 z 10-operator-r1 NIE re-weryfikowano w tej rundzie; nie są potrzebne do zarzutu 3).
+- PO (b8866985d, liczba bez zmian w r2): onlyPort = 467 (+330, −137), onlyWeb = 0, `onlyPortCount` = 467.
+- Korekta r2 (ustalenia FC 1 i 2): wpis `newGameFlow` w `tools/repin-ui3-manifest.json` ma teraz `onlyPortKlasa` (467 klas, ta sama kolejność co `onlyPort`) i `onlyPortUzasadnienia` (konkretny powód dla każdej użytej klasy). Bramka `verify-repin-ui3-copies.mjs` (portDomUI3B) wymaga pokrycia wszystkich linii i odrzuca etykietę „pozostałość”; testy M8 i M9 w `verify-repin-ui3-copies.test.mjs` to sprawdzają.
+- Zarzut 3 z r1 („PRZYJMUJĘ”, „zarzuty 1–6 zamknięte”) był za mocny: r1 nie domknęła K3, bo 122 linie LOGIKA miały tylko etykietę „pozostałość”. Ten stan jest skorygowany niniejszą sekcją; w r1 nie było zgodne z K3.
 
-Klasyfikacja 467 wpisów (skrypt `k3-classify2.mjs`, wynik linia po linii `ngf-classes.tsv`, oba w scratchpadzie poza repo). Reguły w kolejności priorytetu; wpis dostaje pierwszą pasującą klasę:
+Klasyfikacja 467 wpisów (wynik linia po linii: `ngf-classes.tsv` w scratchpadzie poza repo; przypisanie klas w manifeście, `apply_k3.py` w scratchpadzie). Klasy `RZ-*` to kandydaci do rejestru, nie uzasadnienia.
 
-| klasa | + | − | razem | powód / reguła |
+| klasa | + | − | razem | uzasadnienie (skrót; pełny tekst w manifeście) |
 |---|---:|---:|---:|---|
-| RZ — RÓŻNICA ZACHOWANIA (pkt 6, pre-existing, do osobnego zgłoszenia) | 0 | 4 | 4 | `GEN_STATUS`/`gen-status`/`'ring'`/`Generowanie świata`/`buildGenVisual` — web renderGenStep, patrz odpowiedź 6 |
-| IMP importy | 5 | 1 | 6 | linie `import …` (tryT, dataText, DTO, newGameQueries) |
-| STRUKT nawiasy/puste | 37 | 1 | 38 | linie złożone wyłącznie z nawiasów, średników, pusta (przesunięcie granic bloków po przepisaniu) |
-| KOMENT komentarze | 18 | 1 | 19 | JSDoc/komentarze adaptacji i notatki DTO |
-| KLUCZE-ng klucze `ng-*` | 17 | 0 | 17 | klucze komunikatów w tablicach/mapach (`t(klucz)` z pętli/Record) |
-| TR-dyn tłumaczenie przy rysowaniu | 28 | 0 | 28 | `t(zmienna)`, `tryT`, `dataText`, `settingOptionText`, `settingLabelText`, `settingDescText` |
-| WRAP łamanie literałów | 3 | 13 | 16 | web wielowierszowy `'…' +` (opisy trudności `row.descs[…]`) vs port jednolinijkowy |
-| DTO-typ typy DTO | 28 | 6 | 34 | interfejsy i pola kontraktu Rust (`NewGameFlowQueryInput`, callbacki) |
-| DOM-adapt konstrukcja DOM | 92 | 57 | 149 | `elText`, `textContent`, `innerHTML`, `escHtml`, `setAttribute` zamiast `el(…, tekst webowy)` |
-| DTO-dane odczyt DTO/Rust | 29 | 5 | 34 | `gameData()`, `preview.*`, `cell.*`, `kolorHex`, `EPOCHS`, `unsupportedStartSetting` |
-| LOGIKA-port logika portu bez odpowiednika 1:1 | 73 | 0 | 73 | POZOSTAŁOŚĆ: przepisana logika DTO (`return`, bloki warunków); nieuzasadniona linia po linii |
-| LOGIKA-web logika webowa bez odpowiednika w porcie | 0 | 49 | 49 | POZOSTAŁOŚĆ: np. `migrateAdvLandFractionFromLegacy` (web: 2 trafienia; port: 0), `syncMapScaleOptions`, webowe `STEP_LABELS`; nieuzasadniona linia po linii |
-| SUMA | 330 | 137 | 467 | = onlyPort (wejście 467) |
+| RZ-renderGenStep | 0 | 4 | 4 | RÓŻNICA ZACHOWANIA (pkt 6): web renderGenStep @2212-2218 dodaje ring, tytuł „Generowanie świata…” i gen-status; port (@2342-2346) nie. Przed tematem. |
+| RZ-migracja-legacy-kandydat | 0 | 6 | 6 | KANDYDAT RZ (ustalenie 2): web `migrateAdvLandFractionFromLegacy` (wywołanie @453, definicja @476-481) bez odpowiednika w porcie. Po migracji web wywołuje `syncAdvLandFromWorldType` bezwarunkowo (@454), więc wynik prawdopodobnie bez zmian; do potwierdzenia przez Evaluatora. Linie `syncAdvLandFromWorldType` (wcięcie 4, @454 i @479) są w jednej klasie, bo identyczny tekst nie rozstrzyga, które wystąpienie czyje. |
+| RZ-latentny-fallback-epok | 3 | 1 | 4 | RÓŻNICA LATENTNA: web wraca do `['kamien','braz','zelazo']` / `'kamien'` (@548-552), port do `[]` / `''`. W `gra/data/civs.json` @9b019a7d8 wszystkie 15 cywilizacji ma niepusty `epokiStartowe`, więc różnica nieosiągalna dla obecnych danych; katalog Rust nie sprawdzony. |
+| RZ-kolejnosc-zapisu-prefs | 0 | 3 | 3 | RÓŻNICA ZAPISU (stan po load() zgodny): web resetuje `landFractionPercent` od razu (@469-473), port po snapshot Rust; web koryguje `selCiv` przed zapisem prefs w epoch click (@1619-1620), port po zapisie. Zapisany plik może być nieaktualny do następnego zapisu. |
+| ADAPT-async-load-web | 0 | 7 | 7 | Wywołania ensure/sync (@42, @70, @98-99, @122, @136, @183) przeniesione do `load()` po `installNewGameQueries`; każdy `render()` idzie przez `load()`. Produkcja zawsze podaje `prepareQueries` (`src/main.ts:450`). |
+| ADAPT-async-flow-port | 15 | 0 | 15 | Nowy przepływ async (port-only, CIV3-08 / P5.7 r2): `render()` → zapytanie Rust → `installNewGameQueries` → ensure/sync → `renderReady`. |
+| ADAPT-async-wyscig-guard | 4 | 0 | 4 | Strażnik generacji po `await` (port-only). |
+| ADAPT-async-blad-ui | 9 | 0 | 9 | Ekran błędu odczytu z Rust z „Ponów” i „Wróć” (port-only). |
+| ADAPT-zapytanie-wejscie | 16 | 0 | 16 | `currentQueryInput` buduje wejście do `newGameQueries` zamiast lokalnych reguł (P5.7-Z4); w tym dodatkowe `return {`. |
+| KONTRAKT-rust-start | 9 | 4 | 13 | ZAMIERZONA adaptacja kontraktu Rust, udokumentowana w komentarzach: podgląd startu niedostępny, hot-seat niedostępny, 3 ustawienia nieobecne w `StartGameParams` (wyłączone w UI), start async z blokadą podwójnego wysłania. |
+| TR-para-klucz-i18n | 0 | 10 | 10 | Ta sama treść PL; web trzyma tekst w tablicy/zmiennej, port klucz `ng-*` tłumaczony przy rysowaniu. Nakładka nie odwraca kluczy w tablicach. |
+| FORM-zapis-ta-sama-wartosc | 7 | 7 | 14 | Ta sama wartość, inny zapis (konkatenacja ↔ template literal); dla liczb i napisów wynik identyczny. |
+| ADAPT-dto-tlumaczenie-wartosci | 1 | 11 | 12 | Przepisane na DTO / `dataText` / `settingOptionText` / `epochName` (wartości PL w danych zostają). |
+| BEZP-dom-helper | 7 | 0 | 7 | Nowe helpery `elText` (textContent) i `escHtml` (escapowanie danych z Rust); wynik tekstowy identyczny dla zwykłego tekstu. |
+| WALIDACJA-kolorHex | 1 | 0 | 1 | ZAMIERZONA walidacja (R-CLAUDE-KOLORHEX-B): różnica tylko dla niepoprawnego `kolorHex`. |
+| GUARD-multizbior-return | 1 | 0 | 1 | Identyczna linia `return;`; port ma o jedno wystąpienie więcej, semantyka bez zmian. |
+| DOM-adapt-konstrukcja | 92 | 57 | 149 | Reguła klasyfikatora (bez zmiany względem r1): konstrukcja DOM. |
+| DTO-typ-kontrakt | 28 | 6 | 34 | Reguła klasyfikatora (bez zmiany): typy i pola kontraktu Rust. |
+| DTO-dane-odczyt | 29 | 5 | 34 | Reguła klasyfikatora (bez zmiany): odczyt danych DTO / Rust. |
+| TR-dyn-tlumaczenie | 28 | 0 | 28 | Reguła klasyfikatora (bez zmiany): tłumaczenie przy rysowaniu. |
+| KLUCZE-ng-klucze | 17 | 0 | 17 | Reguła klasyfikatora (bez zmiany): klucze `ng-*`. |
+| KOMENT-komentarze | 18 | 1 | 19 | Reguła klasyfikatora (bez zmiany): komentarze. |
+| STRUKT-nawiasy-puste | 37 | 1 | 38 | Reguła klasyfikatora (bez zmiany): nawiasy, puste linie. |
+| IMP-importy | 5 | 1 | 6 | Reguła klasyfikatora (bez zmiany): importy. |
+| WRAP-lamanie-literalow | 3 | 13 | 16 | Reguła klasyfikatora (bez zmiany): łamanie literałów. |
+| SUMA | 330 | 137 | 467 | = onlyPort (`onlyPortKlasa`: 467 wpisów) |
 
-Stan: 4+6+38+19+17+28+16+34+149+34+73+49 = 467. Klasy LOGIKA (122 linie) są jawnie opisane jako pozostałość; nie są uzasadnione linia po linii. Pozostałe klasy mają powód regułowy z liczbami.
+Stan: klasy RZ-* razem 17 linii (w tym 4 istniejące `RZ-renderGenStep`); pozostałe 450 linii ma klasę z uzasadnieniem. Liczby `+`/`−` odpowiadają wpisom `onlyPort` (zgodność tabeli z manifestem sprawdzona skryptem).
+
+Ustalenie 2 (FC): `ensureSelCivForEpoch` (web 7 trafień, port 3) i `syncMapScaleOptions` (web 5, port 3) sprawdzone w kodzie. Wywołania web w handlerach (epoka, ustawienia, Dalej, reset) są w porcie pokryte przez `load()` (produkcja z `prepareQueries`). Jedyna różnica kolejności to epoch click (`RZ-kolejnosc-zapisu-prefs`). `migrateAdvLandFractionFromLegacy` jest oznaczona jako kandydat RZ, zgodnie z ustaleniem, z analizą wskazującą brak zmiany wyniku. Kod web i port nie zmieniony; `i18n-visible-text.allow.json` nie zmieniony w tym temacie.
+
+Zgłoszenia rejestru (poza K3, z manifestu `portDomUI3B` @ siegeMapPanel.ts): `RZ-zalozenie-U3B-Z2` (ułamek głodu z DTO, zamknąć przy P6; latentne, bo w `gra/src` nie ma wywołania providera).
 
 ## K4 — bramka wzrostu
 

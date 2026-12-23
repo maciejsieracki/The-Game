@@ -309,6 +309,25 @@ for (const f of man.portDomUI3B ?? []) {
   // K4 (R-CLAUDE-D5-I18N-MANIFEST-2): liczba wyłączeń zapisana jawnie; każda zmiana liczby = czerwień z nazwą pliku.
   // Sprawdzane PRZED gałęzią git (DELTA), żeby bramka działała także przy --no-git / --web-dir.
   if (f.onlyPortCount !== (f.onlyPort ?? []).length) fail(`WYŁĄCZENIA ${f.path} (portDomUI3B): onlyPortCount=${f.onlyPortCount} ≠ wpisów onlyPort ${(f.onlyPort ?? []).length}`);
+  // K3 (R-CLAUDE-D5-I18N-MANIFEST-2 r2): każda linia onlyPort ma klasę (onlyPortKlasa, ta sama kolejność), a każda
+  // użyta klasa ma konkretne uzasadnienie (onlyPortUzasadnienia). Etykieta „pozostałość” nie jest powodem; klasa bez
+  // wpisu w uzasadnieniach albo uzasadnienie nieużywane to błąd.
+  const exc2 = f.onlyPort ?? [];
+  if (exc2.length > 0) {
+    const kl = f.onlyPortKlasa;
+    const ur = f.onlyPortUzasadnienia ?? {};
+    if (!Array.isArray(kl) || kl.length !== exc2.length) {
+      fail(`UZASADNIENIE ${f.path} (portDomUI3B): onlyPortKlasa ma ${Array.isArray(kl) ? kl.length : 0} wpisów, onlyPort ${exc2.length}`);
+    } else {
+      const uzyte = new Set(kl);
+      for (const k of uzyte) {
+        const t = Object.prototype.hasOwnProperty.call(ur, k) ? ur[k] : undefined;
+        if (typeof t !== 'string' || t.trim().length < 40) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa ${k} bez uzasadnienia`);
+        else if (/POZOSTA/i.test(t)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa ${k} ma etykietę „pozostałość” zamiast powodu`);
+      }
+      for (const k of Object.keys(ur)) if (!uzyte.has(k)) fail(`UZASADNIENIE ${f.path} (portDomUI3B): klasa ${k} w uzasadnieniach nie występuje w onlyPortKlasa`);
+    }
+  }
   const web = webSrc(f.src);
   if (!web) continue;
   pdWebB++;

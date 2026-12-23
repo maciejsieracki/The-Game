@@ -215,3 +215,34 @@ test('M7: plik overlayDomPorts bez uzasadnienia czerwieni UZASADNIENIE z nazwą 
     rmSync(ctx.dir, { recursive: true, force: true });
   }
 });
+
+test('M8: linia onlyPort bez klasy (skrócona onlyPortKlasa) czerwieni UZASADNIENIE z nazwą pliku i liczbami', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts').onlyPortKlasa.pop();
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortKlasa ma 466 wpisów, onlyPort 467/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M9: uzasadnienie klasy zastąpione ogólną „pozostałością” czerwieni UZASADNIENIE z nazwą klasy', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      f.onlyPortUzasadnienia['ADAPT-async-flow-port'] = 'POZOSTAŁOŚĆ: logika portu bez odpowiednika linia po linii, bez dodatkowego opisu.';
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts \(portDomUI3B\): klasa ADAPT-async-flow-port ma etykietę „pozostałość” zamiast powodu/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
