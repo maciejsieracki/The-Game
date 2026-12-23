@@ -8,7 +8,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 
 **MODEL dla wszystkich pozycji D1: OPUS, effort LOW (praca 3D).**
 1. MALE-OBIEKTY — (już przydzielone) animals/high SSIM 0.8597 + margines negatywu metals.  ▶ W TOKU 2026-12-23 R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223 (r3, d91f13665)
-2. SFERA-INSTANCJI-CACHE — sfera InstancedMesh liczona raz jak three (computeBoundingSphere), nie co klatkę; obraz bez zmian.
+2. SFERA-INSTANCJI-CACHE — sfera InstancedMesh liczona raz jak three (computeBoundingSphere), nie co klatkę; obraz bez zmian.  ▶ W TOKU 2026-12-23 08 UTC R-CLAUDE-R3D-D1-SFERA-INSTANCJI-CACHE-20261223
 3. HIDE-DECOR-ZRODLO — jeden zbiór ukrytych heksów (frame.rs, session_map/objects.rs, view::solid_hidden_hexes) — po D3-HIDE-DECOR-ULEPSZENIA.
 4. SCENA-MIASTO-WZGORZE — scena web_compare z miastem i cudem na wzgórzu/górze (dowód obrazowy HIDE-DECOR).
 5. SCENY-4 — mgła odkryta (dim), granice kilku państw, jednostka po ruchu (klatka końcowa).
@@ -20,7 +20,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 11. ETYKIETY-SKALA-ZOOM — etykiety/plakietki przy min/max zoomie vs web (sceny z kamerą zoom).
 12. CHMURY-PRESET — chmury w 3 presetach jakości vs web (scena clouds × presety).
 13. WYBRZEZE-PIANA — kształt i kolor wybrzeży/płycizn vs web (ROI coast, high).
-14. SIATKA-HEKSOW — linie siatki heksów (jeśli web je rysuje w 3D) — parytet lub nie dotyczy.
+14. SIATKA-HEKSOW — linie siatki heksów (jeśli web je rysuje w 3D) — parytet lub nie dotyczy.  ▶ W TOKU 2026-12-23 08 UTC R-CLAUDE-R3D-D1-SIATKA-HEKSOW-20261223
 15. PODSWIETLENIE-ZASIEGU-HIGH — dyski zasięgu/ataku w high vs web.
 16. JEDNOSTKI-WARIANTY-ERA — modele jednostek zależne od ery/cywilizacji vs web (scena units-era).
 17. MIASTA-ROZMIAR — modele miast wg populacji/ery vs web (scena cities-size).
@@ -49,10 +49,10 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 16. DOUBLE-CLICK-I-DRAG — przeciąganie mapy i dwuklik jak web (progi z weba).
 17. EKRAN-LADOWANIA-3D — stan ładowania okna 3D (pierwsza klatka) jak web loading.
 18. BLEDY-GPU — obsługa utraty urządzenia GPU (device lost) i fallback do 2D jak web context lost.
-19. ZRZUT-EKRANU — zrzut okna 3D (jeśli web ma screenshot) lub nie dotyczy.
-20. TEST-E2E-OKNA — test integracyjny pętli okna: nowa gra → ruch → koniec tury → klatki bez błędów (bez natywnego uruchamiania).
+19. ZRZUT-EKRANU — zrzut okna 3D (jeśli web ma screenshot) lub nie dotyczy. ✅ ZROBIONE 2026-12-23 FC PASS (nie dotyczy, bez kodu) -fc rust-port-wip/claude-d2-zrzut-ekranu-fc@749cef05d
+20. TEST-E2E-OKNA — test integracyjny pętli okna: nowa gra → ruch → koniec tury → klatki bez błędów (bez natywnego uruchamiania). ▶ W TOKU 2026-12-23 08:18 UTC R-CLAUDE-R3D-D2-TEST-E2E-OKNA-20261223
 21. CAMERAFOCUS-MONTAZ-MAIN — podpięcie cameraFocus i paneli w frontend-v2/src/main.ts (OPUS/low).
-22. CAMERAFOCUS-TEST-CI — cameraFocus.test.mjs w frontend-v2.yml (HAIKU/high). ▶ W TOKU 2026-12-23 08:04 UTC R-CLAUDE-R3D-D2-CAMERAFOCUS-TEST-CI-20261223
+22. CAMERAFOCUS-TEST-CI — cameraFocus.test.mjs w frontend-v2.yml (HAIKU/high). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-camerafocus-ci-fc@078fc3913
 23. KOMENTARZE-ROUTE-CMD — nieaktualne komentarze: runtime.rs:631-633 i lib.rs przy gpu3d_input (OPUS/low).
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
@@ -88,12 +88,12 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 3. M07D — dokończenie M07D.
 4. M07E1 — dokończenie M07E1 (jeśli niedomknięte).
 5. M18 — moduł M18 wg planu.
-6. GENOPTS-GENERATE — pełne genOpts → generate_map (wszystkie opcje z kreatora jak web).
+6. GENOPTS-GENERATE — pełne genOpts → generate_map (wszystkie opcje z kreatora jak web).  ▶ W TOKU 2026-12-23 08:26 UTC R-CLAUDE-D4-GENOPTS-GENERATE-20261223
 7. TERENY-8 — 8 terenów w PlayableTerrain + forest, migracja „Forest” (Q54 / MAPGEN-E1).
 8. RZEKI-ZLOZA-PLONY — wpływ rzek/złóż na plony i ruch jak web (MAPGEN-D2-B).
 9. WIOSKI-ZDEJMOWANIE — zdejmowanie wiosek przy generacji/starcie jak web.
 10. CIV-PM-COUNT — civTypesCount/cityStatesCount przekazane do generatora jak web.
-11. START-HEX — findBestPlayerStartHex wiernie + test seedów.
+11. START-HEX — findBestPlayerStartHex wiernie + test seedów.  ▶ W TOKU 2026-12-23 08:26 UTC R-CLAUDE-D4-START-HEX-20261223
 12. SEED-0 — seed 0 = losowy jak web, deterministyczność pozostałych.
 13. PRZELACZENIE-SESJI — sesja używa wyłącznie wiernego generatora (usunięcie starej ścieżki), sejw round-trip.
 14. MAPA-ZLOTA-SEEDY — test złotych map: 5 seedów × 3 rozmiary — hash mapy = web.
