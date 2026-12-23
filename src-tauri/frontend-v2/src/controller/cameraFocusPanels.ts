@@ -196,12 +196,16 @@ export interface CameraFocusPanelsDeps {
   send(command: FocusCommand): Promise<{ result: { state?: unknown } }>;
   /** `render_session` of the given session, decoded. */
   renderSession(sessionGeneration: number): Promise<RenderSessionSnapshot>;
+  /** Web `endTurnInProgress`. */
+  isTurnEnding(): boolean;
 }
 
 export interface CameraFocusPanels {
   /** Shows the panels of a session; panels of an earlier view are removed first. */
   mount(rendered: RenderSessionSnapshot, selectedUnitId: number | null): void;
   unmount(): void;
+  /** Web `dismissPlayerUnitSelectionIfAny` (`:7138`); needs the 3D window. */
+  dismissSelection(): void;
   /** Texts again after a language change. */
   redraw(): void;
 }
@@ -284,7 +288,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       current.armies.hide(); // `selectPlayerUnit` with `keepListOpen = false`, `:7269`
       return { q: next.position.x, r: next.position.y };
     }),
-    canCycleWithSpace: () => view !== null && !(tabbed && document.activeElement !== document.body),
+    canCycleWithSpace: () => view !== null && !deps.isTurnEnding() && !(tabbed && document.activeElement !== document.body),
     // Panels of these triggers have no data yet.
     capitalHex: none,
     wonderHex: none,
@@ -323,6 +327,17 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       setArmyListSelectedId(selectedUnitId === null ? null : String(selectedUnitId));
     },
     unmount,
+    dismissSelection() {
+      void enqueue(async (current) => {
+        deps.camera.clearSelection();
+        // The 3D window works frame by frame: a Space pressed right after must not find the old selection.
+        for (let i = 0; i < 40; i += 1) {
+          const state = await stateAfter(current, { kind: 'get_state' });
+          if (state?.selectedUnitId == null) return;
+          await new Promise((resolve) => { setTimeout(resolve, 10); });
+        }
+      });
+    },
     redraw() {
       if (!view) return;
       view.minimap.update();

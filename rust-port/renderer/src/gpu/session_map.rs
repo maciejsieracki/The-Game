@@ -231,6 +231,15 @@ pub fn fog_of_war_from_sets(fog: &FogSets, land_reveal: bool) -> FogOfWar {
     }
 }
 
+/// Terrain part of `applyZoomLodDecor`: without `zoomFlags.styledDecor` the
+/// mountain / hill solids and the coast instances are not drawn
+/// (`scene.ts:3364-3396`).
+pub fn retain_terrain_at_zoom(batches: &mut Vec<TerrainBatch>, styled_decor: bool) {
+    if !styled_decor {
+        batches.retain(|b| !b.label.starts_with("solid:") && !b.label.starts_with("coast:"));
+    }
+}
+
 /// Fogged terrain draw list plus the session map objects (see
 /// [`render_session_world_fogged`]): applies the fog to `terrain` and
 /// returns the batches, their stats and `showOceanBackdrop`.
@@ -245,9 +254,7 @@ pub fn session_world_batches(
     terrain.scene.set_decor_hidden(&objects.decor_hidden);
     let show = apply_fog_of_war(&mut terrain.scene, &fow);
     let mut batches = fog_of_war_batches(&terrain.scene, &fow, show);
-    if !styled_decor {
-        batches.retain(|b| !b.label.starts_with("solid:") && !b.label.starts_with("coast:"));
-    }
+    retain_terrain_at_zoom(&mut batches, styled_decor);
     batches.extend(session_object_batches(objects, fog, styled_decor));
     batches.extend(session_sky_batches(terrain));
     let stats = SessionMapStats {

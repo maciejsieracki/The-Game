@@ -215,6 +215,221 @@
       "scene": "new-game-flow",
       "text": "Rozpocznij konfigurację →",
       "reason": "Kreator nowej gry (showNewGameFlow, src/ui/newGameFlow.ts) czyta teksty przy otwarciu; main.ts wywołuje go na każdym kliknięciu „Nowa gra” (flow.showNewGameFlow), ale nie subskrybuje go do onLanguageChange. Sam kreator nie zawiera przełącznika języka (brak wywołań językowych w newGameFlow.ts), więc zmiana języka przy otwartym kreatorze jest stanem utajonym; nie zweryfikowano w przeglądarce. Kandydat do poz. 12/13, nie do zmiany w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Dyplomacja",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "podgląd",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Sparta · miasto-państwo",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Wojna",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Relacja: 73 · Zaufanie: 3",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Hunowie",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Wrogi",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Relacja: 62 · Zaufanie: 12",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Chińczycy",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Neutralny",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Relacja: 80 · Zaufanie: 50",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Grecy",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Przyjazny",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Relacja: 105 · Zaufanie: 65",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Egipcjanie",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Sojusz",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "diplomacy-placeholder",
+      "text": "Relacja: 145 · Zaufanie: 90",
+      "reason": "Panel dyplomacji (showDiplomacyPanel, podgląd bez haka) czyta teksty przy render() i nie jest odświeżany przez main.ts po zmianie języka (refreshTranslatedViews nie wywołuje panelu); polski tekst zostaje do ponownego renderu. Dodane w R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223 r2, pozycja 23 (odświeżanie widoków), nie naprawiane w tym temacie."
+    },
+    {
+      "scene": "army-status-badges",
+      "text": "w garnizonie",
+      "reason": "Plakietka stanu armii (scena używa armyStatusBadge + sideListBadgeHtml z sideListHud.css.ts; produkcyjnie ARMY_STATUS_BADGE w armyListHud.ts:29-33) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
+    },
+    {
+      "scene": "army-status-badges",
+      "text": "ufortyfikowana w polu",
+      "reason": "Plakietka stanu armii (scena używa armyStatusBadge + sideListBadgeHtml z sideListHud.css.ts; produkcyjnie ARMY_STATUS_BADGE w armyListHud.ts:29-33) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
+    },
+    {
+      "scene": "army-status-badges",
+      "text": "uśpiona",
+      "reason": "Plakietka stanu armii (scena używa armyStatusBadge + sideListBadgeHtml z sideListHud.css.ts; produkcyjnie ARMY_STATUS_BADGE w armyListHud.ts:29-33) jest rysowana przy render() listy armii; main.ts nie odświeża listy armii po zmianie języka, więc polski tekst zostaje do ponownego rysowania. Dodane w r2, pozycja 23 (odświeżanie widoków)."
+    },
+    {
+      "scene": "stock-resource-labels",
+      "text": "−3 Drewno · −2 Kamień · −1 Złoto (surowiec) · −1 Brąz · −2 Żelazo · −1 Cegła · −1 Ceramika · −1 Stal · −4 Węgiel",
+      "reason": "Etykiety surowców kosztu (formatResourceUpkeepSummary → stockResourceText, k04-stock.ts) są rysowane przy render() panelu miasta; main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), więc po przełączeniu zostaje polski tekst do ponownego rysowania. Dodane w r2 (zarzut 2/K6), pozycja 23 (odświeżanie widoków); r3: dodano surowiec zloto (zarzut 1); r4: dodano braz, zelazo, cegla, ceramika, stal, wegiel (zarzut 2)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "Armie",
+      "reason": "alhd-armie w tytule panelu. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "1 · 1 jedn.",
+      "reason": "licznik stosu w karcie (formatJednostkiCount). Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "Heks Hex 3,4",
+      "reason": "etykieta heksu (alhd-hex) w karcie. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "Kliknij armię, aby ją zaznaczyć na mapie. ✕ lub Esc — powrót. Ponowne ⚔ — zamknij listę.",
+      "reason": "podpowiedź nagłówka listy. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "title: Zamknij listę (Esc)",
+      "reason": "tytuł przycisku zamknięcia. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "aria-label: Zamknij listę armii",
+      "reason": "aria-label przycisku zamknięcia. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "army-list-autoexplore",
+      "text": "title: Zaznacz Alpha — w auto-eksploracji; pomijana przez Spację, rusza się sama na koniec tury",
+      "reason": "tytuł wiersza armii w auto-eksploracji. Lista armii (armyListHud.ts, createArmyListHud) nie jest odświeżana po zmianie języka: main.ts nie wywołuje refreshArmyListHudIfOpen w refreshTranslatedViews (WIRING), więc po samym przełączeniu zostaje polski tekst do ponownego rysowania listy. Pozycja 23 (odświeżanie widoków), dodane w r3 (zarzut 4/K6)."
+    },
+    {
+      "scene": "stock-cost-chips",
+      "text": "1 Brąz",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Koszt budynku w magazynie (buildingStockCostChipsHtml, k04-stock.ts:108–111, bez kontekstu miasta): etykieta chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "stock-cost-chips",
+      "text": "2 Cegła",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Koszt budynku w magazynie (buildingStockCostChipsHtml, k04-stock.ts:108–111, bez kontekstu miasta): etykieta chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "stock-cost-chips",
+      "text": "4 Węgiel",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Koszt budynku w magazynie (buildingStockCostChipsHtml, k04-stock.ts:108–111, bez kontekstu miasta): etykieta chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "city-resource-strip",
+      "text": "title: Drewno",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "city-resource-strip",
+      "text": "title: Kamień",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "city-resource-strip",
+      "text": "title: Brąz",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "city-resource-strip",
+      "text": "title: Żelazo",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców miasta (appendCityResourceStockStripK04b, k04b-stock.ts:38): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "recruit-resource-strip",
+      "text": "Epoka Brąz",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców rekrutacji (appendRecruitMilitaryResourceStripK04b, k04b-stock.ts:101): etykieta epoki. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "recruit-resource-strip",
+      "text": "title: Brąz — pula państwa",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców rekrutacji (appendRecruitMilitaryResourceStripK04b, k04b-stock.ts:101): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "recruit-resource-strip",
+      "text": "title: Żelazo — pula państwa",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pasek surowców rekrutacji (appendRecruitMilitaryResourceStripK04b, k04b-stock.ts:101): atrybut title chipu. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "queue-missing-stock-title",
+      "text": "Buduj",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Przycisk budowy przy brakach (appendBuildActionButtonsK04b, k04b-queue.ts:126): tekst rysowany przez valueLabel(buildLabel); przed ponownym rysowaniem po EN zostaje polski. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "queue-missing-stock-title",
+      "text": "title: Brakuje w magazynie: 2 Brąz, 1 Żelazo",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty) — main.ts nie odświeża tego widoku po zmianie języka (refreshTranslatedViews), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Tytuł przycisku budowy przy brakach w magazynie (k04b-queue.ts:131): atrybut title. Pozycja 23 (odświeżanie widoków), dodane w r4 (zarzut 1/K6): przypadek harnessu dla wywołania zmienionego w r2/r3."
+    },
+    {
+      "scene": "stock-resource-k05a",
+      "text": "Brąz · Żelazo · Złoto (surowiec)",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pozycja 23 (odświeżanie widoków), dodane w r5 (FC r4 F2, K6): przypadek harnessu dla wywołania zmienionego w r2–r4. Etykiety surowców z reguł K05A (k05a-fundament.ts:134, stockResourceLabel)."
+    },
+    {
+      "scene": "stock-resource-empire",
+      "text": "2 Brąz · 1 Żelazo",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pozycja 23 (odświeżanie widoków), dodane w r5 (FC r4 F2, K6): przypadek harnessu dla wywołania zmienionego w r2–r4. Magazyn państwa w panelu imperium (empireDetailPanel.ts:62, stockResourceLabel; wycinek <b> z renderMassRecruitmentSection)."
+    },
+    {
+      "scene": "stock-resource-building-card",
+      "text": "1 Brąz + 2 Żelazo — z magazynu państwa",
+      "reason": "Brak odświeżenia po zmianie języka: scena bez wpięcia odświeżania (appWiring pusty), a moduł nie jest osiągalny z src/main.ts (graf importów, 22-osiagalnosc-r4.tsv). Pozycja 23 (odświeżanie widoków), dodane w r5 (FC r4 F2, K6): przypadek harnessu dla wywołania zmienionego w r2–r4. Wiersz „Koszt budowy” karty budynku (buildingAdapter.ts:197, stockResourceLabel)."
     }
   ],
   "untranslated": []

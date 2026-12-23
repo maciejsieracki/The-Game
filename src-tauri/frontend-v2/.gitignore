@@ -2,3 +2,5 @@ node_modules/
 dist/
 # domyślny katalog wyjścia tools/native-harness/run.sh (out-<znacznik czasu>)
 out-*/
+# dowód PIX harnessu nowej gry (run-repin-ui2f.mjs, domyślny --diag-dir; R-CLAUDE-D5-HARNESS-NEWGAME-STABILNOSC)
+newgame-diag/
