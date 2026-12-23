@@ -1591,6 +1591,17 @@ impl GpuFrameCache {
         self.stats
     }
 
+    /// `(width, height, samples)` of the depth / MSAA targets kept by the
+    /// cache (one set at a time: a new size or sample count replaces and
+    /// frees the old one), `None` before the first frame.
+    #[must_use]
+    pub fn pass_target_key(&self) -> Option<(u32, u32, u32)> {
+        self.shared
+            .as_ref()
+            .and_then(|s| s.targets.as_ref())
+            .map(|t| t.key)
+    }
+
     /// Batches with GPU buffers kept by the cache.
     #[must_use]
     pub fn meshes(&self) -> usize {
