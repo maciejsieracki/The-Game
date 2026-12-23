@@ -21,7 +21,7 @@ Dodatkowo naprawiono błąd z rundy 1, o którym mowa w „Zmiany w narzędziu�
 - Marker generatora: zmienna `D4_MARKER` (domyślnie 2 = CURRENT; 1 = FAITHFUL). Nowa kolumna CSV `gen` na końcu wiersza; dane rundy 1 dostały `gen=1` (w pliku są dokładnie te same wartości poza nową kolumną).
 - Limit czasu generacji: `D4_LIMIT_S` (generacja w wątku, `recv_timeout`). Po przekroczeniu wiersze mają status `LIMIT_CZASU`, `gen_ms` = limit, bez wyników rozmieszczenia. Przy limicie wymagany jest jeden seed na proces.
 - `D4_SEED_FROM` (początek zakresu seedów; domyślnie 1).
-- `d4_capacity_control_cells`: marker każdej komórki czytany z kolumny `gen`, nie na sztywno. Test przechodzi na danych rundy 1 (dowód, że harness odtwarza FAITHFUL) i na danych CURRENT dla komórek Malenki kontynenty 30% i Malenki wyspy 20%.
+- `d4_capacity_control_cells`: marker każdej komórki czytany z kolumny `gen`, nie na sztywno. Test sprawdza trzy komórki: Malenki kontynenty 30% i Malenki wyspy 20% (CURRENT, gen 2) oraz Malenki wyspy 80% (FAITHFUL, gen 1; seedy 1–2 generują się ok. 3 s), więc odtwarza także dane rundy 1.
 - `d4_capacity_map_time`: przepisany na nowe API (bez zmian celu).
 - Nowy test `d4_capacity_counts_do_not_change_map` (#[ignore], dowód): patrz „Dowód niezależności mapy od liczników”.
 - Usunięto dwa nieużywane importy; `cargo fmt` na pliku testu i `cargo fmt --check` dla crate: exit 0.
@@ -48,7 +48,9 @@ Skrypty w katalogu danych `tests/p6_d4_civ_capacity_data/`:
 
 `d4_capacity_counts_do_not_change_map` (uruchomiony: exit ok, 28,9 s): Malenki, udział 30%, seedy 1–3, oba typy. Mapa z domyślnymi licznikami, z (cywilizacje 2, miasta-państwa 0) i z (8, 9) jest identyczna (współrzędne, teren, las każdego kafelka).
 
-Uzasadnienie w kodzie: `pass_villages` (generate.rs, ok. 1039–1080) czyta stan tylko niezmiennie i zwraca `villages` osobno; `GeneratedMap` powstaje z `hexes` (`hex_record_to_generated_map`), a `pass_final_gates` nie dostaje wiosek. Liczniki wpływają więc tylko na wioski, a te nie wchodzą do mapy używanej w pomiarze. Mapa liczona raz na seed (z domyślnymi licznikami), kombinacje zadań idą do rozmieszczenia osobno.
+Zakres pomiaru: tylko Malenki, 30%, seedy 1–3, oba typy. Mały i pozostałe udziały nie były sprawdzane tym testem. Poniższe uzasadnienie jest z kodu, a nie z pomiaru, i dotyczy wszystkich rozmiarów i udziałów.
+
+Uzasadnienie w kodzie: `pass_villages` (generate.rs:1039–1057) czyta stan tylko niezmiennie i zwraca `villages` osobno (wywołanie przed `pass_final_gates`: generate.rs:835–837); `GeneratedMap` powstaje z `hexes` (`hex_record_to_generated_map`), a `pass_final_gates` nie dostaje wiosek. Liczniki wpływają więc tylko na wioski, a te nie wchodzą do mapy używanej w pomiarze. Mapa liczona raz na seed (z domyślnymi licznikami), kombinacje zadań idą do rozmieszczenia osobno.
 
 ## Mały kontynenty (krok 2): czasy i przerwania
 
@@ -79,6 +81,8 @@ Liczba map rundy 2 powyżej 60 s: 35 (w tym 9 przerwanych limitem).
 - Malenki i Mały wyspy (CURRENT, 20–50%): żadna mapa nie przekroczyła 60 s.
 
 Poza rundą 2: w danych rundy 1 (gen 1, FAITHFUL) jest 89 map powyżej 60 s (Malenki 60–80%, Mały wyspy 60–80%, Standardowy). Listę tych map ma `mapy-czas-generacji.csv` (kolumna gen = 1).
+
+Skrajne wartości rundy 1 (gen 1, FAITHFUL), wejście do pozycji 15: Malenki kontynenty 60%, seed 19: 1197,8 s; Malenki kontynenty 80%, seed 15: 928,1 s; Malenki kontynenty 60%, seed 2: 831,0 s. Mediana FAITHFUL dla Malenkiego (120 map): 4,6 s. Powtórka Evaluatora: Malenki kontynenty 70%, seed 9, gen 1 dała te same pola wyniku (36/36), a czas spadł z 804 s (CSV) do 439 s (o 45%). Ta sama mapa ma więc różny czas między przebiegami, co wskazuje na obciążenie maszyny jako co najmniej część czasu. Nie ustalono, czy wartości 800–1200 s wynikają wyłącznie z obciążenia, czy także z generatora FAITHFUL: nie ma pomiaru na nieobciążonej maszynie.
 
 Czasy zostały zmierzone na maszynie współdzielonej (średnie obciążenie 3–6 przy 4 rdzeniach), więc są zawyżone o nieznany czynnik. Czasu webowego nie zmierzono: NIE_ZMIERZONO (nie uruchamiano generatora z gra/, ani na 1–2 seedach).
 

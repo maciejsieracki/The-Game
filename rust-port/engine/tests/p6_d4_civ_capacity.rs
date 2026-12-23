@@ -2,16 +2,22 @@
 //!
 //! Dwa narzedzia w jednym pliku:
 //! - `d4_capacity_measure` (#[ignore], uruchamiany w --release): dla jednego rozmiaru i jednego typu
-//!   swiata liczy wszystkie 7 udzialow lądu i `D4_SEEDS` seedow (domyslnie 20). Parametry przez
-//!   zmienne srodowiskowe: `D4_SIZE` (malenki|maly|standardowy|duzy|ogromny|superogromny),
-//!   `D4_TYP` (kontynenty|wyspy), `D4_SEEDS`, `D4_OUT` (sciezka pliku CSV, wymagana), opcjonalnie
-//!   `D4_LANDS` (lista udzialow lądu po przecinku, domyslnie wszystkie 7).
+//!   swiata liczy wszystkie 7 udzialow lądu i `D4_SEEDS` seedow (domyslnie 20, od `D4_SEED_FROM`,
+//!   domyslnie 1). Parametry przez zmienne srodowiskowe: `D4_SIZE`
+//!   (malenki|maly|standardowy|duzy|ogromny|superogromny), `D4_TYP` (kontynenty|wyspy),
+//!   `D4_OUT` (sciezka pliku CSV, wymagana), opcjonalnie `D4_LANDS` (lista udzialow lądu po
+//!   przecinku, domyslnie wszystkie 7), `D4_MARKER` (generator: 2 = CURRENT, domyslnie; 1 = FAITHFUL,
+//!   uzyty w rundzie 1) oraz `D4_LIMIT_S` (limit czasu jednej generacji w sekundach, domyslnie 0 =
+//!   bez limitu; po przekroczeniu wiersz ma status `LIMIT_CZASU`; z limitem jeden seed na proces).
+//!   Kolumna `gen` w CSV zapisuje marker generatora danej komorki.
 //! - `d4_capacity_control_cells` (bez #[ignore]): odtwarza wybrane komorki z zapisanych danych
 //!   w `tests/p6_d4_civ_capacity_data/` i czerwienieje, gdy wynik generatora albo rozmieszczenia
-//!   klastrow nie zgadza sie z zapisem.
+//!   klastrow nie zgadza sie z zapisem. Marker generatora kazdej komorki brany jest z kolumny `gen`
+//!   (lista komorek: w ciele testu). Sa komorki gen 2 (CURRENT) i gen 1 (FAITHFUL).
 //!
-//! Pomiar uzywa prawdziwego generatora sesji (`session_generated_map_with_features`, galez wiernego
-//! generatora) i prawdziwego rozmieszczania klastrow portu: `build_cluster_spawn_plan`
+//! Pomiar uzywa prawdziwego generatora sesji (`session_generated_map(&params, marker)` z
+//! `playable_map_gen.rs`; marker domyslnie CURRENT, FAITHFUL tylko dla danych rundy 1)
+//! i prawdziwego rozmieszczania klastrow portu: `build_cluster_spawn_plan`
 //! (`cluster_compute.rs`) oraz `build_cluster_start_plan` (`start_position.rs`), z tymi samymi
 //! krokami co `build_session_cluster_start_plan` (`playable_map_gen.rs`): przesuniecie id AI,
 //! sprawdzenie klastra gracza i przejezdnosci startu, filtr dystansow miast. Liczone sa miasta
@@ -716,7 +722,9 @@ fn d4_capacity_map_time() {
 
 /// Dowod dla pomiaru: liczniki cywilizacji i miast-panstw (`civ_types_count`, `city_states_count`)
 /// nie zmieniaja mapy generatora (sa tylko wejsciem wiosek), wiec mapa liczona raz na seed jest
-/// ta sama dla kazdej kombinacji zadan. Zwykly przebieg: Malenki, 30%, seedy 1-3, oba typy.
+/// ta sama dla kazdej kombinacji zadan. Zakres dowodu pomiarowego: Malenki, 30%, seedy 1-3, oba typy.
+/// Inne rozmiary i udzialy tym testem nie sa sprawdzane; dla nich wniosek opiera sie na kodzie
+/// (`pass_villages` w generate.rs, liczniki tylko dla wiosek; wioski osobno w `GeneratedWorld`).
 #[test]
 #[ignore = "dowod D4: uruchamiac w --release"]
 fn d4_capacity_counts_do_not_change_map() {
@@ -770,7 +778,8 @@ fn d4_capacity_wizard_levels_match_table() {
 
 /// Test kontrolny: odtwarza wybrane komorki z zapisanych danych i porownuje pole po polu
 /// (bez czasow generacji i rozmieszczenia). Zmiana generatora, rozmieszczania albo danych CSV
-/// czerwieni ten test.
+/// czerwieni ten test. Komorki: dwie gen 2 (CURRENT) i jedna gen 1 (FAITHFUL, Malenki wyspy 80%,
+/// seedy 1-2 generuja sie krotko).
 #[test]
 fn d4_capacity_control_cells() {
     const COMPARED: [&str; 12] = [
@@ -791,6 +800,7 @@ fn d4_capacity_control_cells() {
     let cells = [
         ("Malenki", "malenki", "kontynenty", 30_u32),
         ("Malenki", "malenki", "wyspy", 20_u32),
+        ("Malenki", "malenki", "wyspy", 80_u32),
     ];
     for (size, key, typ, land) in cells {
         let path = dir.join(format!("{key}-{typ}.csv"));

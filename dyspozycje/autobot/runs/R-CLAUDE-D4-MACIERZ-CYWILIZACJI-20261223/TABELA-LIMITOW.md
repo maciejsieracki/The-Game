@@ -1,16 +1,12 @@
 # Tabela limitów kreatora — pomiar D4 (epoka kamień), runda 2
 
-**Do akceptacji właściciela, nie decyzja.** Liczby z generatora CURRENT (runda 2) oraz FAITHFUL (runda 1, oznaczone `gen 1` w tabelach poniżej).
+**Do akceptacji właściciela, nie decyzja.** Liczby z generatora CURRENT (runda 2) oraz FAITHFUL (runda 1, `gen 1` w tabelach poniżej). Ograniczenia pomiaru i poprawka rundy 1: na końcu pliku.
 
-**Definicje:** ostrzejszy = 100% seedów mieści wszystko; **zapas (proponowany) = co najmniej 90%** seedów; łagodniejszy = co najmniej 50%. Mapy przerwane limitem 120 s nie wchodzą do wyniku (patrz uwagi).
+**Definicje:** ostrzejszy = 100% seedów mieści wszystko; **zapas (proponowany) = co najmniej 90% seedów**; łagodniejszy = co najmniej 50%. Mapy przerwane limitem 120 s nie wchodzą do wyniku.
 
-**Co się mieści, tylko Malenki i Mały, tylko tam, gdzie miejsce ogranicza bardziej niż maksimum kreatora (Malenki: 5 cywilizacji, 5 miast-państw; Mały: 6 i 6):**
+**Co się mieści:** tylko Malenki i Mały, tam gdzie miejsce ogranicza bardziej niż maksimum kreatora. Cywilizacje przy 0 miast-państw: 8 (pula epoki) wszędzie; kreator nie wymaga zmiany.
 
-- Cywilizacje przy 0 miast-państw: 8 (pula epoki) wszędzie. Kreator nie wymaga zmiany.
-- Miasta-państwa przy minimalnej i domyślnej liczbie cywilizacji: do maksimum kreatora mieszczą się w zapasie we wszystkich zmierzonych komórkach.
-- Maksimum razem (cywilizacje × miasta-państwa), udział seedów, które zmieściły wszystko:
-
-| Rozmiar, typ, ląd | Maksimum kreatora razem | Udział seedów | Cywilizacje przy maks. miast-państw: ostrzejszy · zapas · łagodniejszy |
+| Rozmiar, typ, ląd | Maksimum kreatora razem | Udział seedów, które zmieściły wszystko | Cywilizacje przy maks. miast-państw: ostrzejszy · zapas · łagodniejszy |
 |---|---|---|---|
 | Malenki, kontynenty, 20% | 5 × 5 | 25% (nie w zapasie) | 2 · 3 · 3 |
 | Malenki, wyspy, 40% | 5 × 5 | 75% (nie w zapasie) | 3 · 3 · 5 |
@@ -20,25 +16,16 @@
 | Mały, wyspy, 30% | 6 × 6 | 95% (w zapasie; nie w ostrzejszym) | 4 · 6 · 6 |
 | Mały, kontynenty, 20% | 6 × 6 | 90% (w zapasie na granicy) | 4 · 6 · 6 |
 
-Pozostałe zmierzone komórki (Malenki kontynenty 30–80%, Malenki wyspy 50–80%, Mały wyspy 40–80%, Mały kontynenty 30–60%) mieszczą pełne maksimum kreatora we wszystkich seedach. Mały kontynenty 70–80%: patrz uwagi.
+Pozostałe zmierzone komórki Malenkiego i Małego (Malenki kontynenty 30–80%, Malenki wyspy 50–80%, Mały wyspy 40–80%, Mały kontynenty 30–60%) mieszczą pełne maksimum kreatora we wszystkich seedach; Mały kontynenty 70–80%: patrz ograniczenia.
 
-**Propozycja do wyboru (zapas, ≥90%) dla komórek powyżej:**
-- Malenki kontynenty 20%: najwyżej 3 cywilizacje (3 × 5 mieści się w 90%, 5 × 5 nie).
-- Malenki wyspy 40%: najwyżej 4 cywilizacje (4 × 3 i 4 × 4 mieszczą się; 5 × 3 daje 85%).
+**Propozycja do wyboru (zapas, ≥90%); każda liczba to para zmierzona w siatce pomiaru:**
+- Malenki kontynenty 20%: najwyżej 3 cywilizacje przy 5 miastach-państwach na cywilizację (3 × 5 = 90%).
+- Malenki wyspy 40%: najwyżej 4 cywilizacje przy najwyżej 4 miastach-państwach na cywilizację (4 × 4 = 90%).
 - Malenki wyspy 30%: 5 cywilizacji, najwyżej 4 miasta-państwa na cywilizację (5 × 4 = 90%).
-- Malenki wyspy 20%: 5 cywilizacji, najwyżej 3 miasta-państwa na cywilizację (5 × 4 = 80%).
-- Mały wyspy 20%: 6 cywilizacji, najwyżej 5 miast-państw (6 × 5 = 90%).
+- Malenki wyspy 20%: 5 cywilizacji, najwyżej 3 miasta-państwa na cywilizację (5 × 3 = 90%).
+- Mały wyspy 20%: 6 cywilizacji, najwyżej 5 miast-państw na cywilizację (6 × 5 = 90%).
 
-**Warianty:** ostrzejszy = jak wyżej w kolumnie 100%; łagodniejszy = kolumna 50%. Rekomendacja: zapas.
-
-**Ograniczenia (ważne przed decyzją):**
-- Kolumna „cywilizacje przy maks. miast-państw” ma w pomiarze tylko punkty 3 i 5 (Malenki) oraz 4 i 6 (Mały). Wartości pośrednie (np. 4 cywilizacje przy 5 miastach-państwach) nie były mierzone; podane liczby to dolne ograniczenia.
-- Mały kontynenty 70% i 80%: przerwane limitem 120 s odpowiednio 4 i 5 seedów (LIMIT_CZASU), zmierzone 16 i 15. Przerwane mapy są z definicji najwolniejszymi, więc ich brak może zmieniać wynik. Wynik 100% na zmierzonych seedach nie dowodzi zapasu.
-- Mały kontynenty 60% i 50%: pełne 20 seedów, bez przerwań.
-- Malenki i Mały wyspy 20–50% oraz Mały kontynenty 20–80%: generator CURRENT (runda 2). Malenki 60–80% (oba typy) i Mały wyspy 60–80%: generator FAITHFUL (runda 1), bez powtórki. Na próbie porównania różnice są rzadkie (11 z 1728 par w 4 komórkach), ale nie zerowe.
-- Standardowy: wszystko FAITHFUL (runda 1, 5 seedów), bez zmian.
-
-**Poprawka do rundy 1:** zdanie „cywilizacje nie wymagają zmiany” było za ogólne. Przy 20–40% lądu i zadanych miastach-państwach liczba cywilizacji spada wyraźnie: np. Malenki wyspy 40% przy 3 miastach-państwach na cywilizację mieści w zapasie tylko 4 cywilizacje (z 8 przy 0 miast-państw).
+**Rekomendacja:** wariant zapas. Ostrzejszy = kolumna 100%, łagodniejszy = kolumna 50% (pełne tabele niżej).
 
 ---
 
@@ -117,3 +104,14 @@ Kazda komorka: **ostrzejszy · zapas · łagodniejszy**. Ostrzejszy = wszystkie 
 | 40% | brak · brak · brak | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 5 | 5 (gen 1) |
 | 30% | brak · brak · brak | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 5 | 5 (gen 1) |
 | 20% | brak · brak · brak | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 5 | 5 (gen 1) |
+
+---
+
+## Ograniczenia pomiaru i poprawka rundy 1
+
+- **Siatka przy maksimum miast-państw:** zmierzono cywilizacje 2, 3 i 5 dla Malenkiego (5 miast-państw na cywilizację) oraz 3, 4 i 6 dla Małego (6 miast-państw na cywilizację). Brak punktów: Malenki 4 cywilizacje przy 5 miastach-państwach, Mały 5 cywilizacji przy 6. Kolumna „cywilizacje przy maks. miast-państw" to więc dolne ograniczenia; propozycje w części dla właściciela podają tylko pary zmierzone.
+- **Mały kontynenty 70% i 80%:** przerwane limitem 120 s odpowiednio 4 i 5 seedów (LIMIT_CZASU), zmierzone 16 i 15. Przerwane mapy są najwolniejsze, więc ich brak może zmieniać wynik. Wynik 100% na zmierzonych seedach nie dowodzi zapasu.
+- **Mały kontynenty 50–60%:** pełne 20 seedów, bez przerwań.
+- **Generator:** Malenki i Mały wyspy 20–50% oraz Mały kontynenty 20–80%: CURRENT (runda 2). Malenki 60–80% (oba typy) i Mały wyspy 60–80%: FAITHFUL (runda 1), bez powtórki. W porównaniu na próbie różnice między generatorami są rzadkie (11 z 1728 par w 4 komórkach), ale nie zerowe.
+- **Standardowy:** wszystko FAITHFUL (runda 1, 5 seedów), bez zmian.
+- **Poprawka do rundy 1:** zdanie „cywilizacje nie wymagają zmiany" było za ogólne. Przy 20–40% lądu i zadanych miastach-państwach liczba cywilizacji spada wyraźnie: np. Malenki wyspy 40% przy 3 miastach-państwach na cywilizację mieści w zapasie tylko 4 cywilizacje (z 8 przy 0 miast-państw).
