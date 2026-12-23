@@ -59,7 +59,7 @@ jobs:
 
       # Obiekty pinow weba (checkout plytki, depth 1). Testy i `npm run check` czytaja zrodla weba przez `git show <pin>:...`:
       # 86d510c (newgame, web86 repin-ui2/ui3), 9b019a7d (pin repin-ui3), dde5e903 (portBase repin-ui3, bramka DELTA
-      # portDomUI3B wymaga historii; bez niego check pada), edb8fb56 (pin-manifest). Pin musi byc zgodny z NEWGAME_PIN
+      # portDomUI3B wymaga obiektu pinu dde5e903 (depth 1 wystarcza); bez niego check pada), edb8fb56 (pin-manifest). Pin musi byc zgodny z NEWGAME_PIN
       # domyslnym w tools/dom-harness/run-newgame-current.mjs (86d510c).
       - name: Fetch web pin objects (testy i check)
         working-directory: .

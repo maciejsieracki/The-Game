@@ -68,13 +68,23 @@ Legenda: „node_modules” — test (lub jego lokalne importy) wymaga pakietów
 | `tools/verify-repin-ui3-copies.test.mjs` | 54c05e929: frontend-v2.yml:81 (find) i :87 (node --test) | node_modules (@fluent/bundle, typescript); pin git: `git show <pin>:<src>` (`:46`, `git -C FE show`); pliki w repo: locales/ | 21.79 / 25.04 | 48.63 / 26.71 |
 | root `tools/`: `cargo-locked-check.test.mjs` (poza frontend-v2) | `.github/workflows/cargo-locked.yml:45` (`node --test tools/cargo-locked-check.test.mjs`); strażnik na repo: `cargo-locked.yml:48` | bez node_modules (tylko node:*); cargo (`generate-lockfile` w katalogu tymczasowym, `cargo-locked-check.test.mjs:137` i `:150`, helper `runCargo` `:163`) | n/d (plik niezmieniony w 3454f60e) | 0.52 / 0.18 (18/18 pass, exit 0) |
 
-Liczba wierszy: 39 (38 w `src-tauri/frontend-v2` + root `tools/`). Suma testów: 298 przed i po (280 + 18).
+Liczba wierszy: 39 (38 w `src-tauri/frontend-v2` + root `tools/`). Liczby testów uruchamianych w CI (nie liczba istniejących testów): przed zmianą 64 testy frontendu (10 plików z bazy, `frontend-v2.yml`) + 18 testów root `tools/` (`cargo-locked.yml:45`), razem 82; po zmianie 280 testów frontendu (krok find, `frontend-v2.yml:81` i `:87`) + 18 testów root (bez zmian, `cargo-locked.yml:45`), razem 298. Liczba 298 jest więc sumą uruchamianych testów po zmianie, a nie wynikiem „przed i po”.
 
 ## Kandydaci poza workflow (K4, wypisane, bez zmian w kodzie)
 
 - `tools/clean-test-binaries.test.sh` (root `tools/`): test powłoki, tryb `--mutations`; zero odwołań w `.github/` i w `package.json`. Kandydat do osobnego workflow.
 - `src-tauri/frontend-v2/tools/selftest-verify-repin-ui3d.mjs`: nie pasuje do globu `*.test.mjs`, nie wołany przez workflow (jedyne odwołanie: `src-tauri/frontend-v2/package.json:62`, skrypt `verify:repin-ui3d:self-test`). Poza K4 (nie jest plikiem `*.test.*`), wpisany dla kompletności.
+- `src-tauri/frontend-v2/tools/verify-repin-render3-scope.mjs --self-test` (npm `verify:repin-render3:mutate`, `src-tauri/frontend-v2/package.json:49`): nie biegnie w żadnym workflow (brak trafień `render3` w `.github/`). Czyta `rust-port/renderer/src/` (`verify-repin-render3-scope.mjs:151–153`), a ta ścieżka nie jest w filtrze paths. Przy dopisaniu do CI trzeba dodać `rust-port/renderer/**`. Pomiar lokalny (płytki klon `7e800645`): `self-test: 20/20`, rc=0, 3,1 s wall. Kandydat, bez zmian w kodzie.
 - `tools/cargo-locked-check.test.mjs`: NIE kandydat (uruchamia go `cargo-locked.yml:45`).
+
+## K5 — czas joba (szacunek, nie pomiar)
+
+- Ta runda nie podaje czasu joba jako faktu. Jedyny zapis czasu joba jest w `10-operator-r1.md:56`, oznaczony tam jako „szacunek, nie pomiar na runnerze GitHub”; ta sekcja go zastępuje dla rundy 2.
+- Pomiary lokalne (płytki klon `7e800645`, nie runner GitHub, maszyna współdzielona; wall / user):
+  - krok testów (find + `node --test`, 38 plików): Ewaluator r2 49,7 s / 55,5 s (`15-evaluator-r2.md`); Obrona r2 65,8 s / 57,1 s; wynik 280 pass, 0 fail, 0 skipped, rc=0;
+  - `npm run check` z czterema pinami: Ewaluator r2 18,4 s / 15,2 s; Obrona r2 17,5 s / 16,9 s; rc=0;
+  - pobranie pinów (`git fetch --depth=1`, 4 obiekty): nie mierzone.
+- Szacunek joba: bazowy przebieg 3,5 min (z dispatchu, nie mierzony w tej rundzie) + dodane kroki testów i check (zmierzone lokalnie, razem 1,1–1,4 min wall) + pobranie pinów (nie mierzone) − usunięte kroki (nie mierzone). Razem około 5 min, poniżej limitu 15 min. To szacunek, nie pomiar na runnerze GitHub.
 
 ## BLOKADY
 
