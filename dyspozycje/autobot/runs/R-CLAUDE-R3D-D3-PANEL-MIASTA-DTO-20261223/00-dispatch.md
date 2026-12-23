@@ -38,3 +38,19 @@ Zakaz wektorów z portu zamiast z weba. Zakaz twierdzenia „silnik liczy jak we
 Konkretny defekt i poprawka, to samo ID i ta sama gałąź; po 5 rundach LIMIT-5-EXCEEDED.
 ## GRANICE
 R-PROC-AUTOBOT.md §9. Bez pushu, merge, PR i deployu; bez uruchamiania natywnej aplikacji.
+
+---
+# RUNDA 2/5 (dopisek nadpisuje wcześniejsze części tam, gdzie się różnią)
+DATA: 2026-12-23. MODEL: HAIKU/high. WYZWALACZ: Evaluator r1 FAIL, Obrona DECISION_REQUIRED (raporty 11 i 12); kod po Obronie jest na gałęzi, scalony z wip f596948ec4f3632ac4849d891ea2945dd78790a0 (zawiera już D3-25 i D3-3).
+ROZSTRZYGNIĘCIA DZIAŁU (nie zwracaj ich ponownie jako DECISION_REQUIRED):
+1. Zarzut 5: pomiar plonów i żywności jest w zakresie tego tematu (kryteria 2 i 5). „NIE SPRAWDZONO" nie jest dopuszczalnym powodem wpisu w `gaps`.
+   - Porównaj istniejące funkcje portu (economy_yield.rs city_yield_per_turn*, city_growth.rs, i to, czego używa tura sesji) z webowym computeView (cityPanel.ts:1283-1445, bilansLokalny :1400, cityFoodSplit :1558, wzrost :1736) na wektorach wygenerowanych z weba dla co najmniej trzech różnych miast, z wejściami, które stan sesji naprawdę niesie.
+   - Zgodne: wartość wchodzi do CityPanelDto z testem parytetu. Niezgodne: wpis w `gaps` nazywa konkretne brakujące wejście stanu lub funkcję (plik i linia w webie), a raport zgłasza kandydata D6. Nie poprawiaj reguł gry.
+2. Kultura i religia: raport r1 twierdzi, że stan ich nie niesie, a stan ma `PlayableCity.culture` (playable.rs, komentarz mówi, że nie rośnie między turami) i `stores.religion_by_city` (playable.rs; web `resolveCityReligionState`). Sprawdź każde pole sekcji panelu z osobna: podaj to, co da się policzyć jak web, resztę nazwij. To samo dla garnizonu (`inGarnizon`).
+3. Zarzut 8: stopka „Co-Authored-By: Claude <noreply@anthropic.com>”; ewentualną nazwę modelu usuwa publikacja działu. Nie jest to blokada.
+4. Zarzut 4: rozwiązanie Obrony (validate_city_panel w city_panel.rs, validate.rs bez zmian) przyjęte.
+DO DOPISANIA PRZY OKAZJI (tylko komentarze):
+5. bridge.rs, `unit_card_for_unit` i opis testu `hidden_foreign_and_unknown_units_get_the_same_rejection`: karta obcej jednostki tylko wtedy, gdy jest widoczna, to decyzja właściciela z 2026-12-23, świadome odstępstwo od webu, bo web zdradza w ten sposób mgłę wojny (zamiast „decision D2 of dispatch round 2”).
+6. rust-port/engine/src/domain/unit_health.rs (dopisany do allowlisty, tylko komentarze): numery linii weba unit-card-stats.ts :65 -> :71 (roundCardStat) i :79 -> :85 (effectiveMaxHp), wszystkie wystąpienia; sprawdź na pinie.
+BRAMKI: jak w rundzie 1, w tym front (Obrona go nie uruchamiała) oraz engine r3d_sejw_stan_3d. git merge-tree ze świeżym wip i z origin/rust-port-wip/claude-d3-podswietlenie-budowy-fc przed Final Control.
+Raport tej rundy: 14-operator-r2.md, z poprawioną pełną tabelą „NAJPIERW”.
