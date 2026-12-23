@@ -33,6 +33,7 @@
 
 pub mod battle;
 pub mod camera;
+pub mod move_anim;
 pub mod pacing;
 pub mod present;
 pub mod runtime;
