@@ -39,3 +39,18 @@ Zakaz ręcznie wpisanych wartości oczekiwanych: wektory pochodzą z uruchomione
 Konkretny defekt i poprawka, to samo ID i ta sama gałąź; po 5 rundach LIMIT-5-EXCEEDED.
 ## GRANICE
 R-PROC-AUTOBOT.md §9. Bez pushu, merge, PR i deployu; bez uruchamiania natywnej aplikacji.
+
+---
+
+# RUNDA 2/5 (dopisek działu D3, 2026-12-23): rozstrzygnięcie pytań D1-D5 z rundy 1
+WYZWALACZ: Operator r1 zwrócił DECISION_REQUIRED. Pytania D1 i D2 rozstrzyga już sam dispatch („identycznie z webem”, kryterium 5), więc nie wymagają decyzji właściciela.
+STAN WYJŚCIOWY: kod rundy 1 na gałęzi roboczej (4ef2ead66), jeszcze bez Evaluatora.
+1. D1 zasięg: zostaje PARYTET z webem (`rng` = 0, main.ts:6940, :25748, :25902). Komentarz przy stałej ma mówić, że web czyta nieistniejący klucz i że zmiana wymaga decyzji właściciela. Bez pola z „poprawnym” zasięgiem.
+2. D2 obce jednostki: kryterium 5 mówi „jak w webie”. Odczytaj w pinie wszystkie wywołania `buildUnitContextTooltipForUnit` i warunki, pod którymi web pokazuje kartę cudzej jednostki (readOnly, widoczność heksu). Zrób to samo: karta cudzej jednostki tylko, gdy patrzący widzi ją teraz według ISTNIEJĄCEJ reguły mgły silnika (bez drugiej kopii); niewidoczna i nieznana dają takie samo odrzucenie, żeby odpowiedź nie zdradzała istnienia jednostki. Jeśli reguły mgły nie da się wywołać bez zmiany plików spoza allowlisty, nie kopiuj jej: zostaw odrzucenie i opisz dokładnie, czego brakuje.
+3. „Swój” gracz to aktywny fotel ludzki (web `isMe`/`ME()`), a nie stałe id 1. Sprawdź kod r1 i pokryj testem drugiego fotela; wzór: seat w GetRenderLayers/GetRenderFrame.
+4. D3 (`pancerzBonusProc` poza stanem silnika): poza tematem, kandydat D6. Jawny wpis `gaps` zostaje; front ma go dekodować.
+5. D4 (Falanga w units.json inna niż w pinie): poza tematem, zgłoszone osobno. Nie zmieniaj danych.
+6. D5 (status, nazwa, właściciel, kategoria, moc, etykieta premii): GOAL wymienia tylko staty, zasięg i odznaki, więc brak tych pól nie jest wadą. Raport ma je wymienić z podziałem: co stan silnika już niesie, a czego nie.
+7. ALLOWLISTA uzupełniona o src-tauri/frontend-v2/src/controller/unitCard.ts z testem, controller/commands.ts (tylko pole `unitCard`), rust-port/view-model/src/validate.rs (tylko `validate_unit_card`). Pozostałe zakazy bez zmian.
+8. Generator wektorów weba umieść w repo obok testu (rust-port/engine/tests/, nazwa `unit_card_*`), żeby wynik dało się odtworzyć z pinu.
+Bramki jak w części pierwszej; przed Final Control `git merge-tree` ze świeżym wip (wynik w raporcie).
