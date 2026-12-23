@@ -205,6 +205,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 40. I18N-ODMIANA-RESZTA — [HAIKU/high] 55 dalszych kluczy PL z błędną odmianą po liczbie (lista w raporcie poz. 25, 14-operator-r2.md); wymaga przekazywania liczby zamiast String(n) w src/. ⏸ po poz. 12.
 41. I18N-TEKSTY-TECHNICZNE — [HAIKU/high] teksty dla gracza z nazwami z kodu, np. edpl-grupy-wg-building-group („Grupy wg `BUILDING_GROUP_ORDER` (building-upgrades.ts)”) oraz skrót „P-A” (pow-subtitle, edpl-pkt-kanon-p-a). ⏸ czeka na decyzję właściciela o brzmieniu (A/B/C zgłoszone orkiestratorowi).
 42. HARNESS-NEWGAME-STABILNOSC — [HAIKU/high] PILNE: krok harness:newgame w CI pada losowo na zrzucie k2-epoka (3 z 15 przebiegów, także na gałęziach D1 i 3D). ▶ W TOKU 2026-12-23 16:50 UTC R-CLAUDE-D5-HARNESS-NEWGAME-STABILNOSC-20261223
+43. I18N-TEKSTY-SILNIK — [HAIKU/high] przegląd ok. 191 pól DTO silnika pod kątem polskich tekstów pokazywanych w EN (lista 15-przeglad-dto-r3.tsv z poz. 12); tłumaczenie po stronie UI, zmiany DTO tylko jako lista dla D3/D6. ⏸ po poz. 12 i 40.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
