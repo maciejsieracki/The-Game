@@ -213,9 +213,10 @@ jobs:
       # 0.63 / 0.9871 (medium: 0.17 / 0.9913 and 0.14 / 0.9927);
       # worst ROI SSIM 0.9692 unit@12,5 (medium 0.9673 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today all 38 scenes of `run.sh --list-scenes`.
-      # clouds_low and clouds_medium set their own lower quality, so web and Rust draw them without MSAA: their reference is
-      # llvmpipe with 0 samples (reference.mjs). `animals` joined
+      # high, today all 38 scenes of `run.sh --list-scenes`. clouds_low and
+      # clouds_medium set their own lower quality, so web and Rust draw them
+      # without MSAA: their reference is llvmpipe with 0 samples
+      # (reference.mjs). `animals` joined
       # with the llvmpipe reference: its cattle ROI animal@10,8 (20x19 px, 4
       # SSIM windows) had SSIM 0.8597 < 0.90 against SwiftShader and has
       # 0.9522 now (tools/web_compare/README.md). The four wonders* scenes
@@ -226,7 +227,9 @@ jobs:
       # stack:101; labels_max, 4K window: 0.9401 plate:101, was 0.8953
       # against SwiftShader). cities-size (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223)
       # joined the list as well, and so did the three overlay scenes of
-      # R-CLAUDE-R3D-SCENA-STREFY-20261223, fog_edge and shore.
+      # R-CLAUDE-R3D-SCENA-STREFY-20261223, fog_edge and shore. `rivers`
+      # has river ROIs since R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223 (close-up,
+      # 14 ROIs, worst SSIM 0.9791; without the rivers 10 of them fail).
       - name: Web compare at quality high (MSAA, llvmpipe reference, 38 scenes)
         if: success() || failure()
         env:
