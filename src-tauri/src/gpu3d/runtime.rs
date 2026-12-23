@@ -695,8 +695,8 @@ pub(crate) fn test_scene(world: &World) -> &SessionScene {
 
 /// Routes one command: window inputs (and resizes) go to the camera rig,
 /// everything goes to the loop state; a camera move marks a redraw. With a
-/// battle open (`battle_open`, web `main.ts:6742`) world-camera inputs are
-/// dropped ([`world_input_allowed`]).
+/// battle open (`battle_open`, web `main.ts:6742`) mouse camera inputs are
+/// dropped and keys are only remembered ([`world_input_allowed`]).
 pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, battle_open: bool) {
     let scale_before = rig.scale();
     let moved = match &cmd {
@@ -1741,6 +1741,52 @@ mod tests {
         assert_eq!(lp.drawn(), NOTHING, "end of the glide");
     }
 
+    /// Mouse and game keys stay out of the world under a battle: the web map
+    /// is not interactive (`main.ts:6742`), Esc keeps the selection
+    /// (`dismissPlayerUnitSelectionIfAny`, `:7138-7139`).
+    #[test]
+    fn open_battle_keeps_mouse_and_escape_off_the_world() {
+        use crate::gpu3d::battle::tests::setup;
+
+        let mut lp = SelectionLoop::new();
+        let (id, _, _) = lp.select_with_far_route();
+        let selected = |lp: &SelectionLoop| {
+            let engine = lp.engine.lock().expect("engine lock");
+            engine.adapter().state().selected_unit_id
+        };
+        let battle = setup(civ_view_model::BattleSide::Atk);
+        lp.world.battle.sync(Some(&battle)).expect("battle opens");
+        assert!(lp.world.battle.is_open());
+        let camera = lp.rig.focus_state();
+        for input in [
+            WindowInput::MouseDown {
+                button: 0,
+                x: 640.0,
+                y: 400.0,
+            },
+            WindowInput::MouseMove { x: 300.0, y: 200.0 },
+            WindowInput::MouseUp,
+            WindowInput::Wheel {
+                x: 300.0,
+                y: 200.0,
+                delta_y: 120.0,
+            },
+            WindowInput::KeyDown {
+                key: "Escape".into(),
+            },
+        ] {
+            // As in the window loop: camera first, then the map actions.
+            let open = lp.world.battle.is_open();
+            let cmd = LoopCmd::Input(input.clone());
+            route_cmd(&mut lp.state, &mut lp.rig, cmd, open);
+            test_map_input(&mut lp.world, &lp.engine, &lp.rig, &mut lp.state, &input);
+            let allowed = lp.world.battle.world_camera_update_allowed();
+            tick_camera(&mut lp.state, &mut lp.rig, 1.0 / 60.0, allowed);
+            assert_eq!(lp.rig.focus_state(), camera, "{input:?}");
+            assert_eq!(selected(&lp), Some(id), "{input:?}");
+        }
+    }
+
     #[test]
     fn open_battle_freezes_the_world_camera() {
         // main.ts:44285 `if (!isBattleSceneOpen()) camCtrl.update();` and
@@ -1765,6 +1811,16 @@ mod tests {
         );
         assert_eq!(rig.view_proj(), start, "world camera moved under a battle");
         assert_eq!(state.plan(), FramePlan::Present);
+        // The web remembers a key pressed in the battle (`camera.ts:222`) until
+        // its `keyup` (`:223`), so it is released here before the next part.
+        route_cmd(
+            &mut state,
+            &mut rig,
+            LoopCmd::Input(WindowInput::KeyUp {
+                key: "ArrowLeft".into(),
+            }),
+            true,
+        );
         // Held before the battle, released during it: no pan afterwards.
         route_cmd(
             &mut state,
