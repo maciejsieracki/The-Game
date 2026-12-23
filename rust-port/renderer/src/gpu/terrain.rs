@@ -68,6 +68,7 @@ fn terrain_batch(
         colors,
         material: BatchMaterial::lambert_flat(),
         render_order: 0,
+        sort_center: None,
     }
 }
 

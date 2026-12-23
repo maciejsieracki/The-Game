@@ -8,8 +8,10 @@
 //! `renderOrder` (three's further sort keys — program, material id, z — only
 //! reorder draws whose result the depth test already decides); then every
 //! transparent batch, sorted by `renderOrder`, then back to front by the
-//! view depth of the object origin (three `_vector3.setFromMatrixPosition`
-//! → `applyMatrix4(_projScreenMatrix)`, `z` descending).
+//! view depth of the geometry bounding-box centre for a mesh (three r169
+//! `geometry.boundingSphere.center` → `applyMatrix4(matrixWorld)`), of the
+//! object origin otherwise (sprites, `setFromMatrixPosition`), then
+//! `applyMatrix4(_projScreenMatrix)`, `z` descending.
 //!
 //! Material state per batch ([`BatchMaterial`]): `side` → face culling,
 //! `transparent` → three `NormalBlending` (`SRC_ALPHA, ONE_MINUS_SRC_ALPHA`
@@ -353,6 +355,36 @@ pub struct MeshBatch {
     pub material: BatchMaterial,
     /// `object.renderOrder`.
     pub render_order: i32,
+    /// Local-space point whose view depth orders this batch among the
+    /// transparent ones: three r169 `projectObject` takes
+    /// `geometry.boundingSphere.center` for a `Mesh` / `Line` (the centre of
+    /// the position bounding box, `Sphere.setFromBufferAttribute`), the object
+    /// origin for a `Sprite`. `None` = the object origin.
+    pub sort_center: Option<[f32; 3]>,
+}
+
+/// `geometry.computeBoundingSphere().center` of a flat `xyz` position list:
+/// the centre of its bounding box (three r169 `BufferGeometry
+/// .computeBoundingSphere`, `box.setFromBufferAttribute` →
+/// `box.getCenter`); `None` for an empty list (three: centre `(0, 0, 0)`).
+#[must_use]
+pub fn geometry_bounds_center(positions: &[f32]) -> Option<[f32; 3]> {
+    let mut min = [f32::INFINITY; 3];
+    let mut max = [f32::NEG_INFINITY; 3];
+    for p in positions.chunks_exact(3) {
+        for k in 0..3 {
+            min[k] = min[k].min(p[k]);
+            max[k] = max[k].max(p[k]);
+        }
+    }
+    if min[0] > max[0] {
+        return None;
+    }
+    Some([
+        (min[0] + max[0]) * 0.5,
+        (min[1] + max[1]) * 0.5,
+        (min[2] + max[2]) * 0.5,
+    ])
 }
 
 fn normal_matrix(m: &[f32; 16]) -> [[f32; 4]; 3] {
@@ -967,12 +999,20 @@ fn encode_shadow_pass(
     }
 }
 
-/// View depth (clip `z / w`) of the origin of the first instance.
+/// View depth (clip `z / w`) of the sort point ([`MeshBatch::sort_center`],
+/// else the origin) of the first instance.
 fn view_depth(view_proj: &[f32; 16], b: &MeshBatch) -> f64 {
     let Some(m) = b.matrices.first() else {
         return 0.0;
     };
-    let p = [f64::from(m[12]), f64::from(m[13]), f64::from(m[14]), 1.0];
+    let c = b.sort_center.unwrap_or([0.0; 3]).map(f64::from);
+    let world = |r: usize| {
+        f64::from(m[r]) * c[0]
+            + f64::from(m[4 + r]) * c[1]
+            + f64::from(m[8 + r]) * c[2]
+            + f64::from(m[12 + r])
+    };
+    let p = [world(0), world(1), world(2), 1.0];
     let row = |r: usize| {
         (0..4)
             .map(|c| f64::from(view_proj[c * 4 + r]) * p[c])
@@ -1968,6 +2008,7 @@ mod tests {
                 ..BatchMaterial::lambert_flat()
             },
             render_order: order,
+            sort_center: None,
         }
     }
 
@@ -1987,6 +2028,28 @@ mod tests {
             batch(-1, true, 0.1),
         ];
         assert_eq!(draw_order(&b, &id), vec![2, 1, 4, 3, 0]);
+    }
+
+    #[test]
+    fn transparent_mesh_sorts_by_geometry_bounds_centre() {
+        // three r169 sorts a mesh by `geometry.boundingSphere.center`: a
+        // world-space tube at the origin whose geometry lies at z 0.9 is
+        // farther than a disc at z 0.5 and is drawn first.
+        let mut id = [0.0f32; 16];
+        id[0] = 1.0;
+        id[5] = 1.0;
+        id[10] = 1.0;
+        id[15] = 1.0;
+        let mut tube = batch(0, true, 0.0);
+        tube.positions = vec![0.0, 0.0, 0.8, 1.0, 0.0, 1.0, 0.0, 1.0, 0.9];
+        tube.sort_center = geometry_bounds_center(&tube.positions);
+        assert_eq!(tube.sort_center, Some([0.5, 0.5, 0.9]));
+        let disc = batch(0, true, 0.5);
+        assert_eq!(draw_order(&[disc.clone(), tube.clone()], &id), vec![1, 0]);
+        // Without the centre (the origin, z 0) the tube was drawn last.
+        tube.sort_center = None;
+        assert_eq!(draw_order(&[disc, tube], &id), vec![0, 1]);
+        assert_eq!(geometry_bounds_center(&[]), None);
     }
 
     #[test]

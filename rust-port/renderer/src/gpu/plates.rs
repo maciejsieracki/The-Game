@@ -161,6 +161,7 @@ pub fn overlay_batches(
                 polygon_offset: None,
             },
             render_order: n.render_order,
+            sort_center: None,
         });
     }
     out

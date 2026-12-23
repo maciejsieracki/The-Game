@@ -53,6 +53,7 @@ fn scene() -> Vec<MeshBatch> {
         colors: vec![[0.6, 0.5, 0.3]],
         material: BatchMaterial::lambert_flat(),
         render_order: 0,
+        sort_center: None,
     }]
 }
 

@@ -278,6 +278,7 @@ impl SpriteDraw {
                 polygon_offset: None,
             },
             render_order: self.render_order,
+            sort_center: None,
         }
     }
 }
