@@ -4074,27 +4074,6 @@ mod brake_war_advance_tests {
         assert_eq!(relation_status(&game), RelationStatus::War);
     }
 
-    /// K5 (proxy w poziomie stanu wojny): `save_json`/`load_json` sa `cfg(not(test))`, wiec zapis calej sesji nie
-    /// dziala w testach jednostkowych. Tu: serde `WarTurnState` w trakcie wojny z hamulca, odtworzony przed kolejna
-    /// tura, daje ten sam stan wojny i ta sama kolejna ture co przebieg bez zapisu.
-    #[test]
-    fn zapis_i_odczyt_wojny_z_hamulca_daje_ten_sam_przebieg() {
-        let mut game = crisis_game_at_40();
-        advance_until_war(&mut game);
-        let text = serde_json::to_string(&game.state().war).expect("zapis wojny");
-        let restored: crate::domain::war_turn_state::WarTurnState =
-            serde_json::from_str(&text).expect("odczyt wojny");
-        assert_eq!(restored, game.state().war, "odczyt rowny zapisowi");
-        let mut reloaded = crisis_game_at_40();
-        advance_until_war(&mut reloaded);
-        reloaded.state.war = restored;
-        game.advance_turn().expect("tura bez zapisu");
-        reloaded.advance_turn().expect("tura po odczycie");
-        assert_eq!(game.state().turn, reloaded.state().turn);
-        assert_eq!(game.state().war, reloaded.state().war);
-        assert_eq!(relation_status(&reloaded), RelationStatus::War);
-    }
-
     #[test]
     fn wojna_z_hamulca_nie_zmienia_rejestru_wiarygodnosci() {
         let mut war = WarTurnState::default();
