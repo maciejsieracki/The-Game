@@ -10,20 +10,21 @@ MODEL + EFFORT: wszystkie role haiku/high
 Priorytet orkiestratora 2026-12-23: na kolejkę produkcji gracza czeka D3-31 (produkcja na plakietkach miast). Dziś stan ma city_prod, ale gracz nie ma żadnej komendy, która go zmienia (EngineCommand bez wariantów kolejki).
 
 ## GOAL
-Gracz przez komendy silnika dodaje do kolejki własnego miasta budynek lub jednostkę dozwoloną w webie, usuwa pozycję, przenosi ją na początek i wstrzymuje albo wznawia produkcję; stan kolejki po każdej komendzie jest taki sam jak w webie (pin 07d2fbd72) i przetrwa zapis oraz odczyt.
+Gracz przez komendy silnika dodaje do kolejki własnego miasta budynek dozwolony w webie, usuwa pozycję, przenosi ją na początek i wstrzymuje albo wznawia produkcję; stan kolejki po każdej komendzie jest taki sam jak w webie (pin 07d2fbd72) i przetrwa zapis oraz odczyt.
 
 ## ZAKRES
-W zakresie: komendy kolejki budowy. Poza zakresem: postęp i ukończenie (faza Production, praca z ekonomii: D6-17 i część c), zakup i rekrutacja (część b), auto-budowa i administrator, cuda. Nie symuluj postępu ani pracy zastępczą liczbą; brak liczby tur do końca zapisz w raporcie jako zależność od D6-17.
+W zakresie: komendy kolejki budowy. Poza zakresem: postęp i ukończenie (faza Production, praca z ekonomii: D6-17 i część c), zakup i rekrutacja jednostek (część b), przyspieszenie za złoto onRushBuy, auto-budowa i administrator, cuda. Nie symuluj postępu ani pracy zastępczą liczbą; brak liczby tur do końca zapisz w raporcie jako zależność od D6-17.
 
 ## NAJPIERW
-Tabela z webu z numerami linii: akcja gracza → funkcja w ui/cityPanel.ts → setProduction w gra/src/main.ts (ok. 30825 i 44562) → funkcja w game/production.ts → skutki uboczne. Obejmij: enqueue 1435 i bankowanie postępu budynku przy usuwaniu (ok. 1503-1530), dequeue 1681, promoteToFront 1862, wstrzymana 191, sanityzację kolejki (main.ts ok. 5160-5189), bramki availableProduction oraz limity (duplikat budynku, superjednostki).
+Kolejka budowy w webie przyjmuje tylko budynki: setCityProduction (main.ts ok. 5184) woła sanitizeProductionQueue, a stripLegacyUnitsFromPracaQueue (ok. 5165) usuwa jednostki i zwraca ich Pracę do puli. Potwierdź to w kodzie; komenda dodania jednostki do tej kolejki ma być odmową.
+Tabela z webu z numerami linii: akcja gracza → funkcja w ui/cityPanel.ts → setProduction w gra/src/main.ts (ok. 30825 i 44562) → funkcja w game/production.ts → skutki uboczne. Obejmij: enqueue 1435 i bankowanie postępu budynku przy usuwaniu (ok. 1503-1530), dequeue 1681, promoteToFront 1862, wstrzymana 191, sanityzację kolejki (main.ts ok. 5160-5189), bramki availableProduction oraz duplikat budynku.
 Rust: domain/production_queue.rs (enqueue 152, dequeue 251, promote_to_front 330), production_units.rs (CityProduction ok. 373), city_capture_apply.rs (PlayableCityProduction 956 i konwersje), playable.rs (pole city_prod ok. 788), ai_turn_exec.rs exec_build ok. 397 (działające wejście AI), bridge.rs. Numery linii Rust pochodzą z audytu i mogą być przesunięte.
 
 ## KRYTERIA KOŃCA (PRAWDA/FAŁSZ)
 K1. Tabela web kompletna dla czterech akcji, z liniami i skutkami ubocznymi.
 K2. Komendy mostu: dodanie, usunięcie, przeniesienie na początek, wstrzymanie i wznowienie; kształt JSON pozostałych komend bez zmian; bridge_contract zielony.
 K3. Wektory wygenerowane skryptem .mjs z kodu pinu (generator w rust-port/engine/tests/p6_produkcja_kolejka_vectors/, bez ręcznej edycji wyników): stan kolejki po każdej akcji i po ciągach akcji, w tym usunięcie pozycji czołowej z postępem i ponowne dodanie, równy co do bitu.
-K4. Odmowy bez zmiany stanu: cudze miasto, nieistniejące miasto, indeks poza kolejką, pozycja niedozwolona w webie (brak technologii, już zbudowana, już w kolejce, jeśli web tego zakazuje). Listę dozwolonych pozycji silnik wylicza sam z reguł webu; klient podaje tylko rodzaj i id, nigdy koszt.
+K4. Odmowy bez zmiany stanu: cudze miasto, nieistniejące miasto, indeks poza kolejką, pozycja niedozwolona w webie (brak technologii, już zbudowana, już w kolejce, jeśli web tego zakazuje; jednostka). Listę dozwolonych pozycji silnik wylicza sam z reguł webu; klient podaje tylko rodzaj i id, nigdy koszt.
 K5. Test na zwykłej nowej grze (PlayableGame::new i found_first_city(None)): komendy, zapis, odczyt, identyczna kolejka; advance_turn nie gubi ani nie zmienia kolejki gracza. Kolejki AI bez zmian.
 K6. Jeśli reguła dozwolonych pozycji potrzebuje danych, których sesja jeszcze nie ma, wypisz je dokładnie (pole webu, brak w stanie) zamiast przyjmować wartość domyślną po cichu.
 
