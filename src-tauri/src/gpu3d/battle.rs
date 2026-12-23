@@ -232,6 +232,19 @@ impl BattleOverlay {
             .is_some_and(|a| a.camera_control.frame(canvas, &mut a.scene.field.camera))
     }
 
+    /// Tests only (pixel test of `battle_camera.rs`): the picture of
+    /// [`Self::render_texture`] as RGBA bytes. The window never reads it back.
+    #[cfg(test)]
+    pub fn render(
+        &self,
+        ctx: &GpuContext,
+        width: u32,
+        height: u32,
+    ) -> Option<Result<civ_renderer::gpu::RgbaImage, String>> {
+        self.render_texture(ctx, width, height)
+            .map(|texture| super::present::read_back(ctx, &texture?))
+    }
+
     /// Renders the shown battle into a texture that stays on the GPU
     /// (`None` = no battle).
     ///
