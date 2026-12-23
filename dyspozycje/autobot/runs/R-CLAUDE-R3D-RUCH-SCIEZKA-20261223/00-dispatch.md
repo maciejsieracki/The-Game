@@ -1,0 +1,7 @@
+# DISPATCH R-CLAUDE-R3D-RUCH-SCIEZKA-20261223 (3D: OPUS low)
+KONTEKST: ANIMACJA-RUCHU-OKNO (36baa0679, src-tauri/src/gpu3d/move_anim.rs) bierze ścieżkę z podglądu trasy poprzedniej klatki; ruch >1 heks bez podglądu przeskakuje. Uwagi FC: reload przerywa ślizg; object_batches przebudowywane w każdej klatce ślizgu.
+NAJPIERW: stan PRZED (src-tauri gpu3d --lib, engine testy bridge/move); nie kompiluje → BLOCK. Web pin 07d2fbd72: skąd web bierze movePath animacji (main.ts:31373-31424) i czy reload/odświeżenie stanu w trakcie ślizgu go przerywa.
+GOAL: (1) pełna ścieżka ruchu z silnika (MoveUnit → wynik z listą heksów, jak web movePath) przekazana do animacji okna; podgląd trasy tylko jako fallback, jeśli web tak robi. (2) reload w trakcie ślizgu zachowuje się jak web. (3) w klatkach ślizgu przebudowywane tylko batche jednostek (nie wszystkie object_batches), obraz identyczny.
+DOWÓD: test sesji: ruch o 3 heksy bez podglądu → animacja przez 3 heksy (t0/t_mid/koniec); reload w trakcie wg weba; licznik przebudów batchy; bridge_contract zielony.
+ALLOWLISTA: rust-port/engine/src/** (tylko wynik MoveUnit/ścieżka + kontrakt mostu), src-tauri/src/gpu3d/** (move_anim, runtime — NIE cache granic), testy, runs/<ID>/. NIE: territory.rs i kod cache granic (trwa GRANICE-CACHE), renderer dekor (trwa DEKOR-PARYTET), tools/web_compare, .github, frontend-v2 (chyba że kontrakt mostu wymaga typu — wtedy tylko typ).
+BRAMKI: engine test (bridge_contract + dotknięte), src-tauri gpu3d --lib, clippy -D warnings (znany incompatible_msrv bridge.rs:34 — zaraportuj), fmt, diff --check.
