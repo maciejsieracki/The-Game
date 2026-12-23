@@ -62,6 +62,9 @@ use surface::{AttemptOutcome, SurfacePhase};
 /// Label of the separate 3D window.
 pub const WINDOW_LABEL: &str = "map3d";
 
+/// Label of the window with the HTML UI (`tauri.conf.json`).
+pub const UI_WINDOW_LABEL: &str = "main";
+
 /// Input page of the separate window (`frontend-v2/public/map3d/`, copied
 /// verbatim into `frontendDist` by Vite).
 pub const PAGE_PATH: &str = "map3d/index.html";
@@ -76,7 +79,8 @@ pub fn listens_as_input(label: &str) -> bool {
     matches!(input_target(), EventTarget::WebviewWindow { label: l } if l == label)
 }
 
-/// The only window whose input reaches the camera: the separate 3D window.
+/// The only window whose pointer/key input reaches the camera: the separate
+/// 3D window (`main` may only send focus requests, [`parse_input`]).
 /// `input.js` calls the command `gpu3d_input`, whose `Webview` argument is the
 /// real sender (set by Tauri, not by the page), so input from any other
 /// window is rejected ([`accept_input`]); FRONT-PRZELACZNIK-A replaced the
@@ -354,8 +358,9 @@ fn create_autopilot_session(app: &tauri::App) -> Result<u64, String> {
         .ok_or_else(|| "CreateSession returned no generation".to_owned())
 }
 
-/// Input of the command `gpu3d_input`: accepted only from the webview
-/// labelled [`WINDOW_LABEL`] (`sender` is the label Tauri gives the command).
+/// Input of the command `gpu3d_input`: accepted from the webview labelled
+/// [`WINDOW_LABEL`], focus requests also from [`UI_WINDOW_LABEL`]
+/// (`sender` is the label Tauri gives the command).
 ///
 /// # Errors
 ///
@@ -410,14 +415,25 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 
 /// Sender filter and payload parsing of [`accept_input`] (no Tauri needed).
 ///
+/// Pointer, wheel and key input comes only from the 3D window; the `main`
+/// window, where the HTML panels are, may only ask for a camera focus
+/// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223).
+///
 /// # Errors
 ///
 /// Foreign sender or malformed payload.
 pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput, String> {
-    if !listens_as_input(sender) {
-        return Err(format!("gpu3d: input from window {sender:?} rejected"));
+    let rejected = || format!("gpu3d: input from window {sender:?} rejected");
+    let from_ui = sender == UI_WINDOW_LABEL;
+    if !from_ui && !listens_as_input(sender) {
+        return Err(rejected());
     }
-    serde_json::from_value(input).map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))
+    let input: WindowInput = serde_json::from_value(input)
+        .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
+    if from_ui && !input.is_focus_request() {
+        return Err(rejected());
+    }
+    Ok(input)
 }
 
 /// Whether the separate 3D window works (loop running, window alive).
@@ -654,6 +670,46 @@ mod tests {
         }
         let err = parse_input(WINDOW_LABEL, serde_json::json!({ "kind": "teleport" })).unwrap_err();
         assert!(err.contains("bad"), "{err}");
+    }
+
+    /// The payloads of `frontend-v2/src/controller/cameraFocus.ts` (fixture
+    /// checked by `cameraFocus.test.mjs`), sent by `main`, move the camera to
+    /// the hex; nothing else from `main` gets through.
+    #[test]
+    fn ui_focus_payloads_from_main_set_the_camera_target() {
+        let payloads: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("testdata/ui-focus.json")).expect("fixture");
+        let mut rig = camera::CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        let start = rig.focus_state().unwrap();
+        for payload in &payloads {
+            let input = parse_input("main", payload.clone()).expect("focus accepted from main");
+            assert_eq!(
+                parse_input(WINDOW_LABEL, payload.clone()),
+                Ok(input.clone())
+            );
+            assert!(parse_input("other", payload.clone()).is_err());
+            let before = rig.focus_state().unwrap();
+            rig.apply(&input);
+            let now = rig.focus_state().unwrap();
+            match input {
+                WindowInput::FocusHex { q, r, dist } => {
+                    let (x, z) = civ_renderer::pick::hex::axial_to_world_f(
+                        f64::from(q),
+                        f64::from(r),
+                        civ_renderer::pick::hex::HEX_R,
+                    );
+                    assert!((now.x - x).abs() < 1e-9 && (now.z - z).abs() < 1e-9);
+                    assert!((now.dist - dist.unwrap_or(before.dist)).abs() < 1e-9);
+                }
+                WindowInput::SaveFocus => assert_eq!(now, before),
+                other => assert_eq!((other, now), (WindowInput::RestoreFocus, start)),
+            }
+        }
+        for kind in ["mouseUp", "cursorLeft"] {
+            let err = parse_input("main", serde_json::json!({ "kind": kind })).unwrap_err();
+            assert!(err.contains("rejected"), "{err}");
+        }
     }
 
     #[test]

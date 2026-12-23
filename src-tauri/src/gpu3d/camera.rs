@@ -65,6 +65,25 @@ pub enum WindowInput {
         #[serde(default)]
         dist: Option<f64>,
     },
+    /// The city panel opens: remember the current camera unless one is
+    /// already remembered (web `cityPanelViewSaved`, `main.ts:6591-6592`).
+    SaveFocus,
+    /// The city panel closes: jump back to the remembered camera and forget
+    /// it (`main.ts:6600-6603`); nothing remembered = no-op.
+    RestoreFocus,
+}
+
+impl WindowInput {
+    /// Whether this is a camera focus request of the HTML UI. The panels
+    /// live in the `main` window, so [`super::parse_input`] takes these (and
+    /// only these) inputs from it.
+    #[must_use]
+    pub const fn is_focus_request(&self) -> bool {
+        matches!(
+            self,
+            Self::FocusHex { .. } | Self::SaveFocus | Self::RestoreFocus
+        )
+    }
 }
 
 /// DOM `KeyboardEvent.code` -> the `key` the web camera reads
@@ -126,10 +145,12 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
             v.extend(PAN_KEYS.iter().map(|k| CameraInput::KeyUp((*k).to_owned())));
             v
         }
-        // `FocusHex` is applied by [`CameraRig`] directly (`focus_on_hex`).
+        // Focus requests are applied by [`CameraRig`] directly.
         WindowInput::Focus { focused: true }
         | WindowInput::ScaleFactor { .. }
-        | WindowInput::FocusHex { .. } => Vec::new(),
+        | WindowInput::FocusHex { .. }
+        | WindowInput::SaveFocus
+        | WindowInput::RestoreFocus => Vec::new(),
         WindowInput::CursorLeft => vec![CameraInput::MouseLeave],
         WindowInput::Resize { width, height } => {
             vec![CameraInput::Resize(client_rect(*width, *height, s))]
@@ -162,6 +183,8 @@ pub struct CameraRig {
     session: Option<u64>,
     size: (u32, u32),
     scale: f64,
+    /// Camera from before the city panel (web `cityPanelViewSaved`).
+    saved_focus: Option<FocusState>,
 }
 
 impl CameraRig {
@@ -174,6 +197,7 @@ impl CameraRig {
             session: None,
             size: (width, height),
             scale: 1.0,
+            saved_focus: None,
         }
     }
 
@@ -206,6 +230,7 @@ impl CameraRig {
         }
         self.map_size = Some((map_w, map_h));
         self.session = Some(generation);
+        self.saved_focus = None;
         let mut controller = CameraController::for_world_map(
             map_w,
             map_h,
@@ -234,6 +259,11 @@ impl CameraRig {
                 return false;
             }
             WindowInput::FocusHex { q, r, dist } => return self.focus_hex(*q, *r, *dist),
+            WindowInput::SaveFocus => {
+                self.saved_focus = self.saved_focus.or_else(|| self.focus_state());
+                return false;
+            }
+            WindowInput::RestoreFocus => return self.restore_focus(),
             _ => {}
         }
         let Some(controller) = self.controller.as_mut() else {
@@ -256,6 +286,18 @@ impl CameraRig {
         let dist = dist.filter(|d| d.is_finite());
         let before = controller.focus_state();
         controller.focus_on_hex(q, r, dist);
+        controller.focus_state() != before
+    }
+
+    /// Web `applyCityPanelWorldView(false)`: back to the camera remembered by
+    /// [`WindowInput::SaveFocus`]. Returns `true` when the camera moved.
+    fn restore_focus(&mut self) -> bool {
+        let (Some(saved), Some(controller)) = (self.saved_focus.take(), self.controller.as_mut())
+        else {
+            return false;
+        };
+        let before = controller.focus_state();
+        controller.focus_at(saved.x, saved.z, Some(saved.dist));
         controller.focus_state() != before
     }
 
@@ -726,5 +768,30 @@ mod tests {
             1.0
         )
         .is_empty());
+    }
+
+    /// Web city panel (`main.ts:6589-6605`): the first open remembers the
+    /// camera, switching the city does not, closing returns to it once.
+    #[test]
+    fn city_panel_focus_is_saved_once_and_restored() {
+        let mut rig = CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        let hex = |q, r, dist| WindowInput::FocusHex { q, r, dist };
+        rig.apply(&hex(12, 9, Some(31.0)));
+        let world = rig.focus_state();
+        assert!(!rig.apply(&WindowInput::SaveFocus), "saving moves nothing");
+        assert!(rig.apply(&hex(40, 33, Some(17.6))));
+        assert!(!rig.apply(&WindowInput::SaveFocus));
+        assert!(rig.apply(&hex(50, 20, Some(21.4))));
+        assert!(rig.apply(&WindowInput::RestoreFocus));
+        assert_eq!(rig.focus_state(), world);
+        rig.apply(&hex(1, 1, None));
+        assert!(!rig.apply(&WindowInput::RestoreFocus), "restored only once");
+        // A new session drops the camera of the old one.
+        rig.apply(&WindowInput::SaveFocus);
+        rig.set_map(168, 120, 2);
+        let start = rig.focus_state();
+        assert!(!rig.apply(&WindowInput::RestoreFocus));
+        assert_eq!(rig.focus_state(), start);
     }
 }
