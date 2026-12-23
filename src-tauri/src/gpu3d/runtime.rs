@@ -22,6 +22,7 @@ use serde::Serialize;
 use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::tick_battle_camera;
 use super::camera::{CameraRig, MarchPoint, WindowInput};
+use super::city_pick::{CityPickGate, ToMain};
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapClick};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
@@ -75,6 +76,9 @@ pub struct LoopStats {
     pub inputs_accepted: u64,
     /// Inputs of the command `gpu3d_input` refused (foreign sender, bad payload).
     pub inputs_rejected: u64,
+    /// `isCityUnitPickOpen()`; the copies made by `clone` share it.
+    #[serde(skip)]
+    pub city_pick: CityPickGate,
 }
 
 /// Self-driving run for one native pass (no human at the keyboard).
@@ -95,6 +99,8 @@ pub struct ThreadArgs {
     pub rx: Receiver<LoopCmd>,
     pub stats: Arc<Mutex<LoopStats>>,
     pub autopilot: Option<Autopilot>,
+    /// Sends an event of the map to `main`; `false` = not sent.
+    pub to_main: Box<dyn Fn(ToMain) -> bool + Send>,
     /// Called once when the autopilot finished (the app exits from here).
     pub on_done: Option<Box<dyn FnOnce() + Send>>,
 }
@@ -285,6 +291,12 @@ pub(crate) struct World {
     press: ClickTracker,
     /// A click moved a unit, its glide starts with the next reload.
     march_sent: bool,
+    /// Whether `main` shows the choice "city or unit?" of a click.
+    city_pick: CityPickGate,
+    /// Number of the last click that opened it.
+    city_pick_seq: u64,
+    /// Events for `main`, sent by the loop after each command.
+    to_main: Vec<ToMain>,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -557,21 +569,33 @@ impl World {
     }
 
     /// A left click on the map (canvas `mouseup`, [`run_click`]), ignored
-    /// while a unit moves (`if (isAnimating) return;`, `main.ts:32373`).
+    /// while a unit moves (`if (isAnimating) return;`, `main.ts:32373`). With
+    /// the choice "city or unit?" open it lands on the backdrop of the web
+    /// window and only cancels (`cityUnitPick.ts:162-167`).
     fn click(
         &mut self,
         engine: &SharedEngine,
         rig: &CameraRig,
         click: MapClick,
     ) -> Result<ClickEffect, String> {
+        if let Some(id) = self.city_pick.take() {
+            self.to_main.push(ToMain::Close { id });
+            return Ok(ClickEffect::None);
+        }
         let Some(scene) = self.scene.as_ref() else {
             return Ok(ClickEffect::None);
         };
         if self.move_anim.is_some() || self.march_sent {
             return Ok(ClickEffect::None);
         }
-        let effect = run_click(scene, engine, rig, click)?;
+        let id = self.city_pick_seq + 1;
+        let effect = run_click(scene, engine, rig, click, id)?;
         self.march_sent = effect == ClickEffect::Changed { moved: true };
+        if let ClickEffect::CityPick(pick) = &effect {
+            self.city_pick_seq = id;
+            self.city_pick.open(id);
+            self.to_main.push(ToMain::Open { pick: pick.clone() });
+        }
         Ok(effect)
     }
 
@@ -662,7 +686,7 @@ fn map_input(
     let click = world.press.on_input(input, rig, world.battle.is_open());
     if let Some(click) = click {
         match world.click(engine, rig, click) {
-            Ok(ClickEffect::None) => {}
+            Ok(ClickEffect::None | ClickEffect::CityPick(_)) => {}
             Ok(ClickEffect::Changed { .. }) => {
                 if let Some(scene) = world.scene.as_ref() {
                     let generation = scene.generation();
@@ -679,8 +703,11 @@ fn map_input(
         return;
     }
     let badge = match input {
-        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle.
-        WindowInput::MouseMove { .. } | WindowInput::CursorLeft if world.battle.is_open() => {
+        // Not `isWorldMapUnitMode()`: no badge stays hovered under a battle
+        // or the choice "city or unit?" (`main.ts:6742`, `:6748`).
+        WindowInput::MouseMove { .. } | WindowInput::CursorLeft
+            if world.battle.is_open() || world.city_pick.is_open() =>
+        {
             hover_badge(world.scene.as_mut(), rig, None)
         }
         WindowInput::MouseMove { x, y } => hover_badge(world.scene.as_mut(), rig, Some((*x, *y))),
@@ -695,6 +722,7 @@ fn map_input(
         return;
     }
     let changed = match input {
+        WindowInput::MouseMove { .. } if world.city_pick.is_open() => badge,
         WindowInput::MouseMove { x, y } => {
             badge.and_then(|b| world.hover_at(rig, *x, *y).map(|h| h || b))
         }
@@ -732,7 +760,18 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         unit_builds: 0,
         press: ClickTracker::default(),
         march_sent: false,
+        city_pick: CityPickGate::default(),
+        city_pick_seq: 0,
+        to_main: Vec::new(),
     }
+}
+
+/// The events of a test world for `main`; its choice "city or unit?" shares
+/// `gate` from now on.
+#[cfg(test)]
+pub(crate) fn test_to_main(world: &mut World, gate: &CityPickGate) -> Vec<ToMain> {
+    world.city_pick = gate.clone();
+    std::mem::take(&mut world.to_main)
 }
 
 /// [`map_input`] for tests (errors panic).
@@ -773,9 +812,11 @@ pub(crate) fn test_open_battle(world: &mut World, battle: &civ_view_model::Battl
 
 /// Routes one command: window inputs (and resizes) go to the camera rig,
 /// everything goes to the loop state; a camera move marks a redraw. With a
-/// battle open (`battle_open`, web `main.ts:6742`) mouse camera inputs are
-/// dropped and keys are only remembered ([`world_input_allowed`]).
-pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, battle_open: bool) {
+/// battle or the choice "city or unit?" over the map (`covered`, web
+/// `main.ts:6742`, `:6748`) mouse camera inputs are dropped and keys are only
+/// remembered ([`world_input_allowed`]); the battle also stops
+/// [`tick_camera`], under the choice the keys pan (`main.ts:44285`).
+pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, covered: bool) {
     let scale_before = rig.scale();
     let moved = match &cmd {
         // A new DPI changes the drawing buffer (pixel ratio) even when the
@@ -784,7 +825,7 @@ pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, battl
             rig.apply(input);
             rig.scale() != scale_before
         }
-        LoopCmd::Input(input) if !world_input_allowed(input, battle_open) => false,
+        LoopCmd::Input(input) if !world_input_allowed(input, covered) => false,
         LoopCmd::Input(input) => rig.apply(input),
         LoopCmd::Resize { width, height } => rig.apply(&WindowInput::Resize {
             width: *width,
@@ -938,7 +979,8 @@ pub(super) fn handle_cmd(
         LoopCmd::Input(input) => Some(input.clone()),
         _ => None,
     };
-    route_cmd(state, rig, cmd, world.battle.is_open());
+    let covered = world.battle.is_open() || world.city_pick.is_open();
+    route_cmd(state, rig, cmd, covered);
     if let Some(input) = input {
         map_input(world, engine, rig, state, &input, report);
     }
@@ -971,6 +1013,7 @@ fn thread_main(args: ThreadArgs) {
         rx,
         stats,
         autopilot,
+        to_main,
         on_done,
     } = args;
     let (mut ctx, adapter) = match init_gpu(&instance, &surface) {
@@ -1020,6 +1063,12 @@ fn thread_main(args: ThreadArgs) {
         unit_builds: 0,
         press: ClickTracker::default(),
         march_sent: false,
+        city_pick: stats
+            .lock()
+            .map(|s| s.city_pick.clone())
+            .unwrap_or_default(),
+        city_pick_seq: 0,
+        to_main: Vec::new(),
     };
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
@@ -1029,10 +1078,18 @@ fn thread_main(args: ThreadArgs) {
     'frames: loop {
         loop {
             match rx.try_recv() {
-                Ok(cmd) => handle_cmd(&mut state, &mut world, &mut rig, &engine, cmd, |e| {
-                    log_line(&e);
-                    with_stats(&stats, |s| s.last_error = Some(e.clone()));
-                }),
+                Ok(cmd) => {
+                    handle_cmd(&mut state, &mut world, &mut rig, &engine, cmd, |e| {
+                        log_line(&e);
+                        with_stats(&stats, |s| s.last_error = Some(e.clone()));
+                    });
+                    for event in world.to_main.drain(..) {
+                        if !to_main(event) {
+                            // Nobody shows the choice: the map stays free.
+                            world.city_pick.take();
+                        }
+                    }
+                }
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {
                     state.apply(LoopCmd::Shutdown);

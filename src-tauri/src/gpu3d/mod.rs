@@ -34,6 +34,7 @@
 pub mod battle;
 pub mod battle_camera;
 pub mod camera;
+pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
 pub mod map_click;
@@ -280,6 +281,12 @@ fn create_and_spawn<R: Runtime>(
             return Err((Some(start), error));
         }
     };
+    let app = window.app_handle().clone();
+    let to_main = Box::new(move |event: city_pick::ToMain| {
+        app.emit_to(UI_WINDOW_LABEL, city_pick::CITY_PICK_EVENT, event)
+            .map_err(|e| log::warn!("gpu3d: city pick for {UI_WINDOW_LABEL}: {e}"))
+            .is_ok()
+    });
     let PendingStart {
         instance,
         engine,
@@ -295,6 +302,7 @@ fn create_and_spawn<R: Runtime>(
         rx,
         stats: Arc::clone(stats),
         autopilot,
+        to_main,
         on_done,
     })
     .map_err(|e| (None, format!("render thread: {e}")))
@@ -387,9 +395,28 @@ fn create_autopilot_session(app: &tauri::App) -> Result<u64, String> {
         .ok_or_else(|| "CreateSession returned no generation".to_owned())
 }
 
+/// Brings the window `label` to the front with the keyboard focus. The 3D
+/// window is hidden in the 2D view and stays so.
+fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
+    let Some(window) = app.get_webview_window(label) else {
+        return;
+    };
+    if label == WINDOW_LABEL && !window.is_visible().unwrap_or(false) {
+        return;
+    }
+    let raised = window
+        .show()
+        .and_then(|()| window.unminimize())
+        .and_then(|()| window.set_focus());
+    if let Err(e) = raised {
+        log::warn!("gpu3d: focus {label}: {e}");
+    }
+}
+
 /// Input of the command `gpu3d_input`: accepted from the webview labelled
 /// [`WINDOW_LABEL`], focus requests and pan keys also from [`UI_WINDOW_LABEL`]
-/// (`sender` is the label Tauri gives the command).
+/// (`sender` is the label Tauri gives the command), which also answers the
+/// choice "city or unit?" here ([`city_pick::FromMain`]).
 ///
 /// # Errors
 ///
@@ -400,6 +427,13 @@ pub fn accept_input<R: Runtime>(
     input: serde_json::Value,
 ) -> Result<(), String> {
     let handle = app.try_state::<Gpu3dHandle>();
+    if let Some(from_main) = city_pick::FromMain::from_payload(sender, &input) {
+        let gate = handle.map(|h| h.stats().city_pick);
+        if let Some(label) = gate.and_then(|gate| city_pick::answer(&gate, from_main)) {
+            raise(app, label);
+        }
+        return Ok(());
+    }
     let game_key = window_keys::MapKey::from_payload(sender, &input);
     let parsed = parse_input(sender, input);
     let count = handle
