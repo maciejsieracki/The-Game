@@ -1,0 +1,10 @@
+{
+  "open": {"kind": "open", "pick": {
+    "id": 1, "sessionGeneration": 1, "turn": 1,
+    "cityId": 1, "cityName": "Rzym", "cityPopulation": 1,
+    "unitIds": [1, 2], "unitId": 2, "unitLabel": "Wojownik",
+    "unitHealthPercent": 100.0, "unitRuchLeft": 2.0, "unitRuchMax": 3.0
+  }},
+  "shown": {"kind": "cityPickShown", "id": 1},
+  "closed": {"kind": "cityPickClosed", "id": 1, "focusMap": true}
+}

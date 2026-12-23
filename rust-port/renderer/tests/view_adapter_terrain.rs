@@ -360,9 +360,24 @@ fn fog_length_mismatch_is_an_error() {
 
 // ------------------------------------------------------------ MapHex
 
+/// The hidden set of the fixture map (no hiding improvement) with `cities`
+/// and `wonders`.
+fn hidden_of(cities: &[vm::CityViewDto], wonders: &[vm::PlacedWonderDto]) -> HashSet<PickHex> {
+    let centres = cities
+        .iter()
+        .map(|c| c.hex)
+        .chain(wonders.iter().map(|w| w.hex));
+    view::solid_hidden_hexes(
+        &fixture_map(0.0),
+        &fixture_state(),
+        centres.map(view::pick_hex),
+    )
+    .unwrap()
+}
+
 #[test]
 fn solid_hidden_covers_cities_and_wonders_including_ruins() {
-    let hidden = view::solid_hidden_hexes(&fixture_cities(), &fixture_wonders());
+    let hidden = hidden_of(&fixture_cities(), &fixture_wonders());
     assert_eq!(hidden, picks(&[(1, 1), (3, 0), (3, 2)]));
 }
 
@@ -370,7 +385,7 @@ fn solid_hidden_covers_cities_and_wonders_including_ruins() {
 #[test]
 fn solid_hidden_city_and_wonder_on_one_hex_neighbour_not() {
     let c = vm::HexCoord::new(2, 1);
-    let hidden = view::solid_hidden_hexes(&[city(9, c)], &[wonder(c, false)]);
+    let hidden = hidden_of(&[city(9, c)], &[wonder(c, false)]);
     assert_eq!(hidden, picks(&[(2, 1)]));
     for n in [(3, 1), (1, 1), (2, 0), (3, 0), (1, 2), (2, 2)] {
         assert!(!hidden.contains(&PickHex::new(n.0, n.1)), "neighbour {n:?}");
@@ -380,11 +395,11 @@ fn solid_hidden_city_and_wonder_on_one_hex_neighbour_not() {
 /// Wonder alone (no city) still hides: the mutation "skip wonders" fails.
 #[test]
 fn solid_hidden_wonder_without_city() {
-    let hidden = view::solid_hidden_hexes(&[], &[wonder(vm::HexCoord::new(0, 2), false)]);
+    let hidden = hidden_of(&[], &[wonder(vm::HexCoord::new(0, 2), false)]);
     assert_eq!(hidden, picks(&[(0, 2)]));
-    let ruin = view::solid_hidden_hexes(&[], &[wonder(vm::HexCoord::new(0, 2), true)]);
+    let ruin = hidden_of(&[], &[wonder(vm::HexCoord::new(0, 2), true)]);
     assert_eq!(ruin, picks(&[(0, 2)]));
-    assert!(view::solid_hidden_hexes(&[], &[]).is_empty());
+    assert!(hidden_of(&[], &[]).is_empty());
 }
 
 #[test]

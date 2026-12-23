@@ -5,6 +5,7 @@
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use civ_engine::domain::auto_improvements::opts::DEFAULT_ULEPSZENIA_FOCUS;
 use civ_engine::domain::auto_improvements::{
@@ -284,6 +285,42 @@ fn vectors_pin_is_web_main_cffe39cb9() {
     assert_eq!(h["pin"].as_str(), Some("cffe39cb9"));
 }
 
+/// Jeden scenariusz pickAutoImprovements: (czy oczekiwane piki niepuste, opis niezgodnosci gdy rozjazd).
+fn check_scenario(s: &Value, maps: &[BuildMap]) -> (bool, Option<String>) {
+    let (got, report) = run_scenario(s, maps);
+    if let Ok(prefix) = std::env::var("P6_8I_DUMP") {
+        if s["name"].as_str().unwrap().starts_with(&prefix) {
+            eprintln!(
+                "DUMP {} got={} want={}",
+                s["name"],
+                got.len(),
+                s["expected"]["picks"].as_array().unwrap().len()
+            );
+        }
+    }
+    let want = expected_picks(&s["expected"]);
+    let nonempty = !want.is_empty();
+    let mut ok = got == want;
+    if let (Some(r), Some(w)) = (report, s["expected"]["report"].as_object()) {
+        let b = |k: &str| w[k].as_bool().unwrap();
+        ok &= r.demand_active == b("demandActive")
+            && r.deficit_active == b("deficitActive")
+            && r.any_candidate == b("anyCandidate")
+            && r.surplus == b("surplus")
+            && r.filter_waiting_keys.iter().cloned().collect::<Vec<_>>()
+                == strings(&w["filterWaitingKeys"]);
+    }
+    let bad = (!ok).then(|| {
+        format!(
+            "{}: rust={:?} web={:?}",
+            s["name"].as_str().unwrap(),
+            got.iter().take(6).collect::<Vec<_>>(),
+            want.iter().take(6).collect::<Vec<_>>()
+        )
+    });
+    (nonempty, bad)
+}
+
 #[test]
 fn pick_auto_improvements_matches_pinned_web_vectors() {
     let d: Value = serde_json::from_str(PICK).unwrap();
@@ -321,6 +358,7 @@ fn pick_auto_improvements_matches_pinned_web_vectors() {
             .map(str::to_owned)
             .collect()
     });
+    let mut selected: Vec<usize> = Vec::new();
     for (idx, s) in scenarios.iter().enumerate() {
         if let Some((k, n)) = shard {
             if idx % n != k {
@@ -338,38 +376,41 @@ fn pick_auto_improvements_matches_pinned_web_vectors() {
                 continue;
             }
         }
-        let (got, report) = run_scenario(s, &maps);
-        if let Ok(prefix) = std::env::var("P6_8I_DUMP") {
-            if s["name"].as_str().unwrap().starts_with(&prefix) {
-                eprintln!(
-                    "DUMP {} got={} want={}",
-                    s["name"],
-                    got.len(),
-                    s["expected"]["picks"].as_array().unwrap().len()
-                );
-            }
-        }
-        let want = expected_picks(&s["expected"]);
-        if !want.is_empty() {
+        selected.push(idx);
+    }
+    // Scenariusze sa niezalezne (kazdy buduje wlasny stan z niemutowanych map), wiec licza sie na wszystkich
+    // rdzeniach. Ten sam zbior przypadkow i te same asercje; wyniki skladane w kolejnosci indeksow scenariuszy.
+    let threads = std::thread::available_parallelism()
+        .map_or(1, |n| n.get())
+        .clamp(1, selected.len().max(1));
+    let cursor = AtomicUsize::new(0);
+    let mut outcomes: Vec<(usize, bool, Option<String>)> = std::thread::scope(|sc| {
+        let workers: Vec<_> = (0..threads)
+            .map(|_| {
+                sc.spawn(|| {
+                    let mut out = Vec::new();
+                    loop {
+                        let k = cursor.fetch_add(1, Ordering::Relaxed);
+                        let Some(&idx) = selected.get(k) else { break };
+                        let (nonempty, bad) = check_scenario(&scenarios[idx], &maps);
+                        out.push((idx, nonempty, bad));
+                    }
+                    out
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|w| w.join().unwrap_or_else(|e| std::panic::resume_unwind(e)))
+            .collect()
+    });
+    outcomes.sort_by_key(|o| o.0);
+    for (_, ne, b) in outcomes {
+        if ne {
             nonempty += 1;
         }
-        let mut ok = got == want;
-        if let (Some(r), Some(w)) = (report, s["expected"]["report"].as_object()) {
-            let b = |k: &str| w[k].as_bool().unwrap();
-            ok &= r.demand_active == b("demandActive")
-                && r.deficit_active == b("deficitActive")
-                && r.any_candidate == b("anyCandidate")
-                && r.surplus == b("surplus")
-                && r.filter_waiting_keys.iter().cloned().collect::<Vec<_>>()
-                    == strings(&w["filterWaitingKeys"]);
-        }
-        if !ok {
-            bad.push(format!(
-                "{}: rust={:?} web={:?}",
-                s["name"].as_str().unwrap(),
-                got.iter().take(6).collect::<Vec<_>>(),
-                want.iter().take(6).collect::<Vec<_>>()
-            ));
+        if let Some(b) = b {
+            bad.push(b);
         }
     }
     if std::env::var("P6_8I_LIST").is_ok() {

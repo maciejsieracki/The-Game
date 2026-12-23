@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["./i18n-panels-entry.ts", "./i18n-panels-catalog.ts", "../../src/vite-env.d.ts"]
+}

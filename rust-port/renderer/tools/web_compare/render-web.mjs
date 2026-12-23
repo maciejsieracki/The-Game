@@ -1,16 +1,27 @@
 // Renders map.json with the web buildScene (bundle from build-web.sh) in
-// headless Chromium (SwiftShader WebGL) and writes web.png.
+// headless Chromium and writes web.png plus web-gl.json next to it (the WebGL
+// renderer and sample count that really drew the frame).
 // Usage: node render-web.mjs <bundle.js> <map.json> <out.png> [w h]
+// Reference rasteriser (reference.mjs): SwiftShader in medium, Mesa llvmpipe
+// with MSAA 4x (none in a scene with its own lower quality) at
+// WEB_COMPARE_QUALITY=high (needs the package libegl1, which
+// brings libegl-mesa0 and mesa-libgallium). Anything else exits non-zero; there
+// is no fallback.
 // Env: WEB_COMPARE_SCENE_JSON = scene.json (fog / cities / units) of the
 // Rust test; absent = map only.
-// WEB_COMPARE_ANGLE = ANGLE backend (default `swiftshader`, the reference of
-// the thresholds). `gl-egl` renders the same page with Mesa llvmpipe: a
+// WEB_COMPARE_SCENE_NAME = scene name, for the scenes with their own quality in
+// reference.mjs (absent = the rule of every other scene).
+// WEB_COMPARE_ANGLE = another ANGLE backend (`swiftshader` / `gl-egl`), a
 // diagnostic to tell a rasteriser artefact from a port defect
-// (R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223); never set in CI.
+// (R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223): the frame is written, but
+// compare.mjs prints its metrics and FAILs it when it is not the reference.
+// Never set in CI.
 // Needs `playwright-core` resolvable (NODE_PATH=<work>/gra/node_modules) and
 // CHROMIUM_PATH (defaults to /usr/bin/google-chrome).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { expectedReference, referenceProblems } from './reference.mjs';
 
 const [bundle, mapPath, out, w = '640', h = '400'] = process.argv.slice(2);
 if (!bundle || !mapPath || !out) {
@@ -24,10 +35,23 @@ if (!existsSync(exe)) {
 }
 const require = createRequire(process.env.NODE_PATH ? `${process.env.NODE_PATH}/` : import.meta.url);
 const { chromium } = require('playwright-core');
-const angle = process.env.WEB_COMPARE_ANGLE ?? 'swiftshader';
+// WEB_COMPARE_QUALITY=high → buildScene({ renderQuality: 'high' }) (antialias, shadows).
+const quality = process.env.WEB_COMPARE_QUALITY;
+const sceneName = process.env.WEB_COMPARE_SCENE_NAME;
+const diagnostic = process.env.WEB_COMPARE_ANGLE;
+const angle = diagnostic || expectedReference(quality, sceneName).angle;
 const browser = await chromium.launch({
   executablePath: exe,
-  args: ['--use-gl=angle', `--use-angle=${angle}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  // --enable-unsafe-swiftshader (also a Playwright default argument) only for
+  // SwiftShader itself: with it Chromium falls back to SwiftShader when the EGL
+  // driver does not load (caught below too, by the WebGL read-back).
+  args: [
+    '--use-gl=angle', `--use-angle=${angle}`, '--ignore-gpu-blocklist',
+    ...(angle === 'swiftshader' ? ['--enable-unsafe-swiftshader'] : []),
+  ],
+  ignoreDefaultArgs: angle === 'swiftshader' ? [] : ['--enable-unsafe-swiftshader'],
+  // Mesa: the software rasteriser also on a machine with a GPU.
+  env: { ...process.env, LIBGL_ALWAYS_SOFTWARE: '1', GALLIUM_DRIVER: 'llvmpipe' },
 });
 try {
   const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });
@@ -36,8 +60,6 @@ try {
     `<!doctype html><html><body style="margin:0;overflow:hidden">` +
       `<canvas id="c" style="display:block;width:${w}px;height:${h}px"></canvas></body></html>`,
   );
-  // WEB_COMPARE_QUALITY=high → buildScene({ renderQuality: 'high' }) (antialias, shadows).
-  const quality = process.env.WEB_COMPARE_QUALITY;
   await page.evaluate(
     ([m, q]) => { window.__MAP = m; window.__OPTS = q ? { renderQuality: q } : undefined; },
     [JSON.parse(readFileSync(mapPath, 'utf8')), quality],
@@ -49,9 +71,17 @@ try {
   await page.waitForFunction(() => window.__DONE || window.__ERR, null, { timeout: 600000 });
   const err = await page.evaluate(() => window.__ERR);
   if (err) throw new Error(err);
-  const { png, cam } = await page.evaluate(() => ({ png: window.__PNG, cam: window.__CAM }));
+  const { png, cam, gl } = await page.evaluate(() => ({ png: window.__PNG, cam: window.__CAM, gl: window.__GL }));
   writeFileSync(out, Buffer.from(png.split(',')[1], 'base64'));
   console.log(`web camera ${JSON.stringify(cam)}`);
+  const readBack = { quality: quality || 'medium', angle, ...gl };
+  writeFileSync(join(dirname(out), 'web-gl.json'), JSON.stringify(readBack, null, 2));
+  console.log(`web reference quality=${readBack.quality} drawn=${gl.renderQuality} samples=${gl.samples} renderer=${gl.renderer}`);
+  const problems = referenceProblems(readBack, quality, sceneName);
+  if (problems.length) {
+    console.error(`web reference is not ${expectedReference(quality, sceneName).name}: ${problems.join('; ')}`);
+    if (!diagnostic) process.exitCode = 3;
+  }
 } finally {
   await browser.close();
 }

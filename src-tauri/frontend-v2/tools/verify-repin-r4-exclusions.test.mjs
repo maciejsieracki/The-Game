@@ -1,0 +1,179 @@
+// Testy bramki wyłączeń DECYZJA-4 (node --test). Mutacje działają w pamięci; pliki repo nie są zmieniane.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { checkEntry, checkLedger, locateSection, webSource, ROOT, LEDGER_PATH, ZAKRES } from './verify-repin-r4-exclusions.mjs';
+import { pinnedBytes, OVERLAY_MARK } from './i18n-overlay.mjs';
+
+const ledger = JSON.parse(readFileSync(LEDGER_PATH, 'utf8'));
+const cloneLedger = () => JSON.parse(JSON.stringify(ledger));
+const byPath = (l, p) => l.files.find((f) => f.path === p);
+const io = (overrides = {}) => ({
+  port: (f) => overrides.port?.[f.path] ?? readFileSync(ROOT + f.path),
+  web: (f) => webSource(f.pin, f.src),
+  section: (f) => locateSection(f.sekcja)?.find((e) => e.path === f.path) ?? null,
+  localesDir: overrides.localesDir,
+});
+// Kopia katalogu locales/pl w katalogu tymczasowym (ta sama ścieżka względna co domyślny locales/ nakładki).
+const LOCALES = new URL('../../../locales/', import.meta.url);
+const polishCopy = (edit) => {
+  const dir = mkdtempSync(join(tmpdir(), 'r4-ftl-'));
+  cpSync(new URL('pl/', LOCALES), join(dir, 'pl'), { recursive: true });
+  if (edit) {
+    const file = join(dir, 'pl', 'ui-panels2.ftl');
+    const before = readFileSync(file, 'utf8');
+    const after = before.replace(/^(bmhd-wlacz-automatyzacje-budowy-w = .*)$/m, '$1!');
+    if (after === before) throw new Error('klucz bmhd-wlacz-automatyzacje-budowy-w nie znaleziony w kopii .ftl');
+    writeFileSync(file, after, 'utf8');
+  }
+  return { dir, url: pathToFileURL(dir + '/') };
+};
+const mustFail = (errs, parts, label) => {
+  assert.ok(errs.length > 0, `${label}: oczekiwano czerwieni`);
+  for (const part of parts) assert.ok(errs.some((e) => e.includes(part)), `${label}: brak komunikatu z „${part}” w:\n${errs.join('\n')}`);
+};
+
+test('stan bieżący: 12 plików DECYZJA-4, zero błędów z web z git', () => {
+  const r = checkLedger(ledger, io());
+  assert.deepEqual(r.errs, []);
+  assert.equal(r.n, ZAKRES.length);
+  assert.equal(r.webOk, ZAKRES.length);
+  // r4 (zarzut 3): +2 linie importów stockResourceText (empireDetailPanel, buildingAdapter); pozostałe zamiany linii bez zmiany liczby.
+  assert.equal(r.wyl, 948);
+});
+
+test('zakres: ledger ma dokładnie 12 ścieżek z DECYZJA-4', () => {
+  assert.deepEqual(ledger.files.map((f) => f.path).sort(), [...ZAKRES].sort());
+});
+
+test('M1 linia dopisana do portu bez wpisu: czerwień z nazwą pliku i liczbami', () => {
+  const f = byPath(ledger, 'src/ui/hud.ts');
+  const port = Buffer.concat([readFileSync(ROOT + f.path), Buffer.from('\nconst mutacjaR4Bez = 1;\n')]);
+  const r = checkLedger(ledger, io({ port: { [f.path]: port } }));
+  mustFail(r.errs, ['WYŁĄCZENIA-DIFF src/ui/hud.ts', 'bez wpisu 1', 'mutacjaR4Bez'], 'M1');
+});
+
+test('M2 zmieniony polski tekst w porcie (literał): czerwień DIFF i SHA', () => {
+  const f = byPath(ledger, 'src/ui/buildModeHud.ts');
+  const txt = readFileSync(ROOT + f.path, 'utf8');
+  const lit = 'Włącz automatyzację budowy w Ustawieniach';
+  assert.ok(txt.includes(lit), 'literał musi istnieć w porcie (surowy tekst, bez t())');
+  const port = Buffer.from(txt.replace(lit, lit + '!'), 'utf8');
+  const r = checkLedger(ledger, io({ port: { [f.path]: port } }));
+  mustFail(r.errs, ['SHA src/ui/buildModeHud.ts: nakładka i18n nie odwraca się'], 'M2');
+});
+
+test('M3 obcy kod ukryty za znacznikiem nakładki: czerwień', () => {
+  const f = byPath(ledger, 'src/ui/diplomacyAudience.ts');
+  const lines = readFileSync(ROOT + f.path, 'utf8').split('\n');
+  const i = lines.findIndex((l) => l.includes(OVERLAY_MARK));
+  assert.ok(i >= 0, 'plik ma znacznik nakładki');
+  lines.splice(i + 1, 0, 'const ukrytyKodR4 = Math.random();');
+  const r = checkLedger(ledger, io({ port: { [f.path]: Buffer.from(lines.join('\n'), 'utf8') } }));
+  mustFail(r.errs, ['src/ui/diplomacyAudience.ts', 'ukrytyKodR4'], 'M3');
+});
+
+test('M4 podniesienie onlyPortCount bez nowej linii: czerwień z liczbami', () => {
+  const l = cloneLedger();
+  const f = byPath(l, 'src/ui/minimapHud.ts');
+  f.onlyPortCount += 1;
+  const r = checkLedger(l, io());
+  mustFail(r.errs, ['WYŁĄCZENIA src/ui/minimapHud.ts: onlyPortCount=5 ≠ wpisów onlyPort 4'], 'M4');
+});
+
+test('M5 linia w klasie bez uzasadnienia: nowa klasa we wpisie, reason.klasy nieaktualne', () => {
+  const l = cloneLedger();
+  const f = byPath(l, 'src/ui/minimapHud.ts');
+  f.onlyPort[0][2] = 'nowa_klasa_bez_powodu';
+  const r = checkLedger(l, io());
+  mustFail(r.errs, ['KLASY src/ui/minimapHud.ts: klasa nowa_klasa_bez_powodu ma 1 linii we wpisach, reason.klasy zapisano 0'], 'M5');
+});
+
+test('M6 etykieta „pozostałość” zamiast powodu: czerwień', () => {
+  const l = cloneLedger();
+  const f = byPath(l, 'src/ui/minimapHud.ts');
+  const k = Object.keys(f.reason.uzasadnienia)[0];
+  f.reason.uzasadnienia[k] = 'POZOSTAŁOŚĆ: linie do dalszej pracy, bez powodu w tej rundzie.';
+  const r = checkLedger(l, io());
+  mustFail(r.errs, ['UZASADNIENIE src/ui/minimapHud.ts: klasa ' + k + ' ma etykietę „pozostałość”'], 'M6');
+});
+
+test('M7 suma klas ≠ onlyPortCount: czerwień', () => {
+  const l = cloneLedger();
+  const f = byPath(l, 'src/ui/buildModeHud.ts');
+  const k = Object.keys(f.reason.klasy)[0];
+  f.reason.klasy[k] += 1;
+  const r = checkLedger(l, io());
+  mustFail(r.errs, ['UZASADNIENIE src/ui/buildModeHud.ts: suma klas', 'KLASY src/ui/buildModeHud.ts: klasa ' + k], 'M7');
+});
+
+test('M8 wpis martwy (linia, której nie ma w zmianie): czerwień', () => {
+  const l = cloneLedger();
+  const f = byPath(l, 'src/ui/diplomacyPanel.ts');
+  f.onlyPort.push(['+', 'linia, której nie ma w porcie', 'kod_portu_lokalny']);
+  f.onlyPortCount += 1;
+  f.reason.klasy.kod_portu_lokalny += 1;
+  const r = checkLedger(l, io());
+  mustFail(r.errs, ['WYŁĄCZENIA-DIFF src/ui/diplomacyPanel.ts', 'martwych wpisów 1'], 'M8');
+});
+
+test('M9 zmiana portu poza wyłączeniami (linia wspólna z webem): czerwień SHA', () => {
+  const f = byPath(ledger, 'src/ui/hud.ts');
+  const txt = readFileSync(ROOT + f.path, 'utf8');
+  const common = txt.split('\n').find((l) => l.startsWith('import ') && l.includes('registerArmyStackHudSuppression') === false);
+  assert.ok(common, 'znaleziono wspólny import do mutacji');
+  const port = Buffer.from(txt.replace(common, common + ' '), 'utf8');
+  const r = checkLedger(ledger, io({ port: { [f.path]: port } }));
+  mustFail(r.errs, ['SHA src/ui/hud.ts'], 'M9');
+});
+
+test('M10 usunięty plik z zakresu DECYZJA-4: czerwień ZAKRES', () => {
+  const l = cloneLedger();
+  l.files = l.files.filter((f) => f.path !== 'src/ui/hud.ts');
+  const r = checkLedger(l, io());
+  mustFail(r.errs, ['ZAKRES:'], 'M10');
+});
+
+test('M11 wpis ledgera wskazuje sekcję, w której pliku nie ma: czerwień PIN', () => {
+  const l = cloneLedger();
+  const f = byPath(l, 'src/ui/hud.ts');
+  f.sekcja = 'repin-ui3-manifest.json:portDomUI3C.files';
+  const r = checkLedger(l, io());
+  mustFail(r.errs, ['PIN src/ui/hud.ts'], 'M11');
+});
+
+test('kontrola: pinnedBytes portu zgadza się z wpisem sha w ledgerze', () => {
+  for (const f of ledger.files) {
+    const pb = pinnedBytes(readFileSync(ROOT + f.path));
+    assert.equal(pb.length, f.portBytes, f.path);
+  }
+});
+
+test('kontrola kopii .ftl: locales/pl skopiowane bez zmian daje zero błędów', () => {
+  const { dir, url } = polishCopy(false);
+  try {
+    const r = checkLedger(ledger, io({ localesDir: url }));
+    assert.deepEqual(r.errs, []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('M12 zmieniony polski tekst w .ftl (locales/pl/ui-panels2.ftl): czerwień SHA z nazwą pliku', () => {
+  const { dir, url } = polishCopy(true);
+  try {
+    const r = checkLedger(ledger, io({ localesDir: url }));
+    mustFail(r.errs, ['SHA src/ui/buildModeHud.ts: nakładka i18n nie odwraca się'], 'M12');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--no-git: bez źródła weba bramka działa bez WEB/DIFF i zgłasza wszystkie pozostałe klasy', () => {
+  const r = checkLedger(ledger, io(), { noGit: true });
+  assert.deepEqual(r.errs, []);
+  assert.equal(r.webOk, 0);
+});

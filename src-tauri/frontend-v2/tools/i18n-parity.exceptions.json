@@ -1,0 +1,6 @@
+{
+  "pl:units-count:many": "Zmienna $count w pl/common.ftl ma formy one, few i *other. Forma *other (jednostek) jest formą dopełniacza liczby mnogiej, czyli formą many dla liczb całkowitych (0, 5-21, 25-31 ...), więc wynik jest poprawny. Dopisanie [many] zmienia tekst pl, a pl jest bajt w bajt tekstem weba (K8): decyzja właściciela.",
+  "en:fpl-units:numeric": "Zgodne w treści: en/ui-values.ftl:12-15 ma [1] i *[other], a en ma kategorie one i other. W angielszczyźnie kategoria one dla liczb całkowitych to dokładnie 1, więc [1] jest tym samym co one. Wyjątek dotyczy tylko formy selektora (liczba zamiast nazwy kategorii).",
+  "en:fpl-cities:numeric": "Zgodne w treści: en/ui-values.ftl:16-19 ma [1] i *[other], a en ma kategorie one i other. W angielszczyźnie kategoria one dla liczb całkowitych to dokładnie 1, więc [1] jest tym samym co one. Wyjątek dotyczy tylko formy selektora (liczba zamiast nazwy kategorii).",
+  "en:fpl-queues:numeric": "Zgodne w treści: en/ui-values.ftl:20-23 ma [1] i *[other], a en ma kategorie one i other. W angielszczyźnie kategoria one dla liczb całkowitych to dokładnie 1, więc [1] jest tym samym co one. Wyjątek dotyczy tylko formy selektora (liczba zamiast nazwy kategorii)."
+}

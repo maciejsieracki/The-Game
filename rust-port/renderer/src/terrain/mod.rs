@@ -54,7 +54,7 @@ use color::Color;
 
 /// `FOG_EXPLORED_BRIGHTNESS` (`game/visibility.ts:31`).
 pub const FOG_EXPLORED_BRIGHTNESS: f64 = 0.175;
-/// `FOG_HIDDEN_COLOR = new Color(0x0b0d12)` (`scene.ts:164`).
+/// `FOG_HIDDEN_COLOR = new Color(0x0b0d12)` (`scene.ts:165`).
 pub const FOG_HIDDEN_HEX: u32 = 0x000b_0d12;
 /// `LAKA_SHADES` (`scene.ts:206`).
 pub const LAKA_SHADES: [u32; 5] = [

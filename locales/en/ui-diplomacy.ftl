@@ -273,7 +273,7 @@ dtbt-limit = (limit
 dtbt-ture-juz = /turn, already +
 dtbt-dobra-wola = Goodwill:
 dtbt-zauf-ture = Trust/turn ×
-dtbt-oddajesz-mniej-niz-fair = You give less than the fair minimum — the partner may refuse (W4-A).
+dtbt-oddajesz-mniej-niz-fair = You give less than the fair minimum — the partner may refuse.
 dtbt-oddajemy = We give:
 dtbt-dostajemy = We get:
 dtbt-zaufania = Trust
@@ -308,7 +308,7 @@ dtbt-dodaj-do-kontrpropozycji = Add to the counter-proposal
 dtbt-co-oddajesz = What you give
 dtbt-co-ile-tur-trwa = How many turns the exchange lasts (turns, max 30)
 dtbt-surowiec-i-zaplata-plyna = The resource and payment flow EVERY TURN for the chosen time. The deal disappears when it expires, the treaty is broken or war starts.
-dtbt-tryb-co-ture = The „Every turn
+dtbt-tryb-co-ture = The “Every turn
 dtbt-i-czas-obowiazuja-po = mode and the duration apply once a resource (units) is added to the basket.
 dtbt-opcjonalnie-doloz-wymiane-pw = Optional — add a PW exchange (not required to propose the treaty)
 dtbt-dolozona-wymiana-pw = Added PW exchange
@@ -453,7 +453,7 @@ dae-traktat = Treaty
 # src/ui/techTreeView.ts
 ttvw-tur = turns
 dabe-relation-tooltip = Relations = Trust + Respect. They change the PW strength of your side only (max ±90%). Low Relations = lower PW on your side — you have to pay the difference. The partner is always at the treaty base.
-dabe-exchange-tooltip = Exchange points (PW) measure the balance of the offer on the negotiation table. „We give” vs „They give” — a positive balance means you can ask for more or accept the offer; a negative balance — you have to add something (resources, ¤, concessions). This is neither the ¤ currency nor the gold resource in storage.
+dabe-exchange-tooltip = Exchange points (PW) measure the balance of the offer on the negotiation table. “We give” vs “They give” — a positive balance means you can ask for more or accept the offer; a negative balance — you have to add something (resources, ¤, concessions). This is neither the ¤ currency nor the gold resource in storage.
 
 # src/ui/diplomacyAudience.ts
 dae-tur = turns

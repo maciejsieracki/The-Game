@@ -51,7 +51,8 @@ import { civIconSvg, epochIconSvg, newGameIntroEmblemSvg, settingIconSvg } from 
 import heroIntroUrl from './assets/hero/hero-intro.png?url';
 import { installHudTitleTooltips } from './hudTitleTooltip';
 import { safeKolorHex } from './kolorHex';
-import { t, tryT } from '../i18n';
+import { t } from '../i18n'; // i18n-overlay
+import { tryT } from '../i18n';
 import { dataSlug, dataText, settingDescId, settingLabelId, settingOptionId } from './dataText';
 
 /** Pin `map/newGameMapDefaults.ts:131,134,141,460,540` — stałe z katalogu (odczyt przy ewaluacji modułu, P5.2-Z1). */

@@ -31,7 +31,12 @@
  *
  * Użycie (z `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/run-repin-ui2f.mjs --web-dir <WEB_DIR> [--src <katalog src>] [--out <plik>] [--tmp-dir <dir>]
- *        [--chromium <ścieżka>] [--only <fragment nazwy>] [--no-png]
+ *        [--chromium <ścieżka>] [--only <fragment nazwy>] [--no-png] [--diag-dir <dir>] [--cpu-throttle <N>]
+ *   Przed każdym zrzutem PNG: `forceFullRepaint` (capture-settle.mjs): wymuszone pełne przerysowanie (display:none na <html>,
+ *   dwie klatki RAF, przywrócenie; przewinięcia i fokus zapisane i przywrócone) — bez stałych opóźnień. Przyczyna i liczby
+ *   pomiaru CI: opis w capture-settle.mjs. Nieoczekiwana różnica PIX → `--diag-dir` (domyślnie `newgame-diag/` przy
+ *   frontend-v2): `<scenariusz>-<WxH>-{web,port,diff}.png` + `-diff.json` (bbox, siatka komórek, stan obrazów przed zrzutem).
+ *   `--cpu-throttle N`: CDP Emulation.setCPUThrottlingRate (diagnostyka odtwarzania; domyślnie wyłączone).
  * EXIT 0 ⇔ brak różnic; 1 ⇔ ≥ 1 różnica; 2 ⇔ błąd harnessu.
  */
 import { detectChromium } from './chromium-path.mjs';
@@ -44,6 +49,8 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
 import { classify, describe, mergeRecs, scenarioDiffs } from './newgame-diff.mjs';
+import { forceFullRepaint, settleForCapture } from './capture-settle.mjs';
+import { writePixDiagnostics } from './png-diff-map.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -66,8 +73,10 @@ const DUMP = argOf('--dump-diffs'); // zapis strukturalnych różnic (JSON) do p
 const FAIL_KNOWN = args.includes('--fail-on-known-bug');
 const NO_PNG = args.includes('--no-png');
 const PNG_DIR = argOf('--png-dir'); // diagnostyka: zapis zrzutów `<scenariusz>-<strona>-<w>x<h>.png`
+const DIAG_DIR = argOf('--diag-dir') ?? process.env.NEWGAME_DIAG_DIR ?? join(V2_ROOT, 'newgame-diag'); // dowód PIX: web/port/diff + JSON
+const CPU_THROTTLE = Number(argOf('--cpu-throttle') ?? 0); // diagnostyka: CDP Emulation.setCPUThrottlingRate (0 = wyłączone)
 const CHROMIUM = detectChromium(argOf('--chromium'));
-const PW_DIR = argOf('--playwright') ?? '/opt/node-tools/node_modules/playwright';
+const PW_DIR = argOf('--playwright') ?? process.env.PLAYWRIGHT_DIR ?? '/opt/node-tools/node_modules/playwright';
 const TMP = mkdtempSync(join(argOf('--tmp-dir') ?? tmpdir(), 'repin-ui2f-'));
 const VIEWPORTS = [[1280, 720], [360, 640]];
 
@@ -362,6 +371,10 @@ try {
     for (const sc of scen) {
       // Każdy scenariusz = świeża strona (stan modułu kreatora od zera; `localStorage` czyszczony w DRIVER).
       const page = await browser.newPage({ viewport: { width: VIEWPORTS[0][0], height: VIEWPORTS[0][1] }, deviceScaleFactor: 1 });
+      if (CPU_THROTTLE > 0) {
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_THROTTLE });
+      }
       page.on('pageerror', (e) => errors.push(`${side}/${sc.name}: pageerror ${e.message}`));
       page.on('console', (m) => { if (m.type() === 'error') errors.push(`${side}/${sc.name}: console.error ${m.text()}`); });
       await page.goto(`http://127.0.0.1:${srv.address().port}/index.html`);
@@ -370,15 +383,15 @@ try {
       const r = await page.evaluate(DRIVER, sc);
       const shots = [];
       const doms = [];
+      const settles = [];
+      const repaints = [];
       for (const [w, h] of VIEWPORTS) {
         await page.setViewportSize({ width: w, height: h });
-        await page.evaluate(async () => {
-          await document.fonts.ready;
-          await Promise.all([...document.images].map((im) => (im.complete ? 0 : new Promise((ok) => { im.onload = im.onerror = ok; }))));
-          await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-        });
-        doms.push(await page.evaluate(SER));
+        settles.push(await page.evaluate(settleForCapture)); // fonty (capture-settle.mjs)
+        doms.push(await page.evaluate(SER)); // DOM serializowany PRZED przerysowaniem
         if (sc.png && !NO_PNG) {
+          // Przed KAŻDYM zrzutem PNG (wszystkie scenariusze, obie strony): wymuszone pełne przerysowanie (R2-1).
+          repaints.push(await page.evaluate(forceFullRepaint));
           // Animacje nieskończone (`cng-pulse`/`cng-spin`, kroki 5) zatrzymane arkuszem tylko na czas zrzutu, po obu stronach
           // identycznie (sama obecność animacji jest w porównaniu `styles`).
           shots.push(await page.screenshot({ animations: 'disabled', caret: 'hide', style: '*,*::before,*::after{animation:none!important;transition:none!important}' }));
@@ -389,13 +402,14 @@ try {
       for (const e of sc.expect ?? []) if (e[0] !== 'text' && e[0] !== 'log') counts[e[0]] = await page.evaluate((s) => document.querySelectorAll('.civ-newgame ' + s).length, e[0]);
       const texts = await page.evaluate(() => document.body.textContent + '\n' + [...document.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).join('\n'));
       if (side === 'port' && sc.name === 'k4-start-domyslne') r.used = await page.evaluate(() => [...new Set(globalThis.__ng.used)].sort());
-      res[side][sc.name] = { ...r, doms, shots, counts, texts };
+      res[side][sc.name] = { ...r, doms, shots, settles, repaints, counts, texts };
       await page.close();
     }
   }
   let diffs = 0;
   const fixture = [];
   const observed = [];
+  const pixMismatch = []; // { scenario, vi } — zrzut web ≠ port (dowód zapisujemy niżej)
   for (const sc of scen) {
     const w = res.web[sc.name];
     const p = res.port[sc.name];
@@ -413,7 +427,10 @@ try {
           problems.push(`DOM ${part} ${VIEWPORTS[i].join('×')} @${k}: web=${a.slice(Math.max(0, k - 60), k + 120)} | port=${b.slice(Math.max(0, k - 60), k + 120)}`);
         }
       }
-      if (w.shots[i] && Buffer.compare(w.shots[i], p.shots[i]) !== 0) problems.push(`PIX ${VIEWPORTS[i].join('×')} różny`);
+      if (w.shots[i] && Buffer.compare(w.shots[i], p.shots[i]) !== 0) {
+        problems.push(`PIX ${VIEWPORTS[i].join('×')} różny`);
+        pixMismatch.push({ scenario: sc.name, vi: i });
+      }
     }
     if (w.missing.length) problems.push(`BRAK elementów scenariusza (web): ${w.missing.join(',')}`);
     const cover = evalCover(sc.expect, w);
@@ -443,12 +460,14 @@ try {
   const nPng = fixture.reduce((a, f) => a + f.pngSha256.length, 0);
   console.log(`run-repin-ui2f: scenariuszy=${scen.length} zrzutów_PNG=${nPng}×2 pageerror+console.error=${errors.length} różnic=${diffs} webVectorsSha256=${webHash}`);
   exitCode = diffs === 0 ? 0 : 1;
+  let unexpectedPixKeys = null; // `scenariusz|WxH` nieoczekiwanych PIX (tryb bazy)
   if (EXPECTED || DUMP) {
     const merged = mergeRecs(observed);
     if (DUMP) writeFileSync(DUMP, JSON.stringify(merged, null, 1) + '\n');
     if (EXPECTED) {
       const baseline = JSON.parse(readFileSync(EXPECTED, 'utf8'));
       const cl = classify(merged, baseline, { scenarios: new Set(scen.map((s) => s.name)), pngRun: !NO_PNG && scen.some((s) => s.png) });
+      unexpectedPixKeys = new Set(cl.unexpected.filter((r) => r.kind === 'PIX').flatMap((r) => r.viewports.map((v) => `${r.scenario}|${v}`)));
       const sect = (title, list, fmt) => { if (list.length) { console.log(`${title} (${list.length}):`); for (const r of list) console.log('  ' + fmt(r)); } };
       sect('NIEOCZEKIWANE różnice (nowe względem bazy)', cl.unexpected, (r) => `${describe(r)}\n      powód: ${r.why}`);
       sect('NIEAKTUALNE wpisy bazy (różnica już nie występuje — usuń wpis)', cl.stale, (e) => `${e.scenario} [${e.kind}:${e.part}] #${e.id} (${e.category})`);
@@ -459,6 +478,24 @@ try {
       console.log(`run-repin-ui2f-baza: oczekiwane=${cl.expected.length} known_bug=${cl.knownBug.length} nieoczekiwane=${cl.unexpected.length} nieaktualne=${cl.stale.length} baza=${EXPECTED}`);
       exitCode = cl.unexpected.length || cl.stale.length ? 1 : FAIL_KNOWN && cl.knownBug.length ? 3 : 0;
     }
+  }
+  // Dowód PIX (K4): nieoczekiwana różnica zrzutu (tryb bazy) albo każda różnica zrzutu (tryb surowy) → web, port i mapa różnic.
+  for (const { scenario, vi } of pixMismatch) {
+    const vp = VIEWPORTS[vi].join('x');
+    if (unexpectedPixKeys && !unexpectedPixKeys.has(`${scenario}|${vp}`)) continue;
+    const base = writePixDiagnostics({
+      dir: DIAG_DIR,
+      scenario,
+      viewport: vp,
+      webPng: res.web[scenario].shots[vi],
+      portPng: res.port[scenario].shots[vi],
+      extra: {
+        cpuThrottle: CPU_THROTTLE || null,
+        settle: { web: res.web[scenario].settles[vi], port: res.port[scenario].settles[vi] },
+        repaint: { web: res.web[scenario].repaints[vi] ?? null, port: res.port[scenario].repaints[vi] ?? null },
+      },
+    });
+    console.log(`PIX-DOWOD ${scenario} ${vp}: ${base}-{web,port,diff}.png oraz ${base}-diff.json`);
   }
 } catch (e) {
   console.error('BŁĄD harnessu:', e && e.stack ? e.stack : e);

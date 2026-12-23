@@ -16,7 +16,7 @@ bmhd-tryb-budowy-wybierz-ulepszenie = BUILD MODE — choose an improvement, clic
 bmhd-wyjdz = Exit
 bmhd-zaloz-miasto-kliknij-podswietl = FOUND A CITY — click a highlighted hex (ESC = exit)
 bmhd-cud-swiata-kliknij-hex = WORLD WONDER — click a hex in your territory (ESC = exit)
-bmhd-zaloz-pierwsze-miasto-wybierz = FOUND YOUR FIRST CITY — choose «Found city» in the panel
+bmhd-zaloz-pierwsze-miasto-wybierz = FOUND YOUR FIRST CITY — choose “Found city” in the panel
 bmhd-tryb-budowy-wybierz-ulepszenie-2 = BUILD MODE — choose an improvement or wonder, click a hex (ESC = exit)
 bmhd-miasto = City
 bmhd-zaloz-nowe-miasto = Found a new city
@@ -31,7 +31,7 @@ bmhd-automatyzacja-ulepszen-terenu = Terrain improvement automation
 bmhd-z-puli-imperium-na = From the empire pool for automatic labor:
 bmhd-ile-ze-skumulowanej-puli = How much of the empire's accumulated Labor pool the terrain improvement automation may spend in one turn;
 bmhd-reszta-puli-zostaje-na = the rest of the pool stays for manual work (improvements placed 🔨, wonders on the map, founding cities).
-bmhd-zakres-0-max-ulepszenia = Range 0–{ $MAX_ULEPSZENIA_P }% (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: its own,
+bmhd-zakres-0-max-ulepszenia = Range 0–{ $MAX_ULEPSZENIA_P }% (its own,
 bmhd-niezalezny-zakres-tego-pola = independent range for this field — it does NOT follow the { $MAX_PROCENT_PULI }% cap of the Labor split
 bmhd-miedzy-budynki-a-pule = between buildings and the empire pool, which is set in the empire panel and in the city panel).
 bmhd-to-nie-jest-ten = This is NOT that split — it is only the spending rate of the automation itself.
@@ -48,8 +48,8 @@ bmhd-lokalny-suwak-dotyczy-tylko = The local slider applies only to the selected
 bmhd-z-puli-imperium-na-2 = From the empire pool for this city's automation:
 bmhd-lokalny-limit-tego-miasta = This city's local limit on how much of the empire's accumulated Labor pool the terrain improvement
 bmhd-imperium-reszta-zostaje-na = automation may spend; the rest stays for manual work. Range 0–{ $MAX_ULEPSZENIA_P }%
-bmhd-p-praca-ulepszenia-reczny = (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: its own, independent range for this field, also in
-bmhd-indywidualne-to-nie-jest = „Individual\" mode). This is NOT the Labor split between buildings and the empire pool.
+bmhd-p-praca-ulepszenia-reczny = (its own, independent range for this field, also in
+bmhd-indywidualne-to-nie-jest = “Individual” mode). This is NOT the Labor split between buildings and the empire pool.
 bmhd-reczny-w-tym-miescie = Manual in this city — the slider takes effect once an automation profile is chosen above.
 bmhd-ulepszenia-terenu = Terrain improvements
 bmhd-technologia = Technology: «
@@ -160,10 +160,10 @@ dnml-prawo-wojskowe-oplata = Military law (+ fee)
 dnml-oplata-cywilne = Civilian fee:
 dnml-wojskowe = ¤ · military:
 dnml-jednorazowo = ¤ (one-off)
-dnml-zamknij-to-okno-i = close this window and use the button „
+dnml-zamknij-to-okno-i = close this window and use the button “
 dnml-na-stole-bez-koszyka = on the table (without a basket).
-dnml-umowa-wymiany-pw-zamknij = PW trade agreement — close this window and choose „Trade agreement
-dnml-dar-pw-otwiera-sie = A PW gift opens in the basket — close this window and choose „Give a gift
+dnml-umowa-wymiany-pw-zamknij = PW trade agreement — close this window and choose “Trade agreement
+dnml-dar-pw-otwiera-sie = A PW gift opens in the basket — close this window and choose “Give a gift
 dnml-brak-technologii-do-sprzedazy = No technology to sell (the ENGINE provides the list).
 dnml-technologia = Technology
 dnml-cena = Price ¤
@@ -238,7 +238,7 @@ shhd-drzewo-technologii = Technology tree
 shhd-mozesz-wybrac = You can choose
 shhd-brak-dostepnych-technologii-w = No technologies available in this age — research the required tech or open the tree.
 shhd-wkrotce-zablokowane = Coming soon · locked
-shhd-klik-odblokowanej-technologii = Click an unlocked technology = add it to the research plan. The „Card
+shhd-klik-odblokowanej-technologii = Click an unlocked technology = add it to the research plan. The “Card
 shhd-podglad-karty-technologii-esc = = technology card preview. Esc closes the card/hub.
 shhd-odblok = Unlocks:
 shhd-pozycja = Position
