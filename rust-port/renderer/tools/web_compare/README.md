@@ -77,7 +77,7 @@ frames and invisible here. Agreement in high is not evidence of agreement on a
 physical GPU. A missing object is still seen (negatives below), with the
 exceptions listed there.
 
-## Measurement (2026-12-23, Mesa 25.2.8, Chromium 153, 640 × 400)
+## Measurement (2026-12-23, Mesa 25.2.8, Chromium 159, 640 × 400)
 
 Every value is MAE / BAD% / SSIM, from one run on the same base (after
 DEKOR-PARYTET); the worst ROI is the one with the lowest SSIM. Older tables
@@ -381,7 +381,7 @@ all 24 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails with
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
 
-The llvmpipe part was checked locally only, with Chromium 153 in a clean Ubuntu
+The llvmpipe part was checked locally only, with Chromium 159 in a clean Ubuntu
 24.04 root holding the packages of the job (with `libegl1`: llvmpipe, samples 4;
 without: error). The job itself installs Chromium 149 of the pin's
 playwright-core and has not run on GitHub with this change yet.
