@@ -39,6 +39,9 @@
 //! time (`gpu::session_object_batches`, `applyZoomLodDecor` river loop of
 //! `scene.ts:3431-3508`).
 //!
+//! `hideDecorAtHex` on city and wonder hexes (forest here, solids / coast in
+//! `gpu::session_world_batches` from [`SessionObjects::decor_hidden`]).
+//!
 //! Not done here (no input in the session payload yet, debt for the window
 //! topic): `syncForestForUnits(unitForestHexKeys)` (`main.ts:14554-14562`,
 //! forest thinned under visible units) and the unit selection / highlight
@@ -121,6 +124,10 @@ pub struct SessionObjects {
     pub map_objects: MapObjectsLayer,
     /// River ribbons of the static map (default river stage).
     pub rivers: RiverRibbons,
+    /// `decorHiddenHexKeys` of the last frame: every city and placed wonder
+    /// hex (`main.ts:16211`, `:4312`); applied to the terrain solids / coast
+    /// by `gpu::session_world_batches`.
+    pub decor_hidden: HashSet<HexCoord>,
     view: vm::MapViewDto,
     grid: Vec<(HexCoord, Terrain)>,
     map_height: u32,
@@ -151,6 +158,7 @@ impl SessionObjects {
             cities: CityRenderer::new(grid.clone()),
             wonders: WonderRenderer::new(grid.clone()),
             forests: place_forests(seed, view.height, &[]),
+            decor_hidden: HashSet::new(),
             map_objects: MapObjectsLayer::new(),
             rivers,
             map_height: view.height,
@@ -227,6 +235,14 @@ impl SessionObjects {
             ..CityRenderOptions::default()
         };
         self.cities.sync(&frame.cities, &opts);
+        // reapplyCityHexDecorHides (`main.ts:16210-16212`): forest hidden on
+        // city hexes too, like on wonder hexes.
+        for h in &city_hexes {
+            self.forests.hide_decor_at_hex(*h);
+        }
+        self.decor_hidden = city_hexes.clone();
+        self.decor_hidden
+            .extend(frame.wonders.iter().map(|w| HexCoord::new(w.q, w.r)));
 
         // refreshFog: villages + object fog.
         let input = MapObjectsInput::from_dto(&self.view, &frame.hex_state)

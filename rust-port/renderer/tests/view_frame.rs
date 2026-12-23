@@ -428,6 +428,8 @@ fn manual_web_sequence_for(l: &vm::RenderLayersDto, ui: &MapUiState, siege_open:
     CityInputs::from_dto(&l.owners, &l.cities)
         .unwrap()
         .sync_with_revolt(&mut cities, &mut revolt);
+    // hideDecorAtHex on city / wonder hexes (`main.ts:16211`, `:4312`).
+    terrain.set_decor_hidden(&view::solid_hidden_hexes(&l.cities, &l.wonders));
     let okolica = view::okolica_map(&m, &l.hex_state).unwrap();
     let ov = view::overlay_layers(
         &OverlayLayersInput {
@@ -704,6 +706,10 @@ fn terrain_fog_is_applied() {
         "setFog changed the prisms of the explored column"
     );
     let fog = FogSets::from_dto(&map(), &layers().fog, true).unwrap();
+    fresh.set_decor_hidden(&view::solid_hidden_hexes(
+        &layers().cities,
+        &layers().wonders,
+    ));
     view::apply_terrain_fog(&mut fresh, &fog, false);
     assert_eq!(s.terrain(), &fresh);
 }

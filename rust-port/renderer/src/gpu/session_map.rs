@@ -241,6 +241,7 @@ pub fn session_world_batches(
     styled_decor: bool,
 ) -> (Vec<MeshBatch>, SessionMapStats, bool) {
     let fow = fog_of_war_from_sets(fog, false);
+    terrain.scene.set_decor_hidden(&objects.decor_hidden);
     let show = apply_fog_of_war(&mut terrain.scene, &fow);
     let mut batches = fog_of_war_batches(&terrain.scene, &fow, show);
     if !styled_decor {
