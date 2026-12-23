@@ -21,3 +21,10 @@ Kryteria końca:
 Allowlista: `rust-port/renderer/**`, `rust-port/renderer/tools/web_compare/**`, `dyspozycje/autobot/runs/R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223/**`.
 Zakazy: `gra/`, `src-tauri/`, engine, push/merge, `git add -A`.
 Środowisko: `CARGO_TARGET_DIR` w worktree, `CARGO_INCREMENTAL=0`, usuń target po bramce.
+
+## RUNDA 2 — konflikt integracji + uwagi FC (orkiestrator, 2026-12-23)
+BAZA: rust-port-wip/civ3-claude-20261220@544e2203c656cbd798121590657ab9c52c24db82. FC r1 PASS-WITH-NOTES na 722dcd0f8 (-fc: rust-port-wip/claude-r3d-miasta-fc).
+1. W worktree tematu `git merge 544e2203c656cbd798121590657ab9c52c24db82` (nie rebase). Rozwiąż konflikty w tests/gpu_web_compare.rs i tools/web_compare/run.sh, zachowując wszystkie sceny z obu stron (na wip doszły sceny cudów wonders..wonders_d i zmiany MALE-OBIEKTY).
+2. Uwaga FC 1: build_settlement_model_for_style ma korzystać z city_variant (jedno źródło reguły), żeby test K1 pilnował kodu, który rysuje.
+3. Uwaga FC 3: dopisz cities-size do kroku high w .github/workflows/rust-renderer.yml (allowlista rozszerzona o ten plik; tylko lista scen).
+Bramki jak w r1 + run.sh all medium i high po scaleniu (oczekiwane: wszystko PASS poza znanym animals/high).

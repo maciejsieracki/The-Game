@@ -493,3 +493,33 @@ palac_weiyang / yerkapi / posag_peruna / koloseum (ruin), on hexes
 | `wonders_c` | high | 0.57 / 0.03 / 0.9837 | wonder@15,7 2.77 / 0.00 / 0.9506 | PASS | — |
 | `wonders_d` | medium | 0.11 / 0.15 / 0.9912 | wonder@12,5 0.13 / 0.22 / 0.9684 | PASS | wonder@10,8 SSIM 0.6444 → FAIL (rc 1) |
 | `wonders_d` | high | 0.58 / 0.04 / 0.9834 | wonder@10,10 2.18 / 0.00 / 0.9466 | PASS | — |
+
+## Unit era scenes (R-CLAUDE-R3D-JEDNOSTKI-ERA-20261223)
+
+The web map token is `buildUnitModel(cat, ownerColor, typeId)`
+(`render/units.ts:6139,6157` at pin `07d2fbd72`): the model follows the unit
+type name, never the epoch (`units.ts:1101-1106`), the culture overlay comes
+from the name (`cultureFromName`, `units.ts:1016-1036`), the owner only tints.
+Rust routes by type id (`model_for_or_category`, `UNIT_MODEL_TABLE`); the
+table per era is checked by `tests/unit_era_variant.rs`. One scene per
+`units.json` era, four units each (`typeId` + web `categoryOf` category in
+`scene.json` `units`, owners 0 / 1 / 2 / 0), on hexes 10,8 / 12,5 / 13,10 /
+15,7, same close-up camera as `units`:
+`units_era` (Kamień) Wojownik / Łucznik egipski / Oszczepnik Zulu (Izijula) /
+Taran; `units_era_b` (Brąz) Włócznik / Rydwan egipski / Hu Ben Wei (Gwardia
+Tygrysa) / Wojownik mykeński; `units_era_c` (Żelazo) Falanga / Hastati /
+Katapulta / Evocati. One ROI per unit; negative test
+(`WEB_COMPARE_DROP_OBJECT=1`): the first unit left out of the Rust frame.
+
+| scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result | negative (failing ROI) |
+|---|---|---|---|---|---|
+| `units_era` | medium | 0.14 / 0.15 / 0.9926 | unit@15,7 0.89 / 0.75 / 0.9637 | PASS | unit@10,8 SSIM 0.6785 → FAIL (rc 1) |
+| `units_era` | high | 0.77 / 0.05 / 0.9804 | unit@15,7 1.63 / 0.00 / 0.9610 | PASS | — |
+| `units_era_b` | medium | 0.14 / 0.15 / 0.9927 | unit@15,7 0.80 / 0.54 / 0.9697 | PASS | unit@10,8 SSIM 0.6761 → FAIL (rc 1) |
+| `units_era_b` | high | 0.76 / 0.04 / 0.9806 | unit@15,7 1.54 / 0.00 / 0.9641 | PASS | — |
+| `units_era_c` | medium | 0.14 / 0.15 / 0.9928 | unit@15,7 0.80 / 0.59 / 0.9714 | PASS | unit@10,8 SSIM 0.6681 → FAIL (rc 1) |
+| `units_era_c` | high | 0.76 / 0.04 / 0.9806 | unit@15,7 1.61 / 0.05 / 0.9616 | PASS | — |
+
+The units are small at this zoom (~15 px): the ROI catches a missing unit,
+not reliably a swapped variant of similar size; the variant itself is
+pinned by the K1 table test.

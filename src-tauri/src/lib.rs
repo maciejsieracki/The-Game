@@ -463,6 +463,9 @@ pub fn run() {
 }
 
 #[cfg(test)]
+mod render_payload_fog_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 

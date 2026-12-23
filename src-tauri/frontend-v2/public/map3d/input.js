@@ -33,7 +33,10 @@
       case 'wheel':
         return { kind: 'wheel', x: px(e.clientX, dpr), y: px(e.clientY, dpr), deltaY: e.deltaY };
       case 'keydown':
-        return e.repeat ? null : { kind: 'keyDown', key: String(e.key) };
+        // Repeats are sent too: the web `_onKeyDown` (camera.ts:222 @07d2fbd72)
+        // does not check `e.repeat`, so a key still held after a new game or a
+        // battle pans again.
+        return { kind: 'keyDown', key: String(e.key) };
       case 'keyup':
         return { kind: 'keyUp', key: String(e.key) };
       case 'blur':
