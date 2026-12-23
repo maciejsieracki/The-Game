@@ -20,6 +20,7 @@
 use std::any::Any;
 use std::sync::{Arc, Mutex, OnceLock};
 
+use civ_engine::domain::playable::{PlayableGame, StartGameParams};
 use civ_renderer::core::map_style::QualityTier;
 use civ_renderer::gpu::{msaa_support, wgpu, GpuContext, RgbaImage};
 use civ_view_model::{BattleSide, BattleViewDto};
@@ -405,17 +406,34 @@ fn command(engine: &SharedEngine, command: EngineCommand) -> u64 {
     dispatch.response.session_generation.expect("generation")
 }
 
-/// A game after the first city, with a player unit selected (one engine for
-/// all tests of this file: it is only read).
-fn game() -> (SharedEngine, u64) {
-    static GAME: OnceLock<(SharedEngine, u64)> = OnceLock::new();
-    let (engine, generation) = GAME.get_or_init(|| {
-        let engine: SharedEngine =
-            Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
-        let params = Default::default();
+/// The generated map of a session.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Map {
+    /// The default 168 x 120 map: 15 s to generate in a debug build.
+    Standard,
+    /// The smallest map of the new-game wizard (108 x 74), for a test that
+    /// never draws the map: 2 s.
+    Smallest,
+}
+
+/// A game after the first city, with a player unit selected (one engine per
+/// map for all tests of this file: it is only read).
+fn game(map: Map) -> (SharedEngine, u64) {
+    static GAMES: [OnceLock<(SharedEngine, u64)>; 2] = [const { OnceLock::new() }; 2];
+    let (engine, generation) = GAMES[map as usize].get_or_init(|| {
+        let mut params = StartGameParams::default();
+        if map == Map::Smallest {
+            params.map_size = "Maleńki".to_owned();
+        }
+        let game = PlayableGame::new(params.clone()).expect("game");
+        let adapter = CivEngineAdapter::from_game(game);
+        let engine: SharedEngine = Arc::new(Mutex::new(EngineBridge::new(adapter)));
         let generation = command(&engine, EngineCommand::CreateSession { params });
         command(&engine, EngineCommand::FoundFirstCity { position: None });
         let scene = SessionScene::load(Arc::clone(&engine), generation).expect("scene");
+        // An unknown label would silently give the standard map.
+        let standard = scene.map_size() == (168, 120);
+        assert_eq!(standard, map == Map::Standard, "{:?}", scene.map_size());
         let frame = scene.last_frame().expect("frame");
         let me = frame.viewer.owner_id;
         let mut units = frame.units.iter();
@@ -456,9 +474,9 @@ struct Window {
 }
 
 impl Window {
-    fn new(test: &str, path: PresentPath, quality: QualityTier) -> Option<Self> {
+    fn new(test: &str, path: PresentPath, quality: QualityTier, map: Map) -> Option<Self> {
         let mut gpu = Gpu::new(test)?;
-        let (engine, generation) = game();
+        let (engine, generation) = game(map);
         let mut scene = SessionScene::load(engine, generation).expect("scene");
         let detail = scene.quality().map_detail_quality;
         scene.set_quality(quality, detail).expect("quality");
@@ -600,7 +618,7 @@ const PATHS: [PresentPath; 2] = [PresentPath::GpuCopy, PresentPath::Readback];
 fn map_window_changes_free_gpu_resources() {
     for path in PATHS {
         // `High` = MSAA targets too.
-        let Some(mut win) = Window::new("map leak", path, QualityTier::High) else {
+        let Some(mut win) = Window::new("map leak", path, QualityTier::High, Map::Standard) else {
             return;
         };
         for (what, steps) in [("sizes", &SIZES), ("scales", &SCALES)] {
@@ -614,9 +632,11 @@ fn map_window_changes_free_gpu_resources() {
 }
 
 /// The same 20 changes with a battle open; `map` = the map was drawn before
-/// the battle opened, so its resources stay in memory under it.
+/// the battle opened, so its resources stay in memory under it. Otherwise only
+/// the battle is drawn, and the size of the map does not matter.
 fn battle_changes(path: PresentPath, map: bool) {
-    let Some(mut win) = Window::new("battle leak", path, QualityTier::High) else {
+    let size = if map { Map::Standard } else { Map::Smallest };
+    let Some(mut win) = Window::new("battle leak", path, QualityTier::High, size) else {
         return;
     };
     if map {
@@ -633,6 +653,8 @@ fn battle_changes(path: PresentPath, map: bool) {
 
 /// Both frame paths: the copy needs a drawing buffer of the window size, the
 /// smaller ones of [`MIXED`] are read back and blitted.
+///
+/// Nearly all of its time is the 20 battle frames, 1.3 s each on llvmpipe.
 #[test]
 fn battle_window_changes_free_gpu_resources() {
     battle_changes(PresentPath::GpuCopy, false);
@@ -652,7 +674,8 @@ fn battle_over_a_drawn_map_changes_free_gpu_resources() {
 #[test]
 fn one_kept_resource_per_change_is_a_leak() {
     let test = "leak detection";
-    let Some(mut win) = Window::new(test, PresentPath::GpuCopy, QualityTier::Medium) else {
+    let path = PresentPath::GpuCopy;
+    let Some(mut win) = Window::new(test, path, QualityTier::Medium, Map::Standard) else {
         return;
     };
     for (leak, count, memory) in [
