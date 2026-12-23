@@ -819,9 +819,10 @@ const MAP_OBJECT_SCENES: [&str; 6] = [
 /// With [`DEPOSIT_ERA`] 2 tin, copper and gold are shown and iron (min era
 /// 3) is hidden (`map/deposit-era.ts:18-28`). Gold comes first: the negative
 /// test drops the first object, and of the three shown metals gold breaks the
-/// SSIM threshold 0.90 by the widest margin (ROI SSIM medium / high: gold
-/// 0.823 / 0.829, tin 0.882 / 0.879, copper 0.924 / 0.936 = not caught;
-/// R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223).
+/// SSIM threshold 0.90 by the widest margin (ROI SSIM medium / high with the
+/// metal left out: gold 0.8234 / 0.8291, tin 0.8706 / 0.8637, copper 0.8611 /
+/// 0.9006, so copper is caught in medium only;
+/// R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223).
 const METALS: [&str; 4] = ["zloto", "miedz", "cyna", "zelazo"];
 
 /// `overlayDepositEra` of the `metals` scene (`scene.json` `depositEra`).
@@ -1004,7 +1005,8 @@ const IMPROVEMENTS: [&str; 4] = ["farma", "kamieniolom", "droga", "kopalnia_mied
 /// overlay is not suppressed and no implicit livestock layer is added). The
 /// horse comes first: the negative test drops the first object, and leaving
 /// out the flat, low-contrast clay pit alone stays inside the frame
-/// thresholds (ROI SSIM 0.905, measured in R-CLAUDE-R3D-WEB-COMPARE-SCENY-2).
+/// thresholds (ROI SSIM 0.9018 medium / 0.9195 high, measured in
+/// R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223).
 const DEPOSITS: [vm::Nakladka; 3] = [
     vm::Nakladka::ZlozeKonia,
     vm::Nakladka::ZlozeRudy,
