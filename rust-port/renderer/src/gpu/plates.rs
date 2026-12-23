@@ -36,7 +36,10 @@
 
 use std::collections::HashMap;
 
-use super::draw::{BatchMaterial, BatchTexture, BatchTopology, FaceSide, MeshBatch, Shading};
+use super::draw::{
+    geometry_bounds_center, BatchMaterial, BatchTexture, BatchTopology, FaceSide, MeshBatch,
+    Shading,
+};
 use crate::map_units::MapUnitRenderer;
 use crate::pick::three::{Mat4, Quat, Vec3};
 use crate::units::overlay::stat_plate::{
@@ -135,6 +138,7 @@ pub fn overlay_batches(
         };
         let emissive = material.emissive.unwrap_or(material.color);
         let colour = [emissive[0] as f32, emissive[1] as f32, emissive[2] as f32];
+        let sort_center = geometry_bounds_center(&mesh.positions);
         out.push(MeshBatch {
             label: format!("{label}/{i}"),
             vertex_colors: vec![1.0; mesh.positions.len()],
@@ -161,7 +165,7 @@ pub fn overlay_batches(
                 polygon_offset: None,
             },
             render_order: n.render_order,
-            sort_center: None,
+            sort_center,
         });
     }
     out

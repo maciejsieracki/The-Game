@@ -359,7 +359,10 @@ pub struct MeshBatch {
     /// transparent ones: three r169 `projectObject` takes
     /// `geometry.boundingSphere.center` for a `Mesh` / `Line` (the centre of
     /// the position bounding box, `Sphere.setFromBufferAttribute`), the object
-    /// origin for a `Sprite`. `None` = the object origin.
+    /// origin for a `Sprite`. `None` = the object origin. For an
+    /// `InstancedMesh` (more than one matrix) a `Some` makes the sort point
+    /// the centre of `InstancedMesh.computeBoundingSphere` (the union of the
+    /// geometry sphere under every instance matrix), see [`view_depth`].
     pub sort_center: Option<[f32; 3]>,
 }
 
@@ -999,20 +1002,112 @@ fn encode_shadow_pass(
     }
 }
 
-/// View depth (clip `z / w`) of the sort point ([`MeshBatch::sort_center`],
-/// else the origin) of the first instance.
-fn view_depth(view_proj: &[f32; 16], b: &MeshBatch) -> f64 {
-    let Some(m) = b.matrices.first() else {
-        return 0.0;
-    };
-    let c = b.sort_center.unwrap_or([0.0; 3]).map(f64::from);
-    let world = |r: usize| {
+/// Bounding sphere of a flat `xyz` position list as three r169
+/// `BufferGeometry.computeBoundingSphere`: centre of the bounding box, radius
+/// the largest distance from it; `None` for an empty list.
+fn geometry_sphere(positions: &[f32]) -> Option<([f64; 3], f64)> {
+    let c = geometry_bounds_center(positions)?.map(f64::from);
+    let mut r2 = 0.0f64;
+    for p in positions.chunks_exact(3) {
+        let d: f64 = (0..3)
+            .map(|k| {
+                let x = f64::from(p[k]) - c[k];
+                x * x
+            })
+            .sum();
+        r2 = r2.max(d);
+    }
+    Some((c, r2.sqrt()))
+}
+
+fn apply_point(m: &[f32; 16], c: [f64; 3]) -> [f64; 3] {
+    std::array::from_fn(|r| {
         f64::from(m[r]) * c[0]
             + f64::from(m[4 + r]) * c[1]
             + f64::from(m[8 + r]) * c[2]
             + f64::from(m[12 + r])
+    })
+}
+
+/// three r169 `Sphere.expandByPoint` (`radius < 0` = empty).
+fn sphere_expand(s: &mut ([f64; 3], f64), p: [f64; 3]) {
+    if s.1 < 0.0 {
+        *s = (p, 0.0);
+        return;
+    }
+    let v: [f64; 3] = std::array::from_fn(|k| p[k] - s.0[k]);
+    let l2: f64 = v.iter().map(|x| x * x).sum();
+    if l2 > s.1 * s.1 {
+        let l = l2.sqrt();
+        let delta = (l - s.1) * 0.5;
+        for (c, d) in s.0.iter_mut().zip(v) {
+            *c += d * delta / l;
+        }
+        s.1 += delta;
+    }
+}
+
+/// three r169 `Sphere.union`.
+fn sphere_union(s: &mut ([f64; 3], f64), o: ([f64; 3], f64)) {
+    if o.1 < 0.0 {
+        return;
+    }
+    if s.1 < 0.0 {
+        *s = o;
+        return;
+    }
+    if s.0 == o.0 {
+        s.1 = s.1.max(o.1);
+        return;
+    }
+    let d: [f64; 3] = std::array::from_fn(|k| o.0[k] - s.0[k]);
+    let l = d.iter().map(|x| x * x).sum::<f64>().sqrt();
+    let v: [f64; 3] = std::array::from_fn(|k| d[k] / l * o.1);
+    sphere_expand(s, std::array::from_fn(|k| o.0[k] + v[k]));
+    sphere_expand(s, std::array::from_fn(|k| o.0[k] - v[k]));
+}
+
+/// World sort point of an instanced batch: centre of three r169
+/// `InstancedMesh.computeBoundingSphere` (geometry sphere under each
+/// instance matrix — `Sphere.applyMatrix4`: centre transformed, radius times
+/// `getMaxScaleOnAxis` — united in instance order). The port's matrices are
+/// instance worlds (`matrixWorld × instanceMatrix`), so this equals three's
+/// local union then `matrixWorld` for a translation / rotation / uniform
+/// scale parent (every ported instanced tree).
+fn instanced_sort_point(b: &MeshBatch) -> Option<[f64; 3]> {
+    let (gc, gr) = geometry_sphere(&b.positions)?;
+    let mut s = ([0.0; 3], -1.0);
+    for m in &b.matrices {
+        let col = |c: usize| {
+            (0..3)
+                .map(|r| {
+                    let x = f64::from(m[c * 4 + r]);
+                    x * x
+                })
+                .sum::<f64>()
+        };
+        let scale = col(0).max(col(1)).max(col(2)).sqrt();
+        sphere_union(&mut s, (apply_point(m, gc), gr * scale));
+    }
+    Some(s.0)
+}
+
+/// View depth (clip `z / w`) of the sort point: for a single matrix the
+/// [`MeshBatch::sort_center`] (else the origin) under it; for an instanced
+/// batch with a `sort_center` the centre of the instance bounding sphere
+/// ([`instanced_sort_point`]), else the origin of the first instance.
+fn view_depth(view_proj: &[f32; 16], b: &MeshBatch) -> f64 {
+    let Some(m) = b.matrices.first() else {
+        return 0.0;
     };
-    let p = [world(0), world(1), world(2), 1.0];
+    let instanced = if b.matrices.len() > 1 && b.sort_center.is_some() {
+        instanced_sort_point(b)
+    } else {
+        None
+    };
+    let w3 = instanced
+        .unwrap_or_else(|| apply_point(m, b.sort_center.unwrap_or([0.0; 3]).map(f64::from)));
+    let p = [w3[0], w3[1], w3[2], 1.0];
     let row = |r: usize| {
         (0..4)
             .map(|c| f64::from(view_proj[c * 4 + r]) * p[c])
@@ -2061,6 +2156,100 @@ mod tests {
         tube.sort_center = None;
         assert_eq!(draw_order(&[disc, tube], &id), vec![0, 1]);
         assert_eq!(geometry_bounds_center(&[]), None);
+    }
+
+    fn translate(x: f32, y: f32, z: f32, s: f32) -> [f32; 16] {
+        let mut m = [0.0f32; 16];
+        m[0] = s;
+        m[5] = s;
+        m[10] = s;
+        m[15] = 1.0;
+        m[12] = x;
+        m[13] = y;
+        m[14] = z;
+        m
+    }
+
+    #[test]
+    fn sphere_union_matches_three() {
+        // three r169 Sphere.union: (0,0,0) r1 ∪ (4,0,0) r1 = (2,0,0) r3.
+        let mut s = ([0.0; 3], 1.0);
+        sphere_union(&mut s, ([4.0, 0.0, 0.0], 1.0));
+        assert_eq!(s, ([2.0, 0.0, 0.0], 3.0));
+        // Empty ∪ x = x; x ∪ empty = x; equal centres keep the larger radius.
+        let mut e = ([0.0; 3], -1.0);
+        sphere_union(&mut e, ([1.0, 2.0, 3.0], 0.5));
+        assert_eq!(e, ([1.0, 2.0, 3.0], 0.5));
+        sphere_union(&mut e, ([9.0; 3], -1.0));
+        assert_eq!(e, ([1.0, 2.0, 3.0], 0.5));
+        sphere_union(&mut e, ([1.0, 2.0, 3.0], 2.0));
+        assert_eq!(e, ([1.0, 2.0, 3.0], 2.0));
+        // Contained sphere: unchanged.
+        let mut c = ([0.0; 3], 5.0);
+        sphere_union(&mut c, ([1.0, 0.0, 0.0], 1.0));
+        assert_eq!(c, ([0.0; 3], 5.0));
+    }
+
+    #[test]
+    fn geometry_sphere_is_box_centre_and_max_distance() {
+        let (c, r) = geometry_sphere(&[0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 4.0]).unwrap();
+        assert_eq!(c, [1.0, 0.0, 2.0]);
+        assert!((r - 5.0f64.sqrt()).abs() < 1e-12);
+        assert!(geometry_sphere(&[]).is_none());
+    }
+
+    #[test]
+    fn instanced_transparent_sorts_by_instance_bounding_sphere() {
+        // three r169 InstancedMesh: the sort point is the centre of the union
+        // of the geometry sphere under every instance matrix, not the first
+        // instance. Instances at z 0 and z 1 (point geometry) → centre z 0.5.
+        let id = translate(0.0, 0.0, 0.0, 1.0);
+        let mut inst = batch(0, true, 0.0);
+        inst.matrices = vec![translate(0.0, 0.0, 0.0, 1.0), translate(0.0, 0.0, 1.0, 1.0)];
+        inst.sort_center = geometry_bounds_center(&inst.positions);
+        let near = batch(0, true, 0.3);
+        let far = batch(0, true, 0.7);
+        let all = [near.clone(), inst.clone(), far.clone()];
+        assert_eq!(draw_order(&all, &id), vec![2, 1, 0]);
+        assert!((instanced_sort_point(&inst).unwrap()[2] - 0.5).abs() < 1e-12);
+        // Scaled instance: radius × getMaxScaleOnAxis. Geometry r 1 around
+        // the origin; instance A at x 0 (r 1), B at x 10 scale 3 (r 3):
+        // union centre x = (−1 + 13) / 2 = 6.
+        let mut big = batch(0, true, 0.0);
+        big.positions = vec![-1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+        big.matrices = vec![
+            translate(0.0, 0.0, 0.0, 1.0),
+            translate(10.0, 0.0, 0.0, 3.0),
+        ];
+        big.sort_center = geometry_bounds_center(&big.positions);
+        assert!((instanced_sort_point(&big).unwrap()[0] - 6.0).abs() < 1e-12);
+        // renderOrder still wins over depth.
+        let mut late = inst.clone();
+        late.render_order = 1;
+        assert_eq!(draw_order(&[late, far.clone()], &id), vec![1, 0]);
+        // Without a sort centre (legacy) the first instance origin (z 0) is
+        // used: drawn last.
+        inst.sort_center = None;
+        assert_eq!(draw_order(&[near, inst, far], &id), vec![2, 0, 1]);
+    }
+
+    #[test]
+    fn sprite_sorts_by_origin_world_geometry_by_bounds_centre() {
+        // three r169: a Sprite sorts by its matrixWorld position (port:
+        // sort_center None + origin translation); a Mesh with world-space
+        // geometry under an identity matrix (rivers, plates, territory)
+        // by the geometry bounds centre.
+        let id = translate(0.0, 0.0, 0.0, 1.0);
+        let sprite = batch(0, true, 0.6);
+        let mut ribbon = batch(0, true, 0.0);
+        ribbon.positions = vec![0.0, 0.0, 0.8, 1.0, 0.0, 1.0, 0.0, 1.0, 0.8];
+        ribbon.sort_center = geometry_bounds_center(&ribbon.positions);
+        assert_eq!(
+            draw_order(&[sprite.clone(), ribbon.clone()], &id),
+            vec![1, 0]
+        );
+        ribbon.sort_center = None;
+        assert_eq!(draw_order(&[sprite, ribbon], &id), vec![0, 1]);
     }
 
     #[test]

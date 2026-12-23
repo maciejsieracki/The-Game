@@ -23,8 +23,8 @@
 
 use super::context::GpuContext;
 use super::draw::{
-    render_batches, BatchMaterial, BatchTopology, MeshBatch, MESH_DEPTH_FORMAT, MESH_TARGET_FORMAT,
-    MESH_WGSL,
+    geometry_bounds_center, render_batches, BatchMaterial, BatchTopology, MeshBatch,
+    MESH_DEPTH_FORMAT, MESH_TARGET_FORMAT, MESH_WGSL,
 };
 use super::error::GpuError;
 use super::image::RgbaImage;
@@ -55,6 +55,7 @@ fn terrain_batch(
     matrices: Vec<[f32; 16]>,
     colors: Vec<[f32; 3]>,
 ) -> TerrainBatch {
+    let sort_center = geometry_bounds_center(&positions);
     MeshBatch {
         label,
         positions,
@@ -68,7 +69,7 @@ fn terrain_batch(
         colors,
         material: BatchMaterial::lambert_flat(),
         render_order: 0,
-        sort_center: None,
+        sort_center,
     }
 }
 

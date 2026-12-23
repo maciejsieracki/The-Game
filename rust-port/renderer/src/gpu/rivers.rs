@@ -30,7 +30,7 @@
 
 use std::collections::HashSet;
 
-use super::draw::{BatchTopology, MeshBatch};
+use super::draw::{geometry_bounds_center, BatchTopology, MeshBatch};
 use super::objects::batch_material;
 use crate::decor::river_lod::{
     build_merged_river_fog_index, build_river_ribbon_fog_index, merged_river_visible_in_fog,
@@ -180,7 +180,7 @@ pub fn river_batches(ribbons: &RiverRibbons, fog: &RiverFog<'_>) -> Vec<MeshBatc
             colors: vec![rm.material.linear_color().to_f32()],
             material,
             render_order: entry.render_order,
-            sort_center: None,
+            sort_center: geometry_bounds_center(&g.positions),
         });
     }
     out

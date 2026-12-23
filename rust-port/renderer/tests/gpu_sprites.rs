@@ -475,6 +475,14 @@ mod plates {
         let batches = overlay_batches(&tree, &trs([0.0; 3], [1.0; 3]), "plate", &mut tex);
         // background + move + hp + divider
         assert_eq!(batches.len(), 4);
+        for b in &batches {
+            // three r169: a plate mesh sorts by geometry.boundingSphere.center.
+            assert_eq!(
+                b.sort_center,
+                civ_renderer::gpu::geometry_bounds_center(&b.positions)
+            );
+            assert!(b.sort_center.is_some());
+        }
         let a = render(&ctx, &cam, &batches);
         let b = render(&ctx, &cam, &batches);
         assert_eq!(a.data, b.data, "plate render not deterministic");

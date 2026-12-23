@@ -81,6 +81,12 @@ fn river_batches_carry_the_web_materials() {
         assert_eq!(b.material.side, FaceSide::Double);
         assert_eq!(b.render_order, e.render_order);
         assert_eq!(b.matrices.len(), 1);
+        // three r169 sorts the ribbon mesh by geometry.boundingSphere.center.
+        assert_eq!(
+            b.sort_center,
+            civ_renderer::gpu::geometry_bounds_center(&e.geometry.positions)
+        );
+        assert!(b.sort_center.is_some());
         let m = river_material(e.material);
         match e.material {
             RiverMaterialKind::Water => {
