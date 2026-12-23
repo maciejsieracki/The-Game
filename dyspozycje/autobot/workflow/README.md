@@ -49,8 +49,8 @@ W jednej rundzie:
 2. **Evaluator** ocenia commit w świeżym worktree i wydaje ponumerowane ustalenia (`findings`).
 3. Gdy lista `findings` Evaluatora jest niepusta (także przy `PASS-WITH-NOTES`) albo Evaluator zgłosi `FAIL`, **Obrona** (ten sam model co Operator) odpowiada na każdy zarzut osobno (`PRZYJMUJĘ` / `ODRZUCAM` / `DO DECYZJI CZŁOWIEKA`) z dowodem z wytworu i naprawia to, co przyjęła, w tej samej rundzie (§3c pkt 1-2). Brak odpowiedzi na zarzut liczy się jak `PRZYJMUJĘ`. Pusta lista idzie od razu do Final Control. `FAIL` albo `defenseNeeded: true` bez żadnego ustalenia daje wynik `BLOCK` (nic do obrony ani naprawy).
 4. **Final Control** dostaje wyłącznie zarzuty i odpowiedzi Obrony, ponumerowane tym samym numerem, bez etykiet ról i bez wskazania autora, oraz ścieżkę własnego raportu. Nie dostaje katalogu raportów ani nazw raportów innych etapów (R2-1, §3c pkt 3). Orzeka per zarzut (NAPRAW / ODDAL / DO DECYZJI CZŁOWIEKA). Do FC idzie treść odpowiedzi, nie `summary` Obrony.
-5. `PASS` albo `PASS-WITH-NOTES` daje wynik `READY_FOR_INTEGRATION` (integracja i deploy nie są częścią skryptu).
-6. `FAIL` Final Control z konkretnymi ustaleniami zaczyna następną rundę od **Operatora** (z ustaleniami FC), potem Evaluator, bez wracania do Obrony. `FAIL` Final Control bez ustaleń daje wynik `BLOCK`, nie kolejną rundę „wykonaj dispatch w całości” (R2-2).
+5. `READY_FOR_INTEGRATION` tylko przy `PASS` z `defenseNeeded: false` albo `PASS-WITH-NOTES` z `defenseNeeded: false` (R3-1, §3b). Integracja i deploy nie są częścią skryptu. `PASS` z `defenseNeeded: true` to werdykt sprzeczny i daje `BLOCK`.
+6. `FAIL` Final Control albo `PASS-WITH-NOTES` z `defenseNeeded: true` i konkretnymi ustaleniami zaczyna następną rundę od **Operatora** (z ustaleniami FC w prompcie), potem Evaluator, bez wracania do Obrony; to ta sama procedura dla obu werdyktów. `FAIL` albo `PASS-WITH-NOTES` z `defenseNeeded: true` bez ustaleń daje wynik `BLOCK`, nie kolejną rundę „wykonaj dispatch w całości” (R2-2, R3-1).
 7. `DECISION_REQUIRED` albo `BLOCK` w dowolnym etapie kończy pętlę tym wynikiem.
 8. Limit to 5 rund bezwzględnie: po rundzie 5 wynik to `LIMIT-5-EXCEEDED`, a rundy zużyte w poprzednich przebiegach liczą się do limitu (przez `startRound`).
 
@@ -60,7 +60,21 @@ Numeracja ustaleń (R2-4): każde ustalenie to pozycja numerowana `1.`/`1)`. Wie
 
 Nazwa raportu to `NN-etap-rR.md`, gdzie `R` to numer rundy bezwzględnej, a `NN = 10 + 4·(R−1) + krok` (krok: Operator 0, Evaluator 1, Obrona 2, Final Control 3). Rundy 1 i 2 dają więc `10`–`13` i `14`–`17`. Numer zależy od rundy, a nie od liczby wpisów w bieżącym przebiegu, więc wznowienie z `startRound` nie nadpisuje raportów poprzednich rund (R2-3). Obrona bez Evaluatora (`start: "obrona"`) w rundzie 2 zapisuje `16-obrona-r2.md`.
 
-Wynik skryptu: `{ id, result, commit, history }`. `history` zawiera statusy i pełne treści raportów (`report`) każdego etapu; ta sama treść jest w pliku `reportPath`.
+Wynik skryptu: `{ id, result, commit, history }`; przy `REPORT-MISSING` dochodzi pole `error`. `history` zawiera statusy i pełne treści raportów (`report`) każdego etapu; ta sama treść jest w pliku `reportPath`.
+
+## Brak raportu roli (R3-2)
+
+Każda rola (Operator, Obrona, Evaluator, Final Control) musi zwrócić `reportPath` równy ścieżce zleconej w prompcie oraz niepuste pole `report`. Inaczej etap nie jest zaliczony: wynik to `REPORT-MISSING`, a pole `error` podaje rolę, rundę i to, co się nie zgadza, np. `REPORT-MISSING: rola evaluator, runda 2; oczekiwany raport …; zgłoszony reportPath: …; pole report: puste`. Pętla się wtedy kończy bez `READY_FOR_INTEGRATION`. Treść z pola `report` (jeśli jest) zostaje w `history`.
+
+Skrypt nie ma dostępu do dysku, więc nie sprawdza, czy plik raportu faktycznie powstał. Przed pushem dział sprawdza to sam, osobno dla każdej rundy (`R` = numer rundy; `BRAK` przy etapie, którego w tym przebiegu nie było, jest w porządku, np. Operator przy `start: "evaluator"` albo Obrona, gdy Evaluator nie dał ustaleń):
+
+```bash
+RUN=<runDir>; R=<numer rundy>; B=$((10 + 4*(R-1)))
+for k in 0:operator 1:evaluator 2:obrona 3:final-control; do
+  f=$(printf '%s/%02d-%s-r%s.md' "$RUN" $((B + ${k%%:*})) "${k#*:}" "$R")
+  test -s "$f" && echo "OK $f" || echo "BRAK/PUSTY $f"
+done
+```
 
 ## Wznawianie
 
@@ -138,5 +152,7 @@ Prawdziwego przebiegu Workflow nie zastępuje ani test, ani atrapa: po Final Con
 Do `WORK` i `VERDICT` dodano pole `report` (pełna treść raportu, wymagane). Powód: K6 dispatchu, czyli treść raportu ma wrócić w wyniku, gdy plik się nie zapisze.
 
 Do `WORK` dodano pole `odpowiedzi` (opcjonalne, wypełnia je Obrona): odpowiedź na każdy zarzut ponumerowana tym samym numerem co zarzut, z PRZYJMUJĘ / ODRZUCAM / DO DECYZJI CZŁOWIEKA i dowodem. Powód: §3c pkt 2-3 i dispatch K5. Wcześniej FC dostawał `summary` (streszczenie zmian), a nie odpowiedzi na zarzuty.
+
+Runda 3 (R3-1…R3-3) nie zmienia pól schematów. Zmieniono prompt FC (opis `defenseNeeded` przy PASS i PASS-WITH-NOTES) i interpretację werdyktów FC (sekcja „Kolejność etapów”, pkt 5-6).
 
 Runda 2 (R2-1…R2-5) nie zmienia pól schematów. Zmieniono opis pola `findings` w `VERDICT` (pozycje numerowane, kontynuacja wcięta), żeby Evaluator nie rozbijał ustaleń wielowierszowych. Zmieniono prompt FC (bez katalogu raportów i nazw raportów innych etapów, R2-1). Pozostałe pola schematów i role bez zmian.

@@ -128,7 +128,21 @@ const history = []
 let commit = has('opCommit') ? A.opCommit : ''
 let stage = START
 let brief = START === 'obrona' ? A.defenseBrief : (START === 'operator' && has('operatorBrief') ? A.operatorBrief : '')
-const finish = (result) => ({ id: ID, result, commit, history })
+const finish = (result, extra = {}) => ({ id: ID, result, commit, history, ...extra })
+// Brak raportu roli (R3-2): reportPath inny niż zlecony albo puste pole report. Etap nie jest zaliczony,
+// pętla się przerywa i wynik to REPORT-MISSING z rolą i rundą w polu error. Treść z pola report zostaje w history.
+class ReportStop extends Error {
+  constructor(detail) {
+    super(detail)
+    this.name = 'ReportStop'
+  }
+}
+const checkReport = (role, round, res, path) => {
+  const got = String(res.reportPath || '').trim()
+  const body = String(res.report || '').trim()
+  if (got === path && body) return
+  throw new ReportStop(`REPORT-MISSING: rola ${role}, runda ${round}; oczekiwany raport ${path}; zgłoszony reportPath: ${got || 'brak'}; pole report: ${body ? 'wypełnione' : 'puste'}`)
+}
 // Numer pliku wynika z numeru RUNDY (bezwzględnego), nie z liczby wpisów w tym przebiegu:
 // 10-13 dla rundy 1, 14-17 dla rundy 2 itd. Wznowienie z startRound nie nadpisuje raportów poprzednich rund (R2-3).
 const STEP_NO = { operator: 0, evaluator: 1, obrona: 2, 'final-control': 3 }
@@ -151,7 +165,10 @@ Odpowiedź bez dowodu jest nieważna. Brak odpowiedzi na zarzut liczy się jak P
 Runda ${round}/${MAX_ROUNDS}. ${body}
 ${COMMIT_RULE}
 ${ARTIFACT(path)}`, { label: `${kind} r${round}`, phase: 'Operator/Obrona', model: OP_MODEL, effort: EFFORT, schema: WORK })
-  if (w) history.push({ stage: kind, round, ...w })
+  if (w) {
+    history.push({ stage: kind, round, ...w })
+    checkReport(kind, round, w, path)
+  }
   return w
 }
 
@@ -161,7 +178,10 @@ async function runEvaluator(round, evalCommit) {
   const ev = await agent(`Jesteś EVALUATOREM AutoBot. ${COMMON}
 Runda ${round}/${MAX_ROUNDS}. Oceniany commit: ${evalCommit} (gałąź ${A.branch}). Nie poprawiasz kodu i nie commitujesz. Sprawdzaj sceptycznie i samodzielnie: zakres diffu względem bazy z dispatchu = allowlista (przeczytaj cały diff), każde kryterium końca z dispatchu i dopisków zmierz sam we WŁASNYM świeżym worktree (\`git worktree add --detach ${wt} ${evalCommit}\`, usuń go na końcu), porównaj z raportami. Wada w zakresie tematu → defenseNeeded=true; każde ustalenie jako pozycja numerowana 1., 2., … w polu findings (plik:linia, oczekiwana poprawka).
 ${ARTIFACT(path)}`, { label: `evaluator r${round}`, phase: 'Evaluator', model: EV_MODEL, effort: EFFORT, schema: VERDICT })
-  if (ev) history.push({ stage: 'evaluator', round, ...ev })
+  if (ev) {
+    history.push({ stage: 'evaluator', round, ...ev })
+    checkReport('evaluator', round, ev, path)
+  }
   return ev
 }
 
@@ -174,56 +194,71 @@ Zarzuty do rozstrzygnięcia (ponumerowane, bez wskazania autora):
 ${zarzuty ? numbered(zarzuty) : 'brak'}
 Odpowiedzi na zarzuty (numer odpowiedzi = numer zarzutu; bez wskazania autora; zarzut bez odpowiedzi liczy się jak PRZYJMUJĘ, §3c pkt 2):
 ${odpowiedzi === null ? 'brak (nie była potrzebna)' : (odpowiedzi.trim() || 'brak odpowiedzi na zarzuty (każdy zarzut liczy się jak PRZYJMUJĘ)')}
-Oceniasz wyłącznie zarzuty, odpowiedzi i stan repo; katalogu raportów nie czytasz. Zweryfikuj samodzielnie, punkt po punkcie, tezy z zarzutów i odpowiedzi na faktycznym stanie (świeży worktree \`git worktree add --detach ${wt} ${fcCommit}\`, usuń na końcu): merge-base z bazą, zakres = allowlista, kluczowe kryteria końca zmierzone ponownie. W raporcie orzeknij per zarzut numerem: NAPRAW / ODDAL / DO DECYZJI CZŁOWIEKA. Werdykt PASS / PASS-WITH-NOTES / FAIL (FAIL tylko przy realnej wadzie lub fałszywej tezie; wtedy defenseNeeded=true i findings opisuje, co naprawić).
+Oceniasz wyłącznie zarzuty, odpowiedzi i stan repo; katalogu raportów nie czytasz. Zweryfikuj samodzielnie, punkt po punkcie, tezy z zarzutów i odpowiedzi na faktycznym stanie (świeży worktree \`git worktree add --detach ${wt} ${fcCommit}\`, usuń na końcu): merge-base z bazą, zakres = allowlista, kluczowe kryteria końca zmierzone ponownie. W raporcie orzeknij per zarzut numerem: NAPRAW / ODDAL / DO DECYZJI CZŁOWIEKA. Werdykt PASS / PASS-WITH-NOTES / FAIL. PASS: defenseNeeded=false, bez ustaleń do naprawy. PASS-WITH-NOTES: defenseNeeded=false, gdy uwagi nie wymagają poprawki przed integracją; defenseNeeded=true i findings (co naprawić), gdy wada wymaga kolejnej rundy. FAIL tylko przy realnej wadzie lub fałszywej tezie: defenseNeeded=true i findings opisuje, co naprawić.
 ${ARTIFACT(path)}`, { label: `FC r${round}`, phase: 'Final Control', model: EV_MODEL, effort: EFFORT, schema: VERDICT })
-  if (fc) history.push({ stage: 'final-control', round, ...fc })
+  if (fc) {
+    history.push({ stage: 'final-control', round, ...fc })
+    checkReport('final-control', round, fc, path)
+  }
   return fc
 }
 
-for (let round = START_ROUND; round <= MAX_ROUNDS; round++) {
-  let zarzuty = ''
-  let odpowiedzi = null
+try {
+  for (let round = START_ROUND; round <= MAX_ROUNDS; round++) {
+    let zarzuty = ''
+    let odpowiedzi = null
 
-  if (stage === 'obrona') {
-    // Wznowienie od Obrony na podanych ustaleniach: Obrona, potem FC w tej rundzie.
-    const w = await runWork('obrona', round, brief, commit)
-    if (!w) return finish('AGENT_NULL')
-    commit = w.commit
-    if (w.status === 'DECISION_REQUIRED' || w.status === 'BLOCK') return finish(w.status)
-    zarzuty = brief
-    odpowiedzi = w.odpowiedzi || ''
-  } else {
-    if (stage === 'operator') {
-      const w = await runWork('operator', round, brief, commit)
+    if (stage === 'obrona') {
+      // Wznowienie od Obrony na podanych ustaleniach: Obrona, potem FC w tej rundzie.
+      const w = await runWork('obrona', round, brief, commit)
       if (!w) return finish('AGENT_NULL')
       commit = w.commit
       if (w.status === 'DECISION_REQUIRED' || w.status === 'BLOCK') return finish(w.status)
-    }
-    const ev = await runEvaluator(round, commit)
-    if (!ev) return finish('AGENT_NULL')
-    if (ev.status === 'DECISION_REQUIRED' || ev.status === 'BLOCK') return finish(ev.status)
-    const fnd = String(ev.findings || '').trim()
-    // FAIL albo defenseNeeded bez konkretnych ustaleń: nie ma czego bronić ani naprawiać → BLOCK.
-    if ((ev.status === 'FAIL' || ev.defenseNeeded) && !fnd) return finish('BLOCK')
-    zarzuty = fnd
-    if (fnd) {
-      // Niepusta lista ustaleń Evaluatora → Obrona w tej samej rundzie (§3c pkt 1), potem FC bez dodatkowej rundy.
-      const w = await runWork('obrona', round, fnd, commit)
-      if (!w) return finish('AGENT_NULL')
-      commit = w.commit
-      if (w.status === 'DECISION_REQUIRED' || w.status === 'BLOCK') return finish(w.status)
+      zarzuty = brief
       odpowiedzi = w.odpowiedzi || ''
+    } else {
+      if (stage === 'operator') {
+        const w = await runWork('operator', round, brief, commit)
+        if (!w) return finish('AGENT_NULL')
+        commit = w.commit
+        if (w.status === 'DECISION_REQUIRED' || w.status === 'BLOCK') return finish(w.status)
+      }
+      const ev = await runEvaluator(round, commit)
+      if (!ev) return finish('AGENT_NULL')
+      if (ev.status === 'DECISION_REQUIRED' || ev.status === 'BLOCK') return finish(ev.status)
+      const fnd = String(ev.findings || '').trim()
+      // FAIL albo defenseNeeded bez konkretnych ustaleń: nie ma czego bronić ani naprawiać → BLOCK.
+      if ((ev.status === 'FAIL' || ev.defenseNeeded) && !fnd) return finish('BLOCK')
+      zarzuty = fnd
+      if (fnd) {
+        // Niepusta lista ustaleń Evaluatora → Obrona w tej samej rundzie (§3c pkt 1), potem FC bez dodatkowej rundy.
+        const w = await runWork('obrona', round, fnd, commit)
+        if (!w) return finish('AGENT_NULL')
+        commit = w.commit
+        if (w.status === 'DECISION_REQUIRED' || w.status === 'BLOCK') return finish(w.status)
+        odpowiedzi = w.odpowiedzi || ''
+      }
     }
-  }
 
-  const fc = await runFinalControl(round, commit, zarzuty, odpowiedzi)
-  if (!fc) return finish('AGENT_NULL')
-  if (fc.status === 'PASS' || fc.status === 'PASS-WITH-NOTES') return finish('READY_FOR_INTEGRATION')
-  if (fc.status === 'DECISION_REQUIRED' || fc.status === 'BLOCK') return finish(fc.status)
-  // FAIL Final Control bez konkretnych ustaleń: nie ma co poprawić → BLOCK, nie „wykonaj dispatch w całości” (R2-2).
-  if (!String(fc.findings || '').trim()) return finish('BLOCK')
-  // FAIL Final Control: następna runda zaczyna się od poprawki Operatora (§3, §16b), potem Evaluator.
-  stage = 'operator'
-  brief = fc.findings
+    const fc = await runFinalControl(round, commit, zarzuty, odpowiedzi)
+    if (!fc) return finish('AGENT_NULL')
+    if (fc.status === 'DECISION_REQUIRED' || fc.status === 'BLOCK') return finish(fc.status)
+    // READY tylko przy PASS albo PASS-WITH-NOTES z defenseNeeded=false (R3-1, §3b).
+    if (fc.status === 'PASS' || fc.status === 'PASS-WITH-NOTES') {
+      if (!fc.defenseNeeded) return finish('READY_FOR_INTEGRATION')
+      // PASS z defenseNeeded=true to werdykt sprzeczny (nie ma ani integracji, ani poprawki) → BLOCK.
+      if (fc.status === 'PASS') return finish('BLOCK')
+    }
+    // FAIL albo PASS-WITH-NOTES z defenseNeeded=true bez konkretnych ustaleń: nie ma co poprawić → BLOCK,
+    // nie „wykonaj dispatch w całości” (R2-2, R3-1).
+    if (!String(fc.findings || '').trim()) return finish('BLOCK')
+    // FAIL albo PASS-WITH-NOTES z defenseNeeded=true: następna runda zaczyna się od poprawki Operatora
+    // (ustalenia FC w prompcie, §3, §16b), potem Evaluator; ta sama procedura co przy FAIL.
+    stage = 'operator'
+    brief = fc.findings
+  }
+  return finish('LIMIT-5-EXCEEDED')
+} catch (e) {
+  if (e instanceof ReportStop) return finish('REPORT-MISSING', { error: e.message })
+  throw e
 }
-return finish('LIMIT-5-EXCEEDED')

@@ -31,17 +31,17 @@ const BASE = {
 const REQUIRED = ['id', 'dispatchRef', 'repo', 'worktree', 'branch', 'runDir', 'scratchDir', 'workKind']
 const FORBIDDEN = ['652261097068', '/tmp/claude-0', '/home/user/The-Game', '07d2fbd72', 'session_01Eq7']
 
+// reportPath nie jest ustawiany tutaj: atrapa agent() wpisuje ścieżkę zleconą w prompcie (R3-2),
+// chyba że test podaje własną, błędną.
 const work = (commit, summary = 'ok', odpowiedzi = '') => ({
   status: 'PASS',
   commit,
-  reportPath: '/srv/runs/x.md',
   summary,
   odpowiedzi,
   report: 'pełna treść raportu',
 })
 const verdict = (status, defenseNeeded = false, findings = '') => ({
   status,
-  reportPath: '/srv/runs/y.md',
   defenseNeeded,
   findings,
   summary: 'podsumowanie',
@@ -68,16 +68,19 @@ async function run(args, plan = {}, calls = []) {
     const role = roleOf(prompt)
     const round = Number((prompt.match(/Runda (\d+)\/\d+/) || [])[1])
     calls.push({ role, round, prompt, opts })
+    // Zlecona ścieżka raportu z prompta (ARTIFACT): domyślnie agent zapisuje właśnie ją.
+    const expected = (prompt.match(/zapisz go narzędziem Write do (\S+)\. /) || [])[1]
+    const fill = (x) => (x && typeof x === 'object' ? { reportPath: expected, ...x } : x)
     const q = queues[role] || []
     if (q.length) {
       const item = q.shift()
-      return typeof item === 'function' ? item(prompt) : item
+      return fill(typeof item === 'function' ? item(prompt) : item)
     }
     if (role === 'op' || role === 'obrona') {
       shaN += 1
-      return work(`sha-${role}-${shaN}`)
+      return fill(work(`sha-${role}-${shaN}`))
     }
-    if (role === 'ev' || role === 'fc') return verdict('PASS')
+    if (role === 'ev' || role === 'fc') return fill(verdict('PASS'))
     throw new Error(`nieznana rola w prompcie: ${prompt.slice(0, 60)}`)
   }
   const result = await fn(args, agent)
@@ -416,6 +419,97 @@ test('R2-4: wiersz wcięty bez numeracji jest kontynuacją; bez żadnych numeró
 test('R2-5: README opisuje startRound, operatorBrief, numerację raportów, BLOCK przy FC FAIL bez ustaleń i izolację FC', () => {
   const doc = readme()
   for (const s of ['`startRound`', '`operatorBrief`', 'BLOCK', 'numerowan', 'katalogu raportów', 'NN = 10 + 4']) {
+    assert.ok(doc.includes(s), `README bez: ${s}`)
+  }
+})
+
+// --- Runda 3 (R3-1 … R3-3) ---
+
+test('R3-1: FC PASS-WITH-NOTES z defenseNeeded=true nie kończy się READY; runda 2 od Operatora z ustaleniami FC, potem Evaluator', async () => {
+  const plan = { fc: [verdict('PASS-WITH-NOTES', true, 'Wada X w b.rs:7'), verdict('PASS')] }
+  const { result, calls } = await run(BASE, plan)
+  assert.deepEqual(seq(calls), ['op1', 'ev1', 'fc1', 'op2', 'ev2', 'fc2'])
+  const op2 = calls.find((c) => c.role === 'op' && c.round === 2).prompt
+  assert.ok(op2.includes('1. Wada X w b.rs:7'), 'op r2 dostaje ustalenia FC')
+  assert.equal(result.result, 'READY_FOR_INTEGRATION')
+  assert.equal(result.history.filter((h) => h.stage === 'final-control').length, 2)
+})
+
+test('R3-1: FC PASS-WITH-NOTES z defenseNeeded=true bez ustaleń → BLOCK, bez kolejnej rundy', async () => {
+  for (const v of [verdict('PASS-WITH-NOTES', true, ''), verdict('PASS-WITH-NOTES', true, '  \n  ')]) {
+    const { result, calls } = await run(BASE, { fc: [v, verdict('PASS')] })
+    assert.equal(result.result, 'BLOCK')
+    assert.deepEqual(seq(calls), ['op1', 'ev1', 'fc1'])
+  }
+})
+
+test('R3-1: FC PASS z defenseNeeded=true → BLOCK (werdykt sprzeczny), bez kolejnej rundy', async () => {
+  const { result, calls } = await run(BASE, { fc: [verdict('PASS', true, 'Wada X')] })
+  assert.equal(result.result, 'BLOCK')
+  assert.deepEqual(seq(calls), ['op1', 'ev1', 'fc1'])
+})
+
+test('R3-1: READY tylko przy PASS albo PASS-WITH-NOTES z defenseNeeded=false', async () => {
+  for (const v of [verdict('PASS', false, ''), verdict('PASS-WITH-NOTES', false, 'nit do odnotowania')]) {
+    const { result, calls } = await run(BASE, { fc: [v] })
+    assert.equal(result.result, 'READY_FOR_INTEGRATION')
+    assert.deepEqual(seq(calls), ['op1', 'ev1', 'fc1'])
+  }
+})
+
+test('R3-1: PASS-WITH-NOTES z defenseNeeded=true w każdej rundzie → LIMIT-5-EXCEEDED, bez szóstej rundy', async () => {
+  const plan = { fc: Array.from({ length: 5 }, () => verdict('PASS-WITH-NOTES', true, 'Wada')) }
+  const { result, calls } = await run(BASE, plan)
+  assert.equal(result.result, 'LIMIT-5-EXCEEDED')
+  assert.equal(calls.filter((c) => c.role === 'fc').length, 5)
+  assert.ok(!calls.some((c) => c.round === 6), 'szósta runda')
+})
+
+test('R3-2: brak raportu u każdej roli → REPORT-MISSING z nazwą roli i rundą, bez READY, pętla przerwana', async () => {
+  const cases = [
+    { rola: 'operator', plan: { op: [{ ...work('sha-x'), reportPath: '/zla/10.md' }] }, last: 'op' },
+    { rola: 'evaluator', plan: { ev: [{ ...verdict('PASS'), report: '' }] }, last: 'ev' },
+    {
+      rola: 'obrona',
+      plan: { ev: [verdict('FAIL', true, 'Plik a:1 błąd')], obrona: [{ ...work('sha-f', 's', '1. PRZYJMUJĘ — dowód: a:1'), reportPath: '/zla/12.md' }] },
+      last: 'obrona',
+    },
+    { rola: 'final-control', plan: { fc: [{ ...verdict('PASS'), reportPath: '' }] }, last: 'fc' },
+  ]
+  for (const c of cases) {
+    const { result, calls } = await run(BASE, c.plan)
+    assert.equal(result.result, 'REPORT-MISSING', c.rola)
+    assert.ok(result.error.includes(`rola ${c.rola}, runda 1`), `${c.rola}: błąd bez roli i rundy: ${result.error}`)
+    assert.notEqual(result.result, 'READY_FOR_INTEGRATION', c.rola)
+    assert.equal(calls.at(-1).role, c.last, `${c.rola}: pętla nie przerwana na tym etapie`)
+  }
+})
+
+test('R3-2: przy błędzie raportu treść z pola report zostaje w history; przy FC bez raportu nie ma READY', async () => {
+  const { result } = await run(BASE, { fc: [{ ...verdict('PASS'), reportPath: '/zla.md', report: 'TREŚĆ-FC' }] })
+  assert.equal(result.result, 'REPORT-MISSING')
+  const last = result.history.at(-1)
+  assert.equal(last.stage, 'final-control')
+  assert.equal(last.report, 'TREŚĆ-FC')
+})
+
+test('R3-2: reportPath zgodny z zleconą ścieżką (także w rundzie 2) przechodzi; błąd w rundzie 2 nazywa rundę 2', async () => {
+  const ok = await run({ ...BASE, startRound: 2 })
+  assert.equal(ok.result.result, 'READY_FOR_INTEGRATION')
+  const bad = await run({ ...BASE, startRound: 2 }, { ev: [{ ...verdict('PASS'), reportPath: '/zla.md' }] })
+  assert.equal(bad.result.result, 'REPORT-MISSING')
+  assert.ok(bad.result.error.includes('rola evaluator, runda 2'), bad.result.error)
+})
+
+test('R3-2: pusta odpowiedź bez raportu u Obrony w start=obrona → REPORT-MISSING, bez FC', async () => {
+  const { result, calls } = await run({ ...BASE, start: 'obrona', defenseBrief: 'U' }, { obrona: [{ ...work('sha-u'), report: '  ' }] })
+  assert.equal(result.result, 'REPORT-MISSING')
+  assert.deepEqual(seq(calls), ['obrona1'])
+})
+
+test('R3-3: README opisuje REPORT-MISSING, READY tylko przy defenseNeeded: false i sprawdzenie plików raportów przed pushem', () => {
+  const doc = readme()
+  for (const s of ['REPORT-MISSING', 'defenseNeeded: false', 'test -s', 'PASS-WITH-NOTES']) {
     assert.ok(doc.includes(s), `README bez: ${s}`)
   }
 })
