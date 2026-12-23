@@ -10,7 +10,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  EXCLUSIONS, LintError, forEachLine, outOfScopeReason, parseUnifiedDiff, toLintError, unquoteGitPath,
+  EXCLUSIONS, LintError, RENAME_LIMIT, SCOPE_PATHSPECS, forEachLine, git as runGit, outOfScopeReason,
+  parseUnifiedDiff, rangeDiffArgs, renamePartnerPathspecs, toLintError, unquoteGitPath,
 } from './check-new-code-en.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -712,4 +713,57 @@ test('R6-3 errors: a failure while preparing the diff exits 2 with one line and 
   assert.equal(run.stdout, '');
   assert.match(run.stderr, /^error: cannot create a temporary directory for the diff/);
   assert.equal(run.stderr.trim().split('\n').length, 1, 'one line only, no stack');
+});
+
+// R6 defence: the diff arguments carry the pathspec, the rename limit and the file output.
+
+test('R6-1 pathspec: the lint diff is limited to the scope and its rename partners, written to a file', () => {
+  const partner = ':(literal)gra/moved.ts';
+  const args = rangeDiffArgs({
+    mergeBase: 'aaa', headSha: 'bbb', diffFile: '/x/range.diff', partnerPathspecs: [partner],
+  });
+  const sep = args.indexOf('--');
+  assert.ok(sep > 0, 'the pathspec follows --');
+  assert.deepEqual(args.slice(sep + 1), [...SCOPE_PATHSPECS, partner]);
+  assert.equal(SCOPE_PATHSPECS.length, 28);
+  assert.deepEqual(args.slice(sep - 2, sep), ['aaa', 'bbb']);
+  assert.ok(args.includes('-M'));
+  assert.ok(args.includes(`-l${RENAME_LIMIT}`));
+  assert.ok(args.includes('--output=/x/range.diff'));
+});
+
+// Body of a file long enough that a moved copy with one changed line is still a rename.
+const bodyOf = (tag) => Array.from({ length: 24 }, (_, i) => `export const ${tag}${i} = ${i};\n`).join('');
+
+test('R6-1 rename limit: a move across the scope boundary is a partner pair; a limit that is too low is reported', () => {
+  // Five removals and five additions: enough for git to skip the exhaustive search at a low limit.
+  const removedFiles = { 'gra/moved.ts': bodyOf('m') };
+  // A different basename: git still matches same-basename pairs over the limit, so this one is the real test.
+  const addedFiles = { 'src-tauri/relocated.ts': bodyOf('m') + PL_COMMENT };
+  for (let i = 1; i <= 4; i += 1) {
+    removedFiles[`gra/other${i}.ts`] = bodyOf(`o${i}`);
+    addedFiles[`src-tauri/extra${i}.ts`] = bodyOf(`x${i}`);
+  }
+  const repo = makeRepo();
+  const base = commit(repo, removedFiles, 'base');
+  const head = commit(repo, addedFiles, 'move gra file into the port, drop four others', Object.keys(removedFiles));
+  const full = renamePartnerPathspecs(repo, base, head, RENAME_LIMIT);
+  assert.equal(full.incomplete, false);
+  assert.deepEqual(full.pathspecs.sort(), [':(literal)gra/moved.ts', ':(literal)src-tauri/relocated.ts']);
+
+  const low = renamePartnerPathspecs(repo, base, head, 2);
+  assert.equal(low.incomplete, true, 'git skipped exhaustive rename detection and the result says so');
+  assert.deepEqual(low.pathspecs, []);
+});
+
+test('R6-3 buffer: git output over its buffer limit is one readable LintError, never a spawn error', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  assert.equal(runGit(repo, ['rev-parse', 'HEAD']).status, 0, 'output within the limit passes');
+  assert.throws(
+    () => runGit(repo, ['log', '--format=%H %B'], { maxBuffer: 8 }),
+    (err) => err instanceof LintError
+      && /^git output exceeded the buffer size/.test(err.message)
+      && !/spawnSync|ENOBUFS/.test(err.message),
+  );
 });

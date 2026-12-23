@@ -14,7 +14,7 @@ TESTY:
 - `node --test tools/i18n/check-new-code-en.test.mjs`: 57/57 pass (48 dotychczasowych bez zmian + 9 nowych).
 - actionlint .github/workflows/code-language.yml: rc 0.
 - git diff --check: rc 0.
-- Samo-kontrola nowego skryptu na zawartości commita (tymczasowy obiekt commita a19e6e684, gałąź nie ruszona, tryb error): rc 0, 0 trafień, 528 linii dodanych w 3 plikach, moved 78.
+- Samo-kontrola nowego skryptu na zmianie tej rundy: tymczasowy obiekt commita a19e6e684 (gałąź nie ruszona), zakres 0fd3614f3..a19e6e684 (rodzic a19e6e684 = 0fd3614f3), tryb error: rc 0, 0 trafień, 528 linii dodanych w 3 plikach, moved 78. Ten sam obiekt względem bazy tematu 2257fd29 daje 1527 linii, moved 0 (sprawdzone w obronie R6, finding 1).
 - Odtworzenie błędu CI (stary skrypt, to samo wywołanie): rc 1, `Error: Cannot create a string longer than 0x1fffffe8 characters` w git() przy spawnSync stdout. Czas 10,45 s wall, 6,08 s user, maxRSS 2 144 360 KB.
 - Ten sam wywołanie na nowym skrypcie: rc 0, 2,54 s wall, 1,62 s user, 0,15 s sys, maxRSS 145 268 KB (warunki: maszyna współdzielona z innymi tematami; jeden pomiar).
 - Mutacje (na kopii skryptu, cofane przez kopię, cmp OK):
@@ -60,19 +60,19 @@ DEPLOY/PUSH: NIE WYKONANO
 - Wybór: najmniej commitów od merge-base(kandydat, HEAD) do HEAD. Remis: domyślna gałąź, potem kolejność nazw. Notatka pokazuje wszystkie wyniki.
 - Pomiar na 1814556a0: origin/main = 3773 commity (merge-base a61337844); origin/rust-port-wip/civ3-claude-20261220 = 17 commitów (merge-base 2257fd294, czyli baza tematu).
 - Wybrana baza: `refs/remotes/origin/rust-port-wip/civ3-claude-20261220`.
-- Wynik: rc 0, 0 trafień, 1121 linii dodanych w 3 plikach tematu (skrypt, test, workflow), moved 0. Czas 0,29 s wall, 48 MB maxRSS.
+- Wynik na head 1814556a0 (stan kodu przed commitem R6): rc 0, 0 trafień, 1121 linii dodanych w 3 plikach tematu (skrypt, test, workflow), moved 0. Czas 0,29 s wall, 48 MB maxRSS. Na head 2efcc5f0c (commit tej rundy) to samo wywołanie daje 1527 linii w 3 plikach (741 + 715 + 71 = 1527, wszystkie pliki nowe względem bazy), 0 trafień, moved 0 (sprawdzone w obronie R6, finding 1).
 - Testy: wybór najbliższego kandydata; fallback wygrywa, gdy jest bliżej; remis → fallback; własna gałąź nie jest kandydatem (bez `--own-branch` wybrałaby ją).
 
 ## 4. R6-3: błędy zawsze jako LintError, exit 2
 
-- `toLintError`: ERR_STRING_TOO_LONG → „the diff is too large to process in one piece …”; bufor → „git output exceeded the buffer size …”; inne → „unexpected failure: …”. Używają go forEachLine, makeWorkDir i runCli.
+- `toLintError`: ERR_STRING_TOO_LONG → „the diff is too large to process in one piece …”; bufor → „git output exceeded the buffer size …”; inne → „unexpected failure: …”. Używają go forEachLine, makeWorkDir, git() i runCli.
 - runCli zwraca zawsze exit 2 i jedną linię na stderr. Brak stack trace.
 - Dowody: (a) `TMPDIR=/nonexistent` → rc 2, `error: cannot create a temporary directory for the diff in /nonexistent: ENOENT …` (test CLI, jedna linia). (b) zła baza → rc 2, `error: base "…" is not a commit in this clone; …`.
 
 ## 5. Zmiany zachowania względem R5
 
 - Wynik na dotychczasowych zakresach bez zerowej bazy: identyczny (parytet 320/320).
-- Dla zakresów powyżej limitu przemianowań git (renameLimit): pathspec zmniejsza liczbę plików, więc przemianowania są wykrywane dokładnie. Stary pełny diff je pomijał z ostrzeżeniem. Starego skryptu nie ma punktu odniesienia dla takich zakresów (tam padał).
+- Przemianowania powyżej domyślnego limitu git (1000 plików): pathspec sam w sobie tego nie załatwia, bo lista przemianowań całego zakresu też podlega limitowi. Poprawka obrony R6 (finding 3): lista przemianowań i diff używają `-l20000` (RENAME_LIMIT). Na zakresie a61337844..1814556a0 (pełny klon) przed poprawką git zgłaszał `gra/src/ui/armyStackLabel.ts` → `src-tauri/frontend-v2/src/ui/armyStackLabel.ts` jako D+A i skrypt dawał 13 trafień w tym pliku, w tym 9 linii niezmienionych (przeniesionych); po poprawce R052 i 4 trafienia, wszystkie w zmienionych liniach. Powyżej 20000 plików git ostrzega na stderr, a skrypt dodaje notatkę `rename detection stopped`. Koszt: ten zakres 25–33 s zamiast 1,7 s (cały zakres wip względem main, nie zakres CI).
 - Pamięć: mapa usuniętych linii rośnie z liczbą różnych usuniętych linii w zakresie. Zmierzono 145 MB dla diffu 25 MB. Najgorszy przypadek nie zmierzony.
 
 ## 6. K8 (uzupełnienie R6-4)
@@ -84,3 +84,8 @@ Różnica 725 linii = 246 (04e786472) + 479 (52d419e57), oba to zmiany nazw. Bez
 - Atrybucja commita: dispatch prosił o `Co-Authored-By: Claude <noreply@anthropic.com>`. Obowiązująca w tej sesji atrybucja wskazuje `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` i linię Claude-Session. Użyto atrybucji sesji.
 - Pełny klon w scratchpad/kod-en-full (2,1 GB) usunięto po weryfikacji, bo dysk jest wspólny. Dowody liczbowe pozostały w scratchpad/kod-en-r6 (runA2.txt, runB2.txt, repro-old.err, cmp-union.txt).
 - Worktree tematu nie usunięty; cargo i npm nie dotyczą tej rundy; natywnej aplikacji nie uruchamiano.
+
+## 8. Korekty po obronie R6 (finding 1, 2, 3, 4)
+
+- Liczby w sekcjach 3 i TESTY są podpisane commitem lub obiektem (patrz wyżej). Wynik 1527 dotyczy 2efcc5f0c, wynik 1121 dotyczy 1814556a0.
+- Zmiany kodu w obronie: pathspec wbudowany w `rangeDiffArgs` (test czerwienieje po usunięciu), `-l20000` w obu wywołaniach diffu, notatka przy niepełnym wykrywaniu przemianowań, `git()` mapuje ENOBUFS na komunikat bufora (test). Szczegóły i mutacje: `32-obrona-r6.md`.

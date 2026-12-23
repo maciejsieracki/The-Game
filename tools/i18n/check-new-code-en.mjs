@@ -125,6 +125,15 @@ const READ_CHUNK_BYTES = 1024 * 1024;
 // Output limit for git commands that print to stdout. The diff itself goes to a
 // file, so only small outputs (revisions, counts) pass through this limit.
 const GIT_OUTPUT_LIMIT_BYTES = 64 * 1024 * 1024;
+// Rename detection limit (git -l) for every diff and name-status listing of the
+// range. Git skips exhaustive rename detection above its default of 1000 files,
+// and then a file moved across the scope boundary is reported as a removal plus
+// an addition. 20000 covers the whole work branch history (measured: 11402 is
+// the number git asks for); the cost of exhaustive detection grows with the
+// number of files, so a much larger range is the only case that is slow.
+export const RENAME_LIMIT = 20000;
+// git prints this warning on stderr when the rename limit was exceeded anyway.
+const RENAME_SKIPPED_WARNING = 'exhaustive rename detection was skipped';
 
 export class LintError extends Error {
   constructor(message) {
@@ -296,6 +305,11 @@ export function forEachLine(filePath, onLine, chunkBytes = READ_CHUNK_BYTES) {
 // Maps a failure that is not a LintError to one (a string or buffer over V8's
 // limit, a missing temporary directory, a read error). The CLI then reports one
 // readable line with exit 2 and no stack trace.
+// A child process output over maxBuffer: spawnSync reports ENOBUFS, exec reports
+// ERR_CHILD_PROCESS_STDIO_MAXBUFFER, and ERR_BUFFER_TOO_LARGE is the runtime limit.
+const isBufferError = (err) => Boolean(err)
+  && ['ENOBUFS', 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER', 'ERR_BUFFER_TOO_LARGE'].includes(err.code);
+
 export function toLintError(err) {
   if (err instanceof LintError) {
     return err;
@@ -305,19 +319,24 @@ export function toLintError(err) {
       'the diff is too large to process in one piece; narrow the range (for example a closer --base) and retry',
     );
   }
-  if (err && (err.code === 'ERR_BUFFER_TOO_LARGE' || err.code === 'ENOBUFS' || err.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER')) {
+  if (isBufferError(err)) {
     return new LintError('git output exceeded the buffer size; narrow the range and retry');
   }
   const detail = err && err.message ? err.message : String(err);
   return new LintError(`unexpected failure: ${detail}`);
 }
 
-function git(repo, args) {
+// Runs git and returns its status and output. An output over maxBuffer is the
+// buffer error (readable LintError), not a spawn error.
+export function git(repo, args, { maxBuffer = GIT_OUTPUT_LIMIT_BYTES } = {}) {
   const result = spawnSync('git', ['-C', repo, '-c', 'core.quotePath=false', ...args], {
     encoding: 'utf8',
-    maxBuffer: GIT_OUTPUT_LIMIT_BYTES,
+    maxBuffer,
   });
   if (result.error) {
+    if (isBufferError(result.error)) {
+      throw toLintError(result.error);
+    }
     throw new LintError(`cannot run git ${args[0]}: ${result.error.message}`);
   }
   return {
@@ -435,12 +454,17 @@ const inPathspec = (filePath) => SCOPE_DIRS.some((dir) => filePath.startsWith(di
 // into a new file (or a removal into a plain deletion) and change the result.
 // The name-status list of the whole range finds those renames; both paths of
 // each such rename go into the pathspec, and the result matches an unrestricted
-// diff. The list is names only, never content.
-function renamePartnerPathspecs(repo, mergeBase, headSha) {
-  const listed = git(repo, ['diff', '-M', '--name-status', '-z', '--no-color', mergeBase, headSha]);
+// diff. The list is names only, never content. The rename limit applies to this
+// list too: above it git skips the exhaustive search (a warning on stderr), and
+// then the result says so (`incomplete`) instead of hiding it.
+export function renamePartnerPathspecs(repo, mergeBase, headSha, renameLimit = RENAME_LIMIT) {
+  const listed = git(repo, [
+    'diff', '-M', `-l${renameLimit}`, '--name-status', '-z', '--no-color', mergeBase, headSha,
+  ]);
   if (listed.status !== 0) {
     throw new LintError(`git diff --name-status failed: ${listed.stderr}`);
   }
+  const incomplete = listed.stderr.includes(RENAME_SKIPPED_WARNING);
   // With -z: "<status>\0<path>\0" for a change, "<status>\0<old>\0<new>\0" for a rename.
   const tokens = listed.stdout.split('\0');
   const partners = new Set();
@@ -460,7 +484,22 @@ function renamePartnerPathspecs(repo, mergeBase, headSha) {
       i += 2;
     }
   }
-  return [...partners].map((filePath) => `:(literal)${filePath}`);
+  return {
+    pathspecs: [...partners].map((filePath) => `:(literal)${filePath}`),
+    incomplete,
+  };
+}
+
+// Arguments of the git diff that feeds the lint. After `--` comes the pathspec:
+// the lint scope (SCOPE_PATHSPECS, always) plus the rename partners. The output
+// goes to a file, never to memory.
+export function rangeDiffArgs({
+  mergeBase, headSha, diffFile, partnerPathspecs = [], renameLimit = RENAME_LIMIT,
+}) {
+  return [
+    'diff', '-M', `-l${renameLimit}`, '--unified=0', '--no-color', '--no-ext-diff',
+    `--output=${diffFile}`, mergeBase, headSha, '--', ...SCOPE_PATHSPECS, ...partnerPathspecs,
+  ];
 }
 
 function makeWorkDir() {
@@ -557,11 +596,16 @@ export function lintRange({
     const diffFile = path.join(workDir, 'range.diff');
     // git limits the diff to the lint scope (plus rename partners), and
     // --output writes it to a file instead of memory.
-    const pathspecs = [...SCOPE_PATHSPECS, ...renamePartnerPathspecs(repo, mergeBase, headSha)];
-    const diff = git(repo, [
-      'diff', '-M', '--unified=0', '--no-color', '--no-ext-diff',
-      `--output=${diffFile}`, mergeBase, headSha, '--', ...pathspecs,
-    ]);
+    const partners = renamePartnerPathspecs(repo, mergeBase, headSha);
+    if (partners.incomplete) {
+      notes.push(
+        `rename detection stopped at ${RENAME_LIMIT} files (git -l); a file moved across the ` +
+          'scope boundary may be reported as a removal and an addition, so its Polish lines can be hits',
+      );
+    }
+    const diff = git(repo, rangeDiffArgs({
+      mergeBase, headSha, diffFile, partnerPathspecs: partners.pathspecs,
+    }));
     if (diff.status !== 0) {
       throw new LintError(`git diff failed: ${diff.stderr}`);
     }
