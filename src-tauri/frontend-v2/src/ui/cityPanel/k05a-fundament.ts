@@ -13,6 +13,7 @@ import { UI_PARAMS } from '../uiParams';
 import type { CityPanelK05ADto } from '../../viewmodel/types';
 // REPIN UI-3-E (U3E-Z3): web `isCityUnderSiege` (game/city-siege-state) — kopia w k-ui3e-web, adapter id miasta.
 import { isCityUnderSiegeK as isCityUnderSiege } from './k-ui3e-host';
+import { stockResourceText } from './k04-stock';
 import { t as tx } from '../../i18n'; // i18n-overlay
 
 /** ZAŁOŻENIE K05A-Z2: pozycja miasta z DTO (jedyne pola `City` używane przez okolicaPreviewRadius). */
@@ -131,7 +132,7 @@ export function setK05aFromDto(
       const v = u !== undefined ? dtoOwn<Readonly<Record<string, number>>>(dto?.unitStockCostById, u.id) : undefined;
       return v !== undefined ? { ...v } : engRules.unitStockCost(u);
     },
-    stockResourceLabel: (key) => dtoOwn<string>(dto?.stockResourceLabelByKey, key) ?? engRules.stockResourceLabel(key),
+    stockResourceLabel: (key) => stockResourceText(key, { [key]: dtoOwn<string>(dto?.stockResourceLabelByKey, key) ?? engRules.stockResourceLabel(key) }),
   });
 }
 

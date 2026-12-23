@@ -12,7 +12,13 @@
 //! `WEB_COMPARE_SCENE=rivers` (R-CLAUDE-R3D-RZEKI-GPU-20261222) swaps the
 //! map for `fixture::river_map` (two main rivers into the sea); both scenes
 //! draw the river ribbons (`gpu::river_batches`, fog off);
-//! `WEB_COMPARE_NO_RIVERS=1` leaves them out (the "before" measurement).
+//! `WEB_COMPARE_NO_RIVERS=1` leaves them out (negative test of `rivers`: the
+//! ROIs of the ribbons, [`river_rois`], must fail).
+//! `WEB_COMPARE_RIVER_OVERLAY=1` (`rivers` only, diagnostic): unit tokens with
+//! plates, selection ring, highlight discs and territory borders over
+//! the river, on both sides, so the draw order of rivers and transparent
+//! objects is compared where they overlap (`drawOrder` of `scene.json`,
+//! `checkDrawOrder` of `entry.ts`).
 //!
 //! Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-20261222 (`WEB_COMPARE_SCENE`):
 //! - `fog`: the base map under the fixture fog of war (`q < w/3` visible,
@@ -38,7 +44,10 @@
 //! Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 (all with ROI):
 //! - `improvements` / `resources` / `villages`: map objects of `main.ts`
 //!   (`MapObjectsLayer`) on flat hexes, set in `hexState` and `map.json`;
-//! - `coast`: close-up on land hexes next to water (ROI = hex prism box);
+//! - `coast`: close-up on land hexes next to water (ROI = hex prism box,
+//!   plus one per `waterPool` instance in the frame, [`coast_layer_rois`]).
+//!   `WEB_COMPARE_DROP_COAST=<layer>` (negative test, `CoastLayerKind::web_name`)
+//!   leaves one coast layer out of the Rust frame;
 //! - `clouds`: start camera, one ROI per sky cloud puff in the frame;
 //! - `selection`: ring, highlight discs and route of `units.ts`.
 //!
@@ -53,6 +62,16 @@
 //! - `hills`: improvements on `Wzgorza` hexes without terraces
 //!   (`keepsReliefUnderImprovement`, `preservesHillRelief`).
 //!
+//! Later scenes, one topic each (all with ROI):
+//! - `cities-size` (R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223): six cities of
+//!   different population and era ([`CITIES_SIZE`]), one ROI per city model;
+//! - `units_era` / `units_era_b` / `units_era_c`
+//!   (R-CLAUDE-R3D-JEDNOSTKI-ERA-20261223): four unit types per era;
+//! - `clouds_low` / `clouds_medium` (R-CLAUDE-R3D-CHMURY-PRESET-20261223):
+//!   `clouds` with the scene's own quality ([`cloud_scene_preset`]);
+//! - `shore` (R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223): shallow hexes between
+//!   the sea and dry land.
+//!
 //! Scenes of R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223 (all with ROI):
 //! - `wonders` / `wonders_b` / `wonders_c` / `wonders_d`: the 19 world wonders of pin
 //!   `wonders.json` plus one ruin (`WONDERS`), 5 per scene on flat hexes 2
@@ -64,6 +83,42 @@
 //!   camera, one ROI per clump of the projected geometry.
 //!   `WEB_COMPARE_DROP_INDEX=<k>` (any map-object scene) leaves out object `k`
 //!   alone, `WEB_COMPARE_DROP_OBJECT=1` the first one.
+//!
+//! Scenes of R-CLAUDE-R3D-D1-SCENY-4-20261223 (all with ROI):
+//! - `fog_objects`: map objects on explored hexes under the fixture fog
+//!   (`FOG_OBJECTS`: improvements, deposit, village, camp), dimmed by
+//!   `applyFogDimToObject3D`, plus one on a visible hex.
+//!   `WEB_COMPARE_DROP_OBJECT=1`: the Rust objects are drawn undimmed;
+//! - `borders_multi`: four states with touching territories (`STATES`), one
+//!   ROI per hex edge between two states; territories and civ colours from
+//!   each side's own rules. `WEB_COMPARE_DROP_OBJECT=1`: the border of one
+//!   state is missing, `WEB_COMPARE_WRONG_COLOR=1`: it has another civ colour,
+//!   `WEB_COMPARE_WRONG_RELATION=1`: another relation colour (inner band);
+//! - `unit_moved` / `unit_march`: the last frame of a move ordered and
+//!   glided by each side's own rules (arrived / movement used up on the way).
+//!   `WEB_COMPARE_DROP_OBJECT=1`: the unit stays on the start hex,
+//!   `WEB_COMPARE_WRONG_FACING=1`: it is turned by 90 degrees.
+//!
+//! The Rust side of the last three takes the engine's results from
+//! `tools/web_compare/engine_inputs` (`civ-engine` as a process, B-DEP).
+//!
+//! Scenes of R-CLAUDE-R3D-SCENA-STREFY-20261223 (all with ROI):
+//! - `culture_religion_range`: culture and religion ranges of
+//!   `refreshRangeOverlays` (`rangeOverlay.ts:439`, `:447`), one ROI per hex;
+//! - `city_okolica`: `buildCityOkolicaOverlayGroup` (`cityOkolicaOverlay.ts:252`,
+//!   styles `:19`/`:29`/`:38`, yield labels with the worker badge), one ROI
+//!   per hex of the range;
+//! - `worker_fields`: `buildWorkerFieldOverlayGroup` (`workerFieldOverlay.ts:130`,
+//!   palette `:22`), one ROI per icon.
+//!
+//! Scenes of R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM-20261223 (all with ROI, one
+//! per label): `labels_min_city` / `labels_min_unit` (game camera at the
+//! `minDist` limit over a city badge / a unit plate) and `labels_max` (at the
+//! `maxDist` limit, 3 badges + 4 plates, 4K window). See [`label_scene`].
+//! The other label sprites ([`LabelMarks`]):
+//! `labels_min_icons` (stack badge, skull and coin of one unit),
+//! `labels_min_fields` (worker icon, yield label) and `labels_max_icons`
+//! (all of them, 4 units and 5 fields).
 //!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
@@ -91,41 +146,64 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::PathBuf;
 
-use civ_renderer::camera::CameraController;
+use civ_renderer::camera::{CameraController, NoGate};
 use civ_renderer::cities::overlay::badge_assets::BundledBadgeAssets;
+use civ_renderer::cities::overlay::okolica::{
+    build_city_okolica_overlay, collect_range_keys, CityOkolicaOverlayParams, OkolicaMap, TileYield,
+};
+use civ_renderer::cities::overlay::worker_field::{
+    build_worker_field_overlay, render_worker_icon, sync_worker_field_overlay,
+};
 use civ_renderer::cities::sync::CityStatChips;
+use civ_renderer::core::zoom_lod::{
+    effective_pixel_ratio, zoom_lod_flags, zoom_lod_for_camera, ZoomLodFlags, ZoomLodLevel,
+};
+use civ_renderer::gpu::draw::draw_order;
 use civ_renderer::gpu::lighting::SceneLights;
+use civ_renderer::gpu::offscreen::view_proj_wgpu;
 use civ_renderer::gpu::{
     apply_fog_of_war, backdrop_scene_fog, city_badge_sprites, city_batches, city_outline_batches,
     fog_hidden_clear_color, fog_of_war_batches, fog_of_war_from_sets, map_object_batches,
     project_to_pixel, receives_fog, receives_shadow, render_batches_with, river_batches,
     session_map_batches, session_sky_batches, unit_batches, unit_overlay_batches,
     unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
-    RiverFog, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
+    RiverFog, HIGHLIGHT_LABEL, RIVER_LABEL, ROUTE_LABEL, SELECTION_LABEL,
+};
+use civ_renderer::gpu::{
+    city_batches_lod, retain_terrain_at_zoom, small_part_cutoff, unit_batches_lod,
 };
 use civ_renderer::gpu::{
     desert_batches, overlay_group_batches, sky_decor_batches, TERRITORY_LABEL,
+};
+use civ_renderer::gpu::{
+    unit_label_sprites, worker_icon_sprites, yield_label_sprites, SpriteDraw, UnitLabelTextures,
 };
 use civ_renderer::map_units::PathRouteOptions;
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
 use civ_renderer::models::cities::renderer::{owner_color, City, CityRenderOptions};
 use civ_renderer::models::misc::range::{
-    build_territory_border_group, TerritoryBorderParams, TERRITORY_BORDER_BAND_WIDTH,
+    build_range_overlay_group_game, build_territory_border_group, TerritoryBorderParams,
+    CULTURE_RANGE_STYLE, RELIGION_RANGE_STYLE, TERRITORY_BORDER_BAND_WIDTH,
     TERRITORY_BORDER_OPACITY,
 };
 use civ_renderer::models::misc::{HexKeySet, OverlayMap};
-use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
+use civ_renderer::pick::camera::{far_clip_roblox, PickCamera, FOV_DEG};
 use civ_renderer::pick::hex::HexCoord;
 use civ_renderer::pick::hex::{axial_to_world, ClientRect, HEX_R};
+use civ_renderer::pick::terrain::Terrain;
 use civ_renderer::pick::three::{Mat4, Quat, Vec3};
+use civ_renderer::rivers::RiverRibbons;
 use civ_renderer::session_map::build_session_terrain;
 use civ_renderer::session_map::objects::{SessionObjects, SessionObjectsFrame};
 use civ_renderer::session_map::rivers::session_river_ribbons;
 use civ_renderer::session_map::session_fog_sets;
+use civ_renderer::terrain::coast::CoastLayerKind;
+use civ_renderer::terrain::InstanceLayer;
 use civ_renderer::terrain::MapDetailQuality;
-use civ_renderer::view::overlays::RELATION_BORDER_COLOR_WOJNA;
+use civ_renderer::view::overlays::{territory_border_group, RELATION_BORDER_COLOR_WOJNA};
 use civ_renderer::view::terrain as view_terrain;
-use civ_renderer::view::MapUiState;
+use civ_renderer::view::terrain::okolica_map;
+use civ_renderer::view::{FogSets, MapUiState};
 use civ_view_model as vm;
 
 /// Map size of the compared scenes (small, so the web build stays fast);
@@ -174,6 +252,9 @@ struct WebInitialCamera {
     cam_dist: f64,
     /// `lookAt` target `(x, z)` (the map centre unless [`OBJECT_ZOOM`]).
     target: (f64, f64),
+    /// `true`: the pose of the game `CameraController` (`pick`, 52°) instead
+    /// of the initial `buildScene` pose (the `labels_*` scenes).
+    game: bool,
 }
 
 /// Close-up of the `cities` / `units` scenes (R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK
@@ -187,6 +268,10 @@ const OBJECT_ZOOM: f64 = 0.3;
 
 impl WebInitialCamera {
     fn world(&self) -> Mat4 {
+        if self.game {
+            // `matrixWorld` does not depend on the viewport.
+            return self.pick.matrices(1.0, 1.0).world;
+        }
         let (tx, tz) = self.target;
         let target = Vec3::new(tx, 0.0, tz);
         let position = Vec3::new(tx, self.cam_dist * 0.9, tz + self.cam_dist * 0.7);
@@ -218,6 +303,7 @@ fn camera(w: u32, h: u32) -> WebInitialCamera {
         pick,
         cam_dist: f64::from(w.max(h)) * HEX_R * 1.65,
         target: (pick.target_x, pick.target_z),
+        game: false,
     }
 }
 
@@ -298,8 +384,11 @@ fn hill_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
 /// = WIOSKA_OBOZ_LAYOUT.obozBarbarzyncow.budynek.rotY`. The renderer has no
 /// DTO path for camps (`improvements::sync` module docs: NIE_ZMIERZONO), so
 /// the scene builds the pin groups from the ported model directly.
-fn camp_batches(full: &fixture::FullMap, hexes: &[(i32, i32)]) -> Vec<MeshBatch> {
+///
+/// `fog`: `syncSettlementMeshFog` (`main.ts:3430-3443`).
+fn camp_batches(full: &fixture::FullMap, hexes: &[(i32, i32)], fog: &FogSets) -> Vec<MeshBatch> {
     use civ_renderer::core::merge_decor::collapse_to_merged_mesh;
+    use civ_renderer::improvements::sync::apply_hex_fog;
     use civ_renderer::models::misc::wioska::OBOZ_LAYOUT;
     use civ_renderer::models::misc::{build_oboz_barbarzyncow, BARB_FACTION_COLOR};
     let w = i32::try_from(full.view.width).unwrap();
@@ -319,6 +408,7 @@ fn camp_batches(full: &fixture::FullMap, hexes: &[(i32, i32)]) -> Vec<MeshBatch>
         );
         root.rot_y(OBOZ_LAYOUT.rot_y);
         root.matrix_auto_update = false;
+        apply_hex_fog(&mut g, (q, r), fog);
         out.extend(civ_renderer::gpu::scene_batches(
             &g,
             &format!("camp:{q},{r}"),
@@ -992,7 +1082,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "small_objects"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -1122,7 +1212,7 @@ fn wonder_scene_items(scene: &str) -> Option<&'static [(&'static str, i32, bool)
     }
 }
 
-/// Camera distance of the wonder scenes relative to [`object_camera`] (whose
+/// Camera distance of the wonder and march scenes relative to [`object_camera`] (whose
 /// `OBJECT_ZOOM` frames 3-4 small objects 3 hexes apart).
 const WONDER_ZOOM: f64 = 0.7;
 
@@ -1337,13 +1427,13 @@ fn place_map_objects(
 }
 
 /// Draw batches of the map objects of `full` (`MapObjectsLayer` synced from
-/// the full `hexState`, fog off; all deposits visible, as the web scene with
+/// the full `hexState` under `fog`; all deposits visible, as the web scene with
 /// `overlayDepositEra` 1 and non-metal deposits).
 fn map_object_scene_batches(
     full: &fixture::FullMap,
     compact: &civ_renderer::session_map::CompactSessionMap,
+    fog: &FogSets,
 ) -> Vec<MeshBatch> {
-    let fog = session_fog_sets(compact, false).expect("fog off");
     let mut objects = SessionObjects::new(compact).expect("objects");
     let frame = SessionObjectsFrame {
         hex_state: full.hex_state.clone(),
@@ -1389,7 +1479,7 @@ fn map_object_scene_batches(
         deposit_overlay_suppressed: std::collections::HashSet::new(),
         preserves_hill_relief: preserves,
     };
-    objects.sync(&frame, &ext, &fog).expect("sync");
+    objects.sync(&frame, &ext, fog).expect("sync");
     map_object_batches(&objects.map_objects)
 }
 
@@ -1435,6 +1525,418 @@ fn selection_scene(
     (unit_overlay_batches(&objects.units), json)
 }
 
+/// Hexes the `rivers` camera aims at: the lower course of the first river of
+/// `fixture::river_map` (column `w / 3`) down to the last land row, so that the
+/// frame holds the land ribbon and the mouth. From the start camera a land
+/// ribbon is < 1 px wide and its `polygonOffset 2/2` sinks it into the hex
+/// tops: there the web shows only the mouths (117 px in high).
+fn river_hexes(w: u32, h: u32) -> Vec<(i32, i32)> {
+    let (q, h) = (i32::try_from(w / 3).unwrap(), i32::try_from(h).unwrap());
+    (h - 7..h - 2).map(|r| (q, r)).collect()
+}
+
+/// ROIs of the `rivers` scene from the projected ribbon geometry: one per
+/// river hex of a land ribbon (the quads whose points belong to that hex,
+/// `pointHex`) and one per river mouth (every coastal mesh with the same
+/// `hexKeys`: funnel, water, delta). Every box that lies wholly in the frame
+/// is measured; none is picked by hand.
+fn river_rois(
+    ribbons: &RiverRibbons,
+    rivers: &[MeshBatch],
+    cam: &WebInitialCamera,
+) -> serde_json::Value {
+    assert_eq!(ribbons.entries.len(), rivers.len(), "fog off: all ribbons");
+    let mut parts: Vec<(String, Vec<[f32; 3]>)> = Vec::new();
+    let mut add = |label: String, v: &mut dyn Iterator<Item = [f32; 3]>| {
+        if let Some(p) = parts.iter_mut().find(|p| p.0 == label) {
+            p.1.extend(v);
+        } else {
+            parts.push((label, v.collect()));
+        }
+    };
+    for (e, b) in ribbons.entries.iter().zip(rivers) {
+        let verts: Vec<[f32; 3]> = b
+            .positions
+            .chunks_exact(3)
+            .map(|p| [p[0], p[1], p[2]])
+            .collect();
+        if let Some(points) = &e.point_hex {
+            // Two vertices per ribbon point; quad `k` joins points k and k+1.
+            assert_eq!(verts.len(), 2 * points.len(), "ribbon points");
+            for (k, hex) in points.iter().enumerate().take(points.len() - 1) {
+                add(
+                    format!("river@{hex}"),
+                    &mut verts[2 * k..2 * k + 4].iter().copied(),
+                );
+            }
+        } else {
+            let hex = e.hex_keys.iter().next().expect("mouth hex");
+            add(format!("mouth@{hex}"), &mut verts.iter().copied());
+        }
+    }
+    let (fw, fh) = (f64::from(FRAME_W), f64::from(FRAME_H));
+    let mut rois = Vec::new();
+    for (label, verts) in &parts {
+        let mut bb = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
+        let mut inside = true;
+        for v in verts {
+            let p = Vec3::new(v[0].into(), v[1].into(), v[2].into());
+            match project_to_pixel(p, cam, FRAME_W, FRAME_H) {
+                Some([x, y]) if (0.0..=fw).contains(&x) && (0.0..=fh).contains(&y) => {
+                    bb = [bb[0].min(x), bb[1].min(y), bb[2].max(x), bb[3].max(y)];
+                }
+                _ => inside = false,
+            }
+        }
+        if inside {
+            rois.push(roi_json(label, bb));
+        }
+    }
+    let kinds = |k: &str| {
+        rois.iter()
+            .filter(|r| r["label"].as_str().is_some_and(|l| l.starts_with(k)))
+            .count()
+    };
+    assert!(kinds("river@") >= 5 && kinds("mouth@") >= 1, "{rois:?}");
+    serde_json::Value::Array(rois)
+}
+
+/// Transparent objects over the river (`WEB_COMPARE_RIVER_OVERLAY=1`): the
+/// ring and highlight of `selection` on a river hex, units with stat plates on the river
+/// hexes and the territory borders; the batches and the `scene.json` entries.
+fn river_overlay(
+    full: &fixture::FullMap,
+    compact: &civ_renderer::session_map::CompactSessionMap,
+    cam: &WebInitialCamera,
+) -> (Vec<MeshBatch>, serde_json::Map<String, serde_json::Value>) {
+    let at = river_hexes(full.view.width, full.view.height);
+    let (mut batches, mut selection) = selection_scene(compact, at[2], false);
+    // No route: on flat land its tube and the selection ring have the same
+    // view depth up to 1e-8 (web `f64` positions, `f32` matrices here), so
+    // their mutual order is a known open difference of the port, unrelated to
+    // rivers and labels (tools/web_compare/README.md, "Draw order").
+    batches.retain(|b| !b.label.starts_with(ROUTE_LABEL));
+    selection["selection"]["route"] = serde_json::json!([]);
+    let (borders, territory) = border_scene(full, cam);
+    batches.extend(borders);
+    let mut frame = SessionObjectsFrame {
+        hex_state: full.hex_state.clone(),
+        units: Vec::new(),
+        cities: Vec::new(),
+        wonders: Vec::new(),
+        me: 0,
+        outline_kinds: outline_kinds(),
+    };
+    let mut web = Vec::new();
+    for (u, &(q, r)) in UNITS.iter().zip(&at) {
+        let &(id, owner, left, max, type_id, category) = u;
+        frame.units.push(unit_dto(u, q, r));
+        web.push(serde_json::json!({
+            "id": id.to_string(), "ownerId": owner, "typeId": type_id,
+            "category": category, "q": q, "r": r, "ruch": max, "ruchLeft": left, "hp": 10
+        }));
+    }
+    let ext = civ_renderer::improvements::sync::ExternalInputs {
+        show_resource_deposit_overlay: true,
+        lama_deposit_visible: true,
+        zloze_hidden: std::collections::HashSet::new(),
+        deposit_overlay_suppressed: std::collections::HashSet::new(),
+        preserves_hill_relief: std::collections::HashSet::new(),
+    };
+    let fog = session_fog_sets(compact, false).expect("fog off");
+    let mut objects = SessionObjects::new(compact).expect("objects");
+    objects.sync(&frame, &ext, &fog).expect("sync");
+    batches.extend(unit_batches(&objects.units));
+    batches.extend(unit_plate_batches(&objects.units));
+    let mut json = serde_json::Map::new();
+    json.insert("units".into(), web.into());
+    json.insert("selection".into(), selection["selection"].clone());
+    json.insert("territory".into(), territory["territory"].clone());
+    (batches, json)
+}
+
+/// Negative tests that leave out, move or replace objects of the Rust frame
+/// only. They set `webOnlyAllowed` in `scene.json`: `checkDrawOrder` of
+/// `entry.ts` then does not fail on a web object without a Rust counterpart, so
+/// that the ROIs decide. In any other run such an object is an error.
+/// `WEB_COMPARE_WRONG_COLOR`, `_WRONG_RELATION` and `_WRONG_FACING` are not
+/// listed: they keep the renderOrder and sort point of every object, so the
+/// order is checked there in full.
+const CHANGED_OBJECTS_ENV: [&str; 5] = [
+    "WEB_COMPARE_NO_RIVERS",
+    "WEB_COMPARE_DROP_OBJECT",
+    "WEB_COMPARE_DROP_LABEL",
+    "WEB_COMPARE_LABEL_SCALE",
+    "WEB_COMPARE_WRONG_CLOUDS",
+];
+
+/// `drawOrder` of `scene.json`: the river meshes and every transparent object
+/// of the Rust frame in the order the renderer draws them
+/// (`gpu::draw::draw_order`), as `[renderOrder, x, y, z, label]` with the world
+/// sort point of three r169 (`projectObject`: bounding sphere centre, sprite:
+/// origin); one entry per instance. `checkDrawOrder` of `entry.ts` compares it
+/// with the render lists of the web renderer.
+fn draw_order_json(
+    batches: &[MeshBatch],
+    cam: &WebInitialCamera,
+    (w, h): (u32, u32),
+) -> serde_json::Value {
+    let (world, projection) = cam.view_matrices(w, h);
+    let mut out = Vec::new();
+    for i in draw_order(batches, &view_proj_wgpu(&world, &projection)) {
+        let b = &batches[i];
+        if !b.material.transparent && !b.label.starts_with(RIVER_LABEL) {
+            continue;
+        }
+        let c = b.sort_center.unwrap_or([0.0; 3]).map(f64::from);
+        for m in &b.matrices {
+            let at = |r: usize| {
+                f64::from(m[r]) * c[0]
+                    + f64::from(m[4 + r]) * c[1]
+                    + f64::from(m[8 + r]) * c[2]
+                    + f64::from(m[12 + r])
+            };
+            out.push(serde_json::json!([
+                b.render_order,
+                at(0),
+                at(1),
+                at(2),
+                b.label
+            ]));
+        }
+    }
+    serde_json::Value::Array(out)
+}
+
+/// The scene map of the overlay scenes (`map.hexes[*].terenBazowy` + seed).
+fn scene_overlay_map(full: &fixture::FullMap) -> OverlayMap {
+    OverlayMap {
+        hexes: full
+            .view
+            .hexes
+            .iter()
+            .map(|h| ((h.coord.q, h.coord.r), view_terrain(h.teren_bazowy)))
+            .collect(),
+        seed: Some(full.view.seed),
+    }
+}
+
+/// A hex and its 6 neighbours that lie on `map`.
+fn hex_with_ring(map: &OverlayMap, (q, r): (i32, i32)) -> Vec<(i32, i32)> {
+    std::iter::once((0, 0))
+        .chain(NEIGHBOURS)
+        .map(|(dq, dr)| (q + dq, r + dr))
+        .filter(|k| map.hexes.contains_key(k))
+        .collect()
+}
+
+fn hex_strings(keys: &[(i32, i32)]) -> Vec<String> {
+    keys.iter().map(|(q, r)| format!("{q},{r}")).collect()
+}
+
+/// The `culture_religion_range` scene (R-CLAUDE-R3D-SCENA-STREFY-20261223):
+/// `refreshRangeOverlays` (`main.ts:15625-15647`) with a culture range
+/// around the first focus hex (`CULTURE_RANGE_STYLE`, `rangeOverlay.ts:438`)
+/// and a religion range around the second (`RELIGION_RANGE_STYLE`, `:446`),
+/// each the hex and its ring. One ROI per hex (prism box). `drop` leaves
+/// the culture group out (negative test).
+fn culture_religion_scene(
+    full: &fixture::FullMap,
+    centres: &[(i32, i32)],
+    cam: &WebInitialCamera,
+    drop: bool,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let map = scene_overlay_map(full);
+    let culture = hex_with_ring(&map, centres[0]);
+    let religion: Vec<(i32, i32)> = hex_with_ring(&map, centres[1])
+        .into_iter()
+        .filter(|k| !culture.contains(k))
+        .collect();
+    let mut batches = Vec::new();
+    if !drop {
+        let g =
+            build_range_overlay_group_game(&map, &HexKeySet::new(&culture), &CULTURE_RANGE_STYLE);
+        batches.extend(overlay_group_batches(&g, "culture-range"));
+    }
+    let g = build_range_overlay_group_game(&map, &HexKeySet::new(&religion), &RELIGION_RANGE_STYLE);
+    batches.extend(overlay_group_batches(&g, "religion-range"));
+    let mut rois: Vec<serde_json::Value> = culture
+        .iter()
+        .map(|&(q, r)| roi_json(&format!("culture@{q},{r}"), hex_box((q, r), cam)))
+        .collect();
+    rois.extend(
+        religion
+            .iter()
+            .map(|&(q, r)| roi_json(&format!("religion@{q},{r}"), hex_box((q, r), cam))),
+    );
+    let json = serde_json::json!({
+        "ranges": { "culture": hex_strings(&culture), "religion": hex_strings(&religion) },
+        "roi": rois,
+    });
+    (batches, json)
+}
+
+/// City range of the `city_okolica` scene (`params.range`).
+const OKOLICA_RANGE: i32 = 2;
+
+/// Yields of the `city_okolica` scene (`yieldOf`): food 2, production 1 on
+/// even `q`, trade 1 on even `r` (1–3 label rows; also in `scene.json`).
+fn okolica_yield(q: i32, r: i32) -> TileYield {
+    TileYield {
+        zywnosc: Some(2.0),
+        praca: Some(if q.rem_euclid(2) == 0 { 1.0 } else { 0.0 }),
+        handel: Some(if r.rem_euclid(2) == 0 { 1.0 } else { 0.0 }),
+    }
+}
+
+/// The worked hexes (`workedKeys`) of the `city_okolica` scene: two
+/// neighbours of the city.
+fn okolica_worked((q, r): (i32, i32)) -> Vec<(i32, i32)> {
+    vec![(q + 1, r), (q - 1, r + 1)]
+}
+
+/// The `city_okolica` scene: `buildCityOkolicaOverlayGroup`
+/// (`cityOkolicaOverlay.ts:252-307`) for a player city at `city` (range,
+/// centre and worked tints, yield labels with the 👤 badge). One ROI per
+/// hex of the range (prism box; the labels sit on their hexes). `drop`
+/// leaves the whole overlay out (negative test).
+fn okolica_scene(
+    full: &fixture::FullMap,
+    city: (i32, i32),
+    cam: &WebInitialCamera,
+    drop: bool,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let omap = OkolicaMap {
+        map: scene_overlay_map(full),
+        covering_improvement: std::collections::HashSet::new(),
+    };
+    let worked = okolica_worked(city);
+    let worked_set = HexKeySet::new(&worked);
+    let params = CityOkolicaOverlayParams {
+        city_q: city.0,
+        city_r: city.1,
+        range: f64::from(OKOLICA_RANGE),
+        worked_keys: &worked_set,
+        yield_of: &okolica_yield,
+        show_yields: None,
+        owner_id: Some(0.0),
+    };
+    let overlay = build_city_okolica_overlay(&omap, &params).expect("okolica overlay");
+    let range_keys: Vec<(i32, i32)> =
+        collect_range_keys(&omap.map, city.0, city.1, f64::from(OKOLICA_RANGE))
+            .iter()
+            .collect();
+    let mut batches = Vec::new();
+    if !drop {
+        batches.extend(overlay_group_batches(&overlay.range, "okolica-range"));
+        batches.extend(overlay_group_batches(
+            &overlay.center,
+            "okolica-city-center",
+        ));
+        if let Some(w) = &overlay.worked {
+            batches.extend(overlay_group_batches(w, "okolica-worked"));
+        }
+        let identity = Mat4::compose(
+            Vec3::new(0.0, 0.0, 0.0),
+            Quat {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+                w: 1.0,
+            },
+            Vec3::new(1.0, 1.0, 1.0),
+        );
+        for l in overlay.yields.iter().flatten() {
+            let s = SpriteDraw::from_overlay(
+                format!("okolica-yield@{},{}", l.hex.0, l.hex.1),
+                &l.sprite,
+                &identity,
+                &l.texture,
+            );
+            batches.push(s.batch_for_camera_world(&cam.world()));
+        }
+    }
+    let yields: serde_json::Map<String, serde_json::Value> = range_keys
+        .iter()
+        .map(|&(q, r)| {
+            let y = okolica_yield(q, r);
+            (
+                format!("{q},{r}"),
+                serde_json::json!([y.zywnosc, y.praca, y.handel]),
+            )
+        })
+        .collect();
+    let rois: Vec<serde_json::Value> = range_keys
+        .iter()
+        .map(|&(q, r)| roi_json(&format!("okolica@{q},{r}"), hex_box((q, r), cam)))
+        .collect();
+    let json = serde_json::json!({
+        "okolica": {
+            "city": [city.0, city.1],
+            "range": OKOLICA_RANGE,
+            "worked": hex_strings(&worked),
+            "yields": yields,
+            "ownerId": 0,
+        },
+        "roi": rois,
+    });
+    (batches, json)
+}
+
+/// Worked fields of the `worker_fields` scene: `(hex offset, ownerId)`,
+/// the player (0, extra ring) first, then two rivals.
+const WORKER_FIELDS: [((i32, i32), u32); 4] = [((0, 0), 0), ((1, 0), 0), ((0, 1), 1), ((-1, 1), 2)];
+
+/// The `worker_fields` scene: `buildWorkerFieldOverlayGroup`
+/// (`workerFieldOverlay.ts:130-156`, palette `:22-31`) for
+/// [`WORKER_FIELDS`] around `at`, `playerOwnerId` 0. One ROI per icon (its
+/// sprite box). `drop` leaves the first icon out (negative test).
+fn worker_scene(
+    full: &fixture::FullMap,
+    at: (i32, i32),
+    cam: &WebInitialCamera,
+    drop: bool,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let map = scene_overlay_map(full);
+    let worked: Vec<((i32, i32), f64)> = WORKER_FIELDS
+        .iter()
+        .map(|&((dq, dr), o)| ((at.0 + dq, at.1 + dr), f64::from(o)))
+        .collect();
+    let overlay = build_worker_field_overlay(&map, &worked, 0.0);
+    assert_eq!(overlay.sprites.len(), worked.len(), "one icon per field");
+    let identity = Mat4::compose(
+        Vec3::new(0.0, 0.0, 0.0),
+        Quat {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+            w: 1.0,
+        },
+        Vec3::new(1.0, 1.0, 1.0),
+    );
+    let mut all = Vec::new();
+    for (s, &(key, owner)) in overlay.sprites.iter().zip(&worked) {
+        let tex = render_worker_icon(owner, 0.0).expect("worker icon");
+        let d =
+            SpriteDraw::from_overlay(format!("worker@{},{}#0", key.0, key.1), s, &identity, &tex);
+        all.push(d.batch_for_camera_world(&cam.world()));
+    }
+    let boxes: Vec<(String, [f64; 4])> = worked
+        .iter()
+        .map(|&(k, _)| {
+            let l = format!("worker@{},{}", k.0, k.1);
+            let b = label_box(&all, &l, cam);
+            (l, b)
+        })
+        .collect();
+    let batches = if drop { all.split_off(1) } else { all };
+    let json = serde_json::json!({
+        "workers": worked.iter().map(|&(k, o)| serde_json::json!({ "hex": format!("{},{}", k.0, k.1), "ownerId": o })).collect::<Vec<_>>(),
+        "roi": boxes.iter().map(|(l, b)| roi_json(l, *b)).collect::<Vec<_>>(),
+    });
+    (batches, json)
+}
+
 /// Land hexes next to water (coast), scanned from the map centre outwards,
 /// `n` of them 3 hexes apart (the `coast` scene).
 fn coast_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
@@ -1470,6 +1972,54 @@ fn coast_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
     out
 }
 
+/// Shallow-water (`PlytkieMorze`) hexes with both a deep-sea (`Morze`) and
+/// a dry-land neighbour, scanned from the map centre outwards, `n` of them 3
+/// hexes apart (the `shore` scene, R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223:
+/// pool + sea-edge strips of `collectRobloxCoastWaterInst` and the land sand
+/// strip of `collectRobloxLandCoastSandInst`, `mapRenderStyle.ts:1524-1654`),
+/// picked around the one nearest to the centre.
+fn shore_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
+    let (w, h) = (
+        i32::try_from(full.view.width).unwrap(),
+        i32::try_from(full.view.height).unwrap(),
+    );
+    let at = |q: i32, r: i32| full.terrain[usize::try_from(r * w + q).unwrap()];
+    let land = |t: vm::Terrain| !matches!(t, vm::Terrain::Morze | vm::Terrain::PlytkieMorze);
+    let mut cand: Vec<(i32, i32)> = Vec::new();
+    for r in 1..h - 1 {
+        for q in 1..w - 1 {
+            let nb = |f: &dyn Fn(vm::Terrain) -> bool| {
+                NEIGHBOURS.iter().any(|(dq, dr)| f(at(q + dq, r + dr)))
+            };
+            if at(q, r) == vm::Terrain::PlytkieMorze
+                && nb(&|t| t == vm::Terrain::Morze)
+                && nb(&land)
+            {
+                cand.push((q, r));
+            }
+        }
+    }
+    let (cq, cr) = (w / 2, h / 2);
+    cand.sort_by_key(|(q, r)| ((q - cq).abs() + (r - cr).abs(), *r, *q));
+    // Keep the picks together (one close-up camera): nearest to the first.
+    let (aq, ar) = *cand.first().expect("fixture: a shore hex");
+    cand.sort_by_key(|(q, r)| ((q - aq).abs() + (r - ar).abs(), *r, *q));
+    let mut out: Vec<(i32, i32)> = Vec::new();
+    for c in cand {
+        if out
+            .iter()
+            .all(|o| (o.0 - c.0).abs().max((o.1 - c.1).abs()) >= 3)
+        {
+            out.push(c);
+            if out.len() == n {
+                break;
+            }
+        }
+    }
+    assert_eq!(out.len(), n, "fixture: {n} shore hexes");
+    out
+}
+
 /// `full` with the hex `(q, r)` turned into deep sea (negative test of the
 /// `coast` scene: the Rust frame only).
 fn flood_hex(full: &fixture::FullMap, (q, r): (i32, i32)) -> fixture::FullMap {
@@ -1480,6 +2030,58 @@ fn flood_hex(full: &fixture::FullMap, (q, r): (i32, i32)) -> fixture::FullMap {
     out.view.hexes[i].rzeka_krawedzie.clear();
     out.hex_state[i].terraces = false;
     out
+}
+
+/// One ROI per instance of the coast layer `kind` whose screen box has its
+/// centre in the frame (`<layer>@q,r`): the projected instance geometry,
+/// padded and clamped as every other ROI. `map` is the scene map, never the
+/// mutated Rust one.
+fn coast_layer_rois(
+    map: &civ_renderer::session_map::CompactSessionMap,
+    kind: CoastLayerKind,
+    cam: &WebInitialCamera,
+) -> Vec<serde_json::Value> {
+    let terrain = build_session_terrain(map, MapDetailQuality::High).expect("compact map");
+    let name = kind.web_name();
+    let batch = session_map_batches(&terrain)
+        .0
+        .into_iter()
+        .find(|b| b.label == format!("coast:{name}"))
+        .expect("coast layer drawn");
+    let layer = terrain.scene.coast.iter().find(|(k, _)| *k == kind);
+    let hexes = &layer.expect("coast layer").1.hexes;
+    assert_eq!(hexes.len(), batch.matrices.len());
+    let (fw, fh) = (f64::from(FRAME_W), f64::from(FRAME_H));
+    let mut out = Vec::new();
+    for (h, m) in hexes.iter().zip(&batch.matrices) {
+        let one = MeshBatch {
+            matrices: vec![*m],
+            ..batch.clone()
+        };
+        if let Some(b) = instance_boxes(&[one], cam).first() {
+            let (cx, cy) = (f64::midpoint(b[0], b[2]), f64::midpoint(b[1], b[3]));
+            if (0.0..fw).contains(&cx) && (0.0..fh).contains(&cy) {
+                out.push(roi_json(&format!("{name}@{},{}", h.q, h.r), *b));
+            }
+        }
+    }
+    assert!(!out.is_empty(), "{name}: an instance in the frame");
+    out
+}
+
+/// Leaves the coast layer `name` (`CoastLayerKind::web_name`) out of the
+/// Rust frame (`WEB_COMPARE_DROP_COAST`). An unknown or absent layer is an
+/// error, so the negative test never measures an unchanged frame.
+fn drop_coast_layer(coast: &mut Vec<(CoastLayerKind, InstanceLayer)>, name: &str) {
+    let at = coast
+        .iter()
+        .position(|(k, _)| k.web_name() == name)
+        .unwrap_or_else(|| panic!("WEB_COMPARE_DROP_COAST={name}: no such coast layer here"));
+    let (_, layer) = coast.remove(at);
+    report(&format!(
+        "WEB COMPARE: negative test, coast layer {name} ({} instances) left out of the Rust frame",
+        layer.hexes.len()
+    ));
 }
 
 /// Box `[x0, y0, x1, y1]` of a hex prism (6 corners at the floor and at
@@ -1641,6 +2243,436 @@ fn visible_clouds(sky: &[MeshBatch], cam: &WebInitialCamera) -> Vec<(usize, usiz
     out
 }
 
+// ---------------------------------------------------------------------------
+// Scenes of R-CLAUDE-R3D-D1-SCENY-4-20261223.
+// ---------------------------------------------------------------------------
+
+/// A map object of the `fog_objects` scene.
+#[derive(Clone, Copy)]
+enum FogObject {
+    Improvement(&'static str),
+    Deposit(vm::Nakladka),
+    Village,
+    Camp,
+}
+
+/// Objects of the `fog_objects` scene: five on explored hexes (`q >= 8`, `r <
+/// 8` of the fixture fog) and, last, the horse deposit once more on a visible
+/// hex, so a dim leaking through a shared material would show.
+const FOG_OBJECTS: [(FogObject, (i32, i32)); 6] = [
+    (FogObject::Improvement("farma"), (9, 4)),
+    (FogObject::Deposit(vm::Nakladka::ZlozeKonia), (12, 2)),
+    (FogObject::Improvement("kamieniolom"), (12, 4)),
+    (FogObject::Village, (14, 3)),
+    (FogObject::Camp, (14, 5)),
+    (FogObject::Deposit(vm::Nakladka::ZlozeKonia), (7, 4)),
+];
+
+/// Puts [`FOG_OBJECTS`] into `full.hex_state` (camps are not map state).
+fn place_fog_objects(full: &mut fixture::FullMap) {
+    let w = i32::try_from(full.view.width).unwrap();
+    for (object, (q, r)) in FOG_OBJECTS {
+        let d = &mut full.hex_state[usize::try_from(r * w + q).unwrap()];
+        match object {
+            FogObject::Improvement(key) => {
+                d.ulepszenia = Some(vec![key.to_owned()]);
+                d.improvement_key = Some(key.to_owned());
+                if key == "farma" {
+                    d.ulepszenie = vm::Ulepszenie::Farma;
+                }
+            }
+            FogObject::Deposit(n) => d.nakladka = n,
+            FogObject::Village => d.village_present = true,
+            FogObject::Camp => {}
+        }
+    }
+}
+
+fn fog_camp_hexes() -> Vec<(i32, i32)> {
+    FOG_OBJECTS
+        .iter()
+        .filter(|(o, _)| matches!(o, FogObject::Camp))
+        .map(|(_, h)| *h)
+        .collect()
+}
+
+/// Runs the port's movement / territory rules (`civ-engine`) on `request`:
+/// the renderer does not depend on the engine (B-DEP), so the small crate
+/// `tools/web_compare/engine_inputs` is built and run as a process.
+fn engine_inputs(request: &serde_json::Value) -> serde_json::Value {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let file = out_dir().join("engine-request.json");
+    std::fs::write(&file, request.to_string()).expect("engine request");
+    let target =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root.join("target"), Into::into);
+    let out =
+        std::process::Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
+            .args(["run", "--quiet", "--locked", "--manifest-path"])
+            .arg(root.join("tools/web_compare/engine_inputs/Cargo.toml"))
+            .arg("--target-dir")
+            .arg(target)
+            .arg("--")
+            .arg(std::path::absolute(&file).expect("request path"))
+            .stderr(std::process::Stdio::inherit())
+            .output()
+            .expect("run engine_inputs");
+    assert!(out.status.success(), "engine_inputs: {}", out.status);
+    serde_json::from_slice(&out.stdout).expect("engine_inputs JSON")
+}
+
+/// `{q, r}` list of [`engine_inputs`].
+fn hex_list(v: &serde_json::Value) -> Vec<HexCoord> {
+    let int = |v: &serde_json::Value| i32::try_from(v.as_i64().expect("hex")).expect("i32");
+    v.as_array()
+        .expect("hex list")
+        .iter()
+        .map(|h| HexCoord::new(int(&h["q"]), int(&h["r"])))
+        .collect()
+}
+
+/// State of the `borders_multi` scene: `(ownerId, ikonaId, relation to the
+/// viewer, city hex, population)`. Owner 0 is the viewer; the other three
+/// cover the three relation colours. The cities stand 4 hexes apart with a
+/// radius of at least 5 (`cityTerritoryRadius`), so all neighbours touch.
+type StateSpec = (u64, &'static str, &'static str, (i32, i32), f64);
+const STATES: [StateSpec; 4] = [
+    (0, "grecy", "self", (10, 6), 4.0),
+    (1, "rzymianie", "wojna", (14, 6), 6.0),
+    (2, "egipt", "sojusz", (10, 10), 5.0),
+    (3, "hetyci", "neutralni", (14, 10), 3.0),
+];
+/// The state whose border the negative tests of `borders_multi` break.
+const BROKEN_STATE: u64 = 2;
+
+/// The defect of the Rust frame in a negative test of `borders_multi`.
+#[derive(Clone, Copy, PartialEq)]
+enum BorderDefect {
+    None,
+    /// The border of [`BROKEN_STATE`] is missing.
+    Missing,
+    /// The border of [`BROKEN_STATE`] has the civ colour of owner 1.
+    WrongColor,
+    /// The border of [`BROKEN_STATE`] has the relation colour of owner 1.
+    WrongRelation,
+}
+
+/// The `borders_multi` scene: territories and civ colours from the engine
+/// rules, the border group through the session path
+/// (`view::overlays::territory_border_group`).
+fn states_scene(
+    full: &fixture::FullMap,
+    engine: &serde_json::Value,
+    defect: BorderDefect,
+) -> Vec<MeshBatch> {
+    let map = OverlayMap {
+        hexes: full
+            .view
+            .hexes
+            .iter()
+            .map(|h| ((h.coord.q, h.coord.r), view_terrain(h.teren_bazowy)))
+            .collect(),
+        seed: Some(full.view.seed),
+    };
+    let mut territory: vm::TerritoryViewDto =
+        serde_json::from_value(serde_json::json!({ "byOwner": engine["byOwner"] }))
+            .expect("territory dto");
+    let color = |id: u64| {
+        engine["colors"]
+            .as_array()
+            .expect("colors")
+            .iter()
+            .find(|c| c["ownerId"] == id)
+            .and_then(|c| c["color"].as_u64())
+            .expect("civ colour")
+    };
+    let owners: Vec<vm::OwnerViewDto> = STATES
+        .iter()
+        .map(|&(id, civ, relation, _, _)| {
+            let c = if defect == BorderDefect::WrongColor && id == BROKEN_STATE {
+                color(1)
+            } else {
+                color(id)
+            };
+            let relation = if defect == BorderDefect::WrongRelation && id == BROKEN_STATE {
+                STATES[1].2
+            } else {
+                relation
+            };
+            serde_json::from_value(serde_json::json!({
+                "ownerId": id, "color": c, "civIconId": civ, "bronzeCiv": civ, "era": 1.0,
+                "isCityState": false, "isBarbarian": false, "ringHex": null,
+                "displayName": null, "mapOutlineKind": null, "capitalCityId": null,
+                "relationToViewer": relation,
+            }))
+            .expect("owner dto")
+        })
+        .collect();
+    let broken = vm::OwnerRef::Player(vm::PlayerId::try_new(BROKEN_STATE).unwrap());
+    if defect == BorderDefect::Missing {
+        territory.by_owner.retain(|o| o.owner_id != broken);
+    }
+    let viewer = vm::ViewerDto {
+        owner_id: vm::OwnerRef::Player(vm::PlayerId::try_new(0).unwrap()),
+        fog_active: false,
+    };
+    let group =
+        territory_border_group(&map, &territory, &owners, &viewer, &MapUiState::WEB_INITIAL)
+            .expect("territory group")
+            .expect("borders drawn");
+    overlay_group_batches(&group, TERRITORY_LABEL)
+}
+
+/// One ROI per hex edge between two states whose box (the bands on both
+/// sides of the edge) lies inside the frame. Asserts at least four pairs of
+/// states in contact, so the scene cannot degrade to separate borders.
+fn contact_rois(engine: &serde_json::Value, cam: &WebInitialCamera) -> serde_json::Value {
+    let mut owner_of = std::collections::BTreeMap::new();
+    for o in engine["byOwner"].as_array().expect("byOwner") {
+        for h in hex_list(&o["hexes"]) {
+            owner_of.insert((h.q, h.r), o["ownerId"].as_u64().expect("ownerId"));
+        }
+    }
+    let (fw, fh) = (f64::from(FRAME_W), f64::from(FRAME_H));
+    let mut rois = Vec::new();
+    let mut pairs = std::collections::BTreeSet::new();
+    for (&(q, r), &a) in &owner_of {
+        for (dq, dr) in [(1, 0), (0, 1), (1, -1)] {
+            let Some(&b) = owner_of.get(&(q + dq, r + dr)) else {
+                continue;
+            };
+            if a == b {
+                continue;
+            }
+            let p = |h: (i32, i32)| {
+                let (x, z) = axial_to_world(HexCoord::new(h.0, h.1), HEX_R);
+                project_to_pixel(Vec3::new(x, ANCHOR_Y, z), cam, FRAME_W, FRAME_H)
+            };
+            let (Some(c), Some(d)) = (p((q, r)), p((q + dq, r + dr))) else {
+                continue;
+            };
+            // Both bands on both sides of the edge: identity 0..0.45 and
+            // relation 0.45..0.675 from the edge (`rangeOverlay.ts`), which is
+            // 0.866 from the centre, so from (0.866 - 0.675) / 1.732 = 0.11
+            // of the way between the centres.
+            let at = |t: f64| [c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t];
+            let (s, e) = (at(0.11), at(0.89));
+            let bb = [
+                s[0].min(e[0]),
+                s[1].min(e[1]),
+                s[0].max(e[0]),
+                s[1].max(e[1]),
+            ];
+            if bb[0] < ROI_MIN || bb[1] < ROI_MIN || bb[2] > fw - ROI_MIN || bb[3] > fh - ROI_MIN {
+                continue;
+            }
+            let (lo, hi) = (a.min(b), a.max(b));
+            pairs.insert((lo, hi));
+            rois.push(roi_json(
+                &format!("contact{lo}-{hi}@{q},{r}|{},{}", q + dq, r + dr),
+                bb,
+            ));
+        }
+    }
+    assert!(
+        pairs.len() >= 4,
+        "states in contact in the frame: {pairs:?}"
+    );
+    serde_json::Value::Array(rois)
+}
+
+/// March of a `unit_moved` / `unit_march` scene.
+struct MarchSpec {
+    /// `[mover, others]`: unit, movement points, hex.
+    units: [(UnitSpec, (i32, i32)); 3],
+    /// Ordered destination.
+    dest: (i32, i32),
+}
+
+/// `unit_moved`: the unit arrives with movement left (ring and reach on the
+/// new hex, no route). `unit_march`: the movement ends on the way (ring, the
+/// rest of the route with turn stops from the new hex, no reach). An enemy
+/// stands on the straight line, an own unit next to it.
+fn march_spec(scene: &str) -> Option<MarchSpec> {
+    let mover = |ruch: f64| (301, 0, ruch, ruch, "Wojownik", "maczuga");
+    let enemy = (302, 1, 2.0, 2.0, "Wojownik", "maczuga");
+    let own = (303, 0, 2.0, 2.0, "Wojownik", "maczuga");
+    match scene {
+        "unit_moved" => Some(MarchSpec {
+            units: [(mover(8.0), (10, 12)), (enemy, (10, 11)), (own, (12, 10))],
+            dest: (10, 9),
+        }),
+        "unit_march" => Some(MarchSpec {
+            units: [(mover(3.0), (10, 12)), (enemy, (11, 11)), (own, (12, 11))],
+            dest: (14, 10),
+        }),
+        _ => None,
+    }
+}
+
+/// The defect of the Rust frame in a negative test of the march scenes.
+#[derive(Clone, Copy, PartialEq)]
+enum MarchDefect {
+    None,
+    /// The unit stays on the start hex.
+    AtStart,
+    /// The unit is turned by 90 degrees about its vertical axis.
+    WrongFacing,
+}
+
+/// The frame after the march of `spec`: the port's glide
+/// (`map_units::move_anim`) over the engine's `movePath`, then the end-of-
+/// move sync (web `main.ts:31213-31544`, `:44084-44194`). Returns the token /
+/// plate batches of the mover, of the other units, and the overlays.
+fn march_scene(
+    compact: &civ_renderer::session_map::CompactSessionMap,
+    spec: &MarchSpec,
+    engine: &serde_json::Value,
+    cam: &WebInitialCamera,
+    defect: MarchDefect,
+) -> [Vec<MeshBatch>; 3] {
+    use civ_renderer::map_units::move_anim::{frame_dt, MoveAnimation};
+    use civ_renderer::map_units::TurnStop;
+    let (mover, start) = spec.units[0];
+    let id = mover.0.to_string();
+    let start = HexCoord::new(start.0, start.1);
+    let mut objects = SessionObjects::new(compact).expect("objects");
+    let units = &mut objects.units;
+    let mut dtos: Vec<vm::UnitViewDto> = spec
+        .units
+        .iter()
+        .map(|(u, (q, r))| unit_dto(u, *q, *r))
+        .collect();
+    let route = |from: HexCoord, plan: &serde_json::Value| {
+        let hexes: Vec<HexCoord> = std::iter::once(from)
+            .chain(hex_list(&plan["path"]))
+            .collect();
+        let turn_stops = hex_list(&plan["turnStops"])
+            .into_iter()
+            .zip(plan["turnStops"].as_array().expect("turnStops"))
+            .map(|(hex, s)| TurnStop {
+                hex,
+                turn: u32::try_from(s["turn"].as_u64().expect("turn")).unwrap(),
+            })
+            .collect();
+        (
+            hexes,
+            PathRouteOptions {
+                turn_label: None,
+                turn_stops,
+            },
+        )
+    };
+    // The order: tokens, ring, planned route.
+    units.sync(&dtos, None).expect("sync");
+    units.set_selection_hex(start, 0);
+    let (hexes, opts) = route(start, &engine["planned"]);
+    units.set_path_route(&hexes, &opts);
+    assert!(units.path_route().is_some(), "planned route drawn");
+    // `startAnimatedMove`.
+    let path = hex_list(&engine["movePath"]);
+    let last = *path.last().expect("move path");
+    assert_ne!((last.q, last.r), (start.q, start.r), "the unit moves");
+    let mut anim = MoveAnimation::from_path(units, id.clone(), vec![id.clone()], start, &path);
+    units.set_selection_hex(last, 0);
+    units.sync(&dtos, None).expect("sync");
+    units.clear_path_route();
+    units.clear_highlight();
+    // `renderLoop`, 60 frames per second, until the glide ends.
+    let mut frames = 1;
+    while !anim.advance_and_apply(units, frame_dt(0.0, 1.0 / 60.0)) {
+        frames += 1;
+        assert!(frames < 10_000, "the glide ends");
+    }
+    // End of the glide: state from the engine, `refreshFog` token sync, ring,
+    // reach, the rest of the route.
+    if defect != MarchDefect::AtStart {
+        dtos[0].hex = vm::HexCoord::new(last.q, last.r);
+    }
+    dtos[0].ruch_left = engine["ruchLeft"].as_f64().expect("ruchLeft");
+    units.sync(&dtos, None).expect("sync");
+    units.set_selection_hex(last, 0);
+    let reachable = hex_list(&engine["reachable"]);
+    if reachable.is_empty() {
+        units.clear_highlight();
+    } else {
+        units.set_highlight_default(&reachable);
+    }
+    if !engine["route"].is_null() {
+        let (hexes, opts) = route(last, &engine["route"]);
+        units.set_path_route(&hexes, &opts);
+    }
+    report(&format!(
+        "WEB COMPARE march: {start:?} -> {last:?} in {frames} frames, engine {engine}"
+    ));
+    let mut tokens = unit_batches(units);
+    let (tx, _, tz) = units.token(&id).expect("mover token").position();
+    let token_labels = format!("unit:{id}#");
+    if defect == MarchDefect::WrongFacing {
+        // Rotation by +90 degrees about the vertical axis through the token:
+        // `(x, z) → (z, -x)` in every column of the world matrices.
+        for b in tokens
+            .iter_mut()
+            .filter(|b| b.label.starts_with(&token_labels))
+        {
+            for m in &mut b.matrices {
+                #[allow(clippy::cast_possible_truncation)]
+                let (cx, cz) = (tx as f32, tz as f32);
+                m[12] -= cx;
+                m[14] -= cz;
+                for c in 0..4 {
+                    let (x, z) = (m[c * 4], m[c * 4 + 2]);
+                    m[c * 4] = z;
+                    m[c * 4 + 2] = -x;
+                }
+                m[12] += cx;
+                m[14] += cz;
+            }
+        }
+    }
+    let (own, others): (Vec<_>, Vec<_>) = tokens
+        .into_iter()
+        .partition(|b| b.label.starts_with(&token_labels));
+    let mut overlays = unit_overlay_batches(units);
+    overlays.extend(unit_plate_batches(units));
+    if let Some(r) = units.path_route() {
+        overlays.extend(
+            civ_renderer::gpu::sprites::route_label_sprites(r)
+                .expect("turn labels")
+                .iter()
+                .map(|s| s.batch_for_camera_world(&cam.world())),
+        );
+    }
+    [own, others, overlays]
+}
+
+/// The batches of the token figure alone: without the flat owner ring, whose
+/// box is several times larger than the figure.
+fn figure_batches(token: &[MeshBatch]) -> Vec<MeshBatch> {
+    const FLAT: f32 = 0.02;
+    let height = |b: &MeshBatch| {
+        let m = &b.matrices[0];
+        let (lo, hi) = b
+            .positions
+            .chunks_exact(3)
+            .map(|v| m[1] * v[0] + m[5] * v[1] + m[9] * v[2])
+            .fold((f32::MAX, f32::MIN), |(lo, hi), y| (lo.min(y), hi.max(y)));
+        hi - lo
+    };
+    token.iter().filter(|b| height(b) > FLAT).cloned().collect()
+}
+
+/// Union of the instance boxes of `batches`.
+fn batches_box(batches: &[MeshBatch], cam: &WebInitialCamera) -> Option<[f64; 4]> {
+    instance_boxes(batches, cam).into_iter().reduce(|o, b| {
+        [
+            o[0].min(b[0]),
+            o[1].min(b[1]),
+            o[2].max(b[2]),
+            o[3].max(b[3]),
+        ]
+    })
+}
+
 fn terrain_str(t: vm::Terrain) -> String {
     serde_json::to_value(t)
         .expect("terrain json")
@@ -1761,9 +2793,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         }
         Err(_) => drop_object.then_some(0),
     };
+    let labels = LABEL_SCENES.contains(&scene.as_str());
+    let (frame_w, frame_h) = label_frame(&scene);
     let objects =
         scene == "cities" || scene == CITIES_SIZE_SCENE || unit_scene_items(&scene).is_some();
     let map_objects = MAP_OBJECT_SCENES.contains(&scene.as_str());
+    let march = march_spec(&scene);
     // Hexes the close-up camera aims at (SCENY-2: map objects, coast,
     // selection; the clouds are measured from the start camera).
     let focus: Vec<(i32, i32)> = if objects {
@@ -1780,13 +2815,29 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         wonder_hexes(&full, items.len())
     } else if scene == "coast" {
         coast_hexes(&full, 3)
+    } else if scene == "shore" {
+        shore_hexes(&full, 3)
     } else if scene == "selection" {
         let s = flat_hexes(&full, 1)[0];
         vec![s, (s.0 + 3, s.1)]
-    } else if scene == "borders" {
+    } else if scene == "borders" || scene == "culture_religion_range" {
         flat_hexes(&full, 2)
+    } else if scene == "city_okolica" {
+        let c = flat_hexes(&full, 1)[0];
+        vec![c, (c.0 - 1, c.1), (c.0 + 1, c.1)]
+    } else if scene == "worker_fields" {
+        let c = flat_hexes(&full, 1)[0];
+        vec![c, (c.0 + 1, c.1), (c.0, c.1 + 1)]
     } else if scene == "fog_edge" {
         fog_edge_hexes(map_w, map_h)
+    } else if scene == "fog_objects" {
+        FOG_OBJECTS.iter().map(|(_, h)| *h).collect()
+    } else if scene == "borders_multi" {
+        STATES.iter().map(|s| s.3).collect()
+    } else if let Some(m) = &march {
+        vec![m.units[0].1, m.dest]
+    } else if scene == "rivers" {
+        river_hexes(map_w, map_h)
     } else {
         Vec::new()
     };
@@ -1798,6 +2849,9 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         place_map_objects(&mut dropped, &scene, &focus, drop_index);
         place_map_objects(&mut full, &scene, &focus, None);
         rust_full = Some(dropped);
+    }
+    if scene == "fog_objects" {
+        place_fog_objects(&mut full);
     }
     let compact = fixture::compact(&full);
     // Negative test of `coast`: the first coast hex flooded (Rust only).
@@ -1813,11 +2867,36 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let cloud_preset = cloud_scene_preset(&scene);
     let detail = cloud_preset.map_or(MapDetailQuality::High, |p| p.1);
     let mut terrain = build_session_terrain(&terrain_compact.compact, detail).expect("compact map");
-    let (cam, cam_json) = if focus.is_empty() {
+    if scene == "shore" && drop_object {
+        // Negative test of `shore`: the shallow-water pool / edge strips in
+        // the deep-sea colour (wrong shallow colour, Rust frame only).
+        report("WEB COMPARE: negative test, shallow coast water in the deep-sea colour");
+        let sea = terrain
+            .scene
+            .prisms
+            .iter()
+            .find(|(t, _)| *t == Terrain::Morze)
+            .map(|(_, l)| l.material_color)
+            .expect("Morze prisms");
+        for (kind, layer) in &mut terrain.scene.coast {
+            if *kind != CoastLayerKind::LandSand {
+                layer.material_color = sea;
+            }
+        }
+    }
+    // `WEB_COMPARE_DROP_COAST=<layer>` (negative test): one coast layer left
+    // out of the Rust frame, nothing else.
+    if let Ok(name) = std::env::var("WEB_COMPARE_DROP_COAST") {
+        drop_coast_layer(&mut terrain.scene.coast, &name);
+    }
+    let zoom = labels.then(|| label_zoom(&full, &scene));
+    let (cam, cam_json) = if let Some(z) = &zoom {
+        (z.cam, None)
+    } else if focus.is_empty() {
         (camera(map_w, map_h), None)
     } else {
         let (mut c, mut j) = object_camera(map_w, map_h, &focus);
-        if wonder_scene_items(&scene).is_some() {
+        if wonder_scene_items(&scene).is_some() || march.is_some() {
             c.cam_dist *= WONDER_ZOOM;
             j["dist"] = serde_json::json!(c.cam_dist);
         }
@@ -1847,6 +2926,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     };
     let mut effects = FrameEffects::web_roblox(tier, map_w, map_h);
     assert_eq!(effects.shadow.is_some(), high);
+    // `sun.castShadow = zoomFlags.shadows` (`scene.ts:3241-3250`).
+    if zoom.as_ref().is_some_and(|z| !z.flags.shadows) {
+        effects.shadow = None;
+    }
     assert!(effects.fog.is_some());
     let msaa_off = std::env::var("WEB_COMPARE_MSAA").is_ok_and(|v| v == "0");
     let samples = ctx.set_antialias(high && !msaa_off);
@@ -1855,7 +2938,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     ));
     let mut scene_json = serde_json::json!({});
     // Terrain (fog of war only in the `fog` scene).
-    let fog_scene = scene == "fog" || scene == "fog_edge";
+    let fog_scene = matches!(scene.as_str(), "fog" | "fog_edge" | "fog_objects");
     let fog_sets = session_fog_sets(&compact.compact, fog_scene).expect("fog sets");
     let (mut batches, stats) = if fog_scene {
         let mut fow = fog_of_war_from_sets(&fog_sets, false);
@@ -1886,6 +2969,9 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     } else {
         session_map_batches(&terrain)
     };
+    if let Some(z) = &zoom {
+        retain_terrain_at_zoom(&mut batches, z.flags.styled_decor);
+    }
     // The web sky clouds (`addRobloxSkyDecor`, R-CLAUDE-R3D-CHMURY).
     let mut sky = session_sky_batches(&terrain);
     if scene == "clouds" || cloud_preset.is_some() {
@@ -1950,17 +3036,24 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let river_count = rivers.len();
     if scene == "rivers" {
         assert!(river_count >= 2, "river scene draws ribbons");
+        // ROIs from the full ribbons, also in the negative test below.
+        scene_json = serde_json::json!({
+            "roi": river_rois(&ribbons, &rivers, &cam),
+            "camera": cam_json.clone().expect("rivers camera"),
+        });
     }
-    // `WEB_COMPARE_NO_RIVERS=1`: the frame without rivers (the measurement
-    // before R-CLAUDE-R3D-RZEKI-GPU).
-    if std::env::var_os("WEB_COMPARE_NO_RIVERS").is_none() {
+    // `WEB_COMPARE_NO_RIVERS=1`: the frame without rivers (negative test of
+    // the `rivers` ROIs).
+    let zoom_rivers = zoom.as_ref().is_none_or(|z| z.flags.rivers);
+    if zoom_rivers && std::env::var_os("WEB_COMPARE_NO_RIVERS").is_none() {
         batches.extend(rivers);
     }
     // Desert dunes / oases (`scene.ts:2568-2607`, styled overlays of the
     // web `buildScene`; R-CLAUDE-R3D-DEKOR-PARYTET-20261223). The web calls
     // `setFog` only in the fog scene (`entry.ts:248-251`).
     // `WEB_COMPARE_NO_DESERT=1`: the frame without them (measurement before).
-    if std::env::var_os("WEB_COMPARE_NO_DESERT").is_none() {
+    let zoom_decor = zoom.as_ref().is_none_or(|z| z.flags.styled_decor);
+    if zoom_decor && std::env::var_os("WEB_COMPARE_NO_DESERT").is_none() {
         let desert = SessionObjects::new(&terrain_compact.compact)
             .expect("session objects")
             .desert;
@@ -2033,8 +3126,160 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         json["camera"] = cam_json.clone().expect("borders camera");
         scene_json = json;
     }
+    let fog_off = session_fog_sets(&compact.compact, false).expect("fog off");
+    if scene == "fog_objects" {
+        let camps = fog_camp_hexes();
+        let draw = |fog: &FogSets| {
+            let mut b = map_object_scene_batches(&full, &compact.compact, fog);
+            b.extend(camp_batches(&full, &camps, fog));
+            b
+        };
+        let all = draw(&fog_sets);
+        for (k, (q, r)) in focus.iter().enumerate() {
+            let h = HexCoord::new(*q, *r);
+            let dimmed = !fog_sets.visible.contains(&h) && fog_sets.explored.contains(&h);
+            assert_eq!(dimmed, k + 1 < focus.len(), "fog of {q},{r}");
+        }
+        scene_json["mapObjects"] = true.into();
+        scene_json["depositEra"] = 1.into();
+        scene_json["camps"] = camps
+            .iter()
+            .map(|(q, r)| serde_json::json!({ "q": q, "r": r }))
+            .collect();
+        scene_json["roi"] = object_rois(&all, &focus, &cam, "fog_object");
+        scene_json["camera"] = cam_json.clone().expect("fog_objects camera");
+        let objs = if drop_object {
+            report("WEB COMPARE: negative test, objects undimmed in the Rust frame");
+            draw(&fog_off)
+        } else {
+            all
+        };
+        object_batches = objs.len();
+        batches.extend(objs);
+    }
+    if scene == "borders_multi" {
+        let map: serde_json::Value = serde_json::from_str(&game_map_json(&full)).expect("map");
+        let cities: serde_json::Value = STATES
+            .iter()
+            .map(|s| serde_json::json!({ "ownerId": s.0, "q": s.3 .0, "r": s.3 .1, "population": s.4 }))
+            .collect();
+        let owners: serde_json::Value = STATES
+            .iter()
+            .map(|s| serde_json::json!({ "ownerId": s.0, "civ": s.1, "relation": s.2 }))
+            .collect();
+        let engine = engine_inputs(&serde_json::json!({
+            "kind": "territory", "map": map, "cities": cities, "owners": owners,
+        }));
+        let defect = if drop_object {
+            BorderDefect::Missing
+        } else if std::env::var_os("WEB_COMPARE_WRONG_COLOR").is_some() {
+            BorderDefect::WrongColor
+        } else if std::env::var_os("WEB_COMPARE_WRONG_RELATION").is_some() {
+            BorderDefect::WrongRelation
+        } else {
+            BorderDefect::None
+        };
+        let borders = states_scene(&full, &engine, defect);
+        let want = 2 * (STATES.len() - usize::from(defect == BorderDefect::Missing));
+        assert_eq!(borders.len(), want, "identity + relation band per state");
+        object_batches = borders.len();
+        batches.extend(borders);
+        report(&format!("WEB COMPARE states: colours {}", engine["colors"]));
+        scene_json = serde_json::json!({
+            "states": { "me": 0, "cities": cities, "owners": owners },
+            "roi": contact_rois(&engine, &cam),
+            "camera": cam_json.clone().expect("borders_multi camera"),
+        });
+    }
+    if let Some(spec) = &march {
+        let map: serde_json::Value = serde_json::from_str(&game_map_json(&full)).expect("map");
+        let units: serde_json::Value = spec
+            .units
+            .iter()
+            .map(|((id, owner, left, max, type_id, category), (q, r))| {
+                serde_json::json!({
+                    "id": id.to_string(), "ownerId": owner, "typeId": type_id,
+                    "category": category, "q": q, "r": r, "ruch": max, "ruchLeft": left,
+                    "hp": 10
+                })
+            })
+            .collect();
+        let order = serde_json::json!({
+            "units": units,
+            "unitId": spec.units[0].0 .0.to_string(),
+            "dest": { "q": spec.dest.0, "r": spec.dest.1 },
+        });
+        let mut request = order.clone();
+        request["kind"] = "march".into();
+        request["map"] = map;
+        let engine = engine_inputs(&request);
+        assert_eq!(engine["arrived"], scene == "unit_moved", "{engine}");
+        assert_eq!(engine["route"].is_null(), scene == "unit_moved", "{engine}");
+        let [own, others, overlays] =
+            march_scene(&compact.compact, spec, &engine, &cam, MarchDefect::None);
+        let plate = format!("plate:{}", spec.units[0].0 .0);
+        let mut token: Vec<MeshBatch> = own.clone();
+        token.extend(
+            overlays
+                .iter()
+                .filter(|b| b.label.starts_with(&plate))
+                .cloned(),
+        );
+        let (sq, sr) = spec.units[0].1;
+        let mut rois = vec![
+            roi_json(
+                "unit_figure",
+                batches_box(&figure_batches(&own), &cam).expect("figure drawn"),
+            ),
+            roi_json("unit_token", batches_box(&token, &cam).expect("token drawn")),
+            roi_json(&format!("left_hex@{sq},{sr}"), hex_box((sq, sr), &cam)),
+            roi_json(SELECTION_LABEL, label_box(&overlays, SELECTION_LABEL, &cam)),
+        ];
+        if scene == "unit_march" {
+            rois.push(roi_json(
+                ROUTE_LABEL,
+                label_box(&overlays, ROUTE_LABEL, &cam),
+            ));
+        } else {
+            // One ROI per reach disc: a single missing or extra disc stays
+            // inside the thresholds of the box of the whole reach.
+            for h in hex_list(&engine["reachable"]) {
+                let (x, z) = axial_to_world(h, HEX_R);
+                let centre = Vec3::new(x, ANCHOR_Y, z);
+                let inside = project_to_pixel(centre, &cam, FRAME_W, FRAME_H).is_some_and(|p| {
+                    (ROI_MIN..f64::from(FRAME_W) - ROI_MIN).contains(&p[0])
+                        && (ROI_MIN..f64::from(FRAME_H) - ROI_MIN).contains(&p[1])
+                });
+                if inside {
+                    let label = format!("{HIGHLIGHT_LABEL}@{},{}", h.q, h.r);
+                    rois.push(roi_json(&label, hex_box((h.q, h.r), &cam)));
+                }
+            }
+            assert!(rois.len() > 14, "reach discs in the frame");
+        }
+        scene_json = serde_json::json!({
+            "march": order,
+            "roi": rois,
+            "camera": cam_json.clone().expect("march camera"),
+        });
+        let defect = if drop_object {
+            MarchDefect::AtStart
+        } else if std::env::var_os("WEB_COMPARE_WRONG_FACING").is_some() {
+            MarchDefect::WrongFacing
+        } else {
+            MarchDefect::None
+        };
+        let drawn = if defect == MarchDefect::None {
+            [own, others, overlays]
+        } else {
+            march_scene(&compact.compact, spec, &engine, &cam, defect)
+        };
+        let drawn: Vec<MeshBatch> = drawn.into_iter().flatten().collect();
+        object_batches = drawn.len();
+        batches.extend(drawn);
+    }
     if map_objects {
-        let all = map_object_scene_batches(&full, &compact.compact);
+        let all = map_object_scene_batches(&full, &compact.compact, &fog_off);
         let kind = scene.trim_end_matches('s');
         // `metals`: ROI per shown deposit; a hidden one (iron at era 2)
         // draws nothing in both renderers, its ROI is the hex prism box.
@@ -2064,20 +3309,20 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             "camera": cam_json.clone().expect("object camera"),
         });
         let rust = rust_full.as_ref().expect("rust objects");
-        let objs = map_object_scene_batches(rust, &fixture::compact(rust).compact);
+        let objs = map_object_scene_batches(rust, &fixture::compact(rust).compact, &fog_off);
         object_batches = objs.len();
         assert!(object_batches > 0, "map objects drawn");
         batches.extend(objs);
     }
     if scene == "camps" {
-        let all = camp_batches(&full, &focus);
+        let all = camp_batches(&full, &focus, &fog_off);
         scene_json = serde_json::json!({
             "camps": focus.iter().map(|&(q, r)| serde_json::json!({ "q": q, "r": r })).collect::<Vec<_>>(),
             "roi": object_rois(&all, &focus, &cam, "camp"),
             "camera": cam_json.clone().expect("camps camera"),
         });
         let objs = if drop_object {
-            camp_batches(&full, &focus[1..])
+            camp_batches(&full, &focus[1..], &fog_off)
         } else {
             all
         };
@@ -2104,13 +3349,33 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         batches.extend(objs);
     }
     if scene == "coast" {
-        let rois: Vec<serde_json::Value> = focus
+        let mut rois: Vec<serde_json::Value> = focus
             .iter()
             .map(|&(q, r)| roi_json(&format!("coast@{q},{r}"), hex_box((q, r), &cam)))
             .collect();
+        rois.extend(coast_layer_rois(
+            &compact.compact,
+            CoastLayerKind::WaterPool,
+            &cam,
+        ));
         scene_json = serde_json::json!({
             "roi": rois,
             "camera": cam_json.clone().expect("coast camera"),
+        });
+    }
+    if scene == "shore" {
+        let mut rois: Vec<serde_json::Value> = focus
+            .iter()
+            .map(|&(q, r)| roi_json(&format!("shore@{q},{r}"), hex_box((q, r), &cam)))
+            .collect();
+        rois.extend(coast_layer_rois(
+            &compact.compact,
+            CoastLayerKind::WaterTongue,
+            &cam,
+        ));
+        scene_json = serde_json::json!({
+            "roi": rois,
+            "camera": cam_json.clone().expect("shore camera"),
         });
     }
     if scene == "selection" {
@@ -2131,9 +3396,54 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         object_batches = objs.len();
         batches.extend(objs);
     }
+    if scene == "culture_religion_range" || scene == "city_okolica" || scene == "worker_fields" {
+        let cam_entry = cam_json.clone().expect("overlay camera");
+        let (objs, mut json) = match scene.as_str() {
+            "culture_religion_range" => {
+                let json = culture_religion_scene(&full, &focus, &cam, false).1;
+                (
+                    culture_religion_scene(&full, &focus, &cam, drop_object).0,
+                    json,
+                )
+            }
+            "city_okolica" => {
+                let json = okolica_scene(&full, focus[0], &cam, false).1;
+                (okolica_scene(&full, focus[0], &cam, drop_object).0, json)
+            }
+            _ => worker_scene(&full, focus[0], &cam, drop_object),
+        };
+        if drop_object {
+            report("WEB COMPARE: negative test, first overlay left out of the Rust frame");
+        }
+        object_batches = objs.len();
+        batches.extend(objs);
+        json["camera"] = cam_entry;
+        scene_json = json;
+    }
+    if let Some(z) = &zoom {
+        let (objs, json) = label_scene(&full, &compact.compact, z, (frame_w, frame_h), drop_object);
+        object_batches = objs.len();
+        batches.extend(objs);
+        scene_json = json;
+    }
+    if scene == "rivers" && std::env::var_os("WEB_COMPARE_RIVER_OVERLAY").is_some() {
+        let (objs, json) = river_overlay(&full, &compact.compact, &cam);
+        object_batches = objs.len();
+        batches.extend(objs);
+        for (k, v) in json {
+            scene_json[k] = v;
+        }
+    }
+    scene_json["drawOrder"] = draw_order_json(&batches, &cam, (frame_w, frame_h));
+    if let Some(name) = CHANGED_OBJECTS_ENV
+        .iter()
+        .find(|name| std::env::var_os(name).is_some())
+    {
+        scene_json["webOnlyAllowed"] = serde_json::json!(name);
+    }
     let draw = || {
         render_batches_with(
-            &ctx, FRAME_W, FRAME_H, &batches, &cam, &lights, clear, &effects,
+            &ctx, frame_w, frame_h, &batches, &cam, &lights, clear, &effects,
         )
     };
     let img = draw().expect("render");
@@ -2151,9 +3461,622 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .filter(|p| *p == BACKGROUND)
         .count();
     report(&format!(
-        "WEB COMPARE: scene {scene:?} map {map_w}x{map_h} frame {FRAME_W}x{FRAME_H}, river batches \
+        "WEB COMPARE: scene {scene:?} map {map_w}x{map_h} frame {frame_w}x{frame_h}, river batches \
          {river_count}, object batches {object_batches}, background px {background}, written {}",
         dir.display()
     ));
-    assert!(background < (FRAME_W * FRAME_H) as usize, "map visible");
+    assert!(background < (frame_w * frame_h) as usize, "map visible");
+}
+
+// ---------------------------------------------------------------------------
+// Labels at the camera zoom limits (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM).
+// ---------------------------------------------------------------------------
+
+/// The `labels_*` scenes.
+const LABEL_SCENES: [&str; 6] = [
+    "labels_min_city",
+    "labels_min_unit",
+    "labels_max",
+    "labels_min_icons",
+    "labels_min_fields",
+    "labels_max_icons",
+];
+
+/// Whether a label scene is at `maxDist` (else at `minDist`).
+fn label_zoom_out(scene: &str) -> bool {
+    scene.starts_with("labels_max")
+}
+
+/// Window of `labels_max` in CSS px (4K): at `maxDist` = 320 a city badge is
+/// 0.7176 world units tall, i.e. below one pixel in a 640 x 400 window; such
+/// a frame would say nothing about its size.
+const LABEL_MAX_CSS: (u32, u32) = (3840, 2160);
+
+/// Window of `labels_max_icons` in CSS px (8K): the smallest label, the stack
+/// badge (0.38 world units), is 2 px at 4K, and leaving it out moved no ROI
+/// over the thresholds there.
+const LABEL_MAX_ICONS_CSS: (u32, u32) = (7680, 4320);
+
+/// CSS size of the window of a scene (`scene.json` `frame`, read by run.sh).
+fn label_css(scene: &str) -> (u32, u32) {
+    if scene == "labels_max_icons" {
+        LABEL_MAX_ICONS_CSS
+    } else if label_zoom_out(scene) {
+        LABEL_MAX_CSS
+    } else {
+        (FRAME_W, FRAME_H)
+    }
+}
+
+/// Drawing buffer of a scene: CSS size x pixel ratio, as three.js
+/// `setPixelRatio` / `setSize` (`Math.floor`). The label scenes apply the
+/// zoom ladder `effectivePixelRatio(2.0, pixelRatioMul)` (`scene.ts:3243`,
+/// `devicePixelRatio` 1, `pixelRatioMax` 2 in medium and high).
+fn label_frame(scene: &str) -> (u32, u32) {
+    let (w, h) = label_css(scene);
+    if !LABEL_SCENES.contains(&scene) {
+        return (w, h);
+    }
+    let level = if label_zoom_out(scene) {
+        ZoomLodLevel::L4
+    } else {
+        ZoomLodLevel::L0
+    };
+    let ratio = effective_pixel_ratio(2.0, zoom_lod_flags(level, true).pixel_ratio_mul, Some(1.0));
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let px = |v: u32| (f64::from(v) * ratio).floor() as u32;
+    (px(w), px(h))
+}
+
+/// Camera, zoom level and labelled objects of a `labels_*` scene.
+struct LabelZoom {
+    cam: WebInitialCamera,
+    dist: f64,
+    zoom_out: bool,
+    level: ZoomLodLevel,
+    flags: ZoomLodFlags,
+    css: (u32, u32),
+    cities: Vec<(i32, i32)>,
+    units: Vec<(i32, i32)>,
+    marks: LabelMarks,
+    /// `labels_max_icons`: the meshes of the tokens (model, ring, stat plate)
+    /// are left out on both sides (`scene.json` `hideTokens`). At `maxDist`
+    /// their parts are 1-2 px large and share the ROI of the icons, so the
+    /// ROI would measure the mesh rasterisation, not the icons; the meshes
+    /// and plates are measured by `labels_max`.
+    hide_tokens: bool,
+}
+
+/// Yields of one hex: `(hex, [zywnosc, praca, handel], worked)`.
+type YieldTile = ((i32, i32), [f64; 3], bool);
+
+/// The label sprites besides badges and plates: stack display of the units
+/// (`StackDisplayInfo`) and the field labels.
+#[derive(Default)]
+struct LabelMarks {
+    /// `badgeByRepId`: unit id, count.
+    stack: Vec<(u64, u32)>,
+    /// `starvingRepIds`.
+    starving: Vec<u64>,
+    /// `goldDeficitRepIds`.
+    gold: Vec<u64>,
+    /// `workedByOwner`: hex, owner (the player is 0).
+    workers: Vec<((i32, i32), i32)>,
+    /// Yields of the city surroundings; the first hex is the city hex.
+    yields: Vec<YieldTile>,
+}
+
+impl LabelMarks {
+    fn len(&self) -> usize {
+        self.stack.len()
+            + self.starving.len()
+            + self.gold.len()
+            + self.workers.len()
+            + self.yields.len()
+    }
+}
+
+/// The first neighbour of `(q, r)` that shows field labels (not `Morze` /
+/// `Gory`).
+fn field_neighbour(full: &fixture::FullMap, (q, r): (i32, i32)) -> (i32, i32) {
+    let w = i32::try_from(full.view.width).unwrap();
+    [(q + 1, r), (q - 1, r)]
+        .into_iter()
+        .find(|&(q, r)| {
+            let t = full.terrain[usize::try_from(r * w + q).unwrap()];
+            !matches!(t, vm::Terrain::Morze | vm::Terrain::Gory)
+        })
+        .expect("fixture: a land neighbour")
+}
+
+/// Camera distances of the `hiddenParts` comparison (both limits included).
+const PART_LOD_DISTS: [f64; 7] = [8.0 / 3.0, 11.0, 22.0, 45.0, 90.0, 180.0, 320.0];
+
+/// Height of a label centre above the hex floor and its vertical NDC in the
+/// `labels_min_*` scenes. At `minDist` the camera is 2.10 above the floor
+/// and the badge centre 1.75, so the whole badge never fits in the frame;
+/// the camera target puts its middle in the upper part of the frame.
+const BADGE_VIEW: (f64, f64) = (1.75, 0.35);
+const PLATE_VIEW: (f64, f64) = (1.36, 0.0);
+/// Worker icon and yield label (`labels_min_fields`): just above the floor.
+const FIELD_VIEW: (f64, f64) = (0.75, 0.0);
+
+/// The game camera wheeled to a zoom limit: `CameraController` of the map,
+/// `wheel` events until the clamp (`camera.ts:154-161`, `:215-220`), then a
+/// pan (`focusAt`) to the labels.
+fn label_zoom(full: &fixture::FullMap, scene: &str) -> LabelZoom {
+    let (w, h) = (full.view.width, full.view.height);
+    let css = label_css(scene);
+    let zoom_out = label_zoom_out(scene);
+    let mut marks = LabelMarks::default();
+    let (cities, units): (Vec<_>, Vec<_>) = match scene {
+        "labels_min_icons" => {
+            // Both causes on one unit: the paired icons (0.58, x -0.30 / +0.30).
+            marks.stack = vec![(101, 3)];
+            marks.starving = vec![101];
+            marks.gold = vec![101];
+            (Vec::new(), flat_hexes(full, 1))
+        }
+        "labels_min_fields" => {
+            let a = flat_hexes(full, 1)[0];
+            marks.workers = vec![(a, 0)];
+            marks.yields = vec![(field_neighbour(full, a), [2.0, 1.0, 3.0], true)];
+            (Vec::new(), Vec::new())
+        }
+        "labels_max_icons" => {
+            // One cause (0.85): 102 skull, 103 coin; both: 104.
+            let at = flat_hexes(full, UNITS.len() + 5);
+            let f = &at[UNITS.len()..];
+            marks.stack = vec![(101, 3), (104, 12)];
+            marks.starving = vec![102, 104];
+            marks.gold = vec![103, 104];
+            marks.workers = vec![(f[0], 0), (f[1], 1), (f[2], 2)];
+            marks.yields = vec![
+                (f[3], [2.0, 1.0, 3.0], true),
+                (f[4], [1.0, 2.0, 0.0], false),
+            ];
+            (Vec::new(), at[..UNITS.len()].to_vec())
+        }
+        "labels_min_city" => (flat_hexes(full, 1), Vec::new()),
+        "labels_min_unit" => (Vec::new(), flat_hexes(full, 1)),
+        _ => {
+            let at = flat_hexes(full, CITIES.len() + UNITS.len());
+            (at[..CITIES.len()].to_vec(), at[CITIES.len()..].to_vec())
+        }
+    };
+    let rect = ClientRect {
+        left: 0.0,
+        top: 0.0,
+        width: f64::from(css.0),
+        height: f64::from(css.1),
+    };
+    let mut ctl = CameraController::for_world_map(w, h, rect);
+    let delta = if zoom_out { 100.0 } else { -100.0 };
+    for _ in 0..200 {
+        ctl.wheel(rect.width / 2.0, rect.height / 2.0, delta, &NoGate);
+    }
+    let dist = ctl.focus_state().dist;
+    let (lo, hi) = ctl.dist_limits();
+    // `minDist = 8 / 3`, `maxDist = max(320, 24 * 1.85 * 1.2)` (main.ts:2194-2199).
+    assert_eq!((lo, hi), (8.0 / 3.0, 320.0));
+    assert_eq!(dist, if zoom_out { hi } else { lo });
+    let (x, z) = {
+        let fields: Vec<(i32, i32)> = (marks.workers.iter().map(|w| w.0))
+            .chain(marks.yields.iter().map(|y| y.0))
+            .collect();
+        let at = cities.first().or(units.first()).or(fields.first());
+        let at = at.expect("a label");
+        let (x, z) = axial_to_world(HexCoord::new(at.0, at.1), HEX_R);
+        if cities.is_empty() && units.is_empty() {
+            // Between the worker icon and the yield label of the next hex.
+            let to = axial_to_world(HexCoord::new(fields[1].0, fields[1].1), HEX_R);
+            (f64::midpoint(x, to.0), f64::midpoint(z, to.1))
+        } else {
+            (x, z)
+        }
+    };
+    if !zoom_out {
+        // Target z that shows a point of height `y` over the hex centre at
+        // vertical NDC `k`.
+        let (y, k) = if !units.is_empty() {
+            PLATE_VIEW
+        } else if cities.is_empty() {
+            FIELD_VIEW
+        } else {
+            BADGE_VIEW
+        };
+        let el = 52.0_f64.to_radians();
+        let down = dist * el.sin() - y;
+        let kt = k * 25.0_f64.to_radians().tan();
+        let ahead = down * (el.cos() + kt * el.sin()) / (el.sin() - kt * el.cos());
+        ctl.focus_at(x, z + ahead - dist * el.cos(), None);
+    }
+    let pick = ctl.pick_camera(far_clip_roblox(w, h));
+    let lod = zoom_lod_for_camera(dist, lo, hi, true);
+    LabelZoom {
+        cam: WebInitialCamera {
+            pick,
+            cam_dist: dist,
+            target: (pick.target_x, pick.target_z),
+            game: true,
+        },
+        dist,
+        zoom_out,
+        level: lod.level,
+        flags: lod.flags,
+        css,
+        cities,
+        units,
+        marks,
+        hide_tokens: scene == "labels_max_icons",
+    }
+}
+
+/// Screen box (drawing buffer px) of every vertex of `batches`; unlike
+/// [`instance_boxes`] not limited to the frame constants, and a point outside
+/// the depth range is an error (the label must be in front of the camera).
+fn label_px_box(batches: &[MeshBatch], cam: &WebInitialCamera, (w, h): (u32, u32)) -> [f64; 4] {
+    let mut bb = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
+    for b in batches {
+        for m in &b.matrices {
+            for v in b.positions.chunks_exact(3) {
+                let at = |r: usize| {
+                    f64::from(m[r]) * f64::from(v[0])
+                        + f64::from(m[4 + r]) * f64::from(v[1])
+                        + f64::from(m[8 + r]) * f64::from(v[2])
+                        + f64::from(m[12 + r])
+                };
+                let [x, y] = project_to_pixel(Vec3::new(at(0), at(1), at(2)), cam, w, h)
+                    .expect("label vertex in the depth range");
+                bb = [bb[0].min(x), bb[1].min(y), bb[2].max(x), bb[3].max(y)];
+            }
+        }
+    }
+    assert!(bb[0] < bb[2], "label drawn");
+    bb
+}
+
+/// `batches` of one label scaled by `s` about the label origin.
+#[allow(clippy::cast_possible_truncation)]
+fn scale_label(batches: &mut [MeshBatch], s: f64) {
+    let c = batches[0].matrices[0];
+    let s = s as f32;
+    for m in batches.iter_mut().flat_map(|b| &mut b.matrices) {
+        for k in 0..3 {
+            for col in 0..3 {
+                m[col * 4 + k] *= s;
+            }
+            m[12 + k] = c[12 + k] + (m[12 + k] - c[12 + k]) * s;
+        }
+    }
+}
+
+/// Unit ids as the web strings.
+fn ids(v: &[u64]) -> Vec<String> {
+    v.iter().map(ToString::to_string).collect()
+}
+
+/// `[id, count]` entries of a web `Map`.
+fn pairs(v: &[(u64, u32)]) -> Vec<(String, u32)> {
+    v.iter().map(|(id, n)| (id.to_string(), *n)).collect()
+}
+
+/// The sprites of [`LabelMarks`] through the production path (the token
+/// overlays of `MapUnitRenderer::sync`, `sync_worker_field_overlay`,
+/// `build_city_okolica_overlay` → `gpu::label_sprites`) and the `fields`
+/// entry of `scene.json`. The range tints of the surroundings overlay are
+/// not labels; both sides leave them out.
+fn mark_sprites(
+    full: &fixture::FullMap,
+    objects: &SessionObjects,
+    marks: &LabelMarks,
+) -> (Vec<SpriteDraw>, serde_json::Value) {
+    let map = okolica_map(&full.view, &full.hex_state).expect("okolica map");
+    let mut out = unit_label_sprites(&objects.units, &mut UnitLabelTextures::default())
+        .expect("unit label canvases");
+    let worked: Vec<_> = marks
+        .workers
+        .iter()
+        .map(|&(hex, owner)| (hex, f64::from(owner)))
+        .collect();
+    if let Some(overlay) = sync_worker_field_overlay(&map.map, &worked, Some(0.0)) {
+        let icons = worker_icon_sprites(&overlay, &mut std::collections::HashMap::new());
+        out.extend(icons.expect("worker canvases"));
+    }
+    let mut json = serde_json::json!({
+        "workers": marks.workers.iter().map(|((q, r), o)| (format!("{q},{r}"), o)).collect::<Vec<_>>(),
+    });
+    if let Some(&((cq, cr), ..)) = marks.yields.first() {
+        let range = marks
+            .yields
+            .iter()
+            .map(|((q, r), ..)| {
+                let (dq, dr) = (q - cq, r - cr);
+                dq.abs().max(dr.abs()).max((dq + dr).abs())
+            })
+            .max()
+            .unwrap_or(0);
+        let worked: Vec<(i32, i32)> = (marks.yields.iter().filter(|y| y.2).map(|y| y.0)).collect();
+        let yield_of = |q: i32, r: i32| {
+            let v = marks.yields.iter().find(|y| y.0 == (q, r)).map(|y| y.1);
+            TileYield {
+                zywnosc: v.map(|v| v[0]),
+                praca: v.map(|v| v[1]),
+                handel: v.map(|v| v[2]),
+            }
+        };
+        let overlay = build_city_okolica_overlay(
+            &map,
+            &CityOkolicaOverlayParams {
+                city_q: cq,
+                city_r: cr,
+                range: f64::from(range),
+                worked_keys: &HexKeySet::new(&worked),
+                yield_of: &yield_of,
+                show_yields: Some(true),
+                owner_id: Some(0.0),
+            },
+        )
+        .expect("yield label canvases");
+        out.extend(yield_label_sprites(&overlay));
+        json["okolica"] = serde_json::json!({
+            "cityQ": cq, "cityR": cr, "range": range,
+            "workedKeys": worked.iter().map(|(q, r)| format!("{q},{r}")).collect::<Vec<_>>(),
+            "yields": marks.yields.iter().map(|((q, r), v, _)| (
+                format!("{q},{r}"),
+                serde_json::json!({ "zywnosc": v[0], "praca": v[1], "handel": v[2] }),
+            )).collect::<Vec<_>>(),
+        });
+    }
+    (out, json)
+}
+
+/// The `labels_*` scene: cities with their badges and units with their stat
+/// plates under the zoom rules of the web frame loop (`main.ts:44286-44304`),
+/// through the production path (`CityStatChips::set_badge_zoom_lod` →
+/// `sync_stat_chips` → `city_badge_sprites`; `unit_plate_batches`). Returns
+/// the Rust batches and `scene.json`: the objects, the camera limit, one ROI
+/// per label and `labelBoxes`, the exact screen boxes `entry.ts` compares
+/// with the projected web labels.
+///
+/// Negative tests (Rust frame only, the ROI and boxes keep the labels):
+/// `drop` leaves the first label of every kind out (badge, plate, stack, …);
+/// `WEB_COMPARE_DROP_LABEL=<prefix>` leaves the labels starting with
+/// `prefix` out; `WEB_COMPARE_LABEL_SCALE=<s>` scales every label by `s`.
+fn label_scene(
+    full: &fixture::FullMap,
+    compact: &civ_renderer::session_map::CompactSessionMap,
+    zoom: &LabelZoom,
+    frame_px: (u32, u32),
+    drop: bool,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let cam = &zoom.cam;
+    let mut frame = SessionObjectsFrame {
+        hex_state: full.hex_state.clone(),
+        units: Vec::new(),
+        cities: Vec::new(),
+        wonders: Vec::new(),
+        me: 0,
+        outline_kinds: outline_kinds(),
+    };
+    let (mut dtos, mut web_cities, mut web_units) = (Vec::new(), Vec::new(), Vec::new());
+    for ((id, owner, name, pop), &(q, r)) in CITIES.iter().zip(&zoom.cities) {
+        web_cities.push(serde_json::json!({
+            "id": id.to_string(), "ownerId": owner, "q": q, "r": r,
+            "name": name, "population": pop
+        }));
+        frame.cities.push(City {
+            id: id.to_string(),
+            owner_id: i32::try_from(*owner).unwrap(),
+            q,
+            r,
+            population: *pop,
+        });
+        dtos.push(city_dto(*id, *owner, name, *pop, q, r));
+    }
+    for (u, &(q, r)) in UNITS.iter().zip(&zoom.units) {
+        let &(id, owner, left, max, type_id, category) = u;
+        frame.units.push(unit_dto(u, q, r));
+        web_units.push(serde_json::json!({
+            "id": id.to_string(), "ownerId": owner, "typeId": type_id,
+            "category": category, "q": q, "r": r, "ruch": max, "ruchLeft": left, "hp": 10
+        }));
+    }
+    let fog = session_fog_sets(compact, false).expect("fog off");
+    let mut objects = SessionObjects::new(compact).expect("objects");
+    let ext = civ_renderer::improvements::sync::ExternalInputs {
+        show_resource_deposit_overlay: true,
+        lama_deposit_visible: true,
+        zloze_hidden: std::collections::HashSet::new(),
+        deposit_overlay_suppressed: std::collections::HashSet::new(),
+        preserves_hill_relief: std::collections::HashSet::new(),
+    };
+    objects.sync(&frame, &ext, &fog).expect("sync");
+    let marks = &zoom.marks;
+    let unit_id = |id: &u64| vm::UnitId::try_new(*id).unwrap();
+    let stack = vm::StackViewDto {
+        visible_ids: frame.units.iter().map(|u| u.id).collect(),
+        badge_by_rep_id: marks.stack.iter().map(|(u, n)| (unit_id(u), *n)).collect(),
+        starving_rep_ids: marks.starving.iter().map(unit_id).collect(),
+        gold_deficit_rep_ids: marks.gold.iter().map(unit_id).collect(),
+        vitals_by_rep_id: Vec::new(),
+    };
+    if marks.len() > 0 {
+        objects
+            .units
+            .sync(&frame.units, Some(&stack))
+            .expect("stack display");
+    }
+    // `applySmallPartLod(dist, fov, canvas.clientHeight)` (main.ts:44291, :44294).
+    let cutoff = small_part_cutoff(zoom.dist, FOV_DEG, f64::from(zoom.css.1));
+    let mut batches = city_batches_lod(&objects.cities, cutoff);
+    batches.extend(city_outline_batches(&objects.cities));
+    if !zoom.hide_tokens {
+        batches.extend(unit_batches_lod(&objects.units, cutoff));
+    }
+
+    // `syncStatChip` of the city sync, then `setBadgeZoomLod(dist)` with
+    // `syncStatChips` on a level change (main.ts:44302-44303).
+    let ui = MapUiState::WEB_INITIAL;
+    let mut chips = CityStatChips::new(Some(1.0));
+    chips
+        .sync_after_city_models(&dtos, &objects.cities, &ui)
+        .expect("badges");
+    if chips.set_badge_zoom_lod(zoom.dist) {
+        chips
+            .sync_stat_chips(&dtos, &objects.cities, &ui)
+            .expect("badge lod");
+    }
+    let sprites = city_badge_sprites(
+        &chips,
+        &objects.cities,
+        Some(&BundledBadgeAssets),
+        Some(1.0),
+        &mut std::collections::HashMap::new(),
+    )
+    .expect("paint");
+    let mut labels: Vec<(String, Vec<MeshBatch>)> = sprites
+        .iter()
+        .map(|s| {
+            (
+                s.label.clone(),
+                vec![s.batch_for_camera_world(&cam.world())],
+            )
+        })
+        .collect();
+    let plates = unit_plate_batches(&objects.units);
+    let shown_plates = if zoom.hide_tokens { 0 } else { web_units.len() };
+    for u in &web_units[..shown_plates] {
+        let label = format!("plate:{}", u["id"].as_str().expect("id"));
+        let own: Vec<MeshBatch> = plates
+            .iter()
+            .filter(|b| b.label.starts_with(&format!("{label}/")))
+            .cloned()
+            .collect();
+        labels.push((label, own));
+    }
+    let (mark_sprites, mark_json) = mark_sprites(full, &objects, marks);
+    labels.extend(mark_sprites.iter().map(|s| {
+        (
+            s.label.clone(),
+            vec![s.batch_for_camera_world(&cam.world())],
+        )
+    }));
+    assert_eq!(labels.len(), web_cities.len() + shown_plates + marks.len());
+
+    let (fw, fh) = (f64::from(frame_px.0), f64::from(frame_px.1));
+    let (mut rois, mut boxes) = (Vec::new(), serde_json::Map::new());
+    for (label, own) in &labels {
+        let b = label_px_box(own, cam, frame_px);
+        // The label must be in the frame: a hidden one proves nothing.
+        let (ox, oy) = (b[2].min(fw) - b[0].max(0.0), b[3].min(fh) - b[1].max(0.0));
+        assert!(ox > 1.0 && oy > 1.0, "{label} in the frame: {b:?}");
+        report(&format!(
+            "WEB COMPARE label {label}: dist {} box {:.2},{:.2} .. {:.2},{:.2} ({:.2} x {:.2} px, visible {ox:.2} x {oy:.2})",
+            zoom.dist, b[0], b[1], b[2], b[3], b[2] - b[0], b[3] - b[1],
+        ));
+        boxes.insert(label.clone(), serde_json::json!(b));
+        let grow = |lo: f64, hi: f64, max: f64| {
+            let (mut lo, mut hi) = ((lo - ROI_PAD).floor(), (hi + ROI_PAD).ceil());
+            if hi - lo < ROI_MIN {
+                let c = (lo + hi) / 2.0;
+                lo = (c - ROI_MIN / 2.0).floor();
+                hi = lo + ROI_MIN;
+            }
+            (lo.max(0.0), hi.min(max))
+        };
+        let ((x0, x1), (y0, y1)) = (grow(b[0], b[2], fw), grow(b[1], b[3], fh));
+        rois.push(serde_json::json!({
+            "label": label, "x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0
+        }));
+    }
+    // Parts hidden by `SmallPartLod` over the zoom range, compared by
+    // `entry.ts` with the web `hiddenPartCount`.
+    let meshes = |b: &[MeshBatch]| {
+        b.iter()
+            .map(|b| b.label.split('/').next().unwrap_or("").to_owned())
+            .collect::<std::collections::HashSet<_>>()
+            .len()
+    };
+    let (all_units, all_cities) = (
+        meshes(&unit_batches(&objects.units)),
+        meshes(&city_batches(&objects.cities)),
+    );
+    let parts: Vec<serde_json::Value> = PART_LOD_DISTS
+        .iter()
+        .map(|&d| {
+            let c = small_part_cutoff(d, FOV_DEG, f64::from(zoom.css.1));
+            serde_json::json!({
+                "dist": d,
+                "units": all_units - meshes(&unit_batches_lod(&objects.units, c)),
+                "cities": all_cities - meshes(&city_batches_lod(&objects.cities, c)),
+            })
+        })
+        .collect();
+    report(&format!(
+        "WEB COMPARE hidden parts of {all_units} unit / {all_cities} city meshes: {}",
+        serde_json::Value::from(parts.clone())
+    ));
+    let mut json = serde_json::json!({
+        "cities": web_cities,
+        "units": web_units,
+        "hiddenParts": parts,
+        "frame": [zoom.css.0, zoom.css.1],
+        "zoomLimit": {
+            "out": zoom.zoom_out,
+            "target": [cam.target.0, cam.target.1],
+            "dist": zoom.dist,
+            "zoomLod": zoom.level.as_u8(),
+            "badgeLod": chips.lod_level().as_u8(),
+        },
+        "labelBoxes": boxes,
+        "roi": rois,
+    });
+    if marks.len() > 0 {
+        json["stack"] = serde_json::json!({
+            "visibleIds": web_units.iter().map(|u| u["id"].clone()).collect::<Vec<_>>(),
+            "badgeByRepId": pairs(&marks.stack),
+            "starvingRepIds": ids(&marks.starving),
+            "goldDeficitRepIds": ids(&marks.gold),
+        });
+        json["fields"] = mark_json;
+        json["hideTokens"] = zoom.hide_tokens.into();
+    }
+    report(&format!(
+        "WEB COMPARE zoom: dist {} zoomLod {:?} badgeLod {:?} buffer {}x{}",
+        zoom.dist,
+        zoom.level,
+        chips.lod_level(),
+        frame_px.0,
+        frame_px.1
+    ));
+
+    if drop {
+        let mut kinds = std::collections::HashSet::new();
+        for (label, own) in &mut labels {
+            let kind = label.split(':').next().unwrap_or("").to_owned();
+            if kinds.insert(kind) {
+                report(&format!("WEB COMPARE: negative test, {label} left out"));
+                own.clear();
+            }
+        }
+    }
+    if let Ok(prefix) = std::env::var("WEB_COMPARE_DROP_LABEL") {
+        let mut dropped = 0;
+        for (label, own) in labels.iter_mut().filter(|(l, _)| l.starts_with(&prefix)) {
+            report(&format!("WEB COMPARE: negative test, {label} left out"));
+            own.clear();
+            dropped += 1;
+        }
+        assert!(dropped > 0, "WEB_COMPARE_DROP_LABEL={prefix}: no label");
+    }
+    if let Ok(s) = std::env::var("WEB_COMPARE_LABEL_SCALE") {
+        let s: f64 = s.parse().expect("WEB_COMPARE_LABEL_SCALE");
+        report(&format!("WEB COMPARE: negative test, labels scaled by {s}"));
+        for (_, own) in labels.iter_mut().filter(|(_, own)| !own.is_empty()) {
+            scale_label(own, s);
+        }
+    }
+    batches.extend(labels.into_iter().flat_map(|(_, own)| own));
+    (batches, json)
 }

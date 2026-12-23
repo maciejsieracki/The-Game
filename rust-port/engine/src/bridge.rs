@@ -11,7 +11,8 @@ pub use civ_engine::domain::siege_battle_apply::{SiegeBattleErrorDto, SiegeBattl
 pub use civ_engine::StartGameParams;
 use civ_engine::{PlayableGame, PlayablePlayer, PlayableState, PositionDto};
 use civ_view_model::{
-    FieldPowerDto, FieldPowerQueryDto, HexYieldDto, UnitFieldPowerDto, UnitId as VmUnitId,
+    FieldPowerDto, FieldPowerQueryDto, HexYieldDto, UnitCardDto, UnitFieldPowerDto,
+    UnitId as VmUnitId,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -115,6 +116,15 @@ pub enum EngineCommand {
     /// no `StateChanged`, no session generation required. A hex off the map is rejected. Additive:
     /// `CONTRACT_VERSION` stays 1.
     GetTileYield { q: i32, r: i32 },
+    /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: the unit card (web `unitCardCombatFor` + `unitCardCombatDisplay`,
+    /// `main.ts:33134`, `game/unit-card-stats.ts:97` @ `07d2fbd72`) of one unit of the human seat. Answered with
+    /// `State` (unchanged state) plus `unitCard`; no `StateChanged`, no session generation required. A unit of the
+    /// active human seat gets its card; a foreign unit gets it only while the fog rule of the engine shows it to that
+    /// seat (fog off: every unit). An unknown id and a hidden foreign unit get the same rejection (`engine_rejected`,
+    /// one answer for both). A foreign unit without a map entry is in no visible hex, so with fog on it is hidden in
+    /// the same way; with fog off it is answered like any unit of the state. A unit of the active seat is always
+    /// answered (`units_visible_on_map` keeps the owner's units). Additive: `CONTRACT_VERSION` stays 1.
+    GetUnitCard { unit_id: u64 },
     /// R-RUSTPORT-P4-364-RENDER-FRAME-R1 (D-R3-1): static renderer map (`MapViewDto`, once per game).
     /// Requires `BridgeRequest.sessionGeneration`; answered with [`BridgeResult::RenderMap`] and NO
     /// [`BridgeEvent::StateChanged`]. The response echoes the exact generation; read-only.
@@ -771,6 +781,10 @@ pub struct BridgeResponse {
     /// a sibling field like `fieldPower`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tile_yield: Option<HexYieldDto>,
+    /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: answer of [`EngineCommand::GetUnitCard`] next to `result`
+    /// (`State`); a sibling field like `tileYield`. Absent for every other command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit_card: Option<UnitCardDto>,
 }
 
 /// Events produced by a successful mutating command.
@@ -947,6 +961,15 @@ pub trait EnginePort {
         ))
     }
 
+    /// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: [`EngineCommand::GetUnitCard`]: the unchanged state and the
+    /// unit card. Adapters without a game session reject it.
+    fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
+        let _ = unit_id;
+        Err(BridgeError::engine_rejected(
+            "get_unit_card: this adapter does not provide a game session",
+        ))
+    }
+
     /// Read the authoritative wizard catalog/settings. Test and mock adapters reject this rather than
     /// silently substituting fixture data.
     fn new_game_catalog(&mut self) -> Result<NewGameCatalogDto, BridgeError> {
@@ -1096,6 +1119,100 @@ fn field_power_for_units(
     Ok(query)
 }
 
+/// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: builder of the [`UnitCardDto`] answer of
+/// [`EngineCommand::GetUnitCard`] (web `unitCardCombatFor`, `main.ts:33134`, and `unitCardCombatDisplay`,
+/// `game/unit-card-stats.ts:97` @ `07d2fbd72`). The definition is the units.json record of the unit type (the lookup of
+/// [`field_power_for_units`]); the progress is the persisted unit state (`parametryBonusProc`, `battlesSurvived`, `hp`,
+/// `ruchLeft`, `ruch`).
+///
+/// Who may see a card: the units of the active human seat (web `ME()`,
+/// [`civ_engine::domain::playable::PlayableFogSession::active_seat`]) always. A foreign unit only while the engine's fog
+/// rule shows it to that seat: [`units_visible_on_map`] over [`current_visible`] with fog on (web `visibleUnitsList` =
+/// `unitsVisibleOnMap`, `main.ts:13431`, used as `fogOn ? visibleUnitsList(...) : units`, `main.ts:14452`); with fog off
+/// every unit is shown. The gate is the existing engine rule, not a second copy. An unknown id and a hidden foreign unit
+/// get the same rejection, so the answer does not reveal that a hidden unit exists. A foreign unit without a map entry
+/// is in no visible hex: with fog on it is hidden the same way, with fog off it is answered (web `units`).
+///
+/// DELIBERATE DEVIATION FROM WEB, NOT PARITY (decision D2 of dispatch round 2): on the web click path a foreign unit is
+/// not gated by fog. `main.ts:32384` takes the clicked hex from `pickMapTarget` (`main.ts:2184-2190`, no fog check),
+/// `main.ts:32671` takes `unitAtRepresentative(hit.q, hit.r, units, ...)` on the full unit list, and with no unit selected
+/// `main.ts:32713` calls `offerForeignUnitInteraction` (`main.ts:13308`) -> `onInfo` `inspectForeignUnit` (`main.ts:13322`,
+/// `main.ts:7073`) -> `buildUnitContextPanelMessage` (`main.ts:6993`) without a visibility check. So the web shows the card
+/// of a foreign unit standing in fog after a click; this port rejects it.
+fn unit_card_for_unit(
+    state: &EngineState,
+    fog: &civ_engine::domain::playable::PlayableFogSession,
+    unit_id: u64,
+) -> Result<UnitCardDto, BridgeError> {
+    use civ_engine::data::units_combat::parse_units;
+    use civ_engine::domain::combat::unit_building_bonuses::UnitBuildingProgress;
+    use civ_engine::domain::dto_bridge::fog_inputs_of;
+    use civ_engine::domain::playable_movement::{ruch_jednostki_from_state, ruch_mapa_from_state};
+    use civ_engine::domain::terrain::visibility::fog_view::current_visible;
+    use civ_engine::domain::terrain::visibility::units_visible_on_map;
+    use civ_engine::domain::unit_card::{unit_card_dto, UnitCardBases, UnitCardRuntime};
+
+    let unavailable = move || {
+        BridgeError::engine_rejected(format!("get_unit_card: unit {unit_id} is not available"))
+    };
+    let records = parse_units()
+        .map_err(|e| BridgeError::internal(format!("get_unit_card: units.json: {e}")))?;
+    let seat = fog.active_seat;
+    let unit = state
+        .units
+        .iter()
+        .find(|u| u.id.get() == unit_id)
+        .ok_or_else(unavailable)?;
+    let ruch = ruch_jednostki_from_state(state);
+    let rj = ruch
+        .iter()
+        .find(|rj| rj.id == unit_id.to_string())
+        .ok_or_else(unavailable)?;
+    if fog.fog_on {
+        let me = i64::try_from(seat.get())
+            .map_err(|_| BridgeError::internal("get_unit_card: seat id out of range"))?;
+        let map = ruch_mapa_from_state(state);
+        let visible = current_visible(state, &map, &fog_inputs_of(fog, seat));
+        if units_visible_on_map(std::slice::from_ref(rj), &visible, Some(me)).is_empty() {
+            return Err(unavailable());
+        }
+    }
+    let type_id = rj.type_id.clone().ok_or_else(|| {
+        BridgeError::engine_rejected(format!("get_unit_card: unit {unit_id} has no unit type"))
+    })?;
+    let record = records
+        .iter()
+        .find(|r| r.jednostka == type_id)
+        .ok_or_else(|| {
+            BridgeError::engine_rejected(format!("get_unit_card: unknown unit type {type_id}"))
+        })?;
+    let economy = state.economy.units.get(&unit_id);
+    // The armour progress (`pancerzBonusProc`) is not in the persisted state: `None` marks it as unknown (a gap).
+    let progress = UnitBuildingProgress {
+        pancerz_bonus_proc: None,
+        parametry_bonus_proc: economy.and_then(|u| u.parametry_bonus_proc),
+    };
+    let runtime = UnitCardRuntime {
+        hp: economy.and_then(|u| u.hp),
+        ruch_left: unit.movement.get(),
+        ruch_max: unit.movement_max.get(),
+    };
+    let vm_id = VmUnitId::try_new(unit_id).map_err(|_| {
+        BridgeError::engine_rejected(format!("get_unit_card: unit id {unit_id} is out of range"))
+    })?;
+    let card = unit_card_dto(
+        vm_id,
+        &type_id,
+        &UnitCardBases::from_record(record),
+        Some(&progress),
+        economy.and_then(|u| u.battles_survived),
+        runtime,
+    );
+    civ_view_model::validate_unit_card(&card)
+        .map_err(|e| BridgeError::internal(format!("get_unit_card: {e:?}")))?;
+    Ok(card)
+}
+
 /// R-CLAUDE-TILE-YIELD-A2-20261222: builder of the [`HexYieldDto`] answer of [`EngineCommand::GetTileYield`]
 /// (`domain::tile_yield_view::tile_yield_view`, web `hexContextTooltip.ts` `fullTileYield`/`yieldParts`).
 /// The hex `(q, r)` is the engine `PositionDto(x = q, y = r)` (contract 1.4); coordinates that do not fit
@@ -1230,6 +1347,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1253,6 +1371,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1276,6 +1395,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1294,6 +1414,26 @@ where
                     new_game_catalog: None,
                     field_power: Some(field_power),
                     tile_yield: None,
+                    unit_card: None,
+                },
+                events: Vec::new(),
+            });
+        }
+        if let EngineCommand::GetUnitCard { unit_id } = &command {
+            // Read-only query: no `StateChanged` event; the state in `result` is unchanged.
+            let (state, unit_card) = self.adapter.unit_card(*unit_id)?;
+            return Ok(BridgeDispatch {
+                response: BridgeResponse {
+                    contract_version: CONTRACT_VERSION,
+                    request_id,
+                    result: BridgeResult::State { state },
+                    session_generation: self.session_generation,
+                    siege_battle: None,
+                    save_game: None,
+                    new_game_catalog: None,
+                    field_power: None,
+                    tile_yield: None,
+                    unit_card: Some(unit_card),
                 },
                 events: Vec::new(),
             });
@@ -1312,6 +1452,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: Some(tile_yield),
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1428,6 +1569,7 @@ where
                     new_game_catalog: Some(catalog),
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1446,6 +1588,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events: Vec::new(),
             });
@@ -1475,6 +1618,7 @@ where
                     new_game_catalog: None,
                     field_power: None,
                     tile_yield: None,
+                    unit_card: None,
                 },
                 events,
             });
@@ -1507,6 +1651,7 @@ where
             new_game_catalog: None,
             field_power: None,
             tile_yield: None,
+            unit_card: None,
         };
         let events = if matches!(command, EngineCommand::GetState) {
             Vec::new()
@@ -1658,6 +1803,9 @@ impl EnginePort for CivEngineAdapter {
             EngineCommand::GetTileYield { q, r } => {
                 self.tile_yield(q, r)?;
             }
+            EngineCommand::GetUnitCard { unit_id } => {
+                self.unit_card(unit_id)?;
+            }
             EngineCommand::GetRenderMap => {
                 self.render_map()?;
             }
@@ -1710,6 +1858,11 @@ impl EnginePort for CivEngineAdapter {
     ) -> Result<(EngineState, FieldPowerQueryDto), BridgeError> {
         let power = field_power_for_units(self.game.state(), unit_ids)?;
         Ok((self.game.state().clone(), power))
+    }
+
+    fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
+        let card = unit_card_for_unit(self.game.state(), self.game.fog_session(), unit_id)?;
+        Ok((self.game.state().clone(), card))
     }
 
     fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
@@ -1886,6 +2039,9 @@ impl EnginePort for MockEngineAdapter {
             EngineCommand::GetTileYield { q, r } => {
                 return self.tile_yield(q, r).map(|(state, _)| state);
             }
+            EngineCommand::GetUnitCard { unit_id } => {
+                return self.unit_card(unit_id).map(|(state, _)| state);
+            }
             EngineCommand::GetRenderMap => {
                 return self.render_map().map(|_| self.state.clone());
             }
@@ -1925,6 +2081,15 @@ impl EnginePort for MockEngineAdapter {
         })?;
         let power = field_power_for_units(game.state(), unit_ids)?;
         Ok((self.state.clone(), power))
+    }
+
+    fn unit_card(&mut self, unit_id: u64) -> Result<(EngineState, UnitCardDto), BridgeError> {
+        self.calls.push(EngineCommand::GetUnitCard { unit_id });
+        let game = self.game.as_ref().ok_or_else(|| {
+            BridgeError::engine_rejected("get_unit_card: mock adapter has no game session")
+        })?;
+        let card = unit_card_for_unit(game.state(), game.fog_session(), unit_id)?;
+        Ok((self.state.clone(), card))
     }
 
     fn tile_yield(&mut self, q: i32, r: i32) -> Result<(EngineState, HexYieldDto), BridgeError> {
@@ -2221,5 +2386,268 @@ mod field_power_scaling_tests {
 
         state.params.difficulty = "bogus".to_owned();
         assert!(field_power_for_units(&state, &[id]).is_err());
+    }
+}
+
+/// R-CLAUDE-R3D-D3-KARTA-JEDNOSTKI-DTO-20261223: the unit card answer on a real session (`CivEngineAdapter`).
+#[cfg(test)]
+mod unit_card_bridge_tests {
+    use super::*;
+    use civ_engine::domain::playable::PlayableFogSession;
+    use civ_view_model::{UnitCardBadgesDto, GAP_PANCERZ_BONUS_PROC};
+
+    fn start_unit(state: &EngineState) -> u64 {
+        state.units[0].id.get()
+    }
+
+    /// The card of `state` as the adapter's session sees it (its fog session, read-only).
+    fn card_of(
+        state: &EngineState,
+        adapter: &CivEngineAdapter,
+        id: u64,
+    ) -> Result<UnitCardDto, BridgeError> {
+        unit_card_for_unit(state, adapter.fog_session(), id)
+    }
+
+    /// A map tile that the active seat does not see (the fog rule of the engine, the same call the gate uses).
+    fn hidden_tile_for_active_seat(state: &EngineState, fog: &PlayableFogSession) -> PositionDto {
+        use civ_engine::domain::playable_movement::{klucz_of, ruch_mapa_from_state};
+        use civ_engine::domain::terrain::visibility::fog_view::current_visible;
+        let map = ruch_mapa_from_state(state);
+        let visible = current_visible(
+            state,
+            &map,
+            &civ_engine::domain::dto_bridge::fog_inputs_of(fog, fog.active_seat),
+        );
+        state
+            .map
+            .tiles
+            .iter()
+            .map(|t| t.position)
+            .find(|p| !visible.contains(&klucz_of(*p)))
+            .expect("fixture map has a hex outside the seat's sight")
+    }
+
+    /// A map tile that the active seat sees (the start hex of its sight, the same call the gate uses).
+    fn visible_tile_for_active_seat(state: &EngineState, fog: &PlayableFogSession) -> PositionDto {
+        use civ_engine::domain::playable_movement::{klucz_of, ruch_mapa_from_state};
+        use civ_engine::domain::terrain::visibility::fog_view::current_visible;
+        let map = ruch_mapa_from_state(state);
+        let visible = current_visible(
+            state,
+            &map,
+            &civ_engine::domain::dto_bridge::fog_inputs_of(fog, fog.active_seat),
+        );
+        state
+            .map
+            .tiles
+            .iter()
+            .map(|t| t.position)
+            .find(|p| visible.contains(&klucz_of(*p)))
+            .expect("fixture map has a hex inside the seat's sight")
+    }
+
+    /// The start Wojownik of the fixture map without progress: the web card (`unitCardCombatDisplay` of the pin, the
+    /// vector "bez-premii" of `engine/tests/unit_card_web_vectors.rs`). Only the armour progress is a gap.
+    #[test]
+    fn start_unit_card_is_the_web_card_of_a_plain_wojownik() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let state = adapter.state().clone();
+        let id = start_unit(&state);
+        let card = card_of(&state, &adapter, id).expect("card");
+        assert_eq!(card.unit_type, "Wojownik");
+        assert_eq!(card.combat.atak_base, 4.0);
+        assert_eq!(card.combat.atak_effective, 4.0);
+        assert_eq!(card.combat.hp_max_effective, 22.0);
+        assert_eq!(card.combat.weapon_damage_effective, 4.0);
+        assert_eq!(card.combat.ranged_damage_mult, 1.0);
+        assert_eq!(
+            card.vitals.hp, card.vitals.hp_max,
+            "no hp field: full health"
+        );
+        assert_eq!(
+            card.vitals.rng, 0.0,
+            "web zasieg: no Zasięg key in units.json"
+        );
+        assert_eq!(
+            card.badges,
+            UnitCardBadgesDto {
+                soft_path: 0,
+                armor_path: 0,
+                veteran_stars: 0
+            }
+        );
+        assert_eq!(card.gaps, vec![GAP_PANCERZ_BONUS_PROC.to_owned()]);
+    }
+
+    /// Persisted progress feeds the card like the web vector "budynki+weteran" (parametry 20, battlesSurvived 2).
+    #[test]
+    fn persisted_progress_changes_the_card_like_the_web_vector() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        let entry = state.economy.units.entry(id).or_default();
+        entry.parametry_bonus_proc = Some(20.0);
+        entry.battles_survived = Some(2.0);
+        let card = card_of(&state, &adapter, id).expect("card");
+        assert_eq!(card.combat.atak_effective, 5.4);
+        assert_eq!(card.combat.hp_max_effective, 29.7);
+        assert_eq!(card.combat.weapon_damage_effective, 4.6, "veteran only");
+        assert_eq!(card.combat.piercing_effective, 1.2, "veteran only");
+        assert_eq!(card.combat.charge_bonus_effective, 2.7);
+        assert_eq!(card.badges.veteran_stars, 2);
+    }
+
+    /// `hp` is clamped to `[0, hpMaxEffective]`, as `syncRuntimeUnitHpState` does on the web.
+    #[test]
+    fn hp_is_clamped_to_the_effective_maximum() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        for (stored, expected) in [(Some(9999.0), 22.0), (Some(-3.0), 0.0), (Some(10.0), 10.0)] {
+            state.economy.units.entry(id).or_default().hp = stored;
+            let card = card_of(&state, &adapter, id).expect("card");
+            assert_eq!(card.vitals.hp, expected, "stored hp {stored:?}");
+        }
+    }
+
+    /// A foreign unit on a hex the active seat does not see is rejected with the SAME answer as an unknown id, so the
+    /// rejection does not reveal that the hidden unit exists (web: a hidden unit has no token, `unitsVisibleOnMap`).
+    #[test]
+    fn hidden_foreign_and_unknown_units_get_the_same_rejection() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        // The SAME id, but no such unit in the state: the answer echoes the requested id, so only the id is equal.
+        let mut without = state.clone();
+        without.units.remove(0);
+        let unknown = card_of(&without, &adapter, id).expect_err("unknown id");
+        assert!(
+            unknown.to_string().contains("is not available"),
+            "{unknown}"
+        );
+
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        state.units[0].position = hidden_tile_for_active_seat(&state, &fog);
+        let hidden = card_of(&state, &adapter, id).expect_err("hidden foreign unit");
+        assert_eq!(
+            hidden.to_string(),
+            unknown.to_string(),
+            "same answer as unknown"
+        );
+    }
+
+    /// A unit without a map entry is in no visible hex: a foreign one is hidden with fog on and gets the same rejection
+    /// as an unknown id. The same unit of the active seat is still answered (`units_visible_on_map` keeps the owner's
+    /// units), and with fog off a foreign one is answered (web `units`).
+    #[test]
+    fn unit_without_a_map_entry_is_hidden_with_fog_when_foreign() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        assert!(fog.fog_on, "fixture fog is on");
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        let mut without = state.clone();
+        without.units.remove(0);
+        let unknown = card_of(&without, &adapter, id).expect_err("unknown id");
+
+        state.units[0].position = PositionDto::new(9_000, 9_000);
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        let foreign = card_of(&state, &adapter, id).expect_err("foreign unit off the map");
+        assert_eq!(
+            foreign.to_string(),
+            unknown.to_string(),
+            "same answer as unknown"
+        );
+
+        state.units[0].owner_id = fog.active_seat;
+        assert!(
+            card_of(&state, &adapter, id).is_ok(),
+            "own unit is answered off the map"
+        );
+
+        let mut fog_off = fog.clone();
+        fog_off.fog_on = false;
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        assert!(
+            unit_card_for_unit(&state, &fog_off, id).is_ok(),
+            "fog off: every unit is answered"
+        );
+    }
+
+    /// A foreign unit on a hex the active seat sees is answered like the web card (`unitsVisibleOnMap` shows it).
+    #[test]
+    fn visible_foreign_unit_gets_its_card() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog = adapter.fog_session().clone();
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        state.units[0].position = visible_tile_for_active_seat(&state, &fog);
+        let card = card_of(&state, &adapter, id).expect("visible foreign unit");
+        assert_eq!(card.unit_type, "Wojownik");
+        assert_eq!(card.combat.atak_base, 4.0);
+    }
+
+    /// With fog off every unit is shown (web `fogOn ? visibleUnitsList(...) : units`), so a hidden foreign unit is answered.
+    #[test]
+    fn fog_off_answers_a_foreign_unit_like_the_web_unit_list() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let mut fog = adapter.fog_session().clone();
+        fog.fog_on = false;
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        state.units[0].position =
+            hidden_tile_for_active_seat(&state, &adapter.fog_session().clone());
+        assert!(unit_card_for_unit(&state, &fog, id).is_ok());
+    }
+
+    /// The owner of a card is the ACTIVE human seat (web `isMe`/`ME()`), not the id 1. With seat 2 active, a unit of seat 2
+    /// on a hex that seat 2 does not see is its own card; the same unit is hidden to seat 1.
+    #[test]
+    fn owner_of_the_card_is_the_active_human_seat() {
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let fog_seat1 = adapter.fog_session().clone();
+        let mut fog_seat2 = fog_seat1.clone();
+        fog_seat2.active_seat = civ_engine::domain::PlayerId::new(2);
+        let mut state = adapter.state().clone();
+        let id = start_unit(&state);
+        state.units[0].owner_id = civ_engine::domain::PlayerId::new(2);
+        state.units[0].position = hidden_tile_for_active_seat(&state, &fog_seat1);
+
+        assert!(
+            unit_card_for_unit(&state, &fog_seat2, id).is_ok(),
+            "seat 2 owns the unit"
+        );
+        let as_seat1 =
+            unit_card_for_unit(&state, &fog_seat1, id).expect_err("seat 1 does not own it");
+        assert!(
+            as_seat1.to_string().contains("is not available"),
+            "{as_seat1}"
+        );
+    }
+
+    /// Wire kind and field names of the command and the answer (camelCase, like the front types).
+    #[test]
+    fn get_unit_card_wire_shape() {
+        let command: EngineCommand =
+            serde_json::from_str(r#"{"kind":"get_unit_card","unit_id":7}"#).expect("wire");
+        assert_eq!(command, EngineCommand::GetUnitCard { unit_id: 7 });
+
+        let adapter = CivEngineAdapter::with_fixture_map();
+        let state = adapter.state().clone();
+        let id = start_unit(&state);
+        let card = card_of(&state, &adapter, id).expect("card");
+        let v = serde_json::to_value(&card).expect("json");
+        assert_eq!(v["unitId"], serde_json::json!(id));
+        assert_eq!(v["unitType"], "Wojownik");
+        assert!(v["combat"]["hpMaxEffective"].is_number());
+        assert!(v["combat"]["weaponDamageEffective"].is_number());
+        assert!(v["combat"]["rangedDamageMult"].is_number());
+        assert_eq!(v["vitals"]["mov"], v["vitals"]["ruchMax"]);
+        assert!(v["badges"]["armorPath"].is_number());
+        assert_eq!(v["gaps"], serde_json::json!(["pancerzBonusProc"]));
     }
 }

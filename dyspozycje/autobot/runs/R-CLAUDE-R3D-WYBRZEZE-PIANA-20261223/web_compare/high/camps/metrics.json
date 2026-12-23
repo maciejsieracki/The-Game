@@ -1,0 +1,66 @@
+{
+  "full": {
+    "pixels": 256000,
+    "mae": 0.7487252604166666,
+    "rmse": 3.369401799961431,
+    "badPct": 0.03203125,
+    "ssim": 0.9807880402069162,
+    "windows": 4000,
+    "partialWindows": 0
+  },
+  "masked": {
+    "pixels": 255999,
+    "mae": 0.7486461535657041,
+    "rmse": 3.369150032973016,
+    "badPct": 0.032031375122559075,
+    "ssim": 0.9807883828528613,
+    "windows": 4000,
+    "partialWindows": 1
+  },
+  "maskedPct": 0.000390625,
+  "thresholds": {
+    "maeMax": 8,
+    "badPctMax": 12,
+    "ssimMin": 0.9
+  },
+  "framePass": true,
+  "roi": [
+    {
+      "h": 55,
+      "label": "camp@10,8",
+      "w": 54,
+      "x": 277,
+      "y": 223,
+      "masked": {
+        "pixels": 2970,
+        "mae": 2.060381593714927,
+        "rmse": 5.409431842805016,
+        "badPct": 0.03367003367003367,
+        "ssim": 0.9720992509743603,
+        "windows": 36,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 45,
+      "label": "camp@12,5",
+      "w": 46,
+      "x": 310,
+      "y": 112,
+      "masked": {
+        "pixels": 2070,
+        "mae": 2.210950080515298,
+        "rmse": 5.902945578745926,
+        "badPct": 0.04830917874396135,
+        "ssim": 0.9682393025987358,
+        "windows": 25,
+        "partialWindows": 0
+      },
+      "pass": true
+    }
+  ],
+  "roiMissing": false,
+  "roiPass": true,
+  "pass": true
+}

@@ -1,12 +1,12 @@
 //! R-CLAUDE-MAPGEN-PODLACZENIE-A-20261220: mapa sesji pochodzi z przeniesionego `generate_map`
 //! (web `generujSwiat`, pin `07d2fbd72`: `gra/src/map/generator.ts:837-851`), nie z placeholdera LCG.
 
-use civ_engine::domain::map_generator::{GenOpts, GeneratedMap, Terrain, WorldType};
+use civ_engine::domain::map_generator::{GeneratedMap, Terrain, WorldType};
 use civ_engine::domain::mapgen::cluster_mass::find_best_player_start_hex;
 use civ_engine::domain::mapgen::params::menu_label_to_dims;
 use civ_engine::domain::playable_map_gen::{
     generate_session_map, playable_terrain_of, session_generated_map, session_map_dimensions,
-    world_type_of, SESSION_MAP_GENERATOR_FAITHFUL,
+    world_type_of, SESSION_MAP_GENERATOR_CURRENT,
 };
 use civ_engine::{PlayableGame, PlayableTerrain, PositionDto, StartGameParams};
 
@@ -19,16 +19,11 @@ fn params(map_size: &str, seed: u32) -> StartGameParams {
 }
 
 /// Session map source after R-CLAUDE-SESJA-MAPA-A-20261222: the faithful web generator
-/// (`mapgen::generate::generate`), default generator options.
+/// (`mapgen::generate::generate`), untouched wizard settings (web `genOpts` of `doStartGame`).
 fn faithful(map_size: &str, world_type_id: &str, seed: u32) -> GeneratedMap {
-    session_generated_map(
-        map_size,
-        world_type_id,
-        seed,
-        &GenOpts::default(),
-        SESSION_MAP_GENERATOR_FAITHFUL,
-    )
-    .expect("session_generated_map")
+    let mut p = params(map_size, seed);
+    p.world_type_id = world_type_id.to_owned();
+    session_generated_map(&p, SESSION_MAP_GENERATOR_CURRENT).expect("session_generated_map")
 }
 
 #[test]
