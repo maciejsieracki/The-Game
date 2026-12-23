@@ -43,3 +43,11 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU D5 (2026-12-23, przed rundą 2) — rozstrzygnięcia techniczne, R-PROC §10
+Rozstrzyga dział D5; orkiestrator dostaje informację w meldunku.
+- D1 (K1): wspólna wersja 1.88 przyjęta (wymuszają ją zależności zewnętrzne src-tauri: darling, plist, time, icu_*). Przypięcie ordered-float 5.4.0 w src-tauri/Cargo.lock przyjęte.
+- D2 (K2): wariant (a). Allowlista rozszerzona o src-tauri/src/render_payload.rs i src-tauri/src/gpu3d/mod.rs, wyłącznie trzy miejsca manual_is_multiple_of (282, 399; 471), zamiana na is_multiple_of bez zmiany zachowania. Lint włączył się przez podniesienie rust-version, więc należy do tematu. Sprawdź też clippy src-tauri dokładnie tymi komendami, których używają rust-lint.yml i tauri-windows-check.yml (cechy domyślne i gpu3d) oraz testy src-tauri dotyczące render_payload i gpu3d, które da się uruchomić bez GPU.
+- D3: kod testów silnika niekompilujący się na 1.88 (tests/p6_forced_war_g2.rs:151, E0716) zostaje poza bramką MSRV; bramka obejmuje kod biblioteki i bridge_contract. Zapisz to jawnie w msrv.yml i w raporcie.
+- D4: przypięcie ordered-float ma być chronione: strażnik lub job MSRV z --features gpu3d musi czerwienić, gdy ktoś podniesie tę paczkę ponad wersję zgodną z 1.88. Pokaż to mutacją.
+- D5: K7 robi dział po pushu, nie jest zarzutem. Nowe commity wyłącznie z „Co-Authored-By: Claude <noreply@anthropic.com>”; istniejących nie przepisujemy.
