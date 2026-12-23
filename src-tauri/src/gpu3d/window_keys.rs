@@ -1,4 +1,4 @@
-//! Space, Escape and N pressed in the 3D window
+//! Space, Escape, N, 1 and 2 pressed in the 3D window
 //! (R-CLAUDE-R3D-D2-KLAWISZE-SKOKU-OKNO-3D-20261223).
 //!
 //! The web has one `keydown` listener for the whole page (`main.ts:43908-44040`
@@ -7,6 +7,9 @@
 //!
 //! `input.js` -> command `gpu3d_input` -> [`MapKey::route`] -> event
 //! [`KEY_EVENT`] -> `frontend-v2/src/controller/mapWindowKeys.ts`.
+//!
+//! 1 and 2 answer the choice "city or unit?" that a click on the map opened
+//! in `main` ([`super::city_pick`]); without it they do nothing there.
 //!
 //! The event leaves the command handler, not the render thread: a key pressed
 //! while a turn is ending reaches `main` before its end of turn is over and is
@@ -31,7 +34,8 @@ pub struct MapKey {
 
 impl MapKey {
     /// The key of one `gpu3d_input` call; `None` = not a key for `main`.
-    /// `input.js` adds `code` and `repeat` only to Space, Escape and N.
+    /// `input.js` adds `code` and `repeat` only to Space, Escape, N, 1
+    /// and 2.
     #[must_use]
     pub fn from_payload(sender: &str, input: &serde_json::Value) -> Option<Self> {
         if sender != WINDOW_LABEL || input["kind"] != "keyDown" {

@@ -4,10 +4,11 @@
 //! Port of the canvas `mousedown` / `mouseup` handlers (`main.ts:32213-32216`,
 //! `:32352-32719`): [`ClickTracker`] tells a click from a drag, [`click_order`]
 //! walks the branches of the handler in their order and gives the engine
-//! command of the branch that applies. Branches that only open a web dialog
-//! (city panel, attack choice, declaration of war, foreign city / unit) or
-//! show a hint give no command: the window has neither. The full list of
-//! branches is in `tabela-klik.md` of the topic run.
+//! command of the branch that applies. An own city with units asks `main` for
+//! the choice "city or unit?" ([`super::city_pick`]). Branches that only open
+//! another web dialog (city panel, attack choice, declaration of war, foreign
+//! city / unit) or show a hint give no command: the window has neither. The
+//! full list of branches is in `tabela-klik.md` of the topic run.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -18,7 +19,7 @@ use civ_engine::domain::pathfinding::can_unit_occupy_city_hex;
 use civ_engine::domain::pathfinding::ruch_jednostek::{
     compute_path, hex_distance, path_cost, RuchJednostka,
 };
-use civ_engine::domain::playable::{PlayableFogSession, PlayableState};
+use civ_engine::domain::playable::{PlayableCity, PlayableFogSession, PlayableState};
 use civ_engine::domain::playable_movement::{
     klucz_of, occupied_for_move, player_stack_at, ruch_jednostki_from_state,
     unit_with_planning_stack_ruch, PlayableMoveModel,
@@ -33,9 +34,10 @@ use civ_renderer::pick::hex::HexCoord;
 use civ_view_model::FogState;
 
 use super::camera::{CameraRig, WindowInput};
+use super::city_pick::CityPick;
 use super::plate_pick::map_target;
 use super::scene::SessionScene;
-use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
+use crate::bridge::{BridgeRequest, BridgeResult, CivEngineAdapter, EngineBridge, EngineCommand};
 
 /// `HEX_NEIGHBORS` (`units/setup.ts:595-602`): the order breaks cost ties.
 const HEX_NEIGHBORS: [(i32, i32); 6] = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)];
@@ -89,8 +91,22 @@ impl ClickTracker {
     }
 }
 
-/// What a click did to the engine.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What a click means for the engine.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ClickOrder<'a> {
+    Command(Box<EngineCommand>),
+    /// `showCityUnitPick` (`main.ts:32607-32633`).
+    CityPick {
+        city: &'a PlayableCity,
+        /// The own units in the city.
+        unit_ids: Vec<u64>,
+        /// Their representative.
+        unit_id: u64,
+    },
+}
+
+/// What a click did.
+#[derive(Clone, Debug, PartialEq)]
 pub enum ClickEffect {
     /// No command, or a command the engine refused: the state is as before.
     None,
@@ -99,20 +115,25 @@ pub enum ClickEffect {
         /// A unit moved, so the glide starts (`isAnimating`).
         moved: bool,
     },
+    /// The player has to choose between the city and its units.
+    CityPick(Box<CityPick>),
 }
 
 /// Runs a click against the engine of `scene` under one engine lock, so the
-/// decision and its (at most one) command see the same state.
+/// decision and its (at most one) command see the same state. `pick_id` is
+/// the number of the choice this click may open.
 ///
 /// # Errors
 ///
-/// When the scene was not built or the engine lock is poisoned. A refused
-/// command is no error: the web shows a hint and changes nothing.
+/// When the scene was not built, the engine lock is poisoned or the engine
+/// gives no values for the choice. A refused command is no error: the web
+/// shows a hint and changes nothing.
 pub fn run_click(
     scene: &SessionScene,
     engine: &std::sync::Mutex<EngineBridge<CivEngineAdapter>>,
     rig: &CameraRig,
     click: MapClick,
+    pick_id: u64,
 ) -> Result<ClickEffect, String> {
     let Some(camera) = rig.pick_camera() else {
         return Ok(ClickEffect::None);
@@ -142,8 +163,31 @@ pub fn run_click(
         hit,
         click.drag,
     );
-    let Some(command) = order else {
-        return Ok(ClickEffect::None);
+    let command = match order {
+        None => return Ok(ClickEffect::None),
+        Some(ClickOrder::Command(command)) => *command,
+        Some(ClickOrder::CityPick {
+            city,
+            unit_ids,
+            unit_id,
+        }) => {
+            let (city, generation) = (city.clone(), scene.generation());
+            let number = (pick_id, generation, adapter.state().turn);
+            // The shown frame may be older than the state.
+            let get = EngineCommand::GetRenderFrame {
+                seat: None,
+                ui: None,
+            };
+            let get =
+                BridgeRequest::new("gpu3d-city-pick", get).with_session_generation(generation);
+            let answer = engine.handle(get).map_err(|e| e.message)?;
+            let BridgeResult::RenderFrame { frame } = answer.response.result else {
+                return Err("city pick: no render frame".to_owned());
+            };
+            let pick = CityPick::new(number, &city, unit_ids, unit_id, &frame.0)
+                .ok_or_else(|| "city pick: a unit is missing in the frame".to_owned())?;
+            return Ok(ClickEffect::CityPick(Box::new(pick)));
+        }
     };
     let moves = |e: &EngineBridge<CivEngineAdapter>| e.adapter().last_player_move().map(|m| m.seq);
     let before = moves(&engine);
@@ -171,16 +215,16 @@ fn hex_visible(scene: &SessionScene, hex: HexCoord) -> bool {
     !frame.viewer.fog_active || frame.fog.state.get(index) == Some(&FogState::Visible)
 }
 
-/// The command of the `mouseup` handler (`main.ts:32361-32719`) for a click
+/// The order of the `mouseup` handler (`main.ts:32361-32719`) for a click
 /// on `hit` (`None` = off the map); `None` = the branch changes no state.
 #[must_use]
-pub fn click_order(
-    state: &PlayableState,
+pub fn click_order<'a>(
+    state: &'a PlayableState,
     fog: &PlayableFogSession,
     visible: &dyn Fn(HexCoord) -> bool,
     hit: Option<HexCoord>,
     drag: bool,
-) -> Option<EngineCommand> {
+) -> Option<ClickOrder<'a>> {
     let me = fog.active_seat;
     // `foundCityMode`: on from the start of the game until the first city,
     // the player cannot leave it (`exitBuildMode`, `:16526-16532`).
@@ -191,23 +235,31 @@ pub fn click_order(
     let hit = match hit {
         Some(hit) => hit,
         None if founding => return None,
-        None => return deselect(state),
+        None => return deselect(state).map(command_order),
     };
     if founding {
-        return found_city(fog, me, hit);
+        return found_city(fog, me, hit).map(command_order);
     }
     let board = Board::new(state, me, visible);
     let city = state
         .cities
         .iter()
         .find(|c| klucz_of(c.position) == (hit.q, hit.r));
-    match city {
-        Some(city) if city.owner_id == me => board.own_unit_selected()?.march(hit, None),
+    let command = match city {
+        Some(city) if city.owner_id == me => match board.own_unit_selected() {
+            Some(selected) => selected.march(hit, None),
+            None => return board.city_pick(city, hit),
+        },
         Some(city) => board
             .own_unit_selected()?
             .foreign_city(hit, state.oblegane.contains(&city.id)),
         None => board.open_hex(hit),
-    }
+    };
+    command.map(command_order)
+}
+
+fn command_order<'a>(command: EngineCommand) -> ClickOrder<'a> {
+    ClickOrder::Command(Box::new(command))
 }
 
 /// `clearPlayerUnitSelection()`; nothing selected = nothing to do.
@@ -322,6 +374,22 @@ impl<'a> Board<'a> {
         diplomacy
             .relation(self.me, PlayerId::new(owner))
             .is_some_and(is_relation_at_war)
+    }
+
+    /// Own city, nothing selected (`:32606-32636`): the choice between the
+    /// city and `visibleStackOnHex`. An empty city opens its panel in the
+    /// web; `main` has none yet, so nothing.
+    fn city_pick<'s>(&self, city: &'s PlayableCity, hit: HexCoord) -> Option<ClickOrder<'s>> {
+        let stack: Vec<&RuchJednostka> = self
+            .units
+            .iter()
+            .filter(|u| (u.q, u.r) == (hit.q, hit.r) && self.mine(u) && !u.in_garnizon)
+            .collect();
+        Some(ClickOrder::CityPick {
+            city,
+            unit_id: unit_id(strongest(&stack)?)?,
+            unit_ids: stack.into_iter().filter_map(unit_id).collect(),
+        })
     }
 
     /// A hex without a city (`:32671-32718`).
@@ -479,14 +547,15 @@ mod tests {
     use serde_json::{json, Value};
 
     use crate::bridge::BridgeResponse;
+    use crate::gpu3d::city_pick::{answer, FromMain, ToMain};
     use crate::gpu3d::pacing::{FramePlan, LoopCmd, LoopState};
     use crate::gpu3d::runtime::{
         handle_cmd, test_battle, test_draw_is_fresh, test_move_anim, test_open_battle,
-        test_reload_world, test_scene, test_world, tick_frame, LoopStats, World,
+        test_reload_world, test_scene, test_to_main, test_world, tick_frame, LoopStats, World,
     };
     use crate::gpu3d::surface::SurfacePhase;
     use crate::gpu3d::window_keys::MapKey;
-    use crate::gpu3d::{parse_input, Gpu3dHandle, SurfaceSlot, WINDOW_LABEL};
+    use crate::gpu3d::{parse_input, Gpu3dHandle, SurfaceSlot, UI_WINDOW_LABEL, WINDOW_LABEL};
 
     type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
 
@@ -600,12 +669,15 @@ mod tests {
             rig.set_founding(scene.awaiting_first_city().expect("engine"));
             let mut state = LoopState::new(size.0, size.1);
             state.frame_ready();
+            let stats = LoopStats::default();
+            let mut world = test_world(scene);
+            test_to_main(&mut world, &stats.city_pick);
             Self {
                 engine,
                 handle: Gpu3dHandle {
                     tx: Mutex::new(tx),
                     join: Mutex::new(None),
-                    stats: Arc::new(Mutex::new(LoopStats::default())),
+                    stats: Arc::new(Mutex::new(stats)),
                     surface: Mutex::new(SurfaceSlot {
                         phase: SurfacePhase::default(),
                         start: None,
@@ -614,7 +686,7 @@ mod tests {
                 rx,
                 state,
                 rig,
-                world: test_world(scene),
+                world,
                 dpr,
                 now: 0.0,
             }
@@ -763,6 +835,21 @@ mod tests {
             self.state.frame_ready();
             self.gesture("click");
             self.frame()
+        }
+
+        /// What the loop sends to `main`.
+        fn events(&mut self) -> Vec<Value> {
+            let events = test_to_main(&mut self.world, &self.handle.stats().city_pick);
+            let json = |e: &ToMain| serde_json::to_value(e).expect("event");
+            events.iter().map(json).collect()
+        }
+
+        /// `main` answers through the command; the window that comes to front.
+        fn answer(&self, payload: &Value) -> Option<&'static str> {
+            assert_eq!(FromMain::from_payload(WINDOW_LABEL, payload), None);
+            assert!(parse_input(WINDOW_LABEL, payload.clone()).is_err());
+            let from_main = FromMain::from_payload(UI_WINDOW_LABEL, payload);
+            answer(&self.handle.stats().city_pick, from_main.expect("answer"))
         }
 
         fn gliding(&self) -> bool {
@@ -1214,5 +1301,209 @@ mod tests {
         w.gesture("click");
         w.frame();
         assert_eq!(w.selected(), Some(WARRIOR), "after the battle");
+    }
+
+    /// `testdata/city-pick.json`: the node test `cityPick.test.mjs` gives
+    /// `open` to the real `main.ts` and checks that it answers `shown` and
+    /// `closed`.
+    fn city_pick_fixture() -> Value {
+        serde_json::from_str(include_str!("testdata/city-pick.json")).expect("fixture")
+    }
+
+    /// The first thing a player does: found the capital by a click and click
+    /// it again. The units of the start stand in it and nothing is selected.
+    /// The choice of the unit selects it, the next click marches.
+    #[test]
+    fn click_on_the_new_capital_offers_the_starting_units() {
+        let want = city_pick_fixture();
+        for dpr in [1.0, 1.5] {
+            let engine = new_engine();
+            let params = Default::default();
+            let r = send(&engine, EngineCommand::CreateSession { params });
+            let generation = r.session_generation.expect("generation");
+            let mut w = Window::open(engine, generation, dpr);
+            assert!(reloaded(w.click(ROME)));
+            assert_eq!(w.events(), [] as [Value; 0], "founding");
+            let before = w.read(PlayableState::clone);
+            assert_eq!(w.click(ROME), FramePlan::Present, "@{dpr}");
+            // The number of the session is the only value of the test run.
+            let mut open = want["open"].clone();
+            open["pick"]["sessionGeneration"] = json!(generation);
+            assert_eq!(w.events(), [open], "@{dpr}");
+            assert!(before == w.read(PlayableState::clone), "only a question");
+
+            assert_eq!(w.answer(&want["shown"]), Some(UI_WINDOW_LABEL));
+            assert_eq!(w.answer(&want["closed"]), Some(WINDOW_LABEL));
+            let unit = want["open"]["pick"]["unitId"].as_u64().expect("unit");
+            w.select(unit);
+            let b = (128, 62);
+            assert!(reloaded(w.click(b)));
+            assert_eq!((w.unit_at(unit), w.selected()), (b, Some(unit)));
+            assert_eq!(w.events(), [] as [Value; 0]);
+        }
+    }
+
+    /// The values are those of the whole stack in the engine at the moment
+    /// of the click, not of the shown frame.
+    #[test]
+    fn city_pick_carries_the_values_of_the_stack() {
+        let mut save = save();
+        no_movement(&mut save, WARRIOR);
+        *save
+            .pointer_mut("/playable/state/cities/0/population")
+            .expect("population") = json!(4);
+        save["playable"]["state"]["economy"]["units"]["2"]["hp"] = json!(1.0);
+        let mut w = Window::load(&save, 1.0);
+        let pick = |w: &mut Window| {
+            w.click(ROME);
+            let events = w.events();
+            assert_eq!(events.len(), 1, "{events:?}");
+            events[0]["pick"].clone()
+        };
+        let got = pick(&mut w);
+        let frame = test_scene(&w.world).last_frame().expect("frame");
+        let max = |id: u64| {
+            let unit = frame.units.iter().find(|u| u.id.get() == id);
+            unit.and_then(|u| u.hp_max).expect("hp")
+        };
+        let hp = (max(SCOUT) + 1.0) / (max(SCOUT) + max(WARRIOR)) * 100.0;
+        assert_eq!(got["unitHealthPercent"], json!(hp));
+        assert_eq!(got["cityPopulation"], 4);
+        assert_eq!(
+            (&got["unitId"], &got["unitIds"]),
+            (&json!(2), &json!([1, 2]))
+        );
+        let ruch = |id: u64| w.read(|s| s.units[usize::try_from(id - 1).unwrap()].movement_max);
+        let most = ruch(SCOUT).get().max(ruch(WARRIOR).get());
+        assert_eq!(got["unitRuchLeft"], 0.0);
+        assert_eq!(got["unitRuchMax"], most);
+
+        // The scout has come in; the window has not drawn it yet.
+        place(&mut save, &[(SCOUT, (127, 62))]);
+        let mut w = Window::load(&save, 1.0);
+        for cmd in [
+            EngineCommand::SelectUnit { unit_id: SCOUT },
+            EngineCommand::MoveUnit {
+                unit_id: SCOUT,
+                destination: PositionDto::new(126, 63),
+                attack_unit_id: None,
+            },
+            EngineCommand::ClearSelection,
+        ] {
+            send(&w.engine, cmd);
+        }
+        w.aim(ROME);
+        w.gesture("click");
+        w.drain();
+        let shown = &test_scene(&w.world).last_frame().expect("frame").units[0];
+        assert_eq!((shown.hex.q, shown.hex.r), (127, 62), "the old picture");
+        let events = w.events();
+        assert_eq!(events[0]["pick"]["unitIds"], json!([1, 2]));
+        assert_eq!(events[0]["pick"]["unitHealthPercent"], json!(hp));
+    }
+
+    /// Under the choice the mouse does nothing on the map (the backdrop of
+    /// the web window) and a click only cancels; the keys pan the map.
+    #[test]
+    fn open_city_pick_keeps_the_mouse_off_the_map() {
+        let mut w = Window::load(&save(), 1.0);
+        let number = |events: &[Value], kind: &str| {
+            assert_eq!((events.len(), &events[0]["kind"]), (1, &json!(kind)));
+            let id = if kind == "open" {
+                &events[0]["pick"]["id"]
+            } else {
+                &events[0]["id"]
+            };
+            id.as_u64().expect("id")
+        };
+        w.click(ROME);
+        let first = number(&w.events(), "open");
+        let camera = w.rig.focus_state();
+        w.page(&json!({ "kind": "wheel", "x": 400, "y": 250, "deltaY": 100 }));
+        for (kind, x) in [("mouseDown", 100), ("mouseMove", 300), ("mouseMove", 350)] {
+            w.page(&json!({ "kind": kind, "button": 0, "x": x, "y": 100 }));
+        }
+        w.page(&json!({ "kind": "mouseUp" }));
+        assert_eq!(w.frame(), FramePlan::Present);
+        assert_eq!(w.rig.focus_state(), camera, "wheel and drag");
+        // No badge under the cursor, wherever it is.
+        for y in (0..500).step_by(10) {
+            w.page(&json!({ "kind": "mouseMove", "x": 400, "y": y }));
+        }
+        assert_eq!(w.frame(), FramePlan::Present, "hover");
+        for button in ["right", "middle"] {
+            w.gesture(button);
+            w.frame();
+        }
+        assert_eq!(w.events(), [] as [Value; 0], "still open");
+        w.page(&json!({ "kind": "keyDown", "key": "d" }));
+        w.frame();
+        w.page(&json!({ "kind": "keyUp", "key": "d" }));
+        w.frame();
+        assert_ne!(w.rig.focus_state(), camera, "the key pans");
+
+        // An empty hex, a hex with a march target, the city: only a cancel.
+        let before = w.read(PlayableState::clone);
+        w.click((128, 62));
+        assert_eq!(number(&w.events(), "close"), first);
+        assert!(before == w.read(PlayableState::clone));
+        w.click(ROME);
+        let second = number(&w.events(), "open");
+        assert_ne!(first, second);
+        // Late answers about the first choice.
+        for late in [
+            json!({ "kind": "cityPickShown", "id": first }),
+            json!({ "kind": "cityPickClosed", "id": first, "focusMap": true }),
+        ] {
+            assert_eq!(w.answer(&late), None);
+        }
+        w.click(ROME);
+        assert_eq!(number(&w.events(), "close"), second);
+        // Refused by `main`: no window moves, the map is free again.
+        w.click(ROME);
+        let third = number(&w.events(), "open");
+        let refused = json!({ "kind": "cityPickClosed", "id": third, "focusMap": false });
+        assert_eq!(w.answer(&refused), None);
+        w.click(ROME);
+        assert_eq!(number(&w.events(), "open"), third + 1);
+    }
+
+    /// No question: an empty city, a selected unit (it marches), the open
+    /// city panel, a unit on the move, a drag, a picture of a replaced game.
+    #[test]
+    fn city_pick_needs_units_in_an_own_city_and_nothing_selected() {
+        const NONE: [Value; 0] = [];
+        let out = (128, 60);
+        let mut w = Window::with(&[(SCOUT, out), (WARRIOR, out)]);
+        w.refuses(ROME, "empty city");
+        assert_eq!(w.events(), NONE);
+        let mut w = Window::with(&[(WARRIOR, (127, 62))]);
+        w.select(WARRIOR);
+        assert!(reloaded(w.click(ROME)));
+        assert!(w.gliding());
+        w.handle.send(LoopCmd::Input(WindowInput::KeyDown {
+            key: "Escape".into(),
+        }));
+        w.click(ROME);
+        assert_eq!((w.selected(), w.events()), (None, NONE.to_vec()), "a glide");
+        w.end_glide();
+        w.rig.apply(&WindowInput::SaveFocus);
+        w.click(ROME);
+        assert_eq!(w.events(), NONE, "city panel");
+        w.rig.apply(&WindowInput::RestoreFocus);
+        w.aim(ROME);
+        w.gesture("drag");
+        w.frame();
+        assert_eq!(w.events(), NONE, "drag");
+        w.click(ROME);
+        assert_eq!(w.events().len(), 1, "now it asks");
+
+        let mut w = Window::load(&save(), 1.0);
+        let save_text = save().to_string();
+        send(&w.engine, EngineCommand::LoadGame { save: save_text });
+        w.aim(ROME);
+        w.gesture("click");
+        w.drain();
+        assert_eq!(w.events(), NONE, "a click on the old picture");
     }
 }
