@@ -55,3 +55,6 @@ Operator → Evaluator → Obrona (gdy zarzuty) → Final Control → push rust-
 - MODEL + EFFORT: Operator rundy 1 — opus/low (wykonane). Evaluator, Obrona i Final Control — haiku/low; dyspozycja właściciela przekazana przez orkiestratora: prace nie-3D idą na haiku na wszystkich etapach.
 - Dwa wcześniejsze przebiegi Evaluatora zatrzymane przez dział przed werdyktem (zmiana ścieżki, potem modelu); nie powstał żaden raport, runda i ID bez zmian.
 - GOAL, kryteria i allowlista bez zmian.
+
+## KOREKTA 2026-12-23 (runda 1, przed oceną Evaluatora)
+- EFFORT: Evaluator, Obrona i Final Control — haiku/HIGH (korekta orkiestratora; zastępuje haiku/low z dopisku wyżej). Przebieg Evaluatora na haiku/low zatrzymany przed werdyktem, bez raportu; runda i ID bez zmian.
