@@ -1,0 +1,204 @@
+# RAPORT — R-CLAUDE-D5-CI-WINDOWS-ODCZYT-20261223
+
+Runda 2 (Operator). Wynik odczytu K1–K5 z oznaczeniem stanu (SHA) przy każdym wyniku.
+Wszystkie godziny w UTC. Odczyt GitHub wyłącznie przez `gh api` (GET), bez rerunów i bez pushów.
+
+## Stany i odniesienia (legenda)
+
+| Oznaczenie | SHA | Co to jest |
+|---|---|---|
+| **S-tip** | `4a0c6d4dc` | Tip `origin/rust-port-wip/civ3-claude-20261220` w odczycie 2026-12-23 11:11:17Z (`git fetch` w tej rundzie). Commit: `dispatch: MIASTA-ROZMIAR RUNDA 3`. |
+| **S-fix** | `9f0fa1973` | Naprawa WORK-TAX-ZERO (`js_max0` zamiast `max(0.0)` w `rust-port/engine/src/domain/work_tax.rs`, plus test `-0.0`). Jest przodkiem S-tip (sprawdzone `git merge-base --is-ancestor`). |
+| **S-cargo-default** | `dcd8d41cc` (src-tauri = `e6bc726a2`) | Gałąź tematu po Obronie r1. Różnica `e6bc726a2..dcd8d41cc` to wyłącznie 3 pliki w `runs/` tematu, więc drzewo `src-tauri` jest identyczne z `e6bc726a2`. |
+| **S-gpu** | `03d5c365d` | Drzewo, na którym zmierzono FAIL `--features gpu3d` na Windows (kopia `git archive`). |
+
+## Wynik w skrócie
+
+- **K1.** Żaden z 5 ostatnich zakończonych przebiegów z zakończonym wynikiem Windows nie obejmuje naprawy S-fix. Przebieg z naprawą (51305519683, `ead7da9fe`) został anulowany w 42 min, bez wyniku końcowego Windows. Przebieg 51313722316 (`f4e4568f0`, zawiera S-fix) jest w toku, w chwili odczytu ok. 21 min od startu joba Windows.
+- **K2.** Czerwień jest wspólna dla Linux i Windows. W ostatnim przebiegu z zakończonymi obydwoma jobami (51279417140, `5f44dc5ba`) wyniki testów są identyczne: 4846 ok, 1 FAILED, 2 ignored na obu systemach. Jedyny FAILED to `edge_tax_for_work_amount_bitexact`. Przyczyna: znak zera w podatku pracy (`civ-engine`), `w={"f":"-0"} r={"f":"-0"} got=-0.0 exp=0.0`.
+- **K3.** Ostatni przebieg `tauri-windows.yml` to 50624195667 na `659faae09` (2026-12-20). Od tego czasu w `src-tauri` zmieniło się 351 plików (drzewa, `659faae09`→S-tip). Plik workflow się nie zmienił, a push na wip go nie uruchamia.
+- **K4.** `cargo check` z domyślnymi features dla `x86_64-pc-windows-msvc` przeszedł na S-cargo-default (wynik FC r1, bez zachowanego logu) oraz na czystym targecie dla S-gpu (wynik Operatora r1, log zachowany). `--features gpu3d` na S-gpu kończy się FAIL: 10 błędów w `wgpu-hal` (dx12). Na S-tip cargo nie uruchomiono.
+- **K5.** Rekomendacje w sekcji K5. Żadne uruchomienie CI ani zmiana workflow nie zostały wykonane.
+
+---
+
+## K1 — rust-engine, job Windows: 5 ostatnich zakończonych przebiegów na wip
+
+Źródło: `gh api repos/maciejsieracki/The-Game/actions/workflows/362189042/runs?branch=rust-port-wip%2Fciv3-claude-20261220` oraz `.../runs/<id>/jobs`. Logi: `.../actions/jobs/<id>/logs`, liczone skryptem z sekcji K2. Zawarcie S-fix: `gh api repos/.../compare/9f0fa1973...<SHA>` i `git merge-base --is-ancestor`.
+
+Pięć ostatnich zakończonych (status `completed`) przebiegów, od najnowszego:
+
+| Run | SHA (head) | Start → koniec UTC (run) | Job Windows (id), wynik, czas | Krok i testy z logu Windows | Job Linux (id), wynik | Zawiera S-fix |
+|---|---|---|---|---|---|---|
+| 51305519683 | `ead7da9fe` | 10:07:34 → 10:50:34, `cancelled` | 158491127638, `cancelled`, 10:07:42 → 10:50:23 (42 min 41 s). Przerwany w kroku „All engine targets”. | Przed anulowaniem: **3817 ok, 0 FAILED**, `edge_tax_for_work_amount_bitexact ... ok`. Brak wyniku końcowego. | 158491127950, `cancelled`, 10:07:46 → 10:50:33, przerwany w „Benchmark profile compile”. Przed anulowaniem: 4845 ok, 0 FAILED, 2 ignored. | **tak** (S-fix jest przodkiem `ead7da9fe`, compare `ahead`) |
+| 51293765484 | `374e39ca8` | 09:06:10 → 10:07:41, `cancelled` | 158451284038, `cancelled`, 09:06:14 → 10:07:40 (61 min 26 s). Przerwany w „All engine targets”. | Przed anulowaniem: 4642 ok, **1 FAILED** (`edge_tax_for_work_amount_bitexact`), 2 ignored. | 158451283335, `failure`, 09:06:16 → 09:49:59, krok „All engine targets”, exit 101. Wynik: 4847 ok, **1 FAILED** (`edge_tax...`), 2 ignored. | nie (`diverged`, behind 2) |
+| 51279417140 | `5f44dc5ba` | 07:47:08 → 08:40:22, `failure` | 158403135171, `failure`, 07:47:11 → 08:33:39 (46 min 28 s). Krok „All engine targets”, exit 1. | 4846 ok, **1 FAILED** (`edge_tax...`), 2 ignored. | 158403135279, `failure`, 07:47:16 → 08:40:22 (53 min 06 s). Krok „All engine targets”, exit 101. Wynik: 4846 ok, **1 FAILED** (`edge_tax...`), 2 ignored. | nie (`diverged`, behind 2) |
+| 51204577778 | `f668ff23a` | 00:06:25 → 00:50:17, `failure` | 158155870167, `failure`, 00:06:43 → 00:50:16 (43 min 33 s). Krok „All engine targets”. | 4845 ok, **1 FAILED** (`edge_tax...`), 2 ignored. | 158155870633, `failure`, 00:06:58 → 00:45:49 (38 min 51 s). Wynik: 4845 ok, **1 FAILED** (`edge_tax...`), 2 ignored. | nie (behind 87) |
+| 51201926534 | `00da6cc8b` | 23:51:27 → 00:06:41, `cancelled` | 158146875918, `cancelled`, 23:51:30 → 00:06:31 (14 min 59 s). Przerwany w „All engine targets”. | Przed anulowaniem: 11 ok, bez wyniku testów. | 158146876458, `cancelled`, 23:51:34 → 00:06:40. Przed anulowaniem: 64 ok, 0 FAILED. | nie (behind 98) |
+
+Poza tabelą, dla porządku: 51102995567 (`d25b58ca1`, failure) zawiera dwa czerwone testy, w tym `tauri_shell_wires_the_same_command_and_event_contract` (bridge_contract.rs:1522). Ten test wystąpił tylko tutaj, co potwierdził Evaluator r1 w logu 157802887367. Operator r2 nie mierzył tego przebiegu ponownie.
+
+**Przebieg w toku (stan S-tip odniesiony do najnowszego przebiegu):**
+
+| Run | SHA (head) | Stan w odczycie 11:11:17Z | Joby |
+|---|---|---|---|
+| 51313722316 | `f4e4568f0` (przodek S-tip, zawiera S-fix) | `in_progress`, start 10:50:18 | civ-i18n: success. Windows 158519376291: `in_progress` od 10:50:36 (ok. 21 min). Linux 158519376328: `in_progress` od 10:50:41. |
+
+Wnioski K1 (stan S-tip / S-fix):
+1. **Naprawa S-fix nie ma zakończonego wyniku na Windows.** Przebieg 51305519683 z S-fix został anulowany o 10:50 UTC przez nowszy push. Przed anulowaniem Windows miał 3817 ok i 0 FAILED, a `edge_tax_for_work_amount_bitexact` przeszedł. Nie jest to dowód pełnego przebiegu.
+2. Ostatni przebieg z zakończonymi obydwoma jobami to 51279417140 (`5f44dc5ba`). Nie zawiera S-fix, a edge_tax na nim pada na obu systemach.
+3. Na Windows 3 z 4 przebiegów z testami pokazują `edge_tax_for_work_amount_bitexact` jako FAILED (51293765484, 51279417140, 51204577778). Czwarty (51305519683) został przerwany przed końcem.
+4. Dla S-tip nie ma osobnego przebiegu `rust-engine`. Między `f4e4568f0` a `4a0c6d4dc` nie zmienił się żaden plik w `rust-port/engine/**`, `rust-port/i18n/**` ani w `rust-engine.yml` (sprawdzone `git diff --name-only`), więc kod engine na S-tip jest taki sam jak w `f4e4568f0`. Wynik 51313722316 na Windows dotyczy więc kodu engine S-tip.
+5. Czas joba Windows: 43–75 min w ostatnich przebiegach z testami. Limit joba `rust-engine.yml`: `timeout-minutes: 90` (linia 29).
+
+---
+
+## K2 — różnice Linux/Windows w ostatnim wspólnym przebiegu
+
+Ostatni przebieg z zakończonymi obydwoma jobami testów: **51279417140, SHA `5f44dc5ba`** (Windows 158403135171, Linux 158403135279).
+
+Metoda (odtwarzalna, skrypt w scratchpadzie `/tmp/claude-0/s/978716030049/scratchpad/k2-r2/k2.py`, uruchomiony `python3 -I`):
+1. Z pliku logu usunięty BOM, końce linii CR i prefiks czasu `YYYY-MM-DDTHH:MM:SS.nnnnnnnZ `.
+2. Wystąpienia wyników: linie `^test (.+) \.\.\. (ok|FAILED|ignored)\b`.
+3. Sumy: linie `^test result: ... N passed; N failed; N ignored`.
+4. Unikalne nazwy = unikalne pary (nazwa, status), bo każda nazwa ma jeden status.
+
+| Pomiar | Windows 158403135171 | Linux 158403135279 |
+|---|---|---|
+| ok | 4846 | 4846 |
+| FAILED | 1 | 1 |
+| ignored | 2 | 2 |
+| wystąpienia wyników (ok+FAILED+ignored) | 4849 | 4849 |
+| sumy `test result:` (passed / failed / ignored) | 4846 / 1 / 2 | 4846 / 1 / 2 |
+| unikalne nazwy testów (= unikalne pary nazwa+status) | **4674** | **4674** |
+
+Porównanie:
+- Nazwy testów tylko na Windows: 0. Tylko na Linux: 0.
+- Pary nazwa+status tylko na Windows: 0. Tylko na Linux: 0. Różnice statusu: 0.
+- Jedyny FAILED na obu systemach: `edge_tax_for_work_amount_bitexact` (`tests/p6_repin_d_work_tax_edge.rs:40:9`).
+
+Uwaga o liczbach z raportu Operatora r1: liczba **4673** z tamtego raportu odnosi się do pary `f668ff23a` (51204577778, Windows 158155870167 i Linux 158155870633), a nie do `5f44dc5ba`. Ponowny pomiar tej pary: 4845 ok, 1 FAILED, 2 ignored, 4848 wystąpień, **4673** unikalne nazwy, zero różnic nazw i statusów. Liczba 4828 z raportu r1 była błędna.
+
+**Czerwień jest wspólna dla Linux i Windows, nie tylko Windows.** Job Linux „Public parity, tests, clippy and benchmarks” pada na tym samym teście w przebiegach `5f44dc5ba` (51279417140), `374e39ca8` (51293765484) i `f668ff23a` (51204577778). Przyczyna (wg logu Windows 158403135171, linia po panic): `w={"f":"-0"} r={"f":"-0"} got=-0.0 exp=0.0`. To znak zera w podatku pracy w `civ-engine`. Naprawa S-fix tę przyczynę usuwa.
+
+---
+
+## K3 — tauri-windows.yml: ostatni przebieg i zmiany od niego
+
+**Ostatni przebieg:** 50624195667, `workflow_dispatch`, branch wip, SHA `659faae09`, `success`. Start 2026-12-20 12:19:05Z (zweryfikowane w API), koniec 12:42:52Z (wg odczytu FC r1). Dwa inne przebiegi tego workflow (`dca614185`, `78d494c7a`) są z 2026-09 na gałęzi `autobot/real24-staging`.
+
+**Stan workflow (S-tip):**
+- Plik `.github/workflows/tauri-windows.yml` ma ten sam blob `b2f7af8e7` na `659faae09` i na S-tip, czyli się nie zmienił.
+- Wyzwalacze: `workflow_dispatch` oraz `push` tylko na `autobot/real24-staging` przy zmianie `src-tauri/**` lub samego pliku. Push na wip go nie uruchamia.
+- `timeout-minutes: 30` (linia 23). Krok budowy: `cargo tauri build --bundles msi,nsis --ci` (linia 62), **bez `--features`**.
+
+**Zmiany `src-tauri` (porównanie drzew, nie zakres commitów):**
+
+| Porównanie | Liczba plików | Uwaga |
+|---|---|---|
+| `659faae09` → `03d5c365d` | 347 | Drzewa. |
+| `659faae09` → `be1bb4e2b` | 347 | Drzewa. |
+| `659faae09` → S-tip `4a0c6d4dc` | **351** | Drzewa. |
+
+Rozkład dla `659faae09` → S-tip (wg odczytu FC r1, suma zgodna z 351): `frontend-v2/src` 198, `frontend-v2/tools` 128, `src-tauri/src/gpu3d` 12, `frontend-v2/public` 2, pojedyncze pliki 11 (`src/lib.rs`, `src/settings.rs`, `src/render_payload.rs`, `src/render_payload_fog_tests.rs`, `frontend-v2/package.json`, `frontend-v2/package-lock.json`, `frontend-v2/README.md`, `frontend-v2/.gitignore`, `capabilities/map3d.json`, `Cargo.toml`, `Cargo.lock`).
+
+**Pliki wpływające na build Windows (S-tip względem `659faae09`, zweryfikowane `git diff --numstat`):**
+- `src-tauri/Cargo.toml`: +19/−0. `[features] default = []`, `gpu3d = ["dep:civ-renderer", "dep:pollster"]`, path-deps `civ-view-model` i `civ-i18n` (linie 24–25), `[profile.dev.package.civ-engine] opt-level = 2` (linia 39). Sekcji `[target.*]` brak.
+- `src-tauri/Cargo.lock`: +770/−19 (taka sama liczba na `659faae09`→`03d5c365d` i na `659faae09`→S-tip; lock nie zmienił się po `03d5c365d`).
+- `src-tauri/frontend-v2/package.json`: +14/−3.
+- `src-tauri/capabilities/map3d.json`: +7/−0.
+- `src-tauri/tauri.conf.json`: bez zmian. `bundle.resources` i `externalBin` puste. Ikony `icons/icon.png` i `icons/icon.ico` są w repo.
+
+**Hipotezy (niepotwierdzone):**
+- **H1.** Zmiany `frontend-v2` (`package.json` +14/−3, `npm ci` i `beforeBuildCommand` = `npm run build`) oraz nowe zależności Cargo mogą wpłynąć na build Windows. Potwierdzenie wymaga przebiegu `tauri-windows.yml` na S-tip. Na Linuksie `npm ci --ignore-scripts` i `npm run build` przeszły (raport r1, bez odczytu CI Windows).
+- **H2.** `capabilities/map3d.json` odnosi się do okna `map3d`, które istnieje tylko z feature `gpu3d`. W buildzie domyślnym to nie powinno szkodzić. Nie zweryfikowano bundlem.
+- **H3 (potwierdzone pokryciem CI, nie hipoteza).** Zmiany w `src-tauri/src/gpu3d` nie wchodzą do buildu `tauri-windows`, bo ten build nie włącza `gpu3d`.
+
+---
+
+## K4 — statyczna kontrola ryzyk Windows w src-tauri i cargo check
+
+### 4a. Kontrola statyczna
+
+Wykonana na S-tip (`git grep` na obiekcie, bez checkoutu). Dla S-gpu wynik ten sam dla linii `cfg`.
+
+- **`cfg` związane z platformą w `src-tauri/src`:**
+  - `gpu3d/mod.rs:203` `#[cfg(target_os = "linux")]` (atrybut, funkcja `make_instance`).
+  - `gpu3d/mod.rs:208` `#[cfg(not(target_os = "linux"))]` (atrybut, ta sama funkcja).
+  - `gpu3d/mod.rs:531` `cfg!(target_os = "linux")` (makro, przekazywane jako wartość bool do `surface::deferred`, nie jest atrybutem).
+  - `main.rs:1` `#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]`. To ustalenie nowe względem raportu r1. Wpływa na podsystem okna w buildzie release na Windows; nie wpływa na `cargo check`. Obecne też na S-gpu (`git show 03d5c365d:src-tauri/src/main.rs`).
+  - `cfg(unix)` i `cfg(windows)`: brak.
+  - Moduł `gpu3d` jest za `#[cfg(feature = "gpu3d")]` w `lib.rs:10`.
+- **Zależności tylko dla Linux:** brak sekcji `[target.*]` w `src-tauri/Cargo.toml`. Brak `libc`, `nix`, `std::os::unix` (wg r1 i FC r1).
+- **Ścieżki z `/`:** literał `"/tmp/x"` w testach `gpu3d/mod.rs:751–752` (za feature `gpu3d`). W `render_payload.rs` ścieżka składana przez `join("frontend-v2/src/rendering/fixtures")` w teście (wg r1 i FC r1). Brak ręcznego dzielenia po `/`.
+- **Zasoby z `tauri.conf.json`:** `icons/icon.png` i `icons/icon.ico` istnieją w repo. `frontendDist = frontend-v2/dist` generuje `npm run build`.
+
+### 4b. cargo check dla x86_64-pc-windows-msvc
+
+| Stan | Polecenie i warunki | Wynik | Źródło |
+|---|---|---|---|
+| **S-cargo-default** (src-tauri = `e6bc726a2`) | `cargo check --locked --target x86_64-pc-windows-msvc`, domyślne features, czysty target | **PASS**, EXIT 0, `Finished dev profile in 5m 55s` (real 5m55s, user 4m14s), 195 Compiling, 91 Checking, 0 errors, 2 warnings (`civ-desktop@0.1.0: GNU compiler is not supported for this target`, artefakt cc-rs na hoście Linux). | Wynik FC r1. Log nie został zachowany w scratchpadzie, więc **nie odtworzono go w r2**. |
+| **S-gpu** (`03d5c365d`, kopia `git archive` z `locales/`, `rust-port/`, `src-tauri/`, placeholder `frontend-v2/dist/index.html`) | j.w., czysty target, `CARGO_BUILD_JOBS=2` | **PASS**, EXIT 0, `Finished dev profile in 2m 21s`, 194 Compiling, 92 Checking, **0 errors**. Czas: real 2m21.137s, user 3m20.937s, sys 23.497s. Log: `/tmp/claude-0/s/978716030049/scratchpad/obrona-check-default-cleantarget.log`. | Obrona r1, log zweryfikowany w r2. |
+| **S-gpu, ciepły cache** | j.w. | `Finished dev profile in 3.03s`, tylko 3 linie `Checking` (civ-client, civ-i18n, civ-desktop), EXIT 0. Log: `/tmp/claude-0/s/978716030049/scratchpad/d5-odczyt-logs/check-win.log`. | **Nie jest dowodem świeżego stanu.** Ciepły cache z prywatnego `CARGO_TARGET_DIR` wcześniejszych przebiegów tej rundy 1; katalog został usunięty po bramce. Wynik 3.03 s nie zastępuje czystego checku. |
+| **S-gpu** z `--features gpu3d` | j.w., `--features gpu3d` | **FAIL**, EXIT 101, `error: could not compile wgpu-hal (lib) due to 10 previous errors`. Log: `/tmp/claude-0/s/978716030049/scratchpad/d5-odczyt-logs/check-win-gpu3d.log`. | Log zweryfikowany w r2. |
+| **S-tip** `4a0c6d4dc` | j.w. | **NIE WYKONANO** w tej rundzie (koszt na wspólnych 4 rdzeniach, zakres tematu). | — |
+
+### 4c. Błąd `--features gpu3d` (S-gpu, 03d5c365d) — szczegóły z logu
+
+10 błędów kompilacji `wgpu-hal-30.0.2` w `src/dx12/suballocation.rs`:
+- E0308 (1), `mismatched types`: główne miejsce `suballocation.rs:83:71`.
+- E0277 `&ID3D12Heap: Param<ID3D12Heap, InterfaceType>` (6 błędów), miejsca główne i powiązane: `suballocation.rs:299:32`, `306:17`, `338:32`, `345:17`, `377:32`, `384:17`.
+- E0277 `ResourceCategory: From<&D3D12_RESOURCE_DESC>` (3 błędy), w tym powiązane miejsca w tych samych liniach.
+- Łącznie 7 unikalnych lokalizacji w `suballocation.rs`: **83:71, 299:32, 306:17, 338:32, 345:17, 377:32, 384:17**. Linia 305 nie występuje w logu.
+
+Błąd dotyczy backendu dx12, czyli tylko targetu Windows. Żaden job CI nie kompiluje `src-tauri` z `gpu3d`.
+
+**Hipoteza H4 (niepotwierdzona):** rozjazd wersji crate `windows` w `Cargo.lock` (zweryfikowane w locku S-tip): `gpu-allocator 0.28.0` zależy od `windows 0.61.3`, a `wgpu-hal 30.0.2` od `windows 0.62.2`. W locku są `windows-core 0.61.2` i `0.62.2`. Błędy dotyczą typów z crate 0.61 używanych przez wgpu-hal 0.62. Przyczyna nie jest potwierdzona: nie wykonano `cargo tree -i windows-core` ani próby ze zmienionym lockiem (zmiana zależności jest poza zakresem tematu).
+
+### 4d. Stan S-tip względem cargo
+
+- Cargo na S-tip nie wykonano. Różnice względem S-cargo-default i S-gpu są w `src-tauri` (351 plików od `659faae09`, w tym `lib.rs`, `settings.rs`, `render_payload*.rs`, `gpu3d/runtime.rs` i `gpu3d/scene.rs`).
+- Zmiany `gpu3d` między `03d5c365d` a S-tip: `src-tauri/src/gpu3d` ma **548 wstawień i 4 usunięcia** (465+2− w `runtime.rs`, 83+2− w `scene.rs`). Ta różnica jest taka sama dla `03d5c365d..be1bb4e2b` i dla `03d5c365d..4a0c6d4dc`, bo między `be1bb4e2b` a S-tip w `gpu3d` nie ma zmian (sprawdzone `git diff --numstat`).
+
+---
+
+## K5 — wnioski i rekomendacja (bez wykonywania)
+
+**Co CI na Windows sprawdza na S-tip, a czego nie (stan 11:11Z):**
+- **Sprawdzane:** `rust-engine` (job „Native Windows parity”): testy, clippy, benchmarki, fmt partiami. Uruchamiany pushem tylko przy zmianach `rust-port/engine/**`, `rust-port/i18n/**` lub `rust-engine.yml`. Dla S-tip wynik istnieje dopiero z 51313722316 (w toku).
+- **Nie sprawdzane na wip:** cargo check/test/clippy `src-tauri` na Windows (brak joba); bundle MSI/NSIS (tylko `tauri-windows.yml`, który na wip nie startuje przez push); feature `gpu3d` (nie kompiluje się na Windows wg 4c, nie jest w CI); `rust-renderer` (tylko `ubuntu-latest`); `frontend-v2` (tylko `ubuntu-latest`).
+- **Jedyny dowód bundla Windows** to 50624195667 z 2026-12-20 na `659faae09`, sprzed 351 zmienionych plików w `src-tauri`.
+
+**Rekomendacje (decyzje orkiestratora, nie wykonano):**
+1. **Odczytać wynik 51313722316, Windows 158519376291**, po zakończeniu joba. Zielony wynik zamyka dowód S-fix na Windows dla kodu engine S-tip (K1, pkt 4). Czerwony oznacza nowy defekt; wtedy log trzeba zgłosić z jego SHA, a nie przypisywać do poprzednich przebiegów.
+2. **Rozważyć jednorazowy `workflow_dispatch` `tauri-windows.yml` na S-tip** (timeout 30 min w pliku; na `659faae09` ok. 24 min). Daje dowód bundla dla aktualnego kodu (H1, H2). Uruchomienie to decyzja orkiestratora.
+3. **Rozważyć lekką stałą kontrolę** `cargo check --locked` dla `src-tauri` (domyślne features) na `windows-latest` na wip. Wymaga zmiany `rust-engine.yml` lub nowego joba, więc decyzja orkiestratora. Koszt: 2m21s zegarowo na czystym targecie (S-gpu, Obrona r1).
+4. **`gpu3d` na Windows: DECISION_REQUIRED**, jeśli feature ma wejść na Windows. Wymaga ujednolicenia wersji crate `windows` w `Cargo.lock` (zmiana zależności, decyzja produktowa). Do tego czasu traktować `gpu3d` na Windows jako nieobsługiwane.
+5. **Budżet czasu joba Windows:** krok testów 34–60 min przy limicie 90 min (`rust-engine.yml:29`). Przy kolejnych testach monitorować.
+
+---
+
+## Korekty względem raportu Operatora r1 (`10-operator-r1.md`)
+
+| Punkt r1 | Poprawka w r2 |
+|---|---|
+| K1: „5 ostatnich” zawierało 51102995567 i pomijało 51305519683. W chwili odczytu r1 (10:40Z) 51305519683 był jeszcze w toku, więc pominięcie było zgodne z odczytem, ale w odczycie r2 (11:11Z) jest już zakończony (`cancelled`) i powinien wejść do listy. | Pięć ostatnich zakończonych w odczycie r2 to 51305519683, 51293765484, 51279417140, 51204577778, 51201926534. 51102995567 jest poza tabelą. |
+| Pomiar PRZED/PO: „2 commity”. | 10 commitów `03d5c365d..be1bb4e2b`: 2 merge (`6033e4121`, `95e2cedd3`), 6 commitów tematu R-CLAUDE-R3D-D2 (`ab7f07f4c`, `a9d033482`, `937901644`, `fba625974`, `f68b99f0e`, `a9a2637e1`), `d4580e9be` (ZADANIA-DZIALOW D2/D6), `be1bb4e2b` (Rejestr D1). Razem 9 plików, +899/−5. |
+| K3: `Cargo.lock` +789/−19. | +770/−19. |
+| K4: FAIL gpu3d „83, 299, 305–306”. | 7 lokalizacji: 83:71, 299:32, 306:17, 338:32, 345:17, 377:32, 384:17; 10 błędów; linii 305 brak. |
+| K2: „4828 kluczy”, „4825 ok”, „4826/4827 na parę”. | 5f44dc5ba: 4846 ok / 1 FAILED / 2 ignored, 4674 unikalne nazwy. f668ff23a: 4845 / 1 / 2, 4673 nazwy. Zerowe różnice nazw i statusów. |
+| K4: „cfg: tylko 2 miejsca”. | 3 wystąpienia w `gpu3d/mod.rs` (203, 208 atrybuty; 531 makro). Dodatkowo `main.rs:1` (`windows_subsystem`). |
+| K3: „347 zmian od 659faae09”. | 347 to porównanie drzew `659faae09`→`03d5c365d`. `659faae09` nie jest przodkiem S-gpu, `be1bb4e2b` ani S-tip. Zakres commitów nie istnieje. Na S-tip: 351. |
+| K4: „cargo check PASS” bez źródła. | Warm cache 3.03 s (nie dowód). Dowodem jest czysty target: 2m21s, 194/92/0. |
+| K2/K4 wnioski: „Windows-only”. | Czerwień wspólna dla Linux i Windows (K2). |
+| K4: stany mieszane. | Rozdzielone: S-cargo-default (dcd8 = e6bc726a2), S-gpu (03d5c365d), S-tip (nie wykonano). |
+
+---
+
+## Metoda i ograniczenia
+
+- Odczyty CI: `gh api` (GET) w 11:11:17Z. Stan CI zmienia się w czasie. Przebieg 51313722316 jest w toku.
+- K2: skrypt `k2.py` uruchomiony `python3 -I`, logi z `/tmp/claude-0/s/978716030049/scratchpad/d5-odczyt-logs/` i `.../fc-k1/`.
+- Nie uruchomiono: rerunów, `cargo test`, `cargo check` na S-tip, natywnej aplikacji Tauri, `x86_64-pc-windows-gnu`, bundla MSI/NSIS.
+- Nie zmieniano kodu, workflow ani `gra/`. Pliki w `runs/` tematu.
+- Wynik FC r1 dla S-cargo-default (195/91/0 errors) nie został odtworzony w r2. Oznaczono to jako wynik zgłoszony.
