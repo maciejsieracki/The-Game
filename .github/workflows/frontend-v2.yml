@@ -78,11 +78,13 @@ jobs:
       # Pusty wynik wyszukiwania = blad. Nowy plik testu wchodzi do CI sam. Bez przegladarki (jsdom), wiec przed Playwright.
       - name: Testy frontend-v2 (node --test, wszystkie *.test.mjs)
         run: |
-          mapfile -t files < <(find src tools -name '*.test.mjs' | sort)
-          if [ "${#files[@]}" -eq 0 ]; then
+          # find pod pipefail: blad find (brak src/ lub tools/) przerywa krok; pusty wynik tez.
+          files_list=$(find src tools -name '*.test.mjs' | sort)
+          if [ -z "$files_list" ]; then
             echo "::error::Brak plikow *.test.mjs w src/ i tools/ (katalog zmieniony albo wyszukiwanie puste)"
             exit 1
           fi
+          mapfile -t files <<< "$files_list"
           echo "Testy: ${#files[@]} plikow"
           node --test "${files[@]}"
 
