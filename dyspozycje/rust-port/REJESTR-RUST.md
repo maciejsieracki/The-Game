@@ -4221,3 +4221,11 @@ Konsekwencje dla kolejki:
 - TECHNICZNA: limit render_session 500 000 B obowiązuje dla każdego typu świata, także w późnej grze (D3-24 RENDER-PAYLOAD-WYSPY: V2, rzeki jako indeksy + słownik hexState; przed D3-7).
 - TECHNICZNA: D6 — akceptacja bazy wyników testów per SHA (baseline-per-SHA) przy porównaniach przed/po.
 - WŁAŚCICIEL (ABC 2026-12-23, z D5-13 I18N-EN-PRZEGLAD): (1) odmiana liczebników PL poprawiona mimo webu („22 jednostki”) — świadome odstępstwo tekstowe; (2) EN = brytyjski; (3) numer P-PRACA-ULEPSZENIA-… usunięty z tekstów UI w PL i EN — odstępstwo tekstowe; (4) Ład=Harmony i Porządek=Order to dwa różne pojęcia.
+
+## 2026-12-23 — decyzje właściciela (ABC)
+
+1. **Klawisze kamery przy fokusie w polu tekstowym (D2-26):** zostaje świadome odstępstwo od webu, więc pisanie w polu tekstowym nie rusza kamerą 3D. Web dostaje osobny temat R-WEB.
+2. **Start gracza bez klastra lądu (D4-11 → poz. 13):** właściciel odrzucił oba warianty i zmienił zasadę.
+   - (a) Gracz wybiera miejsce PIERWSZY, potem rozmieszczane są pozostałe cywilizacje. Jeśli dla części zabraknie miejsca, gracz po założeniu pierwszego miasta dostaje komunikat, ile cywilizacji nie zmieściło się na mapie.
+   - (b) Trzeba zmierzyć macierz: wielkość mapy × udział lądu → maksymalna liczba cywilizacji i miast-państw, które mieszczą się z zapasem. Na tej podstawie ograniczyć wybór w kreatorze nowej gry dla mniejszych map; od mapy „Normalna” w górę limitu nie ma, jak dotąd.
+   - Odstępstwo od webu (pin 07d2fbd72) zatwierdził właściciel. Realizuje D4: pozycje MACIERZ-CYWILIZACJI (pomiar) i START-GRACZ-PIERWSZY.
