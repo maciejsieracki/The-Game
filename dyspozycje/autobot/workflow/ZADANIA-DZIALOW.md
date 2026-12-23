@@ -36,6 +36,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 27. TABLICZKA-I-ETYKIETY-OKNO — [OPUS/low] okno map3d jak web: trafianie kursorem w tabliczkę jednostki (pick) oraz podpięcie w src-tauri/src/gpu3d etykiet i reguł zoomu z poz. 11 (licznik ×N, głód, brak złota, pracownik, plony; chowanie małych części, gór i brzegu). Połączone z OKNO-ETYKIETY-ZOOM; uzgodnić z D2 (D2-34, D2-28); po poz. 11 i 23.
 28. ZETON-ZNACZKI — [OPUS/low] znaki żetonu jednostki, których port nie rysuje: gwiazdki weterana i dowódcy, odznaki Koszar i Kuźni, ikona właściciela na plakietce, obwódka generała; jak web, pin 07d2fbd72 (z D1-11); po poz. 11.
 29. SCENA-OBLEZENIE — [OPUS/low] scena web_compare oblężenia (luka 1, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223); po poz. 11 i 5.
+30. SCENA-SZLAKI — [OPUS/low] scena web_compare szlaków (luka 5, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).
 
 ## D2 OKNO (src-tauri/src/gpu3d/**, frontend-v2 tylko wywołania 3D)
 
