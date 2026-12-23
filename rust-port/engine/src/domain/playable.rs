@@ -87,17 +87,33 @@ pub struct PlayableAdvancedParams {
     /// see [`victory_mode_or_default`]; an unknown string is sanitized at the decision (`victory_mode_sanitized`).
     #[serde(deserialize_with = "victory_mode_or_default")]
     pub victory_mode: String,
-    /// Web `advanced.buildingCostPace` with `?? 'niski'` (main.ts:44499), see [`string_or_niski`].
-    #[serde(deserialize_with = "string_or_niski")]
+    /// Web `advanced.buildingCostPace`. The wizard sends a migrated object (newGameFlow.ts:378-390), so a missing,
+    /// `null` or unknown value is `normalny`, see [`building_cost_pace_or_default`].
+    #[serde(
+        default = "default_pace",
+        deserialize_with = "building_cost_pace_or_default"
+    )]
     pub building_cost_pace: String,
-    /// Web `advanced.kosztJednostekPace` with `?? 'niski'` (main.ts:44500).
-    #[serde(rename = "kosztJednostekPace", deserialize_with = "string_or_niski")]
+    /// Web `advanced.kosztJednostekPace` (newGameFlow.ts:378-390), see [`unit_cost_pace_or_default`].
+    #[serde(
+        rename = "kosztJednostekPace",
+        default = "default_pace",
+        deserialize_with = "unit_cost_pace_or_default"
+    )]
     pub unit_cost_pace: String,
-    /// Web `advanced.wzrostLudnosciPace` with `?? 'wysoki'` (main.ts:44501).
-    #[serde(rename = "wzrostLudnosciPace", deserialize_with = "string_or_wysoki")]
+    /// Web `advanced.wzrostLudnosciPace` (newGameFlow.ts:378-390), see [`population_growth_pace_or_default`].
+    #[serde(
+        rename = "wzrostLudnosciPace",
+        default = "default_pace",
+        deserialize_with = "population_growth_pace_or_default"
+    )]
     pub population_growth_pace: String,
-    /// Web `advanced.ruchSwiataPace` with `?? 'krotki'` (main.ts:44502).
-    #[serde(rename = "ruchSwiataPace", deserialize_with = "string_or_krotki")]
+    /// Web `advanced.ruchSwiataPace` (newGameFlow.ts:378-390), see [`world_movement_pace_or_default`].
+    #[serde(
+        rename = "ruchSwiataPace",
+        default = "default_pace",
+        deserialize_with = "world_movement_pace_or_default"
+    )]
     pub world_movement_pace: String,
     pub land_fraction_percent: u8,
     pub land_fraction_custom: bool,
@@ -105,6 +121,7 @@ pub struct PlayableAdvancedParams {
     pub city_limit_base: u16,
 }
 
+/// Used when `advanced` is absent (web `params.advanced` undefined): the `??` fallbacks of main.ts:44499-44502.
 impl Default for PlayableAdvancedParams {
     fn default() -> Self {
         Self {
@@ -143,61 +160,157 @@ where
     string_or_default(deserializer, DEFAULT_VICTORY_MODE)
 }
 
-/// Web pace `?? 'niski'` (main.ts:44499-44500) for `buildingCostPace` and `kosztJednostekPace`.
-fn string_or_niski<'de, D>(deserializer: D) -> Result<String, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    string_or_default(deserializer, "niski")
+/// Allowed web values of each pace field (web `migrateAdvanced`, newGameFlow.ts:378-390).
+const BUILDING_COST_PACES: &[&str] = &["niski", "normalny", "wysoki"];
+const UNIT_COST_PACES: &[&str] = &["niski", "normalny", "wysoki"];
+const POPULATION_GROWTH_PACES: &[&str] = &["wysoki", "normalny", "wolny"];
+const WORLD_MOVEMENT_PACES: &[&str] = &["krotki", "normalny", "dlugi"];
+
+/// Web `DEFAULT_ADVANCED` pace (newGameFlow.ts:257-272): the value `migrateAdvanced` resets an unknown pace to.
+fn default_pace() -> String {
+    "normalny".to_owned()
 }
 
-/// Web pace `?? 'wysoki'` (main.ts:44501) for `wzrostLudnosciPace`.
-fn string_or_wysoki<'de, D>(deserializer: D) -> Result<String, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    string_or_default(deserializer, "wysoki")
+/// Keeps `value` when it is one of `allowed`, otherwise gives the web default pace.
+fn pace_or_default(value: &str, allowed: &[&str]) -> String {
+    if allowed.contains(&value) {
+        value.to_owned()
+    } else {
+        default_pace()
+    }
 }
 
-/// Web pace `?? 'krotki'` (main.ts:44502) for `ruchSwiataPace`.
-fn string_or_krotki<'de, D>(deserializer: D) -> Result<String, D::Error>
+/// Web `migrateAdvanced` (newGameFlow.ts:378-390): a pace is kept only when it is a web value, so `null`,
+/// a non-string and an unknown string all give the default pace.
+fn web_pace<'de, D>(deserializer: D, allowed: &[&str]) -> Result<String, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
-    string_or_default(deserializer, "krotki")
-}
-
-/// Web `cityStatesCount || parseInt(String(rivals))` (main.ts:44440): a count is a non-negative integer, a numeric
-/// string is read by its leading digits like `parseInt`, and `null` or any other value is missing (0, falsy in web).
-/// Numbers that do not fit `u16` stay an error, as before.
-fn count_or_zero<'de, D>(deserializer: D) -> Result<u16, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    use serde::de::Error as _;
     Ok(match serde_json::Value::deserialize(deserializer)? {
-        serde_json::Value::Number(number) => {
-            let value = number
-                .as_u64()
-                .ok_or_else(|| D::Error::custom("count must be a non-negative integer"))?;
-            u16::try_from(value).map_err(|_| D::Error::custom("count is out of range"))?
-        }
-        serde_json::Value::String(text) => leading_decimal_count(&text),
-        _ => 0,
+        serde_json::Value::String(text) => pace_or_default(&text, allowed),
+        _ => default_pace(),
     })
 }
 
-/// `parseInt`-like reading of the leading ASCII digits: no digits give 0, and an overflow saturates.
-fn leading_decimal_count(text: &str) -> u16 {
-    let digits: String = text
-        .trim_start()
-        .chars()
-        .take_while(char::is_ascii_digit)
-        .collect();
-    if digits.is_empty() {
-        return 0;
+fn building_cost_pace_or_default<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    web_pace(deserializer, BUILDING_COST_PACES)
+}
+
+fn unit_cost_pace_or_default<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    web_pace(deserializer, UNIT_COST_PACES)
+}
+
+fn population_growth_pace_or_default<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    web_pace(deserializer, POPULATION_GROWTH_PACES)
+}
+
+fn world_movement_pace_or_default<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    web_pace(deserializer, WORLD_MOVEMENT_PACES)
+}
+
+/// Web `cityStatesCount` (main.ts:44438): a truthy value is read with JS `Number()` and clamped by
+/// `clampMiastaPanstwaCount`. A falsy value (`null`, `false`, `0`, `""`) is missing and gives 0. The clamped
+/// count is stored, so 0 keeps meaning "missing" and no JSON number can fail deserialization.
+fn city_states_count_or_zero<'de, D>(deserializer: D) -> Result<u16, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let number = match serde_json::Value::deserialize(deserializer)? {
+        serde_json::Value::Null | serde_json::Value::Bool(false) => return Ok(0),
+        serde_json::Value::Bool(true) => 1.0,
+        serde_json::Value::Number(number) => {
+            let value = number.as_f64().unwrap_or(f64::NAN);
+            if value == 0.0 {
+                return Ok(0);
+            }
+            value
+        }
+        serde_json::Value::String(text) if text.is_empty() => return Ok(0),
+        serde_json::Value::String(text) => js_number_from_text(&text),
+        // Arrays and objects are truthy; their JS `Number()` is not modelled (the wizard never sends them).
+        serde_json::Value::Array(_) | serde_json::Value::Object(_) => f64::NAN,
+    };
+    Ok(clamp_city_states(number))
+}
+
+/// Web `parseInt(String(rivals), 10)` (main.ts:44440), read when `cityStatesCount` is falsy. A result of 0 or NaN
+/// is falsy in web and gives 0 (missing). Arrays and objects are not modelled (the wizard never sends them).
+fn rivals_or_zero<'de, D>(deserializer: D) -> Result<u16, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let parsed = match serde_json::Value::deserialize(deserializer)? {
+        serde_json::Value::Number(number) => {
+            js_parse_int_of_number(number.as_f64().unwrap_or(f64::NAN))
+        }
+        serde_json::Value::String(text) => js_parse_int_of_text(&text),
+        _ => f64::NAN,
+    };
+    if parsed.is_nan() || parsed == 0.0 {
+        return Ok(0);
     }
-    digits.parse::<u16>().unwrap_or(u16::MAX)
+    Ok(clamp_city_states(parsed))
+}
+
+/// Web `clampMiastaPanstwaCount(raw)` (newGameMapDefaults.ts:539): floor, minimum 1, maximum 9. A non-finite
+/// value gives the minimum.
+fn clamp_city_states(raw: f64) -> u16 {
+    let clamped = super::mapgen::params::clamp_miasta_panstwa_count(raw, false);
+    u16::try_from(clamped).unwrap_or(u16::MAX)
+}
+
+/// JS `Number(text)`: surrounding whitespace is ignored, empty text is 0, other non-numeric text is NaN.
+fn js_number_from_text(text: &str) -> f64 {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return 0.0;
+    }
+    trimmed.parse::<f64>().unwrap_or(f64::NAN)
+}
+
+/// JS `parseInt(text, 10)`: leading whitespace, an optional sign and decimal digits. No digits give NaN.
+fn js_parse_int_of_text(text: &str) -> f64 {
+    let trimmed = text.trim_start();
+    let (sign, unsigned) = match trimmed.as_bytes().first().copied() {
+        Some(b'-') => (-1.0, &trimmed[1..]),
+        Some(b'+') => (1.0, &trimmed[1..]),
+        _ => (1.0, trimmed),
+    };
+    let digits = unsigned.bytes().take_while(u8::is_ascii_digit).count();
+    if digits == 0 {
+        return f64::NAN;
+    }
+    sign * unsigned[..digits].parse::<f64>().unwrap_or(f64::NAN)
+}
+
+/// JS `parseInt(String(number), 10)` for a JSON number. The decimal form is truncated. The exponent form JS uses
+/// for |n| >= 1e21 or 0 < |n| < 1e-6 starts with its first significant digit.
+fn js_parse_int_of_number(number: f64) -> f64 {
+    if !number.is_finite() {
+        return f64::NAN;
+    }
+    let magnitude = number.abs();
+    if magnitude != 0.0 && !(1e-6..1e21).contains(&magnitude) {
+        let leading = format!("{magnitude:e}")
+            .chars()
+            .next()
+            .and_then(|digit| digit.to_digit(10))
+            .map_or(0.0, f64::from);
+        return if number < 0.0 { -leading } else { leading };
+    }
+    number.trunc()
 }
 
 /// Web `params.advanced ? { ...params.advanced } : undefined` (main.ts:44503): `null` or a non-object gives the
@@ -224,8 +337,9 @@ pub struct StartGameParams {
     pub epoch_id: String,
     pub difficulty: String,
     pub map_size: String,
-    /// Web alias `rivals` (main.ts:44440). Missing, `null` or 0 is falsy in the web, so it is resolved in `normalized`.
-    #[serde(default, deserialize_with = "count_or_zero")]
+    /// Web alias `rivals` (main.ts:44440), read by [`rivals_or_zero`]: the parsed count, clamped; 0 means missing.
+    /// The resolved count is set in `normalized`.
+    #[serde(default, deserialize_with = "rivals_or_zero")]
     pub rivals: u16,
     pub speed: String,
     pub world_type: String,
@@ -240,8 +354,9 @@ pub struct StartGameParams {
     pub map_detail_quality_label: String,
     pub map_detail_quality: String,
     pub civ_types_count: u16,
-    /// Web `cityStatesCount`. Missing, `null` or 0 is falsy in the web, so `normalized` falls back to `rivals`.
-    #[serde(default, deserialize_with = "count_or_zero")]
+    /// Web `cityStatesCount`, read by [`city_states_count_or_zero`]: the clamped count; 0 means falsy (missing),
+    /// so `normalized` falls back to `rivals`.
+    #[serde(default, deserialize_with = "city_states_count_or_zero")]
     pub city_states_count: u16,
     pub world_density: PlayableWorldDensity,
     pub world_density_labels: PlayableWorldDensity,
@@ -340,7 +455,7 @@ impl StartGameParams {
                 self.seed
             },
             // Web `_menuRivals = _menuCityStates` (main.ts:44441): the alias carries the resolved count.
-            // Raw `rivals` is still checked by `validate` before this runs (see the callers).
+            // `rivals` was already read with web rules by its deserializer; this only copies the resolved count.
             rivals: city_states_count,
             city_states_count,
             advanced,
@@ -349,12 +464,20 @@ impl StartGameParams {
     }
 
     /// Web sanitizer of the advanced options (`migrateAdvanced`, newGameFlow.ts:349-390): a `victoryMode`
-    /// outside the three web modes (or a legacy value) becomes the default `moc_i_dominacja`.
+    /// outside the three web modes (or a legacy value) becomes the default `moc_i_dominacja`, and each pace
+    /// outside its web values becomes `normalny`.
     fn normalized_advanced(&self) -> PlayableAdvancedParams {
         let mut advanced = self.advanced.clone();
         if victory_mode_from_web(&advanced.victory_mode).is_none() {
             advanced.victory_mode = DEFAULT_VICTORY_MODE.to_owned();
         }
+        advanced.building_cost_pace =
+            pace_or_default(&advanced.building_cost_pace, BUILDING_COST_PACES);
+        advanced.unit_cost_pace = pace_or_default(&advanced.unit_cost_pace, UNIT_COST_PACES);
+        advanced.population_growth_pace =
+            pace_or_default(&advanced.population_growth_pace, POPULATION_GROWTH_PACES);
+        advanced.world_movement_pace =
+            pace_or_default(&advanced.world_movement_pace, WORLD_MOVEMENT_PACES);
         advanced
     }
 
@@ -376,8 +499,7 @@ impl StartGameParams {
         } else {
             default_city_states_count(map_size)
         };
-        let clamped = super::mapgen::params::clamp_miasta_panstwa_count(f64::from(raw), false);
-        u16::try_from(clamped).unwrap_or(u16::MAX)
+        clamp_city_states(f64::from(raw))
     }
 
     fn validate(&self) -> Result<(), PlayableError> {
@@ -399,11 +521,6 @@ impl StartGameParams {
         if self.world_type_id.trim().is_empty() {
             return Err(PlayableError::InvalidStartParams(
                 "typSwiata must not be empty".to_owned(),
-            ));
-        }
-        if self.rivals > 32 {
-            return Err(PlayableError::InvalidStartParams(
-                "rivals must be at most 32".to_owned(),
             ));
         }
         if self.civ_types_count == 0 {
@@ -1713,7 +1830,7 @@ impl PlayableGame {
         if params.seed == 0 {
             params.seed = super::playable_map_gen::random_session_seed(entropy);
         }
-        // Validate the raw wizard input first: `rivals` > 32 is rejected before the alias is resolved.
+        // Validate the wizard input first. `rivals` and `cityStatesCount` have no upper guard in web: they are clamped.
         params.validate()?;
         let params = params.normalized();
         // R-CLAUDE-SESJA-AI-A-20261220: start jak web (pin `07d2fbd72`, `doStartGame` -> `applyClusterStartPlan`):

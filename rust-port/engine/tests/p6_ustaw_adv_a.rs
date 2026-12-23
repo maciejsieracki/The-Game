@@ -1,6 +1,7 @@
 //! R-CLAUDE-D6-USTAW-ADV-A-20261223: `victoryMode`, `cityStateDifficultyOverride = 'off'`, the `rivals`
 //! alias and save/load of these settings. Web pin `07d2fbd72`: `gra/src/main.ts:43479` (victoryMode),
-//! `:44436-44442` (off and rivals), `gra/src/game/victory.ts:61-70` (victory mode predicates).
+//! `:44436-44442` (off and rivals), `gra/src/game/victory.ts:61-70` (victory mode predicates), and
+//! `gra/src/ui/newGameFlow.ts:378-390` (`migrateAdvanced`: victoryMode and pace sanitizer).
 
 use civ_engine::domain::playable::{default_city_states_count, PlayableAdvancedParams};
 use civ_engine::domain::victory::VictoryKind;
@@ -196,12 +197,73 @@ fn rivals_alias_carries_resolved_count_like_web() {
     assert_eq!(game.state().params.rivals, 4);
 }
 
-/// The `rivals` > 32 check (web-range guard) still sees the raw wizard value, not the resolved alias.
+/// Web has no upper guard for the counts: `clampMiastaPanstwaCount` keeps them at most 9 (newGameMapDefaults.ts:528,
+/// 539-545), for `rivals` (main.ts:44440) and for `cityStatesCount` alike.
 #[test]
-fn rivals_above_32_is_rejected_before_resolution() {
-    let params: StartGameParams =
-        serde_json::from_value(json!({"epochId": "kamien", "rivals": 40})).expect("params");
-    assert!(PlayableGame::new(params).is_err());
+fn counts_above_max_are_clamped_to_nine_like_web() {
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "rivals": 40})),
+        9
+    );
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "cityStatesCount": 40})),
+        9
+    );
+}
+
+/// Web `cityStatesCount` is truthy for any non-zero number, then `clampMiastaPanstwaCount` floors it and keeps it in
+/// 1..=9 (main.ts:44438). Red on f75a6817: a negative or fractional count fails deserialization.
+#[test]
+fn city_states_count_below_one_or_fractional_is_clamped_like_web() {
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "cityStatesCount": -1})),
+        1
+    );
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "cityStatesCount": 4.5})),
+        4
+    );
+}
+
+/// Web `parseInt(String(rivals), 10)` (main.ts:44440): a leading `-` gives a truthy negative count that clamps to 1,
+/// and a leading `+` is accepted. Red on f75a6817: both strings give the default count there.
+#[test]
+fn rivals_string_with_sign_is_read_like_parse_int() {
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "rivals": "-4"})),
+        1
+    );
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "rivals": "+4"})),
+        4
+    );
+}
+
+/// Web `parseInt(String(rivals))` on a JSON number: a negative number clamps to 1 and a fraction is truncated.
+/// Red on f75a6817: `-1` fails deserialization there.
+#[test]
+fn rivals_negative_and_fractional_numbers_are_clamped_like_web() {
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "rivals": -1})),
+        1
+    );
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "rivals": 4.5})),
+        4
+    );
+}
+
+/// Web `cityStatesCount || ...` (main.ts:44438): `false` and `""` are falsy and fall through to `rivals`.
+#[test]
+fn falsy_city_states_count_falls_through_to_rivals_like_web() {
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "cityStatesCount": false, "rivals": 4})),
+        4
+    );
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "cityStatesCount": "", "rivals": 4})),
+        4
+    );
 }
 
 /// Replaces (`Some`, with the given JSON value, e.g. a string or `null`) or removes (`None`) every `victoryMode`
@@ -394,10 +456,11 @@ fn null_advanced_uses_defaults_like_web() {
     assert_eq!(params.advanced, PlayableAdvancedParams::default());
 }
 
-/// Web `params.advanced?.<pace> ?? default` (main.ts:44499-44502): `null` and non-string values take the web
-/// defaults of the four pace fields: niski, niski, wysoki, krotki.
+/// Web `migrateAdvanced` (newGameFlow.ts:378-390): a pace that is not a web value for its field is reset to the
+/// wizard default `normalny` (`DEFAULT_ADVANCED`, newGameFlow.ts:257-272). Covers `null`, a non-string and a
+/// missing key. Red on f75a6817 for the non-string cases (deserialization error or raw value kept).
 #[test]
-fn null_or_non_string_pace_uses_web_defaults() {
+fn null_or_non_string_pace_uses_wizard_default_like_migrate_advanced() {
     let params: StartGameParams = serde_json::from_value(json!({
         "epochId": "zelazo",
         "advanced": {
@@ -408,13 +471,36 @@ fn null_or_non_string_pace_uses_web_defaults() {
         }
     }))
     .expect("null or non-string pace must deserialize");
-    assert_eq!(params.advanced.building_cost_pace, "niski");
-    assert_eq!(params.advanced.unit_cost_pace, "niski");
-    assert_eq!(params.advanced.population_growth_pace, "wysoki");
-    assert_eq!(params.advanced.world_movement_pace, "krotki");
+    assert_eq!(params.advanced.building_cost_pace, "normalny");
+    assert_eq!(params.advanced.unit_cost_pace, "normalny");
+    assert_eq!(params.advanced.population_growth_pace, "normalny");
+    assert_eq!(params.advanced.world_movement_pace, "normalny");
+
+    let missing: StartGameParams = serde_json::from_value(json!({
+        "epochId": "zelazo",
+        "advanced": {"victoryMode": "dominacja"}
+    }))
+    .expect("advanced without pace keys must deserialize");
+    assert_eq!(missing.advanced.building_cost_pace, "normalny");
+    assert_eq!(missing.advanced.world_movement_pace, "normalny");
 }
 
-/// A game created with null pace values keeps the web defaults through save and load (K5).
+/// Web `migrateAdvanced` (newGameFlow.ts:378-390) keeps only web values, so an unknown string such as `szybki`
+/// or a value of another pace field (`wolny` for building cost) is reset to `normalny`. Red on f75a6817: the raw
+/// string is kept there, and the cost formulas would read it.
+#[test]
+fn unknown_pace_is_reset_to_wizard_default_like_migrate_advanced() {
+    let params: StartGameParams = serde_json::from_value(json!({
+        "epochId": "zelazo",
+        "advanced": {"ruchSwiataPace": "szybki", "buildingCostPace": "wolny"}
+    }))
+    .expect("unknown pace must deserialize");
+    let game = PlayableGame::new(params).expect("new game");
+    assert_eq!(game.state().params.advanced.world_movement_pace, "normalny");
+    assert_eq!(game.state().params.advanced.building_cost_pace, "normalny");
+}
+
+/// A game created with null pace values keeps the wizard default through save and load (K5).
 #[test]
 fn null_pace_game_saves_and_loads_with_default_pace() {
     let params: StartGameParams = serde_json::from_value(json!({
@@ -425,9 +511,12 @@ fn null_pace_game_saves_and_loads_with_default_pace() {
     let game = PlayableGame::new(params).expect("new game");
     let (loaded, _) =
         PlayableGame::load_json(&game.save_json().expect("save")).expect("load after save");
-    assert_eq!(loaded.state().params.advanced.building_cost_pace, "niski");
+    assert_eq!(
+        loaded.state().params.advanced.building_cost_pace,
+        "normalny"
+    );
     assert_eq!(
         loaded.state().params.advanced.population_growth_pace,
-        "wysoki"
+        "normalny"
     );
 }
