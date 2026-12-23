@@ -378,7 +378,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 24 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+30 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -672,12 +672,15 @@ zero matrix).
 | scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result |
 |---|---|---|---|---|
 | `labels_min_city` | medium | 1.14 / 0.00 / 0.9954 | badge:7 (whole frame) | PASS |
-| `labels_min_city` | high | 1.15 / 0.00 / 0.9953 | badge:7 (whole frame) | PASS |
+| `labels_min_city` | high | 1.22 / 0.00 / 0.9946 | badge:7 (whole frame) | PASS |
 | `labels_min_unit` | medium | 0.31 / 0.02 / 0.9945 | plate:101 2.36 / 0.00 / 0.9978 | PASS |
-| `labels_min_unit` | high | 0.53 / 0.10 / 0.9930 | plate:101 2.71 / 0.89 / 0.9961 | PASS |
+| `labels_min_unit` | high | 0.40 / 0.00 / 0.9962 | plate:101 2.50 / 0.00 / 0.9976 | PASS |
 | `labels_max` | medium, before | 0.08 / 0.13 / 0.9981 | plate:103 31.94 / 54.69 / 0.2906 | FAIL (6 of 7 ROI) |
 | `labels_max` | medium | 0.01 / 0.01 / 0.9997 | plate:101 0.58 / 1.17 / 0.9643 | PASS |
-| `labels_max` | high | 0.02 / 0.00 / 0.9997 | plate:101 1.59 / 0.00 / **0.8953** | **FAIL** |
+| `labels_max` | high | 0.02 / 0.00 / 0.9997 | plate:101 1.24 / 0.00 / 0.9401 | PASS |
+
+High = the llvmpipe reference; all six scenes read back llvmpipe with 4 samples,
+also in the 4K and 8K windows (`web-gl.json`).
 
 "Before" = the frame without the zoom rules around the labels: relief, coast
 and the city / unit models were still drawn under them. The web hides the
@@ -693,15 +696,27 @@ Negatives, ROI SSIM (medium):
 | `labels_max` badge:7 | 0.3266 FAIL | 0.6189 FAIL | 0.1852 FAIL |
 | `labels_max` plate:101 | 0.8780 FAIL | 0.9643 not caught | 0.9550 not caught |
 
-A plate is 3.2 x 1.1 px at `maxDist`: the image catches a missing plate but
-not reliably a wrong size (at 1.25 one of the four plates fails). Its size
-there is pinned by the box check of `entry.ts` and `tests/label_zoom_web.rs`.
+The same in high:
 
-`labels_max` stays out of the high CI list: plate:101 has 4 SSIM windows with
-one 3 x 1 px object. With the web page on llvmpipe (`WEB_COMPARE_ANGLE=gl-egl`)
-all 7 ROIs pass against the same Rust frame (plate:101 0.9401), and web
-SwiftShader vs web llvmpipe gives 0.9365 there without Rust: the MSAA
-rasteriser of the reference takes most of the difference.
+| scene | dropped | scale 0.8 | scale 1.25 |
+|---|---|---|---|
+| `labels_min_city` badge:7 | 0.2628 FAIL | 0.5801 FAIL | 0.6212 FAIL |
+| `labels_min_unit` plate:101 | 0.2903 FAIL | 0.3667 FAIL | 0.4842 FAIL |
+| `labels_max` badge:7 | 0.3389 FAIL | 0.6245 FAIL | 0.1793 FAIL |
+| `labels_max` plate:101 | 0.9104 **not caught** | 0.8974 FAIL | 0.9035 not caught |
+
+A plate is 3.2 x 1.1 px at `maxDist`, so the image does not reliably catch a
+missing plate or a wrong size there. With all four plates left out
+(`WEB_COMPARE_DROP_LABEL=plate:`) 101 and 104 fail in medium, only 104 (0.8421)
+in high; at 1.25 one of the four fails in medium, none in high (the badges
+fail the scene). The plates there are pinned by the label list and the box
+check of `entry.ts` and by `tests/label_zoom_web.rs`.
+
+`labels_max` is in the high CI list since the reference moved to llvmpipe.
+Against SwiftShader the same Rust frame had plate:101 at SSIM 0.8953 (< 0.90),
+and web SwiftShader vs web llvmpipe gives 0.9365 there without Rust: a 3 x 1 px
+object in 4 SSIM windows measured the rasteriser. The margin is still the
+smallest of these scenes at `maxDist` (0.0401).
 
 ### Stack badge, suffering icons, worker icons, yield labels
 
@@ -724,11 +739,11 @@ the ROI of the icons; `labels_max` measures them.
 | scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result |
 |---|---|---|---|---|
 | `labels_min_icons` | medium | 1.32 / 1.40 / 0.9793 | stack:101 3.34 / 2.44 / 0.9349 | PASS |
-| `labels_min_icons` | high | 1.52 / 1.44 / 0.9778 | stack:101 3.42 / 2.43 / 0.9344 | PASS |
+| `labels_min_icons` | high | 1.39 / 1.38 / 0.9796 | stack:101 3.31 / 2.44 / 0.9327 | PASS |
 | `labels_min_fields` | medium | 0.52 / 0.21 / 0.9881 | worker:10,8 1.18 / 1.26 / 0.9856 | PASS |
-| `labels_min_fields` | high | 0.61 / 0.21 / 0.9886 | worker:10,8 1.18 / 1.26 / 0.9856 | PASS |
+| `labels_min_fields` | high | 0.60 / 0.22 / 0.9910 | worker:10,8 1.46 / 1.26 / 0.9821 | PASS |
 | `labels_max_icons` | medium | 0.01 / 0.00 / 0.9998 | worker:9,5 0.47 / 1.13 / 0.9599 | PASS |
-| `labels_max_icons` | high | 0.01 / 0.00 / 0.9998 | starving:102 0.87 / 0.00 / 0.9610 | PASS |
+| `labels_max_icons` | high | 0.01 / 0.00 / 0.9998 | yield:16,11 0.84 / 0.19 / 0.9761 | PASS |
 
 Negatives (medium), ROI of the dropped kind:
 
@@ -739,6 +754,16 @@ Negatives (medium), ROI of the dropped kind:
 | `gold:` | SSIM 0.8338 FAIL | 104 0.8988 FAIL (103 0.9716 not caught) |
 | `worker:` | SSIM 0.8330 FAIL | 10,11 0.8492 FAIL (12,2 and 9,5 not caught) |
 | `yield:` | SSIM 0.8077 FAIL | 16,11 0.8184, 18,8 0.8651 FAIL |
+
+The same in high:
+
+| dropped | `minDist` | `maxDist` |
+|---|---|---|
+| `stack:` | SSIM 0.6310 FAIL | 101 0.8633, 104 0.8686 FAIL |
+| `starving:` | BAD% 12.43 FAIL | 102 0.9754, 104 0.9930 **not caught** |
+| `gold:` | SSIM 0.8377 FAIL | 104 0.8869 FAIL (103 0.9556 not caught) |
+| `worker:` | SSIM 0.8325 FAIL | 10,11 0.8549 FAIL (12,2 and 9,5 not caught) |
+| `yield:` | SSIM 0.8077 FAIL | 16,11 0.8187, 18,8 0.8526 FAIL |
 
 At `minDist` scales 0.8 and 1.25 fail every ROI. At `maxDist` they fail the
 scene, but not every ROI. The skull is a 0.30-opacity outline of 6-9 px at
