@@ -240,3 +240,51 @@ asynchronous `Image.onload` repaints before the frame.
 | ROI city@10,8 | 0.88 → 0.67 | 5.98 → 4.44 | 0.46 → 0.25 | 0.9882 → 0.9916 |
 | ROI city@12,5 | 0.95 → 0.66 | 7.40 → 4.43 | 0.53 → 0.27 | 0.9849 → 0.9910 |
 | ROI city@13,10 | 1.43 → 0.80 | 9.26 → 3.16 | 0.63 → 0.06 | 0.9849 → 0.9937 |
+
+## Fonts (R-CLAUDE-R3D-FONTY-PARYTET-20261222)
+
+Web (pin `07d2fbd72`) ships no font: no `@font-face`, the badge / plate canvases
+use system stacks (`cityMapStatChip.ts:94,802-803,577,684,707`,
+`unitStatPlate.ts:609`, `unitOwnerEmblem.ts:284`, `units.ts:6394,6482,6700`):
+`700 22px Georgia, "Times New Roman", serif` (city name), `700 16px Arial…`
+(population), `700 13px` / `600 11px` / `bold 11px Arial…`, `"Segoe UI"` stacks
+(sigil `◆`, power digits `900`, emblem fallback). No `letterSpacing`, no
+`strokeText` on these labels; `textAlign` / `textBaseline` as in the Rust port.
+
+What the reference Chromium draws (`measureText` of a 22-character string in the
+web_compare Chromium, container 2026-12-23):
+
+| web stack | width | equal to |
+|---|---|---|
+| `700 22px Georgia, "Times New Roman", serif` | 241.39 | `"Liberation Serif"` (241.39); `"DejaVu Serif"` = 307.40 |
+| `700 16px Arial, Helvetica, sans-serif` | 189.40 | `"Liberation Sans"` (189.40) |
+| `bold 20px "Segoe UI Symbol", "Segoe UI", Arial, sans-serif` | 245.00 | `Inter` (245.00) |
+| `900 30px "Segoe UI", Arial, sans-serif` | 377.17 | not Liberation Sans (355.12) |
+
+So Georgia / Arial already resolve to the bundled Liberation faces
+(`raster::text::map_family`) exactly like the reference. `Segoe UI` resolves to
+Inter only because of this container's fontconfig alias (`Segoe UI` → Inter,
+package `fonts-inter`); the bundled mapping (owner decision D-TXT-1 = A,
+"browser without Windows fonts") sends it to Arial → Liberation Sans, and the
+Chromium fixtures of `tests/fixtures/text`, `overlay_web_parity`,
+`cityoverlay_web_parity`, `textmix_chromium`, … were recorded that way. A trial
+with Inter bundled for `Segoe UI` (Regular/Bold/Black, OFL 1.1) left every
+cities / units ROI metric bit-identical (no `Segoe UI` glyph in those scenes)
+and broke 20+ Chromium fixture tests, so it was not kept; changing it needs a
+new owner decision (and re-recorded fixtures).
+
+ROI before = after (no renderer change; crops web | Rust | |Δ|×4 in
+`dyspozycje/autobot/runs/R-CLAUDE-R3D-FONTY-PARYTET-20261222/wycinki/`):
+
+| ROI | MAE | BAD% | SSIM |
+|---|---|---|---|
+| city@10,8 | 0.67 | 0.25 | 0.9916 |
+| city@12,5 | 0.66 | 0.27 | 0.9910 |
+| city@13,10 | 0.80 | 0.06 | 0.9937 |
+| unit@10,8 | 0.30 | 0.22 | 0.9872 |
+| unit@12,5 | 0.19 | 0.20 | 0.9951 |
+| unit@13,10 | 0.81 | 0.81 | 0.9713 |
+| unit@15,7 | 0.78 | 0.53 | 0.9673 |
+
+The text residual in the crops is anti-aliasing only (|Δ| ≤ ~20 on glyph edges);
+the largest unit ROI residual is the health bar (R3D-PASKI-HIGH), not text.
