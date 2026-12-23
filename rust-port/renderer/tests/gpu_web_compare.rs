@@ -18,6 +18,13 @@
 //! - `fog`: the base map under the fixture fog of war (`q < w/3` visible,
 //!   else `r < h/2` explored, else unexplored; web `setFog`, Rust
 //!   `apply_fog_of_war` + `fog_of_war_batches`, river fog, hidden backdrop);
+//! - `fog_edge` (R-CLAUDE-R3D-MGLA-KRAWEDZ-20261223): the `fog` sets under a
+//!   close-up camera on the corner where visible / explored / unknown meet,
+//!   one ROI per edge band (pair of hexes across the edge); the web edge is
+//!   a hard per-hex step (`setFog`, `scene.ts:3576-3601`).
+//!   `WEB_COMPARE_DROP_OBJECT=1` (negative test): the Rust frame draws the
+//!   explored hexes undimmed (as visible), so the bands touching explored
+//!   hexes must fail;
 //! - `cities`: the base map plus 3 cities (own / enemy at war / neutral)
 //!   with their stat badges (`syncStatChip`) and hex outlines;
 //! - `units`: the base map plus 4 unit tokens with their stat plates (bars);
@@ -90,7 +97,9 @@ use civ_renderer::gpu::{
     unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
     RiverFog, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
 };
-use civ_renderer::gpu::{desert_batches, overlay_group_batches, TERRITORY_LABEL};
+use civ_renderer::gpu::{
+    desert_batches, overlay_group_batches, sky_decor_batches, TERRITORY_LABEL,
+};
 use civ_renderer::map_units::PathRouteOptions;
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
 use civ_renderer::models::cities::renderer::{owner_color, City};
@@ -786,7 +795,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "units_era", "units_era_b", "units_era_c"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -1215,6 +1224,51 @@ fn hex_box((q, r): (i32, i32), cam: &WebInitialCamera) -> [f64; 4] {
     bb
 }
 
+/// Hexes of the `fog_edge` scene around the corner `(w/3, h/2)` where the
+/// fixture fog (`q < w/3` visible, else `r < h/2` explored, else unknown)
+/// puts the three states together: pairs across the visible | explored,
+/// explored | unknown and visible | unknown edges.
+fn fog_edge_hexes(w: u32, h: u32) -> Vec<(i32, i32)> {
+    let (q, r) = (i32::try_from(w / 3).unwrap(), i32::try_from(h / 2).unwrap());
+    vec![
+        (q - 1, r - 2),
+        (q, r - 2),
+        (q + 1, r - 1),
+        (q + 1, r),
+        (q - 1, r + 1),
+        (q, r + 1),
+    ]
+}
+
+/// One ROI per edge band of [`fog_edge_hexes`]: the union of the prism
+/// boxes of the two hexes across the edge.
+fn fog_edge_rois(hexes: &[(i32, i32)], cam: &WebInitialCamera) -> serde_json::Value {
+    let labels = [
+        "edge_visible_explored",
+        "edge_explored_unknown",
+        "edge_visible_unknown",
+    ];
+    serde_json::Value::Array(
+        hexes
+            .chunks_exact(2)
+            .zip(labels)
+            .map(|(pair, label)| {
+                let a = hex_box(pair[0], cam);
+                let b = hex_box(pair[1], cam);
+                roi_json(
+                    label,
+                    [
+                        a[0].min(b[0]),
+                        a[1].min(b[1]),
+                        a[2].max(b[2]),
+                        a[3].max(b[3]),
+                    ],
+                )
+            })
+            .collect(),
+    )
+}
+
 /// A ROI rectangle from a screen box: padded by `ROI_PAD`, at least
 /// `ROI_MIN` wide, clamped to the frame (as [`object_rois`]).
 fn roi_json(label: &str, b: [f64; 4]) -> serde_json::Value {
@@ -1255,6 +1309,33 @@ fn label_box(batches: &[MeshBatch], label: &str, cam: &WebInitialCamera) -> [f64
     );
     assert!(bb[0] <= bb[2], "{label} drawn");
     bb
+}
+
+/// Quality preset `(renderQuality, mapDetailQuality)` of the cloud scenes
+/// per preset (`clouds_low`, `clouds_medium`; `clouds` keeps the default
+/// `mapDetailQuality: 'high'` and `WEB_COMPARE_QUALITY`).
+fn cloud_scene_preset(scene: &str) -> Option<(QualityTier, MapDetailQuality)> {
+    match scene {
+        "clouds_low" => Some((QualityTier::Low, MapDetailQuality::Low)),
+        "clouds_medium" => Some((QualityTier::Medium, MapDetailQuality::Medium)),
+        _ => None,
+    }
+}
+
+const fn web_tier(t: QualityTier) -> &'static str {
+    match t {
+        QualityTier::Low => "low",
+        QualityTier::Medium => "medium",
+        QualityTier::High => "high",
+    }
+}
+
+const fn web_detail(d: MapDetailQuality) -> &'static str {
+    match d {
+        MapDetailQuality::Low => "low",
+        MapDetailQuality::Medium => "medium",
+        MapDetailQuality::High => "high",
+    }
 }
 
 /// Cloud instances of `sky` whose screen box overlaps the frame by at least
@@ -1404,6 +1485,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         vec![s, (s.0 + 3, s.1)]
     } else if scene == "borders" {
         flat_hexes(&full, 2)
+    } else if scene == "fog_edge" {
+        fog_edge_hexes(map_w, map_h)
     } else {
         Vec::new()
     };
@@ -1423,8 +1506,13 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     } else {
         fixture::compact(&full)
     };
-    let mut terrain = build_session_terrain(&terrain_compact.compact, MapDetailQuality::High)
-        .expect("compact map");
+    // Cloud scenes per quality preset (R-CLAUDE-R3D-CHMURY-PRESET-20261223):
+    // the web `robloxLite` comes from `mapDetailQuality` only
+    // (`mapRenderStyle.ts:113-127`; low → lite, medium → lite above 3000
+    // hexes, high → full) and gives 14 or 36 clouds (`robloxCity.ts:278`).
+    let cloud_preset = cloud_scene_preset(&scene);
+    let detail = cloud_preset.map_or(MapDetailQuality::High, |p| p.1);
+    let mut terrain = build_session_terrain(&terrain_compact.compact, detail).expect("compact map");
     let (cam, cam_json) = if focus.is_empty() {
         (camera(map_w, map_h), None)
     } else {
@@ -1444,11 +1532,14 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // `mapRenderStyle.ts:139-146`) ↔ `QualityTier::High` + MSAA 4×;
     // `WEB_COMPARE_MSAA=0` keeps the Rust frame single-sampled (the
     // measurement before MSAA).
-    let high = std::env::var("WEB_COMPARE_QUALITY").is_ok_and(|q| q == "high");
-    let tier = if high {
-        QualityTier::High
-    } else {
-        QualityTier::Medium
+    let high = cloud_preset.map_or_else(
+        || std::env::var("WEB_COMPARE_QUALITY").is_ok_and(|q| q == "high"),
+        |p| p.0 == QualityTier::High,
+    );
+    let tier = match cloud_preset {
+        Some((t, _)) => t,
+        None if high => QualityTier::High,
+        None => QualityTier::Medium,
     };
     let mut effects = FrameEffects::web_roblox(tier, map_w, map_h);
     assert_eq!(effects.shadow.is_some(), high);
@@ -1460,9 +1551,15 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     ));
     let mut scene_json = serde_json::json!({});
     // Terrain (fog of war only in the `fog` scene).
-    let fog_sets = session_fog_sets(&compact.compact, scene == "fog").expect("fog sets");
-    let (mut batches, stats) = if scene == "fog" {
-        let fow = fog_of_war_from_sets(&fog_sets, false);
+    let fog_scene = scene == "fog" || scene == "fog_edge";
+    let fog_sets = session_fog_sets(&compact.compact, fog_scene).expect("fog sets");
+    let (mut batches, stats) = if fog_scene {
+        let mut fow = fog_of_war_from_sets(&fog_sets, false);
+        if scene == "fog_edge" && drop_object {
+            // Negative test: explored hexes drawn like visible ones (no dim).
+            report("WEB COMPARE: negative test, explored hexes undimmed in the Rust frame");
+            fow.visible = fow.explored.clone();
+        }
         let show = apply_fog_of_war(&mut terrain.scene, &fow);
         assert!(!show, "fog scene hides the ocean backdrop");
         // `scene.background = FOG_HIDDEN_COLOR`, `scene.fog = null`
@@ -1475,6 +1572,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         visible.sort();
         explored.sort();
         scene_json = serde_json::json!({ "fog": { "visible": visible, "explored": explored } });
+        if scene == "fog_edge" {
+            scene_json["roi"] = fog_edge_rois(&focus, &cam);
+            scene_json["camera"] = cam_json.clone().expect("fog_edge camera");
+        }
         let b = fog_of_war_batches(&terrain.scene, &fow, show);
         let (_, stats) = session_map_batches(&terrain);
         (b, stats)
@@ -1483,17 +1584,36 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     };
     // The web sky clouds (`addRobloxSkyDecor`, R-CLAUDE-R3D-CHMURY).
     let mut sky = session_sky_batches(&terrain);
-    if scene == "clouds" {
+    if scene == "clouds" || cloud_preset.is_some() {
         // One ROI per cloud instance in the frame; the negative test drops
-        // the first of them from the Rust frame.
-        let clouds = visible_clouds(&sky, &cam);
+        // the first of them from the Rust frame. `WEB_COMPARE_WRONG_CLOUDS=1`
+        // (negative): the Rust frame draws the clouds of the other
+        // `robloxLite` (wrong preset) and the ROIs cover both cloud sets,
+        // so the extra or missing clouds must fail.
+        let wrong = std::env::var_os("WEB_COMPARE_WRONG_CLOUDS").is_some();
+        let mut clouds = visible_clouds(&sky, &cam);
         assert!(!clouds.is_empty(), "clouds scene: a cloud in the frame");
+        if wrong {
+            report("WEB COMPARE: negative test, clouds of the other robloxLite in the Rust frame");
+            sky = sky_decor_batches(map_w, map_h, !terrain.scene.roblox_lite);
+            for c in visible_clouds(&sky, &cam) {
+                if !clouds.iter().any(|o| o.0 == c.0 && o.1 == c.1) {
+                    clouds.push(c);
+                }
+            }
+        }
         let rois: Vec<serde_json::Value> = clouds
             .iter()
             .map(|(bi, mi, bb)| roi_json(&format!("cloud@{bi}#{mi}"), *bb))
             .collect();
         scene_json = serde_json::json!({ "roi": rois });
-        if drop_object {
+        if let Some((t, d)) = cloud_preset {
+            scene_json["opts"] = serde_json::json!({
+                "renderQuality": web_tier(t),
+                "mapDetailQuality": web_detail(d),
+            });
+        }
+        if drop_object && !wrong {
             let (bi, mi, _) = clouds[0];
             if sky[bi].colors.len() == sky[bi].matrices.len() {
                 sky[bi].colors.remove(mi);
@@ -1506,7 +1626,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // no shadows; under the fog of war hidden on unknown hexes
     // (`isHidden`, `scene.ts:3256`).
     let ribbons = session_river_ribbons(&compact.compact).expect("river ribbons");
-    let river_fog = if scene == "fog" {
+    let river_fog = if fog_scene {
         RiverFog::from_sets(
             &fog_sets,
             full.view
@@ -1540,7 +1660,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         let desert = SessionObjects::new(&terrain_compact.compact)
             .expect("session objects")
             .desert;
-        let fog = (scene == "fog").then_some(&fog_sets);
+        let fog = fog_scene.then_some(&fog_sets);
         batches.extend(desert_batches(&desert, fog));
     }
     // Ocean plane + frame bars are `fog: false` in the web (`scene.ts:3029`, `:3043`).
@@ -1548,7 +1668,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .iter()
         .filter(|b| b.label.starts_with("backdrop:"))
         .collect();
-    let want_backdrop = if scene == "fog" { 0 } else { 5 };
+    let want_backdrop = if fog_scene { 0 } else { 5 };
     assert_eq!(backdrop.len(), want_backdrop, "ocean + 4 frame bars");
     assert!(backdrop.iter().all(|b| !receives_fog(b)));
     assert!(batches

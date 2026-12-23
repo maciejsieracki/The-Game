@@ -85,6 +85,9 @@ pub struct SessionScene {
     /// `zoomLodFlags(level, true).shadows` of the current camera: the zoom
     /// level allows shadows (level 0); the preset decides the rest.
     zoom_shadows: bool,
+    /// `zoomFlags.pixelRatioMul` of the current camera (`zoomLod.ts`),
+    /// used by [`Self::pixel_ratio`] (`applyZoomGpuSettings`).
+    zoom_pixel_ratio_mul: f64,
     map_size: (u32, u32),
     /// River ribbons of the static map (built once, `buildScene`).
     rivers: RiverRibbons,
@@ -94,6 +97,11 @@ pub struct SessionScene {
     chips: CityStatChips,
     /// Painted badge canvases per `cityMapBadgeKey` (`statTexCache`).
     badge_textures: HashMap<String, CanvasTexture>,
+    /// The badge under the cursor (`statChipHoverCityId`, `main.ts:2938`).
+    hover_badge: Option<civ_view_model::CityId>,
+    /// Test edit of the badge DTOs (the engine reports no production yet).
+    #[cfg(test)]
+    pub(crate) test_badge: Option<fn(&mut civ_view_model::CityBadgeDto)>,
     /// The start hex the web camera focuses on a new game
     /// (`beginOnboardingFoundCity`, `main.ts:16419-16422`), `None` once the
     /// seat owns a city.
@@ -359,11 +367,15 @@ impl SessionScene {
             sky: quality.sky_batches(),
             quality,
             zoom_shadows: true,
+            zoom_pixel_ratio_mul: initial_zoom_flags().pixel_ratio_mul,
             map_size,
             rivers,
             hexes,
             chips: CityStatChips::new(None),
             badge_textures: HashMap::new(),
+            hover_badge: None,
+            #[cfg(test)]
+            test_badge: None,
             start_focus,
             pick: Mutex::new(PickCache::default()),
             siege_cache: Mutex::new(SiegeBatchCache::new()),
@@ -413,30 +425,95 @@ impl SessionScene {
 
     /// The badge part of `CityRenderer.sync` (`cities.ts:542-610`) after the
     /// city models of the last frame, or `syncStatChips` (`:644-660`) after a
-    /// badge LOD change (`lod_only`). UI state = the web start
-    /// (`MapUiState::WEB_INITIAL`: no city panel, chips shown).
+    /// badge LOD or hover change (`lod_only`). UI state = the web start
+    /// (`MapUiState::WEB_INITIAL`: no city panel, chips shown) plus the
+    /// hovered badge.
     fn sync_badges(&mut self, lod_only: bool) -> Result<(), String> {
         let cities = self
             .client
             .last_frame()
             .map(|f| f.cities.clone())
             .unwrap_or_default();
+        #[cfg(test)]
+        let cities = {
+            let mut cities = cities;
+            if let Some(edit) = self.test_badge {
+                cities.iter_mut().for_each(|c| edit(&mut c.badge));
+            }
+            cities
+        };
         let models = self
             .client
             .scene()
             .ok_or_else(|| "renderer scene is not built".to_owned())?
             .cities();
-        let ui = MapUiState::WEB_INITIAL;
+        let ui = MapUiState {
+            hover_stat_chip_city_id: self.hover_badge,
+            ..MapUiState::WEB_INITIAL
+        };
         let r = if lod_only {
             self.chips.sync_stat_chips(&cities, models, &ui)
         } else {
             self.chips.sync_after_city_models(&cities, models, &ui)
         };
         r.map_err(|e| format!("city badges: {e}"))?;
-        let live: Vec<&str> = self.chips.chips().iter().map(|c| c.key.as_str()).collect();
+        // `statTexCache`: a hover keeps the texture of the other state.
+        let cached: Vec<&str> = self
+            .chips
+            .textures()
+            .iter()
+            .map(|t| t.key.as_str())
+            .collect();
         self.badge_textures
-            .retain(|k, _| live.contains(&k.as_str()));
+            .retain(|k, _| cached.contains(&k.as_str()));
         Ok(())
+    }
+
+    /// Keys of the painted badge textures in memory, sorted.
+    #[cfg(test)]
+    pub(super) fn badge_texture_keys(&self) -> Vec<String> {
+        let mut keys: Vec<String> = self.badge_textures.keys().cloned().collect();
+        keys.sort();
+        keys
+    }
+
+    /// The city whose drawn badge is under the CSS-pixel point `client`
+    /// (`pickStatChipCityIdAt`, see [`super::plate_pick`]).
+    ///
+    /// # Errors
+    ///
+    /// When the scene was not built.
+    pub fn badge_city_at(
+        &self,
+        camera: &PickCamera,
+        rect: &ClientRect,
+        client: (f64, f64),
+    ) -> Result<Option<civ_view_model::CityId>, String> {
+        let models = self.scene()?.cities();
+        let hit = super::plate_pick::badge_city_at(&self.chips, models, camera, rect, client);
+        let cities = self.client.last_frame().map(|f| f.cities.as_slice());
+        Ok(hit.and_then(|id| {
+            let mut ids = cities.unwrap_or_default().iter().map(|c| c.id);
+            ids.find(|c| civ_renderer::view::city_id_string(*c) == id)
+        }))
+    }
+
+    /// `statChipHoverCityId = city` + `syncStatChips` when it changed
+    /// (`main.ts:32263-32266`); returns `true` on a change.
+    ///
+    /// # Errors
+    ///
+    /// When a badge cannot be laid out or the scene was not built.
+    pub fn set_hover_badge(
+        &mut self,
+        city: Option<civ_view_model::CityId>,
+    ) -> Result<bool, String> {
+        if self.hover_badge == city {
+            return Ok(false);
+        }
+        self.hover_badge = city;
+        self.sync_badges(true)?;
+        Ok(true)
     }
 
     /// `cityRenderer.setBadgeZoomLod(dist)` + `syncStatChips` on a level
@@ -811,14 +888,17 @@ impl SessionScene {
         }
         if detail != self.quality.map_detail_quality {
             let zoom_shadows = self.zoom_shadows;
+            let zoom_pixel_ratio_mul = self.zoom_pixel_ratio_mul;
             let mut rebuilt =
                 Self::load_with(Arc::clone(&self.engine), self.generation, render, detail)?;
             rebuilt.zoom_shadows = zoom_shadows;
+            rebuilt.zoom_pixel_ratio_mul = zoom_pixel_ratio_mul;
             rebuilt.spent_hover = self.spent_hover;
             // Keep the badge LOD of the camera and the painted badge cache
             // (`badgeLodLevel`, `statTexCache` survive the web `buildScene`).
             std::mem::swap(&mut rebuilt.chips, &mut self.chips);
             std::mem::swap(&mut rebuilt.badge_textures, &mut self.badge_textures);
+            rebuilt.hover_badge = self.hover_badge;
             rebuilt.sync_badges(false)?;
             *self = rebuilt;
             return Ok(true);
@@ -838,6 +918,24 @@ impl SessionScene {
     /// true).shadows`, see [`zoom_flags_at`]).
     pub fn set_zoom_shadows(&mut self, allowed: bool) {
         self.zoom_shadows = allowed;
+    }
+
+    /// Zoom flags of the current camera that act per frame: `shadows` and
+    /// `pixelRatioMul` (`applyZoomGpuSettings`, `scene.ts:3241-3248`).
+    pub fn set_zoom_flags(&mut self, zoom: &ZoomLodFlags) {
+        self.zoom_shadows = zoom.shadows;
+        self.zoom_pixel_ratio_mul = zoom.pixel_ratio_mul;
+    }
+
+    /// Pixel ratio of the next frame at device ratio `device_pixel_ratio`
+    /// (window scale factor): `effectivePixelRatio(preset.pixelRatioMax,
+    /// zoomFlags.pixelRatioMul)` (`scene.ts:3243`, `zoomLod.ts:117-120`);
+    /// at zoom level 0 `Math.min(devicePixelRatio, preset.pixelRatioMax)`
+    /// (`scene.ts:1630`).
+    #[must_use]
+    pub fn pixel_ratio(&self, device_pixel_ratio: f64) -> f64 {
+        self.quality
+            .zoom_pixel_ratio(device_pixel_ratio, self.zoom_pixel_ratio_mul)
     }
 
     /// Shadow map and fog of the next frame (quality preset, zoom level,
