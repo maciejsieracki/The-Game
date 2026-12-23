@@ -220,7 +220,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 45. CI-ODCZYT-PACZKI — [HAIKU/high] CI na wip po paczkach z 23.12 (1a70bae2f). ⏳ CZEKA NA CI: Stan 21:19 UTC: zielone frontend-v2, rust-renderer, rust-lint, cargo-locked, Windows check, actionlint, code language, gpu3d (51432787344), bridge (51432787366); w toku rust-engine (51431698835, dla 4b4be6424). Czerwonych brak.
 46. I18N-EN-PRZEGLAD-2 — [HAIKU/high] przegląd językowy tekstów EN dodanych przez poz. 12 (sens względem PL i weba, terminy zgodne z resztą locales/en, zmienne). ⏸ po poz. 44 (te same pliki); pisownia brytyjska osobno w poz. 26.
 47. HARNESS-KARTA-JEDNOSTKI — [HAIKU/high] scena harnessu i18n dla karty jednostki z D3-25 (UnitCardDto) w PL i EN, z przełączeniem języka. ⏸ po montażu karty w UI i po poz. 23 (ten sam harness).
-48. KREATOR-PO-BLEDZIE — [HAIKU/high] src-tauri/frontend-v2/src/main.ts: gdy otwarcie kreatora nowej gry skończy się błędem, zmienna `flow` nie jest zerowana i kreatora nie da się otworzyć ponownie bez przeładowania (znalezione w poz. 23, błąd wcześniejszy). Naprawa z testem. ⏸ po poz. 23 (ten sam plik).
+48. KREATOR-PO-BLEDZIE — [HAIKU/high] src-tauri/frontend-v2/src/main.ts: gdy otwarcie kreatora nowej gry skończy się błędem, zmienna `flow` nie jest zerowana i kreatora nie da się otworzyć ponownie bez przeładowania (znalezione w poz. 23, błąd wcześniejszy). Naprawa z testem. ▶ W TOKU 2026-12-23 R-CLAUDE-D5-KREATOR-PO-BLEDZIE-20261223 (baza: wip + poz. 23)
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
