@@ -13,7 +13,7 @@ RUNDA: 1/5
 - Plik raportu: commit `runs:` następujący po `9bd6d4adb`; SHA końcowego commita tematu podany w polu `commit` wyniku.
 - Nowe pliki:
   - `tools/i18n/check-new-code-en.mjs` (364 linie, bez zależności, Node 18+ i git).
-  - `tools/i18n/check-new-code-en.test.mjs` (337 linii, 29 testów).
+  - `tools/i18n/check-new-code-en.test.mjs` (337 linii, 29 testów w R1 operatora; po Obronie R1: 433 linie, 37 testów).
   - `.github/workflows/code-language.yml` (nowy, push i pull_request).
 - Istniejące workflow nie zmienione (cztery pliki `frontend-v2.yml`, `rust-engine.yml`, `rust-renderer.yml`, `tauri-windows.yml`).
 
@@ -33,7 +33,7 @@ RUNDA: 1/5
   - linia przeniesiona między plikami (ten sam tekst usunięty w tym samym diffie): nie jest nowa;
   - merge: linia już na `main` nie jest zgłaszana ponownie po merge;
   - płytki klon (`--depth 1`): brakujący base daje kod 2; rozłączna historia daje „no merge base” (kod 2), nigdy sukces.
-- **K5.** `node --test tools/i18n/check-new-code-en.test.mjs`: 29/29 PASS. Testy obejmują trafienie, każde wyłączenie, oba tryby i przypadki K4. Fixture'y polskie zapisane jako `\u` escape, więc plik testu nie zawiera literałów z ogonkami.
+- **K5.** `node --test tools/i18n/check-new-code-en.test.mjs`: 29/29 PASS w R1 operatora; po Obronie R1: 37/37 PASS. Testy obejmują trafienie, każde wyłączenie, oba tryby i przypadki K4. Fixture'y polskie zapisane jako `\u` escape, więc plik testu nie zawiera literałów z ogonkami.
 - **K6.** `code-language.yml`: `on` push i pull_request z filtrami ścieżek; `permissions: contents: read`; własna grupa `concurrency` z `cancel-in-progress`; `timeout-minutes: 5`; `fetch-depth: 0`; najpierw uruchamia test K5, potem lint w trybie `warn`. Lint dostaje `BASE_SHA` z `pull_request.base.sha || before` i fallback `origin/<default_branch>`.
 - **K7.** Pomiar poniżej.
 - **K8.** Nie wdrożono. Opisane jako kandydaci poniżej.
@@ -49,7 +49,7 @@ RUNDA: 1/5
 
 ### PO
 
-- `node --test tools/i18n/check-new-code-en.test.mjs`: 29 pass, 0 fail (przed commitem naprawiono błąd fixture: `# Uruchomienie` nie zawierało ogonka; to błąd testu, nie skryptu).
+- `node --test tools/i18n/check-new-code-en.test.mjs`: 29 pass, 0 fail w R1 operatora; po Obronie R1: 37 pass, 0 fail (przed commitem naprawiono błąd fixture: `# Uruchomienie` nie zawierało ogonka; to błąd testu, nie skryptu).
 - Mutacje (6 szt., każda z kopii pliku, przywrócenie `cmp` identyczne):
   - M1 tryb `error` zwraca 0: 1 fail;
   - M2 wyłączona reguła `web:`: 1 fail;
@@ -69,8 +69,8 @@ RUNDA: 1/5
 
 Źródło: `origin/rust-port-wip/civ3-claude-20261220` (tip `b8c8bdfc7`), commity bez merge, dotykające `rust-port/`, `src-tauri/`, `tools/`, `.github/`. Dla każdego commita `base = commit^`, `head = commit`.
 
-- **Ostatnie 20 commitów zmieniających kod** (z 22 przeskanowanych): 3 trafienia, wszystkie w commicie `85128744a` (`src-tauri/frontend-v2/src/main.mapView.test.mjs:173-175`). Razem 5082 dodanych linii w zakresie.
-- **Cała historia wip w zakresie** (51 commitów bez merge, 42 zmieniające kod): 13 trafień, 14 070 dodanych linii w zakresie.
+- **Ostatnie 20 commitów zmieniających kod** (pozycje 1–20 z 52 commitów zmieniających kod, wszystkie z rodzicem; korekta Obrony R1, było „z 22 przeskanowanych”): 3 trafienia, wszystkie w commicie `85128744a` (pozycja 2), 4415 dodanych linii w zakresie (korekta Obrony R1, było 5082) (`src-tauri/frontend-v2/src/main.mapView.test.mjs:173-175`). Razem 5082 dodanych linii w zakresie.
+- **Cała historia wip w zakresie** (korekta Obrony R1: 260 commitów bez merge w gałęzi, 52 zmieniające kod w ścieżkach zakresu, z tego 47 z rodzicem zmierzonych tym samym skryptem; 5 commitów bez rodzica pominiętych przez metodę „base = commit^”; było 51 / 42): 13 trafień, 14 226 dodanych linii w zakresie (było 14 070). Trafienia w `c9e8d9484` (pozycja 49 z 52) leżą poza oknem 20 commitów.
 - **Próba 20 trafień nie jest osiągalna**: w całej historii są 13 trafień, więc przejrzano wszystkie 13 ręcznie.
 
 Ręczny przegląd 13 trafień:

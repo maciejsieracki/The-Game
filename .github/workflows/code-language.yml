@@ -37,8 +37,14 @@ jobs:
 
       # Base: the PR base commit, or the previous tip on push. On a new branch
       # the previous tip is all zeros, so the default branch is the fallback.
-      # Warn mode: findings are annotations and the job stays green; only a
-      # script or git error fails the job.
+      # --default-branch: a range that holds a merge of the default branch
+      # reports only the lines this branch added, not the merged-in ones.
+      # Warn mode: findings are annotations and never fail the job. A git or
+      # script error does fail it (exit 2), by design: a missing base object
+      # is not a clean result. A push after a force-push is one case: the
+      # previous tip (github.event.before) may no longer be in the history,
+      # the job then fails with "not a commit in this clone" and must not be
+      # read as a finding.
       - name: Lint added lines (warn mode)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -47,4 +53,5 @@ jobs:
           node tools/i18n/check-new-code-en.mjs \
             --mode warn \
             --base "$BASE_SHA" \
-            --fallback-base "origin/$DEFAULT_BRANCH"
+            --fallback-base "origin/$DEFAULT_BRANCH" \
+            --default-branch "origin/$DEFAULT_BRANCH"

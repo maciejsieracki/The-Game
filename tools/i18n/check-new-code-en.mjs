@@ -10,14 +10,24 @@
 //
 // Usage:
 //   node tools/i18n/check-new-code-en.mjs --base <rev> [--head <rev>]
-//        [--mode warn|error] [--fallback-base <rev>] [--repo <dir>] [--json]
+//        [--mode warn|error] [--fallback-base <rev>] [--default-branch <rev>]
+//        [--repo <dir>] [--json]
 //
 // Environment equivalents: LANG_LINT_BASE, LANG_LINT_HEAD, LANG_LINT_MODE,
-// LANG_LINT_FALLBACK_BASE. Command-line values win over the environment.
+// LANG_LINT_FALLBACK_BASE, LANG_LINT_DEFAULT_BRANCH. Command-line values win
+// over the environment.
 //
 // Base all zeros (a new branch or a first push) means there is no previous
 // state to diff against. The script then needs --fallback-base and lints
 // against the merge-base with it; without it, the run fails.
+//
+// Merges: when the range base..head contains a merge commit, the lines that
+// came in through the merge belong to the other parent, not to this range.
+// With --default-branch the diff then starts at merge-base(default branch,
+// head), so a merged-in default-branch line is not reported. Without it, a
+// push whose range contains a merge reports the merged-in lines too. The
+// workflow always passes it. A PR base is already the default branch tip, so
+// a PR never reports a line that is already on the default branch.
 //
 // Exit codes: 0 = no hits, or hits in warn mode (default);
 //             1 = hits in error mode;
@@ -85,15 +95,20 @@ export class LintError extends Error {
 }
 
 // Returns null when the file is in scope, otherwise the reason it is not.
+// Explicit path exclusions are checked first, so every listed exclusion
+// reports its own id (also for paths outside SCOPE_DIRS such as gra/).
 export function outOfScopeReason(filePath) {
+  const excluded = EXCLUSIONS.paths.find((entry) => entry.pattern.test(filePath));
+  if (excluded) {
+    return `excluded: ${excluded.id}`;
+  }
   if (!SCOPE_DIRS.some((dir) => filePath.startsWith(dir))) {
     return 'outside scope directories';
   }
   if (!SCOPE_EXTENSIONS.includes(path.posix.extname(filePath))) {
     return 'extension not in scope list';
   }
-  const excluded = EXCLUSIONS.paths.find((entry) => entry.pattern.test(filePath));
-  return excluded ? `excluded: ${excluded.id}` : null;
+  return null;
 }
 
 // Parses `git diff --unified=0` output into added and removed lines.
@@ -119,7 +134,9 @@ export function parseUnifiedDiff(text) {
     }
     if (inHeader) {
       if (line.startsWith('+++ ')) {
-        const target = line.slice(4);
+        // git appends a TAB after a path that contains a space; it is not part
+        // of the name, and keeping it would drop the file from the scope.
+        const target = line.slice(4).replace(/\t$/, '');
         file = target === '/dev/null' ? null : target.replace(/^b\//, '');
       }
       continue;
@@ -170,7 +187,9 @@ function fragmentAround(text, index) {
 }
 
 // Lints the lines added between merge-base(base, head) and head.
-export function lintRange({ repo = process.cwd(), base, head = 'HEAD', fallbackBase } = {}) {
+export function lintRange({
+  repo = process.cwd(), base, head = 'HEAD', fallbackBase, defaultBranch,
+} = {}) {
   if (!base) {
     throw new LintError('--base is required (or LANG_LINT_BASE)');
   }
@@ -195,11 +214,29 @@ export function lintRange({ repo = process.cwd(), base, head = 'HEAD', fallbackB
   const baseSha = resolveCommit(repo, baseRev, 'base');
   const headSha = resolveCommit(repo, head, 'head');
 
-  const mergeBaseResult = git(repo, ['merge-base', baseSha, headSha]);
+  // The diff starts at merge-base(anchor, head). The anchor is the base, except
+  // when the range holds a merge and a default branch is given: then lines
+  // merged in from the default branch are not new in this range.
+  let anchor = baseSha;
+  if (defaultBranch) {
+    const merges = git(repo, ['rev-list', '--merges', '--max-count=1', `${baseSha}..${headSha}`]);
+    if (merges.status !== 0) {
+      throw new LintError(`cannot list merges in ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)}: ${merges.stderr}`);
+    }
+    if (merges.stdout.trim()) {
+      anchor = resolveCommit(repo, defaultBranch, 'default branch');
+      notes.push(
+        `range ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)} contains a merge; ` +
+          `linting against merge-base with ${defaultBranch}, so lines merged in are not reported`,
+      );
+    }
+  }
+
+  const mergeBaseResult = git(repo, ['merge-base', anchor, headSha]);
   const mergeBase = mergeBaseResult.stdout.trim();
   if (mergeBaseResult.status !== 0 || !mergeBase) {
     throw new LintError(
-      `no merge base between ${baseSha.slice(0, 12)} and ${headSha.slice(0, 12)}: ` +
+      `no merge base between ${anchor.slice(0, 12)} and ${headSha.slice(0, 12)}: ` +
         'history may be too shallow (git fetch --deepen=N or --unshallow), ' +
         'or the histories are unrelated',
     );
@@ -281,6 +318,7 @@ const VALUE_OPTIONS = new Map([
   ['--head', 'head'],
   ['--mode', 'mode'],
   ['--fallback-base', 'fallbackBase'],
+  ['--default-branch', 'defaultBranch'],
   ['--repo', 'repo'],
 ]);
 
@@ -290,6 +328,7 @@ export function parseArgs(argv, env = {}) {
     head: env.LANG_LINT_HEAD || 'HEAD',
     mode: env.LANG_LINT_MODE || 'warn',
     fallbackBase: env.LANG_LINT_FALLBACK_BASE,
+    defaultBranch: env.LANG_LINT_DEFAULT_BRANCH,
     repo: process.cwd(),
     json: false,
   };
