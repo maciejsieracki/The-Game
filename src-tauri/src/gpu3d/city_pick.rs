@@ -45,7 +45,8 @@ pub struct CityPick {
     pub unit_id: u64,
     /// `rep.typeId`.
     pub unit_label: String,
-    /// `stackHpSum / stackMaxHpSum * 100`; `None` when the maximum is 0.
+    /// `stackHpSum / stackMaxHpSum * 100`; `None` when the maximum is 0 or
+    /// the frame lacks the maximum of a unit.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unit_health_percent: Option<f64>,
     /// `stackRuchLeft`: the least of the stack.
@@ -68,7 +69,7 @@ impl CityPick {
         let view = |id: &u64| frame.units.iter().find(|u| u.id.get() == *id);
         let stack: Vec<_> = unit_ids.iter().map(view).collect::<Option<_>>()?;
         let hp: f64 = stack.iter().map(|u| u.hp).sum();
-        let hp_max: f64 = stack.iter().map(|u| u.hp_max.unwrap_or(u.hp)).sum();
+        let hp_max: Option<f64> = stack.iter().map(|u| u.hp_max).sum();
         let left = stack.iter().map(|u| u.ruch_left).reduce(f64::min)?;
         let max = stack.iter().map(|u| u.ruch_max).reduce(f64::max)?;
         Some(Self {
@@ -81,7 +82,7 @@ impl CityPick {
             unit_label: view(&unit_id)?.type_id.clone(),
             unit_ids,
             unit_id,
-            unit_health_percent: (hp_max > 0.0).then(|| hp / hp_max * 100.0),
+            unit_health_percent: hp_max.filter(|max| *max > 0.0).map(|max| hp / max * 100.0),
             unit_ruch_left: left,
             unit_ruch_max: max,
         })

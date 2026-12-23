@@ -13,7 +13,7 @@ Commit kodu: `1b85f827e437c9f9d45362887233f7bad5059da5` (raport jest w następny
 
 - **Klik w Rust** (`map_click.rs`, `runtime.rs`, nowy `city_pick.rs`): własne miasto z jednostkami, gdy nic nie jest zaznaczone, daje zdarzenie `map3d://city-pick` do main. Niesie dane z silnika pobrane pod tą samą blokadą co klik.
 - **Okno w main** (nowy `controller/cityPick.ts`, małe podpięcia w `cameraFocusPanels.ts` i `main.ts`): sprawdza sesję, turę i jednostki w silniku, dopiero wtedy pokazuje istniejące `showCityUnitPick`. Tuż przed zaznaczeniem sprawdza jeszcze raz.
-- **Blokada mapy**: od kliknięcia do zamknięcia wyboru mysz nie rusza mapy, a klik w mapę tylko anuluje, jak klik w tło okna w web. WASD i strzałki dalej przesuwają mapę, Spacja nic nie robi, N kończy turę. Tak jest w web.
+- **Blokada mapy**: od kliknięcia do zamknięcia wyboru mysz nie rusza mapy, a klik w mapę tylko anuluje, jak klik w tło okna w web. WASD i strzałki dalej przesuwają mapę, Spacja nie przełącza armii, N kończy turę. Tak jest w web. Spacja z fokusem w main naciska kafel z fokusem (na początku „Miasto”), jak w web; z okna 3D nic nie robi, a w web wybrałaby kafel (sprostowanie z Obrony r1).
 - **Klawisze 1 i 2** z okna 3D idą do main tą samą drogą co Escape i N (`input.js`, `window_keys.rs`).
 - `ui/cityUnitPick.ts` bez zmian. Różni się od web tylko tekstami z tłumaczeń.
 - `src-tauri/capabilities/**` bez zmian: nowe uprawnienia nie były potrzebne.

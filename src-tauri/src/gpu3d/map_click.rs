@@ -1368,6 +1368,17 @@ mod tests {
         };
         let hp = (max(SCOUT) + 1.0) / (max(SCOUT) + max(WARRIOR)) * 100.0;
         assert_eq!(got["unitHealthPercent"], json!(hp));
+        // Without the maximum of one unit there is no percent, not a guess.
+        let mut frame = frame.clone();
+        let city = w.read(|s| s.cities[0].clone());
+        let percent = |frame: &_| {
+            let pick = CityPick::new((1, 1, 1), &city, vec![SCOUT, WARRIOR], WARRIOR, frame);
+            pick.expect("pick").unit_health_percent
+        };
+        assert_eq!(percent(&frame), Some(hp));
+        let unit = frame.units.iter_mut().find(|u| u.id.get() == SCOUT);
+        unit.expect("scout").hp_max = None;
+        assert_eq!(percent(&frame), None);
         assert_eq!(got["cityPopulation"], 4);
         assert_eq!(
             (&got["unitId"], &got["unitIds"]),

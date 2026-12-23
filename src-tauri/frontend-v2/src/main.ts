@@ -550,7 +550,6 @@ async function boot(): Promise<void> {
           } catch (error) {
             if (attempt !== latestStartAttempt) return;
             flow?.hideNewGameFlow();
-            cityPick.close(false);
             focusPanels.unmount();
             app.replaceChildren(
               node('h1', t('create-unconfirmed-title')),

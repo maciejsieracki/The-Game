@@ -26,7 +26,7 @@ Wszystkie wartości liczy Rust z ramki pobranej z silnika pod tą samą blokadą
 | 32623 | `cityName` | CP:61 `city.name` | ZROBIONE |
 | 32624 | `cityPopulation` | CP `city.population` | ZROBIONE; silnik nie symuluje wzrostu (`playable.rs:451`), więc liczba stoi w miejscu |
 | 32610, 32625 | `unitLabel` = `rep.typeId` | CP `type_id`, reprezentant z MC `strongest` | ZROBIONE |
-| 32611-32620, 32626 | `unitHealthPercent` = suma HP / suma maks. HP; bez pola, gdy maks. = 0 | CP `unit_health_percent`, `hp` i `hp_max` z ramki (te same wzory co `effectiveRuntimeUnitMaxHp`) | ZROBIONE |
+| 32611-32620, 32626 | `unitHealthPercent` = suma HP / suma maks. HP; bez pola, gdy maks. = 0 | CP `unit_health_percent`, `hp` i `hp_max` z ramki (te same wzory co `effectiveRuntimeUnitMaxHp`); brak `hp_max` którejkolwiek jednostki = bez pola | ZROBIONE |
 | 32621, 32627 | `unitRuchLeft` = najmniejszy | CP | ZROBIONE |
 | 32622, 32628 | `unitRuchMax` = największy | CP | ZROBIONE; na starcie „Ruch 2/3” (wojownik 2, zwiadowca 3), taki jest wzór web |
 | 32629 | `stackCount` | TS `unitIds.length` | ZROBIONE |
@@ -49,7 +49,8 @@ Wszystkie wartości liczy Rust z ramki pobranej z silnika pod tą samą blokadą
 | CUP Anuluj, 162-167 tło | anuluj | bez zmian | ZROBIONE |
 | CUP 162-167 | klik „w mapę” trafia w tło: tylko anuluje | RT:600: klik w oknie 3D wysyła `close` i nic więcej | ZROBIONE |
 | 32379 | osierocone okno: zamknij i obsłuż klik | w web przypadek awaryjny, bo tło zasłania mapę; port zawsze tylko zamyka | ZROBIONE |
-| 9705 | wczytanie gry, reset | MAIN:339 (`presentSession`), MAIN:553 (nieudany start) | ZROBIONE |
+| 9705 | wczytanie gry, reset | MAIN:339 (`presentSession`) | ZROBIONE |
+| brak odpowiednika | nieudany start gry | nic: przy nieudanym starcie nie ma otwartego wyboru, bo kreator startuje jedną grę na okno (`newGameFlow.ts` `startSubmitted`, MAIN:503 `if (flow) return`), a bez pokazanej sesji klik zostaje odrzucony (CFP:239 `enqueue`) | nie dotyczy; test „a game that fails to start leaves no choice” |
 | 43815-43894 | koniec tury | MAIN:315: zamyka zaraz po przyjęciu N | ZROBIONE; w web nie znalazłem zamknięcia przy końcu tury, zamykanie nakazuje dispatch (kryterium 5) |
 | 6669, 7165, 7196 | zamknięcie lub otwarcie panelu miasta, tryby mapy | brak tych zdarzeń w main | BRAK ŹRÓDŁA: D2-35, D2-9 |
 
@@ -61,7 +62,7 @@ Wszystkie wartości liczy Rust z ramki pobranej z silnika pod tą samą blokadą
 | 6748, 32243-32293 | bez hoveru plakietek i podglądu trasy | RT:734, RT:750 | ZROBIONE |
 | 6748, 2219 | bez przesuwania przy krawędzi | port nie ma tego przesuwania | nie dotyczy |
 | 44285; `render/camera.ts` 222 | WASD i strzałki dalej przesuwają mapę | bez zmian: `tick_camera` stoi tylko w bitwie | ZROBIONE |
-| 43936 | Spacja: nic | CFP:306 | ZROBIONE |
+| 43936; CUP 238 | Spacja nie przełącza armii. Przeglądarka naciska nią kafel z fokusem, na początku „Miasto” | CFP:306; z fokusem w main tak samo (sprawdzone w Chromium w obu wersjach). „Miasto” na razie tylko zamyka okno (D2-35) | ZROBIONE dla main. Różnica: Spacja naciśnięta w oknie 3D nic nie robi, w web wybrałaby kafel |
 | 37966-38010, 43815 | N kończy turę mimo okna | bez blokady | ZROBIONE |
 | 31226, 32050 | marsz: nic | klik nie dochodzi (RT:600) | ZROBIONE |
 | CUP 241-258 | 1, 2, strzałki | 1 i 2 działają z obu okien (`input.js`, `window_keys.rs`); strzałki po kaflach tylko z fokusem w main | ZROBIONE; strzałki z okna 3D przesuwają samą mapę |

@@ -213,13 +213,29 @@ const quietly = async (action) => {
   try { return await action(); } finally { console.warn = warn; }
 };
 
-test('right after the first city: the click asks, the unit is selected, the next click marches', async () => {
+// The wizard starts one game per window, so no session is on the screen when a start fails.
+test('a game that fails to start leaves no choice, also after a click on its map', async () => {
   await import(pathToFileURL(join(out, 'main.js')).href);
   const newGame = () => [...W.document.querySelectorAll('button')].find((b) => b.textContent === 'Nowa gra');
   await until('start screen', () => newGame() && rust.listeners.size > 1);
   newGame().click();
   await until('wizard', () => globalThis.__flowConfig);
 
+  const show = holdAnswer('render_session');
+  void globalThis.__flowConfig.onStart({ civId: 'grecja' });
+  await until('created', () => rust.generation === 1);
+  rust.city = structuredClone(ROME);
+  assert.deepEqual((await effect(clickMap)).answers, [closedAnswer(false)], 'while it starts');
+  assert.equal(dialog(), null);
+  rust.refuse = 'render_session';
+  show();
+  await until('error screen', () => $('#app > h1')?.textContent.includes('potwierdz'));
+  rust.refuse = null;
+  assert.deepEqual((await effect(clickMap)).answers, [closedAnswer(false)], 'after the failure');
+  assert.deepEqual([dialog(), rust.open], [null, 0]);
+});
+
+test('right after the first city: the click asks, the unit is selected, the next click marches', async () => {
   await startAndAsk();
   const text = (act) => button(act).textContent.replace(/\s+/g, ' ').trim();
   assert.match(text('city'), /Miasto\s*Rzym\s*Ludność 1$/);
@@ -249,7 +265,8 @@ for (const [label, win] of [['3D window', map], ['main', W]]) {
     assert.deepEqual([dialog(), rust.selected], [null, 1]);
   });
 
-  test(`${label}: Space does nothing under the choice, N ends the turn and closes it`, async () => {
+  // In a browser Space also presses the focused tile, as in the web; jsdom does not press buttons with keys.
+  test(`${label}: Space does not switch armies under the choice, N ends the turn and closes it`, async () => {
     await startAndAsk();
     assert.deepEqual(await effect(() => press(win, ' ', 'Space')), { log: [], answers: [] });
     assert.ok(dialog());
