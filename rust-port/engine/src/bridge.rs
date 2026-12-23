@@ -1587,6 +1587,12 @@ impl CivEngineAdapter {
         self.game.state()
     }
 
+    /// R-CLAUDE-R3D-RUCH-SCIEZKA-20261223: the last executed `MoveUnit` segment (web `movePath` of
+    /// `startAnimatedMove`, `main.ts:31542` @ `07d2fbd72`) for the map window move glide.
+    pub fn last_player_move(&self) -> Option<&civ_engine::domain::playable::PlayerMoveRecord> {
+        self.game.last_player_move()
+    }
+
     /// R-RUSTPORT-P4-364-BRIDGE-LAYERS-R2: session fog state (exploration per seat), outside `EngineState`.
     pub fn fog_session(&self) -> &civ_engine::domain::playable::PlayableFogSession {
         self.game.fog_session()

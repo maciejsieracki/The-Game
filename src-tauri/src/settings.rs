@@ -328,6 +328,23 @@ mod tests {
     }
 
     #[test]
+    fn stored_choice_decides_the_view_after_a_restart() {
+        use MapView::{ThreeD, TwoD};
+        let dir = temp_dir();
+        // No choice yet: 3D with `gpu3d`, 2D without it.
+        assert_eq!(MapView::effective(read_map_view(&dir), true), ThreeD);
+        assert_eq!(MapView::effective(read_map_view(&dir), false), TwoD);
+        for (wire, with_3d) in [("2d", TwoD), ("3d", ThreeD), ("2d", TwoD)] {
+            write_map_view(&dir, wire).unwrap();
+            let stored = read_map_view(&dir);
+            assert_eq!(stored.map(MapView::as_str), Some(wire));
+            assert_eq!(MapView::effective(stored, true), with_3d);
+            assert_eq!(MapView::effective(stored, false), TwoD);
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn effective_view_defaults_to_3d_and_falls_back_to_2d() {
         use MapView::{ThreeD, TwoD};
         assert_eq!(MapView::effective(None, true), ThreeD);

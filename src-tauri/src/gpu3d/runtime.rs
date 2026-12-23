@@ -20,7 +20,7 @@ use civ_renderer::gpu::{
 use serde::Serialize;
 
 use super::battle::{world_input_allowed, BattleOverlay};
-use super::camera::{CameraRig, WindowInput};
+use super::camera::{CameraRig, MarchPoint, WindowInput};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::present::{PresentOutcome, PresentPath, Presenter};
@@ -264,6 +264,16 @@ pub(crate) struct World {
     /// The player move glide in flight (`anim`, `isAnimating`,
     /// R-CLAUDE-R3D-ANIMACJA-RUCHU-OKNO-20261223).
     move_anim: Option<ActiveMove>,
+    /// Index range of the unit part of `objects` while a glide is in flight
+    /// (`None` = unknown: the next glide frame rebuilds all objects once).
+    move_units: Option<std::ops::Range<usize>>,
+    /// `seq` of the engine move record the last reload saw (a newer one at
+    /// the next reload is a new move order).
+    seen_move_seq: Option<u64>,
+    /// Full `objects` rebuilds of the move glide path (diagnostics / tests).
+    object_builds: u64,
+    /// Glide frames that rebuilt only the unit part (diagnostics / tests).
+    unit_builds: u64,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -274,6 +284,8 @@ struct WorldDrawList {
     clear: [f64; 4],
     /// Index of the first sky batch (= end of the objects).
     frame_slot: usize,
+    /// Index of the first object batch (= end of the terrain).
+    objects_at: usize,
 }
 
 impl WorldDrawList {
@@ -289,7 +301,18 @@ impl WorldDrawList {
             batches,
             clear,
             frame_slot,
+            objects_at: frame_slot - objects.len(),
         })
+    }
+
+    /// Replaces the object batches `range` (indices into the objects) with
+    /// `with` (a move glide frame: only the unit part changes).
+    fn splice_objects(&mut self, range: std::ops::Range<usize>, with: &[MeshBatch]) {
+        let at = self.objects_at;
+        let removed = range.len();
+        self.batches
+            .splice(at + range.start..at + range.end, with.iter().cloned());
+        self.frame_slot = self.frame_slot + with.len() - removed;
     }
 
     /// Runs `draw` on the list with `extra` (this frame's billboards) in
@@ -319,34 +342,43 @@ impl World {
         now: f64,
     ) -> Result<Option<String>, String> {
         self.move_anim = None;
+        self.move_units = None;
         let mut origin = None;
         match self.scene.as_mut() {
             Some(scene) if scene.generation() == generation => {
                 origin = scene
                     .last_frame()
-                    .and_then(|f| capture(f, scene.selected_unit()));
+                    .and_then(|f| capture(f, scene.selected_unit(), self.seen_move_seq));
                 scene.refresh()?;
             }
             _ => self.scene = Some(SessionScene::load(Arc::clone(engine), generation)?),
         }
         let scene = self.scene.as_mut().ok_or("scene vanished")?;
+        let record = scene.last_player_move()?;
+        self.seen_move_seq = record.as_ref().map(|m| m.seq);
         let moved = match (&origin, scene.last_frame()) {
-            (Some(o), Some(f)) if f.battle.is_none() => detect(o, f),
+            (Some(o), Some(f)) if f.battle.is_none() => detect(o, f, record.as_ref()),
             _ => None,
         };
         if let (Some(mv), Some(units)) = (moved, scene.units_mut()) {
             self.move_anim = Some(ActiveMove::start(units, &mv, now));
         }
         scene.set_zoom_flags(&self.zoom);
-        self.objects = scene.object_batches(&self.zoom)?;
+        let (objects, units) = scene.object_batches_with_units(&self.zoom)?;
+        self.objects = objects;
+        if self.move_anim.is_some() {
+            self.move_units = Some(units);
+        }
         self.draw = WorldDrawList::build(scene, &self.objects)?;
         Ok(self.battle.sync_or_report(scene.battle()))
     }
 
     /// One frame of the move glide at `now` (seconds): moves the stack
-    /// tokens and rebuilds the objects. Returns `true` when the frame changed
-    /// (a glide was in flight); the last call puts the stack on the
-    /// destination and ends the glide.
+    /// tokens and rebuilds only the unit part of the objects (rivers,
+    /// borders and cities do not move; the draw list stays equal to a full
+    /// rebuild). Returns `true` when the frame changed (a glide was in
+    /// flight); the last call puts the stack on the destination and ends the
+    /// glide.
     fn tick_move(&mut self, now: f64) -> Result<bool, String> {
         let Some(mv) = self.move_anim.as_mut() else {
             return Ok(false);
@@ -362,8 +394,26 @@ impl World {
         if !mv.tick(units, now) {
             self.move_anim = None;
         }
-        self.objects = scene.object_batches(&self.zoom)?;
-        self.draw = WorldDrawList::build(scene, &self.objects)?;
+        match self.move_units.clone() {
+            Some(range) if range.end <= self.objects.len() => {
+                let units = scene.unit_object_batches()?;
+                self.draw.splice_objects(range.clone(), &units);
+                let new_range = range.start..range.start + units.len();
+                self.objects.splice(range, units);
+                self.move_units = Some(new_range);
+                self.unit_builds += 1;
+            }
+            _ => {
+                let (objects, range) = scene.object_batches_with_units(&self.zoom)?;
+                self.objects = objects;
+                self.draw = WorldDrawList::build(scene, &self.objects)?;
+                self.move_units = Some(range);
+                self.object_builds += 1;
+            }
+        }
+        if self.move_anim.is_none() {
+            self.move_units = None;
+        }
         Ok(true)
     }
 
@@ -387,6 +437,7 @@ impl World {
             scene.set_zoom_flags(&self.zoom);
             self.objects = scene.object_batches(&self.zoom)?;
             self.draw = WorldDrawList::build(scene, &self.objects)?;
+            self.move_units = None;
         }
         Ok(())
     }
@@ -500,7 +551,11 @@ impl World {
         } else {
             None
         };
-        set_hover(scene, &mut self.objects, &mut self.draw, &self.zoom, hex)
+        let changed = set_hover(scene, &mut self.objects, &mut self.draw, &self.zoom, hex)?;
+        if changed {
+            self.move_units = None;
+        }
+        Ok(changed)
     }
 
     /// Escape / click off the map (`dismissPlayerUnitSelectionIfAny`,
@@ -527,6 +582,7 @@ impl World {
         scene.set_hover_hex(None)?;
         self.objects = scene.object_batches(&self.zoom)?;
         self.draw = WorldDrawList::build(scene, &self.objects)?;
+        self.move_units = None;
         Ok(true)
     }
 
@@ -598,6 +654,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
     let zoom = initial_zoom_flags();
     let objects = scene.object_batches(&zoom).unwrap_or_default();
     let draw = WorldDrawList::build(&scene, &objects).unwrap_or_default();
+    let seen_move_seq = scene.last_player_move().ok().flatten().map(|m| m.seq);
     World {
         objects,
         draw,
@@ -608,6 +665,10 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         texture: None,
         battle: BattleOverlay::new(),
         move_anim: None,
+        move_units: None,
+        seen_move_seq,
+        object_builds: 0,
+        unit_builds: 0,
     }
 }
 
@@ -697,6 +758,26 @@ pub(crate) fn tick_move(
     }
 }
 
+/// [`World::reload`] plus the camera of the window: a new session gets its
+/// start view, a march order of the player focuses the hex the unit leaves
+/// ([`CameraRig::focus_march_start`]), any other refresh keeps the camera.
+fn reload_world(
+    world: &mut World,
+    rig: &mut CameraRig,
+    engine: &SharedEngine,
+    generation: u64,
+    now: f64,
+) -> Result<Option<String>, String> {
+    let before = world.scene.as_ref().and_then(MarchPoint::of);
+    let battle_error = world.reload(engine, generation, now)?;
+    if let Some(scene) = world.scene.as_ref() {
+        let (w, h) = scene.map_size();
+        rig.set_map_focus(w, h, generation, scene.start_focus());
+        rig.focus_march_start(before, MarchPoint::of(scene));
+    }
+    Ok(battle_error)
+}
+
 /// Reload of a test world (same generation = refresh) at `now`.
 #[cfg(test)]
 pub(crate) fn test_reload(
@@ -706,6 +787,31 @@ pub(crate) fn test_reload(
     now: f64,
 ) -> Result<(), String> {
     world.reload(engine, generation, now).map(|_| ())
+}
+
+/// `(full object rebuilds, unit-only rebuilds)` of the glide frames of a
+/// test world.
+#[cfg(test)]
+pub(crate) const fn test_glide_builds(world: &World) -> (u64, u64) {
+    (world.object_builds, world.unit_builds)
+}
+
+/// The cached draw list of a test world equals a full rebuild from the scene.
+#[cfg(test)]
+pub(crate) fn test_draw_is_fresh(world: &World) -> bool {
+    let Some(scene) = world.scene.as_ref() else {
+        return false;
+    };
+    let Ok(objects) = scene.object_batches(&world.zoom) else {
+        return false;
+    };
+    let Ok(fresh) = WorldDrawList::build(scene, &objects) else {
+        return false;
+    };
+    objects == world.objects
+        && fresh.batches == world.draw.batches
+        && fresh.frame_slot == world.draw.frame_slot
+        && fresh.objects_at == world.draw.objects_at
 }
 
 /// The glide in flight of a test world.
@@ -777,6 +883,10 @@ fn thread_main(args: ThreadArgs) {
         draw: WorldDrawList::default(),
         gpu_cache: GpuFrameCache::new(),
         move_anim: None,
+        move_units: None,
+        seen_move_seq: None,
+        object_builds: 0,
+        unit_builds: 0,
     };
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
@@ -835,7 +945,9 @@ fn thread_main(args: ThreadArgs) {
         match plan {
             FramePlan::Exit => break 'frames,
             FramePlan::Idle | FramePlan::Present => {}
-            FramePlan::Reload { generation } => match world.reload(
+            FramePlan::Reload { generation } => match reload_world(
+                &mut world,
+                &mut rig,
                 &engine,
                 generation,
                 now.duration_since(started).as_secs_f64(),
@@ -847,10 +959,6 @@ fn thread_main(args: ThreadArgs) {
                     if let Some(e) = battle_error {
                         log_line(&format!("battle of session {generation} not shown: {e}"));
                         s.last_error = Some(e);
-                    }
-                    if let Some(scene) = world.scene.as_ref() {
-                        let (w, h) = scene.map_size();
-                        rig.set_map_focus(w, h, generation, scene.start_focus());
                     }
                     s.reloads += 1;
                     s.generation = Some(generation);
@@ -1059,6 +1167,117 @@ mod tests {
         );
         assert_eq!(state.size(), (800, 400));
         assert_eq!(state.plan(), FramePlan::Redraw);
+    }
+
+    /// Camera during and after a player move, like the web: one jump to the
+    /// hex the unit leaves when the march starts (`main.ts:31541`), then no
+    /// follow during the glide nor at its end; the zoom stays. Selection and
+    /// the end of turn move nothing.
+    #[test]
+    fn march_order_focuses_the_start_hex_and_the_glide_is_not_followed() {
+        use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
+        use civ_engine::domain::types::PositionDto;
+        use civ_renderer::pick::hex::{axial_to_world_f, HEX_R};
+
+        let engine: SharedEngine =
+            Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let send = |cmd: EngineCommand| {
+            engine
+                .lock()
+                .expect("engine lock")
+                .handle(BridgeRequest::new("gpu3d-march-camera", cmd))
+                .expect("command")
+                .response
+                .session_generation
+        };
+        let generation = send(EngineCommand::CreateSession {
+            params: Default::default(),
+        })
+        .expect("generation");
+        send(EngineCommand::FoundFirstCity { position: None });
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let frame = scene.last_frame().expect("frame").clone();
+        let unit = frame
+            .units
+            .iter()
+            .find(|u| u.owner_id == frame.viewer.owner_id && u.ruch_left > 0.0)
+            .expect("player unit with moves")
+            .clone();
+        let id = unit.id.get();
+        let mut world = test_world(scene);
+        let mut rig = CameraRig::new(1280, 800);
+        let mut state = LoopState::new(1280, 800);
+        let reload = |world: &mut World, rig: &mut CameraRig, now: f64| {
+            reload_world(world, rig, &engine, generation, now).expect("reload");
+        };
+        reload(&mut world, &mut rig, 0.0);
+        // The player looks elsewhere at a zoom of their own.
+        rig.apply(&WindowInput::FocusHex {
+            q: 3,
+            r: 4,
+            dist: Some(31.0),
+        });
+        let looked = rig.focus_state().expect("camera");
+
+        // Selecting the unit does not move the camera (`selectPlayerUnit`).
+        send(EngineCommand::SelectUnit { unit_id: id });
+        reload(&mut world, &mut rig, 1.0);
+        assert_eq!(rig.focus_state(), Some(looked), "selection moved the view");
+
+        let from = unit.hex;
+        let dest = test_scene(&world)
+            .last_frame()
+            .expect("frame")
+            .overlays
+            .reachable
+            .iter()
+            .copied()
+            .find(|h| *h != from)
+            .expect("reachable hex");
+        send(EngineCommand::MoveUnit {
+            unit_id: id,
+            destination: PositionDto::new(
+                u16::try_from(dest.q).expect("q"),
+                u16::try_from(dest.r).expect("r"),
+            ),
+            attack_unit_id: None,
+        });
+        reload(&mut world, &mut rig, 10.0);
+        let unit_hex = |world: &World| {
+            test_scene(world)
+                .last_frame()
+                .expect("frame")
+                .units
+                .iter()
+                .find(|u| u.id.get() == id)
+                .expect("unit")
+                .hex
+        };
+        assert_ne!(unit_hex(&world), from, "the engine moved the unit");
+        let (x, z) = axial_to_world_f(f64::from(from.q), f64::from(from.r), HEX_R);
+        let start = rig.focus_state().expect("camera");
+        assert!((start.x - x).abs() < 1e-9 && (start.z - z).abs() < 1e-9);
+        assert!((start.dist - looked.dist).abs() < 1e-12, "zoom kept");
+
+        // The glide and its end do not move the camera, and the player can
+        // pan away: later refreshes do not pull the view back.
+        let view = rig.view_proj();
+        for step in 1..40 {
+            let now = f64::from(step).mul_add(0.05, 10.0);
+            tick_move(&mut state, &mut world, now, |e| panic!("{e}"));
+            assert_eq!(rig.view_proj(), view, "camera follows the glide");
+        }
+        assert!(world.move_anim.is_none(), "glide ended");
+        rig.apply(&WindowInput::FocusHex {
+            q: 3,
+            r: 4,
+            dist: None,
+        });
+        reload(&mut world, &mut rig, 20.0);
+        assert_eq!(rig.focus_state(), Some(looked), "refresh moved the view");
+        send(EngineCommand::AdvanceTurn);
+        reload(&mut world, &mut rig, 21.0);
+        assert_eq!(rig.focus_state(), Some(looked), "end of turn moved it");
     }
 
     #[test]

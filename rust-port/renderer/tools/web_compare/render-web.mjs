@@ -3,6 +3,10 @@
 // Usage: node render-web.mjs <bundle.js> <map.json> <out.png> [w h]
 // Env: WEB_COMPARE_SCENE_JSON = scene.json (fog / cities / units) of the
 // Rust test; absent = map only.
+// WEB_COMPARE_ANGLE = ANGLE backend (default `swiftshader`, the reference of
+// the thresholds). `gl-egl` renders the same page with Mesa llvmpipe: a
+// diagnostic to tell a rasteriser artefact from a port defect
+// (R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223); never set in CI.
 // Needs `playwright-core` resolvable (NODE_PATH=<work>/gra/node_modules) and
 // CHROMIUM_PATH (defaults to /usr/bin/google-chrome).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -20,9 +24,10 @@ if (!existsSync(exe)) {
 }
 const require = createRequire(process.env.NODE_PATH ? `${process.env.NODE_PATH}/` : import.meta.url);
 const { chromium } = require('playwright-core');
+const angle = process.env.WEB_COMPARE_ANGLE ?? 'swiftshader';
 const browser = await chromium.launch({
   executablePath: exe,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  args: ['--use-gl=angle', `--use-angle=${angle}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 try {
   const page = await browser.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1 });

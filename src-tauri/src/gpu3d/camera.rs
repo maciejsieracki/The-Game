@@ -22,6 +22,8 @@ use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
 
+use super::scene::SessionScene;
+
 /// Former app event of the input (KAMERA-C); now only the name used in
 /// payload error messages (input goes through the command `gpu3d_input`).
 pub const INPUT_EVENT: &str = "gpu3d://input";
@@ -65,6 +67,25 @@ pub enum WindowInput {
         #[serde(default)]
         dist: Option<f64>,
     },
+    /// The city panel opens: remember the current camera unless one is
+    /// already remembered (web `cityPanelViewSaved`, `main.ts:6591-6592`).
+    SaveFocus,
+    /// The city panel closes: jump back to the remembered camera and forget
+    /// it (`main.ts:6600-6603`); nothing remembered = no-op.
+    RestoreFocus,
+}
+
+impl WindowInput {
+    /// Whether this is a camera focus request of the HTML UI. The panels
+    /// live in the `main` window, so [`super::parse_input`] takes these (and
+    /// only these) inputs from it.
+    #[must_use]
+    pub const fn is_focus_request(&self) -> bool {
+        matches!(
+            self,
+            Self::FocusHex { .. } | Self::SaveFocus | Self::RestoreFocus
+        )
+    }
 }
 
 /// DOM `KeyboardEvent.code` -> the `key` the web camera reads
@@ -126,10 +147,12 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
             v.extend(PAN_KEYS.iter().map(|k| CameraInput::KeyUp((*k).to_owned())));
             v
         }
-        // `FocusHex` is applied by [`CameraRig`] directly (`focus_on_hex`).
+        // Focus requests are applied by [`CameraRig`] directly.
         WindowInput::Focus { focused: true }
         | WindowInput::ScaleFactor { .. }
-        | WindowInput::FocusHex { .. } => Vec::new(),
+        | WindowInput::FocusHex { .. }
+        | WindowInput::SaveFocus
+        | WindowInput::RestoreFocus => Vec::new(),
         WindowInput::CursorLeft => vec![CameraInput::MouseLeave],
         WindowInput::Resize { width, height } => {
             vec![CameraInput::Resize(client_rect(*width, *height, s))]
@@ -153,6 +176,34 @@ const PAN_KEYS: [&str; 8] = [
 /// (`main.ts:16422`, `camCtrl.focusAt(focusPos.x, focusPos.z, 22)`).
 pub const START_FOCUS_DIST: f64 = 22.0;
 
+/// Where the selected unit stands in the shown frame: compared before and
+/// after a state refresh it tells a march order of the player
+/// ([`CameraRig::focus_march_start`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MarchPoint {
+    generation: u64,
+    turn: u32,
+    unit: u64,
+    hex: (i32, i32),
+}
+
+impl MarchPoint {
+    /// The selected unit of the last frame of `scene`; `None` without a
+    /// selection or while a battle is shown.
+    #[must_use]
+    pub fn of(scene: &SessionScene) -> Option<Self> {
+        let unit = scene.selected_unit()?;
+        let frame = scene.last_frame().filter(|f| f.battle.is_none())?;
+        let hex = frame.units.iter().find(|u| u.id.get() == unit)?.hex;
+        Some(Self {
+            generation: scene.generation(),
+            turn: frame.turn,
+            unit,
+            hex: (hex.q, hex.r),
+        })
+    }
+}
+
 /// The camera of the render thread: the web controller of the current map
 /// plus the window geometry it needs.
 #[derive(Clone, Debug)]
@@ -162,6 +213,8 @@ pub struct CameraRig {
     session: Option<u64>,
     size: (u32, u32),
     scale: f64,
+    /// Camera from before the city panel (web `cityPanelViewSaved`).
+    saved_focus: Option<FocusState>,
 }
 
 impl CameraRig {
@@ -174,6 +227,7 @@ impl CameraRig {
             session: None,
             size: (width, height),
             scale: 1.0,
+            saved_focus: None,
         }
     }
 
@@ -206,6 +260,7 @@ impl CameraRig {
         }
         self.map_size = Some((map_w, map_h));
         self.session = Some(generation);
+        self.saved_focus = None;
         let mut controller = CameraController::for_world_map(
             map_w,
             map_h,
@@ -234,6 +289,11 @@ impl CameraRig {
                 return false;
             }
             WindowInput::FocusHex { q, r, dist } => return self.focus_hex(*q, *r, *dist),
+            WindowInput::SaveFocus => {
+                self.saved_focus = self.saved_focus.or_else(|| self.focus_state());
+                return false;
+            }
+            WindowInput::RestoreFocus => return self.restore_focus(),
             _ => {}
         }
         let Some(controller) = self.controller.as_mut() else {
@@ -259,6 +319,18 @@ impl CameraRig {
         controller.focus_state() != before
     }
 
+    /// Web `applyCityPanelWorldView(false)`: back to the camera remembered by
+    /// [`WindowInput::SaveFocus`]. Returns `true` when the camera moved.
+    fn restore_focus(&mut self) -> bool {
+        let (Some(saved), Some(controller)) = (self.saved_focus.take(), self.controller.as_mut())
+        else {
+            return false;
+        };
+        let before = controller.focus_state();
+        controller.focus_at(saved.x, saved.z, Some(saved.dist));
+        controller.focus_state() != before
+    }
+
     /// One frame of continuous pan (WASD/arrows) lasting `dt` seconds.
     /// Returns `true` when the camera moved.
     pub fn tick(&mut self, dt: f64) -> bool {
@@ -274,6 +346,28 @@ impl CameraRig {
     #[must_use]
     pub fn focus_state(&self) -> Option<FocusState> {
         self.controller.as_ref().map(CameraController::focus_state)
+    }
+
+    /// The camera of a march order: web `executeMarchSegmentForUnit` calls
+    /// `focusCameraOnUnit(u)` right before `startAnimatedMove`
+    /// (`main.ts:31541-31542`, `:7108-7112` @07d2fbd72), so the camera jumps
+    /// once to the hex the unit leaves, distance kept, and does not follow
+    /// the glide. The engine moves the unit at once, so the order shows as
+    /// the same selected unit on another hex in the same turn. An end of turn
+    /// (planned marches, scouts: `applyMarchSegmentInstant`, no camera), a
+    /// new session, another selection or a battle moves nothing. Returns
+    /// `true` when the camera moved.
+    pub fn focus_march_start(
+        &mut self,
+        before: Option<MarchPoint>,
+        after: Option<MarchPoint>,
+    ) -> bool {
+        let (Some(from), Some(to)) = (before, after) else {
+            return false;
+        };
+        let same_unit_and_turn =
+            (from.generation, from.turn, from.unit) == (to.generation, to.turn, to.unit);
+        same_unit_and_turn && from.hex != to.hex && self.focus_hex(from.hex.0, from.hex.1, None)
     }
 
     /// The controller (tests, diagnostics).
@@ -486,6 +580,37 @@ mod tests {
             CameraRig::new(1280, 800).tap_map(40, 30).view_proj(),
             "the view moved away from the start camera"
         );
+    }
+
+    /// Only a move of the same selected unit in the same turn and session is
+    /// a march order (`main.ts:31541`); end-of-turn moves are instant and
+    /// leave the camera alone (`applyMarchSegmentInstant`, `:31573-31678`).
+    #[test]
+    fn only_a_march_of_the_same_unit_and_turn_focuses() {
+        let point = |generation, turn, unit, hex| MarchPoint {
+            generation,
+            turn,
+            unit,
+            hex,
+        };
+        let from = point(1, 5, 7, (10, 12));
+        let mut rig = rig();
+        let start = rig.focus_state();
+        for (before, after) in [
+            (Some(from), Some(from)),
+            (Some(from), Some(point(1, 6, 7, (11, 12)))),
+            (Some(from), Some(point(2, 5, 7, (11, 12)))),
+            (Some(from), Some(point(1, 5, 8, (11, 12)))),
+            (Some(from), None),
+            (None, Some(from)),
+        ] {
+            assert!(!rig.focus_march_start(before, after), "{after:?}");
+            assert_eq!(rig.focus_state(), start);
+        }
+        assert!(rig.focus_march_start(Some(from), Some(point(1, 5, 7, (11, 12)))));
+        let mut wanted = self::rig();
+        wanted.focus_hex(10, 12, None);
+        assert_eq!(rig.focus_state(), wanted.focus_state());
     }
 
     #[test]
@@ -726,5 +851,30 @@ mod tests {
             1.0
         )
         .is_empty());
+    }
+
+    /// Web city panel (`main.ts:6589-6605`): the first open remembers the
+    /// camera, switching the city does not, closing returns to it once.
+    #[test]
+    fn city_panel_focus_is_saved_once_and_restored() {
+        let mut rig = CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        let hex = |q, r, dist| WindowInput::FocusHex { q, r, dist };
+        rig.apply(&hex(12, 9, Some(31.0)));
+        let world = rig.focus_state();
+        assert!(!rig.apply(&WindowInput::SaveFocus), "saving moves nothing");
+        assert!(rig.apply(&hex(40, 33, Some(17.6))));
+        assert!(!rig.apply(&WindowInput::SaveFocus));
+        assert!(rig.apply(&hex(50, 20, Some(21.4))));
+        assert!(rig.apply(&WindowInput::RestoreFocus));
+        assert_eq!(rig.focus_state(), world);
+        rig.apply(&hex(1, 1, None));
+        assert!(!rig.apply(&WindowInput::RestoreFocus), "restored only once");
+        // A new session drops the camera of the old one.
+        rig.apply(&WindowInput::SaveFocus);
+        rig.set_map(168, 120, 2);
+        let start = rig.focus_state();
+        assert!(!rig.apply(&WindowInput::RestoreFocus));
+        assert_eq!(rig.focus_state(), start);
     }
 }

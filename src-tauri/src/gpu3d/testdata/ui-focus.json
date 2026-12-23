@@ -1,0 +1,7 @@
+[
+  { "kind": "saveFocus" },
+  { "kind": "focusHex", "q": 40, "r": 33, "dist": 17.6 },
+  { "kind": "restoreFocus" },
+  { "kind": "focusHex", "q": 12, "r": -5 },
+  { "kind": "focusHex", "q": 7, "r": 9, "dist": 22 }
+]

@@ -25,7 +25,7 @@ import { createSaveLoadActions, createSaveStore } from './controller/saveLoad.ts
 import { renderSaveLoadPanel } from './ui/saveLoadPanel.ts';
 import { civColorsFromCatalog, renderRivalsPanel } from './ui/rivalsPanel.ts';
 import type { RivalsState } from './ui/rivalsPanel.ts';
-import { createMapViewClient, EVENT_MAP_VIEW_CHANGED, isMapView, effectiveMapView } from './controller/mapView.ts';
+import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapView.ts';
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';
 import { createLanguageSetting } from './controller/languageSetting.ts';
@@ -171,12 +171,12 @@ async function boot(): Promise<void> {
     unavailable: () => t('map-view-3d-unavailable'),
   });
   shell.insertBefore(mapViewToggle.element, newGame);
+  // The 3D window was closed or its surface gave up: ask Rust again, because 3D may now be unavailable.
+  // Asked once more when the listener is ready, so a change between `load()` and `listen()` is not lost.
+  const reloadMapView = async () => mapViewToggle.update(await mapViewClient.load());
   void tauriTransport
-    .listen<unknown>(EVENT_MAP_VIEW_CHANGED, (payload) => {
-      if (!isMapView(payload)) return;
-      const available = mapViewToggle.status().available;
-      mapViewToggle.update({ available, stored: payload, view: effectiveMapView(payload, available) });
-    })
+    .listen<unknown>(EVENT_MAP_VIEW_CHANGED, () => { void reloadMapView(); })
+    .then(reloadMapView)
     .catch(() => {});
 
   // Views built from `t()` are re-read in place on a language change; the session and its DOM stay.
@@ -296,6 +296,8 @@ async function boot(): Promise<void> {
     const settingsPanel = createSettingsPanel(document, t, createLanguageSwitch(document, languageSwitchOptions));
     settingsPanel.element.open = sessionSettings?.open ?? false;
     sessionSettings = settingsPanel.element;
+    // The same 2D/3D switch as on the start screen; it moves here, because this view replaces that screen.
+    settingsPanel.element.append(mapViewToggle.element);
     let redrawHexInfo: () => void = () => {};
     refreshSessionView = () => {
       settingsPanel.refresh();

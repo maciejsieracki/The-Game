@@ -207,7 +207,7 @@ with the pin tables (`gra/data/map-gen-params.json:116-121`,
 
 | scene | input (same on both sides) | ROI | negative test (`WEB_COMPARE_DROP_OBJECT=1`, Rust frame only) |
 |---|---|---|---|
-| `metals` | `HexExt.zloze` cyna / miedz / zloto / zelazo on 4 flat hexes, `scene.json` `depositEra: 2` (`map.json` `zloze`) | one per shown deposit; hidden iron (min era 3): hex prism box `hidden_metal@q,r` | tin left out (copper alone stays under the thresholds: ROI SSIM 0.924) |
+| `metals` | `HexExt.zloze` zloto / miedz / cyna / zelazo on 4 flat hexes, `scene.json` `depositEra: 2` (`map.json` `zloze`) | one per shown deposit; hidden iron (min era 3): hex prism box `hidden_metal@q,r` | gold left out (widest margin; copper alone is not caught: ROI SSIM 0.924 / 0.936) |
 | `animals` | `hex.nakladka` zloze_bydla / zloze_owiec / zloze_lamy on 3 flat hexes (`bydlo` / `owce` meshes, suppressed overlays, llama overlay) | one per hex | cattle left out |
 | `camps` | `scene.json` `camps` (2 flat hexes) → `buildObozBarbarzyncow()` as `syncCampMeshes` (`main.ts:3401-3427`) | one per camp | first camp left out |
 | `hills` | `hex.ulepszenia` kopalnia_miedzi / kamieniolom / owce / farma on 4 `Wzgorza` hexes without terraces (relief kept for the first three) | one per hex | copper mine left out |
@@ -221,23 +221,63 @@ Measurement (llvmpipe vs Chromium SwiftShader, thresholds unchanged):
 
 | scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result | negative (failing ROI) |
 |---|---|---|---|---|---|
-| `metals` | medium | 0.25 / 0.42 / 0.9852 | metal@12,5 0.11 / 0.13 / 0.9871 | PASS | metal@10,8 SSIM 0.8818 → FAIL (rc 1) |
-| `metals` | high | 0.89 / 0.33 / 0.9734 | metal@12,5 0.95 / 0.06 / 0.9721 | PASS | metal@10,8 SSIM 0.8787 → FAIL (rc 1) |
-| `animals` | medium | 0.34 / 0.59 / 0.9804 | animal@10,8 0.17 / 0.00 / 0.9992 | PASS | animal@10,8 SSIM 0.3812 → FAIL (rc 1) |
-| `animals` | high | 0.95 / 0.47 / 0.9713 | animal@10,8 1.09 / 0.26 / **0.8597** | **FAIL** | animal@10,8 SSIM 0.4396 → FAIL (rc 1) |
-| `camps` | medium | 0.46 / 0.83 / 0.9752 | camp@12,5 0.15 / 0.14 / 0.9949 | PASS | camp@10,8 MAE 10.05, SSIM 0.4452 → FAIL (rc 1) |
-| `camps` | high | 1.15 / 0.75 / 0.9641 | camp@12,5 2.21 / 0.05 / 0.9682 | PASS | camp@10,8 MAE 10.71, SSIM 0.4857 → FAIL (rc 1) |
-| `hills` | medium | 0.25 / 0.30 / 0.9876 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS | hill@15,8 SSIM 0.7316 → FAIL (rc 1) |
-| `hills` | high | 0.90 / 0.22 / 0.9775 | hill@17,8 2.30 / 0.00 / 0.9717 | PASS | hill@15,8 SSIM 0.7693 → FAIL (rc 1) |
+| `metals` | medium | 0.10 / 0.12 / 0.9937 | metal@12,5 0.11 / 0.13 / 0.9871 | PASS | metal@10,8 SSIM 0.8234 → FAIL (rc 1) |
+| `metals` | high | 0.72 / 0.03 / 0.9810 | metal@12,5 0.95 / 0.06 / 0.9721 | PASS | metal@10,8 SSIM 0.8293 → FAIL (rc 1) |
+| `animals` | medium | 0.12 / 0.16 / 0.9913 | animal@10,8 0.17 / 0.00 / 0.9992 | PASS | animal@10,8 SSIM 0.3812 → FAIL (rc 1) |
+| `animals` | high | 0.71 / 0.04 / 0.9810 | animal@10,8 1.09 / 0.26 / **0.8597** | **FAIL** | animal@10,8 SSIM 0.4396 → FAIL (rc 1) |
+| `camps` | medium | 0.09 / 0.10 / 0.9934 | camp@12,5 0.15 / 0.14 / 0.9949 | PASS | camp@10,8 MAE 10.05, SSIM 0.4452 → FAIL (rc 1) |
+| `camps` | high | 0.75 / 0.03 / 0.9808 | camp@12,5 2.21 / 0.05 / 0.9682 | PASS | camp@10,8 MAE 10.71, SSIM 0.4857 → FAIL (rc 1) |
+| `hills` | medium | 0.16 / 0.12 / 0.9929 | hill@15,8 0.52 / 0.45 / 0.9720 | PASS | hill@15,8 SSIM 0.7316 → FAIL (rc 1) |
+| `hills` | high | 0.80 / 0.04 / 0.9823 | hill@17,8 2.30 / 0.00 / 0.9717 | PASS | hill@15,8 SSIM 0.7693 → FAIL (rc 1) |
 
-`animals` in high: the cattle model is ~3 px on screen, its ROI is the
-minimum 20 × 19 px (4 SSIM windows), so the MSAA 4× edge pixels of the Rust
-frame vs the web `antialias: true` edges decide the SSIM (0.8597). Not
-fixed here (thresholds and renderer unchanged); the scene is in the medium
-CI step (`all`) and left out of the high CI step's explicit list. The
+`animals` in high: the cattle pair is 7 × 6 px on screen in a ROI of
+20 × 19 px (4 SSIM windows), so single MSAA samples decide the SSIM (0.8597).
+The cause is the reference rasteriser, see "Small objects in high" below; the
+scene is in the medium CI step (`all`) and left out of the high CI step's
+explicit list. The
 livestock / sheep models are this small in the web frame too (same
 `buildImprovementSectored` layer), so the ROIs of `animals` and `hills`
 are small (17-31 px).
+
+### Small objects in high (R-CLAUDE-R3D-D1-MALE-OBIEKTY-20261223)
+
+`animals` / high, ROI animal@10,8 (cattle), checked against pin `07d2fbd72`:
+
+- geometry and colours: all vertices of the 444 + 384 + 144 triangles of the
+  three objects, web merged mesh vs Rust batch, same order: max |Δ| 6.8e-7 world
+  units, 2.3e-5 px on screen, vertex colours exactly equal; in medium (no
+  MSAA) every pixel of the models is equal;
+- MSAA / resolve: a CPU model (these triangles, 4 standard sample positions,
+  1/256 px vertex snapping, nearest depth, Lambert, box resolve in sRGB)
+  predicts all 15 covered pixels of the Rust frame (MAE 0.45, none off by
+  more than 8); the same model misses 10 of 15 on the web frame;
+- SwiftShader under ANGLE snaps vertices to 1/16 px; llvmpipe in fact snaps to
+  1/256 px (8 bits), although both report `SUBPIXEL_BITS` = 4 in GL. The WebGL
+  framebuffer is bottom-up, so in the image the 4-sample pattern is mirrored
+  vertically. Put into the Rust frame (experiment), against web SwiftShader
+  on the cattle (SSIM; MAE): 1/16 px alone 0.9466; 0.97, both together
+  0.9020; 0.73 (unchanged frame 0.8597; 1.09). The SSIM of this ROI (4
+  windows) swings with single samples, so its order says little; the MAE is
+  lowest with both, and the deciding evidence is web SwiftShader vs web
+  llvmpipe below, without Rust. With both, one sample in a few pixels still
+  differs; the rest of SwiftShader is not modelled.
+
+The same web page rendered by Mesa llvmpipe (`WEB_COMPARE_ANGLE=gl-egl` of
+`render-web.mjs`) separates the rasteriser from the port (ROI SSIM; MAE):
+
+| pair (high) | animal@10,8 | animal@12,5 | animal@13,10 |
+|---|---|---|---|
+| web SwiftShader vs Rust (the gate) | **0.8597**; 1.09 | 0.9848; 1.33 | 0.9682; 0.96 |
+| web SwiftShader vs web llvmpipe (no Rust at all) | **0.8980**; 0.84 | 0.9956; 0.43 | 0.9883; 0.57 |
+| web llvmpipe vs Rust | 0.9522; 0.66 | 0.9881; 1.10 | 0.9652; 1.15 |
+| web llvmpipe vs Rust drawn bottom-up (experiment) | 0.9998; 0.15 | 1.0000; 0.00 | 0.9966; 0.07 |
+
+The reference breaks 0.90 against itself on another rasteriser, and with the
+same rasteriser and sample orientation the port matches it. So this is not a
+port defect; nothing was changed in the renderer (drawing bottom-up or
+snapping to 1/16 px would copy a reference quirk into the game, as rejected
+in R-CLAUDE-R3D-PASKI-HIGH), the thresholds are unchanged and `animals`
+stays out of the high list.
 
 ## CI (R-CLAUDE-R3D-WEB-COMPARE-CI-20261222)
 
@@ -416,3 +456,40 @@ object in every ROI scene; the dropped cloud of `clouds` stays masked
 `selection` / high negative, ROI `route` (not the dropped ring) 0.8837 →
 0.9018 (54 → 69 windows), i.e. the old FAIL there came from skipped windows
 on the light route edge, not from the drop.
+
+## Wonder scenes (R-CLAUDE-R3D-CUDA-MODELE-ROI-20261223)
+
+Inventory, pin `07d2fbd72`: `gra/data/wonders.json` `cuda` = 19 active
+wonders; every id has a model in `buildWonderModel`
+(`gra/src/render/wonderModels.ts:449-470`, `WONDER_MODEL_IDS` `:487-492`),
+placed by `WonderRenderer.sync` (`wonderRenderer.ts:71-112`) from
+`syncWonderRender` (`main.ts:4315-4318`, `placedWonderSnapshot` `:4205-4210`
+with `ruin` from `wonderIsRuin`). The `default` arm (cylinder + cone) is only
+reached by the 5 inactive `parkowane_epoka4plus` ids, which are never placed.
+Rust: `models::wonders` (`build_wonder_model`, `WonderRenderer`, 19 shapes +
+`Default`, bit-exact object graphs in `tests/wonders_web_parity.rs`) →
+`gpu::wonder_batches`. Missing / different before this topic: none found
+(measurement below; no renderer change).
+
+Four ROI scenes, 5 wonders each on flat hexes 2 apart (`wonder_hexes`), the
+object camera at `WONDER_ZOOM` 0.7 of its distance; `scene.json` `wonders`
+(`{wonderId, q, r, ownerId, ruin}`) → web `new WonderRenderer(scene,
+map).sync(sc.wonders)` (default `OWNER_COLORS`; the game passes
+`civColorFn`, same banner geometry). Order: `wonders` piramidy / wielka_stela
+/ wiszace_ogrody / wyrocznia / roquepertuse; `wonders_b` stupa_sanchi / petra
+/ hamonga / kolos / osada_aschaffenburg; `wonders_c` ziggurat / mundo_perdido
+/ terakotowa_armia / koloseum / dur_sharrukin; `wonders_d` brama_narodow /
+palac_weiyang / yerkapi / posag_peruna / koloseum (ruin), on hexes
+10,8 / 12,10 / 12,5 / 15,7 / 10,10. One ROI per wonder; negative test
+(`WEB_COMPARE_DROP_OBJECT=1`): the first wonder left out of the Rust frame.
+
+| scene | quality | MASKED MAE / BAD% / SSIM | worst ROI (MAE / BAD% / SSIM) | result | negative (failing ROI) |
+|---|---|---|---|---|---|
+| `wonders` | medium | 0.11 / 0.15 / 0.9913 | wonder@10,10 0.26 / 0.51 / 0.9841 | PASS | wonder@10,8 SSIM 0.5849 → FAIL (rc 1) |
+| `wonders` | high | 0.65 / 0.04 / 0.9828 | wonder@10,10 3.64 / 0.22 / 0.9348 | PASS | — |
+| `wonders_b` | medium | 0.12 / 0.16 / 0.9913 | wonder@10,10 0.37 / 0.72 / 0.9759 | PASS | wonder@10,8 SSIM 0.4178 → FAIL (rc 1) |
+| `wonders_b` | high | 0.61 / 0.04 / 0.9836 | wonder@10,10 1.88 / 0.28 / 0.9658 | PASS | — |
+| `wonders_c` | medium | 0.12 / 0.15 / 0.9910 | wonder@12,10 0.41 / 0.08 / 0.9775 | PASS | wonder@10,8 SSIM 0.6348 → FAIL (rc 1) |
+| `wonders_c` | high | 0.57 / 0.03 / 0.9837 | wonder@15,7 2.77 / 0.00 / 0.9506 | PASS | — |
+| `wonders_d` | medium | 0.11 / 0.15 / 0.9912 | wonder@12,5 0.13 / 0.22 / 0.9684 | PASS | wonder@10,8 SSIM 0.6444 → FAIL (rc 1) |
+| `wonders_d` | high | 0.58 / 0.04 / 0.9834 | wonder@10,10 2.18 / 0.00 / 0.9466 | PASS | — |

@@ -17,7 +17,8 @@
 //! [`build_battle_scene_with_units_fort`]) and marks it open in
 //! [`OpenBattleScenes`]; `None` closes it. While open the window draws the
 //! battle (static field + deployment, [`civ_renderer::gpu::battle`]) instead
-//! of the world, and [`world_input_allowed`] keeps world-camera moves out.
+//! of the world, and [`world_input_allowed`] keeps mouse and keyboard
+//! camera moves out (UI focus requests pass, as in the web).
 //!
 //! Camera (R-CLAUDE-R3D-BITWA-D): the battle's own `BattleCamera`
 //! (`field.camera`, `_applyCamera` of the constructor) with the aspect of the
@@ -250,12 +251,15 @@ impl BattleOverlay {
 }
 
 /// Whether `input` may reach the world-map camera rig. With a battle open
-/// (`main.ts:6742` / `:44285`) only the window size and releases pass, so a
-/// key or button held when the battle opened does not stay pressed after it
-/// closes.
+/// (`main.ts:6742` / `:44285`) only the window size, releases and UI focus
+/// requests pass: a key or button held when the battle opened does not stay
+/// pressed after it closes, and `camCtrl.focusAt` works as in the web, where
+/// the battle stops only `camCtrl.update()` (Esc in a battle closes the city
+/// panel and restores its camera, `main.ts:43908-43929`, `:6600-6603`).
 #[must_use]
 pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
     !battle_open
+        || input.is_focus_request()
         || matches!(
             input,
             WindowInput::Resize { .. }
@@ -406,5 +410,39 @@ mod tests {
             },
             true
         ));
+    }
+
+    /// Web `main.ts:43908-43929` -> `:6600-6603`: the city panel closed during
+    /// a battle restores its camera, and the next panel remembers a new one.
+    #[test]
+    fn city_panel_focus_works_while_a_battle_is_open() {
+        use super::super::camera::CameraRig;
+        use super::super::pacing::{LoopCmd, LoopState};
+        use super::super::runtime::route_cmd;
+
+        let mut state = LoopState::new(800, 600);
+        let mut rig = CameraRig::new(800, 600);
+        rig.set_map(40, 30, 1);
+        let mut send = |rig: &mut CameraRig, input: WindowInput, battle_open: bool| {
+            route_cmd(&mut state, rig, LoopCmd::Input(input), battle_open);
+            rig.focus_state().expect("camera")
+        };
+        let hex = |q, r| WindowInput::FocusHex {
+            q,
+            r,
+            dist: Some(20.0),
+        };
+
+        let before = send(&mut rig, hex(3, 4), false);
+        assert_eq!(send(&mut rig, WindowInput::SaveFocus, true), before);
+        assert_ne!(send(&mut rig, hex(10, 8), true), before);
+        assert_eq!(send(&mut rig, WindowInput::RestoreFocus, true), before);
+
+        // The next panel, after the battle, returns to its own camera.
+        let later = send(&mut rig, hex(6, 12), false);
+        assert_ne!(later, before);
+        send(&mut rig, WindowInput::SaveFocus, false);
+        assert_ne!(send(&mut rig, hex(10, 8), false), later);
+        assert_eq!(send(&mut rig, WindowInput::RestoreFocus, false), later);
     }
 }

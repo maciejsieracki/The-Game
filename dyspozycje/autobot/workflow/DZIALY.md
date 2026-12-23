@@ -17,3 +17,12 @@ Właściciel 2026-12-23: ograniczenie „tylko 3D” zniesione dla D5/D6 (duży 
 - Pozostałe prace (CI, narzędzia, i18n, rozgrywka, raporty nie-3D): HAIKU, effort HIGH, wszystkie etapy.
 - Effort HIGH dla prac nie-3D pochodzi z zasady modeli z 2026-12-21 w CLAUDE.md gałęzi dokumentacji `claude/rust-sivvrn`; właściciel 2026-12-23 zmienił tylko model (Sonnet → Haiku).
 - Przydział: D1–D4 = OPUS low; D5, D6 = HAIKU high; D3 poz. 20 (raport obozów) = HAIKU high.
+
+## Ciągłość pracy i rejestr (właściciel, 2026-12-23)
+
+- Każdy dział prowadzi stale co najmniej 3 tematy naraz, każdy jako osobny Workflow AutoBot. Pracy nie prowadzi się ręcznie przez zwykłe subagenty.
+- Gdy Workflow się kończy, w tej samej turze: push -fc, zgłoszenie SHA orkiestratorowi, sprzątanie dysku, start kolejnej pozycji.
+- Stan pozycji dział zapisuje w swojej sekcji ZADANIA-DZIALOW.md znacznikami ▶ W TOKU / ✅ ZROBIONE / ⛔ BLOK. Commit tylko tego pliku, push przez fetch + rebase, bez force.
+- Czytaj: docs/decyzje/R-PROC-AUTOBOT.md oraz skille .claude/skills/civ-autobot i civ-autobot-workflow.
+
+- Brakujące pliki raportów (lista `missingReports` w wyniku Workflow): przed push -fc uruchom `node dyspozycje/autobot/workflow/zapisz-raporty.mjs` wg README.md obok skryptu, potem sprawdź pliki w runs/<ID>/.
