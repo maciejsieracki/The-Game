@@ -119,10 +119,10 @@ export function armyStatusBadge(entry: {
   sentry?: boolean;
   autoExplore?: boolean;
 }): { text: string; variant: SideListBadgeVariant } | null {
-  if (entry.inGarnizon) return { text: tx('slh-w-garnizonie'), variant: 'gold' };
-  if (entry.ufortyfikowanyWPolu) return { text: tx('slh-ufortyfikowana-w-polu'), variant: 'gold' };
-  if (entry.sentry) return { text: tx('slh-usniona'), variant: 'neutral' };
-  if (entry.autoExplore) return { text: tx('slh-auto-eksploracja'), variant: 'blue' };
+  if (entry.inGarnizon) return { text: tx('alhd-w-garnizonie'), variant: 'gold' };
+  if (entry.ufortyfikowanyWPolu) return { text: tx('alhd-ufortyfikowana-w-polu'), variant: 'gold' };
+  if (entry.sentry) return { text: tx('alhd-uspiona'), variant: 'neutral' };
+  if (entry.autoExplore) return { text: tx('alhd-auto-eksploracja'), variant: 'blue' };
   return null;
 }
 

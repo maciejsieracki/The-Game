@@ -1599,9 +1599,9 @@
       "src": "gra/src/ui/empireDetailPanel.ts",
       "webSha256": "e99cd3256c0c975262de0fe20d861edad1a6e16e9724909ebadd01b150fe7aa9",
       "webBytes": 275368,
-      "portSha256": "79c7e4b981afd29ff08d7324aefd6d3b4c621be835531e30b96deb06c9eae9df",
-      "portBytes": 278129,
-      "onlyPortCount": 146,
+      "portSha256": "dece8d89f74efb1e2137eea14096f78e386414678d7407083e4e98af8ea6e300",
+      "portBytes": 278200,
+      "onlyPortCount": 147,
       "onlyPort": [
         [
           "+",
@@ -1686,6 +1686,11 @@
         [
           "+",
           "import { staticCatalog } from '../controller/staticCatalog';",
+          "importy"
+        ],
+        [
+          "+",
+          "import { stockResourceText } from './cityPanel/k04-stock';",
           "importy"
         ],
         [
@@ -1815,7 +1820,7 @@
         ],
         [
           "+",
-          "const stockResourceLabel = (key: string): string => staticCatalog().labels.stockResourceLabels[key] ?? key;",
+          "const stockResourceLabel = (key: string): string => stockResourceText(key, staticCatalog().labels.stockResourceLabels);",
           "katalog_staticCatalog"
         ],
         [
@@ -2338,7 +2343,7 @@
         "tekst": "Port DOM z kopii weba (repin-ui3 portDomUI3C, pin 9b019a7d8): panel miast i imperium na katalogu, zapytaniach silnika i polach snapshotu P5.7.",
         "klasy": {
           "komentarze": 46,
-          "importy": 26,
+          "importy": 27,
           "katalog_staticCatalog": 12,
           "typy": 2,
           "kod_portu_lokalny": 6,
@@ -2371,9 +2376,9 @@
       "src": "gra/src/ui/entityCards/buildingAdapter.ts",
       "webSha256": "d6051da7288efbdd579d55794303ead094eb4642e296feff1ffa60e8f21ee964",
       "webBytes": 17532,
-      "portSha256": "057d3221500652729b3bd24d4ecc376931747f7bce1141c7cb9cd5e1c4664fed",
-      "portBytes": 18423,
-      "onlyPortCount": 82,
+      "portSha256": "12336ef352aba84c5076a3a82c9c64ade0c7f38d5b2dec4264970cdcef9e0fa0",
+      "portBytes": 18497,
+      "onlyPortCount": 83,
       "onlyPort": [
         [
           "+",
@@ -2408,6 +2413,11 @@
         [
           "+",
           "import { buildingCardRules } from '../../controller/entityCardRules';",
+          "importy"
+        ],
+        [
+          "+",
+          "import { stockResourceText } from '../cityPanel/k04-stock';",
           "importy"
         ],
         [
@@ -2562,7 +2572,7 @@
         ],
         [
           "+",
-          "  const stockResourceLabel = (k: string): string => rules.resourceLabels[k] ?? k;",
+          "  const stockResourceLabel = (k: string): string => stockResourceText(k, rules.resourceLabels);",
           "odczyt_pola_dto"
         ],
         [
@@ -2790,7 +2800,7 @@
         "tekst": "Port DOM z kopii weba (repin-ui2 overlayPortsUI2D, pin 86d510c6): reguły karty budynku z BuildingCardRulesDto i StaticCatalogDto (P5.4, P5-0 §6.11).",
         "klasy": {
           "komentarze": 7,
-          "importy": 17,
+          "importy": 18,
           "struktura_nawiasy": 2,
           "typy": 6,
           "kod_portu_lokalny": 19,

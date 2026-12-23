@@ -14,7 +14,7 @@ import type { CityId, PlayerId, ProductionItemDto } from '../../viewmodel/types'
 import { buildingRequirementChipsHtml } from './k01a-fundament';
 import type { BuildingReqChip } from './k01a-fundament';
 import { t } from '../../i18n'; // i18n-overlay
-import { tryT } from '../../i18n';
+import { getLanguage, tryT } from '../../i18n';
 import { dataSlug, dataText } from '../dataText';
 
 /** Zapis kosztu surowcowego: klucz surowca -> ilość (kolejność kluczy = DTO). */
@@ -66,7 +66,10 @@ export function ownerSurowcePoolFor(stockPool: StockCostMap | undefined): StockC
 }
 
 /**
- * Etykieta surowca z DTO (`StaticCatalogDto.stockResourceLabels`) w bieżącym języku (bez fallbacku EN):
+ * Etykieta surowca z DTO (`StaticCatalogDto.stockResourceLabels`) w bieżącym języku (bez fallbacku EN).
+ * PL (zarzut 4 rundy 4): etykieta z DTO bez zmian, czyli bajt w bajt jak przed zmianą; klucze Fluent nie
+ * wyprzedzają DTO, więc zmiana etykiety w silniku nie jest w PL ignorowana.
+ * Pozostałe języki:
  * 1) klucz `stock-resource-<slug>` (tylko surowiec, którego etykieta magazynu różni się od etykiety kafelka: `zloto`,
  *    PL „Złoto (surowiec)”, bo `tile-resource-zloto` = „Złoto” jest używany w linii plonów kafelka, hexTileYieldSection.ts);
  * 2) klucz `tile-resource-<slug>` (locales/<lang>/common.ftl);
@@ -75,9 +78,11 @@ export function ownerSurowcePoolFor(stockPool: StockCostMap | undefined): StockC
  * Zarzut 1 rundy 3: PL etykiety magazynu „Złoto (surowiec)” bez zmiany PL linii plonów kafelka.
  */
 export function stockResourceText(key: string, stockLabels: Readonly<Record<string, string>>): string {
+  const fromDto = stockLabels[key] ?? key;
+  if (getLanguage() === 'pl') return fromDto;
   const slug = dataSlug(key);
-  const fromDto = dataText(tryT, `tile-resource-${slug}`, stockLabels[key] ?? key);
-  return dataText(tryT, `stock-resource-${slug}`, fromDto);
+  const fromTile = dataText(tryT, `tile-resource-${slug}`, fromDto);
+  return dataText(tryT, `stock-resource-${slug}`, fromTile);
 }
 
 /**

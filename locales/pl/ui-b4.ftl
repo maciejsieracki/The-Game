@@ -51,8 +51,3 @@ dpl-hunowie = Hunowie
 dpl-chinczycy = Chińczycy
 dpl-grecy = Grecy
 dpl-egipcjanie = Egipcjanie
-# src/ui/sideListHud.css.ts (plakietka stanu armii na liście bocznej)
-slh-w-garnizonie = w garnizonie
-slh-ufortyfikowana-w-polu = ufortyfikowana w polu
-slh-usniona = uśpiona
-slh-auto-eksploracja = auto-eksploracja
