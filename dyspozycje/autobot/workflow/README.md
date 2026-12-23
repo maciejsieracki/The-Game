@@ -106,6 +106,8 @@ node dyspozycje/autobot/workflow/zapisz-raporty.mjs <wynik.json> <runDir>
 
 Skrypt wypisuje dla każdej treści `ZAPISANO <plik>` albo `ISTNIEJE <plik>`. Nie nadpisuje niepustego pliku. Nazwy plików są takie same jak w skrypcie (`NN-etap-rR.md`). To uzupełnienie, a nie zastąpienie zapisu przez agenta: wpis w raporcie tematu musi mówić, że plik został dopisany z `history`.
 
+Uruchom ten zapis **przed kolejną rundą**, gdy `missingReports` nie jest puste. Operator, Evaluator i Obrona dostają w prompcie katalog raportów tematu (`Raporty tematu: …/*.md`), więc brakujący plik, dopóki go nie ma, nie istnieje dla nich. Procedura działu (`DZIALY.md`) nie jest częścią tej allowlisty; ten krok opisuje tylko README.
+
 ## Przykład args — start od Final Control (K4)
 
 ```json
@@ -131,7 +133,9 @@ Skrypt wypisuje dla każdej treści `ZAPISANO <plik>` albo `ISTNIEJE <plik>`. Ni
 
 Przy tym przykładzie pierwszy agent to Final Control z raportem `17-final-control-r2.md`. Przy `FAIL` z ustaleniami kolejna runda zaczyna się od Operatora (`18-operator-r3.md`).
 
-## Zmiany w tym temacie (R-CLAUDE-D5-WF-SCIEZKI-2-20261223, runda 1)
+## Zmiany w tym temacie (R-CLAUDE-D5-WF-SCIEZKI-2-20261223)
+
+Opis poniżej jest stanem po rundzie 1; zmiany z kolejnych rund dopisuje się pod nim, nie zastępuje.
 
 Dodano `start: "final-control"` (K4), argumenty `zarzuty`, `odpowiedzi`, `artifactPath` (K2), regułę FC o tabeli kryteriów końca (K1), pole `missingReports` i zmianę R3-2: pełna treść przy złym `reportPath` nie przerywa pętli (K3), a `zapisz-raporty.mjs` (K7). Pusta treść raportu nadal daje `REPORT-MISSING`.
 
