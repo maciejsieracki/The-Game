@@ -21,6 +21,7 @@ use serde::Serialize;
 
 use super::battle::{world_input_allowed, BattleOverlay};
 use super::camera::{CameraRig, WindowInput};
+use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::present::{PresentOutcome, PresentPath, Presenter};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
@@ -258,6 +259,9 @@ pub(crate) struct World {
     /// GPU buffers / pipelines / shadow map kept between frames (three.js
     /// keeps them between `renderer.render` calls).
     gpu_cache: GpuFrameCache,
+    /// The player move glide in flight (`anim`, `isAnimating`,
+    /// R-CLAUDE-R3D-ANIMACJA-RUCHU-OKNO-20261223).
+    move_anim: Option<ActiveMove>,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -302,16 +306,63 @@ impl World {
     /// Loads (or refreshes) the scene for `generation`. A bad battle setup
     /// does not fail the reload (the world map stays usable): it is returned
     /// as `Ok(Some(error))` for the caller to log.
-    fn reload(&mut self, engine: &SharedEngine, generation: u64) -> Result<Option<String>, String> {
+    ///
+    /// A refresh that shows the selected unit on a new hex starts the move
+    /// glide at `now` (seconds of the loop clock, `startAnimatedMove`); any
+    /// reload drops a glide in flight (the refreshed tokens are synced).
+    fn reload(
+        &mut self,
+        engine: &SharedEngine,
+        generation: u64,
+        now: f64,
+    ) -> Result<Option<String>, String> {
+        self.move_anim = None;
+        let mut origin = None;
         match self.scene.as_mut() {
-            Some(scene) if scene.generation() == generation => scene.refresh()?,
+            Some(scene) if scene.generation() == generation => {
+                origin = scene
+                    .last_frame()
+                    .and_then(|f| capture(f, scene.selected_unit()));
+                scene.refresh()?;
+            }
             _ => self.scene = Some(SessionScene::load(Arc::clone(engine), generation)?),
         }
         let scene = self.scene.as_mut().ok_or("scene vanished")?;
+        let moved = match (&origin, scene.last_frame()) {
+            (Some(o), Some(f)) if f.battle.is_none() => detect(o, f),
+            _ => None,
+        };
+        if let (Some(mv), Some(units)) = (moved, scene.units_mut()) {
+            self.move_anim = Some(ActiveMove::start(units, &mv, now));
+        }
         scene.set_zoom_shadows(self.zoom.shadows);
         self.objects = scene.object_batches(&self.zoom)?;
         self.draw = WorldDrawList::build(scene, &self.objects)?;
         Ok(self.battle.sync_or_report(scene.battle()))
+    }
+
+    /// One frame of the move glide at `now` (seconds): moves the stack
+    /// tokens and rebuilds the objects. Returns `true` when the frame changed
+    /// (a glide was in flight); the last call puts the stack on the
+    /// destination and ends the glide.
+    fn tick_move(&mut self, now: f64) -> Result<bool, String> {
+        let Some(mv) = self.move_anim.as_mut() else {
+            return Ok(false);
+        };
+        let Some(scene) = self.scene.as_mut() else {
+            self.move_anim = None;
+            return Ok(false);
+        };
+        let Some(units) = scene.units_mut() else {
+            self.move_anim = None;
+            return Ok(false);
+        };
+        if !mv.tick(units, now) {
+            self.move_anim = None;
+        }
+        self.objects = scene.object_batches(&self.zoom)?;
+        self.draw = WorldDrawList::build(scene, &self.objects)?;
+        Ok(true)
     }
 
     /// `setZoomLod(dist, minDist, maxDist)` after a camera change
@@ -554,6 +605,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         image: None,
         texture: None,
         battle: BattleOverlay::new(),
+        move_anim: None,
     }
 }
 
@@ -623,6 +675,43 @@ pub fn tick_battle(
     }
 }
 
+/// One window frame of the move glide at `now` (seconds of the loop clock,
+/// web `renderLoop` `:44073-44225`): asks for a redraw while a glide is in
+/// flight. Nothing moves while a battle covers the map. Errors are reported,
+/// the loop goes on.
+pub(crate) fn tick_move(
+    state: &mut LoopState,
+    world: &mut World,
+    now: f64,
+    report: impl FnOnce(String),
+) {
+    if world.battle.is_open() {
+        return;
+    }
+    match world.tick_move(now) {
+        Ok(true) => state.camera_changed(),
+        Ok(false) => {}
+        Err(e) => report(e),
+    }
+}
+
+/// Reload of a test world (same generation = refresh) at `now`.
+#[cfg(test)]
+pub(crate) fn test_reload(
+    world: &mut World,
+    engine: &SharedEngine,
+    generation: u64,
+    now: f64,
+) -> Result<(), String> {
+    world.reload(engine, generation, now).map(|_| ())
+}
+
+/// The glide in flight of a test world.
+#[cfg(test)]
+pub(crate) const fn test_move_anim(world: &World) -> Option<&ActiveMove> {
+    world.move_anim.as_ref()
+}
+
 /// One frame of continuous camera pan (held keys) lasting `dt` seconds;
 /// a move marks a redraw. Web `main.ts:44285`
 /// `if (!isBattleSceneOpen()) camCtrl.update();`: nothing while a battle is
@@ -685,6 +774,7 @@ fn thread_main(args: ThreadArgs) {
         battle: BattleOverlay::new(),
         draw: WorldDrawList::default(),
         gpu_cache: GpuFrameCache::new(),
+        move_anim: None,
     };
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
@@ -730,11 +820,24 @@ fn thread_main(args: ThreadArgs) {
                 with_stats(&stats, |s| s.last_error = Some(e.clone()));
             },
         );
+        tick_move(
+            &mut state,
+            &mut world,
+            now.duration_since(started).as_secs_f64(),
+            |e| {
+                log_line(&e);
+                with_stats(&stats, |s| s.last_error = Some(e.clone()));
+            },
+        );
         let plan = state.plan();
         match plan {
             FramePlan::Exit => break 'frames,
             FramePlan::Idle | FramePlan::Present => {}
-            FramePlan::Reload { generation } => match world.reload(&engine, generation) {
+            FramePlan::Reload { generation } => match world.reload(
+                &engine,
+                generation,
+                now.duration_since(started).as_secs_f64(),
+            ) {
                 Ok(battle_error) => with_stats(&stats, |s| {
                     if let Some(samples) = sync_antialias(&mut ctx, world.scene.as_ref()) {
                         log_line(&format!("msaa samples={samples} (quality preset)"));

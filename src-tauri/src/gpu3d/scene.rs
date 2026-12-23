@@ -462,6 +462,24 @@ impl SessionScene {
         Ok(pick.map(|p| p.hex).filter(|h| self.hexes.contains(h)))
     }
 
+    /// The last applied frame (`None` before the first one).
+    #[must_use]
+    pub fn last_frame(&self) -> Option<&civ_view_model::RenderLayersDto> {
+        self.client.last_frame()
+    }
+
+    /// The unit tokens of the scene (token positions, placements).
+    #[must_use]
+    pub fn units(&self) -> Option<&civ_renderer::map_units::MapUnitRenderer> {
+        self.client.scene().map(MapScene::units)
+    }
+
+    /// The unit tokens of the scene, for the move glide
+    /// (`unitRenderer.setTokenWorldPosition`, R-CLAUDE-R3D-ANIMACJA-RUCHU-OKNO).
+    pub fn units_mut(&mut self) -> Option<&mut civ_renderer::map_units::MapUnitRenderer> {
+        self.client.scene_mut().map(MapScene::units_mut)
+    }
+
     /// `selectedId` the last frame was asked with.
     #[must_use]
     pub fn selected_unit(&self) -> Option<u64> {
