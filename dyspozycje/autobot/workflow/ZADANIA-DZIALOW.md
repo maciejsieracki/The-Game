@@ -161,4 +161,4 @@ PILNE. WORK-TAX-ZERO — znak zera w edge_tax_for_work_amount_bitexact (CI silni
 18. ZASADY-NAUKA-PARYTET — koszty i drzewo technologii vs web.
 19. ZASADY-DYPLOMACJA-PARYTET — dyplomacja AI vs web.
 20. SYMULACJA-100-TUR — test symulacji 100 tur AI vs AI bez paniki, deterministyczny seed, statystyki.
-21. ULEPSZENIA-BUDOWA-SILNIK — [HAIKU/high] PILNE (blokuje D3-2): komendy budowy/cofnięcia ulepszenia i wieloturowa wycinka lasu jak web (main.ts:16172-16173, 16199-16200: start, 3 tury, koniec, cofnięcie, wcześniejszy koniec przez założenie miasta), zapis map.improvements, stan w sejwie.
+21. ULEPSZENIA-BUDOWA-SILNIK — [HAIKU/high] PILNE (blokuje D3-2): komendy budowy/cofnięcia ulepszenia i wieloturowa wycinka lasu jak web (main.ts:16172-16173, 16199-16200: start, 3 tury, koniec, cofnięcie, wcześniejszy koniec przez założenie miasta), zapis map.improvements, stan w sejwie.  ▶ W TOKU 2026-12-23 08:40 UTC R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223
