@@ -67,7 +67,8 @@
 //! - `borders_multi`: four states with touching territories (`STATES`), one
 //!   ROI per hex edge between two states; territories and civ colours from
 //!   each side's own rules. `WEB_COMPARE_DROP_OBJECT=1`: the border of one
-//!   state is missing, `WEB_COMPARE_WRONG_COLOR=1`: it has another civ colour;
+//!   state is missing, `WEB_COMPARE_WRONG_COLOR=1`: it has another civ colour,
+//!   `WEB_COMPARE_WRONG_RELATION=1`: another relation colour (inner band);
 //! - `unit_moved` / `unit_march`: the last frame of a move ordered and
 //!   glided by each side's own rules (arrived / movement used up on the way).
 //!   `WEB_COMPARE_DROP_OBJECT=1`: the unit stays on the start hex,
@@ -1493,6 +1494,8 @@ enum BorderDefect {
     Missing,
     /// The border of [`BROKEN_STATE`] has the civ colour of owner 1.
     WrongColor,
+    /// The border of [`BROKEN_STATE`] has the relation colour of owner 1.
+    WrongRelation,
 }
 
 /// The `borders_multi` scene: territories and civ colours from the engine
@@ -1531,6 +1534,11 @@ fn states_scene(
                 color(1)
             } else {
                 color(id)
+            };
+            let relation = if defect == BorderDefect::WrongRelation && id == BROKEN_STATE {
+                STATES[1].2
+            } else {
+                relation
             };
             serde_json::from_value(serde_json::json!({
                 "ownerId": id, "color": c, "civIconId": civ, "bronzeCiv": civ, "era": 1.0,
@@ -1584,9 +1592,12 @@ fn contact_rois(engine: &serde_json::Value, cam: &WebInitialCamera) -> serde_jso
             let (Some(c), Some(d)) = (p((q, r)), p((q + dq, r + dr))) else {
                 continue;
             };
-            // From 3/8 to 5/8 of the way between the centres: both bands.
+            // Both bands on both sides of the edge: identity 0..0.45 and
+            // relation 0.45..0.675 from the edge (`rangeOverlay.ts`), which is
+            // 0.866 from the centre, so from (0.866 - 0.675) / 1.732 = 0.11
+            // of the way between the centres.
             let at = |t: f64| [c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t];
-            let (s, e) = (at(0.375), at(0.625));
+            let (s, e) = (at(0.11), at(0.89));
             let bb = [
                 s[0].min(e[0]),
                 s[1].min(e[1]),
@@ -2214,6 +2225,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             BorderDefect::Missing
         } else if std::env::var_os("WEB_COMPARE_WRONG_COLOR").is_some() {
             BorderDefect::WrongColor
+        } else if std::env::var_os("WEB_COMPARE_WRONG_RELATION").is_some() {
+            BorderDefect::WrongRelation
         } else {
             BorderDefect::None
         };

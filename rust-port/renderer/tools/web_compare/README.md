@@ -117,7 +117,7 @@ Medium (Rust lavapipe vs Chromium SwiftShader):
 | clouds_low | 0.21 / 0.20 / 0.9954 | 0.21 / 0.20 / 0.9954 | cloud@2#0 0.44 / 0.15 / 0.9783 | PASS |
 | clouds_medium | 0.28 / 0.18 / 0.9942 | 0.28 / 0.18 / 0.9942 | cloud@2#0 0.43 / 0.14 / 0.9786 | PASS |
 | fog_objects | 0.11 / 0.10 / 0.9935 | 0.11 / 0.10 / 0.9935 | fog_object@7,4 0.48 / 0.60 / 0.9796 | PASS |
-| borders_multi | 0.16 / 0.13 / 0.9923 | 0.16 / 0.13 / 0.9923 | contact2-3@12,9>13,9 0.31 / 0.67 / 0.9587 | PASS |
+| borders_multi | 0.16 / 0.13 / 0.9923 | 0.16 / 0.13 / 0.9923 | contact1-2@11,8>12,8 0.26 / 0.11 / 0.9733 | PASS |
 | unit_moved | 0.26 / 0.21 / 0.9928 | 0.26 / 0.21 / 0.9929 | unit_figure 2.00 / 2.36 / 0.9597 | PASS |
 | unit_march | 0.15 / 0.16 / 0.9905 | 0.15 / 0.16 / 0.9905 | left_hex@10,12 0.22 / 0.26 / 0.9772 | PASS |
 
@@ -153,7 +153,7 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | clouds_low | 0.12 / 0.13 / 0.9978 | 0.12 / 0.13 / 0.9978 | cloud@2#0 0.21 / 0.10 / 0.9963 | FAIL (reference) |
 | clouds_medium | 0.14 / 0.11 / 0.9980 | 0.14 / 0.11 / 0.9980 | cloud@2#0 0.15 / 0.00 / 0.9975 | FAIL (reference) |
 | fog_objects | 0.34 / 0.04 / 0.9918 | 0.34 / 0.04 / 0.9918 | fog_object@7,4 1.42 / 0.12 / 0.9566 | PASS |
-| borders_multi | 0.78 / 0.03 / 0.9863 | 0.78 / 0.03 / 0.9863 | contact1-3@13,9>14,8 1.58 / 0.00 / 0.9625 | PASS |
+| borders_multi | 0.78 / 0.03 / 0.9863 | 0.78 / 0.03 / 0.9863 | contact0-1@12,6>12,7 1.19 / 0.00 / 0.9695 | PASS |
 | unit_moved | 0.60 / 0.06 / 0.9884 | 0.60 / 0.06 / 0.9884 | unit_figure 3.08 / 0.41 / 0.9418 | PASS |
 | unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
 
@@ -678,7 +678,7 @@ Rust test, `units` / `selection` place the token and the route directly.
 | scene | input (same on both sides) | computed by each side | ROI |
 |---|---|---|---|
 | `fog_objects` | farm 9,4, horses 12,2, quarry 12,4, village 14,3, barbarian camp 14,5 on explored hexes; horses again on the visible hex 7,4 (a dim leaking through a shared material would show there) | `syncResourceOverlayFog`, `syncImprovementMeshFog`, `syncSettlementMeshFog` (`main.ts:3284-3443`) with `fogBrightnessForHex` / `applyFogDimToObject3D` ↔ `MapObjectsLayer` with the fog sets, `apply_hex_fog` | one per object |
-| `borders_multi` | four cities 4 hexes apart (owner, population), civ and relation per owner: grecy (viewer), rzymianie (war), egipt (alliance), hetyci (neutral) | territory (`collectTerritoryHexKeysByOwner`), civ colour (`civColorForOwner`, `civs.json`), relation colour ↔ engine territory and colour, `view::overlays::territory_border_group` | one per hex edge between two states in the frame: 45 edges, 5 pairs of states |
+| `borders_multi` | four cities 4 hexes apart (owner, population), civ and relation per owner: grecy (viewer), rzymianie (war), egipt (alliance), hetyci (neutral) | territory (`collectTerritoryHexKeysByOwner`), civ colour (`civColorForOwner`, `civs.json`), relation colour ↔ engine territory and colour, `view::overlays::territory_border_group` | one per hex edge between two states in the frame, over both bands (identity and relation) on both sides of the edge: 42 edges, 5 pairs of states |
 | `unit_moved` | unit 10,12 with 8 movement points ordered to 10,9; an enemy on the straight line, an own unit nearby | path, cost, glide, end of the move ↔ engine march step, `map_units::move_anim` | figure, token with plate, the hex it left, ring, one per reach disc |
 | `unit_march` | unit 10,12 with 3 points ordered to 14,10: stops on 13,11 | as above; the rest of the route with its turn label from the new hex | figure, token with plate, the hex it left, ring, route |
 
@@ -700,20 +700,28 @@ the path or the hexes. `render-web.mjs` prints what the web computed (`web
 result`), the test what the engine computed (`WEB COMPARE march` / `states`).
 
 Negatives (every one rc 1): failing ROIs, the one with the lowest SSIM as MAE /
-BAD% / SSIM, margin = 0.90 − SSIM.
+BAD% / SSIM, margin = 0.90 − SSIM. The wrong relation colour fails on MAE (and
+mostly BAD%), not on SSIM: there the ROI with the highest MAE is given, margin =
+MAE − 8; the weakest failing ROI, contact2-3@12,10>12,11, has MAE 8.41 in medium
+and 8.48 in high.
 
 | scene | Rust frame only | medium | high |
 |---|---|---|---|
 | `fog_objects` | `WEB_COMPARE_DROP_OBJECT=1`: objects undimmed | 5 of 6; fog_object@14,5 12.52 / 19.23 / 0.4435, margin 0.4565 | 5 of 6; fog_object@14,5 11.92 / 16.89 / 0.4633, margin 0.4367 |
-| `borders_multi` | `WEB_COMPARE_DROP_OBJECT=1`: border of state 2 missing | 18 of 45; contact0-2@6,10>7,10 43.97 / 51.51 / 0.3733, margin 0.5267 | 18 of 45; contact0-2@6,10>7,10 43.98 / 51.72 / 0.3807, margin 0.5193 |
-| `borders_multi` | `WEB_COMPARE_WRONG_COLOR=1`: state 2 in the civ colour of state 1 | 18 of 45; contact0-2@10,8>10,9 38.24 / 52.90 / 0.1305, margin 0.7695 | 18 of 45; contact2-3@12,10>12,11 30.25 / 42.51 / 0.1865, margin 0.7135 |
+| `borders_multi` | `WEB_COMPARE_DROP_OBJECT=1`: border of state 2 missing | 16 of 42; contact0-2@7,9>7,10 36.05 / 44.00 / 0.4817, margin 0.4183 | 17 of 42; contact0-2@7,9>7,10 35.91 / 44.73 / 0.4885, margin 0.4115 |
+| `borders_multi` | `WEB_COMPARE_WRONG_COLOR=1`: state 2 in the civ colour of state 1 | 17 of 42; contact2-3@12,10>12,11 26.40 / 36.39 / 0.3573, margin 0.5427 | 17 of 42; contact2-3@12,10>12,11 26.63 / 36.90 / 0.3421, margin 0.5579 |
+| `borders_multi` | `WEB_COMPARE_WRONG_RELATION=1`: state 2 in the relation colour of state 1 (war instead of alliance) | 16 of 42; contact2-3@12,10>13,10 17.91 / 16.83 / 0.9566, MAE margin 9.91 | 16 of 42; contact2-3@12,10>13,10 17.77 / 17.02 / 0.9564, MAE margin 9.77 |
 | `unit_moved` | `WEB_COMPARE_DROP_OBJECT=1`: unit on the start hex | 5 of 25; unit_figure 15.83 / 26.42 / 0.4806, margin 0.4194 | 5 of 25; unit_figure 13.38 / 23.17 / 0.5753, margin 0.3247 |
 | `unit_moved` | `WEB_COMPARE_WRONG_FACING=1`: unit turned by 90° | 3 of 25; unit_figure 11.23 / 17.15 / 0.5750, margin 0.3250 | 2 of 25; unit_figure 10.09 / 13.09 / 0.6070, margin 0.2930 |
 | `unit_march` | `WEB_COMPARE_DROP_OBJECT=1`: unit on the start hex | 5 of 5; unit_figure 23.80 / 34.45 / 0.4132, margin 0.4868 | 5 of 5; unit_figure 21.74 / 34.83 / 0.4812, margin 0.4188 |
 | `unit_march` | `WEB_COMPARE_WRONG_FACING=1`: unit turned by 90° | 4 of 5; unit_figure 13.71 / 20.43 / 0.5335, margin 0.3665 | 4 of 5; unit_figure 12.17 / 17.53 / 0.5793, margin 0.3207 |
 
 In `fog_objects` the object on the visible hex stays green by design. In
-`borders_multi` only the 18 edges of state 2 can fail.
+`borders_multi` state 2 has 19 of the 42 edges. Three of them (12,8>12,9,
+12,9>13,8, 12,9>13,9) lie on mountain hexes whose rock covers the bands in both
+frames; the first shows a sliver of a neighbouring band and fails only in some
+negatives. With the border of each state dropped in turn (medium), 32 of the 42
+ROIs fail at least once, in all 5 pairs; the other 10 stay green.
 
 The 1 px differences on the bars of the unit plates in medium are the
 rasteriser difference described under "Health bars of the unit plates".
