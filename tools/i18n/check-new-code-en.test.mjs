@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EXCLUSIONS, outOfScopeReason, parseUnifiedDiff } from './check-new-code-en.mjs';
+import { EXCLUSIONS, outOfScopeReason, parseUnifiedDiff, unquoteGitPath } from './check-new-code-en.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(HERE, 'check-new-code-en.mjs');
@@ -149,6 +149,8 @@ const PATH_EXCLUSIONS = [
   ['excluded: fixtures-and-vectors', 'rust-port/engine/tests/fixtures/v.rs'],
   ['excluded: fixtures-and-vectors', 'rust-port/renderer/tests/repin3d_fixtures/x.ts'],
   ['excluded: fixtures-and-vectors', 'tools/i18n/vectors/v.mjs'],
+  ['excluded: fixtures-and-vectors', 'rust-port/engine/tests/p6_m08_vectors/gen_m08_vectors.mjs'],
+  ['excluded: fixtures-and-vectors', 'rust-port/engine/tests/p6_repin_unit_replace_vectors/x.rs'],
   ['excluded: pinned-web-copies', 'tools/pin-manifest.mjs'],
   ['excluded: pinned-web-copies', 'rust-port/pinned/copy.rs'],
   ['outside scope directories', 'src/app.ts'],
@@ -169,6 +171,32 @@ for (const [reason, file] of PATH_EXCLUSIONS) {
     assert.equal(json.inScopeAddedLines, 0);
   });
 }
+
+// Git C-quotes paths with a quote, a backslash, a TAB or a control character
+// even with core.quotePath=false. Such files must be scanned, not skipped.
+test('C-quoted paths: quote, backslash and TAB in file names are scanned', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'seed.txt': 'x\n' }, 'base');
+  commit(repo, {
+    'tools/a"b.mjs': PL_COMMENT,
+    'tools/back\\slash.mjs': PL_COMMENT,
+    'tools/tab\tx.mjs': PL_COMMENT,
+  }, 'quoted names');
+  const json = lintJson(repo, ['--base', base]);
+  assert.equal(json.exitCode, 0);
+  assert.equal(json.scannedFiles, 3);
+  assert.equal(json.hits.length, 3);
+  assert.deepEqual(json.hits.map((hit) => hit.file).sort(), ['tools/a"b.mjs', 'tools/back\\slash.mjs', 'tools/tab\tx.mjs'].sort());
+});
+
+test('unquoteGitPath: undoes C-style quoting and returns plain paths unchanged', () => {
+  assert.equal(unquoteGitPath('"b/tools/a\\"b.mjs"'), 'b/tools/a"b.mjs');
+  assert.equal(unquoteGitPath('"b/tools/back\\\\slash.mjs"'), 'b/tools/back\\slash.mjs');
+  assert.equal(unquoteGitPath('"b/tools/tab\\tx.mjs"'), 'b/tools/tab\tx.mjs');
+  // Octal escapes are UTF-8 bytes: \303\263 is the letter o with acute (U+00F3).
+  assert.equal(unquoteGitPath('"b/tools/\\303\\263.mjs"'), 'b/tools/\u00F3.mjs');
+  assert.equal(unquoteGitPath('b/tools/plain.mjs'), 'b/tools/plain.mjs');
+});
 
 test('control: the same content in an in-scope path is a hit', () => {
   assert.equal(outOfScopeReason('rust-port/i18n/pl.mjs'), null);

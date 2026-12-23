@@ -68,7 +68,7 @@ export const EXCLUSIONS = Object.freeze({
     },
     {
       id: 'fixtures-and-vectors',
-      pattern: /(^|\/)([\w-]*fixtures|vectors)\//,
+      pattern: /(^|\/)[\w-]*(fixtures|vectors)\//,
       reason: 'recorded fixtures and test vectors are data, not code',
     },
     {
@@ -119,6 +119,43 @@ export function outOfScopeReason(filePath) {
   return null;
 }
 
+// Single-character escapes git writes inside a C-quoted path, as byte values.
+const C_ESCAPE_BYTES = new Map([
+  ['a', 0x07], ['b', 0x08], ['t', 0x09], ['n', 0x0a], ['v', 0x0b],
+  ['f', 0x0c], ['r', 0x0d], ['"', 0x22], ['\\', 0x5c],
+]);
+
+// Undoes git's C-style quoting of a path: "a\"b", "tab\tx", and octal
+// escapes such as \303\263 for the bytes of other characters. An unquoted
+// path is returned unchanged.
+export function unquoteGitPath(raw) {
+  if (raw.length < 2 || !raw.startsWith('"') || !raw.endsWith('"')) {
+    return raw;
+  }
+  const src = Buffer.from(raw.slice(1, -1), 'utf8');
+  const out = [];
+  for (let i = 0; i < src.length; i += 1) {
+    if (src[i] !== 0x5c || i + 1 >= src.length) {
+      out.push(src[i]);
+      continue;
+    }
+    const octal = src.toString('latin1', i + 1, i + 4);
+    if (/^[0-7]{3}$/.test(octal)) {
+      out.push(parseInt(octal, 8));
+      i += 3;
+      continue;
+    }
+    const escaped = C_ESCAPE_BYTES.get(String.fromCharCode(src[i + 1]));
+    if (escaped !== undefined) {
+      out.push(escaped);
+      i += 1;
+      continue;
+    }
+    out.push(src[i]);
+  }
+  return Buffer.from(out).toString('utf8');
+}
+
 // Parses `git diff --unified=0` output into added and removed lines.
 // Added lines carry the new path and removed lines the old path, so a removed
 // line is attributed to the file it was removed from (a rename or a deletion
@@ -133,9 +170,12 @@ export function parseUnifiedDiff(text) {
   let newLine = 0;
   let inHeader = false;
   // git appends a TAB after a path that contains a space; it is not part of
-  // the name, and keeping it would drop the file from the scope.
+  // the name, and keeping it would drop the file from the scope. A path with
+  // a quote, a backslash, a TAB or a control character is written C-quoted
+  // ("...") even with core.quotePath=false, so it is unquoted first; otherwise
+  // the prefix check fails and the file is skipped without a word.
   const headerPath = (raw, prefix) => {
-    const target = raw.replace(/\t$/, '');
+    const target = unquoteGitPath(raw.replace(/\t$/, ''));
     return target === '/dev/null' ? null : target.replace(prefix, '');
   };
   for (const line of text.split('\n')) {
