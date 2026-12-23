@@ -306,6 +306,9 @@ for (const f of man.portDomUI3B ?? []) {
   }
   const buf = pinnedBytes(readFileSync(abs));
   if (sha256(buf) !== f.sha256 || buf.length !== f.bytes) fail(`SHA ${f.path} (portDomUI3B) oczekiwano ${f.sha256}/${f.bytes} jest ${sha256(buf)}/${buf.length}`);
+  // K4 (R-CLAUDE-D5-I18N-MANIFEST-2): liczba wyłączeń zapisana jawnie; każda zmiana liczby = czerwień z nazwą pliku.
+  // Sprawdzane PRZED gałęzią git (DELTA), żeby bramka działała także przy --no-git / --web-dir.
+  if (f.onlyPortCount !== (f.onlyPort ?? []).length) fail(`WYŁĄCZENIA ${f.path} (portDomUI3B): onlyPortCount=${f.onlyPortCount} ≠ wpisów onlyPort ${(f.onlyPort ?? []).length}`);
   const web = webSrc(f.src);
   if (!web) continue;
   pdWebB++;
@@ -318,8 +321,6 @@ for (const f of man.portDomUI3B ?? []) {
   if (sha256(base) !== f.portBaseSha256) fail(`DELTA ${f.path}: baza portu ${f.portBase.slice(0, 9)} sha256 ${sha256(base)} ≠ manifest`);
   const dWeb = lineDelta(web86.toString('utf8'), web.toString('utf8'));
   const dPort = lineDelta(base.toString('utf8'), buf.toString('utf8'));
-  // K4 (R-CLAUDE-D5-I18N-MANIFEST-2): liczba wyłączeń zapisana jawnie; każda zmiana liczby = czerwień z nazwą pliku.
-  if (f.onlyPortCount !== (f.onlyPort ?? []).length) fail(`WYŁĄCZENIA ${f.path} (portDomUI3B): onlyPortCount=${f.onlyPortCount} ≠ wpisów onlyPort ${(f.onlyPort ?? []).length}`);
   // Wyjątki: `onlyWeb`/`onlyPort` = lista ["+"|"−", linia]; każda musi rzeczywiście wystąpić (inaczej wpis martwy = błąd).
   const take1 = (d, [sign, line], who) => {
     const n = d.get(line) ?? 0;
@@ -346,7 +347,8 @@ if (man.portDomUI3B) console.log(`verify-repin-ui3-copies: portDomUI3B plików=$
 // (np. płytki klon) to błąd bramki, nie cichy EXIT 0. `--no-git` = jawny NIE_ZMIERZONO.
 // ── R-CLAUDE-D5-I18N-MANIFEST-2-20261223 (drugi manifest): porty DOM z kopii weba z nakładką `// i18n-overlay`,
 // które nie są w żadnym innym manifeście. Bramki: SHA (postać po pinnedBytes), DISJ, WEB (sha256 źródła = pin UI-3),
-// DIFF (multizbiór port − web = onlyPort co do linii i znaku), WYŁĄCZENIA (onlyPortCount = liczba wpisów).
+// DIFF (multizbiór port − web = onlyPort co do linii i znaku), WYŁĄCZENIA (onlyPortCount = liczba wpisów),
+// UZASADNIENIE (reason.klasy: liczby per klasa sumują się do onlyPortCount).
 const multisetOf = (text) => {
   const m = new Map();
   for (const l of text.split('\n')) m.set(l, (m.get(l) ?? 0) + 1);
@@ -381,6 +383,15 @@ for (const f of man.overlayDomPorts?.files ?? []) {
   const exc = f.onlyPort ?? [];
   povLines += exc.length;
   if (f.onlyPortCount !== exc.length) fail(`WYŁĄCZENIA ${f.path} (overlayDomPorts): onlyPortCount=${f.onlyPortCount} ≠ wpisów onlyPort ${exc.length}`);
+  // UZASADNIENIE (K4 / DECYZJA-2): reason.klasy = liczby linii per klasa; suma klas = onlyPortCount (każda klasa nieujemna).
+  const klasy = f.reason?.klasy;
+  if (typeof f.reason?.tekst !== 'string' || !klasy || typeof klasy !== 'object') fail(`UZASADNIENIE ${f.path} (overlayDomPorts): brak reason.tekst albo reason.klasy`);
+  else {
+    const liczby = Object.values(klasy);
+    const suma = liczby.reduce((s, n) => s + n, 0);
+    if (liczby.some((n) => !Number.isInteger(n) || n < 0)) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): klasy muszą być liczbami całkowitymi ≥ 0`);
+    if (suma !== f.onlyPortCount) fail(`UZASADNIENIE ${f.path} (overlayDomPorts): suma klas ${suma} ≠ onlyPortCount ${f.onlyPortCount} (${JSON.stringify(klasy)})`);
+  }
   const web = webSrc(f.src);
   if (!web) continue;
   povWeb++;

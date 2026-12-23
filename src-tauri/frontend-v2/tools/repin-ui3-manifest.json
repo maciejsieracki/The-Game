@@ -2289,7 +2289,17 @@
             "−",
             "        const statusBadge = armyStatusBadge(a);"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "komentarze_adaptacji": 8,
+            "struktura_nawiasy_puste": 2,
+            "importy_dto_uslugi": 1,
+            "logika_przepisana_dto": 8,
+            "typy_dto": 1
+          }
+        }
       },
       {
         "path": "src/ui/cityAttackChoice.ts",
@@ -2309,7 +2319,13 @@
             "−",
             "import type { MapSiegeContext } from '../game/mapSiegeDetect';"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "importy_dto_uslugi": 2
+          }
+        }
       },
       {
         "path": "src/ui/diplomacyDealDisplay.ts",
@@ -2549,7 +2565,17 @@
             "−",
             "    return renderNegotiationDealSideOnlyHtml(payload, focus, opts.incoming === true);"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "importy_dto_uslugi": 4,
+            "struktura_nawiasy_puste": 2,
+            "komentarze_adaptacji": 3,
+            "typy_dto": 4,
+            "logika_przepisana_dto": 44
+          }
+        }
       },
       {
         "path": "src/ui/improvementBuildConfirm.ts",
@@ -2613,7 +2639,15 @@
             "−",
             "  const removedList = formatImprovementBuildImpactList(impact);"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "importy_dto_uslugi": 4,
+            "komentarze_adaptacji": 3,
+            "logika_przepisana_dto": 6
+          }
+        }
       },
       {
         "path": "src/ui/mapLoadingOverlay.ts",
@@ -2649,7 +2683,15 @@
             "−",
             "      const total = phaseTotal ?? MAP_LOADING_PHASE_TOTAL;"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "importy_dto_uslugi": 2,
+            "struktura_nawiasy_puste": 1,
+            "logika_przepisana_dto": 3
+          }
+        }
       },
       {
         "path": "src/ui/orderPanel.ts",
@@ -2761,7 +2803,17 @@
             "−",
             "  return 0;"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "importy_dto_uslugi": 3,
+            "logika_przepisana_dto": 15,
+            "komentarze_adaptacji": 5,
+            "typy_dto": 1,
+            "struktura_nawiasy_puste": 1
+          }
+        }
       },
       {
         "path": "src/ui/postBattleSummary.ts",
@@ -2817,7 +2869,15 @@
             "−",
             "    build: buildPostBattleSummary,"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "importy_dto_uslugi": 3,
+            "logika_przepisana_dto": 7,
+            "komentarze_adaptacji": 1
+          }
+        }
       },
       {
         "path": "src/ui/saveLoadDialog.ts",
@@ -3157,7 +3217,17 @@
             "−",
             "    const [idbOk, freshLocal] = await Promise.all([isIdbAvailable(), summarizeSaveSlots()]);"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "importy_dto_uslugi": 4,
+            "komentarze_adaptacji": 10,
+            "logika_przepisana_dto": 64,
+            "struktura_nawiasy_puste": 3,
+            "typy_dto": 1
+          }
+        }
       },
       {
         "path": "src/ui/unitCardStatus.ts",
@@ -3293,7 +3363,16 @@
             "−",
             "  if (armorPathBadgeLevel({ pancerzBonusProc: armorPct }) > 0) return true;"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "importy_dto_uslugi": 4,
+            "logika_przepisana_dto": 24,
+            "komentarze_adaptacji": 1,
+            "typy_dto": 2
+          }
+        }
       },
       {
         "path": "src/ui/unitInfoCard.ts",
@@ -3381,7 +3460,17 @@
             "−",
             "    unit.Typ,"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "komentarze_adaptacji": 4,
+            "importy_dto_uslugi": 4,
+            "struktura_nawiasy_puste": 3,
+            "typy_dto": 2,
+            "logika_przepisana_dto": 6
+          }
+        }
       },
       {
         "path": "src/ui/unitInfographic.ts",
@@ -3421,7 +3510,14 @@
             "−",
             "  return categoryOf(u?.Jednostka ?? id ?? '', u?.['Rola (linia)'] ?? '', isSuper, u?.['Typ']);"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "importy_dto_uslugi": 4,
+            "logika_przepisana_dto": 3
+          }
+        }
       },
       {
         "path": "src/ui/unitPanelHud.ts",
@@ -3449,7 +3545,16 @@
             "+",
             "      badges: u.badges,"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "importy_dto_uslugi": 1,
+            "komentarze_adaptacji": 1,
+            "typy_dto": 1,
+            "logika_przepisana_dto": 1
+          }
+        }
       },
       {
         "path": "src/ui/victoryScreen.ts",
@@ -3485,7 +3590,14 @@
             "−",
             "  const progPct = Math.round(PROG_DOMINACJI_POWER * 100);"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "importy_dto_uslugi": 4,
+            "logika_przepisana_dto": 2
+          }
+        }
       },
       {
         "path": "src/ui/wikiHubHud.ts",
@@ -3513,7 +3625,15 @@
             "−",
             "import wikiBundle from '../data/wikiBundle.json';"
           ]
-        ]
+        ],
+        "reason": {
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust (importy game/* zamienione na DTO/usługi, typy DTO, konstrukcja DOM, komentarze P5.x). Klasy liczy klasyfikator regułowy: importy (linie import), komentarze (JSDoc/komentarze), struktura (linie z samymi nawiasami/pustymi), typy DTO (interface/type i pola), logika (pozostałe linie, których nie da się przypisać do żadnej z powyższych klas bez przeglądu linia po linii; jawna pozostałość).",
+          "klasy": {
+            "komentarze_adaptacji": 1,
+            "importy_dto_uslugi": 2,
+            "logika_przepisana_dto": 1
+          }
+        }
       }
     ]
   },

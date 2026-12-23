@@ -1,0 +1,217 @@
+// R-CLAUDE-D5-I18N-MANIFEST-2-20261223 (K4): bramka wzrostu wyłączeń `verify-repin-ui3-copies.mjs` ma test uruchamiany
+// przez `node --test`. Każde psucie działa na KOPII drzewa w katalogu tymczasowym (repo nie jest zmieniane); po każdym
+// wariancie kopia wraca do stanu wyjściowego. Test sprawdza, że bramka czerwieni się z nazwą pliku i liczbami dla:
+//   - linii dopisanej bez uzasadnienia (overlayDomPorts),
+//   - zmienionego polskiego tekstu w locales/pl (zmiana postaci po odwróceniu nakładki),
+//   - obcego kodu ukrytego za znacznikiem `// i18n-overlay`,
+//   - podniesionego onlyPortCount (portDomUI3B i overlayDomPorts),
+//   - uzasadnienia, którego klasy nie sumują się do onlyPortCount, oraz braku uzasadnienia.
+// Każdy wariant ma SHA przeliczone w kopii manifestu (poza wariantem SHA), więc czerwień pochodzi z badanej bramki.
+// Źródła weba (`gra/src/**` przy pinie manifestu) są pobierane z git; bez obiektu pina test jest pomijany z komunikatem.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pinnedBytes } from './i18n-overlay.mjs';
+
+const FE = fileURLToPath(new URL('../', import.meta.url)); // src-tauri/frontend-v2/
+const REPO = join(FE, '..', '..'); // korzeń repozytorium (locales/ leży obok src-tauri/)
+const man = JSON.parse(readFileSync(new URL('./repin-ui3-manifest.json', import.meta.url), 'utf8'));
+const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+
+function skipReason() {
+  if (!existsSync(join(FE, 'node_modules'))) return 'brak node_modules (npm ci w src-tauri/frontend-v2)';
+  try {
+    execFileSync('git', ['-C', FE, 'cat-file', '-e', `${man.pin}^{commit}`], { stdio: 'ignore' });
+  } catch {
+    return `brak obiektu ${man.pin} w git (płytki klon): git fetch origin main`;
+  }
+  return false;
+}
+
+/** Kopia drzewa potrzebna weryfikatorowi: src/, tools/ (bez harnessów), locales/ w tym samym układzie + web z git. */
+function makeCopy() {
+  const dir = mkdtempSync(join(tmpdir(), 'verify-ui3-'));
+  const fe = join(dir, 'src-tauri', 'frontend-v2');
+  mkdirSync(fe, { recursive: true });
+  cpSync(join(FE, 'src'), join(fe, 'src'), { recursive: true });
+  cpSync(join(FE, 'tools'), join(fe, 'tools'), {
+    recursive: true,
+    filter: (p) => !/[\\/](dom-harness|native-harness)([\\/]|$)/.test(p),
+  });
+  cpSync(join(REPO, 'locales'), join(dir, 'locales'), { recursive: true });
+  symlinkSync(join(FE, 'node_modules'), join(fe, 'node_modules'), 'dir');
+  const srcs = [...man.overlayDomPorts.files, ...man.portDomUI3B].map((f) => f.src);
+  for (const rel of new Set(srcs)) {
+    const out = join(dir, 'web', rel);
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, execFileSync('git', ['-C', FE, 'show', `${man.pin}:${rel}`], { maxBuffer: 64 * 1024 * 1024 }));
+  }
+  return { dir, fe, saved: [] };
+}
+
+/** Zapisuje plik kopii (oryginał odkładany do przywrócenia). */
+function writeCopy(ctx, abs, buf) {
+  ctx.saved.push([abs, readFileSync(abs)]);
+  writeFileSync(abs, buf);
+}
+
+/** Zmienia manifest kopii (JSON) i przywraca go po teście. */
+function editManifest(ctx, fn) {
+  const abs = join(ctx.fe, 'tools', 'repin-ui3-manifest.json');
+  const o = JSON.parse(readFileSync(abs, 'utf8'));
+  fn(o);
+  writeCopy(ctx, abs, Buffer.from(JSON.stringify(o, null, 2) + '\n', 'utf8'));
+}
+
+/** Zmienia plik portu w kopii i przelicza jego SHA/bytes w manifeście, żeby czerwieniła się tylko badana bramka. */
+function editOverlayPort(ctx, rel, textFn) {
+  const abs = join(ctx.fe, rel);
+  const buf = Buffer.from(textFn(readFileSync(abs, 'utf8')), 'utf8');
+  writeCopy(ctx, abs, buf);
+  const pinned = pinnedBytes(buf);
+  editManifest(ctx, (o) => {
+    const entry = o.overlayDomPorts.files.find((f) => f.path === rel);
+    entry.sha256 = sha256(pinned);
+    entry.bytes = pinned.length;
+  });
+}
+
+function runVerifier(ctx) {
+  const r = spawnSync(process.execPath, ['tools/verify-repin-ui3-copies.mjs', '--no-git', '--web-dir', join(ctx.dir, 'web')], {
+    cwd: ctx.fe,
+    encoding: 'utf8',
+  });
+  return { code: r.status, out: `${r.stdout}${r.stderr}` };
+}
+
+function restore(ctx) {
+  while (ctx.saved.length) {
+    const [abs, buf] = ctx.saved.pop();
+    writeFileSync(abs, buf);
+  }
+}
+
+const reason = skipReason();
+const opts = reason ? { skip: reason } : {};
+
+test('kopia bez zmian przechodzi bramkę (kontrola poprawności kopii)', opts, () => {
+  const ctx = makeCopy();
+  try {
+    const r = runVerifier(ctx);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /overlayDomPorts plików=14 web_sprawdzone=14 wyłączeń=287/);
+    assert.match(r.out, /niezgodnych=0/);
+  } finally {
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M1: linia dopisana bez uzasadnienia czerwieni WYŁĄCZENIA-DIFF z nazwą pliku i liczbami', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editOverlayPort(ctx, 'src/ui/orderPanel.ts', (t) => t + 'const zbedne = 1;\n');
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA-DIFF src\/ui\/orderPanel\.ts \(overlayDomPorts\): port−web 26 linii, zapisano 25; bez wpisu 1/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M2: zmieniony polski tekst w locales/pl/newgame.ftl czerwieni SHA newGameFlow.ts', opts, () => {
+  const ctx = makeCopy();
+  try {
+    const abs = join(ctx.dir, 'locales', 'pl', 'newgame.ftl');
+    const before = readFileSync(abs, 'utf8');
+    const after = before.replace('% morze\n', '% morza\n');
+    assert.notEqual(after, before, 'wzorzec ng-land-share-opt nie występuje w kopii');
+    writeCopy(ctx, abs, Buffer.from(after, 'utf8'));
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /SHA src\/ui\/newGameFlow\.ts \(portDomUI3B\) oczekiwano/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M3: obcy kod ukryty za znacznikiem // i18n-overlay czerwieni WYŁĄCZENIA-DIFF', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editOverlayPort(ctx, 'src/ui/unitPanelHud.ts', (t) => "fetch('https://example.invalid/x'); // i18n-overlay\n" + t);
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA-DIFF src\/ui\/unitPanelHud\.ts \(overlayDomPorts\): port−web 5 linii, zapisano 4; bez wpisu 1/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M4: onlyPortCount portDomUI3B podniesiony o 1 czerwieni WYŁĄCZENIA z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const f = o.portDomUI3B.find((x) => x.path === 'src/ui/newGameFlow.ts');
+      f.onlyPortCount += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortCount=468 ≠ wpisów onlyPort 467/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M5: onlyPortCount overlayDomPorts podniesiony o 1 czerwieni WYŁĄCZENIA z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      o.overlayDomPorts.files.find((x) => x.path === 'src/ui/armyListHud.ts').onlyPortCount += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /WYŁĄCZENIA src\/ui\/armyListHud\.ts \(overlayDomPorts\): onlyPortCount=21 ≠ wpisów onlyPort 20/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M6: klasa uzasadnienia zawyżona o 1 czerwieni UZASADNIENIE (suma klas ≠ onlyPortCount)', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      const k = o.overlayDomPorts.files.find((x) => x.path === 'src/ui/orderPanel.ts').reason.klasy;
+      k.importy_dto_uslugi += 1;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/orderPanel\.ts \(overlayDomPorts\): suma klas 26 ≠ onlyPortCount 25/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
+
+test('M7: plik overlayDomPorts bez uzasadnienia czerwieni UZASADNIENIE z nazwą pliku', opts, () => {
+  const ctx = makeCopy();
+  try {
+    editManifest(ctx, (o) => {
+      delete o.overlayDomPorts.files.find((x) => x.path === 'src/ui/cityAttackChoice.ts').reason;
+    });
+    const r = runVerifier(ctx);
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/cityAttackChoice\.ts \(overlayDomPorts\): brak reason\.tekst albo reason\.klasy/);
+  } finally {
+    restore(ctx);
+    rmSync(ctx.dir, { recursive: true, force: true });
+  }
+});
