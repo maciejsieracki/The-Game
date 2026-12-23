@@ -1,5 +1,5 @@
 {
-  "format": 2,
+  "format": 3,
   "frame": {
     "battle": null,
     "cities": [],
@@ -14,41 +14,60 @@
       1,
       1
     ],
-    "hexState": [
-      {
-        "i": 3,
-        "nakladka": "las"
-      },
-      {
-        "i": 5,
-        "roadMask": 42,
-        "ulepszenie": "droga_brukowana"
-      },
-      {
-        "coveringImprovement": true,
-        "i": 9,
-        "improvementKey": "tarasy",
-        "terraces": true,
-        "ulepszenia": [],
-        "villagePresent": true,
-        "zloze": "zelazo"
-      },
-      {
-        "i": 10,
-        "ulepszenia": [
-          "farma",
-          "droga"
-        ]
-      },
-      {
-        "i": 11,
-        "zlozeUkryte": "Ruda żelaza — ukryte (widoczne od epoki Żelazo)"
-      },
-      {
-        "i": 23,
-        "roadMask": 1
-      }
-    ],
+    "hexState": {
+      "dict": [
+        {
+          "nakladka": "las"
+        },
+        {
+          "ulepszenie": "droga_brukowana"
+        },
+        {
+          "coveringImprovement": true,
+          "improvementKey": "tarasy",
+          "terraces": true,
+          "ulepszenia": [],
+          "villagePresent": true,
+          "zloze": "zelazo"
+        },
+        {
+          "ulepszenia": [
+            "farma",
+            "droga"
+          ]
+        },
+        {
+          "zlozeUkryte": "Ruda żelaza — ukryte (widoczne od epoki Żelazo)"
+        },
+        {}
+      ],
+      "hexes": [
+        3,
+        0,
+        0,
+        1,
+        1,
+        42,
+        3,
+        2,
+        0,
+        0,
+        3,
+        0,
+        0,
+        4,
+        0,
+        0,
+        3,
+        0,
+        1,
+        0,
+        0,
+        8,
+        5,
+        1
+      ]
+    },
     "overlays": {
       "buildHighlight": {
         "hexes": [],
@@ -82,7 +101,23 @@
       "vitalsByRepId": []
     },
     "territory": {
-      "byOwner": []
+      "byOwner": [
+        {
+          "hexes": [
+            8,
+            13,
+            {
+              "q": 6,
+              "r": 0
+            }
+          ],
+          "ownerId": 0
+        },
+        {
+          "hexes": [],
+          "ownerId": 3
+        }
+      ]
     },
     "turn": 7,
     "units": [],
@@ -94,47 +129,59 @@
   },
   "map": {
     "height": 4,
-    "riverEdges": [
-      [
-        7,
+    "riverEdges": {
+      "dict": [
         [
           0,
           3,
           5
-        ]
-      ],
-      [
-        23,
+        ],
         [
           2
         ]
+      ],
+      "hexes": [
+        7,
+        0,
+        10,
+        1,
+        4,
+        0
       ]
-    ],
+    },
     "riverRenderPaths": [
       [
+        7,
+        8
+      ],
+      [
         {
-          "q": 1,
-          "r": 1
-        },
-        {
-          "q": 2,
-          "r": 1
+          "q": 0,
+          "r": 4
         }
       ]
     ],
     "rivers": [
       {
         "hexes": [
-          {
-            "q": 1,
-            "r": 1
-          },
-          {
-            "q": 2,
-            "r": 1
-          }
+          7,
+          8
         ],
         "kind": null
+      },
+      {
+        "hexes": [
+          23,
+          {
+            "q": 6,
+            "r": 3
+          },
+          {
+            "q": -1,
+            "r": 0
+          }
+        ],
+        "kind": "main"
       }
     ],
     "seed": 13732.0,

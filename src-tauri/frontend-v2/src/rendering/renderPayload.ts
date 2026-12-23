@@ -1,15 +1,18 @@
 /**
- * Dekoder kompaktowej odpowiedzi `render_session` z `format: 2` (R-CLAUDE-RENDER-PAYLOAD-B-20261220).
+ * Dekoder kompaktowej odpowiedzi `render_session` (R-CLAUDE-RENDER-PAYLOAD-B-20261220, układ 3:
+ * R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223). Front prosi o nią argumentem `format: 2` ("kompaktowa"),
+ * a odpowiedź sama podaje numer układu w polu `format` (`WIRE_FORMAT`).
  *
  * Lustro `decode_session` z `src-tauri/src/render_payload.rs` (Rust jest wzorcem; schemat w nagłówku tamtego pliku).
  * Przywraca dotychczasowe kształty `RenderMapDto` / ramki (`hexState`, `fog.state` pełnej długości),
  * więc reszta frontu (`projectVisibleMap`, `renderVisibleMapSvg`) pozostaje bez zmian.
- * Odpowiedź bez pola `format` równego 2 (stare pełne DTO `{sessionGeneration, map, frame}`) przechodzi bez zmian.
+ * Pełne DTO `{sessionGeneration, map, frame}` (bez `format` albo `format: 1`) przechodzi bez zmian; każdy inny
+ * numer formatu to błąd.
  */
-import type { RenderMapDto } from './visibleMap.ts';
+import type { MapCoord, RenderMapDto } from './visibleMap.ts';
 
-/** Wartość pola `format` odpowiedzi kompaktowej. */
-export const COMPACT_FORMAT = 2;
+/** Wartość pola `format` odpowiedzi kompaktowej (lustro `WIRE_FORMAT` w Rust). */
+export const WIRE_FORMAT = 3;
 
 /** Ramka warstw dynamicznych (pełna postać; pola poza używanymi przez front przechodzą bez zmian). */
 export type RenderFrameDto = {
@@ -77,9 +80,49 @@ function expandRuns(runs: number[], cells: number, what: string, map: (value: nu
   return out;
 }
 
-/** Czy odpowiedź jest kompaktowa (`format === 2`). */
+/** Czy odpowiedź jest kompaktowa w znanym układzie (`format === WIRE_FORMAT`). */
 export function isCompactRenderSession(raw: unknown): boolean {
-  return isObj(raw) && raw.format === COMPACT_FORMAT;
+  return isObj(raw) && raw.format === WIRE_FORMAT;
+}
+
+/** Lista heksów (rzeka, terytorium): indeks -> `{q, r}`; heks spoza mapy (bez indeksu) jest przesłany jako `{q, r}`. */
+function decodeHexRefs(raw: unknown, width: number, cells: number, what: string): MapCoord[] {
+  if (!Array.isArray(raw)) fail(`${what} hexes are not an array`);
+  return (raw as unknown[]).map((hex) => {
+    if (isObj(hex)) {
+      if (!Number.isSafeInteger(hex.q) || !Number.isSafeInteger(hex.r)) fail(`${what} coordinate is malformed`);
+      return { q: hex.q as number, r: hex.r as number };
+    }
+    const index = uint(hex, `${what} index`);
+    if (index >= cells) fail(`${what} index ${index} out of range`);
+    return { q: index % width, r: Math.floor(index / width) };
+  });
+}
+
+/**
+ * Kolumna słownikowa `{dict, hexes: [pominięte, indeks słownika, ...reszta]}`; `pominięte` = liczba heksów opuszczonych
+ * od poprzedniego wpisu. `visit` dostaje indeks heksa, wpis słownika i `rest` (pozostałe `stride - 2` liczb).
+ */
+function eachDictHex(
+  raw: unknown,
+  stride: 2 | 3,
+  cells: number,
+  what: string,
+  visit: (index: number, entry: unknown, rest: number) => void,
+): void {
+  if (!isObj(raw) || !Array.isArray(raw.dict)) fail(`${what} is malformed`);
+  const dict = raw.dict as unknown[];
+  const flat = uintArray(raw.hexes, `${what}.hexes`);
+  if (flat.length % stride !== 0) fail(`${what}.hexes length is not a multiple of ${stride}`);
+  let next = 0;
+  for (let p = 0; p < flat.length; p += stride) {
+    const index = next + flat[p]!;
+    if (index >= cells) fail(`${what} index ${index} out of range`);
+    next = index + 1;
+    const position = flat[p + 1]!;
+    if (position >= dict.length) fail(`${what} dict index ${position} out of range`);
+    visit(index, dict[position], stride === 3 ? flat[p + 2]! : 0);
+  }
 }
 
 /** Dekoduje mapę kompaktową do `RenderMapDto` (`coord` z indeksu: `(i % width, i / width)`). */
@@ -101,56 +144,62 @@ export function decodeCompactMap(raw: unknown): RenderMapDto {
     terenBazowy: teren as string,
     rzekaKrawedzie: [] as number[],
   }));
-  if (!Array.isArray(raw.riverEdges)) fail('map.riverEdges is not an array');
-  for (const entry of raw.riverEdges as unknown[]) {
-    if (!Array.isArray(entry) || entry.length !== 2 || !Array.isArray(entry[1])) fail('riverEdges entry is malformed');
-    const index = uint(entry[0], 'riverEdges index');
-    if (index >= cells) fail(`riverEdges index ${index} out of range`);
-    hexes[index]!.rzekaKrawedzie = (entry[1] as unknown[]).slice() as number[];
-  }
+  eachDictHex(raw.riverEdges, 2, cells, 'riverEdges', (index, edges) => {
+    hexes[index]!.rzekaKrawedzie = uintArray(edges, 'riverEdges dict entry');
+  });
+  if (!Array.isArray(raw.rivers)) fail('map.rivers is not an array');
+  if (!Array.isArray(raw.riverRenderPaths)) fail('map.riverRenderPaths is not an array');
   return {
     width,
     height,
     seed: raw.seed as number,
     hexes,
-    rivers: raw.rivers as RenderMapDto['rivers'],
-    riverRenderPaths: raw.riverRenderPaths as RenderMapDto['riverRenderPaths'],
+    rivers: (raw.rivers as unknown[]).map((river) => {
+      if (!isObj(river)) fail('rivers entry is not an object');
+      return { hexes: decodeHexRefs(river.hexes, width, cells, 'rivers'), kind: river.kind as string | null };
+    }),
+    riverRenderPaths: (raw.riverRenderPaths as unknown[]).map((path) => decodeHexRefs(path, width, cells, 'riverRenderPaths')),
   };
 }
 
-/** Dekoduje ramkę kompaktową (`cells` = `width * height` pasującej mapy) do pełnej ramki. */
-export function decodeCompactFrame(raw: unknown, cells: number): RenderFrameDto {
+/** Dekoduje ramkę kompaktową (`width`, `height` pasującej mapy) do pełnej ramki. */
+export function decodeCompactFrame(raw: unknown, width: number, height: number): RenderFrameDto {
   if (!isObj(raw)) fail('frame is not an object');
-  const { hexState: sparse, fog, ...rest } = raw;
-  if (!Array.isArray(sparse)) fail('frame.hexState is not an array');
+  const cells = width * height;
+  const { hexState: column, fog, territory, ...rest } = raw;
   const hexState: unknown[] = new Array(cells);
   for (let i = 0; i < cells; i += 1) hexState[i] = defaultHex();
-  let previous = -1;
-  for (const entry of sparse as unknown[]) {
-    if (!isObj(entry)) fail('hexState entry is not an object');
-    const { i, ...fields } = entry;
-    const index = uint(i, 'hexState.i');
-    if (index <= previous) fail('hexState indices are not strictly ascending');
-    previous = index;
-    if (index >= cells) fail(`hexState index ${index} out of range`);
-    // Pola nieobecne w wpisie = wartości domyślne (Rust pomija je przy kodowaniu).
-    hexState[index] = { ...defaultHex(), ...fields };
-  }
+  eachDictHex(column, 3, cells, 'hexState', (index, pattern, roadMask) => {
+    if (!isObj(pattern)) fail('hexState dict entry is not an object');
+    if (roadMask > 255) fail(`hexState road mask ${roadMask} out of range`);
+    // Pola nieobecne we wzorcu = wartości domyślne (Rust pomija je przy kodowaniu).
+    const hex = { ...defaultHex(), ...pattern, roadMask };
+    // Wzorzec jest wspólny dla wielu heksów, a heksy nie mogą dzielić tablicy.
+    if (Array.isArray(hex.ulepszenia)) hex.ulepszenia = hex.ulepszenia.slice();
+    hexState[index] = hex;
+  });
+  if (!isObj(territory) || !Array.isArray(territory.byOwner)) fail('frame.territory is malformed');
+  const byOwner = (territory.byOwner as unknown[]).map((owner) => {
+    if (!isObj(owner)) fail('territory entry is not an object');
+    return { ...owner, hexes: decodeHexRefs(owner.hexes, width, cells, 'territory') };
+  });
   const state = expandRuns(uintArray(fog, 'frame.fog'), cells, 'fog runs', (code) => {
     if (code > 2) fail(`unknown fog code ${code}`);
     return code;
   }) as number[];
-  return { ...rest, hexState, fog: { state } } as RenderFrameDto;
+  return { ...rest, hexState, fog: { state }, territory: { ...territory, byOwner } } as unknown as RenderFrameDto;
 }
 
 /**
  * Normalizuje odpowiedź `render_session` do pełnego kształtu `{sessionGeneration, map, frame}`:
- * `format: 2` jest dekodowane, każda inna odpowiedź (stare pełne DTO) wraca bez zmian.
+ * odpowiedź kompaktowa jest dekodowana, pełne DTO (bez `format` albo `format: 1`) wraca bez zmian, a nieznany
+ * numer formatu jest błędem (inaczej nieodkodowane dane trafiłyby do widoku).
  */
 export function decodeRenderSession(raw: unknown): RenderSessionSnapshot {
-  if (!isCompactRenderSession(raw)) return raw as RenderSessionSnapshot;
+  if (!isObj(raw) || raw.format === undefined || raw.format === 1) return raw as RenderSessionSnapshot;
+  if (!isCompactRenderSession(raw)) fail(`unsupported format ${String(raw.format)}, expected ${WIRE_FORMAT}`);
   const compact = raw as Obj;
   const map = decodeCompactMap(compact.map);
-  const frame = decodeCompactFrame(compact.frame, map.width * map.height);
+  const frame = decodeCompactFrame(compact.frame, map.width, map.height);
   return { sessionGeneration: compact.sessionGeneration as number, map, frame };
 }
