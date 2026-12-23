@@ -7,6 +7,8 @@ GOAL: stan pozycji 2, 3, 8, 9 w `rust-port/engine` (baza 5aa0efdb) względem web
 
 Skróty: `D/` = `rust-port/engine/src/domain/`, `W/` = `gra/src/` na pinie. Dowody pochodzą z lektury kodu. Nic nie uruchamiano.
 
+**KOREKTA Obrony r1** (zarzuty Evaluatora 1, 3, 4, 5, 6 w tym raporcie): potwierdzono przodkostwo commitów (§2); klucze kontaktu rozdzielono i poprawiono producentów (§3 pkt 6, §6 Z5); B4-B i B4-E opisano z zależnościami i skutkiem „dziś bez skutku”; ekonomia miast i powtórzone tematy ujednolicone w `13-plan-zbiorczy.md`. Stare sekcje „ZMIANY/COMMIT” i „NASTĘPNY KROK” dotyczą rundy Operatora.
+
 ## 1. Wynik
 
 | Nr | Pozycja | Stan | Najważniejsza luka |
@@ -35,6 +37,8 @@ Wszystkie commity są przodkami bazy (`git merge-base --is-ancestor`). Ścieżka
 | flanking, obrona domu, armia szuka armii | fc0e1558 | tak, D/ai_turn_core.rs:1509, :1651 oraz `overlays` | ZROBIONE, ale nieczynne bez wojny |
 | Oblężenia i szturm | 4540a9b8 | tak, D/ai_turn_exec.rs `scan_auto_sieges_after_ai_turn` i tick Economy | CZĘŚCIOWO, sekcja 3 |
 
+Przodkostwo (zarzut 1, `git merge-base --is-ancestor <SHA> 5aa0efdb9` i `… HEAD`, HEAD = 63c0eff2): wszystkie pięć SHA z tabeli powyżej (`361a5f38`, `87a43c3c`, `7be8cc78`, `fc0e1558`, `4540a9b8`) są przodkami bazy: TAK. Pełna lista scaleń SESJA-*, TURA-AI-* i pozostałych tematów K2: 10b §8.
+
 ## 3. Punkty „B4” sprawdzone w kodzie
 
 | # | Punkt | Potwierdzony | Rust | Web |
@@ -44,7 +48,7 @@ Wszystkie commity są przodkami bazy (`git merge-base --is-ancestor`). Ścieżka
 | 3 | decideAIDiplomacy | TAK, brak portu decyzji | brak funkcji; część reguł pokoju jest w D/diplomacy_ai_forced_peace.rs, bez wywołania z sesji | W/game/ai.ts:6818-7439, wywołanie W/main.ts:41787 |
 | 4 | forcedWar | TAK, port bez podłączenia | `forced_war_step` (D/war_turn_forced.rs:231) i `declare_forced_wars` (D/war_turn_declare.rs:110) bez wywołań produkcyjnych | W/main.ts:40744, zapis relacji ok. :41935 |
 | 5 | decideDefensiveCopyTurn | TAK | miasta-kopie typu są wykluczone z listy AI (D/ai_turn_exec.rs:122), więc nic nie robią | W/game/ai.ts:5397-5780, wejście :3836 |
-| 6 | Producent kontaktu dyplomatycznego | TAK | klucz `diplomaticallyDiscoveredOwners` jest tylko czytany (D/turn_war_pipeline.rs:234); przy braku klucza planista zakłada kontakt (D/ai_turn_core/overlays.rs:28, :141) | `updateDiplomaticDiscovery` W/main.ts:22528; także :13300, :13324, :41964 |
+| 6 | Producent kontaktu dyplomatycznego (DWA klucze) | TAK | Planista czyta `diplomaticContactEstablished` (D/ai_turn_core/overlays.rs:24; odczyt :35-37, brak klucza = kontakt zakładany, `return true`; użycie :141-143). Faza wojny czyta `diplomaticallyDiscoveredOwners` (D/turn_war_pipeline.rs:234, tylko płaskie liczby). Producenta któregokolwiek klucza brak w Rust (grep `src`, `src-tauri/src`: tylko odczyty i lista kluczy, D/war_turn_state.rs:96-97; D/brake_inputs.rs:173 wskazuje brak producenta) | Kontakt: `diplomaticContactEstablishedSet(…).add` W/main.ts:13301, :13325, :22559, :23497, :42040. Odkrycie: `diplomaticallyDiscoveredOwnersSet(…).add` W/main.ts:13300, :13324, :22531 (w `updateDiplomaticDiscovery`, od :22528), :42039 |
 | 7 | foundedByOwner w limicie miast | TAK, i szerzej: AI nie ma żadnego limitu miast | `exec_found_city` (D/ai_turn_exec.rs:548) sprawdza dystans i teren, nie limit; `can_found_city` z limitem istnieje, używa go render (D/render_frame.rs:1332) | W/main.ts:42565-42571, W/game/cities.ts:1316-1327, `countsTowardCityFoundingLimit` :1122 |
 | 8 | end_map_siege nie czyści blokady jednostek | TAK | D/siege_battle_apply.rs:1966 czyści tylko `oblegane` i maszyny; pomija `oblega_city_by_unit` i `siege_city`. Pełna wersja: D/city_capture_apply.rs:1709. Blokada znika przy kolejnym `advance_turn` (D/playable.rs:2382-2391) | W/main.ts:17880-17899 |
 
@@ -57,16 +61,18 @@ Poza listą FC r3:
 | Kolejność | Temat | Pliki w `D/` | Wielkość | Zależności |
 |---|---|---|---|---|
 | 1 | B4-A: deklaracja z hamulca ustawia `War`, `wojnaOdTury`, zrywa traktaty, uruchamia sojusze | turn_war_pipeline, turn_war_dipl_steps, alliance_war_obligation | średni, 200-350 linii | brak; odblokowuje resztę |
-| 2 | B4-B: `end_map_siege` jak web oraz limit miast AI | siege_battle_apply, ai_turn_exec | mały, 60-120 | brak |
+| 2 | B4-B: `end_map_siege` jak web oraz limit miast AI | siege_battle_apply, ai_turn_exec | mały, 60-120 | `end_map_siege`: brak. Limit miast: bez skutku w grze przed 17d/17e (AI zakłada miasto tylko ze źródłem o ludności ≥ 3, D/ai_turn_exec.rs:263; miasta startują z 1, D/playable.rs:461; ludność nie rośnie, 10c §2) |
 | 3 | B4-C: zdobycie AI-AI i zwykły auto-pokój | city_capture_apply, war_turn_declare | średni, 200-300 | B4-A |
 | 4 | B4-D: szturm AI na obronione miasto | ai_auto_siege, siege_battle_apply | średni, 250-400 | B4-A; dla AI-AI także B4-C |
-| 5 | B4-E: producent kontaktu | nowy moduł, turn_war_pipeline, overlays | mały/średni, 120-200 | widoczność gracza |
+| 5 | B4-E: producent OBU kluczy kontaktu (zapis w parach `[człowiek, [id]]` pod `diplomaticContactEstablished` dla planisty i pod `diplomaticallyDiscoveredOwners` dla fazy wojny, Z5) | nowy moduł, turn_war_pipeline, overlays | mały/średni, 120-200 | widoczność gracza (D7 w 13 dla zakresu) |
 | 6 | B4-F: podłączenie forcedWar | turn_war_pipeline, war_turn_forced, war_turn_declare | średni, 250-400 | B4-A, B4-E |
 | 7 | B4-G: decideAIDiplomacy, w 2-3 częściach (pokój i wojna; trybut; sojusz i handel) | nowy moduł, turn_war_pipeline | duży, 800+ | B4-A, B4-E |
 | 8 | B4-H: decideDefensiveCopyTurn | nowy moduł, ai_turn_exec | duży, 400-600 | ekonomia miast dla zakupów |
 | 9 | B4-I: all-in i kampania wodza | ai_turn_core | średni | B4-A; wódz wymaga generałów w stanie |
 
-Dochód miast AI (złoto, Nauka) to osobny temat ekonomii tury. Bez niego zakupy i badania pozostają prawie martwe. Styka się z pozycjami 17 i 18.
+Dochód miast AI (złoto, Nauka) zależy od ekonomii miast w fazie Economy, której sesja nie uruchamia (Z1). Ujednolicenie (zarzut 4): ekonomia miast = EKON-A, podtemat pozycji 17 (17c-17d w 10c §5), a nie osobny temat spoza listy. Pytanie zakresu do orkiestratora: D7 w `13-plan-zbiorczy.md`. Bez EKON-A zakupy i badania AI pozostają prawie martwe; zależą od niego też pozycje 3, 6, 18 i 20.
+
+Priorytet (zarzut 6): limit miast AI (B4-B) i koszt budynków AI (10b §2, poz. 5) są prawdziwe w kodzie, ale bez skutku w grze, dopóki kolejki budynków nie ruszą (17e) i ludność nie rośnie (17d). Ich właściwa kolejność jest po 17d/17e. Wyjątek: `end_map_siege` z B4-B nie zależy od ekonomii i może iść wcześniej.
 
 ## 4. Barbarzyńcy (pozycje 8 i 9)
 
@@ -122,7 +128,7 @@ OBOZY-A bez BARB-B nie może uruchamiać ticku ze spawnem, bo nie ma gdzie zapis
 
 ## 5. Kandydaci na DECISION_REQUIRED
 - P1. Barbarzyńca w stanie: zmiana `owner_id` na `OwnerRef` (zalecane, typ już istnieje) czy osobna lista jednostek barbarzyńskich (mniejsza zmiana, ale podwójna logika ruchu, walki i renderu).
-- P2. Atak AI lub barbarzyńcy na jednostkę człowieka: bitwa ręczna przerywająca turę jak w webie czy tymczasowo auto-bitwa. Dziś AI takiego ataku nie wykonuje.
+- P2. Atak AI lub barbarzyńcy na jednostkę człowieka: bitwa ręczna przerywająca turę jak w webie czy tymczasowo auto-bitwa. Dziś AI takiego ataku nie wykonuje. (To samo pytanie co 10c P1, zarzut 5; w 13 jako D2.)
 - P3. Kolejność faz: w Rust Diplomacy jest przed Ai (wariant B, nagłówek D/turn_war_pipeline.rs). Trzeba potwierdzić, gdzie wpiąć decideAIDiplomacy, które web wykonuje w pętli AI.
 
 ## 6. Znaleziska spoza przydziału
@@ -130,7 +136,8 @@ OBOZY-A bez BARB-B nie może uruchamiać ticku ze spawnem, bo nie ma gdzie zapis
 - Z2. Plądrowanie stolicy nie przenosi puli Nauki: `get_nauka_pool` zwraca 0.0, a setter nic nie robi (D/city_capture_apply.rs:608-611), choć stan ma już `ai_science_pool_by_owner` (D/playable.rs:631).
 - Z3. Nieaktualne nagłówki: D/ai_turn_research.rs („stan sesji NIE ma puli Nauki AI”) i D/ai_turn_core.rs („epoka właściciela = 1”, choć jest `owner_epoch` :384).
 - Z4. Komenda `DeclareWar` gracza jest odrzucana (bridge.rs:1661), choć logika istnieje (D/diplomacy_player_war.rs:311).
-- Z5. Kontakty czytane w dwóch formatach: web zapisuje pary `[człowiek, [id]]` (W/main.ts:37311), planista je rozumie (D/ai_turn_core/overlays.rs:31-46), a faza wojny czyta tylko płaską listę liczb (D/turn_war_pipeline.rs:232-238), więc z takiego sejwu dostaje pustą listę. Naprawić w B4-E.
+- Z5. Kontakty w dwóch kluczach i dwóch formatach (zarzut 3, poprawka): web zapisuje pary `[człowiek, [id]]` pod `diplomaticContactEstablished` (W/main.ts:37307) i pod `diplomaticallyDiscoveredOwners` (W/main.ts:37311). Planista czyta pary z `diplomaticContactEstablished` (D/ai_turn_core/overlays.rs:24, :31-46). Faza wojny czyta z `diplomaticallyDiscoveredOwners` tylko płaską listę liczb (D/turn_war_pipeline.rs:234, `filter_map(as_i64)`), więc z sejwu z parami dostaje pustą listę. Naprawić w B4-E dla obu kluczy.
+- Z5a. Uwaga do Z5 (poprawka do wcześniejszego zapisu „planista czyta diplomaticallyDiscoveredOwners”): planista nie czyta tego klucza; w tej rundzie błędnie przypisano mu klucz kontaktu.
 
 ## 7. NIE_SPRAWDZONO
 - Zachowanie w uruchomionej grze i testy (cargo wyłączone dispatchem); brak wojny w nowej sesji wynika z lektury.

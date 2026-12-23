@@ -12,6 +12,8 @@ DEPLOY/PUSH: NIE WYKONANO
 Skróty: `D/` = `rust-port/engine/src/domain/`, `FE/` = `src-tauri/frontend-v2/src/`, `web` = `gra/src/` na pinie.
 „Sesja” = ścieżka produkcyjna: komenda mostu → `PlayableGame` (`new`, `found_first_city`, `advance_turn`, zapis/odczyt).
 
+**KOREKTA Obrony r1** (zarzuty Evaluatora 1, 4, 5, 6, 9, 2 w zakresie 10b): dopisano przodkostwo scaleń (§8); koszt budynków AI i limit miast opisano jako bez skutku w grze (§2, §6); ekonomia miast = EKON-A, podtemat 17 (§6); dowód formatu zapisu dla poz. 10/11 (§3); repin `units.json` zamiast „rozstrzygnięte” jako kandydat DECISION_REQUIRED (§5 pkt 3). Ścieżki i linie sprawdzone w kodzie przy korekcie.
+
 ## 1. Stan pozycji
 
 | Nr | Temat | Stan | W skrócie |
@@ -43,7 +45,7 @@ Skróty: `D/` = `rust-port/engine/src/domain/`, `FE/` = `src-tauri/frontend-v2/s
 |---|---|---|---|
 | koszt jednostek | działa: zamiana `D/playable.rs:2167-2173`, zakup AI `D/ai_turn_purchase.rs:219` | `main.ts:7915,42785` | brak luki w istniejących ścieżkach |
 | ruch | działa: spawn `D/playable/first_city.rs:260`, rekrutacja AI `D/ai_turn_purchase.rs:494-497,560-563`, oblężenie AI `D/ai_auto_siege.rs:511`; odnowienie kopiuje `movement_max` (`D/playable.rs`, koniec `advance_turn`) | `main.ts:11203,39824` | rozpoznanie z 2026-12-21 jest tu nieaktualne |
-| koszt budynków AI | `D/ai_turn_exec.rs:405-410`: `AvailabilityContext::default()`, czyli bez pace, bez markerów cywilizacji i z trudnością Normal | `main.ts:42772-42781` | realna luka. Kreator domyślnie wysyła `normalny` (`FE/ui/newGameFlow.ts:313`), co w webie daje x2 (`building-cost-tempo.ts`, `KOSZT_BUDYNKOW_PACE`), a w Rust x1 |
+| koszt budynków AI | `D/ai_turn_exec.rs:406-408`: `AvailabilityContext::default()`, czyli bez pace, bez markerów cywilizacji i z trudnością Normal | `main.ts:42772-42781` | realna różnica kodu, bez skutku w grze do 17e: kolejki budynków się nie posuwają (`advance_production` bez wołającego w `src`, 10c §2). Kreator domyślnie wysyła `normalny` (`FE/ui/newGameFlow.ts:313`), co w webie daje x2 (`building-cost-tempo.ts`, `KOSZT_BUDYNKOW_PACE`), a w Rust x1 |
 | `battleAlwaysManual` | `D/battle_mode.rs:24-65` bez wywołania z sesji; znacznika wersji nikt nie zapisuje (`D/save_load.rs:474`) | `main.ts:33385-33392`, użycia `:33636,34400,37044` | brak; w webie steruje oknem przed bitwą. Czy front portu ma takie okno w żywej sesji: NIE_SPRAWDZONO |
 
 ### Poz. 6 — USTAW-SZYBKOSC-TRUDNOSC-B
@@ -99,6 +101,7 @@ Drugie ograniczenie: `PlayableTerrain` ma 4 tereny (`D/playable.rs:279`), więc 
 - Profil (`docs/decyzje/R-PROC-AUTOBOT-RUST-TAURI.md:69`, commit z 2026-12-05): „Przed komercyjnym wydaniem nie rozważaj kompatybilności ani migracji starych save'ów, nie importuj zapisów WEB. Testuj zapis i odczyt tej samej wersji”.
 - ECHO F2 właściciela (2026-12-21, REJESTR-RUST.md na `claude/rust-sivvrn`): „NOWE `id` slug w danych + migracja sejwu (osobny temat…)”.
 - Ocena: treść pozycji 10/11 jest sprzeczna z profilem, ale późniejsza decyzja właściciela wymienia migrację wprost. Tego konfliktu nie rozstrzyga węzeł; potrzebna decyzja właściciela.
+- Dowód formatu zapisu (zarzut 9, poprawka): Rust zapisuje wersję 2 (`rust-port/engine/src/domain/save_load.rs:86`, `CURRENT_SNAPSHOT_VERSION`; wersja 1 tylko jako granica migracji, `:89`) z nazwami PL w stanie (`rust-port/engine/src/domain/playable.rs:581`, `type_id`). Web zapisuje wersję 3 (`gra/src/game/save.ts:116`, `SAVE_VERSION`) i odrzuca wersję < 3 (`save.ts:119-128`). Żadna ze stron nie ma formatu z ID slug, więc „migracja ID” nie ma tu celu: 10 i 11 zostają CZEKA, zob. decyzja D8 w `13-plan-zbiorczy.md`.
 - Kolejność: najpierw 12. Dopóki silnik zapisuje nazwy PL, nie ma formatu docelowego, na który można migrować.
 - Rekomendacja: wstrzymać 10 i 11 do wydania. W poz. 12 podnieść wersję zapisu, czytelnie odrzucać starszą i dodać test zapisu i odczytu tej samej wersji. Migracja wróci, gdy po premierze zmieni się format.
 
@@ -127,14 +130,14 @@ Tematy 1, 2, 5, 8 i 10 dotykają `playable.rs`, więc powinny iść po kolei.
 ## 5. Kandydaci do decyzji właściciela
 1. Poz. 10/11: wstrzymać migrację do wydania (rekomendacja, zgodnie z profilem) czy robić ją teraz (ECHO F2)?
 2. Poz. 7: czy klucze top-level zapisu mają sens przy zakazie importu zapisów WEB? Rekomendacja: zamknąć jako NIE DOTYCZY i poprawić tylko komentarz. Adnotacja „ECHO Q46” sugeruje wcześniejszą decyzję, której treści nie znalazłem.
-3. Poz. 12, id w `units.json`/`civs.json`: opis pozycji mówi „tylko w entity-ids.json”, a ECHO G3 zakazuje regeneracji wektorów. Rekomendacja: przyjąć to jako rozstrzygnięte, bez nowego pytania.
+3. Poz. 12 i repin `units.json` (zarzut 2, poprawka). Opis pozycji mówi „tylko w entity-ids.json”, a ECHO G3 (wg raportów: „wektory webowe bez regeneracji”) nie daje się tu zweryfikować: gałąź `claude/rust-sivvrn` nie istnieje lokalnie, więc nie wiadomo, czy G3 obejmuje repin. Skutek jest sprawdzony: `rust-port/engine/tests/p6_1d_civ_bonuses.rs:161` porównuje `dataFnv.units` z `tests/p6_1d_vectors/web-vectors.json` (wartość `5049afb95122976d`, czyli bieżący `units.json` Rust). Pin ma `642eb20f6bd9e320` (FNV-1a 64 policzony w tej rundzie). Repin zmienia hash, więc trzeba albo regenerować wektor, albo osłabić test. Rekomendacja: DECISION_REQUIRED D6 w `13-plan-zbiorczy.md`, nie „rozstrzygnięte”.
 
 ## 6. Znaleziska spoza przydziału
 | Znalezisko | Rust | Web | Dla kogo |
 |---|---|---|---|
-| AI zakłada miasta bez limitu na epokę i bez sprawdzenia `cityLimitBase` | `D/ai_turn_exec.rs:548-600` | `game/cities.ts:1315-1328`, `main.ts:42569` | D6 (TURA-AI) |
+| AI zakłada miasta bez limitu na epokę i bez sprawdzenia `cityLimitBase` | `D/ai_turn_exec.rs:548-600` | `game/cities.ts:1315-1328`, `main.ts:42569` | D6 (TURA-AI). Bez skutku w grze przed 17d/17e: AI zakłada miasto tylko ze źródłem o ludności ≥ 3 (`D/ai_turn_exec.rs:263`), miasta startują z 1 (`D/playable.rs:461`), a ludność nie rośnie (10c §2). Pomiar Evaluatora r1: po 40 turach nadal 35 miast (`11-evaluator-r1.md` §3, nie powtórzone w Obronie) |
 | `villageRewardsEnabled=false`, trudność i liczniki nie trafiają do generatora: wioski powstają mimo wyłączenia | `D/playable_map_gen.rs:156-165`, odbiorca `mapgen/generate.rs:1005-1030` | `main.ts:44960-44963`, `generator.ts:678-681` | D4 poz. 6 i 10 |
-| Ekonomia miast nie działa w turze sesji | `D/playable.rs` `advance_turn`: faza Economy = tylko oblężenia | `main.ts:38360` | D6, brak na liście 20 zadań; blokuje część 5, 6 i 17 |
+| Ekonomia miast nie działa w turze sesji | `D/playable.rs` `advance_turn`: faza Economy = tylko oblężenia | `main.ts:38360` | D6. Nie ma jej osobnej pozycji w liście D6 (`dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md:116-135`, poz. 1-19). Ujednolicenie (zarzut 4): EKON-A to podtemat pozycji 17 (jak 10c §5, 17c-17d); pytanie zakresu D7 w `13-plan-zbiorczy.md`. Blokuje 5, 6, 17 i 18 |
 | Trzy ustawienia kreatora nie są wysyłane do silnika; front oznacza je jako nieobsługiwane | `FE/main.ts` `createParams`, `FE/ui/newGameFlow.ts:1810-1818` | `main.ts:10105,10113,10121` | D6 |
 
 ## 7. Numery pytań
@@ -147,6 +150,13 @@ Tematy 1, 2, 5, 8 i 10 dotykają `playable.rs`, więc powinny iść po kolei.
 | Q9, Q9-B, Q18, Q41 | NIEZNALEZIONE w `runs/`; w tym znaczeniu występują tylko w `workflow/ZADANIA-DZIALOW.md:120-122,130`. Inne „Q9”/„Q18” w repo dotyczą innych tematów |
 
 ## 8. Scalenie tematów historycznych
+
+**Zarzut 1 (K2), sprawdzone `git merge-base --is-ancestor <SHA> 5aa0efdb9` i względem HEAD 63c0eff2: wszystkie TAK**
+- SESJA-AI: ROZPOZNANIE `65d73863`, A `060f3412`, B `31fe0488`, B2-A `566852b1`, B2-B `4962e513`, C-ROZPOZNANIE `11de8fae`, C-A `c8e15b61`.
+- TURA-AI: ROZPOZNANIE `fd760eb4`, A `d9776506`, B `5b2b3a4c`, C `87a43c3c`, D-A `361a5f38`, D-B `7be8cc78`, D-B2 `fc0e1558`, D-B3 `4540a9b8`.
+- Bez scalenia w historii (tylko raporty lub dispatch, `git log HEAD`): DATA-ID-ROZPOZNANIE (`c638e4f9`) i I18N-ROZPOZNANIE (`925e0f12`). Nie uznaję ich za scalone.
+- Wcześniejsze scalenia z listy poniżej (TILE-YIELD, FIELD-POWER, I18N, USTAW, DATA-ID-A, SESJA-MAPA-A, HARNESS-NEWGAME) są w tej rundzie też TAK.
+- Sześć pinów 23dd158e9, 91dc998a, 4bbef081d, 16c0509f6, 638e90bea i edb8fb56 nie istnieje w płytkim klonie: NIE_SPRAWDZONO.
 Sprawdzone `git merge-base --is-ancestor <SHA> 5aa0efdb9`, wszystkie są przodkami:
 - USTAW: SZYBKOSC-A `132ca925`, TRUDNOSC-A `48de6308`, JAKOSC-A `1af18868`, ADV-ROZPOZNANIE `a93d8a45`
 - HARNESS-NEWGAME: A `4839812b`, B `cb1426b0`

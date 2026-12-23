@@ -8,6 +8,8 @@ GOAL: stan poz. 16–20 D6 w silniku Rust względem webu (pin 07d2fbd72), z dowo
 Ścieżki Rust są względem `rust-port/engine/` (`src/domain/` skrócone do `d/`). Ścieżki web są względem `gra/` na pinie 07d2fbd72.
 Metoda: odczyt kodu, wyszukanie wywołań, skrypt porównujący pliki JSON z pinem. **Testów nie uruchamiano**: „jest test” znaczy „plik testu istnieje”, nie „test jest zielony”.
 
+**KOREKTA Obrony r1** (zarzuty Evaluatora 2, 5, 7, 8 w zakresie 10c): Falanga z nazwami pól (§3); repin 16a i 17a jako decyzja D6, nie „mały, niezależny” (§5, §6); parser `ai_rush_*` w 17a (§5); odsyłacze do 10a i do D2/D3 w 13 (§5, §7). Ścieżki i linie sprawdzone w kodzie przy korekcie.
+
 ## 1. Tabela główna
 
 | Nr | Temat | Stan | Najważniejsza luka |
@@ -47,7 +49,7 @@ Identyczne są m.in. `buildings.json`, `wonders.json`, `diplomacy.json`, `diplom
 
 | Plik | Różnica istotna dla zasad | Rust | Web |
 |---|---|---|---|
-| `units.json` | 52 pola. Falanga: atak 5 zamiast 7, obrona 10 zamiast 12, przebicie 2 zamiast 4 | `data/units.json:743` | `data/units.json:743` |
+| `units.json` | Falanga (59 kluczy po obu stronach, różnią się 10; zarzut 7): `meleeAttack` 5 zamiast 7, `meleeDefence` 10 zamiast 12, `piercing` 2 zamiast 4, `Bonus vs Spearman %` 0 zamiast 30; pola opisowe `Atak` 6 zamiast 7, `Obrona` 10 zamiast 12, `Przebicie` 2 zamiast 4; `fieldPower` 52,5 zamiast 58,5; `Tech` „Hutnictwo żelaza” zamiast „Sztuka wojenna” | `data/units.json:743` | `data/units.json:743` |
 | `units.json` | Konnica i Jeździec chiński: Brąz zamiast Żelaza; wiele jednostek ma inną technologię (web „Sztuka wojenna”) | `data/units.json:595` | `data/units.json:595` |
 | `units.json` | `fieldPower` 8 łuczników i procarzy oraz Falangi niższy niż w pinie | jw. | jw. |
 | `counters.json` | brak wiersza Falangite → Spearman +30% (17 zamiast 18 wierszy) | `data/counters.json` | `data/counters.json:87`, `:94` |
@@ -92,6 +94,8 @@ Starszych pinów nie ma w płytkim klonie. Nie dało się więc ustalić, czy mo
 
 Wielkość: S do ok. 300 linii, M 300–800, L ponad 800 (kod i testy, szacunek).
 
+**Odsyłacze do 10a (zarzut 5, te same tematy pod innymi numerami):** 16c = B4-C; 16d = B4-D; 19a = B4-A; 19c = B4-F; 19d-f = B4-G. Brak u 10c: B4-E (producent kontaktu, 10a §3) i B4-H/B4-I (10a §3). Jedna kolejność jest w `13-plan-zbiorczy.md` §2.
+
 ### Poz. 16 — WALKA
 | Luka | Rust | Web |
 |---|---|---|
@@ -104,7 +108,7 @@ Wielkość: S do ok. 300 linii, M 300–800, L ponad 800 (kod i testy, szacunek)
 
 | Kolejność | Temat | Pliki | Wielkość |
 |---|---|---|---|
-| 16a | Repin `units.json`, `counters.json`, `combat-params.json` i tabel pochodnych jednostek | `data/`, `tests/data_*` | M |
+| 16a | Repin `units.json`, `counters.json`, `combat-params.json` i tabel pochodnych jednostek | `data/`, `tests/data_*`, `tests/p6_1d_civ_bonuses.rs:161` i `tests/p6_1d_vectors/web-vectors.json` (`dataFnv.units` = `5049afb95122976d`, hash pinu `642eb20f6bd9e320`) | M; **nie startuje przed decyzją D6 w 13**: repin zmienia hash zapisany w wektorze |
 | 16b | Test tabelaryczny jednostka × jednostka przez dane sesji bitwy | nowy test i generator | M |
 | 16c | Zdobycie AI–AI z auto-pokojem (D-ZMA-7) | `d/city_capture_apply.rs` | M |
 | 16d | Cichy szturm AI z bitwą | `d/ai_auto_siege.rs` | M/L |
@@ -123,10 +127,10 @@ Wielkość: S do ok. 300 linii, M 300–800, L ponad 800 (kod i testy, szacunek)
 
 | Kolejność | Temat | Pliki | Wielkość |
 |---|---|---|---|
-| 17a | Repin `econ-params.json` i `terrain-improvements.json` | `data/`, testy | S |
+| 17a | Repin `econ-params.json` i `terrain-improvements.json` oraz parser (zarzut 8): pola `ai_rush_jednostka_rezerwa_zlota` i `ai_rush_jednostka_max_na_ture` są w Rust (`rust-port/engine/data/econ-params.json:655,662`), w pinie ich nie ma, a pola struktury nie mają `#[serde(default)]` (`rust-port/engine/src/data/economy_society.rs:310-313`) | `data/`, `src/data/economy_society.rs`, testy | S/M; decyzja D6 jak 16a |
 | 17b | Ponowne wygenerowanie wektorów ekonomii, wzrostu i produkcji na 07d2fbd72 | `tests/p6_7a_*`, `p6_8a_*`, `p6_adv_city_econ_*` | L, dzielić po module |
 | 17c | Adapter stanu sesji na wejście ekonomii, bez zmiany tury | nowy moduł | L |
-| 17d | Ekonomia i bankowanie w fazie Economy, sejw | `d/playable.rs` | M |
+| 17d | Ekonomia i bankowanie w fazie Economy, sejw. To jest EKON-A (podtemat 17; zakres do rozstrzygnięcia przez orkiestratora, D7 w 13) | `d/playable.rs` | M |
 | 17e | Kolejki i wzrost w fazie Production | `d/playable.rs`, `d/production_queue.rs` | M |
 | 17f | Deficyt złota, utrzymanie, głód armii | `d/turn_economy_post.rs` | M |
 | 17g | Administrator miasta | nowy moduł, dane | M |
@@ -200,7 +204,7 @@ Pierwsze dwa wiersze to wniosek z odczytu: w potoku tury nie znalazłem zapisu r
 
 ## 6. Zalecana kolejność między pozycjami
 
-1. 20a, 16a, 17a, 18a — małe, niezależne.
+1. 20a i 18a — małe, niezależne. 16a i 17a (repin) NIE są małe ani niezależne: zmieniają wektory webowe, więc czekają na decyzję D6 w 13 (zarzut 2).
 2. 19a i 16c — AI zaczyna realnie prowadzić wojny.
 3. 17b → 17c → 17d → 17e — największa luka; blokuje 18b, 18d i sens 20d.
 4. 18b, 18c, 19c, 19d, 16d.
@@ -208,7 +212,7 @@ Pierwsze dwa wiersze to wniosek z odczytu: w potoku tury nie znalazłem zapisu r
 
 ## 7. Decyzje produktowe (kandydaci na DECISION_REQUIRED)
 
-- **P1.** Atak AI na jednostkę człowieka: ręczna bitwa jak w webie czy na razie auto-bitwa mocy?
+- **P1.** Atak AI na jednostkę człowieka: ręczna bitwa jak w webie czy na razie auto-bitwa mocy? (To samo pytanie co 10a P2, zarzut 5; w 13 jako D2.)
 - **P2.** Czy dopuszczamy sesję bez człowieka (tryb widza), czy symulacja ma bezczynnego gracza?
 - **P3.** Los auto-bitwy: zachować deterministyczny los w Rust jako świadome odstępstwo od `Math.random`?
 
