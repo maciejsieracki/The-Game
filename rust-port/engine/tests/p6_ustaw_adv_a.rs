@@ -324,3 +324,110 @@ fn save_with_null_victory_mode_loads_with_default_mode_like_web() {
         Some(VictoryKind::Dominacja)
     );
 }
+
+/// Web `cityStatesCount || parseInt(String(rivals)) || default` (main.ts:44440): `null` is a missing count, so it
+/// falls through to `rivals` and then to the map-size default. Red on 3be3ce72: `null` fails deserialization.
+#[test]
+fn null_city_states_count_falls_through_like_missing() {
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "cityStatesCount": null, "rivals": 4})),
+        4
+    );
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "cityStatesCount": null})),
+        city_states_after_new(json!({"epochId": "kamien"}))
+    );
+}
+
+#[test]
+fn null_rivals_is_missing_like_web() {
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "rivals": null})),
+        city_states_after_new(json!({"epochId": "kamien"}))
+    );
+}
+
+/// Web `parseInt(String(rivals))` (main.ts:44440): a numeric string is read by its leading digits.
+#[test]
+fn rivals_numeric_string_is_read_like_parse_int() {
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "rivals": "4"})),
+        4
+    );
+}
+
+/// A non-numeric string gives `parseInt` NaN, which is falsy in web: the count is missing.
+#[test]
+fn rivals_non_numeric_string_is_missing_like_web() {
+    assert_eq!(
+        city_states_after_new(json!({"epochId": "kamien", "rivals": "abc"})),
+        city_states_after_new(json!({"epochId": "kamien"}))
+    );
+}
+
+/// Web `migrateAdvanced` (newGameFlow.ts:378-390) sanitizes any `victoryMode` that is not a string of the
+/// three web modes to the default, so a non-string value must not break the new game.
+#[test]
+fn non_string_victory_mode_uses_default_like_web() {
+    let params: StartGameParams = serde_json::from_value(json!({
+        "epochId": "zelazo",
+        "advanced": {"victoryMode": 5}
+    }))
+    .expect("non-string victoryMode must deserialize");
+    let mut game = PlayableGame::new_with_founded_start_city(params).expect("new game");
+    assert_eq!(game.state().params.advanced.victory_mode, "moc_i_dominacja");
+    game.advance_turn().expect("end turn");
+    assert_eq!(
+        game.state().koniec_gry.map(|result| result.rodzaj),
+        Some(VictoryKind::Dominacja)
+    );
+}
+
+/// Web `params.advanced ? { ...params.advanced } : undefined` (main.ts:44503): `null` means no advanced options.
+#[test]
+fn null_advanced_uses_defaults_like_web() {
+    let params: StartGameParams = serde_json::from_value(json!({
+        "epochId": "zelazo",
+        "advanced": null
+    }))
+    .expect("null advanced must deserialize");
+    assert_eq!(params.advanced, PlayableAdvancedParams::default());
+}
+
+/// Web `params.advanced?.<pace> ?? default` (main.ts:44499-44502): `null` and non-string values take the web
+/// defaults of the four pace fields: niski, niski, wysoki, krotki.
+#[test]
+fn null_or_non_string_pace_uses_web_defaults() {
+    let params: StartGameParams = serde_json::from_value(json!({
+        "epochId": "zelazo",
+        "advanced": {
+            "buildingCostPace": null,
+            "kosztJednostekPace": 7,
+            "wzrostLudnosciPace": null,
+            "ruchSwiataPace": true
+        }
+    }))
+    .expect("null or non-string pace must deserialize");
+    assert_eq!(params.advanced.building_cost_pace, "niski");
+    assert_eq!(params.advanced.unit_cost_pace, "niski");
+    assert_eq!(params.advanced.population_growth_pace, "wysoki");
+    assert_eq!(params.advanced.world_movement_pace, "krotki");
+}
+
+/// A game created with null pace values keeps the web defaults through save and load (K5).
+#[test]
+fn null_pace_game_saves_and_loads_with_default_pace() {
+    let params: StartGameParams = serde_json::from_value(json!({
+        "epochId": "zelazo",
+        "advanced": {"buildingCostPace": null, "wzrostLudnosciPace": null}
+    }))
+    .expect("null pace must deserialize");
+    let game = PlayableGame::new(params).expect("new game");
+    let (loaded, _) =
+        PlayableGame::load_json(&game.save_json().expect("save")).expect("load after save");
+    assert_eq!(loaded.state().params.advanced.building_cost_pace, "niski");
+    assert_eq!(
+        loaded.state().params.advanced.population_growth_pace,
+        "wysoki"
+    );
+}

@@ -83,16 +83,21 @@ impl Default for PlayableWorldDensity {
 pub struct PlayableAdvancedParams {
     pub barbarians_level: String,
     pub battle_always_manual: bool,
-    /// Web `advanced.victoryMode` (main.ts:43479). `null` is read as missing (web `??`), see
-    /// [`victory_mode_or_default`]; an unknown string is sanitized at the decision (`victory_mode_sanitized`).
+    /// Web `advanced.victoryMode` (main.ts:43479). `null` and non-string values are read as missing (web `??`),
+    /// see [`victory_mode_or_default`]; an unknown string is sanitized at the decision (`victory_mode_sanitized`).
     #[serde(deserialize_with = "victory_mode_or_default")]
     pub victory_mode: String,
+    /// Web `advanced.buildingCostPace` with `?? 'niski'` (main.ts:44499), see [`string_or_niski`].
+    #[serde(deserialize_with = "string_or_niski")]
     pub building_cost_pace: String,
-    #[serde(rename = "kosztJednostekPace")]
+    /// Web `advanced.kosztJednostekPace` with `?? 'niski'` (main.ts:44500).
+    #[serde(rename = "kosztJednostekPace", deserialize_with = "string_or_niski")]
     pub unit_cost_pace: String,
-    #[serde(rename = "wzrostLudnosciPace")]
+    /// Web `advanced.wzrostLudnosciPace` with `?? 'wysoki'` (main.ts:44501).
+    #[serde(rename = "wzrostLudnosciPace", deserialize_with = "string_or_wysoki")]
     pub population_growth_pace: String,
-    #[serde(rename = "ruchSwiataPace")]
+    /// Web `advanced.ruchSwiataPace` with `?? 'krotki'` (main.ts:44502).
+    #[serde(rename = "ruchSwiataPace", deserialize_with = "string_or_krotki")]
     pub world_movement_pace: String,
     pub land_fraction_percent: u8,
     pub land_fraction_custom: bool,
@@ -118,14 +123,95 @@ impl Default for PlayableAdvancedParams {
     }
 }
 
-/// Reads `victoryMode` with web `??` semantics: `null` gives the default mode (main.ts:43479). A missing key
-/// takes the struct default through `#[serde(default)]`. Any other non-string value is still an error.
+/// Reads a web string option with `??` semantics: a string is kept, while `null` and any other non-string
+/// value give `default`. A missing key takes the struct default through `#[serde(default)]`, which is the same value.
+fn string_or_default<'de, D>(deserializer: D, default: &str) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(match serde_json::Value::deserialize(deserializer)? {
+        serde_json::Value::String(text) => text,
+        _ => default.to_owned(),
+    })
+}
+
+/// Web `victoryMode` (main.ts:43479, `?? 'moc_i_dominacja'`): `null` and non-string values give the default mode.
 fn victory_mode_or_default<'de, D>(deserializer: D) -> Result<String, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
-    let raw = <Option<String> as Deserialize>::deserialize(deserializer)?;
-    Ok(raw.unwrap_or_else(|| DEFAULT_VICTORY_MODE.to_owned()))
+    string_or_default(deserializer, DEFAULT_VICTORY_MODE)
+}
+
+/// Web pace `?? 'niski'` (main.ts:44499-44500) for `buildingCostPace` and `kosztJednostekPace`.
+fn string_or_niski<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    string_or_default(deserializer, "niski")
+}
+
+/// Web pace `?? 'wysoki'` (main.ts:44501) for `wzrostLudnosciPace`.
+fn string_or_wysoki<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    string_or_default(deserializer, "wysoki")
+}
+
+/// Web pace `?? 'krotki'` (main.ts:44502) for `ruchSwiataPace`.
+fn string_or_krotki<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    string_or_default(deserializer, "krotki")
+}
+
+/// Web `cityStatesCount || parseInt(String(rivals))` (main.ts:44440): a count is a non-negative integer, a numeric
+/// string is read by its leading digits like `parseInt`, and `null` or any other value is missing (0, falsy in web).
+/// Numbers that do not fit `u16` stay an error, as before.
+fn count_or_zero<'de, D>(deserializer: D) -> Result<u16, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde::de::Error as _;
+    Ok(match serde_json::Value::deserialize(deserializer)? {
+        serde_json::Value::Number(number) => {
+            let value = number
+                .as_u64()
+                .ok_or_else(|| D::Error::custom("count must be a non-negative integer"))?;
+            u16::try_from(value).map_err(|_| D::Error::custom("count is out of range"))?
+        }
+        serde_json::Value::String(text) => leading_decimal_count(&text),
+        _ => 0,
+    })
+}
+
+/// `parseInt`-like reading of the leading ASCII digits: no digits give 0, and an overflow saturates.
+fn leading_decimal_count(text: &str) -> u16 {
+    let digits: String = text
+        .trim_start()
+        .chars()
+        .take_while(char::is_ascii_digit)
+        .collect();
+    if digits.is_empty() {
+        return 0;
+    }
+    digits.parse::<u16>().unwrap_or(u16::MAX)
+}
+
+/// Web `params.advanced ? { ...params.advanced } : undefined` (main.ts:44503): `null` or a non-object gives the
+/// default advanced options. An object is read field by field, so the field rules above still apply.
+fn advanced_or_default<'de, D>(deserializer: D) -> Result<PlayableAdvancedParams, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    match serde_json::Value::deserialize(deserializer)? {
+        object @ serde_json::Value::Object(_) => {
+            serde_json::from_value(object).map_err(<D::Error as serde::de::Error>::custom)
+        }
+        _ => Ok(PlayableAdvancedParams::default()),
+    }
 }
 
 /// Parameters collected by the web-parity new-game wizard.
@@ -138,8 +224,8 @@ pub struct StartGameParams {
     pub epoch_id: String,
     pub difficulty: String,
     pub map_size: String,
-    /// Web alias `rivals` (main.ts:44440). Missing or 0 is falsy in the web, so it is resolved in `normalized`.
-    #[serde(default)]
+    /// Web alias `rivals` (main.ts:44440). Missing, `null` or 0 is falsy in the web, so it is resolved in `normalized`.
+    #[serde(default, deserialize_with = "count_or_zero")]
     pub rivals: u16,
     pub speed: String,
     pub world_type: String,
@@ -154,12 +240,14 @@ pub struct StartGameParams {
     pub map_detail_quality_label: String,
     pub map_detail_quality: String,
     pub civ_types_count: u16,
-    /// Web `cityStatesCount`. Missing or 0 is falsy in the web, so `normalized` falls back to `rivals`.
-    #[serde(default)]
+    /// Web `cityStatesCount`. Missing, `null` or 0 is falsy in the web, so `normalized` falls back to `rivals`.
+    #[serde(default, deserialize_with = "count_or_zero")]
     pub city_states_count: u16,
     pub world_density: PlayableWorldDensity,
     pub world_density_labels: PlayableWorldDensity,
     pub land_fraction_percent: u8,
+    /// Web `params.advanced` (main.ts:44503): `null` or a non-object gives the default options, see [`advanced_or_default`].
+    #[serde(default, deserialize_with = "advanced_or_default")]
     pub advanced: PlayableAdvancedParams,
     pub selected_ai_civ_ids: Vec<String>,
     pub village_rewards_enabled: bool,
