@@ -11,8 +11,8 @@
 //! (`cityMapStatChip.ts` sprites, billboarded for the frame camera, badge
 //! zoom LOD `setBadgeZoomLod`, hidden with the fog-hidden city group),
 //! improvements, deposits and neutral villages
-//! (R-CLAUDE-R3D-D1-ULEPSZENIA-SESJA-OKNO-20261223).
-//! Forest / jungle, dunes and wonders are a follow-up topic.
+//! (R-CLAUDE-R3D-D1-ULEPSZENIA-SESJA-OKNO-20261223), forest / jungle clumps,
+//! dunes, oases and wonders (R-CLAUDE-R3D-D1-OKNO-DEKOR-CUDA-20261223).
 //!
 //! The graphics quality settings of the session (`renderQuality`,
 //! `mapDetailQuality`, web `main.ts:37473-37475`) are applied like the web
@@ -47,9 +47,9 @@ use civ_renderer::gpu::sprites::export_sprite_batches;
 use civ_renderer::gpu::{
     city_badge_sprites, city_batches, city_outline_batches, map_scene_background,
     map_scene_river_batches, map_scene_terrain_batches, map_scene_territory_batches, unit_batches,
-    unit_overlay_batches, unit_plate_batches, wgpu, FrameEffects, GpuContext, MapObjectBatchCache,
-    MeshBatch, QualityEffects, RgbaImage, SceneLights, SiegeBatchCache, HIGHLIGHT_LABEL,
-    ROUTE_LABEL,
+    unit_overlay_batches, unit_plate_batches, wgpu, DecorBatchCache, FrameEffects, GpuContext,
+    MapObjectBatchCache, MeshBatch, QualityEffects, RgbaImage, SceneLights, SiegeBatchCache,
+    WonderBatchCache, HIGHLIGHT_LABEL, ROUTE_LABEL,
 };
 use civ_renderer::improvements::sync::build::ulepszenie_web;
 use civ_renderer::improvements::sync::{
@@ -124,6 +124,10 @@ pub struct SessionScene {
     /// Improvement, deposit and village batches, exported only when the
     /// groups change.
     map_object_cache: Mutex<MapObjectBatchCache>,
+    /// Forest / jungle, dune and oasis batches.
+    decor_cache: Mutex<DecorBatchCache>,
+    /// Wonder batches.
+    wonder_cache: Mutex<WonderBatchCache>,
 }
 
 /// Selection, its hex and its planned march (destination, attack target).
@@ -383,6 +387,8 @@ impl SessionScene {
             order,
             spent_hover: None,
             map_object_cache: Mutex::new(MapObjectBatchCache::default()),
+            decor_cache: Mutex::new(DecorBatchCache::default()),
+            wonder_cache: Mutex::new(WonderBatchCache::default()),
         };
         scene.sync_map_object_rules()?;
         scene.sync_selection()?;
@@ -421,6 +427,16 @@ impl SessionScene {
     #[must_use]
     pub fn map_object_rebuilds(&self) -> u64 {
         self.map_object_cache.lock().map_or(0, |c| c.rebuilds())
+    }
+
+    /// How many times the forest / desert and the wonder batches were
+    /// exported (cache diagnostics).
+    #[must_use]
+    pub fn decor_rebuilds(&self) -> (u64, u64) {
+        (
+            self.decor_cache.lock().map_or(0, |c| c.rebuilds()),
+            self.wonder_cache.lock().map_or(0, |c| c.rebuilds()),
+        )
     }
 
     /// The badge part of `CityRenderer.sync` (`cities.ts:542-610`) after the
@@ -983,14 +999,18 @@ impl SessionScene {
             .ok_or_else(|| "renderer scene is not built".to_owned())
     }
 
-    /// Draw batches of the objects on the terrain, in the draw order of the
-    /// web scene: river ribbons (`buildScene`), improvements, deposits and
-    /// villages, territory borders, units, cities, outlines. The rivers
+    /// Draw batches of the objects on the terrain, in the order of
+    /// `civ_renderer::gpu::session_object_batches`: river ribbons, forest /
+    /// jungle clumps, dunes and oases (`buildScene`), improvements, deposits
+    /// and villages, wonders, then territory borders, units, cities,
+    /// outlines. The rivers
     /// follow the fog of the last frame and its `riverRevealKeys`, and are
     /// left out while `zoom.rivers` is off (`applyZoomLodDecor`,
     /// `scene.ts:3431-3508`). `applyZoomLodDecor` touches no improvement,
     /// deposit or village group (`main.ts` adds them to the scene itself), so
-    /// they are drawn at every zoom level.
+    /// they are drawn at every zoom level; the same holds for the wonders.
+    /// Forest, dunes and oases are left out while `zoom.styled_decor` is off
+    /// (levels 2+, `scene.ts:3381-3389`, `:3507-3513`).
     ///
     /// # Errors
     ///
@@ -1012,6 +1032,14 @@ impl SessionScene {
     ) -> Result<(Vec<MeshBatch>, std::ops::Range<usize>), String> {
         let scene = self.scene()?;
         let mut batches = map_scene_river_batches(&self.rivers, scene, &self.hexes, zoom.rivers);
+        if let Some((fog, _)) = scene.last_fog().filter(|_| zoom.styled_decor) {
+            let mut cache = self
+                .decor_cache
+                .lock()
+                .map_err(|_| "decor cache lock poisoned".to_owned())?;
+            batches.extend_from_slice(cache.forest(scene.decor(), fog));
+            batches.extend_from_slice(cache.desert(scene.decor(), fog));
+        }
         // Improvements, deposits, villages: opaque, before the transparent
         // border bands and outside the unit range.
         batches.extend_from_slice(
@@ -1019,6 +1047,12 @@ impl SessionScene {
                 .lock()
                 .map_err(|_| "map object cache lock poisoned".to_owned())?
                 .batches(scene.map_objects()),
+        );
+        batches.extend_from_slice(
+            self.wonder_cache
+                .lock()
+                .map_err(|_| "wonder cache lock poisoned".to_owned())?
+                .batches(scene.wonders()),
         );
         // R-CLAUDE-R3D-GRANICE-STREF: territory border bands of the frame
         // (`refreshTerritoryBorderOverlay`, `main.ts:15582-15616`; fog filter
@@ -1165,6 +1199,8 @@ mod tests {
     use super::*;
     use crate::bridge::{BridgeRequest, EngineCommand};
     use crate::gpu3d::camera::{CameraRig, WindowInput};
+    use civ_renderer::decor::placement::sync::DecorSync;
+    use civ_renderer::decor::placement::ForestHexInput;
     use civ_renderer::gpu::GpuError;
 
     fn engine_with_session() -> (SharedEngine, u64) {
@@ -1574,10 +1610,16 @@ mod tests {
             .object_batches(&zoom_flags_at(max_d, min_d, max_d))
             .expect("objects");
         assert_eq!(count(&far), (0, 0), "no river at LOD 4");
+        // Beside the rivers only the forest / desert decor is LOD-gated.
+        let decor = |b: &&MeshBatch| {
+            let mut kinds = FOREST.iter().chain(&DESERT);
+            kinds.any(|k| b.label.starts_with(k))
+        };
+        assert_eq!(far.iter().filter(decor).count(), 0, "no decor at LOD 4");
         assert_eq!(
             far.len(),
-            objects.len() - window.0,
-            "only rivers are LOD-gated"
+            objects.len() - window.0 - objects.iter().filter(decor).count(),
+            "only rivers and decor are LOD-gated"
         );
 
         let ctx = match GpuContext::new_headless() {
@@ -2923,13 +2965,18 @@ mod tests {
             labels(&scene.unit_object_batches().expect("units"))
         );
         assert!(!units.is_empty(), "the garrison is drawn");
-        // Order: rivers, map objects, territory borders, units.
+        // Order: rivers, forest / desert, map objects, territory, units.
         let first = batches.iter().position(is_map_object).expect("first");
         let last = batches.iter().rposition(is_map_object).expect("last");
         assert!(batches[first..=last].iter().all(is_map_object), "one block");
+        let before = [civ_renderer::gpu::RIVER_LABEL]
+            .into_iter()
+            .chain(FOREST)
+            .chain(DESERT)
+            .collect::<Vec<_>>();
         assert!(batches[..first]
             .iter()
-            .all(|b| b.label.starts_with(civ_renderer::gpu::RIVER_LABEL)));
+            .all(|b| before.iter().any(|p| b.label.starts_with(p))));
         assert!(batches[last + 1].label.starts_with("territory:"));
         assert!(last < units.start);
     }
@@ -3181,6 +3228,706 @@ mod tests {
             eprintln!("{kind} {hex:?}: {near} px changed");
             assert!(near > 50, "{kind} is drawn: {near} px");
         }
+    }
+
+    // ---- R-CLAUDE-R3D-D1-OKNO-DEKOR-CUDA-20261223: forest, desert, wonders
+
+    /// The hexes [`session_with_decor`] put its decor on (all visible).
+    #[derive(Debug, Clone, Copy)]
+    struct DecorHexes {
+        wood: (i32, i32),
+        /// A second forest, for the clearing.
+        cut: (i32, i32),
+        /// A wonder on a forest tile.
+        wonder: (i32, i32),
+        /// A forest tile where a wonder is built later.
+        site: (i32, i32),
+        /// The first city, its tile made a forest.
+        city: (i32, i32),
+    }
+
+    const WONDER: &str = "piramidy";
+
+    /// Writes tile terrains and the placed wonders into a save.
+    fn edit_decor(
+        save: &str,
+        tiles: &[((i32, i32), &str)],
+        wonders: &[(i32, i32)],
+        owner: &serde_json::Value,
+    ) -> String {
+        use serde_json::{json, Value};
+        fn walk(v: &mut Value, tiles: &[((i32, i32), &str)]) -> usize {
+            match v {
+                Value::Array(a) => a.iter_mut().map(|x| walk(x, tiles)).sum(),
+                Value::Object(m) if m.contains_key("tiles") && m.contains_key("features") => {
+                    let list = m["tiles"].as_array_mut().expect("tiles");
+                    let mut n = 0;
+                    for ((q, r), terrain) in tiles {
+                        let t = list
+                            .iter_mut()
+                            .find(|t| t["position"] == json!({ "x": q, "y": r }))
+                            .expect("tile");
+                        t["terrain"] = json!(terrain);
+                        n += 1;
+                    }
+                    n
+                }
+                Value::Object(m) => m.values_mut().map(|x| walk(x, tiles)).sum(),
+                _ => 0,
+            }
+        }
+        let mut json: Value = serde_json::from_str(save).expect("save json");
+        assert_eq!(walk(&mut json, tiles), tiles.len(), "tiles in one map");
+        json["meta"]["placedWorldWonders"] = wonders
+            .iter()
+            .map(|(q, r)| json!({ "wonderId": WONDER, "q": q, "r": r, "ownerId": owner }))
+            .collect();
+        json.to_string()
+    }
+
+    fn save_of(engine: &SharedEngine) -> String {
+        let mut engine = engine.lock().expect("engine lock");
+        engine
+            .handle(BridgeRequest::new("gpu3d-decor", EngineCommand::SaveGame))
+            .expect("save")
+            .response
+            .save_game
+            .expect("save text")
+    }
+
+    /// The engine state changes under the same session generation (the
+    /// engine has no command yet that clears a forest or builds a wonder).
+    fn change_state(engine: &SharedEngine, save: &str) {
+        use crate::bridge::EnginePort;
+        let mut engine = engine.lock().expect("engine lock");
+        engine.adapter_mut().load_game(save).expect("load game");
+    }
+
+    fn owner_json(engine: &SharedEngine) -> serde_json::Value {
+        let engine = engine.lock().expect("engine lock");
+        serde_json::to_value(engine.adapter().state().cities[0].owner_id).expect("owner")
+    }
+
+    fn session_with_decor() -> (SharedEngine, u64, DecorHexes) {
+        let (engine, generation) = engine_with_session();
+        engine
+            .lock()
+            .expect("engine lock")
+            .handle(BridgeRequest::new(
+                "gpu3d-decor",
+                EngineCommand::FoundFirstCity { position: None },
+            ))
+            .expect("city");
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let frame = scene.last_frame().expect("frame").clone();
+        let map = scene.client.map().expect("map").map().clone();
+        let mut free = map
+            .hexes
+            .iter()
+            .zip(&frame.hex_state)
+            .zip(&frame.fog.state)
+            .filter(|((h, d), f)| {
+                **f == civ_view_model::FogState::Visible
+                    && h.teren_bazowy == civ_view_model::Terrain::Rownina
+                    && d.zloze.is_none()
+                    && !d.village_present
+                    && frame.cities.iter().all(|c| c.hex != h.coord)
+                    && frame.units.iter().all(|u| u.hex != h.coord)
+            })
+            .map(|((h, _), _)| (h.coord.q, h.coord.r));
+        let mut next = || free.next().expect("a free visible flat hex");
+        let city = frame.cities[0].hex;
+        let at = DecorHexes {
+            wood: next(),
+            cut: next(),
+            wonder: next(),
+            site: next(),
+            city: (city.q, city.r),
+        };
+        let forest = [at.wood, at.cut, at.wonder, at.site, at.city].map(|h| (h, "Forest"));
+        let save = edit_decor(
+            &save_of(&engine),
+            &forest,
+            &[at.wonder],
+            &owner_json(&engine),
+        );
+        change_state(&engine, &save);
+        (engine, generation, at)
+    }
+
+    const FOREST: [&str; 2] = ["las:", "djungla:"];
+    const DESERT: [&str; 2] = ["dune", "oasis"];
+
+    /// First colour channel of every drawn instance (non-zero matrix) of the
+    /// batches labelled `kinds…` that stands on `hex`.
+    fn drawn_on(batches: &[MeshBatch], kinds: &[&str], (q, r): (i32, i32)) -> Vec<f32> {
+        use civ_renderer::pick::hex::{axial_to_world, HEX_R};
+        let (x, z) = axial_to_world(HexCoord::new(q, r), HEX_R);
+        batches
+            .iter()
+            .filter(|b| kinds.iter().any(|k| b.label.starts_with(k)))
+            .flat_map(|b| b.matrices.iter().zip(&b.colors))
+            .filter(|(m, _)| m[0] != 0.0 || m[2] != 0.0 || m[5] != 0.0)
+            .filter(|(m, _)| (f64::from(m[12]) - x).hypot(f64::from(m[14]) - z) < HEX_R * 0.8)
+            .map(|(_, c)| c[0])
+            .collect()
+    }
+
+    fn wonder_label(hex: (i32, i32)) -> String {
+        format!("wonder:{WONDER}@{},{}#", hex.0, hex.1)
+    }
+
+    fn has_wonder(batches: &[MeshBatch], hex: (i32, i32)) -> bool {
+        let label = wonder_label(hex);
+        batches.iter().any(|b| b.label.starts_with(&label))
+    }
+
+    /// Puts a scene of the DTO `map` + `layers` into the window: the engine
+    /// session knows no desert (`terrain_labels` of the engine), the DTO does.
+    fn show_dto(
+        scene: &mut SessionScene,
+        map: &civ_view_model::MapViewDto,
+        layers: &civ_view_model::RenderLayersDto,
+    ) -> civ_client::MapStatic {
+        use civ_client::{FrameInputs, MapStatic};
+        let map = MapStatic::from_dto(map).expect("map");
+        let inputs =
+            FrameInputs::from_dto(&map, layers, &MapUiState::WEB_INITIAL, false).expect("inputs");
+        let detail = scene.quality.map_detail_quality;
+        let mut new = MapScene::new(&map, &inputs, detail);
+        new.apply(&inputs).expect("apply");
+        *scene.client.scene_mut().expect("scene") = new;
+        // The batch caches belong to the replaced scene.
+        scene.map_object_cache = Mutex::default();
+        scene.decor_cache = Mutex::default();
+        scene.wonder_cache = Mutex::default();
+        map
+    }
+
+    fn apply_dto(
+        scene: &mut SessionScene,
+        map: &civ_client::MapStatic,
+        layers: &civ_view_model::RenderLayersDto,
+    ) {
+        let inputs =
+            civ_client::FrameInputs::from_dto(map, layers, &MapUiState::WEB_INITIAL, false)
+                .expect("inputs");
+        let map_scene = scene.client.scene_mut().expect("scene");
+        map_scene.apply(&inputs).expect("apply");
+    }
+
+    /// The session map with every fourth flat hex a desert, every fourth a
+    /// forest, all visible: DTO, a dune, an oasis and a jungle hex.
+    #[allow(clippy::type_complexity)]
+    fn desert_dto(
+        scene: &SessionScene,
+    ) -> (
+        civ_view_model::MapViewDto,
+        civ_view_model::RenderLayersDto,
+        [(i32, i32); 3],
+    ) {
+        use civ_renderer::decor::placement::desert::DesertKind;
+        use civ_view_model::{FogState, Nakladka, Terrain};
+        let mut map = scene.client.map().expect("map").map().clone();
+        let mut dto = scene.last_frame().expect("frame").clone();
+        let units: HashSet<_> = dto.units.iter().map(|u| u.hex).collect();
+        let cities: HashSet<_> = dto.cities.iter().map(|c| c.hex).collect();
+        let states = dto.hex_state.iter_mut().zip(&mut dto.fog.state);
+        for (i, (h, (d, f))) in map.hexes.iter_mut().zip(states).enumerate() {
+            *f = FogState::Visible;
+            if h.teren_bazowy != Terrain::Rownina
+                || units.contains(&h.coord)
+                || cities.contains(&h.coord)
+            {
+                continue;
+            }
+            d.nakladka = Nakladka::Brak;
+            match i % 4 {
+                0 => h.teren_bazowy = Terrain::Pustynia,
+                1 => d.nakladka = Nakladka::Las,
+                _ => {}
+            }
+        }
+        let grid = map.hexes.iter().map(|h| {
+            let terrain = if h.teren_bazowy == Terrain::Pustynia {
+                civ_renderer::pick::terrain::Terrain::Pustynia
+            } else {
+                civ_renderer::pick::terrain::Terrain::Rownina
+            };
+            civ_renderer::decor::placement::desert::DesertHexInput {
+                coord: HexCoord::new(h.coord.q, h.coord.r),
+                terrain,
+            }
+        });
+        let grid: Vec<_> = grid.collect();
+        #[allow(clippy::cast_possible_truncation)]
+        let placed = civ_renderer::decor::placement::desert::place_desert(map.seed as i32, &grid);
+        let of = |kind| {
+            let o = placed.overlays.iter().find(|o| o.kind == kind);
+            let h = o.expect("desert overlay").hex;
+            (h.q, h.r)
+        };
+        let jungle = map
+            .hexes
+            .iter()
+            .zip(&dto.hex_state)
+            .find(|(h, d)| {
+                d.nakladka == Nakladka::Las
+                    && civ_renderer::decor::style::is_warm_jungle_forest_hex(
+                        h.coord.r,
+                        f64::from(map.height),
+                    )
+            })
+            .map(|(h, _)| (h.coord.q, h.coord.r))
+            .expect("a jungle hex");
+        let at = [of(DesertKind::Dune), of(DesertKind::Oasis), jungle];
+        (map, dto, at)
+    }
+
+    fn placed_wonder(scene: &SessionScene, (q, r): (i32, i32)) -> civ_view_model::PlacedWonderDto {
+        civ_view_model::PlacedWonderDto {
+            wonder_id: WONDER.to_owned(),
+            hex: civ_view_model::HexCoord::new(q, r),
+            owner_id: scene.last_frame().expect("frame").viewer.owner_id,
+            ruin: false,
+        }
+    }
+
+    /// Criterion 1 (forest, wonder) and the hides of criterion 2 on the
+    /// engine's own frame; the unit range stays the unit part.
+    #[test]
+    fn window_draws_forest_and_wonders_of_the_session() {
+        let (engine, generation, at) = session_with_decor();
+        let scene = SessionScene::load(engine, generation).expect("load");
+        let zoom = super::initial_zoom_flags();
+        let (batches, units) = scene.object_batches_with_units(&zoom).expect("objects");
+        for hex in [at.wood, at.cut, at.site] {
+            assert_eq!(drawn_on(&batches, &FOREST, hex).len(), 1, "forest {hex:?}");
+        }
+        assert!(has_wonder(&batches, at.wonder), "wonder in the window list");
+        // `hideDecorAtHex` (`main.ts:16211`, `:4312`).
+        assert!(drawn_on(&batches, &FOREST, at.wonder).is_empty(), "wonder");
+        assert!(drawn_on(&batches, &FOREST, at.city).is_empty(), "city");
+
+        let labels = |b: &[MeshBatch]| b.iter().map(|b| b.label.clone()).collect::<Vec<_>>();
+        assert!(!units.is_empty());
+        assert_eq!(
+            labels(&batches[units]),
+            labels(&scene.unit_object_batches().expect("units"))
+        );
+    }
+
+    /// Criterion 1 (jungle, dunes, oases): decor of the DTO frame, hidden
+    /// under a wonder. Criterion 2: the order of the list and of the draw.
+    #[test]
+    fn window_draws_jungle_dunes_and_oases_of_the_frame() {
+        let (engine, generation, _) = session_with_map_objects();
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let (map, mut dto, [dune, oasis, jungle]) = desert_dto(&scene);
+        let rules = scene.scene().expect("scene").map_object_rules().cloned();
+        dto.wonders.push(placed_wonder(&scene, jungle));
+        let map_static = show_dto(&mut scene, &map, &dto);
+        let map_scene = scene.client.scene_mut().expect("scene");
+        map_scene.set_map_object_rules(rules.expect("rules"));
+        let zoom = super::initial_zoom_flags();
+        let (batches, units) = scene.object_batches_with_units(&zoom).expect("objects");
+        assert!(
+            drawn_on(&batches, &["djungla:"], jungle).is_empty(),
+            "under a wonder"
+        );
+        assert!(batches.iter().any(|b| b.label.starts_with("djungla:")));
+        assert!(!drawn_on(&batches, &["dune"], dune).is_empty(), "dune");
+        assert!(!drawn_on(&batches, &["oasis"], oasis).is_empty(), "oasis");
+
+        // One block per kind, in the order of `session_object_batches`.
+        let order = [
+            "river:",
+            "las:",
+            "djungla:",
+            "dune",
+            "oasis",
+            "improvement:",
+            "deposit:",
+            "village:",
+            "wonder:",
+            "territory:",
+        ];
+        let rank = |b: &MeshBatch| order.iter().position(|p| b.label.starts_with(p));
+        let ranks: Vec<_> = batches[..units.start]
+            .iter()
+            .map(|b| rank(b).unwrap_or_else(|| panic!("unknown batch {}", b.label)))
+            .collect();
+        assert!(ranks.is_sorted(), "{ranks:?}");
+        for (i, kind) in order.iter().enumerate() {
+            assert!(ranks.contains(&i), "{kind} in the list");
+        }
+        assert!(batches[units.clone()].iter().all(|b| rank(b).is_none()));
+        assert!(batches[units.end..].iter().all(|b| rank(b).is_none()));
+        // Drawn before every transparent border band (`renderOrder` 6).
+        let camera = world_camera(scene.map_size(), 640, 400);
+        let drawn = civ_renderer::gpu::draw::draw_order(
+            &batches,
+            &civ_renderer::gpu::camera_view_proj_wgpu(&camera, 640, 400),
+        );
+        let at = |kinds: &[&str]| -> Vec<usize> {
+            let hit = |i: &usize| kinds.iter().any(|k| batches[*i].label.starts_with(k));
+            (0..drawn.len()).filter(|p| hit(&drawn[*p])).collect()
+        };
+        let decor = at(&["las:", "djungla:", "dune", "oasis", "wonder:"]);
+        assert!(decor.iter().max() < at(&["territory:"]).iter().min());
+
+        // The wonder moved onto the desert: the dune and the oasis go, the
+        // jungle stays hidden (`decorHiddenHexKeys` is never cleared).
+        dto.wonders = vec![placed_wonder(&scene, dune), placed_wonder(&scene, oasis)];
+        apply_dto(&mut scene, &map_static, &dto);
+        let batches = scene.object_batches(&zoom).expect("objects");
+        assert!(drawn_on(&batches, &DESERT, dune).is_empty());
+        assert!(drawn_on(&batches, &DESERT, oasis).is_empty());
+        assert!(drawn_on(&batches, &FOREST, jungle).is_empty());
+        assert!(!has_wonder(&batches, jungle) && has_wonder(&batches, dune));
+    }
+
+    /// Criterion 2: explored decor is dimmed, unknown decor is not drawn, a
+    /// wonder is drawn on visible hexes only; zoom levels 2+ drop the decor
+    /// (`styledDecor`, `zoomLod.ts:50-110`) and keep the wonders.
+    #[test]
+    fn window_decor_follows_fog_and_zoom_lod() {
+        use civ_renderer::terrain::FOG_EXPLORED_BRIGHTNESS;
+        use civ_view_model::FogState;
+        let (engine, generation, _) = session_with_decor();
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let (map, mut dto, [dune, oasis, jungle]) = desert_dto(&scene);
+        let zoom = super::initial_zoom_flags();
+        let wood = map
+            .hexes
+            .iter()
+            .zip(&dto.hex_state)
+            .map(|(h, d)| ((h.coord.q, h.coord.r), d.nakladka))
+            .find(|(h, n)| {
+                *n == civ_view_model::Nakladka::Las
+                    && !civ_renderer::decor::style::is_warm_jungle_forest_hex(
+                        h.1,
+                        f64::from(map.height),
+                    )
+            })
+            .expect("a forest hex")
+            .0;
+        let free = map
+            .hexes
+            .iter()
+            .map(|h| (h.coord.q, h.coord.r))
+            .find(|h| ![dune, oasis, jungle, wood].contains(h))
+            .expect("hex");
+        dto.wonders = vec![placed_wonder(&scene, free)];
+        let map_static = show_dto(&mut scene, &map, &dto);
+        let kinds = [
+            ("las:", wood),
+            ("djungla:", jungle),
+            ("dune", dune),
+            ("oasis", oasis),
+        ];
+        let mut with_fog = |scene: &mut SessionScene, state: FogState| {
+            for (h, f) in map.hexes.iter().zip(&mut dto.fog.state) {
+                let h = (h.coord.q, h.coord.r);
+                if h == free || kinds.iter().any(|(_, k)| *k == h) {
+                    *f = state;
+                }
+            }
+            apply_dto(scene, &map_static, &dto);
+            scene.object_batches(&zoom).expect("objects")
+        };
+        let visible = with_fog(&mut scene, FogState::Visible);
+        let explored = with_fog(&mut scene, FogState::Explored);
+        let hidden = with_fog(&mut scene, FogState::Unexplored);
+        let again = with_fog(&mut scene, FogState::Visible);
+        assert!(visible == again, "the fog leaves nothing behind");
+        #[allow(clippy::cast_possible_truncation)]
+        let dim = FOG_EXPLORED_BRIGHTNESS as f32;
+        for (kind, hex) in kinds {
+            let v = drawn_on(&visible, &[kind], hex);
+            let e = drawn_on(&explored, &[kind], hex);
+            assert!(!v.is_empty(), "{kind} visible");
+            assert_eq!(v.len(), e.len(), "{kind} explored");
+            for (a, b) in v.iter().zip(&e) {
+                assert!((a * dim - b).abs() < 1e-6, "{kind}: {a} -> {b}");
+            }
+            assert!(drawn_on(&hidden, &[kind], hex).is_empty(), "{kind} unknown");
+        }
+        assert!(has_wonder(&visible, free));
+        assert!(!has_wonder(&explored, free), "visible hexes only");
+        assert!(!has_wonder(&hidden, free));
+
+        let is = |b: &MeshBatch, kinds: &[&str]| kinds.iter().any(|k| b.label.starts_with(k));
+        let mut levels = HashSet::new();
+        for t in [0.0, 0.1, 0.3, 0.5, 0.7, 1.0] {
+            let level = resolve_zoom_lod_level(t);
+            levels.insert(format!("{level:?}"));
+            let (b, units) = scene
+                .object_batches_with_units(&zoom_flags_at(t, 0.0, 1.0))
+                .expect("objects");
+            // Web `styledDecor`: true on levels 0 and 1, false on 2-4.
+            let near = matches!(
+                level,
+                civ_renderer::core::zoom_lod::ZoomLodLevel::L0
+                    | civ_renderer::core::zoom_lod::ZoomLodLevel::L1
+            );
+            assert_eq!(b.iter().any(|b| is(b, &FOREST)), near, "forest, t = {t}");
+            assert_eq!(b.iter().any(|b| is(b, &DESERT)), near, "desert, t = {t}");
+            assert!(has_wonder(&b, free), "wonder, t = {t}");
+            let part = scene.unit_object_batches().expect("units");
+            assert!(b[units] == part[..], "unit range, t = {t}");
+        }
+        assert_eq!(levels.len(), 5, "every zoom level");
+    }
+
+    /// Criterion 3: the engine state changes, [`SessionScene::refresh`] shows
+    /// it: a cleared forest goes, a finished wonder comes and hides the
+    /// forest of its hex.
+    #[test]
+    fn window_refresh_shows_a_cleared_forest_and_a_built_wonder() {
+        let (engine, generation, at) = session_with_decor();
+        let mut scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let zoom = super::initial_zoom_flags();
+        let before = scene.object_batches(&zoom).expect("objects");
+        assert_eq!(drawn_on(&before, &FOREST, at.cut).len(), 1);
+        assert!(!has_wonder(&before, at.site));
+
+        let save = edit_decor(
+            &save_of(&engine),
+            &[(at.cut, "Plains")],
+            &[at.wonder, at.site],
+            &owner_json(&engine),
+        );
+        change_state(&engine, &save);
+        scene.refresh().expect("refresh");
+        let after = scene.object_batches(&zoom).expect("objects");
+        assert!(drawn_on(&after, &FOREST, at.cut).is_empty(), "cleared");
+        assert_eq!(drawn_on(&after, &FOREST, at.wood).len(), 1, "kept");
+        assert!(has_wonder(&after, at.site) && has_wonder(&after, at.wonder));
+        assert!(drawn_on(&after, &FOREST, at.site).is_empty(), "under it");
+        // `placements`: a clearing hides the clump, nothing is placed again.
+        assert_eq!(scene.scene().expect("scene").decor().placements(), 1);
+    }
+
+    /// `syncForestForUnits` (`main.ts:14554-14562`): no clump under a shown
+    /// unit; it comes back when the unit leaves.
+    #[test]
+    fn window_hides_the_forest_under_units() {
+        let (engine, generation, at) = session_with_decor();
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let zoom = super::initial_zoom_flags();
+        let map = scene.client.map().expect("map").clone();
+        let mut dto = scene.last_frame().expect("frame").clone();
+        let rebuilds = |s: &SessionScene| {
+            s.object_batches(&zoom).expect("objects");
+            s.decor_rebuilds()
+        };
+        let first = rebuilds(&scene);
+        let shown = dto.stacks.visible_ids[0];
+        let unit = dto.units.iter().position(|u| u.id == shown).expect("unit");
+        let home = dto.units[unit].hex;
+        dto.units[unit].hex = civ_view_model::HexCoord::new(at.wood.0, at.wood.1);
+        apply_dto(&mut scene, &map, &dto);
+        let on = scene.object_batches(&zoom).expect("objects");
+        assert!(drawn_on(&on, &FOREST, at.wood).is_empty(), "under the unit");
+        assert_eq!(drawn_on(&on, &FOREST, at.cut).len(), 1);
+        assert_eq!(rebuilds(&scene), (first.0 + 1, first.1), "forest only");
+        dto.units[unit].hex = home;
+        apply_dto(&mut scene, &map, &dto);
+        let back = scene.object_batches(&zoom).expect("objects");
+        assert_eq!(drawn_on(&back, &FOREST, at.wood).len(), 1, "back");
+    }
+
+    /// Criterion 4: refresh, hover and zoom without a change place no clump
+    /// and export no batch again.
+    #[test]
+    fn window_decor_is_not_rebuilt_without_a_change() {
+        let (engine, generation, _) = session_with_decor();
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let zoom = super::initial_zoom_flags();
+        let before = scene.object_batches(&zoom).expect("objects");
+        let stats = |s: &SessionScene| {
+            let d = s.scene().expect("scene").decor();
+            (d.placements(), d.forest_revision(), s.decor_rebuilds())
+        };
+        let first = stats(&scene);
+        assert_eq!((first.0, first.2), (1, (2, 1)), "one export per kind");
+        for i in 0..5 {
+            scene.refresh().expect("refresh");
+            scene
+                .set_hover_hex(Some(HexCoord::new(i, 1)))
+                .expect("hover");
+            scene
+                .object_batches(&zoom_flags_at(f64::from(i) / 4.0, 0.0, 1.0))
+                .expect("objects");
+        }
+        assert_eq!(stats(&scene), first, "nothing built again");
+        scene.set_hover_hex(None).expect("hover");
+        assert!(scene.object_batches(&zoom).expect("objects") == before);
+    }
+
+    /// Cost on the 168x120 session map, all visible (criterion 4). Run with
+    /// `cargo test --release --features gpu3d --lib window_decor_cost --
+    /// --ignored --nocapture`.
+    #[test]
+    #[ignore = "measurement"]
+    fn window_decor_cost_168x120() {
+        use civ_client::{FrameInputs, MapStatic};
+        use civ_view_model::Nakladka;
+        let (engine, generation, _) = session_with_decor();
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let (map, mut dto, _) = desert_dto(&scene);
+        for i in [50, 5050, 10050] {
+            let h = map.hexes[i].coord;
+            dto.wonders.push(placed_wonder(&scene, (h.q, h.r)));
+        }
+        let map_static = MapStatic::from_dto(&map).expect("map");
+        let inputs = |dto: &civ_view_model::RenderLayersDto| {
+            FrameInputs::from_dto(&map_static, dto, &MapUiState::WEB_INITIAL, false)
+                .expect("inputs")
+        };
+        let woods: Vec<usize> = (0..map.hexes.len())
+            .filter(|i| dto.hex_state[*i].nakladka == Nakladka::Las)
+            .collect();
+        let zoom = super::initial_zoom_flags();
+        let bare = ZoomLodFlags {
+            styled_decor: false,
+            ..zoom
+        };
+        let mut rows: std::collections::BTreeMap<&str, Vec<f64>> = Default::default();
+        for cleared in woods.iter().take(7) {
+            show_dto(&mut scene, &map, &dto);
+            let first = inputs(&dto);
+            let mut time = |name, f: &mut dyn FnMut()| {
+                let t = std::time::Instant::now();
+                f();
+                let row = rows.entry(name).or_default();
+                row.push(t.elapsed().as_secs_f64() * 1e3);
+            };
+            // The decor alone, on a fresh renderer state.
+            let decor_of = |f: &FrameInputs| -> Vec<ForestHexInput> {
+                let hexes = f.map_objects.hexes.iter();
+                let las = civ_renderer::models::improvements::Nakladka::Las;
+                hexes
+                    .map(|h| ForestHexInput {
+                        coord: h.coord,
+                        terrain: h.terrain,
+                        las: h.nakladka == las,
+                    })
+                    .collect()
+            };
+            let hexes = decor_of(&first);
+            let hidden = HashSet::new();
+            let grid: Vec<_> = hexes.iter().map(|h| (h.coord, h.terrain)).collect();
+            let mut decor = None;
+            #[allow(clippy::cast_possible_truncation)]
+            time("1 decor: first sync", &mut || {
+                let mut d = DecorSync::new(map.seed as i32, map.height, grid.iter().copied());
+                d.sync(hexes.iter().copied(), &hidden, [], &first.fog);
+                decor = Some(d);
+            });
+            let mut decor = decor.expect("decor");
+            time("2 decor: equal frame", &mut || {
+                decor.sync(hexes.iter().copied(), &hidden, [], &first.fog);
+            });
+            let mut changed = dto.clone();
+            changed.hex_state[*cleared].nakladka = Nakladka::Brak;
+            let cut = inputs(&changed);
+            let cut_hexes = decor_of(&cut);
+            time("3 decor: one hex cleared", &mut || {
+                decor.sync(cut_hexes.iter().copied(), &hidden, [], &first.fog);
+            });
+            assert_eq!((decor.placements(), decor.forest_revision()), (1, 2));
+
+            // The window path.
+            time("4 list: first export", &mut || {
+                scene.object_batches(&zoom).expect("objects");
+            });
+            time("5 list: equal frame", &mut || {
+                scene.object_batches(&zoom).expect("objects");
+            });
+            time("6 list: equal frame, no forest / desert", &mut || {
+                scene.object_batches(&bare).expect("objects");
+            });
+            let mut apply = |name, f: &FrameInputs, scene: &mut SessionScene| {
+                time(name, &mut || {
+                    let map_scene = scene.client.scene_mut().expect("scene");
+                    map_scene.apply(f).expect("apply");
+                });
+            };
+            apply("7 apply: equal frame", &first, &mut scene);
+            apply("8 apply: one hex cleared", &cut, &mut scene);
+            time("9 list: one hex cleared", &mut || {
+                scene.object_batches(&zoom).expect("objects");
+            });
+        }
+        let list = scene.object_batches(&zoom).expect("objects");
+        eprintln!("{} forests, {} batches", woods.len(), list.len());
+        for (name, r) in &mut rows {
+            r.sort_by(f64::total_cmp);
+            eprintln!("{name}: median {:.3} ms", r[r.len() / 2]);
+        }
+    }
+
+    /// Every decor kind changes the pixels of the window frame at its hex.
+    #[test]
+    fn window_frame_shows_the_decor_and_wonders() {
+        use civ_renderer::pick::hex::{axial_to_world, HEX_R};
+        use civ_renderer::pick::three::Vec3;
+        let (engine, generation, at) = session_with_decor();
+        let mut scene = SessionScene::load(engine, generation).expect("load");
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err @ GpuError::NoAdapter(_)) => {
+                eprintln!("SKIPPED [gpu3d decor]: no GPU adapter ({err})");
+                return;
+            }
+            Err(other) => panic!("unexpected GPU error: {other}"),
+        };
+        let (w, h) = (640u32, 400u32);
+        let check = |scene: &SessionScene, name: &str, label: &str, hex: (i32, i32)| {
+            let objects = scene
+                .object_batches(&super::initial_zoom_flags())
+                .expect("objects");
+            let (x, z) = axial_to_world(HexCoord::new(hex.0, hex.1), HEX_R);
+            let camera = PickCamera {
+                target_x: x,
+                target_z: z,
+                dist: 10.0,
+                ..world_camera(scene.map_size(), w, h)
+            };
+            let without: Vec<MeshBatch> = objects
+                .iter()
+                .filter(|b| !b.label.starts_with(label))
+                .cloned()
+                .collect();
+            let with = scene.render(&ctx, w, h, &objects, &camera).expect("render");
+            let bare = scene.render(&ctx, w, h, &without, &camera).expect("render");
+            if let Ok(dir) = std::env::var("CIV_GPU3D_OBJECTS_DIR") {
+                with.save_png(&std::path::Path::new(&dir).join(format!("okno-{name}.png")))
+                    .expect("png");
+            }
+            let px = civ_renderer::gpu::project_to_pixel(Vec3::new(x, 0.0, z), &camera, w, h)
+                .expect("on screen");
+            let pairs = with.data.chunks_exact(4).zip(bare.data.chunks_exact(4));
+            let near = pairs
+                .enumerate()
+                .filter(|(i, (a, b))| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let (px_x, px_y) = ((i % w as usize) as f64, (i / w as usize) as f64);
+                    a != b && (px_x - px[0]).hypot(px_y - px[1]) < 80.0
+                })
+                .count();
+            eprintln!("{name} {hex:?}: {near} px changed");
+            assert!(near > 50, "{name} is drawn: {near} px");
+        };
+        check(&scene, "las", "las:", at.wood);
+        check(&scene, "cud", &wonder_label(at.wonder), at.wonder);
+        let (map, dto, [dune, oasis, jungle]) = desert_dto(&scene);
+        show_dto(&mut scene, &map, &dto);
+        check(&scene, "dzungla", "djungla:", jungle);
+        check(&scene, "wydma", "dune", dune);
+        check(&scene, "oaza", "oasis", oasis);
     }
 
     /// R-CLAUDE-R3D-PICK-TEREN-20261222: the window picks the hex under the

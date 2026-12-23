@@ -53,6 +53,7 @@
 //! (`zoomFlags.styledDecor`, layer visibility) are not part of this module.
 
 pub mod desert;
+pub mod sync;
 
 use std::collections::HashSet;
 

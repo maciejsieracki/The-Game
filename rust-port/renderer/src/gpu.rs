@@ -100,7 +100,7 @@ pub use fog_of_war::{
 };
 pub use image::RgbaImage;
 pub use lighting::{DirLight, SceneLights};
-pub use object_cache::MapObjectBatchCache;
+pub use object_cache::{DecorBatchCache, MapObjectBatchCache, WonderBatchCache};
 pub use objects::{
     city_batches, city_outline_batches, render_world, scene_batches, unit_batches,
     unit_overlay_batches, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
