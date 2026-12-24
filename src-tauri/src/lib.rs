@@ -13,6 +13,7 @@ pub mod bridge;
 #[cfg(feature = "gpu3d")]
 pub mod gpu3d;
 pub mod render_payload;
+mod save_slots;
 pub mod settings;
 
 use std::sync::{Arc, Mutex};
@@ -451,6 +452,7 @@ fn guarded_commands<R: Runtime>(
 fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .manage(EngineStateHandle::default())
+        // R-CLAUDE-R3D-D3-SLOTY-ZAPISU-KOMENDY-20261224: save slot commands form the last block of the list.
         .invoke_handler(guarded_commands(tauri::generate_handler![
             engine_command,
             render_session,
@@ -459,7 +461,13 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             get_map_view,
             set_map_view,
             focus_map3d,
-            gpu3d_input
+            gpu3d_input,
+            save_slots::list_saves,
+            save_slots::write_save,
+            save_slots::read_save,
+            save_slots::delete_save,
+            save_slots::allocate_save_slot,
+            save_slots::set_last_played
         ]))
 }
 

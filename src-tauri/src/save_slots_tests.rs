@@ -1,0 +1,439 @@
+//! Tests of `save_slots` on temporary directories (never on real saves).
+
+use super::*;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+static COUNTER: AtomicU32 = AtomicU32::new(0);
+
+/// Fresh temporary root; the slots live in `<root>/saves`, so `<root>` is outside them.
+fn temp_root() -> PathBuf {
+    let root = std::env::temp_dir().join(format!(
+        "civ-save-slots-test-{}-{}",
+        std::process::id(),
+        COUNTER.fetch_add(1, Ordering::SeqCst)
+    ));
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(&root).unwrap();
+    root
+}
+
+fn saves_of(root: &Path) -> PathBuf {
+    root.join(SAVES_DIR)
+}
+
+fn sample_save(label: &str, turn: u64) -> String {
+    serde_json::json!({
+        "version": 1,
+        "state": {
+            "turn": turn,
+            "units": [{"id": 1}, {"id": 2}],
+            "cities": [{"id": 1}]
+        },
+        "meta": {
+            "label": label,
+            "savedAt": "2026-12-24T10:00:00.000Z",
+            "newGameParams": {"mapSize": "mala", "worldType": "kontynenty", "civId": "rzym"}
+        }
+    })
+    .to_string()
+}
+
+fn code_of<T: std::fmt::Debug>(result: Result<T, SaveSlotError>) -> &'static str {
+    result.expect_err("expected an error").code
+}
+
+#[test]
+fn slug_matches_the_web_vectors_from_the_pinned_source() {
+    let file: Value = serde_json::from_str(include_str!("save_slots_slug_vectors.json")).unwrap();
+    assert_eq!(file["pin"], "07d2fbd72");
+    let vectors = file["vectors"].as_array().unwrap();
+    assert!(vectors.len() >= 40, "too few vectors: {}", vectors.len());
+    for vector in vectors {
+        let label = vector["label"].as_str().unwrap();
+        let now = vector["nowMs"].as_u64().unwrap();
+        let expected = vector["slug"].as_str().unwrap();
+        assert_eq!(
+            slot_slug_from_label(label, now),
+            expected,
+            "label {label:?}"
+        );
+    }
+}
+
+#[test]
+fn every_web_slug_is_a_valid_slot_id() {
+    let file: Value = serde_json::from_str(include_str!("save_slots_slug_vectors.json")).unwrap();
+    for vector in file["vectors"].as_array().unwrap() {
+        let slug = vector["slug"].as_str().unwrap();
+        assert!(
+            validate_slot(slug).is_ok(),
+            "slug {slug:?} must be a slot id"
+        );
+    }
+}
+
+#[test]
+fn empty_label_falls_back_to_the_timestamp_like_the_web() {
+    assert_eq!(slot_slug_from_label("  ", 42), "zapis-42");
+    assert_eq!(slot_slug_from_label("!!!", 42), "zapis-42");
+    assert_eq!(slot_slug_from_label("", 42), "zapis-42");
+}
+
+#[test]
+fn allocated_slot_id_is_unique_and_never_overwrites() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    // 36 * 36 in base 36 is "100"; the same label then moves to "101".
+    let first = allocate_slot_id(&dir, "Grecja", 36 * 36).unwrap();
+    assert_eq!(first, "grecja-100");
+    store_save(&dir, &first, &sample_save("Grecja", 1)).unwrap();
+    let second = allocate_slot_id(&dir, "Grecja", 36 * 36).unwrap();
+    assert_eq!(second, "grecja-101");
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn slot_charset_and_reserved_names() {
+    let max = "a".repeat(64);
+    let too_long = "a".repeat(65);
+    let huge = "a".repeat(300);
+    for ok in [
+        "autosave",
+        "grecja-100",
+        "a",
+        "com10",
+        "zapis-1700000000000",
+        max.as_str(),
+    ] {
+        assert!(validate_slot(ok).is_ok(), "{ok:?} should be accepted");
+    }
+    for bad in [
+        "",
+        "../x",
+        "a/b",
+        "a\\b",
+        "C:x",
+        "CON",
+        "con",
+        "NUL",
+        "com1",
+        "lpt9",
+        "_x",
+        "Grecja",
+        "a b",
+        "a.save",
+        "zażółć", // i18n-allow: test data, non-ASCII slot labels from the web vectors
+        too_long.as_str(),
+        huge.as_str(),
+    ] {
+        assert_eq!(
+            code_of(validate_slot(bad)),
+            "invalid_slot",
+            "{bad:?} must be refused"
+        );
+    }
+}
+
+#[test]
+fn write_then_read_returns_the_same_bytes() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    // Deliberately awkward text: Polish letters, escapes, spacing, no final newline.
+    let content = format!("{}\n\n  ", sample_save("Zażółć \"gęślą\"\tjaźń", 7)); // i18n-allow: test data, non-ASCII slot labels from the web vectors
+    store_save(&dir, "zazolc", &content).unwrap();
+    assert_eq!(load_save(&dir, "zazolc").unwrap(), content);
+    assert_eq!(
+        fs::read(dir.join("zazolc.save")).unwrap(),
+        content.as_bytes()
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn store_returns_the_meta_header() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    let dto = store_save(&dir, "rzym", &sample_save("Rzym", 12)).unwrap();
+    assert_eq!(dto.slot_id, "rzym");
+    assert_eq!(dto.meta.label, "Rzym");
+    assert_eq!(dto.meta.tura, 12);
+    assert_eq!(dto.meta.saved_at, "2026-12-24T10:00:00.000Z");
+    assert_eq!(dto.meta.map_size, "mala");
+    assert_eq!(dto.meta.world_type, "kontynenty");
+    assert_eq!(dto.meta.civ_id, "rzym");
+    assert_eq!(dto.meta.units_count, 2);
+    assert_eq!(dto.meta.cities_count, 1);
+    assert_eq!(
+        dto.meta.seed, 0,
+        "the port save has no seed: web fallback 0"
+    );
+    assert_eq!(dto.meta.save_origin, "");
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn invalid_content_is_refused_and_keeps_the_previous_save() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    let good = sample_save("Legacy", 3);
+    store_save(&dir, "slot", &good).unwrap();
+    for bad in ["not json", "[1, 2]", "42", ""] {
+        assert_eq!(
+            code_of(store_save(&dir, "slot", bad)),
+            "invalid_content",
+            "{bad:?}"
+        );
+    }
+    assert_eq!(load_save(&dir, "slot").unwrap(), good);
+    assert!(!dir.join("slot.save.tmp").exists());
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn read_reports_missing_and_corrupt_slots_by_name() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    fs::create_dir_all(&dir).unwrap();
+    assert_eq!(code_of(load_save(&dir, "missing")), "not_found");
+    fs::write(dir.join("uszkodzony.save"), "{ not json").unwrap();
+    assert_eq!(code_of(load_save(&dir, "uszkodzony")), "corrupt");
+    fs::write(dir.join("lista.save"), "[1,2]").unwrap();
+    assert_eq!(code_of(load_save(&dir, "lista")), "corrupt");
+    fs::write(dir.join("binarny.save"), [0xff_u8, 0xfe, 0x00]).unwrap();
+    assert_eq!(code_of(load_save(&dir, "binarny")), "corrupt");
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn delete_removes_save_and_meta_then_reports_not_found() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    store_save(&dir, "removed", &sample_save("Removed", 1)).unwrap();
+    assert!(dir.join("removed.meta.json").is_file());
+    remove_save(&dir, "removed").unwrap();
+    assert!(!dir.join("removed.save").exists());
+    assert!(!dir.join("removed.meta.json").exists());
+    assert_eq!(code_of(remove_save(&dir, "removed")), "not_found");
+    assert_eq!(code_of(load_save(&dir, "removed")), "not_found");
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn escape_attempts_touch_nothing_on_disk() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    fs::create_dir_all(&dir).unwrap();
+    // `<root>/outside.save` is where `../outside` would land; it must stay untouched.
+    let sentinel = root.join("outside.save");
+    fs::write(&sentinel, "SENTINEL").unwrap();
+    let valid = sample_save("X", 1);
+    let huge = "x".repeat(300);
+    for bad in [
+        "../outside",
+        "a/b",
+        "a\\b",
+        "C:x",
+        "CON",
+        "",
+        "..",
+        "_hidden",
+        huge.as_str(),
+    ] {
+        assert_eq!(
+            code_of(store_save(&dir, bad, &valid)),
+            "invalid_slot",
+            "store {bad:?}"
+        );
+        assert_eq!(
+            code_of(load_save(&dir, bad)),
+            "invalid_slot",
+            "load {bad:?}"
+        );
+        assert_eq!(
+            code_of(remove_save(&dir, bad)),
+            "invalid_slot",
+            "remove {bad:?}"
+        );
+        assert_eq!(
+            code_of(store_last_played(&dir, bad)),
+            "invalid_slot",
+            "pointer {bad:?}"
+        );
+    }
+    assert_eq!(fs::read_to_string(&sentinel).unwrap(), "SENTINEL");
+    assert!(!dir.join("a").exists(), "a/b must not create a directory");
+    assert!(list_entries(&dir).unwrap().is_empty());
+    let names: Vec<String> = fs::read_dir(&root)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(
+        names.len(),
+        2,
+        "only the saves dir and the sentinel: {names:?}"
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn list_is_sorted_skips_hidden_and_damaged_slots() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    store_save(&dir, "c", &sample_save("C", 3)).unwrap();
+    store_save(&dir, "a", &sample_save("A", 1)).unwrap();
+    store_save(&dir, "b", &sample_save("B", 2)).unwrap();
+    // Hidden (underscore), not a valid slot id, and a damaged save without meta.
+    fs::write(dir.join("_hidden.save"), sample_save("H", 9)).unwrap();
+    fs::write(dir.join("Upper.save"), sample_save("U", 9)).unwrap();
+    fs::write(dir.join("d.save"), "{ broken").unwrap();
+    // Legacy save without meta: listed from the full save.
+    fs::write(dir.join("old.save"), sample_save("Legacy", 5)).unwrap();
+    // Corrupt meta: listed from the full save.
+    store_save(&dir, "e", &sample_save("E", 4)).unwrap();
+    fs::write(dir.join("e.meta.json"), "{").unwrap();
+    // Valid meta over a damaged save: listed from the meta, as in the web.
+    store_save(&dir, "f", &sample_save("F", 6)).unwrap();
+    fs::write(dir.join("f.save"), "{ broken").unwrap();
+
+    let slots: Vec<String> = list_entries(&dir)
+        .unwrap()
+        .into_iter()
+        .map(|entry| entry.slot_id)
+        .collect();
+    assert_eq!(slots, ["a", "b", "c", "e", "f", "old"]);
+    let old = list_entries(&dir)
+        .unwrap()
+        .into_iter()
+        .find(|e| e.slot_id == "old")
+        .unwrap();
+    assert_eq!(old.meta.label, "Legacy");
+    assert_eq!(old.meta.tura, 5);
+    let e = list_entries(&dir)
+        .unwrap()
+        .into_iter()
+        .find(|e| e.slot_id == "e")
+        .unwrap();
+    assert_eq!(e.meta.label, "E");
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn list_of_missing_directory_is_empty() {
+    let root = temp_root();
+    assert!(list_entries(&saves_of(&root)).unwrap().is_empty());
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn restoring_a_slot_replaces_its_meta() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    store_save(&dir, "slot", &sample_save("Pierwsza", 1)).unwrap();
+    store_save(&dir, "slot", &sample_save("Druga", 2)).unwrap();
+    let entry = list_entries(&dir).unwrap().remove(0);
+    assert_eq!(entry.meta.label, "Druga");
+    assert_eq!(entry.meta.tura, 2);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn failed_write_leaves_no_temp_file_and_reports_io() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    fs::create_dir_all(dir.join("blok.save")).unwrap(); // a directory where the save file goes
+    assert_eq!(
+        code_of(store_save(&dir, "blok", &sample_save("B", 1))),
+        "io"
+    );
+    assert!(!dir.join("blok.save.tmp").exists());
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn derive_meta_uses_web_fallbacks() {
+    let bare = serde_json::json!({"state": {"turn": 4, "units": [], "cities": []}});
+    let meta = derive_meta(&bare);
+    assert_eq!(meta.label, "");
+    assert_eq!(meta.tura, 4);
+    assert_eq!(meta.map_size, "—");
+    assert_eq!(meta.civ_id, "—");
+    assert_eq!(meta.world_type, "");
+    assert_eq!(meta.units_count, 0);
+
+    let legacy = serde_json::json!({
+        "state": {"turn": 1},
+        "meta": {"label": "  Stara  ", "loadMapSize": "duza", "loadTypSwiata": "wyspy",
+                 "loadCivId": "egipt", "saveOrigin": "playtest"}
+    });
+    let meta = derive_meta(&legacy);
+    assert_eq!(meta.label, "Stara");
+    assert_eq!(meta.map_size, "duza");
+    assert_eq!(meta.world_type, "wyspy");
+    assert_eq!(meta.civ_id, "egipt");
+    assert_eq!(meta.save_origin, "playtest");
+}
+
+#[test]
+fn last_played_points_only_at_an_existing_save() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    assert_eq!(read_last_played(&dir), None);
+    assert_eq!(code_of(store_last_played(&dir, "missing")), "not_found");
+    store_save(&dir, "ostatni", &sample_save("O", 1)).unwrap();
+    store_last_played(&dir, "ostatni").unwrap();
+    assert_eq!(read_last_played(&dir).as_deref(), Some("ostatni"));
+    assert!(list_entries(&dir)
+        .unwrap()
+        .iter()
+        .all(|e| e.slot_id != "_last-played"));
+    remove_save(&dir, "ostatni").unwrap();
+    assert_eq!(read_last_played(&dir), None);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn listing_dto_uses_the_frontend_field_names() {
+    let root = temp_root();
+    let dir = saves_of(&root);
+    store_save(&dir, "rzym", &sample_save("Rzym", 2)).unwrap();
+    store_last_played(&dir, "rzym").unwrap();
+    let value = serde_json::to_value(slots_dto(&dir).unwrap()).unwrap();
+    assert_eq!(value["lastPlayed"], "rzym");
+    assert_eq!(value["storageAvailable"], true);
+    let slot = &value["slots"][0];
+    assert_eq!(slot["slotId"], "rzym");
+    for key in [
+        "label",
+        "tura",
+        "savedAt",
+        "mapSize",
+        "worldType",
+        "civId",
+        "unitsCount",
+        "citiesCount",
+        "seed",
+        "saveOrigin",
+    ] {
+        assert!(slot.get(key).is_some(), "missing {key}");
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn only_the_main_window_may_use_the_commands() {
+    assert!(ensure_main_window("main").is_ok());
+    for other in ["battle-panels", "map3d", "", "Main", "main "] {
+        assert_eq!(
+            code_of(ensure_main_window(other)),
+            "forbidden_window",
+            "{other:?}"
+        );
+    }
+}
+
+#[test]
+fn errors_serialize_with_code_and_message() {
+    let value = serde_json::to_value(SaveSlotError::not_found("x")).unwrap();
+    assert_eq!(value["code"], "not_found");
+    assert!(value["message"].as_str().unwrap().contains("\"x\""));
+}
