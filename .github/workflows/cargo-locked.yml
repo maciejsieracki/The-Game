@@ -4,7 +4,9 @@ name: Cargo --locked guard (workflows + lockfiles)
 # wąskie `paths` (silnik/i18n oraz push na autobot/real24-staging), wiec zmiana
 # samego workflow albo Cargo.lock w innym crate'cie nie uruchomiłaby ich
 # strażnika. Tu wyzwalacze obejmują wszystkie workflow i wszystkie Cargo.toml/Cargo.lock
-# poza gra/.
+# poza gra/. A change to only tools/ci-cache-guard*.mjs or .github/scripts/* does
+# not run this job: those files are not in the paths filters (changing the
+# filters is outside this topic's allowlist; owner decision).
 "on":
   pull_request:
     paths:

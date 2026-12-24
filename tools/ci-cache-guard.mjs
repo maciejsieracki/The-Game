@@ -9,7 +9,10 @@
 //  3. A cargo key (prefix "cargo-") also contains the rustc version output and
 //     hashFiles() of a Cargo.lock.
 //  4. A save step runs only after success() on push, and is continue-on-error,
-//     so a cache problem never fails the job.
+//     so a cache problem never fails the job. The exception is a partial apt
+//     save (key prefix "apt-partial-"): it runs only after failure() of the
+//     install step (steps.apt-install.outcome == 'failure') on push, under a key
+//     unique per run, so the packages downloaded so far are kept.
 //  5. A cargo cache save runs after a prune step (ci-cargo-cache-prune.sh) that
 //     succeeded, so own crates are never stored.
 //  6. The workflow keeps "permissions: contents: read".
@@ -106,7 +109,14 @@ export function checkWorkflow(fileName, text) {
 
     if (isSave) {
       const ifValue = valueOf(block, 'if') ?? '';
-      if (!ifValue.includes('success()') || !ifValue.includes("github.event_name == 'push'")) {
+      if (key.startsWith('apt-partial-')) {
+        if (!ifValue.includes('failure()') || !ifValue.includes("github.event_name == 'push'")) {
+          report(`partial save step "${name}" must have if: failure() && github.event_name == 'push'`);
+        }
+        if (!ifValue.includes("steps.apt-install.outcome == 'failure'")) {
+          report(`partial save step "${name}" must wait for steps.apt-install.outcome == 'failure'`);
+        }
+      } else if (!ifValue.includes('success()') || !ifValue.includes("github.event_name == 'push'")) {
         report(`save step "${name}" must have if: success() && github.event_name == 'push'`);
       }
       if (!/continue-on-error:\s*true/.test(block)) {

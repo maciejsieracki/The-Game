@@ -71,54 +71,94 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       CARGO_BUILD_JOBS: 2
+      # Package list of the apt step (same packages and versions as before).
+      APT_PACKAGES: build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Apt package cache: the same packages and versions as before, kept in
-      # RUNNER_TEMP. It is restored first and copied into the apt archive dir, so
-      # a warm run does not download the packages again. The save step runs right
-      # after the install, so packages that were downloaded are kept even if a
-      # later step fails. Push only; pull_request runs read the cache.
+      # Apt package cache. The key holds the candidate versions the archive offers
+      # now (apt-cache policy after an update), so a newer package gets a new key and
+      # is downloaded again; the cache never serves an old .deb as the current one.
+      # Every apt attempt is capped (update 120 s, install 180 s), so this part of
+      # the job ends in about 19 min at most even on a very slow archive. Packages
+      # that were downloaded are kept in every case: a complete install is saved
+      # under the exact key, a failed install under a partial key that the next run
+      # restores. A failed download still fails the job; tests are not retried.
+      - name: Apt candidate versions (cache key)
+        id: apt-keys
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if sudo timeout --kill-after=30 120 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::apt update failed after 3 attempts"
+              exit 1
+            fi
+            echo "apt update attempt $attempt failed, retrying in 20 s"
+            sleep 20
+          done
+          read -r -a apt_list <<< "$APT_PACKAGES"
+          echo "candidates=$({ apt-cache policy "${apt_list[@]}" || true; } | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
       - name: Restore apt package cache
         id: apt-cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/apt-debs
-          key: apt-debs-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('.github/workflows/tauri-gpu3d.yml') }}
+          key: apt-debs-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}
+          restore-keys: |
+            apt-partial-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}-
 
-      # Timeouts and retries cover a stalled mirror. A failed download still fails
-      # the step, so the job turns red; tests are not retried.
       - name: Install Tauri system libraries and Mesa lavapipe
+        id: apt-install
         run: |
           set -euo pipefail
-          APT_OPTS=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          read -r -a apt_list <<< "$APT_PACKAGES"
           if [ -d "$RUNNER_TEMP/apt-debs" ]; then
             sudo mkdir -p /var/cache/apt/archives/partial
             sudo cp -n "$RUNNER_TEMP"/apt-debs/*.deb /var/cache/apt/archives/ || true
           fi
           for attempt in 1 2 3; do
-            if sudo apt-get "${APT_OPTS[@]}" update && \
-               sudo apt-get "${APT_OPTS[@]}" install -y build-essential file libssl-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libwebkit2gtk-4.1-0 libwebkit2gtk-4.1-dev mesa-vulkan-drivers libvulkan1; then
+            # apt keeps the .deb files it has finished, so a retry continues the download.
+            if sudo timeout --kill-after=30 180 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y "${apt_list[@]}"; then
               break
             fi
             if [ "$attempt" -eq 3 ]; then
               echo "::error::apt install failed after 3 attempts"
               exit 1
             fi
-            echo "apt attempt $attempt failed, retrying in 20 s"
+            echo "apt install attempt $attempt failed, retrying in 20 s"
             sleep 20
           done
-          mkdir -p "$RUNNER_TEMP/apt-debs"
-          cp -n /var/cache/apt/archives/*.deb "$RUNNER_TEMP/apt-debs/" || true
 
-      - name: Save apt package cache (push only, cache miss)
+      # Runs after success and after failure: copies the finished .deb files into
+      # the cache directory. A partial download is not kept (apt fetches it again).
+      - name: Keep downloaded apt packages
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/apt-debs"
+          cp -n /var/cache/apt/archives/*.deb "$RUNNER_TEMP/apt-debs/" 2>/dev/null || true
+
+      - name: Save apt package cache (push only, complete install, cache miss)
         if: success() && github.event_name == 'push' && steps.apt-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/apt-debs
-          key: apt-debs-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('.github/workflows/tauri-gpu3d.yml') }}
+          key: apt-debs-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}
+
+      # Partial key: unique per run, so it never blocks a later save under the exact
+      # key. The next run restores the newest partial entry with the same candidates.
+      - name: Save partial apt package cache (push only, failed install)
+        if: failure() && github.event_name == 'push' && steps.apt-install.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/apt-debs
+          key: apt-partial-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable

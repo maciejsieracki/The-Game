@@ -16,26 +16,41 @@ set -euo pipefail
 manifest="${1:-Cargo.toml}"
 target_dir="${CARGO_TARGET_DIR:-target}"
 
+metadata="$(cargo metadata --locked --format-version 1 --manifest-path "$manifest")"
 mapfile -t local_names < <(
-  cargo metadata --locked --format-version 1 --manifest-path "$manifest" |
-    jq -r '.packages[] | select(.source == null) | .name' | sort -u
+  jq -r '.packages[] | select(.source == null) | .name' <<<"$metadata" | sort -u
 )
 if [ "${#local_names[@]}" -eq 0 ]; then
   echo "prune: no local packages in $manifest" >&2
   exit 1
 fi
+# Target names (lib, bin, test, bench, example) of the local packages. Their
+# artifacts are the integration test binaries and the final binaries in target/.
+mapfile -t local_targets < <(
+  jq -r '.packages[] | select(.source == null) | .targets[].name' <<<"$metadata" | sort -u
+)
 
 for name in "${local_names[@]}"; do
   cargo clean --manifest-path "$manifest" -p "$name" >/dev/null
 done
 
 # Cargo names library artifacts with underscores; fingerprints keep the package name.
+# The check covers package names and target names: .fingerprint, build, deps (lib,
+# bin and test binaries) and the final binaries in target/<profile>/.
 leftovers=0
-for name in "${local_names[@]}"; do
+for name in "${local_names[@]}" "${local_targets[@]}"; do
   underscored="${name//-/_}"
-  found="$(find "$target_dir" \( -path "*/.fingerprint/${name}-*" -o -path "*/deps/*${underscored}-*" \) 2>/dev/null | head -n 5 || true)"
+  # Anchored patterns: deps/<name>-<hash> (bin, test), deps/lib<name>-<hash> (lib);
+  # final binaries are files directly in target/<profile>/.
+  found="$(find "$target_dir" \( \
+    -path "*/.fingerprint/${name}-*" -o \
+    -path "*/build/${name}-*" -o \
+    -path "*/deps/${name}-*" -o \
+    -path "*/deps/${underscored}-*" -o \
+    -path "*/deps/lib${underscored}-*" -o \
+    \( -path "*/debug/${name}" -o -path "*/release/${name}" \) -type f \) 2>/dev/null | head -n 5 || true)"
   if [ -n "$found" ]; then
-    echo "prune: artifacts of local package $name still present:" >&2
+    echo "prune: artifacts of local package or target $name still present:" >&2
     echo "$found" >&2
     leftovers=1
   fi

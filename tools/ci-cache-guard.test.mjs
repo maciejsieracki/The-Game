@@ -138,6 +138,76 @@ test('a workflow without cache steps is not checked for cache rules', () => {
   assert.deepEqual(checkWorkflow('plain.yml', plain), []);
 });
 
+const APT_JOB_TEMPLATE = `name: apt
+"on":
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  gpu3d:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apt candidate versions (cache key)
+        id: apt-keys
+        run: echo "candidates=abc" >> "$GITHUB_OUTPUT"
+
+      - name: Restore apt package cache
+        id: apt-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: \${{ runner.temp }}/apt-debs
+          key: apt-debs-\${{ runner.os }}-\${{ runner.arch }}-\${{ github.job }}-\${{ steps.apt-keys.outputs.candidates }}
+
+      - name: Install packages
+        id: apt-install
+        run: apt-get install -y file
+
+      - name: Save apt package cache (push only, complete install, cache miss)
+        if: success() && github.event_name == 'push' && steps.apt-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: \${{ runner.temp }}/apt-debs
+          key: apt-debs-\${{ runner.os }}-\${{ runner.arch }}-\${{ github.job }}-\${{ steps.apt-keys.outputs.candidates }}
+
+      - name: Save partial apt package cache (push only, failed install)
+        if: failure() && github.event_name == 'push' && steps.apt-install.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: \${{ runner.temp }}/apt-debs
+          key: apt-partial-\${{ runner.os }}-\${{ runner.arch }}-\${{ github.job }}-\${{ steps.apt-keys.outputs.candidates }}-\${{ github.run_id }}-\${{ github.run_attempt }}
+`;
+
+test('a well-formed apt job with a partial save passes', () => {
+  assert.deepEqual(checkWorkflow('apt.yml', APT_JOB_TEMPLATE), []);
+});
+
+test('a partial apt save that runs on success is rejected', () => {
+  const bad = mutate(APT_JOB_TEMPLATE,
+    "if: failure() && github.event_name == 'push' && steps.apt-install.outcome == 'failure'",
+    "if: success() && github.event_name == 'push' && steps.apt-install.outcome == 'failure'");
+  const problems = checkWorkflow('bad.yml', bad);
+  assert.ok(problems.some((p) => p.includes('must have if: failure()')), problems.join('\n'));
+});
+
+test('a partial apt save not tied to the install outcome is rejected', () => {
+  const bad = mutate(APT_JOB_TEMPLATE,
+    "if: failure() && github.event_name == 'push' && steps.apt-install.outcome == 'failure'",
+    "if: failure() && github.event_name == 'push'");
+  const problems = checkWorkflow('bad.yml', bad);
+  assert.ok(problems.some((p) => p.includes("steps.apt-install.outcome == 'failure'")), problems.join('\n'));
+});
+
+test('an apt save of the exact key still needs success() (no partial exception)', () => {
+  const bad = mutate(APT_JOB_TEMPLATE,
+    "if: success() && github.event_name == 'push' && steps.apt-cache.outputs.cache-hit != 'true'",
+    "if: failure() && github.event_name == 'push' && steps.apt-cache.outputs.cache-hit != 'true'");
+  const problems = checkWorkflow('bad.yml', bad);
+  assert.ok(problems.some((p) => p.includes('must have if: success()')), problems.join('\n'));
+});
+
 test('the repository workflows satisfy every cache rule', () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const dir = path.join(root, '.github', 'workflows');
