@@ -72,6 +72,15 @@
     return k === 'v' || k === 'h' || k === 'p' || e.code === 'KeyV';
   }
 
+  /**
+   * Several buttons at once: the browser gives `pointerdown` for the first and `pointerup` for the last, the others
+   * come as `pointermove`, but each has its `mousedown` and `mouseup`. The map of the web listens to the mouse events
+   * (render/camera.ts:226-228, main.ts:32213, :32352), a battle to the pointer events (battleScene.ts:3527-3529).
+   */
+  function otherButtonsHeld(e) {
+    return (e.buttons & ~([1, 4, 2, 8, 16][e.button] || 0)) !== 0;
+  }
+
   /** Maps one DOM event onto a WindowInput object, or null (ignored). */
   function toWindowInput(type, e, dpr) {
     switch (type) {
@@ -82,6 +91,11 @@
       case 'pointerup':
         // Web canvas `mouseup` (main.ts:32352 @07d2fbd72): a click needs the button and the point.
         return { kind: 'mouseRelease', button: e.button, x: px(e.clientX, dpr), y: px(e.clientY, dpr) };
+      case 'mousedown':
+      case 'mouseup':
+        // The first press and the last release have gone out as pointer events.
+        if (!otherButtonsHeld(e)) return null;
+        return { kind: type === 'mousedown' ? 'buttonDown' : 'buttonUp', button: e.button, x: px(e.clientX, dpr), y: px(e.clientY, dpr) };
       case 'pointercancel':
         return { kind: 'mouseUp' };
       case 'wheel':
@@ -159,6 +173,8 @@
   on(doc, 'pointerdown');
   on(doc, 'pointermove');
   on(doc, 'pointerup');
+  on(doc, 'mousedown');
+  on(doc, 'mouseup');
   on(doc, 'pointercancel');
   on(doc.documentElement, 'pointerleave');
   on(root, 'wheel', { passive: false });
