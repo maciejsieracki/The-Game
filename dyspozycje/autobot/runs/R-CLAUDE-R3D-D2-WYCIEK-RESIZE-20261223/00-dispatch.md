@@ -48,3 +48,13 @@ NIE wykonuj git fetch origin bez nazwy gałęzi (pobiera ok. 2 GB).
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-wyciek-resize-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 3 (2026-12-24): przebazowanie na wip
+Runda 2 zakończona oceną PASS-WITH-NOTES na ea0006de4fc985c587e382dfe2deaf5521fb5b28 (stara baza). Wip ma już D2-5, więc test używa nieaktualnego API okna i bez łatki nie nadaje się do scalenia. Start tej rundy: Obrona, potem Final Control.
+Nowa baza: ee5e0c7d05aaef7749594999cb670ebe7e660b3b (wip z D2-5, D2-30, D2-34, D2-43). Gałąź jest już przebazowana, bez konfliktów. Zakres liczony względem tej bazy; allowlista bez zmian.
+Kryteria dodatkowe (PRAWDA/FAŁSZ):
+8. Treść adaptacja-d2-5.patch jest w kodzie gałęzi: test woła prawdziwe World::render, bez powtórzonych kroków w pomocniku. Plik łatki usunięty z katalogu runu, żeby nikt nie nałożył jej drugi raz.
+9. Kryteria 1-7 nadal spełnione na nowej bazie; tabela liczb z nowego pomiaru. Test nadal wykrywa zatrzymany bufor, teksturę i widok.
+10. Kod produkcyjny bez zmian względem nowej bazy. Żaden istniejący test nie usunięty ani osłabiony.
+11. Wszystkie bramki powtórzone na nowej bazie. Wynik git merge-tree z claude-wip/d2-bitwa-f (D2-8, w toku) i claude-wip/d2-wybor-parytet (D2-46) wypisany w raporcie.
+Każde cargo test uruchamiaj z limitem czasu WEWNĄTRZ blokady: `flock <lock> timeout -k 10 1500 cargo test …`.
