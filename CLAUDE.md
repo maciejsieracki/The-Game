@@ -129,6 +129,13 @@ Workflow uruchamiaj z czytelną nazwą: `scripts/mkwf.sh <ID> "<opis po polsku>"
    kończy — integracja, sprzątanie i natychmiast dobranie kolejnego. Heartbeat co 15 min (CronCreate w sesji) + zapasowy co godzinę
    (scheduled task) pilnuje obu warunków.
 
+13. **Najpierw web, pytanie dopiero potem (właściciel, 2026-12-24; wiążące, na stałe, dla orkiestratora i każdego działu/czatu).**
+   Zanim zadasz jakiekolwiek pytanie właścicielowi, sprawdź kod gry webowej (pin `07d2fbd72`, `git show`/`git grep` w `gra/src`),
+   czy nie ma tam rozwiązania i konkretnego sposobu działania. Jeśli jest — przyjmij je 1:1 jak w webie, bez pytania, i zapisz
+   w raporcie odnośnik plik:linia. Pytanie (ABC, formularz) wolno zadać WYŁĄCZNIE, gdy w webie jest konflikt, nierozwiązany problem
+   albo sprawa w ogóle nie jest w webie przedstawiona (oraz w sprawach spoza gry: limit rund, uprawnienia, środowisko).
+   Pytania „czy zrobić jak w webie” są zakazane (podwójna robota). Dotyczy też uwag FC „decyzja człowieka” i dispatchy Operatora/FC.
+
 ## Bariery krytyczne
 
 - Każdy temat ma pełne ID, `GOAL`, kryteria końca, allowlistę i izolowany worktree.
