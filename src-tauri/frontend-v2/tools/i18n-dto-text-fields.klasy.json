@@ -1,0 +1,11 @@
+{
+  "_opis": "Hand-written classes a-e for the text fields of the engine DTOs (K1, R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224). One entry = dto + pole + klasa + dowod. Fields without an entry are class e (not measured). Class b needs the translation point and harness or marker evidence.",
+  "wpisy": [
+    {
+      "dto": "StaticCatalogLabelsDto",
+      "pole": "stockResourceLabels",
+      "klasa": "b",
+      "dowod": "Values (Drewno, Kamien, Braz, Zelazo...) do not reach the EN text: the UI translates by key stock-resource-<dataSlug> in src/ui/cityPanel/k04-stock.ts (stockResourceText). Evidence: harness:i18n PASS with scenes stock-resource-labels, stock-resource-empire, stock-cost-chips, city-resource-strip, recruit-resource-strip, queue-missing-stock-title, stock-resource-k05a, stock-resource-building-card (no PL text in EN); harness:i18n:mutate M10-M17 and M20 red. Limitation: the scenes feed a map of the DTO shape as a literal (STOCK_LABELS_DTO in tools/dom-harness/i18n-panels-entry.ts), not the object from the engine bridge; this proves the translation path, not the read from the DTO."
+    }
+  ]
+}
