@@ -1,0 +1,29 @@
+# City panel mounted on the data of the engine: controller/cityPanelMount.ts, controller/cityPanelSections.ts
+# (R-CLAUDE-R3D-D2-PANEL-MIASTA-MONTAZ-20261224). Port only: the web always has these values.
+city-panel-no-data = no data
+city-panel-open-failed = The city panel cannot be opened: { $message }
+city-panel-lost = The city is no longer yours.
+city-panel-population-state = Population of the city. The engine does not grow it between turns yet.
+city-panel-why-yields = The engine does not give the yields of a city yet.
+city-panel-why-food = The engine does not give the food balance and the growth of a city yet.
+city-panel-why-culture = The engine does not give the culture of a city yet.
+city-panel-why-religion = The engine does not give the religion of a city yet.
+city-panel-why-order = The engine does not give the order, happiness and law of a city yet.
+city-panel-why-health = The engine does not give the health of a city yet.
+city-panel-why-wealth = The engine does not give the wealth of a city yet.
+city-panel-why-queue = The engine has no production queue and no orders to build or buy yet.
+city-panel-why-recruit = The engine has no recruitment in a city yet.
+city-panel-why-buildings = The engine has no construction of buildings yet, so this list is incomplete.
+city-panel-why-split = The engine has no order that changes this split yet.
+city-panel-why-rations = The engine has no order that changes the rations yet.
+city-panel-why-fields = The engine does not assign the fields around a city yet.
+city-panel-why-capital = The engine has no order that moves the capital yet.
+city-panel-in-production = In production
+city-panel-build = Build
+city-panel-buy = Buy
+city-panel-recruit = Recruit
+city-panel-buy-out = Buy out
+city-panel-available = Available
+city-panel-change-split = Change the split
+city-panel-change-rations = Change the rations
+city-panel-spread = New believers

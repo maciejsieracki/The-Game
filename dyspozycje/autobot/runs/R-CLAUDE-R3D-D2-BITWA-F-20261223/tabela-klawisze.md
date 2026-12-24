@@ -4,7 +4,7 @@ TEMAT: R-CLAUDE-R3D-D2-BITWA-F-20261223. Pliki bez katalogu: web `gra/src/battle
 
 Wspólne dla web: nasłuch na `window` od konstruktora (:3509-3518) do `dispose()` (:3774-3781), pole tekstowe pomija klawisz (`isEditableTarget`, :20746), powtórzenia (`repeat`) liczą się jak naciśnięcia. Okno 3D nie ma pól tekstowych.
 
-Droga w porcie: `frontend-v2/public/map3d/input.js:38` (`isBattleKey`, tylko V, H, P bez Ctrl/Meta/Alt; Shift wolno) → `gpu3d_input` → `WindowInput::BattleKey` (camera.rs) → `BattleKey::of` (siege_lead.rs:118) → `battle_key` (runtime.rs:769). Poza bitwą klawisz nic nie robi.
+Droga w porcie: `frontend-v2/public/map3d/input.js:51` (`isBattleKey`, tylko V, H, P bez Ctrl/Meta/Alt; Shift wolno) → `gpu3d_input` → `WindowInput::BattleKey` (camera.rs) → `BattleKey::of` (siege_lead.rs:118) → `battle_key` (runtime.rs:769). Poza bitwą klawisz nic nie robi.
 
 | Klawisz | Web: warunki i działanie | Port | Stan |
 |---|---|---|---|

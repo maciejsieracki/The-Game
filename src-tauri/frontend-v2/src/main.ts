@@ -31,6 +31,7 @@ import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapVie
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { createCameraFocus } from './controller/cameraFocus.ts';
 import { createCityAttack } from './controller/cityAttack.ts';
+import { createCityPanelHost } from './controller/cityPanelHost.ts';
 import { createCityPick } from './controller/cityPick.ts';
 import { listenMapPress } from './controller/mapPress.ts';
 import { createSiegeEnd } from './controller/siegeEnd.ts';
@@ -292,15 +293,15 @@ async function boot(): Promise<void> {
   });
 
   // Minimap, army list and Space move the 3D camera (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
+  const cameraFocus = createCameraFocus(tauriTransport);
   const focusPanels = createCameraFocusPanels({
-    camera: createCameraFocus(tauriTransport),
+    camera: cameraFocus,
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
     renderSession,
     isTurnEnding: () => endTurn.busy,
-    isCityPickOpen: () => cityPick.active || siegeEnd.active,
+    isCityPickOpen: () => cityPick.active || siegeEnd.active || cityPanelHost.active,
+    closeCityPanel: () => cityPanelHost.close(false),
   });
-  // The one place that opens the city panel of this window. The panel is not mounted yet (D2-35): nothing opens.
-  const openCityPanel = (_cityId: string): boolean => false;
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
   let nextStartAttempt = 0;
@@ -320,6 +321,26 @@ async function boot(): Promise<void> {
     },
     endTurn: () => { if (!siegeEnd.active) void endTurn.run(); },
   });
+  /** The frame of the session view on the screen. */
+  let shownFrame: RenderSessionSnapshot | null = null;
+  // The one place that opens the panel of an own city: a click on an empty city in the 3D window, "City" in the choice
+  // "city or unit?".
+  const cityPanelHost = createCityPanelHost({
+    transport: tauriTransport,
+    send: (command) => controller.send(command),
+    canUse: () => activeGeneration > 0 && !saveLoad.busy && !siegeEnd.active,
+    turnEnd: () => endTurn.running,
+    sessionGeneration: () => activeGeneration,
+    rendered: () => shownFrame,
+    camera: cameraFocus,
+    panels: focusPanels,
+    closeChoices: () => cityPick.close(false),
+    coverPage: (covered) => {
+      app.style.visibility = covered ? 'hidden' : '';
+      app.toggleAttribute('inert', covered);
+    },
+    focusMap: () => { if (is3dGame()) mapViewClient.focus3d().catch(() => {}); },
+  });
   // Click on an own city with units in the 3D window.
   const cityPick = createCityPick({
     transport: tauriTransport,
@@ -327,12 +348,15 @@ async function boot(): Promise<void> {
     turnEnd: () => endTurn.running,
     sessionGeneration: () => activeGeneration,
     panels: focusPanels,
-    openCityPanel,
+    openCityPanel: (cityId) => cityPanelHost.open(Number(cityId)),
   });
   // Click on a foreign city with a wall in the 3D window.
   const cityAttack = createCityAttack({
     transport: tauriTransport,
-    send: (command) => controller.send(command),
+    send: (command) => {
+      if (command.kind === 'start_siege_storm') cityPanelHost.close(false);
+      return controller.send(command);
+    },
     mapView: mapViewClient,
     canUse: () => is3dGame() && !saveLoad.busy && !siegeEnd.active,
     turnEnd: () => endTurn.running,
@@ -347,6 +371,7 @@ async function boot(): Promise<void> {
     closeChoices: () => {
       cityPick.close(false);
       cityAttack.close();
+      cityPanelHost.close(false);
     },
   });
   listenMapKeys(tauriTransport, is3dGame);
@@ -371,6 +396,7 @@ async function boot(): Promise<void> {
     // Generacja i próba bieżącej sesji (ustawiane przy CreateSession i LoadGame); zamknięte na czas tej prezentacji.
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
+    shownFrame = rendered;
     focusPanels.unmount();
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')
@@ -399,6 +425,7 @@ async function boot(): Promise<void> {
       redrawHexInfo();
       // Lista armii przebudowuje się w miejscu: przewinięcie i fokus klawiatury wraca przez keepViewState.
       keepViewState(document.querySelector<HTMLElement>('.civ-army-list-hud'), () => focusPanels.redraw());
+      cityPanelHost.redraw();
     };
     result.append(settingsPanel.element);
     append('p', () => t('session-id', { id: String(state.sessionId) }));
@@ -454,6 +481,7 @@ async function boot(): Promise<void> {
         activeAttempt = loadAttempt;
         cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
         cityAttack.close(); // `prepareSessionForLoad`, `:9790`
+        cityPanelHost.close(false); // `:9704`
         siegeEnd.drop();
         presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
       },
@@ -549,6 +577,8 @@ async function boot(): Promise<void> {
     refreshSession = (nextState, nextRendered) => {
       state = nextState;
       rendered = nextRendered;
+      shownFrame = rendered;
+      cityPanelHost.refresh();
       const availability = foundFirstCityAvailability(state);
       if (availability.available !== foundAvailability.available) {
         foundAvailability = availability;
@@ -569,6 +599,7 @@ async function boot(): Promise<void> {
       void fillHexInfo(hex, next).then(() => { if (pickedHex === hex) hexInfo.replaceChildren(next); });
     };
     mapState.presented();
+    cityPanelHost.refresh();
   };
 
   const startButton = async () => {
@@ -624,6 +655,7 @@ async function boot(): Promise<void> {
             activeAttempt = attempt;
             cityPick.close(false);
             cityAttack.close();
+            cityPanelHost.close(false);
             siegeEnd.drop();
             flow?.hideNewGameFlow();
             flow = null;

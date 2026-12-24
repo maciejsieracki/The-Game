@@ -1,0 +1,463 @@
+// R-CLAUDE-R3D-D2-PANEL-MIASTA-MONTAZ-20261224: the city panel in the real main.ts, from the click in the 3D window to
+// the DOM. testdata/city-panel.json (events of the window, answers of the engine, camera inputs) is played on the real
+// window and engine by `own_city_opens_its_panel_and_the_panel_gets_the_clicks` in `gpu3d/map_click.rs`. Fake here: the
+// wizard and the transport.
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import test from 'node:test';
+import { JSDOM } from 'jsdom';
+import { bundle } from '../tools/dom-harness/build.mjs';
+import { CITY_WITH_UNITS, EMPTY_CITY, panelValues, UI_PARAMS } from './cityPanel.fixture.mjs';
+
+const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
+const out = mkdtempSync(join(tmpdir(), 'main-city-panel-'));
+test.after(() => rmSync(out, { recursive: true, force: true }));
+const stub = join(out, 'newGameFlowStub.ts');
+writeFileSync(stub, [
+  'export function showNewGameFlow(config: unknown): void { (globalThis as any).__flowConfig = config; }',
+  'export function hideNewGameFlow(): void {}',
+  '',
+].join('\n'));
+
+const W = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url: 'http://localhost/' }).window;
+for (const key of ['window', 'document', 'navigator', 'localStorage', 'Node', 'Element', 'Event', 'CustomEvent', 'MouseEvent',
+  'KeyboardEvent', 'HTMLElement', 'HTMLButtonElement']) {
+  Object.defineProperty(globalThis, key, { value: key === 'window' ? W : W[key], configurable: true, writable: true });
+}
+W.HTMLCanvasElement.prototype.getContext = () => null;
+// jsdom has no layout: keep the scroll position of each element.
+const scrolls = new WeakMap();
+Object.defineProperty(W.Element.prototype, 'scrollTop', {
+  get() { return scrolls.get(this) ?? 0; }, set(top) { scrolls.set(this, top); }, configurable: true,
+});
+const errors = [];
+W.addEventListener('error', (event) => { errors.push(event.message); });
+const consoleError = console.error;
+console.error = (...args) => { errors.push(args.map(String).join(' ')); };
+test.after(() => { console.error = consoleError; });
+
+const frameFixture = JSON.parse(readFileSync(join(root, 'src/rendering/fixtures/render-session-full.json'), 'utf8'));
+const SIEGE_END = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/siege-end.json'), 'utf8')).scenes[0].open;
+const catalog = {
+  civs: { cywilizacje: [] }, cityNamesPools: {}, eStartParams: {}, uiParams: UI_PARAMS,
+  constants: {
+    newGameDefaultPlayerCivId: 'rzymianie', newGameDefaultStartEpochId: 'kamien', newGameDefaultRenderQuality: 'medium',
+    maxTypyCywilizacjiMenu: 8, landFractionPercentOpts: [30, 50],
+  },
+};
+
+/** Fake Rust: answers with `game` of the fixture. `calls` = commands of `main`, `inputs` = its `gpu3d_input`. */
+const rust = { generation: 0, turn: 1, game: null, calls: [], inputs: [], shown3d: 0, hold: {}, refuse: null, listeners: new Map() };
+const state = () => ({
+  sessionId: `s-${rust.generation}`,
+  turn: rust.turn,
+  map: { width: frameFixture.map.width, height: frameFixture.map.height, tileCount: 1 },
+  params: { civId: 'rzymianie', civName: 'Rzymianie', unsupportedFeatures: [] },
+  startPlan: { playerStartHex: { x: 1, y: 1 }, playerStartCityName: 'Rzym', aiOwners: [] },
+  ...structuredClone(rust.game.state),
+});
+const rendered = (sessionGeneration) => {
+  const copy = structuredClone(frameFixture);
+  Object.assign(copy.frame, {
+    turn: rust.turn, viewer: { ownerId: 1, fogActive: true }, owners: [{ ownerId: 1, color: 0x3b7dd8 }],
+    ...structuredClone(rust.game.frame),
+  });
+  return { ...copy, sessionGeneration };
+};
+function panelOf(cityId) {
+  const city = rust.game.state.cities.find((c) => c.id === cityId && c.ownerId === 1);
+  if (!city) throw Object.assign(new Error(`get_city_panel: city ${cityId} refused`), { code: 'engine_rejected' });
+  return {
+    ...structuredClone(rust.game.cityPanel),
+    cityId, name: city.name, population: city.population, hex: { q: city.position.x, r: city.position.y },
+  };
+}
+function newSession(game = EMPTY_CITY.game) {
+  Object.assign(rust, { generation: rust.generation + 1, turn: 1, game: structuredClone(game) });
+}
+function engineCommand({ requestId, contractVersion, command }) {
+  const extra = {};
+  if (command.kind === rust.refuse) throw new Error(`refused ${command.kind}`);
+  if (command.kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
+  else if (command.kind === 'create_session' || command.kind === 'load_game') newSession();
+  else if (command.kind === 'save_game') extra.saveGame = '{"save":1}';
+  else if (command.kind === 'advance_turn') rust.turn += 1;
+  else if (command.kind === 'select_unit') rust.game.state.selectedUnitId = command.unit_id;
+  else if (command.kind === 'clear_selection') rust.game.state.selectedUnitId = null;
+  else if (command.kind === 'get_city_panel') extra.cityPanel = panelOf(command.city_id);
+  else assert.equal(command.kind, 'get_state');
+  return {
+    contractVersion, requestId, sessionGeneration: rust.generation,
+    result: { kind: 'state', state: rust.game ? state() : {} }, ...extra,
+  };
+}
+W.__TAURI__ = {
+  event: {
+    async listen(name, handler) {
+      rust.listeners.set(name, [...rust.listeners.get(name) ?? [], handler]);
+      return () => {};
+    },
+  },
+  core: {
+    async invoke(command, args) {
+      if (command === 'get_language_setting') return 'pl';
+      if (command === 'set_language_setting') return null;
+      if (command === 'focus_map3d') rust.shown3d += 1;
+      if (command === 'get_map_view' || command === 'focus_map3d') return { available: true, stored: '3d', view: '3d' };
+      if (command === 'gpu3d_input') {
+        rust.inputs.push(JSON.parse(JSON.stringify(args.input)));
+        if (args.input.key === 'Escape' && rust.game) rust.game.state.selectedUnitId = null;
+        return null;
+      }
+      const kind = command === 'render_session' ? command : args.request.command.kind;
+      rust.calls.push(kind);
+      // The engine answers at the moment of the question; the answer may travel long.
+      const answer = command === 'render_session' ? rendered(args.sessionGeneration) : engineCommand(args.request);
+      await rust.hold[kind]?.shift();
+      return answer;
+    },
+  },
+};
+await bundle([join(root, 'src/main.ts'), join(root, 'src/i18n/index.ts')], out, {
+  language: null,
+  alias: [{ from: join(root, 'src/ui/newGameFlow'), to: stub }],
+});
+
+const $ = (selector) => W.document.querySelector(selector);
+const $$ = (selector) => [...W.document.querySelectorAll(selector)];
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+async function until(what, predicate) {
+  for (let i = 0; i < 600; i += 1) {
+    if (predicate()) return;
+    await wait(5);
+  }
+  assert.fail(`timeout: ${what}`);
+}
+const emit = (name, payload) => { for (const handler of rust.listeners.get(name) ?? []) handler({ payload: structuredClone(payload) }); };
+function holdNext(kind) {
+  let release;
+  (rust.hold[kind] ??= []).push(new Promise((done) => { release = done; }));
+  return release;
+}
+const frame = () => $('.civ-ux-frame');
+const mapControls = () => ['.civ-minimap-hud', '.civ-map-toolbar'].filter((selector) => {
+  for (let n = $(selector); n; n = n.parentElement) if (n.style.display === 'none') return false;
+  return true;
+});
+const pageHidden = () => $('#app').style.visibility === 'hidden' && $('#app').hasAttribute('inert');
+const toast = () => W.document.getElementById('civ-hint-toast')?.textContent ?? '';
+const press = (key, code = key) => (W.document.activeElement ?? W.document.body).dispatchEvent(
+  new W.KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }),
+);
+/** The event of a click in the 3D window on the capital of `fixture`, in this session. */
+function clickCity(fixture, generation = rust.generation) {
+  const [name, payload] = structuredClone(fixture.event);
+  (payload.pick ?? payload).sessionGeneration = generation;
+  emit(name, payload);
+}
+const clickHex = (q, r) => emit('map3d://city-panel', { kind: 'hex', sessionGeneration: rust.generation, q, r });
+const stateChanged = () => emit('map3d://state-changed', { sessionGeneration: rust.generation });
+/** What `action` did, after everything it started has settled. */
+async function effect(action) {
+  Object.assign(rust, { calls: [], inputs: [], shown3d: 0 });
+  await action();
+  await wait(60);
+  return { calls: rust.calls, inputs: rust.inputs, shown3d: rust.shown3d };
+}
+async function startGame(game = EMPTY_CITY.game) {
+  if (!globalThis.__flowConfig) {
+    await import(pathToFileURL(join(out, 'main.js')).href);
+    const newGame = () => $$('button').find((b) => b.textContent === 'Nowa gra');
+    await until('start screen', () => newGame() && rust.listeners.size > 1);
+    newGame().click();
+    await until('wizard', () => globalThis.__flowConfig);
+  }
+  const before = $('#app > section');
+  void globalThis.__flowConfig.onStart({ civId: 'rzymianie' });
+  await until('session view', () => $('#app > section') !== before && $('.civ-minimap-hud'));
+  rust.game = structuredClone(game);
+  await effect(stateChanged);
+}
+async function startAndOpen() {
+  await startGame();
+  clickCity(EMPTY_CITY);
+  await until('panel', frame);
+  await wait(30);
+}
+const tabs = () => $$('.civ-v-icon-btn');
+const source = (name) => $$(`.civ-ux-frame [data-source="${name}"]`).map((n) => n.textContent.trim());
+const quietly = async (action) => {
+  const { warn } = console;
+  console.warn = () => {};
+  try { return await action(); } finally { console.warn = warn; }
+};
+const RESTORE = [{ kind: 'restoreFocus' }];
+
+test('a click on an empty own city opens its panel with the values of the engine', async () => {
+  await startGame();
+  const got = await effect(async () => { clickCity(EMPTY_CITY); await until('panel', frame); });
+  assert.deepEqual(got.calls, ['get_city_panel'], 'one read');
+  assert.deepEqual(got.inputs, [...EMPTY_CITY.inputs, EMPTY_CITY.shown], 'the camera, then the window');
+  const { name, population, garrisonCount } = EMPTY_CITY.game.cityPanel;
+  assert.equal($('.civ-v-w3-city-name').textContent, name);
+  assert.equal($('.civ-v-w3-city-pop').textContent, String(population));
+  assert.ok($('.civ-v-w3-capital-badge'));
+  assert.deepEqual(source('engine:frame.units'), [String(garrisonCount)]);
+  assert.ok(pageHidden());
+  assert.deepEqual(mapControls(), []);
+});
+
+test('"City" in the choice "city or unit?" opens the same panel, with its garrison and buildings', async () => {
+  await startGame(CITY_WITH_UNITS.game);
+  clickCity(CITY_WITH_UNITS);
+  await until('choice', () => $('.civ-cup [data-act="city"]'));
+  const { inputs } = await effect(async () => { $('.civ-cup [data-act="city"]').click(); await until('panel', frame); });
+  assert.deepEqual(inputs, [{ kind: 'cityPickClosed', id: 1, focusMap: false }, ...CITY_WITH_UNITS.inputs]);
+  const units = CITY_WITH_UNITS.game.frame.units;
+  assert.equal(units.length, CITY_WITH_UNITS.game.cityPanel.garrisonCount);
+  assert.deepEqual(source('engine:frame.units'), [String(units.length)]);
+  assert.deepEqual(source('engine:builtBuildingIds'), CITY_WITH_UNITS.game.cityPanel.builtBuildingIds);
+  $('.civ-v-garrison-label').click();
+  assert.deepEqual($$('.civ-v-garrison-chip .gn').map((n) => n.textContent), units.map((u) => u.typeId));
+  assert.deepEqual($$('.civ-v-garrison-chip').map((n) => n.title), units.map((u) => `${u.typeId} · ${u.hp}/${u.hpMax} HP`));
+  // The rest of the card is the help of the web about a garrison, the same for every city.
+  const card = $('.civ-v-garrison-detail-close').closest('.detail-card');
+  const help = readFileSync(join(root, '../../locales/pl/ui-city.ftl'), 'utf8') + readFileSync(join(root, '../../locales/pl/ui-city2.ftl'), 'utf8')
+    + readFileSync(join(root, '../../locales/pl/ui-city3.ftl'), 'utf8');
+  const shown = $$('.civ-ux-frame .detail-card *').filter((n) => card.contains(n) && n.children.length === 0 && /\d/.test(n.textContent))
+    .map((n) => n.textContent.trim().replace(/^\d\. /, ''));
+  assert.deepEqual(shown.filter((text) => !help.includes(` = ${text}\n`)), [String(units.length)]);
+});
+
+test('in every tab each number names its field of the engine and every gap reads "no data"', async () => {
+  for (const fixture of [EMPTY_CITY, CITY_WITH_UNITS]) {
+    await startGame(fixture.game);
+    emit('map3d://city-panel', { kind: 'open', sessionGeneration: rust.generation, cityId: 1 });
+    await until('panel', frame);
+    const seen = new Set();
+    assert.equal(tabs().length, 9);
+    for (let i = 0; i < 9; i += 1) {
+      tabs()[i].click();
+      assert.ok(tabs()[i].classList.contains('on'));
+      $('#cs-okhead-ux .okolica-info-link').click(); // the card of the fields
+      const values = panelValues(W.document);
+      for (const [name, text] of values) seen.add(name.startsWith('gap:') ? name : `${name}=${text}`);
+      assert.ok(values.filter(([name]) => name.startsWith('gap:')).length >= 9, `tab ${i}`);
+    }
+    const panel = fixture.game.cityPanel;
+    for (const value of [
+      `engine:population=${panel.population}`, `engine:rangeRadius=${panel.rangeRadius}`,
+      `engine:garrisonCount=${panel.garrisonCount} jedn.`,
+      ...panel.gaps.filter((gap) => gap !== 'populacjaWTurze').map((gap) => `gap:${gap}`),
+      'gap:porzadek', 'gap:zdrowie', 'gap:zamoznosc', 'gap:okolica', 'gap:rekruci',
+    ]) assert.ok(seen.has(value), `${value} in ${[...seen].join(', ')}`);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('a button without an order in the engine is off and says why; no control of the panel gives an order', async () => {
+  await startAndOpen();
+  const live = '.civ-v-icon-btn, .civ-v-garrison-label, .okolica-info-link, .civ-v-exit-map-btn, .civ-v-w3-chip';
+  const { calls, inputs } = await effect(() => {
+    for (let i = 0; i < 9; i += 1) {
+      tabs()[i].click();
+      assert.equal($$('.civ-ux-frame :is(input, select, textarea)').length, 0);
+      for (const button of $$('.civ-ux-frame button')) {
+        if (!button.matches(live)) {
+          assert.ok(button.disabled, button.outerHTML);
+          assert.ok(button.title.length > 10, button.outerHTML);
+        }
+      }
+      const others = $$('.civ-ux-frame *').filter((n) => !n.closest('.civ-v-icon-btn, .civ-v-exit-map-btn'));
+      for (const node of others) {
+        node.dispatchEvent(new W.MouseEvent('mouseenter'));
+        node.dispatchEvent(new W.MouseEvent('click', { bubbles: true, cancelable: true }));
+      }
+    }
+  });
+  await wait(400); // cards that open after a delay
+  assert.deepEqual([calls, inputs, errors], [[], [], []]);
+  assert.ok(frame());
+});
+
+test('the player closes the panel: the button, Escape in both windows, a click on the map beyond the range', async () => {
+  const { q, r } = EMPTY_CITY.game.cityPanel.hex;
+  const range = EMPTY_CITY.game.cityPanel.rangeRadius;
+  const ways = [
+    ['button', () => $('#civ-v-map-close').click(), 1],
+    ['Escape', () => press('Escape'), 1],
+    ['Escape in the 3D window', () => emit('map3d://key', { key: 'Escape', code: 'Escape', repeat: false }), 1],
+    // The map window has the focus already.
+    ['the city itself', () => clickHex(q, r), 0],
+    ['beyond the range', () => clickHex(q + range + 1, r), 0],
+  ];
+  for (const [name, close, shown3d] of ways) {
+    await startAndOpen();
+    tabs()[4].click();
+    const got = await effect(close);
+    assert.deepEqual(got, { calls: [], inputs: RESTORE, shown3d }, name);
+    assert.deepEqual([frame(), $('#civ-ux-dim-full'), pageHidden()], [null, null, false], name);
+    assert.equal(mapControls().length, 2, name);
+    assert.deepEqual((await effect(() => press('Escape'))).inputs.map((i) => i.kind), ['keyDown'], 'the next Escape is for the map');
+  }
+  await startAndOpen();
+  for (const [dq, dr] of [[range, 0], [0, -1], [range, -range]]) {
+    assert.deepEqual((await effect(() => clickHex(q + dq, r + dr))).inputs, []);
+    assert.ok(frame(), 'a field of the city');
+  }
+});
+
+test('other windows and other games close the panel; the camera is given back once', async () => {
+  const load = async () => {
+    $('[data-action="save-game"]').click();
+    await until('saved', () => !$('[data-action="load-game"]').disabled);
+  };
+  const ways = [
+    ['the choice "city or unit?"', () => clickCity(CITY_WITH_UNITS)],
+    ['a battle', () => emit('map3d://siege-end', { kind: 'open', end: { ...SIEGE_END.end, sessionGeneration: rust.generation } })],
+    ['a loaded game', () => $('[data-action="load-game"]').click(), load],
+    ['a new game', () => { void globalThis.__flowConfig.onStart({ civId: 'rzymianie' }); }],
+  ];
+  for (const [name, close, before] of ways) {
+    await startGame();
+    await before?.();
+    clickCity(EMPTY_CITY);
+    await until('panel', frame);
+    const { calls, inputs } = await effect(close);
+    assert.equal(frame(), null, name);
+    assert.ok(!calls.includes('get_city_panel'), `${name}: at once, without a read`);
+    assert.deepEqual(inputs.filter((i) => i.kind === 'restoreFocus'), RESTORE, name);
+    assert.equal(pageHidden(), false, name);
+  }
+  $$('[data-battle-end-screen]').forEach((n) => n.remove());
+});
+
+test('a new state repaints the panel in place: same tab, same scroll, one read', async () => {
+  await startAndOpen();
+  tabs()[3].click();
+  const node = frame();
+  $('.civ-w4-tab-body--scroll').scrollTop = 40;
+  tabs()[5].focus();
+  for (const [name, change, reads] of [
+    ['an order in the 3D window', stateChanged, ['get_state', 'render_session', 'get_city_panel']],
+    ['the end of the turn', () => press('n', 'KeyN'), ['get_state', 'advance_turn', 'render_session', 'get_city_panel']],
+  ]) {
+    rust.game.state.cities[0].population += 3;
+    assert.deepEqual((await effect(change)).calls, reads, name);
+    assert.equal(frame(), node, name);
+    assert.equal($('.civ-v-w3-city-pop').textContent, String(rust.game.state.cities[0].population), name);
+    assert.deepEqual([tabs()[3].classList.contains('on'), $('.civ-w4-tab-body--scroll').scrollTop], [true, 40], name);
+    assert.equal(W.document.activeElement, tabs()[5], name);
+  }
+  assert.deepEqual(mapControls(), [], 'also in the new session view');
+  assert.ok(pageHidden());
+  // Events during a read share the next one.
+  const answer = holdNext('get_city_panel');
+  const { calls } = await effect(async () => {
+    stateChanged();
+    await wait(30);
+    stateChanged();
+    stateChanged();
+    await wait(30);
+    answer();
+  });
+  assert.equal(calls.filter((c) => c === 'get_city_panel').length, 2);
+});
+
+test('an answer that comes late opens and changes nothing', async () => {
+  // Closed, or replaced by a load, before the city was read.
+  for (const [name, change] of [
+    ['a click on a city with units', () => clickCity(CITY_WITH_UNITS)],
+    ['a load', () => $('[data-action="load-game"]').click()],
+  ]) {
+    await startGame();
+    $('[data-action="save-game"]').click();
+    await until('saved', () => !$('[data-action="load-game"]').disabled);
+    const answer = holdNext('get_city_panel');
+    clickCity(EMPTY_CITY);
+    await wait(20);
+    const { inputs } = await effect(async () => { change(); await wait(40); answer(); });
+    assert.equal(frame(), null, name);
+    assert.ok(!inputs.some((i) => /Focus|focusHex|cityPanelShown/.test(i.kind)), name);
+    if ($('.civ-cup [data-act="cancel"]')) $('.civ-cup [data-act="cancel"]').click();
+  }
+  // The engine already has another game, this window still shows the old one.
+  await startGame();
+  rust.generation += 1;
+  await effect(() => clickCity(EMPTY_CITY, rust.generation - 1));
+  assert.equal(frame(), null, 'another game in the engine');
+  rust.generation -= 1;
+  // A click made on the map of an older game.
+  assert.deepEqual((await effect(() => clickCity(EMPTY_CITY, rust.generation - 1))).calls, []);
+  assert.equal(frame(), null);
+});
+
+test('a foreign city or a refusal opens no panel; a lost city closes it', async () => {
+  await startGame();
+  rust.game.state.cities[0].ownerId = 2;
+  const { inputs } = await quietly(() => effect(() => clickCity(EMPTY_CITY)));
+  assert.deepEqual([frame(), inputs, pageHidden()], [null, [], false]);
+  assert.match(toast(), /Nie można otworzyć panelu miasta/);
+
+  await startAndOpen();
+  rust.game.state.cities[0].ownerId = 2;
+  rust.game.frame.cities[0].ownerId = 2;
+  const lost = await effect(stateChanged);
+  assert.deepEqual([frame(), lost.inputs, pageHidden()], [null, RESTORE, false]);
+  assert.ok(!lost.calls.includes('get_city_panel'));
+  assert.match(toast(), /Miasto nie należy już do ciebie/);
+});
+
+// The engine founds one city, so the second one is made here.
+test('the arrows and the buttons go to the next city; the last one asked for is shown', async () => {
+  const game = structuredClone(EMPTY_CITY.game);
+  const [rome] = game.state.cities;
+  const ostia = { ...rome, id: 7, name: 'Ostia', isCapital: false, population: 2, position: { x: rome.position.x + 5, y: rome.position.y } };
+  game.state.cities.push(ostia);
+  game.frame.cities.push({ ...game.frame.cities[0], id: 7, hex: { q: ostia.position.x, r: ostia.position.y } });
+  await startGame(game);
+  clickCity(EMPTY_CITY);
+  await until('panel', frame);
+  tabs()[6].click();
+  const name = () => $('.civ-v-w3-city-name').textContent;
+  const arrow = (key) => emit('map3d://key', { key, code: key, repeat: false });
+  for (const [what, go, want] of [
+    ['button', () => $('#civ-v-city-next').click(), 'Ostia'],
+    ['key', () => press('ArrowLeft'), rome.name],
+    ['key in the 3D window', () => arrow('ArrowRight'), 'Ostia'],
+  ]) {
+    const { calls, inputs } = await effect(go);
+    assert.deepEqual([name(), calls], [want, ['get_city_panel']], what);
+    assert.deepEqual(inputs.map((i) => i.kind), ['saveFocus', 'focusHex'], what); // a second save keeps the first camera
+    assert.ok(tabs()[6].classList.contains('on'), what);
+  }
+  assert.ok($$('.civ-v-w3-capital-btn').every((b) => b.disabled));
+  const first = holdNext('get_city_panel');
+  await effect(async () => { press('ArrowRight'); press('ArrowRight'); await wait(40); first(); });
+  assert.equal(name(), 'Ostia');
+  assert.deepEqual((await effect(() => press('Escape'))).inputs, RESTORE);
+});
+
+test('Space switches no army under the panel; a selected unit is dropped; the language changes in place', async () => {
+  await startGame();
+  rust.game.state.selectedUnitId = 1;
+  const { inputs } = await effect(async () => { clickCity(EMPTY_CITY); await until('panel', frame); });
+  assert.deepEqual(inputs.filter((i) => i.kind === 'keyDown'), [{ kind: 'keyDown', key: 'Escape' }]);
+  assert.deepEqual(await effect(() => press(' ', 'Space')), { calls: [], inputs: [], shown3d: 0 });
+  const choose = (language) => {
+    const select = $('[data-testid="language-select"]');
+    select.value = language;
+    select.dispatchEvent(new W.Event('change'));
+    return wait(30);
+  };
+  await choose('en');
+  assert.ok(panelValues(W.document).some(([, text]) => text === 'no data'));
+  await choose('pl');
+  press('Escape');
+  await wait(20);
+  assert.equal(frame(), null);
+  assert.deepEqual(errors, []);
+});

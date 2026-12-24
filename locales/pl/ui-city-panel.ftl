@@ -1,0 +1,29 @@
+# City panel mounted on the data of the engine: controller/cityPanelMount.ts, controller/cityPanelSections.ts
+# (R-CLAUDE-R3D-D2-PANEL-MIASTA-MONTAZ-20261224). Port only: the web always has these values.
+city-panel-no-data = brak danych
+city-panel-open-failed = Nie można otworzyć panelu miasta: { $message }
+city-panel-lost = Miasto nie należy już do ciebie.
+city-panel-population-state = Ludność miasta. Silnik nie liczy jeszcze wzrostu ludności między turami.
+city-panel-why-yields = Silnik nie podaje jeszcze bilansu plonów miasta.
+city-panel-why-food = Silnik nie podaje jeszcze bilansu żywności i wzrostu ludności.
+city-panel-why-culture = Silnik nie podaje jeszcze kultury miasta.
+city-panel-why-religion = Silnik nie podaje jeszcze religii miasta.
+city-panel-why-order = Silnik nie podaje jeszcze porządku, szczęścia i prawa w mieście.
+city-panel-why-health = Silnik nie podaje jeszcze zdrowia miasta.
+city-panel-why-wealth = Silnik nie podaje jeszcze zamożności miasta.
+city-panel-why-queue = Silnik nie ma jeszcze kolejki produkcji ani rozkazów budowy i wykupu.
+city-panel-why-recruit = Silnik nie ma jeszcze rekrutacji w mieście.
+city-panel-why-buildings = Silnik nie ma jeszcze budowy budynków, więc ta lista jest niepełna.
+city-panel-why-split = Silnik nie ma jeszcze rozkazu zmiany tego podziału.
+city-panel-why-rations = Silnik nie ma jeszcze rozkazu zmiany racji.
+city-panel-why-fields = Silnik nie ma jeszcze przydziału pól wokół miasta.
+city-panel-why-capital = Silnik nie ma jeszcze rozkazu przeniesienia stolicy.
+city-panel-in-production = W produkcji
+city-panel-build = Buduj
+city-panel-buy = Kup
+city-panel-recruit = Rekrutuj
+city-panel-buy-out = Wykup
+city-panel-available = Dostępne
+city-panel-change-split = Zmień podział
+city-panel-change-rations = Zmień racje
+city-panel-spread = Przyrost wiernych
