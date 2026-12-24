@@ -182,7 +182,7 @@ try {
   S.showNewGameFlow({ prepareQueries: () => Promise.reject(new Error('IPC Rust niedostępny (test)')), onStart: () => {}, onCancel: () => { report.cancelled = true; } });
   const loading = snap(root().querySelector('section'));
   check('ładowanie: className=v2-new-game-loading', loading.className === 'v2-new-game-loading', loading);
-  check('ładowanie: tekst niepusty, nie jest klasą', loading.textContent === 'Wczytywanie katalogu Rust…', loading);
+  check('ładowanie: tekst niepusty, nie jest klasą', loading.textContent === 'Wczytywanie danych gry…', loading);
   await sleep(50);
   const fail = root().querySelector('section');
   const failSnap = snap(fail);
@@ -191,7 +191,7 @@ try {
   report.errorSection = { section: failSnap, p: snap(pEl), buttons: btns };
   check('błąd: section.className=v2-new-game-query-error', failSnap.className === 'v2-new-game-query-error', failSnap);
   check('błąd: role=alert', failSnap.role === 'alert', failSnap);
-  check('błąd: komunikat w textContent', pEl.textContent === 'Nie udało się odczytać danych startowych z Rust: IPC Rust niedostępny (test)', snap(pEl));
+  check('błąd: komunikat w textContent', pEl.textContent === 'Nie udało się odczytać danych startowych z silnika: IPC Rust niedostępny (test)', snap(pEl));
   check('błąd: komunikat nie jest className', pEl.className === '', snap(pEl));
   check('błąd: dwa przyciski', btns.length === 2, btns);
   check('błąd: „Ponów odczyt danych” text, type=button, klasa ≠ tekst', btns[0].textContent === 'Ponów odczyt danych' && btns[0].type === 'button' && btns[0].className === 'nb next', btns[0]);
@@ -205,7 +205,7 @@ try {
   S.showNewGameFlow({ prepareQueries: () => Promise.reject(new Error(MALICIOUS)), onStart: () => {}, onCancel: () => {} });
   await sleep(50);
   const xp = root().querySelector('section[role="alert"] > p');
-  check('komunikat błędu z HTML: dosłowny textContent', xp.textContent === 'Nie udało się odczytać danych startowych z Rust: ' + MALICIOUS, snap(xp));
+  check('komunikat błędu z HTML: dosłowny textContent', xp.textContent === 'Nie udało się odczytać danych startowych z silnika: ' + MALICIOUS, snap(xp));
   check('komunikat błędu z HTML: brak elementów potomnych', xp.children.length === 0 && root().querySelector('section[role="alert"] b') === null, xp.innerHTML);
 
   // 2) krok 4 z ustawieniem niedostępnym przy Starcie Rust + krok 5 z komunikatami
@@ -220,7 +220,7 @@ try {
   // ustawienia nieobsługiwane mogą być w modalu zaawansowanych — otwórz, jeśli brak w głównej siatce
   let allNotes = notes;
   if (allNotes.length === 0) { await click('.btn-adv'); allNotes = [...document.querySelectorAll('.civ-newgame p.v2-query-warning[role="note"]')].map(snap); report.unsupportedNotes = allNotes; await click('.adv-close'); }
-  check('notatka niedostępnego ustawienia: klasa v2-query-warning + tekst', allNotes.length > 0 && allNotes.every((n) => n.className === 'v2-query-warning' && n.textContent.startsWith('Niedostępne przy Starcie Rust: ')), allNotes);
+  check('notatka niedostępnego ustawienia: klasa v2-query-warning + tekst', allNotes.length > 0 && allNotes.every((n) => n.className === 'v2-query-warning' && n.textContent.startsWith('Niedostępne w tej wersji: ')), allNotes);
   const disabledArrows = [...document.querySelectorAll('.civ-newgame .srow button.arr, .civ-newgame .adv-row button.arr')].filter((b) => b.disabled).length;
   report.disabledArrows = disabledArrows;
   check('strzałki niedostępnych ustawień disabled', disabledArrows > 0 || allNotes.length === 0, disabledArrows);
@@ -229,9 +229,9 @@ try {
   if (nav) { nav.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await sleep(20); }
   const warn = [...document.querySelectorAll('.civ-newgame p.v2-query-warning:not([role="note"])')].map(snap);
   const errP = snap(document.querySelector('.civ-newgame p.v2-query-error'));
-  const startBtn = [...document.querySelectorAll('.civ-newgame button')].find((b) => /Start zablokowany|Utwórz sesję w Rust/.test(b.textContent));
+  const startBtn = [...document.querySelectorAll('.civ-newgame button')].find((b) => /Start zablokowany|Utwórz grę/.test(b.textContent));
   report.step5 = { warn, errP, startBtn: snap(startBtn) };
-  check('krok 5: ostrzeżenie „Podgląd startu niedostępny…”', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.'), warn);
+  check('krok 5: ostrzeżenie „Podgląd startu niedostępny…”', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Podgląd startu niedostępny w tej wersji gry.'), warn);
   check('krok 5: startNotice jako tekst', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Uwaga <b>x</b>&amp; startNotice' && w.children === 0), warn);
   check('krok 5: startBlockedReason jako tekst, role=alert', errP && errP.className === 'v2-query-error' && errP.textContent === 'Powód <b>x</b>&amp; blokady' && errP.children === 0 && errP.role === 'alert', errP);
   check('krok 5: przycisk „Start zablokowany”, type=button, disabled, klasa ≠ tekst', startBtn && startBtn.textContent === 'Start zablokowany' && startBtn.type === 'button' && startBtn.disabled === true && startBtn.className === 'nb next', snap(startBtn));
