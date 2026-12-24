@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../../tools/dom-harness/build.mjs';
+import { NOBODY_KNOWN } from '../diploList.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'map-window-keys-'));
@@ -85,7 +86,8 @@ async function engineCommand({ requestId, contractVersion, command }) {
   } else if (command.kind === 'save_game') extra.saveGame = JSON.stringify({ turn: rust.turn });
   else if (command.kind === 'load_game') {
     Object.assign(rust, { generation: rust.generation + 1, turn: JSON.parse(command.save).turn, selected: null });
-  } else assert.equal(command.kind, 'get_state');
+  } else if (command.kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
+  else assert.equal(command.kind, 'get_state');
   const response = { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
   await rust.hold[command.kind];
   return response;

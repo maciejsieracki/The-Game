@@ -41,3 +41,15 @@ export const civNameDisplay = (tryT: TryTranslate, civPl: string): string => dat
 
 /** City-state suffix of an owner label (`etykieta_miasto_panstwo` in display-names-params.json, PL value); key `data-city-state`. */
 export const cityStateDisplay = (tryT: TryTranslate, suffixPl: string): string => dataText(tryT, 'data-city-state', suffixPl);
+
+/**
+ * Key of a unit type name: `typeId` is the units.json `Jednostka` value (PL display name), key `data-unit-<slug>`.
+ * The typeId itself stays the engine value (sent to the engine, used as icon and miniature key).
+ */
+export const unitTypeKey = (typeId: string): string => `data-unit-${dataSlug(typeId)}`;
+
+/**
+ * Unit type name in the UI language: army list, hex panel and city attack window (D5 lista-armii). Without a key
+ * (PL, or a type unknown to the locale) the typeId is returned unchanged (K4).
+ */
+export const unitTypeDisplay = (tryT: TryTranslate, typeId: string): string => dataText(tryT, unitTypeKey(typeId), typeId);
