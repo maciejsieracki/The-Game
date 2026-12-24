@@ -53,6 +53,9 @@ const UNITS = [
   { id: 1, ownerId: 1, hex: HOME, inGarnizon: true },
   { id: 2, ownerId: 1, hex: HOME, inGarnizon: true },
   { id: 3, ownerId: 1, hex: { q: 120, r: 60 }, inGarnizon: false },
+  // On the hex of Rzym but not in the garrison, and a foreign unit in the garrison flag: neither counts.
+  { id: 4, ownerId: 1, hex: HOME, inGarnizon: false },
+  { id: 5, ownerId: 2, hex: HOME, inGarnizon: true },
 ];
 const rust = {
   generation: 0, turn: 1, cities: CITIES, calls: [], inputs: [], listeners: new Map(), hold: {}, refuse: null,
@@ -153,6 +156,9 @@ const rows = () => $$('.civ-city-list-hud.open .sl-item');
 const nameIn = (row) => row.querySelector('.sl-name').textContent;
 const row = (name) => rows().find((r) => nameIn(r) === name);
 const session = () => ({ sessionGeneration: rust.generation });
+const press = (key, code = key, target = W.document.activeElement ?? W.document.body) => target.dispatchEvent(
+  new W.KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }),
+);
 async function rebuilt(action) {
   const before = $('#app > section');
   action();
@@ -221,6 +227,60 @@ test('a press on a row closes the list and opens the city panel of that city', a
   row('Ostia').click();
   await until('the panel of the city is read', () => rust.calls.includes('get_city_panel'));
   assert.equal(list(), null, 'the list closes, as in the web (dismissMapOverlayModes)');
+  // The army list cannot be open while the city list is (see the test below), so this is a guard, not a proof of
+  // `hideLists` in `openCity`: removing that call changes nothing observable.
+  assert.equal(armies(), null, 'the army list is closed too');
+});
+
+test('the end of the turn with N: the open list is read again and shows the new values, and stays open', async () => {
+  await start();
+  await open();
+  CITIES[0].population = 4;
+  try {
+    const { calls } = await effect(() => press('n', 'KeyN', W.document.body));
+    assert.ok(calls.includes('advance_turn'), 'the turn ends');
+    await until('the new population', () => row('Rzym') && /4 mieszk\./.test(row('Rzym').textContent));
+    assert.ok(list(), 'the list stays open over the end of the turn');
+    assert.equal(medallion().classList.contains('on'), true);
+  } finally {
+    CITIES[0].population = 3;
+  }
+});
+
+test('a load closes the list; the loaded game shows no list of the old one', async () => {
+  const button = (text) => $$('button').find((b) => b.textContent === text);
+  await start();
+  await effect(() => button('Zapisz grę').click()); // i18n-allow: text of a game button (Polish UI)
+  await open();
+  await rebuilt(() => button('Wczytaj grę').click()); // i18n-allow: text of a game button (Polish UI)
+  assert.equal(list(), null, 'the load');
+  assert.ok(!medallion().classList.contains('on'), 'the medallion of the new view');
+  await open();
+  assert.equal(rows().length, 2, 'the list of the loaded game is read on opening');
+  await effect(() => medallion().click());
+});
+
+test('a new game that did not start: no list on the error screen, and none in the wizard', async () => {
+  await start();
+  await open();
+  const { error } = console;
+  console.error = () => {};
+  rust.refuse = 'create_session';
+  try {
+    void globalThis.__flowConfig.onStart({ civId: 'rzymianie' });
+    await until('error screen', () => $('#app > .civ-newgame-error'));
+  } finally {
+    Object.assign(rust, { refuse: null });
+    console.error = error;
+  }
+  assert.equal(list(), null, 'the error screen');
+  assert.equal(armies(), null, 'the error screen: no army list');
+  globalThis.__flowConfig = null;
+  $$('button').find((b) => b.textContent === 'Wróć do kreatora').click(); // i18n-allow: text of a wizard button (Polish UI)
+  await until('wizard', () => globalThis.__flowConfig);
+  assert.equal(list(), null, 'the wizard');
+  await newGame();
+  assert.equal(list(), null, 'the new game starts without the list');
 });
 
 test('the army list and the diplomacy list are never open together with the city list', async () => {
