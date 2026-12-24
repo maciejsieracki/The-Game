@@ -1,0 +1,128 @@
+// Tests for the dom-harness CI guard (tools/check-dom-harness-ci.mjs). Run: node --test tools/check-dom-harness-ci.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { checkDomHarnessCi, loadRepoInputs } from './check-dom-harness-ci.mjs';
+
+const REASON = 'Synthetic test entry: not wired into CI by this fixture.';
+
+/** Builds a synthetic input; `files` maps harness file names to their source text. */
+function fixture({ files, scripts = {}, workflows = [], exceptions = {} }) {
+  return {
+    harnessFiles: Object.keys(files),
+    readHarness: (name) => files[name] ?? '',
+    scripts,
+    workflowTexts: workflows,
+    exceptions,
+  };
+}
+
+test('real repo: every run-*.mjs is run by CI or has a reasoned entry', () => {
+  const result = checkDomHarnessCi(loadRepoInputs());
+  assert.deepEqual(result.errors, []);
+});
+
+test('real repo: the Start Rust path harness is wired into CI through an npm script', () => {
+  const result = checkDomHarnessCi(loadRepoInputs());
+  assert.ok(result.covered.includes('run-newgame-rust-path.mjs'));
+  assert.ok(!result.uncovered.includes('run-newgame-rust-path.mjs'));
+});
+
+test('unlisted runner that CI does not run is an error', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '', 'run-b.mjs': '' },
+    scripts: { a: 'node tools/dom-harness/run-a.mjs' },
+    workflows: ['run: npm run a'],
+  }));
+  assert.deepEqual(result.uncovered, ['run-b.mjs']);
+  assert.equal(result.errors.length, 1);
+  assert.match(result.errors[0], /run-b\.mjs/);
+});
+
+test('uncovered runner with a reasoned entry passes', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '', 'run-b.mjs': '' },
+    scripts: { a: 'node tools/dom-harness/run-a.mjs' },
+    workflows: ['run: npm run a'],
+    exceptions: { 'run-b.mjs': REASON },
+  }));
+  assert.deepEqual(result.errors, []);
+});
+
+test('entry for a runner that CI already runs is stale and an error', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '' },
+    scripts: { a: 'node tools/dom-harness/run-a.mjs' },
+    workflows: ['run: npm run a'],
+    exceptions: { 'run-a.mjs': REASON },
+  }));
+  assert.equal(result.errors.length, 1);
+  assert.match(result.errors[0], /nieaktualny/);
+});
+
+test('entry for a file that does not exist is an error', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: {},
+    exceptions: { 'run-gone.mjs': REASON },
+  }));
+  assert.equal(result.errors.length, 1);
+  assert.match(result.errors[0], /nieistniejącego pliku/);
+});
+
+test('entry without a real reason is an error', () => {
+  for (const reason of ['', '   ', 'too short']) {
+    const result = checkDomHarnessCi(fixture({
+      files: { 'run-b.mjs': '' },
+      exceptions: { 'run-b.mjs': reason },
+    }));
+    assert.ok(result.errors.some((e) => /bez uzasadnienia/.test(e)), `reason ${JSON.stringify(reason)} must be rejected`);
+  }
+});
+
+test('npm script not invoked by a workflow does not count as CI coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: { 'run-a.mjs': '' },
+    scripts: { a: 'node tools/dom-harness/run-a.mjs' },
+    workflows: ['run: npm run other'],
+    exceptions: {},
+  }));
+  assert.deepEqual(result.uncovered, ['run-a.mjs']);
+  assert.equal(result.errors.length, 1);
+});
+
+test('a runner spawned by a covered runner (quoted file name) is covered', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: {
+      'run-top.mjs': "spawn(process.execPath, [join(dir, 'run-child.mjs')]);",
+      'run-child.mjs': '',
+    },
+    scripts: { top: 'node tools/dom-harness/run-top.mjs' },
+    workflows: ['run: npm run top'],
+  }));
+  assert.deepEqual(result.uncovered, []);
+  assert.deepEqual(result.errors, []);
+});
+
+test('an unquoted mention in a comment does not count as coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: {
+      'run-top.mjs': '// compare with run-doc.mjs (see the header)\n',
+      'run-doc.mjs': '',
+    },
+    scripts: { top: 'node tools/dom-harness/run-top.mjs' },
+    workflows: ['run: npm run top'],
+  }));
+  assert.deepEqual(result.uncovered, ['run-doc.mjs']);
+});
+
+test('an imported helper is followed; a runner that only the helper mentions in a comment is not', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: {
+      'run-top.mjs': "import { x } from './helper.mjs';",
+      'helper.mjs': '// doc: run-doc.mjs is described elsewhere\n',
+      'run-doc.mjs': '',
+    },
+    scripts: { top: 'node tools/dom-harness/run-top.mjs' },
+    workflows: ['run: npm run top'],
+  }));
+  assert.deepEqual(result.uncovered, ['run-doc.mjs']);
+});
