@@ -215,8 +215,8 @@ const MUTATIONS = [
     title: 'blokada nie zdejmowana przy anulowaniu kreatora (main.ts: onCancel bez startLock.unlock())',
     check: 'behaviour',
     file: 'src/main.ts',
-    from: '          startLock.unlock();\n          newGame.disabled = false;\n',
-    to: '          newGame.disabled = false;\n',
+    from: '          closeWizard();\n          newGame.disabled = false;\n',
+    to: '          flow?.hideNewGameFlow();\n          flow = null;\n          newGame.disabled = false;\n',
   },
   {
     id: 'M25',
