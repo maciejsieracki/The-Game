@@ -1,6 +1,8 @@
-// Regenerates key-layouts.json from frontend-v2/public/map3d/input.js:
+// Regenerates key-layouts.json from frontend-v2/public/map3d/input.js and frontend-v2/src/controller/cameraKeys.ts:
 //   node src/gpu3d/testdata/gen-key-layouts.cjs > src/gpu3d/testdata/key-layouts.json
 // `sent` = every payload of the real script for a DOM event with the `key` and `code` a browser gives on that layout.
+// `main` = what the real cameraKeys.ts sends when the `main` window has the focus instead; the web is one page, so the
+// result is the same.
 // `battle` / `map` = pan [right, down] while the keys stand as after the event: web battleScene.ts:10814-10834 (by
 // `code`) and render/camera.ts:222-281 (by `key`) @07d2fbd72. `zoom` = steps of battleScene.ts:10802-10811 (+1 out),
 // `acts` = battle keys (:10869-10925). `webBattle` / `webMap` = the web, where the port differs on purpose.
@@ -11,6 +13,25 @@ const src = fs.readFileSync(path.join(__dirname, '../../../frontend-v2/public/ma
 const sandbox = { module: { exports: {} } };
 vm.runInNewContext(src, sandbox);
 const { toWindowInput, toMainCopy } = sandbox.module.exports;
+
+const front = path.join(__dirname, '../../../frontend-v2');
+const { buildSync } = require(path.join(front, 'node_modules/esbuild'));
+const [{ text: cameraKeys }] = buildSync({
+  entryPoints: [path.join(front, 'src/controller/cameraKeys.ts')], bundle: true, format: 'cjs', write: false,
+}).outputFiles;
+/** cameraKeys.ts attached to a new page: DOM event -> payloads. */
+function mainPage() {
+  const listeners = {};
+  const page = { module: { exports: {} }, Element: class {}, window: { addEventListener: (type, fn) => { listeners[type] = fn; } } };
+  vm.runInNewContext(cameraKeys, page);
+  let sent = [];
+  page.module.exports.attachCameraKeys({ invoke: async (_, { input }) => { sent.push(input); } }, () => true);
+  return (event, dom) => {
+    sent = [];
+    listeners[event]({ target: null, ...dom });
+    return sent;
+  };
+}
 
 const NONE = [0, 0];
 const L = [-1, 0];
@@ -70,6 +91,9 @@ const cases = [
     { ...up('w', 'KeyW'), note: 'the web map needs a second release' },
     down('d', 'KeyD', R, R), down('в', 'KeyD', R, R, REPEAT), up('в', 'KeyD', NONE, NONE, { webMap: R }), up('d', 'KeyD'),
   ]],
+  ['layout switched while a letter of the map is held', [
+    down('w', 'Comma', NONE, U), up('б', 'Comma', NONE, NONE, { webMap: U }), { ...up('w', 'Comma'), note: 'the web map needs a second release' },
+  ]],
   ['AltGr pressed while the key is held', [
     down('a', 'KeyA', L, L), down('ą', 'KeyA', L, L, { dom: { ctrlKey: true, altKey: true, repeat: true } }),
     up('ą', 'KeyA', NONE, NONE, { ...ALT_GR, webMap: L }), up('a', 'KeyA'),
@@ -98,10 +122,11 @@ const cases = [
 ];
 
 const out = cases.map(([name, steps]) => {
+  const main = mainPage();
   const lines = steps.map((s) => {
     const sent = [toWindowInput(s.event, s.dom, 1), toMainCopy(s.event, s.dom)].filter((p) => p);
     const { event, dom, ...rest } = s;
-    return '    ' + JSON.stringify({ event, dom, sent, ...rest });
+    return '    ' + JSON.stringify({ event, dom, sent, main: main(event, dom), ...rest });
   });
   return `  {"name": ${JSON.stringify(name)}, "steps": [\n${lines.join(',\n')}\n  ]}`;
 });

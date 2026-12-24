@@ -13,6 +13,11 @@
 //! them. An arrow goes from tile to tile there and pans the map as well, so
 //! the page sends it twice: as a camera key and as a [`MapKey`].
 //!
+//! While the city panel is open, left, right, comma and period change the city
+//! (web `cityUxFrame.ts:131-146`), also under a battle. The arrows are the copy
+//! above; comma and period come as the payload of the cameras, which do not use
+//! them, and go to `main` instead.
+//!
 //! The event leaves the command handler, not the render thread: a key pressed
 //! while a turn is ending reaches `main` before its end of turn is over and is
 //! refused there. The render thread only reports what `main` cannot see (an
@@ -20,6 +25,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::camera::{KeyEvent, WindowInput};
 use super::runtime::LoopStats;
 use super::WINDOW_LABEL;
 
@@ -32,6 +38,9 @@ pub struct MapKey {
     key: String,
     code: String,
     repeat: bool,
+    /// Comma or period: does nothing in `main` but change the city.
+    #[serde(skip)]
+    panel_only: bool,
 }
 
 impl MapKey {
@@ -40,15 +49,45 @@ impl MapKey {
     /// Enter and the second payload of an arrow.
     #[must_use]
     pub fn from_payload(sender: &str, input: &serde_json::Value) -> Option<Self> {
-        if sender != WINDOW_LABEL || input["kind"] != "keyDown" {
+        if sender != WINDOW_LABEL {
             return None;
         }
-        Self::deserialize(input).ok()
+        if input["kind"] == "keyDown" {
+            if let Ok(key) = Self::deserialize(input) {
+                return Some(key);
+            }
+        }
+        // Comma and period: a camera payload that no camera uses. One that is
+        // also a key of a camera (Dvorak: `,` at `KeyW`, `w` at `Comma`) stays
+        // with the render thread, which asks `city_panel_takes`.
+        let input = WindowInput::deserialize(input).ok()?;
+        let KeyEvent { key, code, .. } = input
+            .key_event()
+            .filter(|e| e.switches_city() && !input.is_main_key())?;
+        Some(Self {
+            key: key.to_owned(),
+            code: code.to_owned(),
+            // Not in the payload; the panel does not read it.
+            repeat: false,
+            panel_only: true,
+        })
+    }
+
+    /// Whether the open city panel changes the city with this key.
+    fn switches_city(&self) -> bool {
+        KeyEvent {
+            down: true,
+            key: &self.key,
+            code: &self.code,
+        }
+        .switches_city()
     }
 
     /// Hands the key to `emit(event, key)` unless the web would ignore it: a
-    /// battle covers the map (`isWorldMapUnitMode`, `main.ts:6733`), or Space
-    /// while a unit moves (`isAnimating`, `:43936`).
+    /// battle covers the map (`isWorldMapUnitMode`, `main.ts:6733`), Space
+    /// while a unit moves (`isAnimating`, `:43936`), or comma and period without
+    /// the city panel. A key of the open city panel passes: its listener asks
+    /// about no battle.
     ///
     /// # Errors
     ///
@@ -59,7 +98,12 @@ impl MapKey {
         emit: impl FnOnce(&str, Self) -> Result<(), E>,
     ) -> Result<(), E> {
         let space = self.code == "Space" || self.key == " ";
-        if guards.battle_open || (space && guards.gliding) {
+        let stopped = if guards.city_panel_open && self.switches_city() {
+            false
+        } else {
+            guards.battle_open || (space && guards.gliding) || self.panel_only
+        };
+        if stopped {
             return Ok(());
         }
         emit(KEY_EVENT, self)
@@ -191,6 +235,36 @@ mod tests {
             seen.extend(step.effect.clone());
         }
         assert_eq!(Vec::from_iter(seen), ["endTurn", "escape", "space"]);
+    }
+
+    /// Comma and period go to `main` only for the open panel, and a key with
+    /// another job keeps it (web `main.ts:44027`: N by `key`).
+    #[test]
+    fn comma_and_period_are_keys_of_the_open_panel_only() {
+        let panel = LoopStats {
+            city_panel_open: true,
+            ..Default::default()
+        };
+        let closed = LoopStats::default();
+        for kind in ["codeDown", "codeUp"] {
+            for (key, code) in [(",", "Comma"), (".", "Period"), ("б", "Comma")] {
+                let sent = serde_json::json!({ "kind": kind, "key": key, "code": code });
+                let event = serde_json::json!({ "key": key, "code": code, "repeat": false });
+                let down = kind == "codeDown";
+                let want = down.then(|| (KEY_EVENT.to_owned(), event));
+                let (to_main, inputs) = call(WINDOW_LABEL, &sent, &panel);
+                assert_eq!((to_main, inputs.len()), (want, usize::from(!down)));
+                let (to_main, inputs) = call(WINDOW_LABEL, &sent, &closed);
+                assert_eq!((to_main, inputs.len()), (None, usize::from(!down)));
+            }
+        }
+        let n =
+            serde_json::json!({ "kind": "keyDown", "key": "n", "code": "Period", "repeat": false });
+        assert!(call(WINDOW_LABEL, &n, &closed).0.is_some());
+        assert_eq!(MapKey::from_payload(UI_WINDOW_LABEL, &n), None);
+        // The dot of the numpad has the `key` of the panel.
+        let dot = serde_json::json!({ "kind": "codeDown", "key": ".", "code": "NumpadDecimal" });
+        assert!(call(WINDOW_LABEL, &dot, &panel).0.is_some());
     }
 
     /// The battle guard is for the game keys only: the camera keys go on to the
