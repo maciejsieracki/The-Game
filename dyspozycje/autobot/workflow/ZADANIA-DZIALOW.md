@@ -201,7 +201,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 14. MAPA-ZLOTA-SEEDY — test złotych map: 5 seedów × 3 rozmiary — hash mapy = web.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 2) na wip 2bd7c4077, -fc rust-port-wip/claude-d4-mapa-zlota-seedy-fc@546196a29
 15. WYDAJNOSC-GEN — [OPUS/low] czas generacji 168x120 vs web, regresje → przyczyna. Główny cel: przyczyna skoku czasu przy 60–80% lądu na kontynentach (z pomiaru poz. 26: Malenki do ok. 20 min, przy 20–50% lądu 2–5 s); web zmierzyć na tych samych ustawieniach, żeby rozstrzygnąć: parytet czy błąd portu. Kolejność: zaraz po poz. 7 i 25.
 16. PLAN-P6-25 — aktualizacja numerów linii tabeli mapgen w planie (dokument).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) na wip 2bd7c4077, -fc rust-port-wip/claude-d4-plan-p6-25-fc@7e79a51c4
-17. KONTYNENTY-WYSPY — [OPUS/low] tryby lądu (landFraction/worldDensity) — porównanie z webem dla skrajnych wartości.  ▶ W TOKU 2026-12-24 04:32 UTC R-CLAUDE-D4-KONTYNENTY-WYSPY-20261224
+17. KONTYNENTY-WYSPY — [OPUS/low] tryby lądu (landFraction/worldDensity) — porównanie z webem dla skrajnych wartości.  ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (runda 1) -fc rust-port-wip/claude-d4-kontynenty-wyspy-fc@515a41125
 18. BIOMY-KLIMAT — [OPUS/low] rozkład biomów/klimatu vs web (statystyka na seedach).  ▶ W TOKU 2026-12-24 06:53 UTC R-CLAUDE-D4-BIOMY-KLIMAT-20261224
 19. ZLOZA-ROZKLAD — [OPUS/low] rozkład złóż vs web (statystyka na seedach).  ▶ W TOKU 2026-12-24 10:23 UTC R-CLAUDE-D4-ZLOZA-ROZKLAD-20261224
 20. RAPORT-PARYTET-MAPGEN — [OPUS/low] końcowy raport parytetu generatora (tabela modułów, seedy, hash).
