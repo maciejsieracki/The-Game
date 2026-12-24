@@ -973,7 +973,7 @@ fn eliminating_the_besieger_drops_its_siege_locks() {
     add_besiegers(&mut state, 3, "Włócznik", None);
     scan_auto_sieges_after_ai_turn(&mut state);
     assert_eq!(locked(&state), 3);
-    let result = eliminate_owner(&mut state, &mut Vec::new(), 2);
+    let result = eliminate_owner(&mut state, &mut Vec::new(), 2).expect("eliminacja");
     assert_eq!(result.usuniete_jednostki, 3);
     assert!(state.oblega_city_by_unit.is_empty());
 }

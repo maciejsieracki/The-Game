@@ -362,7 +362,7 @@ fn eliminacja_usuwa_wpisy_economy_units_u_zrodla() {
         });
         st.economy.units.insert(id, PlayableReplaceUnit::default());
     }
-    eliminate_owner(&mut st, &mut Vec::new(), 101);
+    eliminate_owner(&mut st, &mut Vec::new(), 101).expect("eliminacja");
     assert_eq!(
         st.economy.units.keys().copied().collect::<Vec<_>>(),
         vec![7101]

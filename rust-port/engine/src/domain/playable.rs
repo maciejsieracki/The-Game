@@ -25,6 +25,7 @@ use super::diplomacy::RelationStatus;
 use super::diplomacy_aggressor::AggressorEngineState;
 use super::diplomacy_player_war::declare_war_by_player;
 use super::diplomacy_truce_flow::TruceDiplomacy;
+use super::eliminacja::read_eliminated;
 use super::map_snapshot::RiverPoint;
 use super::mapgen::cluster_mass::{start_reveal_radius_for_difficulty, StartDifficulty};
 use super::negotiation_prune::{prune_invalid, prune_tribute_between, NegotiationWorld};
@@ -2337,6 +2338,11 @@ impl PlayableGame {
         let mut next = self.state.clone();
         match siege_battle_apply::finish(&mut next, battle) {
             Ok(payload) => {
+                // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2, K4): zdobycie miasta zmienia widzenie i
+                // wlasciciela miasta; web `refreshMapAfterCityCapture` (`main.ts:36280`) -> `refreshFog` -> kontakty.
+                if let Err(error) = refresh_discovered(&mut next, &self.fog) {
+                    return Err(SiegeBattleError::Producer(error));
+                }
                 self.state = next;
                 // Zdobycie miasta w szturmie zmienia wlasciciela: etykiety wlascicieli (obrona r2).
                 self.state.refresh_owner_labels();
@@ -2754,7 +2760,7 @@ impl PlayableGame {
         match self.state.players.iter().find(|p| p.id == target_id) {
             None => {
                 return Err(PlayerWarError::Rejected(format!(
-                    "nieznany wlasciciel {target} (barbarzynca i wyeliminowany nie istnieja w PlayableState)"
+                    "nieznany wlasciciel {target} (barbarzynca nie istnieje w PlayableState)"
                 )))
             }
             Some(player) if player.is_human => {
@@ -2918,10 +2924,14 @@ impl PlayableGame {
                 .is_some_and(|r| r.status == RelationStatus::War)
         };
         let is_city_state = |owner: i64| city_states.contains(&owner);
+        // Web `eliminatedOwners` (trwaly zbior w sejwie, `eliminacja.rs`); wyeliminowany zostaje w `state.players`.
+        let eliminated = read_eliminated(&self.state.war.opaque).map_err(to_rejected)?;
+        let is_eliminated = |owner: i64| eliminated.contains(&owner);
         prune_invalid(
             &mut self.state.war.opaque,
             &NegotiationWorld {
                 turn,
+                is_eliminated: &is_eliminated,
                 is_at_war: &is_at_war,
                 is_city_state: &is_city_state,
             },

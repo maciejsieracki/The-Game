@@ -68,7 +68,9 @@ const ERA_PREFIXES: [&str; 3] = ["stone", "bronze", "iron"];
 
 /// Klucze `meta` bez typu Rust w tej partii; wartosc zachowywana jako surowy JSON.
 /// Web: `main.ts:37020-37051` (pola wojenne), `main.ts:36912-36914` (oblezenie).
-pub const OPAQUE_WAR_META_KEYS: [&str; 9] = [
+pub const OPAQUE_WAR_META_KEYS: [&str; 10] = [
+    // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224 (r2): trwaly zbior wyeliminowanych (web `eliminatedOwners`).
+    "eliminatedOwners",
     "regularWarCapturedByPairKey",
     "aiAiPeaceRequestByPairKey",
     "warWearinessByPairKey",

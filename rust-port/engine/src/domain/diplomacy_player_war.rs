@@ -14,11 +14,12 @@
 //!   (d) `zarejestrujWypowiedzenie(ME, turn, przyczynaWypowiedzenia({zlamanieRozejmu, casusBelliAktywny}))`
 //!       (`main.ts:13177`).
 //!
-//! Poza zakresem tego modulu (BRAK / NIE_ZMIERZONO, patrz raport): `applyAllianceObligationsOnWar` (`main.ts:13170`),
-//! `diplomacyLayerForOwner` + `playerDiplomacyActionAllowed` (`main.ts:13158-13163`), `pruneTributeNegotiationsBetween`,
-//! `recordWarDeclarationEvent`, `pruneInvalidNegotiations` (`main.ts:13178-13181`), `recordDiploFactor` (tracking
+//! Poza zakresem tego modulu (zrealizowane w `playable.rs` `declare_war_steps`, nie tutaj): `applyAllianceObligationsOnWar`
+//! (`main.ts:13170`, krok (b') przez `after_treaties`), `diplomacyLayerForOwner` + `playerDiplomacyActionAllowed`
+//! (`main.ts:13158-13163`, odmowy kontaktu), `pruneTributeNegotiationsBetween` (`main.ts:13179`), `recordWarDeclarationEvent`
+//! (karta), `pruneInvalidNegotiations` (`main.ts:13181`). Poza zakresem portu: `recordDiploFactor` (tracking
 //! zaufania/respektu), hinty i UI. Guard pokoju (`isPeaceLockedBetween`, `main.ts:13153`) przyjmowany jako wejscie
-//! `peace_locked` od wolajacego (wyliczenie po stronie wolajacego).
+//! `peace_locked` od wolajacego (wyliczenie po stronie wolajacego: `playable.rs`, `facts.peace_locked`).
 //!
 //! ZALOZENIA (adaptacja typow, logika bez zmian):
 //! - Kara N2 i P4 ida do `CredibilityRegistry` (kanoniczny rejestr wiarygodnosci, `wiarygodnoscZdarzeniaByOwner`),

@@ -9,8 +9,12 @@
 //! Tabela zyje w `war.opaque["negotiationTable"]` (klucz web, `war_turn_state.rs`) jako surowa tablica
 //! obiektow w ksztalcie webu (`PendingNegotiation`, camelCase). Brak klucza = pusta tabela; zly ksztalt = blad.
 //!
-//! Zakres: wyeliminowani nie istnieja w `PlayableState` (fakty `false`, jak w `turn_war_pipeline.rs`), a
-//! przynaleznosc do miast-panstw jest przyblizona przez `start_plan` (zob. `is_city_state` w wywolaniu).
+//! Fakt `eliminated` (web `proposerEliminated || responderEliminated`, `main.ts:20590-20591`) pochodzi z trwalego
+//! zbioru `war.opaque["eliminatedOwners"]` (`eliminacja.rs`), a NIE z obecnosci wlasciciela w `PlayableState`
+//! (wyeliminowany zostaje w `state.players`). Przynaleznosc do miast-panstw: przyblizona przez `start_plan`
+//! (`simplified_diplomacy_owners` + `typ_city_copy_owners`); web `isOwnerClusterCityState` dodatkowo sprawdza
+//! `startCityState` miast, a port nie niesie tego pola w stanie sesji (zob. `ai_turn_profile.rs`). Zakres
+//! przyblizenia: `is_city_state` w `playable.rs` (`declare_war_steps`).
 
 use serde_json::{Map, Value};
 
@@ -45,6 +49,8 @@ pub struct PrunedNegotiation {
 /// Swiat, z ktorego liczona jest wazność wpisu (web `NegotiationWorldCtx`).
 pub struct NegotiationWorld<'a> {
     pub turn: f64,
+    /// Web `eliminatedOwners.has(...)` dla proposera/respondera (`proposerEliminated`, `responderEliminated`).
+    pub is_eliminated: &'a dyn Fn(i64) -> bool,
     /// Web `getDiploRelation(proposer, responder).status === 'wojna'`.
     pub is_at_war: &'a dyn Fn(i64, i64) -> bool,
     /// Web `isOwnerClusterCityState` (przyblizenie: patrz naglowek modulu).
@@ -106,7 +112,7 @@ pub fn prune_tribute_between(
     Ok(removed)
 }
 
-/// Web `negotiationStillValid` (bez `eliminated`, ktore w porcie nie istnieje). Kolejnosc regul jak w webie.
+/// Web `negotiationStillValid` (`diplomacy-proposals.ts:2669`). Kolejnosc regul jak w webie: najpierw eliminacja.
 fn still_valid_reason(
     entry: &Value,
     world: &NegotiationWorld<'_>,
@@ -121,6 +127,11 @@ fn still_valid_reason(
     let city_state = (world.is_city_state)(proposer) || (world.is_city_state)(responder);
     let at_war = (world.is_at_war)(proposer, responder);
     let tribute = TRIBUTE_PROPOSAL_ACTIONS.contains(&action);
+    if (world.is_eliminated)(proposer) || (world.is_eliminated)(responder) {
+        return Ok(Some(
+            "Jedna ze stron została wyeliminowana z gry — propozycja wygasła",
+        ));
+    }
     if world.turn > expires {
         return Ok(Some("Propozycja wygasła — brak odpowiedzi w terminie"));
     }

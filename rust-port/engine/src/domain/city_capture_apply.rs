@@ -790,7 +790,9 @@ fn capital_plunder(
         if old_owner != HUMAN_OWNER_ID {
             // ZMA-DL-7 naprawione u źródła (#354 B): `eliminate_owner` kasuje także wpisy `economy.units` jednostek
             // ofiary (pin `disbandOwnerUnits` usuwa obiekt jednostki w całości) — adapter z obrony r1 (N1) zbędny.
-            eliminate_owner(state, &mut Vec::new(), old_owner);
+            // Trwaly zbior `eliminatedOwners` jest w `war.opaque` (`eliminacja.rs`); zly ksztalt sejwu = blad kroku.
+            eliminate_owner(state, &mut Vec::new(), old_owner)
+                .map_err(SiegeBattleError::Producer)?;
             // Adapter (D-ZMA-8): pin `eliminateOwner` kasuje `diplomacyPairMeta` par z właścicielem
             // (`main.ts:35405-35409`, `diploPairKeyHasOwner`); `WarTurnState::clear_eliminated_owner_war_state` dzieli
             // klucz po `_`, a stan zapisuje klucze `min-max` (`war_turn_declare::pair_key`) — wpisy usuwa tu adapter.

@@ -9,6 +9,10 @@
 //! - liczenie kontaktow z widzenia (web `computeDiplomaticContacts`, `gra/src/game/diplomacy-layers.ts:253`):
 //!   wlasciciele miast i jednostek na widocznych heksach, z pominieciem fotela `HUMAN_PLAYER_ID` (web
 //!   `playerOwnerId = 0`) i barbarzyncow (w `PlayableState` ich nie ma, wiec filtr jest pusty; zob. raport).
+//! - wyeliminowani: web `updateDiplomaticDiscovery` (`main.ts:22531`) nie dodaje wyeliminowanych, a `eliminateOwner`
+//!   (`main.ts:35396-35398`) usuwa ich z trwalych kontaktow. Port: `forget_discovered_owner` (wolane z
+//!   `eliminacja::eliminate_owner`) i pominiecie `eliminatedOwners` w `refresh_discovered`. Wlasciciel wyeliminowany
+//!   zostaje w `state.players` (jak w webie, gdzie nie jest kasowany z listy graczy), ale nie wraca do kontaktow.
 //!
 //! Kolejnosc krokow samego wypowiedzenia jest w `PlayableGame::declare_war` (`playable.rs`), a skladowe
 //! kroki (a)-(d) w `diplomacy_player_war.rs`.
@@ -19,6 +23,7 @@ use std::fmt;
 use serde_json::{Map, Value};
 
 use crate::domain::dto_bridge::fog_inputs_of;
+use crate::domain::eliminacja::read_eliminated;
 use crate::domain::playable::{PlayableFogSession, PlayableState};
 use crate::domain::playable_movement::{klucz_of, ruch_mapa_from_state};
 use crate::domain::terrain::visibility::fog_view::current_visible;
@@ -93,6 +98,45 @@ pub fn read_discovered(opaque: &Map<String, Value>, human: i64) -> Result<BTreeS
     Ok(out)
 }
 
+/// Usuwa wlasciciela `owner` z trwalych kontaktow KAZDEGO fotela (web `diplomaticallyDiscoveredOwnersByHuman`
+/// `.delete(ownerId)` po wszystkich wartosciach Mapy, `main.ts:35396-35398`). Wpisy fotelow zostaja (jak web: Set
+/// pusty). Zwraca liczbe usunietych kontaktow. Zly ksztalt sejwu = blad przed jakakolwiek zmiana.
+pub fn forget_discovered_owner(
+    opaque: &mut Map<String, Value>,
+    owner: i64,
+) -> Result<usize, String> {
+    let rows = match opaque.get(KEY_DISCOVERED_OWNERS) {
+        None => return Ok(0),
+        Some(Value::Array(rows)) => rows.clone(),
+        Some(_) => return Err(format!("{KEY_DISCOVERED_OWNERS}: oczekiwano tablicy")),
+    };
+    let mut removed = 0;
+    let mut out = Vec::with_capacity(rows.len());
+    for row in &rows {
+        let pair = row
+            .as_array()
+            .filter(|p| p.len() == 2)
+            .ok_or_else(|| format!("{KEY_DISCOVERED_OWNERS}: wpis nie jest [humanId, ownerIds]"))?;
+        let ids = pair[1]
+            .as_array()
+            .ok_or_else(|| format!("{KEY_DISCOVERED_OWNERS}: ownerIds nie jest tablica"))?;
+        let kept: Vec<Value> = ids
+            .iter()
+            .filter(|id| {
+                let is_owner = id.as_i64() == Some(owner);
+                removed += usize::from(is_owner);
+                !is_owner
+            })
+            .cloned()
+            .collect();
+        out.push(Value::Array(vec![pair[0].clone(), Value::Array(kept)]));
+    }
+    if removed > 0 {
+        opaque.insert(KEY_DISCOVERED_OWNERS.to_owned(), Value::Array(out));
+    }
+    Ok(removed)
+}
+
 /// Trwale dopisanie kontaktow do wpisu fotela `human` (suma zbiorow; web `Set.add`). Pozostale wpisy zachowane
 /// w kolejnosci. Zwraca `true`, gdy zmienila sie zawartosc sejwu.
 pub fn merge_discovered(
@@ -131,7 +175,8 @@ pub fn merge_discovered(
 /// Web `computeDiplomaticContacts(visible, cities, units)` dla fotela `seat` (`playerOwnerId = seat`,
 /// `gra/src/game/diplomacy-layers.ts:253-266`): wlasciciele miast i jednostek stojacych na widocznych heksach
 /// tego fotela. Widocznosc = web `currentVisible()` (`fog_view::current_visible`) z zasiegiem `seat`.
-/// Wlasciciel `seat` jest pomijany; barbarzyncow i wyeliminowanych `PlayableState` nie niesie (zob. raport).
+/// Wlasciciel `seat` jest pomijany; barbarzyncow `PlayableState` nie niesie. Wyeliminowani sa odfiltrowywani
+/// w [`refresh_discovered`] (web `if (!eliminatedOwners.has(oid))`, `main.ts:22531`).
 pub fn contacts_from_visibility(
     state: &PlayableState,
     fog: &PlayableFogSession,
@@ -166,9 +211,11 @@ pub fn refresh_discovered(
         .filter(|p| p.is_human)
         .map(|p| p.id)
         .collect();
+    let eliminated = read_eliminated(&state.war.opaque)?;
     let mut changed = false;
     for seat in seats {
-        let seen = contacts_from_visibility(state, fog, seat);
+        let mut seen = contacts_from_visibility(state, fog, seat);
+        seen.retain(|owner| !eliminated.contains(owner));
         changed |= merge_discovered(&mut state.war.opaque, seat.get() as i64, &seen)?;
     }
     Ok(changed)

@@ -23,12 +23,45 @@
 //!
 //! Wolanie z tur/walki: osobny temat (brak wpiecia tutaj).
 //!
-//! Wejscie `wyeliminowani` jest jawne (web `eliminatedOwners`): wolajacy trzyma zbior. Modul nie zapisuje stanu
-//! poza `state` i tym zbiorem.
+//! Trwaly zbior `eliminatedOwners` (R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224, poprawka r2): zapisywany w
+//! `war.opaque["eliminatedOwners"]` w ksztalcie webu (`Array.from(eliminatedOwners)`, `main.ts:37437`). Eliminacja
+//! dopisuje tam wlasciciela, usuwa go z trwalych kontaktow WSZYSTKICH ludzkich foteli (web `main.ts:35396-35398`,
+//! `diplomaticallyDiscoveredOwnersByHuman`) i sprzata wpisy `negotiationTable` dopiero przy nastepnym
+//! `pruneInvalidNegotiations` (jak web; zob. `negotiation_prune.rs`, fakt `eliminated` z tego zbioru).
+//! Wejscie `wyeliminowani` (argument) zachowuje dotychczasowa semantyke: wolajacy trzyma dodatkowy zbior.
+
+use serde_json::{Map, Value};
 
 use super::diplomacy::CivilizationPair;
 use super::ids::PlayerId;
 use super::playable::PlayableState;
+use super::player_war_session::forget_discovered_owner;
+
+/// Klucz `war.opaque` z trwalym zbiorem wyeliminowanych (web `eliminatedOwners`).
+pub const KEY_ELIMINATED_OWNERS: &str = "eliminatedOwners";
+
+/// Odczyt trwalego zbioru wyeliminowanych. Brak klucza = pusty zbior (stary sejw); zly ksztalt = blad.
+pub fn read_eliminated(opaque: &Map<String, Value>) -> Result<Vec<i64>, String> {
+    match opaque.get(KEY_ELIMINATED_OWNERS) {
+        None => Ok(Vec::new()),
+        Some(Value::Array(ids)) => ids
+            .iter()
+            .map(|id| {
+                id.as_i64()
+                    .ok_or_else(|| format!("{KEY_ELIMINATED_OWNERS}: wpis nie jest liczba"))
+            })
+            .collect(),
+        Some(_) => Err(format!("{KEY_ELIMINATED_OWNERS}: oczekiwano tablicy")),
+    }
+}
+
+/// Zapis trwalego zbioru (kolejnosc wstawiania, jak `Array.from` w webie).
+fn store_eliminated(opaque: &mut Map<String, Value>, ids: &[i64]) {
+    opaque.insert(
+        KEY_ELIMINATED_OWNERS.to_owned(),
+        Value::Array(ids.iter().map(|&id| Value::from(id)).collect()),
+    );
+}
 
 /// Wynik eliminacji: `pominieta` = wlasciciel 0 albo juz wyeliminowany (web: wczesny `return`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -45,18 +78,26 @@ fn owner_pid(owner_id: i64) -> Option<PlayerId> {
 }
 
 /// Web `eliminateOwner(ownerId)` (pin main.ts:35348) w zakresie opisanym w module.
+///
+/// Zwraca `Err` tylko przy zlym ksztalcie trwalego zbioru w sejwie (bez cichego pominiecia).
 pub fn eliminate_owner(
     state: &mut PlayableState,
     wyeliminowani: &mut Vec<i64>,
     owner_id: i64,
-) -> EliminacjaWynik {
-    if owner_id == 0 || wyeliminowani.contains(&owner_id) {
-        return EliminacjaWynik {
+) -> Result<EliminacjaWynik, String> {
+    let mut trwali = read_eliminated(&state.war.opaque)?;
+    if owner_id == 0 || wyeliminowani.contains(&owner_id) || trwali.contains(&owner_id) {
+        return Ok(EliminacjaWynik {
             pominieta: true,
             ..EliminacjaWynik::default()
-        };
+        });
     }
+    // Web `eliminateOwner` (`main.ts:35396-35398`): wlasciciel znika z trwalych kontaktow kazdego ludzkiego fotela.
+    // Walidacja sejwu (kontakty) przed jakakolwiek zmiana, zeby blad nie zostawil polowicznego stanu.
+    forget_discovered_owner(&mut state.war.opaque, owner_id)?;
     wyeliminowani.push(owner_id);
+    trwali.push(owner_id);
+    store_eliminated(&mut state.war.opaque, &trwali);
 
     let pid = owner_pid(owner_id);
     let jednostki_przed = state.units.len();
@@ -88,9 +129,9 @@ pub fn eliminate_owner(
         .retain(|para: &CivilizationPair, _| Some(para.first) != pid && Some(para.second) != pid);
     let usuniete_relacje = relacje_przed - state.war.diplomacy.relations.len();
 
-    EliminacjaWynik {
+    Ok(EliminacjaWynik {
         pominieta: false,
         usuniete_jednostki,
         usuniete_relacje,
-    }
+    })
 }

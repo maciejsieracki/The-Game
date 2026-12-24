@@ -14,10 +14,14 @@ use bridge::{BridgeErrorCode, BridgeRefusal, CivEngineAdapter, EngineCommand, En
 use civ_engine::domain::ai_diplomacy_turn::pair_key;
 use civ_engine::domain::credibility::{CredibilityEvent, CredibilityRegistry};
 use civ_engine::domain::diplomacy::{ActiveDeal, TreatyKind};
+use civ_engine::domain::diplomacy_aggressor::AggressorEngineState;
+use civ_engine::domain::diplomacy_player_war::n2_values;
 use civ_engine::domain::diplomacy_truce::PairMetaWeb;
+use civ_engine::domain::eliminacja::{eliminate_owner, read_eliminated, KEY_ELIMINATED_OWNERS};
 use civ_engine::domain::playable::MovementPoints;
 use civ_engine::domain::player_war_session::{
-    merge_discovered, read_discovered, PlayerWarError, PlayerWarRefusal, KEY_DISCOVERED_OWNERS,
+    contacts_from_visibility, merge_discovered, read_discovered, PlayerWarError, PlayerWarRefusal,
+    KEY_DISCOVERED_OWNERS,
 };
 use civ_engine::{
     PlayableGame, PlayableState, PlayableUnit, PlayableUnitKind, PlayerId, PositionDto,
@@ -49,9 +53,14 @@ fn ai_of(state: &PlayableState) -> PlayerId {
 
 /// Wstawia jednostke AI na pasywnym sasiednim heksie jednostki gracza. Heks jest w widzeniu gracza, wiec
 /// kontakt powstaje z `current_visible`, a nie z recznego wpisu do sejwu.
-fn with_visible_ai_unit(mut state: PlayableState) -> PlayableState {
-    let human = human_of(&state);
+fn with_visible_ai_unit(state: PlayableState) -> PlayableState {
     let ai = ai_of(&state);
+    with_visible_unit_of(state, ai)
+}
+
+/// Jak [`with_visible_ai_unit`] dla dowolnego wlasciciela AI (drugi rywal w scenariuszach z dwoma kontaktami).
+fn with_visible_unit_of(mut state: PlayableState, ai: PlayerId) -> PlayableState {
+    let human = human_of(&state);
     let own = state
         .units
         .iter()
@@ -270,13 +279,9 @@ fn game_with_contact_from_turn_setup(
     let human = human_of(&state);
     let ai = ai_of(&state);
     setup(&mut state, human, ai);
+    // Kontakt moze juz istniec przed tura: zalozenie miasta odswieza kontakty z widzenia (web `refreshFog`).
+    // Test sprawdza wiec tylko, ze po turze kontakt z AI jest w sejwie, a nie ze sejw byl pusty.
     let mut game = PlayableGame::from_state(state);
-    assert!(
-        read_discovered(&game.state().war.opaque, human.get() as i64)
-            .expect("sejw")
-            .is_empty(),
-        "przed tura nie ma kontaktu w sejwie"
-    );
     game.advance_turn().expect("koniec tury");
     assert!(
         read_discovered(&game.state().war.opaque, human.get() as i64)
@@ -486,8 +491,10 @@ fn prune_niewaznych_negocjacji_jak_web() {
     );
     let at_war = |a: i64, b: i64| (a == 1 && b == 3) || (a == 3 && b == 1);
     let no_city_state = |_: i64| false;
+    let no_eliminated = |_: i64| false;
     let world = NegotiationWorld {
         turn: 5.0,
+        is_eliminated: &no_eliminated,
         is_at_war: &at_war,
         is_city_state: &no_city_state,
     };
@@ -706,4 +713,284 @@ fn zly_ksztalt_kontaktow_w_wojnie_jest_bledem() {
         .insert(KEY_DISCOVERED_OWNERS.to_owned(), json!([2, 3]));
     let err = WarTurnInputs::from_playable(game.state(), &war).expect_err("zly ksztalt");
     assert!(matches!(err, WarInputsError::BadContacts(_)), "{err:?}");
+}
+
+/// Gra z kontaktami z dwoma AI, powstalymi w prawdziwej turze (jak [`game_with_contact_from_turn`]).
+fn game_with_two_contacts_from_turn() -> (PlayableGame, PlayerId, PlayerId, PlayerId) {
+    let founded = founded_game();
+    let human = human_of(founded.state());
+    let ais: Vec<PlayerId> = founded
+        .state()
+        .players
+        .iter()
+        .filter(|p| !p.is_human)
+        .map(|p| p.id)
+        .collect();
+    assert!(
+        ais.len() >= 2,
+        "scenariusz startowy ma co najmniej dwoch AI"
+    );
+    let state = with_visible_unit_of(
+        with_visible_unit_of(founded.state().clone(), ais[0]),
+        ais[1],
+    );
+    let mut game = PlayableGame::from_state(state);
+    game.advance_turn().expect("koniec tury");
+    let seen = read_discovered(&game.state().war.opaque, human.get() as i64).expect("sejw");
+    assert!(
+        seen.contains(&(ais[0].get() as i64)) && seen.contains(&(ais[1].get() as i64)),
+        "koniec tury daje kontakty z obydwoma AI"
+    );
+    (game, human, ais[0], ais[1])
+}
+
+/// Klucz pary jak web `pairKey` (min-max) w `diplomacyPairMeta`.
+fn pair_row_key(a: PlayerId, b: PlayerId) -> String {
+    let (lo, hi) = (a.get().min(b.get()), a.get().max(b.get()));
+    format!("{lo}-{hi}")
+}
+
+/// Ustawia `truceUntilTurn` pary w sejwie (klucz web `diplomacyPairMeta`, ksztalt `[klucz, meta]`).
+fn set_truce_until(state: &mut PlayableState, a: PlayerId, b: PlayerId, until: f64) {
+    let mut rows = pair_meta_rows(state);
+    rows.push(json!([pair_row_key(a, b), {"truceUntilTurn": until}]));
+    state
+        .war
+        .opaque
+        .insert("diplomacyPairMeta".to_owned(), Value::Array(rows));
+}
+
+/// Usuwa klucz z kazdego obiektu JSON (symulacja sejwu sprzed pola).
+fn usun_klucz_z_sejwu(value: &mut Value, key: &str) {
+    match value {
+        Value::Object(map) => {
+            map.remove(key);
+            for child in map.values_mut() {
+                usun_klucz_z_sejwu(child, key);
+            }
+        }
+        Value::Array(items) => items.iter_mut().for_each(|i| usun_klucz_z_sejwu(i, key)),
+        _ => {}
+    }
+}
+
+#[test]
+fn eliminacja_usuwa_kontakt_i_odmawia_wojny() {
+    // Finding r1-1/K3/K4: web `eliminateOwner` (main.ts:35396-35398) kasuje wlasciciela z trwalych kontaktow
+    // wszystkich foteli; `declare_war` po eliminacji = brak kontaktu (web pre_contact), bez zmiany stanu.
+    let (game, human, ai, _other) = game_with_two_contacts_from_turn();
+    let mut state = game.state().clone();
+    let wynik = eliminate_owner(&mut state, &mut Vec::new(), ai.get() as i64).expect("eliminacja");
+    assert!(!wynik.pominieta);
+    assert_eq!(
+        read_eliminated(&state.war.opaque).expect("trwaly zbior"),
+        vec![ai.get() as i64],
+        "wyeliminowany zapisany w trwalym zbiorze (ksztalt webu)"
+    );
+    assert!(
+        !read_discovered(&state.war.opaque, human.get() as i64)
+            .expect("sejw")
+            .contains(&(ai.get() as i64)),
+        "eliminacja usuwa wlasciciela z trwalych kontaktow gracza"
+    );
+    let mut game = PlayableGame::from_state(state);
+    game.advance_turn().expect("tura po eliminacji");
+    assert!(
+        !read_discovered(&game.state().war.opaque, human.get() as i64)
+            .expect("sejw")
+            .contains(&(ai.get() as i64)),
+        "odswiezenie kontaktow nie przywraca wyeliminowanego (web if !eliminatedOwners.has)"
+    );
+    let before = game.state().clone();
+    let err = game
+        .declare_war(human.get(), ai.get())
+        .expect_err("po eliminacji brak kontaktu");
+    assert_eq!(err, PlayerWarError::Refused(PlayerWarRefusal::NoContact));
+    assert_eq!(game.state(), &before, "odmowa bez zmiany stanu");
+}
+
+#[test]
+fn trwaly_zbior_wyeliminowanych_przezywa_zapis() {
+    let (game, _human, ai, _other) = game_with_two_contacts_from_turn();
+    let mut state = game.state().clone();
+    eliminate_owner(&mut state, &mut Vec::new(), ai.get() as i64).expect("eliminacja");
+    let text = PlayableGame::from_state(state).save_json().expect("zapis");
+    assert!(text.contains(KEY_ELIMINATED_OWNERS), "zapis w kluczu webu");
+    let (loaded, _) = PlayableGame::load_json(&text).expect("odczyt");
+    assert_eq!(
+        read_eliminated(&loaded.state().war.opaque).expect("zbior"),
+        vec![ai.get() as i64],
+        "zbior wyeliminowanych po wczytaniu"
+    );
+}
+
+#[test]
+fn wyeliminowany_wpis_negocjacji_znika_przy_wypowiedzeniu() {
+    // Web pruneInvalidNegotiations (main.ts:20315) z negotiationStillValid (diplomacy-proposals.ts:2669):
+    // wpis z wyeliminowana strona wygasa; wpis zywej pary zostaje. Prune idzie w declare_war (main.ts:13181).
+    let (mut game, human, ai_elim, ai_zywy) = game_with_two_contacts_from_turn();
+    let mut state = game.state().clone();
+    eliminate_owner(&mut state, &mut Vec::new(), ai_elim.get() as i64).expect("eliminacja");
+    state.war.opaque.insert(
+        "negotiationTable".to_owned(),
+        json!([
+            {"id": "e_elim", "proposerOwnerId": ai_elim.get(), "responderOwnerId": human.get(),
+             "actionId": "ultimatum", "expiresTurn": 99.0},
+            {"id": "e_zywy", "proposerOwnerId": human.get(), "responderOwnerId": ai_zywy.get(),
+             "actionId": "ultimatum", "expiresTurn": 99.0}
+        ]),
+    );
+    game = PlayableGame::from_state(state);
+    game.declare_war(human.get(), ai_zywy.get())
+        .expect("wypowiedzenie wobec zywego rywala");
+    let ids: Vec<&str> = game.state().war.opaque["negotiationTable"]
+        .as_array()
+        .expect("tabela")
+        .iter()
+        .map(|e| e["id"].as_str().expect("id"))
+        .collect();
+    assert_eq!(
+        ids,
+        vec!["e_zywy"],
+        "wpis z wyeliminowanym wygasl, zywy zostal"
+    );
+}
+
+#[test]
+fn zalozenie_miasta_odswieza_kontakty_jak_web() {
+    // K4: web `tryFoundPlayerCityAt` (main.ts:16504-16508) -> refreshFog -> updateDiplomaticDiscovery.
+    // Po zalozeniu trwale kontakty = wlasciciele widziani z pola gracza (bez wywolania tury).
+    let mut game = PlayableGame::new(StartGameParams {
+        seed: SEED,
+        ..StartGameParams::default()
+    })
+    .expect("scenariusz startowy");
+    assert!(
+        read_discovered(&game.state().war.opaque, 0)
+            .expect("sejw")
+            .is_empty(),
+        "przed zalozeniem miasta sejw kontaktow jest pusty"
+    );
+    game.found_first_city(None).expect("zalozenie miasta");
+    let human = human_of(game.state());
+    let widziani = contacts_from_visibility(game.state(), game.fog_session(), human);
+    assert!(
+        !widziani.is_empty(),
+        "scenariusz: po zalozeniu widac wlasciciela"
+    );
+    assert_eq!(
+        read_discovered(&game.state().war.opaque, human.get() as i64).expect("sejw"),
+        widziani,
+        "zalozenie miasta od razu odswieza kontakty z widzenia (web refreshFog)"
+    );
+}
+
+#[test]
+fn stary_sejw_bez_klucza_kontaktow_jest_pusty() {
+    // K4: brak klucza `diplomaticallyDiscoveredOwners` = pusty zbior (web `?? []`), nie blad.
+    let (game, human, _ai) = game_with_contact_from_turn();
+    let mut value: Value = serde_json::from_str(&game.save_json().expect("zapis")).expect("json");
+    usun_klucz_z_sejwu(&mut value, KEY_DISCOVERED_OWNERS);
+    let (loaded, _) = PlayableGame::load_json(&value.to_string()).expect("odczyt starego sejwu");
+    assert!(
+        read_discovered(&loaded.state().war.opaque, human.get() as i64)
+            .expect("sejw")
+            .is_empty(),
+        "stary sejw bez pola = pusty zbior"
+    );
+}
+
+#[test]
+fn wartosci_n2_jak_web_diplomacy_json() {
+    // K2: wartosci N2 z web gra/data/diplomacy.json (pin 07d2fbd72): NAP -18, sojusz -25, okno odwetu 10.
+    let n2 = n2_values();
+    assert_eq!(n2.nap, -18.0, "wiarygodnoscN2ZlamaniePaktuNap");
+    assert_eq!(n2.sojusz, -25.0, "wiarygodnoscN2ZlamaniePaktuSojusz");
+    assert_eq!(n2.odwet_okno_tur, 10.0, "wiarygodnoscOdwetOknoTur");
+}
+
+#[test]
+fn zlamanie_paktu_sojuszu_karze_wartoscia_n2_sojusz() {
+    // K2 (web chargeWarDeclarationCredibility, main.ts:12176-12225): sojusz pary -> ZlamaniePaktuSojusz z N2 sojuszu.
+    let (mut game, human, ai) = game_with_contact_from_turn_setup(|state, human, ai| {
+        state.war.diplomacy.add_deal(ActiveDeal::new(
+            TreatyKind::FullAlliance,
+            human,
+            ai,
+            1,
+            None,
+        ));
+    });
+    game.declare_war(human.get(), ai.get())
+        .expect("wypowiedzenie");
+    let cred = CredibilityRegistry::from_meta(&game.state().war.opaque).expect("rejestr");
+    let kary: Vec<(CredibilityEvent, f64)> = cred
+        .events_of(human.get() as i64)
+        .iter()
+        .map(|e| (e.typ, e.original_value))
+        .collect();
+    assert!(
+        kary.contains(&(CredibilityEvent::ZlamaniePaktuSojusz, n2_values().sojusz)),
+        "kara za sojusz z wartoscia N2 sojuszu: {kary:?}"
+    );
+    assert!(
+        !kary
+            .iter()
+            .any(|(t, _)| *t == CredibilityEvent::ZlamaniePaktuNap),
+        "bez NAP i bez rozejmu nie ma kary NAP: {kary:?}"
+    );
+}
+
+#[test]
+fn zerwanie_rozejmu_karze_nap_i_zaznacza_przyczyne() {
+    // K2: web isTruceWindowBreach (main.ts:12176+) -> kara ZlamaniePaktuNap z N2 NAP; zerwanie rozejmu jest
+    // przyczyna wypowiedzenia (main.ts:13177, przyczynaWypowiedzenia zlamanieRozejmu).
+    let (mut game, human, ai) = game_with_contact_from_turn_setup(|state, human, ai| {
+        set_truce_until(state, human, ai, 50.0);
+    });
+    game.declare_war(human.get(), ai.get())
+        .expect("wypowiedzenie w rozejmie");
+    let cred = CredibilityRegistry::from_meta(&game.state().war.opaque).expect("rejestr");
+    assert!(
+        cred.events_of(human.get() as i64).iter().any(|e| {
+            e.typ == CredibilityEvent::ZlamaniePaktuNap && e.original_value == n2_values().nap
+        }),
+        "zerwanie rozejmu = kara NAP z wartoscia N2 NAP"
+    );
+    let meta = pair_meta_rows(game.state());
+    let row = meta
+        .iter()
+        .find(|r| r[0] == Value::String(pair_row_key(human, ai)))
+        .expect("wpis pary");
+    assert!(
+        row[1].get("truceUntilTurn").is_none_or(Value::is_null),
+        "wypowiedzenie czysci truceUntilTurn (web setDiploPairMeta undefined)"
+    );
+    let flagi = game.state().war.opaque["aggressorFlagUntilByOwner"].to_string();
+    assert!(
+        flagi.contains("bez_powodu"),
+        "zerwanie rozejmu bez casus belli = przyczyna bez_powodu w fladze agresora: {flagi}"
+    );
+}
+
+#[test]
+fn casus_belli_daje_przyczyne_w_fladze_agresora() {
+    // K2 (web zarejestrujCasusBelli + przyczynaWypowiedzenia, main.ts:13177): aktywny casus belli pary daje
+    // przyczyne casus_belli zapisana we fladze agresora.
+    let (mut game, human, ai) = game_with_contact_from_turn_setup(|state, human, ai| {
+        let mut agresor = AggressorEngineState::from_save_meta(&Value::Object(Map::new()));
+        agresor.zarejestruj_casus_belli(human.get() as f64, ai.get() as f64, 1.0);
+        if let Value::Object(map) = agresor.to_save_meta() {
+            for (klucz, wartosc) in map {
+                state.war.opaque.insert(klucz, wartosc);
+            }
+        }
+    });
+    game.declare_war(human.get(), ai.get())
+        .expect("wypowiedzenie z casus belli");
+    let flagi = game.state().war.opaque["aggressorFlagUntilByOwner"].to_string();
+    assert!(
+        flagi.contains("casus_belli"),
+        "aktywny casus belli = przyczyna casus_belli: {flagi}"
+    );
 }
