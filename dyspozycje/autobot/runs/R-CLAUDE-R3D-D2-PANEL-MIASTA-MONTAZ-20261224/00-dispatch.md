@@ -57,3 +57,13 @@ Nowa reguła wip (D5-24): po dodaniu, usunięciu lub zmianie nazwy pliku w rust-
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-panel-miasta-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-24)
+Runda 1: Final Control PASS na a4044b53c6. Powód rundy 2: D2-48 jest już na wip i koliduje z tym tematem w src-tauri/src/gpu3d/testdata/map-press.json; D2-37 wejdzie na wip przed nim.
+NOWA BAZA: a528209c72eed9410f81b895aa135bd7ab1dcc2c (lokalne scalenie: wip 7bc9e0240506b6b6b728bf12d42578ceb67aeebb i -fc D2-37 0ed5c9d2b21f77657a2e2bcf4d4ec3622262796e). Zakres liczony względem niej, allowlista jak w rundzie 1. Runda od Obrony, potem Final Control.
+Dodatkowe kryteria:
+11. Gałąź stoi na nowej bazie, konflikt rozwiązany z zachowaniem obu stron i opisany; każdy przypadek z map-press.json obu tematów nadal jest w pliku i w obu testach (Rust i front).
+12. Panel miasta a marsz (D2-48): panel otwarty w trakcie marszu, marsz zakończony pod otwartym panelem i jednostka wchodząca do miasta z otwartym panelem dają po dojściu jedno odświeżenie panelu z nowym garnizonem, bez podwójnego get_city_panel. Pokaż testem.
+13. Klawisze (D2-37): nowe wiadomości codeDown i codeUp pod otwartym panelem działają tak samo jak dotychczasowe (kamera, strzałki, Escape). Numer linii input.js w tabela-klawisze.md (kryterium 10) zgodny z kodem po przebazowaniu.
+14. Wszystkie bramki powtórzone na nowej bazie; testy D2-8, D2-30, D2-37, D2-43 do D2-48 zielone, żaden nie usunięty ani osłabiony. Wypisz próbne scalenie z claude-wip/d2-bitwa-mysz (D2-38).
+15. Wyjaśnienia braków są napisane dla gracza, nie dla programisty: bez słów „silnik”, „DTO”, „rozkaz” i nazw pozycji, po polsku i angielsku, w stylu tekstu z D2-44 („… jeszcze nie ma w tej wersji gry”). Zrzuty zakładki budowy powtórzone po zmianie. Nazwy budynków jako identyfikator silnika („stolarnia”) zostają, opisz w tabeli, skąd weźmie się nazwa.
