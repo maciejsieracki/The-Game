@@ -47,3 +47,19 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU — zakres rundy 2 (2026-12-24)
+Rozstrzygnięcie pytań z 10-operator-r1.md (techniczne, właściciel niepotrzebny):
+1. Zakres: ani A w całości, ani B. Mierzymy panele, które gracz dziś naprawdę widzi, czyli moduły ui/ i rendering/ osiągalne z src/main.ts po importach (bez `import type`). Dział policzył: 71 plików, w ui/ m.in. newGameFlow, aiCivPicker, rivalsPanel, saveLoadPanel, hexInfoPanel, hexTileYieldSection, foundFirstCityPanel, armyListHud, minimapHud, mapToolbarHud. Pozostałe panele (empireDetailPanel, cityPanel/*, diplomacy*, sciencePicker itd.) nie są podłączone do gry.
+2. Definicja inwentarza: 246 wystąpień z AST types.ts. Dodaj pola tekstowe DTO spoza types.ts, których używają moduły osiągalne (np. controller/newGameCatalog.ts, unitCard.ts, bridgeTypes.ts, renderPayload.ts).
+
+Nowa klasa:
+ f) żaden moduł osiągalny z main.ts nie czyta pola — panel niepodłączony; do pomiaru po montażu. Wyznacza ją narzędzie (graf importów + odczyt pola), nie ręka.
+
+Kryteria rundy 2 (zastępują K1–K3 i K5; K4, K6, K7 bez zmian):
+- L1: narzędzie liczy osiągalność z main.ts i samo przypisuje klasę f; mutacja (dołożony import panelu w main.ts na kopii) zmienia klasę.
+- L2: każde pole czytane przez moduł osiągalny ma klasę a–d z pomiaru znacznikiem i wartość przykładową. Klasa e dopuszczalna tylko z konkretną przyczyną przy polu; cel: zero.
+- L3: źródłem wartości są prawdziwe dane gry (katalog z silnika albo gra/data, jak w harness:newgame), nie wymyślone literały.
+- L4: klasa d ze skończonym zbiorem wartości przetłumaczona po stronie UI; PL znak w znak bez zmian. Klasa d składana w silniku: lista dla D3/D6 (pole, przykład, plik Rust, propozycja).
+- L5: test w CI-owym zestawie (`node --test` albo harness:i18n) czerwieni się, gdy pole klasy b lub naprawione d straci tłumaczenie; pokaż mutację dla co najmniej 3 pól z różnych paneli.
+repin-ui3b 37 różnic = baza, nie blokuje. Linia trailera z atrybucji systemowej nie blokuje.
