@@ -124,6 +124,9 @@ pub enum WarInputsError {
     HumanOwnerInAiTreasury(i64),
     /// `params.difficulty` spoza `Łatwy`/`Normalny`/`Trudny` (nie zgadujemy, nie podstawiamy Normalnego).
     UnknownDifficulty(String),
+    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: zly ksztalt sejwu kontaktow `diplomaticallyDiscoveredOwners`
+    /// (web: brak klucza = pusty zbior, zly ksztalt = blad, bez cichego zera; `player_war_session::read_discovered`).
+    BadContacts(String),
 }
 
 impl std::fmt::Display for WarInputsError {
@@ -146,6 +149,7 @@ impl std::fmt::Display for WarInputsError {
                 f,
                 "war inputs: skarbiec AI zawiera gracza ludzkiego {id} (wlasciwe pole: economy.treasury)"
             ),
+            Self::BadContacts(why) => write!(f, "war inputs: kontakty gracza: {why}"),
         }
     }
 }
@@ -797,7 +801,7 @@ pub fn build_war_inputs(
 ) -> Result<WarTurnInputs, WarInputsError> {
     if !has_ai_city(state) {
         // brak par: wejsc hamulca nie trzeba; wejscia krokow D1-D7 (K7) sa zawsze produkowane.
-        let mut inputs = WarTurnInputs::from_playable(state, war);
+        let mut inputs = WarTurnInputs::from_playable(state, war)?;
         inputs.dipl = dipl_steps_inputs(state)?;
         return Ok(inputs);
     }
@@ -822,7 +826,7 @@ pub fn build_war_inputs_with_epochs(
     war: &WarTurnState,
     epochs: &BTreeMap<i64, f64>,
 ) -> Result<WarTurnInputs, WarInputsError> {
-    let mut inputs = WarTurnInputs::from_playable(state, war);
+    let mut inputs = WarTurnInputs::from_playable(state, war)?;
     inputs.dipl = dipl_steps_inputs(state)?;
     if !has_ai_city(state) {
         return Ok(inputs);

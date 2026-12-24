@@ -21,15 +21,13 @@ use super::brake_war_effects::{
 };
 use super::building_costs::p6_7b::StockRecord;
 use super::credibility::CredibilityRegistry;
-use super::diplomacy::DiplomaticEvent;
+use super::diplomacy::RelationStatus;
 use super::diplomacy_aggressor::AggressorEngineState;
-use super::diplomacy_player_war::{
-    break_treaties_on_war_by_player, charge_war_declaration_credibility,
-    register_player_war_declaration,
-};
+use super::diplomacy_player_war::declare_war_by_player;
 use super::diplomacy_truce_flow::TruceDiplomacy;
 use super::map_snapshot::RiverPoint;
 use super::mapgen::cluster_mass::{start_reveal_radius_for_difficulty, StartDifficulty};
+use super::negotiation_prune::{prune_invalid, prune_tribute_between, NegotiationWorld};
 use super::pathfinding::ruch_jednostek::Klucz;
 use super::pathfinding::ruch_jednostek::MoveOccupancy;
 use super::playable_movement::{
@@ -2239,6 +2237,8 @@ impl PlayableGame {
                 path,
             });
         }
+        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: web `refreshFog` po ruchu (`updateDiplomaticDiscovery`).
+        self.refresh_diplomatic_discovery()?;
         Ok(())
     }
 
@@ -2720,6 +2720,8 @@ impl PlayableGame {
         }
         self.enqueue_turn_phases(self.state.turn);
         self.state.status = format!("Tura {} rozpoczęta.", self.state.turn);
+        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: web `refreshFog` po koncu tury (`main.ts:13475-13479`).
+        self.refresh_diplomatic_discovery()?;
         // R-CLAUDE-PM-DISPLAYNAME-A (obrona r2): faza AI zaklada miasta, a zdobycie zmienia wlasciciela;
         // web liczy `ownerDiploLabel` przy kazdym odczycie, wiec cache etykiet odswiezamy po przejsciu tury.
         self.state.refresh_owner_labels();
@@ -2776,9 +2778,11 @@ impl PlayableGame {
 
     /// Kroki webu `playerDeclareWarOnOwner` po walidacji argumentow. Kolejnosc jak w pinie:
     /// odmowa pokoju, odmowa kontaktu, (a) kara i odwet, (b) zerwanie umow, (b') obowiazki sojusznikow,
-    /// (c) relacja wojny, (d) przyczyna i flaga agresora, karta wydarzenia.
-    /// Pominiete wzgledem pina (poza zakresem, opisane w raporcie): `pruneTributeNegotiationsBetween`,
-    /// `pruneInvalidNegotiations`, `updateDiplomacyAudience`/`updateDiplomacyPanel`, hinty i UI.
+    /// (c) relacja wojny, (d) przyczyna i flaga agresora, pruneTribute, karta wydarzenia, pruneInvalid.
+    /// Kroki (a)-(d) wykonuje wylacznie [`declare_war_by_player`] (`diplomacy_player_war.rs`); tu tylko
+    /// zapis zwrotny stanu wojny i krok (b') przez `after_treaties`.
+    /// Pominiete wzgledem pina (poza zakresem, opisane w raporcie): `updateDiplomacyAudience`/`updateDiplomacyPanel`,
+    /// hinty i UI (`showHintMessage` przy pruneInvalid, komunikat wypowiedzenia).
     fn declare_war_steps(&mut self, me: PlayerId, target: PlayerId) -> Result<(), PlayerWarError> {
         let turn = f64::from(self.state.turn);
         let to_rejected = |error: String| PlayerWarError::Rejected(error);
@@ -2798,7 +2802,6 @@ impl PlayableGame {
             return Err(PlayerWarError::Refused(PlayerWarRefusal::NoContact));
         }
 
-        // (a) i (b) na TruceDiplomacy zbudowanym z WarTurnState (ten sam wzorzec co `truce_step`).
         let before_meta =
             read_pair_meta(&self.state.war).map_err(|e| to_rejected(e.to_string()))?;
         let before_inbox = read_inbox(&self.state.war).map_err(|e| to_rejected(e.to_string()))?;
@@ -2810,51 +2813,12 @@ impl PlayableGame {
             .iter()
             .map(|&h| PlayerId::new(h as u64))
             .collect();
-        td.inbox = before_inbox.clone();
+        td.inbox = before_inbox;
         td.turn = turn;
         let mut cred = CredibilityRegistry::from_meta(&self.state.war.opaque)
             .map_err(|e| to_rejected(e.to_string()))?;
         let cred_before = cred.clone();
         let difficulty = inputs.dipl.difficulty;
-        let truce_breach = charge_war_declaration_credibility(&mut td, &mut cred, me, target, turn);
-        // Zerwane umowy zostaja w `td.diplomacy` (zapis zwrotny nizej); ich lista nie jest jeszcze raportowana.
-        let _broken_treaties =
-            break_treaties_on_war_by_player(&mut td, &cred, difficulty, me, target, turn);
-
-        // Zapis zwrotny: umowy, zmienione meta par, skrzynka (usuniete oferty), rejestr wiarygodnosci.
-        self.state.war.diplomacy = td.diplomacy;
-        for (pair, meta) in &td.pair_meta {
-            if before_meta.get(pair) != Some(meta) {
-                write_pair_meta(&mut self.state.war, *pair, meta.clone())
-                    .map_err(|e| to_rejected(e.to_string()))?;
-            }
-        }
-        let kept: BTreeSet<String> = td.inbox.iter().map(|o| o.id.clone()).collect();
-        if let Some(Value::Array(rows)) = self.state.war.opaque.get_mut(KEY_INBOX) {
-            rows.retain(|r| {
-                r.get("id")
-                    .and_then(Value::as_str)
-                    .is_some_and(|id| kept.contains(id))
-            });
-        }
-        cred.store_changes(&cred_before, &mut self.state.war.opaque);
-
-        // (b') web `applyAllianceObligationsOnWar(ME, owner)` (main.ts:13170): PRZED zmiana relacji.
-        let report =
-            apply_alliance_obligations_on_war(&mut self.state.war, &facts, me_i, target_i, turn)
-                .map_err(|e| to_rejected(e.to_string()))?;
-        for join in &report.joined {
-            record_join_war_card(&mut self.state, &inputs, join);
-        }
-
-        // (c) web `setDiploRelation(applyDiploEventTracked(ME, owner, cur, 'wojna_wypowiedziana'))`.
-        self.state
-            .war
-            .diplomacy
-            .apply_event(me, target, DiplomaticEvent::DeclareWar);
-        sync_brake_at_war_from_relations(&mut self.state.war);
-
-        // (d) web `zarejestrujWypowiedzenie(ME, turn, przyczynaWypowiedzenia(...))` (main.ts:13177).
         let mut aggressor_meta = Map::new();
         for key in [KEY_AGGRESSOR_FLAG, KEY_CASUS_BELLI] {
             if let Some(v) = self.state.war.opaque.get(key) {
@@ -2862,7 +2826,58 @@ impl PlayableGame {
             }
         }
         let mut aggressor = AggressorEngineState::from_save_meta(&Value::Object(aggressor_meta));
-        register_player_war_declaration(&mut aggressor, me, target, turn, truce_breach);
+
+        // Kroki (a)-(d) w `declare_war_by_player`. Krok (b') dostaje zapis zwrotny (a)-(b) i wykonuje
+        // obowiazki sojusznikow na stanie wojny PRZED zmiana relacji (c).
+        let state = &mut self.state;
+        let facts_ref = &facts;
+        let inputs_ref = &inputs;
+        declare_war_by_player(
+            &mut td,
+            &mut cred,
+            &mut aggressor,
+            difficulty,
+            me,
+            target,
+            false,
+            turn,
+            |td, cred| -> Result<(), PlayerWarError> {
+                state.war.diplomacy = td.diplomacy.clone();
+                for (pair, meta) in &td.pair_meta {
+                    if before_meta.get(pair) != Some(meta) {
+                        write_pair_meta(&mut state.war, *pair, meta.clone())
+                            .map_err(|e| to_rejected(e.to_string()))?;
+                    }
+                }
+                let kept: BTreeSet<String> = td.inbox.iter().map(|o| o.id.clone()).collect();
+                if let Some(Value::Array(rows)) = state.war.opaque.get_mut(KEY_INBOX) {
+                    rows.retain(|r| {
+                        r.get("id")
+                            .and_then(Value::as_str)
+                            .is_some_and(|id| kept.contains(id))
+                    });
+                }
+                cred.store_changes(&cred_before, &mut state.war.opaque);
+                // (b') web `applyAllianceObligationsOnWar(ME, owner)` (main.ts:13170): PRZED zmiana relacji.
+                let report = apply_alliance_obligations_on_war(
+                    &mut state.war,
+                    facts_ref,
+                    me_i,
+                    target_i,
+                    turn,
+                )
+                .map_err(|e| to_rejected(e.to_string()))?;
+                for join in &report.joined {
+                    record_join_war_card(&mut *state, inputs_ref, join);
+                }
+                td.diplomacy = state.war.diplomacy.clone();
+                Ok(())
+            },
+        )?;
+
+        // Zapis zwrotny (c) i (d): relacja, sync hamulca, flaga agresora i przyczyna.
+        self.state.war.diplomacy = td.diplomacy;
+        sync_brake_at_war_from_relations(&mut self.state.war);
         let saved = aggressor.to_save_meta();
         for key in [KEY_AGGRESSOR_FLAG, KEY_CASUS_BELLI] {
             if let Some(v) = saved.get(key) {
@@ -2870,7 +2885,9 @@ impl PlayableGame {
             }
         }
 
-        // Karta wydarzenia (web `recordWarDeclarationEvent(ME, owner)`, bez powodu).
+        // Web `pruneTributeNegotiationsBetween(ME, owner)` (main.ts:13179).
+        prune_tribute_between(&mut self.state.war.opaque, me_i, target_i).map_err(to_rejected)?;
+        // Karta wydarzenia (web `recordWarDeclarationEvent(ME, owner)`, main.ts:13180, bez powodu).
         let at_war_with_me = war_partners(&self.state.war, me_i);
         record_war_card(
             &mut self.state,
@@ -2880,6 +2897,36 @@ impl PlayableGame {
             &at_war_with_me,
             None,
         );
+        // Web `pruneInvalidNegotiations()` (main.ts:13181). Hinty (`showHintMessage`) poza zakresem portu.
+        let diplomacy = self.state.war.diplomacy.clone();
+        let city_states: BTreeSet<i64> = self
+            .state
+            .start_plan
+            .as_ref()
+            .map(|plan| {
+                plan.simplified_diplomacy_owners
+                    .iter()
+                    .chain(plan.typ_city_copy_owners.iter())
+                    .map(|p| p.get() as i64)
+                    .collect()
+            })
+            .unwrap_or_default();
+        // Web `getDiploRelation(...).status === 'wojna'`; brak wpisu = neutralna (nie wojna).
+        let is_at_war = |a: i64, b: i64| {
+            diplomacy
+                .relation(PlayerId::new(a as u64), PlayerId::new(b as u64))
+                .is_some_and(|r| r.status == RelationStatus::War)
+        };
+        let is_city_state = |owner: i64| city_states.contains(&owner);
+        prune_invalid(
+            &mut self.state.war.opaque,
+            &NegotiationWorld {
+                turn,
+                is_at_war: &is_at_war,
+                is_city_state: &is_city_state,
+            },
+        )
+        .map_err(to_rejected)?;
         Ok(())
     }
 
@@ -3270,6 +3317,12 @@ impl PlayableGame {
             last_ai_phase: crate::domain::ai_turn_exec::AiPhaseReport::default(),
             last_player_move: None,
         };
+        // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: wczytanie NIE odswieza kontaktow (web `refreshFog`
+        // po wczytaniu, `main.ts:24904`, tu swiadomie pominiete): niezmiennik zapisu "wczytaj i zapisz = te same
+        // bajty / ten sam stan wojny" (p6_sesja_ai_b::round_trip_sejwu_po_zalozeniu_miasta,
+        // p4_save_load_bridge::stan_wojny_jest_w_state_war_snapshotu_a_nie_w_ciele,
+        // p6_szturm_odznaczenie::zapis_i_odczyt_po_szturmie_maja_ten_sam_stan). Kontakty wracaja przy
+        // pierwszym odswiezeniu: render (bridge), ruch, koniec tury. Do decyzji: zob. raport.
         Ok((
             game,
             PlayableLoadReport {

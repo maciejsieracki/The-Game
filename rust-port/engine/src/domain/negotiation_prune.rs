@@ -1,0 +1,160 @@
+//! R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: sprzatanie tabeli negocjacji po wypowiedzeniu wojny.
+//!
+//! Web (pin `07d2fbd72`):
+//! - `pruneTributeNegotiationsBetween(a, b)` (`gra/src/main.ts:24481`): usuwa oczekujace propozycje trybutu
+//!   (`trybut_zadanie`, `trybut_oferta`) miedzy para, w obu kierunkach; pozostale wpisy nietkniete.
+//! - `pruneInvalidNegotiations()` (`gra/src/main.ts:20315`): usuwa wpisy, dla ktorych
+//!   `negotiationStillValid` (`gra/src/game/diplomacy-proposals.ts:2669`) zwraca `valid: false`.
+//!
+//! Tabela zyje w `war.opaque["negotiationTable"]` (klucz web, `war_turn_state.rs`) jako surowa tablica
+//! obiektow w ksztalcie webu (`PendingNegotiation`, camelCase). Brak klucza = pusta tabela; zly ksztalt = blad.
+//!
+//! Zakres: wyeliminowani nie istnieja w `PlayableState` (fakty `false`, jak w `turn_war_pipeline.rs`), a
+//! przynaleznosc do miast-panstw jest przyblizona przez `start_plan` (zob. `is_city_state` w wywolaniu).
+
+use serde_json::{Map, Value};
+
+/// Klucz web tabeli negocjacji w `war.opaque`.
+pub const KEY_NEGOTIATION_TABLE: &str = "negotiationTable";
+
+/// Web `TRIBUTE_PROPOSAL_ACTIONS` (`diplomacy-proposals.ts:2646`).
+const TRIBUTE_PROPOSAL_ACTIONS: [&str; 2] = ["trybut_zadanie", "trybut_oferta"];
+
+/// Web `NEGOTIATION_PEACE_REQUIRED` (`diplomacy-proposals.ts:2167`).
+const NEGOTIATION_PEACE_REQUIRED: [&str; 11] = [
+    "nap",
+    "sojusz_defensywny",
+    "sojusz_pelny",
+    "handel",
+    "umowa_handlowa",
+    "umowa_szlakow",
+    "granice",
+    "tech",
+    "wasal",
+    "wchloniecie",
+    "trybut_zadanie",
+];
+
+/// Powod usuniecia wpisu przez [`prune_invalid`] (web `negotiationStillValid`, komunikat bez zmian).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PrunedNegotiation {
+    pub index: usize,
+    pub reason: &'static str,
+}
+
+/// Swiat, z ktorego liczona jest wazność wpisu (web `NegotiationWorldCtx`).
+pub struct NegotiationWorld<'a> {
+    pub turn: f64,
+    /// Web `getDiploRelation(proposer, responder).status === 'wojna'`.
+    pub is_at_war: &'a dyn Fn(i64, i64) -> bool,
+    /// Web `isOwnerClusterCityState` (przyblizenie: patrz naglowek modulu).
+    pub is_city_state: &'a dyn Fn(i64) -> bool,
+}
+
+fn rows_of(opaque: &Map<String, Value>) -> Result<Vec<Value>, String> {
+    match opaque.get(KEY_NEGOTIATION_TABLE) {
+        None => Ok(Vec::new()),
+        Some(Value::Array(rows)) => Ok(rows.clone()),
+        Some(_) => Err(format!("{KEY_NEGOTIATION_TABLE}: oczekiwano tablicy")),
+    }
+}
+
+fn entry_owner(entry: &Value, key: &str) -> Result<i64, String> {
+    entry
+        .get(key)
+        .and_then(Value::as_i64)
+        .ok_or_else(|| format!("{KEY_NEGOTIATION_TABLE}: wpis bez liczbowego pola {key}"))
+}
+
+fn entry_action(entry: &Value) -> Result<&str, String> {
+    entry
+        .get("actionId")
+        .and_then(Value::as_str)
+        .ok_or_else(|| format!("{KEY_NEGOTIATION_TABLE}: wpis bez pola actionId"))
+}
+
+fn store(opaque: &mut Map<String, Value>, rows: Vec<Value>) {
+    opaque.insert(KEY_NEGOTIATION_TABLE.to_owned(), Value::Array(rows));
+}
+
+/// Web `pruneTributeNegotiationsBetween(a, b)`. Zwraca liczbe usunietych wpisow.
+pub fn prune_tribute_between(
+    opaque: &mut Map<String, Value>,
+    a: i64,
+    b: i64,
+) -> Result<usize, String> {
+    if !opaque.contains_key(KEY_NEGOTIATION_TABLE) {
+        return Ok(0);
+    }
+    let rows = rows_of(opaque)?;
+    let mut kept = Vec::with_capacity(rows.len());
+    let mut removed = 0;
+    for entry in rows {
+        let proposer = entry_owner(&entry, "proposerOwnerId")?;
+        let responder = entry_owner(&entry, "responderOwnerId")?;
+        let between = (proposer == a && responder == b) || (proposer == b && responder == a);
+        let tribute = TRIBUTE_PROPOSAL_ACTIONS.contains(&entry_action(&entry)?);
+        if between && tribute {
+            removed += 1;
+        } else {
+            kept.push(entry);
+        }
+    }
+    if removed > 0 {
+        store(opaque, kept);
+    }
+    Ok(removed)
+}
+
+/// Web `negotiationStillValid` (bez `eliminated`, ktore w porcie nie istnieje). Kolejnosc regul jak w webie.
+fn still_valid_reason(
+    entry: &Value,
+    world: &NegotiationWorld<'_>,
+) -> Result<Option<&'static str>, String> {
+    let proposer = entry_owner(entry, "proposerOwnerId")?;
+    let responder = entry_owner(entry, "responderOwnerId")?;
+    let action = entry_action(entry)?;
+    let expires = entry
+        .get("expiresTurn")
+        .and_then(Value::as_f64)
+        .ok_or_else(|| format!("{KEY_NEGOTIATION_TABLE}: wpis bez liczbowego expiresTurn"))?;
+    let city_state = (world.is_city_state)(proposer) || (world.is_city_state)(responder);
+    let at_war = (world.is_at_war)(proposer, responder);
+    let tribute = TRIBUTE_PROPOSAL_ACTIONS.contains(&action);
+    if world.turn > expires {
+        return Ok(Some("Propozycja wygasła — brak odpowiedzi w terminie"));
+    }
+    if tribute && city_state {
+        return Ok(Some("Trybut niedostępny u miasta-państwa"));
+    }
+    if at_war && NEGOTIATION_PEACE_REQUIRED.contains(&action) {
+        return Ok(Some("Wybuchła wojna — warunki straciły aktualność"));
+    }
+    if at_war && action == "trybut_oferta" && city_state {
+        return Ok(Some("Wybuchła wojna — warunki straciły aktualność"));
+    }
+    Ok(None)
+}
+
+/// Web `pruneInvalidNegotiations()`: usuwa wpisy niewazne w swiecie `world`.
+pub fn prune_invalid(
+    opaque: &mut Map<String, Value>,
+    world: &NegotiationWorld<'_>,
+) -> Result<Vec<PrunedNegotiation>, String> {
+    if !opaque.contains_key(KEY_NEGOTIATION_TABLE) {
+        return Ok(Vec::new());
+    }
+    let rows = rows_of(opaque)?;
+    let mut kept = Vec::with_capacity(rows.len());
+    let mut pruned = Vec::new();
+    for (index, entry) in rows.into_iter().enumerate() {
+        match still_valid_reason(&entry, world)? {
+            Some(reason) => pruned.push(PrunedNegotiation { index, reason }),
+            None => kept.push(entry),
+        }
+    }
+    if !pruned.is_empty() {
+        store(opaque, kept);
+    }
+    Ok(pruned)
+}

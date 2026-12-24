@@ -312,7 +312,7 @@ fn from_playable_reads_contacts_from_the_raw_war_key() {
         "diplomaticallyDiscoveredOwners".to_owned(),
         serde_json::json!([[HUMAN, [AI_A, AI_B]]]),
     );
-    let inputs = WarTurnInputs::from_playable(game.state(), &war);
+    let inputs = WarTurnInputs::from_playable(game.state(), &war).expect("sejw webu");
     assert_eq!(inputs.contacts, vec![AI_A, AI_B]);
     assert_eq!(inputs.me_id, HUMAN);
     assert!(

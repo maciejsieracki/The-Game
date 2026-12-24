@@ -19,9 +19,10 @@ use std::fmt;
 use serde_json::{Map, Value};
 
 use crate::domain::dto_bridge::fog_inputs_of;
-use crate::domain::playable::{PlayableFogSession, PlayableState, HUMAN_PLAYER_ID};
+use crate::domain::playable::{PlayableFogSession, PlayableState};
 use crate::domain::playable_movement::{klucz_of, ruch_mapa_from_state};
 use crate::domain::terrain::visibility::fog_view::current_visible;
+use crate::domain::PlayerId;
 
 /// Klucz `war.opaque` z kontaktami (klucz web `diplomaticallyDiscoveredOwners`).
 pub const KEY_DISCOVERED_OWNERS: &str = "diplomaticallyDiscoveredOwners";
@@ -127,35 +128,48 @@ pub fn merge_discovered(
     Ok(true)
 }
 
-/// Web `computeDiplomaticContacts(visible, cities, units)` z `playerOwnerId = HUMAN_PLAYER_ID`
-/// (`gra/src/game/diplomacy-layers.ts:253-266`): wlasciciele miast i jednostek stojacych na widocznych heksach
-/// aktywnego fotela. Widocznosc = web `currentVisible()` (`fog_view::current_visible`).
-pub fn contacts_from_visibility(state: &PlayableState, fog: &PlayableFogSession) -> BTreeSet<i64> {
-    let me = fog.active_seat;
+/// Web `computeDiplomaticContacts(visible, cities, units)` dla fotela `seat` (`playerOwnerId = seat`,
+/// `gra/src/game/diplomacy-layers.ts:253-266`): wlasciciele miast i jednostek stojacych na widocznych heksach
+/// tego fotela. Widocznosc = web `currentVisible()` (`fog_view::current_visible`) z zasiegiem `seat`.
+/// Wlasciciel `seat` jest pomijany; barbarzyncow i wyeliminowanych `PlayableState` nie niesie (zob. raport).
+pub fn contacts_from_visibility(
+    state: &PlayableState,
+    fog: &PlayableFogSession,
+    seat: PlayerId,
+) -> BTreeSet<i64> {
     let map = ruch_mapa_from_state(state);
-    let visible = current_visible(state, &map, &fog_inputs_of(fog, me));
-    let excluded = HUMAN_PLAYER_ID;
+    let visible = current_visible(state, &map, &fog_inputs_of(fog, seat));
     let mut out = BTreeSet::new();
     for city in &state.cities {
-        if city.owner_id != excluded && visible.contains(&klucz_of(city.position)) {
+        if city.owner_id != seat && visible.contains(&klucz_of(city.position)) {
             out.insert(city.owner_id.get() as i64);
         }
     }
     for unit in &state.units {
-        if unit.owner_id != excluded && visible.contains(&klucz_of(unit.position)) {
+        if unit.owner_id != seat && visible.contains(&klucz_of(unit.position)) {
             out.insert(unit.owner_id.get() as i64);
         }
     }
     out
 }
 
-/// Odswiezenie trwalych kontaktow aktywnego fotela (web `updateDiplomaticDiscovery(visible)`, `main.ts:22528-22533`,
-/// wolane z `refreshFog`). Zwraca `true`, gdy doszedl nowy kontakt.
+/// Odswiezenie trwalych kontaktow KAZDEGO ludzkiego fotela (web `updateDiplomaticDiscovery(visible)`,
+/// `main.ts:22528-22533`, wolane z `refreshFog`; per fotel jak `diplomaticallyDiscoveredOwnersByHuman`,
+/// `main.ts:10024`). Zwraca `true`, gdy doszedl nowy kontakt dla dowolnego fotela.
 pub fn refresh_discovered(
     state: &mut PlayableState,
     fog: &PlayableFogSession,
 ) -> Result<bool, String> {
-    let seen = contacts_from_visibility(state, fog);
-    let human = fog.active_seat.get() as i64;
-    merge_discovered(&mut state.war.opaque, human, &seen)
+    let seats: Vec<PlayerId> = state
+        .players
+        .iter()
+        .filter(|p| p.is_human)
+        .map(|p| p.id)
+        .collect();
+    let mut changed = false;
+    for seat in seats {
+        let seen = contacts_from_visibility(state, fog, seat);
+        changed |= merge_discovered(&mut state.war.opaque, seat.get() as i64, &seen)?;
+    }
+    Ok(changed)
 }

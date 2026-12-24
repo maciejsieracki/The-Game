@@ -188,7 +188,13 @@ impl WarTurnInputs {
     /// Producenci z `PlayableState` i `WarTurnState` (to, co te typy faktycznie zawieraja).
     /// Epoki, moc, blokady pokoju, wspolna granica i dodatkowe skladniki `TickContext` NIE sa tu
     /// produkowane (zob. naglowek modulu); pusta faza (bez AI z miastami) nie wymaga ich.
-    pub fn from_playable(state: &PlayableState, war: &WarTurnState) -> Self {
+    ///
+    /// R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: zly ksztalt sejwu kontaktow to blad
+    /// ([`WarInputsError::BadContacts`]), nie pusta lista (web `?? []` obejmuje tylko brak klucza).
+    pub fn from_playable(
+        state: &PlayableState,
+        war: &WarTurnState,
+    ) -> Result<Self, crate::domain::turn_war_inputs::WarInputsError> {
         let me_id = state
             .players
             .iter()
@@ -231,10 +237,10 @@ impl WarTurnInputs {
         // Kontakty fotela ME: sejw webu `diplomaticallyDiscoveredOwners` = `[[humanId, [ownerId...]]]`
         // (R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224; brak klucza = pusta, jak web `?? []`).
         let contacts = crate::domain::player_war_session::read_discovered(&war.opaque, me_id)
-            .unwrap_or_default()
+            .map_err(crate::domain::turn_war_inputs::WarInputsError::BadContacts)?
             .into_iter()
             .collect();
-        Self {
+        Ok(Self {
             me_id,
             human_ids,
             contacts,
@@ -242,7 +248,7 @@ impl WarTurnInputs {
             ai_start_owner_ids,
             owner_facts,
             ..Self::default()
-        }
+        })
     }
 }
 

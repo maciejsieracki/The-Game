@@ -305,10 +305,14 @@ pub enum PlayerWarOutcome {
     },
 }
 
-/// Wypowiedzenie wojny przez gracza w kolejnosci webu: (a) -> (b) -> (c) -> (d).
+/// Wypowiedzenie wojny przez gracza w kolejnosci webu: (a) -> (b) -> (b') -> (c) -> (d).
 /// `peace_locked` = wynik `isPeaceLockedBetween` po stronie wolajacego (guard z hintem w webie).
+/// `after_treaties` = krok (b') `applyAllianceObligationsOnWar` (`main.ts:13170`): wolany PO zerwaniu umow (b),
+/// PRZED zmiana relacji (c). Dostaje stan krokow (`state`) i rejestr wiarygodnosci po kroku (a)-(b), zeby
+/// wolajacy mogl zapisac zwrotnie zmiany i wykonac obowiazki sojusznikow na swoim stanie wojny; po nim `state`
+/// musi odpowiadac stanowi wojny wolajacego (relacje w `state.diplomacy` zmienia dopiero (c)).
 #[allow(clippy::too_many_arguments)]
-pub fn declare_war_by_player(
+pub fn declare_war_by_player<E>(
     state: &mut TruceDiplomacy,
     cred: &mut CredibilityRegistry,
     aggressor: &mut AggressorEngineState,
@@ -317,18 +321,20 @@ pub fn declare_war_by_player(
     target: PlayerId,
     peace_locked: bool,
     turn: f64,
-) -> PlayerWarOutcome {
+    after_treaties: impl FnOnce(&mut TruceDiplomacy, &CredibilityRegistry) -> Result<(), E>,
+) -> Result<PlayerWarOutcome, E> {
     if peace_locked {
-        return PlayerWarOutcome::PeaceLocked;
+        return Ok(PlayerWarOutcome::PeaceLocked);
     }
     let truce_breach = charge_war_declaration_credibility(state, cred, declarer, target, turn);
     let broken_treaties =
         break_treaties_on_war_by_player(state, cred, difficulty, declarer, target, turn);
+    after_treaties(state, cred)?;
     apply_war_declaration_relation(state, declarer, target);
     let cause = register_player_war_declaration(aggressor, declarer, target, turn, truce_breach);
-    PlayerWarOutcome::Declared {
+    Ok(PlayerWarOutcome::Declared {
         truce_breach,
         broken_treaties,
         cause,
-    }
+    })
 }

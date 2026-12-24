@@ -10,8 +10,10 @@
 #[allow(dead_code)]
 mod bridge;
 
-use bridge::{BridgeErrorCode, BridgeRefusal};
+use bridge::{BridgeErrorCode, BridgeRefusal, CivEngineAdapter, EngineCommand, EnginePort};
 use civ_engine::domain::ai_diplomacy_turn::pair_key;
+use civ_engine::domain::credibility::{CredibilityEvent, CredibilityRegistry};
+use civ_engine::domain::diplomacy::{ActiveDeal, TreatyKind};
 use civ_engine::domain::diplomacy_truce::PairMetaWeb;
 use civ_engine::domain::playable::MovementPoints;
 use civ_engine::domain::player_war_session::{
@@ -21,7 +23,7 @@ use civ_engine::{
     PlayableGame, PlayableState, PlayableUnit, PlayableUnitKind, PlayerId, PositionDto,
     StartGameParams, UnitId,
 };
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
 
 const SEED: u32 = 11;
@@ -218,11 +220,9 @@ fn kontakt_z_widzenia_pozwala_wypowiedziec_wojne() {
     assert!(
         rows.iter().any(|row| row
             .get(1)
-            .and_then(|m| m.get("extra"))
-            .and_then(|e| e.get("ostatniePrzewinienieWobecNas"))
-            .is_some()
-            || row.to_string().contains("ostatniePrzewinienieWobecNas")),
-        "krok (a): przewinienie zapisane w meta pary (bez odwetu)"
+            .and_then(|m| m.get("ostatniePrzewinienieWobecNas"))
+            .is_some()),
+        "krok (a): przewinienie zapisane w meta pary (klucz plaski, PairMetaWeb::extra)"
     );
     assert!(
         !state.capture_events.war_event_log.is_empty(),
@@ -254,4 +254,456 @@ fn zapis_i_odczyt_kontaktow_w_ksztalcie_webu() {
         read_discovered(&bad, 1).is_err(),
         "zly ksztalt nie jest cichym zerem"
     );
+}
+
+/// Gra po zalozeniu stolicy, z kontaktem powstalym w PRAWDZIWEJ turze: jednostka AI stoi w widzeniu gracza,
+/// a kontakt powstaje dopiero przy zakonczeniu tury (web `refreshFog` po koncu tury), nie przy wstawieniu.
+fn game_with_contact_from_turn() -> (PlayableGame, PlayerId, PlayerId) {
+    game_with_contact_from_turn_setup(|_, _, _| {})
+}
+
+/// Jak [`game_with_contact_from_turn`], z dodatkowa konfiguracja stanu przed pierwsza tura.
+fn game_with_contact_from_turn_setup(
+    setup: impl FnOnce(&mut PlayableState, PlayerId, PlayerId),
+) -> (PlayableGame, PlayerId, PlayerId) {
+    let mut state = with_visible_ai_unit(founded_game().state().clone());
+    let human = human_of(&state);
+    let ai = ai_of(&state);
+    setup(&mut state, human, ai);
+    let mut game = PlayableGame::from_state(state);
+    assert!(
+        read_discovered(&game.state().war.opaque, human.get() as i64)
+            .expect("sejw")
+            .is_empty(),
+        "przed tura nie ma kontaktu w sejwie"
+    );
+    game.advance_turn().expect("koniec tury");
+    assert!(
+        read_discovered(&game.state().war.opaque, human.get() as i64)
+            .expect("sejw")
+            .contains(&(ai.get() as i64)),
+        "koniec tury odswieza kontakty (web refreshFog po turze)"
+    );
+    (game, human, ai)
+}
+
+#[test]
+fn most_declare_war_na_kontakcie_z_tury() {
+    // K1: komenda mostu (CivEngineAdapter::execute) na produkcyjnej sciezce, kontakt z tury.
+    let (game, human, ai) = game_with_contact_from_turn();
+    let mut adapter = CivEngineAdapter::from_game(game);
+    adapter
+        .execute(EngineCommand::DeclareWar {
+            declarer: human.get(),
+            target: ai.get(),
+        })
+        .expect("most przyjmuje wypowiedzenie z kontaktem");
+    assert!(
+        adapter
+            .state()
+            .war
+            .brake_phase
+            .at_war
+            .contains(&pair_key(human.get() as i64, ai.get() as i64)),
+        "most ustawia relacje wojny"
+    );
+}
+
+#[test]
+fn most_odmowa_bez_kontaktu_nie_zmienia_stanu_przez_adapter() {
+    let founded = founded_game();
+    let human = human_of(founded.state()).get();
+    let ai = ai_of(founded.state()).get();
+    let before = founded.state().clone();
+    let mut adapter = CivEngineAdapter::from_game(founded);
+    let err = adapter
+        .execute(EngineCommand::DeclareWar {
+            declarer: human,
+            target: ai,
+        })
+        .expect_err("brak kontaktu");
+    assert_eq!(err.refusal, Some(BridgeRefusal::NoContact));
+    assert_eq!(
+        adapter.state(),
+        &before,
+        "odmowa przez most bez zmiany stanu"
+    );
+}
+
+#[test]
+fn powtorne_wypowiedzenie_wojny_jak_web_bez_straznika() {
+    // K5 (para juz w wojnie): web `playerDeclareWarOnOwner` nie ma wlasnego straznika stanu; funkcje wola
+    // go takze `main.ts:20500-20502` (odrzucona grozba). Port wiec wykonuje funkcje ponownie.
+    let (mut game, human, ai) = game_with_contact_from_turn();
+    game.declare_war(human.get(), ai.get()).expect("pierwsze");
+    let relation_after_first = game
+        .state()
+        .war
+        .diplomacy
+        .relation(human, ai)
+        .map(|r| r.status);
+    game.declare_war(human.get(), ai.get())
+        .expect("drugie wypowiedzenie przechodzi jak web");
+    assert_eq!(
+        game.state()
+            .war
+            .diplomacy
+            .relation(human, ai)
+            .map(|r| r.status),
+        relation_after_first,
+        "relacja pozostaje wojna"
+    );
+}
+
+#[test]
+fn krok_a_b_d_skutki_w_stanie_gry() {
+    // (a) N2 za zlamanie paktu NAP (ZlamaniePaktuNap), (b) zerwanie umowy, (d) flaga agresora, licznik
+    // "bez wojny" obu stron (P4, last_war_turn). Skutki czytane z zapisanego sejwu wojny.
+    let (mut game, human, ai) = game_with_contact_from_turn_setup(|state, human, ai| {
+        state
+            .war
+            .diplomacy
+            .add_deal(ActiveDeal::new(TreatyKind::Nap, human, ai, 1, None));
+    });
+    game.declare_war(human.get(), ai.get())
+        .expect("wypowiedzenie");
+    let state = game.state();
+    let cred = CredibilityRegistry::from_meta(&state.war.opaque).expect("rejestr");
+    assert!(
+        cred.events_of(human.get() as i64)
+            .iter()
+            .any(|e| e.typ == CredibilityEvent::ZlamaniePaktuNap),
+        "krok (a)/(b): kara N2 za zlamanie NAP w rejestrze wiarygodnosci gracza"
+    );
+    assert!(
+        state
+            .war
+            .diplomacy
+            .deals
+            .iter()
+            .all(|d| d.kind != TreatyKind::Nap),
+        "krok (b): umowa NAP pary zerwana"
+    );
+    assert!(
+        state.war.opaque.contains_key("aggressorFlagUntilByOwner"),
+        "krok (d): flaga agresora zapisana"
+    );
+    assert!(
+        cred.last_war_turn
+            .iter()
+            .any(|(o, _)| *o == human.get() as i64)
+            && cred
+                .last_war_turn
+                .iter()
+                .any(|(o, _)| *o == ai.get() as i64),
+        "P4: licznik bez wojny zerowany dla obu stron"
+    );
+}
+
+#[test]
+fn zapis_i_odczyt_w_trakcie_wojny_daje_te_same_kolejne_tury() {
+    // K4 (round-trip sejwu z kontaktami przez save_json/load_json) + K6(b) (5 tur po wczytaniu).
+    let (mut game, human, ai) = game_with_contact_from_turn();
+    game.declare_war(human.get(), ai.get())
+        .expect("wypowiedzenie");
+    let text = game.save_json().expect("zapis");
+    assert!(
+        text.contains(KEY_DISCOVERED_OWNERS),
+        "sejw zawiera kontakty w kluczu webu"
+    );
+    let (mut loaded, _) = PlayableGame::load_json(&text).expect("odczyt");
+    assert_eq!(
+        read_discovered(&loaded.state().war.opaque, human.get() as i64).expect("sejw"),
+        read_discovered(&game.state().war.opaque, human.get() as i64).expect("sejw"),
+        "kontakty po wczytaniu jak przed zapisem"
+    );
+    for tura in 1..=5 {
+        game.advance_turn().expect("tura przed zapisem");
+        loaded.advance_turn().expect("tura po wczytaniu");
+        let roznice = pola_roznice(loaded.state(), game.state());
+        assert!(
+            roznice.is_empty(),
+            "tura {tura} po wczytaniu rozni sie od ciaglosci gry w polach: {roznice:?}"
+        );
+    }
+}
+
+/// Web `pruneTributeNegotiationsBetween` (`main.ts:24481`): usuwa tylko trybuty miedzy para (obie strony).
+#[test]
+fn prune_trybutow_miedzy_para_jak_web() {
+    use civ_engine::domain::negotiation_prune::{prune_tribute_between, KEY_NEGOTIATION_TABLE};
+    let mut opaque = Map::new();
+    opaque.insert(
+        KEY_NEGOTIATION_TABLE.to_owned(),
+        json!([
+            {"id": "a", "proposerOwnerId": 1, "responderOwnerId": 2, "actionId": "trybut_zadanie", "expiresTurn": 9},
+            {"id": "b", "proposerOwnerId": 2, "responderOwnerId": 1, "actionId": "trybut_oferta", "expiresTurn": 9},
+            {"id": "c", "proposerOwnerId": 1, "responderOwnerId": 2, "actionId": "nap", "expiresTurn": 9},
+            {"id": "d", "proposerOwnerId": 1, "responderOwnerId": 3, "actionId": "trybut_zadanie", "expiresTurn": 9}
+        ]),
+    );
+    let removed = prune_tribute_between(&mut opaque, 1, 2).expect("prune");
+    assert_eq!(removed, 2, "trybuty 1-2 w obu kierunkach");
+    let ids: Vec<&str> = opaque[KEY_NEGOTIATION_TABLE]
+        .as_array()
+        .expect("tablica")
+        .iter()
+        .map(|e| e["id"].as_str().expect("id"))
+        .collect();
+    assert_eq!(
+        ids,
+        vec!["c", "d"],
+        "nap pary i trybut z innym wlascicielem zostaja"
+    );
+}
+
+#[test]
+fn prune_trybutow_zly_ksztalt_tabeli_jest_bledem() {
+    use civ_engine::domain::negotiation_prune::{prune_tribute_between, KEY_NEGOTIATION_TABLE};
+    let mut opaque = Map::new();
+    opaque.insert(KEY_NEGOTIATION_TABLE.to_owned(), json!("zle"));
+    assert!(prune_tribute_between(&mut opaque, 1, 2).is_err());
+    let mut brak = Map::new();
+    assert_eq!(prune_tribute_between(&mut brak, 1, 2).expect("brak"), 0);
+}
+
+/// Web `pruneInvalidNegotiations` + `negotiationStillValid` (`diplomacy-proposals.ts:2669`): wygasniecie i
+/// wojna (pokojowe akcje) usuwaja wpis; kolejnosc zachowana.
+#[test]
+fn prune_niewaznych_negocjacji_jak_web() {
+    use civ_engine::domain::negotiation_prune::{
+        prune_invalid, NegotiationWorld, KEY_NEGOTIATION_TABLE,
+    };
+    let mut opaque = Map::new();
+    opaque.insert(
+        KEY_NEGOTIATION_TABLE.to_owned(),
+        json!([
+            {"id": "wygasla", "proposerOwnerId": 1, "responderOwnerId": 2, "actionId": "handel", "expiresTurn": 4},
+            {"id": "wojna_nap", "proposerOwnerId": 1, "responderOwnerId": 3, "actionId": "nap", "expiresTurn": 9},
+            {"id": "wojna_grozba", "proposerOwnerId": 1, "responderOwnerId": 4, "actionId": "ultimatum", "expiresTurn": 9},
+            {"id": "wazna", "proposerOwnerId": 2, "responderOwnerId": 3, "actionId": "handel", "expiresTurn": 9}
+        ]),
+    );
+    let at_war = |a: i64, b: i64| (a == 1 && b == 3) || (a == 3 && b == 1);
+    let no_city_state = |_: i64| false;
+    let world = NegotiationWorld {
+        turn: 5.0,
+        is_at_war: &at_war,
+        is_city_state: &no_city_state,
+    };
+    let pruned = prune_invalid(&mut opaque, &world).expect("prune");
+    let reasons: Vec<(usize, &str)> = pruned.iter().map(|p| (p.index, p.reason)).collect();
+    assert_eq!(
+        reasons,
+        vec![
+            (0, "Propozycja wygasła — brak odpowiedzi w terminie"),
+            (1, "Wybuchła wojna — warunki straciły aktualność"),
+        ]
+    );
+    let ids: Vec<&str> = opaque[KEY_NEGOTIATION_TABLE]
+        .as_array()
+        .expect("tablica")
+        .iter()
+        .map(|e| e["id"].as_str().expect("id"))
+        .collect();
+    assert_eq!(
+        ids,
+        vec!["wojna_grozba", "wazna"],
+        "ultimatum nie jest na liscie wojny pokojowej"
+    );
+}
+
+/// Krok (b') web `applyAllianceObligationsOnWar` przed (c) (`main.ts:13170-13171`): przez `after_treaties` sojusznik
+/// wlaczony w obowiazki widzi relacje SPRZED wypowiedzenia. Test na module krokow (produkcyjna funkcja).
+#[test]
+fn hak_b_prim_przed_relacja_c() {
+    use civ_engine::domain::credibility::CredibilityRegistry as Cred;
+    use civ_engine::domain::diplomacy::RelationStatus;
+    use civ_engine::domain::diplomacy_aggressor::AggressorEngineState;
+    use civ_engine::domain::diplomacy_player_war::declare_war_by_player;
+    use civ_engine::domain::diplomacy_truce_flow::TruceDiplomacy;
+    use civ_engine::domain::types::Difficulty;
+    let (game, human, ai) = game_with_contact_from_turn();
+    let mut td = TruceDiplomacy::new();
+    td.diplomacy = game.state().war.diplomacy.clone();
+    td.turn = 9.0;
+    let mut cred = Cred::default();
+    let mut agg = AggressorEngineState::default();
+    let mut status_in_hook = None;
+    let outcome = declare_war_by_player(
+        &mut td,
+        &mut cred,
+        &mut agg,
+        Difficulty::Normal,
+        human,
+        ai,
+        false,
+        9.0,
+        |td, _| -> Result<(), std::convert::Infallible> {
+            status_in_hook = Some(td.relation(human, ai).status);
+            Ok(())
+        },
+    )
+    .expect("bez bledu");
+    assert!(matches!(
+        outcome,
+        civ_engine::domain::diplomacy_player_war::PlayerWarOutcome::Declared { .. }
+    ));
+    assert_eq!(
+        status_in_hook,
+        Some(RelationStatus::Neutral),
+        "krok (b') widzi relacje sprzed wypowiedzenia"
+    );
+    assert_eq!(
+        td.relation(human, ai).status,
+        RelationStatus::War,
+        "po (c) wojna"
+    );
+}
+
+/// Nazwy pol najwyzszego poziomu, ktore roznia sie miedzy dwoma stanami (diagnostyka round-trip).
+fn pola_roznice(a: &PlayableState, b: &PlayableState) -> Vec<String> {
+    let va = serde_json::to_value(a).expect("stan jako JSON");
+    let vb = serde_json::to_value(b).expect("stan jako JSON");
+    let klucze: BTreeSet<String> = va
+        .as_object()
+        .into_iter()
+        .chain(vb.as_object())
+        .flat_map(|m| m.keys().cloned())
+        .collect();
+    klucze
+        .into_iter()
+        // `captureEvents` = dziennik zdarzen sesji: NIE jest zapisywany (web nie zapisuje dziennika,
+        // `from_save_snapshot` czysci go, zob. playable.rs), wiec po wczytaniu jest pusty. Poza tym polem
+        // kolejne tury musza byc identyczne.
+        .filter(|k| k != "captureEvents" && va.get(k) != vb.get(k))
+        .collect()
+}
+
+/// K6(a): po wypowiedzeniu wojny szturm na miasto wlasciciela przechodzi bramke `NotAtWar`
+/// (`siege_battle_apply.rs`, `withPlayerWarConsent` -> `siegeAllowedBetween`). Przed wojna ta sama komenda
+/// jest odrzucana jawnie. Miasto AI stawiane obok jednostki gracza (edycja scenariusza, jak jednostka AI).
+#[test]
+fn szturm_na_miasto_wlasciciela_po_wypowiedzeniu() {
+    use civ_engine::domain::diplomacy_siege_war_gate::hex_distance;
+    // Wolne heksy o dystansie 1 od `center` (dystans jak w `siege_battle_apply`, `hex_distance` na (x, y)).
+    fn wolne_obok(
+        state: &PlayableState,
+        center: PositionDto,
+        poza: &[PositionDto],
+    ) -> Option<PositionDto> {
+        let (cx, cy) = (i64::from(center.x()), i64::from(center.y()));
+        (-1..=1)
+            .flat_map(|dx| (-1..=1).map(move |dy| (dx, dy)))
+            .map(|(dx, dy)| (cx + dx, cy + dy))
+            .filter(|&(qx, qy)| qx >= 0 && qy >= 0 && hex_distance(cx, cy, qx, qy) == 1)
+            .map(|(qx, qy)| PositionDto::new(qx as u16, qy as u16))
+            .find(|pos| {
+                !poza.contains(pos)
+                    && state
+                        .map
+                        .tiles
+                        .iter()
+                        .any(|t| t.position == *pos && t.passable)
+                    && !state.units.iter().any(|u| u.position == *pos)
+                    && !state.cities.iter().any(|c| c.position == *pos)
+            })
+    }
+    let (mut game, human, ai) = game_with_contact_from_turn_setup(|state, human, ai| {
+        // Miasto AI obok jednostki gracza, a obok miasta wojownik gracza jako zaczep oblezenia
+        // (`AnchorCannotAttack` odrzuca cywila). Zaczep stoi na heksie dystansu 1 od miasta.
+        let settler = state
+            .units
+            .iter()
+            .find(|u| u.owner_id == human)
+            .expect("jednostka gracza")
+            .position;
+        let spot = wolne_obok(state, settler, &[]).expect("wolny heks obok jednostki");
+        let zaczep = wolne_obok(state, spot, &[spot]).expect("wolny heks zaczepu");
+        let next_unit = state.units.iter().map(|u| u.id.get()).max().unwrap_or(0) + 1;
+        state.units.push(PlayableUnit {
+            id: UnitId::new(next_unit),
+            owner_id: human,
+            kind: PlayableUnitKind::Warrior,
+            position: zaczep,
+            movement: MovementPoints::from(1_u8),
+            movement_max: MovementPoints::from(1_u8),
+            selected: false,
+        });
+        let mut city = state.cities[0].clone();
+        city.id = civ_engine::CityId::new(990_001);
+        city.owner_id = ai;
+        city.position = spot;
+        city.name = "Miasto wroga".to_owned();
+        city.is_capital = false;
+        state.cities.push(city);
+        // Mur miasta (`siege_battle_adapter::collect_siege_rosters`: `ma_mur` z `buildings_by_city`).
+        state
+            .stores
+            .buildings_by_city
+            .insert(990_001, vec!["mury".to_owned()]);
+        // Obronca w miescie (bez obrony szturm konczy sie zdobyciem bez bitwy, `NoDefendersWallIntact`).
+        let next_ai_unit = state.units.iter().map(|u| u.id.get()).max().unwrap_or(0) + 1;
+        state.units.push(PlayableUnit {
+            id: UnitId::new(next_ai_unit),
+            owner_id: ai,
+            kind: PlayableUnitKind::Warrior,
+            position: spot,
+            movement: MovementPoints::from(1_u8),
+            movement_max: MovementPoints::from(1_u8),
+            selected: false,
+        });
+    });
+    // Miasto wstawione przez scenariusz (id 990001), nie pierwsze lepsze miasto AI z mapy.
+    let city_id = game
+        .state()
+        .cities
+        .iter()
+        .find(|c| c.id.get() == 990_001 && c.owner_id == ai)
+        .expect("miasto AI wstawione przez scenariusz")
+        .id
+        .get();
+    let attacker_id = game
+        .state()
+        .units
+        .iter()
+        .filter(|u| u.owner_id == human)
+        .max_by_key(|u| u.id.get())
+        .expect("zaczep gracza (dodany przez scenariusz, najwyzszy id)")
+        .id
+        .get();
+    let before = game.start_siege_storm(city_id, attacker_id);
+    assert!(
+        matches!(
+            before,
+            Err(civ_engine::domain::siege_battle_apply::SiegeBattleError::NotAtWar { .. })
+        ),
+        "przed wojna szturm odrzucony jawnie: {before:?}"
+    );
+    game.declare_war(human.get(), ai.get())
+        .expect("wypowiedzenie");
+    let after = game.start_siege_storm(city_id, attacker_id);
+    assert!(
+        after.is_ok(),
+        "po wojnie szturm przechodzi bramke: {after:?}"
+    );
+}
+
+/// #13: zly ksztalt sejwu kontaktow (stara plaska tablica bez producenta) to blad wczytania kroku wojny,
+/// nie pusta lista (dokumentacja `player_war_session::read_discovered`: "Zly ksztalt = blad (bez cichego zera)").
+#[test]
+fn zly_ksztalt_kontaktow_w_wojnie_jest_bledem() {
+    use civ_engine::domain::turn_war_inputs::WarInputsError;
+    use civ_engine::domain::turn_war_pipeline::WarTurnInputs;
+    use civ_engine::domain::war_turn_state::WarTurnState;
+    let game = PlayableGame::new_with_founded_start_city(StartGameParams {
+        seed: 7,
+        ..StartGameParams::default()
+    })
+    .expect("scenariusz");
+    let mut war = WarTurnState::default();
+    war.opaque
+        .insert(KEY_DISCOVERED_OWNERS.to_owned(), json!([2, 3]));
+    let err = WarTurnInputs::from_playable(game.state(), &war).expect_err("zly ksztalt");
+    assert!(matches!(err, WarInputsError::BadContacts(_)), "{err:?}");
 }

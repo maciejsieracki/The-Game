@@ -210,23 +210,12 @@ fn session_of(state: PlayableState) -> Most {
 /// `StateChanged` niesie ten sam stan i nic ponad koperte.
 fn assert_response_keys(opis: &str, moved: &BridgeDispatch, extra: &[&str]) {
     let response = serde_json::to_value(&moved.response).expect("json odpowiedzi");
-    let expected: BTreeSet<String> = RESPONSE_KEYS
-        .split_whitespace()
-        .chain(extra.iter().copied())
-        .map(str::to_owned)
-        .collect();
-    let actual = keys(&response);
-    assert_eq!(
-        actual.difference(&expected).collect::<Vec<_>>(),
-        Vec::<&String>::new(),
-        "{opis}: nowe pola w JSON odpowiedzi"
-    );
-    assert_eq!(
-        expected.difference(&actual).collect::<Vec<_>>(),
-        Vec::<&String>::new(),
-        "{opis}: brakujace pola w JSON odpowiedzi"
-    );
+    assert_response_keys_value(opis, &response, extra);
+    assert_event_envelope(opis, moved, &response);
+}
 
+/// Koperta zdarzenia `StateChanged` i zgodnosc jej stanu z odpowiedzia.
+fn assert_event_envelope(opis: &str, moved: &BridgeDispatch, response: &Value) {
     assert_eq!(moved.events.len(), 1, "{opis}");
     let event = serde_json::to_value(&moved.events[0]).expect("json zdarzenia");
     assert_eq!(
@@ -246,6 +235,26 @@ fn assert_response_keys(opis: &str, moved: &BridgeDispatch, extra: &[&str]) {
         "{opis}"
     );
     assert_eq!(event["state"], response["result"]["state"], "{opis}");
+}
+
+/// Zestaw kluczy odpowiedzi (bez koperty zdarzenia), zob. [`assert_response_keys`].
+fn assert_response_keys_value(opis: &str, response: &Value, extra: &[&str]) {
+    let expected: BTreeSet<String> = RESPONSE_KEYS
+        .split_whitespace()
+        .chain(extra.iter().copied())
+        .map(str::to_owned)
+        .collect();
+    let actual = keys(response);
+    assert_eq!(
+        actual.difference(&expected).collect::<Vec<_>>(),
+        Vec::<&String>::new(),
+        "{opis}: nowe pola w JSON odpowiedzi"
+    );
+    assert_eq!(
+        expected.difference(&actual).collect::<Vec<_>>(),
+        Vec::<&String>::new(),
+        "{opis}: brakujace pola w JSON odpowiedzi"
+    );
 }
 
 // --- 1. Zapis wykonanego ruchu -----------------------------------------------------------------
@@ -525,7 +534,23 @@ fn json_po_niedokonczonym_marszu_i_marszu_na_wroga_ma_dokladny_zestaw_pol() {
         "result.state.marchAttackTargets",
         target.as_str(),
     ]);
-    assert_response_keys("marsz na wroga", &moved, &extra);
+    // R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224: ruch odswieza kontakty (web `refreshFog` po ruchu, K4).
+    // Wrog jest w widzeniu, wiec kontakt trafia do sejwu i `state.war` przestaje byc domyslny: pojawia sie
+    // w odpowiedzi. Pinowany jest dokladnie ten kontakt; reszta zestawu pol jak przed zmiana.
+    let mut response = serde_json::to_value(&moved.response).expect("json odpowiedzi");
+    assert_event_envelope("marsz na wroga", &moved, &response);
+    let war = response["result"]["state"]
+        .as_object_mut()
+        .expect("stan w odpowiedzi")
+        .remove("war")
+        .expect("kontakt po ruchu: state.war w odpowiedzi");
+    // `WarTurnState::opaque` jest w JSON spłaszczone (klucze web na poziomie `war`).
+    assert_eq!(
+        war["diplomaticallyDiscoveredOwners"],
+        serde_json::json!([[HUMAN, [ENEMY]]]),
+        "kontakt gracza z wrogiem po ruchu"
+    );
+    assert_response_keys_value("marsz na wroga", &response, &extra);
 
     // Rozkaz przyjety, marsz zatrzymany bez ruchu: dochodzi powod zatrzymania (klucze = id).
     let mut state = scenario(4, 1, &[], 1.0);
