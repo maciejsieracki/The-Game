@@ -430,7 +430,8 @@ impl<S: RenderSource> RenderClient<S> {
         self.scene.as_ref()
     }
 
-    /// The renderer CPU state, for the resolvers [`MapScene`] does not set
+    /// The renderer CPU state, for the state the frame does not carry
+    /// ([`MapScene::set_map_object_rules`]) and the move glide
     /// ([`MapScene::units_mut`]).
     pub fn scene_mut(&mut self) -> Option<&mut MapScene> {
         self.scene.as_mut()

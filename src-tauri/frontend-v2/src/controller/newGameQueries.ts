@@ -91,7 +91,7 @@ export function planCivAvailabilityBatch(
 /** K2: odpowiedź `civAvailabilityBatch` (kolejność zapytań) → mapa dla dostawcy; brak/niezgodna długość = jawny błąd. */
 export function availabilityMapFromBatch(keys: readonly string[], results: readonly boolean[] | undefined): Map<string, boolean> {
   if (!results || results.length !== keys.length) {
-    throw new Error('Rust catalog returned no complete civilization availability batch');
+    throw new Error('Rust catalogue returned no complete civilisation availability batch');
   }
   const map = new Map<string, boolean>();
   keys.forEach((key, index) => map.set(key, results[index]!));
@@ -121,7 +121,7 @@ export function createRustNewGameQueriesProvider(
   const matrix = catalog.civMatrixProfile;
   if (!mapQueries || mapQueries.mapSizeMenuLabel !== expected.mapSizeLabel || !civTypes
     || civTypes.startEpochId !== expected.epochId) {
-    throw new Error('Rust new-game catalog is missing the exact map/epoch query result');
+    throw new Error('Rust new-game catalogue is missing the exact map/epoch query result');
   }
   if (!world || world.worldTypeMenuLabel !== expected.worldTypeLabel
     || world.worldDensityLabels.resources !== expected.worldDensityLabels.resources
@@ -129,41 +129,41 @@ export function createRustNewGameQueriesProvider(
     || world.worldDensityLabels.desert !== expected.worldDensityLabels.desert
     || world.worldDensityLabels.forest !== expected.worldDensityLabels.forest
     || world.worldDensityLabels.relief !== expected.worldDensityLabels.relief) {
-    throw new Error('Rust new-game catalog is missing the exact world query result');
+    throw new Error('Rust new-game catalogue is missing the exact world query result');
   }
   if (catalog.cityStatesCountClamped === undefined || !Number.isSafeInteger(catalog.cityStatesCountClamped)) {
-    throw new Error('Rust new-game catalog is missing the city-state clamp result');
+    throw new Error('Rust new-game catalogue is missing the city-state clamp result');
   }
   if (!matrix || matrix.civilizationId !== expected.civKey) {
-    throw new Error('Rust new-game catalog is missing the selected civilization matrix profile');
+    throw new Error('Rust new-game catalogue is missing the selected civilisation matrix profile');
   }
   return {
     miastaPanstwaMenuForMapLabel(label) {
-      if (label !== expected.mapSizeLabel) throw new Error(`Rust catalog not loaded for map size: ${label}`);
+      if (label !== expected.mapSizeLabel) throw new Error(`Rust catalogue not loaded for map size: ${label}`);
       return menuBundle(mapQueries.miastaPanstwaMenuForMapLabel);
     },
     civTypesMenuForMapLabel(label, epoch) {
-      if (label !== expected.mapSizeLabel || epoch !== expected.epochId) throw new Error('Rust catalog not loaded for requested map/epoch');
+      if (label !== expected.mapSizeLabel || epoch !== expected.epochId) throw new Error('Rust catalogue not loaded for requested map/epoch');
       return menuBundle(civTypes.civTypesMenuForMapLabel);
     },
     defaultMiastaPanstwaFromMapLabel(label) {
-      if (label !== expected.mapSizeLabel) throw new Error(`Rust catalog not loaded for map size: ${label}`);
+      if (label !== expected.mapSizeLabel) throw new Error(`Rust catalogue not loaded for map size: ${label}`);
       return mapQueries.defaultMiastaPanstwaFromMapLabel;
     },
     defaultCivTypesFromMapLabel(label, epoch) {
-      if (label !== expected.mapSizeLabel || epoch !== expected.epochId) throw new Error('Rust catalog not loaded for requested map/epoch');
+      if (label !== expected.mapSizeLabel || epoch !== expected.epochId) throw new Error('Rust catalogue not loaded for requested map/epoch');
       return civTypes.defaultCivTypesFromMapLabel;
     },
     maxCivTypesForStartEpoch(epoch) {
-      if (epoch !== expected.epochId) throw new Error(`Rust catalog not loaded for epoch: ${epoch}`);
+      if (epoch !== expected.epochId) throw new Error(`Rust catalogue not loaded for epoch: ${epoch}`);
       return civTypes.maxCivTypesForStartEpoch;
     },
     clampMiastaPanstwaCount(raw) {
-      if (raw !== expected.cityStatesCountRaw) throw new Error('Rust catalog not loaded for this city-state count');
+      if (raw !== expected.cityStatesCountRaw) throw new Error('Rust catalogue not loaded for this city-state count');
       return catalog.cityStatesCountClamped!;
     },
     typSwiataFromMenuLabel(label) {
-      if (label !== expected.worldTypeLabel) throw new Error(`Rust catalog not loaded for world type: ${label}`);
+      if (label !== expected.worldTypeLabel) throw new Error(`Rust catalogue not loaded for world type: ${label}`);
       const value = world.worldType;
       if (value !== 'kontynenty' && value !== 'pangea' && value !== 'wyspy' && value !== 'ziemia') {
         throw new Error(`Rust returned an unknown world type: ${value}`);
@@ -171,14 +171,14 @@ export function createRustNewGameQueriesProvider(
       return value;
     },
     defaultLandFractionPercentForTyp(type) {
-      if (type !== world.worldType) throw new Error(`Rust catalog not loaded for world type: ${type}`);
+      if (type !== world.worldType) throw new Error(`Rust catalogue not loaded for world type: ${type}`);
       return world.defaultLandFractionPercent;
     },
     worldGenerationPresetFromLabels(labels) {
       if (labels.resources !== expected.worldDensityLabels.resources || labels.rivers !== expected.worldDensityLabels.rivers
         || labels.desert !== expected.worldDensityLabels.desert || labels.forest !== expected.worldDensityLabels.forest
         || (labels.relief ?? '') !== (expected.worldDensityLabels.relief ?? '')) {
-        throw new Error('Rust catalog not loaded for these world-density labels');
+        throw new Error('Rust catalogue not loaded for these world-density labels');
       }
       return world.worldGenerationPreset;
     },
@@ -186,12 +186,12 @@ export function createRustNewGameQueriesProvider(
       throw new Error('Rust start preview is unavailable in this bridge contract');
     },
     civMatrixProfile(civKey) {
-      if (civKey !== expected.civKey) throw new Error(`Rust catalog not loaded for civilization matrix: ${civKey}`);
+      if (civKey !== expected.civKey) throw new Error(`Rust catalogue not loaded for civilisation matrix: ${civKey}`);
       return matrix;
     },
     civAvailableAtEpoch(epochs, epoch) {
       const value = availability.get(civAvailabilityKey(epochs, epoch));
-      if (value === undefined) throw new Error(`Rust catalog missing civilization availability for ${epoch}`);
+      if (value === undefined) throw new Error(`Rust catalogue missing civilisation availability for ${epoch}`);
       return value;
     },
   };

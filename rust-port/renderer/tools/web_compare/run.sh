@@ -65,8 +65,10 @@
 #      WEB_COMPARE_WRONG_COLOR=1 / _WRONG_RELATION=1 (`borders_multi`: one
 #      state in another civ / relation colour; _WRONG_COLOR also in `move_range`:
 #      colours of discs and target marks swapped, `siege` and
-#      `build_highlight`), _WRONG_FACING=1 (`unit_moved`, `unit_march`: the
-#      unit turned by 90 degrees) and _WRONG_SIGNS=1:
+#      `build_highlight`, and both in `owner_colors`: fallback owner colours /
+#      war and no war swapped, there with `webOnlyAllowed`, a war ring is
+#      gone), _WRONG_FACING=1 (`unit_moved`, `unit_march`: the unit turned by
+#      90 degrees) and _WRONG_SIGNS=1:
 #      negative tests that move no transparent object, so the draw order is
 #      still checked in full.
 #      WEB_COMPARE_RIVER_OVERLAY=1 (diagnostic of `rivers`: units, selection,
@@ -93,7 +95,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight terraces unit_plates owner_colors"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {

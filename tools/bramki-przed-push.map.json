@@ -8,6 +8,12 @@
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/bramki-przed-push.test.mjs"]]
     },
+    "web-pins-testy": {
+      "opis": "Testy listy pinow weba (web-pins.sh na plytkim klonie) i straznika pinow CI (check-web-pins-ci.mjs, jego probe)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["bash", ".github/scripts/web-pins.test.sh"], ["node", "--test", "tools/check-web-pins-ci.test.mjs"]]
+    },
     "git-diff-check": {
       "opis": "Biale znaki i konflikty w zmianach wzgledem bazy (git diff --check)",
       "szybka": true,
@@ -91,7 +97,7 @@
       "narzedzia": ["npm"],
       "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
       "wymagaObiektowGit": ["86d510c667268880414d693532ca012c9310589e", "9b019a7d89090c7491a4c2ad75278a7a60d42a90", "dde5e90348c6d85d5530888bac4f68c939689c6c", "edb8fb56115e9dec0a58614dfb23ca6173d60c9a", "07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
-      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujace piny: git fetch --no-tags --depth=1 origin <sha>, lista jak w kroku Fetch web pin objects w frontend-v2.yml",
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujace piny: git fetch --no-tags --depth=1 origin <sha>, lista: .github/scripts/web-pins.tsv",
       "polecenia": [
         ["npm", "run", "typecheck"],
         ["npm", "run", "typecheck:harness"],
@@ -323,7 +329,13 @@
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json",
         ".github/workflows/**",
         ".github/scripts/apt-install.sh",
-        ".github/scripts/playwright-deps.sh"
+        ".github/scripts/playwright-deps.sh",
+        ".github/scripts/web-pins.sh",
+        ".github/scripts/web-pins.tsv",
+        ".github/scripts/web-pins.test.sh",
+        "tools/check-web-pins-ci.mjs",
+        "tools/check-web-pins-ci.probe.mjs",
+        "tools/check-web-pins-ci.test.mjs"
       ],
       "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy"]
     },
@@ -344,8 +356,13 @@
     },
     {
       "opis": "testy skryptu bramek i jego mapy",
-      "wzorce": ["tools/bramki-przed-push*"],
+      "wzorce": ["tools/bramki-przed-push*", ".github/scripts/web-pins.tsv"],
       "bramki": ["bramki-testy"]
+    },
+    {
+      "opis": "lista pinow weba CI i straznik pinow (web-pins.tsv, web-pins.sh, check-web-pins-ci)",
+      "wzorce": [".github/scripts/web-pins*", "tools/check-web-pins-ci*"],
+      "bramki": ["web-pins-testy"]
     }
   ],
   "pozaCrate": ["src-tauri/frontend-v2/**"],
@@ -400,8 +417,9 @@
       ]
     },
     "frontend-v2.yml": {
-      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "apt-install-test"],
+      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "apt-install-test", "web-pins-testy"],
       "rozbieznosci": [
+        {"wzorzec": "node tools/check-web-pins-ci.mjs --job frontend-v2", "powod": "Straznik pinow weba: czyta log probe'a git z krokow node (CI_WEB_PINS_PROBE_LOG, tools/check-web-pins-ci.probe.mjs); log powstaje tylko w CI, lokalnie tej kontroli nie ma. Lista i straznik sa sprawdzane lokalnie przez bramke web-pins-testy."},
         {
           "wzorzec": "node --test \"${files[@]}\"",
           "powod": "Ta sama lista plikow (find src tools, *.test.mjs) jest w bramce frontend-v2-testy-node, bez tools/check-frontend-ci-paths.test.mjs (ten plik ma frontend-ci-sciezki-testy, zeby nie biegl dwa razy). Argv bramki to bash -c, wiec tekst polecenia rozni sie od kroku CI. Bramka dluga: NIE URUCHOMIONO bez --pelne."
@@ -439,8 +457,8 @@
       ],
       "tylkoCI": "Job Windows (parity natywna) wymaga runnera Windows.",
       "wyjatki": {
-        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; joby silnika i i18n uruchamia CI.",
-        "sciezki": [".github/workflows/rust-engine.yml"]
+        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; joby silnika i i18n uruchamia CI. Lista pinow weba i skrypt web-pins.sh: rust-engine tylko pobiera pin przez skrypt; testy skryptu i straznik pinow uruchamia job frontend-v2 (ten sam zestaw sciezek), lokalnie bramka web-pins-testy.",
+        "sciezki": [".github/workflows/rust-engine.yml", ".github/scripts/web-pins.sh", ".github/scripts/web-pins.tsv"]
       }
     },
     "rust-lint.yml": {
