@@ -71,3 +71,11 @@ Skutek uboczny dołączenia wip: strażnik mapy z poz. 50 wymagał wpisu dla skr
 Ustalenie 3 z rundy 5 (czy maszyna ma /etc/apt/apt-mirrors.txt) zamknięte dowodem: przebieg 51492850613, plik istnieje z dwoma serwerami.
 Poza zakresem: ten sam krok w frontend-v2.yml (poz. 52).
 Rolę Operatora wykonał dział; dalej Evaluator i Final Control. Po tej rundzie nie ma kolejnych bez zgody właściciela.
+
+## DOPISEK DZIAŁU D5 — RUNDA 6, po Obronie (24.12, rozstrzygnięcia techniczne)
+
+1. Trailery: obie linie (`Co-Authored-By: Claude <noreply@anthropic.com>` i `Claude-Session: …`) są prawidłowe we wszystkich commitach tematu; zapis „wyłącznie” w BRAMKI jest nieaktualny. Nazwę modelu z trailera commitu Obrony dział usunął (nowy SHA, treść plików bez zmian).
+2. N1: limit etapu to APT_FAST_SECONDS + 10 s (SIGTERM, potem SIGKILL). `--kill-after` zostaje; udokumentowanie w nagłówku wystarcza.
+3. Brak 28-operator-r6.md jest prawidłowy: opis pracy działu jest w sekcji „RUNDA 6” tego pliku.
+4. frontend-v2.yml:131 zostaje w poz. 52.
+5. Dowód CI (N6) zbiera dział po kontroli końcowej, przed zgłoszeniem do integracji; nie jest powodem DECISION_REQUIRED.
