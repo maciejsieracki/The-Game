@@ -9,9 +9,9 @@
       "src": "gra/src/ui/buildModeHud.ts",
       "webSha256": "80abf00fb6781a2567871f1666520ffd1d22fdf30e009d48f9806f3e5e6324f4",
       "webBytes": 50321,
-      "portSha256": "5e7d04adc5d62110e8be99f4567bce636ca70af8d84ea3b275c148d60bd1a929",
-      "portBytes": 51478,
-      "onlyPortCount": 33,
+      "portSha256": "b43a7768ecd440b00c475ee0e97a6d35411c57183be427905b3a74b133ebf3b7",
+      "portBytes": 51419,
+      "onlyPortCount": 40,
       "onlyPort": [
         [
           "+",
@@ -130,8 +130,23 @@
         ],
         [
           "+",
+          "              + `Zakres 0–${MAX_ULEPSZENIA_PRACA_AUTO_PERCENT}% (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny zakres tego pola — NIE respektuje capu ${MAX_PROCENT_PULI_IMPERIUM}% podziału Pracy między budynki a pulę imperium, który ustawia się w panelu imperium i w panelu miasta). `",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "                + `(P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny zakres tego pola, także w trybie „Indywidualne\"). To NIE jest podział Pracy między budynki a pulę imperium.`,",
+          "tekst_i18n"
+        ],
+        [
+          "+",
           "      const insufficientPraca = !techLocked && !t.affordable;",
           "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "        ? (t.lockHint ?? (t.techLabel ? `Technologia: «${t.techLabel}»` : 'Zablokowane'))",
+          "tekst_i18n"
         ],
         [
           "−",
@@ -165,13 +180,33 @@
         ],
         [
           "−",
-          "      const insufficientPraca = !techLocked && t.kosztPraca > pracaPool;",
-          "wyrazenie_logiki_web"
+          "              + `Zakres 0–${MAX_ULEPSZENIA_PRACA_AUTO_PERCENT}% (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, `",
+          "tekst_i18n"
         ],
         [
-          "+",
-          "        ? (t.lockHint ?? (t.techLabel ? `Technologia: «${t.techLabel}»` : 'Zablokowane'))",
+          "−",
+          "              + `niezależny zakres tego pola — NIE respektuje capu ${MAX_PROCENT_PULI_IMPERIUM}% podziału Pracy `",
           "tekst_i18n"
+        ],
+        [
+          "−",
+          "              + `między budynki a pulę imperium, który ustawia się w panelu imperium i w panelu miasta). `",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "                + `(P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny zakres tego pola, także w trybie `",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "                + `„Indywidualne\"). To NIE jest podział Pracy między budynki a pulę imperium.`,",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "      const insufficientPraca = !techLocked && t.kosztPraca > pracaPool;",
+          "wyrazenie_logiki_web"
         ],
         [
           "−",
@@ -187,9 +222,9 @@
           "importy": 14,
           "kod_portu_lokalny": 2,
           "katalog_staticCatalog": 2,
+          "tekst_i18n": 9,
           "odczyt_pola_dto": 1,
-          "wyrazenie_logiki_web": 1,
-          "tekst_i18n": 2
+          "wyrazenie_logiki_web": 1
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
@@ -199,7 +234,7 @@
           "katalog_staticCatalog": "KATALOG: stałe MAX_PROCENT_PULI_IMPERIUM i MAX_ULEPSZENIA_PRACA_AUTO_PERCENT z game/cities czytane z staticCatalog().constants.",
           "odczyt_pola_dto": "ODCZYT POLA DTO: const insufficientPraca = !techLocked && !t.affordable czyta affordable policzone przez Rust zamiast porównania kosztu z pulą Pracy.",
           "wyrazenie_logiki_web": "WYRAŻENIE WEB: const insufficientPraca = !techLocked && t.kosztPraca > pracaPool — porównanie kosztu z pulą Pracy liczone w webie; w porcie zastąpione odczytem affordable z Rust (P5.5).",
-          "tekst_i18n": "TEKST I18N: fragment tekstu (Technologia / zamknij to okno) przeniesiony do locales/*.ftl z argumentem { $label } albo { $techLabel }, a w pinowanym widoku ten sam tekst zapisany jako szablon zamiast łączenia ciągów; treść wyjściowa bez zmian."
+          "tekst_i18n": "TEKST I18N: fragment tekstu (Technologia / zamknij to okno) przeniesiony do locales/*.ftl z argumentem { $label } albo { $techLabel }, a w pinowanym widoku ten sam tekst zapisany jako szablon zamiast łączenia ciągów; treść wyjściowa bez zmian. R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: linie tej klasy różniące się od weba to składanie tekstu, czyli zdanie w jednym kluczu locales/*.ftl z argumentami (t()) zamiast łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co przed zmianą (N2)."
         }
       }
     },
@@ -400,8 +435,8 @@
       "src": "gra/src/ui/diplomacyAudience.ts",
       "webSha256": "52eac2b814facfce8b756bd6a36c9a882d52db8bd0d40470ca1c1acf909616c6",
       "webBytes": 127495,
-      "portSha256": "46f866f6771c1a2fbb810881cf24a9b031d008a7ce8a07ce7afedebd3e650ffb",
-      "portBytes": 131620,
+      "portSha256": "25b84597dc37b4893375d59d241b9d7888117c2a9f329276d21f7fd7d02df510",
+      "portBytes": 131615,
       "onlyPortCount": 195,
       "onlyPort": [
         [
@@ -1101,8 +1136,8 @@
         ],
         [
           "+",
-          "    + '<div class=\"da-neg-act-label\">Decyzja dla całego pakietu (' + actionableCount + ')</div>'",
-          "kod_portu_lokalny"
+          "    + '<div class=\"da-neg-act-label\">Decyzja dla całego pakietu (${actionableCount})</div>'",
+          "tekst_i18n"
         ],
         [
           "−",
@@ -1387,10 +1422,11 @@
           "importy": 45,
           "struktura_nawiasy": 13,
           "katalog_staticCatalog": 3,
-          "kod_portu_lokalny": 29,
+          "kod_portu_lokalny": 28,
           "kopia_funkcji_z_pinu": 14,
           "wyrazenie_logiki_web": 15,
           "odczyt_pola_dto": 16,
+          "tekst_i18n": 1,
           "wywolanie_logiki_web": 15
         },
         "uzasadnienia": {
@@ -1402,7 +1438,8 @@
           "kopia_funkcji_z_pinu": "KOPIE FORMATERÓW Z PINU: audienceActionStatusNote i audienceActionBarLockNote to kopie funkcji z game/diplomacy-audience-actions.ts (pin 86d510c6) po odwróceniu nakładki i18n; jedyna różnica ciała to nazwa typu w Pick<AudienceAction, ...> zamiast AudienceActionBuilt (porównanie ciał funkcji).",
           "wyrazenie_logiki_web": "WYRAŻENIE WEB PRZENIESIONE DO RUST: warunki i argumenty renderu audiencji w webie (nastawienie, pasmo Wiarygodności, PW traktatu, panel PW stołu, strony oferty, wycofany dostęp); port czyta gotowe pola DTO audiencji (P5.6, P5-0 §6.6).",
           "odczyt_pola_dto": "ODCZYT POLA DTO: linie czytają pola audiencji z Rust (st.nastawienie.label i scores, st.playerWiarygodnoscView, st.negotiationTablePanel, r.dealSides, r.treatyPwWe) zamiast liczyć je w UI z game/*.",
-          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: web wywołuje symbole z game/diplomacy-display, game/diplomacy-credibility, game/diplomacy-goods, game/diplomacy-pn-engine, game/diplomacy-proposals, game/diplomacy-audience-actions (np. nastawienieLabelFromScore, balancePanelDataFromRows, playerTreatyDisplayPw); port nie ma tych wywołań, bo wartości przychodzą z DTO."
+          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: web wywołuje symbole z game/diplomacy-display, game/diplomacy-credibility, game/diplomacy-goods, game/diplomacy-pn-engine, game/diplomacy-proposals, game/diplomacy-audience-actions (np. nastawienieLabelFromScore, balancePanelDataFromRows, playerTreatyDisplayPw); port nie ma tych wywołań, bo wartości przychodzą z DTO.",
+          "tekst_i18n": "TEKST I18N: fragment tekstu przeniesiony do locales/*.ftl z argumentem. R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: linie tej klasy różniące się od weba to składanie tekstu, czyli zdanie w jednym kluczu locales/*.ftl z argumentami (t()) zamiast łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co przed zmianą (N2)."
         }
       }
     },
@@ -1413,9 +1450,9 @@
       "src": "gra/src/ui/diplomacyNegotiationModal.ts",
       "webSha256": "5abbc4db78b7a0b99e00bd334a08ed38fc10174f68cc20c5f765ddebd99c00b2",
       "webBytes": 27396,
-      "portSha256": "89e839b36ae06f8fbb53741b52e089a35a27f2a7627c3b60607b454cd883809a",
-      "portBytes": 27725,
-      "onlyPortCount": 27,
+      "portSha256": "b6119d7b7b1fc521d1d4cdae9d7950c71db154033691facb1cbe0c0a7cc372fc",
+      "portBytes": 27720,
+      "onlyPortCount": 29,
       "onlyPort": [
         [
           "+",
@@ -1488,6 +1525,16 @@
           "komentarze"
         ],
         [
+          "+",
+          "      + esc(o.label) + ' (ilość, max ${o.maxQty} szt.)</option>',",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "      return sub + `<p class=\"cdn-sub\">${TRAKTAT_HANDLOWY_LABEL} — zamknij to okno i użyj przycisku „${TRAKTAT_HANDLOWY_LABEL}\" na stole (bez koszyka).</p>`;",
+          "tekst_i18n"
+        ],
+        [
           "−",
           "import type { BasketItem } from '../game/diplomacy-pn-engine';",
           "importy"
@@ -1543,8 +1590,8 @@
           "wyrazenie_logiki_web"
         ],
         [
-          "+",
-          "      return sub + `<p class=\"cdn-sub\">${TRAKTAT_HANDLOWY_LABEL} — zamknij to okno i użyj przycisku „${TRAKTAT_HANDLOWY_LABEL}\" na stole (bez koszyka).</p>`;",
+          "−",
+          "      + esc(o.label) + ' (ilość, max ' + o.maxQty + ' szt.)</option>',",
           "tekst_i18n"
         ],
         [
@@ -1561,8 +1608,8 @@
           "struktura_nawiasy": 1,
           "typy": 2,
           "katalog_staticCatalog": 1,
-          "wyrazenie_logiki_web": 4,
-          "tekst_i18n": 2
+          "tekst_i18n": 4,
+          "wyrazenie_logiki_web": 4
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
@@ -1571,7 +1618,7 @@
           "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
           "katalog_staticCatalog": "KATALOG: stała TRAKTAT_HANDLOWY_LABEL z staticCatalog().labels (web: TRAKTAT_HANDLOWY_LABEL z game/diplomacy-display).",
           "wyrazenie_logiki_web": "HAK PODGLĄDU WEB: pola tradeFairnessPreview (callback gry: givePn, receivePn, accepted, pwBalance) usunięte z typu w porcie; bramkę PW wymiany liczy Rust w DiplomacyBasketPreviewDto (accepted, balancePn; zapytanie basketSummary, P5.2).",
-          "tekst_i18n": "TEKST I18N: fragment tekstu (Technologia / zamknij to okno) przeniesiony do locales/*.ftl z argumentem { $label } albo { $techLabel }, a w pinowanym widoku ten sam tekst zapisany jako szablon zamiast łączenia ciągów; treść wyjściowa bez zmian."
+          "tekst_i18n": "TEKST I18N: fragment tekstu (Technologia / zamknij to okno) przeniesiony do locales/*.ftl z argumentem { $label } albo { $techLabel }, a w pinowanym widoku ten sam tekst zapisany jako szablon zamiast łączenia ciągów; treść wyjściowa bez zmian. R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: linie tej klasy różniące się od weba to składanie tekstu, czyli zdanie w jednym kluczu locales/*.ftl z argumentami (t()) zamiast łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co przed zmianą (N2)."
         }
       }
     },
@@ -1582,14 +1629,19 @@
       "src": "gra/src/ui/diplomacyPanel.ts",
       "webSha256": "06886277ba16e12db6accdbe7e1c56e473259166cff6281965fa35e0a674656e",
       "webBytes": 23975,
-      "portSha256": "8f0cf2178a6610acdf9c3af1fd3c0dcd8486ef3ee225f7a604057b439304d1f2",
-      "portBytes": 23871,
-      "onlyPortCount": 3,
+      "portSha256": "9370028b27abb0f0ed91b5a8eff0738d2761c44fda760a476174e0da85306325",
+      "portBytes": 23866,
+      "onlyPortCount": 5,
       "onlyPort": [
         [
           "+",
           "  { civ: 'Sparta · miasto-państwo', isCityState: true, tier: 0, zaufanie: 3,  respekt: 70 },",
           "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    + 'font-weight:700;letter-spacing:.04em;vertical-align:middle;\">Agresor (${n})</span>';",
+          "tekst_i18n"
         ],
         [
           "−",
@@ -1600,19 +1652,26 @@
           "−",
           "  { civ: formatEntityDisplayName({ baseName: 'Sparta', isCityState: true }), isCityState: true, tier: 0, zaufanie: 3,  respekt: 70 },",
           "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    + 'font-weight:700;letter-spacing:.04em;vertical-align:middle;\">Agresor (' + n + ')</span>';",
+          "tekst_i18n"
         ]
       ],
       "reason": {
         "tekst": "Port DOM z kopii weba (repin-ui2 overlayPd, pin 86d510c6): dane szkicowe PLACEHOLDER_RELATIONS z literałem nazwy miasta-państwa.",
         "klasy": {
           "kod_portu_lokalny": 1,
+          "tekst_i18n": 2,
           "importy": 1,
           "wywolanie_logiki_web": 1
         },
         "uzasadnienia": {
           "kod_portu_lokalny": "LITERAŁ PLACEHOLDERA: nazwa 'Sparta · miasto-państwo' wpisana jako literał w danych szkicowych zamiast formatEntityDisplayName z game/display-names; wynik formatera dla tych argumentów to ta sama treść (CITY_STATE_SEPARATOR i CITY_STATE_LABEL z pinu).",
           "importy": "IMPORTY: linie importów (także wieloliniowe bloki importów) po obu stronach. Web importuje z game/*, map/*, render/*, types/*, data/* albo audio/* (zakaz check-no-logic-imports w v2); port importuje typy z viewmodel/types, katalog z controller/staticCatalog, kontrolery albo lokalne moduły. Wyłączenie dotyczy różnicy importów, nie ich użycia.",
-          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: formatEntityDisplayName({ baseName: 'Sparta', isCityState: true }) z game/display-names w danych szkicowych; port wpisuje wynik jako literał."
+          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: formatEntityDisplayName({ baseName: 'Sparta', isCityState: true }) z game/display-names w danych szkicowych; port wpisuje wynik jako literał.",
+          "tekst_i18n": "TEKST I18N: fragment tekstu przeniesiony do locales/*.ftl z argumentem. R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: linie tej klasy różniące się od weba to składanie tekstu, czyli zdanie w jednym kluczu locales/*.ftl z argumentami (t()) zamiast łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co przed zmianą (N2)."
         }
       }
     },
@@ -1623,9 +1682,9 @@
       "src": "gra/src/ui/empireDetailPanel.ts",
       "webSha256": "e99cd3256c0c975262de0fe20d861edad1a6e16e9724909ebadd01b150fe7aa9",
       "webBytes": 275368,
-      "portSha256": "8db0d32dd0ff36cbafa4d4857b70a2a9b41efa014631638ecc57ba052ec271f8",
-      "portBytes": 278662,
-      "onlyPortCount": 151,
+      "portSha256": "d116fe2cfd1095164a0b064cde435ab2b73166917d8a5ae145c249c1c1f62a0c",
+      "portBytes": 278554,
+      "onlyPortCount": 181,
       "onlyPort": [
         [
           "+",
@@ -1710,11 +1769,6 @@
         [
           "+",
           "import { staticCatalog } from '../controller/staticCatalog';",
-          "importy"
-        ],
-        [
-          "+",
-          "import { stockResourceText } from './cityPanel/k04-stock';",
           "importy"
         ],
         [
@@ -1989,8 +2043,23 @@
         ],
         [
           "+",
+          "import { stockResourceText } from './cityPanel/k04-stock';",
+          "importy"
+        ],
+        [
+          "+",
           "",
           "struktura_nawiasy"
+        ],
+        [
+          "+",
+          "    + 'doliczone addytywnie do Podatku tego miasta (nie wprost do skarbca — przechodzi jeszcze przez korupcję i podział suwakami Nauka/Skarb/Zamożność).';",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "      + '<div style=\"font-size:10.5px;color:#7d8798;margin-top:7px\">Koszt celu nieznany (dane techu niedopasowane) · bank <b style=\"color:#e8ebf0\">' + Math.round(research.pula) + '</b> PN</div></div>';",
+          "tekst_i18n"
         ],
         [
           "+",
@@ -2001,6 +2070,26 @@
           "+",
           "  summary: EmpireDetailSnap['miastaSummary'],",
           "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    + 'SUROWCE = zapotrzebowanie surowcowe budynków wybudowanych W TYM mieście / turę (pełne, bez klamrowania do zapasu magazynu — patrz „Zobacz szczegóły zużycia\" niżej) — obywatele '",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "    h += '<div class=\"civ-emp-foot\">Produkcja WŁASNA / turę (teren + konwertery, bez umów dyplomatycznych) — liczba całego imperium: silnik nie rozbija produkcji surowców na '",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "      ? '<div class=\"civ-emp-foot\">Pasek = UKOŃCZENIE pozycji na froncie (zgromadzony postęp ÷ jej koszt, 0-100%) — <b>nie</b> udział względem innych miast, inaczej niż pasek w sekcji '",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "        + 'Procent dotyczy WYŁĄCZNIE pozycji na froncie kolejki (postęp Pracy zgromadzony na tym budynku/jednostce). „W kolejce\" = liczba pozycji ZA frontem — ich '",
+          "tekst_i18n"
         ],
         [
           "+",
@@ -2019,8 +2108,18 @@
         ],
         [
           "+",
+          "      ? '<div class=\"civ-emp-foot\">PRAWO = udział Prawa w Porządku tego miasta (garnizon, Pałac, Dom Starszyzny/Dwór Zarządcy/Pretorium/Trybunał/Sąd — ta sama liczba co panel miasta). '",
+          "tekst_i18n"
+        ],
+        [
+          "+",
           "      const z = c.zuzycieObywateliPerTurn;",
           "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "      + 'CYWILIZACJA to zużycie całego imperium (silnik liczy je od sumy obywateli, nie miasto po mieście). Rozbicie per surowiec: zakładka Surowce → karta → „Zobacz szczegóły zużycia\".</div>';",
+          "tekst_i18n"
         ],
         [
           "−",
@@ -2036,6 +2135,16 @@
           "+",
           "  const total = u.total;",
           "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    + `<div class=\"civ-emp-res-usage-note\">Budynki i Wojsko pokazują <b>zapotrzebowanie</b> (pełne, bez klamrowania do zapasu) — przy niedoborze magazynu suma może przewyższać to, co realnie zeszło z magazynu. Obywatele pokazują `",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "    + `rozbicia powyżej („${esc(signedTxt(r.ratePerTurn))}/turę” widoczne na karcie to produkcja ± dyplomacja, BEZ zużycia).</div>`",
+          "tekst_i18n"
         ],
         [
           "+",
@@ -2086,6 +2195,26 @@
           "+",
           "    miasta: cityMiastaMiniDetail(ce, cp, snap.food, e, snap.miastaSummary),",
           "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    // R-CLAUDE-D5-I18N-ODMIANA-RESZTA (runda 5, zarzut FC W3): gałąź działa tylko dla zywnoscKarencjaZaTur > 0",
+          "komentarze"
+        ],
+        [
+          "+",
+          "    // (glodZaTur, wyżej), więc `?? 0` jest nieosiągalne i służy tylko typowi argumentu (FluentVariable bez undefined).",
+          "komentarze"
+        ],
+        [
+          "+",
+          "    // Dawne `?? Number.NaN` było martwe. Gdyby wartość zniknęła: przy 0 selektor pl daje [many] „tur” (jak baza),",
+          "komentarze"
+        ],
+        [
+          "+",
+          "    // a przy NaN *[other] „tury” (różni się od bazy „tur”), więc 0 zostaje wyborem.",
+          "komentarze"
         ],
         [
           "−",
@@ -2184,6 +2313,26 @@
         ],
         [
           "−",
+          "    + 'doliczone addytywnie do Podatku tego miasta (nie wprost do skarbca — przechodzi jeszcze '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "    + 'przez korupcję i podział suwakami Nauka/Skarb/Zamożność).';",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "      + '<div style=\"font-size:10.5px;color:#7d8798;margin-top:7px\">Koszt celu nieznany (dane techu '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "      + 'niedopasowane) · bank <b style=\"color:#e8ebf0\">' + Math.round(research.pula) + '</b> PN</div></div>';",
+          "tekst_i18n"
+        ],
+        [
+          "−",
           "      // `wzrostEff` = EFEKTYWNA wartość (miasto głodujące → 0%), TA SAMA konwencja co",
           "komentarze"
         ],
@@ -2274,13 +2423,73 @@
         ],
         [
           "−",
+          "    + 'SUROWCE = zapotrzebowanie surowcowe budynków wybudowanych W TYM mieście / turę (pełne, '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "    + 'bez klamrowania do zapasu magazynu — patrz „Zobacz szczegóły zużycia\" niżej) — obywatele '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "    h += '<div class=\"civ-emp-foot\">Produkcja WŁASNA / turę (teren + konwertery, bez umów '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "      + 'dyplomatycznych) — liczba całego imperium: silnik nie rozbija produkcji surowców na '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "      ? '<div class=\"civ-emp-foot\">Pasek = UKOŃCZENIE pozycji na froncie (zgromadzony postęp ÷ jej '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "        + 'koszt, 0-100%) — <b>nie</b> udział względem innych miast, inaczej niż pasek w sekcji '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "        + 'Procent dotyczy WYŁĄCZNIE pozycji na froncie kolejki (postęp Pracy '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "        + 'zgromadzony na tym budynku/jednostce). „W kolejce\" = liczba pozycji ZA frontem — ich '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
           "  const zuzyciePerTyp = Math.floor(sumObyw * citizenRate);",
           "wyrazenie_logiki_web"
         ],
         [
           "−",
+          "      ? '<div class=\"civ-emp-foot\">PRAWO = udział Prawa w Porządku tego miasta (garnizon, Pałac, '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "        + 'Dom Starszyzny/Dwór Zarządcy/Pretorium/Trybunał/Sąd — ta sama liczba co panel miasta). '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
           "      const z = Math.floor(c.ludki * citizenRate);",
           "wyrazenie_logiki_web"
+        ],
+        [
+          "−",
+          "      + 'CYWILIZACJA to zużycie całego imperium (silnik liczy je od sumy obywateli, nie miasto po '",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "      + 'mieście). Rozbicie per surowiec: zakładka Surowce → karta → „Zobacz szczegóły zużycia\".</div>';",
+          "tekst_i18n"
         ],
         [
           "−",
@@ -2291,6 +2500,26 @@
           "−",
           "  const total = resourceUsageTotal(u);",
           "wywolanie_logiki_web"
+        ],
+        [
+          "−",
+          "    + `<div class=\"civ-emp-res-usage-note\">Budynki i Wojsko pokazują <b>zapotrzebowanie</b> (pełne, bez klamrowania do `",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "    + `zapasu) — przy niedoborze magazynu suma może przewyższać to, co realnie zeszło z magazynu. Obywatele pokazują `",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "    + `rozbicia powyżej („${esc(signedTxt(r.ratePerTurn))}/turę” widoczne na karcie to produkcja ± dyplomacja, `",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "    + `BEZ zużycia).</div>`",
+          "tekst_i18n"
         ],
         [
           "−",
@@ -2361,26 +2590,6 @@
           "−",
           "    miasta: cityMiastaMiniDetail(ce, cp, snap.food, e),",
           "wyrazenie_logiki_web"
-        ],
-        [
-          "+",
-          "    // R-CLAUDE-D5-I18N-ODMIANA-RESZTA (runda 5, zarzut FC W3): gałąź działa tylko dla zywnoscKarencjaZaTur > 0",
-          "komentarze"
-        ],
-        [
-          "+",
-          "    // (glodZaTur, wyżej), więc `?? 0` jest nieosiągalne i służy tylko typowi argumentu (FluentVariable bez undefined).",
-          "komentarze"
-        ],
-        [
-          "+",
-          "    // Dawne `?? Number.NaN` było martwe. Gdyby wartość zniknęła: przy 0 selektor pl daje [many] „tur” (jak baza),",
-          "komentarze"
-        ],
-        [
-          "+",
-          "    // a przy NaN *[other] „tury” (różni się od bazy „tur”), więc 0 zostaje wyborem.",
-          "komentarze"
         ]
       ],
       "reason": {
@@ -2394,6 +2603,7 @@
           "zapytanie_silnika": 4,
           "kopia_funkcji_z_pinu": 14,
           "struktura_nawiasy": 6,
+          "tekst_i18n": 30,
           "odczyt_pola_dto": 7,
           "wyrazenie_logiki_web": 21,
           "wywolanie_logiki_web": 2
@@ -2409,7 +2619,8 @@
           "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI.",
           "odczyt_pola_dto": "ODCZYT POLA DTO: pola snapshotu P5.7 (zuzycieObywateliPerTyp, zuzycieObywateliPerTurn, wzrostProcentEff, tradeBaseIncome, magazynyCount, u.total) zamiast obliczeń sumy, wzrostu i zużycia w UI.",
           "wyrazenie_logiki_web": "WYRAŻENIE WEB: obliczenia w panelu webowym (np. floor(sumObyw × citizenRate), efektywny wzrost miasta głodującego, liczba Magazynów z capBase i capBonus, baza dochodu szlaków); w porcie wynik z pól snapshotu P5.7 albo z silnika.",
-          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: web wywołuje computeMiastaSummaryRow i resourceUsageTotal z game/*; port nie ma tych wywołań, bo wynik to pole summary lub total z DTO."
+          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: web wywołuje computeMiastaSummaryRow i resourceUsageTotal z game/*; port nie ma tych wywołań, bo wynik to pole summary lub total z DTO.",
+          "tekst_i18n": "TEKST I18N: fragment tekstu przeniesiony do locales/*.ftl z argumentem. R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: linie tej klasy różniące się od weba to składanie tekstu, czyli zdanie w jednym kluczu locales/*.ftl z argumentami (t()) zamiast łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co przed zmianą (N2)."
         }
       }
     },
@@ -2875,9 +3086,9 @@
       "src": "gra/src/ui/hexContextTooltip.ts",
       "webSha256": "7d484174ba7eccdb3784c01092bd71a8b6c559c9704523c4ed3fa04e4e0989ee",
       "webBytes": 47674,
-      "portSha256": "97d6ed90367a4c2d194e161a94a26da0d561f8e71dcd460ecb28631a7f370706",
-      "portBytes": 40081,
-      "onlyPortCount": 386,
+      "portSha256": "584af940059ad4aff0fa0a67573667184889005557af7cc565c80933c9246933",
+      "portBytes": 40100,
+      "onlyPortCount": 392,
       "onlyPort": [
         [
           "−",
@@ -3358,6 +3569,21 @@
           "+",
           "  const total = cityYieldOnly(view.yieldFull);",
           "odczyt_pola_dto"
+        ],
+        [
+          "+",
+          "    let modsTxt = '';",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "      modsTxt += ` ${m.v > 0 ? '+' : ''}${m.v} ${m.label}`;",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "    text += ` <span class=\"cp-yield-detail\">(${icon} ${label}: ${baseVal}${modsTxt} · przy 👤)</span>`;",
+          "tekst_i18n"
         ],
         [
           "+",
@@ -4101,6 +4327,21 @@
         ],
         [
           "−",
+          "    text += ` <span class=\"cp-yield-detail\">(${icon} ${label}: ${baseVal}`;",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "      text += ` ${m.v > 0 ? '+' : ''}${m.v} ${m.label}`;",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "    text += ' · przy 👤)</span>';",
+          "tekst_i18n"
+        ],
+        [
+          "−",
           "function collectResourceLabels(hex: Hex, era: number, playerCivType?: string | null): string[] {",
           "wywolanie_logiki_web"
         ],
@@ -4820,6 +5061,7 @@
           "kod_portu_lokalny": 39,
           "odczyt_pola_dto": 23,
           "wyrazenie_logiki_web": 76,
+          "tekst_i18n": 6,
           "wywolanie_logiki_web": 63
         },
         "uzasadnienia": {
@@ -4830,7 +5072,8 @@
           "kod_portu_lokalny": "FUNKCJE RENDERU PANELU I LOKALNA TABELA TERENU: formatTerritoryMagazynPart, formatTerrainMagazynWorkedNotes, unlockLabelsBeyondProduction, formatCityYieldBreakdownHtml, dedupResourceLabels, formatPossibleImprovementLine oraz tabela TEREN_LABEL z etykietami terenu (kopia etykiet map/terrain-names wg komentarza w porcie); ciała przepisane tak, by czytały HexTooltipViewDto.",
           "odczyt_pola_dto": "ODCZYT POLA DTO: panel czyta pola HexTooltipViewDto i UnitCardDto (view.yieldFull, view.possible, view.built, view.resourceLabels, u.fieldPower, u.badges, combat.*Effective) zamiast liczyć plony i Moc pola z game/*.",
           "wyrazenie_logiki_web": "WYRAŻENIE WEB PRZENIESIONE DO RUST: treść funkcji web listTerrainPossibleImprovements (reguły kwalifikacji ulepszeń na heksie), yieldParts i formatCityYieldBreakdownHtml (plony), collectResourceLabels (etykiety złóż i odblokowań) i hexHasRiverAccess; port nie ma tych linii, bo wynik podaje HexTooltipViewDto (possible, yieldParts, resourceLabels) i UnitCardDto (P5.6).",
-          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: web wywołuje tileYield, improvementKeysForHex, improvementBonusForKey, territoryResourceYieldForImprovement, fieldPower i inne z game/* oraz map/*; port nie ma tych wywołań, bo wynik jest w DTO."
+          "wywolanie_logiki_web": "WYWOŁANIE LOGIKI WEB: web wywołuje tileYield, improvementKeysForHex, improvementBonusForKey, territoryResourceYieldForImprovement, fieldPower i inne z game/* oraz map/*; port nie ma tych wywołań, bo wynik jest w DTO.",
+          "tekst_i18n": "TEKST I18N: fragment tekstu przeniesiony do locales/*.ftl z argumentem. R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: linie tej klasy różniące się od weba to składanie tekstu, czyli zdanie w jednym kluczu locales/*.ftl z argumentami (t()) zamiast łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co przed zmianą (N2)."
         }
       }
     },
@@ -5204,24 +5447,26 @@
       "src": "gra/src/ui/diplomacyAcceptanceBalance.ts",
       "webSha256": "577947a531829af9285ad56a4bb52e559325a9a9e1ed8b5f4e97273f6aba41cc",
       "webBytes": 43973,
-      "portSha256": "47eae4a8a213be625d3d4f8039771180b729fd75b3226202e6c386f331c74f00",
-      "portBytes": 27151,
-      "onlyPortCount": 458,
+      "portSha256": "430ef1bfab3412b3d211a31ee0a324d5efd174f87e6b565b577b93129fe4372f",
+      "portBytes": 27857,
+      "onlyPortCount": 472,
       "reason": {
         "tekst": "Adaptacja portu (D5-33) bez wpisu w manifeście: różnica port−web względem pinu 07d2fbd72 to 458 linii; liczność per klasa poniżej, suma = onlyPortCount.",
         "klasy": {
-          "komentarze": 137,
+          "komentarze": 147,
           "importy": 17,
+          "kod_webu_bez_portu": 216,
           "typy": 43,
           "kod_portu_lokalny": 45,
-          "kod_webu_bez_portu": 216
+          "tekst_i18n": 4
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE, PRÓBA 20 z 137 (seed 11): 20/20 zgodnych. Komentarze web opisują logikę przeniesioną do Rust (pickPrimaryNegotiationRow, hasTreatyComponent/hasBasketComponent, gate/pwBalance z ProposalEvalResult): w porcie brak odpowiedników kodowych (hasTreatyComponent: 0 trafień; pickPrimaryNegotiationRow: tylko komentarz nagłówka 9). Komentarze portu (P5.2, np. :412, :470-472, :583) wskazują DTO z Rust. Komentarze nie są kodem wykonywalnym.",
           "importy": "IMPORTY: web importuje AcceptanceSideBalance z game/diplomacy-acceptance-points, formatRelationModLabel/pnDealAcceptedByAi/relationPnModPct/treatyPwForRole z game/diplomacy-pn-engine i diplomacyFairGivePn z game/diplomacy-value-catalog; port importuje typy DTO (AcceptanceSideBalanceDto, DiplomacyBasketPreviewDto, PnBalancePanelDto, DiplomacyTreatyBasketPreviewDto, RelationDealDto) z viewmodel/types, bo rachunek jest w Rust.",
           "typy": "TYPY, PRÓBA 20 z 43 (seed 11): 20/20 zgodnych. Interfejsy web paneli PW (pola responderPreview, uiActionId, myBalance, acceptanceTheir, direction 'own'|'incoming', myOfferPn) zastąpiono polami DTO: port importuje AcceptanceSideBalanceDto, DiplomacyTreatyBasketPreviewDto, RelationDealDto i PnBalancePanelDto z viewmodel/types (import :12-18). Linie „/**”, „*/” to domknięcia komentarzy typów.",
           "kod_portu_lokalny": "KOD PORTU LOKALNY, PRÓBA 20 z 45 (seed 11): 20/20 zgodnych. To odczyty pól DTO z preview/gate (preview.treatyGate, gate.basketNet, gate.basketFair, gate.relOk, gate.theirDisplayPw, preview.treatyPw.base/their, preview.relation.modPct/total, preview.balancePn, preview.fairMinPn), które web liczył lokalnie (treatyPnGate, treatyPwForRole, relationPnModPct, diplomacyFairGivePn). Port nie ma tych funkcji liczących (grep: tylko w komentarzach). Lokalne helpery renderu (formatLiczbaPl, renderRelationDealModRowHtml) wyświetlają wartości z DTO.",
-          "kod_webu_bez_portu": "KOD WEBU PRZENIESIONY DO RUST: obliczenia bilansu PW/Pn (treatyPwForRole, wybór wiersza balancePanelDataFromRows, pickPrimaryNegotiationRow, relTotal) liczy Rust; port renderuje gotowe pola PnBalancePanelDto (viewmodel/types). Próba 20 linii (seed 20250519, z 216 wierszy kod_webu w k4-kandydaci.txt), sprawdzona ręcznie z kodem weba i portu: wynik 20/20 zgodne. Linie logiki (18): funkcje relationDealText, relationRowFromBalance, pickPrimaryNegotiationRow, balancePanelDataFromRow, filterActionableNegotiationRows, balancePanelDataFromRows, renderPnBalancePanelForTreaty, renderPnBalancePanelForPeace; ich wartości (tradeParity, tradeFairMult, relCurrent, balancePn, accepted, myDisplayPw, treatyPw) przychodzą z RelationDealDto albo DiplomacyTreatyBasketPreviewDto. Linie strukturalne (2): pusta linia i `}`."
+          "kod_webu_bez_portu": "KOD WEBU PRZENIESIONY DO RUST: obliczenia bilansu PW/Pn (treatyPwForRole, wybór wiersza balancePanelDataFromRows, pickPrimaryNegotiationRow, relTotal) liczy Rust; port renderuje gotowe pola PnBalancePanelDto (viewmodel/types). Próba 20 linii (seed 20250519, z 216 wierszy kod_webu w k4-kandydaci.txt), sprawdzona ręcznie z kodem weba i portu: wynik 20/20 zgodne. Linie logiki (18): funkcje relationDealText, relationRowFromBalance, pickPrimaryNegotiationRow, balancePanelDataFromRow, filterActionableNegotiationRows, balancePanelDataFromRows, renderPnBalancePanelForTreaty, renderPnBalancePanelForPeace; ich wartości (tradeParity, tradeFairMult, relCurrent, balancePn, accepted, myDisplayPw, treatyPw) przychodzą z RelationDealDto albo DiplomacyTreatyBasketPreviewDto. Linie strukturalne (2): pusta linia i `}`.",
+          "tekst_i18n": "TEKST I18N: fragment tekstu przeniesiony do locales/*.ftl z argumentem. R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: linie tej klasy różniące się od weba to składanie tekstu, czyli zdanie w jednym kluczu locales/*.ftl z argumentami (t()) zamiast łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co przed zmianą (N2)."
         }
       },
       "onlyPort": [
@@ -5258,6 +5503,16 @@
         [
           "+",
           " * `balancePanelDataFromRows`, typ `NegotiationBalanceSource`.",
+          "komentarze"
+        ],
+        [
+          "+",
+          " */",
+          "komentarze"
+        ],
+        [
+          "+",
+          " */",
           "komentarze"
         ],
         [
@@ -5364,6 +5619,46 @@
           "+",
           "export type PnBalancePanelData = PnBalancePanelDto;",
           "typy"
+        ],
+        [
+          "+",
+          "/*",
+          "komentarze"
+        ],
+        [
+          "+",
+          "/*",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * NOT DRAWN: the visible tooltip is rendered through the translation key dabe-exchange-tooltip (PL and EN in locales/).",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * This literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the i18n overlay;",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * This literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the i18n overlay;",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).",
+          "komentarze"
+        ],
+        [
+          "+",
+          " * NOT DRAWN: the visible tooltip is rendered through the translation key dabe-relation-tooltip (PL and EN in locales/).",
+          "komentarze"
         ],
         [
           "−",
@@ -5479,6 +5774,11 @@
           "+",
           "  return renderRelationDealModRowHtml(relation, resolveRelationPanelContext(side));",
           "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "      + '<span class=\"da-pn-bal-base\" title=\"Baza traktatu\">(baza ${basePw}${modHint})</span>'",
+          "tekst_i18n"
         ],
         [
           "−",
@@ -5609,6 +5909,11 @@
           "+",
           "  const accepted = preview.accepted;",
           "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "    : `Poniżej progu fair min (${previewFairMin} PW) — ryzyko odrzucenia`;",
+          "tekst_i18n"
         ],
         [
           "+",
@@ -6034,6 +6339,11 @@
           "−",
           "  return renderRelationDealModRowHtml(relTotal, resolveRelationPanelContext(side));",
           "kod_webu_bez_portu"
+        ],
+        [
+          "−",
+          "      + '<span class=\"da-pn-bal-base\" title=\"Baza traktatu\">(baza ' + basePw + modHint + ')</span>'",
+          "tekst_i18n"
         ],
         [
           "−",
@@ -7262,6 +7572,11 @@
         ],
         [
           "−",
+          "    : 'Poniżej progu fair min (' + previewFairMin + ' PW) — ryzyko odrzucenia';",
+          "tekst_i18n"
+        ],
+        [
+          "−",
           "    + renderRelationDealModRowHtml(relTotal, 'trade')",
           "kod_webu_bez_portu"
         ],
@@ -7524,24 +7839,26 @@
       "src": "gra/src/ui/diplomacyTradeBasket.ts",
       "webSha256": "74ea2448cd00dffb6f6e0ff85690c26cd180898bfce0f0e3ddf00f4e38425637",
       "webBytes": 156165,
-      "portSha256": "413defa53dfc573872657d5897cf555a716cc0618a9c54032b177dda80f92b0d",
-      "portBytes": 158137,
-      "onlyPortCount": 287,
+      "portSha256": "f511708fe077b32cd2ab33485135da385d5bfb30d85d9574100d2873f08e7a0a",
+      "portBytes": 158082,
+      "onlyPortCount": 305,
       "reason": {
         "tekst": "Adaptacja portu (D5-33) bez wpisu w manifeście: różnica port−web względem pinu 9b019a7d8 to 287 linii; liczność per klasa poniżej, suma = onlyPortCount.",
         "klasy": {
           "komentarze": 39,
           "importy": 50,
-          "typy": 1,
+          "kod_webu_bez_portu": 104,
           "kod_portu_lokalny": 93,
-          "kod_webu_bez_portu": 104
+          "tekst_i18n": 18,
+          "typy": 1
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE: JSDoc i komentarze P5.6 w porcie opisują przeniesienie reguł koszyka PW (wycena stron, suma handlu, walidacja, fair, normalizacja surowca) do zapytań controller/diplomacyQueries.ts (Rust); usunięte komentarze web dotyczą kodu, którego w porcie nie ma. Linie komentarzy nie są wykonywalne.",
           "importy": "IMPORTY, PRÓBA 20 z 50 (seed 11): 20/20 zgodnych. Web importuje z game/diplomacy-value-catalog, game/diplomacy-proposals, game/diplomacy-acceptance-points, game/diplomacy-trade-validation, game/diplomacy-barbarian-cooperation, game/diplomacy-display, game/tech-tempo, data/units.json (teksty zgodne z pinem). Port nie importuje żadnego modułu game/, data/, audio/ ani render/ (grep: 0 trafień); nazwy zastąpiono zapytaniami diplomacyQueries() (Rust), staticCatalog() (controller/staticCatalog) i typami z viewmodel/types. Import unitsJson jest martwy (defaultUnitOptions bez wywołań na pinie). Linie „import {” i „} from” to struktura bloków.",
           "typy": "TYPY: web deklaruje alias PnItem = Parameters<typeof diplomacySumPn>[0][number] wyprowadzony z funkcji silnika web; port nie deklaruje tego aliasu, bo sumę PN liczy zapytanie basketSumPn po stronie Rust.",
           "kod_portu_lokalny": "KOD PORTU LOKALNY, PRÓBA 20 z 93 (seed 11): 20/20 zgodnych. To wywołania zapytań diplomacyQueries() i rulesCtx(ctx) w miejsce funkcji web z game/* (computeQuickDealBasket, treatyPnGate), odczyty pól DTO (s.brief, s.dobraWola, s.trust.cap, s.giftTrust, preview.balancePn), lokalne wrappery staticCatalog() (diplomacyZywnoscNaPn :46, diplomacyProgDarRelacja :45, diplomacyHandelZaufaniePerTura :47) oraz lokalna etykieta zasobu (key.trim().toLowerCase(), :62, w miejsce resourceDisplayLabel z game/diplomacy-display). Port nie importuje modułów logiki (grep: 0 trafień).",
-          "kod_webu_bez_portu": "KOSZYK WYMIANY, PRÓBA 20 z 104 (seed 11, wpisy ledgera): 13 linii ma zweryfikowany mechanizm z kodem weba i portu: sideDisplayOfferPw/treatyEffectivePn (web :1130-1138) → zapytanie treatyBasketSummary (port :1108); sumBasketPn w summaryHtml (web :2061) → s.givePn (port :2050-2058); computeQuickDealBasket (web :3061) → diplomacyQueries().quickDealBasket (port :3049); validateTradeBasketSides (web :1358) → validateTradeBasketSidesQ (port :35); trustGained/dobraWola (web :2057, :2091) → s.trust/s.dobraWola (port :2084); proposalPnTurnsMultiplier + balanceGiveItemsToFairMin (web :2763) → zapytanie (port :2755); defaultUnitOptions (web :448) to martwy kod: 0 wywołań na pinie 9b019a7d8; dwie linie „}));” to domknięcia przeniesionych bloków. 7 linii NIE potwierdzonych → KANDYDAT-K4: tradeFairnessPreview (web :2073; hook AI z main.ts:24140, port go nie przekazuje), playerOwnerId/proposerOwnerId 0 (web :200-201, :2771-2772), ourResourceOptions/theirResourceOptions [] (web :3064-3065), ourGoldAvailable ?? 0 (web :3063), tempoGry ?? 'standardowa' (web :188). Kolejne 84 linie klasy nie są sprawdzone linia po linii: KANDYDAT-K4 w k4-kandydaci.txt."
+          "kod_webu_bez_portu": "KOSZYK WYMIANY, PRÓBA 20 z 104 (seed 11, wpisy ledgera): 13 linii ma zweryfikowany mechanizm z kodem weba i portu: sideDisplayOfferPw/treatyEffectivePn (web :1130-1138) → zapytanie treatyBasketSummary (port :1108); sumBasketPn w summaryHtml (web :2061) → s.givePn (port :2050-2058); computeQuickDealBasket (web :3061) → diplomacyQueries().quickDealBasket (port :3049); validateTradeBasketSides (web :1358) → validateTradeBasketSidesQ (port :35); trustGained/dobraWola (web :2057, :2091) → s.trust/s.dobraWola (port :2084); proposalPnTurnsMultiplier + balanceGiveItemsToFairMin (web :2763) → zapytanie (port :2755); defaultUnitOptions (web :448) to martwy kod: 0 wywołań na pinie 9b019a7d8; dwie linie „}));” to domknięcia przeniesionych bloków. 7 linii NIE potwierdzonych → KANDYDAT-K4: tradeFairnessPreview (web :2073; hook AI z main.ts:24140, port go nie przekazuje), playerOwnerId/proposerOwnerId 0 (web :200-201, :2771-2772), ourResourceOptions/theirResourceOptions [] (web :3064-3065), ourGoldAvailable ?? 0 (web :3063), tempoGry ?? 'standardowa' (web :188). Kolejne 84 linie klasy nie są sprawdzone linia po linii: KANDYDAT-K4 w k4-kandydaci.txt.",
+          "tekst_i18n": "TEKST I18N: fragment tekstu przeniesiony do locales/*.ftl z argumentem. R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: linie tej klasy różniące się od weba to składanie tekstu, czyli zdanie w jednym kluczu locales/*.ftl z argumentami (t()) zamiast łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co przed zmianą (N2)."
         }
       },
       "onlyPort": [
@@ -8151,9 +8468,24 @@
           "kod_webu_bez_portu"
         ],
         [
+          "+",
+          "      ' data-max=\"' + r.maxQty + '\" title=\"' + esc(label) + ' (dost. ${r.maxQty} szt.)\"',",
+          "tekst_i18n"
+        ],
+        [
           "−",
           "    );",
           "kod_webu_bez_portu"
+        ],
+        [
+          "+",
+          "    + '<label>Ilość żywności <span style=\"color:#7a8494\">(1 PW = ${zywnHint})</span></label>'",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "    + (defaultResKrok > 1 ? '(krok ${defaultResKrok} szt.)' : '') + '</span></label>'",
+          "tekst_i18n"
         ],
         [
           "+",
@@ -8217,8 +8549,18 @@
         ],
         [
           "+",
+          "      html += '<div>Fair min (Rel ${rel}): <b>' + fairMin + ' PW</b></div>';",
+          "tekst_i18n"
+        ],
+        [
+          "+",
           "      const preview = { surplusPn: s.trust.surplusPn, deltaZaufanie: s.trust.delta, deltaZaufanieRaw: s.trust.deltaRaw };",
           "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "          html += ' <span style=\"color:#9aa6b6\">(limit ${maxTrust}/turę, już +${trustGained})</span>';",
+          "tekst_i18n"
         ],
         [
           "+",
@@ -8267,8 +8609,28 @@
         ],
         [
           "+",
+          "        html += ' <span style=\"color:#9aa6b6\">(limit ${maxTrust}/turę, już +${trustGained})</span>';",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "    blocked = '<div class=\"cdb-blocked\">Handel wymaga Relacji ≥ ' + progHandel + ' (obecnie: ${rel})</div>';",
+          "tekst_i18n"
+        ],
+        [
+          "+",
+          "    blocked = '<div class=\"cdb-blocked\">Dar wymaga Relacji ≥ ' + progDar + ' (obecnie: ${rel})</div>';",
+          "tekst_i18n"
+        ],
+        [
+          "+",
           "      });",
           "kod_portu_lokalny"
+        ],
+        [
+          "+",
+          "          if (hint) hint.textContent = krok > 1 ? '(krok ${krok} szt.)' : '';",
+          "tekst_i18n"
         ],
         [
           "+",
@@ -8792,6 +9154,21 @@
         ],
         [
           "−",
+          "      ' data-max=\"' + r.maxQty + '\" title=\"' + esc(label) + ' (dost. ' + r.maxQty + ' szt.)\"',",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "    + '<label>Ilość żywności <span style=\"color:#7a8494\">(1 PW = ' + zywnHint + ')</span></label>'",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "    + (defaultResKrok > 1 ? '(krok ' + defaultResKrok + ' szt.)' : '') + '</span></label>'",
+          "tekst_i18n"
+        ],
+        [
+          "−",
           "        '<div class=\"da-deal-item\">' + renderBasketItemValueHtml(item, fmtCtx) + '</div>' +",
           "kod_webu_bez_portu"
         ],
@@ -8842,8 +9219,18 @@
         ],
         [
           "−",
+          "      html += '<div>Fair min (Rel ' + rel + '): <b>' + fairMin + ' PW</b></div>';",
+          "tekst_i18n"
+        ],
+        [
+          "−",
           "      const preview = diplomacyTradeTrustFromDeal(givePn, receivePn, rel, trustGained);",
           "kod_webu_bez_portu"
+        ],
+        [
+          "−",
+          "          html += ' <span style=\"color:#9aa6b6\">(limit ' + maxTrust + '/turę, już +' + trustGained + ')</span>';",
+          "tekst_i18n"
         ],
         [
           "−",
@@ -8894,6 +9281,26 @@
           "−",
           "      const gift = diplomacyGiftTrustFromPn(givePn, trustGained);",
           "kod_webu_bez_portu"
+        ],
+        [
+          "−",
+          "        html += ' <span style=\"color:#9aa6b6\">(limit ' + maxTrust + '/turę, już +' + trustGained + ')</span>';",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "    blocked = '<div class=\"cdb-blocked\">Handel wymaga Relacji ≥ ' + progHandel + ' (obecnie: ' + rel + ')</div>';",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "    blocked = '<div class=\"cdb-blocked\">Dar wymaga Relacji ≥ ' + progDar + ' (obecnie: ' + rel + ')</div>';",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "          if (hint) hint.textContent = krok > 1 ? '(krok ' + krok + ' szt.)' : '';",
+          "tekst_i18n"
         ],
         [
           "−",
@@ -9387,24 +9794,26 @@
       "src": "gra/src/ui/preBattle.ts",
       "webSha256": "34c1072dbfff8f6e82c3697b5d5212d3d85096e8901703bcb8b42552ace97e06",
       "webBytes": 49904,
-      "portSha256": "5815b34ec54ca330f727d7b9218e83d87a060a175a614f4fe8203efb8d445333",
+      "portSha256": "a4aaca1b9a34ba70a684a5b36076e76ede31d7d50371b5452d21e8c163c81b3e",
       "portBytes": 49649,
-      "onlyPortCount": 56,
+      "onlyPortCount": 58,
       "reason": {
         "tekst": "Adaptacja portu (D5-33) bez wpisu w manifeście: różnica port−web względem pinu 07d2fbd72 to 56 linii; liczność per klasa poniżej, suma = onlyPortCount.",
         "klasy": {
           "komentarze": 3,
           "importy": 8,
           "typy": 23,
-          "kod_portu_lokalny": 3,
-          "kod_webu_bez_portu": 19
+          "tekst_i18n": 2,
+          "kod_webu_bez_portu": 19,
+          "kod_portu_lokalny": 3
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE: P5.6 opisuje bonusy cywilizacji jako chipy z Rust (PreBattleSide.bonusChips), muzykę przez controller/audio i most armyStackHudSuppression zamiast hud.ts; komentarze web nie są wykonywalne.",
           "importy": "IMPORTY: web importuje CivBonusLite i civCombatUnitShapeFromCategory/effectiveCombatBonusChipTexts z game, PB_SVG z battle/battleHudTheme, muzykę z audio/muzyka-antyczna i setArmyStackHudSuppressed z ./hud; port importuje PB_SVG z ./battleHudTheme, muzykę z controller/audio i setArmyStackHudSuppressed z mostu armyStackHudSuppression.",
           "typy": "TYPY: web deklaruje PreBattleConfig z hakami getCivBonusy i pola bonusyAtakujacy/bonusyObronca typu CivBonusLite; port ma pole bonusChips w PreBattleSide z DTO, a wejścia bonusów liczy Rust (P5-0 §6.13).",
           "kod_portu_lokalny": "KOD PORTU: chipTexts = side.bonusChips (gotowe teksty z Rust) i commanderHtml bez argumentów bonusów oraz hooka getBonusy, bo teksty chipów przychodzą z DTO.",
-          "kod_webu_bez_portu": "KANDYDAT-K4 (k4-kandydaci.txt): linia webu bez odpowiednika w porcie; mechanizm opisany, równoważność zachowania nie potwierdzona. Web liczy chipy w resolveSideBonusy i effectiveCombatBonusChipTexts (skład armii, teren, rola atk/def, isChargeRound=false) z hakiem getCivBonusy; port nie ma tej ścieżki, a wejścia reguły zależą od DTO."
+          "kod_webu_bez_portu": "KANDYDAT-K4 (k4-kandydaci.txt): linia webu bez odpowiednika w porcie; mechanizm opisany, równoważność zachowania nie potwierdzona. Web liczy chipy w resolveSideBonusy i effectiveCombatBonusChipTexts (skład armii, teren, rola atk/def, isChargeRound=false) z hakiem getCivBonusy; port nie ma tej ścieżki, a wejścia reguły zależą od DTO.",
+          "tekst_i18n": "TEKST I18N: fragment tekstu przeniesiony do locales/*.ftl z argumentem. R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: linie tej klasy różniące się od weba to składanie tekstu, czyli zdanie w jednym kluczu locales/*.ftl z argumentami (t()) zamiast łańcucha literałów; po odwróceniu nakładki treść PL jest znak w znak ta sama co przed zmianą (N2)."
         }
       },
       "onlyPort": [
@@ -9509,6 +9918,11 @@
           "typy"
         ],
         [
+          "+",
+          "    console.warn('[PreBattle] Clearing deferred auto preBattle queue ' + `(${deferredAutoRequests.length} zaległych żądań)`);",
+          "tekst_i18n"
+        ],
+        [
           "−",
           "  side: PreBattleSide,",
           "kod_webu_bez_portu"
@@ -9602,6 +10016,11 @@
           "−",
           "  /** Nadpisanie hooka z configurePreBattle (np. jednorazowy test). */",
           "typy"
+        ],
+        [
+          "−",
+          "    console.warn('[PreBattle] Clearing deferred auto preBattle queue (' + deferredAutoRequests.length + ' zaległych żądań)');",
+          "tekst_i18n"
         ],
         [
           "−",

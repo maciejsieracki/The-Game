@@ -504,7 +504,7 @@ export function renderProd(mount: HTMLElement, city: CityK07, view: CityView | n
       const wykup = el('button', 'btn btn-g');
       wykup.innerHTML = `${cityPanelChipIconWrap('res-treasury', 14)} ${tx('k07b-p1-wykup-koszt', { koszt: String(koszt) })}`;
       (wykup as HTMLButtonElement).disabled = !stac;
-      wykup.title = stac ? tx('k07b-p1-zaplac-zlotem-i-ukoncz') : tx('k07b-p1-za-malo-zlota') + skarb + '/' + koszt + ')';
+      wykup.title = stac ? tx('k07b-p1-zaplac-zlotem-i-ukoncz') : tx('k07b-p1-za-malo-zlota', { skarb: String(skarb), koszt: String(koszt) });
       wykup.addEventListener('click', () => { cfg.onRushBuy?.(city.id, front, koszt); rerender(); });
       actions.appendChild(wykup);
     }

@@ -227,7 +227,7 @@ function sweetenerSectionHtml(ctx: NegotiationModalContext): string {
     /*q'*/`<option value="">— ${tx('dnml-brak')}</option>`
     + qtyOpts.map(o =>
       '<option value="qty:' + esc(o.id) + '" data-max="' + o.maxQty + '">'
-      + esc(o.label) + /*q'*/` ${tx('dnml-ilosc-max')} ` + o.maxQty + /*q'*/` ${tx('dnml-szt')}</option>`,
+      + esc(o.label) + /*q'*/` ${tx('dnml-ilosc-max', { n: String(o.maxQty) })}</option>`,
     ).join('');
   return (
     '<div class="cdn-sweetener" style="margin-top:12px;border-top:1px dashed rgba(232,216,138,.18);padding-top:8px">'

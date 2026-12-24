@@ -187,7 +187,7 @@ function buildCommanderCorner(
   const n = side.units.length;
   const composition = n === 1
     ? String(side.units[0]!.typeId)
-    : n > 1 ? t('pbsy-sklad'/*uU*/) + n + ')' : '';
+    : n > 1 ? t('pbsy-sklad'/*uU*/, { n: String(n) }) : '';
   const duplicate = norm(civ) === norm(side.label) && composition !== '';
   sub.textContent = (duplicate ? composition : civ)
     + ' \u00B7 ' + (isAtk ? t('pbsy-atakujacy'/*uU*/) : t('pbsy-obronca'/*uU*/));

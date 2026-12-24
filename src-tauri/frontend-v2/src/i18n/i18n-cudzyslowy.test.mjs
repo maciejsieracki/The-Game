@@ -1,6 +1,7 @@
-// Guard for quote pairs in locales (R-CLAUDE-D5-I18N-CUDZYSLOWY-SRC).
-// Rule: a quote pair opened in a Fluent message must be closed inside that same
-// message, because the code must not append the closing glyph to t()/tx() output.
+// Guard for quote pairs and round brackets in locales (R-CLAUDE-D5-I18N-CUDZYSLOWY-SRC,
+// extended by R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224).
+// Rule: a quote pair or a round bracket opened in a Fluent message must be closed inside that
+// same message, because the code must not append the closing glyph to t()/tx() output.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -51,12 +52,16 @@ function textsOf(value, out) {
   return out;
 }
 
-/** Returns a description of the first quote problem in `text`, or null when all pairs are closed. */
+/** Returns a description of the first quote or bracket problem in `text`, or null when all pairs are closed. */
 function quoteProblem(text) {
   const stack = [];
   for (const ch of text) {
-    if (ch === '«' || ch === '“' || ch === '„') {
+    if (ch === '«' || ch === '“' || ch === '„' || ch === '(') {
       stack.push(ch);
+    } else if (ch === ')') {
+      if (stack.length === 0) return '")" closes nothing';
+      const open = stack.pop();
+      if (open !== '(') return `")" closes "${open}"`;
     } else if (ch === '"') {
       // ASCII quotes open and close the same way: a pending ASCII or „ opener is closed by it.
       const top = stack[stack.length - 1];
@@ -95,6 +100,16 @@ test('locales: every quote pair opened in a message is closed in the same messag
     }
   }
   assert.equal(problems.length, 0, `quote pairs not closed inside their message:\n  ${problems.join('\n  ')}`);
+});
+
+test('quoteProblem: round brackets are paired inside one message', () => {
+  assert.equal(quoteProblem('Za malo zlota (0/120)'), null);
+  assert.equal(quoteProblem('(see "Buildings" in the breakdown below) and cap.'), null);
+  assert.equal(quoteProblem('Regen = % of max (balance parameter, see "Replenishment" above) x.'), null);
+  assert.match(quoteProblem('Za malo zlota ('), /never closed/);
+  assert.match(quoteProblem('Za malo zlota (0/120'), /never closed/);
+  assert.match(quoteProblem('stray)'), /closes nothing/);
+  assert.match(quoteProblem('(a „b)'), /closes/);
 });
 
 test('quoteProblem: detects an unclosed or mismatched pair and accepts the used styles', () => {
