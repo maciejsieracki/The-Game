@@ -14,8 +14,8 @@ mod bridge;
 mod common;
 
 use bridge::{
-    BridgeDispatch, BridgeError, BridgeEvent, BridgeRequest, BridgeResult, CivEngineAdapter,
-    EngineBridge, EngineCommand, StartGameParams,
+    BridgeDispatch, BridgeError, BridgeEvent, BridgeResult, CivEngineAdapter, EngineBridge,
+    EngineCommand, StartGameParams,
 };
 use civ_client::{
     BuildMode, ClientError, ClientUiState, HighlightPriority, LoadGameError, MapDetailQuality,

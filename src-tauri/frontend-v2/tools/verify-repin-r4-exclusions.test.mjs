@@ -5,7 +5,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { checkEntry, checkLedger, locateSection, webSource, ROOT, LEDGER_PATH, ZAKRES } from './verify-repin-r4-exclusions.mjs';
+import { checkEntry, checkLedger, locateSection, webSource, ROOT, LEDGER_PATH, ZAKRES, ZAKRES_DECYZJA4, ZAKRES_PIN_RESZTA, BRAK_WPISU } from './verify-repin-r4-exclusions.mjs';
 import { pinnedBytes, OVERLAY_MARK } from './i18n-overlay.mjs';
 
 const ledger = JSON.parse(readFileSync(LEDGER_PATH, 'utf8'));
@@ -36,15 +36,31 @@ const mustFail = (errs, parts, label) => {
   for (const part of parts) assert.ok(errs.some((e) => e.includes(part)), `${label}: brak komunikatu z „${part}” w:\n${errs.join('\n')}`);
 };
 
-test('stan bieżący: 12 plików DECYZJA-4, zero błędów z web z git', () => {
+test('stan bieżący: 12 plików DECYZJA-4 + 21 plików D5-33, zero błędów z web z git', () => {
   const r = checkLedger(ledger, io());
   assert.deepEqual(r.errs, []);
   assert.equal(r.n, ZAKRES.length);
   assert.equal(r.webOk, ZAKRES.length);
-  assert.equal(r.wyl, 946);
+  assert.equal(ZAKRES_DECYZJA4.length, 12);
+  assert.equal(ZAKRES_PIN_RESZTA.length, 21);
+  // r4 (zarzut 3): +2 linie importów stockResourceText (empireDetailPanel, buildingAdapter); pozostałe zamiany linii bez zmiany liczby.
+  // obrona r4 (ODMIANA-RESZTA, zarzut 1 i 6): +3 linie w hud.ts (import pluralCountSelector, typ recruitCount) → 951.
+  // runda 5 (ODMIANA-RESZTA, zarzut FC W3): +4 linie komentarza w empireDetailPanel.ts (`?? 0` zamiast martwego `?? Number.NaN`) → 955.
+  // D5-33: +1256 linii klas dla 21 plików bez wpisu w manifeście (suma 955 + 1256).
+  // D5-29 I18N-CUDZYSLOWY-SRC: +2 linie klasy tekst_i18n w buildModeHud.ts i +2 w diplomacyNegotiationModal.ts → 2215.
+  assert.equal(r.wyl, 2215);
 });
 
-test('zakres: ledger ma dokładnie 12 ścieżek z DECYZJA-4', () => {
+test('D5-33: 21 nowych plików ma sekcję brak-wpisu-manifestu i nie ma ich w żadnym manifeście', () => {
+  for (const p of ZAKRES_PIN_RESZTA) {
+    const e = byPath(ledger, p);
+    assert.ok(e, `brak wpisu ledgera ${p}`);
+    assert.equal(e.sekcja, BRAK_WPISU);
+  }
+  assert.equal(locateSection(BRAK_WPISU), null);
+});
+
+test('zakres: ledger ma dokładnie 33 ścieżki (12 DECYZJA-4 + 21 D5-33)', () => {
   assert.deepEqual(ledger.files.map((f) => f.path).sort(), [...ZAKRES].sort());
 });
 
@@ -171,8 +187,116 @@ test('M12 zmieniony polski tekst w .ftl (locales/pl/ui-panels2.ftl): czerwień S
   }
 });
 
+// D5-33 r2 (zarzut 4): bramka treści klas — linia klasy `komentarze` musi być komentarzem, `importy` importem.
+test('M13 linia klasy komentarze, która jest kodem: czerwień KLASA-TREŚĆ z nazwą pliku', () => {
+  const l = cloneLedger();
+  const f = byPath(l, 'src/ui/unitReplacePicker.ts');
+  const i = f.onlyPort.findIndex((x) => x[2] === 'komentarze');
+  assert.ok(i >= 0, 'w unitReplacePicker.ts musi być wpis klasy komentarze');
+  f.onlyPort[i][1] = '  const mutacjaKlasaTresc = 1;';
+  const r = checkLedger(l, io());
+  mustFail(r.errs, ['KLASA-TREŚĆ src/ui/unitReplacePicker.ts', 'w klasie komentarze nie jest linią komentarza'], 'M13');
+});
+
+test('M14 specyfikator „Nazwa,” poza blokiem import { … } w tekście: czerwień KLASA-TREŚĆ', () => {
+  const l = cloneLedger();
+  const f = byPath(l, 'src/ui/minimapHud.ts');
+  f.onlyPort.push(['+', '  mutacjaSpecyfikatorPozaImportem,', 'importy']);
+  f.onlyPortCount += 1;
+  f.reason.klasy.importy = (f.reason.klasy.importy ?? 0) + 1;
+  const r = checkLedger(l, io());
+  mustFail(r.errs, ['KLASA-TREŚĆ src/ui/minimapHud.ts', 'mutacjaSpecyfikatorPozaImportem'], 'M14');
+});
+
 test('--no-git: bez źródła weba bramka działa bez WEB/DIFF i zgłasza wszystkie pozostałe klasy', () => {
   const r = checkLedger(ledger, io(), { noGit: true });
   assert.deepEqual(r.errs, []);
   assert.equal(r.webOk, 0);
+});
+
+// D5-33 (K2): mutacja w każdym z 21 nowych plików (dopisana linia bez wpisu) = czerwień z nazwą pliku.
+for (const p of ZAKRES_PIN_RESZTA) {
+  test(`D5-33 K2 mutacja ${p}: dopisana linia = czerwień z nazwą pliku`, () => {
+    const f = byPath(ledger, p);
+    const port = Buffer.concat([readFileSync(ROOT + f.path), Buffer.from('\nconst mutacjaD533Bez = 1;\n')]);
+    const r = checkLedger(ledger, io({ port: { [f.path]: port } }));
+    mustFail(r.errs, [p, 'mutacjaD533Bez'], `K2 ${p}`);
+    assert.ok(r.errs.some((e) => e.includes(p) && e.startsWith('SHA ')), `K2 ${p}: brak czerwieni SHA z nazwą pliku`);
+  });
+}
+
+test('D5-33: sekcja brak-wpisu nie wymaga pinu w manifeście, ale zmiana sha portu jest czerwienią', () => {
+  const f = byPath(ledger, 'src/ui/civBrandDisplay.ts');
+  const bad = { ...f, portSha256: '0'.repeat(64) };
+  const errs = checkEntry(bad, { port: readFileSync(ROOT + f.path), web: webSource(f.pin, f.src), section: null, localesDir: undefined });
+  mustFail(errs, ['SHA src/ui/civBrandDisplay.ts'], 'sha brak-wpisu');
+  assert.ok(!errs.some((e) => e.startsWith('PIN ')), 'brak-wpisu nie powinien dawać czerwieni PIN');
+});
+
+// D5-33 r2 (ustalenie FC 1): 10 plików z dispatchu, każdy z nazwą w asercji. Mutacja = dopisana linia bez wpisu
+// → czerwień WYŁĄCZENIA-DIFF z nazwą pliku (nie tylko SHA). Osobna lista, bo wcześniejsza pętla po 21 plikach
+// asertuje SHA; ta pętla domyka asercję DIFF dla plików z dispatchu.
+const DISPATCH_10 = [
+  'src/ui/diplomacyAcceptanceBalance.ts',
+  'src/ui/diplomacyTradeBasket.ts',
+  'src/ui/entityCards/improvementAdapter.ts',
+  'src/ui/entityCards/technologyAdapter.ts',
+  'src/ui/entityCards/unitAdapter.ts',
+  'src/ui/preBattle.ts',
+  'src/ui/scienceHubHud.ts',
+  'src/ui/sciencePicker.ts',
+  'src/ui/techDiscoveryNotice.ts',
+  'src/ui/techTreeView.ts',
+];
+
+test('D5-33 K2 (r2): 10 plików z dispatchu są w zakresie PIN-RESZTA', () => {
+  assert.equal(DISPATCH_10.length, 10);
+  for (const p of DISPATCH_10) assert.ok(ZAKRES_PIN_RESZTA.includes(p), p);
+});
+
+for (const p of DISPATCH_10) {
+  test(`D5-33 K2 (r2) ${p}: dopisana linia bez wpisu = WYŁĄCZENIA-DIFF z nazwą pliku`, () => {
+    const f = byPath(ledger, p);
+    const port = Buffer.concat([readFileSync(ROOT + f.path), Buffer.from('\nconst mutacjaDispatchBez = 1;\n')]);
+    const r = checkLedger(ledger, io({ port: { [f.path]: port } }));
+    mustFail(r.errs, [`WYŁĄCZENIA-DIFF ${p}:`, 'mutacjaDispatchBez'], `K2-dispatch ${p}`);
+  });
+}
+
+// D5-33 r2 (zarzut 4, nit): zdublowany specyfikator „Nazwa,” poza blokiem import { … } przy wpisie klasy importy.
+// Wcześniejsza reguła sprawdzała tylko przynależność do jakiegokolwiek bloku; ten test wymaga liczności.
+test('M15 (r2) wpis importy „Nazwa,” bez nadmiarowego wystąpienia w bloku importu: czerwień KLASA-TREŚĆ z nazwą pliku', () => {
+  const countIn = (tekst) => {
+    const m = new Map();
+    for (const b of tekst.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from/g)) {
+      for (const ln of b[1].split('\n')) m.set(ln.trim(), (m.get(ln.trim()) ?? 0) + 1);
+    }
+    return m;
+  };
+  let cel = null;
+  for (const p of ZAKRES) {
+    const f = byPath(ledger, p);
+    const port = readFileSync(ROOT + f.path, 'utf8');
+    const web = webSource(f.pin, f.src)?.toString('utf8');
+    if (!web) continue;
+    const bp = countIn(port);
+    const bw = countIn(web);
+    for (const raw of port.split('\n')) {
+      const t = raw.trim();
+      if (/^(type\s+)?[A-Za-z_$][\w$]*(\s+as\s+[A-Za-z_$][\w$]*)?,$/.test(t) && bp.has(t) && (bp.get(t) ?? 0) === (bw.get(t) ?? 0)) {
+        cel = { f, raw };
+        break;
+      }
+    }
+    if (cel) break;
+  }
+  assert.ok(cel, 'w zakresie musi być specyfikator importu wspólny z webem (kandydat do mutacji)');
+  const l = cloneLedger();
+  const fl = byPath(l, cel.f.path);
+  const port = Buffer.from(readFileSync(ROOT + cel.f.path, 'utf8') + '\n' + cel.raw + '\n', 'utf8');
+  fl.onlyPort.push(['+', cel.raw, 'importy']);
+  fl.onlyPortCount += 1;
+  fl.reason.klasy.importy = (fl.reason.klasy.importy ?? 0) + 1;
+  const r = checkLedger(l, io({ port: { [cel.f.path]: port } }));
+  mustFail(r.errs, [`KLASA-TREŚĆ ${cel.f.path}:`, 'nadmiarowych wystąpień'], 'M15');
 });

@@ -46,6 +46,8 @@ import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
+import { pluralPortExpander } from './plural-variants.mjs';
+import { k4DomText } from './k4-dom-expand.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -832,10 +834,11 @@ try {
   }
   if (res.web.vec.hex) res.web.vec.hexNewDedup = res.web.vec.hex;
   let diffs = 0;
+  const plural = pluralPortExpander();
   const results = [];
   for (const key of Object.keys(res.web.vec)) {
     const w = res.web.vec[key];
-    const p = res.port.vec[key] ?? [];
+    const p = (res.port.vec[key] ?? []).map((x, i) => k4DomText(plural.apply(x, w[i])));
     let d = 0;
     let first = '';
     for (let i = 0; i < Math.max(w.length, p.length); i++) {
@@ -870,6 +873,8 @@ try {
   for (const [n, ok] of res.port.synth ?? []) checks.push([`dedup syntetyczny (port): ${n}`, ok]);
   const failedChecks = checks.filter(([, ok]) => !ok);
   diffs += missing.length + stillThere.length + failedChecks.length;
+  diffs += plural.acc.stale;
+  console.log(`ODMIANA_LICZEBNIKA zamian=${plural.acc.n} zostawionych=${plural.acc.kept} błędnych_form=${plural.acc.stale} (klucze: ${Object.keys(plural.acc.byKey).length})`);
   const pix = [];
   for (const key of Object.keys(res.web.png)) {
     const eq = !!res.port.png[key] && Buffer.compare(res.web.png[key], res.port.png[key]) === 0;

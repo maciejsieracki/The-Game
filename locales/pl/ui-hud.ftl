@@ -41,42 +41,72 @@ hd-realny-niepokryty-deficyt = Realny niepokryty deficyt:
 hd-zaczyna-brakowac-zywnosci-czer = Zaczyna brakować żywności (czerwony)
 hd-glod-wojska-atrycja-hp = Głód wojska: atrycja HP trwa!
 hd-glod-wojska-za-zywnosckarencja = Głód wojska za { $zywnoscKarencjaZ } { $zywnoscKarencjaZ2 } — magazyn ujemny!
-hd-uchwala-solanka-zapasowa = Uchwała „Solanka zapasowa
+hd-uchwala-solanka-zapasowa = Uchwała „Solanka zapasowa"
 hd-spichlerz-krolewski-sol-armia = (Spichlerz Królewski · Sól): armia poza terytorium 2→1 🍞/turę
 hd-spichlerz-krolewski = × Spichlerz Królewski
 hd-armia-wojsko-i-rekruci = Armia — wojsko i rekruci
 hd-jednostki-na-mapie = Jednostki na mapie:
 hd-pula-rekrutow = Pula rekrutów:
-hd-mozna-zwerbowac-rekrutekw-peln = Można zwerbować: { $rekrutEkw } pełnych jednostek z całej puli
+hd-mozna-zwerbowac-rekrutekw-peln = Można zwerbować: { $rekrutEkw } { $rekrutEkwNum ->
+    [one] pełna jednostka
+    [few] pełne jednostki
+    [many] pełnych jednostek
+   *[other] pełnej jednostki
+  } z całej puli
 hd-koszt-kosztjednostki-rekr-szt = (koszt { $kosztJednostki } rekr./szt.)
 hd-odnowa-puli-regen-rekr = Odnowa puli: { $regen } rekr./turę
 hd-koszt-zywnosci-armii-koszt = Koszt żywności armii: { $koszt } 🍞/turę
 hd-w-magazynie-panstwa = W magazynie państwa:
 hd-miasta-osiedla-imperium = Miasta — osiedla imperium
-hd-duza-liczba-osiedla-miast = Duża liczba: { $osiedla } miast
+hd-duza-liczba-osiedla-miast = Duża liczba: { $osiedla } { $osiedlaNum ->
+    [one] miasto
+    [few] miasta
+    [many] miast
+   *[other] miasta
+  }
 hd-obyw-ture = obyw./turę
 hd-przyrost-ludnosci-lacznie = (przyrost ludności łącznie)
 hd-kliknij-po-tabele-per = Kliknij po tabelę per miasto (obywatele, produkcja, skarbiec, żywność).
 hd-obywatele-laczna-populacja-imp = Obywatele — łączna populacja imperium
-hd-duza-liczba-ludnosc-obywateli = Duża liczba: { $ludnosc } obywateli (suma populacji wszystkich miast gracza)
+hd-duza-liczba-ludnosc-obywateli = Duża liczba: { $ludnosc } { $ludnoscNum ->
+    [one] obywatel
+    [few] obywateli
+    [many] obywateli
+   *[other] obywatela
+  } (suma populacji wszystkich miast gracza)
 hd-hud-nie-rozdziela-przyrostu = (HUD nie rozdziela przyrostu i strat ludności — pokazuje saldo)
 hd-kultura-wplyw-kulturowy-imperi = Kultura — wpływ kulturowy imperium
 hd-duza-liczba-stock-pkt-2 = Duża liczba: { $stock } pkt Kultury (zapas imperium)
 hd-pkt-kultury-ture = pkt Kultury/turę
 hd-brak-dzis-drenazy-kultury = (brak dziś drenaży Kultury)
 hd-religia-wierni-religii-panstwa = Religia — wierni religii państwa
-hd-duza-liczba-stock-wiernych = Duża liczba: { $stock } wiernych (łącznie w imperium)
+hd-duza-liczba-stock-wiernych = Duża liczba: { $stock } { $stockNum ->
+    [one] wierny
+    [few] wiernych
+    [many] wiernych
+   *[other] wiernego
+  } (łącznie w imperium)
 hd-wiernych-ture = wiernych/turę
 hd-brak-dzis-drenazy-wiernych = (brak dziś drenaży wiernych; szerzenie łącznie)
 hd-surowce-magazyn-panstwa = Surowce — magazyn państwa
-hd-podsumowanie-summary-surowcow = Podsumowanie: { $summary } surowców magazynowanych bez alertu (OK / wszystkie)
+hd-podsumowanie-summary-surowcow = Podsumowanie: { $summary } { $summaryNum ->
+    [one] surowiec magazynowany
+    [few] surowce magazynowane
+    [many] surowców magazynowanych
+   *[other] surowców magazynowanych
+  } bez alertu (OK / wszystkie)
 hd-alert-co-najmniej-jeden = Alert: co najmniej jeden surowiec na limicie magazynu lub w niedoborze
 hd-niedobor-czerwony = Niedobór (czerwony):
 hd-brutto-surowcebrutto-netto-sur = BRUTTO { $surowceBrutto } → NETTO { $surowceNetto } szt./turę (suma surowców)
 hd-najgorszy-bilans-label-netto = Najgorszy bilans: { $label } { $netto }/turę
 hd-brutto-brutto-netto = : brutto { $brutto }, netto
 hd-handel-wymiana-z-obcymi = Handel — wymiana z obcymi cywilizacjami
-hd-brutto-income-pkt-pieniadza = BRUTTO: { $income } pkt Pieniądza/turę (dochód z { $routes } aktywnych tras handlowych) → NETTO: { $income2 } (trasy nie mają kosztów; ten dochód jest już wliczony we wpływy Skarbca)
+hd-brutto-income-pkt-pieniadza = BRUTTO: { $income } pkt Pieniądza/turę (dochód z { $routesNum ->
+    [one] { $routes } aktywnej trasy handlowej
+    [few] { $routes } aktywnych tras handlowych
+    [many] { $routes } aktywnych tras handlowych
+   *[other] { $routes } aktywnej trasy handlowej
+  }) → NETTO: { $income2 } (trasy nie mają kosztów; ten dochód jest już wliczony we wpływy Skarbca)
 hd-moc-imperium-sila-absolutna = Moc imperium — siła absolutna państwa
 hd-przyrost-pierwsza-liczba-brutt = Przyrost: pierwsza liczba = BRUTTO (przychód przed kosztami), druga = NETTO (po wszystkich opłatach = zmiana stanu na turę)
 hd-skarbiec = Skarbiec
@@ -90,8 +120,18 @@ hd-miasta = Miasta
 hd-obywatele = Obywatele
 hd-kultura = Kultura
 hd-religia = Religia
-hd-koszt-jednej-jednostki-kosztje = Koszt jednej jednostki: { $kosztJednostki } rekrutów
-hd-manpower-rekrfull-mozesz-zwerb = Manpower: { $rekrFull } · Możesz zwerbować { $recruitCount } pełnych jednostek{ $recruitCostTitle } · Kliknij po szczegóły.
+hd-koszt-jednej-jednostki-kosztje = Koszt jednej jednostki: { $kosztJednostki } { $kosztJednostkiNum ->
+    [one] rekrut
+    [few] rekrutów
+    [many] rekrutów
+   *[other] rekruta
+  }
+hd-manpower-rekrfull-mozesz-zwerb = Manpower: { $rekrFull } · Możesz zwerbować { $recruitCount } { $recruitCountNum ->
+    [one] pełną jednostkę
+    [few] pełne jednostki
+    [many] pełnych jednostek
+   *[other] pełnej jednostki
+  }{ $recruitCostTitle } · Kliknij po szczegóły.
 hd-moc-imperium-sila-absolutna-2 = Moc imperium — siła absolutna państwa · Duża liczba: punkty Mocy (łączna siła imperium) · Kliknij po szczegóły.
 hd-civpedia-poradnik-i-encykloped = Civpedia — poradnik i encyklopedia
 hd-pelny-ekran = Pełny ekran

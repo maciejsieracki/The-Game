@@ -28,6 +28,9 @@
 //!   labels) drawn through the same mesh pipeline;
 //! - [`plates`] (R-CLAUDE-R3D-ETYKIETY-B): unit stat plates (movement / HP
 //!   bars) as tilted unlit meshes like the web;
+//! - [`token_signs`] (R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223): veteran and
+//!   commander stars, Barracks / Forge badges, owner medallion and the 7-hex
+//!   band of a general;
 //! - [`decor`] (R-CLAUDE-R3D-DEKOR-A): forest / jungle clumps (instanced
 //!   like the web `InstancedMesh` layers), improvements, deposit overlays
 //!   and villages of the CPU modules, drawn through [`draw`];
@@ -58,10 +61,12 @@ pub mod effects;
 pub mod error;
 pub mod fog_of_war;
 pub mod image;
+pub mod label_sprites;
 pub mod lighting;
 pub mod object_cache;
 pub mod objects;
 pub mod offscreen;
+pub mod part_lod;
 pub mod pick;
 pub mod plates;
 pub mod quality;
@@ -72,6 +77,7 @@ pub mod sky;
 pub mod sprites;
 pub mod terrain;
 pub mod territory;
+pub mod token_signs;
 pub mod wonders;
 
 pub use battle::{
@@ -100,8 +106,11 @@ pub use fog_of_war::{
     map_scene_terrain_batches, FogOfWar,
 };
 pub use image::RgbaImage;
+pub use label_sprites::{
+    unit_label_sprites, worker_icon_sprites, yield_label_sprites, UnitLabelTextures,
+};
 pub use lighting::{DirLight, SceneLights};
-pub use object_cache::MapObjectBatchCache;
+pub use object_cache::{DecorBatchCache, MapObjectBatchCache, WonderBatchCache};
 pub use objects::{
     city_batches, city_outline_batches, render_world, scene_batches, unit_batches,
     unit_overlay_batches, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
@@ -109,6 +118,7 @@ pub use objects::{
 pub use offscreen::{
     camera_view_proj_wgpu, read_texture_rgba8, render_ground_quad, GroundQuadScene,
 };
+pub use part_lod::{city_batches_lod, small_part_cutoff, unit_batches_lod};
 pub use pick::{pick, project_to_pixel, GpuPick, PickTargets};
 pub use plates::{
     cached_plate_textures, overlay_batches, overlay_world_matrices, plate_texture,
@@ -118,8 +128,8 @@ pub use quality::QualityEffects;
 pub use rivers::{map_scene_river_batches, river_batches, river_label, RiverFog, RIVER_LABEL};
 pub use session_map::{
     fog_of_war_from_sets, render_session_map, render_session_map_fogged,
-    render_session_world_cached, render_session_world_fogged, session_map_batches,
-    session_object_batches, session_object_batches_with, session_sky_batches,
+    render_session_world_cached, render_session_world_fogged, retain_terrain_at_zoom,
+    session_map_batches, session_object_batches, session_object_batches_with, session_sky_batches,
     session_world_batches, SessionDraw, SessionMapStats,
 };
 pub use siege_cache::SiegeBatchCache;
@@ -129,5 +139,9 @@ pub use sprites::{
 };
 pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};
 pub use territory::{map_scene_territory_batches, overlay_group_batches, TERRITORY_LABEL};
+pub use token_signs::{
+    general_ring_batches, unit_sign_batches, TokenSignAssets, TokenSignTextures, BARRACKS_LABEL,
+    COMMANDER_LABEL, FORGE_LABEL, GENERAL_LABEL, OWNER_LABEL, STARS_LABEL,
+};
 pub use wgpu;
 pub use wonders::{placed_wonder_scene, wonder_batches};

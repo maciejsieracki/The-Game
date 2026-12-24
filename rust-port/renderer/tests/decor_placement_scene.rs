@@ -371,7 +371,16 @@ fn city_and_wonder_hexes_hide_their_clump() {
     for h in [hx(2, 10), hx(0, 1), hx(0, 13), hx(1, 13)] {
         assert!(p.is_decor_hidden(h), "{h:?}");
     }
-    let hidden: HashSet<PickHex> = view::solid_hidden_hexes(&f.cities, &f.wonders);
+    let hidden: HashSet<PickHex> = view::solid_hidden_hexes(
+        &f.map,
+        &f.state,
+        f.cities
+            .iter()
+            .map(|c| c.hex)
+            .chain(f.wonders.iter().map(|w| w.hex))
+            .map(view::pick_hex),
+    )
+    .unwrap();
     for layer in p.layers() {
         for h in &layer.hexes {
             assert_eq!(p.is_decor_hidden(*h), hidden.contains(h), "{h:?}");

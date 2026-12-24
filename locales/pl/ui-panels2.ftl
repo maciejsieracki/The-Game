@@ -31,13 +31,18 @@ bmhd-automatyzacja-ulepszen-terenu = Automatyzacja ulepszeń terenu
 bmhd-z-puli-imperium-na = Z puli imperium na pracę automatyczną:
 bmhd-ile-ze-skumulowanej-puli = Ile ze skumulowanej puli Pracy imperium może w jednej turze wydać automat ulepszeń terenu;
 bmhd-reszta-puli-zostaje-na = reszta puli zostaje na prace ręczne (ulepszenia stawiane 🔨, cuda na mapie, zakładanie miast).
-bmhd-zakres-0-max-ulepszenia = Zakres 0–{ $MAX_ULEPSZENIA_P }% (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny,
+bmhd-zakres-0-max-ulepszenia = Zakres 0–{ $MAX_ULEPSZENIA_P }% (własny,
 bmhd-niezalezny-zakres-tego-pola = niezależny zakres tego pola — NIE respektuje capu { $MAX_PROCENT_PULI }% podziału Pracy
 bmhd-miedzy-budynki-a-pule = między budynki a pulę imperium, który ustawia się w panelu imperium i w panelu miasta).
 bmhd-to-nie-jest-ten = To NIE jest ten podział — to tempo wydawania samego automatu.
 bmhd-tryb-reczny-cala-pula = Tryb ręczny — cała pula zostaje na pracę ręczną. Suwak zadziała po włączeniu automatyzacji (profil powyżej).
 bmhd-budzet-niewydany = Budżet niewydany:
-bmhd-zywnosc-powstaje-tylko-na = żywność powstaje tylko na polach z obywatelami ({ $waitingHexes } pól czeka na obywatela).
+bmhd-zywnosc-powstaje-tylko-na = żywność powstaje tylko na polach z obywatelami ({ $waitingHexes } { $waitingHexesNum ->
+    [one] pole czeka
+    [few] pola czekają
+    [many] pól czeka
+   *[other] pola czeka
+  } na obywatela).
 bmhd-pracy = % Pracy
 bmhd-efekt-w-miescie = Efekt w mieście:
 bmhd-wlasne = (własne)
@@ -48,11 +53,11 @@ bmhd-lokalny-suwak-dotyczy-tylko = Lokalny suwak dotyczy tylko wybranego miasta 
 bmhd-z-puli-imperium-na-2 = Z puli imperium na automat tego miasta:
 bmhd-lokalny-limit-tego-miasta = Lokalny limit tego miasta na wydatek automatu ulepszeń terenu ze skumulowanej puli Pracy
 bmhd-imperium-reszta-zostaje-na = imperium; reszta zostaje na prace ręczne. Zakres 0–{ $MAX_ULEPSZENIA_P }%
-bmhd-p-praca-ulepszenia-reczny = (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny zakres tego pola, także w trybie
+bmhd-p-praca-ulepszenia-reczny = (własny, niezależny zakres tego pola, także w trybie
 bmhd-indywidualne-to-nie-jest = „Indywidualne"). To NIE jest podział Pracy między budynki a pulę imperium.
 bmhd-reczny-w-tym-miescie = Ręczny w tym mieście — suwak zadziała po wybraniu profilu automatu powyżej.
 bmhd-ulepszenia-terenu = Ulepszenia terenu
-bmhd-technologia = Technologia: «
+bmhd-technologia = Technologia: «{ $techLabel }»
 bmhd-zablokowane = Zablokowane
 bmhd-za-malo-pracy-potrzeba = Za mało Pracy: potrzeba { $kosztPraca } P, masz { $pracaPool } P
 bmhd-podglad-karty-ulepszenia = Podgląd karty ulepszenia
@@ -139,7 +144,7 @@ pbe-wycofanie-niedostepne-to-wrog = Wycofanie niedostępne — to wróg wybrał 
 pbe-dostepny-przed-bitwa = dostępny przed bitwą
 pbe-bez-wodza-lub-generala = Bez Wodza lub Generała możesz wejść na pole bitwy, ale walka rozegra się automatycznie bez indywidualnego sterowania.
 pbe-zapisano-tura = Zapisano · tura
-pbe-zapis-nieudany-brak-localstora = Zapis nieudany (brak localStorage?)
+pbe-zapis-nieudany-brak-localstora = Zapis nieudany (brak pamięci przeglądarki?)
 
 # src/ui/diplomacyNegotiationModal.ts
 dnml-brak = brak —
@@ -160,10 +165,10 @@ dnml-prawo-wojskowe-oplata = Prawo wojskowe (+ opłata)
 dnml-oplata-cywilne = Opłata cywilne:
 dnml-wojskowe = ¤ · wojskowe:
 dnml-jednorazowo = ¤ (jednorazowo)
-dnml-zamknij-to-okno-i = zamknij to okno i użyj przycisku „
+dnml-zamknij-to-okno-i = { $label } — zamknij to okno i użyj przycisku „{ $label }"
 dnml-na-stole-bez-koszyka = na stole (bez koszyka).
-dnml-umowa-wymiany-pw-zamknij = Umowa wymiany PW — zamknij to okno i wybierz „Umowa wymiany
-dnml-dar-pw-otwiera-sie = Dar PW otwiera się w koszyku — zamknij to okno i wybierz „Przekaż dar
+dnml-umowa-wymiany-pw-zamknij = Umowa wymiany PW — zamknij to okno i wybierz „Umowa wymiany"
+dnml-dar-pw-otwiera-sie = Dar PW otwiera się w koszyku — zamknij to okno i wybierz „Przekaż dar"
 dnml-brak-technologii-do-sprzedazy = Brak technologii do sprzedaży (SILNIK dostarcza listę).
 dnml-technologia = Technologia
 dnml-cena = Cena ¤
@@ -189,8 +194,18 @@ dnml-uzyj-koszyka-wymiany-zamiast = Użyj koszyka wymiany zamiast tego formularz
 
 # src/ui/diplomacyDealDisplay.ts
 dddy-na-ture = na turę
-dddy-lacznie-turns-przez-turns2 = łącznie { $turns } ¤ przez { $turns2 } tur
-dddy-lacznie-turns-label-przez = łącznie { $turns } { $label } przez { $turns2 } tur
+dddy-lacznie-turns-przez-turns2 = łącznie { $turns } ¤ przez { $turns2 } { $turns2Num ->
+    [one] turę
+    [few] tury
+    [many] tur
+   *[other] tury
+  }
+dddy-lacznie-turns-label-przez = łącznie { $turns } { $label } przez { $turns2 } { $turns2Num ->
+    [one] turę
+    [few] tury
+    [many] tur
+   *[other] tury
+  }
 dddy-dostep = dostęp:
 dddy-nieaktualne = (nieaktualne)
 dddy-dostep-do-zloza = dostęp do złoża:
@@ -203,7 +218,12 @@ dddy-baza-basepw = (baza { $basePw })
 dddy-punkty-wymiany-po-korekcie = Punkty wymiany po korekcie Relacji
 dddy-chcemy-w-zamian = Chcemy w zamian
 dddy-w-zamian-prosza = W zamian proszą
-dddy-wymiana-co-ture-przez = Wymiana co turę przez { $turns } tur
+dddy-wymiana-co-ture-przez = Wymiana co turę przez { $turns } { $turnsNum ->
+    [one] turę
+    [few] tury
+    [many] tur
+   *[other] tury
+  }
 dddy-wymiana-co-ture = Wymiana co turę
 
 # src/ui/scienceHubHud.ts
@@ -238,7 +258,7 @@ shhd-drzewo-technologii = Drzewo technologii
 shhd-mozesz-wybrac = Możesz wybrać
 shhd-brak-dostepnych-technologii-w = Brak dostępnych technologii w tej epoce — zbadaj wymagane tech lub otwórz drzewko.
 shhd-wkrotce-zablokowane = Wkrótce · zablokowane
-shhd-klik-odblokowanej-technologii = Klik odblokowanej technologii = dodaj do planu badań. Przycisk „Karta
+shhd-klik-odblokowanej-technologii = Klik odblokowanej technologii = dodaj do planu badań. Przycisk „Karta"
 shhd-podglad-karty-technologii-esc = = podgląd karty technologii. Esc zamyka kartę/hub.
 shhd-odblok = Odblok.:
 shhd-pozycja = Pozycja

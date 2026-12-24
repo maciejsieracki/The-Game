@@ -198,6 +198,48 @@ pub fn validate_field_power(q: &crate::units::FieldPowerQueryDto) -> Check {
     Ok(())
 }
 
+/// Checks a unit card answer: every number of `combat` and `vitals` is finite.
+///
+/// # Errors
+/// [`ViewError::NonFinite`] with the JSON path of the first offending number.
+pub fn validate_unit_card(card: &crate::unit_card::UnitCardDto) -> Check {
+    let c = &card.combat;
+    let combat: [(&str, f64); 17] = [
+        ("atakBase", c.atak_base),
+        ("atakEffective", c.atak_effective),
+        ("obronaBase", c.obrona_base),
+        ("obronaEffective", c.obrona_effective),
+        ("hpMaxBase", c.hp_max_base),
+        ("hpMaxEffective", c.hp_max_effective),
+        ("pancerzBase", c.pancerz_base),
+        ("pancerzEffective", c.pancerz_effective),
+        ("weaponDamageBase", c.weapon_damage_base),
+        ("weaponDamageEffective", c.weapon_damage_effective),
+        ("piercingBase", c.piercing_base),
+        ("piercingEffective", c.piercing_effective),
+        ("chargeBonusBase", c.charge_bonus_base),
+        ("chargeBonusEffective", c.charge_bonus_effective),
+        ("missileAttackBase", c.missile_attack_base),
+        ("missileAttackEffective", c.missile_attack_effective),
+        ("rangedDamageMult", c.ranged_damage_mult),
+    ];
+    for (name, value) in combat {
+        finite(|| format!("combat.{name}"), value)?;
+    }
+    let v = &card.vitals;
+    for (name, value) in [
+        ("hp", v.hp),
+        ("hpMax", v.hp_max),
+        ("ruchLeft", v.ruch_left),
+        ("ruchMax", v.ruch_max),
+        ("mov", v.mov),
+        ("rng", v.rng),
+    ] {
+        finite(|| format!("vitals.{name}"), value)?;
+    }
+    Ok(())
+}
+
 /// Checks a hex yield answer: every number is finite.
 ///
 /// # Errors

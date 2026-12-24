@@ -11,7 +11,7 @@
 //! view depth of the geometry bounding-box centre for a mesh (three r169
 //! `geometry.boundingSphere.center` → `applyMatrix4(matrixWorld)`), of the
 //! object origin otherwise (sprites, `setFromMatrixPosition`), then
-//! `applyMatrix4(_projScreenMatrix)`, `z` descending.
+//! `applyMatrix4(_projScreenMatrix)`, clip `z` (not divided by `w`) descending.
 //!
 //! Material state per batch ([`BatchMaterial`]): `side` → face culling,
 //! `transparent` → three `NormalBlending` (`SRC_ALPHA, ONE_MINUS_SRC_ALPHA`
@@ -112,6 +112,7 @@ const FLAG_NO_FOG: u32 = 16;
 const MODEL_LAMBERT: f32 = 0.0;
 const MODEL_PHONG: f32 = 1.0;
 const MODEL_STANDARD: f32 = 2.0;
+const MODEL_EMISSIVE_MAP: f32 = 3.0;
 
 /// Lighting model of a batch (three material class).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -135,6 +136,11 @@ pub enum Shading {
         /// `material.roughness`.
         roughness: f32,
     },
+    /// `makeFlatMaterial` (`unitStatPlate.ts:379-393`): a black
+    /// `MeshStandardMaterial` (`roughness` 1, `metalness` 0) whose batch colour
+    /// is `emissive` and whose map is both `map` and `emissiveMap`: the output
+    /// is `colour × texel` plus the specular light of a black dielectric.
+    EmissiveMap,
 }
 
 impl Shading {
@@ -171,6 +177,7 @@ impl Shading {
                 metalness,
                 roughness,
             } => ([0.0; 4], [metalness, roughness, MODEL_STANDARD, 0.0]),
+            Self::EmissiveMap => ([0.0; 4], [0.0, 1.0, MODEL_EMISSIVE_MAP, 0.0]),
         }
     }
 }
@@ -364,15 +371,25 @@ pub struct MeshBatch {
     /// `InstancedMesh` (more than one matrix) a `Some` makes the sort point
     /// the centre of `InstancedMesh.computeBoundingSphere` (the union of the
     /// geometry sphere under every instance matrix), see [`view_depth`].
-    pub sort_center: Option<[f32; 3]>,
+    pub sort_center: Option<[f64; 3]>,
+    /// World sort point in `f64` of a batch with one matrix: `sort_center`
+    /// under the `matrixWorld` three sorts with (`f64`), while `matrices` hold
+    /// its `f32` copy for the GPU. Two objects closer in depth than an `f32`
+    /// ulp (selection ring and route tube on flat land: 3e-9) sort wrong from
+    /// the copy (R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261224).
+    /// `None` = computed from `matrices` (identity or `InstancedMesh`, whose
+    /// instance matrices are `f32` in the web too). Code that replaces
+    /// `matrices` must reset it.
+    pub sort_point: Option<[f64; 3]>,
 }
 
 /// `geometry.computeBoundingSphere().center` of a flat `xyz` position list:
 /// the centre of its bounding box (three r169 `BufferGeometry
 /// .computeBoundingSphere`, `box.setFromBufferAttribute` →
-/// `box.getCenter`); `None` for an empty list (three: centre `(0, 0, 0)`).
+/// `box.getCenter`, all in `f64`); `None` for an empty list (three: centre
+/// `(0, 0, 0)`).
 #[must_use]
-pub fn geometry_bounds_center(positions: &[f32]) -> Option<[f32; 3]> {
+pub fn geometry_bounds_center(positions: &[f32]) -> Option<[f64; 3]> {
     let mut min = [f32::INFINITY; 3];
     let mut max = [f32::NEG_INFINITY; 3];
     for p in positions.chunks_exact(3) {
@@ -384,11 +401,24 @@ pub fn geometry_bounds_center(positions: &[f32]) -> Option<[f32; 3]> {
     if min[0] > max[0] {
         return None;
     }
-    Some([
-        (min[0] + max[0]) * 0.5,
-        (min[1] + max[1]) * 0.5,
-        (min[2] + max[2]) * 0.5,
-    ])
+    Some(std::array::from_fn(|k| {
+        (f64::from(min[k]) + f64::from(max[k])) * 0.5
+    }))
+}
+
+/// `sort_point` of a mesh: `center` (default: the origin) under its `f64`
+/// `matrixWorld` (column-major elements).
+#[must_use]
+pub(super) fn world_sort_point(world: &[f64; 16], center: Option<[f64; 3]>) -> [f64; 3] {
+    apply_point(world, center.unwrap_or([0.0; 3]))
+}
+
+/// `_projScreenMatrix` of three (`projectionMatrix × matrixWorldInverse`,
+/// `f64`) of a camera given by its `matrixWorld` and `projectionMatrix`: the
+/// matrix for [`draw_order`].
+#[must_use]
+pub fn sort_view_proj(world: &Mat4, projection: &Mat4) -> [f64; 16] {
+    Mat4::multiply(projection, &world.invert()).e
 }
 
 fn normal_matrix(m: &[f32; 16]) -> [[f32; 4]; 3] {
@@ -1007,7 +1037,7 @@ fn encode_shadow_pass(
 /// `BufferGeometry.computeBoundingSphere`: centre of the bounding box, radius
 /// the largest distance from it; `None` for an empty list.
 fn geometry_sphere(positions: &[f32]) -> Option<([f64; 3], f64)> {
-    let c = geometry_bounds_center(positions)?.map(f64::from);
+    let c = geometry_bounds_center(positions)?;
     let mut r2 = 0.0f64;
     for p in positions.chunks_exact(3) {
         let d: f64 = (0..3)
@@ -1021,13 +1051,9 @@ fn geometry_sphere(positions: &[f32]) -> Option<([f64; 3], f64)> {
     Some((c, r2.sqrt()))
 }
 
-fn apply_point(m: &[f32; 16], c: [f64; 3]) -> [f64; 3] {
-    std::array::from_fn(|r| {
-        f64::from(m[r]) * c[0]
-            + f64::from(m[4 + r]) * c[1]
-            + f64::from(m[8 + r]) * c[2]
-            + f64::from(m[12 + r])
-    })
+fn apply_point<T: Copy + Into<f64>>(m: &[T; 16], c: [f64; 3]) -> [f64; 3] {
+    let e = |k: usize| -> f64 { m[k].into() };
+    std::array::from_fn(|r| e(r) * c[0] + e(4 + r) * c[1] + e(8 + r) * c[2] + e(12 + r))
 }
 
 /// three r169 `Sphere.expandByPoint` (`radius < 0` = empty).
@@ -1093,38 +1119,40 @@ fn instanced_sort_point(b: &MeshBatch) -> Option<[f64; 3]> {
     Some(s.0)
 }
 
-/// View depth (clip `z / w`) of the sort point: for a single matrix the
-/// [`MeshBatch::sort_center`] (else the origin) under it; for an instanced
+/// Sort key `z` of three r169 `projectObject`: the clip-space `z` of the sort
+/// point, NOT divided by `w` (`_vector4.applyMatrix4(_projScreenMatrix)`, then
+/// `_vector4.z`). It grows with the view distance also behind the eye plane
+/// (`w <= 0`), where `z / w` flips the order: a cloud whose centre is behind
+/// the camera but whose sphere still touches the frustum
+/// (R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223). The sort point: for a single matrix
+/// [`MeshBatch::sort_point`], else the [`MeshBatch::sort_center`] (else the
+/// origin) under the matrix; for an instanced
 /// batch with a `sort_center` the centre of the instance bounding sphere
 /// (`instance_point`: [`instanced_sort_point`] or its value kept in an
 /// [`InstanceSphereCache`]), else the origin of the first instance.
-fn view_depth(
-    view_proj: &[f32; 16],
+fn view_depth<T: Copy + Into<f64>>(
+    view_proj: &[T; 16],
     b: &MeshBatch,
     instance_point: impl FnOnce() -> Option<[f64; 3]>,
 ) -> f64 {
     let Some(m) = b.matrices.first() else {
         return 0.0;
     };
-    let instanced = if b.matrices.len() > 1 && b.sort_center.is_some() {
+    let known = if b.matrices.len() == 1 {
+        b.sort_point
+    } else if b.sort_center.is_some() {
         instance_point()
     } else {
         None
     };
-    let w3 = instanced
-        .unwrap_or_else(|| apply_point(m, b.sort_center.unwrap_or([0.0; 3]).map(f64::from)));
+    let w3 = known.unwrap_or_else(|| apply_point(m, b.sort_center.unwrap_or([0.0; 3])));
     let p = [w3[0], w3[1], w3[2], 1.0];
-    let row = |r: usize| {
-        (0..4)
-            .map(|c| f64::from(view_proj[c * 4 + r]) * p[c])
-            .sum::<f64>()
-    };
-    let w = row(3);
-    if w.abs() < f64::EPSILON {
-        0.0
-    } else {
-        row(2) / w
-    }
+    (0..4)
+        .map(|c| {
+            let e: f64 = view_proj[c * 4 + 2].into();
+            e * p[c]
+        })
+        .sum()
 }
 
 /// Whether two `f32` lists hold the same bits. Whole chunks are folded
@@ -1178,7 +1206,11 @@ impl InstanceSphereCache {
 
     /// [`draw_order`] of the next frame: spheres of unchanged content are
     /// reused, those of batches no longer drawn are dropped.
-    fn draw_order(&mut self, batches: &[MeshBatch], view_proj: &[f32; 16]) -> Vec<usize> {
+    fn draw_order<T: Copy + Into<f64>>(
+        &mut self,
+        batches: &[MeshBatch],
+        view_proj: &[T; 16],
+    ) -> Vec<usize> {
         self.frame += 1;
         self.computed = 0;
         let order = draw_order_by(batches, view_proj, |i| self.point(&batches[i]));
@@ -1209,17 +1241,20 @@ impl InstanceSphereCache {
 }
 
 /// Draw order of `batches` (see the module docs): indices into `batches`.
+/// The renderer passes the `f64` matrix of [`sort_view_proj`]; the `f32`
+/// uniform matrix gives the same order except for depths closer than its
+/// precision.
 #[must_use]
-pub fn draw_order(batches: &[MeshBatch], view_proj: &[f32; 16]) -> Vec<usize> {
+pub fn draw_order<T: Copy + Into<f64>>(batches: &[MeshBatch], view_proj: &[T; 16]) -> Vec<usize> {
     draw_order_by(batches, view_proj, |i| instanced_sort_point(&batches[i]))
 }
 
 /// [`draw_order`] with the instance bounding sphere centre of batch `i`
 /// supplied by `instance_point` (called only for transparent batches with
 /// more than one instance and a [`MeshBatch::sort_center`]).
-fn draw_order_by(
+fn draw_order_by<T: Copy + Into<f64>>(
     batches: &[MeshBatch],
-    view_proj: &[f32; 16],
+    view_proj: &[T; 16],
     mut instance_point: impl FnMut(usize) -> Option<[f64; 3]>,
 ) -> Vec<usize> {
     let mut opaque: Vec<usize> = (0..batches.len())
@@ -1534,7 +1569,7 @@ pub fn render_batches_cached_target(
     let mut pipelines: HashMap<PipelineKey, wgpu::RenderPipeline> = HashMap::new();
     let draws: Vec<Gpu> = cache
         .spheres
-        .draw_order(batches, &view_proj)
+        .draw_order(batches, &sort_view_proj(&cam_world, &cam_projection))
         .into_iter()
         .map(|i| &batches[i])
         .filter(|b| !b.matrices.is_empty() && !b.indices.is_empty())
@@ -2091,7 +2126,10 @@ pub fn render_batches_persistent_target(
     let mut stats = FrameCacheStats::default();
     let mut draws: Vec<(PipelineKey, u64)> = Vec::new();
     let t_order = Instant::now();
-    let order = cache.shadow.spheres.draw_order(batches, &view_proj);
+    let order = cache
+        .shadow
+        .spheres
+        .draw_order(batches, &sort_view_proj(&cam_world, &cam_projection));
     cpu.order_ns = elapsed_ns(t_order);
     let t_meshes = Instant::now();
     stats.instance_spheres = cache.shadow.spheres.computed();
@@ -2267,6 +2305,7 @@ mod tests {
             },
             render_order: order,
             sort_center: None,
+            sort_point: None,
         }
     }
 
@@ -2301,13 +2340,38 @@ mod tests {
         let mut tube = batch(0, true, 0.0);
         tube.positions = vec![0.0, 0.0, 0.8, 1.0, 0.0, 1.0, 0.0, 1.0, 0.9];
         tube.sort_center = geometry_bounds_center(&tube.positions);
-        assert_eq!(tube.sort_center, Some([0.5, 0.5, 0.9]));
+        assert_eq!(
+            tube.sort_center,
+            Some([0.5, 0.5, (f64::from(0.8f32) + 1.0) * 0.5])
+        );
         let disc = batch(0, true, 0.5);
         assert_eq!(draw_order(&[disc.clone(), tube.clone()], &id), vec![1, 0]);
         // Without the centre (the origin, z 0) the tube was drawn last.
         tube.sort_center = None;
         assert_eq!(draw_order(&[disc, tube], &id), vec![0, 1]);
         assert_eq!(geometry_bounds_center(&[]), None);
+    }
+
+    #[test]
+    fn transparent_order_is_clip_z_also_behind_the_eye_plane() {
+        // three r169 sorts by `_vector4.z` after `_projScreenMatrix`, without
+        // the perspective divide. Perspective (wgpu clip, near 0.5, far
+        // 1600), eye at the origin looking down -z: the centres at z -0.08
+        // (in front of the eye) and +0.17 (behind it). Farthest first: -5,
+        // -0.08, +0.17; with `z / w` the last one (w < 0) came first.
+        let (near, far) = (0.5f32, 1600.0f32);
+        let mut p = [0.0f32; 16];
+        p[0] = 1.0;
+        p[5] = 1.0;
+        p[10] = far / (near - far);
+        p[11] = -1.0;
+        p[14] = near * far / (near - far);
+        let b = [
+            batch(0, true, 0.17),
+            batch(0, true, -0.08),
+            batch(0, true, -5.0),
+        ];
+        assert_eq!(draw_order(&b, &p), vec![2, 1, 0]);
     }
 
     fn translate(x: f32, y: f32, z: f32, s: f32) -> [f32; 16] {

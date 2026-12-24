@@ -1,0 +1,189 @@
+{
+ "rows": [
+  {
+   "klawisze": "1",
+   "web": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "zgodne": true
+  },
+  {
+   "klawisze": "2",
+   "web": "{\"skutek\":[\"unit\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[\"unit\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[\"unit\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "zgodne": true
+  },
+  {
+   "klawisze": "Spacja",
+   "web": "{\"skutek\":[],\"naciśnięte\":[\"city\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[],\"naciśnięte\":[\"city\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "→ Spacja",
+   "web": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "→ → Spacja",
+   "web": "{\"skutek\":[],\"naciśnięte\":[\"cancel\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[],\"naciśnięte\":[\"cancel\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "← Spacja",
+   "web": "{\"skutek\":[],\"naciśnięte\":[\"cancel\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[],\"naciśnięte\":[\"cancel\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "↓ ↓ ↑ Spacja",
+   "web": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "Enter",
+   "web": "{\"skutek\":[],\"naciśnięte\":[\"city\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[],\"naciśnięte\":[\"city\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"city\"}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "→ Enter",
+   "web": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"city\"}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "→ → Enter",
+   "web": "{\"skutek\":[],\"naciśnięte\":[\"cancel\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[],\"naciśnięte\":[\"cancel\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"city\"}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "→",
+   "web": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"unit\"}",
+   "port, okno main": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"unit\"}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"city\"}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "Esc",
+   "web": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "zgodne": true
+  },
+  {
+   "klawisze": "N",
+   "web": "{\"skutek\":[\"turn\"],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"city\"}",
+   "port, okno main": "{\"skutek\":[\"turn\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[\"turn\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "N → Spacja",
+   "web": "{\"skutek\":[\"turn\",\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[\"turn\",\"cycle\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[\"turn\",\"cycle\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "→ N Spacja",
+   "web": "{\"skutek\":[\"turn\",\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[\"turn\",\"cycle\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[\"turn\",\"cycle\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "N 2",
+   "web": "{\"skutek\":[\"turn\",\"unit\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[\"turn\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[\"turn\"],\"naciśnięte\":[],\"okno\":false,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "→ Spacja trzymana",
+   "web": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "→ Enter trzymany",
+   "web": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"city\"}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "→ → → → Spacja",
+   "web": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno main": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "g h Shift",
+   "web": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"city\"}",
+   "port, okno main": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"city\"}",
+   "port, okno 3D": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"city\"}",
+   "zgodne": true
+  },
+  {
+   "klawisze": "Space: →, naciśnięcie w 3D, puszczenie w main",
+   "web": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D i main": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "Space: →, naciśnięcie w 3D, powtórzenia i puszczenie w main",
+   "web": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D i main": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "Space: klawisz trzymany już przed oknem, powtórzenia i puszczenie w main",
+   "web": "{\"skutek\":[],\"naciśnięte\":[\"city\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D i main": "{\"skutek\":[],\"naciśnięte\":[\"city\"],\"okno\":false,\"kafel\":null}",
+   "zgodne": true
+  },
+  {
+   "klawisze": "Enter: →, naciśnięcie w 3D, puszczenie w main",
+   "web": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D i main": "{\"skutek\":[],\"naciśnięte\":[],\"okno\":true,\"kafel\":\"city\"}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "Enter: →, naciśnięcie w 3D, powtórzenia i puszczenie w main",
+   "web": "{\"skutek\":[\"unit\"],\"naciśnięte\":[\"unit\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D i main": "{\"skutek\":[],\"naciśnięte\":[\"city\"],\"okno\":false,\"kafel\":null}",
+   "zgodne": false
+  },
+  {
+   "klawisze": "Enter: klawisz trzymany już przed oknem, powtórzenia i puszczenie w main",
+   "web": "{\"skutek\":[],\"naciśnięte\":[\"city\"],\"okno\":false,\"kafel\":null}",
+   "port, okno 3D i main": "{\"skutek\":[],\"naciśnięte\":[\"city\"],\"okno\":false,\"kafel\":null}",
+   "zgodne": true
+  }
+ ],
+ "web, mysz na przycisku końca tury przy otwartym oknie [skutek, okno]": [
+  "",
+  false
+ ],
+ "web, Enter na przycisku końca tury z fokusem [skutek, okno]": [
+  "turn",
+  true
+ ],
+ "errors": []
+}

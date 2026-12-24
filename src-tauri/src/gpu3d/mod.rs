@@ -31,17 +31,30 @@
 //! `CIV_GPU3D_FRAMES` (default 120) frames, writes `gpu3d-frame.png` and
 //! `gpu3d-report.json` to `CIV_GPU3D_OUT` (default `./gpu3d-out`) and exits.
 
+pub mod arrival;
 pub mod battle;
+pub mod battle_camera;
 pub mod camera;
+pub mod city_attack;
+pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
+pub mod map_click;
 pub mod move_anim;
 pub mod pacing;
 pub mod plate_pick;
 pub mod present;
+#[cfg(test)]
+mod resize_leak_tests;
 pub mod runtime;
 pub mod scene;
+pub mod siege_end;
+pub mod siege_lead;
+#[cfg(test)]
+mod siege_tests;
+pub mod state_event;
 pub mod surface;
+pub mod window_keys;
 
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Sender};
@@ -54,12 +67,13 @@ use tauri::{
     WebviewWindowBuilder, WindowEvent,
 };
 
-use crate::bridge::{BridgeRequest, EngineCommand};
+use crate::bridge::{BridgeRequest, BridgeResponse, EngineCommand};
 use crate::settings::{self, MapView};
 use crate::EngineStateHandle;
 use camera::{WindowInput, INPUT_EVENT};
 use pacing::LoopCmd;
 use runtime::{Autopilot, LoopStats, ThreadArgs};
+use siege_lead::SiegeInbox;
 use surface::{AttemptOutcome, SurfacePhase};
 
 /// Label of the separate 3D window.
@@ -162,6 +176,7 @@ struct SurfaceSlot {
 struct PendingStart {
     instance: wgpu::Instance,
     engine: Arc<Mutex<crate::bridge::EngineBridge<crate::bridge::CivEngineAdapter>>>,
+    siege: SiegeInbox,
     rx: mpsc::Receiver<LoopCmd>,
     autopilot: Option<Autopilot>,
     on_done: Option<Box<dyn FnOnce() + Send>>,
@@ -172,6 +187,28 @@ impl Gpu3dHandle {
     pub fn send(&self, cmd: LoopCmd) {
         if let Ok(tx) = self.tx.lock() {
             let _ = tx.send(cmd);
+        }
+    }
+
+    /// One accepted input: a game key goes to `main` through
+    /// `emit(event, key)` and only there, anything else to the render thread.
+    fn take<E>(
+        &self,
+        game_key: Option<window_keys::MapKey>,
+        input: WindowInput,
+        emit: impl FnOnce(&str, window_keys::MapKey) -> Result<(), E>,
+    ) -> Result<(), E> {
+        if let Some(key) = game_key {
+            return key.route(&self.stats(), emit);
+        }
+        self.send_input(input);
+        Ok(())
+    }
+
+    /// Sends one input of the page ([`WindowInput::expand`]).
+    fn send_input(&self, input: WindowInput) {
+        for input in input.expand() {
+            self.send(LoopCmd::Input(input));
         }
     }
 
@@ -195,6 +232,15 @@ impl Gpu3dHandle {
 pub fn notify_state_changed<R: Runtime>(app: &AppHandle<R>, generation: u64) {
     if let Some(handle) = app.try_state::<Gpu3dHandle>() {
         handle.send(LoopCmd::SessionChanged { generation });
+    }
+}
+
+/// Hands the answer of a siege battle command (`skip` = `SkipSiegeBattle`) to
+/// the 3D loop, which runs the battle ([`siege_lead`]). Called while the engine
+/// is locked, so the loop gets the answers in the order of the engine.
+pub fn siege_answer<R: Runtime>(app: &AppHandle<R>, skip: bool, response: &BridgeResponse) {
+    if let Some(inbox) = app.try_state::<SiegeInbox>() {
+        inbox.accept(skip, response);
     }
 }
 
@@ -255,9 +301,17 @@ fn create_and_spawn<R: Runtime>(
             return Err((Some(start), error));
         }
     };
+    let app = window.app_handle().clone();
+    let to_main = Box::new(move |event: state_event::MainEvent| {
+        let name = event.name();
+        app.emit_to(UI_WINDOW_LABEL, name, event)
+            .map_err(|e| log::warn!("gpu3d: {name} for {UI_WINDOW_LABEL}: {e}"))
+            .is_ok()
+    });
     let PendingStart {
         instance,
         engine,
+        siege,
         rx,
         autopilot,
         on_done,
@@ -267,9 +321,11 @@ fn create_and_spawn<R: Runtime>(
         surface,
         size: (size.width, size.height),
         engine,
+        siege,
         rx,
         stats: Arc::clone(stats),
         autopilot,
+        to_main,
         on_done,
     })
     .map_err(|e| (None, format!("render thread: {e}")))
@@ -362,9 +418,29 @@ fn create_autopilot_session(app: &tauri::App) -> Result<u64, String> {
         .ok_or_else(|| "CreateSession returned no generation".to_owned())
 }
 
+/// Brings the window `label` to the front with the keyboard focus. The 3D
+/// window is hidden in the 2D view and stays so.
+fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
+    let Some(window) = app.get_webview_window(label) else {
+        return;
+    };
+    if label == WINDOW_LABEL && !window.is_visible().unwrap_or(false) {
+        return;
+    }
+    let raised = window
+        .show()
+        .and_then(|()| window.unminimize())
+        .and_then(|()| window.set_focus());
+    if let Err(e) = raised {
+        log::warn!("gpu3d: focus {label}: {e}");
+    }
+}
+
 /// Input of the command `gpu3d_input`: accepted from the webview labelled
 /// [`WINDOW_LABEL`], focus requests and pan keys also from [`UI_WINDOW_LABEL`]
-/// (`sender` is the label Tauri gives the command).
+/// (`sender` is the label Tauri gives the command), which also answers the
+/// choice "city or unit?" ([`city_pick::FromMain`]) and tells about the end
+/// screen of a battle ([`siege_end::FromMain`]) here.
 ///
 /// # Errors
 ///
@@ -375,6 +451,21 @@ pub fn accept_input<R: Runtime>(
     input: serde_json::Value,
 ) -> Result<(), String> {
     let handle = app.try_state::<Gpu3dHandle>();
+    if let Some(from_main) = city_pick::FromMain::from_payload(sender, &input) {
+        let gate = handle.map(|h| h.stats().city_pick);
+        if let Some(label) = gate.and_then(|gate| city_pick::answer(&gate, from_main)) {
+            raise(app, label);
+        }
+        return Ok(());
+    }
+    if let Some(from_main) = siege_end::FromMain::from_payload(sender, &input) {
+        let desk = handle.map(|h| h.stats().siege_end);
+        if let Some(label) = desk.and_then(|desk| siege_end::answer(&desk, from_main)) {
+            raise(app, label);
+        }
+        return Ok(());
+    }
+    let game_key = window_keys::MapKey::from_payload(sender, &input);
     let parsed = parse_input(sender, input);
     let count = handle
         .as_ref()
@@ -384,8 +475,11 @@ pub fn accept_input<R: Runtime>(
     }
     let input = parsed?;
     let handle = handle.ok_or_else(|| "gpu3d: 3D loop is not running".to_owned())?;
-    handle.send(LoopCmd::Input(input));
-    Ok(())
+    handle
+        .take(game_key, input, |event, key| {
+            app.emit_to(UI_WINDOW_LABEL, event, key)
+        })
+        .map_err(|e| format!("gpu3d: key for {UI_WINDOW_LABEL}: {e}"))
 }
 
 /// Counts one `gpu3d_input` call in the loop stats; returns the running
@@ -405,7 +499,7 @@ fn count_input(stats: &Mutex<LoopStats>, accepted: bool) -> u64 {
 /// Trace only the first 20 inputs, then every 100th (a drag sends many).
 #[must_use]
 pub fn should_trace(count: u64) -> bool {
-    count <= 20 || count % 100 == 0
+    count <= 20 || count.is_multiple_of(100)
 }
 
 /// One `CIV_GPU3D_TRACE` line of an input call.
@@ -423,7 +517,8 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 /// window, where the HTML panels are, may only ask for a camera focus
 /// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223)
 /// and send the pan keys ([`WindowInput::is_pan_key`],
-/// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223).
+/// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223) and the Escape that none of
+/// its panels took ([`WindowInput::is_escape`]).
 ///
 /// # Errors
 ///
@@ -436,7 +531,7 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
     }
     let input: WindowInput = serde_json::from_value(input)
         .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
-    if from_ui && !input.is_focus_request() && !input.is_pan_key() {
+    if from_ui && !input.is_focus_request() && !input.is_pan_key() && !input.is_escape() {
         return Err(rejected());
     }
     Ok(input)
@@ -523,6 +618,7 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     let (tx, rx) = mpsc::channel();
     let stats = Arc::new(Mutex::new(LoopStats::default()));
     let engine = Arc::clone(&app.state::<EngineStateHandle>().0);
+    let siege = SiegeInbox::default();
     let handle_for_exit = app.handle().clone();
     let on_done: Option<Box<dyn FnOnce() + Send>> = autopilot
         .as_ref()
@@ -530,6 +626,7 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     let start = PendingStart {
         instance,
         engine,
+        siege: siege.clone(),
         rx,
         autopilot: autopilot.clone(),
         on_done,
@@ -599,6 +696,7 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     // Pointer, wheel and keys: Tauri has no such window events (they belong
     // to the webview), so they arrive through the command `gpu3d_input`
     // ([`accept_input`], sender-checked).
+    app.manage(siege);
     app.manage(Gpu3dHandle {
         tx: Mutex::new(tx.clone()),
         join: Mutex::new(join),
@@ -1031,9 +1129,11 @@ mod tests {
                 assert!(from_main(payload.clone()).is_ok(), "{payload}");
                 assert!(parse_input("other", payload).is_err());
             }
+            let escape = from_main(serde_json::json!({ "kind": kind, "key": "Escape" }));
+            assert_eq!(escape.is_ok(), kind == "keyDown", "Escape {kind}");
             for key in [
-                "Escape", " ", "n", "N", "q", "e", "+", "-", "Home", "PageUp", "Enter", "Tab",
-                "Shift", "Control", "F9", "KeyW", "ww", "",
+                " ", "n", "N", "q", "e", "+", "-", "Home", "PageUp", "Enter", "Tab", "Shift",
+                "Control", "F9", "KeyW", "ww", "",
             ] {
                 let payload = serde_json::json!({ "kind": kind, "key": key });
                 assert!(from_main(payload.clone()).is_err(), "{payload}");

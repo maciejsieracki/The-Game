@@ -1,6 +1,6 @@
 use civ_client::{
-    ClientError, MapDetailQuality, RenderClient, RenderFramePayload, RenderMapPayload, RenderSource,
-    RenderUiParams,
+    ClientError, MapDetailQuality, RenderClient, RenderFramePayload, RenderMapPayload,
+    RenderSource, RenderUiParams,
 };
 use civ_view_model::MapViewDto;
 

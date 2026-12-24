@@ -29,6 +29,8 @@
 #![warn(missing_docs)]
 
 pub mod battle;
+pub mod city_panel;
+pub mod diplo_list;
 pub mod ids;
 pub mod map;
 pub mod overlays;
@@ -36,12 +38,22 @@ pub mod owners;
 pub mod root;
 pub mod territory_ranges_view;
 pub mod tile_yield;
+pub mod turn_events;
+pub mod unit_card;
 pub mod units;
 pub mod validate;
 
 pub use battle::{
     BattleFortDto, BattleGridDto, BattleSetupDto, BattleSide, BattleUnitSpawnDto, BattleViewDto,
     FortKind, TowerMaterial,
+};
+pub use city_panel::{
+    validate_city_panel, CityPanelDto, CityPanelInvalid, GAP_BUDYNKI_BUDOWA, GAP_KOLEJKA_PRODUKCJI,
+    GAP_KULTURA, GAP_PLONY_BILANS, GAP_POPULACJA_W_TURZE, GAP_RELIGIA, GAP_ZYWNOSC_WZROST,
+    KNOWN_CITY_PANEL_GAPS,
+};
+pub use diplo_list::{
+    validate_diplo_list, DiploListDto, DiploListEntryDto, DiploListInvalid, KNOWN_DIPLO_LIST_GAPS,
 };
 pub use ids::{
     CityId, HexCoord, IdOutOfRange, OwnerRef, PlayerId, UnitId, BARBARIAN_OWNER_JSON, MAX_SAFE_ID,
@@ -69,7 +81,22 @@ pub use tile_yield::{
     HexResourceProductionDto, HexYieldDeltaDto, HexYieldDto, HexYieldPartDto, HexYieldPartKind,
     HexYieldValuesDto,
 };
+pub use turn_events::{
+    validate_turn_events, TurnEventDto, TurnEventsDto, TurnEventsInvalid, GAP_ADMINISTRATOR_MIASTA,
+    GAP_BUNT_MIASTA, GAP_DOSWIADCZENI_WOJOWNICY, GAP_DZIENNIK_PRZEMARSZOW, GAP_DZIENNIK_RACJI,
+    GAP_DZIENNIK_SZLAKOW, GAP_DZIENNIK_WIOSEK, GAP_EPOKA_LUDOW_MORZA, GAP_LIMIT_WSPOLNY,
+    GAP_ODLOZONE_EOT, GAP_OSTRZEZENIE_BUNTU, GAP_PODPOWIEDZI_FARMY, GAP_POLA_WPISU,
+    GAP_PUSTA_PRODUKCJA, GAP_SKRZYNKA_DYPLOMACJI, GAP_STOL_NEGOCJACYJNY, GAP_UKRYTE_WPISY,
+    GAP_WYPOWIEDZENIE_WOJNY, GAP_ZATRZYMANIE_MARSZU, GAP_ZBADANA_TECHNOLOGIA, GAP_ZMIANA_EPOKI,
+    KNOWN_TURN_EVENTS_GAPS, TURN_EVENT_KINDS,
+};
+pub use unit_card::{
+    UnitCardBadgesDto, UnitCardCombatDisplayDto, UnitCardDto, UnitCardVitalsDto,
+    GAP_PANCERZ_BONUS_PROC,
+};
 pub use units::{
     FieldPowerDto, FieldPowerQueryDto, StackViewDto, StackVitalsDto, UnitFieldPowerDto, UnitViewDto,
 };
-pub use validate::{validate_field_power, validate_hex_yield, validate_map, ViewError};
+pub use validate::{
+    validate_field_power, validate_hex_yield, validate_map, validate_unit_card, ViewError,
+};

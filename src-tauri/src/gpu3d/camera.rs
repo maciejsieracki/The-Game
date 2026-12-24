@@ -12,12 +12,15 @@
 //! the sender-checked command `gpu3d_input` with one serialised [`WindowInput`]
 //! (Tauri has no pointer/keyboard window events: they belong to the webview).
 //!
-//! Gate: the native window has no HTML overlays, so nothing blocks the
-//! pointer or the wheel; edge-pan is off as in the web outside the
+//! Gate: the native window has no HTML overlays, so only the placement of
+//! the first city blocks the pointer ([`MapGate`]) and nothing blocks the
+//! wheel; edge-pan is off as in the web outside the
 //! unit-command mode (`edgePanActive: () => isWorldMapUnitMode()`,
 //! `main.ts:2219` @07d2fbd72) - the 3D window has no unit mode yet.
 
-use civ_renderer::camera::{CameraController, CameraInput, FocusState, NoGate};
+use std::cell::Cell;
+
+use civ_renderer::camera::{CameraController, CameraInput, FocusState, InputGate, NoGate};
 use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
@@ -38,8 +41,12 @@ pub enum WindowInput {
     MouseDown { button: i32, x: f64, y: f64 },
     /// Cursor moved.
     MouseMove { x: f64, y: f64 },
-    /// Any button released.
+    /// Any button released, or the press cancelled (`pointercancel`).
     MouseUp,
+    /// Button released at a point of the map (web canvas `mouseup`,
+    /// [`super::map_click`]). The camera gets the [`Self::MouseUp`] that
+    /// follows it ([`Self::expand`]).
+    MouseRelease { button: i32, x: f64, y: f64 },
     /// Wheel turned (only the sign of `delta_y` is used, as in the web).
     #[serde(rename_all = "camelCase")]
     Wheel { x: f64, y: f64, delta_y: f64 },
@@ -47,6 +54,9 @@ pub enum WindowInput {
     KeyDown { key: String },
     /// Key released.
     KeyUp { key: String },
+    /// V, H or P pressed without Ctrl/Meta/Alt: keys of the battle
+    /// ([`super::siege_lead::BattleKey`]), never of the map or its camera.
+    BattleKey { key: String, code: String },
     /// Window focus changed (`false` = web `blur`).
     Focus { focused: bool },
     /// Cursor left the window (web `mouseleave`).
@@ -76,6 +86,14 @@ pub enum WindowInput {
 }
 
 impl WindowInput {
+    /// The inputs the loop gets for one input of the page: a release goes
+    /// first to the map (canvas `mouseup`), then to the camera (window
+    /// `mouseup`), like the event bubbles in the web.
+    pub fn expand(self) -> impl Iterator<Item = Self> {
+        let up = matches!(self, Self::MouseRelease { .. }).then_some(Self::MouseUp);
+        std::iter::once(self).chain(up)
+    }
+
     /// Whether this is a camera focus request of the HTML UI. The panels
     /// live in the `main` window, so [`super::parse_input`] takes these from
     /// it (and the pan keys, [`Self::is_pan_key`]).
@@ -95,6 +113,13 @@ impl WindowInput {
     pub fn is_pan_key(&self) -> bool {
         matches!(self, Self::KeyDown { key } | Self::KeyUp { key }
             if PAN_KEYS.iter().any(|k| k.eq_ignore_ascii_case(key)))
+    }
+
+    /// Whether this is a press of Escape. `main` sends it when none of its
+    /// panels took the key; the loop then drops the unit selection.
+    #[must_use]
+    pub fn is_escape(&self) -> bool {
+        matches!(self, Self::KeyDown { key } if key == "Escape")
     }
 }
 
@@ -154,8 +179,11 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
         // keys stay held until their `keyup`. The focus going from one of our
         // windows to the other is a different case, see [`release_pan_keys`].
         WindowInput::Focus { focused: false } => vec![CameraInput::Blur],
-        // Focus requests are applied by [`CameraRig`] directly.
+        // Focus requests are applied by [`CameraRig`] directly; a release
+        // is followed by its `MouseUp`.
         WindowInput::Focus { focused: true }
+        | WindowInput::MouseRelease { .. }
+        | WindowInput::BattleKey { .. }
         | WindowInput::ScaleFactor { .. }
         | WindowInput::FocusHex { .. }
         | WindowInput::SaveFocus
@@ -221,6 +249,26 @@ impl MarchPoint {
     }
 }
 
+/// `cameraControllerOpts` of the web map (`main.ts:2201-2217` @07d2fbd72).
+struct MapGate {
+    /// `foundCityMode`.
+    founding: bool,
+}
+
+impl InputGate for MapGate {
+    /// `blockPointerAt`: while the first city is placed a press starts no
+    /// drag (`_onMouseDown`, `render/camera.ts:164-166`), so the map stands
+    /// still and the release founds the city under the cursor.
+    fn block_pointer_at(&self, _client_x: f64, _client_y: f64) -> bool {
+        self.founding
+    }
+
+    /// `blockWheelAt`: only the city panel, which this window does not have.
+    fn block_wheel_at(&self, _client_x: f64, _client_y: f64) -> bool {
+        false
+    }
+}
+
 /// The camera of the render thread: the web controller of the current map
 /// plus the window geometry it needs.
 #[derive(Clone, Debug)]
@@ -232,6 +280,9 @@ pub struct CameraRig {
     scale: f64,
     /// Camera from before the city panel (web `cityPanelViewSaved`).
     saved_focus: Option<FocusState>,
+    /// The player places the first city (web `foundCityMode`). A cell,
+    /// because the click that founds the city only reads the camera.
+    founding: Cell<bool>,
 }
 
 impl CameraRig {
@@ -245,6 +296,7 @@ impl CameraRig {
             size: (width, height),
             scale: 1.0,
             saved_focus: None,
+            founding: Cell::new(false),
         }
     }
 
@@ -318,19 +370,34 @@ impl CameraRig {
             return false;
         };
         let before = controller.focus_state();
+        let gate = MapGate {
+            founding: self.founding.get(),
+        };
         for camera_input in to_camera_inputs(input, self.scale) {
-            controller.apply(&camera_input, &NoGate);
+            controller.apply(&camera_input, &gate);
         }
         controller.focus_state() != before
+    }
+
+    /// Sets whether the player places the first city: then a press starts no
+    /// drag of the map ([`MapGate`]); wheel and keys work.
+    pub fn set_founding(&self, founding: bool) {
+        self.founding.set(founding);
+    }
+
+    /// Whether the city panel is open: its camera is remembered
+    /// ([`WindowInput::SaveFocus`]).
+    #[must_use]
+    pub const fn city_panel_open(&self) -> bool {
+        self.saved_focus.is_some()
     }
 
     /// Whether the open city panel keeps this `keydown` from the camera: the
     /// web panel switches cities with the left/right arrows and stops the
     /// event before the camera listener (`cityUxFrame.ts:131-146`, capture +
-    /// `stopImmediatePropagation`). The panel is open while its camera is
-    /// remembered ([`WindowInput::SaveFocus`]). WASD and up/down still pan.
+    /// `stopImmediatePropagation`). WASD and up/down still pan.
     fn city_panel_takes(&self, key: &str) -> bool {
-        self.saved_focus.is_some() && matches!(key, "ArrowLeft" | "ArrowRight")
+        self.city_panel_open() && matches!(key, "ArrowLeft" | "ArrowRight")
     }
 
     /// Web `focusAt(axialToWorld(q, r), dist)`: instant jump of the target to
@@ -712,7 +779,11 @@ mod tests {
                     y: 60.0
                 },
                 WindowInput::MouseMove { x: 165.75, y: 63.0 },
-                WindowInput::MouseUp,
+                WindowInput::MouseRelease {
+                    button: 0,
+                    x: 165.75,
+                    y: 63.0
+                },
                 WindowInput::MouseUp,
                 WindowInput::Wheel {
                     x: 30.0,

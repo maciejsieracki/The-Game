@@ -98,7 +98,7 @@ kcs-skala-absolutna = Skala absolutna
 kcs-fracpeople-osobnaobywatela-os = ≈ { $fracPeople } / { $osobNaObywatela } os.
 kcs-tempo = Tempo
 kcs-gainslots-obywatela-t-gainpeop = +{ $gainSlots } obywatela/t (≈ +{ $gainPeople }/t)
-kcs-ulamek-ponizej-1-zostaje = Ułamek poniżej 1 zostaje w buforze (wzrostUlamkowy) i sumuje się co turę — tylko gdy miasto jest nakarmione.
+kcs-ulamek-ponizej-1-zostaje = Ułamek poniżej 1 (ułamkowy wzrost) zostaje w buforze i sumuje się co turę — tylko gdy miasto jest nakarmione.
 kcs-brak-wzrostu-przy-glodzie = Brak wzrostu przy głodzie — bufor nie rośnie, dopóki bilans nie zostanie pokryty z magazynu centralnego.
 kcs-zdrowie-szczegoly = Zdrowie — szczegóły
 kcs-suma-bonusow-i-kar = Suma bonusów i kar zdrowotnych — budynki, okolica, choroby. Wpływa na wzrost populacji i szczęście.
@@ -109,12 +109,12 @@ kcs-razem = Razem
 kcs-skladniki = Składniki
 kcs-brak-modyfikatorow-zdrowotnych = Brak modyfikatorów zdrowotnych w tym mieście.
 kcs-wplyw-na-rozgrywke = Wpływ na rozgrywkę
-kcs-zdrowie-dodaje-do-wzrost = Zdrowie dodaje do WZROST%: floor(Zdrowie ÷ 10) × 1 p.p.
+kcs-zdrowie-dodaje-do-wzrost = Zdrowie dodaje do WZROST%: ⌊Zdrowie ÷ 10⌋ × 1 p.p.
 kcs-wyzsze-zdrowie-szybszy-wzrost = Wyższe zdrowie = szybszy wzrost ludności; ujemne = wolniejszy.
 kcs-czesc-skladnikow-pochodzi-z = Część składników pochodzi z budynków, terenu okolicy i stanu wojny/chorób.
 kcs-surowce-szczegoly = Surowce — szczegóły
 kcs-surowce-w-zasiegu-tego = Surowce w zasięgu TEGO miasta — podgląd mapy lokalnej (nie warunek budowy w innym mieście). Koszt surowcowy budynku = magazyn całej cywilizacji.
-kcs-potencjal-szare-zloze-widoczne = Potencjał (szare) = złoże widoczne w zasięgu tego miasta — jeszcze nieużywalne. Surowce magazynowe (Drewno, Glina, Ruda…) wymagają zapasu w magazynie państwa — koszt budowy (`koszt_surowce`) też stamtąd.
+kcs-potencjal-szare-zloze-widoczne = Potencjał (szare) = złoże widoczne w zasięgu tego miasta — jeszcze nieużywalne. Surowce magazynowe (Drewno, Glina, Ruda…) wymagają zapasu w magazynie państwa; stamtąd pochodzi też koszt budowy.
 kcs-lista = Lista
 kcs-dostep-aktywny = Dostęp aktywny
 kcs-potencjal-zloze = Potencjał (złoże)
@@ -122,7 +122,7 @@ kcs-mechanika = Mechanika
 kcs-lista-pokazuje-surowce-widoczn = Lista pokazuje surowce widoczne z tego miasta — informacja mapowa.
 kcs-budowa-wymagajaca-surowcow-lic = Budowa wymagająca surowców liczonych: wystarczy zapas w magazynie państwa (dowolne miasto).
 kcs-zloze-w-zasiegu-tego = Złoże w zasięgu tego miasta — podgląd mapy; nie warunek budowy w innym mieście.
-kcs-koszt-surowcowy-budynku-koszt = Koszt surowcowy budynku (`koszt_surowce`): tylko magazyn państwa (suma po wszystkich miastach).
+kcs-koszt-surowcowy-budynku-koszt = Koszt surowcowy budynku: tylko z magazynu państwa (suma po wszystkich miastach).
 kcs-wyjatki-lokalne-port-wybrzeze = Wyjątki lokalne: Port (wybrzeże/rzeka przy tym mieście), prerekwizyty budynków w tym mieście.
 kcs-zamoznosc-szczegoly = Zamożność — szczegóły
 kcs-poziom-w = Poziom W
@@ -158,7 +158,7 @@ kcs-obywatele = Obywatele
 kcs-epoka = epoka
 kcs-skad-bierze-sie-pula = Skąd bierze się pula
 kcs-max-10-ludnosci-absolutnej = Max ≈ 10% ludności absolutnej miasta (tabela epok).
-kcs-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa
+kcs-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa"
 kcs-wyzej-modyfikator-regeneracji = wyżej) × modyfikator regeneracji z macierzy cywilizacji.
 kcs-oblezenie-blokuje-odnowe-do = Oblężenie blokuje odnowę do czasu zdjęcia oblężenia.
 kcs-podzial-daninalblgen-szczegoly = Podział { $daninaLblGen } — szczegóły
@@ -178,7 +178,12 @@ kcs-netto-split-suwakow = ~{ $netto } → split suwaków
 kcs-planowane-zmiany = Planowane zmiany
 kcs-dystans-wspolczynnikdyst-miast = dystans×{ $wspolczynnikDyst } + miasta×{ $wspolczynnikMias }, cap { $cap }%
 kcs-premia-za-trasy-handlowe = Premia za trasy handlowe
-kcs-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } Handlu ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej
+kcs-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } { $premiaTrasHandloNum ->
+    [one] Handel
+    [few] Handlu
+    [many] Handlu
+   *[other] Handlu
+  } ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej
 kcs-brak-tras-z-budynkiem = brak tras z budynkiem handlowym
 kcs-aktualny-podzial = Aktualny podział
 kcs-skarb = Skarb
@@ -187,27 +192,32 @@ kcs-zam-pula = ~+{ $zam } → pula
 kcs-pula-2 = pula
 kcs-uwaga = Uwaga
 kcs-pieniadz-i-nauka-zawieraja = {"*"} Pieniądz i Nauka zawierają też budynki (chipy = tylko udział z { $daninaLblGen } netto)
-kcs-handelbrutto-daninalblgen-pol = handelBrutto = Σ { $daninaLblGen } pól
+kcs-handelbrutto-daninalblgen-pol = Handel brutto = Σ { $daninaLblGen } pól
 kcs-premia-tras-handlowych-z = + premia tras handlowych (z budynkiem)
 kcs-targowisko-premia-procentowa-z = Targowisko: premia procentowa zwiększa dochód ze szlaków; te wpływy trafiają do skarbca osobno, poza podatkiem miejskim.
-kcs-stratakorupcji-handelbrutto-ha = strataKorupcji = handelBrutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)
-kcs-handelnetto-handelbrutto-strat = handelNetto = handelBrutto − strataKorupcji
+kcs-stratakorupcji-handelbrutto-ha = Strata z korupcji = handel brutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)
+kcs-handelnetto-handelbrutto-strat = Handel netto = handel brutto − strata z korupcji
 kcs-waluta-mennica-mennicamnoznikt = × Waluta+Mennica ({ $mennicaMnoznikTx })
 kcs-1-mennica-spi-brak = × ×1 (Mennica śpi — brak Złota w magazynie)
 kcs-1-brak-waluty-lub = × ×1 (brak Waluty lub Mennicy)
-kcs-nauka-floor-handelnetto-nauka = nauka = floor(handelNetto × %Nauka) + budynki  ← już zawiera mnożnik Waluty+Mennicy powyżej
-kcs-skarb-z-handlu-floor = skarb_z_handlu = floor(handelNetto × %Skarb)  ← już zawiera mnożnik Waluty+Mennicy powyżej
-kcs-floor-handelnetto-handel-zamoz = = floor(handelNetto × %{ $HANDEL_ZAMOZNOSC }) → pula zamożności  ← też już zawiera mnożnik
-kcs-algorytm-podzialu-daninalblgen = Algorytm podziału { $daninaLblGen } (cityYieldPerTurn)
+kcs-nauka-floor-handelnetto-nauka = Nauka = ⌊handel netto × %Nauka⌋ + budynki ← już zawiera mnożnik Waluty+Mennicy powyżej
+kcs-skarb-z-handlu-floor = Skarb z handlu = ⌊handel netto × %Skarb⌋ ← już zawiera mnożnik Waluty+Mennicy powyżej
+kcs-floor-handelnetto-handel-zamoz = = ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ → pula zamożności ← też już zawiera mnożnik
+kcs-algorytm-podzialu-daninalblgen = Algorytm podziału { $daninaLblGen } (plony miasta na turę)
 kcs-zbierz-daninalblacc-ze-wszystk = Zbierz { $daninaLblAcc } ze wszystkich obrabianych pól + centrum miasta.
 kcs-targowisko-zwieksza-dochod-ze = Targowisko zwiększa dochód ze szlaków; przychód ten trafia w całości do skarbca poza podatkiem miejskim.
 kcs-bez-targowiska-szlaki-nie = Bez Targowiska — szlaki nie otrzymują premii Targowiska.
-kcs-trasy-handlowe-z-budynkiem = Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } aktywnych — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).
-kcs-bez-aktywnych-tras-handlowych = Bez aktywnych tras handlowych z budynkiem — brak premii do handelBrutto.
+kcs-trasy-handlowe-z-budynkiem = Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handlu brutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->
+    [one] aktywna
+    [few] aktywne
+    [many] aktywnych
+   *[other] aktywnej
+  } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).
+kcs-bez-aktywnych-tras-handlowych = Bez aktywnych tras handlowych z budynkiem — brak premii do handlu brutto.
 kcs-odejmij-korupcje-dzis-staly = Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto
-kcs-docelowo-dystans-miasta-cap = docelowo: dystans, miasta, cap) → handelNetto.
+kcs-docelowo-dystans-miasta-cap = docelowo: dystans, miasta, limit) → handel netto.
 kcs-jesli-bramka-mennica-waluta = Jeśli bramka Mennica + Waluta + dostęp do Złota jest aktywna, po korupcji mnożnik { $mennicaMnoznikTx } zwiększa lokalny podatek miejski przed podziałem suwakami; szlaki handlowe są rozliczane osobno i nie podlegają temu mnożnikowi.
-kcs-podziel-handelnetto-suwakami-s = Podziel handelNetto suwakami: Skarb / Nauka / { $HANDEL_ZAMOZNOSC } (suma 100%).
+kcs-podziel-handelnetto-suwakami-s = Podziel handel netto suwakami: Skarb / Nauka / { $HANDEL_ZAMOZNOSC } (suma 100%).
 kcs-mennica-waluta-mnoza-lokalny = Mennica + Waluta mnożą lokalny podatek { $daninaLbl } { $mennicaMnoznikTx } przed podziałem suwakami; wpływy ze szlaków pozostają osobne.
 kcs-mennica-zbudowana-i-waluta = Mennica zbudowana i Waluta odkryta, ale mnożnik ŚPI: brak Złota w magazynie państwa — wraca sam po uzupełnieniu zapasu.
 kcs-mennica-zbudowana-ale-bez = Mennica zbudowana, ale bez Waluty jeszcze nic nie mnoży (bramka: budynek + technologia, obie wymagane).
@@ -216,9 +226,9 @@ kcs-biblioteka-dodaje-bonusu-do = Biblioteka dodaje % bonusu do Nauki (łącznie
 kcs-nauka-wylacznie-udzial-z = Nauka = wyłącznie udział z { $daninaLblGen } + budynki.
 kcs-nie-trafia-do-skarbca = nie trafia do skarbca — idzie do puli zamożności miasta.
 kcs-wealth-mnozy-pieniadz-z = Wealth mnoży pieniądz z lokalnego podatku po podziale. Dochód ze szlaków trafia osobno do skarbca i omija Wealth.
-kcs-suwak-ui-adjusthandelsplit = Suwak UI (adjustHandelSplit)
+kcs-suwak-ui-adjusthandelsplit = Suwak podziału handlu
 kcs-zmieniasz-jeden-suwak-pozostal = Zmieniasz jeden suwak — pozostałe dwa dostosowują się proporcjonalnie.
-kcs-kroki-co-10-handel = Kroki co 10% (HANDEL_PCT_STEP). Suma zawsze 100%.
+kcs-kroki-co-10-handel = Kroki co 10%. Suma zawsze 100%.
 kcs-przesuniecie-na-handel-zamozno = Przesunięcie na { $HANDEL_ZAMOZNOSC } = mniej 💰 teraz, wyższe W później (×Skarb rośnie z W).
 kcs-przesuniecie-na-skarb-wiecej = Przesunięcie na Skarb = więcej 💰 teraz, wolniejszy W lub spadek W przy zbyt niskim udziale { $HANDEL_ZAMOZNOSC }.
 kcs-kontekst-kolumny = Kontekst kolumny
@@ -230,11 +240,21 @@ ksk-masz-have = (masz { $have })
 
 # src/ui/cityPanel/k04b-queue.ts
 k04b-queue-kup = Kup
-k04b-queue-wymaga-wpiecia-onpurchasebuild = Wymaga wpiecia onPurchaseBuilding przez silnik
+k04b-queue-wymaga-wpiecia-onpurchasebuild = Zakup wymaga obsługi przez silnik (w przygotowaniu)
 k04b-queue-najpierw-spelnij-wymagania-bud = Najpierw spełnij wymagania budowy
 k04b-queue-za-malo-zlota-skarb = Za malo zlota ({ $skarb }/{ $goldKoszt })
-k04b-queue-kup-natychmiast-za-goldkoszt = Kup natychmiast za { $goldKoszt } złota (×2 kosztu Pracy)
-k04b-queue-dodaj-do-kolejki-koszt = Dodaj do kolejki · { $koszt } pracy
+k04b-queue-kup-natychmiast-za-goldkoszt = Kup natychmiast za { $goldKoszt } { $goldKosztNum ->
+    [one] złoto
+    [few] złota
+    [many] złota
+   *[other] złota
+  } (×2 kosztu Pracy)
+k04b-queue-dodaj-do-kolejki-koszt = Dodaj do kolejki · { $koszt } { $kosztNum ->
+    [one] praca
+    [few] pracy
+    [many] pracy
+   *[other] pracy
+  }
 k04b-queue-brakuje-w-magazynie = Brakuje w magazynie:
 k04b-queue-nie-spelniono-wymagan-budowy = Nie spełniono wymagań budowy — najedź po szczegóły
 
@@ -249,7 +269,7 @@ k04b-surowce-pokaz-szczegoly-surowcow = Pokaż szczegóły surowców
 k04b-surowce-brak-surowcow-w-zasiegu = (brak surowców w zasięgu miasta)
 k04b-surowce-dostep-aktywny = Dostęp aktywny
 k04b-surowce-potencjal-zloze-zbuduj-ulepsze = Potencjał (złoże — zbuduj ulepszenie)
-k04b-surowce-podglad-czeka-hak-getresourcea = PODGLĄD — czeka hak getResourceAccess
+k04b-surowce-podglad-czeka-hak-getresourcea = PODGLĄD — czeka na obsługę przez silnik
 
 # src/ui/cityPanel/k04c-kultura.ts
 k04c-kultura-kultura-i-religia-szczegoly = Kultura i Religia — szczegóły
@@ -270,7 +290,12 @@ k04c-kultura-udzial-kultury-wlasciciela = Udział kultury właściciela
 k04c-kultura-suma-kultury = Suma kultury
 k04c-kultura-przyrost = Przyrost
 k04c-kultura-zasieg-granic = Zasięg granic
-k04c-kultura-borderradius-pierscieni = +{ $borderRadius } pierścieni
+k04c-kultura-borderradius-pierscieni = +{ $borderRadius } { $borderRadiusNum ->
+    [one] pierścień
+    [few] pierścienie
+    [many] pierścieni
+   *[other] pierścienia
+  }
 k04c-kultura-nastepny-prog = Następny próg
 k04c-kultura-pkt-kultury = pkt kultury
 k04c-kultura-maksymalny-zasieg = Maksymalny zasięg
@@ -300,7 +325,7 @@ k04c-kultura-po-podboju-miasto = Po podboju miasto
 k04c-kultura-konwertuje = konwertuje
 k04c-kultura-stopniowo-ku-religii-wlascicie = stopniowo (%) ku religii właściciela — Świątynia przyspiesza.
 k04c-kultura-strategia-misjonerskie-imperiu = Strategia: misjonerskie imperium vs tolerancyjne (akceptuj obce miasta, ale płać karą Sz).
-k04c-kultura-religia-laczy-sie-z = Religia łączy się z Porządkiem: wpływ idzie do SzPct → PorPct → kary/bonusy ekonomii.
+k04c-kultura-religia-laczy-sie-z = Religia łączy się z Porządkiem: wpływ idzie do Szczęścia % → Porządku % → kary/bonusy ekonomii.
 k04c-kultura-religia-parametry-normal = Religia — parametry (normal)
 k04c-kultura-prog-dominacji = Próg dominacji
 k04c-kultura-wyznawcow-opis-skladu-szczesci = % wyznawców (opis składu; Szczęście liczy się z udziału)
@@ -331,7 +356,7 @@ k04c-kultura-szerzenie = Szerzenie
 k04c-kultura-wiernych = wiernych
 k04c-kultura-skladniki-religii = Składniki religii
 k04c-kultura-religia-stan = Religia — stan
-k04c-kultura-brak-danych-silnika-hak = Brak danych silnika (hak getReligionState) — wartości z parametów powyżej.
+k04c-kultura-brak-danych-silnika-hak = Brak danych silnika — wartości z parametrów powyżej.
 k04c-kultura-polityki-plan = Polityki (plan)
 k04c-kultura-odblokowanie-polityk-spoleczny = Odblokowanie polityk społecznych za progi kultury — funkcja planowana; dziś kultura głównie poszerza granice i wpływa na szczęście.
 
@@ -359,7 +384,7 @@ k04c-porzadek-patrz-tabela-progow-ponizej = Patrz tabela progów poniżej.
 k04c-porzadek-skladniki-szczescia = Składniki Szczęścia (+/−)
 k04c-porzadek-skladniki-prawa = Składniki Prawa (+/−)
 k04c-porzadek-zaleznosci-jak-to-sie = Zależności — jak to się łączy
-k04c-porzadek-porpct-waga-sz-szpct = PorPct ≈ waga_Sz × SzPct + waga_Prawo × PrawPct
+k04c-porzadek-porpct-waga-sz-szpct = Porządek % ≈ waga szczęścia × Szczęście % + waga prawa × Prawo %
 k04c-porzadek-lancuch-przyczynowy = Łańcuch przyczynowy
 k04c-porzadek-suwak-zamoznosc-tolowercase-wy = Suwak Zamożność ({ $toLowerCase }) → wyższy udział zamożności → wyższe Szczęście (niskie podatki).
 k04c-porzadek-budynki-teatr-laznia-swiatynia = Budynki (Teatr, Łaźnia, Świątynia…) i kultura/religia → stały plus do Szczęścia.
@@ -367,9 +392,9 @@ k04c-porzadek-zamoznosc-w-poziom-bonus = Zamożność W (poziom) → bonus zadow
 k04c-porzadek-garnizon-w-miescie-glownie = Garnizon w mieście → głównie Prawo (do 100% przy 5+ jednostkach), nie Szczęście.
 k04c-porzadek-dom-starszyzny-dwor-zarzadcy = Dom Starszyzny / Dwór Zarządcy / Pretorium (region) lub Pałac (stolica), Trybunał, Sąd → trwały plus do Prawa.
 k04c-porzadek-duze-miasto-bez-garnizonu = Duże miasto bez garnizonu → kara Prawa.
-k04c-porzadek-porpct-spada-kary-na = PorPct spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.
+k04c-porzadek-porpct-spada-kary-na = Porządek % spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.
 k04c-porzadek-sz-i-prawo-sa = Sz i Prawo są niezależne — możesz podnieść jedno bez drugiego (np. wojsko bez obniżki podatków).
-k04c-porzadek-progi-porpct-efekty-gameplay = Progi PorPct (efekty gameplay)
+k04c-porzadek-progi-porpct-efekty-gameplay = Progi porządku (efekty w grze)
 k04c-porzadek-90-lad = ≥90% Ład
 k04c-porzadek-bonus-praca-1-10 = Bonus praca ×1,10, { $toLowerCase } ×1,10
 k04c-porzadek-70-89-spokoj = 70–89% Spokój
@@ -395,11 +420,11 @@ k04c-porzadek-kompromis-wiecej-zamoznosci-mn = Kompromis: więcej zamożności =
 k04c-porzadek-wojsko-w-miescie-wyzsze = Wojsko w mieście = wyższe Prawo, ale koszt utrzymania armii.
 k04c-porzadek-co-robi-silnik-co = Co robi silnik co turę
 k04c-porzadek-liczy-netto-sz-i = Liczy netto Sz i Prawo z rozpiski (budynki, garnizon, podatki, wojna…).
-k04c-porzadek-przelicza-na-szpct-i = Przelicza na SzPct i PrawPct (skala zależy od epoki).
-k04c-porzadek-liczy-porpct-od-tego = Liczy PorPct — od tego zależą mnożniki plonów i ryzyko buntu.
-k04c-porzadek-efekty-zdejmuja-sie-od = Efekty zdejmują się od razu po poprawie PorPct (bez opóźnienia).
-k04c-porzadek-porpct = PorPct
-k04c-porzadek-10-licznik-grace-brak = 10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów (B2-Q12).
+k04c-porzadek-przelicza-na-szpct-i = Przelicza na Szczęście % i Prawo % (skala zależy od epoki).
+k04c-porzadek-liczy-porpct-od-tego = Liczy Porządek % — od tego zależą mnożniki plonów i ryzyko buntu.
+k04c-porzadek-efekty-zdejmuja-sie-od = Efekty zdejmują się od razu po poprawie Porządku % (bez opóźnienia).
+k04c-porzadek-porpct = Porządek %
+k04c-porzadek-10-licznik-grace-brak = 10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów.
 
 # src/ui/cityPanel/k04c-wyzywienie.ts
 k04c-wyzywienie-wyzywienie-i-wzrost-szczegoly = Wyżywienie i wzrost — szczegóły
@@ -407,7 +432,12 @@ k04c-wyzywienie-lokalnie-produkcja-zywnosci-mi = Lokalnie: produkcja żywności 
 k04c-wyzywienie-ludnosc-miasta = Ludność miasta
 k04c-wyzywienie-obywatele-sloty = Obywatele (sloty)
 k04c-wyzywienie-ludnosc-absolutna = Ludność absolutna
-k04c-wyzywienie-ludnoscabsolutna-osob = ≈ { $ludnoscAbsolutna } osób
+k04c-wyzywienie-ludnoscabsolutna-osob = ≈ { $ludnoscAbsolutna } { $ludnoscAbsolutnaNum ->
+    [one] osoba
+    [few] osoby
+    [many] osób
+   *[other] osób
+  }
 k04c-wyzywienie-skala-epoki = Skala epoki
 k04c-wyzywienie-1-obywatel = 1 obywatel =
 k04c-wyzywienie-bilans-lokalny-to-miasto = Bilans lokalny (to miasto)
@@ -432,7 +462,7 @@ k04c-wyzywienie-limit-ludnosci = limit ludności
 k04c-wyzywienie-brak-glod = brak — głód
 k04c-wyzywienie-w-tej-turze = w tej turze
 k04c-wyzywienie-za = za ≈
-k04c-wyzywienie-bilans-produkcja-brutto-ludnos = bilans = produkcja_brutto − (ludność × koszt_racji)
+k04c-wyzywienie-bilans-produkcja-brutto-ludnos = bilans = produkcja brutto − (ludność × koszt racji)
 k04c-wyzywienie-wzrost-ludnosc-wzrost-100 = wzrost = ludność × WZROST% / 100 — ułamek
 k04c-wyzywienie-1-zostaje-w-buforze = 1 zostaje w buforze na kolejną turę
 k04c-wyzywienie-budynki-wplywajace-na-wzrost = Budynki wpływające na wzrost
@@ -484,8 +514,8 @@ k04c-zamoznosc-brak-wplywu-do-puli = Brak wpływu do puli — zwiększ udział �
 k04c-zamoznosc-wzory = Wzory
 k04c-zamoznosc-skarb-max-1-1 = ×Skarb = max(1, 1 + (W−1) × { $mnoznikNaPoziom })
 k04c-zamoznosc-prog-w-l-l = Próg W(L→L+1) = { $progNaPoziom } × (L+1) × epoka
-k04c-zamoznosc-utrzymanie-rownowaga-w-pieniad = Utrzymanie = rownowaga(W) × pieniądz_miasta
-k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w = Równowaga(W) = { $utrzymanieBaza }% + (W/cap)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
+k04c-zamoznosc-utrzymanie-rownowaga-w-pieniad = Utrzymanie = procent równowagi × pieniądz miasta
+k04c-zamoznosc-rownowaga-w-utrzymaniebaza-w = Procent równowagi = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
 k04c-zamoznosc-skad-bierze-sie-pula = Skąd bierze się pula
 k04c-zamoznosc-suwak = Suwak
 k04c-zamoznosc-udzialu = % udziału
@@ -500,21 +530,21 @@ k04c-zamoznosc-awans = Awans
 k04c-zamoznosc-pula-prog-w-1 = Pula ≥ próg → W+1, zostaje { $zachowaniePoAwan }% puli
 k04c-zamoznosc-spadek = Spadek
 k04c-zamoznosc-gdy-pula-spadnie-ponizej = Gdy pula spadnie poniżej 0 → W−1 (bufor wyczerpany)
-k04c-zamoznosc-rownowaga-w = Równowaga W
+k04c-zamoznosc-rownowaga-w = Procent równowagi
 k04c-zamoznosc-utrzymanieprzyca-pieniedzy-w0 = %→{ $utrzymaniePrzyCa }% pieniędzy (W0→cap)
 k04c-zamoznosc-szczescie = Szczęście
-k04c-zamoznosc-w-0-karazero-dalej = W=0: { $karaZero }; dalej floor(W × { $zadowolenieMax } / cap epoki) — max +{ $zadowolenieMax2 } w każdej epoce (cap { $cap })
+k04c-zamoznosc-w-0-karazero-dalej = W=0: { $karaZero }; dalej ⌊W × { $zadowolenieMax } / limit epoki⌋ — max +{ $zadowolenieMax2 } w każdej epoce (limit { $cap })
 k04c-zamoznosc-kolejnosc-ticku-zamoznosci = Kolejność ticku zamożności
-k04c-zamoznosc-wejscie-strumien-z-daninalblge = Wejście: strumień z { $daninaLblGen } = floor(handelNetto × %{ $HANDEL_ZAMOZNOSC }) — nie trafia do skarbca.
-k04c-zamoznosc-koszt-utrzymania-rownowaga-w = Koszt utrzymania = rownowaga(W) × pieniądz brutto miasta tej tury.
-k04c-zamoznosc-pula-wplyw-z-daninalblgen = Pula += wpływ z { $daninaLblGen } − utrzymanie. Gdy pula
+k04c-zamoznosc-wejscie-strumien-z-daninalblge = Wejście: strumień z { $daninaLblGen } = ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ — nie trafia do skarbca.
+k04c-zamoznosc-koszt-utrzymania-rownowaga-w = Koszt utrzymania = procent równowagi × pieniądz brutto miasta tej tury.
+k04c-zamoznosc-pula-wplyw-z-daninalblgen = Pula rośnie o wpływ z { $daninaLblGen } − utrzymanie. Gdy pula
 k04c-zamoznosc-0-pula-0-i = 0 → pula=0 i W−1.
 k04c-zamoznosc-dopoki-pula-prog-awansu = Dopóki pula ≥ próg awansu i W
-k04c-zamoznosc-cap-w-1-pula = cap: W+1, pula −= próg, pula ×= zachowanie po awansie.
+k04c-zamoznosc-cap-w-1-pula = limit: W+1, pula maleje o próg, pula mnoży się przez zachowanie po awansie.
 k04c-zamoznosc-mnoznik-skarbca-rosnie-z = Mnożnik skarbca rośnie z poziomem W — stosowany do pieniędzy miasta (nie do nauki).
 k04c-zamoznosc-skad-bierze-sie-wplyw = Skąd bierze się wpływ do puli
-k04c-zamoznosc-brutto-z-pol-bonus = brutto z pól + bonus Targowiska → handelNetto (po korupcji, opcjonalnie ×Waluta).
-k04c-zamoznosc-podzial-daninalblgen-handel-za = Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handelNetto → wpływ do puli zamożności.
+k04c-zamoznosc-brutto-z-pol-bonus = brutto z pól + bonus Targowiska → handel netto (po korupcji, opcjonalnie ×Waluta).
+k04c-zamoznosc-podzial-daninalblgen-handel-za = Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handel netto → wpływ do puli zamożności.
 k04c-zamoznosc-wiecej-na-skarb-mniej = Więcej % na Skarb = mniej { $HANDEL_ZAMOZNOSC } = wolniejszy W, ale więcej 💰 od razu.
 k04c-zamoznosc-wiecej-na-handel-zamoznosc = Więcej % na { $HANDEL_ZAMOZNOSC } = szybszy W, ale mniej gotówki — ×Skarb rośnie z opóźnieniem.
 k04c-zamoznosc-trade-off-wiecej-na = Trade-off: więcej % na { $HANDEL_ZAMOZNOSC } = wolniejszy skarbiec dziś, ale wyższe W jutro mnoży podatki.
@@ -536,8 +566,8 @@ k04d-gospodarka-skad-bierze-sie-praca = Skąd bierze się praca (to miasto)
 k04d-gospodarka-praca-brutto = Praca brutto
 k04d-gospodarka-budynki = Budynki
 k04d-gospodarka-postep-w-kolejce-produkcji = postęp w kolejce produkcji
-k04d-gospodarka-dobudynkow-round-praca-budynki = doBudynkow = round(praca × %Budynki)
-k04d-gospodarka-dopuli-praca-dobudynkow-nigdy = doPuli = praca − doBudynkow  (nigdy nie gubi reszty)
+k04d-gospodarka-dobudynkow-round-praca-budynki = Część na budynki = praca × %Budynki (zaokrąglone)
+k04d-gospodarka-dopuli-praca-dobudynkow-nigdy = Część do puli = praca − część na budynki (nigdy nie gubi reszty)
 k04d-gospodarka-gdzie-zarzadzac = Gdzie zarządzać
 k04d-gospodarka-lewa-kolumna-podzial-pracy = Lewa kolumna → „Podział pracy”: suwak 🏛 vs 📦 pula (per miasto).
 k04d-gospodarka-mapa-okolicy-przypisz-na = Mapa okolicy → przypisz 👤 na heksy z 🔨 (pola, lasy, kamieniołomy).
@@ -572,8 +602,8 @@ k04d-gospodarka-netto-split-suwakow = ~{ $netto } → split suwaków
 k04d-gospodarka-do-skarbu = do Skarbu
 k04d-gospodarka-zamoznosc-w = Zamożność W
 k04d-gospodarka-w-wealthpoziom-czesc-daninalbl = W{ $wealthPoziom } — część { $daninaLblGen } karmi pulę W (mnożnik podatków)
-k04d-gospodarka-pieniadznetto-podatki-handel-n = pieniadzNetto = podatki + handel_netto + budynki − utrzymanie
-k04d-gospodarka-skarbiec-pieniadznetto-miast-w = Skarbiec += Σ pieniadzNetto_miast − wydatki
+k04d-gospodarka-pieniadznetto-podatki-handel-n = Pieniądz netto = podatki + handel netto + budynki − utrzymanie
+k04d-gospodarka-skarbiec-pieniadznetto-miast-w = Skarbiec rośnie o: Σ pieniądz netto miast − wydatki
 k04d-gospodarka-prawa-kolumna-podzial-daninalb = Prawa kolumna → „Podział { $daninaLblGen }”: Skarb vs Nauka vs Zamożność.
 k04d-gospodarka-prawa-kolumna-zamoznosc-pasek = Prawa kolumna → „Zamożność”: pasek puli W.
 k04d-gospodarka-lewa-kolumna-wykup-rekrutuj = Lewa kolumna → Wykup / Rekrutuj za złoto ze skarbca.
@@ -591,7 +621,7 @@ k04d-gospodarka-glownie-pola-z-nauka = Głównie pola z nauką + budynki
 k04d-gospodarka-udzial-handlu = Udział handlu
 k04d-gospodarka-handlu-netto-nauka = % handlu netto → nauka
 k04d-gospodarka-z-handlu-szac = z handlu (szac.)
-k04d-gospodarka-nauka-plony-budynki-handlu = nauka += plony + budynki + % handlu
+k04d-gospodarka-nauka-plony-budynki-handlu = nauka rośnie o: plony + budynki + % handlu
 k04d-gospodarka-panel-badan-mapa-wydajesz = Panel badań (mapa) — wydajesz bank na tech.
 k04d-gospodarka-podzial-handlu-wiecej-na = Podział handlu → więcej % na Naukę = szybsze tech, mniej złota.
 k04d-gospodarka-buduj-biblioteke-przypisuj-na = Buduj Bibliotekę, przypisuj 👤 na pola z nauką.
@@ -608,7 +638,12 @@ k04d-kultura-stan-miasta-silnik = Stan miasta (silnik)
 k04d-kultura-suma-kultury = Suma kultury
 k04d-kultura-przyrost = Przyrost
 k04d-kultura-granice = Granice
-k04d-kultura-borderradius-pierscieni-wokol = +{ $borderRadius } pierścieni wokół miasta
+k04d-kultura-borderradius-pierscieni-wokol = +{ $borderRadius } { $borderRadiusNum ->
+    [one] pierścień
+    [few] pierścienie
+    [many] pierścieni
+   *[other] pierścienia
+  } wokół miasta
 k04d-kultura-skad-bierze-sie-kultura = Skąd bierze się kultura
 k04d-kultura-plony-budynki = Plony + budynki
 k04d-kultura-teatr-swiatynia-cuda-patrz = Teatr, Świątynia, cuda — patrz karta miasta.
@@ -658,7 +693,7 @@ k04d-zycie-magazyn-centralny-ostatnia-tur = Magazyn centralny (ostatnia tura)
 k04d-zycie-w-magazynie = W magazynie
 k04d-zycie-pomoc-miastom = Pomoc miastom
 k04d-zycie-wojsko = Wojsko
-k04d-zycie-bilans-produkcja-brutto-koszt = bilans = produkcja_brutto − koszt_racji
+k04d-zycie-bilans-produkcja-brutto-koszt = bilans = produkcja brutto − koszt racji
 k04d-zycie-wzrost-ludnosc-wzrost-100 = wzrost = ludność × WZROST% / 100
 k04d-zycie-gdzie-zarzadzac = Gdzie zarządzać
 k04d-zycie-prawa-kolumna-wyzywienie-i = Prawa kolumna → Wyżywienie i wzrost: suwak Wyżywienie 0–6.
@@ -671,7 +706,12 @@ k04d-zycie-co-widzisz-na-pasku-2 = Co widzisz na pasku
 k04d-zycie-duza-liczba = Duża liczba
 k04d-zycie-obywatele-sloty-tego-miasta = obywatele (sloty) tego miasta
 k04d-zycie-ludnosc-absolutna = Ludność absolutna
-k04d-zycie-osobrazem-osob = ≈ { $osobRazem } osób
+k04d-zycie-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
+    [one] osoba
+    [few] osoby
+    [many] osób
+   *[other] osób
+  }
 k04d-zycie-epoka = Epoka
 k04d-zycie-wzrost-ludnosci-2 = Wzrost ludności
 k04d-zycie-wyzywienie = Wyżywienie
@@ -685,7 +725,12 @@ k04d-zycie-w-tej-turze = w tej turze
 k04d-zycie-za = za ≈
 k04d-zycie-bilans-zywnosci = Bilans żywności
 k04d-zycie-limit = Limit
-k04d-zycie-max-popcapaktualny-mieszkancow = max { $popCapAktualny } mieszkańców
+k04d-zycie-max-popcapaktualny-mieszkancow = max { $popCapAktualny } { $popCapAktualnyNum ->
+    [one] mieszkaniec
+    [few] mieszkańców
+    [many] mieszkańców
+   *[other] mieszkańca
+  }
 k04d-zycie-zdrowie-wplyw-na-wzrost = Zdrowie (wpływ na wzrost)
 k04d-zycie-zdrowie-lacznie = Zdrowie łącznie
 k04d-zycie-wzrost-ludnosc-wzrost-100-2 = wzrost = ludność × WZROST% / 100 — ułamek

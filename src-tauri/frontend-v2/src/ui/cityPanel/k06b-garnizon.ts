@@ -143,7 +143,7 @@ export function buildGarnizonDetailCard(
       allBtn.className = 'civ-v-garrison-leave-all-btn';
       allBtn.textContent = hiddenCount > 1 ? t('k06b-garnizon-odfortyfikuj-wszystkie') : t('k06b-garnizon-odfortyfikuj');
       allBtn.title = hiddenCount > 1
-        ? `${t('k06b-garnizon-odfortyfikuj-wszystkie-hiddenc', { hiddenCount: String(hiddenCount) })}`
+        ? `${t('k06b-garnizon-odfortyfikuj-wszystkie-hiddenc', { hiddenCount: String(hiddenCount), hiddenCountNum: hiddenCount })}`
         : t('k06b-garnizon-odfortyfikuj-jednostke-zostaje');
       allBtn.addEventListener('click', () => cfg.onLeaveAllGarrison?.(cityQ, cityR));
       card.appendChild(allBtn);
@@ -207,10 +207,10 @@ export function buildOkolicaDetailCard(
 
   appendDetailSection(card, t('k06b-garnizon-kultura-i-terytorium'));
   const g2 = appendDetailGrid(card);
-  gridDetailRow(g2, t('k06b-garnizon-granica-kultury'), borderR > 0 ? `${t('k06b-garnizon-borderr-pierscien-e-poza', { borderR: String(borderR) })}` : t('k06b-garnizon-brak-dodatkowego-pierscienia'));
+  gridDetailRow(g2, t('k06b-garnizon-granica-kultury'), borderR > 0 ? `${t('k06b-garnizon-borderr-pierscien-e-poza', { borderR: String(borderR), borderRNum: borderR })}` : t('k06b-garnizon-brak-dodatkowego-pierscienia'));
   if (Rwork !== undefined) {
     const total = 1 + 3 * Rwork * (Rwork + 1) + (borderR > 0 ? ringsTiles(Rwork, borderR) : 0);
-    gridDetailRow(g2, t('k06b-garnizon-pelny-zasieg'), `${t('k06b-garnizon-total-pol-roboczy-kultura', { total: String(total) })}`);
+    gridDetailRow(g2, t('k06b-garnizon-pelny-zasieg'), `${t('k06b-garnizon-total-pol-roboczy-kultura', { total: String(total), totalNum: total })}`);
   }
   gridDetailRow(g2, t('k06b-garnizon-mapa-swiata'), t('k06b-garnizon-granice-i-pelny-zasieg'));
 

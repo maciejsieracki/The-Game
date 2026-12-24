@@ -31,6 +31,10 @@ import type {
   HexYieldDto as HexYieldDtoT,
   SiegeBattleErrorDto,
   SiegeBattlePayload,
+  UnitCardBridgeDto as UnitCardBridgeDtoT,
+  CityPanelBridgeDto as CityPanelBridgeDtoT,
+  TurnEventsBridgeDto as TurnEventsBridgeDtoT,
+  DiploListBridgeDto as DiploListBridgeDtoT,
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
 export type {
@@ -134,6 +138,14 @@ export interface BridgeResponse<S = unknown> {
   fieldPower?: FieldPowerQueryDtoT;
   /** `GetTileYield` → `tile_yield: Option<HexYieldDto>` (`skip_serializing_if`, więc opcjonalne). */
   tileYield?: HexYieldDtoT;
+  /** `GetUnitCard` → `unit_card: Option<UnitCardDto>` (`skip_serializing_if`, więc opcjonalne). */
+  unitCard?: UnitCardBridgeDtoT;
+  /** `GetCityPanel` → `city_panel: Option<CityPanelDto>` (`skip_serializing_if`, więc opcjonalne). */
+  cityPanel?: CityPanelBridgeDtoT;
+  /** `GetTurnEvents` → `turn_events: Option<TurnEventsDto>` (`skip_serializing_if`, więc opcjonalne). */
+  turnEvents?: TurnEventsBridgeDtoT;
+  /** `GetDiploList` → `diplo_list: Option<DiploListDto>` (`skip_serializing_if`, więc opcjonalne). */
+  diploList?: DiploListBridgeDtoT;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */

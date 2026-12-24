@@ -13,6 +13,8 @@ import vm from 'node:vm';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const SCRIPT = readFileSync(here('../../public/map3d/input.js'), 'utf8');
+const CLICKS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map-click.json'), 'utf8'));
+const BATTLE_KEYS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/battle-keys.json'), 'utf8'));
 const FIXTURE = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map3d-input.json'), 'utf8'));
 
 function target() {
@@ -28,7 +30,7 @@ function target() {
   };
 }
 
-function load({ fail = false } = {}) {
+function load({ fail = false, dpr = 1.5 } = {}) {
   const calls = [];
   const core = Object.freeze({
     invoke(cmd, args) {
@@ -41,7 +43,7 @@ function load({ fail = false } = {}) {
   doc.body = { focus() {} };
   const win = target();
   win.document = doc;
-  win.devicePixelRatio = 1.5;
+  win.devicePixelRatio = dpr;
   win.__TAURI__ = Object.freeze({ core });
   vm.runInNewContext(SCRIPT, { window: win });
   return { win, doc, calls };
@@ -92,7 +94,7 @@ test('DOM events reach invoke(gpu3d_input) with the fixture payloads and are cou
   const { win, doc, calls } = load();
   doc.fire('pointerdown', { button: 0, clientX: 100, clientY: 40 });
   doc.fire('pointermove', { clientX: 110.5, clientY: 42 });
-  doc.fire('pointerup', {});
+  doc.fire('pointerup', { button: 0, clientX: 110.5, clientY: 42 });
   doc.fire('pointercancel', {});
   win.fire('wheel', { clientX: 20, clientY: 30, deltaY: -120 });
   win.fire('keydown', { key: 'w', repeat: false });
@@ -103,11 +105,32 @@ test('DOM events reach invoke(gpu3d_input) with the fixture payloads and are cou
   for (const [type, e] of KEY_SESSION) win.fire(type, e);
   await tick();
   assert.ok(calls.every((c) => c.cmd === 'gpu3d_input'));
-  assert.deepEqual(
-    plain(calls.map((c) => c.args.input)),
-    FIXTURE
-  );
-  assert.deepEqual(plain(win.civMap3dInput.stats()), { sent: FIXTURE.length, ok: FIXTURE.length, err: 0, lastError: null });
+  // Each arrow goes out a second time for the `main` window; testdata/map-keys.json has the payload of the copy.
+  const sent = plain(calls.map((c) => c.args.input));
+  const isCopy = (i) => i.key.startsWith('Arrow') && 'code' in i;
+  assert.deepEqual(sent.filter((i) => !('key' in i && isCopy(i))), FIXTURE);
+  const arrows = FIXTURE.filter((i) => i.kind === 'keyDown' && i.key.startsWith('Arrow')).map((i) => i.key);
+  assert.deepEqual(sent.filter((i) => 'key' in i && isCopy(i)).map((i) => i.key), arrows);
+  const total = FIXTURE.length + arrows.length;
+  assert.deepEqual(plain(win.civMap3dInput.stats()), { sent: total, ok: total, err: 0, lastError: null });
+});
+
+// The Rust tests of `gpu3d/map_click.rs` replay the payloads into the window loop.
+test('mouse gestures of the map click send the fixture payloads', () => {
+  for (const { name, dpr, events, sent } of CLICKS) {
+    const { doc, calls } = load({ dpr });
+    for (const [type, e] of events) doc.fire(type, e);
+    assert.deepEqual(plain(calls.map((c) => c.args.input)), sent, `${name} @${dpr}`);
+  }
+});
+
+// The Rust test `gpu3d::siege_tests::battle_keys_do_what_the_fixture_says` replays the payloads.
+test('battle keys V, H and P send the fixture payloads, the keys without a port send what they did', () => {
+  for (const { dom, sent } of BATTLE_KEYS) {
+    const { win, calls } = load();
+    win.fire('keydown', dom);
+    assert.deepEqual(plain(calls.map((c) => c.args.input)), [sent], JSON.stringify(dom));
+  }
 });
 
 test('held key: every repeat is sent, as the web camera listener takes them', () => {

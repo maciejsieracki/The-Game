@@ -26,18 +26,20 @@
 //!   LUKA (znana, `turn_war_inputs.rs:100`): bramki epoki budynkow sa statyczne miedzy turami; awans epoki = D6-36.
 //! - Pace: `params.advanced.building_cost_pace` = web `player.buildingCostPace` (`main.ts:44499`; getter dla
 //!   `cityPanel`: `main.ts:9391`). Zgodne co do zrodla.
-//! - Trudnosc: `owner_difficulty` dla czlowieka (nie miasto-panstwo) = `params.difficulty` (`playable.rs:125`);
+//! - Trudnosc: `owner_difficulty` dla czlowieka (nie miasto-panstwo) = `params.difficulty` (`playable.rs:348`, pole `StartGameParams`);
 //!   web `getDifficulty` = `_menuDifficulty` (`main.ts:9394`). Zgodne co do zrodla.
 //! - Tie-break rozdzialu zapasu miast gracza (`owner_stock_rows`, `building_costs.rs:762`, `:809`): sortowanie po
 //!   ciagu id. Web `city` + n 0-based (`gra/src/game/cities.ts:1348`), port 1-based (`first_city.rs:159-169`).
 //!   Kolejnosc rozdzialu zapasu moze sie rozjechac od 10 miast. Dotyczy zapasu, nie kolejki; zaleznosc D6-12.
 //! - Strzalka ↑ (przesuniecie o jedna pozycje w gore dla indeksu >=2, `moveQueueItem`, `ui/cityPanel.ts` ok. 8863-8866)
 //!   jest poza zakresem tego tematu; port ma tylko przeniesienie na poczatek (`promote_city_production`).
-//! - Bramka bitwy oblezniczej (`ensure_no_siege_battle`, `playable.rs` ok. 2028) w `enqueue`, `remove`, `promote`
-//!   i `pause` (ok. 2157, 2172, 2182, 2193) nie ma odpowiednika reguly w webie: `addItem`, `cancelQueueItem`,
+//! - Bramka bitwy oblezniczej (`ensure_no_siege_battle`, `playable.rs` ok. 2301) w `enqueue`, `remove`, `promote`
+//!   i `pause` (ok. 2430, 2445, 2455, 2466) nie ma odpowiednika reguly w webie: `addItem`, `cancelQueueItem`,
 //!   `promoteToFront` i `setPaused` nie sprawdzaja oblezenia; bramka oblezenia w panelu miasta dotyczy rekrutacji
-//!   (`ui/cityPanel.ts:8610`). Port trzyma ja swiadomie: web otwiera na czas bitwy oblezniczej `BattleScene`
-//!   (`main.ts` ok. 36980). Sprawdzenie wejsc z UI w czasie bitwy (ustalenie R4): `isBattleSceneOpen`
+//!   (`ui/cityPanel.ts:8610`). Port trzyma ja swiadomie. Web otwiera `BattleScene` nie tylko na czas bitwy oblezniczej
+//!   (`main.ts` ok. 36980), lecz takze przy zwyklych bitwach (`main.ts:33573`, atak gracza na mapie; `main.ts:34304`,
+//!   atak przychodzacy). Port ogranicza bramke do stanu bitwy oblezniczej (`ensure_no_siege_battle`); zwykle bitwy nie sa
+//!   sprawdzane przez te bramke. Sprawdzenie wejsc z UI w czasie bitwy (ustalenie R4): `isBattleSceneOpen`
 //!   (`main.ts:6742`) steruje tylko kamera i trybem jednostek mapy (`isWorldMapUnitMode`, `main.ts:6733`), nie HUD.
 //!   Blokada jest fizyczna: nakladka `BattleScene` (`battleScene.ts` ok. 2820-2823) to `position: fixed`,
 //!   `inset: 0`, `zIndex: 9999`, bez `pointer-events: none`, nad HUD (`ui/hud.ts:2102`, pasek z `zIndex` 310),
@@ -46,17 +48,17 @@
 //!   `main.ts:27074`) nie dociera wiec do handlera. Ograniczenie: sprawdzenie statyczne (bez uruchomienia
 //!   przegladarki); wejscia klawiatura i pozostale wywolania `openCityPanelForPlayer` (`main.ts:19011`, `27083`,
 //!   `30149`, `30387`, `32630`) nie zostaly sprawdzone pojedynczo. Bramka odtwarza ten stan dla komend silnika.
-//!   Czy zachowac bramke jako swiadome odstepstwo od webu, decyduje wlasciciel. Test odmowy w czasie bitwy nie
+//!   Rozstrzygniecie dzialu D6 (dopisek rundy 5): bramka zostaje jako swiadome odstepstwo od webu, bez zawezania i rozszerzania. Test odmowy w czasie bitwy nie
 //!   zostal dodany (opcjonalny; pole `siege_battle` jest prywatne, test wymagalby zbudowania aktywnej bitwy
 //!   oblezniczej).
 //! - Luka K6, `ownerResearchedTechs` (web `gra/src/main.ts:4092`; zbadane gracza startuja puste:
 //!   `gra/src/game/playerState.ts:143`, reset `gra/src/main.ts:45295`). Port: `stores.researched_techs_by_owner`
 //!   jest w stanie produkcyjnym puste, bo sesja nie symuluje badan czlowieka (`playable.rs` doc `PlayableStores`;
-//!   `ai_turn_research.rs:14-18`); odczyt przez `unwrap_or_default` (`player_production.rs` ok. 307-312,
-//!   w `player_available_items`; ok. 283-290 to komentarz dokumentacyjny tej funkcji).
+//!   `ai_turn_research.rs:14-18`); odczyt przez `unwrap_or_default` (`player_production.rs` ok. 308-313,
+//!   w `player_available_items`; ok. 284-291 to komentarz dokumentacyjny tej funkcji).
 //!   Skutek: w sesji produkcyjnej dozwolone sa tylko budynki bez wymagania technologii (w nowej grze: `palac`,
 //!   test `tests/p6_produkcja_kolejka.rs` ok. 464-477); reszta po D6-18. Bez zmiany kodu wykonawczego; scenariusz
-//!   testowy ustawia technologie przez `set_human_researched_techs_for_scenario` (`playable.rs:2228`).
+//!   testowy ustawia technologie przez `set_human_researched_techs_for_scenario` (`playable.rs:2501`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;

@@ -60,6 +60,7 @@ import {
 import { naukaHudWordHtml } from './naukaLabel';
 // Liczby do wyswietlenia bez smieci zmiennoprzecinkowych (Maciej 2026-07-26).
 import { signedPl } from './formatPl';
+import { pluralCountSelector } from './pluralCountSelector';
 import { exactCompactNote, formatCompactNumber, formatCompactSigned, formatFullNumber } from './formatCompactNumber';
 import {
   createSidePanelHud,
@@ -1122,7 +1123,7 @@ function spichlerzChipTitle(s: HudState): string {
   }
   if (s.uchwalaSolAktywna) {
     const n = s.uchwalaSolSpichlerzIICount ?? 1;
-    title += ` · ${tx('hd-uchwala-solanka-zapasowa')}" ${tx('hd-spichlerz-krolewski-sol-armia')}`
+    title += ` · ${tx('hd-uchwala-solanka-zapasowa')} ${tx('hd-spichlerz-krolewski-sol-armia')}`
       + (n > 1 ? ` · ${n}${tx('hd-spichlerz-krolewski')}` : '');
   }
   return `${title} · ${tx('hd-kliknij-po-szczegoly')}`;
@@ -1144,7 +1145,7 @@ function armiaChipTitle(s: HudState): string {
   let title = `${tx('hd-armia-wojsko-i-rekruci')}`
     + ` · ${tx('hd-jednostki-na-mapie')} ${units}`
     + ` · ${tx('hd-pula-rekrutow')} ${typeof s.rekruci === 'number' && Number.isFinite(s.rekruci) ? formatCompactNumber(s.rekruci) : (s.rekruciLabel ?? '—')}`
-    + ` · ${tx('hd-mozna-zwerbowac-rekrutekw-peln', { rekrutEkw: String(rekrutEkw) })}`
+    + ` · ${tx('hd-mozna-zwerbowac-rekrutekw-peln', { rekrutEkw: String(rekrutEkw), rekrutEkwNum: rekrutEkw })}`
     + (s.kosztJednostki != null ? ` ${tx('hd-koszt-kosztjednostki-rekr-szt', { kosztJednostki: String(s.kosztJednostki) })}` : '')
     + ` · ${tx('hd-odnowa-puli-regen-rekr', { regen: String(signed(regen)) })}`;
   if (koszt > 0) title += ` · ${tx('hd-koszt-zywnosci-armii-koszt', { koszt: String(signed(-koszt)) })}`;
@@ -1156,7 +1157,7 @@ function armiaChipTitle(s: HudState): string {
 function miastaChipTitle(s: HudState): string {
   const rate = s.ludnoscRate ?? 0;
   return `${tx('hd-miasta-osiedla-imperium')}`
-    + ` · ${tx('hd-duza-liczba-osiedla-miast', { osiedla: String(s.osiedla) })}`
+    + ` · ${tx('hd-duza-liczba-osiedla-miast', { osiedla: String(s.osiedla), osiedlaNum: s.osiedla })}`
     + ` · ${formatGrossNet(rate, rate, tx('hd-obyw-ture'))} ${tx('hd-przyrost-ludnosci-lacznie')}`
     + ` · ${tx('hd-kliknij-po-tabele-per')}`;
 }
@@ -1166,7 +1167,7 @@ function miastaChipTitle(s: HudState): string {
 function obywateleChipTitle(s: HudState): string {
   const rate = s.ludnoscRate ?? 0;
   return `${tx('hd-obywatele-laczna-populacja-imp')}`
-    + ` · ${tx('hd-duza-liczba-ludnosc-obywateli', { ludnosc: String(s.ludnosc) })}`
+    + ` · ${tx('hd-duza-liczba-ludnosc-obywateli', { ludnosc: String(s.ludnosc), ludnoscNum: s.ludnosc })}`
     + ` · ${formatGrossNet(rate, rate, tx('hd-obyw-ture'))} ${tx('hd-hud-nie-rozdziela-przyrostu')}`
     + ` · ${tx('hd-kliknij-po-tabele-per')}`;
 }
@@ -1185,7 +1186,7 @@ function religiaChipTitle(s: HudState): string {
   const rate = s.religionRate ?? 0;
   const rel = s.stateReligion ? ` (${s.stateReligion})` : '';
   return `${tx('hd-religia-wierni-religii-panstwa')}${rel}`
-    + ` · ${tx('hd-duza-liczba-stock-wiernych', { stock: String(stock) })}`
+    + ` · ${tx('hd-duza-liczba-stock-wiernych', { stock: String(stock), stockNum: stock })}`
     + ` · ${formatGrossNet(rate, rate, tx('hd-wiernych-ture'))} ${tx('hd-brak-dzis-drenazy-wiernych')}`
     + ` · ${tx('hd-kliknij-po-szczegoly')}`;
 }
@@ -1227,7 +1228,7 @@ export function hudResourceShortage(s: HudState): boolean {
 function surowceChipTitle(s: HudState): string {
   const summary = s.surowceSummary ?? '—';
   let title = `${tx('hd-surowce-magazyn-panstwa')}`
-    + ` · ${tx('hd-podsumowanie-summary-surowcow', { summary: String(summary) })}`;
+    + ` · ${tx('hd-podsumowanie-summary-surowcow', { summary: String(summary), summaryNum: pluralCountSelector(Number(summary), summary) })}`;
   if (s.surowceAlert) {
     title += ` · ⚠ ${tx('hd-alert-co-najmniej-jeden')}`;
   }
@@ -1253,7 +1254,7 @@ function handelChipTitle(s: HudState): string {
   const income = s.handelIncome ?? 0;
   const routes = s.handelRouteCount ?? 0;
   return `${tx('hd-handel-wymiana-z-obcymi')}`
-    + ` · ${tx('hd-brutto-income-pkt-pieniadza', { income: String(signed(income)), routes: String(routes), income2: String(signed(income)) })}`
+    + ` · ${tx('hd-brutto-income-pkt-pieniadza', { income: String(signed(income)), routes: String(routes), routesNum: routes, income2: String(signed(income)) })}`
     + ` · ${tx('hd-kliknij-po-szczegoly')}`;
 }
 
@@ -1520,11 +1521,11 @@ export function renderBarD1B(s: HudState): string {
   const recruitNum = typeof s.rekruci === 'number' && Number.isFinite(s.rekruci) ? s.rekruci : undefined;
   const rekrLabel = recruitNum !== undefined ? formatCompactNumber(recruitNum) : (s.rekruciLabel ?? '—');
   const rekrFull = recruitNum !== undefined ? formatFullNumber(recruitNum) : rekrLabel;
-  const recruitCount = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? s.rekrutEkw : 0;
+  const recruitCount: number = Number.isSafeInteger(s.rekrutEkw) && (s.rekrutEkw ?? 0) > 0 ? (s.rekrutEkw ?? 0) : 0;
   const recruitCostTitle = s.kosztJednostki != null
-    ? ` · ${tx('hd-koszt-jednej-jednostki-kosztje', { kosztJednostki: String(s.kosztJednostki) })}`
+    ? ` · ${tx('hd-koszt-jednej-jednostki-kosztje', { kosztJednostki: String(s.kosztJednostki), kosztJednostkiNum: s.kosztJednostki })}`
     : '';
-  const recruitTitle = `${tx('hd-manpower-rekrfull-mozesz-zwerb', { rekrFull: String(rekrFull), recruitCount: String(recruitCount), recruitCostTitle: String(recruitCostTitle) })}`;
+  const recruitTitle = `${tx('hd-manpower-rekrfull-mozesz-zwerb', { rekrFull: String(rekrFull), recruitCount: String(recruitCount), recruitCountNum: recruitCount, recruitCostTitle: String(recruitCostTitle) })}`;
 
   let html = '<div class="civ-hud-banner-left"><div class="civ-hud-banner-shell">'
     + leftChipsHtml + '</div></div>';

@@ -222,7 +222,7 @@ export function renderSpoleczenstwo(mount: HTMLElement, city: CityK07, data: Gam
       }
       if (state.revoltWarning && state.revoltGraceRemaining != null) {
         const st = el('div', 'civ-w4-order-banner crit');
-        st.innerHTML = `${cityPanelChipIconWrap('chip-warning', 16)}<span>${tx('k07b-p1-grozi-bunt-revoltgraceremai-tu', { revoltGraceRemai: String(state.revoltGraceRemaining) })}</span>`;
+        st.innerHTML = `${cityPanelChipIconWrap('chip-warning', 16)}<span>${tx('k07b-p1-grozi-bunt-revoltgraceremai-tu', { revoltGraceRemai: String(state.revoltGraceRemaining), revoltGraceRemaiNum: state.revoltGraceRemaining })}</span>`;
         porBlock.appendChild(st);
       } else if (state.rebelState) {
         const st = el('div', 'civ-w4-order-banner rebel');
@@ -589,7 +589,7 @@ export function renderOkolica(root: HTMLElement, city: CityK07, map: GameMap): v
     focus,
     tryb,
     clickHint: Rwork !== undefined
-      ? `${tx('k07b-p1-pelny-zasieg-borderr-pol', { borderR: String(1 + 3 * Rwork * (Rwork + 1) + (borderR > 0 ? ringsTiles(Rwork, borderR) : 0)) })}${clickHint ? ' ' + clickHint : ''}`
+      ? `${tx('k07b-p1-pelny-zasieg-borderr-pol', { borderR: String(1 + 3 * Rwork * (Rwork + 1) + (borderR > 0 ? ringsTiles(Rwork, borderR) : 0)), borderRNum: 1 + 3 * Rwork * (Rwork + 1) + (borderR > 0 ? ringsTiles(Rwork, borderR) : 0) })}${clickHint ? ' ' + clickHint : ''}`
       : clickHint,
     map,
   });
@@ -674,7 +674,7 @@ export function renderOkolica(root: HTMLElement, city: CityK07, map: GameMap): v
         : '';
       if (Rwork !== undefined) {
         const total = 1 + 3 * Rwork * (Rwork + 1) + (borderR > 0 ? ringsTiles(Rwork, borderR) : 0);
-        hintEl.textContent = `${tx('k07b-p1-pelny-zasieg-total-pol', { total: String(total) })}${fullClick}`;
+        hintEl.textContent = `${tx('k07b-p1-pelny-zasieg-total-pol', { total: String(total), totalNum: total })}${fullClick}`;
       } else {
         hintEl.textContent = `${tx('k07b-p1-pelna-okolica-widoczna-na')}${fullClick}`;
       }
