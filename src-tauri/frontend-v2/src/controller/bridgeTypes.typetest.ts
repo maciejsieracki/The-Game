@@ -152,7 +152,7 @@ export const COMMAND_FIXTURES = {
   get_unit_card: [{ kind: 'get_unit_card', unit_id: 5 }],
   // bridge_contract.rs `get_city_panel_dispatch_is_read_only_and_answers_the_panel`: `{"kind":"get_city_panel","city_id":5}`
   get_city_panel: [{ kind: 'get_city_panel', city_id: 5 }],
-  // bridge_contract.rs `get_turn_events_dispatch_is_read_only_and_answers_the_list`: `{"kind":"get_turn_events"}`
+  // bridge.rs `handle_answers_the_turn_events_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_turn_events"}`
   get_turn_events: [{ kind: 'get_turn_events' }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384

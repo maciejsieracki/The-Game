@@ -64,7 +64,12 @@ export const GAP_POLA_WPISU = 'polaWpisu';
  */
 export const GAP_LIMIT_WSPOLNY = 'limitWspolnyDziennika';
 
-/** Wszystkie znane luki w kolejności tabeli raportu; nieznana nazwa albo zła kolejność w odpowiedzi jest błędem. */
+/**
+ * Wszystkie znane luki w kolejności tabeli raportu; nieznana nazwa albo zła kolejność w odpowiedzi jest błędem.
+ * Kopia listy z `KNOWN_TURN_EVENTS_GAPS` w rust-port/view-model/src/turn_events.rs: nazwy i kolejność MUSZĄ być
+ * zgodne. Żaden test nie porównuje obu list, więc zmianę po stronie Rust trzeba przenieść tutaj i do `RUST_ALL_GAPS`
+ * w turnEvents.test.mjs ręcznie.
+ */
 export const KNOWN_TURN_EVENTS_GAPS: readonly string[] = [
   GAP_DZIENNIK_RACJI,
   GAP_DZIENNIK_WIOSEK,

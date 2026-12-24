@@ -20,9 +20,9 @@ TABELA ŹRÓDEŁ WEBA (NAJPIERW). Web: `collectTurnEventsUncached`, gra/src/main
 
 | # | Źródło web | Linia pinu | kind / blocking / pola | Silnik niesie? | Werdykt |
 |---|---|---|---|---|---|
-| 1 | `applyFarmAssignHints(warEventLog, …)` (prune) | main.ts:18846 | akcja `centerCamera` (farm-assign-hint.ts:234) | nie | LUKA `podpowiedziFarmy` |
+| 1 | `applyFarmAssignHints(warEventLog, …)`: prune (`createNew: false`) i zapis podpowiedzi (`createNew: true`) | prune main.ts:18846-18849; zapis main.ts:43560-43563 (przy `trimWarEventLog`) | akcja `centerCamera` (farm-assign-hint.ts:234) | nie | LUKA `podpowiedziFarmy` |
 | 2 | `deferLogs = shouldDeferEotEvents(endTurnInProgress)` | main.ts:18850 | odracza 5 dzienników | brak fazy końca tury | LUKA `odlozoneEot` |
-| 3 | `rationAutoEventLog` | main.ts:18854 | — | nie (grep: 0 trafień) | LUKA `dziennikRacjiAuto` |
+| 3 | `rationAutoEventLog` | zapis `unshift` main.ts:43552-43554 (przycięcie do 4: main.ts:43555); odczyt w collect main.ts:18854 | — | nie (grep: 0 trafień) | LUKA `dziennikRacjiAuto` |
 | 4 | `warEventLog` `capture-*` (`recordCityCaptureEvent`) | main.ts:10650, zapis 10707 | city/enemy, negative | TAK | PODAJE |
 | 5 | `warEventLog` `elim-cs-*` (`recordCivElimEvent`) | main.ts:10583, zapis 10591 | diplo, negative | TAK | PODAJE |
 | 6 | `warEventLog` `war-*` (`recordWarDeclarationEvent`) | main.ts:10753, zapis 10786 | enemy | nie | LUKA `wypowiedzenieWojny` |
@@ -32,10 +32,10 @@ TABELA ŹRÓDEŁ WEBA (NAJPIERW). Web: `collectTurnEventsUncached`, gra/src/main
 | 9 | `warEventLog` `edu-veteran-enemy-q3` (VETERAN_ENEMY_EDU) | main.ts:5630, zapis 13562 | — | nie | LUKA `doswiadczeniWojownicy` |
 | 10 | `warEventLog` `march-stop-*` (`noteMarchStop`) | main.ts:31442 | enemy | nie | LUKA `zatrzymanieMarszu` (dodana po przeglądzie) |
 | 11 | `warEventLog` `tech-done-*` (zbadana technologia) | main.ts:39054 | science | nie | LUKA `zbadanaTechnologia` (dodana po przeglądzie) |
-| 12 | `warEventLog` `eot-hint-*` + scalanie (`mergeDeferredEotSideEvents`) | gra/src/game/eot-event-defer.ts | info/diplo, origin | nie | LUKA `odlozoneEot` |
-| 13 | `villageEventLog` | main.ts:18856 | — | nie | LUKA `dziennikWiosek` |
-| 14 | `tradeRouteEventLog` | main.ts:18857 | — | nie | LUKA `dziennikSzlakowHandlowych` |
-| 15 | `borderMarchEventLog` | main.ts:18858 | — | nie | LUKA `dziennikPrzemarszow` |
+| 12 | `warEventLog` `eot-hint-*` + scalanie: zapis `warEventLog.unshift` main.ts:43564-43570 (wpis w :43567); id `eot-hint-${turn}-${i}` gra/src/game/eot-event-defer.ts:252 (`deferredHintsToSidePanelEvents`, od :153); scalenie `mergeDeferredEotSideEvents` eot-event-defer.ts:48 | info/diplo, origin | nie | LUKA `odlozoneEot` |
+| 13 | `villageEventLog` | zapis `unshift` main.ts:31955-31963 (przycięcie do 6: main.ts:31963); odczyt w collect main.ts:18856 | — | nie | LUKA `dziennikWiosek` |
+| 14 | `tradeRouteEventLog` | zapis `unshift` main.ts:18729 (w `pushOnce`); przycięcie do 6 main.ts:18787; odczyt w collect main.ts:18857 | — | nie | LUKA `dziennikSzlakowHandlowych` |
+| 15 | `borderMarchEventLog` | zapis `unshift` main.ts:6074, 6092, 24032; przycięcie do 8 main.ts:6101, 24041; odczyt w collect main.ts:18858 | — | nie | LUKA `dziennikPrzemarszow` |
 | 16 | karta `revolt-warn-<miasto>` (`cityOrderState.revoltWarning`) | main.ts:18865 | city, blocking | nie (PlayableState nie ma stanu buntu) | LUKA `ostrzezenieBuntu` |
 | 17 | karta `revolt-<miasto>` (`st.bunt`) | main.ts:18875 | city, blocking | nie | LUKA `buntMiasta` |
 | 18 | karta `prod-empty-<miasto>` (pusta kolejka) | main.ts:18890, reguła main.ts:18615 | city, blocking | częściowo: stan ma kolejkę (`city_prod_by_city`), brak reguły `cityHasActionableProduction` i pamięci odrzucenia | LUKA `pustaProdukcja` |

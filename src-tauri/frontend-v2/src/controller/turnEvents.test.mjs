@@ -18,6 +18,8 @@ import { getTurnEvents } from './bridgeTypes.ts';
  * Odpowiedź mostu w kształcie `BridgeResponse.turnEvents` (camelCase), taka jak daje Rust dla dwóch wpisów webowego
  * `warEventLog` (`capture-*`, `elim-cs-*`) w bieżącej turze 5. Wszystkie 21 luk: dzienniki, karty blokujące i pola,
  * których silnik nie niesie. Kolejność luk = kolejność tabeli raportu (`KNOWN_TURN_EVENTS_GAPS`).
+ * To ręczna kopia listy z rust-port/view-model/src/turn_events.rs (`KNOWN_TURN_EVENTS_GAPS`); żaden test jej nie
+ * porównuje z wyjściem Rust, więc przy zmianie listy po stronie Rust trzeba ją zaktualizować tutaj ręcznie.
  */
 const RUST_ALL_GAPS = [
   'dziennikRacjiAuto',
