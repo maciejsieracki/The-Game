@@ -43,6 +43,12 @@
         ["node", "tools/cargo-locked-check.mjs"]
       ]
     },
+    "msrv-spojnosc": {
+      "opis": "Deklaracje rust-version i piny toolchaina zgodne ze wspolna wersja MSRV (msrv.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [["node", "--test", "tools/msrv-spojnosc.test.mjs"], ["node", "tools/msrv-spojnosc.mjs"]]
+    },
     "cargo-lock-wersje": {
       "opis": "Spojnosc wersji wspolnych zaleznosci w Cargo.lock (tauri-windows-check.yml)",
       "szybka": true,
@@ -205,6 +211,11 @@
       "opis": "--locked i spojnosc Cargo.lock (cargo-locked.yml)",
       "wzorce": ["**/Cargo.toml", "**/Cargo.lock", ".github/workflows/**", "tools/cargo-locked-check*.mjs"],
       "bramki": ["cargo-locked"]
+    },
+    {
+      "opis": "wspolna wersja MSRV (msrv.yml)",
+      "wzorce": ["**/Cargo.toml", "tools/msrv-spojnosc*.mjs", ".github/workflows/msrv.yml", ".github/workflows/rust-renderer.yml"],
+      "bramki": ["msrv-spojnosc"]
     },
     {
       "opis": "spojnosc wersji w Cargo.lock (tauri-windows-check.yml)",
@@ -374,7 +385,7 @@
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --all-targets --features gpu",
-          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux i msrv na Rust 1.87.0); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
+          "powod": "Testy gpu na Mesa lavapipe, szeregowo, z guardem SKIPPED w CI (job linux i msrv na Rust 1.88); lokalnie brak gwarancji adaptera, SKIPPED przeszedlby jako zielone. Robi CI."
         }
       ],
       "tylkoCI": "Krok web_compare (tools/web_compare/build-web.sh, check-reference.sh) wymaga zbudowanej strony web."
@@ -386,6 +397,28 @@
     "tauri-windows.yml": {
       "lokalne": [],
       "tylkoCI": "Budowa MSI/NSIS na Windows przy pushu na autobot/real24-staging; robi to CI."
+    },
+    "msrv.yml": {
+      "lokalne": ["msrv-spojnosc"],
+      "rozbieznosci": [
+        {
+          "wzorzec": "cargo check --locked",
+          "powod": "cargo check na toolchainie 1.88 (tylko CI): lokalnie zwykle nie ma tej wersji Rust (patrz tylkoCI i wyjatki)."
+        }
+      ],
+      "tylkoCI": "cargo check --locked na Rust 1.88 dla wszystkich crate'ow; wymaga osobnego toolchaina, robi CI.",
+      "wyjatki": {
+        "powod": "Kod i dane kompilowane na Rust 1.88 tylko w CI; lokalnie brak bramki na tej wersji.",
+        "sciezki": [
+          "rust-port/engine/**",
+          "rust-port/client/**",
+          "rust-port/view-model/**",
+          "rust-port/i18n/**",
+          "rust-port/renderer/**",
+          "src-tauri/**",
+          "**/Cargo.lock"
+        ]
+      }
     },
     "tauri-windows-check.yml": {
       "lokalne": ["cargo-lock-wersje"],
