@@ -1,0 +1,729 @@
+// Tests for tools/bramki-przed-push.mjs. Run: node --test tools/bramki-przed-push.test.mjs
+// Fixture tests are pure. The repository tests check the real map against the real
+// workflows and Cargo manifests, so a new workflow, crate or gate without a map entry fails here.
+// Messages in this file are ASCII on purpose (code-language lint).
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  DEFAULT_BASE_REF,
+  buildGraph,
+  cargoTargetProvider,
+  changedFiles,
+  dependentClosure,
+  globToRegExp,
+  loadCrateTexts,
+  loadMap,
+  matchesAny,
+  missingTools,
+  nearestCrate,
+  parseArgs,
+  parseCargoPathDeps,
+  parseWorkflowPaths,
+  planCiOnly,
+  planGates,
+  loadWorkflowPaths,
+  runGate,
+  sampleFromGlob,
+  summarize,
+  UsageError,
+} from './bramki-przed-push.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(HERE, '..');
+const TOOL = path.join(HERE, 'bramki-przed-push.mjs');
+const map = loadMap(path.join(HERE, 'bramki-przed-push.map.json'));
+const realGraph = buildGraph(loadCrateTexts(REPO_ROOT));
+const realWorkflowFiles = readdirSync(path.join(REPO_ROOT, '.github', 'workflows'))
+  .filter((f) => /\.ya?ml$/.test(f))
+  .sort();
+
+const fixtureCargo = new Map([
+  ['a', '[dependencies]\nb = { path = "../b" }\n'],
+  ['b', '[dependencies]\nc = { path = "../c" }\n'],
+  ['c', '[package]\nname = "c"\n'],
+  ['d', '[dependencies.a]\npath = "../a"\n'],
+]);
+const fixtureGraph = buildGraph(fixtureCargo);
+
+test('glob: "**/" matches zero or more directories and "*" stays in one segment', () => {
+  assert.ok(globToRegExp('**/Cargo.toml').test('Cargo.toml'));
+  assert.ok(globToRegExp('**/Cargo.toml').test('a/b/Cargo.toml'));
+  assert.ok(!globToRegExp('**/Cargo.toml').test('xCargo.toml'));
+  assert.ok(globToRegExp('rust-port/**').test('rust-port/engine/src/x.rs'));
+  assert.ok(!globToRegExp('rust-port/**').test('rust-port-x/a'));
+  assert.ok(globToRegExp('tools/cargo-locked-check*.mjs').test('tools/cargo-locked-check.mjs'));
+  assert.ok(!globToRegExp('tools/cargo-locked-check*.mjs').test('tools/cargo-locked-check/x.mjs'));
+  assert.ok(matchesAny('anything/at/all', ['**']));
+});
+
+test('Cargo: inline tables, table form and dev-dependencies give path deps; features and package are ignored', () => {
+  const text = [
+    '[package]',
+    'name = "x"',
+    '[dependencies]',
+    'civ-engine = { path = "../engine" }',
+    'serde = "1"',
+    '[dependencies.civ-view-model]',
+    'path = "../view-model"',
+    '[dev-dependencies]',
+    'foo = { path = "../foo", optional = true }',
+    '[features]',
+    'gpu = ["civ-renderer/gpu"]',
+  ].join('\n');
+  assert.deepEqual(parseCargoPathDeps(text), ['../engine', '../view-model', '../foo']);
+});
+
+test('graph: dependents are transitive and direction is correct', () => {
+  assert.deepEqual(dependentClosure('c', fixtureGraph.dependents), ['a', 'b', 'd']);
+  assert.deepEqual(dependentClosure('a', fixtureGraph.dependents), ['d']);
+  assert.deepEqual(dependentClosure('d', fixtureGraph.dependents), []);
+});
+
+test('nearest crate: the deepest Cargo.toml directory owns the file', () => {
+  const dirs = ['.', 'rust-port/renderer', 'rust-port/renderer/tools/web_compare/engine_inputs'];
+  assert.equal(nearestCrate('rust-port/renderer/src/lib.rs', dirs), 'rust-port/renderer');
+  assert.equal(nearestCrate('rust-port/renderer/tools/web_compare/engine_inputs/src/main.rs', dirs),
+    'rust-port/renderer/tools/web_compare/engine_inputs');
+  assert.equal(nearestCrate('rust-port/rendererx/a.rs', ['rust-port/renderer']), null);
+});
+
+test('workflow paths: only paths: lists count, negations are dropped, branches are not paths', () => {
+  const yml = [
+    'name: t',
+    '"on":',
+    '  push:',
+    '    branches:',
+    '      - autobot/real24-staging',
+    '    paths:',
+    '      - "src-tauri/**"',
+    '      - ".github/workflows/x.yml"',
+    '      - "!gra/**"',
+    '  pull_request:',
+    '    paths:',
+    '      - tools/cargo-lock-wersje*.mjs',
+    'permissions:',
+    '  contents: read',
+  ].join('\n');
+  assert.deepEqual(parseWorkflowPaths(yml), ['src-tauri/**', '.github/workflows/x.yml', 'tools/cargo-lock-wersje*.mjs']);
+  assert.equal(sampleFromGlob('**/Cargo.toml'), 'd/Cargo.toml');
+  assert.equal(sampleFromGlob('tools/cargo-lock-wersje*.mjs'), 'tools/cargo-lock-wersjex.mjs');
+});
+
+const fixtureMap = {
+  bramki: {
+    fast: { szybka: true, polecenia: [['true']] },
+    slow: { szybka: false, polecenia: [['true']] },
+    engineTest: { szybka: true, polecenia: [['true']] },
+  },
+  reguly: [
+    { opis: 'lib.rs test', wzorce: ['src-tauri/src/lib.rs'], bramki: ['engineTest'] },
+    { opis: 'all', ogolna: true, wzorce: ['**'], bramki: ['fast'] },
+  ],
+  pozaCrate: ['a/front/**'],
+  crate: {
+    a: { bramki: ['slow'] },
+    b: { bramki: ['slow', 'engineTest'] },
+    c: { bramki: [] },
+    d: { bramki: [] },
+  },
+};
+
+test('plan: quick gates come first, reasons name the file and the rule or crate', () => {
+  const plan = planGates(['src-tauri/src/lib.rs', 'c/readme.md'], fixtureMap, fixtureGraph);
+  // fast (rule "**"), engineTest (rule lib.rs and crate b), then slow (crate a, long) last.
+  assert.deepEqual(plan.gates.map((g) => g.nazwa), ['fast', 'engineTest', 'slow']);
+  assert.deepEqual(plan.gates.map((g) => g.szybka), [true, true, false]);
+  const engine = plan.gates.find((g) => g.nazwa === 'engineTest');
+  assert.ok(engine.powody.includes('src-tauri/src/lib.rs: lib.rs test'));
+});
+
+test('plan: a changed crate selects the gates of crates that depend on it (K4)', () => {
+  // graph: a -> b -> c, d -> a. Changing c selects c's gates plus b, a and d gates.
+  const plan = planGates(['c/src/lib.rs'], fixtureMap, fixtureGraph);
+  const slow = plan.gates.find((g) => g.nazwa === 'slow');
+  assert.ok(slow, 'slow gate of crate a (dependent of c) is selected');
+  assert.ok(slow.powody.some((p) => p.includes('crate a zalezy od c')), slow.powody.join(' | '));
+  const engine = plan.gates.find((g) => g.nazwa === 'engineTest');
+  assert.ok(engine, 'gate of crate b (dependent of c) is selected');
+});
+
+test('changedFiles: a moved file keeps its old path, so the crate it left is planned (K4, review r3)', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'bramki-rename-'));
+  const gitIn = (args) => {
+    const run = spawnSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8' });
+    assert.equal(run.status, 0, `git ${args.join(' ')}: ${run.stderr}`);
+    return run.stdout.trim();
+  };
+  try {
+    gitIn(['init', '-q']);
+    mkdirSync(path.join(dir, 'a', 'src'), { recursive: true });
+    mkdirSync(path.join(dir, 'c', 'src'), { recursive: true });
+    writeFileSync(path.join(dir, 'a', 'src', 'mv.rs'), 'pub fn moved() {}\n');
+    gitIn(['add', '-A']);
+    gitIn(['commit', '-q', '-m', 'base']);
+    const base = gitIn(['rev-parse', 'HEAD']);
+    gitIn(['mv', 'a/src/mv.rs', 'c/src/mv.rs']);
+    const { files } = changedFiles(dir, base);
+    assert.deepEqual(files, ['a/src/mv.rs', 'c/src/mv.rs']);
+    // Crate a owns the old path: its gate must be planned with that file as the reason.
+    const plan = planGates(files, fixtureMap, fixtureGraph);
+    const slow = plan.gates.find((g) => g.nazwa === 'slow');
+    assert.ok(slow && slow.powody.some((p) => p.startsWith('a/src/mv.rs:')), slow ? slow.powody.join(' | ') : 'slow gate missing');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('plan: a file under an excluded path does not select crate gates', () => {
+  const plan = planGates(['a/front/x.js'], fixtureMap, fixtureGraph);
+  assert.ok(!plan.gates.some((g) => g.nazwa === 'slow'));
+  // Only the general rule applies to it, so it has no code gate and is listed for a manual check.
+  assert.deepEqual(plan.bezBramki, ['a/front/x.js']);
+});
+
+test('plan: a file that selects no gate is reported as without gate', () => {
+  const emptyMap = { bramki: {}, reguly: [], crate: {} };
+  const plan = planGates(['docs/x.md'], emptyMap, fixtureGraph);
+  assert.deepEqual(plan.bezBramki, ['docs/x.md']);
+});
+
+test('plan: a general rule adds its gate but does not make the file covered', () => {
+  const plan = planGates(['docs/readme.md'], fixtureMap, fixtureGraph);
+  assert.deepEqual(plan.gates.map((g) => g.nazwa), ['fast']);
+  assert.deepEqual(plan.bezBramki, ['docs/readme.md']);
+});
+
+test('plan: a file in a crate with a code gate is not reported as without gate', () => {
+  const plan = planGates(['c/src/lib.rs'], fixtureMap, fixtureGraph);
+  assert.deepEqual(plan.bezBramki, []);
+});
+
+test('plan: a crate with an empty gate list is reported with its reason', () => {
+  const crateMap = { bramki: { fast: { szybka: true, polecenia: [['true']] } }, reguly: [{ opis: 'all', ogolna: true, wzorce: ['**'], bramki: ['fast'] }], crate: { c: { bramki: [], powod: 'testowane tylko w CI' } } };
+  const plan = planGates(['c/src/lib.rs'], crateMap, fixtureGraph);
+  assert.deepEqual(plan.bezBramki, ['c/src/lib.rs']);
+  assert.ok(plan.notes.includes('crate c bez bramki kodowej: testowane tylko w CI'), plan.notes.join(' | '));
+});
+
+test('plan: a dependent crate without a code gate is reported too, with the crate it depends on (K4)', () => {
+  // graph: a -> b -> c, d -> a. A change in b reaches a and d; d has an empty gate list.
+  const plan = planGates(['b/src/lib.rs'], fixtureMap, fixtureGraph);
+  assert.ok(plan.notes.includes('crate d (zalezy od b) bez bramki kodowej: brak powodu w mapie'), plan.notes.join(' | '));
+  assert.ok(!plan.notes.some((n) => n.startsWith('crate a ')), plan.notes.join(' | '));
+});
+
+test('summary: never claims a full green while long gates were not run or a gate is unchecked', () => {
+  const longNotRun = summarize([
+    { nazwa: 'fast', status: 'ZIELONA' },
+    { nazwa: 'slow', status: 'NIE URUCHOMIONO' },
+  ]);
+  assert.equal(longNotRun.exitCode, 0);
+  assert.ok(!longNotRun.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+  assert.ok(longNotRun.lines.join('\n').includes('NIE URUCHOMIONO'));
+
+  const unchecked = summarize([{ nazwa: 'fp', status: 'NIE SPRAWDZONO', powod: 'brak narzedzia actionlint' }]);
+  assert.equal(unchecked.exitCode, 2);
+  assert.ok(unchecked.lines.join('\n').includes('brak narzedzia actionlint'));
+
+  const red = summarize([{ nazwa: 'x', status: 'CZERWONA' }, { nazwa: 'y', status: 'NIE SPRAWDZONO' }]);
+  assert.equal(red.exitCode, 1);
+
+  const allGreen = summarize([{ nazwa: 'x', status: 'ZIELONA' }]);
+  assert.equal(allGreen.exitCode, 0);
+  assert.ok(allGreen.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+});
+
+test('arguments: unknown options and missing values are usage errors', () => {
+  assert.throws(() => parseArgs(['--nope']), UsageError);
+  assert.throws(() => parseArgs(['--base']), UsageError);
+  assert.throws(() => parseArgs(['--base', '--plan']), UsageError);
+  const opts = parseArgs(['--plan', '--pelne', '--base', 'origin/x']);
+  assert.equal(opts.plan, true);
+  assert.equal(opts.pelne, true);
+  assert.equal(opts.ref, 'origin/x');
+  assert.equal(DEFAULT_BASE_REF, 'origin/rust-port-wip/civ3-claude-20261220');
+});
+
+test('runner: missing tool and missing input are not checked, never green', () => {
+  assert.deepEqual(missingTools(['node']), []);
+  assert.deepEqual(missingTools(['bramki-no-such-tool-xyz']), ['bramki-no-such-tool-xyz']);
+  const ctx = { root: REPO_ROOT, baseSha: 'HEAD', cargoTarget: () => '/unused' };
+  const noTool = runGate({ narzedzia: ['bramki-no-such-tool-xyz'], polecenia: [['true']] }, ctx);
+  assert.equal(noTool.status, 'NIE SPRAWDZONO');
+  assert.ok(noTool.powod.includes('bramki-no-such-tool-xyz'));
+  const noInput = runGate({ wymagaSciezek: ['no/such/dir'], polecenia: [['true']] }, ctx);
+  assert.equal(noInput.status, 'NIE SPRAWDZONO');
+});
+
+test('runner: a program that does not exist (exit 127) is not checked, never red (K6)', () => {
+  const ctx = { root: REPO_ROOT, baseSha: 'HEAD', cargoTarget: () => '/unused' };
+  const noProgram = runGate({ polecenia: [['bramki-no-such-tool-xyz', '--version']] }, ctx);
+  assert.equal(noProgram.status, 'NIE SPRAWDZONO', JSON.stringify(noProgram));
+  assert.ok(noProgram.powod.includes('bramki-no-such-tool-xyz'));
+  assert.equal(noProgram.polecenie, undefined);
+});
+
+test('runner: exit 127 from a program that exists is not checked, with a reason that says so', () => {
+  const ctx = { root: REPO_ROOT, baseSha: 'HEAD', cargoTarget: () => '/unused' };
+  const inner = runGate({ polecenia: [[process.execPath, '-e', 'process.exit(127)']] }, ctx);
+  assert.equal(inner.status, 'NIE SPRAWDZONO', JSON.stringify(inner));
+  assert.ok(inner.powod.includes('kod 127'), inner.powod);
+  assert.ok(!inner.powod.includes('brak polecenia'), inner.powod);
+});
+
+test('runner: exit status decides red and green; base placeholder is replaced', () => {
+  const ctx = { root: REPO_ROOT, baseSha: 'abc123', cargoTarget: () => '/unused' };
+  const green = runGate({ polecenia: [[process.execPath, '-e', 'process.exit(0)']] }, ctx);
+  assert.equal(green.status, 'ZIELONA');
+  const red = runGate({ polecenia: [[process.execPath, '-e', 'process.exit(3)']] }, ctx);
+  assert.equal(red.status, 'CZERWONA');
+  assert.equal(red.kod, 3);
+  const base = runGate({ polecenia: [[process.execPath, '-e', 'process.exit(process.argv[1]==="abc123"?0:4)', '{BAZA}']] }, ctx);
+  assert.equal(base.status, 'ZIELONA');
+});
+
+test('runner: cargo gates get the private target and the incremental and debug settings', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'bramki-test-'));
+  try {
+    const script = 'process.exit(process.env.CARGO_INCREMENTAL === "0" && process.env.CARGO_PROFILE_TEST_DEBUG === "0" && process.env.CARGO_TARGET_DIR === process.argv[1] ? 0 : 5)';
+    const ctx = { root: REPO_ROOT, baseSha: 'abc', cargoTarget: () => dir };
+    const result = runGate({ cargo: true, polecenia: [[process.execPath, '-e', script, dir]] }, ctx);
+    assert.equal(result.status, 'ZIELONA', JSON.stringify(result));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('cargo target: a temporary directory is removed by cleanup, a --cel-cargo directory is kept', () => {
+  const made = mkdtempSync(path.join(tmpdir(), 'bramki-provider-'));
+  const temp = cargoTargetProvider(null, () => made);
+  assert.equal(temp.get(), made);
+  temp.cleanup();
+  assert.equal(existsSync(made), false, 'temporary target removed');
+
+  const kept = mkdtempSync(path.join(tmpdir(), 'bramki-kept-'));
+  try {
+    const fixed = cargoTargetProvider(kept, () => {
+      throw new Error('must not create a temporary directory');
+    });
+    assert.equal(fixed.get(), kept);
+    fixed.cleanup();
+    assert.equal(existsSync(kept), true, '--cel-cargo directory kept');
+  } finally {
+    rmSync(kept, { recursive: true, force: true });
+  }
+});
+
+// ---- repository tests: the real map against the real workflows and manifests ----
+
+test('map: every workflow in .github/workflows has a map entry and vice versa', () => {
+  assert.deepEqual(Object.keys(map.workflowy).sort(), realWorkflowFiles);
+});
+
+test('map: each workflow has local gates that exist, or a reason for CI-only work', () => {
+  for (const [file, entry] of Object.entries(map.workflowy)) {
+    for (const gate of entry.lokalne ?? []) {
+      assert.ok(map.bramki[gate], `${file}: unknown gate ${gate}`);
+    }
+    if ((entry.lokalne ?? []).length === 0) {
+      assert.ok(typeof entry.tylkoCI === 'string' && entry.tylkoCI.trim() !== '', `${file}: no local gate and no CI-only reason`);
+    }
+  }
+});
+
+// Every path of a workflow with local gates must select one of THAT workflow's local gates. A gate
+// of another workflow, or the general "git diff --check", does not count. A path that cannot be
+// covered locally is allowed only as an explicit exception ("wyjatki" with a reason), and an
+// exception that is no longer needed (the path is covered now) fails the test as stale.
+test('map: every path of every workflow selects one of its local gates, or is an explicit exception (K2)', () => {
+  for (const file of realWorkflowFiles) {
+    const entry = map.workflowy[file];
+    const local = new Set(entry.lokalne ?? []);
+    if (local.size === 0) {
+      continue; // CI-only workflow: its tylkoCI reason is checked by the test above.
+    }
+    const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
+    const globs = parseWorkflowPaths(text);
+    const exceptions = entry.wyjatki ?? { powod: '', sciezki: [] };
+    if (exceptions.sciezki.length > 0) {
+      assert.ok(String(exceptions.powod ?? '').trim() !== '', `${file}: exceptions have no reason`);
+    }
+    for (const excepted of exceptions.sciezki) {
+      assert.ok(globs.includes(excepted), `${file}: exception ${excepted} is not a path of this workflow`);
+    }
+    for (const glob of globs) {
+      const sample = sampleFromGlob(glob);
+      const plan = planGates([sample], map, realGraph);
+      const covered = plan.gates.some((gate) => local.has(gate.nazwa));
+      if (exceptions.sciezki.includes(glob)) {
+        assert.ok(!covered, `${file}: path ${glob} is covered locally now, remove the stale exception`);
+      } else {
+        assert.ok(covered, `${file}: path ${glob} (sample ${sample}) selects no local gate of this workflow`);
+      }
+    }
+  }
+});
+
+test('K2: a change of src-tauri/tauri.conf.json plans bridge-contract-cjs as a long gate (real map)', () => {
+  const plan = planGates(['src-tauri/tauri.conf.json'], map, realGraph);
+  const gate = plan.gates.find((g) => g.nazwa === 'bridge-contract-cjs');
+  assert.ok(gate, `bridge-contract-cjs missing in ${plan.gates.map((g) => g.nazwa).join(',')}`);
+  assert.equal(gate.szybka, false, 'bridge-contract-cjs is long: listed as NOT RUN, not run by default');
+});
+
+test('map: every Cargo.toml crate of the repo has a crate entry and existing gates', () => {
+  for (const dir of realGraph.dirs) {
+    assert.ok(map.crate[dir], `crate ${dir} has no entry in map.crate`);
+    if ((map.crate[dir].bramki ?? []).length === 0) {
+      assert.ok(map.crate[dir].powod, `crate ${dir} has no gates and no reason`);
+    }
+  }
+  for (const [dir, entry] of Object.entries(map.crate)) {
+    assert.ok(realGraph.dirs.includes(dir), `map.crate entry ${dir} is not a crate of the repo`);
+    for (const gate of entry.bramki ?? []) {
+      assert.ok(map.bramki[gate], `crate ${dir}: unknown gate ${gate}`);
+    }
+  }
+});
+
+test('map: every gate is used, every reference exists, nothing runs in gra/', () => {
+  const used = new Set();
+  for (const rule of map.reguly) {
+    for (const gate of rule.bramki) {
+      assert.ok(map.bramki[gate], `rule "${rule.opis}": unknown gate ${gate}`);
+      used.add(gate);
+    }
+  }
+  for (const entry of Object.values(map.crate)) {
+    for (const gate of entry.bramki ?? []) {
+      used.add(gate);
+    }
+  }
+  for (const entry of Object.values(map.workflowy)) {
+    for (const gate of entry.lokalne ?? []) {
+      used.add(gate);
+    }
+  }
+  for (const [name, gate] of Object.entries(map.bramki)) {
+    assert.ok(used.has(name), `gate ${name} is not used by any rule, crate or workflow`);
+    assert.ok(!String(gate.katalog ?? '.').startsWith('gra'), `gate ${name} runs in gra/`);
+    assert.ok(gate.polecenia.length > 0, `gate ${name} has no commands`);
+    for (const argv of gate.polecenia) {
+      assert.ok(!argv.join(' ').includes('gra/'), `gate ${name} touches gra/`);
+      assert.ok(!argv.join(' ').match(/npm run (build|dev)\b/), `gate ${name} runs npm build or dev`);
+    }
+  }
+});
+
+test('K3: a change of src-tauri/src/lib.rs selects the engine bridge_contract gate', () => {
+  const plan = planGates(['src-tauri/src/lib.rs'], map, realGraph);
+  const gate = plan.gates.find((g) => g.nazwa === 'bridge-contract-engine');
+  assert.ok(gate, 'bridge-contract-engine selected');
+  assert.equal(gate.szybka, true);
+  assert.deepEqual(gate.polecenia, [['cargo', 'test', '--locked', '--test', 'bridge_contract']]);
+  assert.equal(gate.katalog, 'rust-port/engine');
+});
+
+test('K4: a change in rust-port/engine/src selects the gates of its real dependents from Cargo.toml', () => {
+  const plan = planGates(['rust-port/engine/src/bridge.rs'], map, realGraph);
+  const names = plan.gates.map((g) => g.nazwa);
+  for (const expected of ['bridge-contract-engine', 'engine-testy', 'client-clippy', 'src-tauri-clippy', 'engine-inputs-clippy']) {
+    assert.ok(names.includes(expected), `${expected} missing in ${names.join(',')}`);
+  }
+  const client = plan.gates.find((g) => g.nazwa === 'client-clippy');
+  assert.ok(client.powody.some((p) => p.includes('zalezy od rust-port/engine')));
+  const inputs = plan.gates.find((g) => g.nazwa === 'engine-inputs-clippy');
+  assert.ok(inputs.powody.some((p) => p.includes('zalezy od rust-port/engine')), inputs.powody.join(' | '));
+});
+
+test('K5: a Rust file of crate web_compare/engine_inputs selects its own clippy gate, no engine or renderer crate gate (real map)', () => {
+  // engine_inputs depends on civ-engine, not on the renderer: a change there selects only its own
+  // gate, plus the path gate of bridge-contract.yml (rust-port/renderer/** triggers it in CI).
+  const file = 'rust-port/renderer/tools/web_compare/engine_inputs/src/main.rs';
+  const plan = planGates([file], map, realGraph);
+  const names = plan.gates.map((g) => g.nazwa);
+  assert.ok(names.includes('engine-inputs-clippy'), names.join(','));
+  const crateGates = ['engine-clippy', 'engine-testy', 'renderer-clippy', 'renderer-testy', 'bridge-contract-engine'];
+  assert.ok(!plan.gates.some((g) => crateGates.includes(g.nazwa)), names.join(','));
+  assert.equal(plan.gates.find((g) => g.nazwa === 'engine-inputs-clippy').szybka, true, 'fmt and clippy of engine_inputs are quick (measured about 44 s cold)');
+  assert.deepEqual(plan.gates.filter((g) => !g.szybka).map((g) => g.nazwa), ['bridge-contract-cjs']);
+  assert.deepEqual(plan.bezBramki, []);
+});
+
+test('K5: a crate with an empty gate list is reported with its reason and its files are listed (real map)', () => {
+  const file = 'rust-port/spike-gpu-embed/src/gpu.rs';
+  const plan = planGates([file], map, realGraph);
+  assert.ok(plan.notes.some((n) => n.startsWith('crate rust-port/spike-gpu-embed bez bramki kodowej: ')), plan.notes.join(' | '));
+  assert.deepEqual(plan.bezBramki, [file]);
+});
+
+test('Tylko CI: CI-only parts of a changed path are listed as NOT RUN with the reason (K5, real workflows)', () => {
+  const workflows = loadWorkflowPaths(REPO_ROOT);
+  assert.ok(workflows.has('tauri-gpu3d.yml'), 'workflow paths are read from .github/workflows');
+  const gpu = planCiOnly(['src-tauri/src/gpu3d/battle.rs'], map, workflows);
+  const gpuEntry = gpu.find((e) => e.workflow === 'tauri-gpu3d.yml');
+  assert.ok(gpuEntry, `tauri-gpu3d.yml missing in ${gpu.map((e) => e.workflow).join(',')}`);
+  assert.ok(gpuEntry.powod.includes('GPU'), gpuEntry.powod);
+  assert.ok(gpu.some((e) => e.workflow === 'tauri-windows-check.yml'), 'excepted Windows check listed for src-tauri/src');
+  const renderer = planCiOnly(['rust-port/renderer/src/lib.rs'], map, workflows);
+  assert.ok(renderer.some((e) => e.workflow === 'rust-renderer.yml'), 'web-compare of rust-renderer.yml listed');
+  assert.deepEqual(planCiOnly(['docs/readme.md'], map, workflows), []);
+});
+
+test('Tylko CI: a fixture workflow with a CI-only reason is listed only for its own paths', () => {
+  const fixtureWorkflows = new Map([['ci.yml', ['src/**']], ['local.yml', ['lib/**']]]);
+  const fixtureMapCi = { workflowy: { 'ci.yml': { lokalne: [], tylkoCI: 'robi to CI' }, 'local.yml': { lokalne: ['fast'] } } };
+  const entries = planCiOnly(['src/a.rs', 'lib/b.rs'], fixtureMapCi, fixtureWorkflows);
+  assert.deepEqual(entries.map((e) => [e.workflow, e.powod, e.pliki]), [['ci.yml', 'robi to CI', ['src/a.rs']]]);
+});
+
+test('K2: every single-file node --test step of a workflow is a local gate of that workflow', () => {
+  for (const file of realWorkflowFiles) {
+    const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
+    for (const m of text.matchAll(/run:\s*node --test\s+(\S+)/g)) {
+      const testFile = m[1];
+      const local = (map.workflowy[file]?.lokalne ?? []).map((name) => map.bramki[name]);
+      const covered = local.some((gate) => (gate?.polecenia ?? []).some((argv) => argv.join(' ') === `node --test ${testFile}`));
+      assert.ok(covered, `${file}: node --test ${testFile} is not a local gate of this workflow`);
+    }
+  }
+});
+
+// ---- workflow jobs against local gates (K2): cargo, node and actionlint checks per job ----
+
+// Working directory written at the given indentation (job default or step level), or null.
+function workingDirectory(block) {
+  const m = block.match(/^        working-directory:\s*(.+?)\s*$/m);
+  return m ? m[1] : null;
+}
+
+// Logical command lines of a run block: `\` continuation lines are joined, blank lines dropped.
+function logicalLines(body) {
+  const out = [];
+  let acc = '';
+  for (const raw of body) {
+    const line = raw.trim();
+    if (line.endsWith('\\')) {
+      acc += `${line.slice(0, -1).trimEnd()} `;
+      continue;
+    }
+    acc += line;
+    if (acc.trim() !== '') {
+      out.push(acc.trim());
+    }
+    acc = '';
+  }
+  if (acc.trim() !== '') {
+    out.push(acc.trim());
+  }
+  return out;
+}
+
+function runCommands(step) {
+  const out = [];
+  for (let i = 0; i < step.length; i += 1) {
+    const m = step[i].match(/^        run:\s*(.*)$/);
+    if (!m) {
+      continue;
+    }
+    let body = [m[1]];
+    if (/^[|>]-?$/.test(m[1])) {
+      body = [];
+      for (let j = i + 1; j < step.length && (step[j].trim() === '' || /^          /.test(step[j])); j += 1) {
+        body.push(step[j]);
+      }
+    }
+    out.push(...logicalLines(body));
+  }
+  return out;
+}
+
+// A check is a cargo, node or actionlint command that tests or lints. Setup and build steps
+// (cargo fetch, cargo install, cargo tauri build, npm ci) and version probes are not checks.
+function checkOf(command) {
+  const text = command.replace(/\s+/g, ' ').replace(/ 2>&1.*$/, '').replace(/ \|.*$/, '').replace(/ &&.*$/, '').trim();
+  const argv = text.split(/\s+/);
+  const [tool, sub] = argv;
+  const probe = /(^|\s)(--version|-version|-V)(\s|$)/.test(text);
+  let inScope = false;
+  if (tool === 'cargo') {
+    inScope = !probe && !['fetch', 'install', 'tauri'].includes(sub);
+  } else if (tool === 'node') {
+    inScope = sub === '--test' || /^(tools|tests)\//.test(sub ?? '');
+  } else if (tool === 'actionlint') {
+    inScope = !probe;
+  }
+  return inScope ? { text, argv } : null;
+}
+
+// All checks of a workflow: { job, dir, command: { text, argv } }. dir is the repo-relative working
+// directory ('.' by default); steps whose directory is a runner path (${{ ... }}) are skipped.
+function workflowChecks(text) {
+  const lines = text.split(/\r?\n/);
+  const jobs = [];
+  for (const line of lines.slice(lines.indexOf('jobs:') + 1)) {
+    const header = line.match(/^  ([A-Za-z0-9_-]+):\s*$/);
+    if (header) {
+      jobs.push({ name: header[1], lines: [] });
+    } else if (jobs.length > 0) {
+      jobs[jobs.length - 1].lines.push(line);
+    }
+  }
+  const checks = [];
+  for (const job of jobs) {
+    const stepsAt = job.lines.indexOf('    steps:');
+    const head = stepsAt < 0 ? job.lines : job.lines.slice(0, stepsAt);
+    const jobDir = workingDirectory(head.join('\n')) ?? '.';
+    const steps = [];
+    for (const line of stepsAt < 0 ? [] : job.lines.slice(stepsAt + 1)) {
+      if (/^      - /.test(line)) {
+        steps.push([]);
+      }
+      if (steps.length > 0) {
+        steps[steps.length - 1].push(line);
+      }
+    }
+    for (const step of steps) {
+      const raw = workingDirectory(step.join('\n')) ?? jobDir;
+      if (raw.includes('${{')) {
+        continue;
+      }
+      const dir = raw.replace(/^\.\//, '').replace(/\/+$/, '') || '.';
+      for (const command of runCommands(step)) {
+        const check = checkOf(command);
+        if (check) {
+          checks.push({ job: job.name, dir, command: check });
+        }
+      }
+    }
+  }
+  return checks;
+}
+
+test('K2 parser: job and step directories, run blocks, continuation lines and non-checks', () => {
+  const yml = [
+    'name: t',
+    'jobs:',
+    '  first:',
+    '    defaults:',
+    '      run:',
+    '        working-directory: rust-port/view-model/',
+    '    steps:',
+    '      - name: Format',
+    '        run: cargo fmt --all -- --check',
+    '      - name: Clippy',
+    '        working-directory: src-tauri',
+    '        run: |',
+    '          set -e',
+    '          cargo clippy --locked --all-targets -- -D warnings',
+    '          node tools/x.mjs \\',
+    '            --flag',
+    '      - name: Build',
+    '        run: cargo fetch --locked',
+    '  second:',
+    '    steps:',
+    '      - name: Test',
+    '        run: cargo test --locked 2>&1 | tee log.txt',
+    '      - name: Version',
+    '        run: cargo --version',
+    '      - name: Frontend',
+    '        working-directory: ${{ runner.temp }}',
+    '        run: cargo test --locked',
+  ].join('\n');
+  assert.deepEqual(workflowChecks(yml).map((c) => [c.job, c.dir, c.command.text]), [
+    ['first', 'rust-port/view-model', 'cargo fmt --all -- --check'],
+    ['first', 'src-tauri', 'cargo clippy --locked --all-targets -- -D warnings'],
+    ['first', 'src-tauri', 'node tools/x.mjs --flag'],
+    ['second', '.', 'cargo test --locked'],
+  ]);
+});
+
+test('K2: every cargo, node and actionlint check of a workflow with local gates is one of its local gates or a documented difference', () => {
+  for (const file of realWorkflowFiles) {
+    const entry = map.workflowy[file];
+    if ((entry.lokalne ?? []).length === 0) {
+      continue; // CI-only workflow: its tylkoCI reason is checked above.
+    }
+    const differences = entry.rozbieznosci ?? [];
+    for (const difference of differences) {
+      assert.ok(String(difference.powod ?? '').trim() !== '', `${file}: difference "${difference.wzorzec}" has no reason`);
+    }
+    const localGates = entry.lokalne.map((name) => map.bramki[name]);
+    const used = new Set();
+    const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
+    for (const check of workflowChecks(text)) {
+      const local = localGates.some((gate) => (gate.katalog ?? '.') === check.dir
+        && (gate.polecenia ?? []).some((argv) => argv.length === check.command.argv.length
+          && argv.every((token, i) => token === check.command.argv[i])));
+      if (local) {
+        continue;
+      }
+      const difference = differences.find((d) => check.command.text.includes(d.wzorzec));
+      assert.ok(difference, `${file}: job ${check.job} runs "${check.command.text}" in ${check.dir}: no local gate of this workflow and no documented difference`);
+      used.add(difference.wzorzec);
+    }
+    for (const difference of differences) {
+      assert.ok(used.has(difference.wzorzec), `${file}: difference "${difference.wzorzec}" matches no check of this workflow (stale)`);
+    }
+  }
+});
+
+test('summary: CI-only and long parts are never reported as green (K5)', () => {
+  const onlyCi = summarize([{ nazwa: 'tauri-gpu3d.yml (tylko CI)', status: 'NIE URUCHOMIONO', powod: 'GPU' }]);
+  assert.equal(onlyCi.exitCode, 0);
+  assert.ok(onlyCi.lines.join('\n').includes('nic nie zostalo uruchomione'), onlyCi.lines.join('\n'));
+  assert.ok(!onlyCi.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+});
+
+test('summary: a code file without gate or a map note is never reported as all green (review r3, finding 1)', () => {
+  const green = [{ nazwa: 'fast', status: 'ZIELONA' }];
+  const codeGap = summarize(green, { codeWithoutGate: ['rust-port/spike-gpu-embed/src/gpu.rs'], notes: [] });
+  assert.equal(codeGap.exitCode, 0);
+  assert.ok(codeGap.lines.includes('bez bramki kodowej: 1 (patrz plan)'), codeGap.lines.join('\n'));
+  assert.ok(!codeGap.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+
+  const noteGap = summarize(green, { codeWithoutGate: [], notes: ['crate d (zalezy od b) bez bramki kodowej: brak powodu w mapie'] });
+  assert.ok(noteGap.lines.includes('uwagi mapy: 1 (patrz plan)'), noteGap.lines.join('\n'));
+  assert.ok(!noteGap.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+
+  const clean = summarize(green, { codeWithoutGate: [], notes: [] });
+  assert.ok(clean.lines.join('\n').includes('wszystkie wybrane bramki zielone'));
+  assert.ok(!clean.lines.some((line) => line.startsWith('bez bramki kodowej')));
+});
+
+test('plan: only code files without gate are listed for the summary; documentation is not (real map)', () => {
+  const code = 'rust-port/spike-gpu-embed/src/gpu.rs';
+  const doc = 'dyspozycje/autobot/workflow/ZADANIA-DZIALOW.md';
+  const plan = planGates([code, doc], map, realGraph);
+  assert.deepEqual(plan.bezBramki, [code, doc]);
+  assert.deepEqual(plan.codeWithoutGate, [code]);
+});
+
+test('K6: the frontend typecheck gate declares npm, so a missing npm is not checked, never red', () => {
+  assert.deepEqual(map.bramki['frontend-v2-typecheck'].narzedzia, ['npm']);
+});
+
+test('repository: real Cargo graph contains the path dependencies seen in the manifests', () => {
+  assert.ok(realGraph.deps.get('src-tauri').has('rust-port/engine'));
+  assert.ok(realGraph.deps.get('rust-port/client').has('rust-port/engine'));
+  assert.ok(realGraph.deps.get('rust-port/engine').has('rust-port/view-model'));
+});
+
+test('usage: the tool prints a plan without running gates (--plan) and exits 0', () => {
+  const run = spawnSync(process.execPath, [TOOL, '--plan', '--base', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(run.stdout.includes('PLAN bramek przed pushem'));
+  assert.ok(run.stdout.includes('(--plan: nic nie uruchomiono)'));
+});
+
+test('usage: an unknown option exits 2 with a message', () => {
+  const run = spawnSync(process.execPath, [TOOL, '--bogus'], { cwd: REPO_ROOT, encoding: 'utf8' });
+  assert.equal(run.status, 2);
+  assert.ok(run.stderr.includes('nieznana opcja'));
+});

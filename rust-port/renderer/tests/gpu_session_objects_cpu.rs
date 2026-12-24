@@ -212,17 +212,34 @@ fn decor_hidden_under_improvements() {
     assert_eq!(added, [HexCoord::new(farm.0, farm.1)]);
     assert!(before.is_subset(&o.decor_hidden));
 
-    // Improvement gone: the clump is back (state, not events).
+    // Improvement gone: the hex stays bare (`decorHiddenHexKeys` only grows).
+    let hidden = o.decor_hidden.clone();
     f.hex_state[at(farm.0, farm.1)].ulepszenia = None;
-    o.sync(&f, &external(), &fog).expect("sync");
-    assert_eq!(o.decor_hidden, before);
+    for _ in 0..2 {
+        o.sync(&f, &external(), &fog).expect("sync");
+        assert_eq!(clump(&o, farm), (1, true));
+        assert_eq!(*o.decor_hidden, *hidden);
+    }
+    // Forest cut: hidden with everything on the hex (`main.ts:17014`).
+    f.hex_state[at(sawmill.0, sawmill.1)].nakladka = civ_view_model::Nakladka::Brak;
+    f.hex_state[at(sawmill.0, sawmill.1)].ulepszenia = None;
+    for _ in 0..2 {
+        o.sync(&f, &external(), &fog).expect("sync");
+        assert!(o
+            .decor_hidden
+            .contains(&HexCoord::new(sawmill.0, sawmill.1)));
+    }
+    // A new session starts from the state of its first frame.
+    let mut fresh = SessionObjects::new(&compact).expect("objects");
+    fresh.sync(&f, &external(), &fog).expect("sync");
+    assert_eq!(*fresh.decor_hidden, *before);
+    assert_eq!(clump(&fresh, farm), (1, false));
 }
 
-/// Dunes and oases follow the same set: gone under a city, back when the city
-/// is gone (the hides of [`civ_renderer::decor::placement::desert`] only add
-/// up, so the layer is placed again).
+/// Dunes and oases follow the same lasting set: gone under a city and still
+/// gone when the city is razed; a new session draws them again.
 #[test]
-fn desert_decor_comes_back_when_the_hex_leaves_the_set() {
+fn desert_decor_stays_hidden_when_the_city_is_gone() {
     use civ_renderer::decor::placement::desert::DesertKind;
     let full = fixture::full_map(fixture::WIDTH, fixture::HEIGHT);
     let compact = fixture::compact(&full).compact;
@@ -243,7 +260,13 @@ fn desert_decor_comes_back_when_the_hex_leaves_the_set() {
     o.sync(&with, &external(), &fog).expect("sync");
     assert!(o.desert.is_decor_hidden(hex));
     assert!(count(&o).iter().sum::<usize>() < all.iter().sum());
-    o.sync(&without, &external(), &fog).expect("sync");
-    assert!(!o.desert.is_decor_hidden(hex));
-    assert_eq!(count(&o), all);
+    let bare = count(&o);
+    for _ in 0..2 {
+        o.sync(&without, &external(), &fog).expect("sync");
+        assert!(o.desert.is_decor_hidden(hex));
+        assert_eq!(count(&o), bare);
+    }
+    let mut fresh = SessionObjects::new(&compact).expect("objects");
+    fresh.sync(&without, &external(), &fog).expect("sync");
+    assert_eq!(count(&fresh), all);
 }

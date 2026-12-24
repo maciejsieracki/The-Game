@@ -140,12 +140,14 @@ type SessionOrder = (
 /// The pick list of the drawn terrain and its grid. The terrain meshes of a
 /// [`SessionScene`] are built once (a new `mapDetailQuality` builds a new
 /// scene), so the list only changes with the fog of the applied frame
-/// (hidden hexes are zeroed): a frame that only moves the hover / route
-/// preview (cursor move, `set_hover_hex`) keeps the index
-/// (R-CLAUDE-R3D-ZAZNACZENIE-B r4).
+/// (hidden hexes are zeroed) and with `decorHiddenHexKeys` (solids of those
+/// hexes are zeroed; the set only grows, so its size tells): a frame that
+/// only moves the hover / route preview (cursor move, `set_hover_hex`) keeps
+/// the index (R-CLAUDE-R3D-ZAZNACZENIE-B r4).
 #[derive(Default)]
 struct PickCache {
     key: Option<Option<(FogSets, bool)>>,
+    decor_hidden: usize,
     built: Option<(TerrainPickScene, TerrainPickIndex)>,
     builds: u64,
 }
@@ -721,13 +723,15 @@ impl SessionScene {
         let same = cache
             .key
             .as_ref()
-            .is_some_and(|k| k.as_ref().map(|(f, r)| (f, *r)) == fog);
+            .is_some_and(|k| k.as_ref().map(|(f, r)| (f, *r)) == fog)
+            && cache.decor_hidden == scene.decor_hidden().len();
         if cache.built.is_none() || !same {
             // The window draws the solids at every zoom (no styledDecor gate).
             let pick_scene = scene.terrain_pick_scene(true);
             let index = TerrainPickIndex::build(&pick_scene);
             cache.built = Some((pick_scene, index));
             cache.key = Some(fog.map(|(f, r)| (f.clone(), r)));
+            cache.decor_hidden = scene.decor_hidden().len();
             cache.builds += 1;
         }
         let Some((pick_scene, index)) = cache.built.as_ref() else {
@@ -3784,6 +3788,189 @@ mod tests {
         assert_eq!(clumps(&scene), [1, 1], "after a load");
     }
 
+    // ---- R-CLAUDE-R3D-D1-HIDE-DECOR-ZRODLO-20261223: one lasting set
+
+    /// Solids and forest clumps the window draws on `hex`.
+    fn solid_and_forest(scene: &SessionScene, hex: (i32, i32)) -> [usize; 2] {
+        let zoom = super::initial_zoom_flags();
+        let objects = scene.object_batches(&zoom).expect("objects");
+        let (world, _) = scene.world_batches(&objects).expect("world");
+        [&["solid:"][..], &FOREST[..]].map(|kinds| drawn_on(&world, kinds, hex).len())
+    }
+
+    fn send(engine: &SharedEngine, command: EngineCommand) -> crate::bridge::BridgeResponse {
+        let mut engine = engine.lock().expect("engine lock");
+        let request = BridgeRequest::new("gpu3d-decor", command);
+        engine.handle(request).expect("command").response
+    }
+
+    /// A visible hill the first city can stand on (its frame, its hex).
+    fn city_on_a_hill() -> (SharedEngine, u64, SessionScene, (i32, i32)) {
+        let (engine, generation) = engine_with_session();
+        let mut scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let map = scene.client.map().expect("map").map().clone();
+        let fog = scene.last_frame().expect("frame").fog.state.clone();
+        let hills = map.hexes.iter().zip(&fog).filter(|(h, f)| {
+            **f == civ_view_model::FogState::Visible
+                && h.teren_bazowy == civ_view_model::Terrain::Wzgorza
+        });
+        for (h, _) in hills {
+            let hex = (h.coord.q, h.coord.r);
+            let command = EngineCommand::FoundFirstCity {
+                position: Some(PositionDto::new(
+                    u16::try_from(hex.0).expect("q"),
+                    u16::try_from(hex.1).expect("r"),
+                )),
+            };
+            assert_eq!(solid_and_forest(&scene, hex), [1, 0], "before the city");
+            let request = BridgeRequest::new("gpu3d-decor", command);
+            let founded = engine.lock().expect("engine lock").handle(request);
+            if founded.is_err() {
+                continue;
+            }
+            scene.refresh().expect("refresh");
+            let city = scene.last_frame().expect("frame").cities[0].hex;
+            assert_eq!((city.q, city.r), hex);
+            return (engine, generation, scene, hex);
+        }
+        panic!("no visible hill takes the first city");
+    }
+
+    /// Real engine commands: the hill goes with the first city and stays away
+    /// over the next turns; a loaded save and a new game start from the state
+    /// of their first frame (their scenes equal ones built from scratch).
+    #[test]
+    fn window_hides_the_hill_under_a_founded_city() {
+        let (engine, generation, mut scene, hex) = city_on_a_hill();
+        assert_eq!(solid_and_forest(&scene, hex), [0, 0], "founded");
+        for _ in 0..2 {
+            send(&engine, EngineCommand::AdvanceTurn);
+            scene.refresh().expect("refresh");
+            assert_eq!(solid_and_forest(&scene, hex), [0, 0], "next turn");
+        }
+        // An improvement comes and goes on another hill (save edit under the
+        // same session: the engine has no command that removes one).
+        let bare = with_improvements(&save_of(&engine), &[]);
+        let map = scene.client.map().expect("map").map().clone();
+        let fog = scene.last_frame().expect("frame").fog.state.clone();
+        let mut hills = map.hexes.iter().zip(&fog);
+        let hill = hills
+            .find(|(h, f)| {
+                **f == civ_view_model::FogState::Visible
+                    && h.teren_bazowy == civ_view_model::Terrain::Wzgorza
+                    && (h.coord.q, h.coord.r) != hex
+            })
+            .map(|(h, _)| (h.coord.q, h.coord.r))
+            .expect("another visible hill");
+        assert_eq!(solid_and_forest(&scene, hill), [1, 0]);
+        let road = with_improvements(&bare, &[(hill, "droga")]);
+        for save in [&road, &bare, &bare] {
+            change_state(&engine, save);
+            scene.refresh().expect("refresh");
+            assert_eq!(solid_and_forest(&scene, hill), [0, 0]);
+        }
+
+        let set = |s: &SessionScene| -> HashSet<HexCoord> {
+            (**s.scene().expect("scene").decor_hidden()).clone()
+        };
+        assert!(set(&scene).contains(&HexCoord::new(hill.0, hill.1)));
+        let loaded = send(&engine, EngineCommand::LoadGame { save: bare.clone() })
+            .session_generation
+            .expect("generation");
+        assert_ne!(loaded, generation);
+        let after = SessionScene::load(Arc::clone(&engine), loaded).expect("load");
+        assert_eq!(solid_and_forest(&after, hill), [1, 0], "after a load");
+        assert_eq!(solid_and_forest(&after, hex), [0, 0], "the city is there");
+        // The same save in an engine that never saw the events.
+        let (other, _) = engine_with_session();
+        let first = send(&other, EngineCommand::LoadGame { save: bare })
+            .session_generation
+            .expect("generation");
+        let first = SessionScene::load(other, first).expect("load");
+        assert_eq!(set(&after), set(&first));
+        let (a, b) = (after.scene().expect("scene"), first.scene().expect("scene"));
+        assert_eq!(a.terrain(), b.terrain());
+        assert_eq!(a.decor().forests(), b.decor().forests());
+
+        let new_game = EngineCommand::CreateSession {
+            params: Default::default(),
+        };
+        let new_game = send(&engine, new_game).session_generation;
+        let new_game = new_game.expect("generation");
+        let new_game = SessionScene::load(engine, new_game).expect("load");
+        assert!(set(&new_game).is_empty(), "no city yet");
+    }
+
+    /// The engine has no command that razes a city and knows no forest on a
+    /// hill (`Forest` = plains), so both come from its frame edited as a DTO:
+    /// hill and forest of one hex go with the city and do not come back. The
+    /// cursor meets the same solids as the eye.
+    #[test]
+    fn window_keeps_hill_and_forest_hidden_when_the_city_is_gone() {
+        let (_, _, mut scene, hex) = city_on_a_hill();
+        let map = scene.client.map().expect("map").map().clone();
+        let i = map
+            .hexes
+            .iter()
+            .position(|h| (h.coord.q, h.coord.r) == hex)
+            .expect("hex");
+        let mut city = scene.last_frame().expect("frame").clone();
+        city.hex_state[i].nakladka = civ_view_model::Nakladka::Las;
+        // A unit on the hex would hide the clump by itself.
+        city.units.clear();
+        city.stacks.visible_ids.clear();
+        let mut bare = city.clone();
+        bare.cities.clear();
+        let mut cut = city.clone();
+        cut.cities.clear();
+        cut.hex_state[i].nakladka = civ_view_model::Nakladka::Brak;
+
+        let (w, h) = (1280u32, 800u32);
+        let rect = ClientRect {
+            left: 0.0,
+            top: 0.0,
+            width: f64::from(w),
+            height: f64::from(h),
+        };
+        let (x, z) = civ_renderer::pick::hex::axial_to_world(HexCoord::new(hex.0, hex.1), 1.0);
+        let camera = PickCamera {
+            target_x: x,
+            target_z: z,
+            dist: 12.0,
+            ..world_camera(scene.map_size(), w, h)
+        };
+        // A grid of points around the hill, against the list of the scene.
+        let picks_match = |s: &SessionScene| {
+            let list = s.scene().expect("scene").terrain_pick_scene(true);
+            let matrices = camera.matrices(rect.width, rect.height);
+            for (px, py) in (300..500).step_by(40).flat_map(|y| {
+                let row = (540..740).step_by(40);
+                row.map(move |x| (f64::from(x), f64::from(y)))
+            }) {
+                let ray = matrices.ray_from_client(px, py, &rect).expect("ray");
+                let top = |h| list.top_y_at(h);
+                let want = civ_renderer::pick::ray_to_hex(&ray, &list.meshes, &top);
+                assert_eq!(
+                    s.pick_hex(&camera, &rect, px, py).expect("pick"),
+                    want.map(|p| p.hex).filter(|h| s.hexes.contains(h)),
+                    "at {px},{py}"
+                );
+            }
+        };
+        for events in [[&city, &bare, &bare], [&cut, &cut, &cut]] {
+            let statik = show_dto(&mut scene, &map, &bare);
+            scene.pick = Mutex::default();
+            assert_eq!(solid_and_forest(&scene, hex), [1, 1], "before");
+            picks_match(&scene);
+            for f in events {
+                apply_dto(&mut scene, &statik, f);
+                assert_eq!(solid_and_forest(&scene, hex), [0, 0]);
+                picks_match(&scene);
+            }
+            assert_eq!(scene.pick_index_builds(), 2, "one rebuild for the event");
+        }
+    }
+
     /// `syncForestForUnits` (`main.ts:14554-14562`): no clump under a shown
     /// unit; it comes back when the unit leaves.
     #[test]
@@ -3892,7 +4079,7 @@ mod tests {
                     .collect()
             };
             let hexes = decor_of(&first);
-            let hidden = HashSet::new();
+            let hidden = civ_renderer::view::DecorHiddenHexes::default();
             let grid: Vec<_> = hexes.iter().map(|h| (h.coord, h.terrain)).collect();
             let mut decor = None;
             #[allow(clippy::cast_possible_truncation)]
@@ -3910,6 +4097,12 @@ mod tests {
             let cut = inputs(&changed);
             let cut_hexes = decor_of(&cut);
             time("3 decor: one hex cleared", &mut || {
+                let mut hidden = hidden.clone();
+                let las = |h: &[ForestHexInput]| -> Vec<HexCoord> {
+                    h.iter().filter(|h| h.las).map(|h| h.coord).collect()
+                };
+                hidden.advance(&HashSet::new(), las(&hexes).into_iter());
+                hidden.advance(&HashSet::new(), las(&cut_hexes).into_iter());
                 decor.sync(cut_hexes.iter().copied(), &hidden, [], &first.fog);
             });
             assert_eq!((decor.placements(), decor.forest_revision()), (1, 2));
