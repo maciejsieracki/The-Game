@@ -150,9 +150,13 @@ test('real workflow: push and pull_request list the same paths, and the job chec
   assert.match(text, /node tools\/check-frontend-ci-paths\.mjs --dynamic/);
 });
 
-test('real workflow: no step replaces NODE_OPTIONS; the probe is appended to the runner value once, through GITHUB_ENV', () => {
+test('real workflow: every node step loads the read probe; NODE_OPTIONS never goes through GITHUB_ENV, which GitHub refuses', () => {
   const text = readFileSync(path.join(REPO_ROOT, '.github/workflows/frontend-v2.yml'), 'utf8');
-  assert.doesNotMatch(text, /^\s+NODE_OPTIONS:/m, 'a step-level env NODE_OPTIONS replaces the runner value (e.g. the heap limit)');
-  assert.ok(text.includes('NODE_OPTIONS=${NODE_OPTIONS:+$NODE_OPTIONS }--import='), 'the probe must be appended to NODE_OPTIONS');
-  assert.ok(text.includes('} >> "$GITHUB_ENV"'));
+  assert.doesNotMatch(text, /echo "NODE_OPTIONS=/, 'GitHub refuses NODE_OPTIONS in GITHUB_ENV: the job turns red and the log stays empty');
+  assert.match(text, /echo "READ_PROBE=--import=\$GITHUB_WORKSPACE\/src-tauri\/frontend-v2\/tools\/check-frontend-ci-paths\.probe\.mjs"/);
+  const steps = text.split(/^(?= {6}- )/m).map((step) => step.replace(/^ *#.*$/gm, ''));
+  const nodeSteps = steps.filter((step) => /^ {8}run:/m.test(step) && /\bnode --test |\bnpm run /.test(step));
+  assert.ok(nodeSteps.length > 0, 'no node step found: the workflow or this test is broken');
+  const without = nodeSteps.filter((step) => !step.includes('NODE_OPTIONS: ${{ env.READ_PROBE }}'));
+  assert.deepEqual(without.map((step) => step.split('\n')[0].trim()), []);
 });

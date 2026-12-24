@@ -91,14 +91,14 @@ jobs:
 
       # Read probe of the node steps below (R-CLAUDE-D5-CI-FRONTEND-SCIEZKI): every node process appends the repository
       # files it reads outside src-tauri/frontend-v2 to one log; the last step of the job compares that log with paths.
-      # NODE_OPTIONS is appended to the runner's own value through GITHUB_ENV. A step-level `env: NODE_OPTIONS:` would
-      # replace that value (e.g. --max-old-space-size) in every node step below.
+      # GitHub refuses NODE_OPTIONS in GITHUB_ENV, so each node step sets it with `env: NODE_OPTIONS: ${{ env.READ_PROBE }}`.
+      # The hosted runner has no NODE_OPTIONS of its own that this could replace.
       - name: Start the read log of the node steps
         run: |
           : > "$RUNNER_TEMP/frontend-v2-reads.log"
           {
             echo "CI_PATHS_PROBE_LOG=$RUNNER_TEMP/frontend-v2-reads.log"
-            echo "NODE_OPTIONS=${NODE_OPTIONS:+$NODE_OPTIONS }--import=$GITHUB_WORKSPACE/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs"
+            echo "READ_PROBE=--import=$GITHUB_WORKSPACE/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs"
           } >> "$GITHUB_ENV"
 
       # Obiekty pinow weba (checkout plytki, depth 1). Testy i `npm run check` czytaja zrodla weba przez `git show <pin>:...`:
@@ -123,6 +123,8 @@ jobs:
       # Pusty wynik wyszukiwania = blad. Nowy plik testu wchodzi do CI sam. Bez przegladarki (jsdom), wiec przed Playwright.
       - name: Testy frontend-v2 (node --test, wszystkie *.test.mjs)
         shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }}
         run: |
           # shell: bash = bash --noprofile --norc -eo pipefail {0}: blad find (brak src/ lub tools/) przerywa krok; pusty wynik tez.
           files_list=$(find src tools -name '*.test.mjs' | sort)
@@ -136,19 +138,27 @@ jobs:
 
       # Bramki statyczne: import-guard, kopie pinow, manifesty repin i wyjatki r4 (wymagaja pinow z kroku wyzej).
       - name: Bramki statyczne (npm run check)
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }}
         run: npm run check
 
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
       - name: Harness i18n (PL <-> EN, jsdom)
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }}
         run: npm run harness:i18n
 
       - name: Typecheck harnessu i18n (tools/dom-harness)
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }}
         run: npm run typecheck:harness
 
       # Dowod, ze bramka i18n gryzie: 7 mutacji (uszkodzony klucz, brak wpiecia, tekst na sztywno) musi byc czerwonych.
       # Polecenie konczy sie kodem 0 tylko wtedy, gdy kazda mutacja zostala wykryta (1 = harness przepuscil mutacje).
       - name: Mutacje harnessu i18n (dowod czerwieni)
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }}
         run: npm run harness:i18n:mutate
 
       # Harness Start Rust path of the new-game wizard (jsdom, no browser). It was not wired into any job, so drift in its
@@ -156,6 +166,8 @@ jobs:
       # git archive to a temp dir. A missing pin or locale directory is a harness error (exit 2), never a skip or a pass.
       - name: Harness Start Rust kreatora nowej gry (jsdom)
         shell: bash
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }}
         run: |
           pin_dir="$RUNNER_TEMP/pin-newgame-rust-path"
           rm -rf "$pin_dir"
@@ -183,11 +195,14 @@ jobs:
           node "$PWD/node_modules/playwright/cli.js" install chromium
 
       - name: Typecheck
+        env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }}
         run: npm run typecheck
 
       - name: Harness mapy 168x120 (Chromium)
         run: npm run harness:mapa-duza
         env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }}
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
 
@@ -199,6 +214,7 @@ jobs:
       - name: Harness nowej gry (newgame, Chromium)
         run: npm run harness:newgame
         env:
+          NODE_OPTIONS: ${{ env.READ_PROBE }}
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
 
