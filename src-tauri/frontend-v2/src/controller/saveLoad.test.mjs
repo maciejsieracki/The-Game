@@ -211,7 +211,7 @@ test('rywale: panel DOM renderuje listę z atrapy DTO; brak rywali = brak sekcji
 
 test('main.ts: zapis/wczytanie i rywale podpięte do prezentacji sesji', () => {
   const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
-  assert.match(source, /renderRivalsPanel\(document, state, civColors, t\)/);
+  assert.match(source, /renderRivalsPanel\(document, state, civColors, t, tryT\)/);
   assert.match(source, /renderSaveLoadPanel<SessionState>\(document, \{/);
   assert.match(source, /presentSession\(outcome\.state, outcome\.rendered, 'session-notice-loaded'\)/);
   assert.match(source, /activeGeneration = outcome\.sessionGeneration;/);

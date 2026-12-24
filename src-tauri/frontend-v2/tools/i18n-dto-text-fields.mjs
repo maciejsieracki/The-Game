@@ -27,8 +27,13 @@
  *      e — read by a reachable file, no marker evidence yet (not measured, must be justified or measured).
  *    An entry that matches no row, or that names a row no reachable file reads, is an error (exit 1).
  *
+ * 5. Out of inventory (round 4, Q4): `tools/i18n-dto-text-fields.spoza-inwentarza.json` lists text fields the
+ *    inventory cannot see (types local to a panel, `unknown` payloads). Each entry names a file and a line text
+ *    (`wzorzec`) that must still be present, gets a class a-e from the file, and is appended to the table marked
+ *    `[poza inwentarzem]`. Stale entries are errors (exit 1). Classes are not assigned automatically here.
+ *
  * Usage (from `src-tauri/frontend-v2/`):
- *   node tools/i18n-dto-text-fields.mjs [--root <frontend-v2 copy>] [--tsv <file>] [--klasy <file.json>] [--ranking]
+ *   node tools/i18n-dto-text-fields.mjs [--root <frontend-v2 copy>] [--tsv <file>] [--klasy <file.json>] [--spoza <file.json>] [--ranking]
  *   Without --tsv the table goes to stdout. The class summary goes to stderr.
  *   `--root` is for mutation checks (copy of the frontend-v2 tree with a changed main.ts).
  * Exit codes: 0 = consistent; 1 = a class entry is stale or inconsistent with reachability; 2 = read or parse error.
@@ -49,6 +54,7 @@ const MAIN = join(SRC, 'main.ts');
 const TYPES = join(SRC, 'viewmodel/types.ts');
 const TSV_OUT = argOf('--tsv');
 const KLASY_FILE = resolve(argOf('--klasy', join(ROOT, 'tools/i18n-dto-text-fields.klasy.json')));
+const SPOZA_FILE = resolve(argOf('--spoza', join(ROOT, 'tools/i18n-dto-text-fields.spoza-inwentarza.json')));
 const KLASY = ['a', 'b', 'c', 'd', 'e', 'f'];
 const DTO_FILES = ['controller/bridgeTypes.ts', 'rendering/renderPayload.ts', 'controller/newGameCatalog.ts'];
 const rel = (p) => relative(ROOT, p).split(sep).join('/');
@@ -288,10 +294,36 @@ if (args.includes('--ranking')) {
   for (const [f, n] of top) process.stderr.write(`  ${n}\t${f}\n`);
 }
 
+// ─── 5. out of inventory: hand-listed fields with a class (round 4, Q4) ──────────────
+let spoza = [];
+if (existsSync(SPOZA_FILE)) {
+  try {
+    spoza = JSON.parse(readFileSync(SPOZA_FILE, 'utf8')).wpisy ?? [];
+  } catch (err) {
+    fail2(`cannot parse ${SPOZA_FILE}: ${err.message}`);
+  }
+}
+const spozaRows = [];
+for (const w of spoza) {
+  if (!['a', 'b', 'c', 'd', 'e'].includes(w.klasa)) {
+    problems.push(`spoza inwentarza ${w.dto}.${w.pole}: class "${w.klasa}" is not one of a-e`);
+    continue;
+  }
+  const file = join(SRC, w.plik_src);
+  const fileLines = existsSync(file) ? readFileSync(file, 'utf8').split('\n') : [];
+  const idx = fileLines.findIndex((l) => l.includes(w.wzorzec));
+  if (idx < 0) {
+    problems.push(`spoza inwentarza ${w.dto}.${w.pole}: wzorzec not found in src/${w.plik_src} (stale entry)`);
+    continue;
+  }
+  spozaRows.push({ owner: w.dto, field: w.pole, type: w.typ, file: w.plik_src, line: idx + 1, klasa: w.klasa,
+    dowod: `[poza inwentarzem] ${w.dowod}`, readersOf: [] });
+}
+
 const header = ['DTO', 'pole', 'typ', 'plik_src', 'linia', 'klasa', 'dowod', 'czytajace_moduly_liczba', 'czytajace_moduly_pierwsze3'];
 const lines = [header.join('\t')];
 const perClass = Object.fromEntries(KLASY.map((k) => [k, 0]));
-for (const r of classified) {
+for (const r of [...classified, ...spozaRows]) {
   perClass[r.klasa]++;
   lines.push([r.owner, r.field, r.type, r.file, r.line, r.klasa, r.dowod.replace(/\s+/g, ' '),
     r.readersOf.length, r.readersOf.slice(0, 3).join(' ; ') || '-'].join('\t'));
@@ -304,7 +336,7 @@ const distinct = new Set(rows.map((r) => `${r.owner}.${r.field}`)).size;
 const total = Object.values(perClass).reduce((a, b) => a + b, 0);
 process.stderr.write(`reachable: ${reachableTs.length} ts/tsx files, ${reachableMjs.length} untyped .mjs files (not scanned)\n`);
 process.stderr.write(`text-field occurrences: ${rows.length} (distinct owner.field: ${distinct}; readers computed for ${classified.filter((r) => r.readersOf.length).length})\n`);
-process.stderr.write(`classes: ${KLASY.map((k) => `${k}=${perClass[k]}`).join(' ')} (sum ${total})\n`);
+process.stderr.write(`classes: ${KLASY.map((k) => `${k}=${perClass[k]}`).join(' ')} (sum ${total}, of which out of inventory: ${spozaRows.length})\n`);
 if (problems.length) {
   for (const p of problems) process.stderr.write(`ERROR: ${p}\n`);
   process.exit(1);

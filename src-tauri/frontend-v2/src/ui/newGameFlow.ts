@@ -54,7 +54,7 @@ import { safeKolorHex } from './kolorHex';
 import { t } from '../i18n'; // i18n-overlay
 import { tryT } from '../i18n';
 import { dataSlug, dataText, settingDescId, settingLabelId, settingOptionId } from './dataText';
-import { civReligionKey, matrixParamKey, matrixReasonKey, matrixStatusKey, menuDescKey } from './engineTextKeys';
+import { civNameDisplay, civReligionKey, matrixParamKey, matrixReasonKey, matrixStatusKey, menuDescKey } from './engineTextKeys';
 
 /** Pin `map/newGameMapDefaults.ts:131,134,141,460,540` — stałe z katalogu (odczyt przy ewaluacji modułu, P5.2-Z1). */
 const DEFAULT_PLAYER_CIV_ID = staticCatalog().constants.newGameDefaultPlayerCivId;
@@ -722,7 +722,8 @@ function epochFlavor(id: string): string {
  * Key = `data-civ-<field>-<dataSlug(PL value)>` in `locales/<lang>/data.ftl`; without a key (PL) the value is returned.
  * The PL value stays the internal value (start parameters, engine queries).
  */
-const civDisplayName = (value: string): string => dataText(tryT, `data-civ-name-${dataSlug(value)}`, value);
+// Shared helper from engineTextKeys.ts (round 4, Q2): the rivals list (rivalsPanel.ts) uses the same key.
+const civDisplayName = (value: string): string => civNameDisplay(tryT, value);
 const civDisplayStyle = (value: string): string => dataText(tryT, `data-civ-style-${dataSlug(value)}`, value);
 const civDisplaySpecialUnit = (value: string): string => dataText(tryT, `data-civ-unit-${dataSlug(value)}`, value);
 // R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (runda 3): stałe teksty silnika; klucze w engineTextKeys.ts.

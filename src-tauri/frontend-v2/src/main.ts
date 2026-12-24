@@ -33,7 +33,7 @@ import { createCameraFocus } from './controller/cameraFocus.ts';
 import { createCityPick } from './controller/cityPick.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
-import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';
+import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';
 import { createLanguageSetting } from './controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
 import { createStartScreenLock, keepViewState } from './viewRefresh.ts';
@@ -405,11 +405,11 @@ async function boot(): Promise<void> {
     });
     if (cityPanel) result.append(cityPanel);
     // Rywale AI i miasta-państwa z DTO (`startPlan.aiOwners`, `cities`); kolor z katalogu.
-    let rivalsPanel = renderRivalsPanel(document, state, civColors, t);
+    let rivalsPanel = renderRivalsPanel(document, state, civColors, t, tryT);
     if (rivalsPanel) {
       result.append(rivalsPanel);
       redraws.push(() => {
-        const next = renderRivalsPanel(document, state, civColors, t);
+        const next = renderRivalsPanel(document, state, civColors, t, tryT);
         if (!rivalsPanel || !next) return;
         rivalsPanel.replaceWith(next);
         rivalsPanel = next;
