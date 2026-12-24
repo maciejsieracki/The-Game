@@ -8,7 +8,7 @@ Temat: R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224. Dokument ma jeden cel: liczby po
 node tools/ci-raport.mjs rust-port-wip/civ3-claude-20261220 --runs 337
 ```
 
-Polecenie czyta wyłącznie przez `gh api` (tylko odczyt). Pomiar z 2026-12-24 (Final Control, jeden odczyt): 2 min 59 s dla 337 przebiegów. Operator w rundzie 1 (2026-12-24, `runs/R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224/10-operator-r1.md`) zmierzył 3 min 42,7 s przy tym samym poleceniu; czas zależy od obciążenia, bo cztery rdzenie są współdzielone z innymi tematami. Bez `--runs` czyta 100 ostatnich. Testy narzędzia: `node --test tools/ci-raport.test.mjs` (bez sieci, na zapisanych odpowiedziach w `tools/ci-raport-fixtures/`).
+Polecenie czyta wyłącznie przez `gh api` (tylko odczyt). Pomiar z 2026-12-24 (Operator, runda 1, jeden odczyt, zapisany w `runs/R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224/10-operator-r1.md`, linia 22): 3 min 42,7 s dla 337 przebiegów, przy tym samym poleceniu. Czas zależy od obciążenia, bo cztery rdzenie są współdzielone z innymi tematami. Bez `--runs` czyta 100 ostatnich. Testy narzędzia: `node --test tools/ci-raport.test.mjs` (bez sieci, na zapisanych odpowiedziach w `tools/ci-raport-fixtures/`).
 
 Wynik zapisany przy tym odczycie: `dyspozycje/autobot/runs/R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224/ci-raport-wynik-337.md`.
 
@@ -53,21 +53,21 @@ Wynik zapisany przy tym odczycie: `dyspozycje/autobot/runs/R-CLAUDE-D5-RAPORT-CI
 
 Źródło: nazwa, `on:` i `paths:` w plikach `.github/workflows/*.yml` w commicie `73626cdcf` (tip gałęzi w chwili Final Control). W tipie `c102d6819` bloki `on:`/`paths:` tych plików są bez zmian; zmieniły się tylko kroki w `rust-engine.yml` i `rust-renderer.yml`.
 
-- **actionlint** (`actionlint.yml`): sprawdza składnię wszystkich plików workflow. Uruchamia się przy zmianie czegokolwiek w `.github/**` (push i pull request) oraz ręcznie.
-- **Bridge contract** (`bridge-contract.yml`): test kontraktu mostu (lista handlerów, test silnika, sonda powłoki Tauri, kontrakt frontu). Uruchamia się przy zmianach w `tests/bridge_contract.cjs`, `tests/frontend_contract.cjs`, `src-tauri/**` i w kodzie Rust, który te kontrakty używa (pełna lista w `paths:`).
-- **Cargo --locked guard** (`cargo-locked.yml`): sprawdza, czy każde polecenie cargo, które rozwiązuje zależności, ma `--locked`, oraz czy `Cargo.lock` jest aktualny (`tools/cargo-locked-check.mjs`). Uruchamia się przy zmianach w `.github/workflows/**`, `**/Cargo.toml`, `**/Cargo.lock` i w `tools/cargo-locked-check*.mjs`.
-- **Code language** (`code-language.yml`): sprawdza, czy nowe linie kodu i komentarzy są po angielsku. Tryb ostrzeżeń, nie blokuje. Uruchamia się przy zmianach w `rust-port/**`, `src-tauri/**`, `tools/**`, `.github/**`.
-- **Frontend v2** (`frontend-v2.yml`): typecheck frontu i harness mapy 168x120 w Chromium. Uruchamia się przy zmianach w `src-tauri/frontend-v2/**`, danych testowych gpu3d, `locales/**`, `rust-port/engine/data/ui-params.json` i `rust-port/engine/data/terrain-improvements.json`.
-- **Rust engine** (`rust-engine.yml`): testy parzystości silnika na Linuksie i Windows, clippy i benchmarki, oraz job civ-i18n (fmt, test, clippy). Uruchamia się przy zmianach w `rust-port/engine/**`, `rust-port/i18n/**` i w samym pliku workflow.
-- **Rust lint** (`rust-lint.yml`): fmt i clippy dla view-model, client, src-tauri (civ-desktop z cechami domyślnymi i gpu3d) oraz web-compare-engine-inputs. Ma też straznik pokrycia (test `node --test` dla `tools/rust-lint-coverage*.mjs`). Uruchamia się przy zmianach w silniku, i18n, rendererze, view-model, client, `src-tauri/**` i w `Cargo.toml`, a także w `tools/rust-lint-coverage*.mjs` i we własnym pliku workflow `.github/workflows/rust-lint.yml`.
-- **Rust renderer** (`rust-renderer.yml`): fmt, clippy i testy bez GPU; build i testy MSRV 1.87 z cechą gpu; porównanie zrzutów web i Rust (lavapipe + Chromium). Uruchamia się przy zmianach w `rust-port/renderer/**`, `rust-port/engine/**`, `rust-port/view-model/**` i w samym pliku workflow.
-- **Tauri gpu3d** (`tauri-gpu3d.yml`): testy gpu3d na Mesa lavapipe z `REQUIRE_GPU=1`, bez pomijania. Uruchamia się przy zmianach w `src-tauri/**` oraz w silniku, rendererze, view-model, client i i18n, a także we własnym pliku workflow `.github/workflows/tauri-gpu3d.yml`.
-- **Tauri Windows check** (`tauri-windows-check.yml`): `cargo check --locked` na Windows (cechy domyślne i gpu3d) oraz zgodność wspólnych wersji zależności między lockfile. Uruchamia się przy zmianach w `src-tauri/{src,Cargo.toml,Cargo.lock,build.rs,tauri.conf.json,capabilities}`, w `rust-port/{client,engine,renderer,view-model,i18n}` (kod w `src/**`, `Cargo.toml`, dane w `engine/data/**` i `renderer/assets/**`, `Cargo.lock`), w `locales/**`, w `tools/cargo-lock-wersje*.mjs` oraz przy zmianie własnego pliku workflow. Nie uruchamia się przy zmianach w `src-tauri/frontend-v2/**` (to robi Frontend v2).
-- **Tauri Windows x64** (`tauri-windows.yml`): buduje niepodpisane instalatory MSI i NSIS. Wyzwalacz: ręcznie albo push na gałąź `autobot/real24-staging`, ale tylko gdy zmieniono `src-tauri/**` albo własny plik `.github/workflows/tauri-windows.yml` (filtr `paths:`). W próbie jest jeden przebieg (run 50624195667), zielony, 23:44.
+- **actionlint** (`actionlint.yml`): sprawdza składnię wszystkich plików workflow; uruchamia się przy zmianie czegokolwiek w `.github/**` (w tym we własnym pliku `actionlint.yml`), w push i pull request, oraz ręcznie.
+- **Bridge contract** (`bridge-contract.yml`): sprawdza kontrakt mostu (lista handlerów, test silnika, sonda powłoki Tauri, kontrakt frontu); uruchamia się przy zmianach w `tests/bridge_contract.cjs`, `tests/frontend_contract.cjs`, `src-tauri/**`, `rust-port/{engine,view-model,client,renderer,i18n}/**`, `locales/**` oraz we własnym pliku `bridge-contract.yml`.
+- **Cargo --locked guard** (`cargo-locked.yml`): sprawdza, czy każde polecenie cargo rozwiązujące zależności ma `--locked` i czy `Cargo.lock` jest aktualny (`tools/cargo-locked-check.mjs`); uruchamia się przy zmianach w `.github/workflows/**` (w tym we własnym pliku `cargo-locked.yml`), `**/Cargo.toml`, `**/Cargo.lock` i `tools/cargo-locked-check*.mjs`.
+- **Code language** (`code-language.yml`): sprawdza, czy nowe linie kodu i komentarzy są po angielsku, w trybie ostrzeżeń (nie blokuje); uruchamia się przy zmianach w `rust-port/**`, `src-tauri/**`, `tools/**` i `.github/**` (w tym we własnym pliku `code-language.yml`).
+- **Frontend v2** (`frontend-v2.yml`): sprawdza typecheck frontu i harness mapy 168x120 w Chromium; uruchamia się przy zmianach w `src-tauri/frontend-v2/**`, danych testowych gpu3d (`src-tauri/src/gpu3d/testdata/{ui-focus,main-keys,map3d-input}.json`), `locales/**`, `rust-port/engine/data/{ui-params,terrain-improvements}.json` oraz we własnym pliku `frontend-v2.yml`.
+- **Rust engine** (`rust-engine.yml`): testy parzystości silnika na Linuksie i Windows, clippy i benchmarki oraz job civ-i18n (fmt, test, clippy); uruchamia się przy zmianach w `rust-port/engine/**`, `rust-port/i18n/**` i we własnym pliku `rust-engine.yml`.
+- **Rust lint** (`rust-lint.yml`): sprawdza fmt i clippy dla view-model, client i src-tauri (civ-desktop z cechami domyślnymi i gpu3d) oraz web-compare-engine-inputs, a straznik pokrycia uruchamia `node --test` dla `tools/rust-lint-coverage*.mjs`; uruchamia się przy zmianach w `rust-port/{engine,i18n,renderer,view-model,client}/**`, `src-tauri/**`, `**/Cargo.toml`, `tools/rust-lint-coverage*.mjs` i we własnym pliku `rust-lint.yml`.
+- **Rust renderer** (`rust-renderer.yml`): fmt, clippy i testy bez GPU, build i testy MSRV 1.87 z cechą gpu oraz porównanie zrzutów web i Rust (lavapipe + Chromium); uruchamia się przy zmianach w `rust-port/renderer/**`, `rust-port/engine/**`, `rust-port/view-model/**` i we własnym pliku `rust-renderer.yml`.
+- **Tauri gpu3d** (`tauri-gpu3d.yml`): testy gpu3d na Mesa lavapipe z `REQUIRE_GPU=1`, bez pomijania; uruchamia się przy zmianach w `src-tauri/**`, `rust-port/{engine,renderer,view-model,client,i18n}/**` i we własnym pliku `tauri-gpu3d.yml`.
+- **Tauri Windows check** (`tauri-windows-check.yml`): `cargo check --locked` na Windows (cechy domyślne i gpu3d) oraz zgodność wspólnych wersji zależności między lockfile; uruchamia się przy zmianach w `src-tauri/{src,Cargo.toml,Cargo.lock,build.rs,tauri.conf.json,capabilities}`, w `rust-port/{client,engine,renderer,view-model,i18n}/` (`src/**`, `Cargo.toml`, `Cargo.lock`, `engine/data/**`, `renderer/assets/**`), w `locales/**`, w `tools/cargo-lock-wersje*.mjs` i we własnym pliku `tauri-windows-check.yml`, a nie przy zmianach w `src-tauri/frontend-v2/**` (to robi Frontend v2).
+- **Tauri Windows x64** (`tauri-windows.yml`): buduje niepodpisane instalatory MSI i NSIS; uruchamia się ręcznie albo przy pushu na gałąź `autobot/real24-staging`, ale tylko przy zmianie `src-tauri/**` lub własnego pliku `tauri-windows.yml`; w próbie jest jeden przebieg (run 50624195667, nr 3, uruchomiony ręcznie, `workflow_dispatch`), zielony, 23:44.
 
 ## (c) Czerwone przebiegi z ostatnich 7 dni
 
-Próba obejmuje całą historię gałęzi: `total_count` gałęzi w API to 337 (odczyt 2026-12-24) i tyle przebiegów mieści się w próbie (`--runs 337`). Najstarszy przebieg gałęzi to 2026-12-20T09:40:49Z; zapytanie `actions/runs?branch=…&created=<2026-12-20T09:40:49Z` zwraca `total_count` 0, więc starszych przebiegów nie ma. Okno 7 dni (od 2026-12-17) jest więc pokryte w całości, a gałąź ma 4 dni historii. Lista poniżej to wszystkie czerwone przebiegi tej gałęzi z tego okna, i to na chwilę odczytu 2026-12-24T05:43:08Z (112 czerwonych). Przebieg 51510160188 (nr 1010, Rust engine) był w tym odczycie w toku, więc został pominięty i nie ma go na liście. Na żywo, o 06:11Z, był już czerwony; gałąź miała wtedy 347 przebiegów i 113 czerwonych. Liczby w tabeli (a) i w tym punkcie nie są odświeżone po tym odczycie.
+Próba obejmuje całą historię gałęzi: zapytanie `actions/runs?branch=…&created=<2026-12-20T09:40:49Z` zwraca `total_count` 0 (odczyt kontrolny z 2026-12-24, `runs/R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224/ci-odczyt-kontrolny-historia-2026-12-24.md`). Przebiegi nie pojawiają się wstecz, więc to samo było prawdą w odczycie 05:43:08Z. Najstarszy przebieg w próbie to 2026-12-20T09:40:49Z, więc próba 337 przebiegów (`--runs 337`) nie jest ucięta. Okno 7 dni (od 2026-12-17) jest pokryte w całości, a gałąź ma 4 dni historii. Lista poniżej to czerwone przebiegi z próby na chwilę odczytu 2026-12-24T05:43:08Z (112 czerwonych wśród zakończonych; przebieg 51510160188, nr 1010, był w toku i został pominięty). Gałąź rośnie: w odczycie kontrolnym z 2026-12-24T06:36Z jest 347 przebiegów (178 zielonych, 114 czerwonych, 54 anulowane, 1 w toku). Liczby w tabeli (a) i w tym punkcie nie są odświeżone po odczycie 05:43:08Z.
 
 Kody przyczyn (z logów joba, przy każdym kodzie wskazany jest przykładowy przebieg w danych):
 
@@ -209,10 +209,28 @@ Ustalone czym naprawiono (sprawdzone w historii git):
 
 ## (d) Koszt minut (szacunek)
 
-- Linux: 90.8 min. Windows: 71.6 min. Dane z wyniku narzędzia dla 337 przebiegów. Jest to SZACUNEK czasu ściennego jobów (sekundy z `started_at`/`completed_at` zsumowane po workflow), a nie minut rozliczeniowych GitHub, które zależą od systemu runnera i nie są tu przeliczane.
-- To jest SZACUNEK, nie pomiar jednego pusha. Narzędzie bierze medianę kosztu pełnego przebiegu każdego workflow (tylko przebiegi bez anulowanych jobów) i sumuje mediany po workflow.
-- Kierunek błędu nie jest znany. Przebiegi, które padły wcześnie, zaniżają koszt. Każdy workflow liczony jest raz, bez względu na liczbę przebiegów w próbie.
-- Nie wiadomo, które workflow odpaliłyby się na jednym pushu, bo zależy to od `paths:`. Dlatego to suma po workflow, a nie koszt konkretnego pusha.
+- Reguła: koszt to suma po workflow mediany kosztu jego pełnego przebiegu, liczona tylko z przebiegów z wyzwalaczem `push` (pole `event` = `push`) i z danymi o jobach. Przebiegi ręczne (`workflow_dispatch`) i z `pull_request` nie wchodzą do sumy; przebieg bez danych o jobach nie jest próbką (brak danych, nie zero).
+- Dlaczego tak: jeden push, który dotyka wszystkich ścieżek z `paths:`, uruchamia każdy workflow z wyzwalaczem `push` raz, więc suma po workflow to koszt jednego pełnego pusha. Tauri Windows x64 ma wyzwalacz `push` tylko na `autobot/real24-staging`, więc na tej gałęzi nie wchodzi do sumy (zob. niżej).
+- Odczyt: 2026-12-24T06:33:18Z, `node tools/ci-raport.mjs rust-port-wip/civ3-claude-20261220 --runs 337 --json`, zapisany w `runs/R-CLAUDE-D5-RAPORT-CI-ZBIORCZY-20261224/ci-raport-koszt-push-odczyt-2.json` (pola `cost.perOs` i `cost.byWorkflow`). To inne okno niż tabela (a): 337 najnowszych przebiegów, od 2026-12-20T15:29:28Z do 2026-12-24T06:12:13Z.
+
+| Workflow | Przebiegi push z jobami | Linux (s) | Windows (s) |
+| --- | ---: | ---: | ---: |
+| actionlint | 16 | 43.5 | 0 |
+| Bridge contract | 7 | 607 | 0 |
+| Cargo --locked guard | 15 | 50 | 0 |
+| Code language | 15 | 141 | 0 |
+| Frontend v2 | 49 | 86 | 0 |
+| Rust engine | 40 | 2608 | 2920 |
+| Rust lint | 17 | 423 | 0 |
+| Rust renderer | 64 | 848.5 | 0 |
+| Tauri gpu3d | 10 | 818 | 0 |
+| Tauri Windows cargo check | 13 | 44 | 287 |
+| **Suma** | | **5669 s = 94.48 min** | **3207 s = 53.45 min** |
+
+- Tauri Windows x64 (poza sumą): 1 przebieg (run 50624195667, nr 3), uruchomiony ręcznie (`workflow_dispatch`), mediana 23:44 (1424 s) z tabeli (a). Nie jest kosztem pusha na tej gałęzi.
+- Poprzednia wersja tego punktu (odczyt 05:43:08Z, bez filtra `push`) dawała Linux 90.8 min i Windows 71.6 min. Składnik Windows 23.7 min pochodził z Tauri Windows x64 i był błędem definicji; nie jest już w sumie.
+- Kierunek błędu: przebiegi, które padły wcześnie, zaniżają medianę (mediana z zakończonych przebiegów bez anulowanych). Zakres `paths:` decyduje, który push uruchamia który workflow, więc koszt pojedynczego pusha zależy od tego, które pliki zmieniono.
+- Szacunek, nie pomiar: czas ścienny jobów z `started_at`/`completed_at`, a nie minuty rozliczeniowe GitHub (zależą od systemu runnera i nie są tu przeliczane).
 
 ## (e) Co zajmuje najwięcej czasu i co można skrócić (propozycje, bez wdrażania)
 

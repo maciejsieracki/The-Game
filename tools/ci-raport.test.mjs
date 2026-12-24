@@ -182,6 +182,36 @@ test('minute cost is marked as an estimate and sums per-workflow medians', () =>
   assert.match(renderMarkdown(s), /SZACUNEK/);
 });
 
+// Synthetic run for cost tests: one workflow that exists only in these tests.
+function ghostRun(id, event, conclusion = 'success') {
+  return { id, name: 'Ghost workflow', status: 'completed', conclusion, event, run_number: 1, head_sha: 'abcdef1234', created_at: '2026-12-24T10:00:00Z' };
+}
+
+function ghostJobs(seconds) {
+  const start = Date.parse('2026-12-24T10:00:00Z');
+  return [{ name: 'ghost job', conclusion: 'success', started_at: '2026-12-24T10:00:00Z', completed_at: new Date(start + seconds * 1000).toISOString(), labels: ['ubuntu-latest'], steps: [] }];
+}
+
+test('minute cost ignores a manual (workflow_dispatch) run', () => {
+  const jobs = new Map([...jobsByRun, [900001, ghostJobs(600)]]);
+  const s = summarize({ runs: [...fixtureRuns, ghostRun(900001, 'workflow_dispatch')], jobsByRun: jobs, repo: REPO, branch: BRANCH, now: NOW });
+  assert.equal(s.cost.byWorkflow.find((w) => w.workflow === 'Ghost workflow'), undefined);
+  assert.equal(s.cost.perOs.linux, 891);
+});
+
+test('minute cost counts the same run when it is a push (control for the test above)', () => {
+  const jobs = new Map([...jobsByRun, [900001, ghostJobs(600)]]);
+  const s = summarize({ runs: [...fixtureRuns, ghostRun(900001, 'push')], jobsByRun: jobs, repo: REPO, branch: BRANCH, now: NOW });
+  assert.equal(s.cost.byWorkflow.find((w) => w.workflow === 'Ghost workflow').perOs.linux, 600);
+  assert.equal(s.cost.perOs.linux, 891 + 600);
+});
+
+test('minute cost: a red run without job data is not a sample (no data, not zero)', () => {
+  const s = summarize({ runs: [...fixtureRuns, ghostRun(900002, 'push', 'failure')], jobsByRun, repo: REPO, branch: BRANCH, now: NOW });
+  assert.equal(s.cost.byWorkflow.find((w) => w.workflow === 'Ghost workflow'), undefined);
+  assert.equal(s.cost.perOs.linux, 891);
+});
+
 test('empty sample: missing data written as words, no table of zeros', () => {
   const s = summarize({ runs: [], jobsByRun: new Map(), repo: REPO, branch: BRANCH, now: NOW });
   const md = renderMarkdown(s);

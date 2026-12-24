@@ -17,6 +17,9 @@
 //  - Missing data is written as words ("brak danych"), never as zero.
 //  - Machine minutes are an ESTIMATE: the median cost of one full run of each workflow,
 //    summed over workflows. It is not a measurement of one push.
+//  - Only runs triggered by `push` (event === 'push') count for machine minutes.
+//    Manual (workflow_dispatch) and pull_request runs do not. A run without job data
+//    is not a sample: it is left out, not counted as zero.
 
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -184,7 +187,7 @@ export function summarize({ runs, jobsByRun, repo, branch, now = new Date() }) {
       }
     }
 
-    if (FULL_RUN_CONCLUSIONS.has(run.conclusion)) {
+    if (FULL_RUN_CONCLUSIONS.has(run.conclusion) && run.event === 'push' && jobs.length > 0) {
       if (!workflowCosts.has(run.name)) workflowCosts.set(run.name, []);
       workflowCosts.get(run.name).push(runCost);
     }
@@ -311,7 +314,7 @@ export function renderMarkdown(s) {
   const perOs = s.cost.perOs;
   const min = (sec) => (sec / 60).toFixed(1);
   lines.push(
-    `Koszt minut (SZACUNEK: mediana kosztu pełnego przebiegu każdego workflow, suma po workflow; nie pomiar jednego pusha): ` +
+    `Koszt minut (SZACUNEK: mediana kosztu pełnego przebiegu każdego workflow z wyzwalaczem push i jobami, suma po workflow; nie pomiar jednego pusha): ` +
       `linux ${min(perOs.linux)} min, windows ${min(perOs.windows)} min, macos ${min(perOs.macos)} min, inne ${min(perOs.inne)} min.`,
   );
   return lines.join('\n') + '\n';
