@@ -5,10 +5,11 @@
 //! same unit: `pin_field_power_formula_matches_cache` checks that by calling `domain::unit_power::field_power`
 //! with an input built like `ArmyUnitDef::from_unit_record` (`src/domain/brake_power_army.rs:50-67`).
 //! `pin_get_field_power_command_matches_pin_values` calls the bridge command `EngineCommand::GetFieldPower`
-//! (`src/bridge.rs`, `field_power_for_units`) for a human-owned Falanga and Procarz without veteran status
-//! (type set by the production replacement, `replace_unit_with_defs`) and checks the pin result.
+//! (`src/bridge.rs`, `field_power_for_units`) for each of the nine units with a changed `fieldPower`, set on a
+//! human-owned unit without veteran status (type set by the production replacement, `replace_unit_with_defs`),
+//! and checks the pin result.
 //!
-//! The tests must be red on the data from before the repin (Falanga 5/10/2/0, Procarz 12, Konnica in Bronze).
+//! The tests must be red on the data from before the repin (`Falanga` 5/10/2/0, `Procarz` 12, `Konnica` in Bronze).
 
 // Bridge compiled as in `tests/bridge_contract.rs` (same `#[path]`, no public module in the crate).
 #[allow(dead_code)]
@@ -28,10 +29,10 @@ const HUMAN_UNIT: u64 = 1;
 
 /// Units with a changed `fieldPower` (pin 07d2fbd72): (name, pin fieldPower).
 const FIELD_POWER_CHANGED: [(&str, f64); 9] = [
-    ("Falanga", 58.5),
-    ("Procarz", 16.0),
-    ("Łucznik", 19.0), // i18n-allow: game unit name
-    ("Procarz (Huaracoc)", 16.0),
+    ("Falanga", 58.5),            // i18n-allow: game unit name
+    ("Procarz", 16.0),            // i18n-allow: game unit name
+    ("Łucznik", 19.0),            // i18n-allow: game unit name
+    ("Procarz (Huaracoc)", 16.0), // i18n-allow: game unit name
     ("Łucznik egipski", 18.0),    // i18n-allow: game unit name
     ("Łucznik nubijski", 19.0),   // i18n-allow: game unit name
     ("Łucznik sumeryjski", 14.0), // i18n-allow: game unit name
@@ -44,7 +45,7 @@ fn record<'a>(
     name: &str,
 ) -> &'a civ_engine::data::units_combat::UnitRecord {
     rows.iter()
-        .find(|r| r.jednostka == name)
+        .find(|r| r.jednostka == name) // i18n-allow: units.json key name (data schema)
         .unwrap_or_else(|| panic!("unit {name} missing in units.json"))
 }
 
@@ -52,18 +53,18 @@ fn record<'a>(
 fn pin_falanga_combat_stats_match_web_pin() {
     let rows = parse_units().expect("units.json must parse");
     let f = record(&rows, "Falanga");
-    assert_eq!(f.melee_attack, 7, "meleeAttack of Falanga (pin 07d2fbd72)");
+    assert_eq!(f.melee_attack, 7, "meleeAttack of Falanga (pin 07d2fbd72)"); // i18n-allow: game unit name
     assert_eq!(
         f.melee_defence, 12,
-        "meleeDefence of Falanga (pin 07d2fbd72)"
+        "meleeDefence of Falanga (pin 07d2fbd72)" // i18n-allow: game unit name
     );
-    assert_eq!(f.piercing, Some(4), "piercing of Falanga (pin 07d2fbd72)");
+    assert_eq!(f.piercing, Some(4), "piercing of Falanga (pin 07d2fbd72)"); // i18n-allow: game unit name
     assert_eq!(
         f.bonus_vs_spearman_proc, 30,
-        "Bonus vs Spearman % of Falanga (pin 07d2fbd72)"
+        "Bonus vs Spearman % of Falanga (pin 07d2fbd72)" // i18n-allow: game unit name
     );
-    assert_eq!(f.obrona, 12, "defence of Falanga (pin 07d2fbd72)");
-    assert_eq!(f.tech, "Sztuka wojenna", "tech of Falanga (pin 07d2fbd72)");
+    assert_eq!(f.obrona, 12, "defence of Falanga (pin 07d2fbd72)"); // i18n-allow: game unit name
+    assert_eq!(f.tech, "Sztuka wojenna", "tech of Falanga (pin 07d2fbd72)"); // i18n-allow: game unit and tech names
 }
 
 #[test]
@@ -94,7 +95,7 @@ fn pin_field_power_formula_matches_cache() {
             health: r.health_lc as f64,
             missile_attack: r.missile_attack as f64,
             typ: Some(r.typ.clone()),
-            jednostka: Some(r.jednostka.clone()),
+            jednostka: Some(r.jednostka.clone()), // i18n-allow: units.json key name (data schema)
         };
         let got = field_power(&input, &coeffs);
         assert_eq!(
@@ -112,10 +113,10 @@ fn pin_horse_units_moved_to_iron_era() {
     for name in horse_units {
         let r = record(&rows, name);
         assert_eq!(r.epoka, iron_era, "era of {name} (pin 07d2fbd72)");
-        assert_eq!(r.tech, "Sztuka wojenna", "tech of {name} (pin 07d2fbd72)");
+        assert_eq!(r.tech, "Sztuka wojenna", "tech of {name} (pin 07d2fbd72)"); // i18n-allow: game tech name
         assert_eq!(
             r.pieniadz_koszt,
-            if name == "Konnica" { 11 } else { 14 },
+            if name == "Konnica" { 11 } else { 14 }, // i18n-allow: game unit name
             "gold cost of {name} (pin 07d2fbd72)"
         );
     }
@@ -179,7 +180,7 @@ fn bridge_field_power_total(type_id: &str) -> f64 {
 
 #[test]
 fn pin_get_field_power_command_matches_pin_values() {
-    for (name, pin_fp) in [("Falanga", 58.5), ("Procarz", 16.0)] {
+    for (name, pin_fp) in FIELD_POWER_CHANGED {
         assert_eq!(
             bridge_field_power_total(name),
             pin_fp,

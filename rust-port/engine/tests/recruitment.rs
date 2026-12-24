@@ -25,9 +25,9 @@ fn canonical_unit_record_keeps_purchase_and_upkeep_separate() {
     assert_eq!(warrior.resource_upkeep("drewno"), Some(3));
     assert_eq!(warrior.gold_upkeep, 4);
 
-    // REPIN-DATA-JEDNOSTKI D6 (pin 07d2fbd72): Konnica is Epoka Zelazo (x4, wczesniej Braz x2).
-    // Surowiec Braz 25 -> 100; Typ Mount adds kon 25 -> 100 (building-stock-cost.ts:368-369,
-    // 415-417); Utrzymanie surowiec Braz 5 -> 20 (economy-upkeep.ts:784-797). Zrodlo: unit-stock-costs.json.
+    // REPIN-DATA-JEDNOSTKI D6 (pin 07d2fbd72): `Konnica` is in the Iron era (x4, previously Bronze x2).
+    // Bronze stock 25 -> 100; the Mount type adds horse stock 25 -> 100 (building-stock-cost.ts:368-369,
+    // 415-417); Bronze resource upkeep 5 -> 20 (economy-upkeep.ts:784-797). Source: unit-stock-costs.json.
     let cavalry = recruitment_for("Konnica").expect("canonical cavalry");
     assert_eq!(cavalry.stock_cost("braz"), Some(100));
     assert_eq!(cavalry.stock_cost("kon"), Some(100));

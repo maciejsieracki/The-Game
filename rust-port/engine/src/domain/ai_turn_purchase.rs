@@ -26,10 +26,10 @@
 //! - The `stockPaid` bookkeeping on the spawned unit (web `main.ts` ~39870) is not ported: the port keeps no
 //!   per-unit paid-stock record, so a unit disbanded later gets no stock refund.
 //! - Unit data: `data/units.json` is the byte copy of the web pin `07d2fbd72` (REPIN-DATA-JEDNOSTKI D6). The
-//!   pin moved `Konnica` and `Jezdziec chinski` from the Bronze to the Iron era (base price 11 / 14, scaled
-//!   x4 in the table `unit-gold-costs.json`); the price LOGIC (markers incl. the Zulu Impi recruitment discount,
-//!   pace, difficulty) matches the pin code (`tests/p6_tura_ai_d.rs::gold_price_matches_web_vectors`, vectors
-//!   built on the embedded unit data).
+//!   pin moved `Konnica` (cavalry) and `Jeździec chiński` (Chinese horse rider) from the Bronze to the Iron era
+//!   (base price 11 / 14, scaled x4 in the table `unit-gold-costs.json`); the price LOGIC (markers incl. the
+//!   Zulu Impi recruitment discount, pace, difficulty) matches the pin code
+//!   (`tests/p6_tura_ai_d.rs::gold_price_matches_web_vectors`, vectors built on the embedded unit data).
 //! - `unit_replace_defs::production_replace_defs_for_civ` (replace-unit table, other topic) still passes only the
 //!   two F-04 markers and so lacks the Zulu Impi recruitment marker; this module builds the full marker set
 //!   itself (`owner_cost_markers`).
