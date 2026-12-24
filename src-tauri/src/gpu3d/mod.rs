@@ -34,6 +34,7 @@
 pub mod battle;
 pub mod battle_camera;
 pub mod camera;
+pub mod city_attack;
 pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;

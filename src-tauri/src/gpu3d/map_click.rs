@@ -5,10 +5,11 @@
 //! `:32352-32719`): [`ClickTracker`] tells a click from a drag, [`click_order`]
 //! walks the branches of the handler in their order and gives the engine
 //! command of the branch that applies. An own city with units asks `main` for
-//! the choice "city or unit?" ([`super::city_pick`]). Branches that only open
-//! another web dialog (city panel, attack choice, declaration of war, foreign
-//! city / unit) or show a hint give no command: the window has neither. The
-//! full list of branches is in `tabela-klik.md` of the topic run.
+//! the choice "city or unit?" ([`super::city_pick`]), a foreign city with a
+//! wall for "besiege or storm?" ([`super::city_attack`]). Branches that only
+//! open another web dialog (city panel, declaration of war, foreign city /
+//! unit) or show a hint give no command: the window has neither. The full list
+//! of branches is in `tabela-klik.md` of the topic run.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -34,6 +35,7 @@ use civ_renderer::pick::hex::HexCoord;
 use civ_view_model::FogState;
 
 use super::camera::{CameraRig, WindowInput};
+use super::city_attack::{has_wall, CityAttack};
 use super::city_pick::CityPick;
 use super::plate_pick::map_target;
 use super::scene::SessionScene;
@@ -114,6 +116,12 @@ pub enum ClickOrder<'a> {
         /// Their representative.
         unit_id: u64,
     },
+    /// `showCityAttackChoice` (`main.ts:32524-32531`).
+    CityAttack {
+        city: &'a PlayableCity,
+        /// The unit that storms (`ctx.atakujacy`).
+        attacker: u64,
+    },
 }
 
 /// What a click did.
@@ -128,6 +136,8 @@ pub enum ClickEffect {
     },
     /// The player has to choose between the city and its units.
     CityPick(Box<CityPick>),
+    /// The player has to choose how to attack a city; nothing has changed.
+    CityAttack(Box<CityAttack>),
 }
 
 /// Runs a click against the engine of `scene` under one engine lock, so the
@@ -199,6 +209,10 @@ pub fn run_click(
                 .ok_or_else(|| "city pick: a unit is missing in the frame".to_owned())?;
             return Ok(ClickEffect::CityPick(Box::new(pick)));
         }
+        Some(ClickOrder::CityAttack { city, attacker }) => {
+            let attack = CityAttack::new(adapter.state(), city, attacker, scene.generation());
+            return Ok(attack.map_or(ClickEffect::None, |a| ClickEffect::CityAttack(Box::new(a))));
+        }
     };
     let moves = |e: &EngineBridge<CivEngineAdapter>| e.adapter().last_player_move().map(|m| m.seq);
     let before = moves(&engine);
@@ -261,9 +275,17 @@ pub fn click_order<'a>(
             Some(selected) => selected.march(hit, None),
             None => return board.city_pick(city, hit),
         },
-        Some(city) => board
-            .own_unit_selected()?
-            .foreign_city(hit, state.oblegane.contains(&city.id)),
+        Some(city) => {
+            if !visible(hit) {
+                return None;
+            }
+            let selected = board.own_unit_selected();
+            if let Some(attacker) = board.attacker(city, selected.as_ref().map(|s| s.unit)) {
+                return board.city_attack(city, attacker);
+            }
+            let selected = selected?;
+            selected.march(selected.hex_next_to(hit)?, None)
+        }
         None => board.open_hex(hit),
     };
     command.map(command_order)
@@ -403,6 +425,70 @@ impl<'a> Board<'a> {
         })
     }
 
+    /// The unit that attacks the foreign `city` (`isMilitaryAction` of
+    /// `resolveEnemyCityClick`, `map-attack-city.ts:106-190`) with the own unit
+    /// `selected`; `None` = no attack: the selected unit marches to the
+    /// cheapest hex next to the city (`main.ts:32601-32603`). A stack here is
+    /// all units of one owner on one hex, none of them embarked.
+    fn attacker(
+        &self,
+        city: &PlayableCity,
+        selected: Option<&RuchJednostka>,
+    ) -> Option<&RuchJednostka> {
+        let (q, r) = klucz_of(city.position);
+        let next_to = |u: &RuchJednostka| hex_distance(u.q, u.r, q, r) == 1;
+        let fit = |u: &&RuchJednostka| u.ruch_left > 0.0 && !is_civilian(u);
+        // `siege_panel`: the first unit of another owner next to a besieged city.
+        if self.state.oblegane.contains(&city.id) {
+            let mut units = self.units.iter();
+            let foreign = |u: &RuchJednostka| u64::try_from(u.owner_id) != Ok(city.owner_id.get());
+            let besieger = units.find(|u| next_to(u) && foreign(u));
+            if besieger.is_some() {
+                return besieger;
+            }
+        }
+        let army: Vec<&RuchJednostka> = match selected {
+            Some(unit) if !next_to(unit) => return None,
+            Some(unit) => player_stack_at(&self.units, unit),
+            None => self
+                .units
+                .iter()
+                .filter(|u| self.mine(u) && next_to(u))
+                .collect(),
+        };
+        let army: Vec<&RuchJednostka> = army.into_iter().filter(fit).collect();
+        if let Some(unit) = selected {
+            if is_civilian(unit) {
+                // `armyLeaderForSelection`: the army of a selected scout attacks.
+                return strongest(&army);
+            }
+            if let Some(own) = army.iter().copied().find(|u| u.id == unit.id) {
+                return Some(own);
+            }
+        }
+        // The only one that can (`resolveAttacker`).
+        army.first().copied().filter(|_| army.len() == 1)
+    }
+
+    /// An attack on a foreign city (`isMilitaryAction`, `:32594-32600`): the
+    /// choice needs a war (without one the web asks about it first,
+    /// `withPlayerWarConsent`) and a wall (without it the web opens the
+    /// pre-battle window or takes the city); neither exists here, so nothing.
+    /// The siege of another player is nothing too: in the web it is a panel
+    /// whose storm button is off (`siegeMapPanel.ts`, `playerCanStorm`). The
+    /// player's own siege has only that panel in the web; its data is not in
+    /// the engine, so its storm goes through the same choice.
+    fn city_attack<'s>(
+        &self,
+        city: &'s PlayableCity,
+        attacker: &RuchJednostka,
+    ) -> Option<ClickOrder<'s>> {
+        let owner = i64::try_from(city.owner_id.get()).ok()?;
+        let open = self.mine(attacker) && self.at_war_with(owner) && has_wall(self.state, city);
+        let attacker = unit_id(attacker)?;
+        open.then_some(ClickOrder::CityAttack { city, attacker })
+    }
+
     /// A hex without a city (`:32671-32718`).
     fn open_hex(&self, hit: HexCoord) -> Option<EngineCommand> {
         let stack: Vec<&RuchJednostka> = self
@@ -473,51 +559,6 @@ impl Selected<'_> {
             return None;
         }
         self.march(hit, unit_id(target))
-    }
-
-    /// A foreign city (`:32578-32604`): an attack (`resolveEnemyCityClick`)
-    /// needs a web window and sends nothing, otherwise the unit marches to
-    /// the cheapest hex next to the city.
-    fn foreign_city(&self, city: HexCoord, besieged: bool) -> Option<EngineCommand> {
-        if !(self.board.visible)(city) || self.attacks_city(city, besieged) {
-            return None;
-        }
-        self.march(self.hex_next_to(city)?, None)
-    }
-
-    /// `isMilitaryAction` of `resolveEnemyCityClick`
-    /// (`map-attack-city.ts:106-190`) for the selected unit. A stack here is
-    /// all units of one owner on one hex, none of them embarked.
-    fn attacks_city(&self, city: HexCoord, besieged: bool) -> bool {
-        let next_to = |u: &RuchJednostka| hex_distance(u.q, u.r, city.q, city.r) == 1;
-        let owner_at_city = |u: &RuchJednostka| {
-            let home = self.board.state.cities.iter();
-            home.filter(|c| klucz_of(c.position) == (city.q, city.r))
-                .any(|c| u64::try_from(u.owner_id) == Ok(c.owner_id.get()))
-        };
-        // `siege_panel`: any unit of another owner next to a besieged city.
-        if besieged
-            && self
-                .board
-                .units
-                .iter()
-                .any(|u| next_to(u) && !owner_at_city(u))
-        {
-            return true;
-        }
-        if !next_to(self.unit) {
-            return false;
-        }
-        let fit: Vec<&RuchJednostka> = player_stack_at(&self.board.units, self.unit)
-            .into_iter()
-            .filter(|u| u.ruch_left > 0.0 && !is_civilian(u))
-            .collect();
-        if is_civilian(self.unit) {
-            // `armyLeaderForSelection`: the army of a selected scout attacks.
-            return !fit.is_empty();
-        }
-        // The unit itself, or the only one of its stack that can (`resolveAttacker`).
-        fit.iter().any(|u| u.id == self.unit.id) || fit.len() == 1
     }
 
     /// `pickMarchHexAdjacentToCity` (`:13332-13350`).
