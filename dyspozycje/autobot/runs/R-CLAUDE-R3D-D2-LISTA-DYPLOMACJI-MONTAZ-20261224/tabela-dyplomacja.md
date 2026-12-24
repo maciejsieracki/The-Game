@@ -34,7 +34,7 @@ Skróty: `main.ts`, `hud.ts`, `diploListHud.ts` = pliki `gra/src/` z pinu; „mo
 | obywatele, armia | `population`, `armyCount` | tak |
 | kolor nazwy | `kolorHex`; brak → `GAP_KOLOR_ZAPASOWY` | tak; bez koloru zwykły kolor tekstu |
 | miasto-państwo (kolejność) | `isCityState`; niepełne: `GAP_FLAGA_MIASTA_STARTOWA` | tak |
-| traktaty | `treatyKinds` | tak |
+| traktaty | `treatyKinds` | tak; ikona chipu z rodzaju traktatu, ta sama po polsku i po angielsku |
 | wojny / sojusze / handel | `warPartnerIds`, `alliancePartnerIds`, `tradePartnerIds`, „Ty” = `viewerOwnerId`; kolejność: `GAP_KOLEJNOSC_PARTNEROW` | tak |
 | proporczyk | z polskiej nazwy, jak web | tak |
 | ich respekt, nasz respekt | `GAP_RESPEKT_KIERUNKOWY` | pominięte |
@@ -43,7 +43,7 @@ Skróty: `main.ts`, `hud.ts`, `diploListHud.ts` = pliki `gra/src/` z pinu; „mo
 | rekruci | `GAP_REKRUCI` | pominięte |
 | karta „Twoje państwo” z nagłówkiem „Znane cywilizacje” | `GAP_PODSUMOWANIE_GRACZA` | pominięte |
 | kto jest na liście | kontakty; `GAP_KONTAKTY`, `GAP_BARBARZYNCY`, `GAP_ELIMINACJA`, `GAP_BRAK_ETYKIETY` | wpisy silnika bez zmian |
-| położenie stolicy | `state.cities` z tej samej odpowiedzi (`isCapital`), mgła z ramki | tylko gdy heks stolicy jest odkryty |
+| położenie stolicy | `state.cities` z tej samej odpowiedzi (`isCapital`; bez wyznaczonej stolicy miasto właściciela o najmniejszym `id`, jak web `main.ts:34999-35003` i silnik `city_view.rs:300`), mgła z ramki | tylko gdy heks tego miasta jest odkryty; „Brak stolicy” tylko bez żadnego miasta |
 
 Web celownika nie ogranicza mgłą (`main.ts:35103`). Port pokazuje wtedy „Nie znasz jeszcze położenia stolicy…”, bo tak każe kryterium 6.
 

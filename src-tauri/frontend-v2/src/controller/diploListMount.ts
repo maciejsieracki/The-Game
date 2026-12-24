@@ -12,21 +12,36 @@ import { t, tryT } from '../i18n';
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import { compareDiploListEntries, createDiploListHud, setDiploListFilter } from '../ui/diploListHud';
 import type { DiploListHudApi } from '../ui/diploListHud';
-import { civPennantHtml } from '../ui/diploUiSkin';
+import { civPennantHtml, dipBrandIconHtml } from '../ui/diploUiSkin';
 import { localizeOwnerLabel } from '../ui/rivalsPanel.ts';
 import { getDiploList } from './bridgeTypes.ts';
-import type { DiploListBridgeDto, DiploListEntryBridgeDto, EngineCommand } from './bridgeTypes.ts';
+import type { DiploListBridgeDto, DiploListEntryBridgeDto, DiploTreatyKindBridge, EngineCommand } from './bridgeTypes.ts';
 import type { CameraFocus } from './cameraFocus.ts';
 import { decodeDiploListResponse, diploListEntries } from './diploList.ts';
 import { showHintMessage } from './hintToast.ts';
 
 /** Part of the city in `PlayableState` (`playable.rs`) read here. */
 interface StateCity {
+  /** Grows with the order of founding. */
+  id: number;
   ownerId: number;
   name: string;
   isCapital: boolean;
   position: { x: number; y: number };
 }
+
+/** The icon that `treatyChipIconId` (`ui/diploUiSkin.ts`) finds by the words of the Polish label. */
+const TREATY_ICON: Readonly<Record<DiploTreatyKindBridge, string>> = {
+  pakt_nieagresji: 'dip-pact',
+  sojusz_defensywny: 'dip-alliance',
+  sojusz_pelny: 'dip-alliance',
+  umowa_wymiany: 'dip-pact',
+  umowa_szlakow: 'cp-trade',
+  wasalizacja: 'tb-army',
+  prawo_wojskowe_przemarszu: 'dip-peace',
+  otwarte_granice: 'dip-peace',
+  wspolna_walka_barbarzyncy: 'dip-pact',
+};
 
 export interface DiploListPanelDeps {
   send(command: EngineCommand): Promise<{ result: { state?: unknown }; sessionGeneration?: number }>;
@@ -67,9 +82,15 @@ export function createDiploListPanel(deps: DiploListPanelDeps): DiploListPanel {
   );
   const entries = () => (shown ? diploListEntries(shown.list, nameOf) : []);
 
+  /** Web `capitalCityIdForOwner` (`:34999`): the designated capital, else the oldest city of the owner. */
+  const capitalOf = (ownerId: number): StateCity | undefined => {
+    const own = (shown?.cities ?? []).filter((c) => c.ownerId === ownerId).sort((a, b) => a.id - b.id);
+    return own.find((c) => c.isCapital) ?? own[0];
+  };
+
   /** Web `focusCameraOnOwnerCapital` (`:35103`), only for a capital that the player has found. */
   const focusCapital = (ownerId: number): void => {
-    const capital = shown?.cities.find((c) => c.ownerId === ownerId && c.isCapital);
+    const capital = capitalOf(ownerId);
     hud?.hide(); // `handleDiploFocusCapital`, `:35120`
     if (!capital) {
       showHintMessage(t('dlist-capital-none'), 3500);
@@ -97,10 +118,14 @@ export function createDiploListPanel(deps: DiploListPanelDeps): DiploListPanel {
       row.dataset['ownerId'] = id;
       row.title = t('dlist-no-audience', { name });
       row.style.cursor = 'default'; // no `aria-disabled`: it would cover the crosshair in the row too
-      // The panel finds the emblem by the Polish name.
-      const polish = shown?.list.entries.find((e) => String(e.ownerId) === id)?.name;
+      // The panel finds the emblem and the icons of the treaties by Polish words.
+      const entry = shown?.list.entries.find((e) => String(e.ownerId) === id);
+      const polish = entry?.name;
       const pennant = row.querySelector('.dip-pennant');
       if (pennant && polish !== undefined && polish !== name) pennant.outerHTML = civPennantHtml(polish, tier);
+      row.querySelectorAll('.dip-treaty-chip > .dip-treaty-ic').forEach((icon, n) => {
+        icon.outerHTML = dipBrandIconHtml(TREATY_ICON[entry!.treatyKinds![n]!], 24, 'dip-treaty-ic');
+      });
     });
     const hint = hud?.el.querySelector('.dl-hint');
     if (hint) hint.textContent = t('dlist-hint');

@@ -109,7 +109,7 @@ W.__TAURI__ = {
     },
   },
 };
-await bundle([join(root, 'src/main.ts'), join(root, 'src/i18n/index.ts')], out, {
+await bundle([join(root, 'src/main.ts'), join(root, 'src/i18n/index.ts'), join(root, 'src/ui/diploUiSkin.ts')], out, {
   language: null,
   alias: [{ from: join(root, 'src/ui/newGameFlow'), to: stub }],
 });
@@ -262,6 +262,29 @@ test('the crosshair moves the camera to a capital that the player has found', as
   assert.deepEqual(await locate('Inkowie'), [[{ kind: 'focusHex', q: 41, r: 34 }], 'Stolica: Cusco']);
 });
 
+test('no designated capital: the crosshair takes the oldest city, as the web and the engine do', async () => {
+  await start(KNOWN);
+  const locate = async (cities) => {
+    rust.step.cities = cities;
+    await effect(stateChanged);
+    clearToast();
+    await open();
+    const { inputs } = await effect(() => row('Grecy').querySelector('.dip-capital-locate').click());
+    return [inputs, toast()];
+  };
+  const [rome, athens, ephesus] = rust.step.cities;
+  const plain = (city) => ({ ...city, isCapital: false });
+  const toAthens = [[{ kind: 'focusHex', q: 57, r: 54 }], 'Stolica: Ateny'];
+  assert.deepEqual(await locate([rome, plain(athens), ephesus]), toAthens);
+  assert.deepEqual(await locate([ephesus, plain(athens), rome]), toAthens, 'the lowest id, not the first in the answer');
+  rust.found = [[59, 54]];
+  assert.deepEqual(await locate([rome, plain(athens), { ...ephesus, isCapital: true }]),
+    [[{ kind: 'focusHex', q: 59, r: 54 }], 'Stolica: Efez'], 'a designated capital goes before an older city');
+  assert.deepEqual(await locate([rome, plain(athens), ephesus]),
+    [[], 'Nie znasz jeszcze położenia stolicy tego państwa — zbadaj mapę.'], 'the oldest city is not found yet');
+  assert.deepEqual(await locate([rome]), [[], 'Brak stolicy na mapie — to państwo nie ma jeszcze miasta-stolicy.']);
+});
+
 test('the list follows the engine: one read, scroll and focus stay, a new state comes', async () => {
   await start(KNOWN);
   await open();
@@ -407,6 +430,33 @@ test('a language change redraws the open list in place, also the names and the e
   choose('pl');
   assert.equal(rows().length, 6);
   assert.ok(row('Grecy'));
+});
+
+test('the icons of all treaties are those of the Polish labels in both languages', async () => {
+  await start(KNOWN);
+  const kinds = ['pakt_nieagresji', 'sojusz_defensywny', 'sojusz_pelny', 'umowa_wymiany', 'umowa_szlakow', 'wasalizacja',
+    'prawo_wojskowe_przemarszu', 'otwarte_granice', 'wspolna_walka_barbarzyncy'];
+  rust.step.diploList.entries.find((e) => e.name === 'Inkowie').treatyKinds = kinds;
+  await effect(stateChanged);
+  await open();
+  const chips = (name) => [...row(name).querySelectorAll('.dip-treaty-chip')];
+  const icons = (list) => list.map((chip) => chip.querySelector('.dip-treaty-ic').outerHTML);
+  const labels = chips('Inkowie').map((chip) => chip.textContent);
+  // The rule of the web by the Polish words, straight from the ported panel skin.
+  const { treatyChipsHtml } = await import(pathToFileURL(join(out, 'ui/diploUiSkin.js')).href);
+  const web = W.document.createElement('div');
+  web.innerHTML = treatyChipsHtml(labels);
+  const expected = icons([...web.querySelectorAll('.dip-treaty-chip')]);
+  assert.equal(expected.length, kinds.length);
+  assert.equal(new Set(expected).size, 5);
+  assert.deepEqual(icons(chips('Inkowie')), expected);
+  const select = $('[data-testid="language-select"]');
+  const choose = (language) => { select.value = language; select.dispatchEvent(new W.Event('change')); };
+  choose('en');
+  assert.equal(chips('Incas')[2].textContent, 'Military alliance');
+  assert.deepEqual(icons(chips('Incas')), expected);
+  choose('pl');
+  assert.deepEqual(icons(chips('Inkowie')), expected);
 });
 
 test('a failed read says so and shows no old values', async () => {
