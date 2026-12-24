@@ -6,9 +6,10 @@
 //
 // Reachability is computed from CI roots: `npm run <script>` calls in .github/workflows/*.yml (the script's
 // `dom-harness/<file>.mjs` command) and direct `dom-harness/<file>.mjs` references there. From a reached harness
-// file we follow only execution edges: `import ... from './x.mjs'` and quoted file names ('x.mjs') that a runner
-// passes to spawn. Unquoted mentions in comments do NOT count, so a doc reference is not coverage. A runner spawned by
-// another runner (run-newgame-current.mjs -> run-repin-ui2f.mjs) therefore counts as run.
+// file we follow only execution edges: `import ... from './x.mjs'` and quoted file names ('x.mjs') in code that a
+// runner passes to spawn. Comments are stripped before the scan (stripComments), so a file name mentioned in a
+// comment, quoted or not, is not coverage. A runner spawned by another runner (run-newgame-current.mjs ->
+// run-repin-ui2f.mjs) therefore counts as run.
 //
 // CLI:   node tools/check-dom-harness-ci.mjs          (exit 0 = consistent, 1 = violations)
 //        node tools/check-dom-harness-ci.mjs --list   (also prints the harnesses not run by CI)
@@ -24,6 +25,44 @@ const IMPORT_RE = /(?:\bfrom\s+|\bimport\s*\(\s*)['"](?:\.\.?\/)?([\w.-]+\.mjs)[
 const QUOTED_RE = /['"](?:[\w.-]+\/)*([\w.-]+\.mjs)['"]/g;
 const RUN_FILE_RE = /^run-.+\.mjs$/;
 const MIN_REASON_LENGTH = 20;
+
+/**
+ * Replaces // line comments and block comments with whitespace, leaving string literals ('', "", ``) untouched so
+ * that code such as 'http://host/*' is not mistaken for a comment. An unterminated ' or " ends at the line end.
+ * Regex literals are not parsed; a quote inside one can only hide code from the scan (a false "not run by CI"),
+ * never add coverage.
+ * @param {string} src
+ * @returns {string}
+ */
+export function stripComments(src) {
+  let out = '';
+  let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    const next = src[i + 1];
+    if (c === '/' && next === '/') {
+      const end = src.indexOf('\n', i);
+      i = end === -1 ? src.length : end;
+    } else if (c === '/' && next === '*') {
+      const end = src.indexOf('*/', i + 2);
+      out += ' ';
+      i = end === -1 ? src.length : end + 2;
+    } else if (c === '"' || c === "'" || c === '`') {
+      let j = i + 1;
+      while (j < src.length && src[j] !== c) {
+        if (src[j] === '\\') j++;
+        else if (c !== '`' && src[j] === '\n') break;
+        j++;
+      }
+      out += src.slice(i, Math.min(j + 1, src.length));
+      i = j + 1;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
+}
 
 /**
  * Pure check. Inputs are plain data so the test can feed synthetic repos.
@@ -54,7 +93,7 @@ export function checkDomHarnessCi({ harnessFiles, readHarness, scripts, workflow
   }
   // Transitive closure over execution edges (import or spawned file name) from reached harness files.
   while (queue.length > 0) {
-    const src = readHarness(queue.shift());
+    const src = stripComments(readHarness(queue.shift()));
     for (const re of [IMPORT_RE, QUOTED_RE]) {
       for (const m of src.matchAll(re)) reach(m[1]);
     }

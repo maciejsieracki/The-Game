@@ -1,7 +1,7 @@
 // Tests for the dom-harness CI guard (tools/check-dom-harness-ci.mjs). Run: node --test tools/check-dom-harness-ci.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkDomHarnessCi, loadRepoInputs } from './check-dom-harness-ci.mjs';
+import { checkDomHarnessCi, loadRepoInputs, stripComments } from './check-dom-harness-ci.mjs';
 
 const REASON = 'Synthetic test entry: not wired into CI by this fixture.';
 
@@ -112,6 +112,49 @@ test('an unquoted mention in a comment does not count as coverage', () => {
     workflows: ['run: npm run top'],
   }));
   assert.deepEqual(result.uncovered, ['run-doc.mjs']);
+});
+
+test('a quoted file name in a line comment does not count as coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: {
+      'run-top.mjs': "// the child is documented as 'run-doc.mjs' (not spawned here)\n",
+      'run-doc.mjs': '',
+    },
+    scripts: { top: 'node tools/dom-harness/run-top.mjs' },
+    workflows: ['run: npm run top'],
+  }));
+  assert.deepEqual(result.uncovered, ['run-doc.mjs']);
+});
+
+test('a quoted file name in a block comment does not count as coverage', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: {
+      'run-top.mjs': "/* legacy: spawn(process.execPath, [join(dir, 'run-doc.mjs')]); */\n",
+      'run-doc.mjs': '',
+    },
+    scripts: { top: 'node tools/dom-harness/run-top.mjs' },
+    workflows: ['run: npm run top'],
+  }));
+  assert.deepEqual(result.uncovered, ['run-doc.mjs']);
+});
+
+test('code after a string that contains // or /* is still scanned', () => {
+  const result = checkDomHarnessCi(fixture({
+    files: {
+      'run-top.mjs': "const url = 'http://example.test/*'; spawn(process.execPath, [join(dir, 'run-child.mjs')]);\n",
+      'run-child.mjs': '',
+    },
+    scripts: { top: 'node tools/dom-harness/run-top.mjs' },
+    workflows: ['run: npm run top'],
+  }));
+  assert.deepEqual(result.uncovered, []);
+});
+
+test('stripComments removes line and block comments and keeps string literals', () => {
+  assert.equal(stripComments("a(); // 'x.mjs'\nb();"), "a(); \nb();");
+  // A block comment becomes one space, so the surrounding spaces stay: "a(); " + " " + " b();".
+  assert.equal(stripComments("a(); /* 'x.mjs' */ b();"), "a();   b();");
+  assert.equal(stripComments("s = 'http://h/*';"), "s = 'http://h/*';");
 });
 
 test('an imported helper is followed; a runner that only the helper mentions in a comment is not', () => {
