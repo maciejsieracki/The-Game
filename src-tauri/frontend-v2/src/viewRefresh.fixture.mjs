@@ -13,17 +13,52 @@ const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 
 /**
  * Uruchamia aplikację. `failRender: true` = `render_session` odrzuca (ścieżka błędu startu w main.ts).
+ * `failCreate: true` = `create_session` odrzuca (błąd tworzenia sesji w main.ts).
+ * `showFails` = `'before-dom'` albo `'after-dom'`: PIERWSZE wywołanie `showNewGameFlow` rzuca wyjątek, przed albo po
+ * dodaniu nakładki `.civ-newgame` do <body> (jak prawdziwy kreator, który dołącza nakładkę w trakcie `showNewGameFlow`).
+ * `hideFails: true` = `hideNewGameFlow` rzuca zawsze (ścieżka, w której catch startButton sam nie może ukryć nakładki).
+ * `importFails: true` = moduł kreatora rzuca już przy ewaluacji (`await import(...)` odrzuca; jak błąd ładowania/parsowania chunka).
+ * `deferCreate: true` = `create_session` nie odpowiada, dopóki test nie wywoła `app.releaseCreate()` (wyścig: start w locie).
+ * `deferCreateFails: true` (z `deferCreate`) = po `releaseCreate()` `create_session` odrzuca zamiast odpowiedzieć (błąd w locie).
  * Zwraca pomocniki; `cleanup()` usuwa katalog bundla.
  */
-export async function bootMain({ failRender = false } = {}) {
+export async function bootMain({
+  failRender = false, failCreate = false, showFails = null, hideFails = false, importFails = false, deferCreate = false,
+  deferCreateFails = false,
+} = {}) {
   const out = mkdtempSync(join(tmpdir(), 'main-refresh-'));
+  // Stan atrapy kreatora jest globalny dla procesu testowego: każde uruchomienie zaczyna od czystego stanu.
+  globalThis.__showCalls = 0;
+  globalThis.__flowConfig = null;
   const stub = join(out, 'newGameFlowStub.ts');
+  const brokenStub = join(out, 'newGameFlowBroken.ts');
+  writeFileSync(brokenStub, [
+    // Błąd na poziomie modułu: `import()` odrzuca, a moduł nie dostarcza kreatora.
+    "throw new Error('harness: import modułu kreatora nieudany');",
+    'export function showNewGameFlow(_config: unknown): void {}',
+    'export function hideNewGameFlow(): void {}',
+    '',
+  ].join('\n'));
   writeFileSync(stub, [
+    'const g = globalThis as any;',
+    'function overlay(): HTMLElement {',
+    "  let el = document.querySelector('.civ-newgame') as HTMLElement | null;",
+    "  if (!el) { el = document.createElement('div'); el.className = 'civ-newgame'; document.body.appendChild(el); }",
+    '  return el;',
+    '}',
     'export function showNewGameFlow(config: unknown): void {',
-    '  (globalThis as any).__flowConfig = config;',
+    '  g.__showCalls = (g.__showCalls ?? 0) + 1;',
+    `  const first = g.__showCalls === 1;`,
+    `  if (first && ${JSON.stringify(showFails)} === 'before-dom') throw new Error('harness: showNewGameFlow nieudany przed nakładką');`,
+    '  overlay().style.display = \'flex\';',
+    `  if (first && ${JSON.stringify(showFails)} === 'after-dom') throw new Error('harness: showNewGameFlow nieudany po nakładce');`,
+    '  g.__flowConfig = config;',
     '}',
     'export function hideNewGameFlow(): void {',
-    '  (globalThis as any).__flowConfig = null;',
+    `  if (${JSON.stringify(hideFails)}) throw new Error('harness: hideNewGameFlow nieudany');`,
+    '  g.__flowConfig = null;',
+    "  const el = document.querySelector('.civ-newgame') as HTMLElement | null;",
+    "  if (el) el.style.display = 'none';",
     '}',
     '',
   ].join('\n'));
@@ -70,7 +105,8 @@ export async function bootMain({ failRender = false } = {}) {
   };
 
   const calls = [];
-  const state = { generation: 0, failRender };
+  // `releaseCreate`: odpowiedź odroczonego `create_session` (null = brak oczekującego żądania).
+  const state = { generation: 0, failRender, releaseCreate: null };
   W.__TAURI__ = {
     event: { listen: async () => () => {} },
     core: {
@@ -89,6 +125,18 @@ export async function bootMain({ failRender = false } = {}) {
         if (engine.kind === 'get_new_game_catalog') return { ...response, newGameCatalog: catalog };
         if (engine.kind === 'save_game') return { ...response, sessionGeneration: state.generation, saveGame: '{"save":1}' };
         if (engine.kind === 'clear_selection') return response;
+        if (engine.kind === 'create_session' && failCreate) throw new Error('harness: create_session nieudany');
+        if (engine.kind === 'create_session' && deferCreate) {
+          // Silnik już utworzył sesję (nowa generacja), ale odpowiedź wraca dopiero po `releaseCreate()`.
+          return new Promise((resolve, reject) => {
+            state.releaseCreate = () => {
+              state.releaseCreate = null;
+              state.generation += 1;
+              if (deferCreateFails) reject(new Error('harness: create_session nieudany w locie'));
+              else resolve({ ...response, sessionGeneration: state.generation });
+            };
+          });
+        }
         assert.ok(engine.kind === 'create_session' || engine.kind === 'load_game', engine.kind);
         state.generation += 1;
         return { ...response, sessionGeneration: state.generation };
@@ -99,7 +147,7 @@ export async function bootMain({ failRender = false } = {}) {
   // Dwa wejścia, żeby wynik zachował układ `src/` (`main.js` w katalogu głównym).
   await bundle([join(root, 'src/main.ts'), join(root, 'src/i18n/index.ts')], out, {
     language: null,
-    alias: [{ from: join(root, 'src/ui/newGameFlow'), to: stub }],
+    alias: [{ from: join(root, 'src/ui/newGameFlow'), to: importFails ? brokenStub : stub }],
   });
   await import(pathToFileURL(join(out, 'main.js')).href);
 
@@ -124,6 +172,9 @@ export async function bootMain({ failRender = false } = {}) {
   return {
     W, $, $$, texts, buttonByText, until, tick, chooseLanguage, calls, state,
     flow: () => globalThis.__flowConfig,
+    // Odroczony `create_session` (deferCreate): czy czeka, i jego wydanie (odpowiedź silnika dociera do main.ts).
+    createPending: () => state.releaseCreate !== null,
+    releaseCreate: () => state.releaseCreate?.(),
     cleanup: () => rmSync(out, { recursive: true, force: true }),
   };
 }

@@ -78,6 +78,12 @@
 //!   apart, closer camera, web `WonderRenderer.sync` (`scene.json` `wonders`), Rust
 //!   `WonderRenderer::sync` → `gpu::wonder_batches`.
 //!
+//! Scene of R-CLAUDE-R3D-D1-CLAY-ROI-20261223 (with ROI):
+//! - `small_objects`: clay, copper, sheep and ore on unobstructed hexes, close
+//!   camera, one ROI per clump of the projected geometry.
+//!   `WEB_COMPARE_DROP_INDEX=<k>` (any map-object scene) leaves out object `k`
+//!   alone, `WEB_COMPARE_DROP_OBJECT=1` the first one.
+//!
 //! Scenes of R-CLAUDE-R3D-D1-SCENY-4-20261223 (all with ROI):
 //! - `fog_objects`: map objects on explored hexes under the fixture fog
 //!   (`FOG_OBJECTS`: improvements, deposit, village, camp), dimmed by
@@ -828,43 +834,61 @@ fn object_scene(
 /// Padding of an object ROI (px) and its minimum side (two 8×8 SSIM windows).
 const ROI_PAD: f64 = 6.0;
 const ROI_MIN: f64 = 16.0;
+/// Triangles of one object closer than this on screen (px) form one clump
+/// ([`clump_boxes`]): one ROI margin.
+const CLUMP_GAP: f64 = ROI_PAD;
+/// Longer side (px) from which a clump has its own ROI: one 8×8 SSIM window.
+/// The SSIM of a smaller one (the two loose lumps of the clay, 4-5 px) hangs
+/// on single edge pixels (0.9254 in medium for one of them); such a clump
+/// missing alone is not caught.
+const CLUMP_MIN: f64 = 8.0;
 /// Height of the hex anchor that assigns instance boxes to objects (only the
 /// nearest-anchor choice uses it; objects stand ≥ 3 hexes apart).
 const ANCHOR_Y: f64 = 0.5;
 
+/// Screen bounding box `[x0, y0, x1, y1]` of `vertices` under the instance
+/// matrix `m`, projected with the scene camera (`None`: nothing in view).
+fn screen_box<'a>(
+    vertices: impl Iterator<Item = &'a [f32]>,
+    m: &[f32; 16],
+    cam: &WebInitialCamera,
+) -> Option<[f64; 4]> {
+    let mut bb = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
+    for v in vertices {
+        let (x, y, z) = (f64::from(v[0]), f64::from(v[1]), f64::from(v[2]));
+        let w = Vec3::new(
+            f64::from(m[0]) * x + f64::from(m[4]) * y + f64::from(m[8]) * z + f64::from(m[12]),
+            f64::from(m[1]) * x + f64::from(m[5]) * y + f64::from(m[9]) * z + f64::from(m[13]),
+            f64::from(m[2]) * x + f64::from(m[6]) * y + f64::from(m[10]) * z + f64::from(m[14]),
+        );
+        if let Some([px, py]) = project_to_pixel(w, cam, FRAME_W, FRAME_H) {
+            bb = [bb[0].min(px), bb[1].min(py), bb[2].max(px), bb[3].max(py)];
+        }
+    }
+    (bb[0] <= bb[2]).then_some(bb)
+}
+
+/// The smallest box around `a` and `b`.
+fn union_box(a: [f64; 4], b: [f64; 4]) -> [f64; 4] {
+    [
+        a[0].min(b[0]),
+        a[1].min(b[1]),
+        a[2].max(b[2]),
+        a[3].max(b[3]),
+    ]
+}
+
 /// Screen bounding boxes `[x0, y0, x1, y1]` of every instance of `batches`
 /// (all vertices projected with the scene camera).
 fn instance_boxes(batches: &[MeshBatch], cam: &WebInitialCamera) -> Vec<[f64; 4]> {
-    let mut out = Vec::new();
-    for b in batches {
-        for m in &b.matrices {
-            let mut bb = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
-            for v in b.positions.chunks_exact(3) {
-                let (x, y, z) = (f64::from(v[0]), f64::from(v[1]), f64::from(v[2]));
-                let w = Vec3::new(
-                    f64::from(m[0]) * x
-                        + f64::from(m[4]) * y
-                        + f64::from(m[8]) * z
-                        + f64::from(m[12]),
-                    f64::from(m[1]) * x
-                        + f64::from(m[5]) * y
-                        + f64::from(m[9]) * z
-                        + f64::from(m[13]),
-                    f64::from(m[2]) * x
-                        + f64::from(m[6]) * y
-                        + f64::from(m[10]) * z
-                        + f64::from(m[14]),
-                );
-                if let Some([px, py]) = project_to_pixel(w, cam, FRAME_W, FRAME_H) {
-                    bb = [bb[0].min(px), bb[1].min(py), bb[2].max(px), bb[3].max(py)];
-                }
-            }
-            if bb[0] <= bb[2] {
-                out.push(bb);
-            }
-        }
-    }
-    out
+    batches
+        .iter()
+        .flat_map(|b| {
+            b.matrices
+                .iter()
+                .filter_map(|m| screen_box(b.positions.chunks_exact(3), m, cam))
+        })
+        .collect()
 }
 
 /// One ROI per object hex: the union of the instance boxes whose centre lies
@@ -927,6 +951,79 @@ fn object_rois(
     serde_json::Value::Array(rois)
 }
 
+/// Screen boxes of the triangles of `batches` merged into clumps: boxes
+/// closer than [`CLUMP_GAP`] px on both axes belong together. The deposit
+/// overlays are one merged mesh of separate piles, so their overall box is
+/// mostly bare ground; the clumps are the piles as seen in the frame.
+fn clump_boxes(batches: &[MeshBatch], cam: &WebInitialCamera) -> Vec<[f64; 4]> {
+    let near = |a: &[f64; 4], b: &[f64; 4]| {
+        (0..2).all(|i| a[i] - b[i + 2] < CLUMP_GAP && b[i] - a[i + 2] < CLUMP_GAP)
+    };
+    let mut boxes: Vec<[f64; 4]> = Vec::new();
+    for b in batches {
+        for (tri, m) in b
+            .indices
+            .chunks_exact(3)
+            .flat_map(|t| b.matrices.iter().map(move |m| (t, m)))
+        {
+            let vertices = tri.iter().map(|&i| {
+                let i = 3 * usize::try_from(i).unwrap();
+                &b.positions[i..i + 3]
+            });
+            let Some(mut bb) = screen_box(vertices, m, cam) else {
+                continue;
+            };
+            // Absorb every clump near the box, until none is left.
+            while let Some(k) = boxes.iter().position(|o| near(&bb, o)) {
+                bb = union_box(bb, boxes.swap_remove(k));
+            }
+            boxes.push(bb);
+        }
+    }
+    boxes.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
+    boxes
+}
+
+/// ROIs of named objects, each on its own hex: `<name>@q,r#<i>` around every
+/// clump ([`clump_boxes`], left to right) of at least [`CLUMP_MIN`] px. No ROI
+/// around the whole object: with the clumps measured it adds no detection (a
+/// missing small lump is a few of its 70 windows), only noise.
+fn clump_rois(
+    batches: &[MeshBatch],
+    objects: &[(&str, (i32, i32))],
+    cam: &WebInitialCamera,
+) -> serde_json::Value {
+    let mut rois = Vec::new();
+    for &(name, (q, r)) in objects {
+        let on_hex = format!(":{q},{r}#");
+        let own: Vec<MeshBatch> = batches
+            .iter()
+            .filter(|b| b.label.contains(&on_hex))
+            .cloned()
+            .collect();
+        let clumps = clump_boxes(&own, cam);
+        let label = format!("{name}@{q},{r}");
+        for bb in &clumps {
+            assert!(
+                bb[0] >= 0.0
+                    && bb[1] >= 0.0
+                    && bb[2] <= f64::from(FRAME_W)
+                    && bb[3] <= f64::from(FRAME_H),
+                "{label} inside the frame: {bb:?}"
+            );
+        }
+        let large: Vec<&[f64; 4]> = clumps
+            .iter()
+            .filter(|c| (c[2] - c[0]).max(c[3] - c[1]) >= CLUMP_MIN)
+            .collect();
+        assert!(!large.is_empty(), "{label}: a clump of {CLUMP_MIN} px");
+        for (i, bb) in large.into_iter().enumerate() {
+            rois.push(roi_json(&format!("{label}#{i}"), *bb));
+        }
+    }
+    serde_json::Value::Array(rois)
+}
+
 /// ROIs of the `borders` scene: one rectangle per boundary hex edge of each
 /// owner (the projected edge segment, padded to at least `ROI_MIN`), so a
 /// missing band fails locally instead of vanishing in the full-frame mean.
@@ -985,7 +1082,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -996,13 +1093,14 @@ const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "impr
 /// `animals` (livestock / llama deposits: `foodLayerFromAnimalDeposit`
 /// meshes and the suppressed overlays) and `hills` (improvements on
 /// `Wzgorza` with `keepsReliefUnderImprovement`).
-const MAP_OBJECT_SCENES: [&str; 6] = [
+const MAP_OBJECT_SCENES: [&str; 7] = [
     "improvements",
     "resources",
     "villages",
     "metals",
     "animals",
     "hills",
+    SMALL_OBJECTS_SCENE,
 ];
 
 /// Metal deposits of the `metals` scene (`HexExt.zloze`, no `nakladka`).
@@ -1011,7 +1109,8 @@ const MAP_OBJECT_SCENES: [&str; 6] = [
 /// test drops the first object, and of the three shown metals gold breaks the
 /// SSIM threshold 0.90 by the widest margin (ROI SSIM medium / high with the
 /// metal left out: gold 0.8234 / 0.8291, tin 0.8706 / 0.8637, copper 0.8611 /
-/// 0.9006, so copper is caught in medium only;
+/// 0.9006, so copper is caught in medium only here; see
+/// [`SMALL_OBJECTS_SCENE`];
 /// R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223).
 const METALS: [&str; 4] = ["zloto", "miedz", "cyna", "zelazo"];
 
@@ -1151,6 +1250,50 @@ fn wonder_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
     out
 }
 
+/// Flat land hexes (meadow / plains) at least 2 from the map edge, nearest the
+/// map centre first (the candidates of [`flat_hexes`]).
+fn flat_candidates(full: &fixture::FullMap) -> Vec<(i32, i32)> {
+    let (w, h) = (
+        i32::try_from(full.view.width).unwrap(),
+        i32::try_from(full.view.height).unwrap(),
+    );
+    let mut cand: Vec<(i32, i32)> = (2..h - 2)
+        .flat_map(|r| (2..w - 2).map(move |q| (q, r)))
+        .filter(|&(q, r)| {
+            let t = full.terrain[usize::try_from(r * w + q).unwrap()];
+            matches!(t, vm::Terrain::Laka | vm::Terrain::Rownina) && q != 11
+        })
+        .collect();
+    let (cq, cr) = (w / 2, h / 2);
+    cand.sort_by_key(|(q, r)| ((q - cq).abs() + (r - cr).abs(), *r, *q));
+    cand
+}
+
+/// `n` hexes of the `small_objects` scene: flat land (meadow / plains),
+/// nearest the map centre, whose neighbours are neither hills nor mountains.
+/// The camera looks along -z: a tall hex in front (`r + 1`) covers the object,
+/// one behind (`r - 1`) swallows the piles that reach over the edge (deposits
+/// stand at the -z edge of their hex, `compactDepositAtEdge`).
+fn open_hexes(full: &fixture::FullMap, n: usize) -> Vec<(i32, i32)> {
+    let w = i32::try_from(full.view.width).unwrap();
+    let at = |q: i32, r: i32| full.terrain[usize::try_from(r * w + q).unwrap()];
+    let tall = |t: vm::Terrain| matches!(t, vm::Terrain::Gory | vm::Terrain::Wzgorza);
+    let mut out: Vec<(i32, i32)> = flat_candidates(full)
+        .into_iter()
+        .filter(|&(q, r)| NEIGHBOURS.iter().all(|(dq, dr)| !tall(at(q + dq, r + dr))))
+        .collect();
+    // The one nearest the map centre, then the nearest to it (hex distance),
+    // so the close-up camera keeps all of them in the frame.
+    let first = *out.first().expect("fixture: an open flat hex");
+    out.sort_by_key(|&(q, r)| {
+        let (dq, dr) = (q - first.0, r - first.1);
+        (dq.abs().max(dr.abs()).max((dq + dr).abs()), r, q)
+    });
+    out.truncate(n);
+    assert_eq!(out.len(), n, "fixture: {n} open flat hexes");
+    out
+}
+
 /// `WonderRenderer.sync` (`wonderRenderer.ts:71-112`) of `items` on `hexes`
 /// (default `ownerColorFn`, all visible) → `wonder_batches`.
 fn wonder_scene_batches(
@@ -1194,14 +1337,34 @@ const IMPROVEMENTS: [&str; 4] = ["farma", "kamieniolom", "droga", "kopalnia_mied
 /// Deposits of the `resources` scene (`Hex.nakladka`, non-livestock, so the
 /// overlay is not suppressed and no implicit livestock layer is added). The
 /// horse comes first: the negative test drops the first object, and leaving
-/// out the flat, low-contrast clay pit alone stays inside the frame
+/// out the clay alone (a few small piles in one large ROI) stays inside the
 /// thresholds (ROI SSIM 0.9018 medium / 0.9195 high, measured in
-/// R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223).
+/// R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223); the clay alone is
+/// caught by [`SMALL_OBJECTS_SCENE`].
 const DEPOSITS: [vm::Nakladka; 3] = [
     vm::Nakladka::ZlozeKonia,
     vm::Nakladka::ZlozeRudy,
     vm::Nakladka::ZlozeGliny,
 ];
+
+/// The `small_objects` scene (R-CLAUDE-R3D-D1-CLAY-ROI-20261223): deposits
+/// whose absence alone the `resources` / `metals` / `animals` scenes do not
+/// catch. There the clay clumps fill 3 % of one ROI over the whole deposit
+/// (28 of its 36 SSIM windows are bare grass), and the hex of the sheep, the
+/// copper and the ore lies behind mountains (0 pixels of the sheep visible).
+/// Here: hexes with nothing tall in front ([`open_hexes`]), a closer camera
+/// ([`SMALL_ZOOM`]) and one ROI per clump of the projected geometry
+/// ([`clump_rois`]).
+const SMALL_OBJECTS_SCENE: &str = "small_objects";
+
+/// Objects of the `small_objects` scene; `WEB_COMPARE_DROP_OBJECT=1` leaves
+/// out the clay, `WEB_COMPARE_DROP_INDEX=<k>` the k-th one.
+const SMALL_OBJECTS: [&str; 4] = ["glina", "miedz", "owce", "ruda"];
+
+/// Camera distance of the `small_objects` scene relative to
+/// [`object_camera`]: all four objects are still in the frame (asserted by
+/// [`clump_rois`]; at 0.3 they are not).
+const SMALL_ZOOM: f64 = 0.4;
 
 /// Number of objects (hexes) of a map-object scene.
 fn map_object_count(scene: &str) -> usize {
@@ -1211,15 +1374,24 @@ fn map_object_count(scene: &str) -> usize {
         "metals" => METALS.len(),
         "animals" => ANIMALS.len(),
         "hills" => HILL_IMPROVEMENTS.len(),
+        SMALL_OBJECTS_SCENE => SMALL_OBJECTS.len(),
         _ => 3,
     }
 }
 
-/// Puts the objects of `scene` on `hexes` of `full.hex_state`, skipping the
-/// first `drop` of them.
-fn place_map_objects(full: &mut fixture::FullMap, scene: &str, hexes: &[(i32, i32)], drop: usize) {
+/// Puts the objects of `scene` on `hexes` of `full.hex_state`, leaving out
+/// the one with index `drop`.
+fn place_map_objects(
+    full: &mut fixture::FullMap,
+    scene: &str,
+    hexes: &[(i32, i32)],
+    drop: Option<usize>,
+) {
     let w = i32::try_from(full.view.width).unwrap();
-    for (k, &(q, r)) in hexes.iter().enumerate().skip(drop) {
+    for (k, &(q, r)) in hexes.iter().enumerate() {
+        if drop == Some(k) {
+            continue;
+        }
         let d = &mut full.hex_state[usize::try_from(r * w + q).unwrap()];
         match scene {
             "improvements" => {
@@ -1243,6 +1415,12 @@ fn place_map_objects(full: &mut fixture::FullMap, scene: &str, hexes: &[(i32, i3
                     d.ulepszenie = vm::Ulepszenie::Farma;
                 }
             }
+            SMALL_OBJECTS_SCENE => match SMALL_OBJECTS[k] {
+                "glina" => d.nakladka = vm::Nakladka::ZlozeGliny,
+                "owce" => d.nakladka = vm::Nakladka::ZlozeOwiec,
+                "ruda" => d.nakladka = vm::Nakladka::ZlozeRudy,
+                metal => d.zloze = Some(metal.to_owned()),
+            },
             _ => d.village_present = true,
         }
     }
@@ -1483,7 +1661,9 @@ fn river_overlay(
 /// that the ROIs decide. In any other run such an object is an error.
 /// `WEB_COMPARE_WRONG_COLOR`, `_WRONG_RELATION` and `_WRONG_FACING` are not
 /// listed: they keep the renderOrder and sort point of every object, so the
-/// order is checked there in full.
+/// order is checked there in full. Nor is `WEB_COMPARE_DROP_INDEX`: map objects
+/// are opaque, so none of them is in `drawOrder` (`webOnly` 0 for every index of
+/// every map-object scene).
 const CHANGED_OBJECTS_ENV: [&str; 5] = [
     "WEB_COMPARE_NO_RIVERS",
     "WEB_COMPARE_DROP_OBJECT",
@@ -2484,7 +2664,7 @@ fn figure_batches(token: &[MeshBatch]) -> Vec<MeshBatch> {
 }
 
 /// Union of the instance boxes of `batches`.
-fn union_box(batches: &[MeshBatch], cam: &WebInitialCamera) -> Option<[f64; 4]> {
+fn batches_box(batches: &[MeshBatch], cam: &WebInitialCamera) -> Option<[f64; 4]> {
     instance_boxes(batches, cam).into_iter().reduce(|o, b| {
         [
             o[0].min(b[0]),
@@ -2598,6 +2778,23 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     if drop_object {
         report("WEB COMPARE: negative test, first object left out of the Rust frame");
     }
+    // `WEB_COMPARE_DROP_INDEX=<k>`: the same negative test with object `k`
+    // (order of the scene list) left out ALONE; map-object scenes only.
+    let drop_index = match std::env::var("WEB_COMPARE_DROP_INDEX") {
+        Ok(k) => {
+            assert!(
+                MAP_OBJECT_SCENES.contains(&scene.as_str()) && !drop_object,
+                "WEB_COMPARE_DROP_INDEX: map-object scenes, without WEB_COMPARE_DROP_OBJECT"
+            );
+            let k: usize = k.parse().expect("WEB_COMPARE_DROP_INDEX: object index");
+            assert!(k < map_object_count(&scene), "WEB_COMPARE_DROP_INDEX {k}");
+            report(&format!(
+                "WEB COMPARE: negative test, object {k} left out of the Rust frame"
+            ));
+            Some(k)
+        }
+        Err(_) => drop_object.then_some(0),
+    };
     let labels = LABEL_SCENES.contains(&scene.as_str());
     let (frame_w, frame_h) = label_frame(&scene);
     let objects =
@@ -2610,6 +2807,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         object_hexes(&full, &scene)
     } else if scene == "hills" {
         hill_hexes(&full, map_object_count(&scene))
+    } else if scene == SMALL_OBJECTS_SCENE {
+        open_hexes(&full, SMALL_OBJECTS.len())
     } else if map_objects {
         flat_hexes(&full, map_object_count(&scene))
     } else if scene == "camps" {
@@ -2649,8 +2848,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let mut rust_full = None;
     if map_objects {
         let mut dropped = fixture::full_map(map_w, map_h);
-        place_map_objects(&mut dropped, &scene, &focus, usize::from(drop_object));
-        place_map_objects(&mut full, &scene, &focus, 0);
+        place_map_objects(&mut dropped, &scene, &focus, drop_index);
+        place_map_objects(&mut full, &scene, &focus, None);
         rust_full = Some(dropped);
     }
     if scene == "fog_objects" {
@@ -2701,6 +2900,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         let (mut c, mut j) = object_camera(map_w, map_h, &focus);
         if wonder_scene_items(&scene).is_some() || march.is_some() {
             c.cam_dist *= WONDER_ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
+        if scene == SMALL_OBJECTS_SCENE {
+            c.cam_dist *= SMALL_ZOOM;
             j["dist"] = serde_json::json!(c.cam_dist);
         }
         (c, Some(j))
@@ -3028,9 +3231,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         let mut rois = vec![
             roi_json(
                 "unit_figure",
-                union_box(&figure_batches(&own), &cam).expect("figure drawn"),
+                batches_box(&figure_batches(&own), &cam).expect("figure drawn"),
             ),
-            roi_json("unit_token", union_box(&token, &cam).expect("token drawn")),
+            roi_json(
+                "unit_token",
+                batches_box(&token, &cam).expect("token drawn"),
+            ),
             roi_json(&format!("left_hex@{sq},{sr}"), hex_box((sq, sr), &cam)),
             roi_json(SELECTION_LABEL, label_box(&overlays, SELECTION_LABEL, &cam)),
         ];
@@ -3089,7 +3295,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             .enumerate()
             .partition(|(k, _)| scene != "metals" || zloze_visible(METALS[*k], DEPOSIT_ERA));
         let shown: Vec<(i32, i32)> = shown.into_iter().map(|(_, h)| h).collect();
-        let mut rois = object_rois(&all, &shown, &cam, kind);
+        let mut rois = if scene == SMALL_OBJECTS_SCENE {
+            let named: Vec<_> = SMALL_OBJECTS.into_iter().zip(focus.clone()).collect();
+            clump_rois(&all, &named, &cam)
+        } else {
+            object_rois(&all, &shown, &cam, kind)
+        };
         for (_, (q, r)) in &hidden {
             rois.as_array_mut().expect("roi array").push(roi_json(
                 &format!("hidden_metal@{q},{r}"),

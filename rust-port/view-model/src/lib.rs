@@ -29,6 +29,7 @@
 #![warn(missing_docs)]
 
 pub mod battle;
+pub mod city_panel;
 pub mod ids;
 pub mod map;
 pub mod overlays;
@@ -43,6 +44,11 @@ pub mod validate;
 pub use battle::{
     BattleFortDto, BattleGridDto, BattleSetupDto, BattleSide, BattleUnitSpawnDto, BattleViewDto,
     FortKind, TowerMaterial,
+};
+pub use city_panel::{
+    validate_city_panel, CityPanelDto, CityPanelInvalid, GAP_BUDYNKI_BUDOWA, GAP_KOLEJKA_PRODUKCJI,
+    GAP_KULTURA, GAP_PLONY_BILANS, GAP_POPULACJA_W_TURZE, GAP_RELIGIA, GAP_ZYWNOSC_WZROST,
+    KNOWN_CITY_PANEL_GAPS,
 };
 pub use ids::{
     CityId, HexCoord, IdOutOfRange, OwnerRef, PlayerId, UnitId, BARBARIAN_OWNER_JSON, MAX_SAFE_ID,
