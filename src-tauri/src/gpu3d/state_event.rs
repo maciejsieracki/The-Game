@@ -24,6 +24,7 @@ use serde::Serialize;
 
 use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
 use super::city_pick::{ToMain, CITY_PICK_EVENT};
+use super::siege_end::{self, SIEGE_END_EVENT};
 
 /// Event for the `main` window; payload [`StateChanged`].
 pub const STATE_EVENT: &str = "map3d://state-changed";
@@ -54,6 +55,7 @@ pub enum MainEvent {
     CityAttack(Box<CityAttack>),
     State(StateChanged),
     Press(MapPressed),
+    SiegeEnd(siege_end::ToMain),
 }
 
 impl MainEvent {
@@ -77,6 +79,7 @@ impl MainEvent {
             Self::CityAttack(_) => CITY_ATTACK_EVENT,
             Self::State(_) => STATE_EVENT,
             Self::Press(_) => PRESS_EVENT,
+            Self::SiegeEnd(_) => SIEGE_END_EVENT,
         }
     }
 }
