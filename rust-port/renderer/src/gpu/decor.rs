@@ -87,6 +87,7 @@ pub fn forest_batches(placement: &ForestPlacement, fog: Option<&FogSets>) -> Vec
         for mut batch in scene_batches(&template(layer), &label) {
             let base = batch.colors.first().copied().unwrap_or([1.0; 3]);
             batch.label.clone_from(&label);
+            batch.sort_point = None;
             batch.matrices = states.iter().map(|s| s.matrix).collect();
             batch.colors = states
                 .iter()
@@ -129,6 +130,7 @@ pub fn desert_batches(placement: &DesertPlacement, fog: Option<&FogSets>) -> Vec
                 e: node.map(f64::from),
             };
             let base = batch.colors.first().copied().unwrap_or([1.0; 3]);
+            batch.sort_point = None;
             batch.matrices = instances
                 .iter()
                 .map(|(o, _)| o.placement.mul(&node).e.map(|v| v as f32))

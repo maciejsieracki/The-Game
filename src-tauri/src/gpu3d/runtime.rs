@@ -19,16 +19,19 @@ use civ_renderer::gpu::{
 };
 use serde::Serialize;
 
+use super::arrival::Arrival;
 use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::tick_battle_camera;
 use super::camera::{CameraRig, MarchPoint, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
-use super::map_click::{run_click, ClickEffect, ClickTracker, MapClick};
+use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
 use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
+use super::siege_end::SiegeEndDesk;
+use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
 use super::state_event::MainEvent;
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
 use civ_renderer::core::zoom_lod::ZoomLodFlags;
@@ -80,6 +83,9 @@ pub struct LoopStats {
     /// `isCityUnitPickOpen()`; the copies made by `clone` share it.
     #[serde(skip)]
     pub city_pick: CityPickGate,
+    /// The end screen of a battle in `main`; shared like `city_pick`.
+    #[serde(skip)]
+    pub siege_end: SiegeEndDesk,
 }
 
 /// Self-driving run for one native pass (no human at the keyboard).
@@ -97,6 +103,8 @@ pub struct ThreadArgs {
     pub surface: wgpu::Surface<'static>,
     pub size: (u32, u32),
     pub engine: SharedEngine,
+    /// Answers of the siege commands sent by the UI.
+    pub siege: SiegeInbox,
     pub rx: Receiver<LoopCmd>,
     pub stats: Arc<Mutex<LoopStats>>,
     pub autopilot: Option<Autopilot>,
@@ -268,6 +276,8 @@ pub(crate) struct World {
     image: Option<RgbaImage>,
     texture: Option<wgpu::Texture>,
     battle: BattleOverlay,
+    /// Runs the siege battle of the engine (`None`: tests without one).
+    siege: Option<SiegeLead>,
     /// The world draw list of the current scene / objects (terrain under the
     /// fog of war, `objects`, sky), built on a scene or LOD change instead of
     /// every frame (R-CLAUDE-R3D-WYDAJNOSC-DUZA-MAPA-20261222).
@@ -298,6 +308,8 @@ pub(crate) struct World {
     city_pick_seq: u64,
     /// Events for `main`, sent by the loop ([`send_to_main`]).
     to_main: Vec<MainEvent>,
+    /// Events of a march, which wait for its end.
+    arrival: Arrival,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -572,15 +584,20 @@ impl World {
     /// A left click on the map (canvas `mouseup`, [`run_click`]), ignored
     /// while a unit moves (`if (isAnimating) return;`, `main.ts:32373`). With
     /// the choice "city or unit?" open it lands on the backdrop of the web
-    /// window and only cancels (`cityUnitPick.ts:162-167`).
+    /// window and only cancels (`cityUnitPick.ts:162-167`). A press only tells
+    /// `main` to close its side lists, whatever the release will do.
     fn click(
         &mut self,
         engine: &SharedEngine,
         rig: &CameraRig,
-        click: MapClick,
+        mouse: MapMouse,
     ) -> Result<ClickEffect, String> {
-        if let Some(id) = self.city_pick.take() {
-            self.to_main.push(MainEvent::CityPick(ToMain::Close { id }));
+        let MapMouse::Release(click) = mouse else {
+            let shown = self.scene.as_ref().map(SessionScene::generation);
+            self.to_main.extend(shown.map(MainEvent::map_pressed));
+            return Ok(ClickEffect::None);
+        };
+        if self.cancel_city_pick() {
             return Ok(ClickEffect::None);
         }
         let Some(scene) = self.scene.as_ref() else {
@@ -592,10 +609,10 @@ impl World {
         let id = self.city_pick_seq + 1;
         let effect = run_click(scene, engine, rig, click, id)?;
         self.march_sent = effect == ClickEffect::Changed { moved: true };
-        if matches!(effect, ClickEffect::Changed { .. }) {
+        if let ClickEffect::Changed { moved } = effect {
             // `run_click` gives orders to this session only.
-            self.to_main
-                .push(MainEvent::state_changed(scene.generation()));
+            self.arrival
+                .order(scene.generation(), moved, &mut self.to_main);
         }
         if let ClickEffect::CityPick(pick) = &effect {
             self.city_pick_seq = id;
@@ -604,7 +621,19 @@ impl World {
             self.to_main
                 .push(MainEvent::CityPick(ToMain::Open { pick }));
         }
+        if let ClickEffect::CityAttack(attack) = &effect {
+            self.to_main.push(MainEvent::CityAttack(attack.clone()));
+        }
         Ok(effect)
+    }
+
+    /// Closes the choice "city or unit?" here and in `main`; `false` = none
+    /// was open.
+    fn cancel_city_pick(&mut self) -> bool {
+        let id = self.city_pick.take();
+        let close = id.map(|id| MainEvent::CityPick(ToMain::Close { id }));
+        self.to_main.extend(close);
+        id.is_some()
     }
 
     /// Escape (`dismissPlayerUnitSelectionIfAny`, `main.ts:43910-43927`): the
@@ -634,7 +663,7 @@ impl World {
         };
         // Before the refresh: when it fails, the engine has changed anyway.
         if let Some(generation) = answer.session_generation {
-            self.to_main.push(MainEvent::state_changed(generation));
+            self.arrival.order(generation, false, &mut self.to_main);
         }
         scene.refresh()?;
         scene.set_hover_hex(None)?;
@@ -645,7 +674,7 @@ impl World {
     }
 
     /// What stops the game keys of the window ([`super::window_keys`]).
-    fn publish_key_guards(&self, stats: &mut LoopStats) {
+    pub(super) fn publish_key_guards(&self, stats: &mut LoopStats) {
         stats.battle_open = self.battle.is_open();
         stats.gliding = self.move_anim.is_some();
     }
@@ -686,8 +715,9 @@ fn set_hover(
 /// selection, a left click selects or orders a unit ([`World::click`]; its
 /// state change comes back as a reload, like a command of the UI). While a
 /// battle covers the map (`main.ts:6742`) the cursor only drops the badge
-/// hover, a click does nothing and the input goes to the battle camera
-/// instead. Errors are reported, the loop goes on.
+/// hover, a click does nothing and the input goes to the battle
+/// ([`battle_key`]) and its camera instead. Errors are reported, the loop goes
+/// on.
 fn map_input(
     world: &mut World,
     engine: &SharedEngine,
@@ -699,7 +729,7 @@ fn map_input(
     let click = world.press.on_input(input, rig, world.battle.is_open());
     if let Some(click) = click {
         match world.click(engine, rig, click) {
-            Ok(ClickEffect::None | ClickEffect::CityPick(_)) => {}
+            Ok(ClickEffect::None | ClickEffect::CityPick(_) | ClickEffect::CityAttack(_)) => {}
             Ok(ClickEffect::Changed { .. }) => {
                 if let Some(scene) = world.scene.as_ref() {
                     let generation = scene.generation();
@@ -731,6 +761,7 @@ fn map_input(
         if let Err(e) = badge {
             report(e);
         }
+        battle_key(world, state, input);
         world.battle.camera_input(input);
         return;
     }
@@ -750,6 +781,23 @@ fn map_input(
     }
 }
 
+/// The keys V, H and P of the shown battle ([`BattleKey`]).
+fn battle_key(world: &mut World, state: &mut LoopState, input: &WindowInput) {
+    match BattleKey::of(input) {
+        Some(BattleKey::Speed) => {
+            if let Some(siege) = world.siege.as_mut() {
+                siege.next_speed();
+            }
+        }
+        Some(BattleKey::Bars) => {
+            world.battle.toggle_bars();
+            state.camera_changed();
+        }
+        Some(BattleKey::Pause) => world.battle.toggle_pause(),
+        None => {}
+    }
+}
+
 /// A world holding `scene` (tests of the map inputs).
 #[cfg(test)]
 pub(crate) fn test_world(scene: SessionScene) -> World {
@@ -766,6 +814,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         image: None,
         texture: None,
         battle: BattleOverlay::new(),
+        siege: None,
         move_anim: None,
         move_units: None,
         seen_move_seq,
@@ -776,6 +825,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         city_pick: CityPickGate::default(),
         city_pick_seq: 0,
         to_main: Vec::new(),
+        arrival: Arrival::default(),
     }
 }
 
@@ -808,6 +858,34 @@ pub(crate) fn test_map_input(
 #[cfg(test)]
 pub(crate) const fn test_battle(world: &mut World) -> &mut BattleOverlay {
     &mut world.battle
+}
+
+/// Lets a test world run the siege battle of `engine`, like `thread_main`.
+#[cfg(test)]
+pub(crate) fn test_siege(
+    world: &mut World,
+    engine: &SharedEngine,
+    inbox: &SiegeInbox,
+    desk: &SiegeEndDesk,
+) {
+    world.siege = Some(SiegeLead::new(
+        Arc::clone(engine),
+        inbox.clone(),
+        desk.clone(),
+    ));
+}
+
+/// [`World::render`] of a test world, read back.
+#[cfg(test)]
+pub(crate) fn test_render(
+    world: &mut World,
+    ctx: &GpuContext,
+    size: (u32, u32),
+    out: &mut WindowFrame,
+    rig: &CameraRig,
+) -> RgbaImage {
+    world.render(ctx, size, out, rig).expect("render");
+    world.last_image(ctx).expect("image")
 }
 
 /// The scene of a test world.
@@ -909,7 +987,10 @@ fn reload_world(
     generation: u64,
     now: f64,
 ) -> Result<Option<String>, String> {
-    let before = world.scene.as_ref().and_then(MarchPoint::of);
+    // A unit that entered a stormed city made no march.
+    let stormed = world.siege.as_mut().is_some_and(SiegeLead::take_applied);
+    let before = world.scene.as_ref().filter(|_| !stormed);
+    let before = before.and_then(MarchPoint::of);
     let battle_error = world.reload(engine, generation, now)?;
     if let Some(scene) = world.scene.as_ref() {
         let (w, h) = scene.map_size();
@@ -974,6 +1055,28 @@ pub(crate) const fn test_move_anim(world: &World) -> Option<&ActiveMove> {
     world.move_anim.as_ref()
 }
 
+/// Takes the scene away: [`World::render`] then uploads the solid frame that
+/// the window shows before a session.
+#[cfg(test)]
+pub(super) fn test_close_scene(world: &mut World) {
+    world.scene = None;
+}
+
+/// The drawing part of one redraw of `thread_main` (drawing-buffer size, then
+/// [`World::render`]) for a window without a surface; returns the size.
+#[cfg(test)]
+pub(super) fn test_render_window(
+    world: &mut World,
+    ctx: &GpuContext,
+    (window, out): ((u32, u32), &mut WindowFrame),
+    rig: &CameraRig,
+) -> Result<(u32, u32), String> {
+    let ratio = frame_pixel_ratio(world.scene.as_ref(), rig.scale());
+    let size = render_target_size(window, rig.scale(), ratio);
+    world.render(ctx, size, out, rig)?;
+    Ok(size)
+}
+
 /// One frame of continuous camera pan (held keys) lasting `dt` seconds;
 /// a move marks a redraw. Web `main.ts:44285`
 /// `if (!isBattleSceneOpen()) camCtrl.update();`: nothing while a battle is
@@ -997,6 +1100,9 @@ pub(super) fn handle_cmd(
         LoopCmd::Input(input) => Some(input.clone()),
         _ => None,
     };
+    if let (LoopCmd::SessionChanged { generation }, Some(siege)) = (&cmd, world.siege.as_mut()) {
+        siege.session_changed(*generation, &mut world.battle);
+    }
     let covered = world.battle.is_open() || world.city_pick.is_open();
     route_cmd(state, rig, cmd, covered);
     if let Some(input) = input {
@@ -1009,16 +1115,62 @@ pub(super) fn handle_cmd(
 pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> bool) {
     for event in world.to_main.drain(..) {
         let asks = matches!(event, MainEvent::CityPick(_));
-        if !to_main(event) && asks {
+        let ends = matches!(event, MainEvent::SiegeEnd(_));
+        if to_main(event) {
+            continue;
+        }
+        if asks {
             // Nobody shows the choice: the map stays free.
             world.city_pick.take();
         }
+        if let Some(siege) = world.siege.as_ref().filter(|_| ends) {
+            siege.main_is_gone();
+        }
+    }
+}
+
+/// The world while the loop runs. When it is dropped (the loop has ended or a
+/// panic unwinds its thread), the events that still wait go to `main`: nobody
+/// else would send them.
+pub(super) struct LastEvents<'a> {
+    world: &'a mut World,
+    to_main: &'a dyn Fn(MainEvent) -> bool,
+}
+
+impl<'a> LastEvents<'a> {
+    pub(super) fn new(world: &'a mut World, to_main: &'a dyn Fn(MainEvent) -> bool) -> Self {
+        Self { world, to_main }
+    }
+}
+
+impl std::ops::Deref for LastEvents<'_> {
+    type Target = World;
+
+    fn deref(&self) -> &World {
+        self.world
+    }
+}
+
+impl std::ops::DerefMut for LastEvents<'_> {
+    fn deref_mut(&mut self) -> &mut World {
+        self.world
+    }
+}
+
+impl Drop for LastEvents<'_> {
+    fn drop(&mut self) {
+        let world = &mut *self.world;
+        world.arrival.end(&mut world.to_main);
+        send_to_main(world, self.to_main);
     }
 }
 
 /// Everything that moves in one window frame, `dt` seconds after the last
 /// one, at `now` (seconds of the loop clock): world camera, battle playback,
-/// battle camera, move glide. `shown` = the last frame reached the screen.
+/// siege battle of the engine, battle camera, move glide. `shown` = the last
+/// frame reached the screen. `main` hears of a battle result the window has
+/// applied and of a march that is over. An open battle ends the choice "city
+/// or unit?": in the web its backdrop keeps the player from starting one.
 pub(super) fn tick_frame(
     state: &mut LoopState,
     world: &mut World,
@@ -1029,8 +1181,25 @@ pub(super) fn tick_frame(
 ) {
     tick_camera(state, rig, dt, world.battle.world_camera_update_allowed());
     tick_battle(state, &mut world.battle, now * 1000.0, &mut *report);
+    if let Some(siege) = world.siege.as_mut() {
+        siege.frame(state, &mut world.battle, dt * 1000.0, report);
+        let saved = siege.take_saved().map(MainEvent::state_changed);
+        world.to_main.extend(saved);
+        let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
+        world.to_main.extend(end);
+    }
+    if world.battle.is_open() {
+        world.cancel_city_pick();
+    }
     tick_battle_camera(state, &mut world.battle, rig, shown);
     tick_move(state, world, now, report);
+    // A battle stops the glide; a window without an area loads nothing.
+    let glide = world.move_anim.as_ref().filter(|_| !world.battle.is_open());
+    let glide = glide.map(|mv| mv.animation().points().len().saturating_sub(1));
+    let loading = world.march_sent && state.drawable();
+    world
+        .arrival
+        .release(glide, loading, now, &mut world.to_main);
 }
 
 #[allow(clippy::too_many_lines)]
@@ -1040,6 +1209,7 @@ fn thread_main(args: ThreadArgs) {
         surface,
         size,
         engine,
+        siege,
         rx,
         stats,
         autopilot,
@@ -1084,6 +1254,14 @@ fn thread_main(args: ThreadArgs) {
         image: None,
         texture: None,
         battle: BattleOverlay::new(),
+        siege: Some(SiegeLead::new(
+            Arc::clone(&engine),
+            siege,
+            stats
+                .lock()
+                .map(|s| s.siege_end.clone())
+                .unwrap_or_default(),
+        )),
         draw: WorldDrawList::default(),
         gpu_cache: GpuFrameCache::new(),
         move_anim: None,
@@ -1099,7 +1277,9 @@ fn thread_main(args: ThreadArgs) {
             .unwrap_or_default(),
         city_pick_seq: 0,
         to_main: Vec::new(),
+        arrival: Arrival::default(),
     };
+    let mut world = LastEvents::new(&mut world, &to_main);
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
     let started = Instant::now();
@@ -1231,6 +1411,7 @@ fn thread_main(args: ThreadArgs) {
             std::thread::sleep(pause);
         }
     }
+    drop(world);
     with_stats(&stats, |s| s.finished = true);
     log_line("render loop ended, GPU resources released");
     drop(presenter);
