@@ -7,10 +7,11 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import vm from 'node:vm';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
-import { CITY_WITH_UNITS, EMPTY_CITY, panelValues, UI_PARAMS } from './cityPanel.fixture.mjs';
+import { CITY_WITH_UNITS, EMPTY_CITY, KEYS, MARCHES, panelValues, UI_PARAMS } from './cityPanel.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'main-city-panel-'));
@@ -243,12 +244,13 @@ test('a garrison that is not fully known reads "no data", not "empty"', async ()
   await until('panel', frame);
   assert.deepEqual([source('engine:frame.units'), source('gap:jednostkiGarnizonu')], [[], ['brak danych']]);
   const label = $('.civ-v-garrison-label');
-  const why = 'Silnik nie podał pełnej listy jednostek w mieście.';
+  const why = 'Nie wiadomo, jakie jednostki są w mieście.';
   assert.deepEqual([label.title, label.getAttribute('aria-label')], [why, `Garnizon: brak danych. ${why}`]);
   panelValues(W.document);
   label.click();
   const card = $('.civ-v-garrison-detail-close').closest('.detail-card');
-  assert.match(card.textContent, /— \(silnik jeszcze tego nie obsługuje\)/);
+  assert.match(card.textContent, /— \(brak danych\)/);
+  assert.doesNotMatch(card.textContent, /silnik/i);
   assert.doesNotMatch(card.textContent, /Brak garnizonu/);
   assert.deepEqual(errors, []);
 });
@@ -404,6 +406,68 @@ test('a new state repaints the panel in place: same tab, same scroll, one read',
   assert.equal(calls.filter((c) => c === 'get_city_panel').length, 2);
 });
 
+// R-CLAUDE-R3D-D2-MAIN-POZYCJA-PO-DOJSCIU-20261224: the engine moves the unit with the order, its event comes when the
+// figure has arrived. The panel drops the selection of the unit on the way, which is the second event at the same moment.
+test('a march under the panel: one read of the city when the figure arrives, with the new garrison', async () => {
+  const count = (game) => game.cityPanel.garrisonCount;
+  assert.deepEqual(MARCHES.map(({ before, after }) => Math.sign(count(after) - count(before))), [0, 1, 1, -1]);
+  for (const { name, select, opened, quiet, before, after, inputs, events } of MARCHES) {
+    await startGame(before);
+    assert.equal(rust.game.state.selectedUnitId, select, name);
+    const order = () => { rust.game = structuredClone(after); rust.game.state.selectedUnitId = select; };
+    if (opened > 1) order();
+    const opening = await effect(async () => {
+      emit('map3d://city-panel', { kind: 'open', sessionGeneration: rust.generation, cityId: 1 });
+      if (opened === 1) order(); // the city was read just before it
+      await until('panel', frame);
+    });
+    assert.deepEqual(opening.inputs.filter((i) => i.kind !== 'cityPanelShown'), inputs, name);
+    const node = frame();
+    assert.deepEqual(source('engine:frame.units'), [String(count(before))], `${name}: the figure is on its way`);
+    assert.deepEqual((await effect(() => wait(quiet * 20))).calls, [], name);
+    const { calls } = await effect(() => {
+      for (const event of events) emit('map3d://state-changed', { ...event, sessionGeneration: rust.generation });
+    });
+    assert.deepEqual(calls, [...events.flatMap(() => ['get_state', 'render_session']), 'get_city_panel'], name);
+    assert.equal(frame(), node, name);
+    assert.deepEqual(source('engine:frame.units'), [String(count(after))], `${name}: arrived`);
+    tabs().find((tab) => { tab.click(); return source('engine:garrisonCount').length > 0; });
+    assert.deepEqual(source('engine:garrisonCount'), [`${count(after)} jedn.`], name);
+    assert.deepEqual((await effect(() => wait(100))).calls, [], `${name}: later`);
+  }
+});
+
+// R-CLAUDE-R3D-D2-BITWA-KLAWISZE-CODE-20261224: `codeDown` / `codeUp` of the 3D window.
+test('keys of the 3D window under the panel: the arrows change the city, Escape closes, the others are for the map', async () => {
+  const page = { exports: {} };
+  vm.runInNewContext(readFileSync(join(root, 'public/map3d/input.js'), 'utf8'), { module: page });
+  const sends = (type, dom) => [page.exports.toWindowInput(type, dom, 1), page.exports.toMainCopy(type, dom)]
+    .map((sent) => sent && { ...sent });
+  const game = structuredClone(EMPTY_CITY.game);
+  const [rome] = game.state.cities;
+  game.state.cities.push({ ...rome, id: 7, name: 'Ostia', isCapital: false, position: { x: rome.position.x + 5, y: rome.position.y } });
+  game.frame.cities.push({ ...game.frame.cities[0], id: 7, hex: { q: rome.position.x + 5, r: rome.position.y } });
+  assert.ok(KEYS.some(({ down }) => down.kind === 'codeDown'));
+  for (const { dom, down, up, copy, effect: what } of KEYS) {
+    const name = `${dom.key} at ${dom.code}`;
+    assert.deepEqual(sends('keydown', { ...dom, repeat: false }), [down, copy && { kind: 'keyDown', ...copy }], name);
+    assert.deepEqual(sends('keyup', dom), [up, null], name);
+    await startGame(game);
+    clickCity(EMPTY_CITY);
+    await until('panel', frame);
+    await wait(30);
+    // Rust passes on the game keys (`down` with all the fields) and the copy.
+    const { calls, inputs } = await effect(() => {
+      const heard = copy ?? (what === 'close' ? { key: down.key, code: down.code, repeat: down.repeat } : null);
+      if (heard) emit('map3d://key', heard);
+    });
+    assert.deepEqual(calls, what === 'city' ? ['get_city_panel'] : [], name);
+    assert.deepEqual(inputs.map((i) => i.kind), { city: ['saveFocus', 'focusHex'], close: ['restoreFocus'] }[what] ?? [], name);
+    assert.equal(frame() === null, what === 'close', name);
+    if (frame()) assert.equal($('.civ-v-w3-city-name').textContent, what === 'city' ? 'Ostia' : rome.name, name);
+  }
+});
+
 test('an answer that comes late opens and changes nothing', async () => {
   // Closed, or replaced by a load, before the city was read.
   for (const [name, change] of [
@@ -491,7 +555,10 @@ test('Space switches no army under the panel; a selected unit is dropped; the la
     return wait(30);
   };
   await choose('en');
-  assert.ok(panelValues(W.document).some(([, text]) => text === 'no data'));
+  for (const tab of tabs().keys()) {
+    tabs()[tab].click();
+    assert.ok(panelValues(W.document).some(([, text]) => text === 'no data'));
+  }
   await choose('pl');
   press('Escape');
   await wait(20);

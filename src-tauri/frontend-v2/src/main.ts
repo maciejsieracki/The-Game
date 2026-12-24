@@ -378,11 +378,18 @@ async function boot(): Promise<void> {
   listenMapPress({ transport: tauriTransport, sessionGeneration: () => activeGeneration, panels: focusPanels });
   // Orders given in the 3D window refresh the view in place.
   let refreshSession: (state: SessionState, rendered: RenderSessionSnapshot) => void = () => {};
+  /** The shown state is newer than the open city panel. */
+  let cityPanelDue = false;
   const mapState = createMapStateRefresh({
     transport: tauriTransport,
     sessionGeneration: () => activeGeneration,
     isBusy: () => foundFirstCity.busy || saveLoad.busy || endTurn.busy,
     refresh: () => focusPanels.refresh((state, rendered) => refreshSession(state, rendered)),
+    // A march and the selection dropped by the panel arrive as two events: the panel is read once, after the last one.
+    settled: () => {
+      if (cityPanelDue) cityPanelHost.refresh();
+      cityPanelDue = false;
+    },
   });
   // Settings section of the current session view; its open state survives a rebuild of the view.
   let sessionSettings: HTMLDetailsElement | null = null;
@@ -578,7 +585,7 @@ async function boot(): Promise<void> {
       state = nextState;
       rendered = nextRendered;
       shownFrame = rendered;
-      cityPanelHost.refresh();
+      cityPanelDue = true;
       const availability = foundFirstCityAvailability(state);
       if (availability.available !== foundAvailability.available) {
         foundAvailability = availability;
