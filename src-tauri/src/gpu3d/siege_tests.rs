@@ -1010,6 +1010,125 @@ fn speed_key_changes_the_engine_and_the_playback() {
     w.assert_map_is_back();
 }
 
+/// Whether the bars of the units on the field have the rotation of
+/// `lookAt(eye)`: +Z at the eye, +X level, +Y up. Written from the definition,
+/// without the code that turns them. Returns the bars off the field.
+fn bars_face_the_camera(w: &mut Window, what: &str) -> Vec<(String, [f64; 4])> {
+    let a = w.active();
+    let eye = a.scene.field.camera.position;
+    let nodes = &a.scene.field.field.scene.nodes;
+    let mut off = Vec::new();
+    for u in a.scene.atk.iter().chain(&a.scene.def) {
+        let bars = &nodes[u.bars.group];
+        let (p, q) = (bars.position, bars.quaternion);
+        if u.removed {
+            off.push((u.spawn.id.clone(), [q.x, q.y, q.z, q.w]));
+            continue;
+        }
+        let to_eye = [eye.x - p.x, eye.y - p.y, eye.z - p.z];
+        let len = to_eye.iter().map(|c| c * c).sum::<f64>().sqrt();
+        let forward = [
+            2.0 * (q.x * q.z + q.w * q.y),
+            2.0 * (q.y * q.z - q.w * q.x),
+            1.0 - 2.0 * (q.x * q.x + q.y * q.y),
+        ];
+        for (f, e) in forward.iter().zip(to_eye) {
+            assert!((f - e / len).abs() < 1e-9, "{what}: unit {}", u.spawn.id);
+        }
+        let right_y = 2.0 * (q.x * q.y + q.w * q.z);
+        let up_y = 1.0 - 2.0 * (q.x * q.x + q.z * q.z);
+        assert!(right_y.abs() < 1e-9 && up_y > 0.0, "{what}: tilted");
+    }
+    off
+}
+
+/// A whole storm with the camera moving all the time: walks, lunges, climbs,
+/// deaths, a pause, a refresh of the map, the skip and the end screen. In every
+/// frame to draw the bars face the camera of that frame; the bars of a dead unit
+/// keep their last rotation (`if (!ru.dead)`, `battleScene.ts:9289`). The start,
+/// the skip and the field under the end screen are drawn to a texture, the other
+/// frames up to the scene given to the GPU (`BattleOverlay::drawn`).
+#[test]
+fn bars_face_the_camera_through_a_whole_storm() {
+    let Some(mut screen) = Screen::new() else {
+        return;
+    };
+    let mut w = Window::new(ram_and_towers());
+    w.main = MainWindow::Shows;
+    // The camera moves in steps of a fixed picture height: the size is free.
+    w.cmd(LoopCmd::Resize {
+        width: 48,
+        height: 30,
+    });
+    w.ui(START);
+    w.frame(16.0);
+    screen.picture(&mut w, "bars");
+    bars_face_the_camera(&mut w, "start");
+    for _ in 0..4 {
+        w.battle_key("v");
+    }
+    let mut gone: Vec<(String, [f64; 4])> = Vec::new();
+    let keys = ["d", "s", "+", "a", "w", "-"];
+    for i in 0..240 {
+        let key = keys[(i / 5) % keys.len()];
+        let kind = if i % 5 == 4 { "keyUp" } else { "keyDown" };
+        w.input(json!({ "kind": kind, "key": key }));
+        match i {
+            100 | 120 => w.battle_key("p"),
+            150 => w.cmd(LoopCmd::SessionChanged {
+                generation: w.generation,
+            }),
+            _ => {}
+        }
+        if w.frame(16.7) == FramePlan::Present {
+            continue;
+        }
+        assert!(test_battle(&mut w.world).drawn().is_some());
+        let now = bars_face_the_camera(&mut w, &format!("frame {i}"));
+        for old in &gone {
+            assert!(now.contains(old), "frame {i}: a dead unit turned its bars");
+        }
+        gone = now;
+        if w.last_frame().finished {
+            break;
+        }
+    }
+    let walking = w.last_frame();
+    assert!(!walking.finished, "too fast for the skip");
+    w.ui(EngineCommand::SkipSiegeBattle);
+    assert_ne!(w.frame(16.7), FramePlan::Present);
+    assert!(w.last_frame().finished);
+    screen.picture(&mut w, "bars");
+    let dead = bars_face_the_camera(&mut w, "after the skip");
+    assert!(!dead.is_empty(), "nobody fell");
+    // The field under the end screen.
+    w.input(json!({ "kind": "keyDown", "key": "d" }));
+    assert_eq!(w.frame(16.7), FramePlan::Redraw);
+    screen.picture(&mut w, "bars");
+    assert_eq!(bars_face_the_camera(&mut w, "end screen"), dead);
+    assert_eq!(w.errors, Vec::<String>::new());
+}
+
+/// CPU time of turning the bars of one drawn frame, in the biggest battle of
+/// the tests (`--ignored --nocapture`).
+#[test]
+#[ignore = "measurement"]
+fn perf_bars_to_the_camera() {
+    for (name, game) in panel_storms().into_iter().chain([("catapult", catapult())]) {
+        let mut w = Window::new(game);
+        w.ui(START);
+        w.frame(16.0);
+        let units = w.active().scene.atk.len() + w.active().scene.def.len();
+        let n = 2000;
+        let t = std::time::Instant::now();
+        for _ in 0..n {
+            std::hint::black_box(test_battle(&mut w.world).drawn());
+        }
+        let us = t.elapsed().as_secs_f64() * 1e6 / f64::from(n);
+        println!("bars {name}: {units} units, {us:.1} us per frame (CPU)");
+    }
+}
+
 /// H hides and shows the bars; a removed unit never gets its bars back.
 #[test]
 fn bars_key_toggles_the_bars_of_the_units_on_the_field() {

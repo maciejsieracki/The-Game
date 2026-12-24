@@ -1113,4 +1113,206 @@ mod tests {
             assert!(shot(&mut w) != before, "{name} is visible");
         }
     }
+
+    /// One step of `testdata/battle-bars.json`: an input, an action of the
+    /// engine or a frame.
+    #[derive(serde::Deserialize)]
+    struct BarsStep {
+        sent: Option<serde_json::Value>,
+        action: Option<serde_json::Value>,
+        frame: Option<BarsFrame>,
+    }
+
+    /// `camera.position` and the bars of every unit (position, quaternion,
+    /// 1 = on the scene) in the frame the web draws.
+    #[derive(serde::Deserialize)]
+    struct BarsFrame {
+        eye: [f64; 3],
+        bars: Vec<[f64; 8]>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct BarsCase {
+        name: String,
+        deploy: bool,
+        units: Vec<serde_json::Value>,
+        steps: Vec<BarsStep>,
+    }
+
+    impl Window {
+        fn eye(&mut self) -> [f64; 3] {
+            let eye = self.cam().position;
+            [eye.x, eye.y, eye.z]
+        }
+
+        /// The bars as in [`BarsFrame`].
+        fn bars(&mut self) -> Vec<[f64; 8]> {
+            let a = test_battle(&mut self.world).active().expect("battle");
+            let nodes = &a.scene.field.field.scene.nodes;
+            let units = a.scene.atk.iter().chain(&a.scene.def);
+            let bars = units.map(|u| {
+                let n = &nodes[u.bars.group];
+                let (p, q) = (n.position, n.quaternion);
+                let on = f64::from(u8::from(n.parent.is_some()));
+                [p.x, p.y, p.z, q.x, q.y, q.z, q.w, on]
+            });
+            bars.collect()
+        }
+    }
+
+    fn same(a: &[f64], b: &[f64]) -> bool {
+        a.len() == b.len() && a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-9)
+    }
+
+    /// The frames of the window next to the frames of the web: the frame loop
+    /// of the pin played on three.js r169 (the header of
+    /// `gen-battle-bars.cjs`). A frame the loop wants drawn goes through what
+    /// [`World::render`] draws: in every case the first two of them (the opened
+    /// battle and the first change) really to a texture, which is slow here,
+    /// the others up to the scene given to the GPU
+    /// ([`BattleOverlay::drawn`]). Any other frame draws nothing and must
+    /// agree with the web as it is.
+    ///
+    /// A walk starts one frame later on the web screen (its first step comes
+    /// after `renderer.render`), so the bars of a walking unit are compared as
+    /// a list of poses, all the others frame by frame.
+    #[test]
+    fn bars_of_every_drawn_frame_face_the_camera_like_the_web() {
+        use super::super::present::{WindowFrame, TEST_WINDOW_USAGES};
+        use super::super::runtime::test_render;
+        use civ_renderer::gpu::{wgpu, GpuContext};
+        const WALKER: usize = 1;
+        // 64 frames per second: whole numbers of the clock, as in the fixture.
+        const DT: f64 = 1.0 / 64.0;
+
+        let ctx = match GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err) => {
+                eprintln!("SKIPPED [gpu3d battle bars]: {err}");
+                return;
+            }
+        };
+        let format = wgpu::TextureFormat::Rgba8Unorm;
+        let mut out = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+        let cases: Vec<BarsCase> =
+            serde_json::from_str(include_str!("testdata/battle-bars.json")).expect("fixture");
+        let (mut drawn, mut still) = (0, 0);
+        for case in cases {
+            let mut dto = battle_dto(case.deploy, "atk");
+            dto.setup.units = case
+                .units
+                .iter()
+                .map(|u| {
+                    let mut unit = serde_json::json!({
+                        "category": "Piechota", "modelName": "Wojownik", "ownerColor": 0x00c0_3030,
+                        "facing": 1, "onWallWalkway": false, "hp": 10.0, "maxHp": 10.0,
+                        "morale": 10.0, "moraleMax": 10.0, "ammoLeft": 0.0, "ammoMax": 0.0
+                    });
+                    for (key, value) in u.as_object().expect("unit") {
+                        unit[key] = value.clone();
+                    }
+                    serde_json::from_value(unit).expect("unit dto")
+                })
+                .collect();
+            let mut w = Window::new();
+            w.battle(Some(&dto));
+            let walks = case.name == "walk";
+            let mut poses = Vec::<[f64; 8]>::new();
+            let mut web_poses = Vec::<[f64; 8]>::new();
+            let mut drawn_here = 0;
+            for (i, step) in case.steps.iter().enumerate() {
+                let what = format!("{} {i}", case.name);
+                if let Some(sent) = &step.sent {
+                    w.send(sent);
+                }
+                if let Some(action) = &step.action {
+                    let action = serde_json::from_value(action.clone()).expect("action");
+                    let battle = test_battle(&mut w.world);
+                    battle.push_actions(&[action]).expect("push");
+                }
+                let Some(web) = &step.frame else {
+                    continue;
+                };
+                // The frame that opens a battle is drawn after the map refresh.
+                if w.frame_dt(DT, true) == FramePlan::Redraw || drawn_here == 0 {
+                    if drawn_here < 2 {
+                        test_render(&mut w.world, &ctx, (32, 20), &mut out, &w.rig);
+                    } else {
+                        assert!(test_battle(&mut w.world).drawn().is_some());
+                    }
+                    drawn_here += 1;
+                } else {
+                    still += 1;
+                }
+                assert!(same(&w.eye(), &web.eye), "{what}: camera");
+                let bars = w.bars();
+                assert_eq!(bars.len(), web.bars.len(), "{what}");
+                for (k, (got, web)) in bars.iter().zip(&web.bars).enumerate() {
+                    if walks && k == WALKER {
+                        for (list, pose) in [(&mut poses, *got), (&mut web_poses, *web)] {
+                            if !list.last().is_some_and(|last| same(last, &pose)) {
+                                list.push(pose);
+                            }
+                        }
+                    } else {
+                        assert!(same(got, web), "{what} unit {k}: {got:?} != {web:?}");
+                    }
+                }
+            }
+            assert_eq!(poses.len(), web_poses.len(), "{}", case.name);
+            for (k, (got, web)) in poses.iter().zip(&web_poses).enumerate() {
+                assert!(same(got, web), "walk {k}: {got:?} != {web:?}");
+            }
+            assert!(!walks || poses.len() > 30, "{}", poses.len());
+            drawn += drawn_here;
+        }
+        assert!(drawn > 100 && still > 20, "{drawn} drawn, {still} not");
+    }
+
+    /// The bars are turned before the picture is drawn, not after it: the same
+    /// frame drawn again is the same picture, near the units where the bars
+    /// cover many pixels.
+    #[test]
+    fn the_first_picture_after_a_move_has_the_turned_bars() {
+        let ctx = match civ_renderer::gpu::GpuContext::new_headless() {
+            Ok(ctx) => ctx,
+            Err(err) => {
+                eprintln!("SKIPPED [gpu3d battle bars]: {err}");
+                return;
+            }
+        };
+        let mut dto = battle_dto(false, "atk");
+        let unit = serde_json::json!([{
+            "id": 1, "side": "atk", "col": 33, "row": 77,
+            "category": "Piechota", "modelName": "Wojownik", "ownerColor": 0x00c0_3030,
+            "facing": 1, "onWallWalkway": false, "hp": 10.0, "maxHp": 10.0,
+            "morale": 10.0, "moraleMax": 10.0, "ammoLeft": null, "ammoMax": null
+        }]);
+        dto.setup.units = serde_json::from_value(unit).expect("unit");
+        let mut w = Window::new();
+        w.battle(Some(&dto));
+        for _ in 0..30 {
+            w.down("+");
+        }
+        for _ in 0..80 {
+            w.frame();
+        }
+        close(w.cam().dist, DIST_MIN);
+        let shot = |w: &mut Window| {
+            let battle = test_battle(&mut w.world);
+            let image = battle.render(&ctx, 320, 200).expect("battle");
+            image.expect("render").data
+        };
+        let start = shot(&mut w);
+        assert!(shot(&mut w) == start, "the opened battle");
+        w.down("d");
+        for _ in 0..6 {
+            w.frame();
+        }
+        let before = w.bars();
+        let moved = shot(&mut w);
+        assert!(!same(&before[0], &w.bars()[0]), "the bars stand still");
+        assert!(moved != start);
+        assert!(shot(&mut w) == moved, "the bars turn after the picture");
+    }
 }
