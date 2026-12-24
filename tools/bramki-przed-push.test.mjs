@@ -727,3 +727,49 @@ test('usage: an unknown option exits 2 with a message', () => {
   assert.equal(run.status, 2);
   assert.ok(run.stderr.includes('nieznana opcja'));
 });
+
+// B7: the local i18n gate passes the same mode, fallback and work-branch candidates as the CI lint step.
+// Only the base differs by design (the local base is the merge-base with the wip tip; see the map).
+function flagsOf(tokens) {
+  const flags = new Map();
+  for (let i = 0; i < tokens.length; i += 1) {
+    if (!tokens[i].startsWith('--')) {
+      continue;
+    }
+    const value = tokens[i + 1] ?? '';
+    flags.set(tokens[i], [...(flags.get(tokens[i]) ?? []), value]);
+    i += 1;
+  }
+  return flags;
+}
+
+test('B7: the local i18n gate has the same mode, fallback and work-branch candidates as the CI lint step', () => {
+  const ci = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'code-language.yml'), 'utf8');
+  const start = ci.indexOf('node tools/i18n/check-new-code-en.mjs');
+  assert.ok(start >= 0, 'code-language.yml runs tools/i18n/check-new-code-en.mjs');
+  const lines = ci.slice(start).split('\n');
+  const command = [];
+  for (const line of lines) {
+    const text = line.replace(/\\$/, '').trim();
+    command.push(text);
+    if (!line.trimEnd().endsWith('\\')) {
+      break;
+    }
+  }
+  // Tokens: single-quoted, double-quoted or bare words; "$VAR" values are kept as written.
+  const tokens = [...command.join(' ').matchAll(/'([^']*)'|"([^"]*)"|(\S+)/g)]
+    .map((m) => m[1] ?? m[2] ?? m[3]);
+  const ciFlags = flagsOf(tokens);
+  const localFlags = flagsOf(map.bramki['i18n-kod-en'].polecenia[0]);
+
+  assert.deepEqual(localFlags.get('--mode'), ciFlags.get('--mode'));
+  assert.deepEqual(localFlags.get('--base-candidate'), ciFlags.get('--base-candidate'));
+  // CI: "origin/$DEFAULT_BRANCH" with the repository default branch, which is main.
+  assert.deepEqual(ciFlags.get('--fallback-base'), ['origin/$DEFAULT_BRANCH']);
+  assert.deepEqual(localFlags.get('--fallback-base'), ['origin/main']);
+  // CI passes the pushed branch as --own-branch; a local run without it uses the current branch.
+  assert.deepEqual(ciFlags.get('--own-branch'), ['$OWN_BRANCH']);
+  assert.equal(localFlags.has('--own-branch'), false);
+  // The base is the one difference, and it is listed with its reason.
+  assert.ok((map.workflowy['code-language.yml'].rozbieznosci ?? []).some((d) => d.powod.includes('--base')));
+});

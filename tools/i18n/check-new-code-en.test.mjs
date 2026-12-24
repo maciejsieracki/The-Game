@@ -491,13 +491,39 @@ test('B6 infrastructure: a missing base object is a check failure that says it i
   assert.match(run.stderr, /^error: awaria kontroli, to nie wina kodu: base "1234567890ab.*" is not a commit in this clone/m);
 });
 
-// B5: unaccented Polish words block as well (measured: 0 of 160 sampled matches were not Polish).
+// B5: unaccented Polish words block as well; English words with the same stems do not (next two tests).
 test('B5 unaccented Polish word is a hit; an English line is not', () => {
   const repo = makeRepo();
   const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
   commit(repo, { 'tools/a.mjs': CLEAN_JS + '// brak wpisu w tabeli\n' + '// the marker is missing\n' }, 'unaccented'); // i18n-allow: test data, Polish word by design
   const json = lintJson(repo, ['--base', base]);
   assert.deepEqual(json.hits.map((hit) => [hit.line, hit.kind, hit.word]), [[2, 'comment', 'brak']]); // i18n-allow: test data, Polish word by design
+});
+
+// B5: English words that contain a Polish stem (brake, bitwise, armies, ArmIK, linearMipmapLinear) are not hits.
+test('B5 English words with a Polish stem are not hits', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, {
+    'tools/a.mjs': CLEAN_JS
+      + '// Brake power is computed per army, see the linear interpolation below.\n'
+      + 'export const brakePowerArmy = (armies) => armies * 2;\n'
+      + 'export const bitwiseMask = 0xff;\n'
+      + 'const kit = ArmIkKit;\n'
+      + 'const filter = TextureFilter.LinearMipmapLinear;\n'
+      + 'const enemy = enemy_armies.length;\n',
+  }, 'english');
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits, []);
+});
+
+// B5: Polish forms next to those exclusions still hit (the forms are in the test body).
+test('B5 Polish stems next to the English exclusions still hit', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + '// bitwy\n' + '// Obsluga armii\n' + '// brakuje wpisu\n' }, 'polish'); // i18n-allow: test data, Polish words by design
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits.map((hit) => hit.word), ['bitw', 'armi', 'brak']); // i18n-allow: test data, Polish words by design
 });
 
 // B2: comments and test names block; a dispensation marker on them is ignored.
@@ -762,6 +788,24 @@ test('R6-2 zero base: the branch being pushed is never a candidate, even when it
   assert.equal(withOwn.exitCode, 0);
   assert.equal(withOwn.mergeBase, other);
   assert.deepEqual(withOwn.hits.map((hit) => hit.file), ['tools/feature.mjs']);
+});
+
+// B7: a local run without --own-branch takes the current branch as the own branch, as CI does.
+test('B7 local run: the current branch is the own branch when no --own-branch is given', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-other']);
+  const other = commit(repo, { 'tools/other.mjs': CLEAN_JS }, 'other tip');
+  git(repo, ['checkout', '-q', '-b', 'rust-port-wip/civ3-own']);
+  commit(repo, { 'tools/own.mjs': CLEAN_JS }, 'old own tip, the branch being pushed');
+  git(repo, ['update-ref', 'refs/remotes/origin/rust-port-wip/civ3-own', 'HEAD']);
+  commit(repo, { 'tools/own2.mjs': CLEAN_JS }, 'new own commit, checked out');
+  const args = ['--base', ZERO_SHA, '--fallback-base', 'main',
+    '--base-candidate', 'refs/heads/rust-port-wip/civ3-*', '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*'];
+  const local = lintJson(repo, args);
+  assert.equal(local.mergeBase, other, 'the old remote tip of the checked-out branch is not a candidate');
+  const explicit = lintJson(repo, [...args, '--own-branch', 'rust-port-wip/civ3-own']);
+  assert.equal(explicit.mergeBase, other);
 });
 
 // R6-3: any other failure ends as one readable line with exit 2, never a stack trace.
