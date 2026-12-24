@@ -39,7 +39,6 @@ Pomiary lokalne (operator R1, 10-operator-r1.md; ta sama współdzielona maszyna
 - Build przyrostowy po zmianie układu (deps już skompilowane): real 4m00s, user 11m47s. Nie jest porównywalny z buildem od zera.
 - Czas przebudowy po edycji jednego pliku testu nie był mierzony w R1.
 - Dodanie jednego pliku testu (probe na kopii, R1): przydział po kolejności alfabetycznej (przed zmianą) zmieniał 13 plików (12 × g*.rs + README) dla nazwy na początku lub w środku alfabetu i 2 dla nazwy na końcu. Przydział po skrócie nazwy (sha256 z solą GROUP_SALT): dodanie zmienia 1 plik g*.rs; zmiana nazwy 2 pliki g*.rs; README i Cargo.toml bez zmian (R1, sekcja G1).
-- Rozmiary grup (R1, układ po wydzieleniu wolnych): 41–54 przy 571 plikach w grupach, max/min 1,317 (próg 1,6). Inna liczba grup nie była mierzona.
 
 Pomiary CI (branch rust-port-wip/civ3-claude-20261220, stan przed zmianą tematu, krok „All engine targets”; w obu jobach silnika ten krok zakończony failure; cytowane w 10-operator-r1.md):
 

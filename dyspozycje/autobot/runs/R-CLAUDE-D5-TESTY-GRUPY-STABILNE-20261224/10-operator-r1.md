@@ -88,7 +88,7 @@ G6 (pomiar lokalny przed/po):
 
 G7 (proponowane brzmienie dwóch zdań do DZIALY.md, pliku nie zmieniano):
 1. Testy silnika dzielą się na grupy `suite_gNN` po skrócie nazwy pliku, więc nowy test wystarczy dodać jako `tests/<nazwa>.rs` i uruchomić `python3 tests/suites/generate.py`; zmienia to co najwyżej jedną grupę i nie wymaga ręcznej rejestracji.
-2. Test trwający ponad 60 s solo dopisz do `SLOW_TESTS` w `tests/suites/generate.py` z pomiarem i do kroków „Slow engine targets” oraz „Clippy (slow targets)” w `.github/workflows/rust-engine.yml`, bo strażnik `suite_guard` czerwieni brak któregokolwiek z tych wpisów.
+2. Test trwający ponad 60 s solo dopisz do `SLOW_TESTS` w `tests/suites/generate.py` z pomiarem, do kroków „Slow engine targets” oraz „Clippy (slow targets)” w `.github/workflows/rust-engine.yml`, a także do poleceń `cargo test --locked --test <stem>` (bramka `engine-testy`) i `cargo clippy --locked --test <stem>` (bramka `engine-clippy`) w `tools/bramki-przed-push.map.json`; bez któregokolwiek z tych wpisów czerwieni `suite_guard` albo test K2 mapy bramek.
 
 G8: NIE WYKONANO (push i przebieg CI po pushu przez dział; poza tą rundą).
 

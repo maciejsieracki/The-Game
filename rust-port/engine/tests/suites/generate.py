@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""Generator grup testów silnika (D5 TESTY-ENGINE-BINARKI; D5 TESTY-GRUPY-STABILNE).
+"""Generator of the engine test groups (D5 TESTY-ENGINE-BINARKI; D5 TESTY-GRUPY-STABILNE).
 
-Pliki tests/*.rs ZOSTAJĄ na miejscu, bez zmian treści. Pliki bez zależności od
-stanu procesu i bez ścieżek względem korzenia crate'a trafiają jako moduły
-(`#[path]`) do kilku grup tests/suites/gNN.rs, czyli do kilku binarek zamiast
-kilkuset. Pliki niebezpieczne zostają samodzielnymi targetami: wykryte
-(`crate::`, także w plikach dołączanych przez `mod`) albo z listy MANUAL_STANDALONE.
-Wolne targety (SLOW_TESTS) są samodzielne z `test = false`: krok główny CI
-(`cargo test --all-targets`) ich nie buduje ani nie uruchamia, a osobny krok
-w rust-engine.yml uruchamia je zawsze.
+Files tests/*.rs STAY in place, with unchanged content. Files that do not depend on
+process state and do not use paths relative to the crate root are included as modules
+(`#[path]`) in several groups tests/suites/gNN.rs, i.e. several binaries instead of
+hundreds. Unsafe files stay standalone targets: detected ones (`crate::`, also in files
+loaded through `mod`) or those listed in MANUAL_STANDALONE.
+Slow targets (SLOW_TESTS) are standalone with `test = false`: the main CI step
+(`cargo test --all-targets`) neither builds nor runs them, and a separate step in
+rust-engine.yml always runs them.
 
-Przydział do grupy zależy wyłącznie od nazwy pliku (skrót sha256 z solą modulo
-GROUP_COUNT). Dodanie, usunięcie lub zmiana nazwy pliku zmienia więc najwyżej
-jedną grupę (przy zmianie nazwy: dwie) oraz README i Cargo.toml tylko wtedy, gdy
-zmienia się lista samodzielnych targetów.
+The group of a file depends only on its name (sha256 hash with a salt, modulo
+GROUP_COUNT). Adding, removing or renaming a file therefore changes at most one group
+(two for a rename), and README and Cargo.toml only when the list of standalone
+targets changes.
 
-Uruchamianie (z katalogu rust-port/engine):
-    python3 tests/suites/generate.py          # zapis: grupy, README, blok w Cargo.toml
-    python3 tests/suites/generate.py --check  # bez zapisu; kod 1 gdy pliki są nieaktualne
+Usage (from rust-port/engine):
+    python3 tests/suites/generate.py          # write: groups, README, block in Cargo.toml
+    python3 tests/suites/generate.py --check  # no write; exit code 1 when files are stale
 
-Strażnik tests/suite_guard.rs czerwieni zestaw, gdy plik nie ma rejestracji
-albo należy do dwóch kroków CI naraz.
+The guard tests/suite_guard.rs fails when a file has no registration or belongs to
+two CI steps at once.
 """
 
 import hashlib
@@ -38,11 +38,9 @@ END = "# END GENERATED TEST TARGETS"
 
 GROUP_COUNT = 12
 
-# Salt of the group hash. Candidates measured on 2026-12-24 (largest/smallest group) on the
-# layout before the slow targets were moved out of the groups (581 grouped files, all 618 files
-# minus 37 standalone): "" 1.71, "-1" 1.48, "-2" 1.29, "-3" 1.74, "-4" 1.46, "-5" 1.97. "-2" was
-# the most even one (sizes 42..54). After the move (571 grouped files, 47 standalone) the sizes
-# are 41..54, max/min 1.317 (measured in 10-operator-r1.md, section G1/G6); the limit is 1.6.
+# Salt of the group hash, chosen by measuring the largest/smallest group ratio over several
+# candidate salts (criterion G6 of the topic; measurements in 10-operator-r1.md, sections G1/G6).
+# The measurement is a one-off choice; the group sizes are not kept in this file or in the README.
 GROUP_SALT = "d5-grupy-stabilne-2"
 
 # stem -> powód pozostawienia samodzielnego targetu. Tylko przypadki, których generator nie wykrywa sam:
@@ -130,7 +128,7 @@ def standalone_reasons(stems):
     """stem -> reason: the manual list, slow targets, and files which need their own crate root (detected)."""
     for stem, (secs, _) in SLOW_TESTS.items():
         if secs < SLOW_THRESHOLD_S:
-            raise SystemExit(f"SLOW_TESTS: {stem} ma {secs} s, próg wejścia to {SLOW_THRESHOLD_S} s")
+            raise SystemExit(f"SLOW_TESTS: {stem} takes {secs} s, below the entry threshold of {SLOW_THRESHOLD_S} s")
     reasons = {}
     for stem in stems:
         source = crate_root_source(stem)
@@ -139,7 +137,7 @@ def standalone_reasons(stems):
     slow = {s: f"wolny, {secs} s solo; `test = false`, osobny krok CI: {why}" for s, (secs, why) in SLOW_TESTS.items()}
     missing = sorted((set(MANUAL_STANDALONE) | set(SLOW_TESTS)) - set(stems))
     if missing:
-        raise SystemExit(f"MANUAL_STANDALONE/SLOW_TESTS: brak plików tests/*.rs dla: {', '.join(missing)}")
+        raise SystemExit(f"MANUAL_STANDALONE/SLOW_TESTS: no tests/*.rs file for: {', '.join(missing)}")
     return {**reasons, **MANUAL_STANDALONE, **slow}
 
 
@@ -226,7 +224,6 @@ def render_readme(groups, standalone):
         "- Build przyrostowy po zmianie układu (deps już skompilowane): real 4m00s, user 11m47s. Nie jest porównywalny z buildem od zera.",
         "- Czas przebudowy po edycji jednego pliku testu nie był mierzony w R1.",
         "- Dodanie jednego pliku testu (probe na kopii, R1): przydział po kolejności alfabetycznej (przed zmianą) zmieniał 13 plików (12 × g*.rs + README) dla nazwy na początku lub w środku alfabetu i 2 dla nazwy na końcu. Przydział po skrócie nazwy (sha256 z solą GROUP_SALT): dodanie zmienia 1 plik g*.rs; zmiana nazwy 2 pliki g*.rs; README i Cargo.toml bez zmian (R1, sekcja G1).",
-        "- Rozmiary grup (R1, układ po wydzieleniu wolnych): 41–54 przy 571 plikach w grupach, max/min 1,317 (próg 1,6). Inna liczba grup nie była mierzona.",
         "",
         "Pomiary CI (branch rust-port-wip/civ3-claude-20261220, stan przed zmianą tematu, krok „All engine targets”; w obu jobach silnika ten krok zakończony failure; cytowane w 10-operator-r1.md):",
         "",
