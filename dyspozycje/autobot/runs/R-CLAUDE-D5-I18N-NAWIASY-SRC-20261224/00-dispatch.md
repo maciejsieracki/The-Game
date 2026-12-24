@@ -41,3 +41,13 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU D5 — RUNDA 2 (24.12, rozstrzygnięcia techniczne po Obronie r1)
+
+1. Kopie pinu (powerOverlayHud.ts, cityCaptureNotice.ts, armyMergePanel.ts): zmiana tekstu na jeden klucz zostaje. Nie usuwaj plików spod kontroli: przenieś je z kopii bajtowych do mechanizmu, który dopuszcza opisane różnice linia po linii (tools/repin-ui3-manifest.json, klasa tekst_i18n z uzasadnieniem, jak inne pliki portu). Reszta pliku ma być nadal porównywana z pinem; mutacja niezwiązanej linii w każdym z tych plików czerwieni. Samo wykreślenie wpisu dopuszczalne tylko, gdy inny weryfikator w tym samym poleceniu check porównuje cały plik; pokaż to mutacją.
+2. K-bloki k06b/k07a/k07b: zachowaj w porcie tę samą liczbę linii co w pinie (jedno wywołanie t() zapisane w dwóch liniach), żeby wystarczyły zwykłe podstawienia 1:1. Weryfikatora nie zmieniaj.
+3. Manifesty ui3 i r4: uzupełnij sha, bytes, listy i uzasadnienia dla każdej zmienionej linii; suma klas i liczniki z wyjścia weryfikatorów. Liczby przypięte w istniejących testach (M4/M8 itp.) zaktualizuj do stanu faktycznego, z krótkim powodem w raporcie.
+4. Stałe PW_EXCHANGE_TOOLTIP i RELATION_DEAL_TOOLTIP: jawne odstępstwo od N3, bez zmiany nakładki. Gracz widzi klucze dabe-exchange-tooltip i dabe-relation-tooltip w PL i EN; stałe są tylko wzorcem do porównania z webem. Dodaj przy nich komentarz (po angielsku), że nie są rysowane.
+5. Dołącz aktualny wip przed końcowym pomiarem (git merge rust-port-wip/civ3-claude-20261220 z origin); konflikty w locales/ i manifeście rozwiąż scaleniem obu zmian.
+6. Wynik końcowy: npm run check = 0, wszystkie *.test.mjs zielone, repin ui2c/3b/3c/3d różnic=0, harness:i18n i harness:i18n:mutate zielone.
+7. Tabela PL → EN zmienionych kluczy w raporcie r2 ma być pełna; dział ją przeczyta.
