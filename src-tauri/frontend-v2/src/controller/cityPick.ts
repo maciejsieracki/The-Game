@@ -85,22 +85,22 @@ export function createCityPick(deps: CityPickDeps): CityPick {
     answer({ kind: 'cityPickClosed', id, focusMap: focusMap && wasShown });
   };
 
-  /** The clicked session is still that of the engine and of this window, the units are still in the city. */
-  const holds = (
-    pick: CityPickData, state: FocusSessionState, generation: number | undefined, unitIds: readonly number[],
-  ): boolean => {
+  /** The clicked session is still that of the engine (`generation`) and of this window. */
+  const sameGame = (pick: CityPickData, generation: number | undefined): boolean => deps.canUse()
+    && generation === pick.sessionGeneration
+    && deps.sessionGeneration() === pick.sessionGeneration;
+
+  /** The unit is still the player's and in the clicked city, also the player's. */
+  const unitInCity = (pick: CityPickData, state: FocusSessionState): boolean => {
     const city = state.cities.find((c) => c.id === pick.cityId && c.ownerId === HUMAN_OWNER_ID);
-    return deps.canUse()
-      && generation === pick.sessionGeneration
-      && deps.sessionGeneration() === pick.sessionGeneration
-      && city !== undefined
-      && unitIds.every((id) => state.units.some((u) => u.id === id && u.ownerId === HUMAN_OWNER_ID
-        && u.position.x === city.position.x && u.position.y === city.position.y));
+    return city !== undefined
+      && state.units.some((u) => u.id === pick.unitId && u.ownerId === HUMAN_OWNER_ID
+        && u.position.x === city.position.x && u.position.y === city.position.y);
   };
 
   const selectUnit = async (pick: CityPickData): Promise<void> => {
     await deps.turnEnd(); // it drops the selection (`:43720`)
-    await deps.panels.selectUnitIf(pick.unitId, (state, generation) => holds(pick, state, generation, [pick.unitId]));
+    await deps.panels.selectUnitIf(pick.unitId, (state, generation) => sameGame(pick, generation) && unitInCity(pick, state));
   };
 
   const open = async (pick: CityPickData): Promise<void> => {
@@ -113,7 +113,9 @@ export function createCityPick(deps: CityPickDeps): CityPick {
       read = await deps.panels.readState();
       if (current !== pick) return;
     } while (deps.turnEnd());
-    if (!read || !holds(pick, read.state, read.sessionGeneration, pick.unitIds)) {
+    // Only the game is checked: the web shows the window at once, so a unit or a city lost since the click, in a turn
+    // that ended meanwhile, does not take it away. `selectUnit` checks the unit.
+    if (!read || !sameGame(pick, read.sessionGeneration)) {
       close(false);
       return;
     }

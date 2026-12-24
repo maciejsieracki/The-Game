@@ -45,9 +45,10 @@ const catalog = {
 };
 
 const CITY = { x: 1, y: 1 };
-/** Fake Rust. `log` = changes of the engine state; `answers` = what `main` sent about the choice. */
+/** Fake Rust. `log` = changes of the engine state; `answers` = what `main` sent about the choice; `pans` = pan keys that
+ * reached the camera, with the window that sent them. */
 const rust = {
-  generation: 0, turn: 1, selected: null, units: [], city: null, pick: 0, open: 0, log: [], answers: [], hold: {},
+  generation: 0, turn: 1, selected: null, units: [], city: null, pick: 0, open: 0, log: [], answers: [], pans: [], hold: {},
   refuse: null, listeners: new Map(),
 };
 const newUnits = () => [1, 2].map((id) => ({ id, ownerId: 1, position: { ...CITY }, movement: id === 1 ? 3 : 2, movementMax: 3 }));
@@ -115,6 +116,8 @@ function mapClick() {
 }
 let sentByMap = [];
 function windowInput(sender, input) {
+  // The copy of an arrow (it has a `code`) goes back to `main`, not to the camera: `window_keys.rs`.
+  if (input.kind === 'keyDown' && !(sender === 'map3d' && 'code' in input)) rust.pans.push(`${sender} ${input.key}`);
   if (sender === 'main') {
     if (!input.kind.startsWith('cityPick')) return;
     rust.answers.push(input);
@@ -288,13 +291,16 @@ for (const [label, win] of [['3D window', map], ['main', W]]) {
     }
   });
 
-  test(`${label}: arrows go from tile to tile`, async () => {
+  test(`${label}: arrows go from tile to tile and pan the map once, from the window of the key`, async () => {
     await startAndAsk();
-    const order = ['ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowLeft'].map((key) => {
+    const arrows = ['ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowLeft'];
+    rust.pans = [];
+    const order = arrows.map((key) => {
       press(win, key);
       return W.document.activeElement.dataset.act;
     });
     assert.deepEqual(order, ['unit', 'cancel', 'city', 'cancel', 'unit', 'city']);
+    assert.deepEqual(rust.pans, arrows.map((key) => `${win === map ? 'map3d' : 'main'} ${key}`));
     W.document.activeElement.blur(); // a click beside the tiles
     press(win, 'ArrowLeft');
     assert.equal(W.document.activeElement, button('city'), 'cityUnitPick.ts:257');
@@ -402,9 +408,6 @@ test('a load closes the choice; a click of the old session never opens or select
 test('the click is checked against the engine before the choice opens', async () => {
   for (const change of [
     () => { rust.generation += 1; },
-    () => { rust.units[0].position = { x: 2, y: 1 }; },
-    () => { rust.units.pop(); },
-    () => { rust.city.ownerId = 2; },
     () => { rust.refuse = 'get_state'; },
   ]) {
     await startGame();
@@ -462,6 +465,30 @@ test('N before the choice is on the screen, a click while a turn is ending: the 
       assert.ok(dialog());
       assert.deepEqual((await effect(() => press(map, '2', 'Digit2'))).log, ['select 2']);
     }
+  }
+});
+
+// Web: the window is on the screen before the turn takes the units or the city.
+test('N before the choice is on the screen: a unit or the city lost in that turn leaves the choice of the click', async () => {
+  for (const [change, log] of [
+    [() => { rust.units[0].position = { x: 2, y: 1 }; }, ['select 2']],
+    [() => { rust.units.shift(); }, ['select 2']],
+    [() => { rust.units[1].position = { x: 2, y: 1 }; }, []],
+    [() => { rust.units.pop(); }, []],
+    [() => { rust.city.ownerId = 2; }, []],
+  ]) {
+    await startGame();
+    const got = await effect(async () => {
+      const finish = holdAnswer('advance_turn');
+      clickMap();
+      press(map, 'n', 'KeyN');
+      await wait(20);
+      change();
+      finish();
+    });
+    assert.deepEqual(got, { log: ['turn'], answers: [shownAnswer()] }, String(change));
+    assert.match(button('unit').textContent, /Armia — 2 jednostki/);
+    assert.deepEqual(await effect(() => press(map, '2', 'Digit2')), { log, answers: [closedAnswer()] }, String(change));
   }
 });
 
