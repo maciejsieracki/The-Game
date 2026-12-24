@@ -18,6 +18,7 @@ city-panel-why-split = Silnik nie ma jeszcze rozkazu zmiany tego podziału.
 city-panel-why-rations = Silnik nie ma jeszcze rozkazu zmiany racji.
 city-panel-why-fields = Silnik nie ma jeszcze przydziału pól wokół miasta.
 city-panel-why-capital = Silnik nie ma jeszcze rozkazu przeniesienia stolicy.
+city-panel-why-garrison = Silnik nie podał pełnej listy jednostek w mieście.
 city-panel-in-production = W produkcji
 city-panel-build = Buduj
 city-panel-buy = Kup

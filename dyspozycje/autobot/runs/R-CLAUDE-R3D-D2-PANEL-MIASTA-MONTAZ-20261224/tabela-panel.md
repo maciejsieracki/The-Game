@@ -64,7 +64,7 @@ Każda wartość ma w DOM atrybut `data-source`: `engine:<pole>` albo `gap:<nazw
 | zasięg roboczy (szczegóły okolicy) | `rangeRadius` (:110) |
 | budynki w mieście | `builtBuildingIds` (:111): pokazane identyfikatory, bez liczby, z dopiskiem „lista niepełna” i „brak danych” (luka `budynkiBudowa`) |
 | garnizon w zakładce Porządek | `garrisonCount` (:112) |
-| garnizon w pasku i karta z listą jednostek | ramka `render_session`: `units` na heksie miasta, bez oblegających. Jednostka bez `hpMax`: „—” zamiast paska |
+| garnizon w pasku i karta z listą jednostek | ramka `render_session`: `units` na heksie miasta, bez oblegających. Gdy choć jedna jednostka nie ma `hpMax`, nie ma całej listy ani liczby: pasek pokazuje „brak danych” (luka `jednostkiGarnizonu`), a karta „— (silnik jeszcze tego nie obsługuje)”. Dziś się to nie zdarza, silnik zawsze wysyła `hpMax` (rust-port/engine, `render_frame.rs:624`) |
 | Stolica | stan: `cities[].isCapital` |
 
 Karta garnizonu ma też stały tekst pomocy z web („+20 pkt Prawa (szac.)”, „5+ jednostek”, „≥6 mieszk.”). To opis reguły, nie wartość miasta; test porównuje go z plikami `.ftl`.
@@ -78,6 +78,7 @@ Karta garnizonu ma też stały tekst pomocy z web („+20 pkt Prawa (szac.)”, 
 | pasek i zakładka Kultura (cP:4085) | `kultura` | nowy kandydat |
 | pasek i zakładka Religia | `religia` | D3-44 |
 | Produkcja, Dostępne do budowy (cP:8688) | `kolejkaProdukcji` | D6-29 (nazwa z `city_panel.rs`) |
+| pasek: Garnizon, tylko gdy lista jednostek jest niepełna | `jednostkiGarnizonu` (nie ma w `gaps`) | dziś nie występuje |
 | Rekrutacja | `rekruci` (nie ma w `gaps`) | nowy kandydat |
 | Budynki: pełna lista, utrzymanie, poziomy | `budynkiBudowa` | D3-2, D6-29 |
 | Podział podatku, korupcja | `plonyBilans` | D3-44, D6-47/48 |

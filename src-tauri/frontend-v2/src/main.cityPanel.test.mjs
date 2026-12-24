@@ -41,6 +41,7 @@ test.after(() => { console.error = consoleError; });
 
 const frameFixture = JSON.parse(readFileSync(join(root, 'src/rendering/fixtures/render-session-full.json'), 'utf8'));
 const SIEGE_END = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/siege-end.json'), 'utf8')).scenes[0].open;
+const CITY_ATTACK = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/city-attack.json'), 'utf8'));
 const catalog = {
   civs: { cywilizacje: [] }, cityNamesPools: {}, eStartParams: {}, uiParams: UI_PARAMS,
   constants: {
@@ -88,6 +89,7 @@ function engineCommand({ requestId, contractVersion, command }) {
   else if (command.kind === 'select_unit') rust.game.state.selectedUnitId = command.unit_id;
   else if (command.kind === 'clear_selection') rust.game.state.selectedUnitId = null;
   else if (command.kind === 'get_city_panel') extra.cityPanel = panelOf(command.city_id);
+  else if (command.kind === 'start_siege_storm') assert.deepEqual(command, CITY_ATTACK.command);
   else assert.equal(command.kind, 'get_state');
   return {
     contractVersion, requestId, sessionGeneration: rust.generation,
@@ -232,6 +234,25 @@ test('"City" in the choice "city or unit?" opens the same panel, with its garris
   assert.deepEqual(shown.filter((text) => !help.includes(` = ${text}\n`)), [String(units.length)]);
 });
 
+// The engine always sends `hpMax` today; the contract allows `null`.
+test('a garrison that is not fully known reads "no data", not "empty"', async () => {
+  const game = structuredClone(CITY_WITH_UNITS.game);
+  game.frame.units[0].hpMax = null;
+  await startGame(game);
+  emit('map3d://city-panel', { kind: 'open', sessionGeneration: rust.generation, cityId: 1 });
+  await until('panel', frame);
+  assert.deepEqual([source('engine:frame.units'), source('gap:jednostkiGarnizonu')], [[], ['brak danych']]);
+  const label = $('.civ-v-garrison-label');
+  const why = 'Silnik nie podał pełnej listy jednostek w mieście.';
+  assert.deepEqual([label.title, label.getAttribute('aria-label')], [why, `Garnizon: brak danych. ${why}`]);
+  panelValues(W.document);
+  label.click();
+  const card = $('.civ-v-garrison-detail-close').closest('.detail-card');
+  assert.match(card.textContent, /— \(silnik jeszcze tego nie obsługuje\)/);
+  assert.doesNotMatch(card.textContent, /Brak garnizonu/);
+  assert.deepEqual(errors, []);
+});
+
 test('in every tab each number names its field of the engine and every gap reads "no data"', async () => {
   for (const fixture of [EMPTY_CITY, CITY_WITH_UNITS]) {
     await startGame(fixture.game);
@@ -333,6 +354,22 @@ test('other windows and other games close the panel; the camera is given back on
     assert.equal(pageHidden(), false, name);
   }
   $$('[data-battle-end-screen]').forEach((n) => n.remove());
+});
+
+test('a panel opened between the storm button and the order closes when the battle starts', async () => {
+  await startGame();
+  emit('map3d://city-attack', { ...CITY_ATTACK.event, sessionGeneration: rust.generation });
+  await until('choice', () => $('#civ-city-attack-choice [data-act="storm"]'));
+  const read = holdNext('get_state'); // the storm waits for it before the order
+  $('#civ-city-attack-choice [data-act="storm"]').click();
+  clickCity(EMPTY_CITY);
+  await until('panel', frame);
+  await wait(30);
+  assert.ok(!rust.calls.includes('start_siege_storm'), 'the order is still waiting');
+  const { calls, inputs } = await effect(read);
+  assert.deepEqual(calls, ['start_siege_storm']);
+  assert.deepEqual([frame(), inputs, pageHidden()], [null, RESTORE, false]);
+  assert.equal(mapControls().length, 2);
 });
 
 test('a new state repaints the panel in place: same tab, same scroll, one read', async () => {

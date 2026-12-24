@@ -18,6 +18,7 @@ city-panel-why-split = The engine has no order that changes this split yet.
 city-panel-why-rations = The engine has no order that changes the rations yet.
 city-panel-why-fields = The engine does not assign the fields around a city yet.
 city-panel-why-capital = The engine has no order that moves the capital yet.
+city-panel-why-garrison = The engine did not give the full list of the units in the city.
 city-panel-in-production = In production
 city-panel-build = Build
 city-panel-buy = Buy

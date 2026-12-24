@@ -17,7 +17,7 @@ import { cityPanelChipIcon, cityPanelChipIconWrap } from '../ui/cityPanel/k01a-f
 import { el } from '../ui/cityPanel/k01b-dom';
 import { ensureCityPanelStyles } from '../ui/cityPanel/k02-styles';
 import type { GameMap } from '../ui/cityPanel/k05a-fundament';
-import { daninaLabelGenitive, type City } from '../ui/cityPanel/k05b-host';
+import { cfg, daninaLabelGenitive, type City } from '../ui/cityPanel/k05b-host';
 import { getK06aState, setK06aActive, type CityK06 } from '../ui/cityPanel/k06a-fundament';
 import { clearGarrisonPanel } from '../ui/cityPanel/k06b-garnizon';
 import {
@@ -40,6 +40,7 @@ import {
 /** Values of the web panel that `GetCityPanel` does not even name in `gaps`. */
 const NOT_IN_DTO = {
   order: 'porzadek', health: 'zdrowie', wealth: 'zamoznosc', fields: 'okolica', recruits: 'rekruci',
+  garrison: 'jednostkiGarnizonu',
 } as const;
 
 type FieldOf = keyof CityPanelBridgeDto;
@@ -165,6 +166,21 @@ function topChips(mount: HTMLElement): void {
   }
 }
 
+/** Source of the garrison in the bar. The web label calls an unknown list an empty garrison. */
+function garrison(scope: HTMLElement, city: City): void {
+  const count = scope.querySelector<HTMLElement>('.civ-v-garrison-count')!;
+  if (cfg.getUnitsAt?.(city.q, city.r) !== undefined) {
+    count.dataset.source = 'engine:frame.units';
+    return;
+  }
+  const why = t('city-panel-why-garrison');
+  const label = scope.querySelector<HTMLElement>('.civ-v-garrison-label')!;
+  label.title = why;
+  label.setAttribute('aria-label', `${t('k06b-garnizon-garnizon')}: ${t('city-panel-no-data')}. ${why}`);
+  count.textContent = t('city-panel-no-data');
+  count.dataset.source = `gap:${NOT_IN_DTO.garrison}`;
+}
+
 function topBar(mount: HTMLElement, city: City, dto: CityPanelBridgeDto, map: GameMap, onClose?: () => void): void {
   mount.innerHTML = '';
   const scope = el('div', 'civ-cs civ-ux-panel-scope');
@@ -174,8 +190,7 @@ function topBar(mount: HTMLElement, city: City, dto: CityPanelBridgeDto, map: Ga
   const population = scope.querySelector<HTMLElement>('.civ-v-w3-city-pop')!;
   fromEngine(population, 'population');
   if (dto.gaps.includes(GAP_POPULACJA_W_TURZE)) population.title = t('city-panel-population-state');
-  // The units of `cfg.getUnitsAt` come from the frame of the engine.
-  scope.querySelectorAll<HTMLElement>('.civ-v-garrison-count').forEach((n) => { n.dataset.source = 'engine:frame.units'; });
+  garrison(scope, city);
   if (!scope.querySelector('.civ-v-w3-capital-badge')) {
     const button = el('button', 'civ-v-w3-capital-btn');
     button.type = 'button';
