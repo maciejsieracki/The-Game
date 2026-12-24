@@ -58,7 +58,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 5. GPU-SKALOWANIE — skalowanie na GPU zamiast CPU readback przy pixel ratio < DPI. runda 2 od Obrony (runda 1 FC PASS-WITH-NOTES; konflikt z D2-28/29/34) ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d2-gpu-skalowanie-fc@a5a0757b8
 6. WYCIEK-RESIZE — bezpośredni licznik buforów po 20 zmianach rozmiaru. ✅ ZROBIONE 2026-12-24 FC PASS (runda 3) -fc rust-port-wip/claude-d2-wyciek-resize-fc@3c1869eeb
 7. FRONT-PRZELACZNIK-B — 3D domyślne, przełącznik 2D/3D w UI jak ustalono (bez natywnej próby). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-przelacznik-b-fc@85128744a
-8. BITWA-F — akcje i klatki walki z silnika do okna bitwy (po D3-BITWA-DTO, jeśli potrzebne). Zakres obejmuje też klawisze bitwy V H I P M R, Ctrl+M, Esc, spację oraz pauzę (z D2-29). ✅ ZROBIONE 2026-12-24 FC PASS (runda 2) -fc rust-port-wip/claude-d2-bitwa-f-fc@f09c07a62
+8. BITWA-F — akcje i klatki walki z silnika do okna bitwy (po D3-BITWA-DTO, jeśli potrzebne). Zakres obejmuje też klawisze bitwy V H I P M R, Ctrl+M, Esc, spację oraz pauzę (z D2-29). ▶ W TOKU 2026-12-24 05 UTC R-CLAUDE-R3D-D2-BITWA-F-20261223 (runda 3: test bridge_contract; rundy 1-2 scalone)
 9. ULEPSZENIA-BUDOWA-OKNO — modele ulepszeń w trakcie budowy i zmiana po turze w oknie (po D3-ULEPSZENIA-BUDOWA-DTO).
 10. KLAWIATURA-KAMERA — skróty klawiszowe kamery (WASD/strzałki/zoom) jak web. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-klawiatura-kamera-fc@9c61b9e45
 11. KURSOR-TRYBY — kursor nad mapą wg trybu (ruch, atak, budowa) jak web.
@@ -97,7 +97,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 44. SZTURM-PRZYCISK — [OPUS/low] po poz. 8: przycisk szturmu miasta we froncie wysyła StartSiegeStorm, 1:1 z webem (pin 07d2fbd72); dziś nikt nie wysyła tej komendy (z D2-8). ▶ W TOKU 2026-12-24 03 UTC R-CLAUDE-R3D-D2-SZTURM-PRZYCISK-20261224
 45. BITWA-PANELE — [OPUS/low] po poz. 8: panele HTML bitwy jak web (statystyki oddziałów, ekran końca, łup), 1:1 z webem (pin 07d2fbd72) (z D2-8). ▶ W TOKU 2026-12-24 04 UTC R-CLAUDE-R3D-D2-BITWA-PANELE-20261224
 46. WYBOR-MIASTO-JEDNOSTKA-PARYTET — [OPUS/low] okno wyboru „miasto czy jednostka” zamyka się na końcu tury tylko wtedy, gdy robi to web, a Spacja z okna 3D przy otwartym wyborze działa jak w webie (z D2-43, uwagi 2 i 3). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-wybor-parytet-fc@b6c86b085
-47. ARMIA-LISTA-ZAMKNIECIE — [OPUS/low] klik w mapę okna 3D zamyka listę armii w oknie main jak w webie (pin 07d2fbd72, gra/src/main.ts:32478 i :7264); samo odświeżenie stanu jej nie zamyka (z D2-30, uwaga 2). ▶ W TOKU 2026-12-24 04 UTC R-CLAUDE-R3D-D2-ARMIA-LISTA-ZAMKNIECIE-20261224 (runda 2, baza z D2-8)
+47. ARMIA-LISTA-ZAMKNIECIE — [OPUS/low] klik w mapę okna 3D zamyka listę armii w oknie main jak w webie (pin 07d2fbd72, gra/src/main.ts:32478 i :7264); samo odświeżenie stanu jej nie zamyka (z D2-30, uwaga 2). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (runda 2) -fc rust-port-wip/claude-d2-armia-lista-fc@f2db4031e
 48. MAIN-POZYCJA-PO-DOJSCIU — [OPUS/low] minimapa i panele main pokazują nowe pole jednostki dopiero po dojściu figurki w oknie 3D, jak w webie (z D2-30, uwaga 3).
 49. ZLOZA-UKRYTE-Z-RAMKI — [OPUS/low] po D3-24 r2 na wip, przed D3-30: map_object_rules w gpu3d/scene.rs nie liczy samo ukrytych złóż (zloze_hidden z epoki patrzącego), tylko bierze pole zloze_ukryte z ramki, jak web (z uwag FC D3-8).
 
