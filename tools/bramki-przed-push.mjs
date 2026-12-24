@@ -398,9 +398,15 @@ export function runGate(gate, ctx) {
     if (run.error) {
       return { status: 'NIE SPRAWDZONO', powod: `nie uruchomiono ${argv[0]} (${run.error.code})`, ...total };
     }
-    // Exit 127 is the shell's "command not found": the tool is missing, the gate was not checked.
+    // Exit 127 is either the shell's "command not found" (the program is missing) or a program run
+    // inside the command (e.g. a tool called by an npm script) that exited 127. Both leave the gate
+    // NOT CHECKED; only the message differs, so the reader knows where to look.
     if (run.code === 127) {
-      return { status: 'NIE SPRAWDZONO', powod: `brak polecenia ${argv[0]} (kod 127)`, ...total };
+      const missing = missingTools([argv[0]]).length > 0;
+      const powod = missing
+        ? `brak polecenia ${argv[0]} (kod 127)`
+        : `kod 127 od programu uruchomionego przez ${argv[0]} (program istnieje; sprawdz wynik recznie)`;
+      return { status: 'NIE SPRAWDZONO', powod, ...total };
     }
     if (run.code !== 0) {
       return {

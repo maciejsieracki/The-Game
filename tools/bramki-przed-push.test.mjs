@@ -232,6 +232,14 @@ test('runner: a program that does not exist (exit 127) is not checked, never red
   assert.equal(noProgram.polecenie, undefined);
 });
 
+test('runner: exit 127 from a program that exists is not checked, with a reason that says so', () => {
+  const ctx = { root: REPO_ROOT, baseSha: 'HEAD', cargoTarget: () => '/unused' };
+  const inner = runGate({ polecenia: [[process.execPath, '-e', 'process.exit(127)']] }, ctx);
+  assert.equal(inner.status, 'NIE SPRAWDZONO', JSON.stringify(inner));
+  assert.ok(inner.powod.includes('kod 127'), inner.powod);
+  assert.ok(!inner.powod.includes('brak polecenia'), inner.powod);
+});
+
 test('runner: exit status decides red and green; base placeholder is replaced', () => {
   const ctx = { root: REPO_ROOT, baseSha: 'abc123', cargoTarget: () => '/unused' };
   const green = runGate({ polecenia: [[process.execPath, '-e', 'process.exit(0)']] }, ctx);
@@ -292,15 +300,44 @@ test('map: each workflow has local gates that exist, or a reason for CI-only wor
   }
 });
 
-test('map: every path of every workflow selects at least one gate (K2)', () => {
+// Every path of a workflow with local gates must select one of THAT workflow's local gates. A gate
+// of another workflow, or the general "git diff --check", does not count. A path that cannot be
+// covered locally is allowed only as an explicit exception ("wyjatki" with a reason), and an
+// exception that is no longer needed (the path is covered now) fails the test as stale.
+test('map: every path of every workflow selects one of its local gates, or is an explicit exception (K2)', () => {
   for (const file of realWorkflowFiles) {
+    const entry = map.workflowy[file];
+    const local = new Set(entry.lokalne ?? []);
+    if (local.size === 0) {
+      continue; // CI-only workflow: its tylkoCI reason is checked by the test above.
+    }
     const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', file), 'utf8');
-    for (const glob of parseWorkflowPaths(text)) {
+    const globs = parseWorkflowPaths(text);
+    const exceptions = entry.wyjatki ?? { powod: '', sciezki: [] };
+    if (exceptions.sciezki.length > 0) {
+      assert.ok(String(exceptions.powod ?? '').trim() !== '', `${file}: exceptions have no reason`);
+    }
+    for (const excepted of exceptions.sciezki) {
+      assert.ok(globs.includes(excepted), `${file}: exception ${excepted} is not a path of this workflow`);
+    }
+    for (const glob of globs) {
       const sample = sampleFromGlob(glob);
       const plan = planGates([sample], map, realGraph);
-      assert.ok(plan.gates.length > 0, `${file}: path ${glob} (sample ${sample}) selects no gate`);
+      const covered = plan.gates.some((gate) => local.has(gate.nazwa));
+      if (exceptions.sciezki.includes(glob)) {
+        assert.ok(!covered, `${file}: path ${glob} is covered locally now, remove the stale exception`);
+      } else {
+        assert.ok(covered, `${file}: path ${glob} (sample ${sample}) selects no local gate of this workflow`);
+      }
     }
   }
+});
+
+test('K2: a change of src-tauri/tauri.conf.json plans bridge-contract-cjs as a long gate (real map)', () => {
+  const plan = planGates(['src-tauri/tauri.conf.json'], map, realGraph);
+  const gate = plan.gates.find((g) => g.nazwa === 'bridge-contract-cjs');
+  assert.ok(gate, `bridge-contract-cjs missing in ${plan.gates.map((g) => g.nazwa).join(',')}`);
+  assert.equal(gate.szybka, false, 'bridge-contract-cjs is long: listed as NOT RUN, not run by default');
 });
 
 test('map: every Cargo.toml crate of the repo has a crate entry and existing gates', () => {
@@ -366,12 +403,16 @@ test('K4: a change in rust-port/engine/src selects the gates of its real depende
   assert.ok(client.powody.some((p) => p.includes('zalezy od rust-port/engine')));
 });
 
-test('K5: a Rust file of a crate with an empty gate list is reported as without code gate (real map)', () => {
+test('K5: a Rust file of a crate with an empty gate list gets no crate gate and a note (real map)', () => {
+  // engine_inputs has no crate gate of its own. Its only code gate is the path gate of
+  // bridge-contract.yml: rust-port/renderer/** triggers that workflow in CI for every file below it.
+  // The unit test "crate with an empty gate list" covers the bezBramki report itself.
   const file = 'rust-port/renderer/tools/web_compare/engine_inputs/src/main.rs';
   const plan = planGates([file], map, realGraph);
-  assert.deepEqual(plan.bezBramki, [file]);
   assert.ok(plan.notes.some((n) => n.startsWith('crate rust-port/renderer/tools/web_compare/engine_inputs bez bramki kodowej: ')), plan.notes.join(' | '));
-  assert.ok(!plan.gates.some((g) => g.nazwa === 'engine-clippy'));
+  const crateGates = ['engine-clippy', 'engine-testy', 'renderer-clippy', 'renderer-testy', 'bridge-contract-engine'];
+  assert.ok(!plan.gates.some((g) => crateGates.includes(g.nazwa)), plan.gates.map((g) => g.nazwa).join(','));
+  assert.deepEqual(plan.gates.filter((g) => !g.szybka).map((g) => g.nazwa), ['bridge-contract-cjs']);
 });
 
 test('K2: every single-file node --test step of a workflow is a local gate of that workflow', () => {

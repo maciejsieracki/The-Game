@@ -219,6 +219,35 @@
       "bramki": ["bridge-contract-cjs"]
     },
     {
+      "opis": "bridge-contract.yml uruchamia kontrakt mostu w JS dla tych sciezek (dlugi; CI robi to samo)",
+      "wzorce": [
+        "src-tauri/**",
+        "rust-port/engine/**",
+        "rust-port/view-model/**",
+        "rust-port/client/**",
+        "rust-port/renderer/**",
+        "rust-port/i18n/**",
+        "locales/**"
+      ],
+      "bramki": ["bridge-contract-cjs"]
+    },
+    {
+      "opis": "frontend-v2.yml: dane testow i ui-params czytane przez harness i typecheck frontendu v2",
+      "wzorce": [
+        "src-tauri/src/gpu3d/testdata/ui-focus.json",
+        "src-tauri/src/gpu3d/testdata/main-keys.json",
+        "src-tauri/src/gpu3d/testdata/map3d-input.json",
+        "rust-port/engine/data/ui-params.json",
+        "rust-port/engine/data/terrain-improvements.json"
+      ],
+      "bramki": ["frontend-v2-typecheck"]
+    },
+    {
+      "opis": "rust-engine.yml: zmiana i18n uruchamia job silnika (testy i clippy) obok joba civ-i18n",
+      "wzorce": ["rust-port/i18n/**"],
+      "bramki": ["engine-clippy", "engine-testy"]
+    },
+    {
       "opis": "locales/ jest wbudowane w i18n i w frontend (locales/** w workflow)",
       "wzorce": ["locales/**"],
       "bramki": ["i18n-testy", "frontend-v2-typecheck"]
@@ -263,7 +292,11 @@
       "lokalne": ["actionlint"]
     },
     "bridge-contract.yml": {
-      "lokalne": ["bridge-contract-engine", "bridge-contract-cjs"]
+      "lokalne": ["bridge-contract-engine", "bridge-contract-cjs"],
+      "wyjatki": {
+        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; kontrakt mostu uruchamia CI.",
+        "sciezki": [".github/workflows/bridge-contract.yml"]
+      }
     },
     "cargo-locked.yml": {
       "lokalne": ["cargo-locked"]
@@ -273,11 +306,19 @@
     },
     "frontend-v2.yml": {
       "lokalne": ["frontend-v2-typecheck"],
-      "tylkoCI": "Harness mapa-duza i newgame wymaga Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH) oraz npm ci; lokalnie nie ma gwarancji srodowiska."
+      "tylkoCI": "Harness mapa-duza i newgame wymaga Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH) oraz npm ci; lokalnie nie ma gwarancji srodowiska.",
+      "wyjatki": {
+        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; harness i typecheck uruchamia CI.",
+        "sciezki": [".github/workflows/frontend-v2.yml"]
+      }
     },
     "rust-engine.yml": {
-      "lokalne": ["engine-clippy", "engine-testy"],
-      "tylkoCI": "Job Windows (parity natywna) wymaga runnera Windows."
+      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy"],
+      "tylkoCI": "Job Windows (parity natywna) wymaga runnera Windows.",
+      "wyjatki": {
+        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; joby silnika i i18n uruchamia CI.",
+        "sciezki": [".github/workflows/rust-engine.yml"]
+      }
     },
     "rust-lint.yml": {
       "lokalne": ["view-model-clippy", "client-clippy", "src-tauri-clippy", "rust-lint-coverage"]
@@ -296,7 +337,25 @@
     },
     "tauri-windows-check.yml": {
       "lokalne": ["cargo-lock-wersje"],
-      "tylkoCI": "cargo check --locked na runnerze Windows (windows-latest); lokalnie niedostepne."
+      "tylkoCI": "cargo check --locked na runnerze Windows (windows-latest); lokalnie niedostepne.",
+      "wyjatki": {
+        "powod": "Kod i dane kompilowane tylko przez cargo check na Windows (CI); lokalnie brak bramki, sprawdza to CI.",
+        "sciezki": [
+          ".github/workflows/tauri-windows-check.yml",
+          "src-tauri/src/**",
+          "src-tauri/build.rs",
+          "src-tauri/tauri.conf.json",
+          "src-tauri/capabilities/**",
+          "rust-port/client/src/**",
+          "rust-port/engine/src/**",
+          "rust-port/engine/data/**",
+          "rust-port/renderer/src/**",
+          "rust-port/renderer/assets/**",
+          "rust-port/view-model/src/**",
+          "rust-port/i18n/src/**",
+          "locales/**"
+        ]
+      }
     }
   }
 }
