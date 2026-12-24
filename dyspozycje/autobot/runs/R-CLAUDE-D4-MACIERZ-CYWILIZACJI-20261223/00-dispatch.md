@@ -56,3 +56,17 @@ Baza: do gałęzi dołączono wip a062e1f0c. Weszła na nią pozycja 6 (nowe opc
 4. TABELA-LIMITOW.md: na początku najwyżej pół strony po polsku dla właściciela: ile cywilizacji i miast-państw się mieści (wariant zapas) tylko dla Malenkiego i Małego i tylko tam, gdzie miejsce ogranicza bardziej niż dzisiejsze maksimum kreatora; do tego trzy warianty zapasu z rekomendacją. Pełne tabele niżej. Popraw w raporcie zdanie, że cywilizacje nie wymagają zmiany: tabela pokazuje spadek przy 20-40% lądu, gdy są miasta-państwa.
 5. Raport rundy 2 ma osobno podać listę map (rozmiar, typ, ląd, seed), których generowanie trwało ponad 60 s, jako wejście do pozycji 15. Czy web ma ten sam czas, pozostaje NIE_ZMIERZONO, chyba że sprawdzisz na 1-2 seedach.
 Łącznie pomiar rundy 2 najwyżej 3 godziny; czego nie zmieścisz, oznacz NIE_ZMIERZONO z powodem i oddaj do Evaluatora.
+
+## RUNDY 3-5 (uzupełnienie śladu, kierownik działu)
+Zakres rund 3-5 wynikał wyłącznie z ustaleń poprzednich etapów; są w raportach 17 (FC r2), 21 (FC r3) i 25 (FC r4). Osobnych kryteriów końca te rundy nie dodały.
+
+## RUNDA 6 (2026-12-24, kierownik działu)
+Limit 5 rund wyczerpany. Właściciel zgodził się w sesji działu D4 na jedną dodatkową rundę, tylko na trzy poprawki tekstu z raportu 29 (FC r5). Runda 6 jest ostatnia.
+Baza porównania: wip 4b47c471dbec5309db7a3d27bc613a7bb36d5dd3, dołączony przed rundą.
+Do zrobienia:
+1. Raport 14-operator-r2.md, linia 125: zamiast „16 i 15 seedów” prawdziwe liczby zmierzonych seedów z CSV (19 i 17 z 20).
+2. Komentarze, dokumentacja i komunikaty w tests/p6_d4_civ_capacity.rs oraz tests/p6_d4_civ_capacity_data/agregat.py po angielsku. Etykiety map z gry (np. „Mały”), nazwy plików, kolumn, zmiennych środowiskowych i statusów w danych zostają. Żadnej zmiany logiki: agregat.py ma dawać te same pliki bajt w bajt; jeśli agregat.py wypisuje tekst do TABELA-LIMITOW.md, ten tekst zostaje po polsku.
+3. TABELA-LIMITOW.md, podsumowanie (linia 9-10): przy każdej wymienionej komórce podać liczby zapasu (cywilizacje i miasta-państwa) z agregat-pomiar.csv, zgodne z pełnymi tabelami niżej.
+Poza zakresem (znane, nie są zarzutem): nity 4-6 z raportu 29 oraz kryterium 7 (niemierzalne bez zmiany kodu gry). Nowych pomiarów nie robisz i danych CSV nie zmieniasz.
+Allowlista rozszerzona o wynik generatora: rust-port/engine/Cargo.toml i rust-port/engine/tests/suites/** (tylko przez python3 tests/suites/generate.py).
+Bramki: testy p6_d4_civ_capacity (bez #[ignore]), suite_guard, porównanie wyniku agregat.py bajt w bajt, cargo fmt --check, clippy -D warnings, git diff --check. Procesy zatrzymuj wyłącznie po własnym PID zapisanym przy uruchomieniu.
