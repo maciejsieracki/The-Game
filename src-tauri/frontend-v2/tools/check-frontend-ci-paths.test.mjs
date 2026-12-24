@@ -1,12 +1,13 @@
 // Tests for the frontend-v2.yml paths guard (tools/check-frontend-ci-paths.mjs). Run: node --test tools/check-frontend-ci-paths.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
-  checkCiPaths, gitCallSpans, globToRegExp, isPinAt, loadRepoInputs, parseArgs, parseTriggerPaths, runCheck,
-  splitConcat, stringLiterals,
+  checkCiPaths, checkDynamicReads, gitCallSpans, globToRegExp, isPinAt, loadRepoInputs, parseArgs, parseTriggerPaths, runCheck,
+  scanCi, splitConcat, stringLiterals,
 } from './check-frontend-ci-paths.mjs';
 
 const WORKFLOW_PATH = '.github/workflows/frontend-v2.yml';
@@ -551,4 +552,193 @@ test('mutation (objection 2 r3): removing gra/** from the paths of the workflow 
   assert.notEqual(mutated, real);
   const result = runCheck(inputs, { workflowText: mutated });
   assert.ok(result.errors.some((e) => e.includes('read outside the paths') && e.includes('gra/')), result.errors.slice(0, 3).join('\n'));
+});
+
+// ── Objection F1 (r3): dynamic reads of the test step ─────────────────────────────────────────────────────────────────
+// Names are built without path.join (a path builder the scanner cannot evaluate here): `under` and `readText` are plain
+// helpers, and the cargo tool name is joined from parts so the literal path is not a read of this file.
+const PROBE_FILE = 'tools/check-frontend-ci-paths.probe.mjs';
+const CARGO = ['tools', 'cargo-locked-check.mjs'].join('/');
+const under = (base, rel) => `${base}/${rel}`;
+const readText = (file) => readFileSync(file, 'utf8');
+
+test('objection F1 (r3): the real workflow runs the probe in the test step and checks its log in a later step', () => {
+  const text = readText(under(loadRepoInputs().repoRoot, WORKFLOW_PATH));
+  assert.ok(text.includes(`--import=./${PROBE_FILE}`), 'the test step must load the probe');
+  assert.ok(text.includes('CI_PATHS_PROBE_LOG'), 'the test step must write the probe log');
+  assert.ok(text.includes('check-frontend-ci-paths.mjs --dynamic'), 'a later step must check the probe log');
+  assert.ok(parseTriggerPaths(text).push.includes(CARGO));
+  assert.ok(parseTriggerPaths(text).pull_request.includes(CARGO));
+});
+
+test('objection F1 (r3): a probe log with a repo file outside paths is red; covered files, frontend-v2 files and paths outside the repo are not reads', () => {
+  const fx = fixtureRepo({
+    'src-tauri/frontend-v2/src/a.test.mjs': 'x\n',
+    'docs/x.md': 'doc',
+    [CARGO]: '// guard\n',
+  }, { workflowText: workflowWith(['src-tauri/frontend-v2/**', 'docs/**']) });
+  try {
+    const { feDir, repoRoot } = fx.inputs;
+    const log = [
+      under(repoRoot, 'docs/x.md'),
+      under(repoRoot, CARGO),
+      under(feDir, 'src/a.test.mjs'),
+      '/nonexistent-outside-repo/x.txt',
+      under(repoRoot, 'docs/missing.md'),
+    ].join('\n');
+    const red = checkDynamicReads(log, { feDir, repoRoot, paths: ['src-tauri/frontend-v2/**', 'docs/**'] });
+    assert.deepEqual(red.uncovered, [CARGO]);
+    assert.ok(red.errors.some((e) => e.includes(CARGO)), red.errors.join('\n'));
+    assert.deepEqual(red.absent, ['docs/missing.md'], 'a missing path is not a read');
+    const green = checkDynamicReads(log, { feDir, repoRoot, paths: ['src-tauri/frontend-v2/**', 'docs/**', CARGO] });
+    assert.deepEqual(green.errors, []);
+  } finally { fx.cleanup(); }
+});
+
+test('objection F1 (r3): a probed directory counts every file below it, and an empty probe log is red', () => {
+  const fx = fixtureRepo({
+    'src-tauri/frontend-v2/src/a.test.mjs': 'x\n',
+    'locales/en/a.ftl': 'a',
+    'locales/en/b.ftl': 'b',
+  }, { workflowText: workflowWith(['src-tauri/frontend-v2/**', 'locales/en/a.ftl']) });
+  try {
+    const { feDir, repoRoot } = fx.inputs;
+    const r = checkDynamicReads(under(repoRoot, 'locales/en'), { feDir, repoRoot, paths: ['src-tauri/frontend-v2/**', 'locales/en/a.ftl'] });
+    assert.deepEqual(r.uncovered, ['locales/en/b.ftl']);
+    const empty = checkDynamicReads('', { feDir, repoRoot, paths: ['src-tauri/frontend-v2/**'] });
+    assert.ok(empty.errors.some((e) => e.includes('no dynamic reads')), 'zero reads must be red');
+  } finally { fx.cleanup(); }
+});
+
+test('objection F1 (r3): the probe records fs probes and module loads of a child node process; a file outside paths it probes is red', () => {
+  const fx = fixtureRepo({
+    'src-tauri/frontend-v2/src/probe-target.mjs': [
+      "import { existsSync, readFileSync } from 'node:fs';",
+      "import { helper } from '../../../tools/helper.mjs';",
+      "existsSync(new URL('../../../tools/cargo-locked-check.mjs', import.meta.url));",
+      "readFileSync(new URL('../../../docs/x.md', import.meta.url), 'utf8');",
+      'console.log(helper);',
+    ].join('\n') + '\n',
+    'tools/helper.mjs': "export const helper = 'h';\n",
+    [CARGO]: '// guard\n',
+    'docs/x.md': 'doc',
+  }, { workflowText: workflowWith(['src-tauri/frontend-v2/**', 'docs/**', 'tools/helper.mjs']) });
+  try {
+    const { feDir, repoRoot } = fx.inputs;
+    const log = under(feDir, 'probe-log.txt');
+    const probe = under(loadRepoInputs().feDir, PROBE_FILE);
+    const target = under(feDir, 'src/probe-target.mjs');
+    const run = spawnSync(process.execPath, ['--import', probe, target], {
+      cwd: feDir, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '', CI_PATHS_PROBE_LOG: log },
+    });
+    assert.equal(run.status, 0, run.stderr);
+    const recorded = readText(log).split('\n').filter(Boolean);
+    assert.ok(recorded.includes(under(repoRoot, CARGO)), 'existsSync probe not recorded');
+    assert.ok(recorded.includes(under(repoRoot, 'docs/x.md')), 'readFileSync not recorded');
+    assert.ok(recorded.includes(under(repoRoot, 'tools/helper.mjs')), 'module load not recorded');
+    const red = checkDynamicReads(readText(log), { feDir, repoRoot, paths: ['src-tauri/frontend-v2/**', 'docs/**', 'tools/helper.mjs'] });
+    assert.deepEqual(red.uncovered, [CARGO]);
+    const green = checkDynamicReads(readText(log), { feDir, repoRoot, paths: ['src-tauri/frontend-v2/**', 'docs/**', 'tools/helper.mjs', CARGO] });
+    assert.deepEqual(green.errors, []);
+  } finally { fx.cleanup(); }
+});
+
+test('objection F1 (r3): a child process that reads nothing outside frontend-v2 leaves an empty probe log, which is red', () => {
+  const fx = fixtureRepo({
+    'src-tauri/frontend-v2/src/quiet.mjs': 'console.log(1);\n',
+    'docs/x.md': 'doc',
+  }, { workflowText: workflowWith(['src-tauri/frontend-v2/**']) });
+  try {
+    const { feDir, repoRoot } = fx.inputs;
+    const log = under(feDir, 'quiet-log.txt');
+    const probe = under(loadRepoInputs().feDir, PROBE_FILE);
+    const quiet = under(feDir, 'src/quiet.mjs');
+    const run = spawnSync(process.execPath, ['--import', probe, quiet], {
+      cwd: feDir, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '', CI_PATHS_PROBE_LOG: log },
+    });
+    assert.equal(run.status, 0, run.stderr);
+    const r = checkDynamicReads(readText(log), { feDir, repoRoot, paths: ['src-tauri/frontend-v2/**'] });
+    assert.ok(r.errors.some((e) => e.includes('no dynamic reads')));
+  } finally { fx.cleanup(); }
+});
+
+// ── Objection F2 (r3): unresolved process arguments and reassigned let/var ───────────────────────────────────────────
+const PROCESS_HEADER = [
+  "import { execFileSync, spawnSync } from 'node:child_process';",
+  "import { readFileSync } from 'node:fs';",
+  "import { join, resolve, dirname } from 'node:path';",
+  "import { fileURLToPath } from 'node:url';",
+  "const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');",
+].join('\n');
+const OUTSIDE_PATHS = ['src-tauri/frontend-v2/**', 'docs/**'];
+
+/** A fixture whose test file is PROCESS_HEADER plus `read`; `exceptions` lists the unresolved call texts. */
+function scanFixture(read, { paths = OUTSIDE_PATHS, exceptions } = {}) {
+  return fixtureRepo({
+    'src-tauri/frontend-v2/src/r.test.mjs': `${PROCESS_HEADER}\n${read}\n`,
+    'docs/x.md': 'doc',
+    [CARGO]: '// guard\n',
+  }, { workflowText: workflowWith(paths), exceptions: exceptions ?? { unresolved: [] } });
+}
+const listed = (call, cel) => ({
+  unresolved: [{ file: 'src-tauri/frontend-v2/src/r.test.mjs', wywolania: [{ wywolanie: call, cel, powod: 'Fixture: the value is built at run time; its read target is named in cel, as the entry requires.' }] }],
+});
+
+const SPAWN_READ = `const script = ['..', '..', 'tools', 'cargo-locked-check.mjs'].join('/'); execFileSync('node', [script]); readFileSync(join(ROOT, 'docs/x.md'));`;
+const LET_READ = `let target = 'src-tauri/frontend-v2/tools/ok.mjs'; target = ['..', '..', 'tools', 'cargo-locked-check.mjs'].join('/'); readFileSync(target, 'utf8'); readFileSync(join(ROOT, 'docs/x.md'));`;
+
+test('objection F2 (r3, case a): a name passed to a process API that the scanner cannot know is red without an entry; green with the target in paths; red when the target is outside paths', () => {
+  const none = scanFixture(SPAWN_READ);
+  try {
+    const r = runCheck(none.inputs);
+    assert.ok(r.errors.some((e) => e.includes('not resolved by the scanner') && e.endsWith(' script')), r.errors.join('\n'));
+    assert.equal(r.unresolvedCount, 1);
+  } finally { none.cleanup(); }
+  const inPaths = scanFixture(SPAWN_READ, { paths: [...OUTSIDE_PATHS, CARGO], exceptions: listed('script', CARGO) });
+  try {
+    assert.deepEqual(runCheck(inPaths.inputs).errors, []);
+  } finally { inPaths.cleanup(); }
+  const outside = scanFixture(SPAWN_READ, { exceptions: listed('script', CARGO) });
+  try {
+    const r = runCheck(outside.inputs);
+    assert.ok(r.errors.some((e) => e.includes('unresolved call reads outside paths') && e.includes(`${CARGO} is outside paths`)), r.errors.join('\n'));
+  } finally { outside.cleanup(); }
+});
+
+test('objection F2 (r3, case a): literals, process.execPath and a name with a known value are not unresolved', () => {
+  const read = "execFileSync(process.execPath, ['--version']); spawnSync('git', ['show', 'HEAD:docs/x.md']); const tool = join(ROOT, 'docs/x.md'); spawnSync(process.execPath, [tool], { cwd: ROOT }); readFileSync(join(ROOT, 'docs/x.md'));";
+  const fx = scanFixture(read);
+  try {
+    const r = runCheck(fx.inputs);
+    assert.equal(r.unresolvedCount, 0, JSON.stringify(r.scan.unresolved));
+    assert.deepEqual(r.errors, []);
+    assert.ok(r.scan.reads.has('docs/x.md'));
+  } finally { fx.cleanup(); }
+});
+
+test('objection F2 (r3, case b): a let that is assigned again has no single value: a read through it is red without an entry; green with the target in paths; red outside', () => {
+  const none = scanFixture(LET_READ);
+  try {
+    const r = runCheck(none.inputs);
+    assert.ok(r.errors.some((e) => e.includes('not resolved by the scanner') && e.endsWith(' target')), r.errors.join('\n'));
+  } finally { none.cleanup(); }
+  const inPaths = scanFixture(LET_READ, { paths: [...OUTSIDE_PATHS, CARGO], exceptions: listed('target', CARGO) });
+  try {
+    assert.deepEqual(runCheck(inPaths.inputs).errors, []);
+  } finally { inPaths.cleanup(); }
+  const outside = scanFixture(LET_READ, { exceptions: listed('target', CARGO) });
+  try {
+    const r = runCheck(outside.inputs);
+    assert.ok(r.errors.some((e) => e.includes('unresolved call reads outside paths') && e.includes(`${CARGO} is outside paths`)), r.errors.join('\n'));
+  } finally { outside.cleanup(); }
+});
+
+test('objection F2 (r3, case b): a let that is never assigned again keeps its value and is still resolved', () => {
+  const fx = scanFixture("let target = 'docs/x.md'; readFileSync(target, 'utf8');");
+  try {
+    const r = runCheck(fx.inputs);
+    assert.equal(r.unresolvedCount, 0);
+    assert.ok(r.scan.reads.has('docs/x.md'));
+    assert.deepEqual(r.errors, []);
+  } finally { fx.cleanup(); }
 });

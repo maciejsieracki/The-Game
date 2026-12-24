@@ -12,6 +12,7 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "rust-port/engine/data/**"
       - "rust-port/view-model/src/diplo_list.rs"
       - "rust-port/view-model/src/turn_events.rs"
+      - "tools/cargo-locked-check.mjs"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json"
@@ -40,6 +41,7 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "rust-port/engine/data/**"
       - "rust-port/view-model/src/diplo_list.rs"
       - "rust-port/view-model/src/turn_events.rs"
+      - "tools/cargo-locked-check.mjs"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json"
@@ -117,8 +119,14 @@ jobs:
       # Pusty wynik wyszukiwania = blad. Nowy plik testu wchodzi do CI sam. Bez przegladarki (jsdom), wiec przed Playwright.
       - name: Testy frontend-v2 (node --test, wszystkie *.test.mjs)
         shell: bash
+        env:
+          # Read probe of this step (R-CLAUDE-D5-CI-FRONTEND-SCIEZKI, F1): every node process appends the repo files it reads
+          # or probes to the log; the step below checks them against paths. The log lives in the runner temp directory.
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
+          NODE_OPTIONS: --import=./tools/check-frontend-ci-paths.probe.mjs
         run: |
           # shell: bash = bash --noprofile --norc -eo pipefail {0}: blad find (brak src/ lub tools/) przerywa krok; pusty wynik tez.
+          : > "$CI_PATHS_PROBE_LOG"
           files_list=$(find src tools -name '*.test.mjs' | sort)
           if [ -z "$files_list" ]; then
             echo "::error::Brak plikow *.test.mjs w src/ i tools/ (katalog zmieniony albo wyszukiwanie puste)"
@@ -127,6 +135,14 @@ jobs:
           mapfile -t files <<< "$files_list"
           echo "Testy: ${#files[@]} plikow"
           node --test "${files[@]}"
+
+      # Dynamic read check (F1): a repo file outside src-tauri/frontend-v2 that the tests above read and that is not in paths
+      # fails this step. It is the same set the static scan counts (tools/check-frontend-ci-paths.mjs --dynamic <log>).
+      - name: Check test reads against paths (dynamic probe log)
+        shell: bash
+        env:
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
+        run: node tools/check-frontend-ci-paths.mjs --dynamic "$CI_PATHS_PROBE_LOG"
 
       # Bramki statyczne: import-guard, kopie pinow, manifesty repin i wyjatki r4 (wymagaja pinow z kroku wyzej).
       - name: Bramki statyczne (npm run check)

@@ -97,6 +97,11 @@
           "wywolanie": "join(webDir, `${name}.ts`)",
           "cel": "tmp",
           "powod": "webDir = mkdtempSync(join(out, 'web-')) (L387): a temp copy of the web sources made by this test"
+        },
+        {
+          "wywolanie": "`${PIN}:gra/src/battle/${name}.ts`",
+          "cel": "pin",
+          "powod": "execFileSync('git', ['show', `${PIN}:gra/...`]) (pinned, L384) reads a git object of the web pin 07d2fbd72; no working-tree file is opened."
         }
       ]
     },
@@ -563,6 +568,16 @@
           "wywolanie": "file",
           "cel": "src-tauri/frontend-v2",
           "powod": "file z kolejki scanSource (check-frontend-ci-paths.mjs, pętla domknięcia): wyłącznie pliki pod feDir (enqueue sprawdza insideDir), odczyt treści tych plików."
+        },
+        {
+          "wywolanie": "path.resolve(text)",
+          "cel": "none",
+          "powod": "Normalises one line of the dynamic probe log (an absolute path string written by check-frontend-ci-paths.probe.mjs); path.resolve opens no file."
+        },
+        {
+          "wywolanie": "logPath",
+          "cel": "tmp",
+          "powod": "logPath = the argument of --dynamic: the probe log in the CI runner temp directory (RUNNER_TEMP), outside the repository; it is the input of the dynamic check."
         }
       ]
     },
@@ -588,6 +603,29 @@
           "wywolanie": "path.join(inputs.repoRoot, '.github', 'workflows')",
           "cel": ".github/workflows",
           "powod": "inputs.repoRoot is the repository root (loadRepoInputs), and .github/workflows is the directory of this guard's own workflow list; all its files are covered by paths"
+        },
+        {
+          "wywolanie": "file",
+          "cel": [
+            "tmp",
+            ".github/workflows/frontend-v2.yml"
+          ],
+          "powod": "readText(file) (F1 and F2 tests): the probe log or a fixture file under a mkdtemp directory, or the workflow file of the repo (in paths); no other file is read through it."
+        },
+        {
+          "wywolanie": "probe",
+          "cel": "src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs",
+          "powod": "probe = under(loadRepoInputs().feDir, PROBE_FILE), the probe module of this frontend, passed as --import to a child node process (inside frontend-v2, covered)."
+        },
+        {
+          "wywolanie": "target",
+          "cel": "tmp",
+          "powod": "target = under(feDir, src/probe-target.mjs): a fixture file of the mkdtemp repository, run as the child process script."
+        },
+        {
+          "wywolanie": "quiet",
+          "cel": "tmp",
+          "powod": "quiet = under(feDir, src/quiet.mjs): a fixture file of the mkdtemp repository, run as the child process script."
         }
       ]
     },
@@ -765,6 +803,11 @@
           "wywolanie": "file",
           "cel": "tmp",
           "powod": "dump(lang): file = join(dir, `${lang}.json`), dir = mkdtempSync(join(tmpdir(), \"d5-marker-test-\")) (L22); wynik runnera w katalogu tymczasowym."
+        },
+        {
+          "wywolanie": "lang",
+          "cel": "none",
+          "powod": "dump(lang): lang is 'en' or 'pl' from the test's own calls; it is passed as argv data (--lang) to the runner, and no file is named by it."
         }
       ]
     },
@@ -958,6 +1001,11 @@
           "wywolanie": "target",
           "cel": "tmp",
           "powod": "target = join(copyFront, m.file) (L279), copyFront = join(tmp, \"src-tauri/frontend-v2\") (L268): mutacja w kopii w katalogu tymczasowym."
+        },
+        {
+          "wywolanie": "...tests",
+          "cel": "tmp",
+          "powod": "spawnSync(process.execPath, ['--test', ...tests], { cwd: copyFront }) (L291-292): tests are paths under src of the temp copy copyFront (tmp/src-tauri/frontend-v2, L268)."
         }
       ]
     },
@@ -1219,6 +1267,25 @@
           "wywolanie": "join(tmpdir(), `civ-newgame-pin-${PIN}`)",
           "cel": "tmp",
           "powod": "join(tmpdir(), 'civ-newgame-pin-...'): the git archive copy of the web pin in a temp directory"
+        },
+        {
+          "wywolanie": "`git -C \"${top.stdout.trim()}\" archive ${PIN} gra/src gra/data | tar -x -C \"${stage}\"`",
+          "cel": "pin",
+          "powod": "sh -c git archive <PIN> gra/src gra/data (L39) extracts git objects of the web pin into stage (a temp dir); no working-tree file is read."
+        },
+        {
+          "wywolanie": "...out",
+          "cel": [
+            "tmp",
+            "outside",
+            "src-tauri/frontend-v2/tools/dom-harness"
+          ],
+          "powod": "out: --web-dir ensureWebDir() (temp cache), --chromium detectChromium() (browser, outside the repo), --expected EXPECTED (tools/dom-harness/expected-newgame-diffs.json, in frontend-v2)."
+        },
+        {
+          "wywolanie": "...rest",
+          "cel": "none",
+          "powod": "rest is the argv of the wrapper without --mutate and --raw; the CI step runs `npm run harness:newgame` (package.json) with no extra arguments, so no file is named in CI."
         }
       ]
     },
@@ -1891,6 +1958,11 @@
           "wywolanie": "tsv",
           "cel": "tmp",
           "powod": "rowsOf(tsv): tsv = join(dir, ...), dir = mkdtempSync(join(tmpdir(), \"d5-reach-test-\")) (L15); wynik narzędzia w katalogu tymczasowym."
+        },
+        {
+          "wywolanie": "...args",
+          "cel": "tmp",
+          "powod": "run(args): every args list is built from temp files and dirs (dir = mkdtempSync; --root copy, --klasy/--spoza none.json, --tsv under dir); the tool is TOOL in frontend-v2/tools."
         }
       ]
     },
@@ -2375,6 +2447,11 @@
           "wywolanie": "p",
           "cel": "src-tauri/frontend-v2/src",
           "powod": "p = join(dir, e) w walk (L36-40) pod src/: statSync(p) i zebranie ścieżek plików."
+        },
+        {
+          "wywolanie": "pin",
+          "cel": "pin",
+          "powod": "execFileSync('git', ['ls-tree', '-r', '--name-only', pin, 'gra/src']) (L54) lists git objects of a pin; no working-tree file is read."
         }
       ]
     },
@@ -2395,6 +2472,11 @@
           "wywolanie": "pathToFileURL(process.argv[1])",
           "cel": "none",
           "powod": "pathToFileURL(process.argv[1]) (verify-repin-r4-exclusions.mjs): porównanie ścieżki skryptu z import.meta.url, żaden plik nie jest otwierany."
+        },
+        {
+          "wywolanie": "`${pin}:${src}`",
+          "cel": "pin",
+          "powod": "execFileSync('git', ['show', `${pin}:${src}`]) (L137) reads a git object of the pin; the working tree is not read."
         }
       ]
     },
@@ -2480,6 +2562,44 @@
           "wywolanie": "cp",
           "cel": "pin",
           "powod": "cp = join(webDir, \"gra/src/ui/cityPanel.ts\") (L198), webDir = pin z --web-dir: readFileSync(cp) (L200) czyta tylko pin."
+        },
+        {
+          "wywolanie": "f.pin",
+          "cel": "pin",
+          "powod": "execFileSync('git', ['show', f.pin]) (L90, L177): f.pin is '<pin>:<path>' from the manifest; git reads the object store, not a working-tree file."
+        },
+        {
+          "wywolanie": "`${part.pin}:${f.src}`",
+          "cel": "pin",
+          "powod": "execFileSync(git show <part.pin>:<f.src>) (L112): a git object of the pin named by the manifest part; no working-tree file is read."
+        },
+        {
+          "wywolanie": "`${obj}:${srcPath}`",
+          "cel": "pin",
+          "powod": "execFileSync(git show <obj>:<srcPath>) (L145): obj and srcPath split from f.pin (manifest); a git object read, no working-tree file."
+        },
+        {
+          "wywolanie": "`${km.revFull}:${rel}`",
+          "cel": "pin",
+          "powod": "execFileSync(git show <km.revFull>:<rel>) (L218): a git object of the full revision of the k-block manifest entry; no working-tree file."
+        },
+        {
+          "wywolanie": "rev",
+          "cel": "pin",
+          "powod": "execFileSync('git', ['archive', '--format=tar', rev, 'gra/src', 'gra/data']) (L275) writes a git object of the revision into a temp dir; the revision is not a working-tree read."
+        },
+        {
+          "wywolanie": "g.script",
+          "cel": "src-tauri/frontend-v2/tools/dom-harness",
+          "powod": "g.script comes from km.contentGates of tools/repin-ui2g-kblocks-manifest.json: scripts tools/dom-harness/*.mjs of frontend-v2, covered by src-tauri/frontend-v2/**."
+        },
+        {
+          "wywolanie": "...a",
+          "cel": [
+            "pin",
+            "outside"
+          ],
+          "powod": "a = g.args with {WEB} and {PIN} replaced: web and pin are git archives in temp dirs, or the --web-dir / --k-pin-dir given by the user (outside the repo); other items are flags."
         }
       ]
     },
@@ -2520,6 +2640,16 @@
           "wywolanie": "abs",
           "cel": "src-tauri/frontend-v2",
           "powod": "abs = join(ROOT, f.path) (L89-90), ROOT = frontend-v2 (L36): existsSync i odczyt plików z manifestu."
+        },
+        {
+          "wywolanie": "`${man.pin}:${rel}`",
+          "cel": "pin",
+          "powod": "execFileSync('git', ['show', `${man.pin}:${rel}`]) (L73) reads a git object of the manifest pin; no working-tree file is read."
+        },
+        {
+          "wywolanie": "`${rev}:${rel}`",
+          "cel": "pin",
+          "powod": "execFileSync(git show <rev>:<rel>) (L381): a git object of the revision named by the pin-adapter mark; no working-tree file is read."
         }
       ]
     },
@@ -2560,6 +2690,11 @@
           "wywolanie": "abs",
           "cel": "tmp",
           "powod": "writeCopy(ctx, abs): abs w kopii frontendu w katalogu tymczasowym (ctx.fe = join(dir, ...), dir = mkdtempSync, L32-33)."
+        },
+        {
+          "wywolanie": "`${man.pin}:${rel}`",
+          "cel": "pin",
+          "powod": "execFileSync('git', ['-C', FE, 'show', `${man.pin}:${rel}`]) (L46) reads a git object of the manifest pin, written into a temp dir."
         }
       ]
     },
@@ -2570,6 +2705,31 @@
           "wywolanie": "keysFile",
           "cel": "outside",
           "powod": "keysFile = argOf(\"--keys\") (i18n-dto-marker.mjs:87): plik kluczy podawany ręcznie w wierszu poleceń (opis L15); nie podawany w testach ani w tools/."
+        },
+        {
+          "wywolanie": "mark",
+          "cel": "none",
+          "powod": "runOnce(mark, scene): mark is the marker text passed as argv data to the child (--child entryJs mark LANG scene); the child reads only entryJs."
+        },
+        {
+          "wywolanie": "LANG",
+          "cel": "none",
+          "powod": "LANG = argOf('--lang', 'en') (L33): a language code passed as argv data to the child; no file is named by it."
+        },
+        {
+          "wywolanie": "scene",
+          "cel": "none",
+          "powod": "runOnce(mark, scene = runWizard): scene is an export name of the entry module passed as argv data to the child; no file is named by it."
+        }
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs",
+      "wywolania": [
+        {
+          "wywolanie": "fileURLToPath(target)",
+          "cel": "none",
+          "powod": "record(target) of the probe converts the URL (or the path) of a probed call to a string; fileURLToPath opens no file."
         }
       ]
     }

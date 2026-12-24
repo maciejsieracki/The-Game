@@ -727,3 +727,19 @@ test('usage: an unknown option exits 2 with a message', () => {
   assert.equal(run.status, 2);
   assert.ok(run.stderr.includes('nieznana opcja'));
 });
+
+// Frontend CI-paths guard (R-CLAUDE-D5-CI-FRONTEND-SCIEZKI, objection F3): the local gate runs for the workflow file and for
+// every path of its paths list, as the CI run would, so a change to any of them starts the guard before the push.
+test('frontend-v2.yml: the paths guard gate is selected for the workflow file and for every path of its paths list', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'frontend-v2.yml'), 'utf8');
+  const selects = (file) => planGates([file], map, realGraph).gates.some((g) => g.nazwa === 'frontend-ci-sciezki-testy');
+  assert.ok(selects('.github/workflows/frontend-v2.yml'), 'the workflow file itself must select the guard gate');
+  const globs = parseWorkflowPaths(text);
+  assert.ok(globs.length > 0, 'no paths found in frontend-v2.yml');
+  const missing = globs.filter((glob) => !selects(sampleFromGlob(glob)));
+  assert.deepEqual(missing, []);
+});
+
+test('frontend-v2.yml: the paths guard gate is a local gate of the workflow entry of the map', () => {
+  assert.ok(map.workflowy['frontend-v2.yml'].lokalne.includes('frontend-ci-sciezki-testy'));
+});

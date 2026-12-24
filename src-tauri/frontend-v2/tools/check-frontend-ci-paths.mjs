@@ -26,9 +26,18 @@
 //   4. A path-building call whose value cannot be evaluated (a variable without a known value) is an
 //      "unresolved" site. It fails the check unless tools/check-frontend-ci-paths.exceptions.json lists the
 //      file, the call text, the read target and a reason. An exception that matches nothing is stale and fails too.
+//   3c. Arguments of the child_process functions (execFile, execFileSync, spawn, spawnSync, exec, execSync, fork) that
+//      are imported from node:child_process are evaluated like file API arguments: a name or a call among them (and each
+//      element of an array argument) is a read of the program or script it names, `process.execPath`, literals and
+//      option objects excepted. A value the scanner cannot know is unresolved.
+//   3d. A `let`/`var` that is assigned again (`x = `, `x += `) has no single value: every read through it is unresolved.
 //   5. Zero reads found is an error: the scanner or the workflow is broken, not a pass.
+//   6. Dynamic check (`--dynamic <log>`): tools/check-frontend-ci-paths.probe.mjs records, in the test step, the repo
+//      files that node's fs calls and module loads touch; every existing file outside frontend-v2 in that log must be
+//      covered by paths, and an empty log is an error. The static and the dynamic sets are compared in the run notes.
 //
-// CLI:   node tools/check-frontend-ci-paths.mjs            (exit 0 = consistent, 1 = violations)
+// CLI:   node tools/check-frontend-ci-paths.mjs                (exit 0 = consistent, 1 = violations)
+//        node tools/check-frontend-ci-paths.mjs --dynamic <log>  (the probe log of the test step)
 // Tests: node --test tools/check-frontend-ci-paths.test.mjs
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -204,6 +213,68 @@ export function isPinAt(spans, index) {
   return spans.some((s) => index > s.start && index < s.end);
 }
 
+/** Functions of node:child_process that start a program; their arguments name the program or a script it runs. */
+const PROCESS_APIS = new Set(['exec', 'execFile', 'execFileSync', 'execSync', 'fork', 'spawn', 'spawnSync']);
+/** A call head: `name(` or `ns.name(`. The lookbehind keeps `x.exec(` (a RegExp method) apart from a bare `exec(`. */
+const CALL_HEAD_RE = /(?<![\w$])([A-Za-z_$][\w$]*)(?:\.([A-Za-z_$][\w$]*))?\s*\(/g;
+
+/**
+ * Top-level items of the list that opens at src[open] ('(' or '['): `{ items: [{ text, start }], end }`, where text is
+ * trimmed and start is its index in src, and end is the index of the closing bracket. Null when the list is not closed.
+ */
+export function argSpans(src, open) {
+  const items = [];
+  let depth = 0;
+  let start = open + 1;
+  const push = (stop) => {
+    const raw = src.slice(start, stop);
+    const text = raw.trim();
+    if (text !== '') items.push({ text, start: start + (raw.length - raw.trimStart().length) });
+  };
+  for (let i = open; i < src.length; i++) {
+    const c = src[i];
+    if (c === "'" || c === '"' || c === '`') {
+      let j = i + 1;
+      while (j < src.length && src[j] !== c) { if (src[j] === '\\') j++; j++; }
+      i = j;
+    } else if ('([{'.includes(c)) depth++;
+    else if (')]}'.includes(c)) {
+      depth--;
+      if (depth === 0) { push(i); return { items, end: i }; }
+    } else if (c === ',' && depth === 1) {
+      push(i);
+      start = i + 1;
+    }
+  }
+  return null;
+}
+
+/**
+ * The child_process functions of one file: local name -> API name (`execFileSync as run` gives run -> execFileSync), and
+ * namespace or default imports -> '*' (`cp.spawnSync(...)` is then a process call). Other names are not process APIs.
+ */
+export function processApiNames(src) {
+  const names = new Map();
+  for (const m of src.matchAll(/import\s+(?:(\*\s+as\s+)?([\w$]+)\s*,?\s*)?(?:\{([^}]*)\})?\s*from\s+['"](?:node:)?child_process['"]/g)) {
+    if (m[2]) names.set(m[2], '*');
+    for (const part of (m[3] ?? '').split(',')) {
+      const [orig, alias] = part.trim().split(/\s+as\s+/);
+      if (!orig || !PROCESS_APIS.has(orig.trim())) continue;
+      names.set((alias ?? orig).trim(), orig.trim());
+    }
+  }
+  return names;
+}
+
+/** The process API a call head stands for in this file (`run(` or `cp.run(`), or undefined. */
+function processApiOf(names, name, member) {
+  if (member === undefined) {
+    const api = names.get(name);
+    return api && api !== '*' ? api : undefined;
+  }
+  return names.get(name) === '*' && PROCESS_APIS.has(member) ? member : undefined;
+}
+
 
 /** Calls whose value is a temporary directory created by the test itself: never a repo read. */
 const TMP_CALLS = new Set(['tmpdir', 'mkdtempSync', 'mkdtemp']);
@@ -368,6 +439,21 @@ export function paramBindings(src) {
   return out;
 }
 
+/**
+ * Names declared with `let`/`var` and assigned again later in the file (`x = ...`, `x += ...`). A declaration
+ * (`let x = ...`, `var x = ...`) is not an assignment. Names that are only declared (`const`) are not listed.
+ */
+export function reassignedNames(src) {
+  const declared = new Set([...src.matchAll(/\b(?:let|var)\s+([A-Za-z_$][\w$]*)/g)].map((m) => m[1]));
+  const out = new Set();
+  for (const m of src.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*(?:[-+*/%&|^]|\*\*|\?\?|\|\||&&)?=(?![=>])/g)) {
+    if (!declared.has(m[1])) continue;
+    if (/\b(?:const|let|var)\s+$/.test(src.slice(Math.max(0, m.index - 16), m.index))) continue;
+    out.add(m[1]);
+  }
+  return out;
+}
+
 /** Top-level and local `const`/`let NAME = expr` and parameters of one file in source order; a name bound twice is dropped. */
 function fileBindings(src, file) {
   const names = pathBuilderNames(src);
@@ -376,11 +462,14 @@ function fileBindings(src, file) {
   const ctx = { file, dir: path.dirname(file), env: new Map(), names: new Map() };
   for (const [k, v] of names) if (v !== 'module') ctx.names.set(k, v);
   for (const mod of moduleNames) for (const f of ['join', 'resolve', 'dirname', 'fileURLToPath', 'pathToFileURL']) ctx.names.set(`${mod}.${f}`, f);
-  // A name is bound when every `const`/`let` of that name in the file evaluates to the same value. Three passes
+  // A name is bound when every `const`/`let`/`var` of that name in the file evaluates to the same value. Three passes
   // let a constant refer to one declared after it in source order (a name bound twice is checked the same way).
-  const decls = [...src.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*/g)]
+  // A `let`/`var` that is assigned again (`x = ...`, `x += ...`) has no single value: it is unbound, so every read of it
+  // is unresolved (red unless listed). The first value of such a name would hide the later read (objection F2, case b).
+  const decls = [...src.matchAll(/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*/g)]
     .map((m) => ({ name: m[1], rhs: () => constRhs(src, m.index + m[0].length) }));
   decls.push(...paramBindings(src));
+  const unbound = reassignedNames(src);
   for (let pass = 0; pass < 3; pass++) {
     const values = new Map();
     for (const d of decls) {
@@ -391,7 +480,7 @@ function fileBindings(src, file) {
     }
     for (const [name, list] of values) {
       const first = list[0];
-      if (first === undefined) { ctx.env.delete(name); continue; }
+      if (unbound.has(name) || first === undefined) { ctx.env.delete(name); continue; }
       if (list.every((v) => JSON.stringify(v) === JSON.stringify(first))) ctx.env.set(name, first);
       else ctx.env.delete(name);
     }
@@ -549,6 +638,29 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
       if (PLAIN_LITERAL_RE.test(arg)) continue;
       const start = stripped.indexOf(arg, m.index + m[0].length);
       evaluateExpression(start, start + arg.length);
+    }
+    // Arguments of the process APIs (child_process): the program or a script that a child process runs is a read, so a
+    // name or a call among them is evaluated like a file API argument. Each element of an array argument is checked
+    // (`execFileSync('node', [script])`); a literal, an options object and `process.execPath` are not paths. A value the
+    // scanner cannot know is unresolved (declared in the exceptions, or red): it is never skipped.
+    const processNames = processApiNames(stripped);
+    if (processNames.size > 0) {
+      for (const m of stripped.matchAll(CALL_HEAD_RE)) {
+        if (inLiteral(m.index)) continue;
+        if (processApiOf(processNames, m[1], m[2]) === undefined) continue;
+        const open = m.index + m[0].length - 1;
+        const list = argSpans(stripped, open);
+        if (!list) continue;
+        for (const item of list.items) {
+          const elements = item.text.startsWith('[') && argSpans(stripped, item.start)?.end === item.start + item.text.length - 1
+            ? argSpans(stripped, item.start).items
+            : [item];
+          for (const el of elements) {
+            if (el.text === 'process.execPath' || el.text.startsWith('{') || PLAIN_LITERAL_RE.test(el.text)) continue;
+            evaluateExpression(el.start, el.start + el.text.length);
+          }
+        }
+      }
     }
     for (const lit of literals) {
       const v = lit.value;
@@ -720,9 +832,55 @@ export function runCheck(inputs, { workflowText = inputs.workflowText } = {}) {
   return { ...result, triggers, scan };
 }
 
+/**
+ * Dynamic check (objection F1): the absolute paths of a probe log (tools/check-frontend-ci-paths.probe.mjs, one path per
+ * line) that lie in the repository outside frontend-v2 must be covered by paths. A probed directory counts every file
+ * below it; the frontend and its ancestors are bases, not reads (as in the static scan). Git's own .git files and
+ * node_modules are not reads of the frontend. An empty set of reads is an error: the probe or the log is broken.
+ */
+export function checkDynamicReads(logText, { feDir, repoRoot, paths }) {
+  const globs = paths.map((p) => globToRegExp(p));
+  const touched = new Set();
+  const absent = new Set();
+  for (const line of logText.split(/\r?\n/)) {
+    const text = line.trim();
+    if (text === '' || !path.isAbsolute(text)) continue;
+    const abs = path.resolve(text);
+    if (!insideDir(abs, repoRoot) || insideDir(abs, feDir) || insideDir(feDir, abs)) continue;
+    const rel = relTo(abs, repoRoot);
+    if (rel === '.git' || rel.startsWith('.git/') || rel.includes('/.git/') || rel.includes('node_modules')) continue;
+    // Like the static scan, a path that does not exist is not a read (a probe of a missing name leaves nothing to cover).
+    if (!existsSync(abs)) { absent.add(rel); continue; }
+    if (statSync(abs).isDirectory()) {
+      for (const f of walkFiles(abs)) touched.add(relTo(f, repoRoot));
+    } else touched.add(rel);
+  }
+  const uncovered = [...touched].filter((r) => !globs.some((g) => g.test(r))).sort();
+  const errors = uncovered.map((r) => `dynamic read outside the paths of frontend-v2.yml: ${r}`);
+  if (touched.size === 0) errors.push('no dynamic reads outside frontend-v2 recorded: the probe or the log is broken (an empty result is not a pass)');
+  return { errors, touched: [...touched].sort(), uncovered, absent: [...absent].sort() };
+}
+
+function relTo(abs, base) {
+  return path.relative(base, abs).split(path.sep).join('/');
+}
+
 // CLI entry point.
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const inputs = loadRepoInputs();
+  const dynamicAt = process.argv.indexOf('--dynamic');
+  if (dynamicAt !== -1) {
+    const logPath = process.argv[dynamicAt + 1];
+    if (!logPath) { console.error('check-frontend-ci-paths: --dynamic needs the probe log'); process.exit(2); }
+    const dyn = checkDynamicReads(readFileSync(logPath, 'utf8'), { feDir: inputs.feDir, repoRoot: inputs.repoRoot, paths: parseTriggerPaths(inputs.workflowText).push });
+    console.log(`check-frontend-ci-paths: dynamic reads outside frontend-v2: ${dyn.touched.length}; not covered by paths: ${dyn.uncovered.length}`);
+    if (dyn.errors.length > 0) {
+      for (const e of dyn.errors) console.error(`check-frontend-ci-paths: ${e}`);
+      process.exit(1);
+    }
+    console.log('check-frontend-ci-paths: dynamic ok');
+    process.exit(0);
+  }
   const result = runCheck(inputs);
   console.log(`check-frontend-ci-paths: files scanned: ${result.scannedCount}; reads outside frontend-v2: ${result.readCount}; gra/ pin references (not reads): ${result.pinRefCount}; unresolved calls (with exceptions): ${result.unresolvedCount}`);
   if (result.errors.length > 0) {
