@@ -410,6 +410,36 @@ test('a load and a new game close the list; a late answer of the old game is dro
   }
 });
 
+test('a new game that did not start: no list on the error screen and in the wizard, the second try has its own list', async () => {
+  await start(KNOWN);
+  await open();
+  const late = holdNext('get_diplo_list');
+  await effect(stateChanged); // its answer still speaks of the old game
+  const { error } = console;
+  console.error = () => {};
+  rust.refuse = 'create_session';
+  try {
+    void globalThis.__flowConfig.onStart({ civId: 'rzymianie' });
+    await until('error screen', () => $('#app > .civ-newgame-error'));
+  } finally { Object.assign(rust, { refuse: null }); console.error = error; }
+  const nothing = (where) => assert.deepEqual([list(), armies(), $('.civ-map-toolbar'), $('.civ-minimap-hud')], [null, null, null, null], where);
+  nothing('error screen');
+  await effect(late);
+  const { calls } = await effect(stateChanged);
+  assert.deepEqual(calls, [], 'the old game is not read any more');
+  nothing('error screen, after the late answer');
+
+  globalThis.__flowConfig = null;
+  $$('button').find((b) => b.textContent === 'Wróć do kreatora').click();
+  await until('wizard', () => globalThis.__flowConfig);
+  nothing('wizard');
+  setStep(MORE);
+  await newGame();
+  assert.equal(list(), null);
+  await open();
+  assert.equal(rows().length, diploStep(MORE).diploList.entries.length);
+});
+
 test('a language change redraws the open list in place, also the names and the emblems', async () => {
   await start(KNOWN);
   await open();

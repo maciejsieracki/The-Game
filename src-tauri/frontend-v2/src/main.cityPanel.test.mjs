@@ -390,6 +390,37 @@ test('other windows and other games close the panel; the camera is given back on
   $$('[data-battle-end-screen]').forEach((n) => n.remove());
 });
 
+test('a new game that did not start: no panel on the error screen and in the wizard, the second try has its own panel', async () => {
+  await startAndOpen();
+  const logged = errors.length;
+  rust.refuse = 'create_session';
+  const { inputs } = await effect(async () => {
+    void globalThis.__flowConfig.onStart({ civId: 'rzymianie' });
+    await until('error screen', () => $('#app > .civ-newgame-error'));
+  });
+  rust.refuse = null;
+  assert.match(errors.splice(logged).join(), /^frontend-v2: the new game did not start Error: refused create_session$/);
+  const nothing = (where) => {
+    assert.equal(frame(), null, where);
+    assert.equal(pageHidden(), false, `${where}: the page is visible`);
+    assert.deepEqual([$('.civ-minimap-hud'), $('.civ-map-toolbar')], [null, null], where);
+  };
+  nothing('error screen');
+  assert.deepEqual(inputs.filter((i) => i.kind === 'restoreFocus'), RESTORE);
+  // The 3D window still shows the old game.
+  const { calls } = await effect(() => clickCity(EMPTY_CITY));
+  assert.deepEqual(calls, [], 'a click there opens nothing');
+  nothing('error screen, after the click');
+
+  globalThis.__flowConfig = null;
+  $$('button').find((b) => b.textContent === 'Wróć do kreatora').click();
+  await until('wizard', () => globalThis.__flowConfig);
+  nothing('wizard');
+  await startAndOpen();
+  assert.equal($('.civ-v-w3-city-name').textContent, EMPTY_CITY.game.cityPanel.name);
+  assert.ok(pageHidden());
+});
+
 test('a panel opened between the storm button and the order closes when the battle starts', async () => {
   await startGame();
   emit('map3d://city-attack', { ...CITY_ATTACK.event, sessionGeneration: rust.generation });

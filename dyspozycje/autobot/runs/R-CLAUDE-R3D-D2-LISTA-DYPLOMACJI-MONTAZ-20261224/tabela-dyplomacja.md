@@ -22,6 +22,7 @@ Skróty: `main.ts`, `hud.ts`, `diploListHud.ts` = pliki `gra/src/` z pinu; „mo
 | koniec tury | `advanceSeat` listy nie zamyka | lista zostaje otwarta, nowe dane | ZROBIONE |
 | `main.ts:13913` zmiana fotela | zamyka | port nie ma drugiego fotela | BRAK ŹRÓDŁA |
 | nowa gra, wczytanie (`:9708`) | zamyka | `diploList.drop()` | ZROBIONE |
+| brak w web: ekran błędu nowej gry (D2-62) | — | front `showNewGameError`: `diploList.drop()` i `cityPanelHost.close(false)` | ZROBIONE |
 | `main.ts:8551`, `:8564`, `:21570` nauka, Civpedia, kultura, budowa, lista miast | zamykają listę | paneli nie ma w `main` | BRAK ŹRÓDŁA |
 
 ## (b) Pola

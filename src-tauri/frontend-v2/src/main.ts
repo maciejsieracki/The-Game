@@ -728,8 +728,8 @@ async function boot(): Promise<void> {
             presentSession(state, rendered);
           } catch (error) {
             if (attempt !== latestStartAttempt) return;
-            // The view of this session failed: without it no key and no order may reach the session.
-            if (activeAttempt === attempt) activeGeneration = 0;
+            // The error screen shows no game: no key, no click in the 3D window and no late answer may reach one.
+            activeGeneration = 0;
             showNewGameError(error, newGameParams);
           }
         },
