@@ -11,18 +11,26 @@
 //!   pig), oases (`oaza-pustynia.ts:201`) and dunes (`mapRenderStyle.ts:1919`).
 //! - `roads`: a road network (`droga-6-ramion.ts:153`) with a straight, bends,
 //!   forks, a crossing of four arms, an end and both surfaces.
+//! - `terraces` (R-CLAUDE-R3D-D1-WZGORZE-TABLICZKA-20261224): hills with
+//!   terraces (`tarasy-model.ts` on its own hill, `main.ts:17085-17090`), in
+//!   the map from the start and built later, next to hills without them.
+//! - `unit_plates` (the same topic): stat plates close up, with ROIs on the
+//!   background and on the power box alone. `WEB_COMPARE_UNLIT_PLATES=1`
+//!   draws them without the light of the scene.
 //!
 //! Negative tests, all by ROI label: `WEB_COMPARE_DROP_LABEL=<label>` leaves the
 //! object of that ROI out of the Rust frame (`WEB_COMPARE_DROP_OBJECT=1` = the
 //! first one), `WEB_COMPARE_KEEP_DECOR=<label>` leaves a `relief@`, `forest@` or
-//! `shore@` of `relief_objects` unhidden.
+//! `shore@` of `relief_objects` unhidden and draws the hill solid under a
+//! `terraces@` of `terraces`.
 
 use super::*;
 use civ_renderer::decor::placement::desert::DesertKind;
-use civ_renderer::gpu::{forest_batches, forest_layer_label, wonder_batches};
+use civ_renderer::gpu::{forest_layer_label, wonder_batches, Shading};
 use civ_renderer::models::improvements::droga::ROAD_DIRS;
 use civ_renderer::models::wonders::PlacedWonder;
 use civ_renderer::terrain::TerrainScene;
+use std::slice::from_ref;
 
 type Hex = (i32, i32);
 type Boxes = Vec<(String, [f64; 4])>;
@@ -31,6 +39,13 @@ pub const RELIEF: &str = "relief_objects";
 pub const GALLEY: &str = "galley";
 const HERD: &str = "herd_oasis";
 const ROADS: &str = "roads";
+pub const TERRACES: &str = "terraces";
+pub const PLATES: &str = "unit_plates";
+
+/// The scenes of [`map_scene`]: `mapObjects` of `entry.ts` over the fixture map.
+pub fn draws_map_objects(scene: &str) -> bool {
+    [HERD, ROADS].contains(&scene)
+}
 
 /// Cities of `relief_objects`: `(id, owner, name, population, hex)`, first on a
 /// hill, then on a mountain.
@@ -50,6 +65,28 @@ pub const GALLEYS: [UnitSpec; 3] = [
 /// Their hexes: shallow water by the shore, deep water next to land, shallow
 /// water by the shore.
 pub const GALLEY_HEXES: [Hex; 3] = [(8, 14), (7, 12), (10, 14)];
+
+/// Hills with terraces in `hex.ulepszenia` before `buildScene` (a loaded game):
+/// the scene is built without their hill solid (`scene.ts:2470`).
+const TERRACED: [Hex; 2] = [(15, 9), (17, 9)];
+/// Terraces built later (`spawnImprovementMesh`): the scene has the hill solid
+/// and `hideDecorAtHex` hides it (`main.ts:16883-16886`). The solids have other
+/// variants (2, 1, 1) than the hills under the terraces (W3, W0, W3); the big W0
+/// covers its solid completely, so on (17, 9) only the triangle count sees it.
+const TERRACES_LATER: Hex = (16, 8);
+/// Hills without terraces between them.
+const BARE_HILLS: [Hex; 2] = [(16, 9), (15, 8)];
+
+/// `(id and owner, hex, movement left of 2, HP of 20, field power)`.
+type PlateUnit = ((u64, u64), Hex, f64, f64, f64);
+/// Units of `unit_plates`: every HP colour, an empty and a half movement bar,
+/// power boxes of 1, 2 and 4 digits in the colours of four owners.
+const PLATE_UNITS: [PlateUnit; 4] = [
+    ((701, 0), (13, 10), 0.0, 20.0, 1250.0),
+    ((702, 1), (14, 10), 1.0, 10.0, 48.0),
+    ((703, 2), (12, 11), 2.0, 4.0, 7.0),
+    ((704, 3), (13, 11), 0.0, 4.0, 4.0),
+];
 
 /// Hexes of the herds (`Nakladka.ZlozeBydla`).
 const HERDS: [Hex; 2] = [(5, 5), (5, 4)];
@@ -88,6 +125,11 @@ pub fn focus(scene: &str) -> Option<Vec<Hex>> {
         GALLEY => GALLEY_HEXES.to_vec(),
         HERD => vec![HERDS[0], OASES[0], OASES[1]],
         ROADS => ROAD_HEXES.iter().map(|r| r.0).collect(),
+        TERRACES => terraces_hexes(),
+        // Two hexes behind the units: the plates stand above their hexes.
+        PLATES => (PLATE_UNITS.iter().map(|u| u.1))
+            .chain([(13, 9), (14, 9)])
+            .collect(),
         _ => return None,
     })
 }
@@ -98,6 +140,8 @@ pub fn zoom(scene: &str) -> f64 {
         RELIEF => 0.65,
         GALLEY => 0.5,
         HERD => 0.26,
+        TERRACES => 0.45,
+        PLATES => 0.34,
         _ => 0.6,
     }
 }
@@ -109,14 +153,6 @@ fn relief_hexes() -> Vec<Hex> {
 
 /// Puts the forests, herds and roads of `scene` on the map of both sides.
 pub fn prepare(full: &mut fixture::FullMap, scene: &str) {
-    if focus(scene).is_some() {
-        // The port leaves the solid out of a terraced hill, and `map.json` does
-        // not tell the web about the terraces (README, "Shadow ROIs"): no
-        // terraces on either side.
-        for d in &mut full.hex_state {
-            d.terraces = false;
-        }
-    }
     let terrain = |f: &fixture::FullMap, h: Hex| f.terrain[index(f, h)];
     match scene {
         RELIEF => {
@@ -152,6 +188,15 @@ pub fn prepare(full: &mut fixture::FullMap, scene: &str) {
                 d.ulepszenia = Some(vec![key.to_owned()]);
                 d.improvement_key = Some(key.to_owned());
                 d.road_mask = road_mask((q, r));
+            }
+        }
+        TERRACES => {
+            for h in terraces_hexes() {
+                assert_eq!(terrain(full, h), vm::Terrain::Wzgorza, "{h:?}");
+            }
+            for h in TERRACED {
+                let i = index(full, h);
+                build_terraces(&mut full.hex_state[i]);
             }
         }
         _ => {}
@@ -214,8 +259,8 @@ fn rois(boxes: &Boxes) -> serde_json::Value {
     boxes.iter().map(|(l, b)| roi_json(l, *b)).collect()
 }
 
-/// The objects of `relief_objects` (`with` = false: the bare map).
-fn relief_state(
+/// The objects of `relief_objects` (`with` = false: the bare map of any scene).
+pub fn relief_state(
     full: &fixture::FullMap,
     compact: &civ_renderer::session_map::CompactSessionMap,
     with: bool,
@@ -565,7 +610,7 @@ pub fn map_scene(
         }
         if let Some(label) = dropped(&boxes) {
             if let Some((a, b, i)) = (road_links().into_iter()).find(|l| link(l.0, l.1) == label) {
-                let mut cut = fixture::full_map(full.view.width, full.view.height);
+                let mut cut = scene_map(full.view.width, full.view.height);
                 prepare(&mut cut, scene);
                 let (ia, ib) = (index(&cut, a), index(&cut, b));
                 cut.hex_state[ia].road_mask &= !(1 << i);
@@ -614,4 +659,210 @@ fn link_box(full: &fixture::FullMap, a: Hex, b: Hex, cam: &WebInitialCamera) -> 
         }
     }
     out.expect("link")
+}
+
+fn terraces_hexes() -> Vec<Hex> {
+    let terraced = TERRACED.into_iter().chain([TERRACES_LATER]);
+    terraced.chain(BARE_HILLS).collect()
+}
+
+/// The terrain of `terraces`: no hill solid under the terraces.
+/// `WEB_COMPARE_KEEP_DECOR=terraces@q,r`: the solid stays on that hex.
+pub fn terraces_ground(
+    terrain: &mut civ_renderer::session_map::SessionTerrain,
+    full: &fixture::FullMap,
+    detail: MapDetailQuality,
+) {
+    let keep = env_label("WEB_COMPARE_KEEP_DECOR");
+    let kept = |h: Hex| keep.as_deref() == Some(&at("terraces", h));
+    let known = TERRACED.into_iter().chain([TERRACES_LATER]).any(kept);
+    assert!(
+        keep.is_none() || known,
+        "WEB_COMPARE_KEEP_DECOR: terraces@q,r"
+    );
+    if let Some(h) = TERRACED.into_iter().find(|&h| kept(h)) {
+        let mut wrong = scene_map(full.view.width, full.view.height);
+        prepare(&mut wrong, TERRACES);
+        let i = index(&wrong, h);
+        wrong.hex_state[i].terraces = false;
+        let compact = fixture::compact(&wrong).compact;
+        *terrain = build_session_terrain(&compact, detail).expect("compact map");
+    }
+    let mut hidden = std::collections::HashSet::new();
+    for (h, d) in full.view.hexes.iter().zip(&full.hex_state) {
+        let hex = (h.coord.q, h.coord.r);
+        if (d.terraces || hex == TERRACES_LATER) && !kept(hex) {
+            hidden.insert(HexCoord::new(hex.0, hex.1));
+        }
+    }
+    terrain.scene.set_decor_hidden(&hidden);
+}
+
+/// The `terraces` scene. `ground` = the terrain batches: the bare hill of the
+/// negative test (`hill@q,r`) is taken out of them.
+pub fn terraces_scene(
+    full: &fixture::FullMap,
+    terrain: &TerrainScene,
+    cam: &WebInitialCamera,
+    ground: &mut [MeshBatch],
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let mut built = scene_map(full.view.width, full.view.height);
+    prepare(&mut built, TERRACES);
+    let i = index(&built, TERRACES_LATER);
+    build_terraces(&mut built.hex_state[i]);
+    let compact = fixture::compact(&built).compact;
+    let fog = session_fog_sets(&compact, false).expect("fog off");
+    let mut all = map_object_scene_batches(&built, &compact, &fog);
+    let mut boxes = Boxes::new();
+    for hex in TERRACED.into_iter().chain([TERRACES_LATER]) {
+        boxes.push((at("terraces", hex), batch_box(&on(&all, hex), cam)));
+    }
+    let mut hills = Vec::new();
+    for hex in BARE_HILLS {
+        let m = (terrain.wzgorze.iter())
+            .find_map(|l| {
+                let i = l.hexes.iter().position(|h| (h.q, h.r) == hex)?;
+                Some(l.matrices[i])
+            })
+            .expect("hill solid");
+        let own: Vec<_> = (ground.iter())
+            .filter(|b| b.label.starts_with("solid:") && b.matrices.contains(&m))
+            .map(|b| MeshBatch {
+                matrices: vec![m],
+                ..b.clone()
+            })
+            .collect();
+        boxes.push((at("hill", hex), batch_box(&own, cam)));
+        hills.push((at("hill", hex), m));
+    }
+    if let Some(label) = dropped(&boxes) {
+        for hex in TERRACED.into_iter().chain([TERRACES_LATER]) {
+            if label == at("terraces", hex) {
+                let prefix = format!("improvement:{},{}#", hex.0, hex.1);
+                all.retain(|b| !b.label.starts_with(&prefix));
+            }
+        }
+        if let Some((_, m)) = hills.iter().find(|h| h.0 == label) {
+            for b in ground.iter_mut().filter(|b| b.label.starts_with("solid:")) {
+                if let Some(i) = b.matrices.iter().position(|x| x == m) {
+                    b.matrices[i] = [0.0; 16];
+                }
+            }
+        }
+    }
+    let json = serde_json::json!({
+        "mapObjects": true,
+        "depositEra": 1,
+        "terracesBuilt": hex_strings(&[TERRACES_LATER]),
+        "roi": rois(&boxes),
+    });
+    (all, json)
+}
+
+/// The `unit_plates` scene. The ROIs are exact boxes without the terrain around
+/// them: the plate (`plate@q,r`), its half with an empty movement bar
+/// (`trough@q,r`) and the frame and ground of the power box left of its digit
+/// (`power@q,r`, boxes of one digit). The digits have no ROI: `"Segoe UI"` is
+/// another font on each machine (README, "Fonts").
+pub fn plates_scene(
+    compact: &civ_renderer::session_map::CompactSessionMap,
+    cam: &WebInitialCamera,
+) -> (Vec<MeshBatch>, serde_json::Value) {
+    let vitals = |u: &PlateUnit| vm::StackVitalsDto {
+        ruch_left: u.2,
+        ruch_max: 2.0,
+        hp: u.3,
+        hp_max: 20.0,
+        field_power_m: u.4,
+        count: 2,
+        armor_badge_level: 0,
+        soft_badge_level: 0,
+        veteran_level: 0,
+        veteran_stars: 0,
+        has_commander: false,
+    };
+    let dtos: Vec<_> = (PLATE_UNITS.iter())
+        .map(|&((id, owner), (q, r), ..)| {
+            unit_dto(&(id, owner, 2.0, 2.0, "Wojownik", "maczuga"), q, r)
+        })
+        .collect();
+    let stack = vm::StackViewDto {
+        visible_ids: dtos.iter().map(|d| d.id).collect(),
+        badge_by_rep_id: Vec::new(),
+        starving_rep_ids: Vec::new(),
+        gold_deficit_rep_ids: Vec::new(),
+        vitals_by_rep_id: (dtos.iter().zip(&PLATE_UNITS))
+            .map(|(d, u)| (d.id, vitals(u)))
+            .collect(),
+    };
+    let mut units = SessionObjects::new(compact).expect("objects").units;
+    units.sync(&dtos, Some(&stack)).expect("sync");
+    let mut plates = unit_plate_batches(&units);
+    let mut boxes = Boxes::new();
+    // The parts of the power box: its frame (order 14) and digits (15).
+    let power = |b: &MeshBatch| b.render_order >= 14;
+    for ((id, _), hex, moves, _, digits) in PLATE_UNITS {
+        let prefix = format!("plate:{id}/");
+        let own = plates.iter().filter(|b| b.label.starts_with(&prefix));
+        let (top, base): (Vec<_>, Vec<_>) = own.cloned().partition(power);
+        assert_eq!(top.len(), 1 + digits.to_string().len(), "frame and digits");
+        let plate = batch_box(&base, cam);
+        boxes.push((at("plate", hex), plate));
+        if moves == 0.0 {
+            let divider = base.iter().find(|b| b.render_order == 13);
+            let y = batch_box(&[divider.expect("divider").clone()], cam)[1];
+            boxes.push((at("trough", hex), [plate[0], plate[1], plate[2], y]));
+        }
+        if let [frame, digit] = &top[..] {
+            let (f, d) = (
+                batch_box(from_ref(frame), cam),
+                batch_box(from_ref(digit), cam),
+            );
+            boxes.push((at("power", hex), [f[0], f[1], d[0], f[3]]));
+        }
+    }
+    let tight: Vec<_> = (boxes.iter())
+        .map(|(l, b)| {
+            let (x, y) = (b[0].ceil(), b[1].ceil());
+            let (w, h) = (b[2].floor() - x, b[3].floor() - y);
+            assert!(w >= 8.0 && h >= 8.0, "{l}: {w} x {h} px");
+            serde_json::json!({ "label": l, "x": x, "y": y, "w": w, "h": h })
+        })
+        .collect();
+    rois(&boxes);
+    if let Some(label) = dropped(&boxes) {
+        for ((id, _), hex, ..) in PLATE_UNITS {
+            let prefix = format!("plate:{id}/");
+            plates.retain(|b| {
+                let gone = |kind| label == at(kind, hex);
+                let part = if power(b) {
+                    gone("power")
+                } else {
+                    gone("plate") || gone("trough")
+                };
+                !(b.label.starts_with(&prefix) && part)
+            });
+        }
+    }
+    if std::env::var_os("WEB_COMPARE_UNLIT_PLATES").is_some() {
+        report("WEB COMPARE: negative test, plates without the light of the scene");
+        for b in &mut plates {
+            b.material.shading = Shading::Unlit;
+        }
+    }
+    let json = serde_json::json!({
+        "units": PLATE_UNITS.map(|((id, owner), (q, r), ..)| serde_json::json!({
+            "id": id.to_string(), "ownerId": owner, "typeId": "Wojownik",
+            "category": "maczuga", "q": q, "r": r, "ruch": 2, "ruchLeft": 2, "hp": 10
+        })),
+        "stack": {
+            "visibleIds": PLATE_UNITS.map(|u| u.0 .0.to_string()),
+            "badgeByRepId": [], "starvingRepIds": [], "goldDeficitRepIds": [],
+            "vitalsByRepId": PLATE_UNITS.map(|u| (u.0 .0.to_string(), vitals(&u))),
+        },
+        "roi": tight,
+    });
+    let mut out = unit_batches(&units);
+    out.extend(plates);
+    (out, json)
 }

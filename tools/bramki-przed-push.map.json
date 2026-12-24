@@ -15,10 +15,10 @@
       "polecenia": [["git", "diff", "--check", "{BAZA}"]]
     },
     "i18n-kod-en": {
-      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb warn; sprawdza zacommitowane linie do HEAD)",
+      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; sprawdza linie wlasnych commitow do HEAD, bez scalonych galezi)",
       "szybka": true,
       "katalog": ".",
-      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "warn", "--base", "{BAZA}"]]
+      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--push"]]
     },
     "i18n-kod-en-testy": {
       "opis": "Testy skryptu sprawdzajacego nowy kod po angielsku",
@@ -84,13 +84,47 @@
       "cargo": true,
       "polecenia": [["cargo", "test", "--locked", "--test", "bridge_contract"]]
     },
-    "frontend-v2-typecheck": {
-      "opis": "Typecheck frontendu v2 (wymaga node_modules: npm ci w src-tauri/frontend-v2)",
+    "frontend-v2-szybkie": {
+      "opis": "Lokalnie to, co frontend-v2.yml robi bez przegladarki, w kolejnosci z dispatchu (typecheck pierwszy, ok. 3 s; CI ma inna kolejnosc: check, harness:i18n, typecheck:harness, mutacje, typecheck; wynik i zestaw polecen ten sam): typecheck, typecheck:harness, check, harness:i18n i mutacje harness:i18n (dowod czerwieni). Pomiar 3 x: ok. 113 s real w sumie polecen (mutacje ok. 90 s); w biegu bramki 99-102 s. Wymaga node_modules i obiektow pinow weba",
       "szybka": true,
       "katalog": "src-tauri/frontend-v2",
       "narzedzia": ["npm"],
       "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
-      "polecenia": [["npm", "run", "typecheck"]]
+      "wymagaObiektowGit": ["86d510c667268880414d693532ca012c9310589e", "9b019a7d89090c7491a4c2ad75278a7a60d42a90", "dde5e90348c6d85d5530888bac4f68c939689c6c", "edb8fb56115e9dec0a58614dfb23ca6173d60c9a", "07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujace piny: git fetch --no-tags --depth=1 origin <sha>, lista jak w kroku Fetch web pin objects w frontend-v2.yml",
+      "polecenia": [
+        ["npm", "run", "typecheck"],
+        ["npm", "run", "typecheck:harness"],
+        ["npm", "run", "check"],
+        ["npm", "run", "harness:i18n"],
+        ["npm", "run", "harness:i18n:mutate"]
+      ]
+    },
+    "frontend-v2-newgame-rust-path": {
+      "opis": "Harness Start Rust kreatora nowej gry (jsdom, bez przegladarki), ten sam krok co frontend-v2.yml: gra/src i gra/data z pinu edb8fb56 przez git archive (tylko odczyt obiektow Git) do katalogu tymczasowego, potem harness z --pin-dir. Pomiar: git archive ok. 0,4 s (65 MB), harness ok. 1,5 s; szybka, bo nie uruchamia niczego w gra/ (bez build i dev).",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["npm", "git"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "wymagaObiektowGit": ["edb8fb56115e9dec0a58614dfb23ca6173d60c9a"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin edb8fb56115e9dec0a58614dfb23ca6173d60c9a",
+      "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; npm run harness:newgame-rust-path -- --pin-dir \"$pin_dir\""]]
+    },
+    "frontend-v2-testy-node": {
+      "opis": "Wszystkie testy node frontendu v2 (*.test.mjs w src/ i tools/), ta sama lista plikow co w frontend-v2.yml, bez tools/check-frontend-ci-paths.test.mjs (ta jest w frontend-ci-sciezki-testy). Pomiar 3 x: ok. 128 s real, 218-231 s CPU; dluga, uruchamiana tylko z --pelne",
+      "szybka": false,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["node"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "wymagaObiektowGit": ["86d510c667268880414d693532ca012c9310589e", "9b019a7d89090c7491a4c2ad75278a7a60d42a90", "dde5e90348c6d85d5530888bac4f68c939689c6c", "edb8fb56115e9dec0a58614dfb23ca6173d60c9a", "07d2fbd72f758705f8e1d59cc4968027ffbafe75"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujace piny: git fetch --no-tags --depth=1 origin <sha>",
+      "polecenia": [["bash", "-c", "set -eo pipefail; files=$(find src tools -name '*.test.mjs' | sort | grep -v '^tools/check-frontend-ci-paths[.]test[.]mjs$' || true); if [ -z \"$files\" ]; then echo 'brak plikow *.test.mjs w src/ i tools/' >&2; exit 1; fi; mapfile -t f <<< \"$files\"; echo \"Testy: ${#f[@]} plikow\"; node --test \"${f[@]}\""]]
+    },
+    "frontend-ci-sciezki-testy": {
+      "opis": "Strażnik paths frontend-v2.yml: zgodność paths push i pull_request, testy strażnika i jego probe (bez npm ci)",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "polecenia": [["node", "--test", "tools/check-frontend-ci-paths.test.mjs"]]
     },
     "bridge-contract-cjs": {
       "opis": "Kontrakt mostu w JS: tests/bridge_contract.cjs (kompiluje probe powloki Tauri, ok. 20 min)",
@@ -250,7 +284,7 @@
     {
       "opis": "frontend v2 (bridge-contract.yml, frontend-v2.yml)",
       "wzorce": ["src-tauri/frontend-v2/**"],
-      "bramki": ["frontend-v2-typecheck"]
+      "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node"]
     },
     {
       "opis": "kontrakt mostu w JS (bridge-contract.yml)",
@@ -271,15 +305,32 @@
       "bramki": ["bridge-contract-cjs"]
     },
     {
-      "opis": "frontend-v2.yml: dane testow i ui-params czytane przez harness i typecheck frontendu v2",
+      "opis": "frontend-v2.yml: kazda sciezka z paths workflow (src-tauri/frontend-v2 oraz pliki spoza niego czytane przez kroki node: gra/data, gpu3d, locales, rust-port/engine/data, dyspozycje, .github/workflows) oraz sam workflow; bramka strazaca paths to frontend-ci-sciezki-testy",
       "wzorce": [
-        "src-tauri/src/gpu3d/testdata/ui-focus.json",
-        "src-tauri/src/gpu3d/testdata/main-keys.json",
-        "src-tauri/src/gpu3d/testdata/map3d-input.json",
-        "rust-port/engine/data/ui-params.json",
-        "rust-port/engine/data/terrain-improvements.json"
+        "src-tauri/frontend-v2/**",
+        "gra/**",
+        "src-tauri/src/gpu3d/**",
+        "locales/**",
+        "rust-port/engine/data/**",
+        "rust-port/view-model/src/diplo_list.rs",
+        "rust-port/view-model/src/turn_events.rs",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json",
+        ".github/workflows/**",
+        ".github/scripts/apt-install.sh",
+        ".github/scripts/playwright-deps.sh"
       ],
-      "bramki": ["frontend-v2-typecheck"]
+      "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy"]
+    },
+    {
+      "opis": "strażnik paths frontend-v2.yml (check-frontend-ci-paths, jego probe i testy w src-tauri/frontend-v2/tools)",
+      "wzorce": ["src-tauri/frontend-v2/tools/check-frontend-ci-paths*"],
+      "bramki": ["frontend-ci-sciezki-testy"]
     },
     {
       "opis": "rust-engine.yml: zmiana i18n uruchamia job silnika (testy i clippy) obok joba civ-i18n",
@@ -289,7 +340,7 @@
     {
       "opis": "locales/ jest wbudowane w i18n i w frontend (locales/** w workflow)",
       "wzorce": ["locales/**"],
-      "bramki": ["i18n-testy", "frontend-v2-typecheck"]
+      "bramki": ["i18n-testy", "frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node"]
     },
     {
       "opis": "testy skryptu bramek i jego mapy",
@@ -343,24 +394,24 @@
       "lokalne": ["i18n-kod-en", "i18n-kod-en-testy", "bramki-testy"],
       "rozbieznosci": [
         {
-          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode warn",
-          "powod": "CI podaje baze PR/push, fallback, domyslna galaz i kandydatow galezi (zmienne GitHub); lokalnie ta sama bramka z --base <merge-base>."
+          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode error",
+          "powod": "Flagi trybu, bazy zerowej, fallbacku (origin/main) i kandydatow galezi wip sa takie same jak w CI dla nowej galezi (test B7); baza zerowa wybiera fallback albo kandydata z najmniejsza liczba commitow od merge-base do HEAD, tak jak CI. Nazwe galezi wlasnej lokalnie daje biezaca galaz (CI podaje ja z GitHub). Roznica: CI przy pushu sprawdza tylko nowe commity (od poprzedniego tipu), a przy PR zakres od bazy PR; lokalnie liczone sa wszystkie wlasne commity galezi, takze juz wypchniete. Lokalny wynik moze wiec czerwienic za stare linie, ktorych kolejny push w CI nie sprawdzi."
         }
       ]
     },
     "frontend-v2.yml": {
-      "lokalne": ["frontend-v2-typecheck"],
+      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy", "apt-install-test"],
       "rozbieznosci": [
         {
           "wzorzec": "node --test \"${files[@]}\"",
-          "powod": "Testy *.test.mjs frontendu v2 w src/ i tools/ uruchamia tylko CI (wymagaja npm ci); lokalnie jest typecheck (frontend-v2-typecheck)."
+          "powod": "Ta sama lista plikow (find src tools, *.test.mjs) jest w bramce frontend-v2-testy-node, bez tools/check-frontend-ci-paths.test.mjs (ten plik ma frontend-ci-sciezki-testy, zeby nie biegl dwa razy). Argv bramki to bash -c, wiec tekst polecenia rozni sie od kroku CI. Bramka dluga: NIE URUCHOMIONO bez --pelne."
+        },
+        {
+          "wzorzec": "node tools/check-frontend-ci-paths.mjs --dynamic",
+          "powod": "Kontrola odczytow z logu probe'a wszystkich krokow node (CI_PATHS_PROBE_LOG): log powstaje tylko w CI; lokalnie tej kontroli nie ma (bramka frontend-ci-sciezki-testy sprawdza zgodnosc push/pull_request i testy strażnika)."
         }
       ],
-      "tylkoCI": "Harness mapa-duza i newgame wymaga Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH) oraz npm ci; lokalnie nie ma gwarancji srodowiska.",
-      "wyjatki": {
-        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; harness i typecheck uruchamia CI.",
-        "sciezki": [".github/workflows/frontend-v2.yml"]
-      }
+      "tylkoCI": "Harness mapa-duza i harness:newgame wymagaja Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH, instalacja w CI); lokalnie nie ma gwarancji srodowiska. Harness Start Rust kreatora (harness:newgame-rust-path) jest lokalna bramka frontend-v2-newgame-rust-path."
     },
     "rust-engine.yml": {
       "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy"],

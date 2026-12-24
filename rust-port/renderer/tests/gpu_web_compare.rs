@@ -159,6 +159,14 @@
 //! - `herd_oasis`: herds (cow and pig), oases and a dune;
 //! - `roads`: a road network with bends, forks and a crossing.
 //!
+//! Scenes of R-CLAUDE-R3D-D1-WZGORZE-TABLICZKA-20261224 (with ROI, in [`models`]):
+//! - `terraces`: hills with terraces next to bare hills
+//!   (`WEB_COMPARE_DROP_LABEL`, `WEB_COMPARE_KEEP_DECOR`);
+//! - `unit_plates`: stat plates close up (`WEB_COMPARE_UNLIT_PLATES=1`).
+//!
+//! `scene.json` `terrainTriangles`: the triangles `buildScene` must have in every
+//! scene ([`terrain_triangles`]).
+//!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
 //! scenes).
@@ -224,7 +232,7 @@ use civ_renderer::gpu::{
     city_batches_lod, retain_terrain_at_zoom, small_part_cutoff, unit_batches_lod,
 };
 use civ_renderer::gpu::{
-    desert_batches, overlay_group_batches, sky_decor_batches, TERRITORY_LABEL,
+    desert_batches, forest_batches, overlay_group_batches, sky_decor_batches, TERRITORY_LABEL,
 };
 use civ_renderer::gpu::{
     general_ring_batches, unit_sign_batches, TokenSignTextures, BARRACKS_LABEL, FORGE_LABEL,
@@ -234,6 +242,7 @@ use civ_renderer::gpu::{map_overlay_batches, map_overlay_sprites, MapOverlays, T
 use civ_renderer::gpu::{
     unit_label_sprites, worker_icon_sprites, yield_label_sprites, SpriteDraw, UnitLabelTextures,
 };
+use civ_renderer::improvements::sync::TARASY;
 use civ_renderer::map_units::PathRouteOptions;
 use civ_renderer::models::cities::outline::CityMapOutlineKind;
 use civ_renderer::models::cities::renderer::{owner_color, City, CityRenderOptions};
@@ -395,6 +404,70 @@ fn object_hexes(full: &fixture::FullMap, scene: &str) -> Vec<(i32, i32)> {
             unit_scene_items(scene).map_or(UNITS.len(), <[UnitSpec]>::len)
         },
     )
+}
+
+/// `fixture::full_map` with the layer `tarasy` on its terraced hills: the web has
+/// no other terraces flag, `terraces` of the DTO is
+/// `improvementKeysForHex(hex).includes('tarasy')` (`scene.ts:2469-2470`).
+fn scene_map(w: u32, h: u32) -> fixture::FullMap {
+    let mut full = fixture::full_map(w, h);
+    let terraced = full.hex_state.iter_mut().filter(|d| d.terraces);
+    terraced.for_each(build_terraces);
+    full
+}
+
+/// The layer `tarasy` on a hex (`syncHexUlepszenieFields`).
+fn build_terraces(d: &mut vm::HexDynDto) {
+    d.terraces = true;
+    d.ulepszenia = Some(vec![TARASY.to_owned()]);
+    d.improvement_key = Some(TARASY.to_owned());
+}
+
+/// `syncImprovementDecorForHex` of the hexes with terraces (`main.ts:16883`):
+/// `hideDecorAtHex`, in the scenes that draw the map objects.
+fn hide_under_terraces(terrain: &mut civ_renderer::terrain::TerrainScene, full: &fixture::FullMap) {
+    let hexes = full.view.hexes.iter().zip(&full.hex_state);
+    let hidden = hexes
+        .filter(|(_, d)| d.ulepszenia.iter().flatten().any(|k| k == TARASY))
+        .map(|(h, _)| HexCoord::new(h.coord.q, h.coord.r))
+        .collect();
+    terrain.set_decor_hidden(&hidden);
+}
+
+/// `batches` without the terraces of the hills outside `focus`: no object of
+/// the scene, so no part of its ROIs.
+fn in_focus(
+    batches: &[MeshBatch],
+    full: &fixture::FullMap,
+    focus: &[(i32, i32)],
+) -> Vec<MeshBatch> {
+    let hexes = full.view.hexes.iter().zip(&full.hex_state);
+    let other: Vec<String> = hexes
+        .filter(|(h, d)| d.terraces && !focus.contains(&(h.coord.q, h.coord.r)))
+        .map(|(h, _)| format!("improvement:{},{}#", h.coord.q, h.coord.r))
+        .collect();
+    let own = |b: &&MeshBatch| !other.iter().any(|p| b.label.starts_with(p));
+    batches.iter().filter(own).cloned().collect()
+}
+
+/// Triangles of everything `buildScene` adds for this map (terrain, sky, rivers,
+/// desert, forests), whatever a negative test changes later. `entry.ts` compares it with
+/// the scene graph of the web (`terrainTriangles` of `scene.json`).
+fn terrain_triangles(full: &fixture::FullMap, detail: MapDetailQuality) -> usize {
+    let compact = fixture::compact(full).compact;
+    let terrain = build_session_terrain(&compact, detail).expect("compact map");
+    let ribbons = session_river_ribbons(&compact).expect("river ribbons");
+    let mut all = session_map_batches(&terrain).0;
+    all.extend(session_sky_batches(&terrain));
+    all.extend(river_batches(&ribbons, &RiverFog::off()));
+    let objects = SessionObjects::new(&compact).expect("session objects");
+    all.extend(desert_batches(&objects.desert, None));
+    let forests = models::relief_state(full, &compact, false).forests;
+    all.extend(forest_batches(&forests, None));
+    all.iter()
+        .filter(|b| b.topology == civ_renderer::gpu::BatchTopology::Triangles)
+        .map(|b| b.indices.len() / 3 * b.matrices.len())
+        .sum()
 }
 
 /// Flat land hexes (meadow / plains) of `full`, at least 2 hexes from the
@@ -1349,7 +1422,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight", "terraces", "unit_plates"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -3182,7 +3255,8 @@ fn terrain_str(t: vm::Terrain) -> String {
         .to_owned()
 }
 
-/// The fixture map as a web `GameMap` JSON (all hexes visible, no overlays).
+/// The fixture map as a web `GameMap` JSON (all hexes visible). The terraces
+/// reach the web as the layer `tarasy` of `ulepszenia` ([`scene_map`]).
 fn game_map_json(full: &fixture::FullMap) -> String {
     let mut hexes = String::new();
     for (i, h) in full.view.hexes.iter().enumerate() {
@@ -3197,7 +3271,7 @@ fn game_map_json(full: &fixture::FullMap) -> String {
             "\"{q},{r}\":{{\"coords\":{{\"q\":{q},\"r\":{r}}},\"terenBazowy\":\"{}\",\
              \"nakladka\":{},\"ulepszenie\":{},{}{}\"wlasciciel\":null,\
              \"wioska\":{{\"istnieje\":{},\"ludnosc\":{}}},\"widocznosc\":{{}},\
-             \"rzeka\":{{\"obecna\":{},\"krawedzie\":[{}]}},\"terasy\":{}}}",
+             \"rzeka\":{{\"obecna\":{},\"krawedzie\":[{}]}}}}",
             terrain_str(h.teren_bazowy),
             serde_json::to_string(&d.nakladka).expect("nakladka json"),
             serde_json::to_string(&d.ulepszenie).expect("ulepszenie json"),
@@ -3212,8 +3286,7 @@ fn game_map_json(full: &fixture::FullMap) -> String {
             d.village_present,
             u8::from(d.village_present),
             !edges.is_empty(),
-            edges.join(","),
-            full.hex_state[i].terraces
+            edges.join(",")
         )
         .expect("write");
     }
@@ -3271,7 +3344,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     let mut full = if scene == "rivers" {
         fixture::river_map(map_w, map_h)
     } else {
-        fixture::full_map(map_w, map_h)
+        scene_map(map_w, map_h)
     };
     let drop_object = std::env::var_os("WEB_COMPARE_DROP_OBJECT").is_some();
     if drop_object {
@@ -3361,7 +3434,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     // in the negative test (map.json keeps them all).
     let mut rust_full = None;
     if map_objects {
-        let mut dropped = fixture::full_map(map_w, map_h);
+        let mut dropped = scene_map(map_w, map_h);
         place_map_objects(&mut dropped, &scene, &focus, drop_index);
         place_map_objects(&mut full, &scene, &focus, None);
         rust_full = Some(dropped);
@@ -3442,6 +3515,12 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         }
         (c, Some(j))
     };
+    let ground_triangles = terrain_triangles(&full, detail);
+    if scene == models::TERRACES {
+        models::terraces_ground(&mut terrain, &full, detail);
+    } else if map_objects || scene == "fog_objects" || models::draws_map_objects(&scene) {
+        hide_under_terraces(&mut terrain.scene, &full);
+    }
     let relief = (scene == models::RELIEF)
         .then(|| models::hide_relief(&mut terrain.scene, &full, &compact.compact, &cam));
     let mut clear = BACKGROUND.map(|v| f64::from(v) / 255.0);
@@ -3704,7 +3783,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             .iter()
             .map(|(q, r)| serde_json::json!({ "q": q, "r": r }))
             .collect();
-        scene_json["roi"] = object_rois(&all, &focus, &cam, "fog_object");
+        scene_json["roi"] = object_rois(&in_focus(&all, &full, &focus), &focus, &cam, "fog_object");
         scene_json["camera"] = cam_json.clone().expect("fog_objects camera");
         let objs = if drop_object {
             report("WEB COMPARE: negative test, objects undimmed in the Rust frame");
@@ -3851,6 +3930,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             .enumerate()
             .partition(|(k, _)| scene != "metals" || zloze_visible(METALS[*k], DEPOSIT_ERA));
         let shown: Vec<(i32, i32)> = shown.into_iter().map(|(_, h)| h).collect();
+        let all = in_focus(&all, &full, &focus);
         let mut rois = if scene == SMALL_OBJECTS_SCENE {
             let named: Vec<_> = SMALL_OBJECTS.into_iter().zip(focus.clone()).collect();
             clump_rois(&all, &named, &cam)
@@ -3877,7 +3957,14 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     }
     let models_scene = match (relief, scene.as_str()) {
         (Some(hidden), _) => Some(models::relief_scene(&full, &compact.compact, &cam, hidden)),
-        (None, "herd_oasis" | "roads") => {
+        (None, models::PLATES) => Some(models::plates_scene(&compact.compact, &cam)),
+        (None, models::TERRACES) => Some(models::terraces_scene(
+            &full,
+            &terrain.scene,
+            &cam,
+            &mut batches,
+        )),
+        (None, s) if models::draws_map_objects(s) => {
             Some(models::map_scene(&full, &scene, &cam, &mut batches))
         }
         _ => None,
@@ -4054,6 +4141,7 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         .map(|b| b.label.as_str())
         .collect();
     assert!(unlisted.is_empty(), "no web shadow flags for {unlisted:?}");
+    scene_json["terrainTriangles"] = ground_triangles.into();
     scene_json["drawOrder"] = draw_order_json(&batches, &cam, (frame_w, frame_h));
     if let Some(name) = CHANGED_OBJECTS_ENV
         .iter()

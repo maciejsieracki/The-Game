@@ -2178,7 +2178,7 @@ function negotiationActionBarHtml(st: DiplomacyAudienceState): string {
 
   return (
     '<div class="da-negot-actionbar da-negot-actionbar--package">'
-    + /*q'*/`<div class="da-neg-act-label">${tx('dae-decyzja-dla-calego-pakietu')}` + actionableCount + ')</div>'
+    + /*q'*/`<div class="da-neg-act-label">${tx('dae-decyzja-dla-calego-pakietu', { n: String(actionableCount) })}</div>`
     + '<div class="da-btnrow">'
     + '<button type="button" class="acc"' + (!canAccept ? ' disabled title="' + acceptTitle + '"' : '')
     + /*q'*/` data-negot-act="accept-package">${tx('dae-przyjmij')}</button>`

@@ -1,7 +1,7 @@
 # UI texts moved by tools/i18n-codemod.mjs (R-CLAUDE-I18N-TEKSTY-UI-B-20261222); English draft.
 
 # src/ui/cityCaptureNotice.ts
-ccn-show-all-resources = Show all resources (
+ccn-show-all-resources = Show all resources ({ $n })
 ccn-balance-title = Capture balance
 ccn-elimination = ELIMINATION!
 ccn-city-captured = City captured

@@ -272,7 +272,7 @@ fn band_per(n: usize, configured: Option<u8>, rows: i64) -> i64 {
         return 0;
     }
     let n = i64::try_from(n).unwrap();
-    let requested = configured.map_or_else(|| (n + 19) / 20, i64::from);
+    let requested = configured.map_or((n + 19) / 20, i64::from);
     let lines = n.min(requested.max((n + rows - 1) / rows));
     (n + lines - 1) / lines
 }
