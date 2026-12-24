@@ -61,7 +61,6 @@ use super::turn_economy_resources::apply_stolarnia_drewno_map_inflow;
 use super::turn_war_dipl_steps::apply_dipl_deltas_to_state;
 use super::turn_war_dipl_steps::{read_inbox, read_pair_meta, KEY_INBOX};
 use super::turn_war_epoch::{empire_epoch_for_owner, game_start_era, owner_era_facts};
-use super::turn_war_inputs::web_owner_id;
 use super::turn_war_inputs::{
     build_war_inputs, power_raw_for_owner, production_config, start_epoch_number,
 };
