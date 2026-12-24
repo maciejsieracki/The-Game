@@ -155,7 +155,7 @@ fn session_start(state: &PlayableState) -> Value {
 /// Hexes where `canFoundPlayerCityAt` allows the first city: in the start circle, no water, no mountains.
 fn foundable_hexes(map: &GeneratedMap, start: HexCoord, difficulty: &str) -> usize {
     let radius = start_reveal_radius_for_difficulty(match difficulty {
-        "Łatwy" => StartDifficulty::Easy,
+        "Łatwy" => StartDifficulty::Easy, // i18n-allow: difficulty label as sent by the web wizard
         "Trudny" => StartDifficulty::Hard,
         _ => StartDifficulty::Normal,
     });
@@ -328,7 +328,7 @@ fn islands_20_with_default_city_states_have_a_player_cluster() {
 
 #[test]
 fn small_islands_without_city_states_have_a_player_cluster() {
-    assert!(check("Mały-wyspy-20-1-off"));
+    assert!(check("Mały-wyspy-20-1-off")); // i18n-allow: map size label in the web vector key
 }
 
 /// The other vector cases, about 30-60 s each, too slow for every run. Checked on request:
