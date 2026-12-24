@@ -99,9 +99,9 @@ mod p6_wire_war_state_owner;
 mod p6_wire_war_stores;
 #[path = "../p6_wire_war_view.rs"]
 mod p6_wire_war_view;
+#[path = "../p6_wojna_hamulec.rs"]
+mod p6_wojna_hamulec;
 #[path = "../p6_zapis_era_zapisu.rs"]
 mod p6_zapis_era_zapisu;
 #[path = "../p6_zapis_erawar_counts.rs"]
 mod p6_zapis_erawar_counts;
-#[path = "../p6_zapis_loader_migrate.rs"]
-mod p6_zapis_loader_migrate;
