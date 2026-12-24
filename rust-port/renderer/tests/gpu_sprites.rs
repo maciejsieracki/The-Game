@@ -33,6 +33,7 @@ use civ_renderer::gpu::{
     glyph_texture, render_batches, GpuContext, GpuError, MeshBatch, RgbaImage, SceneLights,
     SpriteDraw,
 };
+use civ_renderer::models::misc::siege::SIEGE_GLYPH;
 use civ_renderer::pick::camera::PickCamera;
 use civ_renderer::pick::three::{Mat4, Quat, Vec3};
 
@@ -248,6 +249,20 @@ fn label_frame(ctx: &GpuContext, cam: &PickCamera) -> (RgbaImage, SpriteDraw) {
     // A sprite of this size occupies a good part of the frame at dist 20.
     let img = render(ctx, cam, &[s.batch(cam, WIDTH, HEIGHT)]);
     (img, s)
+}
+
+/// The ⚔ of the siege marker against Chromium (`siegeSpriteTexture`,
+/// `siegeMarker.ts:35-49`, `bold 96px Arial`): sum of alpha / 255 of the canvas,
+/// read back on 2026-12-24 with `getImageData`: 1700.08 (synthetic bold of the
+/// fallback face). The same glyph without the bold is 1041.48.
+#[test]
+fn siege_glyph_is_as_bold_as_in_the_browser() {
+    let glyph = glyph_texture(&SIEGE_GLYPH).expect("glyph canvas");
+    let ink: f64 = (glyph.rgba.chunks_exact(4))
+        .map(|p| f64::from(p[3]) / 255.0)
+        .sum();
+    report(&format!("siege glyph: {ink:.2} px of ink"));
+    assert!((ink - 1700.08).abs() < 10.0, "{ink}");
 }
 
 #[test]

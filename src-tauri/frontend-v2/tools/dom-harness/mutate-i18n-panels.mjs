@@ -26,6 +26,10 @@
  *   M23 blokada ekranu startowego nie zakładana (startLock.lock); M24 blokada nie zdejmowana przy anulowaniu;
  *   M25 keepViewState nie przywraca przewinięcia i fokusu (K3); M26 nasłuch języka narasta przy każdym odświeżeniu (K4);
  *   M27 dodatkowe invoke przy zmianie języka (K4).
+ *   M31 widok „zaimportowany, niepokazywany” wywołany przez plik, który już go importuje (guard K2 tego nie widzi, licznik
+ *       wywołań w main.cityPanel.test.mjs tak); M32 panel miasta bez odświeżenia po zmianie języka. Pole `redTest` = jedyny
+ *       uruchamiany test: na kopii bez mutacji musi być zielony, a po mutacji czerwony.
+ * M30 (harness) nowy importer widoku z listy importedNotShown (guard K2: lista importerów jest dokładna).
  * Kopia zawiera: src/, wejście i katalog statyczny harnessu, build.mjs (node_modules przez symlink),
  * rust-port/engine/data/ui-params.json, locales/.
  */
@@ -40,9 +44,12 @@ const REPO_LOCALES = resolve(FRONT, '../../locales');
 const RUNNER = fileURLToPath(new URL('./i18n-panels.mjs', import.meta.url));
 const ENTRY_REL = 'tools/dom-harness/i18n-panels-entry.ts';
 const CATALOG_REL = 'tools/dom-harness/i18n-panels-catalog.ts';
+const EXCEPTIONS_SRC = fileURLToPath(new URL('./i18n-panels.exceptions.json', import.meta.url));
 const UI_PARAMS_SRC = resolve(FRONT, '../../rust-port/engine/data/ui-params.json');
 // Testy zachowania odświeżania (R-CLAUDE-D5-I18N-ODSWIEZANIE-WIDOKOW, K3/K4/blokada): uruchamiane w kopii drzewa.
 const BEHAVIOUR_TESTS = ['viewRefresh.test.mjs', 'main.viewRefresh.test.mjs', 'main.viewRefresh.error.test.mjs'];
+
+const CITY_PANEL_TEST = 'main.cityPanel.test.mjs';
 
 const MUTATIONS = [
   {
@@ -208,8 +215,8 @@ const MUTATIONS = [
     title: 'blokada nie zdejmowana przy anulowaniu kreatora (main.ts: onCancel bez startLock.unlock())',
     check: 'behaviour',
     file: 'src/main.ts',
-    from: '          startLock.unlock();\n          newGame.disabled = false;\n',
-    to: '          newGame.disabled = false;\n',
+    from: '          closeWizard();\n          newGame.disabled = false;\n',
+    to: '          flow?.hideNewGameFlow();\n          flow = null;\n          newGame.disabled = false;\n',
   },
   {
     id: 'M25',
@@ -257,6 +264,33 @@ const MUTATIONS = [
     from: "t('alhd-uspiona-rozkaz-ruchu-ja')",
     to: "'uśpiona; rozkaz ruchu ją obudzi'",
   },
+  {
+    id: 'M30',
+    title: 'panel miasta importuje listę budowy (cityPanelSections.ts: import renderBuildList; guard K2, importedNotShown)',
+    file: 'src/controller/cityPanelSections.ts',
+    from: "import { ensureCityPanelStyles } from '../ui/cityPanel/k02-styles';\n",
+    to: "import { ensureCityPanelStyles } from '../ui/cityPanel/k02-styles';\nimport { renderBuildList } from '../ui/cityPanel/k06b-kolejki';\n",
+  },
+  {
+    id: 'M31',
+    title: 'panel miasta wywołuje listę budowy bez nowego importu (k09a-rerender.ts: rerender; licznik wywołań importedNotShown)',
+    check: 'behaviour',
+    tests: [CITY_PANEL_TEST],
+    redTest: 'the views that harness:i18n calls "imported, not shown" are never called by the panel',
+    file: 'src/ui/cityPanel/k09a-rerender.ts',
+    from: '  const refresh = getK07aUxSectionRefresh();\n',
+    to: "  const refresh = getK07aUxSectionRefresh();\n  try { renderBuildList(document.createElement('div'), null as never, null, null); } catch { /* mutacja */ }\n",
+  },
+  {
+    id: 'M32',
+    title: 'panel miasta nieodświeżany po zmianie języka (main.ts: refreshSessionView bez cityPanelHost.redraw())',
+    check: 'behaviour',
+    tests: [CITY_PANEL_TEST],
+    redTest: 'a new language changes every text of the open panel at once, in every tab, and back',
+    file: 'src/main.ts',
+    from: '      cityPanelHost.redraw();\n',
+    to: '',
+  },
 ];
 
 const only = process.argv.slice(2).filter((a) => a.startsWith('M'));
@@ -275,6 +309,12 @@ for (const m of selected) {
     // Testy zachowania importują build.mjs i jsdom/esbuild z node_modules: kopia dostaje oba (symlink, bez kopiowania).
     cpSync(join(FRONT, 'tools/dom-harness/build.mjs'), join(copyFront, 'tools/dom-harness/build.mjs'));
     symlinkSync(join(FRONT, 'node_modules'), join(copyFront, 'node_modules'), 'dir');
+    if (m.tests?.includes(CITY_PANEL_TEST)) {
+      // Dane, które ten test czyta spoza src/.
+      cpSync(EXCEPTIONS_SRC, join(copyFront, 'tools/dom-harness/i18n-panels.exceptions.json'));
+      cpSync(join(FRONT, '../src/gpu3d'), join(tmp, 'src-tauri/src/gpu3d'), { recursive: true });
+      cpSync(join(FRONT, '../../gra/data/ui-params.json'), join(tmp, 'gra/data/ui-params.json'));
+    }
 
     const target = m.file.startsWith('locales/') ? join(tmp, m.file) : join(copyFront, m.file);
     const original = readFileSync(target, 'utf8');
@@ -284,12 +324,18 @@ for (const m of selected) {
       worst = Math.max(worst, 2);
       continue;
     }
+    // Testy zachowania (node --test) na kopii: któryś test MUSI być czerwony.
+    const namePattern = m.redTest ? [`--test-name-pattern=^${m.redTest.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`] : [];
+    const runTests = () => spawnSync(process.execPath, ['--test', ...namePattern, ...(m.tests ?? BEHAVIOUR_TESTS).map((f) => join('src', f))], { encoding: 'utf8', cwd: copyFront });
+    if (m.redTest && runTests().status !== 0) {
+      console.log(`${m.id}: BŁĄD MUTACJI — test „${m.redTest}” jest czerwony już bez mutacji`);
+      worst = Math.max(worst, 2);
+      continue;
+    }
     writeFileSync(target, original.replace(m.from, m.to));
 
     if (m.check === 'behaviour') {
-      // Testy zachowania (node --test) na kopii: któryś test MUSI być czerwony.
-      const tests = BEHAVIOUR_TESTS.map((f) => join('src', f));
-      const run = spawnSync(process.execPath, ['--test', ...tests], { encoding: 'utf8', cwd: copyFront });
+      const run = runTests();
       const red = run.status !== 0;
       const verdict = red ? 'CZERWONY (oczekiwane)' : 'ZIELONY — testy zachowania NIE wykryły mutacji';
       const firstFail = (`${run.stdout}\n${run.stderr}`.split('\n').find((l) => /^\s*not ok /.test(l)) ?? '').trim();
