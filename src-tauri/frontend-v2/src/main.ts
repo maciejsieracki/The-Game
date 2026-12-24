@@ -42,6 +42,8 @@ import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT
 import { createLanguageSetting } from './controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
 import { createStartScreenLock, keepViewState } from './viewRefresh.ts';
+import { LocalizedError } from './controller/localizedError.ts';
+import { createNewGameErrorScreen } from './ui/newGameError.ts';
 
 type SessionState = FirstCityState & RivalsState & {
   sessionId?: unknown;
@@ -609,7 +611,46 @@ async function boot(): Promise<void> {
     cityPanelHost.refresh();
   };
 
-  const startButton = async () => {
+  /** Closes the wizard. A failing `hideNewGameFlow` leaves the overlay visible, so it is hidden directly. */
+  const closeWizard = () => {
+    const open = flow;
+    flow = null;
+    try {
+      open?.hideNewGameFlow();
+    } catch {
+      const overlay = document.querySelector<HTMLElement>('.civ-newgame');
+      if (overlay) overlay.style.display = 'none';
+    }
+    startLock.unlock();
+  };
+
+  // A new game that did not start: plain words and one way out, back to the wizard with the same choices.
+  // The wizard is reachable from the start screen only, so that screen returns under it.
+  const showNewGameError = (error: unknown, params: NewGameParams) => {
+    console.error('frontend-v2: the new game did not start', error);
+    closeWizard();
+    cityPick.close(false);
+    cityAttack.close();
+    siegeEnd.drop();
+    focusPanels.unmount();
+    const screen = createNewGameErrorScreen(document, {
+      t,
+      error,
+      languageSwitch: createLanguageSwitch(document, languageSwitchOptions),
+      onReturn: () => {
+        refreshSessionView = () => {};
+        shell.insertBefore(mapViewToggle.element, newGame); // the game view may have taken it over
+        app.replaceChildren(shell);
+        newGame.disabled = false;
+        void startButton(params);
+      },
+    });
+    refreshSessionView = screen.refresh;
+    app.replaceChildren(screen.element);
+    screen.focus();
+  };
+
+  const startButton = async (resume?: NewGameParams) => {
     // `newGame.disabled` też chroni okres między kliknięciem a przypisaniem `flow` (await importu): drugi klik nie otwiera drugiego kreatora.
     if (flow || newGame.disabled) return;
     newGame.disabled = true;
@@ -622,11 +663,10 @@ async function boot(): Promise<void> {
         hotSeatSupported: false,
         startNotice: t('start-notice'),
         prepareQueries,
+        resume,
         onCancel: () => {
           latestStartAttempt = ++nextStartAttempt;
-          flow?.hideNewGameFlow();
-          flow = null;
-          startLock.unlock();
+          closeWizard();
           newGame.disabled = false;
           // Blokada (inert) odebrała fokus przyciskowi, który otworzył kreator: wraca na niego (jak zamknięcie okna dialogowego).
           newGame.focus();
@@ -643,10 +683,10 @@ async function boot(): Promise<void> {
             const response = await controller.send<SessionState>({ kind: 'create_session', params });
             const state = response.result.state;
             if (!state || typeof state.sessionId !== 'string') {
-              throw new Error(t('error-no-session-id'));
+              throw new LocalizedError('The engine response has no session ID.', 'error-no-session-id');
             }
             if (!isSessionGeneration(response.sessionGeneration)) {
-              throw new Error(t('error-no-generation'));
+              throw new LocalizedError('The engine response has no session generation.', 'error-no-generation');
             }
             const sessionGeneration = response.sessionGeneration;
             // format 2 = kompaktowe DTO (R-CLAUDE-RENDER-PAYLOAD); dekoder przywraca pełne typy, a odpowiedź bez formatu 2 przechodzi bez zmian.
@@ -656,7 +696,7 @@ async function boot(): Promise<void> {
             }));
             if (attempt !== latestStartAttempt) return;
             if (!shouldPresentRenderResult(attempt, latestStartAttempt, sessionGeneration, rendered)) {
-              throw new Error(t('error-stale-render'));
+              throw new LocalizedError('The map or frame belongs to another session.', 'error-stale-render');
             }
             activeGeneration = sessionGeneration;
             activeAttempt = attempt;
@@ -664,20 +704,13 @@ async function boot(): Promise<void> {
             cityAttack.close();
             cityPanelHost.close(false);
             siegeEnd.drop();
-            flow?.hideNewGameFlow();
-            flow = null;
-            startLock.unlock();
+            closeWizard();
             presentSession(state, rendered);
           } catch (error) {
             if (attempt !== latestStartAttempt) return;
-            flow?.hideNewGameFlow();
-            flow = null;
-            startLock.unlock();
-            focusPanels.unmount();
-            app.replaceChildren(
-              node('h1', t('create-unconfirmed-title')),
-              node('p', t('create-unconfirmed-text', { message: errorText(error) })),
-            );
+            // The view of this session failed: without it no key and no order may reach the session.
+            if (activeAttempt === attempt) activeGeneration = 0;
+            showNewGameError(error, newGameParams);
           }
         },
       });
@@ -685,17 +718,8 @@ async function boot(): Promise<void> {
       // Błąd po przypisaniu `flow` albo po dodaniu nakładki do DOM: `flow` zerujemy (inaczej `if (flow) return;` blokuje
       // każde kolejne otwarcie), a częściowo zbudowaną nakładkę ukrywamy (`hideNewGameFlow` zostawia ją w DOM z display:none
       // i kolejne `showNewGameFlow` ją przebudowuje). Błąd `hideNewGameFlow` nie może przerwać odblokowania przycisku.
-      const partial = flow;
-      flow = null;
-      try {
-        partial?.hideNewGameFlow();
-      } catch {
-        // `hideNewGameFlow` rzucił, więc nakładka zostałaby z display:flex i zasłaniała ekran startowy: ukrywamy ją bezpośrednio.
-        // Nakładka mogła też nie powstać (brak elementu); odblokowanie niżej musi się wykonać mimo to.
-        const overlay = document.querySelector<HTMLElement>('.civ-newgame');
-        if (overlay) overlay.style.display = 'none';
-      }
-      startLock.unlock();
+      // Nakładka mogła też nie powstać (brak elementu); odblokowanie niżej musi się wykonać mimo to.
+      closeWizard();
       newGame.disabled = false;
       setStatus(() => t('start-wizard-open-failed', { message: errorText(error) }));
     }
