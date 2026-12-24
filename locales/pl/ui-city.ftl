@@ -158,7 +158,7 @@ kcs-obywatele = Obywatele
 kcs-epoka = epoka
 kcs-skad-bierze-sie-pula = Skąd bierze się pula
 kcs-max-10-ludnosci-absolutnej = Max ≈ 10% ludności absolutnej miasta (tabela epok).
-kcs-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa
+kcs-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa"
 kcs-wyzej-modyfikator-regeneracji = wyżej) × modyfikator regeneracji z macierzy cywilizacji.
 kcs-oblezenie-blokuje-odnowe-do = Oblężenie blokuje odnowę do czasu zdjęcia oblężenia.
 kcs-podzial-daninalblgen-szczegoly = Podział { $daninaLblGen } — szczegóły

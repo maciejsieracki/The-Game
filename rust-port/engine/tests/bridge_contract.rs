@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 25] = [
+const COMMAND_KINDS: [&str; 27] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -57,6 +57,8 @@ const COMMAND_KINDS: [&str; 25] = [
     "get_tile_yield",
     "clear_selection",
     "get_unit_card",
+    "get_city_panel",
+    "get_turn_events",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -88,6 +90,8 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetTileYield { .. } => 22,
         EngineCommand::ClearSelection => 23,
         EngineCommand::GetUnitCard { .. } => 24,
+        EngineCommand::GetCityPanel { .. } => 25,
+        EngineCommand::GetTurnEvents => 26,
     }
 }
 
@@ -176,6 +180,8 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::GetTileYield { q: 1, r: 1 },
         EngineCommand::ClearSelection,
         EngineCommand::GetUnitCard { unit_id: 1 },
+        EngineCommand::GetCityPanel { city_id: 1 },
+        EngineCommand::GetTurnEvents,
     ]
 }
 
@@ -1607,8 +1613,20 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
             "shell command {name} must stay private"
         );
     }
-    // Engine commands still go through the one dispatch: only `engine_command` calls the engine
-    // `handle`, and the shell-only commands never build an `EngineCommand` themselves.
+    // Engine commands still go through the one dispatch: only `engine_command` calls
+    // `handle_request`, the shell function that calls the engine `handle`; no command calls
+    // `handle` directly, and the shell-only commands never build an `EngineCommand` themselves.
+    assert_eq!(TAURI_SHELL.matches("fn handle_request(").count(), 1);
+    assert!(!TAURI_SHELL.contains("pub fn handle_request"));
+    let handle_request = TAURI_SHELL
+        .split_once("\nfn handle_request(")
+        .expect("handle_request definition")
+        .1;
+    let handle_request = &handle_request[..handle_request.find("\n}\n").expect("body end")];
+    assert!(
+        handle_request.contains(".handle("),
+        "handle_request dispatches to the engine"
+    );
     for (name, body) in TAURI_SHELL.split("#[tauri::command]").skip(1).map(|rest| {
         let body = &rest[..rest.find("\n}\n").expect("command body end")];
         let name = shell_commands
@@ -1618,9 +1636,13 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
         (*name, body)
     }) {
         assert_eq!(
-            body.contains(".handle("),
+            body.contains("handle_request("),
             name == "engine_command",
             "only engine_command dispatches to the engine ({name})"
+        );
+        assert!(
+            !body.contains(".handle("),
+            "{name} must reach the engine through handle_request"
         );
         if name != "engine_command" && name != "render_session" {
             assert!(
@@ -2104,5 +2126,94 @@ fn get_tile_yield_command_wire_shape_and_response() {
         ))
         .is_err(),
         "mock without a session rejects"
+    );
+}
+
+/// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: `get_city_panel` is read-only (no `StateChanged`, the state is unchanged)
+/// and answers the panel of an own city as the sibling field `cityPanel`; the old responses have no such key.
+#[test]
+fn get_city_panel_dispatch_is_read_only_and_answers_the_panel() {
+    let command: EngineCommand = serde_json::from_str(r#"{"kind":"get_city_panel","city_id":5}"#)
+        .expect("command from JSON");
+    assert_eq!(command, EngineCommand::GetCityPanel { city_id: 5 });
+    assert_eq!(
+        serde_json::to_string(&command).expect("serializes"),
+        r#"{"kind":"get_city_panel","city_id":5}"#
+    );
+
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
+    let created = bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("create_session");
+    let created_json = serde_json::to_value(&created.response).expect("json");
+    assert!(
+        created_json.get("cityPanel").is_none(),
+        "old responses unchanged"
+    );
+
+    let state = state_from(&created.response.result);
+    let city = state
+        .cities
+        .iter()
+        .find(|c| c.owner_id.get() == 1)
+        .expect("fixture gives the active seat a city");
+    let city_id = city.id.get();
+    let city_name = city.name.clone();
+
+    let dispatch = bridge
+        .handle(BridgeRequest::new(
+            "cp",
+            EngineCommand::GetCityPanel { city_id },
+        ))
+        .expect("get_city_panel");
+    assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
+    assert_eq!(
+        state_from(&dispatch.response.result),
+        state_from(&created.response.result),
+        "state unchanged"
+    );
+    let json = serde_json::to_value(&dispatch.response).expect("json");
+    assert_eq!(json["cityPanel"]["cityId"], json!(city_id));
+    assert_eq!(json["cityPanel"]["ownerId"], json!(1));
+    assert_eq!(json["cityPanel"]["name"], json!(city_name));
+    assert_eq!(json["cityPanel"]["gaps"].as_array().map(Vec::len), Some(7));
+    assert!(
+        json.get("unitCard").is_none(),
+        "only the answer of its own command"
+    );
+}
+
+/// R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223 (wire and dispatch of `get_city_panel`): see the unit card test above.
+/// The city panel is answered for the ACTIVE seat only; the wire shape is the one the front decoder reads.
+#[test]
+fn get_city_panel_rejects_an_unknown_city_without_a_state_change() {
+    let mut bridge = EngineBridge::new(CivEngineAdapter::with_fixture_map());
+    let created = bridge
+        .handle(BridgeRequest::new(
+            "create",
+            EngineCommand::CreateSession {
+                params: StartGameParams::default(),
+            },
+        ))
+        .expect("create_session");
+    let err = bridge
+        .handle(BridgeRequest::new(
+            "cp-unknown",
+            EngineCommand::GetCityPanel { city_id: 9_999_999 },
+        ))
+        .expect_err("unknown city");
+    assert!(err.to_string().contains("is not available"), "{err}");
+    let after = bridge
+        .handle(BridgeRequest::new("state", EngineCommand::GetState))
+        .expect("get_state");
+    assert_eq!(
+        state_from(&after.response.result),
+        state_from(&created.response.result),
+        "state unchanged after a rejected query"
     );
 }

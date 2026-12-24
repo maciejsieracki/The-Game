@@ -98,6 +98,18 @@ export type EngineCommand =
    * jest zawsze odpowiadana.
    */
   | { kind: 'get_unit_card'; unit_id: number }
+  /**
+   * `GetCityPanel { city_id: u64 }` (R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223): dane panelu miasta aktywnego fotela
+   * (web `showCityPanel`, `ui/cityPanel.ts:12538`; otwarcie z własnego miasta, `main.ts:32635`). Odpowiedź: `State`
+   * (stan bez zmian) + `cityPanel`. Obce i nieznane miasto dają ten sam błąd `engine_rejected`. Luki w `gaps`, nie zera.
+   */
+  | { kind: 'get_city_panel'; city_id: number }
+  /**
+   * `GetTurnEvents` (R-CLAUDE-R3D-D3-WYDARZENIA-TURY-DTO-20261224): lista wydarzeń tury aktywnego fotela (web
+   * `collectTurnEventsUncached`, `main.ts:18843`). Bez parametrów. Odpowiedź: `State` (stan bez zmian) + `turnEvents`.
+   * Źródła, których silnik nie niesie, są w `gaps`.
+   */
+  | { kind: 'get_turn_events' }
   /** `AdvanceTurn`. */
   | { kind: 'advance_turn' }
   /** `GetState`. */
@@ -386,9 +398,73 @@ export interface EngineBridgeResponse<S = unknown> {
    * → `?:`. Tylko odpowiedź `get_unit_card`.
    */
   unitCard?: UnitCardBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223: Rust `BridgeResponse.city_panel: Option<CityPanelDto>` (camelCase)
+   * → `?:`. Tylko odpowiedź `get_city_panel`.
+   */
+  cityPanel?: CityPanelBridgeDto;
+  /**
+   * R-CLAUDE-R3D-D3-WYDARZENIA-TURY-DTO-20261224: Rust `BridgeResponse.turn_events: Option<TurnEventsDto>` (camelCase)
+   * → `?:`. Tylko odpowiedź `get_turn_events`.
+   */
+  turnEvents?: TurnEventsBridgeDto;
+}
+
+// ─── Odpowiedź GetCityPanel (view-model/src/city_panel.rs) ───────────────────
+
+/**
+ * `CityPanelDto` z mostu (camelCase, `deny_unknown_fields`): tożsamość miasta, populacja ze stanu, zasięg
+ * (`cityRangeForPopulation`), id zbudowanych budynków, liczba garnizonu (`unitsOnCityHexForLaw`) i nazwy luk.
+ * Pól plonów, żywności, kolejki, kultury i religii NIE ma; budynki są w `gaps` jako niepełna lista (R3D-D3-PANEL-MIASTA).
+ * Pole z luką nie ma wartości i nie wolno go czytać jak zera.
+ */
+export interface CityPanelBridgeDto {
+  cityId: number;
+  ownerId: number;
+  name: string;
+  hex: { q: number; r: number };
+  population: number;
+  rangeRadius: number;
+  builtBuildingIds: string[];
+  garrisonCount: number;
+  gaps: string[];
+}
+
+// ─── Odpowiedź GetTurnEvents (view-model/src/turn_events.rs) ─────────────────
+
+/** Rodzaj karty z webowego `SidePanelEventKind` (`gra/src/ui/sidePanelHud.ts:35`). */
+export type TurnEventKindBridge = 'science' | 'culture' | 'city' | 'unit' | 'enemy' | 'info' | 'diplo';
+
+/**
+ * Wpis listy wydarzeń (`TurnEventDto`, camelCase, `deny_unknown_fields`). `subtitle` i `negative` są POMIJANE, gdy brak
+ * (nigdy `null`; `negative` nigdy `false`). Pól `hex`, `cityId`, `ownerId`, `action`, `origin`, `blocking`, `important` w tym
+ * typie nie ma: silnik ich nie niesie (luka `polaWpisu`).
+ */
+export interface TurnEventBridgeDto {
+  id: string;
+  icon: string;
+  /** Pusty napis = karta bez własnego tytułu (jak w webie). */
+  title: string;
+  subtitle?: string;
+  kind: TurnEventKindBridge;
+  negative?: true;
+  turnCreated: number;
+}
+
+/** `TurnEventsDto` z mostu: wpisy w kolejności dziennika (najnowszy pierwszy) i nazwy luk w kolejności tabeli raportu. */
+export interface TurnEventsBridgeDto {
+  events: TurnEventBridgeDto[];
+  gaps: string[];
 }
 
 // ─── Budowniczowie komend (D-411-1, D-411-2) ─────────────────────────────────
+
+/**
+ * `GetTurnEvents` (R-CLAUDE-R3D-D3-WYDARZENIA-TURY-DTO-20261224). Bez parametrów: lista dotyczy aktywnego fotela.
+ */
+export function getTurnEvents(): Extract<EngineCommand, { kind: 'get_turn_events' }> {
+  return { kind: 'get_turn_events' };
+}
 
 /**
  * D-411-2: `SetSiegeBattleSpeed`. `idx` musi być bezpieczną liczbą całkowitą (serde `i64` odrzuca
@@ -474,6 +550,17 @@ export function getUnitCard(unitId: number): Extract<EngineCommand, { kind: 'get
     throw new RangeError(`get_unit_card: unit_id musi być nieujemną liczbą całkowitą (u64), dostałem ${String(unitId)}`);
   }
   return { kind: 'get_unit_card', unit_id: unitId };
+}
+
+/**
+ * `GetCityPanel { city_id }` (R-CLAUDE-R3D-D3-PANEL-MIASTA-DTO-20261223). `city_id` musi być nieujemną liczbą
+ * całkowitą (serde `u64`): ułamki, liczby ujemne i wartości poza bezpiecznym zakresem JS są odrzucane.
+ */
+export function getCityPanel(cityId: number): Extract<EngineCommand, { kind: 'get_city_panel' }> {
+  if (!Number.isSafeInteger(cityId) || cityId < 0) {
+    throw new RangeError(`get_city_panel: city_id musi być nieujemną liczbą całkowitą (u64), dostałem ${String(cityId)}`);
+  }
+  return { kind: 'get_city_panel', city_id: cityId };
 }
 
 /** `LoadGame { save }` — `save` to tekst JSON zapisu (odpowiedź `saveGame` komendy `SaveGame`). */

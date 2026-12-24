@@ -57,7 +57,7 @@ bmhd-p-praca-ulepszenia-reczny = (własny, niezależny zakres tego pola, także 
 bmhd-indywidualne-to-nie-jest = „Indywidualne"). To NIE jest podział Pracy między budynki a pulę imperium.
 bmhd-reczny-w-tym-miescie = Ręczny w tym mieście — suwak zadziała po wybraniu profilu automatu powyżej.
 bmhd-ulepszenia-terenu = Ulepszenia terenu
-bmhd-technologia = Technologia: «
+bmhd-technologia = Technologia: «{ $techLabel }»
 bmhd-zablokowane = Zablokowane
 bmhd-za-malo-pracy-potrzeba = Za mało Pracy: potrzeba { $kosztPraca } P, masz { $pracaPool } P
 bmhd-podglad-karty-ulepszenia = Podgląd karty ulepszenia
@@ -165,10 +165,10 @@ dnml-prawo-wojskowe-oplata = Prawo wojskowe (+ opłata)
 dnml-oplata-cywilne = Opłata cywilne:
 dnml-wojskowe = ¤ · wojskowe:
 dnml-jednorazowo = ¤ (jednorazowo)
-dnml-zamknij-to-okno-i = zamknij to okno i użyj przycisku „
+dnml-zamknij-to-okno-i = { $label } — zamknij to okno i użyj przycisku „{ $label }"
 dnml-na-stole-bez-koszyka = na stole (bez koszyka).
-dnml-umowa-wymiany-pw-zamknij = Umowa wymiany PW — zamknij to okno i wybierz „Umowa wymiany
-dnml-dar-pw-otwiera-sie = Dar PW otwiera się w koszyku — zamknij to okno i wybierz „Przekaż dar
+dnml-umowa-wymiany-pw-zamknij = Umowa wymiany PW — zamknij to okno i wybierz „Umowa wymiany"
+dnml-dar-pw-otwiera-sie = Dar PW otwiera się w koszyku — zamknij to okno i wybierz „Przekaż dar"
 dnml-brak-technologii-do-sprzedazy = Brak technologii do sprzedaży (SILNIK dostarcza listę).
 dnml-technologia = Technologia
 dnml-cena = Cena ¤
@@ -258,7 +258,7 @@ shhd-drzewo-technologii = Drzewo technologii
 shhd-mozesz-wybrac = Możesz wybrać
 shhd-brak-dostepnych-technologii-w = Brak dostępnych technologii w tej epoce — zbadaj wymagane tech lub otwórz drzewko.
 shhd-wkrotce-zablokowane = Wkrótce · zablokowane
-shhd-klik-odblokowanej-technologii = Klik odblokowanej technologii = dodaj do planu badań. Przycisk „Karta
+shhd-klik-odblokowanej-technologii = Klik odblokowanej technologii = dodaj do planu badań. Przycisk „Karta"
 shhd-podglad-karty-technologii-esc = = podgląd karty technologii. Esc zamyka kartę/hub.
 shhd-odblok = Odblok.:
 shhd-pozycja = Pozycja

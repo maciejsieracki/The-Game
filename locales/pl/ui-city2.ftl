@@ -226,7 +226,7 @@ k06b-garnizon-zamknij-szczegoly-garnizonu = Zamknij szczegóły garnizonu
 k06b-garnizon-jednostki-w-miescie-wzmacniaja = Jednostki w mieście — wzmacniają prawo (porządek) i bronią przed atakiem.
 k06b-garnizon-stan = Stan
 k06b-garnizon-jednostki = Jednostki
-k06b-garnizon-brak-hooka-silnika = (brak hooka silnika)
+k06b-garnizon-brak-hooka-silnika = (silnik jeszcze tego nie obsługuje)
 k06b-garnizon-brak-garnizonu = Brak garnizonu
 k06b-garnizon-lista-jednostek = Lista jednostek
 k06b-garnizon-odfortyfikuj-wszystkie = Odfortyfikuj wszystkie
@@ -371,7 +371,7 @@ k06b-kolejki-sam-budynek-owneta-owneta2 = Sam budynek: ~{ $ownEta } { $ownEta2 }
   }
 k06b-kolejki-brak-pracy = brak Pracy
 k06b-kolejki-brak-pracy-skierowanej-do = Brak Pracy skierowanej do budynków — ustaw suwak „Budynki”
-k06b-kolejki-ustaw-jako-aktualnie-budowane = Ustaw jako aktualnie budowane — zamienia miejscami z „
+k06b-kolejki-ustaw-jako-aktualnie-budowane = Ustaw jako aktualnie budowane — zamienia miejscami z „{ $nazwa }"
 k06b-kolejki-zebrana-praca-nazwa-postep = (zebrana Praca „{ $nazwa }": { $postep }/{ $koszt } — zostanie zachowana i wróci na front,
 k06b-kolejki-gdy-ten-element-ponownie = gdy ten element ponownie stanie się aktualnie budowanym — czy to przez kolejną zamianę, czy przez naturalne dokończenie poprzedzającego elementu)
 k06b-kolejki-przesun-w-gore-kolejki = Przesuń w górę kolejki oczekujących

@@ -13,6 +13,8 @@ mod bridge;
 #[path = "common/render_session.rs"]
 mod render_session;
 
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::time::Instant;
 
@@ -20,10 +22,17 @@ use bridge::{
     BridgeRequest, BridgeResult, CivEngineAdapter, EngineBridge, EngineCommand, RenderUiParams,
     StartGameParams,
 };
-use civ_engine::domain::playable::{PlayableFogSession, PlayableHexImprovement, PlayablePlayer};
+use civ_engine::domain::improvement_build::{hex_key, BuildHex, BuildMap};
+use civ_engine::domain::improvements::TerrainType;
+use civ_engine::domain::playable::{
+    PlayableFogSession, PlayableFort, PlayableFortKind, PlayableHexImprovement, PlayablePlayer,
+    PlayableTerrain, PlayableUnit, PlayableUnitKind,
+};
 use civ_engine::domain::render_frame::build_render_frame;
+use civ_engine::domain::start_position::Overlay;
 use civ_engine::{
     CityId, PlayableCity, PlayableGame, PlayableHexFeatures, PlayableState, PlayerId, PositionDto,
+    UnitId,
 };
 use civ_view_model::{BuildHighlightDto, BuildHighlightKind};
 use serde_json::Value;
@@ -33,6 +42,41 @@ const HUMAN: u64 = 1;
 const AI: u64 = 2;
 
 type Hex = (i32, i32);
+
+/// Systemowy alokator z licznikiem przydzialow biezacego watku (miara pracy niezalezna od maszyny i od innych
+/// testow w tym samym procesie).
+struct CountingAlloc;
+
+thread_local! {
+    static ALLOCATIONS: Cell<usize> = const { Cell::new(0) };
+}
+
+fn count_allocation() {
+    // `try_with`: przydzial podczas konczenia watku nie jest liczony.
+    let _ = ALLOCATIONS.try_with(|n| n.set(n.get() + 1));
+}
+
+// SAFETY: kazde wywolanie idzie bez zmian do `System`; licznik nie przydziela pamieci (`const` + `Cell`).
+unsafe impl GlobalAlloc for CountingAlloc {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        count_allocation();
+        System.alloc(layout)
+    }
+    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
+        count_allocation();
+        System.alloc_zeroed(layout)
+    }
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        count_allocation();
+        System.realloc(ptr, layout, new_size)
+    }
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        System.dealloc(ptr, layout);
+    }
+}
+
+#[global_allocator]
+static COUNTING: CountingAlloc = CountingAlloc;
 
 fn vectors() -> Value {
     serde_json::from_str(VECTORS).expect("web.json")
@@ -366,32 +410,259 @@ fn wektory_zaleza_od_zloz_i_rzek_w_obie_strony() {
     }
 }
 
+/// Stan poznej gry na mapie 168x120: 40 miast, ok. 2 tys. heksow z ulepszeniami (w tym powtorzone wpisy tego
+/// samego heksu), forty i jednostki. Zbudowany deterministycznie z sesji wektora.
+fn late_state(m: &Value) -> PlayableState {
+    let mut state = case_state(
+        &base_state(m),
+        list(&m["przypadki"]).last().expect("przypadek"),
+    );
+    let distance = |a: PositionDto, b: PositionDto| {
+        let (dq, dr) = (
+            i32::from(a.x()) - i32::from(b.x()),
+            i32::from(a.y()) - i32::from(b.y()),
+        );
+        (dq.abs() + dr.abs() + (dq + dr).abs()) / 2
+    };
+    let land: Vec<PositionDto> = state
+        .map
+        .tiles
+        .iter()
+        .filter(|t| t.terrain != PlayableTerrain::Water)
+        .map(|t| t.position)
+        .collect();
+    for &position in &land {
+        if state.cities.len() == 40 {
+            break;
+        }
+        if state
+            .cities
+            .iter()
+            .all(|c| distance(c.position, position) >= 8)
+        {
+            let i = state.cities.len();
+            state.cities.push(PlayableCity {
+                id: CityId::new(1000 + i as u64),
+                owner_id: PlayerId::new([AI, HUMAN, HUMAN, HUMAN][i % 4]),
+                name: format!("miasto-{i}"),
+                position,
+                is_capital: false,
+                population: 3 + (i as u32 % 9),
+                culture: 0,
+            });
+        }
+    }
+    let layers: [&[&str]; 8] = [
+        &["farma"],
+        &["farma", "droga"],
+        &["droga"],
+        &["kopalnia_miedzi"],
+        &["tartak"],
+        &["droga", "droga_brukowana"],
+        &["irygacja"],
+        &["farma", "irygacja", "droga"],
+    ];
+    let improved = |position: PositionDto, i: usize| {
+        let shape = i % 3;
+        PlayableHexImprovement {
+            position,
+            // Trzy ksztalty wpisu: same warstwy, warstwy + pole `ulepszenie`, samo pole.
+            ulepszenie: (shape != 0).then(|| match layers[i % 8][0] {
+                "kopalnia_miedzi" => "kopalnia".to_owned(),
+                layer => layer.to_owned(),
+            }),
+            ulepszenia: (shape != 1)
+                .then(|| layers[i % 8].iter().map(|l| (*l).to_owned()).collect()),
+        }
+    };
+    let sites: Vec<PositionDto> = land
+        .iter()
+        .copied()
+        .filter(|&p| state.cities.iter().any(|c| distance(c.position, p) <= 5))
+        .collect();
+    let mut entries: Vec<PlayableHexImprovement> = sites
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| i % 5 != 0)
+        .map(|(i, &p)| improved(p, i))
+        .collect();
+    for i in 0..40 {
+        entries.push(improved(entries[i * 7].position, i + 1));
+    }
+    state.map.improvements = entries;
+    for (i, kind) in [PlayableFortKind::Fort, PlayableFortKind::Posterunek]
+        .into_iter()
+        .cycle()
+        .take(8)
+        .enumerate()
+    {
+        let p = land[(i + 1) * land.len() / 9];
+        state.forts.push(PlayableFort {
+            q: i32::from(p.x()),
+            r: i32::from(p.y()),
+            owner_id: PlayerId::new([AI, HUMAN, HUMAN][i % 3]),
+            kind,
+            contested_useless: None,
+            built_at_turn: Some(1),
+            seq: Some(i as i64),
+        });
+    }
+    for i in 0..60 {
+        state.units.push(PlayableUnit {
+            id: UnitId::new(5000 + i as u64),
+            owner_id: PlayerId::new(HUMAN),
+            kind: PlayableUnitKind::Warrior,
+            position: land[i * land.len() / 60],
+            movement: 1_u8.into(),
+            movement_max: 1_u8.into(),
+            selected: false,
+        });
+    }
+    state
+}
+
+/// `BuildMap` trzyma wspolrzedne zamiast tekstu; klucz tekstowy trafia tylko w postaci, ktora daje `hex_key`
+/// (jak wlasciwosc obiektu JS), a powtorzony heks nadpisuje wartosc na pierwotnej pozycji.
+#[test]
+fn klucz_tekstowy_mapy_budowy_tylko_kanoniczny() {
+    let at = |q, r, terrain| BuildHex::new(q, r, terrain, Overlay::Brak);
+    let map = BuildMap::new(
+        vec![
+            at(1, 2, TerrainType::Laka),
+            at(0, -3, TerrainType::Laka),
+            at(1, 2, TerrainType::Gory),
+            at(i32::MIN, i32::MAX, TerrainType::Laka),
+        ],
+        Vec::new(),
+    );
+    assert_eq!(map.hexes().len(), 3);
+    assert_eq!(map.hexes()[0].terrain, TerrainType::Gory);
+    for hex in map.hexes() {
+        assert_eq!(map.hex(&hex_key(hex.q, hex.r)), Some(hex));
+        assert_eq!(map.hex_at(hex.q, hex.r), Some(hex));
+    }
+    for key in [
+        "",
+        ",",
+        "1",
+        "1,",
+        ",2",
+        "01,2",
+        "1,02",
+        "+1,2",
+        " 1,2",
+        "1,2 ",
+        "1,2,3",
+        "-0,-3",
+        "0,-03",
+        "0,--3",
+        "00,-3",
+        "1.0,2",
+        "4294967297,2",
+        "2,1",
+    ] {
+        assert_eq!(map.hex(key), None, "{key:?}");
+    }
+}
+
+/// Straznik wydajnosci bez progu czasowego: tryb budowy nie przydziela pamieci na kazdy kafel mapy. Koszt
+/// sprzed R-CLAUDE-R3D-D3-WYDAJNOSC-TRYB-BUDOWY-20261223 (ok. 165 z 175 ms) to `collect_road_keys` wolane z
+/// wpisem `(String, HexLike)` dla kazdego kafla, przeszukujace te wpisy liniowo; budowa takich wpisow (albo
+/// klucza `"q,r"` na kafel) to co najmniej tyle przydzialow, ile kafli.
+#[test]
+fn tryb_budowy_nie_przydziela_pamieci_na_kazdy_kafel() {
+    let v = vectors();
+    let m = &list(&v["mapy"])[0];
+    let state = case_state(&base_state(m), &list(&m["przypadki"])[0]);
+    let tiles = state.map.tiles.len();
+    assert_eq!(tiles, 168 * 120);
+    let mut fog = PlayableFogSession::for_new_game(&state);
+    let mut allocations = |ui: &RenderUiParams| {
+        let mut count = || {
+            let before = ALLOCATIONS.with(Cell::get);
+            let frame = build_render_frame(&state, &mut fog, PlayerId::new(HUMAN), ui);
+            std::hint::black_box(frame.expect("ramka"));
+            ALLOCATIONS.with(Cell::get) - before
+        };
+        // Pierwsza ramka wczytuje tabele (`OnceLock`); licza sie nastepne.
+        count();
+        count()
+    };
+    let plain = allocations(&RenderUiParams::default());
+    assert!(plain > 0, "licznik nie dziala");
+    for key in list(&v["klucze"]).iter().map(text) {
+        let extra = allocations(&ui(key)).saturating_sub(plain);
+        println!("{key}: {extra} przydzialow ponad ramke bez trybu ({plain})");
+        assert!(
+            extra < tiles,
+            "{key}: tryb budowy przydziela pamiec {extra} razy ponad ramke bez trybu przy {tiles} kaflach"
+        );
+    }
+}
+
+/// Zrzut calych `RenderFrame` (kazdy klucz ulepszenia, kazdy przypadek wektorow i [`late_state`]) do katalogu
+/// `TRYB_ZRZUT`: porownanie dwoch wersji kodu co do bajtu (`diff -r`). Nie bramka.
+#[test]
+#[ignore = "zrzut do porownania wersji; wymaga TRYB_ZRZUT"]
+fn zrzut_ramek_do_porownania_wersji() {
+    let dir = std::path::PathBuf::from(std::env::var("TRYB_ZRZUT").expect("TRYB_ZRZUT"));
+    std::fs::create_dir_all(&dir).expect("katalog");
+    let v = vectors();
+    let mut states: Vec<(String, PlayableState)> = Vec::new();
+    for m in list(&v["mapy"]) {
+        let base = base_state(m);
+        for (i, case) in list(&m["przypadki"]).iter().enumerate() {
+            states.push((
+                format!("{}-{i}", text(&m["nazwa"])),
+                case_state(&base, case),
+            ));
+        }
+    }
+    states.push(("pozna".to_owned(), late_state(&list(&v["mapy"])[0])));
+    for (label, state) in &states {
+        let mut fog = PlayableFogSession::for_new_game(state);
+        let mut dump = |key: &str, ui: &RenderUiParams| {
+            let frame = build_render_frame(state, &mut fog, PlayerId::new(HUMAN), ui);
+            let json = serde_json::to_string(&frame.expect("ramka")).expect("json");
+            std::fs::write(dir.join(format!("{label}-{key}.json")), json).expect("zapis");
+        };
+        dump("bez_trybu", &RenderUiParams::default());
+        for key in list(&v["klucze"]).iter().map(text) {
+            dump(key, &ui(key));
+        }
+    }
+}
+
 /// Pomiar kosztu (nie bramka): `cargo test --test r3d_podswietlenie_budowy -- --ignored --nocapture pomiar`.
 #[test]
 #[ignore = "pomiar czasu"]
 fn pomiar_czasu_ramki_168x120() {
     let v = vectors();
     let m = &list(&v["mapy"])[0];
-    let state = case_state(&base_state(m), &list(&m["przypadki"])[0]);
-    assert_eq!((state.map.width, state.map.height), (168, 120));
-    let mut fog = PlayableFogSession::for_new_game(&state);
-    for (label, params) in [
-        ("bez trybu", RenderUiParams::default()),
-        ("irygacja", ui("irygacja")),
-        ("kopalnia_miedzi", ui("kopalnia_miedzi")),
-    ] {
-        let mut ms: Vec<f64> = (0..41)
-            .map(|_| {
-                let t = Instant::now();
-                let frame = build_render_frame(&state, &mut fog, PlayerId::new(HUMAN), &params);
-                std::hint::black_box(frame.expect("ramka"));
-                t.elapsed().as_secs_f64() * 1000.0
-            })
-            .collect();
-        ms.sort_by(f64::total_cmp);
-        println!(
-            "POMIAR {label}: mediana {:.2} ms, min {:.2} ms",
-            ms[20], ms[0]
-        );
+    let start = case_state(&base_state(m), &list(&m["przypadki"])[0]);
+    for (name, state) in [("start", start), ("pozna gra", late_state(m))] {
+        assert_eq!((state.map.width, state.map.height), (168, 120));
+        let mut fog = PlayableFogSession::for_new_game(&state);
+        for (label, params) in [
+            ("bez trybu", RenderUiParams::default()),
+            ("irygacja", ui("irygacja")),
+            ("kopalnia_miedzi", ui("kopalnia_miedzi")),
+            // Regula sasiedztwa: droga laczy sie z miastem albo droga na sasiednim heksie.
+            ("droga", ui("droga")),
+        ] {
+            let mut ms: Vec<f64> = (0..41)
+                .map(|_| {
+                    let t = Instant::now();
+                    let frame = build_render_frame(&state, &mut fog, PlayerId::new(HUMAN), &params);
+                    std::hint::black_box(frame.expect("ramka"));
+                    t.elapsed().as_secs_f64() * 1000.0
+                })
+                .collect();
+            ms.sort_by(f64::total_cmp);
+            println!(
+                "POMIAR {name} / {label}: mediana {:.2} ms, min {:.2} ms",
+                ms[20], ms[0]
+            );
+        }
     }
 }

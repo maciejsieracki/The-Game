@@ -40,6 +40,7 @@ import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
 import { pluralPortExpander } from './plural-variants.mjs';
 import { k4DomText } from './k4-dom-expand.mjs';
+import { PIX_TEXT_DIVERGENCE, pixCountsAsDiff } from './pix-text-divergence.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -708,19 +709,13 @@ try {
   for (const [g, gr] of groups) console.log(`${g.padEnd(8)} scen=${String(gr.scenes).padStart(4)} kroków=${String(gr.steps).padStart(5)} różnic=${gr.diffs}${gr.first ? ' PIERWSZA ' + gr.first : ''}`);
   const webShots = shots.filter((s) => s.side === 'web');
   let pixDiff = 0;
-  // D5 nazwy-z-kodu (T10/B2, runda 2): etykieta fazy bitwy z wpisu nazwa-z-kodu `smpl-prebattle-bitwa-z-murem` (i18n-web-divergence.json).
-  // DOM jest równy po K4 (k4DomText), ale PNG pokazuje tekst portu „ekran przed bitwą” zamiast tekstu weba „preBattle”.
-  // Lista jawna, jak PIX_PLURAL_TEXT w run-repin-ui2c.mjs: wpis, którego PNG już jest równy, jest nieaktualny i liczy się jako różnica.
-  const PIX_TEXT_DIVERGENCE = new Map([
-    ['siege-m7-g40-s0.08@360x640', 'smpl-prebattle-bitwa-z-murem (360×640, węższy układ)'],
-    ['siege-m0-g0-snull@360x640', 'smpl-prebattle-bitwa-z-murem (360×640, węższy układ)'],
-    ['siege-m0-g40-s0.08@360x640', 'smpl-prebattle-bitwa-z-murem (360×640, węższy układ)'],
-  ]);
+  // D5 nazwy-z-kodu (T10/B2, round 2): the prebattle label from the nazwa-z-kodu entry `smpl-prebattle-bitwa-z-murem`
+  // (i18n-web-divergence.json) is listed in pix-text-divergence.mjs; the check itself is pixCountsAsDiff (tested there).
   for (const ws of webShots) {
     const ps = shots.find((s) => s.side === 'port' && s.key === ws.key);
     const eq = !!ps && Buffer.compare(ws.png, ps.png) === 0;
     const div = PIX_TEXT_DIVERGENCE.get(ws.key);
-    if (div === undefined ? !eq : eq) pixDiff++;
+    if (pixCountsAsDiff(ws.key, eq)) pixDiff++;
     console.log(`PIX ${ws.key.padEnd(44)} ${eq ? 'identyczny' : 'RÓŻNY'} (PNG ${ws.png.length} B, sha256 ${createHash('sha256').update(ws.png).digest('hex').slice(0, 16)}…)${div !== undefined ? ` [odstępstwo tekstu: ${div}]` : ''}`);
     if (PNG_DIR) {
       mkdirSync(PNG_DIR, { recursive: true });

@@ -1,6 +1,6 @@
-// K2 (R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224): wartości locales/pl i locales/en nie zawierają nazw z kodu
-// (camelCase, snake_case, UPPER_SNAKE, nazw plików, backticków, wywołań funkcji, nazw warstw). Wyjątki: jawna lista
-// `i18n-nazwy-z-kodu.exceptions.json` z powodem; wyjątek bez trafienia czerwieni test.
+// K2 (R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224): values in locales/pl and locales/en must not contain code names
+// (camelCase, snake_case, UPPER_SNAKE, file names, backticks, function calls, layer names). Exceptions: an explicit list
+// in `i18n-nazwy-z-kodu.exceptions.json` with a reason; an exception with no matching hit fails the test.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { codeNamesIn } from './i18n-nazwy-z-kodu-lib.mjs';
 const LOCALES = new URL('../../../locales/', import.meta.url);
 const EXCEPTIONS = JSON.parse(readFileSync(new URL('./i18n-nazwy-z-kodu.exceptions.json', import.meta.url), 'utf8'));
 
-/** Wartości wiadomości `key -> tekst` z pliku .ftl (linia `key =` i wcięte linie kontynuacji; komentarze pomijane). */
+/** Message values `key -> text` from an .ftl file (the `key =` line and indented continuation lines; comments are skipped). */
 export function ftlValues(text) {
   const out = new Map();
   let key = null;
@@ -21,7 +21,7 @@ export function ftlValues(text) {
   return new Map([...out].map(([k, v]) => [k, v.join('\n')]));
 }
 
-/** Naruszenia K2 w `root` (katalog locales): trafienia bez wyjątku i wyjątki bez trafienia. */
+/** K2 violations in `root` (the locales directory): hits without an exception and exceptions without a hit. */
 export function nazwyViolations(root = LOCALES) {
   const hits = new Map();
   for (const lang of ['pl', 'en']) {
@@ -35,23 +35,23 @@ export function nazwyViolations(root = LOCALES) {
   }
   const out = [];
   for (const [id, names] of hits) if (!(id in EXCEPTIONS)) out.push(`${id}: ${names.join(', ')}`);
-  for (const id of Object.keys(EXCEPTIONS)) if (!hits.has(id)) out.push(`wyjątek bez trafienia (czerwieni): ${id}`);
+  for (const id of Object.keys(EXCEPTIONS)) if (!hits.has(id)) out.push(`exception without a hit (fails): ${id}`);
   return out;
 }
 
-test('K2: wartości pl i en nie zawierają nazw z kodu (poza listą wyjątków z powodem)', () => {
+test('K2: pl and en values contain no code names (apart from the exception list with reasons)', () => {
   const v = nazwyViolations();
   assert.deepEqual(v, [], v.join('\n'));
 });
 
-test('K2: każdy wyjątek ma powód (co najmniej 30 znaków) i wskazuje pl: albo en:', () => {
+test('K2: every exception has a reason (at least 30 characters) and names pl: or en:', () => {
   for (const [id, reason] of Object.entries(EXCEPTIONS)) {
     assert.match(id, /^(pl|en):[\w-]+$/, id);
-    assert.ok(typeof reason === 'string' && reason.length >= 30, `brak uzasadnienia: ${id}`);
+    assert.ok(typeof reason === 'string' && reason.length >= 30, `missing reason: ${id}`);
   }
 });
 
-test('K2: wzorce wykrywają nazwy z kodu, nie łapią polskiej odmiany ani skrótów', () => {
+test('K2: patterns detect code names and do not catch Polish inflection or abbreviations', () => {
   assert.deepEqual(codeNamesIn('handelBrutto = Σ { $x } pól'), ['camel']);
   assert.deepEqual(codeNamesIn('koszt_racji × 2'), ['snake']);
   assert.deepEqual(codeNamesIn('NOT_IMPLEMENTED'), ['upperSnake', 'word']);
@@ -63,4 +63,8 @@ test('K2: wzorce wykrywają nazwy z kodu, nie łapią polskiej odmiany ani skró
   assert.deepEqual(codeNamesIn('Silnik zwrócił mapę { $width } × { $height }'), []);
   assert.deepEqual(codeNamesIn('Skarbiec += Σ pieniądz netto'), ['assign']);
   assert.deepEqual(codeNamesIn('pula −= próg, pula ×= zachowanie'), ['assign']);
+  assert.deepEqual(codeNamesIn('Uruchom aplikację Tauri.'), ['word']);
+  assert.deepEqual(codeNamesIn('Tryb MOCK nie zastępuje zwykłego startu.'), ['word']);
+  assert.deepEqual(codeNamesIn('nieznany błąd (odrzucone null/undefined)'), ['word']);
+  assert.deepEqual(codeNamesIn('(brak hooka silnika)'), ['word']);
 });

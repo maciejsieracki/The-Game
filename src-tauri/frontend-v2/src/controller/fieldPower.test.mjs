@@ -57,48 +57,48 @@ test('fetch: nieznane id = czytelny błąd silnika, bez ponowień', async () => 
 
 test('dekoder: odrzuca brak pola, zły kształt, liczby nieskończone, złą kolejność i długość', () => {
   const bad = (resp, ids, re) => assert.throws(() => decodeFieldPowerResponse(resp, ids), (e) => e instanceof FieldPowerError && re.test(e.message));
-  bad(null, [1], /nie jest obiektem/);
-  bad({}, [1], /nie zawiera danych o sile pola/);
-  bad({ fieldPower: [] }, [1], /listę jednostek/);
-  bad({ fieldPower: { units: [], extra: 1 } }, [], /listę jednostek/);
-  bad(okResponse([]), [1], /żądano 1/);
-  bad(okResponse([entry(2, 1, 1, 2)]), [1], /oczekiwano 1/);
-  bad(okResponse([entry(1, 1, 1, 2), entry(2, 1, 1, 2)]), [2, 1], /oczekiwano 2/);
-  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1 } }]), [1], /dokładnie pola: atak/);
-  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1, total: 2, x: 0 } }]), [1], /dokładnie pola: atak/);
-  bad(okResponse([{ unitId: 1, power: { attack: '1', defense: 1, total: 2 } }]), [1], /attack musi być skończoną/);
-  bad(okResponse([{ unitId: 1, power: { attack: null, defense: 1, total: 2 } }]), [1], /attack musi być skończoną/);
-  bad(okResponse([{ unitId: -1, power: { attack: 1, defense: 1, total: 2 } }]), [-1], /nieujemną/);
-  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1, total: 2 }, extra: 1 }]), [1], /identyfikator jednostki i siła/);
+  bad(null, [1], /is not an object/);
+  bad({}, [1], /no field-power data/);
+  bad({ fieldPower: [] }, [1], /list of units/);
+  bad({ fieldPower: { units: [], extra: 1 } }, [], /list of units/);
+  bad(okResponse([]), [1], /asked for 1 unit,/);
+  bad(okResponse([entry(2, 1, 1, 2)]), [1], /expected 1 \(request order\)/);
+  bad(okResponse([entry(1, 1, 1, 2), entry(2, 1, 1, 2)]), [2, 1], /expected 2 \(request order\)/);
+  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1 } }]), [1], /exactly the fields: attack/);
+  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1, total: 2, x: 0 } }]), [1], /exactly the fields: attack/);
+  bad(okResponse([{ unitId: 1, power: { attack: '1', defense: 1, total: 2 } }]), [1], /attack must be a finite number/);
+  bad(okResponse([{ unitId: 1, power: { attack: null, defense: 1, total: 2 } }]), [1], /attack must be a finite number/);
+  bad(okResponse([{ unitId: -1, power: { attack: 1, defense: 1, total: 2 } }]), [-1], /non-negative integer/);
+  bad(okResponse([{ unitId: 1, power: { attack: 1, defense: 1, total: 2 }, extra: 1 }]), [1], /unit ID and power/);
   assert.deepEqual(decodeFieldPowerResponse(okResponse([]), []), { units: [] });
 });
 
-test('komunikat liczby jednostek = tekst PL klucza err-field-power-count (formy wpisane ręcznie, jak w locales/pl/ui-errors.ftl)', () => {
-  // CLDR pl: one = jednostkę (1), few = jednostki (2-4, 22-24), many/other = jednostek (0, 5-21, 25).
-  const forms = { 0: 'jednostek', 1: 'jednostkę', 2: 'jednostki', 5: 'jednostek', 12: 'jednostek', 21: 'jednostek', 22: 'jednostki', 25: 'jednostek' };
+test('count message (log): "unit" for 1, "units" otherwise', () => {
+  // English: one = unit (1), other = units (0, 2, 5, 12, 21, 22, 25).
+  const forms = { 0: 'units', 1: 'unit', 2: 'units', 5: 'units', 12: 'units', 21: 'units', 22: 'units', 25: 'units' };
   for (const [n, noun] of Object.entries(forms)) {
     const count = Number(n);
     const ids = Array.from({ length: count }, (_, i) => i + 1);
     const units = Array.from({ length: count + 1 }, (_, i) => entry(i + 1, 1, 1, 2));
     assert.throws(() => decodeFieldPowerResponse(okResponse(units), ids),
-      (e) => e instanceof FieldPowerError && e.message === `Siła pola: żądano ${count} ${noun}, silnik zwrócił ${count + 1}.`, `n=${n}`);
+      (e) => e instanceof FieldPowerError && e.message === `Field power: asked for ${count} ${noun}, the engine returned ${count + 1}.`, `n=${n}`);
   }
 });
 
-test('T10: tekst dla gracza nie niesie ścieżki z kodu (units[i], .power); ścieżka zostaje w message (log)', () => {
-  // Pole power bez `total`: błąd kształtu pola, argument where = „siła jednostki nr 2”.
+test('T10: the player text carries no code path (units[i], .power); the path stays in message (log)', () => {
+  // Power field without `total`: a field-shape error, argument where = "power of unit no. 2".
   assert.throws(() => decodeFieldPowerResponse(okResponse([entry(1, 1, 1, 2), { unitId: 2, power: { attack: 1, defense: 1 } }]), [1, 2]),
     (e) => e instanceof FieldPowerError && e.textKey === 'err-field-power-fields' && e.textArgs.where === '2'
       && e.message.includes('units[1].power'));
-  // Pole nie-liczbowe: nazwa pola słowami („atak”), numer jednostki zamiast ścieżki.
+  // Non-numeric field: the field name in words ("attack"), the unit number instead of the path.
   assert.throws(() => decodeFieldPowerResponse(okResponse([{ unitId: 1, power: { attack: '1', defense: 1, total: 2 } }]), [1]),
     (e) => e instanceof FieldPowerError && e.textKey === 'err-field-power-finite' && e.textArgs.where === '1'
       && e.textArgs.value === '1' && e.message.includes('units[0].power.attack'));
-  // Kolejność żądania: wpis nr 1 zamiast units[0].
+  // Request order: entry no. 1 instead of units[0].
   assert.throws(() => decodeFieldPowerResponse(okResponse([entry(2, 1, 1, 2)]), [1]),
     (e) => e instanceof FieldPowerError && e.textKey === 'err-field-power-order' && e.textArgs.where === '1'
       && e.textArgs.got === '2' && e.textArgs.expected === '1');
-  // Żaden argument tekstu nie zawiera ścieżki ani nazwy klucza DTO.
+  // No text argument contains a path or a DTO key name.
   for (const [units, ids] of [[[{ unitId: 1, power: null }], [1]], [[entry(1, 1, 1, 2), entry(1, 1, 1, 2)], [1, 2]]]) {
     try { decodeFieldPowerResponse(okResponse(units), ids); } catch (e) {
       for (const v of Object.values(e.textArgs ?? {})) assert.doesNotMatch(String(v), /units\[|\.power|unitId/);

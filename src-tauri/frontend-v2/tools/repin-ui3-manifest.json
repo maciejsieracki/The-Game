@@ -133,8 +133,8 @@
         "src": "gra/src/ui/buildModeHud.ts",
         "webSha256": "80abf00fb6781a2567871f1666520ffd1d22fdf30e009d48f9806f3e5e6324f4",
         "webBytes": 50321,
-        "sha256": "ae99dbde131e9c65d7c09491c6722a28ca2197f48bbf553db7ba9fabcb8221f7",
-        "bytes": 51483
+        "sha256": "5e7d04adc5d62110e8be99f4567bce636ca70af8d84ea3b275c148d60bd1a929",
+        "bytes": 51478
       }
     ],
     "overlayDeps": [

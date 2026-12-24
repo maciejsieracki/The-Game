@@ -1,0 +1,148 @@
+//! An order given in the 3D window tells `main` that the game has changed
+//! (R-CLAUDE-R3D-D2-ZDARZENIE-STANU-DO-MAIN-20261223; web `refreshFog` /
+//! `refreshD1bHud` at the end of each order, `main.ts` @07d2fbd72).
+//!
+//! The window sends its orders straight to the engine, not through the
+//! command `engine_command`, so nothing else tells `main` about them:
+//!
+//! accepted order -> [`MainEvent::state_changed`] in `World::to_main` ->
+//! `runtime::send_to_main` -> event [`STATE_EVENT`] -> `frontend-v2/src/controller/mapStateEvents.ts`
+//! -> `get_state` and `render_session`.
+//!
+//! One event per accepted order. A refused order, hover, the camera and a
+//! reload after a command of `main` give none, so the two windows cannot wake
+//! each other in a circle. An order added to the window later puts the event
+//! there right after the engine has accepted it, with the generation of the
+//! answer; the loop sends the events after `handle_cmd` and `tick_frame`.
+//!
+//! A mouse press on the map is told apart ([`PRESS_EVENT`],
+//! R-CLAUDE-R3D-D2-ARMIA-LISTA-ZAMKNIECIE-20261224): it closes the side lists
+//! of `main` (`controller/mapPress.ts`) and reads nothing, because it changes
+//! no state. The order of the release, if any, follows as its own event.
+
+use serde::Serialize;
+
+use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
+use super::city_pick::{ToMain, CITY_PICK_EVENT};
+use super::siege_end::{self, SIEGE_END_EVENT};
+
+/// Event for the `main` window; payload [`StateChanged`].
+pub const STATE_EVENT: &str = "map3d://state-changed";
+
+/// Event for the `main` window; payload [`MapPressed`].
+pub const PRESS_EVENT: &str = "map3d://map-press";
+
+/// The game whose map was pressed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MapPressed {
+    pub session_generation: u64,
+}
+
+/// Names the session only: `main` reads the values from the engine, so a
+/// late or merged event never shows an old state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StateChanged {
+    pub session_generation: u64,
+}
+
+/// Everything the render loop sends to `main`.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(untagged)]
+pub enum MainEvent {
+    CityPick(ToMain),
+    CityAttack(Box<CityAttack>),
+    State(StateChanged),
+    Press(MapPressed),
+    SiegeEnd(siege_end::ToMain),
+}
+
+impl MainEvent {
+    /// The engine has accepted an order of the window in this session.
+    #[must_use]
+    pub const fn state_changed(session_generation: u64) -> Self {
+        Self::State(StateChanged { session_generation })
+    }
+
+    /// A mouse button went down on the map of this session.
+    #[must_use]
+    pub const fn map_pressed(session_generation: u64) -> Self {
+        Self::Press(MapPressed { session_generation })
+    }
+
+    /// Name of the Tauri event.
+    #[must_use]
+    pub const fn name(&self) -> &'static str {
+        match self {
+            Self::CityPick(_) => CITY_PICK_EVENT,
+            Self::CityAttack(_) => CITY_ATTACK_EVENT,
+            Self::State(_) => STATE_EVENT,
+            Self::Press(_) => PRESS_EVENT,
+            Self::SiegeEnd(_) => SIEGE_END_EVENT,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::{Arc, Mutex};
+    use std::time::Instant;
+
+    use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
+
+    /// What one event costs on the engine side: `get_state` and
+    /// `render_session` as JSON text on the standard and the largest map. Run
+    /// with `--ignored --nocapture`. With `CIV_STATE_EVENT_DUMP` = a folder,
+    /// it leaves the texts there for the measurement of the panels
+    /// (`frontend-v2/src/main.mapState.test.mjs`).
+    #[test]
+    #[ignore = "measurement, run on demand"]
+    fn perf_refresh_reads_on_the_largest_map() {
+        for size in ["Standardowy", "Super Huge"] {
+            measure(size);
+        }
+    }
+
+    fn measure(size: &str) {
+        let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let send = |command: serde_json::Value| {
+            let command: EngineCommand = serde_json::from_value(command).expect("command");
+            let mut engine = engine.lock().expect("engine lock");
+            let dispatch = engine.handle(BridgeRequest::new("perf", command));
+            dispatch.expect("accepted").response
+        };
+        let created = send(serde_json::json!({ "kind": "create_session", "params": {
+            "civId": "rzymianie", "civName": "Rzymianie", "epoch": "Epoka Kamienia",
+            "epochId": "kamien", "difficulty": "Normalny", "mapSize": size,
+            "speed": "Standardowa", "worldType": "Kontynenty", "typSwiata": "kontynenty",
+            "seed": 13732, "mapQuality": "medium", "renderQuality": "medium",
+            "mapDetailQuality": "medium", "civTypesCount": 7, "cityStatesCount": 6,
+            "landFractionPercent": 30
+        }}));
+        let generation = created.session_generation.expect("generation");
+        send(serde_json::json!({ "kind": "found_first_city" }));
+        let mut texts = [String::new(), String::new()];
+        for _ in 0..5 {
+            let t0 = Instant::now();
+            let state = send(serde_json::json!({ "kind": "get_state" }));
+            texts[0] = serde_json::to_string(&state).expect("json");
+            let t1 = Instant::now();
+            let view = crate::render_session_response(Arc::clone(&engine), generation, Some(2))
+                .expect("view");
+            texts[1] = serde_json::to_string(&view).expect("json");
+            println!(
+                "{size}: get_state {:.1} ms, {} B; render_session {:.1} ms, {} B",
+                (t1 - t0).as_secs_f64() * 1e3,
+                texts[0].len(),
+                t1.elapsed().as_secs_f64() * 1e3,
+                texts[1].len(),
+            );
+        }
+        if let Some(folder) = std::env::var_os("CIV_STATE_EVENT_DUMP") {
+            for (name, text) in ["state.json", "render.json"].iter().zip(&texts) {
+                std::fs::write(std::path::Path::new(&folder).join(name), text).expect("dump");
+            }
+        }
+    }
+}

@@ -1,7 +1,7 @@
-// R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224 (K2): wzorce nazw z kodu w wartościach locales/pl i locales/en.
-// Gracz nie widzi nazwy funkcji, pola, pliku ani stałej z kodu. Zmienne Fluent `{ $x }` nie są tekstem i są pomijane.
-// Wzorce: camelCase, snake_case, UPPER_SNAKE, nazwy plików, backticki, wywołanie funkcji (≥4 litery + „(”),
-// oraz nazwy warstwy/protokołu widoczne w tekście („Rust”, „serde”, „DTO”, „CreateSession”, „NOT_IMPLEMENTED”).
+// R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224 (K2): patterns for code names in the values of locales/pl and locales/en.
+// The player must not see a function, field, file or constant name from the code. Fluent variables `{ $x }` are not text and are skipped.
+// Patterns: camelCase, snake_case, UPPER_SNAKE, file names, backticks, function calls (4+ letters followed by "("),
+// and layer/protocol names visible in the text ("Rust", "serde", "DTO", "CreateSession", "NOT_IMPLEMENTED").
 export const PATTERNS = {
   camel: /[a-z][A-Z]/,
   snake: /[a-z]_[a-z]/,
@@ -9,15 +9,16 @@ export const PATTERNS = {
   file: /\.(ts|mjs|js|json|ftl|rs|html|css)\b/,
   backtick: /`/,
   call: /\b[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{4,}\(/,
-  word: /\b(Rust|serde|DTO|CreateSession|NOT_IMPLEMENTED)\b/,
-  // Zapis z kodu zamiast zdania: „+=”, „−=”, „×=” (także znak minus U+2212 i × U+00D7).
+  // Internal names seen by the player (D5 round 3): Tauri, MOCK, null/undefined, hook (also inflected: hooka).
+  word: /\b(Rust|serde|DTO|CreateSession|NOT_IMPLEMENTED|Tauri|MOCK|null|undefined|hook\w*)\b/,
+  // Code-style assignment instead of a sentence: "+=", "−=", "×=" (also the minus sign U+2212 and × U+00D7).
   assign: /[+\-−×*]=/,
 };
 
-/** Tekst bez zmiennych Fluent (zastąpionych znakiem neutralnym, żeby nie tworzyły pozornej nazwy). */
+/** Text without Fluent variables (replaced by a neutral character so they cannot form a fake name). */
 export const stripVars = (text) => text.replace(/\{\s*\$\w+\s*\}/g, '0').replace(/\$\w+/g, '');
 
-/** Nazwy wzorców, które pasują do tekstu (pusta lista = tekst bez nazw z kodu). */
+/** Names of the patterns that match the text (an empty list = text without code names). */
 export function codeNamesIn(text) {
   const plain = stripVars(text);
   return Object.entries(PATTERNS).filter(([, re]) => re.test(plain)).map(([name]) => name);

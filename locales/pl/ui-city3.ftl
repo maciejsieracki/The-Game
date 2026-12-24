@@ -48,7 +48,7 @@ k08b-title-pokaz-szczegoly-sekcji = Pokaż szczegóły sekcji
 k08c-podzial-podzial-pracy = Podział pracy
 k08c-podzial-podzial-przyrostu-pracy-tego = Podział przyrostu Pracy tego miasta: Budynki { $MIN_PODZIAL_PRAC }–100%,
 k08c-podzial-0-max-procent-puli = 0–{ $MAX_PROCENT_PULI }% — zawsze razem 100%. Kroki co { $HANDEL_PCT_STEP }%.
-k08c-podzial-ustawienie-inne-niz-globalne = Ustawienie inne niż globalne włącza „Indywidualne
+k08c-podzial-ustawienie-inne-niz-globalne = Ustawienie inne niż globalne włącza „Indywidualne"
 k08c-podzial-samo-powrot-do-globalnego = samo; powrót do globalnego je gasi.
 k08c-podzial-dopuli-citypanelchipico-ture = (+{ $doPuli } { $cityPanelChipIco }/turę)
 k08c-podzial-budynki = Budynki
@@ -372,7 +372,7 @@ k08e-karty-a-obywatele = Obywatele
 k08e-karty-a-epoka = epoka
 k08e-karty-a-skad-bierze-sie-pula = Skąd bierze się pula
 k08e-karty-a-max-10-ludnosci-absolutnej = Max ≈ 10% ludności absolutnej miasta (tabela epok).
-k08e-karty-a-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa
+k08e-karty-a-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa"
 k08e-karty-a-wyzej-modyfikator-regeneracji = wyżej) × modyfikator regeneracji z macierzy cywilizacji.
 k08e-karty-a-oblezenie-blokuje-odnowe-do = Oblężenie blokuje odnowę do czasu zdjęcia oblężenia.
 k08e-karty-a-ludnosc-co-to-znaczy = Ludność — co to znaczy
@@ -638,7 +638,7 @@ k09a-rerender-zarzadca-automatyczny = Zarządca automatyczny —
 k09a-rerender-podzial-daninalbl-i-zamoznosc = Podział { $daninaLbl } i zamożność — suwaki Skarb / Nauka / Zamożność
 
 # src/ui/cityPanel/k09a-tabs.ts
-k09a-tabs-podzial-pracy-niedostepny-brak = Podział pracy niedostępny (brak hooka silnika).
+k09a-tabs-podzial-pracy-niedostepny-brak = Podział pracy niedostępny (silnik jeszcze tego nie obsługuje).
 k09a-tabs-brak-danych-spoleczenstwa = Brak danych społeczeństwa
 k09a-tabs-brak-danych-zdrowia = Brak danych zdrowia
 k08b-owned-cegielnia = Cegielnia

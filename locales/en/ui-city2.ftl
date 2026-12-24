@@ -224,7 +224,7 @@ k06b-garnizon-zamknij-szczegoly-garnizonu = Close garrison details
 k06b-garnizon-jednostki-w-miescie-wzmacniaja = Units in the city — strengthen law (order) and defend against attack.
 k06b-garnizon-stan = State
 k06b-garnizon-jednostki = Units
-k06b-garnizon-brak-hooka-silnika = (no engine hook)
+k06b-garnizon-brak-hooka-silnika = (the engine does not support this yet)
 k06b-garnizon-brak-garnizonu = No garrison
 k06b-garnizon-lista-jednostek = Unit list
 k06b-garnizon-odfortyfikuj-wszystkie = Unfortify all
@@ -357,7 +357,7 @@ k06b-kolejki-sam-budynek-owneta-owneta2 = The building alone: ~{ $ownEta } { $ow
   }
 k06b-kolejki-brak-pracy = no Labour
 k06b-kolejki-brak-pracy-skierowanej-do = No Labour directed to buildings — set the “Buildings” slider
-k06b-kolejki-ustaw-jako-aktualnie-budowane = Set as currently being built — swaps places with “
+k06b-kolejki-ustaw-jako-aktualnie-budowane = Set as currently being built — swaps places with “{ $nazwa }”
 k06b-kolejki-zebrana-praca-nazwa-postep = (accumulated Labour "{ $nazwa }": { $postep }/{ $koszt } — it is kept and returns to the front
 k06b-kolejki-gdy-ten-element-ponownie = when this item becomes the one being built again — either by another swap or by naturally finishing the preceding item)
 k06b-kolejki-przesun-w-gore-kolejki = Move up in the waiting queue

@@ -1,0 +1,1941 @@
+//! The whole way of a siege battle through the window loop
+//! (R-CLAUDE-R3D-D2-BITWA-F-20261223): the UI side sends only
+//! `StartSiegeStorm`, through the function `engine_command` runs, and the loop
+//! ([`handle_cmd`], [`tick_frame`], reload) does the rest.
+
+use std::slice::from_ref;
+use std::sync::{Arc, Mutex};
+
+use civ_client::{SiegeBattlePayload, SiegeBattlePhaseDto};
+use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
+use civ_engine::domain::playable::{
+    PlayableAiOwner, PlayableCity, PlayableGame, PlayablePlayer, PlayableReplaceUnit,
+    PlayableSiegeMachineKind, PlayableStartPlan, PlayableState, PlayableTerrain, PlayableUnit,
+    PlayableUnitKind, StartGameParams,
+};
+use civ_engine::domain::siege_battle_apply::SiegeUnitHpDto;
+use civ_engine::{CityId, PlayerId, PositionDto, UnitId};
+use civ_renderer::gpu::{wgpu, GpuContext, RgbaImage};
+use civ_view_model::battle::{BattleActionDto, BattleActionKindDto, BattleFrameDto};
+use serde_json::{json, Value};
+
+use super::battle::ActiveBattle;
+use super::camera::{CameraRig, WindowInput};
+use super::city_attack::CITY_ATTACK_EVENT;
+use super::city_pick::{answer, CityPickGate, FromMain, ToMain};
+use super::pacing::{FramePlan, LoopCmd, LoopState};
+use super::present::{WindowFrame, TEST_WINDOW_USAGES};
+use super::runtime::{
+    handle_cmd, test_battle, test_reload_world, test_render, test_scene, test_siege, test_to_main,
+    test_world, tick_frame, LoopStats, World,
+};
+use super::scene::SessionScene;
+use super::siege_end::{self, SiegeEndDesk};
+use super::siege_lead::SiegeInbox;
+use super::state_event::MainEvent;
+use super::window_keys::MapKey;
+use super::{parse_input, UI_WINDOW_LABEL, WINDOW_LABEL};
+use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand, WallMs};
+use crate::handle_request;
+
+type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
+
+const HUMAN: u64 = 1;
+const ENEMY: u64 = 101;
+const CITY: u64 = 900;
+const ANCHOR: u64 = 7001;
+const START: EngineCommand = EngineCommand::StartSiegeStorm {
+    city_id: CITY,
+    unit_id: ANCHOR,
+};
+
+/// The player besieges the hill city of 101 (the battles of
+/// `rust-port/client/tests/r3d_bitwa_dto_playback.rs`).
+fn besieged(built: &[&str], machine: bool, atk: &[&str], def: &[&str]) -> PlayableGame {
+    let mut st: PlayableState = PlayableGame::new_with_fixture_map(StartGameParams::default())
+        .expect("start")
+        .state()
+        .clone();
+    for t in &mut st.map.tiles {
+        t.terrain = PlayableTerrain::Hills;
+        t.passable = true;
+    }
+    st.params.seed = 155;
+    st.units.clear();
+    st.economy.units.clear();
+    st.players.push(PlayablePlayer {
+        id: PlayerId::new(ENEMY),
+        name: "wrog".into(),
+        civilization: "rzymianie".into(),
+        is_human: false,
+    });
+    st.war.diplomacy.set_relation(
+        CivilizationPair::new(PlayerId::new(HUMAN), PlayerId::new(ENEMY)),
+        Relation::new(50.0, 50.0, RelationStatus::War),
+    );
+    st.cities.push(PlayableCity {
+        id: CityId::new(CITY),
+        owner_id: PlayerId::new(ENEMY),
+        name: "Twierdza".into(),
+        position: PositionDto::new(4, 3),
+        is_capital: true,
+        population: 3,
+        culture: 0,
+    });
+    let built = built.iter().map(|b| (*b).to_owned()).collect();
+    st.stores.buildings_by_city.insert(CITY, built);
+    st.oblegane.insert(CityId::new(CITY));
+    if machine {
+        st.siege_machines_ready
+            .insert(CityId::new(CITY), vec![PlayableSiegeMachineKind::Taran]);
+    }
+    let attackers = (ANCHOR..).zip(atk).map(|(id, t)| (id, HUMAN, 5, *t));
+    let defenders = (8001..).zip(def).map(|(id, t)| (id, ENEMY, 4, *t));
+    for (id, owner, q, ty) in attackers.chain(defenders) {
+        st.units.push(PlayableUnit {
+            id: UnitId::new(id),
+            owner_id: PlayerId::new(owner),
+            kind: PlayableUnitKind::Warrior,
+            position: PositionDto::new(q, 3),
+            movement: 1u8.into(),
+            movement_max: 1u8.into(),
+            selected: false,
+        });
+        st.economy.units.insert(
+            id,
+            PlayableReplaceUnit {
+                type_id: Some(ty.to_owned()),
+                ..PlayableReplaceUnit::default()
+            },
+        );
+    }
+    st.selected_unit_id = Some(ANCHOR);
+    PlayableGame::from_state(st)
+}
+
+fn ram_and_towers() -> PlayableGame {
+    let (w, l) = ("Wojownik", "Łucznik");
+    let atk = [w, w, w, "Konnica", l, l];
+    besieged(&["mury", "baszta"], true, &atk, &["Włócznik", w, l, l, l])
+}
+
+fn catapult() -> PlayableGame {
+    let (w, l) = ("Wojownik", "Łucznik");
+    let atk = [w, w, l, l, l, "Katapulta"];
+    besieged(&["palisada"], false, &atk, &[w, l])
+}
+
+/// The battle alone, in the engine, in 16 ms steps: its actions and the game
+/// after it.
+fn engine_alone(game: PlayableGame) -> (Vec<BattleActionDto>, PlayableState) {
+    let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(game));
+    let mut send = |cmd| {
+        let d = bridge.handle(BridgeRequest::new("alone", cmd)).expect("ok");
+        d.response.siege_battle.expect("siegeBattle")
+    };
+    let mut answer = send(START);
+    let mut actions = answer.actions.clone();
+    while answer.phase == SiegeBattlePhaseDto::Running {
+        answer = send(EngineCommand::StepSiegeBattle {
+            wall_ms: WallMs(16.0),
+        });
+        actions.extend(answer.actions.clone());
+    }
+    actions.extend(send(EngineCommand::FinishSiegeBattle).actions);
+    (actions, bridge.adapter().state().clone())
+}
+
+/// What `main` does with the end screen.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum MainWindow {
+    /// It does not show this game: the result waits only for the last damage
+    /// labels.
+    Refuses,
+    /// It shows the screen until [`Window::close_screen`].
+    Shows,
+    /// It answers nothing.
+    Silent,
+}
+
+/// The window without its surface: one [`Window::frame`] = one iteration of
+/// `thread_main`.
+struct Window {
+    engine: SharedEngine,
+    inbox: SiegeInbox,
+    generation: u64,
+    world: World,
+    rig: CameraRig,
+    state: LoopState,
+    now: f64,
+    /// Answers already checked.
+    checked: usize,
+    errors: Vec<String>,
+    /// Events sent to `main`.
+    told: Vec<MainEvent>,
+    /// The choice "city or unit?".
+    gate: CityPickGate,
+    main: MainWindow,
+    desk: SiegeEndDesk,
+    /// Events of the end screen.
+    screen: Vec<siege_end::ToMain>,
+    /// Windows brought to the front by the answers of `main`.
+    raised: Vec<&'static str>,
+}
+
+fn new_session(engine: &SharedEngine) -> u64 {
+    let params = StartGameParams::default();
+    let request = BridgeRequest::new("new", EngineCommand::CreateSession { params });
+    let d = engine.lock().expect("lock").handle(request).expect("new");
+    d.response.session_generation.expect("generation")
+}
+
+impl Window {
+    fn new(game: PlayableGame) -> Self {
+        let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
+        let generation = new_session(&engine);
+        *engine.lock().expect("lock").adapter_mut() = CivEngineAdapter::from_game(game);
+        let scene = SessionScene::load(Arc::clone(&engine), generation).expect("load");
+        let mut rig = CameraRig::new(480, 300);
+        let (w, h) = scene.map_size();
+        rig.set_map(w, h, generation);
+        let mut world = test_world(scene);
+        let inbox = SiegeInbox::default();
+        let desk = SiegeEndDesk::default();
+        test_siege(&mut world, &engine, &inbox, &desk);
+        let mut state = LoopState::new(480, 300);
+        state.frame_ready();
+        Self {
+            engine,
+            inbox,
+            generation,
+            world,
+            rig,
+            state,
+            now: 0.0,
+            checked: 0,
+            errors: Vec::new(),
+            told: Vec::new(),
+            gate: CityPickGate::default(),
+            main: MainWindow::Refuses,
+            desk,
+            screen: Vec::new(),
+            raised: Vec::new(),
+        }
+    }
+
+    /// A command of the UI, like `engine_command`.
+    fn ui(&mut self, command: EngineCommand) {
+        let request = BridgeRequest::new("ui", command);
+        let inbox = &self.inbox;
+        let d = handle_request(&self.engine, request, |skip, response| {
+            inbox.accept(skip, response);
+        })
+        .expect("command of the UI");
+        if !d.events.is_empty() {
+            let generation = d.response.session_generation.expect("generation");
+            self.cmd(LoopCmd::SessionChanged { generation });
+        }
+    }
+
+    fn cmd(&mut self, cmd: LoopCmd) {
+        let errors = &mut self.errors;
+        handle_cmd(
+            &mut self.state,
+            &mut self.world,
+            &mut self.rig,
+            &self.engine,
+            cmd,
+            |e| errors.push(e),
+        );
+        self.send_to_main();
+    }
+
+    /// Like `thread_main` after a command and after `tick_frame`.
+    fn send_to_main(&mut self) {
+        for event in test_to_main(&mut self.world, &self.gate) {
+            let MainEvent::SiegeEnd(event) = event else {
+                self.told.push(event);
+                continue;
+            };
+            let id = match &event {
+                siege_end::ToMain::Open { end } => Some(end.id),
+                siege_end::ToMain::Ask { id } => Some(*id),
+                siege_end::ToMain::Close { .. } => None,
+            };
+            self.screen.push(event);
+            let kind = match self.main {
+                MainWindow::Refuses => "siegeEndRefused",
+                MainWindow::Shows => "siegeEndShown",
+                MainWindow::Silent => continue,
+            };
+            if let Some(id) = id {
+                self.main_answers(&json!({ "kind": kind, "id": id }));
+            }
+        }
+    }
+
+    /// `main` sends `payload` about the end screen, like `accept_input`.
+    fn main_answers(&mut self, payload: &Value) {
+        let from_map = siege_end::FromMain::from_payload(WINDOW_LABEL, payload);
+        assert_eq!(from_map, None, "only main answers");
+        let from_main = siege_end::FromMain::from_payload(UI_WINDOW_LABEL, payload);
+        let label = siege_end::answer(&self.desk, from_main.expect("an answer"));
+        self.raised.extend(label);
+    }
+
+    /// The end screen sent last.
+    fn end_screen(&self) -> &siege_end::SiegeEnd {
+        let open = self.screen.iter().rev().find_map(|e| match e {
+            siege_end::ToMain::Open { end } => Some(end),
+            _ => None,
+        });
+        open.expect("no end screen")
+    }
+
+    /// "Powrót na mapę".
+    fn close_screen(&mut self) {
+        let id = self.end_screen().id;
+        self.main_answers(&json!({ "kind": "siegeEndClosed", "id": id, "focusMap": true }));
+    }
+
+    /// Results applied by the engine.
+    fn applied(&self) -> usize {
+        let applied = |a: &&SiegeBattlePayload| a.phase == SiegeBattlePhaseDto::Applied;
+        self.answers().iter().filter(applied).count()
+    }
+
+    /// Frames until the fight ends; the scene is checked in each.
+    fn play_to_the_end(&mut self) {
+        while !self.last_frame().finished {
+            assert!(self.now < 3600.0, "battle without end");
+            self.frame(100.0);
+            self.check_scene();
+        }
+    }
+
+    /// `main` was told `times` times that the game of this window changed.
+    fn assert_told(&self, times: usize) {
+        let event = MainEvent::state_changed(self.generation);
+        assert_eq!(self.told, vec![event; times]);
+    }
+
+    /// A payload of `input.js`.
+    fn input(&mut self, payload: Value) {
+        let input = parse_input(WINDOW_LABEL, payload).expect("accepted");
+        self.cmd(LoopCmd::Input(input));
+    }
+
+    fn battle_key(&mut self, key: &str) {
+        self.input(json!({ "kind": "battleKey", "key": key, "code": "" }));
+    }
+
+    /// One iteration, `ms` after the last one.
+    fn frame(&mut self, ms: f64) -> FramePlan {
+        self.now += ms / 1000.0;
+        let errors = &mut self.errors;
+        tick_frame(
+            &mut self.state,
+            &mut self.world,
+            &mut self.rig,
+            (ms / 1000.0, self.now),
+            true,
+            &mut |e| errors.push(e),
+        );
+        self.send_to_main();
+        let plan = self.state.plan();
+        if let FramePlan::Reload { generation } = plan {
+            let (world, rig) = (&mut self.world, &mut self.rig);
+            test_reload_world(world, rig, &self.engine, generation, self.now);
+        }
+        if plan != FramePlan::Present {
+            self.state.frame_ready();
+        }
+        plan
+    }
+
+    fn open(&mut self) -> bool {
+        test_battle(&mut self.world).is_open()
+    }
+
+    fn active(&mut self) -> &ActiveBattle {
+        test_battle(&mut self.world).active().expect("battle")
+    }
+
+    fn engine_in_battle(&self) -> bool {
+        // The map commands are refused while the engine has a battle.
+        let mut game = self.engine.lock().expect("lock");
+        let probe = EngineCommand::AbortSiegeBattle;
+        game.handle(BridgeRequest::new("probe", probe)).is_ok()
+    }
+
+    fn answers(&self) -> Vec<SiegeBattlePayload> {
+        let seen = self.inbox.seen.lock().expect("seen");
+        seen.iter().map(|a| a.battle.clone()).collect()
+    }
+
+    fn last_frame(&self) -> BattleFrameDto {
+        let seen = self.inbox.seen.lock().expect("seen");
+        let frame = seen.iter().rev().find_map(|a| a.battle.frame.clone());
+        frame.expect("a frame")
+    }
+
+    /// The scene stands where the last engine frame stands, when a new one
+    /// came. Like `assert_matches` of `r3d_bitwa_dto_playback.rs`.
+    fn check_scene(&mut self) {
+        let seen = self.inbox.seen.lock().expect("seen").len();
+        if seen == self.checked || !self.open() {
+            return;
+        }
+        self.checked = seen;
+        let f = self.last_frame();
+        let at = f.v_now;
+        let a = self.active();
+        assert_eq!(a.engine_now, Some(at));
+        assert_eq!(a.playback.queued(), 0, "@{at}");
+        assert_eq!(a.playback.finished(), f.finished, "@{at}");
+        assert_eq!(a.playback.gate_open(), f.wall.gate_open, "@{at}");
+        let placed: Vec<_> = a.scene.atk.iter().chain(&a.scene.def).collect();
+        assert_eq!(placed.len(), f.units.len());
+        for (p, u) in placed.iter().zip(&f.units) {
+            assert_eq!(p.spawn.id, u.id.to_string());
+            assert_eq!((p.col, p.row), (u.col, u.row), "{} @{at}", u.id);
+            assert_eq!(p.on_wall_walkway, u.on_wall_walkway, "{} @{at}", u.id);
+            assert_eq!(p.removed, u.removed || u.dead, "{} @{at}", u.id);
+            if !p.removed {
+                assert_eq!(a.playback.hp(u.id), Some(u.hp), "{} @{at}", u.id);
+            }
+        }
+    }
+
+    /// Frames until the battle closes; the scene is checked in each.
+    fn play_out(&mut self) {
+        // The window does not run at an even 60 Hz.
+        let steps = [16.7, 16.6, 16.7, 33.4, 7.0, 6.9, 250.0];
+        for i in 0.. {
+            assert!(i < 50_000, "battle without end");
+            self.frame(steps[i % steps.len()]);
+            if !self.open() {
+                return;
+            }
+            self.check_scene();
+        }
+    }
+
+    /// The map after the battle: no battle anywhere, the shown frame is the
+    /// state of the engine and the map camera moves again.
+    fn assert_map_is_back(&mut self) {
+        assert!(!self.open());
+        assert!(!self.engine_in_battle(), "the engine keeps the battle");
+        let shown = test_scene(&self.world).last_frame().expect("frame");
+        let mut shown: Vec<_> = shown.units.iter().map(|u| u.id.get()).collect();
+        shown.sort_unstable();
+        let engine = self.engine.lock().expect("lock");
+        let units = &engine.adapter().state().units;
+        let mine = units.iter().filter(|u| u.owner_id.get() == HUMAN);
+        for id in mine.map(|u| u.id.get()) {
+            assert!(shown.contains(&id), "unit {id} is not on the map");
+        }
+        let known = |id: &u64| units.iter().any(|u| u.id.get() == *id);
+        assert!(shown.iter().all(known), "a dead unit on the map");
+        drop(engine);
+        let before = self.rig.focus_state().expect("camera");
+        self.input(json!({ "kind": "keyDown", "key": "d" }));
+        self.frame(16.0);
+        self.input(json!({ "kind": "keyUp", "key": "d" }));
+        assert_ne!(self.rig.focus_state().expect("camera"), before);
+    }
+}
+
+/// Renders the window like `thread_main`.
+struct Screen {
+    ctx: GpuContext,
+    out: WindowFrame,
+}
+
+impl Screen {
+    fn new() -> Option<Self> {
+        match GpuContext::new_headless() {
+            Ok(ctx) => {
+                let format = wgpu::TextureFormat::Rgba8Unorm;
+                let out = WindowFrame::new(&ctx.device, format, TEST_WINDOW_USAGES);
+                Some(Self { ctx, out })
+            }
+            Err(err) => {
+                eprintln!("SKIPPED [siege battle picture]: {err}");
+                None
+            }
+        }
+    }
+
+    fn picture(&mut self, w: &mut Window, name: &str) -> RgbaImage {
+        let size = w.state.size();
+        let image = test_render(&mut w.world, &self.ctx, size, &mut self.out, &w.rig);
+        if let Some(dir) = std::env::var_os("CIV_GPU3D_E2E_DIR") {
+            let path = std::path::Path::new(&dir).join(format!("siege-{name}.png"));
+            image.save_png(&path).expect("png");
+        }
+        image
+    }
+}
+
+fn has(actions: &[BattleActionDto], f: impl Fn(&BattleActionKindDto) -> bool) -> bool {
+    actions.iter().any(|a| f(&a.action))
+}
+
+/// The main test: one `StartSiegeStorm`, the loop does everything else.
+fn storm_to_the_map(name: &str, game: PlayableGame) -> Vec<BattleActionDto> {
+    let (alone, after) = engine_alone(game.clone());
+    let mut w = Window::new(game);
+    w.main = MainWindow::Shows;
+    let mut screen = Screen::new();
+    assert!(!w.open());
+    let map_camera = w.rig.focus_state();
+    w.ui(START);
+    w.frame(16.0);
+    assert!(w.open(), "the window did not open the battle");
+    w.check_scene();
+    // The camera goes down to the middle of the wall while the battle waits.
+    w.battle_key("p");
+    for _ in 0..11 {
+        w.input(json!({ "kind": "keyDown", "key": "+" }));
+    }
+    for _ in 0..90 {
+        w.frame(16.7);
+    }
+    w.battle_key("p");
+    let start = screen
+        .as_mut()
+        .map(|s| s.picture(&mut w, &format!("{name}-start")));
+
+    if let (Some(screen), Some(start)) = (screen.as_mut(), &start) {
+        let again = screen.picture(&mut w, &format!("{name}-start"));
+        assert!(again.data == start.data, "the picture changes by itself");
+    }
+
+    // Half of the battle, with a refresh of the map in the middle.
+    let half = alone[alone.len() / 2].t0;
+    while w.last_frame().v_now < half {
+        assert!(w.now < 3600.0, "the battle stands still");
+        w.frame(16.7);
+        w.check_scene();
+    }
+    let generation = w.generation;
+    w.cmd(LoopCmd::SessionChanged { generation });
+    assert_eq!(w.frame(16.7), FramePlan::Reload { generation });
+    assert!(w.open(), "a refresh of the map closed the battle");
+    w.check_scene();
+    if let (Some(screen), Some(start)) = (screen.as_mut(), &start) {
+        let middle = screen.picture(&mut w, &format!("{name}-middle"));
+        let pixels = |i: &RgbaImage| i.data.chunks_exact(4).map(<[u8]>::to_vec).collect();
+        let (a, b): (Vec<_>, Vec<_>) = (pixels(start), pixels(&middle));
+        let changed = a.iter().zip(&b).filter(|(a, b)| a != b).count();
+        eprintln!("{name}: {changed} px of {} changed", a.len());
+        assert!(changed > 400, "the battle picture stands still");
+    }
+
+    // Steps, pause, camera and refresh tell `main` nothing, the result once.
+    w.play_to_the_end();
+    w.assert_told(0);
+    // The field stays as long as the player reads the end screen.
+    for _ in 0..600 {
+        w.frame(100.0);
+        assert!(w.open(), "the battle closed itself");
+        assert_eq!((w.applied(), w.told.len()), (0, 0));
+    }
+    assert_eq!(w.raised, [UI_WINDOW_LABEL]);
+    w.close_screen();
+    w.play_out();
+    w.assert_told(1);
+    assert_eq!(w.raised, [UI_WINDOW_LABEL, WINDOW_LABEL]);
+    assert_eq!(w.errors, Vec::<String>::new());
+    assert_eq!(w.rig.focus_state(), map_camera, "the map camera moved");
+    if let (Some(screen), Some(start)) = (screen.as_mut(), &start) {
+        let map = screen.picture(&mut w, &format!("{name}-map"));
+        assert!(map.data != start.data, "the battle stays on the screen");
+    }
+
+    // Every action came once and in order; the result was applied once.
+    let answers = w.answers();
+    let got: Vec<_> = answers.iter().flat_map(|a| a.actions.clone()).collect();
+    assert_eq!(got.len(), alone.len());
+    assert!(got == alone, "other actions than the engine alone");
+    let applied = |a: &&SiegeBattlePayload| a.phase == SiegeBattlePhaseDto::Applied;
+    assert_eq!(answers.iter().filter(applied).count(), 1);
+    assert!(w.engine.lock().expect("lock").adapter().state() == &after);
+    w.assert_map_is_back();
+    w.assert_told(1);
+    got
+}
+
+#[test]
+fn storm_with_a_ram_and_towers_runs_from_the_start_to_the_map() {
+    let actions = storm_to_the_map("ram", ram_and_towers());
+    // A tower shot needs the shooter of the start answer.
+    assert!(has(&actions, |k| matches!(
+        k,
+        BattleActionKindDto::TowerShot { .. }
+    )));
+    assert!(has(&actions, |k| matches!(
+        k,
+        BattleActionKindDto::Ram { .. }
+    )));
+}
+
+#[test]
+fn storm_with_a_catapult_runs_from_the_start_to_the_map() {
+    let actions = storm_to_the_map("catapult", catapult());
+    assert!(has(&actions, |k| matches!(
+        k,
+        BattleActionKindDto::Boulder { .. }
+    )));
+}
+
+/// `SkipSiegeBattle` of the UI in the middle, also while paused.
+#[test]
+fn skip_of_the_ui_ends_at_the_frame_of_the_engine() {
+    for (game, frames, pause) in [
+        (ram_and_towers(), 0, false),
+        (ram_and_towers(), 1500, true),
+        (catapult(), 300, false),
+    ] {
+        let mut w = Window::new(game);
+        w.ui(START);
+        for _ in 0..=frames {
+            w.frame(16.7);
+        }
+        if pause {
+            w.battle_key("p");
+        }
+        w.ui(EngineCommand::SkipSiegeBattle);
+        w.frame(16.7);
+        assert!(w.last_frame().finished);
+        w.check_scene();
+        assert!(w.open(), "the end is not shown");
+        // 2 s of wall time, like the last damage labels.
+        for _ in 0..19 {
+            w.frame(100.0);
+            assert!(w.open());
+        }
+        w.assert_told(0);
+        w.frame(100.0);
+        assert_eq!(w.errors, Vec::<String>::new());
+        w.assert_map_is_back();
+        w.assert_told(1);
+    }
+}
+
+/// The UI thread skips while the window is about to step: the window waits for
+/// the engine, then for the answer of the skip, and sends no step after the end.
+#[test]
+fn a_skip_of_another_thread_does_not_meet_a_step() {
+    for frames in [10, 200, 600] {
+        let mut w = Window::new(catapult());
+        w.ui(START);
+        for _ in 0..frames {
+            w.frame(16.7);
+        }
+        let (engine, inbox) = (Arc::clone(&w.engine), w.inbox.clone());
+        let ui = std::thread::spawn(move || {
+            let skip = BridgeRequest::new("ui", EngineCommand::SkipSiegeBattle);
+            handle_request(&engine, skip, |skip, r| inbox.accept(skip, r)).expect("skip");
+        });
+        while !ui.is_finished() {
+            w.frame(16.7);
+        }
+        ui.join().expect("ui thread");
+        for _ in 0..22 {
+            w.frame(100.0);
+        }
+        assert_eq!(w.errors, Vec::<String>::new());
+        w.assert_map_is_back();
+    }
+}
+
+/// Aborted by the UI: the map comes back without a result.
+#[test]
+fn abort_of_the_ui_closes_the_battle() {
+    let mut w = Window::new(catapult());
+    let before = w.engine.lock().expect("lock").adapter().state().clone();
+    w.ui(START);
+    for _ in 0..50 {
+        w.frame(16.7);
+    }
+    assert!(w.open());
+    w.ui(EngineCommand::AbortSiegeBattle);
+    w.frame(16.7);
+    assert_eq!(w.errors, Vec::<String>::new());
+    assert!(w.engine.lock().expect("lock").adapter().state() == &before);
+    w.assert_map_is_back();
+    w.assert_told(0);
+}
+
+/// The result applied by the UI first is not applied again by the window, and
+/// `main`, which refreshes itself after its own command, is not told.
+#[test]
+fn finish_of_the_ui_is_not_repeated() {
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    w.ui(EngineCommand::SkipSiegeBattle);
+    w.frame(16.7);
+    assert!(w.open());
+    w.ui(EngineCommand::FinishSiegeBattle);
+    w.frame(100.0);
+    for _ in 0..40 {
+        w.frame(100.0);
+    }
+    assert_eq!(w.answers().len(), 3, "a command of the window");
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_map_is_back();
+    w.assert_told(0);
+}
+
+/// A new game during a battle: the old battle closes without a word, the
+/// battle of the new session is not touched.
+#[test]
+fn a_new_session_closes_the_battle_of_the_old_one() {
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    w.frame(16.7);
+    w.frame(16.7);
+    assert!(w.open());
+    let generation = new_session(&w.engine);
+    w.cmd(LoopCmd::SessionChanged { generation });
+    assert_eq!(w.frame(16.7), FramePlan::Reload { generation });
+    assert!(!w.open());
+
+    // Again, now with a storm right after the new game.
+    let generation = new_session(&w.engine);
+    *w.engine.lock().expect("lock").adapter_mut() = CivEngineAdapter::from_game(catapult());
+    w.cmd(LoopCmd::SessionChanged { generation });
+    w.ui(START);
+    assert_eq!(w.frame(16.7), FramePlan::Reload { generation });
+    assert!(w.open());
+    w.play_out();
+    assert_eq!(w.errors, Vec::<String>::new());
+}
+
+/// The same in a pause: no command goes to the engine, so only the
+/// `SessionChanged` of the new game can close the old battle.
+#[test]
+fn a_new_session_closes_a_paused_battle() {
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    w.frame(16.7);
+    w.battle_key("p");
+    w.frame(16.7);
+    assert!(w.open());
+    let generation = new_session(&w.engine);
+    w.cmd(LoopCmd::SessionChanged { generation });
+    assert_eq!(w.frame(16.7), FramePlan::Reload { generation });
+    assert!(!w.open());
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_told(0);
+    w.assert_map_is_back();
+}
+
+/// `engine_command` unlocks the engine before it sends `SessionChanged`: a
+/// window frame in between (a step, the result, an answer of the UI) meets the
+/// new session. The old battle closes without a word, a command or a reload of
+/// the old session.
+#[test]
+fn a_frame_before_the_session_change_closes_the_old_battle_quietly() {
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    enum Meets {
+        Step,
+        Finish,
+        AbortAnswer,
+    }
+    for meets in [Meets::Step, Meets::Finish, Meets::AbortAnswer] {
+        let mut w = Window::new(catapult());
+        w.ui(START);
+        w.frame(16.7);
+        w.frame(16.7);
+        match meets {
+            Meets::Step => {}
+            Meets::Finish => {
+                w.ui(EngineCommand::SkipSiegeBattle);
+                w.frame(16.7);
+                for _ in 0..19 {
+                    w.frame(100.0);
+                }
+            }
+            Meets::AbortAnswer => w.ui(EngineCommand::AbortSiegeBattle),
+        }
+        if meets != Meets::Step {
+            // The refresh of the command above is not the point here.
+            w.state.plan();
+            w.state.frame_ready();
+        }
+        assert!(w.open(), "{meets:?}");
+        let answers = w.answers().len();
+        let generation = new_session(&w.engine);
+        let before = w.engine.lock().expect("lock").adapter().state().clone();
+        // A reload of the old session fails in `Window::frame`.
+        assert_eq!(w.frame(100.0), FramePlan::Redraw, "{meets:?}");
+        assert!(!w.open(), "{meets:?}");
+        for _ in 0..3 {
+            let plan = w.frame(16.7);
+            assert!(!matches!(plan, FramePlan::Reload { .. }), "{meets:?}");
+        }
+        w.cmd(LoopCmd::SessionChanged { generation });
+        assert_eq!(w.frame(16.7), FramePlan::Reload { generation });
+        assert_eq!(w.errors, Vec::<String>::new(), "{meets:?}");
+        assert_eq!(w.answers().len(), answers, "{meets:?}");
+        w.assert_told(0);
+        assert!(w.engine.lock().expect("lock").adapter().state() == &before);
+        w.assert_map_is_back();
+    }
+}
+
+/// The start of a storm is read only after the `SessionChanged` of a newer
+/// game: the old battle does not stay on the screen.
+#[test]
+fn an_unread_start_of_the_old_session_does_not_stay() {
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    let generation = new_session(&w.engine);
+    w.cmd(LoopCmd::SessionChanged { generation });
+    assert_eq!(w.frame(16.7), FramePlan::Reload { generation });
+    assert_eq!(w.frame(16.7), FramePlan::Redraw);
+    assert!(!w.open());
+    w.frame(16.7);
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_map_is_back();
+}
+
+/// The battle vanished from the engine: one line in the log, then the map.
+#[test]
+fn an_engine_error_is_reported_once_and_gives_the_map_back() {
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    w.frame(16.7);
+    w.frame(16.7);
+    assert!(w.engine_in_battle(), "the probe aborts the battle");
+    for _ in 0..100 {
+        w.frame(16.7);
+    }
+    assert_eq!(w.errors.len(), 1, "{:?}", w.errors);
+    w.assert_map_is_back();
+}
+
+/// A battle the window cannot show is not left in the engine.
+#[test]
+fn a_battle_that_cannot_open_is_aborted_in_the_engine() {
+    for missing in [false, true] {
+        let mut w = Window::new(catapult());
+        let request = BridgeRequest::new("ui", START);
+        let inbox = w.inbox.clone();
+        handle_request(&w.engine, request, |skip, response| {
+            let mut bad = response.clone();
+            let battle = bad.siege_battle.as_mut().expect("battle");
+            let setup = battle.setup.as_mut().expect("setup");
+            setup.grid.tiles.clear();
+            if missing {
+                // The next answer waits already.
+                battle.setup.as_mut().expect("setup").siege_civ.clear();
+                inbox.accept(skip, &bad);
+                bad.siege_battle.as_mut().expect("battle").setup = None;
+            }
+            inbox.accept(skip, &bad);
+        })
+        .expect("start");
+        w.frame(16.7);
+        w.frame(16.7);
+        assert_eq!(w.errors.len(), 1, "{:?}", w.errors);
+        w.assert_map_is_back();
+        // Aborted: the game is as before the storm.
+        w.assert_told(0);
+    }
+}
+
+/// The battle ended (skip of the UI) before the window failed to open it: it
+/// cannot be aborted, so the window applies the result and tells `main` once.
+#[test]
+fn a_finished_battle_that_cannot_open_is_applied_and_told() {
+    let mut w = Window::new(catapult());
+    let inbox = w.inbox.clone();
+    let start = BridgeRequest::new("ui", START);
+    handle_request(&w.engine, start, |skip, response| {
+        let mut bad = response.clone();
+        let battle = bad.siege_battle.as_mut().expect("battle");
+        battle.setup.as_mut().expect("setup").grid.tiles.clear();
+        inbox.accept(skip, &bad);
+    })
+    .expect("start");
+    w.ui(EngineCommand::SkipSiegeBattle);
+    for _ in 0..3 {
+        w.frame(16.7);
+    }
+    assert_eq!(w.errors.len(), 1, "{:?}", w.errors);
+    let (_, after) = engine_alone(catapult());
+    assert!(w.engine.lock().expect("lock").adapter().state() == &after);
+    w.assert_told(1);
+    w.assert_map_is_back();
+}
+
+/// Actions the scene cannot show: one line in the log, the battle goes on to
+/// its result.
+#[test]
+fn a_playback_error_is_reported_once_and_the_battle_goes_on() {
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    w.frame(16.7);
+    for _ in 0..3 {
+        let step = EngineCommand::StepSiegeBattle {
+            wall_ms: WallMs(16.0),
+        };
+        let inbox = w.inbox.clone();
+        handle_request(&w.engine, BridgeRequest::new("ui", step), |skip, r| {
+            let mut bad = r.clone();
+            let battle = bad.siege_battle.as_mut().expect("battle");
+            let t0 = battle.frame.as_ref().expect("frame").v_now;
+            for _ in 0..2 {
+                battle.actions.push(BattleActionDto {
+                    t0,
+                    action: BattleActionKindDto::Kill {
+                        id: civ_view_model::ids::UnitId::try_new(999_999).expect("id"),
+                    },
+                });
+            }
+            inbox.accept(skip, &bad);
+        })
+        .expect("step");
+        w.frame(16.7);
+    }
+    w.play_out();
+    assert_eq!(w.errors.len(), 1, "{:?}", w.errors);
+    let (_, after) = engine_alone(catapult());
+    assert!(w.engine.lock().expect("lock").adapter().state() == &after);
+    w.assert_map_is_back();
+}
+
+/// P stops the clock and the commands to the engine, not the camera.
+#[test]
+fn pause_stops_the_battle_but_not_its_camera() {
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    for _ in 0..200 {
+        w.frame(16.7);
+    }
+    w.battle_key("p");
+    let (at, answers) = (w.last_frame().v_now, w.answers().len());
+    let cam = w.active().scene.field.camera;
+    w.input(json!({ "kind": "keyDown", "key": "d" }));
+    for _ in 0..100 {
+        w.frame(100.0);
+    }
+    assert_eq!(w.answers().len(), answers, "a step in the pause");
+    assert_eq!(w.active().engine_now, Some(at));
+    assert!(w.active().scene.field.camera.target.x > cam.target.x);
+    // The time of the pause does not come back.
+    w.battle_key("p");
+    w.frame(16.7);
+    w.frame(16.7);
+    let gone = w.last_frame().v_now - at;
+    assert!(gone > 0.0 && gone <= 48.0, "{gone}");
+    w.check_scene();
+
+    // A pause after the end does not keep the battle.
+    w.ui(EngineCommand::SkipSiegeBattle);
+    w.frame(16.7);
+    w.battle_key("p");
+    for _ in 0..21 {
+        w.frame(100.0);
+    }
+    w.assert_map_is_back();
+}
+
+/// V: the engine and the playback take the next speed, 512x wraps to 1x.
+#[test]
+fn speed_key_changes_the_engine_and_the_playback() {
+    let mut w = Window::new(ram_and_towers());
+    w.ui(START);
+    w.frame(16.0);
+    let speeds = [2.0, 4.0, 8.0, 16.0, 32.0, 64.0];
+    for mul in speeds {
+        w.battle_key("v");
+        w.frame(16.0);
+        let last = w.answers().iter().rev().find_map(|a| a.speed_mul);
+        assert_eq!(last, Some(mul));
+        assert_eq!(w.active().clock.speed_mul(), mul);
+        assert_eq!(w.active().playback.opts().frame_ms, 16.0 * mul);
+        let before = w.last_frame().v_now;
+        for _ in 0..4 {
+            w.frame(16.001);
+            w.check_scene();
+        }
+        let gone = w.last_frame().v_now - before;
+        assert!((gone - 64.0 * mul).abs() <= 16.0 * mul, "{mul}: {gone}");
+    }
+    // Four quick presses in one frame: 64x -> 128, 256, 512, 1x.
+    for _ in 0..4 {
+        w.battle_key("v");
+    }
+    w.frame(16.0);
+    assert_eq!(w.active().clock.speed_mul(), 1.0);
+    w.assert_told(0);
+    // The rest at 16x has no playback error either.
+    for _ in 0..4 {
+        w.battle_key("v");
+    }
+    w.play_out();
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_map_is_back();
+}
+
+/// H hides and shows the bars; a removed unit never gets its bars back.
+#[test]
+fn bars_key_toggles_the_bars_of_the_units_on_the_field() {
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    while !w.last_frame().units.iter().any(|u| u.removed || u.dead) {
+        assert!(w.now < 3600.0, "the battle stands still");
+        w.frame(100.0);
+    }
+    let shown = |w: &mut Window| -> (usize, usize) {
+        let a = w.active();
+        let units: Vec<_> = a.scene.atk.iter().chain(&a.scene.def).collect();
+        let nodes = &a.scene.field.field.scene.nodes;
+        let visible = units.iter().filter(|u| nodes[u.bars.group].visible);
+        (visible.count(), units.iter().filter(|u| !u.removed).count())
+    };
+    let (visible, alive) = shown(&mut w);
+    assert_eq!(visible, alive);
+    w.battle_key("p");
+    w.frame(16.0);
+    w.battle_key("h");
+    assert_eq!(w.frame(16.0), FramePlan::Redraw, "H in a pause");
+    assert_eq!(shown(&mut w), (0, alive));
+    w.battle_key("h");
+    assert_eq!(shown(&mut w), (alive, alive));
+}
+
+/// A storm starts while the choice "city or unit?" (D2-43) is open, or with
+/// the click that opens it still on its way: the battle closes the choice in
+/// both windows, takes its own keys and clicks, and leaves none behind.
+#[test]
+fn a_storm_closes_the_choice_city_or_unit() {
+    const HOME: (i32, i32) = (8, 3);
+    for storm_first in [false, true] {
+        let mut st = catapult().state().clone();
+        st.selected_unit_id = None;
+        let mut home = st.cities[0].clone();
+        home.id = CityId::new(901);
+        home.owner_id = PlayerId::new(HUMAN);
+        home.position = PositionDto::new(8, 3);
+        st.cities.push(home);
+        let mut guard = st.units[0].clone();
+        guard.id = UnitId::new(7900);
+        guard.position = PositionDto::new(8, 3);
+        st.units.push(guard);
+        let economy = st.economy.units[&ANCHOR].clone();
+        st.economy.units.insert(7900, economy);
+        let mut w = Window::new(PlayableGame::from_state(st));
+        w.main = MainWindow::Shows;
+
+        let gate = w.gate.clone();
+        let click = |w: &mut Window| {
+            for kind in ["mouseDown", "mouseRelease"] {
+                w.input(json!({ "kind": kind, "button": 0, "x": 240, "y": 150 }));
+            }
+        };
+        // Each press on the map comes first, once (D2-47).
+        let press = MainEvent::map_pressed(w.generation);
+        let opened = |events: &[MainEvent]| match events {
+            [first, MainEvent::CityPick(ToMain::Open { pick }), ..] if *first == press => {
+                (pick.id, pick.city_id, pick.unit_ids.clone())
+            }
+            _ => panic!("no choice: {events:?}"),
+        };
+        let (q, r, dist) = (HOME.0, HOME.1, Some(9.0));
+        w.rig.apply(&WindowInput::FocusHex { q, r, dist });
+
+        if storm_first {
+            w.ui(START);
+            click(&mut w);
+        } else {
+            click(&mut w);
+            w.frame(16.0);
+            assert!(gate.is_open());
+            w.ui(START);
+        }
+        assert!(gate.is_open() && !w.open());
+        w.frame(16.0);
+        assert!(w.open() && !gate.is_open(), "the choice covers the battle");
+        let events = std::mem::take(&mut w.told);
+        let (id, city, units) = opened(&events);
+        assert_eq!((id, city, units), (1, 901, vec![7900]));
+        let close = MainEvent::CityPick(ToMain::Close { id });
+        assert_eq!(events[2..], [close]);
+        // Late answers of `main` move no window over the battle.
+        let focus_map = true;
+        for late in [FromMain::Shown { id }, FromMain::Closed { id, focus_map }] {
+            assert_eq!(answer(&gate, late), None);
+        }
+
+        // The keys of the choice stay in the window, those of the battle act.
+        let mut guards = LoopStats::default();
+        w.world.publish_key_guards(&mut guards);
+        for (key, code) in [("1", "Digit1"), ("2", "Digit2"), ("Escape", "Escape")] {
+            let sent = json!({ "kind": "keyDown", "key": key, "code": code, "repeat": false });
+            let key = MapKey::from_payload(WINDOW_LABEL, &sent).expect("a key for main");
+            let to_main = |_: &str, key| Err(format!("{key:?} went to {UI_WINDOW_LABEL}"));
+            key.route(&guards, to_main).expect("kept");
+            w.input(sent);
+        }
+        for key in ["v", "h", "p"] {
+            w.battle_key(key);
+        }
+        w.frame(16.0);
+        let a = w.active();
+        let look = (a.clock.speed_idx(), a.bars_visible, a.clock.paused());
+        assert_eq!(look, (1, false, true));
+        w.battle_key("p");
+        // A click in the battle neither asks nor cancels.
+        click(&mut w);
+        w.frame(16.0);
+        assert!(w.open());
+        assert_eq!(w.told, []);
+
+        w.play_to_the_end();
+        w.frame(16.0);
+        w.close_screen();
+        w.play_out();
+        assert_eq!(w.errors, Vec::<String>::new());
+        assert!(!gate.is_open());
+        // Only the result of the battle.
+        let result = MainEvent::state_changed(w.generation);
+        assert_eq!(std::mem::take(&mut w.told), [result]);
+        // The map takes the next click as if nothing had been open.
+        w.rig.apply(&WindowInput::FocusHex { q, r, dist });
+        click(&mut w);
+        assert_eq!(opened(&w.told).0, 2);
+        assert_eq!(w.told.len(), 2);
+        click(&mut w);
+        let close = MainEvent::CityPick(ToMain::Close { id: 2 });
+        assert_eq!(w.told[2..], [press, close]);
+        w.assert_map_is_back();
+    }
+}
+
+/// A press on the map closes the side lists of `main` (D2-47): so does one
+/// between the start of the storm and the opening of the battle, and the first
+/// one after the battle; a press on the battle does not, in none of its phases.
+#[test]
+fn only_a_press_on_the_map_is_told_around_a_battle() {
+    // An own unit away from the battle, free to be selected; without an own
+    // city the click would found one.
+    let mut st = catapult().state().clone();
+    st.selected_unit_id = None;
+    let mut home = st.cities[0].clone();
+    home.id = CityId::new(901);
+    home.owner_id = PlayerId::new(HUMAN);
+    home.position = PositionDto::new(7, 1);
+    st.cities.push(home);
+    let mut guard = st.units[0].clone();
+    guard.id = UnitId::new(7900);
+    guard.position = PositionDto::new(7, 3);
+    st.units.push(guard);
+    let economy = st.economy.units[&ANCHOR].clone();
+    st.economy.units.insert(7900, economy);
+    let game = PlayableGame::from_state(st);
+
+    let aim = |w: &mut Window| {
+        let (q, r, dist) = (7, 3, Some(9.0));
+        w.rig.apply(&WindowInput::FocusHex { q, r, dist });
+    };
+    let mouse = |w: &mut Window, kind: &str, button: u8| {
+        w.input(json!({ "kind": kind, "button": button, "x": 240, "y": 150 }));
+    };
+    // What the click of one button tells `main`.
+    let click = |w: &mut Window, button: u8| {
+        assert_eq!(w.told, []);
+        mouse(w, "mouseDown", button);
+        mouse(w, "mouseRelease", button);
+        std::mem::take(&mut w.told)
+    };
+    let quiet = |w: &mut Window, phase: &str| {
+        assert!(w.open(), "{phase}");
+        for button in [0, 1, 2] {
+            assert_eq!(click(w, button), [], "{phase}: button {button}");
+        }
+    };
+
+    // The same click with no storm at all: the press, then the selection.
+    let mut plain = Window::new(game.clone());
+    aim(&mut plain);
+    let press = MainEvent::map_pressed(plain.generation);
+    let selected = MainEvent::state_changed(plain.generation);
+    assert_eq!(click(&mut plain, 0), [press, selected]);
+
+    let mut w = Window::new(game);
+    aim(&mut w);
+    let press = MainEvent::map_pressed(w.generation);
+    let changed = MainEvent::state_changed(w.generation);
+    w.ui(START);
+    assert!(!w.open());
+    // The engine takes no order any more, the map is still on the screen.
+    for button in [0, 1, 2] {
+        assert_eq!(click(&mut w, button), from_ref(&press), "button {button}");
+    }
+    // Pressed on the map, released on the battle: told once.
+    mouse(&mut w, "mouseDown", 0);
+    w.frame(16.0);
+    assert!(w.open());
+    mouse(&mut w, "mouseRelease", 0);
+    assert_eq!(std::mem::take(&mut w.told), from_ref(&press));
+
+    quiet(&mut w, "first frame");
+    for _ in 0..100 {
+        w.frame(16.7);
+    }
+    quiet(&mut w, "running");
+    w.battle_key("p");
+    w.frame(16.7);
+    quiet(&mut w, "paused");
+    w.battle_key("p");
+    w.ui(EngineCommand::SkipSiegeBattle);
+    w.frame(16.7);
+    assert!(w.last_frame().finished);
+    quiet(&mut w, "finished, still shown");
+    // Pressed on the battle, released on the map: nothing.
+    mouse(&mut w, "mouseDown", 0);
+    for _ in 0..21 {
+        w.frame(100.0);
+    }
+    assert!(!w.open());
+    assert_eq!(
+        std::mem::take(&mut w.told),
+        from_ref(&changed),
+        "the result"
+    );
+    aim(&mut w);
+    mouse(&mut w, "mouseRelease", 0);
+    // The first click after the battle is a plain one.
+    assert_eq!(click(&mut w, 0), [press, changed]);
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_map_is_back();
+}
+
+/// The storms of `testdata/siege-end.json`: won, lost and a draw at the round
+/// cap (no machine, the wall stands).
+fn end_scenes() -> [(&'static str, PlayableGame); 3] {
+    let (w, l) = ("Wojownik", "Łucznik");
+    [
+        ("victory", ram_and_towers()),
+        ("defeat", besieged(&["mury"], false, &[w], &[w, w, l, l])),
+        ("draw", besieged(&["mury"], false, &[w, w], &[w])),
+    ]
+    .map(|(name, game)| {
+        // The city of a known civilization: the label comes from the engine.
+        let mut st = game.state().clone();
+        let mut plan = PlayableStartPlan::from_cluster_plan(PositionDto::new(8, 3), None);
+        plan.ai_owners.push(PlayableAiOwner {
+            owner_id: PlayerId::new(ENEMY),
+            civ_id: "grecy".into(),
+            display_name: "Grecy".into(),
+        });
+        st.start_plan = Some(plan);
+        st.refresh_owner_labels();
+        (name, PlayableGame::from_state(st))
+    })
+}
+
+/// The end screen of three real storms, the event for `main` and its answers.
+/// The node test `siegeEnd.test.mjs` shows the same events on the real
+/// `main.ts` and sends the same answers. `CIV_SIEGE_END_WRITE=1` writes the
+/// fixture anew.
+#[test]
+fn the_end_screen_carries_the_result_of_the_engine() {
+    let mut events = Vec::new();
+    for (name, game) in end_scenes() {
+        let mut w = Window::new(game.clone());
+        w.main = MainWindow::Shows;
+        w.ui(START);
+        if name == "defeat" {
+            w.play_to_the_end();
+        } else {
+            w.ui(EngineCommand::SkipSiegeBattle);
+        }
+        w.frame(16.0);
+        w.frame(16.0);
+        let end = w.end_screen().clone();
+        assert_eq!((end.id, end.session_generation), (1, w.generation));
+        w.assert_told(0);
+
+        // Twice at once: one result.
+        w.close_screen();
+        w.close_screen();
+        w.frame(16.0);
+        // And once more when the map is already back.
+        w.close_screen();
+        w.frame(16.0);
+        assert_eq!(w.applied(), 1, "{name}");
+        // Only the first answer moves a window: not over what the player does.
+        assert_eq!(w.raised, [UI_WINDOW_LABEL, WINDOW_LABEL], "{name}");
+        w.assert_map_is_back();
+        w.assert_told(1);
+        assert_eq!(w.errors, Vec::<String>::new());
+
+        // The screen said what the engine then put on the map.
+        let answers = w.answers();
+        let result = answers.iter().find_map(|a| a.result.clone());
+        let result = result.expect("result");
+        assert_eq!((end.winner, end.round_no), (result.winner, result.round_no));
+        let sides = [(&end.atk, &end.stats.atk), (&end.def, &end.stats.def)];
+        let rows = sides.iter().flat_map(|(side, _)| &side.units);
+        let last = w.last_frame();
+        let mut on_map = 0;
+        for ((unit, row), now) in answers[0].units.iter().zip(rows).zip(&last.units) {
+            let of_unit = |u: &&SiegeUnitHpDto| u.unit_id.to_string() == unit.unit_id;
+            let Some(hp) = result.hp.iter().find(of_unit) else {
+                continue;
+            };
+            on_map += 1;
+            if row.fate == siege_end::Fate::Destroyed {
+                // Fled from the field: "Zniszczone" in the web too
+                // (`_removeUnitFromScene` sets `dead`), but back on the map.
+                assert!(now.routed && now.removed, "{name}: {}", unit.unit_id);
+            } else {
+                assert_eq!((hp.hp + 0.5).floor(), row.hp_after, "{name}");
+            }
+        }
+        assert_eq!(on_map, result.hp.len(), "{name}");
+        for (side, stats) in sides {
+            assert_eq!(side.units.len(), stats.total as usize);
+            let fell = |u: &&siege_end::UnitRow| u.fate != siege_end::Fate::Survived;
+            assert_eq!(side.units.iter().filter(fell).count(), stats.lost as usize);
+        }
+
+        let mut open = serde_json::to_value(&w.screen[0]).expect("json");
+        open["end"]["sessionGeneration"] = json!(1);
+        events.push(json!({ "name": name, "open": open }));
+    }
+    let got = json!({
+        "event": siege_end::SIEGE_END_EVENT,
+        "scenes": events,
+        "ask": siege_end::ToMain::Ask { id: 1 },
+        "close": siege_end::ToMain::Close { id: 1 },
+        "shown": { "kind": "siegeEndShown", "id": 1 },
+        "closed": { "kind": "siegeEndClosed", "id": 1, "focusMap": true },
+        "refused": { "kind": "siegeEndRefused", "id": 1 },
+    });
+    if std::env::var_os("CIV_SIEGE_END_WRITE").is_some() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/src/gpu3d/testdata/siege-end.json"
+        );
+        let text = serde_json::to_string_pretty(&got).expect("json");
+        std::fs::write(path, text + "\n").expect("write");
+        return;
+    }
+    let want: Value =
+        serde_json::from_str(include_str!("testdata/siege-end.json")).expect("fixture");
+    assert_eq!(got, want);
+    for kind in ["shown", "closed", "refused"] {
+        assert!(siege_end::FromMain::from_payload(UI_WINDOW_LABEL, &want[kind]).is_some());
+    }
+    for bad in [
+        json!({ "kind": "siegeEndClosed", "id": 1 }),
+        json!({ "kind": "siegeEndShown" }),
+    ] {
+        assert_eq!(
+            siege_end::FromMain::from_payload(UI_WINDOW_LABEL, &bad),
+            None
+        );
+    }
+}
+
+/// The end of a fight with the screen on its way to `main`.
+fn ended(main: MainWindow) -> Window {
+    let mut w = Window::new(catapult());
+    w.main = main;
+    w.ui(START);
+    w.ui(EngineCommand::SkipSiegeBattle);
+    w.frame(16.0);
+    assert!(w.open());
+    w
+}
+
+/// Frames of 100 ms until the battle closes.
+fn frames_left(w: &mut Window) -> usize {
+    for i in 1..1000 {
+        w.frame(100.0);
+        if !w.open() {
+            return i;
+        }
+    }
+    panic!("the battle was left");
+}
+
+/// The battle is never left: a `main` that says nothing gets
+/// [`siege_end::SILENCE_MS`], one that cannot show the screen the time of the
+/// last damage labels.
+#[test]
+fn the_window_ends_the_battle_when_main_does_not_show_the_end() {
+    // No answer at all.
+    let mut w = ended(MainWindow::Silent);
+    assert_eq!(frames_left(&mut w), 50);
+    let asked = |w: &Window| {
+        let ask = |e: &&siege_end::ToMain| matches!(e, siege_end::ToMain::Ask { .. });
+        w.screen.iter().filter(ask).count()
+    };
+    assert!(asked(&w) >= 4);
+    // A slow `main` takes the screen away and moves no window any more.
+    assert_eq!(w.screen.last(), Some(&siege_end::ToMain::Close { id: 1 }));
+    w.main_answers(&json!({ "kind": "siegeEndShown", "id": 1 }));
+    w.close_screen();
+    w.frame(100.0);
+    assert_eq!(w.raised, Vec::<&str>::new());
+    assert_eq!((w.applied(), w.errors.len()), (1, 0));
+    w.assert_told(1);
+
+    // The page of `main` went away while the screen was there.
+    let mut w = ended(MainWindow::Shows);
+    for _ in 0..300 {
+        w.frame(100.0);
+        assert!(w.open());
+    }
+    w.main = MainWindow::Silent;
+    let left = frames_left(&mut w);
+    // The last answer is up to a question old.
+    assert!((40..=51).contains(&left), "{left}");
+    w.assert_told(1);
+
+    // It is back and knows nothing about the battle: the next question ends it.
+    let mut w = ended(MainWindow::Shows);
+    for _ in 0..300 {
+        w.frame(100.0);
+    }
+    w.main = MainWindow::Refuses;
+    let left = frames_left(&mut w);
+    assert!(left <= 11, "{left}");
+    w.assert_told(1);
+
+    // It refuses at once, and an event that cannot be sent.
+    let mut w = ended(MainWindow::Refuses);
+    assert_eq!(frames_left(&mut w), 20);
+    let mut w = Window::new(catapult());
+    w.ui(START);
+    w.ui(EngineCommand::SkipSiegeBattle);
+    let mut frames = 0;
+    while frames == 0 || w.open() {
+        frames += 1;
+        assert!(frames < 30, "the battle waits for an event that was lost");
+        let mut errors = Vec::new();
+        w.now += 0.1;
+        let time = (0.1, w.now);
+        let report = &mut |e| errors.push(e);
+        tick_frame(&mut w.state, &mut w.world, &mut w.rig, time, true, report);
+        super::runtime::send_to_main(&mut w.world, &|_| false);
+        assert_eq!(errors, Vec::<String>::new());
+    }
+    assert_eq!(w.applied(), 1);
+}
+
+/// A new game under the end screen: the screen goes away, nothing is applied
+/// and a late "Powrót na mapę" does nothing to the new session.
+#[test]
+fn a_new_session_takes_the_end_screen_away() {
+    let mut w = ended(MainWindow::Shows);
+    let generation = new_session(&w.engine);
+    let before = w.engine.lock().expect("lock").adapter().state().clone();
+    w.cmd(LoopCmd::SessionChanged { generation });
+    assert_eq!(w.frame(16.7), FramePlan::Reload { generation });
+    assert!(!w.open());
+    assert_eq!(w.screen.last(), Some(&siege_end::ToMain::Close { id: 1 }));
+    w.close_screen();
+    for _ in 0..80 {
+        w.frame(100.0);
+    }
+    assert_eq!(w.applied(), 0);
+    assert_eq!(w.raised, [UI_WINDOW_LABEL]);
+    w.assert_told(0);
+    assert_eq!(w.errors, Vec::<String>::new());
+    assert!(w.engine.lock().expect("lock").adapter().state() == &before);
+
+    // Closed just before the window hears of the new game.
+    let mut w = ended(MainWindow::Shows);
+    w.close_screen();
+    new_session(&w.engine);
+    let before = w.engine.lock().expect("lock").adapter().state().clone();
+    w.frame(16.7);
+    assert!(!w.open());
+    assert_eq!((w.applied(), w.errors.len()), (0, 0));
+    w.assert_told(0);
+    assert!(w.engine.lock().expect("lock").adapter().state() == &before);
+}
+
+/// The next storm has its own screen; an answer about the last one is late.
+#[test]
+fn the_end_screen_of_the_next_storm_is_a_new_one() {
+    let mut w = ended(MainWindow::Shows);
+    w.close_screen();
+    w.frame(16.0);
+    assert!(!w.open());
+    *w.engine.lock().expect("lock").adapter_mut() = CivEngineAdapter::from_game(catapult());
+    w.ui(START);
+    w.ui(EngineCommand::SkipSiegeBattle);
+    w.frame(16.0);
+    assert_eq!(w.end_screen().id, 2);
+    let old = json!({ "kind": "siegeEndClosed", "id": 1, "focusMap": true });
+    w.main_answers(&old);
+    w.frame(100.0);
+    assert!(w.open());
+    // In the 2D view the window of the map stays where it is.
+    w.main_answers(&json!({ "kind": "siegeEndClosed", "id": 2, "focusMap": false }));
+    w.frame(100.0);
+    assert!(!w.open());
+    assert_eq!(w.raised, [UI_WINDOW_LABEL, WINDOW_LABEL, UI_WINDOW_LABEL]);
+    assert_eq!((w.applied(), w.errors.len()), (2, 0));
+}
+
+/// The payloads of `input.js` (fixture checked by `map3dInput.test.mjs`): only
+/// V, H and P act in a battle, no key acts on the map.
+#[test]
+fn battle_keys_do_what_the_fixture_says() {
+    let keys: Vec<Value> =
+        serde_json::from_str(include_str!("testdata/battle-keys.json")).expect("fixture");
+    let mut w = Window::new(catapult());
+    let look = |w: &mut Window| {
+        let a = w.active();
+        (a.clock.speed_idx(), a.bars_visible, a.clock.paused())
+    };
+    for key in keys.iter().filter(|k| !k["effect"].is_null()) {
+        w.input(key["sent"].clone());
+        assert_eq!(w.frame(16.0), FramePlan::Present, "on the map: {key}");
+    }
+    w.ui(START);
+    w.frame(16.0);
+    for key in &keys {
+        let (idx, bars, paused) = look(&mut w);
+        w.input(key["sent"].clone());
+        w.frame(16.0);
+        let want = match key["effect"].as_str() {
+            Some("speed") => (idx + 1, bars, paused),
+            Some("bars") => (idx, !bars, paused),
+            Some("pause") => (idx, bars, !paused),
+            _ => (idx, bars, paused),
+        };
+        assert_eq!(look(&mut w), want, "{key}");
+    }
+    assert!(w.open());
+    assert_eq!(w.errors, Vec::<String>::new());
+    let selected = w
+        .engine
+        .lock()
+        .expect("lock")
+        .adapter()
+        .state()
+        .selected_unit_id;
+    assert_eq!(selected, Some(ANCHOR), "Escape reached the map");
+}
+
+/// Cost of the battle (`--ignored --nocapture`): the time the window holds the
+/// engine lock for one step and the time of one frame.
+#[test]
+#[ignore = "measurement"]
+fn perf_siege_step_and_frame() {
+    fn median(mut v: Vec<f64>) -> (f64, f64) {
+        v.sort_by(f64::total_cmp);
+        (v[v.len() / 2], v[v.len() - 1])
+    }
+    let ms = |t: std::time::Instant| t.elapsed().as_secs_f64() * 1000.0;
+    for (name, presses) in [("1x", 0), ("16x", 4), ("512x", 9)] {
+        let mut w = Window::new(ram_and_towers());
+        let mut screen = Screen::new();
+        w.ui(START);
+        w.frame(16.0);
+        for _ in 0..presses {
+            w.battle_key("v");
+        }
+        let (mut ticks, mut frames) = (Vec::new(), Vec::new());
+        while w.open() && !w.last_frame().finished && ticks.len() < 400 {
+            let t = std::time::Instant::now();
+            w.frame(16.7);
+            ticks.push(ms(t));
+            if let Some(screen) = screen.as_mut().filter(|_| ticks.len() % 100 == 1) {
+                let t = std::time::Instant::now();
+                screen.picture(&mut w, "perf");
+                frames.push(ms(t));
+            }
+        }
+        let n = ticks.len();
+        println!("tick {name}: median/max {:.2?} ms (n={n})", median(ticks));
+        if let Some(screen) = &screen {
+            let f = median(frames);
+            println!("render {name} {}: {f:.1?} ms", screen.ctx.describe());
+        }
+    }
+    // The lock alone, on the state of a standard map.
+    let params: StartGameParams = StartGameParams {
+        map_size: "Standardowy".to_owned(),
+        ..Default::default()
+    };
+    let big = PlayableGame::new(params).expect("standard map");
+    let size = big.state().map.tiles.len();
+    let t = std::time::Instant::now();
+    for _ in 0..50 {
+        std::hint::black_box(big.state().clone());
+    }
+    println!("copy of a state with {size} tiles: {:.2} ms", ms(t) / 50.0);
+    let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(ram_and_towers()));
+    bridge
+        .handle(BridgeRequest::new("p", START))
+        .expect("start");
+    let mut steps = Vec::new();
+    for _ in 0..2000 {
+        let wall_ms = WallMs(16.0);
+        let t = std::time::Instant::now();
+        let cmd = EngineCommand::StepSiegeBattle { wall_ms };
+        bridge.handle(BridgeRequest::new("p", cmd)).expect("step");
+        steps.push(ms(t));
+    }
+    println!("engine step 1x: median/max {:.3?} ms", median(steps));
+}
+
+/// `testdata/city-attack.json`. The node test `cityAttack.test.mjs` gives
+/// `event` to the real `main.ts`, checks that its storm button sends `command`
+/// and that every refusal is explained to the player.
+#[derive(serde::Deserialize)]
+struct AttackFixture {
+    event: Value,
+    shown: Value,
+    command: Value,
+    refusals: Vec<Refusal>,
+}
+
+/// The answer of the engine to `command` in another state of the game.
+#[derive(Debug, PartialEq, serde::Deserialize)]
+struct Refusal {
+    name: String,
+    error: Value,
+}
+
+fn attack_fixture() -> AttackFixture {
+    serde_json::from_str(include_str!("testdata/city-attack.json")).expect("fixture")
+}
+
+/// The game of the attack tests, not besieged yet, changed by `change`.
+fn walled(change: impl FnOnce(&mut PlayableState)) -> PlayableGame {
+    let mut st = catapult().state().clone();
+    st.oblegane.clear();
+    change(&mut st);
+    PlayableGame::from_state(st)
+}
+
+fn set_type(st: &mut PlayableState, id: u64, ty: &str) {
+    st.economy.units.get_mut(&id).expect("unit").type_id = Some(ty.to_owned());
+}
+
+fn unit_mut(st: &mut PlayableState, id: u64) -> &mut PlayableUnit {
+    let unit = st.units.iter_mut().find(|u| u.id.get() == id);
+    unit.expect("unit")
+}
+
+fn relation(st: &mut PlayableState, status: RelationStatus) {
+    let pair = CivilizationPair::new(PlayerId::new(HUMAN), PlayerId::new(ENEMY));
+    let relation = Relation::new(50.0, 50.0, status);
+    st.war.diplomacy.set_relation(pair, relation);
+}
+
+impl Window {
+    /// A left click of the page on the walled city; what it asked `main`.
+    fn click_city(&mut self) -> Vec<Value> {
+        let (q, r, dist) = (4, 3, Some(9.0));
+        self.rig.apply(&WindowInput::FocusHex { q, r, dist });
+        for kind in ["mouseDown", "mouseRelease"] {
+            self.input(json!({ "kind": kind, "button": 0, "x": 240, "y": 150 }));
+        }
+        let told = std::mem::take(&mut self.told);
+        let asked = told.iter().filter(|e| e.name() == CITY_ATTACK_EVENT);
+        asked
+            .map(|e| serde_json::to_value(e).expect("event"))
+            .collect()
+    }
+
+    fn game(&self) -> PlayableState {
+        let engine = self.engine.lock().expect("lock");
+        engine.adapter().state().clone()
+    }
+}
+
+/// From the click of the page on the city to the map after the battle: the
+/// click asks `main`, the command `main` answers with opens the battle.
+#[test]
+fn a_click_on_a_walled_city_asks_and_the_answer_of_main_starts_the_storm() {
+    let AttackFixture {
+        mut event,
+        shown,
+        command,
+        ..
+    } = attack_fixture();
+    let mut w = Window::new(walled(|_| {}));
+    let before = w.game();
+    event["sessionGeneration"] = json!(w.generation);
+    assert_eq!(w.click_city(), [event]);
+    w.frame(16.0);
+    assert!(before == w.game(), "the click changed the game");
+    assert!(
+        !w.open() && !w.engine_in_battle(),
+        "the click began a battle"
+    );
+
+    // `main` comes to the front with the choice; the map takes clicks under it.
+    assert!(FromMain::from_payload(WINDOW_LABEL, &shown).is_none());
+    let shown = FromMain::from_payload(UI_WINDOW_LABEL, &shown).expect("answer");
+    assert_eq!(answer(&w.gate, shown), Some(UI_WINDOW_LABEL));
+    assert_eq!(w.click_city().len(), 1, "a second click asks again");
+
+    w.ui(serde_json::from_value(command).expect("command"));
+    w.frame(16.0);
+    assert!(w.open(), "the window did not open the battle");
+    assert_eq!(w.click_city(), [] as [Value; 0], "a click in the battle");
+    w.play_out();
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_told(1);
+    w.assert_map_is_back();
+}
+
+/// The whole way of the player: the click on the city, the storm button of
+/// `main`, the battle, the end screen, back to the map. `siegeEnd.test.mjs`
+/// goes the same way on the real `main.ts` with the same fixtures.
+#[test]
+fn from_the_click_on_the_city_to_the_map_through_the_end_screen() {
+    let AttackFixture { event, command, .. } = attack_fixture();
+    // The won storm of `testdata/siege-end.json`, not besieged yet.
+    let [(name, game), ..] = end_scenes();
+    let mut st = game.state().clone();
+    st.oblegane.clear();
+    let mut w = Window::new(PlayableGame::from_state(st));
+    w.main = MainWindow::Shows;
+    let asked = w.click_city();
+    assert_eq!(asked.len(), 1);
+    for key in ["cityId", "attacker"] {
+        assert_eq!(asked[0][key], event[key], "{key}");
+    }
+    w.ui(serde_json::from_value(command).expect("command"));
+    w.frame(16.0);
+    assert!(w.open());
+    w.ui(EngineCommand::SkipSiegeBattle);
+    w.frame(16.0);
+    w.frame(16.0);
+
+    // The event the front shows.
+    let mut end = serde_json::to_value(&w.screen).expect("json");
+    end[0]["end"]["sessionGeneration"] = json!(1);
+    let fixture: Value =
+        serde_json::from_str(include_str!("testdata/siege-end.json")).expect("fixture");
+    assert_eq!(fixture["scenes"][0]["name"], name);
+    assert_eq!(end, json!([fixture["scenes"][0]["open"]]));
+
+    // Under the screen the map takes nothing: no press for the lists of
+    // `main`, no question about the city.
+    for _ in 0..100 {
+        assert_eq!(w.click_city(), [] as [Value; 0]);
+        w.frame(100.0);
+        assert!(w.open());
+    }
+    w.input(json!({ "kind": "mouseDown", "button": 0, "x": 240, "y": 150 }));
+    w.input(json!({ "kind": "mouseRelease", "button": 0, "x": 240, "y": 150 }));
+    w.assert_told(0);
+    assert_eq!(w.applied(), 0);
+
+    w.close_screen();
+    w.close_screen();
+    for _ in 0..30 {
+        w.frame(100.0);
+    }
+    assert_eq!(w.applied(), 1);
+    w.assert_told(1);
+    assert_eq!(w.raised, [UI_WINDOW_LABEL, WINDOW_LABEL]);
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_map_is_back();
+}
+
+/// `resolveEnemyCityClick` and the gates behind it, in both directions.
+#[test]
+fn the_choice_opens_when_the_web_opens_it() {
+    type Change = fn(&mut PlayableState);
+    const SECOND: u64 = ANCHOR + 1;
+    fn tired(st: &mut PlayableState, ids: std::ops::Range<u64>) {
+        for id in ids {
+            unit_mut(st, id).movement = 0u8.into();
+        }
+    }
+    fn besieged_by_a_third_player(st: &mut PlayableState) {
+        st.oblegane.insert(CityId::new(CITY));
+        st.players.push(PlayablePlayer {
+            id: PlayerId::new(102),
+            name: "trzeci".into(),
+            civilization: "grecy".into(),
+            is_human: false,
+        });
+        let mut unit = st.units[0].clone();
+        unit.id = UnitId::new(9000);
+        unit.owner_id = PlayerId::new(102);
+        unit.position = PositionDto::new(3, 3);
+        st.units.insert(0, unit);
+        let economy = st.economy.units[&ANCHOR].clone();
+        st.economy.units.insert(9000, economy);
+    }
+    let cases: [(&str, Change, Option<u64>); 16] = [
+        ("an army at the wall", |_| {}, Some(ANCHOR)),
+        (
+            "palisade, walls and fort",
+            |st| {
+                let built = vec!["fort".to_owned()];
+                st.stores.buildings_by_city.insert(CITY, built);
+            },
+            Some(ANCHOR),
+        ),
+        (
+            "no wall",
+            |st| {
+                st.stores
+                    .buildings_by_city
+                    .insert(CITY, vec!["garnizon".to_owned()]);
+            },
+            None,
+        ),
+        ("peace", |st| relation(st, RelationStatus::Neutral), None),
+        (
+            "nothing selected, an army",
+            |st| st.selected_unit_id = None,
+            None,
+        ),
+        (
+            "nothing selected, one unit",
+            |st| {
+                st.selected_unit_id = None;
+                st.units
+                    .retain(|u| u.owner_id.get() != HUMAN || u.id.get() == ANCHOR);
+            },
+            Some(ANCHOR),
+        ),
+        (
+            "a foreign unit selected",
+            |st| st.selected_unit_id = Some(8001),
+            None,
+        ),
+        (
+            "another unit of the army",
+            |st| st.selected_unit_id = Some(SECOND),
+            Some(SECOND),
+        ),
+        (
+            "a scout leads an army",
+            |st| set_type(st, ANCHOR, "Zwiadowca"),
+            Some(SECOND),
+        ),
+        (
+            "a scout alone",
+            |st| {
+                set_type(st, ANCHOR, "Zwiadowca");
+                st.units
+                    .retain(|u| u.owner_id.get() != HUMAN || u.id.get() == ANCHOR);
+            },
+            None,
+        ),
+        ("no movement left", |st| tired(st, ANCHOR..ANCHOR + 6), None),
+        (
+            "only another unit can attack",
+            |st| {
+                tired(st, ANCHOR..SECOND);
+                tired(st, SECOND + 1..ANCHOR + 6);
+            },
+            Some(SECOND),
+        ),
+        (
+            "several others can attack",
+            |st| tired(st, ANCHOR..SECOND),
+            None,
+        ),
+        (
+            "two hexes away",
+            |st| {
+                for id in ANCHOR..ANCHOR + 6 {
+                    unit_mut(st, id).position = PositionDto::new(6, 3);
+                }
+            },
+            None,
+        ),
+        // `siege_panel`: the first besieger, also without movement.
+        (
+            "the own siege",
+            |st| {
+                st.oblegane.insert(CityId::new(CITY));
+                tired(st, ANCHOR..ANCHOR + 6);
+                st.selected_unit_id = Some(SECOND);
+            },
+            Some(ANCHOR),
+        ),
+        (
+            "the siege of a third player",
+            besieged_by_a_third_player,
+            None,
+        ),
+    ];
+    for (name, change, attacker) in cases {
+        let mut w = Window::new(walled(change));
+        let before = w.game();
+        let asked = w.click_city();
+        let asked: Vec<_> = asked.iter().map(|e| e["attacker"]["id"].as_u64()).collect();
+        let wanted: Vec<_> = attacker.map(Some).into_iter().collect();
+        assert_eq!(asked, wanted, "{name}");
+        if let Some(unit_id) = attacker {
+            assert!(before == w.game(), "{name}: the click changed the game");
+            // The engine takes the unit of the choice.
+            let city_id = CITY;
+            w.ui(EngineCommand::StartSiegeStorm { city_id, unit_id });
+        }
+        assert_eq!(w.engine_in_battle(), attacker.is_some(), "{name}");
+    }
+}
+
+/// What the engine answers when the game has changed under the open choice.
+#[test]
+fn refused_storms_answer_what_the_fixture_says() {
+    type Change = fn(&mut PlayableState);
+    fn no_defenders(st: &mut PlayableState) {
+        st.units.retain(|u| u.owner_id.get() == HUMAN);
+    }
+    let cases: [(&str, Change); 8] = [
+        ("peace", |st| relation(st, RelationStatus::Neutral)),
+        ("the unit has moved", |st| {
+            unit_mut(st, ANCHOR).position = PositionDto::new(7, 3)
+        }),
+        ("the unit has no movement", |st| {
+            unit_mut(st, ANCHOR).movement = 0u8.into()
+        }),
+        ("the unit is gone", |st| {
+            st.units.retain(|u| u.id.get() != ANCHOR)
+        }),
+        ("the wall is gone", |st| {
+            st.stores.buildings_by_city.clear();
+        }),
+        ("no defenders", |st| {
+            no_defenders(st);
+            set_type(st, ANCHOR + 5, "Wojownik");
+        }),
+        ("no defenders, a catapult", no_defenders),
+        ("the city is the player's", |st| {
+            let city = st.cities.iter_mut().find(|c| c.id.get() == CITY);
+            city.expect("city").owner_id = PlayerId::new(HUMAN);
+        }),
+    ];
+    let fixture = attack_fixture();
+    let mut got = Vec::new();
+    for (name, change) in cases {
+        let w = Window::new(walled(change));
+        let before = w.game();
+        let command = serde_json::from_value(fixture.command.clone()).expect("command");
+        let request = BridgeRequest::new("ui", command);
+        let error = handle_request(&w.engine, request, |_, _| {}).expect_err(name);
+        assert!(before == w.game() && !w.engine_in_battle(), "{name}");
+        let error = serde_json::to_value(error).expect("error");
+        let name = name.to_owned();
+        got.push(Refusal { name, error });
+    }
+    assert_eq!(got, fixture.refusals);
+}

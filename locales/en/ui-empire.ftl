@@ -43,7 +43,7 @@ edpl-netto-skarbiec = Net treasury
 edpl-miasto = CITY
 edpl-do-skarbca = TO TREASURY
 edpl-utrzymanie = UPKEEP
-edpl-do-skarbca-2 = “To treasury
+edpl-do-skarbca-2 = “To treasury”
 edpl-wplyw-miasta-po-suwakach = = the city's contribution after sliders (Treasury %). Building upkeep (gold) and army upkeep are paid from the imperial treasury. Building resource upkeep is taken from the state storage (1/turn per type from the construction cost). Units on the map = an empire cost, not per city in the table.
 edpl-skarbiec-imperium = IMPERIAL TREASURY
 edpl-wplywy-brutto-wplywy-ture = Gross income { $wplywy } / turn
@@ -73,8 +73,8 @@ edpl-suma-ok = TOTAL OK
 edpl-brak-miast = No cities.
 edpl-do-puli = TO POOL
 edpl-do-budynkow = TO BUILDINGS
-edpl-do-puli-2 = “To pool
-edpl-trafia-do-globalnej-puli = goes to the global Labour pool (top bar). “To buildings
+edpl-do-puli-2 = “To pool”
+edpl-trafia-do-globalnej-puli = goes to the global Labour pool (top bar). “To buildings”
 edpl-zasila-kolejke-w-miescie = feeds the queue in the city.
 edpl-ulepszenia-utrzymanie-upkeep-p = Improvements (upkeep): −{ $upkeep } { $upkeepNum ->
     [one] Labour/turn
@@ -168,7 +168,7 @@ edpl-swiatynie = Temples
 edpl-miasta = Cities
 edpl-religia = RELIGION
 edpl-pelne-rozbicie-per-miasto = Full per-city breakdown — city panel, Religion tab.
-edpl-efekty-2 = “Effects
+edpl-efekty-2 = “Effects”
 edpl-bonusy-religii-panstwa-aktywne = state religion bonuses active in a city where it dominates.
 edpl-brak-miast-zaloz-osiedle = No cities — found a settlement on the map.
 edpl-miasta-imperium = Empire cities:
@@ -180,7 +180,7 @@ edpl-pieniadz-wplyw-netto-do = MONEY = net income to the treasury after sliders
 edpl-zywnosc-bilans-lokalny-miasta = FOOD = local city balance (production − rations)
 edpl-wzrost-szacowany-wzrostu-ludno = GROWTH = estimated % population growth (details in the city panel)
 edpl-surowce-zapotrzebowanie-surowc = RESOURCES = resource demand of buildings built IN THIS city / turn (full,
-edpl-bez-klamrowania-do-zapasu = not clamped to the storage stock — see “See consumption details
+edpl-bez-klamrowania-do-zapasu = not clamped to the storage stock — see “See consumption details”
 edpl-nizej-obywatele = below) — citizens
 edpl-magazyn-centralny-i-wojsko = (central storage) and the army (moving around the map) are civ-wide, not split by city;
 edpl-to-popyt-przypisany-do = this is the DEMAND assigned to the city — the actual storage drain comes from the pool of the WHOLE empire
@@ -238,7 +238,7 @@ edpl-nie = not
 edpl-udzial-wzgledem-innych-miast = a share relative to other cities, unlike the bar in the
 edpl-produkcja-nauki-wygaszony-pase = "Science production" section. A greyed bar = the queue is paused, progress does not grow.
 edpl-procent-dotyczy-wylacznie-pozy = The percentage applies ONLY to the item at the front of the queue (Labour progress
-edpl-zgromadzony-na-tym-budynku = accumulated on that building/unit). “In queue
+edpl-zgromadzony-na-tym-budynku = accumulated on that building/unit). “In queue”
 edpl-liczba-pozycji-za-frontem = = number of items BEHIND the front — their
 edpl-ewentualny-wczesniejszy-postep = possible earlier progress is not shown in this view.
 edpl-brak-aktywnej-produkcji-w = No active production in scope.
@@ -289,7 +289,7 @@ edpl-zdrowie = Health
 edpl-budynki-zdrowia = HEALTH BUILDINGS
 edpl-cywilizacja = CIVILIZATION
 edpl-studnia-akwedukt-laznia-public = Well · Aqueduct · Public bath. They raise Happiness
-edpl-patrz-budynki = (see “Buildings
+edpl-patrz-budynki = (see “Buildings”
 edpl-w-rozbiciu-zrodel-nizej = in the source breakdown below) and the city's population cap.
 edpl-szczescie-zadowolenie = Happiness · contentment
 edpl-suma-netto-wszystkie-miasta = Net total (all cities)
@@ -442,7 +442,7 @@ edpl-suma-po-surowcach-netto = (sum over resources; net after consumption by cit
 edpl-zywnosc = Food
 edpl-ma-osobny = has a separate
 edpl-magazyn-centralny = central storage
-edpl-chip-hud-spichlerz = HUD chip “Granary
+edpl-chip-hud-spichlerz = HUD chip “Granary”
 edpl-panel-spichlerz-centralny = Central granary panel.
 edpl-nie-wchodzi-do-wspolnej = Does not enter the shared resource pool above.
 edpl-handel-szlaki-handlowe = TRADE — TRADE ROUTES

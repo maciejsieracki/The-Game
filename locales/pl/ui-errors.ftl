@@ -1,5 +1,5 @@
-# Errors of the front-end controllers (R-CLAUDE-I18N-TEKSTY-UI-B-20261222): the Polish text is the `message`
-# of the error in controller/*.ts (checked by controller/localizedError.test.mjs).
+# Errors of the front-end controllers (R-CLAUDE-I18N-TEKSTY-UI-B-20261222): the English text is the `message`
+# of the error in controller/*.ts (a log text, not shown to the player; checked by controller/localizedError.test.mjs).
 
 # src/controller/fieldPower.ts
 err-field-power-fields = Siła pola: jednostka nr { $where } musi mieć dokładnie pola: atak, obrona, suma.
