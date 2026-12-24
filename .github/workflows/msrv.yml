@@ -13,6 +13,7 @@ name: "MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n
       - "**/Cargo.lock"
       - "tools/msrv-spojnosc*.mjs"
       - ".github/workflows/msrv.yml"
+      - ".github/scripts/apt-install.sh"
       - ".github/workflows/rust-renderer.yml"
   push:
     paths:
@@ -26,6 +27,7 @@ name: "MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n
       - "**/Cargo.lock"
       - "tools/msrv-spojnosc*.mjs"
       - ".github/workflows/msrv.yml"
+      - ".github/scripts/apt-install.sh"
       - ".github/workflows/rust-renderer.yml"
   workflow_dispatch:
 
@@ -111,8 +113,7 @@ jobs:
       # Same Tauri/WebKitGTK package list as rust-lint.yml (src-tauri job).
       - name: Tauri system libraries (Linux)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends \
             libwebkit2gtk-4.1-dev libssl-dev librsvg2-dev \
             libayatana-appindicator3-dev libxdo-dev build-essential file
 
