@@ -363,13 +363,16 @@ const ROWS = [
       '+25 Handlu (2 z budynkiem) — już w brutto powyżej'],
     en: ['+1 Trade (2 with a building) — already in gross above', '+2 Trade (2 with a building) — already in gross above'] },
   { key: 'edpl-budynki-licznik', args: (n) => ({ count: d(n), countNum: n }),
-    pl: ['0 budynków', '1 budynek', '2 budynki', '5 budynków', '12 budynków', '21 budynków', '22 budynki', '25 budynków', '1.5 budynków'],
+    pl: ['0 budynków', '1 budynek', '2 budynki', '5 budynków', '12 budynków', '21 budynków', '22 budynki', '25 budynków', '1.5 budynków'], // i18n-allow: expected Polish output of the building counter (the plural forms are the subject of this test)
     en: ['1 building', '2 buildings'] },
+  { key: 'edpl-handel-handel', args: (n) => ({ handel: d(n), handelNum: n }),
+    pl: ['+0 handlu', '+1 handel', '+2 handlu', '+5 handlu', '+12 handlu', '+21 handlu', '+22 handlu', '+25 handlu', '+1.5 handlu'],
+    en: ['+1 from trade', '+2 from trade'] },
 ];
 
-test('K1: 56 klucze (53 pozycje listy + 2 klucze premii + licznik budynków przy kosztach, R-CLAUDE-D5-I18N-EN-PRZEGLAD-2), pl: 0, 1, 2, 5, 12, 21, 22, 25 i ułamek 1.5 (tam, gdzie wywołanie go dopuszcza) daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/pl)', () => {
-  assert.equal(ROWS.length, 56, 'lista ma 53 pozycje (55 minus dwa klucze gainslots przywrócone do bazy, W2), 2 klucze premii (poza listą) i licznik budynków (EN-PRZEGLAD-2)');
-  assert.equal(new Set(ROWS.map((r) => r.key)).size, 56, 'klucze są różne');
+test('K1: 57 keys (53 list items + 2 bonus keys + building counter + trade label, EN-PRZEGLAD-2), pl: 0, 1, 2, 5, 12, 21, 22, 25 and fraction 1.5 (where the call allows it) render the expected full text (real @fluent/bundle, locales/pl)', () => {
+  assert.equal(ROWS.length, 57, 'list has 53 items (55 minus two gainslot keys restored to base, W2), 2 bonus keys (outside the list), the building counter and the trade label (EN-PRZEGLAD-2)');
+  assert.equal(new Set(ROWS.map((r) => r.key)).size, 57, 'keys are distinct');
   for (const row of ROWS) {
     const samples = row.fraction === false ? PL_SAMPLES.slice(0, -1) : PL_SAMPLES;
     assert.equal(row.pl.length, samples.length, `${row.key}: liczba wierszy pl`);
@@ -379,7 +382,7 @@ test('K1: 56 klucze (53 pozycje listy + 2 klucze premii + licznik budynków przy
   }
 });
 
-test('K4: 56 klucze, en: 1 i 2 daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/en)', () => {
+test('K4: 57 keys, en: 1 and 2 render the expected full text (real @fluent/bundle, locales/en)', () => {
   for (const row of ROWS) {
     assert.equal(row.en.length, 2, `${row.key}: dwa wiersze en`);
     [1, 2].forEach((n, i) => {

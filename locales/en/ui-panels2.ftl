@@ -245,7 +245,7 @@ shhd-zamknij-esc = Close (Esc)
 shhd-zamknij-hub-badan = Close research hub
 shhd-drzewo-technologii = Technology tree
 shhd-mozesz-wybrac = You can choose
-shhd-brak-dostepnych-technologii-w = No technologies available in this age — research the required tech or open the tree.
+shhd-brak-dostepnych-technologii-w = No technologies available in this era — research the required tech or open the tree.
 shhd-wkrotce-zablokowane = Coming soon · locked
 shhd-klik-odblokowanej-technologii = Click an unlocked technology = add it to the research plan. The “Card”
 shhd-podglad-karty-technologii-esc = = technology card preview. Esc closes the card/hub.

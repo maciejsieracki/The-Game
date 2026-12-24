@@ -116,12 +116,12 @@ ttvw-zelazo = Iron
 ttvw-poziomy-7-9 = Levels 7–9
 ttvw-awans-do-brazu = advances to Bronze
 ttvw-awans-do-zelaza = advances to Iron
-ttvw-awans-epoki = age advance
+ttvw-awans-epoki = era advance
 ttvw-konczy = ends
 ttvw-antyk = Antiquity
 ttvw-wymaga-budynku = requires building:
 ttvw-wymaga-ulepszenia = requires improvement:
-ttvw-wymaga-wczesniejszych-badan-ep = requires further research in this age
+ttvw-wymaga-wczesniejszych-badan-ep = requires further research in this era
 ttvw-dlugie = long
 ttvw-pn = SP
 ttvw-poziom = Level
@@ -171,7 +171,7 @@ ttvw-w-trakcie-2 = in progress
 ttvw-oddal = Zoom out
 ttvw-przybliz = Zoom in
 ttvw-dopasuj-do-okna = Fit to window
-ttvw-scroll-zoom-przeciagnij-pan = Scroll = zoom · drag = pan · age click = jump · Esc = close
+ttvw-scroll-zoom-przeciagnij-pan = Scroll = zoom · drag = pan · era click = jump · Esc = close
 ttvw-minimapa-drzewa = Tree minimap
 ttvw-szybkie = fast
 ttvw-standardowe = standard

@@ -1185,7 +1185,7 @@ function renderSkarbiecSection(
   }
 
   const wplywySub = handel > 0
-    ? `<span style="font-size:11px;color:#78c95a;font-weight:600">${i18nT('edpl-handel-handel', { handel: String(handel) })}</span>`
+    ? `<span style="font-size:11px;color:#78c95a;font-weight:600">${i18nT('edpl-handel-handel', { handel: String(handel), handelNum: handel })}</span>`
     : /*q'*/`<span style="font-size:11px;color:#7d8798;font-weight:600">${i18nT('edpl-bez-handlu')}</span>`;
   const kosztySub = utrzB > 0
     ? `<span style="font-size:11px;color:#e07a7a;font-weight:600">${i18nT('edpl-budynki-licznik', { count: String(utrzB), countNum: utrzB })}</span>` : '';

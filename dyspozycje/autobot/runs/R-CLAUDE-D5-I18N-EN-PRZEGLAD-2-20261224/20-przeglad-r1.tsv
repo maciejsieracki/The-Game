@@ -245,7 +245,7 @@ newgame.ftl	ng-movement-hint	dobrze	-	-	-
 newgame.ftl	ng-movement-short	dobrze	-	-	-
 newgame.ftl	ng-movement-long	dobrze	-	-	-
 newgame.ftl	ng-city-limit	dobrze	-	-	-
-newgame.ftl	ng-city-limit-hint	błąd sensu	-	-	PL zawiera angielski fragment („/ EN: base limit for founded cities …”) — defekt PL, poza zakresem P3 (decyzja właściciela); EN „Default = 10. ” ma spację na końcu
+newgame.ftl	ng-city-limit-hint	OTWARTE (defekt weba, poza P3)	-	-	PL zawiera angielski fragment („/ EN: base limit for founded cities …”). Ten sam tekst jest w webie (pin 07d2fbd72: gra/src/ui/newGameFlow.ts:1808; 9b019a7d8 tak samo), więc to defekt tekstu odziedziczony z weba, nie decyzja właściciela; web go nie rozstrzyga, bo to defekt tekstu. Odstępstwo nie przechodzi K4 (webValue nie zawiera numeru zgłoszenia ani skrótu P-A), dlatego PL pozostaje zgodne z webem i wpis jest otwarty. Następny temat (propozycja identyfikatora, do założenia przez orkiestratora): R-CLAUDE-D5-I18N-WEB-FRAGMENT-EN-20261224 (zmiana w gra/ poza tym tematem). Uwaga o spacji na końcu EN usunięta (R2 ustalenie 3): locales/en/newgame.ftl:138 nie ma spacji.
 newgame.ftl	ng-city-limit-opt	dobrze	-	-	-
 newgame.ftl	ng-battles	dobrze	-	-	-
 newgame.ftl	ng-battles-hint	dobrze	-	-	-
@@ -581,12 +581,12 @@ ui-cards.ftl	ttvw-zelazo	dobrze	-	-	-
 ui-cards.ftl	ttvw-poziomy-7-9	dobrze	-	-	-
 ui-cards.ftl	ttvw-awans-do-brazu	dobrze	-	-	-
 ui-cards.ftl	ttvw-awans-do-zelaza	dobrze	-	-	-
-ui-cards.ftl	ttvw-awans-epoki	dobrze	-	-	-
+ui-cards.ftl	ttvw-awans-epoki	zły termin	age advance	era advance	R2 ustalenie 4: „age” w znaczeniu epoki zamienione na „era” (glosariusz: Era)
 ui-cards.ftl	ttvw-konczy	dobrze	-	-	-
 ui-cards.ftl	ttvw-antyk	dobrze	-	-	-
 ui-cards.ftl	ttvw-wymaga-budynku	dobrze	-	-	-
 ui-cards.ftl	ttvw-wymaga-ulepszenia	dobrze	-	-	-
-ui-cards.ftl	ttvw-wymaga-wczesniejszych-badan-ep	błąd sensu	requires more research of the age	requires further research in this age	EN „requires more research of the age” jest niepoprawnym angielskim; propozycja „requires further research in this age”
+ui-cards.ftl	ttvw-wymaga-wczesniejszych-badan-ep	błąd sensu	requires more research of the age	requires further research in this era	R1: zdanie poprawione; R2 ustalenie 4: „age” zamienione na „era”
 ui-cards.ftl	ttvw-dlugie	dobrze	-	-	-
 ui-cards.ftl	ttvw-pn	dobrze	PN	SP	-
 ui-cards.ftl	ttvw-poziom	dobrze	-	-	-
@@ -633,7 +633,7 @@ ui-cards.ftl	ttvw-w-trakcie-2	dobrze	-	-	-
 ui-cards.ftl	ttvw-oddal	dobrze	-	-	-
 ui-cards.ftl	ttvw-przybliz	dobrze	-	-	-
 ui-cards.ftl	ttvw-dopasuj-do-okna	dobrze	-	-	-
-ui-cards.ftl	ttvw-scroll-zoom-przeciagnij-pan	dobrze	-	-	-
+ui-cards.ftl	ttvw-scroll-zoom-przeciagnij-pan	zły termin	Scroll = zoom · drag = pan · age click = jump · Esc = close	Scroll = zoom · drag = pan · era click = jump · Esc = close	R2 ustalenie 4: „age click” → „era click” (epoka = Era)
 ui-cards.ftl	ttvw-minimapa-drzewa	dobrze	-	-	-
 ui-cards.ftl	ttvw-szybkie	dobrze	-	-	-
 ui-cards.ftl	ttvw-standardowe	dobrze	-	-	-
@@ -3288,7 +3288,7 @@ ui-empire.ftl	edpl-koszty	dobrze	-	-	-
 ui-empire.ftl	edpl-skarbiec-sie-wyczerpuje	dobrze	-	-	-
 ui-empire.ftl	edpl-koszty-przewyzszaja-wplywy	dobrze	-	-	-
 ui-empire.ftl	edpl-przy-zerze-utrzymanie-budynkow	dobrze	-	-	-
-ui-empire.ftl	edpl-handel-handel	DO DECYZJI CZŁOWIEKA	+{ $handel } trade	+{ $handel } from trade	PL „+{ $handel } handel” (pin web 07d2fbd72) — liczebnik z rzeczownikiem bez zgody („+2 handel”); PL pozostaje zgodne z webem. Zmiana na „z handlu” wymaga wpisu w i18n-web-divergence.json, a testy K3/K4 przyjmują tam tylko wpisy z numerem zgłoszenia — decyzja właściciela o zmianie PL/odstępstwie
+ui-empire.ftl	edpl-handel-handel	błąd sensu	+{ $handel } trade	+{ $handel } from trade	R2 ustalenie 2: PL „+{ $handel } handel” bez odmiany (błąd gramatyczny) naprawiony odmianą po liczbie: { $handelNum -> [one] handel *[other] handlu } (wzór kcs-premiatrashandlo-handlu-aktywn); wpis plural w i18n-web-divergence.json z numerem zgłoszenia; EN bez zmian
 ui-empire.ftl	edpl-bez-handlu	dobrze	-	-	-
 ui-empire.ftl	edpl-budynki-licznik	dobrze	-	{ $count } { $countNum -> ⏎ [one] building ⏎ *[other] buildings ⏎ }	nowy klucz licznika budynków przy kosztach utrzymania: odmiana PL [one]/[few]/[many] przez selektor countNum (wzór ng-city-limit-opt), EN one/other; wpis plural w i18n-web-divergence.json (web: „budynki”)
 ui-empire.ftl	edpl-wplywy-ture	dobrze	-	-	-
@@ -4576,7 +4576,7 @@ ui-panels2.ftl	shhd-zamknij-esc	dobrze	-	-	-
 ui-panels2.ftl	shhd-zamknij-hub-badan	dobrze	-	-	-
 ui-panels2.ftl	shhd-drzewo-technologii	dobrze	-	-	-
 ui-panels2.ftl	shhd-mozesz-wybrac	dobrze	-	-	-
-ui-panels2.ftl	shhd-brak-dostepnych-technologii-w	dobrze	-	-	-
+ui-panels2.ftl	shhd-brak-dostepnych-technologii-w	zły termin	No technologies available in this age — research the required tech or open the tree.	No technologies available in this era — research the required tech or open the tree.	R2 ustalenie 4: „in this age” → „in this era” (epoka = Era)
 ui-panels2.ftl	shhd-wkrotce-zablokowane	dobrze	-	-	-
 ui-panels2.ftl	shhd-klik-odblokowanej-technologii	dobrze	-	-	-
 ui-panels2.ftl	shhd-podglad-karty-technologii-esc	dobrze	-	-	-

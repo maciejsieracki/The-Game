@@ -114,8 +114,8 @@ function tsFiles(dir) {
 
 const SELECTORS = numSelectorsOf(loadMessages('pl'));
 
-test('K2: 56 klucze z selektorem liczby w locales/pl (lista wyprowadzona z pliku, nie wpisana ręcznie; 55 pozycji listy minus dwa gainslots przywrócone do bazy, W2, plus 2 klucze premii, zarzut 1 obrony r5, plus licznik budynków)', () => {
-  assert.equal(SELECTORS.size, 56);
+test('K2: 57 keys with a number selector in locales/pl (list derived from the file, not typed by hand; 55 list items minus two gainslot keys restored to base, W2, plus 2 bonus keys, objection 1 of defence r5, plus the building counter and the trade label)', () => {
+  assert.equal(SELECTORS.size, 57);
 });
 
 test('K2: każde wywołanie klucza z selektorem liczby w src/ podaje <nazwa>Num jako liczbę, nie napis', () => {
