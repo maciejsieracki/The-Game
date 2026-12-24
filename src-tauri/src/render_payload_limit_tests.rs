@@ -3,9 +3,10 @@
 //!
 //! Measured states of one game:
 //! * `start`: right after `create_session`;
-//! * `late`: `found_first_city` + [`LATE_TURNS`] x `advance_turn`, fog off, so all cities (48-49 with
-//!   the default settings, 62-64 with [`dense_wizard`]), all units and the territory are sent. The session
-//!   state stops growing long before that: 600 turns gave the same size to a few bytes (report of the topic);
+//! * `late`: `found_first_city` + [`LATE_TURNS`] x `advance_turn`, fog off, so all cities (49 with the
+//!   default settings, 64 with [`dense_wizard`], 62 with [`dense_wizard_earth`]), all units and the territory
+//!   are sent. The session state stops growing long before that: 600 turns gave the same size to a few bytes
+//!   (report of the topic);
 //! * `late SYNTHETIC`: the `late` state + an improvement on every land hex, roads on three hexes in four,
 //!   some fishing boats, cities of population [`SYNTHETIC_POPULATION`] (the largest territory radius). The
 //!   engine has no command that builds improvements or grows cities yet, so no game produces this state.
@@ -25,8 +26,8 @@ use std::time::Instant;
 const TOTAL_LIMIT: usize = 500_000;
 /// Limits of single parts. The total has room for the loss of one encoding (rivers as `{q, r}` cost about
 /// 104 kB more on the islands), so the total alone would not notice it. The comments give the largest value
-/// measured in the topic, including the sweep of wizard settings described at [`dense_wizard`].
-const HEX_STATE_LIMIT: usize = 230_000; // 181 248, continents 7, dense wizard, synthetic
+/// measured in the topic, including the sweep of wizard settings in its report `12-obrona-r1.md`.
+const HEX_STATE_LIMIT: usize = 230_000; // 181 248, continents 7, dense wizard with relief high, synthetic
 const RIVERS_LIMIT: usize = 90_000; // `rivers` + `riverRenderPaths`: 68 127, islands 13732, 50 % land, 64 cities
 const RIVER_EDGES_LIMIT: usize = 60_000; // 46 004, the same islands
 const TERRITORY_LIMIT: usize = 70_000; // 63 704, continents 13732, forest medium, relief low, synthetic
