@@ -762,7 +762,7 @@ fn map_input(
             report(e);
         }
         battle_key(world, state, input);
-        world.battle.camera_input(input);
+        world.battle.camera_input(input, rig);
         return;
     }
     let changed = match input {
@@ -1191,6 +1191,9 @@ pub(super) fn tick_frame(
     }
     if world.battle.is_open() {
         world.cancel_city_pick();
+        // The map gets no moves under a battle: a drag begun on it ends here,
+        // or it would jump to the cursor after the battle.
+        rig.apply(&WindowInput::MouseUp);
     }
     tick_battle_camera(state, &mut world.battle, rig, shown);
     tick_move(state, world, now, report);
