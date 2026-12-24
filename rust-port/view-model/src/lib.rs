@@ -37,6 +37,7 @@ pub mod owners;
 pub mod root;
 pub mod territory_ranges_view;
 pub mod tile_yield;
+pub mod turn_events;
 pub mod unit_card;
 pub mod units;
 pub mod validate;
@@ -75,6 +76,15 @@ pub use territory_ranges_view::{
 pub use tile_yield::{
     HexResourceProductionDto, HexYieldDeltaDto, HexYieldDto, HexYieldPartDto, HexYieldPartKind,
     HexYieldValuesDto,
+};
+pub use turn_events::{
+    validate_turn_events, TurnEventDto, TurnEventsDto, TurnEventsInvalid, GAP_ADMINISTRATOR_MIASTA,
+    GAP_BUNT_MIASTA, GAP_DOSWIADCZENI_WOJOWNICY, GAP_DZIENNIK_PRZEMARSZOW, GAP_DZIENNIK_RACJI,
+    GAP_DZIENNIK_SZLAKOW, GAP_DZIENNIK_WIOSEK, GAP_EPOKA_LUDOW_MORZA, GAP_LIMIT_WSPOLNY,
+    GAP_ODLOZONE_EOT, GAP_OSTRZEZENIE_BUNTU, GAP_PODPOWIEDZI_FARMY, GAP_POLA_WPISU,
+    GAP_PUSTA_PRODUKCJA, GAP_SKRZYNKA_DYPLOMACJI, GAP_STOL_NEGOCJACYJNY, GAP_UKRYTE_WPISY,
+    GAP_WYPOWIEDZENIE_WOJNY, GAP_ZATRZYMANIE_MARSZU, GAP_ZBADANA_TECHNOLOGIA, GAP_ZMIANA_EPOKI,
+    KNOWN_TURN_EVENTS_GAPS, TURN_EVENT_KINDS,
 };
 pub use unit_card::{
     UnitCardBadgesDto, UnitCardCombatDisplayDto, UnitCardDto, UnitCardVitalsDto,

@@ -69,7 +69,7 @@ use crate::domain::dto_bridge::{
 use crate::domain::fort_territory::{is_hex_in_foreign_fort_territory, OrderedFortNode};
 use crate::domain::hex::HexCoord as DomainHexCoord;
 use crate::domain::improvement_build::{
-    create_improvement_build_api, hex_key as build_hex_key, BuildHex, BuildMap,
+    create_improvement_build_api, hex_has_road, hex_key as build_hex_key, BuildHex, BuildMap,
     ImprovementBuildState, PlacedLayers,
 };
 use crate::domain::improvements::{
@@ -88,8 +88,8 @@ use crate::domain::overlays_view::{
 use crate::domain::pathfinding::ruch_jednostek::{Klucz, RuchJednostka};
 use crate::domain::playable::PlayableFortKind;
 use crate::domain::playable::{
-    PlayableFogSession, PlayableGame, PlayableHexFeatures, PlayableState, PlayableTerrain,
-    PlayableUnit,
+    PlayableFogSession, PlayableGame, PlayableHexFeatures, PlayableHexImprovement, PlayableState,
+    PlayableTerrain, PlayableUnit,
 };
 use crate::domain::playable_movement::{klucz_of, ruch_jednostki_from_state};
 use crate::domain::recruitment::army_merge::{
@@ -1488,52 +1488,41 @@ fn improvement_build_state(
         .filter(|c| !c.is_empty())
         .unwrap_or_else(|| "rzymianie".to_owned());
     let features = hex_features_by_position(state);
+    // Pierwszy wpis heksu wygrywa.
+    let mut improvements: HashMap<PositionDto, &PlayableHexImprovement> = HashMap::new();
+    for entry in &state.map.improvements {
+        improvements.entry(entry.position).or_insert(entry);
+    }
     let mut hexes = Vec::with_capacity(state.map.tiles.len());
-    let mut road_entries: Vec<(String, HexLike)> = Vec::with_capacity(state.map.tiles.len());
     let mut placed_from_hex: Vec<String> = Vec::new();
     for tile in &state.map.tiles {
         let (q, r) = klucz_of(tile.position);
         let (terrain, overlay) = build_terrain(tile.terrain);
-        let layers = state
-            .map
-            .improvements
-            .iter()
-            .find(|e| e.position == tile.position);
+        let layers = improvements.get(&tile.position);
         let mut hex = BuildHex::new(q, r, terrain, overlay);
-        // `hex.ulepszenie` zawsze obecne w mapie webu (`Ulepszenie.Brak` = "brak"), jak [`snapshot_map_of`].
-        hex.ulepszenie = Some(
-            layers
-                .and_then(|l| l.ulepszenie.clone())
-                .unwrap_or_else(|| "brak".to_owned()),
-        );
+        // Web ma na kazdym heksie `hex.ulepszenie` (`Ulepszenie.Brak` = "brak"). Tu `None`: reguly czytaja brak
+        // pola tak samo jak "brak", a tekst na kazdym kaflu to 20 tys. alokacji na ramke.
+        hex.ulepszenie = layers.and_then(|l| l.ulepszenie.clone());
         hex.ulepszenia = layers.and_then(|l| l.ulepszenia.clone());
         if let Some(feature) = features.get(&tile.position) {
             hex.zloze.clone_from(&feature.deposit);
             hex.river_present = feature.river;
         }
-        if hex.ulepszenie.as_deref() != Some("brak") {
+        if hex.ulepszenie.as_deref().is_some_and(|u| u != "brak") {
             placed_from_hex.push(hex.key());
         }
-        road_entries.push((
-            hex.key(),
-            HexLike {
-                ulepszenie: hex.ulepszenie.clone(),
-                ulepszenia: hex.ulepszenia.clone(),
-                nakladka: Some(overlay),
-                zloze: hex.zloze.clone(),
-            },
-        ));
         hexes.push(hex);
     }
     // `placedImprovements` (Map klucz -> warstwy gracza) = heksy z niepustymi `ulepszenia`
     // (`syncHexUlepszenieFields`, `main.ts:16273-16287`), kolejnosc `map.improvements`.
     let mut placed_improvements = BTreeMap::new();
     let mut placed_keys: Vec<String> = Vec::new();
+    let mut placed_seen: HashSet<String> = HashSet::new();
     for entry in &state.map.improvements {
         if let Some(layers) = entry.ulepszenia.as_ref().filter(|l| !l.is_empty()) {
             let (q, r) = klucz_of(entry.position);
             let k = build_hex_key(q, r);
-            if !placed_keys.contains(&k) {
+            if placed_seen.insert(k.clone()) {
                 placed_keys.push(k.clone());
             }
             placed_improvements.insert(k, PlacedLayers::Many(layers.clone()));
@@ -1542,7 +1531,7 @@ fn improvement_build_state(
     // `collectPlacedImprovementKeys()` (`main.ts:16252-16258`): klucze `placedImprovements`, potem heksy
     // z `ulepszenie !== Brak` (kolejnosc `Set`).
     for k in placed_from_hex {
-        if !placed_keys.contains(&k) {
+        if placed_seen.insert(k.clone()) {
             placed_keys.push(k);
         }
     }
@@ -1576,7 +1565,7 @@ fn improvement_build_state(
     build_state.territory_nodes = Some(engine_territory_nodes(state)?);
     build_state.player_owner_id_num = Some(HUMAN_OWNER_ID);
     build_state.placed_keys = Some(placed_keys);
-    build_state.road_keys = Some(collect_road_keys(&road_entries));
+    build_state.road_keys = Some(collect_road_keys(&road_entries(&build_state.map)));
     build_state.player_civ_archetype = Some(civ_arch.clone());
     build_state.player_era = Some(owner_era(state, HUMAN_OWNER_ID)?);
     build_state.placed_improvements = Some(placed_improvements);
@@ -1594,6 +1583,17 @@ fn improvement_build_state(
     build_state.horse_stock_available = Some(horse);
     build_state.own_unit_hex_keys = Some(own_unit_keys);
     Ok((build_state, civ_arch))
+}
+
+/// Wejscie [`collect_road_keys`] ograniczone do heksow z droga: ta funkcja szuka powtorzen klucza liniowo, wiec
+/// cala mapa kosztuje kwadrat liczby kafli, a i tak zwraca tylko heksy z droga. [`BuildMap::hexes`] ma juz
+/// klucze unikalne w tej samej kolejnosci, wiec pominiecie reszty nie zmienia wyniku.
+fn road_entries(map: &BuildMap) -> Vec<(String, HexLike)> {
+    map.hexes()
+        .iter()
+        .filter(|hex| hex_has_road(hex))
+        .map(|hex| (hex.key(), hex.as_hex_like()))
+        .collect()
 }
 
 /// Web `buildApi.getQualifyingHexes(key)` (`main.ts:16336-16337`): `isImprovementAllowedForCiv(key,
