@@ -7,6 +7,8 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_wojna_hamulec.rs"]
+mod p6_wojna_hamulec;
 #[path = "../p6_zapis_era_zapisu.rs"]
 mod p6_zapis_era_zapisu;
 #[path = "../p6_zapis_erawar_counts.rs"]
