@@ -22,7 +22,7 @@ Odczyty spoza src-tauri/frontend-v2 wykryte w zamknięciu kroków CI i NIE obję
 
 ## Pomiar PO (ten sam skaner, nowy workflow)
 Odczyty spoza frontend-v2 wykryte: 88 (locales/** 45, src-tauri/src/gpu3d/testdata 15, .github/workflows 12 w tym frontend-v2.yml, rust-port/engine/data 7, dyspozycje 7, rust-port/view-model/src 2). Niepokryte: 0 (po korekcie r1: 11 plików .github/workflows dodano do paths, patrz Korekta r1). Wywołania nierozstrzygnięte: 332 wystąpień w 74 plikach; każde ma cel odczytu i powód (283 wpisy w exceptions, korekta r1). Pliki zeskanowane: 450. Odniesienia do pinu gra/: 65 (git show/archive/ls-tree/cat-file w tej samej linii; patrz BLOKADY).
-Zamknięcie kroków (dynamiczny replay): pełna sekwencja kroków frontend-v2.yml bez npm ci, pobrania pinów i instalacji Playwright, na katalogu worktree, pod strace (openat/stat/access, z procesami potomnymi). Odczyty z dysku spoza frontend-v2 w replay: 7 dyspozycje, 7 rust-port/engine/data (+ view-model 2), 13 testdata, locales/**. KOREKTA r1: pierwszy pomiar POMINĄŁ 11 plików .github/workflows/*.yml czytanych przez tools/check-dom-harness-ci.mjs (loadRepoInputs, readdirSync + readFileSync); wpisane do paths w korekcie. Skaner statyczny obejmuje wszystkie te pliki; różnice: gen-*.cjs (skaner widzi je przez wejście do katalogu testdata, replay nie otwiera), a w replay wpisy katalogów-rodziców i sondy istnienia modułów (locales.ts itd.), które nie są odczytami plików.
+Zamknięcie kroków (dynamiczny replay): pełna sekwencja kroków frontend-v2.yml bez npm ci, pobrania pinów i instalacji Playwright, na katalogu worktree, pod strace (openat/stat/access, z procesami potomnymi). Odczyty z dysku spoza frontend-v2 w replay: 7 dyspozycje, 7 rust-port/engine/data (+ view-model 2), 13 testdata, locales/**. KOREKTA r1: pierwszy pomiar POMINĄŁ 11 plików .github/workflows/*.yml czytanych przez tools/check-dom-harness-ci.mjs (loadRepoInputs, readdirSync + readFileSync); wpisane do paths w korekcie. Korekta r2: loadRepoInputs czyta wszystkie 12 plików .github/workflows/*.yml (12 tekstów, w tym frontend-v2.yml), a krok 'Testy frontend-v2 (node --test)' czyta je przez check-dom-harness-ci.test.mjs (testy 'real repo' wywołują loadRepoInputs); nie 3 pliki, jak napisano w ocenie r1. Skaner statyczny obejmuje wszystkie te pliki; różnice: gen-*.cjs (skaner widzi je przez wejście do katalogu testdata, replay nie otwiera), a w replay wpisy katalogów-rodziców i sondy istnienia modułów (locales.ts itd.), które nie są odczytami plików.
 
 ## Zakres dla paths (F1)
 Wybrano:
@@ -36,7 +36,7 @@ paths push i pull_request są identyczne (25 wpisów po korekcie r1; 14 przed ni
 
 Skutek (liczba uruchomień), korekta r1; ostatnie 100 commitów wip (origin/rust-port-wip/civ3-claude-20261220), policzone skryptem na tych commitach:
   - metoda A (100 ostatnich commitów bez merge, diff względem rodzica): stary zestaw uruchamia workflow w 8 commitach (poprzednie "6" nie odtwarza się); paths r1 (14 wpisów) w 8 i 0 dodatkowych; paths po korekcie (25 wpisów, z 11 plikami workflow) w 9, czyli 1 dodatkowe (98d20563ef8c, .github/workflows/rust-renderer.yml).
-  - metoda B (100 ostatnich commitów first-parent, merge względem pierwszego rodzica): stary zestaw w 67; paths r1 w 67 i 0 dodatkowych; paths po korekcie w 72, czyli 5 dodatkowych (koszt CI wynikający z objęcia plików workflow; decyzja właściciela co do zakresu).
+  - metoda B (100 ostatnich commitów first-parent, merge względem pierwszego rodzica): stary zestaw w 23; paths r1 w 23 i 0 dodatkowych; paths po korekcie w 36, czyli 13 dodatkowych (koszt CI wynikający z objęcia plików workflow; decyzja właściciela co do zakresu). Korekta r2: wcześniej podano 67 / 67 / 72 i +5, liczby nieodtwarzalne tą metodą; ponowny pomiar (rev-list --first-parent -n 100, diff względem pierwszego rodzica) daje 23 / 23 / 36, czyli +13.
   - paths r1 nie dotykają ani rust-port/engine/data/, ani testdata, ani dyspozycji w tych commitach; wniosek "0 dodatkowych" dotyczy wyłącznie paths r1.
 
 ## Strażnik (F2, F4)
@@ -46,13 +46,13 @@ Skutek (liczba uruchomień), korekta r1; ostatnie 100 commitów wip (origin/rust
 - Czas testu na prawdziwym repo: 0,44 s (raport node --test).
 
 ## Testy i bramki (dispatch)
-- node --test tools/check-frontend-ci-paths.test.mjs: 16/16 zielone (glob, parsowanie paths, literały, argumenty, prawdziwe repo: push=PR i testdata w paths, pełne pokrycie odczytów; fixtury: odczyt spoza paths, join z ROOT/REPO, new URL, przodkowie nie są odczytami, nierozstrzygnięte bez wpisu i stale wpis, prefiks szablonu, mkdtemp, Array#join, push≠PR).
-- Pełny krok "Testy frontend-v2" (74 pliki *.test.mjs, node --test): 669 testów, 668 zielonych, 0 czerwonych, 1 pominięty (w replayu przed zmianą: 652 zielone, 0 czerwonych).
+- node --test tools/check-frontend-ci-paths.test.mjs: 16/16 zielone w stanie przed korektą r1 (po r1: 27/27; po r2: 35/35) (glob, parsowanie paths, literały, argumenty, prawdziwe repo: push=PR i testdata w paths, pełne pokrycie odczytów; fixtury: odczyt spoza paths, join z ROOT/REPO, new URL, przodkowie nie są odczytami, nierozstrzygnięte bez wpisu i stale wpis, prefiks szablonu, mkdtemp, Array#join, push≠PR).
+- Pełny krok "Testy frontend-v2" (74 pliki *.test.mjs, node --test): 669 testów, 668 zielonych, 0 czerwonych, 1 pominięty (stan commita c48938ad8; w replayu przed zmianą: 652 zielone, 0 czerwonych; po korekcie r1: 680 / 679 / 0 / 1; po korekcie r2: 688 / 687 / 0 / 1).
 - node --test tools/bramki-przed-push.test.mjs: 44/44 (w tym K2: każda ścieżka workflow wybiera lokalną bramkę tego workflow).
 - actionlint (wszystkie workflow): OK.
 - tools/cargo-locked-check.mjs: workflow=12 komend-cargo=49 Cargo.lock=8 naruszeń=0.
 - git diff --check: OK (także na indeksie).
-- tools/i18n/check-new-code-en.mjs --base 290eb9f81: 0 trafień, 745 dodanych linii w 3 plikach.
+- tools/i18n/check-new-code-en.mjs --base 290eb9f81: 0 trafień, 745 dodanych linii w 3 plikach (stan commita c48938ad8 i cb70b9b84; na 361864d31: 1003 w 3 plikach; 0 trafień bez zmian).
 - npm run typecheck: OK. npm run check: OK (verify-repin-*, verify-port-completeness).
 - Cargo: nie uruchamiano kompilacji (bramki bez cargo build); nie tworzono katalogu CARGO_TARGET_DIR, więc nie było czego usuwać.
 - Worktree frontend: npm ci wykonano w src-tauri/frontend-v2 worktree (node_modules nieśledzone, zignorowane przez .gitignore).
@@ -70,7 +70,7 @@ Skutek (liczba uruchomień), korekta r1; ostatnie 100 commitów wip (origin/rust
 ## BLOKADY / ograniczenia (jawnie)
 1. Skaner jest heurystyczny. 332 wystąpienia wywołań (74 pliki) nie są rozstrzygane statycznie (parametry funkcji bez wartości, zmienne pętli, argumenty CLI, katalogi kopii i pinu). Korekta r1: każde ma wpis w exceptions z celem odczytu (cel) i powodem; cel jest sprawdzany względem paths (plik musi istnieć i być objęty paths; katalog - każdy plik w nim; gra/ zawsze czerwień). Sam cel nie jest dowodzony statycznie: to deklaracja z przeglądu kodu, a wartości pin/tmp/outside/none to znaczniki (tmp: katalog tymczasowy; pin: katalog z git archive/show; outside: poza repozytorium; none: nie czyta pliku).
 2. Literały ścieżek są liczone jako odczyty, jeśli istnieją na dysku. Może to przeszacować (ciąg w danych testu, który wygląda jak ścieżka). Błąd w tym kierunku daje czerwień (nadmiarowy odczyt, trzeba dopisać paths lub wyjątek), nie zieloną bramkę.
-3. gra/ jest pinem (korekta r1): odniesienie do gra/ jest pinem tylko w wywołaniu git show/archive/ls-tree/cat-file w tej samej linii (isGitCall); każdy inny odczyt gra/ z dysku jest czerwienią (odczyt, nie pin). Literały gra/ w zwykłym tekście nie są odczytami; ścieżka zbudowana z nich jest wywołaniem (wykrytym albo wpisanym w exceptions z celem).
+3. gra/ jest pinem (korekta r1, zawężona w r2): odniesienie do gra/ jest pinem tylko wewnątrz listy argumentów wywołania git (execFile/spawn/exec, program git, słowo show/archive/ls-tree/cat-file; gitCallSpans), a nie przez sam fakt, że stoi w tej samej linii (r1: isGitCall); każdy inny odczyt gra/ z dysku jest czerwienią (odczyt, nie pin). Literały gra/ w zwykłym tekście nie są odczytami; ścieżka zbudowana z nich jest wywołaniem (wykrytym albo wpisanym w exceptions z celem).
 4. Argumenty CLI podawane z zewnątrz (np. --wybrane) nie są analizowane; w CI są stałe lub pochodzą z manifestów FE.
 5. Zmiana tego, co czyta CI, wymaga aktualizacji paths (i wyjątków) w tym samym PR; test to wymusza, ale nie zmienia zachowania workflow.
 6. Konflikt atrybucji: dispatch żądał trailera "Co-Authored-By: Claude <noreply@anthropic.com>"; zastosowano atrybucję z kontekstu sesji (Claude Haiku 5.5), zgodnie z zasadą systemową. Drugi trailer (Claude-Session) jak w dispatchu.

@@ -18,10 +18,14 @@
 //      A value that resolves to a file or directory of the repository outside src-tauri/frontend-v2 is a read
 //      (a directory read counts every file below it). Template literals `prefix${x}` count as reads of the
 //      directory `prefix`. `.git` is not a read. `gra/` is the web pin: it is read through `git show`/
-//      `git archive` only and is listed as a pin reference, not a read.
+//      `git archive`/`git ls-tree`/`git cat-file` only (an argument of such a git call, see gitCallSpans) and is
+//      listed as a pin reference, not a read; a `gra/` path anywhere else is a disk read and must be covered.
+//   3b. A template literal or `+` concatenation that is the first argument of a file API (readFileSync, existsSync,
+//      import(), ...) is a path: `readFileSync(`${ROOT}/docs/x.md`)`, `readFileSync(ROOT + '/docs/x.md')`. It is
+//      evaluated like a builder argument; a part the scanner cannot know makes it unresolved (see FILE_API_RE).
 //   4. A path-building call whose value cannot be evaluated (a variable without a known value) is an
 //      "unresolved" site. It fails the check unless tools/check-frontend-ci-paths.exceptions.json lists the
-//      file, the call text and a reason. An exception that matches nothing is stale and fails too.
+//      file, the call text, the read target and a reason. An exception that matches nothing is stale and fails too.
 //   5. Zero reads found is an error: the scanner or the workflow is broken, not a pass.
 //
 // CLI:   node tools/check-frontend-ci-paths.mjs            (exit 0 = consistent, 1 = violations)
@@ -97,7 +101,10 @@ function scriptRoots(workflowText, scripts) {
   return names;
 }
 
-/** String literals of a comment-free source: { value, dynamic } (`dynamic`: template with `${`, value = prefix). */
+/**
+ * String literals of a comment-free source: { value, dynamic, raw, index, end } (`dynamic`: template with `${`,
+ * value = text before the first `${`, raw = the whole template body; index and end are the quote positions).
+ */
 export function stringLiterals(src) {
   const out = [];
   for (let i = 0; i < src.length; i++) {
@@ -111,7 +118,7 @@ export function stringLiterals(src) {
     }
     const body = src.slice(i + 1, j);
     if (q === '`' && body.includes('${')) {
-      out.push({ value: body.slice(0, body.indexOf('${')), dynamic: true, index: i, end: j });
+      out.push({ value: body.slice(0, body.indexOf('${')), dynamic: true, raw: body, index: i, end: j });
     } else if (!body.includes('\n')) {
       out.push({ value: body.replace(/\\(.)/g, '$1'), dynamic: false, index: i, end: j });
     }
@@ -164,18 +171,96 @@ function constRhs(src, index) {
   return src.slice(index).trim();
 }
 
+/** Calls whose first argument is a path that is read from disk (or loaded as code). */
+const FILE_API_RE = /(?<![\w$])(?:readFileSync|readFile|readdirSync|readdir|existsSync|statSync|lstatSync|accessSync|openSync|createReadStream|copyFileSync|cpSync|readJsonSync|import|require)\s*\(/g;
+const GIT_EXEC_RE = /(?<![\w$.])(?:execFileSync|execFile|spawnSync|spawn|execSync|exec)\s*\(/g;
+const GIT_OBJECT_READS = new Set(['show', 'archive', 'ls-tree', 'cat-file']);
+
 /**
- * True when the line `line` (1-based) names git and a subcommand that reads a revision's object store (show, archive,
- * ls-tree, cat-file) on the same line. Such a read goes to the pin, not to the working tree. Only the same line counts:
- * a neighbouring git line must not excuse a disk read.
+ * Argument lists (`{ start, end }`: indexes of the opening and closing parenthesis) of calls that run git to read a
+ * revision's object store: the program is git (first argument `git`, or a command string starting with `git `) and
+ * one of its literal words is show, archive, ls-tree or cat-file. A `gra/` reference inside such a list is a pin read
+ * (the web pin comes from git objects, not from the working tree). The same reference anywhere else, even on the
+ * same line as a git call, is a disk read.
  */
-export function isGitCall(lines, line) {
-  const text = lines[line - 1] ?? '';
-  return /\bgit\b/.test(text) && /\b(show|archive|ls-tree|cat-file)\b/.test(text);
+export function gitCallSpans(src) {
+  const spans = [];
+  for (const m of src.matchAll(GIT_EXEC_RE)) {
+    const open = m.index + m[0].length - 1;
+    const parsed = parseArgs(src, open);
+    if (!parsed) continue;
+    const head = stringLiterals(parsed.args[0] ?? '')[0]?.value ?? '';
+    const isGit = head === 'git' || head.startsWith('git ');
+    const words = stringLiterals(src.slice(open, parsed.end + 1)).flatMap((l) => l.value.split(/\s+/));
+    if (isGit && words.some((w) => GIT_OBJECT_READS.has(w))) spans.push({ start: open, end: parsed.end });
+  }
+  return spans;
 }
+
+/** True when the source index `index` lies inside one of the argument lists returned by gitCallSpans. */
+export function isPinAt(spans, index) {
+  return spans.some((s) => index > s.start && index < s.end);
+}
+
 
 /** Calls whose value is a temporary directory created by the test itself: never a repo read. */
 const TMP_CALLS = new Set(['tmpdir', 'mkdtempSync', 'mkdtemp']);
+
+/** Text of an evaluated value: a string as it is, a file URL as its path, anything else undefined. */
+function toText(v) {
+  if (typeof v === 'string') return v;
+  if (v && typeof v.url === 'string' && v.url.startsWith('file:')) return fileURLToPath(v.url);
+  return undefined;
+}
+
+/** Splits `expr` on its top-level `+` operators (not inside brackets, strings or `++`). */
+export function splitConcat(expr) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < expr.length; i++) {
+    const c = expr[i];
+    if (c === "'" || c === '"' || c === '`') {
+      let j = i + 1;
+      while (j < expr.length && expr[j] !== c) { if (expr[j] === '\\') j++; j++; }
+      i = j;
+    } else if ('([{'.includes(c)) depth++;
+    else if (')]}'.includes(c)) depth--;
+    else if (c === '+' && depth === 0 && expr[i + 1] !== '+' && expr[i - 1] !== '+') {
+      parts.push(expr.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(expr.slice(start).trim());
+  return parts;
+}
+
+/** Evaluates the body of a template literal (`${expr}` parts); undefined when a part cannot be evaluated. */
+function evalTemplate(body, ctx) {
+  let out = '';
+  for (let i = 0; i < body.length; i++) {
+    if (body[i] === '\\') { out += body[i + 1] ?? ''; i++; continue; }
+    if (body[i] === '$' && body[i + 1] === '{') {
+      let depth = 1;
+      let j = i + 2;
+      for (; j < body.length && depth > 0; j++) {
+        if (body[j] === '{') depth++;
+        else if (body[j] === '}') depth--;
+      }
+      if (depth !== 0) return undefined;
+      const v = evalExpr(body.slice(i + 2, j - 1), ctx);
+      if (v === undefined) return undefined;
+      if (v.tmp === true) return { tmp: true };
+      const text = toText(v);
+      if (text === undefined) return undefined;
+      out += text;
+      i = j - 1;
+      continue;
+    }
+    out += body[i];
+  }
+  return out;
+}
 
 /**
  * Evaluates a path expression. Values: absolute path strings, { url } for URLs and { tmp: true } for temporary
@@ -187,7 +272,23 @@ export function evalExpr(expr, ctx) {
   const e = expr.trim();
   if (e === '') return undefined;
   const lit = e.match(/^(['"`])((?:[^'"`\\]|\\.)*)\1$/s);
-  if (lit) return lit[2].includes('${') ? undefined : lit[2].replace(/\\(.)/g, '$1');
+  if (lit) {
+    if (lit[1] === '`' && lit[2].includes('${')) return evalTemplate(lit[2], ctx);
+    return lit[2].replace(/\\(.)/g, '$1');
+  }
+  const parts = splitConcat(e);
+  if (parts.length > 1) {
+    let out = '';
+    for (const part of parts) {
+      const v = evalExpr(part, ctx);
+      if (v === undefined) return undefined;
+      if (v.tmp === true) return { tmp: true };
+      const text = toText(v);
+      if (text === undefined) return undefined;
+      out += text;
+    }
+    return out;
+  }
   if (e === 'import.meta.url') return { url: pathToFileURL(ctx.file).href };
   if (/^[A-Za-z_$][\w$]*$/.test(e)) return ctx.env.get(e);
   const call = e.match(/^(new\s+URL|[A-Za-z_$][\w$.]*)\s*\(/);
@@ -331,10 +432,14 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
     else if (abs.endsWith('.json') && abs !== exceptionsAbs && !scanned.has(abs)) { scanned.add(abs); jsonQueue.push(abs); }
   };
 
-  // Resolves one path value found in a file; values outside the repo are ignored. `lines` are the comment-free
-  // lines of the source (null for JSON manifests, whose gra/ values are pin names passed on as data).
-  const classify = (abs, fromFile, line, lines) => {
-    if (!abs || !insideDir(abs, repoRoot)) return;
+  // Resolves one path value found in a file; values outside the repo are ignored. `pin` tells whether the reference is
+  // an argument of a git object read (see gitCallSpans); JSON manifests and script values pass true, since their gra/
+  // names are pin names passed on as data.
+  const classify = (abs, fromFile, line, pin) => {
+    if (!abs) return;
+    // A file URL of a directory ends in '/': normalise it, or the ancestor check below sees no ancestor and walks the repo.
+    abs = path.resolve(abs);
+    if (!insideDir(abs, repoRoot)) return;
     const rel = relTo(abs, repoRoot);
     const ref = `${relTo(fromFile, repoRoot)}:${line}`;
     if (insideDir(abs, feDir)) {
@@ -342,9 +447,9 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
       return;
     }
     if (rel === 'gra' || rel.startsWith('gra/')) {
-      // The web pin is read only through git object commands (show, archive, ls-tree, cat-file; see isGitCall).
-      // Any other gra/ path is read from disk: it is a read and must be covered by paths, like any other.
-      if (lines === null || isGitCall(lines, line)) {
+      // The web pin is read only through git object commands (see gitCallSpans). Any other gra/ path is read from
+      // disk: it is a read and must be covered by paths, like any other.
+      if (pin) {
         if (!pinRefs.has(rel)) pinRefs.set(rel, []);
         pinRefs.get(rel).push(ref);
         return;
@@ -362,7 +467,6 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
   // Scans literal values and path-building calls of one source text.
   const scanSource = (file, src, isJson) => {
     const stripped = isJson ? src : stripComments(src);
-    const srcLines = isJson ? null : stripped.split('\n');
     const base = isJson ? [feDir, repoRoot, path.dirname(file)] : [path.dirname(file), feDir, repoRoot];
     const lineOf = (index) => stripped.slice(0, index).split('\n').length;
     if (isJson) {
@@ -371,14 +475,17 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
         if (!TOP_DIRS.test(v) && !v.startsWith('./') && !v.startsWith('../')) continue;
         for (const b of base) {
           const abs = path.resolve(b, v);
-          if (existing(abs)) { classify(abs, file, lineOf(m.index), isJson ? null : srcLines); break; }
+          if (existing(abs)) { classify(abs, file, lineOf(m.index), true); break; }
         }
       }
       return;
     }
     const ctx = fileBindings(stripped, file);
     const literals = stringLiterals(stripped);
+    const gitSpans = gitCallSpans(stripped);
     const inLiteral = (index) => literals.some((l) => index > l.index && index < l.end);
+    const builderSpans = [];
+    const insideBuilder = (index) => builderSpans.some((s) => index >= s.start && index <= s.end);
     const builderRe = /(?<![\w$.])(join|resolve|dirname|fileURLToPath)\s*\(|(?<![\w$])([\w$]+\.(?:join|resolve|dirname|fileURLToPath))\s*\(|new\s+URL\s*\(/g;
     for (const m of stripped.matchAll(builderRe)) {
       if (inLiteral(m.index)) continue; // builder text inside a string is data, not a call
@@ -388,33 +495,64 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
       if (!parsed) continue;
       const callText = stripped.slice(m.index, parsed.end + 1).replace(/\s+/g, ' ');
       if (callee !== 'new URL' && !ctx.names.has(callee)) continue; // not a path builder in this file
+      builderSpans.push({ start: m.index, end: parsed.end });
       const value = evalExpr(stripped.slice(m.index, parsed.end + 1), ctx);
       if (value === undefined) {
         unresolved.push({ file: relTo(file, repoRoot), line: lineOf(m.index), call: callText.slice(0, 200) });
         continue;
       }
       if (value.tmp) continue;
-      const abs = typeof value === 'string' ? value : fileURLToPath(value.url);
-      classify(abs, file, lineOf(m.index), srcLines);
+      const abs = toText(value);
+      if (abs === undefined) continue; // a non-file URL (network) is not a repo read
+      classify(abs, file, lineOf(m.index), isPinAt(gitSpans, m.index));
+    }
+    // A template literal or `+` concatenation that is the first argument of a file API (or import()) is a path, however
+    // it is spelled: `readFileSync(\`${ROOT}/docs/x.md\`)`, `readFileSync(ROOT + '/docs/x.md')`. It is evaluated like a
+    // builder argument; a part the scanner cannot know makes it unresolved (declared, or red).
+    const handled = [];
+    const evaluateExpression = (start, end) => {
+      if (insideBuilder(start) || handled.some((h) => start >= h.start && start < h.end)) return;
+      handled.push({ start, end });
+      const text = stripped.slice(start, end);
+      const callText = text.replace(/\s+/g, ' ');
+      const value = evalExpr(text, ctx);
+      if (value === undefined) {
+        unresolved.push({ file: relTo(file, repoRoot), line: lineOf(start), call: callText.slice(0, 200) });
+        return;
+      }
+      if (value.tmp) return;
+      const v = toText(value);
+      if (v === undefined) return;
+      const abs = path.isAbsolute(v) ? v : path.resolve(path.dirname(file), v);
+      classify(abs, file, lineOf(start), isPinAt(gitSpans, start));
+    };
+    for (const m of stripped.matchAll(FILE_API_RE)) {
+      if (inLiteral(m.index)) continue;
+      const parsed = parseArgs(stripped, m.index + m[0].length - 1);
+      if (!parsed || parsed.args.length === 0) continue;
+      const arg = parsed.args[0];
+      const isTemplate = arg.startsWith('`') && arg.includes('${');
+      if (!isTemplate && splitConcat(arg).length === 1) continue; // a plain literal or a name: see the literal loop
+      const start = stripped.indexOf(arg, m.index + m[0].length);
+      evaluateExpression(start, start + arg.length);
     }
     for (const lit of literals) {
       const v = lit.value;
-      // A `gra/` name in a plain string is a pin name (the web pin read through git, or a copy made by git archive).
-      // It is no read by itself: a path built from it is a call (classified above, or unresolved and declared).
-      if (v === 'gra' || v.startsWith('gra/')) continue;
+      // A plain `gra/` string is a pin name, not a read by itself: a path built from it is a call (classified above).
+      if (!lit.dynamic && (v === 'gra' || v.startsWith('gra/'))) continue;
       if (!TOP_DIRS.test(v) && !v.startsWith('./') && !v.startsWith('../')) continue;
       if (/\s/.test(v) && !v.includes('/')) continue;
       if (lit.dynamic) {
-        if (!v.endsWith('/')) continue;
+        if (!v.endsWith('/')) continue; // a template that is not a directory read: see the file API arguments above
         for (const b of base) {
           const abs = path.resolve(b, v);
-          if (existing(abs)) { classify(abs, file, lineOf(lit.index), srcLines); break; }
+          if (existing(abs)) { classify(abs, file, lineOf(lit.index), isPinAt(gitSpans, lit.index)); break; }
         }
         continue;
       }
       for (const b of base) {
         const abs = path.resolve(b, v);
-        if (existing(abs)) { classify(abs, file, lineOf(lit.index), srcLines); break; }
+        if (existing(abs)) { classify(abs, file, lineOf(lit.index), isPinAt(gitSpans, lit.index)); break; }
       }
     }
   };
@@ -425,7 +563,7 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
     for (const tok of scripts[name].matchAll(/([\w./-]+\.(?:mjs|cjs|js|ts|json|sh))\b/g)) {
       for (const b of [feDir, path.join(feDir, 'tools', 'dom-harness')]) {
         const abs = path.resolve(b, tok[1]);
-        if (existing(abs) && statSync(abs).isFile()) { if (insideDir(abs, feDir)) enqueue(abs); else classify(abs, path.join(feDir, 'package.json'), 0, null); break; }
+        if (existing(abs) && statSync(abs).isFile()) { if (insideDir(abs, feDir)) enqueue(abs); else classify(abs, path.join(feDir, 'package.json'), 0, true); break; }
       }
     }
   }
@@ -435,9 +573,9 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
     const cfg = JSON.parse(readFileSync(abs, 'utf8').replace(/\/\/.*$/gm, ''));
     for (const inc of cfg.include ?? []) {
       const p = path.resolve(path.dirname(abs), inc);
-      if (existsSync(p) && statSync(p).isDirectory()) for (const f of walkFiles(p)) { if (insideDir(f, feDir)) enqueue(f); else classify(f, abs, 0, null); }
+      if (existsSync(p) && statSync(p).isDirectory()) for (const f of walkFiles(p)) { if (insideDir(f, feDir)) enqueue(f); else classify(f, abs, 0, true); }
       else if (insideDir(p, feDir)) enqueue(p);
-      else classify(p, abs, 0, null);
+      else classify(p, abs, 0, true);
     }
   }
 

@@ -5,7 +5,8 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
-  checkCiPaths, globToRegExp, isGitCall, loadRepoInputs, parseArgs, parseTriggerPaths, runCheck, stringLiterals,
+  checkCiPaths, gitCallSpans, globToRegExp, isPinAt, loadRepoInputs, parseArgs, parseTriggerPaths, runCheck,
+  splitConcat, stringLiterals,
 } from './check-frontend-ci-paths.mjs';
 
 const WORKFLOW_PATH = '.github/workflows/frontend-v2.yml';
@@ -350,12 +351,120 @@ test('objection 5: a gra/ path read from disk is a read (red); the same path nam
   } finally { git.cleanup(); }
 });
 
-test('isGitCall: show, archive, ls-tree and cat-file on the same line name a pin; grep, a plain read and a neighbouring line do not', () => {
-  const lines = ["execFileSync('git', ['show', 'x:gra/a.ts'])", "readFileSync(join(root, 'gra/a.ts'))", "git grep gra/a.ts", "git -C d archive rev gra/src"];
-  assert.equal(isGitCall(lines, 1), true);
-  assert.equal(isGitCall(lines, 2), false, 'a disk read right below a git line is not a pin');
-  assert.equal(isGitCall(lines, 3), false, 'git grep reads the working tree');
-  assert.equal(isGitCall(lines, 4), true);
+/** Pin test: is the first `gra/` reference of `src` inside a git object read? */
+function pinAt(src, needle) {
+  return isPinAt(gitCallSpans(src), src.indexOf(needle));
+}
+
+test('gitCallSpans: a gra/ reference is a pin only inside the argument list of a git object read', () => {
+  assert.equal(pinAt("execFileSync('git', ['show', 'HEAD:gra/a.ts']);", 'gra/a.ts'), true);
+  assert.equal(pinAt("execSync('git cat-file -p HEAD:gra/a.ts');", 'gra/a.ts'), true, 'a command string');
+  assert.equal(pinAt("execFileSync('git', ['archive', 'HEAD', '--', 'gra']);", "'gra'"), true);
+  assert.equal(pinAt("execFileSync('git', ['grep', 'x', 'gra/a.ts']);", 'gra/a.ts'), false, 'git grep reads the working tree');
+  assert.equal(pinAt("readFileSync(join(root, 'gra/a.ts'));", 'gra/a.ts'), false, 'a plain disk read is not a pin');
+  assert.equal(pinAt("execFileSync('git', ['show', 'HEAD:x']);\nreadFileSync(join(root, 'gra/a.ts'));", 'gra/a.ts'), false, 'a neighbouring git line does not excuse it');
+  assert.equal(pinAt("execFileSync('git',['show','HEAD:gra/src/x.ts']);readFileSync(join(ROOT,'gra/src/x.ts'));", "join(ROOT,'gra"), false, 'the same line: the disk read after the git call stays a read');
+  assert.equal(pinAt("execFileSync(cmd, ['show', 'HEAD:gra/a.ts']);", 'gra/a.ts'), false, 'the program must be git');
+});
+
+test('splitConcat: splits on top-level + only (brackets, strings and templates are not split)', () => {
+  assert.deepEqual(splitConcat("ROOT + '/docs/x.md'"), ['ROOT', "'/docs/x.md'"]);
+  assert.deepEqual(splitConcat("f(a + b) + `${c + d}/x`"), ['f(a + b)', '`${c + d}/x`']);
+  assert.deepEqual(splitConcat("join(a, b)"), ['join(a, b)']);
+});
+
+/** One repo with a test file that reads a path the caller spells in `read`; the docs file is in or out of paths. */
+function readFixture(prelude, read, { inPaths = false, exceptions } = {}) {
+  const files = {
+    'src-tauri/frontend-v2/src/r.test.mjs': [
+      "import { readFileSync, readdirSync } from 'node:fs';",
+      "import { fileURLToPath } from 'node:url';",
+      "import { resolve, dirname, join } from 'node:path';",
+      "const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');",
+      prelude,
+      read,
+    ].filter(Boolean).join('\n') + '\n',
+    'docs/x.md': 'doc',
+    'gra/src/x.ts': 'x',
+  };
+  const workflowText = workflowWith(inPaths ? ['src-tauri/frontend-v2/**', 'docs/**'] : ['src-tauri/frontend-v2/**']);
+  return fixtureRepo(files, { workflowText, exceptions: exceptions ?? { unresolved: [] } });
+}
+
+test('objection 3: a template literal read through a file API is evaluated; a read outside the paths is red', () => {
+  const red = readFixture('', 'readFileSync(`${ROOT}/docs/x.md`);');
+  try {
+    const r = runCheck(red.inputs);
+    assert.ok(r.errors.some((e) => e.includes('read outside the paths') && e.includes('docs/x.md')), r.errors.join('\n'));
+  } finally { red.cleanup(); }
+  const green = readFixture('', 'readFileSync(`${ROOT}/docs/x.md`);', { inPaths: true });
+  try {
+    assert.deepEqual(runCheck(green.inputs).errors, []);
+  } finally { green.cleanup(); }
+});
+
+test('objection 3: a concatenation read through a file API is evaluated; a read outside the paths is red', () => {
+  const red = readFixture('', "readFileSync(ROOT + '/docs/x.md');");
+  try {
+    assert.ok(runCheck(red.inputs).errors.some((e) => e.includes('docs/x.md')));
+  } finally { red.cleanup(); }
+  const green = readFixture('', "readFileSync(ROOT + '/docs/x.md');", { inPaths: true });
+  try {
+    assert.deepEqual(runCheck(green.inputs).errors, []);
+  } finally { green.cleanup(); }
+});
+
+test('objection 3: a template or concatenation with a part the scanner cannot know is unresolved (red without an entry)', () => {
+  const tpl = readFixture("function f(dir) { return readFileSync(`${dir}/docs/x.md`); }", '');
+  try {
+    const r = runCheck(tpl.inputs);
+    assert.ok(r.errors.some((e) => e.includes('not resolved by the scanner') && e.includes('`${dir}/docs/x.md`')), r.errors.join('\n'));
+  } finally { tpl.cleanup(); }
+  const cat = readFixture("function f(dir) { return readFileSync(dir + '/docs/x.md'); }", '');
+  try {
+    assert.ok(runCheck(cat.inputs).errors.some((e) => e.includes('not resolved by the scanner') && e.includes("dir + '/docs/x.md'")));
+  } finally { cat.cleanup(); }
+});
+
+test('objection 3: a declared read target of an unknown template is checked like any other (outside paths is red, a directory in paths is green)', () => {
+  const entry = (cel) => ({ unresolved: [{ file: 'src-tauri/frontend-v2/src/r.test.mjs', wywolania: [{ wywolanie: '`${dir}/docs/x.md`', cel, powod: 'Fixture: dir is a parameter; the read target is named in cel.' }] }] });
+  const known = "readFileSync(join(ROOT, 'docs/x.md'));";
+  const fn = "function f(dir) { return readFileSync(`${dir}/docs/x.md`); }";
+  const red = readFixture(fn, known, { exceptions: entry('docs') });
+  try {
+    assert.ok(runCheck(red.inputs).errors.some((e) => e.includes('unresolved call reads outside paths') && e.includes('docs/x.md is outside paths')));
+  } finally { red.cleanup(); }
+  const green = readFixture(fn, known, { exceptions: entry('src-tauri/frontend-v2/src'), inPaths: true });
+  try {
+    assert.deepEqual(runCheck(green.inputs).errors, []);
+  } finally { green.cleanup(); }
+});
+
+test('objection 3: a template that is not a file read (HTML or SVG markup) is not a path and is not unresolved', () => {
+  const { inputs, cleanup } = readFixture('', 'const html = `<span class="x">${name}</span>/${other}`;\nconst svg = `icons/${id}.svg`;\nexport { html, svg };');
+  try {
+    assert.equal(runCheck(inputs).scan.unresolved.length, 0);
+  } finally { cleanup(); }
+});
+
+test('objection 5 (gra): a gra/ template read from disk is red; the same template as a git argument is a pin', () => {
+  const disk = readFixture("const n = 'x';", 'readFileSync(`${ROOT}/gra/src/${n}.ts`);');
+  try {
+    assert.ok(runCheck(disk.inputs).errors.some((e) => e.includes('read outside the paths') && e.includes('gra/src/x.ts')));
+  } finally { disk.cleanup(); }
+  const g3 = readFixture('', "execFileSync('git',['show','HEAD:gra/src/x.ts']);readFileSync(join(ROOT,'gra/src/x.ts'));");
+  try {
+    assert.ok(runCheck(g3.inputs).errors.some((e) => e.includes('read outside the paths') && e.includes('gra/src/x.ts')), 'the disk read on the git line must be red');
+  } finally { g3.cleanup(); }
+});
+
+test('the trailing slash of a directory URL does not make the whole repo a read (ancestor check)', () => {
+  const { inputs, cleanup } = readFixture('const base = new URL(\'../../../\', import.meta.url);', 'export { base };');
+  try {
+    const r = runCheck(inputs);
+    assert.equal(r.scan.reads.has('docs/x.md'), false, 'an ancestor of the frontend is a base, not a read of every file');
+    assert.equal(r.scan.reads.has('gra/src/x.ts'), false);
+  } finally { cleanup(); }
 });
 
 test('mutation (objection 1): removing msrv.yml from the paths of the workflow makes the guard red', () => {

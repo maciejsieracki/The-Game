@@ -166,6 +166,16 @@
       ]
     },
     {
+      "file": "src-tauri/frontend-v2/src/main.mapView.test.mjs",
+      "wywolania": [
+        {
+          "wywolanie": "`${pathToFileURL(join(out, 'main.js')).href}?boot=${boots}`",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), 'main-map-view-')) (L15): the module is loaded from a temp directory, not a repo read (L119)."
+        }
+      ]
+    },
+    {
       "file": "src-tauri/frontend-v2/src/map3d/map3dInput.test.mjs",
       "wywolania": [
         {
@@ -335,11 +345,6 @@
           "powod": "fileURLToPath(v.url) evaluates a URL value of the scanner itself; reads nothing"
         },
         {
-          "wywolanie": "fileURLToPath(value.url)",
-          "cel": "none",
-          "powod": "fileURLToPath(value.url) evaluates a URL value of the scanner itself; reads nothing"
-        },
-        {
           "wywolanie": "new URL(vals[0], base)",
           "cel": "none",
           "powod": "new URL(vals[0], base) evaluates a URL value of the scanner itself; reads nothing"
@@ -443,6 +448,16 @@
           "wywolanie": "path.resolve(repoRoot, cel)",
           "cel": "none",
           "powod": "probes the read target named by an exception; the target itself is checked by celProblems"
+        },
+        {
+          "wywolanie": "path.resolve(abs)",
+          "cel": "none",
+          "powod": "path.resolve on a path value only joins strings and reads no file (L418); the value read is then classified by classify, which checks it against paths."
+        },
+        {
+          "wywolanie": "path.resolve(path.dirname(file), v)",
+          "cel": "none",
+          "powod": "path.resolve on a path value only joins strings and reads no file (L504); the value read is then classified by classify, which checks it against paths."
         }
       ]
     },
@@ -488,6 +503,14 @@
           "wywolanie": "resolve(dirname(fromFile), clean)",
           "cel": "src-tauri/frontend-v2",
           "powod": "import probe relative to a frontend source file walked by check-no-logic-imports"
+        },
+        {
+          "wywolanie": "base + e",
+          "cel": [
+            "src-tauri/frontend-v2",
+            "locales"
+          ],
+          "powod": "base = resolve(dirname(fromFile), clean) (L58) for the targets of the check (src, index.html, vite.config.ts); the existence probes of base + extension (L59) were recorded with a preload hook: they stay in the frontend tree or probe locales/ at the repo root."
         }
       ]
     },
@@ -712,6 +735,21 @@
           "wywolanie": "join(dir, `${scenario.replace(/[^A-Za-z0-9._-]+/g, '_')}-${viewport}`)",
           "cel": "src-tauri/frontend-v2",
           "powod": "write-only diagnostic output (PNG/JSON) into the directory given by the harness under frontend-v2"
+        }
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/png-diff-map.test.mjs",
+      "wywolania": [
+        {
+          "wywolanie": "b + f",
+          "cel": "tmp",
+          "powod": "b is a path built by writePixDiagnostics in dir = mkdtempSync(join(tmpdir(), 'pixdiag-test-')) (L151): a temp directory, not a repo read (L158)."
+        },
+        {
+          "wywolanie": "b + '-diff.json'",
+          "cel": "tmp",
+          "powod": "b is a path built by writePixDiagnostics in dir = mkdtempSync(join(tmpdir(), 'pixdiag-test-')) (L151): a temp directory, not a repo read (L159)."
         }
       ]
     },
@@ -1389,6 +1427,16 @@
       ]
     },
     {
+      "file": "src-tauri/frontend-v2/tools/i18n-engine-values.test.mjs",
+      "wywolania": [
+        {
+          "wywolanie": "`${LOCALES}pl/${f}`",
+          "cel": "locales",
+          "powod": "LOCALES = fileURLToPath(new URL('../../../locales/', ...)) (L17) is the repo locales dir; f is a .ftl name listed from that dir (L20-21), so the read stays in locales/ (L21)."
+        }
+      ]
+    },
+    {
       "file": "src-tauri/frontend-v2/tools/i18n-nazwy-z-kodu-tekst.test.mjs",
       "wywolania": [
         {
@@ -1736,6 +1784,21 @@
           "wywolanie": "join(rootDir, 'tools', file)",
           "cel": "src-tauri/frontend-v2",
           "powod": "ROOT/f.path: f.path is a src/ path inside frontend-v2 (repin-r4-exclusions.json)"
+        }
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/verify-repin-r4-exclusions.test.mjs",
+      "wywolania": [
+        {
+          "wywolanie": "ROOT + f.path",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "ROOT is the frontend-v2 root (verify-repin-r4-exclusions.mjs:41); f.path and cel.f.path come from repin-r4-exclusions.json, where all 33 paths are under src/ (L15)."
+        },
+        {
+          "wywolanie": "ROOT + cel.f.path",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "ROOT is the frontend-v2 root (verify-repin-r4-exclusions.mjs:41); f.path and cel.f.path come from repin-r4-exclusions.json, where all 33 paths are under src/ (L296)."
         }
       ]
     },
