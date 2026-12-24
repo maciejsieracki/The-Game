@@ -54,7 +54,7 @@
       ]
     },
     "msrv-spojnosc": {
-      "opis": "Deklaracje rust-version i piny toolchaina zgodne ze wspolna wersja MSRV (msrv.yml)",
+      "opis": "Rust toolchain pins: MSRV jobs on the common MSRV, every other job on the CI Rust version, no moving channel, cargo only after an install step (msrv.yml, cargo-locked.yml)",
       "szybka": true,
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/msrv-spojnosc.test.mjs"], ["node", "tools/msrv-spojnosc.mjs"]]
@@ -228,8 +228,8 @@
       "bramki": ["apt-install-test"]
     },
     {
-      "opis": "wspolna wersja MSRV (msrv.yml)",
-      "wzorce": ["**/Cargo.toml", "tools/msrv-spojnosc*.mjs", ".github/workflows/msrv.yml", ".github/workflows/rust-renderer.yml"],
+      "opis": "common MSRV and CI Rust version in every workflow (msrv.yml, cargo-locked.yml)",
+      "wzorce": ["**/Cargo.toml", "tools/msrv-spojnosc*.mjs", ".github/workflows/**"],
       "bramki": ["msrv-spojnosc"]
     },
     {
@@ -337,7 +337,7 @@
       }
     },
     "cargo-locked.yml": {
-      "lokalne": ["cargo-locked"]
+      "lokalne": ["cargo-locked", "msrv-spojnosc"]
     },
     "code-language.yml": {
       "lokalne": ["i18n-kod-en", "i18n-kod-en-testy", "bramki-testy"],

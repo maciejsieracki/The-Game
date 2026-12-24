@@ -47,6 +47,10 @@ mod p6_power_producers;
 mod p6_power_rest;
 #[path = "../p6_power_sources.rs"]
 mod p6_power_sources;
+#[path = "../p6_produkcja_kolejka.rs"]
+mod p6_produkcja_kolejka;
+#[path = "../p6_produkcja_kolejka_vectors.rs"]
+mod p6_produkcja_kolejka_vectors;
 #[path = "../p6_r7k7b_zloze_sync.rs"]
 mod p6_r7k7b_zloze_sync;
 #[path = "../p6_r7k7c.rs"]
@@ -103,7 +107,3 @@ mod p6_repin_d2_full;
 mod p6_repin_d2_head;
 #[path = "../p6_repin_d2_imp.rs"]
 mod p6_repin_d2_imp;
-#[path = "../p6_repin_d2_tail.rs"]
-mod p6_repin_d2_tail;
-#[path = "../p6_repin_d_economy_mnoznik.rs"]
-mod p6_repin_d_economy_mnoznik;

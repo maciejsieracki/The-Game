@@ -62,8 +62,8 @@ jobs:
           git fetch --no-tags --depth=1 origin 07d2fbd72f758705f8e1d59cc4968027ffbafe75
           git cat-file -e 07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/battle/battleScene.ts
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 
@@ -117,8 +117,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 
@@ -166,8 +166,8 @@ jobs:
           git fetch --no-tags --depth=1 origin 07d2fbd72f758705f8e1d59cc4968027ffbafe75
           git cat-file -e 07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/battle/battleScene.ts
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 

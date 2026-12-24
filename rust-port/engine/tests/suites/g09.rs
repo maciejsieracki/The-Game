@@ -7,6 +7,10 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_repin_d2_tail.rs"]
+mod p6_repin_d2_tail;
+#[path = "../p6_repin_d_economy_mnoznik.rs"]
+mod p6_repin_d_economy_mnoznik;
 #[path = "../p6_repin_d_work_tax.rs"]
 mod p6_repin_d_work_tax;
 #[path = "../p6_repin_d_work_tax_edge.rs"]
@@ -103,7 +107,3 @@ mod p6_sesja_ai_a;
 mod p6_sesja_ai_b;
 #[path = "../p6_sesja_ai_c_players.rs"]
 mod p6_sesja_ai_c_players;
-#[path = "../p6_siege_capital_plunder.rs"]
-mod p6_siege_capital_plunder;
-#[path = "../p6_siege_capture_events.rs"]
-mod p6_siege_capture_events;

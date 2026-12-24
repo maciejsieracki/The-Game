@@ -12,6 +12,7 @@ name: Cargo --locked guard (workflows + lockfiles)
       - "**/Cargo.toml"
       - "**/Cargo.lock"
       - "tools/cargo-locked-check*.mjs"
+      - "tools/msrv-spojnosc*.mjs"
       - "!gra/**"
   push:
     paths:
@@ -19,6 +20,7 @@ name: Cargo --locked guard (workflows + lockfiles)
       - "**/Cargo.toml"
       - "**/Cargo.lock"
       - "tools/cargo-locked-check*.mjs"
+      - "tools/msrv-spojnosc*.mjs"
       - "!gra/**"
   workflow_dispatch:
 
@@ -38,11 +40,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@1.100.1
 
+      # The toolchain pin guard (msrv-spojnosc) runs in these steps too: it scans every
+      # workflow, so it must trigger on workflow changes, which this workflow's paths cover.
       - name: Guard self-test
-        run: node --test tools/cargo-locked-check.test.mjs
+        run: |
+          node --test tools/cargo-locked-check.test.mjs
+          node --test tools/msrv-spojnosc.test.mjs
 
       - name: Guard on repository
-        run: node tools/cargo-locked-check.mjs
+        run: |
+          node tools/cargo-locked-check.mjs
+          node tools/msrv-spojnosc.mjs
