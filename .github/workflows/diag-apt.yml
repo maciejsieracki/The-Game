@@ -1,0 +1,20 @@
+name: DIAG apt mirror (nie scalac)
+"on":
+  push:
+    branches: ["rust-port-wip/claude-d5-apt-diag"]
+permissions:
+  contents: read
+jobs:
+  apt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        fast: ["120", "2"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat /etc/apt/apt-mirrors.txt; SECONDS=0
+          APT_FAST_SECONDS=${{ matrix.fast }} bash .github/scripts/apt-install.sh --no-install-recommends mesa-vulkan-drivers libvulkan1 libwebkit2gtk-4.1-dev
+          echo "DIAG fast=${{ matrix.fast }} s=$SECONDS"; cat /etc/apt/apt-mirrors.txt; dpkg -l mesa-vulkan-drivers libwebkit2gtk-4.1-dev | tail -2
