@@ -61,3 +61,8 @@ Do zrobienia:
 1. Rozmiar 320 linii zamiast 250: przyjęty (z poprzednich ok. 4500; bez listy wyjątków).
 2. Test main.newgame-error (OOM bez --max-old-space-size): występuje tylko w kontenerze z małą pamięcią, na CI przechodzi; poza tematem.
 3. Po FC dołączony wip z poz. 61 i zmianami D2; konflikt w tools/bramki-przed-push.test.mjs (dopisane obok siebie testy) rozwiązany przez zostawienie obu. Na tym stanie: testy narzędzi 231/0, testy frontendu 742/0, strażnik na logu testów, check, typecheck:harness, harness:i18n i mutacji: 232 odczyty, 0 poza `paths`. Kroki Chromium sprawdzi CI.
+
+## DOPISEK DZIAŁU D5 — poprawka po CI (24.12)
+
+CI 39b063ed5 (job 159686352540): wszystkie kroki testów zielone, czerwony końcowy strażnik („Can't store NODE_OPTIONS output parameter using '$GITHUB_ENV' command”). GitHub odrzuca NODE_OPTIONS w GITHUB_ENV, więc probe się nie wczytał i log był pusty; strażnik prawidłowo nie uznał pustego wyniku. Błąd wprowadziło rozwiązanie z Obrony r4, niewidoczne lokalnie.
+Poprawka działu, bez nowej rundy (5 z 5 zużyte), poza oceną Final Control: krok startowy zapisuje READ_PROBE, a dziewięć kroków node ustawia `env: NODE_OPTIONS: ${{ env.READ_PROBE }}`; test workflow sprawdza każdy krok node (mutacja: usunięcie z jednego kroku czerwieni). Zmiana zostanie niezależnie przeczytana w poz. 52, która opiera się na tym samym pliku. Zgłoszenie do integracji dopiero po zielonym CI.
