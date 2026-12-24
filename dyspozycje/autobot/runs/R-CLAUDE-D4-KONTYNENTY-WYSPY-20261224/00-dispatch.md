@@ -49,3 +49,6 @@ R-PROC-AUTOBOT.md §9. Kod nowy i komentarze w kodzie po angielsku. Bez zmian gr
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -fc przez kierownika działu → integracja orkiestratora.
+
+## DOPISEK KIEROWNIKA DZIAŁU (po FC r1)
+Allowlista rozszerzona o wynik generatora zestawów testów po dołączeniu wip: rust-port/engine/Cargo.toml, rust-port/engine/tests/suites/** (tylko przez `python3 tests/suites/generate.py`).
