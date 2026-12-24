@@ -41,6 +41,8 @@ mod p6_unit_replace_l3;
 mod p6_unit_replace_l3_state;
 #[path = "../p6_unit_replace_progress.rs"]
 mod p6_unit_replace_progress;
+#[path = "../p6_ustaw_adv_a.rs"]
+mod p6_ustaw_adv_a;
 #[path = "../p6_ustaw_trudnosc_a.rs"]
 mod p6_ustaw_trudnosc_a;
 #[path = "../p6_victory.rs"]
@@ -103,5 +105,3 @@ mod p6_zapis_erawar_counts;
 mod p6_zapis_loader_migrate;
 #[path = "../p6_zapis_migracje_generals_vectors.rs"]
 mod p6_zapis_migracje_generals_vectors;
-#[path = "../p6_zapis_migracje_planned_dedupe.rs"]
-mod p6_zapis_migracje_planned_dedupe;

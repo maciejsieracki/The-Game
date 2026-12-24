@@ -71,3 +71,7 @@ Zakres rundy 4 (oceniaj różnicę względem 7258ee246 bez plików z wip i D3-23
 - R4-4: gałąź zawiera D3-23 06131e3a1; pełny `cargo test --locked --all-targets --no-fail-fast` silnika zielony; clippy -D warnings i fmt zielone; żaden test nie zniknął.
 - R4-5: przegląd pozostałych ryzyk tej samej klasy: `super::` ponad korzeń pliku, `include!`, makra `#[macro_use]`, `env!("CARGO_CRATE_NAME")`, atrybuty `#![…]` na początku pliku. Wynik w raporcie; naprawa tylko, gdy problem jest realny.
 Poprawkę przygotował dział; ocenia ją Evaluator i Final Control. Allowlista: rust-port/engine/tests/suites/**, rust-port/engine/Cargo.toml (blok GENERATED), rust-port/engine/tests/suite_guard.rs, .github/workflows/rust-engine.yml, raporty w runs/<ID>/. CI robi dział po pushu, atrybucja bez nazwy modelu; żadne z nich nie jest powodem DECISION_REQUIRED.
+
+## DOPISEK DZIAŁU D5 (runda 4, przed Final Control)
+- Zarzut 1 Evaluatora (DZIALY.md) naprawiony przez dział bezpośrednio na wip (bf98fd2d4), poza gałęzią tematu; zgoda na zmianę: dział D5 redaguje swoją sekcję.
+- Dołączono wip bf98fd2d4; doszedł tests/p6_ustaw_adv_a.rs (D6-4), grupy zregenerowane. Pełny zestaw testów na scalonym stanie zmierz ponownie albo podaj, że nie zmierzono; CI Linux i Windows zrobi dział po pushu.
