@@ -23,12 +23,13 @@ use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::tick_battle_camera;
 use super::camera::{CameraRig, MarchPoint, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
-use super::map_click::{run_click, ClickEffect, ClickTracker, MapClick};
+use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
 use super::present::{read_back, PresentOutcome, Presenter, WindowFrame};
 use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene, CLEAR_COLOR};
+use super::siege_end::SiegeEndDesk;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
 use super::state_event::MainEvent;
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
@@ -81,6 +82,9 @@ pub struct LoopStats {
     /// `isCityUnitPickOpen()`; the copies made by `clone` share it.
     #[serde(skip)]
     pub city_pick: CityPickGate,
+    /// The end screen of a battle in `main`; shared like `city_pick`.
+    #[serde(skip)]
+    pub siege_end: SiegeEndDesk,
 }
 
 /// Self-driving run for one native pass (no human at the keyboard).
@@ -577,13 +581,19 @@ impl World {
     /// A left click on the map (canvas `mouseup`, [`run_click`]), ignored
     /// while a unit moves (`if (isAnimating) return;`, `main.ts:32373`). With
     /// the choice "city or unit?" open it lands on the backdrop of the web
-    /// window and only cancels (`cityUnitPick.ts:162-167`).
+    /// window and only cancels (`cityUnitPick.ts:162-167`). A press only tells
+    /// `main` to close its side lists, whatever the release will do.
     fn click(
         &mut self,
         engine: &SharedEngine,
         rig: &CameraRig,
-        click: MapClick,
+        mouse: MapMouse,
     ) -> Result<ClickEffect, String> {
+        let MapMouse::Release(click) = mouse else {
+            let shown = self.scene.as_ref().map(SessionScene::generation);
+            self.to_main.extend(shown.map(MainEvent::map_pressed));
+            return Ok(ClickEffect::None);
+        };
         if self.cancel_city_pick() {
             return Ok(ClickEffect::None);
         }
@@ -607,6 +617,9 @@ impl World {
             let pick = pick.clone();
             self.to_main
                 .push(MainEvent::CityPick(ToMain::Open { pick }));
+        }
+        if let ClickEffect::CityAttack(attack) = &effect {
+            self.to_main.push(MainEvent::CityAttack(attack.clone()));
         }
         Ok(effect)
     }
@@ -713,7 +726,7 @@ fn map_input(
     let click = world.press.on_input(input, rig, world.battle.is_open());
     if let Some(click) = click {
         match world.click(engine, rig, click) {
-            Ok(ClickEffect::None | ClickEffect::CityPick(_)) => {}
+            Ok(ClickEffect::None | ClickEffect::CityPick(_) | ClickEffect::CityAttack(_)) => {}
             Ok(ClickEffect::Changed { .. }) => {
                 if let Some(scene) = world.scene.as_ref() {
                     let generation = scene.generation();
@@ -845,8 +858,17 @@ pub(crate) const fn test_battle(world: &mut World) -> &mut BattleOverlay {
 
 /// Lets a test world run the siege battle of `engine`, like `thread_main`.
 #[cfg(test)]
-pub(crate) fn test_siege(world: &mut World, engine: &SharedEngine, inbox: &SiegeInbox) {
-    world.siege = Some(SiegeLead::new(Arc::clone(engine), inbox.clone()));
+pub(crate) fn test_siege(
+    world: &mut World,
+    engine: &SharedEngine,
+    inbox: &SiegeInbox,
+    desk: &SiegeEndDesk,
+) {
+    world.siege = Some(SiegeLead::new(
+        Arc::clone(engine),
+        inbox.clone(),
+        desk.clone(),
+    ));
 }
 
 /// [`World::render`] of a test world, read back.
@@ -1029,6 +1051,28 @@ pub(crate) const fn test_move_anim(world: &World) -> Option<&ActiveMove> {
     world.move_anim.as_ref()
 }
 
+/// Takes the scene away: [`World::render`] then uploads the solid frame that
+/// the window shows before a session.
+#[cfg(test)]
+pub(super) fn test_close_scene(world: &mut World) {
+    world.scene = None;
+}
+
+/// The drawing part of one redraw of `thread_main` (drawing-buffer size, then
+/// [`World::render`]) for a window without a surface; returns the size.
+#[cfg(test)]
+pub(super) fn test_render_window(
+    world: &mut World,
+    ctx: &GpuContext,
+    (window, out): ((u32, u32), &mut WindowFrame),
+    rig: &CameraRig,
+) -> Result<(u32, u32), String> {
+    let ratio = frame_pixel_ratio(world.scene.as_ref(), rig.scale());
+    let size = render_target_size(window, rig.scale(), ratio);
+    world.render(ctx, size, out, rig)?;
+    Ok(size)
+}
+
 /// One frame of continuous camera pan (held keys) lasting `dt` seconds;
 /// a move marks a redraw. Web `main.ts:44285`
 /// `if (!isBattleSceneOpen()) camCtrl.update();`: nothing while a battle is
@@ -1067,9 +1111,16 @@ pub(super) fn handle_cmd(
 pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> bool) {
     for event in world.to_main.drain(..) {
         let asks = matches!(event, MainEvent::CityPick(_));
-        if !to_main(event) && asks {
+        let ends = matches!(event, MainEvent::SiegeEnd(_));
+        if to_main(event) {
+            continue;
+        }
+        if asks {
             // Nobody shows the choice: the map stays free.
             world.city_pick.take();
+        }
+        if let Some(siege) = world.siege.as_ref().filter(|_| ends) {
+            siege.main_is_gone();
         }
     }
 }
@@ -1094,6 +1145,8 @@ pub(super) fn tick_frame(
         siege.frame(state, &mut world.battle, dt * 1000.0, report);
         let saved = siege.take_saved().map(MainEvent::state_changed);
         world.to_main.extend(saved);
+        let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
+        world.to_main.extend(end);
     }
     if world.battle.is_open() {
         world.cancel_city_pick();
@@ -1154,7 +1207,14 @@ fn thread_main(args: ThreadArgs) {
         image: None,
         texture: None,
         battle: BattleOverlay::new(),
-        siege: Some(SiegeLead::new(Arc::clone(&engine), siege)),
+        siege: Some(SiegeLead::new(
+            Arc::clone(&engine),
+            siege,
+            stats
+                .lock()
+                .map(|s| s.siege_end.clone())
+                .unwrap_or_default(),
+        )),
         draw: WorldDrawList::default(),
         gpu_cache: GpuFrameCache::new(),
         move_anim: None,

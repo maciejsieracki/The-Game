@@ -2,7 +2,7 @@
 name = "civ-desktop"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.77.2"
+rust-version = "1.88"
 description = "Civ The Game desktop shell"
 
 [lib]
@@ -37,3 +37,17 @@ pollster = { version = "0.4", optional = true }
 # `tauri dev` and in this crate's tests. Optimise only the engine crate in dev.
 [profile.dev.package.civ-engine]
 opt-level = 2
+
+[lints.clippy]
+# Switched on by rust-version 1.88. Count with clippy 1.100.1: 34 places with
+# `--features gpu3d --all-targets` (2 in the default lib build); same exception and
+# reason as in rust-port/renderer/Cargo.toml.
+chunks_exact_to_as_chunks = "allow"
+
+[lints.rust]
+# Crate-wide: Cargo `[lints]` has no per-lint or per-file scope, so this silences
+# unknown lint names in every file of this crate, not only the lint above. Needed
+# because clippy older than 1.100 (the container default is 1.97) does not know
+# `clippy::chunks_exact_to_as_chunks`. Narrowing it needs `#[allow(unknown_lints)]`
+# in source files, which this change does not touch.
+unknown_lints = "allow"

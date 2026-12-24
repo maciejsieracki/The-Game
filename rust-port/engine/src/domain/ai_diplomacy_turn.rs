@@ -82,7 +82,8 @@ pub struct BrakePhaseInput<'a> {
     pub power: &'a BTreeMap<i64, f64>,
     /// Web: `isPeaceLockedBetween` per para (wynik sprawdzony przez caller).
     pub peace_locked: &'a BTreeSet<PairKey>,
-    /// Web: `diploCrisisWarGateBlocked(declarer, victim)` (R1/R2) — wynik policzony przez caller, `(declarer, victim)`.
+    /// Web: `diploCrisisWarGateBlocked(declarer, victim)` (R1/R2) policzony przez caller na STARCIE fazy,
+    /// `(declarer, victim)`. Uzywane przez `run_brake_phase`; `run_brake_phase_with_gate` pyta zywej bramki.
     pub gate_blocked: &'a BTreeSet<(i64, i64)>,
 }
 
@@ -154,6 +155,19 @@ pub fn brake_crisis_step(
 pub fn run_brake_phase(
     state: &mut BrakePhaseState,
     input: &BrakePhaseInput<'_>,
+) -> BrakePhaseOutput {
+    run_brake_phase_with_gate(state, input, &|_at_war, declarer, victim| {
+        input.gate_blocked.contains(&(declarer, victim))
+    })
+}
+
+/// Jak `run_brake_phase`, ale bramka R1/R2 jest sprawdzana dla KAZDEGO wpisu kolejki na biezacym zbiorze
+/// `state.at_war` (web `processDiploCrisisQueue` wola `diploCrisisWarGateBlocked` przy kazdym wpisie, a liczniki
+/// wojen sa zywe). `gate_blocked(at_war, declarer, victim)` dostaje zbior wojen w chwili wpisu.
+pub fn run_brake_phase_with_gate(
+    state: &mut BrakePhaseState,
+    input: &BrakePhaseInput<'_>,
+    gate_blocked: &dyn Fn(&BTreeSet<PairKey>, i64, i64) -> bool,
 ) -> BrakePhaseOutput {
     let me = input.me_id;
     let params_of = |key: PairKey| input.params.get(&key).copied();
@@ -245,10 +259,7 @@ pub fn run_brake_phase(
         if !outcome.may_declare {
             continue;
         }
-        if input
-            .gate_blocked
-            .contains(&(outcome.declarer, outcome.victim))
-        {
+        if gate_blocked(&state.at_war, outcome.declarer, outcome.victim) {
             continue;
         }
         state.at_war.insert(key);
@@ -259,5 +270,114 @@ pub fn run_brake_phase(
     BrakePhaseOutput {
         dobra_active,
         declarations,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::brake_inputs::{live_crisis_war_gate_blocked, GateFacts};
+
+    /// R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (obrona r4, zarzut 2): napastnik A w epoce kamienia (limit 1 wojny),
+    /// bez wojen, dwie gotowe pary (A,B) i (A,C) w tej samej turze. Web: pierwsza wojna, druga zablokowana (R2).
+    fn two_ready_pairs_state() -> (
+        BrakePhaseState,
+        BTreeMap<PairKey, PairWarParams>,
+        BTreeMap<i64, f64>,
+    ) {
+        let mut state = BrakePhaseState::default();
+        state.counters.insert(pair_key(2, 3), 40.0);
+        state.counters.insert(pair_key(2, 4), 40.0);
+        let mut params = BTreeMap::new();
+        params.insert(
+            pair_key(2, 3),
+            PairWarParams {
+                prog: -50.0,
+                n: 3.0,
+            },
+        );
+        params.insert(
+            pair_key(2, 4),
+            PairWarParams {
+                prog: -50.0,
+                n: 3.0,
+            },
+        );
+        let power = BTreeMap::from([(1_i64, 10.0), (2_i64, 100.0), (3_i64, 10.0), (4_i64, 10.0)]);
+        (state, params, power)
+    }
+
+    fn input<'a>(
+        params: &'a BTreeMap<PairKey, PairWarParams>,
+        power: &'a BTreeMap<i64, f64>,
+        peace_locked: &'a BTreeSet<PairKey>,
+        relation: &'a BTreeMap<PairKey, f64>,
+        gate_static: &'a BTreeSet<(i64, i64)>,
+    ) -> BrakePhaseInput<'a> {
+        BrakePhaseInput {
+            me_id: 1,
+            contacts: &[],
+            owners: &[],
+            relation_after_tick: relation,
+            params,
+            ostrzezenie_tur_przed: 2.0,
+            power,
+            peace_locked,
+            gate_blocked: gate_static,
+        }
+    }
+
+    #[test]
+    fn bramka_r2_liczona_na_zywo_blokuje_druga_pare_w_tej_samej_turze() {
+        let (mut state, params, power) = two_ready_pairs_state();
+        let peace = BTreeSet::new();
+        let relation = BTreeMap::new();
+        let static_gate = BTreeSet::new();
+        let facts: BTreeMap<i64, GateFacts> = [2_i64, 3, 4]
+            .into_iter()
+            .map(|id| {
+                (
+                    id,
+                    GateFacts {
+                        era: 1,
+                        war_count: 0,
+                        is_player: false,
+                    },
+                )
+            })
+            .collect();
+        let barbarians = BTreeSet::new();
+        let inp = input(&params, &power, &peace, &relation, &static_gate);
+        let out = run_brake_phase_with_gate(&mut state, &inp, &|at_war, d, v| {
+            live_crisis_war_gate_blocked(true, 41.0, &facts, &barbarians, at_war, d, v)
+        });
+        assert_eq!(
+            out.declarations.len(),
+            1,
+            "R2: druga wojna napastnika w epoce kamienia zablokowana na zywo"
+        );
+        assert_eq!(
+            (out.declarations[0].declarer, out.declarations[0].victim),
+            (2, 3)
+        );
+        assert!(state.at_war.contains(&pair_key(2, 3)));
+        assert!(!state.at_war.contains(&pair_key(2, 4)));
+        assert!(
+            state.counters.contains_key(&pair_key(2, 4)),
+            "zablokowana para zostaje w kolejce (web: licznik nie jest kasowany)"
+        );
+    }
+
+    #[test]
+    fn statyczna_bramka_z_startu_fazy_przepuszcza_obie_pary_kontrola() {
+        // Kontrola: bramka liczona raz na starcie fazy (zbior pusty, napastnik bez wojen) przepuszcza obie pary.
+        // To byl stary zachowany rezultat `run_brake_phase`; `run_brake_phase` zostaje dla wywolan bez zywej bramki.
+        let (mut state, params, power) = two_ready_pairs_state();
+        let peace = BTreeSet::new();
+        let relation = BTreeMap::new();
+        let static_gate = BTreeSet::new();
+        let inp = input(&params, &power, &peace, &relation, &static_gate);
+        let out = run_brake_phase(&mut state, &inp);
+        assert_eq!(out.declarations.len(), 2);
     }
 }

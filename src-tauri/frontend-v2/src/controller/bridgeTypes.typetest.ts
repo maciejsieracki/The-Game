@@ -36,6 +36,10 @@ import type {
   FieldPowerQueryDto,
   UnitCardBridgeDto,
   CityPanelBridgeDto,
+  TurnEventBridgeDto,
+  TurnEventsBridgeDto,
+  DiploListBridgeDto,
+  DiploListEntryBridgeDto,
   HexResourceProductionDto,
   HexYieldDeltaDto,
   HexYieldDto,
@@ -106,9 +110,11 @@ const RUST_COMMAND_KINDS = [
   'get_tile_yield',
   'get_unit_card',
   'get_city_panel',
+  'get_turn_events',
+  'get_diplo_list',
 ] as const;
 export type _KindsMatchRust = Expect<Equal<EngineCommandKind, (typeof RUST_COMMAND_KINDS)[number]>>;
-export type _TwentyFourKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 24>>;
+export type _TwentySixKinds = Expect<Equal<(typeof RUST_COMMAND_KINDS)['length'], 26>>;
 
 /** `is_siege_battle` (`bridge.rs:134-144`): 6 komend. */
 export type _SiegeCommands = Expect<
@@ -149,6 +155,10 @@ export const COMMAND_FIXTURES = {
   get_unit_card: [{ kind: 'get_unit_card', unit_id: 5 }],
   // bridge_contract.rs `get_city_panel_dispatch_is_read_only_and_answers_the_panel`: `{"kind":"get_city_panel","city_id":5}`
   get_city_panel: [{ kind: 'get_city_panel', city_id: 5 }],
+  // bridge.rs `handle_answers_the_turn_events_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_turn_events"}`
+  get_turn_events: [{ kind: 'get_turn_events' }],
+  // bridge.rs `handle_answers_the_diplo_list_read_only` (moduł `city_panel_bridge_tests`): `{"kind":"get_diplo_list"}`
+  get_diplo_list: [{ kind: 'get_diplo_list' }],
   advance_turn: [{ kind: 'advance_turn' }],
   // p4_364_render_frame.rs:384
   get_state: [{ kind: 'get_state' }],
@@ -461,6 +471,8 @@ export type _CmdFieldPower = Expect<Equal<Cmd<'get_field_power'>, { kind: 'get_f
 export type _CmdTileYield = Expect<Equal<Cmd<'get_tile_yield'>, { kind: 'get_tile_yield'; q: number; r: number }>>;
 export type _CmdUnitCard = Expect<Equal<Cmd<'get_unit_card'>, { kind: 'get_unit_card'; unit_id: number }>>;
 export type _CmdCityPanel = Expect<Equal<Cmd<'get_city_panel'>, { kind: 'get_city_panel'; city_id: number }>>;
+export type _CmdTurnEvents = Expect<Equal<Cmd<'get_turn_events'>, { kind: 'get_turn_events' }>>;
+export type _CmdDiploList = Expect<Equal<Cmd<'get_diplo_list'>, { kind: 'get_diplo_list' }>>;
 export type _CmdAdvanceTurn = Expect<Equal<Cmd<'advance_turn'>, { kind: 'advance_turn' }>>;
 export type _CmdGetState = Expect<Equal<Cmd<'get_state'>, { kind: 'get_state' }>>;
 export type _CmdDeclareWar = Expect<Equal<Cmd<'declare_war'>, { kind: 'declare_war'; declarer: number; target: number }>>;
@@ -602,6 +614,8 @@ export type _EngineResponse = Expect<
       tileYield?: HexYieldDto;
       unitCard?: UnitCardBridgeDto;
       cityPanel?: CityPanelBridgeDto;
+      turnEvents?: TurnEventsBridgeDto;
+      diploList?: DiploListBridgeDto;
     }
   >
 >;
@@ -620,6 +634,8 @@ export type _NarrowResponse = Expect<
       tileYield?: HexYieldDto;
       unitCard?: UnitCardBridgeDto;
       cityPanel?: CityPanelBridgeDto;
+      turnEvents?: TurnEventsBridgeDto;
+      diploList?: DiploListBridgeDto;
     }
   >
 >;
@@ -777,3 +793,20 @@ export const TILE_YIELD_RESPONSE_LITERAL = {
     production: [{ improvementKey: 'kamieniolom', resourceKey: 'kamien', amount: 50 }],
   },
 } satisfies EngineBridgeResponse;
+
+// ─── GetTurnEvents: wpis bez zer, `negative` tylko `true` ────────────────────
+/** Rust pomija `negative`, gdy karta nie jest negatywna (nigdy `false`), więc typ to `true` albo brak. */
+export type _TurnEventNegative = Expect<Equal<TurnEventBridgeDto['negative'], true | undefined>>;
+/** `subtitle` pomijany, gdy brak (nigdy `null`). */
+export type _TurnEventSubtitle = Expect<Equal<TurnEventBridgeDto['subtitle'], string | undefined>>;
+export type _TurnEventsGaps = Expect<Equal<TurnEventsBridgeDto['gaps'], string[]>>;
+
+// ─── GetDiploList: wpis bez zer, `isCityState` tylko `true`, poziom 0–4 ─────
+/** Rust pomija `isCityState`, gdy `false` (nigdy `false`). */
+export type _DiploIsCityState = Expect<Equal<DiploListEntryBridgeDto['isCityState'], true | undefined>>;
+/** Poziom relacji to tylko 0–4. */
+export type _DiploTier = Expect<Equal<DiploListEntryBridgeDto['tier'], 0 | 1 | 2 | 3 | 4>>;
+/** Opcjonalne pola listy (`treatyKinds`) pomijane, gdy puste — nigdy `null`. */
+export type _DiploTreatyKinds = Expect<Equal<DiploListEntryBridgeDto['treatyKinds'], import('./bridgeTypes').DiploTreatyKindBridge[] | undefined>>;
+/** Luki odpowiedzi: lista napisów (kolejność w `diploList.ts`). */
+export type _DiploGaps = Expect<Equal<DiploListBridgeDto['gaps'], string[]>>;

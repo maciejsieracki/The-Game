@@ -5,10 +5,11 @@
 //! `:32352-32719`): [`ClickTracker`] tells a click from a drag, [`click_order`]
 //! walks the branches of the handler in their order and gives the engine
 //! command of the branch that applies. An own city with units asks `main` for
-//! the choice "city or unit?" ([`super::city_pick`]). Branches that only open
-//! another web dialog (city panel, attack choice, declaration of war, foreign
-//! city / unit) or show a hint give no command: the window has neither. The
-//! full list of branches is in `tabela-klik.md` of the topic run.
+//! the choice "city or unit?" ([`super::city_pick`]), a foreign city with a
+//! wall for "besiege or storm?" ([`super::city_attack`]). Branches that only
+//! open another web dialog (city panel, declaration of war, foreign city /
+//! unit) or show a hint give no command: the window has neither. The full list
+//! of branches is in `tabela-klik.md` of the topic run.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -34,6 +35,7 @@ use civ_renderer::pick::hex::HexCoord;
 use civ_view_model::FogState;
 
 use super::camera::{CameraRig, WindowInput};
+use super::city_attack::{has_wall, CityAttack};
 use super::city_pick::CityPick;
 use super::plate_pick::map_target;
 use super::scene::SessionScene;
@@ -51,6 +53,16 @@ pub struct MapClick {
     pub drag: bool,
 }
 
+/// What a button does over the map.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum MapMouse {
+    /// The page got a `pointerdown`, of any button. In the web it closes the
+    /// side lists before the map sees it (`ui/hudPanelDismiss.ts:17-31`).
+    Press,
+    /// A left release (`mouseup`).
+    Release(MapClick),
+}
+
 /// `mouseDownX` / `mouseDownY` (`main.ts:32205-32216`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ClickTracker {
@@ -58,20 +70,21 @@ pub struct ClickTracker {
 }
 
 impl ClickTracker {
-    /// Follows the button inputs; `Some` for a left release. A release with no
-    /// press seen by the map is nothing: the press was outside the window, was
-    /// cancelled, or a battle covered the map (`covered`) at either end.
+    /// Follows the button inputs; `Some` for a press and a left release. A
+    /// release with no press seen by the map is nothing: the press was outside
+    /// the window, was cancelled, or a battle covered the map (`covered`) at
+    /// either end. A press on the battle is nothing either.
     pub fn on_input(
         &mut self,
         input: &WindowInput,
         rig: &CameraRig,
         covered: bool,
-    ) -> Option<MapClick> {
+    ) -> Option<MapMouse> {
         match *input {
             // Any button: the web `mousedown` does not check it.
             WindowInput::MouseDown { x, y, .. } => {
                 self.down = (!covered).then(|| rig.css_point(x, y));
-                None
+                self.down.map(|_| MapMouse::Press)
             }
             WindowInput::MouseRelease { button, x, y } => {
                 let (dx, dy) = self.down.take()?;
@@ -80,7 +93,7 @@ impl ClickTracker {
                 }
                 let (x, y) = rig.css_point(x, y);
                 let drag = (x - dx).hypot(y - dy) >= DRAG_THRESHOLD_PX;
-                Some(MapClick { x, y, drag })
+                Some(MapMouse::Release(MapClick { x, y, drag }))
             }
             WindowInput::MouseUp => {
                 self.down = None;
@@ -103,6 +116,12 @@ pub enum ClickOrder<'a> {
         /// Their representative.
         unit_id: u64,
     },
+    /// `showCityAttackChoice` (`main.ts:32524-32531`).
+    CityAttack {
+        city: &'a PlayableCity,
+        /// The unit that storms (`ctx.atakujacy`).
+        attacker: u64,
+    },
 }
 
 /// What a click did.
@@ -117,6 +136,8 @@ pub enum ClickEffect {
     },
     /// The player has to choose between the city and its units.
     CityPick(Box<CityPick>),
+    /// The player has to choose how to attack a city; nothing has changed.
+    CityAttack(Box<CityAttack>),
 }
 
 /// Runs a click against the engine of `scene` under one engine lock, so the
@@ -188,6 +209,10 @@ pub fn run_click(
                 .ok_or_else(|| "city pick: a unit is missing in the frame".to_owned())?;
             return Ok(ClickEffect::CityPick(Box::new(pick)));
         }
+        Some(ClickOrder::CityAttack { city, attacker }) => {
+            let attack = CityAttack::new(adapter.state(), city, attacker, scene.generation());
+            return Ok(attack.map_or(ClickEffect::None, |a| ClickEffect::CityAttack(Box::new(a))));
+        }
     };
     let moves = |e: &EngineBridge<CivEngineAdapter>| e.adapter().last_player_move().map(|m| m.seq);
     let before = moves(&engine);
@@ -250,9 +275,17 @@ pub fn click_order<'a>(
             Some(selected) => selected.march(hit, None),
             None => return board.city_pick(city, hit),
         },
-        Some(city) => board
-            .own_unit_selected()?
-            .foreign_city(hit, state.oblegane.contains(&city.id)),
+        Some(city) => {
+            if !visible(hit) {
+                return None;
+            }
+            let selected = board.own_unit_selected();
+            if let Some(attacker) = board.attacker(city, selected.as_ref().map(|s| s.unit)) {
+                return board.city_attack(city, attacker);
+            }
+            let selected = selected?;
+            selected.march(selected.hex_next_to(hit)?, None)
+        }
         None => board.open_hex(hit),
     };
     command.map(command_order)
@@ -392,6 +425,70 @@ impl<'a> Board<'a> {
         })
     }
 
+    /// The unit that attacks the foreign `city` (`isMilitaryAction` of
+    /// `resolveEnemyCityClick`, `map-attack-city.ts:106-190`) with the own unit
+    /// `selected`; `None` = no attack: the selected unit marches to the
+    /// cheapest hex next to the city (`main.ts:32601-32603`). A stack here is
+    /// all units of one owner on one hex, none of them embarked.
+    fn attacker(
+        &self,
+        city: &PlayableCity,
+        selected: Option<&RuchJednostka>,
+    ) -> Option<&RuchJednostka> {
+        let (q, r) = klucz_of(city.position);
+        let next_to = |u: &RuchJednostka| hex_distance(u.q, u.r, q, r) == 1;
+        let fit = |u: &&RuchJednostka| u.ruch_left > 0.0 && !is_civilian(u);
+        // `siege_panel`: the first unit of another owner next to a besieged city.
+        if self.state.oblegane.contains(&city.id) {
+            let mut units = self.units.iter();
+            let foreign = |u: &RuchJednostka| u64::try_from(u.owner_id) != Ok(city.owner_id.get());
+            let besieger = units.find(|u| next_to(u) && foreign(u));
+            if besieger.is_some() {
+                return besieger;
+            }
+        }
+        let army: Vec<&RuchJednostka> = match selected {
+            Some(unit) if !next_to(unit) => return None,
+            Some(unit) => player_stack_at(&self.units, unit),
+            None => self
+                .units
+                .iter()
+                .filter(|u| self.mine(u) && next_to(u))
+                .collect(),
+        };
+        let army: Vec<&RuchJednostka> = army.into_iter().filter(fit).collect();
+        if let Some(unit) = selected {
+            if is_civilian(unit) {
+                // `armyLeaderForSelection`: the army of a selected scout attacks.
+                return strongest(&army);
+            }
+            if let Some(own) = army.iter().copied().find(|u| u.id == unit.id) {
+                return Some(own);
+            }
+        }
+        // The only one that can (`resolveAttacker`).
+        army.first().copied().filter(|_| army.len() == 1)
+    }
+
+    /// An attack on a foreign city (`isMilitaryAction`, `:32594-32600`): the
+    /// choice needs a war (without one the web asks about it first,
+    /// `withPlayerWarConsent`) and a wall (without it the web opens the
+    /// pre-battle window or takes the city); neither exists here, so nothing.
+    /// The siege of another player is nothing too: in the web it is a panel
+    /// whose storm button is off (`siegeMapPanel.ts`, `playerCanStorm`). The
+    /// player's own siege has only that panel in the web; its data is not in
+    /// the engine, so its storm goes through the same choice.
+    fn city_attack<'s>(
+        &self,
+        city: &'s PlayableCity,
+        attacker: &RuchJednostka,
+    ) -> Option<ClickOrder<'s>> {
+        let owner = i64::try_from(city.owner_id.get()).ok()?;
+        let open = self.mine(attacker) && self.at_war_with(owner) && has_wall(self.state, city);
+        let attacker = unit_id(attacker)?;
+        open.then_some(ClickOrder::CityAttack { city, attacker })
+    }
+
     /// A hex without a city (`:32671-32718`).
     fn open_hex(&self, hit: HexCoord) -> Option<EngineCommand> {
         let stack: Vec<&RuchJednostka> = self
@@ -464,51 +561,6 @@ impl Selected<'_> {
         self.march(hit, unit_id(target))
     }
 
-    /// A foreign city (`:32578-32604`): an attack (`resolveEnemyCityClick`)
-    /// needs a web window and sends nothing, otherwise the unit marches to
-    /// the cheapest hex next to the city.
-    fn foreign_city(&self, city: HexCoord, besieged: bool) -> Option<EngineCommand> {
-        if !(self.board.visible)(city) || self.attacks_city(city, besieged) {
-            return None;
-        }
-        self.march(self.hex_next_to(city)?, None)
-    }
-
-    /// `isMilitaryAction` of `resolveEnemyCityClick`
-    /// (`map-attack-city.ts:106-190`) for the selected unit. A stack here is
-    /// all units of one owner on one hex, none of them embarked.
-    fn attacks_city(&self, city: HexCoord, besieged: bool) -> bool {
-        let next_to = |u: &RuchJednostka| hex_distance(u.q, u.r, city.q, city.r) == 1;
-        let owner_at_city = |u: &RuchJednostka| {
-            let home = self.board.state.cities.iter();
-            home.filter(|c| klucz_of(c.position) == (city.q, city.r))
-                .any(|c| u64::try_from(u.owner_id) == Ok(c.owner_id.get()))
-        };
-        // `siege_panel`: any unit of another owner next to a besieged city.
-        if besieged
-            && self
-                .board
-                .units
-                .iter()
-                .any(|u| next_to(u) && !owner_at_city(u))
-        {
-            return true;
-        }
-        if !next_to(self.unit) {
-            return false;
-        }
-        let fit: Vec<&RuchJednostka> = player_stack_at(&self.board.units, self.unit)
-            .into_iter()
-            .filter(|u| u.ruch_left > 0.0 && !is_civilian(u))
-            .collect();
-        if is_civilian(self.unit) {
-            // `armyLeaderForSelection`: the army of a selected scout attacks.
-            return !fit.is_empty();
-        }
-        // The unit itself, or the only one of its stack that can (`resolveAttacker`).
-        fit.iter().any(|u| u.id == self.unit.id) || fit.len() == 1
-    }
-
     /// `pickMarchHexAdjacentToCity` (`:13332-13350`).
     fn hex_next_to(&self, city: HexCoord) -> Option<HexCoord> {
         let state = self.board.state;
@@ -554,7 +606,7 @@ mod tests {
         test_open_battle, test_reload_world, test_scene, test_to_main, test_world, tick_frame,
         LoopStats, World,
     };
-    use crate::gpu3d::state_event::STATE_EVENT;
+    use crate::gpu3d::state_event::{PRESS_EVENT, STATE_EVENT};
     use crate::gpu3d::surface::SurfacePhase;
     use crate::gpu3d::window_keys::MapKey;
     use crate::gpu3d::{parse_input, Gpu3dHandle, SurfaceSlot, UI_WINDOW_LABEL, WINDOW_LABEL};
@@ -1722,5 +1774,128 @@ mod tests {
             send_to_main(&mut w.world, &|event| event.name() != lost);
             assert_eq!(w.handle.stats().city_pick.is_open(), open, "{lost}");
         }
+    }
+
+    /// `testdata/map-press.json`: what a gesture on the map tells `main`. The
+    /// node test `main.mapState.test.mjs` gives the events to the real
+    /// `main.ts` with an open army list. `closes` = the web closes the list.
+    #[derive(serde::Deserialize)]
+    struct PressCase {
+        name: String,
+        #[serde(default)]
+        units: Vec<(u64, (i32, i32))>,
+        select: Option<u64>,
+        /// What happens before the gesture; its events do not count.
+        #[serde(default)]
+        before: String,
+        /// The hex under the cursor, `None` = off the map.
+        hex: Option<(i32, i32)>,
+        gesture: Option<String>,
+        #[serde(default)]
+        inputs: Vec<Value>,
+        closes: bool,
+        /// `press`, `state`, or the kind of a [`CITY_PICK_EVENT`].
+        events: Vec<String>,
+    }
+
+    impl Window {
+        /// All unread events in their order, with the session of the first two kinds.
+        fn all_events(&mut self) -> Vec<(String, Option<u64>)> {
+            assert!(self.sent.is_empty());
+            let events = test_to_main(&mut self.world, &self.handle.stats().city_pick);
+            let named = events.iter().map(|event| {
+                let payload = serde_json::to_value(event).expect("event");
+                let name = match event.name() {
+                    PRESS_EVENT => "press",
+                    STATE_EVENT => "state",
+                    _ => payload["kind"].as_str().expect("kind"),
+                };
+                (name.to_owned(), payload["sessionGeneration"].as_u64())
+            });
+            named.collect()
+        }
+    }
+
+    /// Every press on the map tells `main`, before the event of the order and
+    /// also when there is no order; nothing else does.
+    #[test]
+    fn every_press_on_the_map_tells_main_to_close_its_lists() {
+        let cases: Vec<PressCase> =
+            serde_json::from_str(include_str!("testdata/map-press.json")).expect("fixture");
+        for case in cases {
+            let name = &case.name;
+            let mut w = if case.before == "new game" {
+                let engine = new_engine();
+                let params = Default::default();
+                let r = send(&engine, EngineCommand::CreateSession { params });
+                Window::open(engine, r.session_generation.expect("generation"), 1.0)
+            } else {
+                Window::with(&case.units)
+            };
+            if let Some(unit) = case.select {
+                w.select(unit);
+            }
+            match case.before.as_str() {
+                "" | "new game" => {}
+                "pick" => assert_eq!(w.click(ROME), FramePlan::Present),
+                "march" => {
+                    assert!(reloaded(w.click((130, 60))));
+                    assert!(w.gliding());
+                }
+                "panel" => {
+                    w.rig.apply(&WindowInput::SaveFocus);
+                }
+                "battle" => {
+                    test_open_battle(&mut w.world, &battle());
+                    w.tick();
+                }
+                other => panic!("{other}"),
+            }
+            w.all_events();
+            match case.hex {
+                Some(hex) => w.aim(hex),
+                None => w.aim_off_map(),
+            }
+            if let Some(gesture) = &case.gesture {
+                w.gesture(gesture);
+            }
+            for payload in &case.inputs {
+                w.page(payload);
+            }
+            w.drain();
+            let told = w.all_events();
+            let names: Vec<_> = told.iter().map(|(n, _)| n.clone()).collect();
+            assert_eq!(names, case.events, "{name}");
+            assert_eq!(names.iter().any(|n| n == "press"), case.closes, "{name}");
+            let shown = test_scene(&w.world).generation();
+            for (event, session) in told {
+                let named = matches!(event.as_str(), "press" | "state");
+                assert_eq!(session, named.then_some(shown), "{name}: {event}");
+            }
+            // Neither the frames after it nor the end of a glide.
+            w.tick();
+            w.tick();
+            assert_eq!(w.all_events(), [], "{name}: later");
+        }
+    }
+
+    /// The press is told while the button is still down, also with the engine
+    /// busy; on the picture of a replaced game it names that game.
+    #[test]
+    fn a_press_asks_no_engine_and_names_the_shown_game() {
+        let mut w = Window::load(&save(), 1.0);
+        let shown = test_scene(&w.world).generation();
+        let engine = Arc::clone(&w.engine);
+        let busy = engine.lock().expect("engine lock");
+        w.gesture("press");
+        w.drain();
+        assert_eq!(w.all_events(), [("press".to_owned(), Some(shown))]);
+        drop(busy);
+        let text = save().to_string();
+        let r = send(&w.engine, EngineCommand::LoadGame { save: text });
+        assert_ne!(r.session_generation, Some(shown));
+        w.gesture("click");
+        w.drain();
+        assert_eq!(w.all_events(), [("press".to_owned(), Some(shown))]);
     }
 }

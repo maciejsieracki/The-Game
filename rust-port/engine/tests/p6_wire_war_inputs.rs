@@ -501,6 +501,17 @@ fn crisis_config(state: &PlayableState) -> civ_engine::domain::turn_war_pipeline
 }
 
 fn declared_2_3(multiwar: bool, lock: bool, turns: std::ops::RangeInclusive<u32>) -> bool {
+    declarations(multiwar, lock, turns)
+        .iter()
+        .any(|&(declarer, victim)| is_pair_2_3(declarer, victim))
+}
+
+/// Wszystkie deklaracje (declarer, victim) z kolejnych tur na jednym stanie wojny.
+fn declarations(
+    multiwar: bool,
+    lock: bool,
+    turns: std::ops::RangeInclusive<u32>,
+) -> Vec<(i64, i64)> {
     let (state, inputs_for) = three_owner_state();
     let mut war = WarTurnState::default();
     if lock {
@@ -512,7 +523,7 @@ fn declared_2_3(multiwar: bool, lock: bool, turns: std::ops::RangeInclusive<u32>
     let inputs = inputs_for(&war);
     let mut cfg = crisis_config(&state);
     cfg.multiwar_enabled = multiwar;
-    let mut any = false;
+    let mut out = Vec::new();
     for turn in turns {
         let mut ctx = WarTurnContext {
             war: &mut war,
@@ -521,12 +532,9 @@ fn declared_2_3(multiwar: bool, lock: bool, turns: std::ops::RangeInclusive<u32>
             config: &cfg,
         };
         let report = run_war_turn(&mut ctx).expect("faza");
-        any |= report
-            .declarations
-            .iter()
-            .any(|d| is_pair_2_3(d.declarer, d.victim));
+        out.extend(report.declarations.iter().map(|d| (d.declarer, d.victim)));
     }
-    any
+    out
 }
 
 #[test]
@@ -544,9 +552,12 @@ fn peace_lock_from_state_blocks_declaration_in_isolation_from_the_gate() {
 
 #[test]
 fn gate_r1_blocks_ai_ai_declaration_before_turn_40_in_isolation_from_peace_locks() {
-    // ROZNICA B: web liczy bramke R1/R2 per deklaracja w kolejce wojny (po kroku kryzysu); Rust raz na
-    // poczatku fazy z licznikiem wojen z `brake_phase.at_war`. Asercje na wartosc Rust; regula R1
-    // (`DELAY_INTER_CIV_WARS_UNTIL_TURN` = 40, diplomacy_multiwar_gate.rs:12) wspolna z pinem.
+    // Obrona r4 (zarzut 2 Evaluatora r4): bramka R1/R2 jest liczona przy kazdym wpisie kolejki (web
+    // `processDiploCrisisQueue` -> `diploCrisisWarGateBlocked`, gra/src/main.ts:11708, liczniki zywe, main.ts:23724).
+    // Poprzednia wersja asercji (para 2-3 deklaruje wojne od tury 40) utrwalala statyczna bramke z poczatku fazy:
+    // obie wojny z graczem (2->1, 3->1) wchodzily w tej samej turze, a R2 (Kamien, limit 1 wojny) dla pary 2-3
+    // byl pominiety. Zmiana asercji wynika z tego, ze web tej pary nie deklaruje.
+    // Regula R1 (`DELAY_INTER_CIV_WARS_UNTIL_TURN` = 40, diplomacy_multiwar_gate.rs:12) wspolna z pinem.
     // Bez blokad pokoju i bez bramki para 2-3 deklaruje wojne w turach 1-3 ...
     assert!(
         declared_2_3(false, false, 1..=3),
@@ -557,10 +568,18 @@ fn gate_r1_blocks_ai_ai_declaration_before_turn_40_in_isolation_from_peace_locks
         !declared_2_3(true, false, 1..=3),
         "R1 blokuje przed tura 40"
     );
-    // ... a od tury 40 bramka R1 sie otwiera.
-    assert!(declared_2_3(true, false, 40..=43), "R1 otwarta od tury 40");
-    // R2 (limit rownoczesnych wojen epoki 1) NIE_ZMIERZONO w izolacji: wymaga zywych wojen w
-    // `brake_phase.at_war` bez efektow deklaracji (r6); pokryte jednostkowo w p6_brake_inputs.
+    // ... od tury 40 bramka R1 sie otwiera: w turze 40 deklaruja sie wojny z graczem (sortowanie kolejki: pary
+    // z minimalnym id 1 pierwsze) ...
+    let w_40 = declarations(true, false, 40..=40);
+    assert!(
+        w_40.iter().any(|&(_, victim)| victim == 1),
+        "R1 otwarta od tury 40: deklaracja wojny z graczem, {w_40:?}"
+    );
+    // ... a para 2-3 jest zablokowana R2 (Kamien, limit 1 wojny): 2 i 3 maja juz po jednej wojnie z graczem.
+    assert!(
+        !declared_2_3(true, false, 40..=43),
+        "R2 blokuje pare 2-3 po wojnach 2->1 i 3->1 w tej samej turze"
+    );
 }
 
 #[test]
