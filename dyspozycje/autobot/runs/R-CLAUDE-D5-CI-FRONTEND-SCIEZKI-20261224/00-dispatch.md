@@ -55,3 +55,9 @@ Do zrobienia:
 5. Kryterium F3 bez zmian (mutacje: usunięcie testdata, nowy odczyt spoza `paths`, różnica push/pull_request). Dodatkowa próba odporności: nowy test frontendu, który składa ścieżkę ze zmiennej i czyta plik wewnątrz frontend-v2 albo z `paths`, nie wymaga żadnego wpisu.
 6. Mapa bramek: lokalna bramka uruchamia test skryptu (szybki, bez npm ci); reguły wzorców zgodne z nowym `paths`. Mapa i jej test są w allowliście; `env` w krokach workflow jest dozwolone.
 7. Narzut czasu kroku testów z probe i bez: zmierz na przemian, po 3 razy; cel poniżej 10%. Jeśli więcej, ogranicz pracę probe (np. pomijaj node_modules i frontend-v2 przed jakimkolwiek zapisem).
+
+## DOPISEK DZIAŁU D5 — po Final Control r5 (24.12)
+
+1. Rozmiar 320 linii zamiast 250: przyjęty (z poprzednich ok. 4500; bez listy wyjątków).
+2. Test main.newgame-error (OOM bez --max-old-space-size): występuje tylko w kontenerze z małą pamięcią, na CI przechodzi; poza tematem.
+3. Po FC dołączony wip z poz. 61 i zmianami D2; konflikt w tools/bramki-przed-push.test.mjs (dopisane obok siebie testy) rozwiązany przez zostawienie obu. Na tym stanie: testy narzędzi 231/0, testy frontendu 742/0, strażnik na logu testów, check, typecheck:harness, harness:i18n i mutacji: 232 odczyty, 0 poza `paths`. Kroki Chromium sprawdzi CI.

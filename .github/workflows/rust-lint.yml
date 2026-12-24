@@ -74,8 +74,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 
@@ -101,8 +101,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 
@@ -130,8 +130,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 
@@ -179,8 +179,8 @@ jobs:
           npm ci
           npm run build
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 

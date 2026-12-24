@@ -22,7 +22,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use civ_client::SiegeBattlePayload;
 use civ_engine::data::civilizations::parse_civs;
-use civ_engine::domain::battle_setup_units::Side;
+use civ_engine::domain::battle_setup_units::{SetupUnit, Side};
 use civ_engine::domain::city_view::civ_display_name;
 use civ_engine::domain::playable::PlayableState;
 use civ_engine::domain::siege_battle_adapter::{unit_def_index, RosterUnit};
@@ -438,9 +438,9 @@ fn whole(hp: f64) -> f64 {
     (hp + 0.5).floor().max(0.0)
 }
 
-/// `_unitBattleClass` through the classification of the engine; `None` when
-/// the engine refuses the unit.
-fn unit_class(unit: &BattleUnitSpawnDto) -> Option<UnitClass> {
+/// The unit as the engine classifies it (`isMounted`, `isSiegeUnit`, ...);
+/// `None` when the engine refuses it.
+pub(super) fn setup_unit(unit: &BattleUnitSpawnDto) -> Option<SetupUnit> {
     let data = session_data().ok()?;
     let id = unit.id.to_string();
     let roster = [RosterUnit::new(
@@ -467,7 +467,12 @@ fn unit_class(unit: &BattleUnitSpawnDto) -> Option<UnitClass> {
         fallback: data.fallback,
     };
     let units = roster_to_battle_units(&roster, Side::Atk, &ctx).ok()?;
-    let unit = units.first()?.setup_unit();
+    Some(units.first()?.setup_unit())
+}
+
+/// `_unitBattleClass`; `None` when the engine refuses the unit.
+fn unit_class(unit: &BattleUnitSpawnDto) -> Option<UnitClass> {
+    let unit = setup_unit(unit)?;
     Some(if unit.is_mounted() {
         UnitClass::Mounted
     } else if unit.ranged || unit.is_primary_ranged() {
