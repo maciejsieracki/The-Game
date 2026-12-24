@@ -19,12 +19,17 @@
  *     can be built from data: translator calls whose key no prefix explains are listed in unexplained-calls.tsv.
  *   - the name scan reads the checked-out files only, and skips text files above NAME_SCAN_LIMIT bytes. The class e
  *     test (gitGrep) reads the index, so it also covers files a sparse checkout leaves out, and files of any size.
+ *   - unconnected panel (a proposal, not a class): a class d or e key whose family (its first hyphen segment, e.g.
+ *     the prefix shared by the keys of one panel) is used only by class a files that src/main.ts does not reach at run time (static import,
+ *     re-export or import(); type-only imports load no code and are not followed). Such keys stay (dispatch U6). The
+ *     family rule is a heuristic over names; keys.tsv lists the owner files.
  *
  * Usage: node tools/i18n-unused-keys.mjs [--out <dir>]   (<dir>/keys.tsv, <dir>/prefixes.tsv, <dir>/unexplained-calls.tsv)
  */
 import ts from 'typescript';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FluentResource } from '@fluent/bundle';
 import { loadMessages } from './i18n-overlay.mjs';
@@ -39,6 +44,10 @@ const TEST_PATH = /(\.test\.[cm]?[jt]sx?$|\.spec\.|\.fixture\.|fixture|harness|t
 const PREFIX_WORD = /^[a-z][a-z0-9_]*(?:-[a-z0-9_]+)*-?$/;
 const RUN = /[A-Za-z0-9_-]+/g;
 const PLACEHOLDER = '\u0001';
+/** Text after a computed part that has the shape of a key (`${p}-ui-x`): an unexplained template is listed for it. */
+const KEY_SHAPE = /\u0001-[a-z]/;
+/** The entry of the front bundle, from which unconnected panels are told apart (dispatch U6). */
+export const ENTRY = 'src-tauri/frontend-v2/src/main.ts';
 
 /** Source kind of a repo path, or `null` when the path is not scanned (the locales themselves, dispatch records). */
 export function kindOf(path) {
@@ -76,10 +85,14 @@ export function frontPrefixes(text, file) {
   const unknown = [];
   const translated = new Set();
   const line = (n) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1;
-  const add = (n, head, origin) => {
+  const add = (n, head, origin, whole = head) => {
     const at = `${file}:${line(n)}`;
     if (usable(head)) prefixes.set(`${head}|${at}`, { prefix: head, where: at, origin });
-    else if (origin === 'translator') unknown.push({ where: at, text: n.getText(sf).slice(0, 60) });
+    // A translator key with no readable prefix is always listed; so is a template or concatenation with a key-shaped
+    // text after a computed part, whose head is a variable (`${p}-ui-x`), so that it cannot hide in the prefix list.
+    else if (origin === 'translator' || (origin === 'template' && KEY_SHAPE.test(whole))) {
+      unknown.push({ where: at, origin, text: n.getText(sf).slice(0, 60) });
+    }
   };
   const visit = (n) => {
     // A helper that builds a key from a literal prefix and a computed part, e.g. named(t, 'tile-improvement', key).
@@ -92,7 +105,7 @@ export function frontPrefixes(text, file) {
       translated.add(unwrap(arg));
       add(arg, staticHead(arg), 'translator');
     } else if (!translated.has(n) && (ts.isTemplateExpression(n) || (isPlus(n) && !isPlus(n.parent)))) {
-      add(n, staticHead(n), 'template');
+      add(n, staticHead(n), 'template', staticText(n));
     }
     ts.forEachChild(n, visit);
   };
@@ -146,6 +159,50 @@ export function keyLocations(localesDir) {
   return where;
 }
 
+/** Run-time module specifiers of a TS/JS file: `import`, `export … from` and `import()`. Type-only imports are skipped. */
+export function moduleSpecifiers(text, file) {
+  const out = [];
+  const visit = (n) => {
+    if (ts.isImportDeclaration(n) && !n.importClause?.isTypeOnly && isLiteral(n.moduleSpecifier)) out.push(n.moduleSpecifier.text);
+    else if (ts.isExportDeclaration(n) && !n.isTypeOnly && n.moduleSpecifier && isLiteral(n.moduleSpecifier)) out.push(n.moduleSpecifier.text);
+    else if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword && n.arguments[0] && isLiteral(n.arguments[0])) {
+      out.push(n.arguments[0].text);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true));
+  return out;
+}
+
+/** The files a relative specifier can name, in the order TypeScript tries them (`./x.js` names `./x.ts`). */
+const candidatesOf = (base) => {
+  const stem = base.replace(/\.(m?js|tsx?)$/, '');
+  return [base, `${stem}.ts`, `${stem}.tsx`, `${stem}.mjs`, `${stem}.js`, `${base}/index.ts`, `${base}/index.tsx`, `${base}/index.js`];
+};
+
+/** Front files that `entry` reaches at run time, or `null` when `entry` is not among the sources (then no panel is
+ * inferred: a missing root is not a proof that every module is unconnected). */
+export function reachableFrom(entry, sources) {
+  const files = new Map(sources.filter((s) => s.kind === 'front' && /\.(tsx?|mjs|js)$/.test(s.path)).map((s) => [s.path, s.text]));
+  if (!files.has(entry)) return null;
+  const seen = new Set();
+  const queue = [entry];
+  while (queue.length) {
+    const file = queue.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    for (const spec of moduleSpecifiers(files.get(file), file)) {
+      if (!spec.startsWith('.')) continue;
+      const hit = candidatesOf(posix.join(posix.dirname(file), spec)).find((c) => files.has(c));
+      if (hit) queue.push(hit);
+    }
+  }
+  return seen;
+}
+
+/** The family of a key: its first hyphen segment with the hyphen (the prefix its panel's keys share), or `null`. */
+const familyOf = (key) => (key.indexOf('-') > 0 ? key.slice(0, key.indexOf('-') + 1) : null);
+
 /** Classifies every key; pure apart from `grepKey`, so the test can feed it a small fixture. */
 export function analyze({ keys, sources, grepKey = (key) => sources.filter((s) => s.text.includes(key)).map((s) => s.path) }) {
   const hits = new Map();
@@ -193,12 +250,29 @@ export function analyze({ keys, sources, grepKey = (key) => sources.filter((s) =
     const written = text && text.length >= 3 ? sources.filter((s) => s.kind === 'front' && s.text.includes(text)).map((s) => s.path) : [];
     if (written.length) Object.assign(row, { kinds: 'value-in-front', evidence: written });
   }
+  // Unconnected panel: the family of a class d or e key is used only by class a files that the entry does not reach.
+  const reached = reachableFrom(ENTRY, sources);
+  if (reached) {
+    const familyFiles = new Map();
+    for (const row of rows.filter((r) => r.cls === 'a')) {
+      const family = familyOf(row.key);
+      if (family) familyFiles.set(family, [...new Set([...(familyFiles.get(family) ?? []), ...row.evidence])]);
+    }
+    for (const row of rows.filter((r) => r.cls === 'd' || r.cls === 'e')) {
+      const family = familyOf(row.key);
+      const files = family && familyFiles.get(family);
+      if (files && files.every((f) => !reached.has(f))) row.panel = { family, files };
+    }
+  }
   for (const p of usableStems) p.keysWithPrefix = [...keys.keys()].filter((k) => k.startsWith(p.prefix)).length;
-  return { rows, prefixes: usableStems, unknown };
+  return { rows, prefixes: usableStems, unknown, reached };
 }
 
 /** What the class means for the removal proposal (dispatch U6). */
 export function proposal(row) {
+  if (row.panel) {
+    return `keep: unconnected panel (stays): family ${row.panel.family} is used only by files src/main.ts does not reach: ${row.panel.files.slice(0, 3).join(', ')}`;
+  }
   if (row.cls === 'd') {
     if (row.kinds === 'test') return 'keep until checked: used only in test or harness code, cause not assigned';
     if (row.kinds === 'substring') return 'check by hand: name occurs only inside a longer name or in a file outside the name scan';
@@ -254,14 +328,17 @@ function main(argv) {
   const outAt = argv.indexOf('--out');
   const keys = keyLocations(new URL('../../../locales/', import.meta.url));
   const { sources, large } = listSources();
-  const { rows, prefixes, unknown } = analyze({ keys, sources, grepKey: (key) => gitGrep(key) });
+  const { rows, prefixes, unknown, reached } = analyze({ keys, sources, grepKey: (key) => gitGrep(key) });
   const count = (pred) => rows.filter(pred).length;
   console.log(`keys (pl + en): ${rows.length}`);
   for (const c of 'abcde') console.log(`  class ${c}: ${count((r) => r.cls === c)}`);
   console.log(`  class d, kinds substring: ${count((r) => r.cls === 'd' && r.kinds === 'substring')}`);
   console.log(`  class e, kinds value-in-front (check by hand): ${count((r) => r.cls === 'e' && r.kinds === 'value-in-front')}`);
+  console.log(`  class d or e, unconnected panel (stays): ${count((r) => r.panel)}`);
+  console.log(`front files reached from ${ENTRY}: ${reached ? reached.size : 'entry not among the sources, no panel inferred'}`);
   console.log(`dynamic prefixes: ${prefixes.length} (front: ${prefixes.filter((p) => p.origin !== 'format').length}, rust: ${prefixes.filter((p) => p.origin === 'format').length}; with no key: ${prefixes.filter((p) => p.keysWithPrefix === 0).length})`);
-  console.log(`translator calls whose key no prefix explains: ${unknown.length}`);
+  console.log(`translator calls whose key no prefix explains: ${unknown.filter((u) => u.origin === 'translator').length}`);
+  console.log(`templates and concatenations with a key-shaped text and no usable head: ${unknown.filter((u) => u.origin === 'template').length}`);
   console.log(`text files over ${NAME_SCAN_LIMIT} bytes, not name-scanned (class e test still covers them): ${large.length}`);
   const files = [...new Set(rows.map((r) => r.file))].sort();
   for (const f of files) console.log(`  ${f}: ${'abcde'.split('').map((c) => `${c}=${count((r) => r.file === f && r.cls === c)}`).join(' ')}`);
@@ -276,7 +353,7 @@ function main(argv) {
     writeFileSync(`${dir}/keys.tsv`, `${lines.join('\n')}\n`);
     const pre = ['prefix\twhere\torigin\tkeys_with_prefix', ...prefixes.map((p) => `${p.prefix}\t${p.where}\t${p.origin}\t${p.keysWithPrefix}`)];
     writeFileSync(`${dir}/prefixes.tsv`, `${pre.join('\n')}\n`);
-    const unexplained = ['where\tcode', ...unknown.map((u) => `${u.where}\t${esc(u.text)}`)];
+    const unexplained = ['where\torigin\tcode', ...unknown.map((u) => `${u.where}\t${u.origin}\t${esc(u.text)}`)];
     writeFileSync(`${dir}/unexplained-calls.tsv`, `${unexplained.join('\n')}\n`);
   }
 }

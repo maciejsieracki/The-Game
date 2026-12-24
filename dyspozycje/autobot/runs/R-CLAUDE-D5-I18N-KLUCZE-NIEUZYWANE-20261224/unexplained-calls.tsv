@@ -1,151 +1,161 @@
-where	code
-src-tauri/frontend-v2/src/controller/cityPanelSections.ts:348	daninaLabelGenitive()
-src-tauri/frontend-v2/src/controller/diploList.ts:98	TREATY_KEY[kind]
-src-tauri/frontend-v2/src/controller/localizedError.ts:23	error.textKey
-src-tauri/frontend-v2/src/main.ts:192	target === '3d' ? 'map-view-switch-to-3d' : 'map-view-switch
-src-tauri/frontend-v2/src/main.ts:523	notice
-src-tauri/frontend-v2/src/ui/armyStackHud.ts:316	c.commanderTitle
-src-tauri/frontend-v2/src/ui/armyStackHud.ts:323	c.commanderTitle!
-src-tauri/frontend-v2/src/ui/armyStackLabel.ts:33	card.commanderTitle
-src-tauri/frontend-v2/src/ui/cityPanel/k01a-fundament.ts:726	EPOCH_LABEL[n]
-src-tauri/frontend-v2/src/ui/cityPanel/k01b-f.ts:94	BUILDING_UPKEEP_ZERO_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k01b-f.ts:111	BUILDING_UPKEEP_ZERO_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k01b-f.ts:130	BUILDING_UPKEEP_ZERO_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k02-units.ts:237	buildLabel
-src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:403	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:443	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:461	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:461	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:471	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:480	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:487	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:488	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k03-model.ts:209	forms.mianownik
-src-tauri/frontend-v2/src/ui/cityPanel/k03-model.ts:210	forms.dopelniacz
-src-tauri/frontend-v2/src/ui/cityPanel/k03-model.ts:211	forms.biernik
-src-tauri/frontend-v2/src/ui/cityPanel/k04b-queue.ts:126	ctx.buildLabel
-src-tauri/frontend-v2/src/ui/cityPanel/k04b-stock.ts:97	eraName
-src-tauri/frontend-v2/src/ui/cityPanel/k04c-porzadek.ts:55	i.daninaLbl
-src-tauri/frontend-v2/src/ui/cityPanel/k04c-porzadek.ts:139	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:57	i.daninaLbl
-src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:58	i.daninaLblGen
-src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:118	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:139	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:148	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:149	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:150	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:155	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k04d-gospodarka.ts:140	daninaLblGen
-src-tauri/frontend-v2/src/ui/cityPanel/k04d-gospodarka.ts:142	daninaLbl
-src-tauri/frontend-v2/src/ui/cityPanel/k04d-gospodarka.ts:145	daninaLblGen
-src-tauri/frontend-v2/src/ui/cityPanel/k04d-gospodarka.ts:150	daninaLblGen
-src-tauri/frontend-v2/src/ui/cityPanel/k05b-jednostki.ts:106	u.Epoka
-src-tauri/frontend-v2/src/ui/cityPanel/k05b-karty.ts:179	BUILDING_UPKEEP_ZERO_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k05b-karty.ts:232	t.Epoka
-src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:42	daninaLabelForCity(city)
-src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:67	daninaLabelGenitive(daninaLabelForCity(city))
-src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:82	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:113	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:196	daninaLabelForCity(city)
-src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:197	daninaLabelGenitive(daninaLbl)
-src-tauri/frontend-v2/src/ui/cityPanel/k06b-garnizon.ts:228	daninaLabelForCity(city)
-src-tauri/frontend-v2/src/ui/cityPanel/k06b-jednostki.ts:146	constStr('PODZIAL_PRACY_PULA_TIP')
-src-tauri/frontend-v2/src/ui/cityPanel/k06b-jednostki.ts:148	constStr('PODZIAL_PRACY_PULA_LBL_PELNA')
-src-tauri/frontend-v2/src/ui/cityPanel/k06b-jednostki.ts:318	CITY_SIEGE_RECRUIT_BLOCK_PL
-src-tauri/frontend-v2/src/ui/cityPanel/k06b-kolejki.ts:459	eraName
-src-tauri/frontend-v2/src/ui/cityPanel/k06b-kolejki.ts:460	eraName
-src-tauri/frontend-v2/src/ui/cityPanel/k07a-fundament.ts:386	daninaLabelForCity(city)
-src-tauri/frontend-v2/src/ui/cityPanel/k07b-p1.ts:437	AUTO_BUILD_DISABLED_HINT
-src-tauri/frontend-v2/src/ui/cityPanel/k07b-p1.ts:441	AUTO_BUILD_DISABLED_HINT
-src-tauri/frontend-v2/src/ui/cityPanel/k08b-owned.ts:49	BUILDING_UPKEEP_ZERO_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08c-podzial.ts:46	PULA_LBL_PELNA
-src-tauri/frontend-v2/src/ui/cityPanel/k08c-podzial.ts:51	PULA_LBL_PELNA
-src-tauri/frontend-v2/src/ui/cityPanel/k08c-podzial.ts:66	PULA_LBL
-src-tauri/frontend-v2/src/ui/cityPanel/k08c-praca.ts:69	PULA_LBL_PELNA
-src-tauri/frontend-v2/src/ui/cityPanel/k08c-praca.ts:146	PULA_LBL_PELNA
-src-tauri/frontend-v2/src/ui/cityPanel/k08c-praca.ts:146	PULA_TIP
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:89	daninaLabelForCity(city)
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:90	daninaLabelGenitive(daninaLbl)
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:91	daninaLabelAccusative(daninaLbl)
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:109	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:151	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:169	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:169	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:179	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:188	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:195	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:196	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-slider.ts:26	daninaLabelForCity(city)
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-slider.ts:27	daninaLabelGenitive(daninaLbl)
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:56	daninaLabelGenitive(daninaLabelForCity(city))
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:92	daninaLabelForCity(city)
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:93	daninaLabelGenitive(daninaLbl)
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:159	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:180	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:190	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:191	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:192	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:197	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k08e-karty-b.ts:198	daninaLabelForCity(city)
-src-tauri/frontend-v2/src/ui/cityPanel/k08e-karty-b.ts:223	HANDEL_ZAMOZNOSC_LABEL
-src-tauri/frontend-v2/src/ui/cityPanel/k09a-rerender.ts:164	AUTO_BUILD_DISABLED_HINT
-src-tauri/frontend-v2/src/ui/cityPanel/k09a-rerender.ts:197	daninaLabelForCity(city)
-src-tauri/frontend-v2/src/ui/cityPanel/k09a-rerender.ts:199	daninaLabelGenitive(daninaLbl)
-src-tauri/frontend-v2/src/ui/dataText.ts:38	id
-src-tauri/frontend-v2/src/ui/diploListHud.ts:282	playerSummary.epochLabel
-src-tauri/frontend-v2/src/ui/diplomacyAudience.ts:1487	st.otherEpochLabel
-src-tauri/frontend-v2/src/ui/diplomacyPanel.ts:136	TIER_LABEL[Math.max(0, Math.min(4, Math.round(t)))] ?? tx('d
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:152	daninaLbl
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1272	daninaLbl
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1599	PODZIAL_PRACY_PULA_LBL_PELNA
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1602	PODZIAL_PRACY_PULA_TIP
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1604	PODZIAL_PRACY_PULA_LBL
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1605	PODZIAL_PRACY_PULA_LBL
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1609	PODZIAL_PRACY_PULA_LBL
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1611	PODZIAL_PRACY_PULA_LBL
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1636	PODZIAL_PRACY_PULA_LBL
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:3768	daninaLabelGenitive(t.daninaLabel)
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:3771	t.daninaLabel
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:3771	daninaLabelGenitive(t.daninaLabel)
-src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:3902	e.epoka
-src-tauri/frontend-v2/src/ui/endDetails1E.ts:160	meta.labelKey
-src-tauri/frontend-v2/src/ui/entityCards/buildingAdapter.ts:91	EPOCH_LABEL[n]
-src-tauri/frontend-v2/src/ui/entityCards/improvementAdapter.ts:251	text(improvement.epoka)
-src-tauri/frontend-v2/src/ui/entityCards/technologyAdapter.ts:347	tech['Epoka']
-src-tauri/frontend-v2/src/ui/entityCards/technologyAdapter.ts:369	tech['Epoka']
-src-tauri/frontend-v2/src/ui/entityCards/unitAdapter.ts:265	text(unit.Epoka)
-src-tauri/frontend-v2/src/ui/entityCards/wonderAdapter.ts:70	text(wonder.epokaWejscia)
-src-tauri/frontend-v2/src/ui/entityCards/wonderAdapter.ts:137	text(wonder.epokaWejscia)
-src-tauri/frontend-v2/src/ui/formatPlI18n.ts:7	key
-src-tauri/frontend-v2/src/ui/hexContextTooltip.ts:624	c.commanderTitle!
-src-tauri/frontend-v2/src/ui/hexContextTooltip.ts:779	active.commanderTitle
-src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:119	fogKnown ? FOG_KEYS[fogCode as number] as string : 'hex-fog-
-src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:127	terrainKey
-src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:39	id
-src-tauri/frontend-v2/src/ui/hud.ts:1536	s.epoka
-src-tauri/frontend-v2/src/ui/hud.ts:1639	s.epoka
-src-tauri/frontend-v2/src/ui/i18nValues.ts:44	key
-src-tauri/frontend-v2/src/ui/newGameError.ts:97	codeOf(error) === 'CREATE_SESSION_BUSY' ? 'new-game-failed-b
-src-tauri/frontend-v2/src/ui/newGameFlow.ts:723	keys.name
-src-tauri/frontend-v2/src/ui/newGameFlow.ts:728	keys.flavor
-src-tauri/frontend-v2/src/ui/newGameFlow.ts:1485	label
-src-tauri/frontend-v2/src/ui/newGameFlow.ts:1732	DISTANCE_MODE_LABELS[mode]
-src-tauri/frontend-v2/src/ui/newGameFlow.ts:1859	id
-src-tauri/frontend-v2/src/ui/newGameFlow.ts:2628	lbl
-src-tauri/frontend-v2/src/ui/scienceHubHud.ts:364	info.nextEraLabel
-src-tauri/frontend-v2/src/ui/scienceHubHud.ts:372	info.eraLabel
-src-tauri/frontend-v2/src/ui/scienceHubHud.ts:376	info.eraLabel
-src-tauri/frontend-v2/src/ui/scienceHubHud.ts:650	e.epoka
-src-tauri/frontend-v2/src/ui/sciencePicker.ts:938	z.epoch
-src-tauri/frontend-v2/src/ui/sciencePicker.ts:1050	node.epoka
-src-tauri/frontend-v2/src/ui/sciencePicker.ts:1101	node.epoka
-src-tauri/frontend-v2/src/ui/sciencePicker.ts:1387	ep
-src-tauri/frontend-v2/src/ui/techDiscoveryNotice.ts:378	tech.Epoka
-src-tauri/frontend-v2/src/ui/techDiscoveryNotice.ts:551	tech.Epoka
-src-tauri/frontend-v2/src/ui/techDiscoveryNotice.ts:897	tech.Epoka
-src-tauri/frontend-v2/src/ui/techTreeView.ts:723	node.epoka
-src-tauri/frontend-v2/src/ui/techTreeView.ts:1075	z.epoka
-src-tauri/frontend-v2/src/ui/unitInfoCard.ts:266	text(unit.Epoka)
-src-tauri/frontend-v2/src/ui/unitRecruitCard.ts:127	epoka
-src-tauri/frontend-v2/src/ui/victoryScreen.ts:245	stats.eraLabel
-src-tauri/frontend-v2/src/ui/victoryScreen.ts:257	stats.eraLabel
+where	origin	code
+src-tauri/frontend-v2/src/controller/cityPanelSections.ts:348	translator	daninaLabelGenitive()
+src-tauri/frontend-v2/src/controller/diploList.ts:98	translator	TREATY_KEY[kind]
+src-tauri/frontend-v2/src/controller/localizedError.ts:23	translator	error.textKey
+src-tauri/frontend-v2/src/main.ts:192	translator	target === '3d' ? 'map-view-switch-to-3d' : 'map-view-switch
+src-tauri/frontend-v2/src/main.ts:523	translator	notice
+src-tauri/frontend-v2/src/ui/armyStackHud.ts:316	translator	c.commanderTitle
+src-tauri/frontend-v2/src/ui/armyStackHud.ts:323	translator	c.commanderTitle!
+src-tauri/frontend-v2/src/ui/armyStackLabel.ts:33	translator	card.commanderTitle
+src-tauri/frontend-v2/src/ui/buildModeHud.ts:357	template	`<button type="button" class="civ-build-auto-btn${on}" data-
+src-tauri/frontend-v2/src/ui/buildModeHud.ts:357	template	`<button type="button" class="civ-build-auto-btn${on}" data-
+src-tauri/frontend-v2/src/ui/buildModeHud.ts:361	template	`<button type="button" class="civ-build-auto-btn reczny${rec
+src-tauri/frontend-v2/src/ui/buildModeHud.ts:361	template	`<button type="button" class="civ-build-auto-btn reczny${rec
+src-tauri/frontend-v2/src/ui/buildModeHud.ts:391	template	`<div class="civ-build-percent-row${disabled ? ' off' : ''}"
+src-tauri/frontend-v2/src/ui/buildModeHud.ts:395	template	`style="${ulepszeniaPercentSliderFillStyle(pct)}" data-uleps
+src-tauri/frontend-v2/src/ui/buildModeHud.ts:398	template	`<div class="civ-build-percent-note" data-ulepszenia-${scope
+src-tauri/frontend-v2/src/ui/cityPanel/k01a-fundament.ts:726	translator	EPOCH_LABEL[n]
+src-tauri/frontend-v2/src/ui/cityPanel/k01b-f.ts:94	translator	BUILDING_UPKEEP_ZERO_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k01b-f.ts:111	translator	BUILDING_UPKEEP_ZERO_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k01b-f.ts:130	translator	BUILDING_UPKEEP_ZERO_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k02-units.ts:237	translator	buildLabel
+src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:403	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:443	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:461	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:461	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:471	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:480	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:487	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k03-cards.ts:488	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k03-model.ts:209	translator	forms.mianownik
+src-tauri/frontend-v2/src/ui/cityPanel/k03-model.ts:210	translator	forms.dopelniacz
+src-tauri/frontend-v2/src/ui/cityPanel/k03-model.ts:211	translator	forms.biernik
+src-tauri/frontend-v2/src/ui/cityPanel/k04b-queue.ts:126	translator	ctx.buildLabel
+src-tauri/frontend-v2/src/ui/cityPanel/k04b-stock.ts:97	translator	eraName
+src-tauri/frontend-v2/src/ui/cityPanel/k04c-porzadek.ts:55	translator	i.daninaLbl
+src-tauri/frontend-v2/src/ui/cityPanel/k04c-porzadek.ts:139	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:57	translator	i.daninaLbl
+src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:58	translator	i.daninaLblGen
+src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:118	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:139	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:148	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:149	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:150	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k04c-zamoznosc.ts:155	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k04d-gospodarka.ts:140	translator	daninaLblGen
+src-tauri/frontend-v2/src/ui/cityPanel/k04d-gospodarka.ts:142	translator	daninaLbl
+src-tauri/frontend-v2/src/ui/cityPanel/k04d-gospodarka.ts:145	translator	daninaLblGen
+src-tauri/frontend-v2/src/ui/cityPanel/k04d-gospodarka.ts:150	translator	daninaLblGen
+src-tauri/frontend-v2/src/ui/cityPanel/k05b-jednostki.ts:106	translator	u.Epoka
+src-tauri/frontend-v2/src/ui/cityPanel/k05b-karty.ts:179	translator	BUILDING_UPKEEP_ZERO_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k05b-karty.ts:232	translator	t.Epoka
+src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:42	translator	daninaLabelForCity(city)
+src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:67	translator	daninaLabelGenitive(daninaLabelForCity(city))
+src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:82	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:113	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:196	translator	daninaLabelForCity(city)
+src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:197	translator	daninaLabelGenitive(daninaLbl)
+src-tauri/frontend-v2/src/ui/cityPanel/k06b-garnizon.ts:228	translator	daninaLabelForCity(city)
+src-tauri/frontend-v2/src/ui/cityPanel/k06b-jednostki.ts:146	translator	constStr('PODZIAL_PRACY_PULA_TIP')
+src-tauri/frontend-v2/src/ui/cityPanel/k06b-jednostki.ts:148	translator	constStr('PODZIAL_PRACY_PULA_LBL_PELNA')
+src-tauri/frontend-v2/src/ui/cityPanel/k06b-jednostki.ts:318	translator	CITY_SIEGE_RECRUIT_BLOCK_PL
+src-tauri/frontend-v2/src/ui/cityPanel/k06b-kolejki.ts:459	translator	eraName
+src-tauri/frontend-v2/src/ui/cityPanel/k06b-kolejki.ts:460	translator	eraName
+src-tauri/frontend-v2/src/ui/cityPanel/k07a-fundament.ts:386	translator	daninaLabelForCity(city)
+src-tauri/frontend-v2/src/ui/cityPanel/k07b-p1.ts:437	translator	AUTO_BUILD_DISABLED_HINT
+src-tauri/frontend-v2/src/ui/cityPanel/k07b-p1.ts:441	translator	AUTO_BUILD_DISABLED_HINT
+src-tauri/frontend-v2/src/ui/cityPanel/k08b-owned.ts:49	translator	BUILDING_UPKEEP_ZERO_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08c-podzial.ts:46	translator	PULA_LBL_PELNA
+src-tauri/frontend-v2/src/ui/cityPanel/k08c-podzial.ts:51	translator	PULA_LBL_PELNA
+src-tauri/frontend-v2/src/ui/cityPanel/k08c-podzial.ts:66	translator	PULA_LBL
+src-tauri/frontend-v2/src/ui/cityPanel/k08c-praca.ts:69	translator	PULA_LBL_PELNA
+src-tauri/frontend-v2/src/ui/cityPanel/k08c-praca.ts:146	translator	PULA_LBL_PELNA
+src-tauri/frontend-v2/src/ui/cityPanel/k08c-praca.ts:146	translator	PULA_TIP
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:89	translator	daninaLabelForCity(city)
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:90	translator	daninaLabelGenitive(daninaLbl)
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:91	translator	daninaLabelAccusative(daninaLbl)
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:109	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:151	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:169	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:169	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:179	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:188	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:195	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-handel.ts:196	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-slider.ts:26	translator	daninaLabelForCity(city)
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-slider.ts:27	translator	daninaLabelGenitive(daninaLbl)
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:56	translator	daninaLabelGenitive(daninaLabelForCity(city))
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:92	translator	daninaLabelForCity(city)
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:93	translator	daninaLabelGenitive(daninaLbl)
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:159	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:180	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:190	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:191	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:192	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08d-wealth.ts:197	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k08e-karty-b.ts:198	translator	daninaLabelForCity(city)
+src-tauri/frontend-v2/src/ui/cityPanel/k08e-karty-b.ts:223	translator	HANDEL_ZAMOZNOSC_LABEL
+src-tauri/frontend-v2/src/ui/cityPanel/k09a-rerender.ts:164	translator	AUTO_BUILD_DISABLED_HINT
+src-tauri/frontend-v2/src/ui/cityPanel/k09a-rerender.ts:197	translator	daninaLabelForCity(city)
+src-tauri/frontend-v2/src/ui/cityPanel/k09a-rerender.ts:199	translator	daninaLabelGenitive(daninaLbl)
+src-tauri/frontend-v2/src/ui/dataText.ts:38	translator	id
+src-tauri/frontend-v2/src/ui/diploListHud.ts:282	translator	playerSummary.epochLabel
+src-tauri/frontend-v2/src/ui/diplomacyAudience.ts:1487	translator	st.otherEpochLabel
+src-tauri/frontend-v2/src/ui/diplomacyPanel.ts:136	translator	TIER_LABEL[Math.max(0, Math.min(4, Math.round(t)))] ?? tx('d
+src-tauri/frontend-v2/src/ui/diplomacyTradeBasket.ts:1703	template	'<div class="cdb-add' + (editItem ? ' cdb-add-editing' : '')
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:152	translator	daninaLbl
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:934	template	`<span class="${cls}" style="${boxStyle}height:8px;border-ra
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:935	template	`<span class="${cls}-fill" style="display:block;height:100%;
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1272	translator	daninaLbl
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1599	translator	PODZIAL_PRACY_PULA_LBL_PELNA
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1602	translator	PODZIAL_PRACY_PULA_TIP
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1604	translator	PODZIAL_PRACY_PULA_LBL
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1605	translator	PODZIAL_PRACY_PULA_LBL
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1609	translator	PODZIAL_PRACY_PULA_LBL
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1611	translator	PODZIAL_PRACY_PULA_LBL
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:1636	translator	PODZIAL_PRACY_PULA_LBL
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:3768	translator	daninaLabelGenitive(t.daninaLabel)
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:3771	translator	t.daninaLabel
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:3771	translator	daninaLabelGenitive(t.daninaLabel)
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts:3902	translator	e.epoka
+src-tauri/frontend-v2/src/ui/endDetails1E.ts:160	translator	meta.labelKey
+src-tauri/frontend-v2/src/ui/entityCards/buildingAdapter.ts:91	translator	EPOCH_LABEL[n]
+src-tauri/frontend-v2/src/ui/entityCards/improvementAdapter.ts:251	translator	text(improvement.epoka)
+src-tauri/frontend-v2/src/ui/entityCards/technologyAdapter.ts:347	translator	tech['Epoka']
+src-tauri/frontend-v2/src/ui/entityCards/technologyAdapter.ts:369	translator	tech['Epoka']
+src-tauri/frontend-v2/src/ui/entityCards/unitAdapter.ts:265	translator	text(unit.Epoka)
+src-tauri/frontend-v2/src/ui/entityCards/wonderAdapter.ts:70	translator	text(wonder.epokaWejscia)
+src-tauri/frontend-v2/src/ui/entityCards/wonderAdapter.ts:137	translator	text(wonder.epokaWejscia)
+src-tauri/frontend-v2/src/ui/formatPlI18n.ts:7	translator	key
+src-tauri/frontend-v2/src/ui/hexContextTooltip.ts:624	translator	c.commanderTitle!
+src-tauri/frontend-v2/src/ui/hexContextTooltip.ts:779	translator	active.commanderTitle
+src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:119	translator	fogKnown ? FOG_KEYS[fogCode as number] as string : 'hex-fog-
+src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:127	translator	terrainKey
+src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:39	translator	id
+src-tauri/frontend-v2/src/ui/hud.ts:1536	translator	s.epoka
+src-tauri/frontend-v2/src/ui/hud.ts:1639	translator	s.epoka
+src-tauri/frontend-v2/src/ui/i18nValues.ts:44	translator	key
+src-tauri/frontend-v2/src/ui/newGameError.ts:97	translator	codeOf(error) === 'CREATE_SESSION_BUSY' ? 'new-game-failed-b
+src-tauri/frontend-v2/src/ui/newGameFlow.ts:723	translator	keys.name
+src-tauri/frontend-v2/src/ui/newGameFlow.ts:728	translator	keys.flavor
+src-tauri/frontend-v2/src/ui/newGameFlow.ts:1485	translator	label
+src-tauri/frontend-v2/src/ui/newGameFlow.ts:1732	translator	DISTANCE_MODE_LABELS[mode]
+src-tauri/frontend-v2/src/ui/newGameFlow.ts:1859	translator	id
+src-tauri/frontend-v2/src/ui/newGameFlow.ts:2628	translator	lbl
+src-tauri/frontend-v2/src/ui/scienceHubHud.ts:364	translator	info.nextEraLabel
+src-tauri/frontend-v2/src/ui/scienceHubHud.ts:372	translator	info.eraLabel
+src-tauri/frontend-v2/src/ui/scienceHubHud.ts:376	translator	info.eraLabel
+src-tauri/frontend-v2/src/ui/scienceHubHud.ts:650	translator	e.epoka
+src-tauri/frontend-v2/src/ui/sciencePicker.ts:938	translator	z.epoch
+src-tauri/frontend-v2/src/ui/sciencePicker.ts:1050	translator	node.epoka
+src-tauri/frontend-v2/src/ui/sciencePicker.ts:1101	translator	node.epoka
+src-tauri/frontend-v2/src/ui/sciencePicker.ts:1387	translator	ep
+src-tauri/frontend-v2/src/ui/techDiscoveryNotice.ts:378	translator	tech.Epoka
+src-tauri/frontend-v2/src/ui/techDiscoveryNotice.ts:551	translator	tech.Epoka
+src-tauri/frontend-v2/src/ui/techDiscoveryNotice.ts:897	translator	tech.Epoka
+src-tauri/frontend-v2/src/ui/techTreeView.ts:723	translator	node.epoka
+src-tauri/frontend-v2/src/ui/techTreeView.ts:1075	translator	z.epoka
+src-tauri/frontend-v2/src/ui/unitInfoCard.ts:266	translator	text(unit.Epoka)
+src-tauri/frontend-v2/src/ui/unitRecruitCard.ts:127	translator	epoka
+src-tauri/frontend-v2/src/ui/victoryScreen.ts:245	translator	stats.eraLabel
+src-tauri/frontend-v2/src/ui/victoryScreen.ts:257	translator	stats.eraLabel

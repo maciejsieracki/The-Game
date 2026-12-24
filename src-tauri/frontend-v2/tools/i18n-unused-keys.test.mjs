@@ -145,4 +145,41 @@ test('proposal text follows the class and does not assign a cause to test-only k
   assert.match(proposal({ cls: 'd', kinds: 'test' }), /keep/);
   assert.doesNotMatch(proposal({ cls: 'd', kinds: 'test' }), /panel|connected/);
   assert.match(proposal({ cls: 'c', kinds: '' }), /uncertain/);
+  assert.match(proposal({ cls: 'e', kinds: '', panel: { family: 'pn-', files: [FRONT] } }), /unconnected panel \(stays\)/);
+});
+
+test('a template or concatenation with a key-shaped text after a variable head is listed as unexplained', () => {
+  const found = frontPrefixes("const k = `${p}-ui-x`; const h = `<b>${v}</b>`; const j = q + '-ui-y'; const n = `${a}${b}`;", FRONT);
+  assert.deepEqual(found.unknown.map((u) => u.origin), ['template', 'template'], 'the HTML and the fully dynamic text are not listed');
+  assert.deepEqual(found.prefixes, []);
+});
+
+test('an unconnected panel: a family used only by files src/main.ts does not reach stays', () => {
+  const MAIN = 'src-tauri/frontend-v2/src/main.ts';
+  const SHOWN = 'src-tauri/frontend-v2/src/ui/shown.ts';
+  const LAZY = 'src-tauri/frontend-v2/src/ui/lazy.ts';
+  const TYPES = 'src-tauri/frontend-v2/src/ui/typesOnly.ts';
+  const PANEL = 'src-tauri/frontend-v2/src/ui/panelOff.ts';
+  const keys = new Map([
+    ['sh-used', at], ['sh-orphan', at], ['lz-used', at], ['lz-missing', at], ['ty-used', at], ['ty-gone', at],
+    ['pn-used', at], ['pn-gone', at],
+  ]);
+  const sources = [
+    { path: MAIN, kind: 'front', text: "import './ui/shown';\nimport type { Shape } from './ui/typesOnly';\nconst load = () => import('./ui/lazy');" },
+    { path: SHOWN, kind: 'front', text: "t('sh-used');" },
+    { path: LAZY, kind: 'front', text: "t('lz-used');" },
+    { path: TYPES, kind: 'front', text: "t('ty-used');" },
+    { path: PANEL, kind: 'front', text: "t('pn-used');" },
+  ];
+  const { rows } = analyze({ keys, sources, grepKey: () => [] });
+  const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
+  assert.deepEqual(byKey['pn-gone'].panel.files, [PANEL]);
+  assert.match(proposal(byKey['pn-gone']), /unconnected panel \(stays\)/);
+  assert.equal(byKey['sh-orphan'].panel, undefined, 'a family used by a reached file is not a panel');
+  assert.match(proposal(byKey['sh-orphan']), /orphan/);
+  assert.equal(byKey['lz-missing'].panel, undefined, 'a module named by import() is reached');
+  assert.deepEqual(byKey['ty-gone'].panel.files, [TYPES], 'a type-only import loads no code, so its file is not reached');
+  const noEntry = analyze({ keys: new Map([['pn-used', at], ['pn-gone', at]]), sources: sources.slice(1), grepKey: () => [] });
+  assert.equal(noEntry.reached, null);
+  assert.equal(noEntry.rows.find((r) => r.key === 'pn-gone').panel, undefined, 'no entry among the sources: no panel inferred');
 });

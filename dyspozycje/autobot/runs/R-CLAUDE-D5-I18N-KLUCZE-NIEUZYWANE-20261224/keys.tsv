@@ -47,7 +47,7 @@ tile-improvement-posterunek	common.ftl	75	c		tile-improvement* (src-tauri/fronte
 language-name-pl	common.ftl	80	c		language-name-* (src-tauri/frontend-v2/src/ui/languageSwitch.ts:47)	uncertain: dynamic prefix
 language-name-en	common.ftl	81	c		language-name-* (src-tauri/frontend-v2/src/ui/languageSwitch.ts:47)	uncertain: dynamic prefix
 menu-quit	menu.ftl	4	d	test	rust-port/i18n/tests/i18n.rs	keep until checked: used only in test or harness code, cause not assigned
-ttvw-zelazo	ui-cards.ftl	115	e	value-in-front	src-tauri/frontend-v2/src/ui/cityPanel/k01a-fundament.ts, src-tauri/frontend-v2/src/ui/cityPanel/k05b-chipy.ts, src-tauri/frontend-v2/src/ui/entityCards/buildingAdapter.ts	check by hand: plain text written in front code (suspected hard-coded text), not a removal candidate
+ttvw-zelazo	ui-cards.ftl	115	e	value-in-front	src-tauri/frontend-v2/src/ui/cityPanel/k01a-fundament.ts, src-tauri/frontend-v2/src/ui/cityPanel/k05b-chipy.ts, src-tauri/frontend-v2/src/ui/entityCards/buildingAdapter.ts	keep: unconnected panel (stays): family ttvw- is used only by files src/main.ts does not reach: src-tauri/frontend-v2/src/ui/techTreeView.ts
 data-menu-stage-alfa	data.ftl	7	c		data-menu-stage-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:2647)	uncertain: dynamic prefix
 data-power-label-moc	data.ftl	9	c		data-power-label-* (src-tauri/frontend-v2/src/ui/power-labels.ts:27)	uncertain: dynamic prefix
 data-setting-difficulty-label	data.ftl	11	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix
