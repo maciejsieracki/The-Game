@@ -5447,13 +5447,13 @@
       "src": "gra/src/ui/diplomacyAcceptanceBalance.ts",
       "webSha256": "577947a531829af9285ad56a4bb52e559325a9a9e1ed8b5f4e97273f6aba41cc",
       "webBytes": 43973,
-      "portSha256": "3373ead73643dc8669f23ed6da1a9ddf0eff0697d601147d453b90724263e08b",
-      "portBytes": 27865,
-      "onlyPortCount": 476,
+      "portSha256": "430ef1bfab3412b3d211a31ee0a324d5efd174f87e6b565b577b93129fe4372f",
+      "portBytes": 27857,
+      "onlyPortCount": 472,
       "reason": {
         "tekst": "Adaptacja portu (D5-33) bez wpisu w manifeście: różnica port−web względem pinu 07d2fbd72 to 458 linii; liczność per klasa poniżej, suma = onlyPortCount.",
         "klasy": {
-          "komentarze": 151,
+          "komentarze": 147,
           "importy": 17,
           "kod_webu_bez_portu": 216,
           "typy": 43,
@@ -5470,16 +5470,6 @@
         }
       },
       "onlyPort": [
-        [
-          "+",
-          "/**",
-          "komentarze"
-        ],
-        [
-          "+",
-          "/**",
-          "komentarze"
-        ],
         [
           "+",
           " *",
@@ -5632,7 +5622,12 @@
         ],
         [
           "+",
-          " * Tooltip nagłówka PW — D-DYPLO-PW-NAZWA (Maciej 2026-07-29).",
+          "/*",
+          "komentarze"
+        ],
+        [
+          "+",
+          "/*",
           "komentarze"
         ],
         [
@@ -5642,27 +5637,22 @@
         ],
         [
           "+",
-          " * This Polish literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the",
+          " * This literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the i18n overlay;",
           "komentarze"
         ],
         [
           "+",
-          " * This Polish literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the",
+          " * This literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the i18n overlay;",
           "komentarze"
         ],
         [
           "+",
-          " * i18n overlay; it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).",
+          " * it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).",
           "komentarze"
         ],
         [
           "+",
-          " * i18n overlay; it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).",
-          "komentarze"
-        ],
-        [
-          "+",
-          " * Tooltip wiersza wpływu Relacji na deal (Maciej 2026-08-04).",
+          " * it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).",
           "komentarze"
         ],
         [
@@ -6284,16 +6274,6 @@
           "−",
           "  extraOnTable?: number;",
           "typy"
-        ],
-        [
-          "−",
-          "/** Tooltip nagłówka PW — D-DYPLO-PW-NAZWA (Maciej 2026-07-29). */",
-          "komentarze"
-        ],
-        [
-          "−",
-          "/** Tooltip wiersza wpływu Relacji na deal (Maciej 2026-08-04). */",
-          "komentarze"
         ],
         [
           "−",

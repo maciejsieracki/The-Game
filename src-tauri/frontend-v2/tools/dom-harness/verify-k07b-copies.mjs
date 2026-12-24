@@ -27,7 +27,7 @@ const DIR = resolve(HERE, '../../src/ui/cityPanel');
 const pin = readFileSync(join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts'), 'utf8').split(/\r?\n/);
 /** K07B-Z4 (r3): zmienna modułu pinu `activeMap` (wartość) → delegat wartości `activeMapK07()` (k07b-p1.ts). */
 const K07B_RENAMES = [[/\bactiveMap\b/g, 'activeMapK07()'], [/'Za malo zlota \(' \+ skarb \+ '\/' \+ koszt \+ '\)'/g, '`Za malo zlota (${skarb}/${koszt})`']];
-/** R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: K07B-Z5 — tekst „Za malo zlota (…/…)” idzie przez t() (k07b-p1-za-malo-zlota); pin ma konkatenację, port po odwróceniu nakładki szablon. Ta sama treść PL (N2). */
+/** R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, K07B-Z5: the "Za malo zlota (x/y)" text now goes through t() (key k07b-p1-za-malo-zlota); the pin has string concatenation, the port (after overlay reversal) a template literal. Same text (N2). */
 const renamePin = (line) => [...PIN_TO_PORT_NAMES, ...K07B_RENAMES].reduce((acc, [re, to]) => acc.replace(re, to), line);
 
 let blocks = 0;

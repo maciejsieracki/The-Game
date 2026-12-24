@@ -100,7 +100,7 @@ test('kopia bez zmian przechodzi bramkę (kontrola poprawności kopii)', opts, (
     const r = runVerifier(ctx);
     assert.equal(r.code, 0, r.out);
     // The number of exclusions is not pinned here (it changes with every new panel); the gate is niezgodnych=0 below.
-    assert.match(r.out, /overlayDomPorts plików=17 web_sprawdzone=17 wyłączeń=\d+/);
+    assert.match(r.out, /overlayDomPorts plików=17 web_sprawdzone=17 wyłączeń=\d+/); // i18n-allow: regex matches the verifier output, which is in Polish by design
     assert.match(r.out, /niezgodnych=0/);
   } finally {
     rmSync(ctx.dir, { recursive: true, force: true });
@@ -300,7 +300,7 @@ test('M13: linia dopisana do portu portDomUI3B bez wpisu czerwieni WYŁĄCZENIA-
     editOverlayPort(ctx, 'src/ui/armyStackHud.ts', (t) => t + 'const zbedne = 1;\n', 'portDomUI3B');
     const r = runVerifier(ctx);
     assert.notEqual(r.code, 0);
-    assert.match(r.out, /WYŁĄCZENIA-DIFF src\/ui\/armyStackHud\.ts \(portDomUI3B\): port−web 8 linii, zapisano 7 \(onlyPort 2 \+ odziedziczone 5\); rozbieżnych linii 1/);
+    assert.match(r.out, /WYŁĄCZENIA-DIFF src\/ui\/armyStackHud\.ts \(portDomUI3B\): port−web 8 linii, zapisano 7 \(onlyPort 2 \+ odziedziczone 5\); rozbieżnych linii 1/); // i18n-allow: regex matches the verifier output, which is in Polish by design
     assert.match(r.out, /bez wpisu \+1 "const zbedne = 1;"/);
   } finally {
     restore(ctx);

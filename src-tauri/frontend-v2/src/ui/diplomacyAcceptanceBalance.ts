@@ -22,11 +22,11 @@ import { t as tx } from '../i18n'; // i18n-overlay
 /** P5.2: = `PnBalancePanelDto` (Rust); dawny interfejs web `PnBalancePanelData` (pin `:36-55`). */
 export type PnBalancePanelData = PnBalancePanelDto;
 
-/**
- * Tooltip nagłówka PW — D-DYPLO-PW-NAZWA (Maciej 2026-07-29).
+/** Tooltip nagłówka PW — D-DYPLO-PW-NAZWA (Maciej 2026-07-29). */
+/*
  * NOT DRAWN: the visible tooltip is rendered through the translation key dabe-exchange-tooltip (PL and EN in locales/).
- * This Polish literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the
- * i18n overlay; it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).
+ * This literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the i18n overlay;
+ * it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).
  */
 export const PW_EXCHANGE_TOOLTIP =
   'Punkty wymiany (PW) mierzą bilans oferty na stole negocjacji. '
@@ -34,11 +34,11 @@ export const PW_EXCHANGE_TOOLTIP =
   + 'ujemny bilans — trzeba dopłacić (surowce, ¤, ustępstwa). '
   + 'To nie jest waluta ¤ ani złoto-surowiec w magazynie.';
 
-/**
- * Tooltip wiersza wpływu Relacji na deal (Maciej 2026-08-04).
+/** Tooltip wiersza wpływu Relacji na deal (Maciej 2026-08-04). */
+/*
  * NOT DRAWN: the visible tooltip is rendered through the translation key dabe-relation-tooltip (PL and EN in locales/).
- * This Polish literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the
- * i18n overlay; it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).
+ * This literal is only the comparison anchor for the DOM harness (tools/dom-harness/run.mjs) and the i18n overlay;
+ * it is a documented exception to the no-Polish-literal rule (R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2, item 4).
  */
 export const RELATION_DEAL_TOOLTIP =
   'Relacja = Zaufanie + Respekt. Modyfikuje siłę PW tylko po Twojej stronie (max ±90%). '
