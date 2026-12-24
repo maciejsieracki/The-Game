@@ -1,0 +1,13 @@
+# Dispensations for check-new-code-en.mjs (new code in English, blocking mode).
+#
+# A line of new code with Polish letters is a hit. It can be dispensed in two ways:
+#   1. inline, on the line itself: `i18n-allow: <reason>` (a marker with no reason is ignored);
+#   2. in this list, one entry per line, three TAB-separated fields:
+#        path <TAB> exact text of the line, trimmed <TAB> reason
+#
+# Every entry needs a reason. An entry with no reason, or a line with another number of
+# fields, is a configuration error: the check is red (exit 2) until it is fixed.
+#
+# The list is read at the head revision of the check. Lines starting with # are comments.
+# Use it for data that is Polish by design (game names, expected UI strings in tests),
+# not for code or comments: those are translated to English.

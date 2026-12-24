@@ -157,11 +157,13 @@ async function boot(): Promise<void> {
     return;
   }
 
-  // NewGameFlow and the camera focus panels consume only these exact catalog sections. Other panels stay unmounted.
+  // NewGameFlow, the camera focus panels and the diplomacy list consume only these exact catalog sections. Other panels stay unmounted.
   installStaticCatalog({
     ...initialCatalog,
     constants: { ...initialCatalog.constants, fogExploredBrightness: FOG_EXPLORED_BRIGHTNESS },
   } as unknown as StaticCatalogDto);
+  // After the catalog: a module of the panel reads it when it is evaluated (`ui/leaderPortraits.ts`).
+  const { createDiploListPanel } = await import('./controller/diploListMount.ts');
   const shell = node('section');
   shell.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:24px;min-width:320px;';
   // Ekran startowy jest `inert`, gdy otwarty jest kreator (nakładka zasłania przełącznik; Tab wraca pod spód).
@@ -296,6 +298,13 @@ async function boot(): Promise<void> {
 
   // Minimap, army list and Space move the 3D camera (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
   const cameraFocus = createCameraFocus(tauriTransport);
+  const diploList = createDiploListPanel({
+    send: (command) => controller.send(command),
+    sessionGeneration: () => activeGeneration,
+    rendered: () => shownFrame,
+    camera: cameraFocus,
+    changed: () => focusPanels.redrawToolbar(),
+  });
   const focusPanels = createCameraFocusPanels({
     camera: cameraFocus,
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
@@ -303,6 +312,7 @@ async function boot(): Promise<void> {
     isTurnEnding: () => endTurn.busy,
     isCityPickOpen: () => cityPick.active || siegeEnd.active || cityPanelHost.active,
     closeCityPanel: () => cityPanelHost.close(false),
+    diploList,
   });
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
@@ -374,23 +384,27 @@ async function boot(): Promise<void> {
       cityPick.close(false);
       cityAttack.close();
       cityPanelHost.close(false);
+      focusPanels.hideLists(); // in the web no list is open over a battle
     },
   });
   listenMapKeys(tauriTransport, is3dGame);
   listenMapPress({ transport: tauriTransport, sessionGeneration: () => activeGeneration, panels: focusPanels });
   // Orders given in the 3D window refresh the view in place.
   let refreshSession: (state: SessionState, rendered: RenderSessionSnapshot) => void = () => {};
-  /** The shown state is newer than the open city panel. */
-  let cityPanelDue = false;
+  /** The shown state is newer than the open city panel and the diplomacy list. */
+  let panelsDue = false;
   const mapState = createMapStateRefresh({
     transport: tauriTransport,
     sessionGeneration: () => activeGeneration,
     isBusy: () => foundFirstCity.busy || saveLoad.busy || endTurn.busy,
     refresh: () => focusPanels.refresh((state, rendered) => refreshSession(state, rendered)),
-    // A march and the selection dropped by the panel arrive as two events: the panel is read once, after the last one.
+    // A march and the selection dropped by the panel arrive as two events: the panels are read once, after the last one.
     settled: () => {
-      if (cityPanelDue) cityPanelHost.refresh();
-      cityPanelDue = false;
+      if (panelsDue) {
+        cityPanelHost.refresh();
+        diploList.refresh();
+      }
+      panelsDue = false;
     },
   });
   // Settings section of the current session view; its open state survives a rebuild of the view.
@@ -435,6 +449,7 @@ async function boot(): Promise<void> {
       // Lista armii przebudowuje się w miejscu: przewinięcie i fokus klawiatury wraca przez keepViewState.
       keepViewState(document.querySelector<HTMLElement>('.civ-army-list-hud'), () => focusPanels.redraw());
       cityPanelHost.redraw();
+      diploList.redraw();
     };
     result.append(settingsPanel.element);
     append('p', () => t('session-id', { id: String(state.sessionId) }));
@@ -491,6 +506,7 @@ async function boot(): Promise<void> {
         cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
         cityAttack.close(); // `prepareSessionForLoad`, `:9790`
         cityPanelHost.close(false); // `:9704`
+        diploList.drop();
         siegeEnd.drop();
         presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
       },
@@ -587,7 +603,7 @@ async function boot(): Promise<void> {
       state = nextState;
       rendered = nextRendered;
       shownFrame = rendered;
-      cityPanelDue = true;
+      panelsDue = true;
       const availability = foundFirstCityAvailability(state);
       if (availability.available !== foundAvailability.available) {
         foundAvailability = availability;
@@ -609,6 +625,7 @@ async function boot(): Promise<void> {
     };
     mapState.presented();
     cityPanelHost.refresh();
+    diploList.refresh();
   };
 
   /** Closes the wizard. A failing `hideNewGameFlow` leaves the overlay visible, so it is hidden directly. */
@@ -631,6 +648,8 @@ async function boot(): Promise<void> {
     closeWizard();
     cityPick.close(false);
     cityAttack.close();
+    cityPanelHost.close(false);
+    diploList.drop();
     siegeEnd.drop();
     focusPanels.unmount();
     const screen = createNewGameErrorScreen(document, {
@@ -703,13 +722,14 @@ async function boot(): Promise<void> {
             cityPick.close(false);
             cityAttack.close();
             cityPanelHost.close(false);
+            diploList.drop();
             siegeEnd.drop();
             closeWizard();
             presentSession(state, rendered);
           } catch (error) {
             if (attempt !== latestStartAttempt) return;
-            // The view of this session failed: without it no key and no order may reach the session.
-            if (activeAttempt === attempt) activeGeneration = 0;
+            // The error screen shows no game: no key, no click in the 3D window and no late answer may reach one.
+            activeGeneration = 0;
             showNewGameError(error, newGameParams);
           }
         },

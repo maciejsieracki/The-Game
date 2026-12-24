@@ -649,9 +649,7 @@ pub fn build_scene(
     }
     if negative("WEB_COMPARE_WRONG_COLOR") {
         for b in build.iter_mut().chain(&mut found).chain(&mut mine) {
-            for c in &mut b.colors {
-                *c = ORANGE;
-            }
+            b.colors.fill(ORANGE);
         }
         ghosts_drawn = ghosts(full, true);
     }
