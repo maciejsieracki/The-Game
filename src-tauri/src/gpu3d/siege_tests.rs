@@ -3,6 +3,7 @@
 //! `StartSiegeStorm`, through the function `engine_command` runs, and the loop
 //! ([`handle_cmd`], [`tick_frame`], reload) does the rest.
 
+use std::slice::from_ref;
 use std::sync::{Arc, Mutex};
 
 use civ_client::{SiegeBattlePayload, SiegeBattlePhaseDto};
@@ -1076,14 +1077,14 @@ fn only_a_press_on_the_map_is_told_around_a_battle() {
     assert!(!w.open());
     // The engine takes no order any more, the map is still on the screen.
     for button in [0, 1, 2] {
-        assert_eq!(click(&mut w, button), [press.clone()], "button {button}");
+        assert_eq!(click(&mut w, button), from_ref(&press), "button {button}");
     }
     // Pressed on the map, released on the battle: told once.
     mouse(&mut w, "mouseDown", 0);
     w.frame(16.0);
     assert!(w.open());
     mouse(&mut w, "mouseRelease", 0);
-    assert_eq!(std::mem::take(&mut w.told), [press.clone()]);
+    assert_eq!(std::mem::take(&mut w.told), from_ref(&press));
 
     quiet(&mut w, "first frame");
     for _ in 0..100 {
@@ -1104,7 +1105,11 @@ fn only_a_press_on_the_map_is_told_around_a_battle() {
         w.frame(100.0);
     }
     assert!(!w.open());
-    assert_eq!(std::mem::take(&mut w.told), [changed.clone()], "the result");
+    assert_eq!(
+        std::mem::take(&mut w.told),
+        from_ref(&changed),
+        "the result"
+    );
     aim(&mut w);
     mouse(&mut w, "mouseRelease", 0);
     // The first click after the battle is a plain one.
