@@ -85,20 +85,20 @@ test('komunikat liczby jednostek = tekst PL klucza err-field-power-count (formy 
   }
 });
 
-test('T10: tekst dla gracza nie niesie ścieżki z kodu (units[i], .power); ścieżka zostaje w message (log)', () => {
-  // Pole power bez `total`: błąd kształtu pola, argument where = „siła jednostki nr 2”.
+test('T10: the player text carries no code path (units[i], .power); the path stays in message (log)', () => {
+  // Power field without `total`: a field-shape error, argument where = "power of unit no. 2".
   assert.throws(() => decodeFieldPowerResponse(okResponse([entry(1, 1, 1, 2), { unitId: 2, power: { attack: 1, defense: 1 } }]), [1, 2]),
     (e) => e instanceof FieldPowerError && e.textKey === 'err-field-power-fields' && e.textArgs.where === '2'
       && e.message.includes('units[1].power'));
-  // Pole nie-liczbowe: nazwa pola słowami („atak”), numer jednostki zamiast ścieżki.
+  // Non-numeric field: the field name in words ("attack"), the unit number instead of the path.
   assert.throws(() => decodeFieldPowerResponse(okResponse([{ unitId: 1, power: { attack: '1', defense: 1, total: 2 } }]), [1]),
     (e) => e instanceof FieldPowerError && e.textKey === 'err-field-power-finite' && e.textArgs.where === '1'
       && e.textArgs.value === '1' && e.message.includes('units[0].power.attack'));
-  // Kolejność żądania: wpis nr 1 zamiast units[0].
+  // Request order: entry no. 1 instead of units[0].
   assert.throws(() => decodeFieldPowerResponse(okResponse([entry(2, 1, 1, 2)]), [1]),
     (e) => e instanceof FieldPowerError && e.textKey === 'err-field-power-order' && e.textArgs.where === '1'
       && e.textArgs.got === '2' && e.textArgs.expected === '1');
-  // Żaden argument tekstu nie zawiera ścieżki ani nazwy klucza DTO.
+  // No text argument contains a path or a DTO key name.
   for (const [units, ids] of [[[{ unitId: 1, power: null }], [1]], [[entry(1, 1, 1, 2), entry(1, 1, 1, 2)], [1, 2]]]) {
     try { decodeFieldPowerResponse(okResponse(units), ids); } catch (e) {
       for (const v of Object.values(e.textArgs ?? {})) assert.doesNotMatch(String(v), /units\[|\.power|unitId/);

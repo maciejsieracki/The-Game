@@ -24,8 +24,8 @@ const caught = (run) => {
 const rejected = async (promise) => promise.then(() => assert.fail('expected a rejection'), (error) => error);
 
 /**
- * Klucze, których tekst gracza nie równa `message`: log (`message`) niesie ścieżkę techniczną (`units[0].power`),
- * a tekst gracza ma ją zastąpioną słowami („jednostka nr 1”) — R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224, T10.
+ * Keys whose player text differs from `message`: the log (`message`) carries the technical path (`units[0].power`),
+ * and the player text has it replaced by words ("jednostka nr 1", unit no. 1) — R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224, T10.
  */
 const LOG_PATH_KEYS = new Set(['err-field-power-fields', 'err-field-power-finite', 'err-field-power-entry',
   'err-field-power-unit-id', 'err-field-power-order', 'err-field-power-not-number']);

@@ -1,6 +1,6 @@
-// K5 (R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224): pełne teksty wpisane ręcznie dla kluczy z różnych rodzin (pl i en),
-// sprawdzone przez prawdziwy @fluent/bundle na plikach locales/pl i locales/en. Oczekiwane napisy nie są generowane
-// z locales; test wyłapie każdą różnicę między wpisanym tekstem a tym, co faktycznie wyświetli gra.
+// K5 (R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224): full texts typed by hand for keys from different families (pl and en),
+// checked through the real @fluent/bundle on the files in locales/pl and locales/en. The expected strings are not generated
+// from locales; the test catches every difference between the typed text and what the game actually displays.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -18,18 +18,18 @@ function bundleFor(lang) {
 }
 const BUNDLES = { pl: bundleFor('pl'), en: bundleFor('en') };
 
-/** Tekst wiadomości `key` z `lang` dla argumentów `args`; błędy Fluent kończą test. */
+/** Text of message `key` in `lang` for the arguments `args`; Fluent errors end the test. */
 function render(lang, key, args = {}) {
   const bundle = BUNDLES[lang];
   const msg = bundle.getMessage(key);
-  assert.ok(msg && msg.value, `brak klucza ${lang}:${key}`);
+  assert.ok(msg && msg.value, `missing key ${lang}:${key}`);
   const errors = [];
   const text = bundle.formatPattern(msg.value, args, errors);
   assert.deepEqual(errors.map(String), [], `${lang}:${key}`);
   return text;
 }
 
-// Rodziny: sesja i nowa gra, miasto (handel, praca, porządek, garnizon, zasoby), haki silnika, błędy, interfejs.
+// Families: session and new game, city (trade, labour, order, garrison, resources), engine hooks, errors, interface.
 const CASES = [
   { key: 'start-sending', pl: 'Tworzenie nowej gry…', en: 'Creating the new game…' },
   { key: 'start-title', pl: 'Civ The Game — nowa gra', en: 'Civ The Game — new game' },
@@ -85,7 +85,7 @@ const CASES = [
   { key: 'pbe-zapis-nieudany-brak-localstora', pl: 'Zapis nieudany (brak pamięci przeglądarki?)', en: 'Save failed (no browser storage?)' },
 ];
 
-test('K5: pełne teksty ręczne (≥15 kluczy z różnych rodzin, pl i en) przez @fluent/bundle', () => {
+test('K5: full hand-typed texts (15+ keys from different families, pl and en) through @fluent/bundle', () => {
   assert.ok(CASES.length >= 15);
   for (const c of CASES) {
     assert.equal(render('pl', c.key, c.args), c.pl, `pl:${c.key}`);
@@ -93,7 +93,7 @@ test('K5: pełne teksty ręczne (≥15 kluczy z różnych rodzin, pl i en) przez
   }
 });
 
-test('K5: liczba kafli i odmiana w tekście są zgodne z liczbą (1 kafel, 5 kafli) — próg wyboru formy', () => {
+test('K5: the tile count and the word forms agree with the number (1 tile, 5 tiles) — the form-selection threshold', () => {
   assert.equal(render('pl', 'session-map-summary', { width: '3', height: '2', count: '5', countNum: 5 }), 'Silnik zwrócił mapę 3 × 2 (5 kafli).');
   assert.equal(render('en', 'session-map-summary', { width: '3', height: '2', count: '5', countNum: 5 }), 'The engine returned a 3 × 2 map (5 tiles).');
 });
