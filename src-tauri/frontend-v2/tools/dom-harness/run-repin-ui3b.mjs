@@ -724,13 +724,13 @@ try {
   for (const [g, gr] of groups) console.log(`${g.padEnd(8)} scen=${String(gr.scenes).padStart(4)} kroków=${String(gr.steps).padStart(5)} różnic=${gr.diffs}${gr.first ? ' PIERWSZA ' + gr.first : ''}`);
   const webShots = shots.filter((s) => s.side === 'web');
   let pixDiff = 0;
-  // D5 nazwy-z-kodu (T10/B2, round 2): the prebattle label from the nazwa-z-kodu entry `smpl-prebattle-bitwa-z-murem`
-  // (i18n-web-divergence.json) is listed in pix-text-divergence.mjs; the check itself is pixCountsAsDiff (tested there).
+  // Every web/port PNG pair with different bytes is observed, including the scenes listed as text divergences in
+  // pix-text-divergence.mjs (D5 nazwy-z-kodu, B2); those are matched by PIX entries of the baseline, not skipped.
   for (const ws of webShots) {
     const ps = shots.find((s) => s.side === 'port' && s.key === ws.key);
     const eq = !!ps && Buffer.compare(ws.png, ps.png) === 0;
     const div = PIX_TEXT_DIVERGENCE.get(ws.key);
-    if (pixCountsAsDiff(ws.key, eq)) {
+    if (pixCountsAsDiff(eq)) {
       pixDiff++;
       const pngPort = ps ? createHash('sha256').update(ps.png).digest('hex') : 'missing';
       observed.push({ scenario: ws.key, kind: 'PIX', part: 'png', id: sha256Hex(`${createHash('sha256').update(ws.png).digest('hex')}\u0000${pngPort}`) });

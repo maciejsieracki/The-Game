@@ -2,7 +2,7 @@
  "topic": "R-CLAUDE-D5-REPIN-UI3B-37-20261224",
  "harness": "tools/dom-harness/run-repin-ui3b.mjs (npm run harness:repin-ui3b)",
  "web": "origin/main 9b019a7d8 (git archive gra/src gra/data), Chromium 159",
- "purpose": "Baza znanych odstępstw repin-ui3b. Dopasowanie ŚCISŁE: scenariusz + rodzaj + część + id (SHA-256 PEŁNEJ treści web i port dla kroku DOM; SHA-256 obu zrzutów PNG dla PIX). Każda różnica spoza bazy = NIEOCZEKIWANA (kod 1); wpis bez różnicy = NIEAKTUALNY (kod 1). Jeden wpis = jedna różnica. Nie edytować hashy ręcznie: po świadomej zmianie portu odświeżyć przez `--dump-diffs` i ponownie sklasyfikować.",
+ "purpose": "Baza znanych odstępstw repin-ui3b. Dopasowanie ŚCISŁE: scenariusz + rodzaj + część + id (SHA-256 PEŁNEJ treści web i port dla kroku DOM; SHA-256 obu zrzutów PNG dla PIX). Każda różnica spoza bazy = NIEOCZEKIWANA (kod 1); wpis bez różnicy = NIEAKTUALNY (kod 1). Jeden wpis = jedna różnica. Nie edytować hashy ręcznie: po świadomej zmianie portu odświeżyć przez `--dump-diffs` i ponownie sklasyfikować. Ograniczenie pokrycia (nie jest różnicą, patrz RUST_START_STEP): w scenariuszach ng-* driver klika tylko `.nav .nb.next` i nigdy „Utwórz grę w silniku”, więc onStart portu nie jest wywoływany i jego parametry (w tym autoBuildEnabled) nie są porównywane; asercje pokrycia (expect) sprawdzają wyłącznie wynik weba. Mutanty N1 i N4 przeżywają z tego powodu. Domknięcie wymaga osobnego tematu (klik startu po stronie portu i ponowna klasyfikacja wpisów RUST_START_STEP).",
  "categories": {
   "NOT_IMPLEMENTED_DISABLED": {
    "desc": "Wiersz kreatora, który port świadomie blokuje (unsupportedStartSetting: auto_build_enabled, player_epoch_war, deals_end_turn_gate): strzałki `.arr` mają `disabled`, pod wierszem jest `p.v2-query-warning` (ostrzeżenie „Niedostępne w tej wersji…”). Kliknięcia scenariusza nie zmieniają wartości, więc zapis prefs i wartości startu zostają na domyślnych; w PIX przesunięcie układu pod wierszem.",
@@ -10,18 +10,23 @@
    "bug": false
   },
   "RUST_START_STEP": {
-   "desc": "Start w porcie pokazuje krok „Podsumowanie nowej gry” z przyciskiem „Utwórz grę w silniku” przed wywołaniem onStart, a web pokazuje ekran „Generowanie świata…” (gen-visual). Stąd przesunięta kolejność wpisów logu `summaryRows=` i inna treść kroków #1 i #2.",
+   "desc": "Start w porcie nie wywołuje onStart od razu i nie pokazuje ekranu „Generowanie świata…” z weba: pokazuje krok „Podsumowanie nowej gry” z przyciskiem „Utwórz grę w silniku”. Driver run-repin-ui3b.mjs tego przycisku nie klika (tylko `.nav .nb.next`), więc parametry onStart portu NIE są porównywane: to ograniczenie pokrycia (patrz purpose), a nie zgodność. Różni się ekran (gen-visual, tytuł, przycisk) i geometria `.content`.",
    "ref": "Ta sama kategoria w bazie harness:newgame (RUST_START_STEP, topic R-CLAUDE-HARNESS-NEWGAME-B-20261220); port newGameFlow.ts „Utwórz grę w silniku”",
    "bug": false
   },
   "ASYNC_QUERY_DEFAULT": {
-   "desc": "Domyślny udział lądu po zmianie typu świata: port ustawia go po asynchronicznym snapshocie zapytań Rust, a harness dostarcza zapytania synchronicznie, więc prefs zostają na poprzedniej wartości (web 20, port 50 dla typu ziemia).",
+   "desc": "NIEUSTALONA, nie zamierzone odstępstwo: po zmianie typu świata na „ziemia” web ustawia domyślny udział lądu 20, a port w prefs zapisanych po zmianie zostaje przy 50 (wpis `ng-k4-ziemia` #0 usunięty z listy wyjątków, bo przyczyna nie jest ustalona). Mechanizm wskazany przez kod: zapis prefs przy zmianie typu świata (newGameFlow.ts l.1794, markNewGamePrefsDirtyAndSave przed przeliczeniem) odbywa się PRZED przeliczeniem udziału lądu (syncAdvLandFromWorldType, l.2150 w renderSettStep; l.2536 po asynchronicznym prepare). Hipoteza niezweryfikowana: zapisany stan nie zawiera przeliczonej wartości; nie zmierzono wartości w pamięci. Do potwierdzenia w natywnym biegu (nie w harnessie). Brak wpisu na liście wyjątków: wynik czerwony do czasu ustalenia przyczyny.",
    "ref": "Ta sama kategoria w bazie harness:newgame (ASYNC_QUERY_DEFAULT, topic R-CLAUDE-HARNESS-NEWGAME-B-20261220); port newGameFlow.ts ~l.519 (komentarz o asynchronicznym snapshocie)",
    "bug": false
   },
   "PIX_DERIVED": {
    "desc": "Zrzut PNG różni się wyłącznie w obszarze wiersza ustawienia z kategorią NOT_IMPLEMENTED_DISABLED (ostrzeżenie i przesunięty układ). Zrzut w tej samej scenie ma też różnicę DOM z tą samą przyczyną. Różnica tekstowa 360×640 dla siatki prebattle nie jest tu liczona (pix-text-divergence.mjs, pozycja D5 nazwy-z-kodu).",
    "ref": "Ta sama kategoria w bazie harness:newgame (PIX_DERIVED, topic R-CLAUDE-HARNESS-NEWGAME-B-20261220)",
+   "bug": false
+  },
+  "PIX_TEXT_DIVERGENCE": {
+   "desc": "Zrzuty PNG 360×640 sceny prebattle (`smpl-prebattle-bitwa-z-murem`, węższy układ). Obejrzano zrzut siege-m7-g40-s0.08@360x640 (web vs port): podtytuł opcji „Szturm” to web „preBattle · bitwa z murem”, port „ekran przed bitwą · bitwa z murem”; reszta ekranu identyczna. DOM tych scen zgodny. Każda para o różnych bajtach jest obserwowana i przypięta SHA-256 obu PNG (wpis PIX). Zmiana któregokolwiek zrzutu = NIEOCZEKIWANA; para zrównana = NIEAKTUALNY-WPIS.",
+   "ref": "pix-text-divergence.mjs (PIX_TEXT_DIVERGENCE, pixCountsAsDiff); i18n-web-divergence.json, wpis smpl-prebattle-bitwa-z-murem",
    "bug": false
   }
  },
@@ -161,14 +166,6 @@
    "id": "2d475e641b40f6dfdcfd2622ddc30a3bec5e41cbef17e2cd62de8abbae2793ae",
    "category": "RUST_START_STEP",
    "note": "@2720629 web='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gen-visual\\\\\"><div class=\\\\\"gen-hex ocean\\\\\" style=\\\\\"animation-delay: 0s;\\\\…' | port='></div></div></div><div class=\\\\\"flow-body\\\\\"><div class=\\\\\"content\\\\\"><div class=\\\\\"gen\\\\\"><div class=\\\\\"gt\\\\\">\\\\\"Podsumowanie nowej gry\\\\\"</div><div class=\\\\\"gp\\\\\"><div class=\\\\\"pr\\\\…'"
-  },
-  {
-   "scenario": "ng-k4-ziemia",
-   "kind": "DOM",
-   "part": "#0",
-   "id": "ddd20be04d9845c659e59276222ef1b25edfda1da6cb90f3c85f614b562c8c95",
-   "category": "ASYNC_QUERY_DEFAULT",
-   "note": "@1275 web='malny\\\\\",\\\\\"wzrostLudnosciPace\\\\\":\\\\\"normalny\\\\\",\\\\\"ruchSwiataPace\\\\\":\\\\\"normalny\\\\\",\\\\\"landFractionPercent\\\\\":20,\\\\\"landFractionCustom\\\\\":false,\\\\\"cityStateDifficultyOverride\\\\\":\\\\\"norm…' | port='malny\\\\\",\\\\\"wzrostLudnosciPace\\\\\":\\\\\"normalny\\\\\",\\\\\"ruchSwiataPace\\\\\":\\\\\"normalny\\\\\",\\\\\"landFractionPercent\\\\\":50,\\\\\"landFractionCustom\\\\\":false,\\\\\"cityStateDifficultyOverride\\\\\":\\\\\"norm…'"
   },
   {
    "scenario": "ng-k4-ziemia",
@@ -321,6 +318,30 @@
    "id": "0cd8b0ef53cc4a0f80fae93a90c955e3ded4edb796e9be0cc51a72f37cf01e87",
    "category": "PIX_DERIVED",
    "note": "piksele różne w obszarze wiersza ustawienia (bbox sprawdzony na zrzutach); pochodna różnicy DOM tej samej sceny"
+  },
+  {
+   "scenario": "siege-m7-g40-s0.08@360x640",
+   "kind": "PIX",
+   "part": "png",
+   "id": "d66202790e9099ef91bf968877da886fa14b6bd1e2dde64f442d81c37d207956",
+   "category": "PIX_TEXT_DIVERGENCE",
+   "note": "web PNG sha256 50f83153f38b63f4… (port PNG: id = sha256(web-sha + port-sha)); odstępstwo tekstu smpl-prebattle-bitwa-z-murem, 360×640"
+  },
+  {
+   "scenario": "siege-m0-g0-snull@360x640",
+   "kind": "PIX",
+   "part": "png",
+   "id": "61535adc2b6a3dba65447b24c2fe25da1f9fdf401d80475555879f493eeb80ff",
+   "category": "PIX_TEXT_DIVERGENCE",
+   "note": "web PNG sha256 997c525919b2275d… (port PNG: id = sha256(web-sha + port-sha)); odstępstwo tekstu smpl-prebattle-bitwa-z-murem, 360×640"
+  },
+  {
+   "scenario": "siege-m0-g40-s0.08@360x640",
+   "kind": "PIX",
+   "part": "png",
+   "id": "beb96aa2d595754c880c2ce5ec128960d099cb4e8dc6846fdb27a9e5e0003128",
+   "category": "PIX_TEXT_DIVERGENCE",
+   "note": "web PNG sha256 f5a932f6812d21bc… (port PNG: id = sha256(web-sha + port-sha)); odstępstwo tekstu smpl-prebattle-bitwa-z-murem, 360×640"
   }
  ]
 }
