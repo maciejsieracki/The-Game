@@ -53,3 +53,23 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 ## DOPISEK DZIAŁU D5 — wpis w mapie bramek (24.12, w trakcie Final Control)
 
 CI 29d8b2d75: test K2 mapy bramek czerwony, bo po dołączeniu wip dwa nowe kroki rust-engine.yml nie miały odpowiednika w tools/bramki-przed-push.map.json. Dodane te same polecenia do bramek `engine-testy` i `engine-clippy` (plik poza allowlistą, konieczny). Przy dopisywaniu wolnego testu trzeba zmienić także te dwa wpisy; test mapy to wymusza.
+
+## DOPISEK DZIAŁU D5 — RUNDA 3 (24.12, wynik pomiaru G6 w CI)
+
+Przebieg rundy 2 dział zatrzymał po commicie Obrony f56c6f4dd (powtarzała pełne testy układu, który się zmienia).
+
+Pomiar CI (job 51593604808, commit 29d8b2d75; suma „finished in” wszystkich binarek, bez kompilacji):
+
+| | przed (2 zielone przebiegi) | po: krok główny + wolny | relief_seeds przed → po (szybkość maszyny) |
+|---|---|---|---|
+| Linux | 1220 s, 1044 s | 982 + 805 = 1787 s | 102 s, 89 s → 121 s |
+| Windows | 2088 s, 2116 s | 1048 + 838 = 1886 s | 191 s, 192 s → 145 s |
+
+Po podzieleniu przez szybkość maszyny czas rośnie o ok. 17–26% na obu systemach: G6 NIESPEŁNIONE. Przyczyna: 11 wolnych plików to 11 osobnych programów uruchamianych po kolei; plik z kilkoma długimi przypadkami zajmuje jeden lub dwa rdzenie z czterech (np. p6_d4_start_city_names 79 s przy 3 przypadkach). Przed zmianą te przypadki działały równolegle z resztą grupy.
+
+Do zrobienia:
+1. Wolne testy w jednym programie `suite_slow` (`test = false`), budowanym jak grupy (moduły `#[path]`), generowanym z `SLOW_TESTS`. Plik, który musi zostać samodzielny, zostaje osobnym wolnym celem tylko z powodem potwierdzonym próbą (np. zależność od liczby wątków, `crate::`). Sprawdź zwłaszcza p6_d4_relief_seeds, dotąd samodzielny.
+2. Kroki CI i mapa bramek wołają `--test suite_slow` (i ewentualne wyjątki), więc dopisanie wolnego testu nie zmienia już workflow ani mapy. Zaktualizuj strażnika, jego testy mutacyjne, README i instrukcję dla działów (G7).
+3. G6 zmierz lokalnie w sposób odporny na szum: ten sam zestaw wolnych testów, 11 osobnych programów wobec `suite_slow`, na przemian, co najmniej 3 pary, czas ścienny i CPU; oraz pełna suma przed/po, jedna para w tych samych warunkach. Zmierz bez innych własnych zadań w tle. Ostateczny dowód daje CI po pushu przez dział.
+4. G3: pełny przebieg obu kroków na końcowym commicie, raz, z liczbą testów. Lista testów przed = po (nazwy po mapowaniu).
+5. Zachowaj poprawki rundy 2 (f56c6f4dd). tools/bramki-przed-push.map.json i jego test są w allowliście tego tematu (decyzja działu).
