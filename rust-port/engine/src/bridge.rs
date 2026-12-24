@@ -100,6 +100,13 @@ pub enum EngineCommand {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         position: Option<PositionDto>,
     },
+    /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K1-K2): budowa ulepszenia `key` na heksie `(q, r)` (web
+    /// `applyBuildRequest`, `main.ts:16637` @ `07d2fbd72`). Wpis tej samej tury oznacza cofniecie (web toggle).
+    /// Odmowa (kwalifikacja, technologia, pula Pracy, warstwy) nie zmienia stanu.
+    BuildImprovement { key: String, q: i32, r: i32 },
+    /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K1-K2): cofniecie wpisu biezacej tury (web
+    /// `undoPendingBuildRequest`, `main.ts:16548`). Po `AdvanceTurn` wpisy sa zatwierdzone i cofniecie jest odrzucane.
+    UndoImprovement { key: String, q: i32, r: i32 },
     /// Resolve the current turn through the canonical phase queue.
     AdvanceTurn,
     /// Read the current state without emitting a state-change event.
@@ -2016,6 +2023,14 @@ impl EnginePort for CivEngineAdapter {
                 .game
                 .found_first_city(position)
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::BuildImprovement { key, q, r } => self
+                .game
+                .build_improvement(&key, q, r)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
+            EngineCommand::UndoImprovement { key, q, r } => self
+                .game
+                .undo_improvement(&key, q, r)
+                .map_err(|error| BridgeError::engine_rejected(error.to_string()))?,
             EngineCommand::AdvanceTurn => self
                 .game
                 .advance_turn()
@@ -2261,6 +2276,22 @@ impl EnginePort for MockEngineAdapter {
                     BridgeError::engine_rejected("create session before founding the first city")
                 })?;
                 game.found_first_city(position)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::BuildImprovement { key, q, r } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before building an improvement")
+                })?;
+                game.build_improvement(&key, q, r)
+                    .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
+                self.state = game.state().clone();
+            }
+            EngineCommand::UndoImprovement { key, q, r } => {
+                let game = self.game.as_mut().ok_or_else(|| {
+                    BridgeError::engine_rejected("create session before undoing an improvement")
+                })?;
+                game.undo_improvement(&key, q, r)
                     .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
                 self.state = game.state().clone();
             }
