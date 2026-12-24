@@ -13,7 +13,10 @@
 //     is an earlier step of the same job (the install step that has to pass, so
 //     a failed checkout or Rust install does not add a second, misleading error);
 //   - the condition must not contain `always()`, and neither step may set
-//     `continue-on-error`, so a red step still turns the job red.
+//     `continue-on-error`, so a red step still turns the job red;
+//   - the job itself must not set `continue-on-error: true` when it has a lint or
+//     test step. The job-level key sits outside `steps:` (before or after it),
+//     so it is searched in all lines of the job.
 //
 // Usage: node tools/rust-testy-po-lint.mjs [--root <repo dir>]
 // Exit: 0 = no violation, 1 = violation, 2 = configuration or IO error
@@ -35,6 +38,7 @@ const STEPS_KEY = /^    steps:\s*$/;
 const STEP_HEADER = /^      - /;
 const HEADER_NAME = /^ {6}- name:\s*(.*)$/;
 const STEP_KEY = /^ {8}([A-Za-z-]+):\s*(.*)$/;
+const JOB_CONTINUE_ON_ERROR = /^ {4}continue-on-error:\s*(.*)$/;
 const LINT = /\bcargo\s+(?:\+\S+\s+)?(?:fmt|clippy)\b|fmt-check/;
 const TEST = /\bcargo\s+(?:\+\S+\s+)?test\b|\bunittest\b|\bmesa-vulkan-drivers\b/;
 const SUCCESS_OR_FAILURE = /success\(\)\s*\|\|\s*failure\(\)/;
@@ -118,12 +122,22 @@ function checkTestStep(facts, ids) {
   return problems;
 }
 
+// True when a job-level `continue-on-error: true` is set. Job keys are at 4
+// spaces and sit outside parseSteps, so all lines of the job are searched.
+function jobSetsContinueOnError(jobLines) {
+  return jobLines.some((l) => {
+    const m = JOB_CONTINUE_ON_ERROR.exec(l);
+    return m !== null && unquote(m[1]) === 'true';
+  });
+}
+
 // Checks one job. Returns { guarded, violations }: guarded counts the test steps
 // that follow a lint step in this job.
 export function checkJob(job, file) {
   const violations = [];
   let guarded = 0;
   let lintSeen = false;
+  let hasLintOrTest = false;
   const ids = new Set();
   parseSteps(job.lines).forEach((stepLines, index) => {
     const facts = stepFacts(stepLines);
@@ -131,6 +145,7 @@ export function checkJob(job, file) {
     const report = (problem) => violations.push({ file, job: job.name, step: label, problem });
     const isLint = LINT.test(facts.body);
     const isTest = TEST.test(facts.body);
+    if (isLint || isTest) hasLintOrTest = true;
     if ((isLint || isTest) && facts.continueOnError) {
       report('continue-on-error would hide a red result');
     }
@@ -141,6 +156,14 @@ export function checkJob(job, file) {
     if (isLint) lintSeen = true;
     if (facts.id) ids.add(facts.id);
   });
+  if (hasLintOrTest && jobSetsContinueOnError(job.lines)) {
+    violations.push({
+      file,
+      job: job.name,
+      step: '(job)',
+      problem: 'job-level continue-on-error would hide a red result',
+    });
+  }
   return { guarded, violations };
 }
 

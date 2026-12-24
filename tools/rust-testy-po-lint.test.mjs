@@ -169,6 +169,50 @@ test('continue-on-error on a lint or test step is a violation', () => {
   assert.match(v[0].problem, /continue-on-error/);
 });
 
+test('job-level continue-on-error before steps is a violation', () => {
+  const j = job('linux', install, fmt, testStep(GUARDED));
+  const withKey = j.replace('    steps:', '    continue-on-error: true\n    steps:');
+  const v = violationsOf(workflow(withKey));
+  assert.equal(v.length, 1);
+  assert.equal(v[0].job, 'linux');
+  assert.equal(v[0].step, '(job)');
+  assert.match(v[0].problem, /job-level continue-on-error/);
+});
+
+test('job-level continue-on-error after steps is a violation too', () => {
+  const v = violationsOf(
+    workflow(job('linux', install, fmt, testStep(GUARDED), ['    continue-on-error: true'])),
+  );
+  assert.equal(v.length, 1);
+  assert.equal(v[0].step, '(job)');
+});
+
+test('job-level continue-on-error: false and a job without lint or test steps pass', () => {
+  const r = checkWorkflow(
+    workflow(job('linux', install, fmt, testStep(GUARDED), ['    continue-on-error: false'])),
+    'fixture.yml',
+  );
+  assert.deepEqual(r.violations, []);
+  const plain = checkWorkflow(
+    workflow(job('deploy', ['    continue-on-error: true'], install)),
+    'fixture.yml',
+  );
+  assert.deepEqual(plain.violations, []);
+});
+
+test('mutation: job-level continue-on-error under timeout-minutes of the linux job turns the guard red', () => {
+  const original = readFileSync(RENDERER, 'utf8');
+  const text = original.replace(
+    '    timeout-minutes: 30\n    defaults:',
+    '    timeout-minutes: 30\n    continue-on-error: true\n    defaults:',
+  );
+  assert.notEqual(text, original, 'mutation did not apply');
+  const v = violationsOf(text);
+  assert.equal(v.length, 1);
+  assert.equal(v[0].job, 'linux');
+  assert.equal(v[0].step, '(job)');
+});
+
 test('the lavapipe install is a test prerequisite and needs the condition', () => {
   const lavapipe = [
     '      - name: Install Mesa lavapipe',
