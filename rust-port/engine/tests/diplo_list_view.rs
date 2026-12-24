@@ -1,11 +1,14 @@
 //! R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: zachowanie listy dyplomacji (`diplo_list_dto`) na stanie sesji.
 //! Wartości progów i partnerów są też sprawdzone wektorami z webu w `diplo_list_web_vectors.rs`.
 
+use std::collections::BTreeSet;
+
 use civ_engine::domain::diplo_list_view::diplo_list_dto;
 use civ_engine::domain::diplomacy::{
     ActiveDeal, CivilizationPair, Relation, RelationStatus, TreatyKind,
 };
 use civ_engine::domain::playable::{PlayableGame, PlayableState};
+use civ_engine::domain::player_war_session::merge_discovered;
 use civ_engine::domain::PlayerId;
 use civ_engine::StartGameParams;
 use civ_view_model::{validate_diplo_list, KNOWN_DIPLO_LIST_GAPS};
@@ -24,10 +27,13 @@ fn pid(id: u64) -> PlayerId {
 }
 
 fn set_contacts(state: &mut PlayableState, ids: &[u64]) {
-    state.war.opaque.insert(
-        "diplomaticallyDiscoveredOwners".to_owned(),
-        serde_json::json!(ids),
-    );
+    set_contacts_for(state, HUMAN, ids);
+}
+
+/// Discovered contacts of seat `seat`, written by the save producer (`merge_discovered`, web numbering `[[humanWebId,[ids]]]`).
+fn set_contacts_for(state: &mut PlayableState, seat: u64, ids: &[u64]) {
+    let owners: BTreeSet<i64> = ids.iter().map(|&id| id as i64).collect();
+    merge_discovered(&mut state.war.opaque, seat as i64, &owners).expect("zapis odkrytych");
 }
 
 fn set_relation(
@@ -54,7 +60,7 @@ fn add_deal(state: &mut PlayableState, kind: TreatyKind, a: u64, b: u64, expires
 #[test]
 fn without_discovered_contacts_the_list_is_empty_not_everyone() {
     let state = base_state();
-    let dto = diplo_list_dto(&state, pid(HUMAN));
+    let dto = diplo_list_dto(&state, pid(HUMAN)).expect("lista");
     assert!(dto.entries.is_empty(), "no contact key: nobody is listed");
     assert_eq!(dto.viewer_owner_id, HUMAN);
     validate_diplo_list(&dto).expect("valid answer");
@@ -71,7 +77,7 @@ fn without_discovered_contacts_the_list_is_empty_not_everyone() {
 fn contacts_are_listed_in_id_order_without_the_viewer_or_unlabelled_owners() {
     let mut state = base_state();
     set_contacts(&mut state, &[9, 2, 1, 999, 3, 2]);
-    let dto = diplo_list_dto(&state, pid(HUMAN));
+    let dto = diplo_list_dto(&state, pid(HUMAN)).expect("lista");
     let ids: Vec<u64> = dto.entries.iter().map(|e| e.owner_id).collect();
     assert_eq!(
         ids,
@@ -85,7 +91,7 @@ fn contacts_are_listed_in_id_order_without_the_viewer_or_unlabelled_owners() {
 fn name_and_city_state_flag_come_from_the_owner_label() {
     let mut state = base_state();
     set_contacts(&mut state, &[2, 3]);
-    let dto = diplo_list_dto(&state, pid(HUMAN));
+    let dto = diplo_list_dto(&state, pid(HUMAN)).expect("lista");
     let civ = &dto.entries[0];
     assert_eq!(civ.name, "Grecy");
     assert!(!civ.is_city_state, "a civilization is not a city-state");
@@ -100,7 +106,7 @@ fn trust_is_rounded_and_clamped_for_the_line() {
     set_contacts(&mut state, &[2, 3]);
     set_relation(&mut state, HUMAN, 2, 44.6, 0.0, RelationStatus::Neutral);
     set_relation(&mut state, HUMAN, 3, 150.0, 0.0, RelationStatus::Neutral);
-    let dto = diplo_list_dto(&state, pid(HUMAN));
+    let dto = diplo_list_dto(&state, pid(HUMAN)).expect("lista");
     assert_eq!(dto.entries[0].zaufanie, 45);
     assert_eq!(dto.entries[1].zaufanie, 100);
 }
@@ -112,7 +118,7 @@ fn war_gives_tier_zero_and_an_alliance_deal_gives_tier_four() {
     set_relation(&mut state, HUMAN, 2, 100.0, 100.0, RelationStatus::War);
     set_relation(&mut state, HUMAN, 3, 100.0, 100.0, RelationStatus::Peace);
     add_deal(&mut state, TreatyKind::FullAlliance, HUMAN, 3, None);
-    let dto = diplo_list_dto(&state, pid(HUMAN));
+    let dto = diplo_list_dto(&state, pid(HUMAN)).expect("lista");
     assert_eq!(dto.entries[0].tier, 0, "war is tier 0");
     assert_eq!(dto.entries[1].tier, 4, "active alliance is tier 4");
 }
@@ -122,7 +128,7 @@ fn high_score_without_alliance_deal_shows_tier_three() {
     let mut state = base_state();
     set_contacts(&mut state, &[2]);
     set_relation(&mut state, HUMAN, 2, 100.0, 100.0, RelationStatus::Peace);
-    let dto = diplo_list_dto(&state, pid(HUMAN));
+    let dto = diplo_list_dto(&state, pid(HUMAN)).expect("lista");
     assert_eq!(
         dto.entries[0].tier, 3,
         "score >= 130 without a deal is shown as 3 (web relationTierDisplay)"
@@ -138,7 +144,7 @@ fn treaty_kinds_are_the_active_deals_between_viewer_and_owner() {
     add_deal(&mut state, TreatyKind::FullAlliance, HUMAN, 2, Some(1));
     add_deal(&mut state, TreatyKind::TradeRoute, 2, 3, None);
     state.turn = 5;
-    let dto = diplo_list_dto(&state, pid(HUMAN));
+    let dto = diplo_list_dto(&state, pid(HUMAN)).expect("lista");
     assert_eq!(
         dto.entries[0].treaty_kinds,
         vec!["pakt_nieagresji".to_owned(), "umowa_wymiany".to_owned()],
@@ -153,7 +159,7 @@ fn war_partners_are_visible_ones_only() {
     set_contacts(&mut state, &[2, 3]);
     set_relation(&mut state, 2, 3, 0.0, 0.0, RelationStatus::War);
     set_relation(&mut state, 2, 9, 0.0, 0.0, RelationStatus::War);
-    let dto = diplo_list_dto(&state, pid(HUMAN));
+    let dto = diplo_list_dto(&state, pid(HUMAN)).expect("lista");
     assert_eq!(
         dto.entries[0].war_partner_ids,
         vec![3],
@@ -165,13 +171,14 @@ fn war_partners_are_visible_ones_only() {
 fn the_viewer_appears_as_a_partner_and_the_perspective_changes_with_the_seat() {
     let mut state = base_state();
     set_contacts(&mut state, &[2, 3]);
+    set_contacts_for(&mut state, 2, &[2, 3]);
     set_relation(&mut state, HUMAN, 2, 0.0, 0.0, RelationStatus::War);
 
-    let from_one = diplo_list_dto(&state, pid(HUMAN));
+    let from_one = diplo_list_dto(&state, pid(HUMAN)).expect("lista");
     assert_eq!(from_one.entries.len(), 2);
     assert_eq!(from_one.entries[0].war_partner_ids, vec![HUMAN]);
 
-    let from_two = diplo_list_dto(&state, pid(2));
+    let from_two = diplo_list_dto(&state, pid(2)).expect("lista");
     assert_eq!(from_two.viewer_owner_id, 2);
     let ids: Vec<u64> = from_two.entries.iter().map(|e| e.owner_id).collect();
     assert_eq!(ids, vec![3], "seat 2 is not listed to itself");
@@ -185,7 +192,7 @@ fn the_viewer_appears_as_a_partner_and_the_perspective_changes_with_the_seat() {
 fn population_and_army_are_sums_of_the_owners_cities_and_units() {
     let mut state = base_state();
     set_contacts(&mut state, &[2]);
-    let dto = diplo_list_dto(&state, pid(HUMAN));
+    let dto = diplo_list_dto(&state, pid(HUMAN)).expect("lista");
     let expected_population: u64 = state
         .cities
         .iter()
@@ -203,6 +210,6 @@ fn building_the_list_does_not_change_the_state() {
     set_contacts(&mut state, &[2, 3]);
     set_relation(&mut state, HUMAN, 2, 10.0, 10.0, RelationStatus::Peace);
     let before = state.clone();
-    let _ = diplo_list_dto(&state, pid(HUMAN));
+    let _ = diplo_list_dto(&state, pid(HUMAN)).expect("lista");
     assert_eq!(state, before);
 }

@@ -13,13 +13,14 @@ use civ_engine::domain::diplomacy::{
     TreatyKind,
 };
 use civ_engine::domain::playable::PlayableGame;
+use civ_engine::domain::player_war_session::merge_discovered;
 use civ_engine::domain::terrain::city_founding::p6_6b::display_names::{
     is_owner_cluster_city_state, OwnerCityRef, OwnerCityStateOpts,
 };
 use civ_engine::domain::PlayerId;
 use civ_engine::StartGameParams;
 use civ_view_model::KNOWN_DIPLO_LIST_GAPS;
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 /// Przypadek progu: `(status webowy, zaufanie, respekt, czy aktywny sojusz, tier z webu)`.
 const WEB_TIERS: &[(&str, f64, f64, bool, u8)] = &[
@@ -974,11 +975,9 @@ fn zaufanie_rounding_matches_the_web_on_every_vector() {
 fn partner_lists_match_the_web_on_every_vector() {
     for case in WEB_PARTNERS {
         let mut state = base_state();
-        let contacts: Vec<u64> = case.visible.iter().map(|w| port_id(*w)).collect();
-        state.war.opaque.insert(
-            "diplomaticallyDiscoveredOwners".to_owned(),
-            serde_json::json!(contacts),
-        );
+        // Discovered contacts of the player seat, written by the save producer (web numbering `[[0,[ids]]]`, per seat).
+        let contacts: BTreeSet<i64> = case.visible.iter().map(|w| port_id(*w) as i64).collect();
+        merge_discovered(&mut state.war.opaque, VIEWER as i64, &contacts).expect("zapis odkrytych");
         state.turn = 1;
         for &(a, b, status) in case.relations {
             let pair = CivilizationPair::new(PlayerId::new(port_id(a)), PlayerId::new(port_id(b)));
@@ -996,7 +995,7 @@ fn partner_lists_match_the_web_on_every_vector() {
                 None,
             ));
         }
-        let dto = diplo_list_dto(&state, PlayerId::new(VIEWER));
+        let dto = diplo_list_dto(&state, PlayerId::new(VIEWER)).expect("lista");
         let entry = dto
             .entries
             .iter()

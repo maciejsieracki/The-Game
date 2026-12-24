@@ -3,10 +3,12 @@
 //! `gra/src/game/diplomacy-pair-summary.ts`; poziom `relationTierDisplay`, `gra/src/game/diplomacy.ts:1550`).
 //!
 //! Reguły odczytu, odpowiednik webowych:
-//! * kontakt: tylko właściciele z klucza `diplomaticallyDiscoveredOwners` w `war.opaque` (web `getDiplomaticContacts`).
-//!   Brak klucza = pusta lista. Port nie odkrywa kontaktów sam (zob. [`GAP_KONTAKTY`]);
-//!   web trzyma zbiór per człowiek (`main.ts:10024`, `main.ts:10058`), a port czyta jeden zbiór dla każdego fotela.
-//!   Przy drugim fotelu człowieka lista pokazałaby kontakty pierwszego (luka latentna, [`GAP_KONTAKTY`]);
+//! * contact: only owners DISCOVERED by the viewer seat (web `getDiplomaticContacts(ME())` =
+//!   `diplomaticallyDiscoveredOwnersSet`, `main.ts:22523-22524`; list `buildPlayerDiploRelations`, `main.ts:8321`).
+//!   Read from the save by [`read_discovered`] (web numbering, per seat like `diplomaticallyDiscoveredOwnersByHuman`,
+//!   `main.ts:10024`). No entry for the seat means an empty list. A malformed save entry is an error
+//!   ([`diplo_list_dto`] returns `Err`), not a silent empty list. The formal contact (`diplomaticContactEstablished`,
+//!   `read_established`) does NOT change the list: web does not read it in `buildPlayerDiploRelations`;
 //! * aktywny właściciel (web `isActiveDiploOwner`): nie fotel; zarejestrowany w planie startu (web `aiOwnerCivMap`) albo
 //!   z miastem lub jednostką. Brak zbioru `eliminatedOwners` jest luką ([`GAP_ELIMINACJA`]). Nazwa z cache
 //!   `owner_labels` (web `ownerDiploLabel`), bez niej właściciel jest pominięty
@@ -22,7 +24,6 @@
 //!
 //! Wartości liczy silnik, teksty linii formatuje front. Pole, którego stan nie niesie, jest w `gaps` i nie w JSON.
 
-use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 use civ_view_model::{DiploListDto, DiploListEntryDto, KNOWN_DIPLO_LIST_GAPS};
@@ -33,16 +34,17 @@ use crate::domain::diplomacy::{
     TreatyKind,
 };
 use crate::domain::playable::PlayableState;
+use crate::domain::player_war_session::read_discovered;
 use crate::domain::PlayerId;
 
-/// Klucz `war.opaque` z odkrytymi kontaktami (web `diplomaticallyDiscoveredOwners`).
-const CONTACTS_KEY: &str = "diplomaticallyDiscoveredOwners";
-
 /// Odpowiedź `GetDiploList` dla fotela `viewer` przy stanie `state`. Czysta funkcja: nie zmienia stanu.
-#[must_use]
-pub fn diplo_list_dto(state: &PlayableState, viewer: PlayerId) -> DiploListDto {
+///
+/// # Errors
+///
+/// A malformed contacts entry (`diplomaticallyDiscoveredOwners`) returns `Err` that names the key; there is no silent zero.
+pub fn diplo_list_dto(state: &PlayableState, viewer: PlayerId) -> Result<DiploListDto, String> {
     let params = DiplomacyParams::default();
-    let contacts = contacts_of(state);
+    let contacts = contacts_of(state, viewer)?;
     let gaps: Vec<String> = KNOWN_DIPLO_LIST_GAPS
         .iter()
         .map(|g| (*g).to_owned())
@@ -77,28 +79,26 @@ pub fn diplo_list_dto(state: &PlayableState, viewer: PlayerId) -> DiploListDto {
         };
         entries.push(entry);
     }
-    DiploListDto {
+    Ok(DiploListDto {
         viewer_owner_id: viewer.get(),
         entries,
         gaps,
-    }
+    })
 }
 
-/// Kontakty z `war.opaque`, bez fotela i bez duplikatów, rosnąco (web `getDiplomaticContacts` jako zbiór).
-fn contacts_of(state: &PlayableState) -> Vec<PlayerId> {
-    let ids: BTreeSet<u64> = state
-        .war
-        .opaque
-        .get(CONTACTS_KEY)
-        .and_then(|v| v.as_array())
-        .map(|a| {
-            a.iter()
-                .filter_map(|v| v.as_i64())
-                .filter_map(|v| u64::try_from(v).ok())
-                .collect()
+/// Contacts discovered by the seat `viewer` (`diplomaticallyDiscoveredOwners`, read per seat), without the seat
+/// itself and without duplicates, ascending. Ids from the save are already in port numbering (`read_discovered`
+/// converts web to Rust).
+fn contacts_of(state: &PlayableState, viewer: PlayerId) -> Result<Vec<PlayerId>, String> {
+    let seen = read_discovered(&state.war.opaque, viewer.get() as i64)?;
+    seen.into_iter()
+        .filter(|&id| id != viewer.get() as i64)
+        .map(|id| {
+            u64::try_from(id)
+                .map(PlayerId::new)
+                .map_err(|_| format!("diplomaticallyDiscoveredOwners: id {id} poza zakresem"))
         })
-        .unwrap_or_default();
-    ids.into_iter().map(PlayerId::new).collect()
+        .collect()
 }
 
 /// Web `isActiveDiploOwner` bez `isMe`, barbarzyńców i zbioru `eliminatedOwners` (zob. [`GAP_ELIMINACJA`]).

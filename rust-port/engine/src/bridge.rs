@@ -1272,11 +1272,13 @@ fn turn_events_for_state(state: &EngineState) -> Result<TurnEventsDto, BridgeErr
 /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: answer of [`EngineCommand::GetDiploList`] for the ACTIVE seat
 /// (web `buildPlayerDiploListEntries`, `main.ts:8365`). The list is built by the engine
 /// (`civ_engine::domain::diplo_list_view::diplo_list_dto`); the answer is checked by `validate_diplo_list` before it leaves.
+/// A malformed contacts entry in the save (`diplomaticallyDiscoveredOwners`) is a named internal error, not an empty list.
 fn diplo_list_for_state(
     state: &EngineState,
     viewer: civ_engine::domain::PlayerId,
 ) -> Result<DiploListDto, BridgeError> {
-    let dto = civ_engine::domain::diplo_list_view::diplo_list_dto(state, viewer);
+    let dto = civ_engine::domain::diplo_list_view::diplo_list_dto(state, viewer)
+        .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e}")))?;
     civ_view_model::validate_diplo_list(&dto)
         .map_err(|e| BridgeError::internal(format!("get_diplo_list: {e:?}")))?;
     Ok(dto)
@@ -3555,15 +3557,18 @@ mod city_panel_bridge_tests {
     }
 
     /// R-CLAUDE-R3D-D3-DYPLOMACJA-LISTA-DTO-20261224: `GetDiploList` is read-only: no event, the state is unchanged,
-    /// the answer carries the diplomacy list and all twelve gaps (`turnEvents` stays absent).
+    /// the answer carries the diplomacy list and all eleven gaps (`turnEvents` stays absent).
     #[test]
     fn handle_answers_the_diplo_list_read_only() {
         let adapter = CivEngineAdapter::with_fixture_map();
         let mut state = adapter.state().clone();
-        state.war.opaque.insert(
-            "diplomaticallyDiscoveredOwners".to_owned(),
-            serde_json::json!([2]),
-        );
+        // Discovered owner 2 (port) = web 1; the player seat = web 0: stored in web shape `[[0,[1]]]`.
+        civ_engine::domain::player_war_session::merge_discovered(
+            &mut state.war.opaque,
+            1,
+            &std::collections::BTreeSet::from([2_i64]),
+        )
+        .expect("seat 1 contacts");
         let mut bridge =
             EngineBridge::new(CivEngineAdapter::from_game(PlayableGame::from_state(state)));
         let before = bridge.adapter().state().clone();
@@ -3578,7 +3583,7 @@ mod city_panel_bridge_tests {
         );
         assert_eq!(
             list.gaps.len(),
-            12,
+            11,
             "every source the state does not carry is named"
         );
         assert!(dispatch.events.is_empty(), "read-only: no StateChanged");
@@ -3596,10 +3601,15 @@ mod city_panel_bridge_tests {
             .expect("start")
             .state()
             .clone();
-        state.war.opaque.insert(
-            "diplomaticallyDiscoveredOwners".to_owned(),
-            serde_json::json!([2, 3]),
-        );
+        // Discovered contacts per seat (web-shaped save): seats 1 and 2 both see owners 2 and 3, as the former shared set did.
+        for seat in [1_i64, 2] {
+            civ_engine::domain::player_war_session::merge_discovered(
+                &mut state.war.opaque,
+                seat,
+                &std::collections::BTreeSet::from([2_i64, 3]),
+            )
+            .expect("seat contacts");
+        }
         for (a, b) in [(1, 3), (2, 3)] {
             state.war.diplomacy.set_relation(
                 civ_engine::domain::diplomacy::CivilizationPair::new(

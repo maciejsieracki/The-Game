@@ -30,7 +30,6 @@ const {
   diploListEntries,
   DIPLO_TREATY_KINDS,
   formatDiploCivListLines,
-  GAP_KONTAKTY,
   KNOWN_DIPLO_LIST_GAPS,
   lineInputFromEntry,
   treatyDisplayLabel,
@@ -41,10 +40,9 @@ const { tierLabel } = PANEL;
 
 /**
  * Odpowiedź mostu w kształcie `BridgeResponse.diploList` (camelCase), taka jak daje Rust dla dwóch cywilizacji
- * i miasta-państwa. Wszystkie 12 luk w kolejności `KNOWN_DIPLO_LIST_GAPS`.
+ * and a city-state. All 11 gaps in the order of `KNOWN_DIPLO_LIST_GAPS` (the contacts gap is gone: contacts come from the save).
  */
 const RUST_GAPS = [
-  'kontaktyDyplomatyczne',
   'respektKierunkowy',
   'etykietaKultury',
   'etykietaEpoki',
@@ -129,10 +127,10 @@ test('decodeDiploListResponse przyjmuje poprawną odpowiedź i zwraca wpisy bez 
   assert.deepEqual(decoded.gaps, KNOWN_DIPLO_LIST_GAPS);
 });
 
-test('decodeDiploListResponse przyjmuje pustą listę z pełnym zestawem luk (brak kontaktów)', () => {
+test('decodeDiploListResponse accepts an empty list without a contacts gap (no discovered contacts)', () => {
   const decoded = decodeDiploListResponse(response(validList({ entries: [] })));
   assert.deepEqual(decoded.entries, []);
-  assert.ok(decoded.gaps.includes(GAP_KONTAKTY), 'pusta lista nie jest dowodem braku kontaktów');
+  assert.ok(!decoded.gaps.includes('kontaktyDyplomatyczne'), 'the engine reads contacts from the save, they are not a gap');
 });
 
 test('decodeDiploListResponse odrzuca odpowiedź bez pola diploList', () => {
