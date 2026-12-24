@@ -113,19 +113,22 @@ pub enum BattleKey {
 }
 
 impl BattleKey {
-    /// The key of `input`. V is also read from the physical key.
-    #[must_use]
-    pub fn of(input: &WindowInput) -> Option<Self> {
-        let WindowInput::BattleKey { key, code } = input else {
-            return None;
+    /// What `input` does. V is also read from the physical key, so a key there
+    /// that types `p` (Neo) changes the speed and pauses: each web listener
+    /// decides for itself.
+    pub fn of(input: &WindowInput) -> impl Iterator<Item = Self> {
+        let (key, code) = match input {
+            WindowInput::BattleKey { key, code } => (key.as_str(), code.as_str()),
+            _ => ("", ""),
         };
-        match key.as_str() {
-            "v" | "V" => Some(Self::Speed),
-            "h" | "H" => Some(Self::Bars),
-            "p" | "P" => Some(Self::Pause),
-            _ if code == "KeyV" => Some(Self::Speed),
-            _ => None,
-        }
+        let speed = code == "KeyV" || matches!(key, "v" | "V");
+        [
+            speed.then_some(Self::Speed),
+            matches!(key, "h" | "H").then_some(Self::Bars),
+            matches!(key, "p" | "P").then_some(Self::Pause),
+        ]
+        .into_iter()
+        .flatten()
     }
 }
 
