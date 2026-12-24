@@ -94,7 +94,7 @@ const ROWS = [
   { key: 'ttvw-rate-tur-przy-rate2', args: (n) => ({ rate: d(n), rateNum: n, rate2: '3' }),
     pl: ['≈ 0 tur przy 3 PN/turę', '≈ 1 tura przy 3 PN/turę', '≈ 2 tury przy 3 PN/turę', '≈ 5 tur przy 3 PN/turę', '≈ 12 tur przy 3 PN/turę',
       '≈ 21 tur przy 3 PN/turę', '≈ 22 tury przy 3 PN/turę', '≈ 25 tur przy 3 PN/turę', '≈ 1.5 tury przy 3 PN/turę'],
-    en: ['≈ 1 turn at 3 PN/turn', '≈ 2 turns at 3 PN/turn'] },
+    en: ['≈ 1 turn at 3 SP/turn', '≈ 2 turns at 3 SP/turn'] },
   { key: 'k06b-garnizon-odfortyfikuj-wszystkie-hiddenc', args: (n) => ({ hiddenCount: d(n), hiddenCountNum: n }),
     pl: ['Odfortyfikuj wszystkie 0 jednostek — zostają na heksie miasta', 'Odfortyfikuj wszystkie 1 jednostkę — zostają na heksie miasta',
       'Odfortyfikuj wszystkie 2 jednostki — zostają na heksie miasta', 'Odfortyfikuj wszystkie 5 jednostek — zostają na heksie miasta',

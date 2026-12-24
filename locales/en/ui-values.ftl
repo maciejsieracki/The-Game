@@ -49,3 +49,6 @@ val-city-many = cities
 val-resource-one = resource
 val-resource-few = resources
 val-resource-many = resources
+val-building-one = building
+val-building-few = buildings
+val-building-many = buildings

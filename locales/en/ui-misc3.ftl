@@ -9,7 +9,7 @@ bhte-lucznicy = Archers
 
 # src/ui/scienceHubHud.ts
 shhd-pn-t = SP/t
-shhd-pn = PN
+shhd-pn = SP
 shhd-zablokowany = locked
 
 # src/ui/unitRecruitCard.ts

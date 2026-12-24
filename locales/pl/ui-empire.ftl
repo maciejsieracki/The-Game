@@ -54,7 +54,6 @@ edpl-koszty-przewyzszaja-wplywy = koszty przewyższają wpływy.
 edpl-przy-zerze-utrzymanie-budynkow = Przy zerze utrzymanie budynków przestaje być pokrywane.
 edpl-handel-handel = +{ $handel } handel
 edpl-bez-handlu = bez handlu
-edpl-budynki = budynki
 edpl-wplywy-ture = WPŁYWY / TURĘ
 edpl-koszty-ture = KOSZTY / TURĘ
 edpl-skarbiec-imperium-bilans-ture-2 = SKARBIEC IMPERIUM — BILANS / TURĘ

@@ -216,8 +216,8 @@ k06a-fundament-porzadek = Order:
 
 # src/ui/cityPanel/k06b-garnizon.ts
 k06b-garnizon-garnizon-pusty-kliknij-aby = Garrison empty — click to see details
-k06b-garnizon-garnizon-count-jedn-w = Garrison — { $count } units in the city — click to see the list
-k06b-garnizon-garnizon-count-jedn-w-2 = Garrison — { $count } units in the city · click to see the list
+k06b-garnizon-garnizon-count-jedn-w = Garrison — units in the city: { $count } — click to see the list
+k06b-garnizon-garnizon-count-jedn-w-2 = Garrison — units in the city: { $count } · click to see the list
 k06b-garnizon-garnizon = Garrison
 k06b-garnizon-garnizon-szczegoly = Garrison — details
 k06b-garnizon-zamknij-szczegoly-garnizonu = Close garrison details
@@ -288,7 +288,7 @@ k06b-garnizon-posortuj-malejaco-po-score = Sort by score descending; tie → clo
 k06b-garnizon-wez-top-n-pol = Take the top N tiles, where N = population ({ $population } 👤).
 k06b-garnizon-centrum-miasta-daje-plony = The city centre gives yields without a worker (like Civ V).
 k06b-garnizon-tryb-reczny = Manual mode
-k06b-garnizon-klik-ppm-przypisuje-pracownika = Click +👤 / right-click −👤 assigns a worker on a hex.
+k06b-garnizon-klik-ppm-przypisuje-pracownika = Click +👤 / right-click −👤 assigns a worker to a hex.
 k06b-garnizon-max-populacja-nadmiarowe-klikn = Max 👤 = population; extra clicks are ignored.
 k06b-garnizon-przywroc-auto-kopiuje-biezacy = “↩ Restore auto” copies the current auto assignment and returns to the profile.
 k06b-garnizon-sterowanie = Controls
