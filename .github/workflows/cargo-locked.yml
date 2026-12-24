@@ -46,3 +46,10 @@ jobs:
 
       - name: Guard on repository
         run: node tools/cargo-locked-check.mjs
+
+      # Cache rules of the cargo dependency cache (keys, push-only saves, prune first).
+      - name: CI cache guard self-test
+        run: node --test tools/ci-cache-guard.test.mjs
+
+      - name: CI cache guard on repository
+        run: node tools/ci-cache-guard.mjs

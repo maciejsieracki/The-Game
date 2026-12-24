@@ -70,6 +70,21 @@ jobs:
         with:
           components: rustfmt, clippy
 
+      # Cargo cache: dependencies and registry only (see rust-lint.yml, job src-tauri).
+      - name: Rust version for the cargo cache key
+        id: rustc
+        run: echo "version=$(rustc -V | tr ' ()' '___')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore cargo cache (dependencies only)
+        id: cargo-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            rust-port/renderer/target
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.rustc.outputs.version }}-${{ hashFiles('rust-port/renderer/Cargo.lock') }}
+
       - name: Format check
         run: cargo fmt --all -- --check
 
@@ -95,6 +110,23 @@ jobs:
             echo "::error::gpu tests skipped: no wgpu adapter (lavapipe missing)"
             exit 1
           fi
+
+      - name: Prune own crates before saving the cargo cache
+        id: prune
+        if: success() && github.event_name == 'push' && steps.cargo-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: bash ../../.github/scripts/ci-cargo-cache-prune.sh Cargo.toml
+
+      - name: Save cargo cache (push only, after pruning, cache miss only)
+        if: success() && github.event_name == 'push' && steps.cargo-cache.outputs.cache-hit != 'true' && steps.prune.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            rust-port/renderer/target
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.rustc.outputs.version }}-${{ hashFiles('rust-port/renderer/Cargo.lock') }}
 
   msrv:
     name: MSRV 1.88 build and tests (feature gpu)
