@@ -232,7 +232,7 @@ test('a game that fails to start leaves no choice, also after a click on its map
   assert.equal(dialog(), null);
   rust.refuse = 'render_session';
   show();
-  await until('error screen', () => $('#app > h1')?.textContent.includes('potwierdz'));
+  await until('error screen', () => $('#app > .civ-newgame-error'));
   rust.refuse = null;
   assert.deepEqual((await effect(clickMap)).answers, [closedAnswer(false)], 'after the failure');
   assert.deepEqual([dialog(), rust.open], [null, 0]);
