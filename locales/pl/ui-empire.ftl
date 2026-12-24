@@ -54,6 +54,8 @@ edpl-koszty-przewyzszaja-wplywy = koszty przewyższają wpływy.
 edpl-przy-zerze-utrzymanie-budynkow = Przy zerze utrzymanie budynków przestaje być pokrywane.
 edpl-handel-handel = +{ $handel } { $handelNum ->
     [one] handel
+    [few] handlu
+    [many] handlu
    *[other] handlu
     }
 edpl-bez-handlu = bez handlu

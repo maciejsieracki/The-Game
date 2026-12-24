@@ -52,7 +52,10 @@ edpl-koszty = − costs
 edpl-skarbiec-sie-wyczerpuje = The treasury is running out
 edpl-koszty-przewyzszaja-wplywy = costs exceed income.
 edpl-przy-zerze-utrzymanie-budynkow = At zero, building upkeep is no longer covered.
-edpl-handel-handel = +{ $handel } from trade
+edpl-handel-handel = +{ $handel } { $handelNum ->
+    [one] from trade
+   *[other] from trade
+    }
 edpl-bez-handlu = no trade
 edpl-budynki-licznik = { $count } { $countNum ->
     [one] building
