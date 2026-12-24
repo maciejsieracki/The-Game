@@ -936,16 +936,16 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "06337d43b89f4f9663c0397a308e123445e36eb7f9cb56d8352e0640bb3427cd",
-      "bytes": 137476,
+      "sha256": "d1690e5aab2609d0f59e5aed286a7559a016629462a593a9f1d3f64b64ca2535",
+      "bytes": 137897,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
       "web86Sha256": "dd158388a047fd573919bfe17c08feee06e762008c1320da40fd039c7cf7c4ae",
       "portBase": "dde5e90348c6d85d5530888bac4f68c939689c6c",
       "portBaseSha256": "98441768e3fc000c6951078596288e157682b8931b2464665246667da28db74c",
-      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba R-CLAUDE-D5-I18N-MANIFEST-2-20261223: newGameFlow.ts ma znacznik nakładki (// i18n-overlay): sha256/bytes = postać odwrócona (pinnedBytes, t() → tekst PL z locales/pl); onlyPort przeliczony po odwróceniu (N1 r5 (obrona r1): 620 linii netto = 630 wpisów (467 onlyPort + 163 odziedziczone) minus 2×5 par +/− o tej samej treści; metoda: dla każdej treści wpisu pary = min(liczba „+”, liczba „−”), netto = wpisy − 2×pary; wartość 697 z manifestu bazowego nie była bramkowana i nie jest tu używana); onlyPortCount jawny. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r2 (K3): onlyPortKlasa — klasa dla każdej z 467 linii onlyPort (ta sama kolejność); onlyPortUzasadnienia — konkretny powód dla każdej użytej klasy; klasy RZ-* to kandydaci do rejestru (ustalenia FC 1 i 2).",
-      "onlyPortCount": 467,
+      "note": "port DOM P5.7 r2/UI-2-F; UI-3-B: ustawienie auto_build_enabled + NewGameParams.autoBuildEnabled (wiersz z StaticCatalogDto.uiParams; dane Rust = P6, ZAŁOŻENIE U3B-Z4); R-CLAUDE-BUILD-PORZADKI-B-20261220: onlyPort = adaptacje portu po 9b4c95329 (CIV3-08 ścieżka Start Rust: async prepare/retry/Wróć, hot-seat niedostępny w kontrakcie Rust, dane katalogu z newGameQueries; CIV1-A/B: el() z typami przycisków, textContent/escHtml dla danych z Rust) — nie zmiana weba ; R-CLAUDE-KOLORHEX-B-20261220: walidacja kolorHex przez ./kolorHex (safeKolorHex) ; R-CLAUDE-I18N-TEKSTY-UI-A-20261222: onlyPort/onlyWeb = teksty kreatora przez t() i locales/*/newgame.ftl (PL dosłownie jak w webie; dane uiParams tłumaczone tylko przy wyświetlaniu, data.ftl) — nie zmiana weba R-CLAUDE-D5-I18N-MANIFEST-2-20261223: newGameFlow.ts ma znacznik nakładki (// i18n-overlay): sha256/bytes = postać odwrócona (pinnedBytes, t() → tekst PL z locales/pl); onlyPort przeliczony po odwróceniu (N1 r5 (obrona r1): 620 linii netto = 630 wpisów (467 onlyPort + 163 odziedziczone) minus 2×5 par +/− o tej samej treści; metoda: dla każdej treści wpisu pary = min(liczba „+”, liczba „−”), netto = wpisy − 2×pary; wartość 697 z manifestu bazowego nie była bramkowana i nie jest tu używana); onlyPortCount jawny. R-CLAUDE-D5-I18N-MANIFEST-2-20261223 r2 (K3): onlyPortKlasa — klasa dla każdej z 467 linii onlyPort (ta sama kolejność); onlyPortUzasadnienia — konkretny powód dla każdej użytej klasy; klasy RZ-* to kandydaci do rejestru (ustalenia FC 1 i 2). R-CLAUDE-D5-REPIN-UI3B-37-20261224 r2 (K4): ponowny zapis prefs po przeliczeniu udziału lądu w zmianie typu świata (9 linii onlyPort: ADAPT-zapis-prefs-po-sync 5, KOMENT 2, STRUKT 2); sha256/bytes po pinnedBytes.",
+      "onlyPortCount": 476,
       "onlyPort": [
         [
           "+",
@@ -2814,6 +2814,42 @@
         [
           "+",
           "  startSubmitted = false;"
+        ],
+        [
+          "+",
+          ""
+        ],
+        [
+          "+",
+          "  }"
+        ],
+        [
+          "+",
+          "// Set by a world-type change until the new land share is resolved. The prefs saved at the click still hold the"
+        ],
+        [
+          "+",
+          "// previous world type's share, so the next sync writes the resolved value to the prefs once more."
+        ],
+        [
+          "+",
+          "let landFractionPrefsResavePending = false;"
+        ],
+        [
+          "+",
+          "  if (landFractionPrefsResavePending) {"
+        ],
+        [
+          "+",
+          "    landFractionPrefsResavePending = false;"
+        ],
+        [
+          "+",
+          "    markNewGamePrefsDirtyAndSave();"
+        ],
+        [
+          "+",
+          "  landFractionPrefsResavePending = true;"
         ]
       ],
       "onlyPortKlasa": [
@@ -3283,7 +3319,16 @@
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
         "DOM-adapt-konstrukcja",
-        "DTO-dane-odczyt"
+        "DTO-dane-odczyt",
+        "STRUKT-nawiasy-puste",
+        "STRUKT-nawiasy-puste",
+        "KOMENT-komentarze",
+        "KOMENT-komentarze",
+        "ADAPT-zapis-prefs-po-sync",
+        "ADAPT-zapis-prefs-po-sync",
+        "ADAPT-zapis-prefs-po-sync",
+        "ADAPT-zapis-prefs-po-sync",
+        "ADAPT-zapis-prefs-po-sync"
       ],
       "onlyPortUzasadnienia": {
         "ADAPT-async-blad-ui": "Reguła przypisania klasy ADAPT-async-blad-ui (reguła z rundy 1, bez zmiany): NOWY EKRAN BŁĘDU (port-only): błąd odczytu danych z Rust (load(), gałąź catch @2544-2562): tekst błędu, przycisk „Ponów odczyt danych” (ponowne render()) i „Wróć” (cancelNewGameFlow). Web nie czyta danych zewnętrznych, więc nie ma tego stanu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
@@ -3302,7 +3347,7 @@
         "KLUCZE-ng-klucze": "Reguła przypisania klasy KLUCZE-ng-klucze (reguła z rundy 1, bez zmiany): klucze ng-* w tablicach i mapach, tłumaczone przy rysowaniu (t(klucz) z pętli lub Record). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "KOMENT-komentarze": "Reguła przypisania klasy KOMENT-komentarze (reguła z rundy 1, bez zmiany): komentarze JSDoc, komentarze adaptacji i notatki DTO. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "KONTRAKT-rust-start": "Reguła przypisania klasy KONTRAKT-rust-start (reguła z rundy 1, bez zmiany): ZAMIERZONA ADAPTACJA KONTRAKTU RUST (udokumentowana komentarzami w porcie): podgląd startu niedostępny (pole konfiguracji previewAvailable: port @551, użycie @1285, @2259, @2433; web NewGameFlowConfig @499-507 nie ma tego pola, grep 0 trafień w @9b019a7d8; podgląd buduje port currentStartPreview @1283 i buildParams @2230); hot-seat niedostępny (pole konfiguracji hotSeatSupported: port @553, użycie @2194-2198; web @499-507 nie ma pola); ustawienia nieobecne w StartGameParams (deals_end_turn_gate, player_epoch_war, auto_build_enabled: unsupportedStartSetting @1810-1826, wyłączone w UI); przycisk startu z onStart async i blokadą podwójnego wysłania (port @2447-2455; web @2306 `if (cfg) cfg.onStart(p);` ↔ port @2454 `void cfg.onStart(p);`). Różnica UI względem weba jest zamierzona; wpisać do rejestru jako znane różnice kontraktu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
-        "RZ-kolejnosc-zapisu-prefs": "Reguła przypisania klasy RZ-kolejnosc-zapisu-prefs (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA (kolejność zapisu; stan w pamięci po load() zgodny): web resetAdvLandOnWorldTypeChange (@469-473) ustawia landFractionPercent od razu, port tylko landFractionCustom=false, a wartość przychodzi po snapshot Rust w load(). Handler zmiany typu świata zapisuje prefs przed renderem, więc zapisany landFractionPercent może być nieaktualny (zależy od serializacji advOpts, niepotwierdzone). Web epoch click (@1619-1620) koryguje selCiv przed markNewGamePrefsDirtyAndSave; port (epoch click @1719-1721) zapisuje selCiv przed korektą. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "RZ-kolejnosc-zapisu-prefs": "Reguła przypisania klasy RZ-kolejnosc-zapisu-prefs (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA (kolejność zapisu; stan w pamięci po load() zgodny): web resetAdvLandOnWorldTypeChange (@469-473) ustawia landFractionPercent od razu, port tylko landFractionCustom=false, a wartość przychodzi po snapshot Rust w load(). Handler zmiany typu świata zapisuje prefs przed renderem, więc zapisany landFractionPercent może być nieaktualny (zależy od serializacji advOpts, niepotwierdzone). Web epoch click (@1619-1620) koryguje selCiv przed markNewGamePrefsDirtyAndSave; port (epoch click @1719-1721) zapisuje selCiv przed korektą. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort). Stan po rundzie 2 (R-CLAUDE-D5-REPIN-UI3B-37-20261224): hipoteza „niepotwierdzone” sprawdzona pomiarem (log przy saveNewGamePrefs w kopii, bez commita: zapis przy kliknięciu niósł udział poprzedniego typu); różnica zamknięta przez ponowny zapis prefs, klasa ADAPT-zapis-prefs-po-sync.",
         "RZ-latentny-fallback-epok": "Reguła przypisania klasy RZ-latentny-fallback-epok (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA, LATENTNA: web parseEpokiStartowe / parseEpokaWejscia wracają do DEFAULT_CIV_START_EPOCHS ['kamien','braz','zelazo'] oraz 'kamien' (parseEpokiStartowe web @537-546, parseEpokaWejscia web @548-552); port zwraca [] i ''. W webowym katalogu gra/data/civs.json @9b019a7d8 wszystkie 15 cywilizacji ma niepusty epokiStartowe, więc różnica nie jest osiągalna dla obecnych danych. Nie sprawdzono, czy katalog Rust (StaticCatalogDto) pochodzi z tego samego pliku. Zgłoszenie rejestru: potwierdzić kontrakt katalogu. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "NOOP-migracja-legacy-landFraction": "Reguła przypisania klasy NOOP-migracja-legacy-landFraction (reguła z rundy 1, bez zmiany): BEZ RÓŻNICY WYNIKU (no-op; ustalenie Evaluatora r2 pkt 3, potwierdzone): web migrateAdvLandFractionFromLegacy (wywołanie w loadNewGamePrefs @453, definicja @476-481) ustawia landFractionPercent przez syncAdvLandFromWorldType tylko przy !landFractionCustom i landFractionPercent = 20; web @454 wywołuje syncAdvLandFromWorldType() bezwarunkowo po migracji, a ta funkcja ustawia wartość wyłącznie z typu świata (bez zależności od poprzedniej wartości), więc wynik końcowy landFractionPercent jest ten sam. Port load() wywołuje tę samą funkcję (@2536). Linie syncAdvLandFromWorldType (wcięcie 4, web @454 i @479) są w jednej klasie, bo identyczny tekst nie rozstrzyga, które wystąpienie należy do którego miejsca. Kod nie zmieniony. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "RZ-renderGenStep": "Reguła przypisania klasy RZ-renderGenStep (reguła z rundy 1, bez zmiany): RÓŻNICA ZACHOWANIA (zgłoszenie rejestru, obrona r1 pkt 6): renderGenStep w webie (gra/src/ui/newGameFlow.ts @9b019a7d8, linie 2212-2218) dodaje ring, tytuł „Generowanie świata…” i gen-status z GEN_STATUS[0]; port (renderGenStep, linie 2343-2346) tego nie robi, a GEN_STATUS jest w porcie tylko definicją. Istnieje przed tematem (e311a87da). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
@@ -3310,10 +3355,11 @@
         "TR-dyn-tlumaczenie": "Reguła przypisania klasy TR-dyn-tlumaczenie (reguła z rundy 1, bez zmiany): tłumaczenie przy rysowaniu: t(zmienna), tryT, dataText, settingOptionText, settingLabelText, settingDescText. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "TR-para-klucz-i18n": "Reguła przypisania klasy TR-para-klucz-i18n (reguła z rundy 1, bez zmiany): TA SAMA TREŚĆ PL, INNA POSTAĆ WIERSZA: web trzyma tekst PL w tablicy lub zmiennej (STEP_LABELS @1173, filtry macierzy @1329-1335, epName @1405, DISTANCE_MODE_LABELS @1589), port trzyma klucz ng-* i tłumaczy przy rysowaniu (t(lbl) @2586, t(label) @1444, epochName @1507, t(DISTANCE_MODE_LABELS[mode]) @1691). Nakładka i18n-overlay odwraca tylko wywołania t('…') z literałem, nie klucze w tablicach, więc linie różnią się w multizbiorze mimo tej samej treści PL. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
         "WALIDACJA-kolorHex": "Reguła przypisania klasy WALIDACJA-kolorHex (reguła z rundy 1, bez zmiany): ZAMIERZONA WALIDACJA (R-CLAUDE-KOLORHEX-B, komentarz @720-724 w porcie): civMedallionBorderDecl przepuszcza do style wyłącznie #rrggbb / #rgb (safeKolorHex). Dla poprawnej wartości wynik identyczny; dla niepoprawnej web wstawia wartość wprost, port pomija deklarację. Różnica tylko dla danych niepoprawnych; wpisać do rejestru jako znaną różnicę. Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
-        "WRAP-lamanie-literalow": "Reguła przypisania klasy WRAP-lamanie-literalow (reguła z rundy 1, bez zmiany): łamanie literałów, web wielowierszowy ciąg `'…' +` vs port jednowierszowy (opisy trudności). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort)."
+        "WRAP-lamanie-literalow": "Reguła przypisania klasy WRAP-lamanie-literalow (reguła z rundy 1, bez zmiany): łamanie literałów, web wielowierszowy ciąg `'…' +` vs port jednowierszowy (opisy trudności). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort).",
+        "ADAPT-zapis-prefs-po-sync": "Reguła przypisania klasy ADAPT-zapis-prefs-po-sync (R-CLAUDE-D5-REPIN-UI3B-37-20261224, runda 2, poprawka K4): ADAPTACJA PORTU bez odpowiednika w webie. Flaga landFractionPrefsResavePending jest ustawiana w resetAdvLandOnWorldTypeChange i zerowana w syncAdvLandFromWorldType, który po przeliczeniu udziału lądu nowego typu zapisuje prefs ponownie. Web zapisuje landFractionPercent nowego typu od razu przy kliknięciu; port przelicza go po renderze, więc bez tego zapisu prefs niosą udział poprzedniego typu (pomiar: zapisy 30/60/50 zamiast nowego typu). Liczba linii per klasa: pole onlyPortKlasa (linia po linii, ta sama kolejność co onlyPort)."
       },
       "odziedziczoneCount": 163,
-      "wylaczeniaRazem": 630,
+      "wylaczeniaRazem": 639,
       "odziedziczoneKlasy": {
         "KOMENT-komentarz-portu": 19,
         "STRUKT-nawiasy-puste": 10,

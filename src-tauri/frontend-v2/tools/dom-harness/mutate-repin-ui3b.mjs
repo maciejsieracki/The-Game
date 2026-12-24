@@ -106,11 +106,11 @@ const baselineOf = (kind) => {
   if (!baselines.has(kind)) {
     const r = harnessRun(kind);
     if (r.status !== 0 && r.status !== 1) {
-      console.error(`BAZA --kinds ${kind}: EXIT=${r.status} (oczekiwano 0 lub 1)`);
+      console.error(`BASELINE --kinds ${kind}: EXIT=${r.status} (expected 0 or 1)`);
       process.exit(2);
     }
     baselines.set(kind, diffSet(r));
-    console.log(`BAZA --kinds ${kind}: EXIT=${r.status} rozbieżności=${baselines.get(kind).size}`);
+    console.log(`BASELINE --kinds ${kind}: EXIT=${r.status} differences=${baselines.get(kind).size}`);
   }
   return baselines.get(kind);
 };
@@ -155,7 +155,7 @@ for (const [idx, [name, rel, kind, before, after]] of MUTS.entries()) {
     const added = [...mut].filter((k) => !base.has(k));
     const removed = [...base].filter((k) => !mut.has(k));
     ok = (r.status === 0 || r.status === 1) && (added.length > 0 || removed.length > 0);
-    line = `vs baza: nowe=${added.length} zniknęły=${removed.length}${added.length ? ` [${added.join('; ')}]` : ''}`;
+    line = `vs baseline: new=${added.length} removed=${removed.length}${added.length ? ` [${added.join('; ')}]` : ''}`;
   }
   if (!ok) missed++;
   console.log(`${ok ? 'WYKRYTA ' : 'PRZEŻYŁA'} #${idx} ${name} (EXIT=${r.status}) ${line}`);
