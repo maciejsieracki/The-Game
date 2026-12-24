@@ -1,0 +1,30 @@
+# City panel mounted on the data of the engine: controller/cityPanelMount.ts, controller/cityPanelSections.ts
+# (R-CLAUDE-R3D-D2-PANEL-MIASTA-MONTAZ-20261224). Port only: the web always has these values.
+city-panel-no-data = no data
+city-panel-open-failed = The city panel cannot be opened: { $message }
+city-panel-lost = The city is no longer yours.
+city-panel-population-state = Population of the city. Its growth between turns is not in this version of the game yet.
+city-panel-why-yields = The balance of the city yields is not in this version of the game yet.
+city-panel-why-food = The food balance and the growth of the city are not in this version of the game yet.
+city-panel-why-culture = The culture of a city is not in this version of the game yet.
+city-panel-why-religion = The religion of a city is not in this version of the game yet.
+city-panel-why-order = Order, happiness and law in a city are not in this version of the game yet.
+city-panel-why-health = The health of a city is not in this version of the game yet.
+city-panel-why-wealth = The wealth of a city is not in this version of the game yet.
+city-panel-why-queue = Production, construction and buying in a city are not in this version of the game yet.
+city-panel-why-recruit = Recruitment in a city is not in this version of the game yet.
+city-panel-why-buildings = The construction of buildings is not in this version of the game yet, so this list may be incomplete.
+city-panel-why-split = Changing this split is not in this version of the game yet.
+city-panel-why-rations = Changing the rations is not in this version of the game yet.
+city-panel-why-fields = Assigning the fields around a city is not in this version of the game yet.
+city-panel-why-capital = Moving the capital is not in this version of the game yet.
+city-panel-why-garrison = It is not known which units are in the city.
+city-panel-in-production = In production
+city-panel-build = Build
+city-panel-buy = Buy
+city-panel-recruit = Recruit
+city-panel-buy-out = Buy out
+city-panel-available = Available
+city-panel-change-split = Change the split
+city-panel-change-rations = Change the rations
+city-panel-spread = New believers

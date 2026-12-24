@@ -230,11 +230,9 @@ ucss-koszary = Barracks
 ucss-kuznia = Forge
 ucss-1-ture = 1 turn
 ucss-atak-obrona-hp-bojowe = Combat Attack / Defence / HP ×
-ucss-ubytekproc-wartosci-bojowej-be = = −{ $ubytekProc }% combat value (without Armour; parameter
-ucss-mnoznik = , multiplier)
+ucss-ubytekproc-wartosci-bojowej-be = = −{ $ubytekProc }% combat value (without Armour; parameter { $param }, multiplier)
 ucss-procmaxhp-maxhp-na-ture = −{ $procMaxHp }% max HP per turn
-ucss-parametr = (parameter
-ucss-ulamek-maxhp = , fraction of max HP)
+ucss-parametr = (parameter { $param }, fraction of max HP)
 ucss-atrycja-hp-trwa = HP attrition IN PROGRESS:
 ucss-atrycja-hp-za-turdoatrycji = HP attrition in { $turDoAtrycji }:
 ucss-po-karencji-atrycja-hp = HP attrition after the grace period:

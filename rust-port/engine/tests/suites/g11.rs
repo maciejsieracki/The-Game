@@ -7,20 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_stan_ulepszenia_territory.rs"]
-mod p6_stan_ulepszenia_territory;
-#[path = "../p6_state_src.rs"]
-mod p6_state_src;
-#[path = "../p6_szturm_odznaczenie.rs"]
-mod p6_szturm_odznaczenie;
-#[path = "../p6_tickdiplo.rs"]
-mod p6_tickdiplo;
-#[path = "../p6_tower_target.rs"]
-mod p6_tower_target;
-#[path = "../p6_tower_target_wiring.rs"]
-mod p6_tower_target_wiring;
-#[path = "../p6_trade_pin.rs"]
-mod p6_trade_pin;
 #[path = "../p6_tura_ai_a.rs"]
 mod p6_tura_ai_a;
 #[path = "../p6_tura_ai_b.rs"]
@@ -37,6 +23,10 @@ mod p6_tura_ai_db2;
 mod p6_tura_ai_db3;
 #[path = "../p6_turn_econ_res_pipeline.rs"]
 mod p6_turn_econ_res_pipeline;
+#[path = "../p6_ulepszenia_budowa_r1.rs"]
+mod p6_ulepszenia_budowa_r1;
+#[path = "../p6_ulepszenia_budowa_r2.rs"]
+mod p6_ulepszenia_budowa_r2;
 #[path = "../p6_unit_power_maxnan.rs"]
 mod p6_unit_power_maxnan;
 #[path = "../p6_unit_replace_cost.rs"]
@@ -105,3 +95,15 @@ mod p6_wire_war_siege_aiai_seq;
 mod p6_wire_war_state_owner;
 #[path = "../p6_wire_war_stores.rs"]
 mod p6_wire_war_stores;
+#[path = "../p6_wire_war_view.rs"]
+mod p6_wire_war_view;
+#[path = "../p6_wojna_hamulec.rs"]
+mod p6_wojna_hamulec;
+#[path = "../p6_zapis_era_zapisu.rs"]
+mod p6_zapis_era_zapisu;
+#[path = "../p6_zapis_erawar_counts.rs"]
+mod p6_zapis_erawar_counts;
+#[path = "../p6_zapis_loader_migrate.rs"]
+mod p6_zapis_loader_migrate;
+#[path = "../p6_zapis_migracje_generals_vectors.rs"]
+mod p6_zapis_migracje_generals_vectors;

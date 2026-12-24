@@ -1,0 +1,10 @@
+[
+  {"dom": {"key": "w", "code": "KeyW"}, "down": {"kind": "codeDown", "key": "w", "code": "KeyW"}, "up": {"kind": "codeUp", "key": "w", "code": "KeyW"}, "copy": null, "pans": true, "effect": null},
+  {"dom": {"key": "z", "code": "KeyW"}, "down": {"kind": "codeDown", "key": "z", "code": "KeyW"}, "up": {"kind": "codeUp", "key": "z", "code": "KeyW"}, "copy": null, "pans": false, "effect": null},
+  {"dom": {"key": "ArrowUp", "code": "ArrowUp"}, "down": {"kind": "keyDown", "key": "ArrowUp"}, "up": {"kind": "keyUp", "key": "ArrowUp"}, "copy": {"key": "ArrowUp", "code": "ArrowUp", "repeat": false}, "pans": true, "effect": null},
+  {"dom": {"key": "ArrowUp", "code": "Numpad8"}, "down": {"kind": "codeDown", "key": "ArrowUp", "code": "Numpad8"}, "up": {"kind": "codeUp", "key": "ArrowUp", "code": "Numpad8"}, "copy": {"key": "ArrowUp", "code": "Numpad8", "repeat": false}, "pans": true, "effect": null},
+  {"dom": {"key": "ArrowLeft", "code": "ArrowLeft"}, "down": {"kind": "keyDown", "key": "ArrowLeft"}, "up": {"kind": "keyUp", "key": "ArrowLeft"}, "copy": {"key": "ArrowLeft", "code": "ArrowLeft", "repeat": false}, "pans": false, "effect": "city"},
+  {"dom": {"key": "ArrowLeft", "code": "Numpad4"}, "down": {"kind": "codeDown", "key": "ArrowLeft", "code": "Numpad4"}, "up": {"kind": "codeUp", "key": "ArrowLeft", "code": "Numpad4"}, "copy": {"key": "ArrowLeft", "code": "Numpad4", "repeat": false}, "pans": false, "effect": "city"},
+  {"dom": {"key": "ArrowRight", "code": "Numpad6"}, "down": {"kind": "codeDown", "key": "ArrowRight", "code": "Numpad6"}, "up": {"kind": "codeUp", "key": "ArrowRight", "code": "Numpad6"}, "copy": {"key": "ArrowRight", "code": "Numpad6", "repeat": false}, "pans": false, "effect": "city"},
+  {"dom": {"key": "Escape", "code": "Escape"}, "down": {"kind": "keyDown", "key": "Escape", "code": "Escape", "repeat": false}, "up": {"kind": "keyUp", "key": "Escape"}, "copy": null, "pans": false, "effect": "close"}
+]

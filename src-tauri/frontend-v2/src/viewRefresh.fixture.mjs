@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
+import { wizardCatalog } from './newGameWizard.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 
@@ -20,11 +21,13 @@ const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
  * `importFails: true` = moduł kreatora rzuca już przy ewaluacji (`await import(...)` odrzuca; jak błąd ładowania/parsowania chunka).
  * `deferCreate: true` = `create_session` nie odpowiada, dopóki test nie wywoła `app.releaseCreate()` (wyścig: start w locie).
  * `deferCreateFails: true` (z `deferCreate`) = po `releaseCreate()` `create_session` odrzuca zamiast odpowiedzieć (błąd w locie).
+ * `realWizard: true` = prawdziwy kreator (src/ui/newGameFlow.ts) z katalogiem z `newGameWizard.fixture.mjs` zamiast atrapy.
+ * `answer(command, args, next)` = własna odpowiedź Rust; `next()` daje odpowiedź domyślną tego fixture.
  * Zwraca pomocniki; `cleanup()` usuwa katalog bundla.
  */
 export async function bootMain({
   failRender = false, failCreate = false, showFails = null, hideFails = false, importFails = false, deferCreate = false,
-  deferCreateFails = false,
+  deferCreateFails = false, realWizard = false, answer = null,
 } = {}) {
   const out = mkdtempSync(join(tmpdir(), 'main-refresh-'));
   // Stan atrapy kreatora jest globalny dla procesu testowego: każde uruchomienie zaczyna od czystego stanu.
@@ -65,7 +68,7 @@ export async function bootMain({
 
   const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url: 'http://localhost/' });
   const W = dom.window;
-  for (const key of ['window', 'document', 'navigator', 'localStorage', 'Event', 'CustomEvent', 'MouseEvent', 'HTMLElement', 'MutationObserver', 'Element']) {
+  for (const key of ['window', 'document', 'navigator', 'localStorage', 'Event', 'CustomEvent', 'MouseEvent', 'HTMLElement', 'MutationObserver', 'Element', 'HTMLButtonElement', 'HTMLDivElement', 'KeyboardEvent', 'Node']) {
     Object.defineProperty(globalThis, key, { value: key === 'window' ? W : W[key], configurable: true, writable: true });
   }
 
@@ -107,11 +110,16 @@ export async function bootMain({
   const calls = [];
   // `releaseCreate`: odpowiedź odroczonego `create_session` (null = brak oczekującego żądania).
   const state = { generation: 0, failRender, releaseCreate: null };
+  const requests = [];
   W.__TAURI__ = {
     event: { listen: async () => () => {} },
     core: {
       async invoke(command, args) {
         calls.push(command);
+        requests.push([command, args]);
+        return answer ? answer(command, args, () => W.__TAURI__.core.respond(command, args)) : W.__TAURI__.core.respond(command, args);
+      },
+      async respond(command, args) {
         if (command === 'get_language_setting') return 'pl';
         if (command === 'set_language_setting') return null;
         if (command === 'get_map_view') return { available: false, stored: null, view: '2d' };
@@ -122,7 +130,7 @@ export async function bootMain({
         assert.equal(command, 'engine_command');
         const { requestId, contractVersion, command: engine } = args.request;
         const response = { contractVersion, requestId, result: { kind: 'state', state: structuredClone(sessionState) } };
-        if (engine.kind === 'get_new_game_catalog') return { ...response, newGameCatalog: catalog };
+        if (engine.kind === 'get_new_game_catalog') return { ...response, newGameCatalog: realWizard ? wizardCatalog(engine) : catalog };
         if (engine.kind === 'save_game') return { ...response, sessionGeneration: state.generation, saveGame: '{"save":1}' };
         if (engine.kind === 'clear_selection') return response;
         if (engine.kind === 'create_session' && failCreate) throw new Error('harness: create_session nieudany');
@@ -147,7 +155,7 @@ export async function bootMain({
   // Dwa wejścia, żeby wynik zachował układ `src/` (`main.js` w katalogu głównym).
   await bundle([join(root, 'src/main.ts'), join(root, 'src/i18n/index.ts')], out, {
     language: null,
-    alias: [{ from: join(root, 'src/ui/newGameFlow'), to: importFails ? brokenStub : stub }],
+    alias: realWizard ? [] : [{ from: join(root, 'src/ui/newGameFlow'), to: importFails ? brokenStub : stub }],
   });
   await import(pathToFileURL(join(out, 'main.js')).href);
 
@@ -170,7 +178,7 @@ export async function bootMain({
   };
 
   return {
-    W, $, $$, texts, buttonByText, until, tick, chooseLanguage, calls, state,
+    W, $, $$, texts, buttonByText, until, tick, chooseLanguage, calls, requests, state,
     flow: () => globalThis.__flowConfig,
     // Odroczony `create_session` (deferCreate): czy czeka, i jego wydanie (odpowiedź silnika dociera do main.ts).
     createPending: () => state.releaseCreate !== null,

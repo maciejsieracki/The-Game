@@ -33,6 +33,7 @@ use civ_renderer::gpu::{
     glyph_texture, render_batches, GpuContext, GpuError, MeshBatch, RgbaImage, SceneLights,
     SpriteDraw,
 };
+use civ_renderer::models::misc::siege::SIEGE_GLYPH;
 use civ_renderer::pick::camera::PickCamera;
 use civ_renderer::pick::three::{Mat4, Quat, Vec3};
 
@@ -250,6 +251,20 @@ fn label_frame(ctx: &GpuContext, cam: &PickCamera) -> (RgbaImage, SpriteDraw) {
     (img, s)
 }
 
+/// The ⚔ of the siege marker against Chromium (`siegeSpriteTexture`,
+/// `siegeMarker.ts:35-49`, `bold 96px Arial`): sum of alpha / 255 of the canvas,
+/// read back on 2026-12-24 with `getImageData`: 1700.08 (synthetic bold of the
+/// fallback face). The same glyph without the bold is 1041.48.
+#[test]
+fn siege_glyph_is_as_bold_as_in_the_browser() {
+    let glyph = glyph_texture(&SIEGE_GLYPH).expect("glyph canvas");
+    let ink: f64 = (glyph.rgba.chunks_exact(4))
+        .map(|p| f64::from(p[3]) / 255.0)
+        .sum();
+    report(&format!("siege glyph: {ink:.2} px of ink"));
+    assert!((ink - 1700.08).abs() < 10.0, "{ink}");
+}
+
 #[test]
 fn text_label_pixels_inside_sprite_rect() {
     let glyph = glyph_texture(&REVOLT_GLYPH).expect("glyph canvas");
@@ -326,9 +341,13 @@ fn sprites_are_deterministic() {
 
 mod plates {
     use super::*;
-    use civ_renderer::gpu::{overlay_batches, overlay_world_matrices, plate_texture};
+    use civ_renderer::gpu::{
+        casts_shadow, overlay_batches, overlay_world_matrices, plate_texture, receives_shadow,
+        Shading,
+    };
     use civ_renderer::units::overlay::stat_plate::{
-        bar_fraction, build_stat_plate, HpBand, StatPlateVitals, PLATE_BAR_W,
+        bar_fraction, build_stat_plate, HpBand, StatPlateVitals, PLATE_BAR_W, PLATE_BG_Y,
+        PLATE_TILT_RAD,
     };
     use civ_renderer::units::overlay::{NodeKind, OverlayTree, TextureRef};
 
@@ -374,17 +393,87 @@ mod plates {
         (px[0], px[1])
     }
 
-    /// sRGB bytes of a web hex colour drawn unlit (linear → sRGB round trip).
+    /// The light of the scene on the black `MeshStandardMaterial` of the plate
+    /// (three r169 `BRDF_GGX`, `F0` 0.04, `roughness` 1, so `D` = 1/π and `V` =
+    /// 0.5 / (N·L + N·V)) at the plate centre, linear.
+    fn plate_light(cam: &PickCamera) -> [f64; 3] {
+        let dot = |a: [f64; 3], b: [f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        let unit = |v: [f64; 3]| v.map(|c| c / dot(v, v).sqrt());
+        let n = [0.0, PLATE_TILT_RAD.sin(), PLATE_TILT_RAD.cos()];
+        let m = cam.matrices(f64::from(WIDTH), f64::from(HEIGHT)).world.e;
+        let v = unit([m[12], m[13] - PLATE_BG_Y, m[14]]);
+        let mut out = [0.0; 3];
+        for l in SceneLights::web_roblox().directional {
+            let d = l.direction;
+            let nl = dot(n, d).clamp(0.0, 1.0);
+            let nv = dot(n, v).clamp(0.0, 1.0);
+            let vh = dot(v, unit([v[0] + d[0], v[1] + d[1], v[2] + d[2]]));
+            let fresnel = 0.04 + 0.96 * ((-5.55473 * vh - 6.98316) * vh).exp2();
+            let brdf = fresnel * 0.5 / (nl + nv) / std::f64::consts::PI;
+            for (o, c) in out.iter_mut().zip(l.color) {
+                *o += c * nl * brdf;
+            }
+        }
+        out
+    }
+
+    /// sRGB bytes of a web hex colour drawn as `emissive` of the plate material.
+    #[allow(clippy::cast_possible_truncation)]
     fn rgb(hex: u32) -> [i32; 3] {
-        [
-            i32::try_from((hex >> 16) & 255).unwrap(),
-            i32::try_from((hex >> 8) & 255).unwrap(),
-            i32::try_from(hex & 255).unwrap(),
-        ]
+        let c = civ_renderer::terrain::color::Color::from_hex(hex).to_array();
+        let light = plate_light(&plate_camera());
+        [0, 1, 2].map(|k| {
+            let x: f64 = c[k] + light[k];
+            (255.0 * (1.055 * x.powf(1.0 / 2.4) - 0.055)).round() as i32
+        })
     }
 
     fn close(p: [u8; 4], c: [i32; 3]) -> bool {
-        (0..3).all(|i| (i32::from(p[i]) - c[i]).abs() <= 3)
+        (0..3).all(|i| (i32::from(p[i]) - c[i]).abs() <= 1)
+    }
+
+    /// Every part of the plate is `makeFlatMaterial` (`unitStatPlate.ts:379-393`):
+    /// lit by the scene, which lifts a black part from 0 to 13 levels.
+    #[test]
+    fn every_part_carries_the_light_of_the_scene() {
+        let mut v = vitals(5.0);
+        v.field_power_m = Some(48.0);
+        v.owner_color = Some(0x2f_6fd0);
+        let mut tex = civ_renderer::gpu::cached_plate_textures();
+        let tree = build_stat_plate(None, &v);
+        let batches = overlay_batches(&tree, &trs([0.0; 3], [1.0; 3]), "plate", &mut tex);
+        // background, two fills, divider, power frame, two digits
+        assert_eq!(batches.len(), 7);
+        for b in &batches {
+            assert_eq!(b.material.shading, Shading::EmissiveMap, "{}", b.label);
+            assert_eq!(b.normals.len(), b.positions.len(), "{}", b.label);
+            assert!(!receives_shadow(b) && !casts_shadow(b), "{}", b.label);
+        }
+        let Some(ctx) = context_or_skip("plate-light") else {
+            return;
+        };
+        // A black fill on the clear colour: the light alone.
+        let mut black = vec![bars_batches(&tree).remove(0)];
+        black[0].colors = vec![[0.0; 3]];
+        let cam = plate_camera();
+        let world = overlay_world_matrices(&tree, &trs([0.0; 3], [1.0; 3]));
+        let w = &world[tree
+            .nodes
+            .iter()
+            .position(|n| n.render_order == 12)
+            .unwrap()];
+        let (x, y) = project(&cam, Vec3::new(0.5, 0.0, 0.0).apply_matrix4(w));
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let at = |img: &RgbaImage| img.pixel(x as u32, y as u32).expect("in range");
+        let lit = at(&render(&ctx, &cam, &black));
+        report(&format!(
+            "light on a black part: {lit:?}, expected {:?}",
+            rgb(0)
+        ));
+        assert!(close(lit, rgb(0)), "{lit:?} vs {:?}", rgb(0));
+        assert_eq!(lit, [13, 13, 13, 255]);
+        black[0].material.shading = Shading::Unlit;
+        assert_eq!(at(&render(&ctx, &cam, &black)), [0, 0, 0, 255]);
     }
 
     /// Bars only (the background texture is left out so the fills lie on

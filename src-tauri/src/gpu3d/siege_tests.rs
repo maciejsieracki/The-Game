@@ -20,6 +20,7 @@ use civ_view_model::battle::{BattleActionDto, BattleActionKindDto, BattleFrameDt
 use serde_json::{json, Value};
 
 use super::battle::ActiveBattle;
+use super::battle_panels::{for_page, BattlePanels, SiegeHud};
 use super::camera::{CameraRig, WindowInput};
 use super::city_attack::CITY_ATTACK_EVENT;
 use super::city_pick::{answer, CityPickGate, FromMain, ToMain};
@@ -27,7 +28,7 @@ use super::pacing::{FramePlan, LoopCmd, LoopState};
 use super::present::{WindowFrame, TEST_WINDOW_USAGES};
 use super::runtime::{
     handle_cmd, test_battle, test_reload_world, test_render, test_scene, test_siege, test_to_main,
-    test_world, tick_frame, LoopStats, World,
+    test_world, tick_frame, LastEvents, LoopStats, World,
 };
 use super::scene::SessionScene;
 use super::siege_end::{self, SiegeEndDesk};
@@ -180,6 +181,8 @@ struct Window {
     screen: Vec<siege_end::ToMain>,
     /// Windows brought to the front by the answers of `main`.
     raised: Vec<&'static str>,
+    /// What the window with the panels was told, `None` = no panels.
+    panels: Vec<Option<SiegeHud>>,
 }
 
 fn new_session(engine: &SharedEngine) -> u64 {
@@ -220,6 +223,7 @@ impl Window {
             desk,
             screen: Vec::new(),
             raised: Vec::new(),
+            panels: Vec::new(),
         }
     }
 
@@ -253,6 +257,12 @@ impl Window {
     /// Like `thread_main` after a command and after `tick_frame`.
     fn send_to_main(&mut self) {
         for event in test_to_main(&mut self.world, &self.gate) {
+            if let MainEvent::BattlePanels(panels) = event {
+                // Panels lie only over an open battle.
+                assert!(panels.is_none() || test_battle(&mut self.world).is_open());
+                self.panels.push(panels.map(|p| *p));
+                continue;
+            }
             let MainEvent::SiegeEnd(event) = event else {
                 self.told.push(event);
                 continue;
@@ -321,7 +331,12 @@ impl Window {
 
     /// A payload of `input.js`.
     fn input(&mut self, payload: Value) {
-        let input = parse_input(WINDOW_LABEL, payload).expect("accepted");
+        self.input_from(WINDOW_LABEL, payload);
+    }
+
+    /// A payload of the window `sender`.
+    fn input_from(&mut self, sender: &str, payload: Value) {
+        let input = parse_input(sender, payload).expect("accepted");
         self.cmd(LoopCmd::Input(input));
     }
 
@@ -424,6 +439,8 @@ impl Window {
     /// The map after the battle: no battle anywhere, the shown frame is the
     /// state of the engine and the map camera moves again.
     fn assert_map_is_back(&mut self) {
+        let panels = self.panels.last().and_then(Option::as_ref);
+        assert_eq!(panels, None, "panels over the map");
         assert!(!self.open());
         assert!(!self.engine_in_battle(), "the engine keeps the battle");
         let shown = test_scene(&self.world).last_frame().expect("frame");
@@ -991,6 +1008,125 @@ fn speed_key_changes_the_engine_and_the_playback() {
     w.play_out();
     assert_eq!(w.errors, Vec::<String>::new());
     w.assert_map_is_back();
+}
+
+/// Whether the bars of the units on the field have the rotation of
+/// `lookAt(eye)`: +Z at the eye, +X level, +Y up. Written from the definition,
+/// without the code that turns them. Returns the bars off the field.
+fn bars_face_the_camera(w: &mut Window, what: &str) -> Vec<(String, [f64; 4])> {
+    let a = w.active();
+    let eye = a.scene.field.camera.position;
+    let nodes = &a.scene.field.field.scene.nodes;
+    let mut off = Vec::new();
+    for u in a.scene.atk.iter().chain(&a.scene.def) {
+        let bars = &nodes[u.bars.group];
+        let (p, q) = (bars.position, bars.quaternion);
+        if u.removed {
+            off.push((u.spawn.id.clone(), [q.x, q.y, q.z, q.w]));
+            continue;
+        }
+        let to_eye = [eye.x - p.x, eye.y - p.y, eye.z - p.z];
+        let len = to_eye.iter().map(|c| c * c).sum::<f64>().sqrt();
+        let forward = [
+            2.0 * (q.x * q.z + q.w * q.y),
+            2.0 * (q.y * q.z - q.w * q.x),
+            1.0 - 2.0 * (q.x * q.x + q.y * q.y),
+        ];
+        for (f, e) in forward.iter().zip(to_eye) {
+            assert!((f - e / len).abs() < 1e-9, "{what}: unit {}", u.spawn.id);
+        }
+        let right_y = 2.0 * (q.x * q.y + q.w * q.z);
+        let up_y = 1.0 - 2.0 * (q.x * q.x + q.z * q.z);
+        assert!(right_y.abs() < 1e-9 && up_y > 0.0, "{what}: tilted");
+    }
+    off
+}
+
+/// A whole storm with the camera moving all the time: walks, lunges, climbs,
+/// deaths, a pause, a refresh of the map, the skip and the end screen. In every
+/// frame to draw the bars face the camera of that frame; the bars of a dead unit
+/// keep their last rotation (`if (!ru.dead)`, `battleScene.ts:9289`). The start,
+/// the skip and the field under the end screen are drawn to a texture, the other
+/// frames up to the scene given to the GPU (`BattleOverlay::drawn`).
+#[test]
+fn bars_face_the_camera_through_a_whole_storm() {
+    let Some(mut screen) = Screen::new() else {
+        return;
+    };
+    let mut w = Window::new(ram_and_towers());
+    w.main = MainWindow::Shows;
+    // The camera moves in steps of a fixed picture height: the size is free.
+    w.cmd(LoopCmd::Resize {
+        width: 48,
+        height: 30,
+    });
+    w.ui(START);
+    w.frame(16.0);
+    screen.picture(&mut w, "bars");
+    bars_face_the_camera(&mut w, "start");
+    for _ in 0..4 {
+        w.battle_key("v");
+    }
+    let mut gone: Vec<(String, [f64; 4])> = Vec::new();
+    let keys = ["d", "s", "+", "a", "w", "-"];
+    for i in 0..240 {
+        let key = keys[(i / 5) % keys.len()];
+        let kind = if i % 5 == 4 { "keyUp" } else { "keyDown" };
+        w.input(json!({ "kind": kind, "key": key }));
+        match i {
+            100 | 120 => w.battle_key("p"),
+            150 => w.cmd(LoopCmd::SessionChanged {
+                generation: w.generation,
+            }),
+            _ => {}
+        }
+        if w.frame(16.7) == FramePlan::Present {
+            continue;
+        }
+        assert!(test_battle(&mut w.world).drawn().is_some());
+        let now = bars_face_the_camera(&mut w, &format!("frame {i}"));
+        for old in &gone {
+            assert!(now.contains(old), "frame {i}: a dead unit turned its bars");
+        }
+        gone = now;
+        if w.last_frame().finished {
+            break;
+        }
+    }
+    let walking = w.last_frame();
+    assert!(!walking.finished, "too fast for the skip");
+    w.ui(EngineCommand::SkipSiegeBattle);
+    assert_ne!(w.frame(16.7), FramePlan::Present);
+    assert!(w.last_frame().finished);
+    screen.picture(&mut w, "bars");
+    let dead = bars_face_the_camera(&mut w, "after the skip");
+    assert!(!dead.is_empty(), "nobody fell");
+    // The field under the end screen.
+    w.input(json!({ "kind": "keyDown", "key": "d" }));
+    assert_eq!(w.frame(16.7), FramePlan::Redraw);
+    screen.picture(&mut w, "bars");
+    assert_eq!(bars_face_the_camera(&mut w, "end screen"), dead);
+    assert_eq!(w.errors, Vec::<String>::new());
+}
+
+/// CPU time of turning the bars of one drawn frame, in the biggest battle of
+/// the tests (`--ignored --nocapture`).
+#[test]
+#[ignore = "measurement"]
+fn perf_bars_to_the_camera() {
+    for (name, game) in panel_storms().into_iter().chain([("catapult", catapult())]) {
+        let mut w = Window::new(game);
+        w.ui(START);
+        w.frame(16.0);
+        let units = w.active().scene.atk.len() + w.active().scene.def.len();
+        let n = 2000;
+        let t = std::time::Instant::now();
+        for _ in 0..n {
+            std::hint::black_box(test_battle(&mut w.world).drawn());
+        }
+        let us = t.elapsed().as_secs_f64() * 1e6 / f64::from(n);
+        println!("bars {name}: {units} units, {us:.1} us per frame (CPU)");
+    }
 }
 
 /// H hides and shows the bars; a removed unit never gets its bars back.
@@ -1626,41 +1762,44 @@ fn battle_keys_do_what_the_fixture_says() {
     assert_eq!(selected, Some(ANCHOR), "Escape reached the map");
 }
 
-/// The battle keys of `testdata/key-layouts.json` (see `battle_camera.rs`).
+/// The battle keys of `testdata/key-layouts.json` (see `battle_camera.rs`),
+/// pressed in the 3D window and in `main`.
 #[test]
 fn keyboard_layouts_work_the_battle_keys_like_the_web() {
     let layouts: Vec<Value> =
         serde_json::from_str(include_str!("testdata/key-layouts.json")).expect("fixture");
-    let mut w = Window::new(catapult());
-    w.ui(START);
-    w.frame(16.0);
     let look = |w: &mut Window| {
         let a = w.active();
         (a.clock.speed_idx(), a.bars_visible, a.clock.paused())
     };
-    let mut acted = 0;
-    for step in layouts
-        .iter()
-        .flat_map(|l| l["steps"].as_array().expect("steps"))
-    {
-        let (idx, bars, paused) = look(&mut w);
-        for sent in step["sent"].as_array().expect("sent") {
-            if MapKey::from_payload(WINDOW_LABEL, sent).is_none() {
-                w.input(sent.clone());
-            }
-        }
+    for (sender, payloads) in [(WINDOW_LABEL, "sent"), (UI_WINDOW_LABEL, "main")] {
+        let mut w = Window::new(catapult());
+        w.ui(START);
         w.frame(16.0);
-        let acts = |name: &str| {
-            let acts = step["acts"].as_array();
-            acts.is_some_and(|a| a.iter().any(|x| x == name))
-        };
-        let speed = idx + usize::from(acts("speed"));
-        let want = (speed, bars != acts("bars"), paused != acts("pause"));
-        assert_eq!(look(&mut w), want, "{step}");
-        acted += usize::from(look(&mut w) != (idx, bars, paused));
+        let mut acted = 0;
+        for step in layouts
+            .iter()
+            .flat_map(|l| l["steps"].as_array().expect("steps"))
+        {
+            let (idx, bars, paused) = look(&mut w);
+            for sent in step[payloads].as_array().expect("payloads") {
+                if MapKey::from_payload(sender, sent).is_none() {
+                    w.input_from(sender, sent.clone());
+                }
+            }
+            w.frame(16.0);
+            let acts = |name: &str| {
+                let acts = step["acts"].as_array();
+                acts.is_some_and(|a| a.iter().any(|x| x == name))
+            };
+            let speed = idx + usize::from(acts("speed"));
+            let want = (speed, bars != acts("bars"), paused != acts("pause"));
+            assert_eq!(look(&mut w), want, "{sender}: {step}");
+            acted += usize::from(look(&mut w) != (idx, bars, paused));
+        }
+        assert_eq!(acted, 8, "{sender}");
+        assert_eq!(w.errors, Vec::<String>::new());
     }
-    assert_eq!(acted, 8);
-    assert_eq!(w.errors, Vec::<String>::new());
 }
 
 /// Cost of the battle (`--ignored --nocapture`): the time the window holds the
@@ -2070,4 +2209,256 @@ fn refused_storms_answer_what_the_fixture_says() {
         got.push(Refusal { name, error });
     }
     assert_eq!(got, fixture.refusals);
+}
+
+// ---- The side panels "wall" and "forces" (R-CLAUDE-R3D-D2-BITWA-WARSTWA-A-20261224) ----
+
+/// `testdata/battle-panels.json`: real storms and what `_updateSiegeHud` of the
+/// web pin counts for them (`gen-battle-panels.cjs`). The node test
+/// `src/battlePanels/page.test.mjs` draws the same states next to the web.
+fn panel_storms() -> [(&'static str, PlayableGame); 2] {
+    let (w, l, k) = ("Wojownik", "Łucznik", "Katapulta");
+    [
+        ("ram", ram_and_towers()),
+        (
+            "both",
+            besieged(&["mury"], true, &[w, k, "Konnica", k], &[w, k, l]),
+        ),
+    ]
+}
+
+/// The kinds of actions the web panels depend on.
+fn moves_the_panels(action: &BattleActionKindDto) -> bool {
+    use BattleActionKindDto as A;
+    matches!(
+        action,
+        A::Turn { .. }
+            | A::Kill { .. }
+            | A::Leave { .. }
+            | A::WallDamage { .. }
+            | A::WallBreach { .. }
+            | A::GateDamage { .. }
+            | A::GateBreach {}
+    )
+}
+
+/// The storm as the web would see it: units, wall and actions per answer.
+fn panel_scene(name: &str, answers: &[SiegeBattlePayload]) -> Value {
+    let start = &answers[0];
+    let setup = start.setup.as_ref().expect("setup");
+    let units = setup.units.iter().map(|u| {
+        let class = siege_end::setup_unit(u).expect("class");
+        json!({ "id": u.id, "side": u.side, "Jednostka": class.jednostka, "Typ": class.typ })
+    });
+    let frame = start.frame.as_ref().expect("frame");
+    let rows = frame.wall.tile_hp.iter().map(|t| {
+        assert_eq!(t.hp, 640.0, "a whole wall");
+        t.row
+    });
+    let steps = answers.iter().filter(|a| {
+        let running = a.phase == SiegeBattlePhaseDto::Running;
+        running && a.frame.as_ref().is_some_and(|f| !f.finished)
+    });
+    let steps = steps.filter_map(|a| {
+        let actions = a.actions.iter().map(|a| &a.action);
+        let actions: Vec<_> = actions.filter(|a| moves_the_panels(a)).collect();
+        (!actions.is_empty()).then_some(actions)
+    });
+    whole_numbers(json!({
+        "name": name,
+        "cityName": "Twierdza",
+        "units": units.collect::<Vec<_>>(),
+        "wallRows": rows.collect::<Vec<_>>(),
+        "steps": steps.collect::<Vec<_>>(),
+    }))
+}
+
+/// `386.0` as `386`, like JavaScript writes it.
+fn whole_numbers(value: Value) -> Value {
+    match value {
+        Value::Array(list) => list.into_iter().map(whole_numbers).collect(),
+        Value::Object(map) => {
+            let map = map.into_iter().map(|(k, v)| (k, whole_numbers(v)));
+            Value::Object(map.collect())
+        }
+        Value::Number(n) => match n.as_f64().filter(|_| n.is_f64()) {
+            #[allow(clippy::cast_possible_truncation)]
+            Some(x) if x.fract() == 0.0 => json!(x as i64),
+            _ => Value::Number(n),
+        },
+        other => other,
+    }
+}
+
+/// Two real storms through the window loop: the panels get the states the
+/// web counts, once each, and go away with the end of the fight.
+/// `CIV_BATTLE_PANELS_WRITE=<file>` writes the input of `gen-battle-panels.cjs`.
+#[test]
+fn the_panels_show_what_the_web_counts() {
+    let fixture: Value =
+        serde_json::from_str(include_str!("testdata/battle-panels.json")).expect("json");
+    let mut played = Vec::new();
+    for (i, (name, game)) in panel_storms().into_iter().enumerate() {
+        let mut w = Window::new(game);
+        assert_eq!(w.panels, [], "{name}: before the battle");
+        w.ui(START);
+        w.play_to_the_end();
+        assert_eq!(
+            w.panels.last(),
+            Some(&None),
+            "{name}: the end screen covers them"
+        );
+        let shown = w.panels[..w.panels.len() - 1].iter();
+        let shown: Vec<Value> = shown
+            .map(|p| for_page(p.as_ref().expect("no gap"))["siege"].take())
+            .collect();
+        w.play_out();
+        assert_eq!(w.panels.len(), shown.len() + 1, "{name}: after the end");
+        assert_eq!(w.errors, Vec::<String>::new());
+
+        let mut scene = panel_scene(name, &w.answers());
+        let web = &fixture["scenes"][i]["web"];
+        if std::env::var_os("CIV_BATTLE_PANELS_WRITE").is_none() {
+            assert_eq!(&json!(shown), web, "{name}");
+            scene["web"] = web.clone();
+            assert!(scene == fixture["scenes"][i], "{name}: another storm");
+        }
+        played.push(scene);
+    }
+    if let Some(file) = std::env::var_os("CIV_BATTLE_PANELS_WRITE") {
+        std::fs::write(file, json!({ "scenes": played }).to_string()).expect("write");
+    }
+}
+
+/// The actions say the same as the frame of the engine: nobody is counted
+/// twice and nothing changes the wall behind the back of the panels.
+#[test]
+fn the_panels_agree_with_the_frame_at_each_hit() {
+    for (name, game) in panel_storms().into_iter().chain([("catapult", catapult())]) {
+        let mut w = Window::new(game);
+        w.ui(START);
+        let mut hits = 0;
+        while !w.last_frame().finished {
+            let told = w.panels.len();
+            w.frame(16.0);
+            let Some(Some(hud)) = w.panels.get(told).cloned() else {
+                continue;
+            };
+            if told == 0 {
+                continue; // Counted before the units are placed.
+            }
+            hits += 1;
+            let frame = w.last_frame();
+            let setup = w.answers()[0].setup.clone().expect("setup");
+            let alive = |side| {
+                let of = |id| setup.units.iter().find(|u| u.id == id).expect("unit").side;
+                let on = frame.units.iter().filter(|u| !u.dead && !u.removed);
+                on.filter(|u| of(u.id) == side).count()
+            };
+            use civ_view_model::battle::BattleSide::{Atk, Def};
+            let forces = [hud.catapults, hud.rams, hud.infantry].map(|n| n.expect("known"));
+            // A unit may fall after the hit in the same step.
+            assert!(forces.iter().sum::<usize>() >= alive(Atk), "{name}");
+            assert!(hud.garrison >= alive(Def), "{name}");
+            assert_eq!(hud.gate_open, frame.wall.gate_open, "{name}");
+            let sum: f64 = frame.wall.tile_hp.iter().map(|t| t.hp).sum();
+            let rows = frame.wall.tile_hp.len();
+            #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+            let pct = (sum / (rows as f64 * 640.0) * 100.0).round() as i64;
+            assert!((hud.wall_integrity_pct - pct).abs() <= 3, "{name}: {pct}");
+        }
+        assert!(hits > 2, "{name}: {hits} hits");
+    }
+}
+
+/// Keys leave the panels alone; skip, abort and a new game take them away.
+#[test]
+fn the_panels_live_as_long_as_the_fight() {
+    let begin = || {
+        let mut w = Window::new(ram_and_towers());
+        w.ui(START);
+        for _ in 0..3 {
+            w.frame(16.7);
+        }
+        assert!(matches!(w.panels[..], [Some(_)]), "{:?}", w.panels);
+        w
+    };
+    let mut w = begin();
+    for key in ["v", "p", "h", "p"] {
+        w.battle_key(key);
+        w.frame(16.7);
+        w.frame(16.7);
+    }
+    assert_eq!(w.panels.len(), 1, "a key moved the panels");
+    w.ui(EngineCommand::SkipSiegeBattle);
+    w.frame(16.7);
+    assert!(w.open(), "the field stays under the end screen");
+    assert_eq!(w.panels.last(), Some(&None));
+
+    let mut w = begin();
+    w.ui(EngineCommand::AbortSiegeBattle);
+    w.frame(16.7);
+    assert_eq!(w.panels.last(), Some(&None));
+    w.ui(START);
+    w.frame(16.7);
+    assert!(matches!(w.panels[..], [Some(_), None, Some(_)]));
+
+    let mut w = begin();
+    let generation = new_session(&w.engine);
+    w.cmd(LoopCmd::SessionChanged { generation });
+    w.frame(16.7);
+    assert_eq!(w.panels.last(), Some(&None));
+}
+
+/// The loop ends during a battle: the panels do not stay on the screen.
+#[test]
+fn the_end_of_the_loop_takes_the_panels_away() {
+    let mut w = Window::new(ram_and_towers());
+    w.ui(START);
+    w.frame(16.7);
+    let sent = Mutex::new(Vec::new());
+    let to_main = |event: MainEvent| {
+        sent.lock().expect("sent").push(event);
+        true
+    };
+    drop(LastEvents::new(&mut w.world, &to_main));
+    assert_eq!(
+        sent.into_inner().expect("sent"),
+        [MainEvent::BattlePanels(None)]
+    );
+}
+
+/// Cost of the panels in one window frame (`--ignored --nocapture`).
+#[test]
+#[ignore = "measurement"]
+fn perf_battle_panels() {
+    let mut w = Window::new(ram_and_towers());
+    w.ui(START);
+    while !w.last_frame().finished {
+        w.frame(16.7);
+    }
+    let answers = w.answers();
+    let (mut quiet, mut changed) = (Vec::new(), Vec::new());
+    for _ in 0..20 {
+        let mut panels = BattlePanels::default();
+        for answer in &answers {
+            let t = std::time::Instant::now();
+            panels.note(answer, || Some("Twierdza".to_owned()));
+            let change = panels.take_change();
+            let text = change.map(|hud| hud.as_ref().map(for_page).unwrap_or_default().to_string());
+            let us = t.elapsed().as_secs_f64() * 1e6;
+            if text.is_some() {
+                &mut changed
+            } else {
+                &mut quiet
+            }
+            .push(us);
+        }
+    }
+    for (name, mut v) in [("without a change", quiet), ("with a change", changed)] {
+        v.sort_by(f64::total_cmp);
+        let n = v.len();
+        let (mid, high) = (v[n / 2], v[n * 99 / 100]);
+        println!("panels {name}: median {mid:.2} us, p99 {high:.2} us (n={n})");
+    }
 }

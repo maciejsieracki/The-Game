@@ -30,7 +30,7 @@ import { keepViewState } from '../../src/viewRefresh.ts';
 import { formatResourceUpkeepSummary, buildingStockCostChipsHtml } from '../../src/ui/cityPanel/k04-stock.ts';
 import { appendCityResourceStockStripK04b, appendRecruitMilitaryResourceStripK04b } from '../../src/ui/cityPanel/k04b-stock.ts';
 import { appendBuildActionButtonsK04b } from '../../src/ui/cityPanel/k04b-queue.ts';
-// Runda 5 (FC r4 F2, K6): moduły ze zmienionym wywołaniem stockResourceLabel, nieosiągalne z src/main.ts.
+// Runda 5 (FC r4 F2, K6): moduły ze zmienionym wywołaniem stockResourceLabel, niepokazywane przez src/main.ts (exceptions.json: importedNotShown i KLASA N).
 import { setK05aFromDto, stockResourceLabel as k05aStockResourceLabel } from '../../src/ui/cityPanel/k05a-fundament.ts';
 import { renderMassRecruitmentSection } from '../../src/ui/empireDetailPanel.ts';
 import { buildingAdapter } from '../../src/ui/entityCards/buildingAdapter.ts';

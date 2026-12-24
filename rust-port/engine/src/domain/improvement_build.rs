@@ -1786,6 +1786,21 @@ impl ImprovementBuildApi<'_> {
         }
     }
 
+    /// Web `assertPlayerTerritoryForBuild` (`main.ts:16607`) bez galezi fort/posterunek (odroczone w silniku,
+    /// odrzucane przed ta bramka w `commit_improvement_build`). `None` = heks w terytorium gracza; inaczej
+    /// komunikat webu `showBuildTerritoryBlockedHint` (`main.ts:16594-16605`).
+    pub fn territory_block_reason(&self, q: i32, r: i32) -> Option<&'static str> {
+        if self.qualifier.in_player_territory(q, r) {
+            return None;
+        }
+        match territory_owner_at(q, r, self.qualifier.territory_nodes) {
+            Some(owner) if owner != self.qualifier.player_owner_id_num => {
+                Some("Tylko w swoim terytorium — ten heks należy do innego państwa")
+            }
+            _ => Some("Poza terytorium — rozszerz okolicę miasta"),
+        }
+    }
+
     /// Web `createBuildRequest`.
     pub fn create_build_request(
         &self,

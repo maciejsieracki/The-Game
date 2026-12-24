@@ -45,7 +45,8 @@
 //! draws, no received shadow, see the table). On top of the flags a batch
 //! must be "lit, opaque triangles" (unlit sprites, stat plates and transparent overlays
 //! neither cast nor receive, as their web materials have no shadow chunk or
-//! are transparent). Labels outside the table keep that rule alone.
+//! are transparent; the one exception are the build-mode ghosts, lit and
+//! translucent, which receive). Labels outside the table keep that rule alone.
 //!
 //! Shadow map cache (web `renderer.shadowMap.autoUpdate = false` +
 //! `needsUpdate = true` on a scene change, `scene.ts:1654-1655`,
@@ -55,6 +56,7 @@
 //! the light changed (key over the casters and [`ShadowSettings`]).
 
 use super::draw::{BatchTopology, MeshBatch};
+use super::objects::GHOST_LABEL;
 use crate::jsmath::js_exp;
 use crate::pick::hex::HEX_R;
 use crate::terrain::color::Color;
@@ -559,6 +561,9 @@ pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
         false,
         "render/siegeCampModels.ts:22,26,47,53,58,80,93,112 (node flags)",
     ),
+    // Build-mode ghosts: `applyGhostMaterial` clears `castShadow`, each mesh
+    // keeps `receiveShadow`, tagged per node by `gpu::ghost_batches`.
+    node_row("ghost:", false, true, "main.ts:15719-15724 (node flags)"),
     // Unit models: no castShadow / receiveShadow in units.ts (three default).
     row(
         "unit:",
@@ -627,9 +632,11 @@ pub fn web_shadow_flags(label: &str) -> Option<ShadowFlags> {
 }
 
 fn shadow_capable(b: &MeshBatch) -> bool {
-    b.topology == BatchTopology::Triangles
-        && !b.material.transparent
-        && !b.material.shading.is_unlit()
+    lit_triangles(b) && !b.material.transparent
+}
+
+fn lit_triangles(b: &MeshBatch) -> bool {
+    b.topology == BatchTopology::Triangles && !b.material.shading.is_unlit()
 }
 
 /// Whether `b` is drawn into the shadow map (see the module docs).
@@ -638,9 +645,14 @@ pub fn casts_shadow(b: &MeshBatch) -> bool {
     shadow_capable(b) && web_shadow_flags(&b.label).is_none_or(|f| f.cast)
 }
 
-/// Whether `b` is darkened by the sun shadow (see the module docs).
+/// Whether `b` is darkened by the sun shadow (see the module docs). A
+/// build-mode ghost is lit and translucent: three shades it with the shadow
+/// too.
 #[must_use]
 pub fn receives_shadow(b: &MeshBatch) -> bool {
+    if b.label.starts_with(GHOST_LABEL) {
+        return lit_triangles(b) && web_shadow_flags(&b.label).is_some_and(|f| f.receive);
+    }
     shadow_capable(b) && web_shadow_flags(&b.label).is_none_or(|f| f.receive)
 }
 

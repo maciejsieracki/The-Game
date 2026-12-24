@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../../tools/dom-harness/build.mjs';
+import { NOBODY_KNOWN } from '../diploList.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'siege-end-'));
@@ -71,6 +72,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
   if (command.kind === 'get_new_game_catalog') extra.newGameCatalog = catalog;
   else if (command.kind === 'create_session' || command.kind === 'load_game') rust.generation += 1;
   else if (command.kind === 'start_siege_storm') rust.storms.push(command);
+  else if (command.kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
   else if (command.kind === 'save_game') extra.saveGame = '{"save":1}';
   const answer = { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
   if (command.kind === 'load_game') await rust.hold;
@@ -144,7 +146,7 @@ async function startGame() {
   await until('session view', () => $('#app > section') !== before && $('.civ-minimap-hud'));
   await wait(20);
 }
-const REFRESH = ['get_state', 'render_session'];
+const REFRESH = ['get_state', 'render_session', 'get_diplo_list'];
 /** Texts of an element, one per leaf. */
 const texts = (el) => {
   const walker = W.document.createTreeWalker(el, 4);
@@ -240,7 +242,7 @@ test('the keys of the game wait under the screen', async () => {
   assert.deepEqual([pressed, started], [{ answers: [], calls: [] }, 0]);
   assert.ok(wrap());
   await effect(() => button('Powrót na mapę').click());
-  assert.deepEqual((await effect(() => press('n', 'KeyN'))).calls, ['get_state', 'advance_turn', 'render_session']);
+  assert.deepEqual((await effect(() => press('n', 'KeyN'))).calls, ['get_state', 'advance_turn', 'render_session', 'get_diplo_list']);
   assert.deepEqual((await effect(() => press('Escape'))).answers, [{ kind: 'keyDown', key: 'Escape' }]);
   start.remove();
 });

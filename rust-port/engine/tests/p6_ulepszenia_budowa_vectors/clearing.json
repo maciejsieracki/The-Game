@@ -1,0 +1,36 @@
+{
+  "zrodlo": "07d2fbd72:gra/src/game/improvement-tech.ts (freshClearingState :165, tickHexClearing :176, clearingTotalPraca :152)",
+  "dane": "07d2fbd72:gra/data/terrain-improvements.json (wpisy z blokiem \"wycinka\")",
+  "generator": "tests/p6_ulepszenia_budowa_vectors/gen.mjs",
+  "przypadki": [
+    {
+      "key": "wyrab",
+      "initial": {
+        "turnsLeft": 1,
+        "pracaPerTurn": 50,
+        "ownerId": 0
+      },
+      "grants": [
+        50
+      ],
+      "turnsLeftAfter": 0,
+      "totalPraca": 50,
+      "kosztPraca": 2.5
+    },
+    {
+      "key": "_syntetyczny_3_tury",
+      "initial": {
+        "turnsLeft": 3,
+        "pracaPerTurn": 20,
+        "ownerId": 0
+      },
+      "grants": [
+        20,
+        20,
+        20
+      ],
+      "turnsLeftAfter": 0,
+      "totalPraca": 60
+    }
+  ]
+}

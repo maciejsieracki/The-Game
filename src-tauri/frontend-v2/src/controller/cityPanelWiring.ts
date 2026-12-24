@@ -78,6 +78,11 @@ export interface CityPanelWiringHost {
   k08e: K08eRuleHost;
   /** K09A: haki `cfg` pinu spoza `K05bCfg` (id portu = number). */
   k09a: K09aWiringHost;
+  /**
+   * Malowanie sekcji zamiast `paintCityPanelSections` K09A. Potrzebne, dopóki silnik nie podaje widoku miasta
+   * (`cityPanelSections.ts`); brak pola = K09A.
+   */
+  paintSections?: typeof paintK09a;
 }
 
 /** Wynik instalacji: listy atrap pozostających w jednostkach (cel produkcyjny: pusto). */
@@ -95,6 +100,8 @@ export interface CityPanelWiringResult {
  */
 let mapForPaintDuringShow: GameMap | null = null;
 
+let paintSections: typeof paintK09a = paintK09a;
+
 /**
  * Implementacja mostu `cityPanelUxBridge.ts`. Mapa: najpierw zapamiętana na czas pokazu (K09B-Z1), w pozostałych
  * przypadkach stan K06A. Brak mapy = wyjątek (pin zawsze ma mapę w tym miejscu; cicha wartość byłaby błędem).
@@ -108,7 +115,7 @@ export const cityPanelUxImpl: CityPanelUxImpl = {
     if (map === null) {
       throw new Error('CityPanelWiring: brak mapy (K06A activeMap) przy malowaniu sekcji panelu miasta; showCityPanel musi ustawić mapę');
     }
-    paintK09a(mounts, asPanelCity(city, 'paintCityPanelSections.city'), map, refresh, onClose);
+    paintSections(mounts, asPanelCity(city, 'paintCityPanelSections.city'), map, refresh, onClose);
   },
   clearCityPanelUxMode: () => clearK08a(),
   navigateCityPanel: (dir) => navigateK06a(dir),
@@ -187,6 +194,7 @@ function buildK07aExt(host: CityPanelWiringHost, cfgRec: Record<string, unknown>
 
 /** Podłącza cały panel miasta. Wywoływać raz przy starcie UI (jeden punkt wejścia, zadanie (1)). */
 export function installCityPanelWiring(host: CityPanelWiringHost): CityPanelWiringResult {
+  paintSections = host.paintSections ?? paintK09a;
   const k08c: K08cWiringResult = installK08cWiring(host.k08c, host.k08cServices);
   // K06B: delegaty z kopii portu (wygenerowane, K09B-Z2) + DOM kasowania przypiętego szczegółu.
   // K09B-Z3: `getShowEraBuildingPreview` = odczyt żywego stanu k01a (`export let showEraBuildingPreview`).

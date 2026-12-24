@@ -10,6 +10,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../../tools/dom-harness/build.mjs';
+import { translator } from '../i18n/testTranslator.mjs';
+import { NOBODY_KNOWN } from '../diploList.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'city-attack-'));
@@ -77,6 +79,7 @@ async function engineCommand({ requestId, contractVersion, command }) {
     if (rust.refusal) throw rust.refusal; // Tauri rejects with the plain object
   } else if (kind === 'abort_siege_battle') rust.log.push(kind);
   else if (kind === 'get_state') rust.reads += 1;
+  else if (kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
   else assert.equal(kind, 'clear_selection');
   const response = { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
   await rust.hold[kind];
@@ -408,8 +411,28 @@ test('the choice "city or unit?" closes this one, so that 2 starts no storm', as
 });
 
 test('own texts have the same keys and variables in both languages', () => {
-  const shape = (lang) => read(`src/i18n/${lang}/city-attack.ftl`).split('\n').filter((l) => /^[a-z]/.test(l))
+  const shape = (lang) => read(`../../locales/${lang}/city-attack.ftl`).split('\n').filter((l) => /^[a-z]/.test(l))
     .map((l) => [l.split(' = ')[0], ...l.match(/\$\w+/g) ?? []]);
   assert.deepEqual(shape('pl'), shape('en'));
   assert.equal(shape('pl').length, 9);
+});
+
+// The storm texts as they stood at base 35f34c28a, before the move to locales/: [args, PL, EN].
+const STORM_TEXTS = {
+  'storm-wall-intact': [{ city: 'Ur' }, 'Ur: mur/palisada nienaruszone \u2014 bez machin obl\u0119\u017cniczych miasta nie zdob\u0119dziesz (brama lub mur musz\u0105 run\u0105\u0107).', 'Ur: the wall or palisade is intact \u2014 without siege engines you cannot take the city (the gate or the wall has to fall).'],
+  'storm-no-defenders': [{ city: 'Ur' }, 'Ur: miasto nie ma obro\u0144c\u00f3w. Zaj\u0119cia miasta bez bitwy jeszcze nie ma w tej wersji gry.', 'Ur: the city has no defenders. Taking a city without a battle is not in this version of the game yet.'],
+  'storm-target-gone': [{}, 'Szturm: brak miasta lub jednostki atakuj\u0105cej na mapie.', 'Storm: the city or the attacking unit is no longer on the map.'],
+  'storm-no-wall': [{}, 'Miasto bez muru \u2014 u\u017cyj zwyk\u0142ej potyczki, nie szturmu.', 'The city has no wall \u2014 fight an ordinary skirmish, not a storm.'],
+  'storm-only-besieger': [{}, 'Szturm mo\u017ce rozpocz\u0105\u0107 tylko oblegaj\u0105cy. To obl\u0119\u017cenie wroga \u2014 bro\u0144 miasta (OBLEGAJ / Kontynuuj tur\u0119).', 'Only the besieger can start a storm. This is an enemy siege \u2014 defend the city (BESIEGE / Continue the turn).'],
+  'storm-outdated': [{ city: 'Ur' }, 'Ur: sytuacja na mapie si\u0119 zmieni\u0142a, szturm nie jest ju\u017c mo\u017cliwy. Kliknij miasto ponownie.', 'Ur: the situation on the map has changed and the storm is no longer possible. Click the city again.'],
+  'storm-needs-3d': [{}, 'Szturm toczy si\u0119 w oknie mapy 3D, a to okno jest teraz niedost\u0119pne. W\u0142\u0105cz widok 3D i kliknij miasto ponownie.', 'The storm is fought in the 3D map window, which is not available now. Switch to the 3D view and click the city again.'],
+  'storm-failed': [{ message: 'boom {x}' }, 'Szturm si\u0119 nie rozpocz\u0105\u0142: boom {x}', 'The storm did not start: boom {x}'],
+  'storm-siege-off': [{}, 'Niedost\u0119pne: obl\u0119\u017cenia jeszcze nie ma w tej wersji gry', 'Not available: there is no siege in this version of the game yet'],
+};
+
+test('the storm texts read through t are the same as before the move to locales/, in both languages', () => {
+  for (const [lang, index] of [['pl', 1], ['en', 2]]) {
+    const tr = translator(lang);
+    for (const [key, texts] of Object.entries(STORM_TEXTS)) assert.equal(tr(key, texts[0]), texts[index], `${lang} ${key}`);
+  }
 });

@@ -29,6 +29,7 @@ use civ_client::{SiegeBattlePayload, SiegeBattlePhaseDto};
 use civ_renderer::battle::clock::{BATTLE_FRAME_MAX_WALL_DELTA_MS, BATTLE_FRAME_WALL_MS};
 
 use super::battle::BattleOverlay;
+use super::battle_panels::{BattlePanels, SiegeHud};
 use super::camera::WindowInput;
 use super::pacing::{LoopCmd, LoopState};
 use super::siege_end::{Ending, SiegeEndDesk, ToMain};
@@ -164,6 +165,8 @@ pub struct SiegeLead {
     inbox: SiegeInbox,
     led: Option<Led>,
     ending: Ending,
+    /// The panels over the field.
+    panels: BattlePanels,
     /// The next map refresh shows the result of a battle.
     applied: bool,
     /// Session of a result this window has applied, `main` not told yet.
@@ -178,6 +181,7 @@ impl SiegeLead {
             inbox,
             led: None,
             ending: Ending::new(desk),
+            panels: BattlePanels::default(),
             applied: false,
             saved: None,
         }
@@ -308,6 +312,9 @@ impl SiegeLead {
         while let Some(answer) = self.inbox.pop() {
             state.camera_changed();
             self.ending.note(&answer.battle);
+            let engine = &self.engine;
+            self.panels
+                .note(&answer.battle, || city_name(engine, answer.battle.city_id));
             if answer.battle.setup.is_some() {
                 self.led = Some(Led {
                     generation: answer.generation,
@@ -379,6 +386,7 @@ impl SiegeLead {
     fn close(&mut self, state: &mut LoopState, battle: &mut BattleOverlay) {
         battle.close_siege();
         self.ending.cancel();
+        self.panels.close();
         if let Some(led) = self.led.take() {
             let engine = self.engine.lock();
             if engine.is_ok_and(|mut engine| led.replaced(&mut engine)) {
@@ -398,6 +406,7 @@ impl SiegeLead {
         if self.led.is_some_and(|led| led.generation < generation) {
             self.led = None;
             self.ending.cancel();
+            self.panels.close();
             battle.close_siege();
         }
     }
@@ -417,6 +426,16 @@ impl SiegeLead {
         self.ending.take_events()
     }
 
+    /// The panels of the battle, once after each change; `Some(None)` = none.
+    pub fn take_panels(&mut self) -> Option<Option<SiegeHud>> {
+        self.panels.take_change()
+    }
+
+    /// The loop ends: nobody would take the panels away later.
+    pub fn close_panels(&mut self) {
+        self.panels.close();
+    }
+
     /// An event of the end screen was not sent.
     pub fn main_is_gone(&self) {
         self.ending.main_is_gone();
@@ -426,4 +445,13 @@ impl SiegeLead {
     pub fn next_speed(&mut self) {
         self.with_led(|led| led.speed_presses += 1);
     }
+}
+
+/// `cityName` of the battle.
+fn city_name(engine: &SharedEngine, city_id: u64) -> Option<String> {
+    let engine = engine.lock().ok()?;
+    let mut cities = engine.adapter().state().cities.iter();
+    cities
+        .find(|c| c.id.get() == city_id)
+        .map(|c| c.name.clone())
 }

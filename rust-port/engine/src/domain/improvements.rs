@@ -1209,6 +1209,18 @@ pub struct PendingImprovementEntry {
     pub action: String,
 }
 
+/// web `HexClearingState` (`game/improvement-tech.ts:159`): wycinka lasu w toku na heksie wlasciciela.
+/// `turns_left` i `praca_per_turn` z `wycinka` w danych ulepszenia (`freshClearingState`, `:165`).
+/// `q`/`r` to wspolrzedne heksa (klucz mapy wycinek to `hex_key(q, r)`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HexClearingState {
+    pub q: i32,
+    pub r: i32,
+    pub turns_left: i64,
+    pub praca_per_turn: i64,
+    pub owner_id: i64,
+}
+
 /// web `pendingImprovementId`: `"<hexKey>:<improvementKey>"`.
 pub fn pending_improvement_id(hex_key: &str, improvement_key: &str) -> String {
     format!("{hex_key}:{improvement_key}")

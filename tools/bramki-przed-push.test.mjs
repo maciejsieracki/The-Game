@@ -392,7 +392,7 @@ test('map: every Cargo.toml crate of the repo has a crate entry and existing gat
   }
 });
 
-test('map: every gate is used, every reference exists, nothing runs in gra/', () => {
+test('map: every gate is used, every reference exists, no gate runs in gra/ or builds it (npm run build/dev)', () => {
   const used = new Set();
   for (const rule of map.reguly) {
     for (const gate of rule.bramki) {
@@ -415,7 +415,7 @@ test('map: every gate is used, every reference exists, nothing runs in gra/', ()
     assert.ok(!String(gate.katalog ?? '.').startsWith('gra'), `gate ${name} runs in gra/`);
     assert.ok(gate.polecenia.length > 0, `gate ${name} has no commands`);
     for (const argv of gate.polecenia) {
-      assert.ok(!argv.join(' ').includes('gra/'), `gate ${name} touches gra/`);
+      // Reading gra/ through git archive (read-only, as frontend-v2.yml does) is allowed; build and dev are not (R-PROC-AUTOBOT §9 pkt 1).
       assert.ok(!argv.join(' ').match(/npm run (build|dev)\b/), `gate ${name} runs npm build or dev`);
     }
   }
@@ -705,8 +705,8 @@ test('plan: only code files without gate are listed for the summary; documentati
   assert.deepEqual(plan.codeWithoutGate, [code]);
 });
 
-test('K6: the frontend typecheck gate declares npm, so a missing npm is not checked, never red', () => {
-  assert.deepEqual(map.bramki['frontend-v2-typecheck'].narzedzia, ['npm']);
+test('K6: the frontend fast gate declares npm, so a missing npm is not checked, never red', () => {
+  assert.deepEqual(map.bramki['frontend-v2-szybkie'].narzedzia, ['npm']);
 });
 
 test('repository: real Cargo graph contains the path dependencies seen in the manifests', () => {
@@ -726,4 +726,252 @@ test('usage: an unknown option exits 2 with a message', () => {
   const run = spawnSync(process.execPath, [TOOL, '--bogus'], { cwd: REPO_ROOT, encoding: 'utf8' });
   assert.equal(run.status, 2);
   assert.ok(run.stderr.includes('nieznana opcja'));
+});
+
+// Frontend CI-paths guard (R-CLAUDE-D5-CI-FRONTEND-SCIEZKI, objection F3): the local gate runs for the workflow file and for
+// every path of its paths list, as the CI run would, so a change to any of them starts the guard before the push.
+test('frontend-v2.yml: the paths guard gate is selected for the workflow file and for every path of its paths list', () => {
+  const text = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'frontend-v2.yml'), 'utf8');
+  const selects = (file) => planGates([file], map, realGraph).gates.some((g) => g.nazwa === 'frontend-ci-sciezki-testy');
+  assert.ok(selects('.github/workflows/frontend-v2.yml'), 'the workflow file itself must select the guard gate');
+  const globs = parseWorkflowPaths(text);
+  assert.ok(globs.length > 0, 'no paths found in frontend-v2.yml');
+  const missing = globs.filter((glob) => !selects(sampleFromGlob(glob)));
+  assert.deepEqual(missing, []);
+});
+
+test('frontend-v2.yml: the paths guard gate is a local gate of the workflow entry of the map', () => {
+  assert.ok(map.workflowy['frontend-v2.yml'].lokalne.includes('frontend-ci-sciezki-testy'));
+});
+
+// Frontend local gates (R-CLAUDE-D5-BRAMKI-FRONTEND-I18N-20261224). The fast gate runs the steps of frontend-v2.yml
+// that need no browser, in dispatch order (not CI order); the node test gate is long (about 2 minutes) and runs only with --pelne.
+const FRONTEND_CI_PINS = [
+  '86d510c667268880414d693532ca012c9310589e',
+  '9b019a7d89090c7491a4c2ad75278a7a60d42a90',
+  'dde5e90348c6d85d5530888bac4f68c939689c6c',
+  'edb8fb56115e9dec0a58614dfb23ca6173d60c9a',
+  '07d2fbd72f758705f8e1d59cc4968027ffbafe75',
+];
+
+test('B1: the fast frontend gate runs typecheck, typecheck:harness, check, harness:i18n and its mutations, in dispatch order', () => {
+  const gate = map.bramki['frontend-v2-szybkie'];
+  assert.equal(gate.szybka, true);
+  assert.deepEqual(gate.polecenia, [
+    ['npm', 'run', 'typecheck'],
+    ['npm', 'run', 'typecheck:harness'],
+    ['npm', 'run', 'check'],
+    ['npm', 'run', 'harness:i18n'],
+    ['npm', 'run', 'harness:i18n:mutate'],
+  ]);
+});
+
+test('B1: a change of frontend or locales selects the fast frontend gate and the long node test gate', () => {
+  for (const file of ['src-tauri/frontend-v2/src/main.ts', 'locales/pl/common.ftl']) {
+    const plan = planGates([file], map, realGraph);
+    const fast = plan.gates.filter((g) => g.szybka).map((g) => g.nazwa);
+    const long = plan.gates.filter((g) => !g.szybka).map((g) => g.nazwa);
+    assert.ok(fast.includes('frontend-v2-szybkie'), `${file}: fast gates ${fast.join(', ')}`);
+    assert.ok(long.includes('frontend-v2-testy-node'), `${file}: long gates ${long.join(', ')}`);
+  }
+});
+
+test('B1: the node test gate finds the same test files as frontend-v2.yml, without the guard file that has its own gate', () => {
+  const script = map.bramki['frontend-v2-testy-node'].polecenia[0][2];
+  const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'frontend-v2.yml'), 'utf8');
+  assert.ok(yml.includes("find src tools -name '*.test.mjs' | sort"), 'frontend-v2.yml finds the test files with this command');
+  assert.ok(script.includes("find src tools -name '*.test.mjs'"), script);
+  assert.ok(script.includes("grep -v '^tools/check-frontend-ci-paths[.]test[.]mjs$'"), script);
+  assert.ok(script.includes('node --test'), script);
+});
+
+test('B1: the newgame-rust-path gate reads the pin from the repository root, runs the harness with --pin-dir, and never builds gra/', () => {
+  const gate = map.bramki['frontend-v2-newgame-rust-path'];
+  assert.equal(gate.szybka, true);
+  assert.deepEqual(gate.wymagaObiektowGit, ['edb8fb56115e9dec0a58614dfb23ca6173d60c9a']);
+  assert.equal(gate.polecenia.length, 1);
+  const script = gate.polecenia[0][2];
+  assert.equal(gate.polecenia[0][0], 'bash');
+  assert.ok(script.includes('git -C "$root" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data'), script);
+  assert.ok(script.includes('mktemp -d'), script);
+  assert.ok(script.includes('npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"'), script);
+  assert.ok(!/npm run (build|dev)\b/.test(script), script);
+});
+
+test('B1: the newgame-rust-path gate is a local gate of frontend-v2.yml and is selected by every rule that selects the fast frontend gate', () => {
+  assert.ok(map.workflowy['frontend-v2.yml'].lokalne.includes('frontend-v2-newgame-rust-path'));
+  const selecting = map.reguly.filter((r) => r.bramki.includes('frontend-v2-szybkie'));
+  assert.ok(selecting.length >= 3, `rules selecting the fast frontend gate: ${selecting.length}`);
+  for (const rule of selecting) {
+    assert.ok(rule.bramki.includes('frontend-v2-newgame-rust-path'), `rule "${rule.opis}" misses frontend-v2-newgame-rust-path`);
+  }
+});
+
+test('B4: the web pins of both frontend gates are the pins fetched by frontend-v2.yml', () => {
+  const yml = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'frontend-v2.yml'), 'utf8');
+  const loop = yml.match(/for pin in ([\s\S]*?); do/);
+  assert.ok(loop, 'frontend-v2.yml has the pin loop');
+  const pins = [...loop[1].matchAll(/[0-9a-f]{40}/g)].map((m) => m[0]);
+  assert.deepEqual(pins, FRONTEND_CI_PINS);
+  assert.deepEqual(map.bramki['frontend-v2-szybkie'].wymagaObiektowGit, pins);
+  assert.deepEqual(map.bramki['frontend-v2-testy-node'].wymagaObiektowGit, pins);
+});
+
+test('B3: a missing web pin object is not checked, with the fetch command; never green', () => {
+  const ctx = { root: REPO_ROOT, baseSha: 'HEAD', cargoTarget: () => '/unused' };
+  const result = runGate({
+    wymagaObiektowGit: ['0000000000000000000000000000000000000001'],
+    podpowiedz: 'cd src-tauri/frontend-v2 && npm ci',
+    polecenia: [[process.execPath, '-e', 'process.exit(0)']],
+  }, ctx);
+  assert.equal(result.status, 'NIE SPRAWDZONO');
+  assert.ok(result.powod.includes('git fetch --no-tags --depth=1 origin'), result.powod);
+  assert.ok(result.powod.includes('npm ci'), result.powod);
+});
+
+test('B3: missing node_modules is not checked, and the reason says to run npm ci', () => {
+  const ctx = { root: REPO_ROOT, baseSha: 'HEAD', cargoTarget: () => '/unused' };
+  const result = runGate({
+    wymagaSciezek: ['src-tauri/frontend-v2/no-such-node_modules'],
+    podpowiedz: 'cd src-tauri/frontend-v2 && npm ci',
+    polecenia: [['true']],
+  }, ctx);
+  assert.equal(result.status, 'NIE SPRAWDZONO');
+  assert.ok(result.powod.includes('npm ci'), result.powod);
+});
+
+test('B5: a mixed change runs each command once: no command repeats across the selected gates', () => {
+  const files = [
+    'src-tauri/frontend-v2/src/main.ts',
+    'src-tauri/frontend-v2/tools/check-frontend-ci-paths.test.mjs',
+    'locales/pl/common.ftl',
+  ];
+  const plan = planGates(files, map, realGraph);
+  const names = plan.gates.map((gate) => gate.nazwa);
+  assert.equal(new Set(names).size, names.length, names.join(', '));
+  const seen = new Map();
+  for (const gate of plan.gates) {
+    for (const argv of gate.polecenia) {
+      const key = `${gate.katalog ?? '.'} :: ${argv.join(' ')}`;
+      assert.ok(!seen.has(key), `${key} is selected by ${seen.get(key)} and ${gate.nazwa}`);
+      seen.set(key, gate.nazwa);
+    }
+  }
+});
+
+// B7: the local i18n gate passes the same mode, zero base, fallback and work-branch candidates as the
+// CI lint step for a new branch. The difference that remains is listed in the map (see rozbieznosci).
+function flagsOf(tokens) {
+  const flags = new Map();
+  for (let i = 0; i < tokens.length; i += 1) {
+    if (!tokens[i].startsWith('--')) {
+      continue;
+    }
+    const value = tokens[i + 1] ?? '';
+    flags.set(tokens[i], [...(flags.get(tokens[i]) ?? []), value]);
+    i += 1;
+  }
+  return flags;
+}
+
+test('B7: the local i18n gate has the same mode, fallback and work-branch candidates as the CI lint step', () => {
+  const ci = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'code-language.yml'), 'utf8');
+  const start = ci.indexOf('node tools/i18n/check-new-code-en.mjs');
+  assert.ok(start >= 0, 'code-language.yml runs tools/i18n/check-new-code-en.mjs');
+  const lines = ci.slice(start).split('\n');
+  const command = [];
+  for (const line of lines) {
+    const text = line.replace(/\\$/, '').trim();
+    command.push(text);
+    if (!line.trimEnd().endsWith('\\')) {
+      break;
+    }
+  }
+  // Tokens: single-quoted, double-quoted or bare words; "$VAR" values are kept as written.
+  const tokens = [...command.join(' ').matchAll(/'([^']*)'|"([^"]*)"|(\S+)/g)]
+    .map((m) => m[1] ?? m[2] ?? m[3]);
+  const ciFlags = flagsOf(tokens);
+  const localFlags = flagsOf(map.bramki['i18n-kod-en'].polecenia[0]);
+
+  assert.deepEqual(localFlags.get('--mode'), ciFlags.get('--mode'));
+  assert.deepEqual(localFlags.get('--base-candidate'), ciFlags.get('--base-candidate'));
+  // CI: "origin/$DEFAULT_BRANCH" with the repository default branch, which is main.
+  assert.deepEqual(ciFlags.get('--fallback-base'), ['origin/$DEFAULT_BRANCH']);
+  assert.deepEqual(localFlags.get('--fallback-base'), ['origin/main']);
+  // CI passes the pushed branch as --own-branch; a local run without it uses the current branch.
+  assert.deepEqual(ciFlags.get('--own-branch'), ['$OWN_BRANCH']);
+  assert.equal(localFlags.has('--own-branch'), false);
+  // The base is the zero revision, as in the CI step for a new branch; the difference that
+  // remains (all own commits are counted locally) is listed with its reason.
+  assert.deepEqual(localFlags.get('--base'), ['0'.repeat(40)]);
+  assert.ok((map.workflowy['code-language.yml'].rozbieznosci ?? []).some((d) => d.powod.includes('zerow')));
+});
+
+// B7 behaviour: on a temporary repository the local command of the map and the CI step (new-branch
+// case) give the same exit code. dev2 is cut from main, which already has a Polish line that the
+// work-branch candidate also has: the fewest-commits base is main, so the line is not counted, as in CI.
+// dev3 is cut from the common root and adds its own Polish line: both runs fail.
+// B7 push: a push lints the net change from the previous tip, so the CI step and the local
+// gate both pass --push, and the step passes it only on a push event (not on a pull request).
+test('B7 push: the CI step passes --push on a push event, and the local gate passes it too', () => {
+  const ci = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'code-language.yml'), 'utf8');
+  assert.match(ci, /EVENT_NAME: \$\{\{ github\.event_name \}\}/);
+  assert.match(ci, /if \[ "\$EVENT_NAME" = push \]; then PUSH_FLAG=\(--push\); fi/);
+  assert.match(ci, /"\$\{PUSH_FLAG\[@\]\}"/);
+  assert.ok(map.bramki['i18n-kod-en'].polecenia[0].includes('--push'));
+});
+
+test('B7 behaviour: local map command and CI step give the same exit code for a branch cut from main and a new branch', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'bramki-b7-'));
+  try {
+    const git = (args) => {
+      const run = spawnSync('git', ['-C', root, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+        '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr);
+      return run.stdout.trim();
+    };
+    const commit = (file, text, message) => {
+      mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
+      writeFileSync(path.join(root, file), text);
+      git(['add', '-A']);
+      git(['commit', '-q', '-m', message]);
+      return git(['rev-parse', 'HEAD']);
+    };
+    const CLEAN = 'export const tura = 1;\n';
+    const POLISH = '// Obs\u0142uga\n';
+    git(['init', '-q', '-b', 'main']);
+    const root0 = commit('tools/a.mjs', CLEAN, 'M0 root');
+    git(['checkout', '-q', '-b', 'rust-port-wip/civ3-claude-20261220']);
+    commit('tools/w.mjs', CLEAN + POLISH, 'W1 wip Polish line');
+    git(['update-ref', 'refs/remotes/origin/rust-port-wip/civ3-claude-20261220', 'HEAD']);
+    git(['checkout', '-q', 'main']);
+    commit('tools/p.mjs', CLEAN + POLISH, 'P main Polish line');
+    git(['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+    git(['checkout', '-q', '-b', 'dev2']);
+    commit('tools/d2.mjs', CLEAN, 'D2 English line');
+    const script = path.join(HERE, 'i18n', 'check-new-code-en.mjs');
+    const zero = '0'.repeat(40);
+    const candidate = 'refs/remotes/origin/rust-port-wip/civ3-*';
+
+    // Local: the map command, run in the repository root with the script path made absolute.
+    const mapArgs = map.bramki['i18n-kod-en'].polecenia[0].slice(2);
+    const localRun = (cwd) => spawnSync(process.execPath, [script, ...mapArgs], { cwd, encoding: 'utf8' });
+    // CI: the lint step of code-language.yml for a new branch (previous tip all zeros) on a push, own branch = pushed branch.
+    const ciRun = (ownBranch) => spawnSync(process.execPath, [script, '--mode', 'error', '--base', zero,
+      '--fallback-base', 'origin/main', '--base-candidate', candidate, '--own-branch', ownBranch, '--push'], { cwd: root, encoding: 'utf8' });
+
+    const dev2Local = localRun(root);
+    const dev2Ci = ciRun('dev2');
+    assert.equal(dev2Local.status, 0, dev2Local.stdout + dev2Local.stderr);
+    assert.equal(dev2Ci.status, 0, dev2Ci.stdout + dev2Ci.stderr);
+
+    git(['checkout', '-q', '-b', 'dev3', root0]);
+    commit('tools/q.mjs', CLEAN + POLISH, 'own Polish line on a new branch');
+    const dev3Local = localRun(root);
+    const dev3Ci = ciRun('dev3');
+    assert.equal(dev3Local.status, 1, dev3Local.stdout + dev3Local.stderr);
+    assert.equal(dev3Ci.status, 1, dev3Ci.stdout + dev3Ci.stderr);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
