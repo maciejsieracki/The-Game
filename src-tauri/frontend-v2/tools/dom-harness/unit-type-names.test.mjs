@@ -33,7 +33,7 @@ test('A5: a type added to the units.json list without a key is reported as missi
   assert.equal(unitTypeDisplay(tryEn, added), added, 'the engine value is shown until the key exists (K4)');
 });
 
-test('A1: key = data-unit-<slug>; slugs of the 75 types are distinct', () => {
+test('A1: key = data-unit-<slug>; slugs of every type are distinct', () => {
   const keys = typeIds.map(unitTypeKey);
   assert.equal(new Set(keys).size, keys.length, 'two types share one key');
   assert.equal(unitTypeKey('Łucznik'), 'data-unit-lucznik');
