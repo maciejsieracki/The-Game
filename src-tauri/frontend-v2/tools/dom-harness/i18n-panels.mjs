@@ -194,6 +194,7 @@ const WIRING = new Map([
   ['found-redraw', { what: 'renderFoundFirstCityPanel(..., registerRedraw) -> redraws', ok: /renderFoundFirstCityPanel\(document,[\s\S]*?registerRedraw: \(draw\) => \{ redraws\.push\(draw\); \},/.test(MAIN_SRC) }],
   ['focus-panels-redraw', { what: 'refreshSessionView -> keepViewState(lista armii, () => focusPanels.redraw()) (przewinięcie i fokus, ODSWIEZANIE-WIDOKOW K3)', ok: /keepViewState\(document\.querySelector<HTMLElement>\('\.civ-army-list-hud'\), \(\) => focusPanels\.redraw\(\)\);/.test(SESSION_REFRESH) }],
   ['rivals-redraw', { what: 'redraws.push(() => rivalsPanel.replaceWith(renderRivalsPanel(...)))', ok: /redraws\.push\(\(\) => \{\s*const next = renderRivalsPanel\(document, state, civColors, t, tryT\);/.test(MAIN_SRC) }],
+  ['city-list-redraw', { what: 'refreshSessionView -> cityList.redraw() (lista miast, D2-67)', ok: /\bcityList\.redraw\(\);/.test(SESSION_REFRESH) }],
 ]);
 
 // ─── wyjątki (jawna lista, z powodem) ───────────────────────────────────────
