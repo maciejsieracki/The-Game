@@ -3,7 +3,8 @@
 
 use super::error::GpuError;
 
-/// Owned headless GPU context.
+/// Owned headless GPU context. A clone shares the device and the queue.
+#[derive(Clone)]
 pub struct GpuContext {
     /// Information about the selected adapter (name, backend, driver).
     pub adapter_info: wgpu::AdapterInfo,
@@ -107,6 +108,17 @@ impl GpuContext {
             1
         };
         self.msaa_samples
+    }
+
+    /// The same device with the mesh-pass MSAA on when the adapter supports it,
+    /// whatever [`Self::msaa_samples`] is: for a picture whose web renderer is
+    /// `antialias: true` at every map quality (the battle).
+    #[must_use]
+    pub fn antialiased(&self) -> Self {
+        Self {
+            msaa_samples: self.msaa_max.max(1),
+            ..self.clone()
+        }
     }
 
     /// One-line human description of the adapter (for test reports).

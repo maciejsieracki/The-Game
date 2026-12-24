@@ -32,6 +32,7 @@ use crate::core::jsnum::js_to_fixed;
 use crate::geom::{self, Mesh};
 use crate::jsmath::{js_atan2, js_sin};
 use crate::scene::{Geo, GeoBody, MatId, Material, NodeId, Prim, Scene, ROOT};
+use crate::terrain::color::Color;
 
 /// `MeshStandardMaterial.roughness` of every wall material (`siegeWall.ts:30`).
 pub const WALL_ROUGHNESS: f64 = 0.92;
@@ -62,7 +63,13 @@ pub struct SiegeWallOpts {
     pub gate_width_tiles: Option<f64>,
     /// `kind` (`origin/main` `siegeWall.ts:30`; default `'mur'`, `:1195`).
     pub kind: Option<WallKind>,
+    /// `brickRed` (`siegeWall.ts:32`, web pin `07d2fbd72`; default `false`):
+    /// the brick wall of a city with `mury` (`battleScene.ts:2766`).
+    pub brick_red: bool,
 }
+
+/// Colour of every material of a wall with `brickRed` (`siegeWall.ts:1223`).
+pub const BRICK_RED: u32 = 0x008b_3a2a;
 
 /// `SiegeWallOpts.kind` (`origin/main` `siegeWall.ts:30`): the city
 /// fortification model. `'palisada'` builds [`build_palisade`] whatever the
@@ -97,6 +104,7 @@ impl SiegeWallOpts {
             owner_color: None,
             gate_width_tiles: None,
             kind: None,
+            brick_red: false,
         }
     }
 
@@ -111,6 +119,7 @@ impl SiegeWallOpts {
             owner_color: None,
             gate_width_tiles: Some(2.0),
             kind: None,
+            brick_red: false,
         }
     }
 
@@ -118,6 +127,13 @@ impl SiegeWallOpts {
     #[must_use]
     pub const fn with_kind(mut self, kind: Option<WallKind>) -> Self {
         self.kind = kind;
+        self
+    }
+
+    /// The same options with `brickRed` set.
+    #[must_use]
+    pub const fn with_brick_red(mut self, brick_red: bool) -> Self {
+        self.brick_red = brick_red;
         self
     }
 }
@@ -1642,7 +1658,7 @@ pub fn build_siege_wall_style(style: WallStyle, opts: &SiegeWallOpts) -> SiegeWa
     if opts.kind == Some(WallKind::Palisada) {
         return palisade(o);
     }
-    match style {
+    let mut wall = match style {
         WallStyle::Grecja => build_grecja(o),
         WallStyle::Rzym => build_rzym(o),
         WallStyle::Sumer => build_sumer(o),
@@ -1652,8 +1668,16 @@ pub fn build_siege_wall_style(style: WallStyle, opts: &SiegeWallOpts) -> SiegeWa
         WallStyle::Zulu => build_zulu(o),
         WallStyle::Celtowie => build_celtowie(o),
         WallStyle::Germanie => build_germanie(o),
-        WallStyle::Palisada => palisade(o),
+        WallStyle::Palisada => return palisade(o),
+    };
+    if opts.brick_red {
+        // `wall.traverse`: the colour of every material of every mesh
+        // (`siegeWall.ts:1218-1224`), after the palisade has returned.
+        for m in &mut wall.scene.materials {
+            m.color = Some(Color::from_hex(BRICK_RED));
+        }
     }
+    wall
 }
 
 /// `attachRowBreachPanels(wallGroup, wallCenterRow, rowLo, rowHi, gateRowLo,
