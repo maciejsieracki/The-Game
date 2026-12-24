@@ -173,7 +173,7 @@ uicd-brak-wymogu = no requirement
 # src/ui/postBattleSummary.ts
 pbsy-gracz = Player
 pbsy-wrog = Enemy
-pbsy-sklad = Composition (
+pbsy-sklad = Composition ({ $n })
 pbsy-atakujacy = Attacker
 pbsy-obronca = Defender
 pbsy-zniszczona = destroyed

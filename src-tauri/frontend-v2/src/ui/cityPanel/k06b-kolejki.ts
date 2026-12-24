@@ -247,8 +247,7 @@ export function appendBuildQueueSection(
       promote.style.cssText = 'padding:0 0.35em;';
       promote.title =
         `${t('k06b-kolejki-ustaw-jako-aktualnie-budowane', { nazwa: String(front.nazwa) })} ` +
-        `${t('k06b-kolejki-zebrana-praca-nazwa-postep', { nazwa: String(front.nazwa), postep: String(Math.round(prod.postep)), koszt: String(front.koszt) })} ` +
-        `${t('k06b-kolejki-gdy-ten-element-ponownie')}`;
+        `${t('k06b-kolejki-zebrana-praca-nazwa-postep', { nazwa: String(front.nazwa), postep: String(Math.round(prod.postep)), koszt: String(front.koszt) })}`;
       promote.addEventListener('click', () => { setProd(city.id, promoteToFront(getProd(city.id), idx)); rerender(); });
       const up = el('button', 'btn btn-sm', '↑');
       up.style.cssText = 'padding:0 0.35em;';

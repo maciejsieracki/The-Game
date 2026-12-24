@@ -221,10 +221,11 @@ test('K4 w DOM: value zamieniane na webValue, także dla klucza ze zmienną Flue
   const pl = DIVERGENCE.entries.filter((e) => e.lang === 'pl');
   const zakres = pl.find((e) => e.key === 'bmhd-zakres-0-max-ulepszenia');
   const praca = pl.find((e) => e.key === 'bmhd-p-praca-ulepszenia-reczny');
-  const dom = '<span>Zakres 0–50% (własny, niezależny</span><i>(własny, niezależny zakres tego pola, także w trybie</i>';
+  // R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224: both values are whole sentences (merged keys), so the DOM takes them in full.
+  const dom = `<span>${zakres.value}</span><i>${praca.value}</i>`;
   const got = expandDivergence(dom, [zakres, praca]);
   assert.equal(got.n, 2);
-  assert.equal(got.out, '<span>Zakres 0–50% (P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny</span>'
-    + '<i>(P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1: własny, niezależny zakres tego pola, także w trybie</i>');
+  assert.equal(got.out, `<span>${zakres.webValue}</span><i>${praca.webValue}</i>`);
+  assert.match(got.out, /P-PRACA-ULEPSZENIA-RECZNY-CAP-BUG-Q1/);
   assert.equal(expandDivergence('<b>Zakres 0–7% (inny tekst)</b>', [zakres]).n, 0);
 });

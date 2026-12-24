@@ -141,7 +141,7 @@ function pwAmountWithBaseHtml(pw: number, basePw?: number, modPct?: number, extr
       : '';
     return '<span class="' + cls + '">'
       + pwLine
-      + /*q'*/`<span class="da-pn-bal-base" title="${tx('dabe-baza-traktatu')}">${tx('dabe-baza')} ` + basePw + modHint + ')</span>'
+      + /*q'*/`<span class="da-pn-bal-base" title="${tx('dabe-baza-traktatu')}">${tx('dabe-baza', { basePw: String(basePw), modHint })}</span>`
       + '</span>';
   }
   return '<span class="' + cls + '"' + pwTipAttr() + '>' + pw + /*q'*/` ${tx('dabe-pw')}</span>`;
@@ -423,7 +423,7 @@ export function renderPnBalancePanelFromBasket(
     ? (balancePn > 0
       ? /*q'*/`${tx('dabe-partner-prawdopodobnie-przyjmi')} ` + balancePn + /*q'*/` ${tx('dabe-pw')}`
       : tx('dabe-rowno-partner-spelnia-oczekiwa'))
-    : tx('dabe-ponizej-progu-fair-min') + previewFairMin + /*q'*/` ${tx('dabe-pw-ryzyko-odrzucenia')}`;
+    : tx('dabe-ponizej-progu-fair-min', { fairMin: String(previewFairMin) });
 
   return (
     '<div class="da-pn-balance-bar ' + balCls + ' da-pn-balance-bar--basket">'
