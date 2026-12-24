@@ -61,3 +61,7 @@ Do gałęzi dołączono wip 7f1d495c7. Przyczyna z rundy 2 (licznik losowy webu 
 3. Dodaj szybki test strumienia: wartości webu z r2-evidence wokół wywołania 4917759 (przed, w punkcie i po) wobec WebMulberry32.
 4. Sprawdź, czy inne miejsca portu zastępujące mulberry32 webu mogą przekroczyć próg (np. klastry, starty). Tylko raport: miejsce i oszacowana liczba wywołań.
 Zakres zmian w src: tylko generate.rs.
+
+## ROZSTRZYGNIĘCIE KIEROWNIKA DZIAŁU PO FC RUNDY 4 (2026-12-24)
+Zarzut 2 (kryterium 2, faza generatora dla 16 rozbieżności sprzed pozycji 6): wariant (a). Wystarcza przyczyna dowiedziona mutacją: bez synchronizacji skasowanych złóż czerwienieje dokładnie te 16 map, z nią wszystkie są zgodne. Fazy nie zmierzono i kryterium w tym punkcie pozostaje dosłownie niespełnione; nie wpływa to na kod ani na test. Zmiana deposits.rs to same komentarze i mieści się w allowliście rundy 1.
+Po FC dołączono aktualne wip i wygenerowano grupy testów (tests/suites/generate.py, wymóg wip). Allowlista rozszerzona o rust-port/engine/tests/suites/** i rust-port/engine/Cargo.toml, wyłącznie jako wynik tego generatora.
