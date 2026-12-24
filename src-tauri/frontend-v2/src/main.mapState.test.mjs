@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
+import { EMPTY_CITY, UI_PARAMS } from './cityPanel.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'main-map-state-'));
@@ -60,7 +61,7 @@ function dotAt([q, r]) {
 }
 
 const catalog = {
-  civs: { cywilizacje: [] }, cityNamesPools: {}, eStartParams: {}, uiParams: {},
+  civs: { cywilizacje: [] }, cityNamesPools: {}, eStartParams: {}, uiParams: UI_PARAMS,
   constants: {
     newGameDefaultPlayerCivId: 'rzymianie', newGameDefaultStartEpochId: 'kamien', newGameDefaultRenderQuality: 'medium',
     maxTypyCywilizacjiMenu: 8, landFractionPercentOpts: [30, 50],
@@ -127,7 +128,8 @@ async function engineCommand({ requestId, contractVersion, command }) {
   } else if (command.kind === 'found_first_city') {
     if (rust.own.cities.length > 0) throw new Error('the player has a city');
     setOwn(step('the first city').state);
-  } else if (['get_tile_yield', 'get_field_power'].includes(command.kind)) throw new Error('not in this test');
+  } else if (command.kind === 'get_city_panel') extra.cityPanel = EMPTY_CITY.game.cityPanel;
+  else if (['get_tile_yield', 'get_field_power'].includes(command.kind)) throw new Error('not in this test');
   return { contractVersion, requestId, sessionGeneration: rust.generation, result: { kind: 'state', state: state() }, ...extra };
 }
 W.__TAURI__ = {
@@ -558,6 +560,9 @@ test('each gesture on the map closes the open army list exactly when the web doe
     state: () => play({ state: after, events: [{}] }),
     open: () => emit(PICK_EVENT, { ...PICK, pick: { ...PICK.pick, ...session() } }),
     close: () => emit(PICK_EVENT, { kind: 'close', id: PICK.pick.id }),
+    openCityPanel: () => emit('map3d://city-panel', { kind: 'open', ...session(), cityId: 1 }),
+    // The click under the panel, here without one: its own tests are in `main.cityPanel.test.mjs`.
+    hex: () => emit('map3d://city-panel', { kind: 'hex', ...session(), q: 128, r: 60 }),
   };
   assert.ok(PRESSES.length > 20);
   for (const { name, closes, events: now, later = [] } of PRESSES) {
@@ -568,10 +573,12 @@ test('each gesture on the map closes the open army list exactly when the web doe
     const calls = await callsOf(() => { for (const event of names) events[event](); });
     assert.equal(list() === null, closes, name);
     // Only an order and the choice read the engine; the press alone reads nothing.
-    const reads = { press: [], state: REFRESH, open: ['get_state'], close: [] };
+    const reads = { press: [], state: REFRESH, open: ['get_state'], close: [], openCityPanel: ['get_city_panel'], hex: [] };
     assert.deepEqual(calls, names.flatMap((event) => reads[event]), name);
     assert.equal($('.civ-cup') !== null, names.includes('open'), name);
     if (names.includes('open')) await callsOf(events.close);
+    assert.equal($('.civ-ux-frame') !== null, names.includes('openCityPanel'), name);
+    if (names.includes('openCityPanel')) await callsOf(() => $('#civ-v-map-close').click());
   }
 });
 
