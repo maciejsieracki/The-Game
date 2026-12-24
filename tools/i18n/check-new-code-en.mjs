@@ -37,7 +37,7 @@
 //   node tools/i18n/check-new-code-en.mjs --base <rev> [--head <rev>]
 //        [--mode error|warn] [--fallback-base <rev>] [--push]
 //        [--base-candidate <ref-pattern>]... [--own-branch <name>]
-//        [--repo <dir>] [--json]
+//        [--repo <dir>] [--json] [--check-merged-side]
 //
 // Environment equivalents: LANG_LINT_BASE, LANG_LINT_HEAD, LANG_LINT_MODE,
 // LANG_LINT_FALLBACK_BASE, LANG_LINT_OWN_BRANCH. Command-line values win. With no
@@ -79,17 +79,21 @@
 // (SCOPE_PATHSPECS). A rename across the scope boundary keeps both paths in the
 // diff (renamePartnerPathspecs), so it is still a rename and not new code.
 //
-// Merge heads: when the head is a merge of two sides, the lines the merge brings in
-// from the side that is not wip are checked too (the first-parent path of the head
-// is checked as before). The wip side is the parent that is exactly a candidate or
-// fallback tip, or else the one parent that lies on the same line of history as a
-// candidate tip (the fallback counts only for an exact match: the default branch is an
-// ancestor of almost every branch, so it cannot tell the sides apart). The other side's
-// own commits (its first-parent path, minus commits reachable from the reference tips)
-// are checked against the lines the merge adds relative to the wip side (git diff
-// wip..head). So a line that is already on wip is not reported, and a line the other
-// branch wrote is. Commits deeper than the head are not checked; the notes say how many.
-// When the wip side cannot be determined, the other side is reported as not checked (exit 3).
+// Merge heads, only with --check-merged-side (the local gate passes it; CI does not).
+// When the head is a merge of two sides, the lines the merge brings in from the side
+// that is not wip are checked too (the first-parent path of the head is checked as
+// before). The wip side is the parent that is exactly a candidate or fallback tip, or
+// else the one parent that lies on the same line of history as a candidate tip (the
+// fallback counts only for an exact match: the default branch is an ancestor of almost
+// every branch, so it cannot tell the sides apart). The other side's own commits (its
+// first-parent path, minus commits reachable from the reference tips) are checked
+// against the lines the merge adds relative to the wip side (git diff wip..head). So a
+// line that is already on wip is not reported, and a line the other branch wrote is.
+// Commits deeper than the head are not checked; the notes say how many. When the wip
+// side cannot be determined, the other side is reported as not checked (exit 3).
+// Without the flag a merge head is linted exactly as on the base revision 0e5c01ce7:
+// its first-parent path only, and the other side is not checked. CI runs without the
+// flag because the other side's lines were linted when their own branch was pushed.
 //
 // Exit codes: 0 = no hits, or hits in warn mode;
 //             1 = hits in error mode (the default);
@@ -97,8 +101,9 @@
 //                 this script (an unexpected exception): red;
 //             3 = the check did not finish, which is not a defect in the code:
 //                 a failure of the check itself (missing base or fallback
-//                 object, shallow history, no merge base, git error), or a merge
-//                 head whose wip side cannot be determined. Each prints one line
+//                 object, shallow history, no merge base, git error), or, with
+//                 --check-merged-side, a merge head whose wip side cannot be
+//                 determined. Each prints one line
 //                 on stderr, never a stack. The caller must show it as NOT
 //                 CHECKED, never as red or green. Hits win: with hits the exit
 //                 code is 1.
@@ -641,14 +646,12 @@ function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns, ownBra
   return { sha: best.sha, notes };
 }
 
-// Shas of the candidate branches whose commits are not counted (already linted
-// on that branch). The branch being pushed is never excluded, and neither is a
-// candidate at head itself.
-function candidateExclusions({ repo, headSha, candidatePatterns, ownBranch }) {
+// Shas of the tips of the candidate branches, sorted. A candidate named ownName is left out
+// when ownName is given; a candidate at head itself is always skipped.
+function candidateTips(repo, headSha, candidatePatterns, ownName = null) {
   if (candidatePatterns.length === 0) {
     return [];
   }
-  const ownName = ownBranch ? branchName(ownBranch) : null;
   const shas = new Set();
   for (const ref of listCandidateRefs(repo, candidatePatterns)) {
     if (ownName !== null && branchName(ref) === ownName) {
@@ -664,6 +667,14 @@ function candidateExclusions({ repo, headSha, candidatePatterns, ownBranch }) {
     }
   }
   return [...shas];
+}
+
+// Shas of the candidate branches whose commits are not counted (already linted
+// on that branch). The branch being pushed is never excluded, and neither is a
+// candidate at head itself.
+function candidateExclusions({ repo, headSha, candidatePatterns, ownBranch }) {
+  const ownName = ownBranch ? branchName(ownBranch) : null;
+  return candidateTips(repo, headSha, candidatePatterns, ownName);
 }
 
 // The own commits of base..head: first-parent path of head, merges left out.
@@ -978,7 +989,7 @@ export function judgeAddedLine(file, text) {
 // tips and the parents of head. lintRange adds the merge side on top of it.
 function lintOneRange({
   repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], ownBranch, push = false,
-  ownTip = null, skipOwn = new Set(),
+  ownTip = null, skipOwn = new Set(), checkMergedSide = false,
 } = {}) {
   if (!base) {
     throw new UsageError('--base jest wymagany (albo LANG_LINT_BASE); podaj rewizj\u0119 bazy, np. --base <sha>');
@@ -1052,8 +1063,15 @@ function lintOneRange({
   const excludedAll = [...excluded, ...fallbackExcluded];
   const ownFrom = ownTip === null ? headSha : resolveCommit(repo, ownTip, '--own-tip');
   const headParents = parentsOf(repo, headSha);
-  // A merge head is counted by the merge pass, not as a merge left unlinted here.
-  const headIsMerge = ownTip === null && headParents.length > 1 ? 1 : 0;
+  // The wip side of a merge head is looked for among all candidate tips, the own branch
+  // included: a merge made on the wip branch starts from its own remote-tracking tip.
+  const wipTips = checkMergedSide && ownTip === null && headParents.length > 1
+    ? candidateTips(repo, headSha, baseCandidates)
+    : excluded;
+  const pickRefs = [...wipTips, ...fallbackExcluded];
+  // With the merge pass (--check-merged-side) a merge head is counted by that pass, not as a
+  // merge left unlinted here. Without it the head is one more merge not linted, as on base.
+  const headIsMerge = checkMergedSide && ownTip === null && headParents.length > 1 ? 1 : 0;
   const commits = ownCommits(repo, ownFrom, baseSha, excludedAll).filter((sha) => !skipOwn.has(sha));
   const mergesSkipped = ownCommits(repo, ownFrom, baseSha, excludedAll, { merges: true }) - headIsMerge;
   if (mergesSkipped > 0) {
@@ -1086,7 +1104,7 @@ function lintOneRange({
   };
   if (commits.length === 0) {
     return {
-      result, commits, scanned: new Set(), refs: excludedAll, candidateRefs: excluded, headParents,
+      result, commits, scanned: new Set(), refs: pickRefs, candidateRefs: wipTips, headParents,
     };
   }
 
@@ -1216,20 +1234,20 @@ function lintOneRange({
       (entry.severity === 'block' ? result.hits : result.warnings).push(finding);
     }
     return {
-      result, commits, scanned: scannedFiles, refs: excludedAll, candidateRefs: excluded, headParents,
+      result, commits, scanned: scannedFiles, refs: pickRefs, candidateRefs: wipTips, headParents,
     };
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
   }
 }
 
-// Lints the own lines of base..head (see the header). For a merge head the other side is
-// checked as well, against the wip side (see the header, "Merge heads").
+// Lints the own lines of base..head (see the header). With checkMergedSide, a merge head's
+// other side is checked as well, against the wip side (see the header, "Merge heads").
 export function lintRange(opts = {}) {
   const repo = opts.repo ?? process.cwd();
   const pass = lintOneRange(opts);
   const { result } = pass;
-  if (pass.headParents.length < 2) {
+  if (!opts.checkMergedSide || pass.headParents.length < 2) {
     return result;
   }
   if (pass.headParents.length > 2) {
@@ -1299,6 +1317,7 @@ export function parseArgs(argv, env = {}) {
     repo: process.cwd(),
     json: false,
     push: false,
+    checkMergedSide: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -1308,6 +1327,10 @@ export function parseArgs(argv, env = {}) {
     }
     if (arg === '--push') {
       opts.push = true;
+      continue;
+    }
+    if (arg === '--check-merged-side') {
+      opts.checkMergedSide = true;
       continue;
     }
     const key = VALUE_OPTIONS.get(arg);

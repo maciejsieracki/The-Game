@@ -13,7 +13,7 @@ import {
   ConfigError, EXCEPTION_LIST_FILE, EXCLUSIONS, LintError, RENAME_LIMIT, SCOPE_PATHSPECS, UsageError, forEachLine,
   git as runGit, hitKind, outOfScopeReason, parseExceptionList, parseUnifiedDiff, rangeDiffArgs,
   renamePartnerPathspecs, toLintError, unquoteGitPath, blankQuoted, judgeLine, judgeAddedLine,
-  splitTrailingComment, describeFailure, exitCodeOfFailure,
+  splitTrailingComment, describeFailure, exitCodeOfFailure, parseArgs,
 } from './check-new-code-en.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -1263,9 +1263,11 @@ test('test lines: a Polish literal in the body is a dispensable literal; a Polis
 // wip side. A fixture has wip (candidate ref WIP_REF, fallback origin/main at the root) and a
 // feature branch cut from the root.
 const WIP_REF = 'refs/remotes/origin/rust-port-wip/civ3-claude-20261220';
-const MERGE_FLAGS = [
+const MERGE_BASE_FLAGS = [
   '--base', ZERO_SHA, '--fallback-base', 'origin/main', '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*', '--push',
 ];
+// The local gate passes --check-merged-side (the other side is checked); CI does not (base behaviour).
+const MERGE_FLAGS = [...MERGE_BASE_FLAGS, '--check-merged-side'];
 
 function wipRepo() {
   const repo = makeRepo();
@@ -1333,10 +1335,65 @@ test('merge head: a wip side that cannot be determined is NOT CHECKED (exit 3), 
   git(repo, ['checkout', '-q', 'wip']);
   git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
   // No candidate and no fallback: neither parent of the merge can be placed on wip.
-  const run = lint(repo, ['--base', root]);
+  const run = lint(repo, ['--base', root, '--check-merged-side']);
   assert.equal(run.code, 3, run.stdout + run.stderr);
   assert.match(run.stdout, /^nie sprawdzono: nie ustalono strony wip scalenia/m);
   assert.equal(run.stderr, '');
+});
+
+test('merge head without --check-merged-side: the other side is not checked and the head counts as a merge not linted (base)', () => {
+  // The other side's Polish line is brought in by the merge. Without the flag it is not reported,
+  // and the output is the one of base 0e5c01ce7: no side note, the head merge counted once.
+  const { repo, root } = wipRepo();
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'feature: Polish comment');
+  git(repo, ['checkout', '-q', 'wip']);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+  const json = lintJson(repo, MERGE_BASE_FLAGS);
+  assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
+  assert.equal(json.unchecked.length, 0, JSON.stringify(json.unchecked));
+  assert.equal(json.mergesSkipped, 1);
+  const run = lint(repo, MERGE_BASE_FLAGS);
+  assert.equal(run.code, 0, run.stdout + run.stderr);
+  assert.doesNotMatch(run.stdout, /merge head [0-9a-f]{12}: the other side/);
+  assert.match(run.stdout, /merges not linted 1;/);
+});
+
+test('merge head without --check-merged-side: an undetermined wip side is not NOT CHECKED, as on base (exit 0)', () => {
+  const { repo, root } = wipRepo();
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'feature: Polish comment');
+  git(repo, ['checkout', '-q', 'wip']);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+  const run = lint(repo, ['--base', root]);
+  assert.equal(run.code, 0, run.stdout + run.stderr);
+  assert.doesNotMatch(run.stdout, /nie sprawdzono:/);
+});
+
+test('merge head made on the wip branch itself: the remote wip ref still gives the wip side (own branch is not dropped)', () => {
+  // The merge is made on the local wip branch, which is the own branch. Its remote-tracking ref is
+  // the wip tip the merge started from: it must still identify the wip side, or the feature line
+  // is reported as NOT CHECKED (exit 3) instead of a hit.
+  const wipName = 'rust-port-wip/civ3-claude-20261220';
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', wipName]);
+  const wipTip = commit(repo, { 'tools/w.mjs': CLEAN_JS }, 'wip work');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'feature: Polish comment');
+  git(repo, ['checkout', '-q', wipName]);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+  const run = lint(repo, [...MERGE_FLAGS, '--own-branch', wipName]);
+  assert.equal(run.code, 1, run.stdout + run.stderr);
+  assert.match(run.stdout, /tools\/b\.mjs:\d+: /);
+  assert.doesNotMatch(run.stdout, /nie sprawdzono:/);
+});
+
+test('parseArgs: --check-merged-side is off by default and on when given', () => {
+  assert.equal(parseArgs(['--base', ZERO_SHA]).checkMergedSide, false);
+  assert.equal(parseArgs(['--base', ZERO_SHA, '--check-merged-side']).checkMergedSide, true);
 });
 
 test('merge head: a candidate behind wip still gives the wip side; the side cut from main is checked, not NOT CHECKED', () => {

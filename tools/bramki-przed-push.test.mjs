@@ -863,15 +863,20 @@ test('B5: a mixed change runs each command once: no command repeats across the s
 
 // B7: the local i18n gate passes the same mode, zero base, fallback and work-branch candidates as the
 // CI lint step for a new branch. The difference that remains is listed in the map (see rozbieznosci).
+// Flags without a value: the next token is not their value.
+const BOOLEAN_FLAGS = new Set(['--push', '--check-merged-side']);
 function flagsOf(tokens) {
   const flags = new Map();
   for (let i = 0; i < tokens.length; i += 1) {
     if (!tokens[i].startsWith('--')) {
       continue;
     }
-    const value = tokens[i + 1] ?? '';
+    const boolean = BOOLEAN_FLAGS.has(tokens[i]);
+    const value = boolean ? '' : (tokens[i + 1] ?? '');
     flags.set(tokens[i], [...(flags.get(tokens[i]) ?? []), value]);
-    i += 1;
+    if (!boolean) {
+      i += 1;
+    }
   }
   return flags;
 }
@@ -907,6 +912,58 @@ test('B7: the local i18n gate has the same mode, fallback and work-branch candid
   // remains (all own commits are counted locally) is listed with its reason.
   assert.deepEqual(localFlags.get('--base'), ['0'.repeat(40)]);
   assert.ok((map.workflowy['code-language.yml'].rozbieznosci ?? []).some((d) => d.powod.includes('zerow')));
+  // The one flag the local gate adds: the other side of a merge head is checked against wip.
+  // CI does not pass it (its other side was linted on its own branch); the difference is listed.
+  assert.equal(localFlags.has('--check-merged-side'), true);
+  assert.equal(ciFlags.has('--check-merged-side'), false);
+  assert.ok((map.workflowy['code-language.yml'].rozbieznosci ?? []).some((d) => d.powod.includes('--check-merged-side')));
+});
+
+test('B7 merge head: the local gate checks the other side of a merge, the CI step (no flag) does not', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'bramki-b7-merge-'));
+  try {
+    const git = (args) => {
+      const run = spawnSync('git', ['-C', root, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+        '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr);
+      return run.stdout.trim();
+    };
+    const commit = (file, text, message) => {
+      mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
+      writeFileSync(path.join(root, file), text);
+      git(['add', '-A']);
+      git(['commit', '-q', '-m', message]);
+      return git(['rev-parse', 'HEAD']);
+    };
+    const CLEAN = 'export const tura = 1;\n';
+    const POLISH = '// Obs\u0142uga\n';
+    const wipName = 'rust-port-wip/civ3-claude-20261220';
+    git(['init', '-q', '-b', 'main']);
+    const root0 = commit('tools/a.mjs', CLEAN, 'M0 root');
+    git(['update-ref', 'refs/remotes/origin/main', root0]);
+    git(['checkout', '-q', '-b', wipName]);
+    const wipTip = commit('tools/w.mjs', CLEAN, 'W1 wip work');
+    git(['update-ref', `refs/remotes/origin/${wipName}`, wipTip]);
+    git(['checkout', '-q', '-b', 'feature', root0]);
+    commit('tools/b.mjs', CLEAN + POLISH, 'F1 feature: Polish comment');
+    git(['checkout', '-q', wipName]);
+    git(['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+
+    const script = path.join(HERE, 'i18n', 'check-new-code-en.mjs');
+    const zero = '0'.repeat(40);
+    const candidate = 'refs/remotes/origin/rust-port-wip/civ3-*';
+    const local = spawnSync(process.execPath, [script, ...map.bramki['i18n-kod-en'].polecenia[0].slice(2)],
+      { cwd: root, encoding: 'utf8' });
+    const ci = spawnSync(process.execPath, [script, '--mode', 'error', '--base', zero,
+      '--fallback-base', 'origin/main', '--base-candidate', candidate, '--own-branch', wipName, '--push'],
+    { cwd: root, encoding: 'utf8' });
+    assert.equal(local.status, 1, local.stdout + local.stderr);
+    assert.match(local.stdout, /tools\/b\.mjs:\d+: /);
+    assert.equal(ci.status, 0, ci.stdout + ci.stderr);
+    assert.doesNotMatch(ci.stdout, /tools\/b\.mjs/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 // B7 behaviour: on a temporary repository the local command of the map and the CI step (new-branch
