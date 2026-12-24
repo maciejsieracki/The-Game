@@ -411,8 +411,8 @@ fn command(engine: &SharedEngine, command: EngineCommand) -> u64 {
 enum Map {
     /// The default 168 x 120 map: 15 s to generate in a debug build.
     Standard,
-    /// The smallest map of the new-game wizard (108 x 74), for a test that
-    /// never draws the map: 2 s.
+    /// The smallest map of the new-game wizard (76 x 52), for a test that
+    /// never draws the map: 1 s.
     Smallest,
 }
 
@@ -423,7 +423,7 @@ fn game(map: Map) -> (SharedEngine, u64) {
     let (engine, generation) = GAMES[map as usize].get_or_init(|| {
         let mut params = StartGameParams::default();
         if map == Map::Smallest {
-            params.map_size = "Maleńki".to_owned();
+            params.map_size = "Malenki".to_owned();
         }
         let game = PlayableGame::new(params.clone()).expect("game");
         let adapter = CivEngineAdapter::from_game(game);
@@ -431,9 +431,12 @@ fn game(map: Map) -> (SharedEngine, u64) {
         let generation = command(&engine, EngineCommand::CreateSession { params });
         command(&engine, EngineCommand::FoundFirstCity { position: None });
         let scene = SessionScene::load(Arc::clone(&engine), generation).expect("scene");
-        // An unknown label would silently give the standard map.
-        let standard = scene.map_size() == (168, 120);
-        assert_eq!(standard, map == Map::Standard, "{:?}", scene.map_size());
+        // A misspelt label silently gives another size.
+        let size = match map {
+            Map::Standard => (168, 120),
+            Map::Smallest => (76, 52),
+        };
+        assert_eq!(scene.map_size(), size, "{map:?}");
         let frame = scene.last_frame().expect("frame");
         let me = frame.viewer.owner_id;
         let mut units = frame.units.iter();
