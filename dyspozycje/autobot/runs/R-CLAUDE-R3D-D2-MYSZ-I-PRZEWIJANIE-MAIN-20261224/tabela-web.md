@@ -77,7 +77,14 @@ L = lewy, S = środkowy, P = prawy; `+` w dół, `-` w górę.
 | `+` `=` `Add` `-` `_` `Subtract` (po `key`), wciśnięcie | zablokowana (bs:10802-10811) | nie | zablokowana | ZROBIONE |
 | te same, puszczenie | brak słuchacza | nie | nie | ZROBIONE |
 | V, H, P bez Ctrl/Meta/Alt, wciśnięcie | zablokowana (bs:10869-10919) | nie | zablokowana | ZROBIONE |
-| PageUp/PageDown, Home, Tab, reszta | nie | nie | nie | ZROBIONE |
+| I bez Ctrl/Meta/Alt, wciśnięcie | zablokowana (bs:10901-10907) | nie | nie | RÓŻNICA bez skutku: I niczego nie przewija; stanu oddziałów pod I port nie ma |
+| M bez Ctrl/Meta/Alt, wciśnięcie | zablokowana (bs:10936-10940) | nie | nie | RÓŻNICA bez skutku: M niczego nie przewija; wyciszania pod M port nie ma |
+| Spacja, wciśnięcie, tryb ręczny | zablokowana (bs:17423-17428); w walce AUTO nie (bs:17427) | nie | nie | BRAK ŹRÓDŁA: silnik nie ma trybu ręcznego. W walce AUTO jak web |
+| R bez Ctrl/Meta/Alt, wciśnięcie | zablokowana w trakcie walki, przełącza tryb ręczny i AUTO (bs:17415-17419) | nie | nie | BRAK ŹRÓDŁA: jak wyżej |
+| Ctrl/Meta+M, wciśnięcie, tryb ręczny | zablokowana (bs:11715-11720) | nie | nie | BRAK ŹRÓDŁA: jak wyżej |
+| PageUp/PageDown, Home, End, Tab i pozostałe klawisze | bitwa ich nie blokuje | nie | nie | ZROBIONE |
+
+Tabela obejmuje wszystkich słuchaczy klawiszy bitwy (bs:3502-3518). Skróty całej gry z `main.ts` (np. N, Ctrl+S, F9) nie zależą od bitwy i są poza tematem.
 
 | Stan | Web | Port przed | Port po | Wynik |
 |---|---|---|---|---|
