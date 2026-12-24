@@ -1,0 +1,49 @@
+# 00-dispatch — R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224
+
+TEMAT: R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (niezmienne przez wszystkie rundy)
+RUNDA: 1/5
+DATA: 2026-12-24
+DOMAIN: INFRA
+ŚCIEŻKA: A (Workflow; zgoda właściciela wpisana w sesji D5)
+MODEL + EFFORT: Operator, Evaluator, Obrona, Final Control — haiku/high (rejestr, sekcja D5)
+BAZA: 8db48a40c5a2de63f953cc5d46dc8e952f5bee38
+IZOLACJA: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-teksty-silnik, gałąź claude-wip/d5-teksty-silnik
+
+## WYZWALACZ
+Rejestr D5 poz. 43. Poz. 12 zostawiła 191 z 203 pól tekstowych DTO silnika jako „nie zbadane” (runs/R-CLAUDE-D5-I18N-TEKSTY-UI-B-20261223/15-przeglad-dto-r3.tsv, blok A). Nie wiadomo, które z nich pokazują po polsku w angielskiej wersji gry. BAZA = poz. 44; integracja po niej.
+
+## NAJPIERW — pomiar zamiast czytania pole po polu
+Metoda znacznika: w harnessie jsdom z językiem EN (`npm run harness:i18n` i jego sceny; bez zmian w src/ produkcyjnym) podstaw do KAŻDEGO pola tekstowego DTO wartość z unikalnym znacznikiem (np. `⟦Dto.pole⟧wartość`), narysuj panele i zbierz znaczniki, które doszły do widocznego tekstu, title, aria-label i placeholder. Pola używane jako klucz lub identyfikator (porównania, słowniki, data-*) mogą przez znacznik zepsuć rysowanie: dla nich podstaw znacznik osobno, po jednym polu, i zapisz skutek.
+Wynik: tabela 203 pól z klasą dokładnie jedną z:
+ a) nie dochodzi do widocznego tekstu;
+ b) dochodzi, ale jest tłumaczone po drodze (dowód: miejsce tłumaczenia);
+ c) dochodzi bez tłumaczenia i niesie nazwę własną, liczbę albo tekst wpisany przez gracza — zostaje;
+ d) dochodzi bez tłumaczenia i niesie polski tekst z danych lub silnika;
+ e) panel rysujący pole nie ma sceny w harnessie — pole NIEZBADANE, z nazwą brakującej sceny.
+
+## GOAL
+Wiadomo na podstawie pomiaru, które teksty silnika pokazują się po polsku w wersji angielskiej, a te, które da się przetłumaczyć po stronie UI, są przetłumaczone.
+
+## KRYTERIA KOŃCA (binarne)
+- K1: tabela wszystkich 203 pól (TSV) z klasą a–e, wartością przykładową i dowodem; narzędzie pomiaru w tools/ do ponownego uruchomienia; zero pól bez klasy. Klasa e jest dopuszczalna, ale jawnie policzona.
+- K2: klasa d, skończony zbiór wartości (nazwy z danych gry, etykiety): tłumaczenie po stronie UI istniejącym mechanizmem (locales/en, dataText/valueLabel itp.); PL wynik znak w znak bez zmian.
+- K3: klasa d, teksty składane w silniku (zdania ze zmiennymi): lista dla działów D3/D6 (pole, przykład, plik Rust, proponowana zmiana DTO). Bez zmian w Rust.
+- K4: wartość bez tłumaczenia (nieznany klucz) pokazuje tekst z danych, nie pusty napis ani błąd; test.
+- K5: test regresji: pola klasy b i naprawione d czerwienią się, gdy tłumaczenie zniknie (pokaż mutację).
+- K6: istniejące testy zielone: node --test, npm run check, test:i18n, typecheck, typecheck:harness, harness:i18n, harness:newgame, harness:mapa-duza, repin-ui2c/ui3b/ui3c/ui3d bez różnic względem bazy.
+- K7: przebieg CI po pushu przez dział; NIE WYKONANO w raportach agentów, nie jest powodem DECISION_REQUIRED.
+
+## REGUŁA PRZECIW SAMOOSZUKIWANIU
+Grep nie dowodzi, że pole jest tłumaczone; dowodem jest wynik znacznika. Nie zmieniaj klasy e na a tylko dlatego, że nic się nie narysowało. Podaj liczby każdej klasy z pliku TSV, nie z pamięci.
+
+## ALLOWLISTA
+locales/{pl,en}/*.ftl, src-tauri/frontend-v2/src/** (tylko miejsca pokazujące pola klasy d) i testy obok, src-tauri/frontend-v2/tools/** (narzędzie pomiaru, test, listy i manifesty zmienione tym tekstem), raporty w runs/<ID>/. Bez Rust, workflow i gra/.
+
+## BRAMKI
+K6 oraz tools/i18n/check-new-code-en.mjs --base <BAZA>, git diff --check. Zmienne: PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers PLAYWRIGHT_DIR=/opt/node-tools/node_modules/playwright. Komentarze w nowym kodzie po angielsku. Linia Claude-Session w commicie jest dozwolona. Równolegle poz. 29 zmienia klucze sld-overwrite-1 i bmhd-technologia: nie ruszaj ich. Raport etapu zapisz jako plik .md w runs/<ID>/ (10-operator-r1.md, 11-evaluator-r1.md, 12-obrona-r1.md, 13-final-control-r1.md).
+
+## PROCEDURA NAPRAWCZA PRZY FAIL
+Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LIMIT-5-EXCEEDED.
+
+## GRANICE
+R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
