@@ -112,6 +112,57 @@ jobs:
       - name: Clippy
         run: cargo clippy --locked --all-targets -- -D warnings
 
+  # Every test target of civ-view-model. A separate job, so it runs in parallel
+  # with the fmt and clippy job; --no-fail-fast runs all binaries and reports
+  # every failure. Local measurement (cold target): 160 tests, about 11 s wall.
+  view-model-tests:
+    name: civ-view-model tests (cargo test --all-targets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rust-port/view-model
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@1.100.1
+
+      - name: Tests (all targets)
+        run: cargo test --locked --all-targets --no-fail-fast
+
+  # Every test target of civ-client, including the engine bridge included through
+  # #[path] by six of its test binaries. Local measurement (cold target, shared
+  # 4-core host): 293 tests passed in 8 test binaries, 11 min 20 s wall, 14 min 12 s
+  # user. The limit leaves room for a cold build on a slower runner.
+  client-tests:
+    name: civ-client tests (cargo test --all-targets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: rust-port/client
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.100.1
+        uses: dtolnay/rust-toolchain@1.100.1
+
+      - name: Tests (all targets)
+        run: cargo test --locked --all-targets --no-fail-fast
+
   # Builds the inputs of three web_compare scenes through civ-engine (D1-5); a
   # separate workspace, so the renderer and engine jobs do not lint it.
   web-compare-engine-inputs:

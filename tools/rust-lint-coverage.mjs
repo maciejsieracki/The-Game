@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // rust-lint-coverage.mjs - straznik pokrycia fmt + clippy dla crate'ow Rust.
 // Temat: R-CLAUDE-D5-FMT-CLIPPY-WSZYSTKIE-20261223.
+// Second rule (tests, topic R-CLAUDE-D5-CI-TESTY-CLIENT-VIEWMODEL-20261224): every tracked
+// crate with #[test] functions needs a `cargo ... test` step in its directory, in any job.
 //
 // Regula: kazdy sledzony Cargo.toml (poza gra*) musi miec w jakims zadaniu
 // (job) workflow GitHub Actions oba polecenia w katalogu tego crate'a:
@@ -45,6 +47,10 @@ const MANIFEST_PATH = /--manifest-path[=\s]+(\S+)/;
 const CARGO_FMT = /\bcargo\s+(?:\+\S+\s+)?fmt\b/;
 const CARGO_CLIPPY_DENY =
   /\bcargo\s+(?:\+\S+\s+)?clippy\b.*(?:-D\s+warnings|-Dwarnings)/;
+const CARGO_TEST = /\bcargo\s+(?:\+\S+\s+)?test\b/;
+// Test functions in a crate's sources (plain and async-runtime attributes).
+const TEST_ATTR = /#\[(?:tokio::)?test\]/;
+const YAML_COMMENT = /^\s*#/;
 
 function stripQuotes(value) {
   return value.replace(/^["']|["']$/g, '');
@@ -88,7 +94,9 @@ export function parseJobs(text) {
 }
 
 // Katalogi, w ktorych zadanie uruchamia fmt i clippy -D warnings.
-// Zwraca { fmt: Set, clippy: Set } - przecina sie je per zadanie w checkCoverage.
+// Returns { fmt: Set, clippy: Set, test: Set }. fmt and clippy are intersected per job in
+// checkCoverage; test (any cargo test option) is checked separately in checkTestCoverage.
+// YAML comment lines (starting with #) are not commands.
 export function analyzeJob(job) {
   const lines = job.lines;
   const stepsAt = lines.findIndex((l) => STEPS_KEY.test(l));
@@ -109,7 +117,7 @@ export function analyzeJob(job) {
       if (current) current.push(l);
     }
   }
-  const out = { fmt: new Set(), clippy: new Set() };
+  const out = { fmt: new Set(), clippy: new Set(), test: new Set() };
   for (const step of steps) {
     let stepDir;
     for (const l of step) {
@@ -118,11 +126,12 @@ export function analyzeJob(job) {
     }
     const base = stepDir ?? defaultDir;
     for (const l of step) {
-      if (!/\bcargo\b/.test(l)) continue;
+      if (!/\bcargo\b/.test(l) || YAML_COMMENT.test(l)) continue;
       const mp = MANIFEST_PATH.exec(l);
       const dir = mp ? normalizeDir(path.posix.dirname(stripQuotes(mp[1]))) : base;
       if (CARGO_FMT.test(l)) out.fmt.add(dir);
       if (CARGO_CLIPPY_DENY.test(l)) out.clippy.add(dir);
+      if (CARGO_TEST.test(l)) out.test.add(dir);
     }
   }
   return out;
@@ -138,6 +147,17 @@ export function coveredDirs(workflowTexts) {
     }
   }
   return covered;
+}
+
+// Directories where ANY step of ANY workflow job runs `cargo ... test`.
+export function testedDirs(workflowTexts) {
+  const tested = new Set();
+  for (const text of workflowTexts) {
+    for (const job of parseJobs(text)) {
+      for (const d of analyzeJob(job).test) tested.add(d);
+    }
+  }
+  return tested;
 }
 
 function validateExceptions(exceptions) {
@@ -168,6 +188,64 @@ export function checkCoverage({ manifests, workflowTexts, exceptions = EXCEPTION
   return result;
 }
 
+// Second rule (tests). Explicit exceptions: a crate with #[test] functions that no
+// workflow runs with `cargo test`. Each entry MUST carry a reason.
+export const TEST_EXCEPTIONS = Object.freeze([
+  {
+    manifest: 'rust-port/spike-gpu-embed/Cargo.toml',
+    reason:
+      'Spike RR-T1 (GPU embedding in Tauri). Same exception as the fmt/clippy rule: ' +
+      'nothing in the repo depends on it and no workflow runs its 9 tests.',
+  },
+]);
+
+// crates: [{ manifest, hasTests }]. A crate without tests needs no coverage.
+// A crate with tests is covered when a step of ANY job runs `cargo ... test`
+// with that crate's directory (working-directory or --manifest-path).
+// An exception is stale when the crate has no tests or is already covered.
+export function checkTestCoverage({ crates, workflowTexts, exceptions = TEST_EXCEPTIONS }) {
+  validateExceptions(exceptions);
+  const tested = testedDirs(workflowTexts);
+  const reasons = new Map(exceptions.map((e) => [e.manifest, e.reason]));
+  const withTests = crates.filter((c) => c.hasTests).map((c) => c.manifest);
+  const result = { covered: [], excepted: [], uncovered: [], stale: [] };
+  for (const m of withTests) {
+    const dir = normalizeDir(path.posix.dirname(m));
+    if (tested.has(dir)) result.covered.push(m);
+    else if (reasons.has(m)) result.excepted.push({ manifest: m, reason: reasons.get(m) });
+    else result.uncovered.push(m);
+  }
+  for (const e of exceptions) {
+    const dir = normalizeDir(path.posix.dirname(e.manifest));
+    if (!withTests.includes(e.manifest) || tested.has(dir)) result.stale.push(e.manifest);
+  }
+  return result;
+}
+
+// Crate has tests when a tracked .rs file under its directory contains #[test] or
+// #[tokio::test]. Files under a nested crate (its own Cargo.toml) belong to that crate.
+export function testCrates(manifests, rustFiles, readText) {
+  const dirs = manifests.map((m) => normalizeDir(path.posix.dirname(m)));
+  return manifests.map((manifest, i) => {
+    const dir = dirs[i];
+    const prefix = dir === '.' ? '' : `${dir}/`;
+    const nested = dirs.filter((d) => d !== dir && d.startsWith(prefix));
+    const hasTests = rustFiles.some((f) => {
+      if (!f.startsWith(prefix)) return false;
+      if (nested.some((d) => f.startsWith(`${d}/`))) return false;
+      return TEST_ATTR.test(readText(f));
+    });
+    return { manifest, hasTests };
+  });
+}
+
+function gitTrackedRustFiles(root) {
+  const out = execFileSync('git', ['-C', root, 'ls-files', '-z', '--', '*.rs'], {
+    encoding: 'utf8',
+  });
+  return out.split('\0').filter(Boolean);
+}
+
 function gitTrackedFiles(root) {
   const out = execFileSync('git', ['-C', root, 'ls-files', '-z', '--', '*Cargo.toml'], {
     encoding: 'utf8',
@@ -183,11 +261,35 @@ function readWorkflows(root) {
     .map((f) => readFileSync(path.join(dir, f), 'utf8'));
 }
 
+// Returns { fmt, tests }: the fmt/clippy rule and the test rule, both over the same manifests.
 export function runOnRepo(root) {
-  return checkCoverage({
-    manifests: trackedCargoManifests(gitTrackedFiles(root)),
-    workflowTexts: readWorkflows(root),
-  });
+  const manifests = trackedCargoManifests(gitTrackedFiles(root));
+  const workflowTexts = readWorkflows(root);
+  const rustFiles = gitTrackedRustFiles(root);
+  const readText = (f) => readFileSync(path.join(root, f), 'utf8');
+  return {
+    fmt: checkCoverage({ manifests, workflowTexts }),
+    tests: checkTestCoverage({
+      crates: testCrates(manifests, rustFiles, readText),
+      workflowTexts,
+    }),
+  };
+}
+
+// English output for the test rule (new code, see tools/i18n KOD-EN check).
+function formatTestResult(r) {
+  const lines = [];
+  for (const m of r.covered) lines.push(`TESTS OK     ${m}`);
+  for (const e of r.excepted) lines.push(`TESTS EXC    ${e.manifest} - ${e.reason}`);
+  for (const m of r.uncovered) {
+    lines.push(`TESTS MISS   ${m} - no step runs cargo test in this crate directory`);
+  }
+  for (const m of r.stale) lines.push(`TESTS STALE  ${m} - exception not needed (no tests or covered)`);
+  lines.push(
+    `tests total: covered=${r.covered.length} exceptions=${r.excepted.length} ` +
+      `missing=${r.uncovered.length} stale=${r.stale.length}`,
+  );
+  return lines.join('\n');
 }
 
 function formatResult(r) {
@@ -214,8 +316,9 @@ export function main(argv) {
     process.stderr.write(`rust-lint-coverage: blad: ${err.message}\n`);
     return 2;
   }
-  process.stdout.write(formatResult(result) + '\n');
-  return result.uncovered.length > 0 || result.stale.length > 0 ? 1 : 0;
+  process.stdout.write(formatResult(result.fmt) + '\n' + formatTestResult(result.tests) + '\n');
+  const failed = [result.fmt, result.tests].some((r) => r.uncovered.length > 0 || r.stale.length > 0);
+  return failed ? 1 : 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
