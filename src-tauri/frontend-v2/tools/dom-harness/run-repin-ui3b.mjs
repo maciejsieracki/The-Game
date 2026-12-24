@@ -39,6 +39,8 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
 import { pluralPortExpander } from './plural-variants.mjs';
+import { k4DomText } from './k4-dom-expand.mjs';
+import { PIX_TEXT_DIVERGENCE, pixCountsAsDiff } from './pix-text-divergence.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -683,7 +685,7 @@ try {
   const groups = new Map();
   for (const key of Object.keys(web)) {
     const w = web[key];
-    const p = (port[key] ?? []).map((x, i) => plural.apply(x, w[i]));
+    const p = (port[key] ?? []).map((x, i) => k4DomText(plural.apply(x, w[i])));
     const g = key.split('@')[0].split('-')[0];
     const gr = groups.get(g) ?? { scenes: 0, steps: 0, diffs: 0, first: '' };
     gr.scenes++;
@@ -707,11 +709,14 @@ try {
   for (const [g, gr] of groups) console.log(`${g.padEnd(8)} scen=${String(gr.scenes).padStart(4)} kroków=${String(gr.steps).padStart(5)} różnic=${gr.diffs}${gr.first ? ' PIERWSZA ' + gr.first : ''}`);
   const webShots = shots.filter((s) => s.side === 'web');
   let pixDiff = 0;
+  // D5 nazwy-z-kodu (T10/B2, round 2): the prebattle label from the nazwa-z-kodu entry `smpl-prebattle-bitwa-z-murem`
+  // (i18n-web-divergence.json) is listed in pix-text-divergence.mjs; the check itself is pixCountsAsDiff (tested there).
   for (const ws of webShots) {
     const ps = shots.find((s) => s.side === 'port' && s.key === ws.key);
     const eq = !!ps && Buffer.compare(ws.png, ps.png) === 0;
-    if (!eq) pixDiff++;
-    console.log(`PIX ${ws.key.padEnd(44)} ${eq ? 'identyczny' : 'RÓŻNY'} (PNG ${ws.png.length} B, sha256 ${createHash('sha256').update(ws.png).digest('hex').slice(0, 16)}…)`);
+    const div = PIX_TEXT_DIVERGENCE.get(ws.key);
+    if (pixCountsAsDiff(ws.key, eq)) pixDiff++;
+    console.log(`PIX ${ws.key.padEnd(44)} ${eq ? 'identyczny' : 'RÓŻNY'} (PNG ${ws.png.length} B, sha256 ${createHash('sha256').update(ws.png).digest('hex').slice(0, 16)}…)${div !== undefined ? ` [odstępstwo tekstu: ${div}]` : ''}`);
     if (PNG_DIR) {
       mkdirSync(PNG_DIR, { recursive: true });
       writeFileSync(join(PNG_DIR, `web-${ws.key.replace(/[^\w.-]+/g, '_')}.png`), ws.png);

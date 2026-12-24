@@ -31,11 +31,28 @@ pub const EVENT_STATE_CHANGED: &str = "engine_state_changed";
 static NEXT_SESSION_GENERATION: AtomicU64 = AtomicU64::new(1);
 
 fn allocate_session_generation() -> Result<u64, BridgeError> {
-    NEXT_SESSION_GENERATION
-        .try_update(Ordering::Relaxed, Ordering::Relaxed, |generation| {
-            generation.checked_add(1)
-        })
-        .map_err(|_| BridgeError::internal("session generation counter is exhausted"))
+    next_session_generation(&NEXT_SESSION_GENERATION)
+}
+
+/// Returns the counter's current value and advances it by one.
+///
+/// When the counter already holds `u64::MAX` it is left unchanged and an error
+/// is returned, so the counter never wraps around.
+///
+/// Written as a compare-exchange loop on purpose: `try_update` needs Rust 1.95
+/// (the port MSRV is 1.88) and its older name `fetch_update` is deprecated on
+/// current stable, so neither builds cleanly on both.
+fn next_session_generation(counter: &AtomicU64) -> Result<u64, BridgeError> {
+    let mut current = counter.load(Ordering::Relaxed);
+    loop {
+        let next = current
+            .checked_add(1)
+            .ok_or_else(|| BridgeError::internal("session generation counter is exhausted"))?;
+        match counter.compare_exchange_weak(current, next, Ordering::Relaxed, Ordering::Relaxed) {
+            Ok(previous) => return Ok(previous),
+            Err(seen) => current = seen,
+        }
+    }
 }
 
 /// Commands accepted by [`TAURI_COMMAND`].
@@ -2842,6 +2859,42 @@ mod unit_card_bridge_tests {
         assert_eq!(v["vitals"]["mov"], v["vitals"]["ruchMax"]);
         assert!(v["badges"]["armorPath"].is_number());
         assert_eq!(v["gaps"], serde_json::json!(["pancerzBonusProc"]));
+    }
+}
+
+#[cfg(test)]
+mod session_generation_tests {
+    use super::*;
+
+    #[test]
+    fn generations_increase_by_one_from_the_stored_value() {
+        let counter = AtomicU64::new(1);
+
+        assert_eq!(next_session_generation(&counter), Ok(1));
+        assert_eq!(next_session_generation(&counter), Ok(2));
+        assert_eq!(next_session_generation(&counter), Ok(3));
+        assert_eq!(counter.load(Ordering::Relaxed), 4);
+    }
+
+    #[test]
+    fn last_representable_generation_is_handed_out_once() {
+        let counter = AtomicU64::new(u64::MAX - 1);
+
+        assert_eq!(next_session_generation(&counter), Ok(u64::MAX - 1));
+        assert_eq!(counter.load(Ordering::Relaxed), u64::MAX);
+    }
+
+    #[test]
+    fn exhausted_counter_reports_an_error_and_does_not_wrap() {
+        let counter = AtomicU64::new(u64::MAX);
+
+        let error = next_session_generation(&counter).expect_err("counter is exhausted");
+        assert_eq!(
+            error,
+            BridgeError::internal("session generation counter is exhausted")
+        );
+        assert!(next_session_generation(&counter).is_err());
+        assert_eq!(counter.load(Ordering::Relaxed), u64::MAX);
     }
 }
 

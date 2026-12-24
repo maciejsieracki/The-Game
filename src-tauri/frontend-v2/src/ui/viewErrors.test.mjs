@@ -13,9 +13,9 @@ import { translator } from '../i18n/testTranslator.mjs';
 const { document } = new JSDOM('<!doctype html><body></body>').window;
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 const error = () => new LocalizedError(
-  'Rust zwrócił odpowiedź load_game bez stanu; nie ponawiamy komendy.', 'err-load-no-state');
+  'Silnik zwrócił odpowiedź wczytania gry bez stanu; nie ponawiamy polecenia.', 'err-load-no-state');
 const byLanguage = { en: translator('en'), pl: translator('pl') };
-const PL = 'Rust zwrócił odpowiedź load_game bez stanu; nie ponawiamy komendy.';
+const PL = 'Silnik zwrócił odpowiedź wczytania gry bez stanu; nie ponawiamy polecenia.';
 const EN = byLanguage.en('err-load-no-state');
 
 test('the fixture message differs between the languages', () => {

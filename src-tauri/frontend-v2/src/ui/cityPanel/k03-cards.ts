@@ -313,7 +313,7 @@ export function buildTopBarRekruciDetailCardK(mp: {
 
   appendDetailAlgo(card, tx('kcs-skad-bierze-sie-pula'), [
     tx('kcs-max-10-ludnosci-absolutnej'),
-    /*q'*/`${tx('kcs-regen-max-parametr-balansu')}" ${tx('kcs-wyzej-modyfikator-regeneracji')}`,
+    /*q'*/`${tx('kcs-regen-max-parametr-balansu')} ${tx('kcs-wyzej-modyfikator-regeneracji')}`,
     tx('kcs-oblezenie-blokuje-odnowe-do'),
   ]);
   return card;
