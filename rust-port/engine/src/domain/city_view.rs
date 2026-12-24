@@ -17,10 +17,11 @@
 //!   `getCivDisplayName` (`:2996`), `getCityGrowth` (`:3003`);
 //! * emblemat wlasciciela (`ringHex`, `isBarbarian`) = `setOwnerEmblemResolver` (`main.ts:10373-10384`).
 //!
-//! Wejscia, ktorych `PlayableState` NIE niesie (jawnie, bez cichych domyslnych): kolejka produkcji miasta,
-//! stan porzadku (bunt), oblezenie, wzrost na zywo (`cityGrowthLive`), flaga `startCityState`, zbiory
-//! miast-panstw, widocznosc heksow gracza (mgla) i koszt surowcowy pozycji kolejki. Podaje je wolajacy w
-//! [`CityViewInputs`]; brak wpisu miasta w [`CityViewInputs::cities`] = blad [`CityViewError::MissingCityFacts`].
+//! Wejscia podawane jawnie przez wolajacego w [`CityViewInputs`]: kolejka produkcji miasta, stan porzadku
+//! (bunt), oblezenie, wzrost na zywo (`cityGrowthLive`), flaga `startCityState`, zbiory miast-panstw, widocznosc
+//! heksow gracza (mgla) i koszt surowcowy pozycji kolejki. Ktorych z nich ramka nie bierze ze stanu, mowi
+//! `render_frame::RENDER_FRAME_STATE_DEFAULTS`. Brak wpisu miasta w [`CityViewInputs::cities`] = blad
+//! [`CityViewError::MissingCityFacts`].
 //!
 //! Funkcje silnika uzyte jako zrodla (kontrakt §8 1E): `format_city_map_label` (`state.rs:1306`),
 //! `front_item` (`production_queue.rs:28`), `can_afford_building_stock` (`building_costs.rs:582`),
@@ -74,7 +75,7 @@ pub struct CityGrowthLive {
     pub nakarmione: bool,
 }
 
-/// Fakty jednego miasta, ktorych `PlayableState` nie niesie (web: mapy stanu w `main.ts`).
+/// Fakty jednego miasta spoza `PlayableCity` (web: mapy stanu w `main.ts`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct CityViewCityFacts {
     /// `cityProd.get(cityId) ?? null` (`main.ts:3451`); `None` = brak kolejki.
@@ -95,6 +96,10 @@ pub struct CityViewCityFacts {
 /// Zbiory miast-panstw (`ownerCityStateOpts()`, `main.ts:10388-10394`, oraz `clusterCapitalOwnerIds`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct CityStateFacts {
+    /// Id of the primary seat (web `ownerId` 0) in the numbering of the state. The web rules answer "not a
+    /// city-state" for `ownerId <= 0`, and the port numbers the primary seat from 1 (`HUMAN_OWNER_ID`). The default
+    /// 0 is the web numbering.
+    pub primary_seat_id: i64,
     /// `simplifiedDiplomacyOwners`.
     pub simplified_owners: HashSet<i64>,
     /// `typCityCopyOwners`.
@@ -367,7 +372,8 @@ pub fn relation_to_viewer(
 }
 
 /// Web `portraitForceCultureIcon(ownerId)` (`main.ts:10442-10449`) =
-/// `shouldForceCultureIconForOwner` z `ownerCityStateOpts()`.
+/// `shouldForceCultureIconForOwner` z `ownerCityStateOpts()`. The rule gets the primary seat as the web id 0, so its
+/// own `ownerId <= 0` guard answers for the player (`display-names.ts:114`); the viewer does not matter here.
 fn is_city_state_owner(
     state: &PlayableState,
     inputs: &CityViewInputs<'_>,
@@ -386,10 +392,13 @@ fn is_city_state_owner(
         player_civ_key: Some(player_key),
         owner_civ_key: Some(owner_key),
     };
-    Ok(should_force_culture_icon_for_owner(
-        owner_i64(owner),
-        Some(&opts),
-    ))
+    let owner_id = owner_i64(owner);
+    let rule_id = if owner_id == inputs.city_states.primary_seat_id {
+        0
+    } else {
+        owner_id
+    };
+    Ok(should_force_culture_icon_for_owner(rule_id, Some(&opts)))
 }
 
 fn city_facts<'a>(

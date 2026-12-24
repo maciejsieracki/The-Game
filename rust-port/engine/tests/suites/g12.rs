@@ -55,6 +55,10 @@ mod playable_speed_tempo;
 mod r3d_bitwa_dto_kontrakt;
 #[path = "../r3d_ruch_sciezka_kontrakt.rs"]
 mod r3d_ruch_sciezka_kontrakt;
+#[path = "../ramka_luki_straz.rs"]
+mod ramka_luki_straz;
+#[path = "../ramka_luki_wartosci.rs"]
+mod ramka_luki_wartosci;
 #[path = "../recruitment.rs"]
 mod recruitment;
 #[path = "../resource_production.rs"]
