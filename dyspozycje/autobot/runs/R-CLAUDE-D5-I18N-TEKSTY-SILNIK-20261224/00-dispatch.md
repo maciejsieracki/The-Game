@@ -63,3 +63,15 @@ Kryteria rundy 2 (zastępują K1–K3 i K5; K4, K6, K7 bez zmian):
 - L4: klasa d ze skończonym zbiorem wartości przetłumaczona po stronie UI; PL znak w znak bez zmian. Klasa d składana w silniku: lista dla D3/D6 (pole, przykład, plik Rust, propozycja).
 - L5: test w CI-owym zestawie (`node --test` albo harness:i18n) czerwieni się, gdy pole klasy b lub naprawione d straci tłumaczenie; pokaż mutację dla co najmniej 3 pól z różnych paneli.
 repin-ui3b 37 różnic = baza, nie blokuje. Linia trailera z atrybucji systemowej nie blokuje.
+
+## DOPISEK DZIAŁU — runda 3 (2026-12-24)
+Kierunek rundy 2 przyjęty, 45 tłumaczeń przeczytanych, bez uwag. Do domknięcia:
+- P1 (8 otwartych pól klasy d): prawdziwe wartości weź z silnika. Wolno czytać rust-port/engine/src i rust-port/view-model/src oraz uruchomić na kopii w scratchpadzie jednorazowy test/przykład Rust wypisujący odpowiedź katalogu nowej gry (macierz cywilizacji, podgląd startu, menu) do JSON; do repo wchodzi tylko plik danych testowych dla harnessu, bez zmian w Rust. Dla każdego pola wypisz zbiór wartości.
+- P2: paramLabel (ok. 93), intensityLabel, statusLabelPl, descs oraz statusReasonPl, blockedReasonPl, modelLine, o ile są stałymi zdaniami ze skończonego zbioru: tłumaczenie po stronie UI tym samym mechanizmem (dataText, klucze data-…). Zdania składane ze zmiennymi: lista dla D3/D6 (pole, przykład, plik:linia Rust, propozycja: kod + argumenty w DTO); w EN pokazują nadal tekst z silnika. To rozstrzyga pytanie o miejsce tłumaczenia; właściciel niepotrzebny.
+- P3: test zupełności: każda wartość z pliku danych (P1) ma klucz w locales/en/data.ftl; brak = czerwony.
+- P4: 13 pól klasy e: pola zapytań wysyłanych do silnika (…Input, …QueryDto, …Request) nie są tekstem dla gracza; klasa a z dowodem kierunku (UI → silnik). Pozostałe zmierz przez createRustNewGameQueriesProvider z odpowiedzią z P1.
+- P5: znaleziska spoza inwentarza wchodzą w zakres: CivOption.religia (15 wartości) przetłumacz; brak nazwy surowca „zywnosc” w panelu pola: sprawdź, czy ten klucz naprawdę może przyjść z silnika, i dodaj nazwę PL i EN tylko wtedy.
+- P6: L5 uznane za spełnione dwoma panelami, jeśli trzeci panel z tekstem z silnika nie jest osiągalny; zapisz wynik narzędzia jako dowód. Sprawdź też rivalsPanel i armyListHud.
+- P7: klasa f a dostępy przez `any` (5%): wypisz te miejsca w plikach osiągalnych i potwierdź, że nie czytają pól klasy f.
+- repin-ui3b: porównaj zbiór 37 różnic z bazą, nie tylko liczbę.
+Pisownia EN brytyjska w nowych tekstach (Labour, Defence).
