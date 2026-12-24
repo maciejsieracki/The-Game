@@ -37,7 +37,7 @@ ZARZUTY (wszystkie w zakresie tematu; kod i bramki są zielone, wady dotyczą do
 
 7. Nazwa w tabeli NAJPIERW zawyżona (nit): DTO podaje surowe city.name (rust-port/engine/src/domain/city_panel.rs:~ linia 106 w pliku z dispatchu, funkcja city_panel_dto). Web tytuł miasta gracza to formatCityMapLabel -> formatEntityDisplayName, który robi trim (gra/src/game/display-names.ts, formatEntityDisplayName). Wiersz „Nazwa (tytuł)” w tabeli nie powinien mieć werdyktu LICZY bez zastrzeżenia; poprawka: werdykt „LICZY surową nazwę, tytuł nie zgodny (trim)”.
 
-8. Stopka commita (nit, decyzja orkiestratora): dispatch wymaga „Co-Authored-By: Claude <noreply@anthropic.com>, bez nazwy modelu”. Commit ma „Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>”. Operator zgłosił konflikt sam. Nie wymaga zmiany kodu; orkiestrator wybiera wersję przed integracją.
+8. Stopka commita (nit, decyzja orkiestratora): dispatch wymaga „Co-Authored-By: Claude <noreply@anthropic.com>, bez nazwy modelu”. Commit ma „Co-Authored-By: Claude <model> <noreply@anthropic.com>”. Operator zgłosił konflikt sam. Nie wymaga zmiany kodu; orkiestrator wybiera wersję przed integracją.
 
 OCENA KRYTERIÓW (dispatch, PRAWDA/FAŁSZ):
 1. Tabela NAJPIERW: obecna, kompletna, z zastrzeżeniami z pkt 7. Częściowo PRAWDA.
