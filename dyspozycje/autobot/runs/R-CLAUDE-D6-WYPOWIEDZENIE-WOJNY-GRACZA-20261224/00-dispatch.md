@@ -49,3 +49,47 @@ R-PROC-AUTOBOT §9; bez zmian gra/, bez merge do wip, PR, parity-v2, deployu.
 ## BRAMKI
 Po dodaniu, usunięciu lub zmianie nazwy pliku w rust-port/engine/tests/*.rs uruchom w rust-port/engine `python3 tests/suites/generate.py` i zatwierdź wynik (inaczej test suite_guard jest czerwony). Plików tests/suites/* nie edytuj ręcznie.
 Pełny cargo test engine (--no-fail-fast) RAZ po zmianie w każdym etapie, CARGO_BUILD_JOBS=2; clippy --all-targets -D warnings, fmt --check, cargo check dla rust-port/client i src-tauri --lib, tsc i testy frontu z K7, git diff --check. Toolchainy: 1.97.0 (domyślny) i 1.100.1 (z CI).
+
+## DOPISEK, RUNDA 2 (to samo ID)
+
+Uzupełnia listę NAPRAW z raportu Final Control r1; przy sprzeczności pierwszeństwo ma kod webu na pinie 07d2fbd72.
+
+### A. Dwa zbiory kontaktów (uwaga orkiestratora i D3, sprawdzona na pinie)
+Web trzyma per ludzki fotel DWA trwałe zbiory:
+- `diplomaticallyDiscoveredOwners`: odkryci w bieżącym polu widzenia (`updateDiplomaticDiscovery`, main.ts:22528; `computeDiplomaticContacts`, gra/src/game/diplomacy-layers.ts:253);
+- `diplomaticContactEstablished`: formalny kontakt (main.ts:10018, 10037). Dopisywany automatycznie przy pierwszym odkryciu (`checkNewDiplomaticContacts` → `establishDiplomaticContact`, main.ts:22597-22609, wołane z `refreshFog`, main.ts:13516), a także przy otwarciu audiencji (13301, 13325), prośbie AI o audiencję (23497) i wymuszonej wojnie epoki na graczu (42040).
+Zapis obu: main.ts:37307 i 37311, odczyt: 46828 i dalej.
+
+A1. Port zapisuje dziś tylko pierwszy zbiór. `human_contact_allows` (rust-port/engine/src/domain/ai_turn_core/overlays.rs) czyta drugi, a przy BRAKU klucza zakłada kontakt. Producent w porcie musi utrzymywać oba zbiory, w tych samych chwilach co web. Po zmianie „brak wpisu” ma znaczyć „brak kontaktu”, jak w webie (main.ts:10049).
+A2. Zachowaj szczegół webu: `initDiplomaticContactSnapshot` (main.ts:22563) robi migawkę, więc państwa odkryte już w chwili migawki nie są „nowo widziane” i nie dostają formalnego kontaktu automatycznie. Sprawdź kolejność migawki i pierwszego refreshFog przy nowej grze i po wczytaniu, odwzoruj ją i opisz z plikiem i linią.
+A3. Identyfikatory: overlays.rs czyta klucz w numeracji webu (gracz = 0), a nowy kod r1 zapisuje `diplomaticallyDiscoveredOwners` w numeracji Rust (gracz = 1). Oba klucze w sejwie mają mieć numerację webu; przeliczaj przez `web_owner_id` i `rust_owner_id` w jednym miejscu. Popraw piny z r1 (`[[1,[2]]]`) i czytelnika w turn_war_pipeline.rs. Czytaj też starszy, płaski kształt `[id, ..]` dla głównego fotela, jak web (46828-46866).
+A4. TEST WYMAGANY: zapis kontaktów zmienia handel AI z graczem. Na produkcyjnej ścieżce tury pokaż, że bez kontaktu cel `human` jest dla AI niedostępny, a po odkryciu dostępny, oraz że mutacja producenta (brak zapisu drugiego zbioru) czerwieni test. Podaj zmierzoną różnicę wyników tury AI przed i po.
+A5. Liczy się BIEŻĄCE pole widzenia (nie `explored`), bez barbarzyńców i bez wyeliminowanych; wpis jest trwały. Test na każdy z tych warunków.
+A6. Sprawdzone na pinie, do odwzorowania: nowa gra: refreshFog, potem migawka (main.ts:11008-11009). Odczyt sejwu: gdy brak `diplomaticallyDiscoveredOwners`, web przepisuje do niego formalne kontakty, a potem dopisuje wszystkich odkrytych do formalnych (main.ts:46859-46867); po wczytaniu refreshFog i migawka (46152-46153). Eliminacja usuwa właściciela z obu zbiorów wszystkich foteli (35396-35397).
+Zakres: tylko silnik. Pozostałą część kontaktów robi D3-55 po tym temacie; DTO i render poza zakresem.
+
+### B. Rozstrzygnięcia pozycji „DO DECYZJI CZŁOWIEKA” z obrony r1 (rozstrzyga web, bez pytań)
+- pkt 6: `PlayableState` ma obsługiwać każdy ludzki fotel; filtr wyeliminowanych jak main.ts:22530. Gdy eliminacja usuwa miasta i jednostki, wystarczy test równoważności, bez nowego pola w sejwie. Sprawdź też usuwanie wpisu przy eliminacji (main.ts:35396).
+- pkt 10: kształt webu `[[humanId,[ownerIds]]]`, z numeracją z A3.
+- pkt 13 i 14: ustal z pinu, kiedy web woła `refreshFog` po wczytaniu i przy zmianach stanu, i zrób tak samo. Odświeżenie należy do komend silnika zmieniających stan; zapytanie o klatkę nie może być jedynym miejscem, w którym kontakt powstaje. Jeżeli odświeżenie po wczytaniu łamie istniejący test identyczności sejwu, wskaż test i pokaż, czy web też zmienia wtedy zbiór.
+- Litery z raportu Final Control r1:
+  - A (scenariusz z ręcznie wstawioną jednostką AI): przyjęty jako wyjątek testowy, o ile sam kontakt i wypowiedzenie przechodzą przez produkcyjną turę i most; opisz to w raporcie.
+  - B (para już w wojnie): ścieżka gracza w webie, `withPlayerWarConsent` (main.ts:13266-13270), nie wypowiada wojny drugi raz, więc komenda mostu wtedy nie zmienia stanu. Wywołanie z main.ts:20500-20502 (odrzucona propozycja z groźbą wojny) nie ma tego warunku, ale należy do negocjacji, nie do tej komendy. Test: powtórna komenda nie zmienia stanu ani kar.
+  - C (pin p6_wire_war_pipeline): zmiana formatu dozwolona, opisana w raporcie.
+  - D i E: patrz punkty 13 i 14 wyżej.
+  - F (captureEvents poza porównaniem round-trip): ustal, czy web zapisuje to pole w sejwie. Jeśli nie, wyjątek zostaje z plikiem i linią; jeśli tak, wpisz je do raportu jako lukę poza zakresem.
+  - G (hot-seat): stan i sejw per ludzki fotel jak w A; przełączanie foteli należy do D6-33.
+
+### C. Pozycje otwarte z obrony r1
+2 (miasta-państwa i ich rozpoznanie), 3 (odwet, zerwanie rozejmu, obowiązki sojusznika, asercje wartości N2), 5 (chwile odświeżenia), 6 (test wyeliminowanych), 11 (pomiar wpływu na tury AI), K7 (testy frontu, jeśli dotknięto TS).
+
+### D. Baza i bramki
+- Dołącz świeży wip przez merge (`git fetch -q --depth=400 origin rust-port-wip/civ3-claude-20261220`, potem `git merge FETCH_HEAD`), bez przepisywania historii.
+- Po zmianie zestawu `rust-port/engine/tests/*.rs`: `python3 tests/suites/generate.py` w `rust-port/engine` i zatwierdź wynik; konfliktów w `tests/suites/*` nie rozwiązuj ręcznie.
+- MSRV 1.88.0: kompiluje się biblioteka silnika, bridge_contract, src-tauri, client, view-model, i18n.
+- Pełny `cargo test --locked --no-fail-fast` PO ostatniej zmianie kodu; clippy `-D warnings`, fmt.
+- Z katalogu głównego worktree: `node tools/bramki-przed-push.mjs`; podaj kod wyjścia i pozycje niesprawdzone.
+- Raporty .md zatwierdź w commicie.
+
+## REGUŁY STAŁE D6 (wklejane do każdego dispatchu)
+- WEB ROZSTRZYGA (dyspozycja właściciela 2026-12-24): zanim jakakolwiek rola zapisze DECISION_REQUIRED, „do decyzji człowieka” albo pytanie, sprawdza kod webu na pinie (git show 07d2fbd72:..., git grep ... 07d2fbd72 -- gra/src). Jeśli web rozstrzyga, rób dokładnie jak web i zapisz to w raporcie z plikiem i linią. Pytanie wolno zadać tylko, gdy widać konflikt, nierozwiązany problem albo coś, czego web nie przedstawia, lub gdy dotyczy ona rzeczy spoza gry (limit rund, uprawnienia, środowisko); wtedy raport podaje, czego szukano w webie i gdzie. Pytanie „czy zrobić jak w webie” jest zakazane.
