@@ -1,0 +1,780 @@
+{
+  "unresolved": [
+    {
+      "file": "src-tauri/frontend-v2/src/controller/cameraFocus.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(SRC, m)",
+        "join(OUT, m.replace(/\\.ts$/, '.js'))"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/controller/cityAttack.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, path)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/controller/cityPick.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, path)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/controller/diploList.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(relPath, import.meta.url)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/controller/languageSetting.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`${lang}/`, localesDir)",
+        "new URL(`${lang}/${f}`, localesDir)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/controller/localizedError.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`${lang}/ui-errors.ftl`, locales)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/controller/mapWindowKeys.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, path)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/controller/siegeEnd.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, path)",
+        "join(webDir, `${name}.ts`)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/i18n/i18n-cudzyslowy.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`${lang}/`, localesDir)",
+        "new URL(`${lang}/${file}`, localesDir)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/i18n/i18n.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`${lang}/`, localesDir)",
+        "new URL(`${lang}/${f}`, localesDir)",
+        "new URL(name.replaceAll('\\\\', '/'), srcDir)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/i18n/testTranslator.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`${lang}/`, localesDir)",
+        "new URL(`${lang}/${f}`, localesDir)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/main.cameraKeys.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, path)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/main.mapState.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(dump, 'render.json')"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/map3d/map3dInput.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "fileURLToPath(new URL(p, import.meta.url))",
+        "new URL(p, import.meta.url)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/rendering/renderPayload.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`./fixtures/${name}`, import.meta.url)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, `src/${n}.ts`)",
+        "join(out, `${n}.js`)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/ui/dataText.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, `src/${n}.ts`)",
+        "join(out, `${n}.js`)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/ui/formatPlOdmiana.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, `src/${n}.ts`)",
+        "join(out, `${n}.js`)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/ui/hexTileYield.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(path, import.meta.url)",
+        "new URL(`${lang}/`, localesDir)",
+        "new URL(`${lang}/${f}`, localesDir)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/ui/i18nValues.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, `src/${n}.ts`)",
+        "join(out, `${n}.js`)",
+        "join(root, `src/${n}.ts`)",
+        "join(viewsOut, `${n}.js`)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/ui/rivalsPanel.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, `src/${n}.ts`)",
+        "join(out, `${n}.js`)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/src/viewRefresh.fixture.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve({ ...response, sessionGeneration: state.generation })"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/check-dom-harness-ci.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(toolsDir, 'dom-harness')",
+        "resolve(toolsDir, '../../..')",
+        "join(repoRoot, '.github', 'workflows')",
+        "join(toolsDir, '..', 'package.json')",
+        "join(workflowsDir, n)",
+        "join(toolsDir, 'dom-harness-ci-exceptions.json')",
+        "join(harnessDir, name)",
+        "resolve(process.argv[1])"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/check-frontend-ci-paths.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "fileURLToPath(v.url)",
+        "new URL(vals[0], base)",
+        "path.dirname(asPath(vals[0]))",
+        "path.resolve(ctx.dir, ...vals.map(asPath))",
+        "path.resolve(ctx.dir, path.join(...vals.map(asPath)))",
+        "path.join(...vals.map(asPath))",
+        "path.dirname(file)",
+        "path.join(dir, name)",
+        "path.dirname(file)",
+        "path.dirname(file)",
+        "path.resolve(b, v)",
+        "fileURLToPath(value.url)",
+        "path.resolve(b, v)",
+        "path.resolve(b, v)",
+        "path.join(feDir, t)",
+        "path.join(feDir, 'tools', 'dom-harness')",
+        "path.resolve(b, tok[1])",
+        "path.join(feDir, tsconfig)",
+        "path.resolve(path.dirname(abs), inc)",
+        "path.dirname(abs)",
+        "path.resolve(feDir, '..', '..')",
+        "path.join(repoRoot, WORKFLOW)",
+        "path.join(feDir, 'package.json')",
+        "path.join(feDir, d)",
+        "path.join(feDir, EXCEPTIONS_FILE)",
+        "path.resolve(process.argv[1])"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/check-frontend-ci-paths.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "path.join(repoRoot, rel)",
+        "path.dirname(abs)",
+        "path.join(inputs.repoRoot, WORKFLOW_PATH)",
+        "path.join(inputs.repoRoot, WORKFLOW_PATH)",
+        "path.join(inputs.repoRoot, WORKFLOW_PATH)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/check-no-logic-imports.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(dirname(fromFile), clean)",
+        "dirname(fromFile)",
+        "join(p, name)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/build.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(dir, name)",
+        "dirname(file)",
+        "resolve(base, fixed.slice(0, fixed.lastIndexOf('/') + 1) || '.')",
+        "dirname(args.path)",
+        "resolve(args.resolveDir, args.path)",
+        "resolve(args.resolveDir, args.path.replace(/\\?raw$/, ''))",
+        "resolve(args.resolveDir, args.path.replace(/\\?url$/, ''))",
+        "dirname(args.path)",
+        "resolve(p)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/chromium-path.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, n, rel)",
+        "join(root, n, 'chrome-headless-shell-linux64/chrome-headless-shell')"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/i18n-dto-marker.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(dir, `${lang}.json`)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--root') ?? fileURLToPath(new URL('../../', import.meta.url)))",
+        "resolve(ROOT, '../../locales')",
+        "join(ROOT, 'tools/dom-harness/i18n-panels-entry.ts')",
+        "join(LOCALES, lang)",
+        "join(dir, file)",
+        "join(ROOT, 'src/main.ts')",
+        "resolve(dirname(fromFile), spec)",
+        "dirname(fromFile)",
+        "join(base, 'index.ts')",
+        "join(ROOT, 'src/main.ts')",
+        "join(ROOT, 'src', spec.file)",
+        "join(outdir, outputs[0])",
+        "join(ROOT, 'src')",
+        "join(d, name)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/k01a-select-lib.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(uiDir, spec)",
+        "join(base, 'index.ts')",
+        "join(pinDir, 'gra/src/ui/cityPanel.ts')",
+        "join(pinDir, 'gra/src/ui')",
+        "join(pinDir, 'gra/src')"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(tmpdir(), `i18n-mut-${m.id}-`)",
+        "join(tmp, m.file)",
+        "join(copyFront, m.file)",
+        "join('src', f)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/plural-variants.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(f, LOCALES_PL)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/png-diff-map.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(dir, `${scenario.replace(/[^A-Za-z0-9._-]+/g, '_')}-${viewport}`)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/repin-ui2g-rev.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(pinDir, rel)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/run-k01a.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--v2') ?? fileURLToPath(new URL('../../src/ui/cityPanel/k01a-fundament.ts', import.meta.url)))",
+        "resolve( argOf('--pomiar') ?? fileURLToPath(new URL('../../../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json', import.meta.url)), )",
+        "resolve(dirname(V2_FILE), '../..')",
+        "dirname(V2_FILE)",
+        "resolve(PIN_DIR, 'gra/src')",
+        "join(PIN_SRC, 'ui/cityPanel.ts')",
+        "join(PIN_SRC, 'ui/__k01a_pin_ref.ts')",
+        "join(dir, name)",
+        "join(SEL_DIR, 'gra/src/ui/cityPanel.ts')",
+        "join(SEL_DIR, tc.pin)",
+        "join(PIN_DIR, tc.pin)",
+        "join(PIN_DIR, tc.pin)",
+        "resolve(dirname(V2_FILE), spec)",
+        "dirname(V2_FILE)",
+        "join(base, 'index.ts')",
+        "resolve(PIN_SRC, 'ui', spec.replace(/^\\.\\.\\ const pinp = [pinBase + '.ts', join(pinBase, 'index.ts'), pinBase].find((p) => existsSync(p) && statSync(p).isFile()) ?? null; const status = !v2p ? 'BRAK_V",
+        "join(pinBase, 'index.ts')",
+        "join(V2_SRC, 'controller/staticCatalog.ts')",
+        "join(V2_SRC, 'ui/uiParams.ts')",
+        "join(V2_SRC, 'ui/icons/brandAssets.ts')",
+        "join(PIN_SRC, 'ui/formatPl.ts')",
+        "join(PIN_SRC, 'ui/uiParams.ts')",
+        "join(PIN_SRC, 'ui/icons/brandAssets.ts')",
+        "join(PIN_DIR, 'gra/data/ui-params.json')"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/run-mapa-duza.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(PW_DIR, 'package.json')"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/run-newgame-current.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(tmpdir(), `civ-newgame-pin-${PIN}`)",
+        "join(dir, 'gra/src/ui/newGameFlow.ts')",
+        "join(dir, 'gra/data/ui-params.json')",
+        "join(V2_ROOT, 'tools/dom-harness', script)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/run-newgame-rust-path.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(PIN_DIR, 'gra/src')",
+        "resolve(PIN_DIR, 'gra/data')",
+        "join(LOCALES_PL, f)",
+        "join(PIN_SRC, m)",
+        "join(V2_ROOT, 'src', m)",
+        "join(V2_ROOT, 'src/ui', m)",
+        "join(base, rel.replace(/\\.ts$/, '.js'))",
+        "join(PIN_DATA, f)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k01b-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--odroczone') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json'))",
+        "join(PIN_DIR, 'gra/src')",
+        "join(PIN_DIR, rel)",
+        "join(V2_DIR, f)",
+        "join(V2_DIR, f)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k05a-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k05a-fundament.ts'))",
+        "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json'), )",
+        "join(PIN_DIR, 'gra/src')",
+        "join(PIN_DIR, rel)",
+        "resolve(JSON_OUT)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k05b-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+        "resolve(PIN_DIR)",
+        "join(resolve(PIN_DIR), 'gra/src/game/cities.ts')",
+        "resolve(PIN_DIR)",
+        "join(CITY, f)",
+        "join(resolve(PIN_DIR), 'gra/src/game/danina-nazwa.ts')",
+        "resolve(PIN_DIR)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k06a-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k06a-fundament.ts'))",
+        "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json'), )",
+        "join(PIN_DIR, 'gra/src')",
+        "join(PIN_DIR, rel)",
+        "resolve(JSON_OUT)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k06b-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--port-dir') ?? join(FRONT, 'src/ui/cityPanel'))",
+        "resolve( argOf('--wybrane') ?? join(REPO, 'dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json'), )",
+        "join(PIN_DIR, 'gra/src')",
+        "join(PIN_DIR, rel)",
+        "join(PORT_DIR, file)",
+        "join(PORT_DIR, file)",
+        "join(PORT_DIR, file)",
+        "join(PORT_DIR, file)",
+        "join(PORT_DIR, f)",
+        "resolve(JSON_OUT)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k07a-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k07a-fundament.ts'))",
+        "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json'), )",
+        "join(PIN_DIR, 'gra/src')",
+        "join(PIN_DIR, rel)",
+        "join(HERE, RANGE_MAP_FILE)",
+        "resolve(JSON_OUT)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k07b-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+        "resolve(PIN_DIR)",
+        "join(DIR, f)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k08a-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k08a-fundament.ts'))",
+        "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json'), )",
+        "join(PIN_DIR, 'gra/src')",
+        "join(PIN_DIR, rel)",
+        "join(HERE, RANGE_MAP_FILE)",
+        "resolve(JSON_OUT)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k08b-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
+        "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
+        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+        "resolve(PIN_DIR)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k08c-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
+        "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
+        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+        "resolve(PIN_DIR)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k08d-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
+        "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
+        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+        "resolve(PIN_DIR)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k08e-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
+        "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
+        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+        "resolve(PIN_DIR)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k09a-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--port-dir') ?? join(FRONT, 'src/ui/cityPanel'))",
+        "resolve(pinFile)",
+        "join(portDir, file)",
+        "join(portDir, file)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-codemod.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(specPath)",
+        "new URL(path, ROOT)",
+        "new URL(`${lang}/${spec.name}.ftl`, LOCALES)",
+        "resolve(process.argv[1])"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-dto-text-fields.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "resolve(argOf('--root', fileURLToPath(new URL('../', import.meta.url))))",
+        "join(ROOT, 'src')",
+        "join(SRC, 'main.ts')",
+        "join(SRC, 'viewmodel/types.ts')",
+        "resolve(argOf('--klasy', join(ROOT, 'tools/i18n-dto-text-fields.klasy.json')))",
+        "join(ROOT, 'tools/i18n-dto-text-fields.klasy.json')",
+        "resolve(argOf('--spoza', join(ROOT, 'tools/i18n-dto-text-fields.spoza-inwentarza.json')))",
+        "join(ROOT, 'tools/i18n-dto-text-fields.spoza-inwentarza.json')",
+        "resolve(dirname(fromFile), spec)",
+        "dirname(fromFile)",
+        "join(ROOT, 'tsconfig.json')",
+        "join(SRC, w.plik_src)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-dto-text-fields.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(dir, `${name}.tsv`)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-nazwy-z-kodu-tekst.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`${lang}/`, LOCALES)",
+        "new URL(file, dir)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-nazwy-z-kodu.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`${lang}/`, root)",
+        "new URL(file, dir)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-overlay.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`${lang}/`, localesDir)",
+        "new URL(file, dir)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-overlay.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(dir, e.name)",
+        "join(dir, e.name)",
+        "new URL(`${lang}/${file}`, locales)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-parity.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, lang)",
+        "join(dir, file)",
+        "join(dir, e.name)",
+        "join(dir, e.name)",
+        "join(dir, lang, file)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-plural-call.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(n, dir)",
+        "new URL(`${n}/`, dir)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-plural-odmiana-formatery.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(root, `src/${n}.ts`)",
+        "join(out, `${n}.js`)",
+        "join(out, `${n}.js`)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-plural-odmiana.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`${lang}/`, LOCALES)",
+        "new URL(f, dir)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-plural.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`${lang}/`, root)",
+        "new URL(file, dir)",
+        "new URL(`${n}${statSync(new URL(`${n}`, dir)).isDirectory() ? '/' : ''}`, dir)",
+        "join(dir, 'pl')",
+        "join(dir, 'en')",
+        "new URL(`file://${dir}/`)",
+        "join(dir, 'pl')",
+        "join(dir, 'pl', f)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-ticket-number.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(`${lang}/`, root)",
+        "new URL(file, dir)",
+        "new URL(`${lang}/`, root)",
+        "new URL(file, dir)",
+        "join(dir, 'pl')",
+        "join(dir, 'en')",
+        "join(dir, 'pl', 'newgame.ftl')",
+        "new URL(`file://${dir}/`)",
+        "join(dir, 'pl')",
+        "join(dir, 'en')",
+        "join(dir, 'pl', 'newgame.ftl')",
+        "new URL(`file://${dir}/`)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-visible-text-scan.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(dir, e.name)",
+        "join(dir, e.name)",
+        "resolve(process.argv[1])"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/i18n-visible-text.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(dir, e.name)",
+        "join(dir, e.name)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/native-harness/gpu3d-proba-lib.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "path.dirname(new URL(import.meta.url).pathname)",
+        "new URL(import.meta.url)",
+        "path.join(HERE, '../../public/map3d/input.js')",
+        "path.join(HERE, 'run-gpu3d-proba.mjs')",
+        "path.join(HERE, 'run-gpu3d-proba.sh')"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/verify-pin-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(f.path, root)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/verify-port-completeness.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(dir, e)",
+        "join(rootDir, 'src')",
+        "join(toolsDir, f)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/verify-repin-r4-exclusions.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(rootDir, 'tools', file)",
+        "join(ROOT, f.path)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/verify-repin-ui2-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(ROOT, p)",
+        "join(ROOT, f.path)",
+        "join(webDir, srcPath)",
+        "new URL(name, portsDir)",
+        "join(webDir, f.src)",
+        "join(webDir, f.src)",
+        "join(ROOT, 'src/ui', f.src.slice('gra/src/ui/'.length))",
+        "join(ROOT, f.path)",
+        "join(webDir, srcPath)",
+        "join(ROOT, f.path)",
+        "join(webDir, srcPath)",
+        "join(webDir, 'gra/src/ui/cityPanel.ts')",
+        "join(kWebDir, rel)",
+        "join(kWebDir, rel)",
+        "join(ROOT, f.path)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/verify-repin-ui3-copies.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "new URL(n, pdir)",
+        "new URL(n, import.meta.url)",
+        "join(webDir, rel)",
+        "join(webDir, rel)",
+        "join(ROOT, f.path)",
+        "join(ROOT, f.path)",
+        "join(ROOT, f.path)",
+        "join(ROOT, a.path)",
+        "join(ROOT, a.path)",
+        "join(ROOT, f.path)",
+        "join(ROOT, ke.path)",
+        "join(ROOT, f.path)",
+        "join(ROOT, f.path)",
+        "join(ROOT, f.path)"
+      ]
+    },
+    {
+      "file": "src-tauri/frontend-v2/tools/verify-repin-ui3-copies.test.mjs",
+      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
+      "wywolania": [
+        "join(dir, 'web', rel)",
+        "dirname(out)",
+        "join(ctx.fe, 'tools', 'repin-ui3-manifest.json')",
+        "join(ctx.fe, rel)",
+        "join(ctx.dir, 'web')",
+        "join(ctx.dir, 'locales', 'pl', 'newgame.ftl')"
+      ]
+    }
+  ]
+}

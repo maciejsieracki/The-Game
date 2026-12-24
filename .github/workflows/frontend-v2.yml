@@ -1,25 +1,39 @@
 name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
 
+# paths: below lists every file outside src-tauri/frontend-v2 that a step of this workflow reads (checked by
+# tools/check-frontend-ci-paths.test.mjs, run by the "Testy frontend-v2" step). Keep pull_request and push identical.
 "on":
   pull_request:
     paths:
       - "src-tauri/frontend-v2/**"
-      - "src-tauri/src/gpu3d/testdata/ui-focus.json"
-      - "src-tauri/src/gpu3d/testdata/main-keys.json"
-      - "src-tauri/src/gpu3d/testdata/map3d-input.json"
+      - "src-tauri/src/gpu3d/testdata/**"
       - "locales/**"
-      - "rust-port/engine/data/ui-params.json"
-      - "rust-port/engine/data/terrain-improvements.json"
+      - "rust-port/engine/data/**"
+      - "rust-port/view-model/src/diplo_list.rs"
+      - "rust-port/view-model/src/turn_events.rs"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
       - ".github/workflows/frontend-v2.yml"
   push:
     paths:
       - "src-tauri/frontend-v2/**"
-      - "src-tauri/src/gpu3d/testdata/ui-focus.json"
-      - "src-tauri/src/gpu3d/testdata/main-keys.json"
-      - "src-tauri/src/gpu3d/testdata/map3d-input.json"
+      - "src-tauri/src/gpu3d/testdata/**"
       - "locales/**"
-      - "rust-port/engine/data/ui-params.json"
-      - "rust-port/engine/data/terrain-improvements.json"
+      - "rust-port/engine/data/**"
+      - "rust-port/view-model/src/diplo_list.rs"
+      - "rust-port/view-model/src/turn_events.rs"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
+      - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
       - ".github/workflows/frontend-v2.yml"
   workflow_dispatch:
 

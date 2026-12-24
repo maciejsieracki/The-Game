@@ -256,13 +256,19 @@
       "bramki": ["bridge-contract-cjs"]
     },
     {
-      "opis": "frontend-v2.yml: dane testow i ui-params czytane przez harness i typecheck frontendu v2",
+      "opis": "frontend-v2.yml: pliki spoza src-tauri/frontend-v2 czytane przez kroki workflow (testy, check, harnessy); lista zgodna z paths w workflow, pilnuje tools/check-frontend-ci-paths.test.mjs",
       "wzorce": [
-        "src-tauri/src/gpu3d/testdata/ui-focus.json",
-        "src-tauri/src/gpu3d/testdata/main-keys.json",
-        "src-tauri/src/gpu3d/testdata/map3d-input.json",
-        "rust-port/engine/data/ui-params.json",
-        "rust-port/engine/data/terrain-improvements.json"
+        "src-tauri/src/gpu3d/testdata/**",
+        "rust-port/engine/data/**",
+        "rust-port/view-model/src/diplo_list.rs",
+        "rust-port/view-model/src/turn_events.rs",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json",
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
       ],
       "bramki": ["frontend-v2-typecheck"]
     },
