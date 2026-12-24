@@ -25,13 +25,13 @@ fn canonical_unit_record_keeps_purchase_and_upkeep_separate() {
     assert_eq!(warrior.resource_upkeep("drewno"), Some(3));
     assert_eq!(warrior.gold_upkeep, 4);
 
-    // P3-19 (derived table, bootstrap of web rules): Konnica is Epoka Brąz (x2).
-    // Surowiec Brąz 25 -> 50; Typ Mount adds kon 25 -> 50 (building-stock-cost.ts:368-369,
-    // 415-417); Utrzymanie surowiec Brąz 5 -> 10 (economy-upkeep.ts:784-797).
+    // REPIN-DATA-JEDNOSTKI D6 (pin 07d2fbd72): Konnica is Epoka Zelazo (x4, wczesniej Braz x2).
+    // Surowiec Braz 25 -> 100; Typ Mount adds kon 25 -> 100 (building-stock-cost.ts:368-369,
+    // 415-417); Utrzymanie surowiec Braz 5 -> 20 (economy-upkeep.ts:784-797). Zrodlo: unit-stock-costs.json.
     let cavalry = recruitment_for("Konnica").expect("canonical cavalry");
-    assert_eq!(cavalry.stock_cost("braz"), Some(50));
-    assert_eq!(cavalry.stock_cost("kon"), Some(50));
-    assert_eq!(cavalry.resource_upkeep("braz"), Some(10));
+    assert_eq!(cavalry.stock_cost("braz"), Some(100));
+    assert_eq!(cavalry.stock_cost("kon"), Some(100));
+    assert_eq!(cavalry.resource_upkeep("braz"), Some(20));
 
     // Rydwan (woły) is the only Mount exempt from the horse surcharge (building-stock-cost.ts:371).
     // REPIN-DANE-Q1 r2: web 91dc998a - Rydwan (woły) Epoka Kamien, Surowiec Drewno 25 (units.json);

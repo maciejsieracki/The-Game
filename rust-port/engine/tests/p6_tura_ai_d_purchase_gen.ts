@@ -10,8 +10,8 @@ import { civMatrixBonusyForCivKey } from '../webpin/gra/src/game/civ-bonuses';
 import { civProductionCostBonusyForCivKey } from '../webpin/gra/src/game/production';
 import * as fs from 'fs';
 const WEB = __dirname + '/../webpin/gra/data/';
-// units.json: the copy embedded in the port (`rust-port/engine/data/units.json`, byte copy of the older pin 91dc998a;
-// the web pin 07d2fbd72 moved Konnica / Jezdziec chinski to the Iron era = a DATA drift, not a price-logic difference).
+// units.json: the copy embedded in the port (`rust-port/engine/data/units.json`, byte copy of the web pin 07d2fbd72
+// since REPIN-DATA-JEDNOSTKI D6; before it the older pin 91dc998a, where Konnica / Jezdziec chinski were in the Bronze era).
 // The price LOGIC (markers, pace, difficulty) comes from the pin code; set UNITS_JSON to override.
 const units = JSON.parse(fs.readFileSync(process.env.UNITS_JSON ?? (__dirname + '/../data/units.json'), 'utf8'));
 const matrix = JSON.parse(fs.readFileSync(WEB + 'civ-matrix.json', 'utf8'));

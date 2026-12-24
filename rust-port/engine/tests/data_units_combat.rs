@@ -41,10 +41,11 @@ fn units_parses_and_spot_checks() {
         epoki_braz,
         epoki_zelazo
     );
-    // Web 91dc998a: Rydwan (woly) przeniesiony Braz -> Kamien (units.json, zmierzone: 11/39/25; pin edb8fb56: 10/40/25).
+    // Pin web 07d2fbd72 (REPIN-DATA-JEDNOSTKI D6): Konnica i Jezdziec chinski przeniesione Braz -> Zelazo
+    // (`git show 07d2fbd72:gra/data/units.json`: Kamien 11 / Braz 37 / Zelazo 27). Wczesniej (pin 91dc998a) 11/39/25.
     assert_eq!(epoki_kamien, 11);
-    assert_eq!(epoki_braz, 39);
-    assert_eq!(epoki_zelazo, 25);
+    assert_eq!(epoki_braz, 37);
+    assert_eq!(epoki_zelazo, 27);
 
     let w = &units[0];
     println!(

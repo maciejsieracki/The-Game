@@ -864,7 +864,7 @@ const RT_PINNED_NORMALIZATIONS: &[(&str, usize, usize)] = &[
     ("terrain-movement.json", 0, 0),
     ("terrain-yields.json", 0, 0),
     ("ui-params.json", 0, 0),
-    ("units.json", 217, 52),
+    ("units.json", 217, 54),
     ("wonders.json", 236, 38),
 ];
 
