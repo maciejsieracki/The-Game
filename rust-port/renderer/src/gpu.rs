@@ -80,6 +80,8 @@ pub mod territory;
 pub mod token_signs;
 pub mod wonders;
 
+pub mod map_overlays;
+
 pub use battle::{
     battle_batches, battle_clear_color, battle_effects, battle_instanced_batches, battle_lights,
     battle_overview_camera, battle_shadow, render_battle_field, render_battle_field_texture,
@@ -145,3 +147,8 @@ pub use token_signs::{
 };
 pub use wgpu;
 pub use wonders::{placed_wonder_scene, wonder_batches};
+
+pub use map_overlays::{
+    map_overlay_batches, map_overlay_sprites, MapOverlayCache, MapOverlays, CULTURE_RANGE_LABEL,
+    OKOLICA_LABEL, RELIGION_RANGE_LABEL, TRADE_ROUTE_LABEL,
+};

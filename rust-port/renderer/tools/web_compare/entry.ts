@@ -48,6 +48,7 @@ import { buildMoveOccupancy, computeReachable, configureTerrainMovement, type Ru
 import terrainMovementJson from '../data/terrain-movement.json';
 import { buildCityOkolicaOverlayGroup } from './render/cityOkolicaOverlay';
 import { buildWorkerFieldOverlayGroup } from './render/workerFieldOverlay';
+import { buildTradeRoutesOverlayGroup } from './render/tradeRoutesOverlay';
 // Badge medallion images (R-CLAUDE-R3D-MEDALION-OBRAZY-20261222): the web
 // injects them in main.ts:10361-10362 (civIconSvg(id, 40),
 // leaderPortraitUrl(civId, era)). brandAssets.ts / leaderPortraits.ts load
@@ -846,6 +847,11 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     const worked = new Map<string, number>();
     for (const w of sc.workers) worked.set(w.hex, w.ownerId);
     res.scene.add(buildWorkerFieldOverlayGroup(map, worked, 0));
+  }
+  if (sc.tradeRoutes) {
+    // refreshTradeRoutesOverlay (main.ts:15395-15396,
+    // R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224).
+    res.scene.add(buildTradeRoutesOverlayGroup(map, sc.tradeRoutes));
   }
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');

@@ -19,7 +19,7 @@
       "bug": false
     },
     "ASYNC_QUERY_DEFAULT": {
-      "desc": "Domyślny udział lądu po zmianie typu świata port ustawia dopiero po asynchronicznym snapshocie zapytań Rust (`resetAdvLandOnWorldTypeChange` tylko zeruje landFractionCustom), harness dostarcza zapytania synchronicznie bez snapshotu — wartość prefs pozostaje poprzednia (60/50 zamiast 50/20). Do potwierdzenia w natywnym biegu (nie w harnessie).",
+      "desc": "Zamknięte w temacie R-CLAUDE-D5-REPIN-UI3B-37-20261224 (runda 2): port zapisuje prefs po przeliczeniu udziału lądu nowego typu świata (klasa ADAPT-zapis-prefs-po-sync w repin-ui3-manifest.json). Oba wpisy (k4-typ-wyspy, k4-typ-ziemia) były różnicą zapisu prefs i po poprawce stały się NIEAKTUALNE, więc zostały usunięte. Kategoria nie ma już wpisów.",
       "ref": "newGameFlow.ts (port) ~l.519 komentarz „exact Rust default is applied after the next asynchronous query snapshot”; web l.465 ustawia od razu",
       "bug": false
     },
@@ -1072,15 +1072,6 @@
       "note": "| web=content:1055x396 | port=content:1491x396 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
     },
     {
-      "scenario": "k4-typ-wyspy",
-      "kind": "LOG",
-      "part": "log",
-      "id": "1ee85c2073e6fab4",
-      "viewports": [],
-      "category": "ASYNC_QUERY_DEFAULT",
-      "note": "web=ls[civ-new-game-prefs-v1].advanced.landFractionPercent=50 | port=ls[civ-new-game-prefs-v1].advanced.landFractionPercent=60"
-    },
-    {
       "scenario": "k4-typ-ziemia",
       "kind": "DOM",
       "part": "body",
@@ -1137,15 +1128,6 @@
       ],
       "category": "NAZWY_Z_KODU_WARIANT_B",
       "note": "| web=content:1002x396 | port=content:1438x396 | wcześniej kategoria NOT_IMPLEMENTED_DISABLED (ten sam wiersz, zmieniony tekst portu)"
-    },
-    {
-      "scenario": "k4-typ-ziemia",
-      "kind": "LOG",
-      "part": "log",
-      "id": "8559dcd915e5c2b2",
-      "viewports": [],
-      "category": "ASYNC_QUERY_DEFAULT",
-      "note": "web=ls[civ-new-game-prefs-v1].advanced.landFractionPercent=20 | port=ls[civ-new-game-prefs-v1].advanced.landFractionPercent=50"
     },
     {
       "scenario": "k4-typ-ziemia",

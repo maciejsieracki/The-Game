@@ -92,7 +92,7 @@ exceptions listed there.
 ## Measurement (2026-12-24, Mesa 25.2.8, Chromium 159, 640 × 400)
 
 Every value is MAE / BAD% / SSIM; all rows were measured again in one run per
-quality with all 47 scenes in the list; the worst ROI is the one with the
+quality with all 48 scenes in the list; the worst ROI is the one with the
 lowest SSIM. Older tables
 of this file (2026-12-22) described earlier renderer states and were removed;
 they are in the git history. Two web runs of the same page give identical
@@ -176,11 +176,11 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9889 | 0.30 / 0.16 / 0.9889 | owce@10,10#0 0.70 / 0.00 / 0.9781 | PASS |
 
-All 47 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 48 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
-`worker_fields`, `token_signs`, `general_ring*`, `move_range`.
+`worker_fields`, `token_signs`, `general_ring*`, `move_range`, `trade_routes`.
 
 The `shadow:*` ROIs of the city and unit scenes are not in this table, see
 "Shadow ROIs".
@@ -423,7 +423,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 47 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 48 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -1310,7 +1310,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 47 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 48 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
@@ -1378,6 +1378,31 @@ Measured 2026-12-23 (masked frame MAE / SSIM, worst ROI SSIM):
 
 The 4 (medium) / 5 (high) okolica ROIs that pass in the negative are outer range hexes
 (tint alpha 0.12, no label); the missing overlay is caught by the other 15 / 14.
+
+Since R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224 these three scenes draw through
+`gpu::map_overlay_batches` and `gpu::map_overlay_sprites`, the conversion the map
+window uses too; the frames did not change by a byte.
+
+## Trade routes (R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224)
+
+`trade_routes`: a land route (9,10 to 13,10, plains) and a sea route (5,7 to
+8,11, between two coasts) of `refreshTradeRoutesOverlay` (`main.ts:15379-15397`;
+`render/tradeRoutesOverlay.ts:43-87`: `THREE.Line` of 29 points, `#d9a441` / `#49b6e0`,
+opacity 0.85, `depthWrite: false`, `renderOrder` 7). The Rust frame takes the
+routes from the DTO (`view::trade_routes_group`). A territory border lies under
+the ends of both routes, so `checkDrawOrder` compares 13 overlapping pairs.
+The arc is a 1 px line: seven ROIs along each route (4 of 28 segments each); one
+box around the whole sea arc would be mostly empty sea.
+
+| run | medium: masked MAE / SSIM, worst ROI | high: masked MAE / SSIM, worst ROI |
+|---|---|---|
+| full | 0.23 / 0.9906, route_lad#2 0.9363, PASS | 0.65 / 0.9879, route_lad#6 0.9467, PASS |
+| `WEB_COMPARE_DROP_INDEX=0` (no land route) | FAIL 7/7 ROI of the route, SSIM 0.4739-0.7479 | FAIL 7/7, 0.4378-0.7783 |
+| `WEB_COMPARE_DROP_INDEX=1` (no sea route) | FAIL 6/7 ROI of the route, SSIM 0.6789-0.8097 | FAIL 6/7, 0.6810-0.8325 |
+
+In every negative the whole frame passes and the ROIs of the other route pass.
+Gap: `route_morze#1` (light blue line over the snow and the shore) stays above
+0.90 without the route (0.9276 / 0.9279); the other six catch it.
 
 ## Movement range and attack targets (R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261224)
 

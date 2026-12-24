@@ -1,0 +1,269 @@
+{
+  "_opis": "Klasy a-e pól tekstowych DTO (K1/L2, R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, runda 2). Wpis = dto + pole + klasa + dowód. Klasa f nadaje narzędzie (brak czytelnika osiągalnego z main.ts) — nie wpisywać ręcznie. Pola bez wpisu, czytane przez moduł osiągalny, to klasa e z dowodem „nie zmierzone”. Wpis dla pola niedostępnego z main.ts jest błędem (exit 1).",
+  "wpisy": [
+    {
+      "dto": "CivDefDto",
+      "pole": "Cywilizacja",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 i 4 (⟦CivDefDto.Cywilizacja⟧Grecy). Przed poprawką EN pokazywał 15 polskich nazw z civs.json (Grecy, Rzymianie, Chińczycy…). Poprawka: newGameFlow.ts civDisplayName → dataText(tryT,'data-civ-name-<slug>'); klucze EN w locales/en/data.ftl; PL bez zmian. Test: i18n-dto-marker.test.mjs (EN Greeks/Romans, PL Grecy); mutacja M1 czerwieni."
+    },
+    {
+      "dto": "CivDefDto",
+      "pole": "Styl / charakter",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Style: ⟦…⟧ofensywna piechota + inżynieria”). Przed poprawką EN: „Style: ofensywna piechota + inżynieria”. Poprawka: civDisplayStyle (data-civ-style-<slug>); test jak wyżej."
+    },
+    {
+      "dto": "CivDefDto",
+      "pole": "Jednostka specjalna",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (sekcja „Special unit”). Przed poprawką EN: „Legion (Legionista)”. Poprawka: civDisplaySpecialUnit (data-civ-unit-<slug>); test jak wyżej."
+    },
+    {
+      "dto": "CivMatrixProfileDto",
+      "pole": "civilizationName",
+      "klasa": "d",
+      "dowod": "Marker: widoczne w aria-label profilu macierzy, kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3. Przed poprawką EN: „Normal civilization parameters: Grecy”. Poprawka: civDisplayName w appendCivMatrixProfile; test: aria-label EN 'Greeks'."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "paramLabel",
+      "klasa": "d",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Wartość PL z silnika (zrzut katalogu Rust, 93 parametry, jeden paramLabel na parameterId; tools/i18n-engine-values.json). Widoczne w kreatorze (ui/newGameFlow.ts, krok 3, nazwa komórki i aria). Poprawka: matrixParamDisplay → dataText(data-matrix-param-<parameterId>) (src/ui/engineTextKeys.ts); 93 klucze EN w locales/en/data.ftl; PL bez zmian. Dowód: i18n-dto-marker.test.mjs („Meta · multiplier · currency”), mutacja matrixParamDisplay czerwieni test; i18n-engine-values.test.mjs (kompletność kluczy)."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "intensityLabel",
+      "klasa": "c",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Liczba ze znakiem z silnika (civ_matrix_intensity_label, rust-port/engine/src/domain/civ_matrix.rs:1606): „0”, „+N”, „-N”; 27 wartości w zrzucie (od -10 do +10). Liczba nie ma języka: zostaje. Korekta rundy 2: wcześniejsze „Umiarkowany” było wartością atrapy w i18n-dto-marker-entry.ts, nie wartością silnika (atrapa ustawiona na +5 w rundzie 3). Dowód: i18n-dto-marker.test.mjs („Strength: +5 / 10” w EN i PL)."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "statusLabelPl",
+      "klasa": "d",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Etykieta statusu z tabeli civ-matrix-semantic.json (etykiety_statusow, 8 wartości; w zrzucie 4 zaobserwowane: AKTYWNE, TYLKO INFORMACJA, ZAMKNIĘTE — NIEAKTYWNE, ZABLOKOWANE). Skończony zbiór, stały tekst. Poprawka: matrixStatusDisplay → data-matrix-status-<slug> (8 kluczy EN). Dowód: i18n-dto-marker.test.mjs („ACTIVE” w EN, „AKTYWNE” w PL), mutacja czerwieni test."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "statusReasonPl",
+      "klasa": "d",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Zdania z civ-matrix-semantic.json (powody). Zaobserwowano 5 tekstów w zrzucie (wszystkie stałe); zbiór stałych to 12 zdań (w tym wyjątki Egipt, dip_nastawienie_bazowe, dip_agresja_archetyp), szablony z {parametr} to 2 zdania (UNWIRED.domyslny, BLOCKED.grupa_walka_zablokowana): NIE tłumaczone, lista K3 dla D3/D6 (plik rust-port/engine/src/domain/civ_matrix.rs:1182 i :1191-1193 status_reason, fill(template, {parametr})). Runda 5 (zarzut 3): propozycja DTO dla obu szablonów (pole kodu szablonu + argumenty, przykład, plik Rust, status dzisiejszy) w tools/i18n-engine-values.json, klucz k3_propozycje_dto. Stałe: matrixReasonDisplay → data-matrix-reason-<slug>, 12 kluczy EN. Dowód: i18n-dto-marker.test.mjs („The value has a confirmed production consumer…”)."
+    },
+    {
+      "dto": "CivMatrixProfileDto",
+      "pole": "blockedReasonPl",
+      "klasa": "d",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Komunikat blokady profilu: w silniku szablony (civ_matrix.rs:1480, fill(...) z {cywilizacja}/{parametr}; blokada_wejscia w civ-matrix-semantic.json). Zrzut dla „Nieznana”: „Nieznana cywilizacja „Nieznana”; profil zablokowany. Nie użyto danych Grecji jako fallbacku.” Zmienna część = nazwa cywilizacji: NIE tłumaczone w tej rundzie, lista K3 dla D3/D6 (pole, przykład, plik:linia civ_matrix.rs:1480, propozycja: kod blokady + argumenty w DTO)."
+    },
+    {
+      "dto": "NewGameMenuBundleDto",
+      "pole": "descs",
+      "klasa": "d",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Podpowiedzi menu z mapgen-nowa-gra.json (podpowiedzi: miasta-państwa, typy cywilizacji, rywale; 9 stałych zdań, w tym „Zalecane dla tej mapy”). Brak zmiennych. Poprawka: menuDescDisplay → data-menu-desc-<slug> (9 kluczy EN) na dwóch przypisaniach bundle.descs w newGameFlow.ts; PL bez zmian. Dowód: i18n-dto-marker.test.mjs (title „Recommended for this map (foreign clusters ≥5 hexes from the capital)”), mutacja czerwieni test."
+    },
+    {
+      "dto": "StartPreviewDto",
+      "pole": "modelLine",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Pole nie dochodzi do widocznego tekstu w grze: main.ts:515 podaje showNewGameFlow({ previewAvailable: false }); newGameFlow.ts:1294 currentStartPreview() zwraca null, gdy previewAvailable === false, a blok z preview.modelLine (newGameFlow.ts:2199-2203) renderowany jest tylko dla preview !== null. Rust nie ma buildStartPreview (newGameQueries.ts provider w grze rzuca „Rust start preview is unavailable”). Klasa a: nie dochodzi do widocznego tekstu w grze; w atrapie widoczne tylko w scenie."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "formatted",
+      "klasa": "c",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Value: ⟦…⟧+2”). Wartość liczbowa ze znakiem (civMatrixFormattedValue); nie niesie tekstu polskiego. Zostaje."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "baselineFormatted",
+      "klasa": "c",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Normal median: ⟦…⟧+1”). Wartość liczbowa ze znakiem. Zostaje."
+    },
+    {
+      "dto": "NewGameMenuBundleDto",
+      "pole": "opts",
+      "klasa": "c",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 4 (⟦…⟧1). Opcje menu liczby miast-państw i liczby typów cywilizacji (liczby, nie tekst). Zostaje; uwaga: pole obejmuje oba wiersze NewGameMenuBundleDto."
+    },
+    {
+      "dto": "StartPreviewDto",
+      "pole": "playerCapitalName",
+      "klasa": "c",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Capital: ⟦…⟧Ateny”). Nazwa własna miasta (city-names-pools). Zostaje."
+    },
+    {
+      "dto": "StartPreviewDto",
+      "pole": "sameTypeRivalNames",
+      "klasa": "c",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Rivals (1): ⟦…⟧Sparta”). Nazwy własne rywali. Zostaje."
+    },
+    {
+      "dto": "StaticCatalogConstantsDto",
+      "pole": "newGameDefaultStartEpochId",
+      "klasa": "b",
+      "dowod": "Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (linia epoki). Tłumaczenie: newGameFlow.ts epochName → EPOCH_TEXT_KEYS → t('ng-epoch-kamien'); EN baseline „Stone Age — civilizations available: 15”. Test: i18n-dto-marker.test.mjs; mutacja M3 czerwieni."
+    },
+    {
+      "dto": "HexYieldLineDto",
+      "pole": "key",
+      "klasa": "b",
+      "dowod": "Marker: widoczne w hexTileYieldSection (rozbicie, partLabel → named(t,'tile-improvement',key)). EN baseline „Farm” (common.ftl tile-improvement-farma). Test: i18n-dto-marker.test.mjs; mutacja M2 czerwieni."
+    },
+    {
+      "dto": "HexResourceProductionDto",
+      "pole": "improvementKey",
+      "klasa": "b",
+      "dowod": "Marker: widoczne w hexTileYieldSection („Built improvements: ⟦…⟧”), named(t,'tile-improvement'). EN „Farm”. Test jak wyżej."
+    },
+    {
+      "dto": "HexResourceProductionDto",
+      "pole": "resourceKey",
+      "klasa": "b",
+      "dowod": "Marker: widoczne w hexTileYieldSection (named(t,'tile-resource', key) + ‘/turn’). EN baseline „+1 Wood/turn” dla klucza drewno (common.ftl tile-resource-drewno). Runda 5 (zarzut 2, P5 — wynik, nie OTWARTE). Źródło wartości: HexResourceProductionDto.resource_key (rust-port/engine/src/domain/tile_yield_view.rs:208) ← territory_resource_yield_for_improvement (rust-port/engine/src/domain/improvements.rs:987-999: resource_key = terytorium.ulepszenia[].surowiec) ← rust-port/engine/data/derived/ulepszenia-reguly.json (ULEPSZENIA_REGULY_JSON, rust-port/engine/src/data/derived.rs:1117; TerytoriumReguly). Zbiór wartości na tej ścieżce (9): drewno, kamien, glina, ruda, ruda_zelaza, ruda_cyny, sol, kon, zloto; każda ma tile-resource-<klucz> w locales/en/common.ftl. zywnosc nie występuje na tej ścieżce (osobna sekcja zywnosc.ulepszenia). Zbiór przypięty testem tools/i18n-tile-resource-keys.test.mjs. Test: i18n-dto-marker.test.mjs; mutacja M2."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "consumerStatus",
+      "klasa": "a",
+      "dowod": "Marker: komórka ukryta. Pole idzie do filtra (statusFilterMatches: REAL_GAMEPLAY/UI_ONLY) i do atrybutu data-status (newGameFlow.ts ~1324, ~1346, ~1378). Nie do tekstu."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "domain",
+      "klasa": "a",
+      "dowod": "Marker: niewidoczne. Pole tylko w civMatrixCellSearchText (wyszukiwanie, ~1334), nie w tekście."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "explanationPl",
+      "klasa": "a",
+      "dowod": "Marker: niewidoczne. Pole tylko w civMatrixCellSearchText (~1338); tekst objaśnienia to statusReasonPl (~1383)."
+    },
+    {
+      "dto": "CivMatrixCellDto",
+      "pole": "parameterId",
+      "klasa": "a",
+      "dowod": "Marker: niewidoczne. Pole w data-parameter-id (~1348) i w wyszukiwaniu (~1332); nie w tekście widocznym."
+    },
+    {
+      "dto": "CivMatrixProfileDto",
+      "pole": "civilizationId",
+      "klasa": "a",
+      "dowod": "Marker: niewidoczne. Klucz profilu (ta sama wartość co civKey), nie jest rysowany jako tekst."
+    },
+    {
+      "dto": "StaticCatalogConstantsDto",
+      "pole": "newGameDefaultPlayerCivId",
+      "klasa": "a",
+      "dowod": "Marker: krok 3 blokuje „dalej” (błąd w przebiegu: przycisk wyłączony). Pole to klucz domyślnej cywilizacji (selCiv), nie tekst."
+    },
+    {
+      "dto": "BuildingDefDto",
+      "pole": "id",
+      "klasa": "a",
+      "dowod": "Marker, scena runUnits (brandAssets.ts unitIconSvg/buildingIconSvg): wynik to SVG bez tekstu (przebieg: ukryte). Pole = klucz wyboru ikony."
+    },
+    {
+      "dto": "BuildingDefDto",
+      "pole": "kategoria",
+      "klasa": "a",
+      "dowod": "Marker, scena runUnits (brandAssets.ts unitIconSvg/buildingIconSvg): wynik to SVG bez tekstu (przebieg: ukryte). Pole = klucz wyboru ikony."
+    },
+    {
+      "dto": "UnitDefDto",
+      "pole": "Jednostka",
+      "klasa": "a",
+      "dowod": "Marker, scena runUnits (brandAssets.ts unitIconSvg/buildingIconSvg): wynik to SVG bez tekstu (przebieg: ukryte). Pole = klucz wyboru ikony."
+    },
+    {
+      "dto": "StaticCatalogDto",
+      "pole": "unitCategory",
+      "klasa": "a",
+      "dowod": "Marker, scena runUnits: wartość kategorii jest kluczem wyboru ikony (brandAssets.ts unitCategoryKey); w scenie niewidoczna. Odczyt przez unitCategoryFromCatalog (staticCatalog.ts). Uwaga: unitInfoCard.ts pokazuje kategorię jako etykietę, lecz ten moduł nie jest osiągalny z main.ts."
+    },
+    {
+      "dto": "StaticCatalogDto",
+      "pole": "unitCategoryNameOnly",
+      "klasa": "a",
+      "dowod": "Marker, scena runUnits: wartość kategorii jest kluczem wyboru ikony (brandAssets.ts unitCategoryKey); w scenie niewidoczna. Odczyt przez unitCategoryFromCatalog (staticCatalog.ts). Uwaga: unitInfoCard.ts pokazuje kategorię jako etykietę, lecz ten moduł nie jest osiągalny z main.ts."
+    },
+    {
+      "dto": "CivAvailabilityQueryDto",
+      "pole": "selectedEpochId",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania dostępności (UI → silnik). Czytane wyłącznie w controller/newGameCatalog.ts (klucz mapy dostępności); żaden moduł renderujący go nie czyta; odpowiedź to bool."
+    },
+    {
+      "dto": "CivAvailabilityQueryDto",
+      "pole": "startEpochs",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania dostępności (UI → silnik). Czytane wyłącznie w controller/newGameCatalog.ts (budowa zapytania i klucz mapy dostępności); żaden moduł renderujący go nie czyta; odpowiedź wraca jako bool (civAvailableAtEpoch), nie jako tekst."
+    },
+    {
+      "dto": "CivTypesMenuQueriesDto",
+      "pole": "startEpochId",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania menu typów cywilizacji (UI → silnik). Czytane wyłącznie w controller/newGameQueries.ts (porównanie z odpowiedzią); żaden moduł renderujący."
+    },
+    {
+      "dto": "GetNewGameCatalogRequest",
+      "pole": "requestId",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole żądania (UI → silnik): identyfikator żądania. Czytane wyłącznie w controller/newGameCatalog.ts; odpowiedź nie zawiera tekstu dla gracza z tego pola."
+    },
+    {
+      "dto": "NewGameCatalogQueriesDto",
+      "pole": "mapSizeMenuLabel",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania katalogu (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie z odpowiedzią, wyjątek przy niezgodności); żaden moduł renderujący go nie czyta."
+    },
+    {
+      "dto": "StartPreviewInputDto",
+      "pole": "playerCivId",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania podglądu startu (UI → silnik). Czytane w controller/newGameQueries.ts (provider w grze rzuca przy buildStartPreview); żaden moduł renderujący go nie czyta."
+    },
+    {
+      "dto": "WorldDensityLabelsInput",
+      "pole": "desert",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący."
+    },
+    {
+      "dto": "WorldDensityLabelsInput",
+      "pole": "forest",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący."
+    },
+    {
+      "dto": "WorldDensityLabelsInput",
+      "pole": "relief",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący."
+    },
+    {
+      "dto": "WorldDensityLabelsInput",
+      "pole": "resources",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący."
+    },
+    {
+      "dto": "WorldDensityLabelsInput",
+      "pole": "rivers",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący."
+    },
+    {
+      "dto": "WorldQueriesDto",
+      "pole": "worldType",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania świata (UI → silnik). Czytane wyłącznie w controller/newGameQueries.ts (porównanie z odpowiedzią); żaden moduł renderujący."
+    },
+    {
+      "dto": "WorldQueriesDto",
+      "pole": "worldTypeMenuLabel",
+      "klasa": "a",
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania świata (UI → silnik). Czytane wyłącznie w controller/newGameQueries.ts (porównanie z odpowiedzią); żaden moduł renderujący."
+    }
+  ]
+}
