@@ -5,6 +5,8 @@
 //! Reguły odczytu, odpowiednik webowych:
 //! * kontakt: tylko właściciele z klucza `diplomaticallyDiscoveredOwners` w `war.opaque` (web `getDiplomaticContacts`).
 //!   Brak klucza = pusta lista. Port nie odkrywa kontaktów sam (zob. [`GAP_KONTAKTY`]);
+//!   web trzyma zbiór per człowiek (`main.ts:10024`, `main.ts:10058`), a port czyta jeden zbiór dla każdego fotela.
+//!   Przy drugim fotelu człowieka lista pokazałaby kontakty pierwszego (luka latentna, [`GAP_KONTAKTY`]);
 //! * aktywny właściciel (web `isActiveDiploOwner`): nie fotel; zarejestrowany w planie startu (web `aiOwnerCivMap`) albo
 //!   z miastem lub jednostką. Brak zbioru `eliminatedOwners` jest luką ([`GAP_ELIMINACJA`]). Nazwa z cache
 //!   `owner_labels` (web `ownerDiploLabel`), bez niej właściciel jest pominięty

@@ -13,7 +13,7 @@
  */
 import type { DiploListBridgeDto, DiploListEntryBridgeDto, DiploTreatyKindBridge } from './bridgeTypes.ts';
 
-/** Luka: kontakty dyplomatyczne (web `getDiplomaticContacts`, `main.ts:22523`). Port czyta tylko odkryte kontakty. */
+/** Luka: kontakty dyplomatyczne (web `getDiplomaticContacts`, `main.ts:22523`). Port czyta tylko odkryte kontakty. Web trzyma zbiór per człowiek (`main.ts:10024`, `main.ts:10058`); port ma jeden zbiór dla każdego fotela (luka latentna, zob. `diplo_list_view.rs`). */
 export const GAP_KONTAKTY = 'kontaktyDyplomatyczne';
 /** Luka: respekt w obie strony (web `respekt` / `theirRespekt`, `main.ts:8319-8360`); port trzyma jedną wartość pary. */
 export const GAP_RESPEKT_KIERUNKOWY = 'respektKierunkowy';
@@ -35,7 +35,7 @@ export const GAP_PODSUMOWANIE_GRACZA = 'podsumowanieGracza';
 export const GAP_BRAK_ETYKIETY = 'brakEtykietyWlasciciela';
 /** Luka: kolejność partnerów wojny (web: kolejność wstawiania mapy relacji; port: po parze). */
 export const GAP_KOLEJNOSC_PARTNEROW = 'kolejnoscPartnerow';
-/** Luka: flaga miasta-państwa z per-miastowego `startCityState` (web `ownerCityStateOpts().cities`, `main.ts:8462`); port jej nie ma, `isCityState` pominięte. */
+/** Luka: flaga miasta-państwa z per-miastowego `startCityState` (web `ownerCityStateOpts().cities`, definicja `main.ts:10388-10393`, wywołanie `main.ts:8334`); port jej nie ma, `isCityState` pominięte. */
 export const GAP_FLAGA_MIASTA_STARTOWA = 'flagaMiastaPanstwaStartowa';
 
 /**

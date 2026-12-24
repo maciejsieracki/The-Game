@@ -14,6 +14,9 @@ use serde::{Deserialize, Serialize};
 /// Luka: kontakty dyplomatyczne. Web `getDiplomaticContacts` (`main.ts:22523`) czyta zbiór odkrytych właścicieli.
 /// Port nie ma odkrywania kontaktów w sesji (`ai_turn_core.rs`, `brake_inputs.rs`); lista czyta tylko klucz
 /// `diplomaticallyDiscoveredOwners` z dziennika `war.opaque`. Brak klucza = pusta lista, nie „wszyscy znani”.
+/// Web trzyma zbiór per człowiek (`diplomaticallyDiscoveredOwnersByHuman`, `main.ts:10024` i `main.ts:10058`); port
+/// czyta JEDEN zbiór dla każdego fotela. Przy drugim fotelu człowieka lista pokazałaby kontakty pierwszego. Ujawnienie
+/// latentne: port nie zapisuje tego klucza poza wojną (`turn_war_pipeline.rs:231` tylko czyta).
 pub const GAP_KONTAKTY: &str = "kontaktyDyplomatyczne";
 /// Luka: respekt w obie strony (web `respekt` = `objectiveRespektPctTowardEffective`, `theirRespekt` =
 /// `computeRespekt(potęga_rozmówcy, potęga_gracza)`, `main.ts:8319-8360`). Port trzyma jedną wartość
@@ -46,7 +49,7 @@ pub const GAP_BRAK_ETYKIETY: &str = "brakEtykietyWlasciciela";
 /// Luka: kolejność partnerów wojny. Web iteruje mapę relacji w kolejności wstawiania (`diplomacyRelations`, klucz
 /// „a_b”); port iteruje `BTreeMap` rosnąco po parze. Zbiór jest ten sam, kolejność nazw może się różnić.
 pub const GAP_KOLEJNOSC_PARTNEROW: &str = "kolejnoscPartnerow";
-/// Luka: flaga miasta-państwa z per-miastowego `startCityState` (web `ownerCityStateOpts().cities`, `main.ts:8462`).
+/// Luka: flaga miasta-państwa z per-miastowego `startCityState` (web `ownerCityStateOpts().cities`, definicja `main.ts:10388-10393`, wywołanie na liście `main.ts:8334`).
 /// Web uznaje właściciela za miasto-państwo także wtedy, gdy któreś z jego miast ma `startCityState`. Port nie trzyma
 /// tej flagi w stanie miasta (`PlayableCity`), więc `isCityState` wynika tylko z klastra (`simplifiedDiplomacyOwners`,
 /// `typCityCopyOwners`). Właściciel rozpoznany tylko przez `startCityState` dostaje `isCityState` pominięte (= false).
