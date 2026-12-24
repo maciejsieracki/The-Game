@@ -44,3 +44,8 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Decyzja produktowa lub zmiana progu → DECISION_REQUIRED. Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU PO FINAL CONTROL (24.12, przegląd tabeli PL → EN, A4)
+
+Zmiana jednej wartości po FC r2: „Wojownik szekelesz” → „Shekelesh warrior” (było „Szekely warrior”; Shekelesh to jeden z Ludów Morza, Szekely to Seklerzy). Pozostałe 74 nazwy przyjęte bez zmian.
+Zarzuty 3–6 z FC r2 (DO DECYZJI CZŁOWIEKA) dział rozstrzyga jako techniczne notatki: karta jednostki ⓘ nie jest podpięta w aplikacji, `startBlockedReason` zostaje polem tylko dla harnessu, otwarte okno ataku nie odświeża się po zmianie języka, `check-new-code-en` zostaje w trybie ostrzeżeń dla literałów danych (zakres poz. 61).
