@@ -46,3 +46,11 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 4. Poprawki tylko dla utraty treści przy 1280x720 (D3). Jeżeli takich trafień nie ma, temat kończy się pomiarem bez zmian w kodzie gry; to jest prawidłowy wynik.
 5. Rozmiar skryptu do ok. 400 linii razem z atrapą: przyjęty, jeśli wystarczy dla nowych ekranów; nie rozbudowuj go ponad potrzebę.
 6. Raport r2: jedna krótka tabela ekran × język × okno: liczba tekstów, liczba utrat treści, pozycje do decyzji. Pełna lista w tsv.
+
+## DOPISEK DZIAŁU D5 — zamknięcie jako pomiar (24.12)
+
+1. 1280x720, PL i EN: menu, kreator, widok gry, dyplomacja, armia i okno ataku bez utraty treści.
+2. Górny pasek panelu miasta (Praca, Żywność, Skarbiec | Nauka, Kultura, Religia) nie mieści się przy 1280 px. Dodatkowy pomiar działu, zakres lewej i prawej części w px przy oknie 1280: „brak danych” −331…507 i 812…1611; „+12” −74…507 i 812…1354; „1234 (+123)” −315…507 i 812…1595. Także z krótkimi liczbami pasek wychodzi poza okno i wchodzi pod panele boczne (lewy do 333 px, szyna ikon do ok. 405 px). Układ i style identyczne jak w webie (cityPanel.ts:2594-2595, 2647, 11316-11317), więc zgodnie z zasadą zostaje jak w webie; ewentualna zmiana układu to osobna decyzja produktowa.
+3. Lista miast: przycisk „Miasta” na pasku nie jest podłączony (web: gra/src/main.ts:26650); przekazane orkiestratorowi.
+4. 360x640: wypis, ten sam styl w webie. Okno gry domyślnie 1280x800, bez minimum.
+5. Kodu gry nie zmieniono; skrypt pomiaru (518 linii) zostaje na gałęzi -fc, bez integracji. Evaluator i Final Control nie oceniały rundy 2; wynik potwierdza zrzut 14-zrzut-05 i pomiar działu.
