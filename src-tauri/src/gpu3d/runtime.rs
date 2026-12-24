@@ -33,6 +33,7 @@ use super::scene::{initial_zoom_flags, world_camera, zoom_flags_at, SessionScene
 use super::siege_end::SiegeEndDesk;
 use super::siege_lead::{BattleKey, SiegeInbox, SiegeLead};
 use super::state_event::MainEvent;
+use super::window_keys::BattleSignal;
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
 use civ_renderer::core::zoom_lod::ZoomLodFlags;
 use civ_renderer::pick::hex::HexCoord;
@@ -112,6 +113,8 @@ pub struct ThreadArgs {
     pub autopilot: Option<Autopilot>,
     /// Sends an event of the map to `main`; `false` = not sent.
     pub to_main: Box<dyn Fn(MainEvent) -> bool + Send>,
+    /// Tells `main` that a battle has covered or left the map.
+    pub battle_to_main: Box<dyn Fn(bool) + Send>,
     /// Called once when the autopilot finished (the app exits from here).
     pub on_done: Option<Box<dyn FnOnce() + Send>>,
 }
@@ -941,7 +944,9 @@ pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, cover
             rig.apply(input);
             rig.scale() != scale_before
         }
-        LoopCmd::Input(input) if !world_input_allowed(input, covered) => false,
+        LoopCmd::Input(input) if !world_input_allowed(input, covered) && !input.ends_map_drag() => {
+            false
+        }
         LoopCmd::Input(input) => rig.apply(input),
         LoopCmd::Resize { width, height } => rig.apply(&WindowInput::Resize {
             width: *width,
@@ -1245,6 +1250,7 @@ fn thread_main(args: ThreadArgs) {
         stats,
         autopilot,
         to_main,
+        battle_to_main,
         on_done,
     } = args;
     let (mut ctx, adapter) = match init_gpu(&instance, &surface) {
@@ -1311,6 +1317,7 @@ fn thread_main(args: ThreadArgs) {
         arrival: Arrival::default(),
     };
     let mut world = LastEvents::new(&mut world, &to_main);
+    let mut battle_signal = BattleSignal::new(battle_to_main);
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
     let started = Instant::now();
@@ -1383,6 +1390,7 @@ fn thread_main(args: ThreadArgs) {
             FramePlan::Redraw => {}
         }
         with_stats(&stats, |s| publish_guards(&world, &rig, s));
+        battle_signal.tell(world.battle.is_open());
         if matches!(plan, FramePlan::Reload { .. } | FramePlan::Redraw) {
             let window = state.size();
             if presenter.size() != window {
