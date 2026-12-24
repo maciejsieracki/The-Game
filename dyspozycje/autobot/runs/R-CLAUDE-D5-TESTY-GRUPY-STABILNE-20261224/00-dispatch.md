@@ -79,3 +79,8 @@ Do zrobienia:
 1. Zarzut 2: wariant (i). Dla wolnych testów (krótka lista SLOW_TESTS) konflikt rozwiązuje się ręcznie, obie linie, potem generator; opisane w generate.py i README. Jawne odstępstwo od literalnego G2 tylko dla tej listy. Zgubiona linia nie gubi testu: trafia do grupy głównej i nadal działa.
 2. Zmiany po FC: dołączony aktualny wip (konflikty tylko w plikach generowanych, rozwiązane generatorem) i angielskie nagłówki w generowanych plikach grup (nit N1; blokada KOD-EN z poz. 61 czerwieniłaby je).
 3. G6 rozstrzyga pomiar w CI po tym pushu.
+
+## DOPISEK DZIAŁU D5 — wynik G6 z CI i decyzja (24.12)
+
+Pomiar na tym samym kodzie silnika (nowy podział 29cf24a25, stary podział 751a7565c; suma „finished in”): Windows 2173 s → 2401 s (+10,5%, wspólne programy równie szybkie: 605 s i 611 s); Linux 1617 s → 1609 s przy maszynie szybszej o 8–12%, czyli ok. +11% po korekcie. Próg 5% przekroczony.
+Decyzja orkiestratora 2026-12-24: wariant A, przyjmuje +3–4 min CI silnika. Integracja po wspólnej rundzie D3 (36/37+24+46/47); przed nią dział dołącza wip i przegenerowuje grupy.
