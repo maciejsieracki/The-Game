@@ -28,7 +28,7 @@ COMMIT: ostatni commit na gałęzi claude-wip/d5-nawiasy-src (ten raport jest je
    - Wykreślenie z `files` nie jest „cichym” wyjęciem z kontroli: plik nadal jest w sekcji, która go sprawdza.
 2. K-bloki k06b / k07a / k07b — zmieniono strukturę portu, a nie weryfikator logiki. Szczegóły i dowód dla premisy w sekcji 3.1. Wynik: `verify-repin-ui2-copies` niezgodnych=0 (K-bloki 37 plików, 323 zakresy, 21 bramek treści; w tym k06b, k07a, k07b, k08e-magazyn/karty-a/karty-b/topbar).
 3. Manifesty ui3 i r4 — uzupełnione: sha/bytes portów (portDomUI3C: buildModeHud, empireDetailPanel, hexContextTooltip; armyStackHud portDomUI3B; overlayDomPorts: postBattleSummary, saveLoadDialog, unitCardStatus); listy wyłączeń i klasy wyliczone z wyjścia weryfikatorów i każda nowa linia sklasyfikowana (sekcja 5). Liczby w testach zaktualizowane do stanu faktycznego (sekcja 4.2).
-4. Stałe PW_EXCHANGE_TOOLTIP i RELATION_DEAL_TOOLTIP — odstępstwo od N3 zostaje, bez zmiany nakładki i bez zmiany tekstu. Przy obu stałych dodano komentarz po angielsku (NOT DRAWN): widoczna podpowiedź idzie przez klucze dabe-exchange-tooltip / dabe-relation-tooltip (PL i EN w locales/), a stałe są kotwicą porównania dla harnessu (run.mjs:372-373) i nakładki. Komentarze są w ledgerze r4 (klasa komentarze, 14 linii).
+4. Stałe PW_EXCHANGE_TOOLTIP i RELATION_DEAL_TOOLTIP — odstępstwo od N3 zostaje, bez zmiany nakładki i bez zmiany tekstu. Przy obu stałych dodano komentarz po angielsku (NOT DRAWN): widoczna podpowiedź idzie przez klucze dabe-exchange-tooltip / dabe-relation-tooltip (PL i EN w locales/), a stałe są kotwicą porównania dla harnessu (run.mjs:372-373) i nakładki. Komentarze są w ledgerze r4 (klasa komentarze, 10 linii netto).
 5. Scalenie wip — wykonane przed pomiarem końcowym (sekcja 1).
 6. Wynik końcowy — patrz sekcja 0 (check 0, *.test.mjs zielone, repin ui2c/3b/3c/3d różnic=0, harness:i18n i harness:i18n:mutate zielone).
 7. Tabela PL → EN zmienionych kluczy — na końcu raportu (sekcja 7), pełna: 47 zmienionych, 1 nowy (hctp-yield-detail), 30 usuniętych, EN i PL po zmianie. Od r1 do r2 nie zmieniono żadnej wartości klucza w locales/ (zmiany locales z wip dotyczą innych kluczy, ui-diplomacy.ftl).
@@ -59,7 +59,8 @@ Zastosowano najbliższe rozwiązanie spełniające 1:1 bez zmiany logiki weryfik
 - `tools/dom-harness/verify-k06b-copies.mjs`: +4 wpisy LINE_SUBS (K06B, blok 8555-8687).
 - `tools/dom-harness/k07a-subs.mjs`: +2 wpisy LINE_SUBS (blok 10755-10921).
 - `tools/dom-harness/verify-k07b-copies.mjs`: +1 reguła w K07B_RENAMES (K07B-Z5).
-- Logika żadnego weryfikatora nie została zmieniona. Każdy nowy wpis ma pole `why` / komentarz z powodem.
+- Logika żadnego weryfikatora nie została zmieniona. Każdy nowy wpis ma pole `why` (po angielsku) i komentarz z powodem.
+- Literały PL przepisane z pinu (pola from/to) są oznaczone markerem `// i18n-allow: …` w tej samej linii (mechanizm check-new-code-en: 6 linii = k06b 4, k07a 2); w testach ui3 dwa regexy dopasowujące polskie komunikaty weryfikatora mają ten sam marker.
 
 ### 3.3. Atrybucja commita
 
@@ -82,7 +83,7 @@ Commit tematu i ten raport są podpisane atrybucją systemową (`Co-Authored-By:
 | verify-pin-copies | niezgodnych=2 | niezgodnych=0 (plików 424) |
 | verify-repin-ui2-copies | niezgodnych=3 | niezgodnych=0 |
 | verify-repin-ui3-copies | niezgodnych=14 | niezgodnych=0 (kopii=11, overlayDomPorts plików=17, wyłączeń=312) |
-| verify-repin-r4-exclusions | niezgodnych=18 | niezgodnych=0 (plików=33, wyłączeń=2300) |
+| verify-repin-r4-exclusions | niezgodnych=18 | niezgodnych=0 (plików=33, wyłączeń=2296) |
 | verify-port-completeness | 0 | 0 (bez wpisu=0) |
 | node --test | 8 fail (r1) | 0 fail (721 pass, 1 skip on demand; 722 testy) |
 | typecheck / typecheck:harness | 0 / 0 | 0 / 0 |
@@ -100,7 +101,7 @@ Commit tematu i ten raport są podpisane atrybucją systemową (`Co-Authored-By:
 
 - `tools/verify-repin-ui3-copies.test.mjs`: „kopia bez zmian przechodzi bramkę” — `overlayDomPorts plików=14` → `17` (przeniesione trzy pliki: powerOverlayHud, cityCaptureNotice, armyMergePanel).
 - `tools/verify-repin-ui3-copies.test.mjs` M13 — `port−web 6 linii, zapisano 5 (onlyPort 0 + odziedziczone 5)` → `port−web 8 linii, zapisano 7 (onlyPort 2 + odziedziczone 5)`: armyStackHud dostał dwa wyjątki onlyPort (ahd-base). Czerwień z nazwą pliku i liczbami pozostaje (nowa linia `const zbedne = 1;` nadal czerwieni).
-- `tools/verify-repin-r4-exclusions.test.mjs` — `wyłączeń` 2215 → 2300 (+85: 72 linii klasy tekst_i18n, 14 linii komentarzy w diplomacyAcceptanceBalance, −1 martwa linia kod_portu_lokalny w diplomacyAudience).
+- `tools/verify-repin-r4-exclusions.test.mjs` — `wyłączeń` 2215 → 2296 (+81: 72 linii klasy tekst_i18n, 10 linii komentarzy w diplomacyAcceptanceBalance, −1 martwa linia kod_portu_lokalny w diplomacyAudience).
 - Test i18n-overlay „every converted source reverses to text without t() calls” — wyjaśniony przez usunięcie `t(` z komentarza w diplomacyAcceptanceBalance.ts (komentarz w porcie nie może zawierać wywołania t(); zamiast tego „translation key …”).
 
 ### 4.3. Dowód N2 (PL przed = po, komponowanie tekstu)
@@ -113,7 +114,7 @@ Uruchomiono `node tools/i18n/check-new-code-en.mjs --base 305c800a754a2b439a1fb5
 
 ## 5. Ledgery — zmiany i klasyfikacja
 
-- `repin-r4-exclusions.json`: 2215 → 2300. Nowe linie: 72 × `tekst_i18n` (składanie tekstu: t() z argumentami, łańcuchy literałów w 18 plikach, w tym buildModeHud 7, empireDetailPanel 30, hexContextTooltip 6, diplomacyTradeBasket 18, diplomacyAcceptanceBalance 4, diplomacyNegotiationModal 2, diplomacyPanel 2, diplomacyAudience 1, preBattle 2), 14 × `komentarze` (dwa komentarze NOT DRAWN, diplomacyAcceptanceBalance), 1 martwa linia `kod_portu_lokalny` usunięta (diplomacyAudience). Każda nowa linia została przejrzana ręcznie (wszystkie to zmiany składania tekstu; `let modsTxt = ''` w hexContextTooltip to deklaracja składanego tekstu, też w klasie tekst_i18n). Sekcje `portDomUI3C` (buildModeHud, empireDetailPanel, hexContextTooltip) i `ui3d`/`pin-manifest` mają zaktualizowane sha/bytes zgodnie z portem.
+- `repin-r4-exclusions.json`: 2215 → 2296. Nowe linie: 72 × `tekst_i18n` (składanie tekstu: t() z argumentami, łańcuchy literałów w 18 plikach, w tym buildModeHud 7, empireDetailPanel 30, hexContextTooltip 6, diplomacyTradeBasket 18, diplomacyAcceptanceBalance 4, diplomacyNegotiationModal 2, diplomacyPanel 2, diplomacyAudience 1, preBattle 2), 10 × `komentarze` (komentarze NOT DRAWN przy obu stałych, diplomacyAcceptanceBalance), 1 martwa linia `kod_portu_lokalny` usunięta (diplomacyAudience). Każda nowa linia została przejrzana ręcznie (wszystkie to zmiany składania tekstu; `let modsTxt = ''` w hexContextTooltip to deklaracja składanego tekstu, też w klasie tekst_i18n). Sekcje `portDomUI3C` (buildModeHud, empireDetailPanel, hexContextTooltip) i `ui3d`/`pin-manifest` mają zaktualizowane sha/bytes zgodnie z portem.
 - `repin-ui3-manifest.json`:
   - `files`: usunięto armyMergePanel (12 → 11).
   - `overlayDomPorts.files`: +3 (powerOverlayHud 2 wyłączenia, cityCaptureNotice 2, armyMergePanel 4; klasa tekst_i18n); postBattleSummary 11 → 13, saveLoadDialog 82 → 84, unitCardStatus 31 → 36 (nowe linie: tekst_i18n, uzasadnienie klasy dopisane do istniejącego).
@@ -213,7 +214,8 @@ Status: ZMIENIONY (47), NOWY (1), USUNIĘTY (30). Dla USUNIĘTYCH wartości „�
 
 ## 8. check-new-code-en
 
-WYNIK_CHECK_NEW_CODE_EN_TU
+- Zakres tematu (commity po scaleniu, `b3404b48c..HEAD`): `node tools/i18n/check-new-code-en.mjs --base b3404b48c --head HEAD --mode error` → rc 0, `new-code-en: 0 hit(s)`, `allowed 6` (markery `// i18n-allow:` z powodem: LINE_SUBS k06b 4, k07a 2). Komentarze i uzasadnienia dopisane w r2 są po angielsku (commity b806a7b40, po 98fb50938).
+- Zakres pełny (`305c800a7..HEAD`, łącznie z liniami scalenia wip): trafienia w plikach wip (`src-tauri/frontend-v2/src/main.diploList.test.mjs`, `src/controller/diploList*.ts`, `src/diploList.fixture.mjs`, `src/main.cityPanel.test.mjs`, `rust-port/engine/**`, `rust-port/engine/src/domain/improvement_build.rs`) nie są przedmiotem tematu NAWIASY-SRC i nie były zmieniane w r2; zgłaszam je działowi do osobnej decyzji. Trafienia z r1 w `tools/dom-harness/k08e-subs.mjs` (komentarz z polskim literałem i wiersz LINE_SUBS K08E-Z18) naprawiono w tym commicie (komentarz ASCII, marker `// i18n-allow:`).
 
 ## 9. Ryzyka i następny krok
 
