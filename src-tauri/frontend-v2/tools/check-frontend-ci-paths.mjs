@@ -38,6 +38,8 @@ const TOP_DIRS = /^(rust-port|locales|dyspozycje|docs|src-tauri|tests|\.github|t
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.git']);
 const EXCEPTIONS_FILE = 'tools/check-frontend-ci-paths.exceptions.json';
 const WORKFLOW = '.github/workflows/frontend-v2.yml';
+/** Read targets of an exception that are not repo paths (see checkCiPaths). */
+export const MARKERS = new Set(['tmp', 'pin', 'outside', 'none']);
 
 /** GitHub `paths:` glob to RegExp: `**` any characters (including `/`), `*` and `?` stay in one segment. */
 export function globToRegExp(glob) {
@@ -162,6 +164,16 @@ function constRhs(src, index) {
   return src.slice(index).trim();
 }
 
+/**
+ * True when the line `line` (1-based) names git and a subcommand that reads a revision's object store (show, archive,
+ * ls-tree, cat-file) on the same line. Such a read goes to the pin, not to the working tree. Only the same line counts:
+ * a neighbouring git line must not excuse a disk read.
+ */
+export function isGitCall(lines, line) {
+  const text = lines[line - 1] ?? '';
+  return /\bgit\b/.test(text) && /\b(show|archive|ls-tree|cat-file)\b/.test(text);
+}
+
 /** Calls whose value is a temporary directory created by the test itself: never a repo read. */
 const TMP_CALLS = new Set(['tmpdir', 'mkdtempSync', 'mkdtemp']);
 
@@ -220,7 +232,32 @@ export function pathBuilderNames(src) {
   return names;
 }
 
-/** Top-level and local `const`/`let NAME = expr` of one file in source order; a name bound twice is dropped. */
+/**
+ * Parameters of `function` declarations and arrow functions. `name = expr` binds the name to the default (the only
+ * value the scanner can know); a plain or destructured parameter is unknown, so its names are unbound (an empty
+ * expression evaluates to undefined). A name with an unknown value anywhere in the file is not bound (fail closed).
+ */
+export function paramBindings(src) {
+  const out = [];
+  const add = (args) => {
+    for (const a of args) {
+      const d = a.match(/^([A-Za-z_$][\w$]*)\s*=\s*([\s\S]+)$/);
+      if (d) out.push({ name: d[1], rhs: () => d[2].trim() });
+      else for (const id of a.match(/[A-Za-z_$][\w$]*/g) ?? []) out.push({ name: id, rhs: () => '' });
+    }
+  };
+  for (const m of src.matchAll(/\bfunction\s*[\w$]*\s*\(/g)) {
+    const parsed = parseArgs(src, m.index + m[0].length - 1);
+    if (parsed) add(parsed.args);
+  }
+  for (const m of src.matchAll(/\(([^()]*)\)\s*=>/g)) {
+    const parsed = parseArgs(src, m.index);
+    if (parsed) add(parsed.args);
+  }
+  return out;
+}
+
+/** Top-level and local `const`/`let NAME = expr` and parameters of one file in source order; a name bound twice is dropped. */
 function fileBindings(src, file) {
   const names = pathBuilderNames(src);
   // `path.join(...)` style: a default or namespace import of node:path (or node:url) gives a module name.
@@ -232,6 +269,7 @@ function fileBindings(src, file) {
   // let a constant refer to one declared after it in source order (a name bound twice is checked the same way).
   const decls = [...src.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*/g)]
     .map((m) => ({ name: m[1], rhs: () => constRhs(src, m.index + m[0].length) }));
+  decls.push(...paramBindings(src));
   for (let pass = 0; pass < 3; pass++) {
     const values = new Map();
     for (const d of decls) {
@@ -286,13 +324,16 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
   };
   const relTo = (abs, base) => path.relative(base, abs).split(path.sep).join('/');
   const jsonQueue = [];
+  // The exceptions file is this guard's own data: its strings are read targets to check, not manifest paths to scan.
+  const exceptionsAbs = path.join(feDir, EXCEPTIONS_FILE);
   const enqueue = (abs) => {
     if (CODE_RE.test(abs) && !scanned.has(abs)) { scanned.add(abs); queue.push(abs); }
-    else if (abs.endsWith('.json') && !scanned.has(abs)) { scanned.add(abs); jsonQueue.push(abs); }
+    else if (abs.endsWith('.json') && abs !== exceptionsAbs && !scanned.has(abs)) { scanned.add(abs); jsonQueue.push(abs); }
   };
 
-  // Resolves one path value found in a file; values outside the repo are ignored.
-  const classify = (abs, fromFile, line) => {
+  // Resolves one path value found in a file; values outside the repo are ignored. `lines` are the comment-free
+  // lines of the source (null for JSON manifests, whose gra/ values are pin names passed on as data).
+  const classify = (abs, fromFile, line, lines) => {
     if (!abs || !insideDir(abs, repoRoot)) return;
     const rel = relTo(abs, repoRoot);
     const ref = `${relTo(fromFile, repoRoot)}:${line}`;
@@ -301,9 +342,13 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
       return;
     }
     if (rel === 'gra' || rel.startsWith('gra/')) {
-      if (!pinRefs.has(rel)) pinRefs.set(rel, []);
-      pinRefs.get(rel).push(ref);
-      return;
+      // The web pin is read only through git object commands (show, archive, ls-tree, cat-file; see isGitCall).
+      // Any other gra/ path is read from disk: it is a read and must be covered by paths, like any other.
+      if (lines === null || isGitCall(lines, line)) {
+        if (!pinRefs.has(rel)) pinRefs.set(rel, []);
+        pinRefs.get(rel).push(ref);
+        return;
+      }
     }
     if (rel === '.git' || rel.startsWith('.git/') || rel.includes('/.git/') || rel.includes('node_modules')) return;
     if (!existing(abs)) return;
@@ -317,6 +362,7 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
   // Scans literal values and path-building calls of one source text.
   const scanSource = (file, src, isJson) => {
     const stripped = isJson ? src : stripComments(src);
+    const srcLines = isJson ? null : stripped.split('\n');
     const base = isJson ? [feDir, repoRoot, path.dirname(file)] : [path.dirname(file), feDir, repoRoot];
     const lineOf = (index) => stripped.slice(0, index).split('\n').length;
     if (isJson) {
@@ -325,7 +371,7 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
         if (!TOP_DIRS.test(v) && !v.startsWith('./') && !v.startsWith('../')) continue;
         for (const b of base) {
           const abs = path.resolve(b, v);
-          if (existing(abs)) { classify(abs, file, lineOf(m.index)); break; }
+          if (existing(abs)) { classify(abs, file, lineOf(m.index), isJson ? null : srcLines); break; }
         }
       }
       return;
@@ -349,23 +395,26 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
       }
       if (value.tmp) continue;
       const abs = typeof value === 'string' ? value : fileURLToPath(value.url);
-      classify(abs, file, lineOf(m.index));
+      classify(abs, file, lineOf(m.index), srcLines);
     }
     for (const lit of literals) {
       const v = lit.value;
+      // A `gra/` name in a plain string is a pin name (the web pin read through git, or a copy made by git archive).
+      // It is no read by itself: a path built from it is a call (classified above, or unresolved and declared).
+      if (v === 'gra' || v.startsWith('gra/')) continue;
       if (!TOP_DIRS.test(v) && !v.startsWith('./') && !v.startsWith('../')) continue;
       if (/\s/.test(v) && !v.includes('/')) continue;
       if (lit.dynamic) {
         if (!v.endsWith('/')) continue;
         for (const b of base) {
           const abs = path.resolve(b, v);
-          if (existing(abs)) { classify(abs, file, lineOf(lit.index)); break; }
+          if (existing(abs)) { classify(abs, file, lineOf(lit.index), srcLines); break; }
         }
         continue;
       }
       for (const b of base) {
         const abs = path.resolve(b, v);
-        if (existing(abs)) { classify(abs, file, lineOf(lit.index)); break; }
+        if (existing(abs)) { classify(abs, file, lineOf(lit.index), srcLines); break; }
       }
     }
   };
@@ -376,7 +425,7 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
     for (const tok of scripts[name].matchAll(/([\w./-]+\.(?:mjs|cjs|js|ts|json|sh))\b/g)) {
       for (const b of [feDir, path.join(feDir, 'tools', 'dom-harness')]) {
         const abs = path.resolve(b, tok[1]);
-        if (existing(abs) && statSync(abs).isFile()) { enqueue(abs); break; }
+        if (existing(abs) && statSync(abs).isFile()) { if (insideDir(abs, feDir)) enqueue(abs); else classify(abs, path.join(feDir, 'package.json'), 0, null); break; }
       }
     }
   }
@@ -386,8 +435,9 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
     const cfg = JSON.parse(readFileSync(abs, 'utf8').replace(/\/\/.*$/gm, ''));
     for (const inc of cfg.include ?? []) {
       const p = path.resolve(path.dirname(abs), inc);
-      if (existsSync(p) && statSync(p).isDirectory()) for (const f of walkFiles(p)) enqueue(f);
-      else enqueue(p);
+      if (existsSync(p) && statSync(p).isDirectory()) for (const f of walkFiles(p)) { if (insideDir(f, feDir)) enqueue(f); else classify(f, abs, 0, null); }
+      else if (insideDir(p, feDir)) enqueue(p);
+      else classify(p, abs, 0, null);
     }
   }
 
@@ -412,10 +462,16 @@ export function scanCi({ feDir, repoRoot, workflowText, scripts, testFiles }) {
 }
 
 /**
- * Coverage and exceptions check. Pure: takes the scan result and the workflow paths.
- * Exceptions: per file, the list of unresolved calls (texts, as a multiset) accepted by review, with a reason.
+ * Coverage and exceptions check. Pure apart from reading the files named by the exceptions.
+ * Exceptions (`exceptions.unresolved`): one entry per unresolved call, `{ file, wywolania: [{ wywolanie, cel, powod }] }`.
+ * `wywolanie` is the call text, `powod` the reason (min. 40 characters) and `cel` the read target of that call:
+ *   - a repo path (file or directory) it reads; it must exist and be covered by `paths` (every file below a directory);
+ *   - a marker (MARKERS): `tmp` a temporary directory made by the test or harness; `pin` a directory filled from a
+ *     git object (git archive/show) outside the repo; `outside` a path outside the repo (tool or browser cache);
+ *     `none` no file is read (the value is compared or written, never opened for reading).
+ * A target under `gra/` is never accepted: the web pin is read through git only.
  */
-export function checkCiPaths({ scan, paths, exceptions }) {
+export function checkCiPaths({ scan, paths, exceptions, repoRoot }) {
   const errors = [];
   const globs = paths.map((p) => ({ glob: p, re: globToRegExp(p) }));
   const covered = (rel) => globs.some((g) => g.re.test(rel));
@@ -426,27 +482,57 @@ export function checkCiPaths({ scan, paths, exceptions }) {
   if (scan.reads.size === 0) {
     errors.push('no external reads found: the scanner or the workflow is broken (an empty result is not a pass)');
   }
-  const accepted = new Map();
+  const accepted = new Map(); // file -> [{ wywolanie, cel, powod }]; one entry covers every occurrence of its call text
   for (const e of exceptions.unresolved) {
-    if (typeof e.powod !== 'string' || e.powod.trim().length < 40) errors.push(`exception without a reason (min. 40 characters): ${e.file}`);
-    accepted.set(e.file, [...(accepted.get(e.file) ?? []), ...(e.wywolania ?? [])]);
+    for (const w of e.wywolania ?? []) {
+      if (typeof w.powod !== 'string' || w.powod.trim().length < 40) errors.push(`exception without a reason (min. 40 characters): ${e.file} ${w.wywolanie}`);
+      const cels = Array.isArray(w.cel) ? w.cel : [w.cel];
+      if (cels.length === 0 || cels.some((c) => typeof c !== 'string' || c.trim() === '')) errors.push(`exception without a read target (cel): ${e.file} ${w.wywolanie}`);
+      accepted.set(e.file, [...(accepted.get(e.file) ?? []), w]);
+    }
   }
+  const celCache = new Map();
+  /** Problems of one read target: outside paths, under gra/, missing (stale) or outside the repository. */
+  const celProblems = (cel) => {
+    if (MARKERS.has(cel)) return [];
+    if (!celCache.has(cel)) {
+      let problems = [];
+      const abs = path.resolve(repoRoot, cel);
+      if (cel === 'gra' || cel.startsWith('gra/')) problems = ['gra/ is read through git show/archive only'];
+      else if (!insideDir(abs, repoRoot)) problems = ['target outside the repository'];
+      else if (!existsSync(abs)) problems = ['target does not exist (stale)'];
+      else {
+        const files = statSync(abs).isDirectory() ? walkFiles(abs) : [abs];
+        problems = files.map((f) => path.relative(repoRoot, f).split(path.sep).join('/')).filter((r) => !covered(r)).map((r) => `${r} is outside paths`);
+      }
+      celCache.set(cel, problems);
+    }
+    return celCache.get(cel);
+  };
   const found = new Map();
   for (const u of scan.unresolved) {
     found.set(u.file, [...(found.get(u.file) ?? []), u.call]);
   }
   for (const [file, calls] of found) {
-    const list = [...(accepted.get(file) ?? [])];
-    for (const c of calls) {
-      const i = list.indexOf(c);
-      if (i < 0) errors.push(`path not resolved by the scanner, add it to the exceptions with a reason: ${file} ${c}`);
-      else list.splice(i, 1);
+    const list = accepted.get(file) ?? [];
+    const used = new Set();
+    for (const c of new Set(calls)) {
+      const w = list.find((x) => x.wywolanie === c);
+      if (!w) {
+        errors.push(`path not resolved by the scanner, add it to the exceptions with its read target and a reason: ${file} ${c}`);
+        continue;
+      }
+      used.add(w);
+      for (const cel of Array.isArray(w.cel) ? w.cel : [w.cel]) {
+        if (typeof cel !== 'string' || cel.trim() === '') continue; // reported above as a missing read target
+        for (const problem of celProblems(cel)) errors.push(`unresolved call reads outside paths (or cannot be checked): ${file} ${c} -> ${cel}: ${problem}`);
+      }
     }
-    for (const c of list) errors.push(`stale exception, no such unresolved call any more: ${file} ${c}`);
+    for (const w of list) if (!used.has(w)) errors.push(`stale exception, no such unresolved call any more: ${file} ${w.wywolanie}`);
     accepted.delete(file);
   }
   for (const [file, list] of accepted) {
-    for (const c of list) errors.push(`stale exception, no such unresolved call any more: ${file} ${c}`);
+    for (const w of list) errors.push(`stale exception, no such unresolved call any more: ${file} ${w.wywolanie}`);
   }
   return {
     errors,
@@ -475,7 +561,7 @@ export function loadRepoInputs(feDir = path.resolve(path.dirname(fileURLToPath(i
 export function runCheck(inputs, { workflowText = inputs.workflowText } = {}) {
   const triggers = parseTriggerPaths(workflowText);
   const scan = scanCi({ ...inputs, workflowText });
-  const result = checkCiPaths({ scan, paths: triggers.push, exceptions: inputs.exceptions });
+  const result = checkCiPaths({ scan, paths: triggers.push, exceptions: inputs.exceptions, repoRoot: inputs.repoRoot });
   if (JSON.stringify(triggers.push) !== JSON.stringify(triggers.pull_request)) {
     result.errors.push('paths of push and pull_request differ');
   }

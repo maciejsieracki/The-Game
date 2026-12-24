@@ -268,7 +268,18 @@
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json",
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json",
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json",
-        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
+        "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json",
+        ".github/workflows/actionlint.yml",
+        ".github/workflows/bridge-contract.yml",
+        ".github/workflows/cargo-locked.yml",
+        ".github/workflows/code-language.yml",
+        ".github/workflows/msrv.yml",
+        ".github/workflows/rust-engine.yml",
+        ".github/workflows/rust-lint.yml",
+        ".github/workflows/rust-renderer.yml",
+        ".github/workflows/tauri-gpu3d.yml",
+        ".github/workflows/tauri-windows-check.yml",
+        ".github/workflows/tauri-windows.yml"
       ],
       "bramki": ["frontend-v2-typecheck"]
     },

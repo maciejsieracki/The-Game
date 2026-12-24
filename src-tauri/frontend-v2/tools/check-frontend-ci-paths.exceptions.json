@@ -2,778 +2,1856 @@
   "unresolved": [
     {
       "file": "src-tauri/frontend-v2/src/controller/cameraFocus.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(SRC, m)",
-        "join(OUT, m.replace(/\\.ts$/, '.js'))"
+        {
+          "wywolanie": "join(OUT, m.replace(/\\.ts$/, '.js'))",
+          "cel": "tmp",
+          "powod": "OUT = mkdtempSync(join(tmpdir(), 'camera-focus-')) (L13): compiled output in a temp directory, not a repo read"
+        },
+        {
+          "wywolanie": "join(SRC, m)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "SRC = fileURLToPath(new URL('..', import.meta.url)) (L12) is frontend-v2/src; m is a module name from the test list"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/controller/cityAttack.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, path)"
+        {
+          "wywolanie": "join(root, path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = resolve(new URL('../../')) (L14) is frontend-v2; path is the argument of read(), literal arguments are scanned separately"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/controller/cityPick.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, path)"
+        {
+          "wywolanie": "join(root, path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = resolve(new URL('../../')) (L14) is frontend-v2; path is the argument of read(), literal arguments are scanned separately"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/controller/diploList.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(relPath, import.meta.url)"
+        {
+          "wywolanie": "new URL(relPath, import.meta.url)",
+          "cel": "rust-port/view-model/src/diplo_list.rs",
+          "powod": "relPath is the literal '../../../../rust-port/view-model/src/diplo_list.rs' passed at L87; the file is listed in paths"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/controller/languageSetting.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`${lang}/`, localesDir)",
-        "new URL(`${lang}/${f}`, localesDir)"
+        {
+          "wywolanie": "new URL(`${lang}/${f}`, localesDir)",
+          "cel": "locales",
+          "powod": "localesDir = new URL('../../../../locales/') (L12) is the repo locales directory, covered by locales/**"
+        },
+        {
+          "wywolanie": "new URL(`${lang}/`, localesDir)",
+          "cel": "locales",
+          "powod": "localesDir = new URL('../../../../locales/') (L12) is the repo locales directory, covered by locales/**"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/controller/localizedError.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`${lang}/ui-errors.ftl`, locales)"
+        {
+          "wywolanie": "new URL(`${lang}/ui-errors.ftl`, locales)",
+          "cel": "locales",
+          "powod": "locales = new URL('../../../../locales/') (L14) is the repo locales directory, covered by locales/**"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/controller/mapWindowKeys.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, path)"
+        {
+          "wywolanie": "join(root, path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = resolve(new URL('../../')) (L14) is frontend-v2; path is the argument of read(), literal arguments are scanned separately"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/controller/siegeEnd.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, path)",
-        "join(webDir, `${name}.ts`)"
+        {
+          "wywolanie": "join(root, path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = resolve(new URL('../../')) (L14) is frontend-v2; path is the argument of read(), literal arguments are scanned separately"
+        },
+        {
+          "wywolanie": "join(webDir, `${name}.ts`)",
+          "cel": "tmp",
+          "powod": "webDir = mkdtempSync(join(out, 'web-')) (L387): a temp copy of the web sources made by this test"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/i18n/i18n-cudzyslowy.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`${lang}/`, localesDir)",
-        "new URL(`${lang}/${file}`, localesDir)"
+        {
+          "wywolanie": "new URL(`${lang}/${file}`, localesDir)",
+          "cel": "locales",
+          "powod": "localesDir = new URL('../../../../locales/') (L20) is the repo locales directory, covered by locales/**"
+        },
+        {
+          "wywolanie": "new URL(`${lang}/`, localesDir)",
+          "cel": "locales",
+          "powod": "localesDir = new URL('../../../../locales/') (L20) is the repo locales directory, covered by locales/**"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/i18n/i18n.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`${lang}/`, localesDir)",
-        "new URL(`${lang}/${f}`, localesDir)",
-        "new URL(name.replaceAll('\\\\', '/'), srcDir)"
+        {
+          "wywolanie": "new URL(`${lang}/${f}`, localesDir)",
+          "cel": "locales",
+          "powod": "localesDir = new URL('../../../../locales/') (L16) is the repo locales directory, covered by locales/**"
+        },
+        {
+          "wywolanie": "new URL(`${lang}/`, localesDir)",
+          "cel": "locales",
+          "powod": "localesDir = new URL('../../../../locales/') (L16) is the repo locales directory, covered by locales/**"
+        },
+        {
+          "wywolanie": "new URL(name.replaceAll('\\\\', '/'), srcDir)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "srcDir = new URL('../', import.meta.url) (L101) is frontend-v2/src; name comes from readdirSync of it"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/i18n/testTranslator.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`${lang}/`, localesDir)",
-        "new URL(`${lang}/${f}`, localesDir)"
+        {
+          "wywolanie": "new URL(`${lang}/${f}`, localesDir)",
+          "cel": "locales",
+          "powod": "localesDir is the exported repo locales directory (L5), covered by locales/**"
+        },
+        {
+          "wywolanie": "new URL(`${lang}/`, localesDir)",
+          "cel": "locales",
+          "powod": "localesDir is the exported repo locales directory (L5), covered by locales/**"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/main.cameraKeys.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, path)"
+        {
+          "wywolanie": "join(root, path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = resolve(new URL('../')) (L15) is frontend-v2; path is the argument of read(), literal arguments are scanned separately"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/main.mapState.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(dump, 'render.json')"
+        {
+          "wywolanie": "join(dump, 'render.json')",
+          "cel": "outside",
+          "powod": "dump = process.env.CIV_STATE_EVENT_DUMP (L662): the test is skipped unless it is set; a dump directory is outside the repo"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/map3d/map3dInput.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "fileURLToPath(new URL(p, import.meta.url))",
-        "new URL(p, import.meta.url)"
+        {
+          "wywolanie": "fileURLToPath(new URL(p, import.meta.url))",
+          "cel": [
+            "src-tauri/frontend-v2/public",
+            "src-tauri/src/gpu3d/testdata"
+          ],
+          "powod": "here(p) is called with literals: ../../public/map3d/input.js (frontend-v2) and ../../../src/gpu3d/testdata/*.json (covered by testdata/**)"
+        },
+        {
+          "wywolanie": "new URL(p, import.meta.url)",
+          "cel": [
+            "src-tauri/frontend-v2/public",
+            "src-tauri/src/gpu3d/testdata"
+          ],
+          "powod": "here(p) is called with literals: ../../public/map3d/input.js (frontend-v2) and ../../../src/gpu3d/testdata/*.json (covered by testdata/**)"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/rendering/renderPayload.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`./fixtures/${name}`, import.meta.url)"
+        {
+          "wywolanie": "new URL(`./fixtures/${name}`, import.meta.url)",
+          "cel": "src-tauri/frontend-v2/src/rendering/fixtures",
+          "powod": "fixtures directory next to the test (src/rendering/fixtures), inside frontend-v2; name comes from a literal list"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, `src/${n}.ts`)",
-        "join(out, `${n}.js`)"
+        {
+          "wywolanie": "join(out, `${n}.js`)",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), 'stock-text-')) (L12): bundle output in a temp directory"
+        },
+        {
+          "wywolanie": "join(root, `src/${n}.ts`)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = resolve(new URL('../../../')) (L11) is frontend-v2; src/ prefix, names from a test list"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/ui/dataText.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, `src/${n}.ts`)",
-        "join(out, `${n}.js`)"
+        {
+          "wywolanie": "join(out, `${n}.js`)",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), 'datatext-')) (L12): bundle output in a temp directory"
+        },
+        {
+          "wywolanie": "join(root, `src/${n}.ts`)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = resolve(new URL('../../')) (L11) is frontend-v2; src/ prefix, names from a test list"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/ui/formatPlOdmiana.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, `src/${n}.ts`)",
-        "join(out, `${n}.js`)"
+        {
+          "wywolanie": "join(out, `${n}.js`)",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), 'odmiana-pl-')) (L15): bundle output in a temp directory"
+        },
+        {
+          "wywolanie": "join(root, `src/${n}.ts`)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = resolve(new URL('../../')) (L14) is frontend-v2; src/ prefix, names from a test list"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/ui/hexTileYield.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(path, import.meta.url)",
-        "new URL(`${lang}/`, localesDir)",
-        "new URL(`${lang}/${f}`, localesDir)"
+        {
+          "wywolanie": "new URL(`${lang}/${f}`, localesDir)",
+          "cel": "locales",
+          "powod": "localesDir = new URL('../../../../locales/') (L12) is the repo locales directory, covered by locales/**"
+        },
+        {
+          "wywolanie": "new URL(`${lang}/`, localesDir)",
+          "cel": "locales",
+          "powod": "localesDir = new URL('../../../../locales/') (L12) is the repo locales directory, covered by locales/**"
+        },
+        {
+          "wywolanie": "new URL(path, import.meta.url)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "read(path) resolves literal paths relative to src/ui of frontend-v2; the literal arguments are scanned by the literal rule"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/ui/i18nValues.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, `src/${n}.ts`)",
-        "join(out, `${n}.js`)",
-        "join(root, `src/${n}.ts`)",
-        "join(viewsOut, `${n}.js`)"
+        {
+          "wywolanie": "join(out, `${n}.js`)",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), 'values-')) (L12): bundle output in a temp directory"
+        },
+        {
+          "wywolanie": "join(root, `src/${n}.ts`)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = resolve(new URL('../../')) (L11) is frontend-v2; src/ prefix, names from a test list"
+        },
+        {
+          "wywolanie": "join(viewsOut, `${n}.js`)",
+          "cel": "tmp",
+          "powod": "viewsOut = mkdtempSync(join(tmpdir(), 'keys-')) (L82): bundle output in a temp directory"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/ui/rivalsPanel.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, `src/${n}.ts`)",
-        "join(out, `${n}.js`)"
+        {
+          "wywolanie": "join(out, `${n}.js`)",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), 'rivals-panel-')) (L18): bundle output in a temp directory"
+        },
+        {
+          "wywolanie": "join(root, `src/${n}.ts`)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = resolve(new URL('../../')) (L17) is frontend-v2; src/ prefix, names from a test list"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/src/viewRefresh.fixture.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve({ ...response, sessionGeneration: state.generation })"
+        {
+          "wywolanie": "resolve({ ...response, sessionGeneration: state.generation })",
+          "cel": "none",
+          "powod": "resolve is the resolver parameter of new Promise((resolve, reject)) at L131, shadowing node:path resolve; no path is built or read"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/check-dom-harness-ci.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(toolsDir, 'dom-harness')",
-        "resolve(toolsDir, '../../..')",
-        "join(repoRoot, '.github', 'workflows')",
-        "join(toolsDir, '..', 'package.json')",
-        "join(workflowsDir, n)",
-        "join(toolsDir, 'dom-harness-ci-exceptions.json')",
-        "join(harnessDir, name)",
-        "resolve(process.argv[1])"
+        {
+          "wywolanie": "join(harnessDir, name)",
+          "cel": "src-tauri/frontend-v2/tools/dom-harness",
+          "powod": "harnessDir = join(toolsDir, 'dom-harness') (L132) is frontend-v2/tools/dom-harness; name is a file of that directory"
+        },
+        {
+          "wywolanie": "join(workflowsDir, n)",
+          "cel": ".github/workflows",
+          "powod": "workflowsDir = join(repoRoot, '.github', 'workflows') (L134): all 12 workflow files are covered by paths of frontend-v2.yml"
+        },
+        {
+          "wywolanie": "resolve(process.argv[1])",
+          "cel": "none",
+          "powod": "resolve(process.argv[1]) compares the entry script path with this module; no file is read"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/check-frontend-ci-paths.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "fileURLToPath(v.url)",
-        "new URL(vals[0], base)",
-        "path.dirname(asPath(vals[0]))",
-        "path.resolve(ctx.dir, ...vals.map(asPath))",
-        "path.resolve(ctx.dir, path.join(...vals.map(asPath)))",
-        "path.join(...vals.map(asPath))",
-        "path.dirname(file)",
-        "path.join(dir, name)",
-        "path.dirname(file)",
-        "path.dirname(file)",
-        "path.resolve(b, v)",
-        "fileURLToPath(value.url)",
-        "path.resolve(b, v)",
-        "path.resolve(b, v)",
-        "path.join(feDir, t)",
-        "path.join(feDir, 'tools', 'dom-harness')",
-        "path.resolve(b, tok[1])",
-        "path.join(feDir, tsconfig)",
-        "path.resolve(path.dirname(abs), inc)",
-        "path.dirname(abs)",
-        "path.resolve(feDir, '..', '..')",
-        "path.join(repoRoot, WORKFLOW)",
-        "path.join(feDir, 'package.json')",
-        "path.join(feDir, d)",
-        "path.join(feDir, EXCEPTIONS_FILE)",
-        "path.resolve(process.argv[1])"
+        {
+          "wywolanie": "fileURLToPath(v.url)",
+          "cel": "none",
+          "powod": "fileURLToPath(v.url) evaluates a URL value of the scanner itself; reads nothing"
+        },
+        {
+          "wywolanie": "fileURLToPath(value.url)",
+          "cel": "none",
+          "powod": "fileURLToPath(value.url) evaluates a URL value of the scanner itself; reads nothing"
+        },
+        {
+          "wywolanie": "new URL(vals[0], base)",
+          "cel": "none",
+          "powod": "new URL(vals[0], base) evaluates a URL value of the scanner itself; reads nothing"
+        },
+        {
+          "wywolanie": "path.dirname(abs)",
+          "cel": "none",
+          "powod": "path.dirname of a candidate path inside the scanner; reads nothing"
+        },
+        {
+          "wywolanie": "path.dirname(asPath(vals[0]))",
+          "cel": "none",
+          "powod": "path.dirname of an evaluated path inside the scanner; reads nothing"
+        },
+        {
+          "wywolanie": "path.dirname(file)",
+          "cel": "none",
+          "powod": "path.dirname of the scanned file name inside the scanner; reads nothing"
+        },
+        {
+          "wywolanie": "path.join(...vals.map(asPath))",
+          "cel": "none",
+          "powod": "path.join of evaluated values inside the scanner; reads nothing, the result is classified by classify()"
+        },
+        {
+          "wywolanie": "path.join(dir, name)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "walkFiles is called only for frontend-v2 directories and for directories that classify() has already checked against paths"
+        },
+        {
+          "wywolanie": "path.join(feDir, 'package.json')",
+          "cel": "src-tauri/frontend-v2/package.json",
+          "powod": "feDir/package.json (loadRepoInputs), inside frontend-v2"
+        },
+        {
+          "wywolanie": "path.join(feDir, 'tools', 'dom-harness')",
+          "cel": "src-tauri/frontend-v2/tools/dom-harness",
+          "powod": "feDir/tools/dom-harness: the scanner reads the script names of the workflow from it, inside frontend-v2"
+        },
+        {
+          "wywolanie": "path.join(feDir, EXCEPTIONS_FILE)",
+          "cel": "src-tauri/frontend-v2/tools/check-frontend-ci-paths.exceptions.json",
+          "powod": "the exceptions file of this guard, inside frontend-v2"
+        },
+        {
+          "wywolanie": "path.join(feDir, d)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "d is src or tools of frontend-v2 (loadRepoInputs), inside frontend-v2"
+        },
+        {
+          "wywolanie": "path.join(feDir, t)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "t is a *.test.mjs path under frontend-v2 (testFiles), inside frontend-v2"
+        },
+        {
+          "wywolanie": "path.join(feDir, tsconfig)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "tsconfig.json of frontend-v2 (the tsconfig loop), inside frontend-v2"
+        },
+        {
+          "wywolanie": "path.join(repoRoot, WORKFLOW)",
+          "cel": ".github/workflows/frontend-v2.yml",
+          "powod": "repoRoot/.github/workflows/frontend-v2.yml, the workflow itself, covered by paths"
+        },
+        {
+          "wywolanie": "path.resolve(b, tok[1])",
+          "cel": "none",
+          "powod": "candidate script path probe; an existing target is enqueued or classified, so the read is checked elsewhere"
+        },
+        {
+          "wywolanie": "path.resolve(b, v)",
+          "cel": "none",
+          "powod": "candidate path probe for a literal; an existing target is passed to classify(), so the read is checked elsewhere"
+        },
+        {
+          "wywolanie": "path.resolve(ctx.dir, ...vals.map(asPath))",
+          "cel": "none",
+          "powod": "evaluates a path expression of scanned code inside the scanner; reads nothing"
+        },
+        {
+          "wywolanie": "path.resolve(ctx.dir, path.join(...vals.map(asPath)))",
+          "cel": "none",
+          "powod": "evaluates a path expression of scanned code inside the scanner; reads nothing"
+        },
+        {
+          "wywolanie": "path.resolve(feDir, '..', '..')",
+          "cel": "none",
+          "powod": "repository root used as a base for path arithmetic inside the scanner; not read"
+        },
+        {
+          "wywolanie": "path.resolve(path.dirname(abs), inc)",
+          "cel": "none",
+          "powod": "tsconfig include probe; an existing include is enqueued or classified, so the read is checked elsewhere"
+        },
+        {
+          "wywolanie": "path.resolve(process.argv[1])",
+          "cel": "none",
+          "powod": "resolve(process.argv[1]) compares the entry script path with this module; no file is read"
+        },
+        {
+          "wywolanie": "path.resolve(repoRoot, cel)",
+          "cel": "none",
+          "powod": "probes the read target named by an exception; the target itself is checked by celProblems"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/check-frontend-ci-paths.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "path.join(repoRoot, rel)",
-        "path.dirname(abs)",
-        "path.join(inputs.repoRoot, WORKFLOW_PATH)",
-        "path.join(inputs.repoRoot, WORKFLOW_PATH)",
-        "path.join(inputs.repoRoot, WORKFLOW_PATH)"
+        {
+          "wywolanie": "path.dirname(abs)",
+          "cel": "tmp",
+          "powod": "dirname of a file inside the synthetic repo made by mkdtemp in this test; written by the test"
+        },
+        {
+          "wywolanie": "path.join(inputs.repoRoot, WORKFLOW_PATH)",
+          "cel": ".github/workflows/frontend-v2.yml",
+          "powod": "the real workflow file read by this test, covered by paths"
+        },
+        {
+          "wywolanie": "path.join(repoRoot, rel)",
+          "cel": "tmp",
+          "powod": "repoRoot = mkdtempSync(path.join(tmpdir(), 'ci-paths-')) (L16): a synthetic repo written by the test"
+        },
+        {
+          "wywolanie": "path.join(inputs.repoRoot, '.github', 'workflows')",
+          "cel": ".github/workflows",
+          "powod": "inputs.repoRoot is the repository root (loadRepoInputs), and .github/workflows is the directory of this guard's own workflow list; all its files are covered by paths"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/check-no-logic-imports.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(dirname(fromFile), clean)",
-        "dirname(fromFile)",
-        "join(p, name)"
+        {
+          "wywolanie": "dirname(fromFile)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "import probe relative to a frontend file walked from the CI arguments of npm run check"
+        },
+        {
+          "wywolanie": "join(p, name)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "walk of the CI arguments src, index.html, vite.config.ts relative to frontend-v2 (npm run check)"
+        },
+        {
+          "wywolanie": "resolve(dirname(fromFile), clean)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "import probe relative to a frontend source file walked by check-no-logic-imports"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/build.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(dir, name)",
-        "dirname(file)",
-        "resolve(base, fixed.slice(0, fixed.lastIndexOf('/') + 1) || '.')",
-        "dirname(args.path)",
-        "resolve(args.resolveDir, args.path)",
-        "resolve(args.resolveDir, args.path.replace(/\\?raw$/, ''))",
-        "resolve(args.resolveDir, args.path.replace(/\\?url$/, ''))",
-        "dirname(args.path)",
-        "resolve(p)"
+        {
+          "wywolanie": "dirname(args.path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "esbuild resolve base: the directory of a frontend-v2 source file (dom-harness build)"
+        },
+        {
+          "wywolanie": "dirname(file)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "dirname of an esbuild entry file inside frontend-v2 (dom-harness build)"
+        },
+        {
+          "wywolanie": "join(dir, name)",
+          "cel": [
+            "src-tauri/frontend-v2",
+            "locales"
+          ],
+          "powod": "walk of the esbuild glob root: frontend-v2 or the repo locales fallback (REPO_LOCALES) for ./locales/*/*.ftl"
+        },
+        {
+          "wywolanie": "resolve(args.resolveDir, args.path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "esbuild resolve in frontend-v2: resolveDir is the directory of the importing frontend file"
+        },
+        {
+          "wywolanie": "resolve(args.resolveDir, args.path.replace(/\\?raw$/, ''))",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "esbuild resolve in frontend-v2: resolveDir is the directory of the importing frontend file"
+        },
+        {
+          "wywolanie": "resolve(args.resolveDir, args.path.replace(/\\?url$/, ''))",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "esbuild resolve in frontend-v2: resolveDir is the directory of the importing frontend file"
+        },
+        {
+          "wywolanie": "resolve(base, fixed.slice(0, fixed.lastIndexOf('/') + 1) || '.')",
+          "cel": [
+            "src-tauri/frontend-v2",
+            "locales"
+          ],
+          "powod": "glob base is the directory of the importing file (frontend-v2) or the repo locales for ./locales/*/*.ftl"
+        },
+        {
+          "wywolanie": "resolve(p)",
+          "cel": "none",
+          "powod": "commonBase normalizes esbuild entry paths (resolve) for the output base; no file is read"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/chromium-path.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, n, rel)",
-        "join(root, n, 'chrome-headless-shell-linux64/chrome-headless-shell')"
+        {
+          "wywolanie": "join(root, n, 'chrome-headless-shell-linux64/chrome-headless-shell')",
+          "cel": "outside",
+          "powod": "browser cache directories (PLAYWRIGHT_BROWSERS_PATH or the user cache), outside the repository"
+        },
+        {
+          "wywolanie": "join(root, n, rel)",
+          "cel": "outside",
+          "powod": "browser cache directories (PLAYWRIGHT_BROWSERS_PATH or the user cache), outside the repository"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/i18n-dto-marker.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(dir, `${lang}.json`)"
+        {
+          "wywolanie": "join(dir, `${lang}.json`)",
+          "cel": "tmp",
+          "powod": "dir = mkdtempSync(join(tmpdir(), 'd5-marker-test-')) (L22): marker output of this test"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/i18n-panels.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--root') ?? fileURLToPath(new URL('../../', import.meta.url)))",
-        "resolve(ROOT, '../../locales')",
-        "join(ROOT, 'tools/dom-harness/i18n-panels-entry.ts')",
-        "join(LOCALES, lang)",
-        "join(dir, file)",
-        "join(ROOT, 'src/main.ts')",
-        "resolve(dirname(fromFile), spec)",
-        "dirname(fromFile)",
-        "join(base, 'index.ts')",
-        "join(ROOT, 'src/main.ts')",
-        "join(ROOT, 'src', spec.file)",
-        "join(outdir, outputs[0])",
-        "join(ROOT, 'src')",
-        "join(d, name)"
+        {
+          "wywolanie": "dirname(fromFile)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "import probe relative to a frontend-v2 file (resolveImport in the harness)"
+        },
+        {
+          "wywolanie": "join(LOCALES, lang)",
+          "cel": "locales",
+          "powod": "LOCALES = resolve(ROOT, '../../locales') (L41) is the repo locales directory; readCatalog reads it"
+        },
+        {
+          "wywolanie": "join(ROOT, 'src')",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "join(ROOT, 'src'): ROOT is frontend-v2 (L40)"
+        },
+        {
+          "wywolanie": "join(ROOT, 'src', spec.file)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "spec.file is a frontend source path from the panel inventory, under frontend-v2/src"
+        },
+        {
+          "wywolanie": "join(ROOT, 'src/main.ts')",
+          "cel": "src-tauri/frontend-v2/src/main.ts",
+          "powod": "the frontend entry file, read to check the wiring of the panels"
+        },
+        {
+          "wywolanie": "join(ROOT, 'tools/dom-harness/i18n-panels-entry.ts')",
+          "cel": "src-tauri/frontend-v2/tools/dom-harness/i18n-panels-entry.ts",
+          "powod": "the harness entry file next to the script (exists)"
+        },
+        {
+          "wywolanie": "join(base, 'index.ts')",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "import probe for index.ts of a frontend module (resolveImport), inside frontend-v2"
+        },
+        {
+          "wywolanie": "join(d, name)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "walk of scanUsedKeys(join(ROOT, 'src')) (L449): frontend-v2/src only"
+        },
+        {
+          "wywolanie": "join(dir, file)",
+          "cel": [
+            "locales",
+            "src-tauri/frontend-v2/src"
+          ],
+          "powod": "readCatalog dir is join(LOCALES, lang) (L54) or the scanUsedKeys dir inside frontend-v2/src"
+        },
+        {
+          "wywolanie": "join(outdir, outputs[0])",
+          "cel": "tmp",
+          "powod": "outdir = mkdtempSync(join(tmpdir(), 'i18n-panels-')) (L310): bundle output in a temp directory"
+        },
+        {
+          "wywolanie": "resolve(ROOT, '../../locales')",
+          "cel": "locales",
+          "powod": "resolve(ROOT, '../../locales') is the repo locales directory (L92)"
+        },
+        {
+          "wywolanie": "resolve(argOf('--root') ?? fileURLToPath(new URL('../../', import.meta.url)))",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "default --root is frontend-v2 (new URL('../../')); CI passes no --root"
+        },
+        {
+          "wywolanie": "resolve(dirname(fromFile), spec)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "import probe relative to a frontend-v2 file (resolveImport)"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/k01a-select-lib.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(uiDir, spec)",
-        "join(base, 'index.ts')",
-        "join(pinDir, 'gra/src/ui/cityPanel.ts')",
-        "join(pinDir, 'gra/src/ui')",
-        "join(pinDir, 'gra/src')"
+        {
+          "wywolanie": "join(base, 'index.ts')",
+          "cel": "pin",
+          "powod": "uiDir = join(pinDir, 'gra/src/ui') (L178): a pin copy filled from git archive in CI, not a repo read"
+        },
+        {
+          "wywolanie": "join(pinDir, 'gra/src')",
+          "cel": "pin",
+          "powod": "pinDir is a pin copy filled from git archive (CI --pin-dir is a temp copy), not a repo read"
+        },
+        {
+          "wywolanie": "join(pinDir, 'gra/src/ui')",
+          "cel": "pin",
+          "powod": "pinDir is a pin copy filled from git archive (CI --pin-dir is a temp copy), not a repo read"
+        },
+        {
+          "wywolanie": "join(pinDir, 'gra/src/ui/cityPanel.ts')",
+          "cel": "pin",
+          "powod": "pinDir is a pin copy filled from git archive (CI --pin-dir is a temp copy), not a repo read"
+        },
+        {
+          "wywolanie": "resolve(uiDir, spec)",
+          "cel": "pin",
+          "powod": "uiDir is inside the pin copy (gra/src/ui), not a repo read"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/mutate-i18n-panels.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(tmpdir(), `i18n-mut-${m.id}-`)",
-        "join(tmp, m.file)",
-        "join(copyFront, m.file)",
-        "join('src', f)"
+        {
+          "wywolanie": "join('src', f)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "cwd is frontend-v2 (CI working-directory); BEHAVIOUR_TESTS names are files under src/"
+        },
+        {
+          "wywolanie": "join(copyFront, m.file)",
+          "cel": "tmp",
+          "powod": "copyFront = join(tmp, 'src-tauri/frontend-v2') (L268): mutation copy in a temp directory"
+        },
+        {
+          "wywolanie": "join(tmp, m.file)",
+          "cel": "tmp",
+          "powod": "tmp = mkdtempSync(join(tmpdir(), ...)) (L266): mutation copy in a temp directory"
+        },
+        {
+          "wywolanie": "join(tmpdir(), `i18n-mut-${m.id}-`)",
+          "cel": "tmp",
+          "powod": "mkdtemp prefix under os tmpdir (L266): mutation copy in a temp directory"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/plural-variants.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(f, LOCALES_PL)"
+        {
+          "wywolanie": "new URL(f, LOCALES_PL)",
+          "cel": "locales",
+          "powod": "LOCALES_PL = new URL('../../../../locales/pl/') (L10); f is a name from readdirSync of it"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/png-diff-map.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(dir, `${scenario.replace(/[^A-Za-z0-9._-]+/g, '_')}-${viewport}`)"
+        {
+          "wywolanie": "join(dir, `${scenario.replace(/[^A-Za-z0-9._-]+/g, '_')}-${viewport}`)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "write-only diagnostic output (PNG/JSON) into the directory given by the harness under frontend-v2"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/repin-ui2g-rev.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(pinDir, rel)"
+        {
+          "wywolanie": "join(pinDir, rel)",
+          "cel": "pin",
+          "powod": "pinDir is a pin copy directory passed by the caller (git archive); rel is the web path gra/src/ui/cityPanel.ts"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/run-k01a.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--v2') ?? fileURLToPath(new URL('../../src/ui/cityPanel/k01a-fundament.ts', import.meta.url)))",
-        "resolve( argOf('--pomiar') ?? fileURLToPath(new URL('../../../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json', import.meta.url)), )",
-        "resolve(dirname(V2_FILE), '../..')",
-        "dirname(V2_FILE)",
-        "resolve(PIN_DIR, 'gra/src')",
-        "join(PIN_SRC, 'ui/cityPanel.ts')",
-        "join(PIN_SRC, 'ui/__k01a_pin_ref.ts')",
-        "join(dir, name)",
-        "join(SEL_DIR, 'gra/src/ui/cityPanel.ts')",
-        "join(SEL_DIR, tc.pin)",
-        "join(PIN_DIR, tc.pin)",
-        "join(PIN_DIR, tc.pin)",
-        "resolve(dirname(V2_FILE), spec)",
-        "dirname(V2_FILE)",
-        "join(base, 'index.ts')",
-        "resolve(PIN_SRC, 'ui', spec.replace(/^\\.\\.\\ const pinp = [pinBase + '.ts', join(pinBase, 'index.ts'), pinBase].find((p) => existsSync(p) && statSync(p).isFile()) ?? null; const status = !v2p ? 'BRAK_V",
-        "join(pinBase, 'index.ts')",
-        "join(V2_SRC, 'controller/staticCatalog.ts')",
-        "join(V2_SRC, 'ui/uiParams.ts')",
-        "join(V2_SRC, 'ui/icons/brandAssets.ts')",
-        "join(PIN_SRC, 'ui/formatPl.ts')",
-        "join(PIN_SRC, 'ui/uiParams.ts')",
-        "join(PIN_SRC, 'ui/icons/brandAssets.ts')",
-        "join(PIN_DIR, 'gra/data/ui-params.json')"
+        {
+          "wywolanie": "dirname(V2_FILE)",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "dirname of V2_FILE = frontend-v2/src/ui/cityPanel (L53), inside frontend-v2"
+        },
+        {
+          "wywolanie": "join(PIN_DIR, 'gra/data/ui-params.json')",
+          "cel": "pin",
+          "powod": "PIN_DIR is the --pin-dir pin copy (git archive, temp dir in CI); gra/data is inside the copy"
+        },
+        {
+          "wywolanie": "join(PIN_DIR, tc.pin)",
+          "cel": "pin",
+          "powod": "tc.pin is a gra/ path inside the pin copy named by PIN_DIR (git archive, temp dir in CI)"
+        },
+        {
+          "wywolanie": "join(PIN_SRC, 'ui/__k01a_pin_ref.ts')",
+          "cel": "pin",
+          "powod": "PIN_SRC is the gra/src of the pin copy (L60), not a repo read"
+        },
+        {
+          "wywolanie": "join(PIN_SRC, 'ui/cityPanel.ts')",
+          "cel": "pin",
+          "powod": "PIN_SRC is the gra/src of the pin copy (L60), not a repo read"
+        },
+        {
+          "wywolanie": "join(PIN_SRC, 'ui/formatPl.ts')",
+          "cel": "pin",
+          "powod": "PIN_SRC is the gra/src of the pin copy (L60), not a repo read"
+        },
+        {
+          "wywolanie": "join(PIN_SRC, 'ui/icons/brandAssets.ts')",
+          "cel": "pin",
+          "powod": "PIN_SRC is the gra/src of the pin copy (L60), not a repo read"
+        },
+        {
+          "wywolanie": "join(PIN_SRC, 'ui/uiParams.ts')",
+          "cel": "pin",
+          "powod": "PIN_SRC is the gra/src of the pin copy (L60), not a repo read"
+        },
+        {
+          "wywolanie": "join(SEL_DIR, 'gra/src/ui/cityPanel.ts')",
+          "cel": "pin",
+          "powod": "SEL_DIR = --sel-pin-dir or PIN_DIR (L52): a pin copy from git archive, not a repo read"
+        },
+        {
+          "wywolanie": "join(SEL_DIR, tc.pin)",
+          "cel": "pin",
+          "powod": "SEL_DIR = --sel-pin-dir or PIN_DIR (L52): a pin copy from git archive, not a repo read"
+        },
+        {
+          "wywolanie": "join(V2_SRC, 'controller/staticCatalog.ts')",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "V2_SRC = resolve(dirname(V2_FILE), '../..') (L59) is frontend-v2/src"
+        },
+        {
+          "wywolanie": "join(V2_SRC, 'ui/icons/brandAssets.ts')",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "V2_SRC = resolve(dirname(V2_FILE), '../..') (L59) is frontend-v2/src"
+        },
+        {
+          "wywolanie": "join(V2_SRC, 'ui/uiParams.ts')",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "V2_SRC = resolve(dirname(V2_FILE), '../..') (L59) is frontend-v2/src"
+        },
+        {
+          "wywolanie": "join(base, 'index.ts')",
+          "cel": [
+            "src-tauri/frontend-v2/src",
+            "pin"
+          ],
+          "powod": "base is resolve(dirname(V2_FILE), spec) (frontend-v2/src) or pinBase (pin copy): a module directory of either tree"
+        },
+        {
+          "wywolanie": "join(dir, name)",
+          "cel": "tmp",
+          "powod": "findFile walks the bundle outputs outV2 and outPin, both under mkdtemp tmp (L271-272)"
+        },
+        {
+          "wywolanie": "join(pinBase, 'index.ts')",
+          "cel": "pin",
+          "powod": "pinBase is inside the pin copy (PIN_SRC), not a repo read"
+        },
+        {
+          "wywolanie": "resolve( argOf('--pomiar') ?? fileURLToPath(new URL('../../../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json', import.meta.url)), )",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/pomiar-r2.json",
+          "powod": "default --pomiar file (fileURLToPath new URL to dyspozycje), listed in paths"
+        },
+        {
+          "wywolanie": "resolve(PIN_DIR, 'gra/src')",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR, 'gra/src'): the pin copy from git archive, not a repo read"
+        },
+        {
+          "wywolanie": "resolve(PIN_SRC, 'ui', spec.replace(/^\\.\\.\\ const pinp = [pinBase + '.ts', join(pinBase, 'index.ts'), pinBase].find((p) => existsSync(p) && statSync(p).isFile()) ?? null; const status = !v2p ? 'BRAK_V",
+          "cel": "pin",
+          "powod": "PIN_SRC is the gra/src of the pin copy (L60), not a repo read"
+        },
+        {
+          "wywolanie": "resolve(argOf('--v2') ?? fileURLToPath(new URL('../../src/ui/cityPanel/k01a-fundament.ts', import.meta.url)))",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k01a-fundament.ts",
+          "powod": "default --v2 file is frontend-v2/src/ui/cityPanel/k01a-fundament.ts (L53)"
+        },
+        {
+          "wywolanie": "resolve(dirname(V2_FILE), '../..')",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "resolve(dirname(V2_FILE), '../..') is frontend-v2/src (L59)"
+        },
+        {
+          "wywolanie": "resolve(dirname(V2_FILE), spec)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "import probe relative to the V2 file under frontend-v2/src"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/run-mapa-duza.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(PW_DIR, 'package.json')"
+        {
+          "wywolanie": "join(PW_DIR, 'package.json')",
+          "cel": "outside",
+          "powod": "Playwright package dir from --playwright, PLAYWRIGHT_DIR (CI: runner temp) or /opt/node-tools; outside the repository"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/run-newgame-current.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(tmpdir(), `civ-newgame-pin-${PIN}`)",
-        "join(dir, 'gra/src/ui/newGameFlow.ts')",
-        "join(dir, 'gra/data/ui-params.json')",
-        "join(V2_ROOT, 'tools/dom-harness', script)"
+        {
+          "wywolanie": "join(V2_ROOT, 'tools/dom-harness', script)",
+          "cel": "src-tauri/frontend-v2/tools/dom-harness",
+          "powod": "V2_ROOT/tools/dom-harness (L24): script is a harness file name under frontend-v2"
+        },
+        {
+          "wywolanie": "join(dir, 'gra/data/ui-params.json')",
+          "cel": "tmp",
+          "powod": "dir = join(tmpdir(), 'civ-newgame-pin-...') (L32): git archive copy of the web pin in a temp directory"
+        },
+        {
+          "wywolanie": "join(dir, 'gra/src/ui/newGameFlow.ts')",
+          "cel": "tmp",
+          "powod": "dir = join(tmpdir(), 'civ-newgame-pin-...') (L32): git archive copy of the web pin in a temp directory"
+        },
+        {
+          "wywolanie": "join(tmpdir(), `civ-newgame-pin-${PIN}`)",
+          "cel": "tmp",
+          "powod": "join(tmpdir(), 'civ-newgame-pin-...'): the git archive copy of the web pin in a temp directory"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/run-newgame-rust-path.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(PIN_DIR, 'gra/src')",
-        "resolve(PIN_DIR, 'gra/data')",
-        "join(LOCALES_PL, f)",
-        "join(PIN_SRC, m)",
-        "join(V2_ROOT, 'src', m)",
-        "join(V2_ROOT, 'src/ui', m)",
-        "join(base, rel.replace(/\\.ts$/, '.js'))",
-        "join(PIN_DATA, f)"
+        {
+          "wywolanie": "join(LOCALES_PL, f)",
+          "cel": "locales",
+          "powod": "LOCALES_PL = resolve(V2_ROOT, '../../locales/pl') (L41) is the repo locales directory"
+        },
+        {
+          "wywolanie": "join(PIN_DATA, f)",
+          "cel": "pin",
+          "powod": "PIN_DATA = resolve(PIN_DIR, 'gra/data') (L32): a pin copy from git archive (CI --pin-dir is a temp copy)"
+        },
+        {
+          "wywolanie": "join(PIN_SRC, m)",
+          "cel": "pin",
+          "powod": "PIN_SRC = resolve(PIN_DIR, 'gra/src') (L31): a pin copy from git archive (CI --pin-dir is a temp copy)"
+        },
+        {
+          "wywolanie": "join(V2_ROOT, 'src', m)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "V2_ROOT/src (L30): frontend-v2 sources, covered by src-tauri/frontend-v2/**"
+        },
+        {
+          "wywolanie": "join(V2_ROOT, 'src/ui', m)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "V2_ROOT/src/ui (L30): frontend-v2 sources"
+        },
+        {
+          "wywolanie": "join(base, rel.replace(/\\.ts$/, '.js'))",
+          "cel": "tmp",
+          "powod": "imp(base, rel) is called with pinOut or v2Out, bundle outputs under a temp directory (L130, L192)"
+        },
+        {
+          "wywolanie": "resolve(PIN_DIR, 'gra/data')",
+          "cel": "pin",
+          "powod": "PIN_DATA = resolve(PIN_DIR, 'gra/data') (L32): a pin copy from git archive (CI --pin-dir is a temp copy)"
+        },
+        {
+          "wywolanie": "resolve(PIN_DIR, 'gra/src')",
+          "cel": "pin",
+          "powod": "PIN_SRC = resolve(PIN_DIR, 'gra/src') (L31): a pin copy from git archive (CI --pin-dir is a temp copy)"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k01b-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--odroczone') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json'))",
-        "join(PIN_DIR, 'gra/src')",
-        "join(PIN_DIR, rel)",
-        "join(V2_DIR, f)",
-        "join(V2_DIR, f)"
+        {
+          "wywolanie": "join(PIN_DIR, 'gra/src')",
+          "cel": "pin",
+          "powod": "PIN_DIR is the --pin-dir pin copy from git archive (CI temp copy), gra/src inside it"
+        },
+        {
+          "wywolanie": "join(PIN_DIR, rel)",
+          "cel": "pin",
+          "powod": "rel is a web path inside the pin copy PIN_DIR (git archive), not a repo read"
+        },
+        {
+          "wywolanie": "join(V2_DIR, f)",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "V2_DIR = resolve(FRONT, 'src/ui/cityPanel'): frontend-v2 sources"
+        },
+        {
+          "wywolanie": "resolve(argOf('--odroczone') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json'))",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K01A-Q1/r3-logi/odroczone.json",
+          "powod": "default --odroczone file in dyspozycje, listed in paths"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k05a-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k05a-fundament.ts'))",
-        "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json'), )",
-        "join(PIN_DIR, 'gra/src')",
-        "join(PIN_DIR, rel)",
-        "resolve(JSON_OUT)"
+        {
+          "wywolanie": "join(PIN_DIR, 'gra/src')",
+          "cel": "pin",
+          "powod": "PIN_DIR is the --pin-dir pin copy from git archive (CI temp copy), gra/src inside it"
+        },
+        {
+          "wywolanie": "join(PIN_DIR, rel)",
+          "cel": "pin",
+          "powod": "rel is a web path inside the pin copy PIN_DIR (git archive), not a repo read"
+        },
+        {
+          "wywolanie": "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json'), )",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K05A-Q1/r3-logi/wybrane.json",
+          "powod": "default --wybrane file in dyspozycje, listed in paths"
+        },
+        {
+          "wywolanie": "resolve(JSON_OUT)",
+          "cel": "none",
+          "powod": "--json output path: the script writes it and never reads it back"
+        },
+        {
+          "wywolanie": "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k05a-fundament.ts'))",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k05a-fundament.ts",
+          "powod": "default --port file is frontend-v2/src/ui/cityPanel/k05a-fundament.ts"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k05b-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
-        "resolve(PIN_DIR)",
-        "join(resolve(PIN_DIR), 'gra/src/game/cities.ts')",
-        "resolve(PIN_DIR)",
-        "join(CITY, f)",
-        "join(resolve(PIN_DIR), 'gra/src/game/danina-nazwa.ts')",
-        "resolve(PIN_DIR)"
+        {
+          "wywolanie": "join(CITY, f)",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "CITY = join(V2_ROOT, 'src/ui/cityPanel'): frontend-v2 sources"
+        },
+        {
+          "wywolanie": "join(resolve(PIN_DIR), 'gra/src/game/cities.ts')",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR) is a pin copy from git archive (CI temp copy), not a repo read"
+        },
+        {
+          "wywolanie": "join(resolve(PIN_DIR), 'gra/src/game/danina-nazwa.ts')",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR) is a pin copy from git archive (CI temp copy), not a repo read"
+        },
+        {
+          "wywolanie": "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR) is a pin copy from git archive (CI temp copy), not a repo read"
+        },
+        {
+          "wywolanie": "resolve(PIN_DIR)",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR) is a pin copy from git archive (CI temp copy), not a repo read"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k06a-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k06a-fundament.ts'))",
-        "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json'), )",
-        "join(PIN_DIR, 'gra/src')",
-        "join(PIN_DIR, rel)",
-        "resolve(JSON_OUT)"
+        {
+          "wywolanie": "join(PIN_DIR, 'gra/src')",
+          "cel": "pin",
+          "powod": "PIN_DIR is the --pin-dir pin copy from git archive (CI temp copy), gra/src inside it"
+        },
+        {
+          "wywolanie": "join(PIN_DIR, rel)",
+          "cel": "pin",
+          "powod": "rel is a web path inside the pin copy PIN_DIR (git archive), not a repo read"
+        },
+        {
+          "wywolanie": "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json'), )",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06A-Q1/r2-logi/wybrane.json",
+          "powod": "default --wybrane file in dyspozycje, listed in paths"
+        },
+        {
+          "wywolanie": "resolve(JSON_OUT)",
+          "cel": "none",
+          "powod": "--json output path: the script writes it and never reads it back"
+        },
+        {
+          "wywolanie": "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k06a-fundament.ts'))",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k06a-fundament.ts",
+          "powod": "default --port file is frontend-v2/src/ui/cityPanel/k06a-fundament.ts"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k06b-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--port-dir') ?? join(FRONT, 'src/ui/cityPanel'))",
-        "resolve( argOf('--wybrane') ?? join(REPO, 'dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json'), )",
-        "join(PIN_DIR, 'gra/src')",
-        "join(PIN_DIR, rel)",
-        "join(PORT_DIR, file)",
-        "join(PORT_DIR, file)",
-        "join(PORT_DIR, file)",
-        "join(PORT_DIR, file)",
-        "join(PORT_DIR, f)",
-        "resolve(JSON_OUT)"
+        {
+          "wywolanie": "join(PIN_DIR, 'gra/src')",
+          "cel": "pin",
+          "powod": "PIN_DIR is the --pin-dir pin copy from git archive (CI temp copy), gra/src inside it"
+        },
+        {
+          "wywolanie": "join(PIN_DIR, rel)",
+          "cel": "pin",
+          "powod": "rel is a web path inside the pin copy PIN_DIR (git archive), not a repo read"
+        },
+        {
+          "wywolanie": "join(PORT_DIR, f)",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "PORT_DIR default is frontend-v2/src/ui/cityPanel (L40); CI passes no --port-dir"
+        },
+        {
+          "wywolanie": "join(PORT_DIR, file)",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "PORT_DIR default is frontend-v2/src/ui/cityPanel (L40); CI passes no --port-dir"
+        },
+        {
+          "wywolanie": "resolve( argOf('--wybrane') ?? join(REPO, 'dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json'), )",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json",
+          "powod": "default --wybrane file in dyspozycje, listed in paths"
+        },
+        {
+          "wywolanie": "resolve(JSON_OUT)",
+          "cel": "none",
+          "powod": "--json output path: the script writes it and never reads it back"
+        },
+        {
+          "wywolanie": "resolve(argOf('--port-dir') ?? join(FRONT, 'src/ui/cityPanel'))",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "default --port-dir is frontend-v2/src/ui/cityPanel (L40); CI passes no --port-dir"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k07a-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k07a-fundament.ts'))",
-        "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json'), )",
-        "join(PIN_DIR, 'gra/src')",
-        "join(PIN_DIR, rel)",
-        "join(HERE, RANGE_MAP_FILE)",
-        "resolve(JSON_OUT)"
+        {
+          "wywolanie": "join(HERE, RANGE_MAP_FILE)",
+          "cel": "src-tauri/frontend-v2/tools/dom-harness",
+          "powod": "HERE/RANGE_MAP_FILE: one of the two rangemap JSON files next to the script (dom-harness dir)"
+        },
+        {
+          "wywolanie": "join(PIN_DIR, 'gra/src')",
+          "cel": "pin",
+          "powod": "PIN_DIR is the --pin-dir pin copy from git archive (CI temp copy), gra/src inside it"
+        },
+        {
+          "wywolanie": "join(PIN_DIR, rel)",
+          "cel": "pin",
+          "powod": "rel is a web path inside the pin copy PIN_DIR (git archive), not a repo read"
+        },
+        {
+          "wywolanie": "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json'), )",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json",
+          "powod": "default --wybrane file in dyspozycje, listed in paths"
+        },
+        {
+          "wywolanie": "resolve(JSON_OUT)",
+          "cel": "none",
+          "powod": "--json output path: the script writes it and never reads it back"
+        },
+        {
+          "wywolanie": "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k07a-fundament.ts'))",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k07a-fundament.ts",
+          "powod": "default --port file is frontend-v2/src/ui/cityPanel/k07a-fundament.ts"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k07b-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
-        "resolve(PIN_DIR)",
-        "join(DIR, f)"
+        {
+          "wywolanie": "join(DIR, f)",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "DIR = resolve(HERE, '../../src/ui/cityPanel'): frontend-v2 sources"
+        },
+        {
+          "wywolanie": "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR): a pin copy from git archive (CI temp copy), gra/src/ui inside it"
+        },
+        {
+          "wywolanie": "resolve(PIN_DIR)",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR): a pin copy from git archive (CI temp copy), not a repo read"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k08a-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k08a-fundament.ts'))",
-        "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json'), )",
-        "join(PIN_DIR, 'gra/src')",
-        "join(PIN_DIR, rel)",
-        "join(HERE, RANGE_MAP_FILE)",
-        "resolve(JSON_OUT)"
+        {
+          "wywolanie": "join(HERE, RANGE_MAP_FILE)",
+          "cel": "src-tauri/frontend-v2/tools/dom-harness",
+          "powod": "HERE/RANGE_MAP_FILE: one of the two rangemap JSON files next to the script (dom-harness dir)"
+        },
+        {
+          "wywolanie": "join(PIN_DIR, 'gra/src')",
+          "cel": "pin",
+          "powod": "PIN_DIR is the --pin-dir pin copy from git archive (CI temp copy), gra/src inside it"
+        },
+        {
+          "wywolanie": "join(PIN_DIR, rel)",
+          "cel": "pin",
+          "powod": "rel is a web path inside the pin copy PIN_DIR (git archive), not a repo read"
+        },
+        {
+          "wywolanie": "resolve( argOf('--wybrane') ?? join(FRONT, '../../dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json'), )",
+          "cel": "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json",
+          "powod": "default --wybrane file in dyspozycje, listed in paths"
+        },
+        {
+          "wywolanie": "resolve(JSON_OUT)",
+          "cel": "none",
+          "powod": "--json output path: the script writes it and never reads it back"
+        },
+        {
+          "wywolanie": "resolve(argOf('--port') ?? join(FRONT, 'src/ui/cityPanel/k08a-fundament.ts'))",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel/k08a-fundament.ts",
+          "powod": "default --port file is frontend-v2/src/ui/cityPanel/k08a-fundament.ts"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k08b-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
-        "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
-        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
-        "resolve(PIN_DIR)"
+        {
+          "wywolanie": "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "HERE/../../src/ui/cityPanel (frontend-v2 sources), BATCH.file is a name from the batch table"
+        },
+        {
+          "wywolanie": "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR): a pin copy from git archive (CI temp copy), gra/src/ui inside it"
+        },
+        {
+          "wywolanie": "resolve(PIN_DIR)",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR): a pin copy from git archive (CI temp copy), not a repo read"
+        },
+        {
+          "wywolanie": "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "default --port is HERE/../../src/ui/cityPanel/BATCH.file, frontend-v2 sources"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k08c-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
-        "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
-        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
-        "resolve(PIN_DIR)"
+        {
+          "wywolanie": "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "HERE/../../src/ui/cityPanel (frontend-v2 sources), BATCH.file is a name from the batch table"
+        },
+        {
+          "wywolanie": "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR): a pin copy from git archive (CI temp copy), gra/src/ui inside it"
+        },
+        {
+          "wywolanie": "resolve(PIN_DIR)",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR): a pin copy from git archive (CI temp copy), not a repo read"
+        },
+        {
+          "wywolanie": "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "default --port is HERE/../../src/ui/cityPanel/BATCH.file, frontend-v2 sources"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k08d-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
-        "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
-        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
-        "resolve(PIN_DIR)"
+        {
+          "wywolanie": "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "HERE/../../src/ui/cityPanel (frontend-v2 sources), BATCH.file is a name from the batch table"
+        },
+        {
+          "wywolanie": "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR): a pin copy from git archive (CI temp copy), gra/src/ui inside it"
+        },
+        {
+          "wywolanie": "resolve(PIN_DIR)",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR): a pin copy from git archive (CI temp copy), not a repo read"
+        },
+        {
+          "wywolanie": "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "default --port is HERE/../../src/ui/cityPanel/BATCH.file, frontend-v2 sources"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k08e-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
-        "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
-        "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
-        "resolve(PIN_DIR)"
+        {
+          "wywolanie": "join(HERE, '../../src/ui/cityPanel', BATCH.file)",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "HERE/../../src/ui/cityPanel (frontend-v2 sources), BATCH.file is a name from the batch table"
+        },
+        {
+          "wywolanie": "join(resolve(PIN_DIR), 'gra/src/ui/cityPanel.ts')",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR): a pin copy from git archive (CI temp copy), gra/src/ui inside it"
+        },
+        {
+          "wywolanie": "resolve(PIN_DIR)",
+          "cel": "pin",
+          "powod": "resolve(PIN_DIR): a pin copy from git archive (CI temp copy), not a repo read"
+        },
+        {
+          "wywolanie": "resolve(argOf('--port') ?? join(HERE, '../../src/ui/cityPanel', BATCH.file))",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "default --port is HERE/../../src/ui/cityPanel/BATCH.file, frontend-v2 sources"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/dom-harness/verify-k09a-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--port-dir') ?? join(FRONT, 'src/ui/cityPanel'))",
-        "resolve(pinFile)",
-        "join(portDir, file)",
-        "join(portDir, file)"
+        {
+          "wywolanie": "join(portDir, file)",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "portDir = resolve(--port-dir or frontend-v2/src/ui/cityPanel), inside frontend-v2"
+        },
+        {
+          "wywolanie": "resolve(argOf('--port-dir') ?? join(FRONT, 'src/ui/cityPanel'))",
+          "cel": "src-tauri/frontend-v2/src/ui/cityPanel",
+          "powod": "default --port-dir is frontend-v2/src/ui/cityPanel (L35); CI passes no --port-dir"
+        },
+        {
+          "wywolanie": "resolve(pinFile)",
+          "cel": "pin",
+          "powod": "--pin-file is a file of the pin revision (git show output); CI passes none and the script uses git show instead"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-codemod.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(specPath)",
-        "new URL(path, ROOT)",
-        "new URL(`${lang}/${spec.name}.ftl`, LOCALES)",
-        "resolve(process.argv[1])"
+        {
+          "wywolanie": "new URL(`${lang}/${spec.name}.ftl`, LOCALES)",
+          "cel": "locales",
+          "powod": "LOCALES = new URL('../../../locales/') (L23) is the repo locales directory; spec.name is a catalog name"
+        },
+        {
+          "wywolanie": "new URL(path, ROOT)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "ROOT = new URL('../') (L22) is frontend-v2; path is a frontend file name from the spec list"
+        },
+        {
+          "wywolanie": "resolve(process.argv[1])",
+          "cel": "none",
+          "powod": "resolve(process.argv[1]) compares the entry script path with this module; no file is read"
+        },
+        {
+          "wywolanie": "resolve(specPath)",
+          "cel": "none",
+          "powod": "main(specPath) runs only from the command line (argv), never in the CI closure; the spec is loaded only by the codemod CLI"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-dto-text-fields.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "resolve(argOf('--root', fileURLToPath(new URL('../', import.meta.url))))",
-        "join(ROOT, 'src')",
-        "join(SRC, 'main.ts')",
-        "join(SRC, 'viewmodel/types.ts')",
-        "resolve(argOf('--klasy', join(ROOT, 'tools/i18n-dto-text-fields.klasy.json')))",
-        "join(ROOT, 'tools/i18n-dto-text-fields.klasy.json')",
-        "resolve(argOf('--spoza', join(ROOT, 'tools/i18n-dto-text-fields.spoza-inwentarza.json')))",
-        "join(ROOT, 'tools/i18n-dto-text-fields.spoza-inwentarza.json')",
-        "resolve(dirname(fromFile), spec)",
-        "dirname(fromFile)",
-        "join(ROOT, 'tsconfig.json')",
-        "join(SRC, w.plik_src)"
+        {
+          "wywolanie": "dirname(fromFile)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "import probe relative to a frontend-v2 file (resolveSpec)"
+        },
+        {
+          "wywolanie": "join(ROOT, 'src')",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "ROOT = frontend-v2 (L61), so SRC = frontend-v2/src (L62)"
+        },
+        {
+          "wywolanie": "join(ROOT, 'tools/i18n-dto-text-fields.klasy.json')",
+          "cel": "src-tauri/frontend-v2/tools/i18n-dto-text-fields.klasy.json",
+          "powod": "ROOT/tools/i18n-dto-text-fields.klasy.json (L61): inside frontend-v2"
+        },
+        {
+          "wywolanie": "join(ROOT, 'tools/i18n-dto-text-fields.spoza-inwentarza.json')",
+          "cel": "src-tauri/frontend-v2/tools/i18n-dto-text-fields.spoza-inwentarza.json",
+          "powod": "ROOT/tools/i18n-dto-text-fields.spoza-inwentarza.json (L61): inside frontend-v2"
+        },
+        {
+          "wywolanie": "join(ROOT, 'tsconfig.json')",
+          "cel": "src-tauri/frontend-v2/tsconfig.json",
+          "powod": "ROOT/tsconfig.json (L61): frontend-v2 config file"
+        },
+        {
+          "wywolanie": "join(SRC, 'main.ts')",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "SRC = join(ROOT, 'src') (L62): frontend-v2/src, main.ts is a fixed name"
+        },
+        {
+          "wywolanie": "join(SRC, 'viewmodel/types.ts')",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "SRC = join(ROOT, 'src') (L62): frontend-v2/src, viewmodel/types.ts is a fixed name"
+        },
+        {
+          "wywolanie": "join(SRC, w.plik_src)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "SRC = join(ROOT, 'src') (L62): w.plik_src is a frontend source file from the manual inventory"
+        },
+        {
+          "wywolanie": "resolve(argOf('--klasy', join(ROOT, 'tools/i18n-dto-text-fields.klasy.json')))",
+          "cel": "src-tauri/frontend-v2/tools/i18n-dto-text-fields.klasy.json",
+          "powod": "default --klasy file inside frontend-v2 (L61); CI passes no --klasy"
+        },
+        {
+          "wywolanie": "resolve(argOf('--root', fileURLToPath(new URL('../', import.meta.url))))",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "default --root is frontend-v2 (new URL('../')); CI passes no --root"
+        },
+        {
+          "wywolanie": "resolve(argOf('--spoza', join(ROOT, 'tools/i18n-dto-text-fields.spoza-inwentarza.json')))",
+          "cel": "src-tauri/frontend-v2/tools/i18n-dto-text-fields.spoza-inwentarza.json",
+          "powod": "default --spoza file inside frontend-v2 (L61); CI passes no --spoza"
+        },
+        {
+          "wywolanie": "resolve(dirname(fromFile), spec)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "import probe relative to a frontend-v2 file (resolveSpec)"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-dto-text-fields.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(dir, `${name}.tsv`)"
+        {
+          "wywolanie": "join(dir, `${name}.tsv`)",
+          "cel": "tmp",
+          "powod": "dir = mkdtempSync(join(tmpdir(), 'd5-reach-test-')) (L15): a temp directory of this test"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-nazwy-z-kodu-tekst.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`${lang}/`, LOCALES)",
-        "new URL(file, dir)"
+        {
+          "wywolanie": "new URL(`${lang}/`, LOCALES)",
+          "cel": "locales",
+          "powod": "LOCALES = new URL('../../../locales/') (L9) is the repo locales directory, covered by locales/**"
+        },
+        {
+          "wywolanie": "new URL(file, dir)",
+          "cel": "locales",
+          "powod": "dir = new URL(`${lang}/`, LOCALES) (L13): the repo locales directory"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-nazwy-z-kodu.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`${lang}/`, root)",
-        "new URL(file, dir)"
+        {
+          "wywolanie": "new URL(`${lang}/`, root)",
+          "cel": "locales",
+          "powod": "nazwyViolations() uses its default root LOCALES (L25); the test calls it without arguments (L43)"
+        },
+        {
+          "wywolanie": "new URL(file, dir)",
+          "cel": "locales",
+          "powod": "dir = new URL(`${lang}/`, root) with the default root LOCALES (L28)"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-overlay.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`${lang}/`, localesDir)",
-        "new URL(file, dir)"
+        {
+          "wywolanie": "new URL(`${lang}/`, localesDir)",
+          "cel": "locales",
+          "powod": "localesDir default is new URL('../../../locales/') (L71): the repo locales directory"
+        },
+        {
+          "wywolanie": "new URL(file, dir)",
+          "cel": "locales",
+          "powod": "dir = new URL(`${lang}/`, localesDir): the repo locales directory (L73)"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-overlay.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(dir, e.name)",
-        "join(dir, e.name)",
-        "new URL(`${lang}/${file}`, locales)"
+        {
+          "wywolanie": "join(dir, e.name)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "walk is called only with join(root, 'src') (L88, L142): frontend-v2/src"
+        },
+        {
+          "wywolanie": "new URL(`${lang}/${file}`, locales)",
+          "cel": "locales",
+          "powod": "locales = new URL('../../../../locales/') (L97) is the repo locales directory"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-parity.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, lang)",
-        "join(dir, file)",
-        "join(dir, e.name)",
-        "join(dir, e.name)",
-        "join(dir, lang, file)"
+        {
+          "wywolanie": "join(dir, e.name)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "walk of readLocales: the default LOCALES root or a mkdtemp copy made by this test (L251-334)"
+        },
+        {
+          "wywolanie": "join(dir, file)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "readLocales file of the default LOCALES root or of a mkdtemp copy made by this test (L251-334)"
+        },
+        {
+          "wywolanie": "join(dir, lang, file)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "readLocales file of the default LOCALES root or of a mkdtemp copy made by this test (L251-334)"
+        },
+        {
+          "wywolanie": "join(root, lang)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "root is the default LOCALES (L36, L114) or a mkdtemp copy passed by this test (L283-334)"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-plural-call.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(n, dir)",
-        "new URL(`${n}/`, dir)"
+        {
+          "wywolanie": "new URL(`${n}/`, dir)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "dir is SRC = new URL('../src/') (L19), frontend-v2/src"
+        },
+        {
+          "wywolanie": "new URL(n, dir)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "dir is SRC = new URL('../src/') (L19), frontend-v2/src"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-plural-odmiana-formatery.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(root, `src/${n}.ts`)",
-        "join(out, `${n}.js`)",
-        "join(out, `${n}.js`)"
+        {
+          "wywolanie": "join(out, `${n}.js`)",
+          "cel": "tmp",
+          "powod": "out = mkdtempSync(join(tmpdir(), 'odmiana-formatery-')) (L20): bundle output in a temp directory"
+        },
+        {
+          "wywolanie": "join(root, `src/${n}.ts`)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = resolve(new URL('../')) (L19) is frontend-v2; src/ prefix, names from a test list"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-plural-odmiana.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`${lang}/`, LOCALES)",
-        "new URL(f, dir)"
+        {
+          "wywolanie": "new URL(`${lang}/`, LOCALES)",
+          "cel": "locales",
+          "powod": "LOCALES = new URL('../../../locales/') (L17) is the repo locales directory, covered by locales/**"
+        },
+        {
+          "wywolanie": "new URL(f, dir)",
+          "cel": "locales",
+          "powod": "dir = new URL(`${lang}/`, LOCALES) (L27): the repo locales directory"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-plural.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`${lang}/`, root)",
-        "new URL(file, dir)",
-        "new URL(`${n}${statSync(new URL(`${n}`, dir)).isDirectory() ? '/' : ''}`, dir)",
-        "join(dir, 'pl')",
-        "join(dir, 'en')",
-        "new URL(`file://${dir}/`)",
-        "join(dir, 'pl')",
-        "join(dir, 'pl', f)"
+        {
+          "wywolanie": "join(dir, 'en')",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "dir is the default LOCALES tree or the mkdtemp copy of the fixture (L168-170)"
+        },
+        {
+          "wywolanie": "join(dir, 'pl')",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "dir is the default LOCALES tree or the mkdtemp copy of the fixture (L168-170)"
+        },
+        {
+          "wywolanie": "join(dir, 'pl', f)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "dir is the default LOCALES tree or the mkdtemp copy of the fixture (L168-170)"
+        },
+        {
+          "wywolanie": "new URL(`${lang}/`, root)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "root is the default LOCALES (L18, L27) or the mkdtemp copy of the fixture (L170)"
+        },
+        {
+          "wywolanie": "new URL(`${n}${statSync(new URL(`${n}`, dir)).isDirectory() ? '/' : ''}`, dir)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "dir is the default LOCALES tree or the mkdtemp copy of the fixture (L168-170)"
+        },
+        {
+          "wywolanie": "new URL(`file://${dir}/`)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "dir is the default LOCALES tree or the mkdtemp copy of the fixture (L168-170)"
+        },
+        {
+          "wywolanie": "new URL(file, dir)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "dir is the default LOCALES tree or the mkdtemp copy of the fixture (L168-170)"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-ticket-number.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(`${lang}/`, root)",
-        "new URL(file, dir)",
-        "new URL(`${lang}/`, root)",
-        "new URL(file, dir)",
-        "join(dir, 'pl')",
-        "join(dir, 'en')",
-        "join(dir, 'pl', 'newgame.ftl')",
-        "new URL(`file://${dir}/`)",
-        "join(dir, 'pl')",
-        "join(dir, 'en')",
-        "join(dir, 'pl', 'newgame.ftl')",
-        "new URL(`file://${dir}/`)"
+        {
+          "wywolanie": "join(dir, 'en')",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "dir is the default LOCALES tree or a mkdtemp copy made by this test (fixture at L168-170)"
+        },
+        {
+          "wywolanie": "join(dir, 'pl')",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "dir is the default LOCALES tree or a mkdtemp copy made by this test (fixture at L168-170)"
+        },
+        {
+          "wywolanie": "join(dir, 'pl', 'newgame.ftl')",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "dir is the default LOCALES tree or a mkdtemp copy made by this test (fixture at L168-170)"
+        },
+        {
+          "wywolanie": "new URL(`${lang}/`, root)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "root is the default LOCALES (L23) or a mkdtemp copy passed by this test (fixture at L168-170)"
+        },
+        {
+          "wywolanie": "new URL(`file://${dir}/`)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "dir is the default LOCALES tree or a mkdtemp copy made by this test (fixture at L168-170)"
+        },
+        {
+          "wywolanie": "new URL(file, dir)",
+          "cel": [
+            "locales",
+            "tmp"
+          ],
+          "powod": "dir is the default LOCALES tree or a mkdtemp copy made by this test (fixture at L168-170)"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-visible-text-scan.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(dir, e.name)",
-        "join(dir, e.name)",
-        "resolve(process.argv[1])"
+        {
+          "wywolanie": "join(dir, e.name)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "walk is called only with join(root, 'src') (L101): root is frontend-v2, so frontend-v2/src"
+        },
+        {
+          "wywolanie": "resolve(process.argv[1])",
+          "cel": "none",
+          "powod": "resolve(process.argv[1]) compares the entry script path with this module; no file is read"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/i18n-visible-text.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(dir, e.name)",
-        "join(dir, e.name)"
+        {
+          "wywolanie": "join(dir, e.name)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "walk is called only with join(root, 'src') (L28): frontend-v2/src"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/native-harness/gpu3d-proba-lib.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "path.dirname(new URL(import.meta.url).pathname)",
-        "new URL(import.meta.url)",
-        "path.join(HERE, '../../public/map3d/input.js')",
-        "path.join(HERE, 'run-gpu3d-proba.mjs')",
-        "path.join(HERE, 'run-gpu3d-proba.sh')"
+        {
+          "wywolanie": "new URL(import.meta.url)",
+          "cel": "none",
+          "powod": "new URL(import.meta.url) only derives the module path; no file is read"
+        },
+        {
+          "wywolanie": "path.dirname(new URL(import.meta.url).pathname)",
+          "cel": "none",
+          "powod": "dirname of the module path (HERE) inside the test; no file is read"
+        },
+        {
+          "wywolanie": "path.join(HERE, '../../public/map3d/input.js')",
+          "cel": "src-tauri/frontend-v2/public/map3d/input.js",
+          "powod": "HERE/../../public/map3d/input.js: a file inside frontend-v2 (exists)"
+        },
+        {
+          "wywolanie": "path.join(HERE, 'run-gpu3d-proba.mjs')",
+          "cel": "src-tauri/frontend-v2/tools/native-harness/run-gpu3d-proba.mjs",
+          "powod": "HERE/run-gpu3d-proba.mjs: a file of the native harness (exists)"
+        },
+        {
+          "wywolanie": "path.join(HERE, 'run-gpu3d-proba.sh')",
+          "cel": "src-tauri/frontend-v2/tools/native-harness/run-gpu3d-proba.sh",
+          "powod": "HERE/run-gpu3d-proba.sh: a file of the native harness (exists)"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/verify-pin-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(f.path, root)"
+        {
+          "wywolanie": "new URL(f.path, root)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "root = new URL('../') is frontend-v2; f.path is a src/ path from pin-manifest.json"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/verify-port-completeness.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(dir, e)",
-        "join(rootDir, 'src')",
-        "join(toolsDir, f)"
+        {
+          "wywolanie": "join(dir, e)",
+          "cel": "src-tauri/frontend-v2/src",
+          "powod": "collectSrc walk from join(rootDir, 'src'), rootDir = frontend-v2 (ROOT); callers use the default"
+        },
+        {
+          "wywolanie": "join(toolsDir, f)",
+          "cel": "src-tauri/frontend-v2/tools",
+          "powod": "toolsDir default is join(ROOT, 'tools'): frontend-v2/tools"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/verify-repin-r4-exclusions.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(rootDir, 'tools', file)",
-        "join(ROOT, f.path)"
+        {
+          "wywolanie": "join(ROOT, f.path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "rootDir default ROOT = frontend-v2; locateSection and webSource are called with the default (L300, L304)"
+        },
+        {
+          "wywolanie": "join(rootDir, 'tools', file)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "ROOT/f.path: f.path is a src/ path inside frontend-v2 (repin-r4-exclusions.json)"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/verify-repin-ui2-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(ROOT, p)",
-        "join(ROOT, f.path)",
-        "join(webDir, srcPath)",
-        "new URL(name, portsDir)",
-        "join(webDir, f.src)",
-        "join(webDir, f.src)",
-        "join(ROOT, 'src/ui', f.src.slice('gra/src/ui/'.length))",
-        "join(ROOT, f.path)",
-        "join(webDir, srcPath)",
-        "join(ROOT, f.path)",
-        "join(webDir, srcPath)",
-        "join(webDir, 'gra/src/ui/cityPanel.ts')",
-        "join(kWebDir, rel)",
-        "join(kWebDir, rel)",
-        "join(ROOT, f.path)"
+        {
+          "wywolanie": "join(ROOT, 'src/ui', f.src.slice('gra/src/ui/'.length))",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "ROOT/src/ui: ROOT is frontend-v2, the suffix is a file name from the manifest"
+        },
+        {
+          "wywolanie": "join(ROOT, f.path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "ROOT/p: p is a src/ path from the pin manifest, inside frontend-v2"
+        },
+        {
+          "wywolanie": "join(ROOT, p)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "ROOT/p: p is a src/ path from the pin manifest, inside frontend-v2"
+        },
+        {
+          "wywolanie": "join(kWebDir, rel)",
+          "cel": "pin",
+          "powod": "kWebDir is --k-web-dir or a git archive copy of the web revision; CI passes none, so the git path is used"
+        },
+        {
+          "wywolanie": "join(webDir, 'gra/src/ui/cityPanel.ts')",
+          "cel": "pin",
+          "powod": "webDir is the --web-dir copy of the web revision; CI passes no --web-dir, so the call is not reached"
+        },
+        {
+          "wywolanie": "join(webDir, f.src)",
+          "cel": "pin",
+          "powod": "webDir is the --web-dir copy of the web revision; CI passes no --web-dir, so the call is not reached"
+        },
+        {
+          "wywolanie": "join(webDir, srcPath)",
+          "cel": "pin",
+          "powod": "webDir is the --web-dir copy of the web revision; CI passes no --web-dir, so the call is not reached"
+        },
+        {
+          "wywolanie": "new URL(name, portsDir)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "portsDir = new URL('./repin-ui2-overlay-ports/') (L103): frontend-v2/tools overlay ports"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/verify-repin-ui3-copies.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "new URL(n, pdir)",
-        "new URL(n, import.meta.url)",
-        "join(webDir, rel)",
-        "join(webDir, rel)",
-        "join(ROOT, f.path)",
-        "join(ROOT, f.path)",
-        "join(ROOT, f.path)",
-        "join(ROOT, a.path)",
-        "join(ROOT, a.path)",
-        "join(ROOT, f.path)",
-        "join(ROOT, ke.path)",
-        "join(ROOT, f.path)",
-        "join(ROOT, f.path)",
-        "join(ROOT, f.path)"
+        {
+          "wywolanie": "join(ROOT, a.path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "ROOT/a.path: a.path is a src/ path from the repin manifests, inside frontend-v2"
+        },
+        {
+          "wywolanie": "join(ROOT, f.path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "ROOT/f.path: f.path is a src/ path from the repin manifests, inside frontend-v2"
+        },
+        {
+          "wywolanie": "join(ROOT, ke.path)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "ROOT/ke.path: ke.path is a src/ path from the repin manifests, inside frontend-v2"
+        },
+        {
+          "wywolanie": "join(webDir, rel)",
+          "cel": "pin",
+          "powod": "webDir is the --web-dir copy of the web revision; CI passes no --web-dir, so the git path is used"
+        },
+        {
+          "wywolanie": "new URL(n, import.meta.url)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "import.meta.url is frontend-v2/tools: pin-manifest and repin-ui2 JSON files next to the script"
+        },
+        {
+          "wywolanie": "new URL(n, pdir)",
+          "cel": "src-tauri/frontend-v2",
+          "powod": "pdir = new URL('./repin-ui2-overlay-ports/') (L65): frontend-v2/tools overlay ports"
+        }
       ]
     },
     {
       "file": "src-tauri/frontend-v2/tools/verify-repin-ui3-copies.test.mjs",
-      "powod": "Scanner cannot evaluate these calls (function parameters, loop variables, CLI arguments, pin or copy directories); listed for review, not as proof that no read escapes paths.",
       "wywolania": [
-        "join(dir, 'web', rel)",
-        "dirname(out)",
-        "join(ctx.fe, 'tools', 'repin-ui3-manifest.json')",
-        "join(ctx.fe, rel)",
-        "join(ctx.dir, 'web')",
-        "join(ctx.dir, 'locales', 'pl', 'newgame.ftl')"
+        {
+          "wywolanie": "dirname(out)",
+          "cel": "tmp",
+          "powod": "out = join(dir, 'web', rel) (L44) with dir from mkdtemp: a temp copy written by this test"
+        },
+        {
+          "wywolanie": "join(ctx.dir, 'locales', 'pl', 'newgame.ftl')",
+          "cel": "tmp",
+          "powod": "ctx.dir is the mkdtemp directory of this test (L32): a synthetic locales tree written by the test"
+        },
+        {
+          "wywolanie": "join(ctx.dir, 'web')",
+          "cel": "tmp",
+          "powod": "ctx.dir is the mkdtemp directory of this test (L32): a synthetic web tree written by the test"
+        },
+        {
+          "wywolanie": "join(ctx.fe, 'tools', 'repin-ui3-manifest.json')",
+          "cel": "tmp",
+          "powod": "ctx.fe is join(dir, 'src-tauri', 'frontend-v2') in the mkdtemp directory (L33): synthetic manifest written by the test"
+        },
+        {
+          "wywolanie": "join(ctx.fe, rel)",
+          "cel": "tmp",
+          "powod": "ctx.fe is join(dir, 'src-tauri', 'frontend-v2') in the mkdtemp directory (L33): synthetic copy written by the test"
+        },
+        {
+          "wywolanie": "join(dir, 'web', rel)",
+          "cel": "tmp",
+          "powod": "dir is the mkdtemp directory of this test (L32): a synthetic web tree written by the test"
+        }
       ]
     }
   ]

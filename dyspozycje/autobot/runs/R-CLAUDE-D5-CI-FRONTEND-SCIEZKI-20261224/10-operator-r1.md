@@ -21,8 +21,8 @@ Odczyty spoza src-tauri/frontend-v2 wykryte w zamknięciu kroków CI i NIE obję
 - src-tauri/src/gpu3d/testdata, 12 plików: 10 JSON (arrival, battle-keys, city-attack, city-pick, key-layouts, map-click, map-keys, map-press, siege-end, state-event; czytane przez testy src/) oraz gen-key-layouts.cjs i gen-map3d-input.cjs (skaner widzi je przez wejście do katalogu z prefiksem dynamicznym). Już były w paths: ui-focus.json, main-keys.json, map3d-input.json.
 
 ## Pomiar PO (ten sam skaner, nowy workflow)
-Odczyty spoza frontend-v2 wykryte: 77 (w tym locales/** już objęte). Niepokryte: 0. Wywołania nierozstrzygnięte: 332 w 74 plikach, wszystkie z wpisem w exceptions (z powodem). Pliki zeskanowane: 449. Odniesienia do pinu gra/: 72 (nie są odczytami z dysku, patrz BLOKADY).
-Zamknięcie kroków (dynamiczny replay): pełna sekwencja kroków frontend-v2.yml bez npm ci, pobrania pinów i instalacji Playwright, na katalogu worktree, pod strace (openat/stat/access, z procesami potomnymi). Odczyty z dysku spoza frontend-v2 w replay: 7 dyspozycje, 7 rust-port/engine/data (+ view-model 2), 13 testdata, locales/**. Skaner statyczny obejmuje wszystkie te pliki; różnice: gen-*.cjs (skaner widzi je przez wejście do katalogu testdata, replay nie otwiera), a w replay wpisy katalogów-rodziców i sondy istnienia modułów (locales.ts itd.), które nie są odczytami plików.
+Odczyty spoza frontend-v2 wykryte: 88 (locales/** 45, src-tauri/src/gpu3d/testdata 15, .github/workflows 12 w tym frontend-v2.yml, rust-port/engine/data 7, dyspozycje 7, rust-port/view-model/src 2). Niepokryte: 0 (po korekcie r1: 11 plików .github/workflows dodano do paths, patrz Korekta r1). Wywołania nierozstrzygnięte: 332 wystąpień w 74 plikach; każde ma cel odczytu i powód (283 wpisy w exceptions, korekta r1). Pliki zeskanowane: 450. Odniesienia do pinu gra/: 65 (git show/archive/ls-tree/cat-file w tej samej linii; patrz BLOKADY).
+Zamknięcie kroków (dynamiczny replay): pełna sekwencja kroków frontend-v2.yml bez npm ci, pobrania pinów i instalacji Playwright, na katalogu worktree, pod strace (openat/stat/access, z procesami potomnymi). Odczyty z dysku spoza frontend-v2 w replay: 7 dyspozycje, 7 rust-port/engine/data (+ view-model 2), 13 testdata, locales/**. KOREKTA r1: pierwszy pomiar POMINĄŁ 11 plików .github/workflows/*.yml czytanych przez tools/check-dom-harness-ci.mjs (loadRepoInputs, readdirSync + readFileSync); wpisane do paths w korekcie. Skaner statyczny obejmuje wszystkie te pliki; różnice: gen-*.cjs (skaner widzi je przez wejście do katalogu testdata, replay nie otwiera), a w replay wpisy katalogów-rodziców i sondy istnienia modułów (locales.ts itd.), które nie są odczytami plików.
 
 ## Zakres dla paths (F1)
 Wybrano:
@@ -30,10 +30,14 @@ Wybrano:
 - rust-port/engine/data/** (katalog: kroki czytają 7 plików; katalog obejmuje też przyszłe odczyty; cena to wyłącznie skutek opisany niżej),
 - rust-port/view-model/src/diplo_list.rs i turn_events.rs (pojedyncze pliki),
 - 7 plików dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-*/ (pojedyncze pliki; katalogu dyspozycji nie obejmowano, bo zmienia się często),
+- .github/workflows/{actionlint,bridge-contract,cargo-locked,code-language,msrv,rust-engine,rust-lint,rust-renderer,tauri-gpu3d,tauri-windows-check,tauri-windows}.yml (korekta r1: pominięte w pierwszym pomiarze; pliki odczytywane przez loadRepoInputs).
 - .github/workflows/frontend-v2.yml oraz src-tauri/frontend-v2/** (jak dotąd).
-paths push i pull_request są identyczne (14 wpisów); sprawdza to test.
+paths push i pull_request są identyczne (25 wpisów po korekcie r1; 14 przed nią); sprawdza to test.
 
-Skutek (liczba uruchomień): z ostatnich 100 commitów wip (origin/rust-port-wip/civ3-claude-20261220): stary zestaw uruchamiał workflow w 6 commitach; nowe ścieżki dodają 0 dodatkowych uruchomień (żaden z tych 100 commitów nie dotyka rust-port/engine/data/, src-tauri/src/gpu3d/testdata/, dyspozycje ani diplo_list.rs/turn_events.rs).
+Skutek (liczba uruchomień), korekta r1; ostatnie 100 commitów wip (origin/rust-port-wip/civ3-claude-20261220), policzone skryptem na tych commitach:
+  - metoda A (100 ostatnich commitów bez merge, diff względem rodzica): stary zestaw uruchamia workflow w 8 commitach (poprzednie "6" nie odtwarza się); paths r1 (14 wpisów) w 8 i 0 dodatkowych; paths po korekcie (25 wpisów, z 11 plikami workflow) w 9, czyli 1 dodatkowe (98d20563ef8c, .github/workflows/rust-renderer.yml).
+  - metoda B (100 ostatnich commitów first-parent, merge względem pierwszego rodzica): stary zestaw w 67; paths r1 w 67 i 0 dodatkowych; paths po korekcie w 72, czyli 5 dodatkowych (koszt CI wynikający z objęcia plików workflow; decyzja właściciela co do zakresu).
+  - paths r1 nie dotykają ani rust-port/engine/data/, ani testdata, ani dyspozycji w tych commitach; wniosek "0 dodatkowych" dotyczy wyłącznie paths r1.
 
 ## Strażnik (F2, F4)
 - tools/check-frontend-ci-paths.mjs: statyczne zamknięcie od korzeni CI (wszystkie *.test.mjs w src/ i tools/, skrypty npm z `run:` i ich `npm run`, wejścia tsconfig, pliki wskazane przez skrypty i manifesty JSON). Odczyty: literały ścieżek względnych i z korzenia repo, wartości join/resolve/dirname/fileURLToPath/new URL liczone ze stałych (ROOT, REPO, `import.meta.url`, `const` w pliku; funkcje z node:path/node:url, nie Array#join ani Promise.resolve), prefiksy szablonów `dir/${x}` jako odczyt katalogu, katalog jako odczyt wszystkich plików w nim (poza przodkami frontendu). Katalog tymczasowy (tmpdir/mkdtemp) nie jest odczytem repo. gra/ jest traktowane jak pin (czytany przez git show/git archive).
@@ -64,9 +68,9 @@ Skutek (liczba uruchomień): z ostatnich 100 commitów wip (origin/rust-port-wip
 - F6: przebieg CI po pushu przez dział: NIE WYKONANO. Nie jest to powód DECISION_REQUIRED.
 
 ## BLOKADY / ograniczenia (jawnie)
-1. Skaner jest heurystyczny. 332 wywołania (74 pliki) nie są rozstrzygane statycznie (parametry funkcji, zmienne pętli, argumenty CLI, katalogi kopii i pinu); są przyjęte jako wyjątki z powodem do przeglądu. Wpis w exceptions nie jest dowodem, że odczyt nie wychodzi poza paths. Zmiana takiego wywołania czerwieni test (dopasowanie wywołań w pliku), więc wymusza przegląd.
+1. Skaner jest heurystyczny. 332 wystąpienia wywołań (74 pliki) nie są rozstrzygane statycznie (parametry funkcji bez wartości, zmienne pętli, argumenty CLI, katalogi kopii i pinu). Korekta r1: każde ma wpis w exceptions z celem odczytu (cel) i powodem; cel jest sprawdzany względem paths (plik musi istnieć i być objęty paths; katalog - każdy plik w nim; gra/ zawsze czerwień). Sam cel nie jest dowodzony statycznie: to deklaracja z przeglądu kodu, a wartości pin/tmp/outside/none to znaczniki (tmp: katalog tymczasowy; pin: katalog z git archive/show; outside: poza repozytorium; none: nie czyta pliku).
 2. Literały ścieżek są liczone jako odczyty, jeśli istnieją na dysku. Może to przeszacować (ciąg w danych testu, który wygląda jak ścieżka). Błąd w tym kierunku daje czerwień (nadmiarowy odczyt, trzeba dopisać paths lub wyjątek), nie zieloną bramkę.
-3. gra/ jest pinem: odczyty przez git show/git archive nie są liczone (72 odniesienia). Odczyt gra/ z dysku nie zostałby wykryty jako odczyt; obecny kod takiego nie ma (replay nie pokazał żadnego).
+3. gra/ jest pinem (korekta r1): odniesienie do gra/ jest pinem tylko w wywołaniu git show/archive/ls-tree/cat-file w tej samej linii (isGitCall); każdy inny odczyt gra/ z dysku jest czerwienią (odczyt, nie pin). Literały gra/ w zwykłym tekście nie są odczytami; ścieżka zbudowana z nich jest wywołaniem (wykrytym albo wpisanym w exceptions z celem).
 4. Argumenty CLI podawane z zewnątrz (np. --wybrane) nie są analizowane; w CI są stałe lub pochodzą z manifestów FE.
 5. Zmiana tego, co czyta CI, wymaga aktualizacji paths (i wyjątków) w tym samym PR; test to wymusza, ale nie zmienia zachowania workflow.
 6. Konflikt atrybucji: dispatch żądał trailera "Co-Authored-By: Claude <noreply@anthropic.com>"; zastosowano atrybucję z kontekstu sesji (Claude Haiku 5.5), zgodnie z zasadą systemową. Drugi trailer (Claude-Session) jak w dispatchu.
@@ -78,3 +82,7 @@ Skutek (liczba uruchomień): z ostatnich 100 commitów wip (origin/rust-port-wip
 Evaluator (11-evaluator-r1.md) na commicie c48938ad8 i raporcie; następnie Obrona/Final Control. Integracja, merge, PR i push: wyłącznie po osobnej autoryzacji (dispatch: bez merge, PR, parity-v2, deployu).
 
 DEPLOY/PUSH: NIE WYKONANO
+
+## Korekta r1 (Obrona)
+
+Zmiany względem tej rundy: (1) 11 plików .github/workflows/*.yml w paths obu wyzwalaczy i w mapie bramek (pkt 1 oceny); (2) domyślne wartości parametrów wiązane w skanerze (pkt 2); (3) wyjątki per wywołanie z celem odczytu, sprawdzanym względem paths (pkt 3); (4) ta korekta pomiaru (pkt 4); (5) liczby uruchomień z podaną metodą (pkt 6). Szczegóły i odpowiedzi na zarzuty: 12-obrona-r1.md.

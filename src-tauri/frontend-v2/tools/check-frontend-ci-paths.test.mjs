@@ -1,11 +1,11 @@
 // Tests for the frontend-v2.yml paths guard (tools/check-frontend-ci-paths.mjs). Run: node --test tools/check-frontend-ci-paths.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
-  checkCiPaths, globToRegExp, loadRepoInputs, parseArgs, parseTriggerPaths, runCheck, stringLiterals,
+  checkCiPaths, globToRegExp, isGitCall, loadRepoInputs, parseArgs, parseTriggerPaths, runCheck, stringLiterals,
 } from './check-frontend-ci-paths.mjs';
 
 const WORKFLOW_PATH = '.github/workflows/frontend-v2.yml';
@@ -159,8 +159,11 @@ test('fixture: an unresolved path call fails unless it is listed with a reason; 
       exceptions: {
         unresolved: [{
           file: 'src-tauri/frontend-v2/src/u.test.mjs',
-          powod: 'Fixture: dir and name are function parameters, so the scanner cannot know them.',
-          wywolania: ['join(dir, n)'],
+          wywolania: [{
+            wywolanie: 'join(dir, n)',
+            cel: 'src-tauri/frontend-v2/src',
+            powod: 'Fixture: dir and name are function parameters, so the scanner cannot know them.',
+          }],
         }],
       },
     });
@@ -168,7 +171,7 @@ test('fixture: an unresolved path call fails unless it is listed with a reason; 
       assert.deepEqual(runCheck(listed.inputs).errors, []);
       const stale = fixtureRepo(files, {
         workflowText: workflowWith(['src-tauri/frontend-v2/**', 'docs/z.md']),
-        exceptions: { unresolved: [{ file: 'src-tauri/frontend-v2/src/u.test.mjs', powod: 'Fixture: a call that no longer exists in the file.', wywolania: ['join(gone, n)'] }] },
+        exceptions: { unresolved: [{ file: 'src-tauri/frontend-v2/src/u.test.mjs', wywolania: [{ wywolanie: 'join(gone, n)', cel: 'src-tauri/frontend-v2/src', powod: 'Fixture: a call that no longer exists in the file.' }] }] },
       });
       try {
         const sr = runCheck(stale.inputs);
@@ -222,4 +225,151 @@ test('fixture: push and pull_request differing in the fixture workflow is red', 
   try {
     assert.ok(runCheck(inputs).errors.some((e) => e.includes('differ')));
   } finally { cleanup(); }
+});
+
+/** A one-call fixture: the unresolved call `join(dir, n)` in a test file, with the given exception entry. */
+function unresolvedFixture(entry, extraFiles = {}) {
+  const files = {
+    'src-tauri/frontend-v2/src/u.test.mjs': "import { join } from 'node:path';\nfunction f(dir, n) { return join(dir, n); }\nf('x', 'y');\n",
+    'docs/z.md': 'doc',
+    ...extraFiles,
+  };
+  return fixtureRepo(files, {
+    workflowText: workflowWith(['src-tauri/frontend-v2/**']),
+    exceptions: { unresolved: entry ? [{ file: 'src-tauri/frontend-v2/src/u.test.mjs', wywolania: [entry] }] : [] },
+  });
+}
+
+const REASON = 'Fixture: dir and n are parameters, the read target is named in cel.';
+
+test('exception: a read target outside the paths is red even when the call is listed', () => {
+  const { inputs, cleanup } = unresolvedFixture({ wywolanie: 'join(dir, n)', cel: 'docs', powod: REASON });
+  try {
+    const r = runCheck(inputs);
+    assert.ok(r.errors.some((e) => e.includes('join(dir, n) -> docs') && e.includes('docs/z.md is outside paths')), r.errors.join('\n'));
+  } finally { cleanup(); }
+});
+
+test('exception: a read target that is a directory in paths is green; a missing target is stale-red', () => {
+  const ok = unresolvedFixture({ wywolanie: 'join(dir, n)', cel: 'src-tauri/frontend-v2/src', powod: REASON });
+  try {
+    assert.ok(!runCheck(ok.inputs).errors.some((e) => e.includes('outside paths')), 'a target inside paths must not be red');
+  } finally { ok.cleanup(); }
+  const missing = unresolvedFixture({ wywolanie: 'join(dir, n)', cel: 'src-tauri/frontend-v2/no-such-dir', powod: REASON });
+  try {
+    assert.ok(runCheck(missing.inputs).errors.some((e) => e.includes('does not exist')));
+  } finally { missing.cleanup(); }
+});
+
+test('exception: every read target of a call is checked (a list with one target outside the paths is red)', () => {
+  const { inputs, cleanup } = unresolvedFixture({ wywolanie: 'join(dir, n)', cel: ['src-tauri/frontend-v2/src', 'docs'], powod: REASON });
+  try {
+    assert.ok(runCheck(inputs).errors.some((e) => e.includes('docs/z.md is outside paths')));
+  } finally { cleanup(); }
+});
+
+test('exception: a target under gra/ is never accepted, and a marker is accepted without a path', () => {
+  const gra = unresolvedFixture({ wywolanie: 'join(dir, n)', cel: 'gra/src', powod: REASON }, { 'gra/src/a.ts': 'x' });
+  try {
+    assert.ok(runCheck(gra.inputs).errors.some((e) => e.includes('gra/ is read through git show/archive only')));
+  } finally { gra.cleanup(); }
+  const tmp = unresolvedFixture({ wywolanie: 'join(dir, n)', cel: 'tmp', powod: REASON });
+  try {
+    assert.ok(!runCheck(tmp.inputs).errors.some((e) => e.includes('join(dir, n)')), runCheck(tmp.inputs).errors.join('\n'));
+  } finally { tmp.cleanup(); }
+});
+
+test('exception: an entry without a reason or without a read target is red', () => {
+  const noReason = unresolvedFixture({ wywolanie: 'join(dir, n)', cel: 'tmp', powod: 'short' });
+  try {
+    assert.ok(runCheck(noReason.inputs).errors.some((e) => e.includes('exception without a reason')));
+  } finally { noReason.cleanup(); }
+  const noCel = unresolvedFixture({ wywolanie: 'join(dir, n)', powod: REASON });
+  try {
+    assert.ok(runCheck(noCel.inputs).errors.some((e) => e.includes('exception without a read target')));
+  } finally { noCel.cleanup(); }
+});
+
+test('objection 2: a function parameter with a default is resolved; a read of a directory outside the paths is red', () => {
+  const files = {
+    'src-tauri/frontend-v2/tools/d.test.mjs': [
+      "import { readdirSync } from 'node:fs';",
+      "import { join } from 'node:path';",
+      "import { fileURLToPath } from 'node:url';",
+      "export function listDocs(dir = fileURLToPath(new URL('../../../docs', import.meta.url))) {",
+      "  return readdirSync(join(dir, 'sub'));",
+      '}',
+    ].join('\n'),
+    'docs/sub/a.md': 'doc',
+  };
+  const red = fixtureRepo(files, { workflowText: workflowWith(['src-tauri/frontend-v2/**']) });
+  try {
+    const r = runCheck(red.inputs);
+    assert.equal(r.scan.unresolved.length, 0, 'the default value must bind the parameter');
+    assert.ok(r.errors.some((e) => e.includes('docs/sub/a.md')), r.errors.join('\n'));
+  } finally { red.cleanup(); }
+  const green = fixtureRepo(files, { workflowText: workflowWith(['src-tauri/frontend-v2/**', 'docs/**']) });
+  try {
+    assert.deepEqual(runCheck(green.inputs).errors, []);
+  } finally { green.cleanup(); }
+});
+
+test('objection 2: a parameter without a default is unknown, even when a constant of the same name exists', () => {
+  const { inputs, cleanup } = fixtureRepo({
+    'src-tauri/frontend-v2/tools/e.test.mjs': [
+      "import { join } from 'node:path';",
+      "import { fileURLToPath } from 'node:url';",
+      "const dir = fileURLToPath(new URL('../', import.meta.url));",
+      'export function f(dir) { return join(dir, \'x\'); }',
+      'export const g = join(dir, \'y\');',
+    ].join('\n'),
+  }, { workflowText: workflowWith(['src-tauri/frontend-v2/**']) });
+  try {
+    const r = runCheck(inputs);
+    assert.ok(r.scan.unresolved.some((u) => u.call === "join(dir, 'x')"), 'the parameter must not take the constant value');
+  } finally { cleanup(); }
+});
+
+test('objection 5: a gra/ path read from disk is a read (red); the same path named in a git show/archive call is a pin', () => {
+  const disk = fixtureRepo({
+    'src-tauri/frontend-v2/tools/g.test.mjs': "import { readFileSync } from 'node:fs';\nimport { join } from 'node:path';\nimport { fileURLToPath } from 'node:url';\nconst REPO = fileURLToPath(new URL('../../..', import.meta.url));\nreadFileSync(join(REPO, 'gra/src/a.ts'));\n",
+    'gra/src/a.ts': 'x',
+  }, { workflowText: workflowWith(['src-tauri/frontend-v2/**']) });
+  try {
+    assert.ok(runCheck(disk.inputs).errors.some((e) => e.includes('read outside the paths') && e.includes('gra/src/a.ts')));
+  } finally { disk.cleanup(); }
+  const git = fixtureRepo({
+    'src-tauri/frontend-v2/tools/h.test.mjs': "import { execFileSync } from 'node:child_process';\nimport { readFileSync } from 'node:fs';\nimport { fileURLToPath } from 'node:url';\nexecFileSync('git', ['show', 'abc:gra/src/a.ts']);\nreadFileSync(new URL('../../../docs/y.md', import.meta.url));\n",
+    'gra/src/a.ts': 'x',
+    'docs/y.md': 'doc',
+  }, { workflowText: workflowWith(['src-tauri/frontend-v2/**', 'docs/y.md']) });
+  try {
+    const r = runCheck(git.inputs);
+    assert.deepEqual(r.errors, []);
+    assert.equal(r.scan.reads.has('gra/src/a.ts'), false, 'the git show argument names the pin, it is not a disk read');
+  } finally { git.cleanup(); }
+});
+
+test('isGitCall: show, archive, ls-tree and cat-file on the same line name a pin; grep, a plain read and a neighbouring line do not', () => {
+  const lines = ["execFileSync('git', ['show', 'x:gra/a.ts'])", "readFileSync(join(root, 'gra/a.ts'))", "git grep gra/a.ts", "git -C d archive rev gra/src"];
+  assert.equal(isGitCall(lines, 1), true);
+  assert.equal(isGitCall(lines, 2), false, 'a disk read right below a git line is not a pin');
+  assert.equal(isGitCall(lines, 3), false, 'git grep reads the working tree');
+  assert.equal(isGitCall(lines, 4), true);
+});
+
+test('mutation (objection 1): removing msrv.yml from the paths of the workflow makes the guard red', () => {
+  const inputs = loadRepoInputs();
+  const real = readFileSync(path.join(inputs.repoRoot, WORKFLOW_PATH), 'utf8');
+  const mutated = real.split('\n').filter((l) => !l.includes('.github/workflows/msrv.yml')).join('\n');
+  assert.notEqual(mutated, real);
+  const result = runCheck(inputs, { workflowText: mutated });
+  assert.ok(result.errors.some((e) => e.includes('.github/workflows/msrv.yml')), result.errors.join('\n'));
+});
+
+test('real repo: the paths of the workflow include every workflow file the guard reads (objection 1)', () => {
+  const inputs = loadRepoInputs();
+  const triggers = parseTriggerPaths(readFileSync(path.join(inputs.repoRoot, WORKFLOW_PATH), 'utf8'));
+  const files = readdirSync(path.join(inputs.repoRoot, '.github', 'workflows')).filter((n) => n.endsWith('.yml'));
+  for (const f of files) assert.ok(triggers.push.includes(`.github/workflows/${f}`), `${f} is not in paths`);
 });
