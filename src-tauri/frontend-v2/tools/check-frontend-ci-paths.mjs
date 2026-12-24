@@ -108,7 +108,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const feDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const repoRoot = path.resolve(feDir, '..', '..');
   if (!existsSync(logPath)) {
-    console.error(`check-frontend-ci-paths: probe log missing, the probe steps did not run: ${logPath}`);
+    console.error(`check-frontend-ci-paths: probe log missing, the read log step did not run (an earlier step of this job failed or was skipped, e.g. npm ci): ${logPath}`);
     process.exit(1);
   }
   const result = checkWorkflow(readFileSync(path.join(repoRoot, WORKFLOW), 'utf8'), readFileSync(logPath, 'utf8'), { feDir, repoRoot });

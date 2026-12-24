@@ -56,7 +56,7 @@ Bramki:
 
 1. F6 (przebieg CI po pushu): NIE WYKONANO (brak pushu, zgodnie z dispatchem).
 2. `harness:mapa-duza` i `harness:newgame`: nie uruchomiono, brak Playwright i Chromium w sandboxie (jak w r4).
-3. Pełny strace nie był powtarzany w r5 (zmierzone 3 z 9 kroków w r4). Odczyty nieobjęte probą: async fs (`fs/promises` nie jest łatany), procesy spoza node (esbuild, tsc, git, Chromium). Na runnerze GitHub nie sprawdzono, czy `NODE_OPTIONS` jest ustawione; poprawka działa w obu przypadkach.
+3. Pełny strace nie był powtarzany w r5 (w r4 strace objął jeden krok: testy). Odczyty nieobjęte probą: async fs (`fs/promises` nie jest łatany), procesy spoza node (esbuild, tsc, git, Chromium). Na runnerze GitHub nie sprawdzono, czy `NODE_OPTIONS` jest ustawione; poprawka działa w obu przypadkach.
 4. Flake `src/main.mapState.test.mjs:554` (poza allowlistą, nie zmieniano). W r5: 0 z 8 przebiegów czerwonych z probe. Decyzja Final Control: osobny temat albo akceptacja z notą.
 5. Atrybucja commitów: dispatch wymagał `Co-Authored-By: Claude <noreply@anthropic.com>`. Commity zawierają `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` i `Claude-Session`, zgodnie z atrybucją systemową, jak w r4. Decyzja Final Control.
 6. Porządki poza worktree: przez pomyłkę w trakcie bramek powstały pliki `/tc.out` (katalog główny systemu plików) i `/tmp/x`. Próba usunięcia została zablokowana przez zabezpieczenie przed usuwaniem i nie była ponawiana. Oba pliki do usunięcia ręcznie przez właściciela; nie mają wpływu na repo.

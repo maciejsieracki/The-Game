@@ -1,8 +1,12 @@
 name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
 
 "on":
-# paths: every repository file outside src-tauri/frontend-v2 that a step of this job reads while it runs (measured by the
-# read probe, tools/check-frontend-ci-paths.probe.mjs; checked by tools/check-frontend-ci-paths.mjs in the last step).
+# paths: every repository file outside src-tauri/frontend-v2 that a node step of this job reads while it runs (measured by the
+# read probe, src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs; checked by
+# src-tauri/frontend-v2/tools/check-frontend-ci-paths.mjs in the last step).
+# Known limits: the probe sees only the sync node:fs functions it patches. It does not see non-node processes (esbuild, tsc, git,
+# Chromium), async fs, or fs functions it does not patch (copyFileSync, realpathSync, opendirSync, readlinkSync). The Playwright
+# browser steps are not measured. Reads of that kind are not checked by the guard: keep paths in sync with them by review.
 # Keep pull_request and push identical. Directory entries are used where a step reads the whole directory.
 # gra/**: gra/data/ui-params.json is read from disk in the node steps (src/cityPanel.fixture.mjs, used by the tests cityPick,
 # main.cityPanel and main.mapState). gra/src does not appear in the probe log of the measured node steps; the browser steps
@@ -124,6 +128,7 @@ jobs:
           echo "Testy: ${#files[@]} plikow"
           node --test "${files[@]}"
 
+      # Bramki statyczne: import-guard, kopie pinow, manifesty repin i wyjatki r4 (wymagaja pinow z kroku wyzej).
       - name: Bramki statyczne (npm run check)
         run: npm run check
 
