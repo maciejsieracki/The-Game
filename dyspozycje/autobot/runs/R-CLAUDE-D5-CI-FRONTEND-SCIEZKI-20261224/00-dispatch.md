@@ -1,0 +1,42 @@
+# 00-dispatch — R-CLAUDE-D5-CI-FRONTEND-SCIEZKI-20261224
+
+TEMAT: R-CLAUDE-D5-CI-FRONTEND-SCIEZKI-20261224 (niezmienne przez wszystkie rundy)
+RUNDA: 1/5
+DATA: 2026-12-24
+DOMAIN: INFRA
+ŚCIEŻKA: A (Workflow; zgoda właściciela wpisana w sesji D5)
+MODEL + EFFORT: Operator, Evaluator, Obrona, Final Control — haiku/high (rejestr, sekcja D5)
+BAZA: 290eb9f81f8dd05726f400e9658993d28d95ec73
+IZOLACJA: worktree /tmp/claude-0/s/978716030049/scratchpad/wt-frontend-sciezki, gałąź claude-wip/d5-frontend-sciezki
+
+## WYZWALACZ
+Rejestr D5 poz. 69 (zgłoszenie D2). `paths` w .github/workflows/frontend-v2.yml wymienia 3 pliki z src-tauri/src/gpu3d/testdata/ i 2 z rust-port/engine/data, a testy, harnessy i `npm run check` frontendu czytają więcej plików spoza src-tauri/frontend-v2 (state-event, map-press, city-attack, siege-end, units.json i inne). Zmiana takiego pliku nie uruchamia testów, które go sprawdzają.
+
+## NAJPIERW — pomiar
+Lista wszystkich plików repo spoza src-tauri/frontend-v2/ czytanych w krokach workflow frontend-v2.yml: testy node, `npm run check`, typecheck, harnessy, skrypty w tools/. Zbierz ją dwiema metodami: (a) statycznie ze ścieżek i importów w źródłach, (b) w czasie działania (np. NODE_OPTIONS z przechwyceniem fs albo strace), i porównaj wyniki. Tabela: plik, kto czyta, czy dziś jest w `paths`. Odczyty przez `git show <pin>:` nie liczą się (pin jest niezmienny).
+
+## GOAL
+Zmiana każdego pliku, który czytają kroki frontend-v2.yml, uruchamia ten workflow, a test pilnuje tego na przyszłość.
+
+## KRYTERIA KOŃCA (binarne)
+- F1: `paths` dla push i pull_request są identyczne i obejmują każdy plik z listy; katalog src-tauri/src/gpu3d/testdata/** w całości. Dla rust-port/engine/data wybierz katalog albo pojedyncze pliki; powód i skutek dla liczby uruchomień (ile z ostatnich 100 commitów wip dodatkowo uruchomiłoby workflow) podaj w raporcie.
+- F2: test, który czerwieni się, gdy kod uruchamiany w tym workflow czyta plik spoza `paths`. Wykrywa ścieżki budowane typowymi sposobami używanymi w repo (join, resolve, new URL, stałe z ROOT/REPO). Ścieżka, której test nie potrafi rozstrzygnąć, ma czerwienić albo mieć jawny wpis z powodem; nie wolno jej po cichu pominąć.
+- F3: mutacje: usunięcie testdata z `paths` czerwieni; dodanie w teście frontendu odczytu nowego pliku spoza `paths` czerwieni; różnica między push i pull_request czerwieni.
+- F4: test działa w CI w kroku, który już uruchamia podobne strażniki, bez pobierania dodatkowych rzeczy; sam strażnik i jego plik wyjątków też są w `paths` workflow, który go uruchamia.
+- F5: tools/bramki-przed-push.map.json i jego test zgodne ze zmienionym workflow: lokalne bramki dobierają się dla nowych ścieżek tak jak CI.
+- F6: przebieg CI po pushu przez dział; agenci wpisują NIE WYKONANO; to nie jest powód DECISION_REQUIRED.
+
+## REGUŁA PRZECIW SAMOOSZUKIWANIU
+Lista z F1 pochodzi z pomiaru, nie z pamięci. Test, który nic nie czyta albo znajduje zero ścieżek, musi czerwienić (podaj liczbę znalezionych odczytów w wyjściu, bez przypinania jej w asercji).
+
+## ALLOWLISTA
+.github/workflows/frontend-v2.yml (tylko `paths` i krok uruchamiający nowy test), nowy test i ewentualna lista wyjątków w tools/ albo src-tauri/frontend-v2/tools/, .github/workflows/actionlint.yml (tylko gdy tam działa strażnik), tools/bramki-przed-push.map.json i tools/bramki-przed-push.test.mjs, raporty w runs/<ID>/. Bez zmian w kodzie gry, istniejących testach frontendu, krokach instalacji Playwright (poz. 52), pinach weba (poz. 53) i gra/.
+
+## BRAMKI
+node --test nowego testu i tools/bramki-przed-push.test.mjs, actionlint, tools/cargo-locked-check.mjs, git diff --check, tools/i18n/check-new-code-en.mjs, `npm run typecheck` i `npm run check` we frontend-v2 (npm ci dozwolone). Kod i komentarze po angielsku. Trailery: Co-Authored-By: Claude <noreply@anthropic.com> i Claude-Session z argumentów. Raporty jako .md w runs/<ID>/ (10-operator-r1.md, 11-evaluator-r1.md, 12-obrona-r1.md, 13-final-control-r1.md).
+
+## PROCEDURA NAPRAWCZA PRZY FAIL
+Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LIMIT-5-EXCEEDED.
+
+## GRANICE
+R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
