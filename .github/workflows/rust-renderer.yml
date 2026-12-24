@@ -243,6 +243,10 @@ jobs:
       # R-CLAUDE-R3D-D1-CLAY-ROI-20261223): 0.30 / 0.9889, worst ROI SSIM
       # 0.9781; each object left out alone fails (its lowest ROI
       # SSIM 0.2778-0.5910).
+      # token_signs, general_ring and general_ring_far
+      # (R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223): 0.73-0.78 / 0.9863-0.9885,
+      # worst ROI SSIM 0.9204 commander:311 of general_ring; a missing or wrong
+      # sign fails (README, "Token signs and the general's band").
       - name: Web compare at quality high (MSAA, llvmpipe reference, 46 scenes)
         if: success() || failure()
         env:

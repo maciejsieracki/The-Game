@@ -288,6 +288,8 @@ fn check_flat_quad(b: &MeshBatch, order: i32) {
         }
     );
     assert_eq!((b.colors[0], b.render_order), ([1.0; 3], order));
+    // Sort point of three `projectObject`: the bounding sphere centre.
+    assert_eq!(b.sort_center, Some([0.0; 3]));
     // PlaneGeometry(1, 1) with the whole canvas on it.
     assert_eq!(
         b.positions,
@@ -598,6 +600,9 @@ fn general_band_is_drawn_around_seven_hexes() {
                 }
             );
             assert_eq!((b.render_order, b.texture.is_none()), (13, true));
+            // Sort point (`projectObject`): the band is symmetric around the hex.
+            let c = b.sort_center.expect("bounding sphere centre");
+            assert!(c.iter().all(|v| v.abs() < 1e-6), "sort point {c:?}");
             assert!(!casts_shadow(b) && !receives_shadow(b) && receives_fog(b));
             let m = b.matrices[0].map(f64::from);
             // axialToWorld, HEX_R = 1.

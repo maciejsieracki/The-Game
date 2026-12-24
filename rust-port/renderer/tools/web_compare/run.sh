@@ -24,23 +24,27 @@
 #      the labels starting with <prefix>, e.g. `stack:`, left out of the Rust
 #      frame only, so their ROI must fail).
 #      WEB_COMPARE_DROP_LABEL also works in token_signs / general_ring*
-#      (`stars:`, `commander:`, `barracks:`, `forge:`, `owner:`, `general:`).
+#      (`stars:`, `commander:`, `barracks:`, `forge:`, `owner:`, `general:`;
+#      `stars:` has ROIs in token_signs only).
 #      WEB_COMPARE_WRONG_SIGNS=1 (negative test of these scenes: wrong levels,
-#      medallions and band in the Rust frame, so their ROI must fail).
+#      medallions and band in the Rust frame, so their ROI must fail; every
+#      transparent object keeps its place, so the draw order is still checked
+#      in full, see below).
 #      WEB_COMPARE_DROP_COAST=<layer> (negative test of `coast` / `shore`: the
 #      coast layer waterPool / waterEdge / waterLagoon / waterTongue /
 #      landSand left out of the Rust frame only, so its ROI must fail).
 #      WEB_COMPARE_NO_RIVERS=1 (negative test of `rivers`: no river in the
 #      Rust frame, so the ribbon ROIs must fail).
 #      The negative tests above (and WEB_COMPARE_WRONG_CLOUDS=1), except
-#      WEB_COMPARE_DROP_INDEX and WEB_COMPARE_DROP_COAST (opaque objects, not
-#      in the draw order), set `webOnlyAllowed` in scene.json: a web object
-#      missing in Rust is then left to the ROIs; in any other run it fails the
-#      scene (`checkDrawOrder`).
+#      WEB_COMPARE_WRONG_SIGNS and, as their objects are opaque and not in the
+#      draw order, WEB_COMPARE_DROP_INDEX and WEB_COMPARE_DROP_COAST, set
+#      `webOnlyAllowed` in scene.json: a web object missing in Rust is then left
+#      to the ROIs; in any other run it fails the scene (`checkDrawOrder`).
 #      WEB_COMPARE_WRONG_COLOR=1 / _WRONG_RELATION=1 (`borders_multi`: one
-#      state in another civ / relation colour) and _WRONG_FACING=1
-#      (`unit_moved`, `unit_march`: the unit turned by 90 degrees): negative
-#      tests that move no object, so the draw order is still checked in full.
+#      state in another civ / relation colour), _WRONG_FACING=1 (`unit_moved`,
+#      `unit_march`: the unit turned by 90 degrees) and _WRONG_SIGNS=1:
+#      negative tests that move no transparent object, so the draw order is
+#      still checked in full.
 #      WEB_COMPARE_RIVER_OVERLAY=1 (diagnostic of `rivers`: units, selection,
 #      highlight and borders over the river on both sides; the draw
 #      order is compared where they overlap, `checkDrawOrder` of entry.ts).

@@ -126,6 +126,9 @@
 //! `general_ring` (bands of an own and a foreign general among other units, a
 //! hidden general) and `general_ring_far` (the band widened by the zoom, small
 //! stars cut by `SmallPartLod`). See [`sign_scene`].
+//! `WEB_COMPARE_DROP_LABEL=<prefix>`: a kind of sign is missing,
+//! `WEB_COMPARE_WRONG_SIGNS=1`: wrong levels, medallions and band, every
+//! transparent object in its place (the draw order is checked in full).
 //!
 //! Besides `map.json` the test writes `scene.json` (fog sets, cities, units:
 //! the extra input of `tools/web_compare/entry.ts`, `{}` for map-only
@@ -183,7 +186,8 @@ use civ_renderer::gpu::{
     desert_batches, overlay_group_batches, sky_decor_batches, TERRITORY_LABEL,
 };
 use civ_renderer::gpu::{
-    general_ring_batches, unit_sign_batches, TokenSignTextures, GENERAL_LABEL, STARS_LABEL,
+    general_ring_batches, unit_sign_batches, TokenSignTextures, BARRACKS_LABEL, FORGE_LABEL,
+    GENERAL_LABEL, STARS_LABEL,
 };
 use civ_renderer::gpu::{
     unit_label_sprites, worker_icon_sprites, yield_label_sprites, SpriteDraw, UnitLabelTextures,
@@ -1671,11 +1675,11 @@ fn river_overlay(
 /// only. They set `webOnlyAllowed` in `scene.json`: `checkDrawOrder` of
 /// `entry.ts` then does not fail on a web object without a Rust counterpart, so
 /// that the ROIs decide. In any other run such an object is an error.
-/// `WEB_COMPARE_WRONG_COLOR`, `_WRONG_RELATION` and `_WRONG_FACING` are not
-/// listed: they keep the renderOrder and sort point of every object, so the
-/// order is checked there in full. Nor is `WEB_COMPARE_DROP_INDEX`: map objects
-/// are opaque, so none of them is in `drawOrder` (`webOnly` 0 for every index of
-/// every map-object scene).
+/// `WEB_COMPARE_WRONG_COLOR`, `_WRONG_RELATION`, `_WRONG_FACING` and
+/// `_WRONG_SIGNS` are not listed: they keep the renderOrder and sort point of
+/// every object, so the order is checked there in full. Nor is
+/// `WEB_COMPARE_DROP_INDEX`: map objects are opaque, so none of them is in
+/// `drawOrder` (`webOnly` 0 for every index of every map-object scene).
 const CHANGED_OBJECTS_ENV: [&str; 5] = [
     "WEB_COMPARE_NO_RIVERS",
     "WEB_COMPARE_DROP_OBJECT",
@@ -4449,7 +4453,8 @@ fn sign_vitals(u: &SignUnit, level: impl Fn(u8) -> u8) -> vm::StackVitalsDto {
 ///
 /// Negative tests (Rust frame only): `drop` leaves the first sign of every kind
 /// out, `WEB_COMPARE_DROP_LABEL=<prefix>` the signs starting with `prefix`,
-/// `WEB_COMPARE_WRONG_SIGNS=1` draws wrong levels (see [`sign_batches`]).
+/// `WEB_COMPARE_WRONG_SIGNS=1` draws wrong levels (see [`sign_batches`]) with
+/// every transparent object in its place.
 fn sign_scene(
     compact: &civ_renderer::session_map::CompactSessionMap,
     s: &SignScene,
@@ -4558,7 +4563,22 @@ fn sign_scene(
 
     if std::env::var_os("WEB_COMPARE_WRONG_SIGNS").is_some() {
         report("WEB COMPARE: negative test, wrong levels, medallions and band");
+        let right = signs;
         (signs, rest, _) = sign_batches(compact, s, true);
+        // The badge row moves with the star count. The wrong badges stay where
+        // the right ones are, so every sort point is kept, `checkDrawOrder` runs
+        // in full and the ROIs see the wrong level, not a shift.
+        for (label, own) in &mut signs {
+            if !label.starts_with(BARRACKS_LABEL) && !label.starts_with(FORGE_LABEL) {
+                continue;
+            }
+            let Some((_, same)) = right.iter().find(|(l, _)| l == label) else {
+                continue;
+            };
+            for (b, r) in own.iter_mut().zip(same) {
+                b.matrices.clone_from(&r.matrices);
+            }
+        }
     }
     let mut kinds = std::collections::HashSet::new();
     let prefix = std::env::var("WEB_COMPARE_DROP_LABEL").ok();
