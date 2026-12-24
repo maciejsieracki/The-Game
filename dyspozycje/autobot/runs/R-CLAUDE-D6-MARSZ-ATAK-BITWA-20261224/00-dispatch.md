@@ -70,3 +70,8 @@ R-PROC-AUTOBOT §9; bez zmian gra/, bez merge do wip, PR, parity-v2, deployu, pu
 2. Zarzut 5, heks z miastem: zajęcie i szturm miasta to osobne pozycje rejestru (53, 54, 73). Tutaj zostaje jawna odmowa z kodem i bez zmiany stanu, wpisana do listy K8 z linią webu. To nie jest pytanie do właściciela ani powód do FAIL.
 3. Zarzut 9 (pkill): fakt odnotowany, przerwane testy innych tematów dział powtórzył. Nie blokuje tematu; obowiązuje reguła PROCESY na dole reguł stałych. Ponowne naruszenie będzie wadą.
 4. Pozostałe zarzuty rozstrzygać według webu, każdy z plikiem i linią.
+
+## DOPISEK: reguły od wip 25752064e (2026-12-24, wszystkie role od następnego etapu)
+Przed końcem tej rundy dołącz wip: `git fetch -q --depth=400 origin rust-port-wip/civ3-claude-20261220`, potem `git merge FETCH_HEAD` w tym worktree.
+- KOD PO ANGIELSKU (od wip 25752064e, CI code-language.yml blokuje): w nowych i zmienionych liniach kodu (rust-port, src-tauri, tools, .github) komentarze, nazwy testów i identyfikatory po angielsku, bez polskich słów i liter. Polskie dane gry w kodzie: dopisek `i18n-allow: <powód>` w linii albo wpis w tools/i18n/kod-en-dopuszczenia.tsv (wolno go dopisać, należy do allowlisty). Raporty, dispatch i opisy commitów zostają po polsku. Dotyczy wszystkich linii dodanych w commitach tematu, także w poprzednich rundach: przetłumacz je bez zmiany działania. Sprawdzenie (po dołączeniu wip z tą regułą): `node tools/bramki-przed-push.mjs`, krok i18n-kod-en ma być zielony, na zatwierdzonym commicie.
+- TOOLCHAIN: wywołuj wersję jawnie (`cargo +1.100.1 ...`, jak CI); nie zmieniaj `rustup default`, bo maszynę dzielą trzy tematy.
