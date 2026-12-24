@@ -104,14 +104,22 @@ pub struct SaveSlotMetaDto {
     pub meta: SaveSlotMeta,
 }
 
-/// Frontend `SaveSlotsDto` (`viewmodel/types.ts:1770`) without the disk autosave
-/// rotation of the web (`fsa-autosave.ts`), which is not ported yet.
+/// Web `FSA_SLOT_PREFIX` (`save.ts:163`): the slot id prefix of disk saves.
+pub const DISK_SLOT_PREFIX: &str = "fsa:";
+
+/// Frontend `SaveSlotsDto` (`viewmodel/types.ts:1770`).
+///
+/// `autosaves` is always empty in the shell: the web lists disk saves only from a
+/// directory handle the player picked (`fsa-autosave.ts:432`, `listFsaAutosaveFiles`
+/// returns `[]` without `liveDirHandle`), and the shell has no such handle.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SaveSlotsDto {
     pub slots: Vec<SaveSlotMetaDto>,
     pub last_played: Option<String>,
+    pub autosaves: Vec<SaveSlotMetaDto>,
     pub storage_available: bool,
+    pub disk_slot_prefix: &'static str,
 }
 
 /// ECMAScript `String.prototype.trim` whitespace set (used by the web `trim()`).
@@ -236,10 +244,10 @@ fn meta_path(dir: &Path, slot: &str) -> Result<PathBuf, SaveSlotError> {
     Ok(dir.join(format!("{slot}{META_SUFFIX}")))
 }
 
-/// Builds the meta header from a parsed save. Fields the port's save does not carry
-/// get the web fallbacks (`save.ts` `extractSaveContextFields`, `buildSaveSlotMeta`):
-/// `—` for map size and civ, `''` for world type, `0` for the seed (the port save has
-/// no top-level `seed`, so the seed is always `0` for now; see the report gap list).
+/// Builds the meta header from a parsed save. Web order (`save.ts` `extractSaveContextFields`):
+/// `meta.newGameParams`, then the port session parameters, then the legacy `load*` keys.
+/// The seed is the top-level `seed` (web) or `playable.state.params.seed` (port). Fields no
+/// save carries get the web fallbacks: `—` for map size and civ, `''` for world type, `0`.
 #[must_use]
 pub fn derive_meta(save: &Value) -> SaveSlotMeta {
     let meta = save.get("meta");
@@ -252,6 +260,12 @@ pub fn derive_meta(save: &Value) -> SaveSlotMeta {
             .to_owned()
     };
     let state = save.get("state");
+    // Port saves keep the start parameters of the session here (`SavedPlayableSession.state.params`,
+    // `StartGameParams`, serialized camelCase). The web keeps `seed` at the top level of the save.
+    let session = save
+        .get("playable")
+        .and_then(|p| p.get("state"))
+        .and_then(|s| s.get("params"));
     let count = |key: &str| {
         state
             .and_then(|s| s.get(key))
@@ -269,6 +283,7 @@ pub fn derive_meta(save: &Value) -> SaveSlotMeta {
         map_size: first_text(
             &[
                 params.and_then(|p| p.get("mapSize")),
+                session.and_then(|p| p.get("mapSize")),
                 meta_text("loadMapSize"),
             ],
             "—",
@@ -277,17 +292,27 @@ pub fn derive_meta(save: &Value) -> SaveSlotMeta {
             &[
                 params.and_then(|p| p.get("worldType")),
                 params.and_then(|p| p.get("typSwiata")),
+                session.and_then(|p| p.get("typSwiata")),
+                session.and_then(|p| p.get("worldType")),
                 meta_text("loadTypSwiata"),
             ],
             "",
         ),
         civ_id: first_text(
-            &[params.and_then(|p| p.get("civId")), meta_text("loadCivId")],
+            &[
+                params.and_then(|p| p.get("civId")),
+                session.and_then(|p| p.get("civId")),
+                meta_text("loadCivId"),
+            ],
             "—",
         ),
         units_count: count("units"),
         cities_count: count("cities"),
-        seed: save.get("seed").and_then(Value::as_u64).unwrap_or(0),
+        seed: save
+            .get("seed")
+            .and_then(Value::as_u64)
+            .or_else(|| session.and_then(|p| p.get("seed")).and_then(Value::as_u64))
+            .unwrap_or(0),
         save_origin: if meta_text("saveOrigin").and_then(Value::as_str) == Some("playtest") {
             "playtest".to_owned()
         } else {
@@ -444,7 +469,9 @@ pub fn list_entries(dir: &Path) -> Result<Vec<SaveSlotMetaDto>, SaveSlotError> {
         let Some(slot) = name.to_str().and_then(|n| n.strip_suffix(SAVE_SUFFIX)) else {
             continue;
         };
-        if is_file && validate_slot(slot).is_ok() {
+        // Names that are not slot ids are refused by `entry_for` (through `save_path`) before any
+        // read, so they are logged and skipped there; no second check is needed here.
+        if is_file {
             slots.push(slot.to_owned());
         }
     }
@@ -486,7 +513,9 @@ pub fn slots_dto(dir: &Path) -> Result<SaveSlotsDto, SaveSlotError> {
     Ok(SaveSlotsDto {
         slots: list_entries(dir)?,
         last_played: read_last_played(dir),
+        autosaves: Vec::new(),
         storage_available: true,
+        disk_slot_prefix: DISK_SLOT_PREFIX,
     })
 }
 

@@ -1,6 +1,9 @@
 //! Tests of `save_slots` on temporary directories (never on real saves).
 
 use super::*;
+use crate::bridge::{BridgeDispatch, BridgeRequest, EngineBridge, EngineCommand};
+use crate::CivEngineAdapter;
+use serde_json::Value;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 static COUNTER: AtomicU32 = AtomicU32::new(0);
@@ -400,6 +403,8 @@ fn listing_dto_uses_the_frontend_field_names() {
     let value = serde_json::to_value(slots_dto(&dir).unwrap()).unwrap();
     assert_eq!(value["lastPlayed"], "rzym");
     assert_eq!(value["storageAvailable"], true);
+    assert_eq!(value["autosaves"], serde_json::json!([]));
+    assert_eq!(value["diskSlotPrefix"], "fsa:");
     let slot = &value["slots"][0];
     assert_eq!(slot["slotId"], "rzym");
     for key in [
@@ -417,6 +422,146 @@ fn listing_dto_uses_the_frontend_field_names() {
         assert!(slot.get(key).is_some(), "missing {key}");
     }
     fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn derive_meta_reads_the_port_session_parameters_and_seed() {
+    let port = serde_json::json!({
+        "state": {"turn": 7, "units": [{"id": 1}], "cities": []},
+        "playable": {"state": {"params": {
+            "civId": "rzymianie",
+            "mapSize": "Standardowy",
+            "worldType": "Kontynenty",
+            "typSwiata": "kontynenty",
+            "seed": 13732
+        }}}
+    });
+    let meta = derive_meta(&port);
+    assert_eq!(meta.tura, 7);
+    assert_eq!(meta.seed, 13732);
+    assert_eq!(meta.map_size, "Standardowy");
+    assert_eq!(meta.civ_id, "rzymianie");
+    assert_eq!(meta.world_type, "kontynenty");
+}
+
+/// Standard session with the start parameters of the bridge tests in `lib.rs` (seed 13732).
+fn standard_session(engine: &mut EngineBridge<CivEngineAdapter>) {
+    let request: BridgeRequest = serde_json::from_value(serde_json::json!({
+        "contractVersion": 1,
+        "requestId": "slots-standard",
+        "command": {"kind": "create_session", "params": {
+            "civId": "rzymianie", "civName": "Rzymianie", "epoch": "Epoka Kamienia",
+            "epochId": "kamien", "difficulty": "Normalny", "mapSize": "Standardowy",
+            "speed": "Standardowa", "worldType": "Kontynenty", "typSwiata": "kontynenty",
+            "seed": 13732, "mapQuality": "medium", "renderQuality": "medium",
+            "mapDetailQuality": "medium", "civTypesCount": 7, "cityStatesCount": 6,
+            "landFractionPercent": 30
+        }}
+    }))
+    .expect("create_session request");
+    engine.handle(request).expect("CreateSession");
+}
+
+fn response_json(dispatch: &BridgeDispatch) -> Value {
+    serde_json::to_value(&dispatch.response).expect("response as JSON")
+}
+
+#[test]
+fn engine_save_round_trips_through_the_slot_files() {
+    let mut engine = EngineBridge::new(CivEngineAdapter::default());
+    standard_session(&mut engine);
+    let saved = engine
+        .handle(BridgeRequest::new("slots-save", EngineCommand::SaveGame))
+        .expect("SaveGame");
+    let text = response_json(&saved)["saveGame"]
+        .as_str()
+        .expect("save text in the SaveGame response")
+        .to_owned();
+
+    let root = temp_root();
+    let dir = saves_of(&root);
+    let stored = store_save(&dir, "rzym", &text).expect("store the engine save");
+    assert_eq!(stored.meta.seed, 13732, "seed of the port session");
+    assert_eq!(stored.meta.map_size, "Standardowy");
+    assert_eq!(stored.meta.civ_id, "rzymianie");
+    assert_eq!(stored.meta.world_type, "kontynenty");
+    let read_back = load_save(&dir, "rzym").expect("read the slot back");
+    assert_eq!(read_back, text, "the slot returns the save byte for byte");
+
+    let loaded = engine
+        .handle(BridgeRequest::new(
+            "slots-load",
+            EngineCommand::LoadGame { save: read_back },
+        ))
+        .expect("LoadGame of the slot text");
+    let loaded_json = response_json(&loaded);
+    assert!(
+        loaded_json["result"]["state"].is_object(),
+        "state after load"
+    );
+    assert!(loaded_json["sessionGeneration"].as_u64().unwrap_or(0) > 0);
+
+    let resaved = engine
+        .handle(BridgeRequest::new("slots-resave", EngineCommand::SaveGame))
+        .expect("SaveGame after load");
+    assert_eq!(
+        response_json(&resaved)["saveGame"].as_str(),
+        Some(text.as_str()),
+        "loading the slot restores the same state"
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
+const SAVE_COMMANDS: [&str; 6] = [
+    "list_saves",
+    "write_save",
+    "read_save",
+    "delete_save",
+    "allocate_save_slot",
+    "set_last_played",
+];
+
+/// Source check: each of the six commands calls `ensure_main_window` on its own window.
+/// A test that invokes the commands from another window needs Tauri's mock runtime, which
+/// this crate does not enable (`tauri` has no `test` feature here).
+#[test]
+fn every_save_command_checks_the_calling_window() {
+    let source = include_str!("save_slots.rs");
+    // The module doc also names the attribute, inline; only the attribute on its own line starts a command.
+    let commands: Vec<&str> = source.split("#[tauri::command]\n").skip(1).collect();
+    assert_eq!(commands.len(), SAVE_COMMANDS.len(), "six save commands");
+    for command in commands {
+        let signature = command
+            .lines()
+            .find(|line| line.starts_with("pub fn"))
+            .unwrap_or("<no signature>");
+        assert!(
+            command.contains("ensure_main_window(window.label())?;"),
+            "save command without the window check: {signature}"
+        );
+    }
+}
+
+/// Routing of the 3D window guard: the page window refuses every save command, the `map3d`
+/// window reaches the command and is refused there by `ensure_main_window`.
+#[cfg(feature = "gpu3d")]
+#[test]
+fn battle_panels_refuses_save_commands_and_map3d_is_refused_by_the_command() {
+    use crate::gpu3d::panel_window::{call_of, Call};
+    for command in SAVE_COMMANDS {
+        assert_eq!(
+            call_of("battle-panels", command),
+            Call::Refused,
+            "{command}"
+        );
+        assert_eq!(call_of("main", command), Call::App, "{command}");
+        assert_eq!(call_of("map3d", command), Call::App, "{command}");
+    }
+    assert_eq!(code_of(ensure_main_window("map3d")), "forbidden_window");
+    assert_eq!(
+        code_of(ensure_main_window("battle-panels")),
+        "forbidden_window"
+    );
 }
 
 #[test]
