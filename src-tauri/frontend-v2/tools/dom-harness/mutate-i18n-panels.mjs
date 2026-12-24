@@ -240,8 +240,8 @@ const MUTATIONS = [
     id: 'M22',
     title: 'widok klasy N zamontowany w main.ts (import createBottomBarHud; guard K2 w i18n-panels.mjs)',
     file: 'src/main.ts',
-    from: "import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';\n",
-    to: "import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';\nimport { createBottomBarHud } from './ui/bottomBarHud';\n",
+    from: "import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';\n",
+    to: "import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';\nimport { createBottomBarHud } from './ui/bottomBarHud';\n",
   },
   {
     id: 'M28',
