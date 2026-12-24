@@ -301,7 +301,7 @@
         "360x640"
       ],
       "category": "NAZWY_Z_KODU_WARIANT_B",
-      "note": ""
+      "note": "PNG: przyczyna to zmieniony tekst w DOM body tego scenariusza (wpis „Brak cywilizacji dostępnych w tej epoce…” powyżej, ten sam wiersz K1). Wpis jest jawny, bo harness zapisał różnicę zrzutu; nie wykonano w tej rundzie porównania pikselowego ponad to, co pokazuje DOM."
     },
     {
       "scenario": "k4-bitwy-auto",

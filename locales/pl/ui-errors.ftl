@@ -2,9 +2,9 @@
 # of the error in controller/*.ts (checked by controller/localizedError.test.mjs).
 
 # src/controller/fieldPower.ts
-err-field-power-fields = Siła pola: siła jednostki nr { $where } musi mieć dokładnie pola: atak, obrona, suma.
-err-field-power-finite = Siła pola: siła jednostki nr { $where } musi być skończoną liczbą, dostałem { $value }.
-err-field-power-not-number = Siła pola: siła jednostki nr { $where } ma pole, które nie jest liczbą.
+err-field-power-fields = Siła pola: jednostka nr { $where } musi mieć dokładnie pola: atak, obrona, suma.
+err-field-power-finite = Siła pola: jednostka nr { $where } musi być skończoną liczbą, dostałem { $value }.
+err-field-power-not-number = Siła pola: jednostka nr { $where } ma pole, które nie jest liczbą.
 err-field-power-not-object = Siła pola: odpowiedź silnika nie jest obiektem.
 err-field-power-missing = Siła pola: odpowiedź silnika nie zawiera danych o sile pola (starsza wersja silnika?).
 err-field-power-units = Siła pola: dane muszą mieć dokładnie listę jednostek.

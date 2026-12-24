@@ -1,9 +1,9 @@
 # Errors of the front-end controllers (R-CLAUDE-I18N-TEKSTY-UI-B-20261222); English draft.
 
 # src/controller/fieldPower.ts
-err-field-power-fields = Field power: the power of unit no. { $where } must have exactly the fields: attack, defense, total.
-err-field-power-finite = Field power: the power of unit no. { $where } must be a finite number, got { $value }.
-err-field-power-not-number = Field power: the power of unit no. { $where } has a field that is not a number.
+err-field-power-fields = Field power: unit no. { $where } must have exactly the fields: attack, defense, total.
+err-field-power-finite = Field power: unit no. { $where } must be a finite number, got { $value }.
+err-field-power-not-number = Field power: unit no. { $where } has a field that is not a number.
 err-field-power-not-object = Field power: the engine response is not an object.
 err-field-power-missing = Field power: the engine response has no field-power data (an older engine version?).
 err-field-power-units = Field power: the data must have exactly the list of units.

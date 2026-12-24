@@ -46,7 +46,7 @@ function hasExactKeys(obj: Record<string, unknown>, keys: readonly string[]): bo
 
 /**
  * `where` (ścieżka w odpowiedzi, np. `units[0].power`) idzie tylko do `message` (log). Do tekstu gracza idzie numer
- * jednostki `nr` (od 1); słowa („siła jednostki nr”, „jednostka nr”) są w locales, bo argument jest językowo neutralny.
+ * jednostki `nr` (od 1); słowa („jednostka nr”, „siła pola”) są w locales, bo argument jest językowo neutralny.
  */
 function decodePower(raw: unknown, where: string, nr: number): FieldPowerDto {
   if (!isRecord(raw) || !hasExactKeys(raw, ['attack', 'defense', 'total'])) {
