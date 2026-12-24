@@ -222,7 +222,7 @@ fn batches_match_cpu_export() {
         // World matrices = CPU world transform of the placed group.
         for b in &mine {
             let node: usize = b.label[prefix.len()..]
-                .split('/')
+                .split(['/', '~'])
                 .next()
                 .and_then(|s| s.parse().ok())
                 .expect("node id");

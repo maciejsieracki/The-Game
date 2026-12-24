@@ -1,4 +1,4 @@
-//! Space, Escape, N, 1 and 2 pressed in the 3D window
+//! Space, Escape, N, 1, 2, Enter and the arrows pressed in the 3D window
 //! (R-CLAUDE-R3D-D2-KLAWISZE-SKOKU-OKNO-3D-20261223).
 //!
 //! The web has one `keydown` listener for the whole page (`main.ts:43908-44040`
@@ -8,8 +8,10 @@
 //! `input.js` -> command `gpu3d_input` -> [`MapKey::route`] -> event
 //! [`KEY_EVENT`] -> `frontend-v2/src/controller/mapWindowKeys.ts`.
 //!
-//! 1 and 2 answer the choice "city or unit?" that a click on the map opened
-//! in `main` ([`super::city_pick`]); without it they do nothing there.
+//! 1, 2 and Enter answer the choice "city or unit?" that a click on the map
+//! opened in `main` ([`super::city_pick`]), Space too; without it `main` drops
+//! them. An arrow goes from tile to tile there and pans the map as well, so
+//! the page sends it twice: as a camera key and as a [`MapKey`].
 //!
 //! The event leaves the command handler, not the render thread: a key pressed
 //! while a turn is ending reaches `main` before its end of turn is over and is
@@ -34,8 +36,8 @@ pub struct MapKey {
 
 impl MapKey {
     /// The key of one `gpu3d_input` call; `None` = not a key for `main`.
-    /// `input.js` adds `code` and `repeat` only to Space, Escape, N, 1
-    /// and 2.
+    /// `input.js` adds `code` and `repeat` only to Space, Escape, N, 1, 2,
+    /// Enter and the second payload of an arrow.
     #[must_use]
     pub fn from_payload(sender: &str, input: &serde_json::Value) -> Option<Self> {
         if sender != WINDOW_LABEL || input["kind"] != "keyDown" {
@@ -88,6 +90,15 @@ mod tests {
         effect: Option<String>,
         /// Payload of `gpu3d_input` which `main` answers with.
         back: Option<Value>,
+        /// An arrow: what the page sends after `sent`.
+        copy: Option<Copy>,
+    }
+
+    /// The payload for `main` of a key which the render thread takes too.
+    #[derive(Deserialize)]
+    struct Copy {
+        sent: Value,
+        event: Value,
     }
 
     fn steps() -> Vec<Step> {
@@ -144,6 +155,19 @@ mod tests {
                 assert_eq!(call(UI_WINDOW_LABEL, back, &free), (None, vec![escape]));
             }
             assert_eq!(MapKey::from_payload(UI_WINDOW_LABEL, sent), None);
+            assert_eq!(
+                step.copy.is_some(),
+                sent["key"].to_string().contains("Arrow")
+            );
+            if let Some(Copy { sent, event }) = step.copy {
+                let want = Some((KEY_EVENT.to_owned(), event));
+                assert_eq!(call(WINDOW_LABEL, &sent, &free), (want, vec![]), "{sent}");
+                let battle = LoopStats {
+                    battle_open: true,
+                    ..Default::default()
+                };
+                assert_eq!(call(WINDOW_LABEL, &sent, &battle), (None, vec![]), "{sent}");
+            }
         }
     }
 

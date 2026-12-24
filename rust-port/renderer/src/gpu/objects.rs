@@ -288,7 +288,7 @@ pub fn city_batches(cities: &CityRenderer) -> Vec<MeshBatch> {
 /// part of `miasto-kamien.ts:106,120,133` / `miasto-braz.ts:116,130,143`
 /// (bodies and roofs alike) is `castShadow` only, the `plac` circle sets
 /// neither flag.
-fn tag_node_shadow(b: &mut MeshBatch, scene: &Scene) {
+pub(super) fn tag_node_shadow(b: &mut MeshBatch, scene: &Scene) {
     let node = b
         .label
         .rsplit_once('#')
