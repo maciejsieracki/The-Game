@@ -1296,7 +1296,7 @@ pub fn default_miasta_panstwa_from_map_label(menu_label: &str) -> i64 {
     miasta_panstwa_triple(menu_label).default
 }
 
-/// Trojka miast-panstw (min, domyslna, max) dla etykiety mapy (web `miastaPanstwaTriple`).
+/// City-state triple (min, default, max) for a map label (web `miastaPanstwaTriple`).
 pub fn miasta_panstwa_triple_for_map_label(menu_label: &str) -> TripleRow {
     miasta_panstwa_triple(menu_label)
 }
@@ -1306,7 +1306,7 @@ pub fn miasta_panstwa_menu_for_map_label(menu_label: &str) -> MenuBundle {
     miasta_panstwa_menu_for_map_label_capped(menu_label, None)
 }
 
-/// Menu miast-panstw z limitem gornym `cap` (D4 limity kreatora); `None` = jak web.
+/// City-state menu with the upper limit `cap` (D4 wizard limits); `None` = as in web.
 pub fn miasta_panstwa_menu_for_map_label_capped(menu_label: &str, cap: Option<i64>) -> MenuBundle {
     let hints = &table().miasta_panstwa.podpowiedzi;
     menu_bundle_from_triple_capped(

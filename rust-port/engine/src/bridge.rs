@@ -281,8 +281,8 @@ pub enum EngineCommand {
         /// `civAvailabilityBatch`: booleans in the order of the queries. Independent of the single pair.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         civ_availability_batch: Option<Vec<CivAvailabilityQueryInput>>,
-        /// D4 limity kreatora (addytywnie): wejscie z typem swiata, udzialem lądu i wybranymi liczbami.
-        /// Brak pola = odpowiedz jak dotad (menu jak w webie). Wymaga `map_size_menu_label`.
+        /// D4 wizard limits (additive): input with the world type, land share and chosen counts.
+        /// Without the field the answer is as before (menus as in web). Requires `map_size_menu_label`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         new_game_limits: Option<NewGameLimitsInput>,
     },
@@ -627,13 +627,13 @@ pub struct NewGameQueriesDto {
     pub default_miasta_panstwa_from_map_label: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub civ_types: Option<CivTypesMenuQueriesDto>,
-    /// D4 limity kreatora: obecne tylko gdy zapytanie podalo `newGameLimits`.
+    /// D4 wizard limits: present only when the query carried `newGameLimits`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limits: Option<NewGameLimitsDto>,
 }
 
-/// Wejscie limitow kreatora (D4, addytywne). `world_type_menu_label` = etykieta typu swiata z menu,
-/// `land_fraction_percent` = udzial lądu w procentach (regula 5 zaokragla w dol do zmierzonej wartosci).
+/// Input of the wizard limits (D4, additive). `world_type_menu_label` = world-type label from the menu,
+/// `land_fraction_percent` = land share in percent (rule 5 rounds down to the measured value).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NewGameLimitsInput {
@@ -645,24 +645,24 @@ pub struct NewGameLimitsInput {
     pub city_states_count: Option<i64>,
 }
 
-/// Wynik limitow kreatora (D4): `measured = false` = NIE_ZMIERZONO (Pangea, Ziemia, rozmiary od
-/// Standardowego w gore) - wtedy wszystkie limity sa `None` i menu sa jak w webie.
+/// Result of the wizard limits (D4): `measured = false` = not measured (Pangea, Ziemia, sizes from
+/// Standardowy upwards); then all limits are `None` and the menus are as in web.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NewGameLimitsDto {
     pub measured: bool,
-    /// Udzial lądu po regule 5 (w procentach, zmierzona wartosc 20..80).
+    /// Land share after rule 5 (in percent, measured value 20..80).
     pub land_fraction_percent: i64,
     /// Najwieksza dozwolona liczba cywilizacji (`None` = bez limitu).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub civ_types_max: Option<i64>,
-    /// Najwieksza dozwolona liczba miast-panstw dla wybranej liczby cywilizacji (`None` = bez limitu).
+    /// Largest allowed city-state count for the chosen civ count (`None` = no limit).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub city_states_max: Option<i64>,
     /// Liczba cywilizacji po obnizeniu do limitu (tylko gdy podano `civ_types_count`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub civ_types_effective: Option<i64>,
-    /// Liczba miast-panstw po obnizeniu do limitu (tylko gdy podano `city_states_count`).
+    /// City-state count lowered to the limit (only when `city_states_count` was given).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub city_states_effective: Option<i64>,
 }
@@ -684,7 +684,7 @@ impl NewGameQueriesDto {
     ) -> Result<Self, BridgeError> {
         use civ_engine::domain::mapgen::{new_game_limits, params};
 
-        // D4 limity kreatora: regula liczy silnik (new_game_limits); bez wejscia - menu jak dotad.
+        // D4 wizard limits: the engine computes the rule (new_game_limits); without input the menus are as before.
         let world = limits_input
             .map(|input| params::typ_swiata_from_menu_label(&input.world_type_menu_label));
         let land_percent = limits_input.map_or(0, |input| input.land_fraction_percent);
@@ -776,7 +776,7 @@ impl NewGameQueriesDto {
         };
         let civ_types = civ_types_block.map(|(block, _)| block);
 
-        // Liczba cywilizacji po obnizeniu -> limit miast-panstw dla tej liczby (regula 2).
+        // Civ count lowered to the limit -> city-state limit for that count (rule 2).
         let civ_effective = limits_input
             .and_then(|input| input.civ_types_count)
             .map(|count| params::value_under_cap(count, &kept_civ, civ_max));

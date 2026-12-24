@@ -2298,7 +2298,7 @@ fn new_game_limits_request_is_additive_and_lowers_measured_menus() {
         serde_json::to_value(&dispatch.response).expect("response serializes")
     };
 
-    // Bez nowego pola: brak `limits`, menu Malenki jak web (2, 3, 5).
+    // Without the new field: no `limits`, Malenki menu as in web (2, 3, 5).
     let plain = query("Malenki", None);
     let plain_queries = &plain["newGameCatalog"]["newGameQueries"];
     assert!(plain_queries.get("limits").is_none());
@@ -2307,7 +2307,7 @@ fn new_game_limits_request_is_additive_and_lowers_measured_menus() {
         json!(["2", "3", "5"])
     );
 
-    // Z polem: Kontynenty, udzial lądu 20%, wybor 5 cywilizacji i 5 miast-panstw.
+    // With the field: Kontynenty, land share 20%, 5 civilizations and 5 city-states chosen.
     let limited = query(
         "Malenki",
         Some(NewGameLimitsInput {
@@ -2320,7 +2320,7 @@ fn new_game_limits_request_is_additive_and_lowers_measured_menus() {
     let queries = &limited["newGameCatalog"]["newGameQueries"];
     assert_eq!(queries["limits"]["measured"], json!(true));
     assert_eq!(queries["limits"]["civTypesMax"], json!(4));
-    // Miasta-panstwa liczone dla liczby cywilizacji PO obnizeniu (3), nie dla wybranej 5.
+    // City-states computed for the civ count AFTER lowering (3), not for the chosen 5.
     assert_eq!(queries["limits"]["cityStatesMax"], json!(3));
     assert_eq!(queries["limits"]["civTypesEffective"], json!(3));
     assert_eq!(queries["limits"]["cityStatesEffective"], json!(3));

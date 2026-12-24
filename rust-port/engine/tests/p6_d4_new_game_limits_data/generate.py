@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""D4 limity kreatora nowej gry: generator danych `data/new-game-limits.json`.
+"""D4 new-game wizard limits: generator of `data/new-game-limits.json`.
 
-Zrodlo: `tests/p6_d4_civ_capacity_data/agregat-pomiar.csv` (tylko `gen = 2`, rozmiary
-Malenki i Mały, typy kontynenty/wyspy, udzial lądu 20..80). Skrypt NIE liczy wlasnych
-danych: przepisuje komorki pomiaru i liczy tabele limitow wedlug reguly z decyzji
-wlasciciela (2026-12-23/24). Ta sama regula jest w silniku
-(`src/domain/mapgen/new_game_limits.rs`); test `p6_d4_new_game_limits` porownuje
-wynik silnika z polem `tabela` i CSV z polem `pomiar`.
+Source: `tests/p6_d4_civ_capacity_data/agregat-pomiar.csv` (only `gen = 2`, the Malenki and Maly
+sizes, continents/islands, land share 20..80). The script does NOT compute its own data: it copies
+the measured cells and computes the limit table with the owner's rule (2026-12-23/24). The same
+rule lives in the engine (`src/domain/mapgen/new_game_limits.rs`); the test
+`p6_d4_new_game_limits` compares the engine result with the `table` field and with the CSV in the
+`measurement` field.
 
-Uruchamianie (z katalogu rust-port/engine):
-    python3 tests/p6_d4_new_game_limits_data/generate.py          # zapis
-    python3 tests/p6_d4_new_game_limits_data/generate.py --check  # kod 1 gdy plik nieaktualny
+Run (from rust-port/engine):
+    python3 tests/p6_d4_new_game_limits_data/generate.py          # write
+    python3 tests/p6_d4_new_game_limits_data/generate.py --check  # exit 1 when the file is stale
 
-Menu referencyjne (epoka kamien, niezalezne od epoki wyboru): trojki z
-`data/e-start-params.json` (typy_cywilizacji_per_epoka.kamien) oraz miast-panstw z
-`data/e-start-params.json` (miasta_panstwa) i progow z `data/derived/mapgen-nowa-gra.json`
-(to samo co `miasta_panstwa_triple` / `civ_types_triple_for_map_label` w silniku).
+Reference menu (stone epoch, independent of the chosen epoch): the civ triples come from
+`data/e-start-params.json` (typy_cywilizacji_per_epoka.kamien, a data key name) and the city-state
+values from `data/e-start-params.json` (miasta_panstwa) together with the thresholds in
+`data/derived/mapgen-nowa-gra.json` (the same as `miasta_panstwa_triple` and
+`civ_types_triple_for_map_label` in the engine).
 """
 
 import csv
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -30,60 +30,61 @@ OUT_PATH = ENGINE / "data" / "new-game-limits.json"
 EST = ENGINE / "data" / "e-start-params.json"
 NOWA = ENGINE / "data" / "derived" / "mapgen-nowa-gra.json"
 
-PROG = 0.90
-ROZMIARY = ["Malenki", "Mały"]
-TYPY = ["kontynenty", "wyspy"]
-UDZIALY = [20, 30, 40, 50, 60, 70, 80]
+SHARE_THRESHOLD = 0.90
+# Size and world-type labels are game data keys (the CSV and the menus use them).
+SIZES = ["Malenki", "Mały"]  # i18n-allow: game data labels of the map-size menu
+WORLD_TYPES = ["kontynenty", "wyspy"]  # i18n-allow: game data labels of the world type
+LAND_SHARES = [20, 30, 40, 50, 60, 70, 80]
 
 
-def menu_kamien(rozmiar, est, nowa):
-    """Trojka (min, default, max) wg silnika: civ z e-start, cs z miasta_panstwa + progi."""
-    civ = est["skala_mapy"][rozmiar]["typy_cywilizacji_per_epoka"]["kamien"]
+def reference_menu_stone(size, est, nowa):
+    """(min, default, max) triples as the engine computes them: civ from e-start, city-states from miasta_panstwa + thresholds."""
+    civ = est["skala_mapy"][size]["typy_cywilizacji_per_epoka"]["kamien"]
     tz = nowa["typy_cywilizacji"]["triple_z_domyslnej"]
     mp = nowa["miasta_panstwa"]
-    d = est["skala_mapy"][rozmiar]["miasta_panstwa"]
-    mx = min(d + tz["krok_max"], mp["sufit"])
-    mn = max(tz["minimum"], d - tz["krok_min"])
-    if mn >= mx:
-        mn = max(tz["minimum"], mx - tz["krok_rozdzielenia"])
+    default = est["skala_mapy"][size]["miasta_panstwa"]
+    upper = min(default + tz["krok_max"], mp["sufit"])
+    lower = max(tz["minimum"], default - tz["krok_min"])
+    if lower >= upper:
+        lower = max(tz["minimum"], upper - tz["krok_rozdzielenia"])
     civ_opts = sorted({civ["min"], civ["default"], civ["max"]})
-    cs_opts = sorted({mn, d, mx})
-    return civ_opts, cs_opts
+    city_state_opts = sorted({lower, default, upper})
+    return civ_opts, city_state_opts
 
 
 def load_cells():
     cells = {}
     with open(CSV_PATH, encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            if r["gen"] != "2" or r["size"] not in ROZMIARY:
+        for row in csv.DictReader(fh):
+            if row["gen"] != "2" or row["size"] not in SIZES:
                 continue
-            key = (r["size"], r["typ"], int(r["land"]), int(r["k_req"]), int(r["c_req"]))
-            share = float(r["share_fits"])
+            key = (row["size"], row["typ"], int(row["land"]), int(row["k_req"]), int(row["c_req"]))
+            share = float(row["share_fits"])
             if key in cells and cells[key] != share:
-                raise SystemExit(f"sprzeczny wiersz pomiaru: {key}")
+                raise SystemExit(f"conflicting measurement row: {key}")
             cells[key] = share
     return cells
 
 
-def fits(cells, size, typ, land, k, c):
-    """Udzial zmierzony; para bez pomiaru: najblizsza zmierzona z k'>=k, c'>=c (suma odleglosci,
-    remis: mniejsze k', potem mniejsze c'); brak takiej pary -> None (para nieoferowana)."""
-    v = cells.get((size, typ, land, k, c))
-    if v is not None:
-        return v >= PROG
+def fits(cells, size, world_type, land, k, c):
+    """Measured share; for a pair without a measurement: the nearest measured pair with k'>=k, c'>=c
+    (sum of distances, tie: smaller k', then smaller c'); no such pair -> None (pair not offered)."""
+    value = cells.get((size, world_type, land, k, c))
+    if value is not None:
+        return value >= SHARE_THRESHOLD
     best = None
     for (s, t, l, kk, cc), share in cells.items():
-        if (s, t, l) != (size, typ, land) or kk < k or cc < c:
+        if (s, t, l) != (size, world_type, land) or kk < k or cc < c:
             continue
         dist = (kk - k) + (cc - c)
         cand = (dist, kk, cc, share)
         if best is None or cand[:3] < best[:3]:
             best = cand
-    return None if best is None else best[3] >= PROG
+    return None if best is None else best[3] >= SHARE_THRESHOLD
 
 
 def cap(opts, ok):
-    """Najwieksza liczba K: kazda oferowana wartosc <= K spelnia ok(). None = brak limitu."""
+    """Largest K: every offered value <= K satisfies ok(). None = no limit."""
     for v in opts:
         if not ok(v):
             return v - 1
@@ -94,34 +95,35 @@ def build():
     est = json.loads(EST.read_text(encoding="utf-8"))
     nowa = json.loads(NOWA.read_text(encoding="utf-8"))
     cells = load_cells()
-    menu = {}
-    for r in ROZMIARY:
-        civ_opts, cs_opts = menu_kamien(r, est, nowa)
-        menu[r] = {"civ": civ_opts, "cs": cs_opts}
-    tabela = []
-    for r in ROZMIARY:
-        civ_opts, cs_opts = menu[r]["civ"], menu[r]["cs"]
-        for t in TYPY:
-            for u in UDZIALY:
-                civ_max = cap(civ_opts, lambda k: fits(cells, r, t, u, k, cs_opts[0]))
-                cs_max = {}
+    reference = {}
+    for size in SIZES:
+        civ_opts, city_state_opts = reference_menu_stone(size, est, nowa)
+        reference[size] = {"civ": civ_opts, "city_states": city_state_opts}
+    table = []
+    for size in SIZES:
+        civ_opts = reference[size]["civ"]
+        city_state_opts = reference[size]["city_states"]
+        for world_type in WORLD_TYPES:
+            for land in LAND_SHARES:
+                civ_max = cap(civ_opts, lambda k: fits(cells, size, world_type, land, k, city_state_opts[0]))
+                city_states_max = {}
                 for k in civ_opts:
-                    cs_max[str(k)] = cap(cs_opts, lambda c: fits(cells, r, t, u, k, c))
-                tabela.append({"rozmiar": r, "typ": t, "udzial": u,
-                               "civ_max": civ_max, "cs_max": cs_max})
-    pomiar = [
-        {"rozmiar": s, "typ": t, "udzial": l, "k": k, "c": c, "share": v}
+                    city_states_max[str(k)] = cap(city_state_opts, lambda c: fits(cells, size, world_type, land, k, c))
+                table.append({"size": size, "world_type": world_type, "land": land,
+                              "civ_max": civ_max, "city_states_max": city_states_max})
+    measurement = [
+        {"size": s, "world_type": t, "land": l, "k": k, "c": c, "share": v}
         for (s, t, l, k, c), v in sorted(cells.items())
     ]
     return {
-        "_opis": "D4 limity kreatora nowej gry (Malenki, Mały; kontynenty, wyspy). Generowane przez "
-                 "tests/p6_d4_new_game_limits_data/generate.py z agregat-pomiar.csv (gen = 2). Nie edytować ręcznie.",
-        "zrodlo": "rust-port/engine/tests/p6_d4_civ_capacity_data/agregat-pomiar.csv",
+        "_description": "D4 new-game wizard limits (Malenki, Maly; continents, islands). Generated by "
+                        "tests/p6_d4_new_game_limits_data/generate.py from agregat-pomiar.csv (gen = 2). Do not edit by hand.",
+        "source": "rust-port/engine/tests/p6_d4_civ_capacity_data/agregat-pomiar.csv",
         "gen": 2,
-        "prog_zapas": PROG,
-        "menu_kamien": menu,
-        "pomiar": pomiar,
-        "tabela": tabela,
+        "share_threshold": SHARE_THRESHOLD,
+        "reference_menu_stone": reference,
+        "measurement": measurement,
+        "table": table,
     }
 
 
@@ -131,12 +133,12 @@ def main():
     if "--check" in sys.argv:
         current = OUT_PATH.read_text(encoding="utf-8") if OUT_PATH.exists() else ""
         if current != text:
-            print("new-game-limits.json nieaktualny", file=sys.stderr)
+            print("new-game-limits.json is stale", file=sys.stderr)
             return 1
-        print("new-game-limits.json aktualny")
+        print("new-game-limits.json is up to date")
         return 0
     OUT_PATH.write_text(text, encoding="utf-8")
-    print(f"zapisano {OUT_PATH} ({len(data['pomiar'])} komorek, {len(data['tabela'])} wierszy tabeli)")
+    print(f"wrote {OUT_PATH} ({len(data['measurement'])} cells, {len(data['table'])} table rows)")
     return 0
 
 
