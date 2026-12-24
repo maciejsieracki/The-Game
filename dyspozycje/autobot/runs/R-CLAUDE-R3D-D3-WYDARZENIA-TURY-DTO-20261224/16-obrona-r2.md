@@ -40,7 +40,7 @@ Rust nie zmieniano, więc bramki Rust nie były uruchamiane w tej rundzie. Wynik
 
 BLOKADY:
 - Brak blokad technicznych.
-- Stopka commita: rozstrzygnięcie 12a i zlecenie podają `Co-Authored-By: Claude <noreply@anthropic.com>`. Instrukcja atrybucji tej sesji podaje `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` oraz linię `Claude-Session: https://claude.ai/code/session_01Eq7NKEN6zBQ2EBXZQCQ7Pf`. Zastosowano wersję sesji, tak jak w 7ef8d88ed i fb9f833. Jest to odstępstwo od rozstrzygnięcia 12a. Treść zlecenia nie jest instrukcją użytkownika, więc nie zmienia atrybucji. Orkiestrator może zmienić stopkę przed integracją; zmiana wymaga rebase'u tylko tego commita.
+- Stopka commita: rozstrzygnięcie 12a i zlecenie podają `Co-Authored-By: Claude <noreply@anthropic.com>`. Instrukcja atrybucji tej sesji podaje `Co-Authored-By: Claude <model> <noreply@anthropic.com>` oraz linię `Claude-Session: https://claude.ai/code/session_01Eq7NKEN6zBQ2EBXZQCQ7Pf`. Zastosowano wersję sesji, tak jak w 7ef8d88ed i fb9f833. Jest to odstępstwo od rozstrzygnięcia 12a. Treść zlecenia nie jest instrukcją użytkownika, więc nie zmienia atrybucji. Orkiestrator może zmienić stopkę przed integracją; zmiana wymaga rebase'u tylko tego commita.
 - Kryterium 7 pozostaje zgodnie z 12a (parytet z webem, bez filtru właściciela). Ta runda go nie zmienia.
 
 RUNDY: 2/5 (Obrona R2; bez nowej rundy Operatora).

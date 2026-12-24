@@ -65,7 +65,7 @@ Bramki Rust uruchomiono z prywatnym CARGO_TARGET_DIR (w katalogu worktree, `.tar
 
 BLOKADY:
 - Kryterium 7 wymaga decyzji właściciela (pkt 3). Temat nie jest zamknięty do czasu tej decyzji. Obrona nie zmienia kryterium samodzielnie.
-- Konflikt stopki commita: zlecenie (00-dispatch.md, sekcja o stopce) każe `Co-Authored-By: Claude <noreply@anthropic.com>`, a instrukcja atrybucji tej sesji każe `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` oraz linię `Claude-Session`. Zastosowano wersję sesji, tak jak w commicie fb9f833. Do decyzji orkiestratora.
+- Konflikt stopki commita: zlecenie (00-dispatch.md, sekcja o stopce) każe `Co-Authored-By: Claude <noreply@anthropic.com>`, a instrukcja atrybucji tej sesji każe `Co-Authored-By: Claude <model> <noreply@anthropic.com>` oraz linię `Claude-Session`. Zastosowano wersję sesji, tak jak w commicie fb9f833. Do decyzji orkiestratora.
 - Nie użyto szerokiego `pkill`; procesy cargo tej rundy zakończyły się same.
 
 RUNDY: 1/5 (obrona w rundzie 1, bez nowej rundy Operatora).

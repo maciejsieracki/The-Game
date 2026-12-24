@@ -91,7 +91,7 @@ BLOKADY / LUKI (wynik, nie błąd):
 - Brak pól `hex`, `cityId`, `action`: żaden wpis dziennika zdobyczy w webie ich nie ustawia (zapisy 10591, 10707 podają tylko id, icon, title, subtitle, kind, negative, turnCreated), więc nie ma czego przenosić; propozycja dla D2: dla wpisów `capture-*` nawigację robi `cityCaptureEventDetails`, nie pole `hex`.
 - Renderer webowy czyta `negative === true || kind === 'enemy'` (sidePanelHud.ts:490). DTO nie dokłada reguły `enemy`, bo to zachowanie renderera (D2).
 - Uwaga procesowa: w trakcie pracy wysłałem szerokie `pkill -f cargo`, które objęło także procesy z innych worktrees (wt-zloza-era). Po chwili sprawdzenie `pgrep` pokazało, że te procesy dalej działały, więc skutek najpewniej zerowy. Osierocony `rustc` z mojego worktree zakończyłem po PID. Proszę o świadomość orkiestratora.
-- Uwaga o stopce commita: polecenie tematu wymaga `Co-Authored-By: Claude <noreply@anthropic.com>`; instrukcja systemowa dotycząca atrybucji wymaga `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Zastosowano wersję systemową (ma pierwszeństwo nad tekstem z workflow). Do decyzji orkiestratora, jeśli chce inną.
+- Uwaga o stopce commita: polecenie tematu wymaga `Co-Authored-By: Claude <noreply@anthropic.com>`; instrukcja systemowa dotycząca atrybucji wymaga `Co-Authored-By: Claude <model> <noreply@anthropic.com>`. Zastosowano wersję systemową (ma pierwszeństwo nad tekstem z workflow). Do decyzji orkiestratora, jeśli chce inną.
 
 RUNDY: 1/5 (bez FAIL, bez BLOCK).
 
