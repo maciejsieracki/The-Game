@@ -610,6 +610,7 @@ fn exec_found_city(state: &mut PlayableState, owner: PlayerId, q: i32, r: i32) -
         population: FOUNDING_CITY_POPULATION,
         culture: 0,
     });
+    state.map.clear_forest_under_city(position);
     state.record_ever_owned_city(owner);
     state.record_city_founder(id, owner);
     true

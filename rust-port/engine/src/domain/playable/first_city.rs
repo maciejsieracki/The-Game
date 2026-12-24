@@ -234,6 +234,7 @@ impl PlayableGame {
             population: FOUNDING_CITY_POPULATION,
             culture: 0,
         });
+        self.state.map.clear_forest_under_city(position);
         id
     }
 

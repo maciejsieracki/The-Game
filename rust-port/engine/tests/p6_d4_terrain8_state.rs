@@ -10,19 +10,27 @@ use civ_engine::data::units_combat::parse_terrain_combat;
 use civ_engine::domain::ai_siege::terrain_defence_multiplier;
 use civ_engine::domain::ai_turn::AiCommand;
 use civ_engine::domain::ai_turn_core::decide_ai_turn_session_with;
+use civ_engine::domain::ai_turn_exec::execute_ai_commands;
 use civ_engine::domain::ai_turn_profile::AiTurnOpts;
 use civ_engine::domain::map_generator::GeneratedMap;
 use civ_engine::domain::pathfinding::ruch_jednostek::terrain_move_cost;
 use civ_engine::domain::playable::{
-    MovementPoints, PlayableCity, PlayableError, PlayableGame, PlayablePlayer, PlayableState,
-    PlayableTerrain, PlayableTile, PlayableUnit, PlayableUnitKind, StartGameParams,
+    playable_state_projection, MovementPoints, PlayableCity, PlayableError, PlayableGame,
+    PlayableHexImprovement, PlayablePlayer, PlayableState, PlayableTerrain, PlayableTile,
+    PlayableUnit, PlayableUnitKind, StartGameParams,
 };
 use civ_engine::domain::playable_map_gen::{
     playable_terrain_of, session_generated_map, SESSION_MAP_GENERATOR_CURRENT,
 };
 use civ_engine::domain::playable_movement::{ruch_mapa_from_state, teren_of};
-use civ_engine::domain::render_frame::snapshot_map_of;
+use civ_engine::domain::render_frame::{session_render_frame, snapshot_map_of, RenderUiParams};
+use civ_engine::domain::save_migrations::enforce_army_stack_limit;
+use civ_engine::domain::siege_battle_adapter::RosterUnit;
+use civ_engine::domain::siege_battle_apply::{apply_outcome, ApplyRosters};
+use civ_engine::domain::siege_battle_session::{OutcomeUnit, SessionOutcome};
 use civ_engine::domain::siege_tactics_inputs_terrain::{terrain_defense_multiplier, TerrainEntry};
+use civ_engine::domain::siege_tactics_loop::LoopWinner;
+use civ_engine::domain::turn_war_inputs::shared_border_pairs;
 use civ_engine::domain::{CityId, PlayerId, PositionDto, UnitId};
 use serde_json::Value;
 
@@ -375,4 +383,235 @@ fn save_from_before_the_change_loads_with_forest_as_overlay_on_plains() {
     assert_eq!(again.matches("\"forest\":true").count(), 2 * forests);
     let (reloaded, _) = PlayableGame::load_json(&again).expect("reload");
     assert_eq!(reloaded.state().map, game.state().map);
+}
+
+fn city(id: u64, owner: u64, x: u16, y: u16) -> PlayableCity {
+    PlayableCity {
+        id: CityId::new(id),
+        owner_id: PlayerId::new(owner),
+        name: format!("C{id}"),
+        position: PositionDto::new(x, y),
+        is_capital: false,
+        population: 1,
+        culture: 0,
+    }
+}
+
+/// Plains board with two players and no cities or units.
+fn plains_state(width: u16, height: u16) -> PlayableState {
+    let mut state = PlayableGame::new_with_fixture_map(StartGameParams::default())
+        .expect("fixture")
+        .state()
+        .clone();
+    state.cities.clear();
+    state.units.clear();
+    state.players = [1, 2]
+        .map(|id| PlayablePlayer {
+            id: PlayerId::new(id),
+            name: format!("P{id}"),
+            civilization: "Rzymianie".to_owned(),
+            is_human: id == 1,
+        })
+        .to_vec();
+    (state.map.width, state.map.height) = (width, height);
+    state.map.tiles = (0..usize::from(height))
+        .flat_map(|y| (0..usize::from(width)).map(move |x| (x, y)))
+        .map(|(x, y)| tile(x, y, PlayableTerrain::Plains, false))
+        .collect();
+    state
+}
+
+fn set_tile(state: &mut PlayableState, x: u16, y: u16, terrain: PlayableTerrain, forest: bool) {
+    let index = usize::from(y) * usize::from(state.map.width) + usize::from(x);
+    state.map.tiles[index] = tile(usize::from(x), usize::from(y), terrain, forest);
+}
+
+fn forested_cities(state: &PlayableState) -> usize {
+    let forest = |c: &&PlayableCity| state.map.tile(c.position).expect("tile").forest;
+    state.cities.iter().filter(forest).count()
+}
+
+// Web `clearHexForCityCenter` (`city-hex-clear.ts:64`): founding a city removes the forest of its hex only.
+#[test]
+fn founding_a_city_clears_its_forest() {
+    let mut on_forest = 0;
+    for world_type in WORLD_TYPES {
+        for seed in [1, 77] {
+            let mut game = PlayableGame::new(params(world_type, seed)).expect("session");
+            let before = game.state().map.clone();
+            game.found_first_city(None).expect("first city");
+            let state = game.state();
+            assert!(state.cities.len() > 1, "rivals and city-states founded too");
+            assert_eq!(forested_cities(state), 0, "{world_type} {seed}");
+            for (old, new) in before.tiles.iter().zip(&state.map.tiles) {
+                let is_city = state.cities.iter().any(|c| c.position == old.position);
+                on_forest += usize::from(is_city && old.forest);
+                assert_eq!(new.terrain, old.terrain);
+                assert_eq!(new.forest, old.forest && !is_city, "{:?}", old.position);
+            }
+        }
+    }
+    assert!(on_forest > 0, "no city was founded on a forest");
+
+    // The scenario start city; seed 1 starts on a forest.
+    let start = PlayableGame::new(params("kontynenty", 1)).expect("session");
+    let at = start.state().start_plan.as_ref().expect("plan");
+    let at = at.player_start_hex;
+    assert!(start.state().map.tile(at).expect("tile").forest);
+    let game = PlayableGame::new_with_founded_start_city(params("kontynenty", 1)).expect("session");
+    assert_eq!(game.state().cities[0].position, at);
+    assert_eq!(forested_cities(game.state()), 0);
+
+    // A city founded by the AI during its turn.
+    let mut state = plains_state(3, 1);
+    set_tile(&mut state, 1, 0, PlayableTerrain::Hills, true);
+    set_tile(&mut state, 2, 0, PlayableTerrain::Hills, true);
+    let found = [AiCommand::FoundCityAt { q: 1, r: 0 }];
+    execute_ai_commands(&mut state, PlayerId::new(2), &found);
+    assert_eq!(state.cities.len(), 1);
+    let forests: Vec<bool> = state.map.tiles.iter().map(|t| t.forest).collect();
+    assert_eq!(forests, [false, false, true]);
+    assert_eq!(state.map.tiles[1].terrain, PlayableTerrain::Hills);
+}
+
+// Web `enforceNoForestUnderCities` (`main.ts:16193`): after a load and at the turn boundary.
+#[test]
+fn forest_under_an_existing_city_goes_on_load_and_at_the_turn_boundary() {
+    let mut state = plains_state(9, 1);
+    state.cities = vec![city(1, 1, 0, 0), city(2, 2, 8, 0)];
+    for x in [0, 4, 8] {
+        set_tile(&mut state, x, 0, PlayableTerrain::Grassland, true);
+    }
+    let layers = |x, layers: &[&str]| PlayableHexImprovement {
+        position: PositionDto::new(x, 0),
+        ulepszenie: Some("tartak".to_owned()),
+        ulepszenia: Some(layers.iter().map(|l| (*l).to_owned()).collect()),
+    };
+    state.map.improvements = vec![
+        layers(0, &["droga", "tartak"]),
+        layers(4, &["tartak"]),
+        layers(8, &["oboz_lowiecki"]),
+    ];
+    let check = |state: &PlayableState, label: &str| {
+        let forests: Vec<u16> = state
+            .map
+            .tiles
+            .iter()
+            .filter(|t| t.forest)
+            .map(|t| t.position.x())
+            .collect();
+        assert_eq!(forests, [4], "{label}");
+        let mut road = layers(0, &["droga"]);
+        road.ulepszenie = Some("droga".to_owned());
+        assert_eq!(
+            state.map.improvements,
+            [road, layers(4, &["tartak"])],
+            "{label}"
+        );
+    };
+
+    let mut game = PlayableGame::from_state(state);
+    assert_eq!(forested_cities(game.state()), 2);
+    let text = game.save_json().expect("save");
+    let (loaded, _) = PlayableGame::load_json(&text).expect("load");
+    check(loaded.state(), "load");
+    game.advance_turn().expect("turn");
+    check(game.state(), "turn");
+}
+
+// The four checks below read the terrain through consumers that treat mountains unlike hills.
+
+#[test]
+fn mountains_close_a_shared_land_border() {
+    let border = |terrain| {
+        let mut state = plains_state(9, 1);
+        state.cities = [(1, 0), (1, 1), (1, 2), (2, 6), (2, 7), (2, 8)]
+            .into_iter()
+            .enumerate()
+            .map(|(i, (owner, x))| city(i as u64 + 1, owner, x, 0))
+            .collect();
+        for x in 3..6 {
+            set_tile(&mut state, x, 0, terrain, false);
+        }
+        shared_border_pairs(&state).expect("pairs").len()
+    };
+    assert_eq!(border(PlayableTerrain::Hills), 1);
+    assert_eq!(border(PlayableTerrain::Mountains), 0);
+}
+
+#[test]
+fn a_wonder_cannot_stand_on_mountains() {
+    let offered = |terrain| {
+        let mut state = plains_state(3, 1);
+        state.cities = vec![city(1, 1, 0, 0)];
+        set_tile(&mut state, 1, 0, terrain, false);
+        let mut game = PlayableGame::from_state(state);
+        let ui = RenderUiParams {
+            wonder_active: true,
+            ..RenderUiParams::default()
+        };
+        let frame = session_render_frame(&mut game, Some(1), &ui).expect("frame");
+        let highlight = serde_json::to_value(frame.overlays.build_highlight).expect("json");
+        assert_eq!(highlight["kind"], "wonder");
+        let hexes = highlight["hexes"].as_array().expect("hexes");
+        hexes.iter().any(|h| h["q"] == 1 && h["r"] == 0)
+    };
+    assert!(offered(PlayableTerrain::Hills));
+    assert!(!offered(PlayableTerrain::Mountains));
+}
+
+#[test]
+fn a_retreat_does_not_enter_mountains() {
+    let retreat = |terrain| {
+        let mut state = plains_state(5, 1);
+        state.cities = vec![city(1, 2, 1, 0)];
+        state.units = vec![warrior(10, 1, 2, 0)];
+        set_tile(&mut state, 3, 0, terrain, false);
+        let atk = [RosterUnit::new("10", 1, "Wojownik", "piechota", 2, 0)];
+        let rosters = ApplyRosters {
+            city_id: 1,
+            anchor_unit_id: 10,
+            atk_roster: &atk,
+            def_roster: &[],
+        };
+        let outcome = SessionOutcome {
+            winner: LoopWinner::Draw,
+            round_no: 1,
+            units: vec![OutcomeUnit {
+                roster_id: "10".to_owned(),
+                side: civ_engine::domain::battle_setup_units::Side::Atk,
+                hp: 5.0,
+                max_hp: 10.0,
+                dead: false,
+                routed: false,
+                removed: false,
+            }],
+            consumed_machines: Vec::new(),
+            wall_ever_breached: false,
+            unported: Vec::new(),
+            rolls_drawn: 0,
+        };
+        let scene = [vec!["10".to_owned()], Vec::new()];
+        apply_outcome(&mut state, &rosters, &outcome, &scene).expect("apply");
+        state.units[0].position.x()
+    };
+    assert_eq!(retreat(PlayableTerrain::Hills), 3);
+    // Web `mapHexPassableForUnit` closes water and mountains only, so polar stays open here.
+    assert_eq!(retreat(PlayableTerrain::Polar), 3);
+    assert_eq!(retreat(PlayableTerrain::Mountains), 2);
+}
+
+#[test]
+fn an_oversized_stack_is_not_split_onto_mountains() {
+    let split = |terrain| {
+        let mut state = plains_state(2, 1);
+        state.units = vec![warrior(10, 1, 0, 0), warrior(11, 1, 0, 0)];
+        set_tile(&mut state, 1, 0, terrain, false);
+        let mut dto = playable_state_projection(&state).expect("projection");
+        let (moved, unplaced) = enforce_army_stack_limit(&mut dto, 1, 6);
+        (moved.len(), unplaced.len())
+    };
+    assert_eq!(split(PlayableTerrain::Hills), (1, 0));
+    assert_eq!(split(PlayableTerrain::Polar), (1, 0));
+    assert_eq!(split(PlayableTerrain::Mountains), (0, 1));
 }

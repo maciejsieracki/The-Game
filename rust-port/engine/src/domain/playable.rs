@@ -472,6 +472,49 @@ impl PlayableMap {
         self.tiles.get(index)
     }
 
+    /// Web `clearForestUnderCity` (`city-hex-clear.ts:56`): a city hex never keeps its forest. As in web
+    /// `enforceNoForestUnderCities` (`main.ts:16193`), improvements that need the forest go with it.
+    pub(crate) fn clear_forest_under_city(&mut self, position: PositionDto) {
+        if !self.tile(position).is_some_and(|tile| tile.forest) {
+            return;
+        }
+        let index = usize::from(position.y()) * usize::from(self.width) + usize::from(position.x());
+        self.tiles[index].forest = false;
+        self.strip_forest_improvements(position);
+    }
+
+    /// Web `stripForestDependentImprovements` (`main.ts:16994`) with `syncHexUlepszenieFields` (`:16275`).
+    fn strip_forest_improvements(&mut self, position: PositionDto) {
+        let Some(index) = self
+            .improvements
+            .iter()
+            .position(|entry| entry.position == position)
+        else {
+            return;
+        };
+        let entry = &mut self.improvements[index];
+        let layers = entry.ulepszenia.as_deref().unwrap_or_default();
+        let kept = super::improvement_build::strip_improvements_when_forest_removed(layers);
+        if kept.len() == layers.len() {
+            return;
+        }
+        let Some(top) = kept.last() else {
+            self.improvements.remove(index);
+            return;
+        };
+        // Web `improvementKeyToUlepszenie` (`main.ts:16261`); any other top layer leaves the field as it is.
+        let value = match top.as_str() {
+            "farma" | "irygacja" | "droga" | "pastwisko" => Some(top.as_str()),
+            "kopalnia_zelaza" => Some("kopalnia"),
+            "bydlo" | "owce" | "lama" => Some("pastwisko"),
+            _ => None,
+        };
+        if let Some(value) = value {
+            entry.ulepszenie = Some(value.to_owned());
+        }
+        entry.ulepszenia = Some(kept);
+    }
+
     pub const fn contains(&self, position: PositionDto) -> bool {
         position.x() < self.width && position.y() < self.height
     }
@@ -1192,6 +1235,14 @@ impl PlayableState {
         self.oblega_city_by_unit.remove(&UnitId::new(unit_id));
     }
 
+    /// Web `enforceNoForestUnderCities` (`main.ts:16193`), called after a load (`:16210`) and at the turn
+    /// boundary (`:38173`).
+    pub(crate) fn clear_forest_under_cities(&mut self) {
+        for city in &self.cities {
+            self.map.clear_forest_under_city(city.position);
+        }
+    }
+
     /// Web `foundCity` (`cities.ts`): a new city records its founder (`foundedBy`).
     pub fn record_city_founder(&mut self, city: CityId, owner: PlayerId) {
         self.founded_by_city.insert(city, owner);
@@ -1682,6 +1733,7 @@ impl PlayableGame {
             population: FOUNDING_CITY_POPULATION,
             culture: 0,
         });
+        self.state.map.clear_forest_under_city(start);
         self.state.units.push(PlayableUnit {
             id: UnitId::new(STARTING_UNIT_ID),
             owner_id: HUMAN_PLAYER_ID,
@@ -2387,6 +2439,9 @@ impl PlayableGame {
         let units_before = self.state.units.clone();
         let cities_before = self.state.cities.clone();
         let city_prod_before = self.state.city_prod_by_city.clone();
+        // The AI phase founds cities, which clears the forest and its improvements on their hexes.
+        let tiles_before = self.state.map.tiles.clone();
+        let improvements_before = self.state.map.improvements.clone();
         let mut phases = Vec::with_capacity(PHASE_COUNT);
         while let Some(entry) = self.phase_queue.peek_next() {
             if entry.turn() != current_turn {
@@ -2462,6 +2517,8 @@ impl PlayableGame {
             self.state.units = units_before;
             self.state.cities = cities_before;
             self.state.city_prod_by_city = city_prod_before;
+            self.state.map.tiles = tiles_before;
+            self.state.map.improvements = improvements_before;
             return Err(PlayableError::TurnPhaseQueueIncomplete {
                 expected: PHASE_COUNT,
                 actual: phases.len(),
@@ -2473,6 +2530,7 @@ impl PlayableGame {
         self.state.selected_unit_id = None;
         // P4-1H Q4: web `movedByPlayerThisTurn.clear()` tuz przed odnowieniem ruchu (`main.ts:38144-38146`).
         self.state.moved_by_player_this_turn.clear();
+        self.state.clear_forest_under_cities();
         for unit in &mut self.state.units {
             unit.selected = false;
             unit.movement = unit.movement_max;
@@ -2766,6 +2824,7 @@ impl PlayableGame {
         state.war = snapshot.war_turn_state().clone();
         // R-CLAUDE-SESJA-AI-C-A-20261221: zapis sprzed zmiany ma 1 gracza + AI tylko w planie.
         state.sync_ai_players_from_plan();
+        state.clear_forest_under_cities();
         for id in &migration.moved_units {
             let moved = snapshot.state().units().iter().find(|u| u.id() == *id);
             let unit = state.units.iter_mut().find(|u| u.id == *id);
