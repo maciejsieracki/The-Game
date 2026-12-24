@@ -32,11 +32,11 @@ const FIELD_POWER_CHANGED: [(&str, f64); 9] = [
     ("Procarz", 16.0),
     ("Łucznik", 19.0), // i18n-allow: game unit name
     ("Procarz (Huaracoc)", 16.0),
-    ("Łucznik egipski", 18.0), // i18n-allow: game unit name
-    ("Łucznik nubijski", 19.0), // i18n-allow: game unit name
+    ("Łucznik egipski", 18.0),    // i18n-allow: game unit name
+    ("Łucznik nubijski", 19.0),   // i18n-allow: game unit name
     ("Łucznik sumeryjski", 14.0), // i18n-allow: game unit name
-    ("Łucznik akadyjski", 18.0), // i18n-allow: game unit name
-    ("Łucznik asyryjski", 19.0), // i18n-allow: game unit name
+    ("Łucznik akadyjski", 18.0),  // i18n-allow: game unit name
+    ("Łucznik asyryjski", 19.0),  // i18n-allow: game unit name
 ];
 
 fn record<'a>(
@@ -53,7 +53,10 @@ fn pin_falanga_combat_stats_match_web_pin() {
     let rows = parse_units().expect("units.json must parse");
     let f = record(&rows, "Falanga");
     assert_eq!(f.melee_attack, 7, "meleeAttack of Falanga (pin 07d2fbd72)");
-    assert_eq!(f.melee_defence, 12, "meleeDefence of Falanga (pin 07d2fbd72)");
+    assert_eq!(
+        f.melee_defence, 12,
+        "meleeDefence of Falanga (pin 07d2fbd72)"
+    );
     assert_eq!(f.piercing, Some(4), "piercing of Falanga (pin 07d2fbd72)");
     assert_eq!(
         f.bonus_vs_spearman_proc, 30,
@@ -104,7 +107,8 @@ fn pin_field_power_formula_matches_cache() {
 #[test]
 fn pin_horse_units_moved_to_iron_era() {
     let rows = parse_units().expect("units.json must parse");
-    for name in ["Konnica", "Jeździec chiński"] { // i18n-allow: game unit names
+    for name in ["Konnica", "Jeździec chiński"] {
+        // i18n-allow: game unit names
         let r = record(&rows, name);
         assert_eq!(r.epoka, "Żelazo", "era of {name}"); // i18n-allow: game era name
         assert_eq!(r.tech, "Sztuka wojenna", "tech of {name} (pin 07d2fbd72)");
