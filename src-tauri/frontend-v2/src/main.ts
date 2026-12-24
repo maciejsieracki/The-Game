@@ -31,6 +31,7 @@ import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapVie
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { createCameraFocus } from './controller/cameraFocus.ts';
 import { createCityPick } from './controller/cityPick.ts';
+import { listenMapPress } from './controller/mapPress.ts';
 import { createMapStateRefresh } from './controller/mapStateEvents.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
@@ -326,6 +327,7 @@ async function boot(): Promise<void> {
     openCityPanel,
   });
   listenMapKeys(tauriTransport, is3dGame);
+  listenMapPress({ transport: tauriTransport, sessionGeneration: () => activeGeneration, panels: focusPanels });
   // Orders given in the 3D window refresh the view in place.
   let refreshSession: (state: SessionState, rendered: RenderSessionSnapshot) => void = () => {};
   const mapState = createMapStateRefresh({
