@@ -726,14 +726,14 @@ function epochFlavor(id: string): string {
 const civDisplayName = (value: string): string => civNameDisplay(tryT, value);
 const civDisplayStyle = (value: string): string => dataText(tryT, `data-civ-style-${dataSlug(value)}`, value);
 const civDisplaySpecialUnit = (value: string): string => dataText(tryT, `data-civ-unit-${dataSlug(value)}`, value);
-// R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (runda 3): stałe teksty silnika; klucze w engineTextKeys.ts.
+// R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (round 3): fixed engine texts; keys in engineTextKeys.ts.
 const matrixParamDisplay = (parameterId: string, value: string): string => dataText(tryT, matrixParamKey(parameterId), value);
 const matrixStatusDisplay = (value: string): string => dataText(tryT, matrixStatusKey(value), value);
 const matrixReasonDisplay = (value: string): string => dataText(tryT, matrixReasonKey(value), value);
 const menuDescDisplay = (value: string): string => dataText(tryT, menuDescKey(value), value);
 const civReligionDisplay = (value: string): string => dataText(tryT, civReligionKey(value), value);
 
-/** Kopia komórki macierzy z tłumaczonymi stałymi tekstami silnika (nazwa parametru, status, powód). */
+/** Copy of a matrix cell with the engine's fixed texts translated (parameter name, status, reason). */
 function localizeMatrixCell(raw: CivMatrixSemanticCell): CivMatrixSemanticCell {
   return {
     ...raw,

@@ -429,5 +429,8 @@
     "Religia germańska (Wotan / Odyn)",
     "Religia rzymska / kult państwa",
     "Religia sumeryjska (mezopotamska) — Enlil/Anu"
+  ],
+  "k3_literowka_pl_dla_d3_d6": [
+    "Literówka w danych PL, nie poprawiana (zgodność z webem): „obleczenie” zamiast „oblężenie” w etykietach paramLabel parametrów walka_atak_obleczenie i walka_obrona_obleczenie. Klucze EN: data-matrix-param-walka_atak_obleczenie (locales/en/data.ftl:231) i data-matrix-param-walka_obrona_obleczenie (locales/en/data.ftl:250), EN = „Combat · attack · siege” i „Combat · defence · siege”. Źródło PL: zrzut katalogu Rust (cells[].paramLabel); identyfikatory parametrów w rust-port/engine/data/civ-matrix.json:43,85 i rust-port/engine/data/derived/civ-matrix-semantic.json:114,196. Identyfikatora domeny „obleczenie” (rust-port/engine/src/domain/civ_bonuses.rs:34, CAT_OBLEZENIE) nie zmieniać: to klucz danych, nie tekst dla gracza. Propozycja dla D3/D6: poprawka etykiety PL w danych razem z webem, decyzja działu."
   ]
 }

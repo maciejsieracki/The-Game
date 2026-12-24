@@ -936,8 +936,8 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "aebe3add231d9749fc52edc272d2e89d980594722eb7adaa87e20867ba729ec8",
-      "bytes": 139709,
+      "sha256": "3bad4a483f1e368007448829f880f90d556dcbb50a0aa3821ec5d0eb12809024",
+      "bytes": 139701,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
@@ -2897,7 +2897,7 @@
         ],
         [
           "+",
-          "// R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (runda 3): stałe teksty silnika; klucze w engineTextKeys.ts."
+          "// R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (round 3): fixed engine texts; keys in engineTextKeys.ts."
         ],
         [
           "+",
@@ -2921,7 +2921,7 @@
         ],
         [
           "+",
-          "/** Kopia komórki macierzy z tłumaczonymi stałymi tekstami silnika (nazwa parametru, status, powód). */"
+          "/** Copy of a matrix cell with the engine's fixed texts translated (parameter name, status, reason). */"
         ],
         [
           "+",

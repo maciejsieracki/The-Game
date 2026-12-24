@@ -24,8 +24,8 @@ function provider(): NewGameQueriesProvider {
   });
   return {
     ...base,
-    // R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (runda 3): opisy menu i wartości komórki macierzy to prawdziwe
-    // wartości silnika (civ-matrix-semantic.json, mapgen-nowa-gra.json, zrzut katalogu), nie atrapy.
+    // R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (round 3): menu descriptions and matrix cell values are real engine
+    // values (civ-matrix-semantic.json, mapgen-nowa-gra.json, catalog dump), not stubs.
     miastaPanstwaMenuForMapLabel: () => menu('NewGameMenuBundleDto', ['1', '2', '3'], ['Mniej miast w klastrze', 'Zalecane dla tej mapy (np. Sparta, Kapua) — min 3 hex', 'Więcej miast w klastrze']),
     civTypesMenuForMapLabel: () => menu('NewGameMenuBundleDto', ['1', '2'], ['Mniej frakcji na mapie', 'Zalecane dla tej mapy (obce klastry ≥5 hex od stolicy)']),
     buildStartPreview: (input) => ({
