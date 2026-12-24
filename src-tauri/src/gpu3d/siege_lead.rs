@@ -23,15 +23,20 @@
 //! as it was, and `main` refreshes itself after its own commands.
 
 use std::collections::VecDeque;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use civ_client::{SiegeBattlePayload, SiegeBattlePhaseDto};
-use civ_renderer::battle::clock::{BATTLE_FRAME_MAX_WALL_DELTA_MS, BATTLE_FRAME_WALL_MS};
+use civ_renderer::battle::clock::{
+    BATTLE_FRAME_MAX_WALL_DELTA_MS, BATTLE_FRAME_WALL_MS, SPEED_STEPS,
+};
+use civ_renderer::battle::view::Canvas;
 
 use super::battle::BattleOverlay;
-use super::battle_panels::{BattlePanels, SiegeHud};
+use super::battle_camera::MinimapMove;
+use super::battle_panels::{BattlePanels, PanelInbox, Panels};
 use super::camera::WindowInput;
 use super::pacing::{LoopCmd, LoopState};
+use super::panel_window::PanelInput;
 use super::siege_end::{Ending, SiegeEndDesk, ToMain};
 use crate::bridge::{BridgeRequest, BridgeResponse, CivEngineAdapter, EngineBridge, EngineCommand};
 
@@ -50,13 +55,30 @@ pub struct SiegeAnswer {
 /// Siege answers on the way to the render thread, in the order of the engine.
 #[derive(Debug, Clone, Default)]
 pub struct SiegeInbox {
-    queue: Arc<Mutex<VecDeque<SiegeAnswer>>>,
+    shared: Arc<Shared>,
     /// Every answer accepted so far.
     #[cfg(test)]
     pub(super) seen: Arc<Mutex<Vec<SiegeAnswer>>>,
 }
 
+#[derive(Debug, Default)]
+struct Shared {
+    queue: Mutex<VecDeque<SiegeAnswer>>,
+    panels: PanelInbox,
+}
+
 impl SiegeInbox {
+    /// Inputs of the panels over the battle.
+    #[must_use]
+    pub fn panels(&self) -> &PanelInbox {
+        &self.shared.panels
+    }
+
+    fn lock(&self) -> MutexGuard<'_, VecDeque<SiegeAnswer>> {
+        let queue = self.shared.queue.lock();
+        queue.unwrap_or_else(PoisonError::into_inner)
+    }
+
     /// Takes the siege part of `response`, if there is one. Call it while the
     /// engine is locked (see the module docs).
     pub fn accept(&self, skip: bool, response: &BridgeResponse) {
@@ -65,7 +87,7 @@ impl SiegeInbox {
         else {
             return;
         };
-        let mut queue = self.queue.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut queue = self.lock();
         if battle.setup.is_some() {
             // A new battle: nothing older matters (no reader in the 2D view).
             queue.clear();
@@ -81,19 +103,19 @@ impl SiegeInbox {
     }
 
     fn pop(&self) -> Option<SiegeAnswer> {
-        let mut queue = self.queue.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut queue = self.lock();
         queue.pop_front()
     }
 
     fn is_empty(&self) -> bool {
-        let queue = self.queue.lock().unwrap_or_else(PoisonError::into_inner);
+        let queue = self.lock();
         queue.is_empty()
     }
 
     /// Drops the waiting answers unless one of them starts a new battle;
     /// `true` when dropped.
     fn clear_old_battle(&self) -> bool {
-        let mut queue = self.queue.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut queue = self.lock();
         let old = queue.iter().all(|a| a.battle.setup.is_none());
         if old {
             queue.clear();
@@ -140,8 +162,6 @@ struct Led {
     phase: SiegeBattlePhaseDto,
     /// Wall time the engine has not got yet (it steps whole 16 ms frames).
     wall_acc: f64,
-    /// Presses of V not sent yet.
-    speed_presses: i64,
     /// A playback error of this battle was reported.
     reported: bool,
 }
@@ -159,11 +179,32 @@ impl Led {
     }
 }
 
+/// One change of the speed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SpeedPress {
+    /// Key V (`_cycleSpeed`, `:9535`): the last speed is followed by the first.
+    Next,
+    /// Buttons "-" and "+" (`_adjustSpeedIdx`, `:9531`): held at the ends.
+    By(i64),
+}
+
+impl SpeedPress {
+    fn from(self, idx: i64) -> i64 {
+        let n = i64::try_from(SPEED_STEPS.len()).unwrap_or(1);
+        match self {
+            Self::Next => (idx + 1).rem_euclid(n),
+            Self::By(delta) => (idx + delta).clamp(0, n - 1),
+        }
+    }
+}
+
 /// Runs the siege battle for the window loop.
 pub struct SiegeLead {
     engine: SharedEngine,
     inbox: SiegeInbox,
     led: Option<Led>,
+    /// Changes of the speed the engine has not got yet, in their order.
+    speed: Vec<SpeedPress>,
     ending: Ending,
     /// The panels over the field.
     panels: BattlePanels,
@@ -176,12 +217,14 @@ pub struct SiegeLead {
 impl SiegeLead {
     #[must_use]
     pub fn new(engine: SharedEngine, inbox: SiegeInbox, desk: SiegeEndDesk) -> Self {
+        let panels = BattlePanels::new(inbox.panels().clone());
         Self {
             engine,
             inbox,
             led: None,
+            speed: Vec::new(),
             ending: Ending::new(desk),
-            panels: BattlePanels::default(),
+            panels,
             applied: false,
             saved: None,
         }
@@ -203,15 +246,16 @@ impl SiegeLead {
             0.0
         };
         self.receive(state, battle, report);
+        self.use_panels(battle);
         let Some(led) = self.led.as_mut() else {
             return;
         };
         let paused = battle.active().is_some_and(|a| a.clock.paused());
         let mut speed = None;
-        if led.speed_presses > 0 {
-            // `_cycleSpeed`: `idx + 1`, wrapped.
+        if !self.speed.is_empty() {
             let idx = battle.active().map_or(0, |a| a.clock.speed_idx());
-            speed = Some(i64::try_from(idx).unwrap_or(0) + led.speed_presses);
+            let idx = i64::try_from(idx).unwrap_or(0);
+            speed = Some(self.speed.iter().fold(idx, |idx, press| press.from(idx)));
         }
         let mut step = None;
         let mut end = false;
@@ -227,14 +271,14 @@ impl SiegeLead {
             end = self.ending.frame(&self.engine, led.generation, wall_ms);
         }
         if let Some(idx) = speed {
-            let clamp = false;
+            let clamp = true;
             if self.command(
                 EngineCommand::SetSiegeBattleSpeed { idx, clamp },
                 state,
                 battle,
                 report,
             ) {
-                self.with_led(|led| led.speed_presses = 0);
+                self.speed.clear();
             }
         }
         if let Some(wall) = step {
@@ -249,6 +293,36 @@ impl SiegeLead {
             }
         } else if end {
             self.command(EngineCommand::FinishSiegeBattle, state, battle, report);
+        }
+    }
+
+    /// What the player has done with the panels: the pause of the key P, the
+    /// speed of the key V, the camera of the keys and the mouse.
+    fn use_panels(&mut self, battle: &mut BattleOverlay) {
+        for input in self.inbox.panels().take() {
+            let to_camera = match input {
+                PanelInput::Pause {} => {
+                    battle.toggle_pause();
+                    continue;
+                }
+                PanelInput::Slower {} => {
+                    self.speed.push(SpeedPress::By(-1));
+                    continue;
+                }
+                PanelInput::Faster {} => {
+                    self.speed.push(SpeedPress::By(1));
+                    continue;
+                }
+                PanelInput::Grab {} => MinimapMove::Grab,
+                PanelInput::Drag { dx, dy } => MinimapMove::Drag { dx, dy },
+                PanelInput::Go { col, row } => MinimapMove::Go {
+                    col: f64::from(col),
+                    row: f64::from(row),
+                },
+            };
+            if let Some(active) = battle.active() {
+                active.camera_control.minimap_move(to_camera);
+            }
         }
     }
 
@@ -316,11 +390,11 @@ impl SiegeLead {
             self.panels
                 .note(&answer.battle, || city_name(engine, answer.battle.city_id));
             if answer.battle.setup.is_some() {
+                self.speed.clear();
                 self.led = Some(Led {
                     generation: answer.generation,
                     phase: answer.battle.phase,
                     wall_acc: 0.0,
-                    speed_presses: 0,
                     reported: false,
                 });
                 if let Err(e) = battle.open_siege(&answer.battle) {
@@ -426,14 +500,22 @@ impl SiegeLead {
         self.ending.take_events()
     }
 
-    /// The panels of the battle, once after each change; `Some(None)` = none.
-    pub fn take_panels(&mut self) -> Option<Option<SiegeHud>> {
+    /// The panels of the battle as this frame shows it on `canvas`, once after
+    /// each change; `Some(None)` = none.
+    pub fn take_panels(
+        &mut self,
+        battle: &BattleOverlay,
+        canvas: &Canvas,
+    ) -> Option<Option<Panels>> {
+        self.panels.look(battle.active(), canvas);
         self.panels.take_change()
     }
 
-    /// The loop ends: nobody would take the panels away later.
-    pub fn close_panels(&mut self) {
+    /// The loop ends: nobody would take the panels away later. `true` when
+    /// there were some.
+    pub fn close_panels(&mut self) -> bool {
         self.panels.close();
+        self.panels.take_change().is_some()
     }
 
     /// An event of the end screen was not sent.
@@ -443,7 +525,9 @@ impl SiegeLead {
 
     /// A press of V (`_cycleSpeed`); the engine gets it in the next frame.
     pub fn next_speed(&mut self) {
-        self.with_led(|led| led.speed_presses += 1);
+        if self.led.is_some() {
+            self.speed.push(SpeedPress::Next);
+        }
     }
 }
 

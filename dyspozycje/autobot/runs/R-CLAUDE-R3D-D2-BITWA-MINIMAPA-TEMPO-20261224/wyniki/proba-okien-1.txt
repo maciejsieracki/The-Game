@@ -1,0 +1,153 @@
+##### BEZ KOMPOZYTORA
+  klik na minimapie, srodek (866,603):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":766,"y":523}
+    WEJSCIE bitwa=1 Grab
+    WEJSCIE bitwa=1 Go { col: 34, row: 78 }
+fokus=PROBA-map3d
+  klawisz v po kliku na minimapie:
+    HIT gpu3d_input od=map3d {"code":"KeyV","key":"v","kind":"battleKey"}
+    HIT gpu3d_input od=map3d {"code":"KeyV","key":"v","kind":"codeUp"}
+  przeciagniecie na minimapie (866,603)-(900,590):
+    WEJSCIE bitwa=1 Grab
+    WEJSCIE bitwa=1 Drag { dx: 0.004424778761061947, dy: 0.0 }
+    WEJSCIE bitwa=1 Drag { dx: 0.01327433628318584, dy: -0.008928571428571428 }
+    ... (15 wierszy)
+    WEJSCIE bitwa=1 Drag { dx: 0.13274336283185842, dy: -0.09821428571428573 }
+    WEJSCIE bitwa=1 Drag { dx: 0.1415929203539823, dy: -0.10714285714285714 }
+    WEJSCIE bitwa=1 Drag { dx: 0.1504424778761062, dy: -0.11607142857142858 }
+  przeciagniecie z minimapy poza panel, na pole (866,603)-(400,300):
+    WEJSCIE bitwa=1 Grab
+    WEJSCIE bitwa=1 Drag { dx: -0.10176991150442478, dy: -0.13392857142857142 }
+    WEJSCIE bitwa=1 Drag { dx: -0.20353982300884957, dy: -0.26785714285714285 }
+    ... (18 wierszy)
+    WEJSCIE bitwa=1 Drag { dx: -2.061946902654867, dy: -2.705357142857143 }
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":300,"y":220}
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":300,"y":220}
+  ruch i klik na polu po tym przeciagnieciu (500,500):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":400,"y":420}
+  przeciagniecie z pola przez minimape (500,500)-(866,603):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":418,"y":425}
+    ... (18 wierszy)
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":766,"y":523}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":766,"y":523}
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":766,"y":523}
+  pauza (818,525):
+    WEJSCIE bitwa=1 Pause
+  minus (850,525):
+    WEJSCIE bitwa=1 Slower
+  plus (882,525):
+    WEJSCIE bitwa=1 Faster
+  AUTO (959,525):
+    (nic)
+  kolko nad minimapa:
+    (nic)
+  kolko tuz obok panelu (740,603):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":640,"y":523}
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":640,"y":523}
+    HIT gpu3d_input od=map3d {"deltaY":71,"kind":"wheel","x":640,"y":523}
+  klik tuz obok panelu (746,600):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":646,"y":520}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":646,"y":520}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":646,"y":520}
+  klik w bierny panel sil (780,250):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":680,"y":170}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":680,"y":170}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":680,"y":170}
+  klawisz p na koniec:
+    HIT gpu3d_input od=map3d {"code":"KeyP","key":"p","kind":"battleKey"}
+    HIT gpu3d_input od=map3d {"code":"KeyP","key":"p","kind":"codeUp"}
+== nowe polecenia: strona paneli probuje wydac zakazane
+    WEJSCIE bitwa=2 Pause
+    WEJSCIE bitwa=1 Pause
+== koniec bitwy: klik w miejsce minimapy
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":766,"y":523}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":766,"y":523}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":766,"y":523}
+##### Z KOMPOZYTOREM
+  klik na minimapie, srodek (866,603):
+    FOCUS map3d false
+    FOCUS map3d true
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":766,"y":523}
+    WEJSCIE bitwa=1 Grab
+    WEJSCIE bitwa=1 Go { col: 34, row: 78 }
+fokus=PROBA-map3d
+  klawisz v po kliku na minimapie:
+    HIT gpu3d_input od=map3d {"code":"KeyV","key":"v","kind":"battleKey"}
+    HIT gpu3d_input od=map3d {"code":"KeyV","key":"v","kind":"codeUp"}
+  przeciagniecie na minimapie (866,603)-(900,590):
+    WEJSCIE bitwa=1 Grab
+    WEJSCIE bitwa=1 Drag { dx: 0.004424778761061947, dy: 0.0 }
+    WEJSCIE bitwa=1 Drag { dx: 0.01327433628318584, dy: -0.008928571428571428 }
+    ... (15 wierszy)
+    WEJSCIE bitwa=1 Drag { dx: 0.13274336283185842, dy: -0.09821428571428573 }
+    WEJSCIE bitwa=1 Drag { dx: 0.1415929203539823, dy: -0.10714285714285714 }
+    WEJSCIE bitwa=1 Drag { dx: 0.1504424778761062, dy: -0.11607142857142858 }
+  przeciagniecie z minimapy poza panel, na pole (866,603)-(400,300):
+    WEJSCIE bitwa=1 Grab
+    WEJSCIE bitwa=1 Drag { dx: -0.10176991150442478, dy: -0.13392857142857142 }
+    WEJSCIE bitwa=1 Drag { dx: -0.20353982300884957, dy: -0.26785714285714285 }
+    ... (18 wierszy)
+    WEJSCIE bitwa=1 Drag { dx: -2.061946902654867, dy: -2.705357142857143 }
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":300,"y":220}
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":300,"y":220}
+  ruch i klik na polu po tym przeciagnieciu (500,500):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":400,"y":420}
+  przeciagniecie z pola przez minimape (500,500)-(866,603):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":400,"y":420}
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":418,"y":425}
+    ... (19 wierszy)
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":766,"y":523}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":766,"y":523}
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":766,"y":523}
+  pauza (818,525):
+    WEJSCIE bitwa=1 Pause
+  minus (850,525):
+    WEJSCIE bitwa=1 Slower
+  plus (882,525):
+    WEJSCIE bitwa=1 Faster
+  AUTO (959,525):
+    (nic)
+  kolko nad minimapa:
+    (nic)
+  kolko tuz obok panelu (740,603):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":640,"y":523}
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":640,"y":523}
+    HIT gpu3d_input od=map3d {"deltaY":71,"kind":"wheel","x":640,"y":523}
+  klik tuz obok panelu (746,600):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":646,"y":520}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":646,"y":520}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":646,"y":520}
+  klik w bierny panel sil (780,250):
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":680,"y":170}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":680,"y":170}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":680,"y":170}
+  klawisz p na koniec:
+    HIT gpu3d_input od=map3d {"code":"KeyP","key":"p","kind":"battleKey"}
+    HIT gpu3d_input od=map3d {"code":"KeyP","key":"p","kind":"codeUp"}
+== koszt: 600 klatek ze zmiana, potem 10 s bez zmian (jednostka: 1/100 s procesora aplikacji i procesow strony)
+  ze zmiana: 922 na ok. 12 s
+  bez zmian: 150 na 12 s
+  KLATKI n=600 mediana=58.7 us p99=3942.9 us max=6413.7 us
+== minimapa zyje po 600 klatkach
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":718,"y":445}
+    WEJSCIE bitwa=1 Pause
+##### DPI 2
+  klik w srodek minimapy (panel w CSS: (348,162) 236x162; srodek canvasa (466,263) = ekran (972,566)):
+    FOCUS map3d false
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":932,"y":526}
+    HIT gpu3d_input od=map3d {"focused":false,"kind":"focus"}
+    WEJSCIE bitwa=1 Grab
+    WEJSCIE bitwa=1 Go { col: 34, row: 78 }
+  klik obok:
+    FOCUS map3d true
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":660,"y":260}
+    HIT gpu3d_input od=map3d {"kind":"mouseMove","x":660,"y":260}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseDown","x":660,"y":260}
+    HIT gpu3d_input od=map3d {"button":0,"kind":"mouseRelease","x":660,"y":260}

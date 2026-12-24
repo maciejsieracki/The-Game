@@ -22,10 +22,17 @@
 //! frame: both follow the refresh rate of the monitor (the surface presents
 //! with Fifo), so on the same monitor the speed is the same. The world camera
 //! differs (`CameraController` scales its step to 60 frames per second).
+//!
+//! Minimap (R-CLAUDE-R3D-D2-BITWA-MINIMAPA-TEMPO-20261224): a click puts the
+//! target on a tile, a drag moves it from where it was at the press
+//! (`:11836-11877`). Neither is held inside the field: the web does not call
+//! `_clampCamTarget` there, only the next pan key or mouse drag does.
 //! While nothing can be shown (minimised or covered window) the web gets no
 //! callbacks and the camera waits; the same holds here (`shown`).
 
-use civ_renderer::battle::field::BattleCamera;
+use std::cell::RefCell;
+
+use civ_renderer::battle::field::{cell_to_world, BattleCamera, BF_COLS, BF_ROWS, TILE_S};
 use civ_renderer::battle::view::{BattleView, Canvas, DragPan};
 use civ_renderer::pick::hex::ClientRect;
 
@@ -46,6 +53,17 @@ pub enum BattlePhase {
     Finished,
 }
 
+/// What the player does on the minimap.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum MinimapMove {
+    /// A press: a drag may begin.
+    Grab,
+    /// The cursor since the press, in widths and heights of the minimap.
+    Drag { dx: f64, dy: f64 },
+    /// A click on a tile.
+    Go { col: f64, row: f64 },
+}
+
 /// Held pan keys, mouse drag and canvas state of one battle. A battle gets a
 /// new one, so nothing is held when it opens (web: `_camPanKeys` and `panning`
 /// are fields of the new `BattleScene`, `:2149-2153`; its listeners live from
@@ -56,6 +74,11 @@ pub struct BattleCameraControl {
     drag: DragPan,
     /// A drag moved the camera since the last frame.
     dragged: bool,
+    /// Moves of the minimap since the last frame.
+    minimap: RefCell<Vec<MinimapMove>>,
+    /// Target of the camera at the press on the minimap
+    /// (`_minimapDragStart.camX`, `.camZ`).
+    grabbed: Option<(f64, f64)>,
 }
 
 impl BattleCameraControl {
@@ -67,6 +90,38 @@ impl BattleCameraControl {
             view: BattleView::new(camera, (0.0, 0.0)),
             drag: DragPan::default(),
             dragged: false,
+            minimap: RefCell::default(),
+            grabbed: None,
+        }
+    }
+
+    /// A move of the minimap for the next frame. In the web it moves the camera
+    /// at once, which nobody sees before that frame.
+    pub fn minimap_move(&self, now: MinimapMove) {
+        self.minimap.borrow_mut().push(now);
+    }
+
+    /// The moves of the minimap on `self.view` (`:11837-11873`).
+    fn move_by_minimap(&mut self) {
+        for now in self.minimap.take() {
+            let target = &mut self.view.camera.target;
+            match now {
+                MinimapMove::Grab => {
+                    self.grabbed = Some((target.x, target.z));
+                    continue;
+                }
+                MinimapMove::Drag { dx, dy } => {
+                    let Some((x, z)) = self.grabbed else {
+                        continue;
+                    };
+                    target.x = x - dx * (f64::from(BF_COLS) * TILE_S);
+                    target.z = z - dy * (f64::from(BF_ROWS) * TILE_S);
+                }
+                MinimapMove::Go { col, row } => {
+                    (target.x, target.z) = cell_to_world(col, row);
+                }
+            }
+            self.view.apply_camera();
         }
     }
 
@@ -134,13 +189,14 @@ impl BattleCameraControl {
         }
     }
 
-    /// One frame of `_startLoop` (`_syncRendererSize`, `_tickZoom`,
+    /// One frame of `_startLoop`, after the moves of the minimap (`_syncRendererSize`, `_tickZoom`,
     /// `_tickCameraPanKeys`; the same in the deploy phase, `:9253-9255`, and
     /// while paused). Returns `true` when the drawn picture changes, also by a
     /// drag since the last frame.
     pub fn frame(&mut self, canvas: &Canvas, drawn: &mut BattleCamera) -> bool {
         let before = (drawn.position, drawn.quaternion);
         self.view.camera = *drawn;
+        self.move_by_minimap();
         self.view.frame(canvas);
         *drawn = self.view.camera;
         std::mem::take(&mut self.dragged) || (drawn.position, drawn.quaternion) != before
@@ -201,7 +257,6 @@ mod tests {
     };
     use super::*;
     use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
-    use civ_renderer::battle::field::{BF_COLS, BF_ROWS};
     use civ_view_model::BattleViewDto;
     use std::sync::{Arc, Mutex};
 

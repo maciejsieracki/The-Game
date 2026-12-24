@@ -1,0 +1,18 @@
+CZERWONY battle_camera.rs 'target.x = x - dx *' ['siege_tests::clicks_and_drags_of_the_page_work_like_in_the_web']
+CZERWONY battle_camera.rs '(target.x, target.z) = cell_to_world(col, row);\n                }\n    ' ['siege_tests::clicks_and_drags_of_the_page_work_like_in_the_web']
+ZIELONY/BLAD battle_camera.rs '        self.move_by_minimap();\n        self.view.frame(canvas);' []
+CZERWONY battle_panels.rs '.filter(|u| !u.removed)' ['siege_tests::the_minimap_shows_what_the_web_draws']
+CZERWONY battle_panels.rs 'u.spawn.side == scene.player_side' ['siege_tests::the_minimap_shows_what_the_web_draws']
+CZERWONY battle_panels.rs '|(tiles, _): &&(Vec<u8>, Field)| *tiles == grid.tiles' ['siege_tests::the_minimap_shows_what_the_web_draws']
+CZERWONY battle_panels.rs 'if waiting.battle != Some(battle)' ['siege_tests::inputs_of_the_page_end_with_the_fight']
+CZERWONY battle_panels.rs '        self.inbox.open(None);\n' ['siege_tests::inputs_of_the_page_end_with_the_fight']
+CZERWONY battle_panels.rs '!inside(col, BF_COLS) ||' ['siege_tests::inputs_of_the_page_end_with_the_fight']
+CZERWONY siege_lead.rs 'Self::By(delta) => (idx + delta).clamp(0, n - 1)' ['siege_tests::clicks_and_drags_of_the_page_work_like_in_the_web']
+CZERWONY siege_lead.rs '                    battle.toggle_pause();\n                    continu' ['siege_tests::clicks_and_drags_of_the_page_work_like_in_the_web']
+CZERWONY panel_window.rs '(self.sent.is_some() && !self.answered)' ['panel_window::tests::a_state_carries_only_what_the_page_does_not_have']
+CZERWONY panel_window.rs '            if !input.plausible() {' ['panel_window::tests::inputs_of_the_page_are_a_closed_list']
+CZERWONY panel_window.rs 'let new = now.iter().filter(|(k, v)| before.get(*k) != Some(*v));' ['panel_window::tests::a_state_carries_only_what_the_page_does_not_have']
+13 / 14
+Po dodaniu gestu 'a move and the held key in one frame' do danych testu:
+CZERWONY battle_camera.rs '        self.move_by_minimap();\n        self.view.frame(canvas);' ['siege_tests::clicks_and_drags_of_the_page_work_like_in_the_web']
+1 / 1

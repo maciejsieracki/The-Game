@@ -24,7 +24,7 @@
 
 use serde::Serialize;
 
-use super::battle_panels::SiegeHud;
+use super::battle_panels::Panels;
 use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
 use super::city_panel::{CityPanelClick, CITY_PANEL_EVENT};
 use super::city_pick::{ToMain, CITY_PICK_EVENT};
@@ -64,7 +64,7 @@ pub enum MainEvent {
     Press(MapPressed),
     SiegeEnd(siege_end::ToMain),
     /// `None` = no panels.
-    BattlePanels(Option<Box<SiegeHud>>),
+    BattlePanels(Option<Box<Panels>>),
 }
 
 impl MainEvent {

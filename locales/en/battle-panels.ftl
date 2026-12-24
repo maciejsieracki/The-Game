@@ -26,3 +26,10 @@ bpan-segment-damaged = Wall segment damaged
 bpan-city-wall = City wall
 # Port only: the engine does not give the value.
 bpan-no-data = no data
+# Tempo + minimap: battlePanels/tempoMinimap.ts.
+bpan-tempo = Tempo
+bpan-pause = Pause / Resume (P)
+bpan-slower = Slow down (now { $speed })
+bpan-faster = Speed up (now { $speed })
+# Port only: the web button changes the mode, here there is only one.
+bpan-auto = The battle runs by itself (manual command is not available)
