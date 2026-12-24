@@ -1337,7 +1337,7 @@ function validateBasketForm(
     const needsTurns = hasResourceAccess || (hasQtyRes && resourceTradeMode === 'per_turn');
     const maxTurns = hasResourceAccess ? 20 : 30;
     if (needsTurns && (dealTurns < 1 || dealTurns > maxTurns)) {
-      return { valid: false, reason: `${tx('dtbt-wybierz-czas-umowy-od', { maxTurns: String(maxTurns) })}` };
+      return { valid: false, reason: `${tx('dtbt-wybierz-czas-umowy-od', { maxTurns: String(maxTurns), maxTurnsNum: maxTurns })}` };
     }
     return { valid: true };
   }
@@ -1365,7 +1365,7 @@ function validateBasketForm(
   const needsTurns = mode === 'trade' && (hasResourceAccess || (hasQtyRes && resourceTradeMode === 'per_turn'));
   const maxTurns = hasResourceAccess ? 20 : 30;
   if (needsTurns && (dealTurns < 1 || dealTurns > maxTurns)) {
-    return { valid: false, reason: `${tx('dtbt-wybierz-czas-umowy-od', { maxTurns: String(maxTurns) })}` };
+    return { valid: false, reason: `${tx('dtbt-wybierz-czas-umowy-od', { maxTurns: String(maxTurns), maxTurnsNum: maxTurns })}` };
   }
   return { valid: true };
 }

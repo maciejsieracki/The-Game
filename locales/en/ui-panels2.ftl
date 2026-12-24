@@ -37,7 +37,10 @@ bmhd-miedzy-budynki-a-pule = between buildings and the empire pool, which is set
 bmhd-to-nie-jest-ten = This is NOT that split — it is only the spending rate of the automation itself.
 bmhd-tryb-reczny-cala-pula = Manual mode — the whole pool stays for manual work. The slider takes effect once automation is on (profile above).
 bmhd-budzet-niewydany = Unspent budget:
-bmhd-zywnosc-powstaje-tylko-na = food is produced only on tiles with citizens ({ $waitingHexes } tiles waiting for a citizen).
+bmhd-zywnosc-powstaje-tylko-na = food is produced only on tiles with citizens ({ $waitingHexes } { $waitingHexesNum ->
+    [one] tile waiting
+   *[other] tiles waiting
+  } for a citizen).
 bmhd-pracy = % of Labor
 bmhd-efekt-w-miescie = Effect in city:
 bmhd-wlasne = (own)
@@ -189,8 +192,14 @@ dnml-uzyj-koszyka-wymiany-zamiast = Use the trade basket instead of this form
 
 # src/ui/diplomacyDealDisplay.ts
 dddy-na-ture = per turn
-dddy-lacznie-turns-przez-turns2 = { $turns } ¤ in total over { $turns2 } turns
-dddy-lacznie-turns-label-przez = { $turns } { $label } in total over { $turns2 } turns
+dddy-lacznie-turns-przez-turns2 = { $turns } ¤ in total over { $turns2 } { $turns2Num ->
+    [one] turn
+   *[other] turns
+  }
+dddy-lacznie-turns-label-przez = { $turns } { $label } in total over { $turns2 } { $turns2Num ->
+    [one] turn
+   *[other] turns
+  }
 dddy-dostep = access:
 dddy-nieaktualne = (outdated)
 dddy-dostep-do-zloza = access to deposit:
@@ -203,7 +212,10 @@ dddy-baza-basepw = (base { $basePw })
 dddy-punkty-wymiany-po-korekcie = Exchange points after the Relations adjustment
 dddy-chcemy-w-zamian = We want in return
 dddy-w-zamian-prosza = They ask in return
-dddy-wymiana-co-ture-przez = Exchange every turn for { $turns } turns
+dddy-wymiana-co-ture-przez = Exchange every turn for { $turns } { $turnsNum ->
+    [one] turn
+   *[other] turns
+  }
 dddy-wymiana-co-ture = Exchange every turn
 
 # src/ui/scienceHubHud.ts

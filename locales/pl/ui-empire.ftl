@@ -76,7 +76,12 @@ edpl-do-budynkow = DO BUDYNKÓW
 edpl-do-puli-2 = „Do puli
 edpl-trafia-do-globalnej-puli = trafia do globalnej puli Pracy (górny pasek). „Do budynków
 edpl-zasila-kolejke-w-miescie = zasila kolejkę w mieście.
-edpl-ulepszenia-utrzymanie-upkeep-p = Ulepszenia (utrzymanie): −{ $upkeep } Praca/turę z puli — imperium płaci za każde zbudowane ulepszenie surowcowe.
+edpl-ulepszenia-utrzymanie-upkeep-p = Ulepszenia (utrzymanie): −{ $upkeep } { $upkeepNum ->
+    [one] Praca/turę
+    [few] Pracy/turę
+    [many] Pracy/turę
+   *[other] Pracy/turę
+  } z puli — imperium płaci za każde zbudowane ulepszenie surowcowe.
 edpl-nauka-2 = NAUKA
 edpl-nauka-z-miast-trafia = Nauka z miast trafia do banku badań. Hub badań — przycisk Nauka na lewym pasku.
 edpl-praca-imperium = PRACA IMPERIUM
@@ -90,16 +95,51 @@ edpl-utrzymanie-ulepszen = UTRZYMANIE ULEPSZEŃ
 edpl-z-puli = z puli
 edpl-auto-ulepszenia-ai = AUTO-ULEPSZENIA (AI)
 edpl-cuda-na-mapie = CUDA NA MAPIE
-edpl-auto-ulepszenia-ai-gracz = Auto-ulepszenia AI (gracz): −{ $autoUlepszeniaKo } Praca z puli w tej turze — koszt terenu postawionego automatycznie (tryb: auto).
-edpl-cuda-na-mapie-cudakoszt = Cuda na mapie: −{ $cudaKoszt } Praca z puli w tej turze — postęp budowy Cudów z globalnej puli Pracy imperium.
-edpl-pracy-tax-podatku = Pracy → { $tax } Podatku
+edpl-auto-ulepszenia-ai-gracz = Auto-ulepszenia AI (gracz): −{ $autoUlepszeniaKo } { $autoUlepszeniaKoNum ->
+    [one] Praca
+    [few] Pracy
+    [many] Pracy
+   *[other] Pracy
+  } z puli w tej turze — koszt terenu postawionego automatycznie (tryb: auto).
+edpl-cuda-na-mapie-cudakoszt = Cuda na mapie: −{ $cudaKoszt } { $cudaKosztNum ->
+    [one] Praca
+    [few] Pracy
+    [many] Pracy
+   *[other] Pracy
+  } z puli w tej turze — postęp budowy Cudów z globalnej puli Pracy imperium.
+edpl-pracy-tax-podatku = Pracy → { $tax } { $taxNum ->
+    [one] Podatek
+    [few] Podatku
+    [many] Podatku
+   *[other] Podatku
+  }
 edpl-na-koniec-tury-skarb = na koniec tury: +{ $skarb } do Skarbca, +{ $nauka } do Nauki (wg silnika: suwak, korupcja, Mennica)
 edpl-zamiana-pracy-na-podatek = ZAMIANA PRACY NA PODATEK
-edpl-pozostala-pula-n-pracy = Pozostała pula: { $n } Pracy · 1 Praca → { $taxRate } Podatku
+edpl-pozostala-pula-n-pracy = Pozostała pula: { $n } { $nNum ->
+    [one] Praca
+    [few] Pracy
+    [many] Pracy
+   *[other] Pracy
+  } · 1 Praca → { $taxRate } { $taxRateNum ->
+    [one] Podatek
+    [few] Podatku
+    [many] Podatku
+   *[other] Podatku
+  }
 edpl-praca-do-zamiany-na = Praca do zamiany na podatek
 edpl-zamien-na-podatek = Zamień na podatek
 edpl-zamiana-trafia-do-zwyklego = Zamiana trafia do zwykłego strumienia podatku stolicy na koniec tury: po korupcji i Mennicy dzieli się wg suwaka Podatek/Nauka/Zamożność — do Skarbca idzie udział „Podatek” (Zamożność dodatkowo go mnoży). Dokładny wpływ pokazuje podgląd (po wpisaniu ilości), komunikat po zamianie i „+N/turę” przy Skarbcu. Niewykorzystana Praca zostaje w puli.
-edpl-zamienic-amount-pracy-na = Zamienić { $amount } Pracy na { $tax } Podatku?
+edpl-zamienic-amount-pracy-na = Zamienić { $amount } { $amountNum ->
+    [one] Pracę
+    [few] Pracy
+    [many] Pracy
+   *[other] Pracy
+  } na { $tax } { $taxNum ->
+    [one] Podatek
+    [few] Podatku
+    [many] Podatku
+   *[other] Podatku
+  }?
 edpl-jeden-podzial-pracy-miasta = Jeden podział Pracy miasta:
 edpl-0-max-procent-puli = 0–{ $MAX_PROCENT_PULI }%, Budynki = reszta do 100%.
 edpl-ten-sam-suwak-dziala = Ten sam suwak działa globalnie i w mieście.
@@ -294,7 +334,12 @@ edpl-zuzycie-surowcow-przez-obywate = Zużycie surowców przez obywateli
 edpl-zuzycie-ture = ZUŻYCIE / TURĘ
 edpl-szt-surowca = szt. surowca
 edpl-na-obywatela-na-ture = na obywatela na turę (mnożnik epoki ×{ $eraMultTxt }), z magazynu CENTRALNEGO imperium — liczba w kolumnie dotyczy KAŻDEGO
-edpl-z-citizenrescount-surowcow-wym = z { $citizenResCount } surowców wymaganych w tej epoce osobno, nie ich sumy. Wiersz
+edpl-z-citizenrescount-surowcow-wym = z { $citizenResCount } { $citizenResCountNum ->
+    [one] surowca wymaganego
+    [few] surowców wymaganych
+    [many] surowców wymaganych
+   *[other] surowca wymaganego
+  } w tej epoce osobno, nie ich sumy. Wiersz
 edpl-cywilizacja-to-zuzycie-calego = CYWILIZACJA to zużycie całego imperium (silnik liczy je od sumy obywateli, nie miasto po
 edpl-miescie-rozbicie-per-surowiec = mieście). Rozbicie per surowiec: zakładka Surowce → karta → „Zobacz szczegóły zużycia".
 edpl-pula-rekrutow-imperium = Pula rekrutów imperium:
@@ -519,7 +564,12 @@ edpl-koszt-zywnosci-armii = Koszt żywności armii
 edpl-magazyn-panstwa-2 = Magazyn państwa
 edpl-glod-wojska = Głód wojska
 edpl-uzupelnij-spichlerz-centralny = uzupełnij Spichlerz centralny.
-edpl-glod-wojska-za-zywnosckarencja = Głód wojska za { $zywnoscKarencjaZ } tur
+edpl-glod-wojska-za-zywnosckarencja = Głód wojska za { $zywnoscKarencjaZ } { $zywnoscKarencjaZNum ->
+    [one] turę
+    [few] tury
+    [many] tur
+   *[other] tury
+  }
 edpl-magazyn-ujemny = magazyn ujemny.
 edpl-pelna-bilans-zywnosci-imperium = Pełna bilans żywności imperium — przycisk Spichlerz na lewym pasku. Ludność miast — zakładka Ludność.
 edpl-kultura-imperium = KULTURA IMPERIUM
@@ -531,7 +581,12 @@ edpl-zasieg-granic = zasięg granic
 edpl-kultury-do-rozszerzenia-granic = kultury do rozszerzenia granic
 edpl-progi-zasiegu = Progi zasięgu
 edpl-osiagniety = osiągnięty
-edpl-prog-i-t-kultury = Próg { $i } · { $t } kultury
+edpl-prog-i-t-kultury = Próg { $i } · { $t } { $tNum ->
+    [one] kultura
+    [few] kultury
+    [many] kultury
+   *[other] kultury
+  }
 edpl-kultura-2 = KULTURA
 edpl-zasieg = ZASIĘG
 edpl-szczegoly-per-miasto-zrodla = Szczegóły per miasto (źródła, progi) — panel miasta → zakładka Kultura. Przycisk Kultura na toolbarze = zasięg na mapie.

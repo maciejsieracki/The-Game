@@ -37,7 +37,12 @@ bmhd-miedzy-budynki-a-pule = między budynki a pulę imperium, który ustawia si
 bmhd-to-nie-jest-ten = To NIE jest ten podział — to tempo wydawania samego automatu.
 bmhd-tryb-reczny-cala-pula = Tryb ręczny — cała pula zostaje na pracę ręczną. Suwak zadziała po włączeniu automatyzacji (profil powyżej).
 bmhd-budzet-niewydany = Budżet niewydany:
-bmhd-zywnosc-powstaje-tylko-na = żywność powstaje tylko na polach z obywatelami ({ $waitingHexes } pól czeka na obywatela).
+bmhd-zywnosc-powstaje-tylko-na = żywność powstaje tylko na polach z obywatelami ({ $waitingHexes } { $waitingHexesNum ->
+    [one] pole czeka
+    [few] pola czekają
+    [many] pól czeka
+   *[other] pola czeka
+  } na obywatela).
 bmhd-pracy = % Pracy
 bmhd-efekt-w-miescie = Efekt w mieście:
 bmhd-wlasne = (własne)
@@ -189,8 +194,18 @@ dnml-uzyj-koszyka-wymiany-zamiast = Użyj koszyka wymiany zamiast tego formularz
 
 # src/ui/diplomacyDealDisplay.ts
 dddy-na-ture = na turę
-dddy-lacznie-turns-przez-turns2 = łącznie { $turns } ¤ przez { $turns2 } tur
-dddy-lacznie-turns-label-przez = łącznie { $turns } { $label } przez { $turns2 } tur
+dddy-lacznie-turns-przez-turns2 = łącznie { $turns } ¤ przez { $turns2 } { $turns2Num ->
+    [one] turę
+    [few] tury
+    [many] tur
+   *[other] tury
+  }
+dddy-lacznie-turns-label-przez = łącznie { $turns } { $label } przez { $turns2 } { $turns2Num ->
+    [one] turę
+    [few] tury
+    [many] tur
+   *[other] tury
+  }
 dddy-dostep = dostęp:
 dddy-nieaktualne = (nieaktualne)
 dddy-dostep-do-zloza = dostęp do złoża:
@@ -203,7 +218,12 @@ dddy-baza-basepw = (baza { $basePw })
 dddy-punkty-wymiany-po-korekcie = Punkty wymiany po korekcie Relacji
 dddy-chcemy-w-zamian = Chcemy w zamian
 dddy-w-zamian-prosza = W zamian proszą
-dddy-wymiana-co-ture-przez = Wymiana co turę przez { $turns } tur
+dddy-wymiana-co-ture-przez = Wymiana co turę przez { $turns } { $turnsNum ->
+    [one] turę
+    [few] tury
+    [many] tur
+   *[other] tury
+  }
 dddy-wymiana-co-ture = Wymiana co turę
 
 # src/ui/scienceHubHud.ts

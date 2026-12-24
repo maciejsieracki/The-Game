@@ -49,7 +49,7 @@ export function buildTopBarKulturaDetailCardK(i: KulturaCardInputK): HTMLDivElem
     const g1 = appendDetailGrid(card);
     gridDetailRow(g1, t('k04d-kultura-suma-kultury'), String(culture.kulturaSuma));
     gridDetailRow(g1, t('k04d-kultura-przyrost'), `+${culture.przyrost}`);
-    gridDetailRow(g1, t('k04d-kultura-granice'), `${t('k04d-kultura-borderradius-pierscieni-wokol', { borderRadius: String(culture.borderRadius) })}`);
+    gridDetailRow(g1, t('k04d-kultura-granice'), `${t('k04d-kultura-borderradius-pierscieni-wokol', { borderRadius: String(culture.borderRadius), borderRadiusNum: culture.borderRadius })}`);
   } else {
     appendDetailSection(card, t('k04d-kultura-skad-bierze-sie-kultura'));
     const g1 = appendDetailGrid(card);

@@ -32,6 +32,7 @@ import type {
   SiegeBattleErrorDto,
   SiegeBattlePayload,
   UnitCardBridgeDto as UnitCardBridgeDtoT,
+  CityPanelBridgeDto as CityPanelBridgeDtoT,
 } from './bridgeTypes';
 import type { NewGameCatalogDto } from './newGameCatalog';
 export type {
@@ -137,6 +138,8 @@ export interface BridgeResponse<S = unknown> {
   tileYield?: HexYieldDtoT;
   /** `GetUnitCard` → `unit_card: Option<UnitCardDto>` (`skip_serializing_if`, więc opcjonalne). */
   unitCard?: UnitCardBridgeDtoT;
+  /** `GetCityPanel` → `city_panel: Option<CityPanelDto>` (`skip_serializing_if`, więc opcjonalne). */
+  cityPanel?: CityPanelBridgeDtoT;
 }
 
 /** `BridgeErrorCode` (bridge.rs:122-129). */
