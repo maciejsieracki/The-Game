@@ -33,7 +33,7 @@ function dump(lang) {
 
 const texts = (scenes, scene) => scenes[scene].flatMap((snap) => snap.texts);
 
-test('EN: klasa b (epoka, heks) pokazuje tłumaczenia', () => {
+test('EN: class b (epoch, hex) shows translations', () => {
   const en = dump('en');
   const wizard = texts(en, 'runWizard');
   const hex = texts(en, 'runHex');
@@ -42,7 +42,7 @@ test('EN: klasa b (epoka, heks) pokazuje tłumaczenia', () => {
   assert.ok(hex.some((t) => t === '+1 Wood/turn'), 'zasób heksa przetłumaczony (named tile-resource-drewno)');
 });
 
-test('EN: klasa d (cywilizacje z civs.json) nie pokazuje polskich nazw, stylów ani jednostek', () => {
+test('EN: class d (civilizations from civs.json) shows no Polish names, styles or units', () => {
   const en = dump('en');
   const wizard = texts(en, 'runWizard');
   for (const name of ['Greeks', 'Romans', 'Harappa']) assert.ok(wizard.includes(name), `nazwa EN „${name}”`);
@@ -54,7 +54,7 @@ test('EN: klasa d (cywilizacje z civs.json) nie pokazuje polskich nazw, stylów 
   }
 });
 
-test('PL: te same pola pokazują dane PL bez zmian', () => {
+test('PL: the same fields show the PL data unchanged', () => {
   const pl = dump('pl');
   const wizard = texts(pl, 'runWizard');
   const hex = texts(pl, 'runHex');
@@ -66,7 +66,7 @@ test('PL: te same pola pokazują dane PL bez zmian', () => {
   assert.ok(hex.some((t) => t.includes('Drewno')), 'zasób PL bez zmian');
 });
 
-test('EN: teksty silnika macierzy, menu i wyznania są tłumaczone (runda 3, P2)', () => {
+test('EN: engine texts of the matrix, menu and religions are translated (round 3, P2)', () => {
   const en = dump('en');
   const wizard = texts(en, 'runWizard');
   assert.ok(wizard.includes('Meta · multiplier · currency'), 'nazwa parametru macierzy EN (klucz po parameterId)');

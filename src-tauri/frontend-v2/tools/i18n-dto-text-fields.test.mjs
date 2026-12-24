@@ -23,7 +23,7 @@ const rowOf = (rows, dto, pole) => {
   return hit;
 };
 
-test('base: klasa f nadawana przez osiągalność; panel niepodłączony (stockResourceLabels) = f', () => {
+test('base: class f comes from reachability; unconnected panel (stockResourceLabels) = f', () => {
   const tsv = join(dir, 'base.tsv');
   const r = run(['--tsv', tsv]);
   assert.equal(r.status, 0, `tool exit ${r.status}: ${r.stderr}`);
@@ -33,7 +33,7 @@ test('base: klasa f nadawana przez osiągalność; panel niepodłączony (stockR
   assert.equal(rowOf(rows, 'HexYieldLineDto', 'key')[5], 'b');
 });
 
-test('mutacja: dołożony import niepodłączonego panelu w main.ts zmienia klasę pola z f na e', () => {
+test('mutation: an added import of an unconnected panel in main.ts moves the class from f to e', () => {
   const copy = join(dir, 'copy');
   mkdirSync(join(copy, 'tools'), { recursive: true });
   cpSync(join(V2, 'src'), join(copy, 'src'), { recursive: true });
@@ -47,7 +47,7 @@ test('mutacja: dołożony import niepodłączonego panelu w main.ts zmienia klas
   assert.equal(rowOf(rowsOf(tsv), 'StaticCatalogLabelsDto', 'stockResourceLabels')[5], 'e');
 });
 
-test('wpis dla pola nieistniejącego w inwentarzu kończy się błędem (exit 1)', () => {
+test('an entry for a field missing from the inventory ends with an error (exit 1)', () => {
   const klasy = join(dir, 'stale.json');
   writeFileSync(klasy, JSON.stringify({ wpisy: [{ dto: 'NieMaTakiegoDto', pole: 'x', klasa: 'd', dowod: 'test' }] }));
   const r = run(['--klasy', klasy, '--tsv', join(dir, 'stale-out.tsv')]);
@@ -55,10 +55,16 @@ test('wpis dla pola nieistniejącego w inwentarzu kończy się błędem (exit 1)
   assert.match(r.stderr, /stale entry/);
 });
 
-test('wpis z klasą f jest odrzucany (f nadaje narzędzie)', () => {
+test('an entry with class f is rejected (the tool assigns f)', () => {
   const klasy = join(dir, 'f.json');
   writeFileSync(klasy, JSON.stringify({ wpisy: [{ dto: 'CivDefDto', pole: 'Cywilizacja', klasa: 'f', dowod: 'test' }] }));
   const r = run(['--klasy', klasy, '--tsv', join(dir, 'f-out.tsv')]);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /not one of a-e/);
+});
+
+test('excluded scope: the count of reads outside the Dto inventory is pinned (96, round 5 objection 1)', () => {
+  const r = run(['--tsv', join(dir, 'zakres.tsv')]);
+  assert.equal(r.status, 0, `tool exit ${r.status}: ${r.stderr}`);
+  assert.match(r.stderr, /poza inwentarzem \(zakres wykluczony[^\n]*\): 96\n/);
 });

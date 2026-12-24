@@ -402,6 +402,24 @@
     "Brak potwierdzonego konsumenta dla {parametr}; wymagane osobne rozstrzygnięcie aktora, warunku, formuły, precedencji i testu.",
     "Zablokowane do decyzji właściciela (runda 2, R-CYWILIZACJE-MACIERZ-WIRING-COMBAT-RECON-ORIGIN-20260922): {parametr} opisuje ten sam efekt walki, który już dziś dostarcza niezależny kanał civs.json→bonusy[]→civ-bonuses.ts; bez decyzji o precedencji (zastąp / sumuj / ignoruj macierz) podłączenie civ-matrix.json ryzykuje ciche podwojenie lub konflikt bonusu. Patrz 02-decision-packet-combat.md."
   ],
+  "k3_propozycje_dto": [
+    {
+      "szablon": "UNWIRED.domyslny",
+      "pole_dto": "CivMatrixCellDto.statusReasonPl (zostaje jako tekst PL; obok dwa nowe pola)",
+      "propozycja_dto": "statusReasonKey: string = \"unwired.domyslny\"; statusReasonArgs: { parametr: string } = parameter_id. UI składa tekst z tłumaczenia EN data-matrix-reason-unwired-domyslny z argumentem { $parametr }; PL zwraca statusReasonPl bez zmian (K2). Wyjątek dip_nastawienie_bazowe (reasons.unwired.wyjatki) zostaje osobnym kodem bez argumentu.",
+      "przyklad": "parametr ai_agresywnosc: „Brak potwierdzonego konsumenta dla ai_agresywnosc; wymagane osobne rozstrzygnięcie aktora, warunku, formuły, precedencji i testu.”",
+      "plik_rust": "rust-port/engine/src/domain/civ_matrix.rs:1182 (ConsumerStatus::Unwired → with_param(&reasons.unwired.domyslny)); pole DTO: civ_matrix.rs:1377-1422 (status_reason_pl), bridge.rs:398 i :429",
+      "status_dzis": "osiągalny: parametry ai_agresywnosc, ai_ekspansywnosc, ai_priorytet_* (tekst potwierdzony w rust-port/engine/tests/p6_1e_vectors/web-vectors.json)"
+    },
+    {
+      "szablon": "BLOCKED.grupa_walka_zablokowana",
+      "pole_dto": "CivMatrixCellDto.statusReasonPl (zostaje jako tekst PL; obok dwa nowe pola)",
+      "propozycja_dto": "statusReasonKey: string = \"blocked.grupa_walka_zablokowana\"; statusReasonArgs: { parametr: string } = parameter_id. Ta sama zasada co dla UNWIRED: EN data-matrix-reason-blocked-grupa-walka-zablokowana z { $parametr }, PL bez zmian.",
+      "przyklad": "dziś brak parametru: zbiory.walka_zablokowana w rust-port/engine/data/derived/civ-matrix-semantic.json jest pusty, więc szablon nie jest osiągalny z obecnych danych (sprawdzone). Przykład po wdrożeniu: parametr z tej grupy, tekst „Zablokowane do decyzji właściciela … {parametr} …” z parameter_id.",
+      "plik_rust": "rust-port/engine/src/domain/civ_matrix.rs:1191 (with_param(&reasons.blocked.grupa_walka_zablokowana)); warunek: in_list(&sets.walka_zablokowana, parameter_id) (civ_matrix.rs:1065, sets = civ_matrix_semantic().zbiory, :1056); pole DTO: civ_matrix.rs:1377-1422, bridge.rs:398 i :429",
+      "status_dzis": "martwy w danych (pusty zbiór); propozycja dotyczy przyszłych danych i zachowuje tekst silnika w PL"
+    }
+  ],
   "menu_desc": [
     "Gęstsza mapa",
     "Mniej frakcji na mapie",

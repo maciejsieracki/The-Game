@@ -28,17 +28,17 @@ const pairs = [
   ...values.civ_religion.map((v) => [civReligionKey(v), v, 'civ_religion']),
 ];
 
-test('każda stała wartość silnika ma klucz EN (K2/P3)', () => {
+test('every fixed engine value has an EN key (K2/P3)', () => {
   const missing = pairs.filter(([key]) => !enKeys.has(key)).map(([key, pl, group]) => `${group}: ${key} (${pl})`);
   assert.deepEqual(missing, [], 'brak kluczy w locales/en/data.ftl');
 });
 
-test('klucze są unikalne (żadna kolizja między grupami)', () => {
+test('keys are unique (no collision between groups)', () => {
   const keys = pairs.map(([key]) => key);
   assert.equal(new Set(keys).size, keys.length, 'kolizja klucza');
 });
 
-test('liczność wartości zgodna z pomiarem (93 + 8 + 12 + 9 + 15)', () => {
+test('value counts match the measurement (93 + 8 + 12 + 9 + 15)', () => {
   assert.equal(values.matrix_param.length, 93);
   assert.equal(values.matrix_status.length, 8);
   assert.equal(values.matrix_reason_fixed.length, 12);
@@ -47,19 +47,19 @@ test('liczność wartości zgodna z pomiarem (93 + 8 + 12 + 9 + 15)', () => {
   assert.equal(values.matrix_reason_szablon_k3.length, 2);
 });
 
-test('PL nie definiuje tych kluczy (PL pokazuje tekst silnika bez zmian, K2)', () => {
+test('PL does not define these keys (PL shows the engine text unchanged, K2)', () => {
   const leaked = pairs.filter(([key]) => plKeys.has(key)).map(([key]) => key);
   assert.deepEqual(leaked, []);
 });
 
-test('szablony z {parametr} są poza zakresem tłumaczenia stałego (lista K3)', () => {
+test('templates with {parametr} are outside the fixed translation (K3 list)', () => {
   for (const tpl of values.matrix_reason_szablon_k3) {
     assert.ok(tpl.includes('{parametr}'), tpl);
     assert.ok(!values.matrix_reason_fixed.includes(tpl), tpl);
   }
 });
 
-test('K4: wartość bez klucza pokazuje tekst z danych, nie pusty napis', () => {
+test('K4: a value without a key shows the data text, not an empty string', () => {
   const noKey = () => undefined;
   assert.equal(dataText(noKey, matrixStatusKey('NIEZNANY STATUS'), 'NIEZNANY STATUS'), 'NIEZNANY STATUS');
   assert.equal(dataText(noKey, matrixParamKey('nieznany_parametr'), 'Nieznany · parametr'), 'Nieznany · parametr');

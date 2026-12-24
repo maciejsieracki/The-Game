@@ -32,6 +32,15 @@
  *    (`wzorzec`) that must still be present, gets a class a-e from the file, and is appended to the table marked
  *    `[poza inwentarzem]`. Stale entries are errors (exit 1). Classes are not assigned automatically here.
  *
+ * 6. Excluded scope (round 5, objection 1, variant B): the inventory above covers `*Dto` types of other reachable
+ *    files, not every named type. Read fields of the other named types (local panel types, controller and
+ *    catalog types) are NOT classified here. The tool counts them and prints the count on stderr as
+ *    `poza inwentarzem`: a read row whose owner is not in scope and that has no entry in section 5. Entries of
+ *    section 5 move a displayed field out of this count into the table. Round 5 measured the count: 96 (of 109
+ *    read fields of named non-Dto types; 13 are listed in section 5). Reason: the field owners are local types of
+ *    panels and controllers, mostly ids, inputs, colours and paths; their visibility was not measured in round 5
+ *    (no harness scene per field). Pinned by `i18n-dto-text-fields.test.mjs`: a new reader changes the number.
+ *
  * Usage (from `src-tauri/frontend-v2/`):
  *   node tools/i18n-dto-text-fields.mjs [--root <frontend-v2 copy>] [--tsv <file>] [--klasy <file.json>] [--spoza <file.json>] [--ranking]
  *   Without --tsv the table goes to stdout. The class summary goes to stderr.
@@ -147,6 +156,9 @@ const stringKind = (node, sf) => {
 
 /** rows: { key, file, owner, field, type, line } — key = `file:line`, file relative to src/. */
 const rows = [];
+// Round 5 (objection 1): rows of named types outside the inventory scope. Counted in section 6, not classified.
+const outOfScopeRows = [];
+let sink = rows;
 const inventoryFile = (file, ownerFilter) => {
   const sf = parseFile(file);
   const rf = relSrc(file);
@@ -156,13 +168,13 @@ const inventoryFile = (file, ownerFilter) => {
     for (const member of members) {
       if (ts.isIndexSignatureDeclaration(member)) {
         if (member.type && stringKind(member.type, sf) === 'string') {
-          rows.push({ key: `${rf}:${lineOf(member)}`, file: rf, owner, field: '[index]', type: 'Record<_, string>', line: lineOf(member) });
+          sink.push({ key: `${rf}:${lineOf(member)}`, file: rf, owner, field: '[index]', type: 'Record<_, string>', line: lineOf(member) });
         }
         continue;
       }
       if (!ts.isPropertySignature(member) || !member.type) continue;
       const kind = stringKind(member.type, sf);
-      if (kind) rows.push({ key: `${rf}:${lineOf(member)}`, file: rf, owner, field: cleanName(member.name), type: kind, line: lineOf(member) });
+      if (kind) sink.push({ key: `${rf}:${lineOf(member)}`, file: rf, owner, field: cleanName(member.name), type: kind, line: lineOf(member) });
       collectNested(member.type, owner);
     }
   };
@@ -173,8 +185,12 @@ const inventoryFile = (file, ownerFilter) => {
     else if (ts.isTypeOperatorNode(node)) collectNested(node.type, owner);
   };
   const visit = (node) => {
-    if (ts.isInterfaceDeclaration(node) && ownerFilter(node.name.text, rf)) collectMembers(node.members, node.name.text);
-    else if (ts.isTypeAliasDeclaration(node) && ownerFilter(node.name.text, rf)) collectNested(node.type, node.name.text);
+    if (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) {
+      sink = ownerFilter(node.name.text, rf) ? rows : outOfScopeRows;
+      if (ts.isInterfaceDeclaration(node)) collectMembers(node.members, node.name.text);
+      else collectNested(node.type, node.name.text);
+      sink = rows;
+    }
     ts.forEachChild(node, visit);
   };
   visit(sf);
@@ -320,6 +336,10 @@ for (const w of spoza) {
     dowod: `[poza inwentarzem] ${w.dowod}`, readersOf: [] });
 }
 
+// Section 6 (round 5, objection 1): read fields of out-of-scope owners that section 5 does not list.
+const spozaKeys = new Set(spoza.map((w) => `${w.dto}.${w.pole}`));
+const zakresRows = outOfScopeRows.filter((r) => readBy(r.key).length > 0 && !spozaKeys.has(`${r.owner}.${r.field}`));
+
 const header = ['DTO', 'pole', 'typ', 'plik_src', 'linia', 'klasa', 'dowod', 'czytajace_moduly_liczba', 'czytajace_moduly_pierwsze3'];
 const lines = [header.join('\t')];
 const perClass = Object.fromEntries(KLASY.map((k) => [k, 0]));
@@ -337,6 +357,7 @@ const total = Object.values(perClass).reduce((a, b) => a + b, 0);
 process.stderr.write(`reachable: ${reachableTs.length} ts/tsx files, ${reachableMjs.length} untyped .mjs files (not scanned)\n`);
 process.stderr.write(`text-field occurrences: ${rows.length} (distinct owner.field: ${distinct}; readers computed for ${classified.filter((r) => r.readersOf.length).length})\n`);
 process.stderr.write(`classes: ${KLASY.map((k) => `${k}=${perClass[k]}`).join(' ')} (sum ${total}, of which out of inventory: ${spozaRows.length})\n`);
+process.stderr.write(`poza inwentarzem (zakres wykluczony, nieklasyfikowane, czytane przez osiagalny kod): ${zakresRows.length}\n`);
 if (problems.length) {
   for (const p of problems) process.stderr.write(`ERROR: ${p}\n`);
   process.exit(1);

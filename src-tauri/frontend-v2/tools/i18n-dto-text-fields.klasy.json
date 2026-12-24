@@ -47,7 +47,7 @@
       "dto": "CivMatrixCellDto",
       "pole": "statusReasonPl",
       "klasa": "d",
-      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Zdania z civ-matrix-semantic.json (powody). Zaobserwowano 5 tekstów w zrzucie (wszystkie stałe); zbiór stałych to 12 zdań (w tym wyjątki Egipt, dip_nastawienie_bazowe, dip_agresja_archetyp), szablony z {parametr} to 2 zdania (UNWIRED.domyslny, BLOCKED.grupa_walka_zablokowana): NIE tłumaczone, lista K3 dla D3/D6 (plik rust-port/engine/src/domain/civ_matrix.rs:1162 status_reason, fill(template, {parametr})). Stałe: matrixReasonDisplay → data-matrix-reason-<slug>, 12 kluczy EN. Dowód: i18n-dto-marker.test.mjs („The value has a confirmed production consumer…”)."
+      "dowod": "Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Zdania z civ-matrix-semantic.json (powody). Zaobserwowano 5 tekstów w zrzucie (wszystkie stałe); zbiór stałych to 12 zdań (w tym wyjątki Egipt, dip_nastawienie_bazowe, dip_agresja_archetyp), szablony z {parametr} to 2 zdania (UNWIRED.domyslny, BLOCKED.grupa_walka_zablokowana): NIE tłumaczone, lista K3 dla D3/D6 (plik rust-port/engine/src/domain/civ_matrix.rs:1182 i :1191-1193 status_reason, fill(template, {parametr})). Runda 5 (zarzut 3): propozycja DTO dla obu szablonów (pole kodu szablonu + argumenty, przykład, plik Rust, status dzisiejszy) w tools/i18n-engine-values.json, klucz k3_propozycje_dto. Stałe: matrixReasonDisplay → data-matrix-reason-<slug>, 12 kluczy EN. Dowód: i18n-dto-marker.test.mjs („The value has a confirmed production consumer…”)."
     },
     {
       "dto": "CivMatrixProfileDto",
@@ -119,7 +119,7 @@
       "dto": "HexResourceProductionDto",
       "pole": "resourceKey",
       "klasa": "b",
-      "dowod": "Marker: widoczne w hexTileYieldSection (named(t,'tile-resource', key) + ‘/turn’). EN baseline „+1 Wood/turn” dla klucza drewno (common.ftl tile-resource-drewno). Uwaga: klucze spoza common.ftl (np. zywnosc) pokazują się surowo; pełne pokrycie EN — OTWARTE. Test: i18n-dto-marker.test.mjs; mutacja M2."
+      "dowod": "Marker: widoczne w hexTileYieldSection (named(t,'tile-resource', key) + ‘/turn’). EN baseline „+1 Wood/turn” dla klucza drewno (common.ftl tile-resource-drewno). Runda 5 (zarzut 2, P5 — wynik, nie OTWARTE). Źródło wartości: HexResourceProductionDto.resource_key (rust-port/engine/src/domain/tile_yield_view.rs:208) ← territory_resource_yield_for_improvement (rust-port/engine/src/domain/improvements.rs:987-999: resource_key = terytorium.ulepszenia[].surowiec) ← rust-port/engine/data/derived/ulepszenia-reguly.json (ULEPSZENIA_REGULY_JSON, rust-port/engine/src/data/derived.rs:1117; TerytoriumReguly). Zbiór wartości na tej ścieżce (9): drewno, kamien, glina, ruda, ruda_zelaza, ruda_cyny, sol, kon, zloto; każda ma tile-resource-<klucz> w locales/en/common.ftl. zywnosc nie występuje na tej ścieżce (osobna sekcja zywnosc.ulepszenia). Zbiór przypięty testem tools/i18n-tile-resource-keys.test.mjs. Test: i18n-dto-marker.test.mjs; mutacja M2."
     },
     {
       "dto": "CivMatrixCellDto",
