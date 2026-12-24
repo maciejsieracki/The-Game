@@ -28,7 +28,14 @@
 #      `stars:` has its own ROIs in token_signs only; general_ring* fail
 #      through commander:311 and commander:314, whose ROIs contain the
 #      stars; no ROI catches the missing star of 313), and in move_range
-#      (`highlight`: the range discs, `target`: the attack target marks).
+#      (`highlight`: the range discs, `target`: the attack target marks), in
+#      siege (`disc`, `ring`, `sprite`, `camp`) and in build_highlight
+#      (`build`, `found`, `mine-tint`, `mine-border`, `ghost-improvement`,
+#      `ghost-city`).
+#      WEB_COMPARE_NO_PULSE=1 (`siege`: marks without `pulse`),
+#      WEB_COMPARE_EXTRA_HEX=1 (`build_highlight`: a forbidden hex highlighted):
+#      negative tests. WEB_COMPARE_WRONG_OPACITY=1 (`build_highlight`): a
+#      diagnostic, the thresholds do not catch it (README).
 #      In relief_objects, galley, herd_oasis and roads the value is the label of
 #      a ROI (`city@12,13`, `hull@8,14`, `pig@5,5`, `link@18,10>19,10`): that
 #      object alone is left out.
@@ -41,7 +48,7 @@
 #      WEB_COMPARE_SHADOW=off|shift:<dx>,<dz>|units (negative tests of the
 #      `shadow:*` ROIs of the city / unit scenes, high only: the Rust frame
 #      without shadows, with the city shadows moved by world units, or with
-#      casting units; those ROIs must fail).
+#      casting units; those ROIs must fail; `off` also in `siege`).
 #      WEB_COMPARE_DROP_COAST=<layer> (negative test of `coast` / `shore`: the
 #      coast layer waterPool / waterEdge / waterLagoon / waterTongue /
 #      landSand left out of the Rust frame only, so its ROI must fail).
@@ -54,8 +61,9 @@
 #      to the ROIs; in any other run it fails the scene (`checkDrawOrder`).
 #      WEB_COMPARE_WRONG_COLOR=1 / _WRONG_RELATION=1 (`borders_multi`: one
 #      state in another civ / relation colour; _WRONG_COLOR also in `move_range`:
-#      colours of discs and target marks swapped), _WRONG_FACING=1 (`unit_moved`,
-#      `unit_march`: the unit turned by 90 degrees) and _WRONG_SIGNS=1:
+#      colours of discs and target marks swapped, `siege` and
+#      `build_highlight`), _WRONG_FACING=1 (`unit_moved`, `unit_march`: the
+#      unit turned by 90 degrees) and _WRONG_SIGNS=1:
 #      negative tests that move no transparent object, so the draw order is
 #      still checked in full.
 #      WEB_COMPARE_RIVER_OVERLAY=1 (diagnostic of `rivers`: units, selection,
@@ -82,7 +90,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes relief_objects galley herd_oasis roads siege build_highlight"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {

@@ -12,6 +12,7 @@ import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
 import { CITY_WITH_UNITS, EMPTY_CITY, KEYS, MARCHES, panelValues, UI_PARAMS } from './cityPanel.fixture.mjs';
+import { NOBODY_KNOWN } from './diploList.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'main-city-panel-'));
@@ -91,6 +92,7 @@ function engineCommand({ requestId, contractVersion, command }) {
   else if (command.kind === 'clear_selection') rust.game.state.selectedUnitId = null;
   else if (command.kind === 'get_city_panel') extra.cityPanel = panelOf(command.city_id);
   else if (command.kind === 'start_siege_storm') assert.deepEqual(command, CITY_ATTACK.command);
+  else if (command.kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
   else assert.equal(command.kind, 'get_state');
   return {
     contractVersion, requestId, sessionGeneration: rust.generation,
@@ -388,6 +390,37 @@ test('other windows and other games close the panel; the camera is given back on
   $$('[data-battle-end-screen]').forEach((n) => n.remove());
 });
 
+test('a new game that did not start: no panel on the error screen and in the wizard, the second try has its own panel', async () => {
+  await startAndOpen();
+  const logged = errors.length;
+  rust.refuse = 'create_session';
+  const { inputs } = await effect(async () => {
+    void globalThis.__flowConfig.onStart({ civId: 'rzymianie' });
+    await until('error screen', () => $('#app > .civ-newgame-error'));
+  });
+  rust.refuse = null;
+  assert.match(errors.splice(logged).join(), /^frontend-v2: the new game did not start Error: refused create_session$/);
+  const nothing = (where) => {
+    assert.equal(frame(), null, where);
+    assert.equal(pageHidden(), false, `${where}: the page is visible`);
+    assert.deepEqual([$('.civ-minimap-hud'), $('.civ-map-toolbar')], [null, null], where);
+  };
+  nothing('error screen');
+  assert.deepEqual(inputs.filter((i) => i.kind === 'restoreFocus'), RESTORE);
+  // The 3D window still shows the old game.
+  const { calls } = await effect(() => clickCity(EMPTY_CITY));
+  assert.deepEqual(calls, [], 'a click there opens nothing');
+  nothing('error screen, after the click');
+
+  globalThis.__flowConfig = null;
+  $$('button').find((b) => b.textContent === 'Wróć do kreatora').click();
+  await until('wizard', () => globalThis.__flowConfig);
+  nothing('wizard');
+  await startAndOpen();
+  assert.equal($('.civ-v-w3-city-name').textContent, EMPTY_CITY.game.cityPanel.name);
+  assert.ok(pageHidden());
+});
+
 test('a panel opened between the storm button and the order closes when the battle starts', async () => {
   await startGame();
   emit('map3d://city-attack', { ...CITY_ATTACK.event, sessionGeneration: rust.generation });
@@ -411,8 +444,8 @@ test('a new state repaints the panel in place: same tab, same scroll, one read',
   $('.civ-w4-tab-body--scroll').scrollTop = 40;
   tabs()[5].focus();
   for (const [name, change, reads] of [
-    ['an order in the 3D window', stateChanged, ['get_state', 'render_session', 'get_city_panel']],
-    ['the end of the turn', () => press('n', 'KeyN'), ['get_state', 'advance_turn', 'render_session', 'get_city_panel']],
+    ['an order in the 3D window', stateChanged, ['get_state', 'render_session', 'get_city_panel', 'get_diplo_list']],
+    ['the end of the turn', () => press('n', 'KeyN'), ['get_state', 'advance_turn', 'render_session', 'get_diplo_list', 'get_city_panel']],
   ]) {
     rust.game.state.cities[0].population += 3;
     assert.deepEqual((await effect(change)).calls, reads, name);
@@ -458,7 +491,7 @@ test('a march under the panel: one read of the city when the figure arrives, wit
     const { calls } = await effect(() => {
       for (const event of events) emit('map3d://state-changed', { ...event, sessionGeneration: rust.generation });
     });
-    assert.deepEqual(calls, [...events.flatMap(() => ['get_state', 'render_session']), 'get_city_panel'], name);
+    assert.deepEqual(calls, [...events.flatMap(() => ['get_state', 'render_session']), 'get_city_panel', 'get_diplo_list'], name);
     assert.equal(frame(), node, name);
     assert.deepEqual(source('engine:frame.units'), [String(count(after))], `${name}: arrived`);
     tabs().find((tab) => { tab.click(); return source('engine:garrisonCount').length > 0; });

@@ -37,6 +37,10 @@ mod p6_tura_ai_db2;
 mod p6_tura_ai_db3;
 #[path = "../p6_turn_econ_res_pipeline.rs"]
 mod p6_turn_econ_res_pipeline;
+#[path = "../p6_ulepszenia_budowa_r1.rs"]
+mod p6_ulepszenia_budowa_r1;
+#[path = "../p6_ulepszenia_budowa_r2.rs"]
+mod p6_ulepszenia_budowa_r2;
 #[path = "../p6_unit_power_maxnan.rs"]
 mod p6_unit_power_maxnan;
 #[path = "../p6_unit_replace_cost.rs"]
@@ -101,7 +105,3 @@ mod p6_wire_war_siege_aiai;
 mod p6_wire_war_siege_aiai_peace;
 #[path = "../p6_wire_war_siege_aiai_seq.rs"]
 mod p6_wire_war_siege_aiai_seq;
-#[path = "../p6_wire_war_state_owner.rs"]
-mod p6_wire_war_state_owner;
-#[path = "../p6_wire_war_stores.rs"]
-mod p6_wire_war_stores;

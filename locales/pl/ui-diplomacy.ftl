@@ -469,3 +469,28 @@ dpl-tur = tur
 
 # src/ui/sciencePicker.ts
 spr-tur = tur
+
+# src/controller/diploList.ts, src/controller/diploListMount.ts (R-CLAUDE-R3D-D2-LISTA-DYPLOMACJI-MONTAZ-20261224).
+# Lines and treaties: web text verbatim (gra/src/game/diplomacy-display.ts @07d2fbd72); capital: gra/src/main.ts:35103-35118.
+dlist-citizens = Obywatele: { $count }
+dlist-army = Armia: { $count }
+dlist-their-respect = Ich respekt: { $value }
+dlist-our-respect = Nasz respekt: { $value }
+dlist-trust = Zaufanie: { $value }
+dlist-relation = Relacja: { $tier }
+dlist-treaty-nap = Pakt nieagresji
+dlist-treaty-defensive-alliance = Sojusz obronny
+dlist-treaty-full-alliance = Sojusz wojskowy
+dlist-treaty-exchange = Umowa wymiany
+dlist-treaty-trade-route = Traktat handlowy
+dlist-treaty-vassalization = Wasalizacja
+dlist-treaty-military-march = Traktat przemarszu (wojskowy)
+dlist-treaty-open-borders = Traktat przemarszu (cywilny)
+dlist-treaty-barbarians = Wspólna walka z barbarzyńcami (3 tury)
+dlist-capital = Stolica: { $name }
+dlist-capital-none = Brak stolicy na mapie — to państwo nie ma jeszcze miasta-stolicy.
+# Port-only.
+dlist-capital-unknown = Nie znasz jeszcze położenia stolicy tego państwa — zbadaj mapę.
+dlist-no-audience = { $name } — audiencja nie jest jeszcze dostępna w tej wersji gry.
+dlist-hint = Audiencja nie jest jeszcze dostępna w tej wersji gry. Esc — powrót. Ponowne kliknięcie uścisku dłoni w toolbarze — zamknij listę.
+dlist-read-failed = Nie udało się odczytać listy dyplomacji. Spróbuj ponownie.

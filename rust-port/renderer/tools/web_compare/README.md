@@ -177,12 +177,13 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
-All 52 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 54 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
 `worker_fields`, `token_signs`, `general_ring*`, `move_range`, `relief_objects`, `galley`,
-`herd_oasis`, `roads`, `trade_routes`.
+`herd_oasis`, `roads`, `trade_routes`,
+`siege`, `build_highlight`.
 
 The `shadow:*` ROIs of the city and unit scenes are not in this table, see
 "Shadow ROIs".
@@ -425,7 +426,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 52 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 54 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -1178,8 +1179,8 @@ bumps), 57 484 in `large`. The port leaves the bump out on hexes with terraces a
 `map.json` does not pass the terraces to the web, so the inputs differ there, not
 the flags.
 
-**Sieges are outside that audit**: no scene of this
-tool draws a siege (barbarian camps of `camps` are another model). The siege
+**Sieges were outside that audit** (`siege` is a later scene, see "Siege and build
+marks"; the barbarian camps of `camps` are another model). The siege
 camp had the same defect: its batches (`siege:<city id>`) had no row in
 `WEB_SHADOW_FLAGS`, so all 26 lit meshes of a camp with a ram cast and received.
 The web sets only `castShadow`, on 13 of them (`siegeCampModels.ts:22-112`:
@@ -1187,7 +1188,7 @@ bodies, heads, tents, ram body / roof / beam; also tower and ramp); helmets,
 spears, wheels, ram head, floors and tower roof set nothing, and
 `siegeMarker.ts` neither merges the camp nor sets a flag. Fixed with flags per
 mesh; checked by batch flags (`siege_batches_keep_the_flags_of_each_web_mesh` in
-`tests/gpu_shadow_flags.rs`), not by a frame against the web.
+`tests/gpu_shadow_flags.rs`) and by the `shadow:camp*` ROIs of `siege`.
 
 Label prefixes without a row in `WEB_SHADOW_FLAGS`, after that fix. A batch
 casts or receives only when it is lit, opaque and made of triangles, so none of
@@ -1196,6 +1197,7 @@ these does:
 | prefix | source | why no shadow |
 |---|---|---|
 | `plate:` | `gpu/plates.rs` | unlit |
+| `mine` | `gpu/territory.rs` | unlit, transparent |
 | `highlight`, `selection`, `route` | `map_units/overlays.rs` | unlit, transparent |
 | `territory` | `gpu/territory.rs` | unlit, transparent |
 | `badge:`, `stack:`, `starving:`, `gold:`, `worker:`, `yield:`, `route-turn`, `revolt:` and the siege sprite | `gpu/sprites.rs`, `gpu/label_sprites.rs` | sprite quads, unlit |
@@ -1343,7 +1345,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 52 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 54 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
@@ -1488,6 +1490,115 @@ Every negative is rc 1 in both qualities. What two ROIs do not prove:
   rows 8, 9, 12 and 13). The ROI only checks that the port hides it too: with the
   depth test of the torus switched off it fails (SSIM 0.7508 medium, 0.7188 high).
   The attack target is thus proven by pixels on flat land only.
+
+## Siege and build marks (R-CLAUDE-R3D-D1-SCENY-NAKLADKI-20261224)
+
+Web rules (pin `07d2fbd72`):
+
+| mark | shown when | geometry, material | renderOrder | height over the hex top (flat = hill: `topYAt`, the relief is not added) |
+|---|---|---|---|---|
+| siege disc | `city.oblegane` (`main.ts:17493`, `siegeMarker.ts:158`) | cylinder 0.88, 0.035 high; `0xe74c3c`, 0.42, no depth test | group 80, 81 | 0.14 |
+| siege ring | as the disc | ring 0.78-1.05; `0xff1744`, 0.88, no depth test; scale `0.78 + 0.22 sin(3.2 t)` | 82 | 0.16 |
+| siege sprite ⚔ | as the disc | 1.35 x 1.35, black, no depth test; opacity `0.82 + 0.18 sin(2.4 t)` | 90 | 1.35 |
+| siege camp | enemy unit next to the city (`main.ts:17501-17508`) | `buildSiegeCampGroup` x 0.42, opaque, `castShadow` on 13 meshes | 85 on the group (no effect: opaque, nested groups) | 0.07, on a hill inside the relief |
+| build highlight | build mode, an improvement chosen (`main.ts:16374-16395`) | hexagonal disc `0x66ccff`, 0.42 | 0 | 0.005 |
+| found city / wonder highlight | `main.ts:16352-16367` | the same disc, 0.35 | 0 | 0.005 |
+| mine layer | one of the four deposit mines chosen (`main.ts:16386-16390`) | drape on the relief `0x66ccff`, 0.36 + border line `0x99ddff`, 0.9 | 8 / 9 | 0.06 + relief + 0.012 |
+| ghost of an improvement | cursor on an allowed hex (`main.ts:15816-15844`) | the unmerged model, opacity 0.52, emissive `0x224422`, no cast | 0 | 0.01 |
+| ghost of a city | cursor on a hex of the start reveal (`main.ts:15846-15863`) | level 1 settlement; allowed 0.52 / `0x224422`, forbidden 0.32 / `0x552222` | 0 | 0.01 |
+
+None of them has a zoom or fog rule: neither `siegeMarker.ts` nor `setHighlight`
+knows the fog, and the frame loop (`main.ts:44270-44304`) only calls `pulse`. The
+highlights mark allowed hexes only; a forbidden hex differs by having no mark, and
+by the colour of the city ghost. A wonder has no ghost, only the HTML chip.
+The chip and the siege text label are HTML, not part of the map frame.
+
+`siege`: city 1 on flat land (model, badge) with camps on flat land (ram + tower),
+on a hill and under a unit; city 2 on a hill (marks only) with a camp on flat land;
+`pulse(1.4)`; the game camera. The Rust side is the path of the native window
+(`siege_inputs` → `SiegeMarkerRenderer` → `SiegeBatchCache`). `build_highlight`:
+every kind of layer and ghost in one frame (the game shows one at a time). "web px"
+= pixels of the web frame inside the ROI that the mark changes (the same page
+without it), medium / high; the other columns are MAE / BAD% / SSIM.
+
+| ROI | web px | medium | high | missing, medium | missing, high |
+|---|---|---|---|---|---|
+| disc:1 | 10627 / 10760 | 0.51 / 0.29 / 0.9893 | 1.10 / 0.00 / 0.9845 | 15.08 / 36.09 / 0.8702 FAIL | 15.32 / 35.15 / 0.8694 FAIL |
+| ring:1 | 2112 / 2252 | 0.14 / 0.04 / 0.9982 | 0.58 / 0.00 / 0.9934 | 16.38 / 25.01 / 0.9338 FAIL | 16.78 / 26.06 / 0.9410 FAIL |
+| sprite:1 | 2204 / 2205 | 0.80 / 0.04 / 0.9955 | 1.30 / 0.00 / 0.9890 | 5.25 / 3.58 / 0.9067 pass | 5.74 / 3.52 / 0.8997 FAIL |
+| disc:2 | 6844 / 6947 | 0.16 / 0.05 / 0.9972 | 0.61 / 0.00 / 0.9882 | 15.73 / 36.46 / 0.9176 FAIL | 15.59 / 33.67 / 0.9108 FAIL |
+| ring:2 | 1298 / 1520 | 0.21 / 0.03 / 0.9982 | 0.74 / 0.00 / 0.9871 | 14.01 / 21.81 / 0.6880 FAIL | 15.03 / 23.52 / 0.6914 FAIL |
+| sprite:2 | 1840 / 1866 | 0.11 / 0.02 / 0.9985 | 0.36 / 0.00 / 0.9955 | 5.44 / 8.63 / 0.8206 FAIL | 5.67 / 8.64 / 0.8168 FAIL |
+| camp:16,10 | 128 / 962 | 0.36 / 0.45 / 0.9897 | 0.45 / 0.00 / 0.9894 | 4.94 / 11.41 / 0.5773 FAIL | 7.33 / 10.52 / 0.5989 FAIL |
+| camp:18,9 | 88 / 601 | 0.11 / 0.27 / 0.9949 | 1.00 / 0.00 / 0.9607 | 4.64 / 10.85 / 0.4450 FAIL | 6.85 / 9.07 / 0.4910 FAIL |
+| camp:15,9 | 0 / 0 | 0.66 / 0.00 / 0.9962 | 0.82 / 0.00 / 0.9968 | 0.66 / 0.00 / 0.9962 pass | 0.82 / 0.00 / 0.9968 pass |
+| camp:14,11 | 67 / 89 | 0.18 / 0.13 / 0.9896 | 1.16 / 0.00 / 0.9716 | 1.51 / 3.09 / 0.8908 FAIL | 2.30 / 2.43 / 0.9013 pass |
+| shadow:camp@16,10 (shadow layer) | 429 (Rust 433) | — | 0.57 / 0.00 / 0.9905 | — | 46.40 / 55.86 / 0.3055 FAIL |
+| shadow:camp@18,9 (shadow layer) | 232 (Rust 232) | — | 1.49 / 0.00 / 0.9726 | — | 50.26 / 60.42 / 0.1921 FAIL |
+
+| ROI | web px | medium | high | missing, medium | missing, high |
+|---|---|---|---|---|---|
+| build@14,10 | 4831 / 4923 | 0.16 / 0.07 / 0.9901 | 0.50 / 0.00 / 0.9856 | 29.82 / 52.41 / 0.7386 FAIL | 30.00 / 52.69 / 0.7394 FAIL |
+| build@15,10 | 4830 / 4922 | 0.18 / 0.10 / 0.9919 | 0.52 / 0.00 / 0.9899 | 26.09 / 53.93 / 0.8155 FAIL | 26.25 / 53.43 / 0.8219 FAIL |
+| build@15,8 | 985 / 1060 | 0.22 / 0.04 / 0.9942 | 1.02 / 0.00 / 0.9784 | 9.59 / 18.56 / 0.7635 FAIL | 10.29 / 17.77 / 0.7446 FAIL |
+| found@16,10 | 4830 / 4928 | 0.12 / 0.05 / 0.9941 | 0.42 / 0.00 / 0.9909 | 22.75 / 57.08 / 0.8134 FAIL | 22.93 / 56.69 / 0.8191 FAIL |
+| found@15,11 | 7080 / 7189 | 0.47 / 0.23 / 0.9849 | 0.79 / 0.05 / 0.9837 | 21.89 / 56.56 / 0.8497 FAIL | 22.43 / 56.27 / 0.8526 FAIL |
+| found@16,8 | 563 / 674 | 0.21 / 0.21 / 0.9954 | 1.26 / 0.00 / 0.9811 | 4.60 / 10.90 / 0.8918 FAIL | 5.37 / 9.59 / 0.8855 FAIL |
+| mine-tint@13,12 | 14132 / 14610 | 0.48 / 0.31 / 0.9812 | 1.25 / 0.83 / 0.9666 | 21.36 / 48.16 / 0.8477 FAIL | 21.98 / 48.81 / 0.8692 FAIL |
+| mine-tint@14,12 | 14613 / 15168 | 0.56 / 0.37 / 0.9811 | 1.05 / 0.61 / 0.9741 | 23.04 / 50.91 / 0.8180 FAIL | 23.56 / 50.91 / 0.8402 FAIL |
+| mine-tint@15,12 | 14147 / 14824 | 0.39 / 0.28 / 0.9852 | 1.17 / 0.45 / 0.9728 | 17.02 / 37.41 / 0.8723 FAIL | 17.70 / 36.86 / 0.8831 FAIL |
+| mine-border#10 | 73 / 140 | 0.47 / 0.38 / 0.9706 | 1.89 / 2.66 / 0.9428 | 2.82 / 2.04 / 0.7865 FAIL | 3.84 / 3.58 / 0.7535 FAIL |
+| mine-border#12 | 96 / 192 | 0.32 / 0.28 / 0.9830 | 1.17 / 0.03 / 0.9730 | 1.84 / 1.72 / 0.8695 FAIL | 2.55 / 2.19 / 0.8667 FAIL |
+| ghost-farma@15,10 | 214 / 254 | 0.23 / 0.16 / 0.9850 | 0.96 / 0.00 / 0.9874 | 4.97 / 8.91 / 0.8611 FAIL | 5.15 / 7.89 / 0.8802 FAIL |
+| ghost-kopalnia_miedzi@14,12 | 247 / 287 | 0.63 / 0.51 / 0.9841 | 1.90 / 0.67 / 0.9715 | 6.80 / 7.32 / 0.8391 FAIL | 7.87 / 8.00 / 0.8242 FAIL |
+| ghost-city-ok@15,11 | 268 / 293 | 0.39 / 0.09 / 0.9922 | 0.26 / 0.00 / 0.9944 | 6.11 / 2.65 / 0.8433 FAIL | 5.94 / 2.75 / 0.8789 FAIL |
+| ghost-city-no@14,11 | 269 / 289 | 0.22 / 0.00 / 0.9941 | 0.18 / 0.00 / 0.9966 | 6.00 / 3.91 / 0.8149 FAIL | 6.11 / 3.81 / 0.8226 FAIL |
+| none@13,11 (negative: the hex highlighted) | 0 / 0 | 0.21 / 0.13 / 0.9891 | 0.65 / 0.82 / 0.9796 | 23.62 / 51.88 / 0.8645 FAIL | 24.01 / 51.44 / 0.8598 FAIL |
+
+(Of the 14 border edges the one with the narrowest SSIM in the high positive frame is
+shown, in medium that is `mine-border#6`, 0.9629; every one of the 14 fails without the border.) Frames (masked): `siege`
+0.29 / 0.11 / 0.9885 medium, 0.50 / 0.05 / 0.9906 high; `build_highlight` 0.21 /
+0.14 / 0.9905 and 0.70 / 0.20 / 0.9840. Draw order: 47 and 344 overlapping pairs, 0
+wrong, `webOnly` 0, both qualities.
+
+Other negatives, rc 1 in both qualities: `WEB_COMPARE_WRONG_COLOR=1` (`siege`: disc
+and ring colours swapped, camps of the other owner: the 4 disc and ring ROIs fail;
+`build_highlight`: layers orange, look of the allowed and forbidden ghosts swapped),
+`WEB_COMPARE_NO_PULSE=1` (`siege`: rings and sprites fail),
+`WEB_COMPARE_EXTRA_HEX=1` (row `none@13,11`).
+
+**Zoom.** `siege.zoom`: the page wheels the pin `CameraController` to both limits and
+compares the screen boxes of disc, ring, sprite and one camp with the Rust ones
+(tolerance 0.02 px): largest difference 0.0006 px at `minDist` 8/3 (sprite 466.8 px)
+and 0.000003 px at `maxDist` 320 (sprite 1.8 px, camp 0.4 px).
+
+**Defects found.** The ⚔ was too thin: the browser takes it from a regular system
+fallback face and makes it bold itself; the port drew the bundled `DejaVuSans-Bold`,
+whose ⚔ has the regular outline (1041 against 1700 px of ink; `sprite:2` of an earlier
+layout: SSIM 0.9091 → above 0.99). `glyph_texture` now adds the same outline
+(`tests/gpu_sprites.rs`). The build-mode ghosts did not exist in the port:
+`improvements::ghost`, `gpu::ghost_batches` (`tests/build_ghost.rs`).
+
+**What the picture does not show**, and the test that guards it:
+
+- opacity 0.42 / 0.35 / 0.36: `WEB_COMPARE_WRONG_OPACITY=1` passes (MAE at most 7.21):
+  `repin3d_b1.rs`, `overlays_units_q6.rs`;
+- owner colour of a camp (SSIM at least 0.9338 with the other colour) and which
+  machines stand in it: `misc_web_parity.rs` (`siege_marker_matches_web`),
+  `view_adapter_overlays.rs`;
+- `camp:15,9`: the relief hides a camp on a hill completely in the web (0 px); the ROI
+  checks only that the port hides it too. `camp:14,11` stands under a unit token (67 /
+  89 px) and fails only in medium;
+- `sprite:1` lies on the dark badge: missing, it fails only in high; `sprite:2` fails in both;
+- `found@16,8` in a wrong colour and the swapped look of `ghost-city-no` pass; the same
+  defects fail in the other ROIs of their kind (`build_ghost.rs` has the exact values);
+- the shadow of a camp depends on its place: most parts are thinner than a texel of the
+  shadow map (0.137), and in 268 of 1260 placements tried in Rust at least 20 px are in shadow
+  (none at all in 853). The two camps in the open are among the 268. The flags of every
+  mesh: `gpu_shadow_flags.rs`.
+
+The shape of ⚔ in the web depends on the fonts of the machine (here `DejaVu Sans`, a
+dependency of `fontconfig`); with another fallback font `sprite:*` would measure that.
 
 ## Models without a scene (R-CLAUDE-R3D-D1-SCENY-MODELE-20261224)
 

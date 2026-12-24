@@ -145,6 +145,12 @@
 //!   `=target`: the discs / the target marks are missing,
 //!   `WEB_COMPARE_WRONG_COLOR=1`: their colours are swapped.
 //!
+//! Scenes of R-CLAUDE-R3D-D1-SCENY-NAKLADKI-20261224 (with ROI), in
+//! `web_compare_marks/mod.rs`:
+//! - `siege`: disc, ring, ⚔ sprite and camps of two besieged cities;
+//! - `build_highlight`: highlighted hexes of the build mode, the mine layer
+//!   and the ghosts of an improvement and a city.
+//!
 //! Scenes of R-CLAUDE-R3D-D1-SCENY-MODELE-20261224 (all with ROI, code and
 //! negative tests in [`models`]):
 //! - `relief_objects`: city and wonder on a hill and a mountain, the solid,
@@ -181,6 +187,8 @@
 
 #[path = "fixtures/session_map/mod.rs"]
 mod fixture;
+#[path = "web_compare_marks/mod.rs"]
+mod marks;
 #[path = "gpu_web_compare/models.rs"]
 mod models;
 
@@ -1341,7 +1349,7 @@ fn border_rois(
 /// Every scene (`WEB_COMPARE_SCENE`, "" = terrain). One line on purpose:
 /// `tools/web_compare/run.sh --list-scenes` (and the CI job) reads it.
 #[rustfmt::skip]
-const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads"];
+const SCENES: &[&str] = &["", "rivers", "fog", "cities", "units", "large", "improvements", "resources", "villages", "coast", "clouds", "selection", "borders", "metals", "animals", "camps", "hills", "wonders", "wonders_b", "wonders_c", "wonders_d", "cities-size", "units_era", "units_era_b", "units_era_c", "fog_edge", "clouds_low", "clouds_medium", "labels_min_city", "labels_min_unit", "labels_max", "labels_min_icons", "labels_min_fields", "labels_max_icons", "shore", "culture_religion_range", "city_okolica", "worker_fields", "fog_objects", "borders_multi", "unit_moved", "unit_march", "small_objects", "token_signs", "general_ring", "general_ring_far", "move_range", "trade_routes", "relief_objects", "galley", "herd_oasis", "roads", "siege", "build_highlight"];
 
 /// Scenes of R-CLAUDE-R3D-WEB-COMPARE-SCENY-2-20261223 with map objects of
 /// `main.ts` (pin `07d2fbd72`): improvement meshes, deposit overlays and
@@ -3324,6 +3332,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         vec![s, (s.0 + 3, s.1)]
     } else if scene == MOVE_RANGE_SCENE {
         move_range_hexes()
+    } else if scene == marks::BUILD_SCENE {
+        marks::build_hexes()
     } else if scene == "borders" || scene == "culture_religion_range" {
         flat_hexes(&full, 2)
     } else if scene == "city_okolica" {
@@ -3404,6 +3414,8 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         (z.cam, None)
     } else if let Some(s) = &signs {
         (s.cam, None)
+    } else if scene == marks::SIEGE_SCENE {
+        (marks::siege_camera(&full), None)
     } else if focus.is_empty() {
         (camera(map_w, map_h), None)
     } else {
@@ -3414,6 +3426,10 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         }
         if scene == MOVE_RANGE_SCENE {
             c.cam_dist *= MOVE_RANGE_ZOOM;
+            j["dist"] = serde_json::json!(c.cam_dist);
+        }
+        if scene == marks::BUILD_SCENE {
+            c.cam_dist *= marks::BUILD_ZOOM;
             j["dist"] = serde_json::json!(c.cam_dist);
         }
         if models::focus(&scene).is_some() {
@@ -3958,6 +3974,19 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         assert!(!drop_object, "move_range: WEB_COMPARE_DROP_LABEL instead");
         let (objs, mut json) = move_range_scene(&full, &compact.compact, &cam);
         json["camera"] = cam_json.clone().expect("move_range camera");
+        scene_json = json;
+        object_batches = objs.len();
+        batches.extend(objs);
+    }
+    if scene == marks::SIEGE_SCENE || scene == marks::BUILD_SCENE {
+        assert!(!drop_object, "{scene}: WEB_COMPARE_DROP_LABEL instead");
+        let (objs, json) = if scene == marks::SIEGE_SCENE {
+            marks::siege_scene(&full, &compact.compact, &cam, high, &mut effects)
+        } else {
+            let (objs, mut json) = marks::build_scene(&full, &compact.compact, &cam);
+            json["camera"] = cam_json.clone().expect("build camera");
+            (objs, json)
+        };
         scene_json = json;
         object_batches = objs.len();
         batches.extend(objs);
