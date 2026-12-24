@@ -38,3 +38,8 @@ Konkretny defekt (plik:linia) + poprawka; to samo ID i gałąź. Po 5 rundach LI
 
 ## GRANICE
 R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agenci nie pushują i nie uruchamiają rerunów CI. Zanim zgłosisz pytanie lub DECISION_REQUIRED, sprawdź web (pin 07d2fbd72: git show/git grep gra/src, gra/data). Jeśli web rozstrzyga, zrób jak w webie i zapisz w raporcie plik:linia; pytanie „czy jak w webie” jest zakazane, także w uwagach „decyzja człowieka”. DECISION_REQUIRED tylko, gdy web nie rozstrzyga albo sprawa jest spoza gry (limit rund, uprawnienia, środowisko, zmiana progu). Cargo: CARGO_INCREMENTAL=0, prywatny CARGO_TARGET_DIR w worktree, usuwany po bramkach. Równolegle działają inne tematy na 4 rdzeniach: czasy porównuj w tych samych warunkach i podawaj też czas CPU (user). Mutacje cofaj przez kopię pliku, nie git checkout.
+
+## DOPISEK DZIAŁU D5 — zamknięcie bez integracji kodu (24.12)
+
+Wynik pomiaru: 5059 kluczy; 4649 użytych wprost, 406 składanych dynamicznie (niepewne), 3 tylko w testach, 1 bez użycia (`ttvw-zelazo`, należy do niepodłączonego panelu drzewa technologii, zostaje). Kluczy do usunięcia: 0.
+Decyzja działu: narzędzie (546 linii wobec zakładanych ok. 150) nie idzie na wip, bo nie ma problemu, którego by pilnowało. Kod i raporty zostają na gałęzi -fc jako zapis pomiaru; ponowny pomiar po podłączeniu paneli (razem z poz. 66). Final Control rundy 2 nie było.
