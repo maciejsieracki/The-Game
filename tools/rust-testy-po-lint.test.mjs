@@ -187,6 +187,19 @@ test('job-level continue-on-error after steps is a violation too', () => {
   assert.equal(v[0].step, '(job)');
 });
 
+test('continue-on-error set to an expression is a violation (the guard cannot evaluate it)', () => {
+  const stepExpr = [...fmt, '        continue-on-error: ${{ matrix.soft }}'];
+  const v1 = violationsOf(workflow(job('linux', install, stepExpr, testStep(GUARDED))));
+  assert.equal(v1.length, 1);
+  assert.equal(v1[0].step, 'Format check');
+  const jobExpr = workflow(job('linux', install, fmt, testStep(GUARDED), ['    continue-on-error: ${{ matrix.soft }}']));
+  const v2 = violationsOf(jobExpr);
+  assert.equal(v2.length, 1);
+  assert.equal(v2[0].step, '(job)');
+  const stepFalse = [...fmt, '        continue-on-error: false  # never soft']
+  assert.deepEqual(violationsOf(workflow(job('linux', install, stepFalse, testStep(GUARDED)))), []);
+});
+
 test('job-level continue-on-error: false and a job without lint or test steps pass', () => {
   const r = checkWorkflow(
     workflow(job('linux', install, fmt, testStep(GUARDED), ['    continue-on-error: false'])),

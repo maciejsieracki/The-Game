@@ -93,7 +93,9 @@ jobs:
       - name: Bridge contract (node tests/bridge_contract.cjs)
         run: node tests/bridge_contract.cjs
 
+      # Checks what the bridge test left behind, so it runs after a red test too.
       - name: Test leaves the repository unchanged
+        if: success() || failure()
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             git status --short

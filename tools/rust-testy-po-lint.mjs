@@ -49,6 +49,13 @@ function unquote(value) {
   return value.trim().replace(/^(["'])(.*)\1$/, '$2');
 }
 
+// True unless the value is empty or `false`. An expression such as
+// `${{ matrix.soft }}` counts as set: the guard cannot evaluate it.
+function continueOnErrorSet(value) {
+  const v = unquote(value.replace(/\s+#.*$/, ''));
+  return v !== '' && v !== 'false';
+}
+
 // Facts about one step: its name, `if:` value, `id:`, continue-on-error flag and
 // the text used to classify it as lint or test (comments and key lines such as
 // name, if and id are left out of that text).
@@ -75,7 +82,7 @@ export function stepFacts(stepLines) {
         continue;
       }
       if (k === 'name') continue;
-      if (k === 'continue-on-error') facts.continueOnError = unquote(v) === 'true';
+      if (k === 'continue-on-error') facts.continueOnError = continueOnErrorSet(v);
     }
     body.push(raw);
   }
@@ -122,12 +129,12 @@ function checkTestStep(facts, ids) {
   return problems;
 }
 
-// True when a job-level `continue-on-error: true` is set. Job keys are at 4
+// True when a job-level `continue-on-error` is set to anything but false. Job keys are at 4
 // spaces and sit outside parseSteps, so all lines of the job are searched.
 function jobSetsContinueOnError(jobLines) {
   return jobLines.some((l) => {
     const m = JOB_CONTINUE_ON_ERROR.exec(l);
-    return m !== null && unquote(m[1]) === 'true';
+    return m !== null && continueOnErrorSet(m[1]);
   });
 }
 

@@ -59,12 +59,13 @@ jobs:
     # 468 s = sum of the 117 test binaries' "finished in" times under heavier
     # load (Evaluator R3, log k3-cargo.log).  468 s gives ~22.3 min for this
     # job, inside the 30 min limit.
-    # Measured 2026-12-24 (gh api, job start to end) on six green runs:
-    # 51677271171, 51675582025, 51670077299, 51664311903, 51659917698 and
-    # 51657566815. Whole job 784-1065 s, CPU tests 223-320 s, GPU tests
-    # 456-636 s. Predicted, not measured: a red clippy also runs the test
-    # steps (the feature-gpu clippy step is then skipped), so that path
-    # should take no longer than a green run; no CI run of it exists yet.
+    # Measured 2026-12-24 (gh api, job start to end, wall-clock step times;
+    # CPU user time is not in the API) on six green runs: 51677271171,
+    # 51675582025, 51670077299, 51664311903, 51659917698 and 51657566815.
+    # Whole job 784-1065 s; CPU test step 223-320 s; GPU test step 456-636 s.
+    # Predicted, not measured: a red format or clippy step does not skip the
+    # clippy and test steps (same condition), so that path should take about
+    # as long as a green run; no CI run of it exists yet.
     # The 30 min limit leaves about 12 min above the slowest measured run
     # (1065 s).
     timeout-minutes: 30
@@ -88,10 +89,14 @@ jobs:
       - name: Format check
         run: cargo fmt --all -- --check
 
+      # Both clippy steps run after a red format or clippy step too (same
+      # condition as the test steps below); the job still ends red.
       - name: Clippy (CPU only)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Clippy (feature gpu)
+        if: (success() || failure()) && steps.rust.outcome == 'success'
         run: cargo clippy --locked --all-targets --features gpu -- -D warnings
 
       # The test steps below run after a red format or clippy step, so a lint
