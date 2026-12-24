@@ -20,8 +20,11 @@ error-missing-civ = Brak wpisu cywilizacji w katalogu silnika: { $civKey }
 error-no-session-id = Silnik zwrócił odpowiedź bez identyfikatora sesji; wynik zmiany jest niejednoznaczny. Nie ponawiamy tworzenia gry.
 error-no-generation = Silnik nie zwrócił numeru generacji sesji dla tej zmiany. Nie ponawiamy tworzenia gry.
 error-stale-render = Otrzymano mapę lub ramkę z innej sesji.
-create-unconfirmed-title = Tworzenie gry nie zostało potwierdzone przez silnik
-create-unconfirmed-text = Nie wiadomo, czy gra powstała. Nie próbowano ponownie. { $message }
+new-game-failed-title = Nie udało się utworzyć gry
+new-game-failed-text = Nowa gra nie została uruchomiona, ale Twoje ustawienia są zachowane. Wróć do kreatora i spróbuj ponownie.
+new-game-failed-busy = Poprzednia próba utworzenia gry jeszcze trwa. Odczekaj chwilę, wróć do kreatora i spróbuj ponownie: Twoje ustawienia są zachowane.
+new-game-failed-return = Wróć do kreatora
+new-game-failed-details = Szczegóły dla zgłoszenia błędu
 
 # src/main.ts: session view.
 session-title = Gra utworzona
