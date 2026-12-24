@@ -293,7 +293,9 @@
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json",
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json",
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json",
-        ".github/workflows/**"
+        ".github/workflows/**",
+        ".github/scripts/apt-install.sh",
+        ".github/scripts/playwright-deps.sh"
       ],
       "bramki": ["frontend-v2-typecheck", "frontend-ci-sciezki-testy"]
     },
@@ -370,7 +372,7 @@
       ]
     },
     "frontend-v2.yml": {
-      "lokalne": ["frontend-v2-typecheck", "frontend-ci-sciezki-testy"],
+      "lokalne": ["frontend-v2-typecheck", "frontend-ci-sciezki-testy", "apt-install-test"],
       "rozbieznosci": [
         {
           "wzorzec": "node --test \"${files[@]}\"",

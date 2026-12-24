@@ -13,6 +13,8 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
 # (Playwright) are not probed. Web sources are read via git show <pin> or git archive, which the probe does not count.
 # src-tauri/src/gpu3d/**: tools/dom-harness/mutate-i18n-panels.mjs copies the whole directory (cpSync).
 # .github/workflows/**: tools/check-dom-harness-ci.test.mjs and tools/check-frontend-ci-paths.test.mjs read the workflow files.
+# .github/scripts/apt-install.sh and playwright-deps.sh: bash scripts of the Playwright step (not node, so the probe does not
+# see them; listed by hand, as in rust-renderer.yml).
   pull_request:
     paths:
       - "src-tauri/frontend-v2/**"
@@ -30,6 +32,8 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
       - ".github/workflows/**"
+      - ".github/scripts/apt-install.sh"
+      - ".github/scripts/playwright-deps.sh"
   push:
     paths:
       - "src-tauri/frontend-v2/**"
@@ -47,6 +51,8 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
       - ".github/workflows/**"
+      - ".github/scripts/apt-install.sh"
+      - ".github/scripts/playwright-deps.sh"
   workflow_dispatch:
 
 permissions:
@@ -166,7 +172,11 @@ jobs:
           cd pw-tool
           npm init -y >/dev/null
           npm install --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
-          npx playwright install --with-deps chromium
+          # System packages through the same scripts as rust-renderer.yml: playwright-deps.sh asks Playwright which
+          # packages are missing and installs them with apt-install.sh (mirror fallback, time limit). `install --with-deps`
+          # would run apt-get on the default mirror with neither. Browsers are installed without --with-deps.
+          bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$PWD/node_modules/playwright/cli.js"
+          node "$PWD/node_modules/playwright/cli.js" install chromium
 
       - name: Typecheck
         run: npm run typecheck
