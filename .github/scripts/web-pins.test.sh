@@ -55,8 +55,15 @@ expect "fetch: a job with no listed pin is an error, not an empty success" nonze
   bash "$script" fetch rust-engine --list "$work/ok.tsv"
 expect "fetch: an abbreviated SHA in the list is an error" nonzero \
   bash "$script" fetch frontend-v2 --list "$work/badsha.tsv"
-expect "fetch: a pin listed for another job is not fetched for this job" nonzero \
+expect "fetch: a job with no pin of its own is an error" nonzero \
   bash "$script" fetch frontend-v2 --list "$work/tip.tsv"
+# The script prints "web pin <name> ..." right before its git fetch, and only for entries of the job: no such line = no fetch.
+if grep -q '^web pin tip-pin ' "$work/out"; then
+  echo "FAIL fetch: the pin of another job was fetched for this job"; cat "$work/out"
+  failures=$((failures + 1))
+else
+  echo "ok   fetch: the pin of another job is not fetched for this job (no 'web pin' line for it)"
+fi
 
 if [ "$(bash "$script" sha old-pin --list "$work/ok.tsv" 2>/dev/null)" = "$old_sha" ]; then
   echo "ok   sha: prints the full SHA of the named entry"

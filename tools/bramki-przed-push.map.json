@@ -404,7 +404,7 @@
       "tylkoCI": "Harness mapa-duza i newgame wymaga Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH) oraz npm ci; lokalnie nie ma gwarancji srodowiska."
     },
     "rust-engine.yml": {
-      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy", "web-pins-testy"],
+      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --test parity_suite",
@@ -429,8 +429,8 @@
       ],
       "tylkoCI": "Job Windows (parity natywna) wymaga runnera Windows.",
       "wyjatki": {
-        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; joby silnika i i18n uruchamia CI.",
-        "sciezki": [".github/workflows/rust-engine.yml"]
+        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; joby silnika i i18n uruchamia CI. Lista pinow weba i skrypt web-pins.sh: rust-engine tylko pobiera pin przez skrypt; testy skryptu i straznik pinow uruchamia job frontend-v2 (ten sam zestaw sciezek), lokalnie bramka web-pins-testy.",
+        "sciezki": [".github/workflows/rust-engine.yml", ".github/scripts/web-pins.sh", ".github/scripts/web-pins.tsv"]
       }
     },
     "rust-lint.yml": {

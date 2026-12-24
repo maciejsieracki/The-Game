@@ -189,7 +189,7 @@ jobs:
           pin_dir="$RUNNER_TEMP/pin-newgame-rust-path"
           rm -rf "$pin_dir"
           mkdir -p "$pin_dir"
-          pin_sha="$(bash .github/scripts/web-pins.sh sha pin-manifest)"
+          pin_sha="$(bash "$GITHUB_WORKSPACE/.github/scripts/web-pins.sh" sha pin-manifest)"
           git -C "$GITHUB_WORKSPACE" archive "$pin_sha" gra/src gra/data | tar -x -C "$pin_dir"
           npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"
 
@@ -251,6 +251,7 @@ jobs:
       # not give to this job fails here, and so does a probe that logged no node process (exit 2). Runs after a failed step too.
       - name: Check the web pins named by the node steps
         if: always()
+        working-directory: .
         env:
           CI_WEB_PINS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-web-pins.log
         run: node tools/check-web-pins-ci.mjs --job frontend-v2 --log "$CI_WEB_PINS_PROBE_LOG"
