@@ -1,0 +1,30 @@
+# End screen of a battle: ui/endScreen1E.ts, ui/endDetails1E.ts, controller/siegeEnd.ts
+# (R-CLAUDE-R3D-D2-BITWA-PANELE-20261224).
+bend-victory = Victory
+bend-defeat = Defeat
+bend-draw = Draw
+bend-title = Turn { $round } · { $clock }
+bend-your-losses = Your losses
+bend-enemy-losses = Enemy losses
+bend-loot = Loot
+bend-loot-gold = Loot · gold
+bend-loot-unavailable = Loot · no data
+bend-back-to-map = Back to the map
+bend-replay = Fight again
+bend-details = Battle details
+bend-hint = "Fight again": the same army · full HP · the result is saved to the map only after "Back to the map".
+bend-hint-no-replay = The result is saved to the map only after "Back to the map". "Fight again" is not available yet.
+bend-replay-unavailable = Fighting the battle again is not available yet
+bend-destroyed = Destroyed
+bend-routed = Routed
+bend-survived = Survived
+bend-fled = fled
+bend-none = None
+bend-people-after = people after the battle
+bend-back-to-summary = Back to the summary
+bend-attacker = Attacker
+bend-defender = Defender
+bend-result-victory = victory: { $civ }
+bend-result-draw = draw
+bend-player = Player
+bend-opponent = Opponent
