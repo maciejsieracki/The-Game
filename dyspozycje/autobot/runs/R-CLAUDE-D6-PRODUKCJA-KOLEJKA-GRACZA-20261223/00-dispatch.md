@@ -50,3 +50,13 @@ R-PROC-AUTOBOT §9; bez zmian gra/, bez merge do wip, PR, parity-v2, deployu.
 
 ## BRAMKI
 Pełny cargo test engine (--no-fail-fast) RAZ po zmianie w każdym etapie, CARGO_BUILD_JOBS=2; bridge_contract; client, jeśli dotknięty; clippy --all-targets -D warnings, fmt --check, git diff --check. Toolchainy: 1.97.0 (domyślny) i 1.100.1 (z CI).
+
+## DOPISEK, RUNDA 5/5 (2026-12-24, dział D6): dołączenie wip
+Final Control r4: PASS-WITH-NOTES na 094ad57cf, bez poprawek kodu. Rozstrzygnięcie działu w sprawie ensure_no_siege_battle: blokada zostaje. W webie nakładka BattleScene zasłania interfejs podczas każdej bitwy, więc gracz też nie może wtedy zmienić kolejki; skutek dla gracza jest ten sam. Bramki nie zawężać ani nie rozszerzać.
+Do zrobienia, wyłącznie:
+1. Dołącz świeży wip: git merge b241c8c39830068819a72ed6a8617c6b5db6b9e8 (commit jest w klonie). Konflikt: tests/bridge_contract.rs. Zachowaj obie strony; żadna zmiana ani test z wip nie może zniknąć ani osłabnąć.
+2. Potem w rust-port/engine: python3 tests/suites/generate.py i zatwierdź wynik (tests/suites/** i blok w engine/Cargo.toml należą do allowlisty). Konfliktów w tests/suites nie rozwiązuj ręcznie.
+3. MSRV: biblioteka silnika oraz test bridge_contract, src-tauri, client, view-model i i18n kompilują się na Rust 1.88.0 (cargo +1.88.0 check; czego nie da się zbudować w kontenerze, opisz z powodem).
+4. Uwagi tekstowe FC r4: nagłówek player_production.rs linia 55 („ok. 308-313”) oraz zdanie o BattleScene (powstaje też przy zwykłych bitwach, main.ts:33573, 34304). Raportów z poprzednich rund nie zmieniaj; sprostowania wpisz do nowego raportu.
+5. Pełne bramki na stanie po scaleniu (sekcja BRAMKI). Czerwony test sprawdź na samym wip: czerwony także tam = błąd zastany, opisz i nie naprawiaj.
+6. Raport etapu zapisz w katalogu runs tego tematu i zatwierdź w commicie. Pliku gen-err.txt nie commituj.
