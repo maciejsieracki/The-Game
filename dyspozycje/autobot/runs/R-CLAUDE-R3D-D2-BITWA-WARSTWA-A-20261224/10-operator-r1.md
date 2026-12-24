@@ -48,7 +48,7 @@ Commit z kodem: `22bf4f4ae8` na `claude-wip/d2-warstwa-a`; ten raport jest w nas
 
 Brak blokad. Uwagi:
 
-1. **`harness:i18n` jest czerwone już na bazie.** Trzy pozycje `stock-resource-*` mówią o usunięciu starych wyjątków po zamontowaniu panelu miasta (D2-55). Sprawdziłem to na czystym worktree bazy. Pliki nie są częścią tego tematu, więc ich nie ruszałem.
+1. **`harness:i18n` jest czerwone już na bazie.** Siedem pozycji: `hud-bottom-bar`, `city-section-title`, `city-build-list`, `city-build-list-rival`, `stock-resource-labels`, `stock-resource-k05a` i `stock-resource-building-card`. Każda mówi to samo: widok jest już montowany, więc trzeba usunąć wyjątki „stale” i ustawić `appWiring`. Sprawdziłem to na czystym worktree bazy. Pliki nie są częścią tego tematu, więc ich nie ruszałem.
 2. **Windows: kompilacja NIESPRAWDZONA, zachowanie NIE_ZMIERZONO.** W kontenerze nie ma celu Windows. Sprawdzi to `tauri-windows-check.yml`, krok `cargo check --locked --features gpu3d`. Lokalnie sprawdziłem tylko typy wywołań GDI na atrapie o sygnaturach z `windows 0.61.3`. Warunki przejścia na wgpu są w tabeli, część c.
 3. **Nie uruchomiono aplikacji gry** (zakaz). Wywołania w `mod.rs` (przełączenie na 2D, zamknięcie `map3d`, język po `set_language_setting`) są sprawdzone z kodu; te same funkcje okna są zmierzone w próbie.
 4. **Wayland i prawdziwy menedżer okien: NIE_ZMIERZONO.** Na Wayland paneli nie ma, jest jeden wpis w dzienniku. Minimalizację zmierzono przez ustawienie stanu okna, bez menedżera.

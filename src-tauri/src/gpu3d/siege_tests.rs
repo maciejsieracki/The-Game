@@ -2163,7 +2163,7 @@ fn whole_numbers(value: Value) -> Value {
     }
 }
 
-/// Three real storms through the window loop: the panels get the states the
+/// Two real storms through the window loop: the panels get the states the
 /// web counts, once each, and go away with the end of the fight.
 /// `CIV_BATTLE_PANELS_WRITE=<file>` writes the input of `gen-battle-panels.cjs`.
 #[test]
