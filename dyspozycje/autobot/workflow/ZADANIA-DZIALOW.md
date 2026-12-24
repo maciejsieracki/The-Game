@@ -121,6 +121,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 57. LISTA-DYPLOMACJI-MONTAZ — [OPUS/low] po D3-28 na wip: najpierw jedna kopia funkcji powtórzonych w controller/diploList.ts, ui/diploListHud.ts i ui/diplomacyPanel.ts, z tekstami z i18n (dziś na sztywno po polsku), potem lista dyplomacji w main podłączona do GetDiploList jak web (pin 07d2fbd72) (z D3-28). ⏸ W KOLEJCE (D3-28 jest na wip)
 58. BITWA-PANELE-PROBA — [OPUS/low] tylko odczyt i spike w scratchpad, bez zmian w kodzie: b) osobne przezroczyste okno nad map3d pod Xvfb (widoczność, przechodzenie kliku, koszt synchronizacji położenia i rozmiaru) kontra c) panele rysowane w wgpu (ile paneli z pinu 07d2fbd72, jaki koszt); wynik z rekomendacją dla orkiestratora odblokowuje poz. 52. ▶ W TOKU 2026-12-24 10 UTC R-CLAUDE-R3D-D2-BITWA-PANELE-PROBA-20261224
 59. ULEPSZENIA-KOMENDY-FRONT — [OPUS/low] po D6-21 na wip: bridgeTypes i bridgeTypes.typetest.ts:81-82 znają wszystkie komendy silnika (dziś 22, będzie 26, m.in. build_improvement, undo_improvement), a gracz buduje i cofa ulepszenia z frontu jak web (pin 07d2fbd72); przed startem sprawdzić zakres wspólny z poz. 9 (z D6). ⛔ BLOK czeka na D6-21 na wip
+60. BITWA-KLAWISZE-CODE-MAIN — [OPUS/low] po poz. 37 na wip: gdy fokus ma okno main, kamera bitwy czyta położenie klawisza (code) jak web, a nie znak (controller/cameraKeys.ts, lista wejść w gpu3d/mod.rs) (z D2-37).
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
