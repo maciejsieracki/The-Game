@@ -77,6 +77,15 @@
         ["node", "tools/rust-lint-coverage.mjs"]
       ]
     },
+    "rust-testy-po-lint": {
+      "opis": "Kroki testow Rust po fmt/clippy: warunek success() || failure() i outcome instalacji Rust, zeby czerwony lint nie ukrywal wynikow testow (rust-renderer.yml, rust-engine.yml; straznik tools/rust-testy-po-lint.mjs)",
+      "szybka": true,
+      "katalog": ".",
+      "polecenia": [
+        ["node", "--test", "tools/rust-testy-po-lint.test.mjs"],
+        ["node", "tools/rust-testy-po-lint.mjs"]
+      ]
+    },
     "bridge-contract-engine": {
       "opis": "Test kontraktu mostu: rust-port/engine/tests/bridge_contract.rs (include_str! na src-tauri/src/lib.rs)",
       "szybka": true,
@@ -277,6 +286,11 @@
       "bramki": ["rust-lint-coverage"]
     },
     {
+      "opis": "kroki testow po czerwonym lincie (rust-renderer.yml, rust-engine.yml, straznik tools/rust-testy-po-lint*.mjs)",
+      "wzorce": ["tools/rust-testy-po-lint*.mjs", ".github/workflows/**"],
+      "bramki": ["rust-testy-po-lint"]
+    },
+    {
       "opis": "kontrakt mostu: src-tauri/src/lib.rs jest czytany przez bridge_contract.rs (include_str!)",
       "wzorce": ["src-tauri/src/lib.rs"],
       "bramki": ["bridge-contract-engine"]
@@ -414,7 +428,7 @@
       "tylkoCI": "Harness mapa-duza i harness:newgame wymagaja Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH, instalacja w CI); lokalnie nie ma gwarancji srodowiska. Harness Start Rust kreatora (harness:newgame-rust-path) jest lokalna bramka frontend-v2-newgame-rust-path."
     },
     "rust-engine.yml": {
-      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy"],
+      "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy", "rust-testy-po-lint"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --test parity_suite",
@@ -437,17 +451,13 @@
           "powod": "Job i18n w CI bez --all-targets; lokalnie i18n-testy uruchamia --all-targets, czyli szerzej."
         }
       ],
-      "tylkoCI": "Job Windows (parity natywna) wymaga runnera Windows.",
-      "wyjatki": {
-        "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; joby silnika i i18n uruchamia CI.",
-        "sciezki": [".github/workflows/rust-engine.yml"]
-      }
+      "tylkoCI": "Job Windows (parity natywna) wymaga runnera Windows."
     },
     "rust-lint.yml": {
       "lokalne": ["view-model-clippy", "client-clippy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
     },
     "rust-renderer.yml": {
-      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test"],
+      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test", "rust-testy-po-lint"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --all-targets --features gpu",
