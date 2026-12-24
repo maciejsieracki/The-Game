@@ -159,6 +159,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 43. PANEL-MIASTA-RACJE-WZROST — [HAIKU/high] najpierw sprawdzić reguły w webie; reguły racji i wzrostu dla panelu miasta (controller/k08eWiring.ts) z silnika (city_growth.rs: build_ration_params, ration_growth_percent, growth_gain_per_turn_slots, turns_until_next_citizen); wektory z weba (pin 07d2fbd72). Wartości zależne od stanu miasta po D6-47. ⏸ W KOLEJCE
 44. PANEL-MIASTA-HANDEL-RELIGIA-ZAMOZNOSC — [HAIKU/high] najpierw sprawdzić reguły w webie; reguły bramki Mennicy, zamożności i religii dla panelu miasta (controller/k08dWiring.ts) z silnika (building_costs.rs, city_growth.rs); wektory z weba (pin 07d2fbd72). Religia po D6-48. ⏸ W KOLEJCE
 45. PANEL-MIASTA-PORZADEK-ZDROWIE — [HAIKU/high] najpierw sprawdzić reguły w webie; stan porządku i zdrowia miasta dla panelu (resolveOrderState, resolveCityHealth; dziś stałe w controller/k06aWiring.ts i k07bWiring.ts) z reguł silnika; najpierw tabela, co port już liczy, brakujące → D6; parytet z webem (pin 07d2fbd72). Po D6-34. ⏸ W KOLEJCE
+46. PREBATTLE-DTO — [OPUS/low] okno przed bitwą: szanse, składy obu armii, warunki obrony i rozstrzygnięcie „Auto” z silnika w DTO, parytet z webem (pin 07d2fbd72, ui/preBattle.ts). Najpierw reguły w webie i tabela, co silnik już liczy; brakujące → D6. Okno we froncie zrobi D2 po gałęzi -fc (z D2-44). Zlecenie orkiestratora 2026-12-24. Po poz. 28 (bridge.rs). ⏸ W KOLEJCE
 
 ## D4 MAPGEN (rust-port/engine/src/mapgen/**, start sesji z generatorem; decyzja właściciela 2026-12-23)
 
