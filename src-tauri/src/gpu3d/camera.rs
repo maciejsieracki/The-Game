@@ -26,6 +26,7 @@ use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
 
 use super::scene::SessionScene;
+use super::siege_lead::BattleKey;
 
 /// Former app event of the input (KAMERA-C); now only the name used in
 /// payload error messages (input goes through the command `gpu3d_input`).
@@ -47,15 +48,24 @@ pub enum WindowInput {
     /// [`super::map_click`]). The camera gets the [`Self::MouseUp`] that
     /// follows it ([`Self::expand`]).
     MouseRelease { button: i32, x: f64, y: f64 },
-    /// Wheel turned (only the sign of `delta_y` is used, as in the web).
+    /// Wheel turned. As in the web the map uses only the sign of `delta_y`, a
+    /// battle its value.
     #[serde(rename_all = "camelCase")]
     Wheel { x: f64, y: f64, delta_y: f64 },
     /// Key pressed: DOM `KeyboardEvent.key` or `.code` (`"KeyW"`, `"ArrowUp"`).
     KeyDown { key: String },
     /// Key released.
     KeyUp { key: String },
+    /// Key pressed, with the physical key too: `KeyboardEvent.key` for the map
+    /// (`camera.ts:222`) and `KeyboardEvent.code` for the pan of a battle
+    /// (`battleScene.ts:10828`). `input.js` sends [`Self::KeyDown`] when the
+    /// event has no `code` or the `code` is the `key` (arrows).
+    CodeDown { key: String, code: String },
+    /// Key released, with the physical key.
+    CodeUp { key: String, code: String },
     /// V, H or P pressed without Ctrl/Meta/Alt: keys of the battle
-    /// ([`super::siege_lead::BattleKey`]), never of the map or its camera.
+    /// ([`super::siege_lead::BattleKey`]). For both cameras a press like
+    /// [`Self::CodeDown`]: `KeyV` types `d` on Colemak-DH.
     BattleKey { key: String, code: String },
     /// Window focus changed (`false` = web `blur`).
     Focus { focused: bool },
@@ -85,7 +95,44 @@ pub enum WindowInput {
     RestoreFocus,
 }
 
+/// The fields of a `keydown` / `keyup` that the web cameras read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct KeyEvent<'a> {
+    pub down: bool,
+    /// `KeyboardEvent.key`.
+    pub key: &'a str,
+    /// `KeyboardEvent.code`; empty = the event has none.
+    pub code: &'a str,
+}
+
+impl KeyEvent<'_> {
+    /// Whether this is a press that goes to the previous or the next city while
+    /// the city panel is open: left, right, comma and period, the last two also
+    /// by `code` (`cityUxFrame.ts:134`, `:140`). The one list of these keys.
+    #[must_use]
+    pub fn switches_city(&self) -> bool {
+        self.down
+            && (matches!(self.key, "ArrowLeft" | "ArrowRight" | "," | ".")
+                || matches!(self.code, "Comma" | "Period"))
+    }
+}
+
 impl WindowInput {
+    /// This input as a key event; `None` = no key.
+    #[must_use]
+    pub fn key_event(&self) -> Option<KeyEvent<'_>> {
+        let (down, key, code) = match self {
+            Self::KeyDown { key } => (true, key, ""),
+            Self::KeyUp { key } => (false, key, ""),
+            Self::CodeDown { key, code } | Self::BattleKey { key, code } => {
+                (true, key, code.as_str())
+            }
+            Self::CodeUp { key, code } => (false, key, code.as_str()),
+            _ => return None,
+        };
+        Some(KeyEvent { down, key, code })
+    }
+
     /// The inputs the loop gets for one input of the page: a release goes
     /// first to the map (canvas `mouseup`), then to the camera (window
     /// `mouseup`), like the event bubbles in the web.
@@ -96,7 +143,7 @@ impl WindowInput {
 
     /// Whether this is a camera focus request of the HTML UI. The panels
     /// live in the `main` window, so [`super::parse_input`] takes these from
-    /// it (and the pan keys, [`Self::is_pan_key`]).
+    /// it (and some keys, [`Self::is_main_key`]).
     #[must_use]
     pub const fn is_focus_request(&self) -> bool {
         matches!(
@@ -105,14 +152,23 @@ impl WindowInput {
         )
     }
 
-    /// Whether this is a press or release of one of the [`PAN_KEYS`], given
-    /// as `KeyboardEvent.key`. The web camera listens on the whole page
-    /// (`camera.ts:230-231`), so [`super::parse_input`] takes these also from
-    /// the `main` window.
+    /// Whether this is a key which `main` may send: a press or release of a
+    /// pan key of the map (by `KeyboardEvent.key`, [`PAN_KEYS`]) or of a battle
+    /// (by `.code`, [`PAN_CODES`]), a press of a zoom key ([`ZOOM_KEYS`]) or of
+    /// V, H, P ([`BattleKey`]). The web cameras and the battle listen on the
+    /// whole page (`camera.ts:230-231`, `battleScene.ts:3502-3512`), so
+    /// [`super::parse_input`] takes these also from the `main` window.
     #[must_use]
-    pub fn is_pan_key(&self) -> bool {
-        matches!(self, Self::KeyDown { key } | Self::KeyUp { key }
-            if PAN_KEYS.iter().any(|k| k.eq_ignore_ascii_case(key)))
+    pub fn is_main_key(&self) -> bool {
+        if matches!(self, Self::BattleKey { .. }) {
+            return BattleKey::of(self).next().is_some();
+        }
+        self.key_event()
+            .is_some_and(|KeyEvent { down, key, code }| {
+                PAN_KEYS.iter().any(|k| k.eq_ignore_ascii_case(key))
+                    || PAN_CODES.contains(&code)
+                    || (down && ZOOM_KEYS.contains(&key))
+            })
     }
 
     /// Whether this is a press of Escape. `main` sends it when none of its
@@ -173,8 +229,12 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
             y: y / s,
             delta_y: *delta_y,
         }],
-        WindowInput::KeyDown { key } => vec![CameraInput::KeyDown(normalize_key(key))],
-        WindowInput::KeyUp { key } => vec![CameraInput::KeyUp(normalize_key(key))],
+        WindowInput::KeyDown { key }
+        | WindowInput::CodeDown { key, .. }
+        | WindowInput::BattleKey { key, .. } => vec![CameraInput::KeyDown(normalize_key(key))],
+        WindowInput::KeyUp { key } | WindowInput::CodeUp { key, .. } => {
+            vec![CameraInput::KeyUp(normalize_key(key))]
+        }
         // Web `_onWindowBlur` (camera.ts:212) forgets only the cursor: held
         // keys stay held until their `keyup`. The focus going from one of our
         // windows to the other is a different case, see [`release_pan_keys`].
@@ -183,7 +243,6 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
         // is followed by its `MouseUp`.
         WindowInput::Focus { focused: true }
         | WindowInput::MouseRelease { .. }
-        | WindowInput::BattleKey { .. }
         | WindowInput::ScaleFactor { .. }
         | WindowInput::FocusHex { .. }
         | WindowInput::SaveFocus
@@ -206,6 +265,13 @@ const PAN_KEYS: [&str; 8] = [
     "arrowleft",
     "arrowright",
 ];
+
+/// Keys a battle pans with (`battleScene.ts:10814-10825`), by `code`; its
+/// arrows are in [`PAN_KEYS`] (`key` = `code`).
+const PAN_CODES: [&str; 4] = ["KeyW", "KeyA", "KeyS", "KeyD"];
+
+/// Keys a battle zooms with (`battleScene.ts:10802-10811`), by `key`.
+const ZOOM_KEYS: [&str; 6] = ["+", "=", "Add", "-", "_", "Subtract"];
 
 /// Releases of every pan key, sent when the `main` or the 3D window takes the
 /// focus. In the web the map and the panels are one page, so the `keyup` always
@@ -283,6 +349,8 @@ pub struct CameraRig {
     /// The player places the first city (web `foundCityMode`). A cell,
     /// because the click that founds the city only reads the camera.
     founding: Cell<bool>,
+    /// What each physical key typed since it was pressed: (`code`, `key`).
+    held: Vec<(String, String)>,
 }
 
 impl CameraRig {
@@ -297,6 +365,7 @@ impl CameraRig {
             scale: 1.0,
             saved_focus: None,
             founding: Cell::new(false),
+            held: Vec::new(),
         }
     }
 
@@ -330,6 +399,7 @@ impl CameraRig {
         self.map_size = Some((map_w, map_h));
         self.session = Some(generation);
         self.saved_focus = None;
+        self.held.clear();
         let mut controller = CameraController::for_world_map(
             map_w,
             map_h,
@@ -363,12 +433,16 @@ impl CameraRig {
                 return false;
             }
             WindowInput::RestoreFocus => return self.restore_focus(),
-            WindowInput::KeyDown { key } if self.city_panel_takes(key) => return false,
+            _ if self.city_panel_takes(input) => return false,
             _ => {}
         }
+        let typed = self.typed_by(input);
         let Some(controller) = self.controller.as_mut() else {
             return false;
         };
+        for key in typed {
+            controller.apply(&CameraInput::KeyUp(key), &NoGate);
+        }
         let before = controller.focus_state();
         let gate = MapGate {
             founding: self.founding.get(),
@@ -377,6 +451,31 @@ impl CameraRig {
             controller.apply(&camera_input, &gate);
         }
         controller.focus_state() != before
+    }
+
+    /// Every key which the released physical key typed since it was pressed.
+    /// The web releases only the `key` of the `keyup` (`camera.ts:223`): with
+    /// the layout (or AltGr) switched in between, the first one would stay held.
+    fn typed_by(&mut self, input: &WindowInput) -> Vec<String> {
+        let Some(event) = input.key_event() else {
+            return Vec::new();
+        };
+        let key = normalize_key(event.key).to_lowercase();
+        if !event.down {
+            let (typed, held) = std::mem::take(&mut self.held)
+                .into_iter()
+                .partition(|(code, typed)| code == event.code || *typed == key);
+            self.held = held;
+            return typed
+                .into_iter()
+                .map(|(_, k): (String, String)| k)
+                .collect();
+        }
+        let press = (event.code.to_owned(), key);
+        if !event.code.is_empty() && !self.held.contains(&press) {
+            self.held.push(press);
+        }
+        Vec::new()
     }
 
     /// Sets whether the player places the first city: then a press starts no
@@ -392,12 +491,15 @@ impl CameraRig {
         self.saved_focus.is_some()
     }
 
-    /// Whether the open city panel keeps this `keydown` from the camera: the
-    /// web panel switches cities with the left/right arrows and stops the
-    /// event before the camera listener (`cityUxFrame.ts:131-146`, capture +
-    /// `stopImmediatePropagation`). WASD and up/down still pan.
-    fn city_panel_takes(&self, key: &str) -> bool {
-        self.city_panel_open() && matches!(key, "ArrowLeft" | "ArrowRight")
+    /// Whether the open city panel keeps this input from the camera of the map
+    /// and from an open battle: the `keydown` of a key that switches cities
+    /// ([`KeyEvent::switches_city`]). The web panel stops the event before the
+    /// listeners of both (`cityUxFrame.ts:131-146`, capture +
+    /// `stopImmediatePropagation`). It has no `keyup` listener, so a release
+    /// always counts. WASD and up/down still pan.
+    #[must_use]
+    pub fn city_panel_takes(&self, input: &WindowInput) -> bool {
+        self.city_panel_open() && input.key_event().is_some_and(|e| e.switches_city())
     }
 
     /// Web `focusAt(axialToWorld(q, r), dist)`: instant jump of the target to
@@ -594,6 +696,42 @@ mod tests {
         assert_eq!(k, WindowInput::KeyDown { key: "KeyA".into() });
         let s: WindowInput = serde_json::from_str(r#"{"kind":"scaleFactor","scale":1.5}"#).unwrap();
         assert_eq!(s, WindowInput::ScaleFactor { scale: 1.5 });
+    }
+
+    #[test]
+    fn old_and_new_key_payloads_are_accepted() {
+        let read = |s: &str| serde_json::from_str::<WindowInput>(s).expect("accepted");
+        let old = read(r#"{"kind":"keyUp","key":"w"}"#);
+        assert_eq!(old, WindowInput::KeyUp { key: "w".into() });
+        let new = read(r#"{"kind":"codeDown","key":"z","code":"KeyW"}"#);
+        let event = new.key_event().expect("key");
+        assert_eq!((event.down, event.key, event.code), (true, "z", "KeyW"));
+        // `main` sends both fields too (`main_window_input_is_a_closed_list`).
+        assert!(old.is_main_key() && new.is_main_key());
+        assert_eq!(read(r#"{"kind":"mouseUp"}"#).key_event(), None);
+    }
+
+    /// Two physical keys typing the same key: like in the web the first
+    /// release ends the pan, and the second one must not end a new press.
+    #[test]
+    fn a_release_frees_what_its_own_key_typed() {
+        let mut rig = rig();
+        let mut key = |down: bool, key: &str, code: &str| {
+            let (key, code) = (key.to_owned(), code.to_owned());
+            rig.apply(&if down {
+                WindowInput::CodeDown { key, code }
+            } else {
+                WindowInput::CodeUp { key, code }
+            });
+            rig.tick(1.0 / 60.0)
+        };
+        assert!(key(true, "ArrowLeft", "Numpad4"));
+        assert!(key(true, "ArrowLeft", "ArrowLeft"));
+        assert!(!key(false, "ArrowLeft", "ArrowLeft"));
+        assert!(key(true, "ArrowLeft", "ArrowLeft"));
+        // NumLock switched meanwhile: the numpad key no longer owns the arrow.
+        assert!(key(false, "4", "Numpad4"));
+        assert!(!key(false, "ArrowLeft", "ArrowLeft"));
     }
 
     #[test]

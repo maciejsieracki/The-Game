@@ -232,9 +232,9 @@ ucss-1-ture = 1 turn
 ucss-atak-obrona-hp-bojowe = Combat Attack / Defence / HP ×
 ucss-ubytekproc-wartosci-bojowej-be = = −{ $ubytekProc }% combat value (without Armour; parameter
 ucss-mnoznik = , multiplier)
-ucss-procmaxhp-maxhp-na-ture = −{ $procMaxHp }% maxHP per turn
+ucss-procmaxhp-maxhp-na-ture = −{ $procMaxHp }% max HP per turn
 ucss-parametr = (parameter
-ucss-ulamek-maxhp = , fraction of maxHP)
+ucss-ulamek-maxhp = , fraction of max HP)
 ucss-atrycja-hp-trwa = HP attrition IN PROGRESS:
 ucss-atrycja-hp-za-turdoatrycji = HP attrition in { $turDoAtrycji }:
 ucss-po-karencji-atrycja-hp = HP attrition after the grace period:
@@ -280,7 +280,7 @@ smpl-potwierdz-dzialanie = Confirm action
 smpl-oblegaj = Besiege
 smpl-zostaw-wojsko-postep-co = Leave troops · progress every N turns
 smpl-szturm = Assault
-smpl-prebattle-bitwa-z-murem = preBattle · battle with wall
+smpl-prebattle-bitwa-z-murem = pre-battle screen · battle with wall
 smpl-odwrot = Retreat
 smpl-koniec-oblezenia-esc = End of siege · Esc
 smpl-ruch-zablokowany-do-decyzji = Movement blocked until a decision · Enter = Besiege · 1/2/3 shortcuts

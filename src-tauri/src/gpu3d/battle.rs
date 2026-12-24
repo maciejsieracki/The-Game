@@ -17,13 +17,15 @@
 //! [`build_battle_scene_with_units_fort`]) and marks it open in
 //! [`OpenBattleScenes`]; `None` closes it. While open the window draws the
 //! battle (static field + deployment, [`civ_renderer::gpu::battle`]) instead
-//! of the world, and [`world_input_allowed`] keeps mouse camera moves out
-//! (held keys are remembered and UI focus requests pass, as in the web).
+//! of the world, and [`world_input_allowed`] keeps presses and the wheel out
+//! of the map. A drag begun on the map goes on until its release
+//! (`camera.ts:227-228`), held keys are remembered and UI focus requests
+//! pass, as in the web.
 //!
 //! Camera (R-CLAUDE-R3D-BITWA-D): the battle's own `BattleCamera`
 //! (`field.camera`, `_applyCamera` of the constructor) with the aspect of the
 //! target, plus the battle shadows / fog of `civ_renderer::gpu::battle`.
-//! The keyboard moves it ([`super::battle_camera`]).
+//! The keyboard and the mouse move it ([`super::battle_camera`]).
 //!
 //! Playback (R-CLAUDE-R3D-BITWA-D): every shown battle owns a
 //! [`BattlePlayback`] and the web virtual clock [`BattleClock`]
@@ -53,8 +55,8 @@ use civ_renderer::view::battle_view_inputs;
 use civ_view_model::battle::{BattleActionDto, BattleFrameDto};
 use civ_view_model::{BattleSetupDto, BattleViewDto};
 
-use super::battle_camera::BattleCameraControl;
-use super::camera::WindowInput;
+use super::battle_camera::{BattleCameraControl, BattlePhase};
+use super::camera::{CameraRig, WindowInput};
 
 /// The battle currently drawn.
 pub struct ActiveBattle {
@@ -68,7 +70,7 @@ pub struct ActiveBattle {
     pub playback: BattlePlayback,
     /// `vNow` / `vLastWall` / `speedMul` of the battle.
     pub clock: BattleClock,
-    /// Keyboard control of `scene.field.camera`.
+    /// Keyboard and mouse control of `scene.field.camera`.
     pub camera_control: BattleCameraControl,
     /// `vNow` of the engine for a battle the engine runs; `None` = the window
     /// clock (`clock.v_now()`).
@@ -361,9 +363,17 @@ impl BattleOverlay {
     }
 
     /// A window input for the camera of the shown battle (no battle = no-op).
-    pub fn camera_input(&mut self, input: &WindowInput) {
+    pub fn camera_input(&mut self, input: &WindowInput, rig: &CameraRig) {
         if let Some(a) = self.active.as_mut() {
-            a.camera_control.input(input, &mut a.scene.field.camera);
+            let phase = if a.playback.finished() {
+                BattlePhase::Finished
+            } else if a.setup.deploy.is_some() {
+                BattlePhase::Deploy
+            } else {
+                BattlePhase::Fight
+            };
+            let camera = &mut a.scene.field.camera;
+            a.camera_control.input(input, rig, phase, camera);
         }
     }
 
@@ -419,13 +429,18 @@ pub fn wall_delta(clock: &BattleClock, wall_ms: f64) -> f64 {
 }
 
 /// Whether `input` may reach the world-map camera rig. With a battle open
-/// (`main.ts:6742` / `:44285`) only the window size, keys, button releases
-/// and UI focus requests pass; the battle stops only `camCtrl.update()`:
+/// (`main.ts:6742` / `:44285`) only the window size, keys, cursor moves, button
+/// releases and UI focus requests pass; the battle stops only
+/// `camCtrl.update()`:
 /// - the `window` `keydown` / `keyup` listeners of the web camera keep the
 ///   set of held keys all the time (`camera.ts:222-223`, `:230-231`), and the
 ///   battle's own key listeners never stop the event
 ///   (`battleScene.ts:10814-10834`). A key only marks itself held here, the
 ///   map moves in `tick_camera`, which is off while the battle is open;
+/// - `mousemove` and `mouseup` are on the `window` too (`camera.ts:227-228`): a
+///   drag begun on the map goes on until its release, `mousemove` moves the
+///   camera itself (`:181-204`). A press goes to the canvas of the battle, so
+///   no drag of the map begins there;
 /// - `camCtrl.focusAt` works (Esc in a battle closes the city panel and
 ///   restores its camera, `main.ts:43908-43929`, `:6600-6603`).
 #[must_use]
@@ -436,9 +451,13 @@ pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
             input,
             WindowInput::Resize { .. }
                 | WindowInput::ScaleFactor { .. }
+                | WindowInput::MouseMove { .. }
                 | WindowInput::MouseUp
                 | WindowInput::KeyDown { .. }
                 | WindowInput::KeyUp { .. }
+                | WindowInput::CodeDown { .. }
+                | WindowInput::CodeUp { .. }
+                | WindowInput::BattleKey { .. }
                 | WindowInput::Focus { .. }
                 | WindowInput::CursorLeft
         )
@@ -577,6 +596,12 @@ pub(super) mod tests {
         // Web `_onKeyDown` (`camera.ts:222`) has no battle gate.
         assert!(world_input_allowed(&down, true));
         assert!(!world_input_allowed(&wheel, true));
+        // A drag begun on the map goes on (`camera.ts:227-228`), none begins.
+        let (x, y) = (0.0, 0.0);
+        assert!(world_input_allowed(&WindowInput::MouseMove { x, y }, true));
+        assert!(world_input_allowed(&WindowInput::MouseUp, true));
+        let press = WindowInput::MouseDown { button: 0, x, y };
+        assert!(!world_input_allowed(&press, true));
         assert!(world_input_allowed(&up, true));
         assert!(world_input_allowed(
             &WindowInput::Resize {

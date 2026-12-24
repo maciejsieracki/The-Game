@@ -8,14 +8,16 @@ import { LocalizedError } from '../controller/localizedError.ts';
 import { renderSaveLoadPanel } from './saveLoadPanel.ts';
 import { renderFoundFirstCityPanel } from './foundFirstCityPanel.ts';
 import { renderHexInfoPanel } from './hexInfoPanel.ts';
-import { translator } from '../i18n/testTranslator.mjs';
+import { localeSources, translator } from '../i18n/testTranslator.mjs';
+import { createI18n } from '../i18n/core.ts';
 
 const { document } = new JSDOM('<!doctype html><body></body>').window;
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 const error = () => new LocalizedError(
-  'Rust zwrócił odpowiedź load_game bez stanu; nie ponawiamy komendy.', 'err-load-no-state');
+  'Silnik zwrócił odpowiedź wczytania gry bez stanu; nie ponawiamy polecenia.', 'err-load-no-state');
 const byLanguage = { en: translator('en'), pl: translator('pl') };
-const PL = 'Rust zwrócił odpowiedź load_game bez stanu; nie ponawiamy komendy.';
+const tryTFor = (lang) => { const i18n = createI18n(localeSources(), lang); return (key) => i18n.tryT(key); };
+const PL = 'Silnik zwrócił odpowiedź wczytania gry bez stanu; nie ponawiamy polecenia.';
 const EN = byLanguage.en('err-load-no-state');
 
 test('the fixture message differs between the languages', () => {
@@ -80,7 +82,7 @@ test('hex panel: the field power error is drawn in the language of the draw', ()
     const t = byLanguage[language];
     // main.ts draws the panel again after a language change.
     const panel = renderHexInfoPanel(document, {
-      t, hex: { q: 2, r: 1 }, rendered, state: { cities: [] },
+      t, tryT: tryTFor(language), hex: { q: 2, r: 1 }, rendered, state: { cities: [] },
       fieldPower: { status: 'error', message: PL, error: error() },
     });
     assert.equal(panel.querySelector('[data-role="hex-field-power-error"]').textContent,

@@ -1,0 +1,160 @@
+##### BEZ KOMPOZYTORA, BEZ MENEDZERA OKIEN
+215.7 WGPU adapter="llvmpipe (LLVM 20.1.2, 256 bits)" type=Cpu format=Bgra8Unorm alpha=Auto caps=[PreMultiplied, Inherit]
+PROBA-map3d x=100 y=80 w=900 h=600 depth=32 map=2 transient_for=brak wmhints.input=1
+PROBA-panels x=100 y=80 w=900 h=600 depth=32 map=2 transient_for=map3d wmhints.input=0
+== b1-bez-kompozytora-alfa
+  3D=204 0 0 | przez przezroczysta czesc=000000 | panel=0a0d13 | bialy 50% nad 3D=808080 | znacznik panelu=00ffff
+  3D=0 153 0 | przez przezroczysta czesc=000000 | panel=0a0d13 | bialy 50% nad 3D=808080 | znacznik panelu=00ffff
+  3D=0 0 204 | przez przezroczysta czesc=000000 | panel=0a0d13 | bialy 50% nad 3D=808080 | znacznik panelu=00ffff
+  klik w przycisk panelu (150,338):
+4663.6 HIT win=panels sender=panels pointerdown:b 50,258
+4702.3 HIT win=panels sender=panels pointerup:b 50,258
+  klik poza panelem (650,200):
+5188.8 HIT win=panels sender=panels pointerdown:BODY 550,120
+5229.9 HIT win=panels sender=panels pointerup:BODY 550,120
+  kolko nad panelem i nad mapa:
+5706.9 HIT win=panels sender=panels wheel:DIV 100,180
+5771.5 HIT win=panels sender=panels wheel:BODY 550,120
+  przeciagniecie z mapy na panel:
+6260.0 HIT win=panels sender=panels pointerdown:BODY 550,120
+6425.8 HIT win=panels sender=panels pointerup:DIV 100,220
+fokus=PointerRoot/None
+== b2-bez-kompozytora-ksztalt
+  3D=204 0 0 | przez przezroczysta czesc=cc0000 | panel=0a0d13 | bialy 50% nad 3D=808080 | znacznik panelu=00ffff
+  3D=0 153 0 | przez przezroczysta czesc=009900 | panel=0a0d13 | bialy 50% nad 3D=808080 | znacznik panelu=00ffff
+  3D=0 0 204 | przez przezroczysta czesc=0000cc | panel=0a0d13 | bialy 50% nad 3D=808080 | znacznik panelu=00ffff
+  klik w przycisk panelu (150,338):
+4130.9 HIT win=panels sender=panels pointerdown:b 50,258
+4170.1 HIT win=panels sender=panels pointerup:b 50,258
+  klik poza panelem (650,200):
+4648.6 HIT win=map3d sender=map3d pointerdown:550,120
+4687.4 HIT win=map3d sender=map3d pointerup:550,120
+  kolko nad panelem i nad mapa:
+5166.2 HIT win=panels sender=panels wheel:DIV 100,180
+5231.3 HIT win=map3d sender=map3d wheel:550,120
+  przeciagniecie z mapy na panel:
+5705.5 HIT win=map3d sender=map3d pointerdown:550,120
+5881.8 HIT win=map3d sender=map3d pointerup:100,220
+fokus=PointerRoot/None
+== klawisz: fokus X na map3d, potem na panels
+6759.6 HIT win=map3d sender=map3d keydown:p
+fokus=PROBA-map3d
+7237.5 HIT win=panels sender=panels pointerdown:b 50,258
+7278.3 HIT win=panels sender=panels pointerup:b 50,258
+7591.4 HIT win=map3d sender=map3d keydown:v
+== synchronizacja (bez kompozytora, ksztalt)
+skok okna o 200 px, prob 40, bez dojscia 0
+  panel na miejscu [ms]: n=40 mediana=1.9 p95=4.7 max=5.3
+przesuwanie 90 krokow po 4 px, 1500 ms, odczytow 37603, bez znacznika 0, z rozjazdem 4%
+  rozjazd [px]: n=37603 mediana=0.0 p95=0.0 max=4.0
+  dojscie po ostatnim kroku [ms]: 1.5
+przesuwanie 60 krokow po 12 px, 1000 ms, odczytow 29601, bez znacznika 0, z rozjazdem 4%
+  rozjazd [px]: n=29601 mediana=0.0 p95=0.0 max=12.0
+  dojscie po ostatnim kroku [ms]: 0.8
+zmiana szerokosci o 160 px, prob 30, bez dojscia 0 (odstep 90)
+  prawa krawedz obrazu 3D [ms]: n=30 mediana=17.8 p95=32.4 max=33.2
+  prawy panel HTML [ms]: n=30 mediana=25.2 p95=32.4 max=33.2
+zmiana rozmiaru 60 krokow po 6 px, 1000 ms, odczytow 15723, z oboma znacznikami 10433, z rozjazdem panel-obraz 72%
+  panel wzgledem krawedzi obrazu 3D [px]: n=10433 mediana=6.0 p95=12.0 max=12.0
+  panel wzgledem krawedzi okna X11 [px]: n=10433 mediana=6.0 p95=12.0 max=18.0
+  dojscie po ostatnim kroku [ms]: 8.6
+== kolejnosc okien
+obce
+  obce okno na wierzchu: panel=00aa00 (00aa00 = zasloniety)
+  map3d podniesione: panel=cc0000 (cc0000 = panel pod obrazem 3D)
+  panels podniesione: panel=0a0d13
+== minimalizacja i ukrycie
+PROBA-panels x=100 y=80 w=900 h=600 depth=32 map=2 transient_for=map3d wmhints.input=0
+  map3d ukryte (hide): panel=0a0d13 (000000 = brak)
+PROBA-map3d x=100 y=80 w=900 h=600 depth=32 map=0 transient_for=brak wmhints.input=1
+PROBA-panels x=100 y=80 w=900 h=600 depth=32 map=2 transient_for=map3d wmhints.input=0
+36701.3 STATE map3d min=Ok(false) vis=Ok(true) pos=Ok(PhysicalPosition { x: 100, y: 80 }) size=Ok(PhysicalSize { width: 900, height: 600 }) scale=Ok(1.0); panels vis=Ok(true) pos=Ok(PhysicalPosition { x: 100, y: 80 }) size=Ok(PhysicalSize { width: 900, height: 600 })
+37301.5 STATE map3d min=Ok(false) vis=Ok(true) pos=Ok(PhysicalPosition { x: 100, y: 80 }) size=Ok(PhysicalSize { width: 900, height: 600 }) scale=Ok(1.0); panels vis=Ok(true) pos=Ok(PhysicalPosition { x: 100, y: 80 }) size=Ok(PhysicalSize { width: 900, height: 600 })
+37906.5 STATE map3d min=Ok(false) vis=Ok(false) pos=Ok(PhysicalPosition { x: 100, y: 80 }) size=Ok(PhysicalSize { width: 900, height: 600 }) scale=Ok(1.0); panels vis=Ok(true) pos=Ok(PhysicalPosition { x: 100, y: 80 }) size=Ok(PhysicalSize { width: 900, height: 600 })
+== obszar wejscia (tylko XShape input)
+  klik w przycisk panelu (150,338):
+2817.0 HIT win=panels sender=panels pointerdown:b 50,258
+2854.5 HIT win=panels sender=panels pointerup:b 50,258
+  klik poza panelem (650,200):
+3322.6 HIT win=map3d sender=map3d pointerdown:550,120
+3362.7 HIT win=map3d sender=map3d pointerup:550,120
+  kolko nad panelem i nad mapa:
+3832.3 HIT win=panels sender=panels wheel:DIV 100,180
+3894.3 HIT win=map3d sender=map3d wheel:550,120
+  przeciagniecie z mapy na panel:
+4363.8 HIT win=map3d sender=map3d pointerdown:550,120
+4529.1 HIT win=map3d sender=map3d pointerup:100,220
+fokus=PointerRoot/None
+== set_ignore_cursor_events(true)
+78.6 IGNORE Ok(())
+  klik w przycisk panelu (150,338):
+2815.3 HIT win=map3d sender=map3d pointerdown:50,258
+2855.2 HIT win=map3d sender=map3d pointerup:50,258
+  klik poza panelem (650,200):
+3324.0 HIT win=map3d sender=map3d pointerdown:550,120
+3365.0 HIT win=map3d sender=map3d pointerup:550,120
+  kolko nad panelem i nad mapa:
+3843.2 HIT win=map3d sender=map3d wheel:100,180
+3906.6 HIT win=map3d sender=map3d wheel:550,120
+  przeciagniecie z mapy na panel:
+4389.5 HIT win=map3d sender=map3d pointerdown:550,120
+4559.8 HIT win=map3d sender=map3d pointerup:100,220
+fokus=PointerRoot/None
+== GDK_SCALE=2 (okno 900x600 logicznie = 1800x1200, ekran 1300x760)
+1234.4 HIT win=map3d sender=map3d ready dpr=2
+1255.5 HIT win=panels sender=panels ready dpr=2
+PROBA-map3d x=200 y=160 w=1800 h=1200 depth=32 map=2 transient_for=brak wmhints.input=1
+PROBA-panels x=200 y=160 w=1800 h=1200 depth=32 map=2 transient_for=map3d wmhints.input=0
+##### Z KOMPOZYTOREM (wlasny kompozytor.c, bez menedzera okien)
+kompozytor gotowy
+== b3-kompozytor-alfa
+  3D=204 0 0 | przez przezroczysta czesc=cc0000 | panel=100d13 | bialy 50% nad 3D=e68080 | znacznik panelu=00ffff
+  3D=0 153 0 | przez przezroczysta czesc=009900 | panel=0a1213 | bialy 50% nad 3D=80cc80 | znacznik panelu=00ffff
+  3D=0 0 204 | przez przezroczysta czesc=0000cc | panel=0a0d19 | bialy 50% nad 3D=8080e6 | znacznik panelu=00ffff
+  klik w przycisk panelu (150,338):
+4343.9 HIT win=panels sender=panels pointerdown:b 50,258
+4382.4 HIT win=panels sender=panels pointerup:b 50,258
+  klik poza panelem (650,200):
+4849.0 HIT win=panels sender=panels pointerdown:BODY 550,120
+4889.0 HIT win=panels sender=panels pointerup:BODY 550,120
+  kolko nad panelem i nad mapa:
+5358.7 HIT win=panels sender=panels wheel:DIV 100,180
+5422.6 HIT win=panels sender=panels wheel:BODY 550,120
+  przeciagniecie z mapy na panel:
+5890.9 HIT win=panels sender=panels pointerdown:BODY 550,120
+6055.7 HIT win=panels sender=panels pointerup:DIV 100,220
+fokus=PointerRoot/None
+== b4-kompozytor-alfa-wejscie
+  3D=204 0 0 | przez przezroczysta czesc=cc0000 | panel=100d13 | bialy 50% nad 3D=e68080 | znacznik panelu=00ffff
+  3D=0 153 0 | przez przezroczysta czesc=009900 | panel=0a1213 | bialy 50% nad 3D=80cc80 | znacznik panelu=00ffff
+  3D=0 0 204 | przez przezroczysta czesc=0000cc | panel=0a0d19 | bialy 50% nad 3D=8080e6 | znacznik panelu=00ffff
+  klik w przycisk panelu (150,338):
+4345.5 HIT win=panels sender=panels pointerdown:b 50,258
+4383.5 HIT win=panels sender=panels pointerup:b 50,258
+  klik poza panelem (650,200):
+4861.7 HIT win=map3d sender=map3d pointerdown:550,120
+4901.2 HIT win=map3d sender=map3d pointerup:550,120
+  kolko nad panelem i nad mapa:
+5383.4 HIT win=panels sender=panels wheel:DIV 100,180
+5450.3 HIT win=map3d sender=map3d wheel:550,120
+  przeciagniecie z mapy na panel:
+5925.9 HIT win=map3d sender=map3d pointerdown:550,120
+6100.1 HIT win=map3d sender=map3d pointerup:100,220
+fokus=PointerRoot/None
+== synchronizacja (kompozytor, alfa)
+skok okna o 200 px, prob 40, bez dojscia 0
+  panel na miejscu [ms]: n=40 mediana=11.5 p95=38.7 max=41.5
+przesuwanie 90 krokow po 4 px, 1502 ms, odczytow 17972, bez znacznika 22, z rozjazdem 5%
+  rozjazd [px]: n=17950 mediana=0.0 p95=0.0 max=4.0
+  dojscie po ostatnim kroku [ms]: 0.5
+przesuwanie 60 krokow po 12 px, 1000 ms, odczytow 21346, bez znacznika 204, z rozjazdem 29%
+  rozjazd [px]: n=21142 mediana=0.0 p95=12.0 max=12.0
+  dojscie po ostatnim kroku [ms]: 0.6
+zmiana szerokosci o 160 px, prob 30, bez dojscia 0 (odstep 90)
+  prawa krawedz obrazu 3D [ms]: n=30 mediana=46.1 p95=56.7 max=57.4
+  prawy panel HTML [ms]: n=30 mediana=44.3 p95=53.3 max=55.5
+zmiana rozmiaru 60 krokow po 6 px, 1000 ms, odczytow 35008, z oboma znacznikami 4203, z rozjazdem panel-obraz 94%
+  panel wzgledem krawedzi obrazu 3D [px]: n=4203 mediana=12.0 p95=150.0 max=150.0
+  panel wzgledem krawedzi okna X11 [px]: n=4203 mediana=18.0 p95=156.0 max=156.0
+  dojscie po ostatnim kroku [ms]: 23.6
+30568.3 FRAMES 2444

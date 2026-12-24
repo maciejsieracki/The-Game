@@ -11,7 +11,8 @@
   "<div class=\"civ-build-unspent\" role=\"status\" data-ulepszenia-unspent>",
   "<select class=\"civ-build-auto-city\" data-ulepszenia-city>",
   "Włącz automatyzację budowy w Ustawieniach",
-  "infrastruktura"
+  "infrastruktura",
+  "surowce"
  ],
  "src/ui/cityPanel/k01a-fundament.ts": [
   "Brąz",
@@ -123,6 +124,7 @@
  ],
  "src/ui/cityPanel/k08a-fundament.ts": [
   "budowa",
+  "handel",
   "kultura",
   "praca",
   "rekrutacja",
@@ -161,6 +163,7 @@
   "Respekt = jak duża jest wasza Moc w porównaniu z tą nacją. 50 = równi. Wyżej = jesteś silniejszy.",
   "grecy",
   "inne",
+  "surowce",
   "technologie"
  ],
  "src/ui/diplomacyDealDisplay.ts": [
@@ -170,6 +173,7 @@
   "<option value=\"defensywny\">{}</option></select>",
   "defensywny",
   "granice",
+  "handel",
   "rozejm",
   "wasal"
  ],
@@ -185,6 +189,7 @@
   "Złoto",
   "defensywny",
   "granice",
+  "handel",
   "miasto",
   "praca",
   "rozejm",
@@ -207,6 +212,7 @@
   "miasto",
   "obyw",
   "praca",
+  "surowce",
   "wzrost"
  ],
  "src/ui/entityCards/buildingAdapter.ts": [
@@ -236,6 +242,7 @@
  "src/ui/hexContextTooltip.ts": [
   "drewno",
   "glina",
+  "handel",
   "kamien",
   "kamień",
   "morze",
@@ -246,6 +253,7 @@
  "src/ui/hud.ts": [
   "armia",
   "grecy",
+  "handel",
   "kultura",
   "miasta",
   "moc",
@@ -253,7 +261,8 @@
   "praca",
   "religia",
   "skarbiec",
-  "spichlerz"
+  "spichlerz",
+  "surowce"
  ],
  "src/ui/interHumanDiplomacyHud.ts": [
   "<option value=\"defensywny\"{}>{}</option>",

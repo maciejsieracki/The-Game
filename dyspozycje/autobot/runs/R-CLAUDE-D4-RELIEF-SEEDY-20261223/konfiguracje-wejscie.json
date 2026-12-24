@@ -1,0 +1,532 @@
+[
+ {
+  "name": "malenki-wyspy-555001-l40-relief-high",
+  "size": "Malenki",
+  "typ": "wyspy",
+  "seed": 555001,
+  "land": 40,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "standardowy-wyspy-1-l20",
+  "size": "Standardowy",
+  "typ": "wyspy",
+  "seed": 1,
+  "land": 20,
+  "density": {}
+ },
+ {
+  "name": "malenki-wyspy-42-l30",
+  "size": "Malenki",
+  "typ": "wyspy",
+  "seed": 42,
+  "land": 30,
+  "density": {}
+ },
+ {
+  "name": "maly-wyspy-808-l30",
+  "size": "Mały",
+  "typ": "wyspy",
+  "seed": 808,
+  "land": 30,
+  "density": {}
+ },
+ {
+  "name": "maly-ziemia-4242-l30",
+  "size": "Mały",
+  "typ": "ziemia",
+  "seed": 4242,
+  "land": 30,
+  "density": {}
+ },
+ {
+  "name": "standardowy-kontynenty-1234-l30",
+  "size": "Standardowy",
+  "typ": "kontynenty",
+  "seed": 1234,
+  "land": 30,
+  "density": {}
+ },
+ {
+  "name": "sweep-malenki-kontynenty-1000-l20-rlow",
+  "size": "Malenki",
+  "typ": "kontynenty",
+  "seed": 1000,
+  "land": 20,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-malenki-pangea-1137-l30-rmedium",
+  "size": "Malenki",
+  "typ": "pangea",
+  "seed": 1137,
+  "land": 30,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-malenki-wyspy-1274-l40-rhigh",
+  "size": "Malenki",
+  "typ": "wyspy",
+  "seed": 1274,
+  "land": 40,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-malenki-ziemia-1411-l60-rlow",
+  "size": "Malenki",
+  "typ": "ziemia",
+  "seed": 1411,
+  "land": 60,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-malenki-kontynenty-1548-l80-rmedium",
+  "size": "Malenki",
+  "typ": "kontynenty",
+  "seed": 1548,
+  "land": 80,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-malenki-pangea-1685-l20-rhigh",
+  "size": "Malenki",
+  "typ": "pangea",
+  "seed": 1685,
+  "land": 20,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-malenki-wyspy-1822-l30-rlow",
+  "size": "Malenki",
+  "typ": "wyspy",
+  "seed": 1822,
+  "land": 30,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-malenki-ziemia-1959-l40-rmedium",
+  "size": "Malenki",
+  "typ": "ziemia",
+  "seed": 1959,
+  "land": 40,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-malenki-kontynenty-2096-l60-rhigh",
+  "size": "Malenki",
+  "typ": "kontynenty",
+  "seed": 2096,
+  "land": 60,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-malenki-pangea-2233-l80-rlow",
+  "size": "Malenki",
+  "typ": "pangea",
+  "seed": 2233,
+  "land": 80,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-malenki-wyspy-2370-l20-rmedium",
+  "size": "Malenki",
+  "typ": "wyspy",
+  "seed": 2370,
+  "land": 20,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-malenki-ziemia-2507-l30-rhigh",
+  "size": "Malenki",
+  "typ": "ziemia",
+  "seed": 2507,
+  "land": 30,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-malenki-kontynenty-2644-l40-rlow",
+  "size": "Malenki",
+  "typ": "kontynenty",
+  "seed": 2644,
+  "land": 40,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-malenki-pangea-2781-l60-rmedium",
+  "size": "Malenki",
+  "typ": "pangea",
+  "seed": 2781,
+  "land": 60,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-malenki-wyspy-2918-l80-rhigh",
+  "size": "Malenki",
+  "typ": "wyspy",
+  "seed": 2918,
+  "land": 80,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-malenki-ziemia-3055-l20-rlow",
+  "size": "Malenki",
+  "typ": "ziemia",
+  "seed": 3055,
+  "land": 20,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-malenki-kontynenty-3192-l30-rmedium",
+  "size": "Malenki",
+  "typ": "kontynenty",
+  "seed": 3192,
+  "land": 30,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-malenki-pangea-3329-l40-rhigh",
+  "size": "Malenki",
+  "typ": "pangea",
+  "seed": 3329,
+  "land": 40,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-malenki-wyspy-3466-l60-rlow",
+  "size": "Malenki",
+  "typ": "wyspy",
+  "seed": 3466,
+  "land": 60,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-malenki-ziemia-3603-l80-rmedium",
+  "size": "Malenki",
+  "typ": "ziemia",
+  "seed": 3603,
+  "land": 80,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-malenki-kontynenty-3740-l20-rhigh",
+  "size": "Malenki",
+  "typ": "kontynenty",
+  "seed": 3740,
+  "land": 20,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-malenki-pangea-3877-l30-rlow",
+  "size": "Malenki",
+  "typ": "pangea",
+  "seed": 3877,
+  "land": 30,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-malenki-wyspy-4014-l40-rmedium",
+  "size": "Malenki",
+  "typ": "wyspy",
+  "seed": 4014,
+  "land": 40,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-malenki-ziemia-4151-l60-rhigh",
+  "size": "Malenki",
+  "typ": "ziemia",
+  "seed": 4151,
+  "land": 60,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-maly-kontynenty-5000-l20-rlow",
+  "size": "Mały",
+  "typ": "kontynenty",
+  "seed": 5000,
+  "land": 20,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-maly-pangea-5211-l30-rmedium",
+  "size": "Mały",
+  "typ": "pangea",
+  "seed": 5211,
+  "land": 30,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-maly-wyspy-5422-l40-rhigh",
+  "size": "Mały",
+  "typ": "wyspy",
+  "seed": 5422,
+  "land": 40,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-maly-ziemia-5633-l60-rlow",
+  "size": "Mały",
+  "typ": "ziemia",
+  "seed": 5633,
+  "land": 60,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-maly-kontynenty-5844-l80-rmedium",
+  "size": "Mały",
+  "typ": "kontynenty",
+  "seed": 5844,
+  "land": 80,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-maly-pangea-6055-l20-rhigh",
+  "size": "Mały",
+  "typ": "pangea",
+  "seed": 6055,
+  "land": 20,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-maly-wyspy-6266-l30-rlow",
+  "size": "Mały",
+  "typ": "wyspy",
+  "seed": 6266,
+  "land": 30,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-maly-ziemia-6477-l40-rmedium",
+  "size": "Mały",
+  "typ": "ziemia",
+  "seed": 6477,
+  "land": 40,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-maly-kontynenty-6688-l60-rhigh",
+  "size": "Mały",
+  "typ": "kontynenty",
+  "seed": 6688,
+  "land": 60,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-maly-pangea-6899-l80-rlow",
+  "size": "Mały",
+  "typ": "pangea",
+  "seed": 6899,
+  "land": 80,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-maly-wyspy-7110-l20-rmedium",
+  "size": "Mały",
+  "typ": "wyspy",
+  "seed": 7110,
+  "land": 20,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-maly-ziemia-7321-l30-rhigh",
+  "size": "Mały",
+  "typ": "ziemia",
+  "seed": 7321,
+  "land": 30,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-maly-kontynenty-7532-l40-rlow",
+  "size": "Mały",
+  "typ": "kontynenty",
+  "seed": 7532,
+  "land": 40,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-maly-pangea-7743-l60-rmedium",
+  "size": "Mały",
+  "typ": "pangea",
+  "seed": 7743,
+  "land": 60,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-maly-wyspy-7954-l80-rhigh",
+  "size": "Mały",
+  "typ": "wyspy",
+  "seed": 7954,
+  "land": 80,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-maly-ziemia-8165-l20-rlow",
+  "size": "Mały",
+  "typ": "ziemia",
+  "seed": 8165,
+  "land": 20,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-maly-kontynenty-8376-l30-rmedium",
+  "size": "Mały",
+  "typ": "kontynenty",
+  "seed": 8376,
+  "land": 30,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-maly-pangea-8587-l40-rhigh",
+  "size": "Mały",
+  "typ": "pangea",
+  "seed": 8587,
+  "land": 40,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-maly-wyspy-8798-l60-rlow",
+  "size": "Mały",
+  "typ": "wyspy",
+  "seed": 8798,
+  "land": 60,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-maly-ziemia-9009-l80-rmedium",
+  "size": "Mały",
+  "typ": "ziemia",
+  "seed": 9009,
+  "land": 80,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-maly-kontynenty-9220-l20-rhigh",
+  "size": "Mały",
+  "typ": "kontynenty",
+  "seed": 9220,
+  "land": 20,
+  "density": {
+   "relief": "high"
+  }
+ },
+ {
+  "name": "sweep-maly-pangea-9431-l30-rlow",
+  "size": "Mały",
+  "typ": "pangea",
+  "seed": 9431,
+  "land": 30,
+  "density": {
+   "relief": "low"
+  }
+ },
+ {
+  "name": "sweep-maly-wyspy-9642-l40-rmedium",
+  "size": "Mały",
+  "typ": "wyspy",
+  "seed": 9642,
+  "land": 40,
+  "density": {
+   "relief": "medium"
+  }
+ },
+ {
+  "name": "sweep-maly-ziemia-9853-l60-rhigh",
+  "size": "Mały",
+  "typ": "ziemia",
+  "seed": 9853,
+  "land": 60,
+  "density": {
+   "relief": "high"
+  }
+ }
+]

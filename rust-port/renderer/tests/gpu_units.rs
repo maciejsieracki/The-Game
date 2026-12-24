@@ -428,6 +428,7 @@ fn owner_tints(web: &Objects, alt: &Objects) -> Vec<(Tint, usize)> {
                 f64::from(metalness),
                 f64::from(roughness),
             )),
+            Shading::EmissiveMap => panic!("{}: a token sign, not a model", x.label),
         };
         let Some(model) = model else {
             let s = c.map(|v| linear_to_srgb(v).clamp(0.0, 1.0) * 255.0);

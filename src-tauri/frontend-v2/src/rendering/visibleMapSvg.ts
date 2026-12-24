@@ -20,7 +20,7 @@ export function renderVisibleMapSvg(
   const svg = doc.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', projection.viewBox);
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `Mapa ${meta.width} × ${meta.height}, sessionGeneration ${meta.sessionGeneration}`);
+  svg.setAttribute('aria-label', `Mapa ${meta.width} × ${meta.height}, generacja sesji ${meta.sessionGeneration}`);
   svg.style.cssText = 'display:block;width:100%;max-height:55vh;';
   // Jedna ścieżka na teren (nie `<polygon>` na heks): DOM rzędu kilku węzłów także dla 80k+ kafli.
   svg.setAttribute('data-tile-count', String(projection.groups.reduce((sum, group) => sum + group.count, 0)));

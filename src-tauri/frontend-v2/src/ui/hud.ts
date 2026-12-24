@@ -1123,7 +1123,7 @@ function spichlerzChipTitle(s: HudState): string {
   }
   if (s.uchwalaSolAktywna) {
     const n = s.uchwalaSolSpichlerzIICount ?? 1;
-    title += ` · ${tx('hd-uchwala-solanka-zapasowa')}" ${tx('hd-spichlerz-krolewski-sol-armia')}`
+    title += ` · ${tx('hd-uchwala-solanka-zapasowa')} ${tx('hd-spichlerz-krolewski-sol-armia')}`
       + (n > 1 ? ` · ${n}${tx('hd-spichlerz-krolewski')}` : '');
   }
   return `${title} · ${tx('hd-kliknij-po-szczegoly')}`;

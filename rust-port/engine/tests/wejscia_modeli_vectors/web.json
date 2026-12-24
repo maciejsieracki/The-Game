@@ -1,0 +1,1191 @@
+{
+ "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+ "level": [
+  {
+   "population": 0,
+   "level": 1
+  },
+  {
+   "population": 1,
+   "level": 1
+  },
+  {
+   "population": 2,
+   "level": 2
+  },
+  {
+   "population": 3,
+   "level": 3
+  },
+  {
+   "population": 5,
+   "level": 5
+  },
+  {
+   "population": 9,
+   "level": 9
+  },
+  {
+   "population": 10,
+   "level": 10
+  },
+  {
+   "population": 11,
+   "level": 10
+  },
+  {
+   "population": 12,
+   "level": 10
+  },
+  {
+   "population": 25,
+   "level": 10
+  },
+  {
+   "population": 40,
+   "level": 10
+  }
+ ],
+ "walls": [
+  {
+   "built": [],
+   "wallKind": "none"
+  },
+  {
+   "built": [
+    "spichlerz"
+   ],
+   "wallKind": "none"
+  },
+  {
+   "built": [
+    "palisada"
+   ],
+   "wallKind": "palisada"
+  },
+  {
+   "built": [
+    "mury"
+   ],
+   "wallKind": "stone"
+  },
+  {
+   "built": [
+    "mury_kamienne"
+   ],
+   "wallKind": "stone"
+  },
+  {
+   "built": [
+    "fort"
+   ],
+   "wallKind": "stone"
+  },
+  {
+   "built": [
+    "palisada",
+    "mury"
+   ],
+   "wallKind": "stone"
+  },
+  {
+   "built": [
+    "mury",
+    "palisada"
+   ],
+   "wallKind": "stone"
+  },
+  {
+   "built": [
+    "palisada",
+    "fort"
+   ],
+   "wallKind": "stone"
+  },
+  {
+   "built": [
+    "spichlerz",
+    "palisada",
+    "koszary"
+   ],
+   "wallKind": "palisada"
+  }
+ ],
+ "eras": [
+  {
+   "epochId": "kamien",
+   "human": 1,
+   "ai": 1
+  },
+  {
+   "epochId": "braz",
+   "human": 2,
+   "ai": 2
+  },
+  {
+   "epochId": "zelazo",
+   "human": 3,
+   "ai": 3
+  }
+ ],
+ "civilizations": [
+  {
+   "ikonaId": "grecy",
+   "bronzeCiv": "grecja",
+   "color": 1989288
+  },
+  {
+   "ikonaId": "rzymianie",
+   "bronzeCiv": "rzym",
+   "color": 9116186
+  },
+  {
+   "ikonaId": "chinczycy",
+   "bronzeCiv": "chiny",
+   "color": 12852794
+  },
+  {
+   "ikonaId": "inkowie",
+   "bronzeCiv": "inka",
+   "color": 13934615
+  },
+  {
+   "ikonaId": "zulusi",
+   "bronzeCiv": "zulu",
+   "color": 13166648
+  },
+  {
+   "ikonaId": "egipt",
+   "bronzeCiv": "egipt",
+   "color": 15254855
+  },
+  {
+   "ikonaId": "sumer",
+   "bronzeCiv": "sumer",
+   "color": 7029286
+  },
+  {
+   "ikonaId": "celtowie",
+   "bronzeCiv": "celtowie",
+   "color": 4025141
+  },
+  {
+   "ikonaId": "germanie",
+   "bronzeCiv": "germanie",
+   "color": 4871528
+  },
+  {
+   "ikonaId": "harappa",
+   "bronzeCiv": "sumer",
+   "color": 13007694
+  },
+  {
+   "ikonaId": "hetyci",
+   "bronzeCiv": "hetyci",
+   "color": 8080266
+  },
+  {
+   "ikonaId": "slowianie",
+   "bronzeCiv": "germanie",
+   "color": 12071474
+  },
+  {
+   "ikonaId": "babilonia",
+   "bronzeCiv": "sumer",
+   "color": 2842506
+  },
+  {
+   "ikonaId": "asyria",
+   "bronzeCiv": "sumer",
+   "color": 6045747
+  },
+  {
+   "ikonaId": "fenicjanie",
+   "bronzeCiv": "hetyci",
+   "color": 10167093
+  }
+ ],
+ "cityState": [
+  {
+   "simplified": false,
+   "typCopy": false,
+   "clusterCapital": false,
+   "sameCiv": false,
+   "isCityState": false
+  },
+  {
+   "simplified": false,
+   "typCopy": false,
+   "clusterCapital": false,
+   "sameCiv": true,
+   "isCityState": true
+  },
+  {
+   "simplified": false,
+   "typCopy": false,
+   "clusterCapital": true,
+   "sameCiv": false,
+   "isCityState": false
+  },
+  {
+   "simplified": false,
+   "typCopy": false,
+   "clusterCapital": true,
+   "sameCiv": true,
+   "isCityState": false
+  },
+  {
+   "simplified": false,
+   "typCopy": true,
+   "clusterCapital": false,
+   "sameCiv": false,
+   "isCityState": true
+  },
+  {
+   "simplified": false,
+   "typCopy": true,
+   "clusterCapital": false,
+   "sameCiv": true,
+   "isCityState": true
+  },
+  {
+   "simplified": false,
+   "typCopy": true,
+   "clusterCapital": true,
+   "sameCiv": false,
+   "isCityState": true
+  },
+  {
+   "simplified": false,
+   "typCopy": true,
+   "clusterCapital": true,
+   "sameCiv": true,
+   "isCityState": true
+  },
+  {
+   "simplified": true,
+   "typCopy": false,
+   "clusterCapital": false,
+   "sameCiv": false,
+   "isCityState": true
+  },
+  {
+   "simplified": true,
+   "typCopy": false,
+   "clusterCapital": false,
+   "sameCiv": true,
+   "isCityState": true
+  },
+  {
+   "simplified": true,
+   "typCopy": false,
+   "clusterCapital": true,
+   "sameCiv": false,
+   "isCityState": true
+  },
+  {
+   "simplified": true,
+   "typCopy": false,
+   "clusterCapital": true,
+   "sameCiv": true,
+   "isCityState": true
+  },
+  {
+   "simplified": true,
+   "typCopy": true,
+   "clusterCapital": false,
+   "sameCiv": false,
+   "isCityState": true
+  },
+  {
+   "simplified": true,
+   "typCopy": true,
+   "clusterCapital": false,
+   "sameCiv": true,
+   "isCityState": true
+  },
+  {
+   "simplified": true,
+   "typCopy": true,
+   "clusterCapital": true,
+   "sameCiv": false,
+   "isCityState": true
+  },
+  {
+   "simplified": true,
+   "typCopy": true,
+   "clusterCapital": true,
+   "sameCiv": true,
+   "isCityState": true
+  }
+ ],
+ "unitTypes": [
+  {
+   "typeId": "Wojownik",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Procarz",
+   "category": "procarz"
+  },
+  {
+   "typeId": "Oszczepnik",
+   "category": "oszczepnik"
+  },
+  {
+   "typeId": "Łucznik",
+   "category": "lucznik"
+  },
+  {
+   "typeId": "Zwiadowca",
+   "category": "zwiadowca"
+  },
+  {
+   "typeId": "Włócznik",
+   "category": "wlocznik"
+  },
+  {
+   "typeId": "Wojownik z mieczem i tarczą",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Rydwan (woły)",
+   "category": "rydwan"
+  },
+  {
+   "typeId": "Konnica",
+   "category": "konnica"
+  },
+  {
+   "typeId": "Galera",
+   "category": "galera"
+  },
+  {
+   "typeId": "Falanga",
+   "category": "falanga"
+  },
+  {
+   "typeId": "Hieros Lochos (Święty Zastęp)",
+   "category": "super"
+  },
+  {
+   "typeId": "Hastati",
+   "category": "legionista"
+  },
+  {
+   "typeId": "Triari",
+   "category": "super"
+  },
+  {
+   "typeId": "Jeździec chiński",
+   "category": "konnica"
+  },
+  {
+   "typeId": "Hu Ben Wei (Gwardia Tygrysa)",
+   "category": "super"
+  },
+  {
+   "typeId": "Impi",
+   "category": "wlocznik"
+  },
+  {
+   "typeId": "Oszczepnik Zulu (Izijula)",
+   "category": "oszczepnik"
+  },
+  {
+   "typeId": "uThulwana (Białe Tarcze)",
+   "category": "super"
+  },
+  {
+   "typeId": "Wojownik z maczugą (Chaska)",
+   "category": "maczuga"
+  },
+  {
+   "typeId": "Wojownik z toporem",
+   "category": "topor"
+  },
+  {
+   "typeId": "Procarz (Huaracoc)",
+   "category": "procarz"
+  },
+  {
+   "typeId": "Oszczepnik (Estólica)",
+   "category": "oszczepnik"
+  },
+  {
+   "typeId": "Królewska Gwardia",
+   "category": "super"
+  },
+  {
+   "typeId": "Rydwan konny",
+   "category": "rydwan"
+  },
+  {
+   "typeId": "Łucznik egipski",
+   "category": "lucznik"
+  },
+  {
+   "typeId": "Rydwan egipski",
+   "category": "rydwan"
+  },
+  {
+   "typeId": "Wojownik z khopesh",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Medżaj (Gwardia Faraona)",
+   "category": "super"
+  },
+  {
+   "typeId": "Łucznik nubijski",
+   "category": "lucznik"
+  },
+  {
+   "typeId": "Łucznik sumeryjski",
+   "category": "lucznik"
+  },
+  {
+   "typeId": "Rydwan sumeryjski",
+   "category": "rydwan"
+  },
+  {
+   "typeId": "Włócznik sumeryjski",
+   "category": "wlocznik"
+  },
+  {
+   "typeId": "Gwardia Królewska Sumeru",
+   "category": "super"
+  },
+  {
+   "typeId": "Wojownik mykeński",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Rydwan mykeński",
+   "category": "rydwan"
+  },
+  {
+   "typeId": "Wojownik Sherden",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Halabardnik Shang",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Rydwan Shang",
+   "category": "rydwan"
+  },
+  {
+   "typeId": "Łucznik akadyjski",
+   "category": "lucznik"
+  },
+  {
+   "typeId": "Gaesatae",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Soldurii",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Rydwan celtycki",
+   "category": "rydwan"
+  },
+  {
+   "typeId": "Wojownik germański",
+   "category": "super"
+  },
+  {
+   "typeId": "Berserker germański",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Taran",
+   "category": "obleznicza"
+  },
+  {
+   "typeId": "Taran okuty",
+   "category": "obleznicza"
+  },
+  {
+   "typeId": "Katapulta",
+   "category": "obleznicza"
+  },
+  {
+   "typeId": "Wieża oblężnicza",
+   "category": "obleznicza"
+  },
+  {
+   "typeId": "Wojownik tyrreński",
+   "category": "topor"
+  },
+  {
+   "typeId": "Wojownik szekelesz",
+   "category": "wlocznik"
+  },
+  {
+   "typeId": "Konnica lancowa asyryjska",
+   "category": "konnica"
+  },
+  {
+   "typeId": "Konnica łucznicza asyryjska",
+   "category": "konnica"
+  },
+  {
+   "typeId": "Łucznik asyryjski",
+   "category": "lucznik"
+  },
+  {
+   "typeId": "Drużynnik",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Jeździec z oszczepami",
+   "category": "konnica"
+  },
+  {
+   "typeId": "Strażnik bram Harappy",
+   "category": "wlocznik"
+  },
+  {
+   "typeId": "Piechota induska",
+   "category": "wlocznik"
+  },
+  {
+   "typeId": "Garnizon Harappy",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Rydwan Kapadokijski",
+   "category": "rydwan"
+  },
+  {
+   "typeId": "Piechota hetycka",
+   "category": "wlocznik"
+  },
+  {
+   "typeId": "Gwardia hetycka",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Gwardia Ishtar",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Wojownik babiloński",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Piechota neobabilońska",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Tyrski miecznik",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Wojownik fenicki",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Gwardia Tyreńska",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Thorakites",
+   "category": "wlocznik"
+  },
+  {
+   "typeId": "Evocati",
+   "category": "super"
+  },
+  {
+   "typeId": "iButho z iklwa",
+   "category": "wlocznik"
+  },
+  {
+   "typeId": "Gwardzista z champi",
+   "category": "maczuga"
+  },
+  {
+   "typeId": "Wojownik z żelaznym khopesh",
+   "category": "miecznik"
+  },
+  {
+   "typeId": "Mur tarcz (Sargonid)",
+   "category": "wlocznik"
+  },
+  {
+   "typeId": "Miecznik galijski",
+   "category": "miecznik"
+  }
+ ],
+ "road": {
+  "width": 16,
+  "height": 10,
+  "layers": [
+   [
+    13,
+    1,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    3,
+    3,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    4,
+    3,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    4,
+    2,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    3,
+    2,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    2,
+    3,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    2,
+    4,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    3,
+    4,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    8,
+    2,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    9,
+    2,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    8,
+    3,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    8,
+    1,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    6,
+    7,
+    "farma",
+    [
+     "farma",
+     "droga"
+    ]
+   ],
+   [
+    7,
+    7,
+    "droga_brukowana",
+    [
+     "droga_brukowana"
+    ]
+   ],
+   [
+    8,
+    7,
+    "droga",
+    null
+   ],
+   [
+    9,
+    7,
+    "farma",
+    [
+     "farma"
+    ]
+   ],
+   [
+    10,
+    7,
+    "droga",
+    []
+   ],
+   [
+    0,
+    0,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    0,
+    1,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    15,
+    9,
+    "droga",
+    [
+     "droga"
+    ]
+   ],
+   [
+    15,
+    8,
+    "droga",
+    [
+     "droga"
+    ]
+   ]
+  ],
+  "mask": [
+   32,
+   24,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   32,
+   16,
+   0,
+   0,
+   0,
+   32,
+   16,
+   0,
+   4,
+   8,
+   0,
+   32,
+   48,
+   16,
+   0,
+   1,
+   32,
+   56,
+   16,
+   0,
+   1,
+   0,
+   8,
+   0,
+   4,
+   0,
+   33,
+   49,
+   56,
+   24,
+   0,
+   3,
+   37,
+   24,
+   8,
+   0,
+   2,
+   4,
+   0,
+   0,
+   0,
+   1,
+   35,
+   63,
+   28,
+   8,
+   0,
+   3,
+   6,
+   12,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   7,
+   14,
+   12,
+   0,
+   0,
+   2,
+   4,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   6,
+   4,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   32,
+   48,
+   48,
+   16,
+   32,
+   16,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   9,
+   8,
+   9,
+   0,
+   8,
+   0,
+   0,
+   0,
+   32,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   6,
+   6,
+   4,
+   2,
+   4,
+   0,
+   0,
+   0,
+   1,
+   32,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   3,
+   4
+  ],
+  "roads": [
+   {
+    "q": 13,
+    "r": 1,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 0,
+    "node": false,
+    "lone": true
+   },
+   {
+    "q": 3,
+    "r": 3,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 6,
+    "node": true,
+    "lone": false
+   },
+   {
+    "q": 4,
+    "r": 3,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 3,
+    "node": true,
+    "lone": false
+   },
+   {
+    "q": 4,
+    "r": 2,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 3,
+    "node": true,
+    "lone": false
+   },
+   {
+    "q": 3,
+    "r": 2,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 3,
+    "node": true,
+    "lone": false
+   },
+   {
+    "q": 2,
+    "r": 3,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 3,
+    "node": true,
+    "lone": false
+   },
+   {
+    "q": 2,
+    "r": 4,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 3,
+    "node": true,
+    "lone": false
+   },
+   {
+    "q": 3,
+    "r": 4,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 3,
+    "node": true,
+    "lone": false
+   },
+   {
+    "q": 8,
+    "r": 2,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 3,
+    "node": true,
+    "lone": false
+   },
+   {
+    "q": 9,
+    "r": 2,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 2,
+    "node": false,
+    "lone": false
+   },
+   {
+    "q": 8,
+    "r": 3,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 2,
+    "node": false,
+    "lone": false
+   },
+   {
+    "q": 8,
+    "r": 1,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 1,
+    "node": false,
+    "lone": false
+   },
+   {
+    "q": 6,
+    "r": 7,
+    "keys": [
+     "farma",
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 1,
+    "node": false,
+    "lone": false
+   },
+   {
+    "q": 7,
+    "r": 7,
+    "keys": [
+     "droga_brukowana"
+    ],
+    "hasRoad": true,
+    "arms": 2,
+    "node": false,
+    "lone": false
+   },
+   {
+    "q": 8,
+    "r": 7,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 1,
+    "node": false,
+    "lone": false
+   },
+   {
+    "q": 9,
+    "r": 7,
+    "keys": [
+     "farma"
+    ],
+    "hasRoad": false,
+    "arms": 2,
+    "node": false,
+    "lone": false
+   },
+   {
+    "q": 10,
+    "r": 7,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 0,
+    "node": false,
+    "lone": true
+   },
+   {
+    "q": 0,
+    "r": 0,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 1,
+    "node": false,
+    "lone": false
+   },
+   {
+    "q": 0,
+    "r": 1,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 1,
+    "node": false,
+    "lone": false
+   },
+   {
+    "q": 15,
+    "r": 9,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 1,
+    "node": false,
+    "lone": false
+   },
+   {
+    "q": 15,
+    "r": 8,
+    "keys": [
+     "droga"
+    ],
+    "hasRoad": true,
+    "arms": 1,
+    "node": false,
+    "lone": false
+   }
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "pin": "07d2fbd72f758705f8e1d59cc4968027ffbafe75",
+ "cases": [
+  {
+   "name": "sweep-malenki-kontynenty-1548-l80-rmedium",
+   "typ": "kontynenty",
+   "seed": 1548,
+   "width": 76,
+   "height": 52,
+   "genOpts": {
+    "worldDensity": {
+     "resources": "medium",
+     "rivers": "medium",
+     "desert": "medium",
+     "forest": "medium",
+     "relief": "medium"
+    },
+    "mapSizeMenuLabel": "Malenki",
+    "landFraction": 0.8,
+    "difficulty": "normal",
+    "civTypesCount": 3,
+    "cityStatesCount": 4,
+    "villageRewardsEnabled": true
+   },
+   "full": "f6cdbe2c4c2a0cb9",
+   "parts": {
+    "keys": "74602b36ea6cd75d",
+    "terrain": "873bdba49dc320ab",
+    "overlay": "a201f5f4ee24fe14",
+    "rivers": "b35eeae13fa8b3d4",
+    "deposits": "a05a8220edbf79fc",
+    "villages": "eacbe007140c423b",
+    "riverPaths": "4401e88447128c46",
+    "starts": "8792fa89a86b2080",
+    "randCalls": "2b877ace67520574"
+   },
+   "randCalls": 11057450
+  }
+ ]
+}

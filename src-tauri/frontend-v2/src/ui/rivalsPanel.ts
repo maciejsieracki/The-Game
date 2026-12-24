@@ -6,12 +6,16 @@
  * proporczyka = `kolorHex` cywilizacji z katalogu (`diploUiSkin.ts`). Rust oddaje to w DTO:
  * `startPlan.aiOwners` (ownerId, civId, displayName), `startPlan.simplifiedDiplomacyOwners`,
  * `startPlan.pendingSameTypeRivalOwnerIds` oraz `cities[]` (ownerId, name, position).
- * Etykiety właścicieli (`state.ownerLabels`, = web `ownerDiploLabel` `main.ts:10500`, np.
- * „Sparta · Grecy · miasto-państwo”) liczy silnik; front używa `label` 1:1, bez doklejania sufiksu.
+ * Owner labels (`state.ownerLabels`, = web `ownerDiploLabel` `main.ts:10500`, e.g.
+ * „Sparta · Grecy · miasto-państwo”) are built by the engine. The front uses `label` 1:1 with no suffix appended,
+ * except that the civilization part and the city-state suffix go through `localizeOwnerLabel` (round 4, Q2 of
+ * R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224): data names (`data-civ-name-*`) and key `data-city-state`. City names and unknown parts stay.
  * Moduł jest wyłącznie widokiem: nic nie liczy poza grupowaniem miast po właścicielu.
  * Texts are `rivals-*` keys of `locales/<lang>/session.ftl` through the injected `t()`; names and labels come from Rust.
  */
 import type { Translate } from './hexTileYieldSection.ts';
+import type { TryTranslate } from './dataText.ts';
+import { cityStateDisplay, civNameDisplay } from './engineTextKeys.ts';
 import { safeKolorHex } from './kolorHex.ts';
 
 export interface RivalsState {
@@ -41,6 +45,35 @@ export interface OwnerLabel {
 }
 
 const MAX_LABEL_LENGTH = 120;
+/** Separator between the parts of an engine-built label (display-names-params.json `separator`: U+00B7 with spaces). */
+const LABEL_SEPARATOR = ' \u00b7 ';
+/** City-state suffix in an engine label (display-names-params.json `etykieta_miasto_panstwo`, PL value). */
+const CITY_STATE_SUFFIX_PL = 'miasto-państwo';
+/** No data translation: engine values are shown unchanged (the default when no tryT is passed). */
+const NO_DATA_TRANSLATION: TryTranslate = () => undefined;
+
+/**
+ * Owner label in the UI language (round 4, Q2). The engine's parts are split on LABEL_SEPARATOR: a civilization part
+ * is translated with civNameDisplay (same key as the wizard); the last part, when it is the city-state suffix and
+ * `isCityState` is set, goes through cityStateDisplay (key `data-city-state`). The owner's city names (`cityNames`) and any
+ * unknown part stay unchanged. Part order and case are kept; in PL there are no such keys, so the result equals the engine label.
+ */
+export function localizeOwnerLabel(
+  label: string,
+  isCityState: boolean,
+  cityNames: ReadonlyArray<string>,
+  tryT: TryTranslate,
+): string {
+  const parts = label.split(LABEL_SEPARATOR);
+  const last = parts.length - 1;
+  return parts
+    .map((part, index) => {
+      if (cityNames.includes(part)) return part;
+      if (isCityState && index > 0 && index === last && part === CITY_STATE_SUFFIX_PL) return cityStateDisplay(tryT, part);
+      return civNameDisplay(tryT, part);
+    })
+    .join(LABEL_SEPARATOR);
+}
 
 /** Runtime validation of `state.ownerLabels`: drops malformed entries, first entry per owner wins. */
 export function ownerLabelsFromState(raw: unknown): Map<number, OwnerLabel> {
@@ -82,7 +115,12 @@ function ownerIds(values: ReadonlyArray<unknown> | null | undefined): number[] {
 }
 
 /** Wiersze rywali: rejestr AI + miasta-państwa, bez duplikatów, w kolejności rejestru. */
-export function buildRivalRows(state: RivalsState | null | undefined, colors: ReadonlyMap<string, string>, t: Translate): RivalRow[] {
+export function buildRivalRows(
+  state: RivalsState | null | undefined,
+  colors: ReadonlyMap<string, string>,
+  t: Translate,
+  tryT: TryTranslate = NO_DATA_TRANSLATION,
+): RivalRow[] {
   const plan = state?.startPlan;
   if (!plan) return [];
   const labels = ownerLabelsFromState(state?.ownerLabels);
@@ -108,7 +146,9 @@ export function buildRivalRows(state: RivalsState | null | undefined, colors: Re
   for (const entry of plan.aiOwners ?? []) {
     if (typeof entry.ownerId !== 'number' || !Number.isInteger(entry.ownerId)) continue;
     const civId = typeof entry.civId === 'string' && entry.civId ? entry.civId : null;
-    const name = typeof entry.displayName === 'string' && entry.displayName ? entry.displayName : (civId ?? t('rivals-player-fallback', { id: String(entry.ownerId) }));
+    const name = typeof entry.displayName === 'string' && entry.displayName
+      ? localizeOwnerLabel(entry.displayName, false, [], tryT)
+      : (civId ?? t('rivals-player-fallback', { id: String(entry.ownerId) }));
     ensure(entry.ownerId, name, civId);
   }
   for (const ownerId of cityStates) ensure(ownerId, t('rivals-city-state-fallback', { id: String(ownerId) }), null);
@@ -117,7 +157,11 @@ export function buildRivalRows(state: RivalsState | null | undefined, colors: Re
     const row = rows.get(city.ownerId);
     if (row && typeof city.name === 'string' && city.name) row.cityNames.push(city.name);
   }
-  return [...rows.values()];
+  // Engine labels are translated here, after the city names are known, so a city name is never translated.
+  return [...rows.values()].map((row) => {
+    const labelled = labels.get(row.ownerId);
+    return labelled ? { ...row, name: localizeOwnerLabel(labelled.label, labelled.isCityState, row.cityNames, tryT) } : row;
+  });
 }
 
 /** Sekcja z listą rywali; `null`, gdy sesja nie ma żadnych rywali. */
@@ -126,8 +170,9 @@ export function renderRivalsPanel(
   state: RivalsState | null | undefined,
   colors: ReadonlyMap<string, string>,
   t: Translate,
+  tryT: TryTranslate = NO_DATA_TRANSLATION,
 ): HTMLElement | null {
-  const rows = buildRivalRows(state, colors, t);
+  const rows = buildRivalRows(state, colors, t, tryT);
   if (rows.length === 0) return null;
   const section = doc.createElement('section');
   section.dataset.role = 'rivals';

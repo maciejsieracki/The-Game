@@ -1,0 +1,19 @@
+{
+  "event": {
+    "sessionGeneration": 1, "cityId": 900, "cityName": "Twierdza", "cityOwnerId": 101, "cityPopulation": 3,
+    "attacker": {"id": 7001, "ownerId": 1, "typeId": "Wojownik"},
+    "garrison": {"id": 8001, "ownerId": 101, "typeId": "Wojownik"}
+  },
+  "shown": {"kind": "cityAttackShown"},
+  "command": {"kind": "start_siege_storm", "city_id": 900, "unit_id": 7001},
+  "refusals": [
+    {"name": "peace", "error": {"code": "engine_rejected", "message": "siege storm: not at war with the owner of city 900", "siegeBattle": {"code": "not_at_war", "cityId": 900}}},
+    {"name": "the unit has moved", "error": {"code": "engine_rejected", "message": "siege storm: unit 7001 is not adjacent to city 900", "siegeBattle": {"code": "not_adjacent", "unitId": 7001, "cityId": 900}}},
+    {"name": "the unit has no movement", "error": {"code": "engine_rejected", "message": "siege storm: unit 7001 cannot attack (ruchLeft = 0)", "siegeBattle": {"code": "anchor_cannot_attack", "unitId": 7001, "reason": "ruchLeft = 0"}}},
+    {"name": "the unit is gone", "error": {"code": "engine_rejected", "message": "siege storm: unit 7001 does not exist", "siegeBattle": {"code": "unit_not_found", "unitId": 7001}}},
+    {"name": "the wall is gone", "error": {"code": "engine_rejected", "message": "siege battle roster: CityWithoutWall(\"900\")", "siegeBattle": {"code": "adapter", "detail": "CityWithoutWall(\"900\")"}}},
+    {"name": "no defenders", "error": {"code": "engine_rejected", "message": "siege storm: city 900 has no defenders, wall intact and no siege machines", "siegeBattle": {"code": "no_defenders_wall_intact", "cityId": 900}}},
+    {"name": "no defenders, a catapult", "error": {"code": "engine_rejected", "message": "siege storm: city 900 has no defenders (capture without battle = T8 #354)", "siegeBattle": {"code": "no_defenders_capture_requested", "cityId": 900}}},
+    {"name": "the city is the player's", "error": {"code": "engine_rejected", "message": "siege storm: city 900 belongs to the player", "siegeBattle": {"code": "not_enemy_city", "cityId": 900}}}
+  ]
+}

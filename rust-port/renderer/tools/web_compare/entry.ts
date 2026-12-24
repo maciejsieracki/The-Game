@@ -9,6 +9,8 @@ import { collapseToMergedMesh, countMeshesInGroup } from './render/mergeDecor';
 import { visibleZloze } from './map/deposit-era';
 import { computeRoadMask } from './map/road-network';
 import { hexHasRoad } from './map/road-movement';
+import { buildWzgorze, rotacjaDlaHeksa } from './render/teren-gory-wzgorza';
+import { buildTarasy, tarasyWariantDlaHeksa } from './render/tarasy-model';
 import { buildWioska, buildObozBarbarzyncow, WIOSKA_OBOZ_LAYOUT } from './render/wioska-oboz';
 import { buildImprovementSectored, SECTOR_R_ELEVATED, type SectorReliefOpts } from './render/improvements';
 import { foodLayerFromAnimalDeposit, hexSuppressesDepositOverlay, improvementKeysForHex } from './game/terrain-improvements';
@@ -48,6 +50,17 @@ import { buildMoveOccupancy, computeReachable, configureTerrainMovement, type Ru
 import terrainMovementJson from '../data/terrain-movement.json';
 import { buildCityOkolicaOverlayGroup } from './render/cityOkolicaOverlay';
 import { buildWorkerFieldOverlayGroup } from './render/workerFieldOverlay';
+// R-CLAUDE-R3D-D1-SCENY-NAKLADKI-20261224: marks of a siege (main.ts:485,
+// :521 ff.) and of the build mode (main.ts:837-840, :907).
+import { SiegeMarkerRenderer } from './render/siegeMarker';
+import { campOwnerByHex, machinesByCampHex, readyMachinesForCity } from './render/siegeCampSync';
+import { siegeAllowedBetween } from './game/diplomacy-siege-war-gate';
+import { hexDistance } from './units/setup';
+import { IMPROVEMENT_BUILD_HIGHLIGHT_OPACITY, MINE_BUILD_HIGHLIGHT_OPACITY } from './render/buildHighlight';
+import { MINE_ELIGIBLE_STYLE } from './render/rangeOverlay';
+import { buildSettlementModel } from './render/settlementModel';
+import { cloneObject3DMaterialsForTransient } from './render/transientObjectResources';
+import { buildTradeRoutesOverlayGroup } from './render/tradeRoutesOverlay';
 // Badge medallion images (R-CLAUDE-R3D-MEDALION-OBRAZY-20261222): the web
 // injects them in main.ts:10361-10362 (civIconSvg(id, 40),
 // leaderPortraitUrl(civId, era)). brandAssets.ts / leaderPortraits.ts load
@@ -71,6 +84,13 @@ const CIV_SVG_BY_REL: Record<string, string> = {
 const PORTRAITS: Record<string, Partial<Record<string, string>>> = {
   grecy: { kamien: portraitGrecyKamien, braz: portraitGrecyBraz, zelazo: portraitGrecyZelazo },
 };
+// Token signs (R-CLAUDE-R3D-D1-ZETON-ZNACZKI): main.ts:10356-10372. The files
+// `brandIconSvg(id, 40)` resolves to (brandAssets.ts:73-84).
+import { setUnitOwnerEmblemAssets } from './render/unitOwnerEmblem';
+import { setUnitUpgradeBadgeAssets } from './render/unitUpgradeBadges';
+import chipDeathSvg from './ui/icons/brand/tier4/chip-death-40.svg';
+import bldKoszarySvg from './ui/icons/brand/buildings/bld-koszary.svg';
+import bldKuzniaSvg from './ui/icons/brand/buildings/bld-kuznia.svg';
 const EPOCH_BY_ERA = ['kamien', 'braz', 'zelazo', 'antyk'];
 
 // brandAssets.ts:50-60
@@ -113,13 +133,15 @@ function leaderPortraitUrl(civId: string | null | undefined, era: number): strin
 // Snapshot of one frame: `placedImprovements` = `hex.ulepszenia` (as the
 // Rust DTO), `showResourceDepositOverlay = true`, `overlayDepositEra = 1`,
 // `isLamaDepositVisibleForCiv` = true (Rust `ExternalInputs` of the test),
-// no fog. Hills with terraces are not used by the scenes; `hills`
-// (R-CLAUDE-R3D-SCENY-3) uses hills without terraces, `depositEra` from scene.json.
+// no fog. `depositEra` from scene.json (R-CLAUDE-R3D-SCENY-3). `hideDecorAtHex` =
+// the one of `buildScene`, here only for terraces (syncImprovementDecorForHex,
+// main.ts:16883-16886); `hills` uses hills without them.
 // ---------------------------------------------------------------------------
 // Returns the added groups with their hex keys (`resourceOverlays`,
 // `improvementMeshes`, `villageMeshes`), the input of the fog sync below.
 type HexGroup = { group: THREE.Object3D; hexKey: string };
-function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, depositEra: number = 1): HexGroup[] {
+function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, depositEra: number,
+  hideDecorAtHex: (hexKey: string) => void): HexGroup[] {
   const added: HexGroup[] = [];
   const keyOf = (q: number, r: number) => `${q},${r}`;
   const placed = (k: string): string[] | undefined => map.hexes[k]?.ulepszenia ?? undefined;
@@ -228,9 +250,17 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     const hexKey = keyOf(q, r);
     const layers = mergedImprovementLayers(hexKey);
     if (layers.length === 0) continue;
-    if (layers.includes('tarasy')) throw new Error('web_compare: tarasy layers are not part of the scenes');
-    const g = layers.length === 0 ? new THREE.Group()
-      : buildImprovementSectored(layers as any, 0xffd54a, undefined, HEX_R, improvementReliefOpts(q, r, layers), computeRoadMask(q, r, hexHasRoadAt));
+    const hasTarasy = layers.includes('tarasy');
+    if (hasTarasy) hideDecorAtHex(hexKey);
+    const sectoredLayers = hasTarasy ? layers.filter(l => l !== 'tarasy') : layers;
+    const g = sectoredLayers.length === 0 ? new THREE.Group()
+      : buildImprovementSectored(sectoredLayers as any, 0xffd54a, undefined, HEX_R, improvementReliefOpts(q, r, layers), computeRoadMask(q, r, hexHasRoadAt));
+    if (hasTarasy && hex.terenBazowy === TerenBazowy.Wzgorza) {
+      const tv = tarasyWariantDlaHeksa(q, r, map.seed);
+      const rotY = rotacjaDlaHeksa(q, r, map.seed);
+      const hill = buildWzgorze(tv); hill.rotation.y = rotY; g.add(hill);
+      const ter = buildTarasy(tv); ter.rotation.y = rotY; g.add(ter);
+    }
     collapseToMergedMesh(g);
     const wp = axialToWorld(q, r, HEX_R);
     g.position.set(wp.x, improvementMeshPlacement(q, r, layers), wp.z);
@@ -383,6 +413,149 @@ function checkHiddenParts(renderer: any, kind: 'units' | 'cities', res: any, sc:
     if (got !== want[kind]) throw new Error(`web_compare labels: hidden ${kind} parts at dist ${want.dist}: web ${got} rust ${want[kind]}`);
   }
 }
+// `scene.json` `gameCamera`: the pin `CameraController` over `target` at `dist`.
+function gameCamera(res: any, map: any, canvas: HTMLCanvasElement, g: any): void {
+  const mapSpan = Math.max(map.szerokoscQ, map.wysokoscR) * HEX_R * 1.85;
+  const ctl = new CameraController(res.camera, canvas, res.center, {
+    minDist: 8 / 3, maxDist: Math.max(320, mapSpan * 1.2), keyPanSpeed: 0.3,
+  });
+  ctl.focusAt(g.target[0], g.target[1], g.dist);
+  ctl.dispose();
+  res.camera.updateMatrixWorld();
+}
+// refreshSiegeMarkers (main.ts:17492-17527) over `scene.json` `siege`: every
+// owner is at war with every other one; then pulse(now) of the frame loop
+// (main.ts:44270-44271).
+function addSieges(res: any, map: any, s: any): SiegeMarkerRenderer {
+  const unitRenderer = new UnitRenderer(res.scene, map);
+  const siegeMarkerRenderer = new SiegeMarkerRenderer(res.scene, map);
+  const { cities, units } = s;
+  const keyOf = (q: number, r: number) => `${q},${r}`;
+  const civColorFn = (o: number): number => s.colors[String(o)];
+  const areEnemyOwners = (a: number, b: number) => a !== b;
+  const oblegane = new Set<string>(cities.filter((c: any) => c.oblegane).map((c: any) => c.id));
+  const positions = new Map<string, any>(cities.map((c: any) => [c.id, { q: c.q, r: c.r }]));
+  const campHexesByCity = new Map<string, string[]>();
+  const allMachinesByCamp = new Map<string, any[]>();
+  const allCampOwners = new Map<string, number>();
+  const ownerColorById = new Map<number, number>([[0, civColorFn(0)]]);
+  for (const c of cities) {
+    if (!c.oblegane) continue;
+    const camps: string[] = [];
+    for (const u of units) {
+      if (!siegeAllowedBetween(u.ownerId, c.ownerId, areEnemyOwners)) continue;
+      if (hexDistance(u.q, u.r, c.q, c.r) === 1) {
+        camps.push(keyOf(u.q, u.r));
+        ownerColorById.set(u.ownerId, civColorFn(u.ownerId));
+      }
+    }
+    campHexesByCity.set(c.id, camps);
+    for (const [hk, kinds] of machinesByCampHex(camps, readyMachinesForCity(c))) {
+      const prev = allMachinesByCamp.get(hk) ?? [];
+      allMachinesByCamp.set(hk, [...prev, ...kinds]);
+    }
+    for (const [hk, oid] of campOwnerByHex(camps, units, keyOf, c.ownerId)) {
+      allCampOwners.set(hk, oid);
+      ownerColorById.set(oid, civColorFn(oid));
+    }
+  }
+  siegeMarkerRenderer.sync(oblegane, positions, {
+    getTopY: (q, r) => unitRenderer.topYAt(q, r),
+    campHexesByCity, machinesByCampHex: allMachinesByCamp, campOwnerByHex: allCampOwners, ownerColorById,
+  });
+  siegeMarkerRenderer.pulse(s.pulse);
+  return siegeMarkerRenderer;
+}
+// Screen boxes of the marks of the first besieged city at both limits of the
+// game camera (`siege.zoom`) against the Rust ones. Runs after the frame, it
+// moves the camera.
+function checkSiegeZoom(res: any, map: any, canvas: HTMLCanvasElement, markers: any, s: any): object {
+  const bad: string[] = [];
+  const info: any[] = [];
+  const entry = markers.markers.get(s.cities[0].id);
+  for (const z of s.zoom) {
+    const zoomed = zoomToLimit(res, map, canvas, z);
+    if (zoomed.dist !== z.dist) bad.push(`dist web ${zoomed.dist} rust ${z.dist}`);
+    res.scene.updateMatrixWorld();
+    const cam = res.camera as THREE.PerspectiveCamera;
+    const id = s.cities[0].id;
+    const objects = new Map<string, THREE.Object3D>([[`disc:${id}`, entry.disc], [`ring:${id}`, entry.ring],
+      [`sprite:${id}`, entry.sprite], [`camp:${s.units[0].q},${s.units[0].r}`, entry.campGroups[0]]]);
+    if ([...objects.keys()].sort().join() !== Object.keys(z.boxes).sort().join()) bad.push(`marks ${Object.keys(z.boxes)}`);
+    let maxDelta = 0;
+    const boxes: any = {};
+    for (const [name, root] of objects) {
+      const pts: THREE.Vector3[] = [];
+      root.traverse((o: any) => {
+        if (o.isSprite) {
+          const mv = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
+          const e = o.matrixWorld.elements;
+          const sx = Math.hypot(e[0], e[1], e[2]) / 2, sy = Math.hypot(e[4], e[5], e[6]) / 2;
+          for (const i of [-1, 1]) for (const j of [-1, 1]) {
+            pts.push(new THREE.Vector3(mv.x + i * sx, mv.y + j * sy, mv.z).applyMatrix4(cam.projectionMatrix));
+          }
+        } else if (o.isMesh) {
+          const pos = o.geometry.getAttribute('position');
+          for (let k = 0; k < pos.count; k++) pts.push(new THREE.Vector3().fromBufferAttribute(pos, k).applyMatrix4(o.matrixWorld).project(cam));
+        }
+      });
+      // CSS pixels: `setZoomLod` lowers the pixel ratio of the canvas far out.
+      const xs = pts.map((p) => (p.x * 0.5 + 0.5) * canvas.clientWidth), ys = pts.map((p) => (0.5 - p.y * 0.5) * canvas.clientHeight);
+      const b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      boxes[name] = b;
+      const d = Math.max(...b.map((v, k) => Math.abs(v - (z.boxes[name]?.[k] ?? NaN))));
+      maxDelta = Math.max(maxDelta, d);
+      if (!(d <= LABEL_BOX_TOL)) bad.push(`${name} box web ${b} rust ${z.boxes[name]}`);
+    }
+    info.push({ dist: zoomed.dist, zoomLod: zoomed.zoomLod, maxDelta, boxes });
+  }
+  if (bad.length) throw new Error(`web_compare siege zoom: ${bad.join('; ')}`);
+  return { siegeZoom: info };
+}
+// `scene.json` `build`: the three branches of refreshBuildHighlight
+// (main.ts:16351-16396; refreshMineEligibleOverlay :15555-15564) and the ghosts
+// of showGhostImprovement / showGhostCity / applyGhostMaterial (:15712-15725,
+// :15816-15863), each with its own renderer.
+function addBuildMarks(scene: THREE.Scene, map: any, b: any): void {
+  const keyOf = (q: number, r: number) => `${q},${r}`;
+  const unitRenderer = new UnitRenderer(scene, map);
+  unitRenderer.setHighlight(new Set<string>(b.improvement), IMPROVEMENT_BUILD_HIGHLIGHT_OPACITY);
+  new UnitRenderer(scene, map).setHighlight(new Set<string>(b.found));
+  scene.add(buildRangeOverlayGroup(map, new Set<string>(b.mine), {
+    ...MINE_ELIGIBLE_STYLE, tintOpacity: MINE_BUILD_HIGHLIGHT_OPACITY,
+  }));
+  function applyGhostMaterial(g: THREE.Group, valid: boolean): void {
+    cloneObject3DMaterialsForTransient(g, (c) => {
+      c.transparent = true;
+      c.opacity = valid ? 0.52 : 0.32;
+      c.depthWrite = false;
+      if ('emissive' in c) (c as THREE.MeshLambertMaterial).emissive.set(valid ? 0x224422 : 0x552222);
+    });
+    g.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) (obj as THREE.Mesh).castShadow = false;
+    });
+  }
+  for (const { q, r, key } of b.ghostImprovements) {
+    // The hexes of the scene carry no layer yet, so `preview` = the chosen key.
+    const hex = map.hexes[keyOf(q, r)];
+    const hill = (hex.terenBazowy === TerenBazowy.Wzgorza || hex.terenBazowy === TerenBazowy.Gory) && preservesHillRelief([key]);
+    const surfaceY = hill ? reliefSurfaceSampler(hex.terenBazowy, q, r, map.seed, HEX_R) : null;
+    const g = buildImprovementSectored([key] as any, 0xffd54a, undefined, HEX_R,
+      surfaceY ? { sectorR: SECTOR_R_ELEVATED, surfaceY } : {},
+      computeRoadMask(q, r, (hq, hr) => !!map.hexes[keyOf(hq, hr)] && hexHasRoad(map.hexes[keyOf(hq, hr)])));
+    const wp = axialToWorld(q, r, HEX_R);
+    g.position.set(wp.x, unitRenderer.topYAt(q, r) + 0.01, wp.z);
+    applyGhostMaterial(g, true);
+    scene.add(g);
+  }
+  for (const { q, r, valid } of b.ghostCities) {
+    const g = buildSettlementModel(b.era, b.civ, 1, 0xffd54a, false);
+    const wp = axialToWorld(q, r, HEX_R);
+    g.position.set(wp.x, unitRenderer.topYAt(q, r) + 0.01, wp.z);
+    applyGhostMaterial(g, valid);
+    scene.add(g);
+  }
+}
 // Names of the other label sprites (`userData.webCompareLabel`, the labels of
 // Rust `gpu::label_sprites`): stack badges and suffering icons from the maps
 // of `UnitRenderer` (units.ts:5838 ff.).
@@ -477,6 +650,73 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
   if (bad.length) throw new Error(`web_compare labels: ${bad.join('; ')}`);
   return { zoom: z, buffer: [canvas.width, canvas.height], labelBoxMaxDelta: maxDelta, labelBoxes: Object.fromEntries(boxes) };
 }
+// ---------------------------------------------------------------------------
+// Sign scenes `token_signs`, `general_ring*` (R-CLAUDE-R3D-D1-ZETON-ZNACZKI):
+// the levels, stars and bands come from `UnitRenderer.sync` itself (raw unit
+// fields and `vitalsByRepId`); the assets and the owner resolver are wired as
+// main.ts does. `scene.json` `signs`: the names and exact screen boxes of the
+// signs drawn by Rust and the parts hidden by `SmallPartLod`; any difference
+// fails the scene.
+// ---------------------------------------------------------------------------
+function wireSigns(units: UnitRenderer, signs: any): void {
+  setUnitOwnerEmblemAssets({
+    leaderPortraitUrl: (civId, era) => leaderPortraitUrl(civId, era),
+    civSigilSvg: (civId) => civIconSvg(civId, 40),
+    barbarianSigilSvg: () => normalizeSvg(chipDeathSvg, 40),
+  });
+  setUnitUpgradeBadgeAssets({
+    barracksSvg: () => normalizeSvg(bldKoszarySvg, 40),
+    forgeSvg: () => normalizeSvg(bldKuzniaSvg, 40),
+  });
+  units.setOwnerEmblemResolver((o: number) => signs.emblems[String(o)]);
+}
+function checkSigns(units: any, res: any, signs: any, canvas: HTMLCanvasElement): object {
+  // main.ts:44291-44293 (frame loop).
+  units.applySmallPartLod(signs.dist, res.camera.fov, canvas.clientHeight);
+  units.applyGeneralRingLod(signs.dist, res.camera.fov, canvas.clientHeight);
+  res.scene.updateMatrixWorld();
+  const found = new Map<string, THREE.Object3D[]>();
+  const add = (label: string, o: THREE.Object3D) => found.set(label, [...(found.get(label) ?? []), o]);
+  for (const [id, token] of units.tokens as Map<string, THREE.Object3D>) {
+    if (!token.visible) continue;
+    for (const g of token.children) {
+      for (const o of g.children) {
+        if (!o.visible) continue;
+        if (g.name === 'veteranBadge') add(`stars:${id}`, o);
+        else if (g.name === 'commanderStarBadge') add(`commander:${id}`, o);
+        else if (g.name === 'upgradeBadgeRow') add(`${o.position.x < 0 ? 'barracks' : 'forge'}:${id}`, o);
+        // PLATE_OWNER_ICON_SIZE = 0.80 (unitStatPlate.ts:164), the only such quad.
+        else if (g.name === 'unitStatPlate' && o.renderOrder === 14 && o.scale.x === 0.8) add(`owner:${id}`, o);
+      }
+    }
+  }
+  for (const [id, e] of units.generalRings) if (e.ring.mesh.visible) add(`general:${id}`, e.ring.mesh);
+  const bad: string[] = [];
+  const names = [...found.keys()].sort().join(), want = Object.keys(signs.boxes).sort().join();
+  if (names !== want) bad.push(`signs web ${names} rust ${want}`);
+  const hidden = units.smallPartLod.hiddenPartCount;
+  if (hidden !== signs.hiddenParts) bad.push(`hidden parts web ${hidden} rust ${signs.hiddenParts}`);
+  let maxDelta = 0;
+  for (const [label, meshes] of found) {
+    const b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const m of meshes as THREE.Mesh[]) {
+      const pos = m.geometry.getAttribute('position');
+      for (let k = 0; k < pos.count; k++) {
+        const p = new THREE.Vector3().fromBufferAttribute(pos as any, k).applyMatrix4(m.matrixWorld).project(res.camera);
+        const x = (p.x * 0.5 + 0.5) * canvas.width, y = (0.5 - p.y * 0.5) * canvas.height;
+        b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y);
+        b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y);
+      }
+    }
+    const r = signs.boxes[label];
+    if (!r) continue;
+    const d = Math.max(...b.map((v, k) => Math.abs(v - r[k])));
+    maxDelta = Math.max(maxDelta, d);
+    if (!(d <= LABEL_BOX_TOL)) bad.push(`${label} box web ${b} rust ${r}`);
+  }
+  if (bad.length) throw new Error(`web_compare signs: ${bad.join('; ')}`);
+  return { signs: found.size, signBoxMaxDelta: maxDelta, hiddenParts: hidden };
+}
 // Draw order (R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223): the order in which
 // three.js really drew the frame, read from its sorted render lists
 // (`renderer.renderLists`), against `drawOrder` of scene.json (the order of the
@@ -558,6 +798,20 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
   if (errors.length) throw new Error(`web_compare draw order ${JSON.stringify(info)}: ${errors.join(' | ')}`);
   return info;
 }
+// The triangles of the scene graph `buildScene` returns against those of the Rust
+// terrain, sky, rivers, desert and forests (`terrainTriangles` of scene.json,
+// R-CLAUDE-R3D-D1-WZGORZE-TABLICZKA-20261224): a hill, coast piece or cloud that one
+// side alone builds fails every scene, in the frame or not.
+function checkTerrain(scene: THREE.Scene, want: number): void {
+  let got = 0;
+  scene.traverse((o: any) => {
+    if (!o.isMesh) return;
+    const g = o.geometry as THREE.BufferGeometry;
+    got += (g.index ? g.index.count : g.getAttribute('position').count) / 3 * (o.isInstancedMesh ? o.count : 1);
+  });
+  (window as any).__TERRAIN = { web: got, rust: want };
+  if (got !== want) throw new Error(`web_compare terrain: ${got} triangles in the web scene, ${want} in Rust`);
+}
 // Extra scene input (`scene.json` of tests/gpu_web_compare.rs,
 // R-CLAUDE-R3D-WEB-COMPARE-SCENY): fog sets for `setFog`, cities for
 // `CityRenderer.sync` (models, stat badges, hex outlines), units for
@@ -574,6 +828,9 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
   // renderQuality + mapDetailQuality (robloxLite → 14 / 36 clouds).
   const opts = sc.opts ? { ...(w.__OPTS ?? {}), ...sc.opts } : w.__OPTS;
   const res = await buildScene(map, canvas, opts);
+  if (sc.terrainTriangles !== undefined) checkTerrain(res.scene, sc.terrainTriangles);
+  // `terraces`: terraces built after the scene (syncHexUlepszenieFields).
+  for (const hexKey of sc.terracesBuilt ?? []) map.hexes[hexKey].ulepszenia = ['tarasy'];
   if (sc.camera) {
     // Close-up of the cities / units scenes (R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK
     // r2): the initial buildScene pose (scene.ts:3088-3090) with camDist
@@ -584,12 +841,14 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     res.camera.lookAt(tx, 0, tz);
     res.camera.updateMatrixWorld();
   }
+  if (sc.gameCamera) gameCamera(res, map, canvas, sc.gameCamera);
   if (sc.fog) {
     // main.ts: addExplored(explored, vis) before setFog → explored ⊇ visible.
     res.setFog(new Set<string>(sc.fog.visible), new Set<string>(sc.fog.explored));
   }
   const fogged: HexGroup[] = [];
   // Camera at a zoom limit (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM), see below.
+  let signInfo = {};
   const zoomed = sc.zoomLimit ? zoomToLimit(res, map, canvas, sc.zoomLimit) : null;
   if (sc.cities) {
     const cities = new CityRenderer(res.scene, map);
@@ -617,13 +876,20 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     const units = new UnitRenderer(res.scene, map);
     units.setCityHexKeys(new Set<string>());
     const st = sc.stack;
+    if (sc.signs) wireSigns(units, sc.signs);
     units.sync(sc.units, st && {
       visibleIds: new Set<string>(st.visibleIds),
       badgeByRepId: new Map<string, number>(st.badgeByRepId),
       starvingRepIds: new Set<string>(st.starvingRepIds),
       goldDeficitRepIds: new Set<string>(st.goldDeficitRepIds),
+      ...(st.vitalsByRepId ? { vitalsByRepId: new Map(st.vitalsByRepId) } : {}),
     } as any);
     if (st) tagUnitSprites(units);
+    if (sc.signs) {
+      signInfo = checkSigns(units, res, sc.signs, canvas);
+      // Portraits and SVG icons repaint the canvases on `Image.onload`.
+      await new Promise((r) => setTimeout(r, 1500));
+    }
     if (zoomed) {
       // main.ts:44291-44293 (frame loop).
       checkHiddenParts(units, 'units', res, sc, canvas);
@@ -686,7 +952,7 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     // Improvements, deposits, villages (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2).
     // `depositEra` = overlayDepositEra (R-CLAUDE-R3D-SCENY-3, `metals`).
     const units = new UnitRenderer(res.scene, map);
-    fogged.push(...addMapObjects(res.scene, map, units, sc.depositEra ?? 1));
+    fogged.push(...addMapObjects(res.scene, map, units, sc.depositEra ?? 1, res.hideDecorAtHex));
   }
   if (sc.camps) {
     // syncCampMeshes (main.ts:3401-3427) over `barbCamps` = sc.camps
@@ -713,6 +979,10 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     // ownerColorFn (OWNER_COLORS), as the Rust scene.
     new WonderRenderer(res.scene, map).sync(sc.wonders);
   }
+  // reapplyCityHexDecorHides / reapplyWonderHexDecorHides (main.ts:16209-16212,
+  // :4311-4313): `hideDecorAtHex` of the pin scene on every city and wonder hex
+  // (R-CLAUDE-R3D-D1-SCENY-MODELE-20261224).
+  for (const hexKey of sc.decorHides ?? []) res.hideDecorAtHex(hexKey);
   if (sc.selection) {
     // syncPlayerUnitSelectionOnMap order (main.ts:7119-7132): ring,
     // highlight, route (units.ts:6524-6684), no turn labels.
@@ -722,6 +992,22 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     units.setHighlight(new Set<string>(s.highlight));
     units.setPathRoute(s.route);
   }
+  if (sc.moveRange) {
+    // syncPlayerUnitSelectionOnMap (main.ts:7119-7132) with the route of an
+    // attack order (setPathRoute, main.ts:31175); the second route needs a
+    // second renderer (R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261224).
+    const s = sc.moveRange;
+    s.routes.forEach((route: any, k: number) => {
+      const units = new UnitRenderer(res.scene, map);
+      if (k === 0) {
+        units.setSelectionHex(s.hex[0], s.hex[1], s.owner);
+        units.setHighlight(new Set<string>(s.highlight));
+      }
+      units.setPathRoute(route);
+    });
+  }
+  const sieges = sc.siege ? addSieges(res, map, sc.siege) : null;
+  if (sc.build) addBuildMarks(res.scene, map, sc.build);
   if (sc.ranges) {
     // refreshRangeOverlays (main.ts:15625-15647): culture, then religion
     // (R-CLAUDE-R3D-SCENA-STREFY-20261223).
@@ -750,6 +1036,11 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     const worked = new Map<string, number>();
     for (const w of sc.workers) worked.set(w.hex, w.ownerId);
     res.scene.add(buildWorkerFieldOverlayGroup(map, worked, 0));
+  }
+  if (sc.tradeRoutes) {
+    // refreshTradeRoutesOverlay (main.ts:15395-15396,
+    // R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224).
+    res.scene.add(buildTradeRoutesOverlayGroup(map, sc.tradeRoutes));
   }
   res.renderer.render(res.scene, res.camera);
   w.__PNG = canvas.toDataURL('image/png');
@@ -782,6 +1073,8 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     res.renderer.render(res.scene, res.camera);
     w.__PNG_DARK = canvas.toDataURL('image/png');
   }
-  w.__CAM = { ...zoomInfo, drawOrder, pos: res.camera.position.toArray(), fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  const camInfo = { pos: res.camera.position.toArray() };
+  const siegeInfo = sieges ? checkSiegeZoom(res, map, canvas, sieges, sc.siege) : {};
+  w.__CAM = { terrainTriangles: w.__TERRAIN, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });

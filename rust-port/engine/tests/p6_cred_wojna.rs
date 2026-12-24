@@ -111,8 +111,11 @@ fn last_war_of(war: &WarTurnState) -> Vec<(i64, f64)> {
         .last_war_turn
 }
 
+/// R-CLAUDE-D6-WOJNA-HAMULEC-20261223: web `processDiploCrisisQueue` (`gra/src/main.ts:11650-11727`, pin 07d2fbd72)
+/// NIE wola `chargeWarDeclarationCredibility`, wiec wojna z hamulca nie zeruje licznika "bez wojny" obu stron.
+/// Poprzednia wersja tego testu utrwalala odstepstwo (hak P4 po hamulcu); zmieniona na parytet z webem.
 #[test]
-fn war_from_brake_resets_p4_counter_for_both_sides() {
+fn war_from_brake_does_not_reset_p4_counter() {
     let inputs = world_inputs();
     let cfg = config();
     let mut war = WarTurnState::default();
@@ -128,12 +131,8 @@ fn war_from_brake_resets_p4_counter_for_both_sides() {
 
     let last = last_war_of(&war);
     assert!(
-        last.contains(&(AI_A, 2.0)) && last.contains(&(AI_B, 2.0)),
-        "obie strony wojny maja zerowany licznik od tury 2, bylo: {last:?}"
-    );
-    assert!(
-        !last.iter().any(|(id, _)| *id == HUMAN),
-        "gracz nie uczestniczyl w wojnie: {last:?}"
+        last.is_empty(),
+        "wojna z hamulca nie zapisuje licznika P4 (web bez chargeWarDeclarationCredibility), bylo: {last:?}"
     );
 }
 
@@ -151,10 +150,9 @@ fn ongoing_war_does_not_reenter_and_keeps_the_turn_of_declaration() {
         t3.declarations.is_empty(),
         "po wojnie brak nowej deklaracji"
     );
-    let last = last_war_of(&war);
     assert!(
-        last.contains(&(AI_A, 2.0)) && last.contains(&(AI_B, 2.0)),
-        "tura 3 nie przesuwa zapisu wojny: {last:?}"
+        last_war_of(&war).is_empty(),
+        "tura 3 nie dopisuje licznika P4 dla wojny z hamulca"
     );
 }
 

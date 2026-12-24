@@ -85,6 +85,8 @@ pub struct GpuMesh {
     pub base_color: [f32; 3],
     /// `matrixWorld`, column-major, `f32`.
     pub world: [f32; 16],
+    /// `matrixWorld`, column-major, unrounded (the depth sort of three).
+    pub world_f64: [f64; 16],
     /// `castShadow`.
     pub cast_shadow: bool,
     /// `receiveShadow`.
@@ -216,6 +218,7 @@ impl Scene {
                     groups,
                     base_color: material.linear_color().to_f32(),
                     world: mat4_to_f32(&wm.world),
+                    world_f64: wm.world.e,
                     cast_shadow: wm.cast_shadow,
                     receive_shadow: wm.receive_shadow,
                     render_order: wm.render_order,

@@ -5,13 +5,9 @@
 //! A real Tauri crate should depend on the engine crate as `civ_engine` and call
 //! [`run`] from its binary entry point.
 
-// Wąski wyjątek (R-CLAUDE-D5-FMT-CLIPPY-WSZYSTKIE-20261223): bridge.rs należy do
-// rust-port/engine i jest tu włączony przez #[path]. Jego `AtomicU64::try_update`
-// (stabilne od 1.95) łamie deklarowany rust-version = 1.77.2 tego crate'a. Trwała
-// poprawka (pętla compare_exchange w engine albo zmiana rust-version) jest poza
-// allowlistą tematu i wymaga decyzji właściciela. Lint jest wyciszony tylko dla
-// tego modułu, nie dla całego crate'a.
-#[allow(clippy::incompatible_msrv)]
+// bridge.rs belongs to rust-port/engine and is included here via #[path]. It uses
+// only std APIs available on this crate's rust-version (1.88), so no MSRV lint
+// waiver is needed.
 #[path = "../../rust-port/engine/src/bridge.rs"]
 pub mod bridge;
 #[cfg(feature = "gpu3d")]
@@ -441,10 +437,21 @@ fn gpu3d_input<R: Runtime>(
     }
 }
 
+#[cfg(feature = "gpu3d")]
+use gpu3d::guarded_commands;
+
+/// Without the 3D window there is no window to keep out of the commands.
+#[cfg(not(feature = "gpu3d"))]
+fn guarded_commands<R: Runtime>(
+    handler: impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static,
+) -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
+    handler
+}
+
 fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .manage(EngineStateHandle::default())
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(guarded_commands(tauri::generate_handler![
             engine_command,
             render_session,
             settings::get_language_setting,
@@ -453,7 +460,7 @@ fn configure<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
             set_map_view,
             focus_map3d,
             gpu3d_input
-        ])
+        ]))
 }
 
 /// Build and run the desktop shell.  The frontend must invoke `engine_command`.

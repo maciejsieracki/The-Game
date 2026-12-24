@@ -620,6 +620,7 @@ fn decoration_colours_match_cpu_reference() {
                             reference::best_over_normals(model, *a, e, v, got) <= TOLERANCE
                         })
                     }
+                    Shading::EmissiveMap => panic!("{}: a token sign, not decor", b.label),
                 };
                 if !ok {
                     bad.push((x, y, p));

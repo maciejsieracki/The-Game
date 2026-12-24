@@ -1,0 +1,2164 @@
+{
+  "repo": "maciejsieracki/The-Game",
+  "branch": "rust-port-wip/civ3-claude-20261220",
+  "readAt": "2026-12-24T06:33:18.424Z",
+  "sample": {
+    "total": 337,
+    "done": 336,
+    "inProgress": 1,
+    "oldest": "2026-12-20T15:29:28Z",
+    "newest": "2026-12-24T06:12:13Z"
+  },
+  "runCounts": {
+    "green": 175,
+    "red": 107,
+    "cancelled": 54,
+    "other": 0
+  },
+  "rows": [
+    {
+      "workflow": "actionlint (składnia workflow)",
+      "job": "actionlint (wszystkie .github/workflows)",
+      "os": "linux",
+      "runs": 17,
+      "green": 16,
+      "red": 0,
+      "cancelled": 1,
+      "other": 0,
+      "durationMedian": 43.5,
+      "durationMin": 18,
+      "durationMax": 55,
+      "longestStep": {
+        "name": "Checkout",
+        "median": 39.5
+      },
+      "last": {
+        "runNumber": 68,
+        "runId": 51524394111,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Bridge contract (engine test, Tauri shell probe, frontend contract)",
+      "job": "bridge contract (handler list, engine test, Tauri shell probe)",
+      "os": "linux",
+      "runs": 9,
+      "green": 5,
+      "red": 2,
+      "cancelled": 2,
+      "other": 0,
+      "durationMedian": 607,
+      "durationMin": 255,
+      "durationMax": 946,
+      "longestStep": {
+        "name": "Bridge contract (node tests/bridge_contract.cjs)",
+        "median": 532
+      },
+      "last": {
+        "runNumber": 42,
+        "runId": 51524394013,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Cargo --locked guard (workflows + lockfiles)",
+      "job": "Every resolving cargo command uses --locked; lockfiles are current",
+      "os": "linux",
+      "runs": 16,
+      "green": 15,
+      "red": 0,
+      "cancelled": 1,
+      "other": 0,
+      "durationMedian": 50,
+      "durationMin": 22,
+      "durationMax": 58,
+      "longestStep": {
+        "name": "Checkout",
+        "median": 39
+      },
+      "last": {
+        "runNumber": 64,
+        "runId": 51524394037,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Code language (new lines in English, warn mode)",
+      "job": "Lint added lines for Polish diacritics (warn)",
+      "os": "linux",
+      "runs": 15,
+      "green": 15,
+      "red": 0,
+      "cancelled": 0,
+      "other": 0,
+      "durationMedian": 141,
+      "durationMin": 108,
+      "durationMax": 174,
+      "longestStep": {
+        "name": "Run actions/checkout@v4",
+        "median": 107
+      },
+      "last": {
+        "runNumber": 61,
+        "runId": 51524394191,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Frontend v2 (typecheck + harness mapy 168x120 w Chromium)",
+      "job": "Typecheck i harness:mapa-duza",
+      "os": "linux",
+      "runs": 49,
+      "green": 49,
+      "red": 0,
+      "cancelled": 0,
+      "other": 0,
+      "durationMedian": 86,
+      "durationMin": 59,
+      "durationMax": 546,
+      "longestStep": {
+        "name": "Harness nowej gry (newgame, Chromium)",
+        "median": 78
+      },
+      "last": {
+        "runNumber": 137,
+        "runId": 51524394001,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "job": "civ-i18n (fmt, test, clippy)",
+      "os": "linux",
+      "runs": 35,
+      "green": 33,
+      "red": 0,
+      "cancelled": 2,
+      "other": 0,
+      "durationMedian": 55,
+      "durationMin": 25,
+      "durationMax": 69,
+      "longestStep": {
+        "name": "Checkout",
+        "median": 39
+      },
+      "last": {
+        "runNumber": 1010,
+        "runId": 51510160188,
+        "sha": "d4df7c63b",
+        "createdAt": "2026-12-24T04:34:11Z"
+      }
+    },
+    {
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "job": "Native Windows parity, tests, clippy and benchmarks",
+      "os": "windows",
+      "runs": 71,
+      "green": 8,
+      "red": 34,
+      "cancelled": 29,
+      "other": 0,
+      "durationMedian": 2886,
+      "durationMin": 2,
+      "durationMax": 5033,
+      "longestStep": {
+        "name": "All engine targets",
+        "median": 3121
+      },
+      "last": {
+        "runNumber": 1010,
+        "runId": 51510160188,
+        "sha": "d4df7c63b",
+        "createdAt": "2026-12-24T04:34:11Z"
+      }
+    },
+    {
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "job": "Public parity, tests, clippy and benchmarks",
+      "os": "linux",
+      "runs": 71,
+      "green": 9,
+      "red": 32,
+      "cancelled": 30,
+      "other": 0,
+      "durationMedian": 2623,
+      "durationMin": 43,
+      "durationMax": 3877,
+      "longestStep": {
+        "name": "All engine targets",
+        "median": 2261.5
+      },
+      "last": {
+        "runNumber": 1010,
+        "runId": 51510160188,
+        "sha": "d4df7c63b",
+        "createdAt": "2026-12-24T04:34:11Z"
+      }
+    },
+    {
+      "workflow": "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)",
+      "job": "civ-client (fmt, clippy)",
+      "os": "linux",
+      "runs": 19,
+      "green": 18,
+      "red": 0,
+      "cancelled": 1,
+      "other": 0,
+      "durationMedian": 90.5,
+      "durationMin": 46,
+      "durationMax": 105,
+      "longestStep": {
+        "name": "Checkout",
+        "median": 40.5
+      },
+      "last": {
+        "runNumber": 73,
+        "runId": 51524394047,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)",
+      "job": "civ-desktop (fmt, clippy; cechy domyslne i gpu3d)",
+      "os": "linux",
+      "runs": 19,
+      "green": 17,
+      "red": 0,
+      "cancelled": 2,
+      "other": 0,
+      "durationMedian": 208,
+      "durationMin": 167,
+      "durationMax": 689,
+      "longestStep": {
+        "name": "Clippy (cechy domyslne)",
+        "median": 106
+      },
+      "last": {
+        "runNumber": 73,
+        "runId": 51524394047,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)",
+      "job": "civ-view-model (fmt, clippy)",
+      "os": "linux",
+      "runs": 19,
+      "green": 18,
+      "red": 0,
+      "cancelled": 1,
+      "other": 0,
+      "durationMedian": 56,
+      "durationMin": 24,
+      "durationMax": 70,
+      "longestStep": {
+        "name": "Checkout",
+        "median": 39.5
+      },
+      "last": {
+        "runNumber": 73,
+        "runId": 51524394047,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)",
+      "job": "Straznik pokrycia fmt/clippy (node --test)",
+      "os": "linux",
+      "runs": 19,
+      "green": 18,
+      "red": 1,
+      "cancelled": 0,
+      "other": 0,
+      "durationMedian": 45,
+      "durationMin": 17,
+      "durationMax": 53,
+      "longestStep": {
+        "name": "Checkout",
+        "median": 39
+      },
+      "last": {
+        "runNumber": 73,
+        "runId": 51524394047,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)",
+      "job": "web-compare-engine-inputs (fmt, clippy)",
+      "os": "linux",
+      "runs": 4,
+      "green": 4,
+      "red": 0,
+      "cancelled": 0,
+      "other": 0,
+      "durationMedian": 79,
+      "durationMin": 74,
+      "durationMax": 94,
+      "longestStep": {
+        "name": "Checkout",
+        "median": 38.5
+      },
+      "last": {
+        "runNumber": 73,
+        "runId": 51524394047,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "job": "Format, clippy and tests (no GPU)",
+      "os": "linux",
+      "runs": 72,
+      "green": 28,
+      "red": 36,
+      "cancelled": 8,
+      "other": 0,
+      "durationMedian": 344,
+      "durationMin": 103,
+      "durationMax": 1099,
+      "longestStep": {
+        "name": "Tests (feature gpu, on lavapipe, serial; SKIPPED without adapter fails)",
+        "median": 528
+      },
+      "last": {
+        "runNumber": 346,
+        "runId": 51524394106,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "job": "MSRV 1.87 build and tests (feature gpu)",
+      "os": "linux",
+      "runs": 72,
+      "green": 59,
+      "red": 7,
+      "cancelled": 6,
+      "other": 0,
+      "durationMedian": 488,
+      "durationMin": 91,
+      "durationMax": 1008,
+      "longestStep": {
+        "name": "Tests on MSRV with the committed lock (gpu on lavapipe, serial; SKIPPED or crash fails)",
+        "median": 752
+      },
+      "last": {
+        "runNumber": 346,
+        "runId": 51524394106,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "job": "Web vs Rust screenshot comparison (lavapipe + Chromium)",
+      "os": "linux",
+      "runs": 38,
+      "green": 31,
+      "red": 3,
+      "cancelled": 4,
+      "other": 0,
+      "durationMedian": 323.5,
+      "durationMin": 143,
+      "durationMax": 757,
+      "longestStep": {
+        "name": "Web compare at quality high (MSAA, llvmpipe reference, 43 scenes)",
+        "median": 271
+      },
+      "last": {
+        "runNumber": 346,
+        "runId": 51524394106,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)",
+      "job": "gpu3d tests on lavapipe (serial, no skip)",
+      "os": "linux",
+      "runs": 16,
+      "green": 10,
+      "red": 0,
+      "cancelled": 6,
+      "other": 0,
+      "durationMedian": 818,
+      "durationMin": 614,
+      "durationMax": 1046,
+      "longestStep": {
+        "name": "Tests (feature gpu3d, serial, REQUIRE_GPU=1)",
+        "median": 744
+      },
+      "last": {
+        "runNumber": 66,
+        "runId": 51524394056,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Tauri Windows cargo check (--locked, default and gpu3d)",
+      "job": "cargo check --locked on Windows (default and gpu3d)",
+      "os": "windows",
+      "runs": 15,
+      "green": 13,
+      "red": 0,
+      "cancelled": 2,
+      "other": 0,
+      "durationMedian": 287,
+      "durationMin": 223,
+      "durationMax": 309,
+      "longestStep": {
+        "name": "cargo check --locked (default features)",
+        "median": 169
+      },
+      "last": {
+        "runNumber": 56,
+        "runId": 51524393991,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    },
+    {
+      "workflow": "Tauri Windows cargo check (--locked, default and gpu3d)",
+      "job": "Shared direct dependency versions match across lockfiles",
+      "os": "linux",
+      "runs": 15,
+      "green": 15,
+      "red": 0,
+      "cancelled": 0,
+      "other": 0,
+      "durationMedian": 44,
+      "durationMin": 18,
+      "durationMax": 61,
+      "longestStep": {
+        "name": "Checkout",
+        "median": 40
+      },
+      "last": {
+        "runNumber": 56,
+        "runId": 51524393991,
+        "sha": "30b9e64df",
+        "createdAt": "2026-12-24T06:12:13Z"
+      }
+    }
+  ],
+  "redRuns": [
+    {
+      "runNumber": 42,
+      "runId": 51524394013,
+      "workflow": "Bridge contract (engine test, Tauri shell probe, frontend contract)",
+      "sha": "30b9e64df",
+      "createdAt": "2026-12-24T06:12:13Z",
+      "failed": [
+        {
+          "job": "bridge contract (handler list, engine test, Tauri shell probe)",
+          "steps": [
+            "Bridge contract (node tests/bridge_contract.cjs)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 36,
+      "runId": 51510160030,
+      "workflow": "Bridge contract (engine test, Tauri shell probe, frontend contract)",
+      "sha": "d4df7c63b",
+      "createdAt": "2026-12-24T04:34:11Z",
+      "failed": [
+        {
+          "job": "bridge contract (handler list, engine test, Tauri shell probe)",
+          "steps": [
+            "Bridge contract (node tests/bridge_contract.cjs)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 1010,
+      "runId": 51510160188,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "d4df7c63b",
+      "createdAt": "2026-12-24T04:34:11Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 43,
+      "runId": 51459139336,
+      "workflow": "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)",
+      "sha": "c621cd825",
+      "createdAt": "2026-12-23T23:01:36Z",
+      "failed": [
+        {
+          "job": "Straznik pokrycia fmt/clippy (node --test)",
+          "steps": [
+            "Testy strażnika"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 940,
+      "runId": 51279417140,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "5f44dc5ba",
+      "createdAt": "2026-12-23T07:47:08Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 255,
+      "runId": 51237238197,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "595b8b97e",
+      "createdAt": "2026-12-23T03:24:06Z",
+      "failed": [
+        {
+          "job": "Web vs Rust screenshot comparison (lavapipe + Chromium)",
+          "steps": [
+            "Web compare (run.sh, thresholds of compare.mjs)",
+            "Web compare at quality high (MSAA, 13 scenes)"
+          ]
+        },
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Clippy (feature gpu)"
+          ]
+        },
+        {
+          "job": "MSRV 1.87 build and tests (feature gpu)",
+          "steps": [
+            "Tests on MSRV with the committed lock"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 251,
+      "runId": 51232625860,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "a0901d8f4",
+      "createdAt": "2026-12-23T02:55:08Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Clippy (feature gpu)"
+          ]
+        },
+        {
+          "job": "MSRV 1.87 build and tests (feature gpu)",
+          "steps": [
+            "Tests on MSRV with the committed lock"
+          ]
+        },
+        {
+          "job": "Web vs Rust screenshot comparison (lavapipe + Chromium)",
+          "steps": [
+            "Web compare (run.sh, thresholds of compare.mjs)",
+            "Web compare at quality high (MSAA, 12 scenes)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 249,
+      "runId": 51230284889,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "05bab6be8",
+      "createdAt": "2026-12-23T02:40:17Z",
+      "failed": [
+        {
+          "job": "Web vs Rust screenshot comparison (lavapipe + Chromium)",
+          "steps": [
+            "Web compare (run.sh, thresholds of compare.mjs)",
+            "Web compare at quality high (MSAA, cities + units)"
+          ]
+        },
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Clippy (feature gpu)"
+          ]
+        },
+        {
+          "job": "MSRV 1.87 build and tests (feature gpu)",
+          "steps": [
+            "Tests on MSRV with the committed lock"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 937,
+      "runId": 51204577778,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "f668ff23a",
+      "createdAt": "2026-12-23T00:06:25Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 226,
+      "runId": 51202005128,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "e3826e39a",
+      "createdAt": "2026-12-22T23:51:53Z",
+      "failed": []
+    },
+    {
+      "runNumber": 225,
+      "runId": 51201924031,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "00da6cc8b",
+      "createdAt": "2026-12-22T23:51:26Z",
+      "failed": []
+    },
+    {
+      "runNumber": 223,
+      "runId": 51200823157,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "d1ac198b7",
+      "createdAt": "2026-12-22T23:45:11Z",
+      "failed": []
+    },
+    {
+      "runNumber": 221,
+      "runId": 51199297971,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "7e6fe9eba",
+      "createdAt": "2026-12-22T23:36:23Z",
+      "failed": []
+    },
+    {
+      "runNumber": 219,
+      "runId": 51198247865,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "8013dc59c",
+      "createdAt": "2026-12-22T23:30:42Z",
+      "failed": []
+    },
+    {
+      "runNumber": 218,
+      "runId": 51198235214,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "3dfa6d831",
+      "createdAt": "2026-12-22T23:30:38Z",
+      "failed": []
+    },
+    {
+      "runNumber": 216,
+      "runId": 51189224838,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "a0672bbe0",
+      "createdAt": "2026-12-22T22:42:17Z",
+      "failed": []
+    },
+    {
+      "runNumber": 214,
+      "runId": 51185364392,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "f2f812f75",
+      "createdAt": "2026-12-22T22:22:20Z",
+      "failed": []
+    },
+    {
+      "runNumber": 213,
+      "runId": 51185184204,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "5fc837e84",
+      "createdAt": "2026-12-22T22:21:27Z",
+      "failed": []
+    },
+    {
+      "runNumber": 211,
+      "runId": 51181950328,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "5291b9c5e",
+      "createdAt": "2026-12-22T22:05:26Z",
+      "failed": []
+    },
+    {
+      "runNumber": 210,
+      "runId": 51181934393,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "4086a503d",
+      "createdAt": "2026-12-22T22:05:22Z",
+      "failed": []
+    },
+    {
+      "runNumber": 208,
+      "runId": 51173331915,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "895719ed2",
+      "createdAt": "2026-12-22T21:22:52Z",
+      "failed": []
+    },
+    {
+      "runNumber": 206,
+      "runId": 51172595595,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "fc850ae97",
+      "createdAt": "2026-12-22T21:19:21Z",
+      "failed": []
+    },
+    {
+      "runNumber": 205,
+      "runId": 51172513491,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "736eff6d5",
+      "createdAt": "2026-12-22T21:18:56Z",
+      "failed": []
+    },
+    {
+      "runNumber": 203,
+      "runId": 51170739285,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "1ab7fb1bb",
+      "createdAt": "2026-12-22T21:10:27Z",
+      "failed": []
+    },
+    {
+      "runNumber": 202,
+      "runId": 51170556303,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "51d833aba",
+      "createdAt": "2026-12-22T21:09:37Z",
+      "failed": []
+    },
+    {
+      "runNumber": 200,
+      "runId": 51169560802,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "11086e73b",
+      "createdAt": "2026-12-22T21:04:56Z",
+      "failed": []
+    },
+    {
+      "runNumber": 198,
+      "runId": 51165866709,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "1ff06af2b",
+      "createdAt": "2026-12-22T20:47:13Z",
+      "failed": []
+    },
+    {
+      "runNumber": 197,
+      "runId": 51158056249,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "a3e77d6ee",
+      "createdAt": "2026-12-22T20:10:07Z",
+      "failed": []
+    },
+    {
+      "runNumber": 196,
+      "runId": 51158019325,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "a1a18e183",
+      "createdAt": "2026-12-22T20:09:57Z",
+      "failed": []
+    },
+    {
+      "runNumber": 194,
+      "runId": 51156989498,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "30b5c4022",
+      "createdAt": "2026-12-22T20:05:11Z",
+      "failed": []
+    },
+    {
+      "runNumber": 193,
+      "runId": 51156743640,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "fe8717f2b",
+      "createdAt": "2026-12-22T20:04:03Z",
+      "failed": []
+    },
+    {
+      "runNumber": 191,
+      "runId": 51153413385,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "fc29ce173",
+      "createdAt": "2026-12-22T19:48:14Z",
+      "failed": []
+    },
+    {
+      "runNumber": 190,
+      "runId": 51153352001,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "918e05fdc",
+      "createdAt": "2026-12-22T19:47:58Z",
+      "failed": []
+    },
+    {
+      "runNumber": 188,
+      "runId": 51152935411,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "752bdd9b4",
+      "createdAt": "2026-12-22T19:45:57Z",
+      "failed": []
+    },
+    {
+      "runNumber": 187,
+      "runId": 51152920777,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "856dc27e9",
+      "createdAt": "2026-12-22T19:45:53Z",
+      "failed": []
+    },
+    {
+      "runNumber": 185,
+      "runId": 51148884682,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "2a9318b7d",
+      "createdAt": "2026-12-22T19:26:47Z",
+      "failed": []
+    },
+    {
+      "runNumber": 184,
+      "runId": 51148807964,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "97a65b2aa",
+      "createdAt": "2026-12-22T19:26:26Z",
+      "failed": []
+    },
+    {
+      "runNumber": 182,
+      "runId": 51146893421,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "8ec319c85",
+      "createdAt": "2026-12-22T19:17:32Z",
+      "failed": []
+    },
+    {
+      "runNumber": 180,
+      "runId": 51142328025,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "76b6a20a7",
+      "createdAt": "2026-12-22T18:56:36Z",
+      "failed": []
+    },
+    {
+      "runNumber": 178,
+      "runId": 51142165218,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "b829e341a",
+      "createdAt": "2026-12-22T18:55:49Z",
+      "failed": []
+    },
+    {
+      "runNumber": 176,
+      "runId": 51140806735,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "fb47ff5e1",
+      "createdAt": "2026-12-22T18:49:32Z",
+      "failed": []
+    },
+    {
+      "runNumber": 175,
+      "runId": 51140717142,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "638e64d7d",
+      "createdAt": "2026-12-22T18:49:07Z",
+      "failed": []
+    },
+    {
+      "runNumber": 173,
+      "runId": 51138216584,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "96ca3e314",
+      "createdAt": "2026-12-22T18:37:15Z",
+      "failed": []
+    },
+    {
+      "runNumber": 171,
+      "runId": 51134829630,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "a308e2081",
+      "createdAt": "2026-12-22T18:21:39Z",
+      "failed": []
+    },
+    {
+      "runNumber": 169,
+      "runId": 51134812701,
+      "workflow": ".github/workflows/rust-renderer.yml",
+      "sha": "a1c2176f2",
+      "createdAt": "2026-12-22T18:21:35Z",
+      "failed": []
+    },
+    {
+      "runNumber": 167,
+      "runId": 51124271187,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "0b59cb748",
+      "createdAt": "2026-12-22T17:33:12Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 166,
+      "runId": 51113735049,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "3acc5ce87",
+      "createdAt": "2026-12-22T16:46:00Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 933,
+      "runId": 51102995567,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "d25b58ca1",
+      "createdAt": "2026-12-22T15:59:11Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 164,
+      "runId": 51102946263,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "04045d7e0",
+      "createdAt": "2026-12-22T15:58:58Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 932,
+      "runId": 51054263980,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "988100a8b",
+      "createdAt": "2026-12-22T12:12:05Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 931,
+      "runId": 51027396739,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "c0cddcbb2",
+      "createdAt": "2026-12-22T09:54:11Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 163,
+      "runId": 51014992679,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "a47660fcf",
+      "createdAt": "2026-12-22T08:50:24Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 162,
+      "runId": 51010735176,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "2218cd8f4",
+      "createdAt": "2026-12-22T08:27:41Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 161,
+      "runId": 51005170042,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "d65b1ef67",
+      "createdAt": "2026-12-22T07:56:27Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 160,
+      "runId": 50994847199,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "3f3d9dcad",
+      "createdAt": "2026-12-22T06:54:53Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 930,
+      "runId": 50989062777,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "d4a2c773c",
+      "createdAt": "2026-12-22T06:19:06Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 159,
+      "runId": 50988423341,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "d1c65d7a6",
+      "createdAt": "2026-12-22T06:15:06Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 158,
+      "runId": 50983131612,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "dde664eb0",
+      "createdAt": "2026-12-22T05:40:49Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 157,
+      "runId": 50977752782,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "dcd9e85a4",
+      "createdAt": "2026-12-22T05:05:32Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 156,
+      "runId": 50968185636,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "e61cf8a5d",
+      "createdAt": "2026-12-22T04:00:59Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 929,
+      "runId": 50950402504,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "0dd86b65c",
+      "createdAt": "2026-12-22T02:04:05Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 155,
+      "runId": 50950352669,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "ba2321eda",
+      "createdAt": "2026-12-22T02:03:46Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 926,
+      "runId": 50940149489,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "7b4fe2875",
+      "createdAt": "2026-12-22T00:58:24Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 154,
+      "runId": 50940133095,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "47e1f737a",
+      "createdAt": "2026-12-22T00:58:17Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 153,
+      "runId": 50923241927,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "ce498a7f9",
+      "createdAt": "2026-12-21T23:16:25Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 924,
+      "runId": 50920586485,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "b802c9a1e",
+      "createdAt": "2026-12-21T23:01:45Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 152,
+      "runId": 50917223022,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "580873ffc",
+      "createdAt": "2026-12-21T22:42:44Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 151,
+      "runId": 50907390263,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "ac3c55559",
+      "createdAt": "2026-12-21T21:49:46Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 922,
+      "runId": 50897736154,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "9aa6954b5",
+      "createdAt": "2026-12-21T20:59:23Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 150,
+      "runId": 50897736143,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "9aa6954b5",
+      "createdAt": "2026-12-21T20:59:23Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 148,
+      "runId": 50886413133,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "7e09b8e32",
+      "createdAt": "2026-12-21T19:59:17Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 146,
+      "runId": 50877697759,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "8b65aa9f4",
+      "createdAt": "2026-12-21T19:12:13Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 918,
+      "runId": 50871680208,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "fbf8d5534",
+      "createdAt": "2026-12-21T18:40:01Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 144,
+      "runId": 50869911311,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "2a8d66a38",
+      "createdAt": "2026-12-21T18:30:39Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 142,
+      "runId": 50868284120,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "a742ab685",
+      "createdAt": "2026-12-21T18:21:57Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 140,
+      "runId": 50859252003,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "24d1ee8a0",
+      "createdAt": "2026-12-21T17:34:19Z",
+      "failed": [
+        {
+          "job": "MSRV 1.87 build and tests (feature gpu)",
+          "steps": [
+            "Tests on MSRV with the committed lock"
+          ]
+        },
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 138,
+      "runId": 50856938511,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "c2b863918",
+      "createdAt": "2026-12-21T17:22:07Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        },
+        {
+          "job": "MSRV 1.87 build and tests (feature gpu)",
+          "steps": [
+            "Tests on MSRV with the committed lock"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 136,
+      "runId": 50852777633,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "bf0ea05cf",
+      "createdAt": "2026-12-21T17:01:15Z",
+      "failed": [
+        {
+          "job": "MSRV 1.87 build and tests (feature gpu)",
+          "steps": [
+            "Tests on MSRV with the committed lock"
+          ]
+        },
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 134,
+      "runId": 50849363609,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "473f7b972",
+      "createdAt": "2026-12-21T16:43:55Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        },
+        {
+          "job": "MSRV 1.87 build and tests (feature gpu)",
+          "steps": [
+            "Tests on MSRV with the committed lock"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 132,
+      "runId": 50838640706,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "6d11f888d",
+      "createdAt": "2026-12-21T15:50:23Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 910,
+      "runId": 50831674206,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "54fc3a1f4",
+      "createdAt": "2026-12-21T15:15:37Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 130,
+      "runId": 50830345834,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "d808ed182",
+      "createdAt": "2026-12-21T15:09:11Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 128,
+      "runId": 50822474942,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "bd45a6b24",
+      "createdAt": "2026-12-21T14:28:52Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 126,
+      "runId": 50817457381,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "6b3e68e8a",
+      "createdAt": "2026-12-21T14:03:02Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 908,
+      "runId": 50810771026,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "0184d41a4",
+      "createdAt": "2026-12-21T13:25:55Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 124,
+      "runId": 50810123311,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "6de6d29c8",
+      "createdAt": "2026-12-21T13:22:23Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 122,
+      "runId": 50803643977,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "852c2f9c2",
+      "createdAt": "2026-12-21T12:45:40Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 120,
+      "runId": 50796132689,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "01ba1bd17",
+      "createdAt": "2026-12-21T12:02:02Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 118,
+      "runId": 50788541317,
+      "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+      "sha": "018b80b20",
+      "createdAt": "2026-12-21T11:16:13Z",
+      "failed": [
+        {
+          "job": "Format, clippy and tests (no GPU)",
+          "steps": [
+            "Tests (CPU only)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 900,
+      "runId": 50778393185,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "857f6f168",
+      "createdAt": "2026-12-21T10:16:06Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Clippy"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "Clippy"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 888,
+      "runId": 50755325917,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "4f7975c41",
+      "createdAt": "2026-12-21T07:55:16Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 882,
+      "runId": 50741997619,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "750b92103",
+      "createdAt": "2026-12-21T06:19:37Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 864,
+      "runId": 50728559836,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "c3fd59791",
+      "createdAt": "2026-12-21T04:30:30Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Disable autocrlf (LF jak na Linuksie)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 862,
+      "runId": 50724422894,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "19db59358",
+      "createdAt": "2026-12-21T03:55:13Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Disable autocrlf (LF jak na Linuksie)"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 860,
+      "runId": 50718271996,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "1b2e64ea5",
+      "createdAt": "2026-12-21T03:01:57Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Disable autocrlf (LF jak na Linuksie)"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 858,
+      "runId": 50714367117,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "8522266ed",
+      "createdAt": "2026-12-21T02:27:11Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Disable autocrlf (LF jak na Linuksie)"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 856,
+      "runId": 50710521728,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "63dfe5549",
+      "createdAt": "2026-12-21T01:54:07Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Disable autocrlf (LF jak na Linuksie)"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 854,
+      "runId": 50704161172,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "b8c8a2224",
+      "createdAt": "2026-12-21T00:56:44Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Disable autocrlf (LF jak na Linuksie)"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 852,
+      "runId": 50701645625,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "5197a957f",
+      "createdAt": "2026-12-21T00:33:48Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Disable autocrlf (LF jak na Linuksie)"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 851,
+      "runId": 50699123907,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "8ce529586",
+      "createdAt": "2026-12-21T00:10:59Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "All engine targets"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 850,
+      "runId": 50697350095,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "b502de5c6",
+      "createdAt": "2026-12-20T23:54:05Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": []
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Format check"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 847,
+      "runId": 50694487138,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "e238d6840",
+      "createdAt": "2026-12-20T23:25:11Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Format check"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "runNumber": 845,
+      "runId": 50693125159,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "84a0e4e09",
+      "createdAt": "2026-12-20T23:12:00Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": []
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Format check"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 843,
+      "runId": 50672818338,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "277ee41a2",
+      "createdAt": "2026-12-20T19:59:02Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": []
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Format check"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 841,
+      "runId": 50666617245,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "29a9049f0",
+      "createdAt": "2026-12-20T19:00:10Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "Format check"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Format check"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 838,
+      "runId": 50648831476,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "31e19e7a9",
+      "createdAt": "2026-12-20T16:14:06Z",
+      "failed": [
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "Format check"
+          ]
+        },
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Format check"
+          ]
+        }
+      ]
+    },
+    {
+      "runNumber": 836,
+      "runId": 50644035340,
+      "workflow": "Rust engine (Linux + Windows parity)",
+      "sha": "3449ff52c",
+      "createdAt": "2026-12-20T15:29:28Z",
+      "failed": [
+        {
+          "job": "Native Windows parity, tests, clippy and benchmarks",
+          "steps": [
+            "Format check"
+          ]
+        },
+        {
+          "job": "Public parity, tests, clippy and benchmarks",
+          "steps": [
+            "Format check"
+          ]
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "estimateOnly": true,
+    "perOs": {
+      "linux": 5669,
+      "windows": 3207,
+      "macos": 0,
+      "inne": 0
+    },
+    "byWorkflow": [
+      {
+        "workflow": "actionlint (składnia workflow)",
+        "runsUsed": 16,
+        "perOs": {
+          "linux": 43.5,
+          "windows": 0,
+          "macos": 0,
+          "inne": 0
+        }
+      },
+      {
+        "workflow": "Bridge contract (engine test, Tauri shell probe, frontend contract)",
+        "runsUsed": 7,
+        "perOs": {
+          "linux": 607,
+          "windows": 0,
+          "macos": 0,
+          "inne": 0
+        }
+      },
+      {
+        "workflow": "Cargo --locked guard (workflows + lockfiles)",
+        "runsUsed": 15,
+        "perOs": {
+          "linux": 50,
+          "windows": 0,
+          "macos": 0,
+          "inne": 0
+        }
+      },
+      {
+        "workflow": "Code language (new lines in English, warn mode)",
+        "runsUsed": 15,
+        "perOs": {
+          "linux": 141,
+          "windows": 0,
+          "macos": 0,
+          "inne": 0
+        }
+      },
+      {
+        "workflow": "Frontend v2 (typecheck + harness mapy 168x120 w Chromium)",
+        "runsUsed": 49,
+        "perOs": {
+          "linux": 86,
+          "windows": 0,
+          "macos": 0,
+          "inne": 0
+        }
+      },
+      {
+        "workflow": "Rust engine (Linux + Windows parity)",
+        "runsUsed": 40,
+        "perOs": {
+          "linux": 2608,
+          "windows": 2920,
+          "macos": 0,
+          "inne": 0
+        }
+      },
+      {
+        "workflow": "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)",
+        "runsUsed": 17,
+        "perOs": {
+          "linux": 423,
+          "windows": 0,
+          "macos": 0,
+          "inne": 0
+        }
+      },
+      {
+        "workflow": "Rust renderer (scaffold, CPU + GPU feature build)",
+        "runsUsed": 64,
+        "perOs": {
+          "linux": 848.5,
+          "windows": 0,
+          "macos": 0,
+          "inne": 0
+        }
+      },
+      {
+        "workflow": "Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)",
+        "runsUsed": 10,
+        "perOs": {
+          "linux": 818,
+          "windows": 0,
+          "macos": 0,
+          "inne": 0
+        }
+      },
+      {
+        "workflow": "Tauri Windows cargo check (--locked, default and gpu3d)",
+        "runsUsed": 13,
+        "perOs": {
+          "linux": 44,
+          "windows": 287,
+          "macos": 0,
+          "inne": 0
+        }
+      }
+    ]
+  }
+}

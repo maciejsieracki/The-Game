@@ -2,7 +2,7 @@
 name = "civ-i18n"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.87"
+rust-version = "1.88"
 description = "Fluent-based localization infrastructure (PL/EN) for the Rust port; engine core does not depend on it (R-CLAUDE-I18N-INFRA-A-20261221)"
 publish = false
 

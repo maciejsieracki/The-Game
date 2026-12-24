@@ -1,0 +1,72 @@
+[
+ {
+  "id": 51510160112,
+  "name": "Code language (new lines in English, warn mode)",
+  "status": "completed",
+  "conclusion": "success",
+  "event": "push",
+  "run_number": 55,
+  "head_sha": "d4df7c63b41a3ff35c74325d2fbd3fe11d454df8",
+  "created_at": "2026-12-24T04:34:11Z"
+ },
+ {
+  "id": 51510160158,
+  "name": "Cargo --locked guard (workflows + lockfiles)",
+  "status": "completed",
+  "conclusion": "success",
+  "event": "push",
+  "run_number": 59,
+  "head_sha": "d4df7c63b41a3ff35c74325d2fbd3fe11d454df8",
+  "created_at": "2026-12-24T04:34:11Z"
+ },
+ {
+  "id": 51510160030,
+  "name": "Bridge contract (engine test, Tauri shell probe, frontend contract)",
+  "status": "completed",
+  "conclusion": "failure",
+  "event": "push",
+  "run_number": 36,
+  "head_sha": "d4df7c63b41a3ff35c74325d2fbd3fe11d454df8",
+  "created_at": "2026-12-24T04:34:11Z"
+ },
+ {
+  "id": 51459139336,
+  "name": "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)",
+  "status": "completed",
+  "conclusion": "failure",
+  "event": "push",
+  "run_number": 43,
+  "head_sha": "c621cd825015dc0c698a75ea1d938a1eca670be9",
+  "created_at": "2026-12-23T23:01:36Z"
+ },
+ {
+  "id": 51510160188,
+  "name": "Rust engine (Linux + Windows parity)",
+  "status": "in_progress",
+  "conclusion": null,
+  "event": "push",
+  "run_number": 1010,
+  "head_sha": "d4df7c63b41a3ff35c74325d2fbd3fe11d454df8",
+  "created_at": "2026-12-24T04:34:11Z"
+ },
+ {
+  "id": 51445199290,
+  "name": "Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)",
+  "status": "completed",
+  "conclusion": "cancelled",
+  "event": "push",
+  "run_number": 32,
+  "head_sha": "f596948ec4f3632ac4849d891ea2945dd78790a0",
+  "created_at": "2026-12-23T21:44:02Z"
+ },
+ {
+  "id": 51431698878,
+  "name": "Bridge contract (engine test, Tauri shell probe, frontend contract)",
+  "status": "completed",
+  "conclusion": "cancelled",
+  "event": "push",
+  "run_number": 4,
+  "head_sha": "4b4be6424369c384497367c9c5443d1cc75165e3",
+  "created_at": "2026-12-23T20:32:37Z"
+ }
+]

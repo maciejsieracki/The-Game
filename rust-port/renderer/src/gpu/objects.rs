@@ -45,8 +45,8 @@
 
 use super::context::GpuContext;
 use super::draw::{
-    geometry_bounds_center, render_batches, BatchMaterial, BatchTopology, FaceSide, MeshBatch,
-    Shading,
+    geometry_bounds_center, render_batches, world_sort_point, BatchMaterial, BatchTopology,
+    FaceSide, MeshBatch, Shading,
 };
 use super::error::GpuError;
 use super::image::RgbaImage;
@@ -143,6 +143,7 @@ fn mesh_batch(
     if (topology == BatchTopology::Lines) != (material.kind == MaterialKind::LineBasic) {
         return None;
     }
+    let sort_center = geometry_bounds_center(&mesh.positions);
     Some(MeshBatch {
         label,
         positions: mesh.positions.clone(),
@@ -164,7 +165,8 @@ fn mesh_batch(
         colors: vec![material.linear_color().to_f32()],
         material: bm,
         render_order: mesh.render_order,
-        sort_center: geometry_bounds_center(&mesh.positions),
+        sort_center,
+        sort_point: Some(world_sort_point(&mesh.world_f64, sort_center)),
     })
 }
 
@@ -304,6 +306,21 @@ pub(super) fn tag_node_shadow(b: &mut MeshBatch, scene: &Scene) {
     });
     b.label.push(super::effects::NODE_SHADOW_TAG_SEP);
     b.label.push_str(tag);
+}
+
+/// Label prefix of the build-mode ghosts ([`ghost_batches`]).
+pub const GHOST_LABEL: &str = "ghost:";
+
+/// Draw batches of one build-mode ghost ([`crate::improvements::ghost`]),
+/// labels `ghost:<name>#<node>~<shadow tag>`: the web only clears `castShadow`
+/// of its meshes (`main.ts:15719-15724`).
+#[must_use]
+pub fn ghost_batches(ghost: &Scene, name: &str) -> Vec<MeshBatch> {
+    let mut out = scene_batches(ghost, &format!("{GHOST_LABEL}{name}"));
+    for b in &mut out {
+        tag_node_shadow(b, ghost);
+    }
+    out
 }
 
 /// Draw batches of the city hex outlines of `cities` (`cityMapOutline.ts`:

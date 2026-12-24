@@ -142,6 +142,46 @@ pub fn crisis_war_gate_blocked(
     }) != WarGateReason::Ok
 }
 
+/// Liczba wojen wlasciciela z pominieciem barbarzyncow (web `countActiveWarsForOwnerExcludingBarbarians`,
+/// main.ts:23724) liczona z zywego zbioru par `at_war` (`PairKey` kanoniczny).
+pub fn war_count_excluding_barbarians(
+    at_war: &BTreeSet<PairKey>,
+    barbarians: &BTreeSet<i64>,
+    owner: i64,
+) -> i64 {
+    at_war
+        .iter()
+        .filter(|&&(a, b)| {
+            (a == owner && !barbarians.contains(&b)) || (b == owner && !barbarians.contains(&a))
+        })
+        .count() as i64
+}
+
+/// Web `diploCrisisWarGateBlocked(declarer, victim)` dla jednej pary, z licznikami wojen liczonymi na zywo
+/// z `at_war` (stan w chwili wpisu kolejki). Pusty `facts` dla wlasciciela = brak blokady (jak `gate_blocked_set`).
+pub fn live_crisis_war_gate_blocked(
+    multiwar_enabled: bool,
+    turn: f64,
+    facts: &BTreeMap<i64, GateFacts>,
+    barbarians: &BTreeSet<i64>,
+    at_war: &BTreeSet<PairKey>,
+    declarer: i64,
+    victim: i64,
+) -> bool {
+    let (Some(&fd), Some(&fv)) = (facts.get(&declarer), facts.get(&victim)) else {
+        return false;
+    };
+    let fd = GateFacts {
+        war_count: war_count_excluding_barbarians(at_war, barbarians, declarer),
+        ..fd
+    };
+    let fv = GateFacts {
+        war_count: war_count_excluding_barbarians(at_war, barbarians, victim),
+        ..fv
+    };
+    crisis_war_gate_blocked(multiwar_enabled, turn, fd, fv)
+}
+
 /// Zbior `(declarer, victim)` zablokowanych bramka dla wszystkich par w obu kierunkach
 /// (wejscie `BrakePhaseInput::gate_blocked`). Pary bez faktow wlasciciela sa pomijane.
 pub fn gate_blocked_set(

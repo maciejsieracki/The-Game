@@ -88,7 +88,7 @@ amg-more = ▼ more: {""}
 amg-scroll-more = Scroll down, more: {""}
 
 # src/ui/mapLoadingOverlay.ts
-mlo-unknown-error = unknown error (rejected with null/undefined)
+mlo-unknown-error = unknown error (no error value)
 mlo-no-message = Error (no message)
 mlo-rejected = rejected: { $s }
 mlo-load-title = Loading the save
@@ -98,6 +98,7 @@ mlo-preparing = Preparing…
 mlo-elapsed-zero = Elapsed: 0:00
 mlo-elapsed = Elapsed: { $time }
 mlo-retry = Try again
+mlo-save-label = “{ $label }”
 
 # src/ui/saveLoadDialog.ts
 sld-units-short = {""} units / {""}
@@ -112,11 +113,11 @@ sld-name-label = Save name
 sld-existing = Existing saves (
 sld-cancel = Cancel
 sld-save = Save
-sld-overwrite-1 = Overwrite the existing save «
+sld-overwrite-1 = Overwrite the existing save “{ $label }”?
 sld-overwrite-2 = Other saves will not change.
 sld-load-title = Load game
 sld-load-hint = Choose a save from the list. Delete the ones you do not need with ✕.
-sld-idb-warning = ⚠ IndexedDB is not available in this tab — the list may show OUTDATED saves (fallback read from the older browser storage).
+sld-idb-warning = ⚠ The main browser save storage is not available in this tab — the list may show OUTDATED saves (fallback read from older storage).
 sld-empty = No saves on this device.
 sld-empty-hint = Save the game in the pause menu (Ctrl+S = quick save).
 sld-last-played = last played
@@ -197,7 +198,7 @@ urc-less = Decrease the number of units
 urc-count-aria = Number of recruited units
 urc-more-aria = Increase the number of recruited units
 urc-more = Increase the number of units
-urc-needs-engine = Requires the engine to provide onPurchaseUnit
+urc-needs-engine = Requires engine support (in preparation)
 urc-no-gold = Not enough gold (
 urc-buy-many = Recruit { $q } { $qNum ->
     [one] unit

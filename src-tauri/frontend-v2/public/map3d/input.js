@@ -3,7 +3,7 @@
 // was the app event `gpu3d://input`); Rust checks the sender webview is `map3d`.
 // The argument `input` is one `WindowInput`
 // (src-tauri/src/gpu3d/camera.rs): physical pixels (CSS px * devicePixelRatio),
-// DOM button numbering, WheelEvent.deltaY sign, KeyboardEvent.key.
+// DOM button numbering, WheelEvent.deltaY sign, KeyboardEvent.key and .code.
 // Resize/scale/focus-gain come from Tauri window events on the Rust side.
 // Counted path (R-CLAUDE-R3D-WEJSCIE-DIAG-20261222): every send is counted in
 // `civMap3dInput.stats()` (sent/ok/err). Native trials read this counter, not
@@ -39,9 +39,27 @@
   /**
    * An arrow does two things in the web: it pans the map (render/camera.ts:222) and goes from tile to tile of the
    * "city or unit?" window (ui/cityUnitPick.ts:251). The second one is this copy for `main`; null = no copy.
+   * So does a game key which on this keyboard layout is a key of the 3D window too (Halmak: N at `KeyD`).
    */
   function toMainCopy(type, e) {
-    return type === 'keydown' && /^Arrow(Left|Right|Up|Down)$/.test(e.key) ? gameKey(e) : null;
+    if (type !== 'keydown') return null;
+    return /^Arrow(Left|Right|Up|Down)$/.test(e.key) || (isGameKey(e) && isWindowKey(e)) ? gameKey(e) : null;
+  }
+
+  /** Pan keys: the map reads `key` (web camera.ts:278-281), a battle `code` (battleScene.ts:10814-10825). */
+  function isWindowKey(e) {
+    return /^([wasd]|Arrow(Left|Right|Up|Down))$/i.test(e.key) || /^Key[WASD]$/.test(e.code) || isBattleKey(e);
+  }
+
+  /**
+   * A key for the cameras. Rust gets `code` as well, unless there is none or it says the same as `key` (arrows; the
+   * arrows of the numpad have another `code`, which does not pan a battle).
+   */
+  function cameraKey(down, e) {
+    var key = String(e.key);
+    var code = String(e.code || '');
+    if (!code || code === key) return { kind: down ? 'keyDown' : 'keyUp', key: key };
+    return { kind: down ? 'codeDown' : 'codeUp', key: key, code: code };
   }
 
   /**
@@ -72,15 +90,15 @@
         // Repeats are sent too: the web `_onKeyDown` (camera.ts:222 @07d2fbd72)
         // does not check `e.repeat`, so a key still held after a new game or a
         // battle pans again.
-        if (isGameKey(e)) {
+        if (isGameKey(e) && !isWindowKey(e)) {
           return gameKey(e);
         }
         if (isBattleKey(e)) {
           return { kind: 'battleKey', key: String(e.key), code: String(e.code || '') };
         }
-        return { kind: 'keyDown', key: String(e.key) };
+        return cameraKey(true, e);
       case 'keyup':
-        return { kind: 'keyUp', key: String(e.key) };
+        return cameraKey(false, e);
       case 'blur':
         return { kind: 'focus', focused: false };
       case 'pointerleave':

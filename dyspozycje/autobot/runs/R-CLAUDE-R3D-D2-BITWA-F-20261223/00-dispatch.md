@@ -65,3 +65,14 @@ Kryteria dodatkowe (PRAWDA/FAŁSZ):
 14. Wszystkie bramki tematu powtórzone na nowej bazie; numery linii w tabela-klawisze.md zgodne z kodem.
 15. Wynik bitwy przyjęty przez silnik (FinishSiegeBattle, także wysłany z okna) daje do main dokładnie jedno zdarzenie map3d://state-changed z generacją sesji (state_event.rs i MainEvent::state_changed z D2-30), więc panele main pokazują stan po bitwie. Kroki bitwy, zmiana prędkości i pauza nie dają zdarzeń. Dla startu, skip i Abort rozstrzygnij według tego, czy zmieniają stan pokazywany w main, i opisz to w raporcie. Komenda wysłana z main nie daje drugiego odświeżenia. Test czerwienieje po cofnięciu.
 Allowlista rozszerzona o: src-tauri/src/gpu3d/state_event.rs i testdata/state-event.json, tylko w zakresie kryterium 15.
+
+## DOPISEK, RUNDA 3/5 (2026-12-24): test kontraktu mostu
+Wyzwalacz: zlecenie orkiestratora. Po scaleniu D2-8 na wip czerwony jest rust-port/engine/tests/bridge_contract.rs, test tauri_shell_wires_the_same_command_and_event_contract: szuka „.handle(” w ciele engine_command, a D2-8 przeniosło wywołanie do funkcji handle_request (src-tauri/src/lib.rs:198-213, wołana w :223). Bramki poprzednich rund nie obejmowały testów silnika.
+Baza: 3fcf2b22022b6319ef071f735f9ef4462c6f4fc2 (wip). Zakres liczony względem niej. Gałąź claude-wip/d2-bitwa-f-r3. Start od Obrony, potem Final Control.
+ALLOWLISTA tej rundy, wyłącznie: rust-port/engine/tests/bridge_contract.rs i katalog runu. Kod produkcyjny bez zmian.
+Kryteria (PRAWDA/FAŁSZ):
+16. Test sprawdza, że engine_command woła „handle_request(”, że „.handle(” jest w ciele handle_request, i że żadna inna komenda powłoki (#[tauri::command]) nie zawiera ani „.handle(”, ani „handle_request(”. Żadna asercja nie jest usunięta ani osłabiona; dotychczasowa gwarancja „jedno wejście komend do silnika” zostaje.
+17. Test czerwienieje, gdy (na kopii, cofnięte przez kopię pliku): inna komenda powłoki woła „handle_request(”; inna komenda woła „.handle(”; engine_command nie woła „handle_request(”; „.handle(” znika z handle_request.
+18. Przed zmianą: w engine cargo test --test bridge_contract ma dokładnie ten jeden czerwony test. Po zmianie: 57 zielonych, 0 czerwonych. cargo fmt --check i clippy tego testu czyste, git diff --check czyste.
+19. Wyszukane inne testy w rust-port/ i src-tauri/, które czytają treść lib.rs, runtime.rs albo innych plików zmienionych przez D2-8 (include_str!, read_to_string); lista z wynikiem uruchomienia każdego. Inny czerwony test: opis w raporcie, bez naprawy poza allowlistą.
+Bramki gpu3d i frontu z wcześniejszych rund nie są w tej rundzie potrzebne (kod produkcyjny bez zmian).

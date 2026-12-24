@@ -1,0 +1,297 @@
+DTO	pole	typ	plik_src	linia	klasa	dowod	czytajace_moduly_liczba	czytajace_moduly_pierwsze3
+StaticCatalogConstantsDto	mapGenPhaseLabels	Record<_, string>	viewmodel/types.ts	92	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogConstantsDto	epochNumberToName	Record<_, string>	viewmodel/types.ts	93	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogConstantsDto	improvementKeys	string[]	viewmodel/types.ts	94	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogConstantsDto	waterAccessBuildingIds	string[]	viewmodel/types.ts	96	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogConstantsDto	handelSurowceKeys	string[]	viewmodel/types.ts	119	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogConstantsDto	audienceMultiOwnActionIds	string[]	viewmodel/types.ts	124	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogConstantsDto	miastoAkcjeDozwolone	string[]	viewmodel/types.ts	131	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogConstantsDto	newGameDefaultPlayerCivId	string	viewmodel/types.ts	137	a	Marker: krok 3 blokuje „dalej” (błąd w przebiegu: przycisk wyłączony). Pole to klucz domyślnej cywilizacji (selCiv), nie tekst.	1	ui/newGameFlow.ts
+StaticCatalogConstantsDto	newGameDefaultStartEpochId	string	viewmodel/types.ts	138	b	Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (linia epoki). Tłumaczenie: newGameFlow.ts epochName → EPOCH_TEXT_KEYS → t('ng-epoch-kamien'); EN baseline „Stone Age — civilizations available: 15”. Test: i18n-dto-marker.test.mjs; mutacja M3 czerwieni.	1	ui/newGameFlow.ts
+StaticCatalogLabelsDto	podzialPracyPulaLbl	string	viewmodel/types.ts	147	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogLabelsDto	podzialPracyPulaPelna	string	viewmodel/types.ts	148	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogLabelsDto	podzialPracyPulaTip	string	viewmodel/types.ts	149	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogLabelsDto	porBandLabels	string[]	viewmodel/types.ts	150	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogLabelsDto	traktatHandlowyLabel	string	viewmodel/types.ts	151	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogLabelsDto	resourceAccessTradeWithdrawnReason	string	viewmodel/types.ts	152	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogLabelsDto	powerHudLabelPl	string	viewmodel/types.ts	158	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogLabelsDto	resourceKeyLabels	Record<_, string>	viewmodel/types.ts	163	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogLabelsDto	stockResourceLabels	Record<_, string>	viewmodel/types.ts	168	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogLabelsDto	daninaGenitive	string	viewmodel/types.ts	170	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitDefDto	Jednostka	string	viewmodel/types.ts	178	a	Marker, scena runUnits (brandAssets.ts unitIconSvg/buildingIconSvg): wynik to SVG bez tekstu (przebieg: ukryte). Pole = klucz wyboru ikony.	1	ui/icons/brandAssets.ts
+UnitDefDto	Tech	string|null	viewmodel/types.ts	179	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitDefDto	Super-jednostka	string|null	viewmodel/types.ts	180	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitDefDto	Rola (linia)	string|null	viewmodel/types.ts	181	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitDefDto	Typ	string|null	viewmodel/types.ts	182	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitDefDto	Epoka	string|null	viewmodel/types.ts	184	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BuildingDefDto	id	string	viewmodel/types.ts	189	a	Marker, scena runUnits (brandAssets.ts unitIconSvg/buildingIconSvg): wynik to SVG bez tekstu (przebieg: ukryte). Pole = klucz wyboru ikony.	1	ui/icons/brandAssets.ts
+BuildingDefDto	kategoria	string	viewmodel/types.ts	190	a	Marker, scena runUnits (brandAssets.ts unitIconSvg/buildingIconSvg): wynik to SVG bez tekstu (przebieg: ukryte). Pole = klucz wyboru ikony.	1	ui/icons/brandAssets.ts
+CivDefDto	Cywilizacja	string	viewmodel/types.ts	197	d	Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 i 4 (⟦CivDefDto.Cywilizacja⟧Grecy). Przed poprawką EN pokazywał 15 polskich nazw z civs.json (Grecy, Rzymianie, Chińczycy…). Poprawka: newGameFlow.ts civDisplayName → dataText(tryT,'data-civ-name-<slug>'); klucze EN w locales/en/data.ftl; PL bez zmian. Test: i18n-dto-marker.test.mjs (EN Greeks/Romans, PL Grecy); mutacja M1 czerwieni.	1	ui/newGameFlow.ts
+CivDefDto	ikonaId	string	viewmodel/types.ts	198	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CivDefDto	typCywilizacji	string	viewmodel/types.ts	199	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CivDefDto	Styl / charakter	string|null	viewmodel/types.ts	200	d	Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Style: ⟦…⟧ofensywna piechota + inżynieria”). Przed poprawką EN: „Style: ofensywna piechota + inżynieria”. Poprawka: civDisplayStyle (data-civ-style-<slug>); test jak wyżej.	1	ui/newGameFlow.ts
+CivDefDto	Jednostka specjalna	string|null	viewmodel/types.ts	201	d	Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 (sekcja „Special unit”). Przed poprawką EN: „Legion (Legionista)”. Poprawka: civDisplaySpecialUnit (data-civ-unit-<slug>); test jak wyżej.	1	ui/newGameFlow.ts
+CivDefDto	wodzowiePula	string[]	viewmodel/types.ts	203	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogDto	contentHash	string	viewmodel/types.ts	214	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StaticCatalogDto	unitCategory	Record<_, string>	viewmodel/types.ts	233	a	Marker, scena runUnits: wartość kategorii jest kluczem wyboru ikony (brandAssets.ts unitCategoryKey); w scenie niewidoczna. Odczyt przez unitCategoryFromCatalog (staticCatalog.ts). Uwaga: unitInfoCard.ts pokazuje kategorię jako etykietę, lecz ten moduł nie jest osiągalny z main.ts.	1	controller/staticCatalog.ts
+StaticCatalogDto	unitCategoryNameOnly	Record<_, string>	viewmodel/types.ts	240	a	Marker, scena runUnits: wartość kategorii jest kluczem wyboru ikony (brandAssets.ts unitCategoryKey); w scenie niewidoczna. Odczyt przez unitCategoryFromCatalog (staticCatalog.ts). Uwaga: unitInfoCard.ts pokazuje kategorię jako etykietę, lecz ten moduł nie jest osiągalny z main.ts.	1	controller/staticCatalog.ts
+CityRefDto	name	string	viewmodel/types.ts	264	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityRefDto	mapLabel	string	viewmodel/types.ts	265	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ProductionItemDto	id	string	viewmodel/types.ts	296	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ProductionItemDto	label	string	viewmodel/types.ts	297	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SocietyLineDto	id	string	viewmodel/types.ts	327	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SocietyLineDto	label	string	viewmodel/types.ts	328	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CitizenUpkeepCoverageDto	required	string[]	viewmodel/types.ts	333	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CitizenUpkeepCoverageDto	available	string[]	viewmodel/types.ts	334	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CitizenUpkeepCoverageDto	missing	string[]	viewmodel/types.ts	335	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+OkolicaTileDto	improvements	string[]	viewmodel/types.ts	361	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DaninaLabelForms	mianownik	string	viewmodel/types.ts	365	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DaninaLabelForms	dopelniacz	string	viewmodel/types.ts	366	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DaninaLabelForms	biernik	string	viewmodel/types.ts	367	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelDto	bandLabel	string	viewmodel/types.ts	402	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelDto	postCaptureLaw	string|null	viewmodel/types.ts	405	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelDto	focus	string	viewmodel/types.ts	427	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelDto	tryb	string	viewmodel/types.ts	428	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelDto	tryb	string	viewmodel/types.ts	437	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelDto	priorytetTypow	string[]	viewmodel/types.ts	438	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelDto	lista	string[]	viewmodel/types.ts	439	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelDto	missingTreatyPartners	string[]	viewmodel/types.ts	444	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelInputsDto	potential	string[]	viewmodel/types.ts	454	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelInputsDto	active	string[]	viewmodel/types.ts	454	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelInputsDto	mnoznikTxt	string	viewmodel/types.ts	471	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelK05ADto	stockResourceLabelByKey	Record<_, string>	viewmodel/types.ts	508	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CultureDetailDto	ownerCultureLabel	string	viewmodel/types.ts	533	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CultureDetailDto	label	string	viewmodel/types.ts	534	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CultureDetailDto	nazwa	string	viewmodel/types.ts	541	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ReligionDetailDto	stateReligion	string|null	viewmodel/types.ts	546	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ReligionDetailDto	name	string	viewmodel/types.ts	547	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ReligionDetailDto	dominujaca	string	viewmodel/types.ts	548	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ReligionDetailDto	nazwa	string	viewmodel/types.ts	552	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelK04CDto	wyzwienieSummary	string|null	viewmodel/types.ts	608	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelK04DDto	daninaLbl	string	viewmodel/types.ts	661	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityPanelK04DDto	daninaLblGen	string	viewmodel/types.ts	662	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BuildOptionDto	blockReasons	string[]	viewmodel/types.ts	671	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BuildOptionDto	label	string	viewmodel/types.ts	672	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BuildOptionDto	effectLines	string[]	viewmodel/types.ts	679	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BuildOptionDto	role	string	viewmodel/types.ts	681	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+RecruitOptionDto	label	string	viewmodel/types.ts	688	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+RecruitOptionDto	category	string	viewmodel/types.ts	689	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EmpireDetailDto	obywateleLabel	string	viewmodel/types.ts	717	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BasketItemDto	id	string	viewmodel/types.ts	786	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BasketItemDto	hexKey	string	viewmodel/types.ts	788	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BasketItemDto	cityLabel	string	viewmodel/types.ts	794	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyBasketPreviewRequest	actionId	string	viewmodel/types.ts	800	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyBasketPreviewRequest	resourceTradeMode	string	viewmodel/types.ts	804	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+RelationDealDto	modLabel	string	viewmodel/types.ts	815	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+AcceptanceSideBalanceDto	relationModLabel	string	viewmodel/types.ts	831	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+AcceptanceSideBalanceDto	statusLabel	string	viewmodel/types.ts	836	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+PnBalancePanelDto	actionLabel	string	viewmodel/types.ts	850	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+PnBalancePanelDto	negotiationId	string	viewmodel/types.ts	851	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+PnBalancePanelDto	reason	string	viewmodel/types.ts	865	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+PnBalancePanelDto	uiActionId	string	viewmodel/types.ts	867	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyBasketPreviewDto	reason	string|null	viewmodel/types.ts	911	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyBasketPreviewDto	give	string	viewmodel/types.ts	914	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyBasketPreviewDto	receive	string	viewmodel/types.ts	914	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+TradeableItemsDto	units	string[]	viewmodel/types.ts	935	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+TradeableItemsDto	techs	string[]	viewmodel/types.ts	936	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+TradeableItemsDto	id	string	viewmodel/types.ts	937	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+TradeableItemsDto	label	string	viewmodel/types.ts	937	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+TradeableItemsDto	id	string	viewmodel/types.ts	938	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+TradeableItemsDto	id	string	viewmodel/types.ts	939	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyAudienceDto	label	string	viewmodel/types.ts	943	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyAudienceDto	hint	string	viewmodel/types.ts	943	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyAudienceDto	label	string	viewmodel/types.ts	945	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyAudienceDto	tooltip	string	viewmodel/types.ts	947	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyAudienceDto	tooltipDef	string	viewmodel/types.ts	948	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyAudienceDto	id	string	viewmodel/types.ts	952	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyAudienceDto	lockNote	string|null	viewmodel/types.ts	952	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyAudienceDto	statusNote	string|null	viewmodel/types.ts	952	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DealDisplayDto	lines	string[]	viewmodel/types.ts	957	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DealBasketItemViewDto	label	string	viewmodel/types.ts	967	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+NegotiationDealSidesDto	schedule	string|null	viewmodel/types.ts	979	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CivBonusLiteDto	typ	string	viewmodel/types.ts	988	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CivBonusLiteDto	cel	string	viewmodel/types.ts	989	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CivBonusLiteDto	opis	string	viewmodel/types.ts	991	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CivBonusLiteDto	realizuje	string	viewmodel/types.ts	992	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CivBonusLiteDto	matrixParamId	string	viewmodel/types.ts	993	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+TradeGoodsCategoriesDto	surowce	string[]	viewmodel/types.ts	1001	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+TradeGoodsCategoriesDto	technologie	string[]	viewmodel/types.ts	1002	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+TradeGoodsCategoriesDto	inne	string[]	viewmodel/types.ts	1003	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+WiarygodnoscFactorRowDto	label	string	viewmodel/types.ts	1017	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+WiarygodnoscViewDto	band	string	viewmodel/types.ts	1036	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+WiarygodnoscViewDto	tooltip	string	viewmodel/types.ts	1037	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyNastawienieDto	label	string	viewmodel/types.ts	1047	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiplomacyNastawienieDto	hint	string	viewmodel/types.ts	1048	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BasketRulesCtxDto	difficulty	string	viewmodel/types.ts	1072	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BasketRulesCtxDto	basketActionId	string	viewmodel/types.ts	1078	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+TreatyBasketSummaryQueryDto	proposalActionId	string	viewmodel/types.ts	1109	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+QuickDealQueryDto	id	string	viewmodel/types.ts	1134	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+QuickDealQueryDto	label	string	viewmodel/types.ts	1134	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+QuickDealQueryDto	id	string	viewmodel/types.ts	1135	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+QuickDealQueryDto	label	string	viewmodel/types.ts	1135	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiploListDto	lines	string[]	viewmodel/types.ts	1156	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiploCivListLinesDto	metaLine	string	viewmodel/types.ts	1166	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiploCivListLinesDto	detailLine	string	viewmodel/types.ts	1167	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+DiploCivListLinesDto	perspectiveLine	string	viewmodel/types.ts	1168	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexContextDto	base	string	viewmodel/types.ts	1175	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexContextDto	overlay	string|null	viewmodel/types.ts	1175	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexContextDto	key	string	viewmodel/types.ts	1179	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexContextDto	name	string	viewmodel/types.ts	1179	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexContextDto	bonus	string	viewmodel/types.ts	1179	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexContextDto	key	string	viewmodel/types.ts	1180	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexContextDto	name	string	viewmodel/types.ts	1180	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexContextDto	unlockLabels	string[]	viewmodel/types.ts	1180	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexContextDto	label	string	viewmodel/types.ts	1182	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexContextDto	hiddenHint	string|null	viewmodel/types.ts	1182	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexImprovementLineDto	key	string	viewmodel/types.ts	1207	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexImprovementLineDto	name	string	viewmodel/types.ts	1208	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexImprovementLineDto	unlockLabels	string[]	viewmodel/types.ts	1211	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexYieldPartDto	label	string	viewmodel/types.ts	1216	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexTooltipViewDto	terrainBase	string	viewmodel/types.ts	1233	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexTooltipViewDto	resourceLabels	string[]	viewmodel/types.ts	1234	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ImprovementBuildImpactDto	newLabel	string	viewmodel/types.ts	1251	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ImprovementBuildImpactDto	lines	string[]	viewmodel/types.ts	1256	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardCombatDisplayDto	typ	string	viewmodel/types.ts	1280	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardCombatDisplayDto	jednostka	string	viewmodel/types.ts	1282	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardStatusDto	veteranBadgeLabel	string|null	viewmodel/types.ts	1309	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardStatusDto	veteranStarsTooltip	string|null	viewmodel/types.ts	1310	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardStatusDto	veteranExperienceLine	string|null	viewmodel/types.ts	1311	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardStatusDto	veteranPanelExplanation	string|null	viewmodel/types.ts	1312	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardStatusDto	oblegaCityName	string|null	viewmodel/types.ts	1316	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardDto	label	string	viewmodel/types.ts	1329	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardDto	category	string	viewmodel/types.ts	1330	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardDto	displayName	string|null	viewmodel/types.ts	1337	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardDto	buildingBonusLabel	string|null	viewmodel/types.ts	1338	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ArmyStackDto	hexLabel	string	viewmodel/types.ts	1351	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ArmyStackDto	name	string	viewmodel/types.ts	1353	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ArmyStackDto	icon	string	viewmodel/types.ts	1353	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EraGateMissingTechDto	id	string	viewmodel/types.ts	1362	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EraGateMissingTechDto	name	string	viewmodel/types.ts	1363	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EraGateWonderStatusDto	id	string	viewmodel/types.ts	1368	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EraGateWonderStatusDto	name	string	viewmodel/types.ts	1369	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EraGateInfoDto	eraLabel	string	viewmodel/types.ts	1380	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EraGateInfoDto	nextEraLabel	string	viewmodel/types.ts	1381	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HubTechEntryDto	name	string	viewmodel/types.ts	1400	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HubTechEntryDto	epoka	string	viewmodel/types.ts	1401	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ResearchViewDto	epoka	string	viewmodel/types.ts	1412	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ResearchViewDto	state	string	viewmodel/types.ts	1412	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ResearchViewDto	terrainUnlockLabels	string[]	viewmodel/types.ts	1412	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ResearchViewDto	tempo	string	viewmodel/types.ts	1416	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ResearchViewDto	difficulty	string	viewmodel/types.ts	1417	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+ResearchViewDto	treeEpoch	string|null	viewmodel/types.ts	1422	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CivMatrixCellDto	paramLabel	string	viewmodel/types.ts	1438	d	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Wartość PL z silnika (zrzut katalogu Rust, 93 parametry, jeden paramLabel na parameterId; tools/i18n-engine-values.json). Widoczne w kreatorze (ui/newGameFlow.ts, krok 3, nazwa komórki i aria). Poprawka: matrixParamDisplay → dataText(data-matrix-param-<parameterId>) (src/ui/engineTextKeys.ts); 93 klucze EN w locales/en/data.ftl; PL bez zmian. Dowód: i18n-dto-marker.test.mjs („Meta · multiplier · currency”), mutacja matrixParamDisplay czerwieni test; i18n-engine-values.test.mjs (kompletność kluczy).	1	ui/newGameFlow.ts
+CivMatrixCellDto	formatted	string	viewmodel/types.ts	1439	c	Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Value: ⟦…⟧+2”). Wartość liczbowa ze znakiem (civMatrixFormattedValue); nie niesie tekstu polskiego. Zostaje.	1	ui/newGameFlow.ts
+CivMatrixCellDto	baselineFormatted	string	viewmodel/types.ts	1443	c	Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Normal median: ⟦…⟧+1”). Wartość liczbowa ze znakiem. Zostaje.	1	ui/newGameFlow.ts
+CivMatrixCellDto	intensityLabel	string	viewmodel/types.ts	1445	c	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Liczba ze znakiem z silnika (civ_matrix_intensity_label, rust-port/engine/src/domain/civ_matrix.rs:1606): „0”, „+N”, „-N”; 27 wartości w zrzucie (od -10 do +10). Liczba nie ma języka: zostaje. Korekta rundy 2: wcześniejsze „Umiarkowany” było wartością atrapy w i18n-dto-marker-entry.ts, nie wartością silnika (atrapa ustawiona na +5 w rundzie 3). Dowód: i18n-dto-marker.test.mjs („Strength: +5 / 10” w EN i PL).	1	ui/newGameFlow.ts
+CivMatrixCellDto	parameterId	string	viewmodel/types.ts	1447	a	Marker: niewidoczne. Pole w data-parameter-id (~1348) i w wyszukiwaniu (~1332); nie w tekście widocznym.	1	ui/newGameFlow.ts
+CivMatrixCellDto	domain	string	viewmodel/types.ts	1448	a	Marker: niewidoczne. Pole tylko w civMatrixCellSearchText (wyszukiwanie, ~1334), nie w tekście.	1	ui/newGameFlow.ts
+CivMatrixCellDto	consumerStatus	string	viewmodel/types.ts	1449	a	Marker: komórka ukryta. Pole idzie do filtra (statusFilterMatches: REAL_GAMEPLAY/UI_ONLY) i do atrybutu data-status (newGameFlow.ts ~1324, ~1346, ~1378). Nie do tekstu.	1	ui/newGameFlow.ts
+CivMatrixCellDto	statusLabelPl	string	viewmodel/types.ts	1450	d	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Etykieta statusu z tabeli civ-matrix-semantic.json (etykiety_statusow, 8 wartości; w zrzucie 4 zaobserwowane: AKTYWNE, TYLKO INFORMACJA, ZAMKNIĘTE — NIEAKTYWNE, ZABLOKOWANE). Skończony zbiór, stały tekst. Poprawka: matrixStatusDisplay → data-matrix-status-<slug> (8 kluczy EN). Dowód: i18n-dto-marker.test.mjs („ACTIVE” w EN, „AKTYWNE” w PL), mutacja czerwieni test.	1	ui/newGameFlow.ts
+CivMatrixCellDto	statusReasonPl	string	viewmodel/types.ts	1451	d	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Zdania z civ-matrix-semantic.json (powody). Zaobserwowano 5 tekstów w zrzucie (wszystkie stałe); zbiór stałych to 12 zdań (w tym wyjątki Egipt, dip_nastawienie_bazowe, dip_agresja_archetyp), szablony z {parametr} to 2 zdania (UNWIRED.domyslny, BLOCKED.grupa_walka_zablokowana): NIE tłumaczone, lista K3 dla D3/D6 (plik rust-port/engine/src/domain/civ_matrix.rs:1162 status_reason, fill(template, {parametr})). Stałe: matrixReasonDisplay → data-matrix-reason-<slug>, 12 kluczy EN. Dowód: i18n-dto-marker.test.mjs („The value has a confirmed production consumer…”).	1	ui/newGameFlow.ts
+CivMatrixCellDto	explanationPl	string	viewmodel/types.ts	1452	a	Marker: niewidoczne. Pole tylko w civMatrixCellSearchText (~1338); tekst objaśnienia to statusReasonPl (~1383).	1	ui/newGameFlow.ts
+CivMatrixProfileDto	civilizationId	string	viewmodel/types.ts	1459	a	Marker: niewidoczne. Klucz profilu (ta sama wartość co civKey), nie jest rysowany jako tekst.	2	controller/newGameQueries.ts ; ui/newGameFlow.ts
+CivMatrixProfileDto	civilizationName	string	viewmodel/types.ts	1460	d	Marker: widoczne w aria-label profilu macierzy, kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3. Przed poprawką EN: „Normal civilization parameters: Grecy”. Poprawka: civDisplayName w appendCivMatrixProfile; test: aria-label EN 'Greeks'.	1	ui/newGameFlow.ts
+CivMatrixProfileDto	blockedReasonPl	string	viewmodel/types.ts	1465	d	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Komunikat blokady profilu: w silniku szablony (civ_matrix.rs:1480, fill(...) z {cywilizacja}/{parametr}; blokada_wejscia w civ-matrix-semantic.json). Zrzut dla „Nieznana”: „Nieznana cywilizacja „Nieznana”; profil zablokowany. Nie użyto danych Grecji jako fallbacku.” Zmienna część = nazwa cywilizacji: NIE tłumaczone w tej rundzie, lista K3 dla D3/D6 (pole, przykład, plik:linia civ_matrix.rs:1480, propozycja: kod blokady + argumenty w DTO).	2	controller/newGameCatalog.ts ; ui/newGameFlow.ts
+NewGameOptionsDto	id	string	viewmodel/types.ts	1472	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StartPreviewDto	playerCivId	string	viewmodel/types.ts	1481	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StartPreviewDto	playerCapitalName	string	viewmodel/types.ts	1482	c	Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Capital: ⟦…⟧Ateny”). Nazwa własna miasta (city-names-pools). Zostaje.	1	ui/newGameFlow.ts
+StartPreviewDto	sameTypeRivalNames	string[]	viewmodel/types.ts	1483	c	Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 3 („Rivals (1): ⟦…⟧Sparta”). Nazwy własne rywali. Zostaje.	1	ui/newGameFlow.ts
+StartPreviewDto	modelLine	string	viewmodel/types.ts	1487	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Pole nie dochodzi do widocznego tekstu w grze: main.ts:515 podaje showNewGameFlow({ previewAvailable: false }); newGameFlow.ts:1294 currentStartPreview() zwraca null, gdy previewAvailable === false, a blok z preview.modelLine (newGameFlow.ts:2199-2203) renderowany jest tylko dla preview !== null. Rust nie ma buildStartPreview (newGameQueries.ts provider w grze rzuca „Rust start preview is unavailable”). Klasa a: nie dochodzi do widocznego tekstu w grze; w atrapie widoczne tylko w scenie.	1	ui/newGameFlow.ts
+StartPreviewDto	modelDetail	string	viewmodel/types.ts	1488	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+StartPreviewInputDto	playerCivId	string	viewmodel/types.ts	1495	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania podglądu startu (UI → silnik). Czytane w controller/newGameQueries.ts (provider w grze rzuca przy buildStartPreview); żaden moduł renderujący go nie czyta.	1	controller/newGameQueries.ts
+StartPreviewInputDto	mapSizeMenuLabel	string	viewmodel/types.ts	1496	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+NewGameMenuBundleDto	opts	string[]	viewmodel/types.ts	1503	c	Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 4 (⟦…⟧1). Opcje menu liczby miast-państw i liczby typów cywilizacji (liczby, nie tekst). Zostaje; uwaga: pole obejmuje oba wiersze NewGameMenuBundleDto.	1	ui/newGameFlow.ts
+NewGameMenuBundleDto	descs	string[]	viewmodel/types.ts	1504	d	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Podpowiedzi menu z mapgen-nowa-gra.json (podpowiedzi: miasta-państwa, typy cywilizacji, rywale; 9 stałych zdań, w tym „Zalecane dla tej mapy”). Brak zmiennych. Poprawka: menuDescDisplay → data-menu-desc-<slug> (9 kluczy EN) na dwóch przypisaniach bundle.descs w newGameFlow.ts; PL bez zmian. Dowód: i18n-dto-marker.test.mjs (title „Recommended for this map (foreign clusters ≥5 hexes from the capital)”), mutacja czerwieni test.	1	ui/newGameFlow.ts
+EntityCardDto	id	string	viewmodel/types.ts	1534	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EntityCardDto	id	string	viewmodel/types.ts	1535	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EntityCardDto	id	string	viewmodel/types.ts	1536	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EntityCardDto	id	string	viewmodel/types.ts	1537	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EntityCardDto	id	string	viewmodel/types.ts	1538	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BuildingCardStateDto	buildCostPace	string	viewmodel/types.ts	1548	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BuildingCardStateDto	difficulty	string	viewmodel/types.ts	1549	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BuildingCardRulesDto	structuralDefenseLine	string|null	viewmodel/types.ts	1574	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BuildingCardRulesDto	resourceLabels	Record<_, string>	viewmodel/types.ts	1584	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeCityDto	id	string	viewmodel/types.ts	1605	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeCityDto	name	string	viewmodel/types.ts	1606	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeUnitRefDto	id	string	viewmodel/types.ts	1617	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeUnitRefDto	typeId	string	viewmodel/types.ts	1618	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+PreBattleDto	nazwa	string	viewmodel/types.ts	1662	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+PreBattleDto	cywilizacja	string	viewmodel/types.ts	1662	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+PreBattleDto	wodz	string	viewmodel/types.ts	1662	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+PreBattleDto	bonusChips	string[]	viewmodel/types.ts	1662	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BattleSummaryUnitCardDto	typeId	string	viewmodel/types.ts	1667	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BattleSummaryUnitCardDto	kategoria	string	viewmodel/types.ts	1668	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BattleSummarySideDto	label	string	viewmodel/types.ts	1680	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BattleSummarySideDto	civLabel	string	viewmodel/types.ts	1681	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BattleSummarySideDto	civIconId	string	viewmodel/types.ts	1682	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BattleSummaryDto	title	string	viewmodel/types.ts	1697	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BattleSummaryDto	subtitle	string	viewmodel/types.ts	1698	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BattleSummaryDto	teren	string	viewmodel/types.ts	1699	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BattleSummaryDto	winnerLabel	string	viewmodel/types.ts	1701	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+BattleSummaryDto	lootNote	string	viewmodel/types.ts	1706	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+MinimapHexDto	teren	string	viewmodel/types.ts	1727	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+MinimapHexDto	ownerColor	string|null	viewmodel/types.ts	1728	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+MinimapMarkerDto	color	string	viewmodel/types.ts	1736	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SaveSlotMetaDto	label	string	viewmodel/types.ts	1756	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SaveSlotMetaDto	savedAt	string	viewmodel/types.ts	1758	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SaveSlotMetaDto	mapSize	string	viewmodel/types.ts	1759	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SaveSlotMetaDto	worldType	string	viewmodel/types.ts	1761	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SaveSlotMetaDto	civId	string	viewmodel/types.ts	1762	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SaveSlotMetaDto	saveOrigin	string	viewmodel/types.ts	1767	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SaveSlotsDto	diskSlotPrefix	string	viewmodel/types.ts	1778	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+MapGenProgressEvent	label	string	viewmodel/types.ts	1786	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+PerfDiagnosticsDto	buildStamp	string	viewmodel/types.ts	1854	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HitRegions	id	string	viewmodel/types.ts	1887	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UiState	activeImprovement	string|null	viewmodel/types.ts	1898	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UiState	activeWonder	string|null	viewmodel/types.ts	1899	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+VeteranTip	text	string	viewmodel/types.ts	1922	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+RenderUiParams	activeImprovementKey	string|null	controller/bridgeTypes.ts	59	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EngineCommand	name	string	controller/bridgeTypes.ts	69	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EngineCommand	save	string	controller/bridgeTypes.ts	131	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardBridgeDto	unitType	string	controller/bridgeTypes.ts	172	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+UnitCardBridgeDto	gaps	string[]	controller/bridgeTypes.ts	177	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+HexYieldLineDto	key	string|null	controller/bridgeTypes.ts	222	b	Marker: widoczne w hexTileYieldSection (rozbicie, partLabel → named(t,'tile-improvement',key)). EN baseline „Farm” (common.ftl tile-improvement-farma). Test: i18n-dto-marker.test.mjs; mutacja M2 czerwieni.	1	ui/hexTileYieldSection.ts
+HexResourceProductionDto	improvementKey	string	controller/bridgeTypes.ts	228	b	Marker: widoczne w hexTileYieldSection („Built improvements: ⟦…⟧”), named(t,'tile-improvement'). EN „Farm”. Test jak wyżej.	1	ui/hexTileYieldSection.ts
+HexResourceProductionDto	resourceKey	string	controller/bridgeTypes.ts	229	b	Marker: widoczne w hexTileYieldSection (named(t,'tile-resource', key) + ‘/turn’). EN baseline „+1 Wood/turn” dla klucza drewno (common.ftl tile-resource-drewno). Uwaga: klucze spoza common.ftl (np. zywnosc) pokazują się surowo; pełne pokrycie EN — OTWARTE. Test: i18n-dto-marker.test.mjs; mutacja M2.	1	ui/hexTileYieldSection.ts
+SiegeBattleUnitRefDto	unitId	string	controller/bridgeTypes.ts	263	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeBattleUnitRefDto	side	string	controller/bridgeTypes.ts	265	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeTowerShooterDto	typ	string	controller/bridgeTypes.ts	297	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeTowerShooterDto	jednostka	string	controller/bridgeTypes.ts	298	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeBattleErrorDto	detail	string	controller/bridgeTypes.ts	333	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeBattleErrorDto	detail	string	controller/bridgeTypes.ts	334	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeBattleErrorDto	detail	string	controller/bridgeTypes.ts	335	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeBattleErrorDto	reason	string	controller/bridgeTypes.ts	339	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SiegeBattleErrorDto	reason	string	controller/bridgeTypes.ts	341	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EngineBridgeResponse	requestId	string	controller/bridgeTypes.ts	362	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+EngineBridgeResponse	saveGame	string	controller/bridgeTypes.ts	367	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SettingsError	message	string	controller/bridgeTypes.ts	495	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+SetLanguageSettingArgs	language	string	controller/bridgeTypes.ts	503	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CivAvailabilityQueryDto	startEpochs	string[]	controller/newGameCatalog.ts	35	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania dostępności (UI → silnik). Czytane wyłącznie w controller/newGameCatalog.ts (budowa zapytania i klucz mapy dostępności); żaden moduł renderujący go nie czyta; odpowiedź wraca jako bool (civAvailableAtEpoch), nie jako tekst.	1	controller/newGameCatalog.ts
+CivAvailabilityQueryDto	selectedEpochId	string	controller/newGameCatalog.ts	36	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania dostępności (UI → silnik). Czytane wyłącznie w controller/newGameCatalog.ts (klucz mapy dostępności); żaden moduł renderujący go nie czyta; odpowiedź to bool.	1	controller/newGameCatalog.ts
+NewGameMenuBundleDto	opts	string[]	controller/newGameCatalog.ts	40	c	Marker: widoczne w kreator nowej gry (ui/newGameFlow.ts, prawdziwy moduł), krok 4 (⟦…⟧1). Opcje menu liczby miast-państw i liczby typów cywilizacji (liczby, nie tekst). Zostaje; uwaga: pole obejmuje oba wiersze NewGameMenuBundleDto.	1	controller/newGameCatalog.ts
+NewGameMenuBundleDto	descs	string[]	controller/newGameCatalog.ts	41	d	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Podpowiedzi menu z mapgen-nowa-gra.json (podpowiedzi: miasta-państwa, typy cywilizacji, rywale; 9 stałych zdań, w tym „Zalecane dla tej mapy”). Brak zmiennych. Poprawka: menuDescDisplay → data-menu-desc-<slug> (9 kluczy EN) na dwóch przypisaniach bundle.descs w newGameFlow.ts; PL bez zmian. Dowód: i18n-dto-marker.test.mjs (title „Recommended for this map (foreign clusters ≥5 hexes from the capital)”), mutacja czerwieni test.	1	controller/newGameCatalog.ts
+NewGameCatalogQueriesDto	mapSizeMenuLabel	string	controller/newGameCatalog.ts	47	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania katalogu (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie z odpowiedzią, wyjątek przy niezgodności); żaden moduł renderujący go nie czyta.	2	controller/newGameCatalog.ts ; controller/newGameQueries.ts
+CivTypesMenuQueriesDto	startEpochId	string	controller/newGameCatalog.ts	55	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania menu typów cywilizacji (UI → silnik). Czytane wyłącznie w controller/newGameQueries.ts (porównanie z odpowiedzią); żaden moduł renderujący.	1	controller/newGameQueries.ts
+WorldDensityLabelsInput	resources	string	controller/newGameCatalog.ts	62	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący.	2	controller/newGameCatalog.ts ; controller/newGameQueries.ts
+WorldDensityLabelsInput	rivers	string	controller/newGameCatalog.ts	63	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący.	2	controller/newGameCatalog.ts ; controller/newGameQueries.ts
+WorldDensityLabelsInput	desert	string	controller/newGameCatalog.ts	64	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący.	2	controller/newGameCatalog.ts ; controller/newGameQueries.ts
+WorldDensityLabelsInput	forest	string	controller/newGameCatalog.ts	65	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący.	2	controller/newGameCatalog.ts ; controller/newGameQueries.ts
+WorldDensityLabelsInput	relief	string	controller/newGameCatalog.ts	66	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole wejścia zapytania gęstości świata (UI → silnik). Czytane w controller/newGameCatalog.ts i controller/newGameQueries.ts (porównanie etykiet z odpowiedzią); żaden moduł renderujący.	2	controller/newGameCatalog.ts ; controller/newGameQueries.ts
+WorldQueriesDto	worldTypeMenuLabel	string	controller/newGameCatalog.ts	79	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania świata (UI → silnik). Czytane wyłącznie w controller/newGameQueries.ts (porównanie z odpowiedzią); żaden moduł renderujący.	1	controller/newGameQueries.ts
+WorldQueriesDto	worldType	string	controller/newGameCatalog.ts	81	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole zapytania świata (UI → silnik). Czytane wyłącznie w controller/newGameQueries.ts (porównanie z odpowiedzią); żaden moduł renderujący.	1	controller/newGameQueries.ts
+CityStatesMenuSelection	opts	string[]	controller/newGameCatalog.ts	88	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+CityStatesMenuSelection	descs	string[]	controller/newGameCatalog.ts	89	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+NewGameCatalogConstantsDto	newGameDefaultPlayerCivId	string	controller/newGameCatalog.ts	97	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+NewGameCatalogConstantsDto	newGameDefaultStartEpochId	string	controller/newGameCatalog.ts	98	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+NewGameCatalogConstantsDto	newGameDefaultRenderQuality	string	controller/newGameCatalog.ts	99	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+GetNewGameCatalogCommand	map_size_menu_label	string	controller/newGameCatalog.ts	117	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+GetNewGameCatalogCommand	start_epoch_id	string	controller/newGameCatalog.ts	118	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+GetNewGameCatalogCommand	world_type_menu_label	string	controller/newGameCatalog.ts	119	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+GetNewGameCatalogCommand	civ_matrix_civ_key	string	controller/newGameCatalog.ts	122	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+GetNewGameCatalogCommand	civ_start_epochs	string[]	controller/newGameCatalog.ts	123	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+GetNewGameCatalogCommand	civ_selected_epoch_id	string	controller/newGameCatalog.ts	124	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+GetNewGameCatalogRequest	requestId	string	controller/newGameCatalog.ts	129	a	Runda 3 (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, P1–P4). Klasa e -> a (P4): Pole żądania (UI → silnik): identyfikator żądania. Czytane wyłącznie w controller/newGameCatalog.ts; odpowiedź nie zawiera tekstu dla gracza z tego pola.	1	controller/newGameCatalog.ts
+GetNewGameCatalogResponse	requestId	string	controller/newGameCatalog.ts	135	f	not reached: no reachable file (from src/main.ts) reads this field	0	-
+RivalsState	ownerLabels[].label	unknown (walidowane jako string w ownerLabelsFromState)	ui/rivalsPanel.ts	22	d	[poza inwentarzem] Runda 4 (Q2). Etykieta właściciela liczona przez silnik (rust-port/engine/src/domain/playable_owner_labels.rs, separator i sufiks z display-names-params.json), np. „Sparta · Grecy · miasto-państwo”. Poprawka: localizeOwnerLabel (ui/rivalsPanel.ts): część będąca nazwą cywilizacji → data-civ-name-* (civNameDisplay, ten sam helper co kreator, engineTextKeys.ts), sufiks miasto-państwo (tylko gdy isCityState) → klucz data-city-state (locales/en/data.ftl). Nazwa miasta i nieznane części bez zmian; PL bez zmian. Dowód: src/ui/rivalsPanel.test.mjs (EN „Sparta · Greeks · city-state”, PL znak w znak, mutacje M1-M3 czerwienią).	0	-
+RivalsState.startPlan.aiOwners[]	displayName	unknown (walidowane jako string w buildRivalRows)	ui/rivalsPanel.ts	25	d	[poza inwentarzem] Runda 4 (Q2). Nazwa rywala bez etykiety silnika = PL nazwa cywilizacji z civs.json (np. „Grecy”). Poprawka: localizeOwnerLabel (ui/rivalsPanel.ts) → civNameDisplay; EN „Greeks”, PL bez zmian. Dowód: src/ui/rivalsPanel.test.mjs (EN „Greeks — AI rival”, PL „Grecy — rywal AI”).	0	-
+CivOption	religia	string	ui/newGameFlow.ts	140	d	[poza inwentarzem] Runda 3 (P5), poza inwentarzem typów (typ lokalny newGameFlow.ts, dostęp raw['Religia']). Wartości z civs.json „Religia” (15 w zrzucie). Poprawka: civReligionDisplay → data-civ-religion-* (engineTextKeys.ts), 15 kluczy EN; PL bez zmian. Runda 4 (Q1): klucz kult_slonca_inti = „Cult of the Sun (Inti)”. Dowód: i18n-dto-marker.test.mjs (EN „Religion: Roman religion / state cult”, PL „Religia: Religia rzymska / kult państwa”).	0	-

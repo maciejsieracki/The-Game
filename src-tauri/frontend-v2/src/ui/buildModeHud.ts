@@ -707,7 +707,7 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
       const ic = impIconHtml(t.key);
       const costLabel = t.kosztPraca <= 0 ? 'FREE' : t.kosztPraca + ' P';
       const hint = techLocked
-        ? (t.lockHint ?? (t.techLabel ? tx('bmhd-technologia') + t.techLabel + '»' : tx('bmhd-zablokowane')))
+        ? (t.lockHint ?? (t.techLabel ? tx('bmhd-technologia', { techLabel: t.techLabel }) : tx('bmhd-zablokowane')))
         : insufficientPraca
           ? `${tx('bmhd-za-malo-pracy-potrzeba', { kosztPraca: String(t.kosztPraca), pracaPool: String(Math.floor(pracaPool)) })}`
           : '';

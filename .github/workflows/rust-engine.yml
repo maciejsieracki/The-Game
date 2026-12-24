@@ -62,13 +62,20 @@ jobs:
           git fetch --no-tags --depth=1 origin 07d2fbd72f758705f8e1d59cc4968027ffbafe75
           git cat-file -e 07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/battle/battleScene.ts
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 
       - name: Format check
         run: cargo fmt --all -- --check
+
+      # Seconds instead of a compile error (E0432) after half an hour: a new test
+      # file which is not registered, or needs its own crate root, fails here.
+      - name: Test groups are up to date
+        run: |
+          python3 -m unittest discover -s tests/suites -p 'test_*.py'
+          python3 tests/suites/generate.py --check
 
       - name: Public parity and golden vectors
         run: cargo test --locked --test parity_suite
@@ -110,8 +117,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 
@@ -159,8 +166,8 @@ jobs:
           git fetch --no-tags --depth=1 origin 07d2fbd72f758705f8e1d59cc4968027ffbafe75
           git cat-file -e 07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/battle/battleScene.ts
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 

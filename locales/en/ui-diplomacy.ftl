@@ -311,7 +311,7 @@ dtbt-dodaj-do-kontrpropozycji = Add to the counter-proposal
 dtbt-co-oddajesz = What you give
 dtbt-co-ile-tur-trwa = How many turns the exchange lasts (turns, max 30)
 dtbt-surowiec-i-zaplata-plyna = The resource and payment flow EVERY TURN for the chosen time. The deal disappears when it expires, the treaty is broken or war starts.
-dtbt-tryb-co-ture = The “Every turn
+dtbt-tryb-co-ture = The “Every turn”
 dtbt-i-czas-obowiazuja-po = mode and the duration apply once a resource (units) is added to the basket.
 dtbt-opcjonalnie-doloz-wymiane-pw = Optional — add a PW exchange (not required to propose the treaty)
 dtbt-dolozona-wymiana-pw = Added PW exchange
@@ -469,3 +469,27 @@ dpl-tur = turns
 
 # src/ui/sciencePicker.ts
 spr-tur = turns
+
+# src/controller/diploList.ts, src/controller/diploListMount.ts (R-CLAUDE-R3D-D2-LISTA-DYPLOMACJI-MONTAZ-20261224).
+dlist-citizens = Citizens: { $count }
+dlist-army = Army: { $count }
+dlist-their-respect = Their respect: { $value }
+dlist-our-respect = Our respect: { $value }
+dlist-trust = Trust: { $value }
+dlist-relation = Relations: { $tier }
+dlist-treaty-nap = Non-aggression pact
+dlist-treaty-defensive-alliance = Defensive alliance
+dlist-treaty-full-alliance = Military alliance
+dlist-treaty-exchange = Trade agreement
+dlist-treaty-trade-route = Trade treaty
+dlist-treaty-vassalization = Vassalage
+dlist-treaty-military-march = Right-of-passage treaty (military)
+dlist-treaty-open-borders = Right-of-passage treaty (civilian)
+dlist-treaty-barbarians = Joint fight against barbarians (3 turns)
+dlist-capital = Capital: { $name }
+dlist-capital-none = No capital on the map — this state has no capital city yet.
+# Port-only.
+dlist-capital-unknown = You do not know yet where the capital of this state is — explore the map.
+dlist-no-audience = { $name } — the audience is not available yet in this version of the game.
+dlist-hint = The audience is not available yet in this version of the game. Esc — back. Click the handshake in the toolbar again to close the list.
+dlist-read-failed = The diplomacy list could not be read. Try again.

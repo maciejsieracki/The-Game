@@ -9,9 +9,9 @@
       "src": "gra/src/ui/buildModeHud.ts",
       "webSha256": "80abf00fb6781a2567871f1666520ffd1d22fdf30e009d48f9806f3e5e6324f4",
       "webBytes": 50321,
-      "portSha256": "ae99dbde131e9c65d7c09491c6722a28ca2197f48bbf553db7ba9fabcb8221f7",
-      "portBytes": 51483,
-      "onlyPortCount": 31,
+      "portSha256": "5e7d04adc5d62110e8be99f4567bce636ca70af8d84ea3b275c148d60bd1a929",
+      "portBytes": 51478,
+      "onlyPortCount": 33,
       "onlyPort": [
         [
           "+",
@@ -167,6 +167,16 @@
           "−",
           "      const insufficientPraca = !techLocked && t.kosztPraca > pracaPool;",
           "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "        ? (t.lockHint ?? (t.techLabel ? `Technologia: «${t.techLabel}»` : 'Zablokowane'))",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "        ? (t.lockHint ?? (t.techLabel ? 'Technologia: «' + t.techLabel + '»' : 'Zablokowane'))",
+          "tekst_i18n"
         ]
       ],
       "reason": {
@@ -178,7 +188,8 @@
           "kod_portu_lokalny": 2,
           "katalog_staticCatalog": 2,
           "odczyt_pola_dto": 1,
-          "wyrazenie_logiki_web": 1
+          "wyrazenie_logiki_web": 1,
+          "tekst_i18n": 2
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
@@ -187,7 +198,8 @@
           "kod_portu_lokalny": "KOD PORTU BUDOWY: stała AUTO_BUILD_DISABLED_HINT z tekstem skopiowanym z web game/auto-build-gate.ts:48 (identyczny literał, wg komentarza REPIN UI-3-C) oraz pole affordable w typie opcji ulepszenia, którego wartość liczy Rust.",
           "katalog_staticCatalog": "KATALOG: stałe MAX_PROCENT_PULI_IMPERIUM i MAX_ULEPSZENIA_PRACA_AUTO_PERCENT z game/cities czytane z staticCatalog().constants.",
           "odczyt_pola_dto": "ODCZYT POLA DTO: const insufficientPraca = !techLocked && !t.affordable czyta affordable policzone przez Rust zamiast porównania kosztu z pulą Pracy.",
-          "wyrazenie_logiki_web": "WYRAŻENIE WEB: const insufficientPraca = !techLocked && t.kosztPraca > pracaPool — porównanie kosztu z pulą Pracy liczone w webie; w porcie zastąpione odczytem affordable z Rust (P5.5)."
+          "wyrazenie_logiki_web": "WYRAŻENIE WEB: const insufficientPraca = !techLocked && t.kosztPraca > pracaPool — porównanie kosztu z pulą Pracy liczone w webie; w porcie zastąpione odczytem affordable z Rust (P5.5).",
+          "tekst_i18n": "TEKST I18N: fragment tekstu (Technologia / zamknij to okno) przeniesiony do locales/*.ftl z argumentem { $label } albo { $techLabel }, a w pinowanym widoku ten sam tekst zapisany jako szablon zamiast łączenia ciągów; treść wyjściowa bez zmian."
         }
       }
     },
@@ -1401,9 +1413,9 @@
       "src": "gra/src/ui/diplomacyNegotiationModal.ts",
       "webSha256": "5abbc4db78b7a0b99e00bd334a08ed38fc10174f68cc20c5f765ddebd99c00b2",
       "webBytes": 27396,
-      "portSha256": "a535d692f1f47c3606464075b917ba80e6a40ede1ff3e0789cfa0b771c03bd5d",
-      "portBytes": 27735,
-      "onlyPortCount": 25,
+      "portSha256": "89e839b36ae06f8fbb53741b52e089a35a27f2a7627c3b60607b454cd883809a",
+      "portBytes": 27725,
+      "onlyPortCount": 27,
       "onlyPort": [
         [
           "+",
@@ -1529,6 +1541,16 @@
           "−",
           "  ) => { accepted: boolean; pwBalance?: number };",
           "wyrazenie_logiki_web"
+        ],
+        [
+          "+",
+          "      return sub + `<p class=\"cdn-sub\">${TRAKTAT_HANDLOWY_LABEL} — zamknij to okno i użyj przycisku „${TRAKTAT_HANDLOWY_LABEL}\" na stole (bez koszyka).</p>`;",
+          "tekst_i18n"
+        ],
+        [
+          "−",
+          "      return sub + '<p class=\"cdn-sub\">' + TRAKTAT_HANDLOWY_LABEL + ' — zamknij to okno i użyj przycisku „' + TRAKTAT_HANDLOWY_LABEL + '\" na stole (bez koszyka).</p>';",
+          "tekst_i18n"
         ]
       ],
       "reason": {
@@ -1539,7 +1561,8 @@
           "struktura_nawiasy": 1,
           "typy": 2,
           "katalog_staticCatalog": 1,
-          "wyrazenie_logiki_web": 4
+          "wyrazenie_logiki_web": 4,
+          "tekst_i18n": 2
         },
         "uzasadnienia": {
           "komentarze": "KOMENTARZE: komentarze i JSDoc dopisane w porcie (odwołania do P5.x, REPIN, ZAŁOŻENIE, pinów web, wersje EN) albo usunięte z weba razem z kodem, którego dotyczą; nie są kodem wykonywalnym.",
@@ -1547,7 +1570,8 @@
           "struktura_nawiasy": "STRUKTURA: wiersze złożone wyłącznie z nawiasów, przecinków, średników lub pustych linii, czyli przesunięcie granic bloków po zmianie treści; nie zawierają kodu wykonywalnego ani tekstu widocznego w UI.",
           "typy": "TYPY: deklaracje interface, type i aliasy przepisane na typy DTO z viewmodel/types albo na lokalne aliasy string; kształt danych podaje Rust, a nie logika web.",
           "katalog_staticCatalog": "KATALOG: stała TRAKTAT_HANDLOWY_LABEL z staticCatalog().labels (web: TRAKTAT_HANDLOWY_LABEL z game/diplomacy-display).",
-          "wyrazenie_logiki_web": "HAK PODGLĄDU WEB: pola tradeFairnessPreview (callback gry: givePn, receivePn, accepted, pwBalance) usunięte z typu w porcie; bramkę PW wymiany liczy Rust w DiplomacyBasketPreviewDto (accepted, balancePn; zapytanie basketSummary, P5.2)."
+          "wyrazenie_logiki_web": "HAK PODGLĄDU WEB: pola tradeFairnessPreview (callback gry: givePn, receivePn, accepted, pwBalance) usunięte z typu w porcie; bramkę PW wymiany liczy Rust w DiplomacyBasketPreviewDto (accepted, balancePn; zapytanie basketSummary, P5.2).",
+          "tekst_i18n": "TEKST I18N: fragment tekstu (Technologia / zamknij to okno) przeniesiony do locales/*.ftl z argumentem { $label } albo { $techLabel }, a w pinowanym widoku ten sam tekst zapisany jako szablon zamiast łączenia ciągów; treść wyjściowa bez zmian."
         }
       }
     },

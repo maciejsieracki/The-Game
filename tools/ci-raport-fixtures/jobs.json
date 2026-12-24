@@ -1,0 +1,1060 @@
+{
+ "51510160112": [
+  {
+   "id": 159189384019,
+   "name": "Lint added lines for Polish diacritics (warn)",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:41:24Z",
+   "completed_at": "2026-12-24T04:43:31Z",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:41:24Z",
+     "completed_at": "2026-12-24T04:41:25Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:41:25Z",
+     "completed_at": "2026-12-24T04:42:59Z"
+    },
+    {
+     "name": "Self-test of the lint script",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:42:59Z",
+     "completed_at": "2026-12-24T04:43:03Z"
+    },
+    {
+     "name": "Lint added lines (warn mode)",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:43:03Z",
+     "completed_at": "2026-12-24T04:43:29Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "number": 8,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:43:29Z",
+     "completed_at": "2026-12-24T04:43:29Z"
+    },
+    {
+     "name": "Complete job",
+     "number": 9,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:43:29Z",
+     "completed_at": "2026-12-24T04:43:29Z"
+    }
+   ]
+  }
+ ],
+ "51510160158": [
+  {
+   "id": 159189383722,
+   "name": "Every resolving cargo command uses --locked; lockfiles are current",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:42:58Z",
+   "completed_at": "2026-12-24T04:43:55Z",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:42:59Z",
+     "completed_at": "2026-12-24T04:43:00Z"
+    },
+    {
+     "name": "Checkout",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:43:00Z",
+     "completed_at": "2026-12-24T04:43:44Z"
+    },
+    {
+     "name": "Install stable Rust",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:43:44Z",
+     "completed_at": "2026-12-24T04:43:45Z"
+    },
+    {
+     "name": "Guard self-test",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:43:45Z",
+     "completed_at": "2026-12-24T04:43:47Z"
+    },
+    {
+     "name": "Guard on repository",
+     "number": 5,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:43:47Z",
+     "completed_at": "2026-12-24T04:43:52Z"
+    },
+    {
+     "name": "Post Checkout",
+     "number": 10,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:43:52Z",
+     "completed_at": "2026-12-24T04:43:52Z"
+    },
+    {
+     "name": "Complete job",
+     "number": 11,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:43:52Z",
+     "completed_at": "2026-12-24T04:43:52Z"
+    }
+   ]
+  }
+ ],
+ "51510160030": [
+  {
+   "id": 159189383497,
+   "name": "bridge contract (handler list, engine test, Tauri shell probe)",
+   "status": "completed",
+   "conclusion": "failure",
+   "started_at": "2026-12-24T04:44:39Z",
+   "completed_at": "2026-12-24T04:49:18Z",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:44:40Z",
+     "completed_at": "2026-12-24T04:44:41Z"
+    },
+    {
+     "name": "Checkout",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:44:41Z",
+     "completed_at": "2026-12-24T04:45:22Z"
+    },
+    {
+     "name": "Setup Node",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:45:22Z",
+     "completed_at": "2026-12-24T04:45:27Z"
+    },
+    {
+     "name": "Install Tauri system libraries",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:45:27Z",
+     "completed_at": "2026-12-24T04:45:55Z"
+    },
+    {
+     "name": "Install stable Rust",
+     "number": 5,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:45:55Z",
+     "completed_at": "2026-12-24T04:45:57Z"
+    },
+    {
+     "name": "Fetch locked crates (engine, desktop shell)",
+     "number": 6,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:45:57Z",
+     "completed_at": "2026-12-24T04:46:02Z"
+    },
+    {
+     "name": "Bridge contract (node tests/bridge_contract.cjs)",
+     "number": 7,
+     "status": "completed",
+     "conclusion": "failure",
+     "started_at": "2026-12-24T04:46:02Z",
+     "completed_at": "2026-12-24T04:49:16Z"
+    },
+    {
+     "name": "Test leaves the repository unchanged",
+     "number": 8,
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-24T04:49:16Z",
+     "completed_at": "2026-12-24T04:49:16Z"
+    },
+    {
+     "name": "Post Setup Node",
+     "number": 15,
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-24T04:49:16Z",
+     "completed_at": "2026-12-24T04:49:16Z"
+    },
+    {
+     "name": "Post Checkout",
+     "number": 16,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:49:16Z",
+     "completed_at": "2026-12-24T04:49:16Z"
+    },
+    {
+     "name": "Complete job",
+     "number": 17,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:49:16Z",
+     "completed_at": "2026-12-24T04:49:16Z"
+    }
+   ]
+  }
+ ],
+ "51459139336": [
+  {
+   "id": 159019716809,
+   "name": "civ-client (fmt, clippy)",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-23T23:01:43Z",
+   "completed_at": "2026-12-23T23:03:14Z",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:01:44Z",
+     "completed_at": "2026-12-23T23:01:45Z"
+    },
+    {
+     "name": "Checkout",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:01:45Z",
+     "completed_at": "2026-12-23T23:02:25Z"
+    },
+    {
+     "name": "Install stable Rust with quality tools",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:02:25Z",
+     "completed_at": "2026-12-23T23:02:26Z"
+    },
+    {
+     "name": "Format check",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:02:26Z",
+     "completed_at": "2026-12-23T23:02:33Z"
+    },
+    {
+     "name": "Clippy",
+     "number": 5,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:02:33Z",
+     "completed_at": "2026-12-23T23:03:12Z"
+    },
+    {
+     "name": "Post Checkout",
+     "number": 10,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:03:12Z",
+     "completed_at": "2026-12-23T23:03:13Z"
+    },
+    {
+     "name": "Complete job",
+     "number": 11,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:03:13Z",
+     "completed_at": "2026-12-23T23:03:13Z"
+    }
+   ]
+  },
+  {
+   "id": 159019717229,
+   "name": "civ-desktop (fmt, clippy; cechy domyslne i gpu3d)",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-23T23:03:57Z",
+   "completed_at": "2026-12-23T23:07:45Z",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:03:58Z",
+     "completed_at": "2026-12-23T23:03:59Z"
+    },
+    {
+     "name": "Checkout",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:03:59Z",
+     "completed_at": "2026-12-23T23:04:48Z"
+    },
+    {
+     "name": "Biblioteki systemowe Tauri (Linux)",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:04:48Z",
+     "completed_at": "2026-12-23T23:05:08Z"
+    },
+    {
+     "name": "Setup Node",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:05:08Z",
+     "completed_at": "2026-12-23T23:05:13Z"
+    },
+    {
+     "name": "Build frontendu (frontendDist dla generate_context)",
+     "number": 5,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:05:13Z",
+     "completed_at": "2026-12-23T23:05:17Z"
+    },
+    {
+     "name": "Install stable Rust with quality tools",
+     "number": 6,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:05:17Z",
+     "completed_at": "2026-12-23T23:05:19Z"
+    },
+    {
+     "name": "Format check",
+     "number": 7,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:05:19Z",
+     "completed_at": "2026-12-23T23:05:27Z"
+    },
+    {
+     "name": "Clippy (cechy domyslne)",
+     "number": 8,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:05:27Z",
+     "completed_at": "2026-12-23T23:07:15Z"
+    },
+    {
+     "name": "Clippy (feature gpu3d)",
+     "number": 9,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:07:15Z",
+     "completed_at": "2026-12-23T23:07:42Z"
+    },
+    {
+     "name": "Post Setup Node",
+     "number": 17,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:07:42Z",
+     "completed_at": "2026-12-23T23:07:42Z"
+    },
+    {
+     "name": "Post Checkout",
+     "number": 18,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:07:42Z",
+     "completed_at": "2026-12-23T23:07:42Z"
+    },
+    {
+     "name": "Complete job",
+     "number": 19,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:07:42Z",
+     "completed_at": "2026-12-23T23:07:42Z"
+    }
+   ]
+  },
+  {
+   "id": 159019717366,
+   "name": "Straznik pokrycia fmt/clippy (node --test)",
+   "status": "completed",
+   "conclusion": "failure",
+   "started_at": "2026-12-23T23:07:18Z",
+   "completed_at": "2026-12-23T23:08:00Z",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:07:18Z",
+     "completed_at": "2026-12-23T23:07:19Z"
+    },
+    {
+     "name": "Checkout",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:07:19Z",
+     "completed_at": "2026-12-23T23:07:57Z"
+    },
+    {
+     "name": "Setup Node",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:07:57Z",
+     "completed_at": "2026-12-23T23:07:58Z"
+    },
+    {
+     "name": "Testy strażnika",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "failure",
+     "started_at": "2026-12-23T23:07:58Z",
+     "completed_at": "2026-12-23T23:07:58Z"
+    },
+    {
+     "name": "Strażnik na repo",
+     "number": 5,
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-23T23:07:58Z",
+     "completed_at": "2026-12-23T23:07:58Z"
+    },
+    {
+     "name": "Post Setup Node",
+     "number": 9,
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-23T23:07:58Z",
+     "completed_at": "2026-12-23T23:07:58Z"
+    },
+    {
+     "name": "Post Checkout",
+     "number": 10,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:07:58Z",
+     "completed_at": "2026-12-23T23:07:58Z"
+    },
+    {
+     "name": "Complete job",
+     "number": 11,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:07:58Z",
+     "completed_at": "2026-12-23T23:07:58Z"
+    }
+   ]
+  },
+  {
+   "id": 159019717479,
+   "name": "civ-view-model (fmt, clippy)",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-23T23:06:05Z",
+   "completed_at": "2026-12-23T23:07:12Z",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:06:06Z",
+     "completed_at": "2026-12-23T23:06:07Z"
+    },
+    {
+     "name": "Checkout",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:06:07Z",
+     "completed_at": "2026-12-23T23:06:52Z"
+    },
+    {
+     "name": "Install stable Rust with quality tools",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:06:52Z",
+     "completed_at": "2026-12-23T23:06:53Z"
+    },
+    {
+     "name": "Format check",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:06:53Z",
+     "completed_at": "2026-12-23T23:06:55Z"
+    },
+    {
+     "name": "Clippy",
+     "number": 5,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:06:55Z",
+     "completed_at": "2026-12-23T23:07:10Z"
+    },
+    {
+     "name": "Post Checkout",
+     "number": 10,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:07:10Z",
+     "completed_at": "2026-12-23T23:07:10Z"
+    },
+    {
+     "name": "Complete job",
+     "number": 11,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:07:10Z",
+     "completed_at": "2026-12-23T23:07:10Z"
+    }
+   ]
+  }
+ ],
+ "51510160188": [
+  {
+   "id": 159189384288,
+   "name": "civ-i18n (fmt, test, clippy)",
+   "status": "completed",
+   "conclusion": "success",
+   "started_at": "2026-12-24T04:47:53Z",
+   "completed_at": "2026-12-24T04:48:51Z",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:47:53Z",
+     "completed_at": "2026-12-24T04:47:54Z"
+    },
+    {
+     "name": "Checkout",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:47:54Z",
+     "completed_at": "2026-12-24T04:48:34Z"
+    },
+    {
+     "name": "Install stable Rust with quality tools",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:48:34Z",
+     "completed_at": "2026-12-24T04:48:37Z"
+    },
+    {
+     "name": "Format check (i18n)",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:48:37Z",
+     "completed_at": "2026-12-24T04:48:38Z"
+    },
+    {
+     "name": "Tests (i18n)",
+     "number": 5,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:48:38Z",
+     "completed_at": "2026-12-24T04:48:47Z"
+    },
+    {
+     "name": "Clippy (i18n)",
+     "number": 6,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:48:47Z",
+     "completed_at": "2026-12-24T04:48:49Z"
+    },
+    {
+     "name": "Post Checkout",
+     "number": 12,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:48:49Z",
+     "completed_at": "2026-12-24T04:48:49Z"
+    },
+    {
+     "name": "Complete job",
+     "number": 13,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:48:49Z",
+     "completed_at": "2026-12-24T04:48:49Z"
+    }
+   ]
+  },
+  {
+   "id": 159189384828,
+   "name": "Native Windows parity, tests, clippy and benchmarks",
+   "status": "in_progress",
+   "conclusion": null,
+   "started_at": "2026-12-24T04:47:10Z",
+   "completed_at": null,
+   "labels": [
+    "windows-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:47:11Z",
+     "completed_at": "2026-12-24T04:47:13Z"
+    },
+    {
+     "name": "Disable autocrlf (LF jak na Linuksie)",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:47:13Z",
+     "completed_at": "2026-12-24T04:47:14Z"
+    },
+    {
+     "name": "Checkout",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:47:14Z",
+     "completed_at": "2026-12-24T04:48:07Z"
+    },
+    {
+     "name": "Fetch web pin object",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:48:07Z",
+     "completed_at": "2026-12-24T04:48:31Z"
+    },
+    {
+     "name": "Install stable Rust with quality tools",
+     "number": 5,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:48:31Z",
+     "completed_at": "2026-12-24T04:48:37Z"
+    },
+    {
+     "name": "Windows runner and toolchain readback",
+     "number": 6,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:48:37Z",
+     "completed_at": "2026-12-24T04:48:39Z"
+    },
+    {
+     "name": "Format check (batched)",
+     "number": 7,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:48:39Z",
+     "completed_at": "2026-12-24T04:48:55Z"
+    },
+    {
+     "name": "Public parity and golden vectors",
+     "number": 8,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:48:55Z",
+     "completed_at": "2026-12-24T04:53:50Z"
+    },
+    {
+     "name": "All engine targets",
+     "number": 9,
+     "status": "in_progress",
+     "conclusion": null,
+     "started_at": "2026-12-24T04:53:50Z",
+     "completed_at": null
+    },
+    {
+     "name": "Clippy",
+     "number": 10,
+     "status": "pending",
+     "conclusion": null,
+     "started_at": null,
+     "completed_at": null
+    },
+    {
+     "name": "Benchmark profile compile",
+     "number": 11,
+     "status": "pending",
+     "conclusion": null,
+     "started_at": null,
+     "completed_at": null
+    },
+    {
+     "name": "Deterministic module benchmark smoke",
+     "number": 12,
+     "status": "pending",
+     "conclusion": null,
+     "started_at": null,
+     "completed_at": null
+    },
+    {
+     "name": "Post Checkout",
+     "number": 24,
+     "status": "pending",
+     "conclusion": null,
+     "started_at": null,
+     "completed_at": null
+    }
+   ]
+  },
+  {
+   "id": 159189384873,
+   "name": "Public parity, tests, clippy and benchmarks",
+   "status": "completed",
+   "conclusion": "failure",
+   "started_at": "2026-12-24T04:49:28Z",
+   "completed_at": "2026-12-24T05:33:59Z",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:49:28Z",
+     "completed_at": "2026-12-24T04:49:30Z"
+    },
+    {
+     "name": "Free disk space",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:49:30Z",
+     "completed_at": "2026-12-24T04:50:48Z"
+    },
+    {
+     "name": "Checkout",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:50:48Z",
+     "completed_at": "2026-12-24T04:51:25Z"
+    },
+    {
+     "name": "Fetch web pin object",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:51:25Z",
+     "completed_at": "2026-12-24T04:51:44Z"
+    },
+    {
+     "name": "Install stable Rust with quality tools",
+     "number": 5,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:51:44Z",
+     "completed_at": "2026-12-24T04:51:47Z"
+    },
+    {
+     "name": "Format check",
+     "number": 6,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:51:47Z",
+     "completed_at": "2026-12-24T04:51:53Z"
+    },
+    {
+     "name": "Public parity and golden vectors",
+     "number": 7,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T04:51:53Z",
+     "completed_at": "2026-12-24T04:54:10Z"
+    },
+    {
+     "name": "All engine targets",
+     "number": 8,
+     "status": "completed",
+     "conclusion": "failure",
+     "started_at": "2026-12-24T04:54:10Z",
+     "completed_at": "2026-12-24T05:30:54Z"
+    },
+    {
+     "name": "Clippy",
+     "number": 9,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T05:30:54Z",
+     "completed_at": "2026-12-24T05:31:48Z"
+    },
+    {
+     "name": "Benchmark profile compile",
+     "number": 10,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T05:31:48Z",
+     "completed_at": "2026-12-24T05:33:57Z"
+    },
+    {
+     "name": "Deterministic module benchmark smoke",
+     "number": 11,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T05:33:57Z",
+     "completed_at": "2026-12-24T05:33:58Z"
+    },
+    {
+     "name": "Post Checkout",
+     "number": 22,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T05:33:58Z",
+     "completed_at": "2026-12-24T05:33:58Z"
+    },
+    {
+     "name": "Complete job",
+     "number": 23,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-24T05:33:58Z",
+     "completed_at": "2026-12-24T05:33:58Z"
+    }
+   ]
+  }
+ ],
+ "51445199290": [
+  {
+   "id": 159019445246,
+   "name": "gpu3d tests on lavapipe (serial, no skip)",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "started_at": "2026-12-23T23:01:15Z",
+   "completed_at": "2026-12-23T23:01:38Z",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:01:15Z",
+     "completed_at": "2026-12-23T23:01:16Z"
+    },
+    {
+     "name": "Checkout",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "cancelled",
+     "started_at": "2026-12-23T23:01:16Z",
+     "completed_at": "2026-12-23T23:01:36Z"
+    },
+    {
+     "name": "Install Tauri system libraries and Mesa lavapipe",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-23T23:01:36Z",
+     "completed_at": "2026-12-23T23:01:36Z"
+    },
+    {
+     "name": "Install stable Rust",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-23T23:01:36Z",
+     "completed_at": "2026-12-23T23:01:36Z"
+    },
+    {
+     "name": "Tests (feature gpu3d, serial, REQUIRE_GPU=1)",
+     "number": 5,
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-23T23:01:36Z",
+     "completed_at": "2026-12-23T23:01:36Z"
+    },
+    {
+     "name": "Guard (adapter named, e2e ran, nothing skipped)",
+     "number": 6,
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-23T23:01:36Z",
+     "completed_at": "2026-12-23T23:01:36Z"
+    },
+    {
+     "name": "Post Checkout",
+     "number": 12,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:01:36Z",
+     "completed_at": "2026-12-23T23:01:36Z"
+    },
+    {
+     "name": "Complete job",
+     "number": 13,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T23:01:36Z",
+     "completed_at": "2026-12-23T23:01:37Z"
+    }
+   ]
+  }
+ ],
+ "51431698878": [
+  {
+   "id": 158926194115,
+   "name": "bridge contract (handler list, engine test, Tauri shell probe)",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "started_at": "2026-12-23T20:34:16Z",
+   "completed_at": "2026-12-23T20:38:31Z",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "steps": [
+    {
+     "name": "Set up job",
+     "number": 1,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T20:34:17Z",
+     "completed_at": "2026-12-23T20:34:18Z"
+    },
+    {
+     "name": "Checkout",
+     "number": 2,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T20:34:18Z",
+     "completed_at": "2026-12-23T20:34:30Z"
+    },
+    {
+     "name": "Setup Node",
+     "number": 3,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T20:34:30Z",
+     "completed_at": "2026-12-23T20:34:31Z"
+    },
+    {
+     "name": "Install Tauri system libraries",
+     "number": 4,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T20:34:31Z",
+     "completed_at": "2026-12-23T20:34:53Z"
+    },
+    {
+     "name": "Install stable Rust",
+     "number": 5,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T20:34:53Z",
+     "completed_at": "2026-12-23T20:34:54Z"
+    },
+    {
+     "name": "Fetch locked crates (engine, desktop shell)",
+     "number": 6,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T20:34:54Z",
+     "completed_at": "2026-12-23T20:34:58Z"
+    },
+    {
+     "name": "Bridge contract (node tests/bridge_contract.cjs)",
+     "number": 7,
+     "status": "completed",
+     "conclusion": "cancelled",
+     "started_at": "2026-12-23T20:34:58Z",
+     "completed_at": "2026-12-23T20:38:29Z"
+    },
+    {
+     "name": "Test leaves the repository unchanged",
+     "number": 8,
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-23T20:38:29Z",
+     "completed_at": "2026-12-23T20:38:29Z"
+    },
+    {
+     "name": "Post Setup Node",
+     "number": 15,
+     "status": "completed",
+     "conclusion": "skipped",
+     "started_at": "2026-12-23T20:38:29Z",
+     "completed_at": "2026-12-23T20:38:29Z"
+    },
+    {
+     "name": "Post Checkout",
+     "number": 16,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T20:38:29Z",
+     "completed_at": "2026-12-23T20:38:29Z"
+    },
+    {
+     "name": "Complete job",
+     "number": 17,
+     "status": "completed",
+     "conclusion": "success",
+     "started_at": "2026-12-23T20:38:29Z",
+     "completed_at": "2026-12-23T20:38:29Z"
+    }
+   ]
+  }
+ ]
+}

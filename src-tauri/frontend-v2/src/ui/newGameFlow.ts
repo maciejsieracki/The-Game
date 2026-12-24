@@ -54,6 +54,7 @@ import { safeKolorHex } from './kolorHex';
 import { t } from '../i18n'; // i18n-overlay
 import { tryT } from '../i18n';
 import { dataSlug, dataText, settingDescId, settingLabelId, settingOptionId } from './dataText';
+import { civNameDisplay, civReligionKey, matrixParamKey, matrixReasonKey, matrixStatusKey, menuDescKey } from './engineTextKeys';
 
 /** Pin `map/newGameMapDefaults.ts:131,134,141,460,540` — stałe z katalogu (odczyt przy ewaluacji modułu, P5.2-Z1). */
 const DEFAULT_PLAYER_CIV_ID = staticCatalog().constants.newGameDefaultPlayerCivId;
@@ -513,16 +514,25 @@ function loadNewGamePrefs(): void {
   }
 }
 
+// Set by a world-type change until the new land share is resolved. The prefs saved at the click still hold the
+// previous world type's share, so the next sync writes the resolved value to the prefs once more.
+let landFractionPrefsResavePending = false;
+
 function syncAdvLandFromWorldType(): void {
   if (advOpts.landFractionCustom) return;
   const worldLabel = settingValue('world_type') || 'Kontynenty';
   advOpts.landFractionPercent = defaultLandFractionPercentForTyp(typSwiataFromMenuLabel(worldLabel));
+  if (landFractionPrefsResavePending) {
+    landFractionPrefsResavePending = false;
+    markNewGamePrefsDirtyAndSave();
+  }
 }
 
 /** Zmiana typu świata → domyślny udział lądu per typ (chyba że gracz znów ruszy suwak). */
 function resetAdvLandOnWorldTypeChange(): void {
   // The exact Rust default is applied after the next asynchronous query snapshot arrives.
   advOpts.landFractionCustom = false;
+  landFractionPrefsResavePending = true;
 }
 
 function landFractionOptLabels(): string[] {
@@ -558,6 +568,8 @@ export interface NewGameFlowConfig {
   onStart: (params: NewGameParams) => void | Promise<void>;
   /** Powrot do menu glownego (przycisk Wstecz na kroku 1). */
   onCancel?: () => void;
+  /** Opens the last step with the choices of a start that failed, instead of step 1 with the stored ones. */
+  resume?: NewGameParams;
 }
 
 export interface NewGameFlowQueryInput {
@@ -717,6 +729,32 @@ function epochFlavor(id: string): string {
 }
 
 /**
+ * Civilization data from `civs.json` (engine data, Polish) shown in the UI language (R-CLAUDE-D5-I18N-TEKSTY-SILNIK, class d, K2).
+ * Key = `data-civ-<field>-<dataSlug(PL value)>` in `locales/<lang>/data.ftl`; without a key (PL) the value is returned.
+ * The PL value stays the internal value (start parameters, engine queries).
+ */
+// Shared helper from engineTextKeys.ts (round 4, Q2): the rivals list (rivalsPanel.ts) uses the same key.
+const civDisplayName = (value: string): string => civNameDisplay(tryT, value);
+const civDisplayStyle = (value: string): string => dataText(tryT, `data-civ-style-${dataSlug(value)}`, value);
+const civDisplaySpecialUnit = (value: string): string => dataText(tryT, `data-civ-unit-${dataSlug(value)}`, value);
+// R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224 (round 3): fixed engine texts; keys in engineTextKeys.ts.
+const matrixParamDisplay = (parameterId: string, value: string): string => dataText(tryT, matrixParamKey(parameterId), value);
+const matrixStatusDisplay = (value: string): string => dataText(tryT, matrixStatusKey(value), value);
+const matrixReasonDisplay = (value: string): string => dataText(tryT, matrixReasonKey(value), value);
+const menuDescDisplay = (value: string): string => dataText(tryT, menuDescKey(value), value);
+const civReligionDisplay = (value: string): string => dataText(tryT, civReligionKey(value), value);
+
+/** Copy of a matrix cell with the engine's fixed texts translated (parameter name, status, reason). */
+function localizeMatrixCell(raw: CivMatrixSemanticCell): CivMatrixSemanticCell {
+  return {
+    ...raw,
+    paramLabel: matrixParamDisplay(raw.parameterId, raw.paramLabel),
+    statusLabelPl: matrixStatusDisplay(raw.statusLabelPl),
+    statusReasonPl: matrixReasonDisplay(raw.statusReasonPl),
+  };
+}
+
+/**
  * Deklaracja `border-color` medalionu cywilizacji. `kolorHex` pochodzi z katalogu Rust (nie jest zaufany):
  * do atrybutu `style` trafia wyłącznie ścisły `#rrggbb` / `#rgb`. Web (pin 07d2fbd72) nie waliduje wartości —
  * wstawia ją wprost; fallback dla wartości niepoprawnej = brak deklaracji (jak dla pustego `kolorHex`).
@@ -839,7 +877,7 @@ function syncMiastaPanstwaOptions(): void {
   const bundle = miastaPanstwaMenuForMapLabel(mapLabel);
   const prev = cityRow.opts[cityRow.idx];
   cityRow.opts = bundle.opts;
-  cityRow.descs = bundle.descs;
+  cityRow.descs = bundle.descs.map(menuDescDisplay);
   const keepIdx = prev != null ? bundle.opts.indexOf(prev) : -1;
   cityRow.idx = keepIdx >= 0 ? keepIdx : bundle.domyslny;
 }
@@ -857,7 +895,7 @@ function syncCivTypesOptions(): void {
   const bundle = civTypesMenuForMapLabel(mapLabel, selEpoch, civRosterRows());
   const prev = civRow.opts[civRow.idx];
   civRow.opts = bundle.opts;
-  civRow.descs = bundle.descs;
+  civRow.descs = bundle.descs.map(menuDescDisplay);
   const min = parseInt(bundle.opts[0] ?? '1', 10);
   const max = parseInt(bundle.opts[bundle.opts.length - 1] ?? '1', 10);
   const prevNum = prev != null ? parseInt(prev, 10) : NaN;
@@ -897,6 +935,8 @@ function resetSettingsFromParams(): void {
 let rootEl: HTMLDivElement | null = null;
 let curStep = 1;
 let startSubmitted = false;
+/** Seed of the failed start: the first summary after a `resume` keeps it, a later one draws a new seed. */
+let resumeSeed: number | null = null;
 let selCiv: string | null = null;
 let civProfileCollapsed = true;
 /**
@@ -1339,7 +1379,8 @@ function civMatrixCellSearchText(cell: CivMatrixSemanticCell): string {
   ].join(' ').toLocaleLowerCase('pl-PL');
 }
 
-function appendCivMatrixCell(parent: HTMLElement, cell: CivMatrixSemanticCell): HTMLElement {
+function appendCivMatrixCell(parent: HTMLElement, rawCell: CivMatrixSemanticCell): HTMLElement {
+  const cell = localizeMatrixCell(rawCell);
   const row = document.createElement('details');
   row.className = 'civ-matrix-cell';
   row.dataset.civMatrixRow = 'true';
@@ -1399,7 +1440,7 @@ function appendCivMatrixProfile(parent: HTMLElement, civKey: string): void {
   const profile = buildCivMatrixSemanticProfile(civKey);
   const box = el('section', 'civ-matrix-profile');
   box.dataset.civMatrixProfile = profile.civilizationId;
-  box.setAttribute('aria-label', t('ng-matrix-profile-aria', { name: profile.civilizationName }));
+  box.setAttribute('aria-label', t('ng-matrix-profile-aria', { name: civDisplayName(profile.civilizationName) }));
 
   const head = el('div', 'civ-matrix-profile-head');
   head.appendChild(el('div', 'civ-matrix-profile-title', t('ng-matrix-title')));
@@ -1511,7 +1552,7 @@ function renderCivStep(host: HTMLElement): void {
   const grid = el('div', 'civ-grid');
   for (const c of available) {
     const card = el('div', 'card' + (selCiv === c.id ? ' sel' : ''));
-    card.innerHTML = civMedallionHtml(c.id, selCiv === c.id, 'card', c.kolorHex) + '<div class="cn">' + escHtml(c.name) + '</div>';
+    card.innerHTML = civMedallionHtml(c.id, selCiv === c.id, 'card', c.kolorHex) + '<div class="cn">' + escHtml(civDisplayName(c.name)) + '</div>';
     card.addEventListener('click', () => { selCiv = c.id; markNewGamePrefsDirtyAndSave(); render(); });
     grid.appendChild(card);
   }
@@ -1527,18 +1568,18 @@ function renderCivStep(host: HTMLElement): void {
     detail.appendChild(empty);
   } else {
     const head = el('div', 'civ-dh');
-    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class="dn">' + escHtml(c.name) + '</div><div class="civ-dmeta">' + t('ng-civ-label') + '</div></div>';
+    head.innerHTML = civMedallionHtml(c.id, true, 'detail', c.kolorHex) + '<div><div class="dn">' + escHtml(civDisplayName(c.name)) + '</div><div class="civ-dmeta">' + t('ng-civ-label') + '</div></div>';
     detail.appendChild(head);
     const ds = el('div', 'civ-ds');
     ds.appendChild(el('div', 'dlbl', t('ng-civ-params')));
     if (c.styl) {
       const styl = el('div', 'meta-row');
-      styl.textContent = t('ng-civ-style', { value: c.styl });
+      styl.textContent = t('ng-civ-style', { value: civDisplayStyle(c.styl) });
       ds.appendChild(styl);
     }
     if (c.religia) {
       const rel = el('div', 'meta-row');
-      rel.textContent = t('ng-civ-religion', { value: c.religia });
+      rel.textContent = t('ng-civ-religion', { value: civReligionDisplay(c.religia) });
       ds.appendChild(rel);
     }
     if (c.typGlowny) {
@@ -1548,7 +1589,7 @@ function renderCivStep(host: HTMLElement): void {
     }
     detail.appendChild(ds);
     if (c.superJednostka) {
-      detail.appendChild(el('div', 'su', '<div class="l">\u2694 ' + t('ng-civ-special-unit') + '</div><div class="v">' + escHtml(c.superJednostka) + '</div>'));
+      detail.appendChild(el('div', 'su', '<div class="l">\u2694 ' + t('ng-civ-special-unit') + '</div><div class="v">' + escHtml(civDisplaySpecialUnit(c.superJednostka)) + '</div>'));
     }
     const preview = currentStartPreview();
     if (preview) appendKlasterBlock(detail, preview);
@@ -1628,7 +1669,7 @@ function renderSeat2Step(host: HTMLElement): void {
     const isPlayer1Civ = c.id === selCiv; // ABC-Q3: obrona w głębi — wyszarzone, nieklikalne.
     const isSel = selCiv2 === c.id;
     const card = el('div', 'card' + (isSel ? ' sel' : '') + (isPlayer1Civ ? ' disabled' : ''));
-    card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(c.name) + '</div>';
+    card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(civDisplayName(c.name)) + '</div>';
     if (isPlayer1Civ) {
       (card as HTMLElement).title = t('ng-seat1-civ-blocked');
     } else {
@@ -1648,18 +1689,18 @@ function renderSeat2Step(host: HTMLElement): void {
     detail.appendChild(empty);
   } else {
     const head = el('div', 'civ-dh');
-    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class="dn">' + escHtml(c2.name) + '</div><div class="civ-dmeta">' + t('ng-seat2-civ') + '</div></div>';
+    head.innerHTML = civMedallionHtml(c2.id, true, 'detail', c2.kolorHex) + '<div><div class="dn">' + escHtml(civDisplayName(c2.name)) + '</div><div class="civ-dmeta">' + t('ng-seat2-civ') + '</div></div>';
     detail.appendChild(head);
     const ds = el('div', 'civ-ds');
     ds.appendChild(el('div', 'dlbl', t('ng-civ-params')));
     if (c2.styl) {
       const styl = el('div', 'meta-row');
-      styl.textContent = t('ng-civ-style', { value: c2.styl });
+      styl.textContent = t('ng-civ-style', { value: civDisplayStyle(c2.styl) });
       ds.appendChild(styl);
     }
     detail.appendChild(ds);
     if (c2.superJednostka) {
-      detail.appendChild(el('div', 'su', '<div class="l">\u2694 ' + t('ng-civ-special-unit') + '</div><div class="v">' + escHtml(c2.superJednostka) + '</div>'));
+      detail.appendChild(el('div', 'su', '<div class="l">\u2694 ' + t('ng-civ-special-unit') + '</div><div class="v">' + escHtml(civDisplaySpecialUnit(c2.superJednostka)) + '</div>'));
     }
     appendCivMatrixProfile(detail, c2.id);
   }
@@ -2121,7 +2162,7 @@ function renderAiCivPicker(host: HTMLElement): void {
       const isSel = selAiCivIds.includes(c.id);
       const atCap = isAiCivCardDisabled(isSel, selAiCivIds.length, cap);
       const card = el('div', 'card' + (isSel ? ' sel' : '') + (atCap ? ' disabled' : ''));
-      card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(c.name) + '</div>';
+      card.innerHTML = civMedallionHtml(c.id, isSel, 'card', c.kolorHex) + '<div class="cn">' + escHtml(civDisplayName(c.name)) + '</div>';
       if (atCap) {
         (card as HTMLElement).title = t('ng-ai-cap', { cap: String(cap) });
       } else {
@@ -2268,7 +2309,8 @@ function buildParams(): NewGameParams {
     : undefined;
   // Keep per-game reproducibility internally; only the manual menu override
   // was removed. Persisted saves still carry this generated seed as before.
-  const seed = Math.floor(Math.random() * 1_000_000);
+  const seed = resumeSeed ?? Math.floor(Math.random() * 1_000_000);
+  resumeSeed = null;
   // R-HOTSEAT-ETAP6F-PART2-DATA-Q1: `selCiv2` nie jest dziś zapisywany przez
   // żaden ekran kreatora (zero UI w tym pod-temacie) — w praktyce zawsze
   // `null`, więc `civId2`/`civName2` są zawsze `undefined` na dzisiejszej
@@ -2345,7 +2387,7 @@ function renderGenStep(host: HTMLElement): void {
   const wrap = el('div', 'gen');
   wrap.appendChild(el('div', 'gt', t('ng-summary-title')));
   const rows: [string, string][] = [
-    [t('ng-sum-civ'), p.civName || t('ng-sum-not-selected')],
+    [t('ng-sum-civ'), p.civName ? civDisplayName(p.civName) : t('ng-sum-not-selected')],
     [t('ng-sum-epoch'), p.epoch ? epochName(p.epochId) : ''],
     [t('ng-sum-difficulty'), settingOptionText('difficulty', p.difficulty)],
     [t('ng-sum-map-size'), settingOptionText('map_size', p.mapSize)],
@@ -2712,6 +2754,49 @@ function syncSettLayoutHeight(): void {
 // Public API
 // ---------------------------------------------------------------------------
 
+/** Puts the choices of a failed start back; settings that are not in `NewGameParams` stay as stored. */
+function resumeFromParams(p: NewGameParams): void {
+  curStep = STEP_LABELS.length;
+  resumeSeed = p.seed;
+  selEpoch = p.epochId;
+  selCiv = p.civId;
+  selCiv2 = p.civId2 ?? null;
+  hotSeatEnabled = selCiv2 !== null;
+  humanDistanceMode = p.humanDistanceMode ?? 'losowo';
+  selAiCivIds = [...(p.selectedAiCivIds ?? [])];
+  if (p.advanced) advOpts = { ...p.advanced };
+  const labels: Record<string, string> = {
+    difficulty: p.difficulty,
+    map_size: p.mapSize,
+    world_type: p.worldType,
+    game_speed: p.speed,
+    map_quality: p.mapQualityLabel,
+    city_states_count: String(p.cityStatesCount),
+    civ_types_count: String(p.civTypesCount),
+    resources_density: p.worldDensityLabels.resources,
+    rivers_density: p.worldDensityLabels.rivers,
+    desert_density: p.worldDensityLabels.desert,
+    forest_density: p.worldDensityLabels.forest,
+    relief_density: p.worldDensityLabels.relief,
+  };
+  const switches: Record<string, boolean> = {
+    village_rewards_enabled: p.villageRewardsEnabled,
+    deals_end_turn_gate: p.dealsEndTurnGate !== false,
+    player_epoch_war: p.playerEpochWarEnabled !== false,
+    auto_build_enabled: p.autoBuildEnabled === true,
+  };
+  for (const [key, label] of Object.entries(labels)) {
+    if (applySettingLabel(key, label)) continue;
+    // The count lists follow the map size and are read again before the step is drawn; until then they hold the choice.
+    const row = SETT.find(x => x.key === key);
+    if (row) row.idx = row.opts.push(label) - 1;
+  }
+  for (const [key, on] of Object.entries(switches)) {
+    const row = SETT.find(x => x.key === key);
+    if (row) row.idx = row.opts.findIndex((opt) => (opt !== 'Wyłączone' && opt !== 'Wyłączona') === on);
+  }
+}
+
 /** Pokaz kreator nowej gry. */
 export function showNewGameFlow(config: NewGameFlowConfig): void {
   cfg = config;
@@ -2726,8 +2811,10 @@ export function showNewGameFlow(config: NewGameFlowConfig): void {
   showSeat2Screen = false;
   selEpoch = DEFAULT_START_EPOCH_ID;
   selAiCivIds = [];
+  resumeSeed = null;
   resetSettingsFromParams();
   loadNewGamePrefs();
+  if (config.resume) resumeFromParams(config.resume);
   ensureStyles();
   // PROTOTYP P-NEWGAME-OPISY-DO-TOOLTIP: idempotentne — hud.ts woła to samo przy
   // wejściu do gry; kreator działa PRZED tym momentem, więc włącza je tu sam.

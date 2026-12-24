@@ -171,7 +171,7 @@ function overlayCopy(opts: MapLoadingOverlayOptions): { title: string; meta: str
   if (opts.mode === 'load') {
     // Tylko etykieta zapisu dla gracza — bez ziarna i bez technicznego opisu regeneracji mapy.
     const meta = opts.saveLabel?.trim()
-      ? `«${escapeHtml(opts.saveLabel.trim())}»`
+      ? t('mlo-save-label', { label: escapeHtml(opts.saveLabel.trim()) })
       : `${escapeHtml(sizePart)} · ${escapeHtml(opts.typLabel)}`;
     return {
       title: t('mlo-load-title'),

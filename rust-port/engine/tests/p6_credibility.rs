@@ -700,17 +700,12 @@ fn three_turns_write_credibility_d2_finish_and_d4_streams() {
     // rejestr w zapisie
     let meta = war.to_meta_json();
     assert!(meta.contains_key(KEY_EVENTS) && meta.contains_key(KEY_STREAMS));
-    // R-RUSTPORT-P6-CRED-WOJNA-Q1: fixture ma wojne AI-AI z hamulca w turze 2 (N = 2), wiec hak P4
-    // zapisuje licznik "ostatnia wojna" obu stron (web `main.ts:12223-12224`). Milestone P4 nadal brak.
-    assert!(meta.contains_key(KEY_LAST_WAR) && !meta.contains_key(KEY_P4_MILESTONES));
-    assert_eq!(
-        reg_of(&war)
-            .last_war_turn
-            .iter()
-            .filter(|(_, t)| *t == 2.0)
-            .count(),
-        2,
-        "obie strony wojny AI-AI w turze 2"
+    // R-CLAUDE-D6-WOJNA-HAMULEC-20261223: wojna AI-AI z hamulca w turze 2 NIE zapisuje licznika "ostatnia wojna"
+    // (web `processDiploCrisisQueue` nie wola `chargeWarDeclarationCredibility`). Milestone P4 nadal brak.
+    assert!(!meta.contains_key(KEY_P4_MILESTONES));
+    assert!(
+        reg_of(&war).last_war_turn.is_empty(),
+        "wojna z hamulca bez licznika P4 (parytet z webem)"
     );
 
     // --- Zapis -> odczyt -> tura 4 daje to samo co ciagla gra (rejestr przechodzi przez zapis).

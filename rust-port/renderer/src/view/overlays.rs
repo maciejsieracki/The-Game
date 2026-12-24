@@ -429,6 +429,8 @@ pub struct TerritoryBorderCache {
     sig: Option<TerritoryBorderSignature>,
     group: Option<OverlayGroup>,
     builds: u64,
+    /// The other overlay groups of the session ([`overlay_layers_cached`]).
+    layers: LayerCache,
 }
 
 impl TerritoryBorderCache {
@@ -437,6 +439,13 @@ impl TerritoryBorderCache {
     #[must_use]
     pub const fn builds(&self) -> u64 {
         self.builds
+    }
+
+    /// Number of trade route, range, surroundings and worker field groups
+    /// built by [`overlay_layers_cached`] (diagnostics / tests).
+    #[must_use]
+    pub const fn layer_builds(&self) -> u64 {
+        self.layers.builds
     }
 
     /// `clearTerritoryBorderOverlay` (`main.ts:15532-15536`).
@@ -1059,8 +1068,83 @@ pub fn overlay_layers(
     overlay_layers_cached(input, ui, &mut TerritoryBorderCache::default())
 }
 
-/// [`overlay_layers`] with the territory border group taken from `cache`
-/// ([`territory_border_group_cached`]).
+/// The last value built from an input `K` (`None` before the first build).
+#[derive(Debug, Clone)]
+struct Memo<K, V>(Option<(K, V)>);
+
+impl<K, V> Default for Memo<K, V> {
+    fn default() -> Self {
+        Self(None)
+    }
+}
+
+impl<K: PartialEq, V: Clone> Memo<K, V> {
+    /// The kept value while `key` is unchanged, else the one of `build`
+    /// (counted in `builds`; an error is not kept).
+    fn get<E>(
+        &mut self,
+        key: K,
+        builds: &mut u64,
+        build: impl FnOnce() -> Result<V, E>,
+    ) -> Result<V, E> {
+        if let Some((k, v)) = &self.0 {
+            if *k == key {
+                return Ok(v.clone());
+            }
+        }
+        let v = build()?;
+        *builds += 1;
+        self.0 = Some((key, v.clone()));
+        Ok(v)
+    }
+}
+
+/// Everything [`worker_field_overlay`] reads of a field: the field and whether
+/// its hex is visible / explored.
+type WorkerFieldKey = (vm::WorkerFieldDto, bool, bool);
+
+/// Surroundings DTO and, per `yields` entry, `covering_improvement` of its hex.
+type OkolicaKey = (vm::OkolicaViewDto, Vec<bool>);
+
+/// The range, trade route, surroundings and worker groups of the last frame
+/// with the inputs they were built from (R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224).
+/// The web rebuilds a group only from its own refresh (`refreshRangeOverlays`,
+/// `refreshTradeRoutesOverlay`, `syncOkolicaOverlay`,
+/// `refreshWorkerFieldOverlay`), never on a mouse move; the client composes a
+/// frame for every hover hex. The terrain is fixed for one session.
+#[derive(Debug, Clone, Default)]
+struct LayerCache {
+    culture: Memo<Vec<vm::HexCoord>, Option<OverlayGroup>>,
+    religion: Memo<Vec<vm::HexCoord>, Option<OverlayGroup>>,
+    trade: Memo<Vec<vm::TradeRouteDto>, Option<OverlayGroup>>,
+    workers: Memo<(Vec<WorkerFieldKey>, vm::OwnerRef, bool), Option<WorkerFieldOverlay>>,
+    okolica: Memo<OkolicaKey, Option<CityOkolicaOverlay>>,
+    builds: u64,
+}
+
+impl LayerCache {
+    /// `build` through `memo`; when the web draws no group (`key` = `None`),
+    /// `None` and the kept group is dropped.
+    fn layer<K: PartialEq, V: Clone>(
+        memo: &mut Memo<K, Option<V>>,
+        builds: &mut u64,
+        key: Option<K>,
+        build: impl FnOnce() -> Result<Option<V>, OverlayAdapterError>,
+    ) -> Result<Option<V>, OverlayAdapterError> {
+        match key {
+            Some(key) => memo.get(key, builds, build),
+            None => {
+                *memo = Memo::default();
+                Ok(None)
+            }
+        }
+    }
+}
+
+/// [`overlay_layers`] with the groups taken from `cache` while their inputs
+/// are unchanged: the territory border as in
+/// [`territory_border_group_cached`], the others by their part of the DTO, the
+/// switches and (worker fields) the fog of their hexes.
 ///
 /// # Errors
 ///
@@ -1071,28 +1155,73 @@ pub fn overlay_layers_cached(
     cache: &mut TerritoryBorderCache,
 ) -> Result<OverlayLayers, OverlayAdapterError> {
     let map = &input.map.map;
-    Ok(OverlayLayers {
-        territory: territory_border_group_cached(
+    let dto = input.overlays;
+    let territory =
+        territory_border_group_cached(map, input.territory, input.owners, input.viewer, ui, cache)?;
+    let panel = ui.is_city_panel_open;
+    let c = &mut cache.layers;
+    let range_key = |hexes: &Option<Vec<vm::HexCoord>>| hexes.clone().filter(|_| !panel);
+    let culture_range = LayerCache::layer(
+        &mut c.culture,
+        &mut c.builds,
+        range_key(&dto.culture_range),
+        || Ok(culture_range_group(map, dto, ui)),
+    )?;
+    let religion_range = LayerCache::layer(
+        &mut c.religion,
+        &mut c.builds,
+        range_key(&dto.religion_range),
+        || Ok(religion_range_group(map, dto, ui)),
+    )?;
+    let trade_routes = LayerCache::layer(
+        &mut c.trade,
+        &mut c.builds,
+        (ui.show_trade_routes_overlay && !panel && !dto.trade_routes.is_empty())
+            .then(|| dto.trade_routes.clone()),
+        || Ok(trade_routes_group(map, &dto.trade_routes, ui)),
+    )?;
+    let worker_key =
+        (ui.show_worker_overlay && !panel && !dto.worker_fields.is_empty()).then(|| {
+            let fields = dto.worker_fields.iter().map(|f| {
+                let key = hex_key(f.hex);
+                let fog = input.fog;
+                (
+                    *f,
+                    fog.visible_hex_keys.contains(&key),
+                    fog.explored_hex_keys.contains(&key),
+                )
+            });
+            (fields.collect(), input.viewer.owner_id, input.fog.fog_on)
+        });
+    let worker_fields = LayerCache::layer(&mut c.workers, &mut c.builds, worker_key, || {
+        Ok(worker_field_overlay(
             map,
-            input.territory,
-            input.owners,
-            input.viewer,
-            ui,
-            cache,
-        )?,
-        culture_range: culture_range_group(map, input.overlays, ui),
-        religion_range: religion_range_group(map, input.overlays, ui),
-        trade_routes: trade_routes_group(map, &input.overlays.trade_routes, ui),
-        worker_fields: worker_field_overlay(
-            map,
-            &input.overlays.worker_fields,
+            &dto.worker_fields,
             input.viewer,
             input.fog,
             ui,
-        ),
-        okolica: okolica_overlay(input.map, input.overlays.okolica.as_ref(), ui)?,
-        mine_eligible: mine_eligible_group(map, &input.overlays.build_highlight),
+        ))
+    })?;
+    let okolica_key = dto.okolica.as_ref().filter(|_| panel).map(|o| {
+        let covering = &input.map.covering_improvement;
+        let covered = o
+            .yields
+            .iter()
+            .map(|(h, _)| covering.contains(&hex_key(*h)));
+        (o.clone(), covered.collect())
+    });
+    let okolica = LayerCache::layer(&mut c.okolica, &mut c.builds, okolica_key, || {
+        okolica_overlay(input.map, dto.okolica.as_ref(), ui)
+    })?;
+    Ok(OverlayLayers {
+        territory,
+        culture_range,
+        religion_range,
+        trade_routes,
+        worker_fields,
+        okolica,
+        mine_eligible: mine_eligible_group(map, &dto.build_highlight),
         sieges: siege_inputs(input.sieges, input.owners)?,
-        units: UnitOverlayInputs::from_overlays(input.overlays),
+        units: UnitOverlayInputs::from_overlays(dto),
     })
 }

@@ -38,6 +38,7 @@
 //! (`texture`); when no image ever loads (no asset source, empty SVG, decode
 //! error — the web `onerror` path) both are identical.
 
+pub mod bundled;
 pub mod emblem;
 pub mod stat_plate;
 pub mod upgrade_badges;
@@ -204,8 +205,9 @@ fn lin(c: Color) -> [f64; 3] {
     [c.r, c.g, c.b]
 }
 
-/// `makeFlatMaterial(color, map)` (`unitStatPlate.ts:379-393`): unlit plate —
-/// black diffuse, the whole colour through `emissive` (and `emissiveMap`).
+/// `makeFlatMaterial(color, map)` (`unitStatPlate.ts:379-393`): black
+/// diffuse, the whole colour through `emissive` (and `emissiveMap`), plus the
+/// specular light of the scene, see `gpu/plates.rs`.
 #[must_use]
 pub fn flat_material(color: u32, map: Option<TextureRef>) -> OverlayMaterial {
     OverlayMaterial {

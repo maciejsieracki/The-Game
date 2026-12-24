@@ -57,7 +57,7 @@ Wszystkie naraz:
 2. co najmniej 1x `render_session` (status 200, bez `error`);
 3. ta sama `sessionGeneration` w odpowiedzi CreateSession, w argumencie `render_session` i w odpowiedzi
    `render_session` (mapa + ramka);
-4. na stronie widnieje „Sesja utworzona przez Rust”;
+4. na stronie widnieje „Sesja utworzona przez silnik”;
 5. liczba `<polygon>` w `svg[aria-label]` = `map.width * map.height`, a aria zawiera `sessionGeneration <N>`.
 
 Kod wyjścia: 0 = PASS, 1 = FAIL lub błąd w trakcie próby, 2 = brak binarki/narzędzia/argumentów.

@@ -13,8 +13,8 @@ use civ_renderer::decor::placement::{place_forests, ForestHexInput};
 use civ_renderer::decor::style::is_warm_jungle_forest_hex;
 use civ_renderer::pick::hex::HexCoord;
 use civ_renderer::pick::terrain::Terrain;
-use civ_renderer::terrain::MapDetailQuality;
-use civ_renderer::view::{FogSets, FrameInputs, MapScene, MapStatic, MapUiState};
+use civ_renderer::terrain::{zero_matrix, MapDetailQuality};
+use civ_renderer::view::{DecorHiddenHexes, FogSets, FrameInputs, MapScene, MapStatic, MapUiState};
 use civ_view_model as vm;
 
 const W: i32 = 24;
@@ -73,11 +73,46 @@ fn at(i: i32) -> HexCoord {
     HexCoord::new(i % W, i / W)
 }
 
+/// [`DecorSync`] with the hidden set of its scene, fed as by `MapScene`.
+struct Fed {
+    decor: DecorSync,
+    hidden: DecorHiddenHexes,
+}
+
+impl Fed {
+    fn new() -> Self {
+        Self {
+            decor: decor(),
+            hidden: DecorHiddenHexes::default(),
+        }
+    }
+
+    fn sync(
+        &mut self,
+        hexes: Vec<ForestHexInput>,
+        frame_hidden: &HashSet<HexCoord>,
+        units: impl IntoIterator<Item = HexCoord>,
+        fog: &FogSets,
+    ) {
+        let las = hexes.iter().filter(|h| h.las).map(|h| h.coord);
+        self.hidden.advance(frame_hidden, las);
+        self.decor.sync(hexes, &self.hidden, units, fog);
+    }
+}
+
+impl std::ops::Deref for Fed {
+    type Target = DecorSync;
+
+    fn deref(&self) -> &DecorSync {
+        &self.decor
+    }
+}
+
 #[test]
 fn frames_become_web_events() {
     let all = fog(|_| 2);
     let none = HashSet::new();
-    let mut d = decor();
+    let mut d = Fed::new();
     let las = [1, 4, 7, 100, 200, 301];
     d.sync(hexes(&las), &none, [], &all);
     let fresh = place_forests(SEED, H.unsigned_abs(), &hexes(&las));
@@ -125,7 +160,7 @@ fn new_clumps_are_a_new_revision() {
     let second = (2..W * H)
         .find(|i| layer_of(*i) == layer_of(first))
         .expect("the same variant");
-    let mut d = decor();
+    let mut d = Fed::new();
     d.sync(hexes(&[first]), &none, [], &all);
     d.sync(hexes(&[second]), &none, [], &all);
     assert_eq!((d.placements(), d.forest_revision()), (2, 2));
@@ -137,7 +172,7 @@ fn new_clumps_are_a_new_revision() {
 fn fog_changes_only_what_it_covers() {
     let none = HashSet::new();
     let las = [1, 4];
-    let mut d = decor();
+    let mut d = Fed::new();
     let first = fog(|i| if i == 1 { 2 } else { 0 });
     d.sync(hexes(&las), &none, [], &first);
     assert_eq!(drawn(&d, &first), HashSet::from([at(1)]));
@@ -168,9 +203,33 @@ fn hill(i: i32) -> bool {
     i % 3 == 1 && i % 5 == 0
 }
 
-/// [`hexes`] with hills and a forest on every hex that is not a desert, all
-/// visible, no city; `improved` = placed layers per hex, `wonder` = its hex.
+fn mountain(i: i32) -> bool {
+    i % 3 == 2 && i % 7 == 0 && !sea(i)
+}
+
+/// The last column of the map.
+fn sea(i: i32) -> bool {
+    i % W == W - 1
+}
+
+/// [`hexes`] with hills, mountains, a coast and a forest on every dry hex
+/// that is not a desert, all visible, no city; `improved` = placed layers per
+/// hex, `wonder` = its hex.
 fn frame(improved: &[(HexCoord, &str)], wonder: Option<HexCoord>) -> (MapStatic, FrameInputs) {
+    let (map, layers) = dto(improved, wonder);
+    let statik = MapStatic::from_dto(&map).unwrap();
+    let f = inputs(&statik, &layers);
+    (statik, f)
+}
+
+fn inputs(statik: &MapStatic, layers: &vm::RenderLayersDto) -> FrameInputs {
+    FrameInputs::from_dto(statik, layers, &MapUiState::WEB_INITIAL, false).unwrap()
+}
+
+fn dto(
+    improved: &[(HexCoord, &str)],
+    wonder: Option<HexCoord>,
+) -> (vm::MapViewDto, vm::RenderLayersDto) {
     let me = vm::OwnerRef::Player(vm::PlayerId::try_new(1).unwrap());
     let map = vm::MapViewDto {
         width: W.unsigned_abs(),
@@ -182,6 +241,8 @@ fn frame(improved: &[(HexCoord, &str)], wonder: Option<HexCoord>) -> (MapStatic,
                 teren_bazowy: match i % 3 {
                     0 => vm::Terrain::Pustynia,
                     _ if hill(i) => vm::Terrain::Wzgorza,
+                    _ if mountain(i) => vm::Terrain::Gory,
+                    _ if sea(i) => vm::Terrain::PlytkieMorze,
                     _ => vm::Terrain::Rownina,
                 },
                 rzeka_krawedzie: Vec::new(),
@@ -192,7 +253,7 @@ fn frame(improved: &[(HexCoord, &str)], wonder: Option<HexCoord>) -> (MapStatic,
     };
     let hex_state = (0..W * H)
         .map(|i| vm::HexDynDto {
-            nakladka: if i % 3 == 0 {
+            nakladka: if i % 3 == 0 || sea(i) {
                 vm::Nakladka::Brak
             } else {
                 vm::Nakladka::Las
@@ -274,9 +335,7 @@ fn frame(improved: &[(HexCoord, &str)], wonder: Option<HexCoord>) -> (MapStatic,
         battle: None,
         reveal: None,
     };
-    let statik = MapStatic::from_dto(&map).unwrap();
-    let inputs = FrameInputs::from_dto(&statik, &layers, &MapUiState::WEB_INITIAL, false).unwrap();
-    (statik, inputs)
+    (map, layers)
 }
 
 /// Hexes of the drawn clumps, dunes and oases of the scene.
@@ -306,7 +365,8 @@ fn sites(bare: &MapScene) -> Sites {
     let mut used = HashSet::new();
     let mut forest = |warm: bool, on_hill: bool| {
         let i = (0..W * H)
-            .find(|i| i % 3 != 0 && jungle(*i) == warm && hill(*i) == on_hill && !used.contains(i))
+            .filter(|i| i % 3 != 0 && !mountain(*i) && !sea(*i))
+            .find(|i| jungle(*i) == warm && hill(*i) == on_hill && !used.contains(i))
             .expect("a forest hex");
         used.insert(i);
         at(i)
@@ -364,35 +424,241 @@ fn map_scene_hides_the_decor_on_the_whole_hidden_set() {
         let gone: HashSet<_> = all.difference(&drawn_decor(scene, &f)).copied().collect();
         assert_eq!(gone, want);
         assert_eq!(scene.terrain().decor_hidden(), &want, "one set");
+        assert_eq!(*scene.decor_hidden(), want, "one set");
     }
 }
 
-/// R2-3: improvements removed while the session goes on. The decor stays
-/// hidden, as in the pin (`decorHiddenHexKeys` only grows, `scene.ts:3145`,
-/// `:3174`); the terrain solids come back (`view::decor_hide`: state, not
-/// events), which the pin does only after a load. A new scene, i.e. a session
-/// load, draws both. One rule for both: topic HIDE-DECOR-ZRODLO.
+// ---- R-CLAUDE-R3D-D1-HIDE-DECOR-ZRODLO-20261223: one lasting set.
+
+fn index(h: HexCoord) -> usize {
+    usize::try_from(h.r * W + h.q).unwrap()
+}
+
+/// Drawn instances per hex: solids, coast, clumps, dunes and oases.
+fn all_shown(s: &MapScene, f: &FrameInputs) -> Vec<[usize; 4]> {
+    let mut out = vec![[0; 4]; usize::try_from(W * H).unwrap()];
+    let t = s.terrain();
+    let solids = t.gora.iter().chain(&t.wzgorze);
+    let solids = solids.map(|l| (0, &l.hexes, &l.matrices));
+    let coast = t.coast.iter().map(|(_, l)| (1, &l.hexes, &l.matrices));
+    for (kind, hexes, matrices) in solids.chain(coast) {
+        for (h, m) in hexes.iter().zip(matrices) {
+            out[index(*h)][kind] += usize::from(*m != zero_matrix());
+        }
+    }
+    for (_, _, h) in s.decor().forests().visible_instances(Some(&f.fog)) {
+        out[index(h)][2] += 1;
+    }
+    for (o, _) in s.decor().desert().visible_groups(Some(&f.fog)) {
+        out[index(o.hex)][3] += 1;
+    }
+    out
+}
+
+fn shown(s: &MapScene, f: &FrameInputs, h: HexCoord) -> [usize; 4] {
+    all_shown(s, f)[index(h)]
+}
+
+fn add_city(l: &mut vm::RenderLayersDto, h: HexCoord) {
+    let owner = l.viewer.owner_id;
+    l.cities.push(vm::CityViewDto {
+        id: vm::CityId::try_new(7).unwrap(),
+        owner_id: owner,
+        hex: vm::HexCoord::new(h.q, h.r),
+        name: String::new(),
+        population: 3.0,
+        level: 2.0,
+        wall_kind: vm::WallKind::None,
+        revolt: false,
+        besieged: false,
+        fog_visible: true,
+        unit_count_on_hex: 0,
+        badge: vm::CityBadgeDto {
+            city_name: "m".to_owned(),
+            population: 3.0,
+            defense_tier: 0,
+            civ_icon_id: "x".to_owned(),
+            owner_color: 0x33_66_99,
+            prod_active: false,
+            prod_kind: None,
+            prod_id: None,
+            prod_item_name: None,
+            prod_category_label: None,
+            prod_paused: false,
+            growth_percent: None,
+            growth_starving: false,
+            resource_warning: false,
+            is_city_state: false,
+            era: 1.0,
+            is_capital: false,
+        },
+    });
+}
+
+fn state_at(l: &mut vm::RenderLayersDto, h: HexCoord) -> &mut vm::HexDynDto {
+    &mut l.hex_state[index(h)]
+}
+
+/// Hill, mountain and coast hex with a forest each, a dune and an oasis hex.
+fn kinds(bare: &MapScene, f: &FrameInputs) -> [HexCoord; 5] {
+    let all = all_shown(bare, f);
+    let coast = (0..W * H).map(at).find(|h| {
+        let n = all[index(*h)];
+        n[0] == 0 && n[1] > 0 && n[2] == 1
+    });
+    let desert = |kind| {
+        let mut all = bare.decor().desert().overlays.iter();
+        all.find(|o| o.kind == kind).expect("a desert overlay").hex
+    };
+    let of = |relief: fn(i32) -> bool| (0..W * H).find(|i| relief(*i)).map(at).unwrap();
+    [
+        of(hill),
+        of(mountain),
+        coast.expect("a coast hex with a forest"),
+        desert(DesertKind::Dune),
+        desert(DesertKind::Oasis),
+    ]
+}
+
+type Edit = fn(&mut vm::RenderLayersDto, HexCoord);
+
+/// Plays `event` on `hex` (two frames), then `after` (two frames). The hex
+/// must lose everything with the event and get nothing back; every other hex
+/// stays as it was. Returns the instances of `hex` before the event and in a
+/// scene built from the last frame (a load).
+fn play(hex: HexCoord, event: Edit, after: Edit) -> [[usize; 4]; 2] {
+    let (map, bare) = dto(&[], None);
+    let statik = MapStatic::from_dto(&map).unwrap();
+    let mut during = bare.clone();
+    event(&mut during, hex);
+    let mut later = during.clone();
+    after(&mut later, hex);
+    let [bare, during, later] = [&bare, &during, &later].map(|l| inputs(&statik, l));
+
+    let mut scene = scene_of(&statik, &bare);
+    let before = all_shown(&scene, &bare);
+    let i = index(hex);
+    let mut want = before.clone();
+    want[i] = [0; 4];
+    for (n, f) in [&during, &during, &later, &later].into_iter().enumerate() {
+        scene.apply(f).unwrap();
+        assert_eq!(all_shown(&scene, f), want, "frame {} on {hex:?}", n + 2);
+        assert_eq!(*scene.decor_hidden(), HashSet::from([hex]));
+        assert_eq!(scene.terrain().decor_hidden(), &HashSet::from([hex]));
+    }
+    let loaded = scene_of(&statik, &later);
+    assert_eq!(*loaded.decor_hidden(), later.decor_hidden, "after a load");
+    let mut fresh = all_shown(&loaded, &later);
+    let on_hex = std::mem::take(&mut fresh[i]);
+    assert_eq!(fresh, want, "after a load");
+    [before[i], on_hex]
+}
+
+/// A razed city and a removed improvement: solids, coast, forest and desert
+/// stay hidden (`decorHiddenHexKeys` only grows, `scene.ts:3145`, `:3174`);
+/// a load draws all of them again.
 #[test]
-fn removed_improvement_keeps_the_decor_hidden_until_the_scene_is_rebuilt() {
+fn hidden_hex_stays_bare_when_the_cause_is_gone() {
     let (statik, bare) = frame(&[], None);
-    let fresh = scene_of(&statik, &bare);
-    let all = drawn_decor(&fresh, &bare);
-    let hiding = sites(&fresh).hiding;
-    let hidden: HashSet<HexCoord> = hiding.iter().map(|(h, _)| *h).collect();
+    let hexes = kinds(&scene_of(&statik, &bare), &bare);
+    let mut seen = [0; 4];
+    for hex in hexes {
+        let raze: Edit = |l, _| l.cities.clear();
+        let remove: Edit = |l, h| state_at(l, h).ulepszenia = None;
+        let improve: Edit = |l, h| state_at(l, h).ulepszenia = Some(vec!["tarasy".to_owned()]);
+        for (event, after) in [(add_city as Edit, raze), (improve, remove)] {
+            let [before, loaded] = play(hex, event, after);
+            assert_eq!(loaded, before, "{hex:?} after a load");
+            for (s, n) in seen.iter_mut().zip(before) {
+                *s += n;
+            }
+        }
+    }
+    assert!(seen.iter().all(|n| *n > 0), "every kind drawn: {seen:?}");
+}
+
+/// A wonder that falls into ruin keeps its hex bare, after a load too
+/// (`main.ts:4312`: every placed wonder).
+#[test]
+fn ruined_wonder_keeps_its_hex_bare() {
+    let (statik, bare) = frame(&[], None);
+    for hex in kinds(&scene_of(&statik, &bare), &bare) {
+        let build: Edit = |l, h| {
+            let owner_id = l.viewer.owner_id;
+            l.wonders.push(vm::PlacedWonderDto {
+                wonder_id: "piramidy".to_owned(),
+                hex: vm::HexCoord::new(h.q, h.r),
+                owner_id,
+                ruin: false,
+            });
+        };
+        let [_, loaded] = play(hex, build, |l, _| l.wonders[0].ruin = true);
+        assert_eq!(loaded, [0; 4], "{hex:?}");
+    }
+}
+
+/// A cut forest hides the whole hex (`main.ts:16801`, `:17014`, `:42967`):
+/// the hill, mountain or coast goes with the clump, also under improvements
+/// that keep the relief (a mine built by the cut, a sawmill lost with it).
+/// After a load the relief is back, the forest is not.
+#[test]
+fn cut_forest_takes_the_relief_with_it() {
+    let (statik, bare) = frame(&[], None);
+    let [hill, mountain, coast, ..] = kinds(&scene_of(&statik, &bare), &bare);
+    let cut: Edit = |l, h| state_at(l, h).nakladka = vm::Nakladka::Brak;
+    let cut_for_a_mine: Edit = |l, h| {
+        state_at(l, h).nakladka = vm::Nakladka::Brak;
+        state_at(l, h).ulepszenia = Some(vec!["kopalnia_miedzi".to_owned()]);
+    };
+    let nothing: Edit = |_, _| {};
+    for hex in [hill, mountain, coast] {
+        for event in [cut, cut_for_a_mine] {
+            let [before, loaded] = play(hex, event, nothing);
+            assert_eq!(before[2], 1, "a forest on {hex:?}");
+            assert_eq!(loaded, [before[0], before[1], 0, 0], "{hex:?}");
+        }
+    }
+
+    // The sawmill keeps forest and hill; the cut takes all three.
+    let (map, mut l) = dto(&[(hill, "tartak")], None);
+    let statik = MapStatic::from_dto(&map).unwrap();
+    let f = inputs(&statik, &l);
+    let mut scene = scene_of(&statik, &f);
+    assert_eq!(shown(&scene, &f, hill), [1, 0, 1, 0]);
+    state_at(&mut l, hill).nakladka = vm::Nakladka::Brak;
+    state_at(&mut l, hill).ulepszenia = None;
+    let f = inputs(&statik, &l);
+    for _ in 0..2 {
+        scene.apply(&f).unwrap();
+        assert_eq!(shown(&scene, &f, hill), [0; 4]);
+    }
+}
+
+/// Another map starts from an empty set: nothing of the old scene is left.
+#[test]
+fn new_scene_starts_from_the_state_of_its_first_frame() {
+    let (statik, bare) = frame(&[], None);
+    let hiding = sites(&scene_of(&statik, &bare)).hiding;
     let (_, improved) = frame(&hiding, None);
-
-    let mut scene = scene_of(&statik, &improved);
-    assert_ne!(
-        scene.terrain(),
-        fresh.terrain(),
-        "hills under the improvements"
-    );
-    scene.apply(&bare).unwrap();
+    let mut old = scene_of(&statik, &improved);
+    old.apply(&bare).unwrap();
+    assert_eq!(old.decor_hidden().len(), hiding.len());
     assert!(bare.decor_hidden.is_empty());
-    let kept: HashSet<_> = all.difference(&hidden).copied().collect();
-    assert_eq!(drawn_decor(&scene, &bare), kept, "decor stays hidden");
-    assert_eq!(scene.terrain(), fresh.terrain(), "the solids are back");
 
-    let loaded = scene_of(&statik, &bare);
-    assert_eq!(drawn_decor(&loaded, &bare), all, "after a load");
+    let (mut map, layers) = dto(&[], None);
+    map.seed += 1.0;
+    let other = MapStatic::from_dto(&map).unwrap();
+    let f = inputs(&other, &layers);
+    let new = scene_of(&other, &f);
+    assert!(new.decor_hidden().is_empty());
+    assert!(new.terrain().decor_hidden().is_empty());
+    let [solids, coast, clumps, desert] = all_shown(&new, &f)
+        .into_iter()
+        .fold([0; 4], |a, b| std::array::from_fn(|k| a[k] + b[k]));
+    let t = new.terrain();
+    let built: usize = t.gora.iter().chain(&t.wzgorze).map(|l| l.hexes.len()).sum();
+    let shore: usize = t.coast.iter().map(|(_, l)| l.hexes.len()).sum();
+    assert_eq!((solids, coast), (built, shore));
+    assert_eq!(clumps, new.decor().forests().instance_count());
+    assert_eq!(desert, new.decor().desert().overlays.len());
 }

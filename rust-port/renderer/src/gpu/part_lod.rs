@@ -40,7 +40,7 @@ pub fn small_part_cutoff(cam_dist: f64, fov_deg: f64, viewport_h: f64) -> f64 {
 
 /// Radius of `geometry.boundingSphere` (three `computeBoundingSphere`: centre
 /// of the bounding box, largest vertex distance).
-fn bounding_radius(positions: &[f32]) -> f64 {
+pub(super) fn bounding_radius(positions: &[f32]) -> f64 {
     let mut lo = [f64::INFINITY; 3];
     let mut hi = [f64::NEG_INFINITY; 3];
     for p in positions.chunks_exact(3) {

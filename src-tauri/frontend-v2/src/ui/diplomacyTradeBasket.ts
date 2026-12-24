@@ -2411,7 +2411,7 @@ function renderBasket(
     ? tx('dtbt-dostep-do-surowcow-trwa')
     : tx('dtbt-surowiec-i-zaplata-plyna');
   const dealSettingsHint = !hasQtyRes && !hasResourceAccess
-    ? /*q'*/`${tx('dtbt-tryb-co-ture')}" ${tx('dtbt-i-czas-obowiazuja-po')}`
+    ? /*q'*/`${tx('dtbt-tryb-co-ture')} ${tx('dtbt-i-czas-obowiazuja-po')}`
     : undefined;
 
   const dealSettings = (blocked || !showReceiveCol)

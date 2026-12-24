@@ -2,8 +2,9 @@
 name = "spike-gpu-embed"
 version = "0.1.0"
 edition = "2021"
-# MSRV of wgpu 30.0.1 (same as rust-port/renderer).
-rust-version = "1.87"
+# Common port MSRV (tools/msrv-spojnosc.mjs, COMMON_MSRV). 1.87 is not enough:
+# the locked tauri dependencies (darling, time) need rustc 1.88.
+rust-version = "1.88"
 description = "Spike RR-T1: wgpu surface under a transparent Tauri webview (R-RUSTPORT-P4-15-GPU-SPIKE-PREP-Q1)"
 publish = false
 default-run = "spike-gpu-embed"

@@ -320,11 +320,11 @@ function buildFormBody(action: AudienceAction, ctx: NegotiationModalContext): st
     }
 
     case '5':
-      return sub + '<p class="cdn-sub">' + TRAKTAT_HANDLOWY_LABEL + /*q'*/` — ${tx('dnml-zamknij-to-okno-i')}` + TRAKTAT_HANDLOWY_LABEL + /*q'*/`" ${tx('dnml-na-stole-bez-koszyka')}</p>`;
+      return sub + `<p class="cdn-sub">${tx('dnml-zamknij-to-okno-i', { label: String(TRAKTAT_HANDLOWY_LABEL) })} ${tx('dnml-na-stole-bez-koszyka')}</p>`;
     case '14':
-      return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-umowa-wymiany-pw-zamknij')}" ${tx('dnml-koszyk')}</p>`;
+      return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-umowa-wymiany-pw-zamknij')} ${tx('dnml-koszyk')}</p>`;
     case '13':
-      return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-dar-pw-otwiera-sie')}" ${tx('dnml-ponownie')}</p>`;
+      return sub + /*q'*/`<p class="cdn-sub">${tx('dnml-dar-pw-otwiera-sie')} ${tx('dnml-ponownie')}</p>`;
 
     case '6': {
       const techs = ctx.techOptions ?? [];

@@ -48,7 +48,7 @@ k08b-title-pokaz-szczegoly-sekcji = Pokaż szczegóły sekcji
 k08c-podzial-podzial-pracy = Podział pracy
 k08c-podzial-podzial-przyrostu-pracy-tego = Podział przyrostu Pracy tego miasta: Budynki { $MIN_PODZIAL_PRAC }–100%,
 k08c-podzial-0-max-procent-puli = 0–{ $MAX_PROCENT_PULI }% — zawsze razem 100%. Kroki co { $HANDEL_PCT_STEP }%.
-k08c-podzial-ustawienie-inne-niz-globalne = Ustawienie inne niż globalne włącza „Indywidualne
+k08c-podzial-ustawienie-inne-niz-globalne = Ustawienie inne niż globalne włącza „Indywidualne"
 k08c-podzial-samo-powrot-do-globalnego = samo; powrót do globalnego je gasi.
 k08c-podzial-dopuli-citypanelchipico-ture = (+{ $doPuli } { $cityPanelChipIco }/turę)
 k08c-podzial-budynki = Budynki
@@ -71,8 +71,8 @@ k08c-praca-podzial-pracy-karmi-produkcje = Podział pracy karmi produkcję i bud
 k08c-praca-aktualny-podzial = Aktualny podział
 k08c-praca-praca = Praca
 k08c-praca-budynki = Budynki
-k08c-praca-dobudynkow-round-praca-budynki = doBudynkow = round(praca × %Budynki)
-k08c-praca-dopuli-praca-dobudynkow-nigdy = doPuli = praca − doBudynkow  (nigdy nie gubi reszty)
+k08c-praca-dobudynkow-round-praca-budynki = Część na budynki = praca × %Budynki (zaokrąglone)
+k08c-praca-dopuli-praca-dobudynkow-nigdy = Część do puli = praca − część na budynki (nigdy nie gubi reszty)
 k08c-praca-trade-off-po-co = Trade-off (po co ten wybór)
 k08c-praca-wiecej = Więcej
 k08c-praca-szybciej-konczysz-budynki-i = Szybciej kończysz budynki i rekrutację w kolejce — miasto rośnie „w pionie”.
@@ -81,12 +81,12 @@ k08c-praca-skrajnosci = Skrajności
 k08c-praca-100-zero-wplywu-do = 100% 🏛 = zero wpływu do puli. 100% 📦 = kolejka stoi w miejscu; to lokalny podział przyrostu, nie limit automatu.
 k08c-praca-brak-pracy = Brak pracy
 k08c-praca-gdy-0-suwak-nic = Gdy 🔨 = 0, suwak nic nie da — przypisz 👤 w okolicy (prawa kolumna).
-k08c-praca-algorytm-splitpraca-production = Algorytm (splitPraca + productionProgress)
+k08c-praca-algorytm-splitpraca-production = Algorytm podziału Pracy i postępu produkcji
 k08c-praca-praca-netto-suma-z = Praca netto = suma z obrabianych pól + budynki − strata (korupcja).
-k08c-praca-dobudynkow-idzie-do-kolejki = doBudynkow idzie do kolejki produkcji (budynki, jednostki) co turę.
-k08c-praca-dopuli-trafia-do-zapasu = doPuli trafia do zapasu Pracy imperium (nie oznacza automatycznie wydatku na ulepszenia pól).
-k08c-praca-kolejka-pusta-cala-praca = Kolejka pusta: cała Praca miasta (doBudynkow + doPuli) idzie do puli imperium.
-k08c-praca-kolejka-zajeta-postep-dobudynk = Kolejka zajęta: postęp += doBudynkow; gdy postęp ≥ koszt → budynek gotowy; reszta → doPuli.
+k08c-praca-dobudynkow-idzie-do-kolejki = Część na budynki idzie do kolejki produkcji (budynki, jednostki) co turę.
+k08c-praca-dopuli-trafia-do-zapasu = Część do puli trafia do zapasu Pracy imperium (nie oznacza automatycznie wydatku na ulepszenia pól).
+k08c-praca-kolejka-pusta-cala-praca = Kolejka pusta: cała Praca miasta (część na budynki + część do puli) idzie do puli imperium.
+k08c-praca-kolejka-zajeta-postep-dobudynk = Kolejka zajęta: postęp rośnie o część na budynki; gdy postęp ≥ koszt → budynek gotowy; reszta → część do puli.
 k08c-praca-targowisko-odblokowuje-reczna = Targowisko odblokowuje ręczną konwersję wybranej części puli Pracy imperium na podatek; to nie jest stały dochód miasta.
 k08c-praca-bez-targowiska-reczna-konwersj = Bez Targowiska ręczna konwersja puli Pracy imperium na podatek jest niedostępna.
 k08c-praca-brak-pracy-brak-postepu = Brak pracy = brak postępu budowy i brak wpływu do puli — przypisz 👤 w okolicy.
@@ -145,32 +145,32 @@ k08d-handel-zam-pula = ~+{ $zam } → pula
 k08d-handel-pula = pula
 k08d-handel-uwaga = Uwaga
 k08d-handel-pieniadz-i-nauka-zawieraja = {"*"} Pieniądz i Nauka zawierają też budynki (chipy = tylko udział z { $daninaLblGen } netto)
-k08d-handel-handelbrutto-daninalblgen-pol = handelBrutto = Σ { $daninaLblGen } pól
+k08d-handel-handelbrutto-daninalblgen-pol = Handel brutto = Σ { $daninaLblGen } pól
 k08d-handel-premia-tras-handlowych-z = + premia tras handlowych (z budynkiem)
 k08d-handel-targowisko-premia-procentowa-z = Targowisko: premia procentowa zwiększa dochód ze szlaków; te wpływy trafiają do skarbca osobno, poza podatkiem miejskim.
-k08d-handel-stratakorupcji-handelbrutto-ha = strataKorupcji = handelBrutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)
-k08d-handel-handelnetto-handelbrutto-strat = handelNetto = handelBrutto − strataKorupcji
+k08d-handel-stratakorupcji-handelbrutto-ha = Strata z korupcji = handel brutto × { $HANDEL_KORUPCJA_ }% (dziś: stały %)
+k08d-handel-handelnetto-handelbrutto-strat = Handel netto = handel brutto − strata z korupcji
 k08d-handel-waluta-mennica-mennicamnoznikt = × Waluta+Mennica ({ $mennicaMnoznikTx })
 k08d-handel-1-mennica-spi-brak = × ×1 (Mennica śpi — brak Złota w magazynie)
 k08d-handel-1-brak-waluty-lub = × ×1 (brak Waluty lub Mennicy)
-k08d-handel-nauka-floor-handelnetto-nauka = nauka = floor(handelNetto × %Nauka) + budynki  ← już zawiera mnożnik Waluty+Mennicy powyżej
-k08d-handel-skarb-z-handlu-floor = skarb_z_handlu = floor(handelNetto × %Skarb)  ← już zawiera mnożnik Waluty+Mennicy powyżej
-k08d-handel-floor-handelnetto-handel-zamoz = = floor(handelNetto × %{ $HANDEL_ZAMOZNOSC }) → pula zamożności  ← też już zawiera mnożnik
-k08d-handel-algorytm-podzialu-daninalblgen = Algorytm podziału { $daninaLblGen } (cityYieldPerTurn)
+k08d-handel-nauka-floor-handelnetto-nauka = Nauka = ⌊handel netto × %Nauka⌋ + budynki ← już zawiera mnożnik Waluty+Mennicy powyżej
+k08d-handel-skarb-z-handlu-floor = Skarb z handlu = ⌊handel netto × %Skarb⌋ ← już zawiera mnożnik Waluty+Mennicy powyżej
+k08d-handel-floor-handelnetto-handel-zamoz = = ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ → pula zamożności ← też już zawiera mnożnik
+k08d-handel-algorytm-podzialu-daninalblgen = Algorytm podziału { $daninaLblGen } (plony miasta na turę)
 k08d-handel-zbierz-daninalblacc-ze-wszystk = Zbierz { $daninaLblAcc } ze wszystkich obrabianych pól + centrum miasta.
 k08d-handel-targowisko-zwieksza-dochod-ze = Targowisko zwiększa dochód ze szlaków; przychód ten trafia w całości do skarbca poza podatkiem miejskim.
 k08d-handel-bez-targowiska-szlaki-nie = Bez Targowiska — szlaki nie otrzymują premii Targowiska.
-k08d-handel-trasy-handlowe-z-budynkiem = Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->
+k08d-handel-trasy-handlowe-z-budynkiem = Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handlu brutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->
     [one] aktywna
     [few] aktywne
     [many] aktywnych
    *[other] aktywnej
   } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).
-k08d-handel-bez-aktywnych-tras-handlowych = Bez aktywnych tras handlowych z budynkiem — brak premii do handelBrutto.
+k08d-handel-bez-aktywnych-tras-handlowych = Bez aktywnych tras handlowych z budynkiem — brak premii do handlu brutto.
 k08d-handel-odejmij-korupcje-dzis-staly = Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto
-k08d-handel-docelowo-dystans-miasta-cap = docelowo: dystans, miasta, cap) → handelNetto.
+k08d-handel-docelowo-dystans-miasta-cap = docelowo: dystans, miasta, limit) → handel netto.
 k08d-handel-jesli-bramka-mennica-waluta = Jeśli bramka Mennica + Waluta + dostęp do Złota jest aktywna, po korupcji mnożnik { $mennicaMnoznikTx } zwiększa lokalny podatek miejski przed podziałem suwakami; szlaki handlowe są rozliczane osobno i nie podlegają temu mnożnikowi.
-k08d-handel-podziel-handelnetto-suwakami-s = Podziel handelNetto suwakami: Skarb / Nauka / { $HANDEL_ZAMOZNOSC } (suma 100%).
+k08d-handel-podziel-handelnetto-suwakami-s = Podziel handel netto suwakami: Skarb / Nauka / { $HANDEL_ZAMOZNOSC } (suma 100%).
 k08d-handel-mennica-waluta-mnoza-lokalny = Mennica + Waluta mnożą lokalny podatek { $daninaLbl } { $mennicaMnoznikTx } przed podziałem suwakami; wpływy ze szlaków pozostają osobne.
 k08d-handel-mennica-zbudowana-i-waluta = Mennica zbudowana i Waluta odkryta, ale mnożnik ŚPI: brak Złota w magazynie państwa — wraca sam po uzupełnieniu zapasu.
 k08d-handel-mennica-zbudowana-ale-bez = Mennica zbudowana, ale bez Waluty jeszcze nic nie mnoży (bramka: budynek + technologia, obie wymagane).
@@ -179,9 +179,9 @@ k08d-handel-biblioteka-dodaje-bonusu-do = Biblioteka dodaje % bonusu do Nauki (�
 k08d-handel-nauka-wylacznie-udzial-z = Nauka = wyłącznie udział z { $daninaLblGen } + budynki.
 k08d-handel-nie-trafia-do-skarbca = nie trafia do skarbca — idzie do puli zamożności miasta.
 k08d-handel-wealth-mnozy-pieniadz-z = Wealth mnoży pieniądz z lokalnego podatku po podziale. Dochód ze szlaków trafia osobno do skarbca i omija Wealth.
-k08d-handel-suwak-ui-adjusthandelsplit = Suwak UI (adjustHandelSplit)
+k08d-handel-suwak-ui-adjusthandelsplit = Suwak podziału handlu
 k08d-handel-zmieniasz-jeden-suwak-pozostal = Zmieniasz jeden suwak — pozostałe dwa dostosowują się proporcjonalnie.
-k08d-handel-kroki-co-10-handel = Kroki co 10% (HANDEL_PCT_STEP). Suma zawsze 100%.
+k08d-handel-kroki-co-10-handel = Kroki co 10%. Suma zawsze 100%.
 k08d-handel-przesuniecie-na-handel-zamozno = Przesunięcie na { $HANDEL_ZAMOZNOSC } = mniej 💰 teraz, wyższe W później (×Skarb rośnie z W).
 k08d-handel-przesuniecie-na-skarb-wiecej = Przesunięcie na Skarb = więcej 💰 teraz, wolniejszy W lub spadek W przy zbyt niskim udziale { $HANDEL_ZAMOZNOSC }.
 k08d-handel-kontekst-kolumny = Kontekst kolumny
@@ -214,7 +214,7 @@ k08d-religia-dominujaca = Dominująca
 k08d-religia-udzial = Udział
 k08d-religia-wplyw-na-sz = Wpływ na Sz
 k08d-religia-pkt = pkt
-k08d-religia-brak-danych-silnika-hak = Brak danych silnika (hak getReligionState).
+k08d-religia-brak-danych-silnika-hak = Brak danych silnika.
 k08d-religia-wplyw-na-szczescie-pkt = Wpływ na szczęście (pkt tej epoki)
 k08d-religia-wierni = Wierni
 k08d-religia-panstwo = Państwo
@@ -290,8 +290,8 @@ k08d-wealth-brak-wplywu-do-puli = Brak wpływu do puli — zwiększ udział „Z
 k08d-wealth-wzory = Wzory
 k08d-wealth-skarb-max-1-1 = ×Skarb = max(1, 1 + (W−1) × { $mnoznikNaPoziom })
 k08d-wealth-prog-w-l-l = Próg W(L→L+1) = { $progNaPoziom } × (L+1) × epoka
-k08d-wealth-utrzymanie-rownowaga-w-pieniad = Utrzymanie = rownowaga(W) × pieniądz_miasta
-k08d-wealth-rownowaga-w-utrzymaniebaza-w = Równowaga(W) = { $utrzymanieBaza }% + (W/cap)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
+k08d-wealth-utrzymanie-rownowaga-w-pieniad = Utrzymanie = procent równowagi × pieniądz miasta
+k08d-wealth-rownowaga-w-utrzymaniebaza-w = Procent równowagi = { $utrzymanieBaza }% + (W/limit)×({ $utrzymaniePrzyCa }%−{ $utrzymanieBaza2 }%)
 k08d-wealth-skad-bierze-sie-pula = Skąd bierze się pula
 k08d-wealth-suwak = Suwak
 k08d-wealth-udzialu = % udziału
@@ -306,22 +306,22 @@ k08d-wealth-awans = Awans
 k08d-wealth-pula-prog-w-1 = Pula ≥ próg → W+1, zostaje { $zachowaniePoAwan }% puli
 k08d-wealth-spadek = Spadek
 k08d-wealth-gdy-pula-spadnie-ponizej = Gdy pula spadnie poniżej 0 → W−1 (bufor wyczerpany)
-k08d-wealth-rownowaga-w = Równowaga W
+k08d-wealth-rownowaga-w = Procent równowagi
 k08d-wealth-utrzymanieprzyca-pieniedzy-w0 = %→{ $utrzymaniePrzyCa }% pieniędzy (W0→cap)
 k08d-wealth-szczescie = Szczęście
-k08d-wealth-w-0-karazero-dalej = W=0: { $karaZero }; dalej floor(W × { $zadowolenieMax } / cap epoki) — max +{ $zadowolenieMax2 } w każdej epoce (cap { $cap })
+k08d-wealth-w-0-karazero-dalej = W=0: { $karaZero }; dalej ⌊W × { $zadowolenieMax } / limit epoki⌋ — max +{ $zadowolenieMax2 } w każdej epoce (limit { $cap })
 k08d-wealth-kolejnosc-ticku-zamoznosci = Kolejność ticku zamożności
-k08d-wealth-wejscie-strumien-z-daninalblge = Wejście: strumień z { $daninaLblGen } = floor(handelNetto × %{ $HANDEL_ZAMOZNOSC }) — nie trafia do skarbca.
-k08d-wealth-koszt-utrzymania-rownowaga-w = Koszt utrzymania = rownowaga(W) × pieniądz brutto miasta tej tury.
-k08d-wealth-pula-wplyw-z-daninalblgen = Pula += wpływ z { $daninaLblGen } − utrzymanie. Gdy pula
+k08d-wealth-wejscie-strumien-z-daninalblge = Wejście: strumień z { $daninaLblGen } = ⌊handel netto × %{ $HANDEL_ZAMOZNOSC }⌋ — nie trafia do skarbca.
+k08d-wealth-koszt-utrzymania-rownowaga-w = Koszt utrzymania = procent równowagi × pieniądz brutto miasta tej tury.
+k08d-wealth-pula-wplyw-z-daninalblgen = Pula rośnie o wpływ z { $daninaLblGen } − utrzymanie. Gdy pula
 k08d-wealth-0-pula-0-i = 0 → pula=0 i W−1.
 k08d-wealth-dopoki-pula-prog-awansu = Dopóki pula ≥ próg awansu i W
-k08d-wealth-cap-w-1-pula = cap: W+1, pula −= próg, pula ×= zachowanie po awansie.
+k08d-wealth-cap-w-1-pula = limit: W+1, pula maleje o próg, pula mnoży się przez zachowanie po awansie.
 k08d-wealth-mnoznik-skarbca-rosnie-z = Mnożnik skarbca rośnie z poziomem W — stosowany do pieniędzy miasta (nie do nauki).
 k08d-wealth-skad-bierze-sie-wplyw = Skąd bierze się wpływ do puli
 k08d-wealth-brutto-z-pol-i = brutto z pól i budynków → lokalny podatek netto (po korupcji; ×Mennica, gdy aktywna).
 k08d-wealth-dochod-tras-z-premia = Dochód tras z premią Targowiska trafia osobno do skarbca i nie wchodzi do lokalnego podatku ani puli zamożności.
-k08d-wealth-podzial-daninalblgen-handel-za = Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handelNetto → wpływ do puli zamożności.
+k08d-wealth-podzial-daninalblgen-handel-za = Podział { $daninaLblGen }: %{ $HANDEL_ZAMOZNOSC } × handel netto → wpływ do puli zamożności.
 k08d-wealth-wiecej-na-skarb-mniej = Więcej % na Skarb = mniej { $HANDEL_ZAMOZNOSC } = wolniejszy W, ale więcej 💰 od razu.
 k08d-wealth-wiecej-na-handel-zamoznosc = Więcej % na { $HANDEL_ZAMOZNOSC } = szybszy W, ale mniej gotówki — ×Skarb rośnie z opóźnieniem.
 k08d-wealth-trade-off-wiecej-na = Trade-off: więcej % na { $HANDEL_ZAMOZNOSC } = wolniejszy skarbiec dziś, ale wyższe W jutro mnoży podatki.
@@ -351,7 +351,7 @@ k08e-karty-a-magazyn-centralny-ostatnia-tur = Magazyn centralny (ostatnia tura)
 k08e-karty-a-w-magazynie = W magazynie
 k08e-karty-a-pomoc-miastom = Pomoc miastom
 k08e-karty-a-wojsko = Wojsko
-k08e-karty-a-bilans-produkcja-brutto-koszt = bilans = produkcja_brutto − koszt_racji
+k08e-karty-a-bilans-produkcja-brutto-koszt = bilans = produkcja brutto − koszt racji
 k08e-karty-a-wzrost-ludnosc-wzrost-100 = wzrost = ludność × WZROST% / 100
 k08e-karty-a-gdzie-zarzadzac = Gdzie zarządzać
 k08e-karty-a-prawa-kolumna-wyzywienie-i = Prawa kolumna → Wyżywienie i wzrost: suwak Wyżywienie 0–6.
@@ -372,7 +372,7 @@ k08e-karty-a-obywatele = Obywatele
 k08e-karty-a-epoka = epoka
 k08e-karty-a-skad-bierze-sie-pula = Skąd bierze się pula
 k08e-karty-a-max-10-ludnosci-absolutnej = Max ≈ 10% ludności absolutnej miasta (tabela epok).
-k08e-karty-a-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa
+k08e-karty-a-regen-max-parametr-balansu = Regen = % max (parametr balansu, patrz "Odnowa"
 k08e-karty-a-wyzej-modyfikator-regeneracji = wyżej) × modyfikator regeneracji z macierzy cywilizacji.
 k08e-karty-a-oblezenie-blokuje-odnowe-do = Oblężenie blokuje odnowę do czasu zdjęcia oblężenia.
 k08e-karty-a-ludnosc-co-to-znaczy = Ludność — co to znaczy
@@ -430,7 +430,7 @@ k08e-karty-b-glownie-pola-z-nauka = Głównie pola z nauką + budynki
 k08e-karty-b-udzial-handlu = Udział handlu
 k08e-karty-b-handlu-netto-nauka = % handlu netto → nauka
 k08e-karty-b-z-handlu-szac = z handlu (szac.)
-k08e-karty-b-nauka-plony-budynki-handlu = nauka += plony + budynki + % handlu
+k08e-karty-b-nauka-plony-budynki-handlu = nauka rośnie o: plony + budynki + % handlu
 k08e-karty-b-gdzie-zarzadzac = Gdzie zarządzać
 k08e-karty-b-panel-badan-mapa-wydajesz = Panel badań (mapa) — wydajesz bank na tech.
 k08e-karty-b-podzial-handlu-wiecej-na = Podział handlu → więcej % na Naukę = szybsze tech, mniej złota.
@@ -481,7 +481,7 @@ k08e-karty-b-patrz-tabela-progow-ponizej = Patrz tabela progów poniżej.
 k08e-karty-b-skladniki-szczescia = Składniki Szczęścia (+/−)
 k08e-karty-b-skladniki-prawa = Składniki Prawa (+/−)
 k08e-karty-b-zaleznosci-jak-to-sie = Zależności — jak to się łączy
-k08e-karty-b-porpct-waga-sz-szpct = PorPct ≈ waga_Sz × SzPct + waga_Prawo × PrawPct
+k08e-karty-b-porpct-waga-sz-szpct = Porządek % ≈ waga szczęścia × Szczęście % + waga prawa × Prawo %
 k08e-karty-b-lancuch-przyczynowy = Łańcuch przyczynowy
 k08e-karty-b-suwak-zamoznosc-tolowercase-wy = Suwak Zamożność ({ $toLowerCase }) → wyższy udział zamożności → wyższe Szczęście (niskie podatki).
 k08e-karty-b-budynki-teatr-laznia-swiatynia = Budynki (Teatr, Łaźnia, Świątynia…) i kultura/religia → stały plus do Szczęścia.
@@ -489,9 +489,9 @@ k08e-karty-b-zamoznosc-w-poziom-bonus = Zamożność W (poziom) → bonus zadowo
 k08e-karty-b-garnizon-w-miescie-glownie = Garnizon w mieście → głównie Prawo (do 100% przy 5+ jednostkach), nie Szczęście.
 k08e-karty-b-dom-starszyzny-dwor-zarzadcy = Dom Starszyzny / Dwór Zarządcy / Pretorium (region) lub Pałac (stolica), Trybunał, Sąd → trwały plus do Prawa.
 k08e-karty-b-duze-miasto-bez-garnizonu = Duże miasto bez garnizonu → kara Prawa.
-k08e-karty-b-porpct-spada-kary-na = PorPct spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.
+k08e-karty-b-porpct-spada-kary-na = Porządek % spada → kary na pracę, pieniądz, naukę, wzrost; przy skrajnym spadku bunt.
 k08e-karty-b-sz-i-prawo-sa = Sz i Prawo są niezależne — możesz podnieść jedno bez drugiego (np. wojsko bez obniżki podatków).
-k08e-karty-b-progi-porpct-efekty-gameplay = Progi PorPct (efekty gameplay)
+k08e-karty-b-progi-porpct-efekty-gameplay = Progi porządku (efekty w grze)
 k08e-karty-b-90-lad = ≥90% Ład
 k08e-karty-b-bonus-praca-1-10 = Bonus praca ×1,10, { $toLowerCase } ×1,10
 k08e-karty-b-70-89-spokoj = 70–89% Spokój
@@ -517,10 +517,10 @@ k08e-karty-b-kompromis-wiecej-zamoznosci-mn = Kompromis: więcej zamożności = 
 k08e-karty-b-wojsko-w-miescie-wyzsze = Wojsko w mieście = wyższe Prawo, ale koszt utrzymania armii.
 k08e-karty-b-co-robi-silnik-co = Co robi silnik co turę
 k08e-karty-b-liczy-netto-sz-i = Liczy netto Sz i Prawo z rozpiski (budynki, garnizon, podatki, wojna…).
-k08e-karty-b-przelicza-na-szpct-i = Przelicza na SzPct i PrawPct (skala zależy od epoki).
-k08e-karty-b-liczy-porpct-od-tego = Liczy PorPct — od tego zależą mnożniki plonów i ryzyko buntu.
-k08e-karty-b-efekty-zdejmuja-sie-od = Efekty zdejmują się od razu po poprawie PorPct (bez opóźnienia).
-k08e-karty-b-porpct = PorPct
+k08e-karty-b-przelicza-na-szpct-i = Przelicza na Szczęście % i Prawo % (skala zależy od epoki).
+k08e-karty-b-liczy-porpct-od-tego = Liczy Porządek % — od tego zależą mnożniki plonów i ryzyko buntu.
+k08e-karty-b-efekty-zdejmuja-sie-od = Efekty zdejmują się od razu po poprawie Porządku % (bez opóźnienia).
+k08e-karty-b-porpct = Porządek %
 k08e-karty-b-10-licznik-grace-brak = 10%: licznik grace — brak reakcji → miasto może przejść pod rebeliantów.
 
 # src/ui/cityPanel/k08e-magazyn.ts
@@ -531,7 +531,7 @@ k08e-magazyn-skala-absolutna = Skala absolutna
 k08e-magazyn-fracpeople-osobnaobywatela-os = ≈ { $fracPeople } / { $osobNaObywatela } os.
 k08e-magazyn-tempo = Tempo
 k08e-magazyn-gainslots-obywatela-t-gainpeop = +{ $gainSlots } obywatela/t (≈ +{ $gainPeople }/t)
-k08e-magazyn-ulamek-ponizej-1-zostaje = Ułamek poniżej 1 zostaje w buforze (wzrostUlamkowy) i sumuje się co turę — tylko gdy miasto jest nakarmione.
+k08e-magazyn-ulamek-ponizej-1-zostaje = Ułamek poniżej 1 (ułamkowy wzrost) zostaje w buforze i sumuje się co turę — tylko gdy miasto jest nakarmione.
 k08e-magazyn-brak-wzrostu-przy-glodzie = Brak wzrostu przy głodzie — bufor nie rośnie, dopóki bilans nie zostanie pokryty z magazynu centralnego.
 k08e-magazyn-wyzywienie-i-wzrost = Wyżywienie i wzrost
 k08e-magazyn-ludnosc = Ludność
@@ -603,7 +603,7 @@ k08e-magazyn-limit-ludnosci = limit ludności
 k08e-magazyn-brak-glod-2 = brak — głód
 k08e-magazyn-w-tej-turze = w tej turze
 k08e-magazyn-za = za ≈
-k08e-magazyn-bilans-produkcja-brutto-ludnos = bilans = produkcja_brutto − (ludność × koszt_racji)
+k08e-magazyn-bilans-produkcja-brutto-ludnos = bilans = produkcja brutto − (ludność × koszt racji)
 k08e-magazyn-wzrost-ludnosc-wzrost-100 = wzrost = ludność × WZROST% / 100 — ułamek
 k08e-magazyn-1-zostaje-w-buforze = 1 zostaje w buforze na kolejną turę
 k08e-magazyn-budynki-wplywajace-na-wzrost = Budynki wpływające na wzrost
@@ -638,7 +638,7 @@ k09a-rerender-zarzadca-automatyczny = Zarządca automatyczny —
 k09a-rerender-podzial-daninalbl-i-zamoznosc = Podział { $daninaLbl } i zamożność — suwaki Skarb / Nauka / Zamożność
 
 # src/ui/cityPanel/k09a-tabs.ts
-k09a-tabs-podzial-pracy-niedostepny-brak = Podział pracy niedostępny (brak hooka silnika).
+k09a-tabs-podzial-pracy-niedostepny-brak = Podział pracy niedostępny (silnik jeszcze tego nie obsługuje).
 k09a-tabs-brak-danych-spoleczenstwa = Brak danych społeczeństwa
 k09a-tabs-brak-danych-zdrowia = Brak danych zdrowia
 k08b-owned-cegielnia = Cegielnia

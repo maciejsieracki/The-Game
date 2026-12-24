@@ -349,7 +349,7 @@ fn replace_gold_stroke(s: &str) -> String {
 
 /// `normalizeSvg(raw, size)` (`brandAssets.ts:50-60`). The
 /// `stroke-width="1.5"` replacement of the web is an identity.
-fn normalize_svg(raw: &str, size: Option<u32>) -> String {
+pub(crate) fn normalize_svg(raw: &str, size: Option<u32>) -> String {
     if raw.is_empty() {
         return String::new();
     }

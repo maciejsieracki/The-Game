@@ -68,6 +68,7 @@ use crate::cities::overlay::{CanvasTexture, SpriteNode, TextureFilter};
 use crate::jsmath::{js_cos, js_sin};
 use crate::pick::camera::PickCamera;
 use crate::pick::three::{Mat4, Quat, Vec3};
+use crate::raster::text::{map_family, parse_font, shape_text, FALLBACK_FAMILY};
 use crate::raster::{Canvas2dLite, RasterError};
 use crate::scene::{GlyphTexture, GpuExport, GpuSprite, Texture};
 
@@ -279,6 +280,7 @@ impl SpriteDraw {
             },
             render_order: self.render_order,
             sort_center: None,
+            sort_point: Some([origin.x, origin.y, origin.z]),
         }
     }
 }
@@ -295,6 +297,29 @@ pub fn canvas_texture(t: &CanvasTexture) -> BatchTexture {
         flip_y: t.flip_y,
         mipmaps: t.min_filter == TextureFilter::LinearMipmapLinear && t.generate_mipmaps,
     }
+}
+
+/// Outline width (px) the browser adds to the glyph of a bold `ctx.font`
+/// that none of its families has: the system fallback face is a regular one,
+/// so Blink asks Skia for synthetic bold (outline stroked with a mitre join,
+/// `SkScalerContext` fake bold: size / 24 up to 9 px … size / 32 from 36 px).
+/// Measured in Chromium for `bold 96px Arial` + U+2694: the canvas equals
+/// `fillText` + `strokeText` with `lineWidth` 3 to 0.42 px of coverage. The
+/// bundled bold fallback draws this symbol with the regular outline.
+fn synthetic_bold_width(g: &GlyphTexture) -> Option<f64> {
+    let spec = parse_font(g.font)?;
+    let shaped = shape_text(&spec, g.glyph.encode_utf8(&mut [0u8; 4]));
+    let fallback = FALLBACK_FAMILY.face(spec.weight);
+    let from_fallback = shaped.glyphs.iter().all(|p| p.face == fallback);
+    let named = spec
+        .families
+        .iter()
+        .any(|f| map_family(f) == Some(FALLBACK_FAMILY));
+    if spec.weight < 600 || !from_fallback || named {
+        return None;
+    }
+    let t = ((spec.size_px - 9.0) / 27.0).clamp(0.0, 1.0);
+    Some(spec.size_px * (1.0 / 24.0 + t * (1.0 / 32.0 - 1.0 / 24.0)))
 }
 
 /// The canvas of a [`GlyphTexture`] (`size × size`, `ctx.font = font`,
@@ -315,6 +340,15 @@ pub fn glyph_texture(g: &GlyphTexture) -> Result<BatchTexture, RasterError> {
         f64::from(g.x),
         f64::from(g.y),
     );
+    if let Some(extra) = synthetic_bold_width(g) {
+        ctx.set_line_join("miter");
+        ctx.set_line_width(extra);
+        ctx.stroke_text(
+            g.glyph.encode_utf8(&mut buf),
+            f64::from(g.x),
+            f64::from(g.y),
+        );
+    }
     Ok(BatchTexture {
         width: g.size,
         height: g.size,

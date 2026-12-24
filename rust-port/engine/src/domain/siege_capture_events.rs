@@ -80,6 +80,22 @@ pub struct CityCaptureArgs<'a> {
     pub eliminated_civ_label: Option<&'a str>,
 }
 
+/// Argumenty karty wojny (web `recordWarDeclarationEvent(declarerId, targetId, reasonLabel)`, `main.ts:10753`).
+/// Id webowe (gracz = 0), jak w pozostalych kartach tego magazynu.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WarDeclarationArgs<'a> {
+    pub declarer: i64,
+    pub victim: i64,
+    /// Web `isBarbarian(declarerId) || isBarbarian(targetId)`: para z barbarzynca nie dostaje karty.
+    pub barbarian_involved: bool,
+    /// Web `enemyName` (etykieta wlasciciela wroga; wejscie wolajacego).
+    pub enemy_label: &'a str,
+    /// Web `enemyNames` bez `enemyName`: etykiety innych wrogow gracza w stanie `wojna` z kontaktem.
+    pub other_enemy_labels: &'a [String],
+    /// Web `reasonLabel` (np. `Wojna z progu zaufania`), doklejany przed tytulem.
+    pub reason_label: Option<&'a str>,
+}
+
 /// Stan domkniecia web, ktory zapisuja rejestratory: `turn`, `warEventLog`, obie mapy szczegolow.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CaptureEventStore {
@@ -255,6 +271,60 @@ impl CaptureEventStore {
                 subtitle: card_subtitle,
                 kind: if player_captured { "city" } else { "enemy" }.to_string(),
                 negative: !player_captured,
+                turn_created: self.turn,
+            },
+        );
+        self.trim_war_event_log();
+        self.hud_refreshes += 1; // web refreshD1bHud()
+    }
+
+    /// Web `recordWarDeclarationEvent` (`main.ts:10753`): karta `war-<tura>-<declarer>-<victim>` w `warEventLog`
+    /// (ikona miecza, rodzaj `enemy`, bez `negative` jak w webie). Pomija pary bez gracza i pary z barbarzynca;
+    /// deduplikacja po id (pierwszy zapis wygrywa). Podtytul tylko gdy wrogow jest wiecej niz jeden.
+    /// Sortowanie wrogow po bajtach (web `localeCompare(..., 'pl')`; roznica tylko przy polskich znakach).
+    pub fn record_war_declaration_event(&mut self, args: &WarDeclarationArgs<'_>) {
+        if args.declarer != 0 && args.victim != 0 {
+            return;
+        }
+        if args.barbarian_involved {
+            return;
+        }
+        let ev_id = format!("war-{}-{}-{}", self.turn, args.declarer, args.victim);
+        if self.war_event_log.iter().any(|e| e.id == ev_id) {
+            return;
+        }
+        let enemy = args.enemy_label;
+        let base_title = if args.declarer == 0 {
+            format!("Wypowiedzieliśmy wojnę: {enemy}")
+        } else {
+            format!("{enemy} wypowiedziało wojnę")
+        };
+        let title = match args.reason_label {
+            Some(reason) => format!("{reason} \u{2014} {base_title}"),
+            None => base_title,
+        };
+        let mut enemies: Vec<&str> = args
+            .other_enemy_labels
+            .iter()
+            .map(String::as_str)
+            .chain(std::iter::once(enemy))
+            .collect();
+        enemies.sort_unstable();
+        enemies.dedup();
+        let subtitle = if enemies.len() > 1 {
+            format!("W stanie wojny z: {}", enemies.join(", "))
+        } else {
+            String::new()
+        };
+        self.war_event_log.insert(
+            0,
+            SidePanelEvent {
+                id: ev_id,
+                icon: "\u{2694}".to_string(),
+                title,
+                subtitle,
+                kind: "enemy".to_string(),
+                negative: false,
                 turn_created: self.turn,
             },
         );

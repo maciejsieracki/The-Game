@@ -80,7 +80,8 @@
 //! (R-CLAUDE-R3D-D1-OKNO-DEKOR-CUDA-20261223): `reapplyCityHexDecorHides()`
 //! (`:46138`), `reapplyWonderHexDecorHides()` (`:4317`, end of
 //! `syncWonderRender`), the hides of `syncImprovementDecorForHex` (`:16877`;
-//! all three = [`FrameInputs::decor_hidden`]),
+//! all three = [`FrameInputs::decor_hidden`], collected with the forest cuts
+//! in the one lasting set [`MapScene::decor_hidden`]),
 //! `syncForestForUnits(unitForestHexKeys)` (`:14562`) and the `applyZoomLodDecor` of
 //! `setFog` → [`DecorSync::sync`], one call in step 6. The zoom LOD
 //! (`zoomFlags.styledDecor`) is applied by the draw list of the window.
@@ -128,7 +129,7 @@ use civ_view_model as vm;
 
 use super::cities::{apply_city_fog, apply_wonder_fog, CityAdapterError, CityInputs, WonderInputs};
 use super::convert::{pick_hex, seed_i32, terrain};
-use super::decor_hide::solid_hidden_hexes;
+use super::decor_hide::{solid_hidden_hexes, DecorHiddenHexes};
 use super::fog::{FogReveal, FogRevealError, FogSets};
 use super::overlays::{
     overlay_layers_cached, MapUiState, OverlayAdapterError, OverlayLayers, OverlayLayersInput,
@@ -345,8 +346,9 @@ pub struct FrameInputs {
     /// `setCityHexKeys(new Set(cities.map(c => keyOf(c.q, c.r))))`
     /// (`main.ts:14551`).
     pub city_hexes: HashSet<HexCoord>,
-    /// `decorHiddenHexKeys` of the frame ([`solid_hidden_hexes`] of cities,
-    /// placed wonders and improvements).
+    /// Hexes the state of this frame hides ([`solid_hidden_hexes`] of cities,
+    /// placed wonders and improvements); what is hidden in the running scene
+    /// is [`MapScene::decor_hidden`].
     pub decor_hidden: HashSet<HexCoord>,
     /// The UI state the frame was built with.
     pub ui: MapUiState,
@@ -522,6 +524,8 @@ pub struct MapScene {
     units: MapUnitRenderer,
     sieges: SiegeMarkerRenderer,
     overlays: Option<OverlayLayers>,
+    /// `decorHiddenHexKeys` of this scene.
+    decor_hidden: DecorHiddenHexes,
     /// Forest / jungle clumps, dunes and oases.
     decor: DecorSync,
     /// Improvement meshes, deposit overlays and villages.
@@ -555,6 +559,7 @@ impl MapScene {
             units: map.unit_renderer(),
             sieges: SiegeMarkerRenderer::default(),
             overlays: None,
+            decor_hidden: DecorHiddenHexes::default(),
             decor: DecorSync::new(seed_i32(map.map.seed), map.map.height, map.hex_grid()),
             map_objects: MapObjectsSync::default(),
             map_object_rules: None,
@@ -583,10 +588,17 @@ impl MapScene {
         // 3. cityRenderer.sync + revolt (`:46143`, `render/cities.ts:541-599`).
         f.cities
             .sync_with_revolt(&mut self.cities, &mut self.revolt);
-        // hideDecorAtHex on city, placed wonder and improvement hexes
-        // ([`super::decor_hide`]): solids / coast of those hexes zeroed,
-        // rebuilt only when the set changes.
-        self.terrain.set_decor_hidden(&f.decor_hidden);
+        // hideDecorAtHex on city, placed wonder, improvement and cut forest
+        // hexes ([`super::decor_hide`]): solids / coast here, forest and
+        // desert in `sync_decor`, both from the one set of this scene.
+        let las = f.map_objects.hexes.iter();
+        let las = las.filter(|h| h.nakladka == Nakladka::Las);
+        if self
+            .decor_hidden
+            .advance(&f.decor_hidden, las.map(|h| h.coord))
+        {
+            self.terrain.set_decor_hidden(&self.decor_hidden);
+        }
         // 5. refreshSiegeMarkers (`:46151`, `:17521-17527`), getTopY =
         //    unitRenderer.topYAt(q, r) (`:17522`).
         let s = &f.overlays.sieges;
@@ -616,8 +628,8 @@ impl MapScene {
         Ok(())
     }
 
-    /// Forest and desert decor of the frame `f`, hidden on its
-    /// [`FrameInputs::decor_hidden`] (the set of the terrain solids).
+    /// Forest and desert decor of the frame `f`, hidden on
+    /// [`Self::decor_hidden`] (the set of the terrain solids).
     fn sync_decor(&mut self, f: &FrameInputs) {
         // `unitForestHexKeys` (`main.ts:14554-14562`): the stack
         // representatives and the forced-visible unit.
@@ -634,13 +646,20 @@ impl MapScene {
                 terrain: h.terrain,
                 las: h.nakladka == Nakladka::Las,
             }),
-            &f.decor_hidden,
+            &self.decor_hidden,
             f.units
                 .iter()
                 .filter(|u| shown.contains(&u.id))
                 .map(|u| pick_hex(u.hex)),
             &f.fog,
         );
+    }
+
+    /// `decorHiddenHexKeys` of this scene: the hides of every frame since
+    /// [`Self::new`], for solids, coast, forest and desert alike.
+    #[must_use]
+    pub const fn decor_hidden(&self) -> &DecorHiddenHexes {
+        &self.decor_hidden
     }
 
     /// Forest / jungle clumps, dunes and oases.

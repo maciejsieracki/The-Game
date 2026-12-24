@@ -186,6 +186,30 @@ pub fn owner_ai_profile(state: &PlayableState, owner: PlayerId) -> Option<AiCivP
     })
 }
 
+/// Web `peacefulArchetypeForOwner(ownerId)` (main.ts:23751): `resolveDiplomacyCivBias(...).peaceful`.
+/// Z profilu macierzy: `agresywnosc <= 3 && sklonnosc_do_podboju <= 2` (ai.ts `resolveDiplomacyCivBias`, gdy
+/// `agresywnoscRaw` podane). Brak profilu (gracz, nieznana cywilizacja) = false.
+pub fn peaceful_archetype_for_owner(state: &PlayableState, owner: PlayerId) -> bool {
+    let Some(civ_key) = state
+        .players
+        .iter()
+        .find(|p| p.id == owner)
+        .map(|p| p.civilization.as_str())
+    else {
+        return false;
+    };
+    let difficulty = match owner_difficulty(state, owner) {
+        Difficulty::Easy => CivMatrixDifficulty::Easy,
+        Difficulty::Normal => CivMatrixDifficulty::Normal,
+        Difficulty::Hard => CivMatrixDifficulty::Hard,
+    };
+    let sources = embedded_sources();
+    let data = CivGameData::default();
+    civ_ai_profile_for_typ(&sources, &data, civ_key, difficulty)
+        .or_else(|| civ_ai_profile_for(&sources, &data, civ_key, difficulty))
+        .is_some_and(|p| p.agresywnosc <= 3.0 && p.sklonnosc_do_podboju <= 2.0)
+}
+
 /// Objective power of every owner of the session (players and city owners), Rust owner ids. `None` when the power
 /// producers fail (deviation 1).
 pub fn objective_power_by_owner(state: &PlayableState) -> Option<BTreeMap<i64, f64>> {

@@ -114,7 +114,7 @@ test('odrzucenie przez silnik: bez render_session i bez ponowienia; kolejna pró
 test('odpowiedź z inną generacją sesji jest odrzucona bez render_session', async () => {
   const backend = fakeBackend({ generation: GEN + 1 });
   backend.release();
-  await assert.rejects(createFoundFirstCityAction(backend).run(noCityState, GEN), /innej generacji/);
+  await assert.rejects(createFoundFirstCityAction(backend).run(noCityState, GEN), /another session generation/);
   assert.deepEqual(backend.log.map((entry) => entry.call), ['send']);
 });
 
@@ -122,7 +122,7 @@ test('render_session z inną generacją jest odrzucony', async () => {
   const backend = fakeBackend();
   backend.release();
   backend.renderSession = async () => ({ ...structuredClone(renderPayload), sessionGeneration: GEN + 1 });
-  await assert.rejects(createFoundFirstCityAction(backend).run(noCityState, GEN), /innej generacji/);
+  await assert.rejects(createFoundFirstCityAction(backend).run(noCityState, GEN), /another session generation/);
 });
 
 test('panel DOM: przycisk dla gracza bez miasta, klik = jedno wywołanie, potem onFounded', async () => {

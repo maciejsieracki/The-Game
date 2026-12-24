@@ -2,7 +2,7 @@
 name = "civ-desktop"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.77.2"
+rust-version = "1.88"
 description = "Civ The Game desktop shell"
 
 [lib]
@@ -16,7 +16,7 @@ tauri-build = { version = "=2.6.3", features = [] }
 # the HTML window. Without it the game is byte-for-byte the same as before.
 [features]
 default = []
-gpu3d = ["dep:civ-renderer", "dep:pollster"]
+gpu3d = ["dep:civ-renderer", "dep:pollster", "dep:gtk", "dep:windows"]
 
 [dependencies]
 civ-client = { package = "civ-client", path = "../rust-port/client" }
@@ -32,8 +32,30 @@ tauri = { version = "=2.11.5", features = [] }
 civ-renderer = { path = "../rust-port/renderer", features = ["gpu"], optional = true }
 pollster = { version = "0.4", optional = true }
 
+# gpu3d only: the shape of the window with the battle panels
+# (src/gpu3d/panel_window.rs). The versions tauri and tao already bring.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = { version = "0.18", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi"], optional = true }
+
 # R-CLAUDE-SESJA-MAPA-A-20261222: create_session runs the faithful map generator
 # (civ-engine mapgen::generate); unoptimised it takes minutes per new game in
 # `tauri dev` and in this crate's tests. Optimise only the engine crate in dev.
 [profile.dev.package.civ-engine]
 opt-level = 2
+
+[lints.clippy]
+# Switched on by rust-version 1.88. Count with clippy 1.100.1: 34 places with
+# `--features gpu3d --all-targets` (2 in the default lib build); same exception and
+# reason as in rust-port/renderer/Cargo.toml.
+chunks_exact_to_as_chunks = "allow"
+
+[lints.rust]
+# Crate-wide: Cargo `[lints]` has no per-lint or per-file scope, so this silences
+# unknown lint names in every file of this crate, not only the lint above. Needed
+# because clippy older than 1.100 (the container default is 1.97) does not know
+# `clippy::chunks_exact_to_as_chunks`. Narrowing it needs `#[allow(unknown_lints)]`
+# in source files, which this change does not touch.
+unknown_lints = "allow"

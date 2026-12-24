@@ -3,7 +3,9 @@
 //!
 //! - the mountain / hill solids (and coast instances) of a hidden hex get
 //!   `ZERO_MATRIX`, the prism and the neighbours stay as built;
-//! - the set is applied only when it changes, a hex leaving it is restored;
+//! - the set is applied only when it changes; the setter follows any set it is
+//!   given (that a running scene never drops a hex is
+//!   `view::DecorHiddenHexes`, tested in `view_frame_decor.rs`);
 //! - the pick built from the render layers (as
 //!   `view::MapScene::terrain_pick_scene` does) equals the port of the web
 //!   pick list with `solid_hidden` (`pick::terrain::build_terrain_pick_scene`,
@@ -139,7 +141,7 @@ fn rebuild_only_on_change_and_restore() {
     let hidden = s.clone();
     assert!(!s.set_decor_hidden(&hidden_set()), "same set = no rebuild");
     assert_eq!(s, hidden);
-    // City destroyed: the wonder stays hidden, the city hex gets its hill back.
+    // The set of another scene without the city: its hex gets the hill back.
     let only_wonder: HashSet<HexCoord> = [WONDER].into_iter().collect();
     assert!(s.set_decor_hidden(&only_wonder));
     assert_eq!(solid_matrices_on(&s, CITY), solid_matrices_on(&built, CITY));

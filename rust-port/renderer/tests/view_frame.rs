@@ -1150,3 +1150,73 @@ fn territory_border_mesh_is_rebuilt_on_owner_or_colour_change() {
     cached(&recolored, &UI, &mut cache);
     assert_eq!(cache.builds(), 4, "clear invalidates the signature");
 }
+
+/// R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224: the other overlay groups of a
+/// frame are built once for unchanged frames, with the panel closed and open,
+/// and equal the uncached ones after every change.
+#[test]
+fn overlay_groups_are_built_once_for_unchanged_frames() {
+    let mut cache = view::TerritoryBorderCache::default();
+    let mut l = layers();
+    let hexes: Vec<vm::HexCoord> = map().hexes.iter().map(|h| h.coord).collect();
+    let owner_id = l.viewer.owner_id;
+    let route = |medium| vm::TradeRouteDto {
+        from: hexes[0],
+        to: hexes[2],
+        medium,
+    };
+    let field = |i: usize| vm::WorkerFieldDto {
+        hex: hexes[i],
+        owner_id,
+    };
+    let value = vm::TileYieldDto {
+        zywnosc: Some(1.0),
+        praca: None,
+        handel: None,
+    };
+    let o = &mut l.overlays;
+    o.culture_range = Some(vec![hexes[0]]);
+    o.religion_range = Some(vec![hexes[1]]);
+    o.trade_routes = vec![route(vm::TradeMedium::Lad), route(vm::TradeMedium::Morze)];
+    o.worker_fields = (0..hexes.len()).map(field).collect();
+    o.okolica = Some(vm::OkolicaViewDto {
+        city_id: vm::CityId::try_new(1).unwrap(),
+        city_hex: hexes[0],
+        range: 1.0,
+        worked_hexes: vec![hexes[1]],
+        yields: hexes.iter().map(|h| (*h, value)).collect(),
+        show_yields: None,
+        owner_id,
+    });
+    let panel = MapUiState {
+        is_city_panel_open: true,
+        ..UI
+    };
+    for ui in [UI, panel, UI] {
+        let uncached = |l: &vm::RenderLayersDto| {
+            FrameInputs::from_dto(&statik(), l, &ui, false)
+                .unwrap()
+                .overlays
+        };
+        assert_eq!(cached(&l, &ui, &mut cache).overlays, uncached(&l));
+        let builds = cache.layer_builds();
+        for _ in 0..3 {
+            assert_eq!(cached(&l, &ui, &mut cache).overlays, uncached(&l));
+        }
+        assert_eq!(cache.layer_builds(), builds, "nothing built again");
+        let drawn = cached(&l, &ui, &mut cache).overlays;
+        let world = !ui.is_city_panel_open;
+        assert_eq!(drawn.trade_routes.is_some(), world);
+        assert_eq!(drawn.religion_range.is_some(), world);
+        assert_eq!(drawn.worker_fields.is_some(), world);
+        assert_eq!(drawn.okolica.is_some(), !world);
+        l.overlays.trade_routes.reverse();
+        l.overlays.worker_fields.reverse();
+        l.overlays.culture_range = Some(hexes[1..].to_vec());
+        l.overlays.okolica.as_mut().unwrap().worked_hexes.clear();
+        assert_eq!(cached(&l, &ui, &mut cache).overlays, uncached(&l));
+        l.fog.state.reverse();
+        assert_eq!(cached(&l, &ui, &mut cache).overlays, uncached(&l));
+    }
+    assert!(cache.layer_builds() > 3);
+}

@@ -99,7 +99,8 @@ test('kopia bez zmian przechodzi bramkę (kontrola poprawności kopii)', opts, (
   try {
     const r = runVerifier(ctx);
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /overlayDomPorts plików=14 web_sprawdzone=14 wyłączeń=287/);
+    // The number of exclusions is not pinned here (it changes with every new panel); the gate is niezgodnych=0 below.
+    assert.match(r.out, /overlayDomPorts plików=14 web_sprawdzone=14 wyłączeń=\d+/);
     assert.match(r.out, /niezgodnych=0/);
   } finally {
     rmSync(ctx.dir, { recursive: true, force: true });
@@ -158,7 +159,7 @@ test('M4: onlyPortCount portDomUI3B podniesiony o 1 czerwieni WYŁĄCZENIA z naz
     });
     const r = runVerifier(ctx);
     assert.notEqual(r.code, 0);
-    assert.match(r.out, /WYŁĄCZENIA src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortCount=468 ≠ wpisów onlyPort 467/);
+    assert.match(r.out, /WYŁĄCZENIA src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortCount=567 ≠ wpisów onlyPort 566/);
   } finally {
     restore(ctx);
     rmSync(ctx.dir, { recursive: true, force: true });
@@ -166,6 +167,9 @@ test('M4: onlyPortCount portDomUI3B podniesiony o 1 czerwieni WYŁĄCZENIA z naz
 });
 
 test('M5: onlyPortCount overlayDomPorts podniesiony o 1 czerwieni WYŁĄCZENIA z nazwą pliku', opts, () => {
+  // The expected numbers are read from the committed manifest (no pinned count: it changes with every panel).
+  const committed = JSON.parse(readFileSync(join(FE, 'tools', 'repin-ui3-manifest.json'), 'utf8'));
+  const n = committed.overlayDomPorts.files.find((x) => x.path === 'src/ui/armyListHud.ts').onlyPort.length;
   const ctx = makeCopy();
   try {
     editManifest(ctx, (o) => {
@@ -173,7 +177,7 @@ test('M5: onlyPortCount overlayDomPorts podniesiony o 1 czerwieni WYŁĄCZENIA z
     });
     const r = runVerifier(ctx);
     assert.notEqual(r.code, 0);
-    assert.match(r.out, /WYŁĄCZENIA src\/ui\/armyListHud\.ts \(overlayDomPorts\): onlyPortCount=21 ≠ wpisów onlyPort 20/);
+    assert.match(r.out, new RegExp(`WYŁĄCZENIA src/ui/armyListHud\\.ts \\(overlayDomPorts\\): onlyPortCount=${n + 1} ≠ wpisów onlyPort ${n}`));
   } finally {
     restore(ctx);
     rmSync(ctx.dir, { recursive: true, force: true });
@@ -219,7 +223,7 @@ test('M8: linia onlyPort bez klasy (skrócona onlyPortKlasa) czerwieni UZASADNIE
     });
     const r = runVerifier(ctx);
     assert.notEqual(r.code, 0);
-    assert.match(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortKlasa ma 466 wpisów, onlyPort 467/);
+    assert.match(r.out, /UZASADNIENIE src\/ui\/newGameFlow\.ts \(portDomUI3B\): onlyPortKlasa ma 565 wpisów, onlyPort 566/);
   } finally {
     restore(ctx);
     rmSync(ctx.dir, { recursive: true, force: true });

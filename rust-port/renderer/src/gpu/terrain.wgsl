@@ -63,6 +63,7 @@ const FLAG_NO_FOG: u32 = 16u;
 // Shading models of `pbr.z`.
 const MODEL_PHONG: u32 = 1u;
 const MODEL_STANDARD: u32 = 2u;
+const MODEL_EMISSIVE_MAP: u32 = 3u;
 
 struct VertexIn {
     @location(0) position: vec3<f32>,
@@ -283,6 +284,12 @@ fn fs_main(v: VertexOut, @builtin(front_facing) front: bool) -> @location(0) vec
             rgb = diffuse_color * RECIPROCAL_PI * (indirect + sun + fill)
                 + sun * brdf_ggx(scene.sun_dir.xyz, view_dir, n, f0, roughness)
                 + fill * brdf_ggx(scene.fill_dir.xyz, view_dir, n, f0, roughness);
+        } else if (model == MODEL_EMISSIVE_MAP) {
+            // Black dielectric (F0 0.04, roughness 1) + emissive x emissiveMap.
+            let f0 = vec3<f32>(0.04);
+            rgb = diffuse.rgb
+                + sun * brdf_ggx(scene.sun_dir.xyz, view_dir, n, f0, 1.0)
+                + fill * brdf_ggx(scene.fill_dir.xyz, view_dir, n, f0, 1.0);
         } else if (model == MODEL_PHONG) {
             rgb = diffuse.rgb * RECIPROCAL_PI * (indirect + sun + fill)
                 + sun * brdf_blinn_phong(scene.sun_dir.xyz, view_dir, n, v.spec.rgb, v.spec.w)

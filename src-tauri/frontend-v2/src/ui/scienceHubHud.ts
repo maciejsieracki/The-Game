@@ -621,7 +621,7 @@ export function createScienceHubHud(config: ScienceHubHudConfig): ScienceHubHudA
 
     const hint = document.createElement('div');
     hint.className = 'sh-hint';
-    hint.textContent = /*q'*/`${tx('shhd-klik-odblokowanej-technologii')}" ${tx('shhd-podglad-karty-technologii-esc')}`;
+    hint.textContent = /*q'*/`${tx('shhd-klik-odblokowanej-technologii')} ${tx('shhd-podglad-karty-technologii-esc')}`;
 
     listPanel.appendChild(hint);
     scroll.appendChild(listPanel);

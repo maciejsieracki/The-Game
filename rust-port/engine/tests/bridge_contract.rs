@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 26] = [
+const COMMAND_KINDS: [&str; 34] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -56,8 +56,16 @@ const COMMAND_KINDS: [&str; 26] = [
     "get_field_power",
     "get_tile_yield",
     "clear_selection",
+    "build_improvement",
+    "undo_improvement",
+    "enqueue_city_production",
+    "remove_city_production",
+    "promote_city_production",
+    "set_city_production_paused",
     "get_unit_card",
     "get_city_panel",
+    "get_turn_events",
+    "get_diplo_list",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -88,8 +96,16 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetFieldPower { .. } => 21,
         EngineCommand::GetTileYield { .. } => 22,
         EngineCommand::ClearSelection => 23,
-        EngineCommand::GetUnitCard { .. } => 24,
-        EngineCommand::GetCityPanel { .. } => 25,
+        EngineCommand::BuildImprovement { .. } => 24,
+        EngineCommand::UndoImprovement { .. } => 25,
+        EngineCommand::EnqueueCityProduction { .. } => 26,
+        EngineCommand::RemoveCityProduction { .. } => 27,
+        EngineCommand::PromoteCityProduction { .. } => 28,
+        EngineCommand::SetCityProductionPaused { .. } => 29,
+        EngineCommand::GetUnitCard { .. } => 30,
+        EngineCommand::GetCityPanel { .. } => 31,
+        EngineCommand::GetTurnEvents => 32,
+        EngineCommand::GetDiploList => 33,
     }
 }
 
@@ -177,8 +193,37 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::GetFieldPower { unit_ids: vec![1] },
         EngineCommand::GetTileYield { q: 1, r: 1 },
         EngineCommand::ClearSelection,
+        EngineCommand::BuildImprovement {
+            key: "farma".to_owned(),
+            q: 2,
+            r: 3,
+        },
+        EngineCommand::UndoImprovement {
+            key: "farma".to_owned(),
+            q: 2,
+            r: 3,
+        },
+        EngineCommand::EnqueueCityProduction {
+            city_id: 1,
+            item_kind: civ_engine::domain::city_capture_apply::PlayableProductionKind::Budynek,
+            id: "koszary".to_owned(),
+        },
+        EngineCommand::RemoveCityProduction {
+            city_id: 1,
+            index: 0,
+        },
+        EngineCommand::PromoteCityProduction {
+            city_id: 1,
+            index: 1,
+        },
+        EngineCommand::SetCityProductionPaused {
+            city_id: 1,
+            paused: true,
+        },
         EngineCommand::GetUnitCard { unit_id: 1 },
         EngineCommand::GetCityPanel { city_id: 1 },
+        EngineCommand::GetTurnEvents,
+        EngineCommand::GetDiploList,
     ]
 }
 
@@ -1610,8 +1655,20 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
             "shell command {name} must stay private"
         );
     }
-    // Engine commands still go through the one dispatch: only `engine_command` calls the engine
-    // `handle`, and the shell-only commands never build an `EngineCommand` themselves.
+    // Engine commands still go through the one dispatch: only `engine_command` calls
+    // `handle_request`, the shell function that calls the engine `handle`; no command calls
+    // `handle` directly, and the shell-only commands never build an `EngineCommand` themselves.
+    assert_eq!(TAURI_SHELL.matches("fn handle_request(").count(), 1);
+    assert!(!TAURI_SHELL.contains("pub fn handle_request"));
+    let handle_request = TAURI_SHELL
+        .split_once("\nfn handle_request(")
+        .expect("handle_request definition")
+        .1;
+    let handle_request = &handle_request[..handle_request.find("\n}\n").expect("body end")];
+    assert!(
+        handle_request.contains(".handle("),
+        "handle_request dispatches to the engine"
+    );
     for (name, body) in TAURI_SHELL.split("#[tauri::command]").skip(1).map(|rest| {
         let body = &rest[..rest.find("\n}\n").expect("command body end")];
         let name = shell_commands
@@ -1621,9 +1678,13 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
         (*name, body)
     }) {
         assert_eq!(
-            body.contains(".handle("),
+            body.contains("handle_request("),
             name == "engine_command",
             "only engine_command dispatches to the engine ({name})"
+        );
+        assert!(
+            !body.contains(".handle("),
+            "{name} must reach the engine through handle_request"
         );
         if name != "engine_command" && name != "render_session" {
             assert!(

@@ -49,7 +49,7 @@ test('zapis: podwójne kliknięcie w locie wysyła jedną komendę; odpowiedź b
   const actions = make(backend);
   await Promise.all([actions.save(), actions.save()]);
   assert.equal(backend.log.filter((e) => e.call === 'send').length, 1);
-  await assert.rejects(make(fakeBackend({ saveText: '' })).save(), /bez tekstu zapisu/);
+  await assert.rejects(make(fakeBackend({ saveText: '' })).save(), /without the save text/);
 });
 
 test('wczytanie: jedno load_game z tekstem zapisu, potem render_session nowej generacji', async () => {
@@ -83,9 +83,9 @@ test('wczytanie: brak sessionGeneration lub ramka z innej generacji są odrzucon
   const store = createSaveStore(null);
   store.set('{}');
   const noGen = { send: async () => ({ result: { state: {} } }), renderSession: async () => payloadFor(1), store };
-  await assert.rejects(createSaveLoadActions(noGen).load(), /sessionGeneration/);
+  await assert.rejects(createSaveLoadActions(noGen).load(), /session generation number/);
   const wrong = { send: async () => ({ result: { state: {} }, sessionGeneration: 5 }), renderSession: async () => payloadFor(6), store };
-  await assert.rejects(createSaveLoadActions(wrong).load(), /innej generacji/);
+  await assert.rejects(createSaveLoadActions(wrong).load(), /another session generation/);
 });
 
 test('magazyn: wyjątki Storage nie psują działania (pamięć)', () => {
@@ -211,7 +211,7 @@ test('rywale: panel DOM renderuje listę z atrapy DTO; brak rywali = brak sekcji
 
 test('main.ts: zapis/wczytanie i rywale podpięte do prezentacji sesji', () => {
   const source = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
-  assert.match(source, /renderRivalsPanel\(document, state, civColors, t\)/);
+  assert.match(source, /renderRivalsPanel\(document, state, civColors, t, tryT\)/);
   assert.match(source, /renderSaveLoadPanel<SessionState>\(document, \{/);
   assert.match(source, /presentSession\(outcome\.state, outcome\.rendered, 'session-notice-loaded'\)/);
   assert.match(source, /activeGeneration = outcome\.sessionGeneration;/);

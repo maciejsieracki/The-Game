@@ -279,7 +279,7 @@ pub fn decode_map(map: &CompactMap) -> Result<MapViewDto, DecodeError> {
     let width = usize::try_from(map.width).unwrap_or(usize::MAX).max(1);
     let cells = usize::try_from(u64::from(map.width) * u64::from(map.height))
         .map_err(|_| DecodeError("map size overflow".into()))?;
-    if map.terrain.runs.len() % 2 != 0 {
+    if !map.terrain.runs.len().is_multiple_of(2) {
         return err("terrain.runs has an odd length");
     }
     let mut hexes: Vec<HexStaticDto> = Vec::with_capacity(cells);
@@ -396,7 +396,7 @@ pub fn decode_frame(frame: &CompactFrame, cells: usize) -> Result<RenderLayersDt
             road_mask: entry.road_mask,
         };
     }
-    if frame.fog.len() % 2 != 0 {
+    if !frame.fog.len().is_multiple_of(2) {
         return err("fog has an odd length");
     }
     let mut state: Vec<FogState> = Vec::with_capacity(cells);

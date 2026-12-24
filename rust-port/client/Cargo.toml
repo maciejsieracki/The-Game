@@ -2,7 +2,7 @@
 name = "civ-client"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.87"
+rust-version = "1.88"
 description = "Client core without Tauri and without GPU: owner of the UI state and of the refresh rule, caller of GetRenderMap / GetRenderFrame feeding the CPU map renderer (R-RUSTPORT-P4-371-T2-CLIENT-CORE-E2E, decision D-371-1)"
 publish = false
 

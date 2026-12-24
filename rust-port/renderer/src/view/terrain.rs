@@ -26,8 +26,8 @@
 //!   (pass `FogReveal::land_reveal`); the river keys go to the river ribbons
 //!   (`FogReveal::river_reveal_keys`), not to `set_fog`;
 //! - the decor hides of *events* (forest just cut: `main.ts:16801`,
-//!   `:17014`, `:42967`): see [`super::decor_hide`], the one place of the
-//!   hidden set (cities, wonders, improvements).
+//!   `:17014`, `:42967`; the cause removed later): a single frame has none,
+//!   see [`super::decor_hide`], the one place of the hidden set.
 //!
 //! Precondition: `map` passed [`civ_view_model::validate_map`] (r-major
 //! order, no duplicate or missing coords, contract §1.4). [`overlay_map`]
@@ -150,7 +150,8 @@ pub fn terrain_scene_options(map: &vm::MapViewDto, solids_visible: bool) -> Terr
 /// terrain picking (`pick::terrain::MapHex`, `pick/terrain.rs:244-259`).
 ///
 /// - `prism_hidden` = [`FogSets::prism_hidden`] (`!explored`, Q1);
-/// - `solid_hidden` = the hex is in [`super::solid_hidden_hexes`];
+/// - `solid_hidden` = the hex is in [`super::solid_hidden_hexes`] (one frame,
+///   i.e. the scene right after a load);
 /// - `terraces` = `HexDynDto.terraces`, 1:1.
 ///
 /// # Errors

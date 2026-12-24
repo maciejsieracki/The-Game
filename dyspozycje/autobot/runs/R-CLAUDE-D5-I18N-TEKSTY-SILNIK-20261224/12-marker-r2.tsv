@@ -1,0 +1,45 @@
+pole	status	kroki_z_tekstem	fragment_widoczny	błędy
+BuildingDefDto.id	hidden	-	-	-
+BuildingDefDto.kategoria	hidden	-	-	-
+CivAvailabilityQueryDto.selectedEpochId	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+CivAvailabilityQueryDto.startEpochs	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+CivDefDto.Cywilizacja	visible	3,4	⟦CivDefDto.Cywilizacja⟧Grecy	-
+CivDefDto.Jednostka specjalna	visible	3	⟦CivDefDto.Jednostka specjalna⟧Legion (Legionista)	-
+CivDefDto.Styl / charakter	visible	3	Style: ⟦CivDefDto.Styl / charakter⟧ofensywna piechota + inżynieria	-
+CivMatrixCellDto.baselineFormatted	visible	3	Normal median: ⟦CivMatrixCellDto.baselineFormatted⟧+1	-
+CivMatrixCellDto.consumerStatus	hidden	-	-	-
+CivMatrixCellDto.domain	hidden	-	-	-
+CivMatrixCellDto.explanationPl	hidden	-	-	-
+CivMatrixCellDto.formatted	visible	3	Value: ⟦CivMatrixCellDto.formatted⟧+2	-
+CivMatrixCellDto.intensityLabel	visible	3	Strength: ⟦CivMatrixCellDto.intensityLabel⟧Umiarkowany / 10	-
+CivMatrixCellDto.paramLabel	visible	3	⟦CivMatrixCellDto.paramLabel⟧Produkcja	-
+CivMatrixCellDto.parameterId	hidden	-	-	-
+CivMatrixCellDto.statusLabelPl	visible	3	⟦CivMatrixCellDto.statusLabelPl⟧Aktywny	-
+CivMatrixCellDto.statusReasonPl	visible	3	⟦CivMatrixCellDto.statusReasonPl⟧powód The panel shows the Normal identity only.	-
+CivMatrixProfileDto.blockedReasonPl	visible	3	⟦CivMatrixProfileDto.blockedReasonPl⟧	-
+CivMatrixProfileDto.civilizationId	hidden	-	-	-
+CivMatrixProfileDto.civilizationName	visible	3	aria-label: Normal civilization parameters: ⟦CivMatrixProfileDto.civilizationName⟧Grecy	-
+CivTypesMenuQueriesDto.startEpochId	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+GetNewGameCatalogRequest.requestId	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+HexResourceProductionDto.improvementKey	visible	1	⟦HexResourceProductionDto.improvementKey⟧farma	i18n-warn:1
+HexResourceProductionDto.resourceKey	visible	1	+1 ⟦HexResourceProductionDto.resourceKey⟧drewno/turn	i18n-warn:1
+HexYieldLineDto.key	visible	1	⟦HexYieldLineDto.key⟧farma	i18n-warn:1
+NewGameCatalogQueriesDto.mapSizeMenuLabel	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+NewGameMenuBundleDto.descs	visible	4	title: ⟦NewGameMenuBundleDto.descs⟧Dwa typy	-
+NewGameMenuBundleDto.opts	visible	4	⟦NewGameMenuBundleDto.opts⟧1	-
+StartPreviewDto.modelLine	visible	4	⟦StartPreviewDto.modelLine⟧Model linii	-
+StartPreviewDto.playerCapitalName	visible	3	Capital: ⟦StartPreviewDto.playerCapitalName⟧Ateny	-
+StartPreviewDto.sameTypeRivalNames	visible	3	Rivals (1): ⟦StartPreviewDto.sameTypeRivalNames⟧Sparta	-
+StartPreviewInputDto.playerCivId	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+StaticCatalogConstantsDto.newGameDefaultPlayerCivId	error	-	-	przycisk „dalej” wyłączony na kroku 3
+StaticCatalogConstantsDto.newGameDefaultStartEpochId	visible	3	⟦StaticCatalogConstantsDto.newGameDefaultStartEpochId⟧kamien — civilizations available: 15	-
+StaticCatalogDto.unitCategory	hidden	-	-	-
+StaticCatalogDto.unitCategoryNameOnly	hidden	-	-	-
+UnitDefDto.Jednostka	hidden	-	-	-
+WorldDensityLabelsInput.desert	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+WorldDensityLabelsInput.forest	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+WorldDensityLabelsInput.relief	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+WorldDensityLabelsInput.resources	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+WorldDensityLabelsInput.rivers	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+WorldQueriesDto.worldType	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki
+WorldQueriesDto.worldTypeMenuLabel	no-scene	-	-	pole czytane przez czytnik katalogu Rust (createNewGameCatalogReader); scena kreatora nie uruchamia tej ścieżki

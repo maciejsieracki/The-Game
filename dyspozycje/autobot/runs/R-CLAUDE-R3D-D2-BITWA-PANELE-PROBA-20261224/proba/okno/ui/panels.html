@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>panels</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:'Segoe UI',Tahoma,sans-serif}
+.p{position:absolute;top:132px;width:236px;box-sizing:border-box;border-radius:12px;color:#e8e0c8;
+ background:linear-gradient(180deg,rgba(18,24,32,.97),rgba(8,10,16,.97));border:2px solid rgba(232,216,138,.45)}
+.h{padding:12px 16px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#e8d88a}
+#l{left:16px}#r{right:88px}
+/* znaczniki pomiarowe: krawedz lewa lewego panelu, prawa prawego */
+.m{position:absolute;top:20px;width:4px;height:120px}
+#l .m{left:0;background:#00ffff}#r .m{right:0;background:#ff00ff}
+#half{position:absolute;left:300px;top:20px;width:120px;height:60px;background:rgba(255,255,255,.5)}
+button{margin:0 16px 14px}
+</style>
+<div class="p" id="l" data-panel><div class="h">Integralność murów</div>
+ <div style="padding:16px;font-size:36px;color:#e08a8a">73%</div><button id="b">Pauza</button><div class="m"></div></div>
+<div class="p" id="r" data-panel><div class="h">Siły oblężnicze</div>
+ <div style="padding:16px;font-size:13px;line-height:1.7">Katapulty · <b>×2</b><br>Tarany · <b>×1</b><br>Piechota · <b>×6</b></div><div class="m"></div></div>
+<div id="half" data-panel></div>
+<script>
+const inv = (c, a) => __TAURI__.core.invoke(c, a);
+for (const t of ['pointerdown','pointerup','keydown','wheel'])
+  addEventListener(t, e => inv('hit', { win: 'panels', what: t + ':' + (e.key || (e.target.id || e.target.tagName) + ' ' + e.clientX + ',' + e.clientY) }));
+function rects() {
+  inv('panel_rects', { rects: [...document.querySelectorAll('[data-panel]')].map(e => {
+    const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }) });
+}
+addEventListener('resize', rects); rects();
+inv('hit', { win: 'panels', what: 'ready dpr=' + devicePixelRatio });
+</script>

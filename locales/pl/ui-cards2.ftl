@@ -232,9 +232,9 @@ ucss-1-ture = 1 turę
 ucss-atak-obrona-hp-bojowe = Atak / Obrona / HP bojowe ×
 ucss-ubytekproc-wartosci-bojowej-be = = −{ $ubytekProc }% wartości bojowej (bez Pancerza; parametr
 ucss-mnoznik = , mnożnik)
-ucss-procmaxhp-maxhp-na-ture = −{ $procMaxHp }% maxHP na turę
+ucss-procmaxhp-maxhp-na-ture = −{ $procMaxHp }% maks. HP na turę
 ucss-parametr = (parametr
-ucss-ulamek-maxhp = , ułamek maxHP)
+ucss-ulamek-maxhp = , ułamek maks. HP)
 ucss-atrycja-hp-trwa = atrycja HP TRWA:
 ucss-atrycja-hp-za-turdoatrycji = atrycja HP za { $turDoAtrycji }:
 ucss-po-karencji-atrycja-hp = po karencji atrycja HP:
@@ -280,7 +280,7 @@ smpl-potwierdz-dzialanie = Potwierdź działanie
 smpl-oblegaj = Oblegaj
 smpl-zostaw-wojsko-postep-co = Zostaw wojsko · postęp co turę N
 smpl-szturm = Szturm
-smpl-prebattle-bitwa-z-murem = preBattle · bitwa z murem
+smpl-prebattle-bitwa-z-murem = ekran przed bitwą · bitwa z murem
 smpl-odwrot = Odwrót
 smpl-koniec-oblezenia-esc = Koniec oblężenia · Esc
 smpl-ruch-zablokowany-do-decyzji = Ruch zablokowany do decyzji · Enter = Oblegaj · 1/2/3 skróty

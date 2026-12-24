@@ -35,7 +35,7 @@ import { renderVisibleMapSvg } from ${src('rendering/visibleMapSvg.ts')};
 import { attachHexSelection } from ${src('controller/hexSelection.ts')};
 import { presentHexInfo } from ${src('controller/hexInfoPresenter.ts')};
 import { tileIcon } from ${src('ui/hexTileYieldIcons.ts')};
-import { t } from ${src('i18n/index.ts')};
+import { t, tryT } from ${src('i18n/index.ts')};
 
 const hexes = [];
 for (let r = 0; r < 4; r += 1) for (let q = 0; q < 6; q += 1) hexes.push({ coord: { q, r }, terenBazowy: 'wzgorza', rzekaKrawedzie: [] });
@@ -66,7 +66,7 @@ document.body.append(svg, info);
 let picked = null;
 attachHexSelection(svg, { width: 6, height: 4, onHexSelected: (h) => {
   picked = h;
-  void presentHexInfo({ doc: document, container: info, hex: h, rendered, state: null, t, icon: tileIcon, send, isCurrent: () => picked === h });
+  void presentHexInfo({ doc: document, container: info, hex: h, rendered, state: null, t, tryT, icon: tileIcon, send, isCurrent: () => picked === h });
 } });
 const [cx, cy] = center(hex);
 const box = svg.viewBox.baseVal;

@@ -301,8 +301,9 @@ pub const RENDER_FRAME_GAPS: &[RenderFrameGap] = &[
 ];
 
 /// Pola ramki z wartoscia webu dla stanu, ktory NIE niesie danego faktu (obrona r1 zarzut 5). To nie sa
-/// rozbieznosci z webem (web w takim stanie daje te same wartosci; wyjatek nazwany w pozycji
-/// `overlays.buildHighlight`: teren i nakladki zloz), ale zrodlo jest stala, nie stan: gdy
+/// rozbieznosci z webem (web w takim stanie daje te same wartosci; wyjatki nazwane w pozycjach
+/// `overlays.buildHighlight`: teren, nakladki zloz i odstep od miast-panstw, oraz `stacks.vitalsByRepId`:
+/// `fieldPowerM` miast-panstw), ale zrodlo jest stala, nie stan: gdy
 /// [`PlayableState`] dostanie fakt, pozycja musi przejsc na producenta. Kazda pozycja jest tez w tabeli
 /// raportu operatora / obrony.
 pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
@@ -314,8 +315,10 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     },
     RenderFrameGap {
         field: "owners[] / cities[] miasta-panstwa",
-        produced: "CityStateFacts::default()",
-        reason: "stan nie ma miast-panstw; web bez miast-panstw daje te same wartosci",
+        produced: "city_state_facts(state): zbiory z start_plan; sesja bez start_plan = CityStateFacts::default(); \
+                   City.startCityState = None",
+        reason: "bez planu startu web tez nie ma miast-panstw; startCityState miasta nie ma w stanie \
+                 (etykieta plakietki bez dopisku miasto-panstwo)",
     },
     RenderFrameGap {
         field: "units[].isGeneral / units[].dimmed",
@@ -336,10 +339,14 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     },
     RenderFrameGap {
         field: "stacks.vitalsByRepId fortyfikacja / garnizon / miasta-panstwa",
-        produced: "def bez fortifyFieldScaledDefFor i bez bonusu muru garnizonu; trudnosc bez typCityCopyOwners",
+        produced: "def bez fortifyFieldScaledDefFor i bez bonusu muru garnizonu; bonus trudnosci takze dla \
+                   miast-panstw",
         reason: "stan nie ma ufortyfikowanyWPolu ani inGarnizon (unitGetsFortifyDefenseBonus = false, \
-                 city-defense.ts:217-222; combatPowerFullDisplayDefFor zwraca base, main.ts:33936-33940) ani \
-                 miast-panstw (aiDiffLevelForOwner -> _menuDifficulty, main.ts:9517-9520)",
+                 city-defense.ts:217-222; combatPowerFullDisplayDefFor zwraca base, main.ts:33936-33940). \
+                 Rozbieznosc z webem: miasta-panstwa sa w start_plan, ale difficulty_combat_mult ich nie \
+                 czyta, wiec fieldPowerM liczy sie u nich z bonusem trudnosci (atak i obrona razy 0,95 na \
+                 latwym, 1,05 na trudnym, 1 na normalnym); web daje im mnoznik 1 \
+                 (difficultyCombatMultForOwner, main.ts:9523-9527)",
     },
     RenderFrameGap {
         field: "overlays.buildHighlight zrodla spoza stanu",
@@ -350,7 +357,9 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
                  map.features, teren i las z kafli (8 terenow webu). Rozbieznosc z webem: stan nie ma zloz \
                  zapisanych w nakladce (Nakladka.ZlozeGliny i .ZlozeKonia; D4-21 i D3-29), wiec port nie \
                  wskazuje tam glinianki ani stadniny, a owce wskazuje mimo zloza; np. glinianka 65 zamiast \
-                 99, stadnina 0 zamiast 3, owce 15 zamiast 12 (Standardowy, seed 42)",
+                 99, stadnina 0 zamiast 3, owce 15 zamiast 12 (Standardowy, seed 42). Druga rozbieznosc: zakladanie \
+                 miasta trzyma 5 heksow od kazdego miasta, a web 3 heksy od miasta-panstwa (startCityState, \
+                 cities.ts:1303-1305), wiec port wskazuje mniej heksow",
     },
     RenderFrameGap {
         field: "overlays.tradeRoutes",
@@ -481,6 +490,23 @@ fn vm_unit(id: &str) -> Result<vm::UnitId, RenderFrameError> {
 
 fn owner_raw(id: PlayerId) -> Result<i64, RenderFrameError> {
     i64::try_from(id.get()).map_err(|_| RenderFrameError::IdOutOfRange(id.get().to_string()))
+}
+
+/// City-state sets of the session (web `simplifiedDiplomacyOwners`, `typCityCopyOwners`,
+/// `clusterCapitalOwnerIds`, filled from the start plan in `main.ts:10915-10943`, `:11134-11136`). A session
+/// without a start plan has none.
+fn city_state_facts(state: &PlayableState) -> Result<CityStateFacts, RenderFrameError> {
+    let Some(plan) = state.start_plan.as_ref() else {
+        return Ok(CityStateFacts::default());
+    };
+    let owners = |ids: &[PlayerId]| -> Result<HashSet<i64>, RenderFrameError> {
+        ids.iter().map(|&id| owner_raw(id)).collect()
+    };
+    Ok(CityStateFacts {
+        simplified_owners: owners(&plan.simplified_diplomacy_owners)?,
+        typ_copy_owners: owners(&plan.typ_city_copy_owners)?,
+        cluster_capital_owner_ids: owners(&plan.cluster_capital_owner_ids)?,
+    })
 }
 
 /// Web `areEnemyOwners(a, b)` (`main.ts:13129-13133`): rozne, a relacja pary = `'wojna'`. Wlasciciele
@@ -666,7 +692,9 @@ fn ai_params() -> Result<&'static AiParams, RenderFrameError> {
 /// `ownerId > 0 && !isBarbarian && !isCityState`), inaczej `difficultyCombatMultiplier(bonusWalka)`
 /// (`:26-28`) z `loadDifficultyParams(data, aiDiffLevelForOwner(ownerId))` (`ai.ts:651-664`). Web
 /// `ownerId > 0` = rozny od fotela glownego czlowieka (`HUMAN_OWNER_PRIMARY` 0 = Rust
-/// [`HUMAN_OWNER_ID`]); wlasciciele stanu nie sa barbarzyncami, stan nie ma miast-panstw.
+/// [`HUMAN_OWNER_ID`]); wlasciciele stanu nie sa barbarzyncami.
+/// Rozbieznosc z webem: miasta-panstwa (`state.start_plan`, [`city_state_facts`]) nie sa tu czytane i
+/// dostaja mnoznik trudnosci zamiast `1` (RENDER_FRAME_STATE_DEFAULTS, `stacks.vitalsByRepId`).
 fn difficulty_combat_mult(state: &PlayableState, owner: i64) -> Result<f64, RenderFrameError> {
     if owner == HUMAN_OWNER_ID {
         return Ok(1.0);
@@ -942,6 +970,18 @@ pub fn build_render_frame(
     seat: PlayerId,
     ui: &RenderUiParams,
 ) -> Result<RenderLayersDto, RenderFrameError> {
+    build_render_frame_with_keys(state, session, seat, ui, &ImprovementTurnKeys::default())
+}
+
+/// Wejscia K6 ulepszen (wycinki w toku, wpisy tury) z `PlayableGame`; bez nich ramka dostaje puste
+/// zbiory (jak `build_render_frame`). Pole DTO `render_session` nie jest dodawane.
+pub(crate) fn build_render_frame_with_keys(
+    state: &PlayableState,
+    session: &mut PlayableFogSession,
+    seat: PlayerId,
+    ui: &RenderUiParams,
+    turn_keys: &ImprovementTurnKeys,
+) -> Result<RenderLayersDto, RenderFrameError> {
     if !state.players.iter().any(|p| p.id == seat) {
         return Err(RenderFrameError::UnknownSeat(seat.get()));
     }
@@ -973,8 +1013,8 @@ pub fn build_render_frame(
         .collect();
     let hex_state = build_hex_dyn(&snapshot, &city_hexes)?;
 
-    // Miasta i wlasciciele: fakty spoza stanu = wartosci webu dla stanu bez kolejki, buntu,
-    // wzrostu na zywo i miast-panstw; `besieged` = `state.oblegane`.
+    // Miasta i wlasciciele: fakty spoza stanu = wartosci webu dla stanu bez kolejki, buntu i
+    // wzrostu na zywo; `besieged` = `state.oblegane`; miasta-panstwa z `state.start_plan`.
     let facts: BTreeMap<u64, CityViewCityFacts> = state
         .cities
         .iter()
@@ -988,7 +1028,7 @@ pub fn build_render_frame(
             )
         })
         .collect();
-    let city_states = CityStateFacts::default();
+    let city_states = city_state_facts(state)?;
     // Bez kolejki produkcji (`production = None`) koszt pozycji nie jest czytany.
     let item_stock_cost = |_: &crate::domain::production_units::ProductionItem| StockRecord::new();
     let city_inputs = CityViewInputs {
@@ -1015,7 +1055,7 @@ pub fn build_render_frame(
     let sieges = siege_views(state, |a, b| are_enemy_owners(state, a, b))?;
     let wonders = wonder_views(state)?;
     let territory = territory_view(state, me, fog_on, visible, &layers.fog.explored_for_render)?;
-    let overlays = overlays_view(state, session, seat, me, ui)?;
+    let overlays = overlays_view(state, session, seat, me, ui, turn_keys)?;
 
     Ok(RenderLayersDto {
         contract_version: vm::CONTRACT_VERSION,
@@ -1046,6 +1086,7 @@ fn overlays_view(
     seat: PlayerId,
     me: i64,
     ui: &RenderUiParams,
+    turn_keys: &ImprovementTurnKeys,
 ) -> Result<OverlaysViewDto, RenderFrameError> {
     let build_ui = ui.build_ui();
     let order = hex_order(state);
@@ -1070,7 +1111,7 @@ fn overlays_view(
         && !build_ui.found_city_mode
         && !build_ui.wonder_active
     {
-        Some(improvement_build_state(state)?)
+        Some(improvement_build_state(state, turn_keys)?)
     } else {
         None
     };
@@ -1085,8 +1126,9 @@ fn overlays_view(
             improvement_qualifying_hexes(bs, civ, key)
         })
     };
-    // Stan nie niesie `pendingImprovementsTurn` (`game/pending-improvements.ts:43`).
-    let undo: HashSet<String> = HashSet::new();
+    // `pendingImprovementsTurn.getUndoKeySet()` (`main.ts:16377`): wpisy tej tury wychodza z podswietlenia budowy
+    // (`filterBuildHighlightHexes`, `render/buildHighlight.ts:22-28`), heks zostaje klikalny do cofniecia.
+    let undo: HashSet<String> = turn_keys.pending_undo_keys.iter().cloned().collect();
     let sources = BuildHighlightSources {
         map_hexes: &order,
         is_in_start_reveal: &is_in_start_reveal,
@@ -1238,8 +1280,11 @@ fn city_nodes_for_owner(state: &PlayableState, owner: PlayerId) -> Vec<CityNode>
 }
 
 /// Web `cities` jako `City` z `cities.ts` w zakresie czytanym przez `canFoundCity` (`ownerId`, `q`, `r`);
-/// `startCityState` / `foundedByOwner` undefined (stan nie ma miast-panstw ani znacznika zalozenia;
-/// `countsTowardCityFoundingLimit(undefined)` = `true`, `cities.ts:1125`).
+/// `startCityState` / `foundedByOwner` zostaja undefined, choc stan zna miasta-panstwa (`start_plan`) i
+/// historie przejec (`city_founder_fields`, `captured_from_owner_by_city`). Rozbieznosci z webem: odstep od
+/// miasta-panstwa 5 zamiast 3 heksow (`cities.ts:1303-1305`, RENDER_FRAME_STATE_DEFAULTS,
+/// `overlays.buildHighlight`); miasto zdobyte na pelnej cywilizacji liczy sie do limitu zakladania, a w webie
+/// nie (`main.ts:17721`, `cities.ts:1122-1124`).
 fn econ_cities_of(state: &PlayableState) -> Result<Vec<EconCity>, RenderFrameError> {
     state
         .cities
@@ -1444,20 +1489,30 @@ pub(crate) const fn build_terrain(tile: &PlayableTile) -> (ImprovementTerrain, O
     (terrain, overlay)
 }
 
+/// Klucze K6 ulepszen z `PlayableGame` (web `hexClearingStates` i `pendingImprovementsTurn`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct ImprovementTurnKeys {
+    /// Klucze heksow z wycinka w toku (`hexKey` = `hex_key(q, r)`).
+    pub(crate) clearing_hex_keys: BTreeSet<String>,
+    /// Identyfikatory `hexKey:key` wpisow biezacej tury (web `getUndoKeySet`).
+    pub(crate) pending_undo_keys: Vec<String>,
+}
+
 /// Stan `createImprovementBuildApi({...}, { activeKey })` (`main.ts:16293-16325`,
 /// `map/improvement-build.ts:1415`) i `civArch`. Pin buduje stan WYLACZNIE dla fotela glownego (literal
 /// `0`: `playerCityNodes()` `:16214-16218`, `playerOwnerIdNum: 0`, `citySurowceSumForOwner(0)`,
 /// `ownUnitHexKeysForOwner(0)`; `player.civType`, `player.era`, `player.zbadane`) - Rust
-/// [`HUMAN_OWNER_ID`]. Wejscia spoza stanu = wartosci webu dla stanu bez nich: `hexClearingStates`
-/// puste, `pendingImprovementsTurn` puste, brak grantow tras (`tradeRouteKonUnlocked` = false)
-/// (RENDER_FRAME_STATE_DEFAULTS).
+/// [`HUMAN_OWNER_ID`]. Wejscia K6 (`hexClearingStates`, `pendingImprovementsTurn`) przychodza z
+/// [`ImprovementTurnKeys`] (`PlayableGame`); pozostale wejscia spoza stanu = wartosci webu dla stanu bez nich:
+/// brak grantow tras (`tradeRouteKonUnlocked` = false) (RENDER_FRAME_STATE_DEFAULTS).
 ///
 /// Zloza i rzeki mapy z `map.features`: `hex.zloze`, `hex.rzeka.obecna`, `map.riverPaths`. Web czyta tu
 /// SUROWE `hex.zloze` (`hexZloze`, `improvement-build.ts:985`), bez `zlozeMinEra` i epoki gracza, wiec
 /// `deposit_min_era` celowo nie jest uzywane. Zloza zapisane w webie w nakladce (`Nakladka.Zloze*`) nie
 /// istnieja w stanie ([`build_terrain`] zna tylko `Brak` i `Las`).
-fn improvement_build_state(
+pub(crate) fn improvement_build_state(
     state: &PlayableState,
+    turn_keys: &ImprovementTurnKeys,
 ) -> Result<(ImprovementBuildState, String), RenderFrameError> {
     let primary = PlayerId::new(HUMAN_OWNER_ID.unsigned_abs());
     let player = state.players.iter().find(|p| p.id == primary);
@@ -1556,8 +1611,8 @@ fn improvement_build_state(
             .cloned()
             .unwrap_or_default(),
     );
-    build_state.clearing_hex_keys = Some(BTreeSet::new());
-    build_state.pending_undo_keys = Some(Vec::new());
+    build_state.clearing_hex_keys = Some(turn_keys.clearing_hex_keys.clone());
+    build_state.pending_undo_keys = Some(turn_keys.pending_undo_keys.clone());
     build_state.trade_route_kon_unlocked = Some(false);
     build_state.horse_stock_available = Some(horse);
     build_state.own_unit_hex_keys = Some(own_unit_keys);
@@ -1599,7 +1654,8 @@ pub fn session_render_frame(
     seat: Option<u64>,
     ui: &RenderUiParams,
 ) -> Result<RenderLayersDto, RenderFrameError> {
+    let turn_keys = game.improvement_turn_keys();
     let (state, fog) = game.fog_session_parts();
     let seat = seat.map_or(fog.active_seat, PlayerId::new);
-    build_render_frame(state, fog, seat, ui)
+    build_render_frame_with_keys(state, fog, seat, ui, &turn_keys)
 }

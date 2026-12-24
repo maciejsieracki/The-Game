@@ -17,6 +17,8 @@
  *   K7  czas całego biegu ≤ 60 s (wall i CPU).
  *   K2 (ODSWIEZANIE-WIDOKOW) guard klasy N: SCENE_MOUNT = scena → moduł i symbole; gdy main.ts osiąga moduł i importuje
  *       symbol, a scena ma wyjątki „stale”, harness czerwieni (wyjątek wygasł: widok jest montowany).
+ *       Jedyne odstępstwo: `importedNotShown` w pliku wyjątków — widok zaimportowany, ale nigdy niewywołany. Lista importerów
+ *       musi być dokładna (nowy importer = czerwień), a brak wywołania dowodzi src/main.cityPanel.test.mjs na prawdziwym main.ts.
  *
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/i18n-panels.mjs [--root <katalog frontend-v2 z src/ i tools/dom-harness/>] [--niewykryte-lista]
@@ -191,7 +193,7 @@ const WIRING = new Map([
   ['session-redraws', { what: 'refreshSessionView -> for (const draw of redraws) draw()', ok: /refreshSessionView = \(\) => \{[\s\S]*?for \(const draw of redraws\) draw\(\);/.test(MAIN_SRC) }],
   ['found-redraw', { what: 'renderFoundFirstCityPanel(..., registerRedraw) -> redraws', ok: /renderFoundFirstCityPanel\(document,[\s\S]*?registerRedraw: \(draw\) => \{ redraws\.push\(draw\); \},/.test(MAIN_SRC) }],
   ['focus-panels-redraw', { what: 'refreshSessionView -> keepViewState(lista armii, () => focusPanels.redraw()) (przewinięcie i fokus, ODSWIEZANIE-WIDOKOW K3)', ok: /keepViewState\(document\.querySelector<HTMLElement>\('\.civ-army-list-hud'\), \(\) => focusPanels\.redraw\(\)\);/.test(SESSION_REFRESH) }],
-  ['rivals-redraw', { what: 'redraws.push(() => rivalsPanel.replaceWith(renderRivalsPanel(...)))', ok: /redraws\.push\(\(\) => \{\s*const next = renderRivalsPanel\(document, state, civColors, t\);/.test(MAIN_SRC) }],
+  ['rivals-redraw', { what: 'redraws.push(() => rivalsPanel.replaceWith(renderRivalsPanel(...)))', ok: /redraws\.push\(\(\) => \{\s*const next = renderRivalsPanel\(document, state, civColors, t, tryT\);/.test(MAIN_SRC) }],
 ]);
 
 // ─── wyjątki (jawna lista, z powodem) ───────────────────────────────────────
@@ -289,6 +291,18 @@ function importsSymbolsFrom(from, target, symbols) {
   }
   return false;
 }
+// Widok zaimportowany, ale niepokazywany: panel miasta wczytuje moduły portu, a sekcje rysuje cityPanelSections.ts.
+const importedNotShown = new Map();
+for (const e of exceptions.importedNotShown ?? []) {
+  if (importedNotShown.has(e.scene)) fail(`importedNotShown/${e.scene}: wpis zdublowany`);
+  importedNotShown.set(e.scene, e);
+  const spec = SCENE_MOUNT[e.scene];
+  if (!spec || spec.file !== e.file || !sameList([...spec.symbols], e.symbols ?? [])) {
+    fail(`importedNotShown/${e.scene}: plik i symbole muszą być takie jak w SCENE_MOUNT (K2)`);
+  }
+  if (typeof e.reason !== 'string' || e.reason.trim().length < 20) fail(`importedNotShown/${e.scene}: brak uzasadnienia (reason)`);
+  if (!staleSceneIds.has(e.scene)) fail(`importedNotShown/${e.scene}: scena nie ma wyjątków „stale” — usuń wpis`);
+}
 {
   const reachable = importClosure(join(ROOT, 'src/main.ts'));
   for (const [sceneId, spec] of Object.entries(SCENE_MOUNT)) {
@@ -298,10 +312,16 @@ function importsSymbolsFrom(from, target, symbols) {
       continue;
     }
     if (!staleSceneIds.has(sceneId)) continue;
-    if (!reachable.has(target)) continue;
-    const importer = [...reachable].find((f) => f !== target && importsSymbolsFrom(f, target, spec.symbols));
-    if (importer) {
-      fail(`${sceneId}: main.ts osiąga src/${spec.file}, a symbol (${spec.symbols.join(', ')}) jest importowany w ${relative(ROOT, importer)} — widok jest montowany; usuń wyjątki „stale” i ustaw appWiring (K2)`);
+    const importers = reachable.has(target)
+      ? [...reachable].filter((f) => f !== target && importsSymbolsFrom(f, target, spec.symbols)).map((f) => relative(join(ROOT, 'src'), f).split('\\').join('/'))
+      : [];
+    const declared = importedNotShown.get(sceneId)?.importers ?? [];
+    const undeclared = importers.filter((f) => !declared.includes(f));
+    if (undeclared.length) {
+      fail(`${sceneId}: main.ts osiąga src/${spec.file}, a symbol (${spec.symbols.join(', ')}) jest importowany w ${undeclared.map((f) => `src/${f}`).join(', ')} — widok jest montowany; usuń wyjątki „stale” i ustaw appWiring (K2)`);
+    }
+    for (const f of declared.filter((x) => !importers.includes(x))) {
+      fail(`importedNotShown/${sceneId}: src/${f} nie importuje już symbolu (${spec.symbols.join(', ')}) w kodzie osiągalnym z main.ts — usuń go z listy (K2)`);
     }
   }
 }
