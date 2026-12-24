@@ -25,6 +25,7 @@ jobs:
         run: echo "version=$(rustc -V | tr ' ()' '___')" >> "$GITHUB_OUTPUT"
 
       - name: Restore cargo cache (dependencies only)
+        continue-on-error: true
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -154,6 +155,7 @@ jobs:
 
       - name: Restore apt package cache
         id: apt-cache
+        continue-on-error: true
         uses: actions/cache/restore@v4
         with:
           path: \${{ runner.temp }}/apt-debs
@@ -206,6 +208,30 @@ test('an apt save of the exact key still needs success() (no partial exception)'
     "if: failure() && github.event_name == 'push' && steps.apt-cache.outputs.cache-hit != 'true'");
   const problems = checkWorkflow('bad.yml', bad);
   assert.ok(problems.some((p) => p.includes('must have if: success()')), problems.join('\n'));
+});
+
+test('a restore step that can fail the job (no continue-on-error) is rejected', () => {
+  const bad = mutate(GOOD_CARGO_JOB,
+    "        continue-on-error: true\n        uses: actions/cache/restore@v4",
+    '        uses: actions/cache/restore@v4');
+  const problems = checkWorkflow('bad.yml', bad);
+  assert.ok(problems.some((p) => p.includes('restore step') && p.includes('must be continue-on-error: true')), problems.join('\n'));
+});
+
+test('continue-on-error only inside a comment does not count for a restore step', () => {
+  const bad = mutate(GOOD_CARGO_JOB,
+    "        continue-on-error: true\n        uses: actions/cache/restore@v4",
+    '        # continue-on-error: true\n        uses: actions/cache/restore@v4');
+  const problems = checkWorkflow('bad.yml', bad);
+  assert.ok(problems.some((p) => p.includes('must be continue-on-error: true')), problems.join('\n'));
+});
+
+test('an apt restore step that can fail the job is rejected', () => {
+  const bad = mutate(APT_JOB_TEMPLATE,
+    "        continue-on-error: true\n        uses: actions/cache/restore@v4",
+    '        uses: actions/cache/restore@v4');
+  const problems = checkWorkflow('bad.yml', bad);
+  assert.ok(problems.some((p) => p.includes('restore step "Restore apt package cache"')), problems.join('\n'));
 });
 
 test('the repository workflows satisfy every cache rule', () => {

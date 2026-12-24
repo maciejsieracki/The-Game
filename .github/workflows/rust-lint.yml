@@ -183,33 +183,21 @@ jobs:
         with:
           components: rustfmt, clippy
 
-      # Cargo cache: dependencies and registry only. Own crates are pruned before
-      # the save (ci-cargo-cache-prune.sh), so they are always compiled again.
-      # The key holds OS, arch, job, rustc version and the Cargo.lock hash.
-      # Only push saves; pull_request runs read the cache and never write it.
+      # Cargo cache for this job is NOT enabled (D5, K6). The only measured gain is
+      # an upper bound: 27% of the job (job 159069206421, run 51473768213: job 208 s,
+      # dependency compile span 56 s, "Finished" lines 80 s and 20.8 s). The restore
+      # and save steps cost time too and are not in that figure, so the 25% threshold
+      # is not shown. Enable the cache only after the measurement below.
       # Measurement plan (K6, D5 cache run; NOT YET DONE, runs after the team's
       # push): compare 3 civ-desktop runs with a cache hit against 3 runs without
       # one, same branch and runner class. Metrics: whole job time (API) and the
       # sum of the "Finished" lines of the two clippy steps (logs). Gain threshold:
       # the median job time must drop by at least 25%, with the restore and save
-      # steps included in the job time. Below that, remove this cache step.
-      # Baseline without cache: job 159069206421 (run 51473768213), job 208 s;
-      # dependency compile span 56 s (52.7 s default clippy + 3.5 s gpu3d clippy),
-      # i.e. 27% of the job; "Finished" lines 80 s and 20.8 s. This is one run
-      # only, so the margin over the threshold is small and the plan above decides.
-      - name: Rust version for the cargo cache key
-        id: rustc
-        run: echo "version=$(rustc -V | tr ' ()' '___')" >> "$GITHUB_OUTPUT"
-
-      - name: Restore cargo cache (dependencies only)
-        id: cargo-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            src-tauri/target
-          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.rustc.outputs.version }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+      # steps included in the job time. Below that, do not enable the cache.
+      # Step set to add when enabled (see report 20-obrona-r3.md): a rustc version
+      # step for the key, a restore step with the cargo key (OS, arch, job, rustc,
+      # Cargo.lock hash), a prune step running ci-cargo-cache-prune.sh before the
+      # save, and a push-only save step that is continue-on-error.
 
       - name: Format check
         run: cargo fmt --all -- --check
@@ -221,20 +209,3 @@ jobs:
       # kroku modul src/gpu3d/** nie bylby lintowany wcale.
       - name: Clippy (feature gpu3d)
         run: cargo clippy --locked --all-targets --features gpu3d -- -D warnings
-
-      - name: Prune own crates before saving the cargo cache
-        id: prune
-        if: success() && github.event_name == 'push' && steps.cargo-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        run: bash ../.github/scripts/ci-cargo-cache-prune.sh Cargo.toml
-
-      - name: Save cargo cache (push only, after pruning, cache miss only)
-        if: success() && github.event_name == 'push' && steps.cargo-cache.outputs.cache-hit != 'true' && steps.prune.outcome == 'success'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            src-tauri/target
-          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.rustc.outputs.version }}-${{ hashFiles('src-tauri/Cargo.lock') }}

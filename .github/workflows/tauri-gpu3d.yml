@@ -108,8 +108,11 @@ jobs:
           read -r -a apt_list <<< "$APT_PACKAGES"
           echo "candidates=$({ apt-cache policy "${apt_list[@]}" || true; } | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
+      # A missing or unreadable entry is a normal download (K5): the restore step
+      # never fails the job, the download steps below run as on a cache miss.
       - name: Restore apt package cache
         id: apt-cache
+        continue-on-error: true
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/apt-debs

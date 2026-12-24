@@ -16,12 +16,23 @@
 //  5. A cargo cache save runs after a prune step (ci-cargo-cache-prune.sh) that
 //     succeeded, so own crates are never stored.
 //  6. The workflow keeps "permissions: contents: read".
+//  7. A restore step is continue-on-error: true, so a missing or unreadable
+//     entry is a normal build or download, not a failed job (K5). Comment lines
+//     do not count as the option.
 
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PRUNE_SCRIPT = 'ci-cargo-cache-prune.sh';
+
+// True when the step has an active (not commented) continue-on-error: true line.
+function hasActiveContinueOnError(block) {
+  return block
+    .split('\n')
+    .filter((line) => !/^\s*#/.test(line))
+    .some((line) => /^\s*continue-on-error:\s*true\s*$/.test(line));
+}
 
 // Splits the job steps of a workflow into blocks; a step starts at "      - ".
 function splitSteps(text) {
@@ -87,6 +98,10 @@ export function checkWorkflow(fileName, text) {
 
     if (!isRestore && !isSave) {
       return;
+    }
+
+    if (isRestore && !hasActiveContinueOnError(block)) {
+      report(`restore step "${name}" must be continue-on-error: true (a missing or unreadable cache entry is a normal build, not a failure)`);
     }
 
     const key = valueOf(block, 'key');
