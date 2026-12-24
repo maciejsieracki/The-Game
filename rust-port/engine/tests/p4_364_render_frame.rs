@@ -597,13 +597,15 @@ fn h_jawne_luki_ramki() {
         .map(|g| g.field)
         .collect();
     let expected_defaults: BTreeSet<&str> = [
-        "cities[] kolejka / bunt / wzrost na zywo",
+        "cities[].badge kolejka produkcji",
+        "cities[] bunt / wzrost na zywo",
         "owners[] / cities[] miasta-panstwa",
         "units[].isGeneral / units[].dimmed",
         "units[].embarked / units[].inGarnizon",
         "units[].armorBadgeLevel",
-        "stacks.vitalsByRepId fortyfikacja / garnizon / miasta-panstwa",
+        "stacks.vitalsByRepId fortyfikacja / garnizon",
         "overlays.buildHighlight zrodla spoza stanu",
+        "overlays.workerFields wybor pol miasta",
         "overlays.tradeRoutes",
         "battle",
     ]
@@ -614,12 +616,7 @@ fn h_jawne_luki_ramki() {
         .iter()
         .all(|g| !g.reason.is_empty() && !g.produced.is_empty()));
     let fields: BTreeSet<&str> = RENDER_FRAME_GAPS.iter().map(|g| g.field).collect();
-    let expected: BTreeSet<&str> = [
-        "overlays.workerFields",
-        "stacks.starvingRepIds / stacks.goldDeficitRepIds",
-    ]
-    .into_iter()
-    .collect();
+    let expected = BTreeSet::from(["stacks.starvingRepIds / stacks.goldDeficitRepIds"]);
     assert_eq!(fields, expected);
     assert!(RENDER_FRAME_GAPS.iter().all(|g| !g.reason.is_empty()));
     // R2: luki zalezne od stanu ekonomii wskazuja dlug #310 (decyzja techniczna dyspozycji r2).

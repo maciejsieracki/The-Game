@@ -17,10 +17,11 @@
 //!   `getCivDisplayName` (`:2996`), `getCityGrowth` (`:3003`);
 //! * emblemat wlasciciela (`ringHex`, `isBarbarian`) = `setOwnerEmblemResolver` (`main.ts:10373-10384`).
 //!
-//! Wejscia, ktorych `PlayableState` NIE niesie (jawnie, bez cichych domyslnych): kolejka produkcji miasta,
-//! stan porzadku (bunt), oblezenie, wzrost na zywo (`cityGrowthLive`), flaga `startCityState`, zbiory
-//! miast-panstw, widocznosc heksow gracza (mgla) i koszt surowcowy pozycji kolejki. Podaje je wolajacy w
-//! [`CityViewInputs`]; brak wpisu miasta w [`CityViewInputs::cities`] = blad [`CityViewError::MissingCityFacts`].
+//! Wejscia podawane jawnie przez wolajacego w [`CityViewInputs`]: kolejka produkcji miasta, stan porzadku
+//! (bunt), oblezenie, wzrost na zywo (`cityGrowthLive`), flaga `startCityState`, zbiory miast-panstw, widocznosc
+//! heksow gracza (mgla) i koszt surowcowy pozycji kolejki. Ktorych z nich ramka nie bierze ze stanu, mowi
+//! `render_frame::RENDER_FRAME_STATE_DEFAULTS`. Brak wpisu miasta w [`CityViewInputs::cities`] = blad
+//! [`CityViewError::MissingCityFacts`].
 //!
 //! Funkcje silnika uzyte jako zrodla (kontrakt §8 1E): `format_city_map_label` (`state.rs:1306`),
 //! `front_item` (`production_queue.rs:28`), `can_afford_building_stock` (`building_costs.rs:582`),
@@ -74,7 +75,7 @@ pub struct CityGrowthLive {
     pub nakarmione: bool,
 }
 
-/// Fakty jednego miasta, ktorych `PlayableState` nie niesie (web: mapy stanu w `main.ts`).
+/// Fakty jednego miasta spoza `PlayableCity` (web: mapy stanu w `main.ts`).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct CityViewCityFacts {
     /// `cityProd.get(cityId) ?? null` (`main.ts:3451`); `None` = brak kolejki.
