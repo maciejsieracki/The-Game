@@ -15,6 +15,8 @@
  *       NIE uruchomienie main.ts. Brak wpięcia dla sceny z `appWiring` = czerwony. Redraw modułu po zmianie języka
  *       odtwarza harness (jak wpięcie aplikacji), żeby zmierzyć teksty.
  *   K7  czas całego biegu ≤ 60 s (wall i CPU).
+ *   K2 (ODSWIEZANIE-WIDOKOW) guard klasy N: SCENE_MOUNT = scena → moduł i symbole; gdy main.ts osiąga moduł i importuje
+ *       symbol, a scena ma wyjątki „stale”, harness czerwieni (wyjątek wygasł: widok jest montowany).
  *
  * Użycie (z katalogu `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/i18n-panels.mjs [--root <katalog frontend-v2 z src/ i tools/dom-harness/>] [--niewykryte-lista]
@@ -22,9 +24,9 @@
  * EXIT 0 ⇔ wszystkie asercje spełnione; 1 ⇔ ≥1 naruszenie; 2 ⇔ błąd harnessu.
  * `--root` służy wyłącznie mutacjom (`mutate-i18n-panels.mjs`): kopia drzewa z podmienionym kodem.
  */
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { FluentResource } from '@fluent/bundle';
@@ -180,6 +182,7 @@ const sameList = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]
 // Każde wpięcie to wzorzec, który musi występować w źródle. Zmiana/usunięcie wywołania w main.ts = czerwień.
 const MAIN_SRC = readFileSync(join(ROOT, 'src/main.ts'), 'utf8');
 const REFRESH_TRANSLATED = (MAIN_SRC.match(/const refreshTranslatedViews = \(\) => \{[\s\S]*?\n {2}\};/) ?? [''])[0];
+const SESSION_REFRESH = (MAIN_SRC.match(/refreshSessionView = \(\) => \{[\s\S]*?\n {4}\};/) ?? [''])[0];
 const WIRING = new Map([
   ['lang-subscribe', { what: 'main.ts: onLanguageChange(refreshTranslatedViews)', ok: /\bonLanguageChange\(refreshTranslatedViews\);/.test(MAIN_SRC) }],
   ['lang-start-switch', { what: 'refreshTranslatedViews -> startLanguageSwitch.refresh()', ok: /\bstartLanguageSwitch\.refresh\(\);/.test(REFRESH_TRANSLATED) }],
@@ -187,6 +190,7 @@ const WIRING = new Map([
   ['session-settings-refresh', { what: 'refreshSessionView -> settingsPanel.refresh()', ok: /refreshSessionView = \(\) => \{\s*settingsPanel\.refresh\(\);/.test(MAIN_SRC) }],
   ['session-redraws', { what: 'refreshSessionView -> for (const draw of redraws) draw()', ok: /refreshSessionView = \(\) => \{[\s\S]*?for \(const draw of redraws\) draw\(\);/.test(MAIN_SRC) }],
   ['found-redraw', { what: 'renderFoundFirstCityPanel(..., registerRedraw) -> redraws', ok: /renderFoundFirstCityPanel\(document,[\s\S]*?registerRedraw: \(draw\) => \{ redraws\.push\(draw\); \},/.test(MAIN_SRC) }],
+  ['focus-panels-redraw', { what: 'refreshSessionView -> keepViewState(lista armii, () => focusPanels.redraw()) (przewinięcie i fokus, ODSWIEZANIE-WIDOKOW K3)', ok: /keepViewState\(document\.querySelector<HTMLElement>\('\.civ-army-list-hud'\), \(\) => focusPanels\.redraw\(\)\);/.test(SESSION_REFRESH) }],
   ['rivals-redraw', { what: 'redraws.push(() => rivalsPanel.replaceWith(renderRivalsPanel(...)))', ok: /redraws\.push\(\(\) => \{\s*const next = renderRivalsPanel\(document, state, civColors, t\);/.test(MAIN_SRC) }],
 ]);
 
@@ -221,6 +225,84 @@ const staleSceneIds = new Set((exceptions.stale ?? []).map((e) => e.scene));
 for (const [sceneId, probe] of STALE_REFRESH_PROBES) {
   if (staleSceneIds.has(sceneId) && probe.test(REFRESH_TRANSLATED)) {
     fail(`${sceneId}: main.ts odświeża moduł w refreshTranslatedViews, a wyjątki „stale” nadal istnieją — usuń wyjątki i ustaw appWiring (K3)`);
+  }
+}
+
+// ─── K2 (R-CLAUDE-D5-I18N-ODSWIEZANIE-WIDOKOW): guard klasy N ───────────────
+// Scena klasy N = jej moduł nie jest montowany w aplikacji. Wyjątek „stale” dla N jest uzasadniony tylko dopóki
+// main.ts nie importuje symbolu z tego modułu przez łańcuch osiągalny z main.ts. Mapa: scena → plik i symbole widoku.
+const SCENE_MOUNT = {
+  'hud-bottom-bar': { file: 'ui/bottomBarHud.ts', symbols: ['createBottomBarHud'] },
+  'city-list': { file: 'ui/cityListHud.ts', symbols: ['createCityListHud'] },
+  'city-exit-footer': { file: 'ui/cityPanel/k08b-rail.ts', symbols: ['renderCityExitFooter'] },
+  'city-section-title': { file: 'ui/cityPanel/k08b-title.ts', symbols: ['appendSectionTitleWithDetails'] },
+  'city-build-list': { file: 'ui/cityPanel/k06b-kolejki.ts', symbols: ['renderBuildList'] },
+  'city-build-list-rival': { file: 'ui/cityPanel/k06b-kolejki.ts', symbols: ['renderBuildList'] },
+  'diplomacy-placeholder': { file: 'ui/diplomacyPanel.ts', symbols: ['showDiplomacyPanel', 'updateDiplomacyPanel', 'hideDiplomacyPanel'] },
+  'army-status-badges': { file: 'ui/sideListHud.css.ts', symbols: ['armyStatusBadge'] },
+  'stock-resource-labels': { file: 'ui/cityPanel/k04-stock.ts', symbols: ['formatResourceUpkeepSummary'] },
+  'stock-cost-chips': { file: 'ui/cityPanel/k04-stock.ts', symbols: ['buildingStockCostChipsHtml'] },
+  'city-resource-strip': { file: 'ui/cityPanel/k04b-stock.ts', symbols: ['appendCityResourceStockStripK04b'] },
+  'recruit-resource-strip': { file: 'ui/cityPanel/k04b-stock.ts', symbols: ['appendRecruitMilitaryResourceStripK04b'] },
+  'queue-missing-stock-title': { file: 'ui/cityPanel/k04b-queue.ts', symbols: ['appendBuildActionButtonsK04b'] },
+  'stock-resource-k05a': { file: 'ui/cityPanel/k05a-fundament.ts', symbols: ['setK05aFromDto', 'stockResourceLabel'] },
+  'stock-resource-empire': { file: 'ui/empireDetailPanel.ts', symbols: ['renderMassRecruitmentSection'] },
+  'stock-resource-building-card': { file: 'ui/entityCards/buildingAdapter.ts', symbols: ['buildingAdapter'] },
+};
+const IMPORT_RE = /\bimport\s+(?:type\s+)?([^;'"]*?)\s*from\s*['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+const SIDE_IMPORT_RE = /(?:^|[\s;])import\s*['"]([^'"]+)['"]/g;
+/** Plik źródłowy z importu względnego (`./x`, `../x`) albo null (pakiet zewnętrzny). */
+function resolveImport(fromFile, spec) {
+  if (!spec.startsWith('.')) return null;
+  const base = resolve(dirname(fromFile), spec);
+  for (const cand of [base, `${base}.ts`, `${base}.tsx`, `${base}.mjs`, `${base}.js`, join(base, 'index.ts')]) {
+    if (existsSync(cand) && statSync(cand).isFile()) return cand;
+  }
+  return null;
+}
+/** Domknięcie importów od main.ts (statyczne i dynamiczne `import()`), jako zbiór ścieżek bezwzględnych. */
+function importClosure(entryFile) {
+  const seen = new Set([entryFile]);
+  const queue = [entryFile];
+  while (queue.length) {
+    const file = queue.shift();
+    const text = readFileSync(file, 'utf8');
+    for (const m of text.matchAll(IMPORT_RE)) {
+      const next = resolveImport(file, m[2] ?? m[3]);
+      if (next && !seen.has(next)) { seen.add(next); queue.push(next); }
+    }
+    for (const m of text.matchAll(SIDE_IMPORT_RE)) {
+      const next = resolveImport(file, m[1]);
+      if (next && !seen.has(next)) { seen.add(next); queue.push(next); }
+    }
+  }
+  return seen;
+}
+/** Czy plik `from` importuje z pliku `target` któryś z symboli (nazwany import, bez komentarzy). */
+function importsSymbolsFrom(from, target, symbols) {
+  const text = readFileSync(from, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  for (const m of text.matchAll(IMPORT_RE)) {
+    if (m[2] === undefined) continue;
+    if (resolveImport(from, m[2]) !== target) continue;
+    const names = m[1] ?? '';
+    if (symbols.some((sym) => new RegExp(`\\b${sym}\\b`).test(names))) return true;
+  }
+  return false;
+}
+{
+  const reachable = importClosure(join(ROOT, 'src/main.ts'));
+  for (const [sceneId, spec] of Object.entries(SCENE_MOUNT)) {
+    const target = join(ROOT, 'src', spec.file);
+    if (!existsSync(target)) {
+      fail(`${sceneId}: mapa montażu K2 wskazuje nieistniejący plik src/${spec.file}`);
+      continue;
+    }
+    if (!staleSceneIds.has(sceneId)) continue;
+    if (!reachable.has(target)) continue;
+    const importer = [...reachable].find((f) => f !== target && importsSymbolsFrom(f, target, spec.symbols));
+    if (importer) {
+      fail(`${sceneId}: main.ts osiąga src/${spec.file}, a symbol (${spec.symbols.join(', ')}) jest importowany w ${relative(ROOT, importer)} — widok jest montowany; usuń wyjątki „stale” i ustaw appWiring (K2)`);
+    }
   }
 }
 
@@ -261,6 +343,12 @@ try {
     m.redraw();
     const pl2 = snapshot(m.root);
     unsubscribe();
+    // K6 (runda 3): asercja PL-bajt — fragment sprzed zmiany musi występować dosłownie przed przełączeniem i po powrocie na PL.
+    for (const expected of scene.plExpect ?? []) {
+      for (const [stage, list] of [['PL', pl1], ['PL po powrocie', pl2]]) {
+        if (!list.some((text) => text.includes(expected))) fail(`${scene.id} (${stage}): PL-bajt — brak dosłownego fragmentu „${expected}”`);
+      }
+    }
 
     // K2: teksty Fluent faktycznie się zmieniają, a PL → EN → PL wraca do tych samych tekstów.
     const changed = en2.filter((text, i) => pl1[i] !== text).length;
@@ -283,6 +371,10 @@ try {
     for (const text of en2.filter((x) => isPolish(x))) {
       if (exceptionFor('untranslated', scene.id, text)) usedExceptions.add(`untranslated|${scene.id}|${text}`);
       else fail(`${scene.id}: polski tekst w EN po odczycie modułu, bez wyjątku: „${text}”`);
+    }
+    // K6 (runda 3): asercja EN po odczycie modułu — dokładny węzeł tekstu (detektor PL pomija tokeny z myślnikiem; podciąg trafiłby w tytuł wiersza).
+    for (const expected of scene.enExpect ?? []) {
+      if (!en2.some((text) => text === expected)) fail(`${scene.id} (EN po odczycie): brak węzła tekstu „${expected}” (dokładne dopasowanie)`);
     }
     // K2: surowe id i znaczniki braku klucza na każdym etapie.
     for (const [stage, list] of [['PL', pl1], ['EN', en1], ['EN po odczycie', en2], ['PL po powrocie', pl2]]) {
@@ -314,6 +406,36 @@ try {
     for (const e of exceptions[kind] ?? []) {
       if (!usedExceptions.has(`${kind}|${e.scene}|${e.text}`)) fail(`wyjątek ${kind}/${e.scene} „${e.text}” nie pasuje do żadnego tekstu — usuń go`);
     }
+  }
+
+  // ─── K2 (ODSWIEZANIE-WIDOKOW, wariant B): kreator otwarty PO zmianie języka ─────────────
+  // Wywołanie showNewGameFlow jak w main.ts (startButton), a nie odczyt sceny. Dowodzi, że kreator pokazuje
+  // nowy język przy każdym otwarciu; 8 wpisów „stale” kreatora (klasa R) dotyczy wyłącznie odczytu BEZ ponownego otwarcia.
+  {
+    const wizard = scenes.find((s) => s.id === 'new-game-flow');
+    const warnStart = i18nWarnings.length;
+    const before = failures.length;
+    setLanguage('pl');
+    const plFirst = wizard.mount(document);
+    const plBefore = snapshot(plFirst.root);
+    plFirst.destroy();
+    setLanguage('en');
+    const reopenEn = wizard.mount(document);
+    const enAfterReopen = snapshot(reopenEn.root);
+    reopenEn.destroy();
+    setLanguage('pl');
+    const reopenPl = wizard.mount(document);
+    const plAfterReopen = snapshot(reopenPl.root);
+    reopenPl.destroy();
+    for (const text of enAfterReopen.filter((x) => isPolish(x))) {
+      fail(`kreator ponownie otwarty w EN: polski tekst „${text}” (K2, wariant B)`);
+    }
+    const changed = enAfterReopen.filter((x, i) => plBefore[i] !== x).length;
+    if (changed === 0) fail('kreator ponownie otwarty w EN: żaden tekst nie zmienił się względem PL (K2, wariant B)');
+    if (!sameList(plBefore, plAfterReopen)) fail('kreator: PL → EN → PL (ponowne otwarcie) nie wraca do tych samych tekstów (K2, wariant B)');
+    if (i18nWarnings.length > warnStart) fail(`kreator (ponowne otwarcie): ostrzeżenia translatora: ${i18nWarnings.slice(warnStart).join(' | ')}`);
+    const reopenOk = failures.length === before;
+    console.log(`kreator — ponowne otwarcie po zmianie języka: tekstów ${enAfterReopen.length}, zmienionych EN ${changed}, polskich po EN ${enAfterReopen.filter((x) => isPolish(x)).length}, PL wraca ${sameList(plBefore, plAfterReopen) ? 'TAK' : 'NIE'} (${reopenOk ? 'OK' : 'FAIL'})`);
   }
 
   // ─── K4: klucze pl/en i użycie w src/ ─────────────────────────────────────

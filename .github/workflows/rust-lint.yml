@@ -110,6 +110,35 @@ jobs:
       - name: Clippy
         run: cargo clippy --locked --all-targets -- -D warnings
 
+  # Builds the inputs of three web_compare scenes through civ-engine (D1-5); a
+  # separate workspace, so the renderer and engine jobs do not lint it.
+  web-compare-engine-inputs:
+    name: web-compare-engine-inputs (fmt, clippy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rust-port/renderer/tools/web_compare/engine_inputs
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust with quality tools
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
   src-tauri:
     name: civ-desktop (fmt, clippy; cechy domyslne i gpu3d)
     runs-on: ubuntu-latest

@@ -174,3 +174,76 @@ fn decor_hidden_on_city_and_wonder_hexes() {
         assert!(!o.forests.is_decor_hidden(HexCoord::new(p.q, p.r)));
     }
 }
+
+/// `hideDecorAtHex` under improvements (`main.ts:16877-16946`,
+/// R-CLAUDE-R3D-D3-HIDE-DECOR-ULEPSZENIA-20261223): the forest clump under a
+/// farm goes, under a sawmill it stays; the neighbours keep their clumps; the
+/// forest itself (`nakladka`) is not removed.
+#[test]
+fn decor_hidden_under_improvements() {
+    use civ_renderer::pick::hex::HexCoord;
+    let full = fixture::full_map(fixture::WIDTH, fixture::HEIGHT);
+    let compact = fixture::compact(&full).compact;
+    let placed = placements(&full);
+    let fog = session_fog_sets(&compact, false).expect("fog");
+    let mut f = frame(&full, &placed);
+    let forest = placed.iter().find(|p| p.kind == Kind::Forest).unwrap();
+    let w = i32::try_from(fixture::WIDTH).unwrap();
+    let at = |q: i32, r: i32| usize::try_from(r * w + q).unwrap();
+    let (farm, sawmill) = ((forest.q, forest.r), (forest.q + 1, forest.r));
+    f.hex_state[at(sawmill.0, sawmill.1)].nakladka = civ_view_model::Nakladka::Las;
+    let mut o = SessionObjects::new(&compact).expect("objects");
+    o.sync(&f, &external(), &fog).expect("sync");
+    let before = o.decor_hidden.clone();
+    let clump = |o: &SessionObjects, (q, r): (i32, i32)| {
+        let h = HexCoord::new(q, r);
+        let on_hex = o.forests.layers().filter(|l| l.hexes.contains(&h)).count();
+        (on_hex, o.forests.forest_hidden(h))
+    };
+    assert_eq!(clump(&o, farm), (1, false));
+    assert_eq!(clump(&o, sawmill), (1, false));
+
+    f.hex_state[at(farm.0, farm.1)].ulepszenia = Some(vec!["farma".into()]);
+    f.hex_state[at(sawmill.0, sawmill.1)].ulepszenia = Some(vec!["tartak".into()]);
+    o.sync(&f, &external(), &fog).expect("sync");
+    assert_eq!(clump(&o, farm), (1, true));
+    assert_eq!(clump(&o, sawmill), (1, false));
+    let added: Vec<HexCoord> = o.decor_hidden.difference(&before).copied().collect();
+    assert_eq!(added, [HexCoord::new(farm.0, farm.1)]);
+    assert!(before.is_subset(&o.decor_hidden));
+
+    // Improvement gone: the clump is back (state, not events).
+    f.hex_state[at(farm.0, farm.1)].ulepszenia = None;
+    o.sync(&f, &external(), &fog).expect("sync");
+    assert_eq!(o.decor_hidden, before);
+}
+
+/// Dunes and oases follow the same set: gone under a city, back when the city
+/// is gone (the hides of [`civ_renderer::decor::placement::desert`] only add
+/// up, so the layer is placed again).
+#[test]
+fn desert_decor_comes_back_when_the_hex_leaves_the_set() {
+    use civ_renderer::decor::placement::desert::DesertKind;
+    let full = fixture::full_map(fixture::WIDTH, fixture::HEIGHT);
+    let compact = fixture::compact(&full).compact;
+    let placed = placements(&full);
+    let fog = session_fog_sets(&compact, false).expect("fog");
+    let mut o = SessionObjects::new(&compact).expect("objects");
+    let without = frame(&full, &[]);
+    let count = |o: &SessionObjects| {
+        [DesertKind::Dune, DesertKind::Oasis].map(|k| o.desert.visible_instances(k, None).len())
+    };
+    o.sync(&without, &external(), &fog).expect("sync");
+    let all = count(&o);
+    let hex = o.desert.overlays.first().expect("a desert overlay").hex;
+    let mut with = without.clone();
+    let mut city = frame(&full, &placed).cities[0].clone();
+    (city.q, city.r) = (hex.q, hex.r);
+    with.cities = vec![city];
+    o.sync(&with, &external(), &fog).expect("sync");
+    assert!(o.desert.is_decor_hidden(hex));
+    assert!(count(&o).iter().sum::<usize>() < all.iter().sum());
+    o.sync(&without, &external(), &fog).expect("sync");
+    assert!(!o.desert.is_decor_hidden(hex));
+    assert_eq!(count(&o), all);
+}

@@ -11,7 +11,7 @@
 //! view depth of the geometry bounding-box centre for a mesh (three r169
 //! `geometry.boundingSphere.center` → `applyMatrix4(matrixWorld)`), of the
 //! object origin otherwise (sprites, `setFromMatrixPosition`), then
-//! `applyMatrix4(_projScreenMatrix)`, `z` descending.
+//! `applyMatrix4(_projScreenMatrix)`, clip `z` (not divided by `w`) descending.
 //!
 //! Material state per batch ([`BatchMaterial`]): `side` → face culling,
 //! `transparent` → three `NormalBlending` (`SRC_ALPHA, ONE_MINUS_SRC_ALPHA`
@@ -1100,7 +1100,12 @@ fn instanced_sort_point(b: &MeshBatch) -> Option<[f64; 3]> {
     Some(s.0)
 }
 
-/// View depth (clip `z / w`) of the sort point: for a single matrix the
+/// Sort key `z` of three r169 `projectObject`: the clip-space `z` of the sort
+/// point, NOT divided by `w` (`_vector4.applyMatrix4(_projScreenMatrix)`, then
+/// `_vector4.z`). It grows with the view distance also behind the eye plane
+/// (`w <= 0`), where `z / w` flips the order: a cloud whose centre is behind
+/// the camera but whose sphere still touches the frustum
+/// (R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223). The sort point: for a single matrix the
 /// [`MeshBatch::sort_center`] (else the origin) under it; for an instanced
 /// batch with a `sort_center` the centre of the instance bounding sphere
 /// (`instance_point`: [`instanced_sort_point`] or its value kept in an
@@ -1121,17 +1126,7 @@ fn view_depth(
     let w3 = instanced
         .unwrap_or_else(|| apply_point(m, b.sort_center.unwrap_or([0.0; 3]).map(f64::from)));
     let p = [w3[0], w3[1], w3[2], 1.0];
-    let row = |r: usize| {
-        (0..4)
-            .map(|c| f64::from(view_proj[c * 4 + r]) * p[c])
-            .sum::<f64>()
-    };
-    let w = row(3);
-    if w.abs() < f64::EPSILON {
-        0.0
-    } else {
-        row(2) / w
-    }
+    (0..4).map(|c| f64::from(view_proj[c * 4 + 2]) * p[c]).sum()
 }
 
 /// Whether two `f32` lists hold the same bits. Whole chunks are folded
@@ -2315,6 +2310,28 @@ mod tests {
         tube.sort_center = None;
         assert_eq!(draw_order(&[disc, tube], &id), vec![0, 1]);
         assert_eq!(geometry_bounds_center(&[]), None);
+    }
+
+    #[test]
+    fn transparent_order_is_clip_z_also_behind_the_eye_plane() {
+        // three r169 sorts by `_vector4.z` after `_projScreenMatrix`, without
+        // the perspective divide. Perspective (wgpu clip, near 0.5, far
+        // 1600), eye at the origin looking down -z: the centres at z -0.08
+        // (in front of the eye) and +0.17 (behind it). Farthest first: -5,
+        // -0.08, +0.17; with `z / w` the last one (w < 0) came first.
+        let (near, far) = (0.5f32, 1600.0f32);
+        let mut p = [0.0f32; 16];
+        p[0] = 1.0;
+        p[5] = 1.0;
+        p[10] = far / (near - far);
+        p[11] = -1.0;
+        p[14] = near * far / (near - far);
+        let b = [
+            batch(0, true, 0.17),
+            batch(0, true, -0.08),
+            batch(0, true, -5.0),
+        ];
+        assert_eq!(draw_order(&b, &p), vec![2, 1, 0]);
     }
 
     fn translate(x: f32, y: f32, z: f32, s: f32) -> [f32; 16] {
