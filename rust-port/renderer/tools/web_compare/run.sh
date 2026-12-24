@@ -23,22 +23,38 @@
 #      WEB_COMPARE_DROP_LABEL=<prefix> (negative test of the labels_* scenes:
 #      the labels starting with <prefix>, e.g. `stack:`, left out of the Rust
 #      frame only, so their ROI must fail).
+#      WEB_COMPARE_DROP_LABEL also works in token_signs / general_ring*
+#      (`stars:`, `commander:`, `barracks:`, `forge:`, `owner:`, `general:`;
+#      `stars:` has its own ROIs in token_signs only; general_ring* fail
+#      through commander:311 and commander:314, whose ROIs contain the
+#      stars; no ROI catches the missing star of 313), and in move_range
+#      (`highlight`: the range discs, `target`: the attack target marks).
+#      WEB_COMPARE_WRONG_SIGNS=1 (negative test of these scenes: wrong levels,
+#      medallions and band in the Rust frame, so their ROI must fail; every
+#      transparent object keeps its place, so the draw order is still checked
+#      in full, see below).
+#      WEB_COMPARE_SHADOW=off|shift:<dx>,<dz>|units (negative tests of the
+#      `shadow:*` ROIs of the city / unit scenes, high only: the Rust frame
+#      without shadows, with the city shadows moved by world units, or with
+#      casting units; those ROIs must fail).
 #      WEB_COMPARE_DROP_COAST=<layer> (negative test of `coast` / `shore`: the
 #      coast layer waterPool / waterEdge / waterLagoon / waterTongue /
 #      landSand left out of the Rust frame only, so its ROI must fail).
 #      WEB_COMPARE_NO_RIVERS=1 (negative test of `rivers`: no river in the
 #      Rust frame, so the ribbon ROIs must fail).
 #      The negative tests above (and WEB_COMPARE_WRONG_CLOUDS=1), except
-#      WEB_COMPARE_DROP_INDEX and WEB_COMPARE_DROP_COAST (opaque objects, not
-#      in the draw order), set `webOnlyAllowed` in scene.json: a web object
-#      missing in Rust is then left to the ROIs; in any other run it fails the
-#      scene (`checkDrawOrder`).
+#      WEB_COMPARE_WRONG_SIGNS and, as their objects are opaque and not in the
+#      draw order, WEB_COMPARE_DROP_INDEX and WEB_COMPARE_DROP_COAST, set
+#      `webOnlyAllowed` in scene.json: a web object missing in Rust is then left
+#      to the ROIs; in any other run it fails the scene (`checkDrawOrder`).
 #      WEB_COMPARE_WRONG_COLOR=1 / _WRONG_RELATION=1 (`borders_multi`: one
-#      state in another civ / relation colour) and _WRONG_FACING=1
-#      (`unit_moved`, `unit_march`: the unit turned by 90 degrees): negative
-#      tests that move no object, so the draw order is still checked in full.
+#      state in another civ / relation colour; _WRONG_COLOR also in `move_range`:
+#      colours of discs and target marks swapped), _WRONG_FACING=1 (`unit_moved`,
+#      `unit_march`: the unit turned by 90 degrees) and _WRONG_SIGNS=1:
+#      negative tests that move no transparent object, so the draw order is
+#      still checked in full.
 #      WEB_COMPARE_RIVER_OVERLAY=1 (diagnostic of `rivers`: units, selection,
-#      highlight and borders over the river on both sides; the draw
+#      highlight, route and borders over the river on both sides; the draw
 #      order is compared where they overlap, `checkDrawOrder` of entry.ts).
 # ROI scenes (`run.sh --list-roi-scenes`: ROI_SCENES below, plus any scene
 # whose scene.json carries a `roi` key) run compare.mjs with --require-roi: a
@@ -61,7 +77,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CRATE=$(cd "$HERE/../.." && pwd)
 # Object scenes whose scene.json must carry `roi` (a missing `roi` there is a
 # FAIL, never a frame-only PASS).
-ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects trade_routes"
+ROI_SCENES="cities units improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d cities-size units_era units_era_b units_era_c fog_edge clouds_low clouds_medium labels_min_city labels_min_unit labels_max labels_min_icons labels_min_fields labels_max_icons shore culture_religion_range city_okolica worker_fields rivers fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far move_range trade_routes"
 # Every scene: the one-line `const SCENES` of tests/gpu_web_compare.rs
 # (asserted by `web_compare_scene_exports_rust_frame_and_map`), "" = terrain.
 list_scenes() {
@@ -99,7 +115,7 @@ for SCENE in $SCENES; do
   # Never reuse the frame of a previous scene: a skipped GPU test (no
   # adapter) writes nothing, which must fail here (R-CLAUDE-R3D-WEB-COMPARE-ROI).
   DEST="$OUT/$SUB$SCENE"
-  rm -f "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json"
+  rm -f "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json" "$OUT/rust_lit.png" "$OUT/rust_dark.png"
   rm -rf "$DEST"
   (cd "$CRATE" && WEB_COMPARE_SCENE="$RUST_SCENE" cargo test --features gpu --test gpu_web_compare -- --nocapture)
   for F in rust.png map.json scene.json; do
@@ -110,6 +126,8 @@ for SCENE in $SCENES; do
   done
   mkdir -p "$DEST"
   cp "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json" "$DEST/"
+  # Ends of the shadow layer (scenes with `layer` ROIs, see compare.mjs).
+  if grep -q '"layer"' "$DEST/scene.json"; then cp "$OUT/rust_lit.png" "$OUT/rust_dark.png" "$DEST/"; fi
   # Window size of the web page: `frame` of scene.json (labels_max: 4K),
   # else the default of render-web.mjs.
   read -r -a FRAME <<<"$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).frame?.join(" ") ?? ""' "$DEST/scene.json")"

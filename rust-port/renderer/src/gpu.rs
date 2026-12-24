@@ -28,6 +28,9 @@
 //!   labels) drawn through the same mesh pipeline;
 //! - [`plates`] (R-CLAUDE-R3D-ETYKIETY-B): unit stat plates (movement / HP
 //!   bars) as tilted unlit meshes like the web;
+//! - [`token_signs`] (R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223): veteran and
+//!   commander stars, Barracks / Forge badges, owner medallion and the 7-hex
+//!   band of a general;
 //! - [`decor`] (R-CLAUDE-R3D-DEKOR-A): forest / jungle clumps (instanced
 //!   like the web `InstancedMesh` layers), improvements, deposit overlays
 //!   and villages of the CPU modules, drawn through [`draw`];
@@ -74,6 +77,7 @@ pub mod sky;
 pub mod sprites;
 pub mod terrain;
 pub mod territory;
+pub mod token_signs;
 pub mod wonders;
 
 pub mod map_overlays;
@@ -137,6 +141,10 @@ pub use sprites::{
 };
 pub use terrain::{render_terrain, render_terrain_lit, terrain_batches, TerrainBatch};
 pub use territory::{map_scene_territory_batches, overlay_group_batches, TERRITORY_LABEL};
+pub use token_signs::{
+    general_ring_batches, unit_sign_batches, TokenSignAssets, TokenSignTextures, BARRACKS_LABEL,
+    COMMANDER_LABEL, FORGE_LABEL, GENERAL_LABEL, OWNER_LABEL, STARS_LABEL,
+};
 pub use wgpu;
 pub use wonders::{placed_wonder_scene, wonder_batches};
 

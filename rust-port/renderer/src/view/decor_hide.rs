@@ -1,7 +1,15 @@
 //! `decorHiddenHexKeys` of the web (`render/scene.ts:3145`, `hideDecorAtHex`
 //! `:3172-3215`) from the snapshot: the ONE place that decides on which hexes
-//! the solids, coast instances and forest are hidden
-//! (R-CLAUDE-R3D-D3-HIDE-DECOR-ULEPSZENIA-20261223, pin `07d2fbd72`).
+//! the solids, coast instances, forest, dunes and oases are hidden
+//! (R-CLAUDE-R3D-D3-HIDE-DECOR-ULEPSZENIA-20261223,
+//! R-CLAUDE-R3D-D1-HIDE-DECOR-ZRODLO-20261223, pin `07d2fbd72`).
+//!
+//! Two steps, each written once:
+//! - [`solid_hidden_hexes`]: the condition of ONE frame (table below);
+//! - [`DecorHiddenHexes`]: the lasting set of one scene. Like the web set it
+//!   only grows, and starts empty with a new scene. Every renderer (terrain
+//!   solids and coast, forest, desert, pick) gets this set, never the frame
+//!   one.
 //!
 //! Every `hideDecorAtHex` call of `gra/src/main.ts`:
 //!
@@ -13,7 +21,7 @@
 //! | `:16884` | improvement layers contain `tarasy` | [`improvement_hides_decor`] |
 //! | `:16891` | forest hex with `farma` or `bydlo` | [`improvement_hides_decor`] |
 //! | `:16944` | hill / mountain, relief not preserved, forest not kept | [`improvement_hides_decor`] |
-//! | `:16801`, `:17014`, `:42967` | the forest was just cut (event) | not derivable, see below |
+//! | `:16801`, `:17014`, `:42967` | the forest was just cut (event) | [`DecorHiddenHexes::advance`]: the hex lost `Nakladka.Las` |
 //!
 //! A wonder build site (`wonderBuildSites`, pushed at `:5358`) has NO
 //! `hideDecorAtHex` in the pin: the decor stays until the wonder is completed.
@@ -28,14 +36,18 @@
 //! predicate is evaluated here from the layers, so the set is complete after
 //! `MapScene::apply` and a change of the rules cannot make it stale.
 //!
-//! State, not events: the web set only grows until the scene is rebuilt, this
-//! one is recomputed from every frame, i.e. it equals the web set right after
-//! a save load. Differences while a web session goes on: a hill whose forest
-//! was cut (the three event rows) and a hex whose improvement was removed stay
-//! bare in the web until the reload. The forest itself is gone either way
-//! (`nakladka = Brak`).
+//! Removing the cause brings nothing back: the web has no call that takes a
+//! key out of `decorHiddenHexKeys` (an improvement undone at `:16573` ends in
+//! the early return of `spawnImprovementMesh`, `:17067-17071`). Only `buildScene` (new game, save load) starts from an
+//! empty set and hides again by the state (`:46138-46141`).
+//!
+//! Not visible between two frames, so not hidden here: a cause that came and
+//! went between them (an improvement placed and undone before the next
+//! frame), and a clearing that ends on a hex already without `Nakladka.Las`
+//! (`finalizeHexClearing` hides it all the same, `:17014`).
 
 use std::collections::HashSet;
+use std::ops::Deref;
 
 use civ_view_model as vm;
 
@@ -99,12 +111,13 @@ pub fn improvement_hides_decor<S: AsRef<str>>(
     !relief_kept && !forest_kept
 }
 
-/// Hexes whose solids / decor the pin hides with `hideDecorAtHex`: the
+/// Hexes on which the state of ONE frame calls `hideDecorAtHex`: the
 /// `centres` (every city and placed wonder, ruins included, `main.ts:16211`,
 /// `:4312`) and every hex whose improvements hide the decor
 /// ([`improvement_hides_decor`]). As in the pin, the improvements count only
 /// where `syncLivestockAndPlacedMeshes` spawns a mesh (`main.ts:16242-16244`:
-/// placed layers or a livestock deposit).
+/// placed layers or a livestock deposit). A running scene keeps the hexes of
+/// the earlier frames too: [`DecorHiddenHexes`].
 ///
 /// # Errors
 ///
@@ -147,4 +160,53 @@ pub fn solid_hidden_hexes(
         }
     }
     Ok(out)
+}
+
+/// `decorHiddenHexKeys` of one scene (`render/scene.ts:3145`): created empty
+/// with the scene, fed with every frame, never shrinks. Read it as a
+/// [`HashSet`].
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DecorHiddenHexes {
+    hexes: HashSet<HexCoord>,
+    /// Hexes with `Nakladka.Las` in the last frame, `map.hexes` order.
+    las: Vec<HexCoord>,
+}
+
+impl DecorHiddenHexes {
+    /// Adds the hides of the next frame: `frame_hidden`
+    /// ([`solid_hidden_hexes`]) and every hex that had `Nakladka.Las` in the
+    /// previous frame and has it no more. Each place of the pin that clears
+    /// the forest of a running game calls `hideDecorAtHex` (`main.ts:16800`,
+    /// `:17011`, `:42965`; under a city `:16157`, `:16196`). `las` = the
+    /// forest hexes of the frame in `map.hexes` order. Returns whether the
+    /// set grew.
+    pub fn advance<L>(&mut self, frame_hidden: &HashSet<HexCoord>, las: L) -> bool
+    where
+        L: Iterator<Item = HexCoord> + Clone,
+    {
+        let before = self.hexes.len();
+        if !las.clone().eq(self.las.iter().copied()) {
+            let now: HashSet<HexCoord> = las.clone().collect();
+            self.hexes
+                .extend(self.las.iter().filter(|h| !now.contains(h)));
+            self.las.clear();
+            self.las.extend(las);
+        }
+        self.hexes.extend(frame_hidden);
+        self.hexes.len() != before
+    }
+}
+
+impl Deref for DecorHiddenHexes {
+    type Target = HashSet<HexCoord>;
+
+    fn deref(&self) -> &Self::Target {
+        &self.hexes
+    }
+}
+
+impl PartialEq<HashSet<HexCoord>> for DecorHiddenHexes {
+    fn eq(&self, other: &HashSet<HexCoord>) -> bool {
+        self.hexes == *other
+    }
 }

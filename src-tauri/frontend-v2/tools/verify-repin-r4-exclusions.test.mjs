@@ -47,7 +47,8 @@ test('stan bieżący: 12 plików DECYZJA-4 + 21 plików D5-33, zero błędów z 
   // obrona r4 (ODMIANA-RESZTA, zarzut 1 i 6): +3 linie w hud.ts (import pluralCountSelector, typ recruitCount) → 951.
   // runda 5 (ODMIANA-RESZTA, zarzut FC W3): +4 linie komentarza w empireDetailPanel.ts (`?? 0` zamiast martwego `?? Number.NaN`) → 955.
   // D5-33: +1256 linii klas dla 21 plików bez wpisu w manifeście (suma 955 + 1256).
-  assert.equal(r.wyl, 2211);
+  // D5-29 I18N-CUDZYSLOWY-SRC: +2 linie klasy tekst_i18n w buildModeHud.ts i +2 w diplomacyNegotiationModal.ts → 2215.
+  assert.equal(r.wyl, 2215);
 });
 
 test('D5-33: 21 nowych plików ma sekcję brak-wpisu-manifestu i nie ma ich w żadnym manifeście', () => {

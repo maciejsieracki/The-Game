@@ -68,6 +68,7 @@ fn object_batch(label: String, o: &OverlayObject) -> Option<MeshBatch> {
         material,
         render_order: o.render_order,
         sort_center: geometry_bounds_center(&g.positions),
+        sort_point: None,
     })
 }
 
