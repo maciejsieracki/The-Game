@@ -132,86 +132,88 @@ Uruchomiono `node tools/i18n/check-new-code-en.mjs --base 305c800a754a2b439a1fb5
 
 Status: ZMIENIONY (47), NOWY (1), USUNIĘTY (30). Dla USUNIĘTYCH wartości „—”. Zestawienie wygenerowane z `git show` locales/ (baza 305c800a7 kontra 2aae1398776) — wartości po zmianie; to samo w obu językach.
 
-| Klucz | Status | PL (po zmianie) | EN (po zmianie) |
-|---|---|---|---|
-| `ahd-base` | ZMIENIONY | (baza { $n }) | (base { $n }) |
-| `amg-arriving-head` | ZMIENIONY | Przybywa ({ $n }) | Arriving ({ $n }) |
-| `amg-on-tile-head` | ZMIENIONY | Na polu ({ $n }) | On the tile ({ $n }) |
-| `bmhd-indywidualne-to-nie-jest` | USUNIĘTY | — | — |
-| `bmhd-miedzy-budynki-a-pule` | USUNIĘTY | — | — |
-| `bmhd-niezalezny-zakres-tego-pola` | USUNIĘTY | — | — |
-| `bmhd-p-praca-ulepszenia-reczny` | ZMIENIONY | (własny, niezależny zakres tego pola, także w trybie „Indywidualne"). To NIE jest podział Pracy między budynki a pulę imperium. | (its own, independent range for this field, also in “Individual” mode). This is NOT the Labor split between buildings and the empire pool. |
-| `bmhd-zakres-0-max-ulepszenia` | ZMIENIONY | Zakres 0–{ $MAX_ULEPSZENIA_P }% (własny, niezależny zakres tego pola — NIE respektuje capu { $MAX_PROCENT_PULI }% podziału Pracy między budynki a pulę imperium, który ustawia się w panelu imperium i w panelu miasta). | Range 0–{ $MAX_ULEPSZENIA_P }% (its own, independent range for this field — it does NOT follow the { $MAX_PROCENT_PULI }% cap of the Labor split between buildings and the empire pool, which is set in the empire panel and in the city panel). |
-| `ccn-show-all-resources` | ZMIENIONY | Pokaż wszystkie surowce ({ $n }) | Show all resources ({ $n }) |
-| `dabe-baza` | ZMIENIONY | (baza { $basePw }{ $modHint }) | (base { $basePw }{ $modHint }) |
-| `dabe-ponizej-progu-fair-min` | ZMIENIONY | Poniżej progu fair min ({ $fairMin } PW) — ryzyko odrzucenia | Below the fair minimum ({ $fairMin } PW) — risk of refusal |
-| `dabe-pw-ryzyko-odrzucenia` | USUNIĘTY | — | — |
-| `dae-decyzja-dla-calego-pakietu` | ZMIENIONY | Decyzja dla całego pakietu ({ $n }) | Decision for the whole package ({ $n }) |
-| `dnml-ilosc-max` | ZMIENIONY | (ilość, max { $n } szt.) | (quantity, max { $n } pcs) |
-| `dnml-szt` | USUNIĘTY | — | — |
-| `dpl-agresor` | ZMIENIONY | Agresor ({ $n }) | Aggressor ({ $n }) |
-| `dtbt-1-pw` | ZMIENIONY | (1 PW = { $hint }) | (1 PW = { $hint }) |
-| `dtbt-dost` | ZMIENIONY | (dost. { $n } szt.) | (avail. { $n } pcs) |
-| `dtbt-fair-min-rel` | ZMIENIONY | Fair min (Rel { $rel }): | Fair min (Rel { $rel }): |
-| `dtbt-krok` | ZMIENIONY | (krok { $n } szt.) | (step { $n } pcs) |
-| `dtbt-limit` | ZMIENIONY | (limit { $max }/turę, już +{ $gained }) | (limit { $max }/turn, already +{ $gained }) |
-| `dtbt-obecnie` | ZMIENIONY | (obecnie: { $rel }) | (currently: { $rel }) |
-| `dtbt-szt` | USUNIĘTY | — | — |
-| `dtbt-ture-juz` | USUNIĘTY | — | — |
-| `edpl-bez-klamrowania-do-zapasu` | USUNIĘTY | — | — |
-| `edpl-bez-zuzycia` | USUNIĘTY | — | — |
-| `edpl-cywilizacja-to-zuzycie-calego` | ZMIENIONY | CYWILIZACJA to zużycie całego imperium (silnik liczy je od sumy obywateli, nie miasto po mieście). Rozbicie per surowiec: zakładka Surowce → karta → „Zobacz szczegóły zużycia". | CIVILIZATION row is the consumption of the whole empire (the engine computes it from the sum of citizens, not city by city). Per-resource breakdown: Resources tab → card → "See consumption details". |
-| `edpl-doliczone-addytywnie-do-podatk` | ZMIENIONY | doliczone addytywnie do Podatku tego miasta (nie wprost do skarbca — przechodzi jeszcze przez korupcję i podział suwakami Nauka/Skarb/Zamożność). | added to this city's Tax (not directly to the treasury — it still goes through corruption and the Science/Treasury/Wealth sliders). |
-| `edpl-dom-starszyzny-dwor-zarzadcy` | USUNIĘTY | — | — |
-| `edpl-dyplomatycznych-liczba-calego` | USUNIĘTY | — | — |
-| `edpl-koszt-0-100` | USUNIĘTY | — | — |
-| `edpl-koszt-celu-nieznany-dane` | ZMIENIONY | Koszt celu nieznany (dane techu niedopasowane) · bank | Target cost unknown (tech data mismatched) · bank |
-| `edpl-miescie-rozbicie-per-surowiec` | USUNIĘTY | — | — |
-| `edpl-niedopasowane-bank` | USUNIĘTY | — | — |
-| `edpl-nizej-obywatele` | USUNIĘTY | — | — |
-| `edpl-pasek-ukonczenie-pozycji-na` | ZMIENIONY | Pasek = UKOŃCZENIE pozycji na froncie (zgromadzony postęp ÷ jej koszt, 0-100%) — | Bar = COMPLETION of the item at the front (accumulated progress ÷ its cost, 0-100%) — |
-| `edpl-patrz-budynki` | ZMIENIONY | (patrz „Budynki" w rozbiciu źródeł niżej) i cap populacji miasta. | (see “Buildings” in the source breakdown below) and the city's population cap. |
-| `edpl-pelne-bez-klamrowania-do` | ZMIENIONY | (pełne, bez klamrowania do zapasu) — przy niedoborze magazynu suma może przewyższać to, co realnie zeszło z magazynu. Obywatele pokazują | (full, not clamped to the stock) — with a storage shortage the total may exceed what actually left the storage. Citizens show |
-| `edpl-prawo-udzial-prawa-w` | ZMIENIONY | PRAWO = udział Prawa w Porządku tego miasta (garnizon, Pałac, Dom Starszyzny/Dwór Zarządcy/Pretorium/Trybunał/Sąd — ta sama liczba co panel miasta). | LAW = the share of Law in this city's Order (garrison, Palace, Elders' House/Steward's Court/Praetorium/Tribunal/Court — the same number as the city panel). |
-| `edpl-procent-dotyczy-wylacznie-pozy` | ZMIENIONY | Procent dotyczy WYŁĄCZNIE pozycji na froncie kolejki (postęp Pracy zgromadzony na tym budynku/jednostce). „W kolejce" | The percentage applies ONLY to the item at the front of the queue (Labour progress accumulated on that building/unit). “In queue” |
-| `edpl-produkcja-wlasna-ture-teren` | ZMIENIONY | Produkcja WŁASNA / turę (teren + konwertery, bez umów dyplomatycznych) — liczba całego imperium: silnik nie rozbija produkcji surowców na | OWN production / turn (terrain + converters, without diplomatic agreements) — a figure for the whole empire: the engine does not split resource production by |
-| `edpl-przez-korupcje-i-podzial` | USUNIĘTY | — | — |
-| `edpl-rozbicia-powyzej-rateperturn-t` | ZMIENIONY | rozbicia powyżej („{ $ratePerTurn }/turę” widoczne na karcie to produkcja ± dyplomacja, BEZ zużycia). | the breakdown above (“{ $ratePerTurn }/turn” shown on the card is production ± diplomacy, WITHOUT consumption). |
-| `edpl-surowce-zapotrzebowanie-surowc` | ZMIENIONY | SUROWCE = zapotrzebowanie surowcowe budynków wybudowanych W TYM mieście / turę (pełne, bez klamrowania do zapasu magazynu — patrz „Zobacz szczegóły zużycia" niżej) — obywatele | RESOURCES = resource demand of buildings built IN THIS city / turn (full, not clamped to the storage stock — see “See consumption details” below) — citizens |
-| `edpl-w-rozbiciu-zrodel-nizej` | USUNIĘTY | — | — |
-| `edpl-zapasu-przy-niedoborze-magazyn` | USUNIĘTY | — | — |
-| `edpl-zgromadzony-na-tym-budynku` | USUNIĘTY | — | — |
-| `hctp-przy` | USUNIĘTY | — | — |
-| `hctp-yield-detail` | NOWY | — | ({ $icon } { $label }: { $base }{ $mods } · near 👤) |
-| `k04c-porzadek-lub-rozwijaj-administracje-lok` | ZMIENIONY | lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium; Pałac w stolicy), Trybunał albo Sąd. | or develop local administration (Elders' House → Steward's Court → Praetorium; Palace in the capital), Tribunal or Court. |
-| `k04c-porzadek-palac-w-stolicy-trybunal` | USUNIĘTY | — | — |
-| `k06b-kolejki-gdy-ten-element-ponownie` | USUNIĘTY | — | — |
-| `k06b-kolejki-zebrana-praca-nazwa-postep` | ZMIENIONY | (zebrana Praca „{ $nazwa }": { $postep }/{ $koszt } — zostanie zachowana i wróci na front, gdy ten element ponownie stanie się aktualnie budowanym — czy to przez kolejną zamianę, czy przez naturalne dokończenie poprzedzającego elementu) | (accumulated Labour "{ $nazwa }": { $postep }/{ $koszt } — it is kept and returns to the front when this item becomes the one being built again — either by another swap or by naturally finishing the preceding item) |
-| `k07a-fundament-utrzymanie-ulepszen-surowcowyc` | USUNIĘTY | — | — |
-| `k07a-fundament-wplyw-do-puli` | ZMIENIONY | (wpływ do puli { $wplyw } − utrzymanie ulepszeń surowcowych { $pracaUpkeep } pkt Pracy/turę) | (contribution to pool { $wplyw } − resource improvement upkeep { $pracaUpkeep } Labour pts/turn) |
-| `k07b-p1-za-malo-zlota` | ZMIENIONY | Za malo zlota ({ $skarb }/{ $koszt }) | Not enough gold ({ $skarb }/{ $koszt }) |
-| `k08d-handel-docelowo-dystans-miasta-cap` | USUNIĘTY | — | — |
-| `k08d-handel-odejmij-korupcje-dzis-staly` | ZMIENIONY | Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto; docelowo: dystans, miasta, limit) → handel netto. | Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross; eventually: distance, cities, limit) → net trade. |
-| `k08e-karty-a-regen-max-parametr-balansu` | ZMIENIONY | Regen = % max (parametr balansu, patrz "Odnowa" wyżej) × modyfikator regeneracji z macierzy cywilizacji. | Regen = % of max (balance parameter, see "Replenishment" above) × the regeneration modifier from the civilization matrix. |
-| `k08e-karty-a-wyzej-modyfikator-regeneracji` | USUNIĘTY | — | — |
-| `k08e-karty-b-lub-rozwijaj-administracje-lok` | ZMIENIONY | lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium; Pałac w stolicy), Trybunał albo Sąd. | or develop local administration (Elders' House → Steward's Court → Praetorium; Palace in the capital), Tribunal or Court. |
-| `k08e-karty-b-palac-w-stolicy-trybunal` | USUNIĘTY | — | — |
-| `kcs-docelowo-dystans-miasta-cap` | USUNIĘTY | — | — |
-| `kcs-odejmij-korupcje-dzis-staly` | ZMIENIONY | Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto; docelowo: dystans, miasta, limit) → handel netto. | Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross; eventually: distance, cities, limit) → net trade. |
-| `kcs-regen-max-parametr-balansu` | ZMIENIONY | Regen = % max (parametr balansu, patrz "Odnowa" wyżej) × modyfikator regeneracji z macierzy cywilizacji. | Regen = % of max (balance parameter, see "Replenishment" above) × the regeneration modifier from the civilization matrix. |
-| `kcs-wyzej-modyfikator-regeneracji` | USUNIĘTY | — | — |
-| `pbe-zaleglych-zadan` | ZMIENIONY | ({ $n } zaległych żądań) | ({ $n } pending requests) |
-| `pbsy-sklad` | ZMIENIONY | Skład ({ $n }) | Composition ({ $n }) |
-| `pow-your-power` | ZMIENIONY | % (Twoja moc { $mine } vs { $theirs }) | % (your power { $mine } vs { $theirs }) |
-| `sld-existing` | ZMIENIONY | Istniejące sejwy ({ $count }): { $names } | Existing saves ({ $count }): { $names } |
-| `tile-improvement-none-label` | ZMIENIONY | Ulepszenie: { $none } | Improvement: { $none } |
-| `tile-improvements-built` | ZMIENIONY | Ulepszenia postawione: | Built improvements: |
-| `ucss-mnoznik` | USUNIĘTY | — | — |
-| `ucss-parametr` | ZMIENIONY | (parametr { $param }, ułamek maks. HP) | (parameter { $param }, fraction of max HP) |
-| `ucss-ubytekproc-wartosci-bojowej-be` | ZMIENIONY | = −{ $ubytekProc }% wartości bojowej (bez Pancerza; parametr { $param }, mnożnik) | = −{ $ubytekProc }% combat value (without Armour; parameter { $param }, multiplier) |
-| `ucss-ulamek-maxhp` | USUNIĘTY | — | — |
-| `urc-no-gold` | ZMIENIONY | Za mało złota ({ $skarb }/{ $koszt }) | Not enough gold ({ $skarb }/{ $koszt }) |
-| `urp-no-money` | ZMIENIONY | Za mało Pieniądza ({ $skarb }/{ $surcharge }) | Not enough Money ({ $skarb }/{ $surcharge }) |
+
+Kolumna „Osiągalne z main.ts” (dopisek Obrony r2, zarzut 2): graf importów wartości od `src/main.ts` (TypeScript AST; `import type` i importy tylko typów pominięte, `import()` z literałem śledzone; ta sama reguła co w `tools/i18n-dto-text-fields.mjs`; ścieżki w kolumnie względem `src/`). Wynik: 38 tak, 10 nie. Pozycje „nie” nie ładują się przy starcie aplikacji: ich moduły importują tylko barrele harnessu portLevel*.ts / portCycles.ts albo nie mają importu. Skrypt pomocniczy poza repo: `scratchpad/reach/reach.cjs`.
+| Klucz | Status | PL (po zmianie) | EN (po zmianie) | Osiągalne z main.ts (graf importów wartości) |
+|---|---|---|---|---|
+| `ahd-base` | ZMIENIONY | (baza { $n }) | (base { $n }) | tak — ui/armyStackHud.ts |
+| `amg-arriving-head` | ZMIENIONY | Przybywa ({ $n }) | Arriving ({ $n }) | nie — ui/armyMergePanel.ts (import tylko z portLevel1a.ts i typów z nieosiągalnych modułów) |
+| `amg-on-tile-head` | ZMIENIONY | Na polu ({ $n }) | On the tile ({ $n }) | nie — ui/armyMergePanel.ts (import tylko z portLevel1a.ts i typów z nieosiągalnych modułów) |
+| `bmhd-indywidualne-to-nie-jest` | USUNIĘTY | — | — | — (usunięty) |
+| `bmhd-miedzy-budynki-a-pule` | USUNIĘTY | — | — | — (usunięty) |
+| `bmhd-niezalezny-zakres-tego-pola` | USUNIĘTY | — | — | — (usunięty) |
+| `bmhd-p-praca-ulepszenia-reczny` | ZMIENIONY | (własny, niezależny zakres tego pola, także w trybie „Indywidualne"). To NIE jest podział Pracy między budynki a pulę imperium. | (its own, independent range for this field, also in “Individual” mode). This is NOT the Labour split between buildings and the empire pool. | tak — ui/buildModeHud.ts |
+| `bmhd-zakres-0-max-ulepszenia` | ZMIENIONY | Zakres 0–{ $MAX_ULEPSZENIA_P }% (własny, niezależny zakres tego pola — NIE respektuje capu { $MAX_PROCENT_PULI }% podziału Pracy między budynki a pulę imperium, który ustawia się w panelu imperium i w panelu miasta). | Range 0–{ $MAX_ULEPSZENIA_P }% (its own, independent range for this field — it does NOT follow the { $MAX_PROCENT_PULI }% cap of the Labour split between buildings and the empire pool, which is set in the empire panel and in the city panel). | tak — ui/buildModeHud.ts |
+| `ccn-show-all-resources` | ZMIENIONY | Pokaż wszystkie surowce ({ $n }) | Show all resources ({ $n }) | nie — ui/cityCaptureNotice.ts (import tylko z portLevel2.ts) |
+| `dabe-baza` | ZMIENIONY | (baza { $basePw }{ $modHint }) | (base { $basePw }{ $modHint }) | tak — ui/diplomacyAcceptanceBalance.ts |
+| `dabe-ponizej-progu-fair-min` | ZMIENIONY | Poniżej progu fair min ({ $fairMin } PW) — ryzyko odrzucenia | Below the fair minimum ({ $fairMin } PW) — risk of refusal | tak — ui/diplomacyAcceptanceBalance.ts |
+| `dabe-pw-ryzyko-odrzucenia` | USUNIĘTY | — | — | — (usunięty) |
+| `dae-decyzja-dla-calego-pakietu` | ZMIENIONY | Decyzja dla całego pakietu ({ $n }) | Decision for the whole package ({ $n }) | tak — ui/diplomacyAudience.ts |
+| `dnml-ilosc-max` | ZMIENIONY | (ilość, max { $n } szt.) | (quantity, max { $n } pcs) | tak — ui/diplomacyNegotiationModal.ts |
+| `dnml-szt` | USUNIĘTY | — | — | — (usunięty) |
+| `dpl-agresor` | ZMIENIONY | Agresor ({ $n }) | Aggressor ({ $n }) | tak — ui/diplomacyPanel.ts |
+| `dtbt-1-pw` | ZMIENIONY | (1 PW = { $hint }) | (1 PW = { $hint }) | tak — ui/diplomacyTradeBasket.ts |
+| `dtbt-dost` | ZMIENIONY | (dost. { $n } szt.) | (avail. { $n } pcs) | tak — ui/diplomacyTradeBasket.ts |
+| `dtbt-fair-min-rel` | ZMIENIONY | Fair min (Rel { $rel }): | Fair min (Rel { $rel }): | tak — ui/diplomacyTradeBasket.ts |
+| `dtbt-krok` | ZMIENIONY | (krok { $n } szt.) | (step { $n } pcs) | tak — ui/diplomacyTradeBasket.ts |
+| `dtbt-limit` | ZMIENIONY | (limit { $max }/turę, już +{ $gained }) | (limit { $max }/turn, already +{ $gained }) | tak — ui/diplomacyTradeBasket.ts |
+| `dtbt-obecnie` | ZMIENIONY | (obecnie: { $rel }) | (currently: { $rel }) | tak — ui/diplomacyTradeBasket.ts |
+| `dtbt-szt` | USUNIĘTY | — | — | — (usunięty) |
+| `dtbt-ture-juz` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-bez-klamrowania-do-zapasu` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-bez-zuzycia` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-cywilizacja-to-zuzycie-calego` | ZMIENIONY | CYWILIZACJA to zużycie całego imperium (silnik liczy je od sumy obywateli, nie miasto po mieście). Rozbicie per surowiec: zakładka Surowce → karta → „Zobacz szczegóły zużycia". | CIVILIZATION row is the consumption of the whole empire (the engine computes it from the sum of citizens, not city by city). Per-resource breakdown: Resources tab → card → "See consumption details". | tak — ui/empireDetailPanel.ts |
+| `edpl-doliczone-addytywnie-do-podatk` | ZMIENIONY | doliczone addytywnie do Podatku tego miasta (nie wprost do skarbca — przechodzi jeszcze przez korupcję i podział suwakami Nauka/Skarb/Zamożność). | added to this city's Tax (not directly to the treasury — it still goes through corruption and the Science/Treasury/Wealth sliders). | tak — ui/empireDetailPanel.ts |
+| `edpl-dom-starszyzny-dwor-zarzadcy` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-dyplomatycznych-liczba-calego` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-koszt-0-100` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-koszt-celu-nieznany-dane` | ZMIENIONY | Koszt celu nieznany (dane techu niedopasowane) · bank | Target cost unknown (tech data mismatched) · bank | tak — ui/empireDetailPanel.ts |
+| `edpl-miescie-rozbicie-per-surowiec` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-niedopasowane-bank` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-nizej-obywatele` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-pasek-ukonczenie-pozycji-na` | ZMIENIONY | Pasek = UKOŃCZENIE pozycji na froncie (zgromadzony postęp ÷ jej koszt, 0-100%) — | Bar = COMPLETION of the item at the front (accumulated progress ÷ its cost, 0-100%) — | tak — ui/empireDetailPanel.ts |
+| `edpl-patrz-budynki` | ZMIENIONY | (patrz „Budynki" w rozbiciu źródeł niżej) i cap populacji miasta. | (see “Buildings” in the source breakdown below) and the city's population cap. | tak — ui/empireDetailPanel.ts |
+| `edpl-pelne-bez-klamrowania-do` | ZMIENIONY | (pełne, bez klamrowania do zapasu) — przy niedoborze magazynu suma może przewyższać to, co realnie zeszło z magazynu. Obywatele pokazują | (full, not clamped to the stock) — with a storage shortage the total may exceed what actually left the storage. Citizens show | tak — ui/empireDetailPanel.ts |
+| `edpl-prawo-udzial-prawa-w` | ZMIENIONY | PRAWO = udział Prawa w Porządku tego miasta (garnizon, Pałac, Dom Starszyzny/Dwór Zarządcy/Pretorium/Trybunał/Sąd — ta sama liczba co panel miasta). | LAW = the share of Law in this city's Order (garrison, Palace, Elders' House/Steward's Court/Praetorium/Tribunal/Court — the same number as the city panel). | tak — ui/empireDetailPanel.ts |
+| `edpl-procent-dotyczy-wylacznie-pozy` | ZMIENIONY | Procent dotyczy WYŁĄCZNIE pozycji na froncie kolejki (postęp Pracy zgromadzony na tym budynku/jednostce). „W kolejce" | The percentage applies ONLY to the item at the front of the queue (Labour progress accumulated on that building/unit). “In queue” | tak — ui/empireDetailPanel.ts |
+| `edpl-produkcja-wlasna-ture-teren` | ZMIENIONY | Produkcja WŁASNA / turę (teren + konwertery, bez umów dyplomatycznych) — liczba całego imperium: silnik nie rozbija produkcji surowców na | OWN production / turn (terrain + converters, without diplomatic agreements) — a figure for the whole empire: the engine does not split resource production by | tak — ui/empireDetailPanel.ts |
+| `edpl-przez-korupcje-i-podzial` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-rozbicia-powyzej-rateperturn-t` | ZMIENIONY | rozbicia powyżej („{ $ratePerTurn }/turę” widoczne na karcie to produkcja ± dyplomacja, BEZ zużycia). | the breakdown above (“{ $ratePerTurn }/turn” shown on the card is production ± diplomacy, WITHOUT consumption). | tak — ui/empireDetailPanel.ts |
+| `edpl-surowce-zapotrzebowanie-surowc` | ZMIENIONY | SUROWCE = zapotrzebowanie surowcowe budynków wybudowanych W TYM mieście / turę (pełne, bez klamrowania do zapasu magazynu — patrz „Zobacz szczegóły zużycia" niżej) — obywatele | RESOURCES = resource demand of buildings built IN THIS city / turn (full, not clamped to the storage stock — see “See consumption details” below) — citizens | tak — ui/empireDetailPanel.ts |
+| `edpl-w-rozbiciu-zrodel-nizej` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-zapasu-przy-niedoborze-magazyn` | USUNIĘTY | — | — | — (usunięty) |
+| `edpl-zgromadzony-na-tym-budynku` | USUNIĘTY | — | — | — (usunięty) |
+| `hctp-przy` | USUNIĘTY | — | — | — (usunięty) |
+| `hctp-yield-detail` | NOWY | ({ $icon } { $label }: { $base }{ $mods } · przy 👤) | ({ $icon } { $label }: { $base }{ $mods } · near 👤) | tak — ui/hexContextTooltip.ts |
+| `k04c-porzadek-lub-rozwijaj-administracje-lok` | ZMIENIONY | lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium; Pałac w stolicy), Trybunał albo Sąd. | or develop local administration (Elders' House → Steward's Court → Praetorium; Palace in the capital), Tribunal or Court. | nie — ui/cityPanel/k04c-porzadek.ts (brak importów) |
+| `k04c-porzadek-palac-w-stolicy-trybunal` | USUNIĘTY | — | — | — (usunięty) |
+| `k06b-kolejki-gdy-ten-element-ponownie` | USUNIĘTY | — | — | — (usunięty) |
+| `k06b-kolejki-zebrana-praca-nazwa-postep` | ZMIENIONY | (zebrana Praca „{ $nazwa }": { $postep }/{ $koszt } — zostanie zachowana i wróci na front, gdy ten element ponownie stanie się aktualnie budowanym — czy to przez kolejną zamianę, czy przez naturalne dokończenie poprzedzającego elementu) | (accumulated Labour "{ $nazwa }": { $postep }/{ $koszt } — it is kept and returns to the front when this item becomes the one being built again — either by another swap or by naturally finishing the preceding item) | tak — ui/cityPanel/k06b-kolejki.ts |
+| `k07a-fundament-utrzymanie-ulepszen-surowcowyc` | USUNIĘTY | — | — | — (usunięty) |
+| `k07a-fundament-wplyw-do-puli` | ZMIENIONY | (wpływ do puli { $wplyw } − utrzymanie ulepszeń surowcowych { $pracaUpkeep } pkt Pracy/turę) | (contribution to pool { $wplyw } − resource improvement upkeep { $pracaUpkeep } Labour pts/turn) | tak — ui/cityPanel/k07a-fundament.ts |
+| `k07b-p1-za-malo-zlota` | ZMIENIONY | Za malo zlota ({ $skarb }/{ $koszt }) | Not enough gold ({ $skarb }/{ $koszt }) | tak — ui/cityPanel/k07b-p1.ts |
+| `k08d-handel-docelowo-dystans-miasta-cap` | USUNIĘTY | — | — | — (usunięty) |
+| `k08d-handel-odejmij-korupcje-dzis-staly` | ZMIENIONY | Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto; docelowo: dystans, miasta, limit) → handel netto. | Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross; eventually: distance, cities, limit) → net trade. | tak — ui/cityPanel/k08d-handel.ts |
+| `k08e-karty-a-regen-max-parametr-balansu` | ZMIENIONY | Regen = % max (parametr balansu, patrz "Odnowa" wyżej) × modyfikator regeneracji z macierzy cywilizacji. | Regen = % of max (balance parameter, see "Replenishment" above) × the regeneration modifier from the civilization matrix. | tak — ui/cityPanel/k08e-karty-a.ts |
+| `k08e-karty-a-wyzej-modyfikator-regeneracji` | USUNIĘTY | — | — | — (usunięty) |
+| `k08e-karty-b-lub-rozwijaj-administracje-lok` | ZMIENIONY | lub rozwijaj administrację lokalną (Dom Starszyzny → Dwór Zarządcy → Pretorium; Pałac w stolicy), Trybunał albo Sąd. | or develop local administration (Elders' House → Steward's Court → Praetorium; Palace in the capital), Tribunal or Court. | tak — ui/cityPanel/k08e-karty-b.ts |
+| `k08e-karty-b-palac-w-stolicy-trybunal` | USUNIĘTY | — | — | — (usunięty) |
+| `kcs-docelowo-dystans-miasta-cap` | USUNIĘTY | — | — | — (usunięty) |
+| `kcs-odejmij-korupcje-dzis-staly` | ZMIENIONY | Odejmij korupcję (dziś: stały { $HANDEL_KORUPCJA_ }% brutto; docelowo: dystans, miasta, limit) → handel netto. | Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross; eventually: distance, cities, limit) → net trade. | nie — ui/cityPanel/k03-cards.ts (import tylko z nieosiągalnych k04c-kultura, k04c-wyzywienie, k04d-zycie) |
+| `kcs-regen-max-parametr-balansu` | ZMIENIONY | Regen = % max (parametr balansu, patrz "Odnowa" wyżej) × modyfikator regeneracji z macierzy cywilizacji. | Regen = % of max (balance parameter, see "Replenishment" above) × the regeneration modifier from the civilization matrix. | nie — ui/cityPanel/k03-cards.ts (import tylko z nieosiągalnych k04c-kultura, k04c-wyzywienie, k04d-zycie) |
+| `kcs-wyzej-modyfikator-regeneracji` | USUNIĘTY | — | — | — (usunięty) |
+| `pbe-zaleglych-zadan` | ZMIENIONY | ({ $n } zaległych żądań) | ({ $n } pending requests) | nie — ui/preBattle.ts (import tylko z portCycles.ts) |
+| `pbsy-sklad` | ZMIENIONY | Skład ({ $n }) | Composition ({ $n }) | nie — ui/postBattleSummary.ts (import tylko z portLevel1a.ts) |
+| `pow-your-power` | ZMIENIONY | % (Twoja moc { $mine } vs { $theirs }) | % (your power { $mine } vs { $theirs }) | tak — ui/powerOverlayHud.ts |
+| `sld-existing` | ZMIENIONY | Istniejące sejwy ({ $count }): { $names } | Existing saves ({ $count }): { $names } | nie — ui/saveLoadDialog.ts (import tylko z portLevel0.ts) |
+| `tile-improvement-none-label` | ZMIENIONY | Ulepszenie: { $none } | Improvement: { $none } | tak — ui/hexTileYieldSection.ts |
+| `tile-improvements-built` | ZMIENIONY | Ulepszenia postawione: | Built improvements: | tak — ui/hexTileYieldSection.ts |
+| `ucss-mnoznik` | USUNIĘTY | — | — | — (usunięty) |
+| `ucss-parametr` | ZMIENIONY | (parametr { $param }, ułamek maks. HP) | (parameter { $param }, fraction of max HP) | tak — ui/unitCardStatus.ts |
+| `ucss-ubytekproc-wartosci-bojowej-be` | ZMIENIONY | = −{ $ubytekProc }% wartości bojowej (bez Pancerza; parametr { $param }, mnożnik) | = −{ $ubytekProc }% combat value (without Armour; parameter { $param }, multiplier) | tak — ui/unitCardStatus.ts |
+| `ucss-ulamek-maxhp` | USUNIĘTY | — | — | — (usunięty) |
+| `urc-no-gold` | ZMIENIONY | Za mało złota ({ $skarb }/{ $koszt }) | Not enough gold ({ $skarb }/{ $koszt }) | tak — ui/unitRecruitCard.ts |
+| `urp-no-money` | ZMIENIONY | Za mało Pieniądza ({ $skarb }/{ $surcharge }) | Not enough Money ({ $skarb }/{ $surcharge }) | nie — ui/unitReplacePicker.ts (import tylko z portLevel2.ts) |
 
 ## 8. check-new-code-en
 
