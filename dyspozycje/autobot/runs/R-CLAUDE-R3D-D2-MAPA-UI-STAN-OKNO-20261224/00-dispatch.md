@@ -70,3 +70,8 @@ Zadanie: scal (git merge --no-ff, bez przebazowania) commit 7b5c0168219ee1b88aee
 Poza konfliktami sprawdź zachowania łączone: panel miasta otwarty pod bitwą (stan mapy z mapUi i strzałki z D2-40), okna z D2-52A (okno battle-panels nie może wysyłać mapUi), nowa gra i wczytanie w trakcie bitwy. Test na każde połączenie, którego dziś nie pilnuje żaden test.
 Kryterium: wszystkie kryteria rundy 1 i testy obu stron zielone na scalonym drzewie, żaden test nie usunięty ani nie osłabiony, próbne scalenie z rust-port-wip/civ3-claude-20261220 bez konfliktu, komplet bramek z sekcji BRAMKI.
 Allowlista: jak w rundzie 1 oraz pliki wchodzące samym scaleniem i testy tych połączeń w src-tauri/src/gpu3d/** i src-tauri/frontend-v2/src/**/*.test.mjs. Zakres własnych zmian liczyć bez treści scalonych gałęzi.
+
+## DOPISEK, RUNDA 3/5 (2026-12-24): tylko reguła KOD-EN
+Final Control rundy 2: PASS. W międzyczasie wip dostał blokującą kontrolę języka kodu (code-language.yml). Gałąź ma 3 trafienia, wszystkie w src-tauri/frontend-v2/src/main.cityPanel.test.mjs (oczekiwane polskie teksty UI: „Wróć do kreatora” oraz dwa razy podpowiedzi przycisków minimapy).
+Zadanie: dopuść te linie zgodnie z regułą, `i18n-allow: <powód po angielsku>` w tej samej linii albo wpis w tools/i18n/kod-en-dopuszczenia.tsv (najpierw scal wip z lokalnego origin/rust-port-wip/civ3-claude-20261220, --no-ff). Nie zmieniaj oczekiwanych tekstów ani asercji.
+Kryterium: node tools/i18n/check-new-code-en.mjs --base <tip wip> --head HEAD daje kod 0; testy frontu i kroki frontend-v2.yml zielone na scalonym drzewie; node tools/bramki-przed-push.mjs kod 0 albo 2 wyłącznie z powodu actionlint. Rust: jeśli scalenie nie daje konfliktu, wystarczy gpu3d --lib raz (Final Control), z RUSTUP_TOOLCHAIN=1.100.1.
