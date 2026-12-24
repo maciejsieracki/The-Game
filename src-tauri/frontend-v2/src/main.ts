@@ -509,7 +509,7 @@ async function boot(): Promise<void> {
     // Wybór heksa kliknięciem (odwrotna projekcja, R-CLAUDE-MAPA-KLIK-A): obrys + zdarzenie `hexSelected`; część B użyje go do stolicy/panelu kafla.
     // Panel at once, then the yields (`get_tile_yield`) and field power (`get_field_power`) from the engine.
     const fillHexInfo = (hex: MapCoord, hexInfo: HTMLElement): Promise<void> => presentHexInfo({
-      doc: document, container: hexInfo, hex, rendered, state, t, icon: tileIcon,
+      doc: document, container: hexInfo, hex, rendered, state, t, tryT, icon: tileIcon,
       send: (command) => controller.send(command),
       isCurrent: () => pickedHex === hex,
       registerRedraw: (redraw) => { redrawHexInfo = redraw; },

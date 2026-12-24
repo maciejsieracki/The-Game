@@ -47,7 +47,8 @@ pub enum WindowInput {
     /// [`super::map_click`]). The camera gets the [`Self::MouseUp`] that
     /// follows it ([`Self::expand`]).
     MouseRelease { button: i32, x: f64, y: f64 },
-    /// Wheel turned (only the sign of `delta_y` is used, as in the web).
+    /// Wheel turned. As in the web the map uses only the sign of `delta_y`, a
+    /// battle its value.
     #[serde(rename_all = "camelCase")]
     Wheel { x: f64, y: f64, delta_y: f64 },
     /// Key pressed: DOM `KeyboardEvent.key` or `.code` (`"KeyW"`, `"ArrowUp"`).

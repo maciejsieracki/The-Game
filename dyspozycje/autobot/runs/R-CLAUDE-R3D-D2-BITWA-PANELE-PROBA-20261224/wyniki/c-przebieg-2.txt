@@ -1,0 +1,7 @@
+profil budowy: release
+raster CPU, skala 1: lewy 0.757 ms, prawy 0.758 ms, gorny 0.949 ms, minimapa 5.784 ms
+raster CPU, skala 2: lewy 1.872 ms, prawy 1.773 ms, gorny 2.303 ms, minimapa 6.278 ms
+KARTA: name="llvmpipe (LLVM 20.1.2, 256 bits)" backend=Vulkan device_type=Cpu driver="llvmpipe" driver_info="Mesa 25.2.8-0ubuntu0.24.04.5 (LLVM 20.1.2)"
+klatka 1280x800 pusta: CPU 0.081 ms, z czekaniem na GPU i odczytem 1.353 ms
+klatka 1280x800 4 panele bez zmian tresci: CPU 0.314 ms, z czekaniem na GPU i odczytem 2.437 ms
+klatka 1280x800 4 panele, gorny i minimapa nowe co klatke (bez czasu rastra): CPU 2.350 ms, z czekaniem na GPU i odczytem 3.469 ms

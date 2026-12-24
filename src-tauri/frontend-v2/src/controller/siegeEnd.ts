@@ -114,12 +114,12 @@ export function createSiegeEnd(deps: SiegeEndDeps): SiegeEnd {
         const covered = [screen.backdrop, screen.wrap];
         details?.remove();
         for (const el of covered) el.style.visibility = 'hidden';
-        const winner: Side = end.winner === 'atakujacy' ? 'atk' : 'def';
+        // As in the web (`:10437-10443`), the details of a draw name the enemy as the winner.
+        const enemySide: Side = end.playerSide === 'atk' ? 'def' : 'atk';
         details = showEndDetails1E(document.body, {
           battleSubtitle: battleTitle,
-          resultLabel: draw ? t('bend-result-draw') : t('bend-result-victory', { civ: civ[winner] }),
+          resultLabel: t('bend-result-victory', { civ: civ[playerWon ? end.playerSide : enemySide] }),
           playerWon,
-          draw,
           playerSide: end.playerSide,
           atk: sideData('atk', t('bend-attacker')),
           def: sideData('def', t('bend-defender')),

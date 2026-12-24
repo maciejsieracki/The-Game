@@ -5052,9 +5052,9 @@
         "webRev": "9b019a7d8",
         "webSha256": "d97f02011fe7bda14070ea21e3599c6ee4957975ed0507ef0e300c731a947735",
         "webBytes": 13635,
-        "sha256": "c96535720e60fdc8373bd2cd2c85d6eaa75b33fa1e3e9660354eb85ebc79b493",
-        "bytes": 14503,
-        "onlyPortCount": 20,
+        "sha256": "78302cee085858c3a51d0e95f1400bc8f4f69cf643fa5271b47760f2b0fcb80b",
+        "bytes": 14655,
+        "onlyPortCount": 24,
         "onlyPort": [
           [
             "+",
@@ -5135,6 +5135,22 @@
           [
             "−",
             "        const statusBadge = armyStatusBadge(a);"
+          ],
+          [
+            "+",
+            "  /** Type name in the UI language (aria-label of the ⓘ button); `unitTypeId` stays the engine value. */"
+          ],
+          [
+            "+",
+            "  unitTypeName?: string;"
+          ],
+          [
+            "+",
+            "          cardBtn.setAttribute('aria-label', 'Otwórz kartę jednostki ' + (a.unitTypeName ?? a.unitTypeId));"
+          ],
+          [
+            "−",
+            "          cardBtn.setAttribute('aria-label', 'Otwórz kartę jednostki ' + a.unitTypeId);"
           ]
         ],
         "reason": {
@@ -5144,14 +5160,18 @@
             "struktura_nawiasy_puste": 2,
             "importy_dto_uslugi": 1,
             "logika-plakietka-stanu-tablica": 8,
-            "typy_dto": 1
+            "typy_dto": 1,
+            "pole_nazwy_typu": 2,
+            "nazwa_typu_jednostki": 2
           },
           "uzasadnienia": {
             "komentarze_adaptacji": "KOMENTARZE ADAPTACJI: komentarze i JSDoc dopisane w porcie przy przepisaniu na DTO/usługi Rust (odwołania do P5.x i pinów web). Nie są kodem wykonywalnym.",
             "struktura_nawiasy_puste": "STRUKTURA BLOKÓW: linie złożone wyłącznie z nawiasów, średników lub pustych, czyli przesunięcie granic bloków po przepisaniu funkcji na DTO/usługi Rust.",
             "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
             "logika-plakietka-stanu-tablica": "LOGIKA PLAKIETKI STANU (8 linii): lokalna tablica ARMY_STATUS_BADGE (1:1 z gałęziami web armyStatusBadge) wybierana po polu status z Rust zamiast wywołania web armyStatusBadge(a).",
-            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web."
+            "typy_dto": "TYPY DTO: deklaracje interface/type i pola kontraktu Rust (viewmodel/types) zastępujące typy web z game/*; kształt danych pochodzi z DTO, nie z logiki web.",
+            "pole_nazwy_typu": "POLE NAZWY TYPU (D5 lista-armii, A2): ArmyListEntry.unitTypeName (JSDoc i deklaracja pola) to nazwa typu w języku UI dla aria-label przycisku ⓘ. Web nie ma tej nakładki językowej, więc pola nie ma w webie.",
+            "nazwa_typu_jednostki": "NAZWA TYPU JEDNOSTKI W ARIA-LABEL (D5 lista-armii, A2): aria-label przycisku ⓘ składa t(alhd-otworz-karte-jednostki) z a.unitTypeName ?? a.unitTypeId zamiast surowego typeId; unitTypeId zostaje argumentem karty i kluczem (A3). W PL wartość równa typeId."
           }
         }
       },
@@ -5161,9 +5181,9 @@
         "webRev": "9b019a7d8",
         "webSha256": "5a69c709aabeedc9da99e12a778af914e253579af49a239636b771c62892a7b4",
         "webBytes": 10843,
-        "sha256": "746ae9be9d6d46e2eb46ac8d56dde11da932695d06913b4b37a5df485cb732ff",
-        "bytes": 10861,
-        "onlyPortCount": 2,
+        "sha256": "81defc8ef4410bb95d8afa76d9f19fdc5d85211485282b1b69d2582a5e9229fb",
+        "bytes": 10971,
+        "onlyPortCount": 6,
         "onlyPort": [
           [
             "+",
@@ -5172,15 +5192,35 @@
           [
             "−",
             "import type { MapSiegeContext } from '../game/mapSiegeDetect';"
+          ],
+          [
+            "+",
+            "import { tryT } from '../i18n';"
+          ],
+          [
+            "+",
+            "import { unitTypeDisplay } from './engineTextKeys.ts';"
+          ],
+          [
+            "+",
+            "      <div class=\"civ-cac-attacker\">${modalIcon('tb-army', 20)}Atakujesz jednostką <b>${esc(unitTypeDisplay(tryT, unit.typeId))}</b></div>"
+          ],
+          [
+            "−",
+            "      <div class=\"civ-cac-attacker\">${modalIcon('tb-army', 20)}Atakujesz jednostką <b>${esc(unit.typeId)}</b></div>"
           ]
         ],
         "reason": {
-          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount.",
+          "tekst": "Port DOM z kopii weba z nakładką: różnice do weba to adaptacje do DTO i usług Rust. Każda klasa z reason.klasy ma powód w reason.uzasadnienia: klasy generyczne (importy, komentarze, struktura, typy) opisują rodzaj linii; klasa logiki nazywa konkretną funkcję web zastąpioną przez DTO lub usługę Rust. Suma klas = onlyPortCount. Od R-CLAUDE-D5-I18N-LISTA-ARMII-20261224 dochodzą klasy importy_i18n_nazwy (2 importy) i nazwa_typu_jednostki (2 linie): re-pin sha256/bytes po tej zmianie.",
           "klasy": {
-            "importy_dto_uslugi": 2
+            "importy_dto_uslugi": 2,
+            "importy_i18n_nazwy": 2,
+            "nazwa_typu_jednostki": 2
           },
           "uzasadnienia": {
-            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web."
+            "importy_dto_uslugi": "IMPORTY ADAPTACJI: linie import, w których źródłem typu lub funkcji jest DTO z viewmodel/types, staticCatalog (controller) albo usługa portu zamiast modułu game/* z web.",
+            "importy_i18n_nazwy": "IMPORTY NAZWY TYPU (D5 lista-armii, A2): tryT (i18n) i unitTypeDisplay (ui/engineTextKeys.ts) potrzebne do pokazania nazwy typu jednostki w języku UI. Web nie ma tej nakładki i nie importuje tych modułów; nie zastępują modułu game/* z web.",
+            "nazwa_typu_jednostki": "NAZWA TYPU JEDNOSTKI (D5 lista-armii, A2): atakujący pokazywany przez unitTypeDisplay(tryT, typeId) zamiast surowego typeId; klucz data-unit-<slug> w locales/en/data.ftl, PL i nieznany typ bez zmian (K4). Linia nie jest t(), więc odwrócenie nakładki jej nie obejmuje; typeId w danych kontekstu zostaje bez zmian."
           }
         }
       },

@@ -299,7 +299,7 @@ test('language change redraws the panels in place', async () => {
   assert.equal(armyButton().title, 'Army');
   assert.match(row('×2').textContent, /army/);
   assert.equal($$('.civ-map-toolbar .tb').filter((b) => b.style.visibility !== 'hidden').length, 1);
-  assert.deepEqual(await focusOf(() => row('Zwiadowca').click()), [hex(3, 0)]);
+  assert.deepEqual(await focusOf(() => row('Scout').click()), [hex(3, 0)]);
   choose('pl');
   assert.equal(armyButton().title, 'Wojsko');
 });
