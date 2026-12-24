@@ -6,6 +6,8 @@
 #[allow(dead_code)]
 mod bridge;
 
+use std::collections::BTreeMap;
+
 use bridge::{CivEngineAdapter, EngineCommand, EnginePort, MockEngineAdapter};
 use civ_engine::domain::city_capture_apply::PlayableProductionKind;
 use civ_engine::{PlayableError, PlayableGame, PlayableState, StartGameParams};
@@ -53,16 +55,59 @@ fn building(game: &mut PlayableGame, city: u64, id: &str) -> Result<(), Playable
     game.enqueue_city_production(city, PlayableProductionKind::Budynek, id)
 }
 
+/// Zapas surowcow miasta (`economy.city_stock`), tak jak stoi w stanie.
+fn stock_of(game: &PlayableGame, city: u64) -> Option<BTreeMap<String, f64>> {
+    game.state().economy.city_stock.get(&city).cloned()
+}
+
+fn drewno_of(game: &PlayableGame, city: u64) -> Option<f64> {
+    stock_of(game, city).and_then(|stock| stock.get("drewno").copied())
+}
+
+/// Koszt pobrany z zapasu przez jedna komende: `before - after` po surowcach.
+fn stock_drop(
+    before: &BTreeMap<String, f64>,
+    after: &BTreeMap<String, f64>,
+) -> BTreeMap<String, f64> {
+    before
+        .iter()
+        .map(|(k, v)| (k.clone(), v - after.get(k).copied().unwrap_or(0.0)))
+        .collect()
+}
+
+/// Zapas `base` po zwrocie `refund` (dodanie kosztu po surowcach).
+fn stock_refunded(
+    base: &BTreeMap<String, f64>,
+    refund: &BTreeMap<String, f64>,
+) -> BTreeMap<String, f64> {
+    let mut out = base.clone();
+    for (k, v) in refund {
+        *out.entry(k.clone()).or_insert(0.0) += v;
+    }
+    out
+}
+
 #[test]
 fn queue_commands_change_the_queue_in_web_order() {
     let (mut game, city) = game_with_city();
+    assert_eq!(drewno_of(&game, city), Some(1000.0));
     building(&mut game, city, "stolarnia").expect("add stolarnia");
+    // Stolarnia kosztuje 50 drewna (25 x FALA2 x2): dodanie pobiera zapas od razu, zapas 1000 -> 950.
+    assert_eq!(drewno_of(&game, city), Some(950.0));
+    let before_targowisko = stock_of(&game, city).expect("stock");
     building(&mut game, city, "targowisko").expect("add targowisko");
+    let with_targowisko = stock_of(&game, city).expect("stock");
+    let targowisko_cost = stock_drop(&before_targowisko, &with_targowisko);
+    assert!(
+        targowisko_cost.values().any(|v| *v > 0.0),
+        "dodanie targowiska pobiera zapas"
+    );
     building(&mut game, city, "palisada").expect("add palisada");
     assert_eq!(
         queue_ids(game.state(), city),
         ["stolarnia", "targowisko", "palisada"]
     );
+    let with_palisada = stock_of(&game, city).expect("stock");
 
     // ⇈ na pozycji 2: palisada wchodzi na front, stolarnia zostaje w kolejce na miejscu 2 (zamiana z frontem).
     game.promote_city_production(city, 2).expect("promote");
@@ -70,10 +115,22 @@ fn queue_commands_change_the_queue_in_web_order() {
         queue_ids(game.state(), city),
         ["palisada", "targowisko", "stolarnia"]
     );
+    assert_eq!(
+        stock_of(&game, city),
+        Some(with_palisada.clone()),
+        "przeniesienie nie zmienia zapasu"
+    );
 
+    // Usuniecie targowiska (pozycja 1, nie front) zwraca jego koszt do puli: zapas po palisadzie + koszt targowiska.
     game.remove_city_production(city, 1)
         .expect("remove targowisko");
     assert_eq!(queue_ids(game.state(), city), ["palisada", "stolarnia"]);
+    let after_remove = stock_of(&game, city);
+    assert_eq!(
+        after_remove,
+        Some(stock_refunded(&with_palisada, &targowisko_cost)),
+        "usuniecie zwraca koszt targowiska"
+    );
 
     game.set_city_production_paused(city, true).expect("pause");
     let paused = game.state().city_prod_by_city[&civ_engine::CityId::new(city)].wstrzymana;
@@ -87,6 +144,11 @@ fn queue_commands_change_the_queue_in_web_order() {
         ["palisada", "stolarnia"],
         "pause keeps the queue"
     );
+    assert_eq!(
+        stock_of(&game, city),
+        after_remove,
+        "wstrzymanie i wznowienie nie zmieniaja zapasu"
+    );
 }
 
 #[test]
@@ -94,6 +156,8 @@ fn removing_a_front_with_progress_banks_it_and_readding_restores_it() {
     let (mut game, city) = game_with_city();
     building(&mut game, city, "stolarnia").expect("add");
     building(&mut game, city, "targowisko").expect("add");
+    let before_remove = stock_of(&game, city);
+    let drewno_before_remove = drewno_of(&game, city);
     game.set_city_production_front_progress_for_scenario(city, 17.5)
         .expect("progress");
 
@@ -111,9 +175,20 @@ fn removing_a_front_with_progress_banks_it_and_readding_restores_it() {
         banked.get("stolarnia").map(|v| v.to_bits()),
         Some(17.5_f64.to_bits())
     );
+    // Usuniecie frontu zwraca koszt stolarni (50 drewna) do zapasu miasta.
+    assert_eq!(
+        drewno_of(&game, city),
+        drewno_before_remove.map(|v| v + 50.0),
+        "usuniecie frontu zwraca koszt stolarni"
+    );
 
     // Ponowne dodanie: stolarnia wraca do kolejki z zachowanym 17.5, a wpis w mapie znika (zuzyty).
     building(&mut game, city, "stolarnia").expect("re-add");
+    assert_eq!(
+        stock_of(&game, city),
+        before_remove,
+        "ponowne dodanie pobiera koszt stolarni ponownie, zapas wraca do stanu sprzed usuniecia"
+    );
     let state = game.state();
     let prod = &state.city_prod_by_city[&key];
     assert_eq!(prod.kolejka[1].id, "stolarnia");

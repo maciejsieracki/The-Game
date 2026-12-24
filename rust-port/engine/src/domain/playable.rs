@@ -27,7 +27,7 @@ use super::siege_battle_apply::{self, ActiveSiegeBattle, SiegeBattleError, Siege
 use super::terrain::visibility::fog_view::ExploredByHuman;
 use super::turn_war_dipl_steps::apply_dipl_deltas_to_state;
 use super::turn_war_inputs::{
-    build_war_inputs, power_raw_for_owner, production_config, start_epoch_number, HUMAN_OWNER_ID,
+    build_war_inputs, power_raw_for_owner, production_config, start_epoch_number,
 };
 use super::turn_war_pipeline::{run_war_turn, WarTurnContext};
 use super::types::Difficulty;
@@ -2221,67 +2221,55 @@ impl PlayableGame {
 
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy, jak `set_human_treasury`; brak komendy w UI):
     /// ustawia zbior zbadanych technologii gracza ludzkiego (web `ownerResearchedTechs`). Bez tego w nowej grze
-    /// dostepny jest tylko `palac` (budynki epoki 1 maja wymagania technologii).
+    /// dostepny jest tylko `palac` (budynki epoki 1 maja wymagania technologii). Logika: `player_production`.
     pub fn set_human_researched_techs_for_scenario(&mut self, techs: &[&str]) {
-        let set: std::collections::BTreeSet<String> =
-            techs.iter().map(|t| (*t).to_owned()).collect();
-        self.state
-            .stores
-            .researched_techs_by_owner
-            .insert(HUMAN_OWNER_ID.unsigned_abs(), set);
+        crate::domain::player_production::set_human_researched_techs_for_scenario(
+            &mut self.state,
+            techs,
+        );
     }
 
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy): ustawia liste zbudowanych budynkow miasta
-    /// (web `cityBuilt`, `stores.buildings_by_city`) miasta gracza.
+    /// (web `cityBuilt`, `stores.buildings_by_city`) miasta gracza. Logika: `player_production`.
     pub fn set_city_built_buildings_for_scenario(
         &mut self,
         city_id: u64,
         buildings: &[&str],
     ) -> Result<(), PlayableError> {
-        crate::domain::player_production::owned_city_for_scenario(&self.state, city_id)?;
-        self.state
-            .stores
-            .buildings_by_city
-            .insert(city_id, buildings.iter().map(|b| (*b).to_owned()).collect());
-        Ok(())
+        crate::domain::player_production::set_city_built_buildings_for_scenario(
+            &mut self.state,
+            city_id,
+            buildings,
+        )
     }
 
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy): ustawia zapas surowcow miasta gracza
-    /// (`economy.city_stock`, klucze jak w `buildings.json`: `drewno`, `kamien`, `cegla`). Wartosci musza byc skonczone i >= 0.
+    /// (`economy.city_stock`, klucze jak w `buildings.json`: `drewno`, `kamien`, `cegla`). Logika: `player_production`.
     pub fn set_city_stock_for_scenario(
         &mut self,
         city_id: u64,
         stock: &[(&str, f64)],
     ) -> Result<(), PlayableError> {
-        if stock.iter().any(|(_, v)| !v.is_finite() || *v < 0.0) {
-            return Err(PlayableError::NonFiniteEconomy);
-        }
-        crate::domain::player_production::owned_city_for_scenario(&self.state, city_id)?;
-        let map = stock.iter().map(|(k, v)| ((*k).to_owned(), *v)).collect();
-        self.state.economy.city_stock.insert(city_id, map);
-        Ok(())
+        crate::domain::player_production::set_city_stock_for_scenario(
+            &mut self.state,
+            city_id,
+            stock,
+        )
     }
 
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy, jak `set_human_treasury`; brak komendy w UI):
     /// ustawia `postep` (aktywna Prace frontu) miasta gracza. Produkcja gracza nie ma jeszcze fazy postepu (D6-17),
-    /// wiec bez tego ustawienia zadna komenda kolejki nie moze zbankowac Pracy. Wartosc musi byc skonczona i >= 0.
+    /// wiec bez tego ustawienia zadna komenda kolejki nie moze zbankowac Pracy. Logika: `player_production`.
     pub fn set_city_production_front_progress_for_scenario(
         &mut self,
         city_id: u64,
         postep: f64,
     ) -> Result<(), PlayableError> {
-        if !postep.is_finite() || postep < 0.0 {
-            return Err(PlayableError::NonFiniteEconomy);
-        }
-        crate::domain::player_production::owned_city_for_scenario(&self.state, city_id)?;
-        let key = CityId::new(city_id);
-        let entry = self.state.city_prod_by_city.entry(key).or_insert_with(|| {
-            crate::domain::city_capture_apply::PlayableCityProduction::from(
-                &crate::domain::production_units::CityProduction::default(),
-            )
-        });
-        entry.postep = postep;
-        Ok(())
+        crate::domain::player_production::set_city_production_front_progress_for_scenario(
+            &mut self.state,
+            city_id,
+            postep,
+        )
     }
 
     /// Ustawia skarbiec gracza ludzkiego (scenariusz startowy/testowy; brak komendy w UI).

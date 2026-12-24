@@ -15,7 +15,7 @@
 //! gracza zbudowanym z danych stanu (zob. [`player_available_items`] i lista luk w raporcie). Klient podaje tylko
 //! rodzaj i id; koszt liczy silnik.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 use crate::data::buildings_tech::parse_buildings;
@@ -36,7 +36,7 @@ use crate::domain::freshwater::FreshwaterCtx;
 use crate::domain::improvement_build::{hex_key, BuildHex, BuildMap};
 use crate::domain::improvements::TerrainType;
 use crate::domain::playable::{
-    PlayableBankedBuildingProgress, PlayableCity, PlayableError, PlayableState,
+    base_type_id, PlayableBankedBuildingProgress, PlayableCity, PlayableError, PlayableState,
 };
 use crate::domain::production_queue::{dequeue, enqueue, promote_to_front, PostepBudynkowUsuniete};
 use crate::domain::production_units::{
@@ -297,7 +297,7 @@ fn player_available_items(state: &PlayableState, city: &PlayableCity) -> Vec<Pro
                 .units
                 .get(&u.id.get())
                 .and_then(|entry| entry.type_id.clone())
-                .unwrap_or_else(|| "Wojownik".to_owned())
+                .unwrap_or_else(|| base_type_id(u.kind).to_owned())
         })
         .collect();
     let alive_refs: Vec<&str> = alive.iter().map(String::as_str).collect();
@@ -553,4 +553,64 @@ pub(crate) fn player_buildable_building_ids(
         .filter(|item| item.kind == ProductionKind::Budynek)
         .map(|item| item.id)
         .collect())
+}
+
+/// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy, jak `set_human_treasury`): zbior zbadanych
+/// technologii gracza ludzkiego (web `ownerResearchedTechs`) w `stores.researched_techs_by_owner`.
+pub(crate) fn set_human_researched_techs_for_scenario(state: &mut PlayableState, techs: &[&str]) {
+    let set: BTreeSet<String> = techs.iter().map(|t| (*t).to_owned()).collect();
+    state
+        .stores
+        .researched_techs_by_owner
+        .insert(HUMAN_OWNER_ID.unsigned_abs(), set);
+}
+
+/// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy): lista zbudowanych budynkow miasta gracza
+/// (web `cityBuilt`, `stores.buildings_by_city`).
+pub(crate) fn set_city_built_buildings_for_scenario(
+    state: &mut PlayableState,
+    city_id: u64,
+    buildings: &[&str],
+) -> Result<(), PlayableError> {
+    owned_city_for_scenario(state, city_id)?;
+    state
+        .stores
+        .buildings_by_city
+        .insert(city_id, buildings.iter().map(|b| (*b).to_owned()).collect());
+    Ok(())
+}
+
+/// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy): zapas surowcow miasta gracza
+/// (`economy.city_stock`). Wartosci musza byc skonczone i >= 0.
+pub(crate) fn set_city_stock_for_scenario(
+    state: &mut PlayableState,
+    city_id: u64,
+    stock: &[(&str, f64)],
+) -> Result<(), PlayableError> {
+    if stock.iter().any(|(_, v)| !v.is_finite() || *v < 0.0) {
+        return Err(PlayableError::NonFiniteEconomy);
+    }
+    owned_city_for_scenario(state, city_id)?;
+    let map = stock.iter().map(|(k, v)| ((*k).to_owned(), *v)).collect();
+    state.economy.city_stock.insert(city_id, map);
+    Ok(())
+}
+
+/// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223 (scenariusz testowy): `postep` aktywnej Pracy frontu miasta gracza.
+/// Wartosc musi byc skonczona i >= 0.
+pub(crate) fn set_city_production_front_progress_for_scenario(
+    state: &mut PlayableState,
+    city_id: u64,
+    postep: f64,
+) -> Result<(), PlayableError> {
+    if !postep.is_finite() || postep < 0.0 {
+        return Err(PlayableError::NonFiniteEconomy);
+    }
+    owned_city_for_scenario(state, city_id)?;
+    let entry = state
+        .city_prod_by_city
+        .entry(CityId::new(city_id))
+        .or_insert_with(|| PlayableCityProduction::from(&CityProduction::default()));
+    entry.postep = postep;
+    Ok(())
 }
