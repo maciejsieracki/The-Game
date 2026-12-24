@@ -835,7 +835,7 @@ fn assert_roundtrip<T: DeserializeOwned + Serialize>(name: &str) {
 }
 
 /// Przypiete liczniki N1/N2 per plik (pomiar P3-15, dowod: P3-15-DATA-ROUNDTRIP.md §4 i §6.3).
-/// Sumy: N1 = 1202 (po REPIN 07d2fbd72: buildings 300, wonders 236), N2 = 120. Literalne `==` Value spelnione dla 22 plikow (N1 = N2 = 0).
+/// Sumy: N1 = 1202 (po REPIN 07d2fbd72: buildings 300, wonders 236), N2 = 122. Literalne `==` Value spelnione dla 22 plikow (N1 = N2 = 0).
 const RT_PINNED_NORMALIZATIONS: &[(&str, usize, usize)] = &[
     ("ai-params.json", 0, 0),
     ("auto-battle-params.json", 0, 0),
