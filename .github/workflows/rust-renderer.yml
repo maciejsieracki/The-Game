@@ -9,6 +9,7 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
       - ".github/scripts/apt-install.sh"
+      - ".github/scripts/playwright-deps.sh"
   push:
     paths:
       - "rust-port/renderer/**"
@@ -17,6 +18,7 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
       - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
       - ".github/scripts/apt-install.sh"
+      - ".github/scripts/playwright-deps.sh"
   workflow_dispatch:
 
 permissions:
@@ -168,7 +170,7 @@ jobs:
       # libegl1 (brings libegl-mesa0 and mesa-libgallium): Chromium draws the
       # high reference with Mesa llvmpipe through ANGLE `gl-egl`
       # (R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223). Neither
-      # mesa-vulkan-drivers nor playwright's --with-deps installs it.
+      # mesa-vulkan-drivers nor Playwright's own package list contains it.
       - name: Install Mesa lavapipe (Vulkan adapter for wgpu) and EGL (llvmpipe for Chromium)
         run: |
           bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends mesa-vulkan-drivers libvulkan1 libegl1
@@ -178,7 +180,8 @@ jobs:
 
       - name: Install Chromium matching the pin playwright-core
         run: |
-          node "$WEB_COMPARE_WORK/gra/node_modules/playwright-core/cli.js" install --with-deps chromium
+          bash "$GITHUB_WORKSPACE/.github/scripts/playwright-deps.sh" "$WEB_COMPARE_WORK/gra/node_modules/playwright-core/cli.js"
+          node "$WEB_COMPARE_WORK/gra/node_modules/playwright-core/cli.js" install chromium
           CHROMIUM_PATH=$(NODE_PATH="$WEB_COMPARE_WORK/gra/node_modules" node -e "console.log(require('playwright-core').chromium.executablePath())")
           test -x "$CHROMIUM_PATH"
           echo "CHROMIUM_PATH=$CHROMIUM_PATH" >> "$GITHUB_ENV"

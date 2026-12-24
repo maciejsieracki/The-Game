@@ -43,6 +43,16 @@
         ["node", "tools/cargo-locked-check.mjs"]
       ]
     },
+    "apt-install-test": {
+      "opis": "Skrypty instalacji pakietow CI na atrapach (actionlint.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "narzedzia": ["shellcheck"],
+      "polecenia": [
+        ["shellcheck", ".github/scripts/apt-install.sh", ".github/scripts/playwright-deps.sh", ".github/scripts/apt-install.test.sh"],
+        ["bash", ".github/scripts/apt-install.test.sh"]
+      ]
+    },
     "msrv-spojnosc": {
       "opis": "Deklaracje rust-version i piny toolchaina zgodne ze wspolna wersja MSRV (msrv.yml)",
       "szybka": true,
@@ -213,6 +223,11 @@
       "bramki": ["cargo-locked"]
     },
     {
+      "opis": "skrypty instalacji pakietow CI (actionlint.yml)",
+      "wzorce": [".github/scripts/apt-install*.sh", ".github/scripts/playwright-deps.sh"],
+      "bramki": ["apt-install-test"]
+    },
+    {
       "opis": "wspolna wersja MSRV (msrv.yml)",
       "wzorce": ["**/Cargo.toml", "tools/msrv-spojnosc*.mjs", ".github/workflows/msrv.yml", ".github/workflows/rust-renderer.yml"],
       "bramki": ["msrv-spojnosc"]
@@ -312,10 +327,10 @@
   },
   "workflowy": {
     "actionlint.yml": {
-      "lokalne": ["actionlint"]
+      "lokalne": ["actionlint", "apt-install-test"]
     },
     "bridge-contract.yml": {
-      "lokalne": ["bridge-contract-engine", "bridge-contract-cjs"],
+      "lokalne": ["bridge-contract-engine", "bridge-contract-cjs", "apt-install-test"],
       "wyjatki": {
         "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; kontrakt mostu uruchamia CI.",
         "sciezki": [".github/workflows/bridge-contract.yml"]
@@ -378,10 +393,10 @@
       }
     },
     "rust-lint.yml": {
-      "lokalne": ["view-model-clippy", "client-clippy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage"]
+      "lokalne": ["view-model-clippy", "client-clippy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
     },
     "rust-renderer.yml": {
-      "lokalne": ["renderer-clippy", "renderer-testy"],
+      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --all-targets --features gpu",
@@ -399,7 +414,7 @@
       "tylkoCI": "Budowa MSI/NSIS na Windows przy pushu na autobot/real24-staging; robi to CI."
     },
     "msrv.yml": {
-      "lokalne": ["msrv-spojnosc"],
+      "lokalne": ["msrv-spojnosc", "apt-install-test"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo check --locked",

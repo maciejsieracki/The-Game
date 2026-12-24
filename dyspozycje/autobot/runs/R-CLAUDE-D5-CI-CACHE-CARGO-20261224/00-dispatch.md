@@ -62,3 +62,12 @@ Nowe kryteria (zastępują K1–K7):
 
 Allowlista: `.github/workflows/*.yml`, `.github/scripts/apt-install*`, raporty. Odstępstwo od zapisu „bez zmian w paths”: dopisana wyłącznie ścieżka skryptu (N3).
 Runda 5 = przepisanie przez dział (rola Operatora) + Evaluator + Final Control. Limit rund się nie zeruje.
+
+## RUNDA 6 (2026-12-24) — dodatkowa, ponad limit 5
+Powód: LIMIT-5-EXCEEDED po Final Control rundy 5. Zgoda właściciela wpisana w sesji D5 (formularz, wariant A); orkiestrator też wybrał A. Zakres WYŁĄCZNIE:
+- P1: krok „Install Chromium” w rust-renderer.yml instaluje pakiety systemowe przez apt-install.sh. Nowy `.github/scripts/playwright-deps.sh` pyta Playwright o brakujące pakiety (`install-deps --dry-run`) i instaluje dokładnie je; nieznany format odpowiedzi czerwieni job. Potem `install chromium` bez `--with-deps`.
+- P2: test sprawdza osobno limit na `update` i na pobieranie; usunięcie któregokolwiek `timeout` czerwieni test.
+Skutek uboczny dołączenia wip: strażnik mapy z poz. 50 wymagał wpisu dla skryptów (bramka apt-install-test w tools/bramki-przed-push.map.json).
+Ustalenie 3 z rundy 5 (czy maszyna ma /etc/apt/apt-mirrors.txt) zamknięte dowodem: przebieg 51492850613, plik istnieje z dwoma serwerami.
+Poza zakresem: ten sam krok w frontend-v2.yml (poz. 52).
+Rolę Operatora wykonał dział; dalej Evaluator i Final Control. Po tej rundzie nie ma kolejnych bez zgody właściciela.

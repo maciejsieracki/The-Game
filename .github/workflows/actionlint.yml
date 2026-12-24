@@ -77,7 +77,7 @@ jobs:
 
       # apt-install.sh is used by several workflows; the test runs on stubs
       # of sudo and apt-get, so it needs no network and takes seconds.
-      - name: Test apt-install.sh
+      - name: Test apt-install.sh and playwright-deps.sh
         run: |
-          shellcheck .github/scripts/apt-install.sh .github/scripts/apt-install.test.sh
+          shellcheck .github/scripts/apt-install.sh .github/scripts/playwright-deps.sh .github/scripts/apt-install.test.sh
           bash .github/scripts/apt-install.test.sh
