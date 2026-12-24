@@ -8,9 +8,10 @@
 //! `p6_d4_relief_seeds_vectors/gen_relief_seeds.mjs` (usage in its header). Serialisation and hashes:
 //! `p6_d4_golden_maps_vectors/golden.rs`, copied to `p6_d4_relief_seeds_vectors/canon.rs`.
 //!
-//! Open (not in this file, BLOCK of R-CLAUDE-D4-RELIEF-SEEDY-20261223 round 1): Malenki/wyspy/
-//! kontynenty 1548 at 80% land, medium density, differs from the web on the CURRENT code in every part
-//! from `terrain` on (deposit sync is not the cause). Vector: `runs/.../wektor-web-malenki-kontynenty-1548-l80.json`.
+//! Malenki/kontynenty/1548 at 80% land, medium density (round 2, previously open): the web `mulberry32`
+//! keeps its state as a JS double, so after 2^53 additions (call 4917759 for this seed) its stream stops
+//! being the exact 32-bit one. `generate.rs` (`WebMulberry32`) reproduces the double state. Vector: the
+//! last case of `web-relief-seeds.json` (runs/.../wektor-web-malenki-kontynenty-1548-l80.json).
 
 #[path = "p6_d4_relief_seeds_vectors/canon.rs"]
 mod canon;
@@ -84,6 +85,8 @@ web_case! {
     p6_d4_relief_sweep_maly_kontynenty_9220_l20_high => "sweep-maly-kontynenty-9220-l20-rhigh",
     p6_d4_relief_sweep_maly_kontynenty_6688_l60_high => "sweep-maly-kontynenty-6688-l60-rhigh",
     p6_d4_relief_sweep_malenki_kontynenty_2096_l60_high => "sweep-malenki-kontynenty-2096-l60-rhigh",
+    // Round 2: the last divergent map of round 1. Divergence came from the web mulberry32 double state (see generate.rs).
+    p6_d4_relief_sweep_malenki_kontynenty_1548_l80_medium => "sweep-malenki-kontynenty-1548-l80-rmedium",
 }
 
 #[test]
@@ -93,7 +96,7 @@ fn p6_d4_relief_seeds_vectors_are_pinned_and_cover_the_reported_seeds() {
         .iter()
         .map(|c| c["name"].as_str().expect("name"))
         .collect();
-    assert_eq!(names.len(), 19, "vector cases");
+    assert_eq!(names.len(), 20, "vector cases");
     for reported in [
         "malenki-wyspy-555001-l40-relief-high",
         "standardowy-wyspy-1-l20",

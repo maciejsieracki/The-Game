@@ -25,9 +25,7 @@
 use std::collections::HashMap;
 
 use crate::data::derived::{mapgen_landmass, mapgen_landsea_fill};
-use crate::domain::map_generator::{
-    GeneratedMap, HexCoord, HexTile, Mulberry32, Terrain, WorldType,
-};
+use crate::domain::map_generator::{GeneratedMap, HexCoord, HexTile, Terrain, WorldType};
 use crate::domain::mapgen::coverage::{
     ensure_deposit_grid_coverage, ensure_forest_grid_coverage, relocate_forest_horses,
     strip_deposits_from_water,
@@ -97,17 +95,45 @@ pub const DEFAULT_HEIGHT: u32 = 28;
 /// generator.ts:154 `seed || 42`.
 const FALLBACK_SEED: u32 = 42;
 
+/// Web `mulberry32(seed)` (gen-helpers.ts, pin 07d2fbd72) with its JS number state.
+///
+/// The web keeps `s` as a double: `s += 0x6d2b79f5` never wraps, so after 2^53 total additions
+/// (about 4.92 million calls for a seed below 2^32; seed 1548 diverges at call 4917759) the low
+/// bits of `s` are rounded and the stream stops being the exact 32-bit mulberry32. Exact `u32`
+/// wrapping arithmetic (`map_generator::Mulberry32`) therefore differs from the web on maps that
+/// consume more than that many `rand()` calls. The state is kept as `f64` to reproduce the web.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct WebMulberry32 {
+    s: f64,
+}
+
+impl WebMulberry32 {
+    fn new(seed: u32) -> Self {
+        Self { s: f64::from(seed) }
+    }
+
+    fn next_f64(&mut self) -> f64 {
+        // 0x6d2b79f5 added to the double state; ECMAScript ToUint32 of it (exact: the double is an integer).
+        self.s += 1_831_565_813.0;
+        let s = self.s.rem_euclid(4_294_967_296.0) as u32;
+        // Math.imul(a, b) is the low 32 bits of the product: wrapping_mul on the same bits.
+        let mut t = (s ^ (s >> 15)).wrapping_mul(s | 1);
+        t ^= t.wrapping_add((t ^ (t >> 7)).wrapping_mul(t | 61));
+        f64::from(t ^ (t >> 14)) / 4_294_967_296.0
+    }
+}
+
 /// The single shared web `rand` (generator.ts:165 `mulberry32(effectiveSeed)`) with a call counter.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GenRng {
-    inner: Mulberry32,
+    inner: WebMulberry32,
     calls: u64,
 }
 
 impl GenRng {
-    pub const fn new(seed: u32) -> Self {
+    pub fn new(seed: u32) -> Self {
         Self {
-            inner: Mulberry32::new(seed),
+            inner: WebMulberry32::new(seed),
             calls: 0,
         }
     }
