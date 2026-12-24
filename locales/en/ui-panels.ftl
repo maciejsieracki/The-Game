@@ -98,6 +98,7 @@ mlo-preparing = Preparing…
 mlo-elapsed-zero = Elapsed: 0:00
 mlo-elapsed = Elapsed: { $time }
 mlo-retry = Try again
+mlo-save-label = “{ $label }”
 
 # src/ui/saveLoadDialog.ts
 sld-units-short = {""} units / {""}
@@ -112,7 +113,7 @@ sld-name-label = Save name
 sld-existing = Existing saves (
 sld-cancel = Cancel
 sld-save = Save
-sld-overwrite-1 = Overwrite the existing save «
+sld-overwrite-1 = Overwrite the existing save “{ $label }”?
 sld-overwrite-2 = Other saves will not change.
 sld-load-title = Load game
 sld-load-hint = Choose a save from the list. Delete the ones you do not need with ✕.

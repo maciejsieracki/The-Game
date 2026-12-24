@@ -371,7 +371,7 @@ k06b-kolejki-sam-budynek-owneta-owneta2 = Sam budynek: ~{ $ownEta } { $ownEta2 }
   }
 k06b-kolejki-brak-pracy = brak Pracy
 k06b-kolejki-brak-pracy-skierowanej-do = Brak Pracy skierowanej do budynków — ustaw suwak „Budynki”
-k06b-kolejki-ustaw-jako-aktualnie-budowane = Ustaw jako aktualnie budowane — zamienia miejscami z „
+k06b-kolejki-ustaw-jako-aktualnie-budowane = Ustaw jako aktualnie budowane — zamienia miejscami z „{ $nazwa }"
 k06b-kolejki-zebrana-praca-nazwa-postep = (zebrana Praca „{ $nazwa }": { $postep }/{ $koszt } — zostanie zachowana i wróci na front,
 k06b-kolejki-gdy-ten-element-ponownie = gdy ten element ponownie stanie się aktualnie budowanym — czy to przez kolejną zamianę, czy przez naturalne dokończenie poprzedzającego elementu)
 k06b-kolejki-przesun-w-gore-kolejki = Przesuń w górę kolejki oczekujących

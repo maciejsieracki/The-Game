@@ -43,7 +43,7 @@ edpl-netto-skarbiec = Netto skarbiec
 edpl-miasto = MIASTO
 edpl-do-skarbca = DO SKARBCA
 edpl-utrzymanie = UTRZYMANIE
-edpl-do-skarbca-2 = „Do skarbca
+edpl-do-skarbca-2 = „Do skarbca"
 edpl-wplyw-miasta-po-suwakach = = wpływ miasta po suwakach (Skarb %). Utrzymanie budynków (złoto) i wojska schodzi ze skarbca imperium. Utrzymanie surowców budynków schodzi z magazynu państwa (1/turę na typ z kosztu budowy). Jednostki na mapie = koszt imperium, nie per miasto w tabeli.
 edpl-skarbiec-imperium = SKARBIEC IMPERIUM
 edpl-wplywy-brutto-wplywy-ture = Wpływy brutto { $wplywy } / turę
@@ -73,8 +73,8 @@ edpl-suma-ok = SUMA OK
 edpl-brak-miast = Brak miast.
 edpl-do-puli = DO PULI
 edpl-do-budynkow = DO BUDYNKÓW
-edpl-do-puli-2 = „Do puli
-edpl-trafia-do-globalnej-puli = trafia do globalnej puli Pracy (górny pasek). „Do budynków
+edpl-do-puli-2 = „Do puli"
+edpl-trafia-do-globalnej-puli = trafia do globalnej puli Pracy (górny pasek). „Do budynków"
 edpl-zasila-kolejke-w-miescie = zasila kolejkę w mieście.
 edpl-ulepszenia-utrzymanie-upkeep-p = Ulepszenia (utrzymanie): −{ $upkeep } { $upkeepNum ->
     [one] Praca/turę
@@ -184,7 +184,7 @@ edpl-swiatynie = Świątynie
 edpl-miasta = Miasta
 edpl-religia = RELIGIA
 edpl-pelne-rozbicie-per-miasto = Pełne rozbicie per miasto — panel miasta, zakładka Religia.
-edpl-efekty-2 = „Efekty
+edpl-efekty-2 = „Efekty"
 edpl-bonusy-religii-panstwa-aktywne = bonusy religii państwa aktywne w mieście, gdzie ona dominuje.
 edpl-brak-miast-zaloz-osiedle = Brak miast — załóż osiedle na mapie.
 edpl-miasta-imperium = Miasta imperium:
@@ -196,13 +196,13 @@ edpl-pieniadz-wplyw-netto-do = PIENIĄDZ = wpływ netto do skarbca po suwakach
 edpl-zywnosc-bilans-lokalny-miasta = ŻYWNOŚĆ = bilans lokalny miasta (produkcja − racje)
 edpl-wzrost-szacowany-wzrostu-ludno = WZROST = szacowany % wzrostu ludności (szczegóły w panelu miasta)
 edpl-surowce-zapotrzebowanie-surowc = SUROWCE = zapotrzebowanie surowcowe budynków wybudowanych W TYM mieście / turę (pełne,
-edpl-bez-klamrowania-do-zapasu = bez klamrowania do zapasu magazynu — patrz „Zobacz szczegóły zużycia
+edpl-bez-klamrowania-do-zapasu = bez klamrowania do zapasu magazynu — patrz „Zobacz szczegóły zużycia"
 edpl-nizej-obywatele = niżej) — obywatele
 edpl-magazyn-centralny-i-wojsko = (magazyn centralny) i wojsko (porusza się po mapie) są civ-wide, bez podziału na miasta;
 edpl-to-popyt-przypisany-do = to POPYT przypisany do miasta — faktyczny drenaż magazynu idzie z puli CAŁEGO imperium
 edpl-surowiec-moze-zejsc-z = (surowiec może zejść z zapasu innego miasta); pełne rozbicie budynki/obywatele/wojsko per
 edpl-surowiec-sekcja-surowce-karta = surowiec: sekcja SUROWCE → karta surowca → „Zobacz szczegóły zużycia".
-edpl-wiersz-suma-srednia = Wiersz „SUMA / ŚREDNIA
+edpl-wiersz-suma-srednia = Wiersz „SUMA / ŚREDNIA"
 edpl-na-dole-suma-dla = na dole — suma dla każdej kolumny, poza
 edpl-wzrost-tam-srednia-z = WZROST (tam średnia z miast, dla których wzrost jest znany).
 edpl-cale-imperium = Całe imperium
@@ -254,7 +254,7 @@ edpl-nie = nie
 edpl-udzial-wzgledem-innych-miast = udział względem innych miast, inaczej niż pasek w sekcji
 edpl-produkcja-nauki-wygaszony-pase = „Produkcja nauki". Wygaszony pasek = kolejka wstrzymana, postęp nie rośnie.
 edpl-procent-dotyczy-wylacznie-pozy = Procent dotyczy WYŁĄCZNIE pozycji na froncie kolejki (postęp Pracy
-edpl-zgromadzony-na-tym-budynku = zgromadzony na tym budynku/jednostce). „W kolejce
+edpl-zgromadzony-na-tym-budynku = zgromadzony na tym budynku/jednostce). „W kolejce"
 edpl-liczba-pozycji-za-frontem = = liczba pozycji ZA frontem — ich
 edpl-ewentualny-wczesniejszy-postep = ewentualny wcześniejszy postęp ten widok nie pokazuje.
 edpl-brak-aktywnej-produkcji-w = Brak aktywnej produkcji w zakresie.
@@ -305,7 +305,7 @@ edpl-zdrowie = Zdrowie
 edpl-budynki-zdrowia = BUDYNKI ZDROWIA
 edpl-cywilizacja = CYWILIZACJA
 edpl-studnia-akwedukt-laznia-public = Studnia · Akwedukt · Łaźnia publiczna. Podnoszą Zadowolenie
-edpl-patrz-budynki = (patrz „Budynki
+edpl-patrz-budynki = (patrz „Budynki"
 edpl-w-rozbiciu-zrodel-nizej = w rozbiciu źródeł niżej) i cap populacji miasta.
 edpl-szczescie-zadowolenie = Szczęście · zadowolenie
 edpl-suma-netto-wszystkie-miasta = Suma netto (wszystkie miasta)
@@ -460,7 +460,7 @@ edpl-suma-po-surowcach-netto = (suma po surowcach; netto po zużyciu obywateli, 
 edpl-zywnosc = Żywność
 edpl-ma-osobny = ma osobny
 edpl-magazyn-centralny = magazyn centralny
-edpl-chip-hud-spichlerz = chip HUD „Spichlerz
+edpl-chip-hud-spichlerz = chip HUD „Spichlerz"
 edpl-panel-spichlerz-centralny = panel Spichlerz centralny.
 edpl-nie-wchodzi-do-wspolnej = Nie wchodzi do wspólnej puli surowców powyżej.
 edpl-handel-szlaki-handlowe = HANDEL — SZLAKI HANDLOWE

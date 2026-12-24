@@ -48,7 +48,7 @@ k08b-title-pokaz-szczegoly-sekcji = Show section details
 k08c-podzial-podzial-pracy = Labour split
 k08c-podzial-podzial-przyrostu-pracy-tego = Split of this city's Labour growth: Buildings { $MIN_PODZIAL_PRAC }–100%,
 k08c-podzial-0-max-procent-puli = 0–{ $MAX_PROCENT_PULI }% — always 100% together. Steps of { $HANDEL_PCT_STEP }%.
-k08c-podzial-ustawienie-inne-niz-globalne = A setting different from the global one turns on “Individual
+k08c-podzial-ustawienie-inne-niz-globalne = A setting different from the global one turns on “Individual”
 k08c-podzial-samo-powrot-do-globalnego = by itself; returning to the global one turns it off.
 k08c-podzial-dopuli-citypanelchipico-ture = (+{ $doPuli } { $cityPanelChipIco }/turn)
 k08c-podzial-budynki = Buildings
@@ -368,7 +368,7 @@ k08e-karty-a-obywatele = Citizens
 k08e-karty-a-epoka = era
 k08e-karty-a-skad-bierze-sie-pula = Where the pool comes from
 k08e-karty-a-max-10-ludnosci-absolutnej = Max ≈ 10% of the city's absolute population (era table).
-k08e-karty-a-regen-max-parametr-balansu = Regen = % of max (balance parameter, see "Replenishment
+k08e-karty-a-regen-max-parametr-balansu = Regen = % of max (balance parameter, see "Replenishment"
 k08e-karty-a-wyzej-modyfikator-regeneracji = above) × the regeneration modifier from the civilization matrix.
 k08e-karty-a-oblezenie-blokuje-odnowe-do = A siege blocks replenishment until the siege is lifted.
 k08e-karty-a-ludnosc-co-to-znaczy = Population — what it means

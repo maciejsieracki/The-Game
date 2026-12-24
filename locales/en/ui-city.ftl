@@ -158,7 +158,7 @@ kcs-obywatele = Citizens
 kcs-epoka = era
 kcs-skad-bierze-sie-pula = Where the pool comes from
 kcs-max-10-ludnosci-absolutnej = Max ≈ 10% of the city's absolute population (era table).
-kcs-regen-max-parametr-balansu = Regen = % of max (balance parameter, see "Replenishment
+kcs-regen-max-parametr-balansu = Regen = % of max (balance parameter, see "Replenishment"
 kcs-wyzej-modyfikator-regeneracji = above) × the regeneration modifier from the civilization matrix.
 kcs-oblezenie-blokuje-odnowe-do = A siege blocks replenishment until the siege is lifted.
 kcs-podzial-daninalblgen-szczegoly = { $daninaLblGen } split — details

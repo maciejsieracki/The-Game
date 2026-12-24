@@ -98,6 +98,7 @@ mlo-preparing = Przygotowanie…
 mlo-elapsed-zero = Upłynęło: 0:00
 mlo-elapsed = Upłynęło: { $time }
 mlo-retry = Spróbuj ponownie
+mlo-save-label = «{ $label }»
 
 # src/ui/saveLoadDialog.ts
 sld-units-short = {""} j. / {""}
@@ -112,7 +113,7 @@ sld-name-label = Nazwa zapisu
 sld-existing = Istniejące sejwy (
 sld-cancel = Anuluj
 sld-save = Zapisz
-sld-overwrite-1 = Nadpisać istniejący zapis «
+sld-overwrite-1 = Nadpisać istniejący zapis «{ $label }»?
 sld-overwrite-2 = Inne sejwy pozostaną bez zmian.
 sld-load-title = Wczytaj grę
 sld-load-hint = Wybierz sejw z listy. Usuń niepotrzebne przyciskiem ✕.
