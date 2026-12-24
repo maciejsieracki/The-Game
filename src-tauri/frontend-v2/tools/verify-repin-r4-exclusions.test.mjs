@@ -48,7 +48,7 @@ test('stan bieżący: 12 plików DECYZJA-4 + 21 plików D5-33, zero błędów z 
   // runda 5 (ODMIANA-RESZTA, zarzut FC W3): +4 linie komentarza w empireDetailPanel.ts (`?? 0` zamiast martwego `?? Number.NaN`) → 955.
   // D5-33: +1256 linii klas dla 21 plików bez wpisu w manifeście (suma 955 + 1256).
   // D5-29 I18N-CUDZYSLOWY-SRC: +2 linie klasy tekst_i18n w buildModeHud.ts i +2 w diplomacyNegotiationModal.ts → 2215.
-  // R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: +81 lines of classes tekst_i18n/komentarze (text composition in 9 files, comments in diplomacyAcceptanceBalance) -> 2296. R-CLAUDE-D5-I18N-EN-PRZEGLAD-2-20261224: +2 linie tekst_i18n (licznik budynków w empireDetailPanel.ts) -> 2298.
+  // R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: +81 lines of classes tekst_i18n/komentarze (text composition in 9 files, comments in diplomacyAcceptanceBalance) -> 2296. R-CLAUDE-D5-I18N-EN-PRZEGLAD-2-20261224: +2 tekst_i18n lines (building count word in empireDetailPanel.ts) -> 2298.
   assert.equal(r.wyl, 2298);
 });
 

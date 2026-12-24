@@ -11,3 +11,5 @@
 # The list is read at the head revision of the check. Lines starting with # are comments.
 # Use it for data that is Polish by design (game names, expected UI strings in tests),
 # not for code or comments: those are translated to English.
+src-tauri/frontend-v2/src/ui/empireDetailPanel.ts	? `<span style="font-size:11px;color:#e07a7a;font-weight:600">${utrzB} ${valueLabel(utrzB === 1 ? 'budynek' : (utrzB % 10 >= 2 && utrzB % 10 <= 4 && (utrzB % 100 < 12 || utrzB % 100 > 14)) ? 'budynki' : 'budynków')}</span>` : '';	licznik budynków: klucz wartości valueLabel (pl z pinu, en w KEYS)
+src-tauri/frontend-v2/src/ui/i18nValues.ts	'budynków': 'val-building-many',	klucz KEYS dla valueLabel: polska forma liczebnika (pin)
