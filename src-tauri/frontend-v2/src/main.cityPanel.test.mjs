@@ -12,6 +12,7 @@ import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
 import { CITY_WITH_UNITS, EMPTY_CITY, KEYS, MARCHES, panelValues, UI_PARAMS } from './cityPanel.fixture.mjs';
+import { NOBODY_KNOWN } from './diploList.fixture.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
 const out = mkdtempSync(join(tmpdir(), 'main-city-panel-'));
@@ -91,6 +92,7 @@ function engineCommand({ requestId, contractVersion, command }) {
   else if (command.kind === 'clear_selection') rust.game.state.selectedUnitId = null;
   else if (command.kind === 'get_city_panel') extra.cityPanel = panelOf(command.city_id);
   else if (command.kind === 'start_siege_storm') assert.deepEqual(command, CITY_ATTACK.command);
+  else if (command.kind === 'get_diplo_list') extra.diploList = NOBODY_KNOWN;
   else assert.equal(command.kind, 'get_state');
   return {
     contractVersion, requestId, sessionGeneration: rust.generation,
@@ -411,8 +413,8 @@ test('a new state repaints the panel in place: same tab, same scroll, one read',
   $('.civ-w4-tab-body--scroll').scrollTop = 40;
   tabs()[5].focus();
   for (const [name, change, reads] of [
-    ['an order in the 3D window', stateChanged, ['get_state', 'render_session', 'get_city_panel']],
-    ['the end of the turn', () => press('n', 'KeyN'), ['get_state', 'advance_turn', 'render_session', 'get_city_panel']],
+    ['an order in the 3D window', stateChanged, ['get_state', 'render_session', 'get_city_panel', 'get_diplo_list']],
+    ['the end of the turn', () => press('n', 'KeyN'), ['get_state', 'advance_turn', 'render_session', 'get_diplo_list', 'get_city_panel']],
   ]) {
     rust.game.state.cities[0].population += 3;
     assert.deepEqual((await effect(change)).calls, reads, name);
@@ -458,7 +460,7 @@ test('a march under the panel: one read of the city when the figure arrives, wit
     const { calls } = await effect(() => {
       for (const event of events) emit('map3d://state-changed', { ...event, sessionGeneration: rust.generation });
     });
-    assert.deepEqual(calls, [...events.flatMap(() => ['get_state', 'render_session']), 'get_city_panel'], name);
+    assert.deepEqual(calls, [...events.flatMap(() => ['get_state', 'render_session']), 'get_city_panel', 'get_diplo_list'], name);
     assert.equal(frame(), node, name);
     assert.deepEqual(source('engine:frame.units'), [String(count(after))], `${name}: arrived`);
     tabs().find((tab) => { tab.click(); return source('engine:garrisonCount').length > 0; });
