@@ -41,7 +41,8 @@ concurrency:
 # The common port MSRV is 1.88 (tools/msrv-spojnosc.mjs, COMMON_MSRV). Every job
 # below installs exactly that toolchain and runs `cargo check --locked`, so a
 # newer std API or a dependency that needs a newer rustc fails here instead of
-# on stable only. The renderer MSRV job (gpu tests) lives in rust-renderer.yml.
+# only on the CI Rust version (CI_RUST_VERSION). The renderer MSRV job (gpu tests)
+# lives in rust-renderer.yml.
 # Timeouts: local builds on Rust 1.88.0 (shared 4 cores) took about 3-4 min for
 # src-tauri (default and gpu3d, cold toolchain cache) and about 1 min for the
 # libraries; the limits leave a wide margin for slower CI runners.
@@ -88,7 +89,7 @@ jobs:
 
       # bridge.rs is compiled into this test target via #[path]; it is the
       # MSRV-sensitive file (allocate_session_generation). Other test targets are
-      # verified on stable by rust-engine.yml.
+      # verified on the CI Rust version by rust-engine.yml.
       # Deliberately outside this gate (decision D3): `--all-targets` on 1.88 fails
       # with E0716 in tests/p6_forced_war_g2.rs:151. The gate covers the library
       # code and bridge_contract only; that test file is not MSRV-checked.
