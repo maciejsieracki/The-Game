@@ -1,0 +1,35 @@
+plik	klucz	ocena	EN_przed	EN_po	uwaga
+battle-panels.ftl	bpan-storm-points	błąd terminu	Assault points	Storm points	szturm = Storm (12 trafień wobec 4 Assault)
+battle-panels.ftl	bpan-breach-hint	błąd terminu	An assault through the breach ignores the wall bonus.	A storm through the breach ignores the wall bonus.	spójność z city-attack.ftl
+ui-cards2.ftl	smpl-milicja-przy-szturmie	błąd terminu	Militia during assault:	Militia during storm:
+ui-cards2.ftl	smpl-szturm	błąd terminu	Assault	Storm
+ui-city2.ftl	k06b-garnizon-garnizon-count-jedn-w	błąd odmiany	Garrison — { $count } units in the city — click to see the list	Garrison — units in the city: { $count } — click to see the list	"1 units"; zmienne bez zmian
+ui-city2.ftl	k06b-garnizon-garnizon-count-jedn-w-2	błąd odmiany	Garrison — { $count } units in the city · click to see the list	Garrison — units in the city: { $count } · click to see the list	"1 units"
+ui-city2.ftl	k06b-garnizon-klik-ppm-przypisuje-pracownika	sens	Click +👤 / right-click −👤 assigns a worker on a hex.	Click +👤 / right-click −👤 assigns a worker to a hex.
+newgame.ftl	ng-epoch-civ-count	błąd odmiany	{ $count } civs	{ $count } civ(s)	"1 civs"; PL „cyw.” bez zmian
+ui-panels.ftl	pow-col-work	zły termin	Work	Labour	PL „Praca” = Labour (111 trafień)
+ui-cards.ftl	ttvw-brak-przychodu-nauki	zły termin	(no Research income)	(no Science income)	PL „przychodu Nauki”
+ui-cards.ftl	ttvw-w-trakcie-pierscien-postepu	zły termin	... like the Research chip in the HUD	... like the Science chip in the HUD	PL „chip Nauki”
+ui-empire.ftl	edpl-bank-nauki-imperium	zły termin	imperial research bank:	imperial science bank:	PL „bank nauki imperium”
+ui-cards.ftl	hctp-zywnosc-praca-podatek-ekonomia	zły termin	(Lumber mill, Quarry…)	(Sawmill, Quarry…)	Tartak = Sawmill (common.ftl)
+ui-cards.ftl	spr-pn	skrót PL w EN	PN	SP	PN = Punkty Nauki; EN od ui-empire „SP” (edpl-pn)
+ui-cards.ftl	spr-koszt-nauki-activeowner-pn	skrót PL w EN	Research cost: { $activeOwner } PN	Research cost: { $activeOwner } SP
+ui-cards.ftl	ttvw-pn	skrót PL w EN	PN	SP
+ui-cards.ftl	ttvw-przy-rate-pn-ture	skrót PL w EN	at { $rate } PN/turn	at { $rate } SP/turn
+ui-cards.ftl	ttvw-kosztcelu-pn	skrót PL w EN	/ { $kosztCelu } PN	/ { $kosztCelu } SP
+ui-cards.ftl	ttvw-baza-koszt-pn	skrót PL w EN	base { $koszt } PN	base { $koszt } SP
+ui-cards.ftl	ttvw-rate-tur-przy-rate2	skrót PL w EN	... at { $rate2 } PN/turn	... at { $rate2 } SP/turn
+ui-cards.ftl	ttvw-pula-pn-zostaje-w	skrót PL w EN	The PN pool stays in the bank — start researching:	The SP pool stays in the bank — start researching:
+ui-empire.ftl	edpl-pn-2	skrót PL w EN	PN	SP
+ui-misc3.ftl	shhd-pn	skrót PL w EN	PN	SP	shhd-pn-t już „SP/t”
+ui-diplomacy.ftl	dae-na-stole-przyjmij-w	skrót PL w EN	on the table — Accept in PN	on the table — Accept in SP
+ui-cards.ftl	spr-epoka-2	zły termin	Age:	Era:	Epoka: Era 20 wobec Age 12; Stone/Bronze/Iron Age zostają (nazwy epok)
+ui-cards.ftl	ttvw-epoka	zły termin	Age	Era
+ui-hud.ftl	hd-epoka	zły termin	Age:	Era:
+ui-panels2.ftl	tdne-epoka	zły termin	Age	Era
+ui-empire.ftl	edpl-handel-handel	P3 / odmiana	+{ $handel } trade	+{ $handel } from trade	PL „+{ $handel } handel” ZOSTAJE (pin web 07d2fbd72); deviation opisany w raporcie
+src/ui/empireDetailPanel.ts	(linia 1191, funkcja kosztySub)	P3 / odmiana	1 budynki (klucz edpl-budynki)	valueLabel: budynek / budynki / budynków wg liczby	PL odmiana zamierzona; web ma „budynki”; ui3c 4 różnice (patrz raport)
+src/rendering/visibleMapSvg.ts	aria-label	P3	polski literał „Mapa …, generacja sesji …”	ariaLabel z meta (main.ts: t('session-map-aria'))
+ui-notices.ftl	cac-garrison-units	OTWARTE (kod)	{""} units	nie zmieniono	"Garnizon: 1 units" — tekst składany w src/ui/cityAttackChoice.ts:183; poza zakresem locales
+locales/pl/ui-cards.ftl	spr-nie-udalo-sie-odswiezyc	OTWARTE (PL, poza P3)	(PL bez polskich znaków)	nie zmieniono	PL „Nie udalo sie odswiezyc” — zmiana PL poza zakresem P3
+locales/pl/newgame.ftl	ng-epoch-zelazo-flavor	OTWARTE (PL, poza P3)	(PL „potezne”)	nie zmieniono	PL „potężne” — zmiana PL poza zakresem P3
