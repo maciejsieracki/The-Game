@@ -7,12 +7,16 @@ name: Rust engine (Linux + Windows parity)
       - "rust-port/i18n/**"
       - ".github/workflows/rust-engine.yml"
       - "tools/rust-testy-po-lint*.mjs"
+      - ".github/scripts/web-pins.sh"
+      - ".github/scripts/web-pins.tsv"
   push:
     paths:
       - "rust-port/engine/**"
       - "rust-port/i18n/**"
       - ".github/workflows/rust-engine.yml"
       - "tools/rust-testy-po-lint*.mjs"
+      - ".github/scripts/web-pins.sh"
+      - ".github/scripts/web-pins.tsv"
   workflow_dispatch:
 
 permissions:
@@ -60,9 +64,7 @@ jobs:
       - name: Fetch web pin object
         shell: bash
         working-directory: .
-        run: |
-          git fetch --no-tags --depth=1 origin 07d2fbd72f758705f8e1d59cc4968027ffbafe75
-          git cat-file -e 07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/battle/battleScene.ts
+        run: bash .github/scripts/web-pins.sh fetch rust-engine
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust
@@ -178,9 +180,7 @@ jobs:
       - name: Fetch web pin object
         shell: bash
         working-directory: .
-        run: |
-          git fetch --no-tags --depth=1 origin 07d2fbd72f758705f8e1d59cc4968027ffbafe75
-          git cat-file -e 07d2fbd72f758705f8e1d59cc4968027ffbafe75:gra/src/battle/battleScene.ts
+        run: bash .github/scripts/web-pins.sh fetch rust-engine
 
       - name: Install Rust 1.100.1 with quality tools
         id: rust

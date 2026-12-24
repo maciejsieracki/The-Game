@@ -37,7 +37,7 @@ test('EN: class b (epoch, hex) shows translations', () => {
   const en = dump('en');
   const wizard = texts(en, 'runWizard');
   const hex = texts(en, 'runHex');
-  assert.ok(wizard.includes('Stone Age — civilizations available: 15'), 'epoka startowa przetłumaczona (EPOCH_TEXT_KEYS)');
+  assert.ok(wizard.includes('Stone Age — civilisations available: 15'), 'starting epoch translated (EPOCH_TEXT_KEYS)');
   assert.ok(hex.includes('Farm'), 'nazwa ulepszenia heksa przetłumaczona (named tile-improvement)');
   assert.ok(hex.some((t) => t === '+1 Wood/turn'), 'zasób heksa przetłumaczony (named tile-resource-drewno)');
 });
@@ -48,7 +48,7 @@ test('EN: class d (civilizations from civs.json) shows no Polish names, styles o
   for (const name of ['Greeks', 'Romans', 'Harappa']) assert.ok(wizard.includes(name), `nazwa EN „${name}”`);
   assert.ok(wizard.includes('Style: offensive infantry + engineering'), 'styl cywilizacji EN');
   assert.ok(wizard.includes('Legion (Legionary)'), 'jednostka specjalna EN');
-  assert.ok(wizard.includes('aria-label: Normal civilization parameters: Greeks'), 'profil macierzy: nazwa EN');
+  assert.ok(wizard.includes('aria-label: Normal civilisation parameters: Greeks'), 'profil macierzy: nazwa EN');
   for (const pl of ['Grecy', 'Rzymianie', 'Słowianie']) {
     assert.ok(!wizard.some((t) => t.includes(pl)), `w EN nie ma polskiej nazwy „${pl}”`);
   }
