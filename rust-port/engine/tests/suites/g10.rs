@@ -7,20 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_repin_wojna_c_move_range.rs"]
-mod p6_repin_wojna_c_move_range;
-#[path = "../p6_repin_wojna_c_war_brake.rs"]
-mod p6_repin_wojna_c_war_brake;
-#[path = "../p6_repin_wojna_d_engage.rs"]
-mod p6_repin_wojna_d_engage;
-#[path = "../p6_repin_wojna_d_vectors.rs"]
-mod p6_repin_wojna_d_vectors;
-#[path = "../p6_sesja_ai_a.rs"]
-mod p6_sesja_ai_a;
-#[path = "../p6_sesja_ai_b.rs"]
-mod p6_sesja_ai_b;
-#[path = "../p6_sesja_ai_c_players.rs"]
-mod p6_sesja_ai_c_players;
 #[path = "../p6_siege_capital_plunder.rs"]
 mod p6_siege_capital_plunder;
 #[path = "../p6_siege_capture_events.rs"]
@@ -105,3 +91,19 @@ mod p6_siege_wylom_tower;
 mod p6_stan_ulepszenia;
 #[path = "../p6_stan_ulepszenia_border.rs"]
 mod p6_stan_ulepszenia_border;
+#[path = "../p6_stan_ulepszenia_territory.rs"]
+mod p6_stan_ulepszenia_territory;
+#[path = "../p6_state_src.rs"]
+mod p6_state_src;
+#[path = "../p6_szturm_odznaczenie.rs"]
+mod p6_szturm_odznaczenie;
+#[path = "../p6_tickdiplo.rs"]
+mod p6_tickdiplo;
+#[path = "../p6_tower_target.rs"]
+mod p6_tower_target;
+#[path = "../p6_tower_target_wiring.rs"]
+mod p6_tower_target_wiring;
+#[path = "../p6_trade_pin.rs"]
+mod p6_trade_pin;
+#[path = "../p6_tura_ai_a.rs"]
+mod p6_tura_ai_a;

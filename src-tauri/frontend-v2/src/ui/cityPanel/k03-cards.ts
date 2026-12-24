@@ -313,7 +313,7 @@ export function buildTopBarRekruciDetailCardK(mp: {
 
   appendDetailAlgo(card, tx('kcs-skad-bierze-sie-pula'), [
     tx('kcs-max-10-ludnosci-absolutnej'),
-    /*q'*/`${tx('kcs-regen-max-parametr-balansu')} ${tx('kcs-wyzej-modyfikator-regeneracji')}`,
+    /*q'*/`${tx('kcs-regen-max-parametr-balansu')}`,
     tx('kcs-oblezenie-blokuje-odnowe-do'),
   ]);
   return card;
@@ -466,7 +466,7 @@ export function buildHandelDetailCardK(view: CityView | null, input: HandelDetai
     aktywneTrasyCount > 0
       ? `${tx('kcs-trasy-handlowe-z-budynkiem', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount), aktywneTrasyCounNum: aktywneTrasyCount })}`
       : tx('kcs-bez-aktywnych-tras-handlowych'),
-    `${tx('kcs-odejmij-korupcje-dzis-staly', { HANDEL_KORUPCJA_: String(HANDEL_KORUPCJA_PCT_PLACEHOLDER) })}; ${tx('kcs-docelowo-dystans-miasta-cap')}`,
+    `${tx('kcs-odejmij-korupcje-dzis-staly', { HANDEL_KORUPCJA_: String(HANDEL_KORUPCJA_PCT_PLACEHOLDER) })}`,
     `${tx('kcs-jesli-bramka-mennica-waluta', { mennicaMnoznikTx: String(mennicaMnoznikTxt) })}`,
     `${tx('kcs-podziel-handelnetto-suwakami-s', { HANDEL_ZAMOZNOSC: String(valueLabel(HANDEL_ZAMOZNOSC_LABEL)) })}`,
     mennicaAktywna

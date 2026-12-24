@@ -312,6 +312,12 @@ fn create_and_spawn<R: Runtime>(
         }
     };
     let app = window.app_handle().clone();
+    let battle_app = app.clone();
+    let battle_to_main = Box::new(move |open: bool| {
+        if let Err(e) = battle_app.emit_to(UI_WINDOW_LABEL, window_keys::BATTLE_EVENT, open) {
+            log::warn!("gpu3d: battle signal for {UI_WINDOW_LABEL}: {e}");
+        }
+    });
     let to_main = Box::new(move |event: state_event::MainEvent| {
         if let state_event::MainEvent::BattlePanels(siege) = event {
             let panels = siege.map(|siege| battle_panels::for_page(&siege));
@@ -341,6 +347,7 @@ fn create_and_spawn<R: Runtime>(
         stats: Arc::clone(stats),
         autopilot,
         to_main,
+        battle_to_main,
         on_done,
     })
     .map_err(|e| (None, format!("render thread: {e}")))
