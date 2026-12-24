@@ -114,8 +114,8 @@ function tsFiles(dir) {
 
 const SELECTORS = numSelectorsOf(loadMessages('pl'));
 
-test('K2: 53 klucze z selektorem liczby w locales/pl (lista wyprowadzona z pliku, nie wpisana ręcznie; 55 minus dwa gainslots przywrócone do bazy, W2)', () => {
-  assert.equal(SELECTORS.size, 53);
+test('K2: 55 klucze z selektorem liczby w locales/pl (lista wyprowadzona z pliku, nie wpisana ręcznie; 55 pozycji listy minus dwa gainslots przywrócone do bazy, W2, plus 2 klucze premii, zarzut 1 obrony r5)', () => {
+  assert.equal(SELECTORS.size, 55);
 });
 
 test('K2: każde wywołanie klucza z selektorem liczby w src/ podaje <nazwa>Num jako liczbę, nie napis', () => {
@@ -129,7 +129,7 @@ test('K2: każde wywołanie klucza z selektorem liczby w src/ podaje <nazwa>Num 
     checked += r.checked;
   }
   assert.deepEqual(out, [], out.join('\n'));
-  assert.ok(checked >= 53, `sprawdzono wywołań: ${checked}`);
+  assert.ok(checked >= 55, `sprawdzono wywołań: ${checked}`);
   const missing = [...SELECTORS.keys()].filter((k) => !seen.has(k));
   assert.deepEqual(missing, [], `klucze bez żadnego wywołania w src/: ${missing.join(', ')}`);
 });

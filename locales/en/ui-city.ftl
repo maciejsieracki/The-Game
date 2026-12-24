@@ -178,7 +178,10 @@ kcs-netto-split-suwakow = ~{ $netto } → slider split
 kcs-planowane-zmiany = Planned changes
 kcs-dystans-wspolczynnikdyst-miast = distance×{ $wspolczynnikDyst } + cities×{ $wspolczynnikMias }, cap { $cap }%
 kcs-premia-za-trasy-handlowe = Trade route bonus
-kcs-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } Trade ({ $aktywneTrasyCoun } with a building) — already in gross above
+kcs-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } { $premiaTrasHandloNum ->
+    [one] Trade
+   *[other] Trade
+  } ({ $aktywneTrasyCoun } with a building) — already in gross above
 kcs-brak-tras-z-budynkiem = no routes with a trade building
 kcs-aktualny-podzial = Current split
 kcs-skarb = Treas.

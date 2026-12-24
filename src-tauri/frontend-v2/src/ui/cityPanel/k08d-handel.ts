@@ -140,7 +140,7 @@ export function buildHandelDetailCard(
     g0,
     t('k08d-handel-premia-za-trasy-handlowe'),
     aktywneTrasyCount > 0
-      ? `${t('k08d-handel-premiatrashandlo-handlu-aktywn', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
+      ? `${t('k08d-handel-premiatrashandlo-handlu-aktywn', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), premiaTrasHandloNum: Math.round(premiaTrasHandlowych), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
       : t('k08d-handel-brak-tras-z-budynkiem'),
   );
 

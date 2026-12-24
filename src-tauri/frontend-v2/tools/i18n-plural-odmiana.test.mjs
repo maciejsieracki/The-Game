@@ -342,11 +342,31 @@ const ROWS = [
     pl: ['Pracy → 0 Podatku', 'Pracy → 1 Podatek', 'Pracy → 2 Podatku', 'Pracy → 5 Podatku', 'Pracy → 12 Podatku', 'Pracy → 21 Podatku',
       'Pracy → 22 Podatku', 'Pracy → 25 Podatku', 'Pracy → 1.5 Podatku'],
     en: ['Labour → 1 Tax', 'Labour → 2 Tax'] },
+  { key: 'kcs-premiatrashandlo-handlu-aktywn', args: (n) => ({ premiaTrasHandlo: d(n), premiaTrasHandloNum: n, aktywneTrasyCoun: '2' }), fraction: false,
+    pl: ['+0 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+1 Handel (2 z budynkiem) — już w brutto powyżej',
+      '+2 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+5 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+12 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+21 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+22 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+25 Handlu (2 z budynkiem) — już w brutto powyżej'],
+    en: ['+1 Trade (2 with a building) — already in gross above', '+2 Trade (2 with a building) — already in gross above'] },
+  { key: 'k08d-handel-premiatrashandlo-handlu-aktywn', args: (n) => ({ premiaTrasHandlo: d(n), premiaTrasHandloNum: n, aktywneTrasyCoun: '2' }), fraction: false,
+    pl: ['+0 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+1 Handel (2 z budynkiem) — już w brutto powyżej',
+      '+2 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+5 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+12 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+21 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+22 Handlu (2 z budynkiem) — już w brutto powyżej',
+      '+25 Handlu (2 z budynkiem) — już w brutto powyżej'],
+    en: ['+1 Trade (2 with a building) — already in gross above', '+2 Trade (2 with a building) — already in gross above'] },
 ];
 
-test('K1: 53 klucze, pl: 0, 1, 2, 5, 12, 21, 22, 25 i ułamek 1.5 (tam, gdzie wywołanie go dopuszcza) daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/pl)', () => {
-  assert.equal(ROWS.length, 53, 'lista ma 53 pozycje (55 minus dwa klucze gainslots przywrócone do bazy, W2)');
-  assert.equal(new Set(ROWS.map((r) => r.key)).size, 53, 'klucze są różne');
+test('K1: 55 klucze (53 pozycje listy + 2 klucze premii, zarzut 1 obrony r5), pl: 0, 1, 2, 5, 12, 21, 22, 25 i ułamek 1.5 (tam, gdzie wywołanie go dopuszcza) daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/pl)', () => {
+  assert.equal(ROWS.length, 55, 'lista ma 53 pozycje (55 minus dwa klucze gainslots przywrócone do bazy, W2) i 2 klucze premii (poza listą)');
+  assert.equal(new Set(ROWS.map((r) => r.key)).size, 55, 'klucze są różne');
   for (const row of ROWS) {
     const samples = row.fraction === false ? PL_SAMPLES.slice(0, -1) : PL_SAMPLES;
     assert.equal(row.pl.length, samples.length, `${row.key}: liczba wierszy pl`);
@@ -356,7 +376,7 @@ test('K1: 53 klucze, pl: 0, 1, 2, 5, 12, 21, 22, 25 i ułamek 1.5 (tam, gdzie wy
   }
 });
 
-test('K4: 53 klucze, en: 1 i 2 daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/en)', () => {
+test('K4: 55 klucze, en: 1 i 2 daje oczekiwany pełny tekst (prawdziwy @fluent/bundle, locales/en)', () => {
   for (const row of ROWS) {
     assert.equal(row.en.length, 2, `${row.key}: dwa wiersze en`);
     [1, 2].forEach((n, i) => {

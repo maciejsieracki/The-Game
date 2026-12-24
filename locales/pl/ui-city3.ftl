@@ -131,7 +131,12 @@ k08d-handel-netto-split-suwakow = ~{ $netto } → split suwaków
 k08d-handel-planowane-zmiany = Planowane zmiany
 k08d-handel-dystans-korupcjawspolczy-miast = dystans×{ $korupcjaWspolczy } + miasta×{ $korupcjaWspolczy2 }, cap { $korupcjaCap }%
 k08d-handel-premia-za-trasy-handlowe = Premia za trasy handlowe
-k08d-handel-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } Handlu ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej
+k08d-handel-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } { $premiaTrasHandloNum ->
+    [one] Handel
+    [few] Handlu
+    [many] Handlu
+   *[other] Handlu
+  } ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej
 k08d-handel-brak-tras-z-budynkiem = brak tras z budynkiem handlowym
 k08d-handel-aktualny-podzial = Aktualny podział
 k08d-handel-skarb = Skarb

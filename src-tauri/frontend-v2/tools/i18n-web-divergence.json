@@ -768,6 +768,34 @@
         "Podatku"
       ],
       "reason": "Odmiana liczebnika (selektory { $taxNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „Podatku”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "kcs-premiatrashandlo-handlu-aktywn",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "premiaTrasHandloNum"
+      ],
+      "value": "+{ $premiaTrasHandlo } { $premiaTrasHandloNum -> [one] Handel [few] Handlu [many] Handlu *[other] Handlu } ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej",
+      "webValue": "+{ $premiaTrasHandlo } Handlu ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej",
+      "changedWords": [
+        "Handlu"
+      ],
+      "reason": "Odmiana rzeczownika masowego (selektor { $premiaTrasHandloNum }; kategorie pl one/few/many/other): dla 1 mianownik „Handel”, dla pozostałych liczb dopełniacz „Handlu”. Web pokazuje „Handlu” niezależnie od liczby. Zmienione jest wyłącznie słowo „Handlu”/„Handel”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k08d-handel-premiatrashandlo-handlu-aktywn",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "premiaTrasHandloNum"
+      ],
+      "value": "+{ $premiaTrasHandlo } { $premiaTrasHandloNum -> [one] Handel [few] Handlu [many] Handlu *[other] Handlu } ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej",
+      "webValue": "+{ $premiaTrasHandlo } Handlu ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej",
+      "changedWords": [
+        "Handlu"
+      ],
+      "reason": "Odmiana rzeczownika masowego (selektor { $premiaTrasHandloNum }; kategorie pl one/few/many/other): dla 1 mianownik „Handel”, dla pozostałych liczb dopełniacz „Handlu”. Web pokazuje „Handlu” niezależnie od liczby. Zmienione jest wyłącznie słowo „Handlu”/„Handel”; reszta zdania i napis liczby bez zmian."
     }
   ]
 }

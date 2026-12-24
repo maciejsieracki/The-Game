@@ -178,7 +178,12 @@ kcs-netto-split-suwakow = ~{ $netto } → split suwaków
 kcs-planowane-zmiany = Planowane zmiany
 kcs-dystans-wspolczynnikdyst-miast = dystans×{ $wspolczynnikDyst } + miasta×{ $wspolczynnikMias }, cap { $cap }%
 kcs-premia-za-trasy-handlowe = Premia za trasy handlowe
-kcs-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } Handlu ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej
+kcs-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } { $premiaTrasHandloNum ->
+    [one] Handel
+    [few] Handlu
+    [many] Handlu
+   *[other] Handlu
+  } ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej
 kcs-brak-tras-z-budynkiem = brak tras z budynkiem handlowym
 kcs-aktualny-podzial = Aktualny podział
 kcs-skarb = Skarb

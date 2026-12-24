@@ -432,7 +432,7 @@ export function buildHandelDetailCardK(view: CityView | null, input: HandelDetai
     g0,
     tx('kcs-premia-za-trasy-handlowe'),
     aktywneTrasyCount > 0
-      ? `${tx('kcs-premiatrashandlo-handlu-aktywn', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
+      ? `${tx('kcs-premiatrashandlo-handlu-aktywn', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), premiaTrasHandloNum: Math.round(premiaTrasHandlowych), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
       : tx('kcs-brak-tras-z-budynkiem'),
   );
 

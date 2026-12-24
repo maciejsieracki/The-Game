@@ -131,7 +131,10 @@ k08d-handel-netto-split-suwakow = ~{ $netto } → slider split
 k08d-handel-planowane-zmiany = Planned changes
 k08d-handel-dystans-korupcjawspolczy-miast = distance×{ $korupcjaWspolczy } + cities×{ $korupcjaWspolczy2 }, cap { $korupcjaCap }%
 k08d-handel-premia-za-trasy-handlowe = Trade route bonus
-k08d-handel-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } Trade ({ $aktywneTrasyCoun } with a building) — already in gross above
+k08d-handel-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } { $premiaTrasHandloNum ->
+    [one] Trade
+   *[other] Trade
+  } ({ $aktywneTrasyCoun } with a building) — already in gross above
 k08d-handel-brak-tras-z-budynkiem = no routes with a trade building
 k08d-handel-aktualny-podzial = Current split
 k08d-handel-skarb = Treas.
