@@ -93,7 +93,7 @@
       "polecenia": [["npm", "run", "typecheck"]]
     },
     "frontend-ci-sciezki-testy": {
-      "opis": "Strażnik paths frontend-v2.yml: odczyty plików spoza src-tauri/frontend-v2 w krokach workflow są w paths (bez npm ci)",
+      "opis": "Strażnik paths frontend-v2.yml: zgodność paths push i pull_request, testy strażnika i jego probe (bez npm ci)",
       "szybka": true,
       "katalog": "src-tauri/frontend-v2",
       "polecenia": [["node", "--test", "tools/check-frontend-ci-paths.test.mjs"]]
@@ -277,11 +277,11 @@
       "bramki": ["bridge-contract-cjs"]
     },
     {
-      "opis": "frontend-v2.yml: kazda sciezka z paths workflow (src-tauri/frontend-v2, pliki spoza niego czytane przez kroki: testy, check, harnessy, gra/ jako pin) oraz sam workflow; bramka strazaca paths to frontend-ci-sciezki-testy (tools/check-frontend-ci-paths.test.mjs: odczyty statyczne i dynamiczne)",
+      "opis": "frontend-v2.yml: kazda sciezka z paths workflow (src-tauri/frontend-v2 oraz pliki spoza niego czytane przez kroki node: gra/data, gpu3d, locales, rust-port/engine/data, dyspozycje, .github/workflows) oraz sam workflow; bramka strazaca paths to frontend-ci-sciezki-testy",
       "wzorce": [
         "src-tauri/frontend-v2/**",
         "gra/**",
-        "src-tauri/src/gpu3d/testdata/**",
+        "src-tauri/src/gpu3d/**",
         "locales/**",
         "rust-port/engine/data/**",
         "rust-port/view-model/src/diplo_list.rs",
@@ -293,23 +293,12 @@
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json",
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json",
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json",
-        ".github/workflows/frontend-v2.yml",
-        ".github/workflows/actionlint.yml",
-        ".github/workflows/bridge-contract.yml",
-        ".github/workflows/cargo-locked.yml",
-        ".github/workflows/code-language.yml",
-        ".github/workflows/msrv.yml",
-        ".github/workflows/rust-engine.yml",
-        ".github/workflows/rust-lint.yml",
-        ".github/workflows/rust-renderer.yml",
-        ".github/workflows/tauri-gpu3d.yml",
-        ".github/workflows/tauri-windows-check.yml",
-        ".github/workflows/tauri-windows.yml"
+        ".github/workflows/**"
       ],
       "bramki": ["frontend-v2-typecheck", "frontend-ci-sciezki-testy"]
     },
     {
-      "opis": "strażnik paths frontend-v2.yml (skaner i jego wyjątki w src-tauri/frontend-v2/tools)",
+      "opis": "strażnik paths frontend-v2.yml (check-frontend-ci-paths, jego probe i testy w src-tauri/frontend-v2/tools)",
       "wzorce": ["src-tauri/frontend-v2/tools/check-frontend-ci-paths*"],
       "bramki": ["frontend-ci-sciezki-testy"]
     },
@@ -389,7 +378,7 @@
         },
         {
           "wzorzec": "node tools/check-frontend-ci-paths.mjs --dynamic",
-          "powod": "Kontrola odczytow z logu probe'a kroku testow (CI_PATHS_PROBE_LOG): log powstaje tylko w CI; lokalnie jest statyczna czesc strażnika (bramka frontend-ci-sciezki-testy)."
+          "powod": "Kontrola odczytow z logu probe'a wszystkich krokow node (CI_PATHS_PROBE_LOG): log powstaje tylko w CI; lokalnie tej kontroli nie ma (bramka frontend-ci-sciezki-testy sprawdza zgodnosc push/pull_request i testy strażnika)."
         }
       ],
       "tylkoCI": "Harness mapa-duza i newgame wymaga Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH) oraz npm ci; lokalnie nie ma gwarancji srodowiska."

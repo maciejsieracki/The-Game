@@ -1,14 +1,17 @@
 name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
 
-# paths: below lists the files outside src-tauri/frontend-v2 that steps of this workflow read, as measured by the static
-# scan of all steps (src-tauri/frontend-v2/tools/check-frontend-ci-paths.mjs; its test runs in the "Testy frontend-v2" step)
-# and by the dynamic probe of that test step (--dynamic check). Keep pull_request and push identical.
 "on":
+# paths: every repository file outside src-tauri/frontend-v2 that a step of this job reads while it runs (measured by the
+# read probe, tools/check-frontend-ci-paths.probe.mjs; checked by tools/check-frontend-ci-paths.mjs in the last step).
+# Keep pull_request and push identical. Directory entries are used where a step reads the whole directory.
+# gra/**: gra/data/ui-params.json is read from disk; gra/src is probed but absent; web sources are otherwise read via git show <pin>.
+# src-tauri/src/gpu3d/**: tools/dom-harness/mutate-i18n-panels.mjs copies the whole directory (cpSync).
+# .github/workflows/**: tools/check-dom-harness-ci.test.mjs and tools/check-frontend-ci-paths.test.mjs read the workflow files.
   pull_request:
     paths:
       - "src-tauri/frontend-v2/**"
       - "gra/**"
-      - "src-tauri/src/gpu3d/testdata/**"
+      - "src-tauri/src/gpu3d/**"
       - "locales/**"
       - "rust-port/engine/data/**"
       - "rust-port/view-model/src/diplo_list.rs"
@@ -20,23 +23,12 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
-      - ".github/workflows/frontend-v2.yml"
-      - ".github/workflows/actionlint.yml"
-      - ".github/workflows/bridge-contract.yml"
-      - ".github/workflows/cargo-locked.yml"
-      - ".github/workflows/code-language.yml"
-      - ".github/workflows/msrv.yml"
-      - ".github/workflows/rust-engine.yml"
-      - ".github/workflows/rust-lint.yml"
-      - ".github/workflows/rust-renderer.yml"
-      - ".github/workflows/tauri-gpu3d.yml"
-      - ".github/workflows/tauri-windows-check.yml"
-      - ".github/workflows/tauri-windows.yml"
+      - ".github/workflows/**"
   push:
     paths:
       - "src-tauri/frontend-v2/**"
       - "gra/**"
-      - "src-tauri/src/gpu3d/testdata/**"
+      - "src-tauri/src/gpu3d/**"
       - "locales/**"
       - "rust-port/engine/data/**"
       - "rust-port/view-model/src/diplo_list.rs"
@@ -48,18 +40,7 @@ name: Frontend v2 (typecheck + harness mapy 168x120 w Chromium)
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K06B-Q1/r2-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K07A-Q1/r3-logi/wybrane.json"
       - "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json"
-      - ".github/workflows/frontend-v2.yml"
-      - ".github/workflows/actionlint.yml"
-      - ".github/workflows/bridge-contract.yml"
-      - ".github/workflows/cargo-locked.yml"
-      - ".github/workflows/code-language.yml"
-      - ".github/workflows/msrv.yml"
-      - ".github/workflows/rust-engine.yml"
-      - ".github/workflows/rust-lint.yml"
-      - ".github/workflows/rust-renderer.yml"
-      - ".github/workflows/tauri-gpu3d.yml"
-      - ".github/workflows/tauri-windows-check.yml"
-      - ".github/workflows/tauri-windows.yml"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
@@ -93,6 +74,12 @@ jobs:
           cache: npm
           cache-dependency-path: src-tauri/frontend-v2/package-lock.json
 
+      # Read probe of the node steps below (R-CLAUDE-D5-CI-FRONTEND-SCIEZKI): every node process appends the repository
+      # files it reads outside src-tauri/frontend-v2 to one log; the last step of the job compares that log with paths.
+      - name: Start the read log of the node steps
+        run: |
+          : > "$RUNNER_TEMP/frontend-v2-reads.log"
+
       - name: Instalacja zaleznosci frontendu
         run: npm ci
 
@@ -119,13 +106,10 @@ jobs:
       - name: Testy frontend-v2 (node --test, wszystkie *.test.mjs)
         shell: bash
         env:
-          # Read probe of this step (R-CLAUDE-D5-CI-FRONTEND-SCIEZKI, F1): every node process appends the repo files it reads
-          # or probes to the log; the step below checks them against paths. The log lives in the runner temp directory.
+          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
           CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
-          NODE_OPTIONS: --import=./tools/check-frontend-ci-paths.probe.mjs
         run: |
           # shell: bash = bash --noprofile --norc -eo pipefail {0}: blad find (brak src/ lub tools/) przerywa krok; pusty wynik tez.
-          : > "$CI_PATHS_PROBE_LOG"
           files_list=$(find src tools -name '*.test.mjs' | sort)
           if [ -z "$files_list" ]; then
             echo "::error::Brak plikow *.test.mjs w src/ i tools/ (katalog zmieniony albo wyszukiwanie puste)"
@@ -135,29 +119,32 @@ jobs:
           echo "Testy: ${#files[@]} plikow"
           node --test "${files[@]}"
 
-      # Dynamic read check (F1): a repo file outside src-tauri/frontend-v2 that the tests above read and that is not in paths
-      # fails this step. It is the same set the static scan counts (tools/check-frontend-ci-paths.mjs --dynamic <log>).
-      - name: Check test reads against paths (dynamic probe log)
-        shell: bash
-        env:
-          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
-        run: node tools/check-frontend-ci-paths.mjs --dynamic "$CI_PATHS_PROBE_LOG"
-
-      # Bramki statyczne: import-guard, kopie pinow, manifesty repin i wyjatki r4 (wymagaja pinow z kroku wyzej).
       - name: Bramki statyczne (npm run check)
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: npm run check
 
       # Harness i18n (jsdom, bez przegladarki): przelaczanie PL <-> EN na prawdziwych panelach, klucze pl/en,
       # wiring main.ts. Bez continue-on-error: regresja jezyka czerwieni PR.
       - name: Harness i18n (PL <-> EN, jsdom)
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: npm run harness:i18n
 
       - name: Typecheck harnessu i18n (tools/dom-harness)
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: npm run typecheck:harness
 
       # Dowod, ze bramka i18n gryzie: 7 mutacji (uszkodzony klucz, brak wpiecia, tekst na sztywno) musi byc czerwonych.
       # Polecenie konczy sie kodem 0 tylko wtedy, gdy kazda mutacja zostala wykryta (1 = harness przepuscil mutacje).
       - name: Mutacje harnessu i18n (dowod czerwieni)
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: npm run harness:i18n:mutate
 
       # Harness Start Rust path of the new-game wizard (jsdom, no browser). It was not wired into any job, so drift in its
@@ -165,6 +152,9 @@ jobs:
       # git archive to a temp dir. A missing pin or locale directory is a harness error (exit 2), never a skip or a pass.
       - name: Harness Start Rust kreatora nowej gry (jsdom)
         shell: bash
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: |
           pin_dir="$RUNNER_TEMP/pin-newgame-rust-path"
           rm -rf "$pin_dir"
@@ -184,11 +174,16 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Typecheck
+        env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
         run: npm run typecheck
 
       - name: Harness mapy 168x120 (Chromium)
         run: npm run harness:mapa-duza
         env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
 
@@ -200,11 +195,13 @@ jobs:
       - name: Harness nowej gry (newgame, Chromium)
         run: npm run harness:newgame
         env:
+          NODE_OPTIONS: --import=${{ github.workspace }}/src-tauri/frontend-v2/tools/check-frontend-ci-paths.probe.mjs
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/pw-browsers
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw-tool/node_modules/playwright
 
       # Dowod rozbieznosci zrzutu (PIX, K4 R-CLAUDE-D5-HARNESS-NEWGAME-STABILNOSC): tylko przy porazce harnessu
-      # (ten krok jest ostatni, wiec failure() = porazka kroku harnessu). Web/port/diff PNG + JSON; retencja 7 dni.
+      # (failure() = porazka kroku poprzedzajacego go; ostatni krok wezla node to harness nowej gry). Web/port/diff PNG + JSON; retencja 7 dni.
       - name: Dowod rozbieznosci zrzutu nowej gry (tylko przy porazce)
         if: failure()
         uses: actions/upload-artifact@v4
@@ -213,3 +210,12 @@ jobs:
           path: src-tauri/frontend-v2/newgame-diag/
           retention-days: 7
           if-no-files-found: ignore
+
+      # Last step: the repository reads of the node steps above against paths (R-CLAUDE-D5-CI-FRONTEND-SCIEZKI). It runs after
+      # a failed step too, so a read is reported even when the step that makes it fails. The message names the file, the script
+      # that read it and the line to add to paths.
+      - name: Check the reads of the node steps against paths
+        if: always()
+        env:
+          CI_PATHS_PROBE_LOG: ${{ runner.temp }}/frontend-v2-reads.log
+        run: node tools/check-frontend-ci-paths.mjs --dynamic "$CI_PATHS_PROBE_LOG"

@@ -1,23 +1,25 @@
-// Module hooks of the dynamic paths probe (see check-frontend-ci-paths.probe.mjs): every ES module that node loads from a
-// file is appended to the probe log, once per node process (see check-frontend-ci-paths.probe.mjs). Runs on node's hooks
-// thread, so it writes with the real fs.
+// Module hooks of the read probe (check-frontend-ci-paths.probe.mjs). The resolve hook records each file: URL that node
+// resolves, once per process. It handles URLs only, so no module source is copied to the hooks thread.
 import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 let log = null;
+let script = '(eval)';
 const seen = new Set();
 
 export function initialize(data) {
   log = data?.log ?? null;
+  script = data?.script ?? script;
 }
 
-export async function load(url, context, nextLoad) {
-  if (log && url.startsWith('file:')) {
-    const file = fileURLToPath(url);
+export async function resolve(specifier, context, nextResolve) {
+  const result = await nextResolve(specifier, context);
+  if (log && result.url.startsWith('file:')) {
+    const file = fileURLToPath(result.url);
     if (!seen.has(file)) {
       seen.add(file);
-      appendFileSync(log, `${file}\n`);
+      appendFileSync(log, `${file}\t${script}\n`);
     }
   }
-  return nextLoad(url, context);
+  return result;
 }
