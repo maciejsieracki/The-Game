@@ -97,7 +97,7 @@ pub const DEFAULT_HEIGHT: u32 = 28;
 /// generator.ts:154 `seed || 42`.
 const FALLBACK_SEED: u32 = 42;
 
-/// Web `mulberry32(seed)` (gen-helpers.ts, pin 07d2fbd72) with its JS number state.
+/// Web `mulberry32(seed)` (gen-helpers.ts:57-64, pin 07d2fbd72) with its JS number state.
 ///
 /// The web keeps `s` as a double: `s += 0x6d2b79f5` never wraps, so after 2^53 total additions
 /// (about 4.92 million calls for a seed below 2^32; seed 1548 diverges at call 4917759) the low
@@ -1095,6 +1095,7 @@ fn forest_coverage(st: &mut MapGenState) {
 fn deposit_coverage_and_strip(st: &mut MapGenState, b: &mut PartB) {
     if b.sync_deleted_deposits {
         // Relief/coast passes before this one may have deleted `hex.zloze`.
+        // Pin lines: gen-helpers.ts @07d2fbd72 2115-5375 (list in `sync_deleted`).
         b.deposits.sync_deleted(&st.hexes);
     }
     let rng = &mut st.rng;
@@ -1211,6 +1212,7 @@ fn pass_final_gates(st: &mut MapGenState, b: &mut PartB) {
     deposit_coverage_and_strip(st, b);
     relief_cap_and_floor(st);
     if b.sync_deleted_deposits {
+        // Pin lines: gen-helpers.ts @07d2fbd72 2115-5375 (list in `sync_deleted`).
         b.deposits.sync_deleted(&st.hexes);
     }
     relocate_forest_horses(&mut st.hexes, &mut b.deposits);
