@@ -40,11 +40,9 @@
 //! Decision D-DTO-1 = A: the producer in the engine computes the DTO; this
 //! module only places models. No game rule is evaluated here: the forest flag
 //! is `HexDynDto.nakladka`, the hidden hexes are the set of
-//! [`crate::view::solid_hidden_hexes`] (cities, placed wonders and the
-//! improvements that hide the decor), the unit hexes are given by the caller.
-//! The hides after a forest cut (`main.ts:16801`, `:17014`, `:42967`) are not
-//! in that set: [`sync`] derives them from a hex that lost `Nakladka.Las`
-//! between two frames. A wonder build site under construction does not hide
+//! [`crate::view::DecorHiddenHexes`] (cities, placed wonders, improvements
+//! that hide the decor, forest cuts), the unit hexes are given by the caller.
+//! A wonder build site under construction does not hide
 //! decor, as in the pin (only `:5264`, on completion).
 //!
 //! The non-styled paths of the pin (`buildStyleForestCluster`, the
@@ -68,7 +66,7 @@ use crate::pick::hex::{axial_to_world, HexCoord, HEX_R};
 use crate::pick::terrain::Terrain;
 use crate::pick::three::Vec3;
 use crate::terrain::{instance_matrix, zero_matrix};
-use crate::view::{pick_hex, seed_i32, terrain, FogSets, ViewAdapterError};
+use crate::view::{pick_hex, seed_i32, solid_hidden_hexes, terrain, FogSets, ViewAdapterError};
 
 /// `NL_NATURAL` (`scene.ts:1719`): the natural forest uses variants `0..4`;
 /// variant 4 (`L4`, stumps and a log) is reserved for the dynamic clearing.
@@ -209,9 +207,9 @@ pub fn forest_hexes(
 }
 
 impl ForestPlacement {
-    /// Builds the placement from the snapshot and applies the DTO-carried
-    /// hides: every placed wonder, ruins included (`main.ts:4312`, `:5264`)
-    /// and every city (`main.ts:16158`, `:16211`).
+    /// Builds the placement from the snapshot and applies its hides
+    /// ([`crate::view::solid_hidden_hexes`]: cities, placed wonders,
+    /// improvements), i.e. the forest right after a load.
     ///
     /// # Errors
     ///
@@ -225,11 +223,10 @@ impl ForestPlacement {
     ) -> Result<Self, ViewAdapterError> {
         let hexes = forest_hexes(map, hex_state)?;
         let mut out = place_forests(seed_i32(map.seed), map.height, &hexes);
-        for w in wonders {
-            out.hide_decor_at_hex(pick_hex(w.hex));
-        }
-        for c in cities {
-            out.hide_decor_at_hex(pick_hex(c.hex));
+        let centres = cities.iter().map(|c| pick_hex(c.hex));
+        let centres = centres.chain(wonders.iter().map(|w| pick_hex(w.hex)));
+        for h in solid_hidden_hexes(map, hex_state, centres)? {
+            out.hide_decor_at_hex(h);
         }
         Ok(out)
     }

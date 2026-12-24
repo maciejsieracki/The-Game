@@ -264,6 +264,34 @@ test('the game of the fixture: each event is one read, the minimap and the open 
   assert.deepEqual(rust.inputs, [], 'nothing goes back to the 3D window');
 });
 
+// R-CLAUDE-R3D-D2-MAIN-POZYCJA-PO-DOJSCIU-20261224: the marches of testdata/arrival.json, played by `gpu3d/map_click.rs`
+// on the real window, engine and frame clock. The engine moves the units with the order, the event comes `quiet` frames
+// later, when the figure stands on its new hex.
+const MARCHES = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/arrival.json'), 'utf8'));
+
+test('a march: the minimap and the army list keep the old hex until the figure arrives', async () => {
+  assert.ok(MARCHES.length > 4);
+  for (const { name, from, to, quiet, cut, events } of MARCHES) {
+    await startWithCity();
+    await callsOf(() => play({ state: from, events: events.slice(0, 1) }));
+    await openList();
+    assertShown(from, `${name}: before`);
+    const drawn = redraws;
+    setOwn(to); // the order; from here on the engine answers with the new hex
+    assert.ok(quiet > 0, name);
+    assert.deepEqual(await callsOf(() => wait(cut === 'endTurn' ? 20 : quiet * 20)), [], name);
+    assert.equal(redraws, drawn, name);
+    assertShown(from, `${name}: on the way`);
+    if (cut === 'endTurn') {
+      await rebuilt(() => press('n', 'KeyN'));
+      assertShown(to, `${name}: the view of the new turn`);
+    }
+    const calls = await callsOf(() => { for (const event of events) emit(STATE_EVENT, { ...event, sessionGeneration: rust.generation }); });
+    assert.deepEqual(calls, events.flatMap(() => REFRESH), name);
+    assertShown(to, `${name}: arrived`);
+  }
+});
+
 test('the selection of the 3D window is marked on the open army list', async () => {
   await startWithCity();
   await openList();
@@ -532,7 +560,8 @@ test('each gesture on the map closes the open army list exactly when the web doe
     close: () => emit(PICK_EVENT, { kind: 'close', id: PICK.pick.id }),
   };
   assert.ok(PRESSES.length > 20);
-  for (const { name, closes, events: names } of PRESSES) {
+  for (const { name, closes, events: now, later = [] } of PRESSES) {
+    const names = [...now, ...later]; // `later` = when the march has arrived
     if (names.includes('close')) await callsOf(events.open);
     if (!list()) await openByPlayer();
     toMap();

@@ -8,11 +8,12 @@
  * Użycie: node tools/dom-harness/run-newgame-rust-path.mjs --pin-dir <PIN_DIR> [--json <plik>]
  * EXIT 0 ⇔ wszystkie asercje spełnione; 1 ⇔ ≥1 niespełniona; 2 ⇔ błąd harnessu.
  */
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { FluentBundle, FluentResource } from '@fluent/bundle';
 import { bundle } from './build.mjs';
 
 const args = process.argv.slice(2);
@@ -29,6 +30,30 @@ if (!PIN_DIR) {
 const V2_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const PIN_SRC = resolve(PIN_DIR, 'gra/src');
 const PIN_DATA = resolve(PIN_DIR, 'gra/data');
+// Missing inputs are a harness error (exit 2 with a clear message), never a silent pass or skip.
+for (const [label, dir] of [['pin: gra/src', PIN_SRC], ['pin: gra/data', PIN_DATA]]) {
+  if (!existsSync(dir)) {
+    console.error(`run-newgame-rust-path: missing input ${label} (${dir}); pass --pin-dir with gra/src and gra/data from edb8fb56.`);
+    process.exit(2);
+  }
+}
+// Copy texts come from the Polish Fluent sources the port itself loads (locales/pl/*.ftl), not from literals.
+const LOCALES_PL = resolve(V2_ROOT, '../../locales/pl');
+if (!existsSync(LOCALES_PL)) {
+  console.error(`run-newgame-rust-path: locales/pl directory not found (${LOCALES_PL}); the harness must run inside the repo tree.`);
+  process.exit(2);
+}
+// Same formatter setup as src/i18n/core.ts (useIsolating: false), so placeholders carry no bidi marks.
+const plBundle = new FluentBundle('pl', { useIsolating: false });
+for (const f of readdirSync(LOCALES_PL).filter((n) => n.endsWith('.ftl')).sort()) {
+  plBundle.addResource(new FluentResource(readFileSync(join(LOCALES_PL, f), 'utf8')));
+}
+/** Formats a locale message; a missing key returns a visible marker so the dependent assertion fails. */
+const ftl = (key, vars) => {
+  const msg = plBundle.getMessage(key);
+  if (!msg || !msg.value) return `<brak klucza: ${key}>`;
+  return plBundle.formatPattern(msg.value, vars);
+};
 
 const MODS = ['newGameFlow.ts'];
 /** Moduły pinu używane przez harness jako „Rust”. */
@@ -172,17 +197,26 @@ try {
   Math.random = () => 0.4242;
 
   const snap = (n) => n ? { tag: n.tagName.toLowerCase(), className: n.className, textContent: n.textContent, role: n.getAttribute('role'), type: n.type ?? null, disabled: n.disabled ?? null, children: n.children.length } : null;
-  const check = (name, cond, detail) => { report.cases.push({ name, ok: !!cond, detail }); if (!cond) report.failures.push(name); };
+  // kind: 'locale' = expected copy read from locales/pl (behavior under test, not wording);
+  //       'brzmienie' = literal copy on purpose (a copy change must turn red for review);
+  //       'dane' = expected value is the input passed in (no copy involved);
+  //       'strukturalne' = classes, roles, types, counts, disabled state (no copy involved).
+  const check = (name, cond, detail, kind = 'strukturalne') => { report.cases.push({ name, ok: !!cond, detail, kind }); if (!cond) report.failures.push(name); };
   const root = () => document.querySelector('.civ-newgame');
-  const click = async (sel) => { const e = document.querySelector('.civ-newgame ' + sel); e.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await sleep(5); };
+  // A missing element is a failed assertion (exit 1), not a harness crash: a broken step order or a removed control shows up as red.
+  const click = async (sel) => {
+    const e = document.querySelector('.civ-newgame ' + sel);
+    if (!e) { check(`click: missing element ${sel}`, false, sel); return; }
+    e.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await sleep(5);
+  };
   const reset = () => { S.hideNewGameFlow(); localStorage.clear(); };
 
   // 1) sekcja ładowania (synchronicznie po show) + sekcja błędu odczytu (prepareQueries odrzuca = brak IPC Rust)
   reset();
-  S.showNewGameFlow({ prepareQueries: () => Promise.reject(new Error('IPC Rust niedostępny (test)')), onStart: () => {}, onCancel: () => { report.cancelled = true; } });
+  S.showNewGameFlow({ prepareQueries: () => Promise.reject(new Error('IPC Rust unavailable (test)')), onStart: () => {}, onCancel: () => { report.cancelled = true; } });
   const loading = snap(root().querySelector('section'));
   check('ładowanie: className=v2-new-game-loading', loading.className === 'v2-new-game-loading', loading);
-  check('ładowanie: tekst niepusty, nie jest klasą', loading.textContent === 'Wczytywanie danych gry…', loading);
+  check('loading: text is non-empty and is not the class', loading.textContent === ftl('ng-loading'), loading, 'locale');
   await sleep(50);
   const fail = root().querySelector('section');
   const failSnap = snap(fail);
@@ -191,11 +225,11 @@ try {
   report.errorSection = { section: failSnap, p: snap(pEl), buttons: btns };
   check('błąd: section.className=v2-new-game-query-error', failSnap.className === 'v2-new-game-query-error', failSnap);
   check('błąd: role=alert', failSnap.role === 'alert', failSnap);
-  check('błąd: komunikat w textContent', pEl.textContent === 'Nie udało się odczytać danych startowych z silnika: IPC Rust niedostępny (test)', snap(pEl));
+  check('error: message in textContent', pEl.textContent === ftl('ng-load-error', { message: 'IPC Rust unavailable (test)' }), snap(pEl), 'locale');
   check('błąd: komunikat nie jest className', pEl.className === '', snap(pEl));
   check('błąd: dwa przyciski', btns.length === 2, btns);
-  check('błąd: „Ponów odczyt danych” text, type=button, klasa ≠ tekst', btns[0].textContent === 'Ponów odczyt danych' && btns[0].type === 'button' && btns[0].className === 'nb next', btns[0]);
-  check('błąd: „Wróć” text, type=button, klasa ≠ tekst', btns[1].textContent === 'Wróć' && btns[1].type === 'button' && btns[1].className === 'nb back', btns[1]);
+  check('error: retry button text, type=button, class differs from text', btns[0].textContent === ftl('ng-retry') && btns[0].type === 'button' && btns[0].className === 'nb next', btns[0], 'locale');
+  check('error: back button text, type=button, class differs from text', btns[1].textContent === ftl('ng-return') && btns[1].type === 'button' && btns[1].className === 'nb back', btns[1], 'locale');
   fail.querySelectorAll('button')[1].dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
   check('błąd: „Wróć” wywołuje onCancel', report.cancelled === true);
 
@@ -205,13 +239,13 @@ try {
   S.showNewGameFlow({ prepareQueries: () => Promise.reject(new Error(MALICIOUS)), onStart: () => {}, onCancel: () => {} });
   await sleep(50);
   const xp = root().querySelector('section[role="alert"] > p');
-  check('komunikat błędu z HTML: dosłowny textContent', xp.textContent === 'Nie udało się odczytać danych startowych z silnika: ' + MALICIOUS, snap(xp));
+  check('error message with HTML: literal textContent', xp.textContent === ftl('ng-load-error', { message: MALICIOUS }), snap(xp), 'locale');
   check('komunikat błędu z HTML: brak elementów potomnych', xp.children.length === 0 && root().querySelector('section[role="alert"] b') === null, xp.innerHTML);
 
   // 2) krok 4 z ustawieniem niedostępnym przy Starcie Rust + krok 5 z komunikatami
   reset();
   v2['controller/newGameQueries.ts'].installNewGameQueries(provider);
-  const cfg = { data: pinData, prepareQueries: async () => provider, previewAvailable: false, startNotice: 'Uwaga <b>x</b>&amp; startNotice', startBlockedReason: 'Powód <b>x</b>&amp; blokady', onStart: () => { report.started = true; }, onCancel: () => {} };
+  const cfg = { data: pinData, prepareQueries: async () => provider, previewAvailable: false, startNotice: 'Uwaga <b>x</b>&amp; startNotice', startBlockedReason: 'Powod <b>x</b>&amp; blokady', onStart: () => { report.started = true; }, onCancel: () => {} };
   S.showNewGameFlow(cfg);
   await sleep(50);
   await click('.cta-hero'); await click('.nb.next'); await click('.nb.next');
@@ -220,7 +254,9 @@ try {
   // ustawienia nieobsługiwane mogą być w modalu zaawansowanych — otwórz, jeśli brak w głównej siatce
   let allNotes = notes;
   if (allNotes.length === 0) { await click('.btn-adv'); allNotes = [...document.querySelectorAll('.civ-newgame p.v2-query-warning[role="note"]')].map(snap); report.unsupportedNotes = allNotes; await click('.adv-close'); }
-  check('notatka niedostępnego ustawienia: klasa v2-query-warning + tekst', allNotes.length > 0 && allNotes.every((n) => n.className === 'v2-query-warning' && n.textContent.startsWith('Niedostępne w tej wersji: ')), allNotes);
+  // Wording check (brzmienie): literal on purpose. The disclaimer states a product limitation, so a copy change
+  // in newgame.ftl must turn this case red and be reviewed, instead of being absorbed by a locale lookup.
+  check('unsupported-setting note: class v2-query-warning + text', allNotes.length > 0 && allNotes.every((n) => n.className === 'v2-query-warning' && n.textContent.startsWith('Niedostępne w tej wersji: ')), allNotes, 'brzmienie');
   const disabledArrows = [...document.querySelectorAll('.civ-newgame .srow button.arr, .civ-newgame .adv-row button.arr')].filter((b) => b.disabled).length;
   report.disabledArrows = disabledArrows;
   check('strzałki niedostępnych ustawień disabled', disabledArrows > 0 || allNotes.length === 0, disabledArrows);
@@ -229,12 +265,14 @@ try {
   if (nav) { nav.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await sleep(20); }
   const warn = [...document.querySelectorAll('.civ-newgame p.v2-query-warning:not([role="note"])')].map(snap);
   const errP = snap(document.querySelector('.civ-newgame p.v2-query-error'));
-  const startBtn = [...document.querySelectorAll('.civ-newgame button')].find((b) => /Start zablokowany|Utwórz grę/.test(b.textContent));
+  const startLabels = [ftl('ng-start-blocked'), ftl('ng-create-session')];
+  const startBtn = [...document.querySelectorAll('.civ-newgame button')].find((b) => startLabels.some((l) => b.textContent.includes(l)));
   report.step5 = { warn, errP, startBtn: snap(startBtn) };
-  check('krok 5: ostrzeżenie „Podgląd startu niedostępny…”', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Podgląd startu niedostępny w tej wersji gry.'), warn);
-  check('krok 5: startNotice jako tekst', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Uwaga <b>x</b>&amp; startNotice' && w.children === 0), warn);
-  check('krok 5: startBlockedReason jako tekst, role=alert', errP && errP.className === 'v2-query-error' && errP.textContent === 'Powód <b>x</b>&amp; blokady' && errP.children === 0 && errP.role === 'alert', errP);
-  check('krok 5: przycisk „Start zablokowany”, type=button, disabled, klasa ≠ tekst', startBtn && startBtn.textContent === 'Start zablokowany' && startBtn.type === 'button' && startBtn.disabled === true && startBtn.className === 'nb next', snap(startBtn));
+  // Wording check (brzmienie): literal on purpose, as for the unsupported-setting note above.
+  check('step 5: preview-unavailable warning', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Podgląd startu niedostępny w tej wersji gry.'), warn, 'brzmienie');
+  check('krok 5: startNotice jako tekst', warn.some((w) => w.className === 'v2-query-warning' && w.textContent === 'Uwaga <b>x</b>&amp; startNotice' && w.children === 0), warn, 'dane');
+  check('step 5: startBlockedReason as text, role=alert', errP && errP.className === 'v2-query-error' && errP.textContent === 'Powod <b>x</b>&amp; blokady' && errP.children === 0 && errP.role === 'alert', errP, 'dane');
+  check('krok 5: przycisk „Start zablokowany”, type=button, disabled, klasa ≠ tekst', startBtn && startBtn.textContent === ftl('ng-start-blocked') && startBtn.type === 'button' && startBtn.disabled === true && startBtn.className === 'nb next', snap(startBtn), 'locale');
   // 3) dane katalogu Rust z `<b>x</b>` (nazwa cywilizacji, wiersze podsumowania startu) — dosłowny tekst, nie HTML
   //    (R-CLAUDE-CIV1-UI-FIX-B: innerHTML w ścieżce Start Rust). Ścieżka tylko-asercje (bez porównania z pinem).
   const EVIL = '<b>x</b>';
@@ -250,17 +288,21 @@ try {
   await click('.cta-hero'); await click('.nb.next');
   const evilNames = [...document.querySelectorAll('.civ-newgame .card .cn')];
   check('kreator: nazwy cywilizacji obecne (krok 3)', evilNames.length > 0, evilNames.length);
-  check('kreator: nazwa cywilizacji z <b> = dosłowny tekst, brak <b>', evilNames.every((n) => n.textContent.startsWith(EVIL) && n.querySelector('b') === null), evilNames.slice(0, 2).map((n) => n.innerHTML));
+  check('wizard: civ name with <b> is literal text, no <b> element', evilNames.every((n) => n.textContent.startsWith(EVIL) && n.querySelector('b') === null), evilNames.slice(0, 2).map((n) => n.innerHTML), 'dane');
   await click('.card');
   const dn = document.querySelector('.civ-newgame .dn');
   const su = document.querySelector('.civ-newgame .su .v');
-  check('kreator: nazwa w panelu szczegółów (.dn) dosłowna', dn && dn.textContent.startsWith(EVIL) && dn.querySelector('b') === null, dn?.innerHTML);
-  check('kreator: jednostka specjalna dosłowna', !su || (su.textContent.startsWith(EVIL) && su.querySelector('b') === null), su?.innerHTML);
+  check('wizard: name in details panel (.dn) is literal', dn && dn.textContent.startsWith(EVIL) && dn.querySelector('b') === null, dn?.innerHTML, 'dane');
+  check('wizard: special unit is literal', !su || (su.textContent.startsWith(EVIL) && su.querySelector('b') === null), su?.innerHTML, 'dane');
   await click('.nb.next'); await click('.nb.next');
   const prRows = [...document.querySelectorAll('.civ-newgame .gp .pr')];
   const evilRow = prRows.find((r) => r.querySelector('.k')?.textContent === '<i>K</i>');
   report.step5Rows = prRows.map((r) => r.innerHTML);
-  check('podsumowanie: wiersz startPreview.summaryRows dosłowny (klucz i wartość)', evilRow && evilRow.querySelector('.v').textContent === EVIL + '&amp;' && evilRow.querySelector('b, i') === null, evilRow?.innerHTML);
+  check('summary: startPreview.summaryRows row is literal (key and value)', evilRow && evilRow.querySelector('.v').textContent === EVIL + '&amp;' && evilRow.querySelector('b, i') === null, evilRow?.innerHTML, 'dane');
+  // Unblocked start (no startBlockedReason, preview available): the create button is enabled and reads its copy from
+  // locales/pl. Added in R-CLAUDE-D5-HARNESS-RUST-PATH-CI so that a create button wrongly blocked on the normal path turns red.
+  const createBtn = [...document.querySelectorAll('.civ-newgame button')].find((b) => b.textContent.includes(ftl('ng-create-session')));
+  check('wizard: create-game button is enabled without a block', createBtn && createBtn.textContent === ftl('ng-create-session') && createBtn.type === 'button' && createBtn.disabled === false, snap(createBtn), 'locale');
   reset();
   report.jsdomErrors = jsdomErrors;
   if (report.failures.length) exitCode = 1;
@@ -271,5 +313,8 @@ try {
   rmSync(tmp, { recursive: true, force: true });
 }
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(report, null, 1));
+// Counts per expectation kind (see `check`): locale = copy read from locales/pl, brzmienie = literal copy on purpose.
+const kindCounts = report.cases.reduce((acc, c) => ({ ...acc, [c.kind]: (acc[c.kind] ?? 0) + 1 }), {});
 origLog(`run-newgame-rust-path: exit=${exitCode} przypadków=${report.cases.length} niespełnionych=${report.failures.length}${report.failures.length ? ' → ' + report.failures.join(' | ') : ''}`);
+origLog(`run-newgame-rust-path: expectation kinds: ${Object.entries(kindCounts).map(([k, v]) => `${k}=${v}`).join(' ')}`);
 process.exit(exitCode);

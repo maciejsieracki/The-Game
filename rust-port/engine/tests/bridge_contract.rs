@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 27] = [
+const COMMAND_KINDS: [&str; 28] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -59,6 +59,7 @@ const COMMAND_KINDS: [&str; 27] = [
     "get_unit_card",
     "get_city_panel",
     "get_turn_events",
+    "get_diplo_list",
 ];
 
 /// Position of every `EngineCommand` variant in [`COMMAND_KINDS`]. Exhaustive on purpose (no
@@ -92,6 +93,7 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetUnitCard { .. } => 24,
         EngineCommand::GetCityPanel { .. } => 25,
         EngineCommand::GetTurnEvents => 26,
+        EngineCommand::GetDiploList => 27,
     }
 }
 
@@ -182,6 +184,7 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::GetUnitCard { unit_id: 1 },
         EngineCommand::GetCityPanel { city_id: 1 },
         EngineCommand::GetTurnEvents,
+        EngineCommand::GetDiploList,
     ]
 }
 

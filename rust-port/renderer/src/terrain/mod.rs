@@ -721,9 +721,9 @@ impl TerrainScene {
     /// `hideDecorAtHex` for the terrain layers (`scene.ts:3172-3215`, pin
     /// `07d2fbd72`): the mountain / hill solids and the coast instances on
     /// the hexes of `hidden` get `ZERO_MATRIX` (the prism stays, F-CITY-HEX).
-    /// The set is derived from the state (cities and placed wonders,
-    /// [`crate::view::solid_hidden_hexes`]); a hex that leaves the set gets
-    /// its original matrix back. Nothing is touched when the set is
+    /// The set is decided and kept by [`crate::view::DecorHiddenHexes`],
+    /// which only grows; a hex missing in `hidden` (the set of another scene)
+    /// gets its original matrix back. Nothing is touched when the set is
     /// unchanged; returns whether it changed. The fog of the draw list
     /// (`applyTerrainFog`) only zeroes further, so the hide survives it
     /// (`decorHiddenHexKeys.has(k)` in `applyOverlayFog`, `scene.ts:3295`).
