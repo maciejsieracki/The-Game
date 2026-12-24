@@ -204,21 +204,24 @@ function findPlainUnaccented(text) {
 // the line has none, otherwise { severity, word, index } with severity:
 //   'block'  a hit: diacritics (outside the quoted case), or an ordinary unaccented
 //            word in a comment or a test name;
-//   'quoted' a comment whose diacritics are only inside backticks: a quoted name, not a hit;
+//   'quoted' a comment whose diacritics are only inside backticks, and that has no
+//            ordinary unaccented word outside the backticks: a quoted name, not a hit;
 //   'warn'   an unaccented word that does not block (code, literal, message, a name).
+// The ordinary unaccented word is checked before the quoted case: a comment that
+// quotes a name with diacritics and also has an ordinary word outside the quote blocks.
 export function judgeLine(text, kind) {
   const prose = kind === 'comment' ? blankQuoted(text) : text;
   const diacritic = POLISH_WORD.exec(prose);
   if (diacritic) {
     return { severity: 'block', word: diacritic[0], index: diacritic.index };
   }
-  if (POLISH_DIACRITICS.test(text)) {
-    return { severity: 'quoted', word: '', index: -1 };
-  }
   const scope = proseScopeOf(text, kind);
   const plain = scope ? findPlainUnaccented(blankQuoted(scope.text)) : null;
   if (plain) {
     return { severity: 'block', word: plain[0], index: scope.offset + plain.index };
+  }
+  if (POLISH_DIACRITICS.test(text)) {
+    return { severity: 'quoted', word: '', index: -1 };
   }
   const any = UNACCENTED_POLISH.exec(text);
   return any ? { severity: 'warn', word: any[0], index: any.index } : null;

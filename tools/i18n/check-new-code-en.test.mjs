@@ -590,18 +590,21 @@ test('B5 r2: an unaccented word quoted in backticks in a comment is a warning, n
   assert.equal(json.warnings.length, 1);
 });
 
-test('B5 r2: diacritics quoted in backticks in a comment are not a hit; outside them the same comment blocks', () => {
+test('B5 r2: diacritics quoted in backticks in a comment are not a hit alone; an ordinary word outside the quote blocks', () => {
   const repo = makeRepo();
   const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
   commit(repo, {
     'tools/a.mjs': CLEAN_JS
-      + '// Jednostka `W\u0142\u00F3cznik` z danych gry\n'
+      + '// Jednostka `W\u0142\u00F3cznik` z danych gry\n' // i18n-allow: test data, Polish words by design
       + '// Zasi\u0119g `W\u0142\u00F3cznik`\n'
-      + 'const unit = `W\u0142\u00F3cznik`;\n',
+      + 'const unit = `W\u0142\u00F3cznik`;\n'
+      + '// see `W\u0142\u00F3cznik` in the data\n',
   }, 'quoted diacritics');
   const json = lintJson(repo, ['--base', base]);
   assert.equal(json.quotedSkipped, 1);
-  assert.deepEqual(json.hits.map((hit) => [hit.line, hit.kind, hit.word]), [[3, 'comment', 'Zasi\u0119g'], [4, 'literal', 'W\u0142\u00F3cznik']]);
+  assert.deepEqual(json.hits.map((hit) => [hit.line, hit.kind, hit.word]), [
+    [2, 'comment', 'Jednostk'], [3, 'comment', 'Zasi\u0119g'], [4, 'literal', 'W\u0142\u00F3cznik'],
+  ]);
 });
 
 test('B5 r2: in a test name a plain unaccented word blocks, a name only warns', () => {
@@ -648,6 +651,44 @@ test('B5 r2 judgeLine: a plain word in the title of test() blocks; a fn line ide
   assert.equal(judgeLine("test('koszt_armii liczy', () => {});", 'test-name').severity, 'warn'); // i18n-allow: test data, Polish name by design
   assert.equal(judgeLine("test('K2 mutacja', () => {}); const brak = 1;", 'test-name').severity, 'warn'); // i18n-allow: test data, Polish word by design
   assert.equal(judgeLine("it('za\u017C\u00F3\u0142\u0107', () => {});", 'test-name').severity, 'block');
+});
+
+// B5 r3: the ordinary unaccented word is judged before the quoted case, so a quoted name
+// with diacritics does not hide a word outside the backticks.
+test('B5 r3 judgeLine: an ordinary word next to a quoted name blocks; a quoted name alone does not', () => {
+  const unit = '`W\u0142\u00F3cznik`';
+  assert.equal(judgeLine(`// jednostka ${unit} ma dane`, 'comment').severity, 'block'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine(`// zob. ${unit}; brak danych`, 'comment').severity, 'block'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine(`// web: ${unit} brak danych`, 'comment').severity, 'block'); // i18n-allow: test data, Polish word by design
+  assert.equal(judgeLine(`// see ${unit} in the data`, 'comment').severity, 'quoted');
+});
+
+test('B5 r3 end to end: the quoted-name comments with an ordinary word exit 1 in error mode', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  const unit = '`W\u0142\u00F3cznik`';
+  commit(repo, {
+    'tools/a.mjs': CLEAN_JS
+      + `// jednostka ${unit} ma dane\n` // i18n-allow: test data, Polish word by design
+      + `// zob. ${unit}; brak danych\n` // i18n-allow: test data, Polish word by design
+      + `// see ${unit} in the data\n`,
+  }, 'quoted name with ordinary words');
+  const run = lint(repo, ['--base', base, '--mode', 'error']);
+  assert.equal(run.code, 1);
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits.map((hit) => [hit.line, hit.kind, hit.word]), [
+    [2, 'comment', 'jednostk'], [3, 'comment', 'brak'],
+  ]);
+  assert.equal(json.quotedSkipped, 1);
+});
+
+test('B5 r3 web: an ordinary word after a quoted web name blocks once the quote is exempt', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + '// web: `W\u0142\u00F3cznik` brak danych\n' }, 'web quote and word'); // i18n-allow: test data, Polish word by design
+  const json = lintJson(repo, ['--base', base]);
+  assert.deepEqual(json.hits.map((hit) => [hit.line, hit.kind, hit.word]), [[2, 'comment', 'brak']]);
+  assert.equal(json.webSkipped, 1);
 });
 
 // B2: comments and test names block; a dispensation marker on them is ignored.
