@@ -1,4 +1,4 @@
-// Testy raportu CI (tools/ci-raport.mjs). Bez sieci: odpowiedzi API są zapisane w tools/ci-raport-fixtures/.
+// Tests for tools/ci-raport.mjs. No network: API responses are saved in tools/ci-raport-fixtures/.
 // Uruchom: node --test tools/ci-raport.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -51,7 +51,7 @@ function fixtureSummary(now = NOW) {
   return summarize({ runs: fixtureRuns, jobsByRun, repo: REPO, branch: BRANCH, now });
 }
 
-test('ścieżki API: gałąź z ukośnikiem jest zakodowana, paginacja po 100', () => {
+test('API paths: branch with a slash is encoded, pages of 100', () => {
   assert.equal(
     runsPath(REPO, BRANCH, 2),
     'repos/maciejsieracki/The-Game/actions/runs?branch=rust-port-wip%2Fciv3-claude-20261220&per_page=100&page=2',
@@ -59,7 +59,7 @@ test('ścieżki API: gałąź z ukośnikiem jest zakodowana, paginacja po 100', 
   assert.equal(jobsPath(REPO, 42), 'repos/maciejsieracki/The-Game/actions/runs/42/jobs?per_page=100');
 });
 
-test('collectRuns idzie po stronach i zwraca dokładnie maxRuns', () => {
+test('collectRuns follows pages and returns exactly maxRuns', () => {
   const runs = Array.from({ length: 250 }, (_, i) => ({ id: i + 1, status: 'queued' }));
   const { api, calls } = fakeApi(runs, new Map());
   assert.equal(collectRuns(api, { repo: REPO, branch: BRANCH, maxRuns: 120 }).length, 120);
@@ -68,12 +68,12 @@ test('collectRuns idzie po stronach i zwraca dokładnie maxRuns', () => {
   assert.equal(collectRuns(api2, { repo: REPO, branch: BRANCH, maxRuns: 1000 }).length, 250);
 });
 
-test('collectRuns kończy się, gdy strona jest pusta (nie pętli w nieskończoność)', () => {
+test('collectRuns stops when a page is empty (no endless loop)', () => {
   const { api } = fakeApi([{ id: 1 }], new Map(), 500);
   assert.equal(collectRuns(api, { repo: REPO, branch: BRANCH, maxRuns: 300 }).length, 1);
 });
 
-test('collectJobs nie pyta o joby przebiegów w toku', () => {
+test('collectJobs does not ask for jobs of runs in progress', () => {
   const { api, calls } = fakeApi([], new Map());
   const runs = [{ id: 1, status: 'completed' }, { id: 2, status: 'in_progress' }];
   const byRun = collectJobs(api, { repo: REPO }, runs);
@@ -87,7 +87,7 @@ test('mediana: nieparzysta, parzysta, pusta', () => {
   assert.equal(median([]), null);
 });
 
-test('czas między znacznikami i odrzucenie niepełnych danych', () => {
+test('time between marks and rejection of incomplete data', () => {
   assert.equal(secondsBetween('2026-12-24T10:00:00Z', '2026-12-24T10:04:39Z'), 279);
   assert.equal(secondsBetween(null, '2026-12-24T10:00:00Z'), null);
   assert.equal(secondsBetween('2026-12-24T10:05:00Z', '2026-12-24T10:00:00Z'), null);
@@ -101,13 +101,13 @@ test('system operacyjny z etykiet joba', () => {
   assert.equal(osOf(undefined), 'inne');
 });
 
-test('format czasu: m:ss, brak danych słowami', () => {
+test('time format: m:ss, missing data written as words', () => {
   assert.equal(fmtDur(279), '4:39');
   assert.equal(fmtDur(59.6), '1:00');
   assert.equal(fmtDur(null), 'brak danych');
 });
 
-test('próbka z fixtures: liczniki przebiegów, w toku pominięty', () => {
+test('fixture sample: run counters, run in progress skipped', () => {
   const s = fixtureSummary();
   assert.equal(s.sample.total, 7);
   assert.equal(s.sample.done, 6);
@@ -120,7 +120,7 @@ test('przebieg w toku nie wchodzi do wierszy tabeli', () => {
   assert.ok(s.rows.every((r) => r.last === null || r.last.runId !== 51510160188));
 });
 
-test('mediana joba bierze tylko joby zakończone; anulowane nie zaniżają czasu', () => {
+test('job median uses finished jobs only; cancelled jobs do not lower it', () => {
   const s = fixtureSummary();
   const bridge = s.rows.find((r) => r.job.startsWith('bridge contract'));
   assert.equal(bridge.runs, 2);
@@ -133,7 +133,7 @@ test('mediana joba bierze tylko joby zakończone; anulowane nie zaniżają czasu
   assert.equal(bridge.longestStep.median, 194);
 });
 
-test('job tylko anulowany: czas i najdłuższy krok to brak danych, nie zero', () => {
+test('job that is only cancelled: duration and longest step are missing data, not zero', () => {
   const s = fixtureSummary();
   const gpu = s.rows.find((r) => r.workflow.startsWith('Tauri gpu3d'));
   assert.equal(gpu.durationMedian, null);
@@ -142,7 +142,7 @@ test('job tylko anulowany: czas i najdłuższy krok to brak danych, nie zero', (
   assert.match(md, /gpu3d tests on lavapipe.*brak danych \| brak danych \| brak danych/);
 });
 
-test('czerwone przebiegi z ostatnich 7 dni są w raporcie, z nazwą kroku', () => {
+test('red runs from the last 7 days are in the report, with the step name', () => {
   const s = fixtureSummary();
   assert.equal(s.redRuns.length, 2);
   const bridgeRed = s.redRuns.find((r) => r.runId === 51510160030);
@@ -151,7 +151,7 @@ test('czerwone przebiegi z ostatnich 7 dni są w raporcie, z nazwą kroku', () =
   ]);
 });
 
-test('czerwone sprzed 7 dni są pomijane', () => {
+test('red runs older than 7 days are skipped', () => {
   const s = fixtureSummary(new Date('2027-02-01T00:00:00Z'));
   assert.equal(s.redRuns.length, 0);
   assert.match(renderMarkdown(s), /Czerwone przebiegi w próbie z ostatnich 7 dni: brak/);
@@ -166,7 +166,7 @@ test('koszt minut jest oznaczony jako szacunek i sumuje mediany per workflow', (
   assert.match(renderMarkdown(s), /SZACUNEK/);
 });
 
-test('pusta próbka: brak danych słowami, nie tabela z zerami', () => {
+test('empty sample: missing data written as words, no table of zeros', () => {
   const s = summarize({ runs: [], jobsByRun: new Map(), repo: REPO, branch: BRANCH, now: NOW });
   const md = renderMarkdown(s);
   assert.match(md, /Brak danych: API nie zwróciło żadnego przebiegu/);
@@ -187,7 +187,7 @@ test('w tabeli znak | w nazwie jest escapowany', () => {
   assert.match(md, /\| A\\\|B \| j \|/);
 });
 
-test('parseArgs: gałąź wymagana, --runs dodatnie, nieznana opcja odrzucona', () => {
+test('parseArgs: branch required, --runs positive, unknown option rejected', () => {
   assert.throws(() => parseArgs([]), /podaj nazwę gałęzi/);
   assert.throws(() => parseArgs(['x', '--runs', '0']), /--runs/);
   assert.throws(() => parseArgs(['x', '--zle']), /nieznana opcja/);
@@ -197,7 +197,7 @@ test('parseArgs: gałąź wymagana, --runs dodatnie, nieznana opcja odrzucona', 
   assert.equal(o.json, true);
 });
 
-test('buildReport składa próbę z fake API (bez sieci)', () => {
+test('buildReport assembles the sample from a fake API (no network)', () => {
   const { api } = fakeApi(fixtureRuns, jobsByRun);
   const s = buildReport({ repo: REPO, branch: BRANCH, runs: 100 }, api, NOW);
   assert.equal(s.sample.total, 7);
