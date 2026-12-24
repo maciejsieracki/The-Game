@@ -3887,14 +3887,13 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     }
     // A batch outside `WEB_SHADOW_FLAGS` casts and receives by the fallback rule
     // alone, whatever the web mesh says: every family of a scene that can do
-    // either needs a row with the web flags. `camp:` is a label of this file
-    // only (the port draws no barbarian camp yet); the web merges a camp
-    // (`main.ts:3410`, `mergeDecor.ts:143-144`), so both flags are set, as in the
-    // fallback.
+    // either needs a row with what the web draws. `camp:` has one too, although
+    // only this file draws a camp: the web merges it (`main.ts:3410`), so it
+    // casts but shows no shadow, like the improvements.
     let unlisted: Vec<&str> = batches
         .iter()
         .filter(|b| casts_shadow(b) || receives_shadow(b))
-        .filter(|b| web_shadow_flags(&b.label).is_none() && !b.label.starts_with("camp:"))
+        .filter(|b| web_shadow_flags(&b.label).is_none())
         .map(|b| b.label.as_str())
         .collect();
     assert!(unlisted.is_empty(), "no web shadow flags for {unlisted:?}");

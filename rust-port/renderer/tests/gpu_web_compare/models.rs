@@ -135,6 +135,7 @@ pub fn prepare(full: &mut fixture::FullMap, scene: &str) {
         GALLEY => {
             assert_eq!(terrain(full, GALLEY_HEXES[0]), vm::Terrain::PlytkieMorze);
             assert_eq!(terrain(full, GALLEY_HEXES[1]), vm::Terrain::Morze);
+            assert_eq!(terrain(full, GALLEY_HEXES[2]), vm::Terrain::PlytkieMorze);
         }
         HERD => {
             for h in HERDS {

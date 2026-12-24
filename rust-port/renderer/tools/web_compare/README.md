@@ -93,7 +93,8 @@ exceptions listed there.
 
 Every value is MAE / BAD% / SSIM; all rows were measured again in one run per
 quality with the 47 scenes then in the list; the worst ROI is the one with the
-lowest SSIM. Older tables
+lowest SSIM. The high rows were measured again on 2026-12-24 with all 51 scenes,
+after the fix of "Shadows on merged decor"; it left every medium frame unchanged. Older tables
 of this file (2026-12-22) described earlier renderer states and were removed;
 they are in the git history. Two web runs of the same page give identical
 PNGs in both qualities.
@@ -141,23 +142,23 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 
 | scene | FULL | MASKED | worst ROI | result |
 |---|---|---|---|---|
-| terrain | 0.78 / 0.11 / 0.9862 | 0.78 / 0.11 / 0.9862 | — | PASS |
-| rivers | 0.46 / 0.04 / 0.9906 | 0.46 / 0.04 / 0.9906 | river@8,9 1.29 / 0.00 / 0.9791 | PASS |
+| terrain | 0.78 / 0.11 / 0.9863 | 0.78 / 0.11 / 0.9863 | — | PASS |
+| rivers | 0.45 / 0.04 / 0.9908 | 0.45 / 0.04 / 0.9908 | river@16,5 1.12 / 0.06 / 0.9802 | PASS |
 | fog | 0.64 / 0.11 / 0.9898 | 0.64 / 0.11 / 0.9898 | — | PASS |
-| cities | 0.65 / 0.03 / 0.9880 | 0.65 / 0.03 / 0.9880 | city@10,8 1.41 / 0.02 / 0.9821 | PASS |
+| cities | 0.64 / 0.03 / 0.9880 | 0.64 / 0.03 / 0.9880 | city@10,8 1.41 / 0.02 / 0.9821 | PASS |
 | units | 0.63 / 0.02 / 0.9871 | 0.63 / 0.02 / 0.9871 | unit@12,5 1.60 / 0.00 / 0.9692 | PASS |
 | large | 2.25 / 0.62 / 0.9634 | 2.24 / 0.62 / 0.9634 | — | PASS |
-| improvements | 0.58 / 0.02 / 0.9878 | 0.58 / 0.02 / 0.9878 | improvement@10,8 1.68 / 0.00 / 0.9513 | PASS |
-| resources | 0.57 / 0.02 / 0.9881 | 0.57 / 0.02 / 0.9881 | resource@12,5 0.39 / 0.00 / 0.9677 | PASS |
-| villages | 0.60 / 0.02 / 0.9877 | 0.60 / 0.02 / 0.9877 | village@13,10 1.48 / 0.00 / 0.9714 | PASS |
-| coast | 0.65 / 0.02 / 0.9884 | 0.65 / 0.02 / 0.9884 | waterPool@22,2 0.96 / 0.00 / 0.9640 | PASS |
-| clouds | 0.78 / 0.11 / 0.9862 | 0.78 / 0.11 / 0.9862 | cloud@174#0 0.81 / 0.00 / 0.9800 | PASS |
+| improvements | 0.58 / 0.02 / 0.9879 | 0.58 / 0.02 / 0.9879 | improvement@10,8 1.66 / 0.14 / 0.9523 | PASS |
+| resources | 0.57 / 0.02 / 0.9882 | 0.57 / 0.02 / 0.9882 | resource@12,5 0.39 / 0.00 / 0.9676 | PASS |
+| villages | 0.59 / 0.02 / 0.9878 | 0.59 / 0.02 / 0.9878 | village@13,10 0.91 / 0.00 / 0.9748 | PASS |
+| coast | 0.64 / 0.02 / 0.9885 | 0.64 / 0.02 / 0.9885 | waterPool@22,2 0.96 / 0.00 / 0.9640 | PASS |
+| clouds | 0.78 / 0.11 / 0.9863 | 0.78 / 0.11 / 0.9863 | cloud@174#0 0.81 / 0.00 / 0.9800 | PASS |
 | selection | 0.61 / 0.03 / 0.9882 | 0.61 / 0.03 / 0.9882 | route 1.07 / 0.02 / 0.9821 | PASS |
-| borders | 0.59 / 0.03 / 0.9880 | 0.59 / 0.03 / 0.9880 | border1@13,5>13,6 2.28 / 0.35 / 0.9309 | PASS |
-| metals | 0.58 / 0.02 / 0.9878 | 0.58 / 0.02 / 0.9878 | metal@12,5 0.71 / 0.00 / 0.9796 | PASS |
-| animals | 0.57 / 0.02 / 0.9883 | 0.57 / 0.02 / 0.9883 | animal@10,8 0.66 / 0.00 / 0.9522 | PASS |
-| camps | 0.59 / 0.02 / 0.9881 | 0.59 / 0.02 / 0.9881 | camp@10,8 1.99 / 0.03 / 0.9729 | PASS |
-| hills | 0.69 / 0.02 / 0.9880 | 0.69 / 0.02 / 0.9880 | hill@17,8 1.84 / 0.20 / 0.9664 | PASS |
+| borders | 0.58 / 0.03 / 0.9881 | 0.58 / 0.03 / 0.9881 | border1@13,5>13,6 2.28 / 0.35 / 0.9309 | PASS |
+| metals | 0.58 / 0.02 / 0.9879 | 0.58 / 0.02 / 0.9879 | metal@12,5 0.70 / 0.00 / 0.9796 | PASS |
+| animals | 0.57 / 0.02 / 0.9883 | 0.57 / 0.02 / 0.9883 | animal@10,8 0.66 / 0.00 / 0.9523 | PASS |
+| camps | 0.57 / 0.02 / 0.9882 | 0.57 / 0.02 / 0.9882 | camp@12,5 1.35 / 0.05 / 0.9772 | PASS |
+| hills | 0.69 / 0.02 / 0.9880 | 0.69 / 0.02 / 0.9880 | hill@17,8 1.70 / 0.20 / 0.9697 | PASS |
 | wonders | 0.45 / 0.02 / 0.9898 | 0.45 / 0.02 / 0.9898 | wonder@15,7 1.26 / 0.00 / 0.9845 | PASS |
 | wonders_b | 0.46 / 0.02 / 0.9898 | 0.46 / 0.02 / 0.9898 | wonder@15,7 1.12 / 0.05 / 0.9814 | PASS |
 | wonders_c | 0.46 / 0.02 / 0.9897 | 0.46 / 0.02 / 0.9897 | wonder@15,7 2.50 / 0.00 / 0.9576 | PASS |
@@ -165,16 +166,16 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | cities-size | 0.71 / 0.02 / 0.9882 | 0.71 / 0.02 / 0.9882 | city@15,7 2.10 / 0.15 / 0.9577 | PASS |
 | units_era | 0.63 / 0.03 / 0.9871 | 0.63 / 0.03 / 0.9871 | unit@12,5 1.63 / 0.12 / 0.9690 | PASS |
 | units_era_b | 0.62 / 0.03 / 0.9873 | 0.62 / 0.03 / 0.9873 | unit@15,7 1.36 / 0.03 / 0.9719 | PASS |
-| units_era_c | 0.63 / 0.02 / 0.9873 | 0.63 / 0.02 / 0.9873 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS |
+| units_era_c | 0.62 / 0.02 / 0.9874 | 0.62 / 0.02 / 0.9874 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS |
 | fog_edge | 0.54 / 0.39 / 0.9886 | 0.54 / 0.39 / 0.9886 | edge_visible_explored 0.49 / 0.22 / 0.9932 | PASS |
 | clouds_low | 0.12 / 0.13 / 0.9978 | 0.12 / 0.13 / 0.9978 | cloud@2#0 0.21 / 0.10 / 0.9963 | PASS |
 | clouds_medium | 0.14 / 0.11 / 0.9980 | 0.14 / 0.11 / 0.9980 | cloud@2#0 0.15 / 0.00 / 0.9975 | PASS |
 | shore | 0.50 / 0.01 / 0.9914 | 0.50 / 0.01 / 0.9914 | shore@15,14 0.96 / 0.00 / 0.9857 | PASS |
-| fog_objects | 0.33 / 0.04 / 0.9919 | 0.33 / 0.04 / 0.9919 | fog_object@7,4 1.42 / 0.12 / 0.9566 | PASS |
-| borders_multi | 0.78 / 0.03 / 0.9864 | 0.78 / 0.03 / 0.9864 | contact0-1@12,6>12,7 1.19 / 0.00 / 0.9695 | PASS |
-| unit_moved | 0.59 / 0.05 / 0.9885 | 0.59 / 0.05 / 0.9885 | unit_figure 3.08 / 0.41 / 0.9418 | PASS |
+| fog_objects | 0.32 / 0.04 / 0.9921 | 0.32 / 0.04 / 0.9921 | fog_object@7,4 1.39 / 0.12 / 0.9567 | PASS |
+| borders_multi | 0.77 / 0.03 / 0.9864 | 0.77 / 0.03 / 0.9864 | contact0-1@12,6>12,7 1.19 / 0.00 / 0.9695 | PASS |
+| unit_moved | 0.58 / 0.05 / 0.9886 | 0.58 / 0.05 / 0.9886 | unit_figure 3.08 / 0.41 / 0.9418 | PASS |
 | unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
-| small_objects | 0.30 / 0.16 / 0.9889 | 0.30 / 0.16 / 0.9889 | owce@10,10#0 0.70 / 0.00 / 0.9781 | PASS |
+| small_objects | 0.30 / 0.16 / 0.9890 | 0.30 / 0.16 / 0.9890 | owce@10,10#0 0.68 / 0.00 / 0.9781 | PASS |
 
 All 51 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
@@ -194,17 +195,17 @@ Margin = 0.90 − SSIM of the failing ROI:
 |---|---|---|---|---|---|---|
 | cities | city@10,8 | 22.80 / 30.14 / 0.4756 | 0.9821 | 0.4244 | 22.59 / 29.68 / 0.4767 | 0.4233 |
 | units | unit@10,8 | 4.45 / 7.41 / 0.7011 | 0.9752 | 0.1989 | 4.91 / 9.52 / 0.6785 | 0.2215 |
-| improvements | improvement@10,8 | 6.32 / 10.62 / 0.7366 | 0.9513 | 0.1634 | 5.88 / 10.48 / 0.7141 | 0.1859 |
-| resources | resource@10,8 | 4.16 / 8.30 / 0.7551 | 0.9760 | 0.1449 | 3.14 / 8.83 / 0.7651 | 0.1349 |
-| villages | village@10,8 | 12.45 / 21.00 / 0.5102 | 0.9738 | 0.3898 | 11.23 / 21.53 / 0.4971 | 0.4029 |
+| improvements | improvement@10,8 | 6.32 / 10.62 / 0.7366 | 0.9523 | 0.1634 | 5.88 / 10.48 / 0.7141 | 0.1859 |
+| resources | resource@10,8 | 4.16 / 8.30 / 0.7551 | 0.9759 | 0.1449 | 3.14 / 8.83 / 0.7651 | 0.1349 |
+| villages | village@10,8 | 12.45 / 21.00 / 0.5102 | 0.9773 | 0.3898 | 11.23 / 21.53 / 0.4971 | 0.4029 |
 | coast | coast@15,8 | 10.05 / 15.67 / 0.8071 | 0.9803 | 0.0929 | 9.28 / 16.64 / 0.8091 | 0.0909 |
 | clouds | cloud@0#0 | 11.18 / 10.42 / 0.7554 | 0.9877 | 0.1446 | 10.96 / 9.97 / 0.7489 | 0.1511 |
 | selection | selection | 9.06 / 10.88 / 0.6477 | 0.9852 | 0.2523 | 9.00 / 9.79 / 0.6496 | 0.2504 |
 | borders | border0@11,8>12,8 | 26.43 / 53.12 / 0.7721 | 0.9946 | 0.1279 | 25.21 / 51.88 / 0.7941 | 0.1059 |
-| metals | metal@10,8 | 2.96 / 3.90 / 0.8291 | 0.9815 | 0.0709 | 2.38 / 4.24 / 0.8234 | 0.0766 |
-| animals | animal@10,8 | 2.18 / 2.11 / 0.3407 | 0.9522 | 0.5593 | 2.18 / 1.84 / 0.3812 | 0.5188 |
-| camps | camp@10,8 | 10.99 / 20.90 / 0.4828 | 0.9729 | 0.4172 | 10.05 / 23.31 / 0.4452 | 0.4548 |
-| hills | hill@15,8 | 6.02 / 6.35 / 0.7700 | 0.9890 | 0.1300 | 4.89 / 7.26 / 0.7316 | 0.1684 |
+| metals | metal@10,8 | 2.96 / 3.90 / 0.8291 | 0.9817 | 0.0709 | 2.38 / 4.24 / 0.8234 | 0.0766 |
+| animals | animal@10,8 | 2.18 / 2.11 / 0.3407 | 0.9523 | 0.5593 | 2.18 / 1.84 / 0.3812 | 0.5188 |
+| camps | camp@10,8 | 10.99 / 20.90 / 0.4828 | 0.9785 | 0.4172 | 10.05 / 23.31 / 0.4452 | 0.4548 |
+| hills | hill@15,8 | 6.02 / 6.35 / 0.7700 | 0.9893 | 0.1300 | 4.89 / 7.26 / 0.7316 | 0.1684 |
 | wonders | wonder@10,8 | 17.76 / 28.73 / 0.5908 | 0.9951 | 0.3092 | 17.32 / 28.88 / 0.5849 | 0.3151 |
 | wonders_b | wonder@10,8 | 19.86 / 27.07 / 0.4403 | 0.9817 | 0.4597 | 18.70 / 25.90 / 0.4178 | 0.4822 |
 | wonders_c | wonder@10,8 | 13.64 / 21.81 / 0.6712 | 0.9918 | 0.2288 | 13.03 / 31.33 / 0.6348 | 0.2652 |
@@ -262,7 +263,7 @@ High, MAE / BAD% / SSIM (2026-12-23, llvmpipe reference):
 | | FULL | MASKED |
 |---|---|---|
 | `terrain`, Rust without MSAA | 1.52 / 0.68 / 0.9611 | 1.51 / 0.68 / 0.9614 |
-| `terrain`, Rust MSAA 4× | 0.78 / 0.11 / 0.9862 | 0.78 / 0.11 / 0.9862 |
+| `terrain`, Rust MSAA 4× | 0.78 / 0.11 / 0.9863 | 0.78 / 0.11 / 0.9863 |
 | `units`, Rust without MSAA | 1.22 / 0.42 / 0.9676 | 1.22 / 0.42 / 0.9676 |
 | `units`, Rust MSAA 4× | 0.63 / 0.02 / 0.9871 | 0.63 / 0.02 / 0.9871 |
 
@@ -359,7 +360,7 @@ Results and negatives: see "Measurement" above (thresholds unchanged).
 
 `animals` in high: the cattle pair is 7 × 6 px on screen in a ROI of
 20 × 19 px (4 SSIM windows), so single MSAA samples decide the SSIM: 0.8597
-against SwiftShader (FAIL), 0.9522 against llvmpipe (PASS, in the high CI step
+against SwiftShader (FAIL), 0.9523 against llvmpipe (PASS, in the high CI step
 since R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223). See "Small objects
 in high" below. The livestock / sheep models are this small in the web frame
 too (same `buildImprovementSectored` layer), so the ROIs of `animals` and
@@ -395,7 +396,7 @@ The same web page rendered by Mesa llvmpipe (now the high reference) separates t
 |---|---|---|---|
 | web SwiftShader vs Rust (the gate until 2026-12-23) | **0.8597**; 1.09 | 0.9848; 1.33 | 0.9682; 0.96 |
 | web SwiftShader vs web llvmpipe (no Rust at all) | **0.8980**; 0.84 | 0.9956; 0.43 | 0.9883; 0.57 |
-| web llvmpipe vs Rust (the gate now) | 0.9522; 0.66 | 0.9881; 1.10 | 0.9652; 1.15 |
+| web llvmpipe vs Rust (the gate now) | 0.9523; 0.66 | 0.9881; 1.10 | 0.9652; 1.15 |
 | web llvmpipe vs Rust drawn bottom-up (experiment) | 0.9998; 0.15 | 1.0000; 0.00 | 0.9966; 0.07 |
 
 The reference breaks 0.90 against itself on another rasteriser, and with the
@@ -666,7 +667,7 @@ Mesa llvmpipe with MSAA 4×, see "Reference rasteriser"):
 | `units_era_b` | medium | 0.14 / 0.15 / 0.9927 | unit@15,7 0.80 / 0.54 / 0.9697 | PASS | unit@10,8 SSIM 0.6761 → FAIL (rc 1) |
 | `units_era_b` | high | 0.62 / 0.03 / 0.9873 | unit@15,7 1.36 / 0.03 / 0.9719 | PASS | unit@10,8 SSIM 0.7005 → FAIL (rc 1) |
 | `units_era_c` | medium | 0.14 / 0.15 / 0.9928 | unit@15,7 0.80 / 0.59 / 0.9714 | PASS | unit@10,8 SSIM 0.6681 → FAIL (rc 1) |
-| `units_era_c` | high | 0.63 / 0.02 / 0.9873 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS | unit@10,8 SSIM 0.6918 → FAIL (rc 1) |
+| `units_era_c` | high | 0.62 / 0.02 / 0.9874 | unit@15,7 1.39 / 0.05 / 0.9702 | PASS | unit@10,8 SSIM 0.6918 → FAIL (rc 1) |
 
 The units are small at this zoom (~15 px): the ROI catches a missing unit,
 not reliably a swapped variant of similar size; the variant itself is
@@ -768,16 +769,16 @@ ROI SSIM of the complete frame (worst ROI) and of the missing object (range)
 
 | object (k) | ROIs | complete: medium / high | missing: medium | missing: high |
 |---|---|---|---|---|
-| clay (0) | 4 | 0.9937 / 0.9865 | 0.5173–0.6976 | 0.5565–0.7385 |
+| clay (0) | 4 | 0.9937 / 0.9866 | 0.5173–0.6976 | 0.5565–0.7385 |
 | copper (1) | 4 | 0.9932 / 0.9815 | 0.4716–0.7296 | 0.5308–0.7444 |
 | sheep (2) | 1 | 1.0000 / 0.9781 | 0.2652 | 0.2778 |
-| ore (3) | 1 | 0.9990 / 0.9832 | 0.6037 | 0.5910 |
+| ore (3) | 1 | 0.9990 / 0.9833 | 0.6037 | 0.5910 |
 
-Frame (masked): 0.18 / 0.29 / 0.9871 medium, 0.30 / 0.16 / 0.9889 high.
+Frame (masked): 0.18 / 0.29 / 0.9871 medium, 0.30 / 0.16 / 0.9890 high.
 
 The margin of the complete frame in medium depends on the camera: worst ROI at
 0.35 / 0.4 / 0.45 / 0.5 / 0.6 of the distance 0.9281 / 0.9932 / 0.9739 / 0.9205
-/ 0.8542 (a FAIL) in medium, 0.9646 / 0.9781 / 0.9671 / 0.9714 / 0.9747 in high.
+/ 0.8542 (a FAIL) in medium, 0.9641 / 0.9781 / 0.9670 / 0.9714 / 0.9749 in high.
 At 0.6 in medium 10 pixels of the failing ROI (miedz@9,10#3) differ: 7 on the
 edge between two grass hexes that runs through it, 3 on the outline of the
 copper (both edge rasterisation, known cause 3). The frame at 0.4 is
@@ -822,7 +823,7 @@ and 8.48 in high.
 
 | scene | Rust frame only | medium | high |
 |---|---|---|---|
-| `fog_objects` | `WEB_COMPARE_DROP_OBJECT=1`: objects undimmed | 5 of 6; fog_object@14,5 12.52 / 19.23 / 0.4435, margin 0.4565 | 5 of 6; fog_object@14,5 11.92 / 16.89 / 0.4633, margin 0.4367 |
+| `fog_objects` | `WEB_COMPARE_DROP_OBJECT=1`: objects undimmed | 5 of 6; fog_object@14,5 12.52 / 19.23 / 0.4435, margin 0.4565 | 5 of 6; fog_object@14,5 12.75 / 17.44 / 0.4488, margin 0.4512 |
 | `borders_multi` | `WEB_COMPARE_DROP_OBJECT=1`: border of state 2 missing | 16 of 42; contact0-2@7,9>7,10 36.05 / 44.00 / 0.4817, margin 0.4183 | 17 of 42; contact0-2@7,9>7,10 35.91 / 44.73 / 0.4885, margin 0.4115 |
 | `borders_multi` | `WEB_COMPARE_WRONG_COLOR=1`: state 2 in the civ colour of state 1 | 17 of 42; contact2-3@12,10>12,11 26.40 / 36.39 / 0.3573, margin 0.5427 | 17 of 42; contact2-3@12,10>12,11 26.63 / 36.90 / 0.3421, margin 0.5579 |
 | `borders_multi` | `WEB_COMPARE_WRONG_RELATION=1`: state 2 in the relation colour of state 1 (war instead of alliance) | 16 of 42; contact2-3@12,10>13,10 17.91 / 16.83 / 0.9566, MAE margin 9.91 | 16 of 42; contact2-3@12,10>13,10 17.77 / 17.02 / 0.9564, MAE margin 9.77 |
@@ -1014,9 +1015,9 @@ Metrics MAE / BAD% / SSIM (masked), thresholds unchanged:
 | `token_signs` | medium | 0.39 / 0.15 / 0.9924 | stars:302 0.20 / 0.22 / 0.9682 | PASS |
 | `token_signs` | high | 0.78 / 0.10 / 0.9885 | stars:301 2.47 / 0.47 / 0.9614 | PASS |
 | `general_ring` | medium | 0.20 / 0.21 / 0.9918 | general:311#7 0.46 / 0.63 / 0.9682 | PASS |
-| `general_ring` | high | 0.75 / 0.09 / 0.9863 | commander:311 3.28 / 1.32 / 0.9204 | PASS |
+| `general_ring` | high | 0.73 / 0.08 / 0.9865 | commander:311 3.28 / 1.32 / 0.9204 | PASS |
 | `general_ring_far` | medium | 0.20 / 0.23 / 0.9926 | owner:313 1.25 / 1.07 / 0.9679 | PASS |
-| `general_ring_far` | high | 0.73 / 0.10 / 0.9870 | commander:311 4.07 / 0.24 / 0.9431 | PASS |
+| `general_ring_far` | high | 0.72 / 0.10 / 0.9871 | commander:311 4.07 / 0.24 / 0.9431 | PASS |
 
 Negatives: `WEB_COMPARE_DROP_LABEL=<prefix>` (one kind of sign missing; an empty
 prefix drops all = the frame before this topic), `WEB_COMPARE_DROP_OBJECT=1`
@@ -1204,13 +1205,44 @@ these does:
 
 The overlay rows are pinned by `overlay_batches_neither_cast_nor_receive`
 (`tests/gpu_shadow_flags.rs`). `gpu_web_compare.rs` fails any scene with a batch
-that casts or receives without a row in `WEB_SHADOW_FLAGS`. The one exception is
-`camp:`, a label of that test only: the web merges a camp (`main.ts:3410`), so both
-flags are set, which is also the fallback.
+that casts or receives without a row in `WEB_SHADOW_FLAGS`. `camp:` has a row too,
+although only that test draws a camp: the web merges it (`main.ts:3410`), so it casts
+and shows no shadow (see "Shadows on merged decor").
 
 `deposit:` keeps one pair for the whole model although the web merges a deposit
 only from 7 meshes up (`main.ts:3177-3180`): the 16 deposit models have 12 to 38
 meshes, so all are merged.
+
+The audit compared flags, not pixels, so it missed the merged decor: there the web sets
+`receiveShadow` and draws nothing. Next section.
+
+### Shadows on merged decor
+
+The web sets `receiveShadow = true` on every mesh of `collapseToMergedMesh`
+(`mergeDecor.ts:134-144`: improvements and roads, deposits, villages, barbarian camps,
+oases), yet draws no shadow on them. The merged geometry has no `normal` attribute
+(flat shading needs none), and `shadowmap_vertex` of three r169 normalises the
+normal it reads, here a zero vector; the shadow coordinate most likely becomes NaN and
+fails the frustum test of `getShadow`, i.e. "lit". The mechanism is read from the
+shader code, the effect is measured. The port took the flag literally and darkened
+roads and oases in high, inside the thresholds. Now those rows of `WEB_SHADOW_FLAGS`
+have `receive = false`, casting is unchanged (high, MAE; "web with a `normal`" = the
+pin page with that attribute added, its medium frames equal the pin byte for byte):
+
+| ROI | port before, pin | port before, web with a `normal` | port now, pin |
+|---|---|---|---|
+| `roads`, frame | 0.79 | 0.49 | 0.50 |
+| link@18,13>19,13 | 4.45 | 0.73 | 0.79 |
+| `herd_oasis`, frame | 0.56 | 0.44 | 0.44 |
+| oasis@6,5 | 0.80 | 0.25 | 0.25 |
+
+In high 41 of the 51 Rust frames changed and in every one the frame MAE fell and
+SSIM rose; `relief_objects`, `token_signs`, the six `labels_*` and `clouds_low` /
+`clouds_medium` (no shadows) did not change, nor did any medium frame. In single ROIs
+SSIM fell by at most 0.0015 (pig@5,4, whose MAE fell) and MAE rose by at most 0.005
+(fog_object@12,2). The thresholds do not see this
+defect; `merged_decor_casts_but_shows_no_shadow` (`tests/gpu_shadow_flags.rs`)
+does, on pixels.
 
 ### Narrow margin of `borders` in medium
 
@@ -1283,19 +1315,19 @@ out. `web px` = web pixels the rivers change in the ROI (the web page with
 | river@8,5 | 79 / 113 | 0.11 / 0.10 / 0.9967 | 6.10 / 8.23 / 0.8337 FAIL | 1.14 / 0.00 / 0.9905 | 6.06 / 8.85 / 0.8765 FAIL |
 | river@8,6 | 90 / 126 | 0.11 / 0.09 / 0.9980 | 6.11 / 8.29 / 0.8581 FAIL | 0.93 / 0.00 / 0.9940 | 6.09 / 8.76 / 0.8961 FAIL |
 | river@8,7 | 99 / 140 | 0.03 / 0.00 / 0.9995 | 5.95 / 8.36 / 0.9265 pass | 0.85 / 0.00 / 0.9947 | 6.01 / 8.95 / 0.9512 pass |
-| river@8,8 | 117 / 154 | 0.17 / 0.22 / 0.9960 | 6.13 / 8.68 / 0.9820 pass | 1.00 / 0.00 / 0.9902 | 6.25 / 9.26 / 0.9791 pass |
-| river@8,9 | 135 / 181 | 0.24 / 0.43 / 0.9937 | 7.00 / 8.60 / 0.8528 FAIL | 1.29 / 0.00 / 0.9791 | 7.57 / 9.03 / 0.8732 FAIL |
-| river@8,10 | 142 / 218 | 0.03 / 0.00 / 0.9994 | 6.33 / 7.40 / 0.8192 FAIL | 0.62 / 0.00 / 0.9940 | 7.11 / 9.27 / 0.8490 FAIL |
-| river@8,11 | 189 / 246 | 0.11 / 0.26 / 0.9988 | 6.86 / 8.32 / 0.8213 FAIL | 0.81 / 0.00 / 0.9934 | 7.14 / 8.92 / 0.8530 FAIL |
+| river@8,8 | 117 / 154 | 0.17 / 0.22 / 0.9960 | 6.13 / 8.68 / 0.9820 pass | 0.96 / 0.00 / 0.9907 | 6.22 / 9.26 / 0.9799 pass |
+| river@8,9 | 135 / 181 | 0.24 / 0.43 / 0.9937 | 7.00 / 8.60 / 0.8528 FAIL | 1.20 / 0.00 / 0.9813 | 7.48 / 9.03 / 0.8751 FAIL |
+| river@8,10 | 142 / 218 | 0.03 / 0.00 / 0.9994 | 6.33 / 7.40 / 0.8192 FAIL | 0.61 / 0.00 / 0.9942 | 7.10 / 9.27 / 0.8493 FAIL |
+| river@8,11 | 189 / 246 | 0.11 / 0.26 / 0.9988 | 6.86 / 8.32 / 0.8213 FAIL | 0.80 / 0.00 / 0.9936 | 7.13 / 8.92 / 0.8532 FAIL |
 | river@8,12 | 251 / 313 | 0.20 / 0.43 / 0.9933 | 6.71 / 9.23 / 0.8858 FAIL | 0.77 / 0.00 / 0.9883 | 6.85 / 9.59 / 0.8883 FAIL |
 | river@8,13 | 150 / 182 | 0.07 / 0.09 / 0.9977 | 9.46 / 13.39 / 0.9276 FAIL | 0.52 / 0.00 / 0.9931 | 9.76 / 15.09 / 0.9302 FAIL |
-| river@16,5 | 71 / 108 | 0.38 / 0.55 / 0.9778 | 3.88 / 4.72 / 0.8516 FAIL | 1.12 / 0.06 / 0.9805 | 3.78 / 4.84 / 0.8965 FAIL |
+| river@16,5 | 71 / 108 | 0.38 / 0.55 / 0.9778 | 3.88 / 4.72 / 0.8516 FAIL | 1.12 / 0.06 / 0.9802 | 3.78 / 4.84 / 0.8961 FAIL |
 | river@16,6 | 81 / 124 | 0.22 / 0.36 / 0.9813 | 3.93 / 5.23 / 0.9105 pass | 0.91 / 0.00 / 0.9919 | 4.01 / 5.71 / 0.9428 pass |
 | river@16,7 | 90 / 142 | 0.25 / 0.37 / 0.9882 | 3.42 / 5.03 / 0.9720 pass | 0.68 / 0.00 / 0.9960 | 3.49 / 5.46 / 0.9864 pass |
 | mouth@8,13 | 426 / 487 | 0.08 / 0.10 / 0.9969 | 9.85 / 14.09 / 0.7745 FAIL | 0.98 / 0.00 / 0.9895 | 10.43 / 14.65 / 0.7796 FAIL |
 
-Worst ROI of the positive: SSIM 0.9778 (river@16,5) in medium, 0.9791
-(river@8,9) in high, i.e. 0.0778 / 0.0791 over the threshold. The negative fails
+Worst ROI of the positive: SSIM 0.9778 (river@16,5) in medium, 0.9802
+(river@16,5) in high, i.e. 0.0778 / 0.0802 over the threshold. The negative fails
 in 10 of 14 ROIs in both qualities; the strongest is the mouth (SSIM 0.7745 /
 0.7796, 0.1255 / 0.1204 under the threshold, and BAD% over 12). Four ROIs do NOT
 catch the missing river: river@8,7, river@8,8, river@16,6 and river@16,7 (weakest:
@@ -1373,9 +1405,9 @@ Measured 2026-12-23 (masked frame MAE / SSIM, worst ROI SSIM):
 
 | scene | medium | high (llvmpipe, MSAA 4×) | negative medium / high |
 |---|---|---|---|
-| `culture_religion_range` | 0.16 / 0.9928, 0.9792 | 0.64 / 0.9861, 0.9708 | FAIL 7/14 ROI (culture) both |
-| `city_okolica` | 0.29 / 0.9899, 0.9740 | 0.76 / 0.9846, 0.9645 | FAIL 15/19 ROI medium, 14/19 high |
-| `worker_fields` | 0.14 / 0.9908, 0.9873 | 0.57 / 0.9875, 0.9918 | FAIL 1/4 ROI (worker@10,8, SSIM 0.764 / 0.762) |
+| `culture_religion_range` | 0.16 / 0.9928, 0.9792 | 0.64 / 0.9862, 0.9708 | FAIL 7/14 ROI (culture) both |
+| `city_okolica` | 0.29 / 0.9899, 0.9740 | 0.75 / 0.9847, 0.9645 | FAIL 15/19 ROI medium, 14/19 high |
+| `worker_fields` | 0.14 / 0.9908, 0.9873 | 0.56 / 0.9876, 0.9918 | FAIL 1/4 ROI (worker@10,8, SSIM 0.764 / 0.762) |
 
 The 4 (medium) / 5 (high) okolica ROIs that pass in the negative are outer range hexes
 (tint alpha 0.12, no label); the missing overlay is caught by the other 15 / 14.
@@ -1482,7 +1514,7 @@ one.
 | forest@14,13 | 1824 / 2790 | 0.04 / 0.06 / 0.9982 | 0.28 / 0.00 / 0.9925 | 17.50 / 24.47 / 0.5964 | 18.77 / 23.28 / 0.5955 |
 | forest@15,13 | 1846 / 2457 | 0.23 / 0.16 / 0.9898 | 0.86 / 0.00 / 0.9800 | 10.52 / 18.48 / 0.6333 | 12.50 / 16.61 / 0.6129 |
 
-`galley` (0.14 / 0.14 / 0.9935, 0.45 / 0.03 / 0.9925):
+`galley` (0.14 / 0.14 / 0.9935, 0.45 / 0.03 / 0.9926):
 
 | ROI | web px | medium | high | negative, medium | negative, high |
 |---|---|---|---|---|---|
@@ -1493,45 +1525,45 @@ one.
 | hull@7,12 | 788 / 922 | 0.40 / 0.40 / 0.9905 | 1.50 / 0.00 / 0.9783 | 18.78 / 27.94 / 0.5204 | 18.61 / 27.86 / 0.5410 |
 | hull@10,14 | 1736 / 1889 | 1.24 / 0.83 / 0.9709 | 1.73 / 0.09 / 0.9849 | 26.88 / 29.74 / 0.5146 | 26.07 / 30.24 / 0.5413 |
 
-`herd_oasis` (0.12 / 0.16 / 0.9896, 0.56 / 0.39 / 0.9840):
+`herd_oasis` (0.12 / 0.16 / 0.9896, 0.44 / 0.39 / 0.9849):
 
 | ROI | web px | medium | high | negative, medium | negative, high |
 |---|---|---|---|---|---|
-| pig@5,5 | 97 / 113 | 0.16 / 0.13 / 0.9976 | 0.89 / 0.13 / 0.9812 | 9.56 / 12.86 / 0.5000 | 11.25 / 12.86 / 0.5114 |
-| cow@5,5 | 113 / 138 | 0.19 / 0.26 / 0.9983 | 1.88 / 0.51 / 0.9757 | 7.73 / 8.59 / 0.4414 | 9.52 / 10.42 / 0.4587 |
-| pig@5,4 | 48 / 59 | 0.10 / 0.21 / 0.9949 | 1.31 / 0.00 / 0.9668 | 6.27 / 9.92 / 0.5343 | 6.70 / 9.50 / 0.6259 |
-| cow@5,4 | 63 / 70 | 0.23 / 0.17 / 0.9976 | 2.09 / 0.87 / 0.9542 | 8.09 / 9.20 / 0.4378 | 7.06 / 9.38 / 0.5314 |
-| oasis@6,4 | 4108 / 7994 | 0.11 / 0.21 / 0.9930 | 0.69 / 0.00 / 0.9903 | 8.74 / 18.39 / 0.7395 | 11.09 / 18.44 / 0.7529 |
-| oasis@6,5 | 9004 / 21486 | 0.05 / 0.04 / 0.9969 | 0.80 / 0.00 / 0.9896 | 9.98 / 20.62 / 0.7732 | 13.92 / 20.93 / 0.7962 |
-| dune@6,4 | 1528 / 1598 | 0.09 / 0.11 / 0.9961 | 1.09 / 0.00 / 0.9882 | 11.90 / 22.40 / 0.7386 | 17.40 / 29.57 / 0.6462 |
+| pig@5,5 | 97 / 113 | 0.16 / 0.13 / 0.9976 | 0.74 / 0.13 / 0.9815 | 9.56 / 12.86 / 0.5000 | 11.25 / 12.86 / 0.5114 |
+| cow@5,5 | 113 / 138 | 0.19 / 0.26 / 0.9983 | 1.45 / 0.38 / 0.9758 | 7.73 / 8.59 / 0.4414 | 9.52 / 10.42 / 0.4587 |
+| pig@5,4 | 48 / 59 | 0.10 / 0.21 / 0.9949 | 1.24 / 0.00 / 0.9653 | 6.27 / 9.92 / 0.5343 | 6.70 / 9.50 / 0.6259 |
+| cow@5,4 | 63 / 70 | 0.23 / 0.17 / 0.9976 | 2.08 / 0.87 / 0.9543 | 8.09 / 9.20 / 0.4378 | 7.04 / 9.38 / 0.5324 |
+| oasis@6,4 | 4108 / 7994 | 0.11 / 0.21 / 0.9930 | 0.38 / 0.00 / 0.9921 | 8.74 / 18.39 / 0.7395 | 11.09 / 18.44 / 0.7529 |
+| oasis@6,5 | 9004 / 21486 | 0.05 / 0.04 / 0.9969 | 0.25 / 0.00 / 0.9940 | 9.98 / 20.62 / 0.7732 | 13.92 / 20.93 / 0.7962 |
+| dune@6,4 | 1528 / 1598 | 0.09 / 0.11 / 0.9961 | 0.65 / 0.00 / 0.9895 | 11.90 / 22.40 / 0.7386 | 16.91 / 29.57 / 0.6433 |
 
-`roads` (0.10 / 0.09 / 0.9939, 0.79 / 0.05 / 0.9890):
+`roads` (0.10 / 0.09 / 0.9939, 0.50 / 0.05 / 0.9898):
 
 | ROI | web px | medium | high | negative, medium | negative, high |
 |---|---|---|---|---|---|
-| road@19,10 | 1797 / 2340 | 0.39 / 0.34 / 0.9845 | 2.71 / 0.31 / 0.9758 | 14.74 / 15.66 / 0.5851 | 15.93 / 15.81 / 0.6026 |
-| road@18,10 | 1442 / 1785 | 0.71 / 0.63 / 0.9708 | 3.01 / 0.63 / 0.9754 | 17.98 / 27.01 / 0.5904 | 18.85 / 27.16 / 0.5996 |
-| road@18,11 | 1792 / 2513 | 0.17 / 0.17 / 0.9916 | 2.98 / 0.00 / 0.9727 | 19.05 / 27.24 / 0.6089 | 21.17 / 27.75 / 0.6131 |
-| road@20,9 | 698 / 902 | 0.57 / 0.43 / 0.9814 | 3.28 / 0.22 / 0.9707 | 14.37 / 25.65 / 0.6522 | 15.64 / 25.00 / 0.6533 |
-| road@20,10 | 918 / 1161 | 0.20 / 0.17 / 0.9899 | 2.78 / 0.14 / 0.9805 | 20.54 / 21.82 / 0.4872 | 22.15 / 21.99 / 0.4836 |
-| road@17,10 | 1055 / 1089 | 0.11 / 0.04 / 0.9946 | 3.18 / 0.44 / 0.9747 | 23.90 / 38.13 / 0.3248 | 24.76 / 38.49 / 0.3556 |
-| road@16,10 | 528 / 553 | 0.07 / 0.07 / 0.9964 | 2.41 / 0.00 / 0.9851 | 21.94 / 35.42 / 0.2523 | 22.99 / 32.66 / 0.2819 |
-| road@18,12 | 1917 / 2744 | 0.11 / 0.13 / 0.9898 | 2.00 / 0.00 / 0.9831 | 13.06 / 19.20 / 0.7085 | 14.94 / 19.61 / 0.7122 |
-| road@18,13 | 2714 / 4081 | 0.06 / 0.09 / 0.9962 | 2.36 / 0.00 / 0.9807 | 16.80 / 25.32 / 0.6303 | 18.70 / 25.29 / 0.6404 |
-| road@19,13 | 1437 / 2029 | 0.08 / 0.07 / 0.9946 | 3.17 / 0.00 / 0.9789 | 33.34 / 46.99 / 0.2384 | 35.93 / 47.06 / 0.2859 |
-| link@19,10>20,10 | 696 / 835 | 0.00 / 0.00 / 1.0000 | 3.33 / 0.00 / 0.9822 | 35.19 / 36.44 / 0.1331 | 35.44 / 36.68 / 0.1464 |
-| link@19,10>20,9 | 631 / 929 | 0.89 / 0.68 / 0.9590 | 4.42 / 0.23 / 0.9563 | 20.27 / 28.53 / 0.4641 | 22.26 / 27.62 / 0.4877 |
-| link@18,10>19,10 | 684 / 820 | 0.06 / 0.16 / 0.9995 | 3.26 / 0.00 / 0.9843 | 35.90 / 45.45 / 0.0855 | 35.28 / 45.45 / 0.1260 |
-| link@18,11>19,10 | 854 / 1157 | 0.19 / 0.13 / 0.9904 | 2.82 / 0.00 / 0.9746 | 23.14 / 30.44 / 0.4868 | 24.59 / 30.57 / 0.4894 |
-| link@18,11>18,10 | 837 / 1137 | 0.18 / 0.18 / 0.9929 | 3.28 / 0.00 / 0.9729 | 24.33 / 36.75 / 0.4368 | 25.84 / 37.23 / 0.4525 |
-| link@20,10>20,9 | 665 / 860 | 0.26 / 0.20 / 0.9932 | 3.52 / 0.20 / 0.9773 | 19.59 / 26.93 / 0.5033 | 21.36 / 26.43 / 0.4944 |
-| link@17,10>18,10 | 696 / 765 | 0.15 / 0.08 / 0.9993 | 3.67 / 0.71 / 0.9692 | 34.47 / 52.59 / 0.1086 | 34.59 / 52.98 / 0.1382 |
-| link@16,10>17,10 | 732 / 753 | 0.01 / 0.00 / 1.0000 | 2.92 / 0.00 / 0.9821 | 32.45 / 52.24 / 0.0870 | 32.74 / 50.00 / 0.1070 |
-| link@18,12>18,11 | 1169 / 1620 | 0.15 / 0.19 / 0.9929 | 2.91 / 0.00 / 0.9734 | 25.59 / 37.32 / 0.4724 | 27.92 / 38.35 / 0.4812 |
-| link@18,13>19,13 | 1826 / 2589 | 0.10 / 0.10 / 0.9945 | 4.45 / 0.00 / 0.9677 | 43.19 / 62.86 / 0.1218 | 45.10 / 62.86 / 0.2096 |
-| link@18,13>18,12 | 1661 / 2378 | 0.13 / 0.17 / 0.9933 | 2.86 / 0.00 / 0.9761 | 24.09 / 36.09 / 0.5638 | 26.75 / 36.87 / 0.5574 |
+| road@19,10 | 1797 / 2340 | 0.39 / 0.34 / 0.9845 | 0.88 / 0.31 / 0.9833 | 14.74 / 15.66 / 0.5851 | 15.62 / 15.78 / 0.6043 |
+| road@18,10 | 1442 / 1785 | 0.71 / 0.63 / 0.9708 | 1.24 / 0.63 / 0.9797 | 17.98 / 27.01 / 0.5904 | 18.59 / 27.16 / 0.6006 |
+| road@18,11 | 1792 / 2513 | 0.17 / 0.17 / 0.9916 | 1.12 / 0.00 / 0.9783 | 19.05 / 27.24 / 0.6089 | 20.85 / 27.75 / 0.6149 |
+| road@20,9 | 698 / 902 | 0.57 / 0.43 / 0.9814 | 1.19 / 0.22 / 0.9826 | 14.37 / 25.65 / 0.6522 | 15.11 / 24.96 / 0.6536 |
+| road@20,10 | 918 / 1161 | 0.20 / 0.17 / 0.9899 | 0.77 / 0.14 / 0.9889 | 20.54 / 21.82 / 0.4872 | 21.96 / 21.99 / 0.4848 |
+| road@17,10 | 1055 / 1089 | 0.11 / 0.04 / 0.9946 | 0.69 / 0.44 / 0.9851 | 23.90 / 38.13 / 0.3248 | 24.49 / 38.49 / 0.3557 |
+| road@16,10 | 528 / 553 | 0.07 / 0.07 / 0.9964 | 0.32 / 0.00 / 0.9927 | 21.94 / 35.42 / 0.2523 | 22.66 / 32.66 / 0.2831 |
+| road@18,12 | 1917 / 2744 | 0.11 / 0.13 / 0.9898 | 0.74 / 0.00 / 0.9858 | 13.06 / 19.20 / 0.7085 | 14.69 / 19.61 / 0.7136 |
+| road@18,13 | 2714 / 4081 | 0.06 / 0.09 / 0.9962 | 0.69 / 0.00 / 0.9853 | 16.80 / 25.32 / 0.6303 | 18.56 / 25.26 / 0.6409 |
+| road@19,13 | 1437 / 2029 | 0.08 / 0.07 / 0.9946 | 0.71 / 0.00 / 0.9887 | 33.34 / 46.99 / 0.2384 | 35.92 / 47.06 / 0.2863 |
+| link@19,10>20,10 | 696 / 835 | 0.00 / 0.00 / 1.0000 | 0.28 / 0.00 / 0.9964 | 35.19 / 36.44 / 0.1331 | 35.44 / 36.68 / 0.1464 |
+| link@19,10>20,9 | 631 / 929 | 0.89 / 0.68 / 0.9590 | 1.51 / 0.23 / 0.9714 | 20.27 / 28.53 / 0.4641 | 21.52 / 27.62 / 0.4911 |
+| link@18,10>19,10 | 684 / 820 | 0.06 / 0.16 / 0.9995 | 0.28 / 0.00 / 0.9952 | 35.90 / 45.45 / 0.0855 | 35.23 / 45.45 / 0.1260 |
+| link@18,11>19,10 | 854 / 1157 | 0.19 / 0.13 / 0.9904 | 0.98 / 0.00 / 0.9851 | 23.14 / 30.44 / 0.4868 | 24.58 / 30.57 / 0.4900 |
+| link@18,11>18,10 | 837 / 1137 | 0.18 / 0.18 / 0.9929 | 1.19 / 0.00 / 0.9764 | 24.33 / 36.75 / 0.4368 | 25.81 / 37.23 / 0.4525 |
+| link@20,10>20,9 | 665 / 860 | 0.26 / 0.20 / 0.9932 | 0.96 / 0.20 / 0.9874 | 19.59 / 26.93 / 0.5033 | 20.78 / 26.43 / 0.5016 |
+| link@17,10>18,10 | 696 / 765 | 0.15 / 0.08 / 0.9993 | 1.00 / 0.71 / 0.9850 | 34.47 / 52.59 / 0.1086 | 34.59 / 52.98 / 0.1382 |
+| link@16,10>17,10 | 732 / 753 | 0.01 / 0.00 / 1.0000 | 0.32 / 0.00 / 0.9959 | 32.45 / 52.24 / 0.0870 | 32.74 / 50.00 / 0.1070 |
+| link@18,12>18,11 | 1169 / 1620 | 0.15 / 0.19 / 0.9929 | 1.11 / 0.00 / 0.9773 | 25.59 / 37.32 / 0.4724 | 27.92 / 38.35 / 0.4812 |
+| link@18,13>19,13 | 1826 / 2589 | 0.10 / 0.10 / 0.9945 | 0.79 / 0.00 / 0.9838 | 43.19 / 62.86 / 0.1218 | 45.10 / 62.86 / 0.2096 |
+| link@18,13>18,12 | 1661 / 2378 | 0.13 / 0.17 / 0.9933 | 1.00 / 0.00 / 0.9797 | 24.09 / 36.09 / 0.5638 | 26.75 / 36.87 / 0.5574 |
 
-Narrowest margins (SSIM − 0.90): complete frame 0.0384 (hull@8,14, medium), 0.0542
+Narrowest margins (SSIM − 0.90): complete frame 0.0384 (hull@8,14, medium), 0.0543
 (cow@5,4, high); negatives 0.0615 below the threshold (unit@10,14, high).
 
 Draw order: 10 overlapping pairs in `relief_objects` and 44 in `galley`, 0 wrong,
@@ -1547,5 +1579,8 @@ What the frames do not prove:
 - A cow or a pig is 48-138 px even in this close-up (`SECTOR_SCALE` halves the herd):
   presence, place and colour are proven, details of the model are not. Those are
   compared by `tests/improvements_web_parity.rs`.
+- **Shadows on roads and oases** in high: a port that darkens them (up to 3.7 MAE in a
+  road ROI) still passes, see "Shadows on merged decor"; the pixel test named there
+  guards it.
 - Galleys are drawn from one side only; the whole model is compared by
   `tests/unit_core_web_parity.rs`.
