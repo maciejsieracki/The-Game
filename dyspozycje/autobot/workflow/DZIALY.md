@@ -14,7 +14,7 @@ Właściciel 2026-12-23: ograniczenie „tylko 3D” zniesione dla D5/D6 (duży 
 ### D5: testy silnika w grupach (obowiązuje po wejściu poz. 24 na wip)
 
 - Nowy, usunięty lub przemianowany plik `rust-port/engine/tests/<nazwa>.rs`: z katalogu `rust-port/engine` uruchom `python3 tests/suites/generate.py` i zacommituj zmienione pliki `tests/suites/*` oraz `Cargo.toml`. Bez tego test `suite_guard` jest czerwony.
-- Plik korzystający z `crate::` (także pośrednio przez `tests/common/*`), zmieniający stan procesu (env, katalog, hook paniki, globalne nadpisania) albo uruchamiany w skrypcie po nazwie `--test <nazwa>`: dopisz do `STANDALONE` w `generate.py` z powodem, potem uruchom generator.
+- Pliki z `crate::` (także pośrednio przez `tests/common/*`) generator wykrywa sam i daje im osobny program. Ręcznie do `MANUAL_STANDALONE` w `generate.py`, z powodem, dopisz tylko plik zmieniający stan procesu (env, katalog, hook paniki, globalne nadpisania) albo uruchamiany w skrypcie po nazwie `--test <nazwa>`; potem uruchom generator.
 - Jeden dawny plik: `cargo test --locked --test suite_gNN <nazwa>::`; grupę podaje `tests/suites/README.md`. Plik samodzielny: `cargo test --locked --test <nazwa>`.
 - Konflikt scalania w `tests/suites/*` lub w bloku GENERATED w `Cargo.toml`: weź dowolną stronę i uruchom generator ponownie.
 
