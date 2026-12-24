@@ -4,7 +4,7 @@
  * Ocalałe, każda jednostka jako wiersz ikona+nazwa+pasek HP+% przed→po (ZNALEZISKO-86).
  *
  * Port 1:1 of `gra/src/battle/endDetails1E.ts` @07d2fbd72 (R-CLAUDE-R3D-D2-BITWA-PANELE-20261224): only the texts come
- * from Fluent, and in a draw (`draw`) no side is marked as the winner.
+ * from Fluent.
  */
 import { t } from '../i18n';
 import {
@@ -55,8 +55,6 @@ export interface EndDetails1EParams {
   /** np. „zwycięstwo Greków" — kolor dobierany wg playerWon. */
   resultLabel: string;
   playerWon: boolean;
-  /** Port only: the web calls a draw a victory of the enemy (`battleScene.ts:10437-10443`). */
-  draw?: boolean;
   /** Strona gracza — do poprawnego podświetlenia zwycięzcy w kolumnach ATK/OBR. */
   playerSide?: 'atk' | 'def';
   atk: EndDetailsSideData;
@@ -276,7 +274,7 @@ export function showEndDetails1E(
     overflow: 'hidden',
   });
 
-  const resultColor = p.draw ? '#c8b898' : p.playerWon ? BATTLE_PLAYER_TEXT : BATTLE_ENEMY_TEXT;
+  const resultColor = p.playerWon ? BATTLE_PLAYER_TEXT : BATTLE_ENEMY_TEXT;
   const head = document.createElement('div');
   Object.assign(head.style, {
     padding: '20px 28px 16px',
@@ -333,8 +331,8 @@ export function showEndDetails1E(
     minHeight: '0',
   });
   const playerSide = p.playerSide ?? 'atk';
-  body.appendChild(buildSideColumn('atk', p.atk, !p.draw && (playerSide === 'atk' ? p.playerWon : !p.playerWon)));
-  body.appendChild(buildSideColumn('def', p.def, !p.draw && (playerSide === 'def' ? p.playerWon : !p.playerWon)));
+  body.appendChild(buildSideColumn('atk', p.atk, playerSide === 'atk' ? p.playerWon : !p.playerWon));
+  body.appendChild(buildSideColumn('def', p.def, playerSide === 'def' ? p.playerWon : !p.playerWon));
   panel.appendChild(body);
 
   back.appendChild(panel);

@@ -15,6 +15,8 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const SCRIPT = readFileSync(here('../../public/map3d/input.js'), 'utf8');
 const CLICKS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map-click.json'), 'utf8'));
 const BATTLE_KEYS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/battle-keys.json'), 'utf8'));
+const BATTLE_MOUSE = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/battle-mouse.json'), 'utf8'));
+const KEY_LAYOUTS = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/key-layouts.json'), 'utf8'));
 const FIXTURE = JSON.parse(readFileSync(here('../../../src/gpu3d/testdata/map3d-input.json'), 'utf8'));
 
 function target() {
@@ -124,12 +126,42 @@ test('mouse gestures of the map click send the fixture payloads', () => {
   }
 });
 
+// The Rust test `gpu3d::battle_camera::tests::mouse_moves_the_battle_camera_like_the_web` replays the payloads.
+test('mouse gestures of a battle send the fixture payloads, the page does not scroll or zoom', () => {
+  const windowEvents = ['wheel', 'keydown', 'keyup', 'blur'];
+  for (const { name, dpr, steps } of BATTLE_MOUSE) {
+    const { win, doc, calls } = load({ dpr });
+    steps.forEach(({ event, dom, sent }, i) => {
+      if (!dom) return;
+      const on = event === 'pointerleave' ? doc.documentElement : windowEvents.includes(event) ? win : doc;
+      let prevented = false;
+      on.fire(event, { ...dom, preventDefault: () => { prevented = true; } });
+      // An arrow goes out a second time, for the `main` window.
+      assert.deepEqual(plain(calls.splice(0)[0].args.input), sent, `${name} @${dpr} ${i}: ${event}`);
+      assert.equal(prevented, event === 'wheel', `${name} @${dpr} ${i}: ${event}`);
+    });
+  }
+});
+
 // The Rust test `gpu3d::siege_tests::battle_keys_do_what_the_fixture_says` replays the payloads.
 test('battle keys V, H and P send the fixture payloads, the keys without a port send what they did', () => {
   for (const { dom, sent } of BATTLE_KEYS) {
     const { win, calls } = load();
     win.fire('keydown', dom);
     assert.deepEqual(plain(calls.map((c) => c.args.input)), [sent], JSON.stringify(dom));
+  }
+});
+
+// The Rust tests `gpu3d::battle_camera::tests::keyboard_layouts_pan_the_battle_and_the_map_like_the_web`,
+// `no_key_stays_held_over_the_start_and_the_end_of_a_battle` and
+// `gpu3d::siege_tests::keyboard_layouts_work_the_battle_keys_like_the_web` replay the payloads.
+test('keyboard layouts: every key event sends the fixture payloads', () => {
+  for (const { name, steps } of KEY_LAYOUTS) {
+    const { win, calls } = load();
+    steps.forEach(({ event, dom, sent }, i) => {
+      win.fire(event, dom);
+      assert.deepEqual(plain(calls.splice(0).map((c) => c.args.input)), sent, `${name} ${i}: ${event} ${JSON.stringify(dom)}`);
+    });
   }
 });
 

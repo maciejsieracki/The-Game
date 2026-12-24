@@ -37,7 +37,7 @@ import { createSiegeEnd } from './controller/siegeEnd.ts';
 import { createMapStateRefresh } from './controller/mapStateEvents.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
-import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t } from './i18n';
+import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';
 import { createLanguageSetting } from './controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
 import { createStartScreenLock, keepViewState } from './viewRefresh.ts';
@@ -438,7 +438,7 @@ async function boot(): Promise<void> {
     let cityPanel = createCityPanel();
     if (cityPanel) result.append(cityPanel);
     // Rywale AI i miasta-państwa z DTO (`startPlan.aiOwners`, `cities`); kolor z katalogu.
-    let rivalsPanel = renderRivalsPanel(document, state, civColors, t);
+    let rivalsPanel = renderRivalsPanel(document, state, civColors, t, tryT);
     if (rivalsPanel) result.append(rivalsPanel);
     const saveLoadPanel = renderSaveLoadPanel<SessionState>(document, {
       actions: saveLoad,
@@ -460,7 +460,7 @@ async function boot(): Promise<void> {
     });
     result.append(saveLoadPanel);
     redraws.push(() => {
-      const next = renderRivalsPanel(document, state, civColors, t);
+      const next = renderRivalsPanel(document, state, civColors, t, tryT);
       rivalsPanel?.remove();
       if (next) saveLoadPanel.before(next);
       rivalsPanel = next;
@@ -507,7 +507,7 @@ async function boot(): Promise<void> {
     // Wybór heksa kliknięciem (odwrotna projekcja, R-CLAUDE-MAPA-KLIK-A): obrys + zdarzenie `hexSelected`; część B użyje go do stolicy/panelu kafla.
     // Panel at once, then the yields (`get_tile_yield`) and field power (`get_field_power`) from the engine.
     const fillHexInfo = (hex: MapCoord, hexInfo: HTMLElement): Promise<void> => presentHexInfo({
-      doc: document, container: hexInfo, hex, rendered, state, t, icon: tileIcon,
+      doc: document, container: hexInfo, hex, rendered, state, t, tryT, icon: tileIcon,
       send: (command) => controller.send(command),
       isCurrent: () => pickedHex === hex,
       registerRedraw: (redraw) => { redrawHexInfo = redraw; },
