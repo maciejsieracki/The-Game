@@ -1,6 +1,6 @@
 {
   "topic": "R-CLAUDE-D5-I18N-NUMER-ZGLOSZENIA-20261223 (poz. 27 rejestru D5, decyzja właściciela 2026-12-23)",
-  "note": "Jawne odstępstwo od webu (K4): te klucze pl nie zawierają już wewnętrznego numeru zgłoszenia, a web nadal pokazuje go w tym samym miejscu. Bramki bajtowe (i18n-overlay.mjs, pinnedBytes) rozwijają t('klucz') do webValue, więc sha portu zostaje takie samo jak sha webu; reszta pliku jest nadal porównywana bajt w bajt. Test tools/i18n-ticket-number.test.mjs sprawdza, że locales/pl zawiera dokładnie value. Dopisanie wpisu wymaga zmiany tego pliku i uzasadnienia w tej samej zmianie. Wpisy dotyczą tylko pl, bo web jest po polsku.",
+  "note": "Jawne odstępstwo od webu (K4): te klucze pl nie zawierają już wewnętrznego numeru zgłoszenia, a web nadal pokazuje go w tym samym miejscu. Bramki bajtowe (i18n-overlay.mjs, pinnedBytes) rozwijają t('klucz') do webValue, więc sha portu zostaje takie samo jak sha webu; reszta pliku jest nadal porównywana bajt w bajt. Test tools/i18n-ticket-number.test.mjs sprawdza, że locales/pl zawiera dokładnie value. Dopisanie wpisu wymaga zmiany tego pliku i uzasadnienia w tej samej zmianie. Wpisy dotyczą tylko pl, bo web jest po polsku. Rodzaj \"plural\" (R-CLAUDE-D5-I18N-ODMIANA-RESZTA-20261223, wariant A): klucz z selektorem liczby w locales/pl; bramki bajtowe rozwijają t() do webValue, a argument <nazwa>Num (selektor) jest pomijany tylko wtedy, gdy spełnia warunki w tools/i18n-overlay.mjs. value jest postacią znormalizowaną (jedna linia) wpisu w locales/pl; changedWords to jawna lista słów weba, które odmiana zmienia.",
   "entries": [
     {
       "key": "bmhd-zakres-0-max-ulepszenia",
@@ -57,6 +57,745 @@
       "webValue": "pkt (kanon P‑A · bez mnożnika epoki)",
       "value": "pkt (bez mnożnika epoki)",
       "reason": "decyzja właściciela 2026-12-23, wariant A: usunięto skrót P‑A (kanon) z etykiety sumy składników; web nadal pokazuje go w tym miejscu."
+    },
+    {
+      "key": "ng-city-limit-opt",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "countNum"
+      ],
+      "value": "{ $count } { $countNum -> [one] miasto [few] miasta [many] miast *[other] miasta }",
+      "webValue": "{ $count } miast",
+      "changedWords": [
+        "miast"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $countNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „miast”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "ng-matrix-note",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "countNum"
+      ],
+      "value": "{ $count } { $countNum -> [one] wskaźnik [few] wskaźniki [many] wskaźników *[other] wskaźnika } · mediana wszystkich 15 cywilizacji · aktywne domyślnie: { $active }",
+      "webValue": "{ $count } wskaźników · mediana wszystkich 15 cywilizacji · aktywne domyślnie: { $active }",
+      "changedWords": [
+        "wskaźników"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $countNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „wskaźników”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "hd-duza-liczba-osiedla-miast",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "osiedlaNum"
+      ],
+      "value": "Duża liczba: { $osiedla } { $osiedlaNum -> [one] miasto [few] miasta [many] miast *[other] miasta }",
+      "webValue": "Duża liczba: { $osiedla } miast",
+      "changedWords": [
+        "miast"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $osiedlaNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „miast”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "hd-podsumowanie-summary-surowcow",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "summaryNum"
+      ],
+      "value": "Podsumowanie: { $summary } { $summaryNum -> [one] surowiec magazynowany [few] surowce magazynowane [many] surowców magazynowanych *[other] surowców magazynowanych } bez alertu (OK / wszystkie)",
+      "webValue": "Podsumowanie: { $summary } surowców magazynowanych bez alertu (OK / wszystkie)",
+      "changedWords": [
+        "magazynowanych",
+        "surowców"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $summaryNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „magazynowanych”, „surowców”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "hd-mozna-zwerbowac-rekrutekw-peln",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "rekrutEkwNum"
+      ],
+      "value": "Można zwerbować: { $rekrutEkw } { $rekrutEkwNum -> [one] pełna jednostka [few] pełne jednostki [many] pełnych jednostek *[other] pełnej jednostki } z całej puli",
+      "webValue": "Można zwerbować: { $rekrutEkw } pełnych jednostek z całej puli",
+      "changedWords": [
+        "jednostek",
+        "pełnych"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $rekrutEkwNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „jednostek”, „pełnych”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "hd-manpower-rekrfull-mozesz-zwerb",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "recruitCountNum"
+      ],
+      "value": "Manpower: { $rekrFull } · Możesz zwerbować { $recruitCount } { $recruitCountNum -> [one] pełną jednostkę [few] pełne jednostki [many] pełnych jednostek *[other] pełnej jednostki }{ $recruitCostTitle } · Kliknij po szczegóły.",
+      "webValue": "Manpower: { $rekrFull } · Możesz zwerbować { $recruitCount } pełnych jednostek{ $recruitCostTitle } · Kliknij po szczegóły.",
+      "changedWords": [
+        "jednostek",
+        "pełnych"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $recruitCountNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „jednostek”, „pełnych”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "hd-koszt-jednej-jednostki-kosztje",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "kosztJednostkiNum"
+      ],
+      "value": "Koszt jednej jednostki: { $kosztJednostki } { $kosztJednostkiNum -> [one] rekrut [few] rekrutów [many] rekrutów *[other] rekruta }",
+      "webValue": "Koszt jednej jednostki: { $kosztJednostki } rekrutów",
+      "changedWords": [
+        "rekrutów"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $kosztJednostkiNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „rekrutów”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "urc-buy-many",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "qNum"
+      ],
+      "value": "Rekrutuj { $q } { $qNum -> [one] jednostkę [few] jednostki [many] jednostek *[other] jednostki } za { $cost } ze skarbca",
+      "webValue": "Rekrutuj { $q } jednostki za { $cost } ze skarbca",
+      "changedWords": [
+        "jednostki"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $qNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „jednostki”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "ttvw-rate-tur-przy-rate2",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "rateNum"
+      ],
+      "value": "≈ { $rate } { $rateNum -> [one] tura [few] tury [many] tur *[other] tury } przy { $rate2 } PN/turę",
+      "webValue": "≈ { $rate } tur przy { $rate2 } PN/turę",
+      "changedWords": [
+        "tur"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $rateNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „tur”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k06b-garnizon-odfortyfikuj-wszystkie-hiddenc",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "hiddenCountNum"
+      ],
+      "value": "Odfortyfikuj wszystkie { $hiddenCount } { $hiddenCountNum -> [one] jednostkę [few] jednostki [many] jednostek *[other] jednostki } — zostają na heksie miasta",
+      "webValue": "Odfortyfikuj wszystkie { $hiddenCount } jednostki — zostają na heksie miasta",
+      "changedWords": [
+        "jednostki"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $hiddenCountNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „jednostki”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k07b-p1-grozi-bunt-revoltgraceremai-tu",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "revoltGraceRemaiNum"
+      ],
+      "value": "Grozi bunt · { $revoltGraceRemai } { $revoltGraceRemaiNum -> [one] tura [few] tury [many] tur *[other] tury }",
+      "webValue": "Grozi bunt · { $revoltGraceRemai } tur",
+      "changedWords": [
+        "tur"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $revoltGraceRemaiNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „tur”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "dddy-wymiana-co-ture-przez",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "turnsNum"
+      ],
+      "value": "Wymiana co turę przez { $turns } { $turnsNum -> [one] turę [few] tury [many] tur *[other] tury }",
+      "webValue": "Wymiana co turę przez { $turns } tur",
+      "changedWords": [
+        "tur"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $turnsNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „tur”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "dddy-lacznie-turns-przez-turns2",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "turns2Num"
+      ],
+      "value": "łącznie { $turns } ¤ przez { $turns2 } { $turns2Num -> [one] turę [few] tury [many] tur *[other] tury }",
+      "webValue": "łącznie { $turns } ¤ przez { $turns2 } tur",
+      "changedWords": [
+        "tur"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $turns2Num }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „tur”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "dddy-lacznie-turns-label-przez",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "turns2Num"
+      ],
+      "value": "łącznie { $turns } { $label } przez { $turns2 } { $turns2Num -> [one] turę [few] tury [many] tur *[other] tury }",
+      "webValue": "łącznie { $turns } { $label } przez { $turns2 } tur",
+      "changedWords": [
+        "tur"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $turns2Num }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „tur”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "edpl-glod-wojska-za-zywnosckarencja",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "zywnoscKarencjaZNum"
+      ],
+      "value": "Głód wojska za { $zywnoscKarencjaZ } { $zywnoscKarencjaZNum -> [one] turę [few] tury [many] tur *[other] tury }",
+      "webValue": "Głód wojska za { $zywnoscKarencjaZ } tur",
+      "changedWords": [
+        "tur"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $zywnoscKarencjaZNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „tur”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "edpl-z-citizenrescount-surowcow-wym",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "citizenResCountNum"
+      ],
+      "value": "z { $citizenResCount } { $citizenResCountNum -> [one] surowca wymaganego [few] surowców wymaganych [many] surowców wymaganych *[other] surowca wymaganego } w tej epoce osobno, nie ich sumy. Wiersz",
+      "webValue": "z { $citizenResCount } surowców wymaganych w tej epoce osobno, nie ich sumy. Wiersz",
+      "changedWords": [
+        "surowców",
+        "wymaganych"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $citizenResCountNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „surowców”, „wymaganych”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k04c-kultura-borderradius-pierscieni",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "borderRadiusNum"
+      ],
+      "value": "+{ $borderRadius } { $borderRadiusNum -> [one] pierścień [few] pierścienie [many] pierścieni *[other] pierścienia }",
+      "webValue": "+{ $borderRadius } pierścieni",
+      "changedWords": [
+        "pierścieni"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $borderRadiusNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pierścieni”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k04d-kultura-borderradius-pierscieni-wokol",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "borderRadiusNum"
+      ],
+      "value": "+{ $borderRadius } { $borderRadiusNum -> [one] pierścień [few] pierścienie [many] pierścieni *[other] pierścienia } wokół miasta",
+      "webValue": "+{ $borderRadius } pierścieni wokół miasta",
+      "changedWords": [
+        "pierścieni"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $borderRadiusNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pierścieni”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k08e-karty-b-borderradius-pierscieni-wokol",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "borderRadiusNum"
+      ],
+      "value": "+{ $borderRadius } { $borderRadiusNum -> [one] pierścień [few] pierścienie [many] pierścieni *[other] pierścienia } wokół miasta",
+      "webValue": "+{ $borderRadius } pierścieni wokół miasta",
+      "changedWords": [
+        "pierścieni"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $borderRadiusNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pierścieni”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k04c-wyzywienie-ludnoscabsolutna-osob",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "ludnoscAbsolutnaNum"
+      ],
+      "value": "≈ { $ludnoscAbsolutna } { $ludnoscAbsolutnaNum -> [one] osoba [few] osoby [many] osób *[other] osób }",
+      "webValue": "≈ { $ludnoscAbsolutna } osób",
+      "changedWords": [
+        "osób"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $ludnoscAbsolutnaNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „osób”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k04d-zycie-osobrazem-osob",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "osobRazemNum"
+      ],
+      "value": "≈ { $osobRazem } { $osobRazemNum -> [one] osoba [few] osoby [many] osób *[other] osób }",
+      "webValue": "≈ { $osobRazem } osób",
+      "changedWords": [
+        "osób"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $osobRazemNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „osób”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k08e-karty-a-osobrazem-osob",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "osobRazemNum"
+      ],
+      "value": "≈ { $osobRazem } { $osobRazemNum -> [one] osoba [few] osoby [many] osób *[other] osób }",
+      "webValue": "≈ { $osobRazem } osób",
+      "changedWords": [
+        "osób"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $osobRazemNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „osób”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k08e-magazyn-osobrazem-osob",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "osobRazemNum"
+      ],
+      "value": "≈ { $osobRazem } { $osobRazemNum -> [one] osoba [few] osoby [many] osób *[other] osób }",
+      "webValue": "≈ { $osobRazem } osób",
+      "changedWords": [
+        "osób"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $osobRazemNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „osób”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k04d-zycie-max-popcapaktualny-mieszkancow",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "popCapAktualnyNum"
+      ],
+      "value": "max { $popCapAktualny } { $popCapAktualnyNum -> [one] mieszkaniec [few] mieszkańców [many] mieszkańców *[other] mieszkańca }",
+      "webValue": "max { $popCapAktualny } mieszkańców",
+      "changedWords": [
+        "mieszkańców"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $popCapAktualnyNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „mieszkańców”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k08e-karty-a-max-popcapaktualny-mieszkancow",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "popCapAktualnyNum"
+      ],
+      "value": "max { $popCapAktualny } { $popCapAktualnyNum -> [one] mieszkaniec [few] mieszkańców [many] mieszkańców *[other] mieszkańca }",
+      "webValue": "max { $popCapAktualny } mieszkańców",
+      "changedWords": [
+        "mieszkańców"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $popCapAktualnyNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „mieszkańców”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k07b-p1-pelny-zasieg-borderr-pol",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "borderRNum"
+      ],
+      "value": "Pełny zasięg (~{ $borderR } { $borderRNum -> [one] pole [few] pola [many] pól *[other] pola }) na mapie świata.",
+      "webValue": "Pełny zasięg (~{ $borderR } pól) na mapie świata.",
+      "changedWords": [
+        "pól)"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $borderRNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pól)”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k07b-p1-pelny-zasieg-total-pol",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "totalNum"
+      ],
+      "value": "Pełny zasięg (~{ $total } { $totalNum -> [one] pole [few] pola [many] pól *[other] pola }) i granice kultury widoczne na mapie świata.",
+      "webValue": "Pełny zasięg (~{ $total } pól) i granice kultury widoczne na mapie świata.",
+      "changedWords": [
+        "pól)"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $totalNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pól)”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k06b-garnizon-total-pol-roboczy-kultura",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "totalNum"
+      ],
+      "value": "~{ $total } { $totalNum -> [one] pole [few] pola [many] pól *[other] pola } (roboczy + kultura)",
+      "webValue": "~{ $total } pól (roboczy + kultura)",
+      "changedWords": [
+        "pól"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $totalNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pól”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "bmhd-zywnosc-powstaje-tylko-na",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "waitingHexesNum"
+      ],
+      "value": "żywność powstaje tylko na polach z obywatelami ({ $waitingHexes } { $waitingHexesNum -> [one] pole czeka [few] pola czekają [many] pól czeka *[other] pola czeka } na obywatela).",
+      "webValue": "żywność powstaje tylko na polach z obywatelami ({ $waitingHexes } pól czeka na obywatela).",
+      "changedWords": [
+        "czeka",
+        "pól"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $waitingHexesNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „czeka”, „pól”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k07b-p2-wgraj-nazwa-budynki-pozycji",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "budynkiNum"
+      ],
+      "value": "Wgraj „{ $nazwa }” ({ $budynki } { $budynkiNum -> [one] pozycja [few] pozycje [many] pozycji *[other] pozycji })",
+      "webValue": "Wgraj „{ $nazwa }” ({ $budynki } pozycji)",
+      "changedWords": [
+        "pozycji)"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $budynkiNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pozycji)”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "kcs-trasy-handlowe-z-budynkiem",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "aktywneTrasyCounNum"
+      ],
+      "value": "Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum -> [one] aktywna [few] aktywne [many] aktywnych *[other] aktywnej } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).",
+      "webValue": "Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } aktywnych — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).",
+      "changedWords": [
+        "aktywnych"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $aktywneTrasyCounNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „aktywnych”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k08d-handel-trasy-handlowe-z-budynkiem",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "aktywneTrasyCounNum"
+      ],
+      "value": "Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum -> [one] aktywna [few] aktywne [many] aktywnych *[other] aktywnej } — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).",
+      "webValue": "Trasy handlowe z budynkiem: +{ $premiaTrasHandlo } do handelBrutto ({ $aktywneTrasyCoun } aktywnych — szczegóły szlaków i partnerów w panelu Handel, żeton paska zasobów).",
+      "changedWords": [
+        "aktywnych"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $aktywneTrasyCounNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „aktywnych”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "dtbt-wybierz-czas-umowy-od",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "maxTurnsNum"
+      ],
+      "value": "Wybierz czas umowy od 1 do { $maxTurns } { $maxTurnsNum -> [one] tury [few] tur [many] tur *[other] tury }",
+      "webValue": "Wybierz czas umowy od 1 do { $maxTurns } tur",
+      "changedWords": [
+        "tur"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $maxTurnsNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „tur”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "hd-brutto-income-pkt-pieniadza",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "routesNum"
+      ],
+      "value": "BRUTTO: { $income } pkt Pieniądza/turę (dochód z { $routesNum -> [one] { $routes } aktywnej trasy handlowej [few] { $routes } aktywnych tras handlowych [many] { $routes } aktywnych tras handlowych *[other] { $routes } aktywnej trasy handlowej }) → NETTO: { $income2 } (trasy nie mają kosztów; ten dochód jest już wliczony we wpływy Skarbca)",
+      "webValue": "BRUTTO: { $income } pkt Pieniądza/turę (dochód z { $routes } aktywnych tras handlowych) → NETTO: { $income2 } (trasy nie mają kosztów; ten dochód jest już wliczony we wpływy Skarbca)",
+      "changedWords": [
+        "aktywnych",
+        "handlowych)",
+        "tras"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $routesNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „aktywnych”, „handlowych)”, „tras”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k04b-queue-kup-natychmiast-za-goldkoszt",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "goldKosztNum"
+      ],
+      "value": "Kup natychmiast za { $goldKoszt } { $goldKosztNum -> [one] złoto [few] złota [many] złota *[other] złota } (×2 kosztu Pracy)",
+      "webValue": "Kup natychmiast za { $goldKoszt } złota (×2 kosztu Pracy)",
+      "changedWords": [
+        "złota"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $goldKosztNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „złota”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k04b-queue-dodaj-do-kolejki-koszt",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "kosztNum"
+      ],
+      "value": "Dodaj do kolejki · { $koszt } { $kosztNum -> [one] praca [few] pracy [many] pracy *[other] pracy }",
+      "webValue": "Dodaj do kolejki · { $koszt } pracy",
+      "changedWords": [
+        "pracy"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $kosztNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pracy”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k05b-karty-koszt-koszt-pracy",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "kosztNum"
+      ],
+      "value": "Koszt: { $koszt } { $kosztNum -> [one] praca [few] pracy [many] pracy *[other] pracy }",
+      "webValue": "Koszt: { $koszt } pracy",
+      "changedWords": [
+        "pracy"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $kosztNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pracy”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k06b-jednostki-zapas-calej-cywilizacji-pool",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "poolNum"
+      ],
+      "value": "Zapas całej cywilizacji: { $pool } { $poolNum -> [one] Praca [few] Pracy [many] Pracy *[other] Pracy }.",
+      "webValue": "Zapas całej cywilizacji: { $pool } Pracy.",
+      "changedWords": [
+        "Pracy."
+      ],
+      "reason": "Odmiana liczebnika (selektory { $poolNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „Pracy.”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k06b-kolejki-szacunek-przy-pracabudynki-pra",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "pracaBudynkiNum"
+      ],
+      "value": "Szacunek przy +{ $pracaBudynki } { $pracaBudynkiNum -> [one] Praca/turę [few] Pracy/turę [many] Pracy/turę *[other] Pracy/turę } do budynków",
+      "webValue": "Szacunek przy +{ $pracaBudynki } Pracy/turę do budynków",
+      "changedWords": [
+        "Pracy/turę"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $pracaBudynkiNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „Pracy/turę”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k06b-kolejki-sam-budynek-owneta-owneta2",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "pracaBudynkiNum"
+      ],
+      "value": "Sam budynek: ~{ $ownEta } { $ownEta2 } przy +{ $pracaBudynki } { $pracaBudynkiNum -> [one] Praca/turę [few] Pracy/turę [many] Pracy/turę *[other] Pracy/turę }",
+      "webValue": "Sam budynek: ~{ $ownEta } { $ownEta2 } przy +{ $pracaBudynki } Pracy/turę",
+      "changedWords": [
+        "Pracy/turę"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $pracaBudynkiNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „Pracy/turę”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "edpl-ulepszenia-utrzymanie-upkeep-p",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "upkeepNum"
+      ],
+      "value": "Ulepszenia (utrzymanie): −{ $upkeep } { $upkeepNum -> [one] Praca/turę [few] Pracy/turę [many] Pracy/turę *[other] Pracy/turę } z puli — imperium płaci za każde zbudowane ulepszenie surowcowe.",
+      "webValue": "Ulepszenia (utrzymanie): −{ $upkeep } Praca/turę z puli — imperium płaci za każde zbudowane ulepszenie surowcowe.",
+      "changedWords": [
+        "Praca/turę"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $upkeepNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „Praca/turę”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "edpl-auto-ulepszenia-ai-gracz",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "autoUlepszeniaKoNum"
+      ],
+      "value": "Auto-ulepszenia AI (gracz): −{ $autoUlepszeniaKo } { $autoUlepszeniaKoNum -> [one] Praca [few] Pracy [many] Pracy *[other] Pracy } z puli w tej turze — koszt terenu postawionego automatycznie (tryb: auto).",
+      "webValue": "Auto-ulepszenia AI (gracz): −{ $autoUlepszeniaKo } Praca z puli w tej turze — koszt terenu postawionego automatycznie (tryb: auto).",
+      "changedWords": [
+        "Praca"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $autoUlepszeniaKoNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „Praca”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "edpl-cuda-na-mapie-cudakoszt",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "cudaKosztNum"
+      ],
+      "value": "Cuda na mapie: −{ $cudaKoszt } { $cudaKosztNum -> [one] Praca [few] Pracy [many] Pracy *[other] Pracy } z puli w tej turze — postęp budowy Cudów z globalnej puli Pracy imperium.",
+      "webValue": "Cuda na mapie: −{ $cudaKoszt } Praca z puli w tej turze — postęp budowy Cudów z globalnej puli Pracy imperium.",
+      "changedWords": [
+        "Praca"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $cudaKosztNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „Praca”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "edpl-pozostala-pula-n-pracy",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "nNum",
+        "taxRateNum"
+      ],
+      "value": "Pozostała pula: { $n } { $nNum -> [one] Praca [few] Pracy [many] Pracy *[other] Pracy } · 1 Praca → { $taxRate } { $taxRateNum -> [one] Podatek [few] Podatku [many] Podatku *[other] Podatku }",
+      "webValue": "Pozostała pula: { $n } Pracy · 1 Praca → { $taxRate } Podatku",
+      "changedWords": [
+        "Podatku",
+        "Pracy"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $nNum }, { $taxRateNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „Podatku”, „Pracy”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "edpl-zamienic-amount-pracy-na",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "amountNum",
+        "taxNum"
+      ],
+      "value": "Zamienić { $amount } { $amountNum -> [one] Pracę [few] Pracy [many] Pracy *[other] Pracy } na { $tax } { $taxNum -> [one] Podatek [few] Podatku [many] Podatku *[other] Podatku }?",
+      "webValue": "Zamienić { $amount } Pracy na { $tax } Podatku?",
+      "changedWords": [
+        "Podatku?",
+        "Pracy"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $amountNum }, { $taxNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „Podatku?”, „Pracy”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k06b-garnizon-borderr-pierscien-e-poza",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "borderRNum"
+      ],
+      "value": "+{ $borderR } { $borderRNum -> [one] pierścień [few] pierścienie [many] pierścieni *[other] pierścienia } poza zasięgiem",
+      "webValue": "+{ $borderR } pierścień(e) poza zasięgiem",
+      "changedWords": [
+        "pierścień(e)"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $borderRNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „pierścień(e)”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "hd-duza-liczba-ludnosc-obywateli",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "ludnoscNum"
+      ],
+      "value": "Duża liczba: { $ludnosc } { $ludnoscNum -> [one] obywatel [few] obywateli [many] obywateli *[other] obywatela } (suma populacji wszystkich miast gracza)",
+      "webValue": "Duża liczba: { $ludnosc } obywateli (suma populacji wszystkich miast gracza)",
+      "changedWords": [
+        "obywateli"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $ludnoscNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „obywateli”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "hd-duza-liczba-stock-wiernych",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "stockNum"
+      ],
+      "value": "Duża liczba: { $stock } { $stockNum -> [one] wierny [few] wiernych [many] wiernych *[other] wiernego } (łącznie w imperium)",
+      "webValue": "Duża liczba: { $stock } wiernych (łącznie w imperium)",
+      "changedWords": [
+        "wiernych"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $stockNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „wiernych”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "edpl-prog-i-t-kultury",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "tNum"
+      ],
+      "value": "Próg { $i } · { $t } { $tNum -> [one] kultura [few] kultury [many] kultury *[other] kultury }",
+      "webValue": "Próg { $i } · { $t } kultury",
+      "changedWords": [
+        "kultury"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $tNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „kultury”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "edpl-pracy-tax-podatku",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "taxNum"
+      ],
+      "value": "Pracy → { $tax } { $taxNum -> [one] Podatek [few] Podatku [many] Podatku *[other] Podatku }",
+      "webValue": "Pracy → { $tax } Podatku",
+      "changedWords": [
+        "Podatku"
+      ],
+      "reason": "Odmiana liczebnika (selektory { $taxNum }; kategorie pl one/few/many/other): web pokazuje jedną formę niezależnie od liczby. Zmienione są wyłącznie słowa „Podatku”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "kcs-premiatrashandlo-handlu-aktywn",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "premiaTrasHandloNum"
+      ],
+      "value": "+{ $premiaTrasHandlo } { $premiaTrasHandloNum -> [one] Handel [few] Handlu [many] Handlu *[other] Handlu } ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej",
+      "webValue": "+{ $premiaTrasHandlo } Handlu ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej",
+      "changedWords": [
+        "Handlu"
+      ],
+      "reason": "Odmiana rzeczownika masowego (selektor { $premiaTrasHandloNum }; kategorie pl one/few/many/other): dla 1 mianownik „Handel”, dla pozostałych liczb dopełniacz „Handlu”. Web pokazuje „Handlu” niezależnie od liczby. Zmienione jest wyłącznie słowo „Handlu”/„Handel”; reszta zdania i napis liczby bez zmian."
+    },
+    {
+      "key": "k08d-handel-premiatrashandlo-handlu-aktywn",
+      "lang": "pl",
+      "kind": "plural",
+      "selectors": [
+        "premiaTrasHandloNum"
+      ],
+      "value": "+{ $premiaTrasHandlo } { $premiaTrasHandloNum -> [one] Handel [few] Handlu [many] Handlu *[other] Handlu } ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej",
+      "webValue": "+{ $premiaTrasHandlo } Handlu ({ $aktywneTrasyCoun } z budynkiem) — już w brutto powyżej",
+      "changedWords": [
+        "Handlu"
+      ],
+      "reason": "Odmiana rzeczownika masowego (selektor { $premiaTrasHandloNum }; kategorie pl one/few/many/other): dla 1 mianownik „Handel”, dla pozostałych liczb dopełniacz „Handlu”. Web pokazuje „Handlu” niezależnie od liczby. Zmienione jest wyłącznie słowo „Handlu”/„Handel”; reszta zdania i napis liczby bez zmian."
     }
   ]
 }

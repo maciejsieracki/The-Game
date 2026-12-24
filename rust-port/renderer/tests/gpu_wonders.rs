@@ -222,7 +222,7 @@ fn batches_match_cpu_export() {
         // World matrices = CPU world transform of the placed group.
         for b in &mine {
             let node: usize = b.label[prefix.len()..]
-                .split('/')
+                .split(['/', '~'])
                 .next()
                 .and_then(|s| s.parse().ok())
                 .expect("node id");
@@ -468,6 +468,7 @@ fn wonder_colours_match_cpu_reference() {
                 pixels += 1;
                 let got = [p[0], p[1], p[2]].map(i32::from);
                 let ok = match b.material.shading {
+                    Shading::EmissiveMap => panic!("{}: a token sign, not a wonder", b.label),
                     Shading::Unlit => cands.iter().any(|a| {
                         let s = a.map(reference::srgb8);
                         (0..3).all(|k| (s[k] - got[k]).abs() <= TOLERANCE)

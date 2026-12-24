@@ -71,6 +71,13 @@ const CIV_SVG_BY_REL: Record<string, string> = {
 const PORTRAITS: Record<string, Partial<Record<string, string>>> = {
   grecy: { kamien: portraitGrecyKamien, braz: portraitGrecyBraz, zelazo: portraitGrecyZelazo },
 };
+// Token signs (R-CLAUDE-R3D-D1-ZETON-ZNACZKI): main.ts:10356-10372. The files
+// `brandIconSvg(id, 40)` resolves to (brandAssets.ts:73-84).
+import { setUnitOwnerEmblemAssets } from './render/unitOwnerEmblem';
+import { setUnitUpgradeBadgeAssets } from './render/unitUpgradeBadges';
+import chipDeathSvg from './ui/icons/brand/tier4/chip-death-40.svg';
+import bldKoszarySvg from './ui/icons/brand/buildings/bld-koszary.svg';
+import bldKuzniaSvg from './ui/icons/brand/buildings/bld-kuznia.svg';
 const EPOCH_BY_ERA = ['kamien', 'braz', 'zelazo', 'antyk'];
 
 // brandAssets.ts:50-60
@@ -477,6 +484,73 @@ function checkLabels(res: any, z: Zoomed, sc: any, canvas: HTMLCanvasElement): o
   if (bad.length) throw new Error(`web_compare labels: ${bad.join('; ')}`);
   return { zoom: z, buffer: [canvas.width, canvas.height], labelBoxMaxDelta: maxDelta, labelBoxes: Object.fromEntries(boxes) };
 }
+// ---------------------------------------------------------------------------
+// Sign scenes `token_signs`, `general_ring*` (R-CLAUDE-R3D-D1-ZETON-ZNACZKI):
+// the levels, stars and bands come from `UnitRenderer.sync` itself (raw unit
+// fields and `vitalsByRepId`); the assets and the owner resolver are wired as
+// main.ts does. `scene.json` `signs`: the names and exact screen boxes of the
+// signs drawn by Rust and the parts hidden by `SmallPartLod`; any difference
+// fails the scene.
+// ---------------------------------------------------------------------------
+function wireSigns(units: UnitRenderer, signs: any): void {
+  setUnitOwnerEmblemAssets({
+    leaderPortraitUrl: (civId, era) => leaderPortraitUrl(civId, era),
+    civSigilSvg: (civId) => civIconSvg(civId, 40),
+    barbarianSigilSvg: () => normalizeSvg(chipDeathSvg, 40),
+  });
+  setUnitUpgradeBadgeAssets({
+    barracksSvg: () => normalizeSvg(bldKoszarySvg, 40),
+    forgeSvg: () => normalizeSvg(bldKuzniaSvg, 40),
+  });
+  units.setOwnerEmblemResolver((o: number) => signs.emblems[String(o)]);
+}
+function checkSigns(units: any, res: any, signs: any, canvas: HTMLCanvasElement): object {
+  // main.ts:44291-44293 (frame loop).
+  units.applySmallPartLod(signs.dist, res.camera.fov, canvas.clientHeight);
+  units.applyGeneralRingLod(signs.dist, res.camera.fov, canvas.clientHeight);
+  res.scene.updateMatrixWorld();
+  const found = new Map<string, THREE.Object3D[]>();
+  const add = (label: string, o: THREE.Object3D) => found.set(label, [...(found.get(label) ?? []), o]);
+  for (const [id, token] of units.tokens as Map<string, THREE.Object3D>) {
+    if (!token.visible) continue;
+    for (const g of token.children) {
+      for (const o of g.children) {
+        if (!o.visible) continue;
+        if (g.name === 'veteranBadge') add(`stars:${id}`, o);
+        else if (g.name === 'commanderStarBadge') add(`commander:${id}`, o);
+        else if (g.name === 'upgradeBadgeRow') add(`${o.position.x < 0 ? 'barracks' : 'forge'}:${id}`, o);
+        // PLATE_OWNER_ICON_SIZE = 0.80 (unitStatPlate.ts:164), the only such quad.
+        else if (g.name === 'unitStatPlate' && o.renderOrder === 14 && o.scale.x === 0.8) add(`owner:${id}`, o);
+      }
+    }
+  }
+  for (const [id, e] of units.generalRings) if (e.ring.mesh.visible) add(`general:${id}`, e.ring.mesh);
+  const bad: string[] = [];
+  const names = [...found.keys()].sort().join(), want = Object.keys(signs.boxes).sort().join();
+  if (names !== want) bad.push(`signs web ${names} rust ${want}`);
+  const hidden = units.smallPartLod.hiddenPartCount;
+  if (hidden !== signs.hiddenParts) bad.push(`hidden parts web ${hidden} rust ${signs.hiddenParts}`);
+  let maxDelta = 0;
+  for (const [label, meshes] of found) {
+    const b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const m of meshes as THREE.Mesh[]) {
+      const pos = m.geometry.getAttribute('position');
+      for (let k = 0; k < pos.count; k++) {
+        const p = new THREE.Vector3().fromBufferAttribute(pos as any, k).applyMatrix4(m.matrixWorld).project(res.camera);
+        const x = (p.x * 0.5 + 0.5) * canvas.width, y = (0.5 - p.y * 0.5) * canvas.height;
+        b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y);
+        b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y);
+      }
+    }
+    const r = signs.boxes[label];
+    if (!r) continue;
+    const d = Math.max(...b.map((v, k) => Math.abs(v - r[k])));
+    maxDelta = Math.max(maxDelta, d);
+    if (!(d <= LABEL_BOX_TOL)) bad.push(`${label} box web ${b} rust ${r}`);
+  }
+  if (bad.length) throw new Error(`web_compare signs: ${bad.join('; ')}`);
+  return { signs: found.size, signBoxMaxDelta: maxDelta, hiddenParts: hidden };
+}
 // Draw order (R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223): the order in which
 // three.js really drew the frame, read from its sorted render lists
 // (`renderer.renderLists`), against `drawOrder` of scene.json (the order of the
@@ -590,6 +664,7 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
   }
   const fogged: HexGroup[] = [];
   // Camera at a zoom limit (R-CLAUDE-R3D-D1-ETYKIETY-SKALA-ZOOM), see below.
+  let signInfo = {};
   const zoomed = sc.zoomLimit ? zoomToLimit(res, map, canvas, sc.zoomLimit) : null;
   if (sc.cities) {
     const cities = new CityRenderer(res.scene, map);
@@ -617,13 +692,20 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     const units = new UnitRenderer(res.scene, map);
     units.setCityHexKeys(new Set<string>());
     const st = sc.stack;
+    if (sc.signs) wireSigns(units, sc.signs);
     units.sync(sc.units, st && {
       visibleIds: new Set<string>(st.visibleIds),
       badgeByRepId: new Map<string, number>(st.badgeByRepId),
       starvingRepIds: new Set<string>(st.starvingRepIds),
       goldDeficitRepIds: new Set<string>(st.goldDeficitRepIds),
+      ...(st.vitalsByRepId ? { vitalsByRepId: new Map(st.vitalsByRepId) } : {}),
     } as any);
     if (st) tagUnitSprites(units);
+    if (sc.signs) {
+      signInfo = checkSigns(units, res, sc.signs, canvas);
+      // Portraits and SVG icons repaint the canvases on `Image.onload`.
+      await new Promise((r) => setTimeout(r, 1500));
+    }
     if (zoomed) {
       // main.ts:44291-44293 (frame loop).
       checkHiddenParts(units, 'units', res, sc, canvas);
@@ -768,6 +850,20 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     // The option `buildScene` got (absent = its default, medium).
     renderQuality: opts?.renderQuality ?? 'medium',
   };
-  w.__CAM = { ...zoomInfo, drawOrder, pos: res.camera.position.toArray(), fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  if (sc.roi?.some((r: any) => r.layer)) {
+    // Ends of the shadow layer of compare.mjs (R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI):
+    // the same frame fully lit (no shadows) and fully shadowed (sun light 0).
+    const suns: THREE.DirectionalLight[] = [];
+    res.scene.traverse((o: any) => { if (o.isDirectionalLight && o.castShadow) suns.push(o); });
+    if (suns.length !== 1) throw new Error(`web_compare: ${suns.length} shadow casting lights, expected the sun`);
+    res.renderer.shadowMap.enabled = false;
+    suns[0]!.castShadow = false;
+    res.renderer.render(res.scene, res.camera);
+    w.__PNG_LIT = canvas.toDataURL('image/png');
+    suns[0]!.intensity = 0;
+    res.renderer.render(res.scene, res.camera);
+    w.__PNG_DARK = canvas.toDataURL('image/png');
+  }
+  w.__CAM = { ...zoomInfo, ...signInfo, drawOrder, pos: res.camera.position.toArray(), fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });
