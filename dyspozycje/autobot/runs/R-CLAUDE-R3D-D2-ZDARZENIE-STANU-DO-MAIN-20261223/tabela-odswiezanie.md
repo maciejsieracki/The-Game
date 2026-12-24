@@ -17,11 +17,11 @@ Port, `src-tauri/src/gpu3d/`: `runtime.rs` (RT), `map_click.rs` (MC), `state_eve
 | marsz, ruch od razu | koniec animacji 44113-44196: `refreshFog`, `updateHud`, `refreshD1bHud`: minimapa, mgła, lista armii | klik MC:443 -> RT:598, jedno zdarzenie | ZROBIONE. Różnica: main pokazuje nowe pole od razu po rozkazie, web po dojściu figurki (silnik portu zmienia stan od razu) |
 | marsz tylko zaplanowany | 31293 `refreshD1bHud` | RT:598 | ZROBIONE |
 | nowy cel zamiast starego | 32110 i ruch jak wyżej | RT:598 | ZROBIONE |
-| zaznaczenie jednostki | 7263 `setArmyListSelectedId`, 7269 zamknięcie listy, `refreshD1bHud`; minimapa się nie zmienia | klik MC:421 -> RT:598, jedno zdarzenie | ZROBIONE, z różnicą 1 |
+| zaznaczenie jednostki | 7263 `setArmyListSelectedId`, 7264 zamknięcie listy, `refreshD1bHud`; minimapa się nie zmienia | klik MC:421 -> RT:598, jedno zdarzenie | ZROBIONE, z różnicą 1 |
 | odznaczenie (klik poza mapą, Escape) | 7090-7106: kasuje też zaplanowany marsz bez ataku, `setArmyListSelectedId(null)`, `refreshD1bHud` | RT:598 i RT:637; silnik kasuje marsz tak samo (`playable.rs:1879`) | ZROBIONE. To jest „odwołanie marszu” okna 3D |
 | przycisk „Zatrzymaj” | 31729 `stopPlannedMarchForSelected`: `clearPlannedMarch(selectedId, true)`, komunikat „Zatrzymano”, `refreshD1bHud` | komenda silnika jest: `cancel_planned_march` z `force: true` (`rust-port/engine/src/bridge.rs:75`, typ w `controller/bridgeTypes.ts:67`); w main nie ma przycisku, który by ją wysłał | BRAK ŹRÓDŁA: tylko panel armii w main z przyciskiem „Zatrzymaj” |
 | założenie pierwszego miasta | 16504-16520: `refreshFog`, `exitBuildMode`, `updateHud`, `refreshD1bHud`, komunikat „Miasto … założone!” | klik MC:293 -> RT:598 | ZROBIONE: minimapa, lista armii, rywale, „Załóż miasto” zamienia się w nazwę miasta z komunikatem jak po założeniu z main |
-| rozkaz odrzucony | tylko podpowiedź, np. 31251, 31271 | nic | ZROBIONE; samych podpowiedzi okno 3D nie ma (stan sprzed tematu) |
+| rozkaz odrzucony | tylko podpowiedź, np. 31249, 31271 | nic | ZROBIONE; samych podpowiedzi okno 3D nie ma (stan sprzed tematu) |
 | najechanie, kamera, przeciąganie | podgląd trasy; ramka widoku na minimapie HUD:1959 | nic | ZROBIONE; ramka: BRAK ŹRÓDŁA, położenie kamery w main, D2-14 |
 | pytanie „miasto czy jednostka” | stan bez zmian | osobne zdarzenie D2-43, bez zdarzenia stanu | ZROBIONE |
 | koniec bitwy z okna 3D | `refreshFog`, `refreshD1bHud` | mechanizm gotowy, rozkazu jeszcze nie ma | BRAK ŹRÓDŁA: D2-8 |
@@ -46,5 +46,5 @@ Panel zamontowany później dostaje nowy stan w jednym miejscu: `refreshSession`
 
 ## Różnice wobec web, celowe
 
-1. **Otwarta lista armii zostaje otwarta.** W web każdy klik w mapę zamyka listę (32478 `dismissMapOverlayModes`, `hudPanelDismiss.ts` przy `pointerdown`), a zaznaczenie zamyka ją jeszcze raz (7269). Port ma ją zachować, bo tak każe kryterium 3 dispatchu. Zamyka ją nadal tylko pytanie „miasto czy jednostka” (D2-43).
-2. **Znacznik zaznaczenia na liście** pojawia się, gdy zaznaczona jest pierwsza jednostka stosu. Klik w mapę wybiera najsilniejszą, więc przy stosie wiersz bywa nieoznaczony. Tak samo działa web (8242 `lead = group[0]`, `armyListHud.ts` porównuje `id`), więc nic nie zmieniałem.
+1. **Otwarta lista armii zostaje otwarta.** W web każdy klik w mapę zamyka listę (32478 `dismissMapOverlayModes`, `hudPanelDismiss.ts` przy `pointerdown`), a zaznaczenie zamyka ją jeszcze raz (7264). Port ma ją zachować, bo tak każe kryterium 3 dispatchu. Zamyka ją nadal tylko pytanie „miasto czy jednostka” (D2-43).
+2. **Znacznik zaznaczenia na liście** pojawia się, gdy zaznaczona jest pierwsza jednostka stosu. Klik w mapę wybiera najsilniejszą, więc przy stosie wiersz bywa nieoznaczony. Tak samo działa web (8241 `lead = group[0]`, `armyListHud.ts` porównuje `id`), więc nic nie zmieniałem.
