@@ -1,216 +1,217 @@
-prefix	where	origin
-player-	rust-port/engine/src/bridge.rs:2234	format
-trudnosc_poziom	rust-port/engine/src/domain/ai_turn_core.rs:799	format
-trudnosc_poziom	rust-port/engine/src/domain/ai_turn_core.rs:1349	format
-trudnosc_poziom	rust-port/engine/src/domain/ai_turn_research.rs:396	format
-owner	rust-port/engine/src/domain/city_capture_apply.rs:647	format
-owner	rust-port/engine/src/domain/city_capture_apply.rs:657	format
-city	rust-port/engine/src/domain/city_capture_apply.rs:668	format
-sraw_	rust-port/engine/src/domain/diplomacy.rs:2336	format
-xfer-	rust-port/engine/src/domain/diplomacy.rs:4207	format
-diplo-truce-end-	rust-port/engine/src/domain/diplomacy_truce_flow.rs:329	format
-typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:654	format
-typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:698	format
-typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:739	format
-typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:1058	format
-typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:1135	format
-typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:1242	format
-typ	rust-port/engine/src/domain/mapgen/cluster_layout.rs:1363	format
-player-	rust-port/engine/src/domain/playable.rs:2165	format
-owner-	rust-port/engine/src/domain/playable.rs:3018	format
-owner	rust-port/engine/src/domain/playable.rs:3945	format
-war-	rust-port/engine/src/domain/playable.rs:5115	format
-city-	rust-port/engine/src/domain/playable.rs:5202	format
-war-	rust-port/engine/src/domain/playable.rs:5314	format
-war-	rust-port/engine/src/domain/playable.rs:5314	format
-war-	rust-port/engine/src/domain/playable.rs:5322	format
-militia-	rust-port/engine/src/domain/siege_battle_adapter.rs:540	format
-siege-mach-	rust-port/engine/src/domain/siege_battle_adapter.rs:596	format
-war-	rust-port/engine/src/domain/siege_capture_events.rs:292	format
-atk	rust-port/engine/src/domain/siege_tactics_loop.rs:2719	format
-def	rust-port/engine/src/domain/siege_tactics_loop.rs:2720	format
-portrait-	rust-port/renderer/src/cities/overlay/badge_assets.rs:399	format
-portrait-	rust-port/renderer/src/cities/overlay/badge_assets.rs:402	format
-dekor-pustynia-p	rust-port/renderer/src/decor/desert.rs:595	format
-las-l	rust-port/renderer/src/decor/forest.rs:469	format
-wzgorze-w	rust-port/renderer/src/decor/relief.rs:560	format
-gora-g	rust-port/renderer/src/decor/relief.rs:568	format
-territory-border-	rust-port/renderer/src/models/misc/range.rs:758	format
-territory-relation-	rust-port/renderer/src/models/misc/range.rs:774	format
-falangita-	rust-port/renderer/src/models/units_zelazo/hastati_falangita.rs:346	format
-ha-leg-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:299	format
-caliga-strap-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:324	format
-ha-arm-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:347	format
-ha-eye-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:439	format
-ha-tunic-fold-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:453	format
-ha-pectorale-strap-front-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:479	format
-ha-pectorale-strap-back-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:490	format
-ha-helmet-cheek-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:540	format
-ha-helmet-cheekdisc-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:548	format
-ha-plume-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:570	format
-ha-plume-tip-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:574	format
-ha-scabbard-band-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:636	format
-ha-shield-wing-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:696	format
-ha-pilum-rivet-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:753	format
-eye-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:333	format
-hl-episema-club-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:520	format
-ev-phalera-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:565	format
-ev-helmet-cheek-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:585	format
-ev-plume-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:591	format
-ev-shield-wing-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:644	format
-kt-wheel-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:246	format
-kt-wheel-tyre-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:258	format
-kt-wheel-hub-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:270	format
-kt-frame-beam-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:287	format
-kt-skein-post-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:348	format
-kt-skein-washer-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:375	format
-kt-skein-lever-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:387	format
-kt-sling-cord-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:496	format
-kt-stop-post-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:513	format
-kt-stop-strap-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:551	format
-kt-windlass-block-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:571	format
-kt-winch-rope-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:673	format
-kt-owner-panel-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:685	format
-kt-owner-cap-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:697	format
-het-shield-shell-	rust-port/renderer/src/models/units_zelazo/z1.rs:380	format
-het-shield-face-	rust-port/renderer/src/models/units_zelazo/z1.rs:383	format
-nb-ishtar-ray-	rust-port/renderer/src/models/units_zelazo/z1.rs:552	format
-mt-shield-stud-	rust-port/renderer/src/models/units_zelazo/z1.rs:738	format
-gr-shield-stud-	rust-port/renderer/src/models/units_zelazo/z1.rs:919	format
-eye-	rust-port/renderer/src/models/units_zelazo/z2.rs:389	format
-tm-shield-petal-	rust-port/renderer/src/models/units_zelazo/z2.rs:577	format
-gt-shield-ray-	rust-port/renderer/src/models/units_zelazo/z2.rs:680	format
-kh-scale-band-	rust-port/renderer/src/models/units_zelazo/z2.rs:724	format
-kh-khopesh-seg-	rust-port/renderer/src/models/units_zelazo/z2.rs:771	format
-th-helmet-cheek-	rust-port/renderer/src/models/units_zelazo/z2.rs:850	format
-tr-phalera-	rust-port/renderer/src/models/units_zelazo/z2.rs:977	format
-tr-helmet-cheek-	rust-port/renderer/src/models/units_zelazo/z2.rs:1041	format
-tr-plume-	rust-port/renderer/src/models/units_zelazo/z2.rs:1048	format
-eye-	rust-port/renderer/src/models/units_zelazo/z3.rs:447	format
-dr-moustache-	rust-port/renderer/src/models/units_zelazo/z3.rs:539	format
-dr-shield-plank-	rust-port/renderer/src/models/units_zelazo/z3.rs:609	format
-ib-necklace-tooth-	rust-port/renderer/src/models/units_zelazo/z3.rs:662	format
-ib-plume-	rust-port/renderer/src/models/units_zelazo/z3.rs:684	format
-bs-warpaint-	rust-port/renderer/src/models/units_zelazo/z3.rs:803	format
-bs-wolf-ear-	rust-port/renderer/src/models/units_zelazo/z3.rs:847	format
-gw-fur-pad-	rust-port/renderer/src/models/units_zelazo/z3.rs:942	format
-gw-beard-braid-	rust-port/renderer/src/models/units_zelazo/z3.rs:967	format
-gw-shield-spiral-	rust-port/renderer/src/models/units_zelazo/z3.rs:1031	format
-mg-braccae-band-shin-	rust-port/renderer/src/models/units_zelazo/z3.rs:1103	format
-mg-braccae-band-thigh-	rust-port/renderer/src/models/units_zelazo/z3.rs:1111	format
-mg-braccae-stripe-shin-	rust-port/renderer/src/models/units_zelazo/z3.rs:1116	format
-mg-braccae-stripe-thigh-	rust-port/renderer/src/models/units_zelazo/z3.rs:1125	format
-mg-moustache-	rust-port/renderer/src/models/units_zelazo/z3.rs:1141	format
-mg-helmet-cheek-	rust-port/renderer/src/models/units_zelazo/z3.rs:1165	format
-mg-shield-triskelion-	rust-port/renderer/src/models/units_zelazo/z3.rs:1221	format
-raport-	rust-port/spike-gpu-embed/src/app/mod.rs:919	format
-log-	rust-port/spike-gpu-embed/src/app/mod.rs:946	format
-raport-	rust-port/spike-gpu-embed/src/app/mod.rs:1072	format
-dlist-capital	src-tauri/frontend-v2/src/controller/diploListMount.ts:108	argument
-hex	src-tauri/frontend-v2/src/controller/hexTileYield.ts:115	argument
-v2-	src-tauri/frontend-v2/src/controller/index.ts:46	template
-new-game-catalog-	src-tauri/frontend-v2/src/controller/newGameCatalog.ts:149	template
-session-civ-id	src-tauri/frontend-v2/src/main.ts:456	argument
-session-civ-name	src-tauri/frontend-v2/src/main.ts:459	argument
-sl-item	src-tauri/frontend-v2/src/ui/armyListHud.ts:183	template
-army-list	src-tauri/frontend-v2/src/ui/armyListHud.ts:324	argument
-ash-card	src-tauri/frontend-v2/src/ui/armyStackHud.ts:315	template
-city	src-tauri/frontend-v2/src/ui/buildModeHud.ts:660	argument
-city	src-tauri/frontend-v2/src/ui/buildModeHud.ts:668	argument
-civ-ccn	src-tauri/frontend-v2/src/ui/cityCaptureNotice.ts:254	template
-civ-v-res-item	src-tauri/frontend-v2/src/ui/cityPanel/k01a-fundament.ts:250	template
-cp-tech-hint-link	src-tauri/frontend-v2/src/ui/cityPanel/k02-units.ts:272	template
-tile-resource-	src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:84	template
-stock-resource-	src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:85	template
-k04c-kultura-xrel-sz	src-tauri/frontend-v2/src/ui/cityPanel/k04c-kultura.ts:108	argument
-city-money-val	src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:165	template
-civ-v-garrison-chip	src-tauri/frontend-v2/src/ui/cityPanel/k05b-widgety.ts:39	template
-k06b-garnizon-garnizon-count-jedn-w	src-tauri/frontend-v2/src/ui/cityPanel/k06b-garnizon.ts:76	argument
-bld-compact-row	src-tauri/frontend-v2/src/ui/cityPanel/k06b-kolejki.ts:110	template
-bld-owned-upkeep	src-tauri/frontend-v2/src/ui/cityPanel/k06b-kolejki.ts:586	template
-bld-owned-conv-row	src-tauri/frontend-v2/src/ui/cityPanel/k06b-kolejki.ts:612	template
-k07a-fundament-cala-cywilizacja-small-ture	src-tauri/frontend-v2/src/ui/cityPanel/k07a-fundament.ts:453	argument
-reczny	src-tauri/frontend-v2/src/ui/cityPanel/k07b-p2.ts:205	template
-reczny	src-tauri/frontend-v2/src/ui/cityPanel/k07b-p2.ts:329	template
-bld-group	src-tauri/frontend-v2/src/ui/cityPanel/k08b-owned.ts:78	template
-k08b-rail-budynki-w-miescie-count	src-tauri/frontend-v2/src/ui/cityPanel/k08b-rail.ts:36	argument
-civ-v-icon-btn	src-tauri/frontend-v2/src/ui/cityPanel/k08b-rail.ts:120	template
-k08c-podzial-podzial-przyrostu-pracy-tego	src-tauri/frontend-v2/src/ui/cityPanel/k08c-podzial.ts:45	argument
-k08e-magazyn-produkcja-racje-bilans-lokalny	src-tauri/frontend-v2/src/ui/cityPanel/k08e-magazyn.ts:149	argument
-city-panel	src-tauri/frontend-v2/src/ui/cityUxFrame.ts:270	argument
-data-setting-	src-tauri/frontend-v2/src/ui/dataText.ts:26	template
-data-setting-	src-tauri/frontend-v2/src/ui/dataText.ts:30	template
-data-setting-	src-tauri/frontend-v2/src/ui/dataText.ts:34	template
-da-pn-bal-num	src-tauri/frontend-v2/src/ui/diplomacyAcceptanceBalance.ts:131	template
-da-pn-bal-num	src-tauri/frontend-v2/src/ui/diplomacyAcceptanceBalance.ts:136	template
-dabe-brakuje-balancepn-pw	src-tauri/frontend-v2/src/ui/diplomacyAcceptanceBalance.ts:165	argument
-dabe-brakuje-balancepn-pw	src-tauri/frontend-v2/src/ui/diplomacyAcceptanceBalance.ts:421	argument
-da-goods-cat-hdr	src-tauri/frontend-v2/src/ui/diplomacyAudience.ts:1389	template
-da-goods-cat-body	src-tauri/frontend-v2/src/ui/diplomacyAudience.ts:1390	template
-da-abtn	src-tauri/frontend-v2/src/ui/diplomacyAudience.ts:1745	template
-cdb-deal-row	src-tauri/frontend-v2/src/ui/diplomacyTradeBasket.ts:1972	template
-data-matrix-param-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11	template
-data-matrix-status-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:14	template
-data-matrix-reason-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25	template
-data-menu-desc-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:28	template
-data-civ-religion-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31	template
-data-civ-name-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34	template
-data-unit-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49	template
-entity-card-	src-tauri/frontend-v2/src/ui/entityCards/renderer.ts:679	template
-hex-owner	src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:95	argument
-hex-river	src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:129	argument
-hex-city	src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:152	argument
-hex-field-power	src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:168	argument
-tile-yield-	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:78	translator
-tile-yield-part-	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:84	translator
-tile-improvement	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85	argument
-tile-improvement	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102	argument
-tile-resource	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:105	argument
-tile-yield-	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:119	translator
-hex-yield-	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:126	template
-tile-resource	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:144	argument
-hd-razem-netto-netto-pkt	src-tauri/frontend-v2/src/ui/hud.ts:1026	argument
-hd-duza-liczba-stock-pkt	src-tauri/frontend-v2/src/ui/hud.ts:1094	argument
-language-name-	src-tauri/frontend-v2/src/ui/languageSwitch.ts:47	template
-mbtn	src-tauri/frontend-v2/src/ui/mainMenu.ts:255	template
-cm-sv-	src-tauri/frontend-v2/src/ui/mainMenu.ts:367	template
-mlo-elapsed	src-tauri/frontend-v2/src/ui/mapLoadingOverlay.ts:224	argument
-data-civ-style-	src-tauri/frontend-v2/src/ui/newGameFlow.ts:738	template
-data-civ-unit-	src-tauri/frontend-v2/src/ui/newGameFlow.ts:739	template
-tg-medallion	src-tauri/frontend-v2/src/ui/newGameFlow.ts:776	template
-tg-medallion	src-tauri/frontend-v2/src/ui/newGameFlow.ts:784	template
-card	src-tauri/frontend-v2/src/ui/newGameFlow.ts:1554	template
-card	src-tauri/frontend-v2/src/ui/newGameFlow.ts:1671	template
-seat2-dist-opt	src-tauri/frontend-v2/src/ui/newGameFlow.ts:1731	template
-card	src-tauri/frontend-v2/src/ui/newGameFlow.ts:2164	template
-seat2-toggle-btn	src-tauri/frontend-v2/src/ui/newGameFlow.ts:2234	template
-data-menu-stage-	src-tauri/frontend-v2/src/ui/newGameFlow.ts:2647	template
-civ-perf-	src-tauri/frontend-v2/src/ui/perfReport.ts:74	template
-civ-perf-raport-	src-tauri/frontend-v2/src/ui/perfReport.ts:295	template
-data-power-label-	src-tauri/frontend-v2/src/ui/power-labels.ts:27	template
-civ-res-c-	src-tauri/frontend-v2/src/ui/resourceColors.ts:97	template
-civ-res-	src-tauri/frontend-v2/src/ui/resourceColors.ts:106	template
-civ-sl-row	src-tauri/frontend-v2/src/ui/saveLoadDialog.ts:469	template
-sh-gate-row	src-tauri/frontend-v2/src/ui/scienceHubHud.ts:369	template
-sh-gate-row	src-tauri/frontend-v2/src/ui/scienceHubHud.ts:390	template
-sh-sec	src-tauri/frontend-v2/src/ui/scienceHubHud.ts:414	template
-sh-plan-item	src-tauri/frontend-v2/src/ui/scienceHubHud.ts:443	template
-sh-item	src-tauri/frontend-v2/src/ui/scienceHubHud.ts:634	template
-civ-sci	src-tauri/frontend-v2/src/ui/sciencePicker.ts:1410	template
-civ-sci-overlay	src-tauri/frontend-v2/src/ui/sciencePicker.ts:1615	template
-ttr-actor	src-tauri/frontend-v2/src/ui/turnTransitionOverlay.ts:105	argument
-unit-recruit-manpower	src-tauri/frontend-v2/src/ui/unitRecruitCard.ts:230	template
-urc-buy	src-tauri/frontend-v2/src/ui/unitRecruitCard.ts:377	argument
-civ-urp-item	src-tauri/frontend-v2/src/ui/unitReplacePicker.ts:172	template
-civ-urp-cost	src-tauri/frontend-v2/src/ui/unitReplacePicker.ts:194	template
-vsc-card	src-tauri/frontend-v2/src/ui/victoryScreen.ts:277	template
-wh-tab	src-tauri/frontend-v2/src/ui/wikiHubHud.ts:544	template
-wh-tab	src-tauri/frontend-v2/src/ui/wikiHubHud.ts:555	template
-e2e-	src-tauri/src/gpu3d/e2e_tests.rs:179	format
-jakosc-	src-tauri/src/gpu3d/scene.rs:1882	format
-okno-	src-tauri/src/gpu3d/scene.rs:3286	format
-okno-	src-tauri/src/gpu3d/scene.rs:4230	format
-okno-nakladki-panel-	src-tauri/src/gpu3d/scene.rs:4612	format
-siege-	src-tauri/src/gpu3d/siege_tests.rs:474	format
-tauri-render-	src-tauri/src/lib.rs:68	format
-civ-settings-test-	src-tauri/src/settings.rs:229	format
+prefix	where	origin	keys_with_prefix
+player-	rust-port/engine/src/bridge.rs:2234	format	0
+trudnosc_poziom	rust-port/engine/src/domain/ai_turn_core.rs:799	format	0
+trudnosc_poziom	rust-port/engine/src/domain/ai_turn_core.rs:1349	format	0
+trudnosc_poziom	rust-port/engine/src/domain/ai_turn_research.rs:396	format	0
+owner	rust-port/engine/src/domain/city_capture_apply.rs:647	format	0
+owner	rust-port/engine/src/domain/city_capture_apply.rs:657	format	0
+city	rust-port/engine/src/domain/city_capture_apply.rs:668	format	28
+sraw_	rust-port/engine/src/domain/diplomacy.rs:2336	format	0
+xfer-	rust-port/engine/src/domain/diplomacy.rs:4207	format	0
+diplo-truce-end-	rust-port/engine/src/domain/diplomacy_truce_flow.rs:329	format	0
+typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:654	format	0
+typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:698	format	0
+typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:739	format	0
+typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:1058	format	0
+typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:1135	format	0
+typ	rust-port/engine/src/domain/mapgen/cluster_compute.rs:1242	format	0
+typ	rust-port/engine/src/domain/mapgen/cluster_layout.rs:1363	format	0
+player-	rust-port/engine/src/domain/playable.rs:2165	format	0
+owner-	rust-port/engine/src/domain/playable.rs:3018	format	0
+owner	rust-port/engine/src/domain/playable.rs:3945	format	0
+war-	rust-port/engine/src/domain/playable.rs:5115	format	27
+city-	rust-port/engine/src/domain/playable.rs:5202	format	28
+war-	rust-port/engine/src/domain/playable.rs:5314	format	27
+war-	rust-port/engine/src/domain/playable.rs:5314	format	27
+war-	rust-port/engine/src/domain/playable.rs:5322	format	27
+militia-	rust-port/engine/src/domain/siege_battle_adapter.rs:540	format	0
+siege-mach-	rust-port/engine/src/domain/siege_battle_adapter.rs:596	format	0
+war-	rust-port/engine/src/domain/siege_capture_events.rs:292	format	27
+atk	rust-port/engine/src/domain/siege_tactics_loop.rs:2719	format	0
+def	rust-port/engine/src/domain/siege_tactics_loop.rs:2720	format	0
+portrait-	rust-port/renderer/src/cities/overlay/badge_assets.rs:399	format	0
+portrait-	rust-port/renderer/src/cities/overlay/badge_assets.rs:402	format	0
+dekor-pustynia-p	rust-port/renderer/src/decor/desert.rs:595	format	0
+las-l	rust-port/renderer/src/decor/forest.rs:469	format	0
+wzgorze-w	rust-port/renderer/src/decor/relief.rs:560	format	0
+gora-g	rust-port/renderer/src/decor/relief.rs:568	format	0
+territory-border-	rust-port/renderer/src/models/misc/range.rs:758	format	0
+territory-relation-	rust-port/renderer/src/models/misc/range.rs:774	format	0
+falangita-	rust-port/renderer/src/models/units_zelazo/hastati_falangita.rs:346	format	0
+ha-leg-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:299	format	0
+caliga-strap-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:324	format	0
+ha-arm-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:347	format	0
+ha-eye-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:439	format	0
+ha-tunic-fold-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:453	format	0
+ha-pectorale-strap-front-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:479	format	0
+ha-pectorale-strap-back-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:490	format	0
+ha-helmet-cheek-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:540	format	0
+ha-helmet-cheekdisc-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:548	format	0
+ha-plume-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:570	format	0
+ha-plume-tip-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:574	format	0
+ha-scabbard-band-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:636	format	0
+ha-shield-wing-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:696	format	0
+ha-pilum-rivet-	rust-port/renderer/src/models/units_zelazo/hastati_opus5.rs:753	format	0
+eye-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:333	format	0
+hl-episema-club-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:520	format	0
+ev-phalera-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:565	format	0
+ev-helmet-cheek-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:585	format	0
+ev-plume-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:591	format	0
+ev-shield-wing-	rust-port/renderer/src/models/units_zelazo/p6_super.rs:644	format	0
+kt-wheel-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:246	format	0
+kt-wheel-tyre-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:258	format	0
+kt-wheel-hub-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:270	format	0
+kt-frame-beam-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:287	format	0
+kt-skein-post-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:348	format	0
+kt-skein-washer-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:375	format	0
+kt-skein-lever-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:387	format	0
+kt-sling-cord-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:496	format	0
+kt-stop-post-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:513	format	0
+kt-stop-strap-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:551	format	0
+kt-windlass-block-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:571	format	0
+kt-winch-rope-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:673	format	0
+kt-owner-panel-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:685	format	0
+kt-owner-cap-	rust-port/renderer/src/models/units_zelazo/units_ts.rs:697	format	0
+het-shield-shell-	rust-port/renderer/src/models/units_zelazo/z1.rs:380	format	0
+het-shield-face-	rust-port/renderer/src/models/units_zelazo/z1.rs:383	format	0
+nb-ishtar-ray-	rust-port/renderer/src/models/units_zelazo/z1.rs:552	format	0
+mt-shield-stud-	rust-port/renderer/src/models/units_zelazo/z1.rs:738	format	0
+gr-shield-stud-	rust-port/renderer/src/models/units_zelazo/z1.rs:919	format	0
+eye-	rust-port/renderer/src/models/units_zelazo/z2.rs:389	format	0
+tm-shield-petal-	rust-port/renderer/src/models/units_zelazo/z2.rs:577	format	0
+gt-shield-ray-	rust-port/renderer/src/models/units_zelazo/z2.rs:680	format	0
+kh-scale-band-	rust-port/renderer/src/models/units_zelazo/z2.rs:724	format	0
+kh-khopesh-seg-	rust-port/renderer/src/models/units_zelazo/z2.rs:771	format	0
+th-helmet-cheek-	rust-port/renderer/src/models/units_zelazo/z2.rs:850	format	0
+tr-phalera-	rust-port/renderer/src/models/units_zelazo/z2.rs:977	format	0
+tr-helmet-cheek-	rust-port/renderer/src/models/units_zelazo/z2.rs:1041	format	0
+tr-plume-	rust-port/renderer/src/models/units_zelazo/z2.rs:1048	format	0
+eye-	rust-port/renderer/src/models/units_zelazo/z3.rs:447	format	0
+dr-moustache-	rust-port/renderer/src/models/units_zelazo/z3.rs:539	format	0
+dr-shield-plank-	rust-port/renderer/src/models/units_zelazo/z3.rs:609	format	0
+ib-necklace-tooth-	rust-port/renderer/src/models/units_zelazo/z3.rs:662	format	0
+ib-plume-	rust-port/renderer/src/models/units_zelazo/z3.rs:684	format	0
+bs-warpaint-	rust-port/renderer/src/models/units_zelazo/z3.rs:803	format	0
+bs-wolf-ear-	rust-port/renderer/src/models/units_zelazo/z3.rs:847	format	0
+gw-fur-pad-	rust-port/renderer/src/models/units_zelazo/z3.rs:942	format	0
+gw-beard-braid-	rust-port/renderer/src/models/units_zelazo/z3.rs:967	format	0
+gw-shield-spiral-	rust-port/renderer/src/models/units_zelazo/z3.rs:1031	format	0
+mg-braccae-band-shin-	rust-port/renderer/src/models/units_zelazo/z3.rs:1103	format	0
+mg-braccae-band-thigh-	rust-port/renderer/src/models/units_zelazo/z3.rs:1111	format	0
+mg-braccae-stripe-shin-	rust-port/renderer/src/models/units_zelazo/z3.rs:1116	format	0
+mg-braccae-stripe-thigh-	rust-port/renderer/src/models/units_zelazo/z3.rs:1125	format	0
+mg-moustache-	rust-port/renderer/src/models/units_zelazo/z3.rs:1141	format	0
+mg-helmet-cheek-	rust-port/renderer/src/models/units_zelazo/z3.rs:1165	format	0
+mg-shield-triskelion-	rust-port/renderer/src/models/units_zelazo/z3.rs:1221	format	0
+raport-	rust-port/spike-gpu-embed/src/app/mod.rs:919	format	0
+log-	rust-port/spike-gpu-embed/src/app/mod.rs:946	format	0
+raport-	rust-port/spike-gpu-embed/src/app/mod.rs:1072	format	0
+dlist-capital	src-tauri/frontend-v2/src/controller/diploListMount.ts:108	argument	3
+hex	src-tauri/frontend-v2/src/controller/hexTileYield.ts:115	argument	30
+v2-	src-tauri/frontend-v2/src/controller/index.ts:46	template	0
+new-game-catalog-	src-tauri/frontend-v2/src/controller/newGameCatalog.ts:149	template	0
+session-civ-id	src-tauri/frontend-v2/src/main.ts:456	argument	2
+session-civ-name	src-tauri/frontend-v2/src/main.ts:459	argument	2
+sl-item	src-tauri/frontend-v2/src/ui/armyListHud.ts:183	template	0
+army-list	src-tauri/frontend-v2/src/ui/armyListHud.ts:324	argument	2
+ash-card	src-tauri/frontend-v2/src/ui/armyStackHud.ts:315	template	0
+city	src-tauri/frontend-v2/src/ui/buildModeHud.ts:660	argument	28
+city	src-tauri/frontend-v2/src/ui/buildModeHud.ts:668	argument	28
+civ-ccn	src-tauri/frontend-v2/src/ui/cityCaptureNotice.ts:254	template	0
+civ-v-res-item	src-tauri/frontend-v2/src/ui/cityPanel/k01a-fundament.ts:250	template	0
+cp-tech-hint-link	src-tauri/frontend-v2/src/ui/cityPanel/k02-units.ts:272	template	0
+tile-resource-	src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:84	template	11
+stock-resource-	src-tauri/frontend-v2/src/ui/cityPanel/k04-stock.ts:85	template	7
+k04c-kultura-xrel-sz	src-tauri/frontend-v2/src/ui/cityPanel/k04c-kultura.ts:108	argument	2
+city-money-val	src-tauri/frontend-v2/src/ui/cityPanel/k05b-podzial.ts:165	template	0
+civ-v-garrison-chip	src-tauri/frontend-v2/src/ui/cityPanel/k05b-widgety.ts:39	template	0
+k06b-garnizon-garnizon-count-jedn-w	src-tauri/frontend-v2/src/ui/cityPanel/k06b-garnizon.ts:76	argument	2
+bld-compact-row	src-tauri/frontend-v2/src/ui/cityPanel/k06b-kolejki.ts:110	template	0
+bld-owned-upkeep	src-tauri/frontend-v2/src/ui/cityPanel/k06b-kolejki.ts:586	template	0
+bld-owned-conv-row	src-tauri/frontend-v2/src/ui/cityPanel/k06b-kolejki.ts:612	template	0
+k07a-fundament-cala-cywilizacja-small-ture	src-tauri/frontend-v2/src/ui/cityPanel/k07a-fundament.ts:453	argument	2
+reczny	src-tauri/frontend-v2/src/ui/cityPanel/k07b-p2.ts:205	template	0
+reczny	src-tauri/frontend-v2/src/ui/cityPanel/k07b-p2.ts:329	template	0
+bld-group	src-tauri/frontend-v2/src/ui/cityPanel/k08b-owned.ts:78	template	0
+k08b-rail-budynki-w-miescie-count	src-tauri/frontend-v2/src/ui/cityPanel/k08b-rail.ts:36	argument	2
+civ-v-icon-btn	src-tauri/frontend-v2/src/ui/cityPanel/k08b-rail.ts:120	template	0
+k08c-podzial-podzial-przyrostu-pracy-tego	src-tauri/frontend-v2/src/ui/cityPanel/k08c-podzial.ts:45	argument	2
+div	src-tauri/frontend-v2/src/ui/cityPanel/k08d-religia.ts:159	template	0
+k08e-magazyn-produkcja-racje-bilans-lokalny	src-tauri/frontend-v2/src/ui/cityPanel/k08e-magazyn.ts:149	argument	2
+city-panel	src-tauri/frontend-v2/src/ui/cityUxFrame.ts:270	argument	28
+data-setting-	src-tauri/frontend-v2/src/ui/dataText.ts:26	template	102
+data-setting-	src-tauri/frontend-v2/src/ui/dataText.ts:30	template	102
+data-setting-	src-tauri/frontend-v2/src/ui/dataText.ts:34	template	102
+da-pn-bal-num	src-tauri/frontend-v2/src/ui/diplomacyAcceptanceBalance.ts:131	template	0
+da-pn-bal-num	src-tauri/frontend-v2/src/ui/diplomacyAcceptanceBalance.ts:136	template	0
+dabe-brakuje-balancepn-pw	src-tauri/frontend-v2/src/ui/diplomacyAcceptanceBalance.ts:165	argument	3
+dabe-brakuje-balancepn-pw	src-tauri/frontend-v2/src/ui/diplomacyAcceptanceBalance.ts:421	argument	3
+da-goods-cat-hdr	src-tauri/frontend-v2/src/ui/diplomacyAudience.ts:1389	template	0
+da-goods-cat-body	src-tauri/frontend-v2/src/ui/diplomacyAudience.ts:1390	template	0
+da-abtn	src-tauri/frontend-v2/src/ui/diplomacyAudience.ts:1745	template	0
+cdb-deal-row	src-tauri/frontend-v2/src/ui/diplomacyTradeBasket.ts:1972	template	0
+data-matrix-param-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:11	template	93
+data-matrix-status-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:14	template	8
+data-matrix-reason-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:25	template	12
+data-menu-desc-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:28	template	9
+data-civ-religion-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:31	template	15
+data-civ-name-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:34	template	15
+data-unit-	src-tauri/frontend-v2/src/ui/engineTextKeys.ts:49	template	75
+entity-card-	src-tauri/frontend-v2/src/ui/entityCards/renderer.ts:679	template	0
+hex-owner	src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:95	argument	2
+hex-river	src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:129	argument	2
+hex-city	src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:152	argument	3
+hex-field-power	src-tauri/frontend-v2/src/ui/hexInfoPanel.ts:168	argument	4
+tile-yield-	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:78	translator	14
+tile-yield-part-	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:84	translator	4
+tile-improvement	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85	argument	27
+tile-improvement	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102	argument	27
+tile-resource	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:105	argument	11
+tile-yield-	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:119	translator	14
+hex-yield-	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:126	template	0
+tile-resource	src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:144	argument	11
+hd-razem-netto-netto-pkt	src-tauri/frontend-v2/src/ui/hud.ts:1026	argument	2
+hd-duza-liczba-stock-pkt	src-tauri/frontend-v2/src/ui/hud.ts:1094	argument	2
+language-name-	src-tauri/frontend-v2/src/ui/languageSwitch.ts:47	template	2
+mbtn	src-tauri/frontend-v2/src/ui/mainMenu.ts:255	template	0
+cm-sv-	src-tauri/frontend-v2/src/ui/mainMenu.ts:367	template	0
+mlo-elapsed	src-tauri/frontend-v2/src/ui/mapLoadingOverlay.ts:224	argument	2
+data-civ-style-	src-tauri/frontend-v2/src/ui/newGameFlow.ts:738	template	15
+data-civ-unit-	src-tauri/frontend-v2/src/ui/newGameFlow.ts:739	template	15
+tg-medallion	src-tauri/frontend-v2/src/ui/newGameFlow.ts:776	template	0
+tg-medallion	src-tauri/frontend-v2/src/ui/newGameFlow.ts:784	template	0
+card	src-tauri/frontend-v2/src/ui/newGameFlow.ts:1554	template	0
+card	src-tauri/frontend-v2/src/ui/newGameFlow.ts:1671	template	0
+seat2-dist-opt	src-tauri/frontend-v2/src/ui/newGameFlow.ts:1731	template	0
+card	src-tauri/frontend-v2/src/ui/newGameFlow.ts:2164	template	0
+seat2-toggle-btn	src-tauri/frontend-v2/src/ui/newGameFlow.ts:2234	template	0
+data-menu-stage-	src-tauri/frontend-v2/src/ui/newGameFlow.ts:2647	template	1
+civ-perf-	src-tauri/frontend-v2/src/ui/perfReport.ts:74	template	0
+civ-perf-raport-	src-tauri/frontend-v2/src/ui/perfReport.ts:295	template	0
+data-power-label-	src-tauri/frontend-v2/src/ui/power-labels.ts:27	template	1
+civ-res-c-	src-tauri/frontend-v2/src/ui/resourceColors.ts:97	template	0
+civ-res-	src-tauri/frontend-v2/src/ui/resourceColors.ts:106	template	0
+civ-sl-row	src-tauri/frontend-v2/src/ui/saveLoadDialog.ts:469	template	0
+sh-gate-row	src-tauri/frontend-v2/src/ui/scienceHubHud.ts:369	template	0
+sh-gate-row	src-tauri/frontend-v2/src/ui/scienceHubHud.ts:390	template	0
+sh-sec	src-tauri/frontend-v2/src/ui/scienceHubHud.ts:414	template	0
+sh-plan-item	src-tauri/frontend-v2/src/ui/scienceHubHud.ts:443	template	0
+sh-item	src-tauri/frontend-v2/src/ui/scienceHubHud.ts:634	template	0
+civ-sci	src-tauri/frontend-v2/src/ui/sciencePicker.ts:1410	template	0
+civ-sci-overlay	src-tauri/frontend-v2/src/ui/sciencePicker.ts:1615	template	0
+ttr-actor	src-tauri/frontend-v2/src/ui/turnTransitionOverlay.ts:105	argument	2
+unit-recruit-manpower	src-tauri/frontend-v2/src/ui/unitRecruitCard.ts:230	template	0
+urc-buy	src-tauri/frontend-v2/src/ui/unitRecruitCard.ts:377	argument	2
+civ-urp-item	src-tauri/frontend-v2/src/ui/unitReplacePicker.ts:172	template	0
+civ-urp-cost	src-tauri/frontend-v2/src/ui/unitReplacePicker.ts:194	template	0
+vsc-card	src-tauri/frontend-v2/src/ui/victoryScreen.ts:277	template	0
+wh-tab	src-tauri/frontend-v2/src/ui/wikiHubHud.ts:544	template	0
+wh-tab	src-tauri/frontend-v2/src/ui/wikiHubHud.ts:555	template	0
+e2e-	src-tauri/src/gpu3d/e2e_tests.rs:179	format	0
+jakosc-	src-tauri/src/gpu3d/scene.rs:1882	format	0
+okno-	src-tauri/src/gpu3d/scene.rs:3286	format	0
+okno-	src-tauri/src/gpu3d/scene.rs:4230	format	0
+okno-nakladki-panel-	src-tauri/src/gpu3d/scene.rs:4612	format	0
+siege-	src-tauri/src/gpu3d/siege_tests.rs:474	format	0
+tauri-render-	src-tauri/src/lib.rs:68	format	0
+civ-settings-test-	src-tauri/src/settings.rs:229	format	0

@@ -40,8 +40,9 @@ const isChoice = (n) => ts.isBinaryExpression(n)
 const isWrapper = (n) => ts.isParenthesizedExpression(n) || ts.isAsExpression(n) || ts.isNonNullExpression(n)
   || ts.isSatisfiesExpression(n);
 
-/** The parts of a string expression; anything computed is one placeholder character. */
-function staticText(e) {
+/** The parts of a string expression; anything computed is one placeholder character (`\u0001`). Used by
+ * i18n-unused-keys.mjs to read the static prefix of a dynamic key; exported without a change of behaviour. */
+export function staticText(e) {
   if (ts.isStringLiteralLike(e)) return e.text;
   if (ts.isTemplateExpression(e)) return e.head.text + e.templateSpans.map((s) => staticText(s.expression) + s.literal.text).join('');
   if (isPlus(e)) return staticText(e.left) + staticText(e.right);

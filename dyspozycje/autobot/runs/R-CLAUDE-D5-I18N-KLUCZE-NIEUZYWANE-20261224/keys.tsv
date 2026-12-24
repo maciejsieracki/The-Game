@@ -1,6 +1,6 @@
 key	ftl_file	line	class	kinds	evidence	proposal
-turn-counter	common.ftl	2	d	test	rust-port/i18n/tests/i18n.rs, src-tauri/frontend-v2/src/i18n/i18n.test.mjs, src-tauri/frontend-v2/tools/i18n-parity.test.mjs	keep: used only by tests/harnesses (panel not yet connected)
-units-count	common.ftl	3	d	test	rust-port/i18n/tests/i18n.rs, src-tauri/frontend-v2/src/i18n/i18n.test.mjs, src-tauri/frontend-v2/tools/i18n-parity.exceptions.json	keep: used only by tests/harnesses (panel not yet connected)
+turn-counter	common.ftl	2	d	test	rust-port/i18n/tests/i18n.rs, src-tauri/frontend-v2/src/i18n/i18n.test.mjs, src-tauri/frontend-v2/tools/i18n-parity.test.mjs	keep until checked: used only in test or harness code, cause not assigned
+units-count	common.ftl	3	d	test	rust-port/i18n/tests/i18n.rs, src-tauri/frontend-v2/src/i18n/i18n.test.mjs, src-tauri/frontend-v2/tools/i18n-parity.exceptions.json	keep until checked: used only in test or harness code, cause not assigned
 tile-yield-food	common.ftl	17	c		tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:78), tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:119)	uncertain: dynamic prefix
 tile-yield-labor	common.ftl	18	c		tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:78), tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:119)	uncertain: dynamic prefix
 tile-yield-tax	common.ftl	19	c		tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:78), tile-yield-* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:119)	uncertain: dynamic prefix
@@ -46,8 +46,8 @@ tile-improvement-kopalnia_zlota	common.ftl	74	c		tile-improvement* (src-tauri/fr
 tile-improvement-posterunek	common.ftl	75	c		tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:85), tile-improvement* (src-tauri/frontend-v2/src/ui/hexTileYieldSection.ts:102)	uncertain: dynamic prefix
 language-name-pl	common.ftl	80	c		language-name-* (src-tauri/frontend-v2/src/ui/languageSwitch.ts:47)	uncertain: dynamic prefix
 language-name-en	common.ftl	81	c		language-name-* (src-tauri/frontend-v2/src/ui/languageSwitch.ts:47)	uncertain: dynamic prefix
-menu-quit	menu.ftl	4	d	test	rust-port/i18n/tests/i18n.rs	keep: used only by tests/harnesses (panel not yet connected)
-ttvw-zelazo	ui-cards.ftl	115	e			orphan: candidate for removal in a separate topic
+menu-quit	menu.ftl	4	d	test	rust-port/i18n/tests/i18n.rs	keep until checked: used only in test or harness code, cause not assigned
+ttvw-zelazo	ui-cards.ftl	115	e	value-in-front	src-tauri/frontend-v2/src/ui/cityPanel/k01a-fundament.ts, src-tauri/frontend-v2/src/ui/cityPanel/k05b-chipy.ts, src-tauri/frontend-v2/src/ui/entityCards/buildingAdapter.ts	check by hand: plain text written in front code (suspected hard-coded text), not a removal candidate
 data-menu-stage-alfa	data.ftl	7	c		data-menu-stage-* (src-tauri/frontend-v2/src/ui/newGameFlow.ts:2647)	uncertain: dynamic prefix
 data-power-label-moc	data.ftl	9	c		data-power-label-* (src-tauri/frontend-v2/src/ui/power-labels.ts:27)	uncertain: dynamic prefix
 data-setting-difficulty-label	data.ftl	11	c		data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:26), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:30), data-setting-* (src-tauri/frontend-v2/src/ui/dataText.ts:34)	uncertain: dynamic prefix

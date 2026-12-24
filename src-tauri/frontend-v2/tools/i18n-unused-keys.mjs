@@ -6,11 +6,19 @@
  *   a  name used in production front code (src-tauri/frontend-v2/, not tests or tools)
  *   b  name used in production Rust code (rust-port/, src-tauri/, not tests)
  *   c  no a/b, but a key-like prefix from production code can build it (dynamic key, uncertain)
- *   d  name only outside production code: tests, harnesses, fixtures, tools, docs, data, other files
- *   e  name nowhere in the repository (outside locales/ and dyspozycje/) and no dynamic prefix builds it
- * "Name used" is a hyphen-aligned match anywhere in the file text, comments included. That is the conservative
- * direction: a hit can only move a key out of class e, never into it. Translator calls with a non-literal key that
- * no prefix explains are listed as a warning, because only the literal search covers them.
+ *   d  name only outside production code: tests, harnesses, fixtures, tools, docs, data, other files;
+ *      kinds `substring` = the name occurs only inside a longer name, or in a file the name scan skips
+ *   e  name nowhere in the repository (outside locales/ and dyspozycje/, git grep -F, every file size) and no
+ *      dynamic prefix builds it; kinds `value-in-front` = the plain text of the key is written in front code, which
+ *      is a suspected hard-coded text, so the proposal says "check by hand", not "remove"
+ * Scope of the claims:
+ *   - "name used" is a hyphen-aligned match anywhere in the file text, comments included. That is the conservative
+ *     direction: a hit can only move a key out of class e, never into it. Comments in front files count as use.
+ *     This file lives under tools/, so its own text is test kind and never feeds class a.
+ *   - class e means "the name is written nowhere in the repository"; it does not prove the key is unused. A key
+ *     can be built from data: translator calls whose key no prefix explains are listed in unexplained-calls.tsv.
+ *   - the name scan reads the checked-out files only, and skips text files above NAME_SCAN_LIMIT bytes. The class e
+ *     test (gitGrep) reads the index, so it also covers files a sparse checkout leaves out, and files of any size.
  *
  * Usage: node tools/i18n-unused-keys.mjs [--out <dir>]   (<dir>/keys.tsv, <dir>/prefixes.tsv, <dir>/unexplained-calls.tsv)
  */
@@ -20,15 +28,17 @@ import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'n
 import { fileURLToPath } from 'node:url';
 import { FluentResource } from '@fluent/bundle';
 import { loadMessages } from './i18n-overlay.mjs';
-import { translatorNames } from './i18n-keys.mjs';
+import { staticText, translatorNames } from './i18n-keys.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+export const NAME_SCAN_LIMIT = 2e6;
 const SKIPPED = /^(locales|dyspozycje)\//;
 const BINARY = /\.(png|jpe?g|gif|webp|ico|ttf|woff2?|otf|glb|gltf|bin|wasm|zip|gz|tar|xlsx|docx|pdf|mp3|ogg|wav|mp4|webm)$/i;
 const GENERATED = /(^|\/)(node_modules|\.target|target)\//;
 const TEST_PATH = /(\.test\.[cm]?[jt]sx?$|\.spec\.|\.fixture\.|fixture|harness|testTranslator|(^|\/)tools\/|(^|\/)tests?\/|__tests__|_test\.rs$|(^|\/)benches\/)/i;
 const PREFIX_WORD = /^[a-z][a-z0-9_]*(?:-[a-z0-9_]+)*-?$/;
 const RUN = /[A-Za-z0-9_-]+/g;
+const PLACEHOLDER = '\u0001';
 
 /** Source kind of a repo path, or `null` when the path is not scanned (the locales themselves, dispatch records). */
 export function kindOf(path) {
@@ -52,17 +62,11 @@ const usable = (prefix) => prefix.length >= 3 && PREFIX_WORD.test(prefix);
 const isPlus = (n) => ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken;
 const isLiteral = (n) => ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n);
 
-/** Static text before the first placeholder of a key expression, or `null` when it has none. */
-function staticHead(e) {
-  if (ts.isTemplateExpression(e)) return e.head.text;
-  if (isPlus(e)) {
-    let left = e.left;
-    while (isPlus(left)) left = left.left;
-    if (ts.isTemplateExpression(left)) return left.head.text;
-    return ts.isStringLiteral(left) ? left.text : null;
-  }
-  return null;
-}
+/** Static text before the first computed part of a key expression (`''` when it starts with one). */
+const staticHead = (e) => staticText(e).split(PLACEHOLDER)[0];
+/** The expression inside parentheses, `as`, `!` and `satisfies` wrappers: the node whose own visit must be skipped. */
+const unwrap = (n) => (ts.isParenthesizedExpression(n) || ts.isAsExpression(n) || ts.isNonNullExpression(n)
+  || ts.isSatisfiesExpression(n) ? unwrap(n.expression) : n);
 
 /** Dynamic key prefixes of a TS/JS production file, and the translator calls whose key is not analysable. */
 export function frontPrefixes(text, file) {
@@ -85,13 +89,10 @@ export function frontPrefixes(text, file) {
     if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && names.has(n.expression.text) && n.arguments[0]
       && !isLiteral(n.arguments[0])) {
       const arg = n.arguments[0];
-      translated.add(arg);
-      const head = staticHead(arg);
-      if (head === null) unknown.push({ where: `${file}:${line(arg)}`, text: arg.getText(sf).slice(0, 60) });
-      else add(arg, head, 'translator');
+      translated.add(unwrap(arg));
+      add(arg, staticHead(arg), 'translator');
     } else if (!translated.has(n) && (ts.isTemplateExpression(n) || (isPlus(n) && !isPlus(n.parent)))) {
-      const head = staticHead(n);
-      if (head !== null) add(n, head, 'template');
+      add(n, staticHead(n), 'template');
     }
     ts.forEachChild(n, visit);
   };
@@ -116,7 +117,14 @@ export function rustPrefixes(text, file) {
   return out;
 }
 
-/** Keys of pl and en (`loadMessages`, as the i18n tests read them) with their .ftl file and line; pl wins. */
+/** The text of a message without placeables, or `null` when it has any (`Tura { $turn }`). In this version of
+ * @fluent/bundle a value is a string, or an array of text pieces and placeable objects. */
+const plainText = (value) => {
+  if (typeof value === 'string') return value;
+  return value.every((piece) => typeof piece === 'string') ? value.join('') : null;
+};
+
+/** Keys of pl and en (`loadMessages`, as the i18n tests read them) with their .ftl file, line and plain text; pl wins. */
 export function keyLocations(localesDir) {
   const where = new Map();
   for (const lang of ['pl', 'en']) {
@@ -129,15 +137,17 @@ export function keyLocations(localesDir) {
         if (!lineOf.has(m[1])) lineOf.set(m[1], text.slice(0, m.index).split('\n').length);
       }
       for (const e of new FluentResource(text).body) {
-        if (e.value !== null && where.get(e.id) === null) where.set(e.id, { file, line: lineOf.get(e.id) ?? 0 });
+        if (e.value !== null && where.get(e.id) === null) {
+          where.set(e.id, { file, line: lineOf.get(e.id) ?? 0, text: plainText(e.value) });
+        }
       }
     }
   }
   return where;
 }
 
-/** Classifies every key; pure, so the test can feed it a small fixture. */
-export function analyze({ keys, sources }) {
+/** Classifies every key; pure apart from `grepKey`, so the test can feed it a small fixture. */
+export function analyze({ keys, sources, grepKey = (key) => sources.filter((s) => s.text.includes(key)).map((s) => s.path) }) {
   const hits = new Map();
   const prefixes = [];
   const unknown = [];
@@ -174,45 +184,85 @@ export function analyze({ keys, sources }) {
   }
   // Class e is the grep test of the dispatch (U4): the plain name must occur nowhere, not even inside a longer name.
   for (const row of rows.filter((r) => r.cls === 'e')) {
-    const inside = sources.filter((src) => src.text.includes(row.key)).map((src) => src.path);
-    if (inside.length) Object.assign(row, { cls: 'd', kinds: 'substring', evidence: inside });
+    const inside = grepKey(row.key);
+    if (inside.length) {
+      Object.assign(row, { cls: 'd', kinds: 'substring', evidence: inside });
+      continue;
+    }
+    const text = keys.get(row.key).text;
+    const written = text && text.length >= 3 ? sources.filter((s) => s.kind === 'front' && s.text.includes(text)).map((s) => s.path) : [];
+    if (written.length) Object.assign(row, { kinds: 'value-in-front', evidence: written });
   }
+  for (const p of usableStems) p.keysWithPrefix = [...keys.keys()].filter((k) => k.startsWith(p.prefix)).length;
   return { rows, prefixes: usableStems, unknown };
 }
 
 /** What the class means for the removal proposal (dispatch U6). */
 export function proposal(row) {
-  if (row.cls === 'd') return row.kinds === 'test' ? 'keep: used only by tests/harnesses (panel not yet connected)' : 'check by hand: used only outside production code';
+  if (row.cls === 'd') {
+    if (row.kinds === 'test') return 'keep until checked: used only in test or harness code, cause not assigned';
+    if (row.kinds === 'substring') return 'check by hand: name occurs only inside a longer name or in a file outside the name scan';
+    return 'check by hand: used only outside production code';
+  }
+  if (row.cls === 'e' && row.kinds === 'value-in-front') return 'check by hand: plain text written in front code (suspected hard-coded text), not a removal candidate';
   return { a: 'used', b: 'used (Rust)', c: 'uncertain: dynamic prefix', e: 'orphan: candidate for removal in a separate topic' }[row.cls];
 }
 
-/** Sources of the repository: tracked and untracked, not ignored, text only, not generated. */
+/** `git grep -F` of a plain name, without a size limit: the paths that contain it. Two passes, so the whole repository
+ * is covered even when a sparse checkout leaves files out of the working tree (this worktree skips gra-robocza/):
+ * `--cached` reads the index (every tracked file), `--untracked` the untracked files that are not ignored. Outside
+ * locales/ and dyspozycje/, as the dispatch's U4 test requires. */
+export function gitGrep(key, root = ROOT) {
+  const found = new Set();
+  for (const scope of ['--cached', '--untracked']) {
+    try {
+      const out = execFileSync('git', ['-C', root, 'grep', '-F', '-l', scope, '-e', key, '--', ':!locales', ':!dyspozycje'],
+        { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString('utf8');
+      for (const path of out.split('\n')) if (path) found.add(path);
+    } catch (err) {
+      if (err.status !== 1) throw err;
+    }
+  }
+  return [...found];
+}
+
+/** Sources for the name scan: tracked and untracked, not ignored, text only, not generated, up to NAME_SCAN_LIMIT bytes.
+ * `large` lists the bigger text files, which only the class e test (gitGrep) sees. */
 export function listSources(root = ROOT) {
   const paths = execFileSync('git', ['-C', root, 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], { maxBuffer: 1 << 28 })
     .toString('utf8').split('\0').filter(Boolean);
-  const out = [];
+  const sources = [];
+  const large = [];
   for (const path of paths) {
     if (BINARY.test(path) || GENERATED.test(path)) continue;
     const kind = kindOf(path);
     if (!kind) continue;
     const abs = root + path;
     const st = statSync(abs, { throwIfNoEntry: false });
-    if (!st || !st.isFile() || st.size > 2e6) continue;
+    if (!st || !st.isFile()) continue;
+    if (st.size > NAME_SCAN_LIMIT) {
+      large.push(path);
+      continue;
+    }
     const text = readFileSync(abs, 'utf8');
-    if (!text.includes('\0')) out.push({ path, kind, text });
+    if (!text.includes('\0')) sources.push({ path, kind, text });
   }
-  return out;
+  return { sources, large };
 }
 
 function main(argv) {
   const outAt = argv.indexOf('--out');
   const keys = keyLocations(new URL('../../../locales/', import.meta.url));
-  const { rows, prefixes, unknown } = analyze({ keys, sources: listSources() });
+  const { sources, large } = listSources();
+  const { rows, prefixes, unknown } = analyze({ keys, sources, grepKey: (key) => gitGrep(key) });
   const count = (pred) => rows.filter(pred).length;
   console.log(`keys (pl + en): ${rows.length}`);
   for (const c of 'abcde') console.log(`  class ${c}: ${count((r) => r.cls === c)}`);
-  console.log(`dynamic prefixes: ${prefixes.length} (front: ${prefixes.filter((p) => p.origin !== 'format').length}, rust: ${prefixes.filter((p) => p.origin === 'format').length})`);
+  console.log(`  class d, kinds substring: ${count((r) => r.cls === 'd' && r.kinds === 'substring')}`);
+  console.log(`  class e, kinds value-in-front (check by hand): ${count((r) => r.cls === 'e' && r.kinds === 'value-in-front')}`);
+  console.log(`dynamic prefixes: ${prefixes.length} (front: ${prefixes.filter((p) => p.origin !== 'format').length}, rust: ${prefixes.filter((p) => p.origin === 'format').length}; with no key: ${prefixes.filter((p) => p.keysWithPrefix === 0).length})`);
   console.log(`translator calls whose key no prefix explains: ${unknown.length}`);
+  console.log(`text files over ${NAME_SCAN_LIMIT} bytes, not name-scanned (class e test still covers them): ${large.length}`);
   const files = [...new Set(rows.map((r) => r.file))].sort();
   for (const f of files) console.log(`  ${f}: ${'abcde'.split('').map((c) => `${c}=${count((r) => r.file === f && r.cls === c)}`).join(' ')}`);
   if (outAt >= 0) {
@@ -224,7 +274,7 @@ function main(argv) {
       lines.push([r.key, r.file, r.line, r.cls, r.kinds, esc(r.evidence.slice(0, 3).join(', ')), proposal(r)].join('\t'));
     }
     writeFileSync(`${dir}/keys.tsv`, `${lines.join('\n')}\n`);
-    const pre = ['prefix\twhere\torigin', ...prefixes.map((p) => `${p.prefix}\t${p.where}\t${p.origin}`)];
+    const pre = ['prefix\twhere\torigin\tkeys_with_prefix', ...prefixes.map((p) => `${p.prefix}\t${p.where}\t${p.origin}\t${p.keysWithPrefix}`)];
     writeFileSync(`${dir}/prefixes.tsv`, `${pre.join('\n')}\n`);
     const unexplained = ['where\tcode', ...unknown.map((u) => `${u.where}\t${esc(u.text)}`)];
     writeFileSync(`${dir}/unexplained-calls.tsv`, `${unexplained.join('\n')}\n`);

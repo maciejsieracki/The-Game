@@ -1,0 +1,35 @@
+keys (pl + en): 5059
+  class a: 4649
+  class b: 0
+  class c: 406
+  class d: 3
+  class e: 1
+  class d, kinds substring: 0
+  class e, kinds value-in-front (check by hand): 1
+dynamic prefixes: 216 (front: 101, rust: 115; with no key: 160)
+translator calls whose key no prefix explains: 150
+text files over 2000000 bytes, not name-scanned (class e test still covers them): 138
+  battle-end.ftl: a=27 b=0 c=0 d=0 e=0
+  common.ftl: a=22 b=0 c=45 d=2 e=0
+  data.ftl: a=1 b=0 c=361 d=0 e=0
+  menu.ftl: a=2 b=0 c=0 d=1 e=0
+  newgame.ftl: a=186 b=0 c=0 d=0 e=0
+  session.ftl: a=106 b=0 c=0 d=0 e=0
+  ui-b4.ftl: a=50 b=0 c=0 d=0 e=0
+  ui-cards.ftl: a=167 b=0 c=0 d=0 e=1
+  ui-cards2.ftl: a=317 b=0 c=0 d=0 e=0
+  ui-city-panel.ftl: a=28 b=0 c=0 d=0 e=0
+  ui-city.ftl: a=657 b=0 c=0 d=0 e=0
+  ui-city2.ftl: a=566 b=0 c=0 d=0 e=0
+  ui-city3.ftl: a=579 b=0 c=0 d=0 e=0
+  ui-diplomacy.ftl: a=464 b=0 c=0 d=0 e=0
+  ui-empire.ftl: a=536 b=0 c=0 d=0 e=0
+  ui-errors.ftl: a=22 b=0 c=0 d=0 e=0
+  ui-hud.ftl: a=168 b=0 c=0 d=0 e=0
+  ui-misc3.ftl: a=89 b=0 c=0 d=0 e=0
+  ui-notices.ftl: a=73 b=0 c=0 d=0 e=0
+  ui-panels.ftl: a=242 b=0 c=0 d=0 e=0
+  ui-panels2.ftl: a=236 b=0 c=0 d=0 e=0
+  ui-panels3.ftl: a=67 b=0 c=0 d=0 e=0
+  ui-shared.ftl: a=3 b=0 c=0 d=0 e=0
+  ui-values.ftl: a=41 b=0 c=0 d=0 e=0
