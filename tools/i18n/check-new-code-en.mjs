@@ -1085,7 +1085,9 @@ function lintOneRange({
     unchecked: [],
   };
   if (commits.length === 0) {
-    return { result, commits, scanned: new Set(), refs: excludedAll, headParents };
+    return {
+      result, commits, scanned: new Set(), refs: excludedAll, candidateRefs: excluded, headParents,
+    };
   }
 
   const workDir = makeWorkDir();

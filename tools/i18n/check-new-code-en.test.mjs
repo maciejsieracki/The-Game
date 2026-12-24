@@ -1371,6 +1371,50 @@ test('merge head: merges deeper than the head on the other side are not linted, 
   assert.match(run.stdout, /merge commit\(s\) deeper than the head on the other side are not linted/);
 });
 
+test('merge head: the wip parent is behind the candidate tip and no own commit is left: the other side is checked, no crash', () => {
+  // The candidate ref moves on to W2 while the merge keeps W1. The head has no own commit (its
+  // first-parent line is cut by the candidate), and neither parent is the candidate tip itself.
+  const { repo, root } = wipRepo();
+  const wipBehind = git(repo, ['rev-parse', 'HEAD']);
+  git(repo, ['checkout', '-q', '-b', 'old', wipBehind]);
+  git(repo, ['checkout', '-q', 'wip']);
+  const wipAhead = commit(repo, { 'tools/w2.mjs': CLEAN_JS }, 'wip: one commit past the old merge base');
+  git(repo, ['update-ref', WIP_REF, wipAhead]);
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'feature: Polish comment');
+  git(repo, ['checkout', '-q', 'old']);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into old wip', 'feature']);
+  const run = lint(repo, MERGE_FLAGS);
+  assert.equal(run.code, 1, run.stdout + run.stderr);
+  assert.doesNotMatch(run.stderr, /Cannot read properties|nieoczekiwana awaria/);
+  const json = lintJson(repo, MERGE_FLAGS);
+  assert.equal(json.unchecked.length, 0, JSON.stringify(json.unchecked));
+  assert.equal(json.hits.length, 1, JSON.stringify(json.hits));
+  assert.equal(json.hits[0].file, 'tools/b.mjs');
+});
+
+test('merge head: two merges in a row, the wip parent is not on the candidate line: NOT CHECKED (exit 3), no crash', () => {
+  // HEAD = merge(merge(W1, feature1), feature2). Neither parent of HEAD lies on the candidate
+  // line (the candidate is W2, one commit past W1), so the wip side cannot be determined.
+  const { repo, root } = wipRepo();
+  const wipBehind = git(repo, ['rev-parse', 'HEAD']);
+  git(repo, ['checkout', '-q', '-b', 'old', wipBehind]);
+  git(repo, ['checkout', '-q', 'wip']);
+  const wipAhead = commit(repo, { 'tools/w2.mjs': CLEAN_JS }, 'wip: one commit past the old merge base');
+  git(repo, ['update-ref', WIP_REF, wipAhead]);
+  git(repo, ['checkout', '-q', '-b', 'feature1', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'feature1: Polish comment');
+  git(repo, ['checkout', '-q', '-b', 'feature2', root]);
+  commit(repo, { 'tools/c.mjs': CLEAN_JS }, 'feature2: clean');
+  git(repo, ['checkout', '-q', 'old']);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature1', 'feature1']);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature2', 'feature2']);
+  const run = lint(repo, MERGE_FLAGS);
+  assert.equal(run.code, 3, run.stdout + run.stderr);
+  assert.doesNotMatch(run.stderr, /Cannot read properties|nieoczekiwana awaria/);
+  assert.match(run.stdout, /^nie sprawdzono: nie ustalono strony wip scalenia/m);
+});
+
 test('fallback base missing from the clone: NOT CHECKED (exit 3) with the fetch that creates origin/main', () => {
   const repo = makeRepo();
   commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'hit');
