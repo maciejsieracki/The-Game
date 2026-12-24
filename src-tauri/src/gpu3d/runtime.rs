@@ -25,6 +25,7 @@ use super::battle_camera::tick_battle_camera;
 use super::camera::{CameraRig, MarchPoint, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
 use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
+use super::map_ui::MapUi;
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
@@ -310,6 +311,8 @@ pub(crate) struct World {
     to_main: Vec<MainEvent>,
     /// Events of a march, which wait for its end.
     arrival: Arrival,
+    /// The last interface state sent by `main`; its session may come later.
+    map_ui: Option<MapUi>,
 }
 
 /// [`SessionScene::world_batches`] kept between frames, with the slot of the
@@ -391,6 +394,9 @@ impl World {
             _ => self.scene = Some(SessionScene::load(Arc::clone(engine), generation)?),
         }
         let scene = self.scene.as_mut().ok_or("scene vanished")?;
+        if let Some(ui) = self.map_ui.as_ref().filter(|ui| ui.is_for(scene)) {
+            scene.set_map_ui(ui)?;
+        }
         scene.set_gliding(false);
         let record = scene.last_player_move()?;
         self.seen_move_seq = record.as_ref().map(|m| m.seq);
@@ -403,13 +409,35 @@ impl World {
             scene.set_gliding(true);
         }
         scene.set_zoom_flags(&self.zoom);
-        let (objects, units) = scene.object_batches_with_units(&self.zoom)?;
+        let (objects, units) = scene.shown_batches_with_units(&self.zoom)?;
         self.objects = objects;
         if self.move_anim.is_some() {
             self.move_units = Some(units);
         }
         self.draw = WorldDrawList::build(scene, &self.objects)?;
         Ok(self.battle.sync_or_report(scene.battle()))
+    }
+
+    /// Takes the interface state of `main` and shows it. A state of an older
+    /// session is dropped, one of a session that is not loaded yet waits for
+    /// it. Returns `true` when the frame changed and must be redrawn.
+    fn set_map_ui(&mut self, ui: &MapUi) -> Result<bool, String> {
+        let shown = self.scene.as_ref().map(SessionScene::generation);
+        let known = self.map_ui.as_ref().map(|known| known.session_generation);
+        if shown.max(known) > Some(ui.session_generation) {
+            return Ok(false);
+        }
+        self.map_ui = Some(ui.clone());
+        let Some(scene) = self.scene.as_mut().filter(|scene| ui.is_for(scene)) else {
+            return Ok(false);
+        };
+        if !scene.set_map_ui(ui)? {
+            return Ok(false);
+        }
+        self.objects = scene.object_batches(&self.zoom)?;
+        self.draw = WorldDrawList::build(scene, &self.objects)?;
+        self.move_units = None;
+        Ok(true)
     }
 
     /// One frame of the move glide at `now` (seconds): moves the stack
@@ -444,7 +472,7 @@ impl World {
                 self.unit_builds += 1;
             }
             _ => {
-                let (objects, range) = scene.object_batches_with_units(&self.zoom)?;
+                let (objects, range) = scene.shown_batches_with_units(&self.zoom)?;
                 self.objects = objects;
                 self.draw = WorldDrawList::build(scene, &self.objects)?;
                 self.move_units = Some(range);
@@ -719,8 +747,9 @@ fn set_hover(
 /// state change comes back as a reload, like a command of the UI). While a
 /// battle covers the map (`main.ts:6742`) the cursor only drops the badge
 /// hover, a click does nothing and the input goes to the battle
-/// ([`battle_key`]) and its camera instead. Errors are reported, the loop goes
-/// on.
+/// ([`battle_key`]) and its camera instead. The interface state of `main`
+/// changes the map at any time ([`World::set_map_ui`]). Errors are reported,
+/// the loop goes on.
 fn map_input(
     world: &mut World,
     engine: &SharedEngine,
@@ -729,6 +758,14 @@ fn map_input(
     input: &WindowInput,
     report: impl FnOnce(String),
 ) {
+    if let WindowInput::MapUi(ui) = input {
+        match world.set_map_ui(ui) {
+            Ok(true) => state.camera_changed(),
+            Ok(false) => {}
+            Err(e) => report(e),
+        }
+        return;
+    }
     let click = world.press.on_input(input, rig, world.battle.is_open());
     if let Some(click) = click {
         match world.click(engine, rig, click) {
@@ -835,6 +872,7 @@ pub(crate) fn test_world(scene: SessionScene) -> World {
         city_pick_seq: 0,
         to_main: Vec::new(),
         arrival: Arrival::default(),
+        map_ui: None,
     }
 }
 
@@ -1290,6 +1328,7 @@ fn thread_main(args: ThreadArgs) {
         city_pick_seq: 0,
         to_main: Vec::new(),
         arrival: Arrival::default(),
+        map_ui: None,
     };
     let mut world = LastEvents::new(&mut world, &to_main);
     let mut rig = CameraRig::new(size.0, size.1);

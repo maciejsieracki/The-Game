@@ -1,0 +1,25 @@
+{
+ "steps": [
+  {"do": "borders",
+   "sent": {"kind": "mapUi", "sessionGeneration": 0, "borders": false, "tradeRoutes": true, "workers": true, "cityPanel": null, "buildMode": {"kind": "off"}},
+   "shown": {"layers": ["trade-route@", "worker:"], "city": null}},
+  {"do": "routes",
+   "sent": {"kind": "mapUi", "sessionGeneration": 0, "borders": false, "tradeRoutes": false, "workers": true, "cityPanel": null, "buildMode": {"kind": "off"}},
+   "shown": {"layers": ["worker:"], "city": null}},
+  {"do": "open",
+   "sent": {"kind": "mapUi", "sessionGeneration": 0, "borders": false, "tradeRoutes": false, "workers": true, "cityPanel": 1, "buildMode": {"kind": "off"}},
+   "shown": {"layers": ["territory:"], "city": 1}},
+  {"do": "next",
+   "sent": {"kind": "mapUi", "sessionGeneration": 0, "borders": false, "tradeRoutes": false, "workers": true, "cityPanel": 2, "buildMode": {"kind": "off"}},
+   "shown": {"layers": ["territory:"], "city": 2}},
+  {"do": "close",
+   "sent": {"kind": "mapUi", "sessionGeneration": 0, "borders": false, "tradeRoutes": false, "workers": true, "cityPanel": null, "buildMode": {"kind": "off"}},
+   "shown": {"layers": ["worker:"], "city": null}},
+  {"do": "routes",
+   "sent": {"kind": "mapUi", "sessionGeneration": 0, "borders": false, "tradeRoutes": true, "workers": true, "cityPanel": null, "buildMode": {"kind": "off"}},
+   "shown": {"layers": ["trade-route@", "worker:"], "city": null}},
+  {"do": "borders",
+   "sent": {"kind": "mapUi", "sessionGeneration": 0, "borders": true, "tradeRoutes": true, "workers": true, "cityPanel": null, "buildMode": {"kind": "off"}},
+   "shown": {"layers": ["territory:", "trade-route@", "worker:"], "city": null}}
+ ]
+}

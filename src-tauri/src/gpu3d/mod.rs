@@ -41,6 +41,9 @@ pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
 pub mod map_click;
+pub mod map_ui;
+#[cfg(test)]
+mod map_ui_tests;
 pub mod move_anim;
 pub mod pacing;
 pub mod plate_pick;
@@ -519,7 +522,8 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 /// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223)
 /// and send the pan keys ([`WindowInput::is_pan_key`],
 /// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223) and the Escape that none of
-/// its panels took ([`WindowInput::is_escape`]).
+/// its panels took ([`WindowInput::is_escape`]). The interface state of the
+/// map ([`map_ui::MapUi`]) comes only from `main`.
 ///
 /// # Errors
 ///
@@ -532,7 +536,9 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
     }
     let input: WindowInput = serde_json::from_value(input)
         .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
-    if from_ui && !input.is_focus_request() && !input.is_pan_key() && !input.is_escape() {
+    let of_main = matches!(input, WindowInput::MapUi(_));
+    let shared = input.is_focus_request() || input.is_pan_key() || input.is_escape();
+    if from_ui != of_main && !(from_ui && shared) {
         return Err(rejected());
     }
     Ok(input)

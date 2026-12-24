@@ -25,6 +25,7 @@ use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
 
+use super::map_ui::MapUi;
 use super::scene::SessionScene;
 
 /// Former app event of the input (KAMERA-C); now only the name used in
@@ -92,6 +93,8 @@ pub enum WindowInput {
     /// The city panel closes: jump back to the remembered camera and forget
     /// it (`main.ts:6600-6603`); nothing remembered = no-op.
     RestoreFocus,
+    /// `main` changed the interface state of the map; not for the camera.
+    MapUi(MapUi),
 }
 
 /// The fields of a `keydown` / `keyup` that the web cameras read.
@@ -224,7 +227,8 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
         | WindowInput::ScaleFactor { .. }
         | WindowInput::FocusHex { .. }
         | WindowInput::SaveFocus
-        | WindowInput::RestoreFocus => Vec::new(),
+        | WindowInput::RestoreFocus
+        | WindowInput::MapUi(_) => Vec::new(),
         WindowInput::CursorLeft => vec![CameraInput::MouseLeave],
         WindowInput::Resize { width, height } => {
             vec![CameraInput::Resize(client_rect(*width, *height, s))]
