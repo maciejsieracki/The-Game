@@ -7,7 +7,7 @@ GOAL: W wersji angielskiej gracz widzi angielskie nazwy jednostek wszędzie tam,
 ZMIANY/COMMIT: gałąź `claude-wip/d5-lista-armii`, worktree `/tmp/claude-0/s/978716030049/scratchpad/wt-lista-armii`, baza `ccc7fe6bc`. Commit tej rundy zawiera dwa pliki poprawek i ten raport (pełny SHA w polu commit wyniku). Commit kodu rundy 1: `954fbcb24` (Obrona r1), raport Obrony `83b73c6de`. Allowlista zachowana: `src-tauri/frontend-v2/tools/dom-harness/unit-type-names.test.mjs`, `src-tauri/frontend-v2/tools/i18n-dto-text-fields.spoza-inwentarza.json`, `runs/<ID>/`. Brak zmian w `gra/`, Rust, workflow, `src/ui/newGameFlow.ts` i w manifeście repin.
 TESTY: patrz §2 (wszystkie bramki A8 zielone; `check-new-code-en` w trybie `warn` rc=0, w trybie `error` rc=1, 27 trafień — ustalenie 4).
 BLOKADY:
-1. `check-new-code-en.mjs` w trybie domyślnym (`error`) zwraca rc=1 na 27 trafieniach, wszystkie to polskie literały danych w testach i fixturach. Tryb `warn` (używany w CI) zwraca rc=0. Wyjątek dla literałów danych należy do działu (ustalenie 4).
+1. `check-new-code-en.mjs` w trybie domyślnym (`warn`, `tools/i18n/check-new-code-en.mjs:708`: `LANG_LINT_MODE || 'warn'`) zwraca rc=0 na 27 trafieniach, wszystkie to polskie literały danych w testach i fixturach. Rc=1 daje dopiero jawne `--mode error` (korekta Obrony r2, zarzut 2). Wyjątek dla literałów danych należy do działu (ustalenie 4).
 2. A9 (przebieg CI po pushu): NIE WYKONANO, zgodnie z dispatchem; nie jest powodem DECISION_REQUIRED.
 3. Wpięcie producenta `startBlockedReason` (warunek blokady startu) jest decyzją produktową i nie zostało podjęte w tej rundzie; pole udokumentowano jako harness-only (ustalenie 2). Gdyby właściciel chciał wpięcie, to osobna decyzja (DECISION_REQUIRED).
 4. Tabela PL→EN (A4) i ocena historyczności nazw: przegląd działu (ustalenie 5, poza tą rundą; tabela bez zmian).
@@ -53,7 +53,7 @@ Dlaczego nie usunięto i nie wpięto:
 ### Ustalenie 4: check-new-code-en (bez zmiany kodu; decyzja działu)
 
 - `node tools/i18n/check-new-code-en.mjs --base ccc7fe6bc --mode warn`: rc=0, 27 trafień (nie blokuje).
-- `--mode error` (domyślny): rc=1, te same 27 trafień.
+- `--mode error` (nie domyślny, wymagany do rc=1): rc=1, te same 27 trafień.
 - Trafienia (wszystkie to polskie literały danych w testach i fixturach, nie kod produkcyjny): `tools/dom-harness/unit-names-entry.ts` 25, 27, 28, 29, 31, 64; `tools/dom-harness/unit-names.test.mjs` 88, 96, 105, 106, 108, 109, 110, 112, 113; `tools/dom-harness/unit-type-names.test.mjs` 39, 40, 59, 61, 69, 73, 75, 76; `src/ui/hexInfoPanel.test.mjs` 65, 69; `tools/verify-repin-ui3-copies.test.mjs` 103, 180.
 - Decyzja działu: wyjątek dla literałów danych w testach i fixturach albo pozostawienie trybu `warn` w CI.
 

@@ -38,9 +38,10 @@
  *    `poza inwentarzem`: a read row whose owner is not in scope and that has no entry in section 5. Entries of
  *    section 5 move a displayed field out of this count into the table. Round 5 measured the count: 96 (of 109
  *    read fields of named non-Dto types; 13 are listed in section 5), at commit e93633b. Round 6 (lista-armii, D5
- *    register item 68) measured 106 on base b2aade075 before its change and 100 after it: six more fields are listed
- *    in section 5 (ArmyListEntry.name and metaLine, FrameUnit.typeId, OwnerLabel.label, NewGameFlowConfig.startNotice
- *    and startBlockedReason), 21 entries in section 5 in total. Reason: the field owners are local types of panels
+ *    register item 68) measured 106 on base b2aade075 before its change and 100 after it. Seven fields are listed in
+ *    section 5 by the temat (ArmyListEntry.name, metaLine and unitTypeName, FrameUnit.typeId, OwnerLabel.label,
+ *    NewGameFlowConfig.startNotice and startBlockedReason; unitTypeName was added in round 1 of the temat, its
+ *    Obrona), 22 entries in section 5 in total; the tool printed 100 on the round-2 tree. Reason: the field owners are local types of panels
  *    and controllers; their visibility was NOT measured for every field (no harness scene per field), so the count
  *    is an open list, not a proof that nothing is shown. The army list fields were the known shown ones (raw unit
  *    type ids); they are translated now (class d). The number is printed, not pinned.
