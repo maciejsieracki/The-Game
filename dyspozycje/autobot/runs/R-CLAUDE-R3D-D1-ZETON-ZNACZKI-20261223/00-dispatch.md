@@ -31,3 +31,12 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; progi bez zmian; bez gra/, src-tauri i engine; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji. Decyzja produktowa lub zmiana progu = DECISION_REQUIRED.
 ## ŚRODOWISKO
 Równolegle działają dwa inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-zeton, nie zmieniaj cudzych katalogów ani procesów. Duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+## RUNDA 2 (kontrolna po scaleniu), dopisana 2026-12-24
+Wyzwalacz: kolej na ten temat w kolejce scaleń scen. Scalenie 9a61c77d216502cf71d0fcac2eff4284156df3c3 zawiera D1-7 (small_objects), D1-5, D1-8 (checkDrawOrder, sortowanie po clip z), D1-24, D1-25+36, SCENA-STREFY, D3-1 i D1-23. Konflikty rozwiązane przez zachowanie obu stron; trzy sceny tematu są na końcu list. Baza rundy: 9a61c77d216502cf71d0fcac2eff4284156df3c3.
+Kryteria rundy 2 (kryteria rundy 1 obowiązują nadal):
+R2-1. token_signs, general_ring i general_ring_far przechodzą w medium i high razem z checkDrawOrder: webOnly 0 i wrong 0, a obiekty o niejednoznacznym punkcie sortowania są policzone i opisane. Znaki, medalion i obwódka mają punkty sortowania jak w three; różnicę kolejności napraw u źródła, bez zwalniania kontroli.
+R2-2. Negatywy trzech scen dają FAIL z ROI w obu jakościach. Negatyw, który usuwa obiekt portu, działa z webOnlyAllowed (CHANGED_OBJECTS_ENV); negatyw, który nie usuwa, zostawia pełną kontrolę kolejności.
+R2-3. README, komentarze yml, nagłówki testu i run.sh zgodne ze stanem: 46 scen w obu jakościach.
+R2-4. Bez regresji: run.sh all medium i all high rc=0 (po 46 scen), check-reference.sh, komplet bramek z rundy 1 oraz src-tauri --features gpu3d --lib (zmienione API renderera).
+Allowlista jak w rundzie 1. Oszczędzaj dysk: ustaw CARGO_PROFILE_DEV_DEBUG=0 i CARGO_PROFILE_TEST_DEBUG=0, usuwaj target po każdym etapie; brak miejsca na dysku przerwał już testy innym tematom (rc=101 bez błędu testu).
