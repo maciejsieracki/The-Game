@@ -1787,8 +1787,8 @@ fn move_range_hexes() -> Vec<(i32, i32)> {
 /// The `move_range` scene (R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261224):
 /// selection ring, range discs and routes of `units.ts` (`:6524-6684`). The
 /// web map has no disc for an attack target: `reachable` leaves enemy hexes
-/// out (`units/setup.ts:932`), and an attack order is shown by the route to
-/// the enemy hex (`main.ts:31145-31210`), whose destination torus
+/// out (`units/setup.ts:940`), and an attack order is shown by the route to
+/// the enemy hex (`main.ts:31146-31210`), whose destination torus
 /// (`DEST_COLOR`) marks the target. Each side draws the second route with a
 /// second unit renderer, so both targets are in one frame. One ROI per disc
 /// (`reach@q,r`) and per torus (`target@q,r`), from their geometry. On a hill
