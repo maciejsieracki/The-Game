@@ -30,7 +30,7 @@ rust-port/engine/data/units.json, rust-port/engine/data/derived/** (tylko pliki 
 Zakaz: gra/, zmiana formuł i logiki, pozostałe pliki danych (osobne tematy), render i DTO, mapgen, gpu3d.
 
 ## IZOLACJA
-Worktree /tmp/claude-0/s/681008379446/scratchpad/d6-repin, gałąź claude-wip/d6-repin-jednostki, baza 5ddc381dd27f21227b54de3bd53f700420b5bc68.
+Worktree /tmp/claude-0/s/681008379446/scratchpad/d6-repin, gałąź claude-wip/d6-repin-jednostki, baza 97671f26c7706f0eb3f77bb3266debd499d751a7.
 
 ## REGUŁA PRZECIW SAMOOSZUKIWANIU
 Czerwony test po zmianie danych nie jest powodem, żeby wpisać w niego wynik Rust. Jeśli po regeneracji z pinu wektor nadal się nie zgadza, różni się formuła: zapisz to jako ustalenie i zgłoś, nie dopasowuj.
