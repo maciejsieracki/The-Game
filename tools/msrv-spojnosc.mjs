@@ -33,6 +33,7 @@ export const CRATE_DIRS = [
   'rust-port/i18n',
   'rust-port/renderer',
   'rust-port/spike-gpu-embed',
+  'rust-port/renderer/tools/web_compare/engine_inputs',
 ];
 
 // Workflows whose numeric toolchain pins must equal COMMON_MSRV.

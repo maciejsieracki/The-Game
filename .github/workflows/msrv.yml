@@ -155,6 +155,7 @@ jobs:
           - rust-port/client
           - rust-port/view-model
           - rust-port/i18n
+          - rust-port/renderer/tools/web_compare/engine_inputs
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
