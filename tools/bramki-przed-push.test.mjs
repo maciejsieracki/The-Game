@@ -392,7 +392,7 @@ test('map: every Cargo.toml crate of the repo has a crate entry and existing gat
   }
 });
 
-test('map: every gate is used, every reference exists, nothing runs in gra/', () => {
+test('map: every gate is used, every reference exists, no gate runs in gra/ or builds it (npm run build/dev)', () => {
   const used = new Set();
   for (const rule of map.reguly) {
     for (const gate of rule.bramki) {
@@ -415,7 +415,7 @@ test('map: every gate is used, every reference exists, nothing runs in gra/', ()
     assert.ok(!String(gate.katalog ?? '.').startsWith('gra'), `gate ${name} runs in gra/`);
     assert.ok(gate.polecenia.length > 0, `gate ${name} has no commands`);
     for (const argv of gate.polecenia) {
-      assert.ok(!argv.join(' ').includes('gra/'), `gate ${name} touches gra/`);
+      // Reading gra/ through git archive (read-only, as frontend-v2.yml does) is allowed; build and dev are not (R-PROC-AUTOBOT §9 pkt 1).
       assert.ok(!argv.join(' ').match(/npm run (build|dev)\b/), `gate ${name} runs npm build or dev`);
     }
   }
@@ -745,7 +745,7 @@ test('frontend-v2.yml: the paths guard gate is a local gate of the workflow entr
 });
 
 // Frontend local gates (R-CLAUDE-D5-BRAMKI-FRONTEND-I18N-20261224). The fast gate runs the steps of frontend-v2.yml
-// that need no browser, in CI order; the node test gate is long (about 2 minutes) and runs only with --pelne.
+// that need no browser, in dispatch order (not CI order); the node test gate is long (about 2 minutes) and runs only with --pelne.
 const FRONTEND_CI_PINS = [
   '86d510c667268880414d693532ca012c9310589e',
   '9b019a7d89090c7491a4c2ad75278a7a60d42a90',
@@ -754,7 +754,7 @@ const FRONTEND_CI_PINS = [
   '07d2fbd72f758705f8e1d59cc4968027ffbafe75',
 ];
 
-test('B1: the fast frontend gate runs typecheck, typecheck:harness, check, harness:i18n and its mutations, in CI order', () => {
+test('B1: the fast frontend gate runs typecheck, typecheck:harness, check, harness:i18n and its mutations, in dispatch order', () => {
   const gate = map.bramki['frontend-v2-szybkie'];
   assert.equal(gate.szybka, true);
   assert.deepEqual(gate.polecenia, [
@@ -783,6 +783,28 @@ test('B1: the node test gate finds the same test files as frontend-v2.yml, witho
   assert.ok(script.includes("find src tools -name '*.test.mjs'"), script);
   assert.ok(script.includes("grep -v '^tools/check-frontend-ci-paths[.]test[.]mjs$'"), script);
   assert.ok(script.includes('node --test'), script);
+});
+
+test('B1: the newgame-rust-path gate reads the pin from the repository root, runs the harness with --pin-dir, and never builds gra/', () => {
+  const gate = map.bramki['frontend-v2-newgame-rust-path'];
+  assert.equal(gate.szybka, true);
+  assert.deepEqual(gate.wymagaObiektowGit, ['edb8fb56115e9dec0a58614dfb23ca6173d60c9a']);
+  assert.equal(gate.polecenia.length, 1);
+  const script = gate.polecenia[0][2];
+  assert.equal(gate.polecenia[0][0], 'bash');
+  assert.ok(script.includes('git -C "$root" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data'), script);
+  assert.ok(script.includes('mktemp -d'), script);
+  assert.ok(script.includes('npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"'), script);
+  assert.ok(!/npm run (build|dev)\b/.test(script), script);
+});
+
+test('B1: the newgame-rust-path gate is a local gate of frontend-v2.yml and is selected by every rule that selects the fast frontend gate', () => {
+  assert.ok(map.workflowy['frontend-v2.yml'].lokalne.includes('frontend-v2-newgame-rust-path'));
+  const selecting = map.reguly.filter((r) => r.bramki.includes('frontend-v2-szybkie'));
+  assert.ok(selecting.length >= 3, `rules selecting the fast frontend gate: ${selecting.length}`);
+  for (const rule of selecting) {
+    assert.ok(rule.bramki.includes('frontend-v2-newgame-rust-path'), `rule "${rule.opis}" misses frontend-v2-newgame-rust-path`);
+  }
 });
 
 test('B4: the web pins of both frontend gates are the pins fetched by frontend-v2.yml', () => {

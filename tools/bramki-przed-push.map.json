@@ -85,7 +85,7 @@
       "polecenia": [["cargo", "test", "--locked", "--test", "bridge_contract"]]
     },
     "frontend-v2-szybkie": {
-      "opis": "Lokalnie to, co frontend-v2.yml robi bez przegladarki, w kolejnosci CI: typecheck, typecheck:harness, check, harness:i18n i mutacje harness:i18n (dowod czerwieni). Pomiar 3 x: ok. 113 s real w sumie polecen (mutacje ok. 90 s); w biegu bramki 99-102 s. Wymaga node_modules i obiektow pinow weba",
+      "opis": "Lokalnie to, co frontend-v2.yml robi bez przegladarki, w kolejnosci z dispatchu (typecheck pierwszy, ok. 3 s; CI ma inna kolejnosc: check, harness:i18n, typecheck:harness, mutacje, typecheck; wynik i zestaw polecen ten sam): typecheck, typecheck:harness, check, harness:i18n i mutacje harness:i18n (dowod czerwieni). Pomiar 3 x: ok. 113 s real w sumie polecen (mutacje ok. 90 s); w biegu bramki 99-102 s. Wymaga node_modules i obiektow pinow weba",
       "szybka": true,
       "katalog": "src-tauri/frontend-v2",
       "narzedzia": ["npm"],
@@ -99,6 +99,16 @@
         ["npm", "run", "harness:i18n"],
         ["npm", "run", "harness:i18n:mutate"]
       ]
+    },
+    "frontend-v2-newgame-rust-path": {
+      "opis": "Harness Start Rust kreatora nowej gry (jsdom, bez przegladarki), ten sam krok co frontend-v2.yml: gra/src i gra/data z pinu edb8fb56 przez git archive (tylko odczyt obiektow Git) do katalogu tymczasowego, potem harness z --pin-dir. Pomiar: git archive ok. 0,4 s (65 MB), harness ok. 1,5 s; szybka, bo nie uruchamia niczego w gra/ (bez build i dev).",
+      "szybka": true,
+      "katalog": "src-tauri/frontend-v2",
+      "narzedzia": ["npm", "git"],
+      "wymagaSciezek": ["src-tauri/frontend-v2/node_modules"],
+      "wymagaObiektowGit": ["edb8fb56115e9dec0a58614dfb23ca6173d60c9a"],
+      "podpowiedz": "cd src-tauri/frontend-v2 && npm ci (node_modules); brakujacy pin: git fetch --no-tags --depth=1 origin edb8fb56115e9dec0a58614dfb23ca6173d60c9a",
+      "polecenia": [["bash", "-c", "set -eo pipefail; root=$(git rev-parse --show-toplevel); pin_dir=$(mktemp -d); trap 'rm -rf \"$pin_dir\"' EXIT; git -C \"$root\" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C \"$pin_dir\"; npm run harness:newgame-rust-path -- --pin-dir \"$pin_dir\""]]
     },
     "frontend-v2-testy-node": {
       "opis": "Wszystkie testy node frontendu v2 (*.test.mjs w src/ i tools/), ta sama lista plikow co w frontend-v2.yml, bez tools/check-frontend-ci-paths.test.mjs (ta jest w frontend-ci-sciezki-testy). Pomiar 3 x: ok. 128 s real, 218-231 s CPU; dluga, uruchamiana tylko z --pelne",
@@ -274,7 +284,7 @@
     {
       "opis": "frontend v2 (bridge-contract.yml, frontend-v2.yml)",
       "wzorce": ["src-tauri/frontend-v2/**"],
-      "bramki": ["frontend-v2-szybkie", "frontend-v2-testy-node"]
+      "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node"]
     },
     {
       "opis": "kontrakt mostu w JS (bridge-contract.yml)",
@@ -313,7 +323,7 @@
         "dyspozycje/autobot/runs/R-RUSTPORT-P5-8-CITYPANEL-K08A-Q1/r1-logi/wybrane.json",
         ".github/workflows/**"
       ],
-      "bramki": ["frontend-v2-szybkie", "frontend-v2-testy-node", "frontend-ci-sciezki-testy"]
+      "bramki": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy"]
     },
     {
       "opis": "strażnik paths frontend-v2.yml (check-frontend-ci-paths, jego probe i testy w src-tauri/frontend-v2/tools)",
@@ -328,7 +338,7 @@
     {
       "opis": "locales/ jest wbudowane w i18n i w frontend (locales/** w workflow)",
       "wzorce": ["locales/**"],
-      "bramki": ["i18n-testy", "frontend-v2-szybkie", "frontend-v2-testy-node"]
+      "bramki": ["i18n-testy", "frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node"]
     },
     {
       "opis": "testy skryptu bramek i jego mapy",
@@ -388,7 +398,7 @@
       ]
     },
     "frontend-v2.yml": {
-      "lokalne": ["frontend-v2-szybkie", "frontend-v2-testy-node", "frontend-ci-sciezki-testy"],
+      "lokalne": ["frontend-v2-szybkie", "frontend-v2-newgame-rust-path", "frontend-v2-testy-node", "frontend-ci-sciezki-testy"],
       "rozbieznosci": [
         {
           "wzorzec": "node --test \"${files[@]}\"",
@@ -399,7 +409,7 @@
           "powod": "Kontrola odczytow z logu probe'a wszystkich krokow node (CI_PATHS_PROBE_LOG): log powstaje tylko w CI; lokalnie tej kontroli nie ma (bramka frontend-ci-sciezki-testy sprawdza zgodnosc push/pull_request i testy strażnika)."
         }
       ],
-      "tylkoCI": "Harness mapa-duza i harness:newgame wymagaja Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH, instalacja w CI); lokalnie nie ma gwarancji srodowiska. Harness Start Rust kreatora (harness:newgame-rust-path, ok. 1,3 s, jsdom) czyta gra/src i gra/data z pinu edb8fb56 przez git archive; mapa nie wiaze bramek z gra/, wiec zostaje w CI (lokalnie: npm run harness:newgame-rust-path -- --pin-dir <katalog z git archive>)."
+      "tylkoCI": "Harness mapa-duza i harness:newgame wymagaja Chromium i Playwright (PLAYWRIGHT_BROWSERS_PATH, instalacja w CI); lokalnie nie ma gwarancji srodowiska. Harness Start Rust kreatora (harness:newgame-rust-path) jest lokalna bramka frontend-v2-newgame-rust-path."
     },
     "rust-engine.yml": {
       "lokalne": ["engine-clippy", "engine-testy", "i18n-clippy", "i18n-testy"],
