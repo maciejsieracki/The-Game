@@ -47,6 +47,7 @@ pub mod present;
 mod resize_leak_tests;
 pub mod runtime;
 pub mod scene;
+pub mod siege_end;
 pub mod siege_lead;
 #[cfg(test)]
 mod siege_tests;
@@ -437,7 +438,8 @@ fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
 /// Input of the command `gpu3d_input`: accepted from the webview labelled
 /// [`WINDOW_LABEL`], focus requests and pan keys also from [`UI_WINDOW_LABEL`]
 /// (`sender` is the label Tauri gives the command), which also answers the
-/// choice "city or unit?" here ([`city_pick::FromMain`]).
+/// choice "city or unit?" ([`city_pick::FromMain`]) and tells about the end
+/// screen of a battle ([`siege_end::FromMain`]) here.
 ///
 /// # Errors
 ///
@@ -451,6 +453,13 @@ pub fn accept_input<R: Runtime>(
     if let Some(from_main) = city_pick::FromMain::from_payload(sender, &input) {
         let gate = handle.map(|h| h.stats().city_pick);
         if let Some(label) = gate.and_then(|gate| city_pick::answer(&gate, from_main)) {
+            raise(app, label);
+        }
+        return Ok(());
+    }
+    if let Some(from_main) = siege_end::FromMain::from_payload(sender, &input) {
+        let desk = handle.map(|h| h.stats().siege_end);
+        if let Some(label) = desk.and_then(|desk| siege_end::answer(&desk, from_main)) {
             raise(app, label);
         }
         return Ok(());

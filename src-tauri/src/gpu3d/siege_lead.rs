@@ -12,10 +12,10 @@
 //! sends nothing while an answer waits there. So the answers are read once, in
 //! the order of the engine.
 //!
-//! End of the fight: the web shows its end screen and applies the result on
-//! "Zakończ bitwę" (`_showEndScreen` `onFinish`, `:10718-10733`). This window
-//! has no end screen, so the field stays visible for the life of the last damage labels
-//! ([`FLOAT_LABEL_MS`]) and the result is applied then.
+//! End of the fight: as in the web, the end screen comes up over the field and
+//! the result is applied when the player closes it (`_showEndScreen`
+//! `onFinish`, `:10718-10733`). The screen is in `main` ([`super::siege_end`],
+//! also for a `main` that does not show it).
 //!
 //! `main` hears of the result only when this window has applied it
 //! ([`SiegeLead::take_saved`] -> [`super::state_event`]): only that command
@@ -27,11 +27,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use civ_client::{SiegeBattlePayload, SiegeBattlePhaseDto};
 use civ_renderer::battle::clock::{BATTLE_FRAME_MAX_WALL_DELTA_MS, BATTLE_FRAME_WALL_MS};
-use civ_renderer::battle::dynamics::FLOAT_LABEL_MS;
 
 use super::battle::BattleOverlay;
 use super::camera::WindowInput;
 use super::pacing::{LoopCmd, LoopState};
+use super::siege_end::{Ending, SiegeEndDesk, ToMain};
 use crate::bridge::{BridgeRequest, BridgeResponse, CivEngineAdapter, EngineBridge, EngineCommand};
 
 type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
@@ -136,8 +136,6 @@ struct Led {
     phase: SiegeBattlePhaseDto,
     /// Wall time the engine has not got yet (it steps whole 16 ms frames).
     wall_acc: f64,
-    /// Wall time since the end of the fight.
-    ended_for: f64,
     /// Presses of V not sent yet.
     speed_presses: i64,
     /// A playback error of this battle was reported.
@@ -162,6 +160,7 @@ pub struct SiegeLead {
     engine: SharedEngine,
     inbox: SiegeInbox,
     led: Option<Led>,
+    ending: Ending,
     /// The next map refresh shows the result of a battle.
     applied: bool,
     /// Session of a result this window has applied, `main` not told yet.
@@ -170,11 +169,12 @@ pub struct SiegeLead {
 
 impl SiegeLead {
     #[must_use]
-    pub const fn new(engine: SharedEngine, inbox: SiegeInbox) -> Self {
+    pub fn new(engine: SharedEngine, inbox: SiegeInbox, desk: SiegeEndDesk) -> Self {
         Self {
             engine,
             inbox,
             led: None,
+            ending: Ending::new(desk),
             applied: false,
             saved: None,
         }
@@ -207,6 +207,7 @@ impl SiegeLead {
             speed = Some(i64::try_from(idx).unwrap_or(0) + led.speed_presses);
         }
         let mut step = None;
+        let mut end = false;
         if led.phase == SiegeBattlePhaseDto::Running {
             if !paused {
                 led.wall_acc += wall_ms;
@@ -216,9 +217,8 @@ impl SiegeLead {
                 step = Some(led.wall_acc);
             }
         } else {
-            led.ended_for += wall_ms;
+            end = self.ending.frame(&self.engine, led.generation, wall_ms);
         }
-        let end = led.ended_for >= FLOAT_LABEL_MS;
         if let Some(idx) = speed {
             let clamp = false;
             if self.command(
@@ -304,12 +304,12 @@ impl SiegeLead {
     ) {
         while let Some(answer) = self.inbox.pop() {
             state.camera_changed();
+            self.ending.note(&answer.battle);
             if answer.battle.setup.is_some() {
                 self.led = Some(Led {
                     generation: answer.generation,
                     phase: answer.battle.phase,
                     wall_acc: 0.0,
-                    ended_for: 0.0,
                     speed_presses: 0,
                     reported: false,
                 });
@@ -375,6 +375,7 @@ impl SiegeLead {
     /// brings its own `SessionChanged`; a reload of the old one would fail.
     fn close(&mut self, state: &mut LoopState, battle: &mut BattleOverlay) {
         battle.close_siege();
+        self.ending.cancel();
         if let Some(led) = self.led.take() {
             let engine = self.engine.lock();
             if engine.is_ok_and(|mut engine| led.replaced(&mut engine)) {
@@ -393,6 +394,7 @@ impl SiegeLead {
     pub fn session_changed(&mut self, generation: u64, battle: &mut BattleOverlay) {
         if self.led.is_some_and(|led| led.generation < generation) {
             self.led = None;
+            self.ending.cancel();
             battle.close_siege();
         }
     }
@@ -405,6 +407,16 @@ impl SiegeLead {
     /// Session of a result this window has applied since the last call.
     pub fn take_saved(&mut self) -> Option<u64> {
         self.saved.take()
+    }
+
+    /// Events of the end screen for `main` since the last call.
+    pub fn take_events(&mut self) -> Vec<ToMain> {
+        self.ending.take_events()
+    }
+
+    /// An event of the end screen was not sent.
+    pub fn main_is_gone(&self) {
+        self.ending.main_is_gone();
     }
 
     /// A press of V (`_cycleSpeed`); the engine gets it in the next frame.
