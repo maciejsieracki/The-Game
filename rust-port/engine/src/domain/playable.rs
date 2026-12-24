@@ -2136,8 +2136,9 @@ impl PlayableGame {
     }
 
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: odczyt (bez zmian stanu): id budynkow, ktore gracz moze dodac do
-    /// kolejki miasta `city_id` (web lista `buildableProduction` z reguly `availableProduction`, bez kosztu i bez
-    /// ukrywania pozycji zablokowanych surowcem). Kolejnosc jak w `available_production`.
+    /// kolejki miasta `city_id` (web lista `buildableProduction` z reguly `availableProduction`, bez kosztu).
+    /// Pozycje zablokowane brakiem surowca etykietowego sa pomijane (jak walidacja webu bez
+    /// `showResourceGatedBuildings`); widok webu pokazuje je wyszarzone. Kolejnosc jak w `available_production`.
     pub fn player_buildable_building_ids(
         &self,
         city_id: u64,

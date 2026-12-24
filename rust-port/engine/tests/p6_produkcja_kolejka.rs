@@ -102,12 +102,25 @@ fn queue_commands_change_the_queue_in_web_order() {
         targowisko_cost.values().any(|v| *v > 0.0),
         "dodanie targowiska pobiera zapas"
     );
+    // Absolutny koszt z danych pinu (`building-stock-costs.json`: targowisko koszt_surowce drewno 60).
+    assert_eq!(
+        targowisko_cost.get("drewno"),
+        Some(&60.0),
+        "koszt targowiska"
+    );
+    let before_palisada = stock_of(&game, city).expect("stock");
     building(&mut game, city, "palisada").expect("add palisada");
     assert_eq!(
         queue_ids(game.state(), city),
         ["stolarnia", "targowisko", "palisada"]
     );
     let with_palisada = stock_of(&game, city).expect("stock");
+    // Absolutny koszt z danych pinu (palisada koszt_surowce drewno 120).
+    assert_eq!(
+        stock_drop(&before_palisada, &with_palisada).get("drewno"),
+        Some(&120.0),
+        "koszt palisady"
+    );
 
     // ⇈ na pozycji 2: palisada wchodzi na front, stolarnia zostaje w kolejce na miejscu 2 (zamiana z frontem).
     game.promote_city_production(city, 2).expect("promote");
@@ -472,6 +485,6 @@ fn new_game_queue_survives_save_load_and_advance_turn() {
     assert_eq!(
         game.state().city_prod_by_city[&key],
         prod_before[&key],
-        "advance_turn keeps the human queue, progress and pause flag"
+        "advance_turn keeps the human queue and progress (pause is not set in this test)"
     );
 }
