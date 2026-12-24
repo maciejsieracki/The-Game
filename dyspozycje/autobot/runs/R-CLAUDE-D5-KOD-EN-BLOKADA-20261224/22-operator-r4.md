@@ -42,6 +42,7 @@ Wszystkie pomiary: checker z worktree tematu (`f6f29e83f`, kod jak w `a38d50935`
 | trafienia | 299 | 299 (bez zmian) |
 | rodzaje trafień | komentarz 174, nazwa testu 17, komunikat 19, literał 84, kod 5 | bez zmian: komentarz 174, nazwa testu 17, komunikat 19, literał 84 (64 w pliku testu, 20 poza testem), kod 5 |
 | ostrzeżenia | 136 | 136 (bez zmian) |
+| cytaty z weba (`webSkipped`, pominięte przez regułę `web:`, nie trafienia i nie ostrzeżenia) | (nie podano) | 0 w każdym z 66 zakresów (kolumna `web_cytat` w `21-pomiar-r4.tsv`, pole `webSkipped` z JSON checkera); suma 0 = scalenia 0 + -fc 0 |
 
 Wyjaśnienia do zarzutów FC:
 - (a) „15 niepustych” w r3 znaczyło 15 zakresów z liniami w zakresie, a nie zakresów z commitami. Zakresów z commitami jest 24, z liniami w zakresie 15. Zarzutu „23 z liniami” nie odtwarzam.
@@ -53,6 +54,7 @@ Wyjaśnienia do zarzutów FC:
 - Pula 1267 commitów (§1.1), zmierzono 1266, jeden root z exit 2.
 - Blokujące trafienia: **16 093** (komentarz 12 814; literał 2 314 = 1 483 w pliku testu + 831 poza testem; komunikat 552; nazwa testu 286; kod 127). Pushe z co najmniej jednym trafieniem: 843.
 - Ostrzeżenia: **5 876** (komentarz 659; literał 2 613; kod 1 648; komunikat 635; nazwa testu 321).
+- Cytaty z weba w populacji 1266 pushów: **6** (3 pushe: `455a59793f8990a3d1bdaf647e3eb21b994fe2a1` 3, `ff639233609fd25daca3d8c994cbe1d9e49c4144` 1, `5df81ba45d2b37389a5c01544eca2646c6fad343` 2), pominięte przez regułę `web:` i nie wliczone do blokad ani ostrzeżeń.
 - Blokujące z polskimi znakami diakrytycznymi: 10 906. Bez znaków: **5 187** (komentarz 5 180, nazwa testu 7).
 - Liczby 16 093 i 5 876 zgodne z raportem Obrony r3. Wartość 16 095 z `18-operator-r3.md` pochodzi sprzed poprawki zarzutu 4 w Obronie r3 (dwie linie przeszły na ostrzeżenia).
 
@@ -101,6 +103,14 @@ Wyjaśnienia do zarzutów FC:
 
 - Brak blokad technicznych.
 - Decyzja wdrożeniowa (włączenie na wip, etapowanie, próg) poza tym tematem. Liczby do decyzji: w historii 1266 pushów blokada trafiłaby 16 093 linie, z tego 12 814 w komentarzach, w 843 pushach. Orkiestrator rozstrzyga.
+
+## 7. Propozycja dla działów (B8), 3 zdania, po jednym na punkt
+
+Zastępuje sześciozdaniową wersję z `18-operator-r3.md` (§Blokady, 2+3+1 zdań); ta wersja jest wiążąca dla r4.
+
+1. Od tej zmiany blokada KOD-EN czerwieni push lub PR, który dodaje w komentarzu albo w nazwie testu polskie słowo (z polskimi znakami albo bez nich, na przykład „brak”), a w kodzie i literałach polskie znaki, i liczy tylko linie Twoich własnych commitów, bez linii wniesionych scaleniem z innej gałęzi.
+2. Komentarze i nazwy testów piszesz po angielsku, bo znacznik `i18n-allow` w nich nie działa; polskie nazwy w kodzie i literałach bez polskich znaków dają tylko ostrzeżenie, a dane gry z polskimi znakami cytujesz w odwróconych apostrofach w komentarzu albo dopuszczasz w kodzie z powodem znacznikiem `i18n-allow: <powód>` na tej linii lub wpisem w `tools/i18n/kod-en-dopuszczenia.tsv`.
+3. Lokalnie `tools/bramki-przed-push.mjs` (krok i18n-kod-en) daje ten sam kod wyjścia co CI dla nowej gałęzi, ale liczy wszystkie własne commity gałęzi, także już wypchnięte, więc stare linie mogą czerwienić lokalnie wcześniej niż w CI.
 
 RUNDY: 4/5 (Operator r4; po Obronie r3 i Final Control r3 z zarzutami F1 i F2).
 NASTĘPNY KROK: Evaluator r4 na nowym commicie i tym raporcie (sprawdzić §1.1 poleceniami, `21-pomiar-r4.tsv` i `23-proba-b5-r4.tsv`), potem Final Control r4.
