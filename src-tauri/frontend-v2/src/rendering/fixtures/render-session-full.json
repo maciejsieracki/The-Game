@@ -41,7 +41,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -52,7 +53,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -63,7 +65,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -74,7 +77,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -85,7 +89,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -96,7 +101,8 @@
         "ulepszenia": null,
         "ulepszenie": "droga_brukowana",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -107,7 +113,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -118,7 +125,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -129,7 +137,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": true,
@@ -140,7 +149,8 @@
         "ulepszenia": [],
         "ulepszenie": "brak",
         "villagePresent": true,
-        "zloze": "zelazo"
+        "zloze": "zelazo",
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -154,7 +164,8 @@
         ],
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -165,7 +176,23 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": "Ruda żelaza — ukryte (widoczne od epoki Żelazo)"
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "brak",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": [
+          "farma",
+          "droga"
+        ],
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -176,7 +203,20 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
+      },
+      {
+        "coveringImprovement": false,
+        "improvementKey": null,
+        "nakladka": "las",
+        "roadMask": 0,
+        "terraces": false,
+        "ulepszenia": null,
+        "ulepszenie": "brak",
+        "villagePresent": false,
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -187,7 +227,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -198,7 +239,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -209,7 +251,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -220,7 +263,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -231,7 +275,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -242,7 +287,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -253,7 +299,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -264,29 +311,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
-      },
-      {
-        "coveringImprovement": false,
-        "improvementKey": null,
-        "nakladka": "brak",
-        "roadMask": 0,
-        "terraces": false,
-        "ulepszenia": null,
-        "ulepszenie": "brak",
-        "villagePresent": false,
-        "zloze": null
-      },
-      {
-        "coveringImprovement": false,
-        "improvementKey": null,
-        "nakladka": "brak",
-        "roadMask": 0,
-        "terraces": false,
-        "ulepszenia": null,
-        "ulepszenie": "brak",
-        "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       },
       {
         "coveringImprovement": false,
@@ -297,7 +323,8 @@
         "ulepszenia": null,
         "ulepszenie": "brak",
         "villagePresent": false,
-        "zloze": null
+        "zloze": null,
+        "zlozeUkryte": null
       }
     ],
     "overlays": {
@@ -333,7 +360,29 @@
       "vitalsByRepId": []
     },
     "territory": {
-      "byOwner": []
+      "byOwner": [
+        {
+          "hexes": [
+            {
+              "q": 2,
+              "r": 1
+            },
+            {
+              "q": 1,
+              "r": 2
+            },
+            {
+              "q": 6,
+              "r": 0
+            }
+          ],
+          "ownerId": 0
+        },
+        {
+          "hexes": [],
+          "ownerId": 3
+        }
+      ]
     },
     "turn": 7,
     "units": [],
@@ -499,7 +548,9 @@
           "q": 0,
           "r": 3
         },
-        "rzekaKrawedzie": [],
+        "rzekaKrawedzie": [
+          2
+        ],
         "terenBazowy": "plytkie_morze"
       },
       {
@@ -540,7 +591,9 @@
           "r": 3
         },
         "rzekaKrawedzie": [
-          2
+          0,
+          3,
+          5
         ],
         "terenBazowy": "laka"
       }
@@ -554,6 +607,12 @@
         {
           "q": 2,
           "r": 1
+        }
+      ],
+      [
+        {
+          "q": 0,
+          "r": 4
         }
       ]
     ],
@@ -570,6 +629,23 @@
           }
         ],
         "kind": null
+      },
+      {
+        "hexes": [
+          {
+            "q": 5,
+            "r": 3
+          },
+          {
+            "q": 6,
+            "r": 3
+          },
+          {
+            "q": -1,
+            "r": 0
+          }
+        ],
+        "kind": "main"
       }
     ],
     "seed": 13732.0,

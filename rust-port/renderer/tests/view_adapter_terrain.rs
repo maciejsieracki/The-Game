@@ -116,6 +116,7 @@ fn fixture_state() -> Vec<vm::HexDynDto> {
             ulepszenia: None,
             improvement_key: None,
             zloze: None,
+            zloze_ukryte: None,
             village_present: false,
             terraces: TERRACES[i],
             covering_improvement: COVERING[i],

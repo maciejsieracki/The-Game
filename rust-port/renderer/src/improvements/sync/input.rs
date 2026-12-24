@@ -143,7 +143,8 @@ pub struct ExternalInputs {
     pub lama_deposit_visible: bool,
     /// Hexes whose `zloze` is set but `visibleZloze(hex, overlayDepositEra)`
     /// is `undefined` (`main.ts:3213`, `:3241`; `map/deposit-era.ts:18-28`:
-    /// era below `zlozeMinEra`, or `wegiel`). Gap G1.
+    /// era below `zlozeMinEra`, or `wegiel`). Empty for a session frame: the
+    /// engine already sends the visible `zloze` (G1 of [`super`]).
     pub zloze_hidden: HashSet<HexKey>,
     /// Hexes where `hexSuppressesResourceOverlay(hexKey)` is `true`
     /// (`main.ts:3113-3121`; `game/terrain-improvements.ts:405-455`: an

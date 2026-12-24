@@ -30,14 +30,16 @@ use civ_engine::domain::playable::{
     PlayableUnit, PlayableUnitKind,
 };
 use civ_engine::domain::playable::{
-    PlayableFort, PlayableFortKind, PlayablePlacedWonder, PlayableTerrain,
+    PlayableFort, PlayableFortKind, PlayableHexFeatures, PlayablePlacedWonder, PlayableTerrain,
 };
 use civ_engine::domain::render_frame::{
-    build_render_frame, render_map, snapshot_map_of, RenderFrameError, RENDER_FRAME_GAPS,
-    RENDER_FRAME_STATE_DEFAULTS,
+    build_render_frame, build_render_frame_with_deposit_facts, render_map, snapshot_map_of,
+    RenderFrameError, RENDER_FRAME_GAPS, RENDER_FRAME_STATE_DEFAULTS,
 };
 use civ_engine::domain::terrain::{axial_distance, city_territory_radius, CityNode};
-use civ_engine::domain::turn_war_epoch::epochs_with_sources;
+use civ_engine::domain::turn_war_epoch::{
+    epochs_with_sources, owner_era_facts, EpochSource, OwnerEraFacts,
+};
 use civ_engine::domain::unit_power::{field_power, UnitPowerCoeffs, UnitPowerInput};
 use civ_engine::{CityId, PlayableCity, PlayableState, PlayerId, PositionDto, UnitId};
 use civ_view_model as vm;
@@ -1844,4 +1846,239 @@ fn r403a_most_get_render_frame_niesie_reveal() {
         v["result"]["frame"]["reveal"],
         json!({"revealAllLand": false, "riverRevealKeys": null})
     );
+}
+
+// R-CLAUDE-R3D-D3-ZLOZA-ERA-DTO-20261223: `hexState.zloze` = web `visibleZloze(hex, overlayDepositEra)`
+// (`main.ts:3213`, `:3241`; `map/deposit-era.ts:11-28`) ---------------------------------------------------
+
+/// Pierwsze kafle mapy ze zlozami: `(zloze, zlozeMinEra, najnizsza epoka widocznosci wg pinu; None = nigdy)`.
+/// `None` w `zlozeMinEra` = tabela `metal_deposit_min_era`; `zelazo`/`Some(1)` = pole heksa wygrywa z tabela.
+const DEPOSITS: [(&str, Option<i32>, Option<i64>); 8] = [
+    ("miedz", Some(2), Some(2)),
+    ("miedz", None, Some(2)),
+    ("cyna", None, Some(2)),
+    ("zelazo", Some(3), Some(3)),
+    ("zelazo", Some(1), Some(1)),
+    ("sol", None, Some(1)),
+    ("wegiel", Some(1), None),
+    ("", None, None),
+];
+
+fn deposit_state(epoch_id: &str) -> PlayableState {
+    let mut bridge = session_bridge();
+    add_ai(&mut bridge);
+    let mut state = bridge.adapter().state().clone();
+    state.params.epoch_id = epoch_id.to_owned();
+    state.map.features.hexes = state
+        .map
+        .tiles
+        .iter()
+        .zip(DEPOSITS)
+        .map(|(tile, (zloze, min_era, _))| PlayableHexFeatures {
+            position: tile.position,
+            river: false,
+            river_edges: Vec::new(),
+            village: false,
+            village_population: 0,
+            deposit: Some(zloze.to_owned()),
+            deposit_min_era: min_era,
+        })
+        .collect();
+    state
+}
+
+/// `zloze` heksow [`DEPOSITS`] w ramce; kazdy inny heks musi miec `None`.
+fn deposits_of(state: &PlayableState, hex_state: &[vm::HexDynDto]) -> Vec<Option<String>> {
+    let width = usize::from(state.map.width);
+    let index = |p: PositionDto| usize::from(p.y()) * width + usize::from(p.x());
+    let own: Vec<usize> = state
+        .map
+        .features
+        .hexes
+        .iter()
+        .map(|f| index(f.position))
+        .collect();
+    for (i, d) in hex_state.iter().enumerate() {
+        assert!(own.contains(&i) || d.zloze.is_none(), "heks {i} bez zloza");
+    }
+    own.iter().map(|&i| hex_state[i].zloze.clone()).collect()
+}
+
+fn expected_deposits(era: i64) -> Vec<Option<String>> {
+    DEPOSITS
+        .iter()
+        .map(|(z, _, from)| from.filter(|&f| era >= f).map(|_| (*z).to_owned()))
+        .collect()
+}
+
+#[test]
+fn zloza_ramki_wedlug_epoki_startu() {
+    let mut frames = Vec::new();
+    for (epoch_id, era) in [("kamien", 1), ("braz", 2), ("zelazo", 3)] {
+        let state = deposit_state(epoch_id);
+        for seat in [HUMAN, AI] {
+            let f = frame_ui(&state, seat, &RenderUiParams::default());
+            assert_eq!(
+                deposits_of(&state, &f.hex_state),
+                expected_deposits(era),
+                "{epoch_id}, fotel {seat}"
+            );
+            // Surowe zloze zostaje w modelu mapy (regula dotyczy tylko DTO).
+            let raw = snapshot_map_of(&state);
+            assert_eq!(
+                raw.hexes.iter().filter(|(_, h)| h.zloze.is_some()).count(),
+                DEPOSITS.len()
+            );
+            frames.push(f);
+        }
+    }
+    // Poza `zloze`/`zloze_ukryte` ramki roznych epok maja te same heksy.
+    let strip = |f: &RenderLayersDto| -> Vec<vm::HexDynDto> {
+        f.hex_state
+            .iter()
+            .map(|d| vm::HexDynDto {
+                zloze: None,
+                zloze_ukryte: None,
+                ..d.clone()
+            })
+            .collect()
+    };
+    for f in &frames[1..] {
+        assert_eq!(strip(f), strip(&frames[0]));
+    }
+}
+
+/// `zlozeUkryte` = web `hexHiddenDepositHint` (`resource-access.ts:109-117`): tresci przepisane z pinu recznie.
+fn expected_hints(era: i64) -> Vec<Option<String>> {
+    const MIEDZ: &str = "Ruda miedzi — ukryte (widoczne od epoki Brąz)";
+    const CYNA: &str = "Ruda cyny — ukryte (widoczne od epoki Brąz)";
+    const ZELAZO: &str = "Ruda żelaza — ukryte (widoczne od epoki Żelazo)";
+    // Web: wegiel nigdy nie jest widoczny, a `zlozeMinEra = 1` daje mimo to nazwe pierwszej epoki.
+    const WEGIEL: &str = "Węgiel — ukryte (widoczne od epoki Kamień)";
+    let braz = era < 2;
+    [
+        braz.then_some(MIEDZ),
+        braz.then_some(MIEDZ),
+        braz.then_some(CYNA),
+        (era < 3).then_some(ZELAZO),
+        None,
+        None,
+        Some(WEGIEL),
+        None,
+    ]
+    .map(|h| h.map(str::to_owned))
+    .to_vec()
+}
+
+fn hints_of(state: &PlayableState, hex_state: &[vm::HexDynDto]) -> Vec<Option<String>> {
+    let width = usize::from(state.map.width);
+    let own: Vec<usize> = state
+        .map
+        .features
+        .hexes
+        .iter()
+        .map(|f| usize::from(f.position.y()) * width + usize::from(f.position.x()))
+        .collect();
+    for (i, d) in hex_state.iter().enumerate() {
+        assert!(own.contains(&i) || d.zloze_ukryte.is_none(), "heks {i}");
+        assert!(d.zloze.is_none() || d.zloze_ukryte.is_none(), "heks {i}");
+    }
+    own.iter()
+        .map(|&i| hex_state[i].zloze_ukryte.clone())
+        .collect()
+}
+
+#[test]
+fn ukryte_zloze_niesie_podpowiedz_webu() {
+    for (epoch_id, era) in [("kamien", 1), ("braz", 2), ("zelazo", 3)] {
+        let state = deposit_state(epoch_id);
+        let f = frame_ui(&state, HUMAN, &RenderUiParams::default());
+        assert_eq!(
+            hints_of(&state, &f.hex_state),
+            expected_hints(era),
+            "{epoch_id}"
+        );
+    }
+    // `zlozeMinEra` heksa decyduje tez o tresci; epoka bez nazwy = galaz `epoki N`.
+    let mut state = deposit_state("kamien");
+    state.map.features.hexes[0].deposit_min_era = Some(3);
+    state.map.features.hexes[1].deposit_min_era = Some(4);
+    let f = frame_ui(&state, HUMAN, &RenderUiParams::default());
+    let hints = hints_of(&state, &f.hex_state);
+    assert_eq!(
+        hints[..2],
+        [
+            Some("Ruda miedzi — ukryte (widoczne od epoki Żelazo)".to_owned()),
+            Some("Ruda miedzi — ukryte (widoczne od epoki epoki 4)".to_owned()),
+        ]
+    );
+}
+
+/// Ramka fotela `seat` przy wstrzyknietych epokach (stan ich nie niesie: `owner_era_facts` = epoka startu).
+fn frame_with_facts(state: &PlayableState, seat: u64, facts: &OwnerEraFacts) -> RenderLayersDto {
+    let mut session = PlayableFogSession::for_new_game(state);
+    let ui = RenderUiParams::default();
+    build_render_frame_with_deposit_facts(state, &mut session, PlayerId::new(seat), &ui, facts)
+        .expect("ramka")
+}
+
+/// Hot-seat jak web: `overlayDepositEra` i `currentEra` tooltipa = `player.era` fotela glownego (`main.ts:6815`,
+/// `:13713`), a `switchActiveHuman` jej nie zmienia. Oba fotele widza to samo, wg epoki fotela 1.
+#[test]
+fn oba_fotele_widza_zloza_wedlug_epoki_fotela_glownego() {
+    let mut state = deposit_state("kamien");
+    for p in &mut state.players {
+        p.is_human = true;
+    }
+    let main = i64::try_from(HUMAN).expect("id");
+    let second = i64::try_from(AI).expect("id");
+    for (main_era, second_era) in [(1_i64, 3_i64), (2, 3), (3, 1), (3, 2)] {
+        let mut facts = owner_era_facts(&state);
+        #[allow(clippy::cast_precision_loss)]
+        for (id, era) in [(main, main_era), (second, second_era)] {
+            assert!(facts.human_ids.contains(&id));
+            facts
+                .human_era
+                .insert(id, (era as f64, EpochSource::Tracked));
+        }
+        assert_ne!(expected_deposits(main_era), expected_deposits(second_era));
+        for seat in [HUMAN, AI] {
+            let f = frame_with_facts(&state, seat, &facts);
+            let what = format!("epoki {main_era}/{second_era}, fotel {seat}");
+            assert_eq!(
+                deposits_of(&state, &f.hex_state),
+                expected_deposits(main_era),
+                "{what}"
+            );
+            assert_eq!(
+                hints_of(&state, &f.hex_state),
+                expected_hints(main_era),
+                "{what}"
+            );
+        }
+    }
+}
+
+/// Fotel glowny bez miast i jednostek dalej wyznacza epoke; stan bez gracza 1 daje epoke startu, nie patrzacego.
+#[test]
+fn zloza_gdy_fotel_glowny_odpadl_albo_go_nie_ma() {
+    let mut state = deposit_state("braz");
+    for p in &mut state.players {
+        p.is_human = true;
+    }
+    let main = PlayerId::new(HUMAN);
+    state.cities.retain(|c| c.owner_id != main);
+    state.units.retain(|u| u.owner_id != main);
+    let main_id = i64::try_from(HUMAN).expect("id");
+    let mut facts = owner_era_facts(&state);
+    facts.human_era.insert(main_id, (3.0, EpochSource::Tracked));
+    let f = frame_with_facts(&state, AI, &facts);
+    assert_eq!(deposits_of(&state, &f.hex_state), expected_deposits(3));
+
+    state.players.retain(|p| p.id != main);
+    let mut facts = owner_era_facts(&state);
+    let second = i64::try_from(AI).expect("id");
+    facts.human_era.insert(second, (3.0, EpochSource::Tracked));
+    let f = frame_with_facts(&state, AI, &facts);
+    assert_eq!(deposits_of(&state, &f.hex_state), expected_deposits(2));
 }

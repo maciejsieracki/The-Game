@@ -7,8 +7,8 @@
  *   - liczba `<path data-terrain>` == liczba typów terenu obecnych w danych (jedna ścieżka na teren),
  *   - suma `data-tiles` == szerokość × wysokość, brak `<polygon>`,
  *   - brak błędów konsoli i wyjątków strony.
- * Dodatkowo (R-CLAUDE-RENDER-PAYLOAD-B-20261220): ta sama mapa jako pełne DTO `render_session` i jako kompaktowe `format: 2`
- * (koder JS tylko w harnessie, wg schematu z src-tauri/src/render_payload.rs) — ROZMIAR JSON obu odpowiedzi (kompakt ≤ 500 kB)
+ * Dodatkowo (R-CLAUDE-RENDER-PAYLOAD-B-20261220): ta sama mapa jako pełne DTO `render_session` i jako kompaktowa odpowiedź w układzie `format: 3`
+ * (koder JS tylko w harnessie, wg schematu z src-tauri/src/render_payload.rs, `WIRE_FORMAT`) — ROZMIAR JSON obu odpowiedzi (kompakt ≤ 500 kB)
  * oraz czas i poprawność `decodeRenderSession` (głęboka równość z pełnym DTO) w tej samej przeglądarce.
  * Czas renderu (projekcja + budowa SVG + layout/malowanie) jest tylko ZAPISYWANY (próg informacyjny, nie bramka).
  * Opcje: `--mutate` (wstrzykuje drugą ścieżkę na teren — oczekiwane rc=1), `--chromium <ścieżka>`, `--playwright <katalog>`.
@@ -57,16 +57,17 @@ try {
   const riverHexes = [{ q: 10, r: 10 }, { q: 11, r: 10 }, { q: 12, r: 11 }];
   const map = { width: WIDTH, height: HEIGHT, seed: 1, hexes, rivers: [{ hexes: riverHexes, kind: 'main' }], riverRenderPaths: [riverHexes] };
   // Pełna i kompaktowa odpowiedź `render_session` dla tej mapy (hexState domyślny, mgła: lewa połowa widoczna, reszta nieodkryta).
-  const defaultHex = { nakladka: 'brak', ulepszenie: 'brak', ulepszenia: null, improvementKey: null, zloze: null, villagePresent: false, terraces: false, coveringImprovement: false, roadMask: 0 };
+  const defaultHex = { nakladka: 'brak', ulepszenie: 'brak', ulepszenia: null, improvementKey: null, zloze: null, zlozeUkryte: null, villagePresent: false, terraces: false, coveringImprovement: false, roadMask: 0 };
   const fogState = hexes.map((h) => (h.coord.q < WIDTH / 2 ? 2 : 0));
   const frameRest = { contractVersion: 2, viewer: { ownerId: 0, fogActive: true }, turn: 1, owners: [], cities: [], units: [], stacks: { visibleIds: [], badgeByRepId: [], starvingRepIds: [], goldDeficitRepIds: [], vitalsByRepId: [] }, sieges: [], wonders: [], territory: { byOwner: [] }, overlays: { cultureRange: null, religionRange: null, tradeRoutes: [], okolica: null, workerFields: [], reachable: [], buildHighlight: { kind: 'foundCity', hexes: [] }, selection: null, pathRoute: null }, battle: null };
   const fullResponse = { sessionGeneration: 1, map, frame: { ...frameRest, hexState: hexes.map(() => ({ ...defaultHex })), fog: { state: fogState } } };
   const rle = (values) => { const out = []; for (const v of values) { if (out.length && out[out.length - 2] === v) out[out.length - 1] += 1; else out.push(v, 1); } return out; };
   const dict = [...new Set(hexes.map((h) => h.terenBazowy))];
+  const hexIndex = ({ q, r }) => r * WIDTH + q;
   const compactResponse = {
-    format: 2, sessionGeneration: 1,
-    map: { width: WIDTH, height: HEIGHT, seed: 1, terrain: { dict, runs: rle(hexes.map((h) => dict.indexOf(h.terenBazowy))) }, riverEdges: [], rivers: map.rivers, riverRenderPaths: map.riverRenderPaths },
-    frame: { ...frameRest, hexState: [], fog: rle(fogState) },
+    format: 3, sessionGeneration: 1,
+    map: { width: WIDTH, height: HEIGHT, seed: 1, terrain: { dict, runs: rle(hexes.map((h) => dict.indexOf(h.terenBazowy))) }, riverEdges: { dict: [], hexes: [] }, rivers: map.rivers.map((river) => ({ ...river, hexes: river.hexes.map(hexIndex) })), riverRenderPaths: map.riverRenderPaths.map((path) => path.map(hexIndex)) },
+    frame: { ...frameRest, hexState: { dict: [], hexes: [] }, fog: rle(fogState) },
   };
   const fullBytes = Buffer.byteLength(JSON.stringify(fullResponse));
   const compactBytes = Buffer.byteLength(JSON.stringify(compactResponse));
@@ -150,8 +151,8 @@ try {
       [`suma data-tiles (${res.tileSum}) == ${WIDTH * HEIGHT}`, res.tileSum === WIDTH * HEIGHT],
       [`brak <polygon> (${res.polygons})`, res.polygons === 0],
       [`data-tile-count == ${WIDTH * HEIGHT}`, res.tileCountAttr === String(WIDTH * HEIGHT)],
-      [`odpowiedź kompaktowa format 2 (${compactBytes} B) <= 500 kB (pełna: ${fullBytes} B)`, compactBytes <= 500_000],
-      ['decodeRenderSession(format 2) == pełne DTO (głęboka równość)', res.decodeEqualsFull === true],
+      [`odpowiedź kompaktowa format 3 (${compactBytes} B) <= 500 kB (pełna: ${fullBytes} B)`, compactBytes <= 500_000],
+      ['decodeRenderSession(format 3) == pełne DTO (głęboka równość)', res.decodeEqualsFull === true],
       [`klik w środek ${res.clickSampleCount} kafli (brzegi + próbka) -> hexSelected = ten sam heks (niezgodności: ${res.clickMismatches})`, res.clickMismatches === 0 && res.clickSampleCount >= 500],
       ['klik poza mapą nie emituje hexSelected', res.outsideEvents === 0],
       [`jeden obrys zaznaczenia (${res.outlineCount}), liczba <path data-terrain> bez zmian (${res.pathsAfter})`, res.outlineCount === 1 && res.pathsAfter === expectedTerrains],
