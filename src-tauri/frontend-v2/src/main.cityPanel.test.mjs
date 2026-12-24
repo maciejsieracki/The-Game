@@ -124,8 +124,32 @@ W.__TAURI__ = {
     },
   },
 };
+// Views that main.ts imports with the panel but does not show: their list is in the exceptions of `harness:i18n`. Every
+// call of one of them is counted, and so is one view that the panel does show, to prove that the counting works.
+const NOT_SHOWN = JSON.parse(readFileSync(join(root, 'tools/dom-harness/i18n-panels.exceptions.json'), 'utf8')).importedNotShown;
+const SHOWN_VIEW = { file: 'ui/cityPanel/k09a-rerender.ts', symbols: ['renderCityIconRightRail'] };
+const viewCalls = new Map();
+globalThis.__viewCalls = viewCalls;
+const countViewCalls = {
+  name: 'count-view-calls',
+  setup(build) {
+    build.onLoad({ filter: /[\\/]src[\\/].*\.ts$/ }, ({ path }) => {
+      const views = [...NOT_SHOWN, SHOWN_VIEW].filter(({ file }) => path === join(root, 'src', file));
+      if (views.length === 0) return undefined;
+      let contents = readFileSync(path, 'utf8');
+      for (const name of new Set(views.flatMap(({ symbols }) => symbols))) {
+        contents = contents.replace(`export const ${name}`, `export let ${name}`);
+        assert.match(contents, new RegExp(`export (function|let) ${name}\\b`), path);
+        contents += `\n{ const real: any = ${name}; const calls = (globalThis as any).__viewCalls; calls.set('${name}', 0);
+          (${name} as any) = (...args: any[]) => { calls.set('${name}', calls.get('${name}') + 1); return real(...args); }; }\n`;
+      }
+      return { contents, loader: 'ts' };
+    });
+  },
+};
 await bundle([join(root, 'src/main.ts'), join(root, 'src/i18n/index.ts')], out, {
   language: null,
+  extraPlugins: [countViewCalls],
   alias: [{ from: join(root, 'src/ui/newGameFlow'), to: stub }],
 });
 
@@ -196,6 +220,12 @@ const quietly = async (action) => {
   const { warn } = console;
   console.warn = () => {};
   try { return await action(); } finally { console.warn = warn; }
+};
+const choose = (language) => {
+  const select = $('[data-testid="language-select"]');
+  select.value = language;
+  select.dispatchEvent(new W.Event('change'));
+  return wait(30);
 };
 const RESTORE = [{ kind: 'restoreFocus' }];
 
@@ -548,12 +578,6 @@ test('Space switches no army under the panel; a selected unit is dropped; the la
   const { inputs } = await effect(async () => { clickCity(EMPTY_CITY); await until('panel', frame); });
   assert.deepEqual(inputs.filter((i) => i.kind === 'keyDown'), [{ kind: 'keyDown', key: 'Escape' }]);
   assert.deepEqual(await effect(() => press(' ', 'Space')), { calls: [], inputs: [], shown3d: 0 });
-  const choose = (language) => {
-    const select = $('[data-testid="language-select"]');
-    select.value = language;
-    select.dispatchEvent(new W.Event('change'));
-    return wait(30);
-  };
   await choose('en');
   for (const tab of tabs().keys()) {
     tabs()[tab].click();
@@ -563,5 +587,63 @@ test('Space switches no army under the panel; a selected unit is dropped; the la
   press('Escape');
   await wait(20);
   assert.equal(frame(), null);
+  assert.deepEqual(errors, []);
+});
+
+/** Every text of the open panel that the player can read, with the attributes that show or speak it. */
+function panelTexts() {
+  const texts = [];
+  const walk = (node) => {
+    if (node.nodeType === 3 && node.data.trim()) texts.push(node.data.trim());
+    if (node.nodeType !== 1 || node.tagName === 'STYLE') return;
+    for (const name of ['title', 'aria-label']) if (node.getAttribute(name)) texts.push(`${name}: ${node.getAttribute(name)}`);
+    node.childNodes.forEach(walk);
+  };
+  walk(frame());
+  return texts;
+}
+
+test('a new language changes every text of the open panel at once, in every tab, and back', async () => {
+  await startGame(CITY_WITH_UNITS.game);
+  emit('map3d://city-panel', { kind: 'open', sessionGeneration: rust.generation, cityId: 1 });
+  await until('panel', frame);
+  const paintTab = (i) => {
+    tabs()[i].click();
+    if (!$('.civ-v-garrison-detail-close')) $('.civ-v-garrison-label').click(); // with an open card
+    assert.ok($('.civ-v-garrison-detail-close'), `tab ${i}`);
+  };
+  for (let i = 0; i < 9; i += 1) {
+    paintTab(i);
+    const polish = panelTexts();
+    assert.ok(polish.includes('brak danych'), `tab ${i}`);
+    await choose('en');
+    const english = panelTexts();
+    // The panel painted anew in this language is the measure: nothing old may be left.
+    paintTab(i);
+    assert.deepEqual(english, panelTexts(), `tab ${i}`);
+    assert.ok(english.includes('no data') && !english.includes('brak danych'), `tab ${i}`);
+    assert.deepEqual(english.filter((text) => /[ąćęłńóśźż]/i.test(text)), [], `tab ${i}`);
+    await choose('pl');
+    assert.deepEqual(panelTexts(), polish, `tab ${i}`);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('the views that harness:i18n calls "imported, not shown" are never called by the panel', async () => {
+  await startGame(CITY_WITH_UNITS.game);
+  emit('map3d://city-panel', { kind: 'open', sessionGeneration: rust.generation, cityId: 1 });
+  await until('panel', frame);
+  for (const tab of tabs().keys()) {
+    tabs()[tab].click();
+    for (const node of $$('.civ-ux-frame *').filter((n) => !n.closest('.civ-v-icon-btn, .civ-v-exit-map-btn'))) {
+      node.dispatchEvent(new W.MouseEvent('mouseenter'));
+      node.dispatchEvent(new W.MouseEvent('click', { bubbles: true, cancelable: true }));
+    }
+    await wait(260); // cards that open after a delay
+  }
+  const names = [...new Set(NOT_SHOWN.flatMap(({ symbols }) => symbols))];
+  // Counted since the start of this file: all tests above played on the panel too.
+  assert.deepEqual(names.map((name) => [name, viewCalls.get(name)]), names.map((name) => [name, 0]));
+  assert.ok(viewCalls.get(SHOWN_VIEW.symbols[0]) > 0, 'the counter counts');
   assert.deepEqual(errors, []);
 });
