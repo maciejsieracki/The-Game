@@ -13,5 +13,9 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     target: 'es2020',
+    rollupOptions: {
+      // The game and the panels over the 3D battle (src-tauri/src/gpu3d/panel_window.rs, PAGE).
+      input: ['index.html', 'battle-panels.html'],
+    },
   },
 });

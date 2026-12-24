@@ -9,6 +9,8 @@ import { collapseToMergedMesh, countMeshesInGroup } from './render/mergeDecor';
 import { visibleZloze } from './map/deposit-era';
 import { computeRoadMask } from './map/road-network';
 import { hexHasRoad } from './map/road-movement';
+import { buildWzgorze, rotacjaDlaHeksa } from './render/teren-gory-wzgorza';
+import { buildTarasy, tarasyWariantDlaHeksa } from './render/tarasy-model';
 import { buildWioska, buildObozBarbarzyncow, WIOSKA_OBOZ_LAYOUT } from './render/wioska-oboz';
 import { buildImprovementSectored, SECTOR_R_ELEVATED, type SectorReliefOpts } from './render/improvements';
 import { foodLayerFromAnimalDeposit, hexSuppressesDepositOverlay, improvementKeysForHex } from './game/terrain-improvements';
@@ -131,13 +133,15 @@ function leaderPortraitUrl(civId: string | null | undefined, era: number): strin
 // Snapshot of one frame: `placedImprovements` = `hex.ulepszenia` (as the
 // Rust DTO), `showResourceDepositOverlay = true`, `overlayDepositEra = 1`,
 // `isLamaDepositVisibleForCiv` = true (Rust `ExternalInputs` of the test),
-// no fog. Hills with terraces are not used by the scenes; `hills`
-// (R-CLAUDE-R3D-SCENY-3) uses hills without terraces, `depositEra` from scene.json.
+// no fog. `depositEra` from scene.json (R-CLAUDE-R3D-SCENY-3). `hideDecorAtHex` =
+// the one of `buildScene`, here only for terraces (syncImprovementDecorForHex,
+// main.ts:16883-16886); `hills` uses hills without them.
 // ---------------------------------------------------------------------------
 // Returns the added groups with their hex keys (`resourceOverlays`,
 // `improvementMeshes`, `villageMeshes`), the input of the fog sync below.
 type HexGroup = { group: THREE.Object3D; hexKey: string };
-function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, depositEra: number = 1): HexGroup[] {
+function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, depositEra: number,
+  hideDecorAtHex: (hexKey: string) => void): HexGroup[] {
   const added: HexGroup[] = [];
   const keyOf = (q: number, r: number) => `${q},${r}`;
   const placed = (k: string): string[] | undefined => map.hexes[k]?.ulepszenia ?? undefined;
@@ -246,9 +250,17 @@ function addMapObjects(scene: THREE.Scene, map: any, units: UnitRenderer, deposi
     const hexKey = keyOf(q, r);
     const layers = mergedImprovementLayers(hexKey);
     if (layers.length === 0) continue;
-    if (layers.includes('tarasy')) throw new Error('web_compare: tarasy layers are not part of the scenes');
-    const g = layers.length === 0 ? new THREE.Group()
-      : buildImprovementSectored(layers as any, 0xffd54a, undefined, HEX_R, improvementReliefOpts(q, r, layers), computeRoadMask(q, r, hexHasRoadAt));
+    const hasTarasy = layers.includes('tarasy');
+    if (hasTarasy) hideDecorAtHex(hexKey);
+    const sectoredLayers = hasTarasy ? layers.filter(l => l !== 'tarasy') : layers;
+    const g = sectoredLayers.length === 0 ? new THREE.Group()
+      : buildImprovementSectored(sectoredLayers as any, 0xffd54a, undefined, HEX_R, improvementReliefOpts(q, r, layers), computeRoadMask(q, r, hexHasRoadAt));
+    if (hasTarasy && hex.terenBazowy === TerenBazowy.Wzgorza) {
+      const tv = tarasyWariantDlaHeksa(q, r, map.seed);
+      const rotY = rotacjaDlaHeksa(q, r, map.seed);
+      const hill = buildWzgorze(tv); hill.rotation.y = rotY; g.add(hill);
+      const ter = buildTarasy(tv); ter.rotation.y = rotY; g.add(ter);
+    }
     collapseToMergedMesh(g);
     const wp = axialToWorld(q, r, HEX_R);
     g.position.set(wp.x, improvementMeshPlacement(q, r, layers), wp.z);
@@ -786,6 +798,20 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
   if (errors.length) throw new Error(`web_compare draw order ${JSON.stringify(info)}: ${errors.join(' | ')}`);
   return info;
 }
+// The triangles of the scene graph `buildScene` returns against those of the Rust
+// terrain, sky, rivers, desert and forests (`terrainTriangles` of scene.json,
+// R-CLAUDE-R3D-D1-WZGORZE-TABLICZKA-20261224): a hill, coast piece or cloud that one
+// side alone builds fails every scene, in the frame or not.
+function checkTerrain(scene: THREE.Scene, want: number): void {
+  let got = 0;
+  scene.traverse((o: any) => {
+    if (!o.isMesh) return;
+    const g = o.geometry as THREE.BufferGeometry;
+    got += (g.index ? g.index.count : g.getAttribute('position').count) / 3 * (o.isInstancedMesh ? o.count : 1);
+  });
+  (window as any).__TERRAIN = { web: got, rust: want };
+  if (got !== want) throw new Error(`web_compare terrain: ${got} triangles in the web scene, ${want} in Rust`);
+}
 // Extra scene input (`scene.json` of tests/gpu_web_compare.rs,
 // R-CLAUDE-R3D-WEB-COMPARE-SCENY): fog sets for `setFog`, cities for
 // `CityRenderer.sync` (models, stat badges, hex outlines), units for
@@ -802,6 +828,9 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
   // renderQuality + mapDetailQuality (robloxLite → 14 / 36 clouds).
   const opts = sc.opts ? { ...(w.__OPTS ?? {}), ...sc.opts } : w.__OPTS;
   const res = await buildScene(map, canvas, opts);
+  if (sc.terrainTriangles !== undefined) checkTerrain(res.scene, sc.terrainTriangles);
+  // `terraces`: terraces built after the scene (syncHexUlepszenieFields).
+  for (const hexKey of sc.terracesBuilt ?? []) map.hexes[hexKey].ulepszenia = ['tarasy'];
   if (sc.camera) {
     // Close-up of the cities / units scenes (R-CLAUDE-R3D-TABLICZKI-JEDNOSTEK
     // r2): the initial buildScene pose (scene.ts:3088-3090) with camDist
@@ -923,7 +952,7 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     // Improvements, deposits, villages (R-CLAUDE-R3D-WEB-COMPARE-SCENY-2).
     // `depositEra` = overlayDepositEra (R-CLAUDE-R3D-SCENY-3, `metals`).
     const units = new UnitRenderer(res.scene, map);
-    fogged.push(...addMapObjects(res.scene, map, units, sc.depositEra ?? 1));
+    fogged.push(...addMapObjects(res.scene, map, units, sc.depositEra ?? 1, res.hideDecorAtHex));
   }
   if (sc.camps) {
     // syncCampMeshes (main.ts:3401-3427) over `barbCamps` = sc.camps
@@ -1046,6 +1075,6 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
   }
   const camInfo = { pos: res.camera.position.toArray() };
   const siegeInfo = sieges ? checkSiegeZoom(res, map, canvas, sieges, sc.siege) : {};
-  w.__CAM = { ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
+  w.__CAM = { terrainTriangles: w.__TERRAIN, ...zoomInfo, ...signInfo, ...siegeInfo, drawOrder, ...camInfo, fov: res.camera.fov, near: res.camera.near, far: res.camera.far, bg: (res.scene.background as any)?.getHexString?.() };
   w.__DONE = true;
 })().catch(e => { (window as any).__ERR = String(e && e.stack || e); });
