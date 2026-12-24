@@ -19,6 +19,7 @@ const LIMITS_JSON: &str = include_str!("../data/new-game-limits.json");
 /// so that a mutation of the threshold in the engine is visible.
 const SHARE_THRESHOLD_DECISION: f64 = 0.90;
 const MEASURED_SIZES: [&str; 2] = ["Malenki", "Mały"]; // i18n-allow: game data labels of the map-size menu
+const OUTSIDE_SIZES: [&str; 3] = ["Standardowy", "Duży", "Ogromny"]; // i18n-allow: game data labels of the map-size menu
 const MEASURED_WORLDS: [(WorldType, &str); 2] = [
     (WorldType::Continents, "kontynenty"), // i18n-allow: game data label (measurement key)
     (WorldType::Islands, "wyspy"),         // i18n-allow: game data label (measurement key)
@@ -197,7 +198,7 @@ fn d4_limits_smallest_pair_always_has_margin() {
 
 #[test]
 fn d4_limits_outside_measurement_menu_unchanged() {
-    for size in ["Standardowy", "Duży", "Ogromny"] { // i18n-allow: game data labels of the map-size menu
+    for size in OUTSIDE_SIZES {
         for world in [WorldType::Continents, WorldType::Islands] {
             assert_eq!(limits::civ_types_max(size, world, 20), None, "{size}");
             assert_eq!(limits::city_states_max(size, world, 20, 8), None, "{size}");
