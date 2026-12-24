@@ -8,6 +8,7 @@
  */
 import { isHexExplored, renderHexInfoPanel, type HexInfoState, type HexFieldPowerState } from '../ui/hexInfoPanel.ts';
 import type { TileIcon, Translate } from '../ui/hexTileYieldSection.ts';
+import type { TryTranslate } from '../ui/dataText.ts';
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
 import type { MapCoord } from '../rendering/visibleMap.ts';
 import type { EngineCommand } from './bridgeTypes.ts';
@@ -23,6 +24,8 @@ export interface HexInfoPresentation {
   state?: HexInfoState | null;
   send: (command: EngineCommand) => Promise<unknown>;
   t: Translate;
+  /** Current-language lookup for unit type names (see `renderHexInfoPanel`). */
+  tryT: TryTranslate;
   icon?: TileIcon;
   /** `false` once another hex was selected. */
   isCurrent: () => boolean;
@@ -31,11 +34,11 @@ export interface HexInfoPresentation {
 }
 
 export async function presentHexInfo(p: HexInfoPresentation): Promise<void> {
-  const { doc, container, hex, rendered, state, send, t, icon } = p;
+  const { doc, container, hex, rendered, state, send, t, tryT, icon } = p;
   let fieldPower: HexFieldPowerState | null = null;
   let tileYield: HexTileYieldState | null = null;
   const draw = () => {
-    container.replaceChildren(renderHexInfoPanel(doc, { hex, rendered, state, fieldPower, tileYield, t, icon }));
+    container.replaceChildren(renderHexInfoPanel(doc, { hex, rendered, state, fieldPower, tileYield, t, tryT, icon }));
   };
   draw();
   p.registerRedraw?.(() => {

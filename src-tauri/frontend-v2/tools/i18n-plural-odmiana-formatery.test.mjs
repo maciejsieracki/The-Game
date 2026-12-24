@@ -100,7 +100,7 @@ test('K1 (W5): zwykła liczba (bez skrótu) zachowuje formę z liczby: 2 → oso
 test('W3: session-map-summary bez liczby kafli (countNum = NaN) daje tekst jak na bazie', () => {
   I.setLanguage('pl');
   const args = { width: '168', height: '120', count: 'brak liczby', countNum: Number.NaN };
-  assert.equal(I.t('session-map-summary', args), 'Rust zwrócił mapę 168 × 120 (brak liczby kafli).');
+  assert.equal(I.t('session-map-summary', args), 'Silnik zwrócił mapę 168 × 120 (brak liczby kafli).');
 });
 
 test('W3: hd-manpower przy zerze rekrutów (recruitCount = 0, nigdy NaN) daje „pełnych jednostek” jak na bazie', () => {

@@ -41,6 +41,11 @@ jobs:
       - name: Self-test of the lint script
         run: node --test tools/i18n/check-new-code-en.test.mjs
 
+      # Pre-push gate selector: its map is checked against every workflow and
+      # Cargo.toml in the repository (R-CLAUDE-D5-BRAMKI-PRZED-PUSH-20261224).
+      - name: Self-test of the pre-push gate selector
+        run: node --test tools/bramki-przed-push.test.mjs
+
       # Base: the PR base commit, or the previous tip on push. On a new branch
       # the previous tip is all zeros. Then the script picks the base among the
       # default branch (the fallback) and the work-branch candidates: the one

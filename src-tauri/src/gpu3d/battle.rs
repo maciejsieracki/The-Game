@@ -23,7 +23,7 @@
 //! Camera (R-CLAUDE-R3D-BITWA-D): the battle's own `BattleCamera`
 //! (`field.camera`, `_applyCamera` of the constructor) with the aspect of the
 //! target, plus the battle shadows / fog of `civ_renderer::gpu::battle`.
-//! The keyboard moves it ([`super::battle_camera`]).
+//! The keyboard and the mouse move it ([`super::battle_camera`]).
 //!
 //! Playback (R-CLAUDE-R3D-BITWA-D): every shown battle owns a
 //! [`BattlePlayback`] and the web virtual clock [`BattleClock`]
@@ -53,8 +53,8 @@ use civ_renderer::view::battle_view_inputs;
 use civ_view_model::battle::{BattleActionDto, BattleFrameDto};
 use civ_view_model::{BattleSetupDto, BattleViewDto};
 
-use super::battle_camera::BattleCameraControl;
-use super::camera::WindowInput;
+use super::battle_camera::{BattleCameraControl, BattlePhase};
+use super::camera::{CameraRig, WindowInput};
 
 /// The battle currently drawn.
 pub struct ActiveBattle {
@@ -68,7 +68,7 @@ pub struct ActiveBattle {
     pub playback: BattlePlayback,
     /// `vNow` / `vLastWall` / `speedMul` of the battle.
     pub clock: BattleClock,
-    /// Keyboard control of `scene.field.camera`.
+    /// Keyboard and mouse control of `scene.field.camera`.
     pub camera_control: BattleCameraControl,
     /// `vNow` of the engine for a battle the engine runs; `None` = the window
     /// clock (`clock.v_now()`).
@@ -361,9 +361,17 @@ impl BattleOverlay {
     }
 
     /// A window input for the camera of the shown battle (no battle = no-op).
-    pub fn camera_input(&mut self, input: &WindowInput) {
+    pub fn camera_input(&mut self, input: &WindowInput, rig: &CameraRig) {
         if let Some(a) = self.active.as_mut() {
-            a.camera_control.input(input, &mut a.scene.field.camera);
+            let phase = if a.playback.finished() {
+                BattlePhase::Finished
+            } else if a.setup.deploy.is_some() {
+                BattlePhase::Deploy
+            } else {
+                BattlePhase::Fight
+            };
+            let camera = &mut a.scene.field.camera;
+            a.camera_control.input(input, rig, phase, camera);
         }
     }
 
@@ -439,6 +447,9 @@ pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
                 | WindowInput::MouseUp
                 | WindowInput::KeyDown { .. }
                 | WindowInput::KeyUp { .. }
+                | WindowInput::CodeDown { .. }
+                | WindowInput::CodeUp { .. }
+                | WindowInput::BattleKey { .. }
                 | WindowInput::Focus { .. }
                 | WindowInput::CursorLeft
         )

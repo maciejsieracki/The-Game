@@ -40,7 +40,7 @@ pub use convert::{
     hex_key_string, map_outline_kind, owner_f64, owner_i32, owner_i64, pick_hex, river_kind,
     seed_i32, siege_machine_kind, terrain, tower_material, trade_medium, unit_id_string,
 };
-pub use decor_hide::{improvement_hides_decor, solid_hidden_hexes};
+pub use decor_hide::{improvement_hides_decor, solid_hidden_hexes, DecorHiddenHexes};
 pub use fog::FogSets;
 pub use frame::{FrameError, FrameInputs, MapScene, MapStatic};
 pub use overlays::{
