@@ -1,4 +1,4 @@
-name: Code language (new lines in English, warn mode)
+name: Code language (new lines in English, blocking)
 
 "on":
   pull_request:
@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   new-code-en:
-    name: Lint added lines for Polish diacritics (warn)
+    name: Lint added lines for Polish letters (blocking)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -46,31 +46,34 @@ jobs:
       - name: Self-test of the pre-push gate selector
         run: node --test tools/bramki-przed-push.test.mjs
 
-      # Base: the PR base commit, or the previous tip on push. On a new branch
-      # the previous tip is all zeros. Then the script picks the base among the
-      # default branch (the fallback) and the work-branch candidates: the one
-      # with the fewest commits from its merge-base to head. A new branch cut
-      # from a work branch is therefore linted against that branch, not against
-      # the whole default branch. OWN_BRANCH is never a candidate: on a push it
-      # is the branch being pushed, which would otherwise be the closest one.
-      # --default-branch: a range that holds a merge of the default branch
-      # reports only the lines this branch added, not the merged-in ones.
-      # Warn mode: findings are annotations and never fail the job. A git or
-      # script error does fail it (exit 2), by design: a missing base object
-      # is not a clean result. A push after a force-push is one case: the
-      # previous tip (github.event.before) may no longer be in the history,
-      # the job then fails with "not a commit in this clone" and must not be
-      # read as a finding.
-      - name: Lint added lines (warn mode)
+      # Base: the PR base commit, or the previous tip on push. On a new branch the
+      # previous tip is all zeros. Then the script picks the base among the default
+      # branch (the fallback) and the work-branch candidates: the one with the fewest
+      # commits from its merge-base to head. OWN_BRANCH is never a candidate: on a
+      # push it is the branch being pushed. The lines counted are the lines of the
+      # range that the branch's own commits added; lines brought in by a merge, or
+      # already on a candidate branch, were linted there and are not counted for the
+      # author of the merge (see the header of tools/i18n/check-new-code-en.mjs).
+      # Blocking mode: a hit fails the job (exit 1). A git or script error also fails
+      # it (exit 2), by design: a missing base object is not a clean result. A push
+      # after a force-push is one case: the previous tip (github.event.before) may no
+      # longer be in the history, the job then fails with "awaria kontroli, to nie
+      # wina kodu" and must not be read as a finding in the code.
+      - name: Lint added lines (blocking mode)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           OWN_BRANCH: ${{ github.head_ref || github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          # A push lints the net change from the previous tip (--push); a pull request
+          # lints from the merge base (see the header of the script).
+          PUSH_FLAG=()
+          if [ "$EVENT_NAME" = push ]; then PUSH_FLAG=(--push); fi
           node tools/i18n/check-new-code-en.mjs \
-            --mode warn \
+            --mode error \
             --base "$BASE_SHA" \
             --fallback-base "origin/$DEFAULT_BRANCH" \
-            --default-branch "origin/$DEFAULT_BRANCH" \
             --base-candidate 'refs/remotes/origin/rust-port-wip/civ3-*' \
-            --own-branch "$OWN_BRANCH"
+            --own-branch "$OWN_BRANCH" \
+            "${PUSH_FLAG[@]}"
