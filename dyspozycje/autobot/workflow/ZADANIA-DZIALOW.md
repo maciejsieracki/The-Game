@@ -205,7 +205,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 7. TERENY-8 — [OPUS/low] 8 terenów w PlayableTerrain + forest, migracja „Forest” (Q54 / MAPGEN-E1).  ▶ W TOKU runda 3 (FC r2 PASS-WITH-NOTES; dostosowanie do wycinki lasu D6-21 i kolejki D6-29a po dołączeniu wip) R-CLAUDE-D4-TERENY-8-20261223
 8. RZEKI-ZLOZA-PLONY — [OPUS/low] wpływ rzek/złóż na plony i ruch jak web (MAPGEN-D2-B). Bez zapisu gliny/koni w stanie i bez ery złóż: to poz. 21 i 22.
 9. WIOSKI-ZDEJMOWANIE — [OPUS/low] zdejmowanie wiosek przy generacji/starcie jak web. Bez marszu AI do wiosek: to poz. 23.
-10. CIV-PM-COUNT — [OPUS/low] civTypesCount/cityStatesCount przekazane do generatora jak web. + „Trudność miast-państw: Wyłączone” ma blokować powstanie PM jak web (uwaga STAN-MAPGEN).
+10. CIV-PM-COUNT — [OPUS/low] civTypesCount/cityStatesCount przekazane do generatora jak web. + „Trudność miast-państw: Wyłączone” ma blokować powstanie PM jak web (uwaga STAN-MAPGEN; main.ts:44436-44438).
 11. START-HEX — findBestPlayerStartHex wiernie + test seedów.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES na wip 2bd7c4077, -fc rust-port-wip/claude-d4-start-hex-fc@9731ca97e
 12. SEED-0 — seed 0 = losowy jak web, deterministyczność pozostałych.  ✅ ZROBIONE przed działem D4, potwierdzone przez FC poz. 1 2026-12-23: na wip e1a488996
 13. PRZELACZENIE-SESJI — [OPUS/low] sesja używa wyłącznie wiernego generatora (usunięcie starej ścieżki), sejw round-trip.
@@ -214,7 +214,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 16. PLAN-P6-25 — aktualizacja numerów linii tabeli mapgen w planie (dokument).  ✅ ZROBIONE 2026-12-23 FC PASS (runda 2) na wip 2bd7c4077, -fc rust-port-wip/claude-d4-plan-p6-25-fc@7e79a51c4
 17. KONTYNENTY-WYSPY — [OPUS/low] tryby lądu (landFraction/worldDensity) — porównanie z webem dla skrajnych wartości.  ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (runda 1) na wip f0cbb6f40, -fc rust-port-wip/claude-d4-kontynenty-wyspy-fc@515a41125
 18. BIOMY-KLIMAT — [OPUS/low] rozkład biomów/klimatu vs web (statystyka na seedach).  ✅ ZROBIONE 2026-12-24 FC PASS (runda 1) na wip 8c3742085, -fc rust-port-wip/claude-d4-biomy-klimat-fc@3aafa9b3e
-19. ZLOZA-ROZKLAD — [OPUS/low] rozkład złóż vs web (statystyka na seedach).  FC PASS r1 2026-12-24, trwają bramki przed -fc; R-CLAUDE-D4-ZLOZA-ROZKLAD-20261224  ✅ ZROBIONE 2026-12-24 FC PASS (r1) -fc rust-port-wip/claude-d4-zloza-rozklad-fc@0011b1844
+19. ZLOZA-ROZKLAD — [OPUS/low] rozkład złóż vs web (statystyka na seedach).  ✅ ZROBIONE 2026-12-24 FC PASS (r1) -fc rust-port-wip/claude-d4-zloza-rozklad-fc@0011b1844, na wip f8d99c941
 20. RAPORT-PARYTET-MAPGEN — [OPUS/low] końcowy raport parytetu generatora (tabela modułów, seedy, hash).
 21. ZLOZA-NAKLADKA-STAN — [OPUS/low] złoża zapisane w webie tylko w nakładce (glina, konie; ok. 25% złóż) trafiają do stanu sesji, sejwu i mapy 3D jak web (luka L5 ze STAN-MAPGEN; po poz. 6, przed 8).
 22. ZLOZA-ERA-META — [OPUS/low] ensureDepositEraMeta po generacji jak web main.ts:44973: cyna bez zlozeMinEra dostaje erę, także w danych dla renderu (luka L8; po poz. 6).
@@ -231,6 +231,11 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 33. POSTEP-GENERACJI — [HAIKU/high] tylko silnik: fazy i procent generacji mapy jak web (generator.ts reportMapGenPhase, mapGenAsync.ts), wystawione w kontrakcie mostu. Ekran i src-tauri robi D2-33 GEN-STATUS-EKRAN po -fc tej pozycji.
 34. MIASTA-PANSTWA-ROZMIESZCZENIE — [OPUS/low] pozycje, właściciele i liczba miast-państw sesji vs web na seedach: 4 typy świata × poziomy trudności miast-państw; naprawa tylko przy różnicy; po poz. 10.
 35. MARTWE-RZUTOWANIA-MAPY — [HAIKU/high] usunięcie build_ai_turn_input (ai_turn_exec.rs:326), które nie ma wołającego i czyta mapę inaczej niż web (las na wzgórzach; reszta R3 z poz. 7); przed zmianą w ai_turn.rs sprawdzić jego testy i importy. project_session_map_for_barbarians bez zmian: przerobi je D6-8. Po poz. 7 (ten sam plik).
+36. PODGLAD-STARTU — [HAIKU/high] silnik oddaje podgląd startu nowej gry (kreator) jak web game/start-preview.ts:58 (buildStartPreview) i :120 (wiersze podsumowania); dziś port zwraca błąd „start preview is unavailable” (frontend-v2 newGameQueries.ts:185). Bez zmiany wyglądu ekranu; po poz. 28 (te same pliki).
+37. LIMITY-PANGEA-ZIEMIA — [HAIKU/high] pomiar, ile cywilizacji i miast-państw mieści się na Malenkim i Małym dla typów Pangea i Ziemia (poz. 26 mierzyła tylko kontynenty i wyspy), i dopisanie ich do limitów kreatora tym samym progiem 90%; menu webu bez limitu: map/newGameMapDefaults.ts:695-740; zatwierdzone odstępstwo od webu; po poz. 28.
+38. START-WARIANTY — [OPUS/low] start gracza, stolice i sloty cywilizacji = web dla epok innych niż kamień, wszystkich cywilizacji gracza, trzech trudności i ręcznie wybranych przeciwników (cluster-spawn.ts:216 buildClusterSpawnPlan, cluster-start.ts:109 preferredCivIds); poz. 11 i 29 sprawdziły tylko rzymian i kamień; naprawa tylko przy różnicy.
+39. KLASTRY-GALEZIE-TEST — [OPUS/low] wektory pinu dla gałęzi wyboru środka klastra gracza, których testy nie pilnują: lista strict (map/clusters.ts:762), bramka masy lądu w ścieżce awaryjnej i wymuszony środek (:2660, :3788); w FC poz. 29 mutacje w tych trzech miejscach przeżyły. Naprawa tylko przy różnicy.
+40. KRAG-STARTU-SILNIK — [HAIKU/high] silnik sam odrzuca pierwsze miasto poza kręgiem startu i koniec tury przed założeniem miasta, jak web game/first-player-city.ts:45 (validateFirstPlayerCityPlacement) i main.ts:37972; dziś pilnuje tego tylko okno (map_click.rs, mapWindowKeys.ts:114). Po poz. 7 i razem z zasadami poz. 27.
 
 ## D5 CI-NARZEDZIA-I18N
 
