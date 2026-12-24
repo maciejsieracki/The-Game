@@ -783,18 +783,19 @@ fn map_input(
 
 /// The keys V, H and P of the shown battle ([`BattleKey`]).
 fn battle_key(world: &mut World, state: &mut LoopState, input: &WindowInput) {
-    match BattleKey::of(input) {
-        Some(BattleKey::Speed) => {
-            if let Some(siege) = world.siege.as_mut() {
-                siege.next_speed();
+    for key in BattleKey::of(input) {
+        match key {
+            BattleKey::Speed => {
+                if let Some(siege) = world.siege.as_mut() {
+                    siege.next_speed();
+                }
             }
+            BattleKey::Bars => {
+                world.battle.toggle_bars();
+                state.camera_changed();
+            }
+            BattleKey::Pause => world.battle.toggle_pause(),
         }
-        Some(BattleKey::Bars) => {
-            world.battle.toggle_bars();
-            state.camera_changed();
-        }
-        Some(BattleKey::Pause) => world.battle.toggle_pause(),
-        None => {}
     }
 }
 
