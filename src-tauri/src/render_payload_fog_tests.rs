@@ -10,7 +10,7 @@ use civ_engine::domain::playable::PlayableGame;
 use civ_view_model::{FogState, MapViewDto, RenderLayersDto};
 use std::collections::BTreeSet;
 
-type Engine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
+pub(super) type Engine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
 
 const WIDTH: i32 = 168;
 const HEIGHT: i32 = 120;
@@ -29,7 +29,10 @@ const FOG_WORST_CASE: usize = 4 * CELLS + 1;
 /// The limit of the whole response, as in `compact_render_session_standard_168x120_is_small_and_lossless`.
 const TOTAL_LIMIT: usize = 500_000;
 
-fn run(engine: &Engine, command: serde_json::Value) -> Result<BridgeResponse, BridgeError> {
+pub(super) fn run(
+    engine: &Engine,
+    command: serde_json::Value,
+) -> Result<BridgeResponse, BridgeError> {
     let request: BridgeRequest = serde_json::from_value(serde_json::json!({
         "contractVersion": 1, "requestId": "fog-size", "command": command,
     }))
@@ -39,19 +42,33 @@ fn run(engine: &Engine, command: serde_json::Value) -> Result<BridgeResponse, Br
 }
 
 fn new_session(world: (&str, &str), difficulty: &str) -> (Engine, u64) {
+    new_session_with(world, difficulty, 13732, serde_json::json!({}))
+}
+
+/// [`new_session`] with a seed and extra wizard fields (`extra` overrides the defaults below).
+/// `landFractionPercent: 30` without `advanced.landFractionCustom` means "untouched slider": the engine then
+/// takes the default of the world type (continents 30, Pangea 60, islands 50, Earth 20).
+pub(super) fn new_session_with(
+    world: (&str, &str),
+    difficulty: &str,
+    seed: u32,
+    extra: serde_json::Value,
+) -> (Engine, u64) {
     let engine = Arc::new(Mutex::new(EngineBridge::new(CivEngineAdapter::default())));
-    let created = run(
-        &engine,
-        serde_json::json!({"kind": "create_session", "params": {
+    let mut command = serde_json::json!({"kind": "create_session", "params": {
             "civId": "rzymianie", "civName": "Rzymianie", "epoch": "Epoka Kamienia",
             "epochId": "kamien", "difficulty": difficulty, "mapSize": "Standardowy",
             "speed": "Standardowa", "worldType": world.0, "typSwiata": world.1,
-            "seed": 13732, "mapQuality": "medium", "renderQuality": "medium",
+            "seed": seed, "mapQuality": "medium", "renderQuality": "medium",
             "mapDetailQuality": "medium", "civTypesCount": 7, "cityStatesCount": 6,
             "landFractionPercent": 30
-        }}),
-    )
-    .expect("create_session");
+    }});
+    if let serde_json::Value::Object(extra) = extra {
+        for (key, value) in extra {
+            command["params"][key] = value;
+        }
+    }
+    let created = run(&engine, command).expect("create_session");
     (engine, created.session_generation.expect("generation"))
 }
 
@@ -66,6 +83,11 @@ fn with_toggles(engine: &Engine, fog_on: bool, reveal_all_land: bool) -> (Engine
     let session = game.fog_session_parts().1;
     session.fog_on = fog_on;
     session.reveal_all_land = reveal_all_land;
+    bridge_with_game(game)
+}
+
+/// A bridge with this exact game in it.
+pub(super) fn bridge_with_game(game: PlayableGame) -> (Engine, u64) {
     // Render reads need a generation from the bridge: create a cheap session, then swap the game in.
     let copy = Arc::new(Mutex::new(EngineBridge::new(
         CivEngineAdapter::with_fixture_map(),
@@ -78,7 +100,7 @@ fn with_toggles(engine: &Engine, fog_on: bool, reveal_all_land: bool) -> (Engine
     (copy, generation)
 }
 
-fn compose(engine: &Engine, generation: u64) -> (MapViewDto, RenderLayersDto) {
+pub(super) fn compose(engine: &Engine, generation: u64) -> (MapViewDto, RenderLayersDto) {
     let (map, frame) = compose_render_session(engine.clone(), generation).expect("compose");
     assert_eq!((map.0.width, map.0.height), (168, 120));
     (map.0, frame.0)
@@ -272,9 +294,8 @@ fn fog_payload_size_on_continents_from_start_to_long_scouting() {
     );
 }
 
-/// The most frayed coastline and the largest start circle. The WHOLE response of the "Wyspy" world is
-/// above [`TOTAL_LIMIT`] already with the fog off (rivers and `hexState`, not the fog); see the report of
-/// the topic. This test guards only the fog part and prints the total.
+/// The most frayed coastline and the largest start circle. The total of every world type is guarded by
+/// `render_payload_limit_tests`.
 #[test]
 fn fog_payload_size_on_islands_easy_start() {
     let (engine, generation) = new_session(("Wyspy", "wyspy"), "Łatwy");
