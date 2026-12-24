@@ -1,55 +1,55 @@
-nr	nazwa	rozmiar	typ	seed	land_pct	relief	web	web_full	port_vs_web_biezacy_kod	port_vs_web_proxy_sprzed_poz6	rozbieznosci_proxy
-1	malenki-wyspy-555001-l40-relief-high	Malenki	wyspy	555001	40	high	ok	082bedbf1d108737	zgodna	ROZBIEZNA	terrain;deposits;randCalls
-2	standardowy-wyspy-1-l20	Standardowy	wyspy	1	20	medium	ok	de8ce8506acb2d8b	zgodna	ROZBIEZNA	terrain;overlay;deposits;randCalls
-3	malenki-wyspy-42-l30	Malenki	wyspy	42	30	medium	ok	1095f00fe388164c	zgodna	ROZBIEZNA	deposits
-4	maly-wyspy-808-l30	Mały	wyspy	808	30	medium	ok	deca1d53eb159d4f	zgodna	zgodna	-
-5	maly-ziemia-4242-l30	Mały	ziemia	4242	30	medium	ok	948a6e4a53b36608	zgodna	zgodna	-
-6	standardowy-kontynenty-1234-l30	Standardowy	kontynenty	1234	30	medium	ok	c27d9735dde646a1	zgodna	zgodna	-
-7	sweep-malenki-kontynenty-1000-l20-rlow	Malenki	kontynenty	1000	20	low	ok	af020375386d2051	zgodna	zgodna	-
-8	sweep-malenki-pangea-1137-l30-rmedium	Malenki	pangea	1137	30	medium	ok	714cf41474eb5539	zgodna	zgodna	-
-9	sweep-malenki-wyspy-1274-l40-rhigh	Malenki	wyspy	1274	40	high	ok	62231a9ddb83bf6a	zgodna	ROZBIEZNA	terrain;overlay;deposits;randCalls
-10	sweep-malenki-ziemia-1411-l60-rlow	Malenki	ziemia	1411	60	low	ok	ac0f0769e97a8bf3	zgodna	zgodna	-
-11	sweep-malenki-kontynenty-1548-l80-rmedium	Malenki	kontynenty	1548	80	medium	ok	f6cdbe2c4c2a0cb9	ROZBIEZNA	ROZBIEZNA	terrain;overlay;rivers;deposits;villages;riverPaths;starts;randCalls
-12	sweep-malenki-pangea-1685-l20-rhigh	Malenki	pangea	1685	20	high	ok	15acb1839d8b80bb	zgodna	zgodna	-
-13	sweep-malenki-wyspy-1822-l30-rlow	Malenki	wyspy	1822	30	low	ok	274b039811c237f8	zgodna	ROZBIEZNA	deposits
-14	sweep-malenki-ziemia-1959-l40-rmedium	Malenki	ziemia	1959	40	medium	ok	c003ac1133abb88b	zgodna	zgodna	-
-15	sweep-malenki-kontynenty-2096-l60-rhigh	Malenki	kontynenty	2096	60	high	ok	3eaead3dd8218fc4	zgodna	ROZBIEZNA	deposits
-16	sweep-malenki-pangea-2233-l80-rlow	Malenki	pangea	2233	80	low	ok	ea71de497d8e5543	zgodna	ROZBIEZNA	deposits
-17	sweep-malenki-wyspy-2370-l20-rmedium	Malenki	wyspy	2370	20	medium	ok	1f4ca7765db904bf	zgodna	zgodna	-
-18	sweep-malenki-ziemia-2507-l30-rhigh	Malenki	ziemia	2507	30	high	ok	c6e909cbf9d6500b	zgodna	zgodna	-
-19	sweep-malenki-kontynenty-2644-l40-rlow	Malenki	kontynenty	2644	40	low	ok	e53a40a3d2e91e3c	zgodna	zgodna	-
-20	sweep-malenki-pangea-2781-l60-rmedium	Malenki	pangea	2781	60	medium	ok	1a5a92fa464ca100	zgodna	zgodna	-
-21	sweep-malenki-wyspy-2918-l80-rhigh	Malenki	wyspy	2918	80	high	ok	cfae1da444a1c9d5	zgodna	zgodna	-
-22	sweep-malenki-ziemia-3055-l20-rlow	Malenki	ziemia	3055	20	low	ok	81b2eed5c7308165	zgodna	ROZBIEZNA	deposits
-23	sweep-malenki-kontynenty-3192-l30-rmedium	Malenki	kontynenty	3192	30	medium	ok	b9c730e8a0a6b0e7	zgodna	zgodna	-
-24	sweep-malenki-pangea-3329-l40-rhigh	Malenki	pangea	3329	40	high	ok	a67fb303a25de33a	zgodna	zgodna	-
-25	sweep-malenki-wyspy-3466-l60-rlow	Malenki	wyspy	3466	60	low	ok	20ad5acb8b587213	zgodna	zgodna	-
-26	sweep-malenki-ziemia-3603-l80-rmedium	Malenki	ziemia	3603	80	medium	ok	f5031cd422c59c09	zgodna	zgodna	-
-27	sweep-malenki-kontynenty-3740-l20-rhigh	Malenki	kontynenty	3740	20	high	ok	7db651bb27cfce30	zgodna	zgodna	-
-28	sweep-malenki-pangea-3877-l30-rlow	Malenki	pangea	3877	30	low	ok	12fed1e85adafd63	zgodna	zgodna	-
-29	sweep-malenki-wyspy-4014-l40-rmedium	Malenki	wyspy	4014	40	medium	ok	e4f34016334faa1e	zgodna	zgodna	-
-30	sweep-malenki-ziemia-4151-l60-rhigh	Malenki	ziemia	4151	60	high	ok	d098e419e1a89b71	zgodna	zgodna	-
-31	sweep-maly-kontynenty-5000-l20-rlow	Mały	kontynenty	5000	20	low	ok	0a351b0b231d70e8	zgodna	zgodna	-
-32	sweep-maly-pangea-5211-l30-rmedium	Mały	pangea	5211	30	medium	ok	c9ee39be7f96bda3	zgodna	zgodna	-
-33	sweep-maly-wyspy-5422-l40-rhigh	Mały	wyspy	5422	40	high	ok	5f016c7657590fc3	zgodna	ROZBIEZNA	terrain;overlay;deposits;randCalls
-34	sweep-maly-ziemia-5633-l60-rlow	Mały	ziemia	5633	60	low	ok	e889b407231d6dd4	zgodna	zgodna	-
-35	sweep-maly-kontynenty-5844-l80-rmedium	Mały	kontynenty	5844	80	medium	ok	2aa823dc58dc5b24	zgodna	zgodna	-
-36	sweep-maly-pangea-6055-l20-rhigh	Mały	pangea	6055	20	high	ok	8fd25463dc5ca11e	zgodna	zgodna	-
-37	sweep-maly-wyspy-6266-l30-rlow	Mały	wyspy	6266	30	low	ok	fe8955acaf18528a	zgodna	zgodna	-
-38	sweep-maly-ziemia-6477-l40-rmedium	Mały	ziemia	6477	40	medium	ok	0ecd4a760ded3190	zgodna	zgodna	-
-39	sweep-maly-kontynenty-6688-l60-rhigh	Mały	kontynenty	6688	60	high	ok	8bfff0b40ce19c37	zgodna	ROZBIEZNA	terrain;overlay;deposits;randCalls
-40	sweep-maly-pangea-6899-l80-rlow	Mały	pangea	6899	80	low	ok	30fbfc1bab7660cc	zgodna	zgodna	-
-41	sweep-maly-wyspy-7110-l20-rmedium	Mały	wyspy	7110	20	medium	ok	52aba033a22f6e66	zgodna	ROZBIEZNA	deposits
-42	sweep-maly-ziemia-7321-l30-rhigh	Mały	ziemia	7321	30	high	ok	3ffc3f09057ecce1	zgodna	ROZBIEZNA	deposits
-43	sweep-maly-kontynenty-7532-l40-rlow	Mały	kontynenty	7532	40	low	ok	c2cf84b9103883bf	zgodna	zgodna	-
-44	sweep-maly-pangea-7743-l60-rmedium	Mały	pangea	7743	60	medium	ok	66fd37fd1bcc3146	zgodna	zgodna	-
-45	sweep-maly-wyspy-7954-l80-rhigh	Mały	wyspy	7954	80	high	ok	969424ba2c7c0b1e	zgodna	ROZBIEZNA	terrain;deposits;randCalls
-46	sweep-maly-ziemia-8165-l20-rlow	Mały	ziemia	8165	20	low	ok	3b0fea9ab7324849	zgodna	zgodna	-
-47	sweep-maly-kontynenty-8376-l30-rmedium	Mały	kontynenty	8376	30	medium	ok	a5e40aa9b3fbd683	zgodna	zgodna	-
-48	sweep-maly-pangea-8587-l40-rhigh	Mały	pangea	8587	40	high	ok	98e2532e7f490a8d	zgodna	ROZBIEZNA	deposits
-49	sweep-maly-wyspy-8798-l60-rlow	Mały	wyspy	8798	60	low	ok	3b966a220308a9a1	zgodna	ROZBIEZNA	deposits
-50	sweep-maly-ziemia-9009-l80-rmedium	Mały	ziemia	9009	80	medium	ok	3b8507640301d80e	zgodna	zgodna	-
-51	sweep-maly-kontynenty-9220-l20-rhigh	Mały	kontynenty	9220	20	high	ok	082d6946e541c347	zgodna	ROZBIEZNA	terrain;deposits;randCalls
-52	sweep-maly-pangea-9431-l30-rlow	Mały	pangea	9431	30	low	ok	1805f7479b0d3154	zgodna	zgodna	-
-53	sweep-maly-wyspy-9642-l40-rmedium	Mały	wyspy	9642	40	medium	ok	1c465db385e71f9b	zgodna	zgodna	-
-54	sweep-maly-ziemia-9853-l60-rhigh	Mały	ziemia	9853	60	high	ok	849feeb1368efc26	zgodna	zgodna	-
+nr	nazwa	rozmiar	typ	seed	land_pct	relief	web	web_full	port_vs_web_biezacy_kod	port_vs_web_proxy_sprzed_poz6	rozbieznosci_proxy	faza_generatora	adnotacja
+1	malenki-wyspy-555001-l40-relief-high	Malenki	wyspy	555001	40	high	ok	082bedbf1d108737	zgodna	ROZBIEZNA	terrain;deposits;randCalls	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+2	standardowy-wyspy-1-l20	Standardowy	wyspy	1	20	medium	ok	de8ce8506acb2d8b	zgodna	ROZBIEZNA	terrain;overlay;deposits;randCalls	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+3	malenki-wyspy-42-l30	Malenki	wyspy	42	30	medium	ok	1095f00fe388164c	zgodna	ROZBIEZNA	deposits	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+4	maly-wyspy-808-l30	Mały	wyspy	808	30	medium	ok	deca1d53eb159d4f	zgodna	zgodna	-	-	-
+5	maly-ziemia-4242-l30	Mały	ziemia	4242	30	medium	ok	948a6e4a53b36608	zgodna	zgodna	-	-	-
+6	standardowy-kontynenty-1234-l30	Standardowy	kontynenty	1234	30	medium	ok	c27d9735dde646a1	zgodna	zgodna	-	-	-
+7	sweep-malenki-kontynenty-1000-l20-rlow	Malenki	kontynenty	1000	20	low	ok	af020375386d2051	zgodna	zgodna	-	-	-
+8	sweep-malenki-pangea-1137-l30-rmedium	Malenki	pangea	1137	30	medium	ok	714cf41474eb5539	zgodna	zgodna	-	-	-
+9	sweep-malenki-wyspy-1274-l40-rhigh	Malenki	wyspy	1274	40	high	ok	62231a9ddb83bf6a	zgodna	ROZBIEZNA	terrain;overlay;deposits;randCalls	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+10	sweep-malenki-ziemia-1411-l60-rlow	Malenki	ziemia	1411	60	low	ok	ac0f0769e97a8bf3	zgodna	zgodna	-	-	-
+11	sweep-malenki-kontynenty-1548-l80-rmedium	Malenki	kontynenty	1548	80	medium	ok	f6cdbe2c4c2a0cb9	zgodna	ROZBIEZNA	terrain;overlay;rivers;deposits;villages;riverPaths;starts;randCalls	rzeki: topUpRiverGridCoverage -> enforceMaxDryLowlandPatches (forced-stage), rand 4917759 (instrumentacja r2, 14-operator-r2.md LOKALIZACJA)	kol. 10: pomiar rundy 1 sprzed WebMulberry32 (b7da85f3d); zgodna od b7da85f3d, test p6_d4_relief_sweep_malenki_kontynenty_1548_l80_medium na 9080e3d75 (runda 4)
+12	sweep-malenki-pangea-1685-l20-rhigh	Malenki	pangea	1685	20	high	ok	15acb1839d8b80bb	zgodna	zgodna	-	-	-
+13	sweep-malenki-wyspy-1822-l30-rlow	Malenki	wyspy	1822	30	low	ok	274b039811c237f8	zgodna	ROZBIEZNA	deposits	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+14	sweep-malenki-ziemia-1959-l40-rmedium	Malenki	ziemia	1959	40	medium	ok	c003ac1133abb88b	zgodna	zgodna	-	-	-
+15	sweep-malenki-kontynenty-2096-l60-rhigh	Malenki	kontynenty	2096	60	high	ok	3eaead3dd8218fc4	zgodna	ROZBIEZNA	deposits	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+16	sweep-malenki-pangea-2233-l80-rlow	Malenki	pangea	2233	80	low	ok	ea71de497d8e5543	zgodna	ROZBIEZNA	deposits	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+17	sweep-malenki-wyspy-2370-l20-rmedium	Malenki	wyspy	2370	20	medium	ok	1f4ca7765db904bf	zgodna	zgodna	-	-	-
+18	sweep-malenki-ziemia-2507-l30-rhigh	Malenki	ziemia	2507	30	high	ok	c6e909cbf9d6500b	zgodna	zgodna	-	-	-
+19	sweep-malenki-kontynenty-2644-l40-rlow	Malenki	kontynenty	2644	40	low	ok	e53a40a3d2e91e3c	zgodna	zgodna	-	-	-
+20	sweep-malenki-pangea-2781-l60-rmedium	Malenki	pangea	2781	60	medium	ok	1a5a92fa464ca100	zgodna	zgodna	-	-	-
+21	sweep-malenki-wyspy-2918-l80-rhigh	Malenki	wyspy	2918	80	high	ok	cfae1da444a1c9d5	zgodna	zgodna	-	-	-
+22	sweep-malenki-ziemia-3055-l20-rlow	Malenki	ziemia	3055	20	low	ok	81b2eed5c7308165	zgodna	ROZBIEZNA	deposits	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+23	sweep-malenki-kontynenty-3192-l30-rmedium	Malenki	kontynenty	3192	30	medium	ok	b9c730e8a0a6b0e7	zgodna	zgodna	-	-	-
+24	sweep-malenki-pangea-3329-l40-rhigh	Malenki	pangea	3329	40	high	ok	a67fb303a25de33a	zgodna	zgodna	-	-	-
+25	sweep-malenki-wyspy-3466-l60-rlow	Malenki	wyspy	3466	60	low	ok	20ad5acb8b587213	zgodna	zgodna	-	-	-
+26	sweep-malenki-ziemia-3603-l80-rmedium	Malenki	ziemia	3603	80	medium	ok	f5031cd422c59c09	zgodna	zgodna	-	-	-
+27	sweep-malenki-kontynenty-3740-l20-rhigh	Malenki	kontynenty	3740	20	high	ok	7db651bb27cfce30	zgodna	zgodna	-	-	-
+28	sweep-malenki-pangea-3877-l30-rlow	Malenki	pangea	3877	30	low	ok	12fed1e85adafd63	zgodna	zgodna	-	-	-
+29	sweep-malenki-wyspy-4014-l40-rmedium	Malenki	wyspy	4014	40	medium	ok	e4f34016334faa1e	zgodna	zgodna	-	-	-
+30	sweep-malenki-ziemia-4151-l60-rhigh	Malenki	ziemia	4151	60	high	ok	d098e419e1a89b71	zgodna	zgodna	-	-	-
+31	sweep-maly-kontynenty-5000-l20-rlow	Mały	kontynenty	5000	20	low	ok	0a351b0b231d70e8	zgodna	zgodna	-	-	-
+32	sweep-maly-pangea-5211-l30-rmedium	Mały	pangea	5211	30	medium	ok	c9ee39be7f96bda3	zgodna	zgodna	-	-	-
+33	sweep-maly-wyspy-5422-l40-rhigh	Mały	wyspy	5422	40	high	ok	5f016c7657590fc3	zgodna	ROZBIEZNA	terrain;overlay;deposits;randCalls	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+34	sweep-maly-ziemia-5633-l60-rlow	Mały	ziemia	5633	60	low	ok	e889b407231d6dd4	zgodna	zgodna	-	-	-
+35	sweep-maly-kontynenty-5844-l80-rmedium	Mały	kontynenty	5844	80	medium	ok	2aa823dc58dc5b24	zgodna	zgodna	-	-	-
+36	sweep-maly-pangea-6055-l20-rhigh	Mały	pangea	6055	20	high	ok	8fd25463dc5ca11e	zgodna	zgodna	-	-	-
+37	sweep-maly-wyspy-6266-l30-rlow	Mały	wyspy	6266	30	low	ok	fe8955acaf18528a	zgodna	zgodna	-	-	-
+38	sweep-maly-ziemia-6477-l40-rmedium	Mały	ziemia	6477	40	medium	ok	0ecd4a760ded3190	zgodna	zgodna	-	-	-
+39	sweep-maly-kontynenty-6688-l60-rhigh	Mały	kontynenty	6688	60	high	ok	8bfff0b40ce19c37	zgodna	ROZBIEZNA	terrain;overlay;deposits;randCalls	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+40	sweep-maly-pangea-6899-l80-rlow	Mały	pangea	6899	80	low	ok	30fbfc1bab7660cc	zgodna	zgodna	-	-	-
+41	sweep-maly-wyspy-7110-l20-rmedium	Mały	wyspy	7110	20	medium	ok	52aba033a22f6e66	zgodna	ROZBIEZNA	deposits	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+42	sweep-maly-ziemia-7321-l30-rhigh	Mały	ziemia	7321	30	high	ok	3ffc3f09057ecce1	zgodna	ROZBIEZNA	deposits	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+43	sweep-maly-kontynenty-7532-l40-rlow	Mały	kontynenty	7532	40	low	ok	c2cf84b9103883bf	zgodna	zgodna	-	-	-
+44	sweep-maly-pangea-7743-l60-rmedium	Mały	pangea	7743	60	medium	ok	66fd37fd1bcc3146	zgodna	zgodna	-	-	-
+45	sweep-maly-wyspy-7954-l80-rhigh	Mały	wyspy	7954	80	high	ok	969424ba2c7c0b1e	zgodna	ROZBIEZNA	terrain;deposits;randCalls	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+46	sweep-maly-ziemia-8165-l20-rlow	Mały	ziemia	8165	20	low	ok	3b0fea9ab7324849	zgodna	zgodna	-	-	-
+47	sweep-maly-kontynenty-8376-l30-rmedium	Mały	kontynenty	8376	30	medium	ok	a5e40aa9b3fbd683	zgodna	zgodna	-	-	-
+48	sweep-maly-pangea-8587-l40-rhigh	Mały	pangea	8587	40	high	ok	98e2532e7f490a8d	zgodna	ROZBIEZNA	deposits	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+49	sweep-maly-wyspy-8798-l60-rlow	Mały	wyspy	8798	60	low	ok	3b966a220308a9a1	zgodna	ROZBIEZNA	deposits	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+50	sweep-maly-ziemia-9009-l80-rmedium	Mały	ziemia	9009	80	medium	ok	3b8507640301d80e	zgodna	zgodna	-	-	-
+51	sweep-maly-kontynenty-9220-l20-rhigh	Mały	kontynenty	9220	20	high	ok	082d6946e541c347	zgodna	ROZBIEZNA	terrain;deposits;randCalls	NIE ZMIERZONO instrumentacja; mechanizm: synchronizacja skasowanych zlozy (DepositMeta::sync_deleted, deposits.rs:150-155), ustalony mutacja FC r3 (21-final-control-r3.md, K1.5)	-
+52	sweep-maly-pangea-9431-l30-rlow	Mały	pangea	9431	30	low	ok	1805f7479b0d3154	zgodna	zgodna	-	-	-
+53	sweep-maly-wyspy-9642-l40-rmedium	Mały	wyspy	9642	40	medium	ok	1c465db385e71f9b	zgodna	zgodna	-	-	-
+54	sweep-maly-ziemia-9853-l60-rhigh	Mały	ziemia	9853	60	high	ok	849feeb1368efc26	zgodna	zgodna	-	-	-

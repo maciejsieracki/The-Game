@@ -14,10 +14,13 @@
 //! [`GeneratedWorld`] (web `GameMap` fields `hexes`, `riverPaths`, `riverPathKinds`,
 //! `startPositions` plus the deposit meta and village sites).
 //!
-//! One shared Mulberry32 stream ([`GenRng`]) is threaded through every call that consumes
-//! `rand()` in the web (`buildPermTable`, `defaultShapeParams`, zone centres,
-//! `ensureReliefGridCoverage`, `growMountainRanges`), in the web order. The state is returned in
-//! [`MapGenState`] so part B continues the very same stream.
+//! One shared `rand` stream ([`GenRng`]) is threaded through every call that consumes `rand()` in
+//! the web (`buildPermTable`, `defaultShapeParams`, zone centres, `ensureReliefGridCoverage`,
+//! `growMountainRanges`), in the web order. The state is returned in [`MapGenState`] so part B
+//! continues the very same stream. The stream depends on the session marker
+//! (`GenVariant::new_rng`): the exact `u32` mulberry32 for marker 1
+//! (`generate_keeping_deleted_deposits`), and the web double state (`WebMulberry32`) for
+//! marker 2 (`generate`).
 //!
 //! Progress reporting (`reportMapGenPhase`), timers and `snapPangeaBagelAudit` are diagnostics
 //! without effect on `hexes` (the audit is a no-op unless started) and are omitted.
