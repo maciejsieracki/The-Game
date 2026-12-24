@@ -46,3 +46,12 @@ R-PROC-AUTOBOT §9; bez zmian gra/, bez merge do wip, PR, parity-v2, deployu.
 
 ## BRAMKI
 Pełny cargo test engine (--no-fail-fast) RAZ po zmianie w każdym etapie, CARGO_BUILD_JOBS=2; clippy --all-targets -D warnings, fmt --check, git diff --check. Toolchainy: 1.97.0 (domyślny) i 1.100.1 (z CI).
+
+## DOPISEK, RUNDA 2 (blokada usunięta)
+1. Commity 4bbef081dc3ee4f29d24a42479cb280a5876354e i edb8fb56115e9dec0a58614dfb23ca6173d60c9a są już pobrane w klonie (/home/user/The-Game i worktree). esbuild: /tmp/claude-0/s/681008379446/scratchpad/esb/node_modules/esbuild/lib/main.js (sprawdzony; nie kopiuj go do repo).
+2. Zregeneruj wektory q3, q5, q6 i empirefood ich własnymi generatorami. Kolejność: (a) kontrola: generator na pinie, na którym powstał plik, z danymi jednostek sprzed repinu odtwarza obecny plik (różnica tylko w polach wersji Node); (b) ten sam generator z units.json z pinu 07d2fbd72 podmienionym w katalogu roboczym poza repo. Jeśli generator da się uruchomić w całości na 07d2fbd72, zapisz w raporcie, czym wynik różni się od (b); różnice niepochodzące z jednostek to osobne ustalenie, nie zmiana w tym temacie. Oryginalnych generatorów nie zmieniaj; potrzebną podmianę zrób w kopii i opisz albo zapisz kopię w runs/ tego tematu.
+3. Pokaż, że każda zmieniona wartość w tych wektorach pochodzi od jednostek z tabeli K1.
+4. Uruchom osobno: nowy test p6_repin_jednostki na units.json z bazy (ma być czerwony) oraz clippy i nowy test na 1.100.1.
+5. Etykieta pinu „edb8fb56” w p6_1d_vectors: w raporcie zapisz, że dane pochodzą z 07d2fbd72; samej etykiety generatora nie ruszaj.
+6. Dołącz świeży wip: git merge 9a6d39b9377a05027cd95171bdbf9459478bcd17 (fetch już wykonany). Po dołączeniu uruchom w rust-port/engine python3 tests/suites/generate.py i zatwierdź wynik; wynik generatora (tests/suites/**, blok w engine/Cargo.toml) i runs/ tego tematu należą do allowlisty.
+7. Czerwony bridge_contract::tauri_shell_wires_the_same_command_and_event_contract sprawdź na wip po dołączeniu; jeśli jest czerwony także bez zmian tego tematu, opisz jako błąd zastany i nie naprawiaj.
