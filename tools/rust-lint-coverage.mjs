@@ -195,7 +195,7 @@ export const TEST_EXCEPTIONS = Object.freeze([
     manifest: 'rust-port/spike-gpu-embed/Cargo.toml',
     reason:
       'Spike RR-T1 (GPU embedding in Tauri). Same exception as the fmt/clippy rule: ' +
-      'nothing in the repo depends on it and no workflow runs its 9 tests.',
+      'nothing in the repo depends on it and no workflow runs its 44 tests.',
   },
 ]);
 
