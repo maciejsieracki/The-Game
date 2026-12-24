@@ -313,7 +313,7 @@ export function buildTopBarRekruciDetailCardK(mp: {
 
   appendDetailAlgo(card, tx('kcs-skad-bierze-sie-pula'), [
     tx('kcs-max-10-ludnosci-absolutnej'),
-    /*q'*/`${tx('kcs-regen-max-parametr-balansu')}" ${tx('kcs-wyzej-modyfikator-regeneracji')}`,
+    /*q'*/`${tx('kcs-regen-max-parametr-balansu')} ${tx('kcs-wyzej-modyfikator-regeneracji')}`,
     tx('kcs-oblezenie-blokuje-odnowe-do'),
   ]);
   return card;
@@ -432,7 +432,7 @@ export function buildHandelDetailCardK(view: CityView | null, input: HandelDetai
     g0,
     tx('kcs-premia-za-trasy-handlowe'),
     aktywneTrasyCount > 0
-      ? `${tx('kcs-premiatrashandlo-handlu-aktywn', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
+      ? `${tx('kcs-premiatrashandlo-handlu-aktywn', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), premiaTrasHandloNum: Math.round(premiaTrasHandlowych), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
       : tx('kcs-brak-tras-z-budynkiem'),
   );
 
@@ -464,7 +464,7 @@ export function buildHandelDetailCardK(view: CityView | null, input: HandelDetai
     `${tx('kcs-zbierz-daninalblacc-ze-wszystk', { daninaLblAcc: String(daninaLblAcc) })}`,
     maTargowisko ? tx('kcs-targowisko-zwieksza-dochod-ze') : tx('kcs-bez-targowiska-szlaki-nie'),
     aktywneTrasyCount > 0
-      ? `${tx('kcs-trasy-handlowe-z-budynkiem', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount) })}`
+      ? `${tx('kcs-trasy-handlowe-z-budynkiem', { premiaTrasHandlo: String(Math.round(premiaTrasHandlowych)), aktywneTrasyCoun: String(aktywneTrasyCount), aktywneTrasyCounNum: aktywneTrasyCount })}`
       : tx('kcs-bez-aktywnych-tras-handlowych'),
     `${tx('kcs-odejmij-korupcje-dzis-staly', { HANDEL_KORUPCJA_: String(HANDEL_KORUPCJA_PCT_PLACEHOLDER) })}; ${tx('kcs-docelowo-dystans-miasta-cap')}`,
     `${tx('kcs-jesli-bramka-mennica-waluta', { mennicaMnoznikTx: String(mennicaMnoznikTxt) })}`,

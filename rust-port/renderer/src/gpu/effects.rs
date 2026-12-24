@@ -40,9 +40,9 @@
 //! Which batches cast / receive (R-CLAUDE-R3D-CIENIE-MGLA-B): the web sets
 //! `castShadow` / `receiveShadow` per mesh; [`WEB_SHADOW_FLAGS`] maps every
 //! batch label prefix of the world map (terrain, coast, backdrop, forests,
-//! improvements, deposits, villages, wonders, cities, units, outlines) to the
-//! web flags with the pin line. On top of the flags a batch must be "lit,
-//! opaque triangles" (unlit sprites, stat plates and transparent overlays
+//! improvements, deposits, villages, wonders, cities, siege camps, units,
+//! outlines) to the web flags with the pin line. On top of the flags a batch
+//! must be "lit, opaque triangles" (unlit sprites, stat plates and transparent overlays
 //! neither cast nor receive, as their web materials have no shadow chunk or
 //! are transparent). Labels outside the table keep that rule alone.
 //!
@@ -504,8 +504,25 @@ pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
     row("improvement:", true, true, "render/mergeDecor.ts:143-144"),
     row("deposit:", true, true, "render/mergeDecor.ts:143-144"),
     row("village:", true, true, "render/mergeDecor.ts:143-144"),
-    // Wonder models.
-    row("wonder:", true, true, "render/wonderModels.ts:38-39"),
+    // Desert dune (one icosahedron) stays below the collapse limit of
+    // `styledOverlays` (`scene.ts:2796-2830`, 7 meshes), so it keeps its own
+    // flags; the oasis group is collapsed.
+    row(
+        "dune#",
+        true,
+        false,
+        "render/mapRenderStyle.ts:1935 (buildStyleDune)",
+    ),
+    row("oasis#", true, true, "render/mergeDecor.ts:143-144"),
+    // Wonder models (`wonderModels.ts`): flags of each mesh, tagged per node
+    // by `gpu::wonders`; `box` casts and receives, `cyl` / `cone` cast only,
+    // the colosseum arena receives only. Fallback = `box`.
+    node_row(
+        "wonder:",
+        true,
+        true,
+        "render/wonderModels.ts:38-39,49,59,278 (node flags)",
+    ),
     // City models (roblox style, cities.ts:241-250): flags of each mesh,
     // tagged per node by `gpu::objects`; B / CYL / CONE parts (bodies and
     // roofs) cast only, the `plac` circle neither. Fallback = cast only.
@@ -515,12 +532,35 @@ pub const WEB_SHADOW_FLAGS: &[ShadowFlagRow] = &[
         false,
         "render/miasto-kamien.ts:106,120,133 / miasto-braz.ts:116,130,143 (node flags)",
     ),
+    // Siege camps (`siegeCampModels.ts`): flags of each mesh, tagged per node
+    // by `gpu::siege_cache`; bodies, heads, tents, ram body / roof / beam,
+    // tower and ramp cast only, every other mesh sets neither flag, as the
+    // disc and ring of `siegeMarker.ts`. Fallback = cast only.
+    node_row(
+        "siege:",
+        true,
+        false,
+        "render/siegeCampModels.ts:22,26,47,53,58,80,93,112 (node flags)",
+    ),
     // Unit models: no castShadow / receiveShadow in units.ts (three default).
     row(
         "unit:",
         false,
         false,
         "render/units.ts (unset, three default false)",
+    ),
+    // Stars of a unit token: no flags either.
+    row(
+        "stars:",
+        false,
+        false,
+        "render/unitVeteranBadges.ts (unset, three default false)",
+    ),
+    row(
+        "commander:",
+        false,
+        false,
+        "render/unitVeteranBadges.ts (unset, three default false)",
     ),
     // Battle scene (battle/battleScene.ts): flags copied from each node into
     // the label by `gpu::battle` (cast / receive).
@@ -654,6 +694,10 @@ pub struct ShadowMapCache {
     needs_update: bool,
     passes: u64,
     redrawn: bool,
+    /// Bounding spheres of the transparent instanced batches, the other
+    /// state three keeps per mesh between frames
+    /// (R-CLAUDE-R3D-D1-SFERA-INSTANCJI-CACHE-20261223).
+    pub(super) spheres: super::draw::InstanceSphereCache,
 }
 
 impl ShadowMapCache {
@@ -672,6 +716,14 @@ impl ShadowMapCache {
     #[must_use]
     pub fn passes(&self) -> u64 {
         self.passes
+    }
+
+    /// Instance bounding spheres computed by the last frame for the
+    /// transparent sort (diagnostics; three computes one per
+    /// `InstancedMesh`, not one per frame).
+    #[must_use]
+    pub fn instance_spheres(&self) -> usize {
+        self.spheres.computed()
     }
 
     /// Whether the last frame drew the shadow pass (diagnostics).

@@ -1,0 +1,106 @@
+=== scene terrain
+MASKED MAE=0.28 RMSE=3.17 BAD%(>48)=0.18 SSIM=0.9942 (px=255924, windows=4000, partial=20) cloud mask=0.03%
+=== scene rivers
+MASKED MAE=0.20 RMSE=2.12 BAD%(>48)=0.08 SSIM=0.9952 (px=255932, windows=4000, partial=18) cloud mask=0.03%
+=== scene fog
+MASKED MAE=0.26 RMSE=3.22 BAD%(>48)=0.14 SSIM=0.9954 (px=255965, windows=4000, partial=12) cloud mask=0.01%
+=== scene cities
+MASKED MAE=0.17 RMSE=2.82 BAD%(>48)=0.17 SSIM=0.9913 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene units
+MASKED MAE=0.14 RMSE=3.09 BAD%(>48)=0.15 SSIM=0.9927 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene large
+MASKED MAE=0.80 RMSE=7.21 BAD%(>48)=0.97 SSIM=0.9815 (px=255991, windows=4000, partial=9) cloud mask=0.00%
+=== scene improvements
+MASKED MAE=0.10 RMSE=2.30 BAD%(>48)=0.12 SSIM=0.9937 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene resources
+MASKED MAE=0.12 RMSE=2.62 BAD%(>48)=0.16 SSIM=0.9913 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene villages
+MASKED MAE=0.13 RMSE=2.65 BAD%(>48)=0.16 SSIM=0.9912 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene coast
+MASKED MAE=0.11 RMSE=2.50 BAD%(>48)=0.13 SSIM=0.9933 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene clouds
+MASKED MAE=0.28 RMSE=3.17 BAD%(>48)=0.18 SSIM=0.9942 (px=255924, windows=4000, partial=20) cloud mask=0.03%
+=== scene selection
+MASKED MAE=0.12 RMSE=2.38 BAD%(>48)=0.12 SSIM=0.9928 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene borders
+MASKED MAE=0.11 RMSE=2.17 BAD%(>48)=0.10 SSIM=0.9937 (px=255999, windows=4000, partial=1) cloud mask=0.00%
+=== scene metals
+MASKED MAE=0.10 RMSE=2.31 BAD%(>48)=0.12 SSIM=0.9937 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene animals
+MASKED MAE=0.12 RMSE=2.61 BAD%(>48)=0.16 SSIM=0.9913 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene camps
+MASKED MAE=0.09 RMSE=2.16 BAD%(>48)=0.10 SSIM=0.9934 (px=255999, windows=4000, partial=1) cloud mask=0.00%
+=== scene hills
+MASKED MAE=0.16 RMSE=2.76 BAD%(>48)=0.12 SSIM=0.9929 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene wonders
+MASKED MAE=0.11 RMSE=2.32 BAD%(>48)=0.15 SSIM=0.9913 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene wonders_b
+MASKED MAE=0.12 RMSE=2.35 BAD%(>48)=0.16 SSIM=0.9913 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene wonders_c
+MASKED MAE=0.12 RMSE=2.34 BAD%(>48)=0.15 SSIM=0.9910 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene wonders_d
+MASKED MAE=0.11 RMSE=2.30 BAD%(>48)=0.15 SSIM=0.9912 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene units_era
+MASKED MAE=0.14 RMSE=3.09 BAD%(>48)=0.15 SSIM=0.9926 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene units_era_b
+MASKED MAE=0.14 RMSE=3.08 BAD%(>48)=0.15 SSIM=0.9927 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene units_era_c
+MASKED MAE=0.14 RMSE=3.06 BAD%(>48)=0.15 SSIM=0.9928 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene fog_edge
+MASKED MAE=0.30 RMSE=4.49 BAD%(>48)=0.44 SSIM=0.9917 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+all scenes within the thresholds: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c fog_edge
+EXIT_MED=0
+=== scene terrain
+MASKED MAE=0.93 RMSE=4.15 BAD%(>48)=0.13 SSIM=0.9818 (px=255967, windows=4000, partial=27) cloud mask=0.01%
+=== scene rivers
+MASKED MAE=0.78 RMSE=3.25 BAD%(>48)=0.03 SSIM=0.9824 (px=255971, windows=4000, partial=24) cloud mask=0.01%
+=== scene fog
+MASKED MAE=0.73 RMSE=4.08 BAD%(>48)=0.12 SSIM=0.9875 (px=255972, windows=4000, partial=23) cloud mask=0.01%
+=== scene cities
+MASKED MAE=0.78 RMSE=3.52 BAD%(>48)=0.05 SSIM=0.9808 (px=255992, windows=4000, partial=4) cloud mask=0.00%
+=== scene units
+MASKED MAE=0.77 RMSE=3.43 BAD%(>48)=0.05 SSIM=0.9804 (px=255986, windows=4000, partial=5) cloud mask=0.01%
+=== scene large
+MASKED MAE=2.57 RMSE=8.17 BAD%(>48)=0.70 SSIM=0.9591 (px=255989, windows=4000, partial=11) cloud mask=0.00%
+=== scene improvements
+MASKED MAE=0.71 RMSE=3.29 BAD%(>48)=0.03 SSIM=0.9811 (px=255986, windows=4000, partial=5) cloud mask=0.01%
+=== scene resources
+MASKED MAE=0.71 RMSE=3.32 BAD%(>48)=0.04 SSIM=0.9809 (px=255992, windows=4000, partial=4) cloud mask=0.00%
+=== scene villages
+MASKED MAE=0.75 RMSE=3.40 BAD%(>48)=0.04 SSIM=0.9804 (px=255992, windows=4000, partial=4) cloud mask=0.00%
+=== scene coast
+MASKED MAE=0.76 RMSE=3.44 BAD%(>48)=0.03 SSIM=0.9829 (px=255989, windows=4000, partial=6) cloud mask=0.00%
+=== scene clouds
+MASKED MAE=0.93 RMSE=4.15 BAD%(>48)=0.13 SSIM=0.9818 (px=255967, windows=4000, partial=27) cloud mask=0.01%
+=== scene selection
+MASKED MAE=0.76 RMSE=3.46 BAD%(>48)=0.04 SSIM=0.9818 (px=255998, windows=4000, partial=2) cloud mask=0.00%
+=== scene borders
+MASKED MAE=0.75 RMSE=3.40 BAD%(>48)=0.04 SSIM=0.9808 (px=255999, windows=4000, partial=1) cloud mask=0.00%
+=== scene metals
+MASKED MAE=0.72 RMSE=3.30 BAD%(>48)=0.03 SSIM=0.9810 (px=255986, windows=4000, partial=5) cloud mask=0.01%
+=== scene animals
+MASKED MAE=0.71 RMSE=3.32 BAD%(>48)=0.04 SSIM=0.9810 (px=255992, windows=4000, partial=4) cloud mask=0.00%
+ROI animal@10,8 [243,203 20x19] MAE=1.09 RMSE=5.23 BAD%(>48)=0.26 SSIM=0.8597 (px=380, windows=4, partial=0) → FAIL
+ROI 3 rectangle(s) → FAIL
+=== scene camps
+MASKED MAE=0.75 RMSE=3.37 BAD%(>48)=0.03 SSIM=0.9808 (px=255999, windows=4000, partial=1) cloud mask=0.00%
+=== scene hills
+MASKED MAE=0.80 RMSE=3.66 BAD%(>48)=0.04 SSIM=0.9823 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+=== scene wonders
+MASKED MAE=0.65 RMSE=3.07 BAD%(>48)=0.04 SSIM=0.9828 (px=255997, windows=4000, partial=3) cloud mask=0.00%
+=== scene wonders_b
+MASKED MAE=0.61 RMSE=3.00 BAD%(>48)=0.04 SSIM=0.9836 (px=255948, windows=3999, partial=7) cloud mask=0.02%
+=== scene wonders_c
+MASKED MAE=0.57 RMSE=2.93 BAD%(>48)=0.03 SSIM=0.9837 (px=255997, windows=4000, partial=3) cloud mask=0.00%
+=== scene wonders_d
+MASKED MAE=0.58 RMSE=2.94 BAD%(>48)=0.04 SSIM=0.9834 (px=255997, windows=4000, partial=3) cloud mask=0.00%
+=== scene units_era
+MASKED MAE=0.77 RMSE=3.44 BAD%(>48)=0.05 SSIM=0.9804 (px=255986, windows=4000, partial=5) cloud mask=0.01%
+=== scene units_era_b
+MASKED MAE=0.76 RMSE=3.42 BAD%(>48)=0.04 SSIM=0.9806 (px=255986, windows=4000, partial=5) cloud mask=0.01%
+=== scene units_era_c
+MASKED MAE=0.76 RMSE=3.42 BAD%(>48)=0.04 SSIM=0.9806 (px=255986, windows=4000, partial=5) cloud mask=0.01%
+=== scene fog_edge
+MASKED MAE=0.62 RMSE=4.60 BAD%(>48)=0.42 SSIM=0.9843 (px=256000, windows=4000, partial=0) cloud mask=0.00%
+scenes over the thresholds: animals
+EXIT_HIGH=1

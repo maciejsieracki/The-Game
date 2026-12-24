@@ -13,8 +13,9 @@ use std::io::Write as _;
 use civ_renderer::gpu::draw::render_batches_with_target;
 use civ_renderer::gpu::effects::QualityTier;
 use civ_renderer::gpu::{
-    read_texture_rgba8, render_batches_persistent_target, BatchMaterial, BatchTopology,
-    FrameEffects, GpuContext, GpuError, GpuFrameCache, MeshBatch, SceneLights,
+    geometry_bounds_center, read_texture_rgba8, render_batches_cached,
+    render_batches_persistent_target, BatchMaterial, BatchTopology, FrameEffects, GpuContext,
+    GpuError, GpuFrameCache, MeshBatch, SceneLights, ShadowMapCache,
 };
 use civ_renderer::pick::camera::PickCamera;
 
@@ -56,6 +57,7 @@ fn quad(label: &str, x: f32, y: f32, size: f32, color: [f32; 3]) -> MeshBatch {
         material: BatchMaterial::lambert_flat(),
         render_order: 0,
         sort_center: None,
+        sort_point: None,
     }
 }
 
@@ -149,4 +151,76 @@ fn cached_frames_equal_uncached_and_reuse_buffers() {
             batches = scene();
         }
     }
+}
+
+/// Transparent tint with two instances at heights `y` and `y + 1`.
+fn tint(label: &str, y: f32, color: [f32; 3]) -> MeshBatch {
+    let mut b = quad(label, 0.0, y, 3.0, color);
+    let mut second = b.matrices[0];
+    second[12] += 2.0;
+    second[13] += 1.0;
+    b.matrices.push(second);
+    b.colors.push(color);
+    b.material.transparent = true;
+    b.material.opacity = 0.5;
+    b.material.depth_write = false;
+    b.sort_center = geometry_bounds_center(&b.positions);
+    b
+}
+
+/// R-CLAUDE-R3D-D1-SFERA-INSTANCJI-CACHE-20261223: three r169 computes
+/// `InstancedMesh.boundingSphere` once per mesh, not once per frame.
+#[test]
+fn instance_spheres_are_computed_once_per_content() {
+    let Some(ctx) = context_or_skip("instance_spheres") else {
+        return;
+    };
+    let fx = FrameEffects::NONE;
+    let mut batches = scene();
+    batches.push(tint("low", 1.0, [0.9, 0.1, 0.1]));
+    batches.push(tint("high", 3.0, [0.1, 0.1, 0.9]));
+    let mut cache = GpuFrameCache::new();
+    // The session path keeps its state in a `ShadowMapCache`.
+    let mut session = ShadowMapCache::new();
+    let mut frame = |batches: &[MeshBatch], computed: usize, what: &str| {
+        let got = cached(&ctx, batches, &fx, &mut cache);
+        let image = render_batches_cached(
+            &ctx,
+            WIDTH,
+            HEIGHT,
+            batches,
+            &camera(),
+            &SceneLights::web_roblox(),
+            CLEAR,
+            &fx,
+            &mut session,
+        )
+        .expect("session frame");
+        assert_eq!(image.data, got, "{what}: session frame");
+        assert_eq!(session.instance_spheres(), computed, "{what}: session");
+        assert_eq!(got, uncached(&ctx, batches, &fx), "{what}: same frame");
+        assert_eq!(cache.stats().instance_spheres, computed, "{what}");
+        got
+    };
+    let first = frame(&batches, 2, "first frame");
+    for _ in 0..3 {
+        assert_eq!(frame(&batches, 0, "unchanged"), first);
+    }
+    // A new colour uploads the batch but keeps its sphere.
+    batches[2].colors = vec![[0.1, 0.9, 0.1]; 2];
+    let recolored = frame(&batches, 0, "colour");
+    assert_ne!(recolored, first);
+    // Moved instances: that batch only, and the draw order follows (the
+    // green tint is now above the blue one).
+    for m in &mut batches[2].matrices {
+        m[13] += 5.0;
+    }
+    assert_ne!(frame(&batches, 1, "moved instances"), recolored);
+    frame(&batches, 0, "after the move");
+    // New geometry.
+    for p in &mut batches[3].positions {
+        *p *= 0.5;
+    }
+    frame(&batches, 1, "new geometry");
+    frame(&batches, 0, "after the new geometry");
 }

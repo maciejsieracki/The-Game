@@ -32,13 +32,16 @@
 //! Textures: the background, the power frame and the power digits are
 //! painted by the CPU port ([`plate_texture`]); a node whose texture cannot
 //! be resolved (the owner medallion, which needs the portrait / sigil image
-//! assets) is left out rather than drawn as a white quad.
+//! assets) is left out rather than drawn as a white quad. The medallion, the
+//! upgrade badges and the stars are drawn by [`super::token_signs`]. The two
+//! former keep the specular light of their black `MeshStandardMaterial`
+//! ([`Shading::EmissiveMap`]); the plate itself is drawn unlit without it.
 
 use std::collections::HashMap;
 
 use super::draw::{
-    geometry_bounds_center, BatchMaterial, BatchTexture, BatchTopology, FaceSide, MeshBatch,
-    Shading,
+    geometry_bounds_center, world_sort_point, BatchMaterial, BatchTexture, BatchTopology, FaceSide,
+    MeshBatch, Shading,
 };
 use crate::map_units::MapUnitRenderer;
 use crate::pick::three::{Mat4, Quat, Vec3};
@@ -46,7 +49,7 @@ use crate::units::overlay::stat_plate::{
     build_stat_plate, render_plate_background, render_power_digit, render_power_frame,
 };
 use crate::units::overlay::{
-    NodeKind, OverlayTexture, OverlayTree, Side, TextureFilter, TextureRef,
+    MaterialKind, NodeKind, OverlayTexture, OverlayTree, Side, TextureFilter, TextureRef,
 };
 
 /// `matrixWorld` of every node of `tree` with the tree root under
@@ -81,7 +84,7 @@ fn effectively_visible(tree: &OverlayTree, mut i: usize) -> bool {
     }
 }
 
-fn overlay_texture(t: &OverlayTexture) -> BatchTexture {
+pub(super) fn overlay_texture(t: &OverlayTexture) -> BatchTexture {
     BatchTexture {
         width: t.width,
         height: t.height,
@@ -133,16 +136,34 @@ pub fn overlay_batches(
             None => None,
         };
         let mesh = geometry.mesh();
-        let Some(indices) = mesh.indices.clone() else {
-            continue;
-        };
+        #[allow(clippy::cast_possible_truncation)] // a few dozen vertices
+        let indices = mesh
+            .indices
+            .clone()
+            .unwrap_or_else(|| (0..mesh.vertex_count() as u32).collect());
+        let f32s = |c: [f64; 3]| [c[0] as f32, c[1] as f32, c[2] as f32];
         let emissive = material.emissive.unwrap_or(material.color);
-        let colour = [emissive[0] as f32, emissive[1] as f32, emissive[2] as f32];
+        // The veteran / commander stars (`tone_mapped`, no map) are lit.
+        let lit = material.kind == MaterialKind::Standard && material.tone_mapped;
+        let (shading, colour, normals) = if lit {
+            let shading = Shading::Standard {
+                metalness: material.metalness.unwrap_or(0.0) as f32,
+                roughness: material.roughness.unwrap_or(1.0) as f32,
+            };
+            (shading, f32s(material.color), mesh.normals.clone())
+        } else if matches!(
+            material.emissive_map,
+            Some(TextureRef::OwnerEmblem(_) | TextureRef::UpgradeBadge(..))
+        ) {
+            (Shading::EmissiveMap, f32s(emissive), mesh.normals.clone())
+        } else {
+            (Shading::Unlit, f32s(emissive), Vec::new())
+        };
         let sort_center = geometry_bounds_center(&mesh.positions);
         out.push(MeshBatch {
             label: format!("{label}/{i}"),
             vertex_colors: vec![1.0; mesh.positions.len()],
-            normals: Vec::new(),
+            normals,
             uvs: mesh.uvs.clone(),
             positions: mesh.positions,
             indices,
@@ -151,9 +172,9 @@ pub fn overlay_batches(
             matrices: vec![worlds[i].to_f32()],
             colors: vec![colour],
             material: BatchMaterial {
-                shading: Shading::Unlit,
+                shading,
                 flat: false,
-                emissive: [0.0; 3],
+                emissive: if lit { f32s(emissive) } else { [0.0; 3] },
                 opacity: material.opacity as f32,
                 transparent: material.transparent,
                 depth_write: material.depth_write,
@@ -166,6 +187,7 @@ pub fn overlay_batches(
             },
             render_order: n.render_order,
             sort_center,
+            sort_point: Some(world_sort_point(&worlds[i].e, sort_center)),
         });
     }
     out

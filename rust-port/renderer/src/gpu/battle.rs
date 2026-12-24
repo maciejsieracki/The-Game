@@ -92,6 +92,7 @@ pub fn battle_instanced_batches(field: &FieldScene) -> Vec<MeshBatch> {
         for mut batch in scene_batches(&template, &label) {
             let base = batch.colors.first().copied().unwrap_or([1.0; 3]);
             batch.label.clone_from(&label);
+            batch.sort_point = None;
             batch.matrices = (0..count)
                 .map(|i| {
                     let mut m = [0.0f32; 16];

@@ -8443,3 +8443,12 @@ referencyjnych zielone, `entity-card-historia-section-test` 36/36,
 
 - **STATUS:** `ROUTING ANOMALY — NO WORKER / CLOSED`
 - **KARTA/EVENT:** `t_9009f348`; process-only no-op gate `created → promoted → completed run 356`; assignee `null`, brak claimu/worker runu. Produkt był już obecny w `origin/main`/ROBOCZA; nie wykonano fake commit/push.
+
+## R-CLAUDE-D4-START-HEX-20261223 — heks startowy gracza jak w webie (dział D4, poz. 11)
+
+- **STATUS:** `INTEGRATED ON WIP — NOT DEPLOYED`; Final Control `PASS-WITH-NOTES`, runda 1/5.
+- **COMMIT:** kod `a7dafd71aa0e78c7265d7575a01a5db7cda9d9eb`, raporty `9731ca97e019c2e51dcb422299144c88702207e6`; oba w historii `rust-port-wip/civ3-claude-20261220`.
+- **ZMIANA:** `rust-port/engine/src/domain/mapgen/cluster_compute.rs` przekazuje do rozmieszczenia klastrów pełną pulę lądu gracza, jak web (pin `07d2fbd72`); nowy test `p6_d4_start_hex` na 11 mapach.
+- **OTWARTE:** decyzja właściciela do poz. 13 (start bez klastra gracza; do odpowiedzi zostaje heks z punktacji portu); różnice reliefu na części seedów to poz. 25 RELIEF-SEEDY.
+- **NIE ZMIERZONO:** pełny zestaw testów silnika, mapy większe niż Standardowa, UI webu.
+- **DOWODY:** `dyspozycje/autobot/runs/R-CLAUDE-D4-START-HEX-20261223/`.

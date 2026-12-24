@@ -1,0 +1,924 @@
+unittests src/lib.rs	battle::dynamics::tests::breach_gate_edges_follow_web_rule	ok
+unittests src/lib.rs	battle::dynamics::tests::parse_int_follows_ecma	ok
+unittests src/lib.rs	battle::dynamics::tests::rout_facing_is_home_edge	ok
+unittests src/lib.rs	battle::field::tests::carve_ignores_writes_past_a_short_grid	ok
+unittests src/lib.rs	battle::field::tests::constants_follow_their_web_formulas	ok
+unittests src/lib.rs	battle::field::tests::tile_jitter_is_in_unit_interval	ok
+unittests src/lib.rs	battle::open::tests::closing_one_of_two_keeps_open	ok
+unittests src/lib.rs	battle::open::tests::double_dispose_does_not_underflow	ok
+unittests src/lib.rs	battle::open::tests::empty_registry_is_closed	ok
+unittests src/lib.rs	battle::orders::tests::next_activation_each_skip_flag_and_bounds	ok
+unittests src/lib.rs	battle::orders::tests::queued_orders_follow_js_set	ok
+unittests src/lib.rs	battle::picking::tests::clamp_battle_tile_bounds	ok
+unittests src/lib.rs	battle::picking::tests::material_groups_and_back_side	ok
+unittests src/lib.rs	battle::picking::tests::plane_pick_iterates_on_relief	ok
+unittests src/lib.rs	battle::picking::tests::queue_only_rule	ok
+unittests src/lib.rs	battle::picking::tests::segment_distance_branches	ok
+unittests src/lib.rs	battle::siege_towers::tests::clones_share_the_first_copy_materials	ok
+unittests src/lib.rs	battle::siege_towers::tests::destroy_and_volley_edges	ok
+unittests src/lib.rs	battle::siege_wall::tests::js_round_matches_ecmascript	ok
+unittests src/lib.rs	battle::siege_wall::tests::map_helpers_follow_js_map_same_value_zero	ok
+unittests src/lib.rs	battle::siege_wall::tests::shade_color_clamps_and_rounds	ok
+unittests src/lib.rs	battle::siege_wall::tests::style_dispatch_follows_the_web_switch	ok
+unittests src/lib.rs	battle::units::tests::constants_follow_their_web_formulas	ok
+unittests src/lib.rs	battle::units::tests::dir_yaw_falls_back_to_east	ok
+unittests src/lib.rs	battle::units::tests::js_min_max_follow_ecmascript	ok
+unittests src/lib.rs	battle::view::tests::constants_equal_web_literals	ok
+unittests src/lib.rs	battle::view::tests::pan_buttons_follow_on_pan_down	ok
+unittests src/lib.rs	cities::overlay::badge_assets::tests::badge_has_medallion_pixels	ok
+unittests src/lib.rs	cities::overlay::badge_assets::tests::civ_icon_follows_the_map_and_default	ok
+unittests src/lib.rs	cities::overlay::badge_assets::tests::normalize_replaces_first_size_attrs_only	ok
+unittests src/lib.rs	cities::overlay::badge_assets::tests::portraits_fall_back_to_earlier_epochs	ok
+unittests src/lib.rs	cities::overlay::okolica::tests::label_heights	ok
+unittests src/lib.rs	cities::overlay::okolica::tests::range_enumeration_order	ok
+unittests src/lib.rs	cities::overlay::okolica::tests::yield_rows_skip_non_positive	ok
+unittests src/lib.rs	cities::overlay::stat_chip::tests::hover_line_rules	ok
+unittests src/lib.rs	cities::overlay::stat_chip::tests::initials_follow_the_web_rules	ok
+unittests src/lib.rs	cities::overlay::stat_chip::tests::layout_of_the_legacy_badge	ok
+unittests src/lib.rs	cities::overlay::stat_chip::tests::portrait_is_ignored_for_a_city_state	ok
+unittests src/lib.rs	cities::overlay::stat_chip::tests::walls_and_tiers	ok
+unittests src/lib.rs	cities::overlay::trace::tests::segments_start_at_clear_rect_and_nothing_leaks_outside_capture	ok
+unittests src/lib.rs	cities::overlay::worker_field::tests::palette_wraps_like_js_modulo	ok
+unittests src/lib.rs	core::jsnum::tests::to_fixed3_matches_node	ok
+unittests src/lib.rs	core::jsnum::tests::to_uint32_matches_ecmascript	ok
+unittests src/lib.rs	geom::js_num::tests::wraps_like_js	ok
+unittests src/lib.rs	gpu::draw::tests::geometry_sphere_is_box_centre_and_max_distance	ok
+unittests src/lib.rs	gpu::draw::tests::instanced_transparent_sorts_by_instance_bounding_sphere	ok
+unittests src/lib.rs	gpu::draw::tests::normal_matrix_is_inverse_transpose	ok
+unittests src/lib.rs	gpu::draw::tests::opaque_first_then_transparent_back_to_front	ok
+unittests src/lib.rs	gpu::draw::tests::sphere_union_matches_three	ok
+unittests src/lib.rs	gpu::draw::tests::sprite_sorts_by_origin_world_geometry_by_bounds_centre	ok
+unittests src/lib.rs	gpu::draw::tests::transparent_mesh_sorts_by_geometry_bounds_centre	ok
+unittests src/lib.rs	gpu::effects::tests::fog_formulas	ok
+unittests src/lib.rs	gpu::effects::tests::light_axis_maps_to_centre	ok
+unittests src/lib.rs	gpu::effects::tests::pcf_soft_limits	ok
+unittests src/lib.rs	gpu::effects::tests::presets_match_web	ok
+unittests src/lib.rs	gpu::effects::tests::roblox_fog_matches_scene_ts_3074	ok
+unittests src/lib.rs	gpu::effects::tests::shadow_extent_rule	ok
+unittests src/lib.rs	gpu::fog_of_war::background_tests::deep_ocean_clear_is_palette_deep_ocean	ok
+unittests src/lib.rs	gpu::fog_of_war::background_tests::scene_fog_follows_the_ocean_backdrop	ok
+unittests src/lib.rs	gpu::quality::tests::antialias_only_on_high_render_quality	ok
+unittests src/lib.rs	gpu::quality::tests::clouds_follow_roblox_lite	ok
+unittests src/lib.rs	gpu::quality::tests::frame_effects_per_preset	ok
+unittests src/lib.rs	gpu::quality::tests::map_size_thresholds_force_roblox_lite	ok
+unittests src/lib.rs	gpu::quality::tests::pixel_ratio_is_min_of_device_and_preset	ok
+unittests src/lib.rs	gpu::quality::tests::presets_follow_resolve_render_preset_of_the_web	ok
+unittests src/lib.rs	gpu::quality::tests::web_ids_and_defaults	ok
+unittests src/lib.rs	gpu::sky::tests::cloud_batches_follow_the_web_counts	ok
+unittests src/lib.rs	gpu::sky::tests::clouds_sit_above_the_map_centre	ok
+unittests src/lib.rs	jsmath::words::tests::scalbn_is_exact_power_of_two_scaling	ok
+unittests src/lib.rs	jsmath::words::tests::words_round_trip	ok
+unittests src/lib.rs	labels::paint::tests::first_text_shadow_is_on_top	ok
+unittests src/lib.rs	labels::paint::tests::kernel_is_normalised_and_symmetric	ok
+unittests src/lib.rs	labels::paint::tests::over_is_source_over	ok
+unittests src/lib.rs	models::cities::model::tests::number_to_string_follows_ecma	ok
+unittests src/lib.rs	models::cities::renderer::tests::owner_color_and_civ_follow_js_remainder	ok
+unittests src/lib.rs	models::cities::renderer::tests::terrain_top_y_matches_inline_formula_bitwise	ok
+unittests src/lib.rs	models::misc::overlay::tests::to_fixed5_matches_node	ok
+unittests src/lib.rs	models::misc::overlay::tests::to_fixed_d3_equals_core_to_fixed3	ok
+unittests src/lib.rs	models::wonders::builders::tests::grey_matches_hand_computation	ok
+unittests src/lib.rs	models::wonders::builders::tests::registry_covers_the_19_ids_and_defaults_the_rest	ok
+unittests src/lib.rs	models::wonders::renderer::tests::default_owner_color_follows_js_remainder	ok
+unittests src/lib.rs	raster::atlas::cache::tests::end_of_turn_alone_keeps_the_key_index_bounded	ok
+unittests src/lib.rs	raster::atlas::keys::tests::badge_key_default_shape	ok
+unittests src/lib.rs	raster::atlas::keys::tests::growth_label_basics	ok
+unittests src/lib.rs	raster::atlas::keys::tests::trim_differs_from_rust_on_feff_and_nel	ok
+unittests src/lib.rs	raster::atlas::mip::tests::level_counts	ok
+unittests src/lib.rs	raster::atlas::mip::tests::rounding	ok
+unittests src/lib.rs	raster::atlas::mip::tests::srgb_roundtrip	ok
+unittests src/lib.rs	raster::atlas::scale::tests::unreachable_badge_is_clamped	ok
+unittests src/lib.rs	raster::atlas::scale::tests::widest_badge_fits	ok
+unittests src/lib.rs	raster::atlas::upload::tests::blend_matches_three_normal_blending	ok
+unittests src/lib.rs	raster::atlas::upload::tests::premultiplied_mode_keeps_raster_bytes	ok
+unittests src/lib.rs	raster::atlas::upload::tests::presets	ok
+unittests src/lib.rs	raster::atlas::upload::tests::unpremultiply_edges	ok
+unittests src/lib.rs	raster::color::tests::forms_used_by_the_web	ok
+unittests src/lib.rs	raster::color::tests::rejects_garbage	ok
+unittests src/lib.rs	raster::image::emoji::tests::cbdt_reader_agrees_with_ttf_parser	ok
+unittests src/lib.rs	raster::image::emoji::tests::selection_is_per_character	ok
+unittests src/lib.rs	raster::image::emoji::tests::subset_has_the_23_code_points_with_png_bitmaps	ok
+unittests src/lib.rs	raster::image::mip::tests::half_averages_with_rounding	ok
+unittests src/lib.rs	raster::image::mip::tests::levels	ok
+unittests src/lib.rs	raster::image::svg::tests::parse_float_prefix	ok
+unittests src/lib.rs	raster::image::svg::tests::prepare_replaces_colour_and_width	ok
+unittests src/lib.rs	raster::image::svg::tests::to_fixed_rounds_ties_up_like_js	ok
+unittests src/lib.rs	raster::metric::tests::identical_images	ok
+unittests src/lib.rs	raster::metric::tests::inverted_structure_has_negative_ssim	ok
+unittests src/lib.rs	raster::metric::tests::known_constant_offset_ssim	ok
+unittests src/lib.rs	raster::metric::tests::known_sparse_difference	ok
+unittests src/lib.rs	raster::metric::tests::premultiply_rounds	ok
+unittests src/lib.rs	raster::metric::tests::transparent_hidden_colour_is_ignored_after_premultiply	ok
+unittests src/lib.rs	raster::path::tests::arc_to_rounded_corner	ok
+unittests src/lib.rs	raster::path::tests::big_circle_subdivides	ok
+unittests src/lib.rs	raster::path::tests::full_circle_is_four_quadrants_open	ok
+unittests src/lib.rs	raster::path::tests::half_arc_ccw_goes_through_top	ok
+unittests src/lib.rs	raster::shadow::tests::kernel_is_normalised_and_symmetric	ok
+unittests src/lib.rs	raster::text::font::tests::invalid_values_are_rejected	ok
+unittests src/lib.rs	raster::text::font::tests::prefix_keywords_and_line_height	ok
+unittests src/lib.rs	raster::text::font::tests::quoted_generic_is_a_family_name	ok
+unittests src/lib.rs	raster::text::font::tests::web_font_strings_parse	ok
+unittests src/lib.rs	raster::text::fonts::tests::all_faces_parse_and_have_latin	ok
+unittests src/lib.rs	raster::text::fonts::tests::web_stacks_map_like_a_browser_without_windows_fonts	ok
+unittests src/lib.rs	raster::text::tests::per_glyph_fallback_switches_face	ok
+unittests src/lib.rs	raster::text::tests::px_scale_is_not_the_css_em	ok
+unittests src/lib.rs	raster::text::tests::round_64_is_26_6	ok
+unittests src/lib.rs	raster::text::tests::whitespace_is_replaced_by_space	ok
+unittests src/lib.rs	rivers::edges::tests::simplify_cuts_u_turns_and_sharp_bends	ok
+unittests src/lib.rs	rivers::edges::tests::straight_run_walks_three_walls_and_bends_two	ok
+unittests src/lib.rs	scene::material::tests::defaults_follow_three	ok
+unittests src/lib.rs	scene::material::tests::hex_round_trip_is_exact_for_every_24_bit_colour	ok
+unittests src/lib.rs	scene::tests::euler_setters_keep_the_quaternion_in_sync	ok
+unittests src/lib.rs	scene::tests::gpu_export_checks_every_field_against_hand_computed_values	ok
+unittests src/lib.rs	scene::tests::gpu_export_of_real_models_keeps_topology_buffers_and_sharing_keys	ok
+unittests src/lib.rs	scene::tests::graft_moves_nodes_and_materials_with_shifted_ids	ok
+unittests src/lib.rs	scene::tests::mesh_root_and_named_build_a_one_node_scene	ok
+unittests src/lib.rs	scene::tests::module_bodies_downcast_through_the_arc_and_compare_by_value	ok
+unittests src/lib.rs	scene::tests::tracked_materials_and_retint_follow_the_unit_factory	ok
+unittests src/lib.rs	scene::tests::user_data_keeps_insertion_order_and_types	ok
+unittests src/lib.rs	scene::tests::world_matrices_compose_parent_first_and_skip_detached_nodes	ok
+unittests src/lib.rs	units::overlay::emblem::tests::keys_follow_the_web_rules	ok
+unittests src/lib.rs	units::overlay::emblem::tests::portrait_is_anchored_at_the_top	ok
+unittests src/lib.rs	units::overlay::stat_plate::tests::canvas_sizes	ok
+unittests src/lib.rs	units::overlay::stat_plate::tests::fractions_and_power_text	ok
+tests/assets_nturns.rs	each_leak_pattern_breaks_the_budget	ok
+tests/assets_nturns.rs	fixed_registry_stays_within_budget_after_10_50_200_turns	ok
+tests/assets_nturns.rs	leak_m3_also_retains_battle_scene_resources	ok
+tests/assets_nturns.rs	new_game_frees_everything_and_restarts_identically	ok
+tests/assets_nturns.rs	rebuild_in_place_1000_cycles_returns_to_initial_state	ok
+tests/assets_nturns.rs	simulation_is_deterministic	ok
+tests/assets_registry.rs	budget_thresholds_are_configurable	ok
+tests/assets_registry.rs	cache_end_of_turn_trims_only_unreferenced_entries	ok
+tests/assets_registry.rs	cache_lru_by_entries_and_bytes	ok
+tests/assets_registry.rs	drop_and_clone_inside_with_are_deferred_not_panicking	ok
+tests/assets_registry.rs	handle_from_another_registry_is_rejected	ok
+tests/assets_registry.rs	live_report_lists_labels	ok
+tests/assets_registry.rs	owned_guards_count_references	ok
+tests/assets_registry.rs	owned_replace_creates_new_before_freeing_old_and_keeps_shared_old	ok
+tests/assets_registry.rs	reference_counting_frees_on_last_release	ok
+tests/assets_registry.rs	registry_replace_creates_new_before_freeing_old	ok
+tests/assets_registry.rs	scope_releases_everything_it_created_on_drop	ok
+tests/assets_registry.rs	stale_handle_is_an_error_not_a_panic	ok
+tests/assets_registry.rs	subscription_dropped_inside_callback_is_removed_after_emit	ok
+tests/assets_registry.rs	subscriptions_unregister_on_drop	ok
+tests/atlas_gpu.rs	descriptors_follow_the_texture_data	ok
+tests/atlas_gpu.rs	formats_and_blend_states	ok
+tests/atlas_gpu.rs	upload_and_read_back_every_level	ignored
+tests/atlas_json.rs	json_reader_round_trips_escapes	ok
+tests/atlas_keys.rs	atlas_json::json_reader_round_trips_escapes	ok
+tests/atlas_keys.rs	city_map_badge_key_matches_web	ok
+tests/atlas_keys.rs	growth_label_matches_web	ok
+tests/atlas_keys.rs	legacy_key_matches_web	ok
+tests/atlas_keys.rs	lod_and_scale_match_web	ok
+tests/atlas_keys.rs	lod_purge_matches_web	ok
+tests/atlas_keys.rs	related_keys_match_web	ok
+tests/atlas_mip.rs	atlas_json::json_reader_round_trips_escapes	ok
+tests/atlas_mip.rs	mip_filter_matches_webgl_generate_mipmap	ok
+tests/atlas_mip.rs	naive_box_filter_is_rejected_on_odd_sizes	ok
+tests/atlas_mip.rs	t7_size_chain_matches_webgl	ok
+tests/atlas_mip.rs	unpremultiply_matches_chromium_upload	ok
+tests/atlas_nturns.rs	atlas_json::json_reader_round_trips_escapes	ok
+tests/atlas_nturns.rs	lod_change_purges_the_old_level_before_the_prune	ok
+tests/atlas_nturns.rs	lru_bound_keeps_shown_textures_alive	ok
+tests/atlas_nturns.rs	lru_eviction_of_a_shown_texture_duplicates_it	ok
+tests/atlas_nturns.rs	n200_turns_texture_count_is_bounded_by_live_badges	ok
+tests/atlas_nturns.rs	nturns_is_deterministic	ok
+tests/atlas_nturns.rs	rebuild_in_place_1000_cycles_returns_to_start	ok
+tests/atlas_nturns.rs	shared_key_is_one_texture_with_refcount	ok
+tests/atlas_nturns.rs	without_prune_the_pin_cache_grows	ok
+tests/battle3d_dynamics.rs	constants_and_easing_equal_web	ok
+tests/battle3d_dynamics.rs	deploy_phase_matches_web	ok
+tests/battle3d_dynamics.rs	dynamics_match_web	ok
+tests/battle3d_dynamics.rs	gate_styles_and_rout_facing_match_web	ok
+tests/battle3d_dynamics.rs	projectiles_match_web	ok
+tests/battle3d_field.rs	apply_camera_matches_web	ok
+tests/battle3d_field.rs	constants_equal_web	ok
+tests/battle3d_field.rs	field_builders_match_web_on_synthetic_grids	ok
+tests/battle3d_field.rs	field_constructor_matches_web	ok
+tests/battle3d_field.rs	helpers_match_web	ok
+tests/battle3d_picking.rs	bars_toggle_matches_web	ok
+tests/battle3d_picking.rs	battle_clicks_and_box_select_match_web	ok
+tests/battle3d_picking.rs	camera_control_matches_web	ok
+tests/battle3d_picking.rs	deploy_picking_and_clicks_match_web	ok
+tests/battle3d_picking.rs	extra_deploy_cases_match_web	ok
+tests/battle3d_picking.rs	extra_siege_cases_match_web	ok
+tests/battle3d_picking.rs	helpers_and_constants_equal_web	ok
+tests/battle3d_picking.rs	siege_picking_matches_web	ok
+tests/battle3d_siege_wall.rs	siege_wall_game_rows_quirk	ok
+tests/battle3d_siege_wall.rs	siege_wall_matches_web	ok
+tests/battle3d_siege_wall.rs	siege_wall_typed_entry_matches_web_ids	ok
+tests/battle3d_units.rs	bars_and_fallback_match_web	ok
+tests/battle3d_units.rs	constants_equal_web	ok
+tests/battle3d_units.rs	fort_militia_siege_tower_constructor_matches_web	ok
+tests/battle3d_units.rs	ghosts_match_web	ok
+tests/battle3d_units.rs	order_arrows_match_web	ok
+tests/battle3d_units.rs	order_preview_matches_web	ok
+tests/battle3d_units.rs	queued_order_visuals_match_web	ok
+tests/battle3d_units.rs	selection_rings_match_web	ok
+tests/battle3d_units.rs	units_constructor_matches_web	ok
+tests/battle_clock_playback.rs	clock_driven_move_matches_web_positions	ok
+tests/battle_clock_playback.rs	clock_follows_web_advance_rules	ok
+tests/battle_playback.rs	error_does_not_stall_animations	ok
+tests/battle_playback.rs	fast_forward_gap_is_closed_by_snapshot	ok
+tests/battle_playback.rs	fq_speed_event_time_follows_the_session_frame	ok
+tests/battle_playback.rs	fq_speed_melee_scene_at_speed_1_4_16	ok
+tests/battle_playback.rs	fq_speed_tower_shot_at_speed_16	ok
+tests/battle_playback.rs	frame_bars_and_snapshot	ok
+tests/battle_playback.rs	hitat_fq_melee_on_frame_grid_is_played_like_nominal	ok
+tests/battle_playback.rs	hitat_fq_pin_frame_time_matches_pin_frame_grid	ok
+tests/battle_playback.rs	hp_bar_follows_the_blow_between_frames	ok
+tests/battle_playback.rs	invalid_steps_are_reported	ok
+tests/battle_playback.rs	killing_counter_calls_follow_pin_order	ok
+tests/battle_playback.rs	landat_tb_tower_shot_on_frame_grid_is_played_like_nominal	ok
+tests/battle_playback.rs	melee_playback_equals_pin_calls_and_web_vectors	ok
+tests/battle_playback.rs	one_batch_keeps_list_order_and_web_positions	ok
+tests/battle_playback.rs	tower_shot_playback_equals_pin_calls	ok
+tests/battle_playback_move_shot.rs	facing_turn_before_step_matches_pin_calls	ok
+tests/battle_playback_move_shot.rs	fq_speed_bridge_set_frame_ms_switches_the_grid_of_later_actions	ok
+tests/battle_playback_move_shot.rs	fq_speed_move_arrives_on_the_session_frame_grid	ok
+tests/battle_playback_move_shot.rs	fq_speed_shot_lands_on_the_session_frame_grid	ok
+tests/battle_playback_move_shot.rs	hitat_fq_shot_on_frame_grid_is_played_like_nominal	ok
+tests/battle_playback_move_shot.rs	move_and_shot_errors_are_reported	ok
+tests/battle_playback_move_shot.rs	move_playback_equals_pin_calls_and_web_vectors	ok
+tests/battle_playback_move_shot.rs	shot_playback_equals_pin_calls_and_web_vectors	ok
+tests/battle_playback_move_shot.rs	shot_through_queue_lands_at_land_at	ok
+tests/battle_playback_move_shot.rs	two_steps_in_one_frame_follow_the_logical_cell	ok
+tests/battle_playback_siege.rs	boulder_and_breaches_equal_pin_calls_and_web_vectors	ok
+tests/battle_playback_siege.rs	breach_mark_control_unit_on_crown_gets_no_hp_bar	ok
+tests/battle_playback_siege.rs	breach_mark_is_limited_to_the_tile_and_its_t0	ok
+tests/battle_playback_siege.rs	breach_mark_needs_the_wall_column	ok
+tests/battle_playback_siege.rs	breach_mark_needs_the_wall_walk	ok
+tests/battle_playback_siege.rs	breach_mark_skips_a_unit_routed_by_action	ok
+tests/battle_playback_siege.rs	breach_mark_skips_a_unit_routed_in_a_frame	ok
+tests/battle_playback_siege.rs	climb_equals_pin_call	ok
+tests/battle_playback_siege.rs	flee_leave_and_shaken_equal_pin_calls_and_web_vectors	ok
+tests/battle_playback_siege.rs	fq_speed_boulder_lands_on_the_session_frame_grid	ok
+tests/battle_playback_siege.rs	landat_tb_boulder_on_frame_grid_is_played_like_nominal	ok
+tests/battle_playback_siege.rs	leave_field_clears_the_breach_mark_within_the_same_t0	ok
+tests/battle_playback_siege.rs	leave_finishes_the_walk_in_flight	ok
+tests/battle_playback_siege.rs	ram_playback_equals_pin_calls_and_web_vectors	ok
+tests/battle_playback_siege.rs	retreat_without_free_cell_keeps_the_model	ok
+tests/battle_playback_siege.rs	siege_errors_are_reported	ok
+tests/battle_playback_siege.rs	tower_destroyed_equals_pin_call	ok
+tests/battle_playback_siege.rs	wall_hit_hp_and_finished_stone	ok
+tests/camera_controller.rs	apply_is_deterministic_and_equals_direct_calls	ok
+tests/camera_controller.rs	drag_dead_zone_then_pan	ok
+tests/camera_controller.rs	focus_at_and_focus_on_hex	ok
+tests/camera_controller.rs	keys_pan_per_frame_scaled_by_dt	ok
+tests/camera_controller.rs	no_map_bounds_clamp_like_web	ok
+tests/camera_controller.rs	options_default_match_web_constructor	ok
+tests/camera_controller.rs	start_state_matches_build_scene	ok
+tests/camera_controller.rs	view_proj_matches_gpu_helper_bit_for_bit	ok
+tests/camera_controller.rs	view_proj_projects_target_to_screen_centre	ok
+tests/camera_controller.rs	wheel_zoom_follows_web_formula_and_clamps	ok
+tests/camera_controller.rs	zoom_does_not_move_target_toward_cursor	ok
+tests/camera_limits_web.rs	max_dist_168x120_follows_web_formula	ok
+tests/camera_limits_web.rs	max_dist_small_map_is_web_floor_320	ok
+tests/camera_limits_web.rs	pan_is_not_clamped_to_map_bounds	ok
+tests/camera_limits_web.rs	wheel_clamps_to_web_limits_both_maps	ok
+tests/camera_web_parity.rs	camera_controller_matches_web_100_percent	ok
+tests/camera_web_parity.rs	drag_and_wheel_do_not_depend_on_dt	ok
+tests/camera_web_parity.rs	fixture_covers_every_branch	ok
+tests/camera_web_parity.rs	frame_at_60_fps_is_exactly_one_web_frame	ok
+tests/camera_web_parity.rs	pan_scales_with_dt_and_long_frames_are_capped	ok
+tests/cities_revolt_r6.rs	revolt_inputs_from_dto_are_unchanged	ok
+tests/cities_revolt_r6.rs	revolt_material_and_texture_match_pin	ok
+tests/cities_revolt_r6.rs	revolt_sprite_exists_only_for_revolt_true	ok
+tests/cities_revolt_r6.rs	revolt_sprite_life_cycle_follows_sync	ok
+tests/cities_revolt_r6.rs	revolt_sprite_position_and_scale_relative_to_hex	ok
+tests/cities_revolt_r6.rs	unit_count_is_carried_and_draws_no_counter	ok
+tests/cities_sync_stat_chips.rs	changed_key_moves_the_badge_to_the_end_like_a_js_map	ok
+tests/cities_sync_stat_chips.rs	city_panel_view_and_hide_stat_chips	ok
+tests/cities_sync_stat_chips.rs	city_without_a_group_is_skipped	ok
+tests/cities_sync_stat_chips.rs	dispose_clears_badges_and_textures	ok
+tests/cities_sync_stat_chips.rs	fog_hides_foreign_badges	ok
+tests/cities_sync_stat_chips.rs	hover_expands_one_badge	ok
+tests/cities_sync_stat_chips.rs	initial_sync_builds_a_badge_per_visible_city_in_city_list_order	ok
+tests/cities_sync_stat_chips.rs	keys_are_city_map_badge_key_of_the_dto_badge	ok
+tests/cities_sync_stat_chips.rs	lod_change_rekeys_badges_and_purges_other_lod_textures	ok
+tests/cities_sync_stat_chips.rs	sprite_follows_make_city_map_badge_sprite	ok
+tests/cities_sync_stat_chips.rs	sync_removes_stale_badges_and_rebuilds_with_the_group	ok
+tests/cities_web_parity.rs	city_map_outlines_match_web	ok
+tests/cities_web_parity.rs	city_models_match_web	ok
+tests/cities_web_parity.rs	city_renderer_matches_web	ok
+tests/cities_web_parity.rs	layout_constants_and_types_match_web	ok
+tests/cities_web_parity.rs	legacy_city_model_matches_web	ok
+tests/cityoverlay_web_parity.rs	chip_helpers_match_the_web	ok
+tests/cityoverlay_web_parity.rs	chip_sprites_match_the_web_bit_for_bit	ok
+tests/cityoverlay_web_parity.rs	chip_textures_match_chromium	ok
+tests/cityoverlay_web_parity.rs	chromium_tree_differences_are_last_bit_noise	ok
+tests/cityoverlay_web_parity.rs	constants_match_the_web	ok
+tests/cityoverlay_web_parity.rs	draw_traces_match_chromium	ok
+tests/cityoverlay_web_parity.rs	fixtures_match_manifest_sha256	ok
+tests/cityoverlay_web_parity.rs	hover_row_text_matches_chromium	ok
+tests/cityoverlay_web_parity.rs	inputs_equal_the_rr_t8c_pin_inputs	ok
+tests/cityoverlay_web_parity.rs	local_limits_are_tight	ok
+tests/cityoverlay_web_parity.rs	mean_abs_exceptions_are_needed	ok
+tests/cityoverlay_web_parity.rs	okolica_textures_match_chromium	ok
+tests/cityoverlay_web_parity.rs	okolica_trees_match_the_web_bit_for_bit	ok
+tests/cityoverlay_web_parity.rs	rendering_twice_is_identical	ok
+tests/cityoverlay_web_parity.rs	sha256_matches_standard_vectors	ok
+tests/cityoverlay_web_parity.rs	textures_match_golden_hashes	ok
+tests/cityoverlay_web_parity.rs	worker_textures_match_chromium	ok
+tests/cityoverlay_web_parity.rs	worker_trees_match_the_web_bit_for_bit	ok
+tests/core_web_parity.rs	bronze_city_types_match_web	ok
+tests/core_web_parity.rs	fog_dim_matches_web	ok
+tests/core_web_parity.rs	hex_shape_matches_web	ok
+tests/core_web_parity.rs	hexutil_matches_web	ok
+tests/core_web_parity.rs	index_identical_vertices_matches_web	ok
+tests/core_web_parity.rs	map_style_matches_web	ok
+tests/core_web_parity.rs	merge_decor_matches_web	ok
+tests/core_web_parity.rs	vitals_match_web	ok
+tests/core_web_parity.rs	zoom_lod_matches_web	ok
+tests/cpu_sanity.rs	gpu_feature_readback_matches_build_configuration	ok
+tests/decor_desert_placement.rs	desert_batches_match_group_world_vertices	ok
+tests/decor_desert_placement.rs	desert_placement_matches_web_vectors	ok
+tests/decor_desert_placement.rs	hidden_and_fogged_overlays_are_not_drawn	ok
+tests/decor_desert_placement.rs	scene_lcg_matches_web_formula	ok
+tests/decor_hide_hex.rs	hidden_hex_has_no_solid_neighbours_unchanged	ok
+tests/decor_hide_hex.rs	pick_from_render_layers_matches_web_pick_with_hidden_solids	ok
+tests/decor_hide_hex.rs	rebuild_only_on_change_and_restore	ok
+tests/decor_placement_scene.rs	city_and_wonder_hexes_hide_their_clump	ok
+tests/decor_placement_scene.rs	climate_rows_of_the_fixture	ok
+tests/decor_placement_scene.rs	fog_dims_explored_and_hides_unexplored	ok
+tests/decor_placement_scene.rs	hex_state_length_mismatch_is_an_error	ok
+tests/decor_placement_scene.rs	hide_decor_moves_hex_out_of_the_unit_set_for_good	ok
+tests/decor_placement_scene.rs	instance_count_and_kind_per_hex	ok
+tests/decor_placement_scene.rs	instance_order_is_dto_order_per_layer	ok
+tests/decor_placement_scene.rs	units_hide_the_forest_under_them	ok
+tests/decor_placement_scene.rs	variant_and_matrix_follow_the_pin_formula	ok
+tests/decor_web_parity.rs	bounding_box_keeps_web_sign_of_zero	ok
+tests/decor_web_parity.rs	builders_are_bit_identical_to_web	ok
+tests/decor_web_parity.rs	coast_builders_are_bit_identical_to_web	ok
+tests/decor_web_parity.rs	decor_reuses_core_instead_of_copies	ok
+tests/decor_web_parity.rs	decor_uses_jsmath_not_platform_libm	ok
+tests/decor_web_parity.rs	fixtures_match_sha256sums	ok
+tests/decor_web_parity.rs	float_guard_scanner_catches_every_spelling	ok
+tests/decor_web_parity.rs	hex_hash_functions_match_web	ok
+tests/decor_web_parity.rs	relief_surface_height_matches_web	ok
+tests/decor_web_parity.rs	river_lod_matches_web	ok
+tests/decor_web_parity.rs	sha256_matches_fips_180_test_vectors	ok
+tests/decor_web_parity.rs	shared_geometries_are_bit_identical_to_web	ok
+tests/geom_three_parity.rs	index_buffer_covers_non_indexed_meshes	ok
+tests/geom_three_parity.rs	merge_rejects_mixed_indexing	ok
+tests/geom_three_parity.rs	parity_box	ok
+tests/geom_three_parity.rs	parity_circle	ok
+tests/geom_three_parity.rs	parity_cone	ok
+tests/geom_three_parity.rs	parity_curve	ok
+tests/geom_three_parity.rs	parity_cylinder	ok
+tests/geom_three_parity.rs	parity_extrude	ok
+tests/geom_three_parity.rs	parity_ops	ok
+tests/geom_three_parity.rs	parity_plane	ok
+tests/geom_three_parity.rs	parity_polyhedron	ok
+tests/geom_three_parity.rs	parity_ring	ok
+tests/geom_three_parity.rs	parity_shape	ok
+tests/geom_three_parity.rs	parity_sphere	ok
+tests/geom_three_parity.rs	parity_torus	ok
+tests/geom_three_parity.rs	parity_tube	ok
+tests/geom_three_parity.rs	trs_matches_manual_composition	ok
+tests/gpu_antialias.rs	antialias_fallback_without_adapter_support	ok
+tests/gpu_antialias.rs	antialias_off_by_default_hard_edges	ok
+tests/gpu_antialias.rs	antialias_on_blends_edges_keeps_interior	ok
+tests/gpu_battle.rs	battle_batch_labels_carry_node_shadow_flags	ok
+tests/gpu_battle.rs	battle_camera_frame_renders_units_where_projected	ok
+tests/gpu_battle.rs	battle_camera_view_matrices_follow_the_target_aspect	ok
+tests/gpu_battle.rs	battle_shadow_is_the_web_sun_shadow	ok
+tests/gpu_battle.rs	field_and_deployment_render_where_projected	ok
+tests/gpu_battle.rs	instanced_batches_follow_the_field_tables	ok
+tests/gpu_battle.rs	texture_path_matches_the_readback_frame	ok
+tests/gpu_battle_lights.rs	battle_effects_enable_aces_with_web_exposure	ok
+tests/gpu_battle_lights.rs	battle_lights_match_the_web_battle_scene	ok
+tests/gpu_battle_lights.rs	gpu::battle_frame_uses_battle_lights_and_aces	ok
+tests/gpu_battle_lights.rs	gpu::lambert_ground_under_battle_lights_matches_cpu_aces	ok
+tests/gpu_decor.rs	decoration_colours_match_cpu_reference	ok
+tests/gpu_decor.rs	every_decoration_is_visible_and_deterministic	ok
+tests/gpu_decor.rs	fog_brightness_scales_instance_colours	ok
+tests/gpu_decor.rs	instancing_matches_cpu_placement	ok
+tests/gpu_decor.rs	map_objects_export_all_groups	ok
+tests/gpu_decor.rs	reference::reference_closed_forms	ok
+tests/gpu_fog_of_war.rs	fog_of_war_all_explored_shows_ocean_backdrop	ok
+tests/gpu_fog_of_war.rs	fog_of_war_three_states_offscreen	ok
+tests/gpu_frame_cache.rs	cached_frames_equal_uncached_and_reuse_buffers	ok
+tests/gpu_materials.rs	colour_map_is_sampled_like_three	ok
+tests/gpu_materials.rs	materials_render_deterministically	ok
+tests/gpu_materials.rs	polygon_offset_resolves_coplanar_quads	ok
+tests/gpu_materials.rs	reference::reference_closed_forms	ok
+tests/gpu_materials.rs	shading_models_match_three_reference	ok
+tests/gpu_offscreen.rs	offscreen_camera_uniform_moves_the_quad_out_of_view	ok
+tests/gpu_offscreen.rs	offscreen_ground_quad_center_and_background_corners	ok
+tests/gpu_offscreen.rs	offscreen_rejects_zero_size	ok
+tests/gpu_pick.rs	pick_classes_and_cpu_consistency	ok
+tests/gpu_pick.rs	picked_pixels_match_the_gpu_frame	ok
+tests/gpu_probe.rs	gpu_probe_adapter_or_explicit_skip	ok
+tests/gpu_reference.rs	reference_closed_forms	ok
+tests/gpu_render_target.rs	invalid_size_is_rejected_without_a_texture	ok
+tests/gpu_render_target.rs	target_texture_equals_the_readback_frame	ok
+tests/gpu_rivers.rs	fog_of_war_drops_hidden_river_quads	ok
+tests/gpu_rivers.rs	offscreen_frame_draws_the_rivers	ok
+tests/gpu_rivers.rs	river_batches_carry_the_web_materials	ok
+tests/gpu_rivers.rs	session_objects_apply_zoom_rivers_and_reveal_keys	ok
+tests/gpu_session_map.rs	session_map_168x120_renders_offscreen	ok
+tests/gpu_session_map_cpu.rs	chunks_follow_web_c3_slices	ok
+tests/gpu_session_map_cpu.rs	compact_decodes_to_the_full_dto_terrain_data	ok
+tests/gpu_session_map_cpu.rs	defective_compact_payloads_are_rejected	ok
+tests/gpu_session_map_cpu.rs	terrain_type_matches_dto_on_selected_hexes	ok
+tests/gpu_session_objects.rs	draw_list_follows_fog	ok
+tests/gpu_session_objects.rs	session_objects_fog_offscreen	ok
+tests/gpu_session_objects_cpu.rs	bad_hex_state_length_is_rejected	ok
+tests/gpu_session_objects_cpu.rs	decor_hidden_on_city_and_wonder_hexes	ok
+tests/gpu_session_objects_cpu.rs	fog_hides_objects_like_web	ok
+tests/gpu_session_objects_cpu.rs	fog_off_shows_everything	ok
+tests/gpu_session_objects_cpu.rs	sync_is_idempotent	ok
+tests/gpu_session_objects_cpu.rs	visible_units_filter_matches_pin	ok
+tests/gpu_session_shadow_cache.rs	session_shadow_pass_cached_across_frames	ok
+tests/gpu_shadow_cache_presets.rs	preset_path_shadow_map_cached	ok
+tests/gpu_shadow_cache_presets.rs	session_path_quality_switch	ok
+tests/gpu_shadow_flags.rs	flag_table_matches_web_pin	ok
+tests/gpu_shadow_flags.rs	non_caster_leaves_shadow_map_untouched	ok
+tests/gpu_shadow_flags.rs	shadow_map_redrawn_only_on_scene_change	ok
+tests/gpu_shadows.rs	quality_without_shadows_like_web	ok
+tests/gpu_shadows.rs	scene_fog_matches_three_formula	ok
+tests/gpu_shadows.rs	shadow_and_fog_frame_is_deterministic	ok
+tests/gpu_shadows.rs	sun_shadow_matches_cpu_pcf_soft	ok
+tests/gpu_sprites.rs	plates::hp_band_and_length_cpu_reference	ok
+tests/gpu_sprites.rs	plates::hp_bar_colour_and_length_on_gpu	ok
+tests/gpu_sprites.rs	plates::plate_with_background_is_deterministic	ok
+tests/gpu_sprites.rs	route_turn_label_canvas_and_sprites	ok
+tests/gpu_sprites.rs	sprite_faces_the_camera	ok
+tests/gpu_sprites.rs	sprite_screen_size_matches_three	ok
+tests/gpu_sprites.rs	sprites_are_deterministic	ok
+tests/gpu_sprites.rs	text_label_pixels_inside_sprite_rect	ok
+tests/gpu_terrain.rs	fixture_scene_has_every_terrain_and_coast	ok
+tests/gpu_terrain.rs	library_lights_match_reference	ok
+tests/gpu_terrain.rs	lighting_shades_faces_differently	ok
+tests/gpu_terrain.rs	mountains_and_hills_are_visible	ok
+tests/gpu_terrain.rs	terrain_frame_has_no_background_inside_land	ok
+tests/gpu_terrain.rs	terrain_frame_hex_colours_match	ok
+tests/gpu_terrain.rs	terrain_frame_is_deterministic	ok
+tests/gpu_unit_overlays.rs	highlight_ring_and_route_become_blended_unlit_draws	ok
+tests/gpu_unit_overlays.rs	no_overlay_no_batch	ok
+tests/gpu_units.rs	city_outlines_drawn_as_line_loops	ok
+tests/gpu_units.rs	city_shadow_flags_per_mesh_as_web	ok
+tests/gpu_units.rs	depth_orders_objects	ok
+tests/gpu_units.rs	objects_render_deterministically	ok
+tests/gpu_units.rs	reference::reference_closed_forms	ok
+tests/gpu_units.rs	units_and_cities_drawn_in_owner_colours	ok
+tests/gpu_web_compare.rs	web_compare_scene_exports_rust_frame_and_map	ok
+tests/gpu_wonders.rs	batches_match_cpu_export	ok
+tests/gpu_wonders.rs	every_wonder_is_visible_and_deterministic	ok
+tests/gpu_wonders.rs	reference::reference_closed_forms	ok
+tests/gpu_wonders.rs	wonder_colours_match_cpu_reference	ok
+tests/image_assets.rs	emoji_assets_match_manifest_sha256	ok
+tests/image_assets.rs	fixtures_match_manifest_sha256	ok
+tests/image_assets.rs	inputs_are_the_pin_bytes	ok
+tests/image_assets.rs	sha256_matches_standard_vectors	ok
+tests/image_metrics.rs	emoji_baselines_match_chromium	ok
+tests/image_metrics.rs	emoji_widths_match_chromium_bit_for_bit	ok
+tests/image_metrics.rs	prepare_svg_for_canvas_matches_the_web_function	ok
+tests/image_scenes.rs	rendering_twice_is_identical	ok
+tests/image_scenes.rs	scenes_match_chromium	ok
+tests/image_scenes.rs	scenes_match_golden_hashes	ok
+tests/improvements_sync_g5.rs	every_alias_has_vectors	ok
+tests/improvements_sync_g5.rs	fallback_layers_feed_the_improvement_group	ok
+tests/improvements_sync_g5.rs	fallback_only_without_ulepszenia	ok
+tests/improvements_sync_g5.rs	improvement_key_is_not_read	ok
+tests/improvements_sync_g5.rs	improvement_keys_for_hex_matches_pin	ok
+tests/improvements_sync_g5.rs	improvement_table_keys_match_pin_json	ok
+tests/improvements_sync_g5.rs	legacy_key_aliases_match_pin_table	ok
+tests/improvements_sync_g5.rs	merged_improvement_layers_match_pin	ok
+tests/improvements_sync_g5.rs	normalize_improvement_key_matches_pin	ok
+tests/improvements_sync_g5.rs	prototype_keys_match_node	ok
+tests/improvements_sync_g5.rs	ulepszenie_web_matches_dto_names	ok
+tests/improvements_sync_r4.rs	deposit_marker_placement	ok
+tests/improvements_sync_r4.rs	from_dto_pairs_hexes_and_rejects_length_mismatch	ok
+tests/improvements_sync_r4.rs	improvement_mesh_uses_dto_road_mask_and_pin_placement	ok
+tests/improvements_sync_r4.rs	later_snapshot_removes_stale_groups	ok
+tests/improvements_sync_r4.rs	merged_layers_follow_pin	ok
+tests/improvements_sync_r4.rs	no_camp_groups_without_dto_field	ok
+tests/improvements_sync_r4.rs	overlay_and_improvement_fog	ok
+tests/improvements_sync_r4.rs	relief_sampler_needs_external_predicate	ok
+tests/improvements_sync_r4.rs	resource_overlay_gates	ok
+tests/improvements_sync_r4.rs	snapshot_orders_match_pin_call_order	ok
+tests/improvements_sync_r4.rs	terraces_and_livestock_layers	ok
+tests/improvements_sync_r4.rs	villages_follow_dto_and_fog	ok
+tests/improvements_web_parity.rs	data_tables_match_web	ok
+tests/improvements_web_parity.rs	models_are_bit_identical_to_web	ok
+tests/improvements_web_parity.rs	prototype_keys_documented_deviation	ok
+tests/jsmath_v8_parity.rs	acos_matches_v8	ok
+tests/jsmath_v8_parity.rs	asin_matches_v8	ok
+tests/jsmath_v8_parity.rs	atan2_matches_v8	ok
+tests/jsmath_v8_parity.rs	atan_matches_v8	ok
+tests/jsmath_v8_parity.rs	compatibility_paths_are_the_same_functions	ok
+tests/jsmath_v8_parity.rs	cos_matches_v8	ok
+tests/jsmath_v8_parity.rs	exp_matches_v8	ok
+tests/jsmath_v8_parity.rs	hypot_matches_v8	ok
+tests/jsmath_v8_parity.rs	hypot_three_arguments_matches_v8	ok
+tests/jsmath_v8_parity.rs	log_matches_v8	ok
+tests/jsmath_v8_parity.rs	pow_matches_v8	ok
+tests/jsmath_v8_parity.rs	sin_matches_v8	ok
+tests/jsmath_v8_parity.rs	tan_matches_v8	ok
+tests/jsmath_v8_parity.rs	whole_domain_without_platform_fallback	ok
+tests/jsmath_wiring.rs	geom_rotation_and_euler_use_v8_trig	ok
+tests/jsmath_wiring.rs	no_platform_transcendentals_anywhere_in_src	ok
+tests/jsmath_wiring.rs	pick_hex_prism_vertices_use_v8_trig	ok
+tests/jsmath_wiring.rs	pick_quat_from_euler_xyz_uses_v8_trig	ok
+tests/jsmath_wiring.rs	scanner_catches_known_bypass_forms	ok
+tests/jsmath_wiring.rs	terrain_rotation_uses_v8_trig	ok
+tests/jsnum_to_fixed_v8.rs	to_fixed_entry_points_are_one_function	ok
+tests/jsnum_to_fixed_v8.rs	to_fixed_matches_v8	ok
+tests/jsnum_to_fixed_v8.rs	to_fixed_rejects_digits_above_100	ok
+tests/labels_anchors.rs	anchor_heights_match_the_web	ok
+tests/labels_anchors.rs	anchored_rects_match_chromium	ok
+tests/labels_anchors.rs	constants_are_the_webs	ok
+tests/labels_anchors.rs	fixtures_match_manifest_sha256	ok
+tests/labels_anchors.rs	float_label_frames_match_tick_float_labels	ok
+tests/labels_anchors.rs	js_round_is_math_round	ok
+tests/labels_anchors.rs	projections_match_the_web_bit_for_bit	ok
+tests/labels_anchors.rs	sha256_matches_standard_vectors	ok
+tests/labels_layout.rs	layout_matches_chromium_bit_for_bit	ok
+tests/labels_layout.rs	layout_sweep_matches_chromium_bit_for_bit	ok
+tests/labels_layout.rs	line_height_rules	ok
+tests/labels_layout.rs	r4_icons_table	ok
+tests/labels_layout.rs	reason_wraps_like_chromium	ok
+tests/labels_layout.rs	small_is_parent_over_1_2_in_f32	ok
+tests/labels_layout.rs	texture_sizes_match_the_generator	ok
+tests/labels_scenes.rs	float_frames_fade_like_css	ok
+tests/labels_scenes.rs	rendering_twice_is_identical	ok
+tests/labels_scenes.rs	scenes_match_chromium	ok
+tests/labels_scenes.rs	scenes_match_golden_hashes	ok
+tests/map_units_move_anim.rs	constants_match_web	ok
+tests/map_units_move_anim.rs	glide_matches_web_vectors	ok
+tests/map_units_move_anim.rs	single_hex_move_ends_after_one_segment	ok
+tests/map_units_move_anim.rs	waypoints_are_token_placements	ok
+tests/map_units_move_anim.rs	whole_stack_moves_with_unit_once_each	ok
+tests/map_units_tokens.rs	deferred_dim_is_a_threshold_and_is_restored	ok
+tests/map_units_tokens.rs	dispose_releases_tokens_bands_highlight_and_route	ok
+tests/map_units_tokens.rs	force_visible_unit_is_shown_despite_the_stack	ok
+tests/map_units_tokens.rs	general_band_outline_has_18_edges	ok
+tests/map_units_tokens.rs	general_band_width_follows_the_camera	ok
+tests/map_units_tokens.rs	general_has_the_seven_hex_band	ok
+tests/map_units_tokens.rs	highlight_set_replace_and_clear	ok
+tests/map_units_tokens.rs	one_token_per_unit_of_the_stack_and_only_the_representative_visible	ok
+tests/map_units_tokens.rs	owner_ring_and_war_ring	ok
+tests/map_units_tokens.rs	path_route_tube_dots_and_destination	ok
+tests/map_units_tokens.rs	path_route_turn_labels	ok
+tests/map_units_tokens.rs	pick_models_come_from_visible_tokens	ok
+tests/map_units_tokens.rs	placement_relief_and_city_style	ok
+tests/map_units_tokens.rs	plate_and_badges_take_stack_vitals_or_unit_values	ok
+tests/map_units_tokens.rs	removal_and_rebuild_follow_the_web_map_order	ok
+tests/map_units_tokens.rs	selection_ring_in_owner_colour	ok
+tests/map_units_tokens.rs	suffering_icons_single_and_paired	ok
+tests/misc_web_parity.rs	models_match_web	ok
+tests/misc_web_parity.rs	quadratic_bezier_matches_three	ok
+tests/misc_web_parity.rs	range_overlay_matches_web	ok
+tests/misc_web_parity.rs	range_overlay_real_relief_matches_web	ok
+tests/misc_web_parity.rs	relief_sampler_matches_web	ok
+tests/misc_web_parity.rs	siege_marker_matches_web	ok
+tests/misc_web_parity.rs	siege_sync_matches_web	ok
+tests/misc_web_parity.rs	territory_border_matches_web	ok
+tests/misc_web_parity.rs	territory_loops_match_web	ok
+tests/misc_web_parity.rs	to_fixed_on_hex_corners_is_sign_stable	ok
+tests/misc_web_parity.rs	trade_routes_match_web	ok
+tests/overlay_web_parity.rs	badge_labels_match_the_web	ok
+tests/overlay_web_parity.rs	chromium_tree_differences_are_only_last_bit_noise	ok
+tests/overlay_web_parity.rs	constants_match_the_web_bit_for_bit	ok
+tests/overlay_web_parity.rs	emblem_keys_match_the_web	ok
+tests/overlay_web_parity.rs	fixtures_match_manifest_sha256	ok
+tests/overlay_web_parity.rs	inputs_equal_the_rr_t8c_pin_inputs	ok
+tests/overlay_web_parity.rs	rendering_twice_is_identical	ok
+tests/overlay_web_parity.rs	sha256_matches_standard_vectors	ok
+tests/overlay_web_parity.rs	textures_match_chromium	ok
+tests/overlay_web_parity.rs	textures_match_golden_hashes	ok
+tests/overlay_web_parity.rs	trees_match_the_web_bit_for_bit	ok
+tests/overlays_units_q6.rs	q6_apply_matches_pin_calls_on_the_unit_renderer	ok
+tests/overlays_units_q6.rs	q6_build_highlight_four_kinds	ok
+tests/overlays_units_q6.rs	q6_empty_unit_fields_clear_the_previous_snapshot	ok
+tests/overlays_units_q6.rs	q6_overlay_layers_carry_reachable_selection_and_route	ok
+tests/overlays_units_q6.rs	q6_siege_map_panel_clears_reachable_only	ok
+tests/overlays_units_q6.rs	q6_sync_units_matches_direct_sync	ok
+tests/overlays_units_q6.rs	t5b_build_writer_shows_the_build_layer	ok
+tests/overlays_units_q6.rs	t5b_default_priority_is_q6_2	ok
+tests/overlays_units_q6.rs	t5b_reachable_writer_shows_the_range	ok
+tests/overlays_units_q6.rs	t5b_reachable_writer_with_siege_map_panel_clears	ok
+tests/overlays_units_q6.rs	t5b_ring_and_route_do_not_depend_on_the_writer	ok
+tests/overlays_units_q6.rs	t5b_web_scenario_on_hand_dtos	ok
+tests/overlays_units_q6.rs	t5c_cleared_writer_is_no_discs_and_keeps_ring_and_route	ok
+tests/overlays_units_q6.rs	t5c_reachable_writer_with_empty_range_is_no_discs	ok
+tests/overlays_units_q6.rs	t5c_web_scenario_on_hand_dtos	ok
+tests/pick_golden.rs	camera_matrices_and_rays_are_bitwise_three	ok
+tests/pick_golden.rs	client_rect_to_ndc_matches_web	ok
+tests/pick_golden.rs	golden_picks_match_web_100_percent	ok
+tests/pick_golden.rs	js_round_matches_math_round	ok
+tests/pick_golden.rs	prism_geometry_is_bitwise_three_cylinder	ok
+tests/pick_golden.rs	terrain_scene_instances_are_bitwise_web	ok
+tests/pick_golden.rs	world_to_axial_both_variants_match_web	ok
+tests/pick_terrain_accel.rs	grid_pick_equals_web_pick_on_168x120	ok
+tests/pick_terrain_accel.rs	hidden_solid_mesh_is_not_picked	ok
+tests/pick_terrain_accel.rs	pick_timing_168x120	ignored
+tests/pick_terrain_accel.rs	slope_cases_table	ok
+tests/raster_api_closed.rs	all_28_shape_members_of_p4_25_are_covered	ok
+tests/raster_api_closed.rs	canvas_api_is_exactly_the_web_subset	ok
+tests/raster_api_closed.rs	unused_canvas_members_are_not_implemented	ok
+tests/raster_color.rs	acceptance_matches_chromium_except_documented_scope	ok
+tests/raster_color.rs	every_web_colour_is_accepted	ok
+tests/raster_color.rs	filled_pixel_matches_chromium_within_one_step	ok
+tests/raster_color.rs	invalid_assignment_keeps_previous_value	ok
+tests/raster_color.rs	opaque_colours_are_bit_exact	ok
+tests/raster_scenes.rs	manifest_hashes_are_listed_for_every_reference	ok
+tests/raster_scenes.rs	rendering_twice_is_identical	ok
+tests/raster_scenes.rs	scenes_match_chromium	ok
+tests/raster_scenes.rs	scenes_match_golden_hashes	ok
+tests/raster_unit.rs	antialiased_vertical_edge_has_known_coverage	ok
+tests/raster_unit.rs	arc_to_corner_matches_quarter_circle	ok
+tests/raster_unit.rs	begin_path_clears_the_path	ok
+tests/raster_unit.rs	circle_area_matches_pi_r_squared	ok
+tests/raster_unit.rs	clear_rect_respects_clip	ok
+tests/raster_unit.rs	clip_limits_drawing_and_restore_removes_it	ok
+tests/raster_unit.rs	color_stop_errors	ok
+tests/raster_unit.rs	default_fill_style_is_opaque_black	ok
+tests/raster_unit.rs	degenerate_gradients_paint_nothing	ok
+tests/raster_unit.rs	draw_image_copies_and_scales	ok
+tests/raster_unit.rs	empty_clip_path_clips_everything	ok
+tests/raster_unit.rs	equal_offset_stops_keep_insertion_order	ok
+tests/raster_unit.rs	gradient_follows_the_ctm_at_paint_time	ok
+tests/raster_unit.rs	integer_fill_rect_is_exact	ok
+tests/raster_unit.rs	line_joins_differ_only_at_the_outer_corner	ok
+tests/raster_unit.rs	line_to_without_subpath_acts_as_move_to	ok
+tests/raster_unit.rs	line_width_is_ignored_when_not_positive	ok
+tests/raster_unit.rs	miter_limit_ten_bevels_sharp_angles	ok
+tests/raster_unit.rs	miter_limit_ten_keeps_a_20_degree_miter	ok
+tests/raster_unit.rs	negative_radii_are_errors	ok
+tests/raster_unit.rs	non_finite_arguments_are_ignored	ok
+tests/raster_unit.rs	path_survives_fill_and_overlapping_fills_accumulate	ok
+tests/raster_unit.rs	quadratic_curve_without_subpath_starts_at_control_point	ok
+tests/raster_unit.rs	round_rect_radius_is_clamped_to_half_side	ok
+tests/raster_unit.rs	save_restore_restores_style_and_transform	ok
+tests/raster_unit.rs	shadow_blur_spreads_and_conserves_mass	ok
+tests/raster_unit.rs	shadow_is_drawn_below_and_offset	ok
+tests/raster_unit.rs	straight_output_unpremultiplies	ok
+tests/raster_unit.rs	stroke_rect_one_pixel_on_half_pixels	ok
+tests/raster_unit.rs	translate_rotate_and_set_transform	ok
+tests/raster_unit.rs	vertical_gradient_hits_control_points	ok
+tests/raster_unit.rs	zero_size_canvas_is_an_error	ok
+tests/repin3d_a1.rs	activation_queue_matches_web	ok
+tests/repin3d_a1.rs	issue_and_cancel_attack_move_match_web	ok
+tests/repin3d_a1.rs	kill_guard_removed_alone_is_a_no_op	ok
+tests/repin3d_a1.rs	killed_units_are_removed_at_once_like_web	ok
+tests/repin3d_a1.rs	queued_attack_move_arrows_match_web	ok
+tests/repin3d_a1.rs	wall_breach_removes_defender_catapult_like_web	ok
+tests/repin3d_a2.rs	palisade_sweep_matches_web	ok
+tests/repin3d_a2.rs	placed_wall_and_towers_match_web	ok
+tests/repin3d_a2.rs	wall_tower_models_match_web	ok
+tests/repin3d_a2.rs	walls_every_civ_and_kind_match_web	ok
+tests/repin3d_a3.rs	tower_volley_shot_and_flight_match_web	ok
+tests/repin3d_a3.rs	wall_and_palisade_breach_with_towers_match_web	ok
+tests/repin3d_a3.rs	wall_and_palisade_gate_breach_match_web	ok
+tests/repin3d_a5.rs	fort_picking_matches_web	ok
+tests/repin3d_b1.rs	constants_match_the_web_bit_for_bit	ok
+tests/repin3d_b1.rs	deposit_display_scale_matches_the_web	ok
+tests/repin3d_b1.rs	filter_build_highlight_hexes_matches_the_web	ok
+tests/repin3d_b1.rs	js_num_matches_the_web_template_literal	ok
+tests/repin3d_b2.rs	commander_star_matches_the_web_bit_for_bit	ok
+tests/repin3d_b2.rs	commander_star_update_edges	ok
+tests/repin3d_b2.rs	emblem_keys_with_ring_hex_match_the_web	ok
+tests/repin3d_b2.rs	normalize_ring_hex_edges	ok
+tests/repin3d_b2.rs	plate_owner_icon_matches_the_web	ok
+tests/repin3d_b2.rs	plate_owner_icon_size_is_the_web_constant	ok
+tests/repin3d_b2.rs	ring_colour_reaches_the_pixels	ok
+tests/repin3d_b2.rs	ring_textures_match_chromium	ok
+tests/repin3d_b4.rs	builders_alone_carry_no_registry	ok
+tests/repin3d_b4.rs	registry_edge_cases	ok
+tests/repin3d_b4.rs	settlement_models_carry_the_web_resource_registry	ok
+tests/reveal_l12.rs	empty_river_keys_stay_distinct_from_none	ok
+tests/reveal_l12.rs	fog_off_drops_the_river_keys	ok
+tests/reveal_l12.rs	reveal_dto_json_is_strict_camel_case	ok
+tests/reveal_l12.rs	reveal_matches_pinned_web_vectors	ok
+tests/reveal_l12.rs	reveal_requires_every_non_sea_hex_explored	ok
+tests/reveal_l12.rs	reveal_without_active_fog_is_rejected	ok
+tests/reveal_l12.rs	river_key_outside_the_map_is_rejected	ok
+tests/revolt_wiring_r6.rs	sprite_reattached_when_group_rebuilt	ok
+tests/revolt_wiring_r6.rs	sprite_removed_when_city_leaves_list	ok
+tests/revolt_wiring_r6.rs	sprite_removed_when_revolt_ends	ok
+tests/revolt_wiring_r6.rs	sync_revolt_before_sync_makes_no_sprite	ok
+tests/revolt_wiring_r6.rs	sync_revolt_matches_direct_revolt_sync	ok
+tests/revolt_wiring_r6.rs	sync_then_sync_revolt_creates_sprite_for_revolt_city	ok
+tests/revolt_wiring_r6.rs	sync_with_revolt_matches_two_step_order	ok
+tests/rivers_web_parity.rs	colours_and_constants_match_web	ok
+tests/rivers_web_parity.rs	delta_hexes_match_web	ok
+tests/rivers_web_parity.rs	fixture_record_counts	ok
+tests/rivers_web_parity.rs	point_walk_matches_web	ok
+tests/rivers_web_parity.rs	render_paths_must_be_one_to_one_with_rivers	ok
+tests/rivers_web_parity.rs	ribbon_geometry_matches_web	ok
+tests/rivers_web_parity.rs	scenarios_match_web_bit_for_bit	ok
+tests/rivers_web_parity.rs	straight_river_segments_and_point_order	ok
+tests/session_rivers_cpu.rs	render_paths_not_parallel_to_rivers_are_rejected	ok
+tests/session_rivers_cpu.rs	river_map_builds_land_ribbons_mouths_and_deltas	ok
+tests/session_rivers_cpu.rs	session_objects_carry_the_river_ribbons	ok
+tests/session_rivers_cpu.rs	stage_zero_draws_no_river	ok
+tests/terrain_web_parity.rs	color_math_matches_three	ok
+tests/terrain_web_parity.rs	fog_hides_unknown_and_dims_explored	ok
+tests/terrain_web_parity.rs	js_pow_special_cases_follow_v8	ok
+tests/terrain_web_parity.rs	terrain_build_matches_web	ok
+tests/terrain_web_parity.rs	terrain_fog_matches_web	ok
+tests/territory_ranges_f2.rs	adapter_rejects_wrong_borders	ok
+tests/territory_ranges_f2.rs	border_group_from_ranges	ok
+tests/territory_ranges_f2.rs	borders_match_pin	ok
+tests/territory_ranges_f2.rs	by_owner_matches_pin	ok
+tests/territory_ranges_f2.rs	constants_match_pin	ok
+tests/territory_ranges_f2.rs	dto_json_round_trip	ok
+tests/territory_ranges_f2.rs	renderer_rule_matches_pin_edges	ok
+tests/territory_ranges_f2.rs	vectors_cover_the_cases	ok
+tests/text_api_closed.rs	shapes_file_gained_no_public_method	ok
+tests/text_api_closed.rs	text_api_is_exactly_the_six_web_members	ok
+tests/text_api_closed.rs	unused_text_members_are_not_implemented	ok
+tests/text_edge_cases.rs	ascii_whitespace_shapes_as_space	ok
+tests/text_edge_cases.rs	combining_marks_follow_gpos_offsets_like_chromium	ok
+tests/text_edge_cases.rs	non_finite_position_draws_nothing	ok
+tests/text_edge_cases.rs	truncation_through_a_surrogate_pair_matches_chromium	ok
+tests/text_edge_cases.rs	whitespace_and_lone_surrogate_widths_match_chromium	ok
+tests/text_fonts.rs	charset_has_no_notdef	ok
+tests/text_fonts.rs	emoji_are_out_of_scope_and_render_notdef	ok
+tests/text_fonts.rs	fixtures_match_manifest_sha256	ok
+tests/text_fonts.rs	fonts_match_manifest_sha256	ok
+tests/text_fonts.rs	sha256_matches_standard_vectors	ok
+tests/text_fonts.rs	symbols_fall_back_to_dejavu	ok
+tests/text_metrics.rs	baselines_match_chromium	ok
+tests/text_metrics.rs	default_font_is_10px_sans_serif	ok
+tests/text_metrics.rs	font_shorthand_parsing_matches_chromium	ok
+tests/text_metrics.rs	invalid_font_keeps_previous_value	ok
+tests/text_metrics.rs	measure_text_widths_match_chromium	ok
+tests/text_metrics.rs	truncation_decisions_match_the_web	ok
+tests/text_scenes.rs	manifest_lists_every_fixture	ok
+tests/text_scenes.rs	rendering_twice_is_identical	ok
+tests/text_scenes.rs	rotated_text_origin_is_not_quantised	ok
+tests/text_scenes.rs	scenes_match_chromium	ok
+tests/text_scenes.rs	scenes_match_golden_hashes	ok
+tests/text_upper.rs	all_city_names_upper_case_like_js	ok
+tests/text_upper.rs	the_22_city_name_letters_upper_case_like_js	ok
+tests/text_upper.rs	whole_unicode_table_agrees_on_european_scripts	ok
+tests/textmix_chromium.rs	textmix_aa_controls_localise_the_m01_m15_exception	ok
+tests/textmix_chromium.rs	textmix_baselines_match_chromium	ok
+tests/textmix_chromium.rs	textmix_golden_hashes	ok
+tests/textmix_chromium.rs	textmix_scenes_match_chromium	ok
+tests/textmix_chromium.rs	textmix_stroke_probe_matches_chromium	ok
+tests/textmix_chromium.rs	textmix_widths_match_chromium_bit_for_bit	ok
+tests/textmix_manifest.rs	sha256_matches_standard_vectors	ok
+tests/textmix_manifest.rs	textmix_fixtures_match_manifest_sha256	ok
+tests/textmix_unify.rs	emoji_measure_text_is_canvas_measure_text	ok
+tests/textmix_unify.rs	fill_text_draws_colour_glyphs_not_notdef	ok
+tests/textmix_unify.rs	image_text_scenes_through_canvas_fill_text_match_rr_t8c_golden	ok
+tests/textmix_unify.rs	text_without_colour_glyphs_is_the_rr_t8b_pipeline	ok
+tests/unit_core_model_rule.rs	legacy_en_path_reproduces_exactly_the_three_web_divergences	ok
+tests/unit_core_model_rule.rs	norm_name_and_culture_match_the_web	ok
+tests/unit_core_model_rule.rs	pending_registry_is_explicit	ok
+tests/unit_core_model_rule.rs	rule_table_covers_exactly_the_77_unit_types	ok
+tests/unit_core_model_rule.rs	table_equals_the_legacy_pl_route_and_names_never_matter	ok
+tests/unit_core_model_rule.rs	unknown_type_falls_back_to_category_with_a_warning	ok
+tests/unit_core_model_rule.rs	web_signature_classes_equal_rust_model_id_classes	ok
+tests/unit_core_trig.rs	js_trig_matches_v8_bit_for_bit_and_libm_does_not	ok
+tests/unit_core_trig.rs	quat_from_euler_honours_every_order	ok
+tests/unit_core_web_parity.rs	every_web_case_is_reproduced_bit_for_bit	ok
+tests/unit_core_web_parity.rs	part_catalogues_match_the_web_singletons	ok
+tests/unit_core_web_parity.rs	signature_is_sensitive_to_owner_colour_and_pose	ok
+tests/units_braz_web_parity.rs	every_web_case_is_reproduced_bit_for_bit	ok
+tests/units_braz_web_parity.rs	routing_no_longer_returns_not_yet_ported_for_the_bronze_package	ok
+tests/units_braz_web_parity.rs	the_records_cover_every_mod06_builder_and_counts_match_the_web	ok
+tests/units_braz_web_parity.rs	unit_core_record_signatures_of_the_bronze_records_match	ok
+tests/units_kamien_web_parity.rs	asin_matches_v8	ok
+tests/units_kamien_web_parity.rs	every_web_case_is_reproduced_bit_for_bit	ok
+tests/units_kamien_web_parity.rs	routing_no_longer_returns_not_yet_ported_for_the_stone_package	ok
+tests/units_kamien_web_parity.rs	the_ten_records_cover_every_mod05_builder_and_counts_match_the_web	ok
+tests/units_kamien_web_parity.rs	unit_core_record_signatures_of_the_stone_records_match	ok
+tests/units_zelazo_web_parity.rs	every_web_case_is_reproduced_bit_for_bit	ok
+tests/units_zelazo_web_parity.rs	no_unit_builder_is_a_stub_any_more	ok
+tests/units_zelazo_web_parity.rs	the_records_cover_every_mod07_builder_and_counts_match_the_web	ok
+tests/units_zelazo_web_parity.rs	unit_core_record_signatures_of_the_iron_records_match	ok
+tests/view_adapter_battle.rs	ammo_none_is_infinity	ok
+tests/view_adapter_battle.rs	ammo_null_from_json_is_infinity	ok
+tests/view_adapter_battle.rs	battle_view_uses_setup	ok
+tests/view_adapter_battle.rs	deploy_side_other_than_player_side_is_an_error	ok
+tests/view_adapter_battle.rs	field_battle_maps_to_web_inputs	ok
+tests/view_adapter_battle.rs	fort_none_is_web_none	ok
+tests/view_adapter_battle.rs	fort_present_is_one_to_one	ok
+tests/view_adapter_battle.rs	grid_of_wrong_size_is_an_error	ok
+tests/view_adapter_battle.rs	scene_from_adapter_equals_scene_from_web_inputs	ok
+tests/view_adapter_battle.rs	setup_maps_to_web_inputs	ok
+tests/view_adapter_battle.rs	sides_are_not_swapped	ok
+tests/view_adapter_battle.rs	siege_without_civ_is_an_error	ok
+tests/view_adapter_battle.rs	spawn_order_is_kept	ok
+tests/view_adapter_cities.rs	badge_each_field_reaches_the_input	ok
+tests/view_adapter_cities.rs	badge_maps_every_dto_field	ok
+tests/view_adapter_cities.rs	barbarian_emblem_has_no_civ_id	ok
+tests/view_adapter_cities.rs	cities_become_renderer_cities_in_dto_order	ok
+tests/view_adapter_cities.rs	city_fog_hides_foreign_cities_outside_visible	ok
+tests/view_adapter_cities.rs	city_owner_overflow_is_an_error	ok
+tests/view_adapter_cities.rs	city_renderer_sync_uses_the_options	ok
+tests/view_adapter_cities.rs	city_state_emblem_has_no_ring	ok
+tests/view_adapter_cities.rs	contract_violations_are_errors	ok
+tests/view_adapter_cities.rs	fixture_badges_follow_their_owner	ok
+tests/view_adapter_cities.rs	own_city_outside_visible_stays_visible	ok
+tests/view_adapter_cities.rs	player_emblem_has_civ_id	ok
+tests/view_adapter_cities.rs	render_options_follow_city_render_opts	ok
+tests/view_adapter_cities.rs	renderers_take_the_static_map	ok
+tests/view_adapter_cities.rs	viewer_owner_overflow_is_an_error	ok
+tests/view_adapter_cities.rs	wonder_fog_hides_wonder_outside_visible	ok
+tests/view_adapter_cities.rs	wonders_become_placed_wonders_with_civ_color	ok
+tests/view_adapter_core.rs	battle_side_maps_every_variant	ok
+tests/view_adapter_core.rs	fog_active_builds_three_sets_and_prism_hidden	ok
+tests/view_adapter_core.rs	fog_all_unexplored_hides_every_prism	ok
+tests/view_adapter_core.rs	fog_length_mismatch_is_an_error	ok
+tests/view_adapter_core.rs	fog_off_is_all_keys	ok
+tests/view_adapter_core.rs	fort_kind_maps_every_variant	ok
+tests/view_adapter_core.rs	hex_coord_four_shapes	ok
+tests/view_adapter_core.rs	ids_are_decimal_strings	ok
+tests/view_adapter_core.rs	map_outline_kind_maps_every_variant_by_web_id	ok
+tests/view_adapter_core.rs	missing_river_kind_stays_none	ok
+tests/view_adapter_core.rs	owner_i32_fits	ok
+tests/view_adapter_core.rs	owner_i32_overflow_is_an_error	ok
+tests/view_adapter_core.rs	owner_i64_and_f64_are_the_legacy_number	ok
+tests/view_adapter_core.rs	river_kind_maps_every_variant_by_web_id	ok
+tests/view_adapter_core.rs	seed_is_js_to_int32	ok
+tests/view_adapter_core.rs	seed_minus_zero_is_zero	ok
+tests/view_adapter_core.rs	siege_machine_kind_maps_every_variant_by_web_id	ok
+tests/view_adapter_core.rs	terrain_maps_every_variant_by_web_id	ok
+tests/view_adapter_core.rs	tower_material_maps_every_variant_by_web_id	ok
+tests/view_adapter_core.rs	trade_medium_maps_every_variant	ok
+tests/view_adapter_core.rs	unknown_enum_values_are_errors	ok
+tests/view_adapter_core.rs	vectors_distinguish_wrap_from_saturation	ok
+tests/view_adapter_core.rs	wall_kind_maps_every_variant_by_web_id	ok
+tests/view_adapter_overlays.rs	mine_layer_matches_web_inputs	ok
+tests/view_adapter_overlays.rs	okolica_gate_on_city_panel	ok
+tests/view_adapter_overlays.rs	okolica_matches_web_inputs	ok
+tests/view_adapter_overlays.rs	okolica_yield_table_must_cover_the_range_once	ok
+tests/view_adapter_overlays.rs	overlay_layers_single_ui_entry_point	ok
+tests/view_adapter_overlays.rs	range_hex_key_set_keeps_first_position	ok
+tests/view_adapter_overlays.rs	ranges_match_web_inputs_and_gate_on_city_panel	ok
+tests/view_adapter_overlays.rs	relation_border_colors_match_pin_literals	ok
+tests/view_adapter_overlays.rs	relation_color_own_is_viewer_color	ok
+tests/view_adapter_overlays.rs	relation_mismatch_is_an_error	ok
+tests/view_adapter_overlays.rs	siege_camp_owner_without_owner_entry_is_an_error	ok
+tests/view_adapter_overlays.rs	siege_inputs_match_web_maps	ok
+tests/view_adapter_overlays.rs	siege_sync_uses_the_picking_scene_top_y	ok
+tests/view_adapter_overlays.rs	territory_by_owner_one_entry_per_owner	ok
+tests/view_adapter_overlays.rs	territory_gate_follows_switch_and_city_panel	ok
+tests/view_adapter_overlays.rs	territory_group_matches_web_inputs	ok
+tests/view_adapter_overlays.rs	territory_missing_or_duplicate_owner_is_an_error	ok
+tests/view_adapter_overlays.rs	trade_routes_gate	ok
+tests/view_adapter_overlays.rs	trade_routes_match_web_inputs	ok
+tests/view_adapter_overlays.rs	ui_web_initial_matches_pin	ok
+tests/view_adapter_overlays.rs	worked_by_owner_is_a_js_map	ok
+tests/view_adapter_overlays.rs	worker_fields_gate	ok
+tests/view_adapter_overlays.rs	worker_fields_match_web_inputs_with_fog	ok
+tests/view_adapter_overlays.rs	worker_fields_without_fog_are_all_visible	ok
+tests/view_adapter_terrain.rs	apply_terrain_fog_matches_set_fog	ok
+tests/view_adapter_terrain.rs	apply_terrain_fog_off_is_all_keys	ok
+tests/view_adapter_terrain.rs	duplicate_coords_are_rejected_by_validate_map	ok
+tests/view_adapter_terrain.rs	fog_length_mismatch_is_an_error	ok
+tests/view_adapter_terrain.rs	hex_state_length_mismatch_is_an_error	ok
+tests/view_adapter_terrain.rs	map_hexes_fog_off	ok
+tests/view_adapter_terrain.rs	map_hexes_full_fixture	ok
+tests/view_adapter_terrain.rs	okolica_covering_improvement_only_where_set	ok
+tests/view_adapter_terrain.rs	okolica_without_covering_is_empty	ok
+tests/view_adapter_terrain.rs	overlay_map_terrain_and_raw_seed	ok
+tests/view_adapter_terrain.rs	rivers_kind_none_and_empty_hexes	ok
+tests/view_adapter_terrain.rs	seed_goes_through_to_int32	ok
+tests/view_adapter_terrain.rs	solid_hidden_city_and_wonder_on_one_hex_neighbour_not	ok
+tests/view_adapter_terrain.rs	solid_hidden_covers_cities_and_wonders_including_ruins	ok
+tests/view_adapter_terrain.rs	solid_hidden_wonder_without_city	ok
+tests/view_adapter_terrain.rs	terraces_are_copied_one_to_one	ok
+tests/view_adapter_terrain.rs	terrain_data_copies_size_hexes_terraces_and_rivers	ok
+tests/view_adapter_terrain.rs	tile_yield_is_field_by_field	ok
+tests/view_frame.rs	adapter_errors_are_passed_on	ok
+tests/view_frame.rs	apply_is_idempotent	ok
+tests/view_frame.rs	apply_matches_the_web_call_sequence	ok
+tests/view_frame.rs	city_fog_comes_after_city_sync	ok
+tests/view_frame.rs	city_hex_keys_reach_the_unit_renderer	ok
+tests/view_frame.rs	contract_version_is_checked_first	ok
+tests/view_frame.rs	contract_version_other_than_2_is_an_error	ok
+tests/view_frame.rs	frame_inputs_hold_every_adapter_input	ok
+tests/view_frame.rs	frame_without_fog_matches_the_web_else_branch	ok
+tests/view_frame.rs	invalid_static_map_is_an_error	ok
+tests/view_frame.rs	next_frame_updates_the_state	ok
+tests/view_frame.rs	non_start_ui_state_reaches_overlays_and_units	ok
+tests/view_frame.rs	reveal_key_outside_the_map_is_a_frame_error	ok
+tests/view_frame.rs	reveal_land_comes_from_the_frame_and_reaches_the_scene	ok
+tests/view_frame.rs	reveal_river_keys_come_from_the_frame	ok
+tests/view_frame.rs	reveal_without_fog_is_no_reveal_or_an_error	ok
+tests/view_frame.rs	revolt_sprite_follows_city_sync	ok
+tests/view_frame.rs	siege_map_panel_gate_is_applied	ok
+tests/view_frame.rs	siege_marker_of_the_besieged_city	ok
+tests/view_frame.rs	t5b_from_dto_is_the_build_priority	ok
+tests/view_frame.rs	t5b_priority_selects_the_highlight_layer_of_the_frame	ok
+tests/view_frame.rs	t5c_empty_range_and_cleared_writer_on_the_frame	ok
+tests/view_frame.rs	terrain_fog_is_applied	ok
+tests/view_frame.rs	territory_border_mesh_is_built_once_for_unchanged_frames	ok
+tests/view_frame.rs	territory_border_mesh_is_rebuilt_on_owner_or_colour_change	ok
+tests/view_frame.rs	unexplored_hex_hides_the_ocean_backdrop	ok
+tests/view_frame.rs	unit_tokens_are_synced	ok
+tests/view_frame.rs	window_background_is_deep_ocean_only_with_the_backdrop	ok
+tests/view_frame.rs	wonder_fog_comes_after_wonder_sync	ok
+tests/view_frame.rs	wrong_fog_state_length_is_an_error	ok
+tests/view_frame.rs	wrong_hex_state_length_is_an_error	ok
+tests/wonders_web_parity.rs	js_trig_is_bit_identical_to_v8	ok
+tests/wonders_web_parity.rs	models_are_bit_identical_to_web	ok
+tests/wonders_web_parity.rs	registry_matches_web_ids	ok
+tests/wonders_web_parity.rs	renderer_scenario_is_bit_identical_to_web	ok

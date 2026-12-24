@@ -232,7 +232,12 @@ dtbt-zwieksza-szanse-akceptacji = zwiększa szansę akceptacji
 dtbt-nie-spelniasz-progu-relacji = Nie spełniasz progu Relacji dla tej akcji
 dtbt-w-wojnie-pieniadze-tylko = W wojnie pieniądze tylko w ugodzie pokojowej
 dtbt-nie-mozna-wycenic-pozycji = Nie można wycenić pozycji koszyka — sprawdź typy i ilości
-dtbt-wybierz-czas-umowy-od = Wybierz czas umowy od 1 do { $maxTurns } tur
+dtbt-wybierz-czas-umowy-od = Wybierz czas umowy od 1 do { $maxTurns } { $maxTurnsNum ->
+    [one] tury
+    [few] tur
+    [many] tur
+   *[other] tury
+  }
 dtbt-nie-mozna-wycenic-pozycji-2 = Nie można wycenić pozycji — sprawdź typy i ilości
 dtbt-czas-umowy-tur-max = Czas umowy (tur, max 20)
 dtbt-dostep-do-surowcow-trwa = Dostęp do surowców trwa przez wybrany czas. Po wygaśnięciu umowa wymaga odnowienia (re-negocjacji).
@@ -273,7 +278,7 @@ dtbt-limit = (limit
 dtbt-ture-juz = /turę, już +
 dtbt-dobra-wola = Dobra wola:
 dtbt-zauf-ture = Zauf./turę ×
-dtbt-oddajesz-mniej-niz-fair = Oddajesz mniej niż fair min — partner może odrzucić (W4-A).
+dtbt-oddajesz-mniej-niz-fair = Oddajesz mniej niż fair min — partner może odrzucić.
 dtbt-oddajemy = Oddajemy:
 dtbt-dostajemy = Dostajemy:
 dtbt-zaufania = Zaufania
@@ -308,7 +313,7 @@ dtbt-dodaj-do-kontrpropozycji = Dodaj do kontrpropozycji
 dtbt-co-oddajesz = Co oddajesz
 dtbt-co-ile-tur-trwa = Co ile tur trwa wymiana (tur, max 30)
 dtbt-surowiec-i-zaplata-plyna = Surowiec i zapłata płyną CO TURĘ przez wybrany czas. Deal znika po wygaśnięciu, zerwaniu traktatu lub wojnie.
-dtbt-tryb-co-ture = Tryb „Co turę
+dtbt-tryb-co-ture = Tryb „Co turę"
 dtbt-i-czas-obowiazuja-po = i czas obowiązują po dodaniu surowca (sztuki) do koszyka.
 dtbt-opcjonalnie-doloz-wymiane-pw = Opcjonalnie — dołóż wymianę PW (nie jest wymagana do zaproponowania traktatu)
 dtbt-dolozona-wymiana-pw = Dołóżona wymiana PW

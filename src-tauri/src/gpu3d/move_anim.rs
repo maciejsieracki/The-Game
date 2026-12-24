@@ -493,6 +493,55 @@ mod tests {
         } else {
             panic!("second move did not glide (no movement left?)");
         }
+
+        // R-CLAUDE-R3D-MARSZ-ANIM-20261223: a unit that changed hex without a
+        // newer engine record (web end of turn: planned marches through
+        // `applyMarchSegmentInstant`, `main.ts:31567`, `:31684-31700`; AI
+        // moves never set `anim`, `:43649-43651`) is not animated: the
+        // refreshed token simply stands on its new hex.
+        let seen = engine
+            .lock()
+            .expect("engine lock")
+            .adapter()
+            .last_player_move()
+            .cloned()
+            .expect("record");
+        let frame = test_scene(&world).last_frame().expect("frame").clone();
+        let origin = capture(&frame, Some(id), Some(seen.seq)).expect("origin");
+        let mut jumped = frame.clone();
+        let unit = jumped
+            .units
+            .iter_mut()
+            .find(|u| u.id.get() == id)
+            .expect("unit");
+        unit.hex = civ_view_model::HexCoord {
+            q: from.q,
+            r: from.r,
+        };
+        assert!(
+            detect(&origin, &jumped, Some(&seen)).is_none(),
+            "end-of-turn move (no new record): no glide"
+        );
+        assert!(
+            detect(&origin, &jumped, None).is_none(),
+            "no record at all: no glide"
+        );
+        send(EngineCommand::AdvanceTurn).expect("AdvanceTurn 2");
+        test_reload(&mut world, &engine, generation, 30.0).expect("reload turn 3");
+        assert!(test_move_anim(&world).is_none(), "end of turn: no glide");
+        let now_hex = test_scene(&world)
+            .last_frame()
+            .expect("frame")
+            .units
+            .iter()
+            .find(|u| u.id.get() == id)
+            .map(|u| hex(u.hex))
+            .expect("unit after turn");
+        assert_eq!(
+            token(&world),
+            units_placement(&world, now_hex),
+            "token stands on its hex after the turn"
+        );
     }
 
     fn units_placement(w: &crate::gpu3d::runtime::World, h: HexCoord) -> Waypoint {

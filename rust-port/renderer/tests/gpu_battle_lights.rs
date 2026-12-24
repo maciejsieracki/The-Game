@@ -8,7 +8,8 @@
 //! - `toneMapping = ACESFilmicToneMapping`, exposure 1.05 (`:3419-3420`).
 //!
 //! Feature `gpu` (the `gpu` module is gated). The value checks need no
-//! adapter; the pixel checks (skipped without an adapter)
+//! adapter; the pixel checks (no adapter → PASS with a `SKIPPED` line on the
+//! real stderr, visible without `--nocapture`)
 //! compare the battle frame against the same frame drawn with the former
 //! world-map lights and no tone mapping, and check a flat Lambert quad under
 //! the battle lights against a CPU reference of three r169
@@ -110,6 +111,8 @@ fn battle_effects_enable_aces_with_web_exposure() {
 }
 
 mod gpu {
+    use std::io::Write as _;
+
     use super::*;
     use civ_renderer::gpu::{
         battle_batches, battle_clear_color, battle_overview_camera, render_batches_with,
@@ -141,11 +144,17 @@ mod gpu {
         mul(outm, y).map(|v| v.clamp(0.0, 1.0))
     }
 
+    /// Write one report line to the real stderr, bypassing libtest capture.
+    fn report(line: &str) {
+        let mut err = std::io::stderr().lock();
+        writeln!(err, "{line}").expect("write report to stderr");
+    }
+
     fn ctx(test: &str) -> Option<GpuContext> {
         match GpuContext::new_headless() {
             Ok(c) => Some(c),
             Err(e @ GpuError::NoAdapter(_)) => {
-                eprintln!("SKIPPED [{test}]: no GPU adapter ({e})");
+                report(&format!("SKIPPED [{test}]: no GPU adapter ({e})"));
                 None
             }
             Err(e) => panic!("GPU [{test}]: {e}"),
@@ -201,6 +210,7 @@ mod gpu {
             material: BatchMaterial::lambert_flat(),
             render_order: 0,
             sort_center: None,
+            sort_point: None,
         }
     }
 

@@ -1,0 +1,117 @@
+{
+  "full": {
+    "pixels": 256000,
+    "mae": 0.5738385416666667,
+    "rmse": 2.9354891166833963,
+    "badPct": 0.034765625,
+    "ssim": 0.983743556833306,
+    "windows": 4000,
+    "partialWindows": 0
+  },
+  "masked": {
+    "pixels": 255997,
+    "mae": 0.5736343264439296,
+    "rmse": 2.934706010016495,
+    "badPct": 0.03476603241444236,
+    "ssim": 0.9837474924040257,
+    "windows": 4000,
+    "partialWindows": 3
+  },
+  "maskedPct": 0.001171875,
+  "thresholds": {
+    "maeMax": 8,
+    "badPctMax": 12,
+    "ssimMin": 0.9
+  },
+  "framePass": true,
+  "roi": [
+    {
+      "h": 40,
+      "label": "wonder@10,8",
+      "w": 47,
+      "x": 149,
+      "y": 164,
+      "masked": {
+        "pixels": 1880,
+        "mae": 0.5453900709219858,
+        "rmse": 2.1090820160331862,
+        "badPct": 0,
+        "ssim": 0.9886817406678228,
+        "windows": 25,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 46,
+      "label": "wonder@12,10",
+      "w": 57,
+      "x": 419,
+      "y": 298,
+      "masked": {
+        "pixels": 2622,
+        "mae": 0.49071955250444954,
+        "rmse": 2.7628533727320534,
+        "badPct": 0.07627765064836003,
+        "ssim": 0.9907406287356979,
+        "windows": 35,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 26,
+      "label": "wonder@12,5",
+      "w": 38,
+      "x": 220,
+      "y": 46,
+      "masked": {
+        "pixels": 988,
+        "mae": 1.3019568151147098,
+        "rmse": 4.7430964108642195,
+        "badPct": 0,
+        "ssim": 0.9845909223626029,
+        "windows": 12,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 43,
+      "label": "wonder@15,7",
+      "w": 60,
+      "x": 492,
+      "y": 110,
+      "masked": {
+        "pixels": 2580,
+        "mae": 2.7700258397932815,
+        "rmse": 6.459154111385277,
+        "badPct": 0,
+        "ssim": 0.950564077214445,
+        "windows": 35,
+        "partialWindows": 0
+      },
+      "pass": true
+    },
+    {
+      "h": 55,
+      "label": "wonder@10,10",
+      "w": 59,
+      "x": 207,
+      "y": 290,
+      "masked": {
+        "pixels": 3245,
+        "mae": 0.46214689265536724,
+        "rmse": 2.09475094224001,
+        "badPct": 0,
+        "ssim": 0.9875348111211405,
+        "windows": 42,
+        "partialWindows": 0
+      },
+      "pass": true
+    }
+  ],
+  "roiMissing": false,
+  "roiPass": true,
+  "pass": true
+}

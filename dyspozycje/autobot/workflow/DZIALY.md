@@ -5,11 +5,18 @@ Orkiestrator: sesja główna (integracja na rust-port-wip/civ3-claude-20261220, 
 | D1 RENDERER | rust-port/renderer/** (bez src-tauri), tools/web_compare, testy renderera | claude-wip/d1-<temat>, wynik rust-port-wip/claude-d1-<temat>-fc |
 | D2 OKNO | src-tauri/src/gpu3d/** (pętla, animacje, kamera, wejście), frontend-v2 tylko wywołania 3D | claude-wip/d2-…, …-d2-…-fc |
 | D3 SILNIK-DTO | rust-port/engine/src/** (DTO/most dla 3D), src-tauri/src/render_payload.rs | claude-wip/d3-…, …-d3-…-fc |
-Zasady działu: temat TYLKO z dispatchu orkiestratora (dyspozycje/autobot/runs/<ID>/00-dispatch.md na wip); pętla przez Workflow ze skryptem dyspozycje/autobot/workflow/autobot-temat-wf.js (opModel/evalModel opus, effort low); po FC: push commita FC na rust-port-wip/claude-dN-<temat>-fc, raporty 1*.md do runs/<ID>/ w tym commicie lub osobnym na tej gałęzi; NIE merge do wip, NIE PR, NIE parity-v2, NIE deploy; 1 temat naraz na dział; po temacie sprzątanie worktree/target; meldunek do orkiestratora (send_message) z SHA FC, werdyktem i jednym zdaniem.
+Zasady działu: temat TYLKO z dispatchu orkiestratora (dyspozycje/autobot/runs/<ID>/00-dispatch.md na wip); pętla przez Workflow ze skryptem dyspozycje/autobot/workflow/autobot-temat-wf.js (opModel/evalModel opus, effort low); po FC: push commita FC na rust-port-wip/claude-dN-<temat>-fc, raporty 1*.md do runs/<ID>/ w tym commicie lub osobnym na tej gałęzi; NIE merge do wip, NIE PR, NIE parity-v2, NIE deploy; po temacie sprzątanie worktree/target; meldunek do orkiestratora (send_message) z SHA FC, werdyktem i jednym zdaniem.
 | D4 MAPGEN | rust-port/engine/src/mapgen/** i przełączenie sesji na wierny generator (session start), testy mapgen; D3 nie dotyka mapgen | claude-wip/d4-…, …-d4-…-fc |
 | D5 CI-NARZEDZIA-I18N | .github/**, tools/**, skrypty środowiska, harnessy, wolne testy (tylko ich infrastruktura), locales/** i i18n frontu | claude-wip/d5-…, …-d5-…-fc |
 | D6 ROZGRYWKA | rust-port/engine/src/** poza DTO/render (D3) i mapgen (D4): tura AI, ustawienia gry, barbarzyńcy, sejw, zasady | claude-wip/d6-…, …-d6-…-fc |
 Właściciel 2026-12-23: ograniczenie „tylko 3D” zniesione dla D5/D6 (duży wolny limit); 3D pracuje dalej.
+
+### D5: testy silnika w grupach (obowiązuje po wejściu poz. 24 na wip)
+
+- Nowy, usunięty lub przemianowany plik `rust-port/engine/tests/<nazwa>.rs`: z katalogu `rust-port/engine` uruchom `python3 tests/suites/generate.py` i zacommituj zmienione pliki `tests/suites/*` oraz `Cargo.toml`. Bez tego test `suite_guard` jest czerwony.
+- Pliki z `crate::` (także pośrednio przez `tests/common/*`) generator wykrywa sam i daje im osobny program. Ręcznie do `MANUAL_STANDALONE` w `generate.py`, z powodem, dopisz tylko plik zmieniający stan procesu (env, katalog, hook paniki, globalne nadpisania) albo uruchamiany w skrypcie po nazwie `--test <nazwa>`; potem uruchom generator.
+- Jeden dawny plik: `cargo test --locked --test suite_gNN <nazwa>::`; grupę podaje `tests/suites/README.md`. Plik samodzielny: `cargo test --locked --test <nazwa>`.
+- Konflikt scalania w `tests/suites/*` lub w bloku GENERATED w `Cargo.toml`: weź dowolną stronę i uruchom generator ponownie.
 
 ## Modele (dyspozycja właściciela 2026-12-23; źródło dla działów)
 
@@ -20,7 +27,9 @@ Właściciel 2026-12-23: ograniczenie „tylko 3D” zniesione dla D5/D6 (duży 
 
 ## Ciągłość pracy i rejestr (właściciel, 2026-12-23)
 
-- Każdy dział prowadzi stale co najmniej 3 tematy naraz, każdy jako osobny Workflow AutoBot. Pracy nie prowadzi się ręcznie przez zwykłe subagenty.
+- Każdy dział prowadzi DOKŁADNIE 3 tematy naraz (decyzja właściciela 2026-12-23: wszystkie czaty mają takie same zasoby, czwartego Workflow nie startujemy), każdy jako osobny Workflow AutoBot. Kolejne rundy trwającego tematu to nie nowy start. Pracy nie prowadzi się ręcznie przez zwykłe subagenty.
 - Gdy Workflow się kończy, w tej samej turze: push -fc, zgłoszenie SHA orkiestratorowi, sprzątanie dysku, start kolejnej pozycji.
 - Stan pozycji dział zapisuje w swojej sekcji ZADANIA-DZIALOW.md znacznikami ▶ W TOKU / ✅ ZROBIONE / ⛔ BLOK. Commit tylko tego pliku, push przez fetch + rebase, bez force.
 - Czytaj: docs/decyzje/R-PROC-AUTOBOT.md oraz skille .claude/skills/civ-autobot i civ-autobot-workflow.
+
+- Brakujące pliki raportów (lista `missingReports` w wyniku Workflow): przed push -fc uruchom `node dyspozycje/autobot/workflow/zapisz-raporty.mjs` wg README.md obok skryptu, potem sprawdź pliki w runs/<ID>/.

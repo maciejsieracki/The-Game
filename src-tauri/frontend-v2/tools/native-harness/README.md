@@ -57,7 +57,7 @@ Wszystkie naraz:
 2. co najmniej 1x `render_session` (status 200, bez `error`);
 3. ta sama `sessionGeneration` w odpowiedzi CreateSession, w argumencie `render_session` i w odpowiedzi
    `render_session` (mapa + ramka);
-4. na stronie widnieje „Sesja utworzona przez Rust”;
+4. na stronie widnieje „Sesja utworzona przez silnik”;
 5. liczba `<polygon>` w `svg[aria-label]` = `map.width * map.height`, a aria zawiera `sessionGeneration <N>`.
 
 Kod wyjścia: 0 = PASS, 1 = FAIL lub błąd w trakcie próby, 2 = brak binarki/narzędzia/argumentów.
@@ -90,3 +90,7 @@ bez `NATIVE_APP` skrypt kończy się rc=2.
   (`CIV_HARNESS_WM=<nazwa>|none`); bez WM fokus = `NIE_ZMIERZONO` w `wynik.json`, reszta próby biegnie.
 - Suche uruchomienie: `tools/native-harness/run-gpu3d-proba.sh --dry-run`; testy:
   `node --test tools/native-harness/*.test.mjs`. Plan próby #4: `dyspozycje/autobot/runs/R-CLAUDE-R3D-HARNESS-PROBA4-20261222/PLAN-PROBY-4.md`.
+- Punkt 4 (izolacja wejścia): z okna `map3d` `gpu3d_input` przyjmuje keyDown/keyUp, z `main` odrzucany jest
+  `P4_MAIN_EVENT` (`mouseUp`), bo `main` przyjmuje tylko focus i klawisze pan (WASD, strzałki; `camera.rs` PAN_KEYS).
+  Werdykt `p4Verdict` (`gpu3d-proba-lib.mjs`) testowany w `gpu3d-proba-lib.test.mjs` na podstawionych odpowiedziach,
+  bez aplikacji. Próba natywna punktu 4 NIE została uruchomiona w tej rundzie, więc nie jest potwierdzona na żywej aplikacji.

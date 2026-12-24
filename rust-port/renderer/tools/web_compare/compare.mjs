@@ -20,13 +20,29 @@
 // objects, projected by tests/gpu_web_compare.rs) and measures every ROI with
 // the same masked metrics and thresholds; any ROI over them → exit 1, even
 // when the whole frame passes (objects are < 1% of the frame).
+// Shadow layer (R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223): a ROI with
+// `layer: "shadow"` is measured, with the same metrics and thresholds, on the
+// sun visibility instead of the frame. Per pixel, sums over RGB:
+// 255 * (1 - (lit - frame) / max(lit - dark, SUN_MIN)), `lit` = the same frame
+// without shadows, `dark` = the same frame with the sun light at 0; 255 = in
+// the sun, 0 = in full shadow, always from frames of ONE renderer. Files next
+// to the frames: <name>_lit.png, <name>_dark.png; a missing one is an error. A
+// ROI with `casts: true` where the web layer shows no shadow is a FAIL (it
+// would prove nothing).
 // `--require-roi` (object scenes cities/units, R-CLAUDE-R3D-AA-PRESETY-20261222):
 // a scene.json without a non-empty `roi` list is an explicit FAIL, not a
 // silent frame-only PASS.
-// Usage: node compare.mjs <web.png> <rust.png> <diff.png> [--json out.json] [--roi scene.json] [--require-roi]
+// Reference check (R-CLAUDE-R3D-D1-REFERENCJA-HIGH-LLVMPIPE-20261223):
+// `--web-gl web-gl.json --quality <q> [--scene <name>]` compares the WebGL renderer and sample
+// count read back from the page that drew web.png with reference.mjs
+// (medium: SwiftShader, high: llvmpipe + MSAA 4x, without MSAA for the scenes
+// with their own quality listed there); anything else, also a
+// missing file, → FAIL. The read-back is stored in metrics.json `reference`.
+// Usage: node compare.mjs <web.png> <rust.png> <diff.png> [--json out.json] [--roi scene.json] [--require-roi] [--web-gl web-gl.json --quality q [--scene name]]
 // Needs `pngjs` resolvable (NODE_PATH=<work>/gra/node_modules).
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { expectedReference, referenceProblems } from './reference.mjs';
 
 const BAD_DELTA = 48;
 // Set from the measurement of R-CLAUDE-R3D-OFFSCREEN-B (masked: MAE 5.71,
@@ -36,6 +52,10 @@ const THRESHOLDS = { maeMax: 8, badPctMax: 12, ssimMin: 0.9 };
 // an 8×8 SSIM window that may be masked (16 of 64 = 25 %).
 const CLOUD_MIN_NEIGHBOURS = 6;
 const SSIM_MAX_MASKED = 16;
+// Shadow layer: smallest sun contribution (sum of RGB, 8 levels per channel)
+// used as the divisor, so faces turned away from the sun do not turn rounding
+// into shadow. The ground of the scenes has 45-68.
+const SUN_MIN = 24;
 
 const args = process.argv.slice(2);
 const [webPath, rustPath, diffPath] = args;
@@ -84,7 +104,7 @@ for (let p = 0; p < N; p++) {
 const luma = (d, p) => 0.299 * d[p * 4] + 0.587 * d[p * 4 + 1] + 0.114 * d[p * 4 + 2];
 
 // `rect` = {x, y, w, h} (default: the whole frame).
-function metrics(useMask, rect = { x: 0, y: 0, w: W, h: H }) {
+function metrics(useMask, rect = { x: 0, y: 0, w: W, h: H }, da = a.data, db = b.data) {
   const X0 = rect.x, Y0 = rect.y, X1 = rect.x + rect.w, Y1 = rect.y + rect.h;
   const inRect = (p) => { const x = p % W, y = (p - x) / W; return x >= X0 && x < X1 && y >= Y0 && y < Y1; };
   let sum = 0, sq = 0, bad = 0, n = 0;
@@ -94,7 +114,7 @@ function metrics(useMask, rect = { x: 0, y: 0, w: W, h: H }) {
     n++;
     let m = 0;
     for (let c = 0; c < 3; c++) {
-      const d = Math.abs(a.data[p * 4 + c] - b.data[p * 4 + c]);
+      const d = Math.abs(da[p * 4 + c] - db[p * 4 + c]);
       sum += d; sq += d * d; m = Math.max(m, d);
     }
     if (m > BAD_DELTA) bad++;
@@ -109,7 +129,7 @@ function metrics(useMask, rect = { x: 0, y: 0, w: W, h: H }) {
         for (let i = 0; i < 8; i++) {
           const p = (y + j) * W + x + i;
           if (useMask && mask[p]) { masked++; continue; }
-          la.push(luma(a.data, p)); lb.push(luma(b.data, p));
+          la.push(luma(da, p)); lb.push(luma(db, p));
         }
       }
       if (masked > SSIM_MAX_MASKED) continue;
@@ -135,6 +155,29 @@ function metrics(useMask, rect = { x: 0, y: 0, w: W, h: H }) {
     windows,
     partialWindows,
   };
+}
+
+// Sun visibility of the frame `framePath` (see the header).
+function shadowLayer(framePath, frame) {
+  const [lit, dark] = ['_lit', '_dark'].map((s) => {
+    const f = framePath.replace(/\.png$/, `${s}.png`);
+    if (!existsSync(f)) {
+      console.error(`shadow layer: ${f} is missing`);
+      process.exit(2);
+    }
+    return PNG.sync.read(readFileSync(f));
+  });
+  if ([lit, dark].some((i) => i.width !== W || i.height !== H)) {
+    console.error(`shadow layer of ${framePath}: size mismatch`);
+    process.exit(2);
+  }
+  const out = Buffer.alloc(N * 4, 255);
+  const sum = (d, p) => d[p * 4] + d[p * 4 + 1] + d[p * 4 + 2];
+  for (let p = 0; p < N; p++) {
+    const drop = (sum(lit.data, p) - sum(frame, p)) / Math.max(sum(lit.data, p) - sum(dark.data, p), SUN_MIN);
+    out.fill(Math.round(255 * Math.min(1, Math.max(0, 1 - drop))), p * 4, p * 4 + 3);
+  }
+  return out;
 }
 
 const full = metrics(false);
@@ -172,6 +215,16 @@ if (roiPath) {
     console.error(`ROI required but ${roiPath} has no \`roi\` rectangles → FAIL`);
     roiMissing = true;
   }
+  const layers = rects.some((r) => r.layer === 'shadow')
+    ? [shadowLayer(webPath, a.data), shadowLayer(rustPath, b.data)] : null;
+  // Pixels of a ROI in shadow (visibility drop over BAD_DELTA).
+  const shadowed = (layer, r) => {
+    let n = 0;
+    for (let y = r.y; y < r.y + r.h; y++) {
+      for (let x = r.x; x < r.x + r.w; x++) if (layer[(y * W + x) * 4] < 255 - BAD_DELTA) n++;
+    }
+    return n;
+  };
   for (const r of rects) {
     const ok = Number.isInteger(r.x) && Number.isInteger(r.y) && Number.isInteger(r.w) && Number.isInteger(r.h) &&
       r.x >= 0 && r.y >= 0 && r.w >= 8 && r.h >= 8 && r.x + r.w <= W && r.y + r.h <= H;
@@ -179,17 +232,35 @@ if (roiPath) {
       console.error(`bad ROI ${JSON.stringify(r)} (frame ${W}x${H})`);
       process.exit(2);
     }
-    const m = metrics(true, r);
-    const p = within(m);
-    roi.push({ ...r, masked: m, pass: p });
-    console.log(`ROI ${r.label} [${r.x},${r.y} ${r.w}x${r.h}] ${fmt(m)} → ${p ? 'PASS' : 'FAIL'}`);
+    if (r.layer !== undefined && r.layer !== 'shadow') {
+      console.error(`unknown ROI layer ${JSON.stringify(r)}`);
+      process.exit(2);
+    }
+    const m = r.layer ? metrics(false, r, ...layers) : metrics(true, r);
+    const px = r.layer ? { webShadowPx: shadowed(layers[0], r), rustShadowPx: shadowed(layers[1], r) } : {};
+    const p = within(m) && !(r.casts && px.webShadowPx === 0);
+    roi.push({ ...r, ...px, masked: m, pass: p });
+    const note = r.layer ? ` shadow px web=${px.webShadowPx} rust=${px.rustShadowPx}` : '';
+    console.log(`ROI ${r.label} [${r.x},${r.y} ${r.w}x${r.h}] ${fmt(m)}${note} → ${p ? 'PASS' : 'FAIL'}`);
   }
   console.log(`ROI ${rects.length} rectangle(s) → ${roi.every((r) => r.pass) ? 'PASS' : 'FAIL'}`);
 }
 const roiPass = !roiMissing && roi.every((r) => r.pass);
-const pass = framePass && roiPass;
-console.log(`RESULT frame=${framePass ? 'PASS' : 'FAIL'} roi=${roiPath || requireRoi ? (roiPass ? 'PASS' : 'FAIL') : 'n/a'} → ${pass ? 'PASS' : 'FAIL'}`);
+let reference = null;
+if (args.includes('--web-gl')) {
+  const quality = opt('--quality');
+  const scene = opt('--scene');
+  const glPath = opt('--web-gl');
+  const gl = glPath && existsSync(glPath) ? JSON.parse(readFileSync(glPath, 'utf8')) : null;
+  const problems = referenceProblems(gl, quality, scene);
+  const want = expectedReference(quality, scene);
+  reference = { expected: want.name, expectedSamples: want.samples, ...gl, problems, pass: problems.length === 0 };
+  console.log(`REFERENCE ${gl ? `${gl.renderer}, samples=${gl.samples}` : 'unknown'} (expected ${want.name}, samples=${want.samples}) → ${reference.pass ? 'PASS' : `FAIL: ${problems.join('; ')}`}`);
+}
+const referencePass = !reference || reference.pass;
+const pass = framePass && roiPass && referencePass;
+console.log(`RESULT frame=${framePass ? 'PASS' : 'FAIL'} roi=${roiPath || requireRoi ? (roiPass ? 'PASS' : 'FAIL') : 'n/a'} reference=${reference ? (referencePass ? 'PASS' : 'FAIL') : 'n/a'} → ${pass ? 'PASS' : 'FAIL'}`);
 if (jsonOut) {
-  writeFileSync(jsonOut, JSON.stringify({ full, masked, maskedPct, thresholds: THRESHOLDS, framePass, roi, roiMissing, roiPass, pass }, null, 2));
+  writeFileSync(jsonOut, JSON.stringify({ full, masked, maskedPct, thresholds: THRESHOLDS, framePass, roi, roiMissing, roiPass, reference, pass }, null, 2));
 }
 process.exit(pass ? 0 : 1);

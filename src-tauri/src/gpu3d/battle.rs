@@ -17,12 +17,13 @@
 //! [`build_battle_scene_with_units_fort`]) and marks it open in
 //! [`OpenBattleScenes`]; `None` closes it. While open the window draws the
 //! battle (static field + deployment, [`civ_renderer::gpu::battle`]) instead
-//! of the world, and [`world_input_allowed`] keeps mouse and keyboard
-//! camera moves out (UI focus requests pass, as in the web).
+//! of the world, and [`world_input_allowed`] keeps mouse camera moves out
+//! (held keys are remembered and UI focus requests pass, as in the web).
 //!
 //! Camera (R-CLAUDE-R3D-BITWA-D): the battle's own `BattleCamera`
 //! (`field.camera`, `_applyCamera` of the constructor) with the aspect of the
 //! target, plus the battle shadows / fog of `civ_renderer::gpu::battle`.
+//! The keyboard moves it ([`super::battle_camera`]).
 //!
 //! Playback (R-CLAUDE-R3D-BITWA-D): every shown battle owns a
 //! [`BattlePlayback`] and the web virtual clock [`BattleClock`]
@@ -31,22 +32,28 @@
 //! plays the queued actions / frames up to `vNow`, which moves, turns and
 //! hides the unit nodes of the drawn `FieldScene` and updates the bars (the
 //! scene calls of the pin, `civ_renderer::battle::playback`). The actions
-//! enter through [`BattleOverlay::push_actions`] / [`BattleOverlay::push_frame`];
-//! the engine frame does not carry them yet (`BattleViewDto` holds only the
-//! setup, see the topic report).
+//! enter through [`BattleOverlay::push_actions`] / [`BattleOverlay::push_frame`].
+//!
+//! Siege storm (R-CLAUDE-R3D-D2-BITWA-F-20261223): the running battle comes in
+//! the answers of the siege commands, not in the engine frame
+//! (`RenderLayersDto.battle` stays `None`). [`super::siege_lead`] opens it with
+//! [`BattleOverlay::open_siege`] and feeds every answer to
+//! [`BattleOverlay::feed`]; the engine clock (`frame.vNow`) then replaces the
+//! clock of the window, and a map refresh does not close the battle.
 
-use civ_renderer::battle::clock::BattleClock;
+use civ_client::{playback_opts_of, SiegeBattlePayload, SIEGE_BATTLE_START_SPEED_MUL};
+use civ_renderer::battle::clock::{BattleClock, BATTLE_FRAME_MAX_WALL_DELTA_MS};
 use civ_renderer::battle::field::BattleCamera;
 use civ_renderer::battle::open::{BattleSceneId, OpenBattleScenes};
 use civ_renderer::battle::playback::{BattlePlayback, PlaybackError, PlaybackOpts};
 use civ_renderer::battle::units::{build_battle_scene_with_units_fort, BattleScene3};
-use civ_renderer::gpu::{
-    render_battle_field, render_battle_field_texture, wgpu, GpuContext, RgbaImage,
-};
+use civ_renderer::battle::view::Canvas;
+use civ_renderer::gpu::{render_battle_field_texture, wgpu, GpuContext};
 use civ_renderer::view::battle_view_inputs;
 use civ_view_model::battle::{BattleActionDto, BattleFrameDto};
 use civ_view_model::{BattleSetupDto, BattleViewDto};
 
+use super::battle_camera::BattleCameraControl;
 use super::camera::WindowInput;
 
 /// The battle currently drawn.
@@ -61,6 +68,36 @@ pub struct ActiveBattle {
     pub playback: BattlePlayback,
     /// `vNow` / `vLastWall` / `speedMul` of the battle.
     pub clock: BattleClock,
+    /// Keyboard control of `scene.field.camera`.
+    pub camera_control: BattleCameraControl,
+    /// `vNow` of the engine for a battle the engine runs; `None` = the window
+    /// clock (`clock.v_now()`).
+    pub engine_now: Option<f64>,
+    /// `barsVisible` (`battleScene.ts:2584`).
+    pub bars_visible: bool,
+}
+
+impl ActiveBattle {
+    /// `vNow` the scene is played to.
+    fn v_now(&self) -> f64 {
+        self.engine_now.unwrap_or_else(|| self.clock.v_now())
+    }
+
+    /// Plays up to [`Self::v_now`]. An action the scene cannot show is
+    /// dropped, the rest is still played; returns the first error.
+    fn play(&mut self) -> Result<(), PlaybackError> {
+        let (now, wall) = (self.v_now(), self.clock.v_last_wall());
+        let mut first = Ok(());
+        loop {
+            // Every error drops one queued item, so this ends.
+            let played = self.playback.play_until(&mut self.scene, now, wall);
+            let done = played.is_ok();
+            first = first.and(played);
+            if done {
+                return first;
+            }
+        }
+    }
 }
 
 /// Open-battle registry plus the scene of the shown battle.
@@ -86,28 +123,132 @@ impl BattleOverlay {
     /// The adapter error text for an invalid setup; the overlay is then
     /// closed (the world map stays shown).
     pub fn sync(&mut self, battle: Option<&BattleViewDto>) -> Result<bool, String> {
+        if self.siege_open() {
+            // Not a battle of the frame: its end comes with the siege answers.
+            return Ok(false);
+        }
         match battle {
             None => Ok(self.close()),
             Some(view) => {
                 if self.active.as_ref().is_some_and(|a| a.setup == view.setup) {
                     return Ok(false);
                 }
-                self.close();
-                let inputs =
-                    battle_view_inputs(view).map_err(|e| format!("battle setup: {e:?}"))?;
-                let scene = build_battle_scene_with_units_fort(inputs.opts, &inputs.fort);
-                let playback = BattlePlayback::new(&scene, PlaybackOpts::default());
-                self.next_id += 1;
-                let id = self.next_id;
-                self.open.mark_open(id);
-                self.active = Some(ActiveBattle {
-                    id,
-                    setup: view.setup.clone(),
-                    scene,
-                    playback,
-                    clock: BattleClock::new(),
-                });
+                self.show(view, PlaybackOpts::default(), None)?;
                 Ok(true)
+            }
+        }
+    }
+
+    /// Builds and shows a battle in place of the shown one.
+    fn show(
+        &mut self,
+        view: &BattleViewDto,
+        opts: PlaybackOpts,
+        engine_now: Option<f64>,
+    ) -> Result<(), String> {
+        self.close();
+        let inputs = battle_view_inputs(view).map_err(|e| format!("battle setup: {e:?}"))?;
+        let scene = build_battle_scene_with_units_fort(inputs.opts, &inputs.fort);
+        let playback = BattlePlayback::new(&scene, opts);
+        let camera_control = BattleCameraControl::new(scene.field.camera);
+        self.next_id += 1;
+        let id = self.next_id;
+        self.open.mark_open(id);
+        self.active = Some(ActiveBattle {
+            id,
+            setup: view.setup.clone(),
+            scene,
+            playback,
+            clock: BattleClock::new(),
+            camera_control,
+            engine_now,
+            bars_visible: true,
+        });
+        Ok(())
+    }
+
+    /// Opens the battle of a `StartSiegeStorm` answer. The answer itself still
+    /// goes through [`Self::feed`].
+    ///
+    /// # Errors
+    ///
+    /// No or invalid setup; no battle is shown then.
+    pub fn open_siege(&mut self, start: &SiegeBattlePayload) -> Result<(), String> {
+        let Some(mut setup) = start.setup.clone() else {
+            self.close();
+            return Err("battle setup: missing in the start answer".to_owned());
+        };
+        // The engine starts the fight at once: the scene is the one after
+        // `_endDeployPhase` (`:17311-17322`), without the deploy zone.
+        setup.deploy = None;
+        let opts = playback_opts_of(start, SIEGE_BATTLE_START_SPEED_MUL);
+        self.show(&BattleViewDto { setup }, opts, Some(0.0))
+    }
+
+    /// One answer of a siege command: the speed, then the actions, the frame
+    /// and the scene played to `frame.vNow` (an answer without a frame: to its
+    /// last action). `skip` = the answer of `SkipSiegeBattle`: it carries no
+    /// damage actions, so the bars are taken from the frame.
+    ///
+    /// # Errors
+    ///
+    /// The first thing the scene could not show. The battle can go on: the
+    /// rest of the answer is played and the bars follow the frame.
+    pub fn feed(&mut self, answer: &SiegeBattlePayload, skip: bool) -> Result<(), String> {
+        if let Some(idx) = answer.speed_idx {
+            self.set_speed_idx(i64::try_from(idx).unwrap_or(0), true);
+        }
+        let a = self.active.as_mut().ok_or("no battle shown")?;
+        if skip {
+            // `skip()` ends a pause (`:3696`).
+            a.clock.set_paused(false);
+        }
+        let last = answer.actions.last().map(|x| x.t0);
+        if let Some(now) = answer.frame.as_ref().map(|f| f.v_now).or(last) {
+            a.engine_now = Some(now);
+        }
+        let mut shown = a.playback.push_actions(&answer.actions);
+        if let Some(frame) = &answer.frame {
+            shown = shown.and(a.playback.push_frame(frame));
+        }
+        shown = shown.and(a.play());
+        if let Some(frame) = answer.frame.as_ref().filter(|_| skip || shown.is_err()) {
+            shown = shown.and(a.playback.apply_snapshot(&mut a.scene, frame));
+        }
+        shown.map_err(|e| format!("battle playback: {e:?}"))
+    }
+
+    /// A battle run by the engine is shown.
+    #[must_use]
+    pub fn siege_open(&self) -> bool {
+        self.active.as_ref().is_some_and(|a| a.engine_now.is_some())
+    }
+
+    /// Closes the battle opened by [`Self::open_siege`].
+    pub fn close_siege(&mut self) {
+        if self.siege_open() {
+            self.close();
+        }
+    }
+
+    /// `_togglePause` (`:10922-10927`).
+    pub fn toggle_pause(&mut self) {
+        if let Some(a) = self.active.as_mut() {
+            a.clock.set_paused(!a.clock.paused());
+        }
+    }
+
+    /// `_onKeyToggleBars` (`:10888-10898`): the bars of all units still on
+    /// the field.
+    pub fn toggle_bars(&mut self) {
+        let Some(a) = self.active.as_mut() else {
+            return;
+        };
+        a.bars_visible = !a.bars_visible;
+        let scene = &mut a.scene.field.field.scene;
+        for unit in a.scene.atk.iter().chain(&a.scene.def) {
+            if !unit.removed {
+                scene.nodes[unit.bars.group].visible = a.bars_visible;
             }
         }
     }
@@ -143,12 +284,18 @@ impl BattleOverlay {
         let Some(a) = self.active.as_mut() else {
             return Ok(false);
         };
+        let wall = wall_delta(&a.clock, wall_ms);
         a.clock.advance(wall_ms);
+        if let Some(now) = a.engine_now.as_mut() {
+            // The engine clock moves with its answers; after the end only the
+            // window plays on what is still in the air.
+            if a.playback.finished() {
+                *now += a.clock.scaled_wall_delta(wall);
+            }
+        }
         let before = (a.playback.calls().len(), a.playback.queued());
         let was_animating = a.playback.animating();
-        let res = a
-            .playback
-            .play_until(&mut a.scene, a.clock.v_now(), a.clock.v_last_wall());
+        let res = a.play();
         let changed = was_animating
             || a.playback.animating()
             || before != (a.playback.calls().len(), a.playback.queued());
@@ -213,25 +360,35 @@ impl BattleOverlay {
         self.active.as_ref().map(|a| &a.scene.field.camera)
     }
 
-    /// Renders the shown battle as RGBA bytes (`None` = no battle).
-    ///
-    /// # Errors
-    ///
-    /// The GPU error text.
+    /// A window input for the camera of the shown battle (no battle = no-op).
+    pub fn camera_input(&mut self, input: &WindowInput) {
+        if let Some(a) = self.active.as_mut() {
+            a.camera_control.input(input, &mut a.scene.field.camera);
+        }
+    }
+
+    /// One frame of the battle camera; `true` when the picture changes.
+    pub fn camera_frame(&mut self, canvas: &Canvas) -> bool {
+        self.active
+            .as_mut()
+            .is_some_and(|a| a.camera_control.frame(canvas, &mut a.scene.field.camera))
+    }
+
+    /// Tests only (pixel test of `battle_camera.rs`): the picture of
+    /// [`Self::render_texture`] as RGBA bytes. The window never reads it back.
+    #[cfg(test)]
     pub fn render(
         &self,
         ctx: &GpuContext,
         width: u32,
         height: u32,
-    ) -> Option<Result<RgbaImage, String>> {
-        let a = self.active.as_ref()?;
-        Some(
-            render_battle_field(ctx, width, height, &a.scene.field, &a.scene.field.camera)
-                .map_err(|e| format!("render_battle_field {width}x{height}: {e}")),
-        )
+    ) -> Option<Result<civ_renderer::gpu::RgbaImage, String>> {
+        self.render_texture(ctx, width, height)
+            .map(|texture| super::present::read_back(ctx, &texture?))
     }
 
-    /// [`Self::render`] left on the GPU (GPU-copy present path).
+    /// Renders the shown battle into a texture that stays on the GPU
+    /// (`None` = no battle).
     ///
     /// # Errors
     ///
@@ -250,12 +407,27 @@ impl BattleOverlay {
     }
 }
 
+/// The wall time [`BattleClock::advance`] is about to count for a frame at
+/// `wall_ms` (`_advanceVClock`, `battleScene.ts:9500-9515`): nothing in the
+/// first frame and in a pause, at most 100 ms.
+#[must_use]
+pub fn wall_delta(clock: &BattleClock, wall_ms: f64) -> f64 {
+    if clock.v_last_wall() == 0.0 || clock.paused() {
+        return 0.0;
+    }
+    (wall_ms - clock.v_last_wall()).clamp(0.0, BATTLE_FRAME_MAX_WALL_DELTA_MS)
+}
+
 /// Whether `input` may reach the world-map camera rig. With a battle open
-/// (`main.ts:6742` / `:44285`) only the window size, releases and UI focus
-/// requests pass: a key or button held when the battle opened does not stay
-/// pressed after it closes, and `camCtrl.focusAt` works as in the web, where
-/// the battle stops only `camCtrl.update()` (Esc in a battle closes the city
-/// panel and restores its camera, `main.ts:43908-43929`, `:6600-6603`).
+/// (`main.ts:6742` / `:44285`) only the window size, keys, button releases
+/// and UI focus requests pass; the battle stops only `camCtrl.update()`:
+/// - the `window` `keydown` / `keyup` listeners of the web camera keep the
+///   set of held keys all the time (`camera.ts:222-223`, `:230-231`), and the
+///   battle's own key listeners never stop the event
+///   (`battleScene.ts:10814-10834`). A key only marks itself held here, the
+///   map moves in `tick_camera`, which is off while the battle is open;
+/// - `camCtrl.focusAt` works (Esc in a battle closes the city panel and
+///   restores its camera, `main.ts:43908-43929`, `:6600-6603`).
 #[must_use]
 pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
     !battle_open
@@ -265,6 +437,7 @@ pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
             WindowInput::Resize { .. }
                 | WindowInput::ScaleFactor { .. }
                 | WindowInput::MouseUp
+                | WindowInput::KeyDown { .. }
                 | WindowInput::KeyUp { .. }
                 | WindowInput::Focus { .. }
                 | WindowInput::CursorLeft
@@ -272,11 +445,12 @@ pub fn world_input_allowed(input: &WindowInput, battle_open: bool) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
+    use super::super::pacing::FramePlan;
     use super::*;
     use civ_view_model as vm;
 
-    fn setup(player: vm::BattleSide) -> BattleViewDto {
+    pub(in crate::gpu3d) fn setup(player: vm::BattleSide) -> BattleViewDto {
         let cols = civ_renderer::battle::field::BF_COLS;
         let rows = civ_renderer::battle::field::BF_ROWS;
         let n = usize::try_from(cols * rows).expect("grid");
@@ -400,7 +574,8 @@ mod tests {
         };
         assert!(world_input_allowed(&down, false));
         assert!(world_input_allowed(&wheel, false));
-        assert!(!world_input_allowed(&down, true));
+        // Web `_onKeyDown` (`camera.ts:222`) has no battle gate.
+        assert!(world_input_allowed(&down, true));
         assert!(!world_input_allowed(&wheel, true));
         assert!(world_input_allowed(&up, true));
         assert!(world_input_allowed(
@@ -410,6 +585,93 @@ mod tests {
             },
             true
         ));
+    }
+
+    /// Web `main.ts:44285`: a key pressed during a battle and still held when
+    /// it closes pans the world map; its `keydown` repeats add nothing
+    /// (`keys` is a set, `camera.ts:222`).
+    #[test]
+    fn key_held_through_the_end_of_a_battle_pans_again() {
+        use super::super::camera::CameraRig;
+        use super::super::pacing::{LoopCmd, LoopState};
+        use super::super::runtime::{route_cmd, tick_camera};
+        use super::super::{parse_input, WINDOW_LABEL};
+
+        let mut state = LoopState::new(800, 600);
+        let mut rig = CameraRig::new(800, 600);
+        rig.set_map(168, 120, 1);
+        rig.focus_hex(40, 33, Some(30.0));
+        let start = rig.focus_state().expect("camera");
+        let mut key_frame = |rig: &mut CameraRig, battle_open: bool| {
+            let payload = serde_json::json!({ "kind": "keyDown", "key": "d" });
+            let input = parse_input(WINDOW_LABEL, payload).expect("accepted");
+            route_cmd(&mut state, rig, LoopCmd::Input(input), battle_open);
+            tick_camera(&mut state, rig, 1.0 / 60.0, !battle_open);
+            rig.focus_state().expect("camera")
+        };
+        assert_eq!(key_frame(&mut rig, true), start);
+        let after = key_frame(&mut rig, false);
+        // `keyPanSpeed * (dist / 30)` = 0.3 at distance 30.
+        assert!((after.x - start.x - 0.3).abs() < 1e-9, "{after:?}");
+        assert!((after.z - start.z).abs() < 1e-12);
+    }
+
+    /// Web `camera.ts:222-223`, `main.ts:44285`: the held keys are tracked
+    /// during a battle, only the pan waits. One `keydown` sent in the battle
+    /// and no repeat: the map stands still until the battle closes and moves
+    /// in the first frame after it; a key released in the battle does not.
+    #[test]
+    fn key_pressed_once_in_a_battle_pans_from_the_first_frame_after_it() {
+        use super::super::camera::CameraRig;
+        use super::super::pacing::{LoopCmd, LoopState};
+        use super::super::runtime::{route_cmd, tick_camera};
+
+        // Every camera key of the web (`camera.ts:278-281`) and its direction.
+        for (key, dx, dz) in [
+            ("w", 0.0, -0.3),
+            ("ArrowUp", 0.0, -0.3),
+            ("s", 0.0, 0.3),
+            ("ArrowDown", 0.0, 0.3),
+            ("a", -0.3, 0.0),
+            ("ArrowLeft", -0.3, 0.0),
+            ("D", 0.3, 0.0),
+            ("ArrowRight", 0.3, 0.0),
+        ] {
+            for released in [false, true] {
+                let mut state = LoopState::new(800, 600);
+                let mut rig = CameraRig::new(800, 600);
+                rig.set_map(168, 120, 1);
+                rig.focus_hex(40, 33, Some(30.0));
+                state.frame_ready();
+                let start = rig.focus_state().expect("camera");
+                let key = || key.to_owned();
+
+                let down = LoopCmd::Input(WindowInput::KeyDown { key: key() });
+                route_cmd(&mut state, &mut rig, down, true);
+                for _ in 0..30 {
+                    tick_camera(&mut state, &mut rig, 1.0 / 60.0, false);
+                    assert_eq!(rig.focus_state(), Some(start), "{}: in battle", key());
+                }
+                assert_eq!(state.plan(), FramePlan::Present, "no world redraw");
+                if released {
+                    let up = LoopCmd::Input(WindowInput::KeyUp { key: key() });
+                    route_cmd(&mut state, &mut rig, up, true);
+                }
+
+                // First frame after the battle, no input in between.
+                tick_camera(&mut state, &mut rig, 1.0 / 60.0, true);
+                let after = rig.focus_state().expect("camera");
+                if released {
+                    assert_eq!(after, start, "{}: released in the battle", key());
+                } else {
+                    // `keyPanSpeed * (dist / 30)` = 0.3 at distance 30.
+                    assert!((after.x - start.x - dx).abs() < 1e-9, "{}", key());
+                    assert!((after.z - start.z - dz).abs() < 1e-9, "{}", key());
+                    assert_eq!(after.dist, start.dist);
+                    assert_eq!(state.plan(), FramePlan::Redraw);
+                }
+            }
+        }
     }
 
     /// Web `main.ts:43908-43929` -> `:6600-6603`: the city panel closed during

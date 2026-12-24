@@ -31,14 +31,30 @@
 //! `CIV_GPU3D_FRAMES` (default 120) frames, writes `gpu3d-frame.png` and
 //! `gpu3d-report.json` to `CIV_GPU3D_OUT` (default `./gpu3d-out`) and exits.
 
+pub mod arrival;
 pub mod battle;
+pub mod battle_camera;
 pub mod camera;
+pub mod city_attack;
+pub mod city_pick;
+#[cfg(test)]
+mod e2e_tests;
+pub mod map_click;
 pub mod move_anim;
 pub mod pacing;
+pub mod plate_pick;
 pub mod present;
+#[cfg(test)]
+mod resize_leak_tests;
 pub mod runtime;
 pub mod scene;
+pub mod siege_end;
+pub mod siege_lead;
+#[cfg(test)]
+mod siege_tests;
+pub mod state_event;
 pub mod surface;
+pub mod window_keys;
 
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Sender};
@@ -51,12 +67,13 @@ use tauri::{
     WebviewWindowBuilder, WindowEvent,
 };
 
-use crate::bridge::{BridgeRequest, EngineCommand};
+use crate::bridge::{BridgeRequest, BridgeResponse, EngineCommand};
 use crate::settings::{self, MapView};
 use crate::EngineStateHandle;
 use camera::{WindowInput, INPUT_EVENT};
 use pacing::LoopCmd;
 use runtime::{Autopilot, LoopStats, ThreadArgs};
+use siege_lead::SiegeInbox;
 use surface::{AttemptOutcome, SurfacePhase};
 
 /// Label of the separate 3D window.
@@ -80,7 +97,8 @@ pub fn listens_as_input(label: &str) -> bool {
 }
 
 /// The only window whose pointer/key input reaches the camera: the separate
-/// 3D window (`main` may only send focus requests, [`parse_input`]).
+/// 3D window (`main` may only send focus requests and the pan keys,
+/// [`parse_input`]).
 /// `input.js` calls the command `gpu3d_input`, whose `Webview` argument is the
 /// real sender (set by Tauri, not by the page), so input from any other
 /// window is rejected ([`accept_input`]); FRONT-PRZELACZNIK-A replaced the
@@ -158,6 +176,7 @@ struct SurfaceSlot {
 struct PendingStart {
     instance: wgpu::Instance,
     engine: Arc<Mutex<crate::bridge::EngineBridge<crate::bridge::CivEngineAdapter>>>,
+    siege: SiegeInbox,
     rx: mpsc::Receiver<LoopCmd>,
     autopilot: Option<Autopilot>,
     on_done: Option<Box<dyn FnOnce() + Send>>,
@@ -168,6 +187,28 @@ impl Gpu3dHandle {
     pub fn send(&self, cmd: LoopCmd) {
         if let Ok(tx) = self.tx.lock() {
             let _ = tx.send(cmd);
+        }
+    }
+
+    /// One accepted input: a game key goes to `main` through
+    /// `emit(event, key)` and only there, anything else to the render thread.
+    fn take<E>(
+        &self,
+        game_key: Option<window_keys::MapKey>,
+        input: WindowInput,
+        emit: impl FnOnce(&str, window_keys::MapKey) -> Result<(), E>,
+    ) -> Result<(), E> {
+        if let Some(key) = game_key {
+            return key.route(&self.stats(), emit);
+        }
+        self.send_input(input);
+        Ok(())
+    }
+
+    /// Sends one input of the page ([`WindowInput::expand`]).
+    fn send_input(&self, input: WindowInput) {
+        for input in input.expand() {
+            self.send(LoopCmd::Input(input));
         }
     }
 
@@ -191,6 +232,15 @@ impl Gpu3dHandle {
 pub fn notify_state_changed<R: Runtime>(app: &AppHandle<R>, generation: u64) {
     if let Some(handle) = app.try_state::<Gpu3dHandle>() {
         handle.send(LoopCmd::SessionChanged { generation });
+    }
+}
+
+/// Hands the answer of a siege battle command (`skip` = `SkipSiegeBattle`) to
+/// the 3D loop, which runs the battle ([`siege_lead`]). Called while the engine
+/// is locked, so the loop gets the answers in the order of the engine.
+pub fn siege_answer<R: Runtime>(app: &AppHandle<R>, skip: bool, response: &BridgeResponse) {
+    if let Some(inbox) = app.try_state::<SiegeInbox>() {
+        inbox.accept(skip, response);
     }
 }
 
@@ -251,9 +301,17 @@ fn create_and_spawn<R: Runtime>(
             return Err((Some(start), error));
         }
     };
+    let app = window.app_handle().clone();
+    let to_main = Box::new(move |event: state_event::MainEvent| {
+        let name = event.name();
+        app.emit_to(UI_WINDOW_LABEL, name, event)
+            .map_err(|e| log::warn!("gpu3d: {name} for {UI_WINDOW_LABEL}: {e}"))
+            .is_ok()
+    });
     let PendingStart {
         instance,
         engine,
+        siege,
         rx,
         autopilot,
         on_done,
@@ -263,9 +321,11 @@ fn create_and_spawn<R: Runtime>(
         surface,
         size: (size.width, size.height),
         engine,
+        siege,
         rx,
         stats: Arc::clone(stats),
         autopilot,
+        to_main,
         on_done,
     })
     .map_err(|e| (None, format!("render thread: {e}")))
@@ -358,9 +418,29 @@ fn create_autopilot_session(app: &tauri::App) -> Result<u64, String> {
         .ok_or_else(|| "CreateSession returned no generation".to_owned())
 }
 
+/// Brings the window `label` to the front with the keyboard focus. The 3D
+/// window is hidden in the 2D view and stays so.
+fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
+    let Some(window) = app.get_webview_window(label) else {
+        return;
+    };
+    if label == WINDOW_LABEL && !window.is_visible().unwrap_or(false) {
+        return;
+    }
+    let raised = window
+        .show()
+        .and_then(|()| window.unminimize())
+        .and_then(|()| window.set_focus());
+    if let Err(e) = raised {
+        log::warn!("gpu3d: focus {label}: {e}");
+    }
+}
+
 /// Input of the command `gpu3d_input`: accepted from the webview labelled
-/// [`WINDOW_LABEL`], focus requests also from [`UI_WINDOW_LABEL`]
-/// (`sender` is the label Tauri gives the command).
+/// [`WINDOW_LABEL`], focus requests and pan keys also from [`UI_WINDOW_LABEL`]
+/// (`sender` is the label Tauri gives the command), which also answers the
+/// choice "city or unit?" ([`city_pick::FromMain`]) and tells about the end
+/// screen of a battle ([`siege_end::FromMain`]) here.
 ///
 /// # Errors
 ///
@@ -371,6 +451,21 @@ pub fn accept_input<R: Runtime>(
     input: serde_json::Value,
 ) -> Result<(), String> {
     let handle = app.try_state::<Gpu3dHandle>();
+    if let Some(from_main) = city_pick::FromMain::from_payload(sender, &input) {
+        let gate = handle.map(|h| h.stats().city_pick);
+        if let Some(label) = gate.and_then(|gate| city_pick::answer(&gate, from_main)) {
+            raise(app, label);
+        }
+        return Ok(());
+    }
+    if let Some(from_main) = siege_end::FromMain::from_payload(sender, &input) {
+        let desk = handle.map(|h| h.stats().siege_end);
+        if let Some(label) = desk.and_then(|desk| siege_end::answer(&desk, from_main)) {
+            raise(app, label);
+        }
+        return Ok(());
+    }
+    let game_key = window_keys::MapKey::from_payload(sender, &input);
     let parsed = parse_input(sender, input);
     let count = handle
         .as_ref()
@@ -380,8 +475,11 @@ pub fn accept_input<R: Runtime>(
     }
     let input = parsed?;
     let handle = handle.ok_or_else(|| "gpu3d: 3D loop is not running".to_owned())?;
-    handle.send(LoopCmd::Input(input));
-    Ok(())
+    handle
+        .take(game_key, input, |event, key| {
+            app.emit_to(UI_WINDOW_LABEL, event, key)
+        })
+        .map_err(|e| format!("gpu3d: key for {UI_WINDOW_LABEL}: {e}"))
 }
 
 /// Counts one `gpu3d_input` call in the loop stats; returns the running
@@ -401,7 +499,7 @@ fn count_input(stats: &Mutex<LoopStats>, accepted: bool) -> u64 {
 /// Trace only the first 20 inputs, then every 100th (a drag sends many).
 #[must_use]
 pub fn should_trace(count: u64) -> bool {
-    count <= 20 || count % 100 == 0
+    count <= 20 || count.is_multiple_of(100)
 }
 
 /// One `CIV_GPU3D_TRACE` line of an input call.
@@ -417,7 +515,10 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 ///
 /// Pointer, wheel and key input comes only from the 3D window; the `main`
 /// window, where the HTML panels are, may only ask for a camera focus
-/// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223).
+/// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223)
+/// and send the pan keys ([`WindowInput::is_pan_key`],
+/// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223) and the Escape that none of
+/// its panels took ([`WindowInput::is_escape`]).
 ///
 /// # Errors
 ///
@@ -430,7 +531,7 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
     }
     let input: WindowInput = serde_json::from_value(input)
         .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
-    if from_ui && !input.is_focus_request() {
+    if from_ui && !input.is_focus_request() && !input.is_pan_key() && !input.is_escape() {
         return Err(rejected());
     }
     Ok(input)
@@ -517,6 +618,7 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     let (tx, rx) = mpsc::channel();
     let stats = Arc::new(Mutex::new(LoopStats::default()));
     let engine = Arc::clone(&app.state::<EngineStateHandle>().0);
+    let siege = SiegeInbox::default();
     let handle_for_exit = app.handle().clone();
     let on_done: Option<Box<dyn FnOnce() + Send>> = autopilot
         .as_ref()
@@ -524,6 +626,7 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     let start = PendingStart {
         instance,
         engine,
+        siege: siege.clone(),
         rx,
         autopilot: autopilot.clone(),
         on_done,
@@ -582,9 +685,18 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
         }
         on_event(event, &events_tx, separate, &events_window);
     });
+    if let Some(ui) = app.get_webview_window(UI_WINDOW_LABEL).filter(|_| separate) {
+        let ui_tx = tx.clone();
+        ui.on_window_event(move |event| {
+            for input in ui_window_inputs(event) {
+                let _ = ui_tx.send(LoopCmd::Input(input));
+            }
+        });
+    }
     // Pointer, wheel and keys: Tauri has no such window events (they belong
     // to the webview), so they arrive through the command `gpu3d_input`
     // ([`accept_input`], sender-checked).
+    app.manage(siege);
     app.manage(Gpu3dHandle {
         tx: Mutex::new(tx.clone()),
         join: Mutex::new(join),
@@ -609,6 +721,28 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     Ok(())
 }
 
+/// Camera inputs caused by an event of the `main` (UI) window: taking the
+/// focus releases the pan keys held in the 3D window
+/// ([`camera::release_pan_keys`]). The other direction: [`focus_inputs`].
+fn ui_window_inputs(event: &WindowEvent) -> Vec<WindowInput> {
+    match event {
+        WindowEvent::Focused(true) => camera::release_pan_keys().collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Camera inputs of a focus change of the window with the surface. The
+/// `separate` 3D window taking the focus releases the pan keys pressed in
+/// `main`, whose `keyup` may reach neither webview.
+fn focus_inputs(focused: bool, separate: bool) -> Vec<WindowInput> {
+    let mut inputs = Vec::new();
+    if focused && separate {
+        inputs.extend(camera::release_pan_keys());
+    }
+    inputs.push(WindowInput::Focus { focused });
+    inputs
+}
+
 /// Forwards one window event to the render loop.
 fn on_event<R: Runtime>(
     event: &WindowEvent,
@@ -629,7 +763,9 @@ fn on_event<R: Runtime>(
             }));
         }
         WindowEvent::Focused(focused) => {
-            let _ = events_tx.send(LoopCmd::Input(WindowInput::Focus { focused: *focused }));
+            for input in focus_inputs(*focused, separate) {
+                let _ = events_tx.send(LoopCmd::Input(input));
+            }
         }
         // Closing the separate window only hides it (= switch to 2D), so the
         // 3D view can be shown again; the loop ends with the app.
@@ -664,7 +800,8 @@ mod tests {
             parse_input(WINDOW_LABEL, ok.clone()),
             Ok(WindowInput::KeyDown { key: "w".into() })
         );
-        for sender in ["main", "", "MAP3D", "map3d "] {
+        // `main`: `main_window_input_is_a_closed_list`.
+        for sender in ["Main", "", "MAP3D", "map3d "] {
             let err = parse_input(sender, ok.clone()).unwrap_err();
             assert!(err.contains("rejected"), "{sender:?}: {err}");
         }
@@ -674,7 +811,7 @@ mod tests {
 
     /// The payloads of `frontend-v2/src/controller/cameraFocus.ts` (fixture
     /// checked by `cameraFocus.test.mjs`), sent by `main`, move the camera to
-    /// the hex; nothing else from `main` gets through.
+    /// the hex.
     #[test]
     fn ui_focus_payloads_from_main_set_the_camera_target() {
         let payloads: Vec<serde_json::Value> =
@@ -755,9 +892,279 @@ mod tests {
         for payload in &payloads {
             let input = parse_input(WINDOW_LABEL, payload.clone()).expect("map3d input accepted");
             moved += usize::from(rig.apply(&input));
-            assert!(parse_input("main", payload.clone()).is_err());
         }
         assert!(moved > 0, "page input never reached the camera");
+    }
+
+    /// World step of one web frame at `dist`: `keyPanSpeed * (dist / 30)`
+    /// (`camera.ts:276`), `keyPanSpeed: 0.3` (`main.ts:2200`).
+    fn web_step(dist: f64) -> f64 {
+        0.3 * (dist / 30.0)
+    }
+
+    /// Moves of one frame of `dt` seconds.
+    fn frame(rig: &mut camera::CameraRig, dt: f64) -> (f64, f64) {
+        let a = rig.focus_state().expect("camera");
+        rig.tick(dt);
+        let b = rig.focus_state().expect("camera");
+        assert!((a.dist - b.dist).abs() < 1e-12, "keys never zoom");
+        (b.x - a.x, b.z - a.z)
+    }
+
+    fn assert_move(got: (f64, f64), want: (f64, f64), what: &str) {
+        assert!(
+            (got.0 - want.0).abs() < 1e-9 && (got.1 - want.1).abs() < 1e-9,
+            "{what}: moved {got:?}, web {want:?}"
+        );
+    }
+
+    /// The keyboard session `input.js` sent (from DOM events, checked by
+    /// `map3dInput.test.mjs`): `(payload, web pan direction of the frame after
+    /// it)`, directions of `camera.ts:278-281`.
+    fn key_session() -> Vec<(serde_json::Value, (f64, f64))> {
+        const IDLE: (f64, f64) = (0.0, 0.0);
+        const UP: (f64, f64) = (0.0, -1.0);
+        const DOWN: (f64, f64) = (0.0, 1.0);
+        const LEFT: (f64, f64) = (-1.0, 0.0);
+        const RIGHT: (f64, f64) = (1.0, 0.0);
+        const UP_RIGHT: (f64, f64) = (1.0, -1.0);
+        const DOWN_RIGHT: (f64, f64) = (1.0, 1.0);
+        let want = [
+            // w and a repeated ArrowUp: one speed. Then ArrowUp released, blur
+            // and cursor left with w held, Shift+w released as "W".
+            [UP, UP, UP, UP, UP, IDLE].as_slice(),
+            // The arrows, a, Ctrl+S, Shift+D released as "d".
+            &[UP, IDLE, DOWN, IDLE, LEFT, IDLE, RIGHT, IDLE],
+            &[LEFT, IDLE, DOWN, IDLE, RIGHT, IDLE],
+            // Press w, d, s (w and s cancel); release w, s, d.
+            &[UP, UP_RIGHT, RIGHT, DOWN_RIGHT, RIGHT, IDLE],
+            // Not camera keys in the web: + - = _ q e Space Home PageUp Shift.
+            &[IDLE; 10],
+        ]
+        .concat();
+        let payloads: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("testdata/map3d-input.json")).expect("fixture");
+        let keys = &payloads[5..];
+        assert_eq!(keys.len(), want.len(), "fixture and web table differ");
+        keys.iter().cloned().zip(want).collect()
+    }
+
+    #[test]
+    fn page_keys_pan_the_camera_like_the_web() {
+        for dist in [22.0, 60.0] {
+            // One web frame (1/60 s), then the time-scaled pan of the port
+            // (P4-11 Q2): 1/30 s = 2 web frames, a hitch counts at most 0.1 s.
+            for (dt, frames) in [(1.0 / 60.0, 1.0), (1.0 / 30.0, 2.0), (1.0, 6.0)] {
+                let mut rig = camera::CameraRig::new(1280, 800);
+                rig.set_map(168, 120, 1);
+                rig.focus_hex(40, 33, Some(dist));
+                let step = web_step(dist) * frames;
+                for (i, (payload, dir)) in key_session().into_iter().enumerate() {
+                    let input = parse_input(WINDOW_LABEL, payload.clone()).expect("accepted");
+                    assert!(!rig.apply(&input), "a key alone moves nothing");
+                    assert_move(
+                        frame(&mut rig, dt),
+                        (dir.0 * step, dir.1 * step),
+                        &format!("key event {i} {payload}, dist {dist}, dt {dt}"),
+                    );
+                }
+            }
+        }
+    }
+
+    /// Web: a new game builds a new controller with no keys (`main.ts:44867`);
+    /// the repeated `keydown` of a key still held pans again.
+    #[test]
+    fn held_key_pans_again_in_a_new_session_from_its_repeat() {
+        let (repeat, _) = key_session().swap_remove(1);
+        assert_eq!(repeat["key"], "ArrowUp", "the repeat event of the fixture");
+        let repeat = parse_input(WINDOW_LABEL, repeat).expect("accepted");
+        let mut rig = camera::CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        rig.apply(&repeat);
+        rig.set_map_focus(168, 120, 2, Some((40, 33)));
+        assert_move(frame(&mut rig, 1.0 / 60.0), (0.0, 0.0), "new controller");
+        rig.apply(&repeat);
+        assert_move(frame(&mut rig, 1.0 / 60.0), (0.0, -0.22), "repeat");
+    }
+
+    /// Web `cityUxFrame.ts:131-146`: with the city panel open the left/right
+    /// arrows switch cities and do not pan; every other camera key pans.
+    #[test]
+    fn city_panel_takes_the_left_right_arrows() {
+        let press = |rig: &mut camera::CameraRig, kind: &str, key: &str| {
+            let payload = serde_json::json!({ "kind": kind, "key": key });
+            rig.apply(&parse_input(WINDOW_LABEL, payload).expect("accepted"));
+        };
+        let ui = |rig: &mut camera::CameraRig, payload: serde_json::Value| {
+            rig.apply(&parse_input("main", payload).expect("focus request"));
+        };
+        let mut rig = camera::CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        ui(&mut rig, serde_json::json!({ "kind": "saveFocus" }));
+        ui(
+            &mut rig,
+            serde_json::json!({ "kind": "focusHex", "q": 40, "r": 33, "dist": 30.0 }),
+        );
+        let s = web_step(30.0);
+        for (key, want) in [
+            ("ArrowLeft", (0.0, 0.0)),
+            ("ArrowRight", (0.0, 0.0)),
+            ("ArrowUp", (0.0, -s)),
+            ("ArrowDown", (0.0, s)),
+            ("a", (-s, 0.0)),
+            ("d", (s, 0.0)),
+        ] {
+            press(&mut rig, "keyDown", key);
+            assert_move(frame(&mut rig, 1.0 / 60.0), want, key);
+            press(&mut rig, "keyUp", key);
+        }
+        // Closed panel: the arrows pan; a key held before the panel opens
+        // pans on and its release still counts.
+        ui(&mut rig, serde_json::json!({ "kind": "restoreFocus" }));
+        rig.focus_hex(40, 33, Some(30.0));
+        press(&mut rig, "keyDown", "ArrowLeft");
+        assert_move(frame(&mut rig, 1.0 / 60.0), (-s, 0.0), "panel closed");
+        ui(&mut rig, serde_json::json!({ "kind": "saveFocus" }));
+        assert_move(frame(&mut rig, 1.0 / 60.0), (-s, 0.0), "held before");
+        press(&mut rig, "keyUp", "ArrowLeft");
+        assert_move(frame(&mut rig, 1.0 / 60.0), (0.0, 0.0), "released");
+    }
+
+    /// The UI window taking the focus ends the pan (its webview gets the
+    /// `keyup`); its other events do nothing to the camera.
+    #[test]
+    fn ui_window_focus_releases_the_pan_keys() {
+        assert!(ui_window_inputs(&WindowEvent::Focused(false)).is_empty());
+        assert!(ui_window_inputs(&WindowEvent::Destroyed).is_empty());
+        for key in [
+            "w",
+            "a",
+            "s",
+            "d",
+            "ArrowUp",
+            "ArrowDown",
+            "ArrowLeft",
+            "ArrowRight",
+        ] {
+            let mut rig = camera::CameraRig::new(1280, 800);
+            rig.set_map(168, 120, 1);
+            let down = serde_json::json!({ "kind": "keyDown", "key": key });
+            rig.apply(&parse_input(WINDOW_LABEL, down).expect("accepted"));
+            assert!(rig.tick(1.0 / 60.0), "{key} pans");
+            for input in ui_window_inputs(&WindowEvent::Focused(true)) {
+                rig.apply(&input);
+            }
+            assert!(!rig.tick(1.0 / 60.0), "{key} released");
+        }
+    }
+
+    /// One step of `testdata/main-keys.json`. The node test
+    /// `main.cameraKeys.test.mjs` plays the same steps as DOM events on the
+    /// real `main.ts` and `input.js` and checks that they send `sent`.
+    #[derive(serde::Deserialize)]
+    struct KeyStep {
+        /// Window that gets the event.
+        window: String,
+        event: String,
+        #[serde(default)]
+        key: String,
+        /// Payload of `gpu3d_input`; `None` = the page sends nothing.
+        sent: Option<serde_json::Value>,
+        /// Web pan direction of the next frame (`camera.ts:278-281`).
+        pan: (f64, f64),
+    }
+
+    #[test]
+    fn main_window_keys_pan_the_camera_like_the_web() {
+        let steps: Vec<KeyStep> =
+            serde_json::from_str(include_str!("testdata/main-keys.json")).expect("fixture");
+        let mut rig = camera::CameraRig::new(1280, 800);
+        rig.set_map(168, 120, 1);
+        rig.focus_hex(40, 33, Some(30.0));
+        let s = web_step(30.0);
+        for (i, step) in steps.iter().enumerate() {
+            let what = format!("step {i}: {} {} {}", step.window, step.event, step.key);
+            let inputs = if step.event == "focus" {
+                assert!(step.sent.is_none(), "{what}: focus is a window event");
+                if step.window == UI_WINDOW_LABEL {
+                    ui_window_inputs(&WindowEvent::Focused(true))
+                } else {
+                    focus_inputs(true, true)
+                }
+            } else {
+                let sent = step.sent.iter().cloned();
+                sent.map(|p| parse_input(&step.window, p).expect(&what))
+                    .collect()
+            };
+            for input in &inputs {
+                assert!(!rig.apply(input), "{what}: a key alone moves nothing");
+            }
+            let want = (step.pan.0 * s, step.pan.1 * s);
+            assert_move(frame(&mut rig, 1.0 / 60.0), want, &what);
+        }
+    }
+
+    /// `main` steers the camera only with focus requests and the pan keys.
+    #[test]
+    fn main_window_input_is_a_closed_list() {
+        const PAN: [&str; 12] = [
+            "w",
+            "a",
+            "s",
+            "d",
+            "W",
+            "A",
+            "S",
+            "D",
+            "ArrowUp",
+            "ArrowDown",
+            "ArrowLeft",
+            "ArrowRight",
+        ];
+        let from_main = |payload: serde_json::Value| parse_input("main", payload);
+        for kind in ["keyDown", "keyUp"] {
+            for key in PAN {
+                let payload = serde_json::json!({ "kind": kind, "key": key });
+                assert!(from_main(payload.clone()).is_ok(), "{payload}");
+                assert!(parse_input("other", payload).is_err());
+            }
+            let escape = from_main(serde_json::json!({ "kind": kind, "key": "Escape" }));
+            assert_eq!(escape.is_ok(), kind == "keyDown", "Escape {kind}");
+            for key in [
+                " ", "n", "N", "q", "e", "+", "-", "Home", "PageUp", "Enter", "Tab", "Shift",
+                "Control", "F9", "KeyW", "ww", "",
+            ] {
+                let payload = serde_json::json!({ "kind": kind, "key": key });
+                assert!(from_main(payload.clone()).is_err(), "{payload}");
+            }
+        }
+        for payload in [
+            serde_json::json!({ "kind": "mouseDown", "button": 0, "x": 1.0, "y": 1.0 }),
+            serde_json::json!({ "kind": "mouseMove", "x": 1.0, "y": 1.0 }),
+            serde_json::json!({ "kind": "mouseUp" }),
+            serde_json::json!({ "kind": "wheel", "x": 1.0, "y": 1.0, "deltaY": 1.0 }),
+            serde_json::json!({ "kind": "focus", "focused": true }),
+            serde_json::json!({ "kind": "cursorLeft" }),
+            serde_json::json!({ "kind": "resize", "width": 10, "height": 10 }),
+            serde_json::json!({ "kind": "scaleFactor", "scale": 2.0 }),
+        ] {
+            assert!(parse_input(WINDOW_LABEL, payload.clone()).is_ok());
+            assert!(from_main(payload.clone()).is_err(), "{payload}");
+        }
+    }
+
+    /// The 3D window forwards its focus; only a separate window taking it
+    /// releases the pan keys (losing it keeps them, web `camera.ts:212`).
+    #[test]
+    fn map_window_focus_releases_the_pan_keys() {
+        let focus = |focused| WindowInput::Focus { focused };
+        assert_eq!(focus_inputs(false, true), [focus(false)]);
+        assert_eq!(focus_inputs(true, false), [focus(true)]);
+        let mut want: Vec<_> = camera::release_pan_keys().collect();
+        assert_eq!(want.len(), 8);
+        want.push(focus(true));
+        assert_eq!(focus_inputs(true, true), want);
     }
 
     #[test]

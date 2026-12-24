@@ -20,6 +20,40 @@
     return v * s;
   }
 
+  /**
+   * Keys that act in the `main` window too (web main.ts:43908-44040 @07d2fbd72): Space, Escape, N;
+   * and 1, 2, Enter of the "city or unit?" window (web ui/cityUnitPick.ts), which opens in `main` after a click here.
+   * They carry the other fields its handlers read; Rust passes them on (gpu3d/window_keys.rs).
+   */
+  function isGameKey(e) {
+    return e.key === 'Escape' || e.key === ' ' || e.code === 'Space'
+      || e.code === 'KeyN' || String(e.key).toLowerCase() === 'n'
+      || e.key === '1' || e.key === '2' || e.key === 'Enter';
+  }
+
+  /** The DOM fields for the handlers of `main`. */
+  function gameKey(e) {
+    return { kind: 'keyDown', key: String(e.key), code: String(e.code || ''), repeat: !!e.repeat };
+  }
+
+  /**
+   * An arrow does two things in the web: it pans the map (render/camera.ts:222) and goes from tile to tile of the
+   * "city or unit?" window (ui/cityUnitPick.ts:251). The second one is this copy for `main`; null = no copy.
+   */
+  function toMainCopy(type, e) {
+    return type === 'keydown' && /^Arrow(Left|Right|Up|Down)$/.test(e.key) ? gameKey(e) : null;
+  }
+
+  /**
+   * Keys of a battle: V speed, H bars, P pause (web battleScene.ts:10869-10919 @07d2fbd72). With Ctrl, Meta or
+   * Alt they are no battle keys. Outside a battle Rust ignores them (gpu3d/siege_lead.rs).
+   */
+  function isBattleKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    var k = String(e.key).toLowerCase();
+    return k === 'v' || k === 'h' || k === 'p' || e.code === 'KeyV';
+  }
+
   /** Maps one DOM event onto a WindowInput object, or null (ignored). */
   function toWindowInput(type, e, dpr) {
     switch (type) {
@@ -28,12 +62,23 @@
       case 'pointermove':
         return { kind: 'mouseMove', x: px(e.clientX, dpr), y: px(e.clientY, dpr) };
       case 'pointerup':
+        // Web canvas `mouseup` (main.ts:32352 @07d2fbd72): a click needs the button and the point.
+        return { kind: 'mouseRelease', button: e.button, x: px(e.clientX, dpr), y: px(e.clientY, dpr) };
       case 'pointercancel':
         return { kind: 'mouseUp' };
       case 'wheel':
         return { kind: 'wheel', x: px(e.clientX, dpr), y: px(e.clientY, dpr), deltaY: e.deltaY };
       case 'keydown':
-        return e.repeat ? null : { kind: 'keyDown', key: String(e.key) };
+        // Repeats are sent too: the web `_onKeyDown` (camera.ts:222 @07d2fbd72)
+        // does not check `e.repeat`, so a key still held after a new game or a
+        // battle pans again.
+        if (isGameKey(e)) {
+          return gameKey(e);
+        }
+        if (isBattleKey(e)) {
+          return { kind: 'battleKey', key: String(e.key), code: String(e.code || '') };
+        }
+        return { kind: 'keyDown', key: String(e.key) };
       case 'keyup':
         return { kind: 'keyUp', key: String(e.key) };
       case 'blur':
@@ -52,7 +97,7 @@
     return { sent: counts.sent, ok: counts.ok, err: counts.err, lastError: counts.lastError };
   }
 
-  var api = { COMMAND: COMMAND, toWindowInput: toWindowInput, stats: stats };
+  var api = { COMMAND: COMMAND, toWindowInput: toWindowInput, toMainCopy: toMainCopy, stats: stats };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
@@ -86,6 +131,7 @@
           e.preventDefault();
         }
         send(toWindowInput(type, e, root.devicePixelRatio));
+        send(toMainCopy(type, e));
       },
       opts
     );

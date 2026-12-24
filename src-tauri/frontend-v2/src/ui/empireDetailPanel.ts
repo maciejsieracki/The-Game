@@ -59,7 +59,7 @@ const podzialPracyZProcentuPuli = (procentPuli: number | undefined | null): City
   empireQueries().podzialPracyZProcentuPuli(procentPuli);
 // Etykiety (F/K) — katalog: `stockResourceLabel` (pin `game/building-stock-cost.ts:170-172`),
 // `daninaLabelGenitive` (pin `game/danina-nazwa.ts:17-19`, forma stała).
-const stockResourceLabel = (key: string): string => staticCatalog().labels.stockResourceLabels[key] ?? key;
+const stockResourceLabel = (key: string): string => stockResourceText(key, staticCatalog().labels.stockResourceLabels);
 const daninaLabelGenitive = (_label?: string): string => staticCatalog().labels.daninaGenitive;
 // Czyste formatery liczb (F) — kopie 1:1 pinu (P5-0 Z1, wzorzec `unitRecruitCard.ts` P5.3).
 /** Kopia 1:1 `formatObywateleLabel` (pin `game/manpower.ts:495-499`). */
@@ -101,6 +101,7 @@ import {
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { t as i18nT } from '../i18n'; // i18n-overlay
 import { valueLabel } from './i18nValues'; // i18n-overlay
+import { stockResourceText } from './cityPanel/k04-stock';
 export type { EmpireDetailSnap } from './empireDetailTypes';
 export { empireSectionFromHudAct, empirePanelBlockForSection } from './empirePanelSectionMap';
 
@@ -1067,7 +1068,7 @@ function cityEconMiniSkarbiec(
     ], grid);
   }
   h += '</div>';
-  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-skarbca-2')}" ${i18nT('edpl-wplyw-miasta-po-suwakach')}</div>`;
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-skarbca-2')} ${i18nT('edpl-wplyw-miasta-po-suwakach')}</div>`;
   return h;
 }
 
@@ -1232,7 +1233,7 @@ function renderSkarbiecSection(
     + `<div style="text-align:right">${treasuryBalanceSignedTxt(sumUtrz)}</div></div>`;
   h += '</div>';
 
-  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-skarbca-2')}" ${i18nT('edpl-wplyw-miasta-po-suwakach-2')} `
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-skarbca-2')} ${i18nT('edpl-wplyw-miasta-po-suwakach-2')} `
     + /*q'*/`${i18nT('edpl-budynkow-zloto-i-wojska')} `
     + /*q'*/`${i18nT('edpl-z-magazynu-panstwa-1')} `
     + /*q'*/`${i18nT('edpl-per-miasto-w-tabeli')}</div>`;
@@ -1329,9 +1330,9 @@ function cityEconMiniPraca(rows: EmpireDetailSnap['cityEcon'], upkeep?: number):
   const grid = '1fr 1fr 1fr';
   let h = `<div class="civ-emp-mini">${miniHeader([i18nT('edpl-miasto'), i18nT('edpl-do-puli'), i18nT('edpl-do-budynkow')], grid)}`;
   for (const c of rows) h += miniRow([esc(c.name), signedTxt(c.pracaPula), signedTxt(c.pracaBudynki)], grid);
-  h += /*q'*/`</div><div class="civ-emp-foot">${i18nT('edpl-do-puli-2')}" ${i18nT('edpl-trafia-do-globalnej-puli')}" ${i18nT('edpl-zasila-kolejke-w-miescie')}</div>`;
+  h += /*q'*/`</div><div class="civ-emp-foot">${i18nT('edpl-do-puli-2')} ${i18nT('edpl-trafia-do-globalnej-puli')} ${i18nT('edpl-zasila-kolejke-w-miescie')}</div>`;
   if (upkeep && upkeep > 0) {
-    h += `<div class="civ-emp-foot">${i18nT('edpl-ulepszenia-utrzymanie-upkeep-p', { upkeep: String(Math.round(upkeep)) })}</div>`;
+    h += `<div class="civ-emp-foot">${i18nT('edpl-ulepszenia-utrzymanie-upkeep-p', { upkeep: String(Math.round(upkeep)), upkeepNum: Math.round(upkeep) })}</div>`;
   }
   return h;
 }
@@ -1481,15 +1482,15 @@ function renderPracaSection(
     + `<div style="text-align:right">${signedTxt(tblSumBud)}</div></div>`;
   h += '</div>';
 
-  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-puli-2')}" ${i18nT('edpl-trafia-do-globalnej-puli')}" ${i18nT('edpl-zasila-kolejke-w-miescie')}</div>`;
+  h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-do-puli-2')} ${i18nT('edpl-trafia-do-globalnej-puli')} ${i18nT('edpl-zasila-kolejke-w-miescie')}</div>`;
   if (upkeep > 0) {
-    h += `<div class="civ-emp-foot">${i18nT('edpl-ulepszenia-utrzymanie-upkeep-p', { upkeep: String(upkeep) })}</div>`;
+    h += `<div class="civ-emp-foot">${i18nT('edpl-ulepszenia-utrzymanie-upkeep-p', { upkeep: String(upkeep), upkeepNum: upkeep })}</div>`;
   }
   if (autoUlepszeniaKoszt > 0) {
-    h += `<div class="civ-emp-foot">${i18nT('edpl-auto-ulepszenia-ai-gracz', { autoUlepszeniaKo: String(autoUlepszeniaKoszt) })}</div>`;
+    h += `<div class="civ-emp-foot">${i18nT('edpl-auto-ulepszenia-ai-gracz', { autoUlepszeniaKo: String(autoUlepszeniaKoszt), autoUlepszeniaKoNum: autoUlepszeniaKoszt })}</div>`;
   }
   if (cudaKoszt > 0) {
-    h += `<div class="civ-emp-foot">${i18nT('edpl-cuda-na-mapie-cudakoszt', { cudaKoszt: String(cudaKoszt) })}</div>`;
+    h += `<div class="civ-emp-foot">${i18nT('edpl-cuda-na-mapie-cudakoszt', { cudaKoszt: String(cudaKoszt), cudaKosztNum: cudaKoszt })}</div>`;
   }
 
   h += renderEmpirePracaBudgetSplitSection();
@@ -1499,7 +1500,7 @@ function renderPracaSection(
     const taxRate = empireGlobalDefaultsUi.getOwnerWorkTaxRate?.(ownerId) ?? 1;
     const previewText = (work: number, withEffect: boolean): string => {
       const tax = taxForWorkAmount(work, taxRate);
-      const base = `${work} ${i18nT('edpl-pracy-tax-podatku', { tax: String(tax) })}`;
+      const base = `${work} ${i18nT('edpl-pracy-tax-podatku', { tax: String(tax), taxNum: tax })}`;
       if (!withEffect || tax < 1) return base;
       const eff = empireGlobalDefaultsUi.previewOwnerWorkTaxEffect?.(ownerId, tax);
       return eff
@@ -1508,7 +1509,7 @@ function renderPracaSection(
     };
     h += `<div class="civ-emp-box civ-emp-work-tax" data-work-tax-convert>`
       + /*q'*/`<div class="k">${i18nT('edpl-zamiana-pracy-na-podatek')}</div>`
-      + `<div class="v">${i18nT('edpl-pozostala-pula-n-pracy', { n: String(max), taxRate: String(taxRate) })}</div>`
+      + `<div class="v">${i18nT('edpl-pozostala-pula-n-pracy', { n: String(max), nNum: max, taxRate: String(taxRate), taxRateNum: taxRate })}</div>`
       + `<div class="civ-emp-work-tax-controls">`
       + `<input type="number" min="0" max="${max}" step="1" value="0" data-work-tax-amount aria-label="${i18nT('edpl-praca-do-zamiany-na')}" />`
       + `<button type="button" data-work-tax-submit${max < 1 ? ' disabled' : ''}>${i18nT('edpl-zamien-na-podatek')}</button></div>`
@@ -1533,7 +1534,7 @@ function renderPracaSection(
         const amount = Math.max(0, Math.min(max, Math.floor(Number(input.value) || 0)));
         const tax = taxForWorkAmount(amount, taxRate);
         // Odmowa (0 Pracy / 0 Podatku) idzie do hooka, ktory pokazuje powod - nie cichy brak reakcji.
-        if (amount >= 1 && tax >= 1 && !window.confirm(`${i18nT('edpl-zamienic-amount-pracy-na', { amount: String(amount), tax: String(tax) })}`)) return;
+        if (amount >= 1 && tax >= 1 && !window.confirm(`${i18nT('edpl-zamienic-amount-pracy-na', { amount: String(amount), amountNum: amount, tax: String(tax), taxNum: tax })}`)) return;
         empireGlobalDefaultsUi.onConvertOwnerWorkToTax?.(ownerId, amount);
       });
     });
@@ -1829,7 +1830,7 @@ function renderReligiaSection(religion: EmpireDetailSnap['religion']): string {
   h += '</div>';
 
   h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-pelne-rozbicie-per-miasto')} `
-    + /*q'*/`${i18nT('edpl-efekty-2')}" — ${i18nT('edpl-bonusy-religii-panstwa-aktywne')}</div>`;
+    + /*q'*/`${i18nT('edpl-efekty-2')} — ${i18nT('edpl-bonusy-religii-panstwa-aktywne')}</div>`;
   h += '</div>';
   return h;
 }
@@ -1990,12 +1991,12 @@ export function cityMiastaMiniDetail(
     + /*q'*/`${i18nT('edpl-zywnosc-bilans-lokalny-miasta')} · `
     + /*q'*/`${i18nT('edpl-wzrost-szacowany-wzrostu-ludno')} · `
     + /*q'*/`${i18nT('edpl-surowce-zapotrzebowanie-surowc')} `
-    + /*q'*/`${i18nT('edpl-bez-klamrowania-do-zapasu')}" ${i18nT('edpl-nizej-obywatele')} `
+    + /*q'*/`${i18nT('edpl-bez-klamrowania-do-zapasu')} ${i18nT('edpl-nizej-obywatele')} `
     + /*q'*/`${i18nT('edpl-magazyn-centralny-i-wojsko')} `
     + /*q'*/`${i18nT('edpl-to-popyt-przypisany-do')} `
     + /*q'*/`${i18nT('edpl-surowiec-moze-zejsc-z')} `
     + /*q'*/`${i18nT('edpl-surowiec-sekcja-surowce-karta')}</div>`
-    + /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-wiersz-suma-srednia')}" ${i18nT('edpl-na-dole-suma-dla')} `
+    + /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-wiersz-suma-srednia')} ${i18nT('edpl-na-dole-suma-dla')} `
     + /*q'*/`${i18nT('edpl-wzrost-tam-srednia-z')}</div>`;
   // N1 (Evaluator, notatka na 89c16ec1): queueMicrotask(wireMiastaColFilter) NIE jest tu wołane —
   // ta funkcja bywa wołana 2x na render() (patrz detailFor w render()), co podpinałoby listenery
@@ -2362,7 +2363,7 @@ export function renderMiastoSection(
         + /*q'*/`${i18nT('edpl-koszt-0-100')} <b>${i18nT('edpl-nie')}</b> ${i18nT('edpl-udzial-wzgledem-innych-miast')} `
         + /*q'*/`${i18nT('edpl-produkcja-nauki-wygaszony-pase')} `
         + /*q'*/`${i18nT('edpl-procent-dotyczy-wylacznie-pozy')} `
-        + /*q'*/`${i18nT('edpl-zgromadzony-na-tym-budynku')}" ${i18nT('edpl-liczba-pozycji-za-frontem')} `
+        + /*q'*/`${i18nT('edpl-zgromadzony-na-tym-budynku')} ${i18nT('edpl-liczba-pozycji-za-frontem')} `
         + /*q'*/`${i18nT('edpl-ewentualny-wczesniejszy-postep')}</div>`
       : /*q'*/`<div class="civ-emp-empty">${i18nT('edpl-brak-aktywnej-produkcji-w')}</div>`;
   }
@@ -2610,7 +2611,7 @@ export function renderObywateleSection(
       + `<div>${i18nT('edpl-cywilizacja')}</div><div>${sZdrowie}</div></div>`;
     h += '</div>';
     h += /*q'*/`<div class="civ-emp-foot">${i18nT('edpl-studnia-akwedukt-laznia-public')} `
-      + /*q'*/`${i18nT('edpl-patrz-budynki')}" ${i18nT('edpl-w-rozbiciu-zrodel-nizej')}</div>`;
+      + /*q'*/`${i18nT('edpl-patrz-budynki')} ${i18nT('edpl-w-rozbiciu-zrodel-nizej')}</div>`;
   }
 
   // — SZCZĘŚCIE / ZADOWOLENIE — rozbicie na źródła (dociągnięcie
@@ -2731,7 +2732,7 @@ export function renderObywateleSection(
     const eraMultTxt = formatLiczbaPl(citizenRate / CITIZEN_UPKEEP_RATE_PER_CITIZEN, 1);
     h += `<div class="civ-emp-foot">${formatLiczbaPl(citizenRate, 1)} ${i18nT('edpl-szt-surowca')} `
       + `${i18nT('edpl-na-obywatela-na-ture', { eraMultTxt: String(eraMultTxt) })} `
-      + `${i18nT('edpl-z-citizenrescount-surowcow-wym', { citizenResCount: String(citizenResCount) })} `
+      + `${i18nT('edpl-z-citizenrescount-surowcow-wym', { citizenResCount: String(citizenResCount), citizenResCountNum: citizenResCount })} `
       + /*q'*/`${i18nT('edpl-cywilizacja-to-zuzycie-calego')} `
       + /*q'*/`${i18nT('edpl-miescie-rozbicie-per-surowiec')}</div>`;
   }
@@ -3532,7 +3533,7 @@ function renderSurowceSection(rows: EmpireResourceRow[], economy?: EconomyGrossN
   }
 
   sur += `<div class="civ-emp-res-foodnote"><span class="k">${i18nT('edpl-zywnosc')}</span>`
-    + `<span>${i18nT('edpl-ma-osobny')} <b>${i18nT('edpl-magazyn-centralny')}</b> — ${i18nT('edpl-chip-hud-spichlerz')}" · ${i18nT('edpl-panel-spichlerz-centralny')} `
+    + `<span>${i18nT('edpl-ma-osobny')} <b>${i18nT('edpl-magazyn-centralny')}</b> — ${i18nT('edpl-chip-hud-spichlerz')} · ${i18nT('edpl-panel-spichlerz-centralny')} `
     + `${i18nT('edpl-nie-wchodzi-do-wspolnej')}</span></div>`;
 
   sur += `<div class="civ-emp-res-legend">`
@@ -4140,7 +4141,11 @@ function render(): void {
     // jednego czerwonego `.civ-emp-alert`. Dwa poziomy pilności wracają przez modyfikator `.warn`.
     // / EN: AMBER variant — this is an UPCOMING event, not one already happening; the reskin had
     // flattened both urgency levels into the single red alert.
-    armia += `<div class="civ-emp-alert warn"><b>${i18nT('edpl-glod-wojska-za-zywnosckarencja', { zywnoscKarencjaZ: String(e.zywnoscKarencjaZaTur) })}</b> — ${i18nT('edpl-magazyn-ujemny')}</div>`;
+    // R-CLAUDE-D5-I18N-ODMIANA-RESZTA (runda 5, zarzut FC W3): gałąź działa tylko dla zywnoscKarencjaZaTur > 0
+    // (glodZaTur, wyżej), więc `?? 0` jest nieosiągalne i służy tylko typowi argumentu (FluentVariable bez undefined).
+    // Dawne `?? Number.NaN` było martwe. Gdyby wartość zniknęła: przy 0 selektor pl daje [many] „tur” (jak baza),
+    // a przy NaN *[other] „tury” (różni się od bazy „tur”), więc 0 zostaje wyborem.
+    armia += `<div class="civ-emp-alert warn"><b>${i18nT('edpl-glod-wojska-za-zywnosckarencja', { zywnoscKarencjaZ: String(e.zywnoscKarencjaZaTur), zywnoscKarencjaZNum: e.zywnoscKarencjaZaTur ?? 0 })}</b> — ${i18nT('edpl-magazyn-ujemny')}</div>`;
   }
   if (uchwaly.length > 0) {
     armia += renderUchwalyHtml(uchwaly);
@@ -4225,7 +4230,7 @@ function render(): void {
           st = '—';
         }
       }
-      kult += `<div class="${cls}"><span class="lbl">${i18nT('edpl-prog-i-t-kultury', { i: String(i + 1), t: String(t) })}</span>`
+      kult += `<div class="${cls}"><span class="lbl">${i18nT('edpl-prog-i-t-kultury', { i: String(i + 1), t: String(t), tNum: t })}</span>`
         + `<span class="st">${st}</span></div>`;
     });
     kult += `</div>`;

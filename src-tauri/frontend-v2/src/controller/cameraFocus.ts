@@ -24,7 +24,8 @@ export interface HexRef {
 export type FocusInput =
   | { kind: 'focusHex'; q: number; r: number; dist?: number }
   | { kind: 'saveFocus' }
-  | { kind: 'restoreFocus' };
+  | { kind: 'restoreFocus' }
+  | { kind: 'keyDown'; key: 'Escape' };
 
 /** Distance for event cards and the first city of a seat (`:16422`, `:18993`, `:27043`, `:27082`). */
 export const EVENT_FOCUS_DIST = 22;
@@ -41,6 +42,8 @@ export interface CameraFocus {
   save(): void;
   /** Return to the remembered camera. */
   restore(): void;
+  /** The 3D window drops the unit selection in the engine; a move animation on the map goes on. */
+  clearSelection(): void;
 }
 
 /** Fire and forget: without the 3D window (build without `gpu3d`, no adapter) there is no camera to move. */
@@ -52,6 +55,7 @@ export function createCameraFocus(transport: Pick<Transport, 'invoke'>): CameraF
     focusHex: ({ q, r }, dist) => send({ kind: 'focusHex', q, r, ...(dist === undefined ? {} : { dist }) }),
     save: () => send({ kind: 'saveFocus' }),
     restore: () => send({ kind: 'restoreFocus' }),
+    clearSelection: () => send({ kind: 'keyDown', key: 'Escape' }),
   };
 }
 
@@ -75,9 +79,10 @@ export type EventFocusTarget =
 
 export interface CameraFocusHost {
   unitHex(unitId: string): HexRef | null;
-  selectUnit(unitId: string): void;
+  /** A promise = the selection is made by Rust; the camera moves after it. */
+  selectUnit(unitId: string): void | Promise<void>;
   /** Selects the next unit of the queue and returns its hex; `null` = none (the host clears the selection). */
-  cycleUnit(delta: -1 | 1, queue: UnitCycleQueue): HexRef | null;
+  cycleUnit(delta: -1 | 1, queue: UnitCycleQueue): HexRef | null | Promise<HexRef | null>;
   /** World map with no blocking panel, animation or running end of turn (`:43936`). */
   canCycleWithSpace(): boolean;
   /** `null` = the owner has no capital on the map. */
@@ -119,31 +124,36 @@ export interface CameraFocusTriggers {
   onSeatChanged(ownerId: number, startHex: HexRef | null): void;
 }
 
-function isTextInput(element: Element | null): boolean {
+export function isTextInput(element: Element | null): boolean {
   return element !== null
     && (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || (element as HTMLElement).isContentEditable);
+}
+
+/** Runs `next` at once for a plain value, later for a promise; hosts handle their own errors. */
+function after<T>(value: T | Promise<T>, next: (value: T) => void): void {
+  if (value instanceof Promise) void value.then(next);
+  else next(value);
 }
 
 export function createCameraFocusTriggers(camera: CameraFocus, host: CameraFocusHost): CameraFocusTriggers {
   const focus = (hex: HexRef | null, dist?: number): void => {
     if (hex) camera.focusHex(hex, dist);
   };
+  const cycle = (delta: -1 | 1, queue: UnitCycleQueue): void => after(host.cycleUnit(delta, queue), (hex) => focus(hex));
   const focusUnit = (unitId: string): void => focus(host.unitHex(unitId));
   const focusCapital = (ownerId: number): void => focus(host.capitalHex(ownerId));
 
   return {
-    onSelectArmy: (unitId) => {
-      host.selectUnit(unitId);
-      focusUnit(unitId);
-    },
-    onCycleUnit: (delta) => focus(host.cycleUnit(delta, 'all')),
+    onSelectArmy: (unitId) => after(host.selectUnit(unitId), () => focusUnit(unitId)),
+    onCycleUnit: (delta) => cycle(delta, 'all'),
     onKeyDown: (event) => {
       if (event.code !== 'Space' && event.key !== ' ') return;
+      if (event.defaultPrevented) return; // Space on a focused list row has already selected that army
       if (isTextInput(document.activeElement) || event.repeat || !host.canCycleWithSpace()) return;
       event.preventDefault();
-      focus(host.cycleUnit(1, 'active'));
+      cycle(1, 'active');
     },
-    onUnitDone: () => focus(host.cycleUnit(1, 'moves')),
+    onUnitDone: () => cycle(1, 'moves'),
     onTurnStart: (selectedUnitId) => {
       if (selectedUnitId !== null) focusUnit(selectedUnitId);
     },

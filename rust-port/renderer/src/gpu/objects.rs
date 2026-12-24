@@ -45,8 +45,8 @@
 
 use super::context::GpuContext;
 use super::draw::{
-    geometry_bounds_center, render_batches, BatchMaterial, BatchTopology, FaceSide, MeshBatch,
-    Shading,
+    geometry_bounds_center, render_batches, world_sort_point, BatchMaterial, BatchTopology,
+    FaceSide, MeshBatch, Shading,
 };
 use super::error::GpuError;
 use super::image::RgbaImage;
@@ -143,6 +143,7 @@ fn mesh_batch(
     if (topology == BatchTopology::Lines) != (material.kind == MaterialKind::LineBasic) {
         return None;
     }
+    let sort_center = geometry_bounds_center(&mesh.positions);
     Some(MeshBatch {
         label,
         positions: mesh.positions.clone(),
@@ -164,7 +165,8 @@ fn mesh_batch(
         colors: vec![material.linear_color().to_f32()],
         material: bm,
         render_order: mesh.render_order,
-        sort_center: geometry_bounds_center(&mesh.positions),
+        sort_center,
+        sort_point: Some(world_sort_point(&mesh.world_f64, sort_center)),
     })
 }
 
@@ -288,7 +290,7 @@ pub fn city_batches(cities: &CityRenderer) -> Vec<MeshBatch> {
 /// part of `miasto-kamien.ts:106,120,133` / `miasto-braz.ts:116,130,143`
 /// (bodies and roofs alike) is `castShadow` only, the `plac` circle sets
 /// neither flag.
-fn tag_node_shadow(b: &mut MeshBatch, scene: &Scene) {
+pub(super) fn tag_node_shadow(b: &mut MeshBatch, scene: &Scene) {
     let node = b
         .label
         .rsplit_once('#')

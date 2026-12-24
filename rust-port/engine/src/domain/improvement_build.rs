@@ -20,6 +20,7 @@
 //! - Kolejnosc zbiorow JS (`Set`) jest zachowana tam, gdzie wynik zalezy od niej (`Vec` o unikalnych
 //!   elementach); `Map<string,..>` bez zaleznosci od kolejnosci -> `BTreeMap`.
 
+use std::collections::hash_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::OnceLock;
 
@@ -182,7 +183,7 @@ impl BuildHex {
         hex_key(self.q, self.r)
     }
 
-    fn as_hex_like(&self) -> HexLike {
+    pub(crate) fn as_hex_like(&self) -> HexLike {
         HexLike {
             ulepszenie: self.ulepszenie.clone(),
             ulepszenia: self.ulepszenia.clone(),
@@ -197,28 +198,40 @@ pub fn hex_key(q: i32, r: i32) -> String {
     format!("{q},{r}")
 }
 
+/// Odwrotnosc [`hex_key`]: `None` dla tekstu, ktorego [`hex_key`] nie tworzy (`"01,2"`, `"+1,2"`, `"-0,1"`, spacje).
+fn parse_canonical_hex_key(key: &str) -> Option<(i32, i32)> {
+    let part = |text: &str| -> Option<i32> {
+        // `parse` przyjmuje tez `+` i zera wiodace.
+        let digits = text.strip_prefix('-').unwrap_or(text);
+        let canonical = text == "0" || !digits.starts_with(['0', '+']);
+        canonical.then(|| text.parse().ok())?
+    };
+    let (q, r) = key.split_once(',')?;
+    Some((part(q)?, part(r)?))
+}
+
 /// Web `GameMap` w zakresie czytanym przez ten plik: `hexes` (klucz `"q,r"` == `coords`, ZALOZENIE Z9
 /// z M14) i `riverPaths`.
 #[derive(Debug, Clone, Default)]
 pub struct BuildMap {
     hexes: Vec<BuildHex>,
-    index: HashMap<String, usize>,
+    /// Wspolrzedne zamiast tekstu `"q,r"` (bez alokacji na kafel); `hex` przyjmuje nadal klucz tekstowy.
+    index: HashMap<(i32, i32), usize>,
     pub river_paths: Vec<Vec<(i32, i32)>>,
 }
 
 impl BuildMap {
     pub fn new(hexes: Vec<BuildHex>, river_paths: Vec<Vec<(i32, i32)>>) -> Self {
         let mut map = Self {
-            hexes: Vec::new(),
-            index: HashMap::new(),
+            hexes: Vec::with_capacity(hexes.len()),
+            index: HashMap::with_capacity(hexes.len()),
             river_paths,
         };
         for hex in hexes {
-            let key = hex.key();
-            match map.index.get(&key) {
-                Some(&i) => map.hexes[i] = hex,
-                None => {
-                    map.index.insert(key, map.hexes.len());
+            match map.index.entry((hex.q, hex.r)) {
+                Entry::Occupied(slot) => map.hexes[*slot.get()] = hex,
+                Entry::Vacant(slot) => {
+                    slot.insert(map.hexes.len());
                     map.hexes.push(hex);
                 }
             }
@@ -227,7 +240,13 @@ impl BuildMap {
     }
 
     pub fn hex(&self, key: &str) -> Option<&BuildHex> {
-        self.index.get(key).map(|&i| &self.hexes[i])
+        let (q, r) = parse_canonical_hex_key(key)?;
+        self.hex_at(q, r)
+    }
+
+    /// Jak [`Self::hex`], bez budowania klucza tekstowego.
+    pub fn hex_at(&self, q: i32, r: i32) -> Option<&BuildHex> {
+        self.index.get(&(q, r)).map(|&i| &self.hexes[i])
     }
 
     /// `Object.values(map.hexes)`.
@@ -895,8 +914,9 @@ pub fn hex_keys_within_radius(cq: i32, cr: i32, rad: f64, map: &BuildMap) -> Vec
     };
     hex_disk_offsets(r)
         .into_iter()
-        .map(|(dq, dr)| hex_key(cq + dq, cr + dr))
-        .filter(|key| map.hex(key).is_some())
+        .map(|(dq, dr)| (cq + dq, cr + dr))
+        .filter(|&(q, r)| map.hex_at(q, r).is_some())
+        .map(|(q, r)| hex_key(q, r))
         .collect()
 }
 
@@ -1036,7 +1056,7 @@ fn hex_neighbors(q: i32, r: i32) -> Vec<(i32, i32)> {
 /// Kwalifikator z `createQualifier` (`buildImprovementQualifier`, `:1169`).
 pub struct Qualifier<'a> {
     state: &'a ImprovementBuildState,
-    river_hex_set: HashSet<String>,
+    river_hex_set: HashSet<(i32, i32)>,
     player_era: f64,
     player_owner_id_num: i64,
     territory_nodes: &'a [TerritoryNode],
@@ -1061,9 +1081,7 @@ impl<'a> Qualifier<'a> {
         let defaults = &tables().file.domyslne;
         let mut river_hex_set = HashSet::new();
         for path in &state.map.river_paths {
-            for (q, r) in path {
-                river_hex_set.insert(hex_key(*q, *r));
-            }
+            river_hex_set.extend(path.iter().copied());
         }
         Self {
             state,
@@ -1100,7 +1118,7 @@ impl<'a> Qualifier<'a> {
             if self.road_keys.contains(nb_key.as_str()) {
                 return true;
             }
-            if let Some(nb_hex) = self.state.map.hex(&nb_key) {
+            if let Some(nb_hex) = self.state.map.hex_at(nq, nr) {
                 if hex_has_road(nb_hex) {
                     return true;
                 }
@@ -1126,25 +1144,28 @@ impl<'a> Qualifier<'a> {
     }
 
     fn is_river_adjacent(&self, q: i32, r: i32) -> bool {
-        let key = hex_key(q, r);
         if self
             .state
             .map
-            .hex(&key)
+            .hex_at(q, r)
             .is_some_and(|hex| hex.river_present)
         {
             return true;
         }
-        if self.river_hex_set.contains(&key) {
+        if self.river_hex_set.contains(&(q, r)) {
             return true;
         }
         for (nq, nr) in hex_neighbors(q, r) {
-            let nk = hex_key(nq, nr);
-            if self.river_hex_set.contains(&nk) {
+            if self.river_hex_set.contains(&(nq, nr)) {
                 return true;
             }
             // R-WEB-IRRIGATION-RIVER-DEFINITION-UNIFY-Q1 (`isHexNearRiver`): sasiad z wlasnym `rzeka.obecna` tez.
-            if self.state.map.hex(&nk).is_some_and(|hex| hex.river_present) {
+            if self
+                .state
+                .map
+                .hex_at(nq, nr)
+                .is_some_and(|hex| hex.river_present)
+            {
                 return true;
             }
         }
@@ -1191,7 +1212,7 @@ impl<'a> Qualifier<'a> {
     /// `qualifies("droga")` (gracz i AI), nie zmienia wyniku.
     pub fn road_build_block_reason(&self, q: i32, r: i32) -> Option<&'static str> {
         let hex_key_str = hex_key(q, r);
-        let Some(hex) = self.state.map.hex(&hex_key_str) else {
+        let Some(hex) = self.state.map.hex_at(q, r) else {
             return Some("Poza mapą.");
         };
         if !tables().teren_ladu.contains(&hex.terrain) {
@@ -1216,7 +1237,7 @@ impl<'a> Qualifier<'a> {
         let state = self.state;
         let hex_key_str = hex_key(q, r);
 
-        let Some(hex) = state.map.hex(&hex_key_str) else {
+        let Some(hex) = state.map.hex_at(q, r) else {
             return false;
         };
         let teren = hex.terrain;
@@ -1658,7 +1679,8 @@ pub fn create_improvement_build_api<'a>(
     let mut seen: HashSet<String> = HashSet::new();
     let mut candidates: Vec<String> = Vec::new();
     let mut add = |key: String| {
-        if seen.insert(key.clone()) {
+        if !seen.contains(&key) {
+            seen.insert(key.clone());
             candidates.push(key);
         }
     };

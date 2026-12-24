@@ -620,7 +620,7 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
           const unspent = trybAuto ? (config.getUnspentBudgetWarning?.() ?? null) : null;
           if (unspent && unspent.waitingHexes > 0) {
             html += '<div class="civ-build-unspent" role="status" data-ulepszenia-unspent>'
-              + `<span><b>${tx('bmhd-budzet-niewydany')}</b> ${tx('bmhd-zywnosc-powstaje-tylko-na', { waitingHexes: String(unspent.waitingHexes) })}</span>`
+              + `<span><b>${tx('bmhd-budzet-niewydany')}</b> ${tx('bmhd-zywnosc-powstaje-tylko-na', { waitingHexes: String(unspent.waitingHexes), waitingHexesNum: unspent.waitingHexes })}</span>`
               + '</div>';
           }
         }
@@ -707,7 +707,7 @@ export function createBuildModeHud(config: BuildModeHudConfig): BuildModeHudApi 
       const ic = impIconHtml(t.key);
       const costLabel = t.kosztPraca <= 0 ? 'FREE' : t.kosztPraca + ' P';
       const hint = techLocked
-        ? (t.lockHint ?? (t.techLabel ? tx('bmhd-technologia') + t.techLabel + '»' : tx('bmhd-zablokowane')))
+        ? (t.lockHint ?? (t.techLabel ? tx('bmhd-technologia', { techLabel: t.techLabel }) : tx('bmhd-zablokowane')))
         : insufficientPraca
           ? `${tx('bmhd-za-malo-pracy-potrzeba', { kosztPraca: String(t.kosztPraca), pracaPool: String(Math.floor(pracaPool)) })}`
           : '';

@@ -41,42 +41,60 @@ hd-realny-niepokryty-deficyt = Real uncovered deficit:
 hd-zaczyna-brakowac-zywnosci-czer = Food is starting to run short (red)
 hd-glod-wojska-atrycja-hp = Army starvation: HP attrition in progress!
 hd-glod-wojska-za-zywnosckarencja = Army starvation in { $zywnoscKarencjaZ } { $zywnoscKarencjaZ2 } — storage negative!
-hd-uchwala-solanka-zapasowa = Decree “Reserve salt works
+hd-uchwala-solanka-zapasowa = Decree “Reserve salt works”
 hd-spichlerz-krolewski-sol-armia = (Royal Granary · Salt): army outside territory 2→1 🍞/turn
 hd-spichlerz-krolewski = × Royal Granary
 hd-armia-wojsko-i-rekruci = Army — troops and recruits
 hd-jednostki-na-mapie = Units on the map:
 hd-pula-rekrutow = Recruit pool:
-hd-mozna-zwerbowac-rekrutekw-peln = Can recruit: { $rekrutEkw } full units from the whole pool
+hd-mozna-zwerbowac-rekrutekw-peln = Can recruit: { $rekrutEkw } { $rekrutEkwNum ->
+    [one] full unit
+   *[other] full units
+  } from the whole pool
 hd-koszt-kosztjednostki-rekr-szt = (cost { $kosztJednostki } recr./pc)
 hd-odnowa-puli-regen-rekr = Pool replenishment: { $regen } recr./turn
 hd-koszt-zywnosci-armii-koszt = Army food cost: { $koszt } 🍞/turn
 hd-w-magazynie-panstwa = In state storage:
 hd-miasta-osiedla-imperium = Cities — empire settlements
-hd-duza-liczba-osiedla-miast = Large number: { $osiedla } cities
+hd-duza-liczba-osiedla-miast = Large number: { $osiedla } { $osiedlaNum ->
+    [one] city
+   *[other] cities
+  }
 hd-obyw-ture = cit./turn
 hd-przyrost-ludnosci-lacznie = (total population growth)
 hd-kliknij-po-tabele-per = Click for the per-city table (citizens, production, treasury, food).
 hd-obywatele-laczna-populacja-imp = Citizens — total empire population
-hd-duza-liczba-ludnosc-obywateli = Large number: { $ludnosc } citizens (sum of the population of all the player's cities)
+hd-duza-liczba-ludnosc-obywateli = Large number: { $ludnosc } { $ludnoscNum ->
+    [one] citizen
+   *[other] citizens
+  } (sum of the population of all the player's cities)
 hd-hud-nie-rozdziela-przyrostu = (the HUD does not separate population gains and losses — it shows the balance)
 hd-kultura-wplyw-kulturowy-imperi = Culture — cultural influence of the empire
 hd-duza-liczba-stock-pkt-2 = Large number: { $stock } Culture pts (empire stock)
 hd-pkt-kultury-ture = Culture pts/turn
 hd-brak-dzis-drenazy-kultury = (no Culture drains today)
 hd-religia-wierni-religii-panstwa = Religion — followers of the state religion
-hd-duza-liczba-stock-wiernych = Large number: { $stock } followers (total in the empire)
+hd-duza-liczba-stock-wiernych = Large number: { $stock } { $stockNum ->
+    [one] follower
+   *[other] followers
+  } (total in the empire)
 hd-wiernych-ture = followers/turn
 hd-brak-dzis-drenazy-wiernych = (no follower drains today; total spread)
 hd-surowce-magazyn-panstwa = Resources — state storage
-hd-podsumowanie-summary-surowcow = Summary: { $summary } stored resources without an alert (OK / all)
+hd-podsumowanie-summary-surowcow = Summary: { $summary } { $summaryNum ->
+    [one] stored resource
+   *[other] stored resources
+  } without an alert (OK / all)
 hd-alert-co-najmniej-jeden = Alert: at least one resource at the storage limit or in shortage
 hd-niedobor-czerwony = Shortage (red):
 hd-brutto-surowcebrutto-netto-sur = GROSS { $surowceBrutto } → NET { $surowceNetto } pcs/turn (sum of resources)
 hd-najgorszy-bilans-label-netto = Worst balance: { $label } { $netto }/turn
 hd-brutto-brutto-netto = : gross { $brutto }, net
 hd-handel-wymiana-z-obcymi = Trade — exchange with foreign civilizations
-hd-brutto-income-pkt-pieniadza = GROSS: { $income } Money pts/turn (income from { $routes } active trade routes) → NET: { $income2 } (routes have no costs; this income is already included in Treasury income)
+hd-brutto-income-pkt-pieniadza = GROSS: { $income } Money pts/turn (income from { $routesNum ->
+    [one] { $routes } active trade route
+   *[other] { $routes } active trade routes
+  }) → NET: { $income2 } (routes have no costs; this income is already included in Treasury income)
 hd-moc-imperium-sila-absolutna = Imperial Power — the absolute strength of the state
 hd-przyrost-pierwsza-liczba-brutt = Growth: first number = GROSS (income before costs), second = NET (after all payments = stock change per turn)
 hd-skarbiec = Treasury
@@ -90,8 +108,14 @@ hd-miasta = Cities
 hd-obywatele = Citizens
 hd-kultura = Culture
 hd-religia = Religion
-hd-koszt-jednej-jednostki-kosztje = Cost of one unit: { $kosztJednostki } recruits
-hd-manpower-rekrfull-mozesz-zwerb = Manpower: { $rekrFull } · You can recruit { $recruitCount } full units{ $recruitCostTitle } · Click for details.
+hd-koszt-jednej-jednostki-kosztje = Cost of one unit: { $kosztJednostki } { $kosztJednostkiNum ->
+    [one] recruit
+   *[other] recruits
+  }
+hd-manpower-rekrfull-mozesz-zwerb = Manpower: { $rekrFull } · You can recruit { $recruitCount } { $recruitCountNum ->
+    [one] full unit
+   *[other] full units
+  }{ $recruitCostTitle } · Click for details.
 hd-moc-imperium-sila-absolutna-2 = Imperial Power — the absolute strength of the state · Large number: Power points (total empire strength) · Click for details.
 hd-civpedia-poradnik-i-encykloped = Civpedia — guide and encyclopedia
 hd-pelny-ekran = Full screen

@@ -14,10 +14,13 @@
 //! [`GeneratedWorld`] (web `GameMap` fields `hexes`, `riverPaths`, `riverPathKinds`,
 //! `startPositions` plus the deposit meta and village sites).
 //!
-//! One shared Mulberry32 stream ([`GenRng`]) is threaded through every call that consumes
-//! `rand()` in the web (`buildPermTable`, `defaultShapeParams`, zone centres,
-//! `ensureReliefGridCoverage`, `growMountainRanges`), in the web order. The state is returned in
-//! [`MapGenState`] so part B continues the very same stream.
+//! One shared `rand` stream ([`GenRng`]) is threaded through every call that consumes `rand()` in
+//! the web (`buildPermTable`, `defaultShapeParams`, zone centres, `ensureReliefGridCoverage`,
+//! `growMountainRanges`), in the web order. The state is returned in [`MapGenState`] so part B
+//! continues the very same stream. The stream depends on the session marker
+//! (`GenVariant::new_rng`): the exact `u32` mulberry32 for marker 1
+//! (`generate_keeping_deleted_deposits`), and the web double state (`WebMulberry32`) for
+//! marker 2 (`generate`).
 //!
 //! Progress reporting (`reportMapGenPhase`), timers and `snapPangeaBagelAudit` are diagnostics
 //! without effect on `hexes` (the audit is a no-op unless started) and are omitted.
@@ -97,17 +100,65 @@ pub const DEFAULT_HEIGHT: u32 = 28;
 /// generator.ts:154 `seed || 42`.
 const FALLBACK_SEED: u32 = 42;
 
+/// Web `mulberry32(seed)` (gen-helpers.ts:57-64, pin 07d2fbd72) with its JS number state.
+///
+/// The web keeps `s` as a double: `s += 0x6d2b79f5` never wraps, so after 2^53 total additions
+/// (about 4.92 million calls for a seed below 2^32; seed 1548 diverges at call 4917759) the low
+/// bits of `s` are rounded and the stream stops being the exact 32-bit mulberry32. Exact `u32`
+/// wrapping arithmetic (`map_generator::Mulberry32`) therefore differs from the web on maps that
+/// consume more than that many `rand()` calls. The state is kept as `f64` to reproduce the web.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct WebMulberry32 {
+    s: f64,
+}
+
+impl WebMulberry32 {
+    fn new(seed: u32) -> Self {
+        Self { s: f64::from(seed) }
+    }
+
+    fn next_f64(&mut self) -> f64 {
+        // 0x6d2b79f5 added to the double state; ECMAScript ToUint32 of it (exact: the double is an integer).
+        self.s += 1_831_565_813.0;
+        let s = self.s.rem_euclid(4_294_967_296.0) as u32;
+        // Math.imul(a, b) is the low 32 bits of the product: wrapping_mul on the same bits.
+        let mut t = (s ^ (s >> 15)).wrapping_mul(s | 1);
+        t ^= t.wrapping_add((t ^ (t >> 7)).wrapping_mul(t | 61));
+        f64::from(t ^ (t >> 14)) / 4_294_967_296.0
+    }
+}
+
+/// Stream behind [`GenRng`]: the exact 32-bit mulberry32 of marker 1 or the web double state of marker 2.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum RandStream {
+    /// Exact `u32` mulberry32 (`map_generator::Mulberry32`): the stream of the marker 1 maps
+    /// ([`generate_keeping_deleted_deposits`]), kept as it was before the double-state fix so that saved
+    /// marker 1 sessions regenerate the same map. It is identical to the web stream below 2^53 additions.
+    Exact(Mulberry32),
+    /// Web double state ([`WebMulberry32`]): the stream of [`generate`] (marker 2).
+    Web(WebMulberry32),
+}
+
 /// The single shared web `rand` (generator.ts:165 `mulberry32(effectiveSeed)`) with a call counter.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GenRng {
-    inner: Mulberry32,
+    inner: RandStream,
     calls: u64,
 }
 
 impl GenRng {
-    pub const fn new(seed: u32) -> Self {
+    /// The web stream (marker 2, [`generate`]).
+    pub fn new(seed: u32) -> Self {
         Self {
-            inner: Mulberry32::new(seed),
+            inner: RandStream::Web(WebMulberry32::new(seed)),
+            calls: 0,
+        }
+    }
+
+    /// The exact 32-bit stream of marker 1 ([`generate_keeping_deleted_deposits`]).
+    pub const fn new_exact(seed: u32) -> Self {
+        Self {
+            inner: RandStream::Exact(Mulberry32::new(seed)),
             calls: 0,
         }
     }
@@ -115,7 +166,10 @@ impl GenRng {
     /// One web `rand()` call.
     pub fn next_f64(&mut self) -> f64 {
         self.calls += 1;
-        self.inner.next_f64()
+        match &mut self.inner {
+            RandStream::Exact(rng) => rng.next_f64(),
+            RandStream::Web(rng) => rng.next_f64(),
+        }
     }
 
     /// Number of `rand()` calls consumed so far.
@@ -188,6 +242,29 @@ fn ensure_single(hexes: &mut HexRecord, w: i64, h: i64) {
     ensure_pangea_single_continent(hexes, w, h, fill_annular);
 }
 
+/// Which web generator a run reproduces. The two variants are frozen per session marker: `Current` is
+/// [`generate`] (marker 2), `KeepingDeletedDeposits` is [`generate_keeping_deleted_deposits`] (marker 1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum GenVariant {
+    Current,
+    KeepingDeletedDeposits,
+}
+
+impl GenVariant {
+    /// Web `sync_deleted` of the deposit names (`DepositMeta::sync_deleted`, position 6). Marker 1 has none.
+    const fn syncs_deleted_deposits(self) -> bool {
+        matches!(self, Self::Current)
+    }
+
+    /// The shared `rand` stream of the variant. Marker 1 keeps the exact `u32` stream (see [`RandStream`]).
+    fn new_rng(self, seed: u32) -> GenRng {
+        match self {
+            Self::Current => GenRng::new(seed),
+            Self::KeepingDeletedDeposits => GenRng::new_exact(seed),
+        }
+    }
+}
+
 /// generator.ts:142-477: `generateMap` up to and including pass 3h-coast.
 pub fn generate_until_coast(
     width: u32,
@@ -196,7 +273,19 @@ pub fn generate_until_coast(
     typ: WorldType,
     gen_opts: Option<&WorldGenOptions>,
 ) -> MapGenState {
-    let mut st = prepare_and_classify(width, height, seed, typ, gen_opts);
+    generate_until_coast_variant(width, height, seed, typ, gen_opts, GenVariant::Current)
+}
+
+/// [`generate_until_coast`] for the given variant (the stream of marker 1 differs after 2^53 additions).
+fn generate_until_coast_variant(
+    width: u32,
+    height: u32,
+    seed: u32,
+    typ: WorldType,
+    gen_opts: Option<&WorldGenOptions>,
+    variant: GenVariant,
+) -> MapGenState {
+    let mut st = prepare_and_classify(width, height, seed, typ, gen_opts, variant);
     pass_land_sea(&mut st);
     pass_relief_and_sanity(&mut st);
     pass_coast(&mut st);
@@ -210,6 +299,7 @@ fn prepare_and_classify(
     seed: u32,
     typ: WorldType,
     gen_opts: Option<&WorldGenOptions>,
+    variant: GenVariant,
 ) -> MapGenState {
     // generator.ts:154-163
     let effective_seed = if seed == 0 { FALLBACK_SEED } else { seed };
@@ -222,7 +312,7 @@ fn prepare_and_classify(
         highland: Some(wgn.highland_threshold),
     };
     // generator.ts:165-178
-    let mut rng = GenRng::new(effective_seed);
+    let mut rng = variant.new_rng(effective_seed);
     let perm = build_perm_table(|| rng.next_f64());
     let mut shape = default_shape_params(|| rng.next_f64());
     let size_norm = f64::from(width.max(height)) / f64::from(DEFAULT_WIDTH);
@@ -788,11 +878,55 @@ pub fn generate_with_switch(
     gen_opts: Option<&WorldGenOptions>,
     switch: RiverGenSwitch,
 ) -> GeneratedWorld {
-    let mut st = generate_until_coast(width, height, seed, typ, gen_opts);
+    generate_inner(
+        width,
+        height,
+        seed,
+        typ,
+        gen_opts,
+        switch,
+        GenVariant::Current,
+    )
+}
+
+/// [`generate`] as it was before R-CLAUDE-D4-GENOPTS-GENERATE-20261223: a deposit deleted by a relief or
+/// coast pass keeps its name, which differs from the web and can move later deposits and relief. Only for
+/// regenerating sessions saved with `SESSION_MAP_GENERATOR_FAITHFUL` (marker 1). Its `rand` stream is the
+/// exact 32-bit one of that time (R-CLAUDE-D4-RELIEF-SEEDY-20261223 round 3), not the web double state.
+pub fn generate_keeping_deleted_deposits(
+    width: u32,
+    height: u32,
+    seed: u32,
+    typ: WorldType,
+    gen_opts: Option<&WorldGenOptions>,
+) -> GeneratedWorld {
+    let switch = RiverGenSwitch::default();
+    generate_inner(
+        width,
+        height,
+        seed,
+        typ,
+        gen_opts,
+        switch,
+        GenVariant::KeepingDeletedDeposits,
+    )
+}
+
+fn generate_inner(
+    width: u32,
+    height: u32,
+    seed: u32,
+    typ: WorldType,
+    gen_opts: Option<&WorldGenOptions>,
+    switch: RiverGenSwitch,
+    variant: GenVariant,
+) -> GeneratedWorld {
+    let mut st = generate_until_coast_variant(width, height, seed, typ, gen_opts, variant);
     let mut b = PartB {
         deposits: DepositMeta::new(),
         river_paths: Vec::new(),
         river_kinds: Vec::new(),
+        sync_deleted_deposits: variant.syncs_deleted_deposits(),
     };
     pass_rivers(&mut st, &mut b, gen_opts, switch);
     pass_relief_forest_deposits(&mut st, &mut b, gen_opts);
@@ -827,6 +961,8 @@ struct PartB {
     deposits: DepositMeta,
     river_paths: Vec<Vec<RiverCoord>>,
     river_kinds: Vec<RiverPathKind>,
+    /// `true` = web; `false` only in [`generate_keeping_deleted_deposits`].
+    sync_deleted_deposits: bool,
 }
 
 impl PartB {
@@ -960,6 +1096,11 @@ fn forest_coverage(st: &mut MapGenState) {
 
 /// Web `ensureDepositGridCoverage` + `stripDepositsFromWater` (repeated pair).
 fn deposit_coverage_and_strip(st: &mut MapGenState, b: &mut PartB) {
+    if b.sync_deleted_deposits {
+        // Relief/coast passes before this one may have deleted `hex.zloze`.
+        // Pin lines: gen-helpers.ts @07d2fbd72 2115-5375 (list in `sync_deleted`).
+        b.deposits.sync_deleted(&st.hexes);
+    }
     let rng = &mut st.rng;
     let mut rand = || rng.next_f64();
     ensure_deposit_grid_coverage(&mut st.hexes, &mut b.deposits, st.relief_tier, &mut rand)
@@ -1073,6 +1214,10 @@ fn pass_final_gates(st: &mut MapGenState, b: &mut PartB) {
     forest_coverage(st);
     deposit_coverage_and_strip(st, b);
     relief_cap_and_floor(st);
+    if b.sync_deleted_deposits {
+        // Pin lines: gen-helpers.ts @07d2fbd72 2115-5375 (list in `sync_deleted`).
+        b.deposits.sync_deleted(&st.hexes);
+    }
     relocate_forest_horses(&mut st.hexes, &mut b.deposits);
 }
 
@@ -1127,4 +1272,27 @@ pub fn generated_map_to_hex_record(map: &GeneratedMap) -> HexRecord {
         out.insert(hex_key(q, r), hex);
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{GenRng, GenVariant, RandStream};
+
+    /// Marker 2 draws from the web double state, marker 1 from the exact 32-bit stream; only marker 2
+    /// syncs the deleted deposit names.
+    #[test]
+    fn each_marker_variant_picks_its_rand_stream_and_deposit_sync() {
+        assert!(matches!(
+            GenVariant::Current.new_rng(1548).inner,
+            RandStream::Web(_)
+        ));
+        assert!(matches!(
+            GenVariant::KeepingDeletedDeposits.new_rng(1548).inner,
+            RandStream::Exact(_)
+        ));
+        assert!(GenVariant::Current.syncs_deleted_deposits());
+        assert!(!GenVariant::KeepingDeletedDeposits.syncs_deleted_deposits());
+        assert_eq!(GenRng::new(1548).calls(), 0);
+        assert_eq!(GenRng::new_exact(1548).calls(), 0);
+    }
 }

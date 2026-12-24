@@ -11,7 +11,10 @@
   "y": 63
  },
  {
-  "kind": "mouseUp"
+  "kind": "mouseRelease",
+  "button": 0,
+  "x": 165.75,
+  "y": 63
  },
  {
   "kind": "mouseUp"
@@ -27,6 +30,10 @@
   "key": "w"
  },
  {
+  "kind": "keyDown",
+  "key": "ArrowUp"
+ },
+ {
   "kind": "keyUp",
   "key": "ArrowUp"
  },
@@ -36,5 +43,131 @@
  },
  {
   "kind": "cursorLeft"
+ },
+ {
+  "kind": "keyUp",
+  "key": "W"
+ },
+ {
+  "kind": "keyDown",
+  "key": "ArrowUp"
+ },
+ {
+  "kind": "keyUp",
+  "key": "ArrowUp"
+ },
+ {
+  "kind": "keyDown",
+  "key": "ArrowDown"
+ },
+ {
+  "kind": "keyUp",
+  "key": "ArrowDown"
+ },
+ {
+  "kind": "keyDown",
+  "key": "ArrowLeft"
+ },
+ {
+  "kind": "keyUp",
+  "key": "ArrowLeft"
+ },
+ {
+  "kind": "keyDown",
+  "key": "ArrowRight"
+ },
+ {
+  "kind": "keyUp",
+  "key": "ArrowRight"
+ },
+ {
+  "kind": "keyDown",
+  "key": "a"
+ },
+ {
+  "kind": "keyUp",
+  "key": "a"
+ },
+ {
+  "kind": "keyDown",
+  "key": "s"
+ },
+ {
+  "kind": "keyUp",
+  "key": "s"
+ },
+ {
+  "kind": "keyDown",
+  "key": "D"
+ },
+ {
+  "kind": "keyUp",
+  "key": "d"
+ },
+ {
+  "kind": "keyDown",
+  "key": "w"
+ },
+ {
+  "kind": "keyDown",
+  "key": "d"
+ },
+ {
+  "kind": "keyDown",
+  "key": "s"
+ },
+ {
+  "kind": "keyUp",
+  "key": "w"
+ },
+ {
+  "kind": "keyUp",
+  "key": "s"
+ },
+ {
+  "kind": "keyUp",
+  "key": "d"
+ },
+ {
+  "kind": "keyDown",
+  "key": "+"
+ },
+ {
+  "kind": "keyDown",
+  "key": "-"
+ },
+ {
+  "kind": "keyDown",
+  "key": "="
+ },
+ {
+  "kind": "keyDown",
+  "key": "_"
+ },
+ {
+  "kind": "keyDown",
+  "key": "q"
+ },
+ {
+  "kind": "keyDown",
+  "key": "e"
+ },
+ {
+  "kind": "keyDown",
+  "key": " ",
+  "code": "",
+  "repeat": false
+ },
+ {
+  "kind": "keyDown",
+  "key": "Home"
+ },
+ {
+  "kind": "keyDown",
+  "key": "PageUp"
+ },
+ {
+  "kind": "keyDown",
+  "key": "Shift"
  }
 ]
