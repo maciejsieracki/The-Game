@@ -54,3 +54,16 @@ Każde cargo test uruchamiaj z limitem czasu WEWNĄTRZ blokady: `flock <lock> ti
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-bitwa-panele-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-24)
+Runda 1: Final Control PASS-WITH-NOTES na 68335640f5. Powód rundy 2: D2-47 i D2-44 wchodzą na wip przed tym tematem i kolidują z nim w kodzie (main.ts, state_event.rs, siege_tests.rs).
+NOWA BAZA: 31f10b0000482c886059e4457e3ee061f7f02cb8 (lokalne scalenie: wip 1df887406cc2d3a4ca50e3744090353562106c72, -fc D2-47 f2db4031e, -fc D2-44 1280c5ae3). Zakres liczony względem niej. Runda od Obrony, potem Final Control.
+ALLOWLISTA jak w rundzie 1, rozszerzona o locales/pl/battle-end.ftl i locales/en/battle-end.ftl oraz wpis w ładowaniu tych plików, jeśli jest potrzebny (src-tauri/frontend-v2/src/i18n/**).
+Dodatkowe kryteria:
+10. Gałąź stoi na nowej bazie, każdy konflikt rozwiązany z zachowaniem obu stron i opisany.
+11. Teksty ekranu są w locales/{pl,en}/battle-end.ftl i ładują się wspólną drogą i18n (jak pozostałe panele); wspólne bramki kluczy i zgodności języków je widzą. Kopia w src/i18n/locales i osobny dostęp tBattle usunięte, o ile wspólna droga wystarcza. Plików city-attack.ftl (D2-44) nie ruszaj, przenosi je dział D5.
+12. Test: pełna droga gracza na połączonym stanie, klik wrogiego miasta (D2-44) → StartSiegeStorm → bitwa → ekran końca → powrót na mapę → Finish raz i jedno odświeżenie main. Połowy Rust i front ze wspólnymi fixture są dozwolone.
+13. Nacisk mapy (D2-47) i okno „Atak na miasto” (D2-44) przy otwartym ekranie końca: ekran się nie zamyka, żadne okno nie otwiera się nad nim ani pod nim, klawisz 2 nie zaczyna szturmu. Pokaż testem.
+14. Test czerwieniejący, gdy powtórzone zamknięcie ekranu ponownie wysuwa okno 3D albo wysyła drugi Finish (uwaga 2 Evaluatora). Błędny numer linii w tabela-panele.md wskazany przez Final Control poprawiony, numery portu zgodne z kodem.
+15. Testy D2-8, D2-43, D2-44, D2-46, D2-47 zielone, żaden nie usunięty ani osłabiony; wszystkie bramki powtórzone na nowej bazie. Wypisz próbne scalenie z claude-wip/d2-main-pozycja (D2-48).
+Remis w „Szczegółach” zostaje jak w rundzie 1 („remis”); decyzja jest zgłoszona wyżej.
