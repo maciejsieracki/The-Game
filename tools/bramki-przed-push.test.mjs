@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +27,8 @@ import {
   parseWorkflowPaths,
   planCiOnly,
   planGates,
+  lastLineMatching,
+  lastNonEmptyLine,
   loadWorkflowPaths,
   runGate,
   sampleFromGlob,
@@ -973,5 +975,68 @@ test('B7 behaviour: local map command and CI step give the same exit code for a 
     assert.equal(dev3Ci.status, 1, dev3Ci.stdout + dev3Ci.stderr);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('runner: the reason of a not-checked gate is the last error or not-checked line of its output', () => {
+  assert.equal(lastLineMatching('note: x\nerror: first\nerror: last\n', /^error: /), 'error: last');
+  assert.equal(lastLineMatching('note: x\n', /^error: /), null);
+  assert.equal(lastNonEmptyLine('a\n\nb\n\n'), 'b');
+  assert.equal(lastNonEmptyLine(''), 'brak wyjscia');
+});
+
+test('runner: a declared not-checked exit code is NOT CHECKED with the reason and the hint, never red', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'bramki-nie-sprawdzono-'));
+  try {
+    const ctx = { root, baseSha: '0'.repeat(40), cargoTarget: () => root };
+    const program = (code) => [process.execPath, '-e',
+      `console.error("error: awaria kontroli, to nie wina kodu: test"); process.exit(${code})`];
+    const gate = (code) => ({
+      katalog: '.', kodNieSprawdzono: 3, podpowiedz: 'git fetch --no-tags origin main', polecenia: [program(code)],
+    });
+    const notChecked = runGate(gate(3), ctx);
+    assert.equal(notChecked.status, 'NIE SPRAWDZONO');
+    assert.equal(notChecked.powod, 'error: awaria kontroli, to nie wina kodu: test; co uruchomic: git fetch --no-tags origin main');
+    assert.equal(runGate(gate(1), ctx).status, 'CZERWONA');
+    assert.equal(runGate(gate(2), ctx).status, 'CZERWONA');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('L1 map: i18n-kod-en declares exit 3 as not checked and names the fetch that creates origin/main', () => {
+  const gate = map.bramki['i18n-kod-en'];
+  assert.equal(gate.kodNieSprawdzono, 3);
+  assert.match(gate.podpowiedz, /git fetch --no-tags origin main:refs\/remotes\/origin\/main/);
+});
+
+test('L1 real: the i18n gate in a clone without origin/main is NOT CHECKED with the fetch command, never red', () => {
+  const src = mkdtempSync(path.join(tmpdir(), 'bramki-l1-src-'));
+  const dst = mkdtempSync(path.join(tmpdir(), 'bramki-l1-clone-'));
+  try {
+    const git = (cwd, args) => {
+      const run = spawnSync('git', ['-C', cwd, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+        '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr);
+    };
+    // The clone holds one branch only, so refs/remotes/origin/main does not exist in it.
+    git(src, ['init', '-q', '-b', 'feature']);
+    writeFileSync(path.join(src, 'a.txt'), 'x\n');
+    git(src, ['add', '-A']);
+    git(src, ['commit', '-q', '-m', 'root']);
+    const clone = path.join(dst, 'clone');
+    const cloned = spawnSync('git', ['clone', '-q', '--depth', '1', '--single-branch', '-b', 'feature',
+      `file://${src}`, clone], { encoding: 'utf8' });
+    assert.equal(cloned.status, 0, cloned.stderr);
+    mkdirSync(path.join(clone, 'tools', 'i18n'), { recursive: true });
+    copyFileSync(path.join(HERE, 'i18n', 'check-new-code-en.mjs'), path.join(clone, 'tools', 'i18n', 'check-new-code-en.mjs'));
+
+    const result = runGate(map.bramki['i18n-kod-en'], { root: clone, baseSha: '0'.repeat(40), cargoTarget: () => clone });
+    assert.equal(result.status, 'NIE SPRAWDZONO', JSON.stringify(result));
+    assert.match(result.powod, /nie jest commitem w tym klonie/);
+    assert.match(result.powod, /co uruchomic: git fetch --no-tags origin main:refs\/remotes\/origin\/main/);
+  } finally {
+    rmSync(src, { recursive: true, force: true });
+    rmSync(dst, { recursive: true, force: true });
   }
 });

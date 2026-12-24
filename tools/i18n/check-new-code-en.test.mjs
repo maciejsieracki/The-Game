@@ -517,7 +517,7 @@ test('B6 infrastructure: a missing base object is a check failure that says it i
   const repo = makeRepo();
   commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
   const run = lint(repo, ['--base', '1234567890abcdef1234567890abcdef12345678']);
-  assert.equal(run.code, 2);
+  assert.equal(run.code, 3);
   assert.match(run.stderr, /^error: awaria kontroli, to nie wina kodu: --base "1234567890ab.*" nie jest commitem w tym klonie/m);
 });
 
@@ -779,7 +779,7 @@ test('K4 shallow clone: base missing from the clone fails loudly', () => {
   assert.equal(cloned.status, 0, cloned.stderr);
 
   const run = lint(parent, ['--base', first]);
-  assert.equal(run.code, 2);
+  assert.equal(run.code, 3);
   assert.match(run.stderr, /nie jest commitem w tym klonie/);
   assert.equal(run.stdout, '');
 });
@@ -801,7 +801,7 @@ test('K4 shallow clone: disjoint history yields a no-merge-base error, not succe
   assert.equal(fetched.status, 0, fetched.stderr);
 
   const run = lint(parent, ['--base', 'refs/remotes/origin/other']);
-  assert.equal(run.code, 2);
+  assert.equal(run.code, 3);
   assert.match(run.stderr, /brak wsp\u00F3lnej bazy/);
 });
 
@@ -1049,7 +1049,7 @@ test('R6-3 errors: a string-length failure becomes a LintError with a readable m
   assert.equal(other.message, 'nieoczekiwana awaria: boom');
 });
 
-test('R6-3 errors: a failure while preparing the diff exits 2 with one line and no stack trace', () => {
+test('R6-3 errors: a failure while preparing the diff exits 3 with one line and no stack trace', () => {
   const repo = makeRepo();
   const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
   commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'hit');
@@ -1057,7 +1057,7 @@ test('R6-3 errors: a failure while preparing the diff exits 2 with one line and 
     encoding: 'utf8',
     env: { ...process.env, TMPDIR: path.join(repo, 'no-such-dir') },
   });
-  assert.equal(run.status, 2);
+  assert.equal(run.status, 3);
   assert.equal(run.stdout, '');
   assert.match(run.stderr, /^error: awaria kontroli, to nie wina kodu: nie mo\u017Cna utworzy\u0107 katalogu tymczasowego/);
   assert.equal(run.stderr.trim().split('\n').length, 1, 'one line only, no stack');
@@ -1162,7 +1162,7 @@ test('fallback base that is not a commit is a check failure, not a silent skip',
   const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
   commit(repo, { 'tools/a.mjs': CLEAN_JS + 'export const x = 2;\n' }, 'clean');
   const run = lint(repo, ['--base', base, '--fallback-base', 'no-such-branch']);
-  assert.equal(run.code, 2);
+  assert.equal(run.code, 3);
   assert.match(run.stderr, /--fallback-base "no-such-branch" nie jest commitem/);
 });
 
@@ -1251,4 +1251,106 @@ test('test lines: a Polish literal in the body is a dispensable literal; a Polis
   commit(reasoned, { [file]: CLEAN_JS + body + ' // i18n-allow: nazwa z danych gry\n' }, 'unit name with a reason');
   const allowed = lint(reasoned, ['--base', reasonedBase, '--mode', 'error']);
   assert.equal(allowed.code, 0, allowed.stdout + allowed.stderr);
+});
+
+// Merge heads: the lines that a merge brings in from its other side are checked against the
+// wip side. A fixture has wip (candidate ref WIP_REF, fallback origin/main at the root) and a
+// feature branch cut from the root.
+const WIP_REF = 'refs/remotes/origin/rust-port-wip/civ3-claude-20261220';
+const MERGE_FLAGS = [
+  '--base', ZERO_SHA, '--fallback-base', 'origin/main', '--base-candidate', 'refs/remotes/origin/rust-port-wip/civ3-*', '--push',
+];
+
+function wipRepo() {
+  const repo = makeRepo();
+  const root = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'root');
+  git(repo, ['update-ref', 'refs/remotes/origin/main', root]);
+  git(repo, ['checkout', '-q', '-b', 'wip']);
+  const wipTip = commit(repo, { 'tools/w.mjs': CLEAN_JS }, 'wip work');
+  git(repo, ['update-ref', WIP_REF, wipTip]);
+  return { repo, root };
+}
+
+test('merge head: a Polish line the other side adds is a hit when the merge is made on wip', () => {
+  const { repo, root } = wipRepo();
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'feature: Polish comment');
+  git(repo, ['checkout', '-q', 'wip']);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+  const run = lint(repo, MERGE_FLAGS);
+  assert.equal(run.code, 1, run.stdout + run.stderr);
+  assert.match(run.stdout, /tools\/b\.mjs:\d+: /);
+  assert.match(run.stdout, /merge head [0-9a-f]{12}: the other side [0-9a-f]{12} is checked against the wip side/);
+});
+
+test('merge head: a Polish line that is already on wip is not reported', () => {
+  const { repo, root } = wipRepo();
+  git(repo, ['checkout', '-q', 'wip']);
+  const wipLine = commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'wip: Polish comment');
+  git(repo, ['update-ref', WIP_REF, wipLine]);
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'feature: the same line');
+  git(repo, ['checkout', '-q', 'wip']);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+  const json = lintJson(repo, MERGE_FLAGS);
+  assert.equal(json.hits.length, 0, JSON.stringify(json.hits));
+  assert.equal(json.unchecked.length, 0);
+  const run = lint(repo, MERGE_FLAGS);
+  assert.equal(run.code, 0, run.stdout + run.stderr);
+});
+
+test('merge head: a merge made on the branch reports its own line once, not twice', () => {
+  const { repo, root } = wipRepo();
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'feature: Polish comment');
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge wip into feature', 'wip']);
+  const json = lintJson(repo, MERGE_FLAGS);
+  assert.equal(json.hits.length, 1, JSON.stringify(json.hits));
+  assert.equal(json.hits[0].file, 'tools/b.mjs');
+});
+
+test('merge head: a clean merge has no hit and no side that is not checked', () => {
+  const { repo, root } = wipRepo();
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS }, 'feature: clean');
+  git(repo, ['checkout', '-q', 'wip']);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+  const run = lint(repo, MERGE_FLAGS);
+  assert.equal(run.code, 0, run.stdout + run.stderr);
+  assert.doesNotMatch(run.stdout, /nie sprawdzono:/);
+});
+
+test('merge head: a wip side that cannot be determined is NOT CHECKED (exit 3), never green', () => {
+  const { repo, root } = wipRepo();
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS + PL_COMMENT }, 'feature: Polish comment');
+  git(repo, ['checkout', '-q', 'wip']);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+  // No candidate and no fallback: neither parent of the merge can be placed on wip.
+  const run = lint(repo, ['--base', root]);
+  assert.equal(run.code, 3, run.stdout + run.stderr);
+  assert.match(run.stdout, /^nie sprawdzono: nie ustalono strony wip scalenia/m);
+  assert.equal(run.stderr, '');
+});
+
+test('merge head: merges deeper than the head on the other side are not linted, and the result says so', () => {
+  const { repo, root } = wipRepo();
+  git(repo, ['checkout', '-q', '-b', 'side', root]);
+  commit(repo, { 'tools/c.mjs': CLEAN_JS + PL_COMMENT }, 'side: Polish comment');
+  git(repo, ['checkout', '-q', '-b', 'feature', root]);
+  commit(repo, { 'tools/b.mjs': CLEAN_JS }, 'feature: clean');
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge side into feature', 'side']);
+  git(repo, ['checkout', '-q', 'wip']);
+  git(repo, ['merge', '--no-ff', '-q', '-m', 'merge feature into wip', 'feature']);
+  const run = lint(repo, MERGE_FLAGS);
+  assert.equal(run.code, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /merge commit\(s\) deeper than the head on the other side are not linted/);
+});
+
+test('fallback base missing from the clone: NOT CHECKED (exit 3) with the fetch that creates origin/main', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'hit');
+  const run = lint(repo, ['--base', ZERO_SHA, '--fallback-base', 'origin/main', '--push']);
+  assert.equal(run.code, 3, run.stdout + run.stderr);
+  assert.match(run.stderr, /gotowe polecenie: git fetch --no-tags origin main:refs\/remotes\/origin\/main/);
 });

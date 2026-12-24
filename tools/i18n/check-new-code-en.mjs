@@ -79,13 +79,27 @@
 // (SCOPE_PATHSPECS). A rename across the scope boundary keeps both paths in the
 // diff (renamePartnerPathspecs), so it is still a rename and not new code.
 //
+// Merge heads: when the head is a merge of two sides, the lines the merge brings in
+// from the side that is not wip are checked too (the first-parent path of the head
+// is checked as before). The wip side is the parent that is exactly a candidate or
+// fallback tip, or else the one parent that lies on the same line of history as a
+// candidate or fallback tip. The other side's own commits (its first-parent path,
+// minus commits reachable from the reference tips) are checked against the lines the
+// merge adds relative to the wip side (git diff wip..head). So a line that is
+// already on wip is not reported, and a line the other branch wrote is. Commits
+// deeper than the head are not checked; the notes say how many. When the wip side
+// cannot be determined, the other side is reported as not checked (exit 3).
+//
 // Exit codes: 0 = no hits, or hits in warn mode;
 //             1 = hits in error mode (the default);
-//             2 = usage error, configuration error (exception list), or a
-//                 failure of the check itself (missing base object, shallow
-//                 history, no merge base, git error). Each prints one line on
-//                 stderr, never a stack. A failure of the check is not a
-//                 defect in the code, and the message says so.
+//             2 = usage error or configuration error (exception list): red;
+//             3 = the check did not finish, which is not a defect in the code:
+//                 a failure of the check itself (missing base or fallback
+//                 object, shallow history, no merge base, git error), or a merge
+//                 head whose wip side cannot be determined. Each prints one line
+//                 on stderr, never a stack. The caller must show it as NOT
+//                 CHECKED, never as red or green. Hits win: with hits the exit
+//                 code is 1.
 //
 // Dependency-free: Node.js 18+ and git only.
 
@@ -518,9 +532,14 @@ function resolveCommit(repo, rev, label) {
   }
   const result = git(repo, ['rev-parse', '--verify', '--quiet', `${rev}^{commit}`]);
   if (result.status !== 0) {
+    // A remote-tracking name (origin/main) gets the exact fetch that creates it.
+    const hint = rev.startsWith('origin/')
+      ? `; gotowe polecenie: git fetch --no-tags origin ${rev.slice('origin/'.length)}:refs/remotes/${rev}`
+      : '';
     throw new LintError(
       `${label} "${rev}" nie jest commitem w tym klonie; w p\u0142ytkim klonie pobierz go najpierw ` +
-        '(git fetch --deepen=N albo git fetch origin <rewizja>); mo\u017Cliwe te\u017C, \u017Ce obiekt usuni\u0119to przy force-push',
+        '(git fetch --deepen=N albo git fetch origin <rewizja>); mo\u017Cliwe te\u017C, \u017Ce obiekt usuni\u0119to przy force-push' +
+        hint,
     );
   }
   return result.stdout.trim();
@@ -649,6 +668,40 @@ function ownCommits(repo, headSha, baseSha, excluded, { merges = false } = {}) {
     return Number(listed.stdout.trim());
   }
   return listed.stdout.split('\n').filter(Boolean);
+}
+
+// Parents of a commit, full shas (empty for a root commit).
+function parentsOf(repo, sha) {
+  const listed = git(repo, ['rev-list', '--parents', '-n', '1', sha]);
+  if (listed.status !== 0) {
+    throw new LintError(`nie mo\u017Cna odczyta\u0107 rodzic\u00F3w commitu ${sha.slice(0, 12)}: ${listed.stderr}`);
+  }
+  return listed.stdout.trim().split(' ').slice(1);
+}
+
+function isAncestor(repo, ancestor, descendant) {
+  return git(repo, ['merge-base', '--is-ancestor', ancestor, descendant]).status === 0;
+}
+
+// The wip side of a merge head. The parent that is exactly a reference tip (candidate or
+// fallback) wins. Otherwise the one parent that lies on the same line of history as a
+// reference tip (either contains it or is contained in it). Anything else is undetermined:
+// the result is { wip: null, other: null, reason }.
+export function pickWipSide(repo, parents, refs) {
+  const exact = parents.filter((parent) => refs.includes(parent));
+  const related = exact.length > 0 ? exact : parents.filter((parent) => refs.some(
+    (ref) => isAncestor(repo, ref, parent) || isAncestor(repo, parent, ref),
+  ));
+  if (related.length === 1) {
+    const [wip] = related;
+    return { wip, other: parents.find((parent) => parent !== wip), reason: null };
+  }
+  const reason = related.length === 0
+    ? 'nie ustalono strony wip scalenia: \u017Cadna ze stron nie le\u017Cy na gal\u0119zi wip ani na domy\u015Blnej ' +
+      '(brak kandydata w tym klonie; git fetch --no-tags origin <ga\u0142\u0105\u017A wip>:refs/remotes/origin/<ga\u0142\u0105\u017A wip>); ' +
+      'linie drugiej strony nie zosta\u0142y sprawdzone'
+    : 'nie ustalono strony wip scalenia: obie strony le\u017C\u0105 na gal\u0119zi wip; linie drugiej strony nie zosta\u0142y sprawdzone';
+  return { wip: null, other: null, reason };
 }
 
 // True when git's pathspec for the scope (SCOPE_PATHSPECS) selects the file.
@@ -906,8 +959,13 @@ export function judgeAddedLine(file, text) {
 }
 
 // Lints the own lines of base..head (see the header).
-export function lintRange({
+// One range of the check. The lines that the range adds to diffFrom are attributed (blame at
+// head) to the own commits: the first-parent path of ownTip (default: head), without the
+// commits in skipOwn. Returns the result, the own commits, the scanned files, the reference
+// tips and the parents of head. lintRange adds the merge side on top of it.
+function lintOneRange({
   repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], ownBranch, push = false,
+  ownTip = null, skipOwn = new Set(),
 } = {}) {
   if (!base) {
     throw new UsageError('--base jest wymagany (albo LANG_LINT_BASE); podaj rewizj\u0119 bazy, np. --base <sha>');
@@ -979,8 +1037,12 @@ export function lintRange({
     );
   }
   const excludedAll = [...excluded, ...fallbackExcluded];
-  const commits = ownCommits(repo, headSha, baseSha, excludedAll);
-  const mergesSkipped = ownCommits(repo, headSha, baseSha, excludedAll, { merges: true });
+  const ownFrom = ownTip === null ? headSha : resolveCommit(repo, ownTip, '--own-tip');
+  const headParents = parentsOf(repo, headSha);
+  // A merge head is counted by the merge pass, not as a merge left unlinted here.
+  const headIsMerge = ownTip === null && headParents.length > 1 ? 1 : 0;
+  const commits = ownCommits(repo, ownFrom, baseSha, excludedAll).filter((sha) => !skipOwn.has(sha));
+  const mergesSkipped = ownCommits(repo, ownFrom, baseSha, excludedAll, { merges: true }) - headIsMerge;
   if (mergesSkipped > 0) {
     notes.push(
       `${mergesSkipped} merge commit(s) on the first-parent path are not linted: ` +
@@ -1007,9 +1069,10 @@ export function lintRange({
     allowed: [],
     hits: [],
     warnings: [],
+    unchecked: [],
   };
   if (commits.length === 0) {
-    return result;
+    return { result, commits, scanned: new Set(), refs: excludedAll, headParents };
   }
 
   const workDir = makeWorkDir();
@@ -1137,10 +1200,65 @@ export function lintRange({
       };
       (entry.severity === 'block' ? result.hits : result.warnings).push(finding);
     }
-    return result;
+    return { result, commits, scanned: scannedFiles, refs: excludedAll, headParents };
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
   }
+}
+
+// Lints the own lines of base..head (see the header). For a merge head the other side is
+// checked as well, against the wip side (see the header, "Merge heads").
+export function lintRange(opts = {}) {
+  const repo = opts.repo ?? process.cwd();
+  const pass = lintOneRange(opts);
+  const { result } = pass;
+  if (pass.headParents.length < 2) {
+    return result;
+  }
+  if (pass.headParents.length > 2) {
+    result.unchecked.push(
+      `scalenie o ${pass.headParents.length} rodzicach: strona wip nie jest ustalona, linie pozosta\u0142ych stron nie zosta\u0142y sprawdzone`,
+    );
+    return result;
+  }
+  const side = pickWipSide(repo, pass.headParents, pass.refs);
+  if (side.reason !== null) {
+    result.unchecked.push(side.reason);
+    return result;
+  }
+  // The other side's own commits, judged against wip: the lines the merge adds to wip
+  // (diff wip..head) that blame to those commits. The head pass already covered its own
+  // first-parent commits, so they are skipped here.
+  const other = lintOneRange({
+    ...opts,
+    head: result.head,
+    base: side.wip,
+    ownTip: side.other,
+    skipOwn: new Set(pass.commits),
+    push: false,
+  });
+  const sideResult = other.result;
+  result.hits.push(...sideResult.hits);
+  result.warnings.push(...sideResult.warnings);
+  result.allowed.push(...sideResult.allowed);
+  for (const key of ['addedLines', 'inScopeAddedLines', 'movedSkipped', 'webSkipped', 'quotedSkipped', 'mergedInSkipped']) {
+    result[key] += sideResult[key];
+  }
+  result.ownCommits += sideResult.ownCommits;
+  result.mergesSkipped += sideResult.mergesSkipped;
+  result.scannedFiles = new Set([...pass.scanned, ...other.scanned]).size;
+  result.notes.push(
+    `merge head ${result.head.slice(0, 12)}: the other side ${side.other.slice(0, 12)} is checked against the wip side ` +
+      `${side.wip.slice(0, 12)}: ${sideResult.ownCommits} own commit(s) not on wip; ` +
+      'lines written by hand to resolve a conflict in the head merge are not checked',
+  );
+  if (sideResult.mergesSkipped > 0) {
+    result.notes.push(
+      `${sideResult.mergesSkipped} merge commit(s) deeper than the head on the other side are not linted: ` +
+        'lines a merge brings in belong to the merged branch',
+    );
+  }
+  return result;
 }
 
 const VALUE_OPTIONS = new Map([
@@ -1223,6 +1341,13 @@ const escapeData = (s) => s.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/
 const escapeProperty = (s) => escapeData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
 
 // Maps an error to the one line the CLI prints.
+// Exit code of a failure: 2 for the caller's mistakes (usage, exception list), 3 for a check
+// that did not finish because of the clone or git (see the header). Both are reported as
+// red or as not checked by the caller, which tells them apart by the code.
+export function exitCodeOfFailure(err) {
+  return err instanceof UsageError || err instanceof ConfigError ? 2 : 3;
+}
+
 export function describeFailure(err) {
   if (err instanceof UsageError) {
     return `error: ${err.message}`;
@@ -1241,8 +1366,8 @@ export function currentBranchOf(repo) {
   return res.status === 0 ? res.stdout.trim() || undefined : undefined;
 }
 
-// Runs the CLI and returns { exitCode, stdout, stderr } without exiting. Every
-// failure returns exit code 2 with one line on stderr.
+// Runs the CLI and returns { exitCode, stdout, stderr } without exiting. Every failure is
+// one line on stderr; its exit code is 2 or 3 (see exitCodeOfFailure).
 export function runCli(argv, env = process.env) {
   try {
     const opts = parseArgs(argv, env);
@@ -1250,13 +1375,23 @@ export function runCli(argv, env = process.env) {
       opts.ownBranch = currentBranchOf(opts.repo);
     }
     const result = lintRange(opts);
-    const exitCode = result.hits.length > 0 && opts.mode === 'error' ? 1 : 0;
+    let exitCode = 0;
+    if (opts.mode === 'error') {
+      if (result.hits.length > 0) {
+        exitCode = 1;
+      } else if (result.unchecked.length > 0) {
+        exitCode = 3;
+      }
+    }
     if (opts.json) {
       return { exitCode, stdout: `${JSON.stringify({ mode: opts.mode, exitCode, ...result }, null, 2)}\n`, stderr: '' };
     }
     let stdout = '';
     for (const note of result.notes) {
       stdout += `note: ${note}\n`;
+    }
+    for (const reason of result.unchecked) {
+      stdout += `nie sprawdzono: ${reason}\n`;
     }
     for (const finding of [...result.hits, ...result.warnings]) {
       const blocking = finding.severity === 'block';
@@ -1276,7 +1411,8 @@ export function runCli(argv, env = process.env) {
       `allowed ${result.allowed.length}; mode=${opts.mode}\n`;
     return { exitCode, stdout, stderr: '' };
   } catch (err) {
-    return { exitCode: 2, stdout: '', stderr: `${describeFailure(toLintError(err))}\n` };
+    const failure = toLintError(err);
+    return { exitCode: exitCodeOfFailure(failure), stdout: '', stderr: `${describeFailure(failure)}\n` };
   }
 }
 

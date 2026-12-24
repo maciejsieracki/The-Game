@@ -15,9 +15,11 @@
       "polecenia": [["git", "diff", "--check", "{BAZA}"]]
     },
     "i18n-kod-en": {
-      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; sprawdza linie wlasnych commitow do HEAD, bez scalonych galezi)",
+      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; linie wlasnych commitow do HEAD; przy scaleniu HEAD takze linie drugiej strony wzgledem wip; brak obiektu, historii albo strony wip = NIE SPRAWDZONO, nigdy czerwona)",
       "szybka": true,
       "katalog": ".",
+      "kodNieSprawdzono": 3,
+      "podpowiedz": "git fetch --no-tags origin main:refs/remotes/origin/main; git fetch --no-tags origin rust-port-wip/civ3-claude-20261220:refs/remotes/origin/rust-port-wip/civ3-claude-20261220; w plytkim klonie git fetch --deepen=N",
       "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--push"]]
     },
     "i18n-kod-en-testy": {
