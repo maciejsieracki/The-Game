@@ -114,7 +114,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 8. ZLOZA-ERA-DTO — złoża zależne od ery (widoczność wg technologii gracza) w DTO jak web. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r4 -fc rust-port-wip/claude-d3-zloza-era-dto-fc@f01185c34 (scalenie razem z poz. 24 r2)
 9. GRANICE-DTO-PODPIS — podpis zmian granic w DTO (dla cache GRANICE-CACHE), zgodnie z webem. ✅ ZROBIONE 2026-12-23 bez pracy: podpis granic jest już w rendererze i kliencie (decyzja orkiestratora)
 10. WIOSKI-ZNIKANIE — zdjęcie wioski po wejściu jednostki → DTO (jak web). ↪ D6-31 (decyzja orkiestratora 2026-12-23)
-11. CUDA-PLAC-BUDOWY-DTO  [KOREKTA 2026-12-23: web NIE chowa dekoru na placu budowy (main.ts:5358); cel = tylko DTO placu budowy] — plac budowy cudu i postęp w DTO. ⛔ BLOK silnik nie ma stanu budowy cudu na mapie (web wonderBuildSites, main.ts:4027), kandydat D6
+11. CUDA-PLAC-BUDOWY-DTO  [KOREKTA 2026-12-23: web NIE chowa dekoru na placu budowy (main.ts:5358); cel = tylko DTO placu budowy] — plac budowy cudu i postęp w DTO. ⛔ BLOK czeka na D6: stan placu budowy cudów (przekazane przez orkiestratora 2026-12-24, numer pozycji D6 jeszcze nienadany); web wonderBuildSites, main.ts:4027
 12. JEDNOSTKI-ERA-DTO — wariant modelu jednostki (era/cywilizacja) w DTO. ▶ W TOKU 2026-12-24 04:17 UTC R-CLAUDE-R3D-D3-WEJSCIA-MODELI-DTO-20261224 (razem poz. 12, 13, 14)
 13. MIASTA-ROZMIAR-DTO — populacja/era miasta do wyboru modelu w DTO. ▶ W TOKU 2026-12-24 04:17 UTC razem z poz. 12
 14. DROGI-DTO — drogi/linie kolejowe w DTO, jeśli web je rysuje w 3D. ▶ W TOKU 2026-12-24 04:17 UTC razem z poz. 12
