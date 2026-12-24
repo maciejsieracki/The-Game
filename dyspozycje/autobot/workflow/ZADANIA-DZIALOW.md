@@ -196,9 +196,9 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 30. RYWALE-FILTR-ODLEGLOSCI — [OPUS/low] miasta rywali tego samego typu co gracz przechodzą do planu startu bez filtra odległości (start_position.rs:458, 512); sprawdzić z pinem, naprawa tylko przy różnicy.
 31. PREMIA-LASU-NIEDOBOR — [HAIKU/high] AI przy wyborze miejsca na miasto dolicza premię za las przy niedoborze drewna (web game/ai.ts:1451–1483, resourceDeficitKeys; planista portu jej nie zna); wektory decyzji z pinu (reszta R2 z poz. 7; po poz. 8).
 32. DUZE-MAPY-SEEDY — [OPUS/low] test złotych map dla rozmiarów Duży, Ogromny i Superogromny, 4 typy świata (dziś złote mapy kończą się na 168x120); czasy z poz. 26: Duży ok. 153 s, Superogromny ok. 929 s, Ogromny ponad 1800 s, więc pełne mapy jako test uruchamiany ręcznie; po poz. 15.
-33. POSTEP-GENERACJI — [HAIKU/high] fazy i procent generacji mapy przekazywane do ekranu ładowania jak web (generator.ts reportMapGenPhase, mapGenAsync.ts); silnik portu nie zgłasza dziś postępu; okno nie może zamarzać w trakcie; teksty Fluent pl i en.
+33. POSTEP-GENERACJI — [HAIKU/high] tylko silnik: fazy i procent generacji mapy jak web (generator.ts reportMapGenPhase, mapGenAsync.ts), wystawione w kontrakcie mostu. Ekran i src-tauri robi D2-33 GEN-STATUS-EKRAN po -fc tej pozycji.
 34. MIASTA-PANSTWA-ROZMIESZCZENIE — [OPUS/low] pozycje, właściciele i liczba miast-państw sesji vs web na seedach: 4 typy świata × poziomy trudności miast-państw; naprawa tylko przy różnicy; po poz. 10.
-35. MARTWE-RZUTOWANIA-MAPY — [HAIKU/high] build_ai_turn_input i project_session_map_for_barbarians nie mają wołającego, a czytają mapę inaczej niż web (las na wzgórzach, obozy na heksach polarnych: barbarians.ts:781, 1057); ustalić z D6-8, czy będą potrzebne: poprawić według pinu albo usunąć (reszty R3 i R4 z poz. 7).
+35. MARTWE-RZUTOWANIA-MAPY — [HAIKU/high] build_ai_turn_input i project_session_map_for_barbarians nie mają wołającego, a czytają mapę inaczej niż web (las na wzgórzach, obozy na heksach polarnych: barbarians.ts:781, 1057); ustalić z D6-8, czy będą potrzebne: poprawić według pinu albo usunąć (reszty R3 i R4 z poz. 7). Start po uzgodnieniu z D6 (przez orkiestratora).
 
 ## D5 CI-NARZEDZIA-I18N
 
