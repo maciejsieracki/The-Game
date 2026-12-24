@@ -77,6 +77,8 @@ mod p6_d4_golden_maps_108x74;
 mod p6_d4_golden_maps_168x120;
 #[path = "../p6_d4_land_modes.rs"]
 mod p6_d4_land_modes;
+#[path = "../p6_d4_player_cluster.rs"]
+mod p6_d4_player_cluster;
 #[path = "../p6_d4_start_city_names.rs"]
 mod p6_d4_start_city_names;
 #[path = "../p6_d4_start_hex.rs"]
@@ -105,5 +107,3 @@ mod p6_dyplomacja_multiwar3_e;
 mod p6_dyplomacja_multiwar3_f;
 #[path = "../p6_dyplomacja_multiwar3_g.rs"]
 mod p6_dyplomacja_multiwar3_g;
-#[path = "../p6_dyplomacja_profil_wojny_pokoju.rs"]
-mod p6_dyplomacja_profil_wojny_pokoju;
