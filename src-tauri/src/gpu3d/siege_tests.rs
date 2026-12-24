@@ -18,6 +18,7 @@ use serde_json::{json, Value};
 
 use super::battle::ActiveBattle;
 use super::camera::{CameraRig, WindowInput};
+use super::city_attack::CITY_ATTACK_EVENT;
 use super::city_pick::{answer, CityPickGate, FromMain, ToMain};
 use super::pacing::{FramePlan, LoopCmd, LoopState};
 use super::present::{WindowFrame, TEST_WINDOW_USAGES};
@@ -942,6 +943,12 @@ fn a_storm_closes_the_choice_city_or_unit() {
                 w.input(json!({ "kind": kind, "button": 0, "x": 240, "y": 150 }));
             }
         };
+        // Every press tells `main` too (D2-47); here only what follows it.
+        let told = |w: &mut Window| {
+            let mut events = std::mem::take(&mut w.told);
+            events.retain(|e| !matches!(e, MainEvent::Press(_)));
+            events
+        };
         let opened = |events: &[MainEvent]| match events {
             [MainEvent::CityPick(ToMain::Open { pick }), ..] => {
                 (pick.id, pick.city_id, pick.unit_ids.clone())
@@ -963,7 +970,7 @@ fn a_storm_closes_the_choice_city_or_unit() {
         assert!(gate.is_open() && !w.open());
         w.frame(16.0);
         assert!(w.open() && !gate.is_open(), "the choice covers the battle");
-        let events = std::mem::take(&mut w.told);
+        let events = told(&mut w);
         let (id, city, units) = opened(&events);
         assert_eq!((id, city, units), (1, 901, vec![7900]));
         let close = MainEvent::CityPick(ToMain::Close { id });
@@ -1007,10 +1014,300 @@ fn a_storm_closes_the_choice_city_or_unit() {
         // The map takes the next click as if nothing had been open.
         w.rig.apply(&WindowInput::FocusHex { q, r, dist });
         click(&mut w);
-        assert_eq!(opened(&w.told).0, 2);
+        assert_eq!(opened(&told(&mut w)).0, 2);
         click(&mut w);
         w.assert_map_is_back();
     }
+}
+
+/// `testdata/city-attack.json`. The node test `cityAttack.test.mjs` gives
+/// `event` to the real `main.ts`, checks that its storm button sends `command`
+/// and that every refusal is explained to the player.
+#[derive(serde::Deserialize)]
+struct AttackFixture {
+    event: Value,
+    shown: Value,
+    command: Value,
+    refusals: Vec<Refusal>,
+}
+
+/// The answer of the engine to `command` in another state of the game.
+#[derive(Debug, PartialEq, serde::Deserialize)]
+struct Refusal {
+    name: String,
+    error: Value,
+}
+
+fn attack_fixture() -> AttackFixture {
+    serde_json::from_str(include_str!("testdata/city-attack.json")).expect("fixture")
+}
+
+/// The game of the attack tests, not besieged yet, changed by `change`.
+fn walled(change: impl FnOnce(&mut PlayableState)) -> PlayableGame {
+    let mut st = catapult().state().clone();
+    st.oblegane.clear();
+    change(&mut st);
+    PlayableGame::from_state(st)
+}
+
+fn set_type(st: &mut PlayableState, id: u64, ty: &str) {
+    st.economy.units.get_mut(&id).expect("unit").type_id = Some(ty.to_owned());
+}
+
+fn unit_mut(st: &mut PlayableState, id: u64) -> &mut PlayableUnit {
+    let unit = st.units.iter_mut().find(|u| u.id.get() == id);
+    unit.expect("unit")
+}
+
+fn relation(st: &mut PlayableState, status: RelationStatus) {
+    let pair = CivilizationPair::new(PlayerId::new(HUMAN), PlayerId::new(ENEMY));
+    let relation = Relation::new(50.0, 50.0, status);
+    st.war.diplomacy.set_relation(pair, relation);
+}
+
+impl Window {
+    /// A left click of the page on the walled city; what it asked `main`.
+    fn click_city(&mut self) -> Vec<Value> {
+        let (q, r, dist) = (4, 3, Some(9.0));
+        self.rig.apply(&WindowInput::FocusHex { q, r, dist });
+        for kind in ["mouseDown", "mouseRelease"] {
+            self.input(json!({ "kind": kind, "button": 0, "x": 240, "y": 150 }));
+        }
+        let told = std::mem::take(&mut self.told);
+        let asked = told.iter().filter(|e| e.name() == CITY_ATTACK_EVENT);
+        asked
+            .map(|e| serde_json::to_value(e).expect("event"))
+            .collect()
+    }
+
+    fn game(&self) -> PlayableState {
+        let engine = self.engine.lock().expect("lock");
+        engine.adapter().state().clone()
+    }
+}
+
+/// From the click of the page on the city to the map after the battle: the
+/// click asks `main`, the command `main` answers with opens the battle.
+#[test]
+fn a_click_on_a_walled_city_asks_and_the_answer_of_main_starts_the_storm() {
+    let AttackFixture {
+        mut event,
+        shown,
+        command,
+        ..
+    } = attack_fixture();
+    let mut w = Window::new(walled(|_| {}));
+    let before = w.game();
+    event["sessionGeneration"] = json!(w.generation);
+    assert_eq!(w.click_city(), [event]);
+    w.frame(16.0);
+    assert!(before == w.game(), "the click changed the game");
+    assert!(
+        !w.open() && !w.engine_in_battle(),
+        "the click began a battle"
+    );
+
+    // `main` comes to the front with the choice; the map takes clicks under it.
+    assert!(FromMain::from_payload(WINDOW_LABEL, &shown).is_none());
+    let shown = FromMain::from_payload(UI_WINDOW_LABEL, &shown).expect("answer");
+    assert_eq!(answer(&w.gate, shown), Some(UI_WINDOW_LABEL));
+    assert_eq!(w.click_city().len(), 1, "a second click asks again");
+
+    w.ui(serde_json::from_value(command).expect("command"));
+    w.frame(16.0);
+    assert!(w.open(), "the window did not open the battle");
+    assert_eq!(w.click_city(), [] as [Value; 0], "a click in the battle");
+    w.play_out();
+    assert_eq!(w.errors, Vec::<String>::new());
+    w.assert_told(1);
+    w.assert_map_is_back();
+}
+
+/// `resolveEnemyCityClick` and the gates behind it, in both directions.
+#[test]
+fn the_choice_opens_when_the_web_opens_it() {
+    type Change = fn(&mut PlayableState);
+    const SECOND: u64 = ANCHOR + 1;
+    fn tired(st: &mut PlayableState, ids: std::ops::Range<u64>) {
+        for id in ids {
+            unit_mut(st, id).movement = 0u8.into();
+        }
+    }
+    fn besieged_by_a_third_player(st: &mut PlayableState) {
+        st.oblegane.insert(CityId::new(CITY));
+        st.players.push(PlayablePlayer {
+            id: PlayerId::new(102),
+            name: "trzeci".into(),
+            civilization: "grecy".into(),
+            is_human: false,
+        });
+        let mut unit = st.units[0].clone();
+        unit.id = UnitId::new(9000);
+        unit.owner_id = PlayerId::new(102);
+        unit.position = PositionDto::new(3, 3);
+        st.units.insert(0, unit);
+        let economy = st.economy.units[&ANCHOR].clone();
+        st.economy.units.insert(9000, economy);
+    }
+    let cases: [(&str, Change, Option<u64>); 16] = [
+        ("an army at the wall", |_| {}, Some(ANCHOR)),
+        (
+            "palisade, walls and fort",
+            |st| {
+                let built = vec!["fort".to_owned()];
+                st.stores.buildings_by_city.insert(CITY, built);
+            },
+            Some(ANCHOR),
+        ),
+        (
+            "no wall",
+            |st| {
+                st.stores
+                    .buildings_by_city
+                    .insert(CITY, vec!["garnizon".to_owned()]);
+            },
+            None,
+        ),
+        ("peace", |st| relation(st, RelationStatus::Neutral), None),
+        (
+            "nothing selected, an army",
+            |st| st.selected_unit_id = None,
+            None,
+        ),
+        (
+            "nothing selected, one unit",
+            |st| {
+                st.selected_unit_id = None;
+                st.units
+                    .retain(|u| u.owner_id.get() != HUMAN || u.id.get() == ANCHOR);
+            },
+            Some(ANCHOR),
+        ),
+        (
+            "a foreign unit selected",
+            |st| st.selected_unit_id = Some(8001),
+            None,
+        ),
+        (
+            "another unit of the army",
+            |st| st.selected_unit_id = Some(SECOND),
+            Some(SECOND),
+        ),
+        (
+            "a scout leads an army",
+            |st| set_type(st, ANCHOR, "Zwiadowca"),
+            Some(SECOND),
+        ),
+        (
+            "a scout alone",
+            |st| {
+                set_type(st, ANCHOR, "Zwiadowca");
+                st.units
+                    .retain(|u| u.owner_id.get() != HUMAN || u.id.get() == ANCHOR);
+            },
+            None,
+        ),
+        ("no movement left", |st| tired(st, ANCHOR..ANCHOR + 6), None),
+        (
+            "only another unit can attack",
+            |st| {
+                tired(st, ANCHOR..SECOND);
+                tired(st, SECOND + 1..ANCHOR + 6);
+            },
+            Some(SECOND),
+        ),
+        (
+            "several others can attack",
+            |st| tired(st, ANCHOR..SECOND),
+            None,
+        ),
+        (
+            "two hexes away",
+            |st| {
+                for id in ANCHOR..ANCHOR + 6 {
+                    unit_mut(st, id).position = PositionDto::new(6, 3);
+                }
+            },
+            None,
+        ),
+        // `siege_panel`: the first besieger, also without movement.
+        (
+            "the own siege",
+            |st| {
+                st.oblegane.insert(CityId::new(CITY));
+                tired(st, ANCHOR..ANCHOR + 6);
+                st.selected_unit_id = Some(SECOND);
+            },
+            Some(ANCHOR),
+        ),
+        (
+            "the siege of a third player",
+            besieged_by_a_third_player,
+            None,
+        ),
+    ];
+    for (name, change, attacker) in cases {
+        let mut w = Window::new(walled(change));
+        let before = w.game();
+        let asked = w.click_city();
+        let asked: Vec<_> = asked.iter().map(|e| e["attacker"]["id"].as_u64()).collect();
+        let wanted: Vec<_> = attacker.map(Some).into_iter().collect();
+        assert_eq!(asked, wanted, "{name}");
+        if let Some(unit_id) = attacker {
+            assert!(before == w.game(), "{name}: the click changed the game");
+            // The engine takes the unit of the choice.
+            let city_id = CITY;
+            w.ui(EngineCommand::StartSiegeStorm { city_id, unit_id });
+        }
+        assert_eq!(w.engine_in_battle(), attacker.is_some(), "{name}");
+    }
+}
+
+/// What the engine answers when the game has changed under the open choice.
+#[test]
+fn refused_storms_answer_what_the_fixture_says() {
+    type Change = fn(&mut PlayableState);
+    fn no_defenders(st: &mut PlayableState) {
+        st.units.retain(|u| u.owner_id.get() == HUMAN);
+    }
+    let cases: [(&str, Change); 8] = [
+        ("peace", |st| relation(st, RelationStatus::Neutral)),
+        ("the unit has moved", |st| {
+            unit_mut(st, ANCHOR).position = PositionDto::new(7, 3)
+        }),
+        ("the unit has no movement", |st| {
+            unit_mut(st, ANCHOR).movement = 0u8.into()
+        }),
+        ("the unit is gone", |st| {
+            st.units.retain(|u| u.id.get() != ANCHOR)
+        }),
+        ("the wall is gone", |st| {
+            st.stores.buildings_by_city.clear();
+        }),
+        ("no defenders", |st| {
+            no_defenders(st);
+            set_type(st, ANCHOR + 5, "Wojownik");
+        }),
+        ("no defenders, a catapult", no_defenders),
+        ("the city is the player's", |st| {
+            let city = st.cities.iter_mut().find(|c| c.id.get() == CITY);
+            city.expect("city").owner_id = PlayerId::new(HUMAN);
+        }),
+    ];
+    let fixture = attack_fixture();
+    let mut got = Vec::new();
+    for (name, change) in cases {
+        let w = Window::new(walled(change));
+        let before = w.game();
+        let command = serde_json::from_value(fixture.command.clone()).expect("command");
+        let request = BridgeRequest::new("ui", command);
+        let error = handle_request(&w.engine, request, |_, _| {}).expect_err(name);
+        assert!(before == w.game() && !w.engine_in_battle(), "{name}");
+        let error = serde_json::to_value(error).expect("error");
+        let name = name.to_owned();
+        got.push(Refusal { name, error });
+    }
+    assert_eq!(got, fixture.refusals);
 }
 
 /// The payloads of `input.js` (fixture checked by `map3dInput.test.mjs`): only

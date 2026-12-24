@@ -614,6 +614,9 @@ impl World {
             self.to_main
                 .push(MainEvent::CityPick(ToMain::Open { pick }));
         }
+        if let ClickEffect::CityAttack(attack) = &effect {
+            self.to_main.push(MainEvent::CityAttack(attack.clone()));
+        }
         Ok(effect)
     }
 
@@ -719,7 +722,7 @@ fn map_input(
     let click = world.press.on_input(input, rig, world.battle.is_open());
     if let Some(click) = click {
         match world.click(engine, rig, click) {
-            Ok(ClickEffect::None | ClickEffect::CityPick(_)) => {}
+            Ok(ClickEffect::None | ClickEffect::CityPick(_) | ClickEffect::CityAttack(_)) => {}
             Ok(ClickEffect::Changed { .. }) => {
                 if let Some(scene) = world.scene.as_ref() {
                     let generation = scene.generation();

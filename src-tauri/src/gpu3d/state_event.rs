@@ -22,6 +22,7 @@
 
 use serde::Serialize;
 
+use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
 use super::city_pick::{ToMain, CITY_PICK_EVENT};
 
 /// Event for the `main` window; payload [`StateChanged`].
@@ -50,6 +51,7 @@ pub struct StateChanged {
 #[serde(untagged)]
 pub enum MainEvent {
     CityPick(ToMain),
+    CityAttack(Box<CityAttack>),
     State(StateChanged),
     Press(MapPressed),
 }
@@ -72,6 +74,7 @@ impl MainEvent {
     pub const fn name(&self) -> &'static str {
         match self {
             Self::CityPick(_) => CITY_PICK_EVENT,
+            Self::CityAttack(_) => CITY_ATTACK_EVENT,
             Self::State(_) => STATE_EVENT,
             Self::Press(_) => PRESS_EVENT,
         }
