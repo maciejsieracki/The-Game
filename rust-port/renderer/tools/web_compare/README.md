@@ -89,10 +89,10 @@ frames and invisible here. Agreement in high is not evidence of agreement on a
 physical GPU. A missing object is still seen (negatives below), with the
 exceptions listed there.
 
-## Measurement (2026-12-23, Mesa 25.2.8, Chromium 159, 640 × 400)
+## Measurement (2026-12-24, Mesa 25.2.8, Chromium 159, 640 × 400)
 
 Every value is MAE / BAD% / SSIM; all rows were measured again in one run per
-quality with all 43 scenes in the list; the worst ROI is the one with the
+quality with all 46 scenes in the list; the worst ROI is the one with the
 lowest SSIM. Older tables
 of this file (2026-12-22) described earlier renderer states and were removed;
 they are in the git history. Two web runs of the same page give identical
@@ -176,11 +176,11 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9889 | 0.30 / 0.16 / 0.9889 | owce@10,10#0 0.70 / 0.00 / 0.9781 | PASS |
 
-All 43 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 46 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
-`worker_fields`.
+`worker_fields`, `token_signs`, `general_ring*`.
 
 The `shadow:*` ROIs of the city and unit scenes are not in this table, see
 "Shadow ROIs".
@@ -423,7 +423,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 43 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 46 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -987,6 +987,100 @@ bundled DejaVu Sans Bold (rule Z-29-2 of `P4-29-TEXT-FONTS.md`). On Windows the 
 `×N` digits differ for the same reason (fontconfig maps `Segoe UI` to the
 installed Inter, Rust uses Liberation Sans).
 
+## Token signs and the general's band (R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223)
+
+The web sets the state itself: `scene.json` holds raw unit fields
+(`battlesSurvived`, `pancerzBonusProc`, `parametryBonusProc`, `isGeneral`) and
+stack vitals, `UnitRenderer.sync` derives stars, badge levels and bands. The
+Rust side gets the levels as in the DTO. `applySmallPartLod` and
+`applyGeneralRingLod` run as in the frame loop. Rust draws the signs with
+`gpu::unit_sign_batches` and `gpu::general_ring_batches`.
+
+| scene | camera, px per world unit | content | ROI |
+|---|---|---|---|
+| `token_signs` | 5.0, ~66 | 6 units: 0-3 stars, Barracks and Forge levels 0-3, commander from the stack vitals; medallions: civilisation with its colour, city-state, barbarians, brass (era 2) | 28: every sign, 8 visible edges of the band, the empty badge row of the unit without levels |
+| `general_ring` | 9.0, ~37 | own general among an own and a foreign unit, foreign stack with a commander, hidden general | 42: 18 edges per band, commander stars, medallions |
+| `general_ring_far` | 20.0, ~17 | the same; band widened to 4 px, gold veteran stars cut by `SmallPartLod`; the camera is shifted until no cloud covers a band | 42 |
+
+`entry.ts` (`checkSigns`) fails a scene when the set of drawn signs, the screen
+box of any sign (> 0.02 px) or the number of hidden parts differs; largest box
+difference measured: 0.0003 px.
+
+Metrics MAE / BAD% / SSIM (masked), thresholds unchanged:
+
+| scene | quality | frame | worst ROI | result |
+|---|---|---|---|---|
+| `token_signs` | medium | 0.39 / 0.15 / 0.9924 | stars:302 0.20 / 0.22 / 0.9682 | PASS |
+| `token_signs` | high | 0.78 / 0.10 / 0.9885 | stars:301 2.47 / 0.47 / 0.9614 | PASS |
+| `general_ring` | medium | 0.20 / 0.21 / 0.9918 | general:311#7 0.46 / 0.63 / 0.9682 | PASS |
+| `general_ring` | high | 0.75 / 0.09 / 0.9863 | commander:311 3.28 / 1.32 / 0.9204 | PASS |
+| `general_ring_far` | medium | 0.20 / 0.23 / 0.9926 | owner:313 1.25 / 1.07 / 0.9679 | PASS |
+| `general_ring_far` | high | 0.73 / 0.10 / 0.9870 | commander:311 4.07 / 0.24 / 0.9431 | PASS |
+
+Negatives: `WEB_COMPARE_DROP_LABEL=<prefix>` (one kind of sign missing; an empty
+prefix drops all = the frame before this topic), `WEB_COMPARE_DROP_OBJECT=1`
+(the first sign of every kind), `WEB_COMPARE_WRONG_SIGNS=1` (levels one step
+further, medallion of another owner, band in another colour or, far, without
+the zoom width). Every one fails, by ROI and in both qualities, every scene with
+a ROI of that kind. `stars:` also fails `general_ring*`, which have no `stars:`
+ROI: the rectangles of `commander:311` and `commander:314` contain the veteran
+stars of those tokens. Failing ROI of the kind (for `stars:` in `general_ring*`:
+these two) and their SSIM range, medium / high:
+
+| negative | `token_signs` | `general_ring` | `general_ring_far` |
+|---|---|---|---|
+| no `stars:` | 4 of 4, 0.336-0.470 / 0.335-0.477 | no own ROI; `commander:` 2 of 2, 0.787-0.836 / 0.784-0.805 | no own ROI; `commander:` 2 of 2, 0.845-0.886 / 0.749-0.855 |
+| no `commander:` | 1 of 1, 0.598 / 0.605 | 2 of 2, 0.613-0.723 / 0.592-0.656 | 2 of 2, 0.804-0.825 / 1 of 2 (0.826; 311 0.9095 **not caught**) |
+| no `barracks:` | 4 of 4, 0.353-0.677 / 0.345-0.671 | - | - |
+| no `forge:` | 4 of 4, 0.254-0.427 / 0.246-0.422 | - | - |
+| no `owner:` | 6 of 6, 0.372-0.546 / 0.373-0.612 | 4 of 4 | 4 of 4 |
+| no `general:` | 4 of 8 | 34 of 36 | 36 of 36 |
+| wrong stars | 4 of 4, at most 0.478 / 0.460 | no ROI | no ROI |
+| wrong Barracks | 4 of 4, at most 0.791 / 0.817 | - | - |
+| wrong Forge | 4 of 4, at most 0.891 (forge:305, also MAE and BAD%) / 0.892 | - | - |
+| wrong commander (extra stars around it) | 0.864 / 0.868 | 2 of 2 | 2 of 2 |
+| wrong medallion | 6 of 6, at most 0.655 / 0.771 | 4 of 4 | 4 of 4 |
+| wrong band | 8 of 8 | 35 of 36 | 29 / 31 of 36 |
+
+The badge row of the web moves with the star count. `WEB_COMPARE_WRONG_SIGNS=1`
+leaves the wrong badges where the right ones are: the ROIs then measure the wrong
+level, not a shift, and every sort point is kept.
+
+Draw order (`checkDrawOrder`, see "River ROIs"), the same in both qualities:
+
+| scene | web objects | overlapping pairs | wrong | `webOnly` | `ambiguous` | `webOnly` with `_DROP_OBJECT` |
+|---|---|---|---|---|---|---|
+| `token_signs` | 50 | 204 | 0 | 0 | 4 | 4 |
+| `general_ring` | 29 | 98 | 0 | 0 | 2 | 2 |
+| `general_ring_far` | 42 | 162 | 0 | 0 | 2 | 2 |
+
+Badges, medallions and bands are transparent, so each is in this list with the
+sort point of three (bounding sphere centre). The stars are opaque and depth
+tested: not in the list. The `ambiguous` objects are the owner ring and the war
+ring of every hostile token (302, 303, 305, 306; 313, 314): one geometry on one
+centre, `renderOrder` 0 (`_attachOwnerRing`, `units.ts:6009-6043`), so the check
+cannot tell them apart. No sign is ambiguous. With an equal depth three keeps
+the order of creation and the port the order of the batches: owner ring, then
+war ring, in both. The missing-sign negatives set `webOnlyAllowed`;
+`WEB_COMPARE_WRONG_SIGNS=1` does not and still has 0 wrong and `webOnly` 0.
+
+What the image does not catch: single band edges with little contrast to
+the ground, in `token_signs` also edges behind a medallion; the commander star of 311 at the far camera in high;
+the veteran star of 313 in `general_ring*`. The veteran stars there have no ROI
+of their own on purpose: at most 9 px, with the right stars SSIM was 0.905 in
+high, so a ROI would measure the rasteriser. Those of 311 and 314 are caught by
+the `commander:` ROIs (table above). 313 has no commander, and its star reaches
+the `owner:313` ROI by a few pixels at most, which still passes: only the
+comparison of the set, the boxes and the hidden parts (`checkSigns`) and
+`tests/token_signs_web.rs` guard it. Material state,
+`renderOrder`, LOD steps, stack rules and the empty cases are pinned by
+`tests/token_signs_web.rs`.
+
+Medallions and badges are drawn with `Shading::EmissiveMap`: the web material is
+a black `MeshStandardMaterial` with the canvas in `emissiveMap`, so the lights
+add a faint specular tone to the dark tile. The plate itself (bars, frame) is
+still drawn without it.
+
 ## Shore scene (R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223)
 
 `shore`: the base map, close-up on 3 `PlytkieMorze` hexes with both a `Morze`
@@ -1216,7 +1310,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 43 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 46 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
@@ -1239,7 +1333,8 @@ objects without a web counterpart
 - Labels (`units*`, `cities*`, `labels_*`): 0 wrong pairs. 2 objects per scene of
   `units`, `units_era*` and `labels_max`
   are `ambiguous` (two parts of one token with the same sort point); their mutual
-  order is not checked. `unit_moved` and `unit_march` have 1 such object.
+  order is not checked. `unit_moved` and `unit_march` have 1 such object,
+  `token_signs` 4 and `general_ring*` 2, see "Token signs and the general's band".
 - Fixed here: the port sorted by `z / w`, three r169 sorts by the clip `z` without
   the divide (`_vector4.z`, `WebGLRenderer.projectObject`). For a centre behind the
   eye plane (`w < 0`) the order was reversed: two pairs of clouds in `coast`.

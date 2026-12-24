@@ -97,7 +97,7 @@ jobs:
           fi
 
   msrv:
-    name: MSRV 1.87 build and tests (feature gpu)
+    name: MSRV 1.88 build and tests (feature gpu)
     runs-on: ubuntu-latest
     # 25 (was 20): baseline 6 min 16 s - 8 min 24 s + apt ~1 min + serial gpu
     # tests 379 s locally (468 s under load) = up to ~17.2 min; the old 20 min
@@ -114,8 +114,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Rust 1.87.0 (rust-version of civ-renderer)
-        uses: dtolnay/rust-toolchain@1.87.0
+      - name: Install Rust 1.88.0 (common port MSRV, rust-version of civ-renderer)
+        uses: dtolnay/rust-toolchain@1.88.0
 
       - name: Install Mesa lavapipe (Vulkan CPU adapter for the gpu tests)
         run: |
@@ -219,7 +219,7 @@ jobs:
       # 0.63 / 0.9871 (medium: 0.17 / 0.9913 and 0.14 / 0.9927);
       # worst ROI SSIM 0.9692 unit@12,5 (medium 0.9673 unit@15,7).
       # Scenes: an explicit list of those measured within the thresholds in
-      # high, today all 43 scenes of `run.sh --list-scenes`. clouds_low and
+      # high, today all 46 scenes of `run.sh --list-scenes`. clouds_low and
       # clouds_medium set their own lower quality, so web and Rust draw them
       # without MSAA: their reference is llvmpipe with 0 samples
       # (reference.mjs). `animals` joined
@@ -246,10 +246,14 @@ jobs:
       # The city and unit scenes also gate the ground shadows here (ROIs
       # shadow:*, R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223): worst SSIM 0.9512
       # shadow:city@12,5; without shadows at most 0.2108.
-      - name: Web compare at quality high (MSAA, llvmpipe reference, 43 scenes)
+      # token_signs, general_ring and general_ring_far
+      # (R-CLAUDE-R3D-D1-ZETON-ZNACZKI-20261223): 0.73-0.78 / 0.9863-0.9885,
+      # worst ROI SSIM 0.9204 commander:311 of general_ring; a missing or wrong
+      # sign fails (README, "Token signs and the general's band").
+      - name: Web compare at quality high (MSAA, llvmpipe reference, 46 scenes)
         if: success() || failure()
         env:
-          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects
+          WEB_COMPARE_SCENES: terrain rivers fog cities units large improvements resources villages coast clouds selection borders metals animals camps hills wonders wonders_b wonders_c wonders_d units_era units_era_b units_era_c cities-size labels_min_city labels_min_unit labels_min_icons labels_min_fields labels_max_icons labels_max culture_religion_range city_okolica worker_fields clouds_low clouds_medium fog_edge shore fog_objects borders_multi unit_moved unit_march small_objects token_signs general_ring general_ring_far
           WEB_COMPARE_QUALITY: high
           WEB_COMPARE_OUT: high
         run: |

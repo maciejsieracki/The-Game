@@ -34,6 +34,7 @@
 pub mod battle;
 pub mod battle_camera;
 pub mod camera;
+pub mod city_attack;
 pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
@@ -42,6 +43,8 @@ pub mod move_anim;
 pub mod pacing;
 pub mod plate_pick;
 pub mod present;
+#[cfg(test)]
+mod resize_leak_tests;
 pub mod runtime;
 pub mod scene;
 pub mod siege_lead;
@@ -486,7 +489,7 @@ fn count_input(stats: &Mutex<LoopStats>, accepted: bool) -> u64 {
 /// Trace only the first 20 inputs, then every 100th (a drag sends many).
 #[must_use]
 pub fn should_trace(count: u64) -> bool {
-    count <= 20 || count % 100 == 0
+    count <= 20 || count.is_multiple_of(100)
 }
 
 /// One `CIV_GPU3D_TRACE` line of an input call.

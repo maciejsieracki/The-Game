@@ -12,7 +12,7 @@
 //! 4. bramka R1/R2 liczona na poczatku fazy (licznik wojen z `WarTurnState.brake_phase.at_war`),
 //! 5. tick relacji par (`tick_pairs_relation_scores`) z `TickContext`, w ktorym
 //!    `common_border_delta = shared_border_penalty_for_epochs(epoka obu stron)` (zamyka dlug BORDER-WIRING),
-//! 6. hamulec wojny (`run_brake_phase`) na `WarTurnState.brake_phase`.
+//! 6. hamulec wojny (`run_brake_phase_with_gate`, bramka R1/R2 zywa per wpis kolejki) na `WarTurnState.brake_phase`.
 //!
 //! Granice (jawnie): efekty deklaracji wojny (traktaty, sojusze, UI) NIE sa tu stosowane - zwracamy
 //! `declarations`. Fazy Economy/Production/Ai (oblezenie, AI-AI) czekaja na r4.
@@ -30,12 +30,12 @@ use std::fmt;
 use crate::data::units_combat::parse_power_params;
 
 use super::ai_diplomacy_turn::{
-    pair_key, run_brake_phase, tick_pairs_relation_scores, BrakePhaseInput, PairKey, PairWarParams,
-    PhaseOwner,
+    pair_key, run_brake_phase_with_gate, tick_pairs_relation_scores, BrakePhaseInput, PairKey,
+    PairWarParams, PhaseOwner,
 };
 use super::brake_inputs::{
-    all_power_owner_ids, gate_blocked_set, peace_locked_set, phase_owners, power_map,
-    ForcedEraLock, GateFacts, OwnerFacts, OwnerRoles,
+    all_power_owner_ids, gate_blocked_set, live_crisis_war_gate_blocked, peace_locked_set,
+    phase_owners, power_map, ForcedEraLock, GateFacts, OwnerFacts, OwnerRoles,
 };
 use super::brake_power::{
     battle_power_model, military_component_keys, objective_power_for_owner, BattlePowerModel,
@@ -46,7 +46,7 @@ use super::diplomacy_tick_war_brake::{ai_ai_pairs, is_ai_ai_eligible_owner, Brak
 use super::diplomacy_truce::PairMetaWeb;
 use super::playable::PlayableState;
 use super::turn_war_dipl_steps::{
-    note_war_declarations, run_dipl_steps, DiplStepsContext, DiplStepsInputs, DiplStepsReport,
+    run_dipl_steps, DiplStepsContext, DiplStepsInputs, DiplStepsReport,
 };
 use super::war_turn_state::WarTurnState;
 
@@ -260,10 +260,16 @@ pub fn run_war_turn(ctx: &mut WarTurnContext<'_>) -> Result<WarTurnReport, WarTu
     // 1) Wlasciciele i kwalifikacja.
     // Web `allPowerOwnerIds` zawsze zaczyna sie od `0`. Port: wpis `0` wchodzi tylko, gdy producent
     // podal dla niego fakty (PlayableState numeruje graczy od 1); pozostale id sa wymagane.
-    let owner_ids: Vec<i64> = all_power_owner_ids(&inp.city_owner_ids, &inp.ai_start_owner_ids)
+    let mut owner_ids: Vec<i64> = all_power_owner_ids(&inp.city_owner_ids, &inp.ai_start_owner_ids)
         .into_iter()
         .filter(|&id| id != 0 || inp.owner_facts.contains_key(&0))
         .collect();
+    // R-CLAUDE-D6-WOJNA-HAMULEC-20261223: web `allPowerOwnerIds` zawsze zawiera gracza (`0` w pinie). Port: gracz to
+    // `me` (PlayableState numeruje graczy od 1). Bez miasta gracz nie trafial do listy, wiec bramka R1/R2 pomijala
+    // kazda pare z graczem (brak faktow wlasciciela) i AI wypowiadalo wojne graczowi przed turą 40.
+    if inp.owner_facts.contains_key(&me) && !owner_ids.contains(&me) {
+        owner_ids.push(me);
+    }
     let owners = phase_owners(&roles, &owner_ids, &inp.owner_facts)
         .map_err(|e| WarTurnError::MissingOwnerFacts(e.owner_id))?;
     let eligible: Vec<i64> = owners
@@ -284,8 +290,14 @@ pub fn run_war_turn(ctx: &mut WarTurnContext<'_>) -> Result<WarTurnReport, WarTu
         tick_pairs: tick_pairs.clone(),
         ..WarTurnReport::default()
     };
-    let (epochs, power, peace, gate) = if tick_pairs.is_empty() {
-        (BTreeMap::new(), BTreeMap::new(), None, BTreeSet::new())
+    let (epochs, power, peace, gate, gate_facts) = if tick_pairs.is_empty() {
+        (
+            BTreeMap::new(),
+            BTreeMap::new(),
+            None,
+            BTreeSet::new(),
+            BTreeMap::new(),
+        )
     } else {
         for &id in std::iter::once(&me).chain(eligible.iter()) {
             if !inp.power_raw.contains_key(&id) {
@@ -354,7 +366,7 @@ pub fn run_war_turn(ctx: &mut WarTurnContext<'_>) -> Result<WarTurnReport, WarTu
             })
             .collect();
         let gate = gate_blocked_set(cfg.multiwar_enabled, ctx.turn, &tick_pairs, &facts);
-        (epochs, power, Some(peace), gate)
+        (epochs, power, Some(peace), gate, facts)
     };
 
     // 3b) K7: kroki D1-D7 pinu (przed tickiem relacji par i hamulcem D8, jak na pinie).
@@ -412,14 +424,31 @@ pub fn run_war_turn(ctx: &mut WarTurnContext<'_>) -> Result<WarTurnReport, WarTu
         peace_locked: &peace_locked,
         gate_blocked: &gate,
     };
-    let out = run_brake_phase(&mut ctx.war.brake_phase, &input);
-    // P4 (hak wojny, web `main.ts:12223-12224`): kazda wojna z hamulca zeruje licznik "bez wojny" obu stron.
-    let entered: Vec<(i64, i64)> = out
-        .declarations
+    // R-CLAUDE-D6-WOJNA-HAMULEC-20261223 (obrona r4, zarzut 2): bramka R1/R2 dla KAZDEGO wpisu kolejki na zywo
+    // (web `diploCrisisWarGateBlocked` przy kazdym wpisie, liczniki wojen z biezacego stanu). Statyczny `gate`
+    // z startu fazy zostaje w `input` tylko dla `run_brake_phase`.
+    let barbarians: BTreeSet<i64> = inp
+        .owner_facts
         .iter()
-        .map(|d| (d.declarer, d.victim))
+        .filter(|(_, f)| f.is_barbarian)
+        .map(|(id, _)| *id)
         .collect();
-    note_war_declarations(ctx.war, &entered, ctx.turn)?;
+    let (multiwar, turn) = (cfg.multiwar_enabled, ctx.turn);
+    let live_gate = |at_war: &BTreeSet<PairKey>, declarer: i64, victim: i64| {
+        live_crisis_war_gate_blocked(
+            multiwar,
+            turn,
+            &gate_facts,
+            &barbarians,
+            at_war,
+            declarer,
+            victim,
+        )
+    };
+    let out = run_brake_phase_with_gate(&mut ctx.war.brake_phase, &input, &live_gate);
+    // R-CLAUDE-D6-WOJNA-HAMULEC-20261223: brak haka `note_war_declarations` dla deklaracji hamulca. Web
+    // `processDiploCrisisQueue` nie wola `chargeWarDeclarationCredibility` (wola ja tylko w 5 miejscach,
+    // main.ts:13168, 13205, 23806, 40441, 41931), wiec licznik "bez wojny" nie jest zerowany, a kara nie naliczana.
     report.relation_after_tick = relation_after_tick;
     report.dobra_active = out.dobra_active;
     report.declarations = out.declarations;

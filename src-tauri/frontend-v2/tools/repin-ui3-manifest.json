@@ -133,8 +133,8 @@
         "src": "gra/src/ui/buildModeHud.ts",
         "webSha256": "80abf00fb6781a2567871f1666520ffd1d22fdf30e009d48f9806f3e5e6324f4",
         "webBytes": 50321,
-        "sha256": "ae99dbde131e9c65d7c09491c6722a28ca2197f48bbf553db7ba9fabcb8221f7",
-        "bytes": 51483
+        "sha256": "5e7d04adc5d62110e8be99f4567bce636ca70af8d84ea3b275c148d60bd1a929",
+        "bytes": 51478
       }
     ],
     "overlayDeps": [
@@ -936,8 +936,8 @@
       "path": "src/ui/newGameFlow.ts",
       "src": "gra/src/ui/newGameFlow.ts",
       "class": "PD",
-      "sha256": "f64dfe62148a926a7ef44c55953678edf8cffbf30b61651b4e96738b081c6365",
-      "bytes": 137554,
+      "sha256": "06337d43b89f4f9663c0397a308e123445e36eb7f9cb56d8352e0640bb3427cd",
+      "bytes": 137476,
       "webSha256": "0ecaba855a19197d0b42ba60c0c1b5002ed0da35e8137c2e0a0aca910e67054c",
       "webBytes": 124356,
       "web86": "86d510c667268880414d693532ca012c9310589e",
@@ -2261,7 +2261,7 @@
         ],
         [
           "+",
-          "  note.textContent = `Niedostępne przy Starcie Rust: ${label}. To ustawienie nie należy do CreateSession i nie zostanie zastosowane do tej sesji. Zapisana wartość pozostaje bez zmian.`;"
+          "  note.textContent = `Niedostępne w tej wersji: ${label}. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.`;"
         ],
         [
           "+",
@@ -2313,7 +2313,7 @@
         ],
         [
           "+",
-          "      ? 'Hot-seat niedostępny w bieżącym kontrakcie Rust'"
+          "      ? 'Hot-seat niedostępny w tej wersji gry'"
         ],
         [
           "+",
@@ -2337,7 +2337,7 @@
         ],
         [
           "+",
-          "  wrap.appendChild(el('div', 'gt', 'Podsumowanie nowej sesji Rust'));"
+          "  wrap.appendChild(el('div', 'gt', 'Podsumowanie nowej gry'));"
         ],
         [
           "+",
@@ -2405,7 +2405,7 @@
         ],
         [
           "+",
-          "    host.appendChild(el('p', 'v2-query-warning', 'Podgląd startu niedostępny w bieżącym kontrakcie Rust.'));"
+          "    host.appendChild(el('p', 'v2-query-warning', 'Podgląd startu niedostępny w tej wersji gry.'));"
         ],
         [
           "+",
@@ -2445,7 +2445,7 @@
         ],
         [
           "+",
-          "  const start = el('button', 'nb next', cfg?.startBlockedReason ? 'Start zablokowany' : 'Utwórz sesję w Rust') as HTMLButtonElement;"
+          "  const start = el('button', 'nb next', cfg?.startBlockedReason ? 'Start zablokowany' : 'Utwórz grę') as HTMLButtonElement;"
         ],
         [
           "+",
@@ -2617,7 +2617,7 @@
         ],
         [
           "+",
-          "  loading.textContent = 'Wczytywanie katalogu Rust…';"
+          "  loading.textContent = 'Wczytywanie danych gry…';"
         ],
         [
           "+",
@@ -2709,7 +2709,7 @@
         ],
         [
           "+",
-          "      errorText.textContent = `Nie udało się odczytać danych startowych z Rust: ${message}`;"
+          "      errorText.textContent = `Nie udało się odczytać danych startowych z silnika: ${message}`;"
         ],
         [
           "+",

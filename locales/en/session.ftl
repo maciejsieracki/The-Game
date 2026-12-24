@@ -1,50 +1,50 @@
 # Start screen and session view (R-CLAUDE-I18N-TEKSTY-UI-A-20261222); English draft.
 
 # src/main.ts: boot and start screen.
-boot-connecting = Connecting to the Rust engine…
-boot-rust-unavailable-title = Rust engine unavailable
-boot-rust-unavailable-text = Run the Tauri application. MOCK mode does not replace a normal start.
-boot-rust-connect-failed = Could not connect to Rust
-start-title = Civ The Game — Rust session
-start-catalog-read = Start catalog read from Rust.
+boot-connecting = Connecting to the game engine…
+boot-rust-unavailable-title = Game engine unavailable
+boot-rust-unavailable-text = Run the desktop application. Test mode does not replace a normal start.
+boot-rust-connect-failed = Could not connect to the game engine
+start-title = Civ The Game — new game
+start-catalog-read = Starting data loaded.
 start-new-game = New game
-start-opening-wizard = Opening the wizard with the Rust catalog…
+start-opening-wizard = Opening the new-game wizard…
 start-wizard-closed = Wizard closed. No new session.
-start-sending = Sending a single CreateSession to Rust…
+start-sending = Creating the new game…
 start-wizard-open-failed = Could not open the wizard: { $message }
-start-notice = The rivals field cannot be edited: serde uses the Rust default 6 and marks it NOT_IMPLEMENTED. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Epoch war involving the player" and "Build automation" are not part of CreateSession; in this wizard they are disabled and will not be applied to the session. Preview and hot-seat are not available.
-error-missing-epochs = The Rust catalog has no start epochs for civilization: { $civId }
-error-missing-civ = No civilization entry in the Rust catalog: { $civKey }
-error-no-session-id = Rust returned a response without sessionId; the outcome of the mutation is ambiguous. CreateSession is not repeated.
-error-no-generation = Rust did not return a sessionGeneration token for this mutation. CreateSession is not repeated.
-error-stale-render = RenderClient returned a map/frame from another or unmarked session generation.
-create-unconfirmed-title = CreateSession did not confirm the result
-create-unconfirmed-text = The outcome may be ambiguous. The mutation was not repeated. { $message }
+start-notice = The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offers before ending the turn", "Epoch war involving the player" and "Build automation" are disabled in this wizard and will not be applied to the game. Preview and hot-seat are not available.
+error-missing-epochs = The engine catalog has no start epochs for civilization: { $civId }
+error-missing-civ = No civilization entry in the engine catalog: { $civKey }
+error-no-session-id = The engine returned a response without a session ID; the outcome of the change is ambiguous. Creating the game is not repeated.
+error-no-generation = The engine did not return a session generation number for this change. Creating the game is not repeated.
+error-stale-render = A map or frame from another session was received.
+create-unconfirmed-title = Creating the game was not confirmed by the engine
+create-unconfirmed-text = It is not known whether the game was created. It was not retried. { $message }
 
 # src/main.ts: session view.
-session-title = Session created by Rust
-session-id = sessionId: { $id }
-session-civ-id = Civilization ID (Rust response): { $value }
-session-civ-id-missing = no civId field in the Rust response
-session-civ-name = Civilization (Rust response): { $value }
-session-civ-name-missing = no civName field in the Rust response
+session-title = Game created
+session-id = Session ID: { $id }
+session-civ-id = Civilization ID (engine response): { $value }
+session-civ-id-missing = no civilization ID in the engine response
+session-civ-name = Civilization (engine response): { $value }
+session-civ-name-missing = no civilization name in the engine response
 session-turn = Turn: { $turn }
-session-map-summary = Rust returned a { $width } × { $height } map ({ $count } { $countNum ->
+session-map-summary = The engine returned a { $width } × { $height } map ({ $count } { $countNum ->
     [one] tile
    *[other] tiles
   }).
 session-map-count-missing = count missing
 session-map-missing = The response contained no map size.
-session-unsupported-missing = No unsupportedFeatures list in the Rust response.
+session-unsupported-missing = No list of unsupported features in the engine response.
 session-notice-founded = City founded.
 session-notice-loaded = Game loaded.
-session-render-info = RenderClient received the { $width } × { $height } map and the first frame of turn { $turn } for sessionGeneration { $generation }.
-session-map-preview = The map below is built from the DTO of this RenderClient response. It is an SVG preview, not the native 3D scene.
+session-render-info = Received the { $width } × { $height } map and the first frame of turn { $turn } (session { $generation }).
+session-map-preview = The map below is built from the map preview data. It is an SVG preview, not the native 3D scene.
 session-map-error = Cannot draw the map: { $message }
-session-map-aria = Map { $width } × { $height }, sessionGeneration { $generation }
+session-map-aria = Map { $width } × { $height }, session generation { $generation }
 session-click-hex = Click the map to select a hex.
-session-render-data = Map data and the first RenderClient frame
-session-unsupported-title = Settings marked by Rust as not implemented
+session-render-data = Map data and the first preview frame
+session-unsupported-title = Settings the engine does not support yet
 
 # src/ui/foundFirstCityPanel.ts.
 found-city-own = Player city: { $name }{ $where }.
@@ -86,7 +86,7 @@ hex-visibility = Visibility
 hex-fog-unseen = Undiscovered
 hex-fog-explored = Explored (out of sight)
 hex-fog-visible = Visible
-hex-fog-missing = no fog data in the DTO
+hex-fog-missing = no fog data in the engine response
 hex-terrain = Terrain
 hex-data-missing = no data
 terrain-laka = Grassland
