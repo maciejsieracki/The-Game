@@ -9,10 +9,10 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 **MODEL dla wszystkich pozycji D1: OPUS, effort LOW (praca 3D).**
 1. MALE-OBIEKTY — (już przydzielone) animals/high SSIM 0.8597 + margines negatywu metals.  ✅ ZROBIONE 2026-12-23 FC PASS (runda 4) -fc rust-port-wip/claude-d1-male-obiekty-fc@dd75ebd38
 2. SFERA-INSTANCJI-CACHE — sfera InstancedMesh liczona raz jak three (computeBoundingSphere), nie co klatkę; obraz bez zmian.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 1) -fc rust-port-wip/claude-d1-sfera-instancji-cache-fc@39f220a8c
-3. HIDE-DECOR-ZRODLO — jeden zbiór ukrytych heksów (frame.rs, session_map/objects.rs, view::solid_hidden_hexes) — po D3-HIDE-DECOR-ULEPSZENIA.  ⏸ r1: kod przyjęty, BLOCK na allowliście 2026-12-24 (test klienta decor_hidden_improvements.rs); czeka na zgodę orkiestratora
+3. HIDE-DECOR-ZRODLO — jeden zbiór ukrytych heksów (frame.rs, session_map/objects.rs, view::solid_hidden_hexes) — po D3-HIDE-DECOR-ULEPSZENIA.  ▶ RUNDA 2 2026-12-24 po zgodzie orkiestratora na plik testu klienta i scaleniu z wip
 4. SCENA-MIASTO-WZGORZE — scena web_compare z miastem i cudem na wzgórzu/górze (dowód obrazowy HIDE-DECOR).
 5. SCENY-4 — mgła odkryta (dim), granice kilku państw, jednostka po ruchu (klatka końcowa).  ✅ ZROBIONE 2026-12-23 FC PASS (r2) -fc rust-port-wip/claude-d1-sceny-4-fc@c4d1b09d5
-6. ZNISZCZENIE-MIASTA-DEKOR — web nie przywraca bryły po zniszczeniu miasta; parytet w rendererze.  ⏸ razem z poz. 3
+6. ZNISZCZENIE-MIASTA-DEKOR — web nie przywraca bryły po zniszczeniu miasta; parytet w rendererze.  ▶ RUNDA 2 razem z poz. 3
 7. CLAY-ROI — złoże gliny niewykrywane samo (SSIM 0.905): przyczyna, analiza jak PASKI-HIGH; decyzja o progu per obiekt → DECISION_REQUIRED.  ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d1-clay-roi-fc@c9aae11ad
 8. RZEKI-SORT-HIGH — rzeki/tabliczki w high: porównanie ROI po SORT-PRZEZROCZYSTE, różnice > progu → przyczyna.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (r1), scalone z wip, -fc rust-port-wip/claude-d1-rzeki-sort-high-fc@937e009c0
 9. CIENIE-HIGH-ROI — cienie modeli miast/jednostek w high: ROI cieni vs web. + ciemne ukośne pasy na platformach cudów roquepertuse i osada_aschaffenburg w high, których web nie rysuje (znalezisko D1-21). + przyczyna wąskiego marginesu borders medium (border0@11,8>11,9, SSIM 0,9028, zapas +0,0028).  ✅ ZROBIONE 2026-12-24 FC PASS r3 -fc rust-port-wip/claude-d1-cienie-high-roi-fc@d0b1472f4
