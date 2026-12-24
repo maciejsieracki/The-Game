@@ -178,7 +178,10 @@ kcs-netto-split-suwakow = ~{ $netto } → slider split
 kcs-planowane-zmiany = Planned changes
 kcs-dystans-wspolczynnikdyst-miast = distance×{ $wspolczynnikDyst } + cities×{ $wspolczynnikMias }, cap { $cap }%
 kcs-premia-za-trasy-handlowe = Trade route bonus
-kcs-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } Trade ({ $aktywneTrasyCoun } with a building) — already in gross above
+kcs-premiatrashandlo-handlu-aktywn = +{ $premiaTrasHandlo } { $premiaTrasHandloNum ->
+    [one] Trade
+   *[other] Trade
+  } ({ $aktywneTrasyCoun } with a building) — already in gross above
 kcs-brak-tras-z-budynkiem = no routes with a trade building
 kcs-aktualny-podzial = Current split
 kcs-skarb = Treas.
@@ -202,7 +205,10 @@ kcs-algorytm-podzialu-daninalblgen = { $daninaLblGen } split algorithm (cityYiel
 kcs-zbierz-daninalblacc-ze-wszystk = Collect { $daninaLblAcc } from all worked tiles + the city centre.
 kcs-targowisko-zwieksza-dochod-ze = A Market increases route income; that revenue goes entirely to the treasury outside the city tax.
 kcs-bez-targowiska-szlaki-nie = Without a Market — routes get no Market bonus.
-kcs-trasy-handlowe-z-budynkiem = Trade routes with a building: +{ $premiaTrasHandlo } to tradeGross ({ $aktywneTrasyCoun } active — details of routes and partners in the Trade panel, resource bar token).
+kcs-trasy-handlowe-z-budynkiem = Trade routes with a building: +{ $premiaTrasHandlo } to tradeGross ({ $aktywneTrasyCoun } { $aktywneTrasyCounNum ->
+    [one] active
+   *[other] active
+  } — details of routes and partners in the Trade panel, resource bar token).
 kcs-bez-aktywnych-tras-handlowych = No active trade routes with a building — no bonus to tradeGross.
 kcs-odejmij-korupcje-dzis-staly = Subtract corruption (today: a fixed { $HANDEL_KORUPCJA_ }% of gross
 kcs-docelowo-dystans-miasta-cap = eventually: distance, cities, cap) → tradeNet.
@@ -233,8 +239,14 @@ k04b-queue-kup = Buy
 k04b-queue-wymaga-wpiecia-onpurchasebuild = Requires wiring onPurchaseBuilding through the engine
 k04b-queue-najpierw-spelnij-wymagania-bud = Meet the construction requirements first
 k04b-queue-za-malo-zlota-skarb = Not enough gold ({ $skarb }/{ $goldKoszt })
-k04b-queue-kup-natychmiast-za-goldkoszt = Buy now for { $goldKoszt } gold (×2 Labour cost)
-k04b-queue-dodaj-do-kolejki-koszt = Add to queue · { $koszt } labour
+k04b-queue-kup-natychmiast-za-goldkoszt = Buy now for { $goldKoszt } { $goldKosztNum ->
+    [one] gold
+   *[other] gold
+  } (×2 Labour cost)
+k04b-queue-dodaj-do-kolejki-koszt = Add to queue · { $koszt } { $kosztNum ->
+    [one] labour
+   *[other] labour
+  }
 k04b-queue-brakuje-w-magazynie = Missing from storage:
 k04b-queue-nie-spelniono-wymagan-budowy = Construction requirements not met — hover for details
 
@@ -270,7 +282,10 @@ k04c-kultura-udzial-kultury-wlasciciela = Owner's culture share
 k04c-kultura-suma-kultury = Culture total
 k04c-kultura-przyrost = Growth
 k04c-kultura-zasieg-granic = Border range
-k04c-kultura-borderradius-pierscieni = +{ $borderRadius } rings
+k04c-kultura-borderradius-pierscieni = +{ $borderRadius } { $borderRadiusNum ->
+    [one] ring
+   *[other] rings
+  }
 k04c-kultura-nastepny-prog = Next threshold
 k04c-kultura-pkt-kultury = culture pts
 k04c-kultura-maksymalny-zasieg = Maximum range
@@ -407,7 +422,10 @@ k04c-wyzywienie-lokalnie-produkcja-zywnosci-mi = Locally: food production minus 
 k04c-wyzywienie-ludnosc-miasta = City population
 k04c-wyzywienie-obywatele-sloty = Citizens (slots)
 k04c-wyzywienie-ludnosc-absolutna = Absolute population
-k04c-wyzywienie-ludnoscabsolutna-osob = ≈ { $ludnoscAbsolutna } people
+k04c-wyzywienie-ludnoscabsolutna-osob = ≈ { $ludnoscAbsolutna } { $ludnoscAbsolutnaNum ->
+    [one] person
+   *[other] people
+  }
 k04c-wyzywienie-skala-epoki = Era scale
 k04c-wyzywienie-1-obywatel = 1 citizen =
 k04c-wyzywienie-bilans-lokalny-to-miasto = Local balance (this city)
@@ -608,7 +626,10 @@ k04d-kultura-stan-miasta-silnik = City state (engine)
 k04d-kultura-suma-kultury = Culture total
 k04d-kultura-przyrost = Growth
 k04d-kultura-granice = Borders
-k04d-kultura-borderradius-pierscieni-wokol = +{ $borderRadius } rings around the city
+k04d-kultura-borderradius-pierscieni-wokol = +{ $borderRadius } { $borderRadiusNum ->
+    [one] ring
+   *[other] rings
+  } around the city
 k04d-kultura-skad-bierze-sie-kultura = Where culture comes from
 k04d-kultura-plony-budynki = Yields + buildings
 k04d-kultura-teatr-swiatynia-cuda-patrz = Theatre, Temple, wonders — see the city card.
@@ -671,7 +692,10 @@ k04d-zycie-co-widzisz-na-pasku-2 = What you see on the bar
 k04d-zycie-duza-liczba = Large number
 k04d-zycie-obywatele-sloty-tego-miasta = citizens (slots) of this city
 k04d-zycie-ludnosc-absolutna = Absolute population
-k04d-zycie-osobrazem-osob = ≈ { $osobRazem } people
+k04d-zycie-osobrazem-osob = ≈ { $osobRazem } { $osobRazemNum ->
+    [one] person
+   *[other] people
+  }
 k04d-zycie-epoka = Era
 k04d-zycie-wzrost-ludnosci-2 = Population growth
 k04d-zycie-wyzywienie = Food supply
@@ -685,7 +709,10 @@ k04d-zycie-w-tej-turze = this turn
 k04d-zycie-za = in ≈
 k04d-zycie-bilans-zywnosci = Food balance
 k04d-zycie-limit = Limit
-k04d-zycie-max-popcapaktualny-mieszkancow = max { $popCapAktualny } residents
+k04d-zycie-max-popcapaktualny-mieszkancow = max { $popCapAktualny } { $popCapAktualnyNum ->
+    [one] resident
+   *[other] residents
+  }
 k04d-zycie-zdrowie-wplyw-na-wzrost = Health (effect on growth)
 k04d-zycie-zdrowie-lacznie = Total health
 k04d-zycie-wzrost-ludnosc-wzrost-100-2 = growth = population × GROWTH% / 100 — a fraction

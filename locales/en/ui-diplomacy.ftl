@@ -232,7 +232,10 @@ dtbt-zwieksza-szanse-akceptacji = raises the chance of acceptance
 dtbt-nie-spelniasz-progu-relacji = You do not meet the Relations threshold for this action
 dtbt-w-wojnie-pieniadze-tylko = In war, money only as part of a peace settlement
 dtbt-nie-mozna-wycenic-pozycji = Basket items cannot be valued — check types and amounts
-dtbt-wybierz-czas-umowy-od = Choose a deal duration from 1 to { $maxTurns } turns
+dtbt-wybierz-czas-umowy-od = Choose a deal duration from 1 to { $maxTurns } { $maxTurnsNum ->
+    [one] turn
+   *[other] turns
+  }
 dtbt-nie-mozna-wycenic-pozycji-2 = Items cannot be valued — check types and amounts
 dtbt-czas-umowy-tur-max = Deal duration (turns, max 20)
 dtbt-dostep-do-surowcow-trwa = Access to resources lasts for the chosen time. After it expires the deal has to be renewed (renegotiated).

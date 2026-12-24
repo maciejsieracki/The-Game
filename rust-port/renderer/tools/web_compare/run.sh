@@ -32,6 +32,10 @@
 #      medallions and band in the Rust frame, so their ROI must fail; every
 #      transparent object keeps its place, so the draw order is still checked
 #      in full, see below).
+#      WEB_COMPARE_SHADOW=off|shift:<dx>,<dz>|units (negative tests of the
+#      `shadow:*` ROIs of the city / unit scenes, high only: the Rust frame
+#      without shadows, with the city shadows moved by world units, or with
+#      casting units; those ROIs must fail).
 #      WEB_COMPARE_DROP_COAST=<layer> (negative test of `coast` / `shore`: the
 #      coast layer waterPool / waterEdge / waterLagoon / waterTongue /
 #      landSand left out of the Rust frame only, so its ROI must fail).
@@ -109,7 +113,7 @@ for SCENE in $SCENES; do
   # Never reuse the frame of a previous scene: a skipped GPU test (no
   # adapter) writes nothing, which must fail here (R-CLAUDE-R3D-WEB-COMPARE-ROI).
   DEST="$OUT/$SUB$SCENE"
-  rm -f "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json"
+  rm -f "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json" "$OUT/rust_lit.png" "$OUT/rust_dark.png"
   rm -rf "$DEST"
   (cd "$CRATE" && WEB_COMPARE_SCENE="$RUST_SCENE" cargo test --features gpu --test gpu_web_compare -- --nocapture)
   for F in rust.png map.json scene.json; do
@@ -120,6 +124,8 @@ for SCENE in $SCENES; do
   done
   mkdir -p "$DEST"
   cp "$OUT/rust.png" "$OUT/map.json" "$OUT/scene.json" "$DEST/"
+  # Ends of the shadow layer (scenes with `layer` ROIs, see compare.mjs).
+  if grep -q '"layer"' "$DEST/scene.json"; then cp "$OUT/rust_lit.png" "$OUT/rust_dark.png" "$DEST/"; fi
   # Window size of the web page: `frame` of scene.json (labels_max: 4K),
   # else the default of render-web.mjs.
   read -r -a FRAME <<<"$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).frame?.join(" ") ?? ""' "$DEST/scene.json")"

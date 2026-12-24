@@ -232,7 +232,12 @@ dtbt-zwieksza-szanse-akceptacji = zwiększa szansę akceptacji
 dtbt-nie-spelniasz-progu-relacji = Nie spełniasz progu Relacji dla tej akcji
 dtbt-w-wojnie-pieniadze-tylko = W wojnie pieniądze tylko w ugodzie pokojowej
 dtbt-nie-mozna-wycenic-pozycji = Nie można wycenić pozycji koszyka — sprawdź typy i ilości
-dtbt-wybierz-czas-umowy-od = Wybierz czas umowy od 1 do { $maxTurns } tur
+dtbt-wybierz-czas-umowy-od = Wybierz czas umowy od 1 do { $maxTurns } { $maxTurnsNum ->
+    [one] tury
+    [few] tur
+    [many] tur
+   *[other] tury
+  }
 dtbt-nie-mozna-wycenic-pozycji-2 = Nie można wycenić pozycji — sprawdź typy i ilości
 dtbt-czas-umowy-tur-max = Czas umowy (tur, max 20)
 dtbt-dostep-do-surowcow-trwa = Dostęp do surowców trwa przez wybrany czas. Po wygaśnięciu umowa wymaga odnowienia (re-negocjacji).
