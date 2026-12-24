@@ -577,6 +577,154 @@ mod tests {
         }
     }
 
+    /// One scene of `testdata/battle-city-keys.json`: keys with the city panel
+    /// open or closed, over the map or over a battle. `main.cityPanel.test.mjs`
+    /// plays it on the real `main.ts` and `input.js`; the expected moves come
+    /// from the listeners of the web (`gen-battle-city-keys.cjs`).
+    #[derive(serde::Deserialize)]
+    struct PanelScene {
+        name: String,
+        focus: String,
+        steps: Vec<PanelStep>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct PanelStep {
+        /// `open` / `close` of the panel, `battle` / `peace`, `keydown`, `keyup`.
+        on: String,
+        #[serde(default)]
+        sent: Vec<serde_json::Value>,
+        /// The key as `main` hears of it.
+        event: Option<serde_json::Value>,
+        /// `main` moves the camera of the map to the next city.
+        #[serde(default)]
+        follows: Vec<serde_json::Value>,
+        pan: (f64, f64),
+        #[serde(default)]
+        zoom: i32,
+    }
+
+    impl Window {
+        /// `gpu3d_input` of the window `sender`: the keys which `main` gets.
+        fn command(&mut self, sender: &str, sent: &[serde_json::Value]) -> Vec<serde_json::Value> {
+            use super::super::runtime::{publish_guards, LoopStats};
+            use super::super::window_keys::MapKey;
+            let mut to_main = Vec::new();
+            for sent in sent {
+                let mut guards = LoopStats::default();
+                publish_guards(&self.world, &self.rig, &mut guards);
+                let input = parse_input(sender, sent.clone()).expect("accepted");
+                let Some(key) = MapKey::from_payload(sender, sent) else {
+                    self.cmd(LoopCmd::Input(input));
+                    continue;
+                };
+                key.route(&guards, |_, key| {
+                    to_main.push(serde_json::to_value(key)?);
+                    Ok::<_, serde_json::Error>(())
+                })
+                .expect("emit");
+            }
+            to_main
+        }
+
+        /// Pan of the next frame in steps of the camera on the screen; the
+        /// other camera must stand still.
+        fn pan(&mut self, what: &str) -> (f64, f64) {
+            let map = |w: &Self| w.rig.focus_state().expect("camera");
+            let (battle, before) = (test_battle(&mut self.world).camera().copied(), map(self));
+            self.frame();
+            let after = map(self);
+            let (from, to, step) = match battle {
+                Some(from) => {
+                    assert_eq!(before, after, "the map moved: {what}");
+                    let to = self.cam();
+                    let (from, step) = (from.target, step(to.dist, H));
+                    ((from.x, from.z), (to.target.x, to.target.z), step)
+                }
+                None => (
+                    (before.x, before.z),
+                    (after.x, after.z),
+                    0.3 * before.dist / 30.0,
+                ),
+            };
+            let steps = |d: f64| (d / step * 1e6).round() / 1e6;
+            (steps(to.0 - from.0), steps(to.1 - from.1))
+        }
+    }
+
+    #[test]
+    fn panel_and_battle_share_the_keys_like_the_web() {
+        let scenes: Vec<PanelScene> =
+            serde_json::from_str(include_str!("testdata/battle-city-keys.json")).expect("fixture");
+        let dto = battle_dto(false, "atk");
+        let mut taken = 0;
+        for scene in &scenes {
+            let mut w = Window::new();
+            for (i, step) in scene.steps.iter().enumerate() {
+                let what = format!("{}, step {i}: {} {:?}", scene.name, step.on, step.sent);
+                let mut dist = 1.0;
+                match step.on.as_str() {
+                    "battle" => {
+                        w.battle(Some(&dto));
+                        w.zoom_in();
+                    }
+                    "peace" => w.battle(None),
+                    // The panel is in `main`, whichever window has the focus.
+                    "open" | "close" => {
+                        assert!(w.command(UI_WINDOW_LABEL, &step.sent).is_empty());
+                        assert_eq!(w.rig.city_panel_open(), step.on == "open", "{what}");
+                    }
+                    _ => {
+                        let target = |w: &mut Window| {
+                            let camera = test_battle(&mut w.world).camera();
+                            camera.map_or(1.0, |c| c.dist_target)
+                        };
+                        dist = target(&mut w);
+                        let to_main = w.command(&scene.focus, &step.sent);
+                        assert_eq!(to_main, Vec::from_iter(step.event.clone()), "{what}");
+                        dist = target(&mut w) / dist;
+                        w.command(UI_WINDOW_LABEL, &step.follows);
+                        let open = w.rig.city_panel_open() && test_battle(&mut w.world).is_open();
+                        taken += usize::from(open && !step.follows.is_empty());
+                    }
+                }
+                close(dist, 0.88_f64.powi(-step.zoom));
+                assert_eq!(w.pan(&what), step.pan, "{what}");
+            }
+            // Every key is up: neither the map nor a new battle moves.
+            w.battle(None);
+            assert_eq!(w.pan(&scene.name), (0.0, 0.0), "{}: the map", scene.name);
+            w.battle(Some(&dto));
+            assert_eq!(w.pan(&scene.name), (0.0, 0.0), "{}: a battle", scene.name);
+        }
+        assert!(taken > 20, "{taken}");
+    }
+
+    /// V, H and P act on the battle under the panel too; `v` at the place of
+    /// the period (Dvorak) is a key of the panel, so it does not.
+    #[test]
+    fn battle_keys_work_under_the_city_panel() {
+        let bars = |w: &mut Window, key: &str, code: &str| {
+            let shown = |w: &mut Window| test_battle(&mut w.world).active().map(|a| a.bars_visible);
+            let before = shown(w);
+            let sent = serde_json::json!({ "kind": "battleKey", "key": key, "code": code });
+            assert!(w.command(WINDOW_LABEL, &[sent]).is_empty());
+            shown(w) != before
+        };
+        let mut w = Window::in_battle();
+        w.command(
+            UI_WINDOW_LABEL,
+            &[serde_json::json!({ "kind": "saveFocus" })],
+        );
+        assert!(bars(&mut w, "h", "KeyH"));
+        assert!(!bars(&mut w, "h", "Period"));
+        w.command(
+            UI_WINDOW_LABEL,
+            &[serde_json::json!({ "kind": "restoreFocus" })],
+        );
+        assert!(bars(&mut w, "h", "Period"));
+    }
+
     #[test]
     fn diagonal_opposite_and_double_keys_like_the_web() {
         let mut w = Window::in_battle();

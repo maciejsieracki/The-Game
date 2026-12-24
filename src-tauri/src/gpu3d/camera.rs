@@ -105,6 +105,18 @@ pub struct KeyEvent<'a> {
     pub code: &'a str,
 }
 
+impl KeyEvent<'_> {
+    /// Whether this is a press that goes to the previous or the next city while
+    /// the city panel is open: left, right, comma and period, the last two also
+    /// by `code` (`cityUxFrame.ts:134`, `:140`). The one list of these keys.
+    #[must_use]
+    pub fn switches_city(&self) -> bool {
+        self.down
+            && (matches!(self.key, "ArrowLeft" | "ArrowRight" | "," | ".")
+                || matches!(self.code, "Comma" | "Period"))
+    }
+}
+
 impl WindowInput {
     /// This input as a key event; `None` = no key.
     #[must_use]
@@ -421,11 +433,7 @@ impl CameraRig {
                 return false;
             }
             WindowInput::RestoreFocus => return self.restore_focus(),
-            WindowInput::KeyDown { key } | WindowInput::CodeDown { key, .. }
-                if self.city_panel_takes(key) =>
-            {
-                return false
-            }
+            _ if self.city_panel_takes(input) => return false,
             _ => {}
         }
         let typed = self.typed_by(input);
@@ -483,12 +491,15 @@ impl CameraRig {
         self.saved_focus.is_some()
     }
 
-    /// Whether the open city panel keeps this `keydown` from the camera: the
-    /// web panel switches cities with the left/right arrows and stops the
-    /// event before the camera listener (`cityUxFrame.ts:131-146`, capture +
-    /// `stopImmediatePropagation`). WASD and up/down still pan.
-    fn city_panel_takes(&self, key: &str) -> bool {
-        self.city_panel_open() && matches!(key, "ArrowLeft" | "ArrowRight")
+    /// Whether the open city panel keeps this input from the camera of the map
+    /// and from an open battle: the `keydown` of a key that switches cities
+    /// ([`KeyEvent::switches_city`]). The web panel stops the event before the
+    /// listeners of both (`cityUxFrame.ts:131-146`, capture +
+    /// `stopImmediatePropagation`). It has no `keyup` listener, so a release
+    /// always counts. WASD and up/down still pan.
+    #[must_use]
+    pub fn city_panel_takes(&self, input: &WindowInput) -> bool {
+        self.city_panel_open() && input.key_event().is_some_and(|e| e.switches_city())
     }
 
     /// Web `focusAt(axialToWorld(q, r), dist)`: instant jump of the target to
