@@ -227,19 +227,29 @@ fn defaults() -> serde_json::Value {
     serde_json::json!({})
 }
 
-/// The wizard settings of the largest response. Cities: the wizard allows at most 8 civilizations on this map
-/// (Bronze and Iron, `e-start-params.json`) x (1 capital + 7 city-states) = 64. The rest comes from a sweep
-/// (report of the topic): Bronze is about 1 kB above Iron, and less forest means more improved open hexes, so
-/// `forest: low` is above `high` in the synthetic state. The sweep did not cover every combination and seed.
+/// Dense wizard settings with the largest response measured in the topic: 446 226 B, continents, seed 99,
+/// synthetic state, so 53 774 B below [`TOTAL_LIMIT`]. Cities: the wizard allows at most 8 civilizations on
+/// this map (Bronze and Iron, `e-start-params.json`) x (1 capital + 7 city-states) = 64. `relief: low` is not
+/// the largest everywhere. Synthetic state, `low` / `high`: continents 99 446 226 / 436 729, islands 13732
+/// 411 615 / 387 813, continents 13732 417 577 / 421 745, pangea 13732 360 347 / 381 263. Not every
+/// combination of settings and seed was measured.
 fn dense_wizard() -> serde_json::Value {
     serde_json::json!({
         "epoch": "Epoka Brązu", "epochId": "braz", "civTypesCount": 8, "cityStatesCount": 7,
         "landFractionPercent": 80,
         "advanced": {"landFractionPercent": 80, "landFractionCustom": true},
         "worldDensity": {
-            "resources": "high", "rivers": "high", "desert": "medium", "forest": "low", "relief": "high"
+            "resources": "high", "rivers": "high", "desert": "medium", "forest": "low", "relief": "low"
         }
     })
+}
+
+/// [`dense_wizard`] with `relief: high`: with `low` the generator places only 61 of the 64 cities on Earth
+/// (seed 13732), below what [`check_world`] requires; with `high` it places 62.
+fn dense_wizard_earth() -> serde_json::Value {
+    let mut settings = dense_wizard();
+    settings["worldDensity"]["relief"] = "high".into();
+    settings
 }
 
 #[test]
@@ -275,5 +285,5 @@ slow! {
     payload_limit_continents_dense_wizard: CONTINENTS, 13_732, " dense wizard", dense_wizard();
     payload_limit_continents_dense_wizard_seed_99: CONTINENTS, 99, " dense wizard", dense_wizard();
     payload_limit_pangea_dense_wizard: PANGEA, 13_732, " dense wizard", dense_wizard();
-    payload_limit_earth_dense_wizard: EARTH, 13_732, " dense wizard", dense_wizard();
+    payload_limit_earth_dense_wizard: EARTH, 13_732, " dense wizard", dense_wizard_earth();
 }
