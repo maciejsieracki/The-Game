@@ -804,6 +804,20 @@ function checkDrawOrder(res: any, want: [number, number, number, number, string]
     units.setHighlight(new Set<string>(s.highlight));
     units.setPathRoute(s.route);
   }
+  if (sc.moveRange) {
+    // syncPlayerUnitSelectionOnMap (main.ts:7119-7132) with the route of an
+    // attack order (setPathRoute, main.ts:31175); the second route needs a
+    // second renderer (R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261224).
+    const s = sc.moveRange;
+    s.routes.forEach((route: any, k: number) => {
+      const units = new UnitRenderer(res.scene, map);
+      if (k === 0) {
+        units.setSelectionHex(s.hex[0], s.hex[1], s.owner);
+        units.setHighlight(new Set<string>(s.highlight));
+      }
+      units.setPathRoute(route);
+    });
+  }
   if (sc.ranges) {
     // refreshRangeOverlays (main.ts:15625-15647): culture, then religion
     // (R-CLAUDE-R3D-SCENA-STREFY-20261223).
