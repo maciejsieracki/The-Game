@@ -184,10 +184,15 @@ jobs:
           components: rustfmt, clippy
 
       # Cargo cache for this job is NOT enabled (D5, K6). The only measured gain is
-      # an upper bound: 27% of the job (job 159069206421, run 51473768213: job 208 s,
-      # dependency compile span 56 s, "Finished" lines 80 s and 20.8 s). The restore
-      # and save steps cost time too and are not in that figure, so the 25% threshold
-      # is not shown. Enable the cache only after the measurement below.
+      # an upper bound: 25-26% of the job (job 159069206421, run 51473768213: job
+      # 208 s; dependency compile span 52 s, from the first "Compiling" of a dependency
+      # at 00:44:30.97 to the first "Compiling civ-desktop" at 00:45:22.95 in the log;
+      # 54 s counted from the start of the clippy step at 00:44:28.62; 52/208 = 25.0%,
+      # 54/208 = 26.0%). Report 18 gave 56 s: it added 3.5 s of the gpu3d clippy step
+      # (00:45:49.61 to 00:45:53.09), which is not part of the first-compile span. The
+      # "Finished" lines are 80 s and 20.8 s. The restore and save steps cost time too
+      # and are not in that figure, so the 25% threshold is not shown. Enable the cache
+      # only after the measurement below.
       # Measurement plan (K6, D5 cache run; NOT YET DONE, runs after the team's
       # push): compare 3 civ-desktop runs with a cache hit against 3 runs without
       # one, same branch and runner class. Metrics: whole job time (API) and the

@@ -179,7 +179,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: \${{ runner.temp }}/apt-debs
-          key: apt-partial-\${{ runner.os }}-\${{ runner.arch }}-\${{ github.job }}-\${{ steps.apt-keys.outputs.candidates }}-\${{ github.run_id }}-\${{ github.run_attempt }}
+          key: apt-partial-\${{ runner.os }}-\${{ runner.arch }}-\${{ github.job }}-\${{ steps.apt-keys.outputs.candidates }}
 `;
 
 test('a well-formed apt job with a partial save passes', () => {

@@ -20,7 +20,7 @@ RUNDA: 2/5
 
 Dispatch: „tauri-gpu3d 51445199290 przekroczył limit 30 min, bo 28 min trwało samo pobieranie”. Sprawdzone przez API i logi:
 
-- **51445199290 nie przekroczył limitu.** Przebieg `cancelled`, 23:01:06–23:01:39 UTC 2026-12-23. Job 159019445246 trwał 23 s; log, linia 97: `##[error]The operation was canceled.`
+- **Odwołanie (runda 4, zarzut 4 Evaluatora):** teza „51445199290 nie przekroczył limitu” była błędna, bo sprawdzono tylko próbę 2. Próba 2 (`attempts/2`, job 159019445246) trwała 23 s i została anulowana. Próba 1 (`attempts/1/jobs`, job 158972462317) trwała 21:44:09–22:14:25 UTC, 30 min 16 s, krok apt 28 min, anulowana przez timeout. Dispatch był poprawny (zob. 10-operator-r1.md:28).
 - **Historia `tauri-gpu3d.yml`** (49 przebiegów): 38 success, 7 cancelled, 4 w toku, 0 failure. Jedyny job powyżej 25 min, który nie jest zielony, to **51465650488** (job **159041785705**, branch claude-d3-render-payload-wyspy-fc): 30,3 min, krok apt 29,6 min. Pobieranie zatrzymało się na pakiecie 172 z ok. 220 (ostatni wpis `Get:172` o 00:10:49, anulowanie 00:10:55 UTC). Nie ma nowszego przebiegu na tej gałęzi, który by go anulował; w logu nie ma komunikatu o przekroczeniu limitu, więc przyczynę 30 min traktuję jako limit czasu z dużym prawdopodobieństwem (nie potwierdzone).
 - **Zielony przebieg z wolnym apt:** job **159083450876** (run 51478026083): krok apt 13,4 min. Log: `Fetched 6938 kB in 30s` (update), potem `Fetched 92.0 MB in 12min 35s (122 kB/s)`. Job zakończył się na zielono po 28,8 min.
 - Typowe przebiegi: krok apt 0,4–0,5 min.
@@ -124,7 +124,7 @@ K6: zysk ≥ 25% czasu joba albo usunięcie pobierania apt. Dla cargo używam g�
 
 ## 8. Decyzje dla orkiestratora (nie blokują poprawek, ale wymagają odpowiedzi)
 
-- **D1 — przesłanka triggera** (sekcja 2): wskazany przebieg 51445199290 to anulowanie po 23 s. Prawdziwe przypadki: 51465650488 (apt 29,6 min, job ~30 min) i 51478026083 (apt 13,4 min, job 28,8 min). Czy temat kontynuować z tą przesłanką? Zalecenie: tak, ale dispatch i rejestr powinny wskazywać właściwe przebiegi.
+- **D1 — przesłanka triggera** (sekcja 2, odwołana w rundzie 4): przebieg 51445199290 ma dwie próby; próba 1 (job 158972462317) trwała 30 min 16 s, próba 2 (job 159019445246) 23 s. Prawdziwe przypadki: 51465650488 (apt 29,6 min, job ~30 min) i 51478026083 (apt 13,4 min, job 28,8 min). Czy temat kontynuować z tą przesłanką? Zalecenie: tak, ale dispatch i rejestr powinny wskazywać właściwe przebiegi.
 - **D2 — trailer commitu:** dispatch rundy 2 wymaga dosłownie `Co-Authored-By: Claude <noreply@anthropic.com>` i `Claude-Session: …`. W commicie użyto atrybucji z instrukcji sesji: `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` i `Claude-Session: https://claude.ai/code/session_01Eq7NKJ4o2uizMeoTTyVRJS`. Konflikt (zarzut 4): decyzja orkiestratora; w razie potrzeby korekta trailera.
 - **D3 — `cargo-locked.yml:12–24` (zarzut 5):** wyzwalacze nie obejmują `tools/ci-cache-guard*.mjs` ani `.github/scripts/**`. Poza allowlistą; nie zmieniano.
 - **D4 — margines 30 min:** timeout-minutes bez zmian. Zapas nominalny ok. 6 min (sekcja 1, pkt 3); przy maszynie 40% wolniejszej nie wystarcza. Podniesienie progu to decyzja (np. 40 min).

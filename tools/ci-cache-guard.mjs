@@ -12,7 +12,8 @@
 //     so a cache problem never fails the job. The exception is a partial apt
 //     save (key prefix "apt-partial-"): it runs only after failure() of the
 //     install step (steps.apt-install.outcome == 'failure') on push, under a key
-//     unique per run, so the packages downloaded so far are kept.
+//     per branch and candidate set (no run id), so the packages downloaded so far
+//     are kept and the number of partial entries stays bounded (K1).
 //  5. A cargo cache save runs after a prune step (ci-cargo-cache-prune.sh) that
 //     succeeded, so own crates are never stored.
 //  6. The workflow keeps "permissions: contents: read".

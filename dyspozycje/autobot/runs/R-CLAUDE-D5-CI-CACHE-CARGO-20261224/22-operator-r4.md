@@ -22,7 +22,7 @@ BLOKADY:
 - DECISION_REQUIRED (DO DECYZJI CZŁOWIEKA, ustalenie 5, K2): operator nie rozstrzyga. Opcje: (A) zamknąć temat jako apt-only z odroczeniem K2 i cargo-K1; (B) wrócić do cache cargo po pomiarze K6. Bez decyzji K2 pozostaje niespełnione. Skrypt `.github/scripts/ci-cargo-cache-prune.sh` nadal nie jest wywoływany przez żaden workflow; zachować czy usunąć — decyzja właściciela, nie zmieniono.
 - K7 (przebieg CI po pushu): NIE WYKONANO, nie blokuje wg dispatchu. Pomiar K6 wymaga tych przebiegów.
 - Konflikt trailera: dispatch każe `Co-Authored-By: Claude <noreply@anthropic.com>`; instrukcja atrybucji sesji wymaga `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` i `Claude-Session: https://claude.ai/code/session_01Eq7NKJ4o2uizMeoTTyVRJS`. Commit ma linie z instrukcji sesji (zgodnie z D-4 z 20-obrona-r3); linia z dispatchu nie została dopisana.
-- Uwagi nieblokujące z ustalenia 5 (stan po tej rundzie): (a) wznowienie partiali między przebiegami nadal niezweryfikowane (K3, do sprawdzenia na CI); (b) założenie o Keep-Downloaded-Packages nie dotyczy tej ścieżki, bo pliki idą do jawnego `Dir::Cache::Archives=$RUNNER_TEMP/apt-debs`, a nie do domyślnego katalogu apt; do sprawdzenia w pierwszym przebiegu CI; (c) `cargo-locked.yml` paths bez `tools/ci-cache-guard*.mjs` i `.github/scripts/*` — nie zmieniano (wyzwalacze poza zakresem, decyzja właściciela według komentarza); (d) patrz „Korekta danych dispatchu” niżej; (e) dopiski rund nie znalezione w `00-dispatch.md` — bez zmian.
+- Uwagi nieblokujące z ustalenia 5 (stan po tej rundzie): (a) wznowienie partiali między przebiegami nadal niezweryfikowane (K3, do sprawdzenia na CI); (b) założenie o Keep-Downloaded-Packages nie dotyczy tej ścieżki, bo pliki idą do jawnego `Dir::Cache::Archives=$RUNNER_TEMP/apt-debs`, a nie do domyślnego katalogu apt; do sprawdzenia w pierwszym przebiegu CI; (c) `cargo-locked.yml` paths bez `tools/ci-cache-guard*.mjs` i `.github/scripts/*` — nie zmieniano (wyzwalacze poza zakresem, decyzja właściciela według komentarza); (d) [wycofane w rundzie 4 przez Obronę, zob. 24-obrona-r4.md, zarzut 4]; (e) dopiski rund nie znalezione w `00-dispatch.md` — bez zmian.
 RUNDY: 4/5
 NASTĘPNY KROK: Evaluator R4 (weryfikacja ustaleń 1–4 w tym commicie, zapis `23-evaluator-r4.md`); decyzja właściciela dla ustalenia 5 (K2, wariant A lub B) przed domknięciem tematu; dopiero po Final Control i integracji orkiestratora READY_FOR_DEPLOY.
 DEPLOY/PUSH: NIE WYKONANO
@@ -56,10 +56,6 @@ Decyzja: cache cargo dla tego joba ODROCZONY do późniejszej iteracji. Zakres t
 ## Ustalenie 5 — DO DECYZJI CZŁOWIEKA (nie rozstrzygane)
 
 Temat zakłada cache cargo (K2), w aa63d81 go nie ma (wariant B). Operator nie zamyka K2. Właściciel wybiera: (A) apt-only z odroczeniem K2 i cargo-K1 (stan commita spełnia K1 dla apt i K5, K3 bez zmian), albo (B) powrót do cache cargo po pomiarze K6 (wtedy S4 z raportu 20 daje 6,88 GB przy limicie 7 GB, zapas 1,8%, do rozważenia). Martwy skrypt `ci-cargo-cache-prune.sh`: zachować na przyszły temat czy usunąć — decyzja właściciela.
-
-## Korekta danych dispatchu (nie zmieniano pliku dispatchu)
-
-Wyzwalacz w `00-dispatch.md` podaje run 51445199290 jako przekroczony limit 30 min. Według API: run 51445199290 ma job 159019445246, który trwał 23:01:15–23:01:38 (23 s, anulowany). Przekroczenie dotyczy joba 159041785705 (run 51465650488, 23:40:42–00:10:57, ok. 30,2 min, anulowany; apt 23:41:21–00:10:55 = 29,6 min). Zgodne z uwagą (d) Final Control.
 
 ## Pliki przeczytane w tej rundzie
 

@@ -26,7 +26,7 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 # the three green gpu3d jobs with the latest completion time up to 02:13 UTC on
 # 2026-12-24 (commit aa63d81), jobs 159091276696, 159087181923 and 159079430812.
 # Job total 12.5-17.1 min (median 13.6 min). Apt install step 0.4-0.5 min (median
-# 0.5 min). Tests step 11.3-15.9 min. Job 159077957570 (completed 01:41:34) is
+# 0.47 min). Tests step 11.3-15.9 min. Job 159077957570 (completed 01:41:34) is
 # the fourth green job and is not in this set. Job 159083450876 (green, completed
 # 01:29:22) had an apt install step of 13.4 min: one download of 92 MB took 12.6
 # min at 122 kB/s. Job 159041785705 was cancelled at about 30 min (no timeout
@@ -113,36 +113,51 @@ jobs:
           read -r -a apt_list <<< "$APT_PACKAGES"
           echo "candidates=$({ apt-cache policy "${apt_list[@]}" || true; } | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-      # K1, cache size and eviction. Upper bound for the apt entries of this job:
-      # 6 branches (assumed) x (one 92 MB exact entry + 3 partial entries of 92 MB
-      # each, assumed per branch) = 2.21 GB, below 7 GB (the assumed 10 GB
-      # repository limit less a 30% margin). These inputs are NOT verified: the
-      # 10 GB limit, the 7 day expiry of unused entries and the least recently used
-      # (LRU) eviction are assumptions to check on CI; no GitHub documentation was
-      # read for this change. Partial entries are not limited by this workflow:
-      # each failed push adds one (unique per run_id), and nothing here deletes
-      # them (contents: read, no actions: write). An evicted entry only means a
-      # full download (K5), never a failed job.
-      # Cargo for this job is DEFERRED to a later iteration: there is no cargo key
-      # and no cargo entry in this iteration, so it adds 0 MB to the sum above. If
-      # it is enabled later, the sum is recomputed; the only figure known now is an
-      # upper bound of 389 MB per set from the civ-desktop job in rust-lint.yml,
-      # which was not measured for this job.
+      # K1, cache size and eviction. Upper bound for the apt entries, counted on the
+      # 23 branches that ran this workflow since 2026-12-23 19:00 UTC (API on
+      # 2026-12-24: 36 runs on 23 head branches). Per branch and candidate set, at
+      # most two entries exist: one exact entry (92.0 MB, saved on push after a
+      # complete install) and one partial entry (at most 92 MB, saved on push after a
+      # failed install under a fixed key, so it is written once per branch and
+      # candidate set and never again). Sum: 23 x 2 x 92 MB = 4.23 GB, below 7 GB
+      # (the assumed 10 GB repository limit less 30%); the sum stays below 7 GB up to
+      # 37 branches. A new candidate set adds two entries per branch; the older set is
+      # then not restored and goes only by eviction. Two candidate sets alive at once
+      # (8.46 GB) are above 7 GB, so K1 holds only if the assumed 7 day expiry of
+      # unused entries or the assumed least recently used (LRU) eviction removes the
+      # older set. These inputs are NOT verified: the 10 GB limit, the expiry and the
+      # LRU eviction were not read from GitHub documentation in this session.
+      # Cargo for this job is DEFERRED to a later iteration: there is no cargo key and
+      # no cargo entry, so it adds 0 MB to the sum above.
+      #
+      # Trade-off of the fixed partial key: the first failed run of a candidate set
+      # saves its progress; a later failed run restores that partial entry and does
+      # not extend it, so the partial cache resumes at most one earlier download. This
+      # is the price of the bounded sum. A missing or evicted entry only means a full
+      # download (K5), never a failed job.
       #
       # K6, measurement plan (D5 cache run; NOT YET DONE, runs after the team's push,
-      # K7). Baseline without the cache: the three jobs in the timing comment above,
-      # job median 13.6 min, install step median 0.47 min. For each later push run,
-      # record: the restore outcome (steps.apt-cache.outputs.cache-hit for an exact
-      # hit, steps.apt-cache.outputs.cache-matched-key for a partial hit through
-      # restore-keys), the install step time and the job time (API started_at and
-      # completed_at), and the number of "Get:" lines in the install step log (0
-      # means nothing was downloaded). Gain threshold, one of the two alternatives
-      # in K6: (a) the median job time over the exact-hit runs is at least 25% below
-      # the baseline, i.e. at most 10.2 min; or (b) the download is removed on every
-      # exact-hit run (0 "Get:" lines). At median the apt step is about 3.5% of the
-      # job, so (a) cannot be met by this cache alone; (b) is the alternative it can
-      # meet, and it is the case the tail (job 159041785705) needs. If neither holds
-      # after 3 exact-hit runs, the restore and save steps of this key are removed.
+      # K7). Baseline without the cache (the three jobs in the timing comment above):
+      # job median 13.6 min, install step median 0.47 min, and the download inside the
+      # install step 7 s in job 159091276696 (log "Fetched 92.0 MB in 7s"). For each
+      # later push run, record from the API step times and the logs: the restore
+      # outcome (steps.apt-cache.outputs.cache-hit for an exact hit,
+      # cache-matched-key for a partial hit), the restore step time (T_restore), the
+      # install step time (T_install), the save step time (T_save, on a miss only),
+      # the download time from the "Fetched ... in" line, the number of "Get:" lines
+      # (0 means nothing was downloaded), and the job time (started_at, completed_at).
+      # Gain threshold, one of the two alternatives in K6:
+      # (a) the median job time over the exact-hit runs is at least 25% below the
+      # baseline, i.e. at most 10.2 min. The apt step cannot reach (a) on the median:
+      # the whole download is 7 s in the median job, 0.9% of the job.
+      # (b) the download is removed on every exact-hit run (0 "Get:" lines) and the net
+      # gain per run, the baseline download time minus T_restore, is positive. On the
+      # median run the net gain is below 1% of the job, and it can be negative if
+      # T_restore exceeds the 7 s download; a negative median gain removes the restore
+      # and save steps of this key, whatever the tail shows.
+      # So the cache shortens the tail (slow archive: 12.6 min download in job
+      # 159083450876, 29.6 min in job 159041785705), not the median. If (b) does not
+      # hold after 3 exact-hit runs, the restore and save steps of this key are removed.
       #
       # A missing or unreadable entry is a normal download (K5): the restore step
       # never fails the job, the download steps below run as on a cache miss.
@@ -154,7 +169,7 @@ jobs:
           path: ${{ runner.temp }}/apt-debs
           key: apt-debs-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}
           restore-keys: |
-            apt-partial-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}-
+            apt-partial-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}
 
       # Phase 1 downloads only, with a cap per attempt. The archive directory is the
       # cache directory: finished .deb files stay in it, and a partial file is resumed
@@ -201,16 +216,18 @@ jobs:
           path: ${{ runner.temp }}/apt-debs
           key: apt-debs-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}
 
-      # Partial key: unique per run, so it never blocks a later save under the exact
-      # key. It holds the finished .deb files and the partial downloads; the next run
-      # restores the newest partial entry with the same candidates.
-      - name: Save partial apt package cache (push only, failed install)
-        if: failure() && github.event_name == 'push' && steps.apt-install.outcome == 'failure'
+      # Partial key: one per branch and candidate set, without a run id, so the entry
+      # is written once and the number of partial entries stays bounded (K1). It holds
+      # the finished .deb files and the partial downloads of the first failed run. A
+      # run that restored a partial entry does not save another one (the condition
+      # below); the next run restores that entry by the same candidates.
+      - name: Save partial apt package cache (push only, failed install, no partial restored)
+        if: failure() && github.event_name == 'push' && steps.apt-install.outcome == 'failure' && steps.apt-cache.outputs.cache-matched-key == ''
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/apt-debs
-          key: apt-partial-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: apt-partial-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ steps.apt-keys.outputs.candidates }}
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
