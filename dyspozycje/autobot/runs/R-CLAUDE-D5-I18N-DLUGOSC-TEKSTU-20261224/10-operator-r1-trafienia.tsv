@@ -1,0 +1,694 @@
+lang	viewport	screen	type	text	el	box	overflowPx	count	fullText	rect
+pl	1280x720	wizard-3	outside-viewport-scrollable	Poziom trudności	div.sl	div.content	68.6	1	no	{"l": 225, "t": 777.6, "r": 377.7, "b": 788.6}
+pl	1280x720	wizard-3	outside-viewport-scrollable	ⓘ	span.ng-info	div.content	69.1	5	yes	{"l": 440.7, "t": 777.1, "r": 451.7, "b": 789.1}
+pl	1280x720	wizard-3	outside-viewport-scrollable	‹	button.arr	div.content	107.6	5	no	{"l": 200.5, "t": 810.6, "r": 205.5, "b": 827.6}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Normalny	div.sv	div.content	106.6	2	no	{"l": 291.2, "t": 810.6, "r": 352, "b": 826.6}
+pl	1280x720	wizard-3	outside-viewport-scrollable	›	button.arr	div.content	107.6	5	no	{"l": 437.7, "t": 810.6, "r": 442.7, "b": 827.6}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Ba	span.ng-glyph.ng-glyph-sm	div.content	70.1	1	no	{"l": 512.3, "t": 776.1, "r": 527.3, "b": 790.1}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Barbarzyńcy	div.sl	div.content	68.6	1	no	{"l": 541.8, "t": 777.6, "r": 652, "b": 788.6}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Zw	span.ng-glyph.ng-glyph-sm	div.content	177.7	1	no	{"l": 194, "t": 883.7, "r": 212, "b": 897.7}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Warunki zwycięstwa	div.sl	div.content	176.2	1	no	{"l": 225, "t": 885.2, "r": 399.6, "b": 896.2}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Moc + dominacja	div.sv	div.content	214.2	1	no	{"l": 268.6, "t": 918.2, "r": 374.6, "b": 934.2}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Ch	span.ng-glyph.ng-glyph-sm	div.content	177.7	1	no	{"l": 511.6, "t": 883.7, "r": 528, "b": 897.7}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Chatki z nagrodami	div.sl	div.content	176.2	1	no	{"l": 541.8, "t": 885.2, "r": 708.7, "b": 896.2}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Włączone	div.sv	div.content	214.2	1	no	{"l": 608.4, "t": 918.2, "r": 668.4, "b": 934.2}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Au	span.ng-glyph.ng-glyph-sm	div.content	285.3	1	no	{"l": 194.8, "t": 991.3, "r": 211.2, "b": 1005.3}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Automatyzacja budowy	div.sl	div.content	283.8	1	no	{"l": 225, "t": 992.8, "r": 422.5, "b": 1003.8}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Wyłączona	div.sv	div.content	321.8	1	no	{"l": 288.3, "t": 1025.8, "r": 354.9, "b": 1041.8}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Niedostępne w tej wersji: Automatyzacja budowy. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.	p.v2-query-warning	div.content	423.3	1	no	{"l": 189, "t": 1072.3, "r": 453.7, "b": 1143.3}
+pl	1280x720	wizard-3	hidden-text	Harappa	div.cn		0	1	no	{"l": 860.8, "t": 684, "r": 917.2, "b": 696}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Hot-seat niedostępny w tej wersji gry	button.seat2-toggle-btn	div.content	486.9	1	no	{"l": 520.1, "t": 1192.9, "r": 759.9, "b": 1206.9}
+pl	1280x720	wizard-3	outside-viewport-scrollable	⚙ Zaawansowane opcje	button.btn-adv	div.content	536.9	1	no	{"l": 539, "t": 1242.9, "r": 741, "b": 1256.9}
+pl	1280x720	wizard-3	outside-viewport-scrollable	Miasta-państwa = miasta w Twoim klastrze (Sparta, Kapua…). Liczba cywilizacji = ile frakcji / obcych klastrów na mapie. Gęstość świata — w zaawansowanych.	div.sett-note	div.content	580.9	1	no	{"l": 296.8, "t": 1273.5, "r": 983.2, "b": 1300.9}
+pl	1280x720	wizard-3	overlap	Niedostępne w tej wersji: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do t <> Krok 4 z 5	p.v2-query-warning	div.ni	10	1	no	{"l": 574.9, "t": 688.8, "r": 650.7, "b": 700.8}
+pl	1280x720	wizard-4	outside-viewport-scrollable	Zasieg ruchu	span.k	div.content	3.2	1	no	{"l": 455, "t": 708.2, "r": 530.2, "b": 723.2}
+pl	1280x720	wizard-4	outside-viewport-scrollable	Normalny (x3)	span.v	div.content	3.2	1	no	{"l": 747.4, "t": 708.2, "r": 825, "b": 723.2}
+pl	1280x720	wizard-4	outside-viewport-scrollable	Trudnosc miast-panstw	span.k	div.content	30.2	1	no	{"l": 455, "t": 735.2, "r": 588.9, "b": 750.2}
+pl	1280x720	wizard-4	outside-viewport-scrollable	Normalny	span.v	div.content	30.2	1	no	{"l": 772.3, "t": 735.2, "r": 825, "b": 750.2}
+pl	1280x720	wizard-4	outside-viewport-scrollable	Limit miast zakładanych (baza)	span.k	div.content	57.2	1	no	{"l": 455, "t": 762.2, "r": 633.5, "b": 777.2}
+pl	1280x720	wizard-4	outside-viewport-scrollable	10 miast	span.v	div.content	57.2	1	no	{"l": 780.6, "t": 762.2, "r": 825, "b": 777.2}
+pl	1280x720	wizard-4	outside-viewport-scrollable	Podgląd startu niedostępny w tej wersji gry.	p.v2-query-warning	div.content	114.2	1	no	{"l": 172, "t": 817.2, "r": 452.3, "b": 834.2}
+pl	1280x720	wizard-4	outside-viewport-scrollable	Liczba rywali jest nieedytowalna: silnik używa wartości domyślnej 6, a ta opcja jeszcze nie działa. Liczba miast-państw pozostaje osobnym parametrem. Ustawienia „Wymagaj rozpatrzenia ofert przed końce	p.v2-query-warning	div.content	184.2	1	no	{"l": 172, "t": 851.2, "r": 1083.5, "b": 904.2}
+pl	1280x720	wizard-4	outside-viewport-scrollable	Utwórz grę	button.nb.next	div.content	226.2	1	no	{"l": 199, "t": 932.2, "r": 305, "b": 946.2}
+pl	1280x720	game	hidden-text	Język	span		0	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	1280x720	game	hidden-text	Widok 3D	button		0	1	yes	{"l": 8, "t": 151.9, "r": 65.8, "b": 166.9}
+pl	1280x720	game	hidden-text	Identyfikator sesji: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 144, "b": 130.9}
+pl	1280x720	game	hidden-text	Tura: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 46.1, "b": 232.9}
+pl	1280x720	game	hidden-text	■	span		0	1	no	{"l": 40, "t": 371.7, "r": 49.7, "b": 388.7}
+pl	1280x720	game	outside-viewport-scrollable	Kliknij mapę, aby wybrać heks.	p		232.7	1	no	{"l": 13, "t": 935.7, "r": 216.5, "b": 952.7}
+pl	1280x720	game	outside-viewport-scrollable	Dane mapy i pierwszej ramki podglądu	summary		291.7	1	no	{"l": 16.9, "t": 994.7, "r": 268.9, "b": 1011.7}
+pl	1280x720	game	outside-viewport-scrollable	Ustawienia, których silnik jeszcze nie obsługuje	h2		338.6	1	no	{"l": 0, "t": 1032.6, "r": 485.3, "b": 1058.6}
+pl	1280x720	game	outside-viewport-scrollable	rivals	pre		374.5	1	no	{"l": 0, "t": 1079.5, "r": 47, "b": 1094.5}
+pl	1280x720	game	overlap	Język <> Identyfikator sesji: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	1280x720	game	overlap	Widok 3D <> Identyfikator cywilizacji (odpowiedź silnika): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 65.8, "b": 164.9}
+pl	1280x720	diplomacy	hidden-text	Język	span		0	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	1280x720	diplomacy	hidden-text	Widok 3D	button		0	1	yes	{"l": 8, "t": 151.9, "r": 65.8, "b": 166.9}
+pl	1280x720	diplomacy	hidden-text	Identyfikator sesji: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 144, "b": 130.9}
+pl	1280x720	diplomacy	hidden-text	Identyfikator cywilizacji (odpowiedź silnika): grecja	p		0	1	no	{"l": 0, "t": 147.9, "r": 336.8, "b": 164.9}
+pl	1280x720	diplomacy	hidden-text	Cywilizacja (odpowiedź silnika): Grecy	p		0	1	no	{"l": 0, "t": 181.9, "r": 255.5, "b": 198.9}
+pl	1280x720	diplomacy	hidden-text	Tura: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 46.1, "b": 232.9}
+pl	1280x720	diplomacy	hidden-text	Silnik zwrócił mapę 4 × 6 (24 kafle).	p		0	1	no	{"l": 0, "t": 249.9, "r": 236.5, "b": 266.9}
+pl	1280x720	diplomacy	hidden-text	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”.	p		0	1	no	{"l": 0, "t": 284.9, "r": 408.8, "b": 301.9}
+pl	1280x720	diplomacy	hidden-text	Rywale AI (1) i miasta-państwa (0)	h2		0	1	no	{"l": 0, "t": 324.8, "r": 354.5, "b": 350.8}
+pl	1280x720	diplomacy	hidden-text	■	span		0	1	no	{"l": 40, "t": 371.7, "r": 49.7, "b": 388.7}
+pl	1280x720	diplomacy	hidden-text	Rzym — rywal AI, jeszcze bez miast	li		0	1	no	{"l": 49.7, "t": 371.7, "r": 291.4, "b": 388.7}
+pl	1280x720	diplomacy	hidden-text	Wczytaj grę	button		0	1	yes	{"l": 90.2, "t": 408.7, "r": 159.9, "b": 423.7}
+pl	1280x720	diplomacy	hidden-text	Odebrano mapę 6 × 4 i pierwszą ramkę tury 7 (sesja 1).	p		0	1	no	{"l": 0, "t": 442.7, "r": 355.6, "b": 459.7}
+pl	1280x720	diplomacy	hidden-text	Mapa poniżej jest zbudowana z danych podglądu mapy. To podgląd SVG, nie obraz natywnej sceny 3D.	p		0	1	no	{"l": 0, "t": 476.7, "r": 667.6, "b": 493.7}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Kliknij mapę, aby wybrać heks.	p		232.7	1	no	{"l": 13, "t": 935.7, "r": 216.5, "b": 952.7}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Dane mapy i pierwszej ramki podglądu	summary		291.7	1	no	{"l": 16.9, "t": 994.7, "r": 268.9, "b": 1011.7}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Ustawienia, których silnik jeszcze nie obsługuje	h2		338.6	1	no	{"l": 0, "t": 1032.6, "r": 485.3, "b": 1058.6}
+pl	1280x720	diplomacy	outside-viewport-scrollable	rivals	pre		374.5	1	no	{"l": 0, "t": 1079.5, "r": 47, "b": 1094.5}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Zulusi	div.dl-name	div.dl-scroll	3	1	yes	{"l": 150.6, "t": 706, "r": 193.3, "b": 723}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Neutralny	span	div.dl-scroll	27.7	2	yes	{"l": 181.6, "t": 735.7, "r": 251.6, "b": 747.7}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Obywatele: 0 · Armia: 0	div.dl-meta	div.dl-scroll	47.5	3	yes	{"l": 150.6, "t": 755.5, "r": 261.8, "b": 767.5}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Zaufanie: 5 · Relacja: Neutralny	div.dl-meta	div.dl-scroll	62.9	1	yes	{"l": 150.6, "t": 770.9, "r": 298.5, "b": 782.9}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Wojny: Grecy	div.dl-meta.dl-rel-row	div.dl-scroll	82.5	2	yes	{"l": 150.6, "t": 790.5, "r": 213.9, "b": 802.5}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Sojusze: brak	div.dl-meta.dl-rel-row	div.dl-scroll	99.9	2	yes	{"l": 150.6, "t": 807.9, "r": 215, "b": 819.9}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Handel: brak	div.dl-meta.dl-rel-row	div.dl-scroll	117.3	2	yes	{"l": 150.6, "t": 825.3, "r": 211.1, "b": 837.3}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Grecy · miasto-państwo	div.dl-name	div.dl-scroll	169.4	2	yes	{"l": 150.6, "t": 872.4, "r": 309.6, "b": 889.4}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Sojusz	span	div.dl-scroll	194.1	1	yes	{"l": 181.6, "t": 902.1, "r": 227.3, "b": 914.1}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Sojusz wojskowy	span	div.dl-scroll	221.6	1	yes	{"l": 173.6, "t": 931.6, "r": 250.9, "b": 941.6}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Traktat handlowy	span	div.dl-scroll	221.6	1	yes	{"l": 285.9, "t": 931.6, "r": 364.1, "b": 941.6}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Zaufanie: 90 · Relacja: Sojusz	div.dl-meta	div.dl-scroll	254.3	1	yes	{"l": 150.6, "t": 962.3, "r": 290.7, "b": 974.3}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Sojusze: Ty	div.dl-meta.dl-rel-row	div.dl-scroll	291.3	1	yes	{"l": 150.6, "t": 999.3, "r": 205.4, "b": 1011.3}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Handel: Ty	div.dl-meta.dl-rel-row	div.dl-scroll	308.7	1	yes	{"l": 150.6, "t": 1016.7, "r": 201.5, "b": 1028.7}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Zaufanie: 17 · Relacja: Neutralny	div.dl-meta	div.dl-scroll	420.7	1	yes	{"l": 150.6, "t": 1128.7, "r": 302.2, "b": 1140.7}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Wojny: brak	div.dl-meta.dl-rel-row	div.dl-scroll	440.3	1	yes	{"l": 150.6, "t": 1148.3, "r": 206.9, "b": 1160.3}
+pl	1280x720	diplomacy	outside-viewport-scrollable	Audiencja nie jest jeszcze dostępna w tej wersji gry. Esc — powrót. Ponowne kliknięcie uścisku dłoni w toolbarze — zamknij listę.	div.dl-hint	div.dl-scroll	523.7	1	no	{"l": 97.9, "t": 1217.1, "r": 417.2, "b": 1243.7}
+pl	1280x720	diplomacy	overlap	Język <> Identyfikator sesji: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	1280x720	diplomacy	overlap	Widok 3D <> Identyfikator cywilizacji (odpowiedź silnika): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 65.8, "b": 164.9}
+pl	1280x720	diplomacy	overlap	Identyfikator sesji: s-1 <> Dyplomacja	p	div.dl-head-title	10.5	1	no	{"l": 125.7, "t": 118.4, "r": 144, "b": 130.9}
+pl	1280x720	diplomacy	overlap	Identyfikator cywilizacji (odpowiedź silnika): grecja <> THE GAME	p	div.dl-head-sub	1.5	1	no	{"l": 143.4, "t": 147.9, "r": 207.8, "b": 151.4}
+pl	1280x720	diplomacy	overlap	Cywilizacja (odpowiedź silnika): Grecy <> Chińczycy	p	div.dl-name	14.9	1	no	{"l": 150.6, "t": 181.9, "r": 220.2, "b": 198.8}
+pl	1280x720	diplomacy	overlap	Silnik zwrócił mapę 4 × 6 (24 kafle). <> Zaufanie: 22 · Relacja: Neutralny	p	div.dl-meta	6.8	1	no	{"l": 150.6, "t": 249.9, "r": 236.5, "b": 258.7}
+pl	1280x720	diplomacy	overlap	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”. <> Sojusze: brak	p	div.dl-meta.dl-rel-row	8.8	1	no	{"l": 150.6, "t": 284.9, "r": 215, "b": 295.7}
+pl	1280x720	diplomacy	overlap	Rywale AI (1) i miasta-państwa (0) <> Grecy	h2	div.dl-name	0.6	1	no	{"l": 150.6, "t": 348.2, "r": 191.2, "b": 350.8}
+pl	1280x720	diplomacy	overlap	Rzym — rywal AI, jeszcze bez miast <> Wojna	li	span	8.8	1	no	{"l": 181.6, "t": 377.9, "r": 224.7, "b": 388.7}
+pl	1280x720	diplomacy	overlap	Wczytaj grę <> Zaufanie: 12 · Relacja: Wojna	button	div.dl-meta	7.3	1	no	{"l": 150.6, "t": 413.1, "r": 159.9, "b": 423.7}
+pl	1280x720	diplomacy	overlap	Odebrano mapę 6 × 4 i pierwszą ramkę tury 7 (sesja 1). <> Sojusze: brak	p	div.dl-meta.dl-rel-row	7.6	1	no	{"l": 150.6, "t": 450.1, "r": 215, "b": 459.7}
+pl	1280x720	diplomacy	overlap	Mapa poniżej jest zbudowana z danych podglądu mapy. To podgląd SVG, nie obraz natywnej sceny 3D. <> Handel: brak	p	div.dl-meta.dl-rel-row	0.8	1	no	{"l": 150.6, "t": 476.7, "r": 211.1, "b": 479.5}
+pl	1280x720	diplomacy	overlap	Kliknij mapę, aby wybrać heks. <> Sojusz wojskowy	p	span	3.9	1	no	{"l": 173.6, "t": 935.7, "r": 216.5, "b": 941.6}
+pl	1280x720	diplomacy	overlap	Kliknij mapę, aby wybrać heks. <> Obywatele: 0 · Armia: 0	p	div.dl-meta	3.8	1	no	{"l": 150.6, "t": 946.9, "r": 216.5, "b": 952.7}
+pl	1280x720	diplomacy	overlap	Dane mapy i pierwszej ramki podglądu <> Sojusze: Ty	summary	div.dl-meta.dl-rel-row	10	1	no	{"l": 150.6, "t": 999.3, "r": 205.4, "b": 1011.3}
+pl	1280x720	army	hidden-text	Język	span		0	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	1280x720	army	hidden-text	Widok 3D	button		0	1	yes	{"l": 8, "t": 151.9, "r": 65.8, "b": 166.9}
+pl	1280x720	army	hidden-text	Identyfikator sesji: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 144, "b": 130.9}
+pl	1280x720	army	hidden-text	Identyfikator cywilizacji (odpowiedź silnika): grecja	p		0	1	no	{"l": 0, "t": 147.9, "r": 336.8, "b": 164.9}
+pl	1280x720	army	hidden-text	Cywilizacja (odpowiedź silnika): Grecy	p		0	1	no	{"l": 0, "t": 181.9, "r": 255.5, "b": 198.9}
+pl	1280x720	army	hidden-text	Tura: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 46.1, "b": 232.9}
+pl	1280x720	army	hidden-text	Silnik zwrócił mapę 4 × 6 (24 kafle).	p		0	1	no	{"l": 0, "t": 249.9, "r": 236.5, "b": 266.9}
+pl	1280x720	army	hidden-text	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”.	p		0	1	no	{"l": 0, "t": 284.9, "r": 408.8, "b": 301.9}
+pl	1280x720	army	hidden-text	Rywale AI (1) i miasta-państwa (0)	h2		0	1	no	{"l": 0, "t": 324.8, "r": 354.5, "b": 350.8}
+pl	1280x720	army	hidden-text	■	span		0	1	no	{"l": 40, "t": 371.7, "r": 49.7, "b": 388.7}
+pl	1280x720	army	hidden-text	Rzym — rywal AI, jeszcze bez miast	li		0	1	no	{"l": 49.7, "t": 371.7, "r": 291.4, "b": 388.7}
+pl	1280x720	army	hidden-text	Wczytaj grę	button		0	1	yes	{"l": 90.2, "t": 408.7, "r": 159.9, "b": 423.7}
+pl	1280x720	army	hidden-text	Odebrano mapę 6 × 4 i pierwszą ramkę tury 7 (sesja 1).	p		0	1	no	{"l": 0, "t": 442.7, "r": 355.6, "b": 459.7}
+pl	1280x720	army	hidden-text	Mapa poniżej jest zbudowana z danych podglądu mapy. To podgląd SVG, nie obraz natywnej sceny 3D.	p		0	1	no	{"l": 0, "t": 476.7, "r": 667.6, "b": 493.7}
+pl	1280x720	army	outside-viewport-scrollable	Kliknij mapę, aby wybrać heks.	p		232.7	1	no	{"l": 13, "t": 935.7, "r": 216.5, "b": 952.7}
+pl	1280x720	army	outside-viewport-scrollable	Dane mapy i pierwszej ramki podglądu	summary		291.7	1	no	{"l": 16.9, "t": 994.7, "r": 268.9, "b": 1011.7}
+pl	1280x720	army	outside-viewport-scrollable	Ustawienia, których silnik jeszcze nie obsługuje	h2		338.6	1	no	{"l": 0, "t": 1032.6, "r": 485.3, "b": 1058.6}
+pl	1280x720	army	outside-viewport-scrollable	rivals	pre		374.5	1	no	{"l": 0, "t": 1079.5, "r": 47, "b": 1094.5}
+pl	1280x720	army	overlap	Język <> Identyfikator sesji: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	1280x720	army	overlap	Widok 3D <> Identyfikator cywilizacji (odpowiedź silnika): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 65.8, "b": 164.9}
+pl	1280x720	army	overlap	Identyfikator sesji: s-1 <> Armie	p	span.sl-title	13.4	1	no	{"l": 121.5, "t": 115.5, "r": 144, "b": 130.9}
+pl	1280x720	army	overlap	Identyfikator cywilizacji (odpowiedź silnika): grecja <> Zwiadowca	p	div.sl-name	0.7	1	no	{"l": 138.6, "t": 162.2, "r": 217.1, "b": 164.9}
+pl	1280x720	army	overlap	Cywilizacja (odpowiedź silnika): Grecy <> Heks (3, 0)	p	div.al-hex	12	1	no	{"l": 138.6, "t": 182.8, "r": 195.9, "b": 196.8}
+pl	1280x720	army	overlap	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”. <> Heks (1, 1)	p	div.al-hex	11.9	1	no	{"l": 138.6, "t": 284.9, "r": 191.3, "b": 298.8}
+pl	1280x720	army	overlap	Rywale AI (1) i miasta-państwa (0) <> Ruch	h2	span	8	1	no	{"l": 138.6, "t": 324.8, "r": 167.3, "b": 334.8}
+pl	1280x720	army	overlap	Rzym — rywal AI, jeszcze bez miast <> Kliknij armię, aby ją zaznaczyć na mapie. ✕ lub Esc — powrót. Ponowne ⚔ — zamknij listę.	li	div.sl-hint	9.9	1	no	{"l": 95.8, "t": 371.7, "r": 291.4, "b": 383.6}
+pl	360x640	wizard-intro	outside-viewport-scrollable	← Menu główne	button.cta-menu-back	div.content	8	1	no	{"l": 120.8, "t": 636, "r": 239.2, "b": 648}
+pl	360x640	wizard-intro	overlap	← Menu główne <> THE GAME	button.hdr-menu-back	h1	10	1	no	{"l": 101, "t": 31, "r": 149.8, "b": 43}
+pl	360x640	wizard-1	outside-element	Pierwsze osady, kamienne narzedzia. Fundamenty imperium.	div.fl	div.fl	13	1	no	{"l": 31.5, "t": 427.7, "r": 101.8, "b": 503.5}
+pl	360x640	wizard-1	outside-element	Metalurgia i pierwsze armie. Rydwany, mury, wczesna dyplomacja.	div.fl	div.fl	13	1	no	{"l": 145.1, "t": 427.7, "r": 214.9, "b": 503.5}
+pl	360x640	wizard-1	outside-element	Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.	div.fl	div.fl	60.8	1	no	{"l": 260.3, "t": 427.7, "r": 326.3, "b": 551.3}
+pl	360x640	wizard-1	clipped-box	Pierwsze osady, kamienne narzedzia. Fundamenty imperium.	div.fl	div.fl	16	1	no	{"l": 31, "t": 426.7, "r": 102.3, "b": 490.5}
+pl	360x640	wizard-1	clipped-box	Metalurgia i pierwsze armie. Rydwany, mury, wczesna dyplomacja.	div.fl	div.fl	16	1	no	{"l": 144.3, "t": 426.7, "r": 215.7, "b": 490.5}
+pl	360x640	wizard-1	clipped-box	Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane.	div.fl	div.fl	64	1	no	{"l": 257.7, "t": 426.7, "r": 329, "b": 490.5}
+pl	360x640	wizard-1	overlap	← Menu główne <> THE GAME	button.hdr-menu-back	h1	10	1	no	{"l": 101, "t": 31, "r": 149.8, "b": 43}
+pl	360x640	wizard-1	overlap	Hartowane ostrza, potezne legiony, szlaki handlowe. Start: cale Kamien + caly Braz juz zbadane. <> Brak wczesniejszych epok — badasz technologie Kamienia od zera.	div.fl	div.epoch-info	14.8	1	no	{"l": 260.3, "t": 534.5, "r": 289.7, "b": 551.3}
+pl	360x640	wizard-1	overlap	Wybrana epoka — kliknij „Dalej", aby wybrać cywilizację dostępną w tej epoce. <> ← Wstecz	div.epoch-navhint	button.nb.back	22	1	no	{"l": 51.1, "t": 595.8, "r": 116.2, "b": 619.8}
+pl	360x640	wizard-1	overlap	Wybrana epoka — kliknij „Dalej", aby wybrać cywilizację dostępną w tej epoce. <> Krok 2 z 5	div.epoch-navhint	div.ni	22	1	no	{"l": 151.3, "t": 595.8, "r": 214.7, "b": 619.8}
+pl	360x640	wizard-1	overlap	Wybrana epoka — kliknij „Dalej", aby wybrać cywilizację dostępną w tej epoce. <> Dalej →	div.epoch-navhint	button.nb.next	22	1	no	{"l": 259.2, "t": 595.8, "r": 308.5, "b": 619.8}
+pl	360x640	wizard-2	outside-viewport-scrollable	Zulusi	div.cn	div.content	25.3	1	no	{"l": 81.5, "t": 653.3, "r": 124.5, "b": 665.3}
+pl	360x640	wizard-2	outside-viewport-scrollable	Egipt	div.cn	div.content	25.3	1	no	{"l": 238.8, "t": 653.3, "r": 275.2, "b": 665.3}
+pl	360x640	wizard-2	outside-viewport-scrollable	Sumerowie	div.cn	div.content	139.6	1	no	{"l": 65.5, "t": 767.6, "r": 140.5, "b": 779.6}
+pl	360x640	wizard-2	outside-viewport-scrollable	Harappa	div.cn	div.content	139.6	1	no	{"l": 228.8, "t": 767.6, "r": 285.2, "b": 779.6}
+pl	360x640	wizard-2	overlap	← Menu główne <> THE GAME	button.hdr-menu-back	h1	10	1	no	{"l": 101, "t": 31, "r": 149.8, "b": 43}
+pl	360x640	wizard-3	hidden-text	Rozmiar mapy	div.sl		0	1	no	{"l": 69, "t": 288.7, "r": 137.5, "b": 312.7}
+pl	360x640	wizard-3	hidden-text	ⓘ	span.ng-info		0	6	yes	{"l": 148, "t": 294.7, "r": 159, "b": 306.7}
+pl	360x640	wizard-3	hidden-text	‹	button.arr		0	4	no	{"l": 44.5, "t": 328.2, "r": 49.5, "b": 345.2}
+pl	360x640	wizard-3	hidden-text	Standardowy	div.sv		0	1	no	{"l": 71, "t": 328.2, "r": 150.2, "b": 344.2}
+pl	360x640	wizard-3	hidden-text	›	button.arr		0	4	no	{"l": 171.7, "t": 328.2, "r": 176.7, "b": 345.2}
+pl	360x640	wizard-3	hidden-text	Liczba cywilizacji	div.sl		0	1	no	{"l": 86.6, "t": 288.7, "r": 184, "b": 312.7}
+pl	360x640	wizard-3	hidden-text	6	div.sv		0	2	no	{"l": 88.6, "t": 328.2, "r": 96.1, "b": 344.2}
+pl	360x640	wizard-3	hidden-text	Typ świata	div.sl		0	1	no	{"l": 69, "t": 396.3, "r": 125.1, "b": 420.3}
+pl	360x640	wizard-3	hidden-text	Kontynenty	div.sv		0	1	no	{"l": 71, "t": 435.8, "r": 141.8, "b": 451.8}
+pl	360x640	wizard-3	hidden-text	Miasta-państwa	div.sl		0	1	no	{"l": 86.6, "t": 396.3, "r": 157.3, "b": 420.3}
+pl	360x640	wizard-3	hidden-text	Ld	span.ng-glyph.ng-glyph-sm		0	1	no	{"l": 39.8, "t": 520.9, "r": 54.2, "b": 534.9}
+pl	360x640	wizard-3	hidden-text	Udział lądu na mapie	div.sl		0	1	no	{"l": 69, "t": 502.9, "r": 123.8, "b": 552.9}
+pl	360x640	wizard-3	hidden-text	30% lądu / 70% morze	div.sv		0	1	no	{"l": 71, "t": 561.9, "r": 108.5, "b": 628.9}
+pl	360x640	wizard-3	hidden-text	TM	span.ng-glyph.ng-glyph-sm		0	1	no	{"l": 55.1, "t": 514.4, "r": 74, "b": 528.4}
+pl	360x640	wizard-3	hidden-text	Trudność miast-państw	div.sl		0	1	no	{"l": 86.6, "t": 502.9, "r": 168.9, "b": 539.9}
+pl	360x640	wizard-3	outside-viewport-scrollable	Prędkość gry	div.sl	div.content	59.5	1	no	{"l": 69, "t": 675.5, "r": 150.7, "b": 699.5}
+pl	360x640	wizard-3	outside-viewport-scrollable	ⓘ	span.ng-info	div.content	53.5	7	yes	{"l": 161.2, "t": 681.5, "r": 172.2, "b": 693.5}
+pl	360x640	wizard-3	outside-viewport-scrollable	‹	button.arr	div.content	322	7	no	{"l": 44.5, "t": 945, "r": 49.5, "b": 962}
+pl	360x640	wizard-3	outside-viewport-scrollable	Standardowa	div.sv	div.content	321	1	no	{"l": 71, "t": 945, "r": 149.3, "b": 961}
+pl	360x640	wizard-3	outside-viewport-scrollable	›	button.arr	div.content	322	7	no	{"l": 170.8, "t": 945, "r": 175.8, "b": 962}
+pl	360x640	wizard-3	outside-viewport-scrollable	Wo	span.ng-glyph.ng-glyph-sm	div.content	66.5	1	no	{"l": 55.1, "t": 692.5, "r": 74.1, "b": 706.5}
+pl	360x640	wizard-3	outside-viewport-scrollable	Wojna epoki z udziałem gracza	div.sl	div.content	84.5	1	no	{"l": 86.6, "t": 674.5, "r": 162.8, "b": 724.5}
+pl	360x640	wizard-3	outside-viewport-scrollable	Włączona	div.sv	div.content	115	1	no	{"l": 88.6, "t": 739, "r": 148.6, "b": 755}
+pl	360x640	wizard-3	outside-viewport-scrollable	Niedostępne w tej wersji: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.	p.v2-query-warning	div.content	540.5	1	no	{"l": 50.6, "t": 785.5, "r": 131.5, "b": 1180.5}
+pl	360x640	wizard-3	outside-element	Niedostępne w tej wersji: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.	p.v2-query-warning	p.v2-query-warning	80.9	1	no	{"l": 50.6, "t": 785.5, "r": 131.5, "b": 1180.5}
+pl	360x640	wizard-3	outside-viewport-scrollable	Poziom trudności	div.sl	div.content	627.1	1	no	{"l": 69, "t": 1243.1, "r": 157.3, "b": 1267.1}
+pl	360x640	wizard-3	outside-viewport-scrollable	Normalny	div.sv	div.content	658.6	2	no	{"l": 71, "t": 1282.6, "r": 131.8, "b": 1298.6}
+pl	360x640	wizard-3	outside-viewport-scrollable	Ba	span.ng-glyph.ng-glyph-sm	div.content	622.1	1	no	{"l": 57.1, "t": 1248.1, "r": 72.1, "b": 1262.1}
+pl	360x640	wizard-3	outside-viewport-scrollable	Barbarzyńcy	div.sl	div.content	620.6	1	no	{"l": 86.6, "t": 1249.6, "r": 196.8, "b": 1260.6}
+pl	360x640	wizard-3	outside-viewport-scrollable	Zw	span.ng-glyph.ng-glyph-sm	div.content	729.7	1	no	{"l": 38, "t": 1355.7, "r": 56, "b": 1369.7}
+pl	360x640	wizard-3	outside-viewport-scrollable	Warunki zwycięstwa	div.sl	div.content	734.7	1	no	{"l": 69, "t": 1350.7, "r": 168.4, "b": 1374.7}
+pl	360x640	wizard-3	outside-viewport-scrollable	Moc + dominacja	div.sv	div.content	777.7	1	no	{"l": 71, "t": 1384.7, "r": 133.5, "b": 1417.7}
+pl	360x640	wizard-3	outside-viewport-scrollable	Ch	span.ng-glyph.ng-glyph-sm	div.content	729.7	1	no	{"l": 56.4, "t": 1355.7, "r": 72.8, "b": 1369.7}
+pl	360x640	wizard-3	outside-viewport-scrollable	Chatki z nagrodami	div.sl	div.content	734.7	1	no	{"l": 86.6, "t": 1350.7, "r": 177.1, "b": 1374.7}
+pl	360x640	wizard-3	outside-viewport-scrollable	Włączone	div.sv	div.content	769.2	1	no	{"l": 88.6, "t": 1393.2, "r": 148.6, "b": 1409.2}
+pl	360x640	wizard-3	outside-viewport-scrollable	Au	span.ng-glyph.ng-glyph-sm	div.content	843.3	1	no	{"l": 38.8, "t": 1469.3, "r": 55.2, "b": 1483.3}
+pl	360x640	wizard-3	outside-viewport-scrollable	Automatyzacja budowy	div.sl	div.content	848.3	1	no	{"l": 69, "t": 1464.3, "r": 196.4, "b": 1488.3}
+pl	360x640	wizard-3	outside-viewport-scrollable	Wyłączona	div.sv	div.content	879.8	1	no	{"l": 71, "t": 1503.8, "r": 137.6, "b": 1519.8}
+pl	360x640	wizard-3	outside-viewport-scrollable	Niedostępne w tej wersji: Automatyzacja budowy. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.	p.v2-query-warning	div.content	1251.3	1	no	{"l": 33, "t": 1550.3, "r": 129.8, "b": 1891.3}
+pl	360x640	wizard-3	outside-element	Niedostępne w tej wersji: Automatyzacja budowy. To ustawienie nie zostanie zastosowane do tej gry. Zapisana wartość pozostaje bez zmian.	p.v2-query-warning	p.v2-query-warning	96.8	1	no	{"l": 33, "t": 1550.3, "r": 129.8, "b": 1891.3}
+pl	360x640	wizard-3	outside-viewport-scrollable	Egipt	div.cn	div.ai-civ-scroll	11.7	1	no	{"l": 106.8, "t": 639.7, "r": 143.2, "b": 651.7}
+pl	360x640	wizard-3	outside-viewport-scrollable	Sumerowie	div.cn	div.ai-civ-scroll	11.7	1	no	{"l": 223.5, "t": 639.7, "r": 298.5, "b": 651.7}
+pl	360x640	wizard-3	outside-viewport-scrollable	Harappa	div.cn	div.ai-civ-scroll	116	1	no	{"l": 96.8, "t": 744, "r": 153.2, "b": 756}
+pl	360x640	wizard-3	outside-viewport-scrollable	Hot-seat niedostępny w tej wersji gry	button.seat2-toggle-btn	div.content	1314.9	1	no	{"l": 60.1, "t": 1940.9, "r": 299.9, "b": 1954.9}
+pl	360x640	wizard-3	outside-viewport-scrollable	⚙ Zaawansowane opcje	button.btn-adv	div.content	1364.9	1	no	{"l": 79, "t": 1990.9, "r": 281, "b": 2004.9}
+pl	360x640	wizard-3	outside-viewport-scrollable	Miasta-państwa = miasta w Twoim klastrze (Sparta, Kapua…). Liczba cywilizacji = ile frakcji / obcych klastrów na mapie. Gęstość świata — w zaawansowanych.	div.sett-note	div.content	1424.3	1	no	{"l": 19.7, "t": 2021.5, "r": 340.3, "b": 2064.3}
+pl	360x640	wizard-3	overlap	← Menu główne <> THE GAME	button.hdr-menu-back	h1	10	1	no	{"l": 101, "t": 31, "r": 149.8, "b": 43}
+pl	360x640	wizard-3	overlap	Rozmiar mapy <> Liczba cywilizacji	div.sl	div.sl	22	1	no	{"l": 86.6, "t": 288.7, "r": 137.5, "b": 312.7}
+pl	360x640	wizard-3	overlap	Rozmiar mapy <> Cywilizacje przeciwnika (opcjonalnie)	div.sl	div.kh	20	1	no	{"l": 69, "t": 288.7, "r": 137.5, "b": 310.7}
+pl	360x640	wizard-3	overlap	ⓘ <> Liczba cywilizacji	span.ng-info	div.sl	9	1	no	{"l": 148, "t": 294.7, "r": 159, "b": 306.7}
+pl	360x640	wizard-3	overlap	ⓘ <> Cywilizacje przeciwnika (opcjonalnie)	span.ng-info	div.kh	9	1	no	{"l": 148, "t": 294.7, "r": 159, "b": 306.7}
+pl	360x640	wizard-3	overlap	Standardowy <> 6	div.sv	div.sv	5.5	1	no	{"l": 88.6, "t": 328.2, "r": 96.1, "b": 344.2}
+pl	360x640	wizard-3	overlap	Standardowy <> ›	div.sv	button.arr	3	1	no	{"l": 117.6, "t": 328.2, "r": 122.6, "b": 344.2}
+pl	360x640	wizard-3	overlap	Standardowy <> Nic nie zaznaczono — silnik dobierze przeciwników losowo (jak dotychczas).	div.sv	div.sett-note.ai-civ-hint	14	1	no	{"l": 71, "t": 328.2, "r": 150.2, "b": 344.2}
+pl	360x640	wizard-3	overlap	› <> Nic nie zaznaczono — silnik dobierze przeciwników losowo (jak dotychczas).	button.arr	div.sett-note.ai-civ-hint	3	1	no	{"l": 171.7, "t": 328.2, "r": 176.7, "b": 345.2}
+pl	360x640	wizard-3	overlap	Liczba cywilizacji <> Cywilizacje przeciwnika (opcjonalnie)	div.sl	div.kh	20	1	no	{"l": 86.6, "t": 288.7, "r": 184, "b": 310.7}
+pl	360x640	wizard-3	overlap	‹ <> Nic nie zaznaczono — silnik dobierze przeciwników losowo (jak dotychczas).	button.arr	div.sett-note.ai-civ-hint	3	1	no	{"l": 62.1, "t": 328.2, "r": 67.1, "b": 345.2}
+pl	360x640	wizard-3	overlap	6 <> Nic nie zaznaczono — silnik dobierze przeciwników losowo (jak dotychczas).	div.sv	div.sett-note.ai-civ-hint	5.5	1	no	{"l": 88.6, "t": 328.2, "r": 96.1, "b": 344.2}
+pl	360x640	wizard-3	overlap	Typ świata <> Miasta-państwa	div.sl	div.sl	22	1	no	{"l": 86.6, "t": 396.3, "r": 125.1, "b": 420.3}
+pl	360x640	wizard-3	overlap	ⓘ <> Miasta-państwa	span.ng-info	div.sl	9	1	no	{"l": 135.5, "t": 402.3, "r": 146.5, "b": 414.3}
+pl	360x640	wizard-3	overlap	Kontynenty <> 6	div.sv	div.sv	5.5	1	no	{"l": 88.6, "t": 435.8, "r": 96.1, "b": 451.8}
+pl	360x640	wizard-3	overlap	Kontynenty <> ›	div.sv	button.arr	3	1	no	{"l": 117.6, "t": 435.8, "r": 122.6, "b": 451.8}
+pl	360x640	wizard-3	overlap	Kontynenty <> Grecy	div.sv	div.cn	5.3	1	no	{"l": 103.8, "t": 435.8, "r": 141.8, "b": 443.1}
+pl	360x640	wizard-3	overlap	Udział lądu na mapie <> TM	div.sl	span.ng-glyph.ng-glyph-sm	3	1	no	{"l": 69, "t": 514.4, "r": 74, "b": 528.4}
+pl	360x640	wizard-3	overlap	Udział lądu na mapie <> Trudność miast-państw	div.sl	div.sl	35	1	no	{"l": 86.6, "t": 502.9, "r": 123.8, "b": 539.9}
+pl	360x640	wizard-3	overlap	Udział lądu na mapie <> Inkowie	div.sl	div.cn	10	1	no	{"l": 98.8, "t": 535.4, "r": 123.8, "b": 547.4}
+pl	360x640	wizard-3	overlap	ⓘ <> Trudność miast-państw	span.ng-info	div.sl	9	1	no	{"l": 134.3, "t": 521.9, "r": 145.3, "b": 533.9}
+pl	360x640	wizard-3	overlap	‹ <> ← Wstecz	button.arr	button.nb.back	3	1	no	{"l": 44.5, "t": 593.8, "r": 49.5, "b": 604.4}
+pl	360x640	wizard-3	overlap	30% lądu / 70% morze <> Normalny	div.sv	div.sv	14	1	no	{"l": 88.6, "t": 580.9, "r": 108.5, "b": 596.9}
+pl	360x640	wizard-3	overlap	30% lądu / 70% morze <> ← Wstecz	div.sv	button.nb.back	26	1	no	{"l": 71, "t": 593.8, "r": 108.1, "b": 621.8}
+pl	360x640	wizard-3	overlap	› <> Normalny	button.arr	div.sv	3	1	no	{"l": 130, "t": 587.4, "r": 135, "b": 596.9}
+pl	360x640	wizard-3	overlap	Trudność miast-państw <> Inkowie	div.sl	div.cn	2.5	1	no	{"l": 98.8, "t": 535.4, "r": 151.1, "b": 539.9}
+pl	360x640	wizard-3	overlap	Normalny <> ← Wstecz	div.sv	button.nb.back	1.1	1	no	{"l": 88.6, "t": 593.8, "r": 108.1, "b": 596.9}
+pl	360x640	wizard-3	overlap	Prędkość gry <> Wojna epoki z udziałem gracza	div.sl	div.sl	22	1	no	{"l": 86.6, "t": 675.5, "r": 150.7, "b": 699.5}
+pl	360x640	wizard-3	overlap	Standardowa <> Niedostępne w tej wersji: Wojna epoki z udziałem gracza. To ustawienie nie zostanie zastosowane do t	div.sv	p.v2-query-warning	14	1	no	{"l": 71, "t": 945, "r": 131.5, "b": 961}
+pl	360x640	wizard-3	overlap	Włączona <> Harappa	div.sv	div.cn	9	1	no	{"l": 96.8, "t": 744, "r": 148.6, "b": 755}
+pl	360x640	wizard-3	overlap	Poziom trudności <> Barbarzyńcy	div.sl	div.sl	9	1	no	{"l": 86.6, "t": 1249.6, "r": 157.3, "b": 1260.6}
+pl	360x640	wizard-3	overlap	ⓘ <> Barbarzyńcy	span.ng-info	div.sl	9	1	no	{"l": 167.7, "t": 1249.6, "r": 178.7, "b": 1260.6}
+pl	360x640	wizard-3	overlap	Normalny <> Normalny	div.sv	div.sv	14	1	no	{"l": 88.6, "t": 1282.6, "r": 131.8, "b": 1298.6}
+pl	360x640	wizard-3	overlap	Warunki zwycięstwa <> Ch	div.sl	span.ng-glyph.ng-glyph-sm	1.8	1	no	{"l": 69, "t": 1355.7, "r": 72.8, "b": 1369.7}
+pl	360x640	wizard-3	overlap	Warunki zwycięstwa <> Chatki z nagrodami	div.sl	div.sl	22	1	no	{"l": 86.6, "t": 1350.7, "r": 168.4, "b": 1374.7}
+pl	360x640	wizard-3	overlap	Moc + dominacja <> Włączone	div.sv	div.sv	14	1	no	{"l": 88.6, "t": 1393.2, "r": 133.5, "b": 1409.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Bitwy	span.k	div.content	8.2	1	no	{"l": 41, "t": 633.2, "r": 72.1, "b": 648.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Bitwa ręczna i automatyczna	span.v	div.content	8.2	1	no	{"l": 168.5, "t": 633.2, "r": 319, "b": 648.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Zwyciestwo	span.k	div.content	35.2	1	no	{"l": 41, "t": 660.2, "r": 108.2, "b": 675.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Moc + dominacja	span.v	div.content	35.2	1	no	{"l": 227.2, "t": 660.2, "r": 319, "b": 675.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Koszty budynkow	span.k	div.content	62.2	1	no	{"l": 41, "t": 687.2, "r": 142.2, "b": 702.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Normalny (x2)	span.v	div.content	62.2	2	no	{"l": 241.4, "t": 687.2, "r": 319, "b": 702.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Koszty jednostek	span.k	div.content	89.2	1	no	{"l": 41, "t": 714.2, "r": 139.3, "b": 729.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Wzrost ludnosci	span.k	div.content	116.2	1	no	{"l": 41, "t": 741.2, "r": 132.8, "b": 756.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Normalny (x2 prog)	span.v	div.content	116.2	1	no	{"l": 214.3, "t": 741.2, "r": 319, "b": 756.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Zasieg ruchu	span.k	div.content	143.2	1	no	{"l": 41, "t": 768.2, "r": 116.2, "b": 783.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Normalny (x3)	span.v	div.content	143.2	1	no	{"l": 241.4, "t": 768.2, "r": 319, "b": 783.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Trudnosc miast-panstw	span.k	div.content	170.2	1	no	{"l": 41, "t": 795.2, "r": 174.9, "b": 810.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Normalny	span.v	div.content	170.2	1	no	{"l": 266.3, "t": 795.2, "r": 319, "b": 810.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Limit miast zakładanych (baza)	span.k	div.content	197.2	1	no	{"l": 41, "t": 822.2, "r": 219.5, "b": 837.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	10 miast	span.v	div.content	197.2	1	no	{"l": 274.6, "t": 822.2, "r": 319, "b": 837.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Podgląd startu niedostępny w tej wersji gry.	p.v2-query-warning	div.content	254.2	1	no	{"l": 16, "t": 877.2, "r": 296.3, "b": 894.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Liczba rywali jest nieedytowalna: silnik używa wartości domyślnej 6, a ta opcja jeszcze nie działa. Liczba miast-państw pozostaje osobnym parametrem. Ustawienia „Wymagaj rozpatrzenia ofert przed końce	p.v2-query-warning	div.content	432.2	1	no	{"l": 16, "t": 911.2, "r": 342.1, "b": 1072.2}
+pl	360x640	wizard-4	outside-viewport-scrollable	Utwórz grę	button.nb.next	div.content	474.2	1	no	{"l": 43, "t": 1100.2, "r": 149, "b": 1114.2}
+pl	360x640	game	hidden-text	Język	span		0	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	360x640	game	hidden-text	Widok 3D	button		0	1	yes	{"l": 8, "t": 151.9, "r": 65.8, "b": 166.9}
+pl	360x640	game	hidden-text	Identyfikator sesji: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 144, "b": 130.9}
+pl	360x640	game	hidden-text	Tura: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 46.1, "b": 232.9}
+pl	360x640	game	hidden-text	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”.	p		0	1	no	{"l": 0, "t": 283.9, "r": 343.4, "b": 318.9}
+pl	360x640	game	hidden-text	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks.	span		0	1	no	{"l": 0, "t": 301.9, "r": 336.4, "b": 337.9}
+pl	360x640	game	hidden-text	Zapisz grę	button		0	1	no	{"l": 8, "t": 444.7, "r": 70.2, "b": 459.7}
+pl	360x640	game	hidden-text	Wczytaj grę	button		0	1	yes	{"l": 90.2, "t": 444.7, "r": 159.9, "b": 459.7}
+pl	360x640	game	hidden-text	Odebrano mapę 6 × 4 i pierwszą ramkę tury 7 (sesja 1).	p		0	1	no	{"l": 0, "t": 478.7, "r": 355.6, "b": 495.7}
+pl	360x640	game	hidden-text	Mapa poniżej jest zbudowana z danych podglądu mapy. To podgląd SVG, nie obraz natywnej sceny 3D.	p		0	1	no	{"l": 0, "t": 512.7, "r": 358, "b": 547.7}
+pl	360x640	game	outside-viewport-scrollable	Kliknij mapę, aby wybrać heks.	p		137.2	1	no	{"l": 13, "t": 760.2, "r": 216.5, "b": 777.2}
+pl	360x640	game	outside-viewport-scrollable	Dane mapy i pierwszej ramki podglądu	summary		196.2	1	no	{"l": 16.9, "t": 819.2, "r": 268.9, "b": 836.2}
+pl	360x640	game	outside-viewport-scrollable	Ustawienia, których silnik jeszcze nie obsługuje	h2		270.1	1	no	{"l": 0, "t": 857.1, "r": 344, "b": 910.1}
+pl	360x640	game	outside-viewport-scrollable	rivals	pre		306	1	no	{"l": 0, "t": 931, "r": 47, "b": 946}
+pl	360x640	game	overlap	Język <> Identyfikator sesji: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	360x640	game	overlap	Widok 3D <> Identyfikator cywilizacji (odpowiedź silnika): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 65.8, "b": 164.9}
+pl	360x640	game	overlap	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks. <> Załóż miasto	span	button	13	1	no	{"l": 128.9, "t": 322.9, "r": 204.4, "b": 337.9}
+pl	360x640	diplomacy	hidden-text	Język	span		0	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	360x640	diplomacy	hidden-text	Widok 3D	button		0	1	yes	{"l": 8, "t": 151.9, "r": 65.8, "b": 166.9}
+pl	360x640	diplomacy	hidden-text	Identyfikator sesji: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 144, "b": 130.9}
+pl	360x640	diplomacy	hidden-text	Identyfikator cywilizacji (odpowiedź silnika): grecja	p		0	1	no	{"l": 0, "t": 147.9, "r": 336.8, "b": 164.9}
+pl	360x640	diplomacy	hidden-text	Cywilizacja (odpowiedź silnika): Grecy	p		0	1	no	{"l": 0, "t": 181.9, "r": 255.5, "b": 198.9}
+pl	360x640	diplomacy	hidden-text	Tura: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 46.1, "b": 232.9}
+pl	360x640	diplomacy	hidden-text	Silnik zwrócił mapę 4 × 6 (24 kafle).	p		0	1	no	{"l": 0, "t": 249.9, "r": 236.5, "b": 266.9}
+pl	360x640	diplomacy	hidden-text	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”.	p		0	1	no	{"l": 0, "t": 283.9, "r": 343.4, "b": 318.9}
+pl	360x640	diplomacy	hidden-text	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks.	span		0	1	no	{"l": 0, "t": 301.9, "r": 336.4, "b": 337.9}
+pl	360x640	diplomacy	hidden-text	Załóż miasto	button		0	1	no	{"l": 128.9, "t": 322.9, "r": 204.4, "b": 337.9}
+pl	360x640	diplomacy	hidden-text	Rywale AI (1) i miasta-państwa (0)	h2		0	1	no	{"l": 0, "t": 360.8, "r": 354.5, "b": 386.8}
+pl	360x640	diplomacy	hidden-text	Rzym — rywal AI, jeszcze bez miast	li		0	1	no	{"l": 49.7, "t": 407.7, "r": 291.4, "b": 424.7}
+pl	360x640	diplomacy	hidden-text	Zapisz grę	button		0	1	no	{"l": 8, "t": 444.7, "r": 70.2, "b": 459.7}
+pl	360x640	diplomacy	hidden-text	Wczytaj grę	button		0	1	yes	{"l": 90.2, "t": 444.7, "r": 159.9, "b": 459.7}
+pl	360x640	diplomacy	hidden-text	Odebrano mapę 6 × 4 i pierwszą ramkę tury 7 (sesja 1).	p		0	1	no	{"l": 0, "t": 478.7, "r": 355.6, "b": 495.7}
+pl	360x640	diplomacy	hidden-text	Mapa poniżej jest zbudowana z danych podglądu mapy. To podgląd SVG, nie obraz natywnej sceny 3D.	p		0	1	no	{"l": 0, "t": 512.7, "r": 358, "b": 547.7}
+pl	360x640	diplomacy	outside-viewport-scrollable	Kliknij mapę, aby wybrać heks.	p		137.2	1	no	{"l": 13, "t": 760.2, "r": 216.5, "b": 777.2}
+pl	360x640	diplomacy	outside-viewport-scrollable	Dane mapy i pierwszej ramki podglądu	summary		196.2	1	no	{"l": 16.9, "t": 819.2, "r": 268.9, "b": 836.2}
+pl	360x640	diplomacy	outside-viewport-scrollable	Ustawienia, których silnik jeszcze nie obsługuje	h2		270.1	1	no	{"l": 0, "t": 857.1, "r": 344, "b": 910.1}
+pl	360x640	diplomacy	outside-viewport-scrollable	rivals	pre		306	1	no	{"l": 0, "t": 931, "r": 47, "b": 946}
+pl	360x640	diplomacy	outside-viewport-scrollable	Zaufanie: 45 · Relacja: Przyjazny	div.dl-meta	div.dl-scroll	17.3	1	yes	{"l": 150.6, "t": 631.7, "r": 256.1, "b": 657.3}
+pl	360x640	diplomacy	outside-viewport-scrollable	Wojny: Grecy	div.dl-meta.dl-rel-row	div.dl-scroll	36.9	3	yes	{"l": 150.6, "t": 664.9, "r": 213.9, "b": 676.9}
+pl	360x640	diplomacy	outside-viewport-scrollable	Sojusze: brak	div.dl-meta.dl-rel-row	div.dl-scroll	54.3	3	yes	{"l": 150.6, "t": 682.3, "r": 215, "b": 694.3}
+pl	360x640	diplomacy	outside-viewport-scrollable	Handel: Chińczycy	div.dl-meta.dl-rel-row	div.dl-scroll	71.7	1	yes	{"l": 150.6, "t": 699.7, "r": 239.5, "b": 711.7}
+pl	360x640	diplomacy	outside-viewport-scrollable	Zulusi	div.dl-name	div.dl-scroll	123.8	1	yes	{"l": 150.6, "t": 746.8, "r": 193.3, "b": 763.8}
+pl	360x640	diplomacy	outside-viewport-scrollable	Neutralny	span	div.dl-scroll	148.5	2	yes	{"l": 181.6, "t": 776.5, "r": 251.6, "b": 788.5}
+pl	360x640	diplomacy	outside-viewport-scrollable	Obywatele: 0 · Armia: 0	div.dl-meta	div.dl-scroll	168.3	3	yes	{"l": 150.6, "t": 796.3, "r": 261.8, "b": 808.3}
+pl	360x640	diplomacy	outside-viewport-scrollable	Zaufanie: 5 · Relacja: Neutralny	div.dl-meta	div.dl-scroll	183.7	1	yes	{"l": 150.6, "t": 811.7, "r": 298.5, "b": 823.7}
+pl	360x640	diplomacy	outside-viewport-scrollable	Handel: brak	div.dl-meta.dl-rel-row	div.dl-scroll	238.1	2	yes	{"l": 150.6, "t": 866.1, "r": 211.1, "b": 878.1}
+pl	360x640	diplomacy	outside-viewport-scrollable	Grecy · miasto-państwo	div.dl-name	div.dl-scroll	309	2	yes	{"l": 150.6, "t": 913.1, "r": 253.9, "b": 949}
+pl	360x640	diplomacy	outside-viewport-scrollable	Sojusz	span	div.dl-scroll	333.7	1	yes	{"l": 181.6, "t": 961.7, "r": 227.3, "b": 973.7}
+pl	360x640	diplomacy	outside-viewport-scrollable	Sojusz wojskowy	span	div.dl-scroll	361.2	1	yes	{"l": 173.6, "t": 991.2, "r": 250.9, "b": 1001.2}
+pl	360x640	diplomacy	outside-viewport-scrollable	Traktat handlowy	span	div.dl-scroll	382.2	1	yes	{"l": 173.6, "t": 1012.2, "r": 251.8, "b": 1022.2}
+pl	360x640	diplomacy	outside-viewport-scrollable	Zaufanie: 90 · Relacja: Sojusz	div.dl-meta	div.dl-scroll	414.9	1	yes	{"l": 150.6, "t": 1042.9, "r": 290.7, "b": 1054.9}
+pl	360x640	diplomacy	outside-viewport-scrollable	Sojusze: Ty	div.dl-meta.dl-rel-row	div.dl-scroll	451.9	1	yes	{"l": 150.6, "t": 1079.9, "r": 205.4, "b": 1091.9}
+pl	360x640	diplomacy	outside-viewport-scrollable	Handel: Ty	div.dl-meta.dl-rel-row	div.dl-scroll	469.3	1	yes	{"l": 150.6, "t": 1097.3, "r": 201.5, "b": 1109.3}
+pl	360x640	diplomacy	outside-viewport-scrollable	Zaufanie: 17 · Relacja: Neutralny	div.dl-meta	div.dl-scroll	613.7	1	yes	{"l": 150.6, "t": 1228.1, "r": 253.2, "b": 1253.7}
+pl	360x640	diplomacy	outside-viewport-scrollable	Wojny: brak	div.dl-meta.dl-rel-row	div.dl-scroll	633.3	1	yes	{"l": 150.6, "t": 1261.3, "r": 206.9, "b": 1273.3}
+pl	360x640	diplomacy	outside-viewport-scrollable	Audiencja nie jest jeszcze dostępna w tej wersji gry. Esc — powrót. Ponowne kliknięcie uścisku dłoni w toolbarze — zamknij listę.	div.dl-hint	div.dl-scroll	731.3	1	no	{"l": 97.9, "t": 1330.1, "r": 345.3, "b": 1371.3}
+pl	360x640	diplomacy	overlap	Język <> Identyfikator sesji: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	360x640	diplomacy	overlap	Widok 3D <> Identyfikator cywilizacji (odpowiedź silnika): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 65.8, "b": 164.9}
+pl	360x640	diplomacy	overlap	Identyfikator sesji: s-1 <> Dyplomacja	p	div.dl-head-title	10.5	1	no	{"l": 125.7, "t": 118.4, "r": 144, "b": 130.9}
+pl	360x640	diplomacy	overlap	Identyfikator cywilizacji (odpowiedź silnika): grecja <> THE GAME	p	div.dl-head-sub	1.5	1	no	{"l": 143.4, "t": 147.9, "r": 207.8, "b": 151.4}
+pl	360x640	diplomacy	overlap	Cywilizacja (odpowiedź silnika): Grecy <> Chińczycy	p	div.dl-name	14.9	1	no	{"l": 150.6, "t": 181.9, "r": 220.2, "b": 198.8}
+pl	360x640	diplomacy	overlap	Silnik zwrócił mapę 4 × 6 (24 kafle). <> Zaufanie: 22 · Relacja: Neutralny	p	div.dl-meta	15	1	no	{"l": 150.6, "t": 249.9, "r": 236.5, "b": 266.9}
+pl	360x640	diplomacy	overlap	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”. <> Wojny: Grecy	p	div.dl-meta.dl-rel-row	6	1	no	{"l": 150.6, "t": 283.9, "r": 213.9, "b": 291.9}
+pl	360x640	diplomacy	overlap	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”. <> Sojusze: brak	p	div.dl-meta.dl-rel-row	10	1	no	{"l": 150.6, "t": 297.3, "r": 215, "b": 309.3}
+pl	360x640	diplomacy	overlap	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”. <> Handel: Inkowie	p	div.dl-meta.dl-rel-row	2.2	1	no	{"l": 150.6, "t": 314.7, "r": 226.3, "b": 318.9}
+pl	360x640	diplomacy	overlap	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks. <> Załóż miasto	span	button	13	1	no	{"l": 128.9, "t": 322.9, "r": 204.4, "b": 337.9}
+pl	360x640	diplomacy	overlap	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks. <> Sojusze: brak	span	div.dl-meta.dl-rel-row	5.4	1	no	{"l": 150.6, "t": 301.9, "r": 215, "b": 309.3}
+pl	360x640	diplomacy	overlap	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks. <> Handel: Inkowie	span	div.dl-meta.dl-rel-row	10	1	no	{"l": 150.6, "t": 314.7, "r": 226.3, "b": 326.7}
+pl	360x640	diplomacy	overlap	Załóż miasto <> Handel: Inkowie	button	div.dl-meta.dl-rel-row	1.8	1	no	{"l": 150.6, "t": 322.9, "r": 204.4, "b": 326.7}
+pl	360x640	diplomacy	overlap	Rywale AI (1) i miasta-państwa (0) <> Grecy	h2	div.dl-name	15	1	no	{"l": 150.6, "t": 361.8, "r": 191.2, "b": 378.8}
+pl	360x640	diplomacy	overlap	Rzym — rywal AI, jeszcze bez miast <> Obywatele: 7 · Armia: 3	li	div.dl-meta	10	1	no	{"l": 150.6, "t": 411.3, "r": 261, "b": 423.3}
+pl	360x640	diplomacy	overlap	Wczytaj grę <> Wojny: Ty, Grecy · miasto-państwo, Inkowie +2	button	div.dl-meta.dl-rel-row	7.3	1	no	{"l": 150.6, "t": 446.3, "r": 159.9, "b": 459.7}
+pl	360x640	diplomacy	overlap	Odebrano mapę 6 × 4 i pierwszą ramkę tury 7 (sesja 1). <> Sojusze: brak	p	div.dl-meta.dl-rel-row	8.6	1	no	{"l": 150.6, "t": 478.7, "r": 215, "b": 489.3}
+pl	360x640	diplomacy	overlap	Mapa poniżej jest zbudowana z danych podglądu mapy. To podgląd SVG, nie obraz natywnej sceny 3D. <> Inkowie	p	div.dl-name	3.9	1	no	{"l": 150.6, "t": 541.8, "r": 204.6, "b": 547.7}
+pl	360x640	diplomacy	overlap	Kliknij mapę, aby wybrać heks. <> Zulusi	p	div.dl-name	1.5	1	no	{"l": 150.6, "t": 760.2, "r": 193.3, "b": 763.8}
+pl	360x640	diplomacy	overlap	Dane mapy i pierwszej ramki podglądu <> Zaufanie: 5 · Relacja: Neutralny	summary	div.dl-meta	2.4	1	no	{"l": 150.6, "t": 819.2, "r": 268.9, "b": 823.7}
+pl	360x640	diplomacy	overlap	Dane mapy i pierwszej ramki podglądu <> Wojny: Grecy	summary	div.dl-meta.dl-rel-row	3	1	no	{"l": 150.6, "t": 831.3, "r": 213.9, "b": 836.2}
+pl	360x640	diplomacy	overlap	Ustawienia, których silnik jeszcze nie obsługuje <> Sojusze: brak	h2	div.dl-meta.dl-rel-row	1.5	1	no	{"l": 150.6, "t": 857.1, "r": 215, "b": 860.7}
+pl	360x640	diplomacy	overlap	Ustawienia, których silnik jeszcze nie obsługuje <> Handel: brak	h2	div.dl-meta.dl-rel-row	10	1	no	{"l": 150.6, "t": 866.1, "r": 211.1, "b": 878.1}
+pl	360x640	army	hidden-text	Język	span		0	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	360x640	army	hidden-text	Widok 3D	button		0	1	yes	{"l": 8, "t": 151.9, "r": 65.8, "b": 166.9}
+pl	360x640	army	hidden-text	Identyfikator sesji: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 144, "b": 130.9}
+pl	360x640	army	hidden-text	Identyfikator cywilizacji (odpowiedź silnika): grecja	p		0	1	no	{"l": 0, "t": 147.9, "r": 336.8, "b": 164.9}
+pl	360x640	army	hidden-text	Cywilizacja (odpowiedź silnika): Grecy	p		0	1	no	{"l": 0, "t": 181.9, "r": 255.5, "b": 198.9}
+pl	360x640	army	hidden-text	Tura: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 46.1, "b": 232.9}
+pl	360x640	army	hidden-text	Silnik zwrócił mapę 4 × 6 (24 kafle).	p		0	1	no	{"l": 0, "t": 249.9, "r": 236.5, "b": 266.9}
+pl	360x640	army	hidden-text	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”.	p		0	1	no	{"l": 0, "t": 283.9, "r": 343.4, "b": 318.9}
+pl	360x640	army	hidden-text	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks.	span		0	1	no	{"l": 0, "t": 301.9, "r": 336.4, "b": 337.9}
+pl	360x640	army	hidden-text	Załóż miasto	button		0	1	no	{"l": 128.9, "t": 322.9, "r": 204.4, "b": 337.9}
+pl	360x640	army	hidden-text	Rywale AI (1) i miasta-państwa (0)	h2		0	1	no	{"l": 0, "t": 360.8, "r": 354.5, "b": 386.8}
+pl	360x640	army	hidden-text	Rzym — rywal AI, jeszcze bez miast	li		0	1	no	{"l": 49.7, "t": 407.7, "r": 291.4, "b": 424.7}
+pl	360x640	army	hidden-text	Zapisz grę	button		0	1	no	{"l": 8, "t": 444.7, "r": 70.2, "b": 459.7}
+pl	360x640	army	hidden-text	Wczytaj grę	button		0	1	yes	{"l": 90.2, "t": 444.7, "r": 159.9, "b": 459.7}
+pl	360x640	army	hidden-text	Odebrano mapę 6 × 4 i pierwszą ramkę tury 7 (sesja 1).	p		0	1	no	{"l": 0, "t": 478.7, "r": 355.6, "b": 495.7}
+pl	360x640	army	hidden-text	Mapa poniżej jest zbudowana z danych podglądu mapy. To podgląd SVG, nie obraz natywnej sceny 3D.	p		0	1	no	{"l": 0, "t": 512.7, "r": 358, "b": 547.7}
+pl	360x640	army	outside-viewport-scrollable	Kliknij mapę, aby wybrać heks.	p		137.2	1	no	{"l": 13, "t": 760.2, "r": 216.5, "b": 777.2}
+pl	360x640	army	outside-viewport-scrollable	Dane mapy i pierwszej ramki podglądu	summary		196.2	1	no	{"l": 16.9, "t": 819.2, "r": 268.9, "b": 836.2}
+pl	360x640	army	outside-viewport-scrollable	Ustawienia, których silnik jeszcze nie obsługuje	h2		270.1	1	no	{"l": 0, "t": 857.1, "r": 344, "b": 910.1}
+pl	360x640	army	outside-viewport-scrollable	rivals	pre		306	1	no	{"l": 0, "t": 931, "r": 47, "b": 946}
+pl	360x640	army	overlap	Język <> Identyfikator sesji: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 36.4, "b": 130.9}
+pl	360x640	army	overlap	Widok 3D <> Identyfikator cywilizacji (odpowiedź silnika): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 65.8, "b": 164.9}
+pl	360x640	army	overlap	Identyfikator sesji: s-1 <> Armie	p	span.sl-title	13.4	1	no	{"l": 121.5, "t": 115.5, "r": 144, "b": 130.9}
+pl	360x640	army	overlap	Identyfikator cywilizacji (odpowiedź silnika): grecja <> Zwiadowca	p	div.sl-name	0.7	1	no	{"l": 138.6, "t": 162.2, "r": 217.1, "b": 164.9}
+pl	360x640	army	overlap	Cywilizacja (odpowiedź silnika): Grecy <> Heks (3, 0)	p	div.al-hex	12	1	no	{"l": 138.6, "t": 182.8, "r": 195.9, "b": 196.8}
+pl	360x640	army	overlap	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”. <> Heks (1, 1)	p	div.al-hex	12	1	no	{"l": 138.6, "t": 284.8, "r": 191.3, "b": 298.8}
+pl	360x640	army	overlap	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”. <> Zdrowie	p	span	9	1	no	{"l": 138.6, "t": 301.8, "r": 185.2, "b": 312.8}
+pl	360x640	army	overlap	Nie masz jeszcze miasta. Pole startowe: (1, 1), stolica „Ateny”. <> 10/10	p	span.al-bar-val	9	1	no	{"l": 303.1, "t": 301.8, "r": 327.8, "b": 312.8}
+pl	360x640	army	overlap	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks. <> Załóż miasto	span	button	13	1	no	{"l": 128.9, "t": 322.9, "r": 204.4, "b": 337.9}
+pl	360x640	army	overlap	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks. <> Zdrowie	span	span	8.9	1	no	{"l": 138.6, "t": 301.9, "r": 185.2, "b": 312.8}
+pl	360x640	army	overlap	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks. <> 10/10	span	span.al-bar-val	8.9	1	no	{"l": 303.1, "t": 301.9, "r": 327.8, "b": 312.8}
+pl	360x640	army	overlap	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks. <> Ruch	span	span	9	1	no	{"l": 138.6, "t": 323.8, "r": 167.3, "b": 334.8}
+pl	360x640	army	overlap	Cel: pole startowe (1, 1); kliknij mapę, aby wybrać inny heks. <> 2/2	span	span.al-bar-val	9	1	no	{"l": 312.1, "t": 323.8, "r": 327.8, "b": 334.8}
+pl	360x640	army	overlap	Załóż miasto <> Ruch	button	span	9	1	no	{"l": 138.6, "t": 323.8, "r": 167.3, "b": 334.8}
+pl	360x640	army	overlap	Rywale AI (1) i miasta-państwa (0) <> Kliknij armię, aby ją zaznaczyć na mapie. ✕ lub Esc — powrót. Ponowne ⚔ — zamknij listę.	h2	div.sl-hint	20.8	1	no	{"l": 95.8, "t": 360.8, "r": 322.3, "b": 383.6}
+en	1280x720	wizard-3	outside-viewport-scrollable	Difficulty level	div.sl	div.content	68.6	1	no	{"l": 225, "t": 777.6, "r": 367, "b": 788.6}
+en	1280x720	wizard-3	outside-viewport-scrollable	ⓘ	span.ng-info	div.content	69.1	5	yes	{"l": 440.7, "t": 777.1, "r": 451.7, "b": 789.1}
+en	1280x720	wizard-3	outside-viewport-scrollable	‹	button.arr	div.content	107.6	5	no	{"l": 200.5, "t": 810.6, "r": 205.5, "b": 827.6}
+en	1280x720	wizard-3	outside-viewport-scrollable	Normal	div.sv	div.content	106.6	2	no	{"l": 298.7, "t": 810.6, "r": 344.5, "b": 826.6}
+en	1280x720	wizard-3	outside-viewport-scrollable	›	button.arr	div.content	107.6	5	no	{"l": 437.7, "t": 810.6, "r": 442.7, "b": 827.6}
+en	1280x720	wizard-3	outside-viewport-scrollable	Ba	span.ng-glyph.ng-glyph-sm	div.content	70.1	1	no	{"l": 512.3, "t": 776.1, "r": 527.3, "b": 790.1}
+en	1280x720	wizard-3	outside-viewport-scrollable	Barbarians	div.sl	div.content	68.6	1	no	{"l": 541.8, "t": 777.6, "r": 638.3, "b": 788.6}
+en	1280x720	wizard-3	outside-viewport-scrollable	Zw	span.ng-glyph.ng-glyph-sm	div.content	177.7	1	no	{"l": 194, "t": 883.7, "r": 212, "b": 897.7}
+en	1280x720	wizard-3	outside-viewport-scrollable	Victory conditions	div.sl	div.content	176.2	1	no	{"l": 225, "t": 885.2, "r": 392.1, "b": 896.2}
+en	1280x720	wizard-3	outside-viewport-scrollable	Power + domination	div.sv	div.content	214.2	1	no	{"l": 260.3, "t": 918.2, "r": 382.9, "b": 934.2}
+en	1280x720	wizard-3	outside-viewport-scrollable	Ch	span.ng-glyph.ng-glyph-sm	div.content	177.7	1	no	{"l": 511.6, "t": 883.7, "r": 528, "b": 897.7}
+en	1280x720	wizard-3	outside-viewport-scrollable	Reward huts	div.sl	div.content	176.2	1	no	{"l": 541.8, "t": 885.2, "r": 651.1, "b": 896.2}
+en	1280x720	wizard-3	outside-viewport-scrollable	Enabled	div.sv	div.content	214.2	1	no	{"l": 613.8, "t": 918.2, "r": 663, "b": 934.2}
+en	1280x720	wizard-3	outside-viewport-scrollable	Au	span.ng-glyph.ng-glyph-sm	div.content	285.3	1	no	{"l": 194.8, "t": 991.3, "r": 211.2, "b": 1005.3}
+en	1280x720	wizard-3	outside-viewport-scrollable	Build automation	div.sl	div.content	283.8	1	no	{"l": 225, "t": 992.8, "r": 373.6, "b": 1003.8}
+en	1280x720	wizard-3	outside-viewport-scrollable	Disabled	div.sv	div.content	321.8	1	no	{"l": 294.9, "t": 1025.8, "r": 348.3, "b": 1041.8}
+en	1280x720	wizard-3	outside-viewport-scrollable	Unavailable in this version: Build automation. This setting will not be applied to this game. The saved value stays unchanged.	p.v2-query-warning	div.content	423.3	1	no	{"l": 189, "t": 1072.3, "r": 430, "b": 1143.3}
+en	1280x720	wizard-3	hidden-text	Harappa	div.cn		0	1	no	{"l": 860.8, "t": 684, "r": 917.2, "b": 696}
+en	1280x720	wizard-3	outside-viewport-scrollable	Hot-seat is not available in this version of the game	button.seat2-toggle-btn	div.content	486.9	1	no	{"l": 472.5, "t": 1192.9, "r": 807.5, "b": 1206.9}
+en	1280x720	wizard-3	outside-viewport-scrollable	⚙ Advanced options	button.btn-adv	div.content	536.9	1	no	{"l": 553, "t": 1242.9, "r": 727, "b": 1256.9}
+en	1280x720	wizard-3	outside-viewport-scrollable	City-states = cities in your cluster (Sparta, Capua…). Number of civilizations = how many factions / foreign clusters on the map. World density — under Advanced.	div.sett-note	div.content	580.9	1	no	{"l": 296.2, "t": 1273.5, "r": 983.8, "b": 1300.9}
+en	1280x720	wizard-3	overlap	Unavailable in this version: Epoch war involving the player. This setting will not be applied to thi <> Step 4 of 5	p.v2-query-warning	div.ni	10	1	no	{"l": 579.2, "t": 688.8, "r": 662.6, "b": 700.8}
+en	1280x720	wizard-4	outside-viewport-scrollable	Movement range	span.k	div.content	3.2	1	no	{"l": 455, "t": 708.2, "r": 552.6, "b": 723.2}
+en	1280x720	wizard-4	outside-viewport-scrollable	Normal (x3)	span.v	div.content	3.2	1	no	{"l": 760.4, "t": 708.2, "r": 825, "b": 723.2}
+en	1280x720	wizard-4	outside-viewport-scrollable	City-state difficulty	span.k	div.content	30.2	1	no	{"l": 455, "t": 735.2, "r": 560.3, "b": 750.2}
+en	1280x720	wizard-4	outside-viewport-scrollable	Normal	span.v	div.content	30.2	1	no	{"l": 785.3, "t": 735.2, "r": 825, "b": 750.2}
+en	1280x720	wizard-4	outside-viewport-scrollable	Founded city limit (base)	span.k	div.content	57.2	1	no	{"l": 455, "t": 762.2, "r": 596.6, "b": 777.2}
+en	1280x720	wizard-4	outside-viewport-scrollable	10 cities	span.v	div.content	57.2	1	no	{"l": 781.3, "t": 762.2, "r": 825, "b": 777.2}
+en	1280x720	wizard-4	outside-viewport-scrollable	Start preview is not available in this version of the game.	p.v2-query-warning	div.content	114.2	1	no	{"l": 172, "t": 817.2, "r": 536.8, "b": 834.2}
+en	1280x720	wizard-4	outside-viewport-scrollable	The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offer	p.v2-query-warning	div.content	184.2	1	no	{"l": 172, "t": 851.2, "r": 1097, "b": 904.2}
+en	1280x720	wizard-4	outside-viewport-scrollable	Create the game	button.nb.next	div.content	226.2	1	no	{"l": 199, "t": 932.2, "r": 348.6, "b": 946.2}
+en	1280x720	game	hidden-text	Language	span		0	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	1280x720	game	hidden-text	3D view	button		0	1	yes	{"l": 8, "t": 151.9, "r": 55.4, "b": 166.9}
+en	1280x720	game	hidden-text	Session ID: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 97.8, "b": 130.9}
+en	1280x720	game	hidden-text	Turn: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 47, "b": 232.9}
+en	1280x720	game	hidden-text	■	span		0	1	no	{"l": 40, "t": 371.7, "r": 49.7, "b": 388.7}
+en	1280x720	game	outside-viewport-scrollable	Click the map to select a hex.	p		232.7	1	no	{"l": 13, "t": 935.7, "r": 201.8, "b": 952.7}
+en	1280x720	game	outside-viewport-scrollable	Map data and the first preview frame	summary		291.7	1	no	{"l": 16.9, "t": 994.7, "r": 254.2, "b": 1011.7}
+en	1280x720	game	outside-viewport-scrollable	Settings the engine does not support yet	h2		338.6	1	no	{"l": 0, "t": 1032.6, "r": 405.4, "b": 1058.6}
+en	1280x720	game	outside-viewport-scrollable	rivals	pre		374.5	1	no	{"l": 0, "t": 1079.5, "r": 47, "b": 1094.5}
+en	1280x720	game	overlap	Language <> Session ID: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	1280x720	game	overlap	3D view <> Civilization ID (engine response): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 55.4, "b": 164.9}
+en	1280x720	diplomacy	hidden-text	Language	span		0	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	1280x720	diplomacy	hidden-text	3D view	button		0	1	yes	{"l": 8, "t": 151.9, "r": 55.4, "b": 166.9}
+en	1280x720	diplomacy	hidden-text	Session ID: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 97.8, "b": 130.9}
+en	1280x720	diplomacy	hidden-text	Civilization ID (engine response): grecja	p		0	1	no	{"l": 0, "t": 147.9, "r": 261.3, "b": 164.9}
+en	1280x720	diplomacy	hidden-text	Civilization (engine response): Grecy	p		0	1	no	{"l": 0, "t": 181.9, "r": 240.4, "b": 198.9}
+en	1280x720	diplomacy	hidden-text	Turn: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 47, "b": 232.9}
+en	1280x720	diplomacy	hidden-text	The engine returned a 4 × 6 map (24 tiles).	p		0	1	no	{"l": 0, "t": 249.9, "r": 273.8, "b": 266.9}
+en	1280x720	diplomacy	hidden-text	You have no city yet. Starting tile: (1, 1), capital "Ateny".	p		0	1	no	{"l": 0, "t": 284.9, "r": 372.4, "b": 301.9}
+en	1280x720	diplomacy	hidden-text	AI rivals (1) and city-states (0)	h2		0	1	no	{"l": 0, "t": 324.8, "r": 311.3, "b": 350.8}
+en	1280x720	diplomacy	hidden-text	■	span		0	1	no	{"l": 40, "t": 371.7, "r": 49.7, "b": 388.7}
+en	1280x720	diplomacy	hidden-text	Rzym — AI rival, no cities yet	li		0	1	no	{"l": 49.7, "t": 371.7, "r": 250.5, "b": 388.7}
+en	1280x720	diplomacy	hidden-text	Load game	button		0	1	yes	{"l": 95.4, "t": 408.7, "r": 162.1, "b": 423.7}
+en	1280x720	diplomacy	hidden-text	Received the 6 × 4 map and the first frame of turn 7 (session 1).	p		0	1	no	{"l": 0, "t": 442.7, "r": 409.4, "b": 459.7}
+en	1280x720	diplomacy	hidden-text	The map below is built from the map preview data. It is an SVG preview, not the native 3D scene.	p		0	1	no	{"l": 0, "t": 476.7, "r": 628.1, "b": 493.7}
+en	1280x720	diplomacy	outside-viewport-scrollable	Click the map to select a hex.	p		232.7	1	no	{"l": 13, "t": 935.7, "r": 201.8, "b": 952.7}
+en	1280x720	diplomacy	outside-viewport-scrollable	Map data and the first preview frame	summary		291.7	1	no	{"l": 16.9, "t": 994.7, "r": 254.2, "b": 1011.7}
+en	1280x720	diplomacy	outside-viewport-scrollable	Settings the engine does not support yet	h2		338.6	1	no	{"l": 0, "t": 1032.6, "r": 405.4, "b": 1058.6}
+en	1280x720	diplomacy	outside-viewport-scrollable	rivals	pre		374.5	1	no	{"l": 0, "t": 1079.5, "r": 47, "b": 1094.5}
+en	1280x720	diplomacy	outside-viewport-scrollable	Zulu	div.dl-name	div.dl-scroll	3	1	yes	{"l": 150.6, "t": 706, "r": 182.8, "b": 723}
+en	1280x720	diplomacy	outside-viewport-scrollable	Neutral	span	div.dl-scroll	27.7	2	yes	{"l": 181.6, "t": 735.7, "r": 235, "b": 747.7}
+en	1280x720	diplomacy	outside-viewport-scrollable	Citizens: 0 · Army: 0	div.dl-meta	div.dl-scroll	47.5	3	yes	{"l": 150.6, "t": 755.5, "r": 246.7, "b": 767.5}
+en	1280x720	diplomacy	outside-viewport-scrollable	Trust: 5 · Relations: Neutral	div.dl-meta	div.dl-scroll	62.9	1	yes	{"l": 150.6, "t": 770.9, "r": 279, "b": 782.9}
+en	1280x720	diplomacy	outside-viewport-scrollable	Wars: Greeks	div.dl-meta.dl-rel-row	div.dl-scroll	82.5	2	yes	{"l": 150.6, "t": 790.5, "r": 214.3, "b": 802.5}
+en	1280x720	diplomacy	outside-viewport-scrollable	Alliances: none	div.dl-meta.dl-rel-row	div.dl-scroll	99.9	2	yes	{"l": 150.6, "t": 807.9, "r": 223, "b": 819.9}
+en	1280x720	diplomacy	outside-viewport-scrollable	Trade: none	div.dl-meta.dl-rel-row	div.dl-scroll	117.3	2	yes	{"l": 150.6, "t": 825.3, "r": 207.6, "b": 837.3}
+en	1280x720	diplomacy	outside-viewport-scrollable	Greeks · city-state	div.dl-name	div.dl-scroll	169.4	2	yes	{"l": 150.6, "t": 872.4, "r": 272.2, "b": 889.4}
+en	1280x720	diplomacy	outside-viewport-scrollable	Alliance	span	div.dl-scroll	194.1	1	yes	{"l": 181.6, "t": 902.1, "r": 238.6, "b": 914.1}
+en	1280x720	diplomacy	outside-viewport-scrollable	Military alliance	span	div.dl-scroll	221.6	1	yes	{"l": 173.6, "t": 931.6, "r": 245.5, "b": 941.6}
+en	1280x720	diplomacy	outside-viewport-scrollable	Trade treaty	span	div.dl-scroll	221.6	1	yes	{"l": 280.5, "t": 931.6, "r": 335.8, "b": 941.6}
+en	1280x720	diplomacy	outside-viewport-scrollable	Trust: 90 · Relations: Alliance	div.dl-meta	div.dl-scroll	254.3	1	yes	{"l": 150.6, "t": 962.3, "r": 288.4, "b": 974.3}
+en	1280x720	diplomacy	outside-viewport-scrollable	Alliances: You	div.dl-meta.dl-rel-row	div.dl-scroll	291.3	1	yes	{"l": 150.6, "t": 999.3, "r": 217.2, "b": 1011.3}
+en	1280x720	diplomacy	outside-viewport-scrollable	Trade: You	div.dl-meta.dl-rel-row	div.dl-scroll	308.7	1	yes	{"l": 150.6, "t": 1016.7, "r": 201.8, "b": 1028.7}
+en	1280x720	diplomacy	outside-viewport-scrollable	Trust: 17 · Relations: Neutral	div.dl-meta	div.dl-scroll	420.7	1	yes	{"l": 150.6, "t": 1128.7, "r": 282.7, "b": 1140.7}
+en	1280x720	diplomacy	outside-viewport-scrollable	Wars: none	div.dl-meta.dl-rel-row	div.dl-scroll	440.3	1	yes	{"l": 150.6, "t": 1148.3, "r": 204.3, "b": 1160.3}
+en	1280x720	diplomacy	outside-viewport-scrollable	The audience is not available yet in this version of the game. Esc — back. Click the handshake in the toolbar again to close the list.	div.dl-hint	div.dl-scroll	523.7	1	no	{"l": 97.9, "t": 1217.1, "r": 418.2, "b": 1243.7}
+en	1280x720	diplomacy	overlap	Language <> Session ID: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	1280x720	diplomacy	overlap	3D view <> Civilization ID (engine response): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 55.4, "b": 164.9}
+en	1280x720	diplomacy	overlap	Civilization ID (engine response): grecja <> THE GAME	p	div.dl-head-sub	1.5	1	no	{"l": 138.8, "t": 147.9, "r": 203.3, "b": 151.4}
+en	1280x720	diplomacy	overlap	Civilization (engine response): Grecy <> Chinese	p	div.dl-name	14.9	1	no	{"l": 150.6, "t": 181.9, "r": 203.7, "b": 198.8}
+en	1280x720	diplomacy	overlap	The engine returned a 4 × 6 map (24 tiles). <> Trust: 22 · Relations: Neutral	p	div.dl-meta	6.8	1	no	{"l": 150.6, "t": 249.9, "r": 273.8, "b": 258.7}
+en	1280x720	diplomacy	overlap	You have no city yet. Starting tile: (1, 1), capital "Ateny". <> Alliances: none	p	div.dl-meta.dl-rel-row	8.8	1	no	{"l": 150.6, "t": 284.9, "r": 223, "b": 295.7}
+en	1280x720	diplomacy	overlap	AI rivals (1) and city-states (0) <> Greeks	h2	div.dl-name	0.6	1	no	{"l": 150.6, "t": 348.2, "r": 198.2, "b": 350.8}
+en	1280x720	diplomacy	overlap	Rzym — AI rival, no cities yet <> War	li	span	8.8	1	no	{"l": 181.6, "t": 377.9, "r": 207.9, "b": 388.7}
+en	1280x720	diplomacy	overlap	Load game <> Trust: 12 · Relations: War	button	div.dl-meta	8.6	1	no	{"l": 150.6, "t": 413.1, "r": 162.1, "b": 423.7}
+en	1280x720	diplomacy	overlap	Received the 6 × 4 map and the first frame of turn 7 (session 1). <> Alliances: none	p	div.dl-meta.dl-rel-row	7.6	1	no	{"l": 150.6, "t": 450.1, "r": 223, "b": 459.7}
+en	1280x720	diplomacy	overlap	The map below is built from the map preview data. It is an SVG preview, not the native 3D scene. <> Trade: none	p	div.dl-meta.dl-rel-row	0.8	1	no	{"l": 150.6, "t": 476.7, "r": 207.6, "b": 479.5}
+en	1280x720	diplomacy	overlap	Click the map to select a hex. <> Military alliance	p	span	3.9	1	no	{"l": 173.6, "t": 935.7, "r": 201.8, "b": 941.6}
+en	1280x720	diplomacy	overlap	Click the map to select a hex. <> Citizens: 0 · Army: 0	p	div.dl-meta	3.8	1	no	{"l": 150.6, "t": 946.9, "r": 201.8, "b": 952.7}
+en	1280x720	diplomacy	overlap	Map data and the first preview frame <> Alliances: You	summary	div.dl-meta.dl-rel-row	10	1	no	{"l": 150.6, "t": 999.3, "r": 217.2, "b": 1011.3}
+en	1280x720	army	hidden-text	Language	span		0	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	1280x720	army	hidden-text	3D view	button		0	1	yes	{"l": 8, "t": 151.9, "r": 55.4, "b": 166.9}
+en	1280x720	army	hidden-text	Session ID: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 97.8, "b": 130.9}
+en	1280x720	army	hidden-text	Civilization ID (engine response): grecja	p		0	1	no	{"l": 0, "t": 147.9, "r": 261.3, "b": 164.9}
+en	1280x720	army	hidden-text	Civilization (engine response): Grecy	p		0	1	no	{"l": 0, "t": 181.9, "r": 240.4, "b": 198.9}
+en	1280x720	army	hidden-text	Turn: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 47, "b": 232.9}
+en	1280x720	army	hidden-text	The engine returned a 4 × 6 map (24 tiles).	p		0	1	no	{"l": 0, "t": 249.9, "r": 273.8, "b": 266.9}
+en	1280x720	army	hidden-text	You have no city yet. Starting tile: (1, 1), capital "Ateny".	p		0	1	no	{"l": 0, "t": 284.9, "r": 372.4, "b": 301.9}
+en	1280x720	army	hidden-text	AI rivals (1) and city-states (0)	h2		0	1	no	{"l": 0, "t": 324.8, "r": 311.3, "b": 350.8}
+en	1280x720	army	hidden-text	■	span		0	1	no	{"l": 40, "t": 371.7, "r": 49.7, "b": 388.7}
+en	1280x720	army	hidden-text	Rzym — AI rival, no cities yet	li		0	1	no	{"l": 49.7, "t": 371.7, "r": 250.5, "b": 388.7}
+en	1280x720	army	hidden-text	Load game	button		0	1	yes	{"l": 95.4, "t": 408.7, "r": 162.1, "b": 423.7}
+en	1280x720	army	hidden-text	Received the 6 × 4 map and the first frame of turn 7 (session 1).	p		0	1	no	{"l": 0, "t": 442.7, "r": 409.4, "b": 459.7}
+en	1280x720	army	hidden-text	The map below is built from the map preview data. It is an SVG preview, not the native 3D scene.	p		0	1	no	{"l": 0, "t": 476.7, "r": 628.1, "b": 493.7}
+en	1280x720	army	outside-viewport-scrollable	Click the map to select a hex.	p		232.7	1	no	{"l": 13, "t": 935.7, "r": 201.8, "b": 952.7}
+en	1280x720	army	outside-viewport-scrollable	Map data and the first preview frame	summary		291.7	1	no	{"l": 16.9, "t": 994.7, "r": 254.2, "b": 1011.7}
+en	1280x720	army	outside-viewport-scrollable	Settings the engine does not support yet	h2		338.6	1	no	{"l": 0, "t": 1032.6, "r": 405.4, "b": 1058.6}
+en	1280x720	army	outside-viewport-scrollable	rivals	pre		374.5	1	no	{"l": 0, "t": 1079.5, "r": 47, "b": 1094.5}
+en	1280x720	army	overlap	Language <> Session ID: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	1280x720	army	overlap	3D view <> Civilization ID (engine response): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 55.4, "b": 164.9}
+en	1280x720	army	overlap	Civilization ID (engine response): grecja <> Scout	p	div.sl-name	0.7	1	no	{"l": 138.6, "t": 162.2, "r": 178.4, "b": 164.9}
+en	1280x720	army	overlap	Civilization (engine response): Grecy <> Hex (3, 0)	p	div.al-hex	12	1	no	{"l": 138.6, "t": 182.8, "r": 189.8, "b": 196.8}
+en	1280x720	army	overlap	You have no city yet. Starting tile: (1, 1), capital "Ateny". <> Hex (1, 1)	p	div.al-hex	11.9	1	no	{"l": 138.6, "t": 284.9, "r": 185.3, "b": 298.8}
+en	1280x720	army	overlap	AI rivals (1) and city-states (0) <> Moves	h2	span	8	1	no	{"l": 138.6, "t": 324.8, "r": 174.4, "b": 334.8}
+en	1280x720	army	overlap	Rzym — AI rival, no cities yet <> Click an army to select it on the map. ✕ or Esc — back. ⚔ again — close the list.	li	div.sl-hint	9.9	1	no	{"l": 95.8, "t": 371.7, "r": 250.5, "b": 383.6}
+en	360x640	wizard-intro	outside-viewport-scrollable	← Main menu	button.cta-menu-back	div.content	8	1	no	{"l": 133, "t": 636, "r": 227, "b": 648}
+en	360x640	wizard-intro	overlap	← Main menu <> THE GAME	button.hdr-menu-back	h1	10	1	no	{"l": 101, "t": 31, "r": 125.7, "b": 43}
+en	360x640	wizard-1	outside-element	First settlements, stone tools. The foundations of an empire.	div.fl	div.fl	13	1	no	{"l": 32, "t": 427.7, "r": 101.3, "b": 503.5}
+en	360x640	wizard-1	outside-element	Metallurgy and the first armies. Chariots, walls, early diplomacy.	div.fl	div.fl	13	1	no	{"l": 145, "t": 427.7, "r": 215, "b": 503.5}
+en	360x640	wizard-1	outside-element	Tempered blades, mighty legions, trade routes. Start: all of Stone and Bronze already researched.	div.fl	div.fl	30.9	1	no	{"l": 258.6, "t": 413.7, "r": 328, "b": 521.4}
+en	360x640	wizard-1	clipped-box	First settlements, stone tools. The foundations of an empire.	div.fl	div.fl	16	1	no	{"l": 31, "t": 426.7, "r": 102.3, "b": 490.5}
+en	360x640	wizard-1	clipped-box	Metallurgy and the first armies. Chariots, walls, early diplomacy.	div.fl	div.fl	16	1	no	{"l": 144.3, "t": 426.7, "r": 215.7, "b": 490.5}
+en	360x640	wizard-1	clipped-box	Tempered blades, mighty legions, trade routes. Start: all of Stone and Bronze already researched.	div.fl	div.fl	34	1	no	{"l": 257.7, "t": 412.7, "r": 329, "b": 490.5}
+en	360x640	wizard-1	overlap	← Main menu <> THE GAME	button.hdr-menu-back	h1	10	1	no	{"l": 101, "t": 31, "r": 125.7, "b": 43}
+en	360x640	wizard-1	overlap	Epoch selected — click "Next" to choose a civilization available in this epoch. <> ← Back	div.epoch-navhint	button.nb.back	10	1	no	{"l": 43, "t": 607.8, "r": 105.4, "b": 619.8}
+en	360x640	wizard-1	overlap	Epoch selected — click "Next" to choose a civilization available in this epoch. <> Step 2 of 5	div.epoch-navhint	div.ni	9	1	no	{"l": 138.8, "t": 608.8, "r": 222.1, "b": 619.8}
+en	360x640	wizard-1	overlap	Epoch selected — click "Next" to choose a civilization available in this epoch. <> Next →	div.epoch-navhint	button.nb.next	10	1	no	{"l": 255.5, "t": 607.8, "r": 317, "b": 619.8}
+en	360x640	wizard-2	outside-viewport-scrollable	Zulu	div.cn	div.content	25.3	1	no	{"l": 87.3, "t": 653.3, "r": 118.7, "b": 665.3}
+en	360x640	wizard-2	outside-viewport-scrollable	Egypt	div.cn	div.content	25.3	1	no	{"l": 236.7, "t": 653.3, "r": 277.3, "b": 665.3}
+en	360x640	wizard-2	outside-viewport-scrollable	Sumerians	div.cn	div.content	139.6	1	no	{"l": 67.3, "t": 767.6, "r": 138.7, "b": 779.6}
+en	360x640	wizard-2	outside-viewport-scrollable	Harappa	div.cn	div.content	139.6	1	no	{"l": 228.8, "t": 767.6, "r": 285.2, "b": 779.6}
+en	360x640	wizard-2	overlap	← Main menu <> THE GAME	button.hdr-menu-back	h1	10	1	no	{"l": 101, "t": 31, "r": 125.7, "b": 43}
+en	360x640	wizard-3	hidden-text	Map size	div.sl		0	1	no	{"l": 69, "t": 288.7, "r": 104, "b": 312.7}
+en	360x640	wizard-3	hidden-text	ⓘ	span.ng-info		0	6	yes	{"l": 114.5, "t": 294.7, "r": 125.5, "b": 306.7}
+en	360x640	wizard-3	hidden-text	‹	button.arr		0	4	no	{"l": 44.5, "t": 328.2, "r": 49.5, "b": 345.2}
+en	360x640	wizard-3	hidden-text	Standard	div.sv		0	1	no	{"l": 71, "t": 328.2, "r": 124.3, "b": 344.2}
+en	360x640	wizard-3	hidden-text	›	button.arr		0	4	no	{"l": 145.8, "t": 328.2, "r": 150.8, "b": 345.2}
+en	360x640	wizard-3	hidden-text	Number of civilizations	div.sl		0	1	no	{"l": 86.6, "t": 288.7, "r": 198.6, "b": 312.7}
+en	360x640	wizard-3	hidden-text	6	div.sv		0	2	no	{"l": 88.6, "t": 328.2, "r": 96.1, "b": 344.2}
+en	360x640	wizard-3	hidden-text	World type	div.sl		0	1	no	{"l": 69, "t": 396.3, "r": 122.2, "b": 420.3}
+en	360x640	wizard-3	hidden-text	Continents	div.sv		0	1	no	{"l": 71, "t": 435.8, "r": 136, "b": 451.8}
+en	360x640	wizard-3	hidden-text	City-states	div.sl		0	1	no	{"l": 86.6, "t": 396.3, "r": 143.2, "b": 420.3}
+en	360x640	wizard-3	hidden-text	Ld	span.ng-glyph.ng-glyph-sm		0	1	no	{"l": 39.8, "t": 527.4, "r": 54.2, "b": 541.4}
+en	360x640	wizard-3	hidden-text	Land share of the map	div.sl		0	1	no	{"l": 69, "t": 502.9, "r": 119.5, "b": 565.9}
+en	360x640	wizard-3	outside-viewport-scrollable	30% land / 70% sea	div.sv	div.content	18.9	1	no	{"l": 71, "t": 574.9, "r": 98.5, "b": 658.9}
+en	360x640	wizard-3	hidden-text	TM	span.ng-glyph.ng-glyph-sm		0	1	no	{"l": 55.1, "t": 508.9, "r": 74, "b": 522.9}
+en	360x640	wizard-3	hidden-text	City-state difficulty	div.sl		0	1	no	{"l": 86.6, "t": 503.9, "r": 175.6, "b": 527.9}
+en	360x640	wizard-3	outside-viewport-scrollable	Game speed	div.sl	div.content	89.5	1	no	{"l": 69, "t": 705.5, "r": 118.9, "b": 729.5}
+en	360x640	wizard-3	outside-viewport-scrollable	ⓘ	span.ng-info	div.content	83.5	7	yes	{"l": 129.4, "t": 711.5, "r": 140.4, "b": 723.5}
+en	360x640	wizard-3	outside-viewport-scrollable	‹	button.arr	div.content	367.5	7	no	{"l": 44.5, "t": 990.5, "r": 49.5, "b": 1007.5}
+en	360x640	wizard-3	outside-viewport-scrollable	Standard	div.sv	div.content	366.5	1	no	{"l": 71, "t": 990.5, "r": 124.3, "b": 1006.5}
+en	360x640	wizard-3	outside-viewport-scrollable	›	button.arr	div.content	367.5	7	no	{"l": 145.8, "t": 990.5, "r": 150.8, "b": 1007.5}
+en	360x640	wizard-3	outside-viewport-scrollable	Wo	span.ng-glyph.ng-glyph-sm	div.content	103	1	no	{"l": 55.1, "t": 729, "r": 74.1, "b": 743}
+en	360x640	wizard-3	outside-viewport-scrollable	Epoch war involving the player	div.sl	div.content	127.5	1	no	{"l": 86.6, "t": 704.5, "r": 169.1, "b": 767.5}
+en	360x640	wizard-3	outside-viewport-scrollable	Enabled	div.sv	div.content	158	2	no	{"l": 88.6, "t": 782, "r": 137.8, "b": 798}
+en	360x640	wizard-3	outside-viewport-scrollable	Unavailable in this version: Epoch war involving the player. This setting will not be applied to this game. The saved value stays unchanged.	p.v2-query-warning	div.content	601.5	1	no	{"l": 50.6, "t": 828.5, "r": 127.9, "b": 1241.5}
+en	360x640	wizard-3	outside-element	Unavailable in this version: Epoch war involving the player. This setting will not be applied to this game. The saved value stays unchanged.	p.v2-query-warning	p.v2-query-warning	77.3	1	no	{"l": 50.6, "t": 828.5, "r": 127.9, "b": 1241.5}
+en	360x640	wizard-3	outside-viewport-scrollable	Difficulty level	div.sl	div.content	688.1	1	no	{"l": 69, "t": 1304.1, "r": 157.9, "b": 1328.1}
+en	360x640	wizard-3	outside-viewport-scrollable	Normal	div.sv	div.content	719.6	2	no	{"l": 71, "t": 1343.6, "r": 116.8, "b": 1359.6}
+en	360x640	wizard-3	outside-viewport-scrollable	Ba	span.ng-glyph.ng-glyph-sm	div.content	683.1	1	no	{"l": 57.1, "t": 1309.1, "r": 72.1, "b": 1323.1}
+en	360x640	wizard-3	outside-viewport-scrollable	Barbarians	div.sl	div.content	681.6	1	no	{"l": 86.6, "t": 1310.6, "r": 183.1, "b": 1321.6}
+en	360x640	wizard-3	outside-viewport-scrollable	Zw	span.ng-glyph.ng-glyph-sm	div.content	790.7	1	no	{"l": 38, "t": 1416.7, "r": 56, "b": 1430.7}
+en	360x640	wizard-3	outside-viewport-scrollable	Victory conditions	div.sl	div.content	795.7	1	no	{"l": 69, "t": 1411.7, "r": 163.8, "b": 1435.7}
+en	360x640	wizard-3	outside-viewport-scrollable	Power + domination	div.sv	div.content	838.7	1	no	{"l": 71, "t": 1445.7, "r": 139.3, "b": 1478.7}
+en	360x640	wizard-3	outside-viewport-scrollable	Ch	span.ng-glyph.ng-glyph-sm	div.content	790.7	1	no	{"l": 56.4, "t": 1416.7, "r": 72.8, "b": 1430.7}
+en	360x640	wizard-3	outside-viewport-scrollable	Reward huts	div.sl	div.content	795.7	1	no	{"l": 86.6, "t": 1411.7, "r": 149.9, "b": 1435.7}
+en	360x640	wizard-3	outside-viewport-scrollable	Au	span.ng-glyph.ng-glyph-sm	div.content	904.3	1	no	{"l": 38.8, "t": 1530.3, "r": 55.2, "b": 1544.3}
+en	360x640	wizard-3	outside-viewport-scrollable	Build automation	div.sl	div.content	909.3	1	no	{"l": 69, "t": 1525.3, "r": 166.8, "b": 1549.3}
+en	360x640	wizard-3	outside-viewport-scrollable	Disabled	div.sv	div.content	940.8	1	no	{"l": 71, "t": 1564.8, "r": 124.3, "b": 1580.8}
+en	360x640	wizard-3	outside-viewport-scrollable	Unavailable in this version: Build automation. This setting will not be applied to this game. The saved value stays unchanged.	p.v2-query-warning	div.content	1330.3	1	no	{"l": 33, "t": 1611.3, "r": 110.3, "b": 1970.3}
+en	360x640	wizard-3	outside-element	Unavailable in this version: Build automation. This setting will not be applied to this game. The saved value stays unchanged.	p.v2-query-warning	p.v2-query-warning	77.3	1	no	{"l": 33, "t": 1611.3, "r": 110.3, "b": 1970.3}
+en	360x640	wizard-3	outside-viewport-scrollable	Egypt	div.cn	div.ai-civ-scroll	11.7	1	no	{"l": 104.7, "t": 639.7, "r": 145.3, "b": 651.7}
+en	360x640	wizard-3	outside-viewport-scrollable	Sumerians	div.cn	div.ai-civ-scroll	11.7	1	no	{"l": 225.3, "t": 639.7, "r": 296.7, "b": 651.7}
+en	360x640	wizard-3	outside-viewport-scrollable	Harappa	div.cn	div.ai-civ-scroll	116	1	no	{"l": 96.8, "t": 744, "r": 153.2, "b": 756}
+en	360x640	wizard-3	outside-viewport-scrollable	Hot-seat is not available in this version of the game	button.seat2-toggle-btn	div.content	1407.9	1	no	{"l": 44.5, "t": 2019.9, "r": 315.5, "b": 2047.9}
+en	360x640	wizard-3	outside-viewport-scrollable	⚙ Advanced options	button.btn-adv	div.content	1457.9	1	no	{"l": 93, "t": 2083.9, "r": 267, "b": 2097.9}
+en	360x640	wizard-3	outside-viewport-scrollable	City-states = cities in your cluster (Sparta, Capua…). Number of civilizations = how many factions / foreign clusters on the map. World density — under Advanced.	div.sett-note	div.content	1517.3	1	no	{"l": 24.6, "t": 2114.5, "r": 335.4, "b": 2157.3}
+en	360x640	wizard-3	overlap	← Main menu <> THE GAME	button.hdr-menu-back	h1	10	1	no	{"l": 101, "t": 31, "r": 125.7, "b": 43}
+en	360x640	wizard-3	overlap	Map size <> Number of civilizations	div.sl	div.sl	15.4	1	no	{"l": 86.6, "t": 288.7, "r": 104, "b": 312.7}
+en	360x640	wizard-3	overlap	Map size <> Opponent civilizations (optional)	div.sl	div.kh	20	1	no	{"l": 69, "t": 288.7, "r": 104, "b": 310.7}
+en	360x640	wizard-3	overlap	ⓘ <> Number of civilizations	span.ng-info	div.sl	9	1	no	{"l": 114.5, "t": 294.7, "r": 125.5, "b": 306.7}
+en	360x640	wizard-3	overlap	ⓘ <> Opponent civilizations (optional)	span.ng-info	div.kh	9	1	no	{"l": 114.5, "t": 294.7, "r": 125.5, "b": 306.7}
+en	360x640	wizard-3	overlap	Standard <> 6	div.sv	div.sv	5.5	1	no	{"l": 88.6, "t": 328.2, "r": 96.1, "b": 344.2}
+en	360x640	wizard-3	overlap	Standard <> ›	div.sv	button.arr	3	1	no	{"l": 117.6, "t": 328.2, "r": 122.6, "b": 344.2}
+en	360x640	wizard-3	overlap	Standard <> Nothing selected — the engine picks opponents at random (as before).	div.sv	div.sett-note.ai-civ-hint	14	1	no	{"l": 71, "t": 328.2, "r": 124.3, "b": 344.2}
+en	360x640	wizard-3	overlap	› <> Nothing selected — the engine picks opponents at random (as before).	button.arr	div.sett-note.ai-civ-hint	3	1	no	{"l": 145.8, "t": 328.2, "r": 150.8, "b": 345.2}
+en	360x640	wizard-3	overlap	Number of civilizations <> Opponent civilizations (optional)	div.sl	div.kh	20	1	no	{"l": 86.6, "t": 288.7, "r": 198.6, "b": 310.7}
+en	360x640	wizard-3	overlap	‹ <> Nothing selected — the engine picks opponents at random (as before).	button.arr	div.sett-note.ai-civ-hint	3	1	no	{"l": 62.1, "t": 328.2, "r": 67.1, "b": 345.2}
+en	360x640	wizard-3	overlap	6 <> Nothing selected — the engine picks opponents at random (as before).	div.sv	div.sett-note.ai-civ-hint	5.5	1	no	{"l": 88.6, "t": 328.2, "r": 96.1, "b": 344.2}
+en	360x640	wizard-3	overlap	World type <> City-states	div.sl	div.sl	22	1	no	{"l": 86.6, "t": 396.3, "r": 122.2, "b": 420.3}
+en	360x640	wizard-3	overlap	ⓘ <> City-states	span.ng-info	div.sl	8.5	1	no	{"l": 132.7, "t": 402.3, "r": 143.2, "b": 414.3}
+en	360x640	wizard-3	overlap	Continents <> 6	div.sv	div.sv	5.5	1	no	{"l": 88.6, "t": 435.8, "r": 96.1, "b": 451.8}
+en	360x640	wizard-3	overlap	Continents <> ›	div.sv	button.arr	3	1	no	{"l": 117.6, "t": 435.8, "r": 122.6, "b": 451.8}
+en	360x640	wizard-3	overlap	Continents <> Greeks	div.sv	div.cn	5.3	1	no	{"l": 100.1, "t": 435.8, "r": 136, "b": 443.1}
+en	360x640	wizard-3	overlap	Land share of the map <> TM	div.sl	span.ng-glyph.ng-glyph-sm	3	1	no	{"l": 69, "t": 508.9, "r": 74, "b": 522.9}
+en	360x640	wizard-3	overlap	Land share of the map <> City-state difficulty	div.sl	div.sl	22	1	no	{"l": 86.6, "t": 503.9, "r": 119.5, "b": 527.9}
+en	360x640	wizard-3	overlap	Land share of the map <> Incas	div.sl	div.cn	10	1	no	{"l": 106.5, "t": 535.4, "r": 119.5, "b": 547.4}
+en	360x640	wizard-3	overlap	ⓘ <> Incas	span.ng-info	div.cn	3	1	no	{"l": 130, "t": 535.4, "r": 141, "b": 540.4}
+en	360x640	wizard-3	overlap	30% land / 70% sea <> Normal	div.sv	div.sv	7.9	1	no	{"l": 88.6, "t": 590.4, "r": 98.5, "b": 606.4}
+en	360x640	wizard-3	overlap	30% land / 70% sea <> ← Back	div.sv	button.nb.back	19	1	no	{"l": 71, "t": 593.8, "r": 92, "b": 621.8}
+en	360x640	wizard-3	overlap	‹ <> ← Back	button.arr	button.nb.back	3	1	no	{"l": 62.1, "t": 593.8, "r": 67.1, "b": 607.4}
+en	360x640	wizard-3	overlap	Normal <> Step 4 of 5	div.sv	div.ni	6.7	1	no	{"l": 125.7, "t": 595.8, "r": 134.4, "b": 606.4}
+en	360x640	wizard-3	overlap	› <> Step 4 of 5	button.arr	div.ni	3	1	no	{"l": 155.9, "t": 595.8, "r": 160.9, "b": 607.4}
+en	360x640	wizard-3	overlap	Game speed <> Epoch war involving the player	div.sl	div.sl	22	1	no	{"l": 86.6, "t": 705.5, "r": 118.9, "b": 729.5}
+en	360x640	wizard-3	overlap	ⓘ <> Epoch war involving the player	span.ng-info	div.sl	9	1	no	{"l": 129.4, "t": 711.5, "r": 140.4, "b": 723.5}
+en	360x640	wizard-3	overlap	Standard <> Unavailable in this version: Epoch war involving the player. This setting will not be applied to thi	div.sv	p.v2-query-warning	14	1	no	{"l": 71, "t": 990.5, "r": 124.3, "b": 1006.5}
+en	360x640	wizard-3	overlap	Epoch war involving the player <> Harappa	div.sl	div.cn	10	1	no	{"l": 96.8, "t": 744, "r": 153.2, "b": 756}
+en	360x640	wizard-3	overlap	Difficulty level <> Barbarians	div.sl	div.sl	9	1	no	{"l": 86.6, "t": 1310.6, "r": 157.9, "b": 1321.6}
+en	360x640	wizard-3	overlap	ⓘ <> Barbarians	span.ng-info	div.sl	9	1	no	{"l": 168.4, "t": 1310.6, "r": 179.4, "b": 1321.6}
+en	360x640	wizard-3	overlap	Normal <> Normal	div.sv	div.sv	14	1	no	{"l": 88.6, "t": 1343.6, "r": 116.8, "b": 1359.6}
+en	360x640	wizard-3	overlap	Victory conditions <> Ch	div.sl	span.ng-glyph.ng-glyph-sm	1.8	1	no	{"l": 69, "t": 1416.7, "r": 72.8, "b": 1430.7}
+en	360x640	wizard-3	overlap	Victory conditions <> Reward huts	div.sl	div.sl	22	1	no	{"l": 86.6, "t": 1411.7, "r": 149.9, "b": 1435.7}
+en	360x640	wizard-3	overlap	Power + domination <> Enabled	div.sv	div.sv	14	1	no	{"l": 88.6, "t": 1454.2, "r": 137.8, "b": 1470.2}
+en	360x640	wizard-3	overlap	› <> ›	button.arr	button.arr	1.4	1	no	{"l": 160.8, "t": 1454.2, "r": 164.3, "b": 1471.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Battles	span.k	div.content	8.2	1	no	{"l": 41, "t": 633.2, "r": 80.8, "b": 648.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Manual and automatic battle	span.v	div.content	8.2	1	no	{"l": 170.6, "t": 633.2, "r": 319, "b": 648.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Victory	span.k	div.content	35.2	1	no	{"l": 41, "t": 660.2, "r": 80.5, "b": 675.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Power + domination	span.v	div.content	35.2	1	no	{"l": 212.7, "t": 660.2, "r": 319, "b": 675.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Building costs	span.k	div.content	62.2	1	no	{"l": 41, "t": 687.2, "r": 121.2, "b": 702.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Normal (x2)	span.v	div.content	62.2	2	no	{"l": 254.4, "t": 687.2, "r": 319, "b": 702.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Unit costs	span.k	div.content	89.2	1	no	{"l": 41, "t": 714.2, "r": 98.1, "b": 729.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Population growth	span.k	div.content	116.2	1	no	{"l": 41, "t": 741.2, "r": 145.1, "b": 756.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Normal (x2 threshold)	span.v	div.content	116.2	1	no	{"l": 202.7, "t": 741.2, "r": 319, "b": 756.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Movement range	span.k	div.content	143.2	1	no	{"l": 41, "t": 768.2, "r": 138.6, "b": 783.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Normal (x3)	span.v	div.content	143.2	1	no	{"l": 254.4, "t": 768.2, "r": 319, "b": 783.2}
+en	360x640	wizard-4	outside-viewport-scrollable	City-state difficulty	span.k	div.content	170.2	1	no	{"l": 41, "t": 795.2, "r": 146.3, "b": 810.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Normal	span.v	div.content	170.2	1	no	{"l": 279.3, "t": 795.2, "r": 319, "b": 810.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Founded city limit (base)	span.k	div.content	197.2	1	no	{"l": 41, "t": 822.2, "r": 182.6, "b": 837.2}
+en	360x640	wizard-4	outside-viewport-scrollable	10 cities	span.v	div.content	197.2	1	no	{"l": 275.3, "t": 822.2, "r": 319, "b": 837.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Start preview is not available in this version of the game.	p.v2-query-warning	div.content	272.2	1	no	{"l": 16, "t": 877.2, "r": 338.2, "b": 912.2}
+en	360x640	wizard-4	outside-viewport-scrollable	The number of rivals cannot be edited: the engine uses the default value 6 and this field does not work yet. The number of city-states stays a separate parameter. The settings "Require resolving offer	p.v2-query-warning	div.content	450.2	1	no	{"l": 16, "t": 929.2, "r": 335.1, "b": 1090.2}
+en	360x640	wizard-4	outside-viewport-scrollable	Create the game	button.nb.next	div.content	492.2	1	no	{"l": 43, "t": 1118.2, "r": 192.6, "b": 1132.2}
+en	360x640	game	hidden-text	Language	span		0	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	360x640	game	hidden-text	3D view	button		0	1	yes	{"l": 8, "t": 151.9, "r": 55.4, "b": 166.9}
+en	360x640	game	hidden-text	Session ID: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 97.8, "b": 130.9}
+en	360x640	game	hidden-text	Turn: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 47, "b": 232.9}
+en	360x640	game	hidden-text	You have no city yet. Starting tile: (1, 1), capital "Ateny".	p		0	1	no	{"l": 0, "t": 283.9, "r": 308.5, "b": 318.9}
+en	360x640	game	hidden-text	Target: starting tile (1, 1); click the map to choose another hex.	span		0	1	no	{"l": 0, "t": 301.9, "r": 330.8, "b": 337.9}
+en	360x640	game	hidden-text	Save game	button		0	1	no	{"l": 8, "t": 444.7, "r": 75.4, "b": 459.7}
+en	360x640	game	hidden-text	Load game	button		0	1	yes	{"l": 95.4, "t": 444.7, "r": 162.1, "b": 459.7}
+en	360x640	game	hidden-text	Received the 6 × 4 map and the first frame of turn 7 (session 1).	p		0	1	no	{"l": 0, "t": 478.7, "r": 332.5, "b": 513.7}
+en	360x640	game	hidden-text	The map below is built from the map preview data. It is an SVG preview, not the native 3D scene.	p		0	1	no	{"l": 0, "t": 530.7, "r": 356.4, "b": 565.7}
+en	360x640	game	outside-viewport-scrollable	Click the map to select a hex.	p		155.2	1	no	{"l": 13, "t": 778.2, "r": 201.8, "b": 795.2}
+en	360x640	game	outside-viewport-scrollable	Map data and the first preview frame	summary		214.2	1	no	{"l": 16.9, "t": 837.2, "r": 254.2, "b": 854.2}
+en	360x640	game	outside-viewport-scrollable	Settings the engine does not support yet	h2		288.1	1	no	{"l": 0, "t": 875.1, "r": 282.7, "b": 928.1}
+en	360x640	game	outside-viewport-scrollable	rivals	pre		324	1	no	{"l": 0, "t": 949, "r": 47, "b": 964}
+en	360x640	game	overlap	Language <> Session ID: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	360x640	game	overlap	3D view <> Civilization ID (engine response): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 55.4, "b": 164.9}
+en	360x640	game	overlap	Target: starting tile (1, 1); click the map to choose another hex. <> Found city	span	button	13	1	no	{"l": 139.5, "t": 322.9, "r": 201, "b": 337.9}
+en	360x640	diplomacy	hidden-text	Language	span		0	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	360x640	diplomacy	hidden-text	3D view	button		0	1	yes	{"l": 8, "t": 151.9, "r": 55.4, "b": 166.9}
+en	360x640	diplomacy	hidden-text	Session ID: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 97.8, "b": 130.9}
+en	360x640	diplomacy	hidden-text	Civilization ID (engine response): grecja	p		0	1	no	{"l": 0, "t": 147.9, "r": 261.3, "b": 164.9}
+en	360x640	diplomacy	hidden-text	Civilization (engine response): Grecy	p		0	1	no	{"l": 0, "t": 181.9, "r": 240.4, "b": 198.9}
+en	360x640	diplomacy	hidden-text	Turn: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 47, "b": 232.9}
+en	360x640	diplomacy	hidden-text	The engine returned a 4 × 6 map (24 tiles).	p		0	1	no	{"l": 0, "t": 249.9, "r": 273.8, "b": 266.9}
+en	360x640	diplomacy	hidden-text	You have no city yet. Starting tile: (1, 1), capital "Ateny".	p		0	1	no	{"l": 0, "t": 283.9, "r": 308.5, "b": 318.9}
+en	360x640	diplomacy	hidden-text	Target: starting tile (1, 1); click the map to choose another hex.	span		0	1	no	{"l": 0, "t": 301.9, "r": 330.8, "b": 337.9}
+en	360x640	diplomacy	hidden-text	Found city	button		0	1	no	{"l": 139.5, "t": 322.9, "r": 201, "b": 337.9}
+en	360x640	diplomacy	hidden-text	AI rivals (1) and city-states (0)	h2		0	1	no	{"l": 0, "t": 360.8, "r": 311.3, "b": 386.8}
+en	360x640	diplomacy	hidden-text	Rzym — AI rival, no cities yet	li		0	1	no	{"l": 49.7, "t": 407.7, "r": 250.5, "b": 424.7}
+en	360x640	diplomacy	hidden-text	Save game	button		0	1	no	{"l": 8, "t": 444.7, "r": 75.4, "b": 459.7}
+en	360x640	diplomacy	hidden-text	Load game	button		0	1	yes	{"l": 95.4, "t": 444.7, "r": 162.1, "b": 459.7}
+en	360x640	diplomacy	hidden-text	Received the 6 × 4 map and the first frame of turn 7 (session 1).	p		0	1	no	{"l": 0, "t": 478.7, "r": 332.5, "b": 513.7}
+en	360x640	diplomacy	hidden-text	The map below is built from the map preview data. It is an SVG preview, not the native 3D scene.	p		0	1	no	{"l": 0, "t": 530.7, "r": 356.4, "b": 565.7}
+en	360x640	diplomacy	outside-viewport-scrollable	Click the map to select a hex.	p		155.2	1	no	{"l": 13, "t": 778.2, "r": 201.8, "b": 795.2}
+en	360x640	diplomacy	outside-viewport-scrollable	Map data and the first preview frame	summary		214.2	1	no	{"l": 16.9, "t": 837.2, "r": 254.2, "b": 854.2}
+en	360x640	diplomacy	outside-viewport-scrollable	Settings the engine does not support yet	h2		288.1	1	no	{"l": 0, "t": 875.1, "r": 282.7, "b": 928.1}
+en	360x640	diplomacy	outside-viewport-scrollable	rivals	pre		324	1	no	{"l": 0, "t": 949, "r": 47, "b": 964}
+en	360x640	diplomacy	outside-viewport-scrollable	Wars: Greeks	div.dl-meta.dl-rel-row	div.dl-scroll	9.7	3	yes	{"l": 150.6, "t": 637.7, "r": 214.3, "b": 649.7}
+en	360x640	diplomacy	outside-viewport-scrollable	Alliances: none	div.dl-meta.dl-rel-row	div.dl-scroll	27.1	3	yes	{"l": 150.6, "t": 655.1, "r": 223, "b": 667.1}
+en	360x640	diplomacy	outside-viewport-scrollable	Trade: Chinese	div.dl-meta.dl-rel-row	div.dl-scroll	44.5	1	yes	{"l": 150.6, "t": 672.5, "r": 222.5, "b": 684.5}
+en	360x640	diplomacy	outside-viewport-scrollable	Zulu	div.dl-name	div.dl-scroll	96.6	1	yes	{"l": 150.6, "t": 719.6, "r": 182.8, "b": 736.6}
+en	360x640	diplomacy	outside-viewport-scrollable	Neutral	span	div.dl-scroll	121.3	2	yes	{"l": 181.6, "t": 749.3, "r": 235, "b": 761.3}
+en	360x640	diplomacy	outside-viewport-scrollable	Citizens: 0 · Army: 0	div.dl-meta	div.dl-scroll	141.1	3	yes	{"l": 150.6, "t": 769.1, "r": 246.7, "b": 781.1}
+en	360x640	diplomacy	outside-viewport-scrollable	Trust: 5 · Relations: Neutral	div.dl-meta	div.dl-scroll	156.5	1	yes	{"l": 150.6, "t": 784.5, "r": 279, "b": 796.5}
+en	360x640	diplomacy	outside-viewport-scrollable	Trade: none	div.dl-meta.dl-rel-row	div.dl-scroll	210.9	2	yes	{"l": 150.6, "t": 838.9, "r": 207.6, "b": 850.9}
+en	360x640	diplomacy	outside-viewport-scrollable	Greeks · city-state	div.dl-name	div.dl-scroll	263	2	yes	{"l": 150.6, "t": 886, "r": 272.2, "b": 903}
+en	360x640	diplomacy	outside-viewport-scrollable	Alliance	span	div.dl-scroll	287.7	1	yes	{"l": 181.6, "t": 915.7, "r": 238.6, "b": 927.7}
+en	360x640	diplomacy	outside-viewport-scrollable	Military alliance	span	div.dl-scroll	315.2	1	yes	{"l": 173.6, "t": 945.2, "r": 245.5, "b": 955.2}
+en	360x640	diplomacy	outside-viewport-scrollable	Trade treaty	span	div.dl-scroll	336.2	1	yes	{"l": 173.6, "t": 966.2, "r": 228.9, "b": 976.2}
+en	360x640	diplomacy	outside-viewport-scrollable	Trust: 90 · Relations: Alliance	div.dl-meta	div.dl-scroll	368.9	1	yes	{"l": 150.6, "t": 996.9, "r": 288.4, "b": 1008.9}
+en	360x640	diplomacy	outside-viewport-scrollable	Alliances: You	div.dl-meta.dl-rel-row	div.dl-scroll	405.9	1	yes	{"l": 150.6, "t": 1033.9, "r": 217.2, "b": 1045.9}
+en	360x640	diplomacy	outside-viewport-scrollable	Trade: You	div.dl-meta.dl-rel-row	div.dl-scroll	423.3	1	yes	{"l": 150.6, "t": 1051.3, "r": 201.8, "b": 1063.3}
+en	360x640	diplomacy	outside-viewport-scrollable	Trust: 17 · Relations: Neutral	div.dl-meta	div.dl-scroll	535.3	1	yes	{"l": 150.6, "t": 1163.3, "r": 282.7, "b": 1175.3}
+en	360x640	diplomacy	outside-viewport-scrollable	Wars: none	div.dl-meta.dl-rel-row	div.dl-scroll	554.9	1	yes	{"l": 150.6, "t": 1182.9, "r": 204.3, "b": 1194.9}
+en	360x640	diplomacy	outside-viewport-scrollable	The audience is not available yet in this version of the game. Esc — back. Click the handshake in the toolbar again to close the list.	div.dl-hint	div.dl-scroll	652.9	1	no	{"l": 97.9, "t": 1251.7, "r": 353.7, "b": 1292.9}
+en	360x640	diplomacy	overlap	Language <> Session ID: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	360x640	diplomacy	overlap	3D view <> Civilization ID (engine response): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 55.4, "b": 164.9}
+en	360x640	diplomacy	overlap	Civilization ID (engine response): grecja <> THE GAME	p	div.dl-head-sub	1.5	1	no	{"l": 138.8, "t": 147.9, "r": 203.3, "b": 151.4}
+en	360x640	diplomacy	overlap	Civilization (engine response): Grecy <> Chinese	p	div.dl-name	14.9	1	no	{"l": 150.6, "t": 181.9, "r": 203.7, "b": 198.8}
+en	360x640	diplomacy	overlap	The engine returned a 4 × 6 map (24 tiles). <> Trust: 22 · Relations: Neutral	p	div.dl-meta	6.8	1	no	{"l": 150.6, "t": 249.9, "r": 273.8, "b": 258.7}
+en	360x640	diplomacy	overlap	You have no city yet. Starting tile: (1, 1), capital "Ateny". <> Alliances: none	p	div.dl-meta.dl-rel-row	9.8	1	no	{"l": 150.6, "t": 283.9, "r": 223, "b": 295.7}
+en	360x640	diplomacy	overlap	You have no city yet. Starting tile: (1, 1), capital "Ateny". <> Trade: Incas	p	div.dl-meta.dl-rel-row	10	1	no	{"l": 150.6, "t": 301.1, "r": 209.3, "b": 313.1}
+en	360x640	diplomacy	overlap	Target: starting tile (1, 1); click the map to choose another hex. <> Found city	span	button	13	1	no	{"l": 139.5, "t": 322.9, "r": 201, "b": 337.9}
+en	360x640	diplomacy	overlap	Target: starting tile (1, 1); click the map to choose another hex. <> Trade: Incas	span	div.dl-meta.dl-rel-row	9.3	1	no	{"l": 150.6, "t": 301.9, "r": 209.3, "b": 313.1}
+en	360x640	diplomacy	overlap	AI rivals (1) and city-states (0) <> Greeks	h2	div.dl-name	2.4	1	no	{"l": 150.6, "t": 360.8, "r": 198.2, "b": 365.2}
+en	360x640	diplomacy	overlap	AI rivals (1) and city-states (0) <> War	h2	span	6.9	1	no	{"l": 181.6, "t": 377.9, "r": 207.9, "b": 386.8}
+en	360x640	diplomacy	overlap	Rzym — AI rival, no cities yet <> Trust: 12 · Relations: War	li	div.dl-meta	9.6	1	no	{"l": 150.6, "t": 413.1, "r": 250.5, "b": 424.7}
+en	360x640	diplomacy	overlap	Load game <> Wars: You, Greeks · city-state, Incas +2	button	div.dl-meta.dl-rel-row	9.5	1	no	{"l": 150.6, "t": 444.7, "r": 162.1, "b": 458.3}
+en	360x640	diplomacy	overlap	Received the 6 × 4 map and the first frame of turn 7 (session 1). <> Trade: none	p	div.dl-meta.dl-rel-row	10	1	no	{"l": 150.6, "t": 481.1, "r": 207.6, "b": 493.1}
+en	360x640	diplomacy	overlap	The map below is built from the map preview data. It is an SVG preview, not the native 3D scene. <> Incas	p	div.dl-name	12.5	1	no	{"l": 150.6, "t": 530.7, "r": 186.3, "b": 545.2}
+en	360x640	diplomacy	overlap	The map below is built from the map preview data. It is an SVG preview, not the native 3D scene. <> Friendly	p	span	5.8	1	no	{"l": 181.6, "t": 557.9, "r": 236.7, "b": 565.7}
+en	360x640	diplomacy	overlap	Click the map to select a hex. <> Citizens: 0 · Army: 0	p	div.dl-meta	0.8	1	no	{"l": 150.6, "t": 778.2, "r": 201.8, "b": 781.1}
+en	360x640	diplomacy	overlap	Click the map to select a hex. <> Trust: 5 · Relations: Neutral	p	div.dl-meta	8.8	1	no	{"l": 150.6, "t": 784.5, "r": 201.8, "b": 795.2}
+en	360x640	diplomacy	overlap	Map data and the first preview frame <> Trade: none	summary	div.dl-meta.dl-rel-row	10	1	no	{"l": 150.6, "t": 838.9, "r": 207.6, "b": 850.9}
+en	360x640	diplomacy	overlap	Settings the engine does not support yet <> Greeks · city-state	h2	div.dl-name	15	1	no	{"l": 150.6, "t": 886, "r": 272.2, "b": 903}
+en	360x640	diplomacy	overlap	Settings the engine does not support yet <> Alliance	h2	span	10	1	no	{"l": 181.6, "t": 915.7, "r": 238.6, "b": 927.7}
+en	360x640	army	hidden-text	Language	span		0	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	360x640	army	hidden-text	3D view	button		0	1	yes	{"l": 8, "t": 151.9, "r": 55.4, "b": 166.9}
+en	360x640	army	hidden-text	Session ID: s-1	p		0	1	no	{"l": 0, "t": 113.9, "r": 97.8, "b": 130.9}
+en	360x640	army	hidden-text	Civilization ID (engine response): grecja	p		0	1	no	{"l": 0, "t": 147.9, "r": 261.3, "b": 164.9}
+en	360x640	army	hidden-text	Civilization (engine response): Grecy	p		0	1	no	{"l": 0, "t": 181.9, "r": 240.4, "b": 198.9}
+en	360x640	army	hidden-text	Turn: 1	p		0	1	no	{"l": 0, "t": 215.9, "r": 47, "b": 232.9}
+en	360x640	army	hidden-text	The engine returned a 4 × 6 map (24 tiles).	p		0	1	no	{"l": 0, "t": 249.9, "r": 273.8, "b": 266.9}
+en	360x640	army	hidden-text	You have no city yet. Starting tile: (1, 1), capital "Ateny".	p		0	1	no	{"l": 0, "t": 283.9, "r": 308.5, "b": 318.9}
+en	360x640	army	hidden-text	Target: starting tile (1, 1); click the map to choose another hex.	span		0	1	no	{"l": 0, "t": 301.9, "r": 330.8, "b": 337.9}
+en	360x640	army	hidden-text	Found city	button		0	1	no	{"l": 139.5, "t": 322.9, "r": 201, "b": 337.9}
+en	360x640	army	hidden-text	AI rivals (1) and city-states (0)	h2		0	1	no	{"l": 0, "t": 360.8, "r": 311.3, "b": 386.8}
+en	360x640	army	hidden-text	Rzym — AI rival, no cities yet	li		0	1	no	{"l": 49.7, "t": 407.7, "r": 250.5, "b": 424.7}
+en	360x640	army	hidden-text	Save game	button		0	1	no	{"l": 8, "t": 444.7, "r": 75.4, "b": 459.7}
+en	360x640	army	hidden-text	Load game	button		0	1	yes	{"l": 95.4, "t": 444.7, "r": 162.1, "b": 459.7}
+en	360x640	army	hidden-text	Received the 6 × 4 map and the first frame of turn 7 (session 1).	p		0	1	no	{"l": 0, "t": 478.7, "r": 332.5, "b": 513.7}
+en	360x640	army	hidden-text	The map below is built from the map preview data. It is an SVG preview, not the native 3D scene.	p		0	1	no	{"l": 0, "t": 530.7, "r": 356.4, "b": 565.7}
+en	360x640	army	outside-viewport-scrollable	Click the map to select a hex.	p		155.2	1	no	{"l": 13, "t": 778.2, "r": 201.8, "b": 795.2}
+en	360x640	army	outside-viewport-scrollable	Map data and the first preview frame	summary		214.2	1	no	{"l": 16.9, "t": 837.2, "r": 254.2, "b": 854.2}
+en	360x640	army	outside-viewport-scrollable	Settings the engine does not support yet	h2		288.1	1	no	{"l": 0, "t": 875.1, "r": 282.7, "b": 928.1}
+en	360x640	army	outside-viewport-scrollable	rivals	pre		324	1	no	{"l": 0, "t": 949, "r": 47, "b": 964}
+en	360x640	army	overlap	Language <> Session ID: s-1	span	p	15	1	no	{"l": 0, "t": 113.9, "r": 63.1, "b": 130.9}
+en	360x640	army	overlap	3D view <> Civilization ID (engine response): grecja	button	p	11	1	no	{"l": 8, "t": 151.9, "r": 55.4, "b": 164.9}
+en	360x640	army	overlap	Civilization ID (engine response): grecja <> Scout	p	div.sl-name	0.7	1	no	{"l": 138.6, "t": 162.2, "r": 178.4, "b": 164.9}
+en	360x640	army	overlap	Civilization (engine response): Grecy <> Hex (3, 0)	p	div.al-hex	12	1	no	{"l": 138.6, "t": 182.8, "r": 189.8, "b": 196.8}
+en	360x640	army	overlap	You have no city yet. Starting tile: (1, 1), capital "Ateny". <> Hex (1, 1)	p	div.al-hex	12	1	no	{"l": 138.6, "t": 284.8, "r": 185.3, "b": 298.8}
+en	360x640	army	overlap	You have no city yet. Starting tile: (1, 1), capital "Ateny". <> Health	p	span	9	1	no	{"l": 138.6, "t": 301.8, "r": 177.9, "b": 312.8}
+en	360x640	army	overlap	You have no city yet. Starting tile: (1, 1), capital "Ateny". <> 10/10	p	span.al-bar-val	3.5	1	no	{"l": 303.1, "t": 301.8, "r": 308.5, "b": 312.8}
+en	360x640	army	overlap	Target: starting tile (1, 1); click the map to choose another hex. <> Found city	span	button	13	1	no	{"l": 139.5, "t": 322.9, "r": 201, "b": 337.9}
+en	360x640	army	overlap	Target: starting tile (1, 1); click the map to choose another hex. <> Health	span	span	8.9	1	no	{"l": 138.6, "t": 301.9, "r": 177.9, "b": 312.8}
+en	360x640	army	overlap	Target: starting tile (1, 1); click the map to choose another hex. <> 10/10	span	span.al-bar-val	8.9	1	no	{"l": 303.1, "t": 301.9, "r": 327.8, "b": 312.8}
+en	360x640	army	overlap	Target: starting tile (1, 1); click the map to choose another hex. <> Moves	span	span	9	1	no	{"l": 138.6, "t": 323.8, "r": 174.4, "b": 334.8}
+en	360x640	army	overlap	Target: starting tile (1, 1); click the map to choose another hex. <> 2/2	span	span.al-bar-val	9	1	no	{"l": 312.1, "t": 323.8, "r": 327.8, "b": 334.8}
+en	360x640	army	overlap	Found city <> Moves	button	span	9	1	no	{"l": 139.5, "t": 323.8, "r": 174.4, "b": 334.8}
+en	360x640	army	overlap	AI rivals (1) and city-states (0) <> Click an army to select it on the map. ✕ or Esc — back. ⚔ again — close the list.	h2	div.sl-hint	20.8	1	no	{"l": 95.8, "t": 360.8, "r": 311.3, "b": 383.6}
