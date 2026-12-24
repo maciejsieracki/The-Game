@@ -273,6 +273,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 64. I18N-DLUGOSC-TEKSTU — [HAIKU/high] pomiar w Chromium PL i EN (1280x720, 360x640) na ekranach podłączonych do gry: teksty ucięte lub wychodzące poza przycisk/kartę; lista i poprawki stylów bez zmiany wyglądu PL. ⏸ po poz. 43
 65. I18N-LINIE-WEB-186 — [HAIKU/high] 186 linii weba bez odpowiednika w porcie (poz. 33, k4-kandydaci.txt): podział na brakującą funkcję (do właściwego działu), świadome odstępstwo i linie zbędne.
 66. I18N-PANELE-MONTAZ — [HAIKU/high] ponowny pomiar znacznikiem (narzędzie z poz. 43) paneli miasta, imperium, dyplomacji i nauki po ich podłączeniu w main.ts. ⏸ po montażu paneli
+67. I18N-CITY-ATTACK-LOCALES — [HAIKU/high] przenieść src-tauri/frontend-v2/src/i18n/{pl,en}/city-attack.ftl do locales/{pl,en}/ (z D2-44), z ładowaniem i testem zgodności kluczy; teksty bez zmian. ⏸ po scaleniu D2-44 na wip.
 
 ## D6 ROZGRYWKA (silnik: zasady gry; parytet 1:1 z webem, decyzje produktowe → DECISION_REQUIRED)
 
