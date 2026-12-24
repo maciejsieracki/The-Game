@@ -28,7 +28,7 @@ K7. bridge_contract i typy frontu (bridgeTypes.ts, bridgeTypes.typetest.ts) zgod
 K8. Zmiany istniejących testów tylko wtedy, gdy przypinały odmowę declare_war albo brak kontaktów; lista z uzasadnieniem z webu. Zmianę wyników tury AI spowodowaną kontaktami zmierz i opisz.
 
 ## ALLOWLISTA
-rust-port/engine/src/bridge.rs, rust-port/engine/src/domain/** (poza render_frame.rs, view DTO i mapgen), rust-port/engine/tests/** (nowy p6_wojna_gracza.rs, wynik generatora tests/suites/**, bridge_contract.rs i testy przypinające lukę), src-tauri/frontend-v2/src/controller/bridgeTypes.ts, bridgeTypes.typetest.ts i commands.ts (tylko typ odpowiedzi), dyspozycje/autobot/runs/R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224/**.
+rust-port/engine/src/bridge.rs, rust-port/engine/src/domain/** (poza render_frame.rs, view DTO i mapgen), rust-port/engine/tests/** (nowy p6_wojna_gracza.rs, wynik generatora: tests/suites/** i jego blok w rust-port/engine/Cargo.toml, bridge_contract.rs i testy przypinające lukę), src-tauri/frontend-v2/src/controller/bridgeTypes.ts, bridgeTypes.typetest.ts i commands.ts (tylko typ odpowiedzi), dyspozycje/autobot/runs/R-CLAUDE-D6-WYPOWIEDZENIE-WOJNY-GRACZA-20261224/**.
 Zakaz: gra/, okno i kliknięcia we froncie (D2), render, mapgen, gpu3d, pliki danych.
 
 ## IZOLACJA
