@@ -32,3 +32,12 @@ Evaluator wskazuje konkretny defekt (plik:linia) i poprawkę; kolejna runda na t
 R-PROC-AUTOBOT.md §9; progi i kamery istniejących scen bez zmian; bez gra/, engine, view-model i client; bez push, merge, PR, deployu i natywnego uruchamiania aplikacji. Decyzja produktowa, zmiana progu lub DTO = DECISION_REQUIRED.
 ## ŚRODOWISKO
 Równolegle działają inne tematy na tych samych 4 rdzeniach: pliki robocze i WORK_DIR trzymaj we własnym podkatalogu /tmp/claude-0/s/218333677448/scratchpad/tmp-kolor, nie zmieniaj cudzych katalogów ani procesów. Ustaw CARGO_PROFILE_DEV_DEBUG=0 i CARGO_PROFILE_TEST_DEBUG=0; duże katalogi (target, node_modules, klatki) usuń po użyciu.
+
+## RUNDA 2, dopisana 2026-12-24
+Wyzwalacz: runda 1 skończyła się BLOCK wyłącznie na allowliście (raport 10-operator-r1.md); Evaluator i Final Control kodu jeszcze nie oceniali. Rozszerzenie allowlisty zatwierdził orkiestrator 2026-12-24: rust-port/client/tests/engine_bridge_renderer.rs (test scene_is_built_once_per_session_and_keeps_caller_state, oparty na regułach obiektów mapy zamiast na kolorach) i rust-port/client/src/lib.rs (tylko komentarz). Powód: test zapisuje usuwaną wadę (żeton gracza z obwódką wroga i kolorem zapasowym). Granica „bez client" obowiązuje dalej poza tymi dwoma plikami.
+Baza rundy: fed09bbb9c55ae369460b89dd027898289d60442 = praca rundy 1 scalona bez konfliktów z wip (zawiera 2138cebab).
+Kryteria rundy 2 (kryteria rundy 1 obowiązują nadal):
+R2-1. Test klienta nadal czerwienieje, gdy scena powstaje na nowo w tej samej sesji (mutacja), i sprawdza kolor oraz obwódkę gracza z DTO; komplet testów klienta zielony.
+R2-2. Bez regresji po scaleniu: run.sh all medium i all high rc=0 (49 scen), 48 dotychczasowych klatek identycznych bajtowo z wip 2138cebab, komplet bramek z rundy 1.
+R2-3. node tools/bramki-przed-push.mjs (nowa zasada działu D5) bez czerwonych bramek; niesprawdzone wypisz z powodem.
+R2-4. Najcieńszy margines pełnej klatki (ring@0#right w medium, 0,0063 nad progiem): potwierdź przyczynę pomiarem i oceń, czy ROI da się zdefiniować z geometrii tak, by obejmowało samą obwódkę. Progów nie zmieniaj; jeśli zostaje, opisz to w README.
