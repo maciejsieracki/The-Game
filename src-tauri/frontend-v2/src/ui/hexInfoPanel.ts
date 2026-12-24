@@ -14,6 +14,8 @@ import type { MapCoord } from '../rendering/visibleMap.ts';
 import type { FieldPowerDto } from '../viewmodel/types.ts';
 import type { HexTileYieldState } from '../controller/hexTileYield.ts';
 import { errorMessage } from '../controller/localizedError.ts';
+import type { TryTranslate } from './dataText.ts';
+import { unitTypeDisplay } from './engineTextKeys.ts';
 import { renderTileYieldSection, type TileIcon, type Translate } from './hexTileYieldSection.ts';
 
 /** Stan Mocy pola jednostek heksa: pobrana z silnika (`GetFieldPower`) albo komunikat błędu (bez crasha). */
@@ -58,6 +60,8 @@ export interface HexInfoOptions {
   /** Yields of the hex from `get_tile_yield`. */
   tileYield?: HexTileYieldState | null;
   t: Translate;
+  /** Current-language lookup for the unit type names (`data-unit-*`); PL and unknown types show the typeId. */
+  tryT: TryTranslate;
   icon?: TileIcon;
 }
 
@@ -93,7 +97,7 @@ function ownerText(t: Translate, owners: unknown, ownerId: unknown): string {
 
 /** Zwraca sekcję z danymi kafla albo komunikat, gdy heks jest poza mapą. */
 export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTMLElement {
-  const { hex, rendered, state, fieldPower, tileYield, t, icon } = options;
+  const { hex, rendered, state, fieldPower, tileYield, t, tryT, icon } = options;
   const section = doc.createElement('section');
   section.dataset.role = 'hex-info';
   const title = doc.createElement('h3');
@@ -152,7 +156,7 @@ export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTML
     const text = units.map((u) => {
       const o = u as Obj;
       const hp = typeof o.hp === 'number' ? ` HP ${o.hp}${typeof o.hpMax === 'number' ? `/${o.hpMax}` : ''}` : '';
-      return `${String(o.typeId)} (${ownerText(t, frame.owners, o.ownerId)})${hp}`;
+      return `${unitTypeDisplay(tryT, String(o.typeId))} (${ownerText(t, frame.owners, o.ownerId)})${hp}`;
     }).join('; ');
     row(doc, list, 'hex-units', t('hex-units'), text);
     if (fieldPower?.status === 'error') {
@@ -161,7 +165,7 @@ export function renderHexInfoPanel(doc: Document, options: HexInfoOptions): HTML
       for (const u of units) {
         const o = u as Obj;
         const power = typeof o.id === 'number' ? fieldPower.byUnit.get(o.id) : undefined;
-        if (power) row(doc, list, 'hex-field-power', t('hex-field-power-unit', { unit: String(o.typeId) }), formatFieldPower(power, t));
+        if (power) row(doc, list, 'hex-field-power', t('hex-field-power-unit', { unit: unitTypeDisplay(tryT, String(o.typeId)) }), formatFieldPower(power, t));
       }
     }
   }
