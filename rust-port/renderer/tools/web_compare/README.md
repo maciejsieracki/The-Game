@@ -1429,7 +1429,7 @@ box around the whole sea arc would be mostly empty sea.
 
 | run | medium: masked MAE / SSIM, worst ROI | high: masked MAE / SSIM, worst ROI |
 |---|---|---|
-| full | 0.23 / 0.9906, route_lad#2 0.9363, PASS | 0.65 / 0.9879, route_lad#6 0.9467, PASS |
+| full | 0.23 / 0.9906, route_lad#2 0.9363, PASS | 0.64 / 0.9880, route_lad#6 0.9467, PASS |
 | `WEB_COMPARE_DROP_INDEX=0` (no land route) | FAIL 7/7 ROI of the route, SSIM 0.4739-0.7479 | FAIL 7/7, 0.4378-0.7783 |
 | `WEB_COMPARE_DROP_INDEX=1` (no sea route) | FAIL 6/7 ROI of the route, SSIM 0.6789-0.8097 | FAIL 6/7, 0.6810-0.8325 |
 

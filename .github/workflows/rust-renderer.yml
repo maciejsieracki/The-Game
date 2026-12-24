@@ -254,7 +254,7 @@ jobs:
       # 0.9906, worst ROI SSIM 0.9638 target@17,8; missing or recoloured range
       # discs or attack target marks fail.
       # trade_routes (land and sea route, R-CLAUDE-R3D-D1-OKNO-NAKLADKI-
-      # 20261224): 0.65 / 0.9879, worst ROI SSIM 0.9467; each route left out
+      # 20261224): 0.64 / 0.9880, worst ROI SSIM 0.9467; each route left out
       # alone fails by its ROIs.
       # relief_objects, galley, herd_oasis and roads
       # (R-CLAUDE-R3D-D1-SCENY-MODELE-20261224): 0.44-0.63 / 0.9849-0.9926,
