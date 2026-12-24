@@ -76,6 +76,8 @@ pub struct LoopStats {
     pub battle_open: bool,
     /// A move glide is in flight (web `isAnimating`).
     pub gliding: bool,
+    /// The city panel is open in `main` (web `isCityPanelOpen()`).
+    pub city_panel_open: bool,
     /// Inputs of the command `gpu3d_input` handed to the loop (`accept_input`).
     pub inputs_accepted: u64,
     /// Inputs of the command `gpu3d_input` refused (foreign sender, bad payload).
@@ -692,6 +694,12 @@ impl World {
     }
 }
 
+/// All that [`super::window_keys::MapKey::route`] asks about.
+pub(super) fn publish_guards(world: &World, rig: &CameraRig, stats: &mut LoopStats) {
+    world.publish_key_guards(stats);
+    stats.city_panel_open = rig.city_panel_open();
+}
+
 /// Sets the frame hover of `scene` to `hex` when it differs from the
 /// current one and rebuilds `objects` and the cached draw list `draw`;
 /// `true` when anything changed.
@@ -719,8 +727,8 @@ fn set_hover(
 /// state change comes back as a reload, like a command of the UI). While a
 /// battle covers the map (`main.ts:6742`) the cursor only drops the badge
 /// hover, a click does nothing and the input goes to the battle
-/// ([`battle_key`]) and its camera instead. Errors are reported, the loop goes
-/// on.
+/// ([`battle_key`]) and its camera instead, unless the city panel takes it
+/// ([`CameraRig::city_panel_takes`]). Errors are reported, the loop goes on.
 fn map_input(
     world: &mut World,
     engine: &SharedEngine,
@@ -769,8 +777,10 @@ fn map_input(
         if let Err(e) = badge {
             report(e);
         }
-        battle_key(world, state, input);
-        world.battle.camera_input(input, rig);
+        if !rig.city_panel_takes(input) {
+            battle_key(world, state, input);
+            world.battle.camera_input(input, rig);
+        }
         return;
     }
     let changed = match input {
@@ -1372,7 +1382,7 @@ fn thread_main(args: ThreadArgs) {
             },
             FramePlan::Redraw => {}
         }
-        with_stats(&stats, |s| world.publish_key_guards(s));
+        with_stats(&stats, |s| publish_guards(&world, &rig, s));
         if matches!(plan, FramePlan::Reload { .. } | FramePlan::Redraw) {
             let window = state.size();
             if presenter.size() != window {
