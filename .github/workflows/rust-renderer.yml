@@ -4,10 +4,16 @@ name: Rust renderer (scaffold, CPU + GPU feature build)
   pull_request:
     paths:
       - "rust-port/renderer/**"
+      # web_compare/engine_inputs builds scene inputs through civ-engine.
+      - "rust-port/engine/**"
+      - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
   push:
     paths:
       - "rust-port/renderer/**"
+      # web_compare/engine_inputs builds scene inputs through civ-engine.
+      - "rust-port/engine/**"
+      - "rust-port/view-model/**"
       - ".github/workflows/rust-renderer.yml"
   workflow_dispatch:
 
