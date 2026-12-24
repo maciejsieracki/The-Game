@@ -10,7 +10,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 1. MALE-OBIEKTY — (już przydzielone) animals/high SSIM 0.8597 + margines negatywu metals.  ✅ ZROBIONE 2026-12-23 FC PASS (runda 4) -fc rust-port-wip/claude-d1-male-obiekty-fc@dd75ebd38
 2. SFERA-INSTANCJI-CACHE — sfera InstancedMesh liczona raz jak three (computeBoundingSphere), nie co klatkę; obraz bez zmian.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (runda 1) -fc rust-port-wip/claude-d1-sfera-instancji-cache-fc@39f220a8c
 3. HIDE-DECOR-ZRODLO — jeden zbiór ukrytych heksów (frame.rs, session_map/objects.rs, view::solid_hidden_hexes) — po D3-HIDE-DECOR-ULEPSZENIA.  ▶ RUNDA 2 2026-12-24 po zgodzie orkiestratora na plik testu klienta i scaleniu z wip
-4. SCENA-MIASTO-WZGORZE — scena web_compare z miastem i cudem na wzgórzu/górze (dowód obrazowy HIDE-DECOR).
+4. SCENA-MIASTO-WZGORZE — scena web_compare z miastem i cudem na wzgórzu/górze (dowód obrazowy HIDE-DECOR).  ▶ RUNDA 1 2026-12-24 R-CLAUDE-R3D-D1-SCENY-MODELE-20261224 (razem z poz. 33, 34, 35)
 5. SCENY-4 — mgła odkryta (dim), granice kilku państw, jednostka po ruchu (klatka końcowa).  ✅ ZROBIONE 2026-12-23 FC PASS (r2) -fc rust-port-wip/claude-d1-sceny-4-fc@c4d1b09d5
 6. ZNISZCZENIE-MIASTA-DEKOR — web nie przywraca bryły po zniszczeniu miasta; parytet w rendererze.  ▶ RUNDA 2 razem z poz. 3
 7. CLAY-ROI — złoże gliny niewykrywane samo (SSIM 0.905): przyczyna, analiza jak PASKI-HIGH; decyzja o progu per obiekt → DECISION_REQUIRED.  ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES (r2) -fc rust-port-wip/claude-d1-clay-roi-fc@c9aae11ad
@@ -21,7 +21,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 12. CHMURY-PRESET — chmury w 3 presetach jakości vs web (scena clouds × presety). ↪ PRZEJĘTE 2026-12-23 przez orkiestratora (lokalny R-CLAUDE-R3D-CHMURY-PRESET-20261223, OPUS/low) ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r1, wip 37f267b9a
 13. WYBRZEZE-PIANA — kształt i kolor wybrzeży/płycizn vs web (ROI coast, high). ↪ PRZEJĘTE 2026-12-23 przez orkiestratora (lokalny R-CLAUDE-R3D-WYBRZEZE-PIANA-20261223, OPUS/low) — FC PASS r1, czeka na runde 2 (konflikt list scen) ✅ scena shore na wip
 14. SIATKA-HEKSOW — linie siatki heksów (jeśli web je rysuje w 3D) — parytet lub nie dotyczy.  ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES (nie dotyczy, bez kodu) -fc rust-port-wip/claude-d1-siatka-heksow-fc@37dea5d01
-15. PODSWIETLENIE-ZASIEGU-HIGH — dyski zasięgu/ataku w high vs web. + sprawdzić, czy zasięg kultury i religii jest rysowany w renderer/src/gpu (uwaga D1-14).  ▶ RUNDA 1 2026-12-24 R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261224 (razem z poz. 39)
+15. PODSWIETLENIE-ZASIEGU-HIGH — dyski zasięgu/ataku w high vs web. + sprawdzić, czy zasięg kultury i religii jest rysowany w renderer/src/gpu (uwaga D1-14).  ⏸ FC PASS-WITH-NOTES r1 d05dfe8a 2026-12-24; kontrola po scaleniu z wip przed -fc
 16. JEDNOSTKI-WARIANTY-ERA — modele jednostek zależne od ery/cywilizacji vs web (scena units-era).  ✅ ZROBIONE 2026-12-23 (lokalnie) test K1 + 3 sceny units_era, wip b0fa82d43
 17. MIASTA-ROZMIAR — modele miast wg populacji/ery vs web (scena cities-size).  ↪ PRZEJĘTE przez orkiestratora 2026-12-23 R-CLAUDE-R3D-MIASTA-ROZMIAR-20261223 ✅ scena cities-size na wip
 18. CUDA-MODELE-ROI — wszystkie modele cudów na mapie vs web (scena wonders).  ✅ ZROBIONE 2026-12-23 (lokalnie) 4 sceny cudów web_compare, 19/19 zgodne, wip 83038a7e2
@@ -39,13 +39,13 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 30. SCENA-SZLAKI — [OPUS/low] scena web_compare szlaków (luka 5, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ▶ RUNDA 1 razem z poz. 40
 31. SCENA-GENERAL-PIERSCIEN — [OPUS/low] scena web_compare pierścienia generała (luka 7, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223); obwódka generała powstaje w poz. 28.  ✅ ZROBIONE 2026-12-24 razem z poz. 28
 32. SCENA-BUILD-HIGHLIGHT — [OPUS/low] scena web_compare podświetlenia budowy (luka 8, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).
-33. SCENA-GALERA — [OPUS/low] scena web_compare galery (luka 9, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).
-34. SCENA-SWINIE-OAZA — [OPUS/low] scena web_compare świń i oazy (luki 10–11, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).
-35. SCENA-DROGI-SIEC — [OPUS/low] scena web_compare sieci dróg (luka 13, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).
+33. SCENA-GALERA — [OPUS/low] scena web_compare galery (luka 9, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ▶ RUNDA 1 razem z poz. 4
+34. SCENA-SWINIE-OAZA — [OPUS/low] scena web_compare świń i oazy (luki 10–11, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ▶ RUNDA 1 razem z poz. 4
+35. SCENA-DROGI-SIEC — [OPUS/low] scena web_compare sieci dróg (luka 13, raport R-CLAUDE-R3D-WEB-COMPARE-RAPORT-20261223).  ▶ RUNDA 1 razem z poz. 4
 36. WEB-COMPARE-CLOUDS-LOW-HIGH — [OPUS/low] narzędzia web_compare: run.sh w high z WEB_COMPARE_SCENES=all pada na clouds_low (scena bez MSAA); poprawne pomijanie lub osobna referencja, bez zmiany progów.  ✅ ZROBIONE 2026-12-23 razem z poz. 25
 37. WZGORZE-KRAWEDZ-KADRU — [OPUS/low] w scenie general_ring_far przy lewej krawędzi kadru web rysuje bryłę wzgórza, a port płaski heks: przyczyna i naprawa (znalezisko D1-28).
 38. TABLICZKA-ODBLASK — [OPUS/low] tło, paski i ramka tabliczki jednostki bez słabego odblasku światła, który web ma na tym samym materiale: pomiar i parytet (znalezisko D1-28); zmieni istniejące klatki.
-39. PIERSCIEN-TRASA-KOLEJNOSC — [OPUS/low] na płaskim lądzie pierścień zaznaczenia i trasa rysują się w porcie w odwrotnej kolejności niż w webie (11 px medium, 13 px high; znalezisko D1-8): pozycja sortowania w f64; razem z poz. 15.  ▶ RUNDA 1 razem z poz. 15
+39. PIERSCIEN-TRASA-KOLEJNOSC — [OPUS/low] na płaskim lądzie pierścień zaznaczenia i trasa rysują się w porcie w odwrotnej kolejności niż w webie (11 px medium, 13 px high; znalezisko D1-8): pozycja sortowania w f64; razem z poz. 15.  ⏸ razem z poz. 15
 40. OKNO-NAKLADKI — [OPUS/low] okno map3d ma rysować jak web: szlaki handlowe, zasięg kultury i religii, okolicę miasta z plonami i pola robotników; MapScene ma gotowe grupy, brakuje eksportu do listy okna (znalezisko D1-23, zgoda orkiestratora 2026-12-24). Etykiety jednostek = poz. 27, obozy barbarzyńców czekają na pole w DTO (D3/D6).  ▶ RUNDA 1 2026-12-24 R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224 (razem z poz. 30)
 41. SCENA-BITWA-TEREN — [OPUS/low] scena web_compare planszy bitwy (teren, światło, mgła, tło) z kamerą bitwy weba: porównania obrazu bitwy z webem dotąd nie ma (NIE_ZMIERZONO w BITWA-B). Tylko obraz renderera; okno i panele bitwy prowadzi D2. Parytet z webem, pin 07d2fbd72.
 42. SCENA-BITWA-JEDNOSTKI — [OPUS/low] scena web_compare oddziałów na planszy bitwy: modele, paski, chorągwie, klatka ruchu i klatka ataku, ROI na oddział; po poz. 41 i po D2 poz. 39 (paski do kamery). Parytet z webem, pin 07d2fbd72.
