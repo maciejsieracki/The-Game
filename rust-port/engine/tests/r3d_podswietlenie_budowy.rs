@@ -2,13 +2,15 @@
 //! `GetRenderFrame` bierze zloza i rzeki z `map.features`, jak web z `hex.zloze`, `hex.rzeka` i
 //! `map.riverPaths` (pin `07d2fbd72`, `main.ts:16290-16396`, `map/improvement-build.ts`).
 //!
-//! Wektory: `r3d_podswietlenie_budowy_vectors/web.json`, wynik URUCHOMIONEGO weba (generator obok). Web sam
-//! generuje mape i liczy na swoim prawdziwym terenie; test buduje te sama sesje z seeda i sprawdza, ze teren,
-//! las, zloza, rzeki i sciezki sa identyczne, wiec wejscie nie jest przepisane z portu.
+//! Vectors: `r3d_podswietlenie_budowy_vectors/web.json`, output of the RUNNING web code (generator next to it).
+//! The web generates the map itself and computes on its real terrain; the test builds the same session from the
+//! seed and checks that terrain, forest, deposits, rivers and paths are equal, so the input is not copied from
+//! the port.
 //!
-//! Znana luka (D4-21): glina i konie zapisane w webie w nakladce heksu (`Nakladka.ZlozeGliny`, `.ZlozeKonia`)
-//! nie istnieja w stanie sesji. Test oczekuje wtedy wyniku weba bez tych nakladek (`bezNakladekZloz`), a
-//! [`luka_zloz_w_nakladce_ma_zmierzony_zakres`] sprawdza, co i na ktorych heksach przez to sie rozni.
+//! Known gap (D4-21): clay and horses that the web keeps in the hex overlay (`Nakladka.ZlozeGliny`,
+//! `.ZlozeKonia`) do not exist in the session state. The test then expects the web result without those
+//! overlays (`bezNakladekZloz`), and [`overlay_deposit_gap_has_a_measured_extent`] checks what differs and on
+//! which hexes.
 
 #[path = "../src/bridge.rs"]
 #[allow(dead_code)]
@@ -150,7 +152,7 @@ fn base_state(m: &Value) -> PlayableState {
             culture: 0,
         })
         .collect();
-    // Miasta wstawione wprost, a nie zalozone: las spod nich zdejmuje regula webu (`clearForestUnderCity`).
+    // The cities are inserted, not founded, so the web rule (`clearForestUnderCity`) is applied here.
     for city in &state.cities {
         let tile = state.map.tiles.iter_mut();
         tile.filter(|t| t.position == city.position)
@@ -234,7 +236,7 @@ fn hexes(dto: &BuildHighlightDto) -> Vec<Hex> {
     dto.hexes.iter().map(|h| (h.q, h.r)).collect()
 }
 
-/// Wynik weba na mapie, ktora stan sesji umie zapisac: bez zloz w nakladce, gdy zmieniaja wynik.
+/// Web result on the map the session state can hold: without overlay deposits where they change the result.
 fn expected(case: &Value, key: &str) -> Vec<Hex> {
     let gap = &case["bezNakladekZloz"];
     let has_gap = gap.as_object().expect("obiekt").contains_key(key);
@@ -302,7 +304,7 @@ fn compare(
     }
 }
 
-/// Litera pola `teren` wektorow: teren bazowy, wielka litera = las.
+/// Letter of the vector field `teren`: base terrain, upper case = forest.
 fn terrain_letter(tile: &PlayableTile) -> char {
     let letter = match tile.terrain {
         PlayableTerrain::Grassland => 'l',
@@ -321,9 +323,9 @@ fn terrain_letter(tile: &PlayableTile) -> char {
     }
 }
 
-/// Mapa sesji = mapa weba: teren z lasem, zloza (z `zlozeMinEra`), heksy rzek i sciezki.
+/// Session map = web map: terrain with forest, deposits (with `zlozeMinEra`), river hexes and paths.
 #[test]
-fn mapa_sesji_ma_teren_zloza_i_rzeki_weba() {
+fn session_map_has_the_web_terrain_deposits_and_rivers() {
     for m in list(&vectors()["mapy"]) {
         let state = base_state(m);
         let rows: Vec<&[u8]> = list(&m["teren"])
@@ -401,11 +403,11 @@ fn podswietlenie_rowne_webowi_dla_kazdego_ulepszenia() {
     }
 }
 
-/// Luka D4-21 zmierzona: web na pelnej mapie rozni sie od oczekiwania portu tylko na heksach ze zlozem w
-/// nakladce. Port nie wskazuje tam glinianki (glina) ani stadniny (konie), a wskazuje owce, ktore web wyklucza
-/// (`isOwceBaseTerrain`, `improvement-build.ts:523`). Zaden inny klucz sie nie zmienia.
+/// Gap D4-21 measured: the web on the full map differs from what the port is expected to give only on hexes
+/// with an overlay deposit. There the port does not offer the clay pit (clay) or the stud farm (horses), and it
+/// offers sheep, which the web rules out (`isOwceBaseTerrain`, `improvement-build.ts:523`). No other key changes.
 #[test]
-fn luka_zloz_w_nakladce_ma_zmierzony_zakres() {
+fn overlay_deposit_gap_has_a_measured_extent() {
     let mut keys_with_gap = BTreeSet::new();
     for m in list(&vectors()["mapy"]) {
         let overlays: BTreeMap<Hex, &str> = list(&m["zlozaNakladka"])

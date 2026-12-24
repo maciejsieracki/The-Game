@@ -3959,10 +3959,10 @@ mod tests {
         assert!(set(&new_game).is_empty(), "no city yet");
     }
 
-    /// The engine has no command that razes a city and knows no forest on a
-    /// hill (`Forest` = plains), so both come from its frame edited as a DTO:
-    /// hill and forest of one hex go with the city and do not come back. The
-    /// cursor meets the same solids as the eye.
+    /// The engine has no command that razes a city and clears the forest under
+    /// one, so both come from its frame edited as a DTO: hill and forest of one
+    /// hex go with the city and do not come back. The cursor meets the same
+    /// solids as the eye.
     #[test]
     fn window_keeps_hill_and_forest_hidden_when_the_city_is_gone() {
         let (_, _, mut scene, hex) = city_on_a_hill();

@@ -16,8 +16,8 @@ use civ_engine::domain::map_generator::GeneratedMap;
 use civ_engine::domain::pathfinding::ruch_jednostek::terrain_move_cost;
 use civ_engine::domain::playable::{
     playable_state_projection, MovementPoints, PlayableCity, PlayableError, PlayableGame,
-    PlayableHexImprovement, PlayablePlayer, PlayableState, PlayableTerrain, PlayableTile,
-    PlayableUnit, PlayableUnitKind, StartGameParams,
+    PlayableHexImprovement, PlayableMap, PlayablePlayer, PlayableState, PlayableTerrain,
+    PlayableTile, PlayableUnit, PlayableUnitKind, StartGameParams,
 };
 use civ_engine::domain::playable_map_gen::{
     playable_terrain_of, session_generated_map, SESSION_MAP_GENERATOR_CURRENT,
@@ -517,6 +517,56 @@ fn forest_under_an_existing_city_goes_on_load_and_at_the_turn_boundary() {
     check(loaded.state(), "load");
     game.advance_turn().expect("turn");
     check(game.state(), "turn");
+}
+
+// Web `finalizeHexClearing` (`main.ts:17008`): the end of a clearing sets `hex.nakladka = Nakladka.Brak` and
+// leaves `hex.terenBazowy`. `wyrab` accepts a forest on any terrain (`improvement-build.ts:1203-1208`).
+#[test]
+fn clearing_a_forest_keeps_the_terrain_also_across_a_save() {
+    for terrain in [
+        PlayableTerrain::Grassland,
+        PlayableTerrain::Plains,
+        PlayableTerrain::Hills,
+    ] {
+        let mut state = PlayableGame::new_with_founded_start_city(params("kontynenty", 1))
+            .expect("session")
+            .state()
+            .clone();
+        let start = state.cities[0].position;
+        let at = PositionDto::new(start.x() + 1, start.y());
+        set_tile(&mut state, at.x(), at.y(), terrain, true);
+        let mut expected = state.map.clone();
+        let mut game = PlayableGame::from_state(state);
+        game.set_owner_praca_pool(1, 1_000.0).expect("work pool");
+        game.build_improvement("wyrab", i32::from(at.x()), i32::from(at.y()))
+            .expect("clearing starts");
+        assert_eq!(game.state().map, expected, "{terrain:?} while clearing");
+
+        let text = game.save_json().expect("save");
+        assert!(text.contains("\"turnsLeft\":1"), "clearing in the save");
+        let (mut loaded, _) = PlayableGame::load_json(&text).expect("load");
+        assert_eq!(loaded.state().map, expected, "{terrain:?} loaded");
+
+        set_tile_forest(&mut expected, at, false);
+        for (game, label) in [(&mut game, "played on"), (&mut loaded, "loaded")] {
+            game.advance_turn().expect("turn");
+            let tile = game.state().map.tile(at).expect("tile");
+            assert_eq!((tile.terrain, tile.forest), (terrain, false), "{label}");
+            assert_eq!(
+                game.state().map.tiles,
+                expected.tiles,
+                "{terrain:?} {label}"
+            );
+            let text = game.save_json().expect("save");
+            let (again, _) = PlayableGame::load_json(&text).expect("load");
+            assert_eq!(again.state().map, game.state().map, "{terrain:?} {label}");
+        }
+    }
+}
+
+fn set_tile_forest(map: &mut PlayableMap, at: PositionDto, forest: bool) {
+    let tile = map.tiles.iter_mut().find(|t| t.position == at);
+    tile.expect("tile").forest = forest;
 }
 
 // The four checks below read the terrain through consumers that treat mountains unlike hills.

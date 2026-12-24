@@ -3744,7 +3744,7 @@ impl PlayableGame {
             .tile_index_at(q, r)
             .ok_or_else(|| PlayableError::ImprovementRejected("heks poza mapa".to_owned()))?;
         let position = self.state.map.tiles[tile_index].position;
-        let tile_terrain = self.state.map.tiles[tile_index].terrain;
+        let (terrain, overlay) = build_terrain(&self.state.map.tiles[tile_index]);
         let turn_keys = self.improvement_turn_keys();
         let (build_state, civ_arch) = improvement_build_state(&self.state, &turn_keys)
             .map_err(|error| PlayableError::ImprovementRejected(error.to_string()))?;
@@ -3761,7 +3761,7 @@ impl PlayableGame {
         let is_clearing = get_improvement_meta(key).is_some_and(|meta| meta.typ == "wycinka");
         if is_clearing {
             // Web `applyBuildRequest`, galaz wycinki (`main.ts:16651-16685`): przed technologia i cywilizacja.
-            if tile_terrain != PlayableTerrain::Forest {
+            if overlay != Overlay::Las {
                 return Err(PlayableError::ImprovementRejected(
                     "wycinka wymaga lasu na tym heksie".to_owned(),
                 ));
@@ -3834,9 +3834,8 @@ impl PlayableGame {
             )));
         }
         let prev = self.hex_layers(position);
-        let (teren, overlay) = build_terrain(tile_terrain);
         let impact =
-            compute_improvement_build_impact(key, teren, overlay, &prev).ok_or_else(|| {
+            compute_improvement_build_impact(key, terrain, overlay, &prev).ok_or_else(|| {
                 PlayableError::ImprovementRejected(if overlay == Overlay::Las {
                     get_improvement_forest_block_hint(key)
                 } else {
@@ -3855,8 +3854,9 @@ impl PlayableGame {
             ));
         }
         // Wszystkie bramki przeszly - od tego miejsca mutacja (brak odmowy po czesciowej zmianie).
-        if impact.removes_forest && tile_terrain == PlayableTerrain::Forest {
-            self.set_tile_terrain(tile_index, PlayableTerrain::Plains);
+        // Web `main.ts:16799`: only the overlay goes, the terrain stays.
+        if impact.removes_forest {
+            self.state.map.tiles[tile_index].forest = false;
         }
         let mut next = kept;
         next.push(key.to_owned());
@@ -4023,14 +4023,13 @@ impl PlayableGame {
         }
     }
 
-    /// Web `finalizeHexClearing` (`main.ts:17008-17017`): las znika z heksu, ulepszenia zalezne od lasu
-    /// (`stripImprovementsWhenForestRemoved`) tez. Brak lasu w silniku = `Plains` (jak w budowie z usunieciem lasu).
+    /// Web `finalizeHexClearing` (`main.ts:17008-17017`): the forest goes from the hex, with the
+    /// improvements that need it (`stripImprovementsWhenForestRemoved`). Only the overlay goes
+    /// (`hex.nakladka = Nakladka.Brak`); the terrain under the forest stays.
     fn finalize_hex_clearing(&mut self, q: i32, r: i32) {
         let position = PositionDto::new(q as u16, r as u16);
         if let Some(index) = self.tile_index_at(q, r) {
-            if self.state.map.tiles[index].terrain == PlayableTerrain::Forest {
-                self.set_tile_terrain(index, PlayableTerrain::Plains);
-            }
+            self.state.map.tiles[index].forest = false;
         }
         let layers = self.hex_layers(position);
         let next = strip_improvements_when_forest_removed(&layers);
@@ -4041,10 +4040,8 @@ impl PlayableGame {
     }
 
     /// Web `finalizeCityFounding` (`main.ts:16172-16173`) i `enforceNoForestUnderCities` (`:16199-16200`).
-    /// ZAKRES ZREALIZOWANY: heks z miastem, na ktorym trwa wycinka, konczy ja wczesniej (bez zwrotu Pracy),
-    /// a jego las znika przez `finalize_hex_clearing`. NIE jest realizowany zwykly las pod miastem (web
-    /// `clearForestUnderCity`, `game/city-hex-clear.ts`, R-WEB-CITY-CLEARS-FOREST-Q1, macierz B): kandydat
-    /// na osobna pozycje (raport obrony r3).
+    /// A city on a hex being cleared ends the clearing early, with no Work refund. The forest under every city
+    /// goes in `PlayableMap::clear_forest_under_city` (web `clearForestUnderCity`, `game/city-hex-clear.ts`).
     fn end_clearings_under_cities(&mut self) {
         let under_city: Vec<(String, i32, i32)> = self
             .hex_clearing
@@ -4152,10 +4149,6 @@ impl PlayableGame {
         {
             entry.ulepszenie = Some(ulepszenie.to_owned());
         }
-    }
-
-    fn set_tile_terrain(&mut self, tile_index: usize, terrain: PlayableTerrain) {
-        self.state.map.tiles[tile_index].terrain = terrain;
     }
 }
 
@@ -5060,7 +5053,8 @@ mod clearing_city_tests {
         let index = game
             .tile_index_at(target.0, target.1)
             .expect("indeks heksu");
-        game.state.map.tiles[index].terrain = PlayableTerrain::Forest;
+        game.state.map.tiles[index].terrain = PlayableTerrain::Grassland;
+        game.state.map.tiles[index].forest = true;
         game.set_owner_praca_pool(HUMAN_OWNER_ID.unsigned_abs(), 1_000.0)
             .expect("pula");
         game.build_improvement("wyrab", target.0, target.1)
@@ -5106,7 +5100,11 @@ mod clearing_city_tests {
             pool_after_start,
             "miasto nie moze zwracac Pracy"
         );
-        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
+        let tile = &game.state.map.tiles[index];
+        assert_eq!(
+            (tile.terrain, tile.forest),
+            (PlayableTerrain::Grassland, false)
+        );
         let wood_after: f64 = game
             .state
             .economy
@@ -5155,7 +5153,8 @@ mod clearing_city_tests {
             .position;
         let (cq, cr) = (i32::from(capital.x()), i32::from(capital.y()));
         let index = game.tile_index_at(cq, cr).expect("heks stolicy");
-        game.state.map.tiles[index].terrain = PlayableTerrain::Forest;
+        game.state.map.tiles[index].terrain = PlayableTerrain::Grassland;
+        game.state.map.tiles[index].forest = true;
         game.hex_clearing.push((
             hex_key(cq, cr),
             HexClearingState {
@@ -5186,7 +5185,11 @@ mod clearing_city_tests {
             game.hex_clearing.is_empty(),
             "wycinka po trzech turach nie wygasla"
         );
-        assert_eq!(game.state.map.tiles[index].terrain, PlayableTerrain::Plains);
+        let tile = &game.state.map.tiles[index];
+        assert_eq!(
+            (tile.terrain, tile.forest),
+            (PlayableTerrain::Grassland, false)
+        );
     }
 }
 

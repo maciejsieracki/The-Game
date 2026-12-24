@@ -65,9 +65,9 @@ pub const fn teren_of(terrain: PlayableTerrain) -> TerenBazowy {
 }
 
 /// Heks modelu ruchu dla kafla stanu. Warstwy ulepszen (`map.improvements`, web `hex.ulepszenie` /
-/// `hex.ulepszenia`) przechodza 1:1 - czyta je `applyRoadMovementModifier` (drogi). Rzeki i wioski
-/// stan ma w `map.features`, ale ruch ich jeszcze nie czyta (`rzeka = false`, `wioska = false`;
-/// pozycje D4-8 i D4-9). `ma_wlasciciela = false` (brak wlasciciela heksa w stanie).
+/// `hex.ulepszenia`) przechodza 1:1 - czyta je `applyRoadMovementModifier` (drogi).
+/// The state holds rivers and villages in `map.features`, but movement does not read them yet
+/// (`rzeka = false`, `wioska = false`; topics D4-8 and D4-9). `ma_wlasciciela = false`: the state has no hex owner.
 pub fn ruch_hex_of(state: &PlayableState, tile: &PlayableTile) -> RuchHex {
     let mut hex = RuchHex::new(teren_of(tile.terrain));
     hex.las = tile.forest;

@@ -1066,14 +1066,14 @@ impl<'a> Ctx<'a> {
     /// Web `hexCityScore` (bez rzek, zloz i premii lasu przy niedoborze drewna).
     fn hex_city_score(&self, terrain: PlayableTerrain, q: i32, r: i32, enemy: &[&CCity]) -> f64 {
         let label = match terrain {
-            PlayableTerrain::Grassland => "Łąka",
-            PlayableTerrain::Plains => "Równina",
-            PlayableTerrain::Hills => "Wzgórza",
-            PlayableTerrain::Mountains => "Góry",
-            PlayableTerrain::Desert => "Pustynia",
-            PlayableTerrain::Polar => "Polarny",
-            PlayableTerrain::ShallowWater => "Wybrzeże",
-            PlayableTerrain::Water => "Morze",
+            PlayableTerrain::Grassland => "Łąka", // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Plains => "Równina", // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Hills => "Wzgórza",  // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Mountains => "Góry", // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Desert => "Pustynia", // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Polar => "Polarny",  // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::ShallowWater => "Wybrzeże", // i18n-allow: key of terrain-yields.json
+            PlayableTerrain::Water => "Morze",    // i18n-allow: key of terrain-yields.json
         };
         let yields = parse_terrain_yields().expect("embedded terrain-yields.json must parse");
         let (food, work, trade) = yields
