@@ -99,6 +99,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 46. WYBOR-MIASTO-JEDNOSTKA-PARYTET — [OPUS/low] okno wyboru „miasto czy jednostka” zamyka się na końcu tury tylko wtedy, gdy robi to web, a Spacja z okna 3D przy otwartym wyborze działa jak w webie (z D2-43, uwagi 2 i 3). ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d2-wybor-parytet-fc@b6c86b085
 47. ARMIA-LISTA-ZAMKNIECIE — [OPUS/low] klik w mapę okna 3D zamyka listę armii w oknie main jak w webie (pin 07d2fbd72, gra/src/main.ts:32478 i :7264); samo odświeżenie stanu jej nie zamyka (z D2-30, uwaga 2). ▶ W TOKU 2026-12-24 02:30 UTC R-CLAUDE-R3D-D2-ARMIA-LISTA-ZAMKNIECIE-20261224
 48. MAIN-POZYCJA-PO-DOJSCIU — [OPUS/low] minimapa i panele main pokazują nowe pole jednostki dopiero po dojściu figurki w oknie 3D, jak w webie (z D2-30, uwaga 3).
+49. ZLOZA-UKRYTE-Z-RAMKI — [OPUS/low] po D3-24 r2 na wip, przed D3-30: map_object_rules w gpu3d/scene.rs nie liczy samo ukrytych złóż (zloze_hidden z epoki patrzącego), tylko bierze pole zloze_ukryte z ramki, jak web (z uwag FC D3-8).
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
