@@ -780,6 +780,16 @@ test('B7: the local i18n gate has the same mode, fallback and work-branch candid
 // case) give the same exit code. dev2 is cut from main, which already has a Polish line that the
 // work-branch candidate also has: the fewest-commits base is main, so the line is not counted, as in CI.
 // dev3 is cut from the common root and adds its own Polish line: both runs fail.
+// B7 push: a push lints the net change from the previous tip, so the CI step and the local
+// gate both pass --push, and the step passes it only on a push event (not on a pull request).
+test('B7 push: the CI step passes --push on a push event, and the local gate passes it too', () => {
+  const ci = readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'code-language.yml'), 'utf8');
+  assert.match(ci, /EVENT_NAME: \$\{\{ github\.event_name \}\}/);
+  assert.match(ci, /if \[ "\$EVENT_NAME" = push \]; then PUSH_FLAG=\(--push\); fi/);
+  assert.match(ci, /"\$\{PUSH_FLAG\[@\]\}"/);
+  assert.ok(map.bramki['i18n-kod-en'].polecenia[0].includes('--push'));
+});
+
 test('B7 behaviour: local map command and CI step give the same exit code for a branch cut from main and a new branch', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'bramki-b7-'));
   try {
@@ -815,9 +825,9 @@ test('B7 behaviour: local map command and CI step give the same exit code for a 
     // Local: the map command, run in the repository root with the script path made absolute.
     const mapArgs = map.bramki['i18n-kod-en'].polecenia[0].slice(2);
     const localRun = (cwd) => spawnSync(process.execPath, [script, ...mapArgs], { cwd, encoding: 'utf8' });
-    // CI: the lint step of code-language.yml for a new branch (previous tip all zeros), own branch = pushed branch.
+    // CI: the lint step of code-language.yml for a new branch (previous tip all zeros) on a push, own branch = pushed branch.
     const ciRun = (ownBranch) => spawnSync(process.execPath, [script, '--mode', 'error', '--base', zero,
-      '--fallback-base', 'origin/main', '--base-candidate', candidate, '--own-branch', ownBranch], { cwd: root, encoding: 'utf8' });
+      '--fallback-base', 'origin/main', '--base-candidate', candidate, '--own-branch', ownBranch, '--push'], { cwd: root, encoding: 'utf8' });
 
     const dev2Local = localRun(root);
     const dev2Ci = ciRun('dev2');

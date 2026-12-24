@@ -280,7 +280,7 @@ test('K4 new branch: zero base without --fallback-base fails loudly', () => {
   commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
   const run = lint(repo, ['--base', ZERO_SHA]);
   assert.equal(run.code, 2);
-  assert.match(run.stderr, /all zeros/);
+  assert.match(run.stderr, /same zera/);
 });
 
 test('K4 new branch: zero base with --fallback-base lints only the branch own lines', () => {
@@ -474,12 +474,13 @@ test('dispensation list: an entry without a reason is a configuration error, red
   }, 'entry without a reason');
   const run = lint(repo, ['--base', base]);
   assert.equal(run.code, 2);
-  assert.match(run.stderr, /^error: tools\/i18n\/kod-en-dopuszczenia\.tsv: line 1: .*entry without a reason/m);
+  assert.match(run.stderr, /^error: tools\/i18n\/kod-en-dopuszczenia\.tsv: wiersz 1: .*wpis bez powodu/m);
+  assert.match(run.stderr, /Jak poprawi\u0107: dopisz pow\u00F3d/);
 });
 
 test('dispensation list: a line with the wrong number of fields is a configuration error', () => {
   assert.throws(() => parseExceptionList('tools/a.mjs\tonly two fields\n'), (err) => err instanceof ConfigError
-    && /expected 3 TAB-separated fields/.test(err.message));
+    && /oczekiwano 3 p\u00F3l/.test(err.message));
   const entries = parseExceptionList('# comment\n\ntools/a.mjs\tx = "Zr\u00F3b";\tpowod\n');
   assert.equal(entries.get('tools/a.mjs\u0000x = "Zr\u00F3b";'), 'powod');
 });
@@ -517,7 +518,7 @@ test('B6 infrastructure: a missing base object is a check failure that says it i
   commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
   const run = lint(repo, ['--base', '1234567890abcdef1234567890abcdef12345678']);
   assert.equal(run.code, 2);
-  assert.match(run.stderr, /^error: awaria kontroli, to nie wina kodu: base "1234567890ab.*" is not a commit in this clone/m);
+  assert.match(run.stderr, /^error: awaria kontroli, to nie wina kodu: --base "1234567890ab.*" nie jest commitem w tym klonie/m);
 });
 
 // B5: unaccented Polish words block as well; English words with the same stems do not (next two tests).
@@ -779,7 +780,7 @@ test('K4 shallow clone: base missing from the clone fails loudly', () => {
 
   const run = lint(parent, ['--base', first]);
   assert.equal(run.code, 2);
-  assert.match(run.stderr, /not a commit in this clone/);
+  assert.match(run.stderr, /nie jest commitem w tym klonie/);
   assert.equal(run.stdout, '');
 });
 
@@ -801,7 +802,7 @@ test('K4 shallow clone: disjoint history yields a no-merge-base error, not succe
 
   const run = lint(parent, ['--base', 'refs/remotes/origin/other']);
   assert.equal(run.code, 2);
-  assert.match(run.stderr, /no merge base/);
+  assert.match(run.stderr, /brak wsp\u00F3lnej bazy/);
 });
 
 test('usage errors exit 2: bad mode, unknown argument, missing base, not a repository', () => {
@@ -809,20 +810,20 @@ test('usage errors exit 2: bad mode, unknown argument, missing base, not a repos
   commit(repo, { 'seed.txt': 'x\n' }, 'base');
   const badMode = lint(repo, ['--base', 'HEAD', '--mode', 'loud']);
   assert.equal(badMode.code, 2);
-  assert.match(badMode.stderr, /--mode must be/);
+  assert.match(badMode.stderr, /--mode musi by\u0107/);
 
   const unknown = lint(repo, ['--base', 'HEAD', '--frobnicate']);
   assert.equal(unknown.code, 2);
-  assert.match(unknown.stderr, /unknown argument/);
+  assert.match(unknown.stderr, /nieznany argument/);
 
   const noBase = lint(repo, []);
   assert.equal(noBase.code, 2);
-  assert.match(noBase.stderr, /--base is required/);
+  assert.match(noBase.stderr, /--base jest wymagany/);
 
   const notRepo = tempDir('new-code-en-plain-');
   const plain = lint(notRepo, ['--base', 'HEAD']);
   assert.equal(plain.code, 2);
-  assert.match(plain.stderr, /not a git work tree|not a commit/);
+  assert.match(plain.stderr, /nie jest katalogiem roboczym git|nie jest commitem/);
 });
 
 test('parseUnifiedDiff: header lines are not content, deleted files add nothing', () => {
@@ -1039,13 +1040,13 @@ test('R6-3 errors: a string-length failure becomes a LintError with a readable m
   );
   const mapped = toLintError(tooLong);
   assert.ok(mapped instanceof LintError);
-  assert.match(mapped.message, /too large/);
+  assert.match(mapped.message, /za du\u017Cy/);
 
   const lintError = new LintError('kept as it is');
   assert.equal(toLintError(lintError), lintError);
   const other = toLintError(new TypeError('boom'));
   assert.ok(other instanceof LintError);
-  assert.equal(other.message, 'unexpected failure: boom');
+  assert.equal(other.message, 'nieoczekiwana awaria: boom');
 });
 
 test('R6-3 errors: a failure while preparing the diff exits 2 with one line and no stack trace', () => {
@@ -1058,7 +1059,7 @@ test('R6-3 errors: a failure while preparing the diff exits 2 with one line and 
   });
   assert.equal(run.status, 2);
   assert.equal(run.stdout, '');
-  assert.match(run.stderr, /^error: awaria kontroli, to nie wina kodu: cannot create a temporary directory for the diff/);
+  assert.match(run.stderr, /^error: awaria kontroli, to nie wina kodu: nie mo\u017Cna utworzy\u0107 katalogu tymczasowego/);
   assert.equal(run.stderr.trim().split('\n').length, 1, 'one line only, no stack');
 });
 
@@ -1067,7 +1068,7 @@ test('R6-3 errors: a failure while preparing the diff exits 2 with one line and 
 test('R6-1 pathspec: the lint diff is limited to the scope and its rename partners, written to a file', () => {
   const partner = ':(literal)gra/moved.ts';
   const args = rangeDiffArgs({
-    mergeBase: 'aaa', headSha: 'bbb', diffFile: '/x/range.diff', partnerPathspecs: [partner],
+    from: 'aaa', headSha: 'bbb', diffFile: '/x/range.diff', partnerPathspecs: [partner],
   });
   const sep = args.indexOf('--');
   assert.ok(sep > 0, 'the pathspec follows --');
@@ -1110,7 +1111,144 @@ test('R6-3 buffer: git output over its buffer limit is one readable LintError, n
   assert.throws(
     () => runGit(repo, ['log', '--format=%H %B'], { maxBuffer: 8 }),
     (err) => err instanceof LintError
-      && /^git output exceeded the buffer size/.test(err.message)
+      && /^wyj\u015Bcie git przekroczy\u0142o limit bufora/.test(err.message)
       && !/spawnSync|ENOBUFS/.test(err.message),
   );
+});
+
+// Round 4. Rebase onto a newer default branch: the commits that came in with it are
+// reachable from the fallback base, so they are not counted for the rebased author.
+test('B1 rebase onto a newer default branch: a default branch commit is not counted for the rebased author', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'dev']);
+  const devBefore = commit(repo, { 'tools/dev.mjs': CLEAN_JS }, 'dev clean commit');
+  git(repo, ['checkout', '-q', 'main']);
+  commit(repo, { 'tools/m.mjs': CLEAN_JS + PL_COMMENT }, 'main adds a Polish comment');
+  git(repo, ['checkout', '-q', 'dev']);
+  git(repo, ['rebase', '-q', 'main']);
+
+  // Without the fallback base the default branch commit is an own commit of the rebased head.
+  const unguarded = lintJson(repo, ['--base', devBefore, '--mode', 'error']);
+  assert.equal(unguarded.exitCode, 1);
+  assert.deepEqual(unguarded.hits.map((hit) => hit.file), ['tools/m.mjs']);
+  assert.equal(unguarded.ownCommits, 2);
+
+  // With the fallback base (CI passes the default branch), the same lines are not counted,
+  // in a pull request range and in a push range alike.
+  for (const extra of [[], ['--push']]) {
+    const guarded = lintJson(repo, ['--base', devBefore, '--fallback-base', 'main', '--mode', 'error', ...extra]);
+    assert.equal(guarded.exitCode, 0, `exit code with ${extra.join(' ') || 'the pull request range'}`);
+    assert.equal(guarded.hits.length, 0);
+    assert.equal(guarded.ownCommits, 1);
+    assert.equal(guarded.mergedInSkipped, 1);
+  }
+});
+
+// The fallback base is head itself on a push to the default branch: it is not excluded,
+// so the pushed commits are still linted.
+test('B1 push to the default branch: the fallback base equal to head does not hide its own commits', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'main root');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'push to main with a Polish comment');
+  const json = lintJson(repo, ['--base', base, '--fallback-base', 'main', '--mode', 'error', '--push']);
+  assert.equal(json.exitCode, 1);
+  assert.deepEqual(json.hits.map((hit) => hit.file), ['tools/a.mjs']);
+  assert.equal(json.ownCommits, 1);
+});
+
+test('fallback base that is not a commit is a check failure, not a silent skip', () => {
+  const repo = makeRepo();
+  const base = commit(repo, { 'tools/a.mjs': CLEAN_JS }, 'base');
+  commit(repo, { 'tools/a.mjs': CLEAN_JS + 'export const x = 2;\n' }, 'clean');
+  const run = lint(repo, ['--base', base, '--fallback-base', 'no-such-branch']);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /--fallback-base "no-such-branch" nie jest commitem/);
+});
+
+// Push range: the net change from the previous tip. After a rebase the previous tip
+// already had the Polish line, so the push does not report it again; the pull request
+// range (merge base to head) does.
+test('push after a rebase: a line the previous tip already had is not counted, the pull request range counts it', () => {
+  const repo = makeRepo();
+  commit(repo, { 'tools/z.mjs': CLEAN_JS }, 'main root');
+  git(repo, ['checkout', '-q', '-b', 'dev']);
+  const previous = commit(repo, { 'tools/a.mjs': CLEAN_JS + PL_COMMENT }, 'dev Polish comment, linted at its push');
+  git(repo, ['checkout', '-q', 'main']);
+  commit(repo, { 'tools/m.mjs': CLEAN_JS }, 'main moves on');
+  git(repo, ['checkout', '-q', 'dev']);
+  git(repo, ['rebase', '-q', 'main']);
+  const rebased = git(repo, ['rev-parse', 'HEAD']);
+
+  const push = lintJson(repo, ['--base', previous, '--head', rebased, '--push', '--mode', 'error']);
+  assert.equal(push.exitCode, 0);
+  assert.equal(push.hits.length, 0);
+
+  const pullRequest = lintJson(repo, ['--base', previous, '--head', rebased, '--mode', 'error']);
+  assert.equal(pullRequest.exitCode, 1);
+  assert.deepEqual(pullRequest.hits.map((hit) => hit.file), ['tools/a.mjs']);
+});
+
+// B5: a star at the start of a line is a comment only before a space, a slash or the end
+// of the line (a block comment line or its closer); a double dash only before a space.
+test('comment lines: a star or a double dash followed by a word is code; a block comment line or its closer is a comment', () => {
+  const ts = 'src-tauri/src/a.ts';
+  const code = judgeAddedLine(ts, '  *brak = 3;');
+  assert.equal(code.kind, 'code');
+  assert.equal(code.severity, 'warn');
+  assert.equal(hitKind(ts, '  *brak = 3;'), 'code');
+
+  const star = judgeAddedLine(ts, '  * brak danych');
+  assert.equal(star.kind, 'comment');
+  assert.equal(star.severity, 'block');
+
+  const closer = judgeAddedLine(ts, ' */ brak danych');
+  assert.equal(closer.kind, 'comment');
+  assert.equal(closer.severity, 'block');
+
+  assert.equal(judgeAddedLine('tools/a.sql', '-- brak danych').kind, 'comment');
+  assert.equal(judgeAddedLine('tools/a.sql', '--brak danych').kind, 'code');
+});
+
+// B2: in a JavaScript or TypeScript line a slash after an operator starts a regular
+// expression literal, so a quote inside it does not open a string that hides the comment.
+test('trailing comment: a quote inside a regular expression literal does not hide the comment; a division is not a literal', () => {
+  assert.deepEqual(splitTrailingComment("const re = /'/; // brak danych", 'tools/a.mjs'), {
+    code: "const re = /'/; ", comment: '// brak danych',
+  });
+  const verdict = judgeAddedLine('tools/a.mjs', "const re = /'/; // brak danych");
+  assert.equal(verdict.kind, 'comment');
+  assert.equal(verdict.severity, 'block');
+
+  assert.equal(splitTrailingComment('const x = a / b; // see', 'tools/a.mjs').comment, '// see');
+  assert.equal(splitTrailingComment('const r = /[/]\\//; // brak', 'tools/a.mjs').comment, '// brak');
+  assert.equal(splitTrailingComment('const r = /\\//; // brak', 'tools/a.mjs').code, 'const r = /\\//; ');
+});
+
+// B2: a Polish name in the body of a test is data the test uses, so it is a literal (a
+// reason can dispense it); a Polish title is the test name, which never is.
+test('test lines: a Polish literal in the body is a dispensable literal; a Polish title is a test name that blocks', () => {
+  const file = 'tools/i18n/x.test.mjs';
+  const body = "it('ok', () => f('W\u0142\u00F3cznik'));";
+  assert.equal(hitKind(file, body), 'literal');
+  const verdict = judgeAddedLine(file, body);
+  assert.equal(verdict.kind, 'literal');
+  assert.equal(verdict.severity, 'block');
+
+  const titled = "it('W\u0142\u00F3cznik', () => f(1));";
+  assert.equal(hitKind(file, titled), 'test-name');
+  assert.equal(judgeAddedLine(file, titled).severity, 'block');
+
+  const repo = makeRepo();
+  const base = commit(repo, { [file]: CLEAN_JS }, 'base');
+  commit(repo, { [file]: CLEAN_JS + body + '\n' }, 'unit name in a test body');
+  const hit = lint(repo, ['--base', base, '--mode', 'error']);
+  assert.equal(hit.code, 1);
+  assert.match(hit.stdout, /litera\u0142 w kodzie/);
+
+  const reasoned = makeRepo();
+  const reasonedBase = commit(reasoned, { [file]: CLEAN_JS }, 'base');
+  commit(reasoned, { [file]: CLEAN_JS + body + ' // i18n-allow: nazwa z danych gry\n' }, 'unit name with a reason');
+  const allowed = lint(reasoned, ['--base', reasonedBase, '--mode', 'error']);
+  assert.equal(allowed.code, 0, allowed.stdout + allowed.stderr);
 });

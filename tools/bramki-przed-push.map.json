@@ -18,7 +18,7 @@
       "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; sprawdza linie wlasnych commitow do HEAD, bez scalonych galezi)",
       "szybka": true,
       "katalog": ".",
-      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*"]]
+      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--push"]]
     },
     "i18n-kod-en-testy": {
       "opis": "Testy skryptu sprawdzajacego nowy kod po angielsku",

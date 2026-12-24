@@ -64,10 +64,16 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           OWN_BRANCH: ${{ github.head_ref || github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          # A push lints the net change from the previous tip (--push); a pull request
+          # lints from the merge base (see the header of the script).
+          PUSH_FLAG=()
+          if [ "$EVENT_NAME" = push ]; then PUSH_FLAG=(--push); fi
           node tools/i18n/check-new-code-en.mjs \
             --mode error \
             --base "$BASE_SHA" \
             --fallback-base "origin/$DEFAULT_BRANCH" \
             --base-candidate 'refs/remotes/origin/rust-port-wip/civ3-*' \
-            --own-branch "$OWN_BRANCH"
+            --own-branch "$OWN_BRANCH" \
+            "${PUSH_FLAG[@]}"

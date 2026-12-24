@@ -5,23 +5,37 @@
 // adds: code, comments, test names and string literals alike. Existing code is
 // never reported.
 //
-// Which lines count ("own commits"): the net diff of the range (merge-base of
-// base and head, to head) is the content the range adds. Each added line is then
-// attributed with git blame to the commit that introduced it at head, and it
-// counts only when that commit is an own commit: a non-merge commit on the
-// first-parent path of head that is reachable from neither base nor a
-// --base-candidate branch (other than --own-branch). A line brought in by a merge
-// or by a candidate branch belongs to the branch it was written on, and was
-// linted when that branch was pushed, so it is not counted for the merging
-// author. Known gap: lines a person writes by hand while resolving a merge
-// conflict belong to a merge commit, which is not checked.
+// Which lines count ("own commits"): the net diff of the range (see "Two ranges"
+// below) is the content the range adds. Each added line is then attributed with
+// git blame to the commit that introduced it at head, and it counts only when
+// that commit is an own commit: a non-merge commit on the first-parent path of
+// head that is reachable from neither base, nor a --base-candidate branch (other
+// than --own-branch), nor the fallback base. A line brought in by a merge or by a
+// candidate branch belongs to the branch it was written on, and was linted when
+// that branch was pushed, so it is not counted for the merging author. Known gap:
+// lines a person writes by hand while resolving a merge conflict belong to a
+// merge commit, which is not checked.
+//
+// The fallback base (the default branch) is excluded too: after a rebase onto a
+// newer default branch, the commits that came in with it are reachable from it.
+// Its tip is never excluded when it is head itself (a push to the default branch).
 //
 // A line removed and added again in the range (same text) is a moved line and
 // is not a hit, as before.
 //
+// Two ranges of lines:
+//   - pull request (default): merge-base(base, head)..head, what the pull request
+//     shows;
+//   - push (--push): base..head, the net change from the previous tip of the
+//     branch. After a rebase the previous tip and the rebased tip share a merge
+//     base older than the rebased lines, so the merge-base range would report the
+//     lines the previous tip already had (linted at its push); the net range does
+//     not. A new branch (zero base) has no previous tip, so it keeps the merge base:
+//     the fork point is where its own lines start.
+//
 // Usage:
 //   node tools/i18n/check-new-code-en.mjs --base <rev> [--head <rev>]
-//        [--mode error|warn] [--fallback-base <rev>]
+//        [--mode error|warn] [--fallback-base <rev>] [--push]
 //        [--base-candidate <ref-pattern>]... [--own-branch <name>]
 //        [--repo <dir>] [--json]
 //
@@ -242,7 +256,10 @@ function proseScopeOf(text, kind) {
   const title = TEST_TITLE.exec(text);
   return title ? { text: title[2], offset: title.index + title[0].length - 1 - title[2].length } : null;
 }
-const COMMENT_LINE = /^\s*(\/\/|#(?!\[)|\/\*|\*|--|<!--)/;
+// A line that starts a comment. A continuation line of a block comment starts with
+// `*` followed by a space, a slash or the end of the line (` * text`, ` */`), and an
+// SQL or Lua comment with `--` and a space. `*brak = 3;` and `---` are code.
+const COMMENT_LINE = /^\s*(\/\/|#(?!\[)|\/\*|\*(?=[\s/]|$)|--(?=\s|$)|<!--)/;
 const TEST_FILE = /(\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)tests?\/|_test\.rs$)/;
 const TEST_NAME = /\b(?:test|it|describe)\s*\(\s*["'`]|\bfn\s+\w/;
 const STRING_LITERAL = /(["'`])(?:\\.|(?!\1).)*\1/g;
@@ -465,14 +482,14 @@ export function toLintError(err) {
   }
   if (err && err.code === 'ERR_STRING_TOO_LONG') {
     return new LintError(
-      'the diff is too large to process in one piece; narrow the range (for example a closer --base) and retry',
+      'diff jest za du\u017Cy, by przetworzy\u0107 go za jednym razem; zaw\u0119\u017A zakres (np. bli\u017Csze --base) i pon\u00F3w',
     );
   }
   if (isBufferError(err)) {
-    return new LintError('git output exceeded the buffer size; narrow the range and retry');
+    return new LintError('wyj\u015Bcie git przekroczy\u0142o limit bufora; zaw\u0119\u017A zakres i pon\u00F3w');
   }
   const detail = err && err.message ? err.message : String(err);
-  return new LintError(`unexpected failure: ${detail}`);
+  return new LintError(`nieoczekiwana awaria: ${detail}`);
 }
 
 // Runs git and returns its status and output. An output over maxBuffer is the
@@ -486,7 +503,7 @@ export function git(repo, args, { maxBuffer = GIT_OUTPUT_LIMIT_BYTES } = {}) {
     if (isBufferError(result.error)) {
       throw toLintError(result.error);
     }
-    throw new LintError(`cannot run git ${args[0]}: ${result.error.message}`);
+    throw new LintError(`nie mo\u017Cna uruchomi\u0107 git ${args[0]}: ${result.error.message}`);
   }
   return {
     status: result.status,
@@ -497,13 +514,13 @@ export function git(repo, args, { maxBuffer = GIT_OUTPUT_LIMIT_BYTES } = {}) {
 
 function resolveCommit(repo, rev, label) {
   if (rev.startsWith('-')) {
-    throw new UsageError(`${label} "${rev}" looks like an option, not a revision`);
+    throw new UsageError(`${label} "${rev}" wygl\u0105da na opcj\u0119, a nie na rewizj\u0119`);
   }
   const result = git(repo, ['rev-parse', '--verify', '--quiet', `${rev}^{commit}`]);
   if (result.status !== 0) {
     throw new LintError(
-      `${label} "${rev}" is not a commit in this clone; in a shallow clone fetch it first ` +
-        '(git fetch --deepen=N, or git fetch origin <rev>), or the object was removed by a force-push',
+      `${label} "${rev}" nie jest commitem w tym klonie; w p\u0142ytkim klonie pobierz go najpierw ` +
+        '(git fetch --deepen=N albo git fetch origin <rewizja>); mo\u017Cliwe te\u017C, \u017Ce obiekt usuni\u0119to przy force-push',
     );
   }
   return result.stdout.trim();
@@ -529,11 +546,11 @@ function listCandidateRefs(repo, patterns) {
   const refs = new Set();
   for (const pattern of patterns) {
     if (pattern.startsWith('-')) {
-      throw new UsageError(`base candidate "${pattern}" looks like an option, not a ref pattern`);
+      throw new UsageError(`kandydat bazy "${pattern}" wygl\u0105da na opcj\u0119, a nie na wzorzec referencji`);
     }
     const listed = git(repo, ['for-each-ref', '--format=%(refname)', pattern]);
     if (listed.status !== 0) {
-      throw new LintError(`cannot list base candidates matching "${pattern}": ${listed.stderr}`);
+      throw new LintError(`nie mo\u017Cna wylistowa\u0107 kandydat\u00F3w bazy pasuj\u0105cych do "${pattern}": ${listed.stderr}`);
     }
     for (const ref of listed.stdout.split('\n')) {
       if (ref) {
@@ -550,7 +567,7 @@ function listCandidateRefs(repo, patterns) {
 // fallback is first. Without a usable option the fallback is chosen, and the
 // merge-base check later reports any unrelated history.
 function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns, ownBranch }) {
-  const fallbackSha = resolveCommit(repo, fallbackBase, 'fallback base');
+  const fallbackSha = resolveCommit(repo, fallbackBase, '--fallback-base');
   const ownName = ownBranch ? branchName(ownBranch) : null;
   const options = [{ kind: 'fallback base', label: fallbackBase, sha: fallbackSha }];
   for (const ref of listCandidateRefs(repo, candidatePatterns)) {
@@ -577,7 +594,7 @@ function chooseZeroBase({ repo, headSha, fallbackBase, candidatePatterns, ownBra
     const base = mergeBase.stdout.trim();
     const count = git(repo, ['rev-list', '--count', `${base}..${headSha}`]);
     if (count.status !== 0) {
-      throw new LintError(`cannot count commits in ${base.slice(0, 12)}..${headSha.slice(0, 12)}: ${count.stderr}`);
+      throw new LintError(`nie mo\u017Cna policzy\u0107 commit\u00F3w w ${base.slice(0, 12)}..${headSha.slice(0, 12)}: ${count.stderr}`);
     }
     measured.push({ ...option, count: Number(count.stdout.trim()) });
   }
@@ -626,7 +643,7 @@ function ownCommits(repo, headSha, baseSha, excluded, { merges = false } = {}) {
     headSha, '--not', baseSha, ...excluded,
   ]);
   if (listed.status !== 0) {
-    throw new LintError(`cannot list the commits of ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)}: ${listed.stderr}`);
+    throw new LintError(`nie mo\u017Cna wylistowa\u0107 commit\u00F3w ${baseSha.slice(0, 12)}..${headSha.slice(0, 12)}: ${listed.stderr}`);
   }
   if (merges) {
     return Number(listed.stdout.trim());
@@ -664,13 +681,14 @@ function renamePartnersFromNameStatus(stdout) {
   return partners;
 }
 
-// Rename partners of a diff between two revisions (kept for diff callers).
-export function renamePartnerPathspecs(repo, mergeBase, headSha, renameLimit = RENAME_LIMIT) {
+// Rename partners of a diff between two revisions (kept for diff callers). `from` is
+// the merge base for a pull request and the previous tip for a push.
+export function renamePartnerPathspecs(repo, from, headSha, renameLimit = RENAME_LIMIT) {
   const listed = git(repo, [
-    'diff', '-M', `-l${renameLimit}`, '--name-status', '-z', '--no-color', mergeBase, headSha,
+    'diff', '-M', `-l${renameLimit}`, '--name-status', '-z', '--no-color', from, headSha,
   ]);
   if (listed.status !== 0) {
-    throw new LintError(`git diff --name-status failed: ${listed.stderr}`);
+    throw new LintError(`git diff --name-status nie powi\u00F3d\u0142 si\u0119: ${listed.stderr}`);
   }
   return {
     pathspecs: [...renamePartnersFromNameStatus(listed.stdout)].map((filePath) => `:(literal)${filePath}`),
@@ -683,7 +701,7 @@ export function renamePartnerPathspecs(repo, mergeBase, headSha, renameLimit = R
 export function blameLines(repo, headSha, file) {
   const shown = git(repo, ['blame', '--porcelain', headSha, '--', file]);
   if (shown.status !== 0) {
-    throw new LintError(`cannot attribute the lines of ${file} at head: ${shown.stderr}`);
+    throw new LintError(`nie mo\u017Cna przypisa\u0107 linii pliku ${file} do commit\u00F3w na czubku: ${shown.stderr}`);
   }
   const owner = new Map();
   for (const row of shown.stdout.split('\n')) {
@@ -698,12 +716,13 @@ export function blameLines(repo, headSha, file) {
 // Arguments of the git diff that feeds the lint. After `--` comes the pathspec:
 // the lint scope (SCOPE_PATHSPECS, always) plus the rename partners. The output
 // goes to a file, never to memory.
+// `from` is the merge base for a pull request and the previous tip for a push.
 export function rangeDiffArgs({
-  mergeBase, headSha, diffFile, partnerPathspecs = [], renameLimit = RENAME_LIMIT,
+  from, headSha, diffFile, partnerPathspecs = [], renameLimit = RENAME_LIMIT,
 }) {
   return [
     'diff', '-M', `-l${renameLimit}`, '--unified=0', '--no-color', '--no-ext-diff',
-    `--output=${diffFile}`, mergeBase, headSha, '--', ...SCOPE_PATHSPECS, ...partnerPathspecs,
+    `--output=${diffFile}`, from, headSha, '--', ...SCOPE_PATHSPECS, ...partnerPathspecs,
   ];
 }
 
@@ -711,7 +730,7 @@ function makeWorkDir() {
   try {
     return fs.mkdtempSync(path.join(os.tmpdir(), 'new-code-en-'));
   } catch (err) {
-    throw new LintError(`cannot create a temporary directory for the diff in ${os.tmpdir()}: ${err.message}`);
+    throw new LintError(`nie mo\u017Cna utworzy\u0107 katalogu tymczasowego dla diffa w ${os.tmpdir()}: ${err.message}`);
   }
 }
 
@@ -723,17 +742,17 @@ export function parseExceptionList(text) {
     if (!line.trim() || line.trimStart().startsWith('#')) {
       return;
     }
-    const where = `line ${index + 1}`;
+    const where = `wiersz ${index + 1}`;
     const fields = line.split('\t');
     if (fields.length !== 3) {
-      throw new ConfigError(`${where}: expected 3 TAB-separated fields (path, exact line text, reason), found ${fields.length}`);
+      throw new ConfigError(`${where}: oczekiwano 3 p\u00F3l oddzielonych TAB (\u015Bcie\u017Cka, dok\u0142adny tekst linii, pow\u00F3d), znaleziono ${fields.length}. Jak poprawi\u0107: wpis ma wygl\u0105da\u0107 tak: \u015Bcie\u017Cka<TAB>dok\u0142adny tekst linii<TAB>pow\u00F3d`);
     }
     const [file, text, reason] = fields.map((field) => field.trim());
     if (!file || !text) {
-      throw new ConfigError(`${where}: path and exact line text are required`);
+      throw new ConfigError(`${where}: brak \u015Bcie\u017Cki albo dok\u0142adnego tekstu linii. Jak poprawi\u0107: uzupe\u0142nij oba pola`);
     }
     if (!reason) {
-      throw new ConfigError(`${where}: ${file}: entry without a reason; every dispensation needs a reason`);
+      throw new ConfigError(`${where}: ${file}: wpis bez powodu; ka\u017Cde dopuszczenie wymaga powodu w trzecim polu (po drugim TAB). Jak poprawi\u0107: dopisz pow\u00F3d po drugim TAB, np. pow\u00F3d: litera\u0142 nazwy jednostki z danych gry`);
     }
     entries.set(`${file}\u0000${text}`, reason);
   });
@@ -751,16 +770,21 @@ function loadExceptionList(repo, headSha) {
 // Hit kind: comment, test name, message for a person (a string literal with a
 // message-like context), literal (a string literal), or code. The kind of a line
 // with a trailing comment is the kind of its code part (judgeAddedLine judges the
-// comment apart). A fn line with a Polish literal is a literal, not a test name: its
-// identifier is no test title, and the literal is the data it returns (a unit name).
-const TITLE_CALL = /\b(?:test|it|describe)\s*\(/;
+// comment apart). A test line is a test name only when no Polish literal is in it,
+// or when the Polish text is the title (the first string of test(, it( or
+// describe(). A Polish literal in the body of a test (a unit name the test uses)
+// is a literal, so its line can be dispensed with a reason. A fn line with a Polish
+// literal is a literal too: its identifier is no test title, and the literal is the
+// data it returns.
 export function hitKind(file, text) {
   if (COMMENT_LINE.test(text)) {
     return 'comment';
   }
   const literals = text.match(STRING_LITERAL) ?? [];
   const polishLiteral = literals.some(isPolish);
-  if (TEST_FILE.test(file) && TEST_NAME.test(text) && !(polishLiteral && !TITLE_CALL.test(text))) {
+  const title = TEST_TITLE.exec(text);
+  const titlePolish = title !== null && isPolish(title[2]);
+  if (TEST_FILE.test(file) && TEST_NAME.test(text) && (!polishLiteral || titlePolish)) {
     return 'test-name';
   }
   if (polishLiteral) {
@@ -775,16 +799,49 @@ const SINGLE_QUOTE_STRING = /\.(?:m?jsx?|tsx?|sh|yml)$/;
 const SHELL_LIKE = /\.(?:sh|yml)$/;
 const CHAR_LITERAL = /'(?:\\[^']*|[^'\\])'/y;
 
+// The end index of a regular expression literal that starts at text[start] (a `/`),
+// or -1 when the slash is a division or the literal does not close on this line.
+// A slash starts a literal after an operator or an opening bracket, or at the start
+// of the line; `//` and `/*` are comments and never a literal. A class `[...]` may
+// hold a slash. `return /x/` is not recognized (it reads as a division): a known
+// limit, the quote of such a literal can still be read as a string start.
+function regexLiteralEnd(text, start) {
+  const before = text.slice(0, start).trimEnd();
+  const prev = before.slice(-1);
+  if (text[start + 1] === '/' || text[start + 1] === '*' || (prev !== '' && !REGEX_PREFIX.test(prev))) {
+    return -1;
+  }
+  let inClass = false;
+  for (let j = start + 1; j < text.length; j += 1) {
+    const ch = text[j];
+    if (ch === '\\') {
+      j += 1;
+    } else if (inClass) {
+      inClass = ch !== ']';
+    } else if (ch === '[') {
+      inClass = true;
+    } else if (ch === '/') {
+      return j;
+    }
+  }
+  return -1;
+}
+// The characters after which a slash starts a regular expression literal.
+const REGEX_PREFIX = /[(,=:[!&|?{};+\-*%<>~^]/;
+const JS_LIKE = /\.(?:m?jsx?|tsx?)$/;
+
 // Splits a line into its code and its trailing comment: `//` or `/*` after code in
 // code files, `#` after a space in shell and YAML files. A marker inside a string
-// literal is not a comment. A whole-line comment is all comment. The comment keeps
-// its marker, so comment.length is the length of the line's suffix.
+// literal or a regular expression literal (JavaScript and TypeScript) is not a
+// comment. A whole-line comment is all comment. The comment keeps its marker, so
+// comment.length is the length of the line's suffix.
 export function splitTrailingComment(text, file = '') {
   if (COMMENT_LINE.test(text)) {
     return { code: '', comment: text };
   }
   const shell = SHELL_LIKE.test(file);
   const singleIsString = SINGLE_QUOTE_STRING.test(file);
+  const jsLike = JS_LIKE.test(file);
   let quote = null;
   for (let i = 0; i < text.length; i += 1) {
     const ch = text[i];
@@ -801,6 +858,8 @@ export function splitTrailingComment(text, file = '') {
       if (CHAR_LITERAL.test(text)) {
         i = CHAR_LITERAL.lastIndex - 1;
       }
+    } else if (jsLike && ch === '/' && regexLiteralEnd(text, i) !== -1) {
+      i = regexLiteralEnd(text, i);
     } else if (shell
       ? ch === '#' && /\s/.test(text[i - 1] ?? '')
       : ch === '/' && (text[i + 1] === '/' || text[i + 1] === '*')) {
@@ -848,25 +907,25 @@ export function judgeAddedLine(file, text) {
 
 // Lints the own lines of base..head (see the header).
 export function lintRange({
-  repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], ownBranch,
+  repo = process.cwd(), base, head = 'HEAD', fallbackBase, baseCandidates = [], ownBranch, push = false,
 } = {}) {
   if (!base) {
-    throw new UsageError('--base is required (or LANG_LINT_BASE)');
+    throw new UsageError('--base jest wymagany (albo LANG_LINT_BASE); podaj rewizj\u0119 bazy, np. --base <sha>');
   }
   const repoCheck = git(repo, ['rev-parse', '--is-inside-work-tree']);
   if (repoCheck.status !== 0) {
-    throw new UsageError(`not a git work tree: ${repo}`);
+    throw new UsageError(`nie jest katalogiem roboczym git: ${repo}; uruchom polecenie w repozytorium albo podaj --repo <katalog>`);
   }
 
   const notes = [];
   const zeroBase = ZERO_REV.test(base);
   if (zeroBase && !fallbackBase) {
     throw new UsageError(
-      'base is all zeros (new branch or first push) and no --fallback-base was given, ' +
-        'so there is nothing to diff against',
+      'baza to same zera (nowa ga\u0142\u0105\u017A albo pierwszy push), a nie podano --fallback-base, wi\u0119c nie ma z czym por\u00F3wna\u0107. ' +
+        'Jak poprawi\u0107: podaj --fallback-base <domy\u015Blna ga\u0142\u0105\u017A>',
     );
   }
-  const headSha = resolveCommit(repo, head, 'head');
+  const headSha = resolveCommit(repo, head, '--head');
   let baseSha;
   if (zeroBase) {
     const choice = chooseZeroBase({
@@ -875,16 +934,16 @@ export function lintRange({
     notes.push(...choice.notes);
     baseSha = choice.sha;
   } else {
-    baseSha = resolveCommit(repo, base, 'base');
+    baseSha = resolveCommit(repo, base, '--base');
   }
 
   const mergeBaseResult = git(repo, ['merge-base', baseSha, headSha]);
   const mergeBase = mergeBaseResult.stdout.trim();
   if (mergeBaseResult.status !== 0 || !mergeBase) {
     throw new LintError(
-      `no merge base between ${baseSha.slice(0, 12)} and ${headSha.slice(0, 12)}: ` +
-        'history may be too shallow (git fetch --deepen=N or --unshallow), ' +
-        'or the histories are unrelated',
+      `brak wsp\u00F3lnej bazy mi\u0119dzy ${baseSha.slice(0, 12)} a ${headSha.slice(0, 12)}: ` +
+        'historia mo\u017Ce by\u0107 zbyt p\u0142ytka (git fetch --deepen=N albo --unshallow) ' +
+        'albo historie s\u0105 niezwi\u0105zane',
     );
   }
   if (mergeBase === headSha && baseSha !== headSha) {
@@ -893,6 +952,11 @@ export function lintRange({
         'empty range, no lines are linted (history was rewound, or base and head are swapped)',
     );
   }
+  // The net diff of the range: a push takes it from the previous tip (base), a pull
+  // request from the merge base (see the header). A new branch has no previous tip: its
+  // zero base is only the closest candidate, so its lines are taken from the merge base,
+  // the fork point, as a pull request would take them.
+  const diffFrom = push && !zeroBase ? baseSha : mergeBase;
 
   const excluded = candidateExclusions({
     repo, headSha, candidatePatterns: baseCandidates, ownBranch,
@@ -903,8 +967,20 @@ export function lintRange({
         'they belong to that branch and were linted there',
     );
   }
-  const commits = ownCommits(repo, headSha, baseSha, excluded);
-  const mergesSkipped = ownCommits(repo, headSha, baseSha, excluded, { merges: true });
+  // The fallback base tip (the default branch) is excluded too: after a rebase onto a
+  // newer default branch, the commits that came in with it are reachable from it, and
+  // they were linted on the default branch. Never excluded when it is head itself.
+  const fallbackSha = fallbackBase ? resolveCommit(repo, fallbackBase, '--fallback-base') : null;
+  const fallbackExcluded = fallbackSha !== null && fallbackSha !== headSha ? [fallbackSha] : [];
+  if (fallbackExcluded.length > 0) {
+    notes.push(
+      `commits reachable from the fallback base ${fallbackBase} are not counted; ` +
+        'they belong to the default branch and were linted there',
+    );
+  }
+  const excludedAll = [...excluded, ...fallbackExcluded];
+  const commits = ownCommits(repo, headSha, baseSha, excludedAll);
+  const mergesSkipped = ownCommits(repo, headSha, baseSha, excludedAll, { merges: true });
   if (mergesSkipped > 0) {
     notes.push(
       `${mergesSkipped} merge commit(s) on the first-parent path are not linted: ` +
@@ -917,6 +993,7 @@ export function lintRange({
     base: baseSha,
     head: headSha,
     mergeBase,
+    diffFrom,
     notes,
     ownCommits: commits.length,
     mergesSkipped,
@@ -938,9 +1015,9 @@ export function lintRange({
   const workDir = makeWorkDir();
   try {
     const diffFile = path.join(workDir, 'range.diff');
-    // The net diff of the range: the content this range adds to mergeBase. It is
+    // The net diff of the range: the content this range adds to diffFrom. It is
     // limited to the lint scope (plus rename partners) and written to a file.
-    const partners = renamePartnerPathspecs(repo, mergeBase, headSha);
+    const partners = renamePartnerPathspecs(repo, diffFrom, headSha);
     if (partners.incomplete) {
       notes.push(
         `rename detection stopped at ${RENAME_LIMIT} files (git -l); a file moved across the ` +
@@ -948,10 +1025,10 @@ export function lintRange({
       );
     }
     const diff = git(repo, rangeDiffArgs({
-      mergeBase, headSha, diffFile, partnerPathspecs: partners.pathspecs,
+      from: diffFrom, headSha, diffFile, partnerPathspecs: partners.pathspecs,
     }));
     if (diff.status !== 0) {
-      throw new LintError(`git diff failed: ${diff.stderr}`);
+      throw new LintError(`git diff nie powi\u00F3d\u0142 si\u0119: ${diff.stderr}`);
     }
 
     // Pass 1: lines removed from in-scope files, counted by their text. Only
@@ -1043,7 +1120,7 @@ export function lintRange({
       }
       const commit = owners.get(entry.file).get(entry.line);
       if (commit === undefined) {
-        throw new LintError(`cannot attribute line ${entry.line} of ${entry.file} at head`);
+        throw new LintError(`nie mo\u017Cna przypisa\u0107 linii ${entry.line} pliku ${entry.file} do commitu na czubku`);
       }
       if (!ownSet.has(commit)) {
         result.mergedInSkipped += 1;
@@ -1086,6 +1163,7 @@ export function parseArgs(argv, env = {}) {
     baseCandidates: [],
     repo: process.cwd(),
     json: false,
+    push: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -1093,13 +1171,17 @@ export function parseArgs(argv, env = {}) {
       opts.json = true;
       continue;
     }
+    if (arg === '--push') {
+      opts.push = true;
+      continue;
+    }
     const key = VALUE_OPTIONS.get(arg);
     if (!key) {
-      throw new UsageError(`unknown argument: ${arg}`);
+      throw new UsageError(`nieznany argument: ${arg}`);
     }
     const value = argv[i + 1];
     if (value === undefined || value.startsWith('--')) {
-      throw new UsageError(`${arg} needs a value`);
+      throw new UsageError(`${arg} wymaga warto\u015Bci`);
     }
     if (key === 'baseCandidates') {
       opts.baseCandidates.push(value);
@@ -1109,7 +1191,7 @@ export function parseArgs(argv, env = {}) {
     i += 1;
   }
   if (opts.mode !== 'warn' && opts.mode !== 'error') {
-    throw new UsageError(`--mode must be "warn" or "error", got "${opts.mode}"`);
+    throw new UsageError(`--mode musi by\u0107 "warn" albo "error", podano "${opts.mode}"`);
   }
   return opts;
 }
