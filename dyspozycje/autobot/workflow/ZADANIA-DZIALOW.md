@@ -130,6 +130,7 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 64. BITWA-STRZALKI-PRZEWIJANIE-MAIN — [OPUS/low] w bitwie klawisze kamery nie przewijają panelu main, który ma fokus, jak web (pin 07d2fbd72, gra/src/battle/battleScene.ts:10812-10829, preventDefault w _setPanKey poza polami tekstowymi); dziś controller/cameraKeys.ts i main.ts tego nie blokują (z D2-60). ▶ w toku (razem z 63)
 65. BITWA-ESC-PANEL-MIASTA — [OPUS/low] po poz. 63+64: Escape wciśnięty w oknie 3D podczas bitwy zamyka panel miasta jak web (pin 07d2fbd72, gra/src/ui/cityUxFrame.ts:271); dziś zatrzymuje go strażnik bitwy w gpu3d/window_keys.rs (z D2-40). ⏸ W KOLEJCE
 66. PANEL-MIASTA-DVORAK-MAP3D — [OPUS/low] razem z poz. 65: na układzie Dvorak, przy fokusie w oknie 3D i otwartym panelu miasta, klawisze panelu będące też klawiszami kamery lub tempa zmieniają miasto jak web (pin 07d2fbd72, gra/src/ui/cityUxFrame.ts:119-152); wymaga kopii dla main w public/map3d/input.js (z D2-40). ⏸ W KOLEJCE
+67. LISTA-MIAST-PRZYCISK — [HAIKU/high] po bieżących: przycisk „Miasta” na pasku mapy otwiera listę miast jak web (pin 07d2fbd72, gra/src/main.ts:26650 onOpenCities, :26531 createCityListHud); dziś port nie przekazuje onOpenCities i przycisk nic nie robi (z D5-64). ⏸ W KOLEJCE
 
 ## D3 SILNIK-DTO (rust-port/engine/src/**, src-tauri/src/render_payload.rs, dekoder DTO we froncie gdy format się zmienia)
 
