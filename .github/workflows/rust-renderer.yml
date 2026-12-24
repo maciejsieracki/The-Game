@@ -226,8 +226,8 @@ jobs:
       # with the llvmpipe reference: its cattle ROI animal@10,8 (20x19 px, 4
       # SSIM windows) had SSIM 0.8597 < 0.90 against SwiftShader and has
       # 0.9522 now (tools/web_compare/README.md). The four wonders* scenes
-      # (masked MAE / SSIM 0.46-0.53 / 0.9889-0.9897, worst ROI SSIM 0.9491)
-      # and three units_era* (0.63 / 0.9871-0.9873, worst ROI SSIM 0.9690)
+      # (masked MAE / SSIM 0.45-0.46 / 0.9895-0.9898, worst ROI SSIM 0.9554)
+      # and three units_era* (0.62-0.63 / 0.9871-0.9873, worst ROI SSIM 0.9690)
       # were measured on the llvmpipe reference too, and so were the six
       # labels_* scenes (0.01-1.39 / 0.9796-0.9998, worst ROI SSIM 0.9327
       # stack:101; labels_max, 4K window: 0.9401 plate:101, was 0.8953
@@ -236,13 +236,16 @@ jobs:
       # R-CLAUDE-R3D-SCENA-STREFY-20261223, fog_edge and shore. `rivers`
       # has river ROIs since R-CLAUDE-R3D-D1-RZEKI-SORT-HIGH-20261223 (close-up,
       # 14 ROIs, worst SSIM 0.9791; without the rivers 10 of them fail). The four scenes of
-      # R-CLAUDE-R3D-D1-SCENY-4-20261223 (0.34-0.78 / 0.9863-0.9918) joined with
+      # R-CLAUDE-R3D-D1-SCENY-4-20261223 (0.33-0.78 / 0.9864-0.9919) joined with
       # that topic; the last three run tools/web_compare/engine_inputs
       # (civ-engine, built on first use).
       # small_objects (clay / copper / sheep / ore,
       # R-CLAUDE-R3D-D1-CLAY-ROI-20261223): 0.30 / 0.9889, worst ROI SSIM
       # 0.9781; each object left out alone fails (its lowest ROI
       # SSIM 0.2778-0.5910).
+      # The city and unit scenes also gate the ground shadows here (ROIs
+      # shadow:*, R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223): worst SSIM 0.9512
+      # shadow:city@12,5; without shadows at most 0.2108.
       - name: Web compare at quality high (MSAA, llvmpipe reference, 43 scenes)
         if: success() || failure()
         env:

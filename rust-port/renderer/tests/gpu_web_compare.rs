@@ -135,6 +135,13 @@
 //! leaves the first object out of the Rust frame only (the web scene and the
 //! ROI keep it).
 //!
+//! Shadow ROIs (R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223): at quality high the
+//! `cities` / `units` family also gets one `shadow:*` ROI per object, the
+//! model projected along the sun onto the ground of its hex ([`shadow_rois`]),
+//! measured on the shadow layer (`rust_lit.png` / `rust_dark.png` next to
+//! `rust.png`). `WEB_COMPARE_SHADOW` = their negative tests
+//! ([`shadow_negative`]).
+//!
 //! Skip policy as in `gpu_offscreen.rs`: no adapter → PASS with an explicit
 //! `SKIPPED` line on stderr; any other GPU error fails.
 #![cfg(feature = "gpu")]
@@ -159,6 +166,7 @@ use civ_renderer::core::zoom_lod::{
     effective_pixel_ratio, zoom_lod_flags, zoom_lod_for_camera, ZoomLodFlags, ZoomLodLevel,
 };
 use civ_renderer::gpu::draw::draw_order;
+use civ_renderer::gpu::effects::web_shadow_flags;
 use civ_renderer::gpu::lighting::SceneLights;
 use civ_renderer::gpu::offscreen::view_proj_wgpu;
 use civ_renderer::gpu::{
@@ -169,6 +177,7 @@ use civ_renderer::gpu::{
     unit_plate_batches, DrawCamera, FrameEffects, GpuContext, GpuError, MeshBatch, QualityTier,
     RiverFog, HIGHLIGHT_LABEL, RIVER_LABEL, ROUTE_LABEL, SELECTION_LABEL,
 };
+use civ_renderer::gpu::{casts_shadow, BatchTopology, ShadowSettings};
 use civ_renderer::gpu::{
     city_batches_lod, retain_terrain_at_zoom, small_part_cutoff, unit_batches_lod,
 };
@@ -949,6 +958,211 @@ fn object_rois(
         })
         .collect();
     serde_json::Value::Array(rois)
+}
+
+/// Direction towards the sun (`sun.position`, target = origin) of the shadow
+/// camera, not normalised.
+fn sun_direction() -> [f64; 3] {
+    let s = ShadowSettings::web_roblox(1024, MAP_W, MAP_H);
+    [0, 1, 2].map(|k| s.light_position[k] - s.target[k])
+}
+
+/// Marks the pixels whose centre lies in the screen triangle `t`.
+fn fill_triangle(mask: &mut [bool], t: [[f64; 2]; 3]) {
+    let edge = |a: [f64; 2], b: [f64; 2], p: [f64; 2]| {
+        (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+    };
+    let lo = |k: usize| t.iter().map(|p| p[k]).fold(f64::MAX, f64::min);
+    let hi = |k: usize| t.iter().map(|p| p[k]).fold(f64::MIN, f64::max);
+    for y in 0..FRAME_H {
+        let py = f64::from(y) + 0.5;
+        if py < lo(1) || py > hi(1) {
+            continue;
+        }
+        for x in 0..FRAME_W {
+            let p = [f64::from(x) + 0.5, py];
+            if p[0] < lo(0) || p[0] > hi(0) {
+                continue;
+            }
+            let e = [
+                edge(t[0], t[1], p),
+                edge(t[1], t[2], p),
+                edge(t[2], t[0], p),
+            ];
+            if e.iter().all(|v| *v >= 0.0) || e.iter().all(|v| *v <= 0.0) {
+                mask[(y * FRAME_W + x) as usize] = true;
+            }
+        }
+    }
+}
+
+/// Screen triangles of the triangle batches `batches`, every world vertex
+/// passed through `map` first.
+fn screen_triangles(
+    batches: &[&MeshBatch],
+    cam: &WebInitialCamera,
+    map: impl Fn([f64; 3]) -> [f64; 3],
+) -> Vec<[[f64; 2]; 3]> {
+    let mut out = Vec::new();
+    for b in batches {
+        if b.topology != BatchTopology::Triangles {
+            continue;
+        }
+        for m in &b.matrices {
+            let px: Vec<Option<[f64; 2]>> = b
+                .positions
+                .chunks_exact(3)
+                .map(|v| {
+                    let at = |r: usize| {
+                        f64::from(m[r]) * f64::from(v[0])
+                            + f64::from(m[4 + r]) * f64::from(v[1])
+                            + f64::from(m[8 + r]) * f64::from(v[2])
+                            + f64::from(m[12 + r])
+                    };
+                    let [x, y, z] = map([at(0), at(1), at(2)]);
+                    project_to_pixel(Vec3::new(x, y, z), cam, FRAME_W, FRAME_H)
+                })
+                .collect();
+            for t in b.indices.chunks_exact(3) {
+                if let [Some(p0), Some(p1), Some(p2)] = [t[0], t[1], t[2]].map(|i| px[i as usize]) {
+                    out.push([p0, p1, p2]);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// `WEB_COMPARE_SHADOW` (negative tests of the shadow ROIs, Rust frame only):
+/// `off` = no shadows at all; `shift:<dx>,<dz>` = the shadows of the city
+/// models moved by that many world units on the ground; `units` = the unit
+/// models cast (the web ones do not).
+///
+/// The shift keeps the visible model (no longer casting) and adds a casting
+/// copy moved by `(dx, 0, dz)` and 40 units towards the sun: along the light
+/// direction the shadow stays put, and the copy is behind the camera.
+#[allow(clippy::cast_possible_truncation)]
+fn shadow_negative(mode: &str, objs: &mut Vec<MeshBatch>, effects: &mut FrameEffects) {
+    report(&format!("WEB COMPARE: negative test, shadow {mode}"));
+    let recast = |b: &mut MeshBatch, prefix: &str, tag: &str| {
+        let label = b.label.split('~').next().unwrap_or("").to_owned();
+        b.label = label.replacen(prefix, "city:", 1) + tag;
+    };
+    if mode == "off" {
+        effects.shadow = None;
+    } else if mode == "units" {
+        let of_unit = |b: &&mut MeshBatch| b.label.starts_with("unit:");
+        for b in objs.iter_mut().filter(of_unit) {
+            recast(b, "unit:", "~c-");
+        }
+    } else {
+        let v = mode.strip_prefix("shift:").and_then(|v| v.split_once(','));
+        let (dx, dz) = v.expect("WEB_COMPARE_SHADOW: off, units or shift:<dx>,<dz>");
+        let (dx, dz): (f64, f64) = (dx.parse().expect("dx"), dz.parse().expect("dz"));
+        let sun = sun_direction();
+        let k = 40.0 / sun.iter().map(|c| c * c).sum::<f64>().sqrt();
+        let mut copies = Vec::new();
+        for b in objs
+            .iter_mut()
+            .filter(|b| b.label.starts_with("city:") && casts_shadow(b))
+        {
+            let mut c = b.clone();
+            for m in &mut c.matrices {
+                m[12] += (sun[0] * k + dx) as f32;
+                m[13] += (sun[1] * k) as f32;
+                m[14] += (sun[2] * k + dz) as f32;
+            }
+            copies.push(c);
+            recast(b, "city:", "~--");
+        }
+        assert!(!copies.is_empty(), "shift: a casting city model");
+        objs.extend(copies);
+    }
+}
+
+/// ROIs of the ground shadows of the city / unit models at quality high
+/// (R-CLAUDE-R3D-D1-CIENIE-HIGH-ROI-20261223), `"shadow:<kind>@q,r"`. They
+/// come from geometry only: the triangles of the model are projected along
+/// the sun direction onto the top plane of the object's own hex, then with
+/// the scene camera; the pixels covered by an object of the scene and those
+/// outside the own hex are left out. The ROI is the bounding box of the rest,
+/// rounded up to whole 8 x 8 SSIM windows. `layer: "shadow"`: compare.mjs
+/// measures it on the shadow layer (frame minus the same frame without
+/// shadows), not on the frame. `casts`: the web model has `castShadow` parts
+/// (cities); the units of the pin have none, so their ROI must stay without a
+/// unit shadow.
+/// `ids` are the object ids in the order of `hexes`.
+fn shadow_rois(
+    full: &fixture::FullMap,
+    objs: &[MeshBatch],
+    ids: &[String],
+    hexes: &[(i32, i32)],
+    cam: &WebInitialCamera,
+    kind: &str,
+) -> Vec<serde_json::Value> {
+    let w = i32::try_from(full.view.width).unwrap();
+    let sun = sun_direction();
+    let size = (FRAME_W * FRAME_H) as usize;
+    let all: Vec<&MeshBatch> = objs.iter().collect();
+    let mut covered = vec![false; size];
+    for t in screen_triangles(&all, cam, |p| p) {
+        fill_triangle(&mut covered, t);
+    }
+    ids.iter()
+        .zip(hexes)
+        .map(|(id, &(q, r))| {
+            let t = full.terrain[usize::try_from(r * w + q).unwrap()];
+            let top = civ_renderer::models::cities::renderer::terrain_top_y(
+                civ_renderer::view::convert::terrain(t),
+            );
+            let prefix = format!("{kind}:{id}#");
+            let own: Vec<&MeshBatch> = objs
+                .iter()
+                .filter(|b| b.label.starts_with(&prefix) && !b.material.transparent)
+                .collect();
+            assert!(!own.is_empty(), "{prefix}: model batches");
+            let mut mask = vec![false; size];
+            for t in screen_triangles(&own, cam, |p| {
+                let k = (p[1] - top).max(0.0) / sun[1];
+                [p[0] - sun[0] * k, top, p[2] - sun[2] * k]
+            }) {
+                fill_triangle(&mut mask, t);
+            }
+            // The own hex: its top hexagon (pointy-top, `HEX_R`).
+            let (cx, cz) = axial_to_world(HexCoord::new(q, r), HEX_R);
+            let corner = |i: u32| {
+                let a = f64::from(i) * std::f64::consts::FRAC_PI_3;
+                let p = Vec3::new(cx + HEX_R * a.sin(), top, cz + HEX_R * a.cos());
+                project_to_pixel(p, cam, FRAME_W, FRAME_H).expect("hex corner in frame")
+            };
+            let mut hex = vec![false; size];
+            for i in 1..5 {
+                fill_triangle(&mut hex, [corner(0), corner(i), corner(i + 1)]);
+            }
+            let px: Vec<(u32, u32)> = (0..FRAME_H)
+                .flat_map(|y| (0..FRAME_W).map(move |x| (x, y)))
+                .filter(|(x, y)| {
+                    let i = (y * FRAME_W + x) as usize;
+                    mask[i] && hex[i] && !covered[i]
+                })
+                .collect();
+            assert!(!px.is_empty(), "{prefix}: visible ground shadow");
+            // Whole 8 x 8 SSIM windows around the box, inside the frame.
+            let span = |v: Vec<u32>, max: u32| {
+                let (lo, hi) = (*v.iter().min().unwrap(), *v.iter().max().unwrap() + 1);
+                let len = (hi - lo).div_ceil(8) * 8;
+                (lo.saturating_sub((len - (hi - lo)) / 2).min(max - len), len)
+            };
+            let (x, w) = span(px.iter().map(|p| p.0).collect(), FRAME_W);
+            let (y, h) = span(px.iter().map(|p| p.1).collect(), FRAME_H);
+            serde_json::json!({
+                "label": format!("shadow:{kind}@{q},{r}"),
+                "x": x, "y": y, "w": w, "h": h,
+                "layer": "shadow", "groundShadowPx": px.len(),
+                "casts": own.iter().any(|b| casts_shadow(b)),
+            })
+        })
+        .collect()
 }
 
 /// Screen boxes of the triangles of `batches` merged into clumps: boxes
@@ -3097,11 +3311,25 @@ fn web_compare_scene_exports_rust_frame_and_map() {
         } else {
             object_rois(&objs, &hexes, &cam, kind)
         };
+        if high {
+            let ids: Vec<String> = json[if kind == "unit" { "units" } else { "cities" }]
+                .as_array()
+                .expect("objects")
+                .iter()
+                .map(|o| o["id"].as_str().expect("id").to_owned())
+                .collect();
+            let rois = shadow_rois(&full, &objs, &ids, &hexes, &cam, kind);
+            json["roi"].as_array_mut().expect("roi").extend(rois);
+        }
         let objs = if drop_object {
             object_scene(&full, &compact.compact, &scene, &cam, 1).0
         } else {
             objs
         };
+        let mut objs = objs;
+        if let (true, Ok(mode)) = (high, std::env::var("WEB_COMPARE_SHADOW")) {
+            shadow_negative(&mode, &mut objs, &mut effects);
+        }
         object_batches = objs.len();
         assert!(object_batches > 0, "objects drawn");
         batches.extend(objs);
@@ -3439,6 +3667,19 @@ fn web_compare_scene_exports_rust_frame_and_map() {
             scene_json[k] = v;
         }
     }
+    // A batch outside `WEB_SHADOW_FLAGS` casts and receives by the fallback rule
+    // alone, whatever the web mesh says: every family of a scene that can do
+    // either needs a row with the web flags. `camp:` is a label of this file
+    // only (the port draws no barbarian camp yet); the web merges a camp
+    // (`main.ts:3410`, `mergeDecor.ts:143-144`), so both flags are set, as in the
+    // fallback.
+    let unlisted: Vec<&str> = batches
+        .iter()
+        .filter(|b| casts_shadow(b) || receives_shadow(b))
+        .filter(|b| web_shadow_flags(&b.label).is_none() && !b.label.starts_with("camp:"))
+        .map(|b| b.label.as_str())
+        .collect();
+    assert!(unlisted.is_empty(), "no web shadow flags for {unlisted:?}");
     scene_json["drawOrder"] = draw_order_json(&batches, &cam, (frame_w, frame_h));
     if let Some(name) = CHANGED_OBJECTS_ENV
         .iter()
@@ -3446,17 +3687,33 @@ fn web_compare_scene_exports_rust_frame_and_map() {
     {
         scene_json["webOnlyAllowed"] = serde_json::json!(name);
     }
-    let draw = || {
+    let draw = |effects: &FrameEffects, lights: &SceneLights| {
         render_batches_with(
-            &ctx, frame_w, frame_h, &batches, &cam, &lights, clear, &effects,
+            &ctx, frame_w, frame_h, &batches, &cam, lights, clear, effects,
         )
     };
-    let img = draw().expect("render");
-    let again = draw().expect("render 2");
+    let img = draw(&effects, &lights).expect("render");
+    let again = draw(&effects, &lights).expect("render 2");
     assert_eq!(img.data, again.data, "deterministic frame");
     assert_eq!(stats.hexes, (map_w * map_h) as usize);
     let dir = out_dir();
     img.save_png(&dir.join("rust.png")).expect("png");
+    // The same frame fully lit (no shadows) and fully shadowed (sun light 0):
+    // the two ends of the shadow layer of compare.mjs.
+    let has_layer = |r: &serde_json::Value| r.get("layer").is_some();
+    let rois = scene_json["roi"].as_array();
+    if rois.is_some_and(|r| r.iter().any(has_layer)) {
+        let open = FrameEffects {
+            shadow: None,
+            ..effects
+        };
+        let mut no_sun = lights;
+        no_sun.directional[0].color = [0.0; 3];
+        for (name, l) in [("rust_lit.png", &lights), ("rust_dark.png", &no_sun)] {
+            let img = draw(&open, l).expect("shadow layer frame");
+            img.save_png(&dir.join(name)).expect("png");
+        }
+    }
     let json = game_map_json(&full);
     std::fs::write(dir.join("map.json"), &json).expect("map.json");
     std::fs::write(dir.join("scene.json"), scene_json.to_string()).expect("scene.json");
