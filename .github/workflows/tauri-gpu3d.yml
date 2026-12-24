@@ -22,17 +22,22 @@ name: Tauri gpu3d tests (Mesa lavapipe, REQUIRE_GPU=1)
 # czytają jego pliki (camera.rs, render_payload.rs). rust-port/client i
 # rust-port/i18n są path-deps src-tauri (Cargo.toml), więc też wyzwalają.
 #
-# Timing from CI (the three latest green runs, jobs 159083450876, 159077704075,
-# 159069206820): job total 10.2-28.8 min (median 15.2 min). Apt install step
-# 0.4-13.4 min (median 0.5 min): one download of 92 MB took 12.6 min at 122 kB/s
-# (job 159083450876). Job 159041785705 was cancelled at about 30 min (no timeout
+# Timing from CI, checked with gh api (started_at, completed_at and step times):
+# the three green gpu3d jobs with the latest completion time up to 02:13 UTC on
+# 2026-12-24 (commit aa63d81), jobs 159091276696, 159087181923 and 159079430812.
+# Job total 12.5-17.1 min (median 13.6 min). Apt install step 0.4-0.5 min (median
+# 0.5 min). Tests step 11.3-15.9 min. Job 159077957570 (completed 01:41:34) is
+# the fourth green job and is not in this set. Job 159083450876 (green, completed
+# 01:29:22) had an apt install step of 13.4 min: one download of 92 MB took 12.6
+# min at 122 kB/s. Job 159041785705 was cancelled at about 30 min (no timeout
 # message in the log) during an apt download that had not finished after 29.6 min.
-# Cargo build is 4-6 min and test binaries 5-8.5 min (no cargo cache in this job;
-# the gain is not measured yet, see the report of the D5 cache run). The apt
-# download is capped at about 4.8 min (see the comment at apt-keys); the update
-# has no wrapper cap. With a 0.3 min install, the other steps must stay under
-# about 25 min for the 30 min timeout-minutes to hold. Measured, they take
-# 9.8-15.4 min (job time minus apt). timeout-minutes is unchanged.
+# Cargo: no cargo cache in this job (decision for this iteration, see the K1
+# comment above the restore step); no cargo gain is claimed.
+# The apt download is capped at about 4.8 min (see the comment at apt-keys); the
+# update has no wrapper cap. The 30 min timeout-minutes holds only if the other
+# steps stay under about 25 min. Measured, the other steps (job time minus the
+# install step) take 12.1-16.7 min in the three jobs above. timeout-minutes is
+# unchanged.
 
 "on":
   pull_request:
@@ -108,6 +113,37 @@ jobs:
           read -r -a apt_list <<< "$APT_PACKAGES"
           echo "candidates=$({ apt-cache policy "${apt_list[@]}" || true; } | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
+      # K1, cache size and eviction. Upper bound for the apt entries of this job:
+      # 6 branches (assumed) x (one 92 MB exact entry + 3 partial entries of 92 MB
+      # each, assumed per branch) = 2.21 GB, below 7 GB (the assumed 10 GB
+      # repository limit less a 30% margin). These inputs are NOT verified: the
+      # 10 GB limit, the 7 day expiry of unused entries and the least recently used
+      # (LRU) eviction are assumptions to check on CI; no GitHub documentation was
+      # read for this change. Partial entries are not limited by this workflow:
+      # each failed push adds one (unique per run_id), and nothing here deletes
+      # them (contents: read, no actions: write). An evicted entry only means a
+      # full download (K5), never a failed job.
+      # Cargo for this job is DEFERRED to a later iteration: there is no cargo key
+      # and no cargo entry in this iteration, so it adds 0 MB to the sum above. If
+      # it is enabled later, the sum is recomputed; the only figure known now is an
+      # upper bound of 389 MB per set from the civ-desktop job in rust-lint.yml,
+      # which was not measured for this job.
+      #
+      # K6, measurement plan (D5 cache run; NOT YET DONE, runs after the team's push,
+      # K7). Baseline without the cache: the three jobs in the timing comment above,
+      # job median 13.6 min, install step median 0.47 min. For each later push run,
+      # record: the restore outcome (steps.apt-cache.outputs.cache-hit for an exact
+      # hit, steps.apt-cache.outputs.cache-matched-key for a partial hit through
+      # restore-keys), the install step time and the job time (API started_at and
+      # completed_at), and the number of "Get:" lines in the install step log (0
+      # means nothing was downloaded). Gain threshold, one of the two alternatives
+      # in K6: (a) the median job time over the exact-hit runs is at least 25% below
+      # the baseline, i.e. at most 10.2 min; or (b) the download is removed on every
+      # exact-hit run (0 "Get:" lines). At median the apt step is about 3.5% of the
+      # job, so (a) cannot be met by this cache alone; (b) is the alternative it can
+      # meet, and it is the case the tail (job 159041785705) needs. If neither holds
+      # after 3 exact-hit runs, the restore and save steps of this key are removed.
+      #
       # A missing or unreadable entry is a normal download (K5): the restore step
       # never fails the job, the download steps below run as on a cache miss.
       - name: Restore apt package cache
