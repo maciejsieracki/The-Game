@@ -6,6 +6,9 @@
  * The map window reads the click and the values of the engine (`src-tauri/src/gpu3d/city_pick.rs`), this window
  * shows the choice and answers: `cityPickShown` brings `main` to the front, `cityPickClosed` gives the map its
  * clicks back. From the click to that answer the map takes no click, wheel or drag.
+ *
+ * An end of turn leaves the choice open with the values of the click: the web never closes it on that path
+ * (`advanceSeat`, `:43815`; `endActiveHumanTurn`, `:43587`). The choice then acts on the new state of the engine.
  */
 import { hideCityUnitPick, showCityUnitPick } from '../ui/cityUnitPick';
 import type { CameraFocusPanels, FocusSessionState } from './cameraFocusPanels.ts';
@@ -19,7 +22,6 @@ export const EVENT_CITY_PICK = 'map3d://city-pick';
 interface CityPickData {
   id: number;
   sessionGeneration: number;
-  turn: number;
   cityId: number;
   cityName: string;
   cityPopulation: number;
@@ -46,8 +48,10 @@ type CityPickAnswer =
 
 export interface CityPickDeps {
   transport: Pick<Transport, 'invoke' | 'listen'>;
-  /** The game of the 3D map is shown and no load or end of turn is running. */
+  /** The game of the 3D map is shown and no load is running. */
   canUse(): boolean;
+  /** The running end of turn, `null` = none. */
+  turnEnd(): Promise<void> | null;
   /** Generation of the shown session. */
   sessionGeneration(): number;
   panels: Pick<CameraFocusPanels, 'readState' | 'selectUnitIf' | 'hideLists'>;
@@ -81,7 +85,7 @@ export function createCityPick(deps: CityPickDeps): CityPick {
     answer({ kind: 'cityPickClosed', id, focusMap: focusMap && wasShown });
   };
 
-  /** The clicked session and turn are still those of the engine and of this window, the units still in the city. */
+  /** The clicked session is still that of the engine and of this window, the units are still in the city. */
   const holds = (
     pick: CityPickData, state: FocusSessionState, generation: number | undefined, unitIds: readonly number[],
   ): boolean => {
@@ -89,17 +93,26 @@ export function createCityPick(deps: CityPickDeps): CityPick {
     return deps.canUse()
       && generation === pick.sessionGeneration
       && deps.sessionGeneration() === pick.sessionGeneration
-      && state.turn === pick.turn
       && city !== undefined
       && unitIds.every((id) => state.units.some((u) => u.id === id && u.ownerId === HUMAN_OWNER_ID
         && u.position.x === city.position.x && u.position.y === city.position.y));
   };
 
+  const selectUnit = async (pick: CityPickData): Promise<void> => {
+    await deps.turnEnd(); // it drops the selection (`:43720`)
+    await deps.panels.selectUnitIf(pick.unitId, (state, generation) => holds(pick, state, generation, [pick.unitId]));
+  };
+
   const open = async (pick: CityPickData): Promise<void> => {
     close(false);
     current = pick;
-    const read = await deps.panels.readState();
-    if (current !== pick) return;
+    // While a turn is ending the panels are rebuilt and the engine changes: ask after it.
+    let read: Awaited<ReturnType<typeof deps.panels.readState>>;
+    do {
+      await deps.turnEnd();
+      read = await deps.panels.readState();
+      if (current !== pick) return;
+    } while (deps.turnEnd());
     if (!read || !holds(pick, read.state, read.sessionGeneration, pick.unitIds)) {
       close(false);
       return;
@@ -117,7 +130,7 @@ export function createCityPick(deps: CityPickDeps): CityPick {
       onCity: () => close(!deps.openCityPanel(String(pick.cityId))),
       onUnit: () => {
         close(true);
-        void deps.panels.selectUnitIf(pick.unitId, (state, generation) => holds(pick, state, generation, [pick.unitId]));
+        void selectUnit(pick);
       },
       onCancel: () => close(true),
     });

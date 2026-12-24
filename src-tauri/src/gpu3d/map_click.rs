@@ -172,7 +172,7 @@ pub fn run_click(
             unit_id,
         }) => {
             let (city, generation) = (city.clone(), scene.generation());
-            let number = (pick_id, generation, adapter.state().turn);
+            let number = (pick_id, generation);
             // The shown frame may be older than the state.
             let get = EngineCommand::GetRenderFrame {
                 seat: None,
@@ -1394,7 +1394,7 @@ mod tests {
         let mut frame = frame.clone();
         let city = w.read(|s| s.cities[0].clone());
         let percent = |frame: &_| {
-            let pick = CityPick::new((1, 1, 1), &city, vec![SCOUT, WARRIOR], WARRIOR, frame);
+            let pick = CityPick::new((1, 1), &city, vec![SCOUT, WARRIOR], WARRIOR, frame);
             pick.expect("pick").unit_health_percent
         };
         assert_eq!(percent(&frame), Some(hp));
@@ -1499,6 +1499,29 @@ mod tests {
         assert_eq!(w.answer(&refused), None);
         w.click(ROME);
         assert_eq!(number(&w.events(), "open"), third + 1);
+    }
+
+    /// N under the choice: the turn ends, the choice stays (web `advanceSeat`,
+    /// `main.ts:43815`, never closes it) and the unit is there to be selected.
+    #[test]
+    fn an_end_of_turn_leaves_the_city_pick_open() {
+        let mut w = Window::load(&save(), 1.0);
+        w.click(ROME);
+        let pick = w.events().remove(0)["pick"].take();
+        let turn = w.read(|s| s.turn);
+        let r = send(&w.engine, EngineCommand::AdvanceTurn);
+        let generation = r.session_generation.expect("generation");
+        w.handle.send(LoopCmd::SessionChanged { generation });
+        assert!(reloaded(w.frame()));
+        assert_eq!(w.read(|s| s.turn), turn + 1);
+        assert_eq!(pick["sessionGeneration"], json!(generation), "same game");
+        assert_eq!(w.events(), [] as [Value; 0]);
+        assert!(w.handle.stats().city_pick.is_open());
+
+        let closed = json!({ "kind": "cityPickClosed", "id": pick["id"], "focusMap": true });
+        assert_eq!(w.answer(&closed), Some(WINDOW_LABEL));
+        w.select(pick["unitId"].as_u64().expect("unit"));
+        assert!(reloaded(w.click((128, 62))), "it marches");
     }
 
     /// No question: an empty city, a selected unit (it marches), the open

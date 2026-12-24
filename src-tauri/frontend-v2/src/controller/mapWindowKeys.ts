@@ -3,12 +3,14 @@
  * (R-CLAUDE-R3D-D2-KLAWISZE-SKOKU-OKNO-3D-20261223). Web: one `keydown` listener on `window`,
  * `gra/src/main.ts:43908-44040` @07d2fbd72; Space of the same listener is `cameraFocus.ts`.
  *
- * In the web the map and the panels are one page. Here `public/map3d/input.js` sends Space, Escape and N to Rust,
- * which passes them on to this window (`src-tauri/src/gpu3d/window_keys.rs`). They are replayed as a DOM event of
- * this page, so an open panel and the handlers below see the same key once, in the same order, whichever window
- * had the focus. `main` sends back only an Escape that no panel took: the map window drops the selection.
+ * In the web the map and the panels are one page. Here `public/map3d/input.js` sends Space, Escape, N and the keys of
+ * the "city or unit?" window to Rust, which passes them on to this window (`src-tauri/src/gpu3d/window_keys.rs`).
+ * They are replayed as a DOM event of this page, so an open panel and the handlers below see the same key once, in
+ * the same order, whichever window had the focus. `main` sends back only an Escape that no panel took: the map
+ * window drops the selection.
  */
 import type { RenderSessionSnapshot } from '../rendering/renderPayload.ts';
+import { isCityUnitPickOpen } from '../ui/cityUnitPick';
 import type { EngineCommand } from './bridgeTypes.ts';
 import { isTextInput } from './cameraFocus.ts';
 import { foundFirstCityAvailability } from './foundFirstCity.ts';
@@ -54,9 +56,23 @@ export function attachGameKeys(actions: GameKeyActions): void {
 export function listenMapKeys(transport: Pick<Transport, 'listen'>, canUse: () => boolean): void {
   transport.listen<MapKey>(EVENT_MAP_KEY, ({ key, code, repeat }) => {
     if (!canUse()) return;
+    const init = { key, code, repeat, cancelable: true };
+    const choosing = isCityUnitPickOpen();
+    if (key.startsWith('Arrow')) {
+      // From tile to tile (`ui/cityUnitPick.ts`, listener on `document`). It must not bubble to `cameraKeys.ts`: the
+      // map window has already sent the key to the camera.
+      if (choosing) document.dispatchEvent(new KeyboardEvent('keydown', init));
+      return;
+    }
+    const focused = document.activeElement;
+    const tile = choosing ? focused?.closest<HTMLElement>('.civ-cup button') : null;
+    if (key === 'Enter' && !tile) return; // it belongs to no other control: the click on the map took the focus away
     // In the web the click on the map has taken the focus from a text field or a button.
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    document.body.dispatchEvent(new KeyboardEvent('keydown', { key, code, repeat, bubbles: true, cancelable: true }));
+    if (!tile && focused instanceof HTMLElement) focused.blur();
+    const free = (tile ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { ...init, bubbles: true }));
+    // The browser presses the focused button only for its own keys, not for a replayed event. Now, not on release as
+    // for Space of its own: by then the keyboard may be in the other window.
+    if (free && (key === ' ' || key === 'Enter')) tile?.click();
   }).catch(() => {});
 }
 
@@ -76,6 +92,8 @@ export interface EndTurn {
   run(): Promise<void>;
   /** Web `endTurnInProgress`. */
   readonly busy: boolean;
+  /** Resolves when the running end of turn is over, also a refused one; `null` = none is running. */
+  readonly running: Promise<void> | null;
 }
 
 /**
@@ -83,7 +101,7 @@ export interface EndTurn {
  * it refuses `advance_turn` and nothing changes.
  */
 export function createEndTurn<S extends FirstCityState>(deps: EndTurnDeps<S>): EndTurn {
-  let busy = false;
+  let running: Promise<void> | null = null;
   const advance = async (generation: number): Promise<void> => {
     const current = await deps.send({ kind: 'get_state' });
     // `advance_turn` names no session: it must not end a turn of a game that is not shown. Checked after the answer,
@@ -101,18 +119,15 @@ export function createEndTurn<S extends FirstCityState>(deps: EndTurnDeps<S>): E
     if (state && generation === deps.sessionGeneration()) deps.present(state, rendered);
   };
   return {
-    get busy() { return busy; },
+    get busy() { return running !== null; },
+    get running() { return running; },
     async run() {
       const generation = deps.sessionGeneration();
-      if (busy || generation === 0) return;
-      busy = true;
-      try {
-        await advance(generation);
-      } catch (error) {
-        console.warn('[EndTurn]', error);
-      } finally {
-        busy = false;
-      }
+      if (running || generation === 0) return;
+      running = advance(generation)
+        .catch((error: unknown) => { console.warn('[EndTurn]', error); })
+        .finally(() => { running = null; });
+      await running;
     },
   };
 }
