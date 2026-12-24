@@ -92,7 +92,7 @@ exceptions listed there.
 ## Measurement (2026-12-24, Mesa 25.2.8, Chromium 159, 640 × 400)
 
 Every value is MAE / BAD% / SSIM; all rows were measured again in one run per
-quality with all 46 scenes in the list; the worst ROI is the one with the
+quality with all 48 scenes in the list; the worst ROI is the one with the
 lowest SSIM. Older tables
 of this file (2026-12-22) described earlier renderer states and were removed;
 they are in the git history. Two web runs of the same page give identical
@@ -176,11 +176,11 @@ High (Rust lavapipe MSAA 4× vs Chromium llvmpipe MSAA 4×):
 | unit_march | 0.68 / 0.07 / 0.9870 | 0.68 / 0.07 / 0.9870 | unit_figure 3.56 / 2.21 / 0.9368 | PASS |
 | small_objects | 0.30 / 0.16 / 0.9889 | 0.30 / 0.16 / 0.9889 | owce@10,10#0 0.70 / 0.00 / 0.9781 | PASS |
 
-All 46 scenes of `run.sh --list-scenes` are on the high list of CI.
+All 48 scenes of `run.sh --list-scenes` are on the high list of CI.
 `clouds_low` and `clouds_medium` are drawn there without MSAA on both sides
 (see "Reference rasteriser"). The scenes without a row above have their results
 in their own sections: `labels_*`, `culture_religion_range`, `city_okolica`,
-`worker_fields`, `token_signs`, `general_ring*`.
+`worker_fields`, `token_signs`, `general_ring*`, `move_range`, `trade_routes`.
 
 The `shadow:*` ROIs of the city and unit scenes are not in this table, see
 "Shadow ROIs".
@@ -423,7 +423,7 @@ runs `WEB_COMPARE_SCENES=all` — the scene list `run.sh --list-scenes` reads
 from `tests/gpu_web_compare.rs`, so a new scene there runs in CI without a
 yml edit; `--require-roi` applies to `run.sh --list-roi-scenes` and to any
 scene whose `scene.json` has `roi`. A second step runs an explicit list (today
-all 46 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
+all 48 scenes) at `WEB_COMPARE_QUALITY=high` (Rust MSAA 4×, the step fails without
 `msaa samples=4`) with the same thresholds. `WEB_COMPARE_OUT=medium|high`
 keeps the two result sets apart (`web_compare/<out>/<scene>/`). A third step
 runs `check-reference.sh`.
@@ -1310,7 +1310,7 @@ Rust `draw_order`; the page compares it with the sorted render lists of three.js
 fails the scene. So does a web object without a Rust counterpart (`webOnly`: no
 object with the same renderOrder and sort point within 1e-3): its pairs would drop
 out of the comparison, and the ROIs do not see a drawn object whose sort point is
-wrong. `webOnly` is 0 in all 46 scenes, in medium and in high. Negative tests that
+wrong. `webOnly` is 0 in all 48 scenes, in medium and in high. Negative tests that
 change the Rust objects on purpose (`WEB_COMPARE_NO_RIVERS`, `_DROP_OBJECT`,
 `_DROP_LABEL`, `_LABEL_SCALE`, `_WRONG_CLOUDS`) set `webOnlyAllowed` in
 `scene.json`, so they fail by their ROIs. `WEB_COMPARE_DROP_INDEX` does not need
@@ -1325,7 +1325,7 @@ objects without a web counterpart
   borders, plates and badges. The coast water and its sand are opaque too, and the
   fog of war recolours the hexes: neither has a transparent layer.
 - `WEB_COMPARE_RIVER_OVERLAY=1` (diagnostic, not in CI) puts units with plates,
-  ring, highlight and borders over the river: 238 overlapping pairs, 45 of them
+  ring, highlight, route and borders over the river: 257 overlapping pairs, 47 of them
   river × transparent, 0 wrong in both qualities. In high all ROIs pass. In medium
   river@8,10 has SSIM 0.8962: two 1-px rows of the stat plates are lost by
   SwiftShader. Against llvmpipe without MSAA (`WEB_COMPARE_ANGLE=gl-egl`) the same
@@ -1338,11 +1338,15 @@ objects without a web counterpart
 - Fixed here: the port sorted by `z / w`, three r169 sorts by the clip `z` without
   the divide (`_vector4.z`, `WebGLRenderer.projectObject`). For a centre behind the
   eye plane (`w < 0`) the order was reversed: two pairs of clouds in `coast`.
-- Open: on flat land the selection ring and the route tube have the same view depth
-  up to 1e-8 (12.14272012871 against 12.14272013201). The web (`f64` positions)
-  draws the tube first, the port (`f32` matrices) the ring: 11 px in medium, 13 px
-  in high differ where they cross. No ROI threshold is broken. The overlay
-  diagnostic leaves the route out for this reason.
+- Fixed by R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261224: on flat land the
+  view depths of the selection ring and the route tube differ by 3.3e-9
+  (12.14272012871 against 12.14272013201 over the river). three sorts from `f64`
+  positions and draws the tube first; the port took the sort points from the `f32`
+  instance matrices and drew the ring first. The sort point of a single mesh is now
+  computed in `f64` (`MeshBatch::sort_point`). `move_range` has such a pair and
+  fails this check with the old precision; so does the unit test
+  `ring_and_route_draw_in_the_web_order_on_flat_land`. The overlay diagnostic draws
+  the route again.
 
 ## Overlay scenes (R-CLAUDE-R3D-SCENA-STREFY-20261223)
 
@@ -1374,3 +1378,80 @@ Measured 2026-12-23 (masked frame MAE / SSIM, worst ROI SSIM):
 
 The 4 (medium) / 5 (high) okolica ROIs that pass in the negative are outer range hexes
 (tint alpha 0.12, no label); the missing overlay is caught by the other 15 / 14.
+
+Since R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224 these three scenes draw through
+`gpu::map_overlay_batches` and `gpu::map_overlay_sprites`, the conversion the map
+window uses too; the frames did not change by a byte.
+
+## Trade routes (R-CLAUDE-R3D-D1-OKNO-NAKLADKI-20261224)
+
+`trade_routes`: a land route (9,10 to 13,10, plains) and a sea route (5,7 to
+8,11, between two coasts) of `refreshTradeRoutesOverlay` (`main.ts:15379-15397`;
+`render/tradeRoutesOverlay.ts:43-87`: `THREE.Line` of 29 points, `#d9a441` / `#49b6e0`,
+opacity 0.85, `depthWrite: false`, `renderOrder` 7). The Rust frame takes the
+routes from the DTO (`view::trade_routes_group`). A territory border lies under
+the ends of both routes, so `checkDrawOrder` compares 13 overlapping pairs.
+The arc is a 1 px line: seven ROIs along each route (4 of 28 segments each); one
+box around the whole sea arc would be mostly empty sea.
+
+| run | medium: masked MAE / SSIM, worst ROI | high: masked MAE / SSIM, worst ROI |
+|---|---|---|
+| full | 0.23 / 0.9906, route_lad#2 0.9363, PASS | 0.65 / 0.9879, route_lad#6 0.9467, PASS |
+| `WEB_COMPARE_DROP_INDEX=0` (no land route) | FAIL 7/7 ROI of the route, SSIM 0.4739-0.7479 | FAIL 7/7, 0.4378-0.7783 |
+| `WEB_COMPARE_DROP_INDEX=1` (no sea route) | FAIL 6/7 ROI of the route, SSIM 0.6789-0.8097 | FAIL 6/7, 0.6810-0.8325 |
+
+In every negative the whole frame passes and the ROIs of the other route pass.
+Gap: `route_morze#1` (light blue line over the snow and the shore) stays above
+0.90 without the route (0.9276 / 0.9279); the other six catch it.
+
+## Movement range and attack targets (R-CLAUDE-R3D-D1-PODSWIETLENIE-ZASIEGU-HIGH-20261224)
+
+Web first (pin `07d2fbd72`). The movement range is `UnitRenderer.setHighlight`
+(`render/units.ts:6524-6556`): one hexagonal disc per hex, `0x66ccff`, opacity
+0.35, `depthWrite` off, `renderOrder` 0, at the hex top + 0.005 `HEX_R`, on hills
+too. **The web map has no disc for an attack target**: `computeReachable` leaves
+occupied hexes out (`units/setup.ts:940`), and an attack order is shown by the
+route to the enemy hex (`main.ts:31146-31210`), whose destination torus
+(`DEST_COLOR` `0xff8c00`, `units.ts:6656-6664`) marks the target. Red target discs
+exist only in `battle/manualBattle.ts:979-988`, a class nothing in the pin
+imports. The port therefore draws no such disc either.
+
+Scene `move_range` (close-up): ring on 15,10, discs on 5 flat and 4 hill hexes,
+attack routes to 17,10 (flat) and 17,8 (hill). The game shows one route at a time;
+here each side draws the second one with a second unit renderer. ROI: one per disc
+and one per torus, from the projected geometry. "web px" = pixels of the web frame
+the disc / torus changes (the same page without it), medium / high; the other
+columns are MAE / BAD% / SSIM.
+
+| ROI | web px | medium | high | missing, medium | missing, high | colours swapped, medium | colours swapped, high |
+|---|---|---|---|---|---|---|---|
+| reach@14,10 | 6572 / 6722 | 0.42 / 0.06 / 0.9849 | 0.51 / 0.00 / 0.9919 | 28.98 / 61.60 / 0.7326 FAIL | 28.90 / 60.99 / 0.7492 FAIL | 34.07 / 61.64 / 0.9774 FAIL | 33.93 / 61.11 / 0.9850 FAIL |
+| reach@16,10 | 6227 / 6368 | 0.15 / 0.02 / 0.9905 | 0.40 / 0.00 / 0.9919 | 21.67 / 53.80 / 0.8159 FAIL | 21.84 / 53.21 / 0.8283 FAIL | 29.82 / 53.82 / 0.9818 FAIL | 29.97 / 53.35 / 0.9839 FAIL |
+| reach@13,11 | 8838 / 8983 | 0.31 / 0.03 / 0.9898 | 0.23 / 0.00 / 0.9954 | 20.84 / 54.86 / 0.8644 FAIL | 21.06 / 54.47 / 0.8697 FAIL | 30.29 / 54.87 / 0.9838 FAIL | 30.08 / 54.47 / 0.9894 FAIL |
+| reach@14,11 | 9147 / 9298 | 0.41 / 0.05 / 0.9926 | 0.35 / 0.00 / 0.9937 | 29.25 / 61.47 / 0.7695 FAIL | 29.19 / 61.04 / 0.7738 FAIL | 34.00 / 61.51 / 0.9861 FAIL | 33.81 / 61.04 / 0.9878 FAIL |
+| reach@15,11 | 9082 / 9264 | 0.34 / 0.11 / 0.9927 | 0.30 / 0.00 / 0.9944 | 23.23 / 61.61 / 0.8522 FAIL | 23.71 / 61.21 / 0.8508 FAIL | 33.98 / 61.64 / 0.9853 FAIL | 33.88 / 61.21 / 0.9872 FAIL |
+| reach@15,8 | 1276 / 1405 | 0.25 / 0.11 / 0.9945 | 1.09 / 0.00 / 0.9794 | 9.12 / 20.87 / 0.7550 FAIL | 9.69 / 19.66 / 0.7497 FAIL | 11.61 / 20.93 / 0.9813 FAIL | 12.08 / 20.10 / 0.9672 FAIL |
+| reach@16,8 | 798 / 964 | 0.29 / 0.27 / 0.9904 | 1.39 / 0.00 / 0.9803 | 5.72 / 13.47 / 0.8663 FAIL | 6.39 / 11.75 / 0.8663 FAIL | 7.53 / 13.57 / 0.9850 FAIL | 8.12 / 12.57 / 0.9757 FAIL |
+| reach@15,9 | 1004 / 1234 | 0.26 / 0.21 / 0.9907 | 1.32 / 0.28 / 0.9781 | 5.44 / 12.96 / 0.8573 FAIL | 6.02 / 11.25 / 0.8524 FAIL | 7.25 / 13.03 / 0.9844 FAIL | 7.78 / 12.31 / 0.9717 FAIL |
+| reach@16,9 | 581 / 741 | 0.17 / 0.14 / 0.9931 | 1.41 / 0.42 / 0.9806 | 2.93 / 7.59 / 0.9403 pass | 3.67 / 6.20 / 0.9313 pass | 4.26 / 7.66 / 0.9901 pass | 4.96 / 7.19 / 0.9779 pass |
+| target@17,10 | 184 / 211 | 0.07 / 0.00 / 1.0000 | 0.73 / 0.00 / 0.9925 | 12.55 / 18.04 / 0.6141 FAIL | 12.58 / 18.73 / 0.6214 FAIL | 25.55 / 18.04 / 0.9708 FAIL | 25.68 / 20.39 / 0.9622 FAIL |
+| target@17,8 | 0 / 0 | 0.08 / 0.00 / 0.9939 | 1.72 / 0.00 / 0.9638 | 0.08 / 0.00 / 0.9939 pass | 1.72 / 0.00 / 0.9638 pass | 0.08 / 0.00 / 0.9939 pass | 1.72 / 0.00 / 0.9638 pass |
+
+"Missing" is `WEB_COMPARE_DROP_LABEL=highlight` (discs) or `=target` (tori),
+"colours swapped" is `WEB_COMPARE_WRONG_COLOR=1`.
+Margins of the complete frame: SSIM − 0.90 is at least 0.0849 in medium
+(reach@14,10) and 0.0638 in high (target@17,8; of the discs 0.0781, reach@15,9).
+
+Frame (masked): 0.18 / 0.09 / 0.9921 medium, 0.48 / 0.05 / 0.9906 high. Draw order:
+17 web objects, 29 overlapping pairs, 0 wrong, `webOnly` 0, 1 `ambiguous` (the first
+tube and its dot have the same sort point), in both qualities.
+
+Every negative is rc 1 in both qualities. What two ROIs do not prove:
+
+- `reach@16,9`: the relief of the hill hides most of the disc; without it, or in
+  the wrong colour, the ROI still passes. The other three hill discs fail.
+- `target@17,8`: on a hill the relief hides the torus completely **in the web**
+  (0 px here; also 0 px in one frame with a target on each of the 12 hills of
+  rows 8, 9, 12 and 13). The ROI only checks that the port hides it too: with the
+  depth test of the torus switched off it fails (SSIM 0.7508 medium, 0.7188 high).
+  The attack target is thus proven by pixels on flat land only.

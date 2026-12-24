@@ -88,7 +88,7 @@ amg-more = ▼ jeszcze {""}
 amg-scroll-more = Przewiń w dół: jeszcze {""}
 
 # src/ui/mapLoadingOverlay.ts
-mlo-unknown-error = nieznany błąd (odrzucone null/undefined)
+mlo-unknown-error = nieznany błąd (brak wartości błędu)
 mlo-no-message = Error (brak message)
 mlo-rejected = odrzucone: { $s }
 mlo-load-title = Wczytywanie zapisu
@@ -98,6 +98,7 @@ mlo-preparing = Przygotowanie…
 mlo-elapsed-zero = Upłynęło: 0:00
 mlo-elapsed = Upłynęło: { $time }
 mlo-retry = Spróbuj ponownie
+mlo-save-label = «{ $label }»
 
 # src/ui/saveLoadDialog.ts
 sld-units-short = {""} j. / {""}
@@ -112,11 +113,11 @@ sld-name-label = Nazwa zapisu
 sld-existing = Istniejące sejwy (
 sld-cancel = Anuluj
 sld-save = Zapisz
-sld-overwrite-1 = Nadpisać istniejący zapis «
+sld-overwrite-1 = Nadpisać istniejący zapis «{ $label }»?
 sld-overwrite-2 = Inne sejwy pozostaną bez zmian.
 sld-load-title = Wczytaj grę
 sld-load-hint = Wybierz sejw z listy. Usuń niepotrzebne przyciskiem ✕.
-sld-idb-warning = ⚠ IndexedDB niedostępne w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci przeglądarki).
+sld-idb-warning = ⚠ Główna pamięć zapisów w przeglądarce jest niedostępna w tej karcie — lista może pokazywać PRZESTARZAŁE zapisy (awaryjny odczyt ze starszej pamięci).
 sld-empty = Brak zapisów na tym urządzeniu.
 sld-empty-hint = Zapisz grę w menu pauzy (Ctrl+S = szybki zapis).
 sld-last-played = ostatnio grane
@@ -197,7 +198,7 @@ urc-less = Zmniejsz liczbę jednostek
 urc-count-aria = Liczba rekrutowanych jednostek
 urc-more-aria = Zwiększ liczbę rekrutowanych jednostek
 urc-more = Zwiększ liczbę jednostek
-urc-needs-engine = Wymaga podpięcia onPurchaseUnit przez silnik
+urc-needs-engine = Wymaga obsługi przez silnik (w przygotowaniu)
 urc-no-gold = Za mało złota (
 urc-buy-many = Rekrutuj { $q } { $qNum ->
     [one] jednostkę

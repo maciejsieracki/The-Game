@@ -264,6 +264,34 @@ test('the game of the fixture: each event is one read, the minimap and the open 
   assert.deepEqual(rust.inputs, [], 'nothing goes back to the 3D window');
 });
 
+// R-CLAUDE-R3D-D2-MAIN-POZYCJA-PO-DOJSCIU-20261224: the marches of testdata/arrival.json, played by `gpu3d/map_click.rs`
+// on the real window, engine and frame clock. The engine moves the units with the order, the event comes `quiet` frames
+// later, when the figure stands on its new hex.
+const MARCHES = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/arrival.json'), 'utf8'));
+
+test('a march: the minimap and the army list keep the old hex until the figure arrives', async () => {
+  assert.ok(MARCHES.length > 4);
+  for (const { name, from, to, quiet, cut, events } of MARCHES) {
+    await startWithCity();
+    await callsOf(() => play({ state: from, events: events.slice(0, 1) }));
+    await openList();
+    assertShown(from, `${name}: before`);
+    const drawn = redraws;
+    setOwn(to); // the order; from here on the engine answers with the new hex
+    assert.ok(quiet > 0, name);
+    assert.deepEqual(await callsOf(() => wait(cut === 'endTurn' ? 20 : quiet * 20)), [], name);
+    assert.equal(redraws, drawn, name);
+    assertShown(from, `${name}: on the way`);
+    if (cut === 'endTurn') {
+      await rebuilt(() => press('n', 'KeyN'));
+      assertShown(to, `${name}: the view of the new turn`);
+    }
+    const calls = await callsOf(() => { for (const event of events) emit(STATE_EVENT, { ...event, sessionGeneration: rust.generation }); });
+    assert.deepEqual(calls, events.flatMap(() => REFRESH), name);
+    assertShown(to, `${name}: arrived`);
+  }
+});
+
 test('the selection of the 3D window is marked on the open army list', async () => {
   await startWithCity();
   await openList();
@@ -500,6 +528,134 @@ test('a failed read keeps the view and the next event works', async () => {
   assertShown(step('the first city').state, 'after the failure');
   await callsOf(() => play(step('a march')));
   assertShown(step('a march').state, 'the next event');
+});
+
+// R-CLAUDE-R3D-D2-ARMIA-LISTA-ZAMKNIECIE-20261224: a press on the map of the 3D window closes the army list, as the
+// `pointerdown` outside the list does in the web. testdata/map-press.json is played by `gpu3d/map_click.rs` on the real
+// window and engine; here its events reach the real main.ts.
+const PRESSES = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/map-press.json'), 'utf8'));
+const PRESS_EVENT = 'map3d://map-press';
+const PICK_EVENT = 'map3d://city-pick';
+const { open: PICK } = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/city-pick.json'), 'utf8'));
+let focused = true;
+W.document.hasFocus = () => focused;
+/** The player clicks into the 3D window; `main` gets the focus back with a click on it. */
+const toMap = () => { focused = false; W.dispatchEvent(new W.Event('blur')); };
+const toMain = () => { focused = true; W.dispatchEvent(new W.Event('focus')); };
+const pressMap = (sessionGeneration = rust.generation) => emit(PRESS_EVENT, { sessionGeneration });
+const medallion = () => $('.civ-map-toolbar [data-act="army"]');
+async function openByPlayer() {
+  toMain();
+  await openList();
+}
+
+test('each gesture on the map closes the open army list exactly when the web does', async () => {
+  await startWithCity();
+  const after = step('the first city').state;
+  const session = () => ({ sessionGeneration: rust.generation });
+  const events = {
+    press: () => pressMap(),
+    state: () => play({ state: after, events: [{}] }),
+    open: () => emit(PICK_EVENT, { ...PICK, pick: { ...PICK.pick, ...session() } }),
+    close: () => emit(PICK_EVENT, { kind: 'close', id: PICK.pick.id }),
+  };
+  assert.ok(PRESSES.length > 20);
+  for (const { name, closes, events: now, later = [] } of PRESSES) {
+    const names = [...now, ...later]; // `later` = when the march has arrived
+    if (names.includes('close')) await callsOf(events.open);
+    if (!list()) await openByPlayer();
+    toMap();
+    const calls = await callsOf(() => { for (const event of names) events[event](); });
+    assert.equal(list() === null, closes, name);
+    // Only an order and the choice read the engine; the press alone reads nothing.
+    const reads = { press: [], state: REFRESH, open: ['get_state'], close: [] };
+    assert.deepEqual(calls, names.flatMap((event) => reads[event]), name);
+    assert.equal($('.civ-cup') !== null, names.includes('open'), name);
+    if (names.includes('open')) await callsOf(events.close);
+  }
+});
+
+test('changes without a press leave the list open', async () => {
+  await startWithCity();
+  await openByPlayer();
+  toMap();
+  for (const name of ['a march', 'Escape cancels the march and the selection']) {
+    assert.deepEqual(await callsOf(() => play(step(name))), REFRESH);
+    assert.ok(list(), name);
+  }
+});
+
+test('a list opened just after the press stays open when the news of the press is late', async () => {
+  await startWithCity();
+  toMap(); // the press; the render thread is busy with a slow frame
+  await openByPlayer();
+  assert.deepEqual(await callsOf(() => pressMap()), []);
+  assert.ok(list(), 'the press is older than the list');
+  // Also when the list is still being read.
+  await callsOf(() => medallion().click());
+  assert.equal(list(), null);
+  toMap();
+  toMain();
+  const answer = holdNext('render_session');
+  medallion().click();
+  await wait(10);
+  pressMap();
+  answer();
+  await until('the list', list);
+  // The next press is newer, whether its news comes at once or after the player is back.
+  toMap();
+  await callsOf(() => pressMap());
+  assert.equal(list(), null);
+  await openByPlayer();
+  toMap();
+  toMain();
+  await callsOf(() => pressMap());
+  assert.equal(list(), null, 'back in main without a click on the medallion');
+});
+
+test('a press while the list is being read: it does not open; the next click opens it', async () => {
+  await startWithCity();
+  toMain();
+  const answer = holdNext('render_session');
+  await callsOf(async () => {
+    medallion().click();
+    await wait(10);
+    toMap();
+    pressMap();
+    answer();
+  });
+  assert.equal(list(), null);
+  await openByPlayer();
+  assert.ok(list());
+});
+
+test('a press on the map of another session does nothing', async () => {
+  await startWithCity();
+  await openByPlayer();
+  toMap();
+  for (const other of [rust.generation - 1, rust.generation + 1, 0]) {
+    assert.deepEqual(await callsOf(() => pressMap(other)), []);
+    assert.ok(list());
+  }
+  // The old game's press arrives when the new game is shown and its list is open.
+  const old = rust.generation;
+  await startWithCity();
+  await openByPlayer();
+  toMap();
+  await callsOf(() => pressMap(old));
+  assert.ok(list());
+  await callsOf(() => pressMap());
+  assert.equal(list(), null);
+});
+
+test('a list closed by a press takes no Escape', async () => {
+  await startWithCity();
+  await openByPlayer();
+  toMap();
+  await callsOf(() => pressMap());
+  toMain();
+  await callsOf(() => press('Escape'));
+  assert.deepEqual(rust.inputs, [{ kind: 'keyDown', key: 'Escape' }]);
 });
 
 // Measurement on the answers left by the Rust test `perf_refresh_reads_on_the_largest_map` (CIV_STATE_EVENT_DUMP).

@@ -301,8 +301,9 @@ pub const RENDER_FRAME_GAPS: &[RenderFrameGap] = &[
 ];
 
 /// Pola ramki z wartoscia webu dla stanu, ktory NIE niesie danego faktu (obrona r1 zarzut 5). To nie sa
-/// rozbieznosci z webem (web w takim stanie daje te same wartosci; wyjatek nazwany w pozycji
-/// `overlays.buildHighlight`: teren i nakladki zloz), ale zrodlo jest stala, nie stan: gdy
+/// rozbieznosci z webem (web w takim stanie daje te same wartosci; wyjatki nazwane w pozycjach
+/// `overlays.buildHighlight`: teren, nakladki zloz i odstep od miast-panstw, oraz `stacks.vitalsByRepId`:
+/// `fieldPowerM` miast-panstw), ale zrodlo jest stala, nie stan: gdy
 /// [`PlayableState`] dostanie fakt, pozycja musi przejsc na producenta. Kazda pozycja jest tez w tabeli
 /// raportu operatora / obrony.
 pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
@@ -314,8 +315,10 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     },
     RenderFrameGap {
         field: "owners[] / cities[] miasta-panstwa",
-        produced: "CityStateFacts::default()",
-        reason: "stan nie ma miast-panstw; web bez miast-panstw daje te same wartosci",
+        produced: "city_state_facts(state): zbiory z start_plan; sesja bez start_plan = CityStateFacts::default(); \
+                   City.startCityState = None",
+        reason: "bez planu startu web tez nie ma miast-panstw; startCityState miasta nie ma w stanie \
+                 (etykieta plakietki bez dopisku miasto-panstwo)",
     },
     RenderFrameGap {
         field: "units[].isGeneral / units[].dimmed",
@@ -336,10 +339,14 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
     },
     RenderFrameGap {
         field: "stacks.vitalsByRepId fortyfikacja / garnizon / miasta-panstwa",
-        produced: "def bez fortifyFieldScaledDefFor i bez bonusu muru garnizonu; trudnosc bez typCityCopyOwners",
+        produced: "def bez fortifyFieldScaledDefFor i bez bonusu muru garnizonu; bonus trudnosci takze dla \
+                   miast-panstw",
         reason: "stan nie ma ufortyfikowanyWPolu ani inGarnizon (unitGetsFortifyDefenseBonus = false, \
-                 city-defense.ts:217-222; combatPowerFullDisplayDefFor zwraca base, main.ts:33936-33940) ani \
-                 miast-panstw (aiDiffLevelForOwner -> _menuDifficulty, main.ts:9517-9520)",
+                 city-defense.ts:217-222; combatPowerFullDisplayDefFor zwraca base, main.ts:33936-33940). \
+                 Rozbieznosc z webem: miasta-panstwa sa w start_plan, ale difficulty_combat_mult ich nie \
+                 czyta, wiec fieldPowerM liczy sie u nich z bonusem trudnosci (atak i obrona razy 0,95 na \
+                 latwym, 1,05 na trudnym, 1 na normalnym); web daje im mnoznik 1 \
+                 (difficultyCombatMultForOwner, main.ts:9523-9527)",
     },
     RenderFrameGap {
         field: "overlays.buildHighlight zrodla spoza stanu",
@@ -350,7 +357,9 @@ pub const RENDER_FRAME_STATE_DEFAULTS: &[RenderFrameGap] = &[
                  map.features. Rozbieznosc z webem: stan nie ma zloz zapisanych w nakladce \
                  (Nakladka.Zloze*, D4-21 i D3-29) ani pelnego terenu (plytkie morze = woda, gory = wzgorza, \
                  las zakrywa wzgorze; D4-7), wiec web na pelnym terenie wskazuje inne heksy, np. glinianka \
-                 118 zamiast 72, warzelnia soli 72 zamiast 10 (Standardowy, seed 42)",
+                 118 zamiast 72, warzelnia soli 72 zamiast 10 (Standardowy, seed 42). Druga rozbieznosc: zakladanie \
+                 miasta trzyma 5 heksow od kazdego miasta, a web 3 heksy od miasta-panstwa (startCityState, \
+                 cities.ts:1303-1305), wiec port wskazuje mniej heksow",
     },
     RenderFrameGap {
         field: "overlays.tradeRoutes",
@@ -485,6 +494,23 @@ fn vm_unit(id: &str) -> Result<vm::UnitId, RenderFrameError> {
 
 fn owner_raw(id: PlayerId) -> Result<i64, RenderFrameError> {
     i64::try_from(id.get()).map_err(|_| RenderFrameError::IdOutOfRange(id.get().to_string()))
+}
+
+/// City-state sets of the session (web `simplifiedDiplomacyOwners`, `typCityCopyOwners`,
+/// `clusterCapitalOwnerIds`, filled from the start plan in `main.ts:10915-10943`, `:11134-11136`). A session
+/// without a start plan has none.
+fn city_state_facts(state: &PlayableState) -> Result<CityStateFacts, RenderFrameError> {
+    let Some(plan) = state.start_plan.as_ref() else {
+        return Ok(CityStateFacts::default());
+    };
+    let owners = |ids: &[PlayerId]| -> Result<HashSet<i64>, RenderFrameError> {
+        ids.iter().map(|&id| owner_raw(id)).collect()
+    };
+    Ok(CityStateFacts {
+        simplified_owners: owners(&plan.simplified_diplomacy_owners)?,
+        typ_copy_owners: owners(&plan.typ_city_copy_owners)?,
+        cluster_capital_owner_ids: owners(&plan.cluster_capital_owner_ids)?,
+    })
 }
 
 /// Web `areEnemyOwners(a, b)` (`main.ts:13129-13133`): rozne, a relacja pary = `'wojna'`. Wlasciciele
@@ -670,7 +696,9 @@ fn ai_params() -> Result<&'static AiParams, RenderFrameError> {
 /// `ownerId > 0 && !isBarbarian && !isCityState`), inaczej `difficultyCombatMultiplier(bonusWalka)`
 /// (`:26-28`) z `loadDifficultyParams(data, aiDiffLevelForOwner(ownerId))` (`ai.ts:651-664`). Web
 /// `ownerId > 0` = rozny od fotela glownego czlowieka (`HUMAN_OWNER_PRIMARY` 0 = Rust
-/// [`HUMAN_OWNER_ID`]); wlasciciele stanu nie sa barbarzyncami, stan nie ma miast-panstw.
+/// [`HUMAN_OWNER_ID`]); wlasciciele stanu nie sa barbarzyncami.
+/// Rozbieznosc z webem: miasta-panstwa (`state.start_plan`, [`city_state_facts`]) nie sa tu czytane i
+/// dostaja mnoznik trudnosci zamiast `1` (RENDER_FRAME_STATE_DEFAULTS, `stacks.vitalsByRepId`).
 fn difficulty_combat_mult(state: &PlayableState, owner: i64) -> Result<f64, RenderFrameError> {
     if owner == HUMAN_OWNER_ID {
         return Ok(1.0);
@@ -977,8 +1005,8 @@ pub fn build_render_frame(
         .collect();
     let hex_state = build_hex_dyn(&snapshot, &city_hexes)?;
 
-    // Miasta i wlasciciele: fakty spoza stanu = wartosci webu dla stanu bez kolejki, buntu,
-    // wzrostu na zywo i miast-panstw; `besieged` = `state.oblegane`.
+    // Miasta i wlasciciele: fakty spoza stanu = wartosci webu dla stanu bez kolejki, buntu i
+    // wzrostu na zywo; `besieged` = `state.oblegane`; miasta-panstwa z `state.start_plan`.
     let facts: BTreeMap<u64, CityViewCityFacts> = state
         .cities
         .iter()
@@ -992,7 +1020,7 @@ pub fn build_render_frame(
             )
         })
         .collect();
-    let city_states = CityStateFacts::default();
+    let city_states = city_state_facts(state)?;
     // Bez kolejki produkcji (`production = None`) koszt pozycji nie jest czytany.
     let item_stock_cost = |_: &crate::domain::production_units::ProductionItem| StockRecord::new();
     let city_inputs = CityViewInputs {
@@ -1242,8 +1270,11 @@ fn city_nodes_for_owner(state: &PlayableState, owner: PlayerId) -> Vec<CityNode>
 }
 
 /// Web `cities` jako `City` z `cities.ts` w zakresie czytanym przez `canFoundCity` (`ownerId`, `q`, `r`);
-/// `startCityState` / `foundedByOwner` undefined (stan nie ma miast-panstw ani znacznika zalozenia;
-/// `countsTowardCityFoundingLimit(undefined)` = `true`, `cities.ts:1125`).
+/// `startCityState` / `foundedByOwner` zostaja undefined, choc stan zna miasta-panstwa (`start_plan`) i
+/// historie przejec (`city_founder_fields`, `captured_from_owner_by_city`). Rozbieznosci z webem: odstep od
+/// miasta-panstwa 5 zamiast 3 heksow (`cities.ts:1303-1305`, RENDER_FRAME_STATE_DEFAULTS,
+/// `overlays.buildHighlight`); miasto zdobyte na pelnej cywilizacji liczy sie do limitu zakladania, a w webie
+/// nie (`main.ts:17721`, `cities.ts:1122-1124`).
 fn econ_cities_of(state: &PlayableState) -> Result<Vec<EconCity>, RenderFrameError> {
     state
         .cities

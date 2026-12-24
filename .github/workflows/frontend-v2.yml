@@ -107,6 +107,18 @@ jobs:
       - name: Mutacje harnessu i18n (dowod czerwieni)
         run: npm run harness:i18n:mutate
 
+      # Harness Start Rust path of the new-game wizard (jsdom, no browser). It was not wired into any job, so drift in its
+      # expectations went unnoticed. The pin (edb8fb56, fetched by the "Fetch web pin objects" step) is exported with
+      # git archive to a temp dir. A missing pin or locale directory is a harness error (exit 2), never a skip or a pass.
+      - name: Harness Start Rust kreatora nowej gry (jsdom)
+        shell: bash
+        run: |
+          pin_dir="$RUNNER_TEMP/pin-newgame-rust-path"
+          rm -rf "$pin_dir"
+          mkdir -p "$pin_dir"
+          git -C "$GITHUB_WORKSPACE" archive edb8fb56115e9dec0a58614dfb23ca6173d60c9a gra/src gra/data | tar -x -C "$pin_dir"
+          npm run harness:newgame-rust-path -- --pin-dir "$pin_dir"
+
       - name: Instalacja Playwright (przypieta wersja, poza repo)
         working-directory: ${{ runner.temp }}
         env:
