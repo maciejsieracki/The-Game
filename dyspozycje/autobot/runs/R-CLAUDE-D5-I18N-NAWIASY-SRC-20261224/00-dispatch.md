@@ -51,3 +51,8 @@ R-PROC-AUTOBOT §9. Bez merge do wip, PR, parity-v2, deployu, zmian w gra/. Agen
 5. Dołącz aktualny wip przed końcowym pomiarem (git merge rust-port-wip/civ3-claude-20261220 z origin); konflikty w locales/ i manifeście rozwiąż scaleniem obu zmian.
 6. Wynik końcowy: npm run check = 0, wszystkie *.test.mjs zielone, repin ui2c/3b/3c/3d różnic=0, harness:i18n i harness:i18n:mutate zielone.
 7. Tabela PL → EN zmienionych kluczy w raporcie r2 ma być pełna; dział ją przeczyta.
+
+## DOPISEK DZIAŁU D5 — zamknięcie (24.12)
+
+Reguła K07B-Z5 w verify-k07b-copies.mjs: zaakceptowana (wariant b). Zamienia dokładnie jeden zapis pinu (`'Za malo zlota (' + skarb + '/' + koszt + ')'`) na równoważny szablon; inna zmiana tej linii nadal czerwieni. Zakaz z dopisku r2 pkt 2 miał chronić przed luzowaniem porównania, a tego tu nie ma.
+Podstawa zamknięcia: Final Control r2 PASS-WITH-NOTES na e7cf0f3c1; jedyna uwaga wymagająca decyzji to ta reguła. Po e7cf0f3c1 kod i locales bez zmian (tylko raporty i rejestr z wip). Runda 3 nie zmieniała kodu. Tabelę PL → EN dział przeczytał: bez uwag.
