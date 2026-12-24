@@ -1613,8 +1613,20 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
             "shell command {name} must stay private"
         );
     }
-    // Engine commands still go through the one dispatch: only `engine_command` calls the engine
-    // `handle`, and the shell-only commands never build an `EngineCommand` themselves.
+    // Engine commands still go through the one dispatch: only `engine_command` calls
+    // `handle_request`, the shell function that calls the engine `handle`; no command calls
+    // `handle` directly, and the shell-only commands never build an `EngineCommand` themselves.
+    assert_eq!(TAURI_SHELL.matches("fn handle_request(").count(), 1);
+    assert!(!TAURI_SHELL.contains("pub fn handle_request"));
+    let handle_request = TAURI_SHELL
+        .split_once("\nfn handle_request(")
+        .expect("handle_request definition")
+        .1;
+    let handle_request = &handle_request[..handle_request.find("\n}\n").expect("body end")];
+    assert!(
+        handle_request.contains(".handle("),
+        "handle_request dispatches to the engine"
+    );
     for (name, body) in TAURI_SHELL.split("#[tauri::command]").skip(1).map(|rest| {
         let body = &rest[..rest.find("\n}\n").expect("command body end")];
         let name = shell_commands
@@ -1624,9 +1636,13 @@ fn tauri_shell_wires_the_same_command_and_event_contract() {
         (*name, body)
     }) {
         assert_eq!(
-            body.contains(".handle("),
+            body.contains("handle_request("),
             name == "engine_command",
             "only engine_command dispatches to the engine ({name})"
+        );
+        assert!(
+            !body.contains(".handle("),
+            "{name} must reach the engine through handle_request"
         );
         if name != "engine_command" && name != "render_session" {
             assert!(
