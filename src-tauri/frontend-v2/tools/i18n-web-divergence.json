@@ -1508,7 +1508,7 @@
       "lang": "pl",
       "kind": "nazwa-z-kodu",
       "webValue": "(brak hooka silnika)",
-      "value": "(silnik jeszcze tego nie obsługuje)",
+      "value": "(brak danych)",
       "reason": "Nazwa z kodu w tekście dla gracza zastąpiona zwykłymi słowami (decyzja właściciela 2026-12-23, poz. 44 rejestru D5, wariant B; R-CLAUDE-D5-I18N-NAZWY-Z-KODU-20261224; runda 3, ustalenie Evaluatora 2: słowo „hook”, src/ui/cityPanel/k06b-garnizon.ts:133). Web nadal pokazuje tekst z nazwą; odstępstwo jawne, reszta pliku bez zmian."
     },
     {

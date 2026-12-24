@@ -16,6 +16,8 @@ import type { MapSiegeContextDto as MapSiegeContext } from '../viewmodel/types';
 import { brandIconSvg } from './icons/brandAssets';
 import { pushOverlay, popOverlay } from './escapeOverlayStack';
 import { t } from '../i18n'; // i18n-overlay
+import { tryT } from '../i18n';
+import { unitTypeDisplay } from './engineTextKeys.ts';
 
 const OVERLAY_ID = 'city-attack-choice';
 
@@ -200,7 +202,7 @@ export function showCityAttackChoice(ctx: MapSiegeContext, actions: CityAttackCh
         ${garrisonTag}
         ${tagHtml('res-population', t('cac-population') + String(city.population))}
       </div>
-      <div class="civ-cac-attacker">${modalIcon('tb-army', 20)}${t('cac-attacker')} <b>${esc(unit.typeId)}</b></div>
+      <div class="civ-cac-attacker">${modalIcon('tb-army', 20)}${t('cac-attacker')} <b>${esc(unitTypeDisplay(tryT, unit.typeId))}</b></div>
       <!-- TODO (brak danych w kontrakcie MapSiegeContext): makieta KLATKA B pokazuje tu
            Region/Teren/Ture oraz pasek "Szanse szturmu" + pigulki modyfikatorow --
            MapSiegeContext niesie tylko city/atakujacy/garnizonUnit, bez sil/tereny/tury/
