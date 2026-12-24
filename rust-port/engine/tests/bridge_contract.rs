@@ -31,7 +31,7 @@ fn state_from(result: &BridgeResult) -> &bridge::EngineState {
 /// `COMMAND_KINDS.len()` is the declared number of variants: a new variant needs a new arm in
 /// `command_index` (compile error otherwise), a new entry here and a new sample in `every_command`
 /// (the completeness test fails otherwise).
-const COMMAND_KINDS: [&str; 32] = [
+const COMMAND_KINDS: [&str; 34] = [
     "create_session",
     "add_player",
     "select_unit",
@@ -56,6 +56,8 @@ const COMMAND_KINDS: [&str; 32] = [
     "get_field_power",
     "get_tile_yield",
     "clear_selection",
+    "build_improvement",
+    "undo_improvement",
     "enqueue_city_production",
     "remove_city_production",
     "promote_city_production",
@@ -94,14 +96,16 @@ fn command_index(command: &EngineCommand) -> usize {
         EngineCommand::GetFieldPower { .. } => 21,
         EngineCommand::GetTileYield { .. } => 22,
         EngineCommand::ClearSelection => 23,
-        EngineCommand::EnqueueCityProduction { .. } => 24,
-        EngineCommand::RemoveCityProduction { .. } => 25,
-        EngineCommand::PromoteCityProduction { .. } => 26,
-        EngineCommand::SetCityProductionPaused { .. } => 27,
-        EngineCommand::GetUnitCard { .. } => 28,
-        EngineCommand::GetCityPanel { .. } => 29,
-        EngineCommand::GetTurnEvents => 30,
-        EngineCommand::GetDiploList => 31,
+        EngineCommand::BuildImprovement { .. } => 24,
+        EngineCommand::UndoImprovement { .. } => 25,
+        EngineCommand::EnqueueCityProduction { .. } => 26,
+        EngineCommand::RemoveCityProduction { .. } => 27,
+        EngineCommand::PromoteCityProduction { .. } => 28,
+        EngineCommand::SetCityProductionPaused { .. } => 29,
+        EngineCommand::GetUnitCard { .. } => 30,
+        EngineCommand::GetCityPanel { .. } => 31,
+        EngineCommand::GetTurnEvents => 32,
+        EngineCommand::GetDiploList => 33,
     }
 }
 
@@ -189,6 +193,16 @@ fn every_command() -> Vec<EngineCommand> {
         EngineCommand::GetFieldPower { unit_ids: vec![1] },
         EngineCommand::GetTileYield { q: 1, r: 1 },
         EngineCommand::ClearSelection,
+        EngineCommand::BuildImprovement {
+            key: "farma".to_owned(),
+            q: 2,
+            r: 3,
+        },
+        EngineCommand::UndoImprovement {
+            key: "farma".to_owned(),
+            q: 2,
+            r: 3,
+        },
         EngineCommand::EnqueueCityProduction {
             city_id: 1,
             item_kind: civ_engine::domain::city_capture_apply::PlayableProductionKind::Budynek,

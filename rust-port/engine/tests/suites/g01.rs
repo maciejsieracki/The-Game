@@ -105,3 +105,5 @@ mod p4_1i2_frame_fire;
 mod p4_1i3_actions;
 #[path = "../p4_1i5a_move_shot.rs"]
 mod p4_1i5a_move_shot;
+#[path = "../p4_1i5b_siege_actions.rs"]
+mod p4_1i5b_siege_actions;

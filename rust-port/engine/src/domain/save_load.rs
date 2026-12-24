@@ -214,6 +214,39 @@ pub struct SavedPlayableSession {
     /// `state.params.seed`. Brak pola => 0.
     #[serde(default)]
     pub siege_battles_started: u32,
+    /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K4): wpisy budowy biezacej tury, web
+    /// `meta.pendingImprovementsTurn` (`main.ts:37448` zapis, `:47314` odczyt). Brak pola => pusta lista.
+    #[serde(default)]
+    pub pending_improvements_turn: Vec<SavedPendingImprovement>,
+    /// R-CLAUDE-D6-ULEPSZENIA-BUDOWA-SILNIK-20261223 (K4): wycinki w toku, web
+    /// `meta.hexClearingStates` (`main.ts:37447` zapis, `:47315` odczyt: tablica par `[hexKey, stan]`).
+    /// Brak pola => pusta lista.
+    #[serde(default)]
+    pub hex_clearing_states: Vec<(String, SavedHexClearing)>,
+}
+
+/// Wiersz `pendingImprovementsTurn` zapisu (web `PendingImprovementEntry`, `toSave`, `main.ts:37448`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SavedPendingImprovement {
+    pub hex_key: String,
+    pub key: String,
+    pub koszt_praca: f64,
+    pub action: String,
+}
+
+// Koszt Pracy jest skonczony (wartosci z danych i z budowy), wiec rownosc jest calkowita.
+impl Eq for SavedPendingImprovement {}
+
+/// Stan wycinki w zapisie (web `HexClearingState`, wpis `meta.hexClearingStates`, `main.ts:37447`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SavedHexClearing {
+    pub q: i32,
+    pub r: i32,
+    pub turns_left: i64,
+    pub praca_per_turn: i64,
+    pub owner_id: i64,
 }
 
 /// R-RUSTPORT-P4-364-FOG-SAVE-R1: jeden wpis `exploredByHuman` zapisu - web `[ownerId, string[]]`.

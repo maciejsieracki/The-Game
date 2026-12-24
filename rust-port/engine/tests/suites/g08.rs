@@ -7,18 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_m16_doc.rs"]
-mod p6_m16_doc;
-#[path = "../p6_m16_gallery.rs"]
-mod p6_m16_gallery;
-#[path = "../p6_m16_qualifier.rs"]
-mod p6_m16_qualifier;
-#[path = "../p6_m16_rules.rs"]
-mod p6_m16_rules;
-#[path = "../p6_m16_tables.rs"]
-mod p6_m16_tables;
-#[path = "../p6_m17_rebuild.rs"]
-mod p6_m17_rebuild;
 #[path = "../p6_m17_serialize.rs"]
 mod p6_m17_serialize;
 #[path = "../p6_m17_validate.rs"]
@@ -105,3 +93,17 @@ mod p6_repin_b2_production;
 mod p6_repin_b3_route;
 #[path = "../p6_repin_b3_wealth.rs"]
 mod p6_repin_b3_wealth;
+#[path = "../p6_repin_b_ration_era.rs"]
+mod p6_repin_b_ration_era;
+#[path = "../p6_repin_b_recompute_era.rs"]
+mod p6_repin_b_recompute_era;
+#[path = "../p6_repin_budynki_b_obrona_web.rs"]
+mod p6_repin_budynki_b_obrona_web;
+#[path = "../p6_repin_c_construction.rs"]
+mod p6_repin_c_construction;
+#[path = "../p6_repin_d2_full.rs"]
+mod p6_repin_d2_full;
+#[path = "../p6_repin_d2_head.rs"]
+mod p6_repin_d2_head;
+#[path = "../p6_repin_d2_imp.rs"]
+mod p6_repin_d2_imp;
