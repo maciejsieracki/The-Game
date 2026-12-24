@@ -7,101 +7,109 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_tower_target.rs"]
-mod p6_tower_target;
-#[path = "../p6_tower_target_wiring.rs"]
-mod p6_tower_target_wiring;
-#[path = "../p6_trade_pin.rs"]
-mod p6_trade_pin;
-#[path = "../p6_tura_ai_a.rs"]
-mod p6_tura_ai_a;
-#[path = "../p6_tura_ai_b.rs"]
-mod p6_tura_ai_b;
-#[path = "../p6_tura_ai_c.rs"]
-mod p6_tura_ai_c;
-#[path = "../p6_tura_ai_d.rs"]
-mod p6_tura_ai_d;
-#[path = "../p6_tura_ai_db.rs"]
-mod p6_tura_ai_db;
-#[path = "../p6_tura_ai_db2.rs"]
-mod p6_tura_ai_db2;
+#[path = "../barbarian_session_map_projection.rs"]
+mod barbarian_session_map_projection;
+#[path = "../counter_multipliers.rs"]
+mod counter_multipliers;
+#[path = "../economy_city_vectors_r4.rs"]
+mod economy_city_vectors_r4;
+#[path = "../map_generator.rs"]
+mod map_generator;
+#[path = "../mapgen_gen_opts.rs"]
+mod mapgen_gen_opts;
+#[path = "../p4_364_awaiting_seat.rs"]
+mod p4_364_awaiting_seat;
+#[path = "../p6_1_owner_seats.rs"]
+mod p6_1_owner_seats;
+#[path = "../p6_1b_playerstate.rs"]
+mod p6_1b_playerstate;
+#[path = "../p6_23_tables.rs"]
+mod p6_23_tables;
+#[path = "../p6_4_embark.rs"]
+mod p6_4_embark;
+#[path = "../p6_4_tables.rs"]
+mod p6_4_tables;
+#[path = "../p6_5b_bonuses.rs"]
+mod p6_5b_bonuses;
+#[path = "../p6_8a_production_costs.rs"]
+mod p6_8a_production_costs;
+#[path = "../p6_8d_wealth.rs"]
+mod p6_8d_wealth;
+#[path = "../p6_cred_wojna_forced.rs"]
+mod p6_cred_wojna_forced;
+#[path = "../p6_cred_wojna_vectors.rs"]
+mod p6_cred_wojna_vectors;
+#[path = "../p6_dyplo_multiwar2_balance.rs"]
+mod p6_dyplo_multiwar2_balance;
+#[path = "../p6_heal_maxhp_wire.rs"]
+mod p6_heal_maxhp_wire;
+#[path = "../p6_js_round_minus_zero.rs"]
+mod p6_js_round_minus_zero;
+#[path = "../p6_k5doc_t4c.rs"]
+mod p6_k5doc_t4c;
+#[path = "../p6_k5doc_t7a.rs"]
+mod p6_k5doc_t7a;
+#[path = "../p6_k5doc_t7b.rs"]
+mod p6_k5doc_t7b;
+#[path = "../p6_m02_quality.rs"]
+mod p6_m02_quality;
+#[path = "../p6_m03_masks.rs"]
+mod p6_m03_masks;
+#[path = "../p6_m03_strait.rs"]
+mod p6_m03_strait;
+#[path = "../p6_m06a4_trim.rs"]
+mod p6_m06a4_trim;
+#[path = "../p6_m06a9_edge.rs"]
+mod p6_m06a9_edge;
+#[path = "../p6_m07e2_a.rs"]
+mod p6_m07e2_a;
+#[path = "../p6_m13_a.rs"]
+mod p6_m13_a;
+#[path = "../p6_m18_a_generate.rs"]
+mod p6_m18_a_generate;
+#[path = "../p6_power_nozeros.rs"]
+mod p6_power_nozeros;
+#[path = "../p6_repin4_vectors.rs"]
+mod p6_repin4_vectors;
+#[path = "../p6_repin_d_work_tax_edge.rs"]
+mod p6_repin_d_work_tax_edge;
+#[path = "../p6_repin_ekonomia_e_terrain_rates.rs"]
+mod p6_repin_ekonomia_e_terrain_rates;
+#[path = "../p6_repin_ekonomii_era.rs"]
+mod p6_repin_ekonomii_era;
+#[path = "../p6_repin_oblezenie_limit_web.rs"]
+mod p6_repin_oblezenie_limit_web;
+#[path = "../p6_repin_rozejm_silnik.rs"]
+mod p6_repin_rozejm_silnik;
+#[path = "../p6_repin_wojna_b_army_consolidation.rs"]
+mod p6_repin_wojna_b_army_consolidation;
+#[path = "../p6_repin_wojna_d_engage.rs"]
+mod p6_repin_wojna_d_engage;
+#[path = "../p6_repin_wojna_d_vectors.rs"]
+mod p6_repin_wojna_d_vectors;
+#[path = "../p6_siege_capital_plunder.rs"]
+mod p6_siege_capital_plunder;
+#[path = "../p6_siege_tactics_endcheck.rs"]
+mod p6_siege_tactics_endcheck;
+#[path = "../p6_siege_transfer_prod.rs"]
+mod p6_siege_transfer_prod;
 #[path = "../p6_tura_ai_db3.rs"]
 mod p6_tura_ai_db3;
-#[path = "../p6_turn_econ_res_pipeline.rs"]
-mod p6_turn_econ_res_pipeline;
 #[path = "../p6_unit_power_maxnan.rs"]
 mod p6_unit_power_maxnan;
-#[path = "../p6_unit_replace_cost.rs"]
-mod p6_unit_replace_cost;
-#[path = "../p6_unit_replace_defs.rs"]
-mod p6_unit_replace_defs;
-#[path = "../p6_unit_replace_l2.rs"]
-mod p6_unit_replace_l2;
-#[path = "../p6_unit_replace_l3.rs"]
-mod p6_unit_replace_l3;
-#[path = "../p6_unit_replace_l3_state.rs"]
-mod p6_unit_replace_l3_state;
-#[path = "../p6_unit_replace_progress.rs"]
-mod p6_unit_replace_progress;
-#[path = "../p6_ustaw_adv_a.rs"]
-mod p6_ustaw_adv_a;
-#[path = "../p6_ustaw_trudnosc_a.rs"]
-mod p6_ustaw_trudnosc_a;
-#[path = "../p6_victory.rs"]
-mod p6_victory;
-#[path = "../p6_victory_wiring.rs"]
-mod p6_victory_wiring;
 #[path = "../p6_w6s_cooldown.rs"]
 mod p6_w6s_cooldown;
 #[path = "../p6_w6s_locks.rs"]
 mod p6_w6s_locks;
-#[path = "../p6_w6s_peace.rs"]
-mod p6_w6s_peace;
-#[path = "../p6_w6s_siege.rs"]
-mod p6_w6s_siege;
-#[path = "../p6_wieze_2b1.rs"]
-mod p6_wieze_2b1;
-#[path = "../p6_wieze_2b2.rs"]
-mod p6_wieze_2b2;
-#[path = "../p6_wire_war_declare.rs"]
-mod p6_wire_war_declare;
-#[path = "../p6_wire_war_declare_peace.rs"]
-mod p6_wire_war_declare_peace;
-#[path = "../p6_wire_war_dipl_steps.rs"]
-mod p6_wire_war_dipl_steps;
-#[path = "../p6_wire_war_diplo.rs"]
-mod p6_wire_war_diplo;
-#[path = "../p6_wire_war_epoch.rs"]
-mod p6_wire_war_epoch;
-#[path = "../p6_wire_war_forced_step.rs"]
-mod p6_wire_war_forced_step;
-#[path = "../p6_wire_war_inputs.rs"]
-mod p6_wire_war_inputs;
-#[path = "../p6_wire_war_march_adapter.rs"]
-mod p6_wire_war_march_adapter;
-#[path = "../p6_wire_war_march_core.rs"]
-mod p6_wire_war_march_core;
-#[path = "../p6_wire_war_march_vectors.rs"]
-mod p6_wire_war_march_vectors;
 #[path = "../p6_wire_war_pipeline.rs"]
 mod p6_wire_war_pipeline;
-#[path = "../p6_wire_war_pop.rs"]
-mod p6_wire_war_pop;
-#[path = "../p6_wire_war_siege_aiai.rs"]
-mod p6_wire_war_siege_aiai;
-#[path = "../p6_wire_war_siege_aiai_peace.rs"]
-mod p6_wire_war_siege_aiai_peace;
-#[path = "../p6_wire_war_siege_aiai_seq.rs"]
-mod p6_wire_war_siege_aiai_seq;
-#[path = "../p6_wire_war_state_owner.rs"]
-mod p6_wire_war_state_owner;
 #[path = "../p6_wire_war_stores.rs"]
 mod p6_wire_war_stores;
-#[path = "../p6_wire_war_view.rs"]
-mod p6_wire_war_view;
-#[path = "../p6_wojna_hamulec.rs"]
-mod p6_wojna_hamulec;
-#[path = "../p6_zapis_era_zapisu.rs"]
-mod p6_zapis_era_zapisu;
-#[path = "../p6_zapis_erawar_counts.rs"]
-mod p6_zapis_erawar_counts;
+#[path = "../p6_zloze_break_war_a.rs"]
+mod p6_zloze_break_war_a;
+#[path = "../tile_yield_view.rs"]
+mod tile_yield_view;
+#[path = "../trade.rs"]
+mod trade;
+#[path = "../unit_card_web_vectors.rs"]
+mod unit_card_web_vectors;

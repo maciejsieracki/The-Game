@@ -7,87 +7,93 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_zapis_loader_migrate.rs"]
-mod p6_zapis_loader_migrate;
-#[path = "../p6_zapis_migracje_generals_vectors.rs"]
-mod p6_zapis_migracje_generals_vectors;
-#[path = "../p6_zapis_migracje_planned_dedupe.rs"]
-mod p6_zapis_migracje_planned_dedupe;
-#[path = "../p6_zapis_migracje_stack_vectors.rs"]
-mod p6_zapis_migracje_stack_vectors;
-#[path = "../p6_zapis_replay_migrate.rs"]
-mod p6_zapis_replay_migrate;
-#[path = "../p6_zdobycie_miasta_a.rs"]
-mod p6_zdobycie_miasta_a;
-#[path = "../p6_zdobycie_miasta_a_bridge.rs"]
-mod p6_zdobycie_miasta_a_bridge;
-#[path = "../p6_zdobycie_miasta_b.rs"]
-mod p6_zdobycie_miasta_b;
-#[path = "../p6_zdobycie_miasta_b_bridge.rs"]
-mod p6_zdobycie_miasta_b_bridge;
-#[path = "../p6_zloza_basket.rs"]
-mod p6_zloza_basket;
-#[path = "../p6_zloze_break_war_a.rs"]
-mod p6_zloze_break_war_a;
-#[path = "../p6_zloze_grants_state.rs"]
-mod p6_zloze_grants_state;
-#[path = "../p6_zloze_wire_expire_tribute.rs"]
-mod p6_zloze_wire_expire_tribute;
-#[path = "../pathfinding.rs"]
-mod pathfinding;
-#[path = "../playable_map_generation.rs"]
-mod playable_map_generation;
-#[path = "../playable_mapgen_d1b.rs"]
-mod playable_mapgen_d1b;
-#[path = "../playable_slice.rs"]
-mod playable_slice;
-#[path = "../playable_speed_tempo.rs"]
-mod playable_speed_tempo;
-#[path = "../r3d_bitwa_dto_kontrakt.rs"]
-mod r3d_bitwa_dto_kontrakt;
-#[path = "../r3d_ruch_sciezka_kontrakt.rs"]
-mod r3d_ruch_sciezka_kontrakt;
+#[path = "../barbarian_raw_owner_boundary.rs"]
+mod barbarian_raw_owner_boundary;
+#[path = "../barbarians.rs"]
+mod barbarians;
+#[path = "../data_civilizations.rs"]
+mod data_civilizations;
+#[path = "../data_economy_society.rs"]
+mod data_economy_society;
+#[path = "../p4_1i1b_battle_instant.rs"]
+mod p4_1i1b_battle_instant;
+#[path = "../p4_1i2_frame.rs"]
+mod p4_1i2_frame;
+#[path = "../p6_5a_tables.rs"]
+mod p6_5a_tables;
+#[path = "../p6_6a_conquest.rs"]
+mod p6_6a_conquest;
+#[path = "../p6_7a_post_central.rs"]
+mod p6_7a_post_central;
+#[path = "../p6_7b_tables.rs"]
+mod p6_7b_tables;
+#[path = "../p6_8b_helpers_vectors.rs"]
+mod p6_8b_helpers_vectors;
+#[path = "../p6_8h_access.rs"]
+mod p6_8h_access;
+#[path = "../p6_8i_relief.rs"]
+mod p6_8i_relief;
+#[path = "../p6_brake_inputs.rs"]
+mod p6_brake_inputs;
+#[path = "../p6_cred_wojna.rs"]
+mod p6_cred_wojna;
+#[path = "../p6_dyplo_multiwar2_peace_helpers.rs"]
+mod p6_dyplo_multiwar2_peace_helpers;
+#[path = "../p6_k5_auto_vectors.rs"]
+mod p6_k5_auto_vectors;
+#[path = "../p6_k5doc_cavalry.rs"]
+mod p6_k5doc_cavalry;
+#[path = "../p6_k5loop_close.rs"]
+mod p6_k5loop_close;
+#[path = "../p6_k5loop_outcome_pin.rs"]
+mod p6_k5loop_outcome_pin;
+#[path = "../p6_m02_float_parse.rs"]
+mod p6_m02_float_parse;
+#[path = "../p6_m03_earth.rs"]
+mod p6_m03_earth;
+#[path = "../p6_m04_tables.rs"]
+mod p6_m04_tables;
+#[path = "../p6_m06a5_landfrac_edge.rs"]
+mod p6_m06a5_landfrac_edge;
+#[path = "../p6_m06b1_ocean.rs"]
+mod p6_m06b1_ocean;
+#[path = "../p6_m06b2_tiny.rs"]
+mod p6_m06b2_tiny;
+#[path = "../p6_m07a_rivers_a_caps.rs"]
+mod p6_m07a_rivers_a_caps;
+#[path = "../p6_m07e2_b.rs"]
+mod p6_m07e2_b;
+#[path = "../p6_m14_wonder.rs"]
+mod p6_m14_wonder;
+#[path = "../p6_m16_rules.rs"]
+mod p6_m16_rules;
+#[path = "../p6_power_rest.rs"]
+mod p6_power_rest;
+#[path = "../p6_repin_ai_zakup_rezerwa.rs"]
+mod p6_repin_ai_zakup_rezerwa;
+#[path = "../p6_repin_b2_production.rs"]
+mod p6_repin_b2_production;
+#[path = "../p6_repin_dystans_fieldpower.rs"]
+mod p6_repin_dystans_fieldpower;
+#[path = "../p6_repin_ekon_f_popcap.rs"]
+mod p6_repin_ekon_f_popcap;
+#[path = "../p6_repin_oblezenie_limit_lock.rs"]
+mod p6_repin_oblezenie_limit_lock;
+#[path = "../p6_repin_wojna_2_generals.rs"]
+mod p6_repin_wojna_2_generals;
+#[path = "../p6_siege_tactics_approach.rs"]
+mod p6_siege_tactics_approach;
+#[path = "../p6_siege_tactics_autobatch.rs"]
+mod p6_siege_tactics_autobatch;
+#[path = "../p6_siege_tactics_blow_env.rs"]
+mod p6_siege_tactics_blow_env;
+#[path = "../p6_siege_tactics_inputs_pos.rs"]
+mod p6_siege_tactics_inputs_pos;
+#[path = "../p6_state_src.rs"]
+mod p6_state_src;
+#[path = "../p6_trade_pin.rs"]
+mod p6_trade_pin;
+#[path = "../p6_wire_war_declare.rs"]
+mod p6_wire_war_declare;
 #[path = "../recruitment.rs"]
 mod recruitment;
-#[path = "../resource_production.rs"]
-mod resource_production;
-#[path = "../rng.rs"]
-mod rng;
-#[path = "../road_movement_multipliers.rs"]
-mod road_movement_multipliers;
-#[path = "../session_map_features.rs"]
-mod session_map_features;
-#[path = "../smoke.rs"]
-mod smoke;
-#[path = "../start_reveal.rs"]
-mod start_reveal;
-#[path = "../state_dto.rs"]
-mod state_dto;
-#[path = "../steam_adapter.rs"]
-mod steam_adapter;
-#[path = "../structure_defense_max.rs"]
-mod structure_defense_max;
-#[path = "../tile_yield_view.rs"]
-mod tile_yield_view;
-#[path = "../trade.rs"]
-mod trade;
-#[path = "../turn_economy.rs"]
-mod turn_economy;
-#[path = "../turn_events_web_vectors.rs"]
-mod turn_events_web_vectors;
-#[path = "../unit_card_web_vectors.rs"]
-mod unit_card_web_vectors;
-#[path = "../unit_epoch.rs"]
-mod unit_epoch;
-#[path = "../ustaw_jakosc_a_save.rs"]
-mod ustaw_jakosc_a_save;
-#[path = "../view_city_pin_vectors.rs"]
-mod view_city_pin_vectors;
-#[path = "../view_overlays_build.rs"]
-mod view_overlays_build;
-#[path = "../view_overlays_reach_path.rs"]
-mod view_overlays_reach_path;
-#[path = "../view_overlays_siege_wonder.rs"]
-mod view_overlays_siege_wonder;
-#[path = "../view_overlays_trade_workers.rs"]
-mod view_overlays_trade_workers;

@@ -1,10 +1,16 @@
-//! Strażnik rejestracji testów silnika (D5 TESTY-ENGINE-BINARKI, K6).
+//! Registration guard for the engine tests (D5 TESTY-ENGINE-BINARKI, K6; D5 TESTY-GRUPY-STABILNE).
 //!
-//! Każdy plik `tests/*.rs` musi być albo samodzielnym celem `[[test]]` w
-//! Cargo.toml, albo modułem jednej z grup `tests/suites/gNN.rs`
-//! (`#[path = "../<plik>.rs"]`). Plik bez rejestracji, rejestracja wskazująca
-//! brakujący plik i grupa bez celu w Cargo.toml czerwienią ten test.
-//! Naprawa: `python3 tests/suites/generate.py` z katalogu rust-port/engine.
+//! Each `tests/*.rs` file must belong to exactly one CI step:
+//! - main: a standalone `[[test]]` target (without `test = false`), or a module of one
+//!   of the groups `tests/suites/gNN.rs` (`#[path = "../<file>.rs"]`);
+//! - slow: a `[[test]]` target with `test = false` (an entry in SLOW_TESTS in generate.py),
+//!   which rust-engine.yml runs in its own step (`cargo test --test <file>`) and lints in
+//!   its own step (`cargo clippy --test <file>`), on Linux and Windows.
+//!
+//! A file without registration, a registration pointing at a missing file, a group without
+//! a Cargo target, a file in two steps at once, or a slow target without a CI step fails
+//! this test. Fix: `python3 tests/suites/generate.py` from rust-port/engine; a slow target
+//! also needs its step lines in rust-engine.yml.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -12,42 +18,66 @@ use std::path::Path;
 
 const FIX: &str = "naprawa: python3 tests/suites/generate.py (z katalogu rust-port/engine)";
 
-/// Stan rejestracji odczytany z drzewa plików i Cargo.toml.
+/// Registration state read from the file tree, Cargo.toml and rust-engine.yml.
 #[derive(Debug, Default, Clone)]
 struct Layout {
     /// Stemy plików `tests/*.rs` (bez podkatalogów).
     top_level: BTreeSet<String>,
     /// Ścieżki z sekcji `[[test]]`, np. `tests/ai_turn.rs`, `tests/suites/g01.rs`.
     cargo_paths: BTreeSet<String>,
+    /// Subset of `cargo_paths` with `test = false` (slow targets, own CI step).
+    slow_paths: BTreeSet<String>,
     /// Ścieżka grupy (`tests/suites/g01.rs`) -> stemy jej modułów.
     group_members: BTreeMap<String, BTreeSet<String>>,
+    /// Stem -> number of `cargo test ... --test <stem>` lines in rust-engine.yml.
+    ci_test_runs: BTreeMap<String, usize>,
+    /// Stem -> number of `cargo clippy ... --test <stem>` lines in rust-engine.yml.
+    ci_clippy_runs: BTreeMap<String, usize>,
+    /// Stems listed in SLOW_TESTS of tests/suites/generate.py (the source of truth for slow targets).
+    slow_listed: BTreeSet<String>,
 }
 
 fn check(layout: &Layout) -> Result<(), String> {
     let mut problems: Vec<String> = Vec::new();
 
-    let standalone: BTreeSet<String> = layout
+    let all_standalone: BTreeSet<String> = layout
         .cargo_paths
         .iter()
         .filter_map(|p| p.strip_prefix("tests/")?.strip_suffix(".rs"))
         .filter(|s| !s.contains('/'))
         .map(str::to_owned)
         .collect();
+    let slow: BTreeSet<String> = layout
+        .slow_paths
+        .iter()
+        .filter_map(|p| p.strip_prefix("tests/")?.strip_suffix(".rs"))
+        .filter(|s| !s.contains('/'))
+        .map(str::to_owned)
+        .collect();
+    let standalone: BTreeSet<String> = all_standalone.difference(&slow).cloned().collect();
     let grouped: BTreeSet<String> = layout.group_members.values().flatten().cloned().collect();
 
     for stem in &layout.top_level {
-        let is_standalone = standalone.contains(stem);
-        let is_grouped = grouped.contains(stem);
-        if !is_standalone && !is_grouped {
+        let in_main = standalone.contains(stem) || grouped.contains(stem);
+        let in_slow = slow.contains(stem);
+        if !in_main && !in_slow {
             problems.push(format!(
                 "tests/{stem}.rs nie ma rejestracji (ani [[test]], ani w grupie tests/suites)"
             ));
         }
-        if is_standalone && is_grouped {
+        if in_main && in_slow {
+            problems.push(format!(
+                "tests/{stem}.rs belongs to both the main and the slow CI step"
+            ));
+        }
+        if all_standalone.contains(stem) && grouped.contains(stem) {
             problems.push(format!("tests/{stem}.rs zarejestrowany dwa razy"));
         }
     }
-    for stem in standalone.iter().filter(|s| !layout.top_level.contains(*s)) {
+    for stem in all_standalone
+        .iter()
+        .filter(|s| !layout.top_level.contains(*s))
+    {
         problems.push(format!("[[test]] wskazuje brakujący tests/{stem}.rs"));
     }
     for stem in grouped.iter().filter(|s| !layout.top_level.contains(*s)) {
@@ -59,11 +89,58 @@ fn check(layout: &Layout) -> Result<(), String> {
         }
     }
 
+    // generate.py's SLOW_TESTS is the source of truth: test = false in Cargo.toml must match it exactly.
+    if layout.slow_listed != slow {
+        problems.push(format!(
+            "SLOW_TESTS in generate.py {:?} differs from test = false targets in Cargo.toml {:?}",
+            layout.slow_listed, slow
+        ));
+    }
+
+    // Slow targets are skipped by `cargo test --all-targets` and `cargo clippy --all-targets`,
+    // so each one needs its own explicit test and clippy run in rust-engine.yml on both OSes.
+    for stem in &slow {
+        let tests = layout.ci_test_runs.get(stem).copied().unwrap_or(0);
+        if tests < 2 {
+            problems.push(format!(
+                "slow target {stem}: needs `cargo test --test {stem}` in its own CI step on Linux and Windows (found {tests})"
+            ));
+        }
+        let clippy = layout.ci_clippy_runs.get(stem).copied().unwrap_or(0);
+        if clippy < 2 {
+            problems.push(format!(
+                "slow target {stem}: needs `cargo clippy --test {stem}` on Linux and Windows (found {clippy})"
+            ));
+        }
+    }
+
     if problems.is_empty() {
         Ok(())
     } else {
         Err(format!("{}\n{FIX}", problems.join("\n")))
     }
+}
+
+/// Counts `--test <stem>` pairs in `cargo test` and `cargo clippy` lines of the workflow.
+fn count_ci_runs(workflow: &str) -> (BTreeMap<String, usize>, BTreeMap<String, usize>) {
+    let mut test_runs = BTreeMap::new();
+    let mut clippy_runs = BTreeMap::new();
+    for line in workflow.lines() {
+        let counter = if line.contains("cargo test") {
+            &mut test_runs
+        } else if line.contains("cargo clippy") {
+            &mut clippy_runs
+        } else {
+            continue;
+        };
+        let words: Vec<&str> = line.split_whitespace().collect();
+        for pair in words.windows(2) {
+            if pair[0] == "--test" {
+                *counter.entry(pair[1].to_owned()).or_insert(0) += 1;
+            }
+        }
+    }
+    (test_runs, clippy_runs)
 }
 
 fn read_layout(root: &Path) -> Layout {
@@ -78,19 +155,34 @@ fn read_layout(root: &Path) -> Layout {
         }
     }
 
+    // Entries of [[test]] tables: (path, is_slow), where is_slow means `test = false`.
     let cargo = fs::read_to_string(root.join("Cargo.toml")).expect("Cargo.toml czytelny");
     let mut in_test_table = false;
+    let mut entries: Vec<(String, bool)> = Vec::new();
     for line in cargo.lines() {
         let t = line.trim();
         if t.starts_with('[') {
             in_test_table = t == "[[test]]";
+            if in_test_table {
+                entries.push((String::new(), false));
+            }
             continue;
         }
-        if in_test_table && t.starts_with("path") {
-            if let Some(value) = t.split('"').nth(1) {
-                layout.cargo_paths.insert(value.to_owned());
+        if in_test_table {
+            if t.starts_with("path") {
+                if let Some(value) = t.split('"').nth(1) {
+                    entries.last_mut().expect("wpis [[test]]").0 = value.to_owned();
+                }
+            } else if t == "test = false" {
+                entries.last_mut().expect("wpis [[test]]").1 = true;
             }
         }
+    }
+    for (path, slow) in entries.into_iter().filter(|(p, _)| !p.is_empty()) {
+        if slow {
+            layout.slow_paths.insert(path.clone());
+        }
+        layout.cargo_paths.insert(path);
     }
 
     for entry in fs::read_dir(root.join("tests/suites")).expect("tests/suites czytelne") {
@@ -118,6 +210,27 @@ fn read_layout(root: &Path) -> Layout {
             }
         }
     }
+
+    let generator =
+        fs::read_to_string(root.join("tests/suites/generate.py")).expect("generate.py czytelny");
+    let mut in_slow_block = false;
+    for line in generator.lines() {
+        let t = line.trim();
+        if t.starts_with("SLOW_TESTS = {") {
+            in_slow_block = true;
+        } else if in_slow_block && t.starts_with('}') {
+            in_slow_block = false;
+        } else if in_slow_block && t.starts_with('"') {
+            if let Some(stem) = t.split('"').nth(1) {
+                layout.slow_listed.insert(stem.to_owned());
+            }
+        }
+    }
+
+    // rust-engine.yml sits two levels above the engine crate (repository root/.github).
+    let workflow = fs::read_to_string(root.join("../../.github/workflows/rust-engine.yml"))
+        .expect("rust-engine.yml czytelny");
+    (layout.ci_test_runs, layout.ci_clippy_runs) = count_ci_runs(&workflow);
     layout
 }
 
@@ -132,12 +245,30 @@ fn consistent() -> Layout {
         top_level: set(&["a", "b", "solo"]),
         cargo_paths: set(&["tests/solo.rs", "tests/suites/g01.rs"]),
         group_members,
+        ..Layout::default()
     }
+}
+
+/// `consistent()` plus one slow target `slow_one`, registered in its own CI steps.
+fn with_slow_target() -> Layout {
+    let mut layout = consistent();
+    layout.top_level.insert("slow_one".to_owned());
+    layout.cargo_paths.insert("tests/slow_one.rs".to_owned());
+    layout.slow_paths.insert("tests/slow_one.rs".to_owned());
+    layout.slow_listed.insert("slow_one".to_owned());
+    layout.ci_test_runs.insert("slow_one".to_owned(), 2);
+    layout.ci_clippy_runs.insert("slow_one".to_owned(), 2);
+    layout
 }
 
 #[test]
 fn guard_accepts_consistent_layout() {
     assert_eq!(check(&consistent()), Ok(()));
+}
+
+#[test]
+fn guard_accepts_slow_target_run_by_ci_on_both_systems() {
+    assert_eq!(check(&with_slow_target()), Ok(()));
 }
 
 #[test]
@@ -190,6 +321,48 @@ fn guard_rejects_double_registration() {
         err.contains("tests/solo.rs zarejestrowany dwa razy"),
         "{err}"
     );
+}
+
+#[test]
+fn guard_rejects_slow_target_without_any_ci_step() {
+    let mut layout = with_slow_target();
+    layout.ci_test_runs.remove("slow_one");
+    let err = check(&layout).expect_err("a slow target without a CI step must fail");
+    assert!(
+        err.contains("slow target slow_one: needs `cargo test --test slow_one`"),
+        "{err}"
+    );
+}
+
+#[test]
+fn guard_rejects_slow_target_without_clippy_step() {
+    let mut layout = with_slow_target();
+    layout.ci_clippy_runs.insert("slow_one".to_owned(), 1);
+    let err = check(&layout).expect_err("a slow target without clippy on both systems must fail");
+    assert!(err.contains("cargo clippy --test slow_one"), "{err}");
+}
+
+#[test]
+fn guard_rejects_slow_target_also_in_main_group() {
+    let mut layout = with_slow_target();
+    layout
+        .group_members
+        .get_mut("tests/suites/g01.rs")
+        .expect("grupa g01")
+        .insert("slow_one".to_owned());
+    let err = check(&layout).expect_err("a slow target also in a main group must fail");
+    assert!(
+        err.contains("tests/slow_one.rs belongs to both the main and the slow CI step"),
+        "{err}"
+    );
+}
+
+#[test]
+fn guard_rejects_slow_target_missing_from_slow_list() {
+    let mut layout = with_slow_target();
+    layout.slow_listed.remove("slow_one");
+    let err = check(&layout).expect_err("test = false without a SLOW_TESTS entry must fail");
+    assert!(err.contains("differs from test = false targets"), "{err}");
 }
 
 #[test]

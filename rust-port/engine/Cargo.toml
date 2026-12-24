@@ -37,6 +37,12 @@ path = "tests/ai_turn.rs"
 name = "bridge_contract"
 path = "tests/bridge_contract.rs"
 
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
+[[test]]
+name = "p4_1i6_dlugi"
+path = "tests/p4_1i6_dlugi.rs"
+test = false
+
 [[test]]
 name = "p4_1j_general_target_vectors"
 path = "tests/p4_1j_general_target_vectors.rs"
@@ -61,6 +67,12 @@ path = "tests/p4_364_render_frame.rs"
 name = "p4_371_reselect"
 path = "tests/p4_371_reselect.rs"
 
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
+[[test]]
+name = "p4_407_fq_speed_bridge"
+path = "tests/p4_407_fq_speed_bridge.rs"
+test = false
+
 [[test]]
 name = "p4_417a_manual_body_vectors"
 path = "tests/p4_417a_manual_body_vectors.rs"
@@ -77,9 +89,29 @@ path = "tests/p6_combat_harness.rs"
 name = "p6_combat_nan_inf"
 path = "tests/p6_combat_nan_inf.rs"
 
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
+[[test]]
+name = "p6_d4_golden_maps_168x120"
+path = "tests/p6_d4_golden_maps_168x120.rs"
+test = false
+
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
 [[test]]
 name = "p6_d4_relief_seeds"
 path = "tests/p6_d4_relief_seeds.rs"
+test = false
+
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
+[[test]]
+name = "p6_d4_start_city_names"
+path = "tests/p6_d4_start_city_names.rs"
+test = false
+
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
+[[test]]
+name = "p6_k5loop_wiring_a_pin"
+path = "tests/p6_k5loop_wiring_a_pin.rs"
+test = false
 
 [[test]]
 name = "p6_m07a_grow"
@@ -121,6 +153,30 @@ path = "tests/p6_repin_wojna_3_hook.rs"
 name = "p6_repin_wojna_d_nav"
 path = "tests/p6_repin_wojna_d_nav.rs"
 
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
+[[test]]
+name = "p6_sesja_ai_b"
+path = "tests/p6_sesja_ai_b.rs"
+test = false
+
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
+[[test]]
+name = "p6_sesja_ai_c_players"
+path = "tests/p6_sesja_ai_c_players.rs"
+test = false
+
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
+[[test]]
+name = "p6_ustaw_adv_a"
+path = "tests/p6_ustaw_adv_a.rs"
+test = false
+
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
+[[test]]
+name = "p6_ustaw_trudnosc_a"
+path = "tests/p6_ustaw_trudnosc_a.rs"
+test = false
+
 [[test]]
 name = "p6_wire_war_state"
 path = "tests/p6_wire_war_state.rs"
@@ -148,6 +204,12 @@ path = "tests/p6_zapis_migracje_snapshot_load.rs"
 [[test]]
 name = "parity_suite"
 path = "tests/parity_suite.rs"
+
+# slow target: test = false, so `cargo test --all-targets` skips it; own CI step
+[[test]]
+name = "r3d_bitwa_dto_kontrakt"
+path = "tests/r3d_bitwa_dto_kontrakt.rs"
+test = false
 
 [[test]]
 name = "r3d_podswietlenie_budowy"

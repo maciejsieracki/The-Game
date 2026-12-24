@@ -7,101 +7,91 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p4_1i6_dlugi.rs"]
-mod p4_1i6_dlugi;
-#[path = "../p4_1q6_2_build_highlight.rs"]
-mod p4_1q6_2_build_highlight;
-#[path = "../p4_364_awaiting_seat.rs"]
-mod p4_364_awaiting_seat;
-#[path = "../p4_364_bridge_layers.rs"]
-mod p4_364_bridge_layers;
-#[path = "../p4_364_dto_bridge.rs"]
-mod p4_364_dto_bridge;
-#[path = "../p4_364_fog_save.rs"]
-mod p4_364_fog_save;
-#[path = "../p4_404_move_order.rs"]
-mod p4_404_move_order;
-#[path = "../p4_407_fq_speed_bridge.rs"]
-mod p4_407_fq_speed_bridge;
+#[path = "../city_growth.rs"]
+mod city_growth;
+#[path = "../city_id.rs"]
+mod city_id;
+#[path = "../data_terrain_map.rs"]
+mod data_terrain_map;
+#[path = "../p4_1i1_battle_outcome.rs"]
+mod p4_1i1_battle_outcome;
 #[path = "../p4_415_attack_orders.rs"]
 mod p4_415_attack_orders;
-#[path = "../p4_416_siege_manual_order.rs"]
-mod p4_416_siege_manual_order;
-#[path = "../p4_417a_manual_mode_state.rs"]
-mod p4_417a_manual_mode_state;
-#[path = "../p4_fq_speed.rs"]
-mod p4_fq_speed;
 #[path = "../p6_1_civ_entry_epoch.rs"]
 mod p6_1_civ_entry_epoch;
-#[path = "../p6_1_first_player_city.rs"]
-mod p6_1_first_player_city;
-#[path = "../p6_1_owner_seats.rs"]
-mod p6_1_owner_seats;
-#[path = "../p6_1_rng_mulberry.rs"]
-mod p6_1_rng_mulberry;
-#[path = "../p6_1b_playerstate.rs"]
-mod p6_1b_playerstate;
-#[path = "../p6_1c_braz_access.rs"]
-mod p6_1c_braz_access;
-#[path = "../p6_1c_llama_seed.rs"]
-mod p6_1c_llama_seed;
-#[path = "../p6_1c_start_cluster.rs"]
-mod p6_1c_start_cluster;
-#[path = "../p6_1c_tables.rs"]
-mod p6_1c_tables;
-#[path = "../p6_1d_city_names.rs"]
-mod p6_1d_city_names;
-#[path = "../p6_1d_civ_bonuses.rs"]
-mod p6_1d_civ_bonuses;
-#[path = "../p6_1d_tables.rs"]
-mod p6_1d_tables;
 #[path = "../p6_1e_civ_gaps.rs"]
 mod p6_1e_civ_gaps;
-#[path = "../p6_1e_civ_matrix.rs"]
-mod p6_1e_civ_matrix;
 #[path = "../p6_1e_civ_names.rs"]
 mod p6_1e_civ_names;
-#[path = "../p6_1e_js_compat.rs"]
-mod p6_1e_js_compat;
-#[path = "../p6_1e_tables.rs"]
-mod p6_1e_tables;
-#[path = "../p6_23_fort.rs"]
-mod p6_23_fort;
-#[path = "../p6_23_hexmove.rs"]
-mod p6_23_hexmove;
-#[path = "../p6_23_improvements.rs"]
-mod p6_23_improvements;
-#[path = "../p6_23_order.rs"]
-mod p6_23_order;
-#[path = "../p6_23_tables.rs"]
-mod p6_23_tables;
 #[path = "../p6_4_core.rs"]
 mod p6_4_core;
-#[path = "../p6_4_embark.rs"]
-mod p6_4_embark;
-#[path = "../p6_4_march.rs"]
-mod p6_4_march;
-#[path = "../p6_4_rally.rs"]
-mod p6_4_rally;
-#[path = "../p6_4_scout.rs"]
-mod p6_4_scout;
-#[path = "../p6_4_tables.rs"]
-mod p6_4_tables;
-#[path = "../p6_5a_cost.rs"]
-mod p6_5a_cost;
-#[path = "../p6_5a_display.rs"]
-mod p6_5a_display;
-#[path = "../p6_5a_ruch.rs"]
-mod p6_5a_ruch;
-#[path = "../p6_5a_stack.rs"]
-mod p6_5a_stack;
-#[path = "../p6_5a_tables.rs"]
-mod p6_5a_tables;
-#[path = "../p6_5b_bonuses.rs"]
-mod p6_5b_bonuses;
-#[path = "../p6_5b_format.rs"]
-mod p6_5b_format;
-#[path = "../p6_5b_manpower.rs"]
-mod p6_5b_manpower;
-#[path = "../p6_5b_replenish.rs"]
-mod p6_5b_replenish;
+#[path = "../p6_adv_q6_wire.rs"]
+mod p6_adv_q6_wire;
+#[path = "../p6_battle_setup_units.rs"]
+mod p6_battle_setup_units;
+#[path = "../p6_forced_war_g1.rs"]
+mod p6_forced_war_g1;
+#[path = "../p6_forced_war_g3.rs"]
+mod p6_forced_war_g3;
+#[path = "../p6_k5doc_t5b.rs"]
+mod p6_k5doc_t5b;
+#[path = "../p6_k5loop_auto_v2v7.rs"]
+mod p6_k5loop_auto_v2v7;
+#[path = "../p6_k5loop_siege_def.rs"]
+mod p6_k5loop_siege_def;
+#[path = "../p6_m03_tables.rs"]
+mod p6_m03_tables;
+#[path = "../p6_m05a_cover.rs"]
+mod p6_m05a_cover;
+#[path = "../p6_m06b2_specks.rs"]
+mod p6_m06b2_specks;
+#[path = "../p6_m10_placement.rs"]
+mod p6_m10_placement;
+#[path = "../p6_m10_tables.rs"]
+mod p6_m10_tables;
+#[path = "../p6_m10_v8sort.rs"]
+mod p6_m10_v8sort;
+#[path = "../p6_m14_range.rs"]
+mod p6_m14_range;
+#[path = "../p6_m16_doc.rs"]
+mod p6_m16_doc;
+#[path = "../p6_power_improvements.rs"]
+mod p6_power_improvements;
+#[path = "../p6_r7k7c_d3.rs"]
+mod p6_r7k7c_d3;
+#[path = "../p6_repin_a_costmult.rs"]
+mod p6_repin_a_costmult;
+#[path = "../p6_repin_ai_home.rs"]
+mod p6_repin_ai_home;
+#[path = "../p6_repin_ai_nearest_plan.rs"]
+mod p6_repin_ai_nearest_plan;
+#[path = "../p6_repin_ai_zakup_purchase.rs"]
+mod p6_repin_ai_zakup_purchase;
+#[path = "../p6_repin_d2_head.rs"]
+mod p6_repin_d2_head;
+#[path = "../p6_repin_rozejm_koniec.rs"]
+mod p6_repin_rozejm_koniec;
+#[path = "../p6_repin_unit_replace_execute.rs"]
+mod p6_repin_unit_replace_execute;
+#[path = "../p6_repin_wojna_a_formation.rs"]
+mod p6_repin_wojna_a_formation;
+#[path = "../p6_repin_wojna_b_ai_general.rs"]
+mod p6_repin_wojna_b_ai_general;
+#[path = "../p6_repin_wojna_c_war_brake.rs"]
+mod p6_repin_wojna_c_war_brake;
+#[path = "../p6_siege_capture_events.rs"]
+mod p6_siege_capture_events;
+#[path = "../p6_stan_ulepszenia.rs"]
+mod p6_stan_ulepszenia;
+#[path = "../p6_wieze_2b1.rs"]
+mod p6_wieze_2b1;
+#[path = "../p6_wire_war_siege_aiai.rs"]
+mod p6_wire_war_siege_aiai;
+#[path = "../p6_wire_war_state_owner.rs"]
+mod p6_wire_war_state_owner;
+#[path = "../rng.rs"]
+mod rng;
+#[path = "../state_dto.rs"]
+mod state_dto;
+#[path = "../view_overlays_build.rs"]
+mod view_overlays_build;
