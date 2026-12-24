@@ -64,3 +64,9 @@ R-PROC-AUTOBOT §9; bez zmian gra/, bez merge do wip, PR, parity-v2, deployu, pu
 - WEB ROZSTRZYGA (dyspozycja właściciela 2026-12-24): zanim jakakolwiek rola zapisze DECISION_REQUIRED, „do decyzji człowieka” albo pytanie, sprawdza kod webu na pinie (git show 07d2fbd72:..., git grep ... 07d2fbd72 -- gra/src). Jeśli web rozstrzyga, rób dokładnie jak web i zapisz to w raporcie z plikiem i linią. Pytanie wolno zadać tylko, gdy widać konflikt, nierozwiązany problem albo coś, czego web nie przedstawia, lub gdy dotyczy ona rzeczy spoza gry (limit rund, uprawnienia, środowisko); wtedy raport podaje, czego szukano w webie i gdzie. Pytanie „czy zrobić jak w webie” jest zakazane.
 
 - PROCESY: maszynę dzielą trzy tematy naraz. Zatrzymuj wyłącznie własne procesy, po PID zapisanym przy starcie. Zakaz `pkill`, `killall` i `kill` po nazwie programu lub wzorcu („cargo test”, „cargo clippy”, „bramki-przed-push”): 2026-12-24 takie polecenie przerwało testy innego tematu.
+
+## DOPISEK (rozstrzygnięcia działu po Evaluatorze r1, to samo ID)
+1. Zarzut 5, fort i posterunek: rozstrzyga web, structureDefenseBonusFor (main.ts:32961-32988). Heks z ulepszeniem `fort` daje obrońcy +100%, `posterunek` +50%, bitwa ma się odbyć. Odmowa rozkazu na takim heksie jest wadą do naprawy w tym temacie.
+2. Zarzut 5, heks z miastem: zajęcie i szturm miasta to osobne pozycje rejestru (53, 54, 73). Tutaj zostaje jawna odmowa z kodem i bez zmiany stanu, wpisana do listy K8 z linią webu. To nie jest pytanie do właściciela ani powód do FAIL.
+3. Zarzut 9 (pkill): fakt odnotowany, przerwane testy innych tematów dział powtórzył. Nie blokuje tematu; obowiązuje reguła PROCESY na dole reguł stałych. Ponowne naruszenie będzie wadą.
+4. Pozostałe zarzuty rozstrzygać według webu, każdy z plikiem i linią.
