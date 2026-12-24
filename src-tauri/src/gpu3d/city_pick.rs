@@ -107,6 +107,10 @@ pub enum FromMain {
     /// map (a cancel, a chosen unit), not with a panel of `main`.
     #[serde(rename = "cityPickClosed", rename_all = "camelCase")]
     Closed { id: u64, focus_map: bool },
+    /// The choice "besiege or storm?" is on the screen
+    /// ([`super::city_attack`]). It has no gate, so no number.
+    #[serde(rename = "cityAttackShown")]
+    AttackShown,
 }
 
 impl FromMain {
@@ -159,6 +163,7 @@ pub fn answer(gate: &CityPickGate, from_main: FromMain) -> Option<&'static str> 
         FromMain::Shown { id } => {
             (id != 0 && gate.0.load(Ordering::SeqCst) == id).then_some(UI_WINDOW_LABEL)
         }
+        FromMain::AttackShown => Some(UI_WINDOW_LABEL),
         FromMain::Closed { id, focus_map } => (gate.close(id) && focus_map).then_some(WINDOW_LABEL),
     }
 }
