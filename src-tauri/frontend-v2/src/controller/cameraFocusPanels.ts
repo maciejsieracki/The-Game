@@ -305,11 +305,20 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
     }
   };
 
-  /** Web `dismissToolbarSidePanels` (`:7146`). */
+  /** Web `dismissToolbarSidePanels` (`:7146`): the army, diplomacy and city lists. */
   const hideLists = (): void => {
     view?.armies.hide();
     deps.diploList.close();
     deps.cityList.close();
+  };
+
+  /**
+   * Web `selectPlayerUnit` with `keepListOpen = false` (`:7241`, `:7264`, `:7269`): the army list and the diplomacy UI
+   * close; the city list stays open (the web selection does not touch `cityListHud`).
+   */
+  const closeSelectionLists = (): void => {
+    view?.armies.hide();
+    deps.diploList.close();
   };
 
   let hidden = false;
@@ -424,7 +433,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
       const next = nextArmy(state, delta, unitQueue);
       const selected = await stateAfter(current, next ? { kind: 'select_unit', unit_id: next.id } : { kind: 'clear_selection' });
       if (!selected || !next) return null;
-      hideLists(); // `selectPlayerUnit` with `keepListOpen = false`, `:7241`, `:7269`
+      closeSelectionLists(); // `selectPlayerUnit` with `keepListOpen = false`, `:7241`, `:7269`
       return { q: next.position.x, r: next.position.y };
     }),
     canCycleWithSpace: () => view !== null && !deps.isTurnEnding() && !deps.isCityPickOpen()
@@ -494,7 +503,7 @@ export function createCameraFocusPanels(deps: CameraFocusPanelsDeps): CameraFocu
         if (!now || !allowed(now.state, now.sessionGeneration)) return;
         deps.closeCityPanel();
         await stateAfter(current, { kind: 'select_unit', unit_id: unitId });
-        if (current === view) hideLists(); // `keepListOpen = false`, `:7241`, `:7269`
+        if (current === view) closeSelectionLists(); // `keepListOpen = false`, `:7241`, `:7269`
       });
     },
     async refresh(apply) {

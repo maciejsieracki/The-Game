@@ -1,6 +1,6 @@
 /**
  * controller/cityListMount.ts — the list of the player's cities in the session view (topic
- * R-CLAUDE-R3D-D2-LISTA-MIAST-PRZYCISK-20261224). Web at pin 07d2fbd72: the list is created in `mountD1bHud`
+ * D2-67). Web at pin 07d2fbd72: the list is created in `mountD1bHud`
  * (`gra/src/main.ts:26530-26542`), its rows come from `buildPlayerCityListEntries` (`:8190-8215`), the toolbar toggle
  * is `onOpenCities` (`:26649-26661`), and a row opens the city panel through `openCityPanelForPlayer` (`:7195`).
  *

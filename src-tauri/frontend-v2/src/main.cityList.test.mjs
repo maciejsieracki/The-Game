@@ -1,4 +1,4 @@
-// R-CLAUDE-R3D-D2-LISTA-MIAST-PRZYCISK-20261224: the list of the player's cities in the real main.ts. main.ts is bundled
+// D2-67: the list of the player's cities in the real main.ts. main.ts is bundled
 // and run in jsdom; only the wizard and the Rust side are fake. The city-list medallion is clicked, the list is built from
 // the answers of the fake engine (`get_state`, `render_session`). Web lines: gra/src/main.ts @07d2fbd72.
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import test from 'node:test';
+import test, { afterEach } from 'node:test';
 import { JSDOM } from 'jsdom';
 import { bundle } from '../tools/dom-harness/build.mjs';
 import { EMPTY_CITY, UI_PARAMS } from './cityPanel.fixture.mjs';
@@ -176,6 +176,13 @@ async function open() {
   await until('city list', list);
   await wait(20);
 }
+/** Every test starts with the list closed: a list left open by one test is not the business of the next one. */
+afterEach(async () => {
+  if (list()) {
+    medallion().click();
+    await wait(40);
+  }
+});
 const NOT_FOR_THE_PLAYER = /undefined|NaN|null|GAP_|clhd-|bpan-|mtb-/;
 
 test('start: before a game nothing is mounted or read', async () => {
@@ -231,6 +238,7 @@ test('a press on a row closes the list and opens the city panel of that city', a
   // `hideLists` in `openCity`: removing that call changes nothing observable.
   assert.equal(armies(), null, 'the army list is closed too');
 });
+
 
 test('the end of the turn with N: the open list is read again and shows the new values, and stays open', async () => {
   await start();
@@ -310,12 +318,15 @@ test('a new state of the same game is read again: the open list shows the new po
   }
 });
 
-test('a new game closes the list', async () => {
+test('a new game closes the list; the list of the new game is read again on opening', async () => {
   await start();
   await open();
+  assert.equal(rows().length, 2, 'the list is open with its rows before the new game');
   await newGame();
-  assert.equal(list(), null);
+  assert.equal(list(), null, 'the new game closes the list');
   assert.ok(!medallion().classList.contains('on'));
+  await open();
+  assert.deepEqual(rows().map(nameIn), ['Rzym', 'Ostia'], 'the rows of the new game');
 });
 
 test('a language change redraws the open list in place: the title, the rows and the garrison line', async () => {
@@ -330,4 +341,13 @@ test('a language change redraws the open list in place: the title, the rows and 
   choose('pl');
   assert.equal(list().querySelector('.sl-title').textContent, 'Miasta');
   assert.match(row('Rzym').textContent, /stolica.*3 mieszk\..*Garnizon: 2/s);
+});
+
+test('Space selects the next army and the open city list stays open (web selectPlayerUnit does not close it)', async () => {
+  await start();
+  await open();
+  const { calls } = await effect(() => press(' ', 'Space', W.document.body));
+  assert.ok(calls.includes('select_unit'), 'Space selects the next army');
+  assert.ok(list(), 'the city list stays open');
+  assert.equal(medallion().classList.contains('on'), true);
 });
