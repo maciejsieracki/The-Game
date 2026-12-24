@@ -22,15 +22,15 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use civ_engine::domain::playable::{PlayableGame, StartGameParams};
 use civ_renderer::core::map_style::QualityTier;
-use civ_renderer::gpu::{msaa_support, wgpu, GpuContext, RgbaImage};
+use civ_renderer::gpu::{msaa_support, wgpu, GpuContext};
 use civ_view_model::{BattleSide, BattleViewDto};
 
 use super::battle::tests::setup;
 use super::camera::{CameraRig, WindowInput};
-use super::present::{encode_copy, Blitter, PresentPath};
+use super::present::{PresentPath, WindowFrame};
 use super::runtime::{
-    test_battle, test_open_battle, test_render_window, test_scene, test_scene_mut, test_world,
-    World,
+    test_battle, test_close_scene, test_open_battle, test_render_window, test_scene,
+    test_scene_mut, test_world, World,
 };
 use super::scene::{zoom_flags_at, SessionScene};
 use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand};
@@ -38,10 +38,8 @@ use crate::bridge::{BridgeRequest, CivEngineAdapter, EngineBridge, EngineCommand
 type SharedEngine = Arc<Mutex<EngineBridge<CivEngineAdapter>>>;
 
 /// [`super::present::Presenter`] with an offscreen texture for the swap chain.
-pub(super) struct Screen {
-    path: PresentPath,
-    blitter: Blitter,
-    texture: Option<wgpu::Texture>,
+struct Screen {
+    frame: WindowFrame,
     window: wgpu::Texture,
     /// Presents by copy and by blit.
     presents: (u32, u32),
@@ -52,53 +50,28 @@ impl Screen {
         // The formats `choose_path` maps to the two paths.
         let format = match path {
             PresentPath::GpuCopy => wgpu::TextureFormat::Rgba8UnormSrgb,
-            PresentPath::Readback => wgpu::TextureFormat::Bgra8UnormSrgb,
+            PresentPath::GpuBlit => wgpu::TextureFormat::Bgra8UnormSrgb,
         };
+        let window = window_texture(ctx, format, (1, 1));
         Self {
-            path,
-            blitter: Blitter::new(&ctx.device, format),
-            texture: None,
-            window: window_texture(ctx, format, (1, 1)),
+            frame: WindowFrame::new(&ctx.device, format, window.usage()),
+            window,
             presents: (0, 0),
         }
     }
 
-    pub(super) const fn path(&self) -> PresentPath {
-        self.path
-    }
-
-    pub(super) fn size(&self) -> (u32, u32) {
+    fn size(&self) -> (u32, u32) {
         (self.window.width(), self.window.height())
     }
 
-    pub(super) fn upload(&mut self, ctx: &GpuContext, image: &RgbaImage) {
-        self.texture = None;
-        self.blitter.upload(ctx, image);
-    }
-
-    pub(super) fn set_texture(&mut self, texture: wgpu::Texture) {
-        self.texture = Some(texture);
-    }
-
     fn present(&mut self, ctx: &GpuContext) {
-        let mut encoder = ctx
-            .device
-            .create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
-        if let Some(src) = &self.texture {
-            let (w, h) = self.size();
-            encode_copy(&mut encoder, src, &self.window, w, h);
-            self.presents.0 += 1;
-        } else {
-            assert!(self.blitter.has_frame(), "nothing to present");
-            let view = self.window.create_view(&Default::default());
-            self.blitter.encode(&mut encoder, &view);
-            self.presents.1 += 1;
+        match self.frame.draw(ctx, &self.window) {
+            Some(PresentPath::GpuCopy) => self.presents.0 += 1,
+            Some(PresentPath::GpuBlit) => self.presents.1 += 1,
+            None => panic!("nothing to present"),
         }
-        ctx.queue.submit([encoder.finish()]);
     }
-}
 
-impl Screen {
     fn resize(&mut self, ctx: &GpuContext, size: (u32, u32)) {
         if self.size() != size {
             self.window = window_texture(ctx, self.window.format(), size);
@@ -132,7 +105,7 @@ fn window_texture(
 /// Labels of every texture the window creates (the rest are buffers).
 const TEXTURE_LABELS: [&str; 7] = [
     WINDOW_LABEL,
-    "gpu3d frame",
+    "gpu3d uploaded frame",
     "mesh color target",
     "mesh color msaa",
     "mesh depth",
@@ -534,7 +507,8 @@ impl Window {
 
     fn frame(&mut self) -> (u32, u32) {
         let ctx = &self.gpu.ctx;
-        let target = test_render_window(&mut self.world, ctx, &mut self.screen, &self.rig)
+        let out = (self.screen.size(), &mut self.screen.frame);
+        let target = test_render_window(&mut self.world, ctx, out, &self.rig)
             .unwrap_or_else(|e| panic!("render: {e}"));
         self.screen.present(ctx);
         self.screen.present(ctx);
@@ -614,9 +588,11 @@ fn report(line: &str) {
     writeln!(std::io::stderr().lock(), "leak: {line}").expect("stderr");
 }
 
-const PATHS: [PresentPath; 2] = [PresentPath::GpuCopy, PresentPath::Readback];
+const PATHS: [PresentPath; 2] = [PresentPath::GpuCopy, PresentPath::GpuBlit];
 
-/// The world map: 20 sizes and 20 DPI / zoom changes on both frame paths.
+/// The world map: 20 sizes and 20 DPI / zoom changes on both frame paths, then
+/// 20 sizes without a scene, when the window shows a solid frame uploaded from
+/// RAM ([`WindowFrame::upload`]).
 #[test]
 fn map_window_changes_free_gpu_resources() {
     for path in PATHS {
@@ -628,6 +604,9 @@ fn map_window_changes_free_gpu_resources() {
             let name = format!("map {path:?} {what}");
             assert_eq!(win.cycles(&name, steps, Leak::Nothing), Ok(()));
         }
+        test_close_scene(&mut win.world);
+        let name = format!("solid {path:?} sizes");
+        assert_eq!(win.cycles(&name, &SIZES, Leak::Nothing), Ok(()));
         let (copies, blits) = win.screen.presents;
         assert!(blits > 0, "{path:?}");
         assert_eq!(copies > 0, path == PresentPath::GpuCopy, "{path:?}");
@@ -655,7 +634,7 @@ fn battle_changes(path: PresentPath, map: bool) {
 }
 
 /// Both frame paths: the copy needs a drawing buffer of the window size, the
-/// smaller ones of [`MIXED`] are read back and blitted.
+/// smaller ones of [`MIXED`] are blitted.
 ///
 /// Nearly all of its time is the 20 battle frames, 1.3 s each on llvmpipe.
 #[test]

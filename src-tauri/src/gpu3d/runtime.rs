@@ -974,70 +974,25 @@ pub(crate) const fn test_move_anim(world: &World) -> Option<&ActiveMove> {
     world.move_anim.as_ref()
 }
 
+/// Takes the scene away: [`World::render`] then uploads the solid frame that
+/// the window shows before a session.
+#[cfg(test)]
+pub(super) fn test_close_scene(world: &mut World) {
+    world.scene = None;
+}
+
 /// The drawing part of one redraw of `thread_main` (drawing-buffer size, then
 /// [`World::render`]) for a window without a surface; returns the size.
-/// `World::render` needs a `Presenter` with a swap chain, so its steps are
-/// repeated here on `out`.
 #[cfg(test)]
 pub(super) fn test_render_window(
     world: &mut World,
     ctx: &GpuContext,
-    out: &mut super::resize_leak_tests::Screen,
+    (window, out): ((u32, u32), &mut WindowFrame),
     rig: &CameraRig,
 ) -> Result<(u32, u32), String> {
     let ratio = frame_pixel_ratio(world.scene.as_ref(), rig.scale());
-    let size = render_target_size(out.size(), rig.scale(), ratio);
-    let gpu_copy = out.path() == PresentPath::GpuCopy && out.size() == size;
-    let texture = if gpu_copy {
-        world.battle.render_texture(ctx, size.0, size.1)
-    } else if let Some(image) = world.battle.render(ctx, size.0, size.1) {
-        let image = image?;
-        out.upload(ctx, &image);
-        world.image = Some(image);
-        world.texture = None;
-        return Ok(size);
-    } else {
-        None
-    };
-    let texture = if let Some(texture) = texture {
-        texture?
-    } else {
-        world.set_zoom_lod(rig)?;
-        let camera = rig.pick_camera().ok_or("no camera")?;
-        let scene = world.scene.as_mut().ok_or("no scene")?;
-        let mut extra = scene.label_batches(&camera, size.0, size.1)?;
-        extra.extend(scene.city_alert_batches(&camera, size.0, size.1)?);
-        extra.extend(scene.route_label_batches(&camera, size.0, size.1)?);
-        let effects = scene.frame_effects()?;
-        let clear = world.draw.clear;
-        let cache = &mut world.gpu_cache;
-        world
-            .draw
-            .with_frame(extra, |batches| {
-                render_batches_persistent_target(
-                    ctx,
-                    size.0,
-                    size.1,
-                    batches,
-                    &camera,
-                    &SceneLights::web_roblox(),
-                    clear,
-                    &effects,
-                    cache,
-                )
-            })
-            .map_err(|e| e.to_string())?
-    };
-    if gpu_copy {
-        out.set_texture(texture.clone());
-        world.texture = Some(texture);
-        world.image = None;
-    } else {
-        let image = read_texture_rgba8(ctx, &texture, size.0, size.1).map_err(|e| e.to_string())?;
-        out.upload(ctx, &image);
-        world.image = Some(image);
-        world.texture = None;
-    }
+    let size = render_target_size(window, rig.scale(), ratio);
+    world.render(ctx, size, out, rig)?;
     Ok(size)
 }
 
