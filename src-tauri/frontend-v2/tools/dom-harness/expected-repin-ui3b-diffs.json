@@ -10,13 +10,13 @@
    "bug": false
   },
   "RUST_START_STEP": {
-   "desc": "Start w porcie nie wywołuje onStart od razu i nie pokazuje ekranu „Generowanie świata…” z weba: pokazuje krok „Podsumowanie nowej gry” z przyciskiem „Utwórz grę w silniku”. Driver run-repin-ui3b.mjs tego przycisku nie klika (tylko `.nav .nb.next`), więc parametry onStart portu NIE są porównywane: to ograniczenie pokrycia (patrz purpose), a nie zgodność. Różni się ekran (gen-visual, tytuł, przycisk) i geometria `.content`.",
-   "ref": "Ta sama kategoria w bazie harness:newgame (RUST_START_STEP, topic R-CLAUDE-HARNESS-NEWGAME-B-20261220); port newGameFlow.ts „Utwórz grę w silniku”",
+   "desc": "Start w porcie nie wywołuje onStart od razu i nie pokazuje ekranu „Generowanie świata…” z weba: pokazuje krok „Podsumowanie nowej gry” z przyciskiem „Utwórz grę”. Driver run-repin-ui3b.mjs tego przycisku nie klika (tylko `.nav .nb.next`), więc parametry onStart portu NIE są porównywane: to ograniczenie pokrycia (patrz purpose), a nie zgodność. Różni się ekran (gen-visual, tytuł, przycisk) i geometria `.content`.",
+   "ref": "Ta sama kategoria w bazie harness:newgame (RUST_START_STEP, topic R-CLAUDE-HARNESS-NEWGAME-B-20261220); port newGameFlow.ts l.2447 (przycisk `t('ng-create-session')`, tekst „Utwórz grę”; locales/pl/newgame.ftl l.234)",
    "bug": false
   },
   "ASYNC_QUERY_DEFAULT": {
-   "desc": "NIEUSTALONA, nie zamierzone odstępstwo: po zmianie typu świata na „ziemia” web ustawia domyślny udział lądu 20, a port w prefs zapisanych po zmianie zostaje przy 50 (wpis `ng-k4-ziemia` #0 usunięty z listy wyjątków, bo przyczyna nie jest ustalona). Mechanizm wskazany przez kod: zapis prefs przy zmianie typu świata (newGameFlow.ts l.1794, markNewGamePrefsDirtyAndSave przed przeliczeniem) odbywa się PRZED przeliczeniem udziału lądu (syncAdvLandFromWorldType, l.2150 w renderSettStep; l.2536 po asynchronicznym prepare). Hipoteza niezweryfikowana: zapisany stan nie zawiera przeliczonej wartości; nie zmierzono wartości w pamięci. Do potwierdzenia w natywnym biegu (nie w harnessie). Brak wpisu na liście wyjątków: wynik czerwony do czasu ustalenia przyczyny.",
-   "ref": "Ta sama kategoria w bazie harness:newgame (ASYNC_QUERY_DEFAULT, topic R-CLAUDE-HARNESS-NEWGAME-B-20261220); port newGameFlow.ts ~l.519 (komentarz o asynchronicznym snapshocie)",
+   "desc": "NIEUSTALONA, nie zamierzone odstępstwo: po zmianie typu świata na „ziemia” web ustawia domyślny udział lądu 20, a port w prefs zapisanych po zmianie zostaje przy 50 (wpis `ng-k4-ziemia` #0 usunięty z listy wyjątków, bo przyczyna nie jest ustalona). Mechanizm wskazany przez kod: zapis prefs przy zmianie typu świata (newGameFlow.ts l.1794, markNewGamePrefsDirtyAndSave przed przeliczeniem) odbywa się PRZED przeliczeniem udziału lądu (syncAdvLandFromWorldType, l.2150 w renderSettStep; l.2536 po asynchronicznym prepare). Hipoteza niezweryfikowana: zapisany stan nie zawiera przeliczonej wartości. Zmierzono zapisane prefs (web 20, port 50); nie zmierzono wartości udziału lądu w pamięci (stanu kontrolki i JS w chwili renderu). Do potwierdzenia w natywnym biegu (nie w harnessie). Brak wpisu na liście wyjątków: wynik czerwony do czasu ustalenia przyczyny.",
+   "ref": "Ta sama kategoria w bazie harness:newgame (ASYNC_QUERY_DEFAULT, topic R-CLAUDE-HARNESS-NEWGAME-B-20261220); port newGameFlow.ts l.524 (komentarz o asynchronicznym snapshocie w resetAdvLandOnWorldTypeChange)",
    "bug": false
   },
   "PIX_DERIVED": {
