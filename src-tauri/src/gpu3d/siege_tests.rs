@@ -943,14 +943,10 @@ fn a_storm_closes_the_choice_city_or_unit() {
                 w.input(json!({ "kind": kind, "button": 0, "x": 240, "y": 150 }));
             }
         };
-        // Every press tells `main` too (D2-47); here only what follows it.
-        let told = |w: &mut Window| {
-            let mut events = std::mem::take(&mut w.told);
-            events.retain(|e| !matches!(e, MainEvent::Press(_)));
-            events
-        };
+        // Each press on the map comes first, once (D2-47).
+        let press = MainEvent::map_pressed(w.generation);
         let opened = |events: &[MainEvent]| match events {
-            [MainEvent::CityPick(ToMain::Open { pick }), ..] => {
+            [first, MainEvent::CityPick(ToMain::Open { pick }), ..] if *first == press => {
                 (pick.id, pick.city_id, pick.unit_ids.clone())
             }
             _ => panic!("no choice: {events:?}"),
@@ -970,11 +966,11 @@ fn a_storm_closes_the_choice_city_or_unit() {
         assert!(gate.is_open() && !w.open());
         w.frame(16.0);
         assert!(w.open() && !gate.is_open(), "the choice covers the battle");
-        let events = told(&mut w);
+        let events = std::mem::take(&mut w.told);
         let (id, city, units) = opened(&events);
         assert_eq!((id, city, units), (1, 901, vec![7900]));
         let close = MainEvent::CityPick(ToMain::Close { id });
-        assert_eq!(events[1..], [close]);
+        assert_eq!(events[2..], [close]);
         // Late answers of `main` move no window over the battle.
         let focus_map = true;
         for late in [FromMain::Shown { id }, FromMain::Closed { id, focus_map }] {
@@ -1014,10 +1010,117 @@ fn a_storm_closes_the_choice_city_or_unit() {
         // The map takes the next click as if nothing had been open.
         w.rig.apply(&WindowInput::FocusHex { q, r, dist });
         click(&mut w);
-        assert_eq!(opened(&told(&mut w)).0, 2);
+        assert_eq!(opened(&w.told).0, 2);
+        assert_eq!(w.told.len(), 2);
         click(&mut w);
+        let close = MainEvent::CityPick(ToMain::Close { id: 2 });
+        assert_eq!(w.told[2..], [press, close]);
         w.assert_map_is_back();
     }
+}
+
+/// The payloads of `input.js` (fixture checked by `map3dInput.test.mjs`): only
+/// V, H and P act in a battle, no key acts on the map.
+#[test]
+fn battle_keys_do_what_the_fixture_says() {
+    let keys: Vec<Value> =
+        serde_json::from_str(include_str!("testdata/battle-keys.json")).expect("fixture");
+    let mut w = Window::new(catapult());
+    let look = |w: &mut Window| {
+        let a = w.active();
+        (a.clock.speed_idx(), a.bars_visible, a.clock.paused())
+    };
+    for key in keys.iter().filter(|k| !k["effect"].is_null()) {
+        w.input(key["sent"].clone());
+        assert_eq!(w.frame(16.0), FramePlan::Present, "on the map: {key}");
+    }
+    w.ui(START);
+    w.frame(16.0);
+    for key in &keys {
+        let (idx, bars, paused) = look(&mut w);
+        w.input(key["sent"].clone());
+        w.frame(16.0);
+        let want = match key["effect"].as_str() {
+            Some("speed") => (idx + 1, bars, paused),
+            Some("bars") => (idx, !bars, paused),
+            Some("pause") => (idx, bars, !paused),
+            _ => (idx, bars, paused),
+        };
+        assert_eq!(look(&mut w), want, "{key}");
+    }
+    assert!(w.open());
+    assert_eq!(w.errors, Vec::<String>::new());
+    let selected = w
+        .engine
+        .lock()
+        .expect("lock")
+        .adapter()
+        .state()
+        .selected_unit_id;
+    assert_eq!(selected, Some(ANCHOR), "Escape reached the map");
+}
+
+/// Cost of the battle (`--ignored --nocapture`): the time the window holds the
+/// engine lock for one step and the time of one frame.
+#[test]
+#[ignore = "measurement"]
+fn perf_siege_step_and_frame() {
+    fn median(mut v: Vec<f64>) -> (f64, f64) {
+        v.sort_by(f64::total_cmp);
+        (v[v.len() / 2], v[v.len() - 1])
+    }
+    let ms = |t: std::time::Instant| t.elapsed().as_secs_f64() * 1000.0;
+    for (name, presses) in [("1x", 0), ("16x", 4), ("512x", 9)] {
+        let mut w = Window::new(ram_and_towers());
+        let mut screen = Screen::new();
+        w.ui(START);
+        w.frame(16.0);
+        for _ in 0..presses {
+            w.battle_key("v");
+        }
+        let (mut ticks, mut frames) = (Vec::new(), Vec::new());
+        while w.open() && !w.last_frame().finished && ticks.len() < 400 {
+            let t = std::time::Instant::now();
+            w.frame(16.7);
+            ticks.push(ms(t));
+            if let Some(screen) = screen.as_mut().filter(|_| ticks.len() % 100 == 1) {
+                let t = std::time::Instant::now();
+                screen.picture(&mut w, "perf");
+                frames.push(ms(t));
+            }
+        }
+        let n = ticks.len();
+        println!("tick {name}: median/max {:.2?} ms (n={n})", median(ticks));
+        if let Some(screen) = &screen {
+            let f = median(frames);
+            println!("render {name} {}: {f:.1?} ms", screen.ctx.describe());
+        }
+    }
+    // The lock alone, on the state of a standard map.
+    let params: StartGameParams = StartGameParams {
+        map_size: "Standardowy".to_owned(),
+        ..Default::default()
+    };
+    let big = PlayableGame::new(params).expect("standard map");
+    let size = big.state().map.tiles.len();
+    let t = std::time::Instant::now();
+    for _ in 0..50 {
+        std::hint::black_box(big.state().clone());
+    }
+    println!("copy of a state with {size} tiles: {:.2} ms", ms(t) / 50.0);
+    let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(ram_and_towers()));
+    bridge
+        .handle(BridgeRequest::new("p", START))
+        .expect("start");
+    let mut steps = Vec::new();
+    for _ in 0..2000 {
+        let wall_ms = WallMs(16.0);
+        let t = std::time::Instant::now();
+        let cmd = EngineCommand::StepSiegeBattle { wall_ms };
+        bridge.handle(BridgeRequest::new("p", cmd)).expect("step");
+        steps.push(ms(t));
+    }
+    println!("engine step 1x: median/max {:.3?} ms", median(steps));
 }
 
 /// `testdata/city-attack.json`. The node test `cityAttack.test.mjs` gives
@@ -1308,108 +1411,4 @@ fn refused_storms_answer_what_the_fixture_says() {
         got.push(Refusal { name, error });
     }
     assert_eq!(got, fixture.refusals);
-}
-
-/// The payloads of `input.js` (fixture checked by `map3dInput.test.mjs`): only
-/// V, H and P act in a battle, no key acts on the map.
-#[test]
-fn battle_keys_do_what_the_fixture_says() {
-    let keys: Vec<Value> =
-        serde_json::from_str(include_str!("testdata/battle-keys.json")).expect("fixture");
-    let mut w = Window::new(catapult());
-    let look = |w: &mut Window| {
-        let a = w.active();
-        (a.clock.speed_idx(), a.bars_visible, a.clock.paused())
-    };
-    for key in keys.iter().filter(|k| !k["effect"].is_null()) {
-        w.input(key["sent"].clone());
-        assert_eq!(w.frame(16.0), FramePlan::Present, "on the map: {key}");
-    }
-    w.ui(START);
-    w.frame(16.0);
-    for key in &keys {
-        let (idx, bars, paused) = look(&mut w);
-        w.input(key["sent"].clone());
-        w.frame(16.0);
-        let want = match key["effect"].as_str() {
-            Some("speed") => (idx + 1, bars, paused),
-            Some("bars") => (idx, !bars, paused),
-            Some("pause") => (idx, bars, !paused),
-            _ => (idx, bars, paused),
-        };
-        assert_eq!(look(&mut w), want, "{key}");
-    }
-    assert!(w.open());
-    assert_eq!(w.errors, Vec::<String>::new());
-    let selected = w
-        .engine
-        .lock()
-        .expect("lock")
-        .adapter()
-        .state()
-        .selected_unit_id;
-    assert_eq!(selected, Some(ANCHOR), "Escape reached the map");
-}
-
-/// Cost of the battle (`--ignored --nocapture`): the time the window holds the
-/// engine lock for one step and the time of one frame.
-#[test]
-#[ignore = "measurement"]
-fn perf_siege_step_and_frame() {
-    fn median(mut v: Vec<f64>) -> (f64, f64) {
-        v.sort_by(f64::total_cmp);
-        (v[v.len() / 2], v[v.len() - 1])
-    }
-    let ms = |t: std::time::Instant| t.elapsed().as_secs_f64() * 1000.0;
-    for (name, presses) in [("1x", 0), ("16x", 4), ("512x", 9)] {
-        let mut w = Window::new(ram_and_towers());
-        let mut screen = Screen::new();
-        w.ui(START);
-        w.frame(16.0);
-        for _ in 0..presses {
-            w.battle_key("v");
-        }
-        let (mut ticks, mut frames) = (Vec::new(), Vec::new());
-        while w.open() && !w.last_frame().finished && ticks.len() < 400 {
-            let t = std::time::Instant::now();
-            w.frame(16.7);
-            ticks.push(ms(t));
-            if let Some(screen) = screen.as_mut().filter(|_| ticks.len() % 100 == 1) {
-                let t = std::time::Instant::now();
-                screen.picture(&mut w, "perf");
-                frames.push(ms(t));
-            }
-        }
-        let n = ticks.len();
-        println!("tick {name}: median/max {:.2?} ms (n={n})", median(ticks));
-        if let Some(screen) = &screen {
-            let f = median(frames);
-            println!("render {name} {}: {f:.1?} ms", screen.ctx.describe());
-        }
-    }
-    // The lock alone, on the state of a standard map.
-    let params: StartGameParams = StartGameParams {
-        map_size: "Standardowy".to_owned(),
-        ..Default::default()
-    };
-    let big = PlayableGame::new(params).expect("standard map");
-    let size = big.state().map.tiles.len();
-    let t = std::time::Instant::now();
-    for _ in 0..50 {
-        std::hint::black_box(big.state().clone());
-    }
-    println!("copy of a state with {size} tiles: {:.2} ms", ms(t) / 50.0);
-    let mut bridge = EngineBridge::new(CivEngineAdapter::from_game(ram_and_towers()));
-    bridge
-        .handle(BridgeRequest::new("p", START))
-        .expect("start");
-    let mut steps = Vec::new();
-    for _ in 0..2000 {
-        let wall_ms = WallMs(16.0);
-        let t = std::time::Instant::now();
-        let cmd = EngineCommand::StepSiegeBattle { wall_ms };
-        bridge.handle(BridgeRequest::new("p", cmd)).expect("step");
-        steps.push(ms(t));
-    }
-    println!("engine step 1x: median/max {:.3?} ms", median(steps));
 }
