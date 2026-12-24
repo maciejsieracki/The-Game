@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,7 @@ import {
   DEFAULT_BASE_REF,
   buildGraph,
   cargoTargetProvider,
+  changedFiles,
   dependentClosure,
   globToRegExp,
   loadCrateTexts,
@@ -150,6 +151,33 @@ test('plan: a changed crate selects the gates of crates that depend on it (K4)',
   assert.ok(slow.powody.some((p) => p.includes('crate a zalezy od c')), slow.powody.join(' | '));
   const engine = plan.gates.find((g) => g.nazwa === 'engineTest');
   assert.ok(engine, 'gate of crate b (dependent of c) is selected');
+});
+
+test('changedFiles: a moved file keeps its old path, so the crate it left is planned (K4, review r3)', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'bramki-rename-'));
+  const gitIn = (args) => {
+    const run = spawnSync('git', ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, encoding: 'utf8' });
+    assert.equal(run.status, 0, `git ${args.join(' ')}: ${run.stderr}`);
+    return run.stdout.trim();
+  };
+  try {
+    gitIn(['init', '-q']);
+    mkdirSync(path.join(dir, 'a', 'src'), { recursive: true });
+    mkdirSync(path.join(dir, 'c', 'src'), { recursive: true });
+    writeFileSync(path.join(dir, 'a', 'src', 'mv.rs'), 'pub fn moved() {}\n');
+    gitIn(['add', '-A']);
+    gitIn(['commit', '-q', '-m', 'base']);
+    const base = gitIn(['rev-parse', 'HEAD']);
+    gitIn(['mv', 'a/src/mv.rs', 'c/src/mv.rs']);
+    const { files } = changedFiles(dir, base);
+    assert.deepEqual(files, ['a/src/mv.rs', 'c/src/mv.rs']);
+    // Crate a owns the old path: its gate must be planned with that file as the reason.
+    const plan = planGates(files, fixtureMap, fixtureGraph);
+    const slow = plan.gates.find((g) => g.nazwa === 'slow');
+    assert.ok(slow && slow.powody.some((p) => p.startsWith('a/src/mv.rs:')), slow ? slow.powody.join(' | ') : 'slow gate missing');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('plan: a file under an excluded path does not select crate gates', () => {

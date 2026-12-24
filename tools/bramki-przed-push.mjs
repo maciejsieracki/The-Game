@@ -4,7 +4,7 @@
 // The script reads the changed files (tracked changes against the base, staged or not, plus
 // untracked files), selects gates from tools/bramki-przed-push.map.json by file rules, by the
 // Cargo path-dependency graph (a changed crate selects the gates of the crates that depend on it)
-// and by the workflow map, and prints the plan with the file that selected each gate. It then runs
+// and lists the CI-only parts from the workflow map, and prints the plan with the file that selected each gate. It then runs
 // the quick gates and reports red, not-checked and not-run gates separately. Long gates (full engine
 // tests, clippy, browser harnesses, Tauri probe) are listed as NOT RUN and run only with --pelne.
 // Workflow parts that run only in CI are listed under "Tylko CI" as NOT RUN, never as green.
@@ -343,7 +343,9 @@ export function resolveBase(root, ref) {
 }
 
 export function changedFiles(root, baseSha) {
-  const tracked = gitRaw(['diff', '--name-only', '-z', baseSha], root).split('\0').filter(Boolean);
+  // --no-renames: with rename detection (the git default) a moved file shows only its new path,
+  // so the crate it left would not be planned.
+  const tracked = gitRaw(['diff', '--name-only', '--no-renames', '-z', baseSha], root).split('\0').filter(Boolean);
   const untracked = gitRaw(['ls-files', '--others', '--exclude-standard', '-z'], root).split('\0').filter(Boolean);
   return {
     files: [...new Set([...tracked, ...untracked])].sort(),
