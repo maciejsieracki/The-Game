@@ -107,10 +107,11 @@ fn pin_field_power_formula_matches_cache() {
 #[test]
 fn pin_horse_units_moved_to_iron_era() {
     let rows = parse_units().expect("units.json must parse");
+    let iron_era = "Żelazo"; // i18n-allow: game era name
     for name in ["Konnica", "Jeździec chiński"] {
         // i18n-allow: game unit names
         let r = record(&rows, name);
-        assert_eq!(r.epoka, "Żelazo", "era of {name}"); // i18n-allow: game era name
+        assert_eq!(r.epoka, iron_era, "era of {name} (pin 07d2fbd72)");
         assert_eq!(r.tech, "Sztuka wojenna", "tech of {name} (pin 07d2fbd72)");
         assert_eq!(
             r.pieniadz_koszt,
