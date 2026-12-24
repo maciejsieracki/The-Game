@@ -116,7 +116,7 @@ Definicja „z zapasem”: co najmniej 90% seedów mieści wszystko. Warianty: o
 ## Odpowiedzi na kryteria końca (dispatch)
 
 1. Spełnione: `d4_capacity_measure` (#[ignore], release) oraz `d4_capacity_control_cells` (bez #[ignore], przechodzi; czerwienieje po zmianie danych).
-2. Spełnione: generator i rozmieszczenie jak w sesji (funkcje i progi: runda 1, `passes_min_capital_separation_gate` cluster_layout.rs:516, `min_city_distance()` start_position.rs:177, `min_city_distance_start_city_state()` start_position.rs:187, `passes_local_land_gate` cluster_mass.rs:1181). Liczone są miasta zaakceptowane przez filtr.
+2. Spełnione (korekta rundy 4, patrz „Uzupełnienie rundy 4”, zarzut 1–2 Obrony): generator i rozmieszczenie jak w sesji (funkcje i progi: runda 1, `passes_min_capital_separation_gate` cluster_layout.rs:516, `min_city_distance()` start_position.rs:177, `min_city_distance_start_city_state()` start_position.rs:187, `passes_local_land_gate` cluster_mass.rs:1181). Liczone są miasta postawione przez filtr sesji (kopia `check_can_found`, playable/first_city.rs:177-216, w kolejności `found_first_city`): rywale tego samego typu z kandydatów sesji z progiem 5 (`min_dist_start_city_state()`, mapgen/cluster_rivals.rs:125), potem przyjęte sloty z progiem 4 albo 5. Zdanie „Liczone są miasta zaakceptowane przez filtr” z rundy 2 było nieprawdziwe dla rywali i dla slotów odrzucanych w sesji.
 3. Zakres: Malenki i Mały: wszystkie 7 udziałów, oba typy, 20 seedów na komórkę, z wyjątkiem Mały kontynenty 70% i 80% (16 i 15 seedów, przerwania opisane wyżej). Standardowy: 5 seedów (runda 1). Duży, Ogromny, Super Huge: czasy jednej mapy z rundy 1 (Duży 102,5 s, Ogromny >1200 s przerwany, Super Huge 677,8 s), bez pełnego pomiaru (NIE_ZMIERZONO).
 4. Spełnione: pula 8, dwa pytania rozdzielone; epoka kamień.
 5. Spełnione w pliku danych (`agregat-pomiar.csv`); tabela dla właściciela zawiera skrót.
@@ -183,5 +183,31 @@ Ta sekcja potwierdza lub dopisuje punkty wskazane przez Final Control rundy 3. D
 - Zdanie o cywilizacjach „nie wymagają zmiany” jest poprawione w poprzedniej sekcji „Poprawka do rundy 1” i w TABELA-LIMITOW.md.
 
 **Duży, Ogromny, Superogromny (kryterium 3):** w rundzie 2 podano czasy z rundy 1 (FAITHFUL, bez pliku danych). Od rundy 4 pomiar CURRENT jest w `mapy-czas-duze.csv`: Duży 153 s, Superogromny 929 s, Ogromny przerwany po 1800 s. Liczby miast dla tych rozmiarów: NIE_ZMIERZONO (TABELA-LIMITOW.md, sekcja „Większe rozmiary”).
+
+## Poprawka rundy 4 (Obrona, zarzuty Evaluatora 1–5)
+
+- **Zarzut 1 (rywale, próg 5): PRZYJMUJĘ.** `measure_combo` odtwarza `spawn_pending_same_type_rivals`: kandydaci z `build_same_type_rival_candidate_hexes` (`mapgen/cluster_rivals.rs:687`), miasto liczone tylko przy `session_can_found(.., true)` (próg 5 względem stolicy i wcześniej postawionych rywali; `tests/p6_d4_civ_capacity.rs`, `measure_combo`). `pend_kolizje` = rywale nie postawieni przez filtr (lub brak kandydata). Wszystkie komórki Malenkiego i Małego zmierzone od nowa (560 map, CURRENT, seedy 1–20, limit 120 s).
+- **Zarzut 2 (sloty przy wykładaniu): PRZYJMUJĘ.** Ta sama funkcja `session_can_found` (poza mapą, morze, góry, dystans do wszystkich postawionych miast; próg 5 dla miasta-państwa albo dla istniejącego miasta miasta-państwa z planu, w pozostałych 4) w kolejności `found_first_city`: stolica gracza, rywale, potem `spawn_cities`. Dowód: `d4_capacity_session_check` (prawdziwa sesja `PlayableGame::new` + `found_first_city`) zgadza się z pomiarem w 46 z 46 uruchomień (civs i cs), stary pomiar w 15 z 46. Wpływ liczbowy: `TABELA-LIMITOW.md`, sekcja „Ograniczenia”.
+- **Zarzut 3 (min/p10/med): PRZYJMUJĘ.** Wskazanie pliku `agregat-pomiar.csv` w sekcji „Pełne tabele” tabeli dla właściciela.
+- **Zarzut 4 (Standardowy, „brak” na CURRENT): PRZYJMUJĘ, z dopiskiem i kontrolą.** Kontrola CURRENT wyspy 20–40%, seedy 1–5 (15 map, `tests/p6_d4_civ_capacity_data/kontrola-standardowy/`): 5 z 5 seedów BRAK_KLASTRA_GRACZA na każdym udziale, zgodnie z danymi rundy 1. Z 540 porównanych wierszy jeden różni się (20%, seed 3, k7 c7); ten sam seed na FAITHFUL z nowym filtrem daje wynik zgodny z danymi rundy 1, więc różnica pochodzi z generatora. Standardowy nie został przeliczony po poprawce filtra; dopisek jest w tabeli.
+- **Zarzut 5 (kopia glue, nit bez wymogu): PRZYJMUJĘ bez zmiany kodu w tej rundzie.** Kopia kroku z `build_session_cluster_start_plan` zostaje w `measure_combo`; decyzja o wydzieleniu wspólnej funkcji należy do kierownika (do decyzji).
+
+**Stan danych po rundzie 4 (zastępuje opisy rund 1–2 tam, gdzie się różnią):**
+- Malenki (oba typy) i Mały (oba typy), 20–80%: CURRENT (gen 2), 20 seedów na komórkę, z wyjątkiem map przerwanych limitem 120 s (34 z 560: Malenki kontynenty 60–80% — 27, Mały kontynenty 70–80% — 4, Mały wyspy 60–70% — 3). Dane FAITHFUL (gen 1) dla tych rozmiarów usunięto z katalogu; kopia w historii gita (commit 208eb790f).
+- Standardowy: bez zmian (FAITHFUL, runda 1), sprzed poprawki filtra.
+- Dane surowe: `tests/p6_d4_civ_capacity_data/<rozmiar>-<typ>.csv`; agregat: `agregat-pomiar.csv` (przeliczony przez `agregat.py`, 1512 komórek); czasy map: `mapy-czas-generacji.csv`.
+
+**Polecenia odtworzenia (runda 4):**
+- Jedna mapa: `D4_SIZE=maly D4_TYP=kontynenty D4_LANDS=80 D4_SEED_FROM=1 D4_SEEDS=1 D4_MARKER=2 D4_LIMIT_S=120 D4_OUT=<plik> cargo test --release --locked --test p6_d4_civ_capacity -- --ignored --exact d4_capacity_measure --nocapture` (kolejka: `uruchom-mape.sh`, dwa procesy naraz).
+- Walidacja sesji: `D4_SIZE=malenki D4_TYP=kontynenty D4_LAND=50 D4_SEED_FROM=1 D4_SEEDS=20 D4_K=5 D4_C=5 cargo test --release --locked --test p6_d4_civ_capacity -- --ignored --exact d4_capacity_session_check --nocapture`.
+- Kontrola: `cargo test --release --locked --test p6_d4_civ_capacity d4_capacity_control_cells`.
+- Agregat: `python3 agregat.py agregat-pomiar.csv tabela.md mapy-czas-generacji.csv` (z katalogu danych).
+
+**Czas.** Pomiar rundy 4 (Malenki i Mały, 560 map) zajął ok. 2 godzin (zegar, dwa procesy naraz) na maszynie współdzielonej (obciążenie 4–8 przy 4 rdzeniach); najdłuższe są Malenki kontynenty i Mały kontynenty 60–80%.
+
+**Korekty zdań z rund 1–2 (stan po rundzie 4):**
+- „Malenki kontynenty 60–80% i Mały wyspy 60–80% FAITHFUL, bez powtórki” jest nieaktualne: przemierzone na CURRENT (patrz wyżej).
+- „Cywilizacje przy 0 miast-państw: 8 (pula)” pozostaje prawdziwe dla wszystkich zmierzonych komórek Malenkiego i Małego.
+- Liczby zapasu z rund 1–2 (np. Malenki kontynenty 30–50%: 100%) były zawyżone przez brak filtra rywali i slotów; aktualne wartości są w `TABELA-LIMITOW.md`.
 
 DEPLOY/PUSH: NIE WYKONANO

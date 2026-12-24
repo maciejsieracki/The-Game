@@ -13,15 +13,17 @@
 //! - `d4_capacity_control_cells` (bez #[ignore]): odtwarza wybrane komorki z zapisanych danych
 //!   w `tests/p6_d4_civ_capacity_data/` i czerwienieje, gdy wynik generatora albo rozmieszczenia
 //!   klastrow nie zgadza sie z zapisem. Marker generatora kazdej komorki brany jest z kolumny `gen`
-//!   (lista komorek: w ciele testu). Sa komorki gen 2 (CURRENT) i gen 1 (FAITHFUL).
+//!   (lista komorek: w ciele testu). Dane Malenkiego i Malego: gen 2 (CURRENT); Standardowy: gen 1 (FAITHFUL).
 //!
 //! Pomiar uzywa prawdziwego generatora sesji (`session_generated_map(&params, marker)` z
-//! `playable_map_gen.rs`; marker domyslnie CURRENT, FAITHFUL tylko dla danych rundy 1)
+//! `playable_map_gen.rs`; marker domyslnie CURRENT, FAITHFUL tylko dla danych rundy 1, Standardowy)
 //! i prawdziwego rozmieszczania klastrow portu: `build_cluster_spawn_plan`
 //! (`cluster_compute.rs`) oraz `build_cluster_start_plan` (`start_position.rs`), z tymi samymi
 //! krokami co `build_session_cluster_start_plan` (`playable_map_gen.rs`): przesuniecie id AI,
-//! sprawdzenie klastra gracza i przejezdnosci startu, filtr dystansow miast. Liczone sa miasta
-//! faktycznie zaakceptowane przez filtr, nie zadane.
+//! sprawdzenie klastra gracza i przejezdnosci startu. Filtr miast odtwarza `session_can_found`
+//! (kopia `check_can_found`) w kolejnosci `found_first_city`: stolica gracza, rywale tego samego typu
+//! (kandydaci `build_same_type_rival_candidate_hexes`, prog 5), potem przyjete sloty (prog 4 albo 5).
+//! Liczone sa miasta faktycznie postawione przez ten filtr, nie zadane.
 //!
 //! Epoka: `kamien` (domyslna epoka kreatora, `defaulty.start_epoch_id`). Pula cywilizacji tej epoki
 //! (`epoch_civ_type_pool`) jest zadaniem gornym liczby cywilizacji.
@@ -34,23 +36,25 @@ use std::time::{Duration, Instant};
 
 use civ_engine::data::civilizations::{parse_civs, CivsFile};
 use civ_engine::domain::hex::HexCoord;
-use civ_engine::domain::map_generator::GeneratedMap;
+use civ_engine::domain::map_generator::{GeneratedMap, Terrain};
 use civ_engine::domain::mapgen::cluster_compute::{
     build_cluster_spawn_plan, BuildClusterSpawnInput,
+};
+use civ_engine::domain::mapgen::cluster_rivals::{
+    build_same_type_rival_candidate_hexes, min_dist_start_city_state,
 };
 use civ_engine::domain::mapgen::params::{
     civ_types_menu_for_map_label, default_player_civ_id, default_start_epoch_id,
     epoch_civ_type_pool, max_miast_panstwa, miasta_panstwa_menu_for_map_label, MenuBundle,
     StartEpochId,
 };
-use civ_engine::domain::playable::{PlayableMap, StartGameParams};
+use civ_engine::domain::playable::{PlayableGame, PlayableMap, StartGameParams};
 use civ_engine::domain::playable_map_gen::{
     playable_map_from_generated, session_city_name_pools, session_generated_map, OWNER_ID_SHIFT,
     SESSION_MAP_GENERATOR_CURRENT, SESSION_MAP_GENERATOR_FAITHFUL,
 };
 use civ_engine::domain::start_position::{
-    build_cluster_start_plan, land_hexes_from_terrain, min_city_distance_start_city_state,
-    BuildClusterStartInput,
+    build_cluster_start_plan, land_hexes_from_terrain, min_city_distance, BuildClusterStartInput,
 };
 use civ_engine::domain::PlayerId;
 
@@ -82,7 +86,8 @@ struct Row {
     civ_slots_raw: i64,
     /// Rywale tego samego typu co gracz (`pending_state_slots`) - planowane, bez filtra dystansu w starcie.
     pend_raw: i64,
-    /// Ile z `pend_raw` lezy blizej niz `min_city_distance_start_city_state` od zaakceptowanego miasta lub startu.
+    /// Rywale tego samego typu, ktorych sesja nie postawila (`rywale_na_klaster` minus postawieni):
+    /// odrzuceni przez `session_can_found` (dystans 5 od juz postawionych miast) albo brak kandydata.
     pend_kolizje: i64,
     /// `BRAK_KLASTRA_GRACZA`, `START_NIEPRZEJEZDNY`, `OK`, `BLAD_*`, `PANIKA`.
     status: String,
@@ -300,6 +305,38 @@ fn shifted(id: PlayerId) -> PlayerId {
     PlayerId::new(id.get() + OWNER_ID_SHIFT)
 }
 
+/// Kopia `PlayableSession::check_can_found` (playable/first_city.rs:177-216) dla miasta zakladanego
+/// po stolicy gracza, bez `cluster_start_slot`: poza mapa, morze, gory, potem dystans do juz
+/// postawionych miast. Prog: `min_dist_start_city_state()` (5), gdy zaklada miasto-panstwo albo
+/// istniejace miasto nalezy do miasta-panstwa planu; w pozostalych przypadkach `min_city_distance()` (4).
+/// `placed`: heks i czy wlasciciel tego miasta jest miastem-panstwem planu.
+fn session_can_found(
+    generated: &GeneratedMap,
+    placed: &[(HexCoord, bool)],
+    hex: HexCoord,
+    founding_city_state: bool,
+) -> bool {
+    let (Ok(q), Ok(r)) = (u32::try_from(hex.q), u32::try_from(hex.r)) else {
+        return false;
+    };
+    let Some(tile) = generated.tile(q, r) else {
+        return false;
+    };
+    if tile.terrain.is_water() || tile.terrain == Terrain::Mountains {
+        return false;
+    }
+    let normal = i64::from(min_city_distance());
+    let city_state = min_dist_start_city_state();
+    placed.iter().all(|(other, other_is_city_state)| {
+        let min_dist = if founding_city_state || *other_is_city_state {
+            city_state
+        } else {
+            normal
+        };
+        i64::from(hex.distance(*other)) >= min_dist
+    })
+}
+
 /// Jedno rozmieszczenie klastrow z filtrami sesji dla jednej kombinacji zadan.
 fn measure_combo(
     generated: &GeneratedMap,
@@ -404,28 +441,61 @@ fn measure_combo(
         }
     };
 
-    // Zaakceptowane sloty: te, ktorych wlasciciel trafil do `spawn_cities` po filtrze dystansow.
+    // Filtr sesji w kolejnosci `found_first_city` (first_city.rs:105-141): stolica gracza, potem
+    // rywale tego samego typu (`spawn_pending_same_type_rivals`), potem zaakceptowane sloty
+    // (`spawn_pending_foreign_clusters`). Kazde miasto przechodzi `session_can_found` wzgledem juz
+    // postawionych miast. Zaakceptowane przez plan sloty to dopiero kandydaci sesji.
+    // Miasta-panstwa planu: `ctx.start_city_state_owners` (first_city.rs:116-121) = uproszczona
+    // dyplomacja + kopie typu z planu, liczone przed rywalami, wiec rywale tam nie wchodza.
+    let cs_owners: Vec<PlayerId> = start_plan
+        .simplified_diplomacy_owners
+        .iter()
+        .chain(start_plan.typ_city_copy_owners.iter())
+        .copied()
+        .collect();
+    let mut placed: Vec<(HexCoord, bool)> = vec![(start_plan.player_start_hex, false)];
+    // Rywale: sesja bierze `plan.pending_same_type_rivals` jako liczbe, kandydatow z
+    // `build_same_type_rival_candidate_hexes` (plan `pending_same_type_rival_hexes` jest czyszczony)
+    // i zaklada miasto tylko przy `check_can_found(.., true, false)`.
+    let rivals_target = i64::from(start_plan.pending_same_type_rivals);
+    let rival_candidates = build_same_type_rival_candidate_hexes(
+        generated,
+        start_plan.player_start_hex,
+        rivals_target,
+        seed,
+    );
+    let mut rivals_placed = 0_i64;
+    for hex in rival_candidates {
+        if rivals_placed >= rivals_target {
+            break;
+        }
+        if session_can_found(generated, &placed, hex, true) {
+            placed.push((hex, false));
+            rivals_placed += 1;
+        }
+    }
+    // Cywilizacje: gracz (zawsze, skoro plan istnieje) + przyjete stolice obcych typow.
+    // Miasta-panstwa: kazdy przyjety slot niebedacy stolica klastra. Rywale gracza ida do licznika
+    // gracza. Typ = jeden klaster = jedna cywilizacja, wiec liczniki miast-panstw sa po typie.
     let accepted: Vec<PlayerId> = start_plan
         .spawn_cities
         .iter()
         .map(|(_, owner, _)| *owner)
         .collect();
-    // Cywilizacje: gracz (zawsze, skoro plan istnieje) + zaakceptowane stolice obcych typow.
-    // Miasta-panstwa: kazdy zaakceptowany slot niebedacy stolica klastra (w tym rywale tego samego typu).
-    // Typ = jeden klaster = jedna cywilizacja, wiec liczniki miast-panstw sa po typie.
-    // Rywale gracza (`pending_same_type_rival_hexes`) ida do licznika gracza: w planie startu
-    // trafiaja tam bez filtra dystansu, a ich liczba jest tym, co sesja postawi po zalozeniu miasta.
-    let pend_placed = start_plan.pending_same_type_rival_hexes.len() as i64;
     let mut civ_typs: Vec<String> = vec![player.to_owned()];
     let mut civs_placed = 1_i64;
-    let mut cs_placed = pend_placed;
-    let mut cs_by_typ: Vec<(String, i64)> = vec![(player.to_owned(), pend_placed)];
-    let mut accepted_hexes: Vec<HexCoord> = vec![start_plan.player_start_hex];
+    let mut cs_placed = rivals_placed;
+    let mut cs_by_typ: Vec<(String, i64)> = vec![(player.to_owned(), rivals_placed)];
+    // Kolejnosc slotow = kolejnosc `spawn_cities` (obie z tej samej petli planu).
     for slot in &start_spawn.slots {
         if !accepted.contains(&slot.owner_id) {
             continue;
         }
-        accepted_hexes.push(slot.hex);
+        let owner_is_cs = cs_owners.contains(&slot.owner_id);
+        if !session_can_found(generated, &placed, slot.hex, owner_is_cs) {
+            continue;
+        }
+        placed.push((slot.hex, owner_is_cs));
         if slot.is_cluster_capital == Some(true) {
             civs_placed += 1;
             civ_typs.push(slot.typ.clone());
@@ -444,13 +514,8 @@ fn measure_combo(
             .map_or(0, |(_, n)| *n)
     };
     let cs_min = civ_typs.iter().map(|typ| cs_of(typ)).min().unwrap_or(0);
-    let min_cs_dist = min_city_distance_start_city_state();
     out.pend_raw = spawn.pending_same_type_rival_hexes.len() as i64;
-    out.pend_kolizje = start_plan
-        .pending_same_type_rival_hexes
-        .iter()
-        .filter(|h| accepted_hexes.iter().any(|a| h.distance(*a) < min_cs_dist))
-        .count() as i64;
+    out.pend_kolizje = rivals_target - rivals_placed;
     out.status = "OK".to_owned();
     out.civs_placed = civs_placed;
     out.cs_placed = cs_placed;
@@ -778,8 +843,8 @@ fn d4_capacity_wizard_levels_match_table() {
 
 /// Test kontrolny: odtwarza wybrane komorki z zapisanych danych i porownuje pole po polu
 /// (bez czasow generacji i rozmieszczenia). Zmiana generatora, rozmieszczania albo danych CSV
-/// czerwieni ten test. Komorki: dwie gen 2 (CURRENT) i jedna gen 1 (FAITHFUL, Malenki wyspy 80%,
-/// seedy 1-2 generuja sie krotko).
+/// czerwieni ten test. Komorki (wszystkie gen 2, CURRENT): Malenki kontynenty 30%, Malenki wyspy 20%
+/// i Malenki wyspy 80%, seedy 1-2.
 #[test]
 fn d4_capacity_control_cells() {
     const COMPARED: [&str; 12] = [
@@ -879,5 +944,45 @@ fn d4_capacity_control_cells() {
                 }
             }
         }
+    }
+}
+
+/// Walidacja emulacji filtra: prawdziwa sesja (`PlayableGame::new` + `found_first_city`) dla tych samych
+/// parametrow co pomiar, jeden kombinacja (`D4_K`, `D4_C`). Wypisuje wiersze `sesja,...` z liczba
+/// cywilizacji (gracz + stolice obcych typow) i miast-panstw (miasta niebedace stolica ani graczem,
+/// w tym rywale). Porownywane z wierszami pomiaru dla tej samej komorki (`D4_SIZE`, `D4_TYP`, `D4_LAND`,
+/// `D4_SEED_FROM`, `D4_SEEDS`). Wolny: jedna sesja to generacja mapy dwa razy.
+#[test]
+#[ignore = "walidacja D4: prawdziwa sesja dla wybranych seedow, uruchamiac w --release"]
+fn d4_capacity_session_check() {
+    let size_key = env_or("D4_SIZE", "malenki");
+    let size = size_label_of(&size_key).expect("D4_SIZE: nieznany rozmiar");
+    let typ = env_or("D4_TYP", "kontynenty");
+    let land: u32 = env_or("D4_LAND", "50").parse().expect("D4_LAND: procent");
+    let seed_from: u32 = env_or("D4_SEED_FROM", "1").parse().expect("D4_SEED_FROM");
+    let seeds: u32 = env_or("D4_SEEDS", "1").parse().expect("D4_SEEDS");
+    let k: u16 = env_or("D4_K", "5").parse().expect("D4_K");
+    let c: u16 = env_or("D4_C", "5").parse().expect("D4_C");
+    let human = PlayerId::new(1);
+    for seed in seed_from..seed_from + seeds {
+        let mut params = measure_params(size, &typ, land, seed);
+        params.civ_types_count = k;
+        params.city_states_count = c;
+        let mut game = PlayableGame::new(params).expect("sesja: nowa gra");
+        game.found_first_city(None).expect("sesja: pierwsze miasto");
+        let cities = &game.state().cities;
+        let mut capital_owners: Vec<PlayerId> = cities
+            .iter()
+            .filter(|city| city.is_capital && city.owner_id != human)
+            .map(|city| city.owner_id)
+            .collect();
+        capital_owners.sort();
+        capital_owners.dedup();
+        let civs = 1 + capital_owners.len();
+        let cs = cities
+            .iter()
+            .filter(|city| !city.is_capital && city.owner_id != human)
+            .count();
+        println!("sesja,{size_key},{typ},{land},{seed},{k},{c},{civs},{cs}");
     }
 }

@@ -1,33 +1,29 @@
-# Tabela limitów kreatora — pomiar D4 (epoka kamień), runda 2
+# Tabela limitów kreatora — pomiar D4 (epoka kamień), runda 4
 
-**Do akceptacji właściciela, nie decyzja.** Liczby z generatora CURRENT (runda 2) oraz FAITHFUL (runda 1, `gen 1` w tabelach poniżej). Ograniczenia pomiaru i poprawka rundy 1: na końcu pliku.
+**Do akceptacji właściciela, nie decyzja.** Malenki i Mały: generator CURRENT (gen 2), filtr miast zgodny z sesją (runda 4, poprawka po zarzutach 1–2 Evaluatora; patrz „Ograniczenia”). Standardowy: dane rundy 1 (FAITHFUL), sprzed poprawki filtra, nie przeliczone.
 
-**Definicje:** ostrzejszy = 100% seedów mieści wszystko; **zapas (proponowany) = co najmniej 90% seedów**; łagodniejszy = co najmniej 50%. Mapy przerwane limitem 120 s nie wchodzą do wyniku.
+**Definicje:** ostrzejszy = 100% seedów mieści wszystko; **zapas (proponowany) = co najmniej 90% seedów**; łagodniejszy = co najmniej 50%. Mapy przerwane limitem 120 s nie wchodzą do rozkładów (komórki oznaczone „LIMIT_CZASU”).
 
-**Co się mieści:** tylko Malenki i Mały, tam gdzie miejsce ogranicza bardziej niż maksimum kreatora. Cywilizacje przy 0 miast-państw: 8 (pula epoki) we wszystkich zmierzonych udziałach Malenkiego i Małego (kontynenty i wyspy); dla tych rozmiarów kreator nie wymaga zmiany w tym zakresie. Standardowy wyspy 20–40% przy 0 miast-państw daje „brak” (gen 1; wynik „brak” potwierdzony na CURRENT dla 20% i 40%, seedy 1–5, wg sprawdzenia Ewaluatora rundy 3, bez powtórki w Obronie; 30% nie sprawdzone na CURRENT; 5 z 5 seedów bez klastra gracza; agregat n_brak_gracza = 5 w każdym wierszu k2–k8, łącznie 105).
+**Co się mieści (Malenki i Mały, tylko tam, gdzie miejsce ogranicza bardziej niż maksimum kreatora):**
+- Cywilizacje przy 0 miast-państw: 8 (pula epoki) we wszystkich zmierzonych komórkach. Kreator nie wymaga tu zmiany.
+- Maksimum razem (5 × 5 dla Malenkiego, 6 × 6 dla Małego) nie mieści się w zapasie w: Malenki kontynenty 20% (5%), 30% (75%), 50% (75%), 60% (87,5%); Malenki wyspy 20% (20%), 30% (30%), 40% (50%); Mały kontynenty 20% (60%); Mały wyspy 20% (45%), 30% (80%). Na granicy: Malenki wyspy 50% (90%).
+- Pary w zapasie (co najmniej 90% seedów), liczby zmierzone, bez interpolacji:
+  - Malenki kontynenty 20%: 3 cywilizacje przy 3 miastach-państwach (100%); 2 przy 6 (90%).
+  - Malenki kontynenty 30%: 5 przy 4 (95%); 6 przy 3 (95%).
+  - Malenki kontynenty 40%: 5 × 5 (95%) mieści się w zapasie.
+  - Malenki kontynenty 50%: 6 przy 4 (100%); 5 przy 4 (90%); 7 przy 3 (90%).
+  - Malenki kontynenty 60%: 5 przy 4 (94%).
+  - Malenki wyspy 20%: 4 przy 3 (100%); 3 przy 4 (90%); 2 przy 8 (95%).
+  - Malenki wyspy 30%: 4 przy 3 (95%); 3 przy 4 (95%); 3 przy 6 (90%); 2 przy 9 (100%).
+  - Malenki wyspy 40%: 4 przy 3 (90%); 3 przy 4 (100%).
+  - Malenki wyspy 50%–80%: 5 × 5 (90–95%) mieści się w zapasie.
+  - Mały kontynenty 20%: 6 przy 4 (100%); 5 przy 5 (95%).
+  - Mały kontynenty 30%: 6 × 6 (95%) mieści się w zapasie.
+  - Mały wyspy 20%: 5 przy 4 (95%); 4 przy 5 (95%).
+  - Mały wyspy 30%: 6 przy 5 (100%); 7 przy 4 (90%).
+  - Mały wyspy 40%: 6 × 6 (95%) mieści się w zapasie.
 
-Znak „≥” w kolumnie „Cywilizacje przy maks. miast-państw” oznacza dolną granicę: wyższy poziom liczby cywilizacji przy maksimum miast-państw nie był zmierzony, więc prawdziwa wartość może być wyższa (patrz „Ograniczenia”).
-
-| Rozmiar, typ, ląd | Maksimum kreatora razem | Udział seedów, które zmieściły wszystko | Cywilizacje przy maks. miast-państw: ostrzejszy · zapas · łagodniejszy |
-|---|---|---|---|
-| Malenki, kontynenty, 20% | 5 × 5 | 25% (nie w zapasie) | 2 · ≥3 · ≥3 |
-| Malenki, wyspy, 40% | 5 × 5 | 75% (nie w zapasie) | ≥3 · ≥3 · 5 |
-| Malenki, wyspy, 30% | 5 × 5 | 80% (nie w zapasie) | ≥3 · ≥3 · 5 |
-| Malenki, wyspy, 20% | 5 × 5 | 60% (nie w zapasie) | 2 · ≥3 · 5 |
-| Mały, wyspy, 20% | 6 × 6 | 75% (nie w zapasie) | ≥4 · ≥4 · 6 |
-| Mały, wyspy, 30% | 6 × 6 | 95% (w zapasie; nie w ostrzejszym) | ≥4 · 6 · 6 |
-| Mały, kontynenty, 20% | 6 × 6 | 90% (w zapasie na granicy) | ≥4 · 6 · 6 |
-
-Pozostałe zmierzone komórki Malenkiego i Małego mieszczą pełne maksimum kreatora (5 × 5 lub 6 × 6) we wszystkich zmierzonych seedach: Malenki kontynenty 30–50% (gen 2); Malenki kontynenty 60–80% (gen 1, FAITHFUL, nieporównane z CURRENT); Malenki wyspy 50% (gen 2); Malenki wyspy 60–80% (gen 1, FAITHFUL, nieporównane z CURRENT); Mały wyspy 40–50% (gen 2); Mały wyspy 60–80% (gen 1, FAITHFUL, nieporównane z CURRENT); Mały kontynenty 30–60% (gen 2). Mały kontynenty 70–80%: patrz ograniczenia.
-
-**Propozycja do wyboru (zapas, ≥90%):** każda para liczb jest zmierzona w siatce pomiaru (dokładnie 90% seedów mieści tę parę). Pary nie są maksimum: tam, gdzie w tabeli powyżej stoi „≥”, wyższy poziom przy tym samym maksimum miast-państw nie był zmierzony, więc prawdziwy limit może być wyższy.
-- Malenki kontynenty 20%: najwyżej 3 cywilizacje przy 5 miastach-państwach na cywilizację (3 × 5 = 90%; poziom 4 przy 5 niezmierzony, dolna granica).
-- Malenki wyspy 40%: najwyżej 4 cywilizacje przy najwyżej 4 miastach-państwach na cywilizację (4 × 4 = 90%; w tabeli powyżej poziom 4 przy 5 niezmierzony, dolna granica).
-- Malenki wyspy 30%: 5 cywilizacji, najwyżej 4 miasta-państwa na cywilizację (5 × 4 = 90%; w tabeli poziom 4 przy 5 niezmierzony, dolna granica).
-- Malenki wyspy 20%: 5 cywilizacji, najwyżej 3 miasta-państwa na cywilizację (5 × 3 = 90%; w tabeli poziom 4 przy 5 niezmierzony, dolna granica).
-- Mały wyspy 20%: 6 cywilizacji, najwyżej 5 miast-państw na cywilizację (6 × 5 = 90%; w tabeli poziom 5 przy 6 niezmierzony, dolna granica).
-
-**Rekomendacja:** wariant zapas. Ostrzejszy = kolumna 100%, łagodniejszy = kolumna 50% (pełne tabele niżej).
+**Rekomendacja:** wariant zapas (co najmniej 90% seedów). Ostrzejszy = kolumna 100%, łagodniejszy = kolumna 50% (pełne tabele niżej). Wyniki nie są monotoniczne w liczbie cywilizacji (np. Malenki kontynenty 50%: 6 przy 4 miastach-państwach = 100%, a 5 przy 4 = 90%), więc każdą parę trzeba czytać osobno.
 
 **Duży, Ogromny, Superogromny: NIE_ZMIERZONO (liczby miast nie zmierzono).** Te rozmiary są większe niż Normalna, więc limity z pozycji 26 ich nie dotyczą. Zmierzono tylko czas jednej mapy (generator CURRENT, seed 1, 30% lądu, kontynenty; jeden przebieg na rozmiar): Duży 153 s; Superogromny 929 s; Ogromny nie skończył się w 1800 s (przerwany). Czasy z maszyny współdzielonej (obciążenie 4–8 przy 4 rdzeniach), więc są pojedynczym przebiegiem, nie stałą. Szczegóły: sekcja „Większe rozmiary” na końcu pliku.
 
@@ -35,55 +31,57 @@ Pozostałe zmierzone komórki Malenkiego i Małego mieszczą pełne maksimum kre
 
 ## Pełne tabele (wszystkie komórki)
 
-Kazda komorka: **ostrzejszy · zapas · łagodniejszy**. Ostrzejszy = wszystkie seedy (100%), zapas = co najmniej 90% seedow, łagodniejszy = co najmniej 50% seedow. Liczba to najwieksza wartosc, przy ktorej odpowiedni odsetek seedow zmiescil wszystko, co zadano. `(pula)` = limit daje pula cywilizacji epoki (8), `(sufit)` = sufit kreatora (9 miast-panstw), `brak` = zaden poziom nie spelnil progu. Wyjasnienia i wnioski: 14-operator-r2.md (runda 2); kolumna gen: 1 = generator FAITHFUL (runda 1), 2 = generator CURRENT (runda 2).
+Każda komórka: **ostrzejszy · zapas · łagodniejszy**. Ostrzejszy = wszystkie seedy (100%), zapas = co najmniej 90% seedów, łagodniejszy = co najmniej 50% seedów. Liczba to największa wartość, przy której odpowiedni odsetek seedów zmieścił wszystko, co zadano. `(pula)` = limit daje pula cywilizacji epoki (8), `(sufit)` = sufit kreatora (9 miast-państw), `brak` = żaden poziom nie spełnił progu. Kolumna gen: 1 = FAITHFUL (runda 1), 2 = CURRENT (runda 4 dla Malenkiego i Małego).
+
+**Minimum, 10. centyl i mediana** postawionych cywilizacji i miast-państw (kryterium 5) są w `tests/p6_d4_civ_capacity_data/agregat-pomiar.csv`, kolumny `civs_min`, `civs_p10`, `civs_med`, `cs_min`, `cs_p10`, `cs_med`, `cs_civ_min`, `cs_civ_p10`, `cs_civ_med` (jeden wiersz na komórkę; `n_limit` = mapy przerwane). Standardowy w tym pliku: dane rundy 1.
 
 ## Malenki, kontynenty
 
 | Udział lądu | Cywilizacje przy 0 miast-państw | Cywilizacje przy min. miast-państw | Cywilizacje przy dom. miast-państw | Miasta-państwa na cywilizację przy min. cywilizacji | Miasta-państwa na cywilizację przy dom. cywilizacji | Seedy bez klastra gracza przy 0 miast-państw (maks. po cywilizacjach) | Seedy zmierzone |
 |---|---|---|---|---|---|---|---|
-| 80% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 1) |
-| 70% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 1) |
-| 60% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 1) |
-| 50% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 40% | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 7 · 7 · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 4 · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 30% | 8 (pula) · 8 (pula) · 8 (pula) | 6 · 6 · 8 (pula) | 6 · 6 · 7 | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 20% | 8 (pula) · 8 (pula) · 8 (pula) | 3 · 3 · 5 | 2 · 3 · 4 | 9 (sufit) · 9 (sufit) · 9 (sufit) | 3 · 5 · 9 (sufit) | 0 | 20 (gen 2) |
+| 80% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 10 (gen 2); przerwane LIMIT_CZASU: 10 |
+| 70% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 7 (gen 2); przerwane LIMIT_CZASU: 13 |
+| 60% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 4 · 5 · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 8 · 9 (sufit) · 9 (sufit) | 0 | 16 (gen 2); przerwane LIMIT_CZASU: 4 |
+| 50% | 8 (pula) · 8 (pula) · 8 (pula) | 6 · 7 · 8 (pula) | 6 · 6 · 7 | 9 (sufit) · 9 (sufit) · 9 (sufit) | 8 · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 40% | 8 (pula) · 8 (pula) · 8 (pula) | 5 · 6 · 8 (pula) | 5 · 6 · 6 | 8 · 9 (sufit) · 9 (sufit) | 4 · 7 · 9 (sufit) | 0 | 20 (gen 2) |
+| 30% | 8 (pula) · 8 (pula) · 8 (pula) | 5 · 6 · 7 | 4 · 5 · 6 | 4 · 8 · 9 (sufit) | 6 · 7 · 9 (sufit) | 0 | 20 (gen 2) |
+| 20% | 8 (pula) · 8 (pula) · 8 (pula) | 3 · 3 · 4 | 2 · 2 · 4 | 5 · 6 · 8 | 3 · 3 · 5 | 0 | 20 (gen 2) |
 
 ## Malenki, wyspy
 
 | Udział lądu | Cywilizacje przy 0 miast-państw | Cywilizacje przy min. miast-państw | Cywilizacje przy dom. miast-państw | Miasta-państwa na cywilizację przy min. cywilizacji | Miasta-państwa na cywilizację przy dom. cywilizacji | Seedy bez klastra gracza przy 0 miast-państw (maks. po cywilizacjach) | Seedy zmierzone |
 |---|---|---|---|---|---|---|---|
-| 80% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 1) |
-| 70% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 1) |
-| 60% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 1) |
-| 50% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 40% | 8 (pula) · 8 (pula) · 8 (pula) | 3 · 4 · 8 (pula) | 3 · 4 · 6 | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 30% | 8 (pula) · 8 (pula) · 8 (pula) | 5 · 6 · 8 (pula) | 4 · 5 · 7 | 9 (sufit) · 9 (sufit) · 9 (sufit) | 6 · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 20% | 8 (pula) · 8 (pula) · 8 (pula) | 4 · 5 · 7 | 3 · 4 · 6 | 9 (sufit) · 9 (sufit) · 9 (sufit) | 4 · 8 · 9 (sufit) | 0 | 20 (gen 2) |
+| 80% | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 7 · 7 · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 70% | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 7 · 7 · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 60% | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 4 · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 8 · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 50% | 8 (pula) · 8 (pula) · 8 (pula) | 6 · 7 · 8 (pula) | 4 · 6 · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 6 · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 40% | 8 (pula) · 8 (pula) · 8 (pula) | 3 · 4 · 5 | 3 · 3 · 5 | 6 · 9 (sufit) · 9 (sufit) | 4 · 4 · 9 (sufit) | 0 | 20 (gen 2) |
+| 30% | 8 (pula) · 8 (pula) · 8 (pula) | 3 · 4 · 6 | 2 · 3 · 5 | 9 (sufit) · 9 (sufit) · 9 (sufit) | 3 · 6 · 9 (sufit) | 0 | 20 (gen 2) |
+| 20% | 8 (pula) · 8 (pula) · 8 (pula) | 4 · 4 · 6 | 2 · 3 · 4 | 4 · 8 · 9 (sufit) | 1 · 4 · 8 | 0 | 20 (gen 2) |
 
 ## Mały, kontynenty
 
 | Udział lądu | Cywilizacje przy 0 miast-państw | Cywilizacje przy min. miast-państw | Cywilizacje przy dom. miast-państw | Miasta-państwa na cywilizację przy min. cywilizacji | Miasta-państwa na cywilizację przy dom. cywilizacji | Seedy bez klastra gracza przy 0 miast-państw (maks. po cywilizacjach) | Seedy zmierzone |
 |---|---|---|---|---|---|---|---|
-| 80% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 15 (gen 2); przerwane LIMIT_CZASU: 5 |
-| 70% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 16 (gen 2); przerwane LIMIT_CZASU: 4 |
+| 80% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 17 (gen 2); przerwane LIMIT_CZASU: 3 |
+| 70% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 19 (gen 2); przerwane LIMIT_CZASU: 1 |
 | 60% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 50% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 40% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 30% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 20% | 8 (pula) · 8 (pula) · 8 (pula) | 6 · 7 · 8 (pula) | 6 · 6 · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 7 · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 50% | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 40% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 6 · 7 · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 30% | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 6 · 7 · 8 (pula) | 4 · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 20% | 8 (pula) · 8 (pula) · 8 (pula) | 5 · 6 · 7 | 4 · 5 · 6 | 6 · 8 · 9 (sufit) | 7 · 8 · 9 (sufit) | 0 | 20 (gen 2) |
 
 ## Mały, wyspy
 
 | Udział lądu | Cywilizacje przy 0 miast-państw | Cywilizacje przy min. miast-państw | Cywilizacje przy dom. miast-państw | Miasta-państwa na cywilizację przy min. cywilizacji | Miasta-państwa na cywilizację przy dom. cywilizacji | Seedy bez klastra gracza przy 0 miast-państw (maks. po cywilizacjach) | Seedy zmierzone |
 |---|---|---|---|---|---|---|---|
-| 80% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 1) |
-| 70% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 1) |
-| 60% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 1) |
-| 50% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 40% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 30% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
-| 20% | 8 (pula) · 8 (pula) · 8 (pula) | 5 · 6 · 7 | 5 · 6 · 7 | 9 (sufit) · 9 (sufit) · 9 (sufit) | 6 · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 80% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 70% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 18 (gen 2); przerwane LIMIT_CZASU: 2 |
+| 60% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 19 (gen 2); przerwane LIMIT_CZASU: 1 |
+| 50% | 8 (pula) · 8 (pula) · 8 (pula) | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 40% | 8 (pula) · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 7 · 8 (pula) · 8 (pula) | 9 (sufit) · 9 (sufit) · 9 (sufit) | 7 · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 30% | 8 (pula) · 8 (pula) · 8 (pula) | 6 · 7 · 8 (pula) | 6 · 6 · 8 (pula) | 7 · 9 (sufit) · 9 (sufit) | 5 · 9 (sufit) · 9 (sufit) | 0 | 20 (gen 2) |
+| 20% | 8 (pula) · 8 (pula) · 8 (pula) | 4 · 5 · 7 | 3 · 4 · 6 | 5 · 8 · 9 (sufit) | 4 · 5 · 9 (sufit) | 0 | 20 (gen 2) |
 
 ## Standardowy, kontynenty
 
@@ -111,14 +109,15 @@ Kazda komorka: **ostrzejszy · zapas · łagodniejszy**. Ostrzejszy = wszystkie 
 
 ---
 
-## Ograniczenia pomiaru i poprawka rundy 1
+## Ograniczenia pomiaru i poprawki
 
-- **Siatka przy maksimum miast-państw:** zmierzono cywilizacje 2, 3 i 5 dla Malenkiego (5 miast-państw na cywilizację) oraz 3, 4 i 6 dla Małego (6 miast-państw na cywilizację). Brak punktów: Malenki 4 cywilizacje przy 5 miastach-państwach, Mały 5 cywilizacji przy 6. Kolumna „cywilizacje przy maks. miast-państw" to więc dolne ograniczenia; propozycje w części dla właściciela podają tylko pary zmierzone.
-- **Mały kontynenty 70% i 80%:** przerwane limitem 120 s odpowiednio 4 i 5 seedów (LIMIT_CZASU), zmierzone 16 i 15. Przerwane mapy są najwolniejsze, więc ich brak może zmieniać wynik. Wynik 100% na zmierzonych seedach nie dowodzi zapasu.
-- **Mały kontynenty 50–60%:** pełne 20 seedów, bez przerwań.
-- **Generator:** Malenki kontynenty i wyspy 20–50%, Mały wyspy 20–50% oraz Mały kontynenty 20–80%: CURRENT (gen 2, runda 2). Malenki 60–80% (oba typy) i Mały wyspy 60–80%: FAITHFUL (runda 1), bez powtórki. W porównaniu na próbie różnice między generatorami są rzadkie (11 z 1728 par w 4 komórkach), ale nie zerowe; dotyczy to tylko udziałów 20–50%. Komórki 60–80% oznaczone gen 1 (Malenki oba typy, Mały wyspy) nie były porównane z CURRENT, więc dla nich nie ma wyniku porównania.
-- **Standardowy:** wszystko FAITHFUL (gen 1, runda 1, 5 seedów), bez powtórki pomiaru na CURRENT. Sprawdzenie Ewaluatora rundy 3 (wg jego zarzutu, nie odtworzone w Obronie): CURRENT dla Standardowego wyspy 20% i 40%, seedy 1–5, daje „brak” zgodnie z danymi gen 1 (wszystkie wiersze c0 to BRAK_KLASTRA_GRACZA); porównanie danych gen 1 z CURRENT: 359 z 360 porównanych wierszy identycznych, jedna różnica w polu pend_kolizje (seed 3, 20%, k7 c7: FAITHFUL 0, CURRENT 1; ponowny przebieg FAITHFUL daje 0), pola fits bez zmian. Standardowy nie jest więc w pełni porównany z CURRENT (w tym 30%).
-- **Poprawka do rundy 1:** zdanie „cywilizacje nie wymagają zmiany" było za ogólne. Przy 20–40% lądu i zadanych miastach-państwach liczba cywilizacji spada wyraźnie: np. Malenki wyspy 40% przy 3 miastach-państwach na cywilizację mieści w zapasie tylko 4 cywilizacje (z 8 przy 0 miast-państw).
+- **Poprawka filtra miast (runda 4, zarzuty 1–2 Evaluatora).** Pomiar liczy miasta postawione przez filtr sesji: kopia `check_can_found` (`playable/first_city.rs:177-216`) w kolejności `found_first_city` (stolica gracza, potem rywale tego samego typu z `build_same_type_rival_candidate_hexes`, próg 5, potem przyjęte sloty z progiem 4, a 5 przy mieście-państwie). Walidacja: 46 uruchomień prawdziwej sesji (`PlayableGame::new` + `found_first_city`, test `d4_capacity_session_check`) zgadza się z pomiarem w 46 z 46 przypadków; stary pomiar rozjeżdżał się w 15 z 46. Wpływ na udział seedów, w których mieści się maksimum (5 × 5 / 6 × 6; dla Malenkiego 60–80% i Małego wyspy 60–80% porównanie łączy zmianę filtra i generatora, bo stare dane były FAITHFUL): Malenki kontynenty 20%: 25% → 5%; 30%: 100% → 75%; 40%: 100% → 95%; 50%: 100% → 75%; 60%: 100% → 88%. Malenki wyspy 20%: 60% → 20%; 30%: 80% → 30%; 40%: 75% → 50%; 50%: 100% → 90%; 60–80%: 100% → 95%. Mały kontynenty 20%: 90% → 60%; 30%: 100% → 95%. Mały wyspy 20%: 75% → 45%; 30%: 95% → 80%; 40%: 100% → 95%.
+- **Przerwane mapy (LIMIT_CZASU, limit 120 s na mapę).** Razem 34 z 560 map Malenkiego i Małego: Malenki kontynenty 60–80% (27 map: 80% — 10; 70% — 13; 60% — 4), Mały kontynenty 70–80% (4 mapy), Mały wyspy 60–70% (3 mapy). Liczba seedów w komórce jest w kolumnie „Seedy zmierzone”. Komórki z przerwanymi mapami są obciążone: Malenki kontynenty 70% ma 7 z 20 seedów, 80% — 10 z 20. Rozszerzenie limitu dla tych 34 map (np. do 600 s) to decyzja kierownika działu; nie wykonano.
+- **Generator dla 60–80% (Malenki oba typy, Mały wyspy 60–80%).** W rundzie 1 mierzono FAITHFUL. W rundzie 4 przemierzono je na CURRENT, czyli generatorze, którym startuje nowa gra. Dane FAITHFUL usunięto z katalogu danych (kopia w historii gita, commit 208eb790f). Porównanie generatorów z rundy 2 (11 różnic w 1728 parach) obejmowało tylko udziały 20–50%.
+- **Standardowy: dane rundy 1, sprzed poprawki filtra.** Nie przeliczono go po poprawce, więc jego kolumny nie uwzględniają filtra rywali i miast-państw z rundy 4. Kontrola rundy 4: wyspy 20–40%, seedy 1–5, CURRENT (15 map) — „brak” przy 0 miast-państw potwierdzony: 5 z 5 seedów bez klastra gracza na każdym udziale. Z 540 porównanych wierszy jeden różni się (20%, seed 3, k7 c7: civs 6 wobec 7). Ten sam seed na FAITHFUL z nowym filtrem daje wynik zgodny z danymi rundy 1, więc różnica pochodzi z generatora, nie z filtra. Wpływ filtra na pozostałe komórki Standardowego nie jest zmierzony.
+- **Siatka przy maksimum miast-państw:** zmierzono cywilizacje 2, 3 i 5 dla Malenkiego (5 miast-państw na cywilizację) oraz 3, 4 i 6 dla Małego (6 miast-państw na cywilizację). Kolumna „cywilizacje przy maks. miast-państw” jest więc dolnym ograniczeniem tam, gdzie brakuje punktu pośredniego (np. 4 cywilizacje przy 5 miastach-państwach).
+- **Start gracza (kryterium 7 dispatchu):** nie zmierzono; uzasadnienie w 14-operator-r2.md, „Uzupełnienie rundy 4”.
+- **Duży, Ogromny, Superogromny:** patrz sekcja „Większe rozmiary” poniżej.
 
 ## Większe rozmiary (runda 4, poprawka po Final Control rundy 3)
 
