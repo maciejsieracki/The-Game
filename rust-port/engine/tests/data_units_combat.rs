@@ -41,8 +41,8 @@ fn units_parses_and_spot_checks() {
         epoki_braz,
         epoki_zelazo
     );
-    // Pin web 07d2fbd72 (REPIN-DATA-JEDNOSTKI D6): Konnica i Jezdziec chinski przeniesione Braz -> Zelazo
-    // (`git show 07d2fbd72:gra/data/units.json`: Kamien 11 / Braz 37 / Zelazo 27). Wczesniej (pin 91dc998a) 11/39/25.
+    // Web pin 07d2fbd72 (D6 units repin): Konnica and Jezdziec chinski moved from Bronze to Iron
+    // (`git show 07d2fbd72:gra/data/units.json`: Stone 11 / Bronze 37 / Iron 27). Before (pin 91dc998a) 11/39/25.
     assert_eq!(epoki_kamien, 11);
     assert_eq!(epoki_braz, 37);
     assert_eq!(epoki_zelazo, 27);
