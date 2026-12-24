@@ -145,6 +145,13 @@ impl DepositMeta {
     /// Finishes the web `delete hex.zloze` of functions that only see [`HexRecord`] (relief, coast,
     /// Earth template: they clear `has_deposit`): drops the name of every deposit whose hex no longer
     /// has the marker. `zlozeMinEra` stays, as in the web.
+    ///
+    /// Pin lines of the replayed web deletions (`delete (hex as HexWithZloze).zloze`,
+    /// gen-helpers.ts @07d2fbd72): 2115, 2225, 2262, 2596, 2908, 2914, 3020, 3026, 3058, 3128,
+    /// 3138, 3329, 3335, 3403, 3408, 4063, 4093, 4297, 4329, 4355, 4459, 4864, 4900, 4927, 5046,
+    /// 5087, 5133, 5375.
+    /// Lines 12347 (`prepareTerrainForDeposit`), 12614 (`stripDepositsFromWater`) and 12663
+    /// (`relocateForestHorses`) take `DepositMeta` directly and are not replayed here.
     pub fn sync_deleted(&mut self, hexes: &HexRecord) {
         for (key, deposit) in &mut self.map {
             if deposit.zloze.is_some() && !hexes.get(key).is_some_and(|h| h.has_deposit) {

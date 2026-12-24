@@ -96,11 +96,11 @@ function chooseLanguage(language) {
 test('stored language is applied before the first view; the switch retranslates both views', async () => {
   await until('start screen', () => $('[data-testid="language-select"]') && W.document.documentElement.lang);
   assert.equal(W.document.documentElement.lang, 'pl');
-  assert.deepEqual(texts('h1'), ['Civ The Game — sesja Rust']);
+  assert.deepEqual(texts('h1'), ['Civ The Game — nowa gra']);
 
   chooseLanguage('en');
   assert.equal(W.document.documentElement.lang, 'en');
-  assert.deepEqual(texts('h1'), ['Civ The Game — Rust session']);
+  assert.deepEqual(texts('h1'), ['Civ The Game — new game']);
   assert.ok(texts('button').includes('New game'), texts('button').join('|'));
   await until('choice stored', () => calls.some(([c, a]) => c === 'set_language_setting' && a.language === 'en'));
 
@@ -108,12 +108,12 @@ test('stored language is applied before the first view; the switch retranslates 
   await until('wizard opened', () => globalThis.__flowConfig);
   await globalThis.__flowConfig.onStart({ civId: 'grecja' });
   await until('session view', () => $('[data-role="settings"]'));
-  assert.ok(texts('h1').includes('Session created by Rust'), texts('h1').join('|'));
+  assert.ok(texts('h1').includes('Game created'), texts('h1').join('|'));
   assert.ok(texts('p').includes('Turn: 1'), texts('p').join('|'));
   assert.ok(texts('h2').some((h) => h.startsWith('AI rivals (1)')), texts('h2').join('|'));
   assert.equal($('[data-action="found-first-city"]').textContent, 'Found city');
   const mapLabel = () => $('figure svg').getAttribute('aria-label');
-  assert.match(mapLabel(), /^Map \d+ × \d+, sessionGeneration 1$/);
+  assert.match(mapLabel(), /^Map \d+ × \d+, session generation 1$/);
 
   const view = $('#app > section');
   const settings = $('[data-role="settings"]');
@@ -122,11 +122,11 @@ test('stored language is applied before the first view; the switch retranslates 
   assert.equal($('#app > section'), view, 'the view is retranslated in place');
   assert.equal(settings.open, true);
   assert.equal(settings.querySelector('summary').textContent, 'Ustawienia');
-  assert.ok(texts('h1').includes('Sesja utworzona przez Rust'), texts('h1').join('|'));
+  assert.ok(texts('h1').includes('Gra utworzona'), texts('h1').join('|'));
   assert.ok(texts('p').includes('Tura: 1'));
   assert.ok(texts('h2').some((h) => h.startsWith('Rywale AI (1)')), texts('h2').join('|'));
   assert.equal($('[data-action="found-first-city"]').textContent, 'Załóż miasto');
-  assert.match(mapLabel(), /^Mapa \d+ × \d+, sessionGeneration 1$/, 'the map aria-label follows the language');
+  assert.match(mapLabel(), /^Mapa \d+ × \d+, generacja sesji 1$/, 'the map aria-label follows the language');
 });
 
 test('Settings stays open after the session view is rebuilt (save, then load)', async () => {

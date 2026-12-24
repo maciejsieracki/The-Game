@@ -2,6 +2,10 @@
 name = "civ-engine"
 version = "0.1.0"
 edition = "2021"
+# Common MSRV of the port crates (see tools/msrv-spojnosc.mjs). 1.88 is the lowest
+# version on which src-tauri builds with and without gpu3d (darling 0.24.1 and
+# icu 2.3.0 need 1.88); the engine tests use `[T]::as_chunks`, stable since 1.88.
+rust-version = "1.88"
 description = "Staging crate for the Rust game engine domain"
 # D5: autotests wyłączone; cele testów są jawne (sekcja GENERATED niżej).
 autotests = false
@@ -72,6 +76,10 @@ path = "tests/p6_combat_harness.rs"
 [[test]]
 name = "p6_combat_nan_inf"
 path = "tests/p6_combat_nan_inf.rs"
+
+[[test]]
+name = "p6_d4_relief_seeds"
+path = "tests/p6_d4_relief_seeds.rs"
 
 [[test]]
 name = "p6_m07a_grow"

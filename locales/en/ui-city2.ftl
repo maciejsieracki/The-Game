@@ -196,8 +196,8 @@ k05b-podzial-netto-split-suwakow = ~{ $netto } → slider split
 k05b-podzial-do-skarbu = to Treasury
 k05b-podzial-zamoznosc-w = Wealth W
 k05b-podzial-w-poziom-czesc-daninalblgen = W{ $poziom } — part of { $daninaLblGen } feeds the W pool (tax multiplier)
-k05b-podzial-pieniadznetto-podatki-handel-n = netMoney = taxes + net_trade + buildings − upkeep
-k05b-podzial-skarbiec-pieniadznetto-miast-w = Treasury += Σ netMoney_cities − expenses
+k05b-podzial-pieniadznetto-podatki-handel-n = Net money = taxes + net trade + buildings − upkeep
+k05b-podzial-skarbiec-pieniadznetto-miast-w = Treasury grows by: Σ net money of cities − expenses
 k05b-podzial-gdzie-zarzadzac = Where to manage
 k05b-podzial-prawa-kolumna-podzial-daninalb = Right column → “{ $daninaLblGen } split”: Treasury vs Science vs Wealth.
 k05b-podzial-prawa-kolumna-zamoznosc-pasek = Right column → “Wealth”: the W pool bar.
@@ -224,7 +224,7 @@ k06b-garnizon-zamknij-szczegoly-garnizonu = Close garrison details
 k06b-garnizon-jednostki-w-miescie-wzmacniaja = Units in the city — strengthen law (order) and defend against attack.
 k06b-garnizon-stan = State
 k06b-garnizon-jednostki = Units
-k06b-garnizon-brak-hooka-silnika = (no engine hook)
+k06b-garnizon-brak-hooka-silnika = (the engine does not support this yet)
 k06b-garnizon-brak-garnizonu = No garrison
 k06b-garnizon-lista-jednostek = Unit list
 k06b-garnizon-odfortyfikuj-wszystkie = Unfortify all
@@ -238,7 +238,7 @@ k06b-garnizon-wplyw-na-prawo = Effect on Law
 k06b-garnizon-1-jednostka = 1 unit
 k06b-garnizon-20-pkt-prawa-szac = +20 Law pts (est.)
 k06b-garnizon-5-jednostek = 5+ units
-k06b-garnizon-prawpct-do-100-cap = Law% up to 100% (cap)
+k06b-garnizon-prawpct-do-100-cap = Law % up to 100% (limit)
 k06b-garnizon-duze-miasto-bez-wojska = Large city without an army
 k06b-garnizon-kara-prawa-6-mieszk = Law penalty (≥6 residents)
 k06b-garnizon-mechanika = Mechanics
@@ -280,7 +280,7 @@ k06b-garnizon-reczny-na-mapie = Manual 👤 on the map
 k06b-garnizon-automatyczny = Automatic
 k06b-garnizon-score-w-zywnosc-w = score = w🌾×food + w🔨×labour + w💰×
 k06b-garnizon-zasieg-r-min-max = Range: r = min(max(5, population), 15)
-k06b-garnizon-auto-przydzial-pol-assignworke = Auto tile assignment (assignWorkedTiles)
+k06b-garnizon-auto-przydzial-pol-assignworke = Automatic tile assignment
 k06b-garnizon-zbierz-wszystkie-heksy-w = Collect all hexes within radius r of the centre (without the city centre).
 k06b-garnizon-dla-kazdego-pola-oblicz = For each tile compute yields (terrain + river + forest + improvement).
 k06b-garnizon-profil-focus-wagi-score = Profile “{ $focus }”: score weights — e.g. Food 3/0.5/0.5, Balanced 1/1/1.
@@ -357,7 +357,7 @@ k06b-kolejki-sam-budynek-owneta-owneta2 = The building alone: ~{ $ownEta } { $ow
   }
 k06b-kolejki-brak-pracy = no Labour
 k06b-kolejki-brak-pracy-skierowanej-do = No Labour directed to buildings — set the “Buildings” slider
-k06b-kolejki-ustaw-jako-aktualnie-budowane = Set as currently being built — swaps places with “
+k06b-kolejki-ustaw-jako-aktualnie-budowane = Set as currently being built — swaps places with “{ $nazwa }”
 k06b-kolejki-zebrana-praca-nazwa-postep = (accumulated Labour "{ $nazwa }": { $postep }/{ $koszt } — it is kept and returns to the front
 k06b-kolejki-gdy-ten-element-ponownie = when this item becomes the one being built again — either by another swap or by naturally finishing the preceding item)
 k06b-kolejki-przesun-w-gore-kolejki = Move up in the waiting queue
