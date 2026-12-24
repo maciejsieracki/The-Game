@@ -50,3 +50,13 @@ Każde cargo test uruchamiaj z limitem czasu WEWNĄTRZ blokady: `flock <lock> ti
 
 ## OBIEG
 Operator → Evaluator → (Obrona) → Final Control → push na rust-port-wip/claude-d2-armia-lista-fc → integracja orkiestratora.
+
+## DOPISEK, RUNDA 2/5 (2026-12-24)
+Runda 1: Final Control PASS-WITH-NOTES na f8020368b0. Powód rundy 2: D2-8 (bitwa w oknie 3D) wejdzie na wip przed tym tematem i koliduje z nim w runtime.rs, World::click.
+NOWA BAZA: b7f6be4d7cc686bed1781d7d3e87f7217c5f1db1 (lokalne scalenie: wip ef27e2a505661303c596b86caf567e5eb73527e8, -fc D2-46 b6c86b085, -fc D2-8 f09c07a62). Zakres liczony względem niej. ALLOWLISTA jak w rundzie 1 oraz src-tauri/src/gpu3d/siege_tests.rs (tylko oczekiwania dotyczące nowego zdarzenia).
+Runda od Obrony, potem Final Control. Dodatkowe kryteria:
+8. Gałąź stoi na nowej bazie; World::click ma obie strony: najpierw nacisk (MapMouse::Press), potem cancel_city_pick. Zmiana poza scaleniem tylko tam, gdzie wymagają jej kryteria 9 i 10.
+9. siege_tests::a_storm_closes_the_choice_city_or_unit jest na połączonym stanie czerwony (pomiar orkiestratora działu: 222 zielone, 1 czerwony), prawdopodobnie dlatego, że przed otwarciem wyboru przychodzi teraz zdarzenie nacisku mapy. Potwierdź przyczynę z komunikatu testu. Po poprawce test nadal sprawdza dokładną listę i kolejność zdarzeń, razem z naciskiem; nie wolno go osłabić do „zawiera” ani odfiltrować nacisku bez sprawdzenia, że jest go tyle, ile trzeba.
+10. Klik w trakcie bitwy w oknie 3D (D2-8) nie daje zdarzenia nacisku; klik po starcie szturmu, zanim okno otworzy bitwę, i pierwszy klik po bitwie dają je jak zwykły klik mapy. Pokaż to testem na prawdziwym szturmie.
+11. Wszystkie testy D2-8, D2-30, D2-43 i D2-46 zielone, żaden nie usunięty ani osłabiony; bramki powtórzone na nowej bazie; liczby linii w tabela-lista.md zgodne z kodem po przebazowaniu.
+Równolegle D2-44 (claude-wip/d2-szturm-przycisk) stoi na lokalnym scaleniu z tym samym rozwiązaniem konfliktu; wypisz próbne scalenie z nią i z claude-wip/d2-wyciek-resize.
