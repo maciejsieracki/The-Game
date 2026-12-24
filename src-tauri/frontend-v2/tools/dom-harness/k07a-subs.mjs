@@ -32,6 +32,8 @@ export const LINE_SUBS = [
   { a: 11061, b: 11076, from: '  const capitalId = cfg.getCapitalCityId?.(city.ownerId) ?? null;', to: '  const capitalId = deps?.getCapitalCityId(city.ownerId) ?? null;', why: 'K07A-Z2 cfg.getCapitalCityId -> deps' },
   { a: 11061, b: 11076, from: "  if (!isMeCity(city.ownerId) || !cfg.onSetCapital) return '';", to: "  if (!deps || !deps.isMe(city.ownerId) || !deps.canSetCapital) return '';", why: 'K07A-Z2 isMeCity/onSetCapital -> deps' },
   { a: 11061, b: 11076, from: '  const allCitiesForCapital = cfg.getCities?.() ?? [];', to: '  const allCitiesForCapital = deps?.getCities() ?? [];', why: 'K07A-Z2 cfg.getCities -> deps' },
+  { a: 10755, b: 10921, from: "          ? ` (wpływ do puli ${signed((chip.praca.small ?? 0) + empire.pracaUpkeep)} ` +", to: "          ? ' ' +", why: "R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: nawias „(wpływ do puli … pkt Pracy/turę)” jest jednym kluczem k07a-fundament-wplyw-do-puli; pin ma go w dwóch liniach literałów, port w jednej t() - spacja jako osobna linia zachowuje liczbę linii 1:1" },
+  { a: 10755, b: 10921, from: "            `− utrzymanie ulepszeń surowcowych ${empire.pracaUpkeep} pkt Pracy/turę)`", to: "            `(wpływ do puli ${signed((chip.praca.small ?? 0) + empire.pracaUpkeep)} − utrzymanie ulepszeń surowcowych ${empire.pracaUpkeep} pkt Pracy/turę)`", why: "R-CLAUDE-D5-I18N-NAWIASY-SRC-20261224 r2: nawias „(wpływ do puli … pkt Pracy/turę)” jest jednym kluczem k07a-fundament-wplyw-do-puli; pin ma go w dwóch liniach literałów, port w jednej t() - spacja jako osobna linia zachowuje liczbę linii 1:1" },
 ];
 
 /**

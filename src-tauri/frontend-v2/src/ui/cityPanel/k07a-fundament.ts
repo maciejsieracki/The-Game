@@ -452,7 +452,8 @@ export function buildCityOnlyW3FlankChips(
         `${t('k07a-fundament-budynki-dobudynkow-pula-dopuli', { doBudynkow: String(signed(pracaSplit.doBudynkow)), doPuli: String(signed(pracaSplit.doPuli)) })} · ` +
         `${t('k07a-fundament-cala-cywilizacja-small-ture', { small: String(signed(chip.praca.small)) })}` +
         (empire.pracaUpkeep != null
-          ? ` ${t('k07a-fundament-wplyw-do-puli', { wplyw: String(signed((chip.praca.small ?? 0) + empire.pracaUpkeep)), pracaUpkeep: String(empire.pracaUpkeep) })}`
+          ? ' ' +
+            `${t('k07a-fundament-wplyw-do-puli', { wplyw: String(signed((chip.praca.small ?? 0) + empire.pracaUpkeep)), pracaUpkeep: String(empire.pracaUpkeep) })}`
           : '') +
         ` · ${t('k07a-fundament-to-miasto-big-miasto', { big: String(formatGrossNet(chip.praca.big, chip.praca.big, t('k07a-fundament-pkt-pracy-ture'))) })}` +
         ` · ${t('k07a-fundament-cywilizacja')} ${formatGrossNet(pracaCivBrutto, chip.praca.small, t('k07a-fundament-pkt-pracy-ture'))}` +
