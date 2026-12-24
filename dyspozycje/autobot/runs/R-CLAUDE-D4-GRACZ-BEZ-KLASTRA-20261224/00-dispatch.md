@@ -49,3 +49,11 @@ R-PROC-AUTOBOT.md §9. Kod nowy i komentarze w kodzie po angielsku. Bez zmian gr
 
 ## OBIEG
 Operator → Evaluator → Obrona (gdy są zarzuty) → Final Control → push -fc przez kierownika działu → integracja orkiestratora.
+
+## DOPISEK KIEROWNIKA DZIAŁU 2026-12-24 (po BLOCK Operatora w rundzie 1)
+Kryteria testów i dowodów zostają bez zmian; rozstrzygnięty jest tylko los różnicy w sesji.
+- Różnica: bez klastra gracza web przyjmuje start (0,0) na morzu (main.ts:10875) i gracz utyka, a sesja portu bierze start z punktacji (playable_map_gen.rs:485-492 i gałąź None).
+- Tę sprawę rozstrzygnął już właściciel: dyspozycje/rust-port/REJESTR-RUST.md na claude/rust-sivvrn, „2026-12-23 — decyzje właściciela (ABC)”, pkt 2 „Start gracza bez klastra lądu”. Odrzucił oba warianty; gracz wybiera miejsce PIERWSZY, potem reszta. To zatwierdzone odstępstwo od webu, realizuje je pozycja D4-27 START-GRACZ-PIERWSZY.
+- Dlatego start (0,0) NIE jest przenoszony do sesji portu ani tu, ani w pozycji 7. Sesji (playable*.rs) ten temat nadal nie zmienia.
+- GOAL i kryterium 4 dotyczą generatora klastrów i planu startu (cluster_compute, start_position). Różnica w sesji ma być w raporcie nazwana wprost jako różnica przekazana do D4-27, nigdy jako zgodność.
+- Obieg: ta sama runda 1, dalej Evaluator, od commitu raportu Operatora 37e04d837.
