@@ -134,9 +134,9 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 9. GRANICE-DTO-PODPIS — podpis zmian granic w DTO (dla cache GRANICE-CACHE), zgodnie z webem. ✅ ZROBIONE 2026-12-23 bez pracy: podpis granic jest już w rendererze i kliencie (decyzja orkiestratora)
 10. WIOSKI-ZNIKANIE — zdjęcie wioski po wejściu jednostki → DTO (jak web). ↪ D6-31 (decyzja orkiestratora 2026-12-23)
 11. CUDA-PLAC-BUDOWY-DTO  [KOREKTA 2026-12-23: web NIE chowa dekoru na placu budowy (main.ts:5358); cel = tylko DTO placu budowy] — plac budowy cudu i postęp w DTO. ⛔ BLOK czeka na D6: stan placu budowy cudów (przekazane przez orkiestratora 2026-12-24, numer pozycji D6 jeszcze nienadany); web wonderBuildSites, main.ts:4027
-12. JEDNOSTKI-ERA-DTO — wariant modelu jednostki (era/cywilizacja) w DTO. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r1 -fc rust-port-wip/claude-d3-wejscia-modeli-dto-fc@3bc7866e8 (razem poz. 12, 13, 14)
-13. MIASTA-ROZMIAR-DTO — populacja/era miasta do wyboru modelu w DTO. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r1 -fc rust-port-wip/claude-d3-wejscia-modeli-dto-fc@3bc7866e8
-14. DROGI-DTO — drogi/linie kolejowe w DTO, jeśli web je rysuje w 3D. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r1 -fc rust-port-wip/claude-d3-wejscia-modeli-dto-fc@3bc7866e8
+12. JEDNOSTKI-ERA-DTO — wariant modelu jednostki (era/cywilizacja) w DTO. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r1 -fc rust-port-wip/claude-d3-wejscia-modeli-dto-fc@3bc7866e8, na wip 0c7fc7268 (razem poz. 12, 13, 14)
+13. MIASTA-ROZMIAR-DTO — populacja/era miasta do wyboru modelu w DTO. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r1 -fc rust-port-wip/claude-d3-wejscia-modeli-dto-fc@3bc7866e8, na wip 0c7fc7268
+14. DROGI-DTO — drogi/linie kolejowe w DTO, jeśli web je rysuje w 3D. ✅ ZROBIONE 2026-12-24 FC PASS-WITH-NOTES r1 -fc rust-port-wip/claude-d3-wejscia-modeli-dto-fc@3bc7866e8, na wip 0c7fc7268
 15. RELIGIA-STREFY-DTO — strefy religijne/kulturowe dla przełączników granic, jeśli web je ma. ↪ D3-49 (szerszy zakres, zlecenie orkiestratora 2026-12-24)
 16. CLIPPY-MSRV-BRIDGE — incompatible_msrv engine/src/bridge.rs:34 (blokuje clippy src-tauri). ↪ D5-37 (ten sam zakres: MSRV)
 17. BRIDGE-CONTRACT-3D — test kontraktu wszystkich komend 3D mostu (nazwy, pola, wersja). ⏸ W KOLEJCE po poz. 28 (bridge_contract.rs)
