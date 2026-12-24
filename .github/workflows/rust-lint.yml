@@ -1,4 +1,4 @@
-name: "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia)"
+name: "Rust lint (fmt, clippy, tests: view-model, client, src-tauri; straznik pokrycia)"
 
 "on":
   pull_request:
@@ -34,10 +34,16 @@ concurrency:
   group: rust-lint-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Fmt i clippy -D warnings dla crate'ow bez takiej kontroli w innych workflow.
-# Engine i i18n sa w rust-engine.yml, renderer w rust-renderer.yml - tam ich nie
-# dublujemy. Straznik (job coverage-guard) czerwieni kazdy sledzony Cargo.toml
-# bez fmt + clippy -D warnings w jednym zadaniu i bez jawnego wyjatku z powodem.
+# Fmt, clippy -D warnings and tests (cargo test --locked --all-targets) for crates
+# not covered by other workflows. Engine and i18n are in rust-engine.yml, renderer
+# in rust-renderer.yml - they are not duplicated here. The guard job (coverage-guard)
+# runs tools/rust-lint-coverage.mjs with two rules:
+#   1. every tracked Cargo.toml needs fmt + clippy -D warnings in one job, or an
+#      explicit exception with a reason (EXCEPTIONS);
+#   2. every tracked crate with #[test] functions needs a `cargo ... test` step in
+#      its own directory, in any job, or an explicit exception with a reason
+#      (TEST_EXCEPTIONS).
+# A missing step turns the guard red.
 jobs:
   coverage-guard:
     name: Straznik pokrycia fmt/clippy (node --test)
