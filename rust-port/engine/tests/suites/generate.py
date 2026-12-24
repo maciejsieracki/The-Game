@@ -38,9 +38,11 @@ END = "# END GENERATED TEST TARGETS"
 
 GROUP_COUNT = 12
 
-# Salt of the group hash. Candidates measured on 2026-12-24 (largest/smallest group):
-# "" 1.71, "-1" 1.48, "-2" 1.29, "-3" 1.74, "-4" 1.46, "-5" 1.97. "-2" is the most even one
-# (sizes 42..54 for 581 grouped files); the limit is 1.6.
+# Salt of the group hash. Candidates measured on 2026-12-24 (largest/smallest group) on the
+# layout before the slow targets were moved out of the groups (581 grouped files, all 618 files
+# minus 37 standalone): "" 1.71, "-1" 1.48, "-2" 1.29, "-3" 1.74, "-4" 1.46, "-5" 1.97. "-2" was
+# the most even one (sizes 42..54). After the move (571 grouped files, 47 standalone) the sizes
+# are 41..54, max/min 1.317 (measured in 10-operator-r1.md, section G1/G6); the limit is 1.6.
 GROUP_SALT = "d5-grupy-stabilne-2"
 
 # stem -> powód pozostawienia samodzielnego targetu. Tylko przypadki, których generator nie wykrywa sam:
@@ -211,18 +213,27 @@ def render_readme(groups, standalone):
         "`cargo test --all-targets` (krok „All engine targets”) go nie buduje ani nie uruchamia.",
         "Krok „Slow engine targets” w rust-engine.yml (Linux i Windows) uruchamia go zawsze",
         "(`if: always() && !cancelled()`), a krok „Clippy (slow targets)” lintuje go osobnym wywołaniem `--test`.",
-        "Strażnik suite_guard czerwieni, gdy wolny target nie ma obu kroków albo należy też do grupy.",
+        "Strażnik suite_guard czerwieni, gdy wolny target nie ma dokładnie jednego kroku testów i jednego clippy "
+        "na Linuksie i na Windows, gdy w kroku wolnym stoi nie-wolny target, gdy wolny stoi w kroku głównym, "
+        "albo gdy wolny target należy też do grupy.",
         f"Próg wejścia: {SLOW_THRESHOLD_S} s solo (pomiar lokalny).",
         "",
         "## Koszt przebudowy",
         "",
-        "Pomiar lokalny (operator R1, ta sama współdzielona maszyna; czasy wall obciążone, czas CPU stabilniejszy):",
+        "Pomiary lokalne (operator R1, 10-operator-r1.md; ta sama współdzielona maszyna, czasy wall obciążone):",
         "",
-        "- Przebudowa po edycji jednego pliku testu (`touch tests/p6_m03_centers.rs`, przebudowa celu): PRZED 2,7 s (1 binarka), PO 22 s (przebudowa grupy 48 modułów i linkowanie). Ten koszt przyjęto świadomie w zamian za krótszy bieg w CI.",
-        "- Build od zera (`cargo test --locked --all-targets --no-run`): PRZED real 18m28s, target 3,7 GB; PO real 16m03s, target 1,5 GB.",
-        "- Krok „All engine targets” w CI: PRZED Linux 1779 s, Windows 3345 s (run 51319405355, commit 3e55584ee); PO Linux 919 s, Windows 1486 s (run 51350733561, commit ecfcb2ee7). Pomiar PO pochodzi z rundy 1 układu; runda 2 przesunęła moduły między g04–g12 i p6_d4_start_hex. Ponowny pomiar na bieżącym commicie wymaga osobnej autoryzacji push. Run 51350733561 zakończył się failure na obu jobach (Linux: exit 101, Windows: exit 1) tym samym testem `edge_tax_for_work_amount_bitexact` (tests/p6_repin_d_work_tax_edge.rs, panic w linii 40). Commit ecfcb2ee7 nie zawiera poprawki 9f0fa1973 (src/domain/work_tax.rs), obecnej w 3e55584ee i w bazie wip, więc porównanie czasów przecina commity różniące się źródłem. Na bieżącym commicie ten test przechodzi (pełny bieg, 0 failed).",
-        "- Uzasadnienie 12 grup: przy pomiarze (569 plików, 12 grup po ok. 48) krok testów był 1,94× krótszy (Linux) i 2,25× (Windows) przy progu 1,5×. Więcej grup skraca przebudowę po edycji, ale zwiększa liczbę binarek do linkowania; mniej grup działa odwrotnie. Inna liczba grup nie była mierzona.",
-        "- Dodanie jednego pliku (probe na kopii, 2026-12-24): przydział sortowany po kolejności alfabetycznej zmieniał 13 plików (12 grup + README) dla nazwy w środku alfabetu i 2 dla nazwy na końcu; przydział po skrócie nazwy (sha256, sól GROUP_SALT) zmienia 1 plik grupy i nic więcej (5 probe'ów: 5 różnych nazw, 5 różnych grup, README i Cargo.toml bez zmian).",
+        "- Build od zera (przed zmianą układu, commit 9ab6cf777): real 7m13s, user 22m30s.",
+        "- Build przyrostowy po zmianie układu (deps już skompilowane): real 4m00s, user 11m47s. Nie jest porównywalny z buildem od zera.",
+        "- Czas przebudowy po edycji jednego pliku testu nie był mierzony w R1.",
+        "- Dodanie jednego pliku testu (probe na kopii, R1): przydział po kolejności alfabetycznej (przed zmianą) zmieniał 13 plików (12 × g*.rs + README) dla nazwy na początku lub w środku alfabetu i 2 dla nazwy na końcu. Przydział po skrócie nazwy (sha256 z solą GROUP_SALT): dodanie zmienia 1 plik g*.rs; zmiana nazwy 2 pliki g*.rs; README i Cargo.toml bez zmian (R1, sekcja G1).",
+        "- Rozmiary grup (R1, układ po wydzieleniu wolnych): 41–54 przy 571 plikach w grupach, max/min 1,317 (próg 1,6). Inna liczba grup nie była mierzona.",
+        "",
+        "Pomiary CI (branch rust-port-wip/civ3-claude-20261220, stan przed zmianą tematu, krok „All engine targets”; oba joby zakończone failure; cytowane w 10-operator-r1.md):",
+        "",
+        "- run 51536482487 (push 07:30): Linux 2135 s, Windows 2123 s.",
+        "- run 51524394030 (push 06:12): Linux 1459 s, Windows 2760 s.",
+        "",
+        "Pomiar CI układu po zmianie: NIE WYKONANO (wymaga push; poza tą rundą).",
         "",
         "## Samodzielne targety",
         "",

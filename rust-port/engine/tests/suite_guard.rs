@@ -8,15 +8,50 @@
 //!   its own step (`cargo clippy --test <file>`), on Linux and Windows.
 //!
 //! A file without registration, a registration pointing at a missing file, a group without
-//! a Cargo target, a file in two steps at once, or a slow target without a CI step fails
-//! this test. Fix: `python3 tests/suites/generate.py` from rust-port/engine; a slow target
-//! also needs its step lines in rust-engine.yml.
+//! a Cargo target, a file in two steps at once, a main target in the slow CI step, a slow
+//! target in a main CI step, or a slow target missing from its step on one of the two OSes
+//! fails this test. Fix: `python3 tests/suites/generate.py` from rust-port/engine; a slow
+//! target also needs its step lines in rust-engine.yml.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
 const FIX: &str = "naprawa: python3 tests/suites/generate.py (z katalogu rust-port/engine)";
+
+/// Jobs of rust-engine.yml on which every slow target must run (Linux and Windows parity).
+const SLOW_OSES: [&str; 2] = ["linux", "windows"];
+
+/// A step whose name contains this marker (case-insensitive) runs slow targets only:
+/// "Slow engine targets" and "Clippy (slow targets)" in rust-engine.yml.
+const SLOW_STEP_MARK: &str = "slow";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CiTool {
+    Test,
+    Clippy,
+}
+
+/// One `cargo test` or `cargo clippy` line of rust-engine.yml: its job, its step name and
+/// the stems given with `--test`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct CiRun {
+    job: String,
+    step: String,
+    tool: CiTool,
+    stems: Vec<String>,
+}
+
+impl CiRun {
+    fn new(job: &str, step: &str, tool: CiTool, stems: &[&str]) -> Self {
+        Self {
+            job: job.to_owned(),
+            step: step.to_owned(),
+            tool,
+            stems: stems.iter().map(|s| (*s).to_owned()).collect(),
+        }
+    }
+}
 
 /// Registration state read from the file tree, Cargo.toml and rust-engine.yml.
 #[derive(Debug, Default, Clone)]
@@ -29,12 +64,19 @@ struct Layout {
     slow_paths: BTreeSet<String>,
     /// Ścieżka grupy (`tests/suites/g01.rs`) -> stemy jej modułów.
     group_members: BTreeMap<String, BTreeSet<String>>,
-    /// Stem -> number of `cargo test ... --test <stem>` lines in rust-engine.yml.
-    ci_test_runs: BTreeMap<String, usize>,
-    /// Stem -> number of `cargo clippy ... --test <stem>` lines in rust-engine.yml.
-    ci_clippy_runs: BTreeMap<String, usize>,
+    /// Every `cargo test` / `cargo clippy` line with `--test` in rust-engine.yml, per job and step.
+    ci_runs: Vec<CiRun>,
     /// Stems listed in SLOW_TESTS of tests/suites/generate.py (the source of truth for slow targets).
     slow_listed: BTreeSet<String>,
+}
+
+/// Occurrences of `stem` after `--test` in the `tool` lines of `job`, across all its steps.
+fn ci_count(runs: &[CiRun], job: &str, tool: CiTool, stem: &str) -> usize {
+    runs.iter()
+        .filter(|r| r.job == job && r.tool == tool)
+        .flat_map(|r| r.stems.iter())
+        .filter(|s| s.as_str() == stem)
+        .count()
 }
 
 fn check(layout: &Layout) -> Result<(), String> {
@@ -97,20 +139,43 @@ fn check(layout: &Layout) -> Result<(), String> {
         ));
     }
 
-    // Slow targets are skipped by `cargo test --all-targets` and `cargo clippy --all-targets`,
-    // so each one needs its own explicit test and clippy run in rust-engine.yml on both OSes.
-    for stem in &slow {
-        let tests = layout.ci_test_runs.get(stem).copied().unwrap_or(0);
-        if tests < 2 {
-            problems.push(format!(
-                "slow target {stem}: needs `cargo test --test {stem}` in its own CI step on Linux and Windows (found {tests})"
-            ));
+    // A slow step runs slow targets only, and a slow target runs in no other step: otherwise a
+    // main target added to the slow step runs twice in CI, or a slow target runs in the main step.
+    for run in &layout.ci_runs {
+        let slow_step = run.step.to_lowercase().contains(SLOW_STEP_MARK);
+        for stem in &run.stems {
+            let is_slow = slow.contains(stem);
+            if slow_step && !is_slow {
+                problems.push(format!(
+                    "slow step '{}' (job {}) runs {stem}, which is not a slow target (no test = false, no SLOW_TESTS entry)",
+                    run.step, run.job
+                ));
+            }
+            if !slow_step && is_slow {
+                problems.push(format!(
+                    "slow target {stem} in main step '{}' (job {}); slow targets run only in the slow step",
+                    run.step, run.job
+                ));
+            }
         }
-        let clippy = layout.ci_clippy_runs.get(stem).copied().unwrap_or(0);
-        if clippy < 2 {
-            problems.push(format!(
-                "slow target {stem}: needs `cargo clippy --test {stem}` on Linux and Windows (found {clippy})"
-            ));
+    }
+
+    // Slow targets are skipped by `cargo test --all-targets` and `cargo clippy --all-targets`,
+    // so each one needs exactly one explicit test and one clippy run per OS in rust-engine.yml.
+    for stem in &slow {
+        for os in SLOW_OSES {
+            let tests = ci_count(&layout.ci_runs, os, CiTool::Test, stem);
+            if tests != 1 {
+                problems.push(format!(
+                    "slow target {stem}: needs `cargo test --test {stem}` in its own CI step on {os} (found {tests})"
+                ));
+            }
+            let clippy = ci_count(&layout.ci_runs, os, CiTool::Clippy, stem);
+            if clippy != 1 {
+                problems.push(format!(
+                    "slow target {stem}: needs `cargo clippy --test {stem}` on {os} (found {clippy})"
+                ));
+            }
         }
     }
 
@@ -121,26 +186,53 @@ fn check(layout: &Layout) -> Result<(), String> {
     }
 }
 
-/// Counts `--test <stem>` pairs in `cargo test` and `cargo clippy` lines of the workflow.
-fn count_ci_runs(workflow: &str) -> (BTreeMap<String, usize>, BTreeMap<String, usize>) {
-    let mut test_runs = BTreeMap::new();
-    let mut clippy_runs = BTreeMap::new();
+/// Reads the `cargo test` and `cargo clippy` lines of rust-engine.yml with their job and step.
+/// Jobs are the keys at two spaces under `jobs:`; steps are the `- name:` lines.
+fn parse_ci_runs(workflow: &str) -> Vec<CiRun> {
+    let mut runs = Vec::new();
+    let mut in_jobs = false;
+    let mut job = String::new();
+    let mut step = String::new();
     for line in workflow.lines() {
-        let counter = if line.contains("cargo test") {
-            &mut test_runs
+        let trimmed = line.trim_start();
+        if trimmed.starts_with('#') {
+            continue;
+        }
+        if line == "jobs:" {
+            in_jobs = true;
+            continue;
+        }
+        if let Some(key) = line.strip_suffix(':').and_then(|l| l.strip_prefix("  ")) {
+            if in_jobs && !key.is_empty() && !key.starts_with(' ') {
+                job = key.to_owned();
+                continue;
+            }
+        }
+        if let Some(name) = trimmed.strip_prefix("- name:") {
+            step = name.trim().to_owned();
+            continue;
+        }
+        let tool = if line.contains("cargo test") {
+            CiTool::Test
         } else if line.contains("cargo clippy") {
-            &mut clippy_runs
+            CiTool::Clippy
         } else {
             continue;
         };
         let words: Vec<&str> = line.split_whitespace().collect();
-        for pair in words.windows(2) {
-            if pair[0] == "--test" {
-                *counter.entry(pair[1].to_owned()).or_insert(0) += 1;
-            }
-        }
+        let stems = words
+            .windows(2)
+            .filter(|pair| pair[0] == "--test")
+            .map(|pair| pair[1].to_owned())
+            .collect();
+        runs.push(CiRun {
+            job: job.clone(),
+            step: step.clone(),
+            tool,
+            stems,
+        });
     }
-    (test_runs, clippy_runs)
+    runs
 }
 
 fn read_layout(root: &Path) -> Layout {
@@ -230,7 +322,7 @@ fn read_layout(root: &Path) -> Layout {
     // rust-engine.yml sits two levels above the engine crate (repository root/.github).
     let workflow = fs::read_to_string(root.join("../../.github/workflows/rust-engine.yml"))
         .expect("rust-engine.yml czytelny");
-    (layout.ci_test_runs, layout.ci_clippy_runs) = count_ci_runs(&workflow);
+    layout.ci_runs = parse_ci_runs(&workflow);
     layout
 }
 
@@ -249,6 +341,20 @@ fn consistent() -> Layout {
     }
 }
 
+/// The CI steps of a slow target: one test step and one clippy step on each OS.
+fn slow_ci_runs(stem: &str) -> Vec<CiRun> {
+    SLOW_OSES
+        .iter()
+        .copied()
+        .flat_map(|os| {
+            [
+                CiRun::new(os, "Slow engine targets", CiTool::Test, &[stem]),
+                CiRun::new(os, "Clippy (slow targets)", CiTool::Clippy, &[stem]),
+            ]
+        })
+        .collect()
+}
+
 /// `consistent()` plus one slow target `slow_one`, registered in its own CI steps.
 fn with_slow_target() -> Layout {
     let mut layout = consistent();
@@ -256,8 +362,7 @@ fn with_slow_target() -> Layout {
     layout.cargo_paths.insert("tests/slow_one.rs".to_owned());
     layout.slow_paths.insert("tests/slow_one.rs".to_owned());
     layout.slow_listed.insert("slow_one".to_owned());
-    layout.ci_test_runs.insert("slow_one".to_owned(), 2);
-    layout.ci_clippy_runs.insert("slow_one".to_owned(), 2);
+    layout.ci_runs = slow_ci_runs("slow_one");
     layout
 }
 
@@ -269,6 +374,18 @@ fn guard_accepts_consistent_layout() {
 #[test]
 fn guard_accepts_slow_target_run_by_ci_on_both_systems() {
     assert_eq!(check(&with_slow_target()), Ok(()));
+}
+
+#[test]
+fn parse_ci_runs_reads_job_and_step_of_each_line() {
+    let yml = "on:\n  push:\njobs:\n  linux:\n    steps:\n      - name: Slow engine targets\n        run: cargo test --locked --test a --test b\n  windows:\n    steps:\n      - name: Clippy\n        run: cargo clippy --locked --test a\n";
+    assert_eq!(
+        parse_ci_runs(yml),
+        vec![
+            CiRun::new("linux", "Slow engine targets", CiTool::Test, &["a", "b"]),
+            CiRun::new("windows", "Clippy", CiTool::Clippy, &["a"]),
+        ]
+    );
 }
 
 #[test]
@@ -326,7 +443,7 @@ fn guard_rejects_double_registration() {
 #[test]
 fn guard_rejects_slow_target_without_any_ci_step() {
     let mut layout = with_slow_target();
-    layout.ci_test_runs.remove("slow_one");
+    layout.ci_runs.clear();
     let err = check(&layout).expect_err("a slow target without a CI step must fail");
     assert!(
         err.contains("slow target slow_one: needs `cargo test --test slow_one`"),
@@ -337,9 +454,74 @@ fn guard_rejects_slow_target_without_any_ci_step() {
 #[test]
 fn guard_rejects_slow_target_without_clippy_step() {
     let mut layout = with_slow_target();
-    layout.ci_clippy_runs.insert("slow_one".to_owned(), 1);
+    layout
+        .ci_runs
+        .retain(|r| !(r.tool == CiTool::Clippy && r.job == "windows"));
     let err = check(&layout).expect_err("a slow target without clippy on both systems must fail");
     assert!(err.contains("cargo clippy --test slow_one"), "{err}");
+    assert!(err.contains("on windows (found 0)"), "{err}");
+}
+
+#[test]
+fn guard_rejects_slow_target_missing_on_one_os() {
+    let mut layout = with_slow_target();
+    layout
+        .ci_runs
+        .retain(|r| !(r.tool == CiTool::Test && r.job == "windows"));
+    let err = check(&layout).expect_err("a slow target run on one OS only must fail");
+    assert!(
+        err.contains("slow target slow_one: needs `cargo test --test slow_one` in its own CI step on windows (found 0)"),
+        "{err}"
+    );
+    assert!(!err.contains("on linux"), "{err}");
+}
+
+#[test]
+fn guard_rejects_slow_target_duplicated_within_one_os() {
+    let mut layout = with_slow_target();
+    layout.ci_runs.push(CiRun::new(
+        "linux",
+        "Slow engine targets",
+        CiTool::Test,
+        &["slow_one"],
+    ));
+    let err = check(&layout).expect_err("a slow target run twice on one OS must fail");
+    assert!(
+        err.contains("slow target slow_one: needs `cargo test --test slow_one` in its own CI step on linux (found 2)"),
+        "{err}"
+    );
+}
+
+#[test]
+fn guard_rejects_main_target_in_slow_step() {
+    let mut layout = with_slow_target();
+    layout.ci_runs.push(CiRun::new(
+        "linux",
+        "Slow engine targets",
+        CiTool::Test,
+        &["parity_suite"],
+    ));
+    let err = check(&layout).expect_err("a main target in the slow step must fail");
+    assert!(
+        err.contains("runs parity_suite, which is not a slow target"),
+        "{err}"
+    );
+}
+
+#[test]
+fn guard_rejects_slow_target_in_main_step() {
+    let mut layout = with_slow_target();
+    layout.ci_runs.push(CiRun::new(
+        "linux",
+        "All engine targets",
+        CiTool::Test,
+        &["slow_one"],
+    ));
+    let err = check(&layout).expect_err("a slow target in a main step must fail");
+    assert!(
+        err.contains("slow target slow_one in main step 'All engine targets' (job linux)"),
+        "{err}"
+    );
 }
 
 #[test]
