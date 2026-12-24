@@ -834,7 +834,10 @@ fn hex_terrain(t: PlayableTerrain) -> (&'static str, bool) {
 
 /// Web `difficultyCombatMultForOwner(ownerId)` (`main.ts:9523-9527`) w modelu stanu jak `render_frame`
 /// (`render_frame.rs:644-663`): fotel główny = 1, AI = `1 + bonusWalka` poziomu trudności gry.
-fn difficulty_combat_mult(state: &PlayableState, owner: i64) -> Result<f64, SiegeBattleError> {
+pub(crate) fn difficulty_combat_mult(
+    state: &PlayableState,
+    owner: i64,
+) -> Result<f64, SiegeBattleError> {
     if owner == HUMAN_OWNER_ID {
         return Ok(1.0);
     }
@@ -1615,8 +1618,8 @@ pub(crate) struct RosterPos {
 }
 
 impl RosterPos {
-    /// Pozycje obu rosterow z chwili rozstrzygniecia (id jednostek stanu, `u64`); uzywa bitwa w polu
-    /// (`field_battle`), ta sama struktura co bitwa oblezenia.
+    /// Positions of both rosters at the moment of resolution (unit ids of the state, `u64`); used by the field battle
+    /// (`field_battle`), the same structure as the siege battle.
     pub(crate) fn from_positions(state: &PlayableState, atk_ids: &[u64], def_ids: &[u64]) -> Self {
         let pos = atk_ids
             .iter()
@@ -1633,7 +1636,7 @@ impl RosterPos {
         Self { pos }
     }
 
-    /// Centroid po identyfikatorach (zgonie jednostki zachowuja pozycje, jak `RuntimeUnit` w pinie).
+    /// Centroid by identifiers (dead units keep their positions, as `RuntimeUnit` in the pin).
     pub(crate) fn centroid_ids(&self, ids: &[String]) -> (f64, f64) {
         let known: Vec<(i32, i32)> = ids
             .iter()
@@ -1652,7 +1655,7 @@ impl RosterPos {
         (sq / n, sr / n)
     }
 
-    /// Ustawia pozycje jednostki po przesunieciu (`post-battle-map.ts` zmienia `u.q`, `u.r`).
+    /// Sets the unit position after a move (`post-battle-map.ts` changes `u.q`, `u.r`).
     pub(crate) fn set(&mut self, id: &str, pos: (i32, i32)) {
         self.pos.insert(id.to_owned(), pos);
     }

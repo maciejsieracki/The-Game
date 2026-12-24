@@ -745,7 +745,7 @@ pub fn execute_march_segment_for_unit(
         unit.movement = left;
     }
     // `main.ts:44180-44194`: atak po dotarciu albo `finishMarchSegmentHints`.
-    // Web `currentVisible()` (`main.ts:13007`) liczone po ruchu, tak jak `refreshFog` przed
+    // Web `currentVisible()` (`main.ts:13007`) computed after the move, as `refreshFog` before
     // `tryLaunchMarchAttack` (`main.ts:31652-31654`). Stan mgly sesji = `PlayableGame::fog_session`.
     let visible = {
         let map = ruch_mapa_from_state(state);
@@ -757,16 +757,16 @@ pub fn execute_march_segment_for_unit(
         .and_then(|target| state.units.iter().find(|u| u.id == *target))
         .is_some_and(|target| {
             // `tryLaunchMarchAttack` (`main.ts:31132-31143`): cel widoczny (`currentVisible().has`)
-            // i `hexDistance <= 1`; niewidoczny cel = brak bitwy, plan zostaje (jak `return false`).
+            // and `hexDistance <= 1`; a hidden target means no battle and the plan stays (as `return false`).
             let (tq, tr) = klucz_of(target.position);
             visible.contains(&klucz_of(target.position))
                 && hex_distance(last.0, last.1, tq, tr) <= 1
         });
     if attack_pending {
         // Web `tryLaunchMarchAttack` (`main.ts:31132-31143`): `clearPlannedMarch(unitId, force=true)` przed
-        // `openPlayerMapUnitAttack`. Samo otwarcie bitwy robi [`plan_march_to`] (wojna, heks, sesja).
+        // `openPlayerMapUnitAttack`. Opening the battle itself is done by [`plan_march_to`] (war, hex, session).
         state.clear_planned_march_for_unit(unit_id, true);
-        state.status = format!("Jednostka {unit_id} dotarła do celu ataku."); // i18n-allow: user-facing engine status text (Polish UI string)
+        state.status = format!("Unit {unit_id} reached the attack target.");
     } else {
         state.status = format!("Jednostka {unit_id} ruszyła na {to}.");
         finish_march_segment_hints(
@@ -794,7 +794,7 @@ pub fn execute_march_segment_for_unit(
 ///    unitWithPlanningStackRuch(u, stack)` (`:31239-31241`);
 /// 2. `attackTarget` = jednostka o `attackUnitId` (gdy podane; nieistniejaca -> brak ataku) albo obca
 ///    jednostka na celu (`!isMe(x.ownerId) && x.ownerId !== u.ownerId`, `:31243-31247`); widocznosc
-///    celu (`:31248-31251`) - widocznosc celu (`currentVisible`) sprawdzana przy dojsciu (K1 obrony r1);
+///    target (`:31248-31251`); the target's visibility (`currentVisible`) is checked at arrival (K1 of round 1 defence);
 /// 3. `marchPathPlan(mover, dest, occ, perTurnMoveForUnit(u), planningStackRuchLeft(stack), ...)`
 ///    (`:31257-31266`); `fullPath` puste -> [`PlayableError::MarchNoRoute`] (`:31267-31270`);
 /// 4. bez ataku: `!canOccupyHexForUnit` -> [`PlayableError::MarchForeignCity`] (`:31271-31277`);
@@ -813,7 +813,7 @@ pub fn plan_march_to(
     attack_unit_id: Option<UnitId>,
     fog: &PlayableFogSession,
 ) -> Result<MarchOrderOutcome, PlayableError> {
-    // Rozkaz dziala na kopii: odmowa (wojna, nieobslugiwany heks bitwy) zostawia `state` bez zmian.
+    // The order works on a copy: a refusal (no war, unsupported battle hex) leaves `state` unchanged.
     let mut trial = state.clone();
     let (outcome, attack_target) =
         plan_march_to_inner(&mut trial, unit_id, destination, attack_unit_id, fog)?;
@@ -822,7 +822,7 @@ pub fn plan_march_to(
         ..
     }) = outcome
     {
-        // Web `openPlayerMapUnitAttack` (`main.ts:33396-33402`): atak na obcego wlasciciela wymaga wojny
+        // Web `openPlayerMapUnitAttack` (`main.ts:33396-33402`): an attack on another owner requires war
         // (`withPlayerWarConsent`); odmowa z kodem maszynowym, bez zmiany stanu.
         let defender = attack_target.ok_or(PlayableError::NoFieldBattle)?;
         let defender_owner = trial
@@ -850,7 +850,7 @@ pub fn plan_march_to(
     Ok(outcome)
 }
 
-/// Cialo [`plan_march_to`] na podanym stanie (bez kopii); zwraca takze cel ataku rozkazu.
+/// Body of [`plan_march_to`] on the given state (no copy); also returns the attack target of the order.
 fn plan_march_to_inner(
     state: &mut PlayableState,
     unit_id: UnitId,
@@ -886,7 +886,7 @@ fn plan_march_to_inner(
     .map(|target| target.id);
 
     // Web `planMarchTo` (`main.ts:31248-31251`): `currentVisible().has(cel)` przy rozkazie; niewidoczny cel =
-    // odmowa bez zmiany stanu (K1 obrony r1). Widocznosc liczona na stanie przed ruchem, jak w pinie.
+    // refusal without a state change (K1 of round 1 defence). Visibility is computed on the state before the move, as in the pin.
     if let Some(target_id) = attack_target {
         let target_pos = state
             .units

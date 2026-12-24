@@ -154,6 +154,22 @@ fn round1(v: f64) -> f64 {
     (v * 10.0).round() / 10.0
 }
 
+/// Web `combatPowerScaledDefFor` (`main.ts:9543-9546`) = `applyDifficultyCombatToUnitDef` (`ai-difficulty-bonus.ts:41-60`):
+/// Attack, defence and missile attack of the combat definition of the stack multiplied by `mult` (the difficulty
+/// multiplier of the owner). `mult == 1` changes nothing; otherwise the `fieldPower` cache is dropped (the pin's
+/// `delete scaled.fieldPower`), so that `armyFieldPower` sees the scaling.
+#[allow(clippy::float_cmp)]
+pub(crate) fn apply_difficulty_to_fighter(fighter: &mut Fighter, mult: f64) {
+    if mult == 1.0 {
+        return;
+    }
+    let power = &mut fighter.def.power;
+    power.melee_attack *= mult;
+    power.melee_defence *= mult;
+    power.missile_attack *= mult;
+    fighter.def.field_power_cache = None;
+}
+
 /// Web `lineWeightForDef` (`auto-battle-power.ts:30-35`).
 fn line_weight(rola: &str) -> f64 {
     match rola.trim() {

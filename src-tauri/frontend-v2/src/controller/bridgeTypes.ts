@@ -74,8 +74,8 @@ export type EngineCommand =
   /** `CancelPlannedMarch { unit_id: u64, force: bool }` (oba wymagane). */
   | { kind: 'cancel_planned_march'; unit_id: number; force: boolean }
   /**
-   * `ResolveFieldBattle` (R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224; web `onAuto` -> `doMapAutoResolve`): resolves the
-   * field battle waiting after a march attack. Answer: `State` + `fieldBattle`. Without an open window: `engine_rejected`.
+      * `ResolveFieldBattle` (R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224; web `onAuto` -> `doMapAutoResolve`): resolves the
+      * field battle waiting after a march attack. Answer: `State` + `fieldBattle`. Without an open window: `engine_rejected`.
    */
   | { kind: 'resolve_field_battle' }
   /**
@@ -429,8 +429,8 @@ export interface EngineBridgeResponse<S = unknown> {
    */
   diploList?: DiploListBridgeDto;
   /**
-   * R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: Rust `BridgeResponse.field_battle: Option<FieldBattleOutcome>`
-   * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Only the `resolve_field_battle` answer.
+      * R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: Rust `BridgeResponse.field_battle: Option<FieldBattleOutcome>`
+      * (`skip_serializing_if = "Option::is_none"`, camelCase) → `?:`. Only the `resolve_field_battle` answer.
    */
   fieldBattle?: FieldBattleOutcomeDto;
 }
@@ -441,7 +441,7 @@ export type FieldBattleWinnerDto = 'none' | 'tie' | 'attacker' | 'defender';
 /**
  * Rust `FieldBattleOutcome` (`field_battle.rs`, camelCase): result of `resolve_field_battle`. `mAtk` / `mDef` = combat
  * strength of the sides (`rosterFieldPowerM` / `effectiveDefenderM`), straty w procentach (`resolveAutoBattleByPower`),
- * zgony po id jednostek.
+    * deaths by unit id.
  */
 export interface FieldBattleOutcomeDto {
   winner: FieldBattleWinnerDto;
@@ -454,10 +454,10 @@ export interface FieldBattleOutcomeDto {
 }
 
 /**
- * Rust `PlayableFieldBattle` (`field_battle.rs`, camelCase): pole `fieldBattle` STANU gry (okno przed bitwa w polu
- * czekajace po marszu z atakiem). Obecne tylko, gdy okno jest otwarte (`skip_serializing_if`). `atkStart` = pozycje
- * atakujacych w chwili otwarcia, `[id, q, r]`. `structBonusPct` = fort 100 / posterunek 50 / 0 (web `dStructBonus4`);
- * `preBattleSzanseAtkPct` = szanse atakujacego w procentach (web `szanse4`).
+    * Rust `PlayableFieldBattle` (`field_battle.rs`, camelCase): the `fieldBattle` field of the game STATE (field battle pre-battle
+    * window waiting after a march with attack). Present only while the window is open (`skip_serializing_if`). `atkStart` = positions of
+    * the attackers at the moment of opening, `[id, q, r]`. `structBonusPct` = fort 100 / outpost 50 / 0 (web `dStructBonus4`);
+    * `preBattleSzanseAtkPct` = the attacker's odds in percent (web `szanse4`).
  */
 export interface FieldBattleWindowDto {
   attackerUnitId: number;
@@ -473,7 +473,7 @@ export interface FieldBattleWindowDto {
   preBattleSzanseAtkPct: number;
 }
 
-/** Pola stanu gry dotyczace bitwy w polu (addytywne): `fieldBattle` tylko przy otwartym oknie, licznik zawsze gdy > 0. */
+/** Game state fields for the field battle (additive): `fieldBattle` only while the window is open, the counter whenever > 0. */
 export interface FieldBattleStateFieldsDto {
   fieldBattle?: FieldBattleWindowDto;
   fieldBattlesResolved?: number;

@@ -1,80 +1,110 @@
-//! R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224 (pozycja 38 D6, czesc A): bitwa w polu po odcinku marszu z atakiem.
+//! R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224 (position 38 of D6, part A): field battle after a march with attack.
 //!
 //! Pin `07d2fbd72` (`gra/src/main.ts`):
-//! - `tryLaunchMarchAttack` (`:31132-31143`): cel istnieje, jest widoczny (`currentVisible().has`, port: przy
-//!   dojsciu odcinka, `execute_march_segment_for_unit`), dystans `<= 1`; wtedy `clearPlannedMarch(atk, force=true)`
-//!   i `openPlayerMapUnitAttack`;
-//! - `openPlayerMapUnitAttack` (`:33396-33402`): zgoda na wojne (`withPlayerWarConsent`); bez wojny -> odmowa;
-//! - `openPlayerMapUnitAttackCore` (`:33404-33560`): sklady (`collectBarbarianAwareBattleRoster`), `atkStartSnap`,
-//!   okno przed bitwa (`showPreBattle`): `onCancel` = `hidePreBattle()` bez zmiany stanu, `onAuto` = `doMapAutoResolve`;
+//! - `tryLaunchMarchAttack` (`:31132-31143`): the target exists, is visible (`currentVisible().has`; the port checks it
+//!   at the arrival of the segment, `execute_march_segment_for_unit`) and its distance is `<= 1`; then
+//!   `clearPlannedMarch(atk, force=true)` and `openPlayerMapUnitAttack`;
+//! - `openPlayerMapUnitAttack` (`:33396-33402`): war consent (`withPlayerWarConsent`); without war, a refusal;
+//! - `openPlayerMapUnitAttackCore` (`:33404-33560`): rosters (`collectBarbarianAwareBattleRoster`), `atkStartSnap`,
+//!   the pre-battle window (`showPreBattle`): `onCancel` = `hidePreBattle()` without a state change,
+//!   `onAuto` = `doMapAutoResolve`;
 //! - `doMapAutoResolve` (`:33540-33560`): `rosterFieldPowerM` / `effectiveDefenderM`, `resolveAutoBattleByPower`,
 //!   `applyMapBattleOutcomeWithSummary` -> `applyMapBattleOutcome` (`:34431-34730`) -> `applyPostBattleMap`
-//!   (`game/post-battle-map.ts:431-467`): straty (`applyAutoLosses`), ruch zwyciezcy i odwrot przegranego.
+//!   (`game/post-battle-map.ts:431-467`): losses (`applyAutoLosses`), the winner's move and the loser's retreat.
 //!
-//! Sesja bitwy: [`PlayableFieldBattle`] w [`PlayableState::field_battle`]. Okno przed bitwa web nie zapisuje (zapis
-//! z okna zapisuje stan po skasowaniu planu marszu), wiec pole nie trafia do zapisu ([`PlayableGame::save_snapshot`]).
+//! Battle session: [`PlayableFieldBattle`] in [`PlayableState::field_battle`]. The web pre-battle window is not saved
+//! (a save made from the window stores the state after the march plan was cleared), so the session is not part of the
+//! save ([`PlayableGame::save_snapshot`]).
 //!
-//! ## Jawne odstepstwa od weba (NIE parytet; K8 raportu obrony r1)
-//! 1. Widocznosc celu (`currentVisible().has`, `main.ts:31134`) sprawdzana PRZY DOJSCIU odcinka
-//!    (`execute_march_segment_for_unit`, jak `tryLaunchMarchAttack` po `refreshFog`), nie przy rozkazie.
-//! 2. Zaokretowana kotwica: brak pola `embarked` w `PlayableUnit` (web `atkUnit.embarked === true`,
-//!    `main.ts:33410-33413`); port czyta `RuchJednostka::embarked`, ktore dla stanu portu jest puste.
-//! 3. City on the battle hex (K8 item, ruling of the owner's department in 6fa009f55, point 2): capture of the city,
-//!    city walls and `cityDefenseBreakdownFor` are not ported. Web lines: `structureDefenseBonusFor` city branch
-//!    (`main.ts:32962-32968`), `cityWallStatusAtHex` in `effectiveDefenderM` (`main.ts:33846`), capture
-//!    `applyCityCaptureAfterBattle` (`game/post-battle-map.ts:493`). Positions D6-53, D6-54 and D6-73 in the register.
+//! ## Explicit deviations from web (NOT parity; K8 list of the round 1 defence, completed in round 2)
+//! 1. Target visibility (`currentVisible().has`, `main.ts:31134`) is checked at the ARRIVAL of the segment
+//!    (`execute_march_segment_for_unit`, as `tryLaunchMarchAttack` after `refreshFog`). The order itself refuses a
+//!    target hidden by fog ([`PlayableError::AttackTargetHidden`], web `planMarchTo`, `main.ts:31248-31251`).
+//! 2. Embarked anchor: `PlayableUnit` has no `embarked` field (web `atkUnit.embarked === true`, `main.ts:33410-33413`);
+//!    the port reads `RuchJednostka::embarked`, which is empty in the port state.
+//! 3. City on the battle hex (K8 item; ruling of the owner's department, point 2): capture of the city, city walls and
+//!    `cityDefenseBreakdownFor` are not ported. Web lines: the city branch of `structureDefenseBonusFor`
+//!    (`main.ts:32962-32968`), `cityWallStatusAtHex` in `effectiveDefenderM` (`main.ts:33846`), the capture
+//!    `applyCityCaptureAfterBattle` (`game/post-battle-map.ts:493`). Register positions D6-53, D6-54 and D6-73.
 //!    The port refuses with [`PlayableError::FieldBattleUnsupported`] before any state change. Fort (+100 %) and
-//!    posterunek (+50 %) on the hex are ported (`structureDefenseBonusFor`, `main.ts:32961-32990`).
-//! 4. Warunki okna (`cityDefenseBreakdownFor`, `preBattlePlaceInfo`, `main.ts:33351`, `:10812`): tekst
-//!    wyjasnien, nieportowany; szanse (`preBattleSzanseAtkPct`) sa w stanie sesji.
-//! 5. `seaRaider` (kontrakt kotwicy kooperacji, `diplomacy-barbarian-cooperation.ts:30`): brak pola w `PlayableUnit`.
-//! 6. Lupy (`BattleLoot`), kredyt dyplomacji (`chargeCombatCredibilityPenalties`), punkty mocy po pokonaniu,
-//!    kroniki (`WPISY-KRONIKI`), `defLossesThisTurn`, awans weterana (`registerVeteranProgressAfterBattle`, D6-56):
-//!    nieportowane (poza zakresem tematu lub osobne pozycje D6).
-//! 7. Reczna bitwa (`onBattlefield`, scena) i raport po bitwie: poza zakresem (czesc B).
-//! 8. Los `upset` i ziarno: deterministyczny splitmix z (tura, kotwica, obronca, licznik rozstrzygniec),
-//!    licznik [`PlayableState::field_battles_resolved`] jest w stanie i w zapisie (DEC-5).
-//! 9. Wspolpraca z barbarzyncami (`collectBarbarianAwareBattleRoster`, `main.ts:33248-33262`): galaz nieosiagalna
-//!    w stanie portu. `PlayerId` nie przyjmuje wlasciciela -1 (`ids.rs`), a stan gracza nigdy nie jest barbarzyncy
-//!    (`player.rs:23`), wiec web zwraca tu roster bazowy (`if (!isBarbarian(...) && !isBarbarian(...)) return base`).
-//! 10. Zbior `activeBattleUnitIds` (`diplomacy-barbarian-cooperation.ts:30`): w porcie pusty, bo bitwa
-//!     oblezniczna i sesja w polu blokuja sie wzajemnie (`ensure_no_siege_battle` / `ensure_no_field_battle`).
+//!    outpost (+50 %) on the hex are ported (`structureDefenseBonusFor`, `main.ts:32961-32990`).
+//! 4. Window conditions (`cityDefenseBreakdownFor`, `preBattlePlaceInfo`, `main.ts:33351`, `:10812`): the explanatory
+//!    text is not ported. The odds (`preBattleSzanseAtkPct`) are kept in the battle session as
+//!    [`PlayableFieldBattle::pre_battle_szanse_atk_pct`]; the bonus of the hex is [`PlayableFieldBattle::struct_bonus_pct`].
+//! 5. `seaRaider` (anchor contract of cooperation, `diplomacy-barbarian-cooperation.ts:30`): no field in `PlayableUnit`.
+//! 6. Loot (`BattleLoot`), diplomacy credit (`chargeCombatCredibilityPenalties`), power points after a defeat, the
+//!    chronicle (`WPISY-KRONIKI`), `defLossesThisTurn`, veteran promotion (`registerVeteranProgressAfterBattle`, D6-56):
+//!    not ported (outside this position or separate D6 positions).
+//! 7. The manual battle (`onBattlefield`, scene) and the post-battle report: outside the scope (part B).
+//! 8. The `upset` draw and the seed: deterministic splitmix from (turn, anchor, defender, resolution counter). The
+//!    counter [`PlayableState::field_battles_resolved`] is in the state and in the save (DEC-5).
+//! 9. Cooperation with barbarians (`collectBarbarianAwareBattleRoster`, `main.ts:33248-33262`): the branch is
+//!    unreachable in the port state. The owner of a [`PlayableUnit`] is `owner_id: PlayerId` (`playable.rs:748`), and
+//!    the barbarian owner lives in a separate domain (`OwnerRef::Barbarian`, `barbarians.rs`) that is not part of
+//!    [`PlayableState`] (`city_view.rs:443` comment). The web therefore returns the base roster in this case.
+//! 10. The set `activeBattleUnitIds` (`diplomacy-barbarian-cooperation.ts:30`) is empty in the port, because a siege
+//!     battle and a field session block each other (`ensure_no_siege_battle` / `ensure_no_field_battle`).
+//! 11. Anchor tie: web `pickStackLeader` (`stack-leader.ts:35-40`) compares `RuntimeUnit.id` as a string; the port
+//!     compares the numeric `UnitId` (`combat_anchor`). Web ids are random strings (`main.ts:4491`), so the web tie
+//!     result is not reproducible either; this follows from the id system (D6-12).
+//! 12. Fortification (`fortifyFieldScaledDefFor`, `main.ts:33081-33090`; `unitGetsFortifyBonus`, `main.ts:32915-32922`)
+//!     is not ported: the port state has no fortified flag (`playable.rs:746-756`). The same gap is listed for the AI
+//!     attack in the header of `ai_turn_attack.rs`.
+//! 13. Marches that reach the target only in a later turn (D6-23): `advance_turn` does not process `planned_marches`,
+//!     so such an order does not open a battle. Outside the scope of this position.
+//! 14. Commands while the window is open (the window is modal in web, `ui/preBattle.ts:268` `pushOverlay`): refused
+//!     with [`PlayableError::FieldBattleInProgress`] without a state change: `move_unit_with_attack`, `select_unit`,
+//!     `cancel_planned_march`, `advance_turn`, `add_player`, `found_first_city`, `StartSiegeStorm`
+//!     (`bridge.rs:1439`). `clear_selection` is a no-op (`playable.rs:2213`), as in web. Save from the window
+//!     (`onSave` = `doQuickSave(false)`, `main.ts:33632`) is allowed and does not store the window.
+//! 15. Scenario setters `set_human_treasury`, `set_owner_treasury`, `set_owner_praca_pool`, `set_capital_stock`
+//!     have no UI command in web. They are refused while the window is open, because no web action can change the
+//!     treasury under the modal window (`ui/preBattle.ts:268`). Test: `k5_scenario_setters_are_refused_while_window_is_open`.
+//! 16. `LoadGame` while the window is open: web has no such path. The load dialog is reached only from the menu or
+//!     the pause menu (`main.ts:26193`, `:26298`, `:44022`); `loadGameFromSlot` (`main.ts:46005`) runs
+//!     `prepareSessionForLoad` (`main.ts:9774`), which does not close the pre-battle window explicitly. The port
+//!     replaces the session; the window is not in the save, so it disappears (test `k5_save_with_window_...`).
+//!
+//! Difficulty multiplier of the defending AI (`difficultyCombatMultForOwner`, `main.ts:9523-9527`): ported, see
+//! `apply_difficulty` in this module; it is not a deviation.
 
 use serde::{Deserialize, Serialize};
 
 use crate::domain::ai_turn_attack::{
-    apply_losses, collect_roster, effective_defender_m_struct, fighter,
-    resolve_auto_battle_by_power, roster_field_m, seeded_rng, terrain_label, unit_record,
+    apply_difficulty_to_fighter, apply_losses, collect_roster, effective_defender_m_struct,
+    fighter, resolve_auto_battle_by_power, roster_field_m, seeded_rng, terrain_label, unit_record,
     AutoWinner, Fighter,
 };
 use crate::domain::pathfinding::ruch_jednostek::stack_group_id_of;
 use crate::domain::playable::{PlayableError, PlayableState};
 use crate::domain::playable_movement::ruch_jednostka_of;
 use crate::domain::siege_battle_adapter::is_civilian_unit;
-use crate::domain::siege_battle_apply::{pick_retreat_target, place_fan_out_group, RosterPos};
+use crate::domain::siege_battle_apply::{
+    difficulty_combat_mult, pick_retreat_target, place_fan_out_group, RosterPos,
+};
 use crate::domain::UnitId;
 
-/// Sesja bitwy w polu czekajaca na rozstrzygniecie (web: `preBattleInfo` + `atkRosterRef` / `defRosterRef` +
-/// `atkStartSnap` z `openPlayerMapUnitAttackCore`, `main.ts:33404-33560`).
+/// Field battle session waiting for resolution (web: `preBattleInfo` + `atkRosterRef` / `defRosterRef` +
+/// `atkStartSnap` from `openPlayerMapUnitAttackCore`, `main.ts:33404-33560`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlayableFieldBattle {
-    /// Kotwica ataku (jednostka z marszu); pierwsza w `atk_roster_ids` (web `atkRosterRef[0]`).
+    /// Attack anchor (the unit from the march); first in `atk_roster_ids` (web `atkRosterRef[0]`).
     pub attacker_unit_id: UnitId,
-    /// Obronca: jednostka na heksie bitwy.
+    /// Defender: the unit on the battle hex.
     pub defender_unit_id: UnitId,
-    /// Heks bitwy = heks obroncy (web `battleHex`).
+    /// Battle hex = the defender's hex (web `battleHex`).
     pub battle_q: i32,
     pub battle_r: i32,
-    /// Sklad atakujacego w chwili otwarcia (web `atkRosterRef`), kotwica pierwsza.
+    /// Attacking roster at the moment of opening (web `atkRosterRef`), anchor first.
     pub atk_roster_ids: Vec<u64>,
-    /// Sklad obroncy w chwili otwarcia (web `defRosterRef`), obronca pierwszy.
+    /// Defending roster at the moment of opening (web `defRosterRef`), defender first.
     pub def_roster_ids: Vec<u64>,
-    /// Pozycje atakujacych w chwili otwarcia (web `atkStartSnap`), `(id, q, r)`.
+    /// Positions of the attackers at the moment of opening (web `atkStartSnap`), `(id, q, r)`.
     pub atk_start: Vec<(u64, i32, i32)>,
-    /// Etykieta terenu heksu bitwy (web `dTeren4`, ta sama tabela co `aiTurnAttack`).
+    /// Terrain label of the battle hex (web `dTeren4`, the same table as `aiTurnAttack`).
     pub terrain: String,
-    /// Web `canRetreat: true` (okno przed bitwa zawsze ma odwrot).
+    /// Web `canRetreat: true` (the pre-battle window always allows a retreat).
     pub can_retreat: bool,
     /// Web `dStructBonus4` (`structureDefenseBonusFor`, `main.ts:32961-32990`): fort 100, posterunek 50, inaczej 0.
     pub struct_bonus_pct: u32,
@@ -82,18 +112,18 @@ pub struct PlayableFieldBattle {
     pub pre_battle_szanse_atk_pct: u32,
 }
 
-/// Rozstrzygniecie bitwy (web `winner` z `resolveAutoBattleByPower`, `auto-battle-power.ts:151`).
+/// Battle resolution (web `winner` from `resolveAutoBattleByPower`, `auto-battle-power.ts:151`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FieldBattleWinner {
-    /// Obie strony bez sily bojowej (web `winner === 'none'`): bitwa zamknieta bez zmian.
+    /// Both sides without combat strength (web `winner === 'none'`): the battle closes unchanged.
     None,
     Tie,
     Attacker,
     Defender,
 }
 
-/// Wynik [`resolve_field_battle_auto`].
+/// Result of [`resolve_field_battle_auto`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FieldBattleOutcome {
@@ -106,20 +136,20 @@ pub struct FieldBattleOutcome {
     pub dead_defender_ids: Vec<u64>,
 }
 
-/// Pomocnik `skip_serializing_if` dla licznika rozstrzygniec (zero = pole pominiete w JSON).
+/// Helper for `skip_serializing_if` of the resolution counter (zero = field omitted from the JSON).
 pub fn field_battles_resolved_is_zero(value: &u32) -> bool {
     *value == 0
 }
 
-/// Web `openPlayerMapUnitAttackCore` (bez okna i UI): buduje sesje bitwy i ustawia ja w stanie.
+/// Web `openPlayerMapUnitAttackCore` (without the window and UI): builds the battle session and sets it in the state.
 ///
-/// Wywolywane po `clearPlannedMarch(force)` (`main.ts:31132-31143`). Kotwica ataku = [`combat_anchor`]
+/// Called after `clearPlannedMarch(force)` (`main.ts:31132-31143`). The attack anchor = [`combat_anchor`]
 /// (`combatAnchorFor`, `main.ts:33406-33409`); sklad: [`collect_roster`] (`collectBattleRoster`, promien 1);
-/// bonus heksu: fort/posterunek ([`field_structure_bonus_pct`]); szanse: [`pre_battle_szanse_atk_pct`].
-/// Heks z miastem daje [`PlayableError::FieldBattleUnsupported`] przed zmiana stanu (odstepstwo 3).
+/// hex bonus: fort/outpost ([`field_structure_bonus_pct`]); odds: [`pre_battle_szanse_atk_pct`].
+/// A city on the hex gives [`PlayableError::FieldBattleUnsupported`] before any state change (deviation 3).
 ///
 /// # Errors
-/// [`PlayableError::FieldBattleUnsupported`] (miasto na heksie), [`PlayableError::UnitNotFound`].
+/// [`PlayableError::FieldBattleUnsupported`] (city on the hex), [`PlayableError::UnitNotFound`].
 pub fn open_field_battle(
     state: &mut PlayableState,
     attacker: UnitId,
@@ -143,12 +173,15 @@ pub fn open_field_battle(
         .any(|c| (i32::from(c.position.x()), i32::from(c.position.y())) == (battle_q, battle_r))
     {
         return Err(PlayableError::FieldBattleUnsupported(
-            "miasto na heksie bitwy: zdobycie i mur miasta nieportowane (D6-53, D6-54)".to_owned(),
+            "city on the battle hex: capture and city walls are not ported (D6-53, D6-54)"
+                .to_owned(),
         ));
     }
     let anchor = combat_anchor(state, attacker)?;
-    let atk_roster = collect_roster(state, anchor.get(), true, (battle_q, battle_r));
-    let def_roster = collect_roster(state, defender.get(), false, (battle_q, battle_r));
+    let mut atk_roster = collect_roster(state, anchor.get(), true, (battle_q, battle_r));
+    let mut def_roster = collect_roster(state, defender.get(), false, (battle_q, battle_r));
+    apply_difficulty(state, &mut atk_roster)?;
+    apply_difficulty(state, &mut def_roster)?;
     let terrain = terrain_label(state, battle_q, battle_r).to_owned();
     let struct_bonus_pct = field_structure_bonus_pct(state, battle_q, battle_r);
     let atk_start = atk_roster
@@ -176,16 +209,39 @@ pub fn open_field_battle(
         pre_battle_szanse_atk_pct: szanse,
     });
     state.status = format!(
-        "Bitwa w polu: jednostka {} kontra {} (hex {battle_q},{battle_r}).",
+        "Field battle: unit {} against {} (hex {battle_q},{battle_r}).",
         anchor.get(),
         defender.get()
     );
     Ok(())
 }
 
+/// Web `combatPowerScaledDefFor` (`main.ts:9543-9546`) in the field battle roster: the difficulty multiplier of the owner of each
+/// unit (`difficultyCombatMultForOwner`, `main.ts:9523-9527`), the same for attackers and defenders, as in
+/// `rosterFieldPowerM` (`main.ts:33785-33787`) and `effectiveDefenderM` (`main.ts:33840-33845`). The player: 1.
+///
+/// # Errors
+/// [`PlayableError::UnitNotFound`] for a unit outside the state; [`PlayableError::FieldBattleUnsupported`] for an
+/// unknown difficulty level (a data error, before any state change).
+fn apply_difficulty(state: &PlayableState, roster: &mut [Fighter]) -> Result<(), PlayableError> {
+    for fighter in roster.iter_mut() {
+        let owner = state
+            .units
+            .iter()
+            .find(|u| u.id.get() == fighter.id)
+            .map(|u| i64::try_from(u.owner_id.get()).unwrap_or(i64::MAX))
+            .ok_or(PlayableError::UnitNotFound(fighter.id))?;
+        let mult = difficulty_combat_mult(state, owner).map_err(|error| {
+            PlayableError::FieldBattleUnsupported(format!("difficulty multiplier: {error}"))
+        })?;
+        apply_difficulty_to_fighter(fighter, mult);
+    }
+    Ok(())
+}
+
 /// Web `combatAnchorFor` (`game/stack-leader.ts:53`) z `unitAttackScore` (`main.ts:14436`, `meleeAttack`):
-/// zwiadowca/cywil w stosie z jednostka bojowa (ten sam wlasciciel, heks, grupa stosu, bez zaokretowania)
-/// nie jest kotwica; kotwica = najsilniejsza bojowa z tego stosu (remis: mniejsze id). Inaczej jednostka bez zmian.
+/// A scout or civilian in a stack with a combat unit (same owner, hex, stack group, not embarked) is not the anchor;
+/// the anchor is the strongest combat unit of that stack (tie: smaller id). Otherwise the unit is unchanged.
 fn combat_anchor(state: &PlayableState, attacker: UnitId) -> Result<UnitId, PlayableError> {
     let unit = state
         .units
@@ -223,8 +279,8 @@ fn combat_anchor(state: &PlayableState, attacker: UnitId) -> Result<UnitId, Play
     Ok(best.map_or(attacker, |(id, _)| id))
 }
 
-/// Web `structureDefenseBonusFor` (`main.ts:32961-32990`) poza miastem: fort +100 %, posterunek +50 %
-/// na heksie (ulepszenie terenu); inne ulepszenia (drogi, uprawy) bonusu nie daja.
+/// Web `structureDefenseBonusFor` (`main.ts:32961-32990`) outside a city: fort +100 %, outpost +50 %
+/// on the hex (terrain improvement); other improvements (roads, fields) give no bonus.
 fn field_structure_bonus_pct(state: &PlayableState, q: i32, r: i32) -> u32 {
     let mut bonus = 0;
     for imp in state
@@ -278,26 +334,26 @@ fn auto_battle_win_pct(m_atk: f64, m_def: f64) -> u32 {
 }
 
 /// Web `onCancel: () => hidePreBattle()` (`main.ts:33630-33632`): zamkniecie okna bez zmiany stanu
-/// (plan marszu skasowano juz w `tryLaunchMarchAttack`). Sesja znika; jednostki zostaja na heksach.
+/// (the march plan was already cleared in `tryLaunchMarchAttack`). The session disappears; the units stay on their hexes.
 ///
 /// # Errors
-/// [`PlayableError::NoFieldBattle`] bez otwartej bitwy.
+/// [`PlayableError::NoFieldBattle`] without an open battle.
 pub fn cancel_field_battle(state: &mut PlayableState) -> Result<(), PlayableError> {
     if state.field_battle.take().is_none() {
         return Err(PlayableError::NoFieldBattle);
     }
-    state.status = "Odwrót z okna przed bitwą.".to_owned(); // i18n-allow: user-facing engine status text (Polish UI string)
+    state.status = "Retreat from the pre-battle window.".to_owned();
     Ok(())
 }
 
-/// Web `doMapAutoResolve` (`main.ts:33540-33560`) + `applyMapBattleOutcome` (`:34431-34730`) w zakresie portu:
-/// sklady z sesji, `rosterFieldPowerM` / `effectiveDefenderM`, `resolveAutoBattleByPower`, straty
-/// (`applyAutoLosses`), ruch zwyciezcy i odwrot przegranego (`applyPostBattleMap`, `post-battle-map.ts:431-467`).
-/// Sesja zostaje zamknieta (`finishMapBattleUi`).
+/// Web `doMapAutoResolve` (`main.ts:33540-33560`) + `applyMapBattleOutcome` (`:34431-34730`), within the port's scope:
+/// rosters from the session, `rosterFieldPowerM` / `effectiveDefenderM`, `resolveAutoBattleByPower`, losses
+/// (`applyAutoLosses`), the winner's move and the loser's retreat (`applyPostBattleMap`, `post-battle-map.ts:431-467`).
+/// The session is closed (`finishMapBattleUi`).
 ///
 /// # Errors
-/// [`PlayableError::NoFieldBattle`] bez otwartej sesji. Heksy z miastem i fortem/posterunkiem odrzuca juz
-/// [`open_field_battle`], wiec tu nie ma odmowy z powodu struktur.
+/// [`PlayableError::NoFieldBattle`] without an open session. A city on the hex is already refused by
+/// [`open_field_battle`]; forts and outposts are ported and do not refuse, so there is no structure refusal here.
 pub fn resolve_field_battle_auto(
     state: &mut PlayableState,
 ) -> Result<FieldBattleOutcome, PlayableError> {
@@ -305,16 +361,18 @@ pub fn resolve_field_battle_auto(
         .field_battle
         .clone()
         .ok_or(PlayableError::NoFieldBattle)?;
-    let atk: Vec<Fighter> = battle
+    let mut atk: Vec<Fighter> = battle
         .atk_roster_ids
         .iter()
         .filter_map(|id| fighter(state, *id))
         .collect();
-    let def: Vec<Fighter> = battle
+    let mut def: Vec<Fighter> = battle
         .def_roster_ids
         .iter()
         .filter_map(|id| fighter(state, *id))
         .collect();
+    apply_difficulty(state, &mut atk)?;
+    apply_difficulty(state, &mut def)?;
     let lead_rola = atk
         .first()
         .and_then(|f| unit_record(&f.type_id))
@@ -342,7 +400,7 @@ pub fn resolve_field_battle_auto(
     };
     state.field_battle = None;
     if winner == FieldBattleWinner::None {
-        state.status = "Atak: brak sił bojowych w składzie.".to_owned(); // i18n-allow: user-facing engine status text (Polish UI string)
+        state.status = "Attack: no combat strength in the roster.".to_owned();
         return Ok(FieldBattleOutcome {
             winner,
             m_atk,
@@ -353,7 +411,7 @@ pub fn resolve_field_battle_auto(
             dead_defender_ids: Vec::new(),
         });
     }
-    // Pozycje rosterow z chwili rozstrzygniecia (web `RuntimeUnit` zachowuje pozycje takze po zgonie).
+    // Roster positions at the moment of resolution (web `RuntimeUnit` keeps its position after a death too).
     let mut rp = RosterPos::from_positions(state, &battle.atk_roster_ids, &battle.def_roster_ids);
     let dead_atk = apply_losses(state, &atk, result.loss_atk_pct);
     let dead_def = apply_losses(state, &def, result.loss_def_pct);
@@ -364,7 +422,7 @@ pub fn resolve_field_battle_auto(
             unit.selected = false;
         }
     }
-    state.status = format!("Bitwa w polu rozstrzygnieta: {winner:?}.");
+    state.status = format!("Field battle resolved: {winner:?}.");
     Ok(FieldBattleOutcome {
         winner,
         m_atk,
@@ -376,12 +434,12 @@ pub fn resolve_field_battle_auto(
     })
 }
 
-/// Ruch po bitwie (web `applyPostBattleMap`, `game/post-battle-map.ts:431-467`, galezie bez miasta na heksie):
-/// - atakujacy wygrywa: obroncy odchodza o 1 heks od atakujacych (`retreatDefendersAfterAtkWin`, `:331`), kotwica
-///   i jednostki na jej heksie startowym wchodza na heks bitwy (`moveAtkRosterOntoBattleHex`, `:357`);
-/// - obronca wygrywa: atakujacy wracaja na heksy startu (`retreatAtkRosterToStart`, `:380`);
-/// - remis: atakujacy w strone swojej strony, potem obroncy od atakujacych (`:455-462`);
-/// - koszt ruchu 1 dla zywych atakujacych (`spendAttackMpOnLive`, `:392`).
+/// Movement after the battle (web `applyPostBattleMap`, `game/post-battle-map.ts:431-467`, branches without a city on the hex):
+/// - attacker wins: the defenders retreat 1 hex from the attackers (`retreatDefendersAfterAtkWin`, `:331`), the anchor
+///   and the units on its start hex enter the battle hex (`moveAtkRosterOntoBattleHex`, `:357`);
+/// - defender wins: the attackers return to their start hexes (`retreatAtkRosterToStart`, `:380`);
+/// - tie: the attackers toward their side, then the defenders away from the attackers (`:455-462`);
+/// - movement cost 1 for living attackers (`spendAttackMpOnLive`, `:392`).
 fn apply_movement(
     state: &mut PlayableState,
     battle: &PlayableFieldBattle,
@@ -441,8 +499,8 @@ fn apply_movement(
     spend_attack_mp(state, battle, &atk_ids);
 }
 
-/// Web `moveAtkRosterOntoBattleHex` (`post-battle-map.ts:357-379`): kotwica i jednostki z jej heksu startu
-/// (cywile poza kotwica pomijane) wchodza na heks bitwy; ruch stosu = minimum (`syncStackRuchLeft`).
+/// Web `moveAtkRosterOntoBattleHex` (`post-battle-map.ts:357-379`): the anchor and the units from its start hex
+/// (civilians other than the anchor skipped) enter the battle hex; the stack movement = minimum (`syncStackRuchLeft`).
 fn move_atk_onto_hex(
     state: &mut PlayableState,
     battle: &PlayableFieldBattle,
@@ -490,7 +548,7 @@ fn move_atk_onto_hex(
     }
 }
 
-/// Web `spendAttackMpOnLive` (`post-battle-map.ts:392-402`): zywi atakujacy (cywile poza kotwica pomijani) traca 1 MP.
+/// Web `spendAttackMpOnLive` (`post-battle-map.ts:392-402`): living attackers (civilians other than the anchor skipped) lose 1 MP.
 fn spend_attack_mp(state: &mut PlayableState, battle: &PlayableFieldBattle, atk_ids: &[String]) {
     let anchor = battle.attacker_unit_id.get().to_string();
     for id in atk_ids {

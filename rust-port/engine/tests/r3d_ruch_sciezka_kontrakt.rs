@@ -297,9 +297,9 @@ fn marsz_na_wroga_zapisuje_wykonany_odcinek_i_zwieksza_seq() {
     // Wrog na celu (5,0), 2 punkty ruchu. Web: `attackUnitId` podane w rozkazie albo wykryte z obcej
     // jednostki na celu (`main.ts:31243-31247`); marsz idzie tym samym `startAnimatedMove`.
     // Wrog ma ruch 0, zeby faza AI nie zabrala go z celu miedzy odcinkami.
-    // R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: wojna z wrogiem (web `withPlayerWarConsent`, `main.ts:33397`). Drugi
-    // odcinek konczy sie przy celu, wiec otwiera bitwe w polu (plan z atakiem znika, `tryLaunchMarchAttack`);
-    // okno zamykamy komenda `cancel_field_battle` (web `onCancel`) przed koncem tury.
+    // R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: war with the enemy (web `withPlayerWarConsent`, `main.ts:33397`). The second
+    // segment ends at the target, so it opens a field battle (the attack plan is cleared, `tryLaunchMarchAttack`);
+    // the window is closed by the `cancel_field_battle` command (web `onCancel`) before the end of the turn.
     for attack in [Some(FOREIGN), None] {
         let mut state = scenario(6, 1, &[], 2.0);
         state.units.push(unit(FOREIGN, ENEMY, pos(5, 0), 0.0));
@@ -316,7 +316,7 @@ fn marsz_na_wroga_zapisuje_wykonany_odcinek_i_zwieksza_seq() {
             select(&mut bridge);
             let moved = move_unit_attack(&mut bridge, MOVER, pos(5, 0), attack).expect("rozkaz");
             if seq == 1 {
-                // Bez tego scenariusz moglby po cichu stac sie zwyklym marszem.
+                // Without this the scenario could silently become an ordinary march.
                 assert_eq!(
                     state_of(&moved).planned_marches[0].attack_unit_id,
                     Some(UnitId::new(FOREIGN)),

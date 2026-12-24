@@ -2266,8 +2266,8 @@ fn get_city_panel_rejects_an_unknown_city_without_a_state_change() {
     );
 }
 
-/// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: most rozstrzyga bitwe w polu komendami `move_unit` (z atakiem) ->
-/// `resolve_field_battle`; stan niesie `fieldBattle` tylko w oknie, odpowiedz `field_battle` tylko po rozstrzygnieciu.
+/// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: the bridge resolves the field battle with `move_unit` commands (with attack) ->
+/// `resolve_field_battle`; the state carries `fieldBattle` only while the window is open, and the response `field_battle` only after the resolution.
 #[test]
 fn field_battle_bridge_answers_with_state_and_outcome() {
     use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
@@ -2329,10 +2329,10 @@ fn field_battle_bridge_answers_with_state_and_outcome() {
                 attack_unit_id: Some(950),
             },
         ))
-        .expect("move_unit z atakiem");
+        .expect("move_unit with attack");
     assert!(
         moved.response.field_battle.is_none(),
-        "odpowiedz bez wyniku"
+        "response without a result"
     );
     let window = serde_json::to_value(state_from(&moved.response.result)).expect("json stanu");
     assert_eq!(window["fieldBattle"]["defenderUnitId"], json!(950));
@@ -2344,9 +2344,13 @@ fn field_battle_bridge_answers_with_state_and_outcome() {
             EngineCommand::ResolveFieldBattle,
         ))
         .expect("resolve_field_battle");
-    let outcome = resolved.response.field_battle.clone().expect("wynik bitwy");
+    let outcome = resolved
+        .response
+        .field_battle
+        .clone()
+        .expect("battle result");
     let after = serde_json::to_value(state_from(&resolved.response.result)).expect("json stanu");
-    assert!(after.get("fieldBattle").is_none(), "okno zamkniete");
+    assert!(after.get("fieldBattle").is_none(), "window closed");
     assert_eq!(after["fieldBattlesResolved"], json!(1));
     let wire = serde_json::to_value(&resolved.response).expect("json odpowiedzi");
     assert_eq!(
@@ -2359,13 +2363,13 @@ fn field_battle_bridge_answers_with_state_and_outcome() {
             "cancel-none",
             EngineCommand::CancelFieldBattle,
         ))
-        .expect_err("brak okna");
+        .expect_err("no window");
     assert_eq!(err.code, BridgeErrorCode::EngineRejected);
 }
 
-/// Most z oknem przed bitwa w polu (K5/K6, obrona r1): stan gry z jednostka 900 gracza 1 i wrogiem 950 gracza 2,
-/// `at_war` ustawia wojne (web: `playerIsAtWarWith`). Bez wojny `MoveUnit` z atakiem jest odmowa zgody.
-fn most_przed_bitwa(at_war: bool) -> EngineBridge<CivEngineAdapter> {
+/// Bridge with the pre-battle window in the field (K5/K6, round 1 defence): game state with unit 900 of player 1 and enemy 950 of player 2,
+/// `at_war` sets the war (web: `playerIsAtWarWith`). Without war a `MoveUnit` with attack is refused for lack of consent.
+fn bridge_with_pre_battle_window(at_war: bool) -> EngineBridge<CivEngineAdapter> {
     use civ_engine::domain::diplomacy::{CivilizationPair, Relation, RelationStatus};
     use civ_engine::domain::playable::MovementPoints;
     use civ_engine::domain::PlayerId;
@@ -2419,11 +2423,11 @@ fn most_przed_bitwa(at_war: bool) -> EngineBridge<CivEngineAdapter> {
     EngineBridge::new(CivEngineAdapter::from_game(game))
 }
 
-/// K6 (obrona r1, pkt 8): odmowa zgody na wojne ma osobny kod maszynowy `war_consent_required` (nie
-/// `engine_rejected`), a stan gry jest identyczny przed i po odmowie.
+/// K6 (round 1 defence, point 8): the refusal of war consent has its own machine code `war_consent_required` (not
+/// `engine_rejected`), and the game state is identical before and after the refusal.
 #[test]
-fn move_z_atakiem_bez_wojny_ma_kod_war_consent_required_bez_zmiany_stanu() {
-    let mut bridge = most_przed_bitwa(false);
+fn move_with_attack_without_war_has_war_consent_required_code_without_state_change() {
+    let mut bridge = bridge_with_pre_battle_window(false);
     let before = serde_json::to_value(state_from(
         &bridge
             .handle(BridgeRequest::new("stan-przed", EngineCommand::GetState))
@@ -2434,7 +2438,7 @@ fn move_z_atakiem_bez_wojny_ma_kod_war_consent_required_bez_zmiany_stanu() {
     .expect("json stanu");
     let err = bridge
         .handle(BridgeRequest::new(
-            "march-bez-wojny",
+            "march-without-war",
             EngineCommand::MoveUnit {
                 unit_id: 900,
                 destination: civ_engine::PositionDto::new(2, 0),
@@ -2443,7 +2447,7 @@ fn move_z_atakiem_bez_wojny_ma_kod_war_consent_required_bez_zmiany_stanu() {
         ))
         .expect_err("atak bez wojny");
     assert_eq!(err.code, BridgeErrorCode::WarConsentRequired);
-    let wire = serde_json::to_value(&err).expect("json bledu");
+    let wire = serde_json::to_value(&err).expect("error json");
     assert_eq!(wire["code"], json!("war_consent_required"));
     let after = serde_json::to_value(state_from(
         &bridge
@@ -2453,14 +2457,14 @@ fn move_z_atakiem_bez_wojny_ma_kod_war_consent_required_bez_zmiany_stanu() {
             .result,
     ))
     .expect("json stanu");
-    assert_eq!(before, after, "odmowa nie zmienia stanu");
+    assert_eq!(before, after, "refusal does not change the state");
 }
 
-/// K5 (obrona r1): okno przed bitwa w polu jest modalne (web `showPreBattle`), wiec szturm z mapy
-/// (`StartSiegeStorm`) jest odrzucony, a okno zostaje otwarte.
+/// K5 (round 1 defence): the field pre-battle window is modal (web `showPreBattle`), so a storm from the map
+/// (`StartSiegeStorm`) is refused and the window stays open.
 #[test]
-fn start_siege_storm_w_oknie_bitwy_w_polu_jest_odrzucony() {
-    let mut bridge = most_przed_bitwa(true);
+fn start_siege_storm_in_field_battle_window_is_refused() {
+    let mut bridge = bridge_with_pre_battle_window(true);
     bridge
         .handle(BridgeRequest::new(
             "march",
@@ -2470,7 +2474,7 @@ fn start_siege_storm_w_oknie_bitwy_w_polu_jest_odrzucony() {
                 attack_unit_id: Some(950),
             },
         ))
-        .expect("marsz z atakiem: okno otwarte");
+        .expect("march with attack: window open");
     let err = bridge
         .handle(BridgeRequest::new(
             "storm",
@@ -2479,7 +2483,7 @@ fn start_siege_storm_w_oknie_bitwy_w_polu_jest_odrzucony() {
                 unit_id: 900,
             },
         ))
-        .expect_err("szturm w oknie bitwy w polu");
+        .expect_err("storm in the field battle window");
     assert_eq!(err.code, BridgeErrorCode::EngineRejected);
     let state = serde_json::to_value(state_from(
         &bridge

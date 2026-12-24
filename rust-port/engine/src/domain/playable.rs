@@ -1027,14 +1027,14 @@ pub struct PlayableState {
     /// `gameOver` i resetuje go do `false` przy wczytaniu (main.ts:47333), wiec po wczytaniu gra trwa.
     #[serde(skip)]
     pub koniec_gry: Option<VictoryResult>,
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: bitwa w polu czekajaca na rozstrzygniecie (web okno przed bitwa,
-    /// `openPlayerMapUnitAttackCore`, `main.ts:33404-33560`). Ustawiana przez odcinek marszu z atakiem
-    /// ([`crate::domain::field_battle::open_field_battle`]). Web nie zapisuje okna przed bitwa, wiec pole jest
-    /// pomijane w zapisie ([`PlayableGame::save_snapshot`]) i w JSON, gdy puste.
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: field battle waiting for resolution (web pre-battle window,
+    /// `openPlayerMapUnitAttackCore`, `main.ts:33404-33560`). Set by a march segment with attack
+    /// ([`crate::domain::field_battle::open_field_battle`]). The web does not save the pre-battle window, so the field
+    /// is skipped in the save ([`PlayableGame::save_snapshot`]) and in the JSON when empty.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub field_battle: Option<crate::domain::field_battle::PlayableFieldBattle>,
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224 (DEC-5): licznik rozstrzygnietych bitew w polu; ziarno losowosci
-    /// (`seeded_rng`) zalezy od niego, wiec jest w stanie i w zapisie. Zero = pole pominiete w JSON.
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224 (DEC-5): counter of resolved field battles; the battle seed
+    /// (`seeded_rng`) depends on it, so it is in the state and in the save. Zero = field omitted from the JSON.
     #[serde(
         default,
         skip_serializing_if = "crate::domain::field_battle::field_battles_resolved_is_zero"
@@ -1726,16 +1726,16 @@ pub enum PlayableError {
     SiegeBattleInProgress {
         city_id: u64,
     },
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: komenda mapy w trakcie bitwy w polu (okno przed bitwa jest modalne,
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: map command during a field battle (the pre-battle window is modal,
     /// web `showPreBattle`); stan bez zmian.
     FieldBattleInProgress {
         attacker_unit_id: u64,
         defender_unit_id: u64,
     },
-    /// Rozstrzygniecie/odwolanie bitwy w polu bez otwartej sesji.
+    /// Resolution or cancel of the field battle without an open session.
     NoFieldBattle,
-    /// Web `withPlayerWarConsent` (`main.ts:33397`, `:13266-13281`): atak na obcego wlasciciela bez wojny. Silnik
-    /// odmawia przed zmiana stanu (wypowiedzenie wojny = komenda `declare_war`, osobny temat).
+    /// Web `withPlayerWarConsent` (`main.ts:33397`, `:13266-13281`): an attack on another owner without war. The engine
+    /// refuses before changing the state (declaring war is the `declare_war` command, a separate item).
     WarConsentRequired {
         defender_owner_id: u64,
     },
@@ -1744,7 +1744,7 @@ pub enum PlayableError {
     AttackTargetHidden {
         target_unit_id: u64,
     },
-    /// Bitwa w polu, ktorej port jeszcze nie odwzorowuje (miasto / ulepszenie na heksie bitwy): sesja zostaje otwarta.
+    /// A field battle the port does not yet reproduce (city or improvement on the battle hex): the session stays open.
     FieldBattleUnsupported(String),
     /// R-CLAUDE-SESJA-AI-B-20261220: komenda "zaloz pierwsze miasto" odrzucona (brak planu startu, miasto
     /// juz zalozone albo `canFoundCity` mowi nie - web `showHintMessage('Nie można założyć: ' + powod)`).
@@ -2269,7 +2269,7 @@ impl PlayableGame {
     pub fn add_player(&mut self, id: u64, name: String) -> Result<(), PlayableError> {
         // D-WIRB-2 (obrona r1, U1): w trakcie bitwy stan gry = migawka startu bitwy.
         self.ensure_no_siege_battle()?;
-        // R-CLAUDE-D6-MARSZ-ATAK-BITWA (obrona r1, K5): okno przed bitwa jest modalne (`showPreBattle`).
+        // R-CLAUDE-D6-MARSZ-ATAK-BITWA (round 1 defence, K5): the pre-battle window is modal (`showPreBattle`).
         self.ensure_no_field_battle()?;
         if self
             .state
@@ -2406,7 +2406,7 @@ impl PlayableGame {
         self.last_player_move.as_ref()
     }
 
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: bramka komend mapy w oknie przed bitwa w polu (modalne, web `showPreBattle`).
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: gate for map commands while the field pre-battle window is open (modal, web `showPreBattle`).
     pub fn ensure_no_field_battle(&self) -> Result<(), PlayableError> {
         match &self.state.field_battle {
             Some(b) => Err(PlayableError::FieldBattleInProgress {
@@ -2417,12 +2417,12 @@ impl PlayableGame {
         }
     }
 
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: komenda `cancel_field_battle` (web `onCancel` okna przed bitwa).
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: `cancel_field_battle` command (web `onCancel` of the pre-battle window).
     pub fn cancel_field_battle(&mut self) -> Result<(), PlayableError> {
         crate::domain::field_battle::cancel_field_battle(&mut self.state)
     }
 
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: komenda `resolve_field_battle_auto` (web `onAuto` ->
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: `resolve_field_battle_auto` command (web `onAuto` ->
     /// `doMapAutoResolve`, `main.ts:33558`). Logika: [`crate::domain::field_battle::resolve_field_battle_auto`].
     pub fn resolve_field_battle_auto(
         &mut self,
@@ -2430,7 +2430,7 @@ impl PlayableGame {
         crate::domain::field_battle::resolve_field_battle_auto(&mut self.state)
     }
 
-    /// Stan trwajacej bitwy w polu (`None` = brak okna przed bitwa).
+    /// State of the field battle in progress (`None` = no pre-battle window).
     pub fn field_battle(&self) -> Option<&crate::domain::field_battle::PlayableFieldBattle> {
         self.state.field_battle.as_ref()
     }
@@ -2690,6 +2690,7 @@ impl PlayableGame {
     /// Ustawia skarbiec gracza ludzkiego (scenariusz startowy/testowy; brak komendy w UI).
     /// Wartosci NaN i nieskonczone sa odrzucane (patrz `impl Eq` dla ekonomii).
     pub fn set_human_treasury(&mut self, value: f64) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         if !value.is_finite() {
             return Err(PlayableError::NonFiniteEconomy);
         }
@@ -2700,6 +2701,7 @@ impl PlayableGame {
     /// P6-WIRE-WAR-R7K7-C: ustawia skarbiec AI (scenariusz startowy/testowy; producent `ownerTreasury`).
     /// Wartosci NaN i nieskonczone sa odrzucane; gracz ludzki jest odrzucany (ma wlasne pole).
     pub fn set_owner_treasury(&mut self, owner: u64, value: f64) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         if self.is_human_owner(owner) {
             return Err(PlayableError::EconomyOwnerIsHuman(owner));
         }
@@ -2713,6 +2715,7 @@ impl PlayableGame {
     /// P6-WIRE-WAR-R7K7-C: ustawia pule Pracy wlasciciela (takze gracza ludzkiego; `ownerPracaPool`).
     /// Wartosci NaN i nieskonczone sa odrzucane.
     pub fn set_owner_praca_pool(&mut self, owner: u64, value: f64) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         if !value.is_finite() {
             return Err(PlayableError::NonFiniteEconomy);
         }
@@ -2730,6 +2733,7 @@ impl PlayableGame {
     /// Ustawia pule surowcow stolicy gracza ludzkiego (scenariusz startowy/testowy).
     /// Wartosci NaN i nieskonczone sa odrzucane.
     pub fn set_capital_stock(&mut self, stock: StockRecord) -> Result<(), PlayableError> {
+        self.ensure_no_field_battle()?;
         let city_id = self
             .capital_id_of_human()
             .ok_or(PlayableError::NoCityForReplace)?;
@@ -3350,7 +3354,7 @@ impl PlayableGame {
         body.war = WarTurnState::default();
         body.planned_marches.clear();
         body.march_attack_targets.clear();
-        // Web: zapis z okna przed bitwa zapisuje stan po skasowaniu planu; samo okno nie trafia do zapisu.
+        // Web: a save made from the window stores the state after the plan was cleared; the window itself is not saved.
         body.field_battle = None;
         body.march_stop_notified.clear();
         body.march_stop_detail.clear();

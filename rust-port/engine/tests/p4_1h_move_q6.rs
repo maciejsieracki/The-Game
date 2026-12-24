@@ -427,8 +427,8 @@ fn game_from(state: PlayableState) -> PlayableGame {
 fn cel_wroga_w_zasiegu_konczy_na_granicy_bitwy() {
     // Wrog obok (1,0), ruch 1: segment (1) (`canOccupy` = cel ataku, `:31504-31506`), `arrived`;
     // `tryLaunchMarchAttack`: `hexDistance <= 1` -> `clearPlannedMarch(force)` i `openPlayerMapUnitAttack`
-    // (`main.ts:31132-31143`, `:33396-33402`). Wojna jest wymagana (`withPlayerWarConsent`, `:33397`); bitwa
-    // jest otwarta w stanie (`field_battle`, R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224), plan znika.
+    // (`main.ts:31132-31143`, `:33396-33402`). War is required (`withPlayerWarConsent`, `:33397`); the battle
+    // is open in the state (`field_battle`, R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224), the plan is cleared.
     let mut state = corridor(&plains(3), 1.0, 1.0);
     state.units.push(unit(950, ENEMY, 1, 1.0, 1.0));
     state.war.diplomacy.set_relation(
@@ -451,7 +451,7 @@ fn cel_wroga_w_zasiegu_konczy_na_granicy_bitwy() {
     );
     assert!(state.planned_marches.is_empty(), "plan skasowany (force)");
     assert!(state.march_attack_targets.is_empty());
-    let battle = state.field_battle.as_ref().expect("bitwa otwarta");
+    let battle = state.field_battle.as_ref().expect("battle open");
     assert_eq!(battle.defender_unit_id, UnitId::new(950));
     assert_eq!((battle.battle_q, battle.battle_r), (1, 0));
 }

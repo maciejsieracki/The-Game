@@ -346,12 +346,12 @@ export const BRIDGE_ERROR_FIXTURE = {
   message: 'no battle in progress',
   siegeBattle: { code: 'no_active_battle' },
 } satisfies BridgeError;
-/** K6 (obrona r1): odmowa zgody na wojne ma kod `war_consent_required` (bridge_contract.rs, `move_z_atakiem_bez_wojny...`). */
+/** K6 (round 1 defence): the refusal of war consent has the code `war_consent_required` (bridge_contract.rs, `move_with_attack_without_war...`). */
 export const BRIDGE_ERROR_WAR_CONSENT = {
   code: 'war_consent_required',
   message: 'war consent required',
 } satisfies BridgeError;
-/** K7 (obrona r1): okno bitwy w polu w stanie gry (`PlayableFieldBattle`, bridge_contract.rs `field_battle_bridge_answers...`). */
+/** K7 (round 1 defence): the field battle window in the game state (`PlayableFieldBattle`, bridge_contract.rs `field_battle_bridge_answers...`). */
 export const FIELD_BATTLE_WINDOW_FIXTURE = {
   attackerUnitId: 900,
   defenderUnitId: 950,

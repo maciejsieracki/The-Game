@@ -92,12 +92,12 @@ pub enum EngineCommand {
     /// `main.ts:31051-31056` @ `07d2fbd72`). `force=false` keeps a march-then-attack plan; no plan is
     /// `Ok` without changes; an unknown or foreign unit is rejected (`UnitNotFound` / `UnitNotOwned`).
     CancelPlannedMarch { unit_id: u64, force: bool },
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: rozstrzyga oczekujaca bitwe w polu automatem (web `onAuto` ->
-    /// `doMapAutoResolve`, `main.ts:33558`). Wynik (zwyciezca, straty, zgony) w polu `fieldBattle` odpowiedzi.
-    /// Bez otwartej bitwy: `engine_rejected`.
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: resolves the pending field battle automatically (web `onAuto` ->
+    /// `doMapAutoResolve`, `main.ts:33558`). The result (winner, losses, deaths) is in the `fieldBattle` field of the response.
+    /// Without an open battle: `engine_rejected`.
     ResolveFieldBattle,
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: zamkniecie okna przed bitwa bez rozstrzygniecia (web `onCancel`,
-    /// `hidePreBattle()`, `main.ts:33630`); stan bez zmian poza sesja bitwy.
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: closing the pre-battle window without a resolution (web `onCancel`,
+    /// `hidePreBattle()`, `main.ts:33630`); the state is unchanged apart from the battle session.
     CancelFieldBattle,
     /// R-CLAUDE-D6-PRODUKCJA-KOLEJKA-GRACZA-20261223: web `addItem` (`ui/cityPanel.ts:6454`) dla miasta gracza
     /// `city_id`: dodaje do kolejki budowy pozycje `id` rodzaju `item_kind` (`budynek`; `jednostka` jest odrzucana).
@@ -869,8 +869,8 @@ pub struct BridgeResponse {
     /// (`State`); a sibling field like `turnEvents`. Absent for every other command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diplo_list: Option<DiploListDto>,
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: wynik `ResolveFieldBattle` obok `result` (`State`); absent dla
-    /// pozostalych komend, wiec ich JSON bez zmian.
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: the `ResolveFieldBattle` result next to `result` (`State`); absent for
+    /// the other commands, so their JSON is unchanged.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub field_battle: Option<FieldBattleOutcome>,
 }
@@ -908,8 +908,8 @@ impl BridgeEvent {
     }
 }
 
-/// Odmowa silnika portu jako blad mostu: [`PlayableError::WarConsentRequired`] dostaje osobny kod
-/// [`BridgeErrorCode::WarConsentRequired`], reszta zostaje `engine_rejected` z tym samym tekstem.
+/// An engine refusal as a bridge error: [`PlayableError::WarConsentRequired`] gets its own code
+/// [`BridgeErrorCode::WarConsentRequired`]; the rest stays `engine_rejected` with the same text.
 fn playable_rejected(error: civ_engine::domain::playable::PlayableError) -> BridgeError {
     match error {
         civ_engine::domain::playable::PlayableError::WarConsentRequired { .. } => {
@@ -926,8 +926,8 @@ pub enum BridgeErrorCode {
     InvalidRequest,
     UnsupportedVersion,
     EngineRejected,
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224 (K6, obrona r1): atak na obcego wlasciciela bez wojny. Web pyta o zgode
-    /// (`withPlayerWarConsent`, `main.ts:33397`); port odmawia kodem maszynowym, stan bez zmian. Kod dodany addytywnie.
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224 (K6, round 1 defence): an attack on another owner without war. Web asks for consent
+    /// (`withPlayerWarConsent`, `main.ts:33397`); the port refuses with a machine code and the state is unchanged. The code is additive.
     WarConsentRequired,
     EventEmission,
     Internal,
@@ -975,7 +975,7 @@ impl BridgeError {
         }
     }
 
-    /// K6 (obrona r1): odmowa zgody na wojne, osobny kod maszynowy zamiast `engine_rejected`.
+    /// K6 (round 1 defence): refusal of war consent, a separate machine code instead of `engine_rejected`.
     pub fn war_consent_required(message: impl Into<String>) -> Self {
         Self {
             code: BridgeErrorCode::WarConsentRequired,
@@ -1022,8 +1022,8 @@ impl std::error::Error for BridgeError {}
 pub trait EnginePort {
     fn execute(&mut self, command: EngineCommand) -> Result<EngineState, BridgeError>;
 
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: wynik ostatniego [`EngineCommand::ResolveFieldBattle`] (odpowiedz
-    /// `fieldBattle`). Adaptery bez sesji gry: `None`.
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: the result of the last [`EngineCommand::ResolveFieldBattle`] (the answer
+    /// `fieldBattle`). Engine adapters without a game session: `None`.
     fn last_field_battle_outcome(&self) -> Option<FieldBattleOutcome> {
         None
     }
@@ -1460,7 +1460,7 @@ fn siege_battle_on_game(
 ) -> Result<SiegeBattlePayload, BridgeError> {
     let result = match command {
         EngineCommand::StartSiegeStorm { city_id, unit_id } => {
-            // K5 obrony r1: okno przed bitwa w polu jest modalne (web `showPreBattle`), szturm z mapy czeka.
+            // K5 (round 1 defence): the field pre-battle window is modal (web `showPreBattle`); a storm from the map waits.
             game.ensure_no_field_battle()
                 .map_err(|error| BridgeError::engine_rejected(error.to_string()))?;
             game.start_siege_storm(*city_id, *unit_id)
@@ -2010,7 +2010,7 @@ pub struct CivEngineAdapter {
     /// Fixture testowy: `CreateSession` buduje stara mape 8x5 (`fixture_session_map`) zamiast mapy
     /// z generatora. Domyslnie `false` (sciezka produkcyjna).
     fixture_map: bool,
-    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: wynik ostatniego `ResolveFieldBattle` (poza stanem, poza zapisem).
+    /// R-CLAUDE-D6-MARSZ-ATAK-BITWA-20261224: the result of the last `ResolveFieldBattle` (outside the state, outside the save).
     last_field_battle: Option<FieldBattleOutcome>,
 }
 
