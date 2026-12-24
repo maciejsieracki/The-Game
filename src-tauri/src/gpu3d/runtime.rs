@@ -23,7 +23,7 @@ use super::battle::{world_input_allowed, BattleOverlay};
 use super::battle_camera::tick_battle_camera;
 use super::camera::{CameraRig, MarchPoint, WindowInput};
 use super::city_pick::{CityPickGate, ToMain};
-use super::map_click::{run_click, ClickEffect, ClickTracker, MapClick};
+use super::map_click::{run_click, ClickEffect, ClickTracker, MapMouse};
 use super::move_anim::{capture, detect, ActiveMove};
 use super::pacing::{pause_for, FramePlan, LoopCmd, LoopState};
 use super::plate_pick::{hover_badge, map_target};
@@ -572,13 +572,19 @@ impl World {
     /// A left click on the map (canvas `mouseup`, [`run_click`]), ignored
     /// while a unit moves (`if (isAnimating) return;`, `main.ts:32373`). With
     /// the choice "city or unit?" open it lands on the backdrop of the web
-    /// window and only cancels (`cityUnitPick.ts:162-167`).
+    /// window and only cancels (`cityUnitPick.ts:162-167`). A press only tells
+    /// `main` to close its side lists, whatever the release will do.
     fn click(
         &mut self,
         engine: &SharedEngine,
         rig: &CameraRig,
-        click: MapClick,
+        mouse: MapMouse,
     ) -> Result<ClickEffect, String> {
+        let MapMouse::Release(click) = mouse else {
+            let shown = self.scene.as_ref().map(SessionScene::generation);
+            self.to_main.extend(shown.map(MainEvent::map_pressed));
+            return Ok(ClickEffect::None);
+        };
         if let Some(id) = self.city_pick.take() {
             self.to_main.push(MainEvent::CityPick(ToMain::Close { id }));
             return Ok(ClickEffect::None);
