@@ -51,6 +51,10 @@ mod data_terrain_map;
 mod data_units_combat;
 #[path = "../derived_values.rs"]
 mod derived_values;
+#[path = "../diplo_list_view.rs"]
+mod diplo_list_view;
+#[path = "../diplo_list_web_vectors.rs"]
+mod diplo_list_web_vectors;
 #[path = "../diplomacy.rs"]
 mod diplomacy;
 #[path = "../economy_city_vectors.rs"]
@@ -101,7 +105,3 @@ mod p4_1i2_frame_fire;
 mod p4_1i3_actions;
 #[path = "../p4_1i5a_move_shot.rs"]
 mod p4_1i5a_move_shot;
-#[path = "../p4_1i5b_siege_actions.rs"]
-mod p4_1i5b_siege_actions;
-#[path = "../p4_1i5b_support.rs"]
-mod p4_1i5b_support;

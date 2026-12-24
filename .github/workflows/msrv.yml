@@ -1,0 +1,173 @@
+name: "MSRV 1.88 (declaration guard, engine, src-tauri, client, view-model, i18n)"
+
+"on":
+  pull_request:
+    paths:
+      - "rust-port/engine/**"
+      - "rust-port/client/**"
+      - "rust-port/view-model/**"
+      - "rust-port/i18n/**"
+      - "rust-port/renderer/**"
+      - "src-tauri/**"
+      - "**/Cargo.toml"
+      - "**/Cargo.lock"
+      - "tools/msrv-spojnosc*.mjs"
+      - ".github/workflows/msrv.yml"
+      - ".github/scripts/apt-install.sh"
+      - ".github/workflows/rust-renderer.yml"
+  push:
+    paths:
+      - "rust-port/engine/**"
+      - "rust-port/client/**"
+      - "rust-port/view-model/**"
+      - "rust-port/i18n/**"
+      - "rust-port/renderer/**"
+      - "src-tauri/**"
+      - "**/Cargo.toml"
+      - "**/Cargo.lock"
+      - "tools/msrv-spojnosc*.mjs"
+      - ".github/workflows/msrv.yml"
+      - ".github/scripts/apt-install.sh"
+      - ".github/workflows/rust-renderer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: msrv-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The common port MSRV is 1.88 (tools/msrv-spojnosc.mjs, COMMON_MSRV). Every job
+# below installs exactly that toolchain and runs `cargo check --locked`, so a
+# newer std API or a dependency that needs a newer rustc fails here instead of
+# on stable only. The renderer MSRV job (gpu tests) lives in rust-renderer.yml.
+# Timeouts: local builds on Rust 1.88.0 (shared 4 cores) took about 3-4 min for
+# src-tauri (default and gpu3d, cold toolchain cache) and about 1 min for the
+# libraries; the limits leave a wide margin for slower CI runners.
+jobs:
+  declaration-guard:
+    name: Declaration guard (rust-version and toolchain pins)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Guard tests
+        run: node --test tools/msrv-spojnosc.test.mjs
+
+      - name: Guard on repository
+        run: node tools/msrv-spojnosc.mjs
+
+  engine:
+    name: civ-engine on MSRV 1.88 (library and bridge contract target)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rust-port/engine
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.88.0 (common port MSRV)
+        uses: dtolnay/rust-toolchain@1.88.0
+
+      - name: Check library
+        run: cargo check --locked
+
+      # bridge.rs is compiled into this test target via #[path]; it is the
+      # MSRV-sensitive file (allocate_session_generation). Other test targets are
+      # verified on stable by rust-engine.yml.
+      # Deliberately outside this gate (decision D3): `--all-targets` on 1.88 fails
+      # with E0716 in tests/p6_forced_war_g2.rs:151. The gate covers the library
+      # code and bridge_contract only; that test file is not MSRV-checked.
+      - name: Check bridge contract target
+        run: cargo check --locked --test bridge_contract
+
+  src-tauri:
+    name: civ-desktop on MSRV 1.88 (default features and gpu3d)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: src-tauri
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Same Tauri/WebKitGTK package list as rust-lint.yml (src-tauri job).
+      - name: Tauri system libraries (Linux)
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends \
+            libwebkit2gtk-4.1-dev libssl-dev librsvg2-dev \
+            libayatana-appindicator3-dev libxdo-dev build-essential file
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src-tauri/frontend-v2/package-lock.json
+
+      # tauri::generate_context! reads frontendDist = frontend-v2/dist, so the
+      # directory must exist before the crate is compiled.
+      - name: Build frontend (frontendDist for generate_context)
+        working-directory: src-tauri/frontend-v2
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Rust 1.88.0 (common port MSRV)
+        uses: dtolnay/rust-toolchain@1.88.0
+
+      # ordered-float is pinned to 5.4.0 in src-tauri/Cargo.lock (decision D4).
+      # 5.5.1 requires rustc 1.90 and is pulled in only by wgpu-hal under the
+      # gpu3d feature. If the pin is raised, the gpu3d check below fails on 1.88
+      # with the "requires rustc 1.90 or newer" error from cargo.
+      - name: Check default features
+        run: cargo check --locked
+
+      - name: Check feature gpu3d
+        run: cargo check --locked --features gpu3d
+
+  libs:
+    name: MSRV 1.88 check (${{ matrix.crate }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        crate:
+          - rust-port/client
+          - rust-port/view-model
+          - rust-port/i18n
+          - rust-port/renderer/tools/web_compare/engine_inputs
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.88.0 (common port MSRV)
+        uses: dtolnay/rust-toolchain@1.88.0
+
+      - name: Check ${{ matrix.crate }}
+        working-directory: ${{ matrix.crate }}
+        run: cargo check --locked

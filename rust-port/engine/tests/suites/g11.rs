@@ -7,6 +7,14 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_stan_ulepszenia_territory.rs"]
+mod p6_stan_ulepszenia_territory;
+#[path = "../p6_state_src.rs"]
+mod p6_state_src;
+#[path = "../p6_szturm_odznaczenie.rs"]
+mod p6_szturm_odznaczenie;
+#[path = "../p6_tickdiplo.rs"]
+mod p6_tickdiplo;
 #[path = "../p6_tower_target.rs"]
 mod p6_tower_target;
 #[path = "../p6_tower_target_wiring.rs"]
@@ -97,11 +105,3 @@ mod p6_wire_war_siege_aiai_seq;
 mod p6_wire_war_state_owner;
 #[path = "../p6_wire_war_stores.rs"]
 mod p6_wire_war_stores;
-#[path = "../p6_wire_war_view.rs"]
-mod p6_wire_war_view;
-#[path = "../p6_wojna_gracza.rs"]
-mod p6_wojna_gracza;
-#[path = "../p6_wojna_hamulec.rs"]
-mod p6_wojna_hamulec;
-#[path = "../p6_zapis_era_zapisu.rs"]
-mod p6_zapis_era_zapisu;

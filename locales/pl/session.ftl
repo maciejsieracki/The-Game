@@ -3,35 +3,38 @@
 # are marked where they exist. Numbers are passed as strings (no locale number formatting).
 
 # src/main.ts: boot and start screen.
-boot-connecting = Łączenie z silnikiem Rust…
-boot-rust-unavailable-title = Silnik Rust niedostępny
-boot-rust-unavailable-text = Uruchom aplikację Tauri. Tryb MOCK nie zastępuje zwykłego startu.
-boot-rust-connect-failed = Nie udało się połączyć z Rust
-start-title = Civ The Game — sesja Rust
-start-catalog-read = Katalog startowy odczytany z Rust.
+boot-connecting = Łączenie z silnikiem gry…
+boot-rust-unavailable-title = Silnik gry niedostępny
+boot-rust-unavailable-text = Uruchom aplikację desktopową. Tryb testowy nie zastępuje zwykłego startu.
+boot-rust-connect-failed = Nie udało się połączyć z silnikiem gry
+start-title = Civ The Game — nowa gra
+start-catalog-read = Dane startowe wczytane.
 start-new-game = Nowa gra
-start-opening-wizard = Otwieranie kreatora z katalogiem Rust…
+start-opening-wizard = Otwieranie kreatora nowej gry…
 start-wizard-closed = Kreator zamknięty. Brak nowej sesji.
-start-sending = Wysyłanie jednego CreateSession do Rust…
+start-sending = Tworzenie nowej gry…
 start-wizard-open-failed = Nie udało się otworzyć kreatora: { $message }
-start-notice = Pole rivals jest nieedytowalne: serde użyje wartości domyślnej Rust 6 i oznacza je NOT_IMPLEMENTED. Liczba miast-państw pozostaje osobnym parametrem. Ustawienia „Wymagaj rozpatrzenia ofert przed końcem tury”, „Wojna epoki z udziałem gracza” i „Automatyzacja budowy” nie należą do CreateSession; w tym kreatorze są nieaktywne i nie zostaną zastosowane do sesji. Podgląd i hot-seat nie są dostępne.
-error-missing-epochs = Katalog Rust nie zawiera epok startu cywilizacji: { $civId }
-error-missing-civ = Brak wpisu cywilizacji w katalogu Rust: { $civKey }
-error-no-session-id = Rust zwrócił odpowiedź bez sessionId; wynik mutacji jest niejednoznaczny. Nie ponawiamy CreateSession.
-error-no-generation = Rust nie zwrócił tokenu sessionGeneration z tej mutacji. Nie ponawiamy CreateSession.
-error-stale-render = RenderClient zwrócił mapę/ramkę z innej lub nieoznaczonej generacji sesji.
-create-unconfirmed-title = CreateSession nie potwierdził wyniku
-create-unconfirmed-text = Wynik może być niejednoznaczny. Nie ponowiono mutacji. { $message }
+start-notice = Liczba rywali jest nieedytowalna: silnik używa wartości domyślnej 6, a ta opcja jeszcze nie działa. Liczba miast-państw pozostaje osobnym parametrem. Ustawienia „Wymagaj rozpatrzenia ofert przed końcem tury”, „Wojna epoki z udziałem gracza” i „Automatyzacja budowy” są w tym kreatorze nieaktywne i nie zostaną zastosowane do gry. Podgląd i hot-seat nie są dostępne.
+error-missing-epochs = Katalog silnika nie zawiera epok startu cywilizacji: { $civId }
+error-missing-civ = Brak wpisu cywilizacji w katalogu silnika: { $civKey }
+error-no-session-id = Silnik zwrócił odpowiedź bez identyfikatora sesji; wynik zmiany jest niejednoznaczny. Nie ponawiamy tworzenia gry.
+error-no-generation = Silnik nie zwrócił numeru generacji sesji dla tej zmiany. Nie ponawiamy tworzenia gry.
+error-stale-render = Otrzymano mapę lub ramkę z innej sesji.
+new-game-failed-title = Nie udało się utworzyć gry
+new-game-failed-text = Nowa gra nie została uruchomiona, ale Twoje ustawienia są zachowane. Wróć do kreatora i spróbuj ponownie.
+new-game-failed-busy = Poprzednia próba utworzenia gry jeszcze trwa. Odczekaj chwilę, wróć do kreatora i spróbuj ponownie: Twoje ustawienia są zachowane.
+new-game-failed-return = Wróć do kreatora
+new-game-failed-details = Szczegóły dla zgłoszenia błędu
 
 # src/main.ts: session view.
-session-title = Sesja utworzona przez Rust
-session-id = sessionId: { $id }
-session-civ-id = Cywilizacja ID (odpowiedź Rust): { $value }
-session-civ-id-missing = brak pola civId w odpowiedzi Rust
-session-civ-name = Cywilizacja (odpowiedź Rust): { $value }
-session-civ-name-missing = brak pola civName w odpowiedzi Rust
+session-title = Gra utworzona
+session-id = Identyfikator sesji: { $id }
+session-civ-id = Identyfikator cywilizacji (odpowiedź silnika): { $value }
+session-civ-id-missing = brak identyfikatora cywilizacji w odpowiedzi silnika
+session-civ-name = Cywilizacja (odpowiedź silnika): { $value }
+session-civ-name-missing = brak nazwy cywilizacji w odpowiedzi silnika
 session-turn = Tura: { $turn }
-session-map-summary = Rust zwrócił mapę { $width } × { $height } ({ $count } { $countNum ->
+session-map-summary = Silnik zwrócił mapę { $width } × { $height } ({ $count } { $countNum ->
     [one] kafel
     [few] kafle
     [many] kafli
@@ -39,16 +42,16 @@ session-map-summary = Rust zwrócił mapę { $width } × { $height } ({ $count }
   }).
 session-map-count-missing = brak liczby
 session-map-missing = Odpowiedź nie zawierała rozmiaru mapy.
-session-unsupported-missing = Brak listy unsupportedFeatures w odpowiedzi Rust.
+session-unsupported-missing = Brak listy nieobsługiwanych funkcji w odpowiedzi silnika.
 session-notice-founded = Miasto założone.
 session-notice-loaded = Gra wczytana.
-session-render-info = RenderClient odebrał mapę { $width } × { $height } i pierwszą ramkę tury { $turn } dla sessionGeneration { $generation }.
-session-map-preview = Mapa poniżej jest zbudowana z DTO tej odpowiedzi RenderClient. To podgląd SVG, nie obraz natywnej sceny 3D.
+session-render-info = Odebrano mapę { $width } × { $height } i pierwszą ramkę tury { $turn } (sesja { $generation }).
+session-map-preview = Mapa poniżej jest zbudowana z danych podglądu mapy. To podgląd SVG, nie obraz natywnej sceny 3D.
 session-map-error = Nie można narysować mapy: { $message }
-session-map-aria = Mapa { $width } × { $height }, sessionGeneration { $generation }
+session-map-aria = Mapa { $width } × { $height }, generacja sesji { $generation }
 session-click-hex = Kliknij mapę, aby wybrać heks.
-session-render-data = Dane mapy i pierwszej ramki RenderClient
-session-unsupported-title = Ustawienia oznaczone przez Rust jako niewykonywane
+session-render-data = Dane mapy i pierwszej ramki podglądu
+session-unsupported-title = Ustawienia, których silnik jeszcze nie obsługuje
 
 # src/ui/foundFirstCityPanel.ts ("Załóż miasto" = web pin).
 found-city-own = Miasto gracza: { $name }{ $where }.
@@ -92,7 +95,7 @@ hex-visibility = Widoczność
 hex-fog-unseen = Nieodkryty
 hex-fog-explored = Odkryty (poza zasięgiem wzroku)
 hex-fog-visible = Widoczny
-hex-fog-missing = brak danych mgły w DTO
+hex-fog-missing = brak danych mgły w odpowiedzi silnika
 hex-terrain = Teren
 hex-data-missing = brak danych
 terrain-laka = Łąka

@@ -9,18 +9,38 @@
 //! `runtime::send_to_main` -> event [`STATE_EVENT`] -> `frontend-v2/src/controller/mapStateEvents.ts`
 //! -> `get_state` and `render_session`.
 //!
-//! One event per accepted order. A refused order, hover, the camera and a
-//! reload after a command of `main` give none, so the two windows cannot wake
-//! each other in a circle. An order added to the window later puts the event
-//! there right after the engine has accepted it, with the generation of the
-//! answer; the loop sends the events after `handle_cmd` and `tick_frame`.
+//! One event per accepted order, for a march when it is over
+//! ([`super::arrival`]). A refused order, hover, the camera and a reload after
+//! a command of `main` give none, so the two windows cannot wake each other in
+//! a circle. An order added to the window later gives the event to
+//! `Arrival::order` right after the engine has accepted it, with the
+//! generation of the answer; the loop sends the events after `handle_cmd` and
+//! `tick_frame`.
+//!
+//! A mouse press on the map is told apart ([`PRESS_EVENT`],
+//! R-CLAUDE-R3D-D2-ARMIA-LISTA-ZAMKNIECIE-20261224): it closes the side lists
+//! of `main` (`controller/mapPress.ts`) and reads nothing, because it changes
+//! no state. The order of the release, if any, follows as its own event.
 
 use serde::Serialize;
 
+use super::city_attack::{CityAttack, CITY_ATTACK_EVENT};
+use super::city_panel::{CityPanelClick, CITY_PANEL_EVENT};
 use super::city_pick::{ToMain, CITY_PICK_EVENT};
+use super::siege_end::{self, SIEGE_END_EVENT};
 
 /// Event for the `main` window; payload [`StateChanged`].
 pub const STATE_EVENT: &str = "map3d://state-changed";
+
+/// Event for the `main` window; payload [`MapPressed`].
+pub const PRESS_EVENT: &str = "map3d://map-press";
+
+/// The game whose map was pressed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MapPressed {
+    pub session_generation: u64,
+}
 
 /// Names the session only: `main` reads the values from the engine, so a
 /// late or merged event never shows an old state.
@@ -35,7 +55,11 @@ pub struct StateChanged {
 #[serde(untagged)]
 pub enum MainEvent {
     CityPick(ToMain),
+    CityAttack(Box<CityAttack>),
+    CityPanel(CityPanelClick),
     State(StateChanged),
+    Press(MapPressed),
+    SiegeEnd(siege_end::ToMain),
 }
 
 impl MainEvent {
@@ -45,12 +69,22 @@ impl MainEvent {
         Self::State(StateChanged { session_generation })
     }
 
+    /// A mouse button went down on the map of this session.
+    #[must_use]
+    pub const fn map_pressed(session_generation: u64) -> Self {
+        Self::Press(MapPressed { session_generation })
+    }
+
     /// Name of the Tauri event.
     #[must_use]
     pub const fn name(&self) -> &'static str {
         match self {
             Self::CityPick(_) => CITY_PICK_EVENT,
+            Self::CityAttack(_) => CITY_ATTACK_EVENT,
+            Self::CityPanel(_) => CITY_PANEL_EVENT,
             Self::State(_) => STATE_EVENT,
+            Self::Press(_) => PRESS_EVENT,
+            Self::SiegeEnd(_) => SIEGE_END_EVENT,
         }
     }
 }

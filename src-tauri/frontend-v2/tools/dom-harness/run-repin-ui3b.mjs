@@ -28,6 +28,11 @@
  * Użycie (z `src-tauri/frontend-v2/`):
  *   node tools/dom-harness/run-repin-ui3b.mjs --web-dir <WEB3_DIR> [--src <src>] [--out <plik>] [--png-dir <dir>] [--kinds <lista>]
  * EXIT 0 <=> brak różnic; 1 <=> >= 1 różnica; 2 <=> błąd harnessu.
+ *
+ * Known differences: every observed difference must match one entry of the baseline (scenario + kind + part + id, exact).
+ *   --expected <file>   baseline (default: tools/dom-harness/expected-repin-ui3b-diffs.json; `none` = empty baseline).
+ *   --dump-diffs <file> writes all observed differences (for re-classification after a deliberate port change).
+ * Unmatched difference = NIEOCZEKIWANA; baseline entry without a difference = NIEAKTUALNY-WPIS; both fail the run.
  */
 import { detectChromium } from './chromium-path.mjs';
 import { createHash } from 'node:crypto';
@@ -39,6 +44,8 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './build.mjs';
 import { pluralPortExpander } from './plural-variants.mjs';
+import { k4DomText } from './k4-dom-expand.mjs';
+import { PIX_TEXT_DIVERGENCE, pixCountsAsDiff } from './pix-text-divergence.mjs';
 
 const args = process.argv.slice(2);
 const argOf = (k) => {
@@ -64,6 +71,18 @@ const MODULES = ['siegeMapPanel', 'unitRecruitCard', 'armyStackHud', 'empireDeta
 const VIEWPORTS = [{ width: 1280, height: 720 }, { width: 360, height: 640 }];
 const TMP = mkdtempSync(join(argOf('--tmp-dir') ?? tmpdir(), 'repin-ui3b-'));
 const J = (p) => JSON.stringify(p);
+// Known-difference baseline: every observed difference must match exactly one entry (scenario + kind + part + id).
+// `id` is the SHA-256 of the full web and port content, so any change in either side reopens the difference.
+const EXPECTED_ARG = argOf('--expected');
+const EXPECTED_PATH = EXPECTED_ARG === 'none' ? null : resolve(EXPECTED_ARG ?? join(V2_ROOT, 'tools/dom-harness/expected-repin-ui3b-diffs.json'));
+const DUMP_DIFFS = argOf('--dump-diffs');
+const sha256Hex = (x) => createHash('sha256').update(x).digest('hex');
+/** Short window around the first differing character, for reports only (never used for matching). */
+const diffSnippet = (a, b) => {
+  let j = 0;
+  while (j < a.length && a[j] === b[j]) j++;
+  return { at: j, web: a.slice(Math.max(0, j - 100), j + 140), port: b.slice(Math.max(0, j - 100), j + 140) };
+};
 
 for (const m of MODULES) {
   for (const dir of [join(SRC, 'ui'), join(WEB_SRC, 'ui')]) {
@@ -679,11 +698,12 @@ try {
   }
   const ua = await (async () => { const p = await browser.newPage(); const u = await p.evaluate(() => navigator.userAgent); await p.close(); return u; })();
   let diffs = 0;
+  const observed = [];
   const plural = pluralPortExpander();
   const groups = new Map();
   for (const key of Object.keys(web)) {
     const w = web[key];
-    const p = (port[key] ?? []).map((x, i) => plural.apply(x, w[i]));
+    const p = (port[key] ?? []).map((x, i) => k4DomText(plural.apply(x, w[i])));
     const g = key.split('@')[0].split('-')[0];
     const gr = groups.get(g) ?? { scenes: 0, steps: 0, diffs: 0, first: '' };
     gr.scenes++;
@@ -691,14 +711,11 @@ try {
       gr.steps++;
       if (w[i] !== p[i]) {
         gr.diffs++;
-        diffs++;
-        if (!gr.first) {
-          let j = 0;
-          const a = w[i] ?? '';
-          const b = p[i] ?? '';
-          while (j < a.length && a[j] === b[j]) j++;
-          gr.first = `${key}#${i} @${j} web=…${a.slice(Math.max(0, j - 80), j + 120)} port=…${b.slice(Math.max(0, j - 80), j + 120)}`;
-        }
+        const a = w[i] ?? '';
+        const b = p[i] ?? '';
+        const snip = diffSnippet(a, b);
+        observed.push({ scenario: key, kind: 'DOM', part: `#${i}`, id: sha256Hex(`${a}\u0000${b}`), at: snip.at, web: snip.web, port: snip.port });
+        if (!gr.first) gr.first = `${key}#${i} @${snip.at} web=…${a.slice(Math.max(0, snip.at - 80), snip.at + 120)} port=…${b.slice(Math.max(0, snip.at - 80), snip.at + 120)}`;
       }
     }
     groups.set(g, gr);
@@ -707,18 +724,24 @@ try {
   for (const [g, gr] of groups) console.log(`${g.padEnd(8)} scen=${String(gr.scenes).padStart(4)} kroków=${String(gr.steps).padStart(5)} różnic=${gr.diffs}${gr.first ? ' PIERWSZA ' + gr.first : ''}`);
   const webShots = shots.filter((s) => s.side === 'web');
   let pixDiff = 0;
+  // Every web/port PNG pair with different bytes is observed, including the scenes listed as text divergences in
+  // pix-text-divergence.mjs (D5 nazwy-z-kodu, B2); those are matched by PIX entries of the baseline, not skipped.
   for (const ws of webShots) {
     const ps = shots.find((s) => s.side === 'port' && s.key === ws.key);
     const eq = !!ps && Buffer.compare(ws.png, ps.png) === 0;
-    if (!eq) pixDiff++;
-    console.log(`PIX ${ws.key.padEnd(44)} ${eq ? 'identyczny' : 'RÓŻNY'} (PNG ${ws.png.length} B, sha256 ${createHash('sha256').update(ws.png).digest('hex').slice(0, 16)}…)`);
+    const div = PIX_TEXT_DIVERGENCE.get(ws.key);
+    if (pixCountsAsDiff(eq)) {
+      pixDiff++;
+      const pngPort = ps ? createHash('sha256').update(ps.png).digest('hex') : 'missing';
+      observed.push({ scenario: ws.key, kind: 'PIX', part: 'png', id: sha256Hex(`${createHash('sha256').update(ws.png).digest('hex')}\u0000${pngPort}`) });
+    }
+    console.log(`PIX ${ws.key.padEnd(44)} ${eq ? 'identyczny' : 'RÓŻNY'} (PNG ${ws.png.length} B, sha256 ${createHash('sha256').update(ws.png).digest('hex').slice(0, 16)}…)${div !== undefined ? ` [odstępstwo tekstu: ${div}]` : ''}`);
     if (PNG_DIR) {
       mkdirSync(PNG_DIR, { recursive: true });
       writeFileSync(join(PNG_DIR, `web-${ws.key.replace(/[^\w.-]+/g, '_')}.png`), ws.png);
       if (ps && !eq) writeFileSync(join(PNG_DIR, `port-${ws.key.replace(/[^\w.-]+/g, '_')}.png`), ps.png);
     }
   }
-  diffs += pixDiff;
   diffs += plural.acc.stale;
   console.log(`ODMIANA_LICZEBNIKA zamian=${plural.acc.n} zostawionych=${plural.acc.kept} błędnych_form=${plural.acc.stale} (klucze: ${Object.keys(plural.acc.byKey).length})`);
   // Q1 r2 (N1): zrzut `~row` przed i po przełączeniu „Automatyzacja budowy” MUSI się różnić (inaczej PNG nie widzi wiersza).
@@ -732,6 +755,19 @@ try {
       if (same) diffs++;
     }
   }
+  // Reconcile observed differences with the baseline (exact match); stale entries of executed scenarios also fail.
+  if (DUMP_DIFFS) writeFileSync(resolve(DUMP_DIFFS), JSON.stringify(observed, null, 1) + '\n');
+  const baseline = EXPECTED_PATH ? JSON.parse(readFileSync(EXPECTED_PATH, 'utf8')) : { entries: [] };
+  const ranScenarios = new Set([...Object.keys(web), ...webShots.map((s) => s.key)]);
+  const recKey = (r) => [r.scenario, r.kind, r.part, r.id].join('|');
+  const baseKeys = new Set(baseline.entries.map(recKey));
+  const obsKeys = new Set(observed.map(recKey));
+  const unexpected = observed.filter((r) => !baseKeys.has(recKey(r)));
+  const stale = baseline.entries.filter((e) => ranScenarios.has(e.scenario) && !obsKeys.has(recKey(e)));
+  for (const r of unexpected) console.log(`NIEOCZEKIWANA ${r.scenario} ${r.kind} ${r.part}${r.web !== undefined ? ` @${r.at} web=${JSON.stringify(r.web)} port=${JSON.stringify(r.port)}` : ''}`);
+  for (const e of stale) console.log(`NIEAKTUALNY-WPIS ${e.scenario} ${e.kind} ${e.part} (${e.category})`);
+  console.log(`BAZA-ODSTEPSTW: zaobserwowano=${observed.length} dopasowano=${observed.length - unexpected.length} nieoczekiwanych=${unexpected.length} nieaktualnych=${stale.length}`);
+  diffs += unexpected.length + stale.length;
   const checks = coverage(web);
   const coverFail = checks.filter(([, ok]) => !ok);
   for (const [n] of coverFail) console.log(`COVER-FAIL ${n}`);

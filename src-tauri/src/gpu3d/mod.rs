@@ -31,9 +31,12 @@
 //! `CIV_GPU3D_FRAMES` (default 120) frames, writes `gpu3d-frame.png` and
 //! `gpu3d-report.json` to `CIV_GPU3D_OUT` (default `./gpu3d-out`) and exits.
 
+pub mod arrival;
 pub mod battle;
 pub mod battle_camera;
 pub mod camera;
+pub mod city_attack;
+pub mod city_panel;
 pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
@@ -46,6 +49,7 @@ pub mod present;
 mod resize_leak_tests;
 pub mod runtime;
 pub mod scene;
+pub mod siege_end;
 pub mod siege_lead;
 #[cfg(test)]
 mod siege_tests;
@@ -436,7 +440,8 @@ fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
 /// Input of the command `gpu3d_input`: accepted from the webview labelled
 /// [`WINDOW_LABEL`], focus requests and pan keys also from [`UI_WINDOW_LABEL`]
 /// (`sender` is the label Tauri gives the command), which also answers the
-/// choice "city or unit?" here ([`city_pick::FromMain`]).
+/// choice "city or unit?" ([`city_pick::FromMain`]) and tells about the end
+/// screen of a battle ([`siege_end::FromMain`]) here.
 ///
 /// # Errors
 ///
@@ -450,6 +455,13 @@ pub fn accept_input<R: Runtime>(
     if let Some(from_main) = city_pick::FromMain::from_payload(sender, &input) {
         let gate = handle.map(|h| h.stats().city_pick);
         if let Some(label) = gate.and_then(|gate| city_pick::answer(&gate, from_main)) {
+            raise(app, label);
+        }
+        return Ok(());
+    }
+    if let Some(from_main) = siege_end::FromMain::from_payload(sender, &input) {
+        let desk = handle.map(|h| h.stats().siege_end);
+        if let Some(label) = desk.and_then(|desk| siege_end::answer(&desk, from_main)) {
             raise(app, label);
         }
         return Ok(());
@@ -488,7 +500,7 @@ fn count_input(stats: &Mutex<LoopStats>, accepted: bool) -> u64 {
 /// Trace only the first 20 inputs, then every 100th (a drag sends many).
 #[must_use]
 pub fn should_trace(count: u64) -> bool {
-    count <= 20 || count % 100 == 0
+    count <= 20 || count.is_multiple_of(100)
 }
 
 /// One `CIV_GPU3D_TRACE` line of an input call.

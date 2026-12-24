@@ -40,8 +40,8 @@
 use std::collections::HashMap;
 
 use super::draw::{
-    geometry_bounds_center, BatchMaterial, BatchTexture, BatchTopology, FaceSide, MeshBatch,
-    Shading,
+    geometry_bounds_center, world_sort_point, BatchMaterial, BatchTexture, BatchTopology, FaceSide,
+    MeshBatch, Shading,
 };
 use crate::map_units::MapUnitRenderer;
 use crate::pick::three::{Mat4, Quat, Vec3};
@@ -187,6 +187,7 @@ pub fn overlay_batches(
             },
             render_order: n.render_order,
             sort_center,
+            sort_point: Some(world_sort_point(&worlds[i].e, sort_center)),
         });
     }
     out

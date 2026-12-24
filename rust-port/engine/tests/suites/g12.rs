@@ -7,6 +7,14 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
+#[path = "../p6_wire_war_view.rs"]
+mod p6_wire_war_view;
+#[path = "../p6_wojna_gracza.rs"]
+mod p6_wojna_gracza;
+#[path = "../p6_wojna_hamulec.rs"]
+mod p6_wojna_hamulec;
+#[path = "../p6_zapis_era_zapisu.rs"]
+mod p6_zapis_era_zapisu;
 #[path = "../p6_zapis_erawar_counts.rs"]
 mod p6_zapis_erawar_counts;
 #[path = "../p6_zapis_loader_migrate.rs"]
@@ -93,3 +101,5 @@ mod view_overlays_reach_path;
 mod view_overlays_siege_wonder;
 #[path = "../view_overlays_trade_workers.rs"]
 mod view_overlays_trade_workers;
+#[path = "../wejscia_modeli_dto.rs"]
+mod wejscia_modeli_dto;

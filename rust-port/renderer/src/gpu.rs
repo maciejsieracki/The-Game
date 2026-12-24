@@ -80,6 +80,8 @@ pub mod territory;
 pub mod token_signs;
 pub mod wonders;
 
+pub mod map_overlays;
+
 pub use battle::{
     battle_batches, battle_clear_color, battle_effects, battle_instanced_batches, battle_lights,
     battle_overview_camera, battle_shadow, render_battle_field, render_battle_field_texture,
@@ -112,8 +114,8 @@ pub use label_sprites::{
 pub use lighting::{DirLight, SceneLights};
 pub use object_cache::{DecorBatchCache, MapObjectBatchCache, WonderBatchCache};
 pub use objects::{
-    city_batches, city_outline_batches, render_world, scene_batches, unit_batches,
-    unit_overlay_batches, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
+    city_batches, city_outline_batches, ghost_batches, render_world, scene_batches, unit_batches,
+    unit_overlay_batches, GHOST_LABEL, HIGHLIGHT_LABEL, ROUTE_LABEL, SELECTION_LABEL,
 };
 pub use offscreen::{
     camera_view_proj_wgpu, read_texture_rgba8, render_ground_quad, GroundQuadScene,
@@ -145,3 +147,8 @@ pub use token_signs::{
 };
 pub use wgpu;
 pub use wonders::{placed_wonder_scene, wonder_batches};
+
+pub use map_overlays::{
+    map_overlay_batches, map_overlay_sprites, MapOverlayCache, MapOverlays, CULTURE_RANGE_LABEL,
+    OKOLICA_LABEL, RELIGION_RANGE_LABEL, TRADE_ROUTE_LABEL,
+};
