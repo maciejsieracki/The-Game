@@ -71,3 +71,8 @@ Blokada K4 z rundy 2 jest zdjęta, decyzja człowieka niepotrzebna. Pin `f873221
 4. Cztery czerwone testy (p6_adv_q5_tick x2, p6_adv_q6_wire, p6_empirefood_e2e) mają być zielone bez zmiany asercji i wzorów. Jeśli któryś zostanie czerwony, to jest różnica między portem a webem: opisz ją z plikiem i linią obu stron.
 5. Dołącz świeży wip (`git fetch -q --depth=400 origin rust-port-wip/civ3-claude-20261220`, w tym worktree, potem `git merge FETCH_HEAD`), konflikty w tests/suites/* tylko generatorem. Potem jeden pełny `cargo test --locked --no-fail-fast` i bramki jak w rundzie 2.
 6. Różnice pinów niepochodzące z jednostek (econ-params, rzeki) należą do innych pozycji (D6-67 i dalsze); nie ruszaj ich. Błąd E0716 na 1.88 przy `--tests` jest zastany i poza CI.
+
+## DOPISEK, RUNDA 4 (rozstrzygnięcia działu, to samo ID)
+1. Zarzut 3 z FC r3 (piny wektorów q5, q6, empirefood i q3) jest rozstrzygnięty, decyzja człowieka niepotrzebna. W tym temacie zmieniają się tylko jednostki (DEC-10). Wektory zostają na swoich pinach z units.json z 07d2fbd72; ich pole `pin` pochodzi z generatora i nie zmienia się ręcznie. Raport ma wymienić cztery pliki wektorów z ich pinami i zdaniem, że D6-67 (econ-params) ponownie je wygeneruje. Nie jest to powód do FAIL ani DECISION_REQUIRED.
+2. Punkt 1 FC r3 (asercja przez EngineCommand::GetFieldPower: Falanga 58.5, Procarz 16.0) i punkt 2 („N2 = 122”) do wykonania. K5 nie jest zawężane.
+3. storage-caps.json (punkt 4 FC r3) jest poza tematem; zgłasza to dział.
