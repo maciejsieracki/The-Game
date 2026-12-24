@@ -81,7 +81,7 @@ spr-dostepna = Available
 spr-zablokowana = Locked
 spr-epoka-2 = Era:
 spr-kolumna = Column:
-spr-koszt-nauki-activeowner-pn = Research cost: { $activeOwner } SP
+spr-koszt-nauki-activeowner-pn = Science cost: { $activeOwner } SP
 spr-warunek-badania = Research condition:
 spr-odblokowuje-budynki = Unlocks buildings:
 spr-odblokowuje-jednostki = Unlocks units:
@@ -141,7 +141,7 @@ ttvw-przy-rate-pn-ture = at { $rate } SP/turn
 ttvw-lt-1-tury-do = &lt;1 turn to finish
 ttvw-postep = Progress
 ttvw-kosztcelu-pn = / { $kosztCelu } SP
-ttvw-koszt-nauki = Research cost
+ttvw-koszt-nauki = Science cost
 ttvw-baza-koszt-pn = base { $koszt } SP
 ttvw-rate-tur-przy-rate2 = ≈ { $rate } { $rateNum ->
     [one] turn

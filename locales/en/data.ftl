@@ -53,11 +53,11 @@ data-setting-deals_end_turn_gate-opt-wylaczona = Disabled
 data-setting-deals_end_turn_gate-desc-wlaczona = While an AI trade offer is pending you cannot end the turn (accept, change or reject it)
 data-setting-deals_end_turn_gate-desc-wylaczona = AI trade offers do not block the end of turn
 
-data-setting-player_epoch_war-label = Epoch war involving the player
+data-setting-player_epoch_war-label = Era war involving the player
 data-setting-player_epoch_war-opt-wlaczona = Enabled
 data-setting-player_epoch_war-opt-wylaczona = Disabled
-data-setting-player_epoch_war-desc-wlaczona = The player takes part in the epoch war (nearest civilisation, even undiscovered)
-data-setting-player_epoch_war-desc-wylaczona = The player is not a target of the epoch war (wars between AI only)
+data-setting-player_epoch_war-desc-wlaczona = The player takes part in the era war (nearest civilisation, even undiscovered)
+data-setting-player_epoch_war-desc-wylaczona = The player is not a target of the era war (wars between AI only)
 
 data-setting-civ_types_count-label = Number of civilisations
 
