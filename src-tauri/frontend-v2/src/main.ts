@@ -31,6 +31,7 @@ import { createMapViewClient, EVENT_MAP_VIEW_CHANGED } from './controller/mapVie
 import { createMapViewToggle } from './ui/mapViewToggle.ts';
 import { createCameraFocus } from './controller/cameraFocus.ts';
 import { createCityAttack } from './controller/cityAttack.ts';
+import { createCityPanelHost } from './controller/cityPanelHost.ts';
 import { createCityPick } from './controller/cityPick.ts';
 import { listenMapPress } from './controller/mapPress.ts';
 import { createSiegeEnd } from './controller/siegeEnd.ts';
@@ -41,6 +42,8 @@ import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT
 import { createLanguageSetting } from './controller/languageSetting.ts';
 import { createLanguageSwitch, createSettingsPanel } from './ui/languageSwitch.ts';
 import { createStartScreenLock, keepViewState } from './viewRefresh.ts';
+import { LocalizedError } from './controller/localizedError.ts';
+import { createNewGameErrorScreen } from './ui/newGameError.ts';
 
 type SessionState = FirstCityState & RivalsState & {
   sessionId?: unknown;
@@ -292,15 +295,15 @@ async function boot(): Promise<void> {
   });
 
   // Minimap, army list and Space move the 3D camera (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
+  const cameraFocus = createCameraFocus(tauriTransport);
   const focusPanels = createCameraFocusPanels({
-    camera: createCameraFocus(tauriTransport),
+    camera: cameraFocus,
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
     renderSession,
     isTurnEnding: () => endTurn.busy,
-    isCityPickOpen: () => cityPick.active || siegeEnd.active,
+    isCityPickOpen: () => cityPick.active || siegeEnd.active || cityPanelHost.active,
+    closeCityPanel: () => cityPanelHost.close(false),
   });
-  // The one place that opens the city panel of this window. The panel is not mounted yet (D2-35): nothing opens.
-  const openCityPanel = (_cityId: string): boolean => false;
 
   let flow: typeof import('./ui/newGameFlow') | null = null;
   let nextStartAttempt = 0;
@@ -320,6 +323,26 @@ async function boot(): Promise<void> {
     },
     endTurn: () => { if (!siegeEnd.active) void endTurn.run(); },
   });
+  /** The frame of the session view on the screen. */
+  let shownFrame: RenderSessionSnapshot | null = null;
+  // The one place that opens the panel of an own city: a click on an empty city in the 3D window, "City" in the choice
+  // "city or unit?".
+  const cityPanelHost = createCityPanelHost({
+    transport: tauriTransport,
+    send: (command) => controller.send(command),
+    canUse: () => activeGeneration > 0 && !saveLoad.busy && !siegeEnd.active,
+    turnEnd: () => endTurn.running,
+    sessionGeneration: () => activeGeneration,
+    rendered: () => shownFrame,
+    camera: cameraFocus,
+    panels: focusPanels,
+    closeChoices: () => cityPick.close(false),
+    coverPage: (covered) => {
+      app.style.visibility = covered ? 'hidden' : '';
+      app.toggleAttribute('inert', covered);
+    },
+    focusMap: () => { if (is3dGame()) mapViewClient.focus3d().catch(() => {}); },
+  });
   // Click on an own city with units in the 3D window.
   const cityPick = createCityPick({
     transport: tauriTransport,
@@ -327,12 +350,15 @@ async function boot(): Promise<void> {
     turnEnd: () => endTurn.running,
     sessionGeneration: () => activeGeneration,
     panels: focusPanels,
-    openCityPanel,
+    openCityPanel: (cityId) => cityPanelHost.open(Number(cityId)),
   });
   // Click on a foreign city with a wall in the 3D window.
   const cityAttack = createCityAttack({
     transport: tauriTransport,
-    send: (command) => controller.send(command),
+    send: (command) => {
+      if (command.kind === 'start_siege_storm') cityPanelHost.close(false);
+      return controller.send(command);
+    },
     mapView: mapViewClient,
     canUse: () => is3dGame() && !saveLoad.busy && !siegeEnd.active,
     turnEnd: () => endTurn.running,
@@ -347,17 +373,25 @@ async function boot(): Promise<void> {
     closeChoices: () => {
       cityPick.close(false);
       cityAttack.close();
+      cityPanelHost.close(false);
     },
   });
   listenMapKeys(tauriTransport, is3dGame);
   listenMapPress({ transport: tauriTransport, sessionGeneration: () => activeGeneration, panels: focusPanels });
   // Orders given in the 3D window refresh the view in place.
   let refreshSession: (state: SessionState, rendered: RenderSessionSnapshot) => void = () => {};
+  /** The shown state is newer than the open city panel. */
+  let cityPanelDue = false;
   const mapState = createMapStateRefresh({
     transport: tauriTransport,
     sessionGeneration: () => activeGeneration,
     isBusy: () => foundFirstCity.busy || saveLoad.busy || endTurn.busy,
     refresh: () => focusPanels.refresh((state, rendered) => refreshSession(state, rendered)),
+    // A march and the selection dropped by the panel arrive as two events: the panel is read once, after the last one.
+    settled: () => {
+      if (cityPanelDue) cityPanelHost.refresh();
+      cityPanelDue = false;
+    },
   });
   // Settings section of the current session view; its open state survives a rebuild of the view.
   let sessionSettings: HTMLDetailsElement | null = null;
@@ -371,6 +405,7 @@ async function boot(): Promise<void> {
     // Generacja i próba bieżącej sesji (ustawiane przy CreateSession i LoadGame); zamknięte na czas tej prezentacji.
     const sessionGeneration = activeGeneration;
     const attempt = activeAttempt;
+    shownFrame = rendered;
     focusPanels.unmount();
     const unsupported = Array.isArray(state.params?.unsupportedFeatures)
       ? state.params.unsupportedFeatures.map(String).join('\n')
@@ -399,6 +434,7 @@ async function boot(): Promise<void> {
       redrawHexInfo();
       // Lista armii przebudowuje się w miejscu: przewinięcie i fokus klawiatury wraca przez keepViewState.
       keepViewState(document.querySelector<HTMLElement>('.civ-army-list-hud'), () => focusPanels.redraw());
+      cityPanelHost.redraw();
     };
     result.append(settingsPanel.element);
     append('p', () => t('session-id', { id: String(state.sessionId) }));
@@ -454,6 +490,7 @@ async function boot(): Promise<void> {
         activeAttempt = loadAttempt;
         cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
         cityAttack.close(); // `prepareSessionForLoad`, `:9790`
+        cityPanelHost.close(false); // `:9704`
         siegeEnd.drop();
         presentSession(outcome.state, outcome.rendered, 'session-notice-loaded');
       },
@@ -507,7 +544,7 @@ async function boot(): Promise<void> {
     // Wybór heksa kliknięciem (odwrotna projekcja, R-CLAUDE-MAPA-KLIK-A): obrys + zdarzenie `hexSelected`; część B użyje go do stolicy/panelu kafla.
     // Panel at once, then the yields (`get_tile_yield`) and field power (`get_field_power`) from the engine.
     const fillHexInfo = (hex: MapCoord, hexInfo: HTMLElement): Promise<void> => presentHexInfo({
-      doc: document, container: hexInfo, hex, rendered, state, t, icon: tileIcon,
+      doc: document, container: hexInfo, hex, rendered, state, t, tryT, icon: tileIcon,
       send: (command) => controller.send(command),
       isCurrent: () => pickedHex === hex,
       registerRedraw: (redraw) => { redrawHexInfo = redraw; },
@@ -549,6 +586,8 @@ async function boot(): Promise<void> {
     refreshSession = (nextState, nextRendered) => {
       state = nextState;
       rendered = nextRendered;
+      shownFrame = rendered;
+      cityPanelDue = true;
       const availability = foundFirstCityAvailability(state);
       if (availability.available !== foundAvailability.available) {
         foundAvailability = availability;
@@ -569,9 +608,49 @@ async function boot(): Promise<void> {
       void fillHexInfo(hex, next).then(() => { if (pickedHex === hex) hexInfo.replaceChildren(next); });
     };
     mapState.presented();
+    cityPanelHost.refresh();
   };
 
-  const startButton = async () => {
+  /** Closes the wizard. A failing `hideNewGameFlow` leaves the overlay visible, so it is hidden directly. */
+  const closeWizard = () => {
+    const open = flow;
+    flow = null;
+    try {
+      open?.hideNewGameFlow();
+    } catch {
+      const overlay = document.querySelector<HTMLElement>('.civ-newgame');
+      if (overlay) overlay.style.display = 'none';
+    }
+    startLock.unlock();
+  };
+
+  // A new game that did not start: plain words and one way out, back to the wizard with the same choices.
+  // The wizard is reachable from the start screen only, so that screen returns under it.
+  const showNewGameError = (error: unknown, params: NewGameParams) => {
+    console.error('frontend-v2: the new game did not start', error);
+    closeWizard();
+    cityPick.close(false);
+    cityAttack.close();
+    siegeEnd.drop();
+    focusPanels.unmount();
+    const screen = createNewGameErrorScreen(document, {
+      t,
+      error,
+      languageSwitch: createLanguageSwitch(document, languageSwitchOptions),
+      onReturn: () => {
+        refreshSessionView = () => {};
+        shell.insertBefore(mapViewToggle.element, newGame); // the game view may have taken it over
+        app.replaceChildren(shell);
+        newGame.disabled = false;
+        void startButton(params);
+      },
+    });
+    refreshSessionView = screen.refresh;
+    app.replaceChildren(screen.element);
+    screen.focus();
+  };
+
+  const startButton = async (resume?: NewGameParams) => {
     // `newGame.disabled` też chroni okres między kliknięciem a przypisaniem `flow` (await importu): drugi klik nie otwiera drugiego kreatora.
     if (flow || newGame.disabled) return;
     newGame.disabled = true;
@@ -584,11 +663,10 @@ async function boot(): Promise<void> {
         hotSeatSupported: false,
         startNotice: t('start-notice'),
         prepareQueries,
+        resume,
         onCancel: () => {
           latestStartAttempt = ++nextStartAttempt;
-          flow?.hideNewGameFlow();
-          flow = null;
-          startLock.unlock();
+          closeWizard();
           newGame.disabled = false;
           // Blokada (inert) odebrała fokus przyciskowi, który otworzył kreator: wraca na niego (jak zamknięcie okna dialogowego).
           newGame.focus();
@@ -605,10 +683,10 @@ async function boot(): Promise<void> {
             const response = await controller.send<SessionState>({ kind: 'create_session', params });
             const state = response.result.state;
             if (!state || typeof state.sessionId !== 'string') {
-              throw new Error(t('error-no-session-id'));
+              throw new LocalizedError('The engine response has no session ID.', 'error-no-session-id');
             }
             if (!isSessionGeneration(response.sessionGeneration)) {
-              throw new Error(t('error-no-generation'));
+              throw new LocalizedError('The engine response has no session generation.', 'error-no-generation');
             }
             const sessionGeneration = response.sessionGeneration;
             // format 2 = kompaktowe DTO (R-CLAUDE-RENDER-PAYLOAD); dekoder przywraca pełne typy, a odpowiedź bez formatu 2 przechodzi bez zmian.
@@ -618,27 +696,21 @@ async function boot(): Promise<void> {
             }));
             if (attempt !== latestStartAttempt) return;
             if (!shouldPresentRenderResult(attempt, latestStartAttempt, sessionGeneration, rendered)) {
-              throw new Error(t('error-stale-render'));
+              throw new LocalizedError('The map or frame belongs to another session.', 'error-stale-render');
             }
             activeGeneration = sessionGeneration;
             activeAttempt = attempt;
             cityPick.close(false);
             cityAttack.close();
+            cityPanelHost.close(false);
             siegeEnd.drop();
-            flow?.hideNewGameFlow();
-            flow = null;
-            startLock.unlock();
+            closeWizard();
             presentSession(state, rendered);
           } catch (error) {
             if (attempt !== latestStartAttempt) return;
-            flow?.hideNewGameFlow();
-            flow = null;
-            startLock.unlock();
-            focusPanels.unmount();
-            app.replaceChildren(
-              node('h1', t('create-unconfirmed-title')),
-              node('p', t('create-unconfirmed-text', { message: errorText(error) })),
-            );
+            // The view of this session failed: without it no key and no order may reach the session.
+            if (activeAttempt === attempt) activeGeneration = 0;
+            showNewGameError(error, newGameParams);
           }
         },
       });
@@ -646,17 +718,8 @@ async function boot(): Promise<void> {
       // Błąd po przypisaniu `flow` albo po dodaniu nakładki do DOM: `flow` zerujemy (inaczej `if (flow) return;` blokuje
       // każde kolejne otwarcie), a częściowo zbudowaną nakładkę ukrywamy (`hideNewGameFlow` zostawia ją w DOM z display:none
       // i kolejne `showNewGameFlow` ją przebudowuje). Błąd `hideNewGameFlow` nie może przerwać odblokowania przycisku.
-      const partial = flow;
-      flow = null;
-      try {
-        partial?.hideNewGameFlow();
-      } catch {
-        // `hideNewGameFlow` rzucił, więc nakładka zostałaby z display:flex i zasłaniała ekran startowy: ukrywamy ją bezpośrednio.
-        // Nakładka mogła też nie powstać (brak elementu); odblokowanie niżej musi się wykonać mimo to.
-        const overlay = document.querySelector<HTMLElement>('.civ-newgame');
-        if (overlay) overlay.style.display = 'none';
-      }
-      startLock.unlock();
+      // Nakładka mogła też nie powstać (brak elementu); odblokowanie niżej musi się wykonać mimo to.
+      closeWizard();
       newGame.disabled = false;
       setStatus(() => t('start-wizard-open-failed', { message: errorText(error) }));
     }

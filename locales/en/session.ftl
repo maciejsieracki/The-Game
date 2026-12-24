@@ -18,8 +18,11 @@ error-missing-civ = No civilization entry in the engine catalog: { $civKey }
 error-no-session-id = The engine returned a response without a session ID; the outcome of the change is ambiguous. Creating the game is not repeated.
 error-no-generation = The engine did not return a session generation number for this change. Creating the game is not repeated.
 error-stale-render = A map or frame from another session was received.
-create-unconfirmed-title = Creating the game was not confirmed by the engine
-create-unconfirmed-text = It is not known whether the game was created. It was not retried. { $message }
+new-game-failed-title = The game could not be created
+new-game-failed-text = The new game did not start, but your settings are kept. Return to the wizard and try again.
+new-game-failed-busy = The previous attempt to create a game is still running. Wait a moment, return to the wizard and try again: your settings are kept.
+new-game-failed-return = Return to the wizard
+new-game-failed-details = Details for a bug report
 
 # src/main.ts: session view.
 session-title = Game created
