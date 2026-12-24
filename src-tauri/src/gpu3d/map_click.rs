@@ -593,6 +593,7 @@ impl Selected<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
     use std::slice::from_ref;
     use std::sync::mpsc::{self, Receiver};
     use std::sync::{Arc, Mutex};
@@ -605,9 +606,9 @@ mod tests {
     use crate::gpu3d::runtime::{
         handle_cmd, send_to_main, test_battle, test_draw_is_fresh, test_move_anim,
         test_open_battle, test_reload, test_reload_world, test_scene, test_to_main, test_world,
-        tick_frame, LoopStats, World,
+        tick_frame, LastEvents, LoopStats, World,
     };
-    use crate::gpu3d::state_event::{PRESS_EVENT, STATE_EVENT};
+    use crate::gpu3d::state_event::{MainEvent, PRESS_EVENT, STATE_EVENT};
     use crate::gpu3d::surface::SurfacePhase;
     use crate::gpu3d::window_keys::MapKey;
     use crate::gpu3d::{parse_input, Gpu3dHandle, SurfaceSlot, UI_WINDOW_LABEL, WINDOW_LABEL};
@@ -2142,6 +2143,51 @@ mod tests {
         assert!(waited <= w.dt + limit + w.dt, "{hexes} hexes: {waited}");
         w.end_glide();
         assert_eq!(w.state_events(), [] as [Value; 0], "slow frames: later");
+    }
+
+    /// The end of the loop on the way, a panic included: the event leaves with
+    /// the world of the loop, once, and not twice when the loop has sent it.
+    #[test]
+    fn a_loop_that_ends_on_the_way_tells_main() {
+        for (panics, arrived) in [(true, false), (false, false), (true, true)] {
+            let what = format!("panic {panics}, arrived {arrived}");
+            let mut w = Window::with(&[(SCOUT, (128, 60))]);
+            w.select(SCOUT);
+            w.state_events();
+            let session = test_scene(&w.world).generation();
+            w.click((131, 60));
+            assert!(w.gliding());
+            assert_eq!(w.state_events(), [] as [Value; 0], "{what}: on the way");
+            if arrived {
+                w.end_glide();
+            }
+            let sent = std::cell::RefCell::new(Vec::new());
+            let to_main = |event| {
+                sent.borrow_mut().push(event);
+                true
+            };
+            let (state, rig, now) = (&mut w.state, &mut w.rig, w.now);
+            let world = &mut w.world;
+            // The loop of `thread_main`: frames, then the end inside of one.
+            let ended = catch_unwind(AssertUnwindSafe(|| {
+                let mut world = LastEvents::new(world, &to_main);
+                for step in [0.02, 0.04] {
+                    let time = (0.02, now + step);
+                    tick_frame(state, &mut world, rig, time, true, &mut |e| panic!("{e}"));
+                    send_to_main(&mut world, &to_main);
+                }
+                assert_eq!(test_move_anim(&world).is_none(), arrived);
+                assert_eq!(sent.borrow().len(), usize::from(arrived));
+                if panics {
+                    resume_unwind(Box::new("the driver failed"));
+                }
+            }));
+            let reason = ended.err().map(|e| *e.downcast::<&str>().expect("test"));
+            assert_eq!(reason, panics.then_some("the driver failed"), "{what}");
+            let sent = sent.into_inner();
+            assert_eq!(sent, [MainEvent::state_changed(session)], "{what}");
+            assert_eq!(w.state_events(), [] as [Value; 0], "{what}: later");
+        }
     }
 
     /// The map takes no order during a march. Orders without a march are told

@@ -15,7 +15,8 @@
 //! ends the march without an arrival (a reload after a command of `main`, an
 //! end of turn, a loaded game, no glide at all, an error of the scene, a
 //! battle over the map, a window without an area) sends the event with it.
-//! A glide too slow to end ([`LIMIT_FACTOR`], [`LIMIT_SPARE_S`]) does too.
+//! A glide too slow to end ([`LIMIT_FACTOR`], [`LIMIT_SPARE_S`]) does too, and
+//! so does the end of the loop, a panic included ([`super::runtime::LastEvents`]).
 
 use civ_renderer::map_units::move_anim::ANIM_SEG_DUR;
 
@@ -74,8 +75,13 @@ impl Arrival {
             None => !loading,
         };
         if over {
-            to_main.extend(self.take());
+            self.end(to_main);
         }
+    }
+
+    /// The loop is over, no figure arrives any more.
+    pub fn end(&mut self, to_main: &mut Vec<MainEvent>) {
+        to_main.extend(self.take());
     }
 
     fn take(&mut self) -> impl Iterator<Item = MainEvent> {

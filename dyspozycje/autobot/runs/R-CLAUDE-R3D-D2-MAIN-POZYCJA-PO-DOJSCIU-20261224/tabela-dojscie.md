@@ -13,7 +13,7 @@ Wyzwalacz zgadza się z pinem: web nie zmienia pola przed dojściem.
 
 ## Reguła portu
 
-Silnik przesuwa stos od razu z rozkazem. Zdarzenie `map3d://state-changed` takiego rozkazu czeka w `arrival.rs` na koniec przejazdu figurki (`Arrival::order` :44, `Arrival::release` :60; wywołania `runtime.rs` :610, :662, :1143). `main` czyta silnik dopiero po zdarzeniu (`mapStateEvents.ts:53`), jednym odczytem dla wszystkich paneli.
+Silnik przesuwa stos od razu z rozkazem. Zdarzenie `map3d://state-changed` takiego rozkazu czeka w `arrival.rs` na koniec przejazdu figurki (`Arrival::order` :45, `Arrival::release` :61; wywołania `runtime.rs` :610, :662, :1179). `main` czyta silnik dopiero po zdarzeniu (`mapStateEvents.ts:53`), jednym odczytem dla wszystkich paneli.
 
 ## Rzeczy widoczne w `main`, rozkaz z okna 3D
 
@@ -24,6 +24,7 @@ Silnik przesuwa stos od razu z rozkazem. Zdarzenie `map3d://state-changed` takie
 | Lista armii: pole, stos, „Ruch wykorzystany” | koniec marszu: 44102-44106, 44196, 8218-8292 | jw., `armyEntries` | ZROBIONE |
 | Punkty ruchu (lista, dane heksu) | koniec marszu: 44106 | jw.; `main.ts:536` `refreshSession` | ZROBIONE |
 | Zaznaczenie na liście | klik zaznaczający: od razu | od razu, nie czeka | ZROBIONE |
+| Zaznaczenie następnej armii po marszu, który wyczerpał ruch i nie ma dalszego planu | koniec marszu: 44197-44203 (`cycleToAdjacentPlayerUnit`) | nic: zaznaczenie zostaje na jednostce po marszu (`arrival.json` „a long way”: `movement` 0, `selectedUnitId` 1, choć armia 2 ma ruch); skok jest w `cameraFocus.ts:156` `onUnitDone`, ale nikt go nie woła | BRAK ŹRÓDŁA, osobny temat D2-25 NASTEPNA-ARMIA |
 | Przycisk i karty pierwszego miasta | założenie miasta: od razu; marsz zablokowany do pierwszego miasta (31215) | od razu, nie czeka | ZROBIONE |
 | Zaznaczenie po Escape w trakcie marszu | od razu: 43925, 7090-7106 | znacznik na liście od razu (`dismissSelection` czyta silnik); minimapa i dane razem z dojściem | ZROBIONE |
 
@@ -59,10 +60,11 @@ Czekanie trwa tylko wtedy, gdy trwa przejazd albo przeładowanie z marszem nast�
 | Okno zminimalizowane w drodze | przejazd biegnie dalej, zdarzenie po nim | jw. |
 | Okno ukryte, widok 2D, jednostka poza kadrem lub we mgle | pętla i przejazd nie zależą od widoczności; zdarzenie po przejeździe, najpóźniej po limicie | z kodu; natywnie NIE_ZMIERZONO |
 | Bardzo wolne klatki | najpóźniej w pierwszej klatce po limicie `1 s + 3 × 0,14 s × liczba heksów`, liczonym od pierwszej klatki przejazdu | jw. i `the_wait_for_a_glide_has_a_limit` |
+| Koniec pętli lub panika wątku okna 3D w drodze | od razu: strażnik `LastEvents` (`runtime.rs:1115`, `Drop` :1140) wysyła czekające zdarzenia | `a_loop_that_ends_on_the_way_tells_main` |
 
 Limit działa poniżej ok. 3 klatek na sekundę: klatka przesuwa figurkę najwyżej o 0,1 s (web 44060). Wtedy `main` pokazuje pole przed figurką; to wybór „określony czas” ponad „nie przed dojściem”.
 
-Limit sprawdza wątek okna 3D. Gdy ten wątek stoi albo się zakończy (awaria sterownika, panika), zdarzenie nie wyjdzie. Przed zmianą wychodziło tuż po kliknięciu, więc w tym jednym przypadku ochrona jest słabsza. `main` pokaże ruch przy następnym własnym odczycie.
+Ograniczenie: limit sprawdza wątek okna 3D. Gdy ten wątek zawiśnie w sterowniku (stoi, ale się nie kończy), zdarzenie nie wyjdzie, dopóki nie ruszy. `main` pokaże ruch przy następnym własnym odczycie. To samo dotyczy zabicia całego procesu, ale wtedy nie ma już `main`.
 
 ## Inne odświeżenia `main` w trakcie marszu
 

@@ -1109,6 +1109,42 @@ pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> boo
     }
 }
 
+/// The world while the loop runs. When it is dropped (the loop has ended or a
+/// panic unwinds its thread), the events that still wait go to `main`: nobody
+/// else would send them.
+pub(super) struct LastEvents<'a> {
+    world: &'a mut World,
+    to_main: &'a dyn Fn(MainEvent) -> bool,
+}
+
+impl<'a> LastEvents<'a> {
+    pub(super) fn new(world: &'a mut World, to_main: &'a dyn Fn(MainEvent) -> bool) -> Self {
+        Self { world, to_main }
+    }
+}
+
+impl std::ops::Deref for LastEvents<'_> {
+    type Target = World;
+
+    fn deref(&self) -> &World {
+        self.world
+    }
+}
+
+impl std::ops::DerefMut for LastEvents<'_> {
+    fn deref_mut(&mut self) -> &mut World {
+        self.world
+    }
+}
+
+impl Drop for LastEvents<'_> {
+    fn drop(&mut self) {
+        let world = &mut *self.world;
+        world.arrival.end(&mut world.to_main);
+        send_to_main(world, self.to_main);
+    }
+}
+
 /// Everything that moves in one window frame, `dt` seconds after the last
 /// one, at `now` (seconds of the loop clock): world camera, battle playback,
 /// siege battle of the engine, battle camera, move glide. `shown` = the last
@@ -1214,6 +1250,7 @@ fn thread_main(args: ThreadArgs) {
         to_main: Vec::new(),
         arrival: Arrival::default(),
     };
+    let mut world = LastEvents::new(&mut world, &to_main);
     let mut rig = CameraRig::new(size.0, size.1);
     let mut autopilot_frames: u64 = 0;
     let started = Instant::now();
@@ -1345,6 +1382,7 @@ fn thread_main(args: ThreadArgs) {
             std::thread::sleep(pause);
         }
     }
+    drop(world);
     with_stats(&stats, |s| s.finished = true);
     log_line("render loop ended, GPU resources released");
     drop(presenter);
