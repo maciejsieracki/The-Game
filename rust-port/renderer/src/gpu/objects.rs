@@ -308,6 +308,21 @@ pub(super) fn tag_node_shadow(b: &mut MeshBatch, scene: &Scene) {
     b.label.push_str(tag);
 }
 
+/// Label prefix of the build-mode ghosts ([`ghost_batches`]).
+pub const GHOST_LABEL: &str = "ghost:";
+
+/// Draw batches of one build-mode ghost ([`crate::improvements::ghost`]),
+/// labels `ghost:<name>#<node>~<shadow tag>`: the web only clears `castShadow`
+/// of its meshes (`main.ts:15719-15724`).
+#[must_use]
+pub fn ghost_batches(ghost: &Scene, name: &str) -> Vec<MeshBatch> {
+    let mut out = scene_batches(ghost, &format!("{GHOST_LABEL}{name}"));
+    for b in &mut out {
+        tag_node_shadow(b, ghost);
+    }
+    out
+}
+
 /// Draw batches of the city hex outlines of `cities` (`cityMapOutline.ts`:
 /// two transparent `LineLoop`s per city, `renderOrder` 12, scene order).
 #[must_use]
