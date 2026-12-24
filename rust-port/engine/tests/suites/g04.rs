@@ -7,12 +7,6 @@
 // dotyczą tylko układu grupy, nie treści testu.
 #![allow(clippy::duplicate_mod, clippy::module_inception)]
 
-#[path = "../p6_8h2_capital_labels.rs"]
-mod p6_8h2_capital_labels;
-#[path = "../p6_8h2_society_inputs.rs"]
-mod p6_8h2_society_inputs;
-#[path = "../p6_8h_access.rs"]
-mod p6_8h_access;
 #[path = "../p6_8i_pick.rs"]
 mod p6_8i_pick;
 #[path = "../p6_8i_relief.rs"]
@@ -71,6 +65,8 @@ mod p6_cred_wojna_vectors;
 mod p6_cred_wojna_vectors_r2;
 #[path = "../p6_credibility.rs"]
 mod p6_credibility;
+#[path = "../p6_d4_civ_capacity.rs"]
+mod p6_d4_civ_capacity;
 #[path = "../p6_d4_genopts_session.rs"]
 mod p6_d4_genopts_session;
 #[path = "../p6_d4_golden_maps.rs"]
@@ -105,3 +101,9 @@ mod p6_dyplo_multiwar_interciv;
 mod p6_dyplo_multiwar_peace;
 #[path = "../p6_dyplomacja_multiwar3_d.rs"]
 mod p6_dyplomacja_multiwar3_d;
+#[path = "../p6_dyplomacja_multiwar3_e.rs"]
+mod p6_dyplomacja_multiwar3_e;
+#[path = "../p6_dyplomacja_multiwar3_f.rs"]
+mod p6_dyplomacja_multiwar3_f;
+#[path = "../p6_dyplomacja_multiwar3_g.rs"]
+mod p6_dyplomacja_multiwar3_g;

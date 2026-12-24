@@ -76,6 +76,8 @@ pub struct LoopStats {
     pub battle_open: bool,
     /// A move glide is in flight (web `isAnimating`).
     pub gliding: bool,
+    /// The city panel is open in `main` (web `isCityPanelOpen()`).
+    pub city_panel_open: bool,
     /// Inputs of the command `gpu3d_input` handed to the loop (`accept_input`).
     pub inputs_accepted: u64,
     /// Inputs of the command `gpu3d_input` refused (foreign sender, bad payload).
@@ -624,6 +626,9 @@ impl World {
         if let ClickEffect::CityAttack(attack) = &effect {
             self.to_main.push(MainEvent::CityAttack(attack.clone()));
         }
+        if let ClickEffect::CityPanel(click) = &effect {
+            self.to_main.push(MainEvent::CityPanel(*click));
+        }
         Ok(effect)
     }
 
@@ -689,6 +694,12 @@ impl World {
     }
 }
 
+/// All that [`super::window_keys::MapKey::route`] asks about.
+pub(super) fn publish_guards(world: &World, rig: &CameraRig, stats: &mut LoopStats) {
+    world.publish_key_guards(stats);
+    stats.city_panel_open = rig.city_panel_open();
+}
+
 /// Sets the frame hover of `scene` to `hex` when it differs from the
 /// current one and rebuilds `objects` and the cached draw list `draw`;
 /// `true` when anything changed.
@@ -716,8 +727,8 @@ fn set_hover(
 /// state change comes back as a reload, like a command of the UI). While a
 /// battle covers the map (`main.ts:6742`) the cursor only drops the badge
 /// hover, a click does nothing and the input goes to the battle
-/// ([`battle_key`]) and its camera instead. Errors are reported, the loop goes
-/// on.
+/// ([`battle_key`]) and its camera instead, unless the city panel takes it
+/// ([`CameraRig::city_panel_takes`]). Errors are reported, the loop goes on.
 fn map_input(
     world: &mut World,
     engine: &SharedEngine,
@@ -729,7 +740,12 @@ fn map_input(
     let click = world.press.on_input(input, rig, world.battle.is_open());
     if let Some(click) = click {
         match world.click(engine, rig, click) {
-            Ok(ClickEffect::None | ClickEffect::CityPick(_) | ClickEffect::CityAttack(_)) => {}
+            Ok(
+                ClickEffect::None
+                | ClickEffect::CityPick(_)
+                | ClickEffect::CityAttack(_)
+                | ClickEffect::CityPanel(_),
+            ) => {}
             Ok(ClickEffect::Changed { .. }) => {
                 if let Some(scene) = world.scene.as_ref() {
                     let generation = scene.generation();
@@ -761,8 +777,10 @@ fn map_input(
         if let Err(e) = badge {
             report(e);
         }
-        battle_key(world, state, input);
-        world.battle.camera_input(input);
+        if !rig.city_panel_takes(input) {
+            battle_key(world, state, input);
+            world.battle.camera_input(input, rig);
+        }
         return;
     }
     let changed = match input {
@@ -910,7 +928,8 @@ pub(crate) fn test_open_battle(world: &mut World, battle: &civ_view_model::Battl
 /// Routes one command: window inputs (and resizes) go to the camera rig,
 /// everything goes to the loop state; a camera move marks a redraw. With a
 /// battle or the choice "city or unit?" over the map (`covered`, web
-/// `main.ts:6742`, `:6748`) mouse camera inputs are dropped and keys are only
+/// `main.ts:6742`, `:6748`) presses and the wheel are dropped, a drag begun
+/// before goes on until its release and keys are only
 /// remembered ([`world_input_allowed`]); the battle also stops
 /// [`tick_camera`], under the choice the keys pan (`main.ts:44285`).
 pub fn route_cmd(state: &mut LoopState, rig: &mut CameraRig, cmd: LoopCmd, covered: bool) {
@@ -1130,6 +1149,12 @@ pub(super) fn send_to_main(world: &mut World, to_main: &dyn Fn(MainEvent) -> boo
     }
 }
 
+/// The panels over the battle, when they have changed.
+fn panels_event(siege: &mut SiegeLead) -> Option<MainEvent> {
+    let panels = siege.take_panels()?;
+    Some(MainEvent::BattlePanels(panels.map(Box::new)))
+}
+
 /// The world while the loop runs. When it is dropped (the loop has ended or a
 /// panic unwinds its thread), the events that still wait go to `main`: nobody
 /// else would send them.
@@ -1162,6 +1187,10 @@ impl Drop for LastEvents<'_> {
     fn drop(&mut self) {
         let world = &mut *self.world;
         world.arrival.end(&mut world.to_main);
+        if let Some(siege) = world.siege.as_mut() {
+            siege.close_panels();
+            world.to_main.extend(panels_event(siege));
+        }
         send_to_main(world, self.to_main);
     }
 }
@@ -1188,6 +1217,7 @@ pub(super) fn tick_frame(
         world.to_main.extend(saved);
         let end = siege.take_events().into_iter().map(MainEvent::SiegeEnd);
         world.to_main.extend(end);
+        world.to_main.extend(panels_event(siege));
     }
     if world.battle.is_open() {
         world.cancel_city_pick();
@@ -1352,7 +1382,7 @@ fn thread_main(args: ThreadArgs) {
             },
             FramePlan::Redraw => {}
         }
-        with_stats(&stats, |s| world.publish_key_guards(s));
+        with_stats(&stats, |s| publish_guards(&world, &rig, s));
         if matches!(plan, FramePlan::Reload { .. } | FramePlan::Redraw) {
             let window = state.size();
             if presenter.size() != window {

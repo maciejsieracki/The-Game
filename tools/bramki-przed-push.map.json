@@ -15,10 +15,10 @@
       "polecenia": [["git", "diff", "--check", "{BAZA}"]]
     },
     "i18n-kod-en": {
-      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb warn; sprawdza zacommitowane linie do HEAD)",
+      "opis": "Nowe linie w kodzie po angielsku (code-language.yml, tryb blokujacy; sprawdza linie wlasnych commitow do HEAD, bez scalonych galezi)",
       "szybka": true,
       "katalog": ".",
-      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "warn", "--base", "{BAZA}"]]
+      "polecenia": [["node", "tools/i18n/check-new-code-en.mjs", "--mode", "error", "--base", "0000000000000000000000000000000000000000", "--fallback-base", "origin/main", "--base-candidate", "refs/remotes/origin/rust-port-wip/civ3-*", "--push"]]
     },
     "i18n-kod-en-testy": {
       "opis": "Testy skryptu sprawdzajacego nowy kod po angielsku",
@@ -43,8 +43,18 @@
         ["node", "tools/cargo-locked-check.mjs"]
       ]
     },
+    "apt-install-test": {
+      "opis": "Skrypty instalacji pakietow CI na atrapach (actionlint.yml)",
+      "szybka": true,
+      "katalog": ".",
+      "narzedzia": ["shellcheck"],
+      "polecenia": [
+        ["shellcheck", ".github/scripts/apt-install.sh", ".github/scripts/playwright-deps.sh", ".github/scripts/apt-install.test.sh"],
+        ["bash", ".github/scripts/apt-install.test.sh"]
+      ]
+    },
     "msrv-spojnosc": {
-      "opis": "Deklaracje rust-version i piny toolchaina zgodne ze wspolna wersja MSRV (msrv.yml)",
+      "opis": "Rust toolchain pins: MSRV jobs on the common MSRV, every other job on the CI Rust version, no moving channel, cargo only after an install step (msrv.yml, cargo-locked.yml)",
       "szybka": true,
       "katalog": ".",
       "polecenia": [["node", "--test", "tools/msrv-spojnosc.test.mjs"], ["node", "tools/msrv-spojnosc.mjs"]]
@@ -213,8 +223,13 @@
       "bramki": ["cargo-locked"]
     },
     {
-      "opis": "wspolna wersja MSRV (msrv.yml)",
-      "wzorce": ["**/Cargo.toml", "tools/msrv-spojnosc*.mjs", ".github/workflows/msrv.yml", ".github/workflows/rust-renderer.yml"],
+      "opis": "skrypty instalacji pakietow CI (actionlint.yml)",
+      "wzorce": [".github/scripts/apt-install*.sh", ".github/scripts/playwright-deps.sh"],
+      "bramki": ["apt-install-test"]
+    },
+    {
+      "opis": "common MSRV and CI Rust version in every workflow (msrv.yml, cargo-locked.yml)",
+      "wzorce": ["**/Cargo.toml", "tools/msrv-spojnosc*.mjs", ".github/workflows/**"],
       "bramki": ["msrv-spojnosc"]
     },
     {
@@ -312,24 +327,24 @@
   },
   "workflowy": {
     "actionlint.yml": {
-      "lokalne": ["actionlint"]
+      "lokalne": ["actionlint", "apt-install-test"]
     },
     "bridge-contract.yml": {
-      "lokalne": ["bridge-contract-engine", "bridge-contract-cjs"],
+      "lokalne": ["bridge-contract-engine", "bridge-contract-cjs", "apt-install-test"],
       "wyjatki": {
         "powod": "Zmiana samego pliku workflow: sprawdza actionlint i cargo-locked; kontrakt mostu uruchamia CI.",
         "sciezki": [".github/workflows/bridge-contract.yml"]
       }
     },
     "cargo-locked.yml": {
-      "lokalne": ["cargo-locked"]
+      "lokalne": ["cargo-locked", "msrv-spojnosc"]
     },
     "code-language.yml": {
       "lokalne": ["i18n-kod-en", "i18n-kod-en-testy", "bramki-testy"],
       "rozbieznosci": [
         {
-          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode warn",
-          "powod": "CI podaje baze PR/push, fallback, domyslna galaz i kandydatow galezi (zmienne GitHub); lokalnie ta sama bramka z --base <merge-base>."
+          "wzorzec": "node tools/i18n/check-new-code-en.mjs --mode error",
+          "powod": "Flagi trybu, bazy zerowej, fallbacku (origin/main) i kandydatow galezi wip sa takie same jak w CI dla nowej galezi (test B7); baza zerowa wybiera fallback albo kandydata z najmniejsza liczba commitow od merge-base do HEAD, tak jak CI. Nazwe galezi wlasnej lokalnie daje biezaca galaz (CI podaje ja z GitHub). Roznica: CI przy pushu sprawdza tylko nowe commity (od poprzedniego tipu), a przy PR zakres od bazy PR; lokalnie liczone sa wszystkie wlasne commity galezi, takze juz wypchniete. Lokalny wynik moze wiec czerwienic za stare linie, ktorych kolejny push w CI nie sprawdzi."
         }
       ]
     },
@@ -378,10 +393,10 @@
       }
     },
     "rust-lint.yml": {
-      "lokalne": ["view-model-clippy", "client-clippy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage"]
+      "lokalne": ["view-model-clippy", "client-clippy", "engine-inputs-clippy", "src-tauri-clippy", "rust-lint-coverage", "apt-install-test"]
     },
     "rust-renderer.yml": {
-      "lokalne": ["renderer-clippy", "renderer-testy"],
+      "lokalne": ["renderer-clippy", "renderer-testy", "apt-install-test"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo test --locked --all-targets --features gpu",
@@ -399,7 +414,7 @@
       "tylkoCI": "Budowa MSI/NSIS na Windows przy pushu na autobot/real24-staging; robi to CI."
     },
     "msrv.yml": {
-      "lokalne": ["msrv-spojnosc"],
+      "lokalne": ["msrv-spojnosc", "apt-install-test"],
       "rozbieznosci": [
         {
           "wzorzec": "cargo check --locked",

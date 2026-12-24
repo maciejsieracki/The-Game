@@ -12,6 +12,7 @@ name: "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia
       - "**/Cargo.toml"
       - "tools/rust-lint-coverage*.mjs"
       - ".github/workflows/rust-lint.yml"
+      - ".github/scripts/apt-install.sh"
   push:
     paths:
       - "rust-port/engine/**"
@@ -23,6 +24,7 @@ name: "Rust lint (fmt + clippy: view-model, client, src-tauri; straznik pokrycia
       - "**/Cargo.toml"
       - "tools/rust-lint-coverage*.mjs"
       - ".github/workflows/rust-lint.yml"
+      - ".github/scripts/apt-install.sh"
   workflow_dispatch:
 
 permissions:
@@ -72,8 +74,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 
@@ -99,8 +101,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 
@@ -128,8 +130,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 
@@ -158,8 +160,7 @@ jobs:
       # Biblioteki systemowe WebKitGTK/Tauri - ta sama lista co tools/cloud-setup.sh.
       - name: Biblioteki systemowe Tauri (Linux)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          bash "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" --no-install-recommends \
             libwebkit2gtk-4.1-dev libssl-dev librsvg2-dev \
             libayatana-appindicator3-dev libxdo-dev build-essential file
 
@@ -178,8 +179,8 @@ jobs:
           npm ci
           npm run build
 
-      - name: Install stable Rust with quality tools
-        uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust 1.100.1 with quality tools
+        uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: rustfmt, clippy
 

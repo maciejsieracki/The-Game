@@ -34,14 +34,17 @@
 pub mod arrival;
 pub mod battle;
 pub mod battle_camera;
+pub mod battle_panels;
 pub mod camera;
 pub mod city_attack;
+pub mod city_panel;
 pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
 pub mod map_click;
 pub mod move_anim;
 pub mod pacing;
+pub mod panel_window;
 pub mod plate_pick;
 pub mod present;
 #[cfg(test)]
@@ -62,6 +65,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
 use civ_renderer::gpu::wgpu;
+use tauri::ipc::Invoke;
 use tauri::{
     AppHandle, Emitter, EventTarget, Manager, Runtime, WebviewUrl, WebviewWindow,
     WebviewWindowBuilder, WindowEvent,
@@ -89,6 +93,9 @@ pub const PAGE_PATH: &str = "map3d/index.html";
 /// Event telling the `main` window that the shown map view changed outside
 /// its own switch (the player closed the 3D window); payload `"2d"`/`"3d"`.
 pub const VIEW_CHANGED_EVENT: &str = "map-view://changed";
+
+/// Command of `settings.rs` that stores the language.
+const LANGUAGE_COMMAND: &str = "set_language_setting";
 
 /// Whether the window `label` is the [`input_target`] (its own input only).
 #[must_use]
@@ -303,6 +310,11 @@ fn create_and_spawn<R: Runtime>(
     };
     let app = window.app_handle().clone();
     let to_main = Box::new(move |event: state_event::MainEvent| {
+        if let state_event::MainEvent::BattlePanels(siege) = event {
+            let panels = siege.map(|siege| battle_panels::for_page(&siege));
+            panel_window::update(&app, panels, stored_language(&app));
+            return true;
+        }
         let name = event.name();
         app.emit_to(UI_WINDOW_LABEL, name, event)
             .map_err(|e| log::warn!("gpu3d: {name} for {UI_WINDOW_LABEL}: {e}"))
@@ -329,6 +341,28 @@ fn create_and_spawn<R: Runtime>(
         on_done,
     })
     .map_err(|e| (None, format!("render thread: {e}")))
+}
+
+/// The language the player chose, for the page of the panels.
+fn stored_language<R: Runtime>(app: &AppHandle<R>) -> Option<String> {
+    settings::read_language(&settings::config_dir_of(app).ok()?)
+}
+
+/// The command handler of the app; the page of the battle panels stays out of
+/// it ([`panel_window::guarded`]) and hears of a new language.
+pub fn guarded_commands<R: Runtime>(
+    next: impl Fn(Invoke<R>) -> bool + Send + Sync + 'static,
+) -> impl Fn(Invoke<R>) -> bool + Send + Sync + 'static {
+    panel_window::guarded(move |invoke| {
+        let language = invoke.message.command() == LANGUAGE_COMMAND;
+        let app = language.then(|| invoke.message.webview_ref().app_handle().clone());
+        // The command is not `async`: the choice is stored when it returns.
+        let known = next(invoke);
+        if let Some(app) = app {
+            panel_window::set_language(&app, stored_language(&app));
+        }
+        known
+    })
 }
 
 /// Lazy path (Linux/GTK): tries to create the surface of the shown 3D window
@@ -437,7 +471,7 @@ fn raise<R: Runtime>(app: &AppHandle<R>, label: &str) {
 }
 
 /// Input of the command `gpu3d_input`: accepted from the webview labelled
-/// [`WINDOW_LABEL`], focus requests and pan keys also from [`UI_WINDOW_LABEL`]
+/// [`WINDOW_LABEL`], focus requests and camera and battle keys also from [`UI_WINDOW_LABEL`]
 /// (`sender` is the label Tauri gives the command), which also answers the
 /// choice "city or unit?" ([`city_pick::FromMain`]) and tells about the end
 /// screen of a battle ([`siege_end::FromMain`]) here.
@@ -516,7 +550,7 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 /// Pointer, wheel and key input comes only from the 3D window; the `main`
 /// window, where the HTML panels are, may only ask for a camera focus
 /// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223)
-/// and send the pan keys ([`WindowInput::is_pan_key`],
+/// and send the keys of the cameras and of a battle ([`WindowInput::is_main_key`],
 /// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223) and the Escape that none of
 /// its panels took ([`WindowInput::is_escape`]).
 ///
@@ -531,7 +565,7 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
     }
     let input: WindowInput = serde_json::from_value(input)
         .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
-    if from_ui && !input.is_focus_request() && !input.is_pan_key() && !input.is_escape() {
+    if from_ui && !input.is_focus_request() && !input.is_main_key() && !input.is_escape() {
         return Err(rejected());
     }
     Ok(input)
@@ -573,6 +607,7 @@ pub fn apply_view<R: Runtime>(app: &AppHandle<R>, view: MapView) -> Result<(), S
         MapView::TwoD => window.hide(),
     }
     .map_err(|e| format!("{WINDOW_LABEL}: {e}"))
+    .inspect(|()| panel_window::sync_soon(app))
 }
 
 /// The player closed the 3D window (or its surface failed): hide it, store
@@ -582,6 +617,7 @@ fn switch_to_2d<R: Runtime>(window: &WebviewWindow<R>) {
         log::warn!("gpu3d: hide {WINDOW_LABEL}: {e}");
     }
     let app = window.app_handle();
+    panel_window::sync_soon(app);
     if let Ok(dir) = settings::config_dir_of(app) {
         if let Err(e) = settings::write_map_view(&dir, MapView::TwoD.as_str()) {
             log::warn!("gpu3d: store map view: {}", e.message);
@@ -697,6 +733,7 @@ fn try_setup(app: &mut tauri::App) -> Result<(), String> {
     // to the webview), so they arrive through the command `gpu3d_input`
     // ([`accept_input`], sender-checked).
     app.manage(siege);
+    app.manage(panel_window::PanelWindow::default());
     app.manage(Gpu3dHandle {
         tx: Mutex::new(tx.clone()),
         join: Mutex::new(join),
@@ -1105,7 +1142,8 @@ mod tests {
         }
     }
 
-    /// `main` steers the camera only with focus requests and the pan keys.
+    /// `main` steers the cameras only with focus requests and the keys of the
+    /// map and of a battle.
     #[test]
     fn main_window_input_is_a_closed_list() {
         const PAN: [&str; 12] = [
@@ -1132,17 +1170,61 @@ mod tests {
             let escape = from_main(serde_json::json!({ "kind": kind, "key": "Escape" }));
             assert_eq!(escape.is_ok(), kind == "keyDown", "Escape {kind}");
             for key in [
-                " ", "n", "N", "q", "e", "+", "-", "Home", "PageUp", "Enter", "Tab", "Shift",
+                " ", "n", "N", "q", "e", "v", "h", "p", "Home", "PageUp", "Enter", "Tab", "Shift",
                 "Control", "F9", "KeyW", "ww", "",
             ] {
                 let payload = serde_json::json!({ "kind": kind, "key": key });
                 assert!(from_main(payload.clone()).is_err(), "{payload}");
             }
+            // The zoom of a battle has no release (`battleScene.ts:3502`).
+            for key in ["+", "=", "Add", "-", "_", "Subtract"] {
+                let zoom = from_main(serde_json::json!({ "kind": kind, "key": key }));
+                assert_eq!(zoom.is_ok(), kind == "keyDown", "{key} {kind}");
+            }
+        }
+        // With the physical key: `code` counts for a battle, `key` for the map.
+        for (key, code, down, up) in [
+            ("z", "KeyW", true, true),
+            ("ф", "KeyA", true, true),
+            ("W", "KeyZ", true, true),
+            ("ArrowLeft", "Numpad4", true, true),
+            ("+", "Equal", true, false),
+            ("q", "KeyQ", false, false),
+            ("м", "KeyV", false, false),
+            ("n", "KeyN", false, false),
+            ("Escape", "Escape", false, false),
+            (" ", "Space", false, false),
+            ("6", "Digit6", false, false),
+            ("x", "ArrowUp", false, false),
+            ("x", "keyw", false, false),
+            ("", "", false, false),
+        ] {
+            for (kind, ok) in [("codeDown", down), ("codeUp", up)] {
+                let payload = serde_json::json!({ "kind": kind, "key": key, "code": code });
+                assert_eq!(from_main(payload.clone()).is_ok(), ok, "{payload}");
+                assert!(parse_input(WINDOW_LABEL, payload.clone()).is_ok());
+                assert!(parse_input("other", payload).is_err());
+            }
+        }
+        for (key, code, ok) in [
+            ("v", "", true),
+            ("H", "KeyH", true),
+            ("p", "KeyP", true),
+            ("м", "KeyV", true),
+            ("w", "KeyW", false),
+            ("i", "KeyI", false),
+            ("m", "KeyM", false),
+            ("", "", false),
+        ] {
+            let payload = serde_json::json!({ "kind": "battleKey", "key": key, "code": code });
+            assert_eq!(from_main(payload.clone()).is_ok(), ok, "{payload}");
+            assert!(parse_input("other", payload).is_err());
         }
         for payload in [
             serde_json::json!({ "kind": "mouseDown", "button": 0, "x": 1.0, "y": 1.0 }),
             serde_json::json!({ "kind": "mouseMove", "x": 1.0, "y": 1.0 }),
             serde_json::json!({ "kind": "mouseUp" }),
+            serde_json::json!({ "kind": "mouseRelease", "button": 0, "x": 1.0, "y": 1.0 }),
             serde_json::json!({ "kind": "wheel", "x": 1.0, "y": 1.0, "deltaY": 1.0 }),
             serde_json::json!({ "kind": "focus", "focused": true }),
             serde_json::json!({ "kind": "cursorLeft" }),

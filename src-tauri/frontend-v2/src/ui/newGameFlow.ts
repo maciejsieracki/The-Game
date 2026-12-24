@@ -568,6 +568,8 @@ export interface NewGameFlowConfig {
   onStart: (params: NewGameParams) => void | Promise<void>;
   /** Powrot do menu glownego (przycisk Wstecz na kroku 1). */
   onCancel?: () => void;
+  /** Opens the last step with the choices of a start that failed, instead of step 1 with the stored ones. */
+  resume?: NewGameParams;
 }
 
 export interface NewGameFlowQueryInput {
@@ -933,6 +935,8 @@ function resetSettingsFromParams(): void {
 let rootEl: HTMLDivElement | null = null;
 let curStep = 1;
 let startSubmitted = false;
+/** Seed of the failed start: the first summary after a `resume` keeps it, a later one draws a new seed. */
+let resumeSeed: number | null = null;
 let selCiv: string | null = null;
 let civProfileCollapsed = true;
 /**
@@ -2305,7 +2309,8 @@ function buildParams(): NewGameParams {
     : undefined;
   // Keep per-game reproducibility internally; only the manual menu override
   // was removed. Persisted saves still carry this generated seed as before.
-  const seed = Math.floor(Math.random() * 1_000_000);
+  const seed = resumeSeed ?? Math.floor(Math.random() * 1_000_000);
+  resumeSeed = null;
   // R-HOTSEAT-ETAP6F-PART2-DATA-Q1: `selCiv2` nie jest dziś zapisywany przez
   // żaden ekran kreatora (zero UI w tym pod-temacie) — w praktyce zawsze
   // `null`, więc `civId2`/`civName2` są zawsze `undefined` na dzisiejszej
@@ -2749,6 +2754,49 @@ function syncSettLayoutHeight(): void {
 // Public API
 // ---------------------------------------------------------------------------
 
+/** Puts the choices of a failed start back; settings that are not in `NewGameParams` stay as stored. */
+function resumeFromParams(p: NewGameParams): void {
+  curStep = STEP_LABELS.length;
+  resumeSeed = p.seed;
+  selEpoch = p.epochId;
+  selCiv = p.civId;
+  selCiv2 = p.civId2 ?? null;
+  hotSeatEnabled = selCiv2 !== null;
+  humanDistanceMode = p.humanDistanceMode ?? 'losowo';
+  selAiCivIds = [...(p.selectedAiCivIds ?? [])];
+  if (p.advanced) advOpts = { ...p.advanced };
+  const labels: Record<string, string> = {
+    difficulty: p.difficulty,
+    map_size: p.mapSize,
+    world_type: p.worldType,
+    game_speed: p.speed,
+    map_quality: p.mapQualityLabel,
+    city_states_count: String(p.cityStatesCount),
+    civ_types_count: String(p.civTypesCount),
+    resources_density: p.worldDensityLabels.resources,
+    rivers_density: p.worldDensityLabels.rivers,
+    desert_density: p.worldDensityLabels.desert,
+    forest_density: p.worldDensityLabels.forest,
+    relief_density: p.worldDensityLabels.relief,
+  };
+  const switches: Record<string, boolean> = {
+    village_rewards_enabled: p.villageRewardsEnabled,
+    deals_end_turn_gate: p.dealsEndTurnGate !== false,
+    player_epoch_war: p.playerEpochWarEnabled !== false,
+    auto_build_enabled: p.autoBuildEnabled === true,
+  };
+  for (const [key, label] of Object.entries(labels)) {
+    if (applySettingLabel(key, label)) continue;
+    // The count lists follow the map size and are read again before the step is drawn; until then they hold the choice.
+    const row = SETT.find(x => x.key === key);
+    if (row) row.idx = row.opts.push(label) - 1;
+  }
+  for (const [key, on] of Object.entries(switches)) {
+    const row = SETT.find(x => x.key === key);
+    if (row) row.idx = row.opts.findIndex((opt) => (opt !== 'Wyłączone' && opt !== 'Wyłączona') === on);
+  }
+}
+
 /** Pokaz kreator nowej gry. */
 export function showNewGameFlow(config: NewGameFlowConfig): void {
   cfg = config;
@@ -2763,8 +2811,10 @@ export function showNewGameFlow(config: NewGameFlowConfig): void {
   showSeat2Screen = false;
   selEpoch = DEFAULT_START_EPOCH_ID;
   selAiCivIds = [];
+  resumeSeed = null;
   resetSettingsFromParams();
   loadNewGamePrefs();
+  if (config.resume) resumeFromParams(config.resume);
   ensureStyles();
   // PROTOTYP P-NEWGAME-OPISY-DO-TOOLTIP: idempotentne — hud.ts woła to samo przy
   // wejściu do gry; kreator działa PRZED tym momentem, więc włącza je tu sam.

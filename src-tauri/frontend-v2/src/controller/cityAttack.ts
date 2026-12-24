@@ -15,7 +15,7 @@
  * Like in the web the choice does not cover the map and stays open over an end of turn. The engine checks the order
  * against the state it has when the player gives it.
  */
-import { attackText } from '../i18n/cityAttackText';
+import { t } from '../i18n';
 import { hideCityAttackChoice, showCityAttackChoice } from '../ui/cityAttackChoice';
 import type { EngineCommand, SiegeBattleErrorDto } from './bridgeTypes.ts';
 import { startSiegeStorm } from './bridgeTypes.ts';
@@ -71,27 +71,27 @@ function refusal(error: unknown, cityName: string): [string, number] {
   const { siegeBattle, message } = (error ?? {}) as { siegeBattle?: SiegeBattleErrorDto; message?: unknown };
   switch (siegeBattle?.code) {
     case 'no_defenders_wall_intact':
-      return [attackText('storm-wall-intact', { city: cityName }), 5000];
+      return [t('storm-wall-intact', { city: cityName }), 5000];
     case 'no_defenders_capture_requested':
-      return [attackText('storm-no-defenders', { city: cityName }), 5000];
+      return [t('storm-no-defenders', { city: cityName }), 5000];
     case 'city_not_found':
     case 'unit_not_found':
-      return [attackText('storm-target-gone'), 4000];
+      return [t('storm-target-gone'), 4000];
     case 'not_human_besieger':
-      return [attackText('storm-only-besieger'), 5000];
+      return [t('storm-only-besieger'), 5000];
     case 'adapter':
       // The engine has no code of its own for it (`AdapterError::CityWithoutWall`).
-      if (siegeBattle.detail.startsWith('CityWithoutWall')) return [attackText('storm-no-wall'), 4000];
+      if (siegeBattle.detail.startsWith('CityWithoutWall')) return [t('storm-no-wall'), 4000];
       break;
     case 'not_enemy_city':
     case 'not_adjacent':
     case 'not_siege_anchor':
     case 'anchor_cannot_attack':
     case 'not_at_war':
-      return [attackText('storm-outdated', { city: cityName }), 5000];
+      return [t('storm-outdated', { city: cityName }), 5000];
     default:
   }
-  return [attackText('storm-failed', { message: typeof message === 'string' ? message : String(error) }), 5000];
+  return [t('storm-failed', { message: typeof message === 'string' ? message : String(error) }), 5000];
 }
 
 /** The engine cannot besiege (D6-35): the button says so instead of closing the window without an effect. */
@@ -105,7 +105,7 @@ function turnSiegeOff(): void {
   button.querySelector('.civ-cac-kb')?.remove();
   const text = button.querySelector<HTMLElement>('.civ-cac-act-desc');
   if (text) {
-    text.textContent = attackText('storm-siege-off');
+    text.textContent = t('storm-siege-off');
     text.style.color = 'var(--sub)';
   }
   // "1 = Besiege · " of the line with the keys.
@@ -135,13 +135,13 @@ export function createCityAttack(deps: CityAttackDeps): CityAttack {
       view = await deps.mapView.load();
     } while (deps.turnEnd());
     if (!runsBattles(view)) {
-      showHintMessage(attackText('storm-needs-3d'), 5000);
+      showHintMessage(t('storm-needs-3d'), 5000);
       return;
     }
     // `start_siege_storm` names no session: another game may have the same city and unit.
     if (!deps.canUse() || read?.sessionGeneration !== attack.sessionGeneration
       || deps.sessionGeneration() !== attack.sessionGeneration) {
-      showHintMessage(attackText('storm-outdated', { city: attack.cityName }), 5000);
+      showHintMessage(t('storm-outdated', { city: attack.cityName }), 5000);
       return;
     }
     try {
@@ -155,7 +155,7 @@ export function createCityAttack(deps: CityAttackDeps): CityAttack {
     if (runsBattles(shown)) return;
     // The window has gone since the check: nobody would end the battle.
     await deps.send({ kind: 'abort_siege_battle' }).catch(() => {});
-    showHintMessage(attackText('storm-needs-3d'), 5000);
+    showHintMessage(t('storm-needs-3d'), 5000);
   };
 
   const open = (attack: CityAttackData): void => {
