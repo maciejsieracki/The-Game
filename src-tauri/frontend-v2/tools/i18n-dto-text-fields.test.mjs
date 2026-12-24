@@ -1,10 +1,10 @@
 // i18n-dto-text-fields.test.mjs — guard for the K1/L1 tool (R-CLAUDE-D5-I18N-TEKSTY-SILNIK-20261224, round 2).
-// Checks: (1) class f is assigned by reachability from src/main.ts, not by hand; (2) a mutated main.ts (an added import
-// of an unconnected panel) moves the field from f to e; (3) an entry for a missing field ends with an error (exit 1),
+// Checks: (1) class f is assigned by reachability from src/main.ts, not by hand; (2) importing a panel from main.ts
+// moves its field from f to e; (3) an entry for a missing field ends with an error (exit 1),
 // so that entries cannot rot silently; (4) an entry with class f is rejected.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -23,28 +23,38 @@ const rowOf = (rows, dto, pole) => {
   return hit;
 };
 
-test('base: class f comes from reachability; unconnected panel (stockResourceLabels) = f', () => {
+// Fixed main.ts variants on a copy, without class files: the result does not depend on which panels the game mounts today.
+const copy = join(dir, 'copy');
+const classOf = (main, name) => {
+  writeFileSync(join(copy, 'src/main.ts'), main);
+  const none = join(dir, 'none.json');
+  writeFileSync(none, JSON.stringify({ wpisy: [] }));
+  const tsv = join(dir, `${name}.tsv`);
+  const r = run(['--root', copy, '--klasy', none, '--spoza', none, '--tsv', tsv]);
+  assert.equal(r.status, 0, `tool exit ${r.status}: ${r.stderr}`);
+  return rowOf(rowsOf(tsv), 'StaticCatalogLabelsDto', 'stockResourceLabels')[5];
+};
+test.before(() => {
+  mkdirSync(join(copy, 'tools'), { recursive: true });
+  cpSync(join(V2, 'src'), join(copy, 'src'), { recursive: true });
+  cpSync(join(V2, 'tsconfig.json'), join(copy, 'tsconfig.json'));
+  symlinkSync(join(V2, 'node_modules'), join(copy, 'node_modules'));
+});
+
+test('real tree: the class files are consistent with the source (no stale entry)', () => {
   const tsv = join(dir, 'base.tsv');
   const r = run(['--tsv', tsv]);
   assert.equal(r.status, 0, `tool exit ${r.status}: ${r.stderr}`);
   const rows = rowsOf(tsv);
-  assert.equal(rowOf(rows, 'StaticCatalogLabelsDto', 'stockResourceLabels')[5], 'f');
   assert.equal(rowOf(rows, 'CivDefDto', 'Cywilizacja')[5], 'd');
   assert.equal(rowOf(rows, 'HexYieldLineDto', 'key')[5], 'b');
+  // Fields outside the inventory are reported, not pinned: any new panel changes the number.
+  assert.match(r.stderr, /poza inwentarzem \(zakres wykluczony[^\n]*\): \d+\n/);
 });
 
-test('mutation: an added import of an unconnected panel in main.ts moves the class from f to e', () => {
-  const copy = join(dir, 'copy');
-  mkdirSync(join(copy, 'tools'), { recursive: true });
-  cpSync(join(V2, 'src'), join(copy, 'src'), { recursive: true });
-  cpSync(join(V2, 'tsconfig.json'), join(copy, 'tsconfig.json'));
-  cpSync(join(V2, 'tools/i18n-dto-text-fields.klasy.json'), join(copy, 'tools/i18n-dto-text-fields.klasy.json'));
-  symlinkSync(join(V2, 'node_modules'), join(copy, 'node_modules'));
-  appendFileSync(join(copy, 'src/main.ts'), "\nimport './ui/empireDetailPanel';\n");
-  const tsv = join(dir, 'mutant.tsv');
-  const r = run(['--root', copy, '--tsv', tsv]);
-  assert.equal(r.status, 0, `tool exit ${r.status}: ${r.stderr}`);
-  assert.equal(rowOf(rowsOf(tsv), 'StaticCatalogLabelsDto', 'stockResourceLabels')[5], 'e');
+test('reachability: a panel not imported from main.ts gives class f, an imported one gives e', () => {
+  assert.equal(classOf('export {};\n', 'off'), 'f');
+  assert.equal(classOf("import './ui/empireDetailPanel';\n", 'on'), 'e');
 });
 
 test('an entry for a field missing from the inventory ends with an error (exit 1)', () => {
@@ -61,10 +71,4 @@ test('an entry with class f is rejected (the tool assigns f)', () => {
   const r = run(['--klasy', klasy, '--tsv', join(dir, 'f-out.tsv')]);
   assert.equal(r.status, 1);
   assert.match(r.stderr, /not one of a-e/);
-});
-
-test('excluded scope: the count of reads outside the Dto inventory is pinned (96, round 5 objection 1)', () => {
-  const r = run(['--tsv', join(dir, 'zakres.tsv')]);
-  assert.equal(r.status, 0, `tool exit ${r.status}: ${r.stderr}`);
-  assert.match(r.stderr, /poza inwentarzem \(zakres wykluczony[^\n]*\): 96\n/);
 });

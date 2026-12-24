@@ -40,7 +40,7 @@
  *    read fields of named non-Dto types; 13 are listed in section 5). Reason: the field owners are local types of
  *    panels and controllers; their visibility was NOT measured (no harness scene per field), so the count is an
  *    open list, not a proof that nothing is shown. Known shown fields in it: `ArmyListEntry.name` and `metaLine`
- *    (raw unit type ids in the army list, D5 register item 68). Pinned by `i18n-dto-text-fields.test.mjs`: a new reader changes the number.
+ *    (raw unit type ids in the army list, D5 register item 68). The number is printed, not pinned.
  *
  * Usage (from `src-tauri/frontend-v2/`):
  *   node tools/i18n-dto-text-fields.mjs [--root <frontend-v2 copy>] [--tsv <file>] [--klasy <file.json>] [--spoza <file.json>] [--ranking]
