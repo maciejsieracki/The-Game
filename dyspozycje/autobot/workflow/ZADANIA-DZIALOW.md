@@ -146,8 +146,8 @@ Zasady wspólne: parytet 1:1 z webem (pin 07d2fbd72, czytaj najpierw web); czego
 18. SEJW-STAN-3D — elementy stanu potrzebne 3D zapisywane/odczytywane w sejwie (round-trip). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-sejw-stan-3d-fc@e7f05ee3e, na wip 15a78eaa2
 19. DTO-BENCH — benchmark serializacji render_session 168x120 (czas, rozmiar) z progiem regresji. ⏸ W KOLEJCE po poz. 24
 20. OBOZY-SILNIK — obozy barbarzyńców w stanie sesji: TYLKO raport zakresu (gameplay — start kodu po zgodzie właściciela przez orkiestratora). ↪ D6-8/9 (decyzja orkiestratora 2026-12-23)
-21. LAS-UKRYTE-ULEPSZENIA — [OPUS/low] solid_hidden_hexes do ForestPlacement::from_dto (uwaga FC D3-1). ⏸ W KOLEJCE po D1 poz. 3+6
-22. BRYLA-PO-USUNIECIU — [OPUS/low] web nie przywraca bryły po wycince/usunięciu ulepszenia w trwającej sesji; parytet (z D1-6). ⏸ W KOLEJCE po D1 poz. 3+6
+21. LAS-UKRYTE-ULEPSZENIA — [OPUS/low] solid_hidden_hexes do ForestPlacement::from_dto (uwaga FC D3-1). ⏸ W KOLEJCE (D1 poz. 3+6 na wip a1e5c34ac)
+22. BRYLA-PO-USUNIECIU — [OPUS/low] web nie przywraca bryły po wycince/usunięciu ulepszenia w trwającej sesji; parytet (z D1-6). ⏸ W KOLEJCE (D1 poz. 3+6 na wip a1e5c34ac; najpierw sprawdzić, czy jeszcze potrzebna)
 23. PODSWIETLENIE-BUDOWY-ZLOZA-RZEKI — [OPUS/low] podświetlenie budowy uwzględnia złoża i rzeki jak web (render_frame.rs:1473, 1516). ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES -fc rust-port-wip/claude-d3-podswietlenie-budowy-fc@06131e3a1, na wip c621cd825
 24. RENDER-PAYLOAD-WYSPY — [OPUS/low] V2: rzeki jako indeksy + słownik hexState; limit 500 000 B dla każdego typu świata (start i późna gra, 4 seedy); dekodery we froncie. Decyzja orkiestratora 2026-12-23. Przed D3-7. ▶ W TOKU 2026-12-24 04:06 UTC R-CLAUDE-R3D-D3-RENDER-PAYLOAD-WYSPY-20261223 (runda 2)
 25. KARTA-JEDNOSTKI-DTO — [HAIKU/high] UnitCardDto: treść karty jednostki jak web (atak, obrona, pancerz, obrażenia, zasięg) dla HUD widoku sesji. Najpierw web (pin 07d2fbd72), potem DTO. Z tabeli montażu D2-21. ✅ ZROBIONE 2026-12-23 FC PASS-WITH-NOTES r3 -fc rust-port-wip/claude-d3-karta-jednostki-dto-fc@fa77073e7, na wip 4b4be6424
