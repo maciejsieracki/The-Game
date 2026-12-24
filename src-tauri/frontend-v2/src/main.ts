@@ -36,6 +36,7 @@ import { createCityPick } from './controller/cityPick.ts';
 import { listenMapPress } from './controller/mapPress.ts';
 import { createSiegeEnd } from './controller/siegeEnd.ts';
 import { createMapStateRefresh } from './controller/mapStateEvents.ts';
+import { createMapUi } from './controller/mapUiState.ts';
 import { createCameraFocusPanels, FOG_EXPLORED_BRIGHTNESS } from './controller/cameraFocusPanels.ts';
 import type { FocusCommand } from './controller/cameraFocusPanels.ts';
 import { availableLanguages, getLanguage, onLanguageChange, setLanguage, t, tryT } from './i18n';
@@ -195,7 +196,10 @@ async function boot(): Promise<void> {
   shell.insertBefore(mapViewToggle.element, newGame);
   // The 3D window was closed or its surface gave up: ask Rust again, because 3D may now be unavailable.
   // Asked once more when the listener is ready, so a change between `load()` and `listen()` is not lost.
-  const reloadMapView = async () => mapViewToggle.update(await mapViewClient.load());
+  const reloadMapView = async () => {
+    mapViewToggle.update(await mapViewClient.load());
+    focusPanels.redrawToolbar();
+  };
   void tauriTransport
     .listen<unknown>(EVENT_MAP_VIEW_CHANGED, () => { void reloadMapView(); })
     .then(reloadMapView)
@@ -298,6 +302,7 @@ async function boot(): Promise<void> {
 
   // Minimap, army list and Space move the 3D camera (R-CLAUDE-R3D-D2-CAMERAFOCUS-MONTAZ-MAIN-20261223).
   const cameraFocus = createCameraFocus(tauriTransport);
+  const mapUi = createMapUi(tauriTransport);
   const diploList = createDiploListPanel({
     send: (command) => controller.send(command),
     sessionGeneration: () => activeGeneration,
@@ -307,6 +312,8 @@ async function boot(): Promise<void> {
   });
   const focusPanels = createCameraFocusPanels({
     camera: cameraFocus,
+    mapUi,
+    has3d: () => mapViewToggle.status().available,
     send: (command: FocusCommand) => controller.send(command as EngineCommand),
     renderSession,
     isTurnEnding: () => endTurn.busy,
@@ -345,6 +352,7 @@ async function boot(): Promise<void> {
     sessionGeneration: () => activeGeneration,
     rendered: () => shownFrame,
     camera: cameraFocus,
+    mapUi,
     panels: focusPanels,
     closeChoices: () => cityPick.close(false),
     coverPage: (covered) => {
@@ -503,6 +511,7 @@ async function boot(): Promise<void> {
         if (!shouldPresentRenderResult(loadAttempt, latestStartAttempt, outcome.sessionGeneration, outcome.rendered)) return;
         activeGeneration = outcome.sessionGeneration;
         activeAttempt = loadAttempt;
+        mapUi.newSession(activeGeneration); // `prepareSessionForLoad`, `:9792`
         cityPick.close(false); // `resetStuckInteractiveState`, `:9705`
         cityAttack.close(); // `prepareSessionForLoad`, `:9790`
         cityPanelHost.close(false); // `:9704`
@@ -719,6 +728,7 @@ async function boot(): Promise<void> {
             }
             activeGeneration = sessionGeneration;
             activeAttempt = attempt;
+            mapUi.newSession(activeGeneration);
             cityPick.close(false);
             cityAttack.close();
             cityPanelHost.close(false);

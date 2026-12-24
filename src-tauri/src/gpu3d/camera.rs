@@ -25,6 +25,7 @@ use civ_renderer::pick::camera::{far_clip_roblox, PickCamera};
 use civ_renderer::pick::hex::ClientRect;
 use serde::Deserialize;
 
+use super::map_ui::MapUi;
 use super::scene::SessionScene;
 use super::siege_lead::BattleKey;
 
@@ -48,6 +49,16 @@ pub enum WindowInput {
     /// [`super::map_click`]). The camera gets the [`Self::MouseUp`] that
     /// follows it ([`Self::expand`]).
     MouseRelease { button: i32, x: f64, y: f64 },
+    /// Button pressed while another one is held. The page gives one
+    /// `pointerdown` for the first button and one `pointerup` for the last, but
+    /// `mousedown` and `mouseup` for each. The map of the web listens to the
+    /// mouse events (`camera.ts:226-228`), a battle to the pointer events
+    /// (`battleScene.ts:3527-3529`): this and [`Self::ButtonUp`] are for the
+    /// map only.
+    ButtonDown { button: i32, x: f64, y: f64 },
+    /// Button released while another one stays held. Like any `mouseup` it ends
+    /// a drag of the map, also under a battle ([`Self::ends_map_drag`]).
+    ButtonUp { button: i32, x: f64, y: f64 },
     /// Wheel turned. As in the web the map uses only the sign of `delta_y`, a
     /// battle its value.
     #[serde(rename_all = "camelCase")]
@@ -93,6 +104,8 @@ pub enum WindowInput {
     /// The city panel closes: jump back to the remembered camera and forget
     /// it (`main.ts:6600-6603`); nothing remembered = no-op.
     RestoreFocus,
+    /// `main` changed the interface state of the map; not for the camera.
+    MapUi(MapUi),
 }
 
 /// The fields of a `keydown` / `keyup` that the web cameras read.
@@ -131,6 +144,15 @@ impl WindowInput {
             _ => return None,
         };
         Some(KeyEvent { down, key, code })
+    }
+
+    /// Whether this release ends a drag of the map wherever it falls. The
+    /// `mouseup` listener of the web camera is on the `window`
+    /// (`camera.ts:228`), so what covers the map does not stop it. The last
+    /// button has its [`Self::MouseUp`] for this.
+    #[must_use]
+    pub const fn ends_map_drag(&self) -> bool {
+        matches!(self, Self::ButtonUp { .. })
     }
 
     /// The inputs the loop gets for one input of the page: a release goes
@@ -217,13 +239,15 @@ pub fn client_rect(width: u32, height: u32, scale: f64) -> ClientRect {
 pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
     let s = sanitize_scale(scale);
     match input {
-        WindowInput::MouseDown { button, x, y } => vec![CameraInput::MouseDown {
-            button: *button,
-            x: x / s,
-            y: y / s,
-        }],
+        WindowInput::MouseDown { button, x, y } | WindowInput::ButtonDown { button, x, y } => {
+            vec![CameraInput::MouseDown {
+                button: *button,
+                x: x / s,
+                y: y / s,
+            }]
+        }
         WindowInput::MouseMove { x, y } => vec![CameraInput::MouseMove { x: x / s, y: y / s }],
-        WindowInput::MouseUp => vec![CameraInput::MouseUp],
+        WindowInput::MouseUp | WindowInput::ButtonUp { .. } => vec![CameraInput::MouseUp],
         WindowInput::Wheel { x, y, delta_y } => vec![CameraInput::Wheel {
             x: x / s,
             y: y / s,
@@ -246,7 +270,8 @@ pub fn to_camera_inputs(input: &WindowInput, scale: f64) -> Vec<CameraInput> {
         | WindowInput::ScaleFactor { .. }
         | WindowInput::FocusHex { .. }
         | WindowInput::SaveFocus
-        | WindowInput::RestoreFocus => Vec::new(),
+        | WindowInput::RestoreFocus
+        | WindowInput::MapUi(_) => Vec::new(),
         WindowInput::CursorLeft => vec![CameraInput::MouseLeave],
         WindowInput::Resize { width, height } => {
             vec![CameraInput::Resize(client_rect(*width, *height, s))]

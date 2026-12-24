@@ -8,7 +8,7 @@
  *
  * The map is in the 3D window (`src-tauri/src/gpu3d/city_panel.rs`), so the camera is moved with `saveFocus` + `focusHex`
  * and given back with `restoreFocus`. Between them the map window knows that the panel is open and sends its clicks here
- * instead of using them. Whoever has to know it there (badges, battle arrows) has the same signal: `city_panel_open()`.
+ * instead of using them (`city_panel_open()`). What is drawn under the panel follows `mapUi.showCity`.
  *
  * Loaded by `cityPanelHost.ts` with the first city, not at the start: the modules of the panel read `uiParams` of the
  * catalog when they are evaluated.
@@ -33,6 +33,7 @@ import { createCityPanelPainter } from './cityPanelSections.ts';
 import { cityRefToPanelCity, installCityPanelWiring, showCityPanelFromDto, type CityPanelWiringHost } from './cityPanelWiring';
 import { HUMAN_OWNER_ID } from './foundFirstCity.ts';
 import { showHintMessage } from './hintToast.ts';
+import type { MapUi } from './mapUiState.ts';
 
 /** Part of `PlayableState` (`playable.rs`) read here. */
 export interface CityPanelState {
@@ -70,6 +71,7 @@ export interface CityPanelMountDeps {
   /** The frame of the shown session. */
   rendered(): RenderSessionSnapshot | null;
   camera: Pick<CameraFocus, 'save' | 'focusHex' | 'restore'>;
+  mapUi: Pick<MapUi, 'showCity'>;
   panels: Pick<CameraFocusPanels, 'hideLists' | 'setHidden' | 'dismissSelection'>;
   /** Other choices opened by a click on the map (`openCityPanelForPlayer`, `:7196-7198`). */
   closeChoices(): void;
@@ -235,6 +237,7 @@ export function createCityPanelMount(deps: CityPanelMountDeps): CityPanelMount {
     shown = null;
     if (hideFrame) hideCityPanel();
     deps.camera.restore();
+    deps.mapUi.showCity(null);
     deps.panels.setHidden(false);
     deps.coverPage(false);
     if (focusMap) deps.focusMap();
@@ -298,6 +301,7 @@ export function createCityPanelMount(deps: CityPanelMountDeps): CityPanelMount {
       if (moves) {
         deps.camera.save();
         deps.camera.focusHex(dto.hex, cityPanelFocusDist(dto.rangeRadius));
+        deps.mapUi.showCity(dto.cityId);
       }
       if (wanted.fromMap) deps.shownForMap();
       wanted.fromMap = false;

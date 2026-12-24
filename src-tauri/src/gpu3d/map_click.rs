@@ -55,6 +55,14 @@ pub struct MapClick {
     pub drag: bool,
 }
 
+impl MapClick {
+    /// Pressed at `down`, released at `(x, y)`.
+    fn between(down: (f64, f64), (x, y): (f64, f64)) -> Self {
+        let drag = (x - down.0).hypot(y - down.1) >= DRAG_THRESHOLD_PX;
+        Self { x, y, drag }
+    }
+}
+
 /// What a button does over the map.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum MapMouse {
@@ -72,7 +80,10 @@ pub struct ClickTracker {
 }
 
 impl ClickTracker {
-    /// Follows the button inputs; `Some` for a press and a left release. A
+    /// Follows the button inputs; `Some` for a press and a left release. With
+    /// several buttons held each `mousedown` moves the point and each left
+    /// `mouseup` is a click measured from it, as in the web; the side lists
+    /// close on the `pointerdown`, that is with the first button only. A
     /// release with no press seen by the map is nothing: the press was outside
     /// the window, was cancelled, or a battle covered the map (`covered`) at
     /// either end. A press on the battle is nothing either.
@@ -89,13 +100,23 @@ impl ClickTracker {
                 self.down.map(|_| MapMouse::Press)
             }
             WindowInput::MouseRelease { button, x, y } => {
-                let (dx, dy) = self.down.take()?;
+                let down = self.down.take()?;
                 if button != 0 || covered {
                     return None;
                 }
-                let (x, y) = rig.css_point(x, y);
-                let drag = (x - dx).hypot(y - dy) >= DRAG_THRESHOLD_PX;
-                Some(MapMouse::Release(MapClick { x, y, drag }))
+                let point = rig.css_point(x, y);
+                Some(MapMouse::Release(MapClick::between(down, point)))
+            }
+            // A canvas of the battle over the map keeps the press from it.
+            WindowInput::ButtonDown { x, y, .. } => {
+                if !covered {
+                    self.down = Some(rig.css_point(x, y));
+                }
+                None
+            }
+            WindowInput::ButtonUp { button, x, y } => {
+                let point = self.down.filter(|_| button == 0 && !covered);
+                point.map(|down| MapMouse::Release(MapClick::between(down, rig.css_point(x, y))))
             }
             WindowInput::MouseUp => {
                 self.down = None;
@@ -1023,6 +1044,90 @@ mod tests {
             assert!(reloaded(w.frame()));
             assert_eq!(w.selected(), Some(WARRIOR), "below @{dpr}");
         }
+    }
+
+    /// `testdata/mouse-buttons.json`, recorded in Chromium with the listeners
+    /// of the web map (the header of `gen-mouse-buttons.cjs`): what is a click
+    /// and what a drag when several buttons are held in any order.
+    #[test]
+    fn several_buttons_click_like_in_the_web() {
+        #[derive(serde::Deserialize)]
+        struct Step {
+            #[serde(rename = "do")]
+            what: String,
+            sent: Vec<Value>,
+            #[serde(default)]
+            clicks: Vec<(f64, f64, bool)>,
+        }
+        #[derive(serde::Deserialize)]
+        struct Case {
+            name: String,
+            steps: Vec<Step>,
+        }
+        let cases: Vec<Case> =
+            serde_json::from_str(include_str!("testdata/mouse-buttons.json")).expect("fixture");
+        let (mut clicks, mut drags) = (0, 0);
+        for case in cases {
+            let rig = CameraRig::new(1280, 800);
+            let mut tracker = ClickTracker::default();
+            let mut covered = false;
+            for (i, step) in case.steps.iter().enumerate() {
+                let what = format!("{} {i}: {}", case.name, step.what);
+                match step.what.as_str() {
+                    "battle" => covered = true,
+                    "map" => covered = false,
+                    _ => {}
+                }
+                let mut got = Vec::new();
+                for sent in &step.sent {
+                    let input = parse_input(WINDOW_LABEL, sent.clone()).expect("payload");
+                    for input in input.expand() {
+                        let mouse = tracker.on_input(&input, &rig, covered);
+                        if let Some(MapMouse::Release(MapClick { x, y, drag })) = mouse {
+                            got.push((x, y, drag));
+                        }
+                    }
+                }
+                assert_eq!(got, step.clicks, "{what}");
+                assert!(got.len() <= 1, "{what}: one release, one click");
+                clicks += got.iter().filter(|c| !c.2).count();
+                drags += got.iter().filter(|c| c.2).count();
+            }
+        }
+        assert!(clicks > 40 && drags > 20, "{clicks} {drags}");
+    }
+
+    /// The left button released while the right one is held selects once; the
+    /// rest of the gesture gives no order and does not move the map.
+    #[test]
+    fn a_left_release_beside_a_held_button_is_one_click() {
+        let a = (128, 60);
+        let mut w = Window::with(&[(WARRIOR, a)]);
+        w.aim(a);
+        let camera = w.rig.focus_state();
+        let at = |kind: &str, button: i32| json!({ "kind": kind, "button": button, "x": CSS.0 / 2.0, "y": CSS.1 / 2.0 });
+        w.page(&at("mouseDown", 0));
+        w.page(&at("buttonDown", 2));
+        w.frame();
+        assert_eq!(w.selected(), None);
+        w.state_events();
+        w.page(&at("buttonUp", 0));
+        assert!(reloaded(w.frame()));
+        assert_eq!(w.selected(), Some(WARRIOR));
+        assert_eq!(w.state_events().len(), 1);
+        w.page(&json!({ "kind": "mouseMove", "x": 10.0, "y": 20.0 }));
+        w.page(&json!({ "kind": "mouseMove", "x": 90.0, "y": 20.0 }));
+        w.page(&at("mouseRelease", 2));
+        w.frame();
+        assert_eq!(w.state_events(), [] as [Value; 0]);
+        assert_eq!(w.rig.focus_state(), camera);
+        // A cancelled press leaves nothing for a later release.
+        w.page(&at("mouseDown", 2));
+        w.page(&at("buttonDown", 0));
+        w.page(&json!({ "kind": "mouseUp" }));
+        w.page(&at("buttonUp", 0));
+        w.frame();
+        assert_eq!(w.state_events(), [] as [Value; 0]);
     }
 
     /// The representative of a stack is its strongest fighter, also when

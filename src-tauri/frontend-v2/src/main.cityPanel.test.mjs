@@ -52,8 +52,13 @@ const catalog = {
   },
 };
 
-/** Fake Rust: answers with `game` of the fixture. `calls` = commands of `main`, `inputs` = its `gpu3d_input`. */
-const rust = { generation: 0, turn: 1, game: null, calls: [], inputs: [], shown3d: 0, hold: {}, refuse: null, listeners: new Map() };
+// Played on the real window by `the_state_of_main_changes_the_picture` in `gpu3d/map_ui_tests.rs`.
+const MAP_UI = JSON.parse(readFileSync(join(root, '../src/gpu3d/testdata/map-ui.json'), 'utf8')).steps;
+/**
+ * Fake Rust: answers with `game` of the fixture. `calls` = commands of `main`, `inputs` = its `gpu3d_input` without the
+ * states of the map, which are in `mapUi`; `mapCity` = the only city on the map after them.
+ */
+const rust = { available: true, mapUi: [], mapCity: null, generation: 0, turn: 1, game: null, calls: [], inputs: [], shown3d: 0, hold: {}, refuse: null, listeners: new Map() };
 const state = () => ({
   sessionId: `s-${rust.generation}`,
   turn: rust.turn,
@@ -79,7 +84,7 @@ function panelOf(cityId) {
   };
 }
 function newSession(game = EMPTY_CITY.game) {
-  Object.assign(rust, { generation: rust.generation + 1, turn: 1, game: structuredClone(game) });
+  Object.assign(rust, { generation: rust.generation + 1, turn: 1, game: structuredClone(game), mapCity: null });
 }
 function engineCommand({ requestId, contractVersion, command }) {
   const extra = {};
@@ -111,7 +116,12 @@ W.__TAURI__ = {
       if (command === 'get_language_setting') return 'pl';
       if (command === 'set_language_setting') return null;
       if (command === 'focus_map3d') rust.shown3d += 1;
-      if (command === 'get_map_view' || command === 'focus_map3d') return { available: true, stored: '3d', view: '3d' };
+      if (command === 'get_map_view' || command === 'focus_map3d') return { available: rust.available, stored: '3d', view: rust.available ? '3d' : '2d' };
+      if (command === 'gpu3d_input' && args.input.kind === 'mapUi') {
+        rust.mapUi.push(JSON.parse(JSON.stringify(args.input)));
+        if (args.input.sessionGeneration === rust.generation) rust.mapCity = args.input.cityPanel;
+        return null;
+      }
       if (command === 'gpu3d_input') {
         rust.inputs.push(JSON.parse(JSON.stringify(args.input)));
         if (args.input.key === 'Escape' && rust.game) rust.game.state.selectedUnitId = null;
@@ -189,11 +199,13 @@ function clickCity(fixture, generation = rust.generation) {
 }
 const clickHex = (q, r) => emit('map3d://city-panel', { kind: 'hex', sessionGeneration: rust.generation, q, r });
 const stateChanged = () => emit('map3d://state-changed', { sessionGeneration: rust.generation });
-/** What `action` did, after everything it started has settled. */
+/** What `action` did, after everything it started has settled. The map shows only the city of the panel, or all cities. */
 async function effect(action) {
-  Object.assign(rust, { calls: [], inputs: [], shown3d: 0 });
+  Object.assign(rust, { calls: [], inputs: [], mapUi: [], shown3d: 0 });
   await action();
   await wait(60);
+  const name = $('.civ-v-w3-city-name')?.textContent;
+  assert.equal(rust.mapCity, rust.game?.state.cities.find((c) => c.name === name)?.id ?? null, 'the city on the map');
   return { calls: rust.calls, inputs: rust.inputs, shown3d: rust.shown3d };
 }
 async function startGame(game = EMPTY_CITY.game) {
@@ -553,6 +565,7 @@ test('keys under the panel, with and without a battle: the web keys change the c
     let at = 0;
     for (const [i, step] of steps.entries()) {
       const what = `${name}, step ${i}: ${step.on} ${step.dom?.key}`;
+      const shown = rust.mapCity;
       const { inputs } = await effect(async () => {
         if (step.on === 'open') {
           clickCity(EMPTY_CITY);
@@ -569,6 +582,10 @@ test('keys under the panel, with and without a battle: the web keys change the c
       });
       const own = focus === 'main' || !step.dom ? step.sent ?? [] : [];
       assert.deepEqual(inputs.filter((input) => input.kind !== 'cityPanelShown'), [...own, ...step.follows ?? []], what);
+      // The map of the 3D window changes with the panel: once with its city, else not.
+      const cities = rust.mapUi.map(({ cityPanel }) => cityPanel);
+      assert.deepEqual(cities, rust.mapCity === shown ? [] : [rust.mapCity], what);
+      if (step.city) assert.notEqual(rust.mapCity, shown, what);
       if (step.on === 'open') at = 0;
       if (step.city) {
         at = (at + step.city + names.length) % names.length;
@@ -730,4 +747,149 @@ test('the views that harness:i18n calls "imported, not shown" are never called b
   assert.deepEqual(names.map((name) => [name, viewCalls.get(name)]), names.map((name) => [name, 0]));
   assert.ok(viewCalls.get(SHOWN_VIEW.symbols[0]) > 0, 'the counter counts');
   assert.deepEqual(errors, []);
+});
+
+// R-CLAUDE-R3D-D2-MAPA-UI-STAN-OKNO-20261224: the interface state of the map in the 3D window.
+const mapTools = () => $$('.civ-minimap-tools .mini-tool-btn');
+const lit = () => mapTools().map((b) => b.classList.contains('on'));
+const toggleBorders = () => mapTools()[0].click();
+const toggleRoutes = () => mapTools()[1].click();
+const states = async (action) => { await effect(action); return rust.mapUi; };
+async function openPanel() {
+  clickCity(EMPTY_CITY);
+  await until('panel', frame);
+  await wait(30);
+}
+
+test('the buttons at the minimap and the city panel send the state of the map', async () => {
+  const game = structuredClone(EMPTY_CITY.game);
+  const [rome] = game.state.cities;
+  const position = { x: rome.position.x + 5, y: rome.position.y };
+  game.state.cities.push({ ...rome, id: 2, name: 'Ostia', isCapital: false, position });
+  game.frame.cities.push({ ...game.frame.cities[0], id: 2, hex: { q: position.x, r: position.y } });
+  await startGame(game);
+  assert.deepEqual(rust.mapUi, [], 'the web values need no message');
+  const act = {
+    borders: toggleBorders,
+    routes: toggleRoutes,
+    open: openPanel,
+    next: () => emit('map3d://key', { key: 'ArrowRight', code: 'ArrowRight', repeat: false }),
+    close: () => press('Escape'),
+  };
+  for (const [i, step] of MAP_UI.entries()) {
+    assert.deepEqual(await states(act[step.do]), [{ ...step.sent, sessionGeneration: rust.generation }], `step ${i}, ${step.do}`);
+  }
+  assert.deepEqual(await states(stateChanged), [], 'a new state of the game');
+  assert.deepEqual(errors, []);
+});
+
+test('every way out of the panel gives back the map as it was before it', async () => {
+  const { q, r } = EMPTY_CITY.game.cityPanel.hex;
+  const ways = [
+    ['button', () => $('#civ-v-map-close').click()],
+    ['Escape', () => press('Escape')],
+    ['the map', () => clickHex(q, r)],
+    ['the choice "city or unit?"', () => clickCity(CITY_WITH_UNITS)],
+    ['the error screen', async () => {
+      rust.refuse = 'create_session';
+      void globalThis.__flowConfig.onStart({ civId: 'rzymianie' });
+      await until('error screen', () => $('#app > .civ-newgame-error'));
+      rust.refuse = null;
+      errors.length = 0;
+    }],
+  ];
+  for (const [name, close] of ways) {
+    await startGame();
+    toggleBorders();
+    await openPanel();
+    const sent = await states(close);
+    assert.equal(sent.length, 1, name);
+    assert.deepEqual([sent[0].borders, sent[0].tradeRoutes, sent[0].cityPanel], [false, true, null], name);
+    assert.equal(sent[0].sessionGeneration, rust.generation, `${name}: the game in the 3D window`);
+  }
+  globalThis.__flowConfig = null;
+  $$('button').find((b) => b.textContent === 'Wróć do kreatora').click(); // i18n-allow: button label as the Polish UI shows it
+  await until('wizard', () => globalThis.__flowConfig);
+});
+
+test('a new game and a loaded one start with everything on', async () => {
+  const load = async () => {
+    $('[data-action="save-game"]').click();
+    await until('saved', () => !$('[data-action="load-game"]').disabled);
+    const old = $('#app > section');
+    $('[data-action="load-game"]').click();
+    await until('loaded', () => $('#app > section') !== old);
+  };
+  for (const again of [() => startGame(), load]) {
+    await startGame();
+    toggleBorders();
+    toggleRoutes();
+    await openPanel();
+    await effect(again);
+    assert.deepEqual(lit(), [true, true]);
+    const [sent] = await states(toggleRoutes);
+    assert.deepEqual([sent.borders, sent.tradeRoutes, sent.cityPanel, sent.sessionGeneration], [true, false, null, rust.generation]);
+  }
+});
+
+test('a battle that ends closes the panel on the map too; another game under its end screen starts with everything on', async () => {
+  for (const load of [false, true]) {
+    await startGame();
+    if (load) {
+      $('[data-action="save-game"]').click();
+      await until('saved', () => !$('[data-action="load-game"]').disabled);
+    }
+    toggleBorders();
+    toggleRoutes();
+    await openPanel();
+    const end = { ...SIEGE_END.end, sessionGeneration: rust.generation };
+    const [closed, ...more] = await states(() => emit('map3d://siege-end', { kind: 'open', end }));
+    assert.deepEqual([closed.borders, closed.tradeRoutes, closed.cityPanel, more], [false, false, null, []]);
+    assert.ok($('[data-battle-end-screen]'));
+    const old = $('#app > section');
+    const sent = await states(async () => {
+      if (!load) return startGame();
+      $('[data-action="load-game"]').click();
+      return until('loaded', () => $('#app > section') !== old);
+    });
+    assert.deepEqual(sent, [], 'the 3D window starts with the same values');
+    assert.equal($('[data-battle-end-screen]'), null);
+    assert.deepEqual(lit(), [true, true]);
+    const [next] = await states(toggleRoutes);
+    assert.deepEqual([next.borders, next.tradeRoutes, next.sessionGeneration], [true, false, rust.generation]);
+  }
+  assert.deepEqual(errors, []);
+});
+
+// Web: only the trade routes mark the minimap as changed (`:15414`); the borders wait for its next drawing.
+test('the buttons light up as in the web, in both languages', async () => {
+  await startGame();
+  assert.deepEqual(lit(), [true, true]);
+  toggleRoutes();
+  assert.deepEqual(lit(), [true, false]);
+  toggleBorders();
+  assert.deepEqual(lit(), [true, false], 'the borders are off, their button waits');
+  await effect(stateChanged);
+  assert.deepEqual(lit(), [false, false], 'a new state draws the minimap');
+  toggleBorders();
+  toggleRoutes();
+  assert.deepEqual(lit(), [true, true]);
+  const titles = () => mapTools().map((b) => b.title);
+  assert.deepEqual(titles(), ['Zasięg państwa (klik)', 'Pokaż trasy handlowe (klik)']); // i18n-allow: expected Polish UI tooltips
+  await choose('en');
+  assert.deepEqual(titles(), ['State range (click)', 'Show trade routes (click)']);
+  await choose('pl');
+  assert.deepEqual(titles(), ['Zasięg państwa (klik)', 'Pokaż trasy handlowe (klik)']); // i18n-allow: expected Polish UI tooltips
+});
+
+test('without a working 3D window there are no buttons for its layers', async () => {
+  await startGame();
+  const shown = () => $('.civ-minimap-tools').style.display !== 'none';
+  assert.ok(shown());
+  for (const available of [false, true]) {
+    rust.available = available;
+    emit('map-view://changed', '2d');
+    await wait(30);
+    assert.equal(shown(), available);
+  }
 });

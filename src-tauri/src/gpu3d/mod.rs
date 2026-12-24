@@ -42,6 +42,9 @@ pub mod city_pick;
 #[cfg(test)]
 mod e2e_tests;
 pub mod map_click;
+pub mod map_ui;
+#[cfg(test)]
+mod map_ui_tests;
 pub mod move_anim;
 pub mod pacing;
 pub mod panel_window;
@@ -309,6 +312,12 @@ fn create_and_spawn<R: Runtime>(
         }
     };
     let app = window.app_handle().clone();
+    let battle_app = app.clone();
+    let battle_to_main = Box::new(move |open: bool| {
+        if let Err(e) = battle_app.emit_to(UI_WINDOW_LABEL, window_keys::BATTLE_EVENT, open) {
+            log::warn!("gpu3d: battle signal for {UI_WINDOW_LABEL}: {e}");
+        }
+    });
     let to_main = Box::new(move |event: state_event::MainEvent| {
         if let state_event::MainEvent::BattlePanels(panels) = event {
             let panels = panels.map(|panels| battle_panels::for_page(&panels));
@@ -338,6 +347,7 @@ fn create_and_spawn<R: Runtime>(
         stats: Arc::clone(stats),
         autopilot,
         to_main,
+        battle_to_main,
         on_done,
     })
     .map_err(|e| (None, format!("render thread: {e}")))
@@ -552,7 +562,8 @@ pub fn input_trace_line(sender: &str, parsed: &Result<WindowInput, String>, coun
 /// ([`WindowInput::is_focus_request`], R-CLAUDE-R3D-D2-FOCUSHEX-UI-20261223)
 /// and send the keys of the cameras and of a battle ([`WindowInput::is_main_key`],
 /// R-CLAUDE-R3D-D2-KLAWISZE-FOKUS-MAIN-20261223) and the Escape that none of
-/// its panels took ([`WindowInput::is_escape`]).
+/// its panels took ([`WindowInput::is_escape`]). The interface state of the
+/// map ([`map_ui::MapUi`]) comes only from `main`.
 ///
 /// # Errors
 ///
@@ -565,7 +576,9 @@ pub fn parse_input(sender: &str, input: serde_json::Value) -> Result<WindowInput
     }
     let input: WindowInput = serde_json::from_value(input)
         .map_err(|e| format!("gpu3d: bad {INPUT_EVENT} payload: {e}"))?;
-    if from_ui && !input.is_focus_request() && !input.is_main_key() && !input.is_escape() {
+    let of_main = matches!(input, WindowInput::MapUi(_));
+    let shared = input.is_focus_request() || input.is_main_key() || input.is_escape();
+    if from_ui != of_main && !(from_ui && shared) {
         return Err(rejected());
     }
     Ok(input)

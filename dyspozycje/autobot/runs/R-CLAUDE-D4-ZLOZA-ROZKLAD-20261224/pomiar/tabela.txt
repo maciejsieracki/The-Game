@@ -1,0 +1,36 @@
+| Świat | Zasoby (map) | strona | miedź | żelazo | cyna | złoto | sól | glina pole | glina nakładka | konie pole | konie nakładka |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| kontynenty | Mało (4) | web = port | 40.9 | 18.9 | 20.8 | 3.0 | 23.5 | 90.0 | 62.7 | 0.0 | 2.5 |
+| kontynenty | Normalnie (4) | web = port | 65.1 | 20.5 | 22.0 | 7.8 | 37.4 | 143.8 | 97.6 | 0.0 | 4.0 |
+| kontynenty | Dużo (4) | web = port | 84.1 | 24.6 | 20.5 | 5.7 | 42.8 | 191.0 | 139.5 | 0.0 | 7.3 |
+| kontynenty | Normalnie, wszystkie (11) | web = port | 63.1 | 20.5 | 21.5 | 5.9 | 35.8 | 144.5 | 97.1 | 0.0 | 4.8 |
+| pangea | Mało (4) | web = port | 30.1 | 7.9 | 9.0 | 3.5 | 7.2 | 55.5 | 32.2 | 0.0 | 3.2 |
+| pangea | Normalnie (4) | web = port | 46.2 | 9.3 | 10.8 | 4.6 | 10.9 | 85.5 | 57.5 | 0.0 | 4.8 |
+| pangea | Dużo (4) | web = port | 61.1 | 12.3 | 11.8 | 4.1 | 16.8 | 118.1 | 76.9 | 0.0 | 8.1 |
+| pangea | Normalnie, wszystkie (11) | web = port | 43.6 | 9.3 | 11.1 | 4.2 | 9.3 | 81.1 | 55.7 | 0.0 | 5.0 |
+| wyspy | Mało (4) | web = port | 39.5 | 22.6 | 23.2 | 5.2 | 40.4 | 83.0 | 62.6 | 0.0 | 3.1 |
+| wyspy | Normalnie (4) | web = port | 60.7 | 25.6 | 23.5 | 5.5 | 61.2 | 131.6 | 98.2 | 0.0 | 5.6 |
+| wyspy | Dużo (4) | web = port | 83.1 | 25.7 | 23.7 | 5.0 | 74.2 | 176.8 | 138.0 | 0.0 | 6.3 |
+| wyspy | Normalnie, wszystkie (10) | web = port | 61.4 | 25.5 | 24.6 | 5.2 | 57.0 | 132.0 | 102.8 | 0.0 | 5.7 |
+| ziemia | Mało (4) | web = port | 45.6 | 18.5 | 18.2 | 2.5 | 33.1 | 79.1 | 67.8 | 0.0 | 7.0 |
+| ziemia | Normalnie (4) | web = port | 61.5 | 20.3 | 20.9 | 8.2 | 49.5 | 131.7 | 109.4 | 0.0 | 6.3 |
+| ziemia | Dużo (4) | web = port | 87.9 | 23.2 | 19.9 | 4.9 | 63.0 | 184.1 | 138.5 | 0.0 | 5.9 |
+| ziemia | Normalnie, wszystkie (11) | web = port | 62.7 | 18.4 | 19.4 | 5.6 | 44.0 | 127.2 | 110.9 | 0.0 | 5.3 |
+web maps 75 onWater 0 offRule {'glina@gory': 246, 'glina@laka': 710, 'glina@pustynia': 65, 'glina@rownina': 392, 'glina@wzgorza': 256, 'sol@laka': 53, 'sol@rownina': 25, 'sol@gory': 6, 'sol@wzgorza': 2} coverage {'cells': 2606, 'zelazo': 2606, 'miedz': 2606, 'glina': 2606, 'cyna': 2605, 'full': 2605} eras {'cyna:': 3243, 'glina:': 21452, 'miedz:2': 10408, 'sol:': 5792, 'zelazo:2': 8, 'zelazo:3': 3162, 'zloto:': 876, 'cyna:2': 13, ':2': 4, 'cyna:3': 1}
+   field cyna {'wzgorza': 1653, 'gory': 1604}
+   field glina {'laka': 14857, 'rownina': 4907, 'wzgorza': 1688}
+   field miedz {'wzgorza': 10408}
+   field sol {'laka': 3183, 'rownina': 1049, 'gory': 659, 'wzgorza': 527, 'polarny': 211, 'pustynia': 163}
+   field zelazo {'gory': 3170}
+   field zloto {'wzgorza': 452, 'gory': 424}
+   overlay zloze_gliny {'laka': 5528, 'rownina': 3721, 'gory': 2729, 'pustynia': 1559, 'wzgorza': 1055, 'polarny': 532}
+   overlay zloze_konia {'rownina': 1009}
+port maps 75 onWater 0 offRule {'glina@gory': 246, 'glina@laka': 710, 'glina@pustynia': 65, 'glina@rownina': 392, 'glina@wzgorza': 256, 'sol@laka': 53, 'sol@rownina': 25, 'sol@gory': 6, 'sol@wzgorza': 2} coverage {'cells': 2606, 'cyna': 2605, 'full': 2605, 'glina': 2606, 'miedz': 2606, 'zelazo': 2606} eras {'cyna:': 3243, 'glina:': 21452, 'miedz:2': 10408, 'sol:': 5792, 'zelazo:2': 8, 'zelazo:3': 3162, 'zloto:': 876, 'cyna:2': 13, ':2': 4, 'cyna:3': 1}
+   field cyna {'wzgorza': 1653, 'gory': 1604}
+   field glina {'laka': 14857, 'rownina': 4907, 'wzgorza': 1688}
+   field miedz {'wzgorza': 10408}
+   field sol {'laka': 3183, 'rownina': 1049, 'gory': 659, 'wzgorza': 527, 'polarny': 211, 'pustynia': 163}
+   field zelazo {'gory': 3170}
+   field zloto {'wzgorza': 452, 'gory': 424}
+   overlay zloze_gliny {'laka': 5528, 'rownina': 3721, 'gory': 2729, 'pustynia': 1559, 'wzgorza': 1055, 'polarny': 532}
+   overlay zloze_konia {'rownina': 1009}

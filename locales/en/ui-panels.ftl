@@ -29,7 +29,7 @@ pow-your-position = Your position: {""}
 pow-of = {"."} of {""}
 pow-civs = {""} civilizations (including undiscovered)
 pow-respect = Respect towards {""}
-pow-your-power = % (your power {""}
+pow-your-power = % (your power { $mine } vs { $theirs })
 pow-col-civ = Civ.
 pow-col-power = Power
 pow-col-cities = Cities
@@ -79,10 +79,10 @@ amg-merge = Merge armies
 amg-on-tile-count = On the tile: {""}
 amg-joining-count = {""} · Joining: {""}
 amg-total = {""} · Total: {""}
-amg-on-tile-head = On the tile (
+amg-on-tile-head = On the tile ({ $n })
 amg-on-tile-aria = Units on the tile: {""}
 amg-joins = joins
-amg-arriving-head = Arriving (
+amg-arriving-head = Arriving ({ $n })
 amg-arriving-aria = Units joining: {""}
 amg-more = ▼ more: {""}
 amg-scroll-more = Scroll down, more: {""}
@@ -110,7 +110,7 @@ sld-save-hint-2 = separate
 sld-save-hint-3 = {""} save — other games are not overwritten. {""}
 sld-save-hint-4 = The same name as an existing save = only that slot is overwritten (with confirmation).
 sld-name-label = Save name
-sld-existing = Existing saves (
+sld-existing = Existing saves ({ $count }): { $names }
 sld-cancel = Cancel
 sld-save = Save
 sld-overwrite-1 = Overwrite the existing save “{ $label }”?
@@ -132,7 +132,7 @@ urp-cancel = Cancel
 urp-empty = No replacements of this type are available.
 urp-stats = Attack { $atk } · Defense { $def } · HP { $hp }
 urp-free = no surcharge
-urp-no-money = Not enough Money (
+urp-no-money = Not enough Money ({ $skarb }/{ $surcharge })
 
 # src/ui/victoryScreen.ts
 vsc-title-domination = VICTORY — domination (turn { $turn })
@@ -199,7 +199,7 @@ urc-count-aria = Number of recruited units
 urc-more-aria = Increase the number of recruited units
 urc-more = Increase the number of units
 urc-needs-engine = Requires engine support (in preparation)
-urc-no-gold = Not enough gold (
+urc-no-gold = Not enough gold ({ $skarb }/{ $koszt })
 urc-buy-many = Recruit { $q } { $qNum ->
     [one] unit
    *[other] units
@@ -226,7 +226,7 @@ ahd-armor = Armor
 ahd-move = Movement
 ahd-range = Range
 ahd-hp = Hit points
-ahd-base = (base {""}
+ahd-base = (base { $n })
 
 # src/ui/unitPanelHud.ts
 uph-close = Close panel
