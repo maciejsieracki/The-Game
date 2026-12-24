@@ -7,7 +7,9 @@
 # seconds, but now and then that mirror drops to 50-120 kB/s: job 158972462317
 # spent 28 of its 30 minutes on the download and was cancelled before any test.
 # apt changes the mirror only on an error, not on low speed, so this script does it:
-#   1. update + download from the default mirror, at most APT_FAST_SECONDS each;
+#   1. update + download from the default mirror, at most APT_FAST_SECONDS each
+#      (SIGTERM at that time; `timeout --kill-after=10` sends SIGKILL 10 s later
+#      if apt ignores SIGTERM, so one step can last up to APT_FAST_SECONDS + 10 s);
 #   2. if that fails, drop the Azure mirror and repeat without a total limit. apt's
 #      own stall timeouts still apply, and timeout-minutes of the job is the bound,
 #      so a slow but working mirror ends green, exactly as without this script;

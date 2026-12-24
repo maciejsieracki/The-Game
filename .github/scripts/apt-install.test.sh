@@ -25,7 +25,8 @@ failures=0
 run() { # name, FAKE, expected status, mirror file content
   export LOG="$work/log" APT_MIRROR_FILE="$work/mirrors" FAKE="$2"
   : > "$LOG"; printf '%b' "$4" > "$APT_MIRROR_FILE"
-  PATH="$work/bin:$PATH" APT_FAST_SECONDS=1 bash "$here/apt-install.sh" --no-install-recommends pkg-a pkg-b > "$work/out" 2>&1
+  # 2 s, not 1: the 'fast' case must not time out on a loaded runner (stubs take milliseconds).
+  PATH="$work/bin:$PATH" APT_FAST_SECONDS=2 bash "$here/apt-install.sh" --no-install-recommends pkg-a pkg-b > "$work/out" 2>&1
   status=$?
   [ "$status" -eq "$3" ] || { echo "FAIL $1: status $status, expected $3"; cat "$work/out"; failures=1; }
 }
