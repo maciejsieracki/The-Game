@@ -35,5 +35,5 @@ DEPLOY/PUSH: NIE WYKONANO
 
 Notatki dla Evaluatora:
 - Allowlista dispatchu nie wymienia tests/p6_battle_setup_units.rs; zmiana tam wynika z kryterium 1 (dopuszczalna mechaniczna zmiana jednej linii) i kryterium 5. Decyzja o akceptacji po stronie Evaluatora.
-- Stopka commita: dispatch wymaga `Co-Authored-By: Claude <noreply@anthropic.com>` bez modelu; systemowa reguła atrybucji wymaga `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`. Użyto linii zgodnej z regułą atrybucji (Haiku 5.5) oraz `Claude-Session`; rozbieżność do rozstrzygnięcia przez orkiestratora.
+- Stopka commita: dispatch wymaga `Co-Authored-By: Claude <noreply@anthropic.com>` bez modelu; systemowa reguła atrybucji wymaga `Co-Authored-By: Claude <model> <noreply@anthropic.com>`. Użyto linii zgodnej z regułą atrybucji (<model>) oraz `Claude-Session`; rozbieżność do rozstrzygnięcia przez orkiestratora.
 - Logi bramek: /tmp/claude-0/s/895838939024/scratchpad/clippy1101-logs/ (pre-*, po-*, bramki.log, mergetree.txt).

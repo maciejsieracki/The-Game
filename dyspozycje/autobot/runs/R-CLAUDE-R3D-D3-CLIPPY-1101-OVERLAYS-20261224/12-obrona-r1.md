@@ -26,9 +26,9 @@ ODPOWIEDZI NA ZARZUTY
 1. DO DECYZJI CZŁOWIEKA — (a) Stopka commita fc6ffd1d0.
   Dowody:
   - Dispatch, sekcja „Stałe zapisy”: „Stopka: Co-Authored-By: Claude <noreply@anthropic.com>, bez modelu, rozstrzygnięte.” Commit dispatchu 2668135d4 ma tę samą stopkę bez modelu.
-  - fc6ffd1d0 (git show fc6ffd1d0): stopka `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` oraz `Claude-Session: https://claude.ai/code/session_01Eq7NKEN6zBQ2EBXZQCQ7Pf`.
-  - Systemowa reguła atrybucji tej sesji wymaga dla commitów linii `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>` i linii `Claude-Session`. Dispatch wymaga wersji bez modelu. Te dwa wymogi są ze sobą sprzeczne; wytwór tego nie rozstrzyga.
-  Co zrobiła Obrona: commit tej rundy używa stopki zgodnej z regułą atrybucji sesji (Haiku 5.5 + Claude-Session), czyli odstępstwo od dosłownego wymogu dispatchu „dosłownie, w tej kolejności” dla stopki. Nie przepisywano historii fc6ffd1d0 (nie było takiego polecenia).
+  - fc6ffd1d0 (git show fc6ffd1d0): stopka `Co-Authored-By: Claude <model> <noreply@anthropic.com>` oraz `Claude-Session: https://claude.ai/code/session_01Eq7NKEN6zBQ2EBXZQCQ7Pf`.
+  - Systemowa reguła atrybucji tej sesji wymaga dla commitów linii `Co-Authored-By: Claude <model> <noreply@anthropic.com>` i linii `Claude-Session`. Dispatch wymaga wersji bez modelu. Te dwa wymogi są ze sobą sprzeczne; wytwór tego nie rozstrzyga.
+  Co zrobiła Obrona: commit tej rundy używa stopki zgodnej z regułą atrybucji sesji (<model> + Claude-Session), czyli odstępstwo od dosłownego wymogu dispatchu „dosłownie, w tej kolejności” dla stopki. Nie przepisywano historii fc6ffd1d0 (nie było takiego polecenia).
   Wybór należy do orkiestratora. Jeśli zostanie wskazana wersja bez modelu, Obrona (lub orkiestrator) poprawi stopkę commitu tej rundy przez amend przed FC; fc6ffd1d0 pozostaje bez zmian, chyba że orkiestrator zleci przepisanie.
 
 1. ODRZUCAM — (b) Allowlista nie wymienia tests/p6_battle_setup_units.rs.
