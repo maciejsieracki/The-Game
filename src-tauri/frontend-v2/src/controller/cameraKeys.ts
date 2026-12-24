@@ -8,9 +8,15 @@
  * The map reads `key`, the pan of a battle `code`; Rust knows which of the two is on the screen. It accepts only the
  * keys listed here (`WindowInput::is_main_key`, `src-tauri/src/gpu3d/camera.rs`) and releases all of them when the focus
  * goes from one window to the other. The open city panel is handled in Rust too, for both windows.
+ *
+ * A battle keeps its keys from the page (`preventDefault`), so they do not scroll the panel with the focus. The map does
+ * not: `camera.ts:222-223` only notes the key. The map window tells whether a battle is on (`EVENT_BATTLE`).
  */
 import { TAURI_GPU3D_INPUT } from './cameraFocus.ts';
 import type { Transport } from './transport.ts';
+
+/** `BATTLE_EVENT` in `window_keys.rs`; payload: a battle covers the map (from its first frame until the map is back). */
+export const EVENT_BATTLE = 'map3d://battle';
 
 /** `camera.ts:278-281`, by `key`, lower-cased like there. */
 const PAN_KEYS: ReadonlySet<string> = new Set([
@@ -19,6 +25,7 @@ const PAN_KEYS: ReadonlySet<string> = new Set([
 
 /** `battleScene.ts:10814-10825`, by `code`; its arrows have the same `key`. */
 const PAN_CODES: ReadonlySet<string> = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
+const ARROW_CODES: ReadonlySet<string> = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
 /** `battleScene.ts:10802-10811`, by `key`: zoom of a battle, on the press only. */
 const ZOOM_KEYS: ReadonlySet<string> = new Set(['+', '=', 'Add', '-', '_', 'Subtract']);
@@ -27,6 +34,9 @@ const ZOOM_KEYS: ReadonlySet<string> = new Set(['+', '=', 'Add', '-', '_', 'Subt
 const EDITABLE = 'input, textarea, select, [contenteditable="true"]';
 
 const isEditable = (target: EventTarget | null): boolean => target instanceof Element && target.closest(EDITABLE) !== null;
+
+/** A key that pans a battle: the `code` alone, unlike the map (`_setPanKey`). */
+const isBattlePan = (code: string): boolean => PAN_CODES.has(code) || ARROW_CODES.has(code);
 
 const isPan = (key: string, code: string): boolean => PAN_KEYS.has(key.toLowerCase()) || PAN_CODES.has(code);
 
@@ -46,9 +56,12 @@ export function markReplayed(event: KeyboardEvent): KeyboardEvent {
 
 /**
  * Call once per window. `canPan` = a game is on and the 3D map is the view in use; in the 2D view the keys only
- * scroll the page. The default action is never prevented: this window does not know of the battle.
+ * scroll the page.
  */
-export function attachCameraKeys(transport: Pick<Transport, 'invoke'>, canPan: () => boolean): void {
+export function attachCameraKeys(transport: Pick<Transport, 'invoke' | 'listen'>, canPan: () => boolean): void {
+  let battle = false;
+  transport.listen<boolean>(EVENT_BATTLE, (open) => { battle = open; }).catch(() => {});
+  const inBattle = (): boolean => battle && canPan();
   /**
    * Pan keys sent as pressed, physical key -> its `key`. Their release is sent even when a text field has the focus
    * by then or the key types another letter (layout switched, AltGr).
@@ -69,17 +82,28 @@ export function attachCameraKeys(transport: Pick<Transport, 'invoke'>, canPan: (
   window.addEventListener('keydown', (event) => {
     const { key, code, id } = read(event);
     const pan = isPan(key, code);
-    const battle = isBattleKey(event, key, code);
-    if (!pan && !battle && !ZOOM_KEYS.has(key)) return;
-    if (replayed.has(event) || !canPan() || isEditable(event.target)) return;
+    const battleKey = isBattleKey(event, key, code);
+    const zoom = ZOOM_KEYS.has(key);
+    if (!pan && !battleKey && !zoom) return;
+    if (replayed.has(event) || !canPan()) return;
+    if (isEditable(event.target)) {
+      // `_onKeyZoom` is the one listener of the battle that does not spare text fields. No `code`: it would pan.
+      if (!zoom || !inBattle()) return;
+      event.preventDefault();
+      sendKey('Down', key, '');
+      return;
+    }
+    if (inBattle() && (zoom || battleKey || isBattlePan(code))) event.preventDefault();
     if (pan) held.set(id, key);
-    if (battle) send({ kind: 'battleKey', key, code });
+    if (battleKey) send({ kind: 'battleKey', key, code });
     else sendKey('Down', key, code);
   });
   window.addEventListener('keyup', (event) => {
     const { key, code, id } = read(event);
     const pressed = held.get(id);
     held.delete(id);
+    // `_onKeyPanUp`; the zoom, V, H and P have no `keyup` listener.
+    if (inBattle() && isBattlePan(code) && !isEditable(event.target)) event.preventDefault();
     if (isPan(key, code)) {
       // Also a key pressed in the map window, whose last repeat may arrive after the focus change.
       if (pressed !== undefined || (canPan() && !isEditable(event.target))) sendKey('Up', key, code);

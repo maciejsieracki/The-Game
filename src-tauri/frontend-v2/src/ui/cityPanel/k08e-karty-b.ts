@@ -224,8 +224,7 @@ export function buildPorzadekDetailCard(city: City, state: OrderState): HTMLDivE
     `${t('k08e-karty-b-obecnie-procentluksus-im-wyzej', { procentLuksus: String(podzial.procentLuksus) })} ` +
     /*q'*/`${t('k08e-karty-b-dlugoterminowo-teatr-laznia-wy')}<br><br>` +
     `<b>${t('k08e-karty-b-podnies-prawo')}</b> ${t('k08e-karty-b-stacjonuj-wojsko-w-miescie', { gCount: String(gCount) })} ` +
-    /*q'*/`${t('k08e-karty-b-lub-rozwijaj-administracje-lok')} ` +
-    /*q'*/`${t('k08e-karty-b-palac-w-stolicy-trybunal')}<br><br>` +
+    /*q'*/`${t('k08e-karty-b-lub-rozwijaj-administracje-lok')}<br><br>` +
     /*q'*/`<span class="muted">${t('k08e-karty-b-kompromis-wiecej-zamoznosci-mn')} ` +
     /*q'*/`${t('k08e-karty-b-wojsko-w-miescie-wyzsze')}</span>`,
   );
