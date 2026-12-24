@@ -303,6 +303,74 @@ try {
   // locales/pl. Added in R-CLAUDE-D5-HARNESS-RUST-PATH-CI so that a create button wrongly blocked on the normal path turns red.
   const createBtn = [...document.querySelectorAll('.civ-newgame button')].find((b) => b.textContent.includes(ftl('ng-create-session')));
   check('wizard: create-game button is enabled without a block', createBtn && createBtn.textContent === ftl('ng-create-session') && createBtn.type === 'button' && createBtn.disabled === false, snap(createBtn), 'locale');
+  // 6) D4 wizard limits (ZADANIA item 28): Malenki, continents. The stand-in engine computes the menus from the table
+  //    `rust-port/engine/data/new-game-limits.json` (generated from the measurement CSV); the expected values come from that table.
+  const LIMITS = JSON.parse(readFileSync(join(V2_ROOT, '../../rust-port/engine/data/new-game-limits.json'), 'utf8'));
+  const limitsSize = 'Malenki'; // i18n-allow: game data label of the map-size menu
+  const limitsRef = LIMITS.reference_menu_stone[limitsSize];
+  const sortedOf = (vals) => [...vals].sort((a, b) => a - b);
+  const keptOf = (vals, cap) => vals.filter((v, i) => i === 0 || cap === null || v <= cap);
+  const highestOf = (opts, cap) => { const ok = opts.filter((v) => v <= cap); return ok.length > 0 ? Math.max(...ok) : opts[0]; };
+  const underCapOf = (v, opts, cap) => (cap !== null && v > cap ? highestOf(opts, cap) : v);
+  const limitsRule = (input) => {
+    const land = Math.floor(Math.min(80, Math.max(20, input.landFractionPercent)) / 10) * 10;
+    const row = LIMITS.table.find((r) => r.size === limitsSize && r.world_type === 'kontynenty' && r.land === land); // i18n-allow: game data label (measurement key)
+    const civT = sortedOf(limitsRef.civ);
+    const csT = sortedOf(limitsRef.city_states);
+    const civMax = row.civ_max;
+    const civKept = keptOf(civT, civMax);
+    const civDefault = underCapOf(civT[1], civKept, civMax);
+    const civEffective = input.civTypesCount === undefined ? undefined : underCapOf(input.civTypesCount, civKept, civMax);
+    const csMax = civEffective === undefined ? null : (row.city_states_max[String(civEffective)] ?? null);
+    const csKept = keptOf(csT, csMax);
+    const csDefault = underCapOf(csT[1], csKept, csMax);
+    const limits = { measured: true, landFractionPercent: land };
+    if (civMax !== null) limits.civTypesMax = civMax;
+    if (csMax !== null) limits.cityStatesMax = csMax;
+    if (civEffective !== undefined) limits.civTypesEffective = civEffective;
+    limits.cityStatesEffective = underCapOf(input.cityStatesCountRaw, csKept, csMax);
+    return { civKept, civDefault, csKept, csDefault, limits };
+  };
+  const limitedProvider = (input) => {
+    if (input.mapSizeLabel !== limitsSize || input.worldTypeLabel !== 'Kontynenty') return provider; // i18n-allow: game data label (world type)
+    const r = limitsRule(input);
+    const menu = (vals, def) => ({ opts: vals.map(String), descs: vals.map(() => ''), domyslny: vals.indexOf(def) });
+    return {
+      ...provider,
+      civTypesMenuForMapLabel: () => menu(r.civKept, r.civDefault),
+      defaultCivTypesFromMapLabel: () => r.civDefault,
+      miastaPanstwaMenuForMapLabel: () => menu(r.csKept, r.csDefault),
+      defaultMiastaPanstwaFromMapLabel: () => r.csDefault,
+      newGameLimits: () => r.limits,
+    };
+  };
+  reset();
+  localStorage.setItem('civ-new-game-prefs-v1', JSON.stringify({ v: 1, settingLabels: { map_size: limitsSize, world_type: 'Kontynenty' }, settings: {}, advanced: { landFractionPercent: 30, landFractionCustom: true } })); // i18n-allow: game data labels (map size, world type)
+  S.showNewGameFlow({ data: pinData, prepareQueries: async (input) => limitedProvider(input), previewAvailable: false, onStart: () => {}, onCancel: () => {} });
+  await sleep(50);
+  await click('.cta-hero'); await click('.nb.next'); await click('.nb.next');
+  const uiRows = json('ui-params.json').nowa_gra.ustawienia;
+  const labelOf = (key) => uiRows.find((s) => s.key === key).label;
+  const landLabel = ftl('ng-land-share');
+  const rowOf = (label) => [...document.querySelectorAll('.civ-newgame .srow')].find((r) => r.textContent.includes(label));
+  const valueOfRow = (label) => rowOf(label)?.querySelector('.sv')?.textContent ?? null;
+  const arrow = async (label, dir) => {
+    const a = rowOf(label)?.querySelectorAll('.arr')[dir === 'right' ? 1 : 0];
+    if (!a) { check(`limits: missing arrow in row ${label}`, false, label); return; }
+    a.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); await sleep(40);
+  };
+  // 30%: continents have no civilization cap, so 5 civilizations can be chosen; city-states follow the cap of 5 (4).
+  for (let i = 0; i < 3 && valueOfRow(labelOf('civ_types_count')) !== '5'; i += 1) await arrow(labelOf('civ_types_count'), 'right');
+  check('limits: Malenki continents 30%: 5 civilizations selectable', valueOfRow(labelOf('civ_types_count')) === '5', valueOfRow(labelOf('civ_types_count')));
+  check('limits: Malenki continents 30%, 5 civilizations: city-states capped at 4 (table)', valueOfRow(labelOf('city_states_count')) === String(LIMITS.table.find((r) => r.size === limitsSize && r.world_type === 'kontynenty' && r.land === 30).city_states_max['5']), valueOfRow(labelOf('city_states_count'))); // i18n-allow: game data label (measurement key)
+  // 20%: civ cap 4, so 5 is lowered to 3; city-states cap for 3 civilizations is 3. Changed on this step, not on next.
+  const landBefore = valueOfRow(landLabel);
+  await arrow(landLabel, 'right'); // the pinned web land options run from 80 down to 20: right = 20%
+  await sleep(60);
+  check('limits: land share after the change is 20%', (valueOfRow(landLabel) ?? '').includes('20'), valueOfRow(landLabel));
+  check('limits: Malenki continents 20%: 5 civilizations lowered to 3 (table)', valueOfRow(labelOf('civ_types_count')) === '3', valueOfRow(labelOf('civ_types_count')));
+  check('limits: Malenki continents 20%, 3 civilizations: city-states at 3 (table)', valueOfRow(labelOf('city_states_count')) === '3', valueOfRow(labelOf('city_states_count')));
+  report.limitsScenario = { map: valueOfRow(labelOf('map_size')), world: valueOfRow(labelOf('world_type')), civ: valueOfRow(labelOf('civ_types_count')), cityStates: valueOfRow(labelOf('city_states_count')), land: valueOfRow(landLabel), landBefore, limitedQueries: queryLog.filter((n) => n === 'newGameLimits').length };
   reset();
   report.jsdomErrors = jsdomErrors;
   if (report.failures.length) exitCode = 1;

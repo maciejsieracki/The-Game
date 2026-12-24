@@ -75,16 +75,16 @@ async function startGame(app) {
 test('preferences over the limit are lowered on the settings step and in the parameters sent', async () => {
   const app = await bootMain({ realWizard: true });
   test.after(() => app.cleanup());
-  // Mały, kontynenty, 20%: civ menu 3, 4, 6 without a cap; 6 civs cap city-states at 4 (menu 4, 5, 6 -> 4).
+  // Maly (small map), continents, 20%: civ menu 3, 4, 6 without a cap; 6 civs cap city-states at 4 (menu 4, 5, 6 -> 4).
   // The preferences hold the first option of the static menus ('7' civs, '6' city-states); the menus are then synced.
-  seedPrefs(app, { size: 'Mały', world: 'Kontynenty', landPercent: 20 });
+  seedPrefs(app, { size: 'Mały', world: 'Kontynenty', landPercent: 20 }); // i18n-allow: game data label of the map-size menu
   await openSettings(app);
   assert.equal(valueOf(app, settingLabel('civ_types_count')), '6', 'civ 7 from prefs is lowered to the highest allowed 6');
   assert.equal(valueOf(app, settingLabel('city_states_count')), '4', 'city-states follow the cap of 6 civs');
   const sent = await startGame(app);
   assert.equal(sent.civTypesCount, 6);
   assert.equal(sent.cityStatesCount, 4);
-  assert.equal(tableCap('Mały', 'kontynenty', 20, 6), 4);
+  assert.equal(tableCap('Mały', 'kontynenty', 20, 6), 4); // i18n-allow: game data label of the map-size menu
 });
 
 test('a land-share change re-queries the limits on the settings step and lowers the choice', async () => {
@@ -96,7 +96,7 @@ test('a land-share change re-queries the limits on the settings step and lowers 
   assert.equal(valueOf(app, settingLabel('civ_types_count')), '5');
   assert.equal(valueOf(app, settingLabel('city_states_count')), '4', 'cap of 5 civs at 30% is 4');
   // 20%: the civ cap is 4, so the choice of 5 is lowered to 3 and the city-states cap for 3 civs is 3.
-  arrowOf(app, pl('ng-land-share'), 'left').click();
+  arrowOf(app, pl('ng-land-share'), 'left').click(); // the stand-in lists land shares ascending: left = 20%
   await settled(app);
   assert.ok(valueOf(app, pl('ng-land-share')).includes('20'), 'land share now 20%');
   assert.equal(valueOf(app, settingLabel('civ_types_count')), '3', 'civ choice lowered on the settings step, before Dalej');
@@ -138,13 +138,13 @@ test('a start that failed and returns to the wizard sends the same limited pair 
     },
   });
   test.after(() => app.cleanup());
-  seedPrefs(app, { size: 'Mały', world: 'Kontynenty', landPercent: 20 });
+  seedPrefs(app, { size: 'Mały', world: 'Kontynenty', landPercent: 20 }); // i18n-allow: game data label of the map-size menu
   await openSettings(app);
   await press(app, () => nextButton(app), 'generation step');
   await app.until('create button', () => wizardButton(app, pl('ng-create-session')));
   wizardButton(app, pl('ng-create-session')).click();
   await app.until('error screen', () => app.$('#app > .civ-newgame-error'));
-  app.buttonByText('Wróć do kreatora').click();
+  app.buttonByText('Wróć do kreatora').click(); // i18n-allow: UI text of the error screen (pl locale), the test drives it
   await app.until('wizard reopened on the last step', () => wizardOpen(app) && wizardButton(app, pl('ng-create-session')));
   wizardButton(app, pl('ng-create-session')).click();
   await app.until('second create_session sent', () => sentParams(app).length === 2);

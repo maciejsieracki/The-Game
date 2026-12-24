@@ -19,6 +19,7 @@ const setting = (key) => uiParams.nowa_gra.ustawienia.find((s) => s.key === key)
 const EPOCHS = ['kamien', 'braz', 'zelazo'];
 const WORLDS = { Kontynenty: ['kontynenty', 30], Pangea: ['pangea', 40], Wyspy: ['wyspy', 20], Ziemia: ['ziemia', 20] };
 const TIERS = { Mało: 'low', Normalnie: 'medium', Dużo: 'high' };
+// Ascending stand-in order. The engine's order (udzial_ladu.opcje_procent) is descending; the frontend does not depend on it.
 const LAND = [20, 30, 40, 50, 60, 70, 80];
 
 /** Land share as the engine snaps it (rule 5): clamped to the measured range, rounded down to 10. */

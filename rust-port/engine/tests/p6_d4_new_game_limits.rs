@@ -21,7 +21,7 @@ const SHARE_THRESHOLD_DECISION: f64 = 0.90;
 const MEASURED_SIZES: [&str; 2] = ["Malenki", "Mały"]; // i18n-allow: game data labels of the map-size menu
 const MEASURED_WORLDS: [(WorldType, &str); 2] = [
     (WorldType::Continents, "kontynenty"), // i18n-allow: game data label (measurement key)
-    (WorldType::Islands, "wyspy"), // i18n-allow: game data label (measurement key)
+    (WorldType::Islands, "wyspy"),         // i18n-allow: game data label (measurement key)
 ];
 
 type Cell = (String, String, i64, i64, i64);
@@ -110,7 +110,8 @@ fn d4_limits_table_matches_generator() {
     assert_eq!(rows.len(), 28, "2 sizes x 2 world types x 7 land shares");
     for row in rows {
         let size = row["size"].as_str().unwrap();
-        let world = if row["world_type"] == "kontynenty" { // i18n-allow: game data label (measurement key)
+        let world = if row["world_type"] == "kontynenty" {
+            // i18n-allow: game data label (measurement key)
             WorldType::Continents
         } else {
             WorldType::Islands
@@ -178,7 +179,13 @@ fn d4_limits_smallest_pair_always_has_margin() {
         let cs_min = *limits::reference_city_states_opts(size).first().unwrap();
         for (_, world_type) in MEASURED_WORLDS {
             for land in land_values() {
-                let share = cells[&(size.to_owned(), world_type.to_owned(), land, civ_min, cs_min)];
+                let share = cells[&(
+                    size.to_owned(),
+                    world_type.to_owned(),
+                    land,
+                    civ_min,
+                    cs_min,
+                )];
                 assert!(
                     share >= SHARE_THRESHOLD_DECISION,
                     "smallest pair outside the margin: {size} {world_type} {land} share={share}"
@@ -190,7 +197,8 @@ fn d4_limits_smallest_pair_always_has_margin() {
 
 #[test]
 fn d4_limits_outside_measurement_menu_unchanged() {
-    for size in ["Standardowy", "Duży", "Ogromny"] { // i18n-allow: game data labels of the map-size menu
+    for size in ["Standardowy", "Duży", "Ogromny"] {
+        // i18n-allow: game data labels of the map-size menu
         for world in [WorldType::Continents, WorldType::Islands] {
             assert_eq!(limits::civ_types_max(size, world, 20), None, "{size}");
             assert_eq!(limits::city_states_max(size, world, 20, 8), None, "{size}");
